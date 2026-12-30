@@ -1,5 +1,11 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKRHI_NKOPENGLAPPLECONTEXT_H__
+#define __NKENTSEU_NKRHI_NKOPENGLAPPLECONTEXT_H__
+
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkOpenglAppleContext.h — CONTEXTE NSOPENGL 4.1 CORE POUR LE DEVICE GL
 //
@@ -57,3 +63,5 @@ namespace nkentseu {
 	void NkGLAppleDestroy(void *&context, void *&formatPixel);
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKOPENGLAPPLECONTEXT_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkParticleStore.cpp — stockage CPU (SoA) de l'état des particules (2026-09-04)
 // Voir NkParticleStore.h. Le comportement est celui que NkVFXSystem portait en
@@ -35,8 +37,10 @@ namespace nkentseu {
 				freeSlots.PushBack(i - 1); // l'emplacement 0 sort en premier
 			mAliveCount = 0;
 			// Tampon PAR INSTANCE : NkParticleInstance (24 o) × capacité (lot A, 04/09).
-			mVbo = mDevice ? mDevice->CreateBuffer(NkBufferDesc::VertexDynamic((uint64)capacity * sizeof(NkParticleInstance)))
-						   : NkBufferHandle{};
+			mVbo =
+				mDevice
+					? mDevice->CreateBuffer(NkBufferDesc::VertexDynamic((uint64)capacity * sizeof(NkParticleInstance)))
+					: NkBufferHandle{};
 			return mDevice == nullptr || mVbo.IsValid();
 		}
 
@@ -76,7 +80,8 @@ namespace nkentseu {
 			// appel par acces -- mesure du 04/09 : 3,5-4,6 ms d'integration a 50 000 contre
 			// 1,4-1,9 avec une reference sur la structure d'avant.
 			NkVec3f *P = pos.Data(), *V = vel.Data();
-			float32 *L = life.Data(), *ML = maxLife.Data(), *S = size.Data(), *R = rotation.Data(), *RS = rotSpeed.Data();
+			float32 *L = life.Data(), *ML = maxLife.Data(), *S = size.Data(), *R = rotation.Data(),
+					*RS = rotSpeed.Data();
 			NkVec4f *C = color.Data();
 			uint8 *A = alive.Data();
 			if (!solver) {
@@ -85,7 +90,9 @@ namespace nkentseu {
 				// rotation, couleur, taille -- les memes formules qu'avant.
 				const NkVec3f g = desc.gravity;
 				mTime += dt;
-				const bool wind = desc.field.type != NkForceFieldType::NK_ForceFieldType_None; // le vent (newtons) / masse s'ajoute à la gravité (2026-09-05)
+				const bool wind =
+					desc.field.type != NkForceFieldType::NK_ForceFieldType_None; // le vent (newtons) / masse s'ajoute à
+																				 // la gravité (2026-09-05)
 				const float32 invMass = desc.particleMass > 1e-12f ? 1.f / desc.particleMass : 0.f;
 				for (uint32 i = 0; i < capacity; ++i) {
 					if (!A[i])

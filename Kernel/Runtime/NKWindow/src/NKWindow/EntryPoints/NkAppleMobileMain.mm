@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkAppleMobileMain.mm — le point d'entrée iOS/tvOS/visionOS, côté ObjC++.
 //
@@ -8,7 +10,7 @@
 // premier probe iOS en CI, 2026-08-11). Tout l'ObjC vit ici, compilé par
 // NKWindow ; le header ne fait que déléguer (NkAppleMobileRunApp).
 //
-// (16/12/2026, nkora-ios-1) L'OUVERTURE DE L'APPLICATION. Avant, nkmain() (donc TOUTE la partie, boucle comprise)
+// (16/12/2026) L'OUVERTURE DE L'APPLICATION. Avant, nkmain() (donc TOUTE la partie, boucle comprise)
 // tournait DANS application:didFinishLaunchingWithOptions: : cette méthode ne rendait jamais la main, iOS ne
 // considérait jamais l'application ouverte, et son chien de garde la ferme au bout de quelques secondes sur un vrai
 // iPhone (le simulateur ne le fait pas : le défaut n'y aurait pas paru). Maintenant :
@@ -16,7 +18,8 @@
 //   2. iOS donne sa scène (UIWindowScene : le cycle de vie qu'Apple exige avec le SDK d'iOS 27, TN3187) ;
 //   3. nkmain() part au tour suivant de la boucle d'événements (performSelector:afterDelay: et surtout PAS
 //      dispatch_async : la file principale est série, elle ne livrerait plus rien tant que nkmain tourne) ;
-//   4. NkEventSystem::PumpOS fait avancer cette même boucle à chaque image, d'où viennent les touchers et le cycle de vie.
+//   4. NkEventSystem::PumpOS fait avancer cette même boucle à chaque image, d'où viennent les touchers et le cycle de
+//   vie.
 // =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
@@ -41,11 +44,11 @@ namespace nkentseu {
 	static NkString sMobileAppName;
 	static NkVector<NkString> sMobileArgs;
 
-	// (16/12/2026, nkora-ios-1) L'état du cycle de vie. Tout se passe sur le fil principal (UIKit).
+	// (16/12/2026) L'état du cycle de vie. Tout se passe sur le fil principal (UIKit).
 	static UIWindowScene *sMobileScene = nil;
-	static bool sMobileStarted = false;		// nkmain a commencé : les fenêtres et les événements existent
+	static bool sMobileStarted = false;	   // nkmain a commencé : les fenêtres et les événements existent
 	static bool sMobileBackground = false; // dernier état envoyé aux fenêtres
-	static bool sMobileFocus = true;		// idem
+	static bool sMobileFocus = true;	   // idem
 
 	UIWindowScene *NkUIKitSceneCurrent() {
 		return sMobileScene;
@@ -63,8 +66,8 @@ namespace nkentseu {
 		if (scene == nil || !sMobileStarted) {
 			return;
 		}
-		// iOS peut rendre une scène au système pendant l'arrière-plan, puis en donner une AUTRE au retour : les fenêtres
-		// du jeu, restées sur l'ancienne, ne s'afficheraient plus.
+		// iOS peut rendre une scène au système pendant l'arrière-plan, puis en donner une AUTRE au retour : les
+		// fenêtres du jeu, restées sur l'ancienne, ne s'afficheraient plus.
 		const uint32 count = NkWESystem::Instance().GetWindowCount();
 		for (uint32 i = 0; i < count; ++i) {
 			NkWindow *w = NkWESystem::Instance().GetWindowAt(i);
@@ -136,9 +139,9 @@ namespace nkentseu {
 		}
 		sMobileStarted = false;
 		NkEntryRuntimeShutdown(true);
-		// Le jeu s'est fermé lui-même (bouton Quitter, capture d'un banc) : sans cette sortie, il resterait un écran noir
-		// figé, car UIApplicationMain ne rend jamais la main. _Exit et non exit : la mémoire de la maison vient d'être
-		// rendue, les destructeurs des objets statiques passeraient après elle.
+		// Le jeu s'est fermé lui-même (bouton Quitter, capture d'un banc) : sans cette sortie, il resterait un écran
+		// noir figé, car UIApplicationMain ne rend jamais la main. _Exit et non exit : la mémoire de la maison vient
+		// d'être rendue, les destructeurs des objets statiques passeraient après elle.
 		std::fflush(nullptr);
 		std::_Exit(code);
 	}
@@ -158,8 +161,8 @@ namespace nkentseu {
 - (BOOL)application:(UIApplication *)app didFinishLaunchingWithOptions:(NSDictionary *)options {
 	(void)app;
 	(void)options;
-	// Le lancement vient de la scène (NkSceneDelegate). Si iOS n'en donne aucune (une application sans ce cycle de vie),
-	// la partie part quand même, une seconde plus tard ; nk_launch ne sert qu'une fois.
+	// Le lancement vient de la scène (NkSceneDelegate). Si iOS n'en donne aucune (une application sans ce cycle de
+	// vie), la partie part quand même, une seconde plus tard ; nk_launch ne sert qu'une fois.
 	[self performSelector:@selector(nk_launch) withObject:nil afterDelay:1.0];
 	return YES;
 }
@@ -185,7 +188,7 @@ namespace nkentseu {
 
 - (void)applicationWillTerminate:(UIApplication *)application {
 	(void)application;
-	// (16/12/2026, nkora-ios-1) La partie tourne encore sous cet appel (PumpOS) : détruire l'environnement ici lui
+	// (16/12/2026) La partie tourne encore sous cet appel (PumpOS) : détruire l'environnement ici lui
 	// retirerait le sol. On la prévient comme d'un départ en arrière-plan (elle enregistre), et iOS ferme ensuite.
 	// Avant : nkentseu::NkEntryRuntimeShutdown(true);
 	nkentseu::NkUIKitSetBackground(true);
@@ -251,11 +254,11 @@ namespace nkentseu {
 			if ([paths count])
 				sMobileArgs.PushBack(NkString([[paths firstObject] UTF8String]));
 
-			// Une ligne écrite est une ligne sortie : vers un fichier (simctl launch --stdout=), la sortie standard attend
-			// sinon d'avoir 4 Ko, et tout ce qui précède une fermeture par le système serait perdu.
+			// Une ligne écrite est une ligne sortie : vers un fichier (simctl launch --stdout=), la sortie standard
+			// attend sinon d'avoir 4 Ko, et tout ce qui précède une fermeture par le système serait perdu.
 			std::setvbuf(stdout, nullptr, _IOLBF, 0);
 
-			// (16/12/2026, nkora-ios-1) Les options du lancement, APRÈS ces trois-là : « xcrun simctl launch <appareil>
+			// (16/12/2026) Les options du lancement, APRÈS ces trois-là : « xcrun simctl launch <appareil>
 			// <identifiant> --option=... » (bancs) ; iOS n'en donne aucune quand on touche l'icône.
 			for (int i = 1; i < argc; ++i) {
 				if (argv[i] != nullptr) {

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Video/H264/NkH264Decoder.cpp — brique 1 (NAL split + SPS).
 // =============================================================================
@@ -23,12 +25,14 @@ namespace nkentseu {
 						++bit;
 						return v;
 					}
+
 					uint32 U(int32 k) {
 						uint32 v = 0;
 						for (int32 i = 0; i < k; ++i)
 							v = (v << 1) | U1();
 						return v;
 					}
+
 					// Exp-Golomb non signé.
 					uint32 UE() {
 						int32 z = 0;
@@ -39,6 +43,7 @@ namespace nkentseu {
 							v = (v << 1) | U1();
 						return ((1u << z) - 1u) + v;
 					}
+
 					// Exp-Golomb signé.
 					int32 SE() {
 						const uint32 k = UE();
@@ -49,11 +54,10 @@ namespace nkentseu {
 			// ── Scaling matrices (profil High, §7.3.2.1.1) ─────────────────────────
 			// Zigzag 4x4 / 8x8 (position raster de chaque indice de scan).
 			const int32 kZzScan4[16] = {0, 1, 4, 8, 5, 2, 3, 6, 9, 12, 13, 10, 7, 11, 14, 15};
-			const int32 kZzScan8[64] = {
-				0,  1,  8,  16, 9,  2,  3,  10, 17, 24, 32, 25, 18, 11, 4,  5,
-				12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6,  7,  14, 21, 28,
-				35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51,
-				58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63};
+			const int32 kZzScan8[64] = {0,	1,	8,	16, 9,	2,	3,	10, 17, 24, 32, 25, 18, 11, 4,	5,
+										12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6,	7,	14, 21, 28,
+										35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51,
+										58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63};
 			// Listes PAR DÉFAUT (Tables 7-3/7-4), en RASTER — extraites de ffmpeg h264_ps.c.
 			const nk_uint8 kDefScaling4[2][16] = {
 				{6, 13, 20, 28, 13, 20, 28, 32, 20, 28, 32, 37, 28, 32, 37, 42},   // Intra
@@ -65,6 +69,7 @@ namespace nkentseu {
 				{9,	 13, 15, 17, 19, 21, 22, 24, 13, 13, 17, 19, 21, 22, 24, 25, 15, 17, 19, 21, 22, 24,
 				 25, 27, 17, 19, 21, 22, 24, 25, 27, 28, 19, 21, 22, 24, 25, 27, 28, 30, 21, 22, 24, 25,
 				 27, 28, 30, 32, 22, 24, 25, 27, 28, 30, 32, 33, 24, 25, 27, 28, 30, 32, 33, 35}}; // Inter
+
 			// scaling_list() : lit UNE liste (16/64) en zigzag -> stocke en raster. Si le flag est absent,
 			// copie `fallback` ; si le 1er nextScale vaut 0, copie la liste PAR DÉFAUT `jvt`.
 			template <typename BR>
@@ -94,6 +99,7 @@ namespace nkentseu {
 				}
 				return true;
 			}
+
 			// Les 8 listes (4:2:0), avec la chaîne de fallback de ffmpeg decode_scaling_matrices :
 			// règle A (SPS, ou PPS sans matrices SPS) = défauts ; règle B (PPS avec SPS) = listes du SPS
 			// pour 0/3/6/7 ; les autres héritent de la liste PRÉCÉDENTE. `t8x8` : les listes 8x8 ne sont
@@ -148,7 +154,9 @@ namespace nkentseu {
 				return;
 			usize i = 0;
 			// Cherche le premier start code.
-			auto isStart3 = [&](usize p) { return p + 2 < size && data[p] == 0 && data[p + 1] == 0 && data[p + 2] == 1; };
+			auto isStart3 = [&](usize p) {
+				return p + 2 < size && data[p] == 0 && data[p + 1] == 0 && data[p + 2] == 1;
+			};
 			usize prevStart = (usize)-1;
 			while (i + 2 < size) {
 				if (isStart3(i)) {
@@ -183,7 +191,7 @@ namespace nkentseu {
 			}
 		}
 
-		// (10/12/2026, unkeny-film-2) Voir la déclaration : 0 en service, posé par un banc seulement.
+		// (10/12/2026) Voir la déclaration : 0 en service, posé par un banc seulement.
 		int32 NkH264Decoder::sBenchMutation = 0;
 
 		bool NkH264Decoder::ParseSps(const uint8 *nal, usize size, NkH264Sps &out) {
@@ -216,11 +224,11 @@ namespace nkentseu {
 				profile == 139 || profile == 134 || profile == 135) {
 				const uint32 chroma = br.UE();
 				if (chroma == 3)
-					br.U1(); // separate_colour_plane_flag
-				br.UE();	 // bit_depth_luma_minus8
-				br.UE();	 // bit_depth_chroma_minus8
+					br.U1();						// separate_colour_plane_flag
+				br.UE();							// bit_depth_luma_minus8
+				br.UE();							// bit_depth_chroma_minus8
 				out.qpprimeBypass = (int32)br.U1(); // qpprime_y_zero_transform_bypass_flag (lossless §8.5.15)
-				if (br.U1()) { // seq_scaling_matrix_present_flag
+				if (br.U1()) {						// seq_scaling_matrix_present_flag
 					if (chroma == 3)
 						return false; // 12 listes (4:4:4) non gérées
 					if (!ReadScalingMatrices(br, true, nullptr, 1, out.scaling))
@@ -244,14 +252,14 @@ namespace nkentseu {
 			out.numRefFrames = (int32)br.UE(); // max_num_ref_frames
 			br.U1();						   // gaps_in_frame_num_value_allowed_flag
 
-			const uint32 wMbs = br.UE() + 1;   // pic_width_in_mbs_minus1
-			const uint32 hMap = br.UE() + 1;   // pic_height_in_map_units_minus1
+			const uint32 wMbs = br.UE() + 1; // pic_width_in_mbs_minus1
+			const uint32 hMap = br.UE() + 1; // pic_height_in_map_units_minus1
 			const uint32 frameMbsOnly = br.U1();
 			out.picWidthInMbs = (int32)wMbs;
 			out.picHeightInMapUnits = (int32)hMap;
 			out.frameMbsOnly = (int32)frameMbsOnly;
 			if (!frameMbsOnly)
-				br.U1(); // mb_adaptive_frame_field_flag
+				br.U1();						  // mb_adaptive_frame_field_flag
 			out.directInference = (int32)br.U1(); // direct_8x8_inference_flag (Direct + transform 8x8 B)
 
 			int32 cropL = 0, cropR = 0, cropT = 0, cropB = 0;
@@ -262,24 +270,24 @@ namespace nkentseu {
 				cropB = (int32)br.UE();
 			}
 			// (vui_parameters_present_flag suit — non nécessaire pour les dimensions.)
-			// (10/12/2026, unkeny-film-2) La VUI porte pourtant la PLAGE des échantillons : on la lit jusqu'à
+			// (10/12/2026) La VUI porte pourtant la PLAGE des échantillons : on la lit jusqu'à
 			// video_signal_type (§E.1.1). Sans elle, nos propres mp4 (pleine plage, NkH264Encoder) se
 			// relisaient assombris. Le reste de la VUI (timing, HRD) n'est pas lu : rien ne s'en sert ici.
-			if (br.U1()) {				 // vui_parameters_present_flag
-				if (br.U1()) {			 // aspect_ratio_info_present_flag
+			if (br.U1()) {				  // vui_parameters_present_flag
+				if (br.U1()) {			  // aspect_ratio_info_present_flag
 					if (br.U(8) == 255) { // aspect_ratio_idc = Extended_SAR
-						br.U(16);		 // sar_width
-						br.U(16);		 // sar_height
+						br.U(16);		  // sar_width
+						br.U(16);		  // sar_height
 					}
 				}
-				if (br.U1()) // overscan_info_present_flag
-					br.U1(); // overscan_appropriate_flag
-				if (br.U1()) { // video_signal_type_present_flag
-					br.U(3);								// video_format
-					out.fullRange = (int32)br.U1();			// video_full_range_flag
-					if (br.U1()) {							// colour_description_present_flag
-						br.U(8);							// colour_primaries
-						br.U(8);							// transfer_characteristics
+				if (br.U1())							   // overscan_info_present_flag
+					br.U1();							   // overscan_appropriate_flag
+				if (br.U1()) {							   // video_signal_type_present_flag
+					br.U(3);							   // video_format
+					out.fullRange = (int32)br.U1();		   // video_full_range_flag
+					if (br.U1()) {						   // colour_description_present_flag
+						br.U(8);						   // colour_primaries
+						br.U(8);						   // transfer_characteristics
 						out.matrixCoeffs = (int32)br.U(8); // matrix_coefficients
 					}
 				}
@@ -312,21 +320,21 @@ namespace nkentseu {
 			out.bottomFieldPocPresent = (int32)br.U1();
 			out.numSliceGroups = (int32)br.UE() + 1;
 			if (out.numSliceGroups > 1)
-				return false; // slice groups (FMO) non gérés
+				return false;								   // slice groups (FMO) non gérés
 			out.numRefIdxL0DefaultActive = (int32)br.UE() + 1; // num_ref_idx_l0_default_active_minus1 + 1
 			out.numRefIdxL1DefaultActive = (int32)br.UE() + 1; // num_ref_idx_l1_default_active_minus1 + 1
-			out.weightedPred = (int32)br.U1();		// weighted_pred_flag (P/SP)
-			out.weightedBipredIdc = (int32)br.U(2); // weighted_bipred_idc (B)
-			out.picInitQp = 26 + br.SE(); // pic_init_qp_minus26
-			br.SE();					  // pic_init_qs_minus26
+			out.weightedPred = (int32)br.U1();				   // weighted_pred_flag (P/SP)
+			out.weightedBipredIdc = (int32)br.U(2);			   // weighted_bipred_idc (B)
+			out.picInitQp = 26 + br.SE();					   // pic_init_qp_minus26
+			br.SE();										   // pic_init_qs_minus26
 			out.chromaQpIndexOffset = br.SE();
 			out.deblockingControlPresent = (int32)br.U1();
 			out.constrainedIntraPred = (int32)br.U1();
 			out.redundantPicCntPresent = (int32)br.U1();
 			out.secondChromaQpOffset = out.chromaQpIndexOffset; // defaut si extension absente
-			if (br.MoreRbspData()) { // extension High du PPS
-				out.transform8x8Mode = (int32)br.U1(); // transform_8x8_mode_flag
-				if (br.U1()) { // pic_scaling_matrix_present_flag
+			if (br.MoreRbspData()) {							// extension High du PPS
+				out.transform8x8Mode = (int32)br.U1();			// transform_8x8_mode_flag
+				if (br.U1()) {									// pic_scaling_matrix_present_flag
 					// Fallback B : les listes 0/3/6/7 absentes héritent du SPS (s'il a des matrices).
 					if (!ReadScalingMatrices(br, false, sps ? &sps->scaling : nullptr, out.transform8x8Mode,
 											 out.scaling))

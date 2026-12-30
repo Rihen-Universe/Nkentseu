@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPARTICLESTOREGPU_H__
+#define __NKENTSEU_NKRENDERER_NKPARTICLESTOREGPU_H__
 /**
  * @file NkParticleStoreGPU.h
  * @brief Le stockage GPU de l'état des particules ordinaires : des tampons de stockage intégrés par un noyau
@@ -6,7 +9,9 @@
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkParticleStoreGPU.h — stockage GPU de l'état des particules ORDINAIRES (2026-09-05)
 // Plan (B), étapes b-c (Engine/Noge/DECISIONS_RODOLF.md) : l'état vit dans des tampons de
@@ -44,18 +49,23 @@ namespace nkentseu {
 				void Spawn(const NkParticleBirth *births, uint32 n) override;
 				void Step(NkICommandBuffer *cmd, const NkEmitterDesc &desc, float32 dt,
 						  NkParticleStepStats &stats) override;
+
 				NkBufferHandle InstanceBuffer() const override {
 					return mInstances;
 				}
+
 				uint32 DrawCount() const override {
 					return mCapacity; // les mortes ont une taille 0
 				}
+
 				uint32 AliveCount() const override {
 					return mAliveCount; // exact : le CPU tient l'horloge des vies
 				}
+
 				bool IsGPU() const override {
 					return true;
 				}
+
 				// Pourquoi Init a refusé (compute absent, NkSL, shader, pipeline, tampon) : l'appelant le dit.
 				/**
 				 * @brief Pourquoi Init a refusé, pour que l'appelant le dise.
@@ -72,6 +82,7 @@ namespace nkentseu {
 						NkVec4f velRot;
 						NkVec4f slotRotSpeed;
 				};
+
 				// Paramètres du noyau (64 o, std140) : mode 0 = naissances, 1 = intégration.
 				struct Params {
 						NkVec4f gravityDt;
@@ -80,17 +91,21 @@ namespace nkentseu {
 						float32 sizeStart = 0.f, sizeEnd = 0.f;
 						uint32 count = 0, mode = 0;
 				};
+
 				bool CompileKernel();
 
 				NkIDevice *mDevice = nullptr;
 				uint32 mCapacity = 0;
-				NkBufferHandle mState;		// 3 x vec4 par emplacement : (pos, vie) (vitesse, vie totale) (rotation, vitesse de rotation, vivante, 0)
-				NkBufferHandle mBirths;		// GpuBirth x capacité
-				NkBufferHandle mInstances;	// NkParticleInstance x capacité, STORAGE | VERTEX : le dessin le lit tel quel
+				NkBufferHandle mState; // 3 x vec4 par emplacement : (pos, vie) (vitesse, vie totale) (rotation, vitesse
+									   // de rotation, vivante, 0)
+				NkBufferHandle mBirths; // GpuBirth x capacité
+				NkBufferHandle
+					mInstances; // NkParticleInstance x capacité, STORAGE | VERTEX : le dessin le lit tel quel
 				NkBufferHandle mParamsBirth, mParamsSim;
 				NkBufferHandle mFieldUbo; // le vent (3 x vec4), écrit à chaque image
 				float32 mTime = 0.f;
-				::nkentseu::NkShaderHandle mShader; // celui du RHI -- renderer::NkShaderHandle est un AUTRE type (piege dit dans CLAUDE.md)
+				::nkentseu::NkShaderHandle
+					mShader; // celui du RHI -- renderer::NkShaderHandle est un AUTRE type (piege dit dans CLAUDE.md)
 				NkPipelineHandle mPipe;
 				NkDescSetHandle mLayout, mSetBirth, mSetSim;
 				NkICommandBuffer *mCmd = nullptr;
@@ -105,3 +120,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKPARTICLESTOREGPU_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkFluidGridRaymarch.cpp — marche de rayon dans une NkFluidGrid (Kajiya & Von
 // Herzen 1984) et couleur du corps noir (Planck 1901 + CIE 1931 approchées par
@@ -123,8 +125,9 @@ namespace nkentseu {
 								float32 la = 0.f, lb = 0.f;
 								if (RayBox(q, L, bmin, bmax, la, lb)) {
 									float32 tau = 0.f;
-									const float32 lmax =
-										(p.shadowMaxDistance > 0.f && p.shadowMaxDistance < lb) ? p.shadowMaxDistance : lb;
+									const float32 lmax = (p.shadowMaxDistance > 0.f && p.shadowMaxDistance < lb)
+															 ? p.shadowMaxDistance
+															 : lb;
 									for (float32 s = 0.5f * dsL; s < lmax; s += dsL) {
 										tau += grid.SampleDensityWorld(q + L * s) * sigmaT * dsL;
 										++stats.shadowSamples;

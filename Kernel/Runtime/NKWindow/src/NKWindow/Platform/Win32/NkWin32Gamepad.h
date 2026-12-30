@@ -4,7 +4,12 @@
  * @ingroup NKWindow
  */
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKWINDOW_NKWIN32GAMEPAD_H__
+#define __NKENTSEU_NKWINDOW_NKWIN32GAMEPAD_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 
 // =============================================================================
 // NkWin32Gamepad.h
@@ -164,7 +169,8 @@ namespace nkentseu {
 
 		/**
 		 * @fn PBattery
-		 * @brief Le pointeur vers `XInputGetBatteryInformation` (statique, nul si absent, par exemple avec XInput9_1_0).
+		 * @brief Le pointeur vers `XInputGetBatteryInformation` (statique, nul si absent, par exemple avec
+		 * XInput9_1_0).
 		 * @return Une référence vers le pointeur.
 		 */
 		inline FnGetBat &PBattery() {
@@ -174,7 +180,8 @@ namespace nkentseu {
 
 		/**
 		 * @fn EnsureLoaded
-		 * @brief Charge XInput une seule fois : essaie XInput1_4, XInput1_3 puis XInput9_1_0 et retient la première DLL trouvée.
+		 * @brief Charge XInput une seule fois : essaie XInput1_4, XInput1_3 puis XInput9_1_0 et retient la première DLL
+		 * trouvée.
 		 */
 		inline void EnsureLoaded() noexcept {
 			static bool sTried = false;
@@ -305,7 +312,8 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkWin32IsXInputVID
-	 * @brief Dit si un identifiant de constructeur (VID) est dans la liste des fabricants de manettes XInput (Microsoft, Mad Catz, PDP, Razer, PowerA, Harmonix).
+	 * @brief Dit si un identifiant de constructeur (VID) est dans la liste des fabricants de manettes XInput
+	 * (Microsoft, Mad Catz, PDP, Razer, PowerA, Harmonix).
 	 * @param vid L'identifiant de constructeur USB.
 	 * @return Vrai si le VID est connu comme XInput, faux sinon.
 	 */
@@ -344,7 +352,8 @@ namespace nkentseu {
 
 	/**
 	 * @struct NkDIDeviceContext
-	 * @brief Contexte d'un périphérique DirectInput : son objet, ses GUID, son nom, ses nombres de boutons et d'axes, et son état courant et précédent.
+	 * @brief Contexte d'un périphérique DirectInput : son objet, ses GUID, son nom, ses nombres de boutons et d'axes,
+	 * et son état courant et précédent.
 	 */
 	struct NkDIDeviceContext {
 			IDirectInputDevice8W *device = nullptr;
@@ -402,7 +411,8 @@ namespace nkentseu {
 
 	/**
 	 * @struct NkDIEnumCtx
-	 * @brief Données de l'énumération des périphériques : l'interface DirectInput, le tableau de sortie et le nombre maximal de périphériques.
+	 * @brief Données de l'énumération des périphériques : l'interface DirectInput, le tableau de sortie et le nombre
+	 * maximal de périphériques.
 	 */
 	struct NkDIEnumCtx {
 			IDirectInput8W *di8 = nullptr;
@@ -412,7 +422,8 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkDIEnumDevicesCallback
-	 * @brief Rappel d'énumération DirectInput : crée et ajoute chaque périphérique non XInput au tableau, jusqu'au maximum.
+	 * @brief Rappel d'énumération DirectInput : crée et ajoute chaque périphérique non XInput au tableau, jusqu'au
+	 * maximum.
 	 * @param ddi Le périphérique énuméré.
 	 * @param pvRef Un NkDIEnumCtx.
 	 * @return DIENUM_STOP si le contexte est invalide ou le maximum atteint, DIENUM_CONTINUE sinon.
@@ -589,12 +600,12 @@ namespace nkentseu {
 		}
 
 		// Axes D-pad analogiques
-		const float32 dpadX = s.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Right)]	 ? 1.f
+		const float32 dpadX = s.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Right)]	? 1.f
 							  : s.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Left)] ? -1.f
-																								 : 0.f;
-		const float32 dpadY = s.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Up)]	 ? 1.f
+																											: 0.f;
+		const float32 dpadY = s.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Up)]		? 1.f
 							  : s.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Down)] ? -1.f
-																								 : 0.f;
+																											: 0.f;
 
 		s.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_X)] = dpadX;
 		s.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_Y)] = dpadY;
@@ -622,7 +633,8 @@ namespace nkentseu {
 
 	/**
 	 * @class NkWin32Gamepad
-	 * @brief Gamepads Windows : XInput et DirectInput ensemble, les périphériques XInput étant exclus de DirectInput pour éviter les doublons.
+	 * @brief Gamepads Windows : XInput et DirectInput ensemble, les périphériques XInput étant exclus de DirectInput
+	 * pour éviter les doublons.
 	 */
 	class NkWin32Gamepad final : public NkIGamepad {
 		public:
@@ -795,7 +807,10 @@ namespace nkentseu {
 				s.connected = true;
 				s.info.index = idx;
 
-				auto btn = [&](B b, WORD mask) { s.buttons[static_cast<uint32>(b)] = (xp.wButtons & mask) != 0; };
+				auto btn = [&](B b, WORD mask) {
+					// Range l'état d'un bouton XInput.
+					s.buttons[static_cast<uint32>(b)] = (xp.wButtons & mask) != 0;
+				};
 
 				btn(B::NK_GamepadButton_South, XINPUT_GAMEPAD_A);
 				btn(B::NK_GamepadButton_East, XINPUT_GAMEPAD_B);
@@ -817,7 +832,10 @@ namespace nkentseu {
 				s.buttons[static_cast<uint32>(B::NK_GamepadButton_LT_Digital)] = (lt > 0.5f);
 				s.buttons[static_cast<uint32>(B::NK_GamepadButton_RT_Digital)] = (rt > 0.5f);
 
-				auto ax = [&](A a, float32 v) { s.axes[static_cast<uint32>(a)] = v; };
+				auto ax = [&](A a, float32 v) {
+					// Range la valeur d'un axe.
+					s.axes[static_cast<uint32>(a)] = v;
+				};
 				ax(A::NK_GamepadAxis_LX, NkXI_Deadzone(xp.sThumbLX, NK_XI_DEADZONE_L));
 				ax(A::NK_GamepadAxis_LY, NkXI_Deadzone(xp.sThumbLY, NK_XI_DEADZONE_L));
 				ax(A::NK_GamepadAxis_RX, NkXI_Deadzone(xp.sThumbRX, NK_XI_DEADZONE_R));
@@ -826,12 +844,12 @@ namespace nkentseu {
 				ax(A::NK_GamepadAxis_RT, rt);
 
 				// D-pad axes analogiques (pour cohérence avec DInput)
-				ax(A::NK_GamepadAxis_DPad_X, s.buttons[static_cast<uint32>(B::NK_GamepadButton_DPad_Right)]  ? 1.f
-										 : s.buttons[static_cast<uint32>(B::NK_GamepadButton_DPad_Left)] ? -1.f
-																							  : 0.f);
-				ax(A::NK_GamepadAxis_DPad_Y, s.buttons[static_cast<uint32>(B::NK_GamepadButton_DPad_Up)]	  ? 1.f
-										 : s.buttons[static_cast<uint32>(B::NK_GamepadButton_DPad_Down)] ? -1.f
-																							  : 0.f);
+				ax(A::NK_GamepadAxis_DPad_X, s.buttons[static_cast<uint32>(B::NK_GamepadButton_DPad_Right)]	 ? 1.f
+											 : s.buttons[static_cast<uint32>(B::NK_GamepadButton_DPad_Left)] ? -1.f
+																											 : 0.f);
+				ax(A::NK_GamepadAxis_DPad_Y, s.buttons[static_cast<uint32>(B::NK_GamepadButton_DPad_Up)]	 ? 1.f
+											 : s.buttons[static_cast<uint32>(B::NK_GamepadButton_DPad_Down)] ? -1.f
+																											 : 0.f);
 			}
 
 			static void FillXInputBattery(DWORD idx, NkGamepadSnapshot &s) noexcept {
@@ -916,7 +934,7 @@ namespace nkentseu {
 						info.type = NkGamepadType::NK_GamepadType_Nintendo;
 
 					nkentseu::NkSnprintf(info.id, sizeof(info.id), "DInput#%u-VID_%04X-PID_%04X", i,
-								  static_cast<unsigned>(vid), static_cast<unsigned>(pid));
+										 static_cast<unsigned>(vid), static_cast<unsigned>(pid));
 					nkentseu::NkSnprintf(info.name, sizeof(info.name), "%s", dc.name);
 				}
 			}
@@ -966,3 +984,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_WINDOWS && !NKENTSEU_PLATFORM_UWP && !NKENTSEU_PLATFORM_XBOX
+
+#endif // __NKENTSEU_NKWINDOW_NKWIN32GAMEPAD_H__

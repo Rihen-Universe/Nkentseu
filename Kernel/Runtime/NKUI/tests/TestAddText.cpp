@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // @File    TestAddText.cpp
 // @Brief   NkUIDrawList::AddText et AddTextWrapped dessinent le texte sur les calques d'un contexte initialisé.
@@ -72,8 +74,7 @@ NKUI_BANC(AddText) {
 					 "le haut du texte est à la position donnée (pas au-dessus, pas une ligne plus bas)");
 	}
 
-	calque.AddTextWrapped(NkRect{10.f, 60.f, 60.f, 100.f}, "un texte assez long pour aller a la ligne",
-						  NkColor::White);
+	calque.AddTextWrapped(NkRect{10.f, 60.f, 60.f, 100.f}, "un texte assez long pour aller a la ligne", NkColor::White);
 	::printf("    AddTextWrapped : %u sommets\n", static_cast<unsigned>(calque.vtxCount - apresTexte));
 	NKUI_VERIFIE(fautes, calque.vtxCount > apresTexte, "AddTextWrapped ajoute des sommets");
 

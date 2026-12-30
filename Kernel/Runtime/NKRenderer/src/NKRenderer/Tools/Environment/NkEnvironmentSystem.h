@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKENVIRONMENTSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKENVIRONMENTSYSTEM_H__
 /**
  * @file NkEnvironmentSystem.h
  * @brief Les ressources de l'éclairage par image (IBL) : cubemap d'irradiance, cubemap préfiltrée et table BRDF.
@@ -34,8 +39,8 @@ namespace nkentseu {
 		// Source de l'environnement IBL choisie au Init par l'application.
 		enum class NkEnvSource : uint8 {
 			NK_EnvSource_Procedural = 0, // gradient sky parametrable (default)
-			NK_EnvSource_HDR_File = 1,   // charge un .hdr equirect 360 depuis hdrPath
-			NK_EnvSource_None = 2,	   // pas d'auto-load (textures creées mais vides)
+			NK_EnvSource_HDR_File = 1,	 // charge un .hdr equirect 360 depuis hdrPath
+			NK_EnvSource_None = 2,		 // pas d'auto-load (textures creées mais vides)
 		};
 
 		struct NkEnvironmentConfig {
@@ -136,8 +141,7 @@ namespace nkentseu {
 		// sur la turbidite et l'albedo — adaptee du code officiel BSD (v1.4a,
 		// ArHosekSkyModel.c), tables incluses telles quelles. L'elevation est
 		// attendue >= 0 : le modele n'est pas defini sous l'horizon.
-		void NkHosekCookRGB(float32 turbidity, const NkVec3f &albedo, float32 sunElevRad,
-							NkHosekSkyCoeffs &out);
+		void NkHosekCookRGB(float32 turbidity, const NkVec3f &albedo, float32 sunElevRad, NkHosekSkyCoeffs &out);
 		// Evaluation CPU de la formule (meme calcul que le shader). Sert a la
 		// NORMALISATION : on evalue une reference pour caler l'exposition sans
 		// avoir a regler un facteur a l'oeil.
@@ -150,12 +154,14 @@ namespace nkentseu {
 		// Sert a l'IBL (la cubemap d'eclairage suit enfin le ciel affiche), au traceur de chemins
 		// et a la reference Cycles (la meme table).
 		struct NkSkyParams; // plus bas
+
 		struct NkHosekSky {
 				NkHosekSkyCoeffs cur;
 				float32 scale = 1.f, fade = 1.f;
 				NkVec3f towardSun = {0.f, 1.f, 0.f};
 				NkVec3f sol = {0.10f, 0.08f, 0.06f};
 		};
+
 		void NkHosekCielPreparer(const NkSkyParams &P, NkHosekSky &c);
 		/// radiance du ciel dans la direction (dx, dy, dz) unitaire, Y en haut
 		NkVec3f NkHosekCielEval(const NkHosekSky &c, float32 dx, float32 dy, float32 dz);
@@ -232,20 +238,22 @@ namespace nkentseu {
 				// etoile bleue. La teinte du MONDE entier en decoule.
 				float32 alienTempK = 5778.f;
 				// (03/12/2026) L'ECHELLE DE STOCKAGE DE L'IBL. Les cubes d'irradiance et de prefiltre sont
-				// en 8 bits, bornes a [0, 1] ; le ciel physique (Hosek) a une radiance proportionnelle a sunIntensity (45 pour
-				// un soleil de 45 klux) : son irradiance y etait ECRETEE a 1, et le temps reel de la cour avait des ombres
-				// trente fois trop noires. Les cubes stockent la valeur x storageScale ; Render3D divise la force de
-				// l'IBL par l'echelle des cubes envoyes (GetStorageScale). 1 : rien ne change (le defaut, au bit).
+				// en 8 bits, bornes a [0, 1] ; le ciel physique (Hosek) a une radiance proportionnelle a sunIntensity
+				// (45 pour un soleil de 45 klux) : son irradiance y etait ECRETEE a 1, et le temps reel de la cour
+				// avait des ombres trente fois trop noires. Les cubes stockent la valeur x storageScale ; Render3D
+				// divise la force de l'IBL par l'echelle des cubes envoyes (GetStorageScale). 1 : rien ne change (le
+				// defaut, au bit).
 				float32 storageScale = 1.f;
 				// (06/12/2026) LE SOL ECLAIRE SOUS L'HORIZON (ciel de Hosek). Le ciel y est multiplie par
-				// son echelle (sunIntensity / luminance de reference, ~45) mais le sol prenait `ground` TEL QUEL (0,25) :
-				// 180 fois plus sombre que le ciel, et un chrome qui regarde vers le bas (l'echelle de la piscine) refletait
-				// du noir. Vrai : sous l'horizon, la radiance d'un sol lambertien d'albedo `ground` (le meme albedo que
-				// Hosek recoit) eclaire par ce ciel et par le soleil : ground x (E ciel horizontal + solEclairementSoleil x
-				// sin(hauteur du soleil) x sunColor) / pi. Faux (le defaut) : rien ne change, au bit (ni le cube, ni sa cle).
+				// son echelle (sunIntensity / luminance de reference, ~45) mais le sol prenait `ground` TEL QUEL (0,25)
+				// : 180 fois plus sombre que le ciel, et un chrome qui regarde vers le bas (l'echelle de la piscine)
+				// refletait du noir. Vrai : sous l'horizon, la radiance d'un sol lambertien d'albedo `ground` (le meme
+				// albedo que Hosek recoit) eclaire par ce ciel et par le soleil : ground x (E ciel horizontal +
+				// solEclairementSoleil x sin(hauteur du soleil) x sunColor) / pi. Faux (le defaut) : rien ne change, au
+				// bit (ni le cube, ni sa cle).
 				bool solEclaire = false;
-				// L'eclairement du soleil sur un plan qui lui fait face, dans les unites de la radiance du ciel (celles de la
-				// directionnelle : sa force). 0 : le sol n'est eclaire que par le ciel.
+				// L'eclairement du soleil sur un plan qui lui fait face, dans les unites de la radiance du ciel (celles
+				// de la directionnelle : sa force). 0 : le sol n'est eclaire que par le ciel.
 				float32 solEclairementSoleil = 0.f;
 				// ROTATION CELESTE, en radians par seconde. Le champ d'etoiles
 				// tourne lentement, comme la voute vue du sol. A 0 il est fige.
@@ -270,6 +278,7 @@ namespace nkentseu {
 				// le genre d'etat affiche sans rapport avec l'etat effectif qu'on
 				// a passe la soiree a supprimer.
 				static constexpr int32 kMaxMoons = 2;
+
 				struct NkSkyMoon {
 						// Direction VERS la lune (et non de propagation, contrairement
 						// au soleil) : c'est « ou elle est dans le ciel », qui est la
@@ -292,6 +301,7 @@ namespace nkentseu {
 						// droite. L'angle du terminateur, en somme.
 						float32 phase = 0.25f;
 				};
+
 				int32 moonCount = 0; // 0 = aucune
 				NkSkyMoon moons[kMaxMoons];
 		};
@@ -346,12 +356,14 @@ namespace nkentseu {
 				}
 
 				// (09/12/2026) LA TABLE (A, B) DU TRACEUR : vrai, la table integre ce que le traceur de
-				// chemins integre (NkPathTracerCore.cpp EvalBase : Smith SEPARABLE exact, a2 = rugosite^4, Schlick F(v.h)),
-				// 256 echantillons, arrondie ; faux, la table d'avant (Karis, k = a/2, 32 echantillons, tronquee), au bit.
-				// Mesure (outils/table_ab.py de hall-temps-reel-10) : la table d'avant rend F0 x A + B de 6 a 22 % SOUS ce
-				// que le traceur integre aux angles rasants (parquet, n.v 0,2 a 0,35 : 0,88 a 0,93 ; murs rugueux : 0,78 a
-				// 0,86). La table est reecrite tout de suite si elle existe ; la cle du cache disque la distingue.
+				// chemins integre (NkPathTracerCore.cpp EvalBase : Smith SEPARABLE exact, a2 = rugosite^4, Schlick
+				// F(v.h)), 256 echantillons, arrondie ; faux, la table d'avant (Karis, k = a/2, 32 echantillons,
+				// tronquee), au bit. Mesure (outils/table_ab.py) : la table d'avant rend F0 x A +
+				// B de 6 a 22 % SOUS ce que le traceur integre aux angles rasants (parquet, n.v 0,2 a 0,35 : 0,88 a
+				// 0,93 ; murs rugueux : 0,78 a 0,86). La table est reecrite tout de suite si elle existe ; la cle du
+				// cache disque la distingue.
 				void SetTracerBrdfTable(bool tracer);
+
 				bool GetTracerBrdfTable() const {
 					return mTracerBrdfTable;
 				}
@@ -382,27 +394,27 @@ namespace nkentseu {
 				}
 
 				// (18/11/2026) LE CIEL HORS DU FIL DE L'IMAGE : apres le premier ciel (synchrone),
-				// LoadProceduralEx lance le calcul du ciel et de son IBL sur un fil a part (le dernier demande gagne) ; Pump(),
-				// au debut de chaque image, envoie les textures d'un calcul fini et lance le suivant. NK_IBL_SYNCHRONE=1 :
-				// tout sur le fil de l'image, comme avant (contre-epreuve).
+				// LoadProceduralEx lance le calcul du ciel et de son IBL sur un fil a part (le dernier demande gagne) ;
+				// Pump(), au debut de chaque image, envoie les textures d'un calcul fini et lance le suivant.
+				// NK_IBL_SYNCHRONE=1 : tout sur le fil de l'image, comme avant (contre-epreuve).
 				void Pump();
 
 			private:
-				struct NkIBLDeferred; // (trr8) le calcul de fond (NkEnvironmentSystem.cpp)
+				struct NkIBLDeferred; // le calcul de fond (NkEnvironmentSystem.cpp)
 				NkIBLDeferred *mDeferred = nullptr;
-				bool mIBLPremier = false;		// (trr8) le premier ciel est fait
+				bool mIBLPremier = false;	 // le premier ciel est fait
 				float32 mStorageScale = 1.f; // (03/12/2026) l'echelle des cubes envoyes
-				bool mPompe = false; // (19/11, trr8) Pump() a deja ete appele : sans lui, le ciel reste synchrone (une application
-									 // qui ne l'appelle pas n'enverrait jamais un ciel calcule en fond)
-				bool mDeferredWrite = false; // (trr8) vrai pendant le calcul de fond : les ecritures sont gardees
-				bool mLutFaite = false;			// (trr8) la LUT BRDF ne depend pas du ciel : une fois
+				bool mPompe = false; // (19/11) Pump() a deja ete appele : sans lui, le ciel reste synchrone (une
+									 // application qui ne l'appelle pas n'enverrait jamais un ciel calcule en fond)
+				bool mDeferredWrite = false; // vrai pendant le calcul de fond : les ecritures sont gardees
+				bool mLutFaite = false;		 // la LUT BRDF ne depend pas du ciel : une fois
 				uint32 mLutSize = 0;
 				NkVector<uint8> mLutGardee;
-				bool mTracerBrdfTable = false;	 // SetTracerBrdfTable
-				bool mTracerKeptLut = false;	 // la table gardee est celle du traceur
-				void CalculerIBLProcedural(const NkSkyParams &params); // (trr8) l'ancien corps de LoadProceduralEx
-				void WriteIBL(NkTextureHandle t, const void *data, uint32 w, uint32 h, uint32 mip, uint32 face, usize bytes,
-							   bool whole);
+				bool mTracerBrdfTable = false;						   // SetTracerBrdfTable
+				bool mTracerKeptLut = false;						   // la table gardee est celle du traceur
+				void CalculerIBLProcedural(const NkSkyParams &params); // l'ancien corps de LoadProceduralEx
+				void WriteIBL(NkTextureHandle t, const void *data, uint32 w, uint32 h, uint32 mip, uint32 face,
+							  usize bytes, bool whole);
 				void LancerIBL(const NkSkyParams &params);
 				void EnvoyerIBL(bool all);
 				void WaitIBL(bool forgetPending);
@@ -421,3 +433,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKENVIRONMENTSYSTEM_H__

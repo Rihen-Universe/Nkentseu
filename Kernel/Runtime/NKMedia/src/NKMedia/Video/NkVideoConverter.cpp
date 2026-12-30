@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Video/NkVideoConverter.cpp — pipeline de conversion vidéo from-scratch.
 // Source (décodage) → RGB → Sink (réencodage). Réutilise NKImage + NkVideoWriter +
@@ -37,7 +39,8 @@ namespace nkentseu {
 			}
 
 			NkVideoInputFormat FmtOf(int32 channels) {
-				return channels == 4 ? NkVideoInputFormat::NK_VideoInputFormat_RGBA32 : NkVideoInputFormat::NK_VideoInputFormat_RGB24;
+				return channels == 4 ? NkVideoInputFormat::NK_VideoInputFormat_RGBA32
+									 : NkVideoInputFormat::NK_VideoInputFormat_RGB24;
 			}
 
 			// Sink polymorphe (par extension) : H.264 (.mp4/.mov) ou NkVideoWriter (.avi/.m1v/.mpg).
@@ -69,9 +72,11 @@ namespace nkentseu {
 						kind = 1;
 						return vw.Open(out, cfg);
 					}
+
 					bool Write(const uint8 *rgb, NkVideoInputFormat fmt) {
 						return kind == 0 ? h264.WriteFrame(rgb, fmt) : vw.WriteFrame(rgb, fmt);
 					}
+
 					bool Close() {
 						return kind == 0 ? h264.Close() : vw.Close();
 					}
@@ -102,6 +107,7 @@ namespace nkentseu {
 			inline uint32 Rd32LE(const uint8 *b) {
 				return (uint32)b[0] | ((uint32)b[1] << 8) | ((uint32)b[2] << 16) | ((uint32)b[3] << 24);
 			}
+
 			inline bool Tag4(const uint8 *b, char a, char c, char d, char e) {
 				return b[0] == (uint8)a && b[1] == (uint8)c && b[2] == (uint8)d && b[3] == (uint8)e;
 			}
@@ -168,8 +174,8 @@ namespace nkentseu {
 			for (usize i = 12; i + 12 < sz; ++i) {
 				if (Tag4(b + i, 'L', 'I', 'S', 'T') && Tag4(b + i + 8, 'm', 'o', 'v', 'i')) {
 					const uint32 listSize = Rd32LE(b + i + 4);
-					moviData = i + 12;			  // après 'LIST'[4] size[4] 'movi'[4]
-					moviEnd = i + 8 + listSize;	  // fin de la LIST
+					moviData = i + 12;			// après 'LIST'[4] size[4] 'movi'[4]
+					moviEnd = i + 8 + listSize; // fin de la LIST
 					if (moviEnd > sz)
 						moviEnd = sz;
 					break;

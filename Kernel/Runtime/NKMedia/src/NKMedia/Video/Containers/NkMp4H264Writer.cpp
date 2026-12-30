@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Video/Containers/NkMp4H264Writer.cpp — muxer MP4 (ISOBMFF) H.264 (avc1).
 // ftyp (isom) + mdat (NAL longueur-préfixées) + moov (avc1/avcC + stbl + stss).
@@ -12,33 +14,40 @@ namespace nkentseu {
 		namespace {
 			struct ByteBuf {
 					NkVector<uint8> d;
+
 					void u8v(uint8 v) {
 						d.PushBack(v);
 					}
+
 					void u16(uint16 v) {
 						d.PushBack((uint8)(v >> 8));
 						d.PushBack((uint8)(v & 0xFF));
 					}
+
 					void u32(uint32 v) {
 						d.PushBack((uint8)(v >> 24));
 						d.PushBack((uint8)((v >> 16) & 0xFF));
 						d.PushBack((uint8)((v >> 8) & 0xFF));
 						d.PushBack((uint8)(v & 0xFF));
 					}
+
 					void tag(char a, char b, char c, char e) {
 						d.PushBack((uint8)a);
 						d.PushBack((uint8)b);
 						d.PushBack((uint8)c);
 						d.PushBack((uint8)e);
 					}
+
 					void bytes(const uint8 *p, usize n) {
 						for (usize i = 0; i < n; ++i)
 							d.PushBack(p[i]);
 					}
+
 					void append(const ByteBuf &o) {
 						for (uint64 i = 0; i < o.d.Size(); ++i)
 							d.PushBack(o.d[i]);
 					}
+
 					usize size() const {
 						return (usize)d.Size();
 					}
@@ -91,6 +100,7 @@ namespace nkentseu {
 			for (uint32 i = 0; i < size; ++i)
 				mSps.PushBack(data[i]);
 		}
+
 		void NkMp4H264Writer::SetPps(const uint8 *data, uint32 size) {
 			mPps.Clear();
 			for (uint32 i = 0; i < size; ++i)
@@ -118,6 +128,7 @@ namespace nkentseu {
 					return 0x55C4; // 'und' (le tag complet part dans la box elng)
 				return (uint16)((((int32)c0 - 0x60) << 10) | (((int32)c1 - 0x60) << 5) | ((int32)c2 - 0x60));
 			}
+
 			void CopyLang(char *dst, const char *src) {
 				int32 i = 0;
 				if (src)
@@ -231,12 +242,12 @@ namespace nkentseu {
 
 			// ---- avcC (AVCDecoderConfigurationRecord) ----
 			ByteBuf avcc;
-			avcc.u8v(1);			// configurationVersion
-			avcc.u8v(mSps[1]);		// AVCProfileIndication (profile_idc)
-			avcc.u8v(mSps[2]);		// profile_compatibility (constraints)
-			avcc.u8v(mSps[3]);		// AVCLevelIndication (level_idc)
-			avcc.u8v(0xFF);			// 6 bits réservés + lengthSizeMinusOne = 3 (NAL sur 4 octets)
-			avcc.u8v(0xE1);			// 3 bits réservés + numOfSequenceParameterSets = 1
+			avcc.u8v(1);	   // configurationVersion
+			avcc.u8v(mSps[1]); // AVCProfileIndication (profile_idc)
+			avcc.u8v(mSps[2]); // profile_compatibility (constraints)
+			avcc.u8v(mSps[3]); // AVCLevelIndication (level_idc)
+			avcc.u8v(0xFF);	   // 6 bits réservés + lengthSizeMinusOne = 3 (NAL sur 4 octets)
+			avcc.u8v(0xE1);	   // 3 bits réservés + numOfSequenceParameterSets = 1
 			avcc.u16((uint16)mSps.Size());
 			avcc.bytes(mSps.Data(), (usize)mSps.Size());
 			avcc.u8v(1); // numOfPictureParameterSets
@@ -246,11 +257,11 @@ namespace nkentseu {
 			// ---- stsd → avc1 (VisualSampleEntry) + avcC ----
 			ByteBuf visual;
 			for (int i = 0; i < 6; ++i)
-				visual.u8v(0);	  // reserved
-			visual.u16(1);		  // data_reference_index
-			visual.u16(0);		  // pre_defined
-			visual.u16(0);		  // reserved
-			visual.u32(0);		  // pre_defined[3]
+				visual.u8v(0); // reserved
+			visual.u16(1);	   // data_reference_index
+			visual.u16(0);	   // pre_defined
+			visual.u16(0);	   // reserved
+			visual.u32(0);	   // pre_defined[3]
 			visual.u32(0);
 			visual.u32(0);
 			visual.u16((uint16)mWidth);
@@ -519,24 +530,24 @@ namespace nkentseu {
 				ByteBuf tx;
 				for (int i = 0; i < 6; ++i)
 					tx.u8v(0);
-				tx.u16(1);	   // data_reference_index
-				tx.u32(0);	   // displayFlags
-				tx.u8v(1);	   // horizontal-justification (centre)
-				tx.u8v(0xFF);  // vertical-justification (bas)
-				tx.u8v(0);	   // background RGBA
+				tx.u16(1);	  // data_reference_index
+				tx.u32(0);	  // displayFlags
+				tx.u8v(1);	  // horizontal-justification (centre)
+				tx.u8v(0xFF); // vertical-justification (bas)
+				tx.u8v(0);	  // background RGBA
 				tx.u8v(0);
 				tx.u8v(0);
 				tx.u8v(0);
-				tx.u16(0);	   // BoxRecord top/left/bottom/right
+				tx.u16(0); // BoxRecord top/left/bottom/right
 				tx.u16(0);
 				tx.u16(0);
 				tx.u16(0);
-				tx.u16(0);	   // StyleRecord startChar
-				tx.u16(0);	   // endChar
-				tx.u16(1);	   // fontID
-				tx.u8v(0);	   // faceStyleFlags
-				tx.u8v(18);	   // fontSize
-				tx.u8v(255);   // texte RGBA (blanc opaque)
+				tx.u16(0);	 // StyleRecord startChar
+				tx.u16(0);	 // endChar
+				tx.u16(1);	 // fontID
+				tx.u8v(0);	 // faceStyleFlags
+				tx.u8v(18);	 // fontSize
+				tx.u8v(255); // texte RGBA (blanc opaque)
 				tx.u8v(255);
 				tx.u8v(255);
 				tx.u8v(255);

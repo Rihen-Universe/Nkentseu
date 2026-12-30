@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKEDITOVERLAYSTYLE_H__
+#define __NKENTSEU_NKRENDERER_NKEDITOVERLAYSTYLE_H__
 /**
  * @file NkEditOverlayStyle.h
  * @brief L'apparence du mode édition (couleurs, tailles du calque d'édition) écrite en un seul endroit pour
@@ -7,7 +10,9 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkEditOverlayStyle.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
@@ -62,13 +67,13 @@ namespace nkentseu {
 				//       affirmait que Blender distingue les trois etats par la taille
 				//       AUTANT que par la couleur. Rien dans les captures ne le soutient.
 				//       Il les distingue par la COULEUR. Je retire l'affirmation.
-				static constexpr float32 kHalfVertex = 2.0f;		///< non selectionne (mesure)
-				static constexpr float32 kHalfVertexSel = 2.0f;		///< selectionne (mesure)
+				static constexpr float32 kHalfVertex = 2.0f;	///< non selectionne (mesure)
+				static constexpr float32 kHalfVertexSel = 2.0f; ///< selectionne (mesure)
 				/// ⚠️ NON MESURE dans Blender : aucune capture ne montre un sommet ACTIF
 				///    isole dont on puisse prendre la taille. On le garde un cran plus
 				///    gros pour qu'il se distingue meme quand tout est selectionne, et
 				///    c'est un CHOIX assume, pas un releve.
-				static constexpr float32 kHalfVertexActive = 2.4f;	///< actif (NON MESURE)
+				static constexpr float32 kHalfVertexActive = 2.4f; ///< actif (NON MESURE)
 
 				// ── CENTRES DE FACE : memes etats, un cran plus discret au repos
 				static constexpr float32 kHalfFace = 1.4f;
@@ -138,7 +143,9 @@ namespace nkentseu {
 				// Palette Blender Edit Mode : cage quasi NOIRE, selection ORANGE
 				// VIF, actif BLANC.
 				/// NOIR PUR, mesure : (0,0,0) dans 053421. Nous avions (5,5,8).
-				static NkVec4f Sommet() { return NkVec4f{0.f, 0.f, 0.f, 1.f}; }
+				static NkVec4f Sommet() {
+					return NkVec4f{0.f, 0.f, 0.f, 1.f};
+				}
 
 				/// ⚠️ CE NOMBRE EST UNE CALIBRATION MESUREE, PAS LA COULEUR DE BLENDER.
 				///    La cible relevee dans Blender est (255, 121, 0) A L'ECRAN. On ne
@@ -161,11 +168,21 @@ namespace nkentseu {
 				/// ⚠️ LA MEME REGLE VAUT POUR LE REMPLISSAGE DE FACE, et pour la meme
 				///    raison : on ne recopie pas un nombre lu dans une capture d'un
 				///    autre moteur. On pose, on rend, on mesure, on corrige.
-				static NkVec4f SommetSel() { return NkVec4f{1.f, 0.155f, 0.f, 1.f}; }
-				static NkVec4f Active() { return NkVec4f{1.f, 1.f, 1.f, 1.f}; }
-				static NkVec4f Lisere() { return NkVec4f{0.f, 0.f, 0.f, 0.9f}; }
+				static NkVec4f SommetSel() {
+					return NkVec4f{1.f, 0.155f, 0.f, 1.f};
+				}
 
-				static NkVec4f Arete() { return NkVec4f{0.f, 0.f, 0.f, 1.f}; }
+				static NkVec4f Active() {
+					return NkVec4f{1.f, 1.f, 1.f, 1.f};
+				}
+
+				static NkVec4f Lisere() {
+					return NkVec4f{0.f, 0.f, 0.f, 0.9f};
+				}
+
+				static NkVec4f Arete() {
+					return NkVec4f{0.f, 0.f, 0.f, 1.f};
+				}
 
 				/// ⚠️ EXACTEMENT LA MEME QUE `SommetSel()`, ET C'EST LE POINT.
 				///    Blender emploie UNE SEULE couleur de selection pour le sommet et
@@ -175,7 +192,9 @@ namespace nkentseu {
 				///    intention.
 				///    Elle DELEGUE au lieu de recopier : deux literals egaux aujourd'hui
 				///    divergeraient au premier reglage.
-				static NkVec4f AreteSel() { return SommetSel(); }
+				static NkVec4f AreteSel() {
+					return SommetSel();
+				}
 
 				/// L'ALPHA DU REMPLISSAGE DE FACE.
 				/// ⚠️ IL REPOND A UN ECART MESURE, ET L'ECART ETAIT ENORME. Sur la
@@ -240,3 +259,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKEDITOVERLAYSTYLE_H__

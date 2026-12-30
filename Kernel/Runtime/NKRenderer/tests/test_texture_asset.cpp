@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_texture_asset.cpp — LE TELEVERSEMENT SANS DECODAGE, EXECUTE
 //
@@ -132,8 +134,8 @@ int main() {
 
 	std::snprintf(d, sizeof(d), "%u niveaux dans le dorsal, %u dans le fichier", (unsigned)tex->mips.Size(),
 				  expected.mipCount);
-	Verdict("televersement / la texture porte TOUS les niveaux", nk_size(tex->mips.Size()) == nk_size(expected.mipCount),
-			d);
+	Verdict("televersement / la texture porte TOUS les niveaux",
+			nk_size(tex->mips.Size()) == nk_size(expected.mipCount), d);
 
 	// Chaque niveau, octet par octet, contre le fichier. C'est ici que se juge
 	// « televerse sans decodage » : si le RHI avait regenere la chaine lui-meme,
@@ -158,9 +160,8 @@ int main() {
 	}
 	std::snprintf(d, sizeof(d), "%llu octet(s) different(s) sur %llu, %llu niveau(x) compare(s)",
 				  (unsigned long long)different, (unsigned long long)total, (unsigned long long)comparedLevels);
-	Verdict("televersement / chaque niveau est celui du fichier, au bit", different == 0 && total > 0 &&
-																			 comparedLevels == expected.levels.Size(),
-			d);
+	Verdict("televersement / chaque niveau est celui du fichier, au bit",
+			different == 0 && total > 0 && comparedLevels == expected.levels.Size(), d);
 
 	// ── 5. CONTRE-EPREUVE du repli : un actif qui ne porte PAS de pixels ──
 	// Sans elle, un `LoadBaked` qui accepterait n'importe quoi passerait le
@@ -171,8 +172,8 @@ int main() {
 		settingsOnly.sRGB = true;
 		const char *settingsPath = "Build/nktex_temoin_reglages.nktex";
 		NkAssetId id;
-		const bool written = NkTextureAssetIO::Save(settingsOnly, NkString(settingsPath),
-												  NkString("/Textures/TemoinReglages"), &id);
+		const bool written =
+			NkTextureAssetIO::Save(settingsOnly, NkString(settingsPath), NkString("/Textures/TemoinReglages"), &id);
 		if (!written) {
 			Verdict("repli / preparation", false, "impossible d'ecrire l'actif de reglages");
 		} else {
@@ -203,7 +204,8 @@ int main() {
 		// RHI aujourd'hui. Le refus doit venir d'ici, pas d'un pas de ligne nul
 		// calcule trois couches plus bas.
 		const NkGPUFormat f = NkTextureLibrary::GpuFormatFromCode(NK_TexFormatCode_BC7_Unorm);
-		std::snprintf(d, sizeof(d), "BC7 -> %s", f == NkGPUFormat::NK_GPUFormat_Undefined ? "NK_UNDEFINED (refuse)" : "un format");
+		std::snprintf(d, sizeof(d), "BC7 -> %s",
+					  f == NkGPUFormat::NK_GPUFormat_Undefined ? "NK_UNDEFINED (refuse)" : "un format");
 		Verdict("refus / un format par blocs est refuse a l'entree", f == NkGPUFormat::NK_GPUFormat_Undefined, d);
 
 		const NkGPUFormat g = NkTextureLibrary::GpuFormatFromCode(NK_TexFormatCode_RGBA8_SRGB);
@@ -232,7 +234,7 @@ int main() {
 		if (!NkTextureOven::BakeFile(png, r2, p2, &e2)) {
 			Verdict("bout en bout / cuisson d'un PNG du depot", false, e2.CStr());
 		} else if (!NkWriteTextureAsset(p2.Data(), p2.Size(), activePng, NkStringView("/Textures/TestPattern"),
-										 NkStringView(png), nullptr, &e2)) {
+										NkStringView(png), nullptr, &e2)) {
 			Verdict("bout en bout / ecriture de l'actif", false, e2.CStr());
 		} else {
 			NkTexHandle h2 = NkTextureAssetIO::LoadBaked(NkString(activePng), &lib);
@@ -421,9 +423,9 @@ int main() {
 			NkTexOvenSettings r;
 			r.sRGB = srgb;
 			r.generateMips = false;
-			r.filterMode = NK_TexFilterMode_Linear;	  // ce que le temoin demandera
-			r.compression = NK_TexFormatCode_Unknown;	  // idem : ce banc juge le CACHE,
-												  // pas la compression
+			r.filterMode = NK_TexFilterMode_Linear; // ce que le temoin demandera
+			r.compression = NK_TexFormatCode_Unknown;  // idem : ce banc juge le CACHE,
+											   // pas la compression
 			const nk_uint64 emp = NkTexCacheNaming::Fingerprint(source, r);
 			if (emp != 0u)
 				std::remove(NkTexCacheNaming::Path(emp).CStr());
@@ -443,8 +445,7 @@ int main() {
 			const int t1 = TeinteTeleversee(l1, NkString(pngCache));
 			const nk_uint32 manques1 = NkTextureCache::Manques();
 			const nk_uint32 hits1 = NkTextureCache::Hits();
-			std::snprintf(d, sizeof(d), "teinte %d, %u manque(s), %u touche(s) (attendu 1 et 0)", t1, manques1,
-						  hits1);
+			std::snprintf(d, sizeof(d), "teinte %d, %u manque(s), %u touche(s) (attendu 1 et 0)", t1, manques1, hits1);
 			Verdict("cache / 1er chargement : manque, puis cuisson", t1 == 11 && manques1 == 1u && hits1 == 0u, d);
 
 			// (b) second chargement, bibliotheque NEUVE : servi par le cache.
@@ -499,7 +500,7 @@ int main() {
 			const NkString path = NkTexCacheNaming::Path(emp);
 
 			bool written = (emp != 0u) && NkTextureOven::BakeFile(pngInv, r, payload, &e) &&
-						 NkTextureCache::Write(path, payload.Data(), payload.Size(), NkString(pngInv));
+						   NkTextureCache::Write(path, payload.Data(), payload.Size(), NkString(pngInv));
 			std::snprintf(d, sizeof(d), "actif %s %s", path.CStr(), written ? "ecrit" : "NON ecrit");
 			Verdict("recuisson / preparation : un actif est dans le cache", written && NkTextureCache::Existe(path), d);
 
@@ -538,9 +539,8 @@ int main() {
 				NkTexHandle h4 = l4.Load(NkString(pngInv), o4);
 				std::snprintf(d, sizeof(d), "%s, %u manque(s) — l'actif a ete refabrique",
 							  h4.IsValid() ? "texture chargee" : "CHARGEMENT ECHOUE", NkTextureCache::Manques());
-				Verdict("recuisson / apres un vidage, le chargement recuit", h4.IsValid() &&
-																				NkTextureCache::Manques() >= 1u,
-						d);
+				Verdict("recuisson / apres un vidage, le chargement recuit",
+						h4.IsValid() && NkTextureCache::Manques() >= 1u, d);
 				l4.Shutdown();
 			}
 		}
@@ -564,8 +564,7 @@ int main() {
 		const nk_uint64 eAuto = NkTexCacheNaming::Fingerprint(src, various);
 		std::snprintf(d, sizeof(d), "brut %016llX vs auto %016llX", (unsigned long long)eRaw,
 					  (unsigned long long)eAuto);
-		Verdict("defaut / brut et AUTO ne visent PAS le meme fichier", eRaw != 0u && eAuto != 0u && eRaw != eAuto,
-				d);
+		Verdict("defaut / brut et AUTO ne visent PAS le meme fichier", eRaw != 0u && eAuto != 0u && eRaw != eAuto, d);
 
 		// Et concretement : un actif cuit en brut ne peut pas etre servi a une
 		// demande AUTO. On l'ecrit, puis on verifie que le fichier de l'autre
@@ -591,8 +590,7 @@ int main() {
 		// Le dorsal logiciel est justement dans ce cas — d'ou ce banc.
 		std::snprintf(d, sizeof(d), "textureCompressionBC = %d sur ce dorsal",
 					  dev.GetCaps().textureCompressionBC ? 1 : 0);
-		Verdict("defaut / la capacite du dorsal est LUE (elle ne l'etait pas)",
-				!dev.GetCaps().textureCompressionBC, d);
+		Verdict("defaut / la capacite du dorsal est LUE (elle ne l'etait pas)", !dev.GetCaps().textureCompressionBC, d);
 	}
 
 	// -- 9. ARITHMETIQUE DE BLOCS AU RHI -------------------------------------
@@ -606,9 +604,8 @@ int main() {
 		const NkGPUFormat bc1 = NkGPUFormat::NK_GPUFormat_BC1_RGB_Unorm;
 		std::snprintf(d, sizeof(d), "IsBlockCompressed(BC1)=%d, bytesPerBlock=%u",
 					  NkFormatIsBlockCompressed(bc1) ? 1 : 0, NkFormatBytesPerBlock(bc1));
-		Verdict("blocs / BC1 reconnu comme format par blocs", NkFormatIsBlockCompressed(bc1) &&
-																  NkFormatBytesPerBlock(bc1) == 8u,
-				d);
+		Verdict("blocs / BC1 reconnu comme format par blocs",
+				NkFormatIsBlockCompressed(bc1) && NkFormatBytesPerBlock(bc1) == 8u, d);
 
 		// 64 pixels de large = 16 blocs = 128 octets par rangee.
 		const uint32 pitch64 = NkFormatRowPitch(bc1, 64u);
@@ -618,8 +615,8 @@ int main() {
 		// 64x64 = 16x16 blocs = 2048 octets. Un RGBA8 en ferait 16384 : x8.
 		const uint64 t64 = NkFormatImageSize(bc1, 64u, 64u);
 		const uint64 tRgba = NkFormatImageSize(NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 64u, 64u);
-		std::snprintf(d, sizeof(d), "BC1 %llu o contre RGBA8 %llu o, rapport %.1f (attendu 8)",
-					  (unsigned long long)t64, (unsigned long long)tRgba, double(tRgba) / double(t64));
+		std::snprintf(d, sizeof(d), "BC1 %llu o contre RGBA8 %llu o, rapport %.1f (attendu 8)", (unsigned long long)t64,
+					  (unsigned long long)tRgba, double(tRgba) / double(t64));
 		Verdict("blocs / taille d'image BC1 = 1/8 du RGBA8", t64 == 2048u && tRgba == 16384u, d);
 
 		// ARRONDI AU BLOC SUPERIEUR : 5x5 occupe 2x2 blocs, pas 1,25 x 1,25.
@@ -663,9 +660,8 @@ int main() {
 		std::snprintf(d, sizeof(d), "%llu o pour %dx%d (attendu %llu), contre %d o en RGBA8 : x%.1f",
 					  (unsigned long long)blocks.Size(), W, H, (unsigned long long)expected, W * H * 4,
 					  double(W * H * 4) / double(blocks.Size() ? blocks.Size() : 1));
-		Verdict("BC1 / taille : huit fois moins que le RGBA8", nk_uint64(blocks.Size()) == expected &&
-																   blocks.Size() * 8u == nk_size(W * H * 4),
-				d);
+		Verdict("BC1 / taille : huit fois moins que le RGBA8",
+				nk_uint64(blocks.Size()) == expected && blocks.Size() * 8u == nk_size(W * H * 4), d);
 
 		// La PERTE, mesuree avec la metrique CITEE :
 		//   PSNR = 10 log10(255^2 / EQM), EQM sur R, G, B.
@@ -687,8 +683,8 @@ int main() {
 		// verdir la ligne ci-dessus quoi qu'il arrive.
 		const float64 psnrIdentique = NkBlockCompress::PSNR(serre.Data(), serre.Data(), uint32(W), uint32(H));
 		const float64 psnrBruit = NkBlockCompress::PSNR(serre.Data(), decode.Data(), uint32(W), uint32(H));
-		std::snprintf(d, sizeof(d), "identique %.1f dB, compresse %.2f dB — la metrique separe bien",
-					  psnrIdentique, psnrBruit);
+		std::snprintf(d, sizeof(d), "identique %.1f dB, compresse %.2f dB — la metrique separe bien", psnrIdentique,
+					  psnrBruit);
 		Verdict("BC1 / contre-epreuve : la metrique n'est pas bloquee", psnrIdentique > psnrBruit + 10.0, d);
 
 		// Le four produit-il un actif BC1 relisable ?
@@ -721,8 +717,7 @@ int main() {
 				} else {
 					diff = 1;
 				}
-				std::snprintf(d, sizeof(d), "%llu octet(s) different(s) du BC1 de reference",
-							  (unsigned long long)diff);
+				std::snprintf(d, sizeof(d), "%llu octet(s) different(s) du BC1 de reference", (unsigned long long)diff);
 				Verdict("BC1 / le niveau 0 de l'actif EST le BC1 attendu", diff == 0, d);
 
 				// Et le RHI l'accepte a l'entree, maintenant.

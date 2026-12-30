@@ -1,7 +1,14 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKGLTFLOADER_H__
+#define __NKENTSEU_NKRENDERER_NKGLTFLOADER_H__
 /**
  * @file NkGLTFLoader.h
- * @brief Le chargeur glTF 2.0 (.gltf et .glb) écrit sans la bibliothèque standard, vers le format commun NkGLTFMeshData.
+ * @brief Le chargeur glTF 2.0 (.gltf et .glb) écrit sans la bibliothèque standard, vers le format commun
+ * NkGLTFMeshData.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
@@ -27,7 +34,7 @@
 //   - Transformations de noeuds (scene graph) : les primitives sont chargees
 //     en espace local de leur mesh, sans appliquer les matrices de node.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Mesh/NkMeshSystem.h"
@@ -73,8 +80,8 @@ namespace nkentseu {
 		// octets tels quels au lieu de re-encoder `decoded` (un .glb de 3 textures 4096^2 :
 		// 38 s de re-encodage sur 39 s d'import, mesure du 19/11).
 		struct NkGLTFImage {
-				NkImage decoded; // pixels CPU (RGBA recommande via desiredChannels=4)
-				NkString uri;	 // pour diagnostic (vide si embarque)
+				NkImage decoded;			// pixels CPU (RGBA recommande via desiredChannels=4)
+				NkString uri;				// pour diagnostic (vide si embarque)
 				NkVector<uint8> encodedPng; // octets PNG d'origine (embarque seulement), sinon vide
 				bool valid = false;
 		};
@@ -86,7 +93,12 @@ namespace nkentseu {
 		// ── Animation glTF (squelettique) ────────────────────────────────────
 		// Echantillonneur d'un canal : keyframes (input=temps) -> valeurs
 		// (output : VEC3 translation/scale, VEC4 quaternion rotation).
-		enum class NkGLTFPath : uint8 { NK_GLTFPath_Translation, NK_GLTFPath_Rotation, NK_GLTFPath_Scale, NK_GLTFPath_Weights };
+		enum class NkGLTFPath : uint8 {
+			NK_GLTFPath_Translation,
+			NK_GLTFPath_Rotation,
+			NK_GLTFPath_Scale,
+			NK_GLTFPath_Weights
+		};
 		enum class NkGLTFInterp : uint8 { NK_GLTFInterp_Linear, NK_GLTFInterp_Step, NK_GLTFInterp_Cubicspline };
 
 		struct NkGLTFAnimChannel {
@@ -100,7 +112,8 @@ namespace nkentseu {
 				NkVector<float32> weightValues;
 				// (24/11/2026, nkcraft-import-complet) SANS PERTE : l'interpolation DU FICHIER et, en CUBICSPLINE, les
 				// tangentes d'entree et de sortie de chaque cle (memes unites que les valeurs, par seconde). `interp`
-				// reste LINEAR pour les consommateurs d'avant (EvaluateGLTFPose...) ; l'import de NKCraft lit celles-ci.
+				// reste LINEAR pour les consommateurs d'avant (EvaluateGLTFPose...) ; l'import de NKCraft lit
+				// celles-ci.
 				NkGLTFInterp fileInterp = NkGLTFInterp::NK_GLTFInterp_Linear;
 				NkVector<NkVec4f> inTangents, outTangents; // T/R/S en CUBICSPLINE (sinon vides)
 				NkVector<float32> weightIn, weightOut;	   // WEIGHTS en CUBICSPLINE (n cles x nbTargets)
@@ -230,6 +243,7 @@ namespace nkentseu {
 						NkVector<NkVec3f> dPos;	   // delta POSITION (taille = vertices)
 						NkVector<NkVec3f> dNormal; // delta NORMAL (taille = vertices, zeros si absent)
 				};
+
 				bool hasMorphs = false;
 				NkVector<NkGLTFMorphTarget> morphTargets;
 				NkVector<float32> morphDefaultWeights; // mesh.weights (0 si absent)
@@ -237,7 +251,7 @@ namespace nkentseu {
 				// convention de Blender et des exporteurs courants. VIDE si le fichier
 				// n'en donne pas (les cibles restent indexees).
 				NkVector<NkString> morphNames;
-				int32 morphNode = -1;				   // node portant le mesh morphe (cible WEIGHTS)
+				int32 morphNode = -1; // node portant le mesh morphe (cible WEIGHTS)
 
 				// ── Scene graph + animations (pour evaluer la pose a un temps t) ──
 				NkVector<NkGLTFNode> nodes;			  // tous les nodes (TRS + children)
@@ -247,19 +261,19 @@ namespace nkentseu {
 				// Membres AJOUTES (les lecteurs et consommateurs d'avant ne les voient pas). `subMeshNode`, parallele a
 				// `subMeshes` : le node qui porte la tranche (-1 : aucun, tranche qu'aucun node ne reference).
 				// `subMeshBaked` (parallele) : 1 si la matrice MONDE de ce node a ete CUITE dans les sommets de la
-				// tranche, 0 sinon (tranche skinnee : la norme glTF ignore la transformation de son node). `sceneRoots` :
-				// les racines de la scene, dans l'ordre du fichier. VIDES chez un lecteur qui ne les remplit pas :
+				// tranche, 0 sinon (tranche skinnee : la norme glTF ignore la transformation de son node). `sceneRoots`
+				// : les racines de la scene, dans l'ordre du fichier. VIDES chez un lecteur qui ne les remplit pas :
 				// l'import de NKCraft garde alors son chemin a plat (NkImportCreate).
 				NkVector<int32> subMeshNode;
 				NkVector<uint8> subMeshBaked;
 				NkVector<int32> sceneRoots;
 				// (etape 2) `subMeshSkinned`, parallele a `subMeshes` : 1 si la tranche est REELLEMENT skinnee (ses
-				// sommets suivent des os) -- distinct de « non cuite » : un objet statique d'un fichier a peau n'est pas
-				// cuit non plus (FBX), et il ne doit pas recevoir de peau.
+				// sommets suivent des os) -- distinct de « non cuite » : un objet statique d'un fichier a peau n'est
+				// pas cuit non plus (FBX), et il ne doit pas recevoir de peau.
 				NkVector<uint8> subMeshSkinned;
-				// (24/11/2026, etape 2) `nodeWorld` (optionnel, parallele a `nodes`) : le MONDE de chaque node dans l'espace
-				// final du pivot quand le lecteur le connait mieux que la composition de ses TRS (FBX : pivots, unite et
-				// axes du fichier). VIDE : l'import compose les TRS (glTF).
+				// (24/11/2026, etape 2) `nodeWorld` (optionnel, parallele a `nodes`) : le MONDE de chaque node dans
+				// l'espace final du pivot quand le lecteur le connait mieux que la composition de ses TRS (FBX :
+				// pivots, unite et axes du fichier). VIDE : l'import compose les TRS (glTF).
 				NkVector<NkMat4f> nodeWorld;
 
 				// Copie desactivee (NkImage non copiable) — passe par reference.
@@ -337,3 +351,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKGLTFLOADER_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 // =============================================================================
 // NkSWFastPath.h  — v3.0
@@ -758,8 +760,9 @@ namespace nkentseu {
 			// donc AUCUN verrou. NB : les fragment shaders doivent être read-only (appelés en //).
 			auto rasterRect = [&](int32 tX0, int32 tY0, int32 tX1, int32 tY1) {
 				for (uint32 t = 0; t < triCount; ++t)
-					swraster::RasterScreenTriangle(triangles[t].s[0], triangles[t].s[1], triangles[t].s[2], r.colorBuf, r.depthBuf,
-												   r.W, r.H, tX0, tY0, tX1, tY1, r.shader, r.uniforms, texPtr, &tb, st);
+					swraster::RasterScreenTriangle(triangles[t].s[0], triangles[t].s[1], triangles[t].s[2], r.colorBuf,
+												   r.depthBuf, r.W, r.H, tX0, tY0, tX1, tY1, r.shader, r.uniforms,
+												   texPtr, &tb, st);
 			};
 
 			// Interrupteur de benchmark : NK_SW_NOMT=1 force le rendu mono-thread (A/B perf).

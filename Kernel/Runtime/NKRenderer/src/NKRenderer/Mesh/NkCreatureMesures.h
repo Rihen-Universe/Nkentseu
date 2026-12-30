@@ -2,9 +2,11 @@
 // FICHIER: Kernel\Runtime\NKRenderer\src\NKRenderer\Mesh\NkCreatureMesures.h
 // DESCRIPTION: Les criteres de topologie du §6, MESURES sur une peau de creature :
 //              ce que chaque palier (G1, G2...) doit tenir.
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE: 2026-09-29
 // VERSION: 0.1.0
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 /**
  * @file NkCreatureMesures.h
@@ -172,7 +174,8 @@ namespace nkentseu {
 		 *         les repères des os ne se calculent pas (raison dans `pourquoi`).
 		 */
 		bool NkCreatureMeasure(const NkR32Document &doc, const NkR32Skin &peau, NkCreatureMetrics &m, char *pourquoi,
-							   uint32 cap, NkCreatureWeights weights = NkCreatureWeights::NK_CreatureWeights_Construction);
+							   uint32 cap,
+							   NkCreatureWeights weights = NkCreatureWeights::NK_CreatureWeights_Construction);
 
 		/** @brief Les seuils du §6, a UN seul endroit. */
 		struct NkCreatureCriteria {
@@ -187,13 +190,14 @@ namespace nkentseu {
 				float32 volumeLoss = 0.15f;
 		};
 
-	}  // namespace renderer
-}  // namespace nkentseu
+	} // namespace renderer
+} // namespace nkentseu
 
-#endif  // NK_NKRENDERER_SRC_NKRENDERER_MESH_NKCREATUREMESURES_H_INCLUDED
+#endif // NK_NKRENDERER_SRC_NKRENDERER_MESH_NKCREATUREMESURES_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // Proprietary License - Free to use and modify
 //
 // Creation Date: 2026-09-29

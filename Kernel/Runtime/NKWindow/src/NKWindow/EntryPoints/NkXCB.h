@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 
 // =============================================================================
@@ -8,7 +10,8 @@
 
 /**
  * @file NkXCB.h
- * @brief Point d'entrée Linux XCB : ouvre la connexion XCB, démarre le runtime, appelle nkmain() puis ferme la connexion.
+ * @brief Point d'entrée Linux XCB : ouvre la connexion XCB, démarre le runtime, appelle nkmain() puis ferme la
+ * connexion.
  * @ingroup NKWindow
  * @note La connexion et l'écran sont transmis par NkEntryState ; NkXCBWindow.cpp les gère ensuite.
  */
@@ -34,7 +37,8 @@ namespace nkentseu {
 }
 
 /**
- * @brief Point d'entrée du processus : se connecte à XCB, trouve l'écran, démarre le runtime, appelle nkmain() puis arrête le runtime et se déconnecte.
+ * @brief Point d'entrée du processus : se connecte à XCB, trouve l'écran, démarre le runtime, appelle nkmain() puis
+ * arrête le runtime et se déconnecte.
  * @param argc Nombre d'arguments.
  * @param argv Arguments du processus.
  * @return Le code rendu par nkmain(), 1 si la connexion XCB échoue, -1 si le runtime n'a pas démarré.

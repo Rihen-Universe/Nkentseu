@@ -1,5 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
+// Description :
 // NkLuaMachine : la machine Lua 5.5 commune (01/12/2026, scripts-communs).
 //
 // Deux étages :
@@ -11,6 +12,10 @@
 //     la métatable est la classe (`self.compteur = 0` y garde l'état). Un vec2 est une table { x = , y = }, une
 //     entité un entier.
 // Lua calcule en double : un banc compare avec une tolérance.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 /**
  * @file NkLuaMachine.h
@@ -36,8 +41,8 @@ namespace nkentseu {
 		lua_State *NkLuaOpen() noexcept;
 		/**
 		 * @fn NkLuaProtectedCall
-		 * @brief lua_pcall de `argCount` arguments, `countResults` résultats ; en échec, le message est copié dans `error`
-		 * (tronqué à `size`) et retiré de la pile.
+		 * @brief lua_pcall de `argCount` arguments, `countResults` résultats ; en échec, le message est copié dans
+		 * `error` (tronqué à `size`) et retiré de la pile.
 		 * @param L L'état Lua, la fonction et ses arguments déjà sur la pile.
 		 * @param argCount Le nombre d'arguments empilés.
 		 * @param countResults Le nombre de résultats attendus (LUA_MULTRET : tous).

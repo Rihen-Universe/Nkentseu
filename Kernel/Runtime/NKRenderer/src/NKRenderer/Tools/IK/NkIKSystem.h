@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKIKSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKIKSYSTEM_H__
 /**
  * @file NkIKSystem.h
  * @brief La cinématique inverse du renderer, sur les os du squelette de NkAnimationSystem (méthodes CCD, FBIK...).
@@ -60,21 +65,21 @@ namespace nkentseu {
 		// =========================================================================
 		enum class NkIKMethod : uint8 {
 			NK_IKMethod_Two_Bone = 0, // analytique — bras / jambes
-			NK_IKMethod_CCD = 1,		 // Cyclic Coordinate Descent
-			NK_IKMethod_Fabrik = 2,	 // Forward And Backward Reaching IK
-			NK_IKMethod_Spline = 3,	 // Spline IK — colonne, tentacules
-			NK_IKMethod_FBIK = 4,	 // Full Body IK
+			NK_IKMethod_CCD = 1,	  // Cyclic Coordinate Descent
+			NK_IKMethod_Fabrik = 2,	  // Forward And Backward Reaching IK
+			NK_IKMethod_Spline = 3,	  // Spline IK — colonne, tentacules
+			NK_IKMethod_FBIK = 4,	  // Full Body IK
 		};
 
 		// =========================================================================
 		// Contrainte sur une articulation
 		// =========================================================================
 		enum class NkIKConstraintType : uint8 {
-			NK_IKConstraintType_Free = 0,		// aucune contrainte
-			NK_IKConstraintType_Hinge = 1,		// rotation autour d'un axe unique (genou, coude)
+			NK_IKConstraintType_Free = 0,		 // aucune contrainte
+			NK_IKConstraintType_Hinge = 1,		 // rotation autour d'un axe unique (genou, coude)
 			NK_IKConstraintType_Ball_Socket = 2, // rotule — angle max configurable
-			NK_IKConstraintType_Twist = 3,		// contrainte en torsion uniquement
-			NK_IKConstraintType_Planar = 4,		// mouvement contraint dans un plan
+			NK_IKConstraintType_Twist = 3,		 // contrainte en torsion uniquement
+			NK_IKConstraintType_Planar = 4,		 // mouvement contraint dans un plan
 		};
 
 		struct NkIKConstraint {
@@ -232,3 +237,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKIKSYSTEM_H__

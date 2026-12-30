@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKMETALDEVICE_H__
+#define __NKENTSEU_NKRHI_NKMETALDEVICE_H__
 // =============================================================================
 // NkRHI_Device_Metal.h — Backend Apple Metal (macOS / iOS)
 // Utilise l'API Metal via Objective-C++ (.mm)
@@ -133,7 +138,7 @@ namespace nkentseu {
 			float depthBiasConst = 0, depthBiasSlope = 0, depthBiasClamp = 0;
 			// MTLPrimitiveType du pipeline (NkGraphicsPipelineDesc::topology) : le
 			// command buffer dessinait TOUT en triangles, lignes de debug comprises.
-			uint32 primitive = 3; // MTLPrimitiveTypeTriangle
+			uint32 primitive = 3;			  // MTLPrimitiveTypeTriangle
 			uint32 tgX = 1, tgY = 1, tgZ = 1; // compute
 			// Variantes par formats de passe (rpso = celle de baseSig).
 			NkGraphicsPipelineDesc desc;
@@ -141,10 +146,12 @@ namespace nkentseu {
 			void *frag = nullptr;
 			uint64 baseSig = 0;
 			NkVector<uint32> ressources; // copie de NkMetalShader::ressources
+
 			struct Variante {
 					uint64 sig = 0;
 					void *rpso = nullptr;
 			};
+
 			NkVector<Variante> variants;
 	};
 
@@ -383,3 +390,5 @@ namespace nkentseu {
 
 } // namespace nkentseu
 #endif // NK_RHI_METAL_ENABLED
+
+#endif // __NKENTSEU_NKRHI_NKMETALDEVICE_H__

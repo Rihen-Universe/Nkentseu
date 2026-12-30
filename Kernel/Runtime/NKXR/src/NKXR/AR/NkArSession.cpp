@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkArSession.cpp
 // =============================================================================
@@ -5,8 +6,9 @@
 //   Conversion en gris, détection, appariement par identifiant, lissage, et
 //   gestion de la vie d'un marqueur (apparu / suivi / perdu).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKXR/AR/NkArSession.h"
@@ -157,16 +159,14 @@ namespace nkentseu {
 					fresh.pose = pose; // première vue : pas de lissage, sinon il « arrive » en glissant
 					mTracked.PushBack(fresh);
 					tracked = &mTracked[mTracked.Size() - 1u];
-				}
-				else {
+				} else {
 					const float32 alpha = math::NkClamp(mConfig.smoothing, 0.f, 0.99f);
 					if (tracked->framesSinceSeen > 1u) {
 						// Revenu après une absence : reprendre la pose brute.
 						// Lisser depuis une pose vieille ferait glisser l'objet
 						// depuis son ancienne place, ce qui se voit énormément.
 						tracked->pose = pose;
-					}
-					else {
+					} else {
 						// ── LISSAGE ADAPTATIF ────────────────────────────────
 						// Un lissage FIXE impose un choix impossible : fort, il
 						// tue le tremblement mais fait TRAÎNER l'objet, qui
@@ -182,8 +182,7 @@ namespace nkentseu {
 						const float32 delta = (pose.position - tracked->pose.position).Len();
 						const float32 motion = math::NkClamp(delta / mConfig.motionReferenceMeters, 0.f, 1.f);
 						const float32 adaptive = alpha * (1.f - motion);
-						tracked->pose.position =
-							tracked->pose.position * adaptive + pose.position * (1.f - adaptive);
+						tracked->pose.position = tracked->pose.position * adaptive + pose.position * (1.f - adaptive);
 						// L'ORIENTATION a son propre critère, et il le faut :
 						// elle peut vibrer alors que la position ne bouge pas.
 						// C'est même le cas le plus courant — vue de face, la

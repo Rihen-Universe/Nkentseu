@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Audio/Containers/NkWavWriter.cpp — muxer WAV/RIFF from-scratch.
 // =============================================================================
@@ -33,8 +35,7 @@ namespace nkentseu {
 			mFile.Seek(cur, NkSeekOrigin::NK_SeekOrigin_Begin);
 		}
 
-		bool NkWavWriter::Open(const char *path, int32 sampleRate, int32 channels, int32 bitsPerSample,
-							   bool isFloat) {
+		bool NkWavWriter::Open(const char *path, int32 sampleRate, int32 channels, int32 bitsPerSample, bool isFloat) {
 			if (sampleRate <= 0 || channels <= 0 || bitsPerSample <= 0 || (bitsPerSample % 8) != 0)
 				return false;
 			const uint32 mode =
@@ -102,6 +103,7 @@ namespace nkentseu {
 			inline uint32 RdU32LE(const uint8 *p) {
 				return (uint32)p[0] | ((uint32)p[1] << 8) | ((uint32)p[2] << 16) | ((uint32)p[3] << 24);
 			}
+
 			inline uint16 RdU16LE(const uint8 *p) {
 				return (uint16)((uint32)p[0] | ((uint32)p[1] << 8));
 			}

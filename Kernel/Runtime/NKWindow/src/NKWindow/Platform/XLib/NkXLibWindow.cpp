@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkXLibWindow.cpp - implementation XLib de NkWindow (sans PIMPL)
 //
@@ -16,7 +18,7 @@
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkWindowAudit.h" // refus NOMME
 #include "NKWindow/Core/NkWindowPlace.h" // (21/12/2026) la place retenue, voie generique
-#include "NKLogger/NkLog.h" // SetMousePositionClient DIT ses refus : jamais un repli muet
+#include "NKLogger/NkLog.h"				 // SetMousePositionClient DIT ses refus : jamais un repli muet
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKEvent/NkEventSystem.h"
 #include "NKWindow/Platform/XLib/NkXLibWindow.h"
@@ -115,7 +117,8 @@ namespace nkentseu {
 		const bool ok = xlibpp::NkPpRead(
 			d, mData.mXid, a, 500,
 			[](void *ctx, const unsigned char *bytes, unsigned long n) {
-				static_cast<NkString *>(ctx)->Append(reinterpret_cast<const char *>(bytes), static_cast<NkString::SizeType>(n));
+				static_cast<NkString *>(ctx)->Append(reinterpret_cast<const char *>(bytes),
+													 static_cast<NkString::SizeType>(n));
 			},
 			&lu);
 		return ok ? lu : NkString();
@@ -403,7 +406,8 @@ namespace nkentseu {
 		// Il applique mécaniquement : si le hint GlxVisualId est présent,
 		// utiliser la Visual correspondante plutôt que la default.
 		if (config.surfaceHints.Has(NkSurfaceHintKey::NK_SurfaceHintKey_GLX_Visual_ID)) {
-			VisualID vid = static_cast<VisualID>(config.surfaceHints.Get(NkSurfaceHintKey::NK_SurfaceHintKey_GLX_Visual_ID));
+			VisualID vid =
+				static_cast<VisualID>(config.surfaceHints.Get(NkSurfaceHintKey::NK_SurfaceHintKey_GLX_Visual_ID));
 
 			XVisualInfo tmpl{};
 			tmpl.visualid = vid;
@@ -971,6 +975,7 @@ namespace nkentseu {
 		mConfig.frame = decorated;
 		if (!mData.mDisplay || !mData.mXid)
 			return;
+
 		struct NkMotifWmHints {
 				unsigned long flags;
 				unsigned long functions;
@@ -978,6 +983,7 @@ namespace nkentseu {
 				long inputMode;
 				unsigned long status;
 		};
+
 		const Atom reason = XInternAtom(mData.mDisplay, "_MOTIF_WM_HINTS", False);
 		if (reason == None)
 			return;
@@ -1014,8 +1020,7 @@ namespace nkentseu {
 			// Pleinement opaque = absence de propriété (état par défaut propre).
 			XDeleteProperty(mData.mDisplay, mData.mXid, prop);
 		} else {
-			const unsigned long value =
-				static_cast<unsigned long>(opacity * static_cast<float32>(0xFFFFFFFFu) + 0.5f);
+			const unsigned long value = static_cast<unsigned long>(opacity * static_cast<float32>(0xFFFFFFFFu) + 0.5f);
 			XChangeProperty(mData.mDisplay, mData.mXid, prop, XA_CARDINAL, 32, PropModeReplace,
 							reinterpret_cast<const unsigned char *>(&value), 1);
 		}
@@ -1035,15 +1040,14 @@ namespace nkentseu {
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
 		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "XLib",
-							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
-							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
-							   "Posez `bgColor` dans NkWindowConfig avant Create()");
+						   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
+						   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
+						   "Posez `bgColor` dans NkWindowConfig avant Create()");
 	}
 
 	uint32 NkWindow::GetBackgroundColor() const {
 		return mConfig.bgColor;
 	}
-
 
 	// Toujours-devant : _NET_WM_STATE_ABOVE par ClientMessage — même mécanique
 	// EWMH que Maximize() ci-dessus, le gestionnaire de fenêtres fait autorité.
@@ -1072,8 +1076,8 @@ namespace nkentseu {
 		// on lit _NET_WM_STATE, comme IsMaximized().
 		if (!mData.mDisplay || !mData.mXid)
 			// Pas de fenetre native : rien n'a ete applique, donc rien n'est vrai.
-		// Meme regle que l'arbitrage du 25/09 — un accesseur decrit le monde.
-		return false;
+			// Meme regle que l'arbitrage du 25/09 — un accesseur decrit le monde.
+			return false;
 		const Atom wmState = XInternAtom(mData.mDisplay, "_NET_WM_STATE", True);
 		const Atom above = XInternAtom(mData.mDisplay, "_NET_WM_STATE_ABOVE", True);
 		if (wmState == None || above == None)
@@ -1083,8 +1087,8 @@ namespace nkentseu {
 		unsigned long numItems = 0, bytesAfter = 0;
 		unsigned char *data = nullptr;
 		bool found = false;
-		if (XGetWindowProperty(mData.mDisplay, mData.mXid, wmState, 0, 1024, False, XA_ATOM, &actualType,
-							   &actualFormat, &numItems, &bytesAfter, &data) == Success) {
+		if (XGetWindowProperty(mData.mDisplay, mData.mXid, wmState, 0, 1024, False, XA_ATOM, &actualType, &actualFormat,
+							   &numItems, &bytesAfter, &data) == Success) {
 			if (actualType == XA_ATOM && actualFormat == 32 && data) {
 				const Atom *atoms = reinterpret_cast<const Atom *>(data);
 				for (unsigned long i = 0; i < numItems; ++i) {
@@ -1134,8 +1138,8 @@ namespace nkentseu {
 		unsigned long numItems = 0, bytesAfter = 0;
 		unsigned char *data = nullptr;
 		bool horz = false, vert = false;
-		if (XGetWindowProperty(mData.mDisplay, mData.mXid, wmState, 0, 1024, False, XA_ATOM, &actualType,
-							   &actualFormat, &numItems, &bytesAfter, &data) == Success) {
+		if (XGetWindowProperty(mData.mDisplay, mData.mXid, wmState, 0, 1024, False, XA_ATOM, &actualType, &actualFormat,
+							   &numItems, &bytesAfter, &data) == Success) {
 			if (actualType == XA_ATOM && actualFormat == 32 && data) {
 				Atom *atoms = reinterpret_cast<Atom *>(data);
 				for (unsigned long i = 0; i < numItems; ++i) {
@@ -1351,8 +1355,8 @@ namespace nkentseu {
 		//    l'est pas, l'appel le DIT au lieu de ne rien faire.
 		(void)capture;
 		NkWindowRefuseMethod("CaptureMouse", "XLib",
-							   "La capture du pointeur (XGrabPointer) n'est pas cablee sur ce "
-							   "dorsal ; ShowMouse et ClipMouseToClient, eux, agissent.");
+							 "La capture du pointeur (XGrabPointer) n'est pas cablee sur ce "
+							 "dorsal ; ShowMouse et ClipMouseToClient, eux, agissent.");
 	}
 
 	void NkWindow::ClipMouseToClient(bool clip) {

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKUI_NKUIBANC_H__
+#define __NKENTSEU_NKUI_NKUIBANC_H__
 // =============================================================================
 // @File    NkUIBanc.h
 // @Brief   Le petit cadre des bancs de NKUI : chaque banc s'inscrit tout seul, main() les lance tous.
@@ -38,16 +43,18 @@ namespace nkuibanc {
 /// Déclare et inscrit un banc ; le corps qui suit rend le nombre de fautes.
 #define NKUI_BANC(nom)                                                                                                 \
 	static int NkUIBanc_##nom();                                                                                       \
-	static nkuibanc::NkUIBancCas sNkUIBancCas_##nom(#nom, &NkUIBanc_##nom);                                           \
+	static nkuibanc::NkUIBancCas sNkUIBancCas_##nom(#nom, &NkUIBanc_##nom);                                            \
 	static int NkUIBanc_##nom()
 
 /// Vérifie une condition : l'écrit, et compte une faute si elle est fausse.
 #define NKUI_VERIFIE(fautes, condition, texte)                                                                         \
 	do {                                                                                                               \
 		if (condition) {                                                                                               \
-			::printf("    ok      %s\n", texte);                                                                     \
+			::printf("    ok      %s\n", texte);                                                                       \
 		} else {                                                                                                       \
-			::printf("    FAUTE   %s  (%s:%d)\n", texte, __FILE__, __LINE__);                                        \
+			::printf("    FAUTE   %s  (%s:%d)\n", texte, __FILE__, __LINE__);                                          \
 			++(fautes);                                                                                                \
 		}                                                                                                              \
 	} while (0)
+
+#endif // __NKENTSEU_NKUI_NKUIBANC_H__

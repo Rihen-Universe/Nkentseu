@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKRENDERGRAPH_H__
+#define __NKENTSEU_NKRENDERER_NKRENDERGRAPH_H__
 /**
  * @file NkRenderGraph.h
  * @brief Le graphe de rendu de l'image : ressources et passes déclarées, puis Compile (tri, élagage, barrières),
@@ -53,14 +58,14 @@ namespace nkentseu {
 		// Types de passe
 		// =====================================================================
 		enum class NkPassType : uint8 {
-			NK_PassType_Shadow,		 // depth-only (CSM cascades)
-			NK_PassType_Geometry,	 // GBuffer / Forward+ opaque
-			NK_PassType_Transparent,	 // alpha-blend, back-to-front
-			NK_PassType_Lighting,	 // deferred lighting / clustered light cull
-			NK_PassType_Compute,		 // pure compute (no render targets)
+			NK_PassType_Shadow,		  // depth-only (CSM cascades)
+			NK_PassType_Geometry,	  // GBuffer / Forward+ opaque
+			NK_PassType_Transparent,  // alpha-blend, back-to-front
+			NK_PassType_Lighting,	  // deferred lighting / clustered light cull
+			NK_PassType_Compute,	  // pure compute (no render targets)
 			NK_PassType_Post_Process, // fullscreen ops on color buffer
-			NK_PassType_UI_Overlay,	 // 2D UI on top
-			NK_PassType_Present,		 // copy to swapchain
+			NK_PassType_UI_Overlay,	  // 2D UI on top
+			NK_PassType_Present,	  // copy to swapchain
 			NK_PassType_Custom,
 		};
 
@@ -99,9 +104,10 @@ namespace nkentseu {
 				NkVector<NkGraphResId> storageWrites;
 
 				// (19/12/2026) A2 : LES ECRITURES FAITES PAR LE RAPPEL LUI-MEME (WritesExterne). Le
-				// sous-systeme garde sa propre passe de rendu et ses barrieres (ex : l'atlas d'ombres, son FBO interne) ;
-				// le graphe n'ajoute AUCUNE barriere avant, mais il sait qui ecrit : l'arete vers les lecteurs (tri), la
-				// passe gardee en vie (elimination) et l'etat ou le rappel laisse la ressource (externalFinal, meme indice).
+				// sous-systeme garde sa propre passe de rendu et ses barrieres (ex : l'atlas d'ombres, son FBO interne)
+				// ; le graphe n'ajoute AUCUNE barriere avant, mais il sait qui ecrit : l'arete vers les lecteurs (tri),
+				// la passe gardee en vie (elimination) et l'etat ou le rappel laisse la ressource (externalFinal, meme
+				// indice).
 				NkVector<NkGraphResId> externalWrites;
 				NkVector<NkResourceState> externalFinal;
 
@@ -161,7 +167,8 @@ namespace nkentseu {
 				}
 
 				// ── Depth attachment ──────────────────────────────────────────────
-				NkPassBuilder &SetDepth(NkGraphResId res, NkLoadOp load = NkLoadOp::NK_LoadOp_Clear, float32 clearD = 1.f) {
+				NkPassBuilder &SetDepth(NkGraphResId res, NkLoadOp load = NkLoadOp::NK_LoadOp_Clear,
+										float32 clearD = 1.f) {
 					hasDepth = true;
 					depth.resId = res;
 					depth.loadOp = load;
@@ -306,10 +313,11 @@ namespace nkentseu {
 				NkString DumpTimings() const;
 
 				// (09/12/2026) LE CHRONO GPU D'UNE PASSE HORS DU GRAPHE (NK_CHRONO_PASSES, la meme table
-				// que les passes du graphe, rapportee avec elles par « [CHRONO-GPU] ») : la passe miroir des reflets plans,
-				// rendue avant le graphe, dans le meme cmd. ChronoBeginOutside rend l'indice du chrono, -1 sans la variable ;
-				// avec NK_CHRONO_PASSES_MUTATION, le chrono est ferme aussitot (passe VIDE, la contre-epreuve) et rend -1.
-				// ChronoEndOutside(cmd, -1) ne fait rien. Sans la variable : rien n'est ecrit.
+				// que les passes du graphe, rapportee avec elles par « [CHRONO-GPU] ») : la passe miroir des reflets
+				// plans, rendue avant le graphe, dans le meme cmd. ChronoBeginOutside rend l'indice du chrono, -1 sans
+				// la variable ; avec NK_CHRONO_PASSES_MUTATION, le chrono est ferme aussitot (passe VIDE, la
+				// contre-epreuve) et rend -1. ChronoEndOutside(cmd, -1) ne fait rien. Sans la variable : rien n'est
+				// ecrit.
 				static int32 ChronoBeginOutside(NkICommandBuffer *cmd, const char *name);
 				static void ChronoEndOutside(NkICommandBuffer *cmd, int32 chrono);
 
@@ -385,3 +393,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKRENDERGRAPH_H__

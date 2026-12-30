@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkPdfColumns.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -14,6 +16,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKPDFCOLUMNS_H__
+#define __NKENTSEU_NKMEDIA_NKPDFCOLUMNS_H__
 
 #include "NKMedia/Pdf/NkPdf.h"
 #include "NKMedia/Pdf/NkPdfRender.h"
@@ -43,9 +48,9 @@ namespace nkentseu {
 			 * @ingroup MediaModule
 			 */
 			struct NkPdfDocColumns {
-					int32 pagesAnalyzed = 0;	// pages portant assez de texte pour juger
+					int32 pagesAnalyzed = 0; // pages portant assez de texte pour juger
 					int32 multiColumnPages = 0;
-					bool multiColumn = false; // verdict global (voir le seuil)
+					bool multiColumn = false;	// verdict global (voir le seuil)
 					float32 medianHeight = 0.f; // hauteur de caractere mediane, unite de reference
 			};
 
@@ -82,10 +87,13 @@ namespace nkentseu {
 			 * @brief Analyse un document entier : rend chaque page à 72 ppp et la juge par NkPdfAnalyzePageColumns.
 			 * @param doc Le document, déjà ouvert.
 			 * @return Le verdict ; une page qui ne se rend pas ou porte moins de 100 morceaux de texte ne compte pas.
-			 *         Le document est à colonnes si au moins kNkPdfColumnPagesThreshold (30 %) des pages jugées le sont.
+			 *         Le document est à colonnes si au moins kNkPdfColumnPagesThreshold (30 %) des pages jugées le
+			 * sont.
 			 */
 			NkPdfDocColumns NkPdfDetectColumns(NkPdfDoc &doc);
 
 		} // namespace pdf
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKPDFCOLUMNS_H__

@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMESHSCULPT_H__
+#define __NKENTSEU_NKRENDERER_NKMESHSCULPT_H__
 /**
  * @file NkMeshSculpt.h
  * @brief La sculpture volumique : un trait de brosse appliqué aux sommets réels d'un NkEditMesh.
@@ -7,7 +13,7 @@
  */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkMeshSculpt.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @Brief   Sculpture VOLUMIQUE : appliquer un trait de brosse aux sommets reels
 //          d'un NkEditMesh.
 //
@@ -84,8 +90,8 @@ namespace nkentseu {
 		 *        après, déplacement maximal.
 		 */
 		struct NkSculptApply {
-				uint32 groupsInRadius = 0;	 ///< groupes de sommets sous le rayon
-				uint32 vertsMoved = 0;		 ///< sommets reellement deplaces
+				uint32 groupsInRadius = 0; ///< groupes de sommets sous le rayon
+				uint32 vertsMoved = 0;	   ///< sommets reellement deplaces
 				float32 volumeBefore = 0.f;
 				float32 volumeAfter = 0.f;
 				float32 maxDisplacement = 0.f;
@@ -145,8 +151,8 @@ namespace nkentseu {
 		 * @param out Reçoit le trait déplié.
 		 * @return Le nombre de tampons dépliés.
 		 */
-		uint32 NkSculptExpandSymmetry(const NkSculptPoint *in, uint32 count, uint8 symX, uint8 symY,
-									  uint8 symZ, NkVector<NkSculptPoint> &out) noexcept;
+		uint32 NkSculptExpandSymmetry(const NkSculptPoint *in, uint32 count, uint8 symX, uint8 symY, uint8 symZ,
+									  NkVector<NkSculptPoint> &out) noexcept;
 
 		// ── LA MUTATION DU MASQUE, ET ELLE N'A QU'UNE SOURCE ────────────────
 		// `NK_MASQUE_IGNORE=1` rend l'etat d'AVANT le masque : les brosses ET
@@ -171,8 +177,10 @@ namespace nkentseu {
 		 * @param count Le nombre de points.
 		 * @return Le compte rendu du trait.
 		 */
-		NkSculptApply NkSculptApplyStroke(NkEditMesh &mesh, const NkBrushDesc &brush,
-										  const NkSculptPoint *points, uint32 count) noexcept;
+		NkSculptApply NkSculptApplyStroke(NkEditMesh &mesh, const NkBrushDesc &brush, const NkSculptPoint *points,
+										  uint32 count) noexcept;
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMESHSCULPT_H__

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -16,6 +19,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKSILKTOP_H__
+#define __NKENTSEU_NKMEDIA_NKSILKTOP_H__
 
 #include "NkSilkDecoder.h"
 #include "NKMedia/Codecs/Opus/NkOpusRange.h"
@@ -48,6 +54,7 @@ namespace nkentseu {
 				void Init(int32 fs_kHz, int32 nb_subfr) {
 					Init(fs_kHz, nb_subfr, 1);
 				}
+
 				/**
 				 * @fn Init
 				 * @brief Prépare le décodeur ; en stéréo, prépare aussi le canal des côtés et remet l'état stéréo
@@ -91,3 +98,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKSILKTOP_H__

@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkSystemMemory.h
  * @brief Aides pour libérer la mémoire allouée par les API système (OS, pilotes) : jamais avec le NkFree de NKMemory.
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKSYSTEMMEMORY_H__
+#define __NKENTSEU_NKWINDOW_NKSYSTEMMEMORY_H__
 
 // =============================================================================
 // NkSystemMemory.h
@@ -63,3 +68,5 @@ namespace nkentseu {
 
 	} // namespace platform
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKSYSTEMMEMORY_H__

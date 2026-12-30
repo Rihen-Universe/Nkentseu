@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkPdfShading.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -11,6 +13,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKPDFSHADING_H__
+#define __NKENTSEU_NKMEDIA_NKPDFSHADING_H__
 
 #include "NKMedia/Pdf/NkPdf.h"
 
@@ -30,16 +35,19 @@ namespace nkentseu {
 					 * @brief Charge la fonction d'un dictionnaire ou d'un flux /FunctionType.
 					 * @param doc Le document qui possède fn.
 					 * @param fn Le dictionnaire (types 2 et 3) ou le flux (type 0) de la fonction.
-					 * @return Faux si fn n'a pas de clés, n'a pas de /FunctionType, est de type 4 (PostScript) ou inconnu,
-					 *         ou si ses données sont incomplètes ; vrai sinon.
+					 * @return Faux si fn n'a pas de clés, n'a pas de /FunctionType, est de type 4 (PostScript) ou
+					 * inconnu, ou si ses données sont incomplètes ; vrai sinon.
 					 */
 					bool Load(const NkPdfDoc &doc, const NkPdfVal &fn);
+
 					/**
 					 * @fn Valid
 					 * @brief Dit si la fonction est chargée et utilisable.
 					 * @return Vrai si un type a été reconnu.
 					 */
-					bool Valid() const { return mType >= 0; }
+					bool Valid() const {
+						return mType >= 0;
+					}
 
 					/**
 					 * @fn Eval
@@ -47,8 +55,8 @@ namespace nkentseu {
 					 * @param t L'entrée.
 					 * @param out Reçoit les composantes.
 					 * @param maxOut La place dans out.
-					 * @return Le nombre de composantes écrites, au plus maxOut ; 0 si la fonction n'est pas valide, si out
-					 *         est nul ou si maxOut est nul ou négatif.
+					 * @return Le nombre de composantes écrites, au plus maxOut ; 0 si la fonction n'est pas valide, si
+					 * out est nul ou si maxOut est nul ou négatif.
 					 */
 					int32 Eval(double t, double *out, int32 maxOut) const;
 
@@ -57,7 +65,9 @@ namespace nkentseu {
 					 * @brief Le nombre de composantes en sortie.
 					 * @return Le nombre, s'il est connu ; 0 sinon.
 					 */
-					int32 OutCount() const { return mOutN; }
+					int32 OutCount() const {
+						return mOutN;
+					}
 
 				private:
 					int32 mType = -1;
@@ -94,22 +104,28 @@ namespace nkentseu {
 					 * @param sh Le dictionnaire ou le flux du dégradé.
 					 * @return Faux si sh n'a pas de clés, si son type n'est ni 2 ni 3, s'il manque des coordonnées
 					 *         (4 en axial, 6 en radial), ou si aucune fonction ne se charge ; vrai sinon.
-					 * @note L'espace de couleur est lu comme gris (DeviceGray), CMJN (DeviceCMYK) ou, pour tout le reste,
-					 *       RVB.
+					 * @note L'espace de couleur est lu comme gris (DeviceGray), CMJN (DeviceCMYK) ou, pour tout le
+					 * reste, RVB.
 					 */
 					bool Load(const NkPdfDoc &doc, const NkPdfVal &sh);
+
 					/**
 					 * @fn Valid
 					 * @brief Dit si le dégradé est d'un type pris en charge.
 					 * @return Vrai pour les types 2 et 3.
 					 */
-					bool Valid() const { return mType == 2 || mType == 3; }
+					bool Valid() const {
+						return mType == 2 || mType == 3;
+					}
+
 					/**
 					 * @fn Type
 					 * @brief Le type du dégradé lu par Load.
 					 * @return Le /ShadingType ; 0 avant Load.
 					 */
-					int32 Type() const { return mType; }
+					int32 Type() const {
+						return mType;
+					}
 
 					/**
 					 * @fn ColorAt
@@ -119,8 +135,8 @@ namespace nkentseu {
 					 * @param r Reçoit le rouge, de 0 à 1 ; non nul.
 					 * @param g Reçoit le vert, de 0 à 1 ; non nul.
 					 * @param b Reçoit le bleu, de 0 à 1 ; non nul.
-					 * @return Faux si le point est hors du dégradé et que ce côté n'est pas étendu, ou si la géométrie est
-					 *         dégénérée : l'appelant ne peint alors rien à cet endroit. Vrai sinon.
+					 * @return Faux si le point est hors du dégradé et que ce côté n'est pas étendu, ou si la géométrie
+					 * est dégénérée : l'appelant ne peint alors rien à cet endroit. Vrai sinon.
 					 */
 					bool ColorAt(double x, double y, double *r, double *g, double *b) const;
 
@@ -131,10 +147,12 @@ namespace nkentseu {
 					double mCoords[6] = {0, 0, 0, 0, 0, 0};
 					bool mExtend0 = false, mExtend1 = false;
 					double mT0 = 0.0, mT1 = 1.0;
-					int32 mComps = 3; // 1 = gris, 3 = RVB, 4 = CMJN
+					int32 mComps = 3;			  // 1 = gris, 3 = RVB, 4 = CMJN
 					NkVector<NkPdfFunction> mFns; // 1 fonction a n sorties, ou n fonctions
 			};
 
 		} // namespace pdf
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKPDFSHADING_H__

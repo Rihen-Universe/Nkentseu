@@ -1,13 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkUIKitScene.h : la scène iOS courante, entre le point d'entrée et les fenêtres.
 //
-// (16/12/2026, nkora-ios-1) Depuis iOS 13, l'interface d'une application vit dans une SCÈNE (UIWindowScene), et Apple
+// (16/12/2026) Depuis iOS 13, l'interface d'une application vit dans une SCÈNE (UIWindowScene), et Apple
 // l'exige pour toute application construite avec le SDK d'iOS 27 (TN3187, lu le 16/12/2026). Le point d'entrée
 // (EntryPoints/NkAppleMobileMain.mm) reçoit la scène et ses changements d'état ; NkUIKitWindow.mm y crée ses fenêtres.
 // Objective-C++ seulement : aucun en-tête C++ ne l'inclut.
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKUIKITSCENE_H__
+#define __NKENTSEU_NKWINDOW_NKUIKITSCENE_H__
 
 #include "NKPlatform/NkPlatformDetect.h"
 
@@ -33,3 +38,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_IOS && __OBJC__
+
+#endif // __NKENTSEU_NKWINDOW_NKUIKITSCENE_H__

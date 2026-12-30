@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkHarmonyEventSystem.h
  * @brief Données HarmonyOS du système d'événements (NkEventSystem) : des données seulement.
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKHARMONYEVENTSYSTEM_H__
+#define __NKENTSEU_NKWINDOW_NKHARMONYEVENTSYSTEM_H__
 // =============================================================================
 // NkHarmonyEventSystem.h — HarmonyOS platform data for NkEventSystem (data only)
 //
@@ -39,3 +44,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_HARMONYOS
+
+#endif // __NKENTSEU_NKWINDOW_NKHARMONYEVENTSYSTEM_H__

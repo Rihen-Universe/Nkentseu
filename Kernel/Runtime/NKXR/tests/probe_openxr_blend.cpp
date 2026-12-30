@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // tests/probe_openxr_blend.cpp — demander au runtime OpenXR ce qu'il annonce,
 // sans ouvrir de fenetre ni de renderer.
@@ -9,7 +11,7 @@
 // sur cette machine (il s'arrete dans NkRendererImpl::Initialize, etape 2), donc
 // la selection du mode de fusion restait COMPILEE ET NON EXERCEE. La sonde
 // contourne le renderer, pas le probleme : le blocage reste entier et appartient
-// a l'agent NKRenderer.
+// au chantier NKRenderer.
 // Ne pas l'etoffer. S'il sert un jour d'exemple minimal aux etudiants, tant
 // mieux -- ce n'est pas une raison de lui ajouter quoi que ce soit.
 //
@@ -149,10 +151,14 @@ static HMODULE LoadActiveRuntime(char *outPath, size_t cap) {
 
 static const char *ModeName(XrEnvironmentBlendMode m) {
 	switch (m) {
-		case XR_ENVIRONMENT_BLEND_MODE_OPAQUE: return "OPAQUE (monde reel masque)";
-		case XR_ENVIRONMENT_BLEND_MODE_ADDITIVE: return "ADDITIVE (ecran transparent)";
-		case XR_ENVIRONMENT_BLEND_MODE_ALPHA_BLEND: return "ALPHA_BLEND (compose)";
-		default: return "inconnu";
+		case XR_ENVIRONMENT_BLEND_MODE_OPAQUE:
+			return "OPAQUE (monde reel masque)";
+		case XR_ENVIRONMENT_BLEND_MODE_ADDITIVE:
+			return "ADDITIVE (ecran transparent)";
+		case XR_ENVIRONMENT_BLEND_MODE_ALPHA_BLEND:
+			return "ALPHA_BLEND (compose)";
+		default:
+			return "inconnu";
 	}
 }
 

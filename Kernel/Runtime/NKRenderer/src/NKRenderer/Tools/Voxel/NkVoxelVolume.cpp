@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include "pch.h"
 // =============================================================================
 // NkVoxelVolume.cpp  — NKRenderer v5.0  (Tools/Voxel/)
@@ -72,10 +74,13 @@ namespace nkentseu {
 		void NkVoxelVolume::ImportToGraph(NkRenderGraph *graph) noexcept {
 			if (!graph)
 				return;
-			mResDensity = graph->ImportTexture("Voxel_Density", mDensity, NkResourceState::NK_ResourceState_Unordered_Access);
-			mResMaterial = graph->ImportTexture("Voxel_Material", mMaterial, NkResourceState::NK_ResourceState_Unordered_Access);
+			mResDensity =
+				graph->ImportTexture("Voxel_Density", mDensity, NkResourceState::NK_ResourceState_Unordered_Access);
+			mResMaterial =
+				graph->ImportTexture("Voxel_Material", mMaterial, NkResourceState::NK_ResourceState_Unordered_Access);
 			if (mColor.IsValid())
-				mResColor = graph->ImportTexture("Voxel_Color", mColor, NkResourceState::NK_ResourceState_Unordered_Access);
+				mResColor =
+					graph->ImportTexture("Voxel_Color", mColor, NkResourceState::NK_ResourceState_Unordered_Access);
 		}
 
 	} // namespace renderer

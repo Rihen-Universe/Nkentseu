@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKWIN32WINDOW_H__
+#define __NKENTSEU_NKWINDOW_NKWIN32WINDOW_H__
 // =============================================================================
 // NkWin32Window.h — Win32 platform data for NkWindow (data only, no methods)
 //
@@ -29,7 +34,8 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	/**
 	 * @struct NkWindowData
-	 * @brief Données natives d'une fenêtre Win32 embarquées dans NkWindow (sans pimpl) : HWND, styles, icônes, cible de dépôt, état du bouton agrandir et curseur.
+	 * @brief Données natives d'une fenêtre Win32 embarquées dans NkWindow (sans pimpl) : HWND, styles, icônes, cible de
+	 * dépôt, état du bouton agrandir et curseur.
 	 */
 	struct NkWindowData {
 			HWND mHwnd = nullptr;
@@ -61,11 +67,12 @@ namespace nkentseu {
 			bool mExternal = false;
 			bool mBorderless = false; // frame=false : zone non-cliente supprimee (WM_NCCALCSIZE)
 			bool mMouseTracking = false;
-			// (05/11, point 18) LE BOUTON AGRANDIR DE NOTRE BARRE DE TITRE, en coordonnees client : WM_NCHITTEST y rend HTMAXBUTTON, et
-			// Windows 11 ouvre au survol le panneau des dispositions (Snap Layouts), comme pour VS Code.
+			// (05/11, point 18) LE BOUTON AGRANDIR DE NOTRE BARRE DE TITRE, en coordonnees client : WM_NCHITTEST y rend
+			// HTMAXBUTTON, et Windows 11 ouvre au survol le panneau des dispositions (Snap Layouts), comme pour VS
+			// Code.
 			int32 mMaxBtn[4] = {0, 0, 0, 0};
 			bool mMaxBtnValid = false;
-			bool mMaxBtnHover = false; ///< WM_NCMOUSEMOVE a vu le survol (WM_NCMOUSELEAVE le rend)
+			bool mMaxBtnHover = false;		 ///< WM_NCMOUSEMOVE a vu le survol (WM_NCMOUSELEAVE le rend)
 			HCURSOR mClientCursor = nullptr; // curseur courant de la zone client (WM_SETCURSOR)
 			NkSurfaceHints mAppliedHints{};
 	};
@@ -131,3 +138,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_WINDOWS && !NKENTSEU_PLATFORM_UWP && !NKENTSEU_PLATFORM_XBOX
+
+#endif // __NKENTSEU_NKWINDOW_NKWIN32WINDOW_H__

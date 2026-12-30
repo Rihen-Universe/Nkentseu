@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkRenderStyle.cpp -- voir l'en-tête. Les valeurs sont écrites ICI, une fois,
 // et chacune dit pourquoi.
@@ -182,8 +184,7 @@ namespace nkentseu {
 					// teinte de l'objet assombrie (pas un noir de bande dessinée).
 					NkStyledMaterial r = Realiste(mats, d);
 					if (r.instance)
-						r.instance->SetHullOutline(1.2f, {d.color.x * 0.25f, d.color.y * 0.25f,
-														  d.color.z * 0.25f});
+						r.instance->SetHullOutline(1.2f, {d.color.x * 0.25f, d.color.y * 0.25f, d.color.z * 0.25f});
 					return r;
 				}
 			}

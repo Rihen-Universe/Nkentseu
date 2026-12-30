@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -15,6 +18,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKVIDEORECORDER_H__
+#define __NKENTSEU_NKMEDIA_NKVIDEORECORDER_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -69,8 +75,8 @@ namespace nkentseu {
 				 */
 				bool Begin(const char *path, int32 width, int32 height, int32 fpsNum = 60, int32 fpsDen = 1,
 						   int32 qp = 20, int32 maxQueuedFrames = 32,
-					   NkRecorderCodec codec = NkRecorderCodec::NK_RecorderCodec_H264, int32 mjpegQuality = 90,
-					   int32 gop = 60); // (23/10) intervalle des images IDR (H.264)
+						   NkRecorderCodec codec = NkRecorderCodec::NK_RecorderCodec_H264, int32 mjpegQuality = 90,
+						   int32 gop = 60); // (23/10) intervalle des images IDR (H.264)
 
 				/**
 				 * @fn AddAudio
@@ -95,14 +101,16 @@ namespace nkentseu {
 				 * @fn PushVideo
 				 * @brief Copie une image capturée dans la file ; elle est encodée en fond.
 				 * @param pixels width x height pixels dans la disposition fmt ; copiés, l'appelant garde la mémoire.
-				 * @param fmt NK_VideoInputFormat_RGBA32 (capture DX11), NK_VideoInputFormat_RGB24 ou NK_VideoInputFormat_BGR24.
+				 * @param fmt NK_VideoInputFormat_RGBA32 (capture DX11), NK_VideoInputFormat_RGB24 ou
+				 * NK_VideoInputFormat_BGR24.
 				 * @param flipVertical Vrai pour un tampon rangé de bas en haut (OpenGL) : l'image est retournée.
 				 * @param keyFrame Vrai pour que cette image soit une IDR en H.264 (23/10) ; le direct en demande une
 				 *        toutes les 2 s d'horloge, quel que soit le nombre d'images jetées par une file pleine.
-				 * @return Faux si rien n'est ouvert ou si pixels est nul. Vrai sinon, y compris quand la file est pleine
-				 *         et l'image abandonnée (comptée par DroppedFrames).
+				 * @return Faux si rien n'est ouvert ou si pixels est nul. Vrai sinon, y compris quand la file est
+				 * pleine et l'image abandonnée (comptée par DroppedFrames).
 				 */
-				bool PushVideo(const uint8 *pixels, NkVideoInputFormat fmt, bool flipVertical = false, bool keyFrame = false);
+				bool PushVideo(const uint8 *pixels, NkVideoInputFormat fmt, bool flipVertical = false,
+							   bool keyFrame = false);
 				/**
 				 * @fn PushAudio
 				 * @brief Copie des échantillons audio dans la file de la piste trackIdx ; sans effet en mode MJPEG.
@@ -138,6 +146,7 @@ namespace nkentseu {
 				bool IsRecording() const {
 					return mOpen;
 				}
+
 				/**
 				 * @fn FrameCount
 				 * @brief Le nombre d'images mises en file depuis Begin, côté producteur.
@@ -177,6 +186,7 @@ namespace nkentseu {
 						uint32 frames = 0, startMs = 0, durMs = 0;
 						bool keyFrame = false; ///< (23/10) cette trame doit etre une image IDR (H.264)
 				};
+
 				void WorkerLoop();
 
 				NkH264Encoder mEnc;
@@ -190,11 +200,11 @@ namespace nkentseu {
 				uint64 mHead = 0;
 				// File bornee + statistiques (protegees par mMutex).
 				int32 mMaxQueuedVideo = 32; // cap de trames video en file (drop-newest au-dela)
-				int32 mPendingVideo = 0;    // trames video actuellement en file (memoire tenue)
-				uint64 mDropped = 0;        // trames video abandonnees (file pleine)
-				uint64 mEncodedVideo = 0;   // trames video effectivement encodees
+				int32 mPendingVideo = 0;	// trames video actuellement en file (memoire tenue)
+				uint64 mDropped = 0;		// trames video abandonnees (file pleine)
+				uint64 mEncodedVideo = 0;	// trames video effectivement encodees
 				double mEncodeFpsEma = 0.0; // cadence d'encodage lissee (EMA)
-				int64 mLastEncodeNs = 0;    // horodatage de la derniere trame encodee (ns monotone)
+				int64 mLastEncodeNs = 0;	// horodatage de la derniere trame encodee (ns monotone)
 				threading::NkMutex mMutex;
 				threading::NkSemaphore mSem;
 				threading::NkThread mWorker;
@@ -202,3 +212,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKVIDEORECORDER_H__

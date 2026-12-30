@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -13,6 +16,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKMEDIA_NKAACBITREADER_H__
+#define __NKENTSEU_NKMEDIA_NKAACBITREADER_H__
+
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {
@@ -26,6 +32,7 @@ namespace nkentseu {
 		struct NkAacBitReader {
 			public:
 				NkAacBitReader() = default;
+
 				NkAacBitReader(const uint8 *data, usize sizeBytes) {
 					Init(data, sizeBytes);
 				}
@@ -115,6 +122,7 @@ namespace nkentseu {
 				uint64 Tell() const {
 					return mPos;
 				}
+
 				/**
 				 * @fn BitsLeft
 				 * @brief Le nombre de bits restants.
@@ -123,6 +131,7 @@ namespace nkentseu {
 				uint64 BitsLeft() const {
 					return mPos < mSizeBits ? (mSizeBits - mPos) : 0;
 				}
+
 				/**
 				 * @fn Overrun
 				 * @brief Dit si la lecture a dépassé la fin.
@@ -148,3 +157,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKAACBITREADER_H__

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -19,6 +22,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKH264CABAC_H__
+#define __NKENTSEU_NKMEDIA_NKH264CABAC_H__
 
 #include "NKCore/NkTypes.h"
 
@@ -94,7 +100,7 @@ namespace nkentseu {
 		static const uint8 kCabacRangeTabLPS[64][4] = {
 			{128, 176, 208, 240}, {128, 167, 197, 227}, {128, 158, 187, 216}, {123, 150, 178, 205},
 			{116, 142, 169, 195}, {111, 135, 160, 185}, {105, 128, 152, 175}, {100, 122, 144, 166},
-			{95, 116, 137, 158},  {90, 110, 130, 150},  {85, 104, 123, 142},  {81, 99, 117, 135},
+			{95, 116, 137, 158},  {90, 110, 130, 150},	{85, 104, 123, 142},  {81, 99, 117, 135},
 			{77, 94, 111, 128},	  {73, 89, 105, 122},	{69, 85, 100, 116},	  {66, 80, 95, 110},
 			{62, 76, 90, 104},	  {59, 72, 86, 99},		{56, 69, 81, 94},	  {53, 65, 77, 89},
 			{51, 62, 73, 85},	  {48, 59, 69, 80},		{46, 56, 66, 76},	  {43, 53, 63, 72},
@@ -130,7 +136,7 @@ namespace nkentseu {
 		 */
 		struct NkCabacEngine {
 				const uint8 *data = nullptr;
-				usize size = 0;	  // taille en octets
+				usize size = 0;	   // taille en octets
 				usize bytePos = 0; // prochain octet à lire
 				int32 bitPos = 0;  // bit courant dans l'octet (0..7, MSB-first) — usage interne renorm
 				uint32 codIRange = 0;
@@ -243,3 +249,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKH264CABAC_H__

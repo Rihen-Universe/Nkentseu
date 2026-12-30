@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKML_H__
+#define __NKENTSEU_NKRHI_NKML_H__
 /**
  * @file NkML.h
  * @brief Calcul de réseaux de neurones sur le périphérique RHI : tenseurs dans des tampons de stockage, opérations
@@ -530,7 +535,8 @@ namespace nkentseu {
 			// ── Normalisations ────────────────────────────────────────────────────────
 			/**
 			 * @fn LayerNorm
-			 * @brief Normalise chaque ligne (dernière dimension) : (in - moyenne) / sqrt(variance + eps) * weight + bias.
+			 * @brief Normalise chaque ligne (dernière dimension) : (in - moyenne) / sqrt(variance + eps) * weight +
+			 * bias.
 			 * @param in     Entrée.
 			 * @param weight Échelle, une par colonne.
 			 * @param bias   Décalage, un par colonne.
@@ -793,8 +799,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn AdamWStep
-			 * @brief Un pas d'AdamW sur place : param *= 1 - lr * wd, mise à jour des moments, correction du biais, puis
-			 *        param -= lr * m_corrigé / (sqrt(v_corrigé) + eps).
+			 * @brief Un pas d'AdamW sur place : param *= 1 - lr * wd, mise à jour des moments, correction du biais,
+			 * puis param -= lr * m_corrigé / (sqrt(v_corrigé) + eps).
 			 * @param param Paramètre, modifié.
 			 * @param grad  Son gradient.
 			 * @param state État ; state.t avance de 1.
@@ -1227,3 +1233,5 @@ namespace nkentseu {
 	} // namespace NkMLShaders
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKML_H__

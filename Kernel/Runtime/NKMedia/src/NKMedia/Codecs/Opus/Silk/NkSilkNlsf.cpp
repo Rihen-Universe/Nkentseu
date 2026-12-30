@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkNlsf.cpp
 // Port fidèle de libopus (NLSF_decode.c, NLSF_unpack.c, NLSF_stabilize.c,
@@ -138,8 +140,8 @@ namespace nkentseu {
 					for (k = L; k > I; k--)
 						max_center_Q15 -= NDeltaMin_Q15[k];
 					max_center_Q15 -= M::RSHIFT(NDeltaMin_Q15[I], 1);
-					center_freq_Q15 = (int16)M::LIMIT(
-						M::RSHIFT_ROUND((int32)NLSF_Q15[I - 1] + (int32)NLSF_Q15[I], 1), min_center_Q15, max_center_Q15);
+					center_freq_Q15 = (int16)M::LIMIT(M::RSHIFT_ROUND((int32)NLSF_Q15[I - 1] + (int32)NLSF_Q15[I], 1),
+													  min_center_Q15, max_center_Q15);
 					NLSF_Q15[I - 1] = (int16)(center_freq_Q15 - M::RSHIFT(NDeltaMin_Q15[I], 1));
 					NLSF_Q15[I] = (int16)(NLSF_Q15[I - 1] + NDeltaMin_Q15[I]);
 				}

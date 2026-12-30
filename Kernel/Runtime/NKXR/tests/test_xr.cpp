@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // tests/test_xr.cpp — Self-test NKXR (standalone, ZÉRO stdlib, sans fenêtre).
 // Journalisation via NKLogger (pas de printf/<cstdio>). Couvre : projection
@@ -56,28 +58,29 @@ int main() {
 	{
 		// Frustum volontairement décentré : un code qui symétrise en douce
 		// (moyenne des angles) rate les quatre bords à la fois.
-		const NkXrFov fov{ -49.f * kDeg, 43.f * kDeg, 41.f * kDeg, -47.f * kDeg };
+		const NkXrFov fov{-49.f * kDeg, 43.f * kDeg, 41.f * kDeg, -47.f * kDeg};
 		const float32 nearP = 0.1f, farP = 100.f;
 		const math::NkMat4f proj = NkXrProjectionFromFov(fov, nearP, farP, true);
 
 		// Point posé SUR le bord droit/haut à z = -1 : doit sortir en x/w = 1.
 		const float32 z = -1.f;
-		math::NkVec4f clip = MulPoint(proj, { math::NkTan(fov.angleRight) * (-z), math::NkTan(fov.angleUp) * (-z), z, 1.f });
+		math::NkVec4f clip =
+			MulPoint(proj, {math::NkTan(fov.angleRight) * (-z), math::NkTan(fov.angleUp) * (-z), z, 1.f});
 		CHECK(Near(clip.x / clip.w, 1.f), "proj asym : bord droit -> x/w = +1");
 		CHECK(Near(clip.y / clip.w, 1.f), "proj asym : bord haut  -> y/w = +1");
-		clip = MulPoint(proj, { math::NkTan(fov.angleLeft) * (-z), math::NkTan(fov.angleDown) * (-z), z, 1.f });
+		clip = MulPoint(proj, {math::NkTan(fov.angleLeft) * (-z), math::NkTan(fov.angleDown) * (-z), z, 1.f});
 		CHECK(Near(clip.x / clip.w, -1.f), "proj asym : bord gauche -> x/w = -1");
 		CHECK(Near(clip.y / clip.w, -1.f), "proj asym : bord bas    -> y/w = -1");
 
 		// Profondeur [0,1] : near → 0, far → 1.
-		clip = MulPoint(proj, { 0.f, 0.f, -nearP, 1.f });
+		clip = MulPoint(proj, {0.f, 0.f, -nearP, 1.f});
 		CHECK(Near(clip.z / clip.w, 0.f), "proj asym [0,1] : near -> 0");
-		clip = MulPoint(proj, { 0.f, 0.f, -farP, 1.f });
+		clip = MulPoint(proj, {0.f, 0.f, -farP, 1.f});
 		CHECK(Near(clip.z / clip.w, 1.f), "proj asym [0,1] : far -> 1");
 
 		// Profondeur [-1,1] : near → -1 (convention GL).
 		const math::NkMat4f projGl = NkXrProjectionFromFov(fov, nearP, farP, false);
-		clip = MulPoint(projGl, { 0.f, 0.f, -nearP, 1.f });
+		clip = MulPoint(projGl, {0.f, 0.f, -nearP, 1.f});
 		CHECK(Near(clip.z / clip.w, -1.f), "proj asym [-1,1] : near -> -1");
 	}
 
@@ -89,7 +92,8 @@ int main() {
 		const float32 aspect = 16.f / 9.f;
 		const float32 halfH = math::NkAtan(math::NkTan(halfV) * aspect);
 		const math::NkMat4f ours = NkXrProjectionFromFov(NkXrFov::Symmetric(halfH, halfV), 0.1f, 100.f, true);
-		const math::NkMat4f theirs = math::NkMat4f::Perspective(math::NkAngle::FromRad(2.f * halfV), aspect, 0.1f, 100.f, true);
+		const math::NkMat4f theirs =
+			math::NkMat4f::Perspective(math::NkAngle::FromRad(2.f * halfV), aspect, 0.1f, 100.f, true);
 		bool same = true;
 		for (int i = 0; i < 16; ++i) {
 			if (!Near(ours.data[i], theirs.data[i], 1e-4f)) {
@@ -103,18 +107,18 @@ int main() {
 	// ── Poses : monde/vue, composition, inverse ──────────────────────────────
 	{
 		NkXrPose pose;
-		pose.position = { 1.f, 2.f, 3.f };
+		pose.position = {1.f, 2.f, 3.f};
 		pose.orientation = NkQuatf(math::NkMat4f::RotationY(math::NkAngle::FromRad(90.f * kDeg))).Normalized();
 
 		// Yaw +90° tourne l'avant (-Z) vers -X : un signe inversé dans la
 		// convention envoie vers +X, le test le voit immédiatement.
-		CHECK(NearV3(NkXrForward(pose.orientation), { -1.f, 0.f, 0.f }), "yaw +90° : avant -Z -> -X");
+		CHECK(NearV3(NkXrForward(pose.orientation), {-1.f, 0.f, 0.f}), "yaw +90° : avant -Z -> -X");
 
 		// Transform == ToMat4 sur un point quelconque.
-		const math::NkVec3f p{ 0.5f, -1.f, 2.f };
+		const math::NkVec3f p{0.5f, -1.f, 2.f};
 		const math::NkVec3f byPose = pose.Transform(p);
-		const math::NkVec4f byMat = MulPoint(pose.ToMat4(), { p.x, p.y, p.z, 1.f });
-		CHECK(NearV3(byPose, { byMat.x, byMat.y, byMat.z }), "Transform == ToMat4 * point");
+		const math::NkVec4f byMat = MulPoint(pose.ToMat4(), {p.x, p.y, p.z, 1.f});
+		CHECK(NearV3(byPose, {byMat.x, byMat.y, byMat.z}), "Transform == ToMat4 * point");
 
 		// view * monde = identité : LA propriété d'une matrice de vue.
 		const math::NkMat4f ident = pose.ToViewMatrix() * pose.ToMat4();
@@ -131,7 +135,7 @@ int main() {
 
 		// pose * pose^-1 == identité (position ET orientation).
 		const NkXrPose id = pose * pose.Inverted();
-		CHECK(NearV3(id.position, { 0.f, 0.f, 0.f }) && Near(math::NkAbs(id.orientation.w), 1.f, 1e-4f),
+		CHECK(NearV3(id.position, {0.f, 0.f, 0.f}) && Near(math::NkAbs(id.orientation.w), 1.f, 1e-4f),
 			  "pose * pose.Inverted() == pose identité");
 	}
 
@@ -157,7 +161,7 @@ int main() {
 		NkXrTimedPose timed;
 		timed.pose = pose;
 		timed.velocity = vel;
-		timed.time = 1000000000;                              // t0 = 1 s.
+		timed.time = 1000000000;							  // t0 = 1 s.
 		const NkXrPose at100ms = timed.PredictAt(1100000000); // +100 ms.
 		const NkXrPose at10s = timed.PredictAt(11000000000);  // +10 s.
 		CHECK(Near(math::NkAbs(at100ms.orientation.Dot(at10s.orientation)), 1.f, 1e-4f),
@@ -174,20 +178,22 @@ int main() {
 
 		// Pitch +45° (regard vers le haut) : l'avant monte en +Y. Un ordre de
 		// composition yaw/pitch inversé donnerait un roll parasite ici.
-		backend.DebugSetHead(0.f, 45.f * kDeg, { 0.f, 1.7f, 0.f });
+		backend.DebugSetHead(0.f, 45.f * kDeg, {0.f, 1.7f, 0.f});
 		NkXrView views[NK_XR_EYE_COUNT];
 		CHECK(backend.LocateViews(NkXrSpaceType::NK_XrSpaceType_Stage, NkXrSession::Now(), views), "LocateViews STAGE");
-		CHECK(NearV3(NkXrForward(views[0].orientation), { 0.f, 0.70711f, -0.70711f }, 1e-3f),
+		CHECK(NearV3(NkXrForward(views[0].orientation), {0.f, 0.70711f, -0.70711f}, 1e-3f),
 			  "pitch +45° : avant (0, +0.707, -0.707)");
 
 		// Séparation des yeux = IPD, portée par l'axe DROITE de la tête.
-		backend.DebugSetHead(90.f * kDeg, 0.f, { 0.f, 1.7f, 0.f });
-		CHECK(backend.LocateViews(NkXrSpaceType::NK_XrSpaceType_Stage, NkXrSession::Now(), views), "LocateViews yaw 90°");
+		backend.DebugSetHead(90.f * kDeg, 0.f, {0.f, 1.7f, 0.f});
+		CHECK(backend.LocateViews(NkXrSpaceType::NK_XrSpaceType_Stage, NkXrSession::Now(), views),
+			  "LocateViews yaw 90°");
 		const math::NkVec3f gap = views[1].position - views[0].position;
 
 		// Tête tournée de +90° : droite locale (+X) pointe vers -Z monde.
 		CHECK(Near(gap.Len(), desc.ipdMeters, 1e-4f), "écart des yeux == IPD");
-		CHECK(Near(gap.z, -desc.ipdMeters, 1e-4f) && Near(gap.x, 0.f, 1e-4f), "écart porté par la droite TOURNÉE de la tête");
+		CHECK(Near(gap.z, -desc.ipdMeters, 1e-4f) && Near(gap.x, 0.f, 1e-4f),
+			  "écart porté par la droite TOURNÉE de la tête");
 
 		// FOV : symétrique par défaut (l'étage 0 l'assume — NKRenderer ne
 		// consomme pas encore l'asymétrie), identique pour les deux yeux.
@@ -211,21 +217,21 @@ int main() {
 		// elle était tournée en STAGE : c'est la définition de LOCAL.
 		CHECK(backend.LocateViews(NkXrSpaceType::NK_XrSpaceType_Local, NkXrSession::Now(), views), "LocateViews LOCAL");
 		const math::NkVec3f mid = (views[0].position + views[1].position) * 0.5f;
-		CHECK(NearV3(mid, { 0.f, 0.f, 0.f }, 1e-3f), "LOCAL : tête du Begin à l'origine");
-		CHECK(NearV3(NkXrForward(views[0].orientation), { 0.f, 0.f, -1.f }, 1e-3f), "LOCAL : avant du Begin == -Z");
+		CHECK(NearV3(mid, {0.f, 0.f, 0.f}, 1e-3f), "LOCAL : tête du Begin à l'origine");
+		CHECK(NearV3(NkXrForward(views[0].orientation), {0.f, 0.f, -1.f}, 1e-3f), "LOCAL : avant du Begin == -Z");
 
 		// LocateSpace : VIEW dans STAGE == pose de tête ; cohérence inverse.
 		NkXrPose viewInStage;
 		CHECK(backend.LocateSpace(NkXrSpaceType::NK_XrSpaceType_View, NkXrSpaceType::NK_XrSpaceType_Stage,
 								  NkXrSession::Now(), viewInStage),
 			  "LocateSpace VIEW/STAGE");
-		CHECK(NearV3(viewInStage.position, { 0.f, 1.7f, 0.f }, 1e-3f), "VIEW dans STAGE == position de tête");
+		CHECK(NearV3(viewInStage.position, {0.f, 1.7f, 0.f}, 1e-3f), "VIEW dans STAGE == position de tête");
 
 		// Prédiction de bout en bout : deux échantillons synthétiques à
 		// 1 rad/s de yaw, la vue demandée 50 ms plus tard doit avoir tourné
 		// de ~0,15 rad — un LocateViews qui ignore displayTime rend 0,10.
 		NkXrPose sample;
-		sample.position = { 0.f, 1.7f, 0.f };
+		sample.position = {0.f, 1.7f, 0.f};
 		sample.orientation = NkQuatf{};
 		backend.DebugPushSample(sample, 5000000000);
 		sample.orientation = NkQuatf(math::NkMat4f::RotationY(math::NkAngle::FromRad(0.1f))).Normalized();
@@ -258,9 +264,9 @@ int main() {
 		if (session != nullptr) {
 			NkXrActionSet actions;
 			const NkXrActionHandle select = actions.CreateAction(
-				{ "selectionner", NkXrActionType::NK_XrActionType_Bool, NkXrActionUsage::NK_XrActionUsage_Select });
+				{"selectionner", NkXrActionType::NK_XrActionType_Bool, NkXrActionUsage::NK_XrActionUsage_Select});
 			const NkXrActionHandle aim = actions.CreateAction(
-				{ "viser", NkXrActionType::NK_XrActionType_Pose, NkXrActionUsage::NK_XrActionUsage_Aim_Pose });
+				{"viser", NkXrActionType::NK_XrActionType_Pose, NkXrActionUsage::NK_XrActionUsage_Aim_Pose});
 			CHECK(session->AttachActionSet(actions), "AttachActionSet");
 			CHECK(!session->AttachActionSet(actions), "2e AttachActionSet refusé (handles figés)");
 
@@ -306,7 +312,8 @@ int main() {
 			CHECK(!selectState.active, "sans fenêtre : action inactive (rien de lié)");
 			NkXrPose aimPose;
 			NkXrSpace stage(NkXrSpaceType::NK_XrSpaceType_Stage);
-			CHECK(session->LocateActionPose(aim, stage, NkXrSession::Now(), aimPose), "LocateActionPose (main simulée)");
+			CHECK(session->LocateActionPose(aim, stage, NkXrSession::Now(), aimPose),
+				  "LocateActionPose (main simulée)");
 			CHECK(aimPose.position.y < 1.7f && aimPose.position.z < 0.f, "main simulée : sous le regard, devant");
 			CHECK(!session->LocateActionPose(select, stage, NkXrSession::Now(), aimPose),
 				  "LocateActionPose refusé sur une action non-POSE");

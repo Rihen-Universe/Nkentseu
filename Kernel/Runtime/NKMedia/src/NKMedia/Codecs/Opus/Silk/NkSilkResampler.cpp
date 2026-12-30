@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkResampler.cpp
 // Port fidèle de libopus (resampler.c, resampler_private_IIR_FIR.c,
@@ -16,15 +18,13 @@ namespace nkentseu {
 		static const int16 kUp2HQ_0[3] = {1746, 14986, 39083 - 65536};
 		static const int16 kUp2HQ_1[3] = {6854, 25769, 55542 - 65536};
 		static const int16 kFracFIR12[12][4] = {
-			{189, -600, 617, 30567},  {117, -159, -1070, 29704}, {52, 221, -2392, 28276},
-			{-4, 529, -3350, 26341},  {-48, 758, -3956, 23973},  {-80, 905, -4235, 21254},
-			{-99, 972, -4222, 18278}, {-107, 967, -3957, 15143},  {-103, 896, -3487, 11950},
-			{-91, 773, -2865, 8798},  {-71, 611, -2143, 5784},    {-46, 425, -1375, 2996},
+			{189, -600, 617, 30567},   {117, -159, -1070, 29704}, {52, 221, -2392, 28276},	{-4, 529, -3350, 26341},
+			{-48, 758, -3956, 23973},  {-80, 905, -4235, 21254},  {-99, 972, -4222, 18278}, {-107, 967, -3957, 15143},
+			{-103, 896, -3487, 11950}, {-91, 773, -2865, 8798},	  {-71, 611, -2143, 5784},	{-46, 425, -1375, 2996},
 		};
 
 		// silk/resampler.c : delay_matrix_dec[3][6] (in 8/12/16 × out 8/12/16/24/48/96).
-		static const int8 kDelayDec[3][6] = {
-			{4, 0, 2, 0, 0, 0}, {0, 9, 4, 7, 4, 4}, {0, 3, 12, 7, 7, 7}};
+		static const int8 kDelayDec[3][6] = {{4, 0, 2, 0, 0, 0}, {0, 9, 4, 7, 4, 4}, {0, 3, 12, 7, 7, 7}};
 
 		static inline int32 rateID(int32 R) {
 			return M::minInt(5, ((((R >> 12) - (R > 16000 ? 1 : 0)) >> (R > 24000 ? 1 : 0)) - 1));

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 // =============================================================================
 // NkXbox.h - Point d'entree Xbox.
@@ -9,7 +11,8 @@
 
 /**
  * @file NkXbox.h
- * @brief Point d'entrée Xbox : variante séparée du dorsal UWP pur, pour des implémentations distinctes (GameCore et GDK, XDK historique).
+ * @brief Point d'entrée Xbox : variante séparée du dorsal UWP pur, pour des implémentations distinctes (GameCore et
+ * GDK, XDK historique).
  * @ingroup NKWindow
  */
 
@@ -67,7 +70,8 @@ namespace nkentseu {
 	} // namespace
 
 	/**
-	 * @brief Dit si la fenêtre native Xbox est connue (la première fenêtre active ou au premier plan est capturée au premier appel).
+	 * @brief Dit si la fenêtre native Xbox est connue (la première fenêtre active ou au premier plan est capturée au
+	 * premier appel).
 	 * @return true si une fenêtre native a été trouvée.
 	 */
 	inline bool NkXboxIsNativeWindowReady() {
@@ -102,7 +106,8 @@ namespace nkentseu {
 } // namespace nkentseu
 
 /**
- * @brief Point d'entrée du processus Xbox : démarre le runtime, capture la fenêtre native, appelle nkmain() puis arrête le runtime.
+ * @brief Point d'entrée du processus Xbox : démarre le runtime, capture la fenêtre native, appelle nkmain() puis arrête
+ * le runtime.
  * @param hInst Instance du module.
  * @param hPrev Instance précédente.
  * @param nCmdShow Mode d'affichage demandé.

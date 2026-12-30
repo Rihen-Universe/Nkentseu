@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSHADERLIBRARY_H__
+#define __NKENTSEU_NKRENDERER_NKSHADERLIBRARY_H__
 /**
  * @file NkShaderLibrary.h
  * @brief Le cache des shaders compilés, avec rechargement à chaud pendant le développement.
@@ -125,7 +130,7 @@ namespace nkentseu {
 				NkShaderBackend *mNkSLBackend = nullptr;
 				NkHashMap<uint64, NkShaderProgram> mPrograms;
 				NkHashMap<NkString, ::nkentseu::NkShaderHandle> mByName;
-				NkHashMap<NkString, NkString> mVariants; // (trr15) SetVariant
+				NkHashMap<NkString, NkString> mVariants; // SetVariant
 				NkHashMap<NkString, uint64> mFileMtime;
 				uint64 mNextId = 1;
 				bool mPendingReload = false;
@@ -138,3 +143,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKSHADERLIBRARY_H__

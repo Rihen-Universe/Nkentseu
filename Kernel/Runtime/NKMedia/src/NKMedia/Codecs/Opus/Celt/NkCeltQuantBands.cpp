@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltQuantBands.cpp — décodage des bandes CELT.
 // Algorithme RFC 6716 (quant_all_bands/quant_band/quant_partition/compute_theta),
@@ -26,11 +28,10 @@ namespace nkentseu {
 			constexpr int32 kEffEBands = 21;
 
 			// logN400 (constante du format RFC 6716).
-			const int16 kLogN[21] = {0, 0, 0, 0, 0,  0,  0,  0,  8,  8, 8,
-									 8, 16, 16, 16, 21, 21, 24, 29, 34, 36};
+			const int16 kLogN[21] = {0, 0, 0, 0, 0, 0, 0, 0, 8, 8, 8, 8, 16, 16, 16, 21, 21, 24, 29, 34, 36};
 			// Table d'ordre pour le hadamard (stride 2/4/8/16), constante du format.
-			const int32 kOrdery[] = {1,  0, 3,  0, 2,  1,  7, 0, 4, 3, 6,  1, 5, 2,
-									 15, 0, 8,  7, 12, 3,  11, 4, 14, 1, 9, 6, 13, 2, 10, 5};
+			const int32 kOrdery[] = {1, 0, 3, 0,  2, 1,	 7, 0,	4, 3, 6, 1,	 5, 2,	15,
+									 0, 8, 7, 12, 3, 11, 4, 14, 1, 9, 6, 13, 2, 10, 5};
 			const uint8 kBitInterleave[16] = {0, 1, 1, 1, 2, 3, 3, 3, 2, 3, 3, 3, 2, 3, 3, 3};
 			const uint8 kBitDeinterleave[16] = {0x00, 0x03, 0x0C, 0x0F, 0x30, 0x33, 0x3C, 0x3F,
 												0xC0, 0xC3, 0xCC, 0xCF, 0xF0, 0xF3, 0xFC, 0xFF};
@@ -38,9 +39,11 @@ namespace nkentseu {
 			int32 IMax(int32 a, int32 b) {
 				return a > b ? a : b;
 			}
+
 			int32 IMin(int32 a, int32 b) {
 				return a < b ? a : b;
 			}
+
 			int32 FracMul16(int32 a, int32 b) {
 				return (16384 + a * b) >> 15;
 			}
@@ -409,8 +412,7 @@ namespace nkentseu {
 						sign = (int32)ctx->dec->DecodeBits(1);
 					sign = 1 - 2 * sign;
 					// origFill : on veut replier le side même si itheta==16384 a nettoyé fill.
-					cm = QuantBand(ctx, x2, N, mbits, B, lowband, LM, lowbandOut, 1.0f, lowbandScratch, origFill,
-								   tmp);
+					cm = QuantBand(ctx, x2, N, mbits, B, lowband, LM, lowbandOut, 1.0f, lowbandScratch, origFill, tmp);
 					y2[0] = -(float32)sign * x2[1];
 					y2[1] = (float32)sign * x2[0];
 					// resynth : gains mid/side puis papillon somme/différence.
@@ -443,8 +445,7 @@ namespace nkentseu {
 						rebalance = sbits - (rebalance - ctx->remainingBits);
 						if (rebalance > (3 << BITRES) && itheta != 16384)
 							mbits += rebalance - (3 << BITRES);
-						cm |= QuantBand(ctx, X, N, mbits, B, lowband, LM, lowbandOut, 1.0f, lowbandScratch, fill,
-										tmp);
+						cm |= QuantBand(ctx, X, N, mbits, B, lowband, LM, lowbandOut, 1.0f, lowbandScratch, fill, tmp);
 					}
 				}
 
@@ -471,7 +472,8 @@ namespace nkentseu {
 			const int32 normOffset = M * (int32)eBands[start];
 			const int32 normLen = M * (int32)eBands[kNbEBands] - normOffset;
 
-			float32 *norm = (float32 *)memory::NkAlloc((size_t)C * (size_t)(normLen > 0 ? normLen : 1) * sizeof(float32));
+			float32 *norm =
+				(float32 *)memory::NkAlloc((size_t)C * (size_t)(normLen > 0 ? normLen : 1) * sizeof(float32));
 			float32 *norm2 = norm + normLen; // base de folding du canal 1 (dual stereo)
 			float32 *tmp = (float32 *)memory::NkAlloc((size_t)256 * sizeof(float32)); // scratch hadamard
 			float32 *lowbandScratch = X_ + M * (int32)eBands[kEffEBands - 1];
@@ -562,15 +564,14 @@ namespace nkentseu {
 					float32 *lowbandPtr2 = (effectiveLowband != -1) ? (norm2 + effectiveLowband) : nullptr;
 					float32 *lowbandOut2 = last ? nullptr : (norm2 + M * (int32)eBands[i] - normOffset);
 					xcm = QuantBand(&ctx, X, N, b / 2, B, lowbandPtr, LM, lowbandOut, 1.0f, scratch, (int32)xcm, tmp);
-					ycm = QuantBand(&ctx, Y, N, b / 2, B, lowbandPtr2, LM, lowbandOut2, 1.0f, scratch, (int32)ycm,
-									tmp);
+					ycm = QuantBand(&ctx, Y, N, b / 2, B, lowbandPtr2, LM, lowbandOut2, 1.0f, scratch, (int32)ycm, tmp);
 				} else if (Y != nullptr) {
-					xcm = QuantBandStereo(&ctx, X, Y, N, b, B, lowbandPtr, LM, lowbandOut, scratch,
-										  (int32)(xcm | ycm), tmp);
+					xcm = QuantBandStereo(&ctx, X, Y, N, b, B, lowbandPtr, LM, lowbandOut, scratch, (int32)(xcm | ycm),
+										  tmp);
 					ycm = xcm;
 				} else {
-					xcm = QuantBand(&ctx, X, N, b, B, lowbandPtr, LM, lowbandOut, 1.0f, scratch,
-									(int32)(xcm | ycm), tmp);
+					xcm =
+						QuantBand(&ctx, X, N, b, B, lowbandPtr, LM, lowbandOut, 1.0f, scratch, (int32)(xcm | ycm), tmp);
 					ycm = xcm;
 				}
 

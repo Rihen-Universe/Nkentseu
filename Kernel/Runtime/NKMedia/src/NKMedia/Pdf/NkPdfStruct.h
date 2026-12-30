@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkPdfStruct.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -12,6 +14,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKPDFSTRUCT_H__
+#define __NKENTSEU_NKMEDIA_NKPDFSTRUCT_H__
 
 #include "NKMedia/Pdf/NkPdf.h"
 #include "NKMedia/Pdf/NkPdfRender.h"
@@ -32,8 +37,8 @@ namespace nkentseu {
 					// le noeud n'en declare pas.
 					NkString type;
 					int32 level = 0; // profondeur dans l'arbre (0 = racine)
-					int32 page = -1;  // index de page, ou -1 si indetermine
-					NkString text;	  // UTF-8, assemble dans l'ordre de l'arbre
+					int32 page = -1; // index de page, ou -1 si indetermine
+					NkString text;	 // UTF-8, assemble dans l'ordre de l'arbre
 			};
 
 			// Table (page, MCID) -> rang de lecture, construite UNE fois par
@@ -55,7 +60,8 @@ namespace nkentseu {
 				public:
 					/**
 					 * @fn Build
-					 * @brief Construit l'index à partir de /StructTreeRoot et de son /K ; vide d'abord l'index précédent.
+					 * @brief Construit l'index à partir de /StructTreeRoot et de son /K ; vide d'abord l'index
+					 * précédent.
 					 * @param doc Le document, déjà ouvert.
 					 * @return Faux si le catalogue n'a pas de /StructTreeRoot, si la racine n'a pas de /K, ou si aucun
 					 *         contenu marqué n'est trouvé : l'appelant garde alors l'ordre visuel. Vrai sinon.
@@ -67,15 +73,17 @@ namespace nkentseu {
 					 * @brief Dit si l'index contient au moins une entrée.
 					 * @return Vrai après un Construire réussi.
 					 */
-					bool IsValid() const { return mEntries.Size() > 0; }
+					bool IsValid() const {
+						return mEntries.Size() > 0;
+					}
 
 					/**
 					 * @fn Rank
 					 * @brief Le rang de lecture d'un contenu marqué.
 					 * @param page Indice de la page, à partir de 0 ; une entrée sans page connue vaut pour toutes.
 					 * @param mcid Le MCID du contenu.
-					 * @return Le rang ; -1 si mcid est négatif ou inconnu de l'arbre. Ce n'est pas une erreur : le texte hors
-					 *         structure (en-têtes, folios) existe et doit être replacé sans être perdu.
+					 * @return Le rang ; -1 si mcid est négatif ou inconnu de l'arbre. Ce n'est pas une erreur : le
+					 * texte hors structure (en-têtes, folios) existe et doit être replacé sans être perdu.
 					 */
 					int32 Rank(int32 page, int32 mcid) const;
 
@@ -93,7 +101,9 @@ namespace nkentseu {
 					 * @brief Le nombre d'entrées de l'index.
 					 * @return Le nombre de contenus marqués relevés dans l'arbre.
 					 */
-					nk_size Size() const { return mEntries.Size(); }
+					nk_size Size() const {
+						return mEntries.Size();
+					}
 
 				private:
 					struct Entry {
@@ -103,6 +113,7 @@ namespace nkentseu {
 							int32 level = 0;
 							NkString type;
 					};
+
 					NkVector<Entry> mEntries;
 
 					// Table « numero d'objet de page -> index de page », construite
@@ -112,7 +123,7 @@ namespace nkentseu {
 
 					int32 IndexDePage(const NkPdfDoc &doc, const NkPdfVal &pg) const;
 					void Walk(const NkPdfDoc &doc, const NkPdfVal &noeud, const NkString &inheritedType,
-								   int32 pageHeritee, int32 niveau, NkVector<int32> &vus, int32 &rank);
+							  int32 pageHeritee, int32 niveau, NkVector<int32> &vus, int32 &rank);
 			};
 
 			// Part du texte d'un document qui n'est rattachee a AUCUN noeud de
@@ -137,8 +148,8 @@ namespace nkentseu {
 			// const_cast masquerait ce fait a l'appelant.
 			/**
 			 * @fn NkPdfPartOutsideStructure
-			 * @brief La part du texte d'un document qui n'est rattachée à aucun nœud de l'arbre ; chaque page est rendue
-			 *        à 72 ppp pour en relever le texte.
+			 * @brief La part du texte d'un document qui n'est rattachée à aucun nœud de l'arbre ; chaque page est
+			 * rendue à 72 ppp pour en relever le texte.
 			 * @param doc Le document ; non constant parce que rendre une page charge des objets à la demande.
 			 * @param index L'index construit pour ce document.
 			 * @return Une part entre 0 et 1 ; -1 si l'index est vide ou si le document n'a pas de texte lisible.
@@ -168,18 +179,21 @@ namespace nkentseu {
 			// soigne.
 			/**
 			 * @fn NkPdfAssemblerParStructure
-			 * @brief Assemble les morceaux de texte d'une page en blocs, un par MCID, rangés dans l'ordre de la structure.
+			 * @brief Assemble les morceaux de texte d'une page en blocs, un par MCID, rangés dans l'ordre de la
+			 * structure.
 			 * @param index L'index du document.
 			 * @param page Indice de la page, à partir de 0.
 			 * @param items Les morceaux de la page, de NkPdfRenderer::TextItems() ; ceux d'un même MCID gardent leur
 			 *        ordre de dessin.
 			 * @param out Reçoit les blocs de la page, ajoutés à la suite (il n'est pas vidé). Les morceaux de MCID
-			 *        inconnu sont gardés et placés à la fin, dans leur ordre visuel ; rien n'est ajouté si items est vide.
+			 *        inconnu sont gardés et placés à la fin, dans leur ordre visuel ; rien n'est ajouté si items est
+			 * vide.
 			 */
 			void NkPdfAssemblerParStructure(const NkPdfStructIndex &index, int32 page,
-											const NkVector<NkPdfRenderer::TextItem> &items,
-											NkVector<NkPdfBlock> &out);
+											const NkVector<NkPdfRenderer::TextItem> &items, NkVector<NkPdfBlock> &out);
 
 		} // namespace pdf
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKPDFSTRUCT_H__

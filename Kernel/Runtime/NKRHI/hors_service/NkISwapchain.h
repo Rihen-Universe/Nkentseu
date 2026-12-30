@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKISWAPCHAIN_H__
+#define __NKENTSEU_NKRHI_NKISWAPCHAIN_H__
 /**
  * @file NkISwapchain.h
  * @brief Interface facultative d'une chaîne d'échange par fenêtre (éditeurs, vues secondaires).
@@ -181,3 +186,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKISWAPCHAIN_H__

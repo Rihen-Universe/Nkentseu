@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkTextureCache.cpp — cache d'actifs cuits, nomme par empreinte du CONTENU
 // =============================================================================
@@ -63,7 +65,7 @@ namespace nkentseu {
 		}
 
 		bool NkTextureCache::Write(const NkString &path, const nk_uint8 *payload, nk_size size,
-									const NkString &sourcePath) noexcept {
+								   const NkString &sourcePath) noexcept {
 			if (!payload || size == 0u)
 				return false;
 
@@ -85,8 +87,7 @@ namespace nkentseu {
 					base = base.SubStr(barre + 1);
 				logique.Append(base.View());
 			}
-			if (!NkWriteTextureAsset(payload, size, path.CStr(), logique.View(), sourcePath.View(), nullptr,
-									  &err)) {
+			if (!NkWriteTextureAsset(payload, size, path.CStr(), logique.View(), sourcePath.View(), nullptr, &err)) {
 				logger.Warn("[NkTextureCache] ecriture refusee ({0}) : {1}\n", err.CStr(), path.CStr());
 				return false;
 			}

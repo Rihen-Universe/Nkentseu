@@ -1,14 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkWin32Files.cpp — LES FICHIERS DANS LE PRESSE-PAPIERS ET DANS UN GLISSER (05/11).
 //
-// Rodolf (05/11) : « sélection et déplacement multiple doivent aussi fonctionner, pareil pour le déplacement à l'extérieur de
-// NKCode ou entre deux instances de NKCode, pareil pour les copier, coller, couper. » Le format de l'Explorateur de Windows :
+// Rodolf (05/11) : « sélection et déplacement multiple doivent aussi fonctionner, pareil pour le déplacement à
+// l'extérieur de NKCode ou entre deux instances de NKCode, pareil pour les copier, coller, couper. » Le format de
+// l'Explorateur de Windows :
 //   - CF_HDROP (DROPFILES + chemins UTF-16) : la liste des fichiers ;
 //   - « Preferred DropEffect » (DROPEFFECT_MOVE) : Couper / Copier ;
-//   - un format prive « NKCode.FichiersInterne » : une source NKCode (le depot la DEPLACE par defaut, comme on deplace dans l'arbre).
-// Le meme objet de donnees sert au presse-papiers (OleSetClipboard) et au glisser (DoDragDrop). Aucun fichier n'est copie ici :
-// la cible (l'Explorateur, une autre instance de NKCode...) lit la liste et agit.
+//   - un format prive « NKCode.FichiersInterne » : une source NKCode (le depot la DEPLACE par defaut, comme on deplace
+//   dans l'arbre).
+// Le meme objet de donnees sert au presse-papiers (OleSetClipboard) et au glisser (DoDragDrop). Aucun fichier n'est
+// copie ici : la cible (l'Explorateur, une autre instance de NKCode...) lit la liste et agit.
 // =============================================================================
 #include "NKPlatform/NkPlatformDetect.h"
 
@@ -36,12 +40,14 @@ namespace nkentseu {
 			static UINT f = RegisterClipboardFormatW(CFSTR_PREFERREDDROPEFFECT);
 			return f;
 		}
+
 		UINT FormatNkInternal() {
 			static UINT f = RegisterClipboardFormatW(L"NKCode.FichiersInterne");
 			return f;
 		}
 
-		/// La liste DROPFILES : l'en-tete, puis chaque chemin en UTF-16 (barres obliques inverses), un zero apres chacun, un zero final.
+		/// La liste DROPFILES : l'en-tete, puis chaque chemin en UTF-16 (barres obliques inverses), un zero apres
+		/// chacun, un zero final.
 		void BuildDropFiles(const NkVector<NkString> &paths, NkVector<uint8> &bytes) {
 			NkVector<wchar_t> width;
 			for (usize i = 0; i < paths.Size(); ++i) {
@@ -86,15 +92,18 @@ namespace nkentseu {
 					: mRef(1), mEffect(effectPreferred), mInternal(internal) {
 					BuildDropFiles(paths, mDrop);
 				}
+
 				ULONG STDMETHODCALLTYPE AddRef() override {
 					return static_cast<ULONG>(InterlockedIncrement(&mRef));
 				}
+
 				ULONG STDMETHODCALLTYPE Release() override {
 					const LONG r = InterlockedDecrement(&mRef);
 					if (r == 0)
 						delete this;
 					return static_cast<ULONG>(r);
 				}
+
 				HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void **ppv) override {
 					if (riid == IID_IUnknown || riid == IID_IDataObject) {
 						*ppv = static_cast<IDataObject *>(this);
@@ -104,6 +113,7 @@ namespace nkentseu {
 					*ppv = nullptr;
 					return E_NOINTERFACE;
 				}
+
 				HRESULT STDMETHODCALLTYPE GetData(FORMATETC *f, STGMEDIUM *m) override {
 					if (!f || !m)
 						return E_INVALIDARG;
@@ -126,26 +136,32 @@ namespace nkentseu {
 					m->pUnkForRelease = nullptr;
 					return S_OK;
 				}
+
 				HRESULT STDMETHODCALLTYPE GetDataHere(FORMATETC *, STGMEDIUM *) override {
 					return E_NOTIMPL;
 				}
+
 				HRESULT STDMETHODCALLTYPE QueryGetData(FORMATETC *f) override {
 					if (!f)
 						return E_INVALIDARG;
-					const bool known = f->cfFormat == CF_HDROP || (f->cfFormat == PreferredEffectFormat() && mEffect != 0) ||
+					const bool known = f->cfFormat == CF_HDROP ||
+									   (f->cfFormat == PreferredEffectFormat() && mEffect != 0) ||
 									   (f->cfFormat == FormatNkInternal() && mInternal);
 					if (!known)
 						return DV_E_FORMATETC;
 					return (f->tymed & TYMED_HGLOBAL) ? S_OK : DV_E_TYMED;
 				}
+
 				HRESULT STDMETHODCALLTYPE GetCanonicalFormatEtc(FORMATETC *, FORMATETC *output) override {
 					if (output)
 						output->ptd = nullptr;
 					return DATA_S_SAMEFORMATETC;
 				}
+
 				HRESULT STDMETHODCALLTYPE SetData(FORMATETC *, STGMEDIUM *, BOOL) override {
 					return E_NOTIMPL;
 				}
+
 				HRESULT STDMETHODCALLTYPE EnumFormatEtc(DWORD direction, IEnumFORMATETC **output) override {
 					if (direction != DATADIR_GET || !output)
 						return E_NOTIMPL;
@@ -153,17 +169,22 @@ namespace nkentseu {
 					UINT n = 0;
 					fm[n++] = {CF_HDROP, nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
 					if (mEffect != 0)
-						fm[n++] = {static_cast<CLIPFORMAT>(PreferredEffectFormat()), nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
+						fm[n++] = {static_cast<CLIPFORMAT>(PreferredEffectFormat()), nullptr, DVASPECT_CONTENT, -1,
+								   TYMED_HGLOBAL};
 					if (mInternal)
-						fm[n++] = {static_cast<CLIPFORMAT>(FormatNkInternal()), nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
+						fm[n++] = {static_cast<CLIPFORMAT>(FormatNkInternal()), nullptr, DVASPECT_CONTENT, -1,
+								   TYMED_HGLOBAL};
 					return SHCreateStdEnumFmtEtc(n, fm, output);
 				}
+
 				HRESULT STDMETHODCALLTYPE DAdvise(FORMATETC *, DWORD, IAdviseSink *, DWORD *) override {
 					return OLE_E_ADVISENOTSUPPORTED;
 				}
+
 				HRESULT STDMETHODCALLTYPE DUnadvise(DWORD) override {
 					return OLE_E_ADVISENOTSUPPORTED;
 				}
+
 				HRESULT STDMETHODCALLTYPE EnumDAdvise(IEnumSTATDATA **) override {
 					return OLE_E_ADVISENOTSUPPORTED;
 				}
@@ -181,12 +202,14 @@ namespace nkentseu {
 				ULONG STDMETHODCALLTYPE AddRef() override {
 					return static_cast<ULONG>(InterlockedIncrement(&mRef));
 				}
+
 				ULONG STDMETHODCALLTYPE Release() override {
 					const LONG r = InterlockedDecrement(&mRef);
 					if (r == 0)
 						delete this;
 					return static_cast<ULONG>(r);
 				}
+
 				HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void **ppv) override {
 					if (riid == IID_IUnknown || riid == IID_IDropSource) {
 						*ppv = static_cast<IDropSource *>(this);
@@ -196,6 +219,7 @@ namespace nkentseu {
 					*ppv = nullptr;
 					return E_NOINTERFACE;
 				}
+
 				HRESULT STDMETHODCALLTYPE QueryContinueDrag(BOOL escape, DWORD keys) override {
 					if (escape)
 						return DRAGDROP_S_CANCEL;
@@ -203,6 +227,7 @@ namespace nkentseu {
 						return DRAGDROP_S_DROP;
 					return S_OK;
 				}
+
 				HRESULT STDMETHODCALLTYPE GiveFeedback(DWORD) override {
 					return DRAGDROP_S_USEDEFAULTCURSORS;
 				}

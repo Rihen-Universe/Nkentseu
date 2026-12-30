@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkFluidGrid.cpp — fluide eulérien sur grille (Stam 1999 ; Fedkiw 2001).
 // Voir NkFluidGrid.h pour la méthode, les sources citées et l'ordre d'un pas.
@@ -227,8 +229,7 @@ namespace nkentseu {
 		//     NON NULLE est ce qui empêche (m1) de ne prouver que « ça compile ».
 		// La face i+1 existe toujours pour i <= nx : l'allocation (nx+2) la porte.
 		// =====================================================================
-		void NkFluidGrid::VelocityAtCenter(uint32 i, uint32 j, uint32 k, float32 &ux, float32 &uy,
-										   float32 &uz) const {
+		void NkFluidGrid::VelocityAtCenter(uint32 i, uint32 j, uint32 k, float32 &ux, float32 &uy, float32 &uz) const {
 			const uint32 id = Idx(i, j, k);
 			ux = 0.5f * (mU[id] + mU[Idx(i + 1, j, k)]);
 			uy = 0.5f * (mV[id] + mV[Idx(i, j + 1, k)]);
@@ -253,16 +254,16 @@ namespace nkentseu {
 		// passe gx + 0,5. Même décalage pour v en y et w en z. C'est LE décalage de
 		// la grille décalée, et toute l'advection en dépend.
 		void NkFluidGrid::VelocityAtGrid(const NkVector<float32> &fu, const NkVector<float32> &fv,
-										 const NkVector<float32> &fw, float32 gx, float32 gy, float32 gz,
-										 float32 &vx, float32 &vy, float32 &vz) const {
+										 const NkVector<float32> &fw, float32 gx, float32 gy, float32 gz, float32 &vx,
+										 float32 &vy, float32 &vz) const {
 			vx = Trilinear(fu, gx + 0.5f, gy, gz);
 			vy = Trilinear(fv, gx, gy + 0.5f, gz);
 			vz = Trilinear(fw, gx, gy, gz + 0.5f);
 		}
 
 		void NkFluidGrid::BacktraceAt(float32 gx, float32 gy, float32 gz, float32 dt0, const NkVector<float32> &fu,
-									  const NkVector<float32> &fv, const NkVector<float32> &fw, float32 &x,
-									  float32 &y, float32 &z) const {
+									  const NkVector<float32> &fv, const NkVector<float32> &fw, float32 &x, float32 &y,
+									  float32 &z) const {
 			float32 vx, vy, vz;
 			VelocityAtGrid(fu, fv, fw, gx, gy, gz, vx, vy, vz);
 			if (!mParams.advectRK2) {
@@ -282,7 +283,7 @@ namespace nkentseu {
 		}
 
 		void NkFluidGrid::AdvectSemiLagrangien(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt,
-												   int32 bnd, float32 sens) {
+											   int32 bnd, float32 sens) {
 			const float32 dt0 = sens * dt / mParams.cellSize; // pas en CELLULES
 			for (uint32 k = 1; k <= mNz; ++k)
 				for (uint32 j = 1; j <= mNy; ++j)
@@ -337,7 +338,7 @@ namespace nkentseu {
 		// cesserait d'être explicite, et l'ordre de parcours changerait le résultat.
 		// =====================================================================
 		void NkFluidGrid::AdvectFluxSinglePass(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt,
-											 int32 bnd) {
+											   int32 bnd) {
 			const float32 dt0 = dt / mParams.cellSize; // pas en CELLULES
 			const uint32 sy = mNx + 2;
 			const uint32 sz = (mNx + 2) * (mNy + 2);
@@ -483,7 +484,7 @@ namespace nkentseu {
 		// n'appartiendrait plus au schéma.
 		// =====================================================================
 		void NkFluidGrid::AdvectFluxSinglePassLimited(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt,
-													int32 bnd) {
+													  int32 bnd) {
 			const float32 dt0 = dt / mParams.cellSize; // pas en CELLULES
 			const uint32 sy = mNx + 2;
 			const uint32 sz = (mNx + 2) * (mNy + 2);
@@ -520,8 +521,7 @@ namespace nkentseu {
 						const float32 ac = NkAbs(c);
 						const float32 phi = (v > 0.f) ? src[id - sy] : src[id];
 						const float32 d = src[id] - src[id - sy];
-						const float32 du =
-							(v > 0.f) ? (src[id - sy] - src[id - 2 * sy]) : (src[id + sy] - src[id]);
+						const float32 du = (v > 0.f) ? (src[id - sy] - src[id - 2 * sy]) : (src[id + sy] - src[id]);
 						const float32 F = c * phi + 0.5f * ac * (1.f - ac) * NkLimitedFlux(lim, d, du);
 						dst[id - sy] -= F;
 						dst[id] += F;
@@ -536,8 +536,7 @@ namespace nkentseu {
 						const float32 ac = NkAbs(c);
 						const float32 phi = (w > 0.f) ? src[id - sz] : src[id];
 						const float32 d = src[id] - src[id - sz];
-						const float32 du =
-							(w > 0.f) ? (src[id - sz] - src[id - 2 * sz]) : (src[id + sz] - src[id]);
+						const float32 du = (w > 0.f) ? (src[id - sz] - src[id - 2 * sz]) : (src[id + sz] - src[id]);
 						const float32 F = c * phi + 0.5f * ac * (1.f - ac) * NkLimitedFlux(lim, d, du);
 						dst[id - sz] -= F;
 						dst[id] += F;
@@ -775,7 +774,7 @@ namespace nkentseu {
 		void NkFluidGrid::Project(float32 dt) {
 			(void)dt; // la projection est independante du pas (p absorbe dt/rho)
 			const float32 h = mParams.cellSize;
-			const uint32 sy = mNx + 2;			  // pas d'indice en j
+			const uint32 sy = mNx + 2;				 // pas d'indice en j
 			const uint32 sz = (mNx + 2) * (mNy + 2); // pas d'indice en k
 
 			float32 *P = mPressure.Data();
@@ -836,9 +835,9 @@ namespace nkentseu {
 								const uint32 base = Idx(1, j, k);
 								for (uint32 i = 0; i < mNx; ++i) {
 									const uint32 id = base + i;
-									const float32 gs =
-										(D[id] + P[id - 1] + P[id + 1] + P[id - sy] + P[id + sy] + P[id - sz] + P[id + sz]) /
-										6.f;
+									const float32 gs = (D[id] + P[id - 1] + P[id + 1] + P[id - sy] + P[id + sy] +
+														P[id - sz] + P[id + sz]) /
+													   6.f;
 									P[id] += omega * (gs - P[id]);
 								}
 							}
@@ -851,8 +850,8 @@ namespace nkentseu {
 							const uint32 base = Idx(1, j, k);
 							for (uint32 i = 0; i < mNx; ++i) {
 								const uint32 id = base + i;
-								const float32 lap =
-									P[id - 1] + P[id + 1] + P[id - sy] + P[id + sy] + P[id - sz] + P[id + sz] - 6.f * P[id];
+								const float32 lap = P[id - 1] + P[id + 1] + P[id - sy] + P[id + sy] + P[id - sz] +
+													P[id + sz] - 6.f * P[id];
 								const float32 r = NkAbs(lap + D[id]) / h;
 								if (r > residual)
 									residual = r;
@@ -989,12 +988,12 @@ namespace nkentseu {
 							return 0.5f * (mW[Idx(a, b, c)] + mW[Idx(a, b, c + 1)]);
 						};
 						// omega = ( dw/dy - dv/dz , du/dz - dw/dx , dv/dx - du/dy )
-						const float32 ox = (wc(i, j + 1, k) - wc(i, j - 1, k)) * inv2h -
-										   (vc(i, j, k + 1) - vc(i, j, k - 1)) * inv2h;
-						const float32 oy = (uc(i, j, k + 1) - uc(i, j, k - 1)) * inv2h -
-										   (wc(i + 1, j, k) - wc(i - 1, j, k)) * inv2h;
-						const float32 oz = (vc(i + 1, j, k) - vc(i - 1, j, k)) * inv2h -
-										   (uc(i, j + 1, k) - uc(i, j - 1, k)) * inv2h;
+						const float32 ox =
+							(wc(i, j + 1, k) - wc(i, j - 1, k)) * inv2h - (vc(i, j, k + 1) - vc(i, j, k - 1)) * inv2h;
+						const float32 oy =
+							(uc(i, j, k + 1) - uc(i, j, k - 1)) * inv2h - (wc(i + 1, j, k) - wc(i - 1, j, k)) * inv2h;
+						const float32 oz =
+							(vc(i + 1, j, k) - vc(i - 1, j, k)) * inv2h - (uc(i, j + 1, k) - uc(i, j - 1, k)) * inv2h;
 						mOmegaX[id] = ox;
 						mOmegaY[id] = oy;
 						mOmegaZ[id] = oz;
@@ -1180,8 +1179,7 @@ namespace nkentseu {
 		// servir. La MASSE de la tranche est publiee avec le rayon : comparer deux
 		// rayons sans comparer les masses comparerait deux populations differentes.
 		// =====================================================================
-		bool NkFluidGrid::PlumeRadius(float32 worldY, float32 &radiusOut, float32 &sliceMassOut,
-									  uint32 &rowOut) const {
+		bool NkFluidGrid::PlumeRadius(float32 worldY, float32 &radiusOut, float32 &sliceMassOut, uint32 &rowOut) const {
 			if (!mReady)
 				return false;
 			const float32 h = mParams.cellSize;
@@ -1499,11 +1497,11 @@ namespace nkentseu {
 			// courante pour qu'aucune phase ne soit comptee deux fois ni oubliee — la
 			// somme des parts est ensuite comparee au total, et c'est la garde (s0g).
 			int64 jal = t0;
-#define NK_PHASE(field)                                                                                          \
-	do {                                                                                                         \
-		const int64 nk_t = ::nkentseu::NkChrono::Now().nanoseconds;                                              \
-		mStats.field = (float32)((float64)(nk_t - jal) / 1.0e6);                                                 \
-		jal = nk_t;                                                                                              \
+#define NK_PHASE(field)                                                                                                \
+	do {                                                                                                               \
+		const int64 nk_t = ::nkentseu::NkChrono::Now().nanoseconds;                                                    \
+		mStats.field = (float32)((float64)(nk_t - jal) / 1.0e6);                                                       \
+		jal = nk_t;                                                                                                    \
 	} while (0)
 
 			AddSources(dt);

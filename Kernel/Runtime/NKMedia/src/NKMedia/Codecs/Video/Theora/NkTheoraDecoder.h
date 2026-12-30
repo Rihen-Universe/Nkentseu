@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine
 // =============================================================================
@@ -17,6 +20,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKTHEORADECODER_H__
+#define __NKENTSEU_NKMEDIA_NKTHEORADECODER_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -56,7 +62,8 @@ namespace nkentseu {
 				 *        début de flux).
 				 * @param data Les octets.
 				 * @param size Leur nombre.
-				 * @return Faux si data est nul, fait moins de 35 octets, ou ne contient pas de flux Theora ; vrai sinon.
+				 * @return Faux si data est nul, fait moins de 35 octets, ou ne contient pas de flux Theora ; vrai
+				 * sinon.
 				 */
 				static bool Probe(const uint8 *data, usize size);
 
@@ -94,31 +101,45 @@ namespace nkentseu {
 				 * @brief La largeur de l'image codée, en macroblocs.
 				 * @return Le nombre de macroblocs ; 0 avant Open.
 				 */
-				int32 FrameWidthMBs() const { return mFmbw; }
+				int32 FrameWidthMBs() const {
+					return mFmbw;
+				}
+
 				/**
 				 * @fn FrameHeightMBs
 				 * @brief La hauteur de l'image codée, en macroblocs.
 				 * @return Le nombre de macroblocs ; 0 avant Open.
 				 */
-				int32 FrameHeightMBs() const { return mFmbh; }
+				int32 FrameHeightMBs() const {
+					return mFmbh;
+				}
+
 				/**
 				 * @fn PictureWidth
 				 * @brief La largeur de la région d'affichage.
 				 * @return La largeur en pixels luma ; 0 avant Open.
 				 */
-				int32 PictureWidth() const { return mPicW; }
+				int32 PictureWidth() const {
+					return mPicW;
+				}
+
 				/**
 				 * @fn PictureHeight
 				 * @brief La hauteur de la région d'affichage.
 				 * @return La hauteur en pixels luma ; 0 avant Open.
 				 */
-				int32 PictureHeight() const { return mPicH; }
+				int32 PictureHeight() const {
+					return mPicH;
+				}
+
 				/**
 				 * @fn PixelFormat
 				 * @brief Le format de pixel du flux.
 				 * @return 0 pour 4:2:0, 2 pour 4:2:2, 3 pour 4:4:4.
 				 */
-				int32 PixelFormat() const { return mPf; } // 0=4:2:0, 2=4:2:2, 3=4:4:4
+				int32 PixelFormat() const {
+					return mPf;
+				} // 0=4:2:0, 2=4:2:2, 3=4:4:4
 
 			private:
 				struct Impl;
@@ -131,3 +152,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKTHEORADECODER_H__

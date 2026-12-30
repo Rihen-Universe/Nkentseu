@@ -1,4 +1,6 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkNoopEventSystem.cpp
 // Headless/fallback implementation of platform-specific NkEventSystem methods.
@@ -36,13 +38,13 @@ namespace nkentseu {
 		}
 		mPumping = false;
 		mReady = true;
-		// (15/12/2026, serveur-unkeny-2, lot S1.3) mData est un POINTEUR : « mData.mInitialized » ne compilait pas, ce dorsal
-		// n'avait jamais ete construit. Etait : mData.mInitialized = true;
+		// (15/12/2026, lot S1.3) mData est un POINTEUR : « mData.mInitialized » ne compilait pas, ce
+		// dorsal n'avait jamais ete construit. Etait : mData.mInitialized = true;
 		mData->mInitialized = true;
 		return true;
 	}
 
-	// (15/12/2026, serveur-unkeny-2) la declaration de NKEvent rend void ; etait : bool NkEventSystem::Shutdown() {
+	// (15/12/2026) la declaration de NKEvent rend void ; etait : bool NkEventSystem::Shutdown() {
 	void NkEventSystem::Shutdown() {
 		memory::NkGetDefaultAllocator().Delete(mData);
 		mData = nullptr;

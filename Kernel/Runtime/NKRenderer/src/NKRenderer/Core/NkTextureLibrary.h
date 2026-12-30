@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKRENDERER_NKTEXTURELIBRARY_H__
+#define __NKENTSEU_NKRENDERER_NKTEXTURELIBRARY_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkTextureLibrary.h  — NKRenderer v5.0  (Core/)
 //
@@ -242,7 +247,7 @@ namespace nkentseu {
 				// Cuit les pixels DEJA decodes et les ecrit dans le cache d'actifs.
 				// Appelee sur un manque de cache, jamais sur une touche.
 				void BakeIntoCache(const NkString &source, const NkString &bakedPath, const NkImageData &img,
-									  const NkTexOvenSettings &settings);
+								   const NkTexOvenSettings &settings);
 				void FreeImageData(NkImageData &data);
 				NkSamplerHandle PickSampler(const NkLoadOptions &opts) const;
 
@@ -265,3 +270,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKTEXTURELIBRARY_H__

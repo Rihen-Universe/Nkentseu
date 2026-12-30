@@ -1,5 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la
+// racine du dépôt
 // =============================================================================
 
 /**
@@ -41,9 +45,9 @@ namespace nkentseu {
 		 * @return Vrai si le nom est exactement l'un de la liste ; faux sinon.
 		 */
 		inline bool CommandKeepsArgument(const char *name, nk_size n) {
-			static const char *list[] = {"textbf",	  "textit",	  "emph",	  "texttt",	  "textsc",	 "underline",
-										  "section",  "subsection", "subsubsection", "chapter", "paragraph",
-										  "title",	  "author",	  "caption", "textrm", "mbox", "text"};
+			static const char *list[] = {"textbf",	"textit",	  "emph",		   "texttt",  "textsc",	   "underline",
+										 "section", "subsection", "subsubsection", "chapter", "paragraph", "title",
+										 "author",	"caption",	  "textrm",		   "mbox",	  "text"};
 			for (nk_size i = 0; i < sizeof(list) / sizeof(list[0]); ++i)
 				if (strlen(list[i]) == n && memcmp(name, list[i], n) == 0)
 					return true;
@@ -59,7 +63,8 @@ namespace nkentseu {
 		 * @return Vrai si le nom est exactement l'un de la liste ; faux sinon.
 		 */
 		inline bool EnvironmentToDrop(const char *name, nk_size n) {
-			static const char *list[] = {"figure", "tikzpicture", "lstlisting", "verbatim", "minted", "thebibliography"};
+			static const char *list[] = {"figure",	 "tikzpicture", "lstlisting",
+										 "verbatim", "minted",		"thebibliography"};
 			for (nk_size i = 0; i < sizeof(list) / sizeof(list[0]); ++i)
 				if (strlen(list[i]) == n && memcmp(name, list[i], n) == 0)
 					return true;
@@ -110,7 +115,8 @@ namespace nkentseu {
 		 * @fn LatexToText
 		 * @brief Convertit une source LaTeX en texte.
 		 * @param src La source ; si elle contient \begin{document}, tout ce qui précède est écarté.
-		 * @param folder Le dossier où chercher les fichiers de \input et \include (le nom tel quel, puis suivi de .tex).
+		 * @param folder Le dossier où chercher les fichiers de \input et \include (le nom tel quel, puis suivi de
+		 * .tex).
 		 * @param depth Le niveau d'imbrication courant ; les inclusions ne sont plus suivies à partir de 6, pour
 		 *        qu'un fichier qui s'inclut lui-même par erreur ne bouche pas la mémoire.
 		 * @return Le texte : commentaires (% non échappé) retirés ; \\ devient un retour à la ligne ; un caractère
@@ -216,8 +222,8 @@ namespace nkentseu {
 				}
 
 				// \input{f} / \include{f} : on suit le fichier.
-				const bool includes = (lnom == 5 && memcmp(name, "input", 5) == 0) ||
-									(lnom == 7 && memcmp(name, "include", 7) == 0);
+				const bool includes =
+					(lnom == 5 && memcmp(name, "input", 5) == 0) || (lnom == 7 && memcmp(name, "include", 7) == 0);
 				if (includes && i < n && p[i] == '{') {
 					const nk_size a = i + 1;
 					nk_size b = a;

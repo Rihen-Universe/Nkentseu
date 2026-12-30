@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKTRACERGPU_H__
+#define __NKENTSEU_NKRENDERER_NKTRACERGPU_H__
 /**
  * @file NkTracerGPU.h
  * @brief Le traceur de chemins sur la carte graphique : la même image que NkTraceurChemins, sur la même scène
@@ -6,14 +9,16 @@
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkTracerGPU.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 //
 // =============================================================================
-//  LE TRACEUR DE CHEMINS SUR LA CARTE GRAPHIQUE (10/11/2026, rendu-realiste)
+//  LE TRACEUR DE CHEMINS SUR LA CARTE GRAPHIQUE (10/11/2026)
 // =============================================================================
 //  Rodolf (09/11) : « pourquoi le notre n'est pas calcule sur la carte graphique ?
 //  on doit pouvoir choisir si on fait le rendu sur la carte graphique ou le
@@ -33,6 +38,7 @@
 
 namespace nkentseu {
 	class NkIDevice;
+
 	namespace renderer {
 
 		/**
@@ -46,8 +52,8 @@ namespace nkentseu {
 		 * @return Faux, la raison écrite, si le device n'a pas de calcul, si le nuanceur, le pipeline ou un
 		 *         tampon est refusé, ou si la scène ne s'empaquette pas.
 		 */
-		bool NkTcRendreGPU(NkIDevice *device, const NkTcCamera &cam, const NkTcSettings &r, const char *png, NkTcStats *stats,
-						   bool mutation = false);
+		bool NkTcRendreGPU(NkIDevice *device, const NkTcCamera &cam, const NkTcSettings &r, const char *png,
+						   NkTcStats *stats, bool mutation = false);
 
 		/**
 		 * @brief (15/11/2026) Libere la PREPARATION GARDEE (NK_TRACEUR_GARDER=1 : nuanceur, tampons, dispositif
@@ -58,7 +64,7 @@ namespace nkentseu {
 		 */
 		void NkTcReleaseGPU();
 		/**
-		 * @brief (17/11/2026, rendu-realiste-2) LES SOMMES BRUTES de `r.spp` echantillons (4 sections de L x H
+		 * @brief (17/11/2026) LES SOMMES BRUTES de `r.spp` echantillons (4 sections de L x H
 		 *        vec4, comme NkTcFinaliserSommes les lit), sans fin d'image ni journal par appel.
 		 *
 		 * La vue progressive (mode « Realiste » de NKCraft) les ajoute d'un appel a l'autre et finit elle-meme
@@ -71,7 +77,8 @@ namespace nkentseu {
 		 * @param spp Reçoit les echantillons faits.
 		 * @return Faux dans les mêmes cas que NkTcRendreGPU.
 		 */
-		bool NkTcSommesGPU(NkIDevice *device, const NkTcCamera &cam, const NkTcSettings &r, NkVector<float32> &o4, int32 *spp);
+		bool NkTcSommesGPU(NkIDevice *device, const NkTcCamera &cam, const NkTcSettings &r, NkVector<float32> &o4,
+						   int32 *spp);
 
 		/**
 		 * @brief (19/11/2026) ETAPE 5, BRIQUE 3 : LES RAYONS DES SONDES SUR LA CARTE, sur
@@ -94,8 +101,8 @@ namespace nkentseu {
 		 * @param rays Reçoit le nombre de rayons lancés.
 		 * @return Faux (la raison ecrite une fois) : l'appelant retombe sur le processeur.
 		 */
-		bool NkTcSondesGPU(const float32 *orig3, int32 m, const float32 *dirs, int32 n, const uint64 *graines, float32 dmax,
-						   const NkTcSettings &r, float32 *rad3, float32 *dist, uint8 *dos, uint64 *rays);
+		bool NkTcSondesGPU(const float32 *orig3, int32 m, const float32 *dirs, int32 n, const uint64 *graines,
+						   float32 dmax, const NkTcSettings &r, float32 *rad3, float32 *dist, uint8 *dos, uint64 *rays);
 		/**
 		 * @brief (19/11/2026) BRIQUE 3, SUITE : LE LOT ENTIER SUR LA CARTE -- les
 		 *        directions, les rayons et la REDUCTION en texels.
@@ -114,8 +121,8 @@ namespace nkentseu {
 		 * @param rays Reçoit le nombre de rayons lancés.
 		 * @return Faux : l'appelant fait ce lot (et la suite) autrement.
 		 */
-		bool NkTcSondesLotGPU(const float32 *sonde8, const uint64 *graines, int32 m, int32 n, float32 backThreshold, bool mutation,
-							  const NkTcSettings &r, float32 *texels8, uint64 *rays);
+		bool NkTcSondesLotGPU(const float32 *sonde8, const uint64 *graines, int32 m, int32 n, float32 backThreshold,
+							  bool mutation, const NkTcSettings &r, float32 *texels8, uint64 *rays);
 		/**
 		 * @brief La fin d'une cuisson (son chrono au journal) : la scene televersee RESTE.
 		 *
@@ -131,3 +138,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKTRACERGPU_H__

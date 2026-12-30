@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -14,6 +17,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKMEDIA_NKSILKDECODER_H__
+#define __NKENTSEU_NKMEDIA_NKSILKDECODER_H__
+
 #include "NkSilkSynthesis.h" // NkSilkDecoderState
 #include "NkSilkIndices.h"	 // NkSilkIndicesData / State / FrameConfig
 #include "NKMedia/Codecs/Opus/NkOpusRange.h"
@@ -28,7 +34,7 @@ namespace nkentseu {
 		 */
 		struct NkSilkDecoder {
 				// État persistant.
-				NkSilkDecoderState core;   // buffers de synthèse (LTP mem, état LPC, outBuf)
+				NkSilkDecoderState core;	// buffers de synthèse (LTP mem, état LPC, outBuf)
 				NkSilkIndicesState ixState; // ec_prevSignalType / ec_prevLagIndex
 				NkSilkFrameConfig cfg;		// tables selon Fs
 				NkSilkIndicesData ix;		// index de la trame courante
@@ -81,3 +87,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKSILKDECODER_H__

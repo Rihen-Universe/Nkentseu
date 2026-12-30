@@ -1,6 +1,7 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
-// NkPocketPyMachine : la machine Python (PocketPy 2.2.0) commune (01/12/2026, scripts-communs-2).
+// Description :
+// NkPocketPyMachine : la machine Python (PocketPy 2.2.0) commune (01/12/2026).
 //
 // Deux étages, comme Lua :
 //   - les PLACES de machine, COMMUNES au processus. PocketPy a 16 machines (0 : celle par défaut, jamais prise ;
@@ -23,6 +24,10 @@
 // Une native PocketPy n'a pas de donnée attachée : chaque native est une fonction distincte (un patron par
 // indice), qui retrouve sa machine par la place courante.
 // Notre code : aucun std::, zéro avertissement.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 /**
  * @file NkPocketPyMachine.h
@@ -81,7 +86,7 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkPyStackHeight
-		 * @brief (02/12/2026, scripts-communs-6) La hauteur de la pile de PocketPy de `machine`, comptée depuis sa
+		 * @brief (02/12/2026) La hauteur de la pile de PocketPy de `machine`, comptée depuis sa
 		 * naissance (en valeurs). Après chaque Load, Create, Call, même en erreur, elle revient à 0 : un banc
 		 * la lit avant et après une avalanche d'appels.
 		 * @param machine une machine de NkCreateMachine(« py »).

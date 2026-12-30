@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkHarmonyGamepad.h
  * @brief Gamepads HarmonyOS : une version de remplacement (stub) qui ne détecte aucune manette.
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKHARMONYGAMEPAD_H__
+#define __NKENTSEU_NKWINDOW_NKHARMONYGAMEPAD_H__
 // =============================================================================
 // NkHarmonyGamepad.h — HarmonyOS gamepad backend (STUB)
 //
@@ -84,3 +89,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_HARMONYOS
+
+#endif // __NKENTSEU_NKWINDOW_NKHARMONYGAMEPAD_H__

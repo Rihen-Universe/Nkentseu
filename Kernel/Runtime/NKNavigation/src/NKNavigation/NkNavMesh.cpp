@@ -1,7 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
+// Description :
 // NkNavMesh.cpp : la génération du NavMesh (grille sondée, filtrée par la pente et
 // les obstacles) et la recherche de chemin A* sur le graphe des triangles voisins.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include "NKNavigation/NkNavMesh.h"
 #include "NKCollision/NkColTests.h" // collision::NkRayTriangle3D (raycast RÉEL, réutilisé, pas réimplémenté)
@@ -37,8 +42,7 @@ namespace nkentseu {
 			// locale d'intersection rayon/triangle. Renvoie le point d'impact le
 			// plus haut (surface la plus proche du sommet de la sonde).
 			bool ProbeGround(float32 x, float32 z, float32 topY, float32 botY, const NkVec3f *verts,
-							  const uint32 *indices, uint32 indexCount, NkVec3f &outPoint,
-							  NkVec3f &outNormal) noexcept {
+							 const uint32 *indices, uint32 indexCount, NkVec3f &outPoint, NkVec3f &outNormal) noexcept {
 				if (topY <= botY)
 					return false;
 
@@ -115,7 +119,7 @@ namespace nkentseu {
 					NkVec3f hitPoint{x, desc.areaMin.y, z};
 					NkVec3f hitNormal{0.f, 1.f, 0.f};
 					const bool hit = ProbeGround(x, z, topY, botY, desc.groundVerts, desc.groundIndices,
-												  desc.groundIndexCount, hitPoint, hitNormal);
+												 desc.groundIndexCount, hitPoint, hitNormal);
 					mVertices.PushBack(hitPoint);
 					valid.PushBack(hit ? uint8(1) : uint8(0));
 				}
@@ -125,7 +129,10 @@ namespace nkentseu {
 			const float32 maxSlopeRad = desc.maxSlopeDeg * (NK_PI_F / 180.f);
 			const float32 cosLimit = NkCos(maxSlopeRad);
 
-			const auto idx = [vertsPerRow](uint32 i, uint32 j) noexcept -> uint32 { return j * vertsPerRow + i; };
+			const auto idx = [vertsPerRow](uint32 i, uint32 j) noexcept -> uint32 {
+				// Rang du sommet (i, j) de la grille.
+				return j * vertsPerRow + i;
+			};
 
 			const auto tryAddTri = [&](uint32 ia, uint32 ib, uint32 ic) noexcept {
 				if (!valid[ia] || !valid[ib] || !valid[ic])
@@ -212,7 +219,8 @@ namespace nkentseu {
 			return !mTriangles.IsEmpty();
 		}
 
-		// Point dans le triangle vu de dessus : les trois produits en croix ont le même signe (ou valent 0 sur un bord).
+		// Point dans le triangle vu de dessus : les trois produits en croix ont le même signe (ou valent 0 sur un
+		// bord).
 		bool NkNavMesh::ContainsXZ(const NkNavTriangle &tri, const NkVec3f &p) const noexcept {
 			const NkVec3f &a = mVertices[tri.v0];
 			const NkVec3f &b = mVertices[tri.v1];
@@ -275,7 +283,7 @@ namespace nkentseu {
 		// A* sur les triangles : coût = distance entre centres, heuristique = distance au centre du triangle
 		// d'arrivée. Le chemin rendu : start, le milieu de chaque arête franchie, goal.
 		NkPathStatus NkNavMesh::FindPath(const NkVec3f &start, const NkVec3f &goal,
-										  NkVector<NkVec3f> &outWaypoints) const noexcept {
+										 NkVector<NkVec3f> &outWaypoints) const noexcept {
 			outWaypoints.Clear();
 			if (mTriangles.IsEmpty())
 				return NkPathStatus::EmptyMesh;

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkGpuAtomicWitness.cpp — voir le .h. Chaîne de compilation : celle de NkIBLCompute
 // (NkSL -> GLSL, puis HLSL / SPIR-V / MSL par SPIRV-Cross selon le device).
@@ -62,7 +64,8 @@ void main() {
 			if (!gl.success) {
 				res.why = "NkSL -> GLSL refuse";
 				for (uint32 i = 0; i < gl.errors.Size() && i < 3; ++i)
-					std::fprintf(stderr, "[NkGpuAtomicWitness] ligne %u : %s\n", gl.errors[i].line, gl.errors[i].message.CStr());
+					std::fprintf(stderr, "[NkGpuAtomicWitness] ligne %u : %s\n", gl.errors[i].line,
+								 gl.errors[i].message.CStr());
 				return res;
 			}
 			NkShaderConvertResult hl, sp, ms;

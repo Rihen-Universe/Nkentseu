@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkPrecomputedLight.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -37,9 +39,10 @@ namespace nkentseu {
 				return White(c) || c == ',' || c == '{' || c == ':';
 			}
 
-			// LE MOT SUIVANT. Saute les separateurs et les commentaires (`#` jusqu'a la fin de la ligne). Un mot entre guillemets
-			// est pris entier ; « } » est un mot a lui seul (la fin du bloc JSON) ; un mot sans guillemets s'arrete a un blanc, a
-			// une virgule, a une accolade ou a un guillemet, et perd son deux-points final (`cle:`). Rend nul a la fin du texte.
+			// LE MOT SUIVANT. Saute les separateurs et les commentaires (`#` jusqu'a la fin de la ligne). Un mot entre
+			// guillemets est pris entier ; « } » est un mot a lui seul (la fin du bloc JSON) ; un mot sans guillemets
+			// s'arrete a un blanc, a une virgule, a une accolade ou a un guillemet, et perd son deux-points final
+			// (`cle:`). Rend nul a la fin du texte.
 			const char *Word(const char *c, char *word, usize cap) {
 				word[0] = 0;
 				for (;;) {
@@ -136,7 +139,8 @@ namespace nkentseu {
 				return true;
 			}
 
-			// le mot qui ouvre le bloc ; la contre-epreuve (NK_LUMIERE_PRECALCULEE_MUTATION=1) en attend un autre : plus aucun bloc lu
+			// le mot qui ouvre le bloc ; la contre-epreuve (NK_LUMIERE_PRECALCULEE_MUTATION=1) en attend un autre :
+			// plus aucun bloc lu
 			const char *BlockWord() {
 				const char *m = env::GetEnvVar("NK_LUMIERE_PRECALCULEE_MUTATION");
 				return (m && m[0] == '1') ? "lumiere_precalculee_mutee" : "lumiere_precalculee";
@@ -159,7 +163,8 @@ namespace nkentseu {
 					if (Equal(word, "fin") || Equal(word, "}"))
 						break;
 					const char *suffix = Word(c, val, kWord);
-					if (!suffix || Equal(val, "fin") || Equal(val, "}")) { // une cle sans valeur : comptee, et le bloc s'arrete la
+					if (!suffix || Equal(val, "fin") ||
+						Equal(val, "}")) { // une cle sans valeur : comptee, et le bloc s'arrete la
 						++b.inconnus;
 						c = suffix;
 						break;
@@ -251,10 +256,13 @@ namespace nkentseu {
 				added("fichier", b.file);
 			if (n < 0 || (usize)n >= sizeof(over))
 				return 0u;
-			const int32 k = json ? NkSnprintf(dst, cap, "\"lumiere_precalculee\": {\"actif\": %s, \"qualite\": \"%s\", \"refaire\": %s%s}",
-											  b.active ? "true" : "false", NkRrQualityName(b.qualite), b.refaire ? "true" : "false", over)
-								 : NkSnprintf(dst, cap, "lumiere_precalculee\n\tactif %s\n\tqualite %s\n\trefaire %s\n%sfin\n",
-											  b.active ? "oui" : "non", NkRrQualityName(b.qualite), b.refaire ? "oui" : "non", over);
+			const int32 k =
+				json
+					? NkSnprintf(
+						  dst, cap, "\"lumiere_precalculee\": {\"actif\": %s, \"qualite\": \"%s\", \"refaire\": %s%s}",
+						  b.active ? "true" : "false", NkRrQualityName(b.qualite), b.refaire ? "true" : "false", over)
+					: NkSnprintf(dst, cap, "lumiere_precalculee\n\tactif %s\n\tqualite %s\n\trefaire %s\n%sfin\n",
+								 b.active ? "oui" : "non", NkRrQualityName(b.qualite), b.refaire ? "oui" : "non", over);
 			return (k < 0 || (usize)k >= cap) ? 0u : (usize)k;
 		}
 
@@ -373,63 +381,77 @@ namespace nkentseu {
 			};
 			const char *mute = env::GetEnvVar("NK_LUMIERE_PRECALCULEE_MUTATION");
 			if (mute && mute[0] == '1')
-				NkPrintfOutput("[lumiere-precalculee-banc] CONTRE-EPREUVE : la lecture du bloc est cassee, le banc doit etre ROUGE\n");
+				NkPrintfOutput("[lumiere-precalculee-banc] CONTRE-EPREUVE : la lecture du bloc est cassee, le banc "
+							   "doit etre ROUGE\n");
 
 			// 1) une scene SANS bloc (celle de la piece d'essai) : rien n'est lu, le bloc reste au defaut, inactif
-			const char *withoutBlock = "# une scene d'avant\nscene piece\npartie sol forme maillage fichier sol.obj origine 0 0 0\n";
+			const char *withoutBlock =
+				"# une scene d'avant\nscene piece\npartie sol forme maillage fichier sol.obj origine 0 0 0\n";
 			{
 				NkRrBakedLight b;
 				const bool lu = NkRrReadPrecomputedLight(withoutBlock, b);
-				verdict(!lu && !b.present && !b.active && b.blocks == 0 && b.inconnus == 0, "sans bloc : rien de lu, inactif (le temps reel pur)");
+				verdict(!lu && !b.present && !b.active && b.blocks == 0 && b.inconnus == 0,
+						"sans bloc : rien de lu, inactif (le temps reel pur)");
 			}
 			// 2) un bloc ETEINT : lu, mais inactif
 			{
-				const char *t = "scene piece\nlumiere_precalculee\n\tactif non\n\tqualite haute\nfin\npartie a forme maillage fichier a.obj\n";
+				const char *t = "scene piece\nlumiere_precalculee\n\tactif non\n\tqualite haute\nfin\npartie a forme "
+								"maillage fichier a.obj\n";
 				NkRrBakedLight b;
 				const bool lu = NkRrReadPrecomputedLight(t, b);
-				verdict(lu && b.present && !b.active && b.qualite == kNkLpTop && b.inconnus == 0, "bloc eteint (actif non) : lu, inactif");
+				verdict(lu && b.present && !b.active && b.qualite == kNkLpTop && b.inconnus == 0,
+						"bloc eteint (actif non) : lu, inactif");
 			}
 			// 3) un bloc ACTIF, qualite haute, texte multiligne avec commentaires : les reglages du hall, mot pour mot
 			{
-				const char *t = "scene hall\nlumiere_precalculee   # la lumiere du hall\n\tactif oui\n\tqualite haute # comme les listes\n"
+				const char *t = "scene hall\nlumiere_precalculee   # la lumiere du hall\n\tactif oui\n\tqualite haute "
+								"# comme les listes\n"
 								"\trefaire non\nfin\npartie a forme maillage fichier a.obj\n";
 				NkRrBakedLight b;
 				(void)NkRrReadPrecomputedLight(t, b);
 				NkRrPrecomputeSettings r;
 				NkRrQualitySettings(b, r);
-				const bool hall = r.pasSondes == 0.5f && r.texel == 0.03f && r.rays == 512 && r.tranchesMax == 96 && r.lisse == 12.f &&
-								  r.lisseParDistance == 0.3f && r.murs && r.aretes && r.reflets == 16 && r.reflectionRays == 64 && r.refletsEnergie &&
-								  r.rebonds == 12;
+				const bool hall = r.pasSondes == 0.5f && r.texel == 0.03f && r.rays == 512 && r.tranchesMax == 96 &&
+								  r.lisse == 12.f && r.lisseParDistance == 0.3f && r.murs && r.aretes &&
+								  r.reflets == 16 && r.reflectionRays == 64 && r.refletsEnergie && r.rebonds == 12;
 				verdict(b.present && b.active && !b.refaire && b.inconnus == 0 && hall,
-						"actif, qualite haute : sondes 0.5, carte 0.03 512 96, lisse 12 0.3, aretes, reflets 16 64 1, rebonds 12");
+						"actif, qualite haute : sondes 0.5, carte 0.03 512 96, lisse 12 0.3, aretes, reflets 16 64 1, "
+						"rebonds 12");
 				NkClSettings cl;
 				NkSrSettings sr;
 				const NkClSettings clBefore;
 				NkRrSetPrecompute(r, cl, sr);
-				verdict(cl.texel == 0.03f && cl.rays == 512 && cl.murs && cl.aretes && sr.number == 16 && sr.rays == 64 && sr.energie &&
-							cl.pic == clBefore.pic && cl.threshold == clBefore.threshold && cl.lampes == clBefore.lampes,
+				verdict(cl.texel == 0.03f && cl.rays == 512 && cl.murs && cl.aretes && sr.number == 16 &&
+							sr.rays == 64 && sr.energie && cl.pic == clBefore.pic &&
+							cl.threshold == clBefore.threshold && cl.lampes == clBefore.lampes,
 						"poses dans la carte et les reflets ; les autres reglages ne bougent pas");
 			}
 			// 4) la forme JSON du .nkscene de Noge, une ligne, refaire et surcharges ; un chemin garde ses deux-points
 			{
-				const char *t = "{\"nom\": \"circuit\", \"lumiere_precalculee\": {\"actif\": true, \"qualite\": \"brouillon\", \"refaire\": true, "
-								"\"texel\": 0.06, \"rayons\": 96, \"rebonds\": 5, \"pas_sondes\": 0.75, \"reflets\": 0, "
-								"\"fichier\": \"E:/x/circuit.nkcl\"}, \"entites\": []}";
+				const char *t =
+					"{\"nom\": \"circuit\", \"lumiere_precalculee\": {\"actif\": true, \"qualite\": \"brouillon\", "
+					"\"refaire\": true, "
+					"\"texel\": 0.06, \"rayons\": 96, \"rebonds\": 5, \"pas_sondes\": 0.75, \"reflets\": 0, "
+					"\"fichier\": \"E:/x/circuit.nkcl\"}, \"entites\": []}";
 				NkRrBakedLight b;
 				(void)NkRrReadPrecomputedLight(t, b);
 				NkRrPrecomputeSettings r;
 				NkRrQualitySettings(b, r);
-				verdict(b.present && b.active && b.refaire && b.qualite == kNkLpBrouillon && b.inconnus == 0 && Equal(b.file, "E:/x/circuit.nkcl"),
+				verdict(b.present && b.active && b.refaire && b.qualite == kNkLpBrouillon && b.inconnus == 0 &&
+							Equal(b.file, "E:/x/circuit.nkcl"),
 						"JSON (Noge) : actif, brouillon, refaire, fichier E:/x/... lus");
-				verdict(r.texel == 0.06f && r.rays == 96 && r.rebonds == 5 && r.pasSondes == 0.75f && r.reflets == 0 && r.lisse == 5.f && !r.murs && !r.aretes,
+				verdict(r.texel == 0.06f && r.rays == 96 && r.rebonds == 5 && r.pasSondes == 0.75f && r.reflets == 0 &&
+							r.lisse == 5.f && !r.murs && !r.aretes,
 						"JSON : les surcharges l'emportent sur la qualite (reflets 0 : aucun)");
 			}
-			// 5) une ligne de texte ; mots inconnus et valeurs fausses comptes, jamais une erreur ; le bloc s'arrete a `fin`
+			// 5) une ligne de texte ; mots inconnus et valeurs fausses comptes, jamais une erreur ; le bloc s'arrete a
+			// `fin`
 			{
 				const char *t = "lumiere_precalculee actif oui qualite superbe couleur rouge rayons -3 fin actif non\n";
 				NkRrBakedLight b;
 				(void)NkRrReadPrecomputedLight(t, b);
-				verdict(b.present && b.active && b.qualite == kNkLpNormal && b.rays == 0 && b.inconnus == 3 && b.blocks == 1,
+				verdict(b.present && b.active && b.qualite == kNkLpNormal && b.rays == 0 && b.inconnus == 3 &&
+							b.blocks == 1,
 						"une ligne : 3 mots faux comptes sans effet, rien lu apres `fin`");
 			}
 			// 6) l'aller-retour : ecrire puis relire redonne le meme bloc, dans les deux formes
@@ -450,13 +472,15 @@ namespace nkentseu {
 					(void)NkSnprintf(enveloppe, sizeof(enveloppe), json ? "{%s}" : "scene s\n%s", txt);
 					NkRrBakedLight b;
 					(void)NkRrReadPrecomputedLight(enveloppe, b);
-					ok = ok && n > 0u && b.present && b.active == a.active && b.qualite == a.qualite && b.refaire == a.refaire &&
-						 b.texel == a.texel && b.rays == a.rays && b.rebonds == a.rebonds && b.pasSondes == a.pasSondes &&
-						 b.reflets == a.reflets && Equal(b.file, a.file) && b.inconnus == 0;
+					ok = ok && n > 0u && b.present && b.active == a.active && b.qualite == a.qualite &&
+						 b.refaire == a.refaire && b.texel == a.texel && b.rays == a.rays && b.rebonds == a.rebonds &&
+						 b.pasSondes == a.pasSondes && b.reflets == a.reflets && Equal(b.file, a.file) &&
+						 b.inconnus == 0;
 				}
 				verdict(ok, "aller-retour ecriture -> lecture (texte et JSON) : le meme bloc");
 			}
-			// 7) le fichier de la carte : celui du bloc, sinon la scene en .nkcl (un point dans un dossier ne compte pas)
+			// 7) le fichier de la carte : celui du bloc, sinon la scene en .nkcl (un point dans un dossier ne compte
+			// pas)
 			{
 				NkRrBakedLight b;
 				char c1[600], c2[600], c3[600];
@@ -464,10 +488,12 @@ namespace nkentseu {
 				NkRrPrecomputedMapPath(b, "E:/a.b/scenes/sans_extension", c2, sizeof(c2));
 				(void)NkSnprintf(b.file, sizeof(b.file), "%s", "F:/c.nkcl");
 				NkRrPrecomputedMapPath(b, "E:/a.b/scenes/piece_a4.nkscene", c3, sizeof(c3));
-				verdict(Equal(c1, "E:/a.b/scenes/piece_a4.nkcl") && Equal(c2, "E:/a.b/scenes/sans_extension.nkcl") && Equal(c3, "F:/c.nkcl"),
+				verdict(Equal(c1, "E:/a.b/scenes/piece_a4.nkcl") && Equal(c2, "E:/a.b/scenes/sans_extension.nkcl") &&
+							Equal(c3, "F:/c.nkcl"),
 						"fichier de la carte : a cote de la scene, ou celui du bloc");
 			}
-			NkPrintfOutput("[lumiere-precalculee-banc] BANC DE LA LUMIERE PRECALCULEE PAR SCENE (sans fenetre, sans cuisson) : %s (%d echec(s))\n",
+			NkPrintfOutput("[lumiere-precalculee-banc] BANC DE LA LUMIERE PRECALCULEE PAR SCENE (sans fenetre, sans "
+						   "cuisson) : %s (%d echec(s))\n",
 						   failures == 0 ? "VERT" : "ROUGE", (int)failures);
 			return failures;
 		}

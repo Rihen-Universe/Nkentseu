@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -15,6 +18,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKSILKSYNTHESIS_H__
+#define __NKENTSEU_NKMEDIA_NKSILKSYNTHESIS_H__
 
 #include "NKCore/NkTypes.h"
 
@@ -82,9 +88,9 @@ namespace nkentseu {
 				 * @param pulses Les frame_length pulsations d'excitation.
 				 * @param xq Reçoit les frame_length échantillons.
 				 */
-				static void DecodeCore(NkSilkDecoderState &s, const int16 PredCoef_Q12[2][16],
-									   const int16 *LTPCoef_Q14, const int32 *Gains_Q16, const int32 *pitchL,
-									   int32 LTP_scale_Q14, const int16 *pulses, int16 *xq);
+				static void DecodeCore(NkSilkDecoderState &s, const int16 PredCoef_Q12[2][16], const int16 *LTPCoef_Q14,
+									   const int32 *Gains_Q16, const int32 *pitchL, int32 LTP_scale_Q14,
+									   const int16 *pulses, int16 *xq);
 
 				/**
 				 * @fn SelfTest
@@ -97,3 +103,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKSILKSYNTHESIS_H__

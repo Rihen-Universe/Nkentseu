@@ -1,6 +1,8 @@
 // =============================================================================
 // NkRender2D.cpp  — NKRenderer v5.0
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include "NkRender2D.h"
 #include "NKRenderer/Tools/Offscreen/NkOffscreenTarget.h" // NkOffscreenStoredIsBottomUp
@@ -371,8 +373,11 @@ void main() {
 			// Descriptor set : binding 0 = atlas texture, binding 1 = Lights2D UBO,
 			// bindings 2..9 = cookies textures (8 slots max). Tous au stage ALL.
 			NkDescriptorSetLayoutDesc texLayout;
-			texLayout.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(1, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			texLayout
+				.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					 ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(1, NkDescriptorType::NK_DescriptorType_Uniform_Buffer,
+					 ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			for (uint32 i = 0; i < kMaxCookies2D; i++) {
 				texLayout.Add(2 + i, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
 							  ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
@@ -380,9 +385,13 @@ void main() {
 			// E.5 : binding 10 = Shadows2D UBO (occluders cercles)
 			// E.7a : binding 11 = ShadowsAABB2D UBO (occluders AABB)
 			// E.7c : binding 12 = normal map (sampler2D)
-			texLayout.Add(10, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(11, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(12, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			texLayout
+				.Add(10, NkDescriptorType::NK_DescriptorType_Uniform_Buffer,
+					 ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(11, NkDescriptorType::NK_DescriptorType_Uniform_Buffer,
+					 ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(12, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					 ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mTexLayout = mDevice->CreateDescriptorSetLayout(texLayout);
 			mTexSet = mDevice->AllocateDescriptorSet(mTexLayout);
 			// Pool per-batch (cf. header) : un set frais par batch au Flush.
@@ -862,12 +871,14 @@ void main() {
 							NkVec4f glowColor;
 							NkVec4f glowParams;
 					} gpc;
+
 					gpc.ortho = mOrtho;
 					gpc.glowColor = b.glowColor;
 					gpc.glowParams = b.glowParams;
 					mCmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(gpc), &gpc);
 				} else {
-					mCmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkMat4f), &mOrtho);
+					mCmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkMat4f),
+										&mOrtho);
 				}
 
 				NkTexHandle src = b.tex.IsValid() ? b.tex : mTexLib->GetWhite1x1();
@@ -962,8 +973,7 @@ void main() {
 		void NkRender2D::DrawOffscreen(NkRectF dst, NkTexHandle tex, NkVec4f tint) {
 			// La regle vit dans NkOffscreenTarget.h et se lit ICI, pas chez
 			// l'appelant : c'est ce qui empeche la derive de recommencer.
-			const bool bottomTop =
-				mDevice && NkOffscreenStoredIsBottomUp(mDevice->GetApi());
+			const bool bottomTop = mDevice && NkOffscreenStoredIsBottomUp(mDevice->GetApi());
 			// On echange les bornes de V, rien d'autre.
 			DrawSprite(dst, tex, tint, bottomTop ? NkRectF{0.f, 1.f, 1.f, -1.f} : NkRectF{0.f, 0.f, 1.f, 1.f});
 		}

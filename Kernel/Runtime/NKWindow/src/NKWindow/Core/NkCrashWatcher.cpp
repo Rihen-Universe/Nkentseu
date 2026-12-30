@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkCrashSentinel.cpp
 // -----------------------------------------------------------------------------
 // Le COMPAGNON (`--nk-vigie`) : le meme executable, lance d'avance par NkCrash::Activer. Il attend la fin
@@ -67,7 +69,8 @@ namespace nkentseu {
 		using FnSymClean = BOOL(WINAPI *)(HANDLE);
 		using FnSymOpt = DWORD(WINAPI *)(DWORD);
 		using FnWalk = BOOL(WINAPI *)(DWORD, HANDLE, HANDLE, LPSTACKFRAME64, PVOID, PREAD_PROCESS_MEMORY_ROUTINE64,
-									   PFUNCTION_TABLE_ACCESS_ROUTINE64, PGET_MODULE_BASE_ROUTINE64, PTRANSLATE_ADDRESS_ROUTINE64);
+									  PFUNCTION_TABLE_ACCESS_ROUTINE64, PGET_MODULE_BASE_ROUTINE64,
+									  PTRANSLATE_ADDRESS_ROUTINE64);
 		using FnModInfo = BOOL(WINAPI *)(HANDLE, DWORD64, PIMAGEHLP_MODULEW64);
 
 		int Length(const wchar_t *s) {
@@ -76,6 +79,7 @@ namespace nkentseu {
 				++n;
 			return n;
 		}
+
 		bool Equal(const wchar_t *a, const wchar_t *b) {
 			while (*a && *a == *b) {
 				++a;
@@ -83,31 +87,38 @@ namespace nkentseu {
 			}
 			return *a == *b;
 		}
+
 		wchar_t Bottom(wchar_t c) {
 			return (c >= L'A' && c <= L'Z') ? static_cast<wchar_t>(c + 32) : c;
 		}
+
 		bool StartsWithI(const wchar_t *s, const wchar_t *prefix) { // sans casse, ASCII
 			for (; *prefix; ++s, ++prefix)
 				if (Bottom(*s) != Bottom(*prefix))
 					return false;
 			return true;
 		}
+
 		bool ReadEnv(const wchar_t *name, wchar_t *output, DWORD cap) {
 			const DWORD n = GetEnvironmentVariableW(name, output, cap);
 			return n > 0 && n < cap;
 		}
+
 		bool EnvIsSet(const wchar_t *name) {
 			wchar_t t[4];
 			return GetEnvironmentVariableW(name, t, 4) > 0;
 		}
+
 		bool EnvEquals1(const wchar_t *name) {
 			wchar_t t[4];
 			return ReadEnv(name, t, 4) && t[0] == L'1' && t[1] == 0;
 		}
+
 		bool Mutation(const wchar_t *name) {
 			wchar_t t[64];
 			return EnvIsSet(L"NK_PLANTAGES_DOSSIER") && ReadEnv(L"NK_PLANTAGE_MUTATION", t, 64) && Equal(t, name);
 		}
+
 		void CopyWide(wchar_t *dst, const wchar_t *src, int cap) {
 			int i = 0;
 			if (src)
@@ -122,16 +133,19 @@ namespace nkentseu {
 				int n;
 				int cap;
 		};
+
 		void AppendW(Buffer &t, const wchar_t *s) {
 			for (int i = 0; s && s[i] && t.n < t.cap - 1; ++i)
 				t.d[t.n++] = s[i];
 			t.d[t.n] = 0;
 		}
+
 		void AppendC(Buffer &t, const char *s) {
 			for (int i = 0; s && s[i] && t.n < t.cap - 1; ++i)
 				t.d[t.n++] = static_cast<wchar_t>(static_cast<unsigned char>(s[i]));
 			t.d[t.n] = 0;
 		}
+
 		void AppendU8(Buffer &t, const char *s) {
 			if (!s || t.n >= t.cap - 2)
 				return;
@@ -140,6 +154,7 @@ namespace nkentseu {
 				t.n += n - 1;
 			t.d[t.n] = 0;
 		}
+
 		void AppendNum(Buffer &t, ull v, int digitsMin = 1) {
 			wchar_t tmp[24];
 			int k = 0;
@@ -153,12 +168,14 @@ namespace nkentseu {
 				t.d[t.n++] = tmp[--k];
 			t.d[t.n] = 0;
 		}
+
 		void AppendHex(Buffer &t, ull v, int digits) {
 			const wchar_t *h = L"0123456789ABCDEF";
 			for (int s = (digits - 1) * 4; s >= 0 && t.n < t.cap - 1; s -= 4)
 				t.d[t.n++] = h[(v >> s) & 0xF];
 			t.d[t.n] = 0;
 		}
+
 		/// Un chemin : le dossier personnel devient « ~ » (le rapport peut etre montre sans devoiler la personne).
 		void AppendPath(Buffer &t, const wchar_t *s) {
 			const int h = Length(gHome);
@@ -168,6 +185,7 @@ namespace nkentseu {
 			} else
 				AppendW(t, s);
 		}
+
 		void AppendDate(Buffer &t, const SYSTEMTIME &st, bool time) {
 			AppendNum(t, st.wYear, 4);
 			AppendW(t, L"-");
@@ -216,15 +234,18 @@ namespace nkentseu {
 			HMODULE dbg = LoadLibraryW(sys); // celle du systeme, jamais celle du dossier de l'application
 			if (!dbg)
 				return;
-			FnSymInit init = reinterpret_cast<FnSymInit>(reinterpret_cast<void *>(GetProcAddress(dbg, "SymInitialize")));
-			FnSymClean clean = reinterpret_cast<FnSymClean>(reinterpret_cast<void *>(GetProcAddress(dbg, "SymCleanup")));
+			FnSymInit init =
+				reinterpret_cast<FnSymInit>(reinterpret_cast<void *>(GetProcAddress(dbg, "SymInitialize")));
+			FnSymClean clean =
+				reinterpret_cast<FnSymClean>(reinterpret_cast<void *>(GetProcAddress(dbg, "SymCleanup")));
 			FnSymOpt opt = reinterpret_cast<FnSymOpt>(reinterpret_cast<void *>(GetProcAddress(dbg, "SymSetOptions")));
 			FnWalk walk = reinterpret_cast<FnWalk>(reinterpret_cast<void *>(GetProcAddress(dbg, "StackWalk64")));
-			PFUNCTION_TABLE_ACCESS_ROUTINE64 access =
-				reinterpret_cast<PFUNCTION_TABLE_ACCESS_ROUTINE64>(reinterpret_cast<void *>(GetProcAddress(dbg, "SymFunctionTableAccess64")));
-			PGET_MODULE_BASE_ROUTINE64 baseDe =
-				reinterpret_cast<PGET_MODULE_BASE_ROUTINE64>(reinterpret_cast<void *>(GetProcAddress(dbg, "SymGetModuleBase64")));
-			FnModInfo info = reinterpret_cast<FnModInfo>(reinterpret_cast<void *>(GetProcAddress(dbg, "SymGetModuleInfoW64")));
+			PFUNCTION_TABLE_ACCESS_ROUTINE64 access = reinterpret_cast<PFUNCTION_TABLE_ACCESS_ROUTINE64>(
+				reinterpret_cast<void *>(GetProcAddress(dbg, "SymFunctionTableAccess64")));
+			PGET_MODULE_BASE_ROUTINE64 baseDe = reinterpret_cast<PGET_MODULE_BASE_ROUTINE64>(
+				reinterpret_cast<void *>(GetProcAddress(dbg, "SymGetModuleBase64")));
+			FnModInfo info =
+				reinterpret_cast<FnModInfo>(reinterpret_cast<void *>(GetProcAddress(dbg, "SymGetModuleInfoW64")));
 			if (!init || !clean || !opt || !walk || !access || !baseDe || !info || gP->context == 0) {
 				FreeLibrary(dbg);
 				return;
@@ -233,7 +254,8 @@ namespace nkentseu {
 			for (SIZE_T i = 0; i < sizeof(ctx); ++i)
 				reinterpret_cast<char *>(&ctx)[i] = 0;
 			SIZE_T read = 0;
-			if (!ReadProcessMemory(hp, reinterpret_cast<LPCVOID>(static_cast<ULONG_PTR>(gP->context)), &ctx, sizeof(ctx), &read) ||
+			if (!ReadProcessMemory(hp, reinterpret_cast<LPCVOID>(static_cast<ULONG_PTR>(gP->context)), &ctx,
+								   sizeof(ctx), &read) ||
 				read != sizeof(ctx)) {
 				FreeLibrary(dbg);
 				return;
@@ -253,7 +275,8 @@ namespace nkentseu {
 			HANDLE ht = OpenThread(THREAD_QUERY_INFORMATION | THREAD_GET_CONTEXT, FALSE, gP->thread);
 			const unsigned long long limit = static_cast<ull>(GetTickCount64()) + 3000; // la pile se lit en 3 s au plus
 			while (gNFrames < kFramesMax && static_cast<ull>(GetTickCount64()) < limit) {
-				if (!walk(IMAGE_FILE_MACHINE_AMD64, hp, ht ? ht : GetCurrentThread(), &sf, &ctx, nullptr, access, baseDe, nullptr))
+				if (!walk(IMAGE_FILE_MACHINE_AMD64, hp, ht ? ht : GetCurrentThread(), &sf, &ctx, nullptr, access,
+						  baseDe, nullptr))
 					break;
 				if (sf.AddrPC.Offset == 0)
 					break;
@@ -332,7 +355,8 @@ namespace nkentseu {
 						set(':');
 					}
 					first = false;
-					if (len >= 12 && in[i] == '_' && in[i + 1] == 'G' && in[i + 2] == 'L' && in[i + 3] == 'O' && in[i + 4] == 'B') {
+					if (len >= 12 && in[i] == '_' && in[i + 1] == 'G' && in[i + 2] == 'L' && in[i + 3] == 'O' &&
+						in[i + 4] == 'B') {
 						for (const char *a = "(anonyme)"; *a; ++a)
 							set(*a);
 					} else {
@@ -385,37 +409,45 @@ namespace nkentseu {
 				need = need || gFrames[i].main;
 			if (!need)
 				return;
-			HANDLE f = CreateFileW(gExe, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+			HANDLE f = CreateFileW(gExe, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+								   OPEN_EXISTING, 0, nullptr);
 			if (f == INVALID_HANDLE_VALUE)
 				return;
 			IMAGE_DOS_HEADER back;
 			IMAGE_NT_HEADERS64 nt;
 			DWORD read = 0;
-			bool ok = ReadFile(f, &back, sizeof(back), &read, nullptr) && read == sizeof(back) && back.e_magic == IMAGE_DOS_SIGNATURE &&
+			bool ok = ReadFile(f, &back, sizeof(back), &read, nullptr) && read == sizeof(back) &&
+					  back.e_magic == IMAGE_DOS_SIGNATURE &&
 					  SetFilePointer(f, back.e_lfanew, nullptr, FILE_BEGIN) != INVALID_SET_FILE_POINTER &&
-					  ReadFile(f, &nt, sizeof(nt), &read, nullptr) && read == sizeof(nt) && nt.Signature == IMAGE_NT_SIGNATURE;
-			if (!ok || nt.FileHeader.NumberOfSections > 96 || nt.FileHeader.PointerToSymbolTable == 0 || nt.FileHeader.NumberOfSymbols == 0 ||
-				nt.FileHeader.NumberOfSymbols > 4000000) {
+					  ReadFile(f, &nt, sizeof(nt), &read, nullptr) && read == sizeof(nt) &&
+					  nt.Signature == IMAGE_NT_SIGNATURE;
+			if (!ok || nt.FileHeader.NumberOfSections > 96 || nt.FileHeader.PointerToSymbolTable == 0 ||
+				nt.FileHeader.NumberOfSymbols == 0 || nt.FileHeader.NumberOfSymbols > 4000000) {
 				CloseHandle(f);
 				return;
 			}
 			IMAGE_SECTION_HEADER sec[96];
-			const LONG posSec = static_cast<LONG>(back.e_lfanew + 4 + sizeof(IMAGE_FILE_HEADER) + nt.FileHeader.SizeOfOptionalHeader);
+			const LONG posSec =
+				static_cast<LONG>(back.e_lfanew + 4 + sizeof(IMAGE_FILE_HEADER) + nt.FileHeader.SizeOfOptionalHeader);
 			const DWORD nsec = nt.FileHeader.NumberOfSections;
 			ok = SetFilePointer(f, posSec, nullptr, FILE_BEGIN) != INVALID_SET_FILE_POINTER &&
-				 ReadFile(f, sec, static_cast<DWORD>(nsec * sizeof(IMAGE_SECTION_HEADER)), &read, nullptr) && read == nsec * sizeof(IMAGE_SECTION_HEADER);
+				 ReadFile(f, sec, static_cast<DWORD>(nsec * sizeof(IMAGE_SECTION_HEADER)), &read, nullptr) &&
+				 read == nsec * sizeof(IMAGE_SECTION_HEADER);
 			const DWORD nsym = nt.FileHeader.NumberOfSymbols;
 			const DWORD sizeSym = nsym * 18u;
-			unsigned char *tab = ok ? static_cast<unsigned char *>(HeapAlloc(GetProcessHeap(), 0, sizeSym + 4)) : nullptr;
+			unsigned char *tab =
+				ok ? static_cast<unsigned char *>(HeapAlloc(GetProcessHeap(), 0, sizeSym + 4)) : nullptr;
 			if (!tab) {
 				CloseHandle(f);
 				return;
 			}
-			ok = SetFilePointer(f, static_cast<LONG>(nt.FileHeader.PointerToSymbolTable), nullptr, FILE_BEGIN) != INVALID_SET_FILE_POINTER &&
+			ok = SetFilePointer(f, static_cast<LONG>(nt.FileHeader.PointerToSymbolTable), nullptr, FILE_BEGIN) !=
+					 INVALID_SET_FILE_POINTER &&
 				 ReadFile(f, tab, sizeSym, &read, nullptr) && read == sizeSym;
 			DWORD sizeStrings = 0;
 			unsigned char *strings = nullptr;
-			if (ok && ReadFile(f, &sizeStrings, 4, &read, nullptr) && read == 4 && sizeStrings > 4 && sizeStrings < (128u << 20)) {
+			if (ok && ReadFile(f, &sizeStrings, 4, &read, nullptr) && read == 4 && sizeStrings > 4 &&
+				sizeStrings < (128u << 20)) {
 				strings = static_cast<unsigned char *>(HeapAlloc(GetProcessHeap(), 0, sizeStrings));
 				if (strings) {
 					DWORD l2 = 0;
@@ -431,7 +463,9 @@ namespace nkentseu {
 				ull best[kFramesMax];
 				DWORD which[kFramesMax];
 				for (int c = 0; c < gNFrames; ++c) {
-					target[c] = (gFrames[c].main && gFrames[c].pc >= gFrames[c].base) ? (gFrames[c].pc - gFrames[c].base - (c > 0 ? 1 : 0)) : 0;
+					target[c] = (gFrames[c].main && gFrames[c].pc >= gFrames[c].base)
+									? (gFrames[c].pc - gFrames[c].base - (c > 0 ? 1 : 0))
+									: 0;
 					best[c] = ~0ull;
 					which[c] = 0xFFFFFFFFu;
 				}
@@ -440,9 +474,10 @@ namespace nkentseu {
 					const unsigned short sn = static_cast<unsigned short>(s[12] | (s[13] << 8));
 					const unsigned char classe = s[16];
 					const unsigned char aux = s[17];
-					const DWORD value = static_cast<DWORD>(s[8] | (s[9] << 8) | (s[10] << 16) | (static_cast<DWORD>(s[11]) << 24));
-					if (sn >= 1 && sn <= nsec && (classe == 2 || classe == 3) && (sec[sn - 1].Characteristics & IMAGE_SCN_CNT_CODE) &&
-						!(s[0] == '.' && s[1] != '_')) {
+					const DWORD value =
+						static_cast<DWORD>(s[8] | (s[9] << 8) | (s[10] << 16) | (static_cast<DWORD>(s[11]) << 24));
+					if (sn >= 1 && sn <= nsec && (classe == 2 || classe == 3) &&
+						(sec[sn - 1].Characteristics & IMAGE_SCN_CNT_CODE) && !(s[0] == '.' && s[1] != '_')) {
 						const ull rva = static_cast<ull>(sec[sn - 1].VirtualAddress) + value;
 						for (int c = 0; c < gNFrames; ++c)
 							if (target[c] && rva <= target[c] && target[c] - rva < best[c]) {
@@ -459,7 +494,8 @@ namespace nkentseu {
 					char raw[300];
 					int n = 0;
 					if (s[0] == 0 && s[1] == 0 && s[2] == 0 && s[3] == 0) {
-						const DWORD off = static_cast<DWORD>(s[4] | (s[5] << 8) | (s[6] << 16) | (static_cast<DWORD>(s[7]) << 24));
+						const DWORD off =
+							static_cast<DWORD>(s[4] | (s[5] << 8) | (s[6] << 16) | (static_cast<DWORD>(s[7]) << 24));
 						if (strings && off >= 4 && off < sizeStrings)
 							for (DWORD k = off; k < sizeStrings && strings[k] && n < 299; ++k)
 								raw[n++] = static_cast<char>(strings[k]);
@@ -482,7 +518,9 @@ namespace nkentseu {
 				case 0xC0000005u:
 					AppendW(t, L"accès à une adresse mémoire invalide");
 					if (withContext && infos) {
-						AppendW(t, infos[0] == 0 ? L" (lecture à l'adresse 0x" : (infos[0] == 8 ? L" (exécution à l'adresse 0x" : L" (écriture à l'adresse 0x"));
+						AppendW(t, infos[0] == 0 ? L" (lecture à l'adresse 0x"
+												 : (infos[0] == 8 ? L" (exécution à l'adresse 0x"
+																  : L" (écriture à l'adresse 0x"));
 						AppendHex(t, infos[1], (infos[1] >> 32) ? 16 : 8);
 						AppendW(t, L")");
 					}
@@ -551,10 +589,12 @@ namespace nkentseu {
 			bool ok = false;
 			if (f != INVALID_HANDLE_VALUE) {
 				DWORD written = 0;
-				ok = WriteFile(f, buf, static_cast<DWORD>(bytes), &written, nullptr) && written == static_cast<DWORD>(bytes);
+				ok = WriteFile(f, buf, static_cast<DWORD>(bytes), &written, nullptr) &&
+					 written == static_cast<DWORD>(bytes);
 				CloseHandle(f);
 				if (ok)
-					ok = MoveFileExW(tmp, path, MOVEFILE_REPLACE_EXISTING) != 0; // le .tmp n'est jamais lu : le rapport apparait d'un bloc
+					ok = MoveFileExW(tmp, path, MOVEFILE_REPLACE_EXISTING) !=
+						 0; // le .tmp n'est jamais lu : le rapport apparait d'un bloc
 			}
 			HeapFree(GetProcessHeap(), 0, buf);
 			return ok;
@@ -635,7 +675,8 @@ namespace nkentseu {
 							reinterpret_cast<char *>(&pi)[i] = 0;
 						si.cb = sizeof(si);
 						ComposeRelaunch();
-						if (CreateProcessW(gExe, gRelaunchCmd, nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi)) {
+						if (CreateProcessW(gExe, gRelaunchCmd, nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si,
+										   &pi)) {
 							CloseHandle(pi.hThread);
 							CloseHandle(pi.hProcess);
 						}
@@ -712,7 +753,8 @@ namespace nkentseu {
 			if (bmp && pixels) {
 				HGDIOBJ old = SelectObject(dc, bmp);
 				// WM_PRINT d'abord : une fenetre jamais montree n'a rien a faire peindre par PrintWindow
-				SendMessageW(h, WM_PRINT, reinterpret_cast<WPARAM>(dc), PRF_CLIENT | PRF_NONCLIENT | PRF_CHILDREN | PRF_ERASEBKGND);
+				SendMessageW(h, WM_PRINT, reinterpret_cast<WPARAM>(dc),
+							 PRF_CLIENT | PRF_NONCLIENT | PRF_CHILDREN | PRF_ERASEBKGND);
 				WriteBmp(path, width, top, pixels);
 				SelectObject(dc, old);
 			}
@@ -725,18 +767,22 @@ namespace nkentseu {
 		void OpenWindow() {
 			using FnCtx = BOOL(WINAPI *)(HANDLE);
 			HMODULE u = GetModuleHandleW(L"user32.dll");
-			FnCtx ctxDpi = u ? reinterpret_cast<FnCtx>(reinterpret_cast<void *>(GetProcAddress(u, "SetProcessDpiAwarenessContext"))) : nullptr;
+			FnCtx ctxDpi = u ? reinterpret_cast<FnCtx>(
+								   reinterpret_cast<void *>(GetProcAddress(u, "SetProcessDpiAwarenessContext")))
+							 : nullptr;
 			if (ctxDpi)
-				ctxDpi(reinterpret_cast<HANDLE>(static_cast<LONG_PTR>(-4))); // per-monitor v2 : un texte net sur tout ecran
+				ctxDpi(reinterpret_cast<HANDLE>(
+					static_cast<LONG_PTR>(-4))); // per-monitor v2 : un texte net sur tout ecran
 			HDC screen = GetDC(nullptr);
 			gScale = GetDeviceCaps(screen, LOGPIXELSX) * 100 / 96;
 			ReleaseDC(nullptr, screen);
 			if (gScale < 100)
 				gScale = 100;
-			gFont = CreateFontW(-S(15), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-								  CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
-			gFontBold = CreateFontW(-S(20), 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
-										CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
+			gFont = CreateFontW(-S(15), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+								CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
+			gFontBold =
+				CreateFontW(-S(20), 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+							CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
 			WNDCLASSEXW wc;
 			for (SIZE_T i = 0; i < sizeof(wc); ++i)
 				reinterpret_cast<char *>(&wc)[i] = 0;
@@ -754,11 +800,14 @@ namespace nkentseu {
 			RECT zone;
 			SystemParametersInfoW(SPI_GETWORKAREA, 0, &zone, 0);
 			const int w = r.right - r.left, hh = r.bottom - r.top;
-			const int x = zone.left + ((zone.right - zone.left) - w) / 2, y = zone.top + ((zone.bottom - zone.top) - hh) / 3;
-			HWND f = CreateWindowExW(WS_EX_TOPMOST, L"NkPlantageFenetre", gTitle, style, x, y, w, hh, nullptr, nullptr, wc.hInstance, nullptr);
+			const int x = zone.left + ((zone.right - zone.left) - w) / 2,
+					  y = zone.top + ((zone.bottom - zone.top) - hh) / 3;
+			HWND f = CreateWindowExW(WS_EX_TOPMOST, L"NkPlantageFenetre", gTitle, style, x, y, w, hh, nullptr, nullptr,
+									 wc.hInstance, nullptr);
 			if (!f)
 				return;
-			const auto control = [&](const wchar_t *classe, const wchar_t *text, DWORD st, int cx, int cy, int cw, int ch, int id, HFONT pol) {
+			const auto control = [&](const wchar_t *classe, const wchar_t *text, DWORD st, int cx, int cy, int cw,
+									 int ch, int id, HFONT pol) {
 				HWND c = CreateWindowExW(0, classe, text, WS_CHILD | WS_VISIBLE | st, S(cx), S(cy), S(cw), S(ch), f,
 										 reinterpret_cast<HMENU>(static_cast<ULONG_PTR>(id)), wc.hInstance, nullptr);
 				if (c && pol)
@@ -775,8 +824,8 @@ namespace nkentseu {
 			wchar_t photo[MAX_PATH * 2];
 			if (ReadEnv(L"NK_PLANTAGES_PHOTO", photo, MAX_PATH * 2)) {
 				Snapshot(f, photo); // jamais montree, jamais activee
-				// (08/12/2026, gels-7) le texte REEL de la fenetre (titre, titre de page, corps), a cote de la photo : le banc le compare
-				// au caractere pres a la phrase donnee par l'application.
+				// (08/12/2026) le texte REEL de la fenetre (titre, titre de page, corps), a cote de la photo :
+				// le banc le compare au caractere pres a la phrase donnee par l'application.
 				{
 					wchar_t nameTxt[MAX_PATH * 2 + 8];
 					Buffer tn = {nameTxt, 0, MAX_PATH * 2 + 4};
@@ -792,8 +841,8 @@ namespace nkentseu {
 					AppendW(tt, gBody);
 					WriteUtf8(nameTxt, read, tt.n);
 				}
-				// NK_PLANTAGES_BOUTON=rouvrir : le meme gestionnaire que le clic (jamais la vraie souris) ; il relance l'application
-				// et detruit la fenetre.
+				// NK_PLANTAGES_BOUTON=rouvrir : le meme gestionnaire que le clic (jamais la vraie souris) ; il relance
+				// l'application et detruit la fenetre.
 				wchar_t button[16];
 				if (ReadEnv(L"NK_PLANTAGES_BOUTON", button, 16) && button[0] == L'r')
 					WindowProc(f, WM_COMMAND, 1, 0);
@@ -814,7 +863,8 @@ namespace nkentseu {
 
 		// --- Le rapport ------------------------------------------------------------------------------
 		void Report(const FILETIME &end, ull durationMs, bool withStack, ull *infos, bool withoutWindow) {
-			wchar_t *mem = static_cast<wchar_t *>(HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, kBufferSize * sizeof(wchar_t)));
+			wchar_t *mem =
+				static_cast<wchar_t *>(HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, kBufferSize * sizeof(wchar_t)));
 			if (!mem)
 				return;
 			Buffer t = {mem, 0, kBufferSize};
@@ -837,7 +887,8 @@ namespace nkentseu {
 			{
 				using FnVer = LONG(WINAPI *)(OSVERSIONINFOW *);
 				HMODULE nt = GetModuleHandleW(L"ntdll.dll");
-				FnVer ver = nt ? reinterpret_cast<FnVer>(reinterpret_cast<void *>(GetProcAddress(nt, "RtlGetVersion"))) : nullptr;
+				FnVer ver = nt ? reinterpret_cast<FnVer>(reinterpret_cast<void *>(GetProcAddress(nt, "RtlGetVersion")))
+							   : nullptr;
 				OSVERSIONINFOW vi;
 				for (SIZE_T i = 0; i < sizeof(vi); ++i)
 					reinterpret_cast<char *>(&vi)[i] = 0;
@@ -877,7 +928,9 @@ namespace nkentseu {
 			AppendNum(t, gP->durationActivateUs);
 			AppendW(t, L" µs\r\n\r\nPile :\r\n");
 			if (gNFrames == 0)
+				// clang-format off
 				AppendW(t, L"  Pile indisponible : l'arrêt ne passe pas par le filtre d'exceptions (arrêt de sécurité, corruption du tas ou arrêt venu de l'extérieur).\r\n");
+				// clang-format on
 			for (int i = 0; i < gNFrames; ++i) {
 				AppendW(t, L"  #");
 				AppendNum(t, static_cast<ull>(i), 2);
@@ -904,7 +957,8 @@ namespace nkentseu {
 					if (gExe[i] == L'\\')
 						last = i + 1;
 				AppendW(t, gExe + last);
-				HANDLE f = CreateFileW(gExe, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+				HANDLE f = CreateFileW(gExe, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+									   nullptr, OPEN_EXISTING, 0, nullptr);
 				if (f != INVALID_HANDLE_VALUE) {
 					IMAGE_DOS_HEADER back;
 					IMAGE_NT_HEADERS64 nt;
@@ -912,11 +966,14 @@ namespace nkentseu {
 					LARGE_INTEGER size;
 					size.QuadPart = 0;
 					GetFileSizeEx(f, &size);
-					if (ReadFile(f, &back, sizeof(back), &read, nullptr) && read == sizeof(back) && back.e_magic == IMAGE_DOS_SIGNATURE &&
+					if (ReadFile(f, &back, sizeof(back), &read, nullptr) && read == sizeof(back) &&
+						back.e_magic == IMAGE_DOS_SIGNATURE &&
 						SetFilePointer(f, back.e_lfanew, nullptr, FILE_BEGIN) != INVALID_SET_FILE_POINTER &&
-						ReadFile(f, &nt, sizeof(nt), &read, nullptr) && read == sizeof(nt) && nt.Signature == IMAGE_NT_SIGNATURE) {
+						ReadFile(f, &nt, sizeof(nt), &read, nullptr) && read == sizeof(nt) &&
+						nt.Signature == IMAGE_NT_SIGNATURE) {
 						FILETIME ft;
-						const ull v = static_cast<ull>(nt.FileHeader.TimeDateStamp) * 10000000ull + 116444736000000000ull;
+						const ull v =
+							static_cast<ull>(nt.FileHeader.TimeDateStamp) * 10000000ull + 116444736000000000ull;
 						ft.dwLowDateTime = static_cast<DWORD>(v & 0xFFFFFFFFu);
 						ft.dwHighDateTime = static_cast<DWORD>(v >> 32);
 						SYSTEMTIME ps;
@@ -983,7 +1040,8 @@ namespace nkentseu {
 			AppendW(nf, L"_");
 			for (int i = 0; nameApp[i]; ++i) {
 				const wchar_t c = nameApp[i];
-				const bool valid = (c >= L'a' && c <= L'z') || (c >= L'A' && c <= L'Z') || (c >= L'0' && c <= L'9') || c == L'-' || c == L'_';
+				const bool valid = (c >= L'a' && c <= L'z') || (c >= L'A' && c <= L'Z') || (c >= L'0' && c <= L'9') ||
+								   c == L'-' || c == L'_';
 				if (nf.n < nf.cap - 40)
 					nf.d[nf.n++] = valid ? c : L'_';
 			}
@@ -1021,8 +1079,8 @@ namespace nkentseu {
 			AppendW(tc, L"\r\n\r\n");
 			if (written) {
 				AppendW(tc, L"Le rapport est enregistré ici :\r\n");
-				// (08/12/2026, gels-7) un chemin sans espace ne passe pas a la ligne : la photo montrait « 2026- » coupe. Le dossier sur
-				// une ligne, le nom du fichier sur la suivante.
+				// (08/12/2026) un chemin sans espace ne passe pas a la ligne : la photo montrait « 2026- »
+				// coupe. Le dossier sur une ligne, le nom du fichier sur la suivante.
 				wchar_t pathTmp[700];
 				Buffer tp = {pathTmp, 0, 700};
 				AppendPath(tp, gReport);
@@ -1040,9 +1098,12 @@ namespace nkentseu {
 				} else
 					AppendW(tc, pathTmp);
 			} else
-				AppendW(tc, L"Le rapport n'a pas pu être enregistré ; « Copier le rapport » le garde dans le presse-papiers.");
+				AppendW(
+					tc,
+					L"Le rapport n'a pas pu être enregistré ; « Copier le rapport » le garde dans le presse-papiers.");
 			AppendW(tc, L"\r\n\r\n");
-			// (08/12/2026) la phrase est celle que l'application a donnee a l'installation (le noyau ne connait aucune application)
+			// (08/12/2026) la phrase est celle que l'application a donnee a l'installation (le noyau ne connait aucune
+			// application)
 			if (gP->sentence[0])
 				AppendW(tc, gP->sentence);
 			else
@@ -1066,13 +1127,15 @@ namespace nkentseu {
 			else if (gP->sessionEnd)
 				crash = false; // la fin de session n'est pas un plantage
 			else
-				crash = request || output == 0x80000003u || ((output & 0xF0000000u) == 0xC0000000u && output != 0xC000013Au);
+				crash = request || output == 0x80000003u ||
+						((output & 0xF0000000u) == 0xC0000000u && output != 0xC000013Au);
 			if (!crash)
 				return;
 			if (gFolder[0] == 0)
 				return; // nulle part ou ecrire
 			NameFrames();
-			const bool withoutWindow = gP->closing != 0 || (EnvEquals1(L"NK_FENETRE_CACHEE") && EnvIsSet(L"NK_PLANTAGES_DOSSIER"));
+			const bool withoutWindow =
+				gP->closing != 0 || (EnvEquals1(L"NK_FENETRE_CACHEE") && EnvIsSet(L"NK_PLANTAGES_DOSSIER"));
 			Report(end, durationMs, gInfosRead, gInfos, withoutWindow);
 		}
 
@@ -1082,7 +1145,9 @@ namespace nkentseu {
 				return;
 			EXCEPTION_RECORD er;
 			SIZE_T read = 0;
-			if (ReadProcessMemory(hp, reinterpret_cast<LPCVOID>(static_cast<ULONG_PTR>(gP->exception)), &er, sizeof(er), &read) && read == sizeof(er)) {
+			if (ReadProcessMemory(hp, reinterpret_cast<LPCVOID>(static_cast<ULONG_PTR>(gP->exception)), &er, sizeof(er),
+								  &read) &&
+				read == sizeof(er)) {
 				gInfos[0] = static_cast<ull>(er.ExceptionInformation[0]);
 				gInfos[1] = static_cast<ull>(er.ExceptionInformation[1]);
 				gInfosRead = er.NumberParameters >= 2;
@@ -1111,7 +1176,8 @@ namespace nkentseu {
 		ull pid = 0, hs = 0, hd = 0, hl = 0, hpr = 0;
 		if (!ReadHex(p, pid) || !ReadHex(p, hs) || !ReadHex(p, hd) || !ReadHex(p, hl) || !ReadHex(p, hpr))
 			return true;
-		gP = static_cast<NkCrashShared *>(MapViewOfFile(reinterpret_cast<HANDLE>(static_cast<ULONG_PTR>(hs)), FILE_MAP_ALL_ACCESS, 0, 0, 0));
+		gP = static_cast<NkCrashShared *>(
+			MapViewOfFile(reinterpret_cast<HANDLE>(static_cast<ULONG_PTR>(hs)), FILE_MAP_ALL_ACCESS, 0, 0, 0));
 		gRequest = reinterpret_cast<HANDLE>(static_cast<ULONG_PTR>(hd));
 		gRead = reinterpret_cast<HANDLE>(static_cast<ULONG_PTR>(hl));
 		gProc = reinterpret_cast<HANDLE>(static_cast<ULONG_PTR>(hpr));
@@ -1152,7 +1218,8 @@ namespace nkentseu {
 		}
 		Verdict(gProc);
 		wchar_t keep[16];
-		if (EnvIsSet(L"NK_PLANTAGES_DOSSIER") && ReadEnv(L"NK_PLANTAGES_GARDER_MS", keep, 16)) { // banc : garde le compagnon vivant un peu
+		if (EnvIsSet(L"NK_PLANTAGES_DOSSIER") &&
+			ReadEnv(L"NK_PLANTAGES_GARDER_MS", keep, 16)) { // banc : garde le compagnon vivant un peu
 			ull ms = 0;
 			for (int i = 0; keep[i] >= L'0' && keep[i] <= L'9'; ++i)
 				ms = ms * 10 + static_cast<ull>(keep[i] - L'0');

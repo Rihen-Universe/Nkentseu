@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkXrOpenXRBackend.cpp
 // =============================================================================
@@ -15,8 +16,9 @@
 //     dans NkXrTime — l'app ne doit dater ses requêtes de pose qu'avec le
 //     predictedDisplayTime du WaitFrame, jamais avec NkXrSession::Now().
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKXR/Backend/NkXrOpenXRBackend.h"
@@ -34,8 +36,8 @@
 #include <openxr/openxr_loader_negotiation.h>
 
 #include <windows.h>
-#include <cstdio>  // fopen : lire ~200 octets de manifeste json — une
-				   // dépendance NKFileSystem entière serait disproportionnée.
+#include <cstdio> // fopen : lire ~200 octets de manifeste json — une
+				  // dépendance NKFileSystem entière serait disproportionnée.
 #include <cstring>
 #include <cstdlib>
 
@@ -44,7 +46,7 @@ namespace nkentseu {
 
 		// ── L'état OpenXR opaque ─────────────────────────────────────────────
 		struct NkXrOpenXRBackend::OxrState {
-				HMODULE library = nullptr;             ///< loader OU runtime.
+				HMODULE library = nullptr; ///< loader OU runtime.
 				PFN_xrGetInstanceProcAddr getProc = nullptr;
 				XrInstance instance = XR_NULL_HANDLE;
 				XrSystemId systemId = XR_NULL_SYSTEM_ID;
@@ -53,7 +55,7 @@ namespace nkentseu {
 
 				// Espaces de référence : [0]=VIEW [1]=LOCAL [2]=STAGE — même
 				// ordre que NkXrSpaceType pour un mapping direct.
-				XrSpace spaces[3]{ XR_NULL_HANDLE, XR_NULL_HANDLE, XR_NULL_HANDLE };
+				XrSpace spaces[3]{XR_NULL_HANDLE, XR_NULL_HANDLE, XR_NULL_HANDLE};
 				bool vulkanEnableExt = false;
 				bool graphicsRequirementsQueried = false;
 				bool sessionRunning = false;
@@ -112,9 +114,9 @@ namespace nkentseu {
 				PFN_xrReleaseSwapchainImage releaseSwapchainImage = nullptr;
 
 				// ── 2b.2 : swapchains du casque + copie Vulkan ───────────────
-				XrSwapchain hmdSwapchains[2]{ XR_NULL_HANDLE, XR_NULL_HANDLE };
+				XrSwapchain hmdSwapchains[2]{XR_NULL_HANDLE, XR_NULL_HANDLE};
 				VkImage hmdImages[2][8]{};
-				uint32 hmdImageCount[2]{ 0, 0 };
+				uint32 hmdImageCount[2]{0, 0};
 				uint32 hmdWidth = 0;
 				uint32 hmdHeight = 0;
 				int64 hmdFormat = 0;
@@ -126,9 +128,9 @@ namespace nkentseu {
 				// pas seulement en rotation — une frame manquee se voit alors
 				// a peine. Les structures doivent survivre jusqu'a EndFrame.
 				bool depthLayerExt = false;
-				XrSwapchain depthSwapchains[2]{ XR_NULL_HANDLE, XR_NULL_HANDLE };
+				XrSwapchain depthSwapchains[2]{XR_NULL_HANDLE, XR_NULL_HANDLE};
 				VkImage depthImages[2][8]{};
-				uint32 depthImageCount[2]{ 0, 0 };
+				uint32 depthImageCount[2]{0, 0};
 				XrCompositionLayerDepthInfoKHR pendingDepth[2]{};
 				bool depthPending = false;
 
@@ -184,9 +186,9 @@ namespace nkentseu {
 				PFN_xrApplyHapticFeedback applyHapticFeedback = nullptr;
 
 				// ── Vraies mains (XR_EXT_hand_tracking) ──────────────────────
-				bool handTrackingExt = false;       ///< Extension offerte par le runtime.
+				bool handTrackingExt = false;		///< Extension offerte par le runtime.
 				bool handTrackingSupported = false; ///< …ET supportée par le système.
-				XrHandTrackerEXT handTrackers[2]{ XR_NULL_HANDLE, XR_NULL_HANDLE };
+				XrHandTrackerEXT handTrackers[2]{XR_NULL_HANDLE, XR_NULL_HANDLE};
 				PFN_xrCreateHandTrackerEXT createHandTracker = nullptr;
 				PFN_xrDestroyHandTrackerEXT destroyHandTracker = nullptr;
 				PFN_xrLocateHandJointsEXT locateHandJoints = nullptr;
@@ -255,8 +257,8 @@ namespace nkentseu {
 			HMODULE LoadActiveRuntimeDirect(char *outPath, nk_size cap) {
 				char manifestPath[512] = {};
 				DWORD size = DWORD(sizeof(manifestPath));
-				const LSTATUS status = RegGetValueA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Khronos\\OpenXR\\1",
-													"ActiveRuntime", RRF_RT_REG_SZ, nullptr, manifestPath, &size);
+				const LSTATUS status = RegGetValueA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Khronos\\OpenXR\\1", "ActiveRuntime",
+													RRF_RT_REG_SZ, nullptr, manifestPath, &size);
 				if (status != ERROR_SUCCESS || manifestPath[0] == '\0') {
 					logger.Infof("[NKXR/OpenXR] Aucun runtime actif au registre (SOFTWARE\\Khronos\\OpenXR\\1).\n");
 					return nullptr;
@@ -283,8 +285,7 @@ namespace nkentseu {
 				const bool absolute = (libPath[1] == ':') || (libPath[0] == '\\') || (libPath[0] == '/');
 				if (absolute) {
 					nkentseu::NkSnprintf(full, sizeof(full), "%s", libPath);
-				}
-				else {
+				} else {
 					nkentseu::NkSnprintf(full, sizeof(full), "%s", manifestPath);
 					char *slash = strrchr(full, '\\');
 					char *slash2 = strrchr(full, '/');
@@ -309,16 +310,23 @@ namespace nkentseu {
 
 			NkXrSessionState MapSessionState(XrSessionState state) {
 				switch (state) {
-					case XR_SESSION_STATE_IDLE: return NkXrSessionState::NK_XrSessionState_Idle;
-					case XR_SESSION_STATE_READY: return NkXrSessionState::NK_XrSessionState_Ready;
-					case XR_SESSION_STATE_SYNCHRONIZED: return NkXrSessionState::NK_XrSessionState_Synchronized;
-					case XR_SESSION_STATE_VISIBLE: return NkXrSessionState::NK_XrSessionState_Visible;
-					case XR_SESSION_STATE_FOCUSED: return NkXrSessionState::NK_XrSessionState_Focused;
-					case XR_SESSION_STATE_STOPPING: return NkXrSessionState::NK_XrSessionState_Stopping;
+					case XR_SESSION_STATE_IDLE:
+						return NkXrSessionState::NK_XrSessionState_Idle;
+					case XR_SESSION_STATE_READY:
+						return NkXrSessionState::NK_XrSessionState_Ready;
+					case XR_SESSION_STATE_SYNCHRONIZED:
+						return NkXrSessionState::NK_XrSessionState_Synchronized;
+					case XR_SESSION_STATE_VISIBLE:
+						return NkXrSessionState::NK_XrSessionState_Visible;
+					case XR_SESSION_STATE_FOCUSED:
+						return NkXrSessionState::NK_XrSessionState_Focused;
+					case XR_SESSION_STATE_STOPPING:
+						return NkXrSessionState::NK_XrSessionState_Stopping;
 					// Perte du runtime = fin de partie, au même titre qu'EXITING.
 					case XR_SESSION_STATE_LOSS_PENDING:
 					case XR_SESSION_STATE_EXITING:
-					default: return NkXrSessionState::NK_XrSessionState_Exiting;
+					default:
+						return NkXrSessionState::NK_XrSessionState_Exiting;
 				}
 			}
 
@@ -349,7 +357,8 @@ namespace nkentseu {
 					// 16/08/2026 : un NK_XR_OPENXR_LOADER bidon laisse la course
 					// atteindre le Quest 2 sans un mot.
 					logger.Warnf("[NKXR/OpenXR] NK_XR_OPENXR_LOADER introuvable, réglage IGNORÉ : %s "
-								 "— poursuite par les autres voies.\n", override_);
+								 "— poursuite par les autres voies.\n",
+								 override_);
 				}
 			}
 
@@ -463,8 +472,9 @@ namespace nkentseu {
 						}
 					}
 
-					logger.Infof("[NKXR/OpenXR] %u extensions offertes par le runtime (NK_XR_LIST_EXT=1 pour la liste).\n",
-								 extCount);
+					logger.Infof(
+						"[NKXR/OpenXR] %u extensions offertes par le runtime (NK_XR_LIST_EXT=1 pour la liste).\n",
+						extCount);
 				}
 			}
 
@@ -534,9 +544,9 @@ namespace nkentseu {
 				return false;
 			}
 
-			// 5) Fonctions d'instance, système HMD, tailles recommandées.
-			#define NK_OXR_LOAD(fn, member) \
-				mOxr->getProc(mOxr->instance, #fn, reinterpret_cast<PFN_xrVoidFunction *>(&mOxr->member))
+// 5) Fonctions d'instance, système HMD, tailles recommandées.
+#define NK_OXR_LOAD(fn, member)                                                                                        \
+	mOxr->getProc(mOxr->instance, #fn, reinterpret_cast<PFN_xrVoidFunction *>(&mOxr->member))
 			NK_OXR_LOAD(xrDestroyInstance, destroyInstance);
 			NK_OXR_LOAD(xrGetInstanceProperties, getInstanceProperties);
 			NK_OXR_LOAD(xrGetSystem, getSystem);
@@ -602,11 +612,12 @@ namespace nkentseu {
 			if (mOxr->visibilityMaskExt) {
 				NK_OXR_LOAD(xrGetVisibilityMaskKHR, getVisibilityMask);
 			}
-			#undef NK_OXR_LOAD
+#undef NK_OXR_LOAD
 
 			XrInstanceProperties instProps{};
 			instProps.type = XR_TYPE_INSTANCE_PROPERTIES;
-			if (mOxr->getInstanceProperties != nullptr && XR_SUCCEEDED(mOxr->getInstanceProperties(mOxr->instance, &instProps))) {
+			if (mOxr->getInstanceProperties != nullptr &&
+				XR_SUCCEEDED(mOxr->getInstanceProperties(mOxr->instance, &instProps))) {
 				logger.Infof("[NKXR/OpenXR] Runtime : %s (version %u.%u.%u)\n", instProps.runtimeName,
 							 XR_VERSION_MAJOR(instProps.runtimeVersion), XR_VERSION_MINOR(instProps.runtimeVersion),
 							 XR_VERSION_PATCH(instProps.runtimeVersion));
@@ -638,7 +649,8 @@ namespace nkentseu {
 				sysProps.next = &handProps;
 			}
 
-			if (mOxr->getSystemProperties != nullptr && XR_SUCCEEDED(mOxr->getSystemProperties(mOxr->instance, mOxr->systemId, &sysProps))) {
+			if (mOxr->getSystemProperties != nullptr &&
+				XR_SUCCEEDED(mOxr->getSystemProperties(mOxr->instance, mOxr->systemId, &sysProps))) {
 				nkentseu::NkSnprintf(mSystemName, sizeof(mSystemName), "%s", sysProps.systemName);
 				mOxr->handTrackingSupported = mOxr->handTrackingExt && (handProps.supportsHandTracking == XR_TRUE);
 			}
@@ -900,8 +912,8 @@ namespace nkentseu {
 			}
 
 			VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
-			if (XR_FAILED(mOxr->getVkGraphicsDevice(mOxr->instance, mOxr->systemId,
-													static_cast<VkInstance>(vkInstance), &physicalDevice))) {
+			if (XR_FAILED(mOxr->getVkGraphicsDevice(mOxr->instance, mOxr->systemId, static_cast<VkInstance>(vkInstance),
+													&physicalDevice))) {
 				logger.Errorf("[NKXR/OpenXR] xrGetVulkanGraphicsDeviceKHR a échoué.\n");
 				return nullptr;
 			}
@@ -915,7 +927,8 @@ namespace nkentseu {
 			}
 
 			if (!mOxr->graphicsRequirementsQueried) {
-				logger.Errorf("[NKXR/OpenXR] BindVulkan : GetVulkanRequirements doit précéder (exigence de la spec).\n");
+				logger.Errorf(
+					"[NKXR/OpenXR] BindVulkan : GetVulkanRequirements doit précéder (exigence de la spec).\n");
 				return false;
 			}
 
@@ -940,8 +953,8 @@ namespace nkentseu {
 			// Espaces de référence. STAGE peut manquer (pas de zone de jeu
 			// configurée) : repli LOCAL, DIT — l'app verra le sol au mauvais
 			// endroit plutôt que pas de poses du tout.
-			const XrReferenceSpaceType types[3] = { XR_REFERENCE_SPACE_TYPE_VIEW, XR_REFERENCE_SPACE_TYPE_LOCAL,
-													XR_REFERENCE_SPACE_TYPE_STAGE };
+			const XrReferenceSpaceType types[3] = {XR_REFERENCE_SPACE_TYPE_VIEW, XR_REFERENCE_SPACE_TYPE_LOCAL,
+												   XR_REFERENCE_SPACE_TYPE_STAGE};
 			for (uint32 i = 0; i < 3u; ++i) {
 				XrReferenceSpaceCreateInfo spaceInfo{};
 				spaceInfo.type = XR_TYPE_REFERENCE_SPACE_CREATE_INFO;
@@ -968,8 +981,7 @@ namespace nkentseu {
 
 			if (vkGipa != nullptr) {
 				VkInstance vkInstance = static_cast<VkInstance>(binding.instance);
-				#define NK_VKX_LOAD(fn, member) \
-					mOxr->member = PFN_##fn(vkGipa(vkInstance, #fn))
+#define NK_VKX_LOAD(fn, member) mOxr->member = PFN_##fn(vkGipa(vkInstance, #fn))
 				NK_VKX_LOAD(vkGetDeviceQueue, fnGetDeviceQueue);
 				NK_VKX_LOAD(vkCreateCommandPool, fnCreateCommandPool);
 				NK_VKX_LOAD(vkDestroyCommandPool, fnDestroyCommandPool);
@@ -984,7 +996,7 @@ namespace nkentseu {
 				NK_VKX_LOAD(vkResetFences, fnResetFences);
 				NK_VKX_LOAD(vkCmdPipelineBarrier, fnCmdPipelineBarrier);
 				NK_VKX_LOAD(vkCmdCopyImage, fnCmdCopyImage);
-				#undef NK_VKX_LOAD
+#undef NK_VKX_LOAD
 			}
 
 			if (mOxr->fnGetDeviceQueue != nullptr && mOxr->fnCreateCommandPool != nullptr) {
@@ -1007,12 +1019,13 @@ namespace nkentseu {
 			}
 
 			if (mOxr->vkQueue == VK_NULL_HANDLE || mOxr->vkCmd == VK_NULL_HANDLE) {
-				logger.Warnf("[NKXR/OpenXR] Outillage Vulkan de composition indisponible : session OK mais AUCUNE couche possible.\n");
+				logger.Warnf("[NKXR/OpenXR] Outillage Vulkan de composition indisponible : session OK mais AUCUNE "
+							 "couche possible.\n");
 			}
 
 			// Trackers de mains : un par côté, créés une fois la session là.
 			if (mOxr->handTrackingSupported && mOxr->createHandTracker != nullptr) {
-				const XrHandEXT sides[2] = { XR_HAND_LEFT_EXT, XR_HAND_RIGHT_EXT };
+				const XrHandEXT sides[2] = {XR_HAND_LEFT_EXT, XR_HAND_RIGHT_EXT};
 				for (uint32 i = 0; i < 2u; ++i) {
 					XrHandTrackerCreateInfoEXT handInfo{};
 					handInfo.type = XR_TYPE_HAND_TRACKER_CREATE_INFO_EXT;
@@ -1020,7 +1033,8 @@ namespace nkentseu {
 					handInfo.handJointSet = XR_HAND_JOINT_SET_DEFAULT_EXT; // les 26 standards
 					if (XR_FAILED(mOxr->createHandTracker(mOxr->session, &handInfo, &mOxr->handTrackers[i]))) {
 						mOxr->handTrackers[i] = XR_NULL_HANDLE;
-						logger.Warnf("[NKXR/OpenXR] Tracker de main %s indisponible.\n", (i == 0) ? "gauche" : "droite");
+						logger.Warnf("[NKXR/OpenXR] Tracker de main %s indisponible.\n",
+									 (i == 0) ? "gauche" : "droite");
 					}
 				}
 			}
@@ -1055,8 +1069,9 @@ namespace nkentseu {
 			}
 
 			if (chosen == 0) {
-				logger.Errorf("[NKXR/OpenXR] Aucun format R8G8B8A8 dans les %u formats du runtime — couches impossibles.\n",
-							  formatCount);
+				logger.Errorf(
+					"[NKXR/OpenXR] Aucun format R8G8B8A8 dans les %u formats du runtime — couches impossibles.\n",
+					formatCount);
 				return false;
 			}
 
@@ -1103,7 +1118,8 @@ namespace nkentseu {
 				for (uint32 eye = 0; eye < NK_XR_EYE_COUNT; ++eye) {
 					XrSwapchainCreateInfo info{};
 					info.type = XR_TYPE_SWAPCHAIN_CREATE_INFO;
-					info.usageFlags = XR_SWAPCHAIN_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | XR_SWAPCHAIN_USAGE_TRANSFER_DST_BIT;
+					info.usageFlags =
+						XR_SWAPCHAIN_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | XR_SWAPCHAIN_USAGE_TRANSFER_DST_BIT;
 					info.format = int64(VK_FORMAT_D32_SFLOAT);
 					info.sampleCount = 1;
 					info.width = width;
@@ -1113,7 +1129,9 @@ namespace nkentseu {
 					info.mipCount = 1;
 					if (XR_FAILED(mOxr->createSwapchain(mOxr->session, &info, &mOxr->depthSwapchains[eye]))) {
 						mOxr->depthSwapchains[eye] = XR_NULL_HANDLE;
-						logger.Warnf("[NKXR/OpenXR] Swapchain de profondeur œil %u refusée — reprojection en rotation seule.\n", eye);
+						logger.Warnf(
+							"[NKXR/OpenXR] Swapchain de profondeur œil %u refusée — reprojection en rotation seule.\n",
+							eye);
 						continue;
 					}
 
@@ -1124,8 +1142,9 @@ namespace nkentseu {
 					}
 
 					uint32 imageCount = 0;
-					if (XR_SUCCEEDED(mOxr->enumSwapchainImages(mOxr->depthSwapchains[eye], 8, &imageCount,
-															   reinterpret_cast<XrSwapchainImageBaseHeader *>(images)))) {
+					if (XR_SUCCEEDED(
+							mOxr->enumSwapchainImages(mOxr->depthSwapchains[eye], 8, &imageCount,
+													  reinterpret_cast<XrSwapchainImageBaseHeader *>(images)))) {
 						mOxr->depthImageCount[eye] = imageCount;
 						for (uint32 i = 0; i < imageCount && i < 8u; ++i) {
 							mOxr->depthImages[eye][i] = images[i].image;
@@ -1134,7 +1153,8 @@ namespace nkentseu {
 				}
 
 				if (mOxr->depthSwapchains[0] != XR_NULL_HANDLE) {
-					logger.Infof("[NKXR/OpenXR] Couche de profondeur active : reprojection POSITIONNELLE (moins de sauts).\n");
+					logger.Infof(
+						"[NKXR/OpenXR] Couche de profondeur active : reprojection POSITIONNELLE (moins de sauts).\n");
 				}
 			}
 
@@ -1162,7 +1182,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			const VkImage sources[2] = { VkImage(uintptr_t(nativeImageLeft)), VkImage(uintptr_t(nativeImageRight)) };
+			const VkImage sources[2] = {VkImage(uintptr_t(nativeImageLeft)), VkImage(uintptr_t(nativeImageRight))};
 
 			// Attendre la copie de la frame PRÉCÉDENTE, pas celle-ci : le CPU
 			// garde une frame d'avance. La correction ne repose pas sur cette
@@ -1184,7 +1204,7 @@ namespace nkentseu {
 			beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
 			mOxr->fnBeginCommandBuffer(mOxr->vkCmd, &beginInfo);
 
-			uint32 acquired[2] = { 0, 0 };
+			uint32 acquired[2] = {0, 0};
 			for (uint32 eye = 0; eye < NK_XR_EYE_COUNT; ++eye) {
 				XrSwapchainImageAcquireInfo acquireInfo{};
 				acquireInfo.type = XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO;
@@ -1240,7 +1260,7 @@ namespace nkentseu {
 				region.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
 				region.srcSubresource.layerCount = 1;
 				region.dstSubresource = region.srcSubresource;
-				region.extent = { width, height, 1 };
+				region.extent = {width, height, 1};
 				mOxr->fnCmdCopyImage(mOxr->vkCmd, src, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dst,
 									 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
 
@@ -1258,7 +1278,7 @@ namespace nkentseu {
 										   VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, nullptr, 0, nullptr, 2, barriers);
 
 				// ── Profondeur : meme geste, aspect DEPTH ────────────────────
-				const uint64 depthSources[2] = { depthLeft, depthRight };
+				const uint64 depthSources[2] = {depthLeft, depthRight};
 				if (mOxr->depthSwapchains[eye] != XR_NULL_HANDLE && depthSources[eye] != 0u) {
 					XrSwapchainImageAcquireInfo dAcquire{};
 					dAcquire.type = XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO;
@@ -1299,7 +1319,7 @@ namespace nkentseu {
 						dRegion.srcSubresource.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
 						dRegion.srcSubresource.layerCount = 1;
 						dRegion.dstSubresource = dRegion.srcSubresource;
-						dRegion.extent = { width, height, 1 };
+						dRegion.extent = {width, height, 1};
 						mOxr->fnCmdCopyImage(mOxr->vkCmd, dSrc, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dDst,
 											 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &dRegion);
 
@@ -1312,7 +1332,8 @@ namespace nkentseu {
 						dBar[1].oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
 						dBar[1].newLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 						mOxr->fnCmdPipelineBarrier(mOxr->vkCmd, VK_PIPELINE_STAGE_TRANSFER_BIT,
-												   VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, nullptr, 0, nullptr, 2, dBar);
+												   VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, nullptr, 0, nullptr, 2,
+												   dBar);
 
 						XrSwapchainImageReleaseInfo dRelease{};
 						dRelease.type = XR_TYPE_SWAPCHAIN_IMAGE_RELEASE_INFO;
@@ -1499,7 +1520,7 @@ namespace nkentseu {
 			// 2b.2 : la couche de projection préparée par SubmitEyes part ici ;
 			// sans elle (démarrage, frame sautée), soumission vide légale.
 			XrCompositionLayerProjection projectionLayer{};
-			const XrCompositionLayerBaseHeader *layers[1] = { nullptr };
+			const XrCompositionLayerBaseHeader *layers[1] = {nullptr};
 			XrFrameEndInfo endInfo{};
 			endInfo.type = XR_TYPE_FRAME_END_INFO;
 			endInfo.displayTime = XrTime(info.displayTime);
@@ -1520,8 +1541,7 @@ namespace nkentseu {
 				endInfo.layers = layers;
 				mOxr->layerPending = false;
 				mOxr->depthPending = false;
-			}
-			else {
+			} else {
 				endInfo.layerCount = 0;
 				endInfo.layers = nullptr;
 			}
@@ -1529,7 +1549,8 @@ namespace nkentseu {
 			return XR_SUCCEEDED(mOxr->endFrame(mOxr->session, &endInfo));
 		}
 
-		bool NkXrOpenXRBackend::LocateViews(NkXrSpaceType space, NkXrTime displayTime, NkXrView outViews[NK_XR_EYE_COUNT]) {
+		bool NkXrOpenXRBackend::LocateViews(NkXrSpaceType space, NkXrTime displayTime,
+											NkXrView outViews[NK_XR_EYE_COUNT]) {
 			if (mOxr == nullptr || mOxr->session == XR_NULL_HANDLE || mOxr->locateViews == nullptr) {
 				return false;
 			}
@@ -1566,8 +1587,8 @@ namespace nkentseu {
 				// Conventions IDENTIQUES (main droite, -Z avant, radians
 				// signés) : copie directe, aucune transformation — c'est le
 				// dividende de l'étage 0.
-				outViews[eye].position = NkVec3f(views[eye].pose.position.x, views[eye].pose.position.y,
-												 views[eye].pose.position.z);
+				outViews[eye].position =
+					NkVec3f(views[eye].pose.position.x, views[eye].pose.position.y, views[eye].pose.position.z);
 				outViews[eye].orientation = NkQuatf(views[eye].pose.orientation.x, views[eye].pose.orientation.y,
 													views[eye].pose.orientation.z, views[eye].pose.orientation.w);
 				outViews[eye].fov.angleLeft = views[eye].fov.angleLeft;
@@ -1653,13 +1674,23 @@ namespace nkentseu {
 				// l'app, libre, part dans le localisé — unique par l'index.
 				nkentseu::NkSnprintf(actionInfo.actionName, XR_MAX_ACTION_NAME_SIZE, "action_%u", i);
 				nkentseu::NkSnprintf(actionInfo.localizedActionName, XR_MAX_LOCALIZED_ACTION_NAME_SIZE, "%u %s", i,
-						 (desc.name != nullptr && desc.name[0] != '\0') ? desc.name : "action");
+									 (desc.name != nullptr && desc.name[0] != '\0') ? desc.name : "action");
 				switch (desc.type) {
-					case NkXrActionType::NK_XrActionType_Bool: actionInfo.actionType = XR_ACTION_TYPE_BOOLEAN_INPUT; break;
-					case NkXrActionType::NK_XrActionType_Float: actionInfo.actionType = XR_ACTION_TYPE_FLOAT_INPUT; break;
-					case NkXrActionType::NK_XrActionType_Vec2: actionInfo.actionType = XR_ACTION_TYPE_VECTOR2F_INPUT; break;
-					case NkXrActionType::NK_XrActionType_Pose: actionInfo.actionType = XR_ACTION_TYPE_POSE_INPUT; break;
-					case NkXrActionType::NK_XrActionType_Haptic: actionInfo.actionType = XR_ACTION_TYPE_VIBRATION_OUTPUT; break;
+					case NkXrActionType::NK_XrActionType_Bool:
+						actionInfo.actionType = XR_ACTION_TYPE_BOOLEAN_INPUT;
+						break;
+					case NkXrActionType::NK_XrActionType_Float:
+						actionInfo.actionType = XR_ACTION_TYPE_FLOAT_INPUT;
+						break;
+					case NkXrActionType::NK_XrActionType_Vec2:
+						actionInfo.actionType = XR_ACTION_TYPE_VECTOR2F_INPUT;
+						break;
+					case NkXrActionType::NK_XrActionType_Pose:
+						actionInfo.actionType = XR_ACTION_TYPE_POSE_INPUT;
+						break;
+					case NkXrActionType::NK_XrActionType_Haptic:
+						actionInfo.actionType = XR_ACTION_TYPE_VIBRATION_OUTPUT;
+						break;
 				}
 
 				if (XR_FAILED(mOxr->createAction(mOxr->actionSet, &actionInfo, &mOxr->actionHandles[i]))) {
@@ -1686,19 +1717,32 @@ namespace nkentseu {
 
 			auto TouchBinding = [](NkXrActionUsage usage) -> const char * {
 				switch (usage) {
-					case NkXrActionUsage::NK_XrActionUsage_Select: return "/user/hand/right/input/trigger/value";
-					case NkXrActionUsage::NK_XrActionUsage_Grab: return "/user/hand/right/input/squeeze/value";
-					case NkXrActionUsage::NK_XrActionUsage_Menu: return "/user/hand/left/input/menu/click";
-					case NkXrActionUsage::NK_XrActionUsage_Move: return "/user/hand/left/input/thumbstick";
-					case NkXrActionUsage::NK_XrActionUsage_Aim_Pose: return "/user/hand/right/input/aim/pose";
-					case NkXrActionUsage::NK_XrActionUsage_Grip_Pose: return "/user/hand/right/input/grip/pose";
-					case NkXrActionUsage::NK_XrActionUsage_Haptic: return "/user/hand/right/output/haptic";
-					case NkXrActionUsage::NK_XrActionUsage_Select_Left: return "/user/hand/left/input/trigger/value";
-					case NkXrActionUsage::NK_XrActionUsage_Grab_Left: return "/user/hand/left/input/squeeze/value";
-					case NkXrActionUsage::NK_XrActionUsage_Aim_Pose_Left: return "/user/hand/left/input/aim/pose";
-					case NkXrActionUsage::NK_XrActionUsage_Grip_Pose_Left: return "/user/hand/left/input/grip/pose";
-					case NkXrActionUsage::NK_XrActionUsage_Haptic_Left: return "/user/hand/left/output/haptic";
-					case NkXrActionUsage::NK_XrActionUsage_Move_Right: return "/user/hand/right/input/thumbstick";
+					case NkXrActionUsage::NK_XrActionUsage_Select:
+						return "/user/hand/right/input/trigger/value";
+					case NkXrActionUsage::NK_XrActionUsage_Grab:
+						return "/user/hand/right/input/squeeze/value";
+					case NkXrActionUsage::NK_XrActionUsage_Menu:
+						return "/user/hand/left/input/menu/click";
+					case NkXrActionUsage::NK_XrActionUsage_Move:
+						return "/user/hand/left/input/thumbstick";
+					case NkXrActionUsage::NK_XrActionUsage_Aim_Pose:
+						return "/user/hand/right/input/aim/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Grip_Pose:
+						return "/user/hand/right/input/grip/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Haptic:
+						return "/user/hand/right/output/haptic";
+					case NkXrActionUsage::NK_XrActionUsage_Select_Left:
+						return "/user/hand/left/input/trigger/value";
+					case NkXrActionUsage::NK_XrActionUsage_Grab_Left:
+						return "/user/hand/left/input/squeeze/value";
+					case NkXrActionUsage::NK_XrActionUsage_Aim_Pose_Left:
+						return "/user/hand/left/input/aim/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Grip_Pose_Left:
+						return "/user/hand/left/input/grip/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Haptic_Left:
+						return "/user/hand/left/output/haptic";
+					case NkXrActionUsage::NK_XrActionUsage_Move_Right:
+						return "/user/hand/right/input/thumbstick";
 				}
 
 				return nullptr;
@@ -1706,21 +1750,31 @@ namespace nkentseu {
 
 			auto SimpleBinding = [](NkXrActionUsage usage) -> const char * {
 				switch (usage) {
-					case NkXrActionUsage::NK_XrActionUsage_Select: return "/user/hand/right/input/select/click";
-					case NkXrActionUsage::NK_XrActionUsage_Menu: return "/user/hand/left/input/menu/click";
-					case NkXrActionUsage::NK_XrActionUsage_Aim_Pose: return "/user/hand/right/input/aim/pose";
-					case NkXrActionUsage::NK_XrActionUsage_Grip_Pose: return "/user/hand/right/input/grip/pose";
-					case NkXrActionUsage::NK_XrActionUsage_Haptic: return "/user/hand/right/output/haptic";
-					case NkXrActionUsage::NK_XrActionUsage_Select_Left: return "/user/hand/left/input/select/click";
-					case NkXrActionUsage::NK_XrActionUsage_Aim_Pose_Left: return "/user/hand/left/input/aim/pose";
-					case NkXrActionUsage::NK_XrActionUsage_Grip_Pose_Left: return "/user/hand/left/input/grip/pose";
-					case NkXrActionUsage::NK_XrActionUsage_Haptic_Left: return "/user/hand/left/output/haptic";
-					default: return nullptr; // pas de stick/squeeze sur le profil simple
+					case NkXrActionUsage::NK_XrActionUsage_Select:
+						return "/user/hand/right/input/select/click";
+					case NkXrActionUsage::NK_XrActionUsage_Menu:
+						return "/user/hand/left/input/menu/click";
+					case NkXrActionUsage::NK_XrActionUsage_Aim_Pose:
+						return "/user/hand/right/input/aim/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Grip_Pose:
+						return "/user/hand/right/input/grip/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Haptic:
+						return "/user/hand/right/output/haptic";
+					case NkXrActionUsage::NK_XrActionUsage_Select_Left:
+						return "/user/hand/left/input/select/click";
+					case NkXrActionUsage::NK_XrActionUsage_Aim_Pose_Left:
+						return "/user/hand/left/input/aim/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Grip_Pose_Left:
+						return "/user/hand/left/input/grip/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Haptic_Left:
+						return "/user/hand/left/output/haptic";
+					default:
+						return nullptr; // pas de stick/squeeze sur le profil simple
 				}
 			};
 
-			const char *profiles[2] = { "/interaction_profiles/oculus/touch_controller",
-										"/interaction_profiles/khr/simple_controller" };
+			const char *profiles[2] = {"/interaction_profiles/oculus/touch_controller",
+									   "/interaction_profiles/khr/simple_controller"};
 			for (uint32 p = 0; p < 2u; ++p) {
 				XrActionSuggestedBinding bindings[OxrState::kMaxActions];
 				uint32 bindingCount = 0;
@@ -1729,8 +1783,8 @@ namespace nkentseu {
 						continue;
 					}
 
-					const char *path = (p == 0) ? TouchBinding(mOxr->actionDescs[i].usage)
-												: SimpleBinding(mOxr->actionDescs[i].usage);
+					const char *path =
+						(p == 0) ? TouchBinding(mOxr->actionDescs[i].usage) : SimpleBinding(mOxr->actionDescs[i].usage);
 					if (path == nullptr) {
 						continue;
 					}
@@ -1865,7 +1919,8 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool NkXrOpenXRBackend::LocateActionPose(NkXrActionHandle handle, NkXrSpaceType space, NkXrTime time, NkXrPose &outPose) {
+		bool NkXrOpenXRBackend::LocateActionPose(NkXrActionHandle handle, NkXrSpaceType space, NkXrTime time,
+												 NkXrPose &outPose) {
 			if (mOxr == nullptr || handle == NK_XR_ACTION_INVALID || handle > mOxr->actionCount ||
 				mOxr->locateSpace == nullptr) {
 				return false;
@@ -1915,8 +1970,8 @@ namespace nkentseu {
 			hapticInfo.action = mOxr->actionHandles[index];
 			XrHapticVibration vibration{};
 			vibration.type = XR_TYPE_HAPTIC_VIBRATION;
-			vibration.duration = (durationSeconds <= 0.f) ? XR_MIN_HAPTIC_DURATION
-														  : XrDuration(float64(durationSeconds) * 1e9);
+			vibration.duration =
+				(durationSeconds <= 0.f) ? XR_MIN_HAPTIC_DURATION : XrDuration(float64(durationSeconds) * 1e9);
 			vibration.frequency = (frequencyHz <= 0.f) ? XR_FREQUENCY_UNSPECIFIED : frequencyHz;
 			vibration.amplitude = math::NkClamp(amplitude, 0.f, 1.f);
 			return XR_SUCCEEDED(mOxr->applyHapticFeedback(mOxr->session, &hapticInfo,
@@ -1960,8 +2015,8 @@ namespace nkentseu {
 			}
 
 			outHand.active = true;
-			const uint32 count = (locations.jointCount < NK_XR_HAND_JOINT_COUNT) ? locations.jointCount
-																				: NK_XR_HAND_JOINT_COUNT;
+			const uint32 count =
+				(locations.jointCount < NK_XR_HAND_JOINT_COUNT) ? locations.jointCount : NK_XR_HAND_JOINT_COUNT;
 			for (uint32 j = 0; j < count; ++j) {
 				const XrHandJointLocationEXT &loc = jointLocations[j];
 				const bool valid = (loc.locationFlags & XR_SPACE_LOCATION_ORIENTATION_VALID_BIT) != 0 &&
@@ -1973,7 +2028,7 @@ namespace nkentseu {
 
 				outHand.joints[j].position = NkVec3f(loc.pose.position.x, loc.pose.position.y, loc.pose.position.z);
 				outHand.joints[j].orientation = NkQuatf(loc.pose.orientation.x, loc.pose.orientation.y,
-													   loc.pose.orientation.z, loc.pose.orientation.w);
+														loc.pose.orientation.z, loc.pose.orientation.w);
 				outHand.joints[j].radius = loc.radius;
 			}
 
@@ -2011,11 +2066,11 @@ namespace nkentseu {
 			};
 
 			const Counter counters[] = {
-				{ "/perfmetrics_meta/app/cpu_frametime", &outMetrics.appCpuMs },
-				{ "/perfmetrics_meta/app/gpu_frametime", &outMetrics.appGpuMs },
-				{ "/perfmetrics_meta/compositor/cpu_frametime", &outMetrics.compositorCpuMs },
-				{ "/perfmetrics_meta/compositor/gpu_frametime", &outMetrics.compositorGpuMs },
-				{ "/perfmetrics_meta/app/motion_to_photon_latency", &outMetrics.appMotionToPhotonMs },
+				{"/perfmetrics_meta/app/cpu_frametime", &outMetrics.appCpuMs},
+				{"/perfmetrics_meta/app/gpu_frametime", &outMetrics.appGpuMs},
+				{"/perfmetrics_meta/compositor/cpu_frametime", &outMetrics.compositorCpuMs},
+				{"/perfmetrics_meta/compositor/gpu_frametime", &outMetrics.compositorGpuMs},
+				{"/perfmetrics_meta/app/motion_to_photon_latency", &outMetrics.appMotionToPhotonMs},
 			};
 
 			for (const Counter &counter : counters) {
@@ -2038,8 +2093,8 @@ namespace nkentseu {
 
 			{
 				XrPath path = XR_NULL_PATH;
-				if (XR_SUCCEEDED(mOxr->stringToPath(mOxr->instance, "/perfmetrics_meta/compositor/stale_frame_count",
-													&path))) {
+				if (XR_SUCCEEDED(
+						mOxr->stringToPath(mOxr->instance, "/perfmetrics_meta/compositor/stale_frame_count", &path))) {
 					XrPerformanceMetricsCounterMETA value{};
 					value.type = XR_TYPE_PERFORMANCE_METRICS_COUNTER_META;
 					if (XR_SUCCEEDED(mOxr->queryPerfCounter(mOxr->session, path, &value)) &&
@@ -2105,9 +2160,8 @@ namespace nkentseu {
 			// redemande — le protocole d'énumération d'OpenXR.
 			XrVisibilityMaskKHR mask{};
 			mask.type = XR_TYPE_VISIBILITY_MASK_KHR;
-			if (XR_FAILED(mOxr->getVisibilityMask(mOxr->session, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO,
-												  uint32(eye), XR_VISIBILITY_MASK_TYPE_HIDDEN_TRIANGLE_MESH_KHR,
-												  &mask))) {
+			if (XR_FAILED(mOxr->getVisibilityMask(mOxr->session, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, uint32(eye),
+												  XR_VISIBILITY_MASK_TYPE_HIDDEN_TRIANGLE_MESH_KHR, &mask))) {
 				return false;
 			}
 
@@ -2127,9 +2181,8 @@ namespace nkentseu {
 			// sommets à chaque interrogation.
 			mask.vertices = reinterpret_cast<XrVector2f *>(&outMask.vertices[0]);
 			mask.indices = &outMask.indices[0];
-			if (XR_FAILED(mOxr->getVisibilityMask(mOxr->session, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO,
-												  uint32(eye), XR_VISIBILITY_MASK_TYPE_HIDDEN_TRIANGLE_MESH_KHR,
-												  &mask))) {
+			if (XR_FAILED(mOxr->getVisibilityMask(mOxr->session, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, uint32(eye),
+												  XR_VISIBILITY_MASK_TYPE_HIDDEN_TRIANGLE_MESH_KHR, &mask))) {
 				outMask.vertices.Clear();
 				outMask.indices.Clear();
 				return false;
@@ -2230,7 +2283,8 @@ namespace nkentseu {
 			return false;
 		}
 
-		bool NkXrOpenXRBackend::LocateViews(NkXrSpaceType space, NkXrTime displayTime, NkXrView outViews[NK_XR_EYE_COUNT]) {
+		bool NkXrOpenXRBackend::LocateViews(NkXrSpaceType space, NkXrTime displayTime,
+											NkXrView outViews[NK_XR_EYE_COUNT]) {
 			(void)space;
 			(void)displayTime;
 			(void)outViews;
@@ -2276,7 +2330,8 @@ namespace nkentseu {
 			return false;
 		}
 
-		bool NkXrOpenXRBackend::LocateActionPose(NkXrActionHandle handle, NkXrSpaceType space, NkXrTime time, NkXrPose &outPose) {
+		bool NkXrOpenXRBackend::LocateActionPose(NkXrActionHandle handle, NkXrSpaceType space, NkXrTime time,
+												 NkXrPose &outPose) {
 			(void)handle;
 			(void)space;
 			(void)time;

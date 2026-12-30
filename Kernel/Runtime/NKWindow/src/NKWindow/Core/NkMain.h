@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKMAIN_H__
+#define __NKENTSEU_NKWINDOW_NKMAIN_H__
 
 // =============================================================================
 // NkMain.h
@@ -79,3 +84,5 @@
 #else
 #include "NKWindow/EntryPoints/NkNoob.h"
 #endif
+
+#endif // __NKENTSEU_NKWINDOW_NKMAIN_H__

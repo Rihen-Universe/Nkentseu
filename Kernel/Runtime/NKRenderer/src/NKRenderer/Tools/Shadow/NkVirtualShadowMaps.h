@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKVIRTUALSHADOWMAPS_H__
+#define __NKENTSEU_NKRENDERER_NKVIRTUALSHADOWMAPS_H__
 /**
  * @file NkVirtualShadowMaps.h
  * @brief Les ombres de plusieurs lumières dans un seul système (cascades directionnelles, spots, points),
@@ -328,7 +333,8 @@ namespace nkentseu {
 				void AllocSlotsPoint(const NkLightDesc &light, uint32 lightIdx);
 				// (22/12/2026) une lumiere (le corps de l'ancienne boucle), et le partage de l'atlas plein par priorite
 				void AllocSlotsOne(const NkCamera3D &mainCam, const NkVector<NkLightDesc> &lights, uint32 i);
-				void AllocSlotsParPriorite(const NkCamera3D &mainCam, const NkVector<NkLightDesc> &lights, uint32 numLights);
+				void AllocSlotsParPriorite(const NkCamera3D &mainCam, const NkVector<NkLightDesc> &lights,
+										   uint32 numLights);
 
 				// Helper : calcule splits CSM log+uniform blend.
 				void ComputeCascadeSplits(float32 nearP, float32 farP, float32 lambda, uint32 numCascades,
@@ -419,3 +425,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKVIRTUALSHADOWMAPS_H__

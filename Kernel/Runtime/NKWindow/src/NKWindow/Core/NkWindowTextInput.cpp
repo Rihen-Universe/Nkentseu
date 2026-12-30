@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkWindowTextInput.cpp
 // =============================================================================
@@ -11,8 +12,9 @@
 //   - Ailleurs : un REFUS NOMME, une seule fois, et jamais un silence. Ce que
 //     chaque dorsal devrait appeler est ecrit dans le refus lui-meme.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKWindow/Core/NkWindow.h"
@@ -72,12 +74,12 @@ namespace nkentseu {
 	//   X11     : XIM (XNPreeditAttributes, XNSpotLocation)
 	void NkWindow::SetTextInputArea(int32 /*x*/, int32 /*y*/, int32 /*width*/, int32 /*height*/) {
 		NkWindowRefuseMethod("SetTextInputArea", "ce dorsal",
-							   "La zone de saisie de l'IME n'est implementee que sur Win32 (IMM32).");
+							 "La zone de saisie de l'IME n'est implementee que sur Win32 (IMM32).");
 	}
 
 	void NkWindow::SetImeInlineComposition(bool /*inlineComposition*/) {
 		NkWindowRefuseMethod("SetImeInlineComposition", "ce dorsal",
-							   "La composition IME n'est remontee que sur Win32 (IMM32).");
+							 "La composition IME n'est remontee que sur Win32 (IMM32).");
 	}
 
 	bool NkWindow::GetImeInlineComposition() const {

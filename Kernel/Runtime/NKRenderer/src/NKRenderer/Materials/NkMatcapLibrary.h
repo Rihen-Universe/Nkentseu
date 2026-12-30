@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMATCAPLIBRARY_H__
+#define __NKENTSEU_NKRENDERER_NKMATCAPLIBRARY_H__
 /**
  * @file NkMatcapLibrary.h
  * @brief La bibliothèque de 30 matcaps (images de boule éclairée lues par la normale en espace vue), produites
@@ -46,11 +51,11 @@ namespace nkentseu {
 
 		class NkMatcapLibrary {
 			public:
-				static const int32 kCount = 34;	   // 30 facon Blender + 4 HISTORIQUES (voir .cpp)
-				static const uint32 kTile = 128;   // cote d'une tuile, en pixels
-				static const uint32 kPad = 4;	   // marge anti-bavure, en pixels
-				static const uint32 kCols = 6;	   // colonnes de l'atlas
-				static const uint32 kRows = 6;	   // lignes de l'atlas (kCols*kRows >= kCount)
+				static const int32 kCount = 34;	 // 30 facon Blender + 4 HISTORIQUES (voir .cpp)
+				static const uint32 kTile = 128; // cote d'une tuile, en pixels
+				static const uint32 kPad = 4;	 // marge anti-bavure, en pixels
+				static const uint32 kCols = 6;	 // colonnes de l'atlas
+				static const uint32 kRows = 6;	 // lignes de l'atlas (kCols*kRows >= kCount)
 				static const uint32 kAtlasW = kCols * kTile;
 				static const uint32 kAtlasH = kRows * kTile;
 
@@ -78,3 +83,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMATCAPLIBRARY_H__

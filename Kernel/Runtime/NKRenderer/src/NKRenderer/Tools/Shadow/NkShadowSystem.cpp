@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkShadowSystem.cpp  — NKRenderer v5.0
 //
@@ -390,8 +392,10 @@ namespace nkentseu {
 			// attend SHADER_READ_ONLY_OPTIMAL. Pattern equivalent dans Base03
 			// (NkRHIDemoFullImage.cpp ~1556-1564).
 			if (mAtlasRhi.IsValid()) {
-				cmd->TextureBarrier(mAtlasRhi, NkResourceState::NK_ResourceState_Depth_Write, NkResourceState::NK_ResourceState_Shader_Read,
-									NkPipelineStage::NK_PipelineStage_Late_Fragment, NkPipelineStage::NK_PipelineStage_Fragment_Shader);
+				cmd->TextureBarrier(mAtlasRhi, NkResourceState::NK_ResourceState_Depth_Write,
+									NkResourceState::NK_ResourceState_Shader_Read,
+									NkPipelineStage::NK_PipelineStage_Late_Fragment,
+									NkPipelineStage::NK_PipelineStage_Fragment_Shader);
 			}
 		}
 

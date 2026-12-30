@@ -1,10 +1,15 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkWin32DropTarget.h
  * @brief Cible de glisser-déposer OLE (IDropTarget) pour Win32 : fichiers et texte.
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKWIN32DROPTARGET_H__
+#define __NKENTSEU_NKWINDOW_NKWIN32DROPTARGET_H__
 
 // =============================================================================
 // NkWin32DropTarget.h
@@ -167,21 +172,25 @@ namespace nkentseu {
 			// IDropTarget
 			// =====================================================================
 
-			// (05/11) L'EFFET D'UN DEPOT DE FICHIERS : Ctrl = copier ; Maj = deplacer ; sinon, une source NKCode (le format prive
-			// « NKCode.FichiersInterne ») DEPLACE (glisser d'une instance a l'autre = deplacer) et toute autre source COPIE
-			// (l'Explorateur Windows : VS Code copie aussi). Toujours borne par ce que la source autorise.
+			// (05/11) L'EFFET D'UN DEPOT DE FICHIERS : Ctrl = copier ; Maj = deplacer ; sinon, une source NKCode (le
+			// format prive « NKCode.FichiersInterne ») DEPLACE (glisser d'une instance a l'autre = deplacer) et toute
+			// autre source COPIE (l'Explorateur Windows : VS Code copie aussi). Toujours borne par ce que la source
+			// autorise.
 			/**
 			 * @fn FormatNk
-			 * @brief Le format de presse-papiers privé « NKCode.FichiersInterne », enregistré une seule fois, qui marque une source NKCode.
+			 * @brief Le format de presse-papiers privé « NKCode.FichiersInterne », enregistré une seule fois, qui
+			 * marque une source NKCode.
 			 * @return L'identifiant du format enregistré.
 			 */
 			static UINT FormatNk() {
 				static UINT f = RegisterClipboardFormatW(L"NKCode.FichiersInterne");
 				return f;
 			}
+
 			/**
 			 * @fn FileEffect
-			 * @brief L'effet d'un dépôt de fichiers : Ctrl copie, Maj déplace, une source NKCode déplace, toute autre copie ; toujours borné par ce que la source autorise.
+			 * @brief L'effet d'un dépôt de fichiers : Ctrl copie, Maj déplace, une source NKCode déplace, toute autre
+			 * copie ; toujours borné par ce que la source autorise.
 			 * @param pData L'objet de données déposé (nul accepté : alors rien ne marque une source NKCode).
 			 * @param keys L'état des touches et boutons (MK_CONTROL, MK_SHIFT).
 			 * @param allowed Les effets que la source autorise (DROPEFFECT_*).
@@ -196,7 +205,9 @@ namespace nkentseu {
 				else if ((keys & MK_SHIFT) || deNk)
 					e = DROPEFFECT_MOVE;
 				if (!(allowed & e))
-					e = (allowed & DROPEFFECT_COPY) ? DROPEFFECT_COPY : (allowed & DROPEFFECT_MOVE) ? DROPEFFECT_MOVE : DROPEFFECT_NONE;
+					e = (allowed & DROPEFFECT_COPY)	  ? DROPEFFECT_COPY
+						: (allowed & DROPEFFECT_MOVE) ? DROPEFFECT_MOVE
+													  : DROPEFFECT_NONE;
 				return e;
 			}
 
@@ -226,8 +237,8 @@ namespace nkentseu {
 			}
 
 			HRESULT STDMETHODCALLTYPE DragOver(DWORD grfKeyState, POINTL /*pt*/, DWORD *pdwEffect) override {
-				*pdwEffect = (mData && CountFiles(mData) > 0) ? FileEffect(mData, grfKeyState, *pdwEffect)
-																	  : DROPEFFECT_COPY;
+				*pdwEffect =
+					(mData && CountFiles(mData) > 0) ? FileEffect(mData, grfKeyState, *pdwEffect) : DROPEFFECT_COPY;
 				return S_OK;
 			}
 
@@ -365,3 +376,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_WINDOWS && !NKENTSEU_PLATFORM_UWP && !NKENTSEU_PLATFORM_XBOX
+
+#endif // __NKENTSEU_NKWINDOW_NKWIN32DROPTARGET_H__

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -18,6 +21,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKMEDIA_NKHEVCDECODER_H__
+#define __NKENTSEU_NKMEDIA_NKHEVCDECODER_H__
+
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 
@@ -31,10 +37,10 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkHevcNal {
-				usize offset = 0;	 // position de l'octet d'en-tête NAL (2 octets) dans le buffer
-				usize size = 0;		 // taille (en-tête + RBSP, hors start code)
-				int32 type = 0;		 // nal_unit_type (32=VPS, 33=SPS, 34=PPS, 19/20=IDR, 21=CRA, …)
-				int32 layerId = 0;	 // nuh_layer_id (0 = couche de base)
+				usize offset = 0;	  // position de l'octet d'en-tête NAL (2 octets) dans le buffer
+				usize size = 0;		  // taille (en-tête + RBSP, hors start code)
+				int32 type = 0;		  // nal_unit_type (32=VPS, 33=SPS, 34=PPS, 19/20=IDR, 21=CRA, …)
+				int32 layerId = 0;	  // nuh_layer_id (0 = couche de base)
 				int32 temporalId = 0; // nuh_temporal_id_plus1 - 1
 		};
 
@@ -127,7 +133,7 @@ namespace nkentseu {
 				// chroma (§7.4.3.2.1 : ×SubWidthC/SubHeightC pour convertir en pixels luma).
 				bool conformanceWindow = false;
 				int32 confWinLeft = 0, confWinRight = 0, confWinTop = 0, confWinBottom = 0;
-				int32 bitDepthLuma = 8;   // bit_depth_luma_minus8 + 8
+				int32 bitDepthLuma = 8;	  // bit_depth_luma_minus8 + 8
 				int32 bitDepthChroma = 8; // bit_depth_chroma_minus8 + 8
 				int32 log2MaxPocLsb = 4;  // log2_max_pic_order_cnt_lsb_minus4 + 4
 				// Taille des CTU (arbre de codage) — nécessaire pour dériver PicSizeInCtbsY,
@@ -145,11 +151,11 @@ namespace nkentseu {
 				bool pcmEnabled = false;
 				// PCM (I_PCM, §7.3.8.5/8.4.4.1) — profondeurs des échantillons bruts et
 				// bornes de taille de bloc PCM (en log2 luma). Valides si pcmEnabled.
-				int32 pcmBitDepthLuma = 8;			 // pcm_sample_bit_depth_luma_minus1 + 1
-				int32 pcmBitDepthChroma = 8;		 // pcm_sample_bit_depth_chroma_minus1 + 1
-				int32 log2MinPcmCbSize = 3;			 // log2_min_pcm_luma_..._minus3 + 3
-				int32 log2MaxPcmCbSize = 3;			 // + log2_diff_max_min_pcm_...
-				bool pcmLoopFilterDisabled = false;	 // pcm_loop_filter_disabled_flag
+				int32 pcmBitDepthLuma = 8;			// pcm_sample_bit_depth_luma_minus1 + 1
+				int32 pcmBitDepthChroma = 8;		// pcm_sample_bit_depth_chroma_minus1 + 1
+				int32 log2MinPcmCbSize = 3;			// log2_min_pcm_luma_..._minus3 + 3
+				int32 log2MaxPcmCbSize = 3;			// + log2_diff_max_min_pcm_...
+				bool pcmLoopFilterDisabled = false; // pcm_loop_filter_disabled_flag
 				// Jeux de RPS candidats signalés dans le SPS (une slice les référence par index,
 				// ou signale le sien inline — x265 par défaut : num=0, RPS inline par slice).
 				int32 numShortTermRefPicSets = 0; // <= 64
@@ -255,12 +261,12 @@ namespace nkentseu {
 				bool constrainedIntraPred = false;
 				bool transformSkipEnabled = false;
 				bool cuQpDeltaEnabled = false;
-				int32 diffCuQpDeltaDepth = 0;			  // taille des groupes de quantification
+				int32 diffCuQpDeltaDepth = 0;				// taille des groupes de quantification
 				int32 ppsCbQpOffset = 0, ppsCrQpOffset = 0; // offsets QP chroma (déquant)
-				bool transquantBypassEnabled = false;	  // gate de cu_transquant_bypass_flag
-				bool sliceChromaQpOffsetsPresent = false; // gate de slice_cb/cr_qp_offset
-				bool weightedPred = false;	 // weighted_pred_flag (P) — gate de pred_weight_table
-				bool weightedBipred = false; // weighted_bipred_flag (B)
+				bool transquantBypassEnabled = false;		// gate de cu_transquant_bypass_flag
+				bool sliceChromaQpOffsetsPresent = false;	// gate de slice_cb/cr_qp_offset
+				bool weightedPred = false;					// weighted_pred_flag (P) — gate de pred_weight_table
+				bool weightedBipred = false;				// weighted_bipred_flag (B)
 				bool tilesEnabled = false;
 				bool entropyCodingSyncEnabled = false;
 				int32 numTileColumnsMinus1 = 0, numTileRowsMinus1 = 0;
@@ -297,7 +303,7 @@ namespace nkentseu {
 				int32 chromaW = 0, chromaH = 0;
 				int32 cropW = 0, cropH = 0;
 				int32 bitDepth = 8;
-				int32 poc = 0;			// PicOrderCntVal (§8.3.1) — ordre d'AFFICHAGE, pas décodage
+				int32 poc = 0;			 // PicOrderCntVal (§8.3.1) — ordre d'AFFICHAGE, pas décodage
 				bool isReference = true; // faux pour TRAIL_N/TSA_N/STSA_N/RADL_N/RASL_N (non gardées au DPB)
 
 				// ---- Champ de MV persistant (brique 12, §8.5.3.2.8/9) — par bloc 4x4,
@@ -346,11 +352,11 @@ namespace nkentseu {
 		 */
 		struct NkHevcSliceDataStats {
 				int32 ctusParsed = 0;
-				int32 rows = 0;			  // rangées de CTU (WPP : doit valoir numEntryPointOffsets+1)
-				int32 cuCount = 0;		  // CU feuilles parsées
-				int32 tuCount = 0;		  // blocs de résidus décodés (residual_coding)
-				nk_int64 nonZeroCoeffs = 0; // coefficients non nuls décodés
-				int32 qpDeltaCount = 0;	  // cu_qp_delta_abs lus
+				int32 rows = 0;				  // rangées de CTU (WPP : doit valoir numEntryPointOffsets+1)
+				int32 cuCount = 0;			  // CU feuilles parsées
+				int32 tuCount = 0;			  // blocs de résidus décodés (residual_coding)
+				nk_int64 nonZeroCoeffs = 0;	  // coefficients non nuls décodés
+				int32 qpDeltaCount = 0;		  // cu_qp_delta_abs lus
 				int32 maxSubsetDeviation = 0; // écart max (octets) fin de rangée vs entry point
 		};
 
@@ -403,8 +409,7 @@ namespace nkentseu {
 				 * @param outPtl Le profil, le palier et le niveau.
 				 * @return false si nal est nul, si size < 4, si la NAL n'est pas un VPS ou si le RBSP est trop court.
 				 */
-				static bool ParseVps(const uint8 *nal, usize size, int32 &outVpsId,
-									 NkHevcProfileTierLevel &outPtl);
+				static bool ParseVps(const uint8 *nal, usize size, int32 &outVpsId, NkHevcProfileTierLevel &outPtl);
 
 				// Parse un SPS (§7.3.2.2) : dimensions/profil/niveau/chroma/profondeur de
 				// bits + taille des CTU (log2MinCbSizeY/log2DiffMaxMinCbSizeY, nécessaire
@@ -418,8 +423,8 @@ namespace nkentseu {
 				 * @param size Sa taille en octets.
 				 * @param out Le SPS lu (remis à son état par défaut au départ).
 				 * @return out.valid : false si la NAL n'est pas un SPS, si elle est trop courte, si elle porte
-				 *         scaling_list_data, plus de 64 jeux de références ou un jeu illisible, ou si la taille de l'image
-				 *         est nulle.
+				 *         scaling_list_data, plus de 64 jeux de références ou un jeu illisible, ou si la taille de
+				 * l'image est nulle.
 				 * @note Le commentaire ci-dessus est en partie périmé au 24/12/2026 : PCM et les jeux de références
 				 *       court terme sont lus ; vui_parameters et sps_extension ne le sont pas.
 				 */
@@ -460,8 +465,8 @@ namespace nkentseu {
 				 *         sortent de leurs bornes, si ref_pic_lists_modification est présent, ou si l'alignement final
 				 *         est faux.
 				 */
-				static bool ParseSliceHeader(const uint8 *nal, usize size, const NkHevcSps &sps,
-											 const NkHevcPps &pps, NkHevcSliceHeader &out);
+				static bool ParseSliceHeader(const uint8 *nal, usize size, const NkHevcSps &sps, const NkHevcPps &pps,
+											 NkHevcSliceHeader &out);
 
 				// Brique 5 : parse la TOTALITÉ de slice_segment_data() d'une slice INTRA (I)
 				// au-dessus du CABAC — sao(), coding_quadtree (CTU→CU), modes intra (MPM),
@@ -483,10 +488,10 @@ namespace nkentseu {
 				 * @param sh L'en-tête de slice.
 				 * @param out Les statistiques de lecture (remises à zéro au départ).
 				 * @return false si un paramètre est invalide, si la slice n'est pas la première et seule de l'image, si
-				 *         le format n'est pas 4:2:0, si pcm_loop_filter_disabled vaut 1, ou si le flux ne se consomme pas
-				 *         exactement (nombre de CTU, terminaisons, rangées).
-				 * @note Le commentaire ci-dessus annonce un refus des slices P et B ; sans image, le code ne vérifie pas
-				 *       le type de slice à l'entrée.
+				 *         le format n'est pas 4:2:0, si pcm_loop_filter_disabled vaut 1, ou si le flux ne se consomme
+				 * pas exactement (nombre de CTU, terminaisons, rangées).
+				 * @note Le commentaire ci-dessus annonce un refus des slices P et B ; sans image, le code ne vérifie
+				 * pas le type de slice à l'entrée.
 				 */
 				static bool ParseSliceDataIntra(const uint8 *nal, usize size, const NkHevcSps &sps,
 												const NkHevcPps &pps, const NkHevcSliceHeader &sh,
@@ -516,9 +521,9 @@ namespace nkentseu {
 				 * @note « Les filtres en brique suivante » (commentaire ci-dessus) est périmé au 24/12/2026 : le
 				 *       déblocage et SAO sont appliqués aux slices I, P et B.
 				 */
-				static bool DecodeSliceIntra(const uint8 *nal, usize size, const NkHevcSps &sps,
-											 const NkHevcPps &pps, const NkHevcSliceHeader &sh,
-											 NkHevcFrame &frame, NkHevcSliceDataStats &out);
+				static bool DecodeSliceIntra(const uint8 *nal, usize size, const NkHevcSps &sps, const NkHevcPps &pps,
+											 const NkHevcSliceHeader &sh, NkHevcFrame &frame,
+											 NkHevcSliceDataStats &out);
 
 				// ✅ BRIQUES 11+12+13 VALIDÉES (2026-07-26) — chaînage P-sur-P COMPLET,
 				// **4/4 flux de test BIT-EXACTS bout-en-bout** (51 trames P chaînées).
@@ -577,10 +582,9 @@ namespace nkentseu {
 				 * @param out Les statistiques de lecture.
 				 * @return false dans les cas de ParseSliceDataIntra, ou si refsL0 est nul ou trop court.
 				 */
-				static bool DecodeSliceP(const uint8 *nal, usize size, const NkHevcSps &sps,
-										const NkHevcPps &pps, const NkHevcSliceHeader &sh,
-										const NkHevcFrame *const *refsL0, int32 numRefsL0,
-										NkHevcFrame &frame, NkHevcSliceDataStats &out);
+				static bool DecodeSliceP(const uint8 *nal, usize size, const NkHevcSps &sps, const NkHevcPps &pps,
+										 const NkHevcSliceHeader &sh, const NkHevcFrame *const *refsL0, int32 numRefsL0,
+										 NkHevcFrame &frame, NkHevcSliceDataStats &out);
 
 				// Brique B : DÉCODE une slice B (bi-prédiction) en pixels — RefPicList0 ET
 				// RefPicList1 résolues par l'appelant (chaque `.poc` renseigné, ainsi que
@@ -608,11 +612,10 @@ namespace nkentseu {
 				 * @param out Les statistiques de lecture.
 				 * @return false dans les cas de DecodeSliceP, ou si refsL1 est nul ou trop court.
 				 */
-				static bool DecodeSliceB(const uint8 *nal, usize size, const NkHevcSps &sps,
-										const NkHevcPps &pps, const NkHevcSliceHeader &sh,
-										const NkHevcFrame *const *refsL0, int32 numRefsL0,
-										const NkHevcFrame *const *refsL1, int32 numRefsL1,
-										NkHevcFrame &frame, NkHevcSliceDataStats &out);
+				static bool DecodeSliceB(const uint8 *nal, usize size, const NkHevcSps &sps, const NkHevcPps &pps,
+										 const NkHevcSliceHeader &sh, const NkHevcFrame *const *refsL0, int32 numRefsL0,
+										 const NkHevcFrame *const *refsL1, int32 numRefsL1, NkHevcFrame &frame,
+										 NkHevcSliceDataStats &out);
 
 				// Brique 9 : dérive le POC réel (§8.3.1, PicOrderCntVal) — cas SIMPLIFIÉ
 				// mono-couche (TemporalId toujours 0, pas de sous-couches temporelles —
@@ -627,12 +630,11 @@ namespace nkentseu {
 				 * @param picOrderCntLsb Le slice_pic_order_cnt_lsb de la slice.
 				 * @param log2MaxPocLsb log2_max_pic_order_cnt_lsb du SPS.
 				 * @param isIdr true pour une image IDR.
-				 * @param prevPocTid0 Le POC de l'image décodée juste avant (0 au début) ; l'appelant le met à jour après
-				 *        chaque image.
+				 * @param prevPocTid0 Le POC de l'image décodée juste avant (0 au début) ; l'appelant le met à jour
+				 * après chaque image.
 				 * @return 0 pour une IDR ; sinon le POC complet, avec le passage de période de picOrderCntLsb.
 				 */
-				static int32 ComputePoc(int32 picOrderCntLsb, int32 log2MaxPocLsb, bool isIdr,
-										int32 prevPocTid0);
+				static int32 ComputePoc(int32 picOrderCntLsb, int32 log2MaxPocLsb, bool isIdr, int32 prevPocTid0);
 
 				// Brique 9 : construit RefPicList0 (et RefPicList1 si `isB`) en POC, à
 				// partir du RPS déjà résolu de la slice (§8.3.2 PocStCurrBefore/After) et
@@ -650,9 +652,8 @@ namespace nkentseu {
 				 * @param isB true pour construire aussi la liste 1.
 				 * @param out Les listes (remises à zéro au départ ; vides si le jeu n'a aucune référence utilisée).
 				 */
-				static void BuildRefPicLists(const NkHevcShortTermRps &rps, int32 poc,
-											 int32 numRefIdxL0Active, int32 numRefIdxL1Active, bool isB,
-											 NkHevcRefPicLists &out);
+				static void BuildRefPicLists(const NkHevcShortTermRps &rps, int32 poc, int32 numRefIdxL0Active,
+											 int32 numRefIdxL1Active, bool isB, NkHevcRefPicLists &out);
 
 				// ---- Multithreading (SAO / déblocage / WPP wavefront) ----------------
 				// Nombre de threads de décodage : 0 = auto (cœurs logiques), 1 = chemin
@@ -686,3 +687,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKHEVCDECODER_H__

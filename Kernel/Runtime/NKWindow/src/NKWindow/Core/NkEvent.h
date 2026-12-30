@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKEVENT_H__
+#define __NKENTSEU_NKWINDOW_NKEVENT_H__
 
 // =============================================================================
 // NkEvents.h
@@ -48,3 +53,5 @@
 #include "NKEvent/NkEventSystem.h"
 #include "NKEvent/NkGamepadSystem.h"
 #include "NKEvent/NkEventDispatcher.h" // Dispatcheur d'événements (pour callbacks)
+
+#endif // __NKENTSEU_NKWINDOW_NKEVENT_H__

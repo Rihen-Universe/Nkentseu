@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — from-scratch depuis "AV1 Bitstream & Decoding Process Spec".
 // =============================================================================
@@ -15,6 +18,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKAV1SYMBOL_H__
+#define __NKENTSEU_NKMEDIA_NKAV1SYMBOL_H__
 
 #include "NKCore/NkTypes.h"
 
@@ -54,7 +60,9 @@ namespace nkentseu {
 				bool error = false;
 
 				NkAv1BitReader() = default;
-				NkAv1BitReader(const uint8 *d, usize s) : data(d), size(s) {}
+
+				NkAv1BitReader(const uint8 *d, usize s) : data(d), size(s) {
+				}
 
 				// f(n) : n bits non signés, MSB d'abord.
 				/**
@@ -77,12 +85,15 @@ namespace nkentseu {
 					}
 					return v;
 				}
+
 				/**
 				 * @fn Bit
 				 * @brief Lit un bit.
 				 * @return Le bit (0 ou 1).
 				 */
-				int32 Bit() { return (int32)F(1); }
+				int32 Bit() {
+					return (int32)F(1);
+				}
 
 				// su(n) : entier signé — magnitude sur n bits puis complément (§4.10.6).
 				/**
@@ -169,13 +180,18 @@ namespace nkentseu {
 				 * @brief La position courante en octets, arrondie à l'octet supérieur.
 				 * @return (bitPos + 7) / 8.
 				 */
-				usize BytePos() const { return (bitPos + 7) >> 3; }
+				usize BytePos() const {
+					return (bitPos + 7) >> 3;
+				}
+
 				/**
 				 * @fn ByteAligned
 				 * @brief Dit si la lecture est sur un bord d'octet.
 				 * @return true si bitPos est multiple de 8.
 				 */
-				bool ByteAligned() const { return (bitPos & 7) == 0; }
+				bool ByteAligned() const {
+					return (bitPos & 7) == 0;
+				}
 		};
 
 		// LEB128 (§4.10.5) : renvoie la valeur, avance *bytesRead. Max 8 octets.
@@ -223,8 +239,8 @@ namespace nkentseu {
 				static constexpr int32 kEcMinProb = 4;
 
 				const uint8 *data = nullptr;
-				usize size = 0;      // taille de la donnée de tile (en octets)
-				usize bitPos = 0;    // position de lecture en BITS (pour f(n))
+				usize size = 0;	  // taille de la donnée de tile (en octets)
+				usize bitPos = 0; // position de lecture en BITS (pour f(n))
 				uint32 symbolValue = 0;
 				uint32 symbolRange = 0;
 				int32 symbolMaxBits = 0;
@@ -427,8 +443,12 @@ namespace nkentseu {
 				 * @brief Dit si la lecture a dépassé la fin de la donnée de tuile.
 				 * @return error.
 				 */
-				bool Overran() const { return error; }
+				bool Overran() const {
+					return error;
+				}
 		};
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKAV1SYMBOL_H__

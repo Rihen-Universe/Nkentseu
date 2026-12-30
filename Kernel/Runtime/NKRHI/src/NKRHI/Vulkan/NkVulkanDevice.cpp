@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkRHI_Device_VK.cpp — Backend Vulkan du NkIDevice
 // =============================================================================
 #ifdef NK_RHI_VK_ENABLED
@@ -8,7 +10,7 @@
 #include "NKRHI/Core/NkGpuPolicy.h"
 #include "NKSL/NKSL.h"
 #include "NKLogger/NkLog.h"
-#include "NKRHI/Core/NkOrphanBindings.h" // (02/12/2026, trr23)
+#include "NKRHI/Core/NkOrphanBindings.h" // (02/12/2026)
 #include "NKMemory/NkAllocator.h"
 #include "NKContainers/Associative/NkSet.h"
 #include <cstring>
@@ -173,7 +175,8 @@ namespace nkentseu {
 		appInfo.engineVersion = 1;
 		// (13/11/2026, plan RTX etape 1) les structures d'acceleration demandent Vulkan 1.2 (bufferDeviceAddress,
 		// SPIR-V 1.4) : 1.2 quand NkVulkanDesc.rayTracing est demande, 1.1 sinon (comme avant)
-		appInfo.apiVersion = vkdesc.apiVersion != 0 ? vkdesc.apiVersion : (vkdesc.rayTracing ? VK_API_VERSION_1_2 : VK_API_VERSION_1_1);
+		appInfo.apiVersion =
+			vkdesc.apiVersion != 0 ? vkdesc.apiVersion : (vkdesc.rayTracing ? VK_API_VERSION_1_2 : VK_API_VERSION_1_1);
 
 		uint32_t extensionCount = 0;
 		vkEnumerateInstanceExtensionProperties(nullptr, &extensionCount, nullptr);
@@ -482,10 +485,10 @@ namespace nkentseu {
 		{
 			VkPhysicalDeviceProperties isKept{};
 			vkGetPhysicalDeviceProperties(mPhysicalDevice, &isKept);
-			const char *genre = (isKept.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)	  ? "dediee"
+			const char *genre = (isKept.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)		? "dediee"
 								: (isKept.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU) ? "integree"
-								: (isKept.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU)			  ? "logicielle"
-																								  : "autre";
+								: (isKept.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU)			? "logicielle"
+																								: "autre";
 			NK_VK_LOG("carte retenue : %s (%s, %u carte(s) vue(s) ; NK_GPU pour en choisir une autre)\n",
 					  isKept.deviceName, genre, gpuCount);
 		}
@@ -613,8 +616,10 @@ namespace nkentseu {
 		VkPhysicalDeviceFeatures2 feats2{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
 		feats2.pNext = &feats12;
 		// (13/11/2026, plan RTX etape 1) les structures d'acceleration et rayQuery, SEULEMENT sur demande
-		// (NkVulkanDesc.rayTracing) : sans elle, la chaine des features et la liste des extensions restent celles d'avant
-		VkPhysicalDeviceAccelerationStructureFeaturesKHR featsAS{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR};
+		// (NkVulkanDesc.rayTracing) : sans elle, la chaine des features et la liste des extensions restent celles
+		// d'avant
+		VkPhysicalDeviceAccelerationStructureFeaturesKHR featsAS{
+			VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR};
 		VkPhysicalDeviceRayQueryFeaturesKHR featsRQ{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR};
 		const bool rtRequested = vkdesc.rayTracing && AdapterHasRTExtensions();
 		if (rtRequested) {
@@ -652,7 +657,8 @@ namespace nkentseu {
 			enabled12.descriptorBindingStorageBufferUpdateAfterBind = VK_TRUE;
 
 		// (13/11/2026, plan RTX etape 1) activees ensemble ou pas du tout
-		VkPhysicalDeviceAccelerationStructureFeaturesKHR enabledAS{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR};
+		VkPhysicalDeviceAccelerationStructureFeaturesKHR enabledAS{
+			VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR};
 		VkPhysicalDeviceRayQueryFeaturesKHR enabledRQ{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR};
 		mRtActive = false;
 		mRtUpdateAfterBind = false;
@@ -673,10 +679,11 @@ namespace nkentseu {
 					deviceExts.PushBack(rt[k]);
 		}
 		if (vkdesc.rayTracing)
-			NK_VK_LOG("RTX : structures d'acceleration %s (extensions %s, bufferDeviceAddress %d, accelerationStructure %d, "
-					  "rayQuery %d)\n",
-					  mRtActive ? "ACTIVES" : "non prises en charge", rtRequested ? "presentes" : "absentes",
-					  (int)feats12.bufferDeviceAddress, (int)featsAS.accelerationStructure, (int)featsRQ.rayQuery);
+			NK_VK_LOG(
+				"RTX : structures d'acceleration %s (extensions %s, bufferDeviceAddress %d, accelerationStructure %d, "
+				"rayQuery %d)\n",
+				mRtActive ? "ACTIVES" : "non prises en charge", rtRequested ? "presentes" : "absentes",
+				(int)feats12.bufferDeviceAddress, (int)featsAS.accelerationStructure, (int)featsRQ.rayQuery);
 
 		VkDeviceCreateInfo dci{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO};
 		dci.pNext = &enabled12; // chain Vulkan 1.2 features
@@ -717,8 +724,8 @@ namespace nkentseu {
 	void NkVulkanDevice::Shutdown() {
 		NkGLSLCompilerShutdown();
 		WaitIdle();
-		CollectDeferredSubmits(true, 0u); // (19/11, trr9) les ecritures sans attente : finies, liberees
-		// (02/12/2026, trr24) le releve des retours lus (NK_RHI_RETOURS_LUS=1), une ligne par appel
+		CollectDeferredSubmits(true, 0u); // (19/11) les ecritures sans attente : finies, liberees
+		// (02/12/2026) le releve des retours lus (NK_RHI_RETOURS_LUS=1), une ligne par appel
 		if (NkRhiReadbackLogging()) {
 			NK_VK_LOG("RETOURS LUS : %u appel(s)\n", (unsigned)mReadbackCount);
 			for (uint32 i = 0; i < mReadbackCount; ++i)
@@ -1056,7 +1063,7 @@ namespace nkentseu {
 		VkSubmitInfo si{VK_STRUCTURE_TYPE_SUBMIT_INFO};
 		si.commandBufferCount = 1;
 		si.pCommandBuffers = &cmd;
-		// (02/12/2026, trr24, demande de noyaux-vitesse) les retours LUS (l'erreur nommee de NkIDevice) ; avant :
+		// (02/12/2026, demande de noyaux-vitesse) les retours LUS (l'erreur nommee de NkIDevice) ; avant :
 		//   vkQueueSubmit(mGraphicsQueue, 1, &si, VK_NULL_HANDLE);
 		//   vkQueueWaitIdle(mGraphicsQueue);
 		CheckResult("vkQueueSubmit (EndOneShot)", vkQueueSubmit(mGraphicsQueue, 1, &si, VK_NULL_HANDLE));
@@ -1236,7 +1243,7 @@ namespace nkentseu {
 		vkDestroyBuffer(mDevice, it->buffer, nullptr);
 		FreeMemory(it->alloc);
 		mBuffers.Erase(h.id);
-		++mGenerationDestructions; // (trr23)
+		++mGenerationDestructions; //
 		h.id = 0;
 	}
 
@@ -1399,9 +1406,10 @@ namespace nkentseu {
 
 		VkImageViewCreateInfo ivci{VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};
 		ivci.image = img;
-		ivci.viewType = ToVkImageViewType(
-			desc.type, desc.type == NkTextureType::NK_TextureType_Cube || desc.type == NkTextureType::NK_TextureType_Cube_Array,
-			desc.arrayLayers);
+		ivci.viewType = ToVkImageViewType(desc.type,
+										  desc.type == NkTextureType::NK_TextureType_Cube ||
+											  desc.type == NkTextureType::NK_TextureType_Cube_Array,
+										  desc.arrayLayers);
 		ivci.format = ici.format;
 		ivci.subresourceRange = {aspect, 0, ici.mipLevels, 0, desc.arrayLayers};
 		VkImageView view = VK_NULL_HANDLE;
@@ -1512,7 +1520,7 @@ namespace nkentseu {
 	}
 
 	void NkVulkanDevice::DestroyTexture(NkTextureHandle &h) {
-		CollectDeferredSubmits(true, h.id); // (19/11, trr9) une ecriture sans attente de cette texture finit avant
+		CollectDeferredSubmits(true, h.id); // (19/11) une ecriture sans attente de cette texture finit avant
 		threading::NkScopedLockMutex lock(mMutex);
 		auto it = mTextures.Find(h.id);
 		if (!it)
@@ -1523,7 +1531,7 @@ namespace nkentseu {
 			FreeMemory(it->alloc);
 		}
 		mTextures.Erase(h.id);
-		++mGenerationDestructions; // (trr23) les jeux et framebuffers qui la liaient seront reverifies
+		++mGenerationDestructions; // les jeux et framebuffers qui la liaient seront reverifies
 		h.id = 0;
 	}
 
@@ -1571,12 +1579,12 @@ namespace nkentseu {
 	}
 
 	// (19/11/2026) L'ECRITURE SANS ATTENTE (critere S du rendu temps reel : un soleil anime sans
-	// image au-dela de 50 ms). WriteTextureRegion attend la carte (EndOneShot : vkQueueWaitIdle, donc toutes les images en
-	// vol) : sur une carte partagee, UNE ecriture du ciel de fond a coute 65 ms au fil de l'image (serie z8). Ici la meme
-	// copie part sur la meme file avec une barriere de fin (VkFence), sans attente ; le tampon de transit et la liste de
-	// commandes sont liberes quand elle est passee. L'ordre de la file fait voir la nouvelle texture a tout ce qui est
-	// soumis apres, comme avant. Les barrieres d'image prennent toutes les etapes : une lecture de l'image d'avant (calcul
-	// compris) peut encore tourner. NK_RHI_ECRITURE_SYNCHRONE=1 : l'ecriture d'avant (contre-epreuve).
+	// image au-dela de 50 ms). WriteTextureRegion attend la carte (EndOneShot : vkQueueWaitIdle, donc toutes les images
+	// en vol) : sur une carte partagee, UNE ecriture du ciel de fond a coute 65 ms au fil de l'image (serie z8). Ici la
+	// meme copie part sur la meme file avec une barriere de fin (VkFence), sans attente ; le tampon de transit et la
+	// liste de commandes sont liberes quand elle est passee. L'ordre de la file fait voir la nouvelle texture a tout ce
+	// qui est soumis apres, comme avant. Les barrieres d'image prennent toutes les etapes : une lecture de l'image
+	// d'avant (calcul compris) peut encore tourner. NK_RHI_ECRITURE_SYNCHRONE=1 : l'ecriture d'avant (contre-epreuve).
 	bool NkVulkanDevice::WriteTextureRegionAsync(NkTextureHandle t, const void *pixels, uint32 x, uint32 y, uint32 z,
 												 uint32 w, uint32 h, uint32 d2, uint32 mip, uint32 layer,
 												 uint32 rowPitch) {
@@ -1645,10 +1653,9 @@ namespace nkentseu {
 		VkSubmitInfo si{VK_STRUCTURE_TYPE_SUBMIT_INFO};
 		si.commandBufferCount = 1;
 		si.pCommandBuffers = &cmd;
-		// (trr24) le retour de l'envoi differe LU ; avant : vkQueueSubmit(mGraphicsQueue, 1, &si, fence) != VK_SUCCESS
+		// le retour de l'envoi differe LU ; avant : vkQueueSubmit(mGraphicsQueue, 1, &si, fence) != VK_SUCCESS
 		if (vkCreateFence(mDevice, &fi, nullptr, &fence) != VK_SUCCESS ||
-			CheckResult("vkQueueSubmit (envoi differe)", vkQueueSubmit(mGraphicsQueue, 1, &si, fence)) !=
-				VK_SUCCESS) {
+			CheckResult("vkQueueSubmit (envoi differe)", vkQueueSubmit(mGraphicsQueue, 1, &si, fence)) != VK_SUCCESS) {
 			vkQueueWaitIdle(mGraphicsQueue);
 			if (fence != VK_NULL_HANDLE)
 				vkDestroyFence(mDevice, fence, nullptr);
@@ -1677,12 +1684,12 @@ namespace nkentseu {
 			usize k = 0u;
 			for (usize i = 0u; i < mDeferredSubmits.Size(); ++i) {
 				NkVkDeferredSubmit &e = mDeferredSubmits[i];
-				// (trr24) les retours LUS (VK_NOT_READY n'est pas une erreur) ; avant : les deux appels nus
-				bool finished = CheckResult("vkGetFenceStatus (envoi differe)", vkGetFenceStatus(mDevice, e.fence)) ==
-							VK_SUCCESS;
+				// les retours LUS (VK_NOT_READY n'est pas une erreur) ; avant : les deux appels nus
+				bool finished =
+					CheckResult("vkGetFenceStatus (envoi differe)", vkGetFenceStatus(mDevice, e.fence)) == VK_SUCCESS;
 				if (!finished && wait && (tex == 0u || e.tex == tex))
 					finished = CheckResult("vkWaitForFences (envoi differe)",
-											vkWaitForFences(mDevice, 1, &e.fence, VK_TRUE, UINT64_MAX)) == VK_SUCCESS;
+										   vkWaitForFences(mDevice, 1, &e.fence, VK_TRUE, UINT64_MAX)) == VK_SUCCESS;
 				if (finished)
 					finis.PushBack(e);
 				else
@@ -1790,7 +1797,7 @@ namespace nkentseu {
 			return;
 		vkDestroySampler(mDevice, it->sampler, nullptr);
 		mSamplers.Erase(h.id);
-		++mGenerationDestructions; // (trr23)
+		++mGenerationDestructions; //
 		h.id = 0;
 	}
 
@@ -1980,7 +1987,8 @@ namespace nkentseu {
 		const NkFrontFace wantedFace = d.rasterizer.frontFace;
 		const NkFrontFace effectiveFace =
 			sNoFaceFix ? wantedFace
-					   : (wantedFace == NkFrontFace::NK_FrontFace_CCW ? NkFrontFace::NK_FrontFace_CW : NkFrontFace::NK_FrontFace_CCW);
+					   : (wantedFace == NkFrontFace::NK_FrontFace_CCW ? NkFrontFace::NK_FrontFace_CW
+																	  : NkFrontFace::NK_FrontFace_CCW);
 		rsci.frontFace = ToVkFrontFace(effectiveFace);
 		rsci.depthClampEnable = d.rasterizer.depthClip ? VK_FALSE : VK_TRUE;
 		rsci.depthBiasEnable = d.rasterizer.depthBiasConst != 0.f || d.rasterizer.depthBiasSlope != 0.f;
@@ -2021,9 +2029,10 @@ namespace nkentseu {
 		}
 		// (20/11/2026) AUTANT D'ETATS DE FUSION QUE LA PASSE A DE CIBLES (Vulkan l'exige). Une passe
 		// a plusieurs cibles (Geometry avec la cible des reflets dans l'ecran, NK_SSR=1) recoit aussi les pipelines qui
-		// n'en declarent qu'une (ciel, feuillage, lignes...) : les cibles en plus sont completees SANS ECRITURE (masque 0 :
-		// la cible garde son effacement) ; a l'inverse, les etats en trop d'un pipeline sont retires (la sortie du nuanceur
-		// sans cible est ignoree). Passe a une seule cible et pipeline a un seul etat : rien ne change (au bit).
+		// n'en declarent qu'une (ciel, feuillage, lignes...) : les cibles en plus sont completees SANS ECRITURE (masque
+		// 0 : la cible garde son effacement) ; a l'inverse, les etats en trop d'un pipeline sont retires (la sortie du
+		// nuanceur sans cible est ignoree). Passe a une seule cible et pipeline a un seul etat : rien ne change (au
+		// bit).
 		if (d.renderPass.IsValid()) {
 			if (const auto *rpe = mRenderPasses.Find(d.renderPass.id)) {
 				const uint32 nTargets = (uint32)rpe->desc.colorAttachments.Size();
@@ -2253,8 +2262,8 @@ namespace nkentseu {
 			ad.storeOp = ToVkStoreOp(a.storeOp);
 			ad.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
 			ad.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-			ad.initialLayout =
-				a.loadOp == NkLoadOp::NK_LoadOp_Load ? VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL : VK_IMAGE_LAYOUT_UNDEFINED;
+			ad.initialLayout = a.loadOp == NkLoadOp::NK_LoadOp_Load ? VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL
+																	: VK_IMAGE_LAYOUT_UNDEFINED;
 			ad.finalLayout = (mCreatingSwapchainRenderPass || d.finalForPresent)
 								 ? VK_IMAGE_LAYOUT_PRESENT_SRC_KHR
 								 : VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
@@ -2377,7 +2386,7 @@ namespace nkentseu {
 		const NkRenderPassHandle rpHandle = (d.renderPass.id != 0) ? d.renderPass : implicitRP;
 
 		NkVector<VkImageView> views;
-		uint64 viewIds[9] = {}; // (trr23) les textures des vues, pour reconnaitre une cible detruite
+		uint64 viewIds[9] = {}; // les textures des vues, pour reconnaitre une cible detruite
 		uint32 nViewIds = 0;
 		for (uint32 i = 0; i < d.colorAttachments.Size(); i++) {
 			auto it = mTextures.Find(d.colorAttachments[i].id);
@@ -2413,7 +2422,7 @@ namespace nkentseu {
 		fbRec.renderPassHandle = rpHandle;
 		fbRec.colorCount = (uint32)rpit->desc.colorAttachments.Size();
 		fbRec.hasDepth = rpit->desc.hasDepth;
-		for (uint32 k = 0; k < nViewIds; ++k) // (trr23)
+		for (uint32 k = 0; k < nViewIds; ++k) //
 			fbRec.texIds[k] = viewIds[k];
 		fbRec.nTex = nViewIds;
 		fbRec.generation = mGenerationDestructions;
@@ -2517,10 +2526,14 @@ namespace nkentseu {
 		VkDescriptorPoolSize poolSizes[] = {
 			// 20480 : supporte la croissance dynamique du pool object-UBO de NkRender3D
 			// (cap max 4096 × 2 frames × 2 UBO/set = 16384) + globals/lights/mirror.
-			{VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 20480},		   {VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, 256},
-			{VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1000},		   {VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC, 256},
-			{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 4096}, {VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, 1000},
-			{VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 256},		   {VK_DESCRIPTOR_TYPE_SAMPLER, 256},
+			{VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 20480},
+			{VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, 256},
+			{VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1000},
+			{VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC, 256},
+			{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 4096},
+			{VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, 1000},
+			{VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 256},
+			{VK_DESCRIPTOR_TYPE_SAMPLER, 256},
 			{VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, 64},
 			// (13/11/2026, plan RTX etape 1) les TLAS lues par rayQuery : cette derniere entree n'est COMPTEE que si
 			// les structures d'acceleration sont actives (le type n'existe pas sans l'extension)
@@ -2559,8 +2572,8 @@ namespace nkentseu {
 		// 4 lampes allumees : la croissance du pool d'objets de NkRender3D jusqu'a 4096 x 3 images en vol).
 		VkResult r = vkAllocateDescriptorSets(mDevice, &ai, &set);
 		// (21/12/2026) LE POOL PLEIN EN OUVRE UN AUTRE. Avant, le pool d'objets de NkRender3D plafonnait a 3 775
-		// dessins par image (12 288 jeux pour trois images en vol) : une grande scene perdait les dessins suivants. La place rendue
-		// dans les autres pools sert d'abord ; un jeu que meme un pool neuf refuse ne le garde pas ouvert.
+		// dessins par image (12 288 jeux pour trois images en vol) : une grande scene perdait les dessins suivants. La
+		// place rendue dans les autres pools sert d'abord ; un jeu que meme un pool neuf refuse ne le garde pas ouvert.
 		if (r == VK_ERROR_OUT_OF_POOL_MEMORY || r == VK_ERROR_FRAGMENTED_POOL) {
 			static const char *sUnique = getenv("NK_VK_POOL_UNIQUE"); // 1 : le refus d'avant (la contre-epreuve)
 			if (!(sUnique && sUnique[0] == '1')) {
@@ -2616,7 +2629,8 @@ namespace nkentseu {
 		bufInfos.Reserve(n);
 		NkVector<VkDescriptorImageInfo> imgInfos;
 		imgInfos.Reserve(n);
-		// (13/11/2026, plan RTX etape 1) les TLAS : la structure et son enregistrement chaine (adresses stables : reserve)
+		// (13/11/2026, plan RTX etape 1) les TLAS : la structure et son enregistrement chaine (adresses stables :
+		// reserve)
 		NkVector<VkAccelerationStructureKHR> asHandles;
 		asHandles.Reserve(n);
 		NkVector<VkWriteDescriptorSetAccelerationStructureKHR> asInfos;
@@ -2627,7 +2641,7 @@ namespace nkentseu {
 			auto sit = mDescSets.Find(w.set.id);
 			if (!sit)
 				continue;
-			{ // (02/12/2026, trr23) ce que la liaison lie, par identifiant ; le jeu sera reverifie a sa liaison
+			{ // (02/12/2026) ce que la liaison lie, par identifiant ; le jeu sera reverifie a sa liaison
 				const uint32 key = w.binding | (w.arrayElem << 16);
 				uint32 k = 0;
 				while (k < sit->nLinks && sit->links[k].key != key)
@@ -2655,7 +2669,8 @@ namespace nkentseu {
 				if (!mRtActive || !ait || ait->as == VK_NULL_HANDLE)
 					continue;
 				asHandles.PushBack(ait->as);
-				VkWriteDescriptorSetAccelerationStructureKHR wa{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_ACCELERATION_STRUCTURE_KHR};
+				VkWriteDescriptorSetAccelerationStructureKHR wa{
+					VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_ACCELERATION_STRUCTURE_KHR};
 				wa.accelerationStructureCount = 1;
 				wa.pAccelerationStructures = &asHandles[asHandles.Size() - 1];
 				asInfos.PushBack(wa);
@@ -2736,7 +2751,7 @@ namespace nkentseu {
 			if (it)
 				vkFence = it->fence;
 		}
-		// (02/12/2026, trr23, demande de noyaux-vitesse) le retour LU (avant : ignore) : CheckResult
+		// (02/12/2026, demande de noyaux-vitesse) le retour LU (avant : ignore) : CheckResult
 		CheckResult("vkQueueSubmit (Submit)", vkQueueSubmit(mGraphicsQueue, 1, &si, vkFence));
 	}
 
@@ -2762,9 +2777,9 @@ namespace nkentseu {
 		si.pCommandBuffers = &cmdBuf;
 		si.signalSemaphoreCount = 1;
 		si.pSignalSemaphores = &frame.renderFinished;
-		if (CheckResult("vkQueueSubmit (SubmitAndPresent)", vkQueueSubmit(mGraphicsQueue, 1, &si,
-																			   frame.inFlightFence)) != VK_SUCCESS) {
-			return; // (trr23) l'echec est nomme (GetDeviceError), plus un retour muet
+		if (CheckResult("vkQueueSubmit (SubmitAndPresent)",
+						vkQueueSubmit(mGraphicsQueue, 1, &si, frame.inFlightFence)) != VK_SUCCESS) {
+			return; // l'echec est nomme (GetDeviceError), plus un retour muet
 		}
 
 		VkPresentInfoKHR pi{VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};
@@ -2777,12 +2792,12 @@ namespace nkentseu {
 		if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR) {
 			RecreateSwapchain(mWidth, mHeight);
 		} else {
-			CheckResult("vkQueuePresentKHR", r); // (trr23)
+			CheckResult("vkQueuePresentKHR", r); //
 		}
 
 		// External command buffer is reused every frame. Keep submission serialized.
 		CheckResult("vkWaitForFences (SubmitAndPresent)",
-						 vkWaitForFences(mDevice, 1, &frame.inFlightFence, VK_TRUE, UINT64_MAX)); // (trr23)
+					vkWaitForFences(mDevice, 1, &frame.inFlightFence, VK_TRUE, UINT64_MAX)); //
 		mFrameSubmitted = true;
 	}
 
@@ -2815,7 +2830,7 @@ namespace nkentseu {
 		auto it = mFences.Find(f.id);
 		if (!it)
 			return false;
-		// (trr24) le retour LU ; avant : return vkWaitForFences(...) == VK_SUCCESS;
+		// le retour LU ; avant : return vkWaitForFences(...) == VK_SUCCESS;
 		return CheckResult("vkWaitForFences (WaitFence)", vkWaitForFences(mDevice, 1, &it->fence, VK_TRUE, to)) ==
 			   VK_SUCCESS;
 	}
@@ -2824,9 +2839,8 @@ namespace nkentseu {
 		auto it = mFences.Find(f.id);
 		if (!it)
 			return false;
-		// (trr24) le retour LU ; avant : return vkGetFenceStatus(mDevice, it->fence) == VK_SUCCESS;
-		return CheckResult("vkGetFenceStatus (IsFenceSignaled)", vkGetFenceStatus(mDevice, it->fence)) ==
-			   VK_SUCCESS;
+		// le retour LU ; avant : return vkGetFenceStatus(mDevice, it->fence) == VK_SUCCESS;
+		return CheckResult("vkGetFenceStatus (IsFenceSignaled)", vkGetFenceStatus(mDevice, it->fence)) == VK_SUCCESS;
 	}
 
 	void NkVulkanDevice::ResetFence(NkFenceHandle f) {
@@ -2837,7 +2851,7 @@ namespace nkentseu {
 	}
 
 	void NkVulkanDevice::WaitIdle() {
-		CheckResult("vkDeviceWaitIdle (WaitIdle)", vkDeviceWaitIdle(mDevice)); // (trr24) avant : l'appel nu
+		CheckResult("vkDeviceWaitIdle (WaitIdle)", vkDeviceWaitIdle(mDevice)); // avant : l'appel nu
 	}
 
 	// =============================================================================
@@ -2883,9 +2897,11 @@ namespace nkentseu {
 			return;
 		const uint64 bit = 1ull << k;
 		const bool end = (idx & 1u) != 0u;
-		if (end ? ((mChronoEnds[mFrameIndex] & bit) || !(mChronoBegins[mFrameIndex] & bit)) : (mChronoBegins[mFrameIndex] & bit))
+		if (end ? ((mChronoEnds[mFrameIndex] & bit) || !(mChronoBegins[mFrameIndex] & bit))
+				: (mChronoBegins[mFrameIndex] & bit))
 			return;
-		vkCmdWriteTimestamp(cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, mChronoPool, mFrameIndex * kNkVkChronos * 2u + idx);
+		vkCmdWriteTimestamp(cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, mChronoPool,
+							mFrameIndex * kNkVkChronos * 2u + idx);
 		if (end)
 			mChronoEnds[mFrameIndex] |= bit;
 		else
@@ -2934,11 +2950,11 @@ namespace nkentseu {
 
 		auto &fd = mFrames[mFrameIndex];
 		// Wait previous usage of this frame slot.
-		// (trr24) le retour LU ; avant : vkWaitForFences(mDevice, 1, &fd.inFlightFence, VK_TRUE, UINT64_MAX);
+		// le retour LU ; avant : vkWaitForFences(mDevice, 1, &fd.inFlightFence, VK_TRUE, UINT64_MAX);
 		CheckResult("vkWaitForFences (BeginFrame)",
-						 vkWaitForFences(mDevice, 1, &fd.inFlightFence, VK_TRUE, UINT64_MAX));
-		ChronoCollect(mFrameIndex); // (18/11/2026) les horodatages de cette tranche sont termines
-		CollectDeferredSubmits(false, 0u); // (19/11, trr9) les ecritures sans attente finies
+					vkWaitForFences(mDevice, 1, &fd.inFlightFence, VK_TRUE, UINT64_MAX));
+		ChronoCollect(mFrameIndex);		   // (18/11/2026) les horodatages de cette tranche sont termines
+		CollectDeferredSubmits(false, 0u); // (19/11) les ecritures sans attente finies
 
 		constexpr uint64 kAcquireTimeoutNs = 1000000000ull; // 1s
 		for (int attempt = 0; attempt < 2; ++attempt) {
@@ -2957,7 +2973,7 @@ namespace nkentseu {
 				RecreateSwapchain(mWidth, mHeight);
 				continue;
 			}
-			// (trr24) un autre echec (appareil perdu...) devient l'erreur nommee ; avant : le retour muet seul
+			// un autre echec (appareil perdu...) devient l'erreur nommee ; avant : le retour muet seul
 			CheckResult("vkAcquireNextImageKHR (BeginFrame)", r);
 			return false;
 		}
@@ -2979,7 +2995,8 @@ namespace nkentseu {
 			si.pCommandBuffers = nullptr;
 			si.signalSemaphoreCount = 0;
 			si.pSignalSemaphores = nullptr;
-			// (trr24) les retours LUS ; avant : if (vkQueueSubmit(...) == VK_SUCCESS) { vkQueueWaitIdle(mGraphicsQueue); }
+			// les retours LUS ; avant : if (vkQueueSubmit(...) == VK_SUCCESS) {
+			// vkQueueWaitIdle(mGraphicsQueue); }
 			if (CheckResult("vkQueueSubmit (EndFrame)", vkQueueSubmit(mGraphicsQueue, 1, &si, VK_NULL_HANDLE)) ==
 				VK_SUCCESS) {
 				CheckResult("vkQueueWaitIdle (EndFrame)", vkQueueWaitIdle(mGraphicsQueue));
@@ -3027,14 +3044,15 @@ namespace nkentseu {
 		mCaps.maxComputeGroupSizeX = props.limits.maxComputeWorkGroupSize[0];
 		mCaps.maxComputeGroupSizeY = props.limits.maxComputeWorkGroupSize[1];
 		mCaps.maxComputeGroupSizeZ = props.limits.maxComputeWorkGroupSize[2];
-		// (02/12/2026, trr23, demande de noyaux-vitesse) le nombre maximal de groupes d'un Dispatch, par axe
+		// (02/12/2026, demande de noyaux-vitesse) le nombre maximal de groupes d'un Dispatch, par axe
 		mCaps.maxComputeWorkGroupCountX = props.limits.maxComputeWorkGroupCount[0];
 		mCaps.maxComputeWorkGroupCountY = props.limits.maxComputeWorkGroupCount[1];
 		mCaps.maxComputeWorkGroupCountZ = props.limits.maxComputeWorkGroupCount[2];
 		mCaps.maxComputeSharedMemory = props.limits.maxComputeSharedMemorySize;
 		mCaps.maxSamplerAnisotropy = (uint32)props.limits.maxSamplerAnisotropy;
 		// (19/12/2026) sans la fonction samplerAnisotropy (activee plus haut seulement si la carte l'a),
-		// un echantillonneur anisotrope est INVALIDE (VUID-VkSamplerCreateInfo-anisotropyEnable-01070) : la capacite dit 1.
+		// un echantillonneur anisotrope est INVALIDE (VUID-VkSamplerCreateInfo-anisotropyEnable-01070) : la capacite
+		// dit 1.
 		if (!feats.samplerAnisotropy)
 			mCaps.maxSamplerAnisotropy = 1;
 		mCaps.minUniformBufferAlign = (uint32)props.limits.minUniformBufferOffsetAlignment;
@@ -3151,10 +3169,10 @@ namespace nkentseu {
 		return it ? it->set : VK_NULL_HANDLE;
 	}
 
-	// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkOrphanBindings.h). Vulkan detruit la vue tout de suite et le
+	// (02/12/2026) LES LIAISONS ORPHELINES (NkOrphanBindings.h). Vulkan detruit la vue tout de suite et le
 	// VkDescriptorSet (le VkFramebuffer) la garde : le lier ensuite ferait lire une vue liberee. Une destruction fait
-	// monter la generation ; le jeu est reverifie a sa prochaine liaison (une comparaison d'entiers sinon) et, orphelin,
-	// il est REFUSE (le tampon de commandes saute alors les traces qui en dependent).
+	// monter la generation ; le jeu est reverifie a sa prochaine liaison (une comparaison d'entiers sinon) et,
+	// orphelin, il est REFUSE (le tampon de commandes saute alors les traces qui en dependent).
 	bool NkVulkanDevice::SetUsable(uint64 setId) {
 		auto *ds = mDescSets.Find(setId);
 		if (!ds || NkRhiBindingMutation())
@@ -3174,9 +3192,10 @@ namespace nkentseu {
 			return true;
 		++mOrphanBindings;
 		if (mOrphanBindings <= kNkRhiBindingLogMax)
-			NK_VK_ERR("LIAISON ORPHELINE : le jeu #%llu lie une ressource detruite : liaison REFUSEE, traces sautes (%llu "
-					  "en tout)\n",
-					  (unsigned long long)setId, (unsigned long long)mOrphanBindings);
+			NK_VK_ERR(
+				"LIAISON ORPHELINE : le jeu #%llu lie une ressource detruite : liaison REFUSEE, traces sautes (%llu "
+				"en tout)\n",
+				(unsigned long long)setId, (unsigned long long)mOrphanBindings);
 		return false;
 	}
 
@@ -3201,14 +3220,14 @@ namespace nkentseu {
 		return false;
 	}
 
-	// (02/12/2026, trr23, demande de noyaux-vitesse) LE RETOUR LU, jamais ignore : un appareil perdu devient l'erreur
+	// (02/12/2026, demande de noyaux-vitesse) LE RETOUR LU, jamais ignore : un appareil perdu devient l'erreur
 	// nommee de NkIDevice (la premiere ; journalisee avec le nom Vulkan, que le garde-fou des courses reconnait).
 	VkResult NkVulkanDevice::CheckResult(const char *ou, VkResult r) {
-		// (trr24) avant : la mutation etait testee avec les succes, dans le meme if ; elle passe en tete pour que la
+		// avant : la mutation etait testee avec les succes, dans le meme if ; elle passe en tete pour que la
 		// contre-epreuve coupe aussi le releve des retours lus
 		if (NkRhiSubmitMutation())
 			return r;
-		if (NkRhiReadbackLogging()) { // (trr24) le releve : le nom de l'appel, une fois (par adresse : des litteraux)
+		if (NkRhiReadbackLogging()) { // le releve : le nom de l'appel, une fois (par adresse : des litteraux)
 			bool known = false;
 			for (uint32 i = 0; i < mReadbackCount && !known; ++i)
 				known = mReadbacks[i] == ou;
@@ -3231,7 +3250,7 @@ namespace nkentseu {
 		return r;
 	}
 
-	// (02/12/2026, trr24) voir la declaration : le texte compare, sans la bibliotheque du C
+	// (02/12/2026) voir la declaration : le texte compare, sans la bibliotheque du C
 	bool NkVulkanDevice::ReadbackRead(const char *ou) const {
 		if (!ou)
 			return false;

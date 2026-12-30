@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -13,6 +16,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKCELTVQ_H__
+#define __NKENTSEU_NKMEDIA_NKCELTVQ_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKMedia/Codecs/Opus/NkOpusRange.h"
@@ -42,8 +48,8 @@ namespace nkentseu {
 				 * @param gain La norme visée.
 				 * @return Le masque d'effondrement : le bit b vaut 1 si le bloc b a une pulsation ; 0 si N <= 0.
 				 */
-				static uint32 AlgUnquant(NkOpusRangeDecoder &dec, float32 *X, int32 N, int32 K, int32 spread,
-										 int32 B, float32 gain);
+				static uint32 AlgUnquant(NkOpusRangeDecoder &dec, float32 *X, int32 N, int32 K, int32 spread, int32 B,
+										 float32 gain);
 
 				// Rotation de spreading (exp_rotation), exposée pour test. dir=-1 (décodage).
 				/**
@@ -69,3 +75,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKCELTVQ_H__

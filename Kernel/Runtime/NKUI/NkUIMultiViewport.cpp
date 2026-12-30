@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @File    NkUIMultiViewport.cpp
  * @author  TEUGUIA TADJUIDJE Rodolf Séderis
@@ -264,7 +266,11 @@ namespace nkentseu {
 					osWinId);
 
 				events.AddEventCallback<NkTextInputEvent>(
-					[&vp](NkTextInputEvent *e) { AddUtf8ToInput(vp.localInput, e->GetUtf8()); }, osWinId);
+					[&vp](NkTextInputEvent *e) {
+						// Le texte tapé rejoint la saisie de cette vue.
+						AddUtf8ToInput(vp.localInput, e->GetUtf8());
+					},
+					osWinId);
 
 				// Sync NkUIWindowState pos/size → fenêtre OS (si déplacée par NkUI)
 				SyncWindowToOS(vp, *ws);

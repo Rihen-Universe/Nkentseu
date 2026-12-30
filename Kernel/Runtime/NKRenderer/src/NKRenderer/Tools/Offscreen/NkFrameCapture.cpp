@@ -1,7 +1,9 @@
 // =============================================================================
 // NkFrameCapture.cpp — capture de frames asynchrone (ring staging + fences).
 // Voir NkFrameCapture.h pour l'architecture. Zéro WaitIdle, zéro stall.
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include "NkFrameCapture.h"
 #include "NkOffscreenTarget.h" // NkOffscreenStoredIsBottomUp : la regle, ecrite une fois
@@ -92,14 +94,16 @@ namespace nkentseu {
 					mDevice->DestroyCommandBuffer(cmd);
 				return false;
 			}
-			cmd->TextureBarrier(src, NkResourceState::NK_ResourceState_Shader_Read, NkResourceState::NK_ResourceState_Transfer_Src);
+			cmd->TextureBarrier(src, NkResourceState::NK_ResourceState_Shader_Read,
+								NkResourceState::NK_ResourceState_Transfer_Src);
 			NkBufferTextureCopyRegion region{};
 			region.width = mDesc.width;
 			region.height = mDesc.height;
 			region.depth = 1;
 			region.bufferRowPitch = 0; // jointif (width*4)
 			cmd->CopyTextureToBuffer(src, slot->staging, region);
-			cmd->TextureBarrier(src, NkResourceState::NK_ResourceState_Transfer_Src, NkResourceState::NK_ResourceState_Shader_Read);
+			cmd->TextureBarrier(src, NkResourceState::NK_ResourceState_Transfer_Src,
+								NkResourceState::NK_ResourceState_Shader_Read);
 			cmd->End();
 
 			mDevice->ResetFence(slot->fence);

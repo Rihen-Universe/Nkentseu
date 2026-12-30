@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKXLIBINPUT_H__
+#define __NKENTSEU_NKWINDOW_NKXLIBINPUT_H__
 // =============================================================================
 // NkXLibInput.h : LE TEXTE TAPE SOUS X11 : accents, touches mortes, œ (21/10).
 //
@@ -48,8 +53,8 @@ namespace nkentseu {
 		inline XIC NkXsContext(XIM im, ::Window w) {
 			if (!im || !w)
 				return nullptr;
-			return XCreateIC(im, XNInputStyle, XIMPreeditNothing | XIMStatusNothing, XNClientWindow, w, XNFocusWindow, w,
-							 nullptr);
+			return XCreateIC(im, XNInputStyle, XIMPreeditNothing | XIMStatusNothing, XNClientWindow, w, XNFocusWindow,
+							 w, nullptr);
 		}
 
 		/**
@@ -136,5 +141,7 @@ namespace nkentseu {
 			return nb;
 		}
 
-	} // namespace xlibsaisie
+	} // namespace xlibinput
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKXLIBINPUT_H__

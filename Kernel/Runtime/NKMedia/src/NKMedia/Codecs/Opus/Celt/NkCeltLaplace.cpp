@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltLaplace.cpp — Laplace coder CELT (libopus laplace.c).
 // =============================================================================
@@ -16,6 +18,7 @@ namespace nkentseu {
 			uint32 IMin(uint32 a, uint32 b) {
 				return a < b ? a : b;
 			}
+
 			int32 IMinI(int32 a, int32 b) {
 				return a < b ? a : b;
 			}

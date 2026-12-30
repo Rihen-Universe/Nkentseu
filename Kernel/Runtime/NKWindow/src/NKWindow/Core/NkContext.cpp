@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include "NkContext.h"
 #include "NkWindow.h"
 #include "NKPlatform/NkPlatformDetect.h"
@@ -113,7 +115,8 @@ namespace nkentseu {
 
 		static bool NkIsSurfaceOnlyApi(graphics::NkGraphicsApi api) {
 			return api == graphics::NkGraphicsApi::NK_GraphicsApi_Vulkan ||
-				   api == graphics::NkGraphicsApi::NK_GraphicsApi_DX11 || api == graphics::NkGraphicsApi::NK_GraphicsApi_DX12 ||
+				   api == graphics::NkGraphicsApi::NK_GraphicsApi_DX11 ||
+				   api == graphics::NkGraphicsApi::NK_GraphicsApi_DX12 ||
 				   api == graphics::NkGraphicsApi::NK_GraphicsApi_Metal ||
 				   api == graphics::NkGraphicsApi::NK_GraphicsApi_Software;
 		}
@@ -505,7 +508,8 @@ namespace nkentseu {
 			if (fbs && n > 0) {
 				XVisualInfo *vi = glXGetVisualFromFBConfig(dpy, fbs[0]);
 				if (vi) {
-					cfg.surfaceHints.Set(NkSurfaceHintKey::NK_SurfaceHintKey_GLX_Visual_ID, static_cast<uintptr>(vi->visualid));
+					cfg.surfaceHints.Set(NkSurfaceHintKey::NK_SurfaceHintKey_GLX_Visual_ID,
+										 static_cast<uintptr>(vi->visualid));
 					platform::NkX11Free(vi);
 				}
 				cfg.surfaceHints.Set(NkSurfaceHintKey::NK_SurfaceHintKey_GLX_Fb_Config_Ptr, 0);
@@ -663,7 +667,8 @@ namespace nkentseu {
 				return false;
 			}
 			const int screen = DefaultScreen(dpy);
-			const VisualID hinted = static_cast<VisualID>(surface.appliedHints.Get(NkSurfaceHintKey::NK_SurfaceHintKey_GLX_Visual_ID));
+			const VisualID hinted =
+				static_cast<VisualID>(surface.appliedHints.Get(NkSurfaceHintKey::NK_SurfaceHintKey_GLX_Visual_ID));
 			GLXContext glx = nullptr;
 
 			if (NkShouldRequestExplicitGL(context.config)) {
@@ -778,8 +783,8 @@ namespace nkentseu {
 				NkSetContextError(context, 1154, "eglBindAPI failed (Wayland).");
 				return false;
 			}
-			EGLConfig eglConfig =
-				reinterpret_cast<EGLConfig>(surface.appliedHints.Get(NkSurfaceHintKey::NK_SurfaceHintKey_EGL_Config, 0));
+			EGLConfig eglConfig = reinterpret_cast<EGLConfig>(
+				surface.appliedHints.Get(NkSurfaceHintKey::NK_SurfaceHintKey_EGL_Config, 0));
 			if (!eglConfig && !NkEglChooseConfig(eglDisplay, context.config, &eglConfig, isES)) {
 				if (!externalDisplay)
 					eglTerminate(eglDisplay);

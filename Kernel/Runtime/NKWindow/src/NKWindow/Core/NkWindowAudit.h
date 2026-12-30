@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKWINDOWAUDIT_H__
+#define __NKENTSEU_NKWINDOW_NKWINDOWAUDIT_H__
 // =============================================================================
 // NkWindowAudit.h
 //
@@ -29,11 +34,13 @@
 
 /**
  * @file NkWindowAudit.h
- * @brief Audit des réglages de fenêtre : un réglage demandé mais non tenu par le dorsal sort au journal en refus nommé, jamais en silence.
+ * @brief Audit des réglages de fenêtre : un réglage demandé mais non tenu par le dorsal sort au journal en refus nommé,
+ * jamais en silence.
  * @ingroup NKWindow
  * @note Explication détaillée : Docs/reference/fr/NKWindow/NkWindowAudit.md.
  * @note Exemple compilé : Docs/exemples/Runtime/NKWindow/surface_et_reglages.cpp.
- * @note Le refus ne se déclenche que si la valeur demandée diffère du défaut, et une seule fois par propriété et par processus.
+ * @note Le refus ne se déclenche que si la valeur demandée diffère du défaut, et une seule fois par propriété et par
+ * processus.
  * @note La table de vérité (propriété par dorsal) vit dans wiki/Runtime/NKWindow/Proprietes-par-dorsal.md.
  */
 
@@ -87,7 +94,8 @@ namespace nkentseu {
 	 * @brief Donne le masque d'un bit pour une propriété.
 	 * @param p Propriété.
 	 * @return Le masque 1 << numéro de la propriété.
-	 * @note La macro NK_WPROP(x) l'écrit à partir du nom de l'énumérateur, à composer par | : NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Frame).
+	 * @note La macro NK_WPROP(x) l'écrit à partir du nom de l'énumérateur, à composer par | :
+	 * NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Frame).
 	 */
 	inline constexpr uint64 NkWindowPropBit(NkWindowProp p) {
 		return 1ull << static_cast<uint32>(p);
@@ -127,15 +135,18 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	/**
 	 * @fn NkWindowAuditConfig
-	 * @brief Audite la configuration : toute propriété demandée que le dorsal ne tient pas sort au journal en refus nommé.
+	 * @brief Audite la configuration : toute propriété demandée que le dorsal ne tient pas sort au journal en refus
+	 * nommé.
 	 * @param config Configuration telle que l'appelant l'a écrite.
 	 * @param platform Nom du dorsal, tel qu'il doit apparaître au journal (« Win32 », « Wayland », « Android »).
-	 * @param held Masque des propriétés que ce dorsal honore vraiment ; y écrire une propriété non tenue remet le silence en place.
-	 * @param withoutObject Masque des propriétés sans objet sur cette plateforme ; elles sont dites aussi, avec leurs mots, car « sans objet » n'est pas « pas encore fait ».
-	 * @note À appeler une fois par NkWindow::Create, une fois la fenêtre native obtenue (ou juste avant de rendre false).
+	 * @param held Masque des propriétés que ce dorsal honore vraiment ; y écrire une propriété non tenue remet le
+	 * silence en place.
+	 * @param withoutObject Masque des propriétés sans objet sur cette plateforme ; elles sont dites aussi, avec leurs
+	 * mots, car « sans objet » n'est pas « pas encore fait ».
+	 * @note À appeler une fois par NkWindow::Create, une fois la fenêtre native obtenue (ou juste avant de rendre
+	 * false).
 	 */
-	void NkWindowAuditConfig(const NkWindowConfig &config, const char *platform, uint64 held,
-							   uint64 withoutObject = 0);
+	void NkWindowAuditConfig(const NkWindowConfig &config, const char *platform, uint64 held, uint64 withoutObject = 0);
 
 	// -------------------------------------------------------------------------
 	// NkWindowRefuseOnce
@@ -156,13 +167,15 @@ namespace nkentseu {
 	 * @fn NkWindowAuditCurrentBackend
 	 * @brief Audite la configuration pour le dorsal réellement compilé, masques compris.
 	 * @param config Configuration de la fenêtre.
-	 * @note Appelée une fois par fenêtre depuis NkWESystem::RegisterWindow ; les masques vivent dans NkWindowAudit.cpp, seul endroit qui dit ce que chaque dorsal tient.
+	 * @note Appelée une fois par fenêtre depuis NkWESystem::RegisterWindow ; les masques vivent dans NkWindowAudit.cpp,
+	 * seul endroit qui dit ce que chaque dorsal tient.
 	 */
 	void NkWindowAuditCurrentBackend(const NkWindowConfig &config);
 
 	/**
 	 * @fn NkWindowRefuseOnce
-	 * @brief Refus ponctuel, hors audit de création : un setter qui ne peut rien faire (SetScreenOrientation sur un bureau, SetAlwaysOnTop sous Wayland).
+	 * @brief Refus ponctuel, hors audit de création : un setter qui ne peut rien faire (SetScreenOrientation sur un
+	 * bureau, SetAlwaysOnTop sous Wayland).
 	 * @param p Propriété refusée.
 	 * @param platform Nom du dorsal.
 	 * @param reason Raison du refus, écrite au journal.
@@ -189,19 +202,24 @@ namespace nkentseu {
 	//    proprietes : le journal ne parle que de ce qui a ete DEMANDE.
 	/**
 	 * @fn NkWindowRefuseMethod
-	 * @brief Refus nommé d'une méthode non tenue par le dorsal (par exemple SetCursor hors Win32, CaptureMouse sous XLib et XCB).
+	 * @brief Refus nommé d'une méthode non tenue par le dorsal (par exemple SetCursor hors Win32, CaptureMouse sous
+	 * XLib et XCB).
 	 * @param method Nom de la méthode refusée.
 	 * @param platform Nom du dorsal.
 	 * @param reason Raison du refus, écrite au journal.
-	 * @note Une fois par méthode et par processus, et seulement si la méthode a été appelée : une application qui n'y touche pas ne voit aucun avertissement.
+	 * @note Une fois par méthode et par processus, et seulement si la méthode a été appelée : une application qui n'y
+	 * touche pas ne voit aucun avertissement.
 	 */
 	void NkWindowRefuseMethod(const char *method, const char *platform, const char *reason);
 
 	/**
 	 * @fn NkWindowAuditReset
 	 * @brief Remet à zéro les compteurs « déjà dit » de l'audit.
-	 * @note Réservé aux bancs : une sonde qui mesure plusieurs configurations dans un seul processus doit pouvoir réentendre les refus de la suivante.
+	 * @note Réservé aux bancs : une sonde qui mesure plusieurs configurations dans un seul processus doit pouvoir
+	 * réentendre les refus de la suivante.
 	 */
 	void NkWindowAuditReset();
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKWINDOWAUDIT_H__

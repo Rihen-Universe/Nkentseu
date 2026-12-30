@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKAMBIANCES_H__
+#define __NKENTSEU_NKRENDERER_NKAMBIANCES_H__
 /**
  * @file NkAmbiances.h
  * @brief Les ambiances préréglées (jour, couchant, nuit, chaude, froide) : la même scène en un clic.
@@ -14,7 +19,7 @@
 // -----------------------------------------------------------------------------
 //
 // =============================================================================
-//  LES AMBIANCES PREREGLEES (13/11/2026, rendu-realiste)
+//  LES AMBIANCES PREREGLEES (13/11/2026)
 // =============================================================================
 //  Rodolf (10/11, inspirations) : la MEME scene en un clic -- jour, couchant, nuit,
 //  chaude, froide. Une ambiance pose ensemble ce qu'un eclairagiste regle a la main :
@@ -35,22 +40,23 @@ namespace nkentseu {
 		 * @brief Une ambiance préréglée : soleil, ciel, lampes, exposition et étalonnage posés ensemble.
 		 */
 		struct NkAmbiance {
-				const char *name;		  ///< « jour », « couchant », « nuit », « chaude », « froide »
-				const char *libelle;	  ///< le bouton
+				const char *name;			///< « jour », « couchant », « nuit », « chaude », « froide »
+				const char *libelle;		///< le bouton
 				float32 soleilAz, soleilEl; ///< degres (la convention de la liste : `soleil <az> <el> <force>`)
-				float32 soleilForce;	  ///< temps reel
-				float32 soleilLux;		  ///< traceur (`soleil_description`)
-				float32 soleilCoul[3];	  ///< traceur (le temps reel tire sa couleur de la transmission de l'air)
-				float32 turbidite;		  ///< trouble de l'air (2 tres clair, 8 voile)
-				float32 cielAffiche;	  ///< luminosite du ciel VU (temps reel)
-				const char *ambianceDesc; ///< « jour » (lampes eteintes) ou « soir » (lampes allumees) de la description
-				bool soleil;			  ///< faux : la nuit
-				float32 key;			  ///< cle de l'exposition automatique
+				float32 soleilForce;		///< temps reel
+				float32 soleilLux;			///< traceur (`soleil_description`)
+				float32 soleilCoul[3];		///< traceur (le temps reel tire sa couleur de la transmission de l'air)
+				float32 turbidite;			///< trouble de l'air (2 tres clair, 8 voile)
+				float32 cielAffiche;		///< luminosite du ciel VU (temps reel)
+				const char
+					*ambianceDesc; ///< « jour » (lampes eteintes) ou « soir » (lampes allumees) de la description
+				bool soleil;	   ///< faux : la nuit
+				float32 key;	   ///< cle de l'exposition automatique
 				float32 contraste, saturation, chaleur; ///< l'etalonnage (NkFinish)
 				/// (13/11) le MINIMUM d'echantillons par pixel du traceur (0 : celui de la liste). La nuit, toute la
 				/// lumiere vient de petites lampes : mesure (sejour, 960x540, contre 2048 ech.) erreur basse frequence
-				/// 128 ech. 0,079 ; 256 : 0,052 ; 512 : 0,026 -- 32 candidates de lampes au lieu de 8 n'y gagnaient rien
-				/// (0,083 a 128 ech., trois fois plus lent : les lampes tirees sont surtout dans d'autres pieces)
+				/// 128 ech. 0,079 ; 256 : 0,052 ; 512 : 0,026 -- 32 candidates de lampes au lieu de 8 n'y gagnaient
+				/// rien (0,083 a 128 ech., trois fois plus lent : les lampes tirees sont surtout dans d'autres pieces)
 				int32 tracerMinSpp;
 		};
 
@@ -74,3 +80,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKAMBIANCES_H__

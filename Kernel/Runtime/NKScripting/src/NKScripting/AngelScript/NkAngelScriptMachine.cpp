@@ -1,4 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkAngelScriptMachine : voir NkAngelScriptMachine.h. AngelScript reste tiers (Externals/Libs/NKAngelScript).
 #include "NKScripting/AngelScript/NkAngelScriptMachine.h"
 #include "NKScripting/AngelScript/NkAsContainers.h" // (06/12/2026) array<T>, s[i], substr, find
@@ -100,7 +104,8 @@ namespace nkentseu {
 						if (str == nullptr) {
 							return asERROR;
 						}
-						memory::NkGetDefaultAllocator().Delete(const_cast<NkString *>(static_cast<const NkString *>(str)));
+						memory::NkGetDefaultAllocator().Delete(
+							const_cast<NkString *>(static_cast<const NkString *>(str)));
 						return asSUCCESS;
 					}
 
@@ -118,6 +123,7 @@ namespace nkentseu {
 						return asSUCCESS;
 					}
 			};
+
 			StringFactory gStringFactory;
 
 			// Les mots réservés d'AngelScript (repris de NkHoteAngelScript.cpp l. 942-960) : un nom refusé rend TOUTE
@@ -181,9 +187,10 @@ namespace nkentseu {
 			r(m->RegisterObjectType("string", static_cast<int>(sizeof(NkString)), asOBJ_VALUE | asOBJ_APP_CLASS_CDAK));
 			r(m->RegisterObjectBehaviour("string", asBEHAVE_CONSTRUCT, "void f()", asFUNCTION(StringConstruct),
 										 asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("string", asBEHAVE_CONSTRUCT, "void f(const string &in)", asFUNCTION(StringCopy),
+			r(m->RegisterObjectBehaviour("string", asBEHAVE_CONSTRUCT, "void f(const string &in)",
+										 asFUNCTION(StringCopy), asCALL_GENERIC));
+			r(m->RegisterObjectBehaviour("string", asBEHAVE_DESTRUCT, "void f()", asFUNCTION(StringDestroy),
 										 asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("string", asBEHAVE_DESTRUCT, "void f()", asFUNCTION(StringDestroy), asCALL_GENERIC));
 			r(m->RegisterObjectMethod("string", "string &opAssign(const string &in)", asFUNCTION(StringAssign),
 									  asCALL_GENERIC));
 			r(m->RegisterObjectMethod("string", "string &opAddAssign(const string &in)", asFUNCTION(StringAddAssign),
@@ -192,8 +199,10 @@ namespace nkentseu {
 									  asCALL_GENERIC));
 			r(m->RegisterObjectMethod("string", "string opAdd(const string &in) const", asFUNCTION(StringConcat),
 									  asCALL_GENERIC));
-			r(m->RegisterObjectMethod("string", "string opAdd(int) const", asFUNCTION(StringConcatInteger), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("string", "string opAdd(float) const", asFUNCTION(StringConcatReal), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("string", "string opAdd(int) const", asFUNCTION(StringConcatInteger),
+									  asCALL_GENERIC));
+			r(m->RegisterObjectMethod("string", "string opAdd(float) const", asFUNCTION(StringConcatReal),
+									  asCALL_GENERIC));
 			r(m->RegisterObjectMethod("string", "uint length() const", asFUNCTION(StringLength), asCALL_GENERIC));
 			if (!MutationAsCore()) {
 				r(m->RegisterStringFactory("string", &gStringFactory));
@@ -281,8 +290,9 @@ namespace nkentseu {
 
 			NkValue ToNk(const AsValue &a) noexcept {
 				NkValue v;
-				v.kind = a.kind <= static_cast<uint32>(NkValueKind::NK_ValueKind_Vec_2) ? static_cast<NkValueKind>(static_cast<uint8>(a.kind))
-																				  : NkValueKind::NK_ValueKind_None;
+				v.kind = a.kind <= static_cast<uint32>(NkValueKind::NK_ValueKind_Vec_2)
+							 ? static_cast<NkValueKind>(static_cast<uint8>(a.kind))
+							 : NkValueKind::NK_ValueKind_None;
 				v.x = a.x;
 				v.y = a.y;
 				v.entity = a.entity;
@@ -292,7 +302,8 @@ namespace nkentseu {
 
 			/// Un entier : l'entité si c'en est une, sinon la partie entière du nombre.
 			int64 IntegerOf(const NkValue &v) noexcept {
-				return v.kind == NkValueKind::NK_ValueKind_Entity ? static_cast<int64>(v.entity) : static_cast<int64>(v.x);
+				return v.kind == NkValueKind::NK_ValueKind_Entity ? static_cast<int64>(v.entity)
+																  : static_cast<int64>(v.x);
 			}
 
 			uint32 Offset(const void *base, const void *member) noexcept {
@@ -306,33 +317,42 @@ namespace nkentseu {
 			void ValueConstruct(asIScriptGeneric *g) {
 				memory::NkConstruct<AsValue>(static_cast<AsValue *>(g->GetObject()));
 			}
+
 			void ValueCopy(asIScriptGeneric *g) {
 				memory::NkConstruct<AsValue>(static_cast<AsValue *>(g->GetObject()),
-											  *static_cast<const AsValue *>(g->GetArgAddress(0)));
+											 *static_cast<const AsValue *>(g->GetArgAddress(0)));
 			}
+
 			void ValueDestroy(asIScriptGeneric *g) {
 				static_cast<AsValue *>(g->GetObject())->~AsValue();
 			}
+
 			void ValueAssign(asIScriptGeneric *g) {
 				AsValue *v = static_cast<AsValue *>(g->GetObject());
 				*v = *static_cast<const AsValue *>(g->GetArgAddress(0));
 				g->SetReturnAddress(v);
 			}
+
 			void ValueToDouble(asIScriptGeneric *g) {
 				g->SetReturnDouble(Self(g).x);
 			}
+
 			void ValueToFloat(asIScriptGeneric *g) {
 				g->SetReturnFloat(static_cast<float>(Self(g).x));
 			}
+
 			void ValueToInt64(asIScriptGeneric *g) {
 				g->SetReturnQWord(static_cast<asQWORD>(IntegerOf(ToNk(Self(g)))));
 			}
+
 			void ValueToInt(asIScriptGeneric *g) {
 				g->SetReturnDWord(static_cast<asDWORD>(static_cast<int32>(IntegerOf(ToNk(Self(g))))));
 			}
+
 			void ValueToBool(asIScriptGeneric *g) {
 				g->SetReturnByte(ToNk(Self(g)).IsTrue() ? 1u : 0u);
 			}
+
 			void ValueToText(asIScriptGeneric *g) {
 				const NkValue v = ToNk(Self(g));
 				NkString t;
@@ -361,26 +381,31 @@ namespace nkentseu {
 
 			/// (07/12/2026) LES OPÉRATEURS ENTRE DEUX VALEURS. AngelScript refuse tout opérateur binaire
 			/// entre deux objets qui ne le surchargent pas, même quand chacun se convertit en nombre (as_compiler.cpp :
-			/// « No matching operator that takes the types 'Unkeny::Valeur' and 'Unkeny::Valeur' ») : « GetX(a) - GetX(b) »
-			/// ou « FindByName("A") == FindByName("B") » ne compilaient pas, alors que C#, Lua et Python les acceptent. Les
-			/// nombres se calculent en double (comme opImplConv double) ; l'égalité compare deux entités par leur
-			/// identifiant, deux textes par leur contenu, le reste par x et y. && et || ne se surchargent pas en AngelScript :
-			/// voir l'indice de LogMessage. Contre-épreuve : NK_WS_MUTATION=as_valeur_sans_operateurs.
+			/// « No matching operator that takes the types 'Unkeny::Valeur' and 'Unkeny::Valeur' ») : « GetX(a) -
+			/// GetX(b) » ou « FindByName("A") == FindByName("B") » ne compilaient pas, alors que C#, Lua et Python les
+			/// acceptent. Les nombres se calculent en double (comme opImplConv double) ; l'égalité compare deux entités
+			/// par leur identifiant, deux textes par leur contenu, le reste par x et y. && et || ne se surchargent pas
+			/// en AngelScript : voir l'indice de LogMessage. Contre-épreuve : NK_WS_MUTATION=as_valeur_sans_operateurs.
 			const AsValue &Other(asIScriptGeneric *g) noexcept {
 				return *static_cast<const AsValue *>(g->GetArgAddress(0));
 			}
+
 			void ValuePlus(asIScriptGeneric *g) {
 				g->SetReturnDouble(Self(g).x + Other(g).x);
 			}
+
 			void ValueMinus(asIScriptGeneric *g) {
 				g->SetReturnDouble(Self(g).x - Other(g).x);
 			}
+
 			void ValueTimes(asIScriptGeneric *g) {
 				g->SetReturnDouble(Self(g).x * Other(g).x);
 			}
+
 			void ValueDivide(asIScriptGeneric *g) {
 				g->SetReturnDouble(Self(g).x / Other(g).x);
 			}
+
 			void ValueEquals(asIScriptGeneric *g) {
 				const AsValue &a = Self(g);
 				const AsValue &b = Other(g);
@@ -396,6 +421,7 @@ namespace nkentseu {
 				}
 				g->SetReturnByte(equal ? 1u : 0u);
 			}
+
 			void ValueCompare(asIScriptGeneric *g) {
 				const float64 a = Self(g).x, b = Other(g).x;
 				const int32 c = a < b ? -1 : (a > b ? 1 : 0);
@@ -453,12 +479,13 @@ namespace nkentseu {
 					const char *Language() const noexcept override {
 						return "as";
 					}
+
 					bool IsReady() const noexcept override {
 						return mEngine != nullptr && mContext != nullptr;
 					}
 
 					bool SetNatives(const char *module, const char *declare, const NkNative *natives,
-									  uint32 count) noexcept override {
+									uint32 count) noexcept override {
 						if (!IsReady() || !IsValidName(module)) {
 							SetError("machine AngelScript absente, ou nom de module invalide");
 							return false;
@@ -482,8 +509,10 @@ namespace nkentseu {
 							}
 							mNatives[mNativeCount] = natives[i];
 							char decl[192] = {};
-							(void)NkSnprintf(decl, sizeof(decl), "%s::Valeur %s(const ?&in ...)", mSpace, natives[i].name);
-							if (mEngine->RegisterGlobalFunction(decl, asFUNCTION(NativeAs), asCALL_GENERIC, &mNatives[mNativeCount]) >= 0) {
+							(void)NkSnprintf(decl, sizeof(decl), "%s::Valeur %s(const ?&in ...)", mSpace,
+											 natives[i].name);
+							if (mEngine->RegisterGlobalFunction(decl, asFUNCTION(NativeAs), asCALL_GENERIC,
+																&mNatives[mNativeCount]) >= 0) {
 								++mNativeCount;
 							}
 						}
@@ -502,11 +531,12 @@ namespace nkentseu {
 						}
 						const char *section = nameSection != nullptr ? nameSection : "script";
 						// (06/12/2026 ; décision : « tous les .as d'un projet se
-						// compilent en UN SEUL module par projet, donc l'état est partagé entre fichiers, comme le C# d'un
-						// projet »). Avant, chaque fichier était SON module (LoadFromFile, gardé tel quel) : une
+						// compilent en UN SEUL module par projet, donc l'état est partagé entre fichiers, comme le C#
+						// d'un projet »). Avant, chaque fichier était SON module (LoadFromFile, gardé tel quel) : une
 						// globale d'UKOutils.as n'était pas vue de Niveau.as, et un héritier en tenait une COPIE.
-						// Contre-épreuve : NK_WS_MUTATION=as_module_par_fichier -> le chemin d'avant (les options, la file
-						// des clics et le niveau en cours d'UKBlob ne se partagent plus : le parcours des clics échoue).
+						// Contre-épreuve : NK_WS_MUTATION=as_module_par_fichier -> le chemin d'avant (les options, la
+						// file des clics et le niveau en cours d'UKBlob ne se partagent plus : le parcours des clics
+						// échoue).
 						if (NamedMutation("as_module_par_fichier")) {
 							return LoadFromFile(section, source);
 						}
@@ -515,22 +545,24 @@ namespace nkentseu {
 
 					/// Le fichier `section` rejoint LE MODULE DU PROJET (la machine sert un projet ;
 					/// les fichiers d'un autre projet y entreraient aussi). Tout le projet se recompile : une classe
-					/// d'AngelScript ne voit que son module. Un fichier déjà compilé tel quel n'est pas recompilé. Un échec
-					/// laisse servir le module d'avant ; le fichier ATTEND alors (il utilise peut-être un fichier qui vient
-					/// après : l'hôte le relance quand un autre se charge) et la première erreur est rendue.
+					/// d'AngelScript ne voit que son module. Un fichier déjà compilé tel quel n'est pas recompilé. Un
+					/// échec laisse servir le module d'avant ; le fichier ATTEND alors (il utilise peut-être un fichier
+					/// qui vient après : l'hôte le relance quand un autre se charge) et la première erreur est rendue.
 					/// Limite : un fichier retiré du projet reste dans le module jusqu'au prochain démarrage.
 					bool LoadIntoProject(const char *section, const char *source) noexcept {
 						const NkString nameS(section);
 						const NkString text(source);
 						const usize already = Index(mProjectSections, nameS);
-						if (already < mProjectSections.Size() && mProjectSources[already] == text && !mModules.Empty()) {
+						if (already < mProjectSections.Size() && mProjectSources[already] == text &&
+							!mModules.Empty()) {
 							(void)Remove(mPendingSections, mPendingSources, nameS);
 							return true;
 						}
 						NkVector<NkString> sections = mProjectSections;
 						NkVector<NkString> sources = mProjectSources;
 						Set(sections, sources, nameS, text);
-						// 1. le projet, ce fichier et ceux qui attendent : un fichier qui attendait celui-ci compile avec lui
+						// 1. le projet, ce fichier et ceux qui attendent : un fichier qui attendait celui-ci compile
+						// avec lui
 						if (!mPendingSections.Empty()) {
 							NkVector<NkString> s1 = sections;
 							NkVector<NkString> t1 = sources;
@@ -558,7 +590,7 @@ namespace nkentseu {
 					/// vivantes gardent le code de leur module, comme après un rechargement). Raté : le module d'avant
 					/// reste, mError dit la première erreur.
 					bool Construct(const NkVector<NkString> &sections, const NkVector<NkString> &sources,
-									const char *section) noexcept {
+								   const char *section) noexcept {
 						mError[0] = '\0';
 						char name[32] = {};
 						(void)NkSnprintf(name, sizeof(name), "nkas_%u", static_cast<unsigned int>(mNextModule++));
@@ -574,7 +606,8 @@ namespace nkentseu {
 						const int r = added ? mod->Build() : asERROR;
 						if (r < 0) {
 							if (mError[0] == '\0') {
-								(void)NkSnprintf(mError, kErrorSize, "%s : la compilation AngelScript a échoué (code %d)", section, r);
+								(void)NkSnprintf(mError, kErrorSize,
+												 "%s : la compilation AngelScript a échoué (code %d)", section, r);
 							}
 							mod->Discard();
 							return false;
@@ -602,9 +635,10 @@ namespace nkentseu {
 						}
 						return names.Size();
 					}
+
 					/// Remplace la source de `nom` (même rang), ou l'ajoute à la fin.
 					static void Set(NkVector<NkString> &names, NkVector<NkString> &texts, const NkString &name,
-									  const NkString &text) noexcept {
+									const NkString &text) noexcept {
 						const usize k = Index(names, name);
 						if (k < names.Size()) {
 							texts[k] = text;
@@ -613,7 +647,9 @@ namespace nkentseu {
 						names.PushBack(name);
 						texts.PushBack(text);
 					}
-					static bool Remove(NkVector<NkString> &names, NkVector<NkString> &texts, const NkString &name) noexcept {
+
+					static bool Remove(NkVector<NkString> &names, NkVector<NkString> &texts,
+									   const NkString &name) noexcept {
 						const usize k = Index(names, name);
 						if (k >= names.Size()) {
 							return false;
@@ -623,22 +659,23 @@ namespace nkentseu {
 						return true;
 					}
 
-					/// Le chemin d'avant le 06/12/2026 (un module par fichier, l'héritier recevant les sections de sa base),
-					/// gardé pour la contre-épreuve as_module_par_fichier.
+					/// Le chemin d'avant le 06/12/2026 (un module par fichier, l'héritier recevant les sections de sa
+					/// base), gardé pour la contre-épreuve as_module_par_fichier.
 					bool LoadFromFile(const char *section, const char *source) noexcept {
 						char name[32] = {};
 						(void)NkSnprintf(name, sizeof(name), "nkas_%u", static_cast<unsigned int>(mNextModule++));
 						// (02/12/2026) L'HÉRITAGE ENTRE FICHIERS : « class Niveau : NiveauBase » dont la
-						// base vit dans un AUTRE module (son fichier). Le module de l'héritier reçoit d'abord les sections du
-						// module de la base (la base, et ses propres parentes), puis la sienne. La base doit être chargée
-						// avant (l'hôte s'en charge : NkTextScripts). Contre-épreuve : NK_WS_MUTATION=sc11_as_sans_parent
-						// (le module de l'héritier seul) -> la compilation échoue (« G06_NiveauBase » inconnue), (her1) et
-						// le G06 AngelScript ROUGES.
+						// base vit dans un AUTRE module (son fichier). Le module de l'héritier reçoit d'abord les
+						// sections du module de la base (la base, et ses propres parentes), puis la sienne. La base
+						// doit être chargée avant (l'hôte s'en charge : NkTextScripts). Contre-épreuve :
+						// NK_WS_MUTATION=sc11_as_sans_parent (le module de l'héritier seul) -> la compilation échoue («
+						// G06_NiveauBase » inconnue), (her1) et le G06 AngelScript ROUGES.
 						char className[64];
 						char parent[64];
 						NkSectionClassName(section, className, sizeof(className));
 						const ModuleAs *mp = nullptr;
-						if (!MutationWithoutParent() && NkClassParent(source, className, "as", parent, sizeof(parent))) {
+						if (!MutationWithoutParent() &&
+							NkClassParent(source, className, "as", parent, sizeof(parent))) {
 							mp = ClassModule(parent);
 						}
 						asIScriptModule *mod = mEngine->GetModule(name, asGM_ALWAYS_CREATE);
@@ -654,7 +691,8 @@ namespace nkentseu {
 						const int r = added ? mod->Build() : asERROR;
 						if (r < 0) {
 							if (mError[0] == '\0') {
-								(void)NkSnprintf(mError, kErrorSize, "%s : la compilation AngelScript a échoué (code %d)", section, r);
+								(void)NkSnprintf(mError, kErrorSize,
+												 "%s : la compilation AngelScript a échoué (code %d)", section, r);
 							}
 							mod->Discard();
 							return false;
@@ -666,8 +704,9 @@ namespace nkentseu {
 							inherited = mp->sections;
 							sourcesInherited = mp->sources;
 						}
-						// Le module précédent de la même section est remplacé (retiré du moteur) : ses instances vivantes
-						// gardent leur code ; les nouvelles prennent celui-ci. Les autres modules gardent leur rang.
+						// Le module précédent de la même section est remplacé (retiré du moteur) : ses instances
+						// vivantes gardent leur code ; les nouvelles prennent celui-ci. Les autres modules gardent leur
+						// rang.
 						for (usize k = 0u; k < mModules.Size(); ++k) {
 							if (mModules[k].section == section) {
 								mModules[k].module->Discard();
@@ -705,6 +744,7 @@ namespace nkentseu {
 					bool HasClass(const char *className) const noexcept override {
 						return IsReady() && className != nullptr && TypeOf(className) != nullptr;
 					}
+
 					/// (02/12/2026) La ligne de la fonction AngelScript qui appelle la native en cours.
 					int32 CurrentLine() const noexcept override {
 						asIScriptContext *ctx = asGetActiveContext();
@@ -748,8 +788,8 @@ namespace nkentseu {
 						if (o == nullptr) {
 							return nullptr;
 						}
-						// Une CASE à génération (l'objet est rangé APRÈS l'exécution : un constructeur qui crée d'autres
-						// instances a pu agrandir le tableau).
+						// Une CASE à génération (l'objet est rangé APRÈS l'exécution : un constructeur qui crée
+						// d'autres instances a pu agrandir le tableau).
 						uint32 k = 0u;
 						if (!mFree.Empty()) {
 							k = mFree.Back();
@@ -761,7 +801,8 @@ namespace nkentseu {
 						mSlots[k].object = o;
 						mSlots[k].generation = mSlots[k].generation + 1u;
 						const uint64 mask = (static_cast<uint64>(1u) << kSlotBits) - 1u;
-						const uint64 key = ((static_cast<uint64>(mSlots[k].generation) & mask) << kSlotBits) | static_cast<uint64>(k + 1u);
+						const uint64 key = ((static_cast<uint64>(mSlots[k].generation) & mask) << kSlotBits) |
+										   static_cast<uint64>(k + 1u);
 						return reinterpret_cast<void *>(static_cast<uintptr>(key));
 					}
 
@@ -773,23 +814,26 @@ namespace nkentseu {
 						asIScriptObject *o = c->object;
 						c->object = nullptr;
 						mFree.PushBack(static_cast<uint32>(c - &mSlots[0]));
-						o->Release(); // en dernier : un destructeur de script peut créer des instances (le tableau bouge)
+						o->Release(); // en dernier : un destructeur de script peut créer des instances (le tableau
+									  // bouge)
 					}
 
 					NkCallResult Call(void *instance, const char *method, const NkValue *args,
-									uint32 count) noexcept override {
+									  uint32 count) noexcept override {
 						return CallInternal(instance, method, args, count, nullptr);
 					}
+
 					/// (10/12/2026) La valeur rendue : lue par GetAddressOfReturnValue AVANT Fermer (qui rend
 					/// le contexte), selon le type de retour de la méthode (void : NK_ValueKind_None).
 					NkCallResult CallWithValue(void *instance, const char *method, const NkValue *args, uint32 count,
-											  NkValue &output) noexcept override {
+											   NkValue &output) noexcept override {
 						output = NkValue();
 						return CallInternal(instance, method, args, count, &output);
 					}
+
 					/// Le corps de Call (inchangé), et `output` : nul, rien n'est lu (comme avant).
 					NkCallResult CallInternal(void *instance, const char *method, const NkValue *args, uint32 count,
-										   NkValue *output) noexcept {
+											  NkValue *output) noexcept {
 						AsSlot *c = IsReady() ? Slot(instance) : nullptr;
 						if (c == nullptr || method == nullptr) {
 							return NkCallResult::NK_CallResult_Missing;
@@ -801,7 +845,8 @@ namespace nkentseu {
 						}
 						const asUINT np = f->GetParamCount();
 						if (np > kMaxParams) {
-							(void)NkSnprintf(mError, kErrorSize, "%s : plus de %u paramètres", method, static_cast<unsigned int>(kMaxParams));
+							(void)NkSnprintf(mError, kErrorSize, "%s : plus de %u paramètres", method,
+											 static_cast<unsigned int>(kMaxParams));
 							return NkCallResult::NK_CallResult_Error;
 						}
 						bool nested = false;
@@ -815,13 +860,15 @@ namespace nkentseu {
 						bool ok = mContext->SetObject(o) >= 0;
 						asUINT wrong = 0u;
 						for (asUINT i = 0u; i < np && ok; ++i) {
-							ok = SetArg(f, i, i < count && args != nullptr ? args[i] : NkValue(), strings[i], values[i], prims[i]);
+							ok = SetArg(f, i, i < count && args != nullptr ? args[i] : NkValue(), strings[i], values[i],
+										prims[i]);
 							wrong = ok ? wrong : i;
 						}
 						NkCallResult result = NkCallResult::NK_CallResult_Done;
 						if (!ok) {
 							(void)NkSnprintf(mError, kErrorSize,
-											 "%s : le paramètre %u n'est pas d'un type pris en charge (bool, entiers, réels, string, Valeur)",
+											 "%s : le paramètre %u n'est pas d'un type pris en charge (bool, entiers, "
+											 "réels, string, Valeur)",
 											 method, static_cast<unsigned int>(wrong));
 							result = NkCallResult::NK_CallResult_Error;
 						} else {
@@ -852,7 +899,9 @@ namespace nkentseu {
 						static constexpr uint32 kMaxArgs = 16u;
 						NkValue vals[kMaxArgs];
 						const int argc = g->GetArgCount();
-						const uint32 count = argc < 0 ? 0u : (static_cast<uint32>(argc) < kMaxArgs ? static_cast<uint32>(argc) : kMaxArgs);
+						const uint32 count =
+							argc < 0 ? 0u
+									 : (static_cast<uint32>(argc) < kMaxArgs ? static_cast<uint32>(argc) : kMaxArgs);
 						for (uint32 i = 0u; i < count; ++i) {
 							vals[i] = Read(g->GetArgTypeId(i), g->GetArgAddress(i));
 						}
@@ -875,16 +924,21 @@ namespace nkentseu {
 					void LogMessage(const char *section, int line, int column, const char *message) noexcept {
 						if (mError[0] == '\0') {
 							// (07/12/2026) L'INDICE : « a && b » entre deux résultats de natives (deux
-							// Unkeny::Valeur) ne compile pas, et le message d'AngelScript ne dit pas quoi écrire. && || ^^ ne se
-							// surchargent pas : on dit la forme qui marche. Contre-épreuve : NK_WS_MUTATION=as_sans_indice.
+							// Unkeny::Valeur) ne compile pas, et le message d'AngelScript ne dit pas quoi écrire. && ||
+							// ^^ ne se surchargent pas : on dit la forme qui marche. Contre-épreuve :
+							// NK_WS_MUTATION=as_sans_indice.
 							const NkString m(message != nullptr ? message : "");
-							const bool twoValues = m.Contains("No matching operator") && m.Contains("::Valeur' and '") &&
-													 m.Contains("::Valeur' found") && !NamedMutation("as_sans_indice");
-							(void)NkSnprintf(mError, kErrorSize, "%s (%d, %d) : %s%s", section != nullptr ? section : "?", line,
-											 column, m.CStr(),
-											 twoValues ? " (deux valeurs rendues par des natives : seuls + - * / == != < > <= >= les lient"
-														   " en AngelScript ; écris bool(a) && bool(b), ou range-les d'abord dans des variables typées)"
-														 : "");
+							const bool twoValues = m.Contains("No matching operator") &&
+												   m.Contains("::Valeur' and '") && m.Contains("::Valeur' found") &&
+												   !NamedMutation("as_sans_indice");
+							(void)NkSnprintf(
+								mError, kErrorSize, "%s (%d, %d) : %s%s", section != nullptr ? section : "?", line,
+								column, m.CStr(),
+								twoValues
+									? " (deux valeurs rendues par des natives : seuls + - * / == != < > <= >= les lient"
+									  " en AngelScript ; écris bool(a) && bool(b), ou range-les d'abord dans des "
+									  "variables typées)"
+									: "");
 						}
 					}
 
@@ -902,15 +956,18 @@ namespace nkentseu {
 							asIScriptObject *object = nullptr;
 							uint32 generation = 0u;
 					};
+
 					struct ModuleAs {
 							asIScriptModule *module = nullptr;
 							NkString section;
 							// (02/12/2026) L'HÉRITAGE : les sections du module, la sienne EN DERNIER
-							// (avant elle, celles de sa classe parente, et de la parente de celle-ci...). Un héritier les
-							// reprend toutes : une classe d'AngelScript ne voit que les classes de son propre module.
+							// (avant elle, celles de sa classe parente, et de la parente de celle-ci...). Un héritier
+							// les reprend toutes : une classe d'AngelScript ne voit que les classes de son propre
+							// module.
 							NkVector<NkString> sections;
 							NkVector<NkString> sources;
 					};
+
 					/// La clé d'une instance : (génération << kSlotBits) | (case + 1). Sur 32 bits, 16 bits chacun.
 					static constexpr uint32 kSlotBits = sizeof(uintptr) >= 8u ? 32u : 16u;
 
@@ -928,12 +985,14 @@ namespace nkentseu {
 						return (c.object != nullptr && (sameGeneration || MutationAs() == 2)) ? &c : nullptr;
 					}
 
-					/// La classe `classe` du module le plus récent qui la déclare (classe de script, avec une fabrique).
+					/// La classe `classe` du module le plus récent qui la déclare (classe de script, avec une
+					/// fabrique).
 					asITypeInfo *TypeOf(const char *className) const noexcept {
 						for (usize i = mModules.Size(); i > 0u; --i) {
 							asIScriptModule *mod = mModules[i - 1u].module;
 							asITypeInfo *t = mod != nullptr ? mod->GetTypeInfoByName(className) : nullptr;
-							if (t != nullptr && (t->GetFlags() & asOBJ_SCRIPT_OBJECT) != 0u && t->GetFactoryCount() > 0u) {
+							if (t != nullptr && (t->GetFlags() & asOBJ_SCRIPT_OBJECT) != 0u &&
+								t->GetFactoryCount() > 0u) {
 								return t;
 							}
 						}
@@ -972,8 +1031,8 @@ namespace nkentseu {
 						return nullptr;
 					}
 
-					/// Prépare `f` dans le contexte ; s'il exécute déjà (une native qui rappelle la machine : réentrance),
-					/// son état est empilé (PushState) et sera rendu par Fermer.
+					/// Prépare `f` dans le contexte ; s'il exécute déjà (une native qui rappelle la machine :
+					/// réentrance), son état est empilé (PushState) et sera rendu par Fermer.
 					bool Open(asIScriptFunction *f, bool &nested) noexcept {
 						nested = mContext->GetState() == asEXECUTION_ACTIVE;
 						const bool push = nested && MutationAs() != 1;
@@ -990,6 +1049,7 @@ namespace nkentseu {
 						}
 						return true;
 					}
+
 					void Close(bool nested) noexcept {
 						if (nested) {
 							(void)mContext->PopState();
@@ -1000,14 +1060,16 @@ namespace nkentseu {
 
 					void LogExecution(int r, asIScriptFunction *f) noexcept {
 						char decl[160] = {};
-						(void)NkSnprintf(decl, sizeof(decl), "%s", f != nullptr ? f->GetDeclaration(true, true, false) : "?");
+						(void)NkSnprintf(decl, sizeof(decl), "%s",
+										 f != nullptr ? f->GetDeclaration(true, true, false) : "?");
 						if (r == asEXECUTION_EXCEPTION) {
 							const char *section = nullptr;
 							int column = 0;
 							const int line = mContext->GetExceptionLineNumber(&column, &section);
 							const char *text = mContext->GetExceptionString();
-							(void)NkSnprintf(mError, kErrorSize, "%s (%d, %d) : %s (dans %s)", section != nullptr ? section : "?",
-											 line, column, text != nullptr ? text : "exception", decl);
+							(void)NkSnprintf(mError, kErrorSize, "%s (%d, %d) : %s (dans %s)",
+											 section != nullptr ? section : "?", line, column,
+											 text != nullptr ? text : "exception", decl);
 						} else {
 							(void)NkSnprintf(mError, kErrorSize, "l'appel de %s a échoué (état %d)", decl, r);
 						}
@@ -1055,7 +1117,7 @@ namespace nkentseu {
 
 					/// Le paramètre `i` de `f`, converti à son type (par valeur ou par référence).
 					bool SetArg(asIScriptFunction *f, asUINT i, const NkValue &v, NkString &string, AsValue &value,
-								  uint64 &prim) noexcept {
+								uint64 &prim) noexcept {
 						int tid = 0;
 						asDWORD flags = 0u;
 						if (f->GetParam(i, &tid, &flags) < 0) {
@@ -1090,8 +1152,10 @@ namespace nkentseu {
 								break;
 						}
 						if (tid == mStringTypeId) {
-							string = NkString(v.kind == NkValueKind::NK_ValueKind_Text && v.text != nullptr ? v.text : "");
-							return (ref ? mContext->SetArgAddress(i, &string) : mContext->SetArgObject(i, &string)) >= 0;
+							string =
+								NkString(v.kind == NkValueKind::NK_ValueKind_Text && v.text != nullptr ? v.text : "");
+							return (ref ? mContext->SetArgAddress(i, &string) : mContext->SetArgObject(i, &string)) >=
+								   0;
 						}
 						if (tid == mValueTypeId) {
 							value = ToAs(v);
@@ -1103,10 +1167,9 @@ namespace nkentseu {
 						return false;
 					}
 
-					/// Un paramètre primitif : par valeur selon sa taille, ou par référence (rangé dans `prim`, octet par
-					/// octet : le bon boutisme sur toute machine).
-					template <typename T>
-					bool Primitive(asUINT i, T value, bool ref, uint64 &prim) noexcept {
+					/// Un paramètre primitif : par valeur selon sa taille, ou par référence (rangé dans `prim`, octet
+					/// par octet : le bon boutisme sur toute machine).
+					template <typename T> bool Primitive(asUINT i, T value, bool ref, uint64 &prim) noexcept {
 						if (ref) {
 							prim = 0u;
 							(void)memory::NkMemCopy(&prim, &value, sizeof(T));
@@ -1134,35 +1197,49 @@ namespace nkentseu {
 							}
 						};
 						asIScriptEngine *m = mEngine;
-						r(m->RegisterObjectType("Valeur", static_cast<int>(sizeof(AsValue)), asOBJ_VALUE | asOBJ_APP_CLASS_CDAK));
-						r(m->RegisterObjectBehaviour("Valeur", asBEHAVE_CONSTRUCT, "void f()", asFUNCTION(ValueConstruct),
-													 asCALL_GENERIC));
+						r(m->RegisterObjectType("Valeur", static_cast<int>(sizeof(AsValue)),
+												asOBJ_VALUE | asOBJ_APP_CLASS_CDAK));
+						r(m->RegisterObjectBehaviour("Valeur", asBEHAVE_CONSTRUCT, "void f()",
+													 asFUNCTION(ValueConstruct), asCALL_GENERIC));
 						r(m->RegisterObjectBehaviour("Valeur", asBEHAVE_CONSTRUCT, "void f(const Valeur &in)",
 													 asFUNCTION(ValueCopy), asCALL_GENERIC));
 						r(m->RegisterObjectBehaviour("Valeur", asBEHAVE_DESTRUCT, "void f()", asFUNCTION(ValueDestroy),
 													 asCALL_GENERIC));
-						r(m->RegisterObjectMethod("Valeur", "Valeur &opAssign(const Valeur &in)", asFUNCTION(ValueAssign),
-												  asCALL_GENERIC));
+						r(m->RegisterObjectMethod("Valeur", "Valeur &opAssign(const Valeur &in)",
+												  asFUNCTION(ValueAssign), asCALL_GENERIC));
 						const AsValue model;
 						r(m->RegisterObjectProperty("Valeur", "double x", static_cast<int>(Offset(&model, &model.x))));
 						r(m->RegisterObjectProperty("Valeur", "double y", static_cast<int>(Offset(&model, &model.y))));
 						// (06/12/2026) le genre (0 rien, 1 réel, 2 entier, 3 booléen, 4 texte, 5 entité,
 						// 6 vec2), comme `genre` en C# : GetFieldBool / GetFieldVec2 disent ainsi si le champ a été lu.
-						r(m->RegisterObjectProperty("Valeur", "const uint genre", static_cast<int>(Offset(&model, &model.kind))));
-						r(m->RegisterObjectMethod("Valeur", "double opImplConv() const", asFUNCTION(ValueToDouble), asCALL_GENERIC));
-						r(m->RegisterObjectMethod("Valeur", "float opImplConv() const", asFUNCTION(ValueToFloat), asCALL_GENERIC));
-						r(m->RegisterObjectMethod("Valeur", "int64 opImplConv() const", asFUNCTION(ValueToInt64), asCALL_GENERIC));
-						r(m->RegisterObjectMethod("Valeur", "int opImplConv() const", asFUNCTION(ValueToInt), asCALL_GENERIC));
-						r(m->RegisterObjectMethod("Valeur", "bool opImplConv() const", asFUNCTION(ValueToBool), asCALL_GENERIC));
-						r(m->RegisterObjectMethod("Valeur", "string opImplConv() const", asFUNCTION(ValueToText), asCALL_GENERIC));
+						r(m->RegisterObjectProperty("Valeur", "const uint genre",
+													static_cast<int>(Offset(&model, &model.kind))));
+						r(m->RegisterObjectMethod("Valeur", "double opImplConv() const", asFUNCTION(ValueToDouble),
+												  asCALL_GENERIC));
+						r(m->RegisterObjectMethod("Valeur", "float opImplConv() const", asFUNCTION(ValueToFloat),
+												  asCALL_GENERIC));
+						r(m->RegisterObjectMethod("Valeur", "int64 opImplConv() const", asFUNCTION(ValueToInt64),
+												  asCALL_GENERIC));
+						r(m->RegisterObjectMethod("Valeur", "int opImplConv() const", asFUNCTION(ValueToInt),
+												  asCALL_GENERIC));
+						r(m->RegisterObjectMethod("Valeur", "bool opImplConv() const", asFUNCTION(ValueToBool),
+												  asCALL_GENERIC));
+						r(m->RegisterObjectMethod("Valeur", "string opImplConv() const", asFUNCTION(ValueToText),
+												  asCALL_GENERIC));
 						// (07/12/2026) les opérateurs entre deux valeurs (voir ValuePlus).
 						if (!NamedMutation("as_valeur_sans_operateurs")) {
-							r(m->RegisterObjectMethod("Valeur", "double opAdd(const Valeur &in) const", asFUNCTION(ValuePlus), asCALL_GENERIC));
-							r(m->RegisterObjectMethod("Valeur", "double opSub(const Valeur &in) const", asFUNCTION(ValueMinus), asCALL_GENERIC));
-							r(m->RegisterObjectMethod("Valeur", "double opMul(const Valeur &in) const", asFUNCTION(ValueTimes), asCALL_GENERIC));
-							r(m->RegisterObjectMethod("Valeur", "double opDiv(const Valeur &in) const", asFUNCTION(ValueDivide), asCALL_GENERIC));
-							r(m->RegisterObjectMethod("Valeur", "bool opEquals(const Valeur &in) const", asFUNCTION(ValueEquals), asCALL_GENERIC));
-							r(m->RegisterObjectMethod("Valeur", "int opCmp(const Valeur &in) const", asFUNCTION(ValueCompare), asCALL_GENERIC));
+							r(m->RegisterObjectMethod("Valeur", "double opAdd(const Valeur &in) const",
+													  asFUNCTION(ValuePlus), asCALL_GENERIC));
+							r(m->RegisterObjectMethod("Valeur", "double opSub(const Valeur &in) const",
+													  asFUNCTION(ValueMinus), asCALL_GENERIC));
+							r(m->RegisterObjectMethod("Valeur", "double opMul(const Valeur &in) const",
+													  asFUNCTION(ValueTimes), asCALL_GENERIC));
+							r(m->RegisterObjectMethod("Valeur", "double opDiv(const Valeur &in) const",
+													  asFUNCTION(ValueDivide), asCALL_GENERIC));
+							r(m->RegisterObjectMethod("Valeur", "bool opEquals(const Valeur &in) const",
+													  asFUNCTION(ValueEquals), asCALL_GENERIC));
+							r(m->RegisterObjectMethod("Valeur", "int opCmp(const Valeur &in) const",
+													  asFUNCTION(ValueCompare), asCALL_GENERIC));
 						}
 						return ok;
 					}
@@ -1189,7 +1266,8 @@ namespace nkentseu {
 
 			void MessageAs(const asSMessageInfo *msg, void *machine) {
 				if (msg != nullptr && machine != nullptr && msg->type == asMSGTYPE_ERROR) {
-					static_cast<NkAngelScriptMachine *>(machine)->LogMessage(msg->section, msg->row, msg->col, msg->message);
+					static_cast<NkAngelScriptMachine *>(machine)->LogMessage(msg->section, msg->row, msg->col,
+																			 msg->message);
 				}
 			}
 

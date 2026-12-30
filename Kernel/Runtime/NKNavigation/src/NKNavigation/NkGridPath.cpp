@@ -1,4 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkGridPath.cpp : le plus court chemin sur une grille (BFS), puis le lissage par ligne de vue.
 // Une case (x, y) est rangée à l'indice y * largeur + x ; 1 veut dire bloquée, 0 libre.
 #include "NKNavigation/NkGridPath.h"
@@ -71,7 +75,8 @@ namespace nkentseu {
 
 		// Plus court chemin : 1. parcours en largeur du départ jusqu'au but ; 2. remontée des parents ;
 		// 3. lissage par ligne de vue si on le demande.
-		bool NkGridPath::FindPath(int32 startX, int32 startY, int32 goalX, int32 goalY, NkVector<NkGridCell> &outPath, bool smooth) const {
+		bool NkGridPath::FindPath(int32 startX, int32 startY, int32 goalX, int32 goalY, NkVector<NkGridCell> &outPath,
+								  bool smooth) const {
 			outPath.Clear();
 			if (IsBlocked(startX, startY) || IsBlocked(goalX, goalY)) {
 				return false;

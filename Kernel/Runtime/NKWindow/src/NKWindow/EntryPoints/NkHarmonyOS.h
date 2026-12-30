@@ -1,12 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 
 /**
  * @file NkHarmonyOS.h
- * @brief Point d'entrée HarmonyOS (NativeAbility), équivalent de NkAndroid.h : module NAPI, rappels du XComponent, pont ArkTS vers le natif et thread de nkmain().
+ * @brief Point d'entrée HarmonyOS (NativeAbility), équivalent de NkAndroid.h : module NAPI, rappels du XComponent, pont
+ * ArkTS vers le natif et thread de nkmain().
  * @ingroup NKWindow
- * @note À inclure une seule fois, dans le fichier source qui implémente nkmain(). La .so est chargée par la NativeAbility ArkTS : il n'y a pas de main classique, mais un module NAPI dont l'enregistrement est automatique (nom NK_HARMONY_MODULE_NAME, fourni par Jenga comme le libraryname du XComponent).
- * @note Flux : ArkTS charge la .so, NkHarmonyNapiInit crée le NkEntryState et appelle NkEntryRuntimeInit, nkmain() tourne dans un thread dédié après l'attente de la surface XComponent (20 s au plus), puis NkEntryRuntimeShutdown.
+ * @note À inclure une seule fois, dans le fichier source qui implémente nkmain(). La .so est chargée par la
+ * NativeAbility ArkTS : il n'y a pas de main classique, mais un module NAPI dont l'enregistrement est automatique (nom
+ * NK_HARMONY_MODULE_NAME, fourni par Jenga comme le libraryname du XComponent).
+ * @note Flux : ArkTS charge la .so, NkHarmonyNapiInit crée le NkEntryState et appelle NkEntryRuntimeInit, nkmain()
+ * tourne dans un thread dédié après l'attente de la surface XComponent (20 s au plus), puis NkEntryRuntimeShutdown.
  */
 
 // =============================================================================
@@ -132,10 +138,13 @@ namespace nkentseu {
 		// sur quelle plateforme il tourne.
 		/**
 		 * @fn OnDispatchTouchEventCB
-		 * @brief Rappel du XComponent : un événement tactile arrive ; produit les mêmes NkTouchBegin, Move, End et Cancel que le portage Android, pour que le code applicatif ignore la plateforme.
+		 * @brief Rappel du XComponent : un événement tactile arrive ; produit les mêmes NkTouchBegin, Move, End et
+		 * Cancel que le portage Android, pour que le code applicatif ignore la plateforme.
 		 * @param comp Composant natif XComponent.
 		 * @param window Fenêtre native (OHNativeWindow).
-		 * @note Le tactile est la seule entrée d'une application HarmonyOS de ce type. Un relâchement ou une annulation sans point est synthétisé depuis l'événement lui-même, sinon l'application resterait « doigt posé ». Le premier contact reçu est tracé au journal.
+		 * @note Le tactile est la seule entrée d'une application HarmonyOS de ce type. Un relâchement ou une annulation
+		 * sans point est synthétisé depuis l'événement lui-même, sinon l'application resterait « doigt posé ». Le
+		 * premier contact reçu est tracé au journal.
 		 * @note Les coordonnées client sont locales au XComponent.
 		 */
 		inline void OnDispatchTouchEventCB(OH_NativeXComponent *comp, void *window) {
@@ -173,11 +182,16 @@ namespace nkentseu {
 			// chaque point garde le sien pour le multi-touch.
 			const auto toPhase = [](OH_NativeXComponent_TouchEventType t) {
 				switch (t) {
-					case OH_NATIVEXCOMPONENT_DOWN: return NkTouchPhase::NK_TouchPhase_Began;
-					case OH_NATIVEXCOMPONENT_MOVE: return NkTouchPhase::NK_TouchPhase_Moved;
-					case OH_NATIVEXCOMPONENT_UP: return NkTouchPhase::NK_TouchPhase_Ended;
-					case OH_NATIVEXCOMPONENT_CANCEL: return NkTouchPhase::NK_TouchPhase_Cancelled;
-					default: return NkTouchPhase::NK_TouchPhase_Stationary;
+					case OH_NATIVEXCOMPONENT_DOWN:
+						return NkTouchPhase::NK_TouchPhase_Began;
+					case OH_NATIVEXCOMPONENT_MOVE:
+						return NkTouchPhase::NK_TouchPhase_Moved;
+					case OH_NATIVEXCOMPONENT_UP:
+						return NkTouchPhase::NK_TouchPhase_Ended;
+					case OH_NATIVEXCOMPONENT_CANCEL:
+						return NkTouchPhase::NK_TouchPhase_Cancelled;
+					default:
+						return NkTouchPhase::NK_TouchPhase_Stationary;
 				}
 			};
 
@@ -230,7 +244,8 @@ namespace nkentseu {
 					NkWESystem::Events().Enqueue_Public(evt, win->GetId());
 					break;
 				}
-				default: break;
+				default:
+					break;
 			}
 		}
 
@@ -272,7 +287,8 @@ namespace {
 	};
 
 	/**
-	 * @brief Corps du thread de l'application : attend la surface XComponent (20 s au plus), appelle nkmain(), puis arrête le runtime et libère l'état.
+	 * @brief Corps du thread de l'application : attend la surface XComponent (20 s au plus), appelle nkmain(), puis
+	 * arrête le runtime et libère l'état.
 	 * @param arg Pointeur vers un NkHarmonyMainArgs.
 	 * @return nullptr.
 	 */
@@ -323,10 +339,12 @@ namespace {
 // ─────────────────────────────────────────────────────────────────────────────
 /**
  * @fn NkHarmonyOnNapiInitExtra
- * @brief Crochet applicatif facultatif (symbole faible) : permet à l'application d'ajouter ses exports NAPI sans modifier ce header.
+ * @brief Crochet applicatif facultatif (symbole faible) : permet à l'application d'ajouter ses exports NAPI sans
+ * modifier ce header.
  * @param env Environnement NAPI.
  * @param exports Objet d'exports du module.
- * @note Appelé à chaque chargement, avant la garde anti double initialisation. Absent, le pointeur est nul et rien ne change.
+ * @note Appelé à chaque chargement, avant la garde anti double initialisation. Absent, le pointeur est nul et rien ne
+ * change.
  */
 extern "C" void NkHarmonyOnNapiInitExtra(napi_env env, napi_value exports) __attribute__((weak));
 // (15/12/2026) Le meme crochet, pour NKCamera (NkHarmonyPhotoBridge.cpp) : le precedent appartient a l'application.
@@ -395,7 +413,8 @@ namespace {
 	 * @param env Environnement NAPI.
 	 * @param info Informations de l'appel ArkTS.
 	 * @return nullptr.
-	 * @note Seul moyen de lire les fichiers empaquetés dans resources/rawfile du HAP (la libc ne les voit pas) ; sans lui, toute ouverture de ressource échoue. La page générée par Jenga l'appelle sur le onLoad du XComponent.
+	 * @note Seul moyen de lire les fichiers empaquetés dans resources/rawfile du HAP (la libc ne les voit pas) ; sans
+	 * lui, toute ouverture de ressource échoue. La page générée par Jenga l'appelle sur le onLoad du XComponent.
 	 */
 	napi_value NkHarmonyNapiSetResMgr(napi_env env, napi_callback_info info) {
 		size_t argc = 1;
@@ -425,11 +444,10 @@ namespace {
 		napi_value args[4] = {};
 		napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 		if (argc >= 4) {
-			nkentseu::NkHarmonyOnSafeAreaChanged(
-				static_cast<float>(NkHarmonyNapiCount(env, args[0])),
-				static_cast<float>(NkHarmonyNapiCount(env, args[1])),
-				static_cast<float>(NkHarmonyNapiCount(env, args[2])),
-				static_cast<float>(NkHarmonyNapiCount(env, args[3])));
+			nkentseu::NkHarmonyOnSafeAreaChanged(static_cast<float>(NkHarmonyNapiCount(env, args[0])),
+												 static_cast<float>(NkHarmonyNapiCount(env, args[1])),
+												 static_cast<float>(NkHarmonyNapiCount(env, args[2])),
+												 static_cast<float>(NkHarmonyNapiCount(env, args[3])));
 		}
 		return nullptr;
 	}
@@ -445,14 +463,14 @@ namespace {
 		napi_value args[1] = {};
 		napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 		if (argc >= 1) {
-			nkentseu::NkHarmonyOnOrientationChanged(
-				static_cast<nkentseu::int32>(NkHarmonyNapiCount(env, args[0])));
+			nkentseu::NkHarmonyOnOrientationChanged(static_cast<nkentseu::int32>(NkHarmonyNapiCount(env, args[0])));
 		}
 		return nullptr;
 	}
 
 	/**
-	 * @brief Export onVirtualKeyboardChanged : transmet visibilité et hauteur du clavier virtuel à NkHarmonyOnVirtualKeyboardChanged.
+	 * @brief Export onVirtualKeyboardChanged : transmet visibilité et hauteur du clavier virtuel à
+	 * NkHarmonyOnVirtualKeyboardChanged.
 	 * @param env Environnement NAPI.
 	 * @param info Informations de l'appel ArkTS.
 	 * @return nullptr.
@@ -463,8 +481,7 @@ namespace {
 		napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 		if (argc >= 2) {
 			nkentseu::NkHarmonyOnVirtualKeyboardChanged(
-				NkHarmonyNapiBool(env, args[0]),
-				static_cast<nkentseu::uint32>(NkHarmonyNapiCount(env, args[1])));
+				NkHarmonyNapiBool(env, args[0]), static_cast<nkentseu::uint32>(NkHarmonyNapiCount(env, args[1])));
 		}
 		return nullptr;
 	}
@@ -516,16 +533,20 @@ namespace {
 	// NkHarmonyBridge.ts : côté ArkTS l'appel est optionnel (`?.`), donc une
 	// faute de frappe ne produirait aucune erreur — juste un silence.
 	/**
-	 * @brief Exporte le pont ArkTS vers le natif : zone sûre, orientation, clavier virtuel, focus, état du fenêtrage PC et nkSetResMgr.
+	 * @brief Exporte le pont ArkTS vers le natif : zone sûre, orientation, clavier virtuel, focus, état du fenêtrage PC
+	 * et nkSetResMgr.
 	 * @param env Environnement NAPI.
 	 * @param exports Objet d'exports du module.
-	 * @note Les noms exposés doivent correspondre exactement à ceux qu'appelle NkHarmonyBridge.ts : côté ArkTS l'appel est optionnel, une faute de frappe ne donnerait aucune erreur.
+	 * @note Les noms exposés doivent correspondre exactement à ceux qu'appelle NkHarmonyBridge.ts : côté ArkTS l'appel
+	 * est optionnel, une faute de frappe ne donnerait aucune erreur.
 	 */
 	inline void NkHarmonyExportBridge(napi_env env, napi_value exports) {
 		const napi_property_descriptor props[] = {
 			{"onSafeAreaChanged", nullptr, NkHarmonyNapiSafeArea, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
-			{"onOrientationChanged", nullptr, NkHarmonyNapiOrientation, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
-			{"onVirtualKeyboardChanged", nullptr, NkHarmonyNapiKeyboard, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
+			{"onOrientationChanged", nullptr, NkHarmonyNapiOrientation, nullptr, nullptr, nullptr, napi_enumerable,
+			 nullptr},
+			{"onVirtualKeyboardChanged", nullptr, NkHarmonyNapiKeyboard, nullptr, nullptr, nullptr, napi_enumerable,
+			 nullptr},
 			{"onWindowFocusChanged", nullptr, NkHarmonyNapiFocus, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
 			{"onWindowMinimized", nullptr, NkHarmonyNapiMinimized, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
 			{"onWindowMaximized", nullptr, NkHarmonyNapiMaximized, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
@@ -545,12 +566,16 @@ namespace {
 
 /**
  * @fn NkHarmonyNapiInit
- * @brief Initialisation du module NAPI, appelée par le runtime au chargement de la .so : exporte le pont, branche les rappels du XComponent, puis démarre nkmain() dans un thread dédié.
+ * @brief Initialisation du module NAPI, appelée par le runtime au chargement de la .so : exporte le pont, branche les
+ * rappels du XComponent, puis démarre nkmain() dans un thread dédié.
  * @param env Environnement NAPI.
  * @param exports Objet d'exports du module.
  * @return exports.
- * @note Garde anti double initialisation : le module peut être chargé plusieurs fois (requireNapi et libraryname du XComponent) ; nkmain() ne démarre qu'une fois, les chargements suivants ne font qu'enregistrer les exports et les rappels.
- * @note La date de compilation est écrite dès la première ligne, car rien d'autre ne distingue deux versions d'une même application sur appareil.
+ * @note Garde anti double initialisation : le module peut être chargé plusieurs fois (requireNapi et libraryname du
+ * XComponent) ; nkmain() ne démarre qu'une fois, les chargements suivants ne font qu'enregistrer les exports et les
+ * rappels.
+ * @note La date de compilation est écrite dès la première ligne, car rien d'autre ne distingue deux versions d'une même
+ * application sur appareil.
  */
 static napi_value NkHarmonyNapiInit(napi_env env, napi_value exports) {
 	// DATE DE COMPILATION de la bibliotheque native, des la premiere ligne.
@@ -690,8 +715,10 @@ namespace {
 	// Enregistrement au chargement de la bibliothèque, avant que le runtime ne
 	// cherche le module — c'est ce que fait NAPI_MODULE elle-même.
 	/**
-	 * @brief Enregistre le module NAPI au chargement de la bibliothèque, avant que le runtime le cherche (ce que fait NAPI_MODULE elle-même).
-	 * @note On construit napi_module à la main, car la macro NAPI_MODULE transforme son argument en chaîne sans l'expanser et le module s'enregistrerait sous le nom littéral NK_HARMONY_MODULE_NAME.
+	 * @brief Enregistre le module NAPI au chargement de la bibliothèque, avant que le runtime le cherche (ce que fait
+	 * NAPI_MODULE elle-même).
+	 * @note On construit napi_module à la main, car la macro NAPI_MODULE transforme son argument en chaîne sans
+	 * l'expanser et le module s'enregistrerait sous le nom littéral NK_HARMONY_MODULE_NAME.
 	 */
 	__attribute__((constructor)) void NkHarmonyRegisterModule() {
 		napi_module_register(&gNkHarmonyModule);

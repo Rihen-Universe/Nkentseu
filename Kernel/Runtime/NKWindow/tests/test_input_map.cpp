@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_input_map.cpp
 //
@@ -64,13 +66,17 @@ namespace {
 	class NkBenchGamepad final : public NkIGamepad {
 		public:
 			NkGamepadSnapshot state[NK_MAX_GAMEPADS];
+
 			bool Init() override {
 				return true;
 			}
+
 			void Shutdown() override {
 			}
+
 			void Poll() override {
 			}
+
 			uint32 GetConnectedCount() const override {
 				uint32 n = 0;
 				for (uint32 i = 0; i < NK_MAX_GAMEPADS; ++i) {
@@ -78,11 +84,14 @@ namespace {
 				}
 				return n;
 			}
+
 			const NkGamepadSnapshot &GetSnapshot(uint32 i) const override {
 				return state[i < NK_MAX_GAMEPADS ? i : 0];
 			}
+
 			void Rumble(uint32, float32, float32, float32, float32, uint32) override {
 			}
+
 			const char *GetName() const noexcept override {
 				return "ManetteDeBanc";
 			}
@@ -91,20 +100,24 @@ namespace {
 	struct NkGamepads {
 			NkGamepadSystem sys;
 			NkBenchGamepad *bench = nullptr;
+
 			NkGamepads() {
 				memory::NkAllocator &a = memory::NkGetDefaultAllocator();
 				bench = a.New<NkBenchGamepad>();
 				sys.Init(memory::NkUniquePtr<NkIGamepad>(bench, memory::NkDefaultDelete<NkIGamepad>(&a)));
 			}
+
 			void Attach(uint32 i) {
 				bench->state[i].Clear();
 				bench->state[i].connected = true;
 				sys.PollGamepads();
 			}
+
 			void Button(uint32 i, NkGamepadButton b, bool bottom) {
 				bench->state[i].buttons[static_cast<uint32>(b)] = bottom;
 				sys.PollGamepads();
 			}
+
 			void Stick(uint32 i, float x, float y) {
 				bench->state[i].axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LX)] = x;
 				bench->state[i].axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LY)] = y;
@@ -140,8 +153,8 @@ TEST_CASE(NKEventInputMap, M1_Types) {
 	const int32 game = m.AddContext("Jeu");
 	m.Context(game)->Add(NkInputBinding::Key(skip, NkKey::NK_Key_Space));
 	m.Context(game)->Add(NkInputBinding::Composite1D(forward, K(NkKey::NK_Key_D), K(NkKey::NK_Key_A)));
-	m.Context(game)->Add(NkInputBinding::Composite2D(move, K(NkKey::NK_Key_Right), K(NkKey::NK_Key_Left), K(NkKey::NK_Key_Up),
-													K(NkKey::NK_Key_Down)));
+	m.Context(game)->Add(NkInputBinding::Composite2D(move, K(NkKey::NK_Key_Right), K(NkKey::NK_Key_Left),
+													 K(NkKey::NK_Key_Up), K(NkKey::NK_Key_Down)));
 	Key(m, NkKey::NK_Key_Space, true);
 	Key(m, NkKey::NK_Key_A, true);
 	Key(m, NkKey::NK_Key_Right, true);
@@ -213,11 +226,16 @@ TEST_CASE(NKEventInputMap, M4_Triggers) {
 	const NkInputActionId typed = m.DeclareAction("Tape", NkInputValueType::NK_InputValueType_Button);
 	const NkInputActionId dbl = m.DeclareAction("Double", NkInputValueType::NK_InputValueType_Button);
 	const int32 c = m.AddContext("Jeu", 0, false);
-	m.Context(c)->Add(NkInputBinding::Key(clip, NkKey::NK_Key_E).WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Pressed));
-	m.Context(c)->Add(NkInputBinding::Key(release, NkKey::NK_Key_E).WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Released));
-	m.Context(c)->Add(NkInputBinding::Key(held, NkKey::NK_Key_E).WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Hold, 0.5f));
-	m.Context(c)->Add(NkInputBinding::Key(typed, NkKey::NK_Key_E).WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Tap, 0.25f));
-	m.Context(c)->Add(NkInputBinding::Key(dbl, NkKey::NK_Key_E).WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Double_Tap, 0.3f));
+	m.Context(c)->Add(
+		NkInputBinding::Key(clip, NkKey::NK_Key_E).WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Pressed));
+	m.Context(c)->Add(
+		NkInputBinding::Key(release, NkKey::NK_Key_E).WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Released));
+	m.Context(c)->Add(
+		NkInputBinding::Key(held, NkKey::NK_Key_E).WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Hold, 0.5f));
+	m.Context(c)->Add(
+		NkInputBinding::Key(typed, NkKey::NK_Key_E).WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Tap, 0.25f));
+	m.Context(c)->Add(NkInputBinding::Key(dbl, NkKey::NK_Key_E)
+						  .WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Double_Tap, 0.3f));
 
 	// Appui court (0,1 s) : presse une image, tape au lacher, pas de maintenu.
 	Key(m, NkKey::NK_Key_E, true);
@@ -352,7 +370,7 @@ TEST_CASE(NKEventInputMap, M8_Capture) {
 	const int32 c = m.AddContext("Jeu");
 	const int32 b0 = m.Context(c)->Add(NkInputBinding::Key(skip, NkKey::NK_Key_Space));
 	const int32 b1 = m.Context(c)->Add(NkInputBinding::Composite2D(move, K(NkKey::NK_Key_D), K(NkKey::NK_Key_A),
-																	K(NkKey::NK_Key_W), K(NkKey::NK_Key_S)));
+																   K(NkKey::NK_Key_W), K(NkKey::NK_Key_S)));
 	ASSERT_TRUE(m.BeginRebind(c, b0));
 	Key(m, NkKey::NK_Key_K, true); // capturee : ne presse rien
 	Key(m, NkKey::NK_Key_K, false);
@@ -397,15 +415,16 @@ TEST_CASE(NKEventInputMap, M9_Text) {
 	a.SetContextEnabled(menu, false);
 	a.Context(game)->Add(NkInputBinding::Key(skip, NkKey::NK_Key_Space));
 	a.Context(game)->Add(NkInputBinding::GamepadButton(skip, NkGamepadButton::NK_GamepadButton_South)
-							.WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Hold, 0.35f)
-							.WithChord(NkInputCode::Gamepad(NkGamepadButton::NK_GamepadButton_LB)));
+							 .WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Hold, 0.35f)
+							 .WithChord(NkInputCode::Gamepad(NkGamepadButton::NK_GamepadButton_LB)));
 	a.Context(game)->Add(NkInputBinding::Composite2D(move, K(NkKey::NK_Key_D), K(NkKey::NK_Key_A), K(NkKey::NK_Key_W),
 													 K(NkKey::NK_Key_S)));
 	a.Context(game)->Add(NkInputBinding::Stick(move)
-							.WithDeadZone(NkInputDeadZone::NK_InputDeadZone_Radial, 0.2f, 0.9f)
-							.WithCurve(1.5f)
-							.WithScale(1.f, -1.f));
-	a.Context(game)->Add(NkInputBinding::MouseDelta(move).WithScale(0.1f, 0.1f).Inverted(false, true).WithSmoothing(0.05f));
+							 .WithDeadZone(NkInputDeadZone::NK_InputDeadZone_Radial, 0.2f, 0.9f)
+							 .WithCurve(1.5f)
+							 .WithScale(1.f, -1.f));
+	a.Context(game)->Add(
+		NkInputBinding::MouseDelta(move).WithScale(0.1f, 0.1f).Inverted(false, true).WithSmoothing(0.05f));
 	a.Context(game)->Add(NkInputBinding::Gesture(zoom, NkInputGesture::NK_InputGesture_Pinch));
 	a.Context(game)->Add(NkInputBinding::Code(zoom, NkInputCode::Wheel(false)).WithScale(0.5f));
 	a.Context(menu)->Add(NkInputBinding::ScreenButton(skip, 0.7f, 0.55f, 0.3f, 0.45f));
@@ -428,12 +447,12 @@ TEST_CASE(NKEventInputMap, M9_Text) {
 	// (m9n) cinq lignes fautives, trois bonnes.
 	const NkString faulty = "# commentaire\n"
 							"action Tirer bouton\n"
-							"action Tirer axe2\n"				 // 3 : autre type
+							"action Tirer axe2\n" // 3 : autre type
 							"contexte Jeu priorite=0\n"
-							"lier Voler Key:SPACE\n"			 // 5 : action inconnue
-							"lier Tirer Key:BLURB\n"			 // 6 : entree inconnue
+							"lier Voler Key:SPACE\n"				// 5 : action inconnue
+							"lier Tirer Key:BLURB\n"				// 6 : entree inconnue
 							"lier Tirer Key:SPACE quand=maintenu\n" // 7 : duree manquante
-							"lier Tirer Composite:Key:A\n"		 // 8 : une seule partie
+							"lier Tirer Composite:Key:A\n"			// 8 : une seule partie
 							"lier Tirer Mouse:LEFT\n";
 	NkInputMap c;
 	const NkInputMapReport rf = c.Load(faulty);
@@ -452,10 +471,21 @@ TEST_CASE(NKEventInputMap, M10_Callbacks) {
 	int start = 0;
 	int progress = 0;
 	int end = 0;
-	m.OnAction(pull, NkInputPhase::NK_InputPhase_Started, [&](NkInputActionId, NkInputPhase, const NkInputActionState &) { ++start; });
-	const uint32 token =
-		m.OnAction(pull, NkInputPhase::NK_InputPhase_Ongoing, [&](NkInputActionId, NkInputPhase, const NkInputActionState &) { ++progress; });
-	m.OnAction(pull, NkInputPhase::NK_InputPhase_Completed, [&](NkInputActionId, NkInputPhase, const NkInputActionState &) { ++end; });
+	m.OnAction(pull, NkInputPhase::NK_InputPhase_Started,
+			   [&](NkInputActionId, NkInputPhase, const NkInputActionState &) {
+				   // Compte les débuts.
+				   ++start;
+			   });
+	const uint32 token = m.OnAction(pull, NkInputPhase::NK_InputPhase_Ongoing,
+									[&](NkInputActionId, NkInputPhase, const NkInputActionState &) {
+										// Compte les progressions.
+										++progress;
+									});
+	m.OnAction(pull, NkInputPhase::NK_InputPhase_Completed,
+			   [&](NkInputActionId, NkInputPhase, const NkInputActionState &) {
+				   // Compte les fins.
+				   ++end;
+			   });
 	Key(m, NkKey::NK_Key_F, true);
 	m.Update(kDt, nullptr);
 	m.Update(kDt, nullptr);

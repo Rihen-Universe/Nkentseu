@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKLINUXGAMEPADBACKEND_H__
+#define __NKENTSEU_NKWINDOW_NKLINUXGAMEPADBACKEND_H__
 
 // =============================================================================
 // NkLinuxGamepadBackend.h ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Joystick/Gamepad Linux via evdev
@@ -41,7 +46,8 @@ namespace nkentseu {
 
 	/**
 	 * @struct NkJsDevice
-	 * @brief Un joystick `/dev/input/jsN` ouvert : ses descripteurs (lecture et force-feedback), son indice logique et ses chemins.
+	 * @brief Un joystick `/dev/input/jsN` ouvert : ses descripteurs (lecture et force-feedback), son indice logique et
+	 * ses chemins.
 	 */
 	struct NkJsDevice {
 			int fd = -1;			 ///< Descripteur du joystick
@@ -57,7 +63,8 @@ namespace nkentseu {
 
 	/**
 	 * @class NkLinuxGamepad
-	 * @brief Gamepads Linux : lit les joysticks `/dev/input/jsN` (événements bruts) et les range dans les instantanés de NkIGamepad, avec la rumble par force-feedback.
+	 * @brief Gamepads Linux : lit les joysticks `/dev/input/jsN` (événements bruts) et les range dans les instantanés
+	 * de NkIGamepad, avec la rumble par force-feedback.
 	 */
 	class NkLinuxGamepad final : public NkIGamepad {
 		public:
@@ -422,3 +429,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKLINUXGAMEPADBACKEND_H__

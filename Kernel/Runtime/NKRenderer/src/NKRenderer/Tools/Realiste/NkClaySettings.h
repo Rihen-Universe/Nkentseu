@@ -1,5 +1,7 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NKRenderer/Tools/Realiste/NkClaySettings.h (12/11/2026, rendu-realiste)
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// NKRenderer/Tools/Realiste/NkClaySettings.h (12/11/2026)
 // (13/11/2026) DEPLACE depuis Applications/NKCraft/src/NKCraft/Render/NkClaySettings.h : le rendu realiste vit dans
 // le moteur, pour toutes les applications 3D (Rodolf, 13/11). Espace nk3d -> renderer.
 //
@@ -9,6 +11,9 @@
 // couleur ou les niveaux de gris ; deux prereglages en un clic. Sauves dans le document (objet « argile » du
 // rendu), lus par une liste du mode realiste (lignes `argile_*`) et par des variables (NK_REALISTE_ARGILE_*).
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKCLAYSETTINGS_H__
+#define __NKENTSEU_NKRENDERER_NKCLAYSETTINGS_H__
 /**
  * @file NkClaySettings.h
  * @brief Les réglages du mode argile : éclairage, balance des blancs, exposition, couleur ou niveaux de gris,
@@ -21,6 +26,7 @@
 
 namespace nkentseu {
 	class NkArchive;
+
 	namespace renderer {
 		struct NkTcSettings;
 
@@ -45,17 +51,20 @@ namespace nkentseu {
 		constexpr float32 kNkClayRealtimeKey = 1.5f;
 
 		struct NkClaySettings {
-				int32 eclairage = 0;				   ///< 0 jour neutre (soleil blanc), 1 l'ambiance de la scene
-				int32 balance = 0;					   ///< 0 automatique, 1 temperature, 2 aucune
-				float32 pipette[2] = {-1.f, -1.f};	   ///< balance automatique : un point de l'image (0..1) ; < 0 : la teinte moyenne de l'argile
-				float32 temperatureK = 5500.f;		   ///< balance par temperature : la lumiere a neutraliser
-				int32 exposition = 0;				   ///< 0 automatique, 1 manuelle
-				float32 key = kNkClayReferenceKey;   ///< la cle de l'exposition automatique (celle du traceur)
-				float32 ev = 14.f;					   ///< l'exposition manuelle (EV)
-				bool grey = false;					   ///< niveaux de gris
+				int32 eclairage = 0; ///< 0 jour neutre (soleil blanc), 1 l'ambiance de la scene
+				int32 balance = 0;	 ///< 0 automatique, 1 temperature, 2 aucune
+				float32 pipette[2] = {
+					-1.f,
+					-1.f}; ///< balance automatique : un point de l'image (0..1) ; < 0 : la teinte moyenne de l'argile
+				float32 temperatureK = 5500.f;	   ///< balance par temperature : la lumiere a neutraliser
+				int32 exposition = 0;			   ///< 0 automatique, 1 manuelle
+				float32 key = kNkClayReferenceKey; ///< la cle de l'exposition automatique (celle du traceur)
+				float32 ev = 14.f;				   ///< l'exposition manuelle (EV)
+				bool grey = false;				   ///< niveaux de gris
 		};
 
 		enum : int32 { kNkArgileReference = 0, kNkArgileChaude = 1, kNkArgilePrereglages = 2 };
+
 		/// « Argile de reference » : jour neutre, balance automatique, cle 0,24 (kNkClayReferenceKey), gris.
 		/// « Argile chaude » : l'ambiance de la scene, sans balance, cle 0,16, couleur.
 		NkClaySettings NkArgilePrereglage(int32 k);
@@ -91,3 +100,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKCLAYSETTINGS_H__

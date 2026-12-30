@@ -1,11 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkMonoMachine.h
  * @brief La machine C# commune (Mono chargé à l'exécution), et la livraison de Mono avec un jeu (Windows, Android).
  * @ingroup NKScripting
  */
 // =============================================================================
-// NkMonoMachine : la machine C# commune, par Mono CHARGÉ À L'EXÉCUTION (01/12/2026, scripts-communs-2).
+// NkMonoMachine : la machine C# commune, par Mono CHARGÉ À L'EXÉCUTION (01/12/2026).
 //
 // Rien n'est lié : la bibliothèque de Mono (mono-2.0-sgen.dll) est ouverte au premier script C#, et ses fonctions
 // lues par leur nom. Sans Mono sur la machine, le langage est refusé en le disant (IsReady() faux, l'erreur nomme
@@ -34,11 +38,11 @@
 // converties à leur type (long ou int : une entité ; bool ; float ou double ; string ; Valeur).
 // Une méthode qui lève une exception : NK_CallResult_Error, le message dans LastError. Un seul fil.
 // Windows seulement pour l'instant (ailleurs : refusé en le disant).
-// (02/12/2026, csharp-mobile-web-2) ANDROID aussi : le Mono officiel de .NET 10 (libmonosgen-2.0.so, MIT), en
+// (02/12/2026) ANDROID aussi : le Mono officiel de .NET 10 (libmonosgen-2.0.so, MIT), en
 // INTERPRÉTEUR SEUL (MONO_AOT_MODE_INTERP_ONLY : aucun code des scripts n'est produit en jeu ; Mono fabrique seulement
-// quelques trampolines). Il n'y a pas de compilateur sur le téléphone : chaque bibliothèque (le module des natives, chaque
-// script) est COMPILÉE À L'AVANCE par l'export, sous Windows, et rangée sous le nom de son EMPREINTE
-// (« Base_EMPREINTE.dll », voir NkMonoSetPrecompiledOutput) ; le joueur Android écrit le même texte, calcule la même
+// quelques trampolines). Il n'y a pas de compilateur sur le téléphone : chaque bibliothèque (le module des natives,
+// chaque script) est COMPILÉE À L'AVANCE par l'export, sous Windows, et rangée sous le nom de son EMPREINTE («
+// Base_EMPREINTE.dll », voir NkMonoSetPrecompiledOutput) ; le joueur Android écrit le même texte, calcule la même
 // empreinte et charge ce fichier. Absent : le script est refusé en le nommant (« script C# non précompilé »).
 // Les autres plateformes (iOS, web, Linux...) : refusé en le disant.
 // Notre code : aucun std::, zéro avertissement.
@@ -58,12 +62,13 @@ namespace nkentseu {
 		 */
 		NkScriptMachine *NkCreateMonoMachine() noexcept;
 
-		// ── (02/12/2026, scripts-communs-8) LIVRER Mono avec un jeu ──────────────────────────────────────────────────
+		// ── (02/12/2026) LIVRER Mono avec un jeu ──────────────────────────────────────────────────
 		// Règle de Rodolf (02/12/2026) : « Un jeu exporté n'emporte Mono QUE s'il contient au moins un script C#, et la
 		// construction le dit au Journal. » La raison : le poids (Mono installé : 612 Mo). Ce qui est livré est le
 		// sous-ensemble MESURÉ le 02/12/2026 (19 Mo) : avec lui, un script C# se compile et se joue ; sans System,
 		// System.Core et System.Xml, le compilateur mcs ne se lance pas ; sans mcs.exe, le C# est refusé. Il demande
-		// aussi VCRUNTIME140.dll (le redistribuable de Visual C++ 2015+, présent sur la plupart des Windows, non livré).
+		// aussi VCRUNTIME140.dll (le redistribuable de Visual C++ 2015+, présent sur la plupart des Windows, non
+		// livré).
 
 		/**
 		 * @fn NkMonoSetFolder
@@ -115,23 +120,27 @@ namespace nkentseu {
 		 */
 		bool NkMonoDeliver(const char *destination, uint64 *bytes, char *error, uint32 size) noexcept;
 
-		// ── (02/12/2026, csharp-mobile-web-2) LIVRER le C# à ANDROID ─────────────────────────────────────────────────────
-		// Le dossier « mono » d'un jeu Android (dans ses données cuites, donc dans les assets de l'APK) :
+		// ── (02/12/2026) LIVRER le C# à ANDROID
+		// ───────────────────────────────────────────────────── Le dossier « mono » d'un jeu Android (dans ses données
+		// cuites, donc dans les assets de l'APK) :
 		//   mono/android/<abi>/  libmonosgen-2.0.so, libSystem.Native.so, System.Private.CoreLib.dll, mscorlib.dll,
-		//                        System.Runtime.dll (le Mono officiel de .NET 10.0.15, une copie par ABI : ils diffèrent) ;
-		//   mono/scripts/        NkPont_EMPREINTE.dll et Base_EMPREINTE.dll, compilés à l'avance (NkMonoSetPrecompiledOutput).
+		//                        System.Runtime.dll (le Mono officiel de .NET 10.0.15, une copie par ABI : ils
+		//                        diffèrent) ;
+		//   mono/scripts/        NkPont_EMPREINTE.dll et Base_EMPREINTE.dll, compilés à l'avance
+		//   (NkMonoSetPrecompiledOutput).
 		// Au premier script C#, le joueur copie ce qu'il lui faut des assets vers son dossier interne
-		// (/data/data/<paquet>/files/nkmono ; Mono lit des fichiers), ouvre libmonosgen-2.0.so (par son nom s'il est dans
-		// lib/<abi>/ de l'APK, sinon la copie), puis charge les bibliothèques précompilées.
+		// (/data/data/<paquet>/files/nkmono ; Mono lit des fichiers), ouvre libmonosgen-2.0.so (par son nom s'il est
+		// dans lib/<abi>/ de l'APK, sinon la copie), puis charge les bibliothèques précompilées.
 
 		/**
 		 * @fn NkMonoSetPrecompiledOutput
 		 * @brief Range désormais chaque bibliothèque C# que la machine de CE processus compile (le module des natives,
-		 * chaque script) dans `folder`, sous le nom de son empreinte : « Base_EMPREINTE.dll », dont l'assemblage porte le
-		 * même nom. L'empreinte (FNV-1a 64, 16 chiffres hexadécimaux) couvre le texte compilé ET le nom des
+		 * chaque script) dans `folder`, sous le nom de son empreinte : « Base_EMPREINTE.dll », dont l'assemblage porte
+		 * le même nom. L'empreinte (FNV-1a 64, 16 chiffres hexadécimaux) couvre le texte compilé ET le nom des
 		 * bibliothèques qu'il référence (le module, les classes parentes) : un parent changé change l'empreinte de ses
 		 * héritiers. Un fichier déjà là sous ce nom est repris tel quel (rien n'est recompilé). C'est la précompilation
-		 * d'un export pour une cible sans compilateur (Android) : le joueur y écrit le même texte et cherche le même nom.
+		 * d'un export pour une cible sans compilateur (Android) : le joueur y écrit le même texte et cherche le même
+		 * nom.
 		 * @param folder Le dossier de sortie (« .../assets/mono/scripts »), créé au besoin ; nul ou vide : retour au
 		 * cache ordinaire (noms au numéro du processus).
 		 * @note Windows seulement (sur Android, la machine CHERCHE ces fichiers, elle n'en écrit pas). À poser AVANT la
@@ -142,9 +151,9 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkMonoSetAndroidFolder
-		 * @brief (03/12/2026, csharp-mobile-web-4) Pose le dossier de Mono pour Android LIVRÉ AVEC L'ÉDITEUR (Rodolf,
-		 * 03/12 : « oui ») : <dépôt>/Applications/UnkenyEditor/data/mono-android/10.0.15. Lu après NK_MONO_ANDROID_DOSSIER
-		 * et avant %LOCALAPPDATA% (NkMonoFindAndroidFolder).
+		 * @brief (03/12/2026) Pose le dossier de Mono pour Android LIVRÉ AVEC L'ÉDITEUR (Rodolf,
+		 * 03/12 : « oui ») : <dépôt>/Applications/UnkenyEditor/data/mono-android/10.0.15. Lu après
+		 * NK_MONO_ANDROID_DOSSIER et avant %LOCALAPPDATA% (NkMonoFindAndroidFolder).
 		 * @param folder Le dossier qui contient un dossier par ABI ; nul ou vide : plus de dossier posé.
 		 * @ingroup NKScripting
 		 */
@@ -165,18 +174,19 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkMonoCopyIfFingerprintDiffers
-		 * @brief (03/12/2026, csharp-mobile-web-4) Copie `of` vers `to` si leur EMPREINTE diffère (avant : la taille
-		 * seule ; un Mono neuf de même taille n'était pas recopié). C'est la copie du joueur Android (les données du jeu
-		 * vers son dossier interne, que Mono lit), écrite pour toutes les plateformes pour qu'un banc la prouve.
+		 * @brief (03/12/2026) Copie `of` vers `to` si leur EMPREINTE diffère (avant : la taille
+		 * seule ; un Mono neuf de même taille n'était pas recopié). C'est la copie du joueur Android (les données du
+		 * jeu vers son dossier interne, que Mono lit), écrite pour toutes les plateformes pour qu'un banc la prouve.
 		 * `to` est gardé si sa taille est celle de `of` ET si son carnet (`to`.fnv, écrit après chaque copie réussie)
 		 * porte l'empreinte voulue ; sinon `of` est relu, son empreinte vérifiée, puis recopié.
 		 * @param of Le fichier source (les données du jeu).
 		 * @param to Le fichier de destination (le dossier interne).
-		 * @param expected L'empreinte FNV-1a 64 du contenu connue d'avance (un fichier de Mono, par sa table) ; 0 : celle
-		 * de `of`, calculée.
+		 * @param expected L'empreinte FNV-1a 64 du contenu connue d'avance (un fichier de Mono, par sa table) ; 0 :
+		 * celle de `of`, calculée.
 		 * @param reason (facultatif) Reçoit la raison d'un refus (absent, empreinte fausse, écriture impossible).
 		 * @param size La taille de `reason`, en octets.
-		 * @return Faux si `of` est absent ou vide, si son contenu n'a pas l'empreinte attendue, ou si l'écriture échoue.
+		 * @return Faux si `of` est absent ou vide, si son contenu n'a pas l'empreinte attendue, ou si l'écriture
+		 * échoue.
 		 * @ingroup NKScripting
 		 */
 		bool NkMonoCopyIfFingerprintDiffers(const char *of, const char *to, uint64 expected, char *reason,
@@ -212,10 +222,10 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkMonoDeliverAndroid
-		 * @brief Copie le Mono pour Android de cette machine (NkMonoFindAndroidFolder) dans `destination`/android/<abi>/,
-		 * pour chaque ABI demandée. (03/12/2026, csharp-mobile-web-4) Chaque fichier lu doit avoir la taille et
-		 * l'empreinte de la table (NkMonoAndroidFingerprint) : un Mono altéré ou d'une autre version est refusé en le
-		 * nommant ; la licence (LICENSE.TXT) part avec lui.
+		 * @brief Copie le Mono pour Android de cette machine (NkMonoFindAndroidFolder) dans
+		 * `destination`/android/<abi>/, pour chaque ABI demandée. (03/12/2026) Chaque fichier lu
+		 * doit avoir la taille et l'empreinte de la table (NkMonoAndroidFingerprint) : un Mono altéré ou d'une autre
+		 * version est refusé en le nommant ; la licence (LICENSE.TXT) part avec lui.
 		 * @param destination Le dossier « mono » du jeu cuit.
 		 * @param abis Les ABI (« x86_64 », « arm64-v8a ») ; nul : les deux.
 		 * @param countAbis Le nombre d'ABI de `abis`.
@@ -226,7 +236,7 @@ namespace nkentseu {
 		 * @ingroup NKScripting
 		 */
 		bool NkMonoDeliverAndroid(const char *destination, const char *const *abis, uint32 countAbis, uint64 *bytes,
-								 char *error, uint32 size) noexcept;
+								  char *error, uint32 size) noexcept;
 
 	} // namespace scripting
 } // namespace nkentseu

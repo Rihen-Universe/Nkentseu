@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/NkOpusFile.cpp
 // -----------------------------------------------------------------------------
@@ -139,8 +142,8 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool NkOpusFile::DecodeFile(const char *path, NkVector<int16> &outPcm, int32 &outChannels,
-									int32 &outSampleRate, NkString *outError) {
+		bool NkOpusFile::DecodeFile(const char *path, NkVector<int16> &outPcm, int32 &outChannels, int32 &outSampleRate,
+									NkString *outError) {
 			NkVector<nk_uint8> bytes = NkFile::ReadAllBytes(path);
 			if (bytes.Size() == 0) {
 				SetError(outError, "lecture fichier impossible");
@@ -155,9 +158,8 @@ namespace nkentseu {
 
 		namespace {
 
-			void OggAppendPage(NkVector<uint8> &out, uint8 headerType, int64 granule, uint32 serial,
-							   uint32 seq, const uint8 *lacing, uint8 nsegs, const uint8 *payload,
-							   usize payloadSize) {
+			void OggAppendPage(NkVector<uint8> &out, uint8 headerType, int64 granule, uint32 serial, uint32 seq,
+							   const uint8 *lacing, uint8 nsegs, const uint8 *payload, usize payloadSize) {
 				const uint8 magic[4] = {'O', 'g', 'g', 'S'};
 				for (int i = 0; i < 4; ++i)
 					out.PushBack(magic[i]);

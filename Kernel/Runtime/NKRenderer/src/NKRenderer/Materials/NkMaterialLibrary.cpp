@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkMaterialLibrary.cpp  — NKRenderer Phase G
 // =============================================================================
@@ -328,9 +330,9 @@ namespace nkentseu {
 			// Applique les parametres serialises a l'instance.
 			// Pour PBR types : copie NkPBRParams direct via setters typiques.
 			// Pour Toon/Anime : copie NkToonParams.
-			const bool isToonLike =
-				(entry.asset.type == NkMaterialType::NK_MaterialType_Toon || entry.asset.type == NkMaterialType::NK_MaterialType_Toon_Ink ||
-				 entry.asset.type == NkMaterialType::NK_MaterialType_Anime);
+			const bool isToonLike = (entry.asset.type == NkMaterialType::NK_MaterialType_Toon ||
+									 entry.asset.type == NkMaterialType::NK_MaterialType_Toon_Ink ||
+									 entry.asset.type == NkMaterialType::NK_MaterialType_Anime);
 
 			if (isToonLike) {
 				const auto &t = entry.asset.toon;

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -13,6 +16,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKMEDIA_NKIMAGESEQUENCEWRITER_H__
+#define __NKENTSEU_NKMEDIA_NKIMAGESEQUENCEWRITER_H__
+
 #include "NKCore/NkTypes.h"
 #include "NKMedia/Video/NkVideoWriter.h" // NkVideoInputFormat
 
@@ -25,16 +31,17 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum class NkImageSeqFormat {
-			NK_ImageSeqFormat_PNG,  // sans perte
+			NK_ImageSeqFormat_PNG,	// sans perte
 			NK_ImageSeqFormat_JPEG, // compressé
-			NK_ImageSeqFormat_BMP,  // brut
-			NK_ImageSeqFormat_TGA,  // brut/RLE
-			NK_ImageSeqFormat_QOI,  // sans perte rapide
+			NK_ImageSeqFormat_BMP,	// brut
+			NK_ImageSeqFormat_TGA,	// brut/RLE
+			NK_ImageSeqFormat_QOI,	// sans perte rapide
 		};
 
 		/**
 		 * @struct NkImageSequenceWriter
-		 * @brief Écrit des images successives dans des fichiers numérotés dir/basename_0001.ext, dir/basename_0002.ext...
+		 * @brief Écrit des images successives dans des fichiers numérotés dir/basename_0001.ext,
+		 * dir/basename_0002.ext...
 		 * @ingroup MediaModule
 		 */
 		struct NkImageSequenceWriter {
@@ -57,8 +64,8 @@ namespace nkentseu {
 				/**
 				 * @fn WriteFrame
 				 * @brief Encode une image et l'écrit dans le fichier du numéro suivant (le premier est 1).
-				 * @param pixels width x height pixels, lignes de haut en bas, dans la disposition fmt ; l'appelant garde
-				 *        la mémoire.
+				 * @param pixels width x height pixels, lignes de haut en bas, dans la disposition fmt ; l'appelant
+				 * garde la mémoire.
 				 * @param fmt La disposition des pixels ; une disposition avec alpha donne une image RGBA.
 				 * @return Faux si la séquence n'est pas ouverte, si pixels est nul, ou si l'encodage ou l'écriture du
 				 *         fichier échoue (le numéro n'avance alors pas) ; vrai sinon.
@@ -74,6 +81,7 @@ namespace nkentseu {
 					mOpen = false;
 					return true;
 				}
+
 				/**
 				 * @fn FrameCount
 				 * @brief Le nombre d'images écrites depuis Open.
@@ -94,3 +102,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKIMAGESEQUENCEWRITER_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Aac/NkAacFilterbank.cpp — IMDCT + fenêtrage + overlap-add (ISO 14496-3).
 // IMDCT directe (somme cosinus tabulée) ; normalisation standard 2/N. Les 4 séquences
@@ -78,8 +80,8 @@ namespace nkentseu {
 			const float32 *winShortPrev = gWinShort[windowShapePrev ? 1 : 0];
 			const int32 nlong = 1024;
 			const int32 nshort = 128;
-			const int32 trans = 64;		// nshort/2
-			const int32 nflat = 448;	// (nlong-nshort)/2
+			const int32 trans = 64;	 // nshort/2
+			const int32 nflat = 448; // (nlong-nshort)/2
 
 			static float32 transf[2048];
 

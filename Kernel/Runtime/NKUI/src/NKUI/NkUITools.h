@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NkUITools.h
 // @Brief   Point d'entrée agrégateur public pour le sous-système des outils NkUI.
@@ -11,6 +14,9 @@
 // -----------------------------------------------------------------------------
 
 #pragma once
+
+#ifndef __NKENTSEU_NKUI_NKUITOOLS_H__
+#define __NKENTSEU_NKUI_NKUITOOLS_H__
 
 /*
  * NKUI_MAINTENANCE_GUIDE
@@ -35,3 +41,5 @@
 // ============================================================
 // Fin de NkUITools.h
 // ============================================================
+
+#endif // __NKENTSEU_NKUI_NKUITOOLS_H__

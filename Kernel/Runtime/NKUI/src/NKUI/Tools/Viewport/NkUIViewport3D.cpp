@@ -1,5 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /*
- * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+ * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * NkUIViewport3D.cpp — Viewport 3D production-ready style Unreal Engine.
  * Partie 1/3 : projection, primitives 3D, helpers.
  */
@@ -477,7 +480,8 @@ namespace nkentseu {
 			state.objects[i].transform.position = {0.f, -0.5f, 0.f};
 			state.objects[i].transform.scale = {8.f, 1.f, 8.f};
 
-			i = AddObject(state, "Point Light", NkVP3DObjectShape::NK_VP3DObjectShape_Light_Point, {255, 240, 180, 255});
+			i = AddObject(state, "Point Light", NkVP3DObjectShape::NK_VP3DObjectShape_Light_Point,
+						  {255, 240, 180, 255});
 			state.objects[i].transform.position = {0.f, 4.f, 0.f};
 
 			i = AddObject(state, "Camera", NkVP3DObjectShape::NK_VP3DObjectShape_Camera, {160, 200, 255, 255});
@@ -629,9 +633,9 @@ namespace nkentseu {
 			// ── SECTION 4 : Mode de vue caméra ────────────────────────────
 			const char *viewLabels[] = {"Persp", "Front", "Back", "Left", "Right", "Top", "Bot"};
 			const NkVP3DCameraMode viewModes[] = {
-				NkVP3DCameraMode::NK_VP3DCameraMode_Perspective,	NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Front,
-				NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Back,	NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Left,
-				NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Right,	NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Top,
+				NkVP3DCameraMode::NK_VP3DCameraMode_Perspective,  NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Front,
+				NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Back,	  NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Left,
+				NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Right,  NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Top,
 				NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Bottom,
 			};
 			const float32 viewBW[] = {46.f, 46.f, 44.f, 42.f, 48.f, 40.f, 38.f};
@@ -875,7 +879,7 @@ namespace nkentseu {
 
 			const char *modeName = state.gizmoCfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Translate ? "Translate"
 								   : state.gizmoCfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Rotate  ? "Rotate"
-																					  : "Scale";
+																								  : "Scale";
 			nkentseu::NkSnprintf(buf, sizeof(buf), "Mode: %s", modeName);
 			font.RenderText(dl, {x + 6.f, ly}, buf, kAccent, panW - 8.f, false);
 		}
@@ -917,10 +921,11 @@ namespace nkentseu {
 				const auto &t = obj.transform;
 				const auto &g = state.gizmoCfg;
 				if (g.mode == NkUIGizmoMode::NK_UIGizmoMode_Translate)
-					nkentseu::NkSnprintf(buf, sizeof(buf), "%.2f, %.2f, %.2f", t.position.x, t.position.y, t.position.z);
+					nkentseu::NkSnprintf(buf, sizeof(buf), "%.2f, %.2f, %.2f", t.position.x, t.position.y,
+										 t.position.z);
 				else if (g.mode == NkUIGizmoMode::NK_UIGizmoMode_Rotate)
 					nkentseu::NkSnprintf(buf, sizeof(buf), "%.1f, %.1f, %.1f deg", t.rotationDeg.x, t.rotationDeg.y,
-							   t.rotationDeg.z);
+										 t.rotationDeg.z);
 				else
 					nkentseu::NkSnprintf(buf, sizeof(buf), "%.2f, %.2f, %.2f", t.scale.x, t.scale.y, t.scale.z);
 				const float32 tw = font.MeasureWidth(buf);
@@ -1696,8 +1701,8 @@ namespace nkentseu {
 
 			char buf[80];
 			// Position caméra
-			nkentseu::NkSnprintf(buf, sizeof(buf), "Cam  Yaw:%.0f  Pitch:%.0f  Dist:%.1f", state.camera.yaw, state.camera.pitch,
-					   state.camera.distance);
+			nkentseu::NkSnprintf(buf, sizeof(buf), "Cam  Yaw:%.0f  Pitch:%.0f  Dist:%.1f", state.camera.yaw,
+								 state.camera.pitch, state.camera.distance);
 			stat(buf);
 
 			// Mode
@@ -1708,8 +1713,8 @@ namespace nkentseu {
 			// Sélection
 			if (state.numSelected > 0) {
 				const NkVP3DObject &obj = state.objects[state.selectedIdx[0]];
-				nkentseu::NkSnprintf(buf, sizeof(buf), "Sel: %s  Pos(%.2f,%.2f,%.2f)", obj.name, obj.transform.position.x,
-						   obj.transform.position.y, obj.transform.position.z);
+				nkentseu::NkSnprintf(buf, sizeof(buf), "Sel: %s  Pos(%.2f,%.2f,%.2f)", obj.name,
+									 obj.transform.position.x, obj.transform.position.y, obj.transform.position.z);
 				stat(buf, kSelectionHL);
 			}
 

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 /**
  * @file NkGizmo.h
@@ -94,13 +96,7 @@ namespace nkentseu {
 				//                (le gizmo, lui, reste dessiné au barycentre — comme Blender).
 				//   ACTIVE     : tout est transformé autour de l'élément ACTIF (dernier
 				//                sélectionné = ActiveIndex()).
-				enum {
-					PIVOT_MEDIAN = 0,
-					PIVOT_BBOX = 1,
-					PIVOT_CURSOR = 2,
-					PIVOT_INDIVIDUAL = 3,
-					PIVOT_ACTIVE = 4
-				};
+				enum { PIVOT_MEDIAN = 0, PIVOT_BBOX = 1, PIVOT_CURSOR = 2, PIVOT_INDIVIDUAL = 3, PIVOT_ACTIVE = 4 };
 
 				static const int32 kMax = 256;
 
@@ -154,8 +150,8 @@ namespace nkentseu {
 				}
 
 				static const char *PivotName(int32 p) {
-					static const char *kN[5] = {"MEDIAN", "BOITE ENGLOBANTE", "CURSEUR 3D",
-												"ORIGINES INDIVIDUELLES", "ELEMENT ACTIF"};
+					static const char *kN[5] = {"MEDIAN", "BOITE ENGLOBANTE", "CURSEUR 3D", "ORIGINES INDIVIDUELLES",
+												"ELEMENT ACTIF"};
 					return kN[((p % 5) + 5) % 5];
 				}
 
@@ -197,6 +193,7 @@ namespace nkentseu {
 				void SetAllowShear(bool on) noexcept {
 					mAllowShear = on;
 				}
+
 				bool AllowShear() const noexcept {
 					return mAllowShear;
 				}
@@ -223,6 +220,7 @@ namespace nkentseu {
 					mExtY[s] = Norm(Cross(z, x));
 					mExtOk[s] = true;
 				}
+
 				void ClearExtFrame(int32 which) {
 					const int32 s = which - ORIENT_GIMBAL;
 					if (s >= 0 && s <= 2)
@@ -348,9 +346,11 @@ namespace nkentseu {
 				void SetSnapEnabled(bool on) {
 					mSnapOn = on;
 				}
+
 				bool IsSnapEnabled() const {
 					return mSnapOn;
 				}
+
 				// Etat EFFECTIF pour ce geste : la bascule, inversee par Ctrl.
 				bool SnapActive(bool ctrlDown) const {
 					return mSnapOn != ctrlDown;
@@ -370,6 +370,7 @@ namespace nkentseu {
 				void SetSnapAbsolute(bool on) {
 					mSnapAbsolute = on;
 				}
+
 				bool IsSnapAbsolute() const {
 					return mSnapAbsolute;
 				}
@@ -506,20 +507,25 @@ namespace nkentseu {
 				NkVec3f TranslateOf(int32 i) const {
 					return (i >= 0 && i < kMax) ? mTr[i] : NkVec3f{0.f, 0.f, 0.f};
 				}
+
 				void SetTranslateOf(int32 i, NkVec3f v) {
 					if (i >= 0 && i < kMax)
 						mTr[i] = v;
 				}
+
 				NkMat4f RotationOf(int32 i) const {
 					return (i >= 0 && i < kMax) ? mRot[i] : NkMat4f::Identity();
 				}
+
 				void SetRotationOf(int32 i, const NkMat4f &m) {
 					if (i >= 0 && i < kMax)
 						mRot[i] = m;
 				}
+
 				NkVec3f ScaleOf(int32 i) const {
 					return (i >= 0 && i < kMax) ? mScale[i] : NkVec3f{0.f, 0.f, 0.f};
 				}
+
 				void SetScaleOf(int32 i, NkVec3f v) {
 					if (i >= 0 && i < kMax)
 						mScale[i] = v;
@@ -540,8 +546,7 @@ namespace nkentseu {
 					NkMat4f S = NkMat4f::Scale({1.f + s.x, 1.f + s.y, 1.f + s.z});
 					if (mSclHasB[i])
 						S = BasisMat(mSclAx[i]) * S * BasisMatT(mSclAx[i]);
-					NkMat4f about = NkMat4f::Translate(c) * mRot[i] * S *
-									NkMat4f::Translate({-c.x, -c.y, -c.z});
+					NkMat4f about = NkMat4f::Translate(c) * mRot[i] * S * NkMat4f::Translate({-c.x, -c.y, -c.z});
 					return NkMat4f::Translate(t) * about * base;
 				}
 
@@ -569,6 +574,7 @@ namespace nkentseu {
 					return NkMat4f::Translate(t) * NkMat4f::Translate(about) * mRot[i] * S *
 						   NkMat4f::Translate({-about.x, -about.y, -about.z});
 				}
+
 				// ── LE MEME GESTE, MAIS ATTENUE (edition proportionnelle) ────────
 				// Un voisin ne subit qu'une FRACTION w du geste, w donne par la loi
 				// d'attenuation. Les trois composantes s'attenuent, pas seulement la
@@ -595,11 +601,11 @@ namespace nkentseu {
 					NkMat4f S = NkMat4f::Scale({1.f + s.x, 1.f + s.y, 1.f + s.z});
 					if (mSclHasB[i])
 						S = BasisMat(mSclAx[i]) * S * BasisMatT(mSclAx[i]);
-					const NkMat4f R =
-						NkQuatf::Identity().SLerp(NkQuatf(mRot[i]).Normalized(), w).ToMat4();
+					const NkMat4f R = NkQuatf::Identity().SLerp(NkQuatf(mRot[i]).Normalized(), w).ToMat4();
 					return NkMat4f::Translate(t) * NkMat4f::Translate(about) * R * S *
 						   NkMat4f::Translate({-about.x, -about.y, -about.z});
 				}
+
 				// Matrice dont les AXES sont B (base -> monde), et sa transposee
 				// (monde -> base ; la base est orthonormee, donc transposee =
 				// inverse). Convention verifiee : M * {1,0,0} rend mat[0].
@@ -612,6 +618,7 @@ namespace nkentseu {
 					}
 					return M;
 				}
+
 				static NkMat4f BasisMatT(const NkVec3f *B) {
 					NkMat4f M = NkMat4f::Identity();
 					for (int32 a = 0; a < 3; ++a) {
@@ -797,8 +804,10 @@ namespace nkentseu {
 						// Lignes FINES par défaut (façon Blender épuré) ; épaissies seulement
 						// à l'interaction (survol -> 3, drag -> 5).
 						const int32 tPx = active ? 5 : (hovered ? 3 : 2);
-						ForEachSeg(hs[hi], mPivot, mGL,
-								   [&](NkVec3f A, NkVec3f B) { ThickLine(A, B, col, tPx, drawLine); });
+						ForEachSeg(hs[hi], mPivot, mGL, [&](NkVec3f A, NkVec3f B) {
+							// Trait épais entre deux points.
+							ThickLine(A, B, col, tPx, drawLine);
+						});
 					}
 					// Cercle de VUE blanc (Blender) : anneau extérieur face-caméra en mode
 					// Rotate/Combine. Purement visuel (non pickable), fin et discret.
@@ -862,8 +871,8 @@ namespace nkentseu {
 						if (mSel[i]) {
 							const NkMat4f &M = mComposed[i];
 							NkVec3f hh = mHalf[i];
-							const NkVec4f Y = (i == mSelId) ? NkVec4f{1.f, 0.55f, 0.05f, 0.30f}
-															: NkVec4f{1.f, 0.75f, 0.1f, 0.25f};
+							const NkVec4f Y =
+								(i == mSelId) ? NkVec4f{1.f, 0.55f, 0.05f, 0.30f} : NkVec4f{1.f, 0.75f, 0.1f, 0.25f};
 							NkVec3f c000 = Corner(M, hh, -1, -1, -1), c100 = Corner(M, hh, +1, -1, -1),
 									c010 = Corner(M, hh, -1, +1, -1), c110 = Corner(M, hh, +1, +1, -1);
 							NkVec3f c001 = Corner(M, hh, -1, -1, +1), c101 = Corner(M, hh, +1, -1, +1),
@@ -922,7 +931,7 @@ namespace nkentseu {
 							// TÊTE DE FLÈCHE CONIQUE PLEINE (côtés + base fermée), PETITE.
 							const float32 hl = 0.22f * L, hw = 0.075f * L;
 							NkVec3f b = E - dir * hl;	  // centre de la base
-							NkVec3f ref = (E + b) * 0.5f;  // milieu de l'axe du cône
+							NkVec3f ref = (E + b) * 0.5f; // milieu de l'axe du cône
 							const int32 N = 14;
 							NkVec3f prev{};
 							for (int32 k = 0; k <= N; k++) {
@@ -953,10 +962,9 @@ namespace nkentseu {
 						int32 i, j;
 						PlaneAx(h.mask, i, j);
 						NkVec3f di = mGB[i], dj = mGB[j];
-						float32 a0 = (h.op == 0) ? 0.22f * L : 0.32f * L,
-								b0 = (h.op == 0) ? 0.45f * L : 0.58f * L;
-						NkVec3f p00 = C + di * a0 + dj * a0, p10 = C + di * b0 + dj * a0,
-								p11 = C + di * b0 + dj * b0, p01 = C + di * a0 + dj * b0;
+						float32 a0 = (h.op == 0) ? 0.22f * L : 0.32f * L, b0 = (h.op == 0) ? 0.45f * L : 0.58f * L;
+						NkVec3f p00 = C + di * a0 + dj * a0, p10 = C + di * b0 + dj * a0, p11 = C + di * b0 + dj * b0,
+								p01 = C + di * a0 + dj * b0;
 						float32 al = col.w; // ~0.55 (semi-transparent, cf. HandleColor)
 						emitFlat(p00, p10, p11, 0.9f, al);
 						emitFlat(p00, p11, p01, 0.9f, al);
@@ -1253,8 +1261,7 @@ namespace nkentseu {
 					return (kind == 1 || kind == 3) ? 9.f : 13.f;
 				}
 
-				int32 PickHandle(float32 cur, float32 curY, const GH *hs, int32 nh,
-									 float32 *outDist = nullptr) const {
+				int32 PickHandle(float32 cur, float32 curY, const GH *hs, int32 nh, float32 *outDist = nullptr) const {
 					float32 cpx, cpy;
 					bool cok = Project(mPivot, cpx, cpy);
 					float32 pxPerW = mVpH / (2.f * mThY * NkGMax(mPivDist, 1e-3f));
@@ -1313,9 +1320,9 @@ namespace nkentseu {
 				// fait autorite, la boite ne vote plus), -1 = pas de donnees (le
 				// gizmo retombe sur sa boite). Pointeur de fonction C + user data --
 				// pas de std::function (outils internes d'abord).
-				typedef int32 (*NkGizmoRayTest)(void *user, int32 index, const NkMat4f &world,
-												NkVec3f rayOrigin, NkVec3f rayDir,
-												float32 &tInOut);
+				typedef int32 (*NkGizmoRayTest)(void *user, int32 index, const NkMat4f &world, NkVec3f rayOrigin,
+												NkVec3f rayDir, float32 &tInOut);
+
 				void SetRayPickTest(NkGizmoRayTest fn, void *user) noexcept {
 					mRayFn = fn;
 					mRayUser = user;
@@ -1342,22 +1349,22 @@ namespace nkentseu {
 				//               l'appelant peut passer nullptr.
 				// Elle rend 1 et remplit `out` avec la cible la plus proche,
 				// 0 sinon (cible non geree comprise : le geste reste libre).
-				typedef int32 (*NkGizmoSnapQuery)(void *user, int32 target,
-												  const NkVec3f &nearPos,
-												  const NkVec3f &origPos,
-												  const NkVec3f &rayO, const NkVec3f &rayD,
-												  float32 maxDist, NkVec3f &out,
-												  NkVec3f *outN);
+				typedef int32 (*NkGizmoSnapQuery)(void *user, int32 target, const NkVec3f &nearPos,
+												  const NkVec3f &origPos, const NkVec3f &rayO, const NkVec3f &rayD,
+												  float32 maxDist, NkVec3f &out, NkVec3f *outN);
+
 				void SetSnapQuery(NkGizmoSnapQuery fn, void *user) noexcept {
 					mSnapFn = fn;
 					mSnapUser = user;
 				}
+
 				void SetSnapTarget(int32 t) noexcept {
 					mSnapTarget = t < 0 ? 0 : (t > 8 ? 8 : t);
 					// La GRILLE est la cible 1 : l'ancien drapeau absolu la suit,
 					// pour que les deux ecritures restent d'accord.
 					mSnapAbsolute = (mSnapTarget == 1);
 				}
+
 				// ALIGNER LA ROTATION SUR LA CIBLE (Blender « Align Rotation to
 				// Target ») : quand la requete rend une normale, chaque cible
 				// selectionnee tourne pour poser son axe +Z dessus -- autour de
@@ -1365,9 +1372,11 @@ namespace nkentseu {
 				void SetSnapAlignRot(bool on) noexcept {
 					mSnapAlignRot = on;
 				}
+
 				bool SnapAlignRot() const noexcept {
 					return mSnapAlignRot;
 				}
+
 				int32 SnapTarget() const noexcept {
 					return mSnapTarget;
 				}
@@ -1695,13 +1704,13 @@ namespace nkentseu {
 								// le curseur, pas au voisinage du pivot.
 								const float32 sNdcX = 2.f * mx / mVpW - 1.f;
 								const float32 sNdcY = 1.f - 2.f * my / mVpH;
-								const NkVec3f srd = Norm(NkVec3f{
-									mFwd.x + mRgt.x * (sNdcX * mThX) + mUp.x * (sNdcY * mThY),
-									mFwd.y + mRgt.y * (sNdcX * mThX) + mUp.y * (sNdcY * mThY),
-									mFwd.z + mRgt.z * (sNdcX * mThX) + mUp.z * (sNdcY * mThY)});
+								const NkVec3f srd =
+									Norm(NkVec3f{mFwd.x + mRgt.x * (sNdcX * mThX) + mUp.x * (sNdcY * mThY),
+												 mFwd.y + mRgt.y * (sNdcX * mThX) + mUp.y * (sNdcY * mThY),
+												 mFwd.z + mRgt.z * (sNdcX * mThX) + mUp.z * (sNdcY * mThY)});
 								NkVec3f sn{0.f, 0.f, 0.f};
-								if (mSnapFn(mSnapUser, mSnapTarget, mDragFree, mPivot, mCamPos,
-											srd, rr, snapped, &sn)) {
+								if (mSnapFn(mSnapUser, mSnapTarget, mDragFree, mPivot, mCamPos, srd, rr, snapped,
+											&sn)) {
 									wd = snapped - mPivot;
 									// La normale rendue aligne les cibles (option).
 									if (mSnapAlignRot)
@@ -1777,13 +1786,13 @@ namespace nkentseu {
 								// les cibles Volume\Perpendiculaire en dependent.
 								const float32 aNdcX = 2.f * mx / mVpW - 1.f;
 								const float32 aNdcY = 1.f - 2.f * my / mVpH;
-								const NkVec3f ard = Norm(NkVec3f{
-									mFwd.x + mRgt.x * (aNdcX * mThX) + mUp.x * (aNdcY * mThY),
-									mFwd.y + mRgt.y * (aNdcX * mThX) + mUp.y * (aNdcY * mThY),
-									mFwd.z + mRgt.z * (aNdcX * mThX) + mUp.z * (aNdcY * mThY)});
+								const NkVec3f ard =
+									Norm(NkVec3f{mFwd.x + mRgt.x * (aNdcX * mThX) + mUp.x * (aNdcY * mThY),
+												 mFwd.y + mRgt.y * (aNdcX * mThX) + mUp.y * (aNdcY * mThY),
+												 mFwd.z + mRgt.z * (aNdcX * mThX) + mUp.z * (aNdcY * mThY)});
 								NkVec3f asn{0.f, 0.f, 0.f};
-								if (mSnapFn(mSnapUser, mSnapTarget, mDragFree, mPivot, mCamPos,
-											ard, rr2, snapped, &asn)) {
+								if (mSnapFn(mSnapUser, mSnapTarget, mDragFree, mPivot, mCamPos, ard, rr2, snapped,
+											&asn)) {
 									if (mSnapAlignRot)
 										AlignSelectedToNormal(asn);
 									const NkVec3f now2 = mPivot + dGeo;
@@ -1791,9 +1800,7 @@ namespace nkentseu {
 									NkVec3f corr2{0.f, 0.f, 0.f};
 									for (int32 a = 0; a < 3; a++)
 										if (mask & (1 << a)) {
-											const float32 k2 = d2.x * mGB[a].x +
-															   d2.y * mGB[a].y +
-															   d2.z * mGB[a].z;
+											const float32 k2 = d2.x * mGB[a].x + d2.y * mGB[a].y + d2.z * mGB[a].z;
 											corr2 = corr2 + mGB[a] * k2;
 										}
 									for (int32 i = 0; i < mCount; i++)
@@ -2036,21 +2043,19 @@ namespace nkentseu {
 						if (d < -1.f + 1e-5f) {
 							// Demi-tour exact : n'importe quel axe perpendiculaire
 							// a +Z fait l'affaire -- le moins parallele des deux.
-							ax = (z.x * z.x < 0.9f) ? NkVec3f{1.f, 0.f, 0.f}
-													: NkVec3f{0.f, 1.f, 0.f};
-							ax = Norm(NkVec3f{ax.y * z.z - ax.z * z.y,
-											  ax.z * z.x - ax.x * z.z,
-											  ax.x * z.y - ax.y * z.x});
+							ax = (z.x * z.x < 0.9f) ? NkVec3f{1.f, 0.f, 0.f} : NkVec3f{0.f, 1.f, 0.f};
+							ax = Norm(
+								NkVec3f{ax.y * z.z - ax.z * z.y, ax.z * z.x - ax.x * z.z, ax.x * z.y - ax.y * z.x});
 						} else {
-							ax = Norm(NkVec3f{z.y * nn.z - z.z * nn.y,
-											  z.z * nn.x - z.x * nn.z,
-											  z.x * nn.y - z.y * nn.x});
+							ax = Norm(
+								NkVec3f{z.y * nn.z - z.z * nn.y, z.z * nn.x - z.x * nn.z, z.x * nn.y - z.y * nn.x});
 						}
 						const float32 dd = d < -1.f ? -1.f : (d > 1.f ? 1.f : d);
 						const NkMat4f R = NkMat4f::Rotation(ax, NkAngle::FromRad(acosf(dd)));
 						mRot[i] = R * mRot[i];
 					}
 				}
+
 				// Base du geste d'ECHELLE, par objet (cf. Apply).
 				NkVec3f mSclAx[kMax][3] = {};
 				bool mSclHasB[kMax] = {};
@@ -2058,10 +2063,12 @@ namespace nkentseu {
 				// Reperes EXTERNES : GIMBAL, CURSOR, PARENT (cf. SetExtFrame).
 				NkVec3f mExtX[3] = {}, mExtY[3] = {}, mExtZ[3] = {};
 				bool mExtOk[3] = {};
+
 				bool ExtFrameOk() const {
 					const int32 s = mOrient - ORIENT_GIMBAL;
 					return s >= 0 && s <= 2 && mExtOk[s];
 				}
+
 				float32 mPickR[kMax] = {};
 				// Vrai des qu'UNE cible de la derniere `Update` etait designable (rayon
 				// de pick, boite, ou test precis de l'application). Faux = ce gizmo ne

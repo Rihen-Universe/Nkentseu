@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_bindings_text.cpp
 //
@@ -33,14 +35,15 @@ namespace {
 			float horizontal = 0.f;
 
 			Bac() {
-				actions.CreateAction("Sauter",
-									 [this](const NkString &, const NkInputCode &, bool clip, bool) {
-										 if (clip)
-											 ++skips;
-									 });
+				actions.CreateAction("Sauter", [this](const NkString &, const NkInputCode &, bool clip, bool) {
+					if (clip)
+						++skips;
+				});
 				// `=` et non `+=` : un axe a UNE valeur, le rappel part une fois.
-				axes.CreateAxis("Horizontal",
-								[this](const NkString &, const NkInputCode &, float v) { horizontal = v; });
+				axes.CreateAxis("Horizontal", [this](const NkString &, const NkInputCode &, float v) {
+					// Retient la dernière valeur de l'axe.
+					horizontal = v;
+				});
 			}
 	};
 
@@ -49,11 +52,11 @@ namespace {
 TEST_CASE(NKEventBindings, SimpleLoading) {
 	Bac bac;
 	const NkString text = "# des commandes\n"
-						   "action Sauter Key:SPACE once\n"
-						   "action Sauter Gamepad:SOUTH once\n"
-						   "\n"
-						   "axis Horizontal Key:RIGHT 1\n"
-						   "axis Horizontal Key:LEFT -1\n";
+						  "action Sauter Key:SPACE once\n"
+						  "action Sauter Gamepad:SOUTH once\n"
+						  "\n"
+						  "axis Horizontal Key:RIGHT 1\n"
+						  "axis Horizontal Key:LEFT -1\n";
 
 	const NkBindingsReport r = NkLoadBindings(text, bac.actions, bac.axes);
 	ASSERT_TRUE(r.Ok());
@@ -72,13 +75,13 @@ TEST_CASE(NKEventBindings, SimpleLoading) {
 
 TEST_CASE(NKEventBindings, FaultyLinesAreRefused) {
 	Bac bac;
-	const NkString text = "action Sauter Key:PATATE\n"      // touche inconnue
-						   "action Sauter\n"                  // pas assez de mots
-						   "axis Horizontal Key:LEFT\n"       // echelle manquante
-						   "axis Horizontal Key:LEFT abc\n"   // echelle illisible
-						   "danse Sauter Key:SPACE\n"         // type inconnu
-						   "action Inconnue Key:SPACE\n"      // action jamais creee
-						   "action Sauter Key:SPACE\n";       // celle-ci est bonne
+	const NkString text = "action Sauter Key:PATATE\n"	   // touche inconnue
+						  "action Sauter\n"				   // pas assez de mots
+						  "axis Horizontal Key:LEFT\n"	   // echelle manquante
+						  "axis Horizontal Key:LEFT abc\n" // echelle illisible
+						  "danse Sauter Key:SPACE\n"	   // type inconnu
+						  "action Inconnue Key:SPACE\n"	   // action jamais creee
+						  "action Sauter Key:SPACE\n";	   // celle-ci est bonne
 
 	const NkBindingsReport r = NkLoadBindings(text, bac.actions, bac.axes);
 	ASSERT_FALSE(r.Ok());
@@ -93,8 +96,8 @@ TEST_CASE(NKEventBindings, FaultyLinesAreRefused) {
 TEST_CASE(NKEventBindings, RoundTripWriteRead) {
 	Bac first;
 	const NkString text = "action Sauter Key:SPACE once\n"
-						   "axis Horizontal Key:RIGHT 1\n"
-						   "axis Horizontal Key:LEFT -1\n";
+						  "axis Horizontal Key:RIGHT 1\n"
+						  "axis Horizontal Key:LEFT -1\n";
 	ASSERT_TRUE(NkLoadBindings(text, first.actions, first.axes).Ok());
 
 	const NkString written = NkSaveBindings(first.actions, first.axes);
@@ -109,9 +112,7 @@ TEST_CASE(NKEventBindings, RoundTripWriteRead) {
 
 TEST_CASE(NKEventBindings, ClearEmptiesAll) {
 	Bac bac;
-	ASSERT_TRUE(NkLoadBindings("action Sauter Key:SPACE\naxis Horizontal Key:LEFT -1\n",
-							   bac.actions, bac.axes)
-					.Ok());
+	ASSERT_TRUE(NkLoadBindings("action Sauter Key:SPACE\naxis Horizontal Key:LEFT -1\n", bac.actions, bac.axes).Ok());
 	ASSERT_EQUAL(1, static_cast<int>(bac.actions.GetCommandCount()));
 	ASSERT_EQUAL(1, static_cast<int>(bac.axes.GetCommandCount()));
 
@@ -128,9 +129,8 @@ TEST_CASE(NKEventBindings, ClearEmptiesAll) {
 
 TEST_CASE(NKEventBindings, AxisReturnsSingleValue) {
 	Bac bac;
-	ASSERT_TRUE(NkLoadBindings("axis Horizontal Key:RIGHT 1\naxis Horizontal Key:LEFT -1\n",
-							   bac.actions, bac.axes)
-					.Ok());
+	ASSERT_TRUE(
+		NkLoadBindings("axis Horizontal Key:RIGHT 1\naxis Horizontal Key:LEFT -1\n", bac.actions, bac.axes).Ok());
 
 	// Fleche droite seule : l'axe vaut +1. Le rappel part UNE fois avec le
 	// total, et non une fois par commande : sans quoi le zero de la gauche
@@ -138,18 +138,20 @@ TEST_CASE(NKEventBindings, AxisReturnsSingleValue) {
 	bac.horizontal = 42.f; // temoin : doit etre remplace, pas cumule
 	bac.axes.UpdateAxes([](NkInputDevice d, uint32 c) -> float {
 		return (d == NkInputDevice::NK_InputDevice_Keyboard && static_cast<NkKey>(c) == NkKey::NK_Key_Right) ? 1.f
-																							 : 0.f;
+																											 : 0.f;
 	});
 	ASSERT_TRUE(bac.horizontal > 0.9f && bac.horizontal < 1.1f);
 
 	// Fleche gauche seule : -1.
 	bac.axes.UpdateAxes([](NkInputDevice d, uint32 c) -> float {
-		return (d == NkInputDevice::NK_InputDevice_Keyboard && static_cast<NkKey>(c) == NkKey::NK_Key_Left) ? 1.f
-																							: 0.f;
+		return (d == NkInputDevice::NK_InputDevice_Keyboard && static_cast<NkKey>(c) == NkKey::NK_Key_Left) ? 1.f : 0.f;
 	});
 	ASSERT_TRUE(bac.horizontal < -0.9f && bac.horizontal > -1.1f);
 
 	// Les deux ensemble s'annulent : c'est le comportement voulu d'un axe.
-	bac.axes.UpdateAxes([](NkInputDevice, uint32) -> float { return 1.f; });
+	bac.axes.UpdateAxes([](NkInputDevice, uint32) -> float {
+		// Chaque périphérique répond à fond.
+		return 1.f;
+	});
 	ASSERT_TRUE(bac.horizontal > -0.01f && bac.horizontal < 0.01f);
 }

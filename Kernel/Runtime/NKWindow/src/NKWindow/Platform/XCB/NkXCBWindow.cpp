@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkXCBWindow.cpp — XCB implementation of NkWindow (sans PIMPL)
 //
@@ -20,7 +22,7 @@
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkWindowAudit.h" // refus NOMME
 #include "NKWindow/Core/NkWindowPlace.h" // (21/12/2026) la place retenue, voie generique
-#include "NKLogger/NkLog.h" // SetMousePositionClient DIT ses refus : jamais un repli muet
+#include "NKLogger/NkLog.h"				 // SetMousePositionClient DIT ses refus : jamais un repli muet
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKEvent/NkEventSystem.h"
 #include "NKWindow/Platform/Common/NkSystemMemory.h" // NkXcbFree (wrappe le free() libc des replies libxcb)
@@ -1025,8 +1027,8 @@ namespace nkentseu {
 			xcb_delete_property(mData.mConnection, mData.mWindow, prop);
 		} else {
 			const uint32_t value = static_cast<uint32_t>(opacity * static_cast<float32>(0xFFFFFFFFu) + 0.5f);
-			xcb_change_property(mData.mConnection, XCB_PROP_MODE_REPLACE, mData.mWindow, prop, XCB_ATOM_CARDINAL, 32,
-								1, &value);
+			xcb_change_property(mData.mConnection, XCB_PROP_MODE_REPLACE, mData.mWindow, prop, XCB_ATOM_CARDINAL, 32, 1,
+								&value);
 		}
 		xcb_flush(mData.mConnection);
 	}
@@ -1044,15 +1046,14 @@ namespace nkentseu {
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
 		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "XCB",
-							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
-							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
-							   "Posez `bgColor` dans NkWindowConfig avant Create()");
+						   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
+						   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
+						   "Posez `bgColor` dans NkWindowConfig avant Create()");
 	}
 
 	uint32 NkWindow::GetBackgroundColor() const {
 		return mConfig.bgColor;
 	}
-
 
 	// Toujours-devant : _NET_WM_STATE_ABOVE par ClientMessage — même mécanique
 	// EWMH que Maximize() ci-dessus, le gestionnaire de fenêtres fait autorité.
@@ -1080,8 +1081,8 @@ namespace nkentseu {
 		// Le WM fait autorité : on lit _NET_WM_STATE, comme IsMaximized().
 		if (!mData.mConnection || !mData.mWindow)
 			// Pas de fenetre native : rien n'a ete applique, donc rien n'est vrai.
-		// Meme regle que l'arbitrage du 25/09 — un accesseur decrit le monde.
-		return false;
+			// Meme regle que l'arbitrage du 25/09 — un accesseur decrit le monde.
+			return false;
 		const xcb_atom_t wmState = NkXCBInternAtom(mData.mConnection, "_NET_WM_STATE", true);
 		const xcb_atom_t above = NkXCBInternAtom(mData.mConnection, "_NET_WM_STATE_ABOVE", true);
 		if (wmState == XCB_ATOM_NONE || above == XCB_ATOM_NONE)
@@ -1363,8 +1364,8 @@ namespace nkentseu {
 		//    l'est pas, l'appel le DIT au lieu de ne rien faire.
 		(void)capture;
 		NkWindowRefuseMethod("CaptureMouse", "XCB",
-							   "La capture du pointeur (XGrabPointer) n'est pas cablee sur ce "
-							   "dorsal ; ShowMouse et ClipMouseToClient, eux, agissent.");
+							 "La capture du pointeur (XGrabPointer) n'est pas cablee sur ce "
+							 "dorsal ; ShowMouse et ClipMouseToClient, eux, agissent.");
 	} // XCB grab nécessite xcb_grab_pointer — laissé en no-op
 
 	void NkWindow::ClipMouseToClient(bool clip) {

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Aac/NkAacEncoder.cpp — le codeur AAC-LC minimal (voir NkAacEncoder.h).
 // Transcription du prototype prouve par ffmpeg (tools/prouver_aac_codeur.py, 23/10) : memes formules, memes

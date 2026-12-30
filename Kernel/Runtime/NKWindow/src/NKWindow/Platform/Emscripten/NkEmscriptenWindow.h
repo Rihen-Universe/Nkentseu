@@ -1,10 +1,15 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkEmscriptenWindow.h
  * @brief Données WASM (Emscripten) de la fenêtre (NkWindow) : des données seulement.
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKEMSCRIPTENWINDOW_H__
+#define __NKENTSEU_NKWINDOW_NKEMSCRIPTENWINDOW_H__
 // =============================================================================
 // NkEmscriptenWindow.h â€” WASM/Emscripten platform data for NkWindow (data only)
 // =============================================================================
@@ -47,3 +52,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_EMSCRIPTEN || __EMSCRIPTEN__
+
+#endif // __NKENTSEU_NKWINDOW_NKEMSCRIPTENWINDOW_H__

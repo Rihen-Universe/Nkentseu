@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSCULPTPIPELINES_H__
+#define __NKENTSEU_NKRENDERER_NKSCULPTPIPELINES_H__
 /**
  * @file NkSculptPipelines.h
  * @brief Le registre des pipelines de calcul du sculpt pixol, compilés et gardés par NkComputeContext.
@@ -7,7 +13,7 @@
  */
 // =============================================================================
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PixolSculpt/NkSculptPipelines.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // NkSculptPipelines.h  — NKRenderer v5.0  (Tools/PixolSculpt/)
 //
 // Registre des pipelines compute du sculpt pixol. S'appuie sur NkComputeContext
@@ -59,3 +65,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKSCULPTPIPELINES_H__

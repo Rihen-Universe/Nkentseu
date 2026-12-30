@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKRenderer/Tools/Animation/NkPoseDebugDraw.cpp  —  viz debug M3 (voir .h).
 // =============================================================================
@@ -12,9 +14,10 @@ namespace nkentseu {
 		using math::NkVec3f;
 		using math::NkVec4f;
 
-		void NkPoseDebugDraw::Draw(NkRender3D &r3d, const NkVec3f *jointWorld, int32 count, const anim::NkPoseMass &mass,
-								   const NkVec3f *supportPts, int32 supportCount, const NkVec3f &groundNormal,
-								   const NkPoseDebugVizOptions &opt, const NkVec3f &comVelocity) {
+		void NkPoseDebugDraw::Draw(NkRender3D &r3d, const NkVec3f *jointWorld, int32 count,
+								   const anim::NkPoseMass &mass, const NkVec3f *supportPts, int32 supportCount,
+								   const NkVec3f &groundNormal, const NkPoseDebugVizOptions &opt,
+								   const NkVec3f &comVelocity) {
 			if (jointWorld == nullptr || count <= 0)
 				return;
 

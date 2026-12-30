@@ -1,4 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 // =============================================================================
 // NkGridPath.h : le plus court chemin sur une grille de cases, sans bibliothèque standard.
@@ -56,6 +60,7 @@ namespace nkentseu {
 				int32 Width() const noexcept {
 					return mW;
 				}
+
 				/**
 				 * @brief Hauteur de la grille.
 				 * @return Le nombre de lignes (0 avant Init()).
@@ -93,7 +98,8 @@ namespace nkentseu {
 				 * @note Si le départ est l'arrivée, outPath contient cette seule case. Lissé, deux points qui se
 				 *       suivent peuvent être éloignés : la ligne de vue entre eux est dégagée (voir LineOfSight()).
 				 */
-				bool FindPath(int32 startX, int32 startY, int32 goalX, int32 goalY, NkVector<NkGridCell> &outPath, bool smooth = true) const;
+				bool FindPath(int32 startX, int32 startY, int32 goalX, int32 goalY, NkVector<NkGridCell> &outPath,
+							  bool smooth = true) const;
 
 				/**
 				 * @brief Ligne de vue entre deux cases : le segment de centre à centre ne traverse aucune case bloquée.

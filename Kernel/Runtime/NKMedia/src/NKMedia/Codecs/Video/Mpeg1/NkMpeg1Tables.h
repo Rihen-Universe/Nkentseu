@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -13,6 +16,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKMPEG1TABLES_H__
+#define __NKENTSEU_NKMEDIA_NKMPEG1TABLES_H__
 
 #include "NKCore/NkTypes.h"
 
@@ -31,37 +37,37 @@ namespace nkentseu {
 				 * @brief La matrice de quantification intra par défaut.
 				 * @return 64 valeurs, en ordre raster.
 				 */
-				static const uint16 *IntraMatrix();	  // 64, ordre raster
+				static const uint16 *IntraMatrix(); // 64, ordre raster
 				/**
 				 * @fn ZigZag
 				 * @brief Le balayage zig-zag.
 				 * @return 64 valeurs : pour chaque position de balayage, l'indice raster.
 				 */
-				static const uint8 *ZigZag();		  // 64 : index raster pour la position de scan
+				static const uint8 *ZigZag(); // 64 : index raster pour la position de scan
 				/**
 				 * @fn DcLumCode
 				 * @brief Les codes VLC de la taille du DC luma.
 				 * @return 12 codes, indexés par la taille (0 à 11).
 				 */
-				static const uint16 *DcLumCode();	  // 12
+				static const uint16 *DcLumCode(); // 12
 				/**
 				 * @fn DcLumBits
 				 * @brief Les longueurs en bits des codes de DcLumCode.
 				 * @return 12 longueurs.
 				 */
-				static const uint8 *DcLumBits();	  // 12
+				static const uint8 *DcLumBits(); // 12
 				/**
 				 * @fn DcChromaCode
 				 * @brief Les codes VLC de la taille du DC chroma.
 				 * @return 12 codes, indexés par la taille (0 à 11).
 				 */
-				static const uint16 *DcChromaCode();  // 12
+				static const uint16 *DcChromaCode(); // 12
 				/**
 				 * @fn DcChromaBits
 				 * @brief Les longueurs en bits des codes de DcChromaCode.
 				 * @return 12 longueurs.
 				 */
-				static const uint8 *DcChromaBits();	  // 12
+				static const uint8 *DcChromaBits(); // 12
 				// AC : 111 entrées (run/level) + escape(111) + EOB(112).
 				/**
 				 * @fn AcVlc
@@ -75,13 +81,13 @@ namespace nkentseu {
 				 * @brief La course de chacun des 111 couples de AcVlc.
 				 * @return 111 courses.
 				 */
-				static const int8 *AcRun();		   // 111
+				static const int8 *AcRun(); // 111
 				/**
 				 * @fn AcLevel
 				 * @brief Le niveau (valeur absolue) de chacun des 111 couples de AcVlc.
 				 * @return 111 niveaux.
 				 */
-				static const int8 *AcLevel();		   // 111
+				static const int8 *AcLevel(); // 111
 				static constexpr int32 kAcCount = 111;
 				static constexpr int32 kAcEscape = 111;
 				static constexpr int32 kAcEob = 112;
@@ -107,8 +113,10 @@ namespace nkentseu {
 				 * @brief Les codes VLC du motif de blocs codés (coded_block_pattern).
 				 * @return Un tableau de 64 paires {code, bits}, indexé par le motif (1 à 63 utilisés).
 				 */
-				static const uint8 (*CbpVlc())[2];	  // [64][2] : {code, bits}, index = coded_block_pattern 1..63
+				static const uint8 (*CbpVlc())[2]; // [64][2] : {code, bits}, index = coded_block_pattern 1..63
 		};
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKMPEG1TABLES_H__

@@ -1,5 +1,7 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkRHI_Device_GL.h — Implémentation OpenGL du NkIDevice
 // Supporte OpenGL 4.3+ (compute, SSBO, DSA)
@@ -277,6 +279,7 @@ namespace nkentseu {
 			void EndTimestampQuery(uint32 index) override;
 			bool GetTimestampResults(uint64 *outNs, uint32 count) override;
 			bool GetTimestampResult(uint32 index, uint64 &t0, uint64 &t1) override;
+
 			float32 GetTimestampPeriodNs() override {
 				return 1.f; // GL_TIMESTAMP est deja en nanosecondes
 			}
@@ -315,8 +318,10 @@ namespace nkentseu {
 			}
 
 		private:
-			static constexpr uint32 kTsRing = 8;  // 8 : jusqu'a 8 paires d'un meme chrono entre deux lectures (profil SPH)
-			static constexpr uint32 kTsIdx = 32; // 0 = la frame, 1 = la passe VFX (2026-09-04) ; 4.. = le profil du SPH par passe (2026-09-05)
+			static constexpr uint32 kTsRing =
+				8; // 8 : jusqu'a 8 paires d'un meme chrono entre deux lectures (profil SPH)
+			static constexpr uint32 kTsIdx =
+				32; // 0 = la frame, 1 = la passe VFX (2026-09-04) ; 4.. = le profil du SPH par passe (2026-09-05)
 			uint32 mTsQuery[kTsIdx][kTsRing][2] = {};
 			bool mTsIssued[kTsIdx][kTsRing] = {};
 			uint32 mTsSlot[kTsIdx] = {};
@@ -333,8 +338,8 @@ namespace nkentseu {
 			friend void NkOpenglApplyRenderState(NkOpenGLDevice *dev, uint64 pipelineId);
 			friend void NkOpenglApplyDescSet(NkOpenGLDevice *dev, uint64 setId, const NkVector<uint32> &dynOff);
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-			friend void NkOpenglWebBindVertexBuffer(NkOpenGLDevice *dev, uint64 pipelineId, uint32 binding, GLuint bufId,
-													GLintptr off, GLsizei stride);
+			friend void NkOpenglWebBindVertexBuffer(NkOpenGLDevice *dev, uint64 pipelineId, uint32 binding,
+													GLuint bufId, GLintptr off, GLsizei stride);
 #endif
 
 			void QueryCaps();
@@ -434,9 +439,11 @@ namespace nkentseu {
 							GLuint samplerId = 0;
 							GLSampler samplerState{}; // ES : parametres appliques a la texture
 					};
-					// (01/12/2026, trr19) 32 -> 40 : le tableau est INDEXE par le numero de binding ; le jeu global de
-					// NkRender3D a les bindings 32 a 35 (les reflets dans l'ecran). Au-dela : ignore (UpdateDescriptorSets,
-					// ApplyDescriptors), au lieu d'ecrire hors du tableau. Avant : `} bindings[32];`
+
+					// (01/12/2026) 32 -> 40 : le tableau est INDEXE par le numero de binding ; le jeu global de
+					// NkRender3D a les bindings 32 a 35 (les reflets dans l'ecran). Au-dela : ignore
+					// (UpdateDescriptorSets, ApplyDescriptors), au lieu d'ecrire hors du tableau. Avant : `}
+					// bindings[32];`
 					static constexpr uint32 kMaxBindings = 40;
 					Binding bindings[kMaxBindings];
 			};
@@ -495,7 +502,7 @@ namespace nkentseu {
 			void *mEglDisplay = nullptr; // EGLDisplay
 			void *mEglSurface = nullptr; // EGLSurface
 			void *mEglContext = nullptr; // EGLContext
-			void *mEglConfig = nullptr;  // EGLConfig
+			void *mEglConfig = nullptr;	 // EGLConfig
 			// ANativeWindow*/OHNativeWindow* sur lequel mEglSurface a ete creee —
 			// compare au NkSurfaceDesc courant dans RecreateSurface() pour detecter
 			// une fenetre native recreee par l'OS (cf. NkIDevice::RecreateSurface).

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkParticleStoreGPU.cpp — stockage GPU des particules ordinaires (2026-09-05), voir le .h.
 // Chaîne de compilation du noyau copiée de NkIBLCompute::CompileKernel (le précédent) :
@@ -216,7 +218,8 @@ void main() {
 				// Le tampon d'instances : STORAGE pour le noyau, VERTEX pour le dessin -- le même.
 				NkBufferDesc id = NkBufferDesc::Storage((uint64)mCapacity * (uint64)sizeof(NkParticleInstance));
 				id.bindFlags = id.bindFlags | NkBindFlags::NK_BindFlags_Vertex_Buffer;
-				id.initialData = zeros.Data(); // 24 o par emplacement <= 48 : taille 0 partout avant le premier dispatch
+				id.initialData =
+					zeros.Data(); // 24 o par emplacement <= 48 : taille 0 partout avant le premier dispatch
 				id.debugName = "particles_instances";
 				mInstances = device->CreateBuffer(id);
 				mParamsBirth = device->CreateBuffer(NkBufferDesc::Uniform(sizeof(Params)));
@@ -365,7 +368,8 @@ void main() {
 			mCmd->BindDescriptorSet(mSetSim, 0);
 			mCmd->Dispatch((mCapacity + 255u) / 256u, 1, 1);
 			{
-				NkBufferBarrier b{mInstances, NkResourceState::NK_ResourceState_Unordered_Access, NkResourceState::NK_ResourceState_Vertex_Buffer};
+				NkBufferBarrier b{mInstances, NkResourceState::NK_ResourceState_Unordered_Access,
+								  NkResourceState::NK_ResourceState_Vertex_Buffer};
 				mCmd->Barrier(&b, 1, nullptr, 0);
 			}
 			mCmd->End();

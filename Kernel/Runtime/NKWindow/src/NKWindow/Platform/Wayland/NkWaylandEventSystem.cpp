@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkWaylandEventSystem.cpp
 // Wayland-specific implementation of NkEventSystem methods.
@@ -865,7 +867,8 @@ namespace nkentseu {
 					--window->mData.mPendingAckDelay;
 				} else if (window->mData.mXdgSurface) {
 					xdg_surface_ack_configure(window->mData.mXdgSurface, window->mData.mPendingAckSerial);
-					if (NkWlTrace()) std::fprintf(stderr, "[RAW] ack DIFFERE envoye serial=%u\n", window->mData.mPendingAckSerial);
+					if (NkWlTrace())
+						std::fprintf(stderr, "[RAW] ack DIFFERE envoye serial=%u\n", window->mData.mPendingAckSerial);
 					window->mData.mPendingAckSerial = 0;
 				}
 			}

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkArImu.cpp
 // =============================================================================
@@ -5,15 +6,16 @@
 //   Accès aux capteurs de rotation. Android via ASensorManager ; ailleurs, un
 //   refus honnête.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKXR/AR/NkArImu.h"
 #include "NKLogger/NkLog.h"
 
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__)
-	#include <android/sensor.h>
+#include <android/sensor.h>
 #endif
 
 namespace nkentseu {
@@ -131,8 +133,7 @@ namespace nkentseu {
 					}
 
 					mLastTimestamp = event.timestamp;
-				}
-				else if (event.type == ASENSOR_TYPE_ACCELEROMETER) {
+				} else if (event.type == ASENSOR_TYPE_ACCELEROMETER) {
 					// À l'arrêt, l'accéléromètre ne mesure que la pesanteur —
 					// donc la verticale, gratuitement. En mouvement il mesure
 					// aussi le geste : c'est pourquoi cette valeur sert à
@@ -155,8 +156,7 @@ namespace nkentseu {
 									NkQuatf::RotateX(math::NkAngle::FromRad(angle.x));
 				out.deltaRotation = out.deltaRotation.Normalized();
 				out.valid = true;
-			}
-			else if (out.hasGravity) {
+			} else if (out.hasGravity) {
 				out.valid = true;
 			}
 
@@ -172,7 +172,8 @@ namespace nkentseu {
 			return false;
 		}
 
-		void NkArImu::Shutdown() {}
+		void NkArImu::Shutdown() {
+		}
 
 		NkArImuSample NkArImu::Poll() {
 			return NkArImuSample{};

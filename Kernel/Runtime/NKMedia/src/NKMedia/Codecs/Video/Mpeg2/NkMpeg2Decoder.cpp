@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Video/Mpeg2/NkMpeg2Decoder.cpp — décodeur MPEG-2 (ISO 13818-2).
 // Voir NkMpeg2Decoder.h. Zero-STL, namespace nkentseu::media.
@@ -22,9 +24,8 @@ namespace nkentseu {
 			}
 
 			// Table quantiser_scale non linéaire (q_scale_type=1), 13818-2 Table 7-6.
-			const int32 kNonLinearQscale[32] = {0,  1,  2,  3,  4,  5,	6,	7,	8,	10, 12,
-												14, 16, 18, 20, 22, 24, 28, 32, 36, 40, 44,
-												48, 52, 56, 64, 72, 80, 88, 96, 104, 112};
+			const int32 kNonLinearQscale[32] = {0,	1,	2,	3,	4,	5,	6,	7,	8,	10, 12, 14, 16, 18, 20,	 22,
+												24, 28, 32, 36, 40, 44, 48, 52, 56, 64, 72, 80, 88, 96, 104, 112};
 
 			// Balayage zig-zag standard (raster index en fonction de la position de scan).
 			const uint8 kZigZag[64] = {0,  1,  8,  16, 9,  2,  3,  10, 17, 24, 32, 25, 18, 11, 4,  5,
@@ -32,10 +33,10 @@ namespace nkentseu {
 									   35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51,
 									   58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63};
 			// Balayage alternatif MPEG-2 (alternate_scan=1), Figure 7-3.
-			const uint8 kAltScan[64] = {0,  8,  16, 24, 1,  9,  2,  10, 17, 25, 32, 40, 48, 56, 57, 49,
-										41, 33, 26, 18, 3,  11, 4,  12, 19, 27, 34, 42, 50, 58, 35, 43,
-										51, 59, 20, 28, 5,  13, 6,  14, 21, 29, 36, 44, 52, 60, 37, 45,
-										53, 61, 22, 30, 7,  15, 23, 31, 38, 46, 54, 62, 39, 47, 55, 63};
+			const uint8 kAltScan[64] = {0,	8,	16, 24, 1, 9,  2,  10, 17, 25, 32, 40, 48, 56, 57, 49,
+										41, 33, 26, 18, 3, 11, 4,  12, 19, 27, 34, 42, 50, 58, 35, 43,
+										51, 59, 20, 28, 5, 13, 6,  14, 21, 29, 36, 44, 52, 60, 37, 45,
+										53, 61, 22, 30, 7, 15, 23, 31, 38, 46, 54, 62, 39, 47, 55, 63};
 
 			// Constantes de l'IDCT « simple » de ffmpeg (bit-exact avec `-idct simple`).
 			enum {
@@ -167,16 +168,39 @@ namespace nkentseu {
 			// Table B-1 — macroblock_address_increment (valeur 1..33). L'escape (0000 0001 000)
 			// et le stuffing (0000 0001 111) sont gérés séparément.
 			const VlcEntry kMbAddrInc[] = {
-				{0b1, 1, 1},		 {0b011, 3, 2},		  {0b010, 3, 3},		{0b0011, 4, 4},
-				{0b0010, 4, 5},		 {0b00011, 5, 6},	  {0b00010, 5, 7},		{0b0000111, 7, 8},
-				{0b0000110, 7, 9},	 {0b00001011, 8, 10}, {0b00001010, 8, 11},	{0b00001001, 8, 12},
-				{0b00001000, 8, 13}, {0b00000111, 8, 14}, {0b00000110, 8, 15},	{0b0000010111, 10, 16},
-				{0b0000010110, 10, 17}, {0b0000010101, 10, 18}, {0b0000010100, 10, 19},
-				{0b0000010011, 10, 20}, {0b0000010010, 10, 21}, {0b00000100011, 11, 22},
-				{0b00000100010, 11, 23}, {0b00000100001, 11, 24}, {0b00000100000, 11, 25},
-				{0b00000011111, 11, 26}, {0b00000011110, 11, 27}, {0b00000011101, 11, 28},
-				{0b00000011100, 11, 29}, {0b00000011011, 11, 30}, {0b00000011010, 11, 31},
-				{0b00000011001, 11, 32}, {0b00000011000, 11, 33},
+				{0b1, 1, 1},
+				{0b011, 3, 2},
+				{0b010, 3, 3},
+				{0b0011, 4, 4},
+				{0b0010, 4, 5},
+				{0b00011, 5, 6},
+				{0b00010, 5, 7},
+				{0b0000111, 7, 8},
+				{0b0000110, 7, 9},
+				{0b00001011, 8, 10},
+				{0b00001010, 8, 11},
+				{0b00001001, 8, 12},
+				{0b00001000, 8, 13},
+				{0b00000111, 8, 14},
+				{0b00000110, 8, 15},
+				{0b0000010111, 10, 16},
+				{0b0000010110, 10, 17},
+				{0b0000010101, 10, 18},
+				{0b0000010100, 10, 19},
+				{0b0000010011, 10, 20},
+				{0b0000010010, 10, 21},
+				{0b00000100011, 11, 22},
+				{0b00000100010, 11, 23},
+				{0b00000100001, 11, 24},
+				{0b00000100000, 11, 25},
+				{0b00000011111, 11, 26},
+				{0b00000011110, 11, 27},
+				{0b00000011101, 11, 28},
+				{0b00000011100, 11, 29},
+				{0b00000011011, 11, 30},
+				{0b00000011010, 11, 31},
+				{0b00000011001, 11, 32},
+				{0b00000011000, 11, 33},
 			};
 
 			// Masques de flags pour macroblock_type.
@@ -218,20 +242,18 @@ namespace nkentseu {
 			// (runs 28..31, niveau 1) y valent 0 (zero-init C++), ce qui décode ces coefficients
 			// avec un niveau erroné 0 (bug latent invisible côté encodeur qui ne les émet jamais).
 			// Table complète et vérifiée (structure ff_mpeg1_run/level de ffmpeg).
-			const int8 kAcRunT[111] = {
-				0,  0,  0,  0,  0,  0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,
-				0,  0,  0,  0,  0,  0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,
-				1,  1,  1,  1,  1,  1,	1,	1,	1,	1,	1,	1,	1,	1,	1,	1,	1,	1,	2,	2,
-				2,  2,  2,  3,  3,  3,	3,	4,	4,	4,	5,	5,	5,	6,	6,	6,	7,	7,	8,	8,
-				9,  9,  10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 18, 19, 20,
-				21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31};
-			const int8 kAcLevelT[111] = {
-				1,  2,	3,	4,	5,	6,	7,	8,	9,	10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-				21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
-				1,  2,	3,	4,	5,	6,	7,	8,	9,	10, 11, 12, 13, 14, 15, 16, 17, 18, 1,	2,
-				3,  4,	5,	1,	2,	3,	4,	1,	2,	3,	1,	2,	3,	1,	2,	3,	1,	2,	1,	2,
-				1,  2,	1,	2,	1,	2,	1,	2,	1,	2,	1,	2,	1,	2,	1,	2,	1,	1,	1,	1,
-				1,  1,	1,	1,	1,	1,	1,	1,	1,	1,	1};
+			const int8 kAcRunT[111] = {0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
+									   0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
+									   0,  0,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,
+									   1,  2,  2,  2,  2,  2,  3,  3,  3,  3,  4,  4,  4,  5,  5,  5,  6,  6,  6,
+									   7,  7,  8,  8,  9,  9,  10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16,
+									   16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31};
+			const int8 kAcLevelT[111] = {1,	 2,	 3,	 4,	 5,	 6,	 7,	 8,	 9,	 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+										 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38,
+										 39, 40, 1,	 2,	 3,	 4,	 5,	 6,	 7,	 8,	 9,	 10, 11, 12, 13, 14, 15, 16, 17,
+										 18, 1,	 2,	 3,	 4,	 5,	 1,	 2,	 3,	 4,	 1,	 2,	 3,	 1,	 2,	 3,	 1,	 2,	 3,
+										 1,	 2,	 1,	 2,	 1,	 2,	 1,	 2,	 1,	 2,	 1,	 2,	 1,	 2,	 1,	 2,	 1,	 2,	 1,
+										 2,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1};
 
 			// Table B-15 — DCT coefficients Table one (intra_vlc_format=1). Transcrite du
 			// TEXTE d'ISO/IEC 13818-2:1995 (Annexe B, Table B-15, pages 166-169) : chaque
@@ -247,6 +269,7 @@ namespace nkentseu {
 					uint8 run;
 					uint8 level;
 			};
+
 			const AcB15Entry kAcB15[111] = {
 				// --- page 166 (Table B-15, 1re partie)
 				{0b10, 2, 0, 1},
@@ -518,11 +541,11 @@ namespace nkentseu {
 			// ---------------------------------------------------------------------
 			struct SeqState {
 					int32 width = 0, height = 0;
-					int32 chromaFormat = 1; // 1=4:2:0, 2=4:2:2, 3=4:4:4
+					int32 chromaFormat = 1;	  // 1=4:2:0, 2=4:2:2, 3=4:4:4
 					int32 progressiveSeq = 1; // progressive_sequence (sequence extension)
 					int32 mbW = 0, mbH = 0;
-					int32 intraMatrix[64];		// ordre raster
-					int32 nonIntraMatrix[64];	// ordre raster
+					int32 intraMatrix[64];	  // ordre raster
+					int32 nonIntraMatrix[64]; // ordre raster
 					bool haveSeq = false;
 
 					// mb_height (6.3.3) : trames progressives = ceil(h/16) ; séquence
@@ -561,10 +584,10 @@ namespace nkentseu {
 			struct Decoder {
 					SeqState seq;
 					PicState pic;
-					NkMpeg2Frame cur;					// image en cours de décodage
-					NkMpeg2Frame refFwd, refBwd;		// références (forward = ancienne, backward = récente)
+					NkMpeg2Frame cur;			 // image en cours de décodage
+					NkMpeg2Frame refFwd, refBwd; // références (forward = ancienne, backward = récente)
 					bool haveFwd = false, haveBwd = false;
-					NkMpeg2Frame heldAnchor;			// ancre en attente d'affichage
+					NkMpeg2Frame heldAnchor; // ancre en attente d'affichage
 					bool haveHeld = false;
 					bool picInProgress = false;
 					bool refused = false;
@@ -619,8 +642,7 @@ namespace nkentseu {
 					}
 
 					// Échantillonne un plan de référence avec clamp aux bords (demi-pel bilinéaire).
-					static int32 SamplePlane(const uint8 *p, int32 w, int32 h, int32 x, int32 y, int32 hx,
-											 int32 hy) {
+					static int32 SamplePlane(const uint8 *p, int32 w, int32 h, int32 x, int32 y, int32 hx, int32 hy) {
 						auto at = [&](int32 xx, int32 yy) -> int32 {
 							if (xx < 0)
 								xx = 0;
@@ -642,14 +664,13 @@ namespace nkentseu {
 					}
 
 					// Prédiction d'un bloc rectangulaire depuis une référence (accumulée dans pred[]).
-					void PredictBlock(const uint8 *ref, int32 rw, int32 rh, int32 bx, int32 by, int32 bw,
-									  int32 bh, int32 mvx, int32 mvy, int32 *pred, int32 stride, bool average) {
+					void PredictBlock(const uint8 *ref, int32 rw, int32 rh, int32 bx, int32 by, int32 bw, int32 bh,
+									  int32 mvx, int32 mvy, int32 *pred, int32 stride, bool average) {
 						const int32 ix = mvx >> 1, hx = mvx & 1;
 						const int32 iy = mvy >> 1, hy = mvy & 1;
 						for (int32 yy = 0; yy < bh; ++yy) {
 							for (int32 xx = 0; xx < bw; ++xx) {
-								const int32 v =
-									SamplePlane(ref, rw, rh, bx + xx + ix, by + yy + iy, hx, hy);
+								const int32 v = SamplePlane(ref, rw, rh, bx + xx + ix, by + yy + iy, hx, hy);
 								int32 &dst = pred[yy * stride + xx];
 								dst = average ? ((dst + v + 1) >> 1) : v;
 							}
@@ -659,8 +680,8 @@ namespace nkentseu {
 					// Échantillonne un CHAMP (parité `par` : 0=haut, 1=bas) d'un plan de
 					// référence — coordonnées et clamp en espace CHAMP (les lignes du champ
 					// sont les lignes par, par+2, par+4… du plan). Demi-pel bilinéaire (7.6.4).
-					static int32 SampleFieldPlane(const uint8 *p, int32 w, int32 h, int32 par, int32 x,
-												  int32 y, int32 hx, int32 hy) {
+					static int32 SampleFieldPlane(const uint8 *p, int32 w, int32 h, int32 par, int32 x, int32 y,
+												  int32 hx, int32 hy) {
 						const int32 fh = (h - par + 1) >> 1; // nb de lignes du champ
 						auto at = [&](int32 xx, int32 yy) -> int32 {
 							if (xx < 0)
@@ -686,16 +707,15 @@ namespace nkentseu {
 					// pris dans le champ `refPar` de la référence (vecteur en coordonnées
 					// champ), écrit ENTRELACÉ dans le buffer de prédiction du MB — la ligne
 					// champ j va à la ligne (dstPar + 2*j) du bloc (organisation trame).
-					void PredictFieldBlock(const uint8 *ref, int32 rw, int32 rh, int32 refPar,
-										   int32 dstPar, int32 bx, int32 byField, int32 bw,
-										   int32 bhField, int32 mvx, int32 mvy, int32 *pred,
+					void PredictFieldBlock(const uint8 *ref, int32 rw, int32 rh, int32 refPar, int32 dstPar, int32 bx,
+										   int32 byField, int32 bw, int32 bhField, int32 mvx, int32 mvy, int32 *pred,
 										   int32 stride, bool average) {
 						const int32 ix = mvx >> 1, hx = mvx & 1;
 						const int32 iy = mvy >> 1, hy = mvy & 1;
 						for (int32 j = 0; j < bhField; ++j) {
 							for (int32 i = 0; i < bw; ++i) {
-								const int32 v = SampleFieldPlane(ref, rw, rh, refPar, bx + i + ix,
-																 byField + j + iy, hx, hy);
+								const int32 v =
+									SampleFieldPlane(ref, rw, rh, refPar, bx + i + ix, byField + j + iy, hx, hy);
 								int32 &dst = pred[(dstPar + 2 * j) * stride + i];
 								dst = average ? ((dst + v + 1) >> 1) : v;
 							}
@@ -783,8 +803,8 @@ namespace nkentseu {
 					// Reconstruit un bloc 8x8 dans un plan (intra: remplace, inter: ajoute au
 					// pred). `rowStep` = 1 (DCT trame) ou 2 (DCT de champ : les 8 lignes du
 					// bloc tombent une ligne de trame sur deux, 6.3.17.1 dct_type).
-					void ReconBlock(int32 *coef, uint8 *plane, int32 pw, int32 x0, int32 y0,
-									int32 rowStep, bool intra, int32 *predBlock /* nullptr si intra */) {
+					void ReconBlock(int32 *coef, uint8 *plane, int32 pw, int32 x0, int32 y0, int32 rowStep, bool intra,
+									int32 *predBlock /* nullptr si intra */) {
 						int32 res[64];
 						Idct8x8(coef, res);
 						for (int32 yy = 0; yy < 8; ++yy) {
@@ -818,14 +838,15 @@ namespace nkentseu {
 					const NkMpeg2Frame *FwdRef() const {
 						return (pic.pictType == 2) ? &refBwd : &refFwd;
 					}
+
 					// Référence « backward » (uniquement pour les B) : l'ancre suivante = refBwd.
 					const NkMpeg2Frame *BwdRef() const {
 						return &refBwd;
 					}
 
 					// Prédiction complète d'un macrobloc (luma 16x16 + chroma) dans `cur`.
-					void PredictMb(int32 mbx, int32 mby, bool useFwd, bool useBwd, int32 fmx, int32 fmy,
-								   int32 bmx, int32 bmy, int32 *predY, int32 *predCb, int32 *predCr) {
+					void PredictMb(int32 mbx, int32 mby, bool useFwd, bool useBwd, int32 fmx, int32 fmy, int32 bmx,
+								   int32 bmy, int32 *predY, int32 *predCb, int32 *predCr) {
 						const int32 lx = mbx * 16, ly = mby * 16;
 						const int32 chBlkW = (seq.chromaFormat == 3) ? 16 : 8;
 						const int32 chBlkH = (seq.chromaFormat == 1) ? 8 : 16;
@@ -838,22 +859,20 @@ namespace nkentseu {
 
 						if (useFwd && FwdRef()->y.Size() > 0) {
 							const NkMpeg2Frame *r = FwdRef();
-							PredictBlock(r->y.Data(), r->lumaW, r->lumaH, lx, ly, 16, 16, fmx, fmy, predY,
-										 16, false);
-							PredictBlock(r->cb.Data(), r->chromaW, r->chromaH, cxo, cyo, chBlkW, chBlkH,
-										 fcx, fcy, predCb, chBlkW, false);
-							PredictBlock(r->cr.Data(), r->chromaW, r->chromaH, cxo, cyo, chBlkW, chBlkH,
-										 fcx, fcy, predCr, chBlkW, false);
+							PredictBlock(r->y.Data(), r->lumaW, r->lumaH, lx, ly, 16, 16, fmx, fmy, predY, 16, false);
+							PredictBlock(r->cb.Data(), r->chromaW, r->chromaH, cxo, cyo, chBlkW, chBlkH, fcx, fcy,
+										 predCb, chBlkW, false);
+							PredictBlock(r->cr.Data(), r->chromaW, r->chromaH, cxo, cyo, chBlkW, chBlkH, fcx, fcy,
+										 predCr, chBlkW, false);
 						}
 						if (useBwd && BwdRef()->y.Size() > 0) {
 							const bool avg = useFwd;
 							const NkMpeg2Frame *r = BwdRef();
-							PredictBlock(r->y.Data(), r->lumaW, r->lumaH, lx, ly, 16, 16, bmx, bmy, predY,
-										 16, avg);
-							PredictBlock(r->cb.Data(), r->chromaW, r->chromaH, cxo, cyo, chBlkW, chBlkH,
-										 bcx, bcy, predCb, chBlkW, avg);
-							PredictBlock(r->cr.Data(), r->chromaW, r->chromaH, cxo, cyo, chBlkW, chBlkH,
-										 bcx, bcy, predCr, chBlkW, avg);
+							PredictBlock(r->y.Data(), r->lumaW, r->lumaH, lx, ly, 16, 16, bmx, bmy, predY, 16, avg);
+							PredictBlock(r->cb.Data(), r->chromaW, r->chromaH, cxo, cyo, chBlkW, chBlkH, bcx, bcy,
+										 predCb, chBlkW, avg);
+							PredictBlock(r->cr.Data(), r->chromaW, r->chromaH, cxo, cyo, chBlkW, chBlkH, bcx, bcy,
+										 predCr, chBlkW, avg);
 						}
 					}
 
@@ -863,9 +882,8 @@ namespace nkentseu {
 					// 4:2:0, 7.6.7.2) est appliqué au champ de référence choisi par
 					// motion_vertical_field_select[f][s]. Vecteurs verticaux en coordonnées
 					// CHAMP. 4:2:0 uniquement (gate posé dans DecodeSlice).
-					void PredictMbFieldMode(int32 mbx, int32 mby, bool useFwd, bool useBwd,
-											const int32 mvs[2][2][2], const int32 fsel[2][2],
-											int32 *predY, int32 *predCb, int32 *predCr) {
+					void PredictMbFieldMode(int32 mbx, int32 mby, bool useFwd, bool useBwd, const int32 mvs[2][2][2],
+											const int32 fsel[2][2], int32 *predY, int32 *predCb, int32 *predCr) {
 						const int32 lx = mbx * 16, ly = mby * 16;
 						const int32 cxo = lx * cur.chromaW / cur.lumaW;
 						const int32 cyo = ly * cur.chromaH / cur.lumaH;
@@ -883,12 +901,12 @@ namespace nkentseu {
 								int32 cmvx, cmvy;
 								ChromaMv(mvx, mvy, cmvx, cmvy);
 								const int32 par = fsel[f][s];
-								PredictFieldBlock(r->y.Data(), r->lumaW, r->lumaH, par, f, lx, ly >> 1,
-												  16, 8, mvx, mvy, predY, 16, avg);
-								PredictFieldBlock(r->cb.Data(), r->chromaW, r->chromaH, par, f, cxo,
-												  cyo >> 1, 8, 4, cmvx, cmvy, predCb, 8, avg);
-								PredictFieldBlock(r->cr.Data(), r->chromaW, r->chromaH, par, f, cxo,
-												  cyo >> 1, 8, 4, cmvx, cmvy, predCr, 8, avg);
+								PredictFieldBlock(r->y.Data(), r->lumaW, r->lumaH, par, f, lx, ly >> 1, 16, 8, mvx, mvy,
+												  predY, 16, avg);
+								PredictFieldBlock(r->cb.Data(), r->chromaW, r->chromaH, par, f, cxo, cyo >> 1, 8, 4,
+												  cmvx, cmvy, predCb, 8, avg);
+								PredictFieldBlock(r->cr.Data(), r->chromaW, r->chromaH, par, f, cxo, cyo >> 1, 8, 4,
+												  cmvx, cmvy, predCr, 8, avg);
 							}
 						}
 					}
@@ -899,8 +917,7 @@ namespace nkentseu {
 						const int32 lx = mbx * 16, ly = mby * 16;
 						for (int32 yy = 0; yy < 16; ++yy)
 							for (int32 xx = 0; xx < 16; ++xx)
-								cur.y.Data()[(ly + yy) * cur.lumaW + (lx + xx)] =
-									(uint8)Clip255(predY[yy * 16 + xx]);
+								cur.y.Data()[(ly + yy) * cur.lumaW + (lx + xx)] = (uint8)Clip255(predY[yy * 16 + xx]);
 						const int32 chBlkW = (seq.chromaFormat == 3) ? 16 : 8;
 						const int32 chBlkH = (seq.chromaFormat == 1) ? 8 : 16;
 						const int32 cxo = lx * cur.chromaW / cur.lumaW;
@@ -1006,15 +1023,16 @@ namespace nkentseu {
 								return false;
 							ResetPmv();
 							PredictMb(mbx, mby, true, false, 0, 0, 0, 0, predY, predCb, predCr);
-						} else if (pic.pictType == 3) { // B : frame-based, MVs = PMV, direction du MB précédent (7.6.6.4)
+						} else if (pic.pictType ==
+								   3) { // B : frame-based, MVs = PMV, direction du MB précédent (7.6.6.4)
 							const bool uf = (lastMbFlags & MB_FWD) != 0;
 							const bool ub = (lastMbFlags & MB_BWD) != 0;
 							if (!uf && !ub)
 								return false;
 							if ((uf && !haveFwd) || (ub && !haveBwd))
 								return false;
-							PredictMb(mbx, mby, uf, ub, pmv[0][0][0], pmv[0][0][1], pmv[0][1][0],
-									  pmv[0][1][1], predY, predCb, predCr);
+							PredictMb(mbx, mby, uf, ub, pmv[0][0][0], pmv[0][0][1], pmv[0][1][0], pmv[0][1][1], predY,
+									  predCb, predCr);
 						} else {
 							return false;
 						}
@@ -1027,8 +1045,8 @@ namespace nkentseu {
 					// (mv_format == field) : le prédicteur vertical est PMV DIV 2 (division
 					// entière vers -inf, réalisée par >> 1 arithmétique) et le PMV mis à jour
 					// vaut vector*2 — le vecteur vertical décodé est en coordonnées champ.
-					void DecodeMotionVector(NkH264BitReader &br, int32 r, int32 s, bool fieldInFrame,
-											int32 &mvx, int32 &mvy) {
+					void DecodeMotionVector(NkH264BitReader &br, int32 r, int32 s, bool fieldInFrame, int32 &mvx,
+											int32 &mvy) {
 						for (int32 t = 0; t < 2; ++t) {
 							const int32 code = DecodeMotionCode(br);
 							const int32 rSize = pic.fCode[s][t] - 1;
@@ -1189,11 +1207,10 @@ namespace nkentseu {
 								useBwd = motionBwd;
 							}
 							if (fieldPred)
-								PredictMbFieldMode(mbx, mby, useFwd, useBwd, mvs, fsel, predY, predCb,
-												   predCr);
+								PredictMbFieldMode(mbx, mby, useFwd, useBwd, mvs, fsel, predY, predCb, predCr);
 							else
-								PredictMb(mbx, mby, useFwd, useBwd, mvs[0][0][0], mvs[0][0][1],
-										  mvs[0][1][0], mvs[0][1][1], predY, predCb, predCr);
+								PredictMb(mbx, mby, useFwd, useBwd, mvs[0][0][0], mvs[0][0][1], mvs[0][1][0],
+										  mvs[0][1][1], predY, predCb, predCr);
 						}
 
 						// Blocs. Avec dct_type=1 (DCT de champ, 6.3.17.1), les 4 blocs luma
@@ -1394,8 +1411,8 @@ namespace nkentseu {
 		// =========================================================================
 		// API publique
 		// =========================================================================
-		bool NkMpeg2Decoder::DecodeAll(const uint8 *data, usize size, NkVector<NkMpeg2Frame> &out,
-									   char *errmsg, usize errcap) {
+		bool NkMpeg2Decoder::DecodeAll(const uint8 *data, usize size, NkVector<NkMpeg2Frame> &out, char *errmsg,
+									   usize errcap) {
 			out.Clear();
 			if (errmsg && errcap)
 				errmsg[0] = 0;
@@ -1508,5 +1525,5 @@ namespace nkentseu {
 			return v0 >= 120 && v0 <= 136;
 		}
 
-	} // namespace nkentseu
+	} // namespace media
 } // namespace nkentseu

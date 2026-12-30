@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKDEVICEFACTORY_H__
+#define __NKENTSEU_NKRHI_NKDEVICEFACTORY_H__
 /**
  * @file NkDeviceFactory.h
  * @brief Fabrique du RHI : crée le NkIDevice qui convient à partir d'un NkDeviceInitInfo.
@@ -116,3 +121,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKDEVICEFACTORY_H__

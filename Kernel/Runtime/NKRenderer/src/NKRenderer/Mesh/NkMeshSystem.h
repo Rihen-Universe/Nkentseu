@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMESHSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKMESHSYSTEM_H__
 /**
  * @file NkMeshSystem.h
  * @brief Le système des maillages du renderer : description, sous-maillages et niveaux de détail, création et
@@ -38,7 +43,7 @@ namespace nkentseu {
 			NK_VertexFmt_F3,
 			NK_VertexFmt_F4,
 			NK_VertexFmt_U8_X4_Norm, // color
-			NK_VertexFmt_U16_X4,	  // joints
+			NK_VertexFmt_U16_X4,	 // joints
 		};
 
 		struct NkVertexElement {
@@ -161,8 +166,7 @@ namespace nkentseu {
 				NkMeshHandle CreatePlaneMesh(uint32 divX, uint32 divY);
 				NkMeshHandle CreateCylinderMesh(uint32 segs);
 				NkMeshHandle CreateConeMesh(uint32 segs);
-				NkMeshHandle CreateTorusMesh(uint32 majorSegs, uint32 minorSegs,
-											 float32 minorRadius = 0.15f);
+				NkMeshHandle CreateTorusMesh(uint32 majorSegs, uint32 minorSegs, float32 minorRadius = 0.15f);
 				NkMeshHandle CreateCapsuleMesh(uint32 segs, uint32 rings);
 
 				// Draw (appelé par NkRender3D)
@@ -182,10 +186,11 @@ namespace nkentseu {
 				const uint32 *GetIndices(NkMeshHandle h) const;
 				uint32 GetIndexCount(NkMeshHandle h) const;
 				bool HasCPUData(NkMeshHandle h) const;
-				/// (19/11/2026, temps-reel-realiste-11) LA REVISION de la copie CPU : un numero UNIQUE (tous maillages
+				/// (19/11/2026) LA REVISION de la copie CPU : un numero UNIQUE (tous maillages
 				/// confondus) pose a la creation et a chaque UpdateVertices / UpdateVerticesRange ; 0 sans copie CPU.
-				/// Un appelant qui deduit quelque chose des sommets (une boite) le garde tant que la revision ne bouge pas :
-				/// la vue 3D de NKCraft relisait chaque image les 22 millions de sommets de la maison assemblee (~180 ms).
+				/// Un appelant qui deduit quelque chose des sommets (une boite) le garde tant que la revision ne bouge
+				/// pas : la vue 3D de NKCraft relisait chaque image les 22 millions de sommets de la maison assemblee
+				/// (~180 ms).
 				uint32 GetCPURevision(NkMeshHandle h) const;
 
 			private:
@@ -200,11 +205,11 @@ namespace nkentseu {
 						// Copie CPU optionnelle (keepCPU) : autorite mesh cote CPU.
 						NkVector<uint8> cpuVerts; // vertexCount * layout.stride octets
 						NkVector<uint32> cpuIdx;  // indexCount indices
-						uint32 cpuRevision = 0;	  // (trr11) GetCPURevision
+						uint32 cpuRevision = 0;	  // GetCPURevision
 				};
 
 				NkIDevice *mDevice = nullptr;
-				uint32 mRevisionCpu = 0; // (trr11) le compteur des revisions (GetCPURevision)
+				uint32 mRevisionCpu = 0; // le compteur des revisions (GetCPURevision)
 				NkHashMap<uint64, MeshEntry> mMeshes;
 				uint64 mNextId = 1;
 
@@ -220,3 +225,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMESHSYSTEM_H__

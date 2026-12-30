@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkXLibClipboard.h
  * @brief Le presse-papiers X11 (sélection CLIPBOARD), avec Xlib seule.
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKXLIBCLIPBOARD_H__
+#define __NKENTSEU_NKWINDOW_NKXLIBCLIPBOARD_H__
 // =============================================================================
 // NkXLibClipboard.h : LE PRESSE-PAPIERS X11 (sélection CLIPBOARD), Xlib seule (21/10).
 //
@@ -45,7 +50,8 @@ namespace nkentseu {
 
 		/**
 		 * @struct NkPpAtoms
-		 * @brief Les atomes X11 du presse-papiers : CLIPBOARD, UTF8_STRING, TARGETS, TEXT, STRING, la propriété d'échange et INCR.
+		 * @brief Les atomes X11 du presse-papiers : CLIPBOARD, UTF8_STRING, TARGETS, TEXT, STRING, la propriété
+		 * d'échange et INCR.
 		 */
 		struct NkPpAtoms {
 				::Atom clipboard = 0, utf8 = 0, targets = 0, text = 0, string = 0, property = 0, incr = 0;
@@ -93,7 +99,7 @@ namespace nkentseu {
 		 * @return Vrai si la demande visait CLIPBOARD (traitée, acceptée ou refusée), faux sinon.
 		 */
 		inline bool NkPpReply(::Display *d, const XSelectionRequestEvent &req, const NkPpAtoms &a, const char *text,
-								 unsigned long n) {
+							  unsigned long n) {
 			if (req.selection != a.clipboard)
 				return false;
 			XSelectionEvent rep = {};
@@ -195,8 +201,8 @@ namespace nkentseu {
 				unsigned long nb = 0, after = 0;
 				unsigned char *data = nullptr;
 				// longueur en mots de 32 bits : jusqu'a 64 Mo, la limite d'une propriete lue d'un coup
-				if (XGetWindowProperty(d, w, a.property, 0, 0x1000000L, True, AnyPropertyType, &type, &format, &nb, &after,
-									   &data) != Success)
+				if (XGetWindowProperty(d, w, a.property, 0, 0x1000000L, True, AnyPropertyType, &type, &format, &nb,
+									   &after, &data) != Success)
 					return false;
 				const bool incr = type == a.incr;
 				if (!incr && data && format == 8)
@@ -210,3 +216,5 @@ namespace nkentseu {
 
 	} // namespace xlibpp
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKXLIBCLIPBOARD_H__

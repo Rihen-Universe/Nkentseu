@@ -1,8 +1,11 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NkMeshRetopo.cpp
 // @Brief   Champ de croix et fusion quad-dominante. Voir l'en-tete pour le
 //          POURQUOI ; ici le COMMENT.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -19,15 +22,19 @@ namespace nkentseu {
 			inline NkVec3f Sub(const NkVec3f &a, const NkVec3f &b) {
 				return {a.x - b.x, a.y - b.y, a.z - b.z};
 			}
+
 			inline NkVec3f CrossV(const NkVec3f &a, const NkVec3f &b) {
 				return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 			}
+
 			inline float32 DotV(const NkVec3f &a, const NkVec3f &b) {
 				return a.x * b.x + a.y * b.y + a.z * b.z;
 			}
+
 			inline float32 LenV(const NkVec3f &a) {
 				return sqrtf(DotV(a, a));
 			}
+
 			inline NkVec3f NormV(const NkVec3f &a) {
 				const float32 l = LenV(a);
 				return l > 1e-12f ? NkVec3f{a.x / l, a.y / l, a.z / l} : NkVec3f{0.f, 0.f, 0.f};
@@ -38,7 +45,7 @@ namespace nkentseu {
 			// dupliquent les sommets par face et aucune arete n'est partagee.
 			struct Topo {
 					NkVector<NkVec3f> pos;
-					NkVector<uint32> sorting;	  ///< 3 indices par triangle (soudes)
+					NkVector<uint32> sorting; ///< 3 indices par triangle (soudes)
 					NkVector<uint32> triFace; ///< id de la face NkEditMesh d'origine
 					NkVector<NkVec3f> nrm;	  ///< normale par triangle
 
@@ -74,11 +81,13 @@ namespace nkentseu {
 							head[i] = 0xFFFFFFFFu;
 						next.Clear();
 					}
+
 					static uint32 Hash(uint32 a, uint32 b) {
 						uint32 h = a * 2654435761u ^ (b * 40503u + 0x9E3779B9u);
 						h ^= h >> 15;
 						return h;
 					}
+
 					int32 Find(const Topo &t, uint32 a, uint32 b) const {
 						const uint32 lo = a < b ? a : b, hi = a < b ? b : a;
 						for (uint32 i = head[Hash(lo, hi) & mask]; i != 0xFFFFFFFFu; i = next[i])
@@ -86,6 +95,7 @@ namespace nkentseu {
 								return (int32)i;
 						return -1;
 					}
+
 					void Insert(Topo &t, uint32 idx) {
 						const uint32 h = Hash(t.ea[idx], t.eb[idx]) & mask;
 						next.PushBack(head[h]); // next[idx] — insere dans l'ordre
@@ -460,8 +470,8 @@ namespace nkentseu {
 			if (faceStart.Size() < 2)
 				return false;
 
-			m.BuildFromPolygons(outV.Data(), (uint32)outV.Size(), faceStart.Data(),
-								(uint32)faceStart.Size() - 1u, faceVerts.Data());
+			m.BuildFromPolygons(outV.Data(), (uint32)outV.Size(), faceStart.Data(), (uint32)faceStart.Size() - 1u,
+								faceVerts.Data());
 			m.RecomputeNormals();
 
 			const uint32 total = st.quadsOut + st.trisOut;

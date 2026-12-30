@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKUI_NKUIEXPORT_H__
+#define __NKENTSEU_NKUI_NKUIEXPORT_H__
 
 /*
  * NKUI_MAINTENANCE_GUIDE
@@ -106,3 +111,5 @@ namespace nkentseu {
 		static constexpr float32 NKUI_PI = 3.14159265358979323846f;
 	} // namespace nkui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKUI_NKUIEXPORT_H__

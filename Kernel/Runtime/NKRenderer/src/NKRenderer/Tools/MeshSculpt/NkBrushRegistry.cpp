@@ -1,7 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include "pch.h"
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkBrushRegistry.cpp
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @Brief   Implementation du registre des brosses.
 // -----------------------------------------------------------------------------
 
@@ -37,8 +40,7 @@ namespace nkentseu {
 			return (int32)(mItems.Size() - 1);
 		}
 
-		NkBrushParse NkBrushRegistry::AddFromText(const char *text, uint32 len, char *errBuf,
-												  uint32 errCap) noexcept {
+		NkBrushParse NkBrushRegistry::AddFromText(const char *text, uint32 len, char *errBuf, uint32 errCap) noexcept {
 			NkBrushDesc d;
 			const NkBrushParse r = ParseBrushDesc(text, len, d, errBuf, errCap);
 			if (r != NkBrushParse::NK_BrushParse_OK)

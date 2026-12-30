@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSHADERBACKEND_H__
+#define __NKENTSEU_NKRENDERER_NKSHADERBACKEND_H__
 /**
  * @file NkShaderBackend.h
  * @brief La compilation des shaders pour chaque API (GLSL OpenGL et Vulkan, HLSL DX11 et DX12, MSL, NkSL).
@@ -232,3 +237,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKSHADERBACKEND_H__

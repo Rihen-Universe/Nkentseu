@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt.
 // =============================================================================
@@ -17,6 +20,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKAV1DECODER_H__
+#define __NKENTSEU_NKMEDIA_NKAV1DECODER_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -68,8 +74,8 @@ namespace nkentseu {
 				bool hasExtension = false;
 				int32 temporalId = 0;
 				int32 spatialId = 0;
-				usize headerBytes = 0;  // taille de l'en-tête OBU (1 ou 2) + LEB128 taille
-				usize payloadSize = 0;  // obu_size (octets de charge utile)
+				usize headerBytes = 0;	 // taille de l'en-tête OBU (1 ou 2) + LEB128 taille
+				usize payloadSize = 0;	 // obu_size (octets de charge utile)
 				usize payloadOffset = 0; // offset du 1er octet de charge dans le buffer OBU
 		};
 
@@ -80,7 +86,7 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkAv1SequenceHeader {
-				int32 seqProfile = 0;               // 0..2
+				int32 seqProfile = 0; // 0..2
 				bool stillPicture = false;
 				bool reducedStillPictureHeader = false;
 
@@ -114,7 +120,7 @@ namespace nkentseu {
 				bool enableJntComp = false;
 				bool enableRefFrameMvs = false;
 				int32 seqForceScreenContentTools = 2; // SELECT_SCREEN_CONTENT_TOOLS = 2
-				int32 seqForceIntegerMv = 2;          // SELECT_INTEGER_MV = 2
+				int32 seqForceIntegerMv = 2;		  // SELECT_INTEGER_MV = 2
 				int32 orderHintBits = 0;
 
 				bool enableSuperres = false;
@@ -123,11 +129,11 @@ namespace nkentseu {
 
 				// color_config (§5.5.2).
 				int32 bitDepth = 8;
-				bool mono = false;                 // mono_chrome
+				bool mono = false; // mono_chrome
 				bool colorDescriptionPresent = false;
-				int32 colorPrimaries = 2;          // CP_UNSPECIFIED
+				int32 colorPrimaries = 2;		   // CP_UNSPECIFIED
 				int32 transferCharacteristics = 2; // TC_UNSPECIFIED
-				int32 matrixCoefficients = 2;      // MC_UNSPECIFIED
+				int32 matrixCoefficients = 2;	   // MC_UNSPECIFIED
 				bool colorRangeFull = false;
 				int32 subsamplingX = 1;
 				int32 subsamplingY = 1;
@@ -273,9 +279,9 @@ namespace nkentseu {
 
 				// --- Champs inter (§5.9 chemins non-keyframe). Indices de trame de
 				// référence : INTRA_FRAME=0, LAST=1..ALTREF=7 (NONE=-1). ---
-				int32 orderHints[8] = {0};       // OrderHints[refFrame] (1..7)
+				int32 orderHints[8] = {0}; // OrderHints[refFrame] (1..7)
 				bool refFrameSignBias[8] = {false};
-				int32 gmType[8] = {0};           // GmType[ref] : 0=IDENTITY 1=TRANSLATION 2=ROTZOOM 3=AFFINE
+				int32 gmType[8] = {0}; // GmType[ref] : 0=IDENTITY 1=TRANSLATION 2=ROTZOOM 3=AFFINE
 				int32 gmParams[8][6] = {{0}};
 				int32 skipModeFrame[2] = {0, 0};
 
@@ -339,8 +345,8 @@ namespace nkentseu {
 				int32 metadataCount = 0;
 				int32 paddingCount = 0;
 				int32 tilesParsed = 0;
-				int32 sbCount = 0;      // superblocs parcourus
-				int32 partLeaves = 0;   // feuilles de partition
+				int32 sbCount = 0;	  // superblocs parcourus
+				int32 partLeaves = 0; // feuilles de partition
 				usize bytesConsumed = 0;
 				bool overran = false;
 		};
@@ -355,7 +361,7 @@ namespace nkentseu {
 		 */
 		struct NkAv1TileEntry {
 				usize offset = 0; // offset (octets) dans la charge du tile group
-				usize size = 0;   // taille (octets) de la donnée de tile
+				usize size = 0;	  // taille (octets) de la donnée de tile
 				int32 tileNum = 0;
 				int32 tileRow = 0;
 				int32 tileCol = 0;
@@ -533,3 +539,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKAV1DECODER_H__

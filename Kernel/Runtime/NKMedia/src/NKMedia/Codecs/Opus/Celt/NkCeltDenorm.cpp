@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltDenorm.cpp — dénormalisation des bandes (bands.c).
 // =============================================================================
@@ -16,7 +18,7 @@ namespace nkentseu {
 										 4.375000f, 4.875000f, 4.687500f, 4.562500f, 4.437500f, 4.875000f, 4.625000f,
 										 4.312500f, 4.500000f, 4.375000f, 4.625000f, 4.750000f, 4.437500f, 3.750000f,
 										 3.750000f, 3.750000f, 3.750000f, 3.750000f};
-		}
+		} // namespace
 
 		float32 NkCeltDenorm::EMean(int32 band) {
 			if (band < 0)

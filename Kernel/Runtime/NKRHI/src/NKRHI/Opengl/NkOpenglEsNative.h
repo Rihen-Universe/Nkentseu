@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKRHI_NKOPENGLESNATIVE_H__
+#define __NKENTSEU_NKRHI_NKOPENGLESNATIVE_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkOpenglEsNative.h — LE GLSL DE BUREAU DONNÉ À UN GL ES NATIF (Android, HarmonyOS)
 //
@@ -41,10 +46,11 @@ namespace nkentseu {
 	NkString NkGlslDesktopToEs(const char *src, int versionEs);
 
 	// (24/12/2026, mesuré sur l'émulateur Android en GL ES 3.1) UN SOURCE DÉJÀ ES PLUS RÉCENT QUE
-	// LE CONTEXTE : le chemin VK -> GL (SPIRV-Cross, NkShaderConvert.cpp) écrit « #version 320 es » en dur ; un contexte
-	// 3.1 le refuse (« '320' : client/version number not supported ») : Decal et Trail ne se dessinaient pas. Ramené à
-	// « 310 es », le même texte passe s'il n'emploie rien de propre à 3.2 (mesure : decal et trail, sommet et fragment,
-	// acceptés en 310 par glslangValidator). S'il emploie du 3.2, le pilote le refuse par son nom, comme avant.
+	// LE CONTEXTE : le chemin VK -> GL (SPIRV-Cross, NkShaderConvert.cpp) écrit « #version 320 es » en dur ; un
+	// contexte 3.1 le refuse (« '320' : client/version number not supported ») : Decal et Trail ne se dessinaient pas.
+	// Ramené à « 310 es », le même texte passe s'il n'emploie rien de propre à 3.2 (mesure : decal et trail, sommet et
+	// fragment, acceptés en 310 par glslangValidator). S'il emploie du 3.2, le pilote le refuse par son nom, comme
+	// avant.
 
 	/// Vrai si `src` est un GLSL ES dont la version (« #version 320 es ») dépasse `versionEs`.
 	bool NkGlslEsExceedsContext(const char *src, int versionEs);
@@ -54,3 +60,5 @@ namespace nkentseu {
 	NkString NkGlslEsClampToContext(const char *src, int versionEs);
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKOPENGLESNATIVE_H__

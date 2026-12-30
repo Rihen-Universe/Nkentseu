@@ -1,6 +1,8 @@
 // =============================================================================
 // NkTerrainHeightMap.h — NKRenderer / Mesh
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkTerrainHeightMap.h
  * @brief Une image de hauteurs devient un terrain dont chaque sommet est à la hauteur que l'image indique.
@@ -54,6 +56,9 @@
 // =============================================================================
 #pragma once
 
+#ifndef __NKENTSEU_NKRENDERER_NKTERRAINHEIGHTMAP_H__
+#define __NKENTSEU_NKRENDERER_NKTERRAINHEIGHTMAP_H__
+
 #include "NkEditMesh.h"
 
 namespace nkentseu {
@@ -70,8 +75,8 @@ namespace nkentseu {
 			NK_TerrainStatus_OK = 0,
 			NK_TerrainStatus_Invalid_Image,	  ///< pixels absents, largeur ou hauteur <= 0
 			NK_TerrainStatus_Image_Too_Small, ///< N < 2 ou M < 2 — voir la note ci-dessous
-			NK_TerrainStatus_Missing_Channel,	  ///< `canal` >= nombre de canaux de l'image
-			NK_TerrainStatus_Unknown_Format,	  ///< NkImagePixelFormat non traité
+			NK_TerrainStatus_Missing_Channel, ///< `canal` >= nombre de canaux de l'image
+			NK_TerrainStatus_Unknown_Format,  ///< NkImagePixelFormat non traité
 		};
 
 		const char *NkTerrainStatusName(NkTerrainStatus s);
@@ -123,8 +128,7 @@ namespace nkentseu {
 				bool lisse = true;
 
 				// Usage courant : min/max, au prix du bit (voir ci-dessus).
-				static NkTerrainParams FromMinMax(float32 hMin, float32 hMax, float32 pasX = 1.f,
-													float32 pasZ = 1.f) {
+				static NkTerrainParams FromMinMax(float32 hMin, float32 hMax, float32 pasX = 1.f, float32 pasZ = 1.f) {
 					NkTerrainParams p;
 					p.pasX = pasX;
 					p.pasZ = pasZ;
@@ -149,12 +153,15 @@ namespace nkentseu {
 		inline uint32 NkTerrainNbSommets(uint32 N, uint32 M) {
 			return N * M;
 		}
+
 		inline uint32 NkTerrainNbQuads(uint32 N, uint32 M) {
 			return (N < 2u || M < 2u) ? 0u : (N - 1u) * (M - 1u);
 		}
+
 		inline uint32 NkTerrainNbTriangles(uint32 N, uint32 M) {
 			return 2u * NkTerrainNbQuads(N, M);
 		}
+
 		// ── ARÊTES : MON ATTENDU ÉTAIT FAUX, ET LA MESURE L'A DIT ───────────
 		// J'avais écrit, avant de mesurer :
 		//     N*(M-1) + M*(N-1) + (N-1)*(M-1)     « verticales + horizontales
@@ -174,6 +181,7 @@ namespace nkentseu {
 				return 0u;
 			return N * (M - 1u) + M * (N - 1u);
 		}
+
 		// Ce que l'attendu faux désignait vraiment : le nombre d'arêtes du
 		// maillage TRIANGULÉ. Gardé, nommé, et distinct — un jour quelqu'un
 		// voudra ce nombre-là, et il ne doit pas le confondre avec l'autre.
@@ -191,8 +199,8 @@ namespace nkentseu {
 		// Formats entiers -> 0..255. Formats flottants -> la valeur brute, sans
 		// plafond (c'est le seul chemin qui échappe aux 256 paliers du 8 bits ;
 		// NKImage n'a pas de gris 16 bits entier — voir la feuille de route).
-		NkTerrainStatus NkTerrainReadLevels(const NkImage &img, const NkTerrainParams &p,
-											 NkVector<float32> &outLevels, uint32 &outN, uint32 &outM);
+		NkTerrainStatus NkTerrainReadLevels(const NkImage &img, const NkTerrainParams &p, NkVector<float32> &outLevels,
+											uint32 &outN, uint32 &outM);
 
 		// ── LA PORTE ────────────────────────────────────────────────────────
 		// Construit `out` par `NkEditMesh::BuildFromPolygons` (quads, n-gons),
@@ -204,8 +212,10 @@ namespace nkentseu {
 
 		// Variante sans image : les niveaux sont déjà en main (génération
 		// procédurale, sortie d'un autre étage). Même géométrie, mêmes formules.
-		NkTerrainStatus NkTerrainFromLevels(const float32 *levels, uint32 N, uint32 M,
-											   const NkTerrainParams &p, NkEditMesh &out);
+		NkTerrainStatus NkTerrainFromLevels(const float32 *levels, uint32 N, uint32 M, const NkTerrainParams &p,
+											NkEditMesh &out);
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKTERRAINHEIGHTMAP_H__

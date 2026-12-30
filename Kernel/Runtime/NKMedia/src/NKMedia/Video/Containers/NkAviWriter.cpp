@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Video/Containers/NkAviWriter.cpp — muxer AVI/RIFF from-scratch.
 // =============================================================================
@@ -8,8 +10,8 @@ namespace nkentseu {
 	namespace media {
 
 		namespace {
-			constexpr uint32 kAvifHasIndex = 0x00000010;   // AVIF_HASINDEX
-			constexpr uint32 kAviifKeyframe = 0x00000010;  // AVIIF_KEYFRAME
+			constexpr uint32 kAvifHasIndex = 0x00000010;  // AVIF_HASINDEX
+			constexpr uint32 kAviifKeyframe = 0x00000010; // AVIIF_KEYFRAME
 		} // namespace
 
 		void NkAviWriter::PutU32(uint32 v) {
@@ -58,8 +60,8 @@ namespace nkentseu {
 			mFrameCount = 0;
 			mMaxChunk = 0;
 			mIndex.Clear();
-			mChunkId = (biCompression == kAviCompressionRGB) ? NkFourCC('0', '0', 'd', 'b')
-															 : NkFourCC('0', '0', 'd', 'c');
+			mChunkId =
+				(biCompression == kAviCompressionRGB) ? NkFourCC('0', '0', 'd', 'b') : NkFourCC('0', '0', 'd', 'c');
 			const bool hasAudio = (mAudioRate > 0 && mAudioChannels > 0);
 			mAudioChunkId = NkFourCC('0', '1', 'w', 'b');
 			mAudioBytes = 0;
@@ -86,18 +88,18 @@ namespace nkentseu {
 			// avih (56 octets de données).
 			PutU32(NkFourCC('a', 'v', 'i', 'h'));
 			PutU32(56);
-			PutU32(microSecPerFrame);		 // dwMicroSecPerFrame
-			mAvihBufSizePos = mFile.Tell();	 // dwMaxBytesPerSec (rapiécé approx)
+			PutU32(microSecPerFrame);		// dwMicroSecPerFrame
+			mAvihBufSizePos = mFile.Tell(); // dwMaxBytesPerSec (rapiécé approx)
 			PutU32(0);
-			PutU32(0); // dwPaddingGranularity
-			PutU32(kAvifHasIndex);			 // dwFlags
+			PutU32(0);			   // dwPaddingGranularity
+			PutU32(kAvifHasIndex); // dwFlags
 			mAvihTotalFramesPos = mFile.Tell();
-			PutU32(0);						 // dwTotalFrames (rapiécé)
-			PutU32(0);						 // dwInitialFrames
-			PutU32(hasAudio ? 2u : 1u);		 // dwStreams
-			PutU32(0);						 // dwSuggestedBufferSize (rapiécé plus bas via BufSize)
-			PutU32((uint32)width);			 // dwWidth
-			PutU32((uint32)height);			 // dwHeight
+			PutU32(0);					// dwTotalFrames (rapiécé)
+			PutU32(0);					// dwInitialFrames
+			PutU32(hasAudio ? 2u : 1u); // dwStreams
+			PutU32(0);					// dwSuggestedBufferSize (rapiécé plus bas via BufSize)
+			PutU32((uint32)width);		// dwWidth
+			PutU32((uint32)height);		// dwHeight
 			PutU32(0);
 			PutU32(0);
 			PutU32(0);
@@ -123,11 +125,11 @@ namespace nkentseu {
 			PutU32((uint32)fpsNum);				  // dwRate → fps = Rate/Scale
 			PutU32(0);							  // dwStart
 			mStrhLengthPos = mFile.Tell();
-			PutU32(0);							  // dwLength (rapiécé = frames)
+			PutU32(0); // dwLength (rapiécé = frames)
 			mStrhBufSizePos = mFile.Tell();
-			PutU32(0);							  // dwSuggestedBufferSize (rapiécé)
-			PutU32(0xFFFFFFFFu);				  // dwQuality (-1 = défaut)
-			PutU32(0);							  // dwSampleSize
+			PutU32(0);			 // dwSuggestedBufferSize (rapiécé)
+			PutU32(0xFFFFFFFFu); // dwQuality (-1 = défaut)
+			PutU32(0);			 // dwSampleSize
 			PutU16(0);
 			PutU16(0);
 			PutU16((uint16)width);
@@ -136,12 +138,12 @@ namespace nkentseu {
 			// strf = BITMAPINFOHEADER (40 octets).
 			PutU32(NkFourCC('s', 't', 'r', 'f'));
 			PutU32(40);
-			PutU32(40);						  // biSize
-			PutU32((uint32)width);			  // biWidth
-			PutU32((uint32)height);			  // biHeight (>0 = bas-en-haut pour BGR ; MJPEG l'ignore)
-			PutU16(1);						  // biPlanes
-			PutU16((uint16)bitCount);		  // biBitCount
-			PutU32(biCompression);			  // biCompression
+			PutU32(40);										   // biSize
+			PutU32((uint32)width);							   // biWidth
+			PutU32((uint32)height);							   // biHeight (>0 = bas-en-haut pour BGR ; MJPEG l'ignore)
+			PutU16(1);										   // biPlanes
+			PutU16((uint16)bitCount);						   // biBitCount
+			PutU32(biCompression);							   // biCompression
 			PutU32((uint32)(width * height * (bitCount / 8))); // biSizeImage
 			PutU32(0);
 			PutU32(0);
@@ -177,11 +179,11 @@ namespace nkentseu {
 				PutU32(avgBytesPerSec);				  // dwRate → Rate/Scale = échantillons/s
 				PutU32(0);							  // dwStart
 				mAudioStrhLengthPos = mFile.Tell();
-				PutU32(0);							  // dwLength (rapiécé = blocs PCM)
+				PutU32(0); // dwLength (rapiécé = blocs PCM)
 				mAudioStrhBufSizePos = mFile.Tell();
-				PutU32(0);							  // dwSuggestedBufferSize (rapiécé)
-				PutU32(0xFFFFFFFFu);				  // dwQuality (-1 = défaut)
-				PutU32(blockAlign);					  // dwSampleSize (PCM = taille d'un bloc)
+				PutU32(0);			 // dwSuggestedBufferSize (rapiécé)
+				PutU32(0xFFFFFFFFu); // dwQuality (-1 = défaut)
+				PutU32(blockAlign);	 // dwSampleSize (PCM = taille d'un bloc)
 				PutU16(0);
 				PutU16(0);
 				PutU16(0);

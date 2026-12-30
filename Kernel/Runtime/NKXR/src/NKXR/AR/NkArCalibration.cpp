@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkArCalibration.cpp
 // =============================================================================
@@ -6,8 +7,9 @@
 //   méthode de Zhang. Tout est écrit ici : le solveur linéaire, la recherche du
 //   vecteur propre, et la mesure d'erreur qui dit si l'on peut y croire.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKXR/AR/NkArCalibration.h"
@@ -171,8 +173,8 @@ namespace nkentseu {
 					const float64 Y = (src[i].y - sy) * ss;
 					const float64 u = (dst[i].x - dx) * ds;
 					const float64 v = (dst[i].y - dy) * ds;
-					const float64 r1[8] = { X, Y, 1, 0, 0, 0, -u * X, -u * Y };
-					const float64 r2[8] = { 0, 0, 0, X, Y, 1, -v * X, -v * Y };
+					const float64 r1[8] = {X, Y, 1, 0, 0, 0, -u * X, -u * Y};
+					const float64 r2[8] = {0, 0, 0, X, Y, 1, -v * X, -v * Y};
 					for (uint32 a = 0; a < 8u; ++a) {
 						for (uint32 b = 0; b < 8u; ++b) {
 							ata[a * 8 + b] += r1[a] * r1[b] + r2[a] * r2[b];
@@ -187,9 +189,9 @@ namespace nkentseu {
 				}
 
 				// Dénormalisation : H = T_dst^-1 · Hn · T_src
-				const float64 hn[9] = { atb[0], atb[1], atb[2], atb[3], atb[4], atb[5], atb[6], atb[7], 1.0 };
-				const float64 ts[9] = { ss, 0, -ss * sx, 0, ss, -ss * sy, 0, 0, 1 };
-				const float64 tdInv[9] = { 1.0 / ds, 0, dx, 0, 1.0 / ds, dy, 0, 0, 1 };
+				const float64 hn[9] = {atb[0], atb[1], atb[2], atb[3], atb[4], atb[5], atb[6], atb[7], 1.0};
+				const float64 ts[9] = {ss, 0, -ss * sx, 0, ss, -ss * sy, 0, 0, 1};
+				const float64 tdInv[9] = {1.0 / ds, 0, dx, 0, 1.0 / ds, dy, 0, 0, 1};
 				float64 tmp[9] = {};
 				for (uint32 r = 0; r < 3u; ++r) {
 					for (uint32 c = 0; c < 3u; ++c) {
@@ -265,10 +267,8 @@ namespace nkentseu {
 				// gauche du motif. Même ordre côté planche, sinon on apparierait
 				// des points qui ne se correspondent pas — et l'homographie
 				// serait fausse sans que rien ne le signale.
-				const NkVec2f local[4] = { { cx - half, cy + half },
-										   { cx + half, cy + half },
-										   { cx + half, cy - half },
-										   { cx - half, cy - half } };
+				const NkVec2f local[4] = {
+					{cx - half, cy + half}, {cx + half, cy + half}, {cx + half, cy - half}, {cx - half, cy - half}};
 				for (uint32 c = 0; c < 4u; ++c) {
 					view.boardPoints.PushBack(local[c]);
 					view.imagePoints.PushBack(detections[i].corners[c]);
@@ -384,10 +384,10 @@ namespace nkentseu {
 
 					// h1ᵀ B h2 = 0  →  a·h11h12 + b·h21h22 + h31h32 = 0
 					// h1ᵀ B h1 = h2ᵀ B h2 → a(h11²−h12²) + b(h21²−h22²) + (h31²−h32²) = 0
-					const float64 r1[2] = { float64(h[0]) * h[1], float64(h[3]) * h[4] };
+					const float64 r1[2] = {float64(h[0]) * h[1], float64(h[3]) * h[4]};
 					const float64 b1 = -(float64(h[6]) * h[7]);
-					const float64 r2[2] = { float64(h[0]) * h[0] - float64(h[1]) * h[1],
-											float64(h[3]) * h[3] - float64(h[4]) * h[4] };
+					const float64 r2[2] = {float64(h[0]) * h[0] - float64(h[1]) * h[1],
+										   float64(h[3]) * h[3] - float64(h[4]) * h[4]};
 					const float64 b2 = -(float64(h[6]) * h[6] - float64(h[7]) * h[7]);
 					for (uint32 a = 0; a < 2u; ++a) {
 						for (uint32 b = 0; b < 2u; ++b) {
@@ -563,9 +563,9 @@ namespace nkentseu {
 			// Échelle : la planche entière tient dans l'image, marges comprises.
 			const float32 boardW = float32(board.cols) * board.spacingMeters;
 			const float32 boardH = float32(board.rows) * board.spacingMeters;
-			const float32 scale =
-				(float32(outWidth) / boardW < float32(outHeight) / boardH) ? (float32(outWidth) / boardW)
-																		  : (float32(outHeight) / boardH);
+			const float32 scale = (float32(outWidth) / boardW < float32(outHeight) / boardH)
+									  ? (float32(outWidth) / boardW)
+									  : (float32(outHeight) / boardH);
 			// ⚠️ Le motif rendu comprend une MARGE BLANCHE d'une cellule de
 			// chaque côté : le carré NOIR n'occupe que (bits+2)/(bits+4) de son
 			// étendue. Or `markerSizeMeters` désigne le carré NOIR — c'est lui
@@ -573,8 +573,7 @@ namespace nkentseu {
 			// donc la boîte de dessin d'autant, faute de quoi la planche produite
 			// ne correspondrait pas à sa propre description : l'échelle serait
 			// fausse d'un tiers, et la calibration avec elle.
-			const float32 patternOverBlack =
-				float32(board.gridBits + 4u) / float32(board.gridBits + 2u);
+			const float32 patternOverBlack = float32(board.gridBits + 4u) / float32(board.gridBits + 2u);
 			const uint32 markerPx = uint32(board.markerSizeMeters * scale * patternOverBlack);
 			if (markerPx < 16u) {
 				return false;

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkMetalCommandBuffer.mm
 // =============================================================================
@@ -71,7 +73,8 @@ namespace nkentseu {
 		[cb addCompletedHandler:^(id<MTLCommandBuffer> finished) {
 		  if (finished.error && sJournalisees < 8) {
 			  ++sJournalisees;
-			  printf("[NkRHI_Metal][ERR] command buffer en erreur : %s\n", [finished.error.localizedDescription UTF8String]);
+			  printf("[NkRHI_Metal][ERR] command buffer en erreur : %s\n",
+					 [finished.error.localizedDescription UTF8String]);
 		  }
 		}];
 	}
@@ -163,7 +166,8 @@ namespace nkentseu {
 			id<MTLTexture> tex = (__bridge id<MTLTexture>)mDev->GetMTLTexture(fb->colorAttachments[i].id);
 			rpd.colorAttachments[i].texture = tex;
 			const bool aDesc = rpd0 && i < rpd0->colorAttachments.Size();
-			rpd.colorAttachments[i].loadAction = aDesc ? NkMtlLoad(rpd0->colorAttachments[i].loadOp) : MTLLoadActionClear;
+			rpd.colorAttachments[i].loadAction =
+				aDesc ? NkMtlLoad(rpd0->colorAttachments[i].loadOp) : MTLLoadActionClear;
 			rpd.colorAttachments[i].storeAction =
 				aDesc ? NkMtlStore(rpd0->colorAttachments[i].storeOp) : MTLStoreActionStore;
 			rpd.colorAttachments[i].clearColor =
@@ -198,7 +202,8 @@ namespace nkentseu {
 #endif
 						 )) {
 				rpd.stencilAttachment.texture = dtex;
-				rpd.stencilAttachment.loadAction = aDesc ? NkMtlLoad(rpd0->depthAttachment.stencilLoad) : MTLLoadActionClear;
+				rpd.stencilAttachment.loadAction =
+					aDesc ? NkMtlLoad(rpd0->depthAttachment.stencilLoad) : MTLLoadActionClear;
 				rpd.stencilAttachment.storeAction =
 					aDesc ? NkMtlStore(rpd0->depthAttachment.stencilStore) : MTLStoreActionDontCare;
 				rpd.stencilAttachment.clearStencil = mClearStencil;
@@ -372,33 +377,35 @@ namespace nkentseu {
 				// arreterait le processus sur un index hors table.
 				uint32 slot = b.slot; // UINT est un type Windows, indisponible sur Apple/clang
 				if (b.bufId && slot < kNkMslVertexBufferBase) {
-				id<MTLBuffer> buf = (__bridge id<MTLBuffer>)mDev->GetMTLBuffer(b.bufId);
-				const NSUInteger dec = (NSUInteger)b.offset;
-				if (mRenderEncoder) {
-					[RENDER_ENC setVertexBuffer:buf offset:dec atIndex:slot];
-					[RENDER_ENC setFragmentBuffer:buf offset:dec atIndex:slot];
+					id<MTLBuffer> buf = (__bridge id<MTLBuffer>)mDev->GetMTLBuffer(b.bufId);
+					const NSUInteger dec = (NSUInteger)b.offset;
+					if (mRenderEncoder) {
+						[RENDER_ENC setVertexBuffer:buf offset:dec atIndex:slot];
+						[RENDER_ENC setFragmentBuffer:buf offset:dec atIndex:slot];
+					}
+					if (mComputeEncoder)
+						[((__bridge id<MTLComputeCommandEncoder>)mComputeEncoder) setBuffer:buf
+																					 offset:dec
+																					atIndex:slot];
 				}
-				if (mComputeEncoder)
-					[((__bridge id<MTLComputeCommandEncoder>)mComputeEncoder) setBuffer:buf offset:dec atIndex:slot];
-			}
-			if (b.texId && slot < kNkMslMaxTextureSlots) {
-				id<MTLTexture> tex = (__bridge id<MTLTexture>)mDev->GetMTLTexture(b.texId);
-				if (mRenderEncoder) {
-					[RENDER_ENC setVertexTexture:tex atIndex:slot];
-					[RENDER_ENC setFragmentTexture:tex atIndex:slot];
+				if (b.texId && slot < kNkMslMaxTextureSlots) {
+					id<MTLTexture> tex = (__bridge id<MTLTexture>)mDev->GetMTLTexture(b.texId);
+					if (mRenderEncoder) {
+						[RENDER_ENC setVertexTexture:tex atIndex:slot];
+						[RENDER_ENC setFragmentTexture:tex atIndex:slot];
+					}
+					if (mComputeEncoder)
+						[((__bridge id<MTLComputeCommandEncoder>)mComputeEncoder) setTexture:tex atIndex:slot];
 				}
-				if (mComputeEncoder)
-					[((__bridge id<MTLComputeCommandEncoder>)mComputeEncoder) setTexture:tex atIndex:slot];
-			}
-			if (b.sampId && slot < kNkMslMaxSamplerSlots) {
-				id<MTLSamplerState> ss = (__bridge id<MTLSamplerState>)mDev->GetMTLSampler(b.sampId);
-				if (mRenderEncoder) {
-					[RENDER_ENC setVertexSamplerState:ss atIndex:slot];
-					[RENDER_ENC setFragmentSamplerState:ss atIndex:slot];
+				if (b.sampId && slot < kNkMslMaxSamplerSlots) {
+					id<MTLSamplerState> ss = (__bridge id<MTLSamplerState>)mDev->GetMTLSampler(b.sampId);
+					if (mRenderEncoder) {
+						[RENDER_ENC setVertexSamplerState:ss atIndex:slot];
+						[RENDER_ENC setFragmentSamplerState:ss atIndex:slot];
+					}
+					if (mComputeEncoder)
+						[((__bridge id<MTLComputeCommandEncoder>)mComputeEncoder) setSamplerState:ss atIndex:slot];
 				}
-				if (mComputeEncoder)
-					[((__bridge id<MTLComputeCommandEncoder>)mComputeEncoder) setSamplerState:ss atIndex:slot];
-			}
 			}
 		}
 	}
@@ -544,7 +551,8 @@ namespace nkentseu {
 		EndCurrentEncoder();
 		if (!AssurerCmdBuf())
 			return;
-		id<MTLBuffer> stage = [DEV_MTL newBufferWithBytes:data length:(NSUInteger)size
+		id<MTLBuffer> stage = [DEV_MTL newBufferWithBytes:data
+												   length:(NSUInteger)size
 												  options:MTLResourceStorageModeShared];
 		id<MTLBlitCommandEncoder> blit = [CMD_BUF blitCommandEncoder];
 		[blit copyFromBuffer:stage sourceOffset:0 toBuffer:dst destinationOffset:(NSUInteger)off size:(NSUInteger)size];

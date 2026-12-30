@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Video/Mpeg1/NkMpeg1Encoder.cpp — encodeur MPEG-1 Video.
 // I-pictures (intra) + P-pictures (compensation de mouvement full-pel) → vraie
@@ -18,21 +20,25 @@ namespace nkentseu {
 			inline uint8 ClampU8(int32 v) {
 				return (uint8)(v < 0 ? 0 : (v > 255 ? 255 : v));
 			}
+
 			inline int32 Clamp(int32 v, int32 lo, int32 hi) {
 				return v < lo ? lo : (v > hi ? hi : v);
 			}
+
 			inline int32 Sign(int32 v) {
 				return v > 0 ? 1 : (v < 0 ? -1 : 0);
 			}
 
 			struct DctCos {
 					float32 c[8][8];
+
 					DctCos() {
 						for (int32 u = 0; u < 8; ++u)
 							for (int32 x = 0; x < 8; ++x)
 								c[u][x] = (float32)::cos((2.0 * x + 1.0) * u * 3.14159265358979323846 / 16.0);
 					}
 			};
+
 			const DctCos &Cos() {
 				static DctCos d;
 				return d;
@@ -86,8 +92,8 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		bool NkMpeg1Encoder::Open(const char *path, int32 width, int32 height, int32 fpsNum, int32 fpsDen,
-								  int32 qscale, int32 gop) {
+		bool NkMpeg1Encoder::Open(const char *path, int32 width, int32 height, int32 fpsNum, int32 fpsDen, int32 qscale,
+								  int32 gop) {
 			if (width <= 0 || height <= 0 || fpsDen <= 0 || fpsNum <= 0)
 				return false;
 			mWidth = width;
@@ -329,8 +335,7 @@ namespace nkentseu {
 		// --- P-picture ---
 		namespace {
 			// SAD 16×16 luma entre source (à sx,sy) et référence (à sx+dx, sy+dy), clampé.
-			int32 Sad16(const uint8 *src, const uint8 *ref, int32 w, int32 h, int32 sx, int32 sy, int32 dx,
-						int32 dy) {
+			int32 Sad16(const uint8 *src, const uint8 *ref, int32 w, int32 h, int32 sx, int32 sy, int32 dx, int32 dy) {
 				int32 sad = 0;
 				for (int32 y = 0; y < 16; ++y) {
 					const int32 ry = Clamp(sy + dy + y, 0, h - 1);
@@ -437,7 +442,7 @@ namespace nkentseu {
 				bw.PutStartCode((uint8)(mbRow + 1));
 				bw.PutBits((uint32)mQScale, 5);
 				bw.PutBits(0, 1);
-				int32 pmvx = 0, pmvy = 0;			 // prédicteur MV (reset slice)
+				int32 pmvx = 0, pmvy = 0; // prédicteur MV (reset slice)
 				int32 dcY = 128, dcCb = 128, dcCr = 128;
 				for (int32 mbCol = 0; mbCol < mMbW; ++mbCol) {
 					const int32 lx = mbCol * 16, ly = mbRow * 16, cx = mbCol * 8, cy = mbRow * 8;
@@ -484,8 +489,7 @@ namespace nkentseu {
 									ly + iy + 15 + fyp > mLumaH - 1)
 									continue;
 								const int32 sad = Sad16Hp(mY, mLumaW, lx, ly, mRefY, mLumaW, mLumaH, mhx, mhy);
-								const int32 cost =
-									sad + lambda * ((mhx < 0 ? -mhx : mhx) + (mhy < 0 ? -mhy : mhy));
+								const int32 cost = sad + lambda * ((mhx < 0 ? -mhx : mhx) + (mhy < 0 ? -mhy : mhy));
 								if (cost < refCost) {
 									refCost = cost;
 									bestSad = sad;
@@ -543,6 +547,7 @@ namespace nkentseu {
 							uint8 *rec;
 							int32 w, h, x0, y0, mvx, mvy;
 					};
+
 					BlkRef blk[6] = {
 						{mY, mRefY, mRecY, mLumaW, mLumaH, lx, ly, mvx, mvy},
 						{mY, mRefY, mRecY, mLumaW, mLumaH, lx + 8, ly, mvx, mvy},

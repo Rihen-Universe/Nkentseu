@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Video/Theora/NkTheoraDecoder.cpp
 // -----------------------------------------------------------------------------
@@ -21,13 +23,19 @@ namespace nkentseu {
 
 		namespace {
 
-			static inline int32 Abs32(int32 x) { return x < 0 ? -x : x; }
+			static inline int32 Abs32(int32 x) {
+				return x < 0 ? -x : x;
+			}
 
 			// Tronque une valeur à sa représentation signée 16 bits (rejet des bits
 			// de poids fort, arithmétique non saturée — cf. §7.9.3).
-			static inline int32 Trunc16(int32 x) { return (int32)(int16)(uint16)((uint32)x & 0xFFFFu); }
+			static inline int32 Trunc16(int32 x) {
+				return (int32)(int16)(uint16)((uint32)x & 0xFFFFu);
+			}
 
-			static inline int32 Clamp255(int32 x) { return x < 0 ? 0 : (x > 255 ? 255 : x); }
+			static inline int32 Clamp255(int32 x) {
+				return x < 0 ? 0 : (x > 255 ? 255 : x);
+			}
 
 			// ilog(a) : nombre de bits pour stocker l'entier positif a (§ notation).
 			static inline int32 Ilog(int32 a) {
@@ -48,7 +56,9 @@ namespace nkentseu {
 					bool overrun = false;
 
 					BitReader() = default;
-					BitReader(const uint8 *d, usize s) : data(d), size(s) {}
+
+					BitReader(const uint8 *d, usize s) : data(d), size(s) {
+					}
 
 					int32 ReadBit() {
 						if (bytePos >= size) {
@@ -69,7 +79,7 @@ namespace nkentseu {
 							v = (v << 1) | (uint32)ReadBit();
 						return v;
 					}
-				};
+			};
 
 			// ---- Arbre de Huffman (tokens DCT + MV) ---------------------------------
 			struct HuffNode {
@@ -80,6 +90,7 @@ namespace nkentseu {
 										 // peuvent être NÉGATIVES (composantes MV), donc on
 										 // ne peut pas utiliser token<0 comme sentinelle.
 			};
+
 			struct HuffTree {
 					NkVector<HuffNode> nodes;
 
@@ -88,6 +99,7 @@ namespace nkentseu {
 						nodes.PushBack(n);
 						return (int32)nodes.Size() - 1;
 					}
+
 					// Décode un token depuis le lecteur (bit à bit). Renvoie INT32_MIN
 					// (via found=false) si l'arbre est invalide.
 					int32 Decode(BitReader &br) const {
@@ -103,6 +115,7 @@ namespace nkentseu {
 						}
 						return nodes[(usize)idx].token;
 					}
+
 					// Ajoute un code binaire (chaîne "010...") → valeur (pour la table MV).
 					// ⚠️ On manipule des INDICES (pas des références) : NewNode() fait un
 					// PushBack qui peut RÉALLOUER le vecteur et invalider toute référence.
@@ -199,24 +212,23 @@ namespace nkentseu {
 					const char *code;
 					int32 value;
 			};
+
 			static const MvCode kMvCodes[63] = {
-				{"000", 0},		 {"001", 1},		{"0110", 2},	  {"1000", 3},
-				{"101000", 4},	 {"101010", 5},		{"101100", 6},	  {"101110", 7},
-				{"1100000", 8},	 {"1100010", 9},	{"1100100", 10},  {"1100110", 11},
-				{"1101000", 12}, {"1101010", 13},	{"1101100", 14},  {"1101110", 15},
-				{"11100000", 16},{"11100010", 17},	{"11100100", 18}, {"11100110", 19},
-				{"11101000", 20},{"11101010", 21},	{"11101100", 22}, {"11101110", 23},
-				{"11110000", 24},{"11110010", 25},	{"11110100", 26}, {"11110110", 27},
-				{"11111000", 28},{"11111010", 29},	{"11111100", 30}, {"11111110", 31},
-				{"010", -1},	 {"0111", -2},		{"1001", -3},	  {"101001", -4},
-				{"101011", -5},	 {"101101", -6},	{"101111", -7},	  {"1100001", -8},
-				{"1100011", -9}, {"1100101", -10},	{"1100111", -11}, {"1101001", -12},
-				{"1101011", -13},{"1101101", -14},	{"1101111", -15}, {"11100001", -16},
-				{"11100011", -17},{"11100101", -18},{"11100111", -19},{"11101001", -20},
-				{"11101011", -21},{"11101101", -22},{"11101111", -23},{"11110001", -24},
-				{"11110011", -25},{"11110101", -26},{"11110111", -27},{"11111001", -28},
-				{"11111011", -29},{"11111101", -30},{"11111111", -31},
+				{"000", 0},		   {"001", 1},		  {"0110", 2},		 {"1000", 3},		{"101000", 4},
+				{"101010", 5},	   {"101100", 6},	  {"101110", 7},	 {"1100000", 8},	{"1100010", 9},
+				{"1100100", 10},   {"1100110", 11},	  {"1101000", 12},	 {"1101010", 13},	{"1101100", 14},
+				{"1101110", 15},   {"11100000", 16},  {"11100010", 17},	 {"11100100", 18},	{"11100110", 19},
+				{"11101000", 20},  {"11101010", 21},  {"11101100", 22},	 {"11101110", 23},	{"11110000", 24},
+				{"11110010", 25},  {"11110100", 26},  {"11110110", 27},	 {"11111000", 28},	{"11111010", 29},
+				{"11111100", 30},  {"11111110", 31},  {"010", -1},		 {"0111", -2},		{"1001", -3},
+				{"101001", -4},	   {"101011", -5},	  {"101101", -6},	 {"101111", -7},	{"1100001", -8},
+				{"1100011", -9},   {"1100101", -10},  {"1100111", -11},	 {"1101001", -12},	{"1101011", -13},
+				{"1101101", -14},  {"1101111", -15},  {"11100001", -16}, {"11100011", -17}, {"11100101", -18},
+				{"11100111", -19}, {"11101001", -20}, {"11101011", -21}, {"11101101", -22}, {"11101111", -23},
+				{"11110001", -24}, {"11110011", -25}, {"11110101", -26}, {"11110111", -27}, {"11111001", -28},
+				{"11111011", -29}, {"11111101", -30}, {"11111111", -31},
 			};
+
 			static void BuildMvTree(HuffTree &t) {
 				t.nodes.Clear();
 				for (int32 i = 0; i < 63; ++i)
@@ -457,7 +469,7 @@ namespace nkentseu {
 			(void)br.ReadBits(5);  // KFGSHIFT
 			pf = (int32)br.ReadBits(2);
 			if (pf == 1)
-				return false; // réservé
+				return false;	  // réservé
 			(void)br.ReadBits(3); // réservé
 			return true;
 		}
@@ -597,13 +609,34 @@ namespace nkentseu {
 				}
 				int32 rstart, rbits;
 				switch (c) {
-					case 0: rstart = 1; rbits = 0; break;
-					case 1: rstart = 2; rbits = 1; break;
-					case 2: rstart = 4; rbits = 1; break;
-					case 3: rstart = 6; rbits = 2; break;
-					case 4: rstart = 10; rbits = 3; break;
-					case 5: rstart = 18; rbits = 4; break;
-					default: rstart = 34; rbits = 12; break;
+					case 0:
+						rstart = 1;
+						rbits = 0;
+						break;
+					case 1:
+						rstart = 2;
+						rbits = 1;
+						break;
+					case 2:
+						rstart = 4;
+						rbits = 1;
+						break;
+					case 3:
+						rstart = 6;
+						rbits = 2;
+						break;
+					case 4:
+						rstart = 10;
+						rbits = 3;
+						break;
+					case 5:
+						rstart = 18;
+						rbits = 4;
+						break;
+					default:
+						rstart = 34;
+						rbits = 12;
+						break;
 				}
 				int32 roffs = (int32)br.ReadBits(rbits);
 				int32 rlen = rstart + roffs;
@@ -640,12 +673,30 @@ namespace nkentseu {
 				}
 				int32 rstart, rbits;
 				switch (c) {
-					case 0: rstart = 1; rbits = 1; break;
-					case 1: rstart = 3; rbits = 1; break;
-					case 2: rstart = 5; rbits = 1; break;
-					case 3: rstart = 7; rbits = 2; break;
-					case 4: rstart = 11; rbits = 2; break;
-					default: rstart = 15; rbits = 4; break;
+					case 0:
+						rstart = 1;
+						rbits = 1;
+						break;
+					case 1:
+						rstart = 3;
+						rbits = 1;
+						break;
+					case 2:
+						rstart = 5;
+						rbits = 1;
+						break;
+					case 3:
+						rstart = 7;
+						rbits = 2;
+						break;
+					case 4:
+						rstart = 11;
+						rbits = 2;
+						break;
+					default:
+						rstart = 15;
+						rbits = 4;
+						break;
 				}
 				int32 roffs = (int32)br.ReadBits(rbits);
 				int32 rlen = rstart + roffs;
@@ -1770,8 +1821,8 @@ namespace nkentseu {
 			while (pos < size && OggParsePage(data, size, pos, pg)) {
 				if ((pg.headerType & 0x02) != 0 && pg.payloadSize >= 7) {
 					const uint8 *pl = data + pg.payloadOffset;
-					if (pl[0] == 0x80 && pl[1] == 't' && pl[2] == 'h' && pl[3] == 'e' && pl[4] == 'o' &&
-						pl[5] == 'r' && pl[6] == 'a')
+					if (pl[0] == 0x80 && pl[1] == 't' && pl[2] == 'h' && pl[3] == 'e' && pl[4] == 'o' && pl[5] == 'r' &&
+						pl[6] == 'a')
 						return true;
 				}
 				pos = pg.next;

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKREADREAL_H__
+#define __NKENTSEU_NKRENDERER_NKREADREAL_H__
 /**
  * @file NkReadReal.h
  * @brief Le lecteur de réels des réglages du rendu lus dans l'environnement, sans la bibliothèque standard (il
@@ -29,9 +34,9 @@ namespace nkentseu {
 		 * @return Vrai si TOUT le texte est un reel ; faux sinon (« abc », « 1.5x », « - »).
 		 * @note Le meme resultat, au bit, que (float32)atof(v) pour un texte bien forme d'au plus 15 chiffres
 		 *       significatifs et d'exposant decimal entre -22 et +22 : la mantisse entiere et la puissance de 10 sont
-		 *       exactes en float64, leur quotient (ou produit) est donc arrondi au plus pres, comme strtod, puis converti
-		 *       en float32 comme le faisait le transtypage. Au-dela (plus de chiffres, exposants extremes), le resultat
-		 *       peut differer de atof au dernier bit pres ; les chiffres au-dela du 18e sont comptes, pas lus.
+		 *       exactes en float64, leur quotient (ou produit) est donc arrondi au plus pres, comme strtod, puis
+		 * converti en float32 comme le faisait le transtypage. Au-dela (plus de chiffres, exposants extremes), le
+		 * resultat peut differer de atof au dernier bit pres ; les chiffres au-dela du 18e sont comptes, pas lus.
 		 *       Differences voulues avec atof : un texte qui n'est pas un reel ne vaut plus 0 (faux est rendu) ; la
 		 *       virgule est acceptee comme separateur decimal ; « inf » et « nan » ne sont pas lus.
 		 *       Sans etat, sans allocation : appelable de plusieurs fils et a chaque image.
@@ -102,3 +107,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKREADREAL_H__

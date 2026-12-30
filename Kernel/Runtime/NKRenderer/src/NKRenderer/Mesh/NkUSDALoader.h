@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKUSDALOADER_H__
+#define __NKENTSEU_NKRENDERER_NKUSDALOADER_H__
 /**
  * @file NkUSDALoader.h
  * @brief Le chargeur USD texte (.usda) écrit sans la bibliothèque standard : maillages, normales et coordonnées
@@ -18,7 +24,7 @@
 //
 // NON supporte : USDC/USDZ binaire (crate), references/payloads, transforms de
 // Xform parents, materiaux. Sortie : NkGLTFMeshData.
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKContainers/String/NkString.h"
@@ -33,5 +39,7 @@ namespace nkentseu {
 		 *         USDC n'est pas pris en charge) ou s'il n'a aucune géométrie.
 		 */
 		bool LoadUSDA(const NkString &path, NkGLTFMeshData &out);
-	}
+	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKUSDALOADER_H__

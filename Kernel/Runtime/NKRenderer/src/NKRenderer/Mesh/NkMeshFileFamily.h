@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMESHFILEFAMILY_H__
+#define __NKENTSEU_NKRENDERER_NKMESHFILEFAMILY_H__
 /**
  * @file NkMeshFileFamily.h
  * @brief Les familles d'objets décrites par des fichiers : le C++ ne garde que l'interprète qui les lit.
@@ -6,7 +9,9 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshFileFamily.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
@@ -81,10 +86,12 @@ namespace nkentseu {
 
 		/// Construit depuis le fichier. Rend le nombre de pieces, -1 et `pourquoi`.
 		int32 NkFamilyFileBuild(const NkFamilyParams &p, NkVector<NkFamilyPart> &out, char *pourquoi,
-										 uint32 capPourquoi);
+								uint32 capPourquoi);
 
 		/// Le i-eme nom de famille lue dans un fichier, ou nullptr au-dela.
 		const char *NkFamilyFileName(int32 i);
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMESHFILEFAMILY_H__

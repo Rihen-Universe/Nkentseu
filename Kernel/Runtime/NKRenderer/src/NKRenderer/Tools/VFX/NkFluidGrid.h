@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKFLUIDGRID_H__
+#define __NKENTSEU_NKRENDERER_NKFLUIDGRID_H__
 /**
  * @file NkFluidGrid.h
  * @brief La fumée : un fluide eulérien sur grille 3D (advection semi-lagrangienne puis projection de la
@@ -6,7 +9,9 @@
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkFluidGrid.h — FUMÉE : fluide EULÉRIEN sur grille 3D (2026-09-05).
 //
@@ -114,21 +119,21 @@ namespace nkentseu {
 		// faux, et c'est lui qui prouve que le détecteur de densité négative
 		// sait rendre autre chose que zéro.
 		enum class NkFluidFluxLimiter : uint8 {
-				// L'EXISTANT, et le DÉFAUT : donor-cell nu. Ce mode n'emprunte
-				// même pas le code d'ordre supérieur — il appelle la fonction
-				// d'origine, INTACTE, pour que « les chiffres d'aujourd'hui au
-				// bit » se lise dans le diff avant d'être mesuré.
-				NK_FluidFluxLimiter_Order_1 = 0,
-				// Lax-Wendroff NU. ⚠️ TÉMOIN NÉGATIF, jamais un réglage.
-				NK_FluidFluxLimiter_None = 1,
-				// Le plus prudent : min(|d|, |du|). Diffuse plus que van Leer.
-				NK_FluidFluxLimiter_Min_Mod = 2,
-				// Van Leer 1979 — lisse, différentiable, le choix par défaut de
-				// la littérature quand il faut en choisir un seul.
-				NK_FluidFluxLimiter_Van_Leer = 3,
-				// Roe 1986 — le plus raide des limiteurs TVD ; il raidit les
-				// fronts, au risque de les « escaliériser ».
-				NK_FluidFluxLimiter_Superbee = 4
+			// L'EXISTANT, et le DÉFAUT : donor-cell nu. Ce mode n'emprunte
+			// même pas le code d'ordre supérieur — il appelle la fonction
+			// d'origine, INTACTE, pour que « les chiffres d'aujourd'hui au
+			// bit » se lise dans le diff avant d'être mesuré.
+			NK_FluidFluxLimiter_Order_1 = 0,
+			// Lax-Wendroff NU. ⚠️ TÉMOIN NÉGATIF, jamais un réglage.
+			NK_FluidFluxLimiter_None = 1,
+			// Le plus prudent : min(|d|, |du|). Diffuse plus que van Leer.
+			NK_FluidFluxLimiter_Min_Mod = 2,
+			// Van Leer 1979 — lisse, différentiable, le choix par défaut de
+			// la littérature quand il faut en choisir un seul.
+			NK_FluidFluxLimiter_Van_Leer = 3,
+			// Roe 1986 — le plus raide des limiteurs TVD ; il raidit les
+			// fronts, au risque de les « escaliériser ».
+			NK_FluidFluxLimiter_Superbee = 4
 		};
 
 		// =====================================================================
@@ -326,8 +331,8 @@ namespace nkentseu {
 				// garder. Le balayage de Tmax reste lui aussi : le bandeau l'affiche,
 				// et c'est un seul parcours sans arithmetique.
 				bool measureControls = true;
-				bool advectionEnabled = true;  // faux -> témoin (d) transport rouge
-				bool buoyancyEnabled = true;   // faux -> témoin (c) rouge
+				bool advectionEnabled = true; // faux -> témoin (d) transport rouge
+				bool buoyancyEnabled = true;  // faux -> témoin (c) rouge
 
 				// ── COMBUSTION (palier ③) : 0 = éteinte, la grille reste de la fumée pure.
 				// Taux de réaction (1/s) : carburant consommé par seconde à concentration 1.
@@ -462,33 +467,76 @@ namespace nkentseu {
 
 				// ── Sources (coordonnées MONDE) ─────────────────────────────────
 				// Sphère de rayon r : ajoute densité/température/carburant, additif.
-				void EmitSphere(const math::NkVec3f &centerWorld, float32 radius, float32 density,
-								float32 temperature, float32 fuel = 0.f);
+				void EmitSphere(const math::NkVec3f &centerWorld, float32 radius, float32 density, float32 temperature,
+								float32 fuel = 0.f);
 				// Impose une vitesse uniforme à TOUT l'intérieur (témoin d'advection).
 				void SetUniformVelocity(const math::NkVec3f &v);
 
 				// ── Lecture (témoins et rendu) ──────────────────────────────────
-				uint32 Nx() const { return mNx; }
-				uint32 Ny() const { return mNy; }
-				uint32 Nz() const { return mNz; }
-				float32 CellSize() const { return mParams.cellSize; }
-				const NkFluidGridParams &Params() const { return mParams; }
-				NkFluidGridParams &Params() { return mParams; }
-				const NkFluidGridStats &Stats() const { return mStats; }
+				uint32 Nx() const {
+					return mNx;
+				}
+
+				uint32 Ny() const {
+					return mNy;
+				}
+
+				uint32 Nz() const {
+					return mNz;
+				}
+
+				float32 CellSize() const {
+					return mParams.cellSize;
+				}
+
+				const NkFluidGridParams &Params() const {
+					return mParams;
+				}
+
+				NkFluidGridParams &Params() {
+					return mParams;
+				}
+
+				const NkFluidGridStats &Stats() const {
+					return mStats;
+				}
 
 				// Index dans les tableaux (i,j,k dans [0, N+1] : 0 et N+1 = bord).
 				uint32 Idx(uint32 i, uint32 j, uint32 k) const {
 					return i + (mNx + 2) * (j + (mNy + 2) * k);
 				}
 
-				const float32 *Density() const { return mDensity.Data(); }
-				float32 *Density() { return mDensity.Data(); }
-				const float32 *Temperature() const { return mTemperature.Data(); }
-				float32 *Temperature() { return mTemperature.Data(); }
-				const float32 *Fuel() const { return mFuel.Data(); }
-				const float32 *VelocityX() const { return mU.Data(); }
-				const float32 *VelocityY() const { return mV.Data(); }
-				const float32 *VelocityZ() const { return mW.Data(); }
+				const float32 *Density() const {
+					return mDensity.Data();
+				}
+
+				float32 *Density() {
+					return mDensity.Data();
+				}
+
+				const float32 *Temperature() const {
+					return mTemperature.Data();
+				}
+
+				float32 *Temperature() {
+					return mTemperature.Data();
+				}
+
+				const float32 *Fuel() const {
+					return mFuel.Data();
+				}
+
+				const float32 *VelocityX() const {
+					return mU.Data();
+				}
+
+				const float32 *VelocityY() const {
+					return mV.Data();
+				}
+
+				const float32 *VelocityZ() const {
+					return mW.Data();
+				}
 
 				// ── LA VITESSE AU CENTRE D'UNE CELLULE ──────────────────────────
 				// ⚠️ C'EST LE CHEMIN QUE LA BASCULE MAC REND DANGEREUX, et c'est
@@ -536,18 +584,35 @@ namespace nkentseu {
 
 				// ── VORTICITE (2026-09-06) ──────────────────────────────────────
 				// Renseignes par le dernier Step, sur l'INTERIEUR STRICT.
-				float32 Enstrophy() const { return mStats.enstrophy; }
-				float32 VorticityMean() const { return mStats.vorticityMean; }
+				float32 Enstrophy() const {
+					return mStats.enstrophy;
+				}
+
+				float32 VorticityMean() const {
+					return mStats.vorticityMean;
+				}
+
 				// omega = rot(u) TEL QUE LE SOLVEUR LE CALCULE (au centre des cellules, a
 				// partir des faces moyennees) et tel que le confinement le LIT — renseigne
 				// par le dernier Step. Lecture SEULE, indexee par Idx() : l'instrument
 				// d'echelle de longueur (PLAN_VOLUTES.md) mesure la meme grandeur que
 				// celle qui agit, pas une recopie qui pourrait deriver. Aucune physique
 				// ne passe par ici.
-				const float32 *OmegaX() const { return mOmegaX.Data(); }
-				const float32 *OmegaY() const { return mOmegaY.Data(); }
-				const float32 *OmegaZ() const { return mOmegaZ.Data(); }
-				const float32 *OmegaMag() const { return mOmegaMag.Data(); }
+				const float32 *OmegaX() const {
+					return mOmegaX.Data();
+				}
+
+				const float32 *OmegaY() const {
+					return mOmegaY.Data();
+				}
+
+				const float32 *OmegaZ() const {
+					return mOmegaZ.Data();
+				}
+
+				const float32 *OmegaMag() const {
+					return mOmegaMag.Data();
+				}
 
 				// RAYON DE GIRATION HORIZONTAL de la densite dans la tranche horizontale la
 				// plus proche de `worldY` (m). C'est LA quantite qui separe un jet d'un
@@ -562,7 +627,9 @@ namespace nkentseu {
 				bool PlumeRadius(float32 worldY, float32 &radiusOut, float32 &sliceMassOut, uint32 &rowOut) const;
 
 				// L'instant que le champ de force voit (s). Avance de dt a chaque Step.
-				float32 FieldTime() const { return mFieldTime; }
+				float32 FieldTime() const {
+					return mFieldTime;
+				}
 
 			private:
 				void Allocate();
@@ -609,7 +676,7 @@ namespace nkentseu {
 				// que `AdvectFluxSinglePass` reste intacte au bit. Voir
 				// PLAN_ORDRE_SUPERIEUR.md, § 2 et § 3.
 				void AdvectFluxSinglePassLimited(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt,
-											   int32 bnd);
+												 int32 bnd);
 				// L'advection en flux complete, SOUS-CYCLEE pour respecter le CFL.
 				void AdvectScalarFlux(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt, int32 bnd);
 				void AdvectVelocity(float32 dt);
@@ -626,16 +693,18 @@ namespace nkentseu {
 				uint32 mCount = 0;				  // (nx+2)(ny+2)(nz+2)
 				bool mReady = false;
 
-				NkVector<float32> mU, mV, mW;	  // vitesse (m/s), centre de cellule
-				NkVector<float32> mU0, mV0, mW0;  // tampons d'advection / travail
+				NkVector<float32> mU, mV, mW;	 // vitesse (m/s), centre de cellule
+				NkVector<float32> mU0, mV0, mW0; // tampons d'advection / travail
 				NkVector<float32> mDensity, mDensity0;
 				NkVector<float32> mTemperature, mTemperature0;
 				NkVector<float32> mFuel, mFuel0;
 				NkVector<float32> mPressure, mDivergence;
-				NkVector<float32> mScratchA, mScratchB;			   // aller-retour de MacCormack
+				NkVector<float32> mScratchA, mScratchB;					// aller-retour de MacCormack
 				NkVector<float32> mOmegaX, mOmegaY, mOmegaZ, mOmegaMag; // rot(u) et son module
-				float32 mFieldTime = 0.f;						   // l'instant vu par le champ de force (s)
+				float32 mFieldTime = 0.f;								// l'instant vu par le champ de force (s)
 		};
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKFLUIDGRID_H__

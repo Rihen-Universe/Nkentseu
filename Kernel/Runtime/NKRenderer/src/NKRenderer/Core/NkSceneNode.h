@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSCENENODE_H__
+#define __NKENTSEU_NKRENDERER_NKSCENENODE_H__
 // =============================================================================
 // NkSceneNode.h  — NKRenderer v5.0  (Core/)
 //
@@ -20,7 +25,8 @@
 // =============================================================================
 /**
  * @file NkSceneNode.h
- * @brief Le nœud de scène par défaut (NkSceneNode) : transformation, parent et enfants, matrice monde recalculée à la demande.
+ * @brief Le nœud de scène par défaut (NkSceneNode) : transformation, parent et enfants, matrice monde recalculée à la
+ * demande.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
@@ -101,3 +107,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKSCENENODE_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Video/Containers/NkMovWriter.cpp — muxer QuickTime/MP4 (ISOBMFF) MJPEG.
 // Boxes big-endian. ftyp + mdat (frames JPEG) + moov (mvhd/trak/.../stbl).
@@ -12,33 +14,40 @@ namespace nkentseu {
 			// --- Assembleur d'octets big-endian (pour construire moov en mémoire). ---
 			struct ByteBuf {
 					NkVector<uint8> d;
+
 					void u8(uint8 v) {
 						d.PushBack(v);
 					}
+
 					void u16(uint16 v) {
 						d.PushBack((uint8)(v >> 8));
 						d.PushBack((uint8)(v & 0xFF));
 					}
+
 					void u32(uint32 v) {
 						d.PushBack((uint8)(v >> 24));
 						d.PushBack((uint8)((v >> 16) & 0xFF));
 						d.PushBack((uint8)((v >> 8) & 0xFF));
 						d.PushBack((uint8)(v & 0xFF));
 					}
+
 					void tag(char a, char b, char c, char e) {
 						d.PushBack((uint8)a);
 						d.PushBack((uint8)b);
 						d.PushBack((uint8)c);
 						d.PushBack((uint8)e);
 					}
+
 					void bytes(const uint8 *p, usize n) {
 						for (usize i = 0; i < n; ++i)
 							d.PushBack(p[i]);
 					}
+
 					void append(const ByteBuf &o) {
 						for (uint64 i = 0; i < o.d.Size(); ++i)
 							d.PushBack(o.d[i]);
 					}
+
 					usize size() const {
 						return (usize)d.Size();
 					}
@@ -152,13 +161,13 @@ namespace nkentseu {
 			// stsd : une entrée 'jpeg' (VisualSampleEntry).
 			ByteBuf visual;
 			for (int i = 0; i < 6; ++i)
-				visual.u8(0);	  // reserved
-			visual.u16(1);		  // data_reference_index
-			visual.u16(0);		  // version
-			visual.u16(0);		  // revision
-			visual.u32(0);		  // vendor
-			visual.u32(0);		  // temporal quality
-			visual.u32(512);	  // spatial quality
+				visual.u8(0); // reserved
+			visual.u16(1);	  // data_reference_index
+			visual.u16(0);	  // version
+			visual.u16(0);	  // revision
+			visual.u32(0);	  // vendor
+			visual.u32(0);	  // temporal quality
+			visual.u32(512);  // spatial quality
 			visual.u16((uint16)mWidth);
 			visual.u16((uint16)mHeight);
 			visual.u32(0x00480000); // horiz res 72dpi
@@ -175,8 +184,8 @@ namespace nkentseu {
 			ByteBuf jpegEntry;
 			Box(jpegEntry, 'j', 'p', 'e', 'g', visual);
 			ByteBuf stsd;
-			stsd.u32(0);		 // version+flags
-			stsd.u32(1);		 // entry count
+			stsd.u32(0); // version+flags
+			stsd.u32(1); // entry count
 			stsd.append(jpegEntry);
 
 			// stts : nSamples avec durée sampleDur.
@@ -270,16 +279,16 @@ namespace nkentseu {
 			ByteBuf tkhd;
 			tkhd.u32(0x00000007); // flags: enabled|in movie|in preview
 			tkhd.u32(0);
-			tkhd.u32(0);		  // creation/modification
-			tkhd.u32(1);		  // track id
-			tkhd.u32(0);		  // reserved
-			tkhd.u32(duration);	  // duration (movie timescale = same here)
+			tkhd.u32(0);		// creation/modification
+			tkhd.u32(1);		// track id
+			tkhd.u32(0);		// reserved
+			tkhd.u32(duration); // duration (movie timescale = same here)
 			tkhd.u32(0);
-			tkhd.u32(0);   // reserved
-			tkhd.u16(0);   // layer
-			tkhd.u16(0);   // alternate group
-			tkhd.u16(0);   // volume
-			tkhd.u16(0);   // reserved
+			tkhd.u32(0); // reserved
+			tkhd.u16(0); // layer
+			tkhd.u16(0); // alternate group
+			tkhd.u16(0); // volume
+			tkhd.u16(0); // reserved
 			// matrix (identity)
 			const uint32 mtx[9] = {0x00010000, 0, 0, 0, 0x00010000, 0, 0, 0, 0x40000000};
 			for (int i = 0; i < 9; ++i)
@@ -293,8 +302,7 @@ namespace nkentseu {
 			// ---- trak audio PCM 'sowt' (optionnel) ----
 			const bool hasAudio = (mAudioRate > 0 && mAudioChannels > 0 && mAudioChunkOff.Size() > 0);
 			// Durée audio dans l'échelle du FILM (timescale vidéo).
-			const uint32 aDurMovie =
-				hasAudio ? (uint32)(mAudioFrames * (uint64)timescale / (uint64)mAudioRate) : 0;
+			const uint32 aDurMovie = hasAudio ? (uint32)(mAudioFrames * (uint64)timescale / (uint64)mAudioRate) : 0;
 			const uint32 movieDur = (aDurMovie > duration) ? aDurMovie : duration;
 			ByteBuf atrak;
 			if (hasAudio) {
@@ -303,16 +311,16 @@ namespace nkentseu {
 				// stsd : AudioSampleEntry v0 'sowt' (PCM s16 LE).
 				ByteBuf aud;
 				for (int i = 0; i < 6; ++i)
-					aud.u8(0);						// reserved
-				aud.u16(1);							// data_reference_index
-				aud.u16(0);							// version
-				aud.u16(0);							// revision
-				aud.u32(0);							// vendor
-				aud.u16((uint16)mAudioChannels);	// channel count
-				aud.u16(16);						// sample size (bits)
-				aud.u16(0);							// compression id
-				aud.u16(0);							// packet size
-				aud.u32((uint32)mAudioRate << 16);	// sample rate (16.16)
+					aud.u8(0);					   // reserved
+				aud.u16(1);						   // data_reference_index
+				aud.u16(0);						   // version
+				aud.u16(0);						   // revision
+				aud.u32(0);						   // vendor
+				aud.u16((uint16)mAudioChannels);   // channel count
+				aud.u16(16);					   // sample size (bits)
+				aud.u16(0);						   // compression id
+				aud.u16(0);						   // packet size
+				aud.u32((uint32)mAudioRate << 16); // sample rate (16.16)
 				ByteBuf sowt;
 				Box(sowt, 's', 'o', 'w', 't', aud);
 				ByteBuf astsd;
@@ -332,9 +340,9 @@ namespace nkentseu {
 				uint32 nStscEntries = 0;
 				for (uint32 i = 0; i < nChunks; ++i) {
 					if (i == 0 || mAudioChunkFrames[i] != mAudioChunkFrames[i - 1]) {
-						astscEntries.u32(i + 1);			   // first_chunk (1-based)
+						astscEntries.u32(i + 1);				// first_chunk (1-based)
 						astscEntries.u32(mAudioChunkFrames[i]); // samples_per_chunk
-						astscEntries.u32(1);				   // sample_description_index
+						astscEntries.u32(1);					// sample_description_index
 						++nStscEntries;
 					}
 				}
@@ -429,19 +437,19 @@ namespace nkentseu {
 			ByteBuf mvhd;
 			mvhd.u32(0);
 			mvhd.u32(0);
-			mvhd.u32(0);		 // creation/modification
-			mvhd.u32(timescale); // timescale
-			mvhd.u32(movieDur);	 // duration (max de toutes les pistes)
+			mvhd.u32(0);		  // creation/modification
+			mvhd.u32(timescale);  // timescale
+			mvhd.u32(movieDur);	  // duration (max de toutes les pistes)
 			mvhd.u32(0x00010000); // preferred rate
-			mvhd.u16(0x0100);	 // preferred volume
+			mvhd.u16(0x0100);	  // preferred volume
 			mvhd.u16(0);
 			mvhd.u32(0);
 			mvhd.u32(0); // reserved
 			for (int i = 0; i < 9; ++i)
 				mvhd.u32(mtx[i]);
 			for (int i = 0; i < 6; ++i)
-				mvhd.u32(0);				 // pre-defined
-			mvhd.u32(hasAudio ? 3u : 2u);	 // next track id
+				mvhd.u32(0);			  // pre-defined
+			mvhd.u32(hasAudio ? 3u : 2u); // next track id
 
 			ByteBuf moov;
 			Box(moov, 'm', 'v', 'h', 'd', mvhd);

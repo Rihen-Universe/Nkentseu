@@ -1,5 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la
+// racine du dépôt
 // =============================================================================
 
 /**
@@ -36,11 +40,11 @@ namespace nkentseu {
 		 *       construction et notes.
 		 */
 		inline bool ExtensionDeSource(const NkString &name) {
-			static const char *kExt[] = {".h",	 ".hpp", ".hh",	  ".hxx", ".c",	   ".cpp",	".cc",	 ".cxx",
-										 ".cs",	 ".java", ".py",  ".js",  ".ts",   ".rs",	".go",	 ".lua",
-										 ".glsl", ".hlsl", ".vert", ".frag", ".comp", ".geom", ".tesc", ".tese",
-										 ".metal", ".md",  ".txt",	".rst", ".ini",	 ".cfg",  ".yml",  ".yaml",
-										 ".json", ".xml",  ".cmake", ".mk",	 ".sh",	 ".bat",  ".jenga"};
+			static const char *kExt[] = {".h",	   ".hpp",	".hh",	  ".hxx",  ".c",	".cpp",	 ".cc",	  ".cxx",
+										 ".cs",	   ".java", ".py",	  ".js",   ".ts",	".rs",	 ".go",	  ".lua",
+										 ".glsl",  ".hlsl", ".vert",  ".frag", ".comp", ".geom", ".tesc", ".tese",
+										 ".metal", ".md",	".txt",	  ".rst",  ".ini",	".cfg",	 ".yml",  ".yaml",
+										 ".json",  ".xml",	".cmake", ".mk",   ".sh",	".bat",	 ".jenga"};
 			const nk_size n = sizeof(kExt) / sizeof(kExt[0]);
 			// Comparaison en minuscules : une archive melange souvent .CPP et .cpp.
 			NkString lower = name;
@@ -82,18 +86,18 @@ namespace nkentseu {
 		 *       une archive qui n'a pas pu être ouverte ; les dossiers ne sont pas comptés dans les écartés.
 		 */
 		struct DiagArchive {
-			int64 unreadableCatalog = 0; // l'archive elle-meme n'a pas pu etre ouverte
-			int64 folders = 0;
-			int64 badExtension = 0;
-			int64 tooLarge = 0;
-			int64 decompressionFailed = 0;
-			int64 notText = 0;
+				int64 unreadableCatalog = 0; // l'archive elle-meme n'a pas pu etre ouverte
+				int64 folders = 0;
+				int64 badExtension = 0;
+				int64 tooLarge = 0;
+				int64 decompressionFailed = 0;
+				int64 notText = 0;
 		};
 
 		/**
 		 * @fn ReadArchive
-		 * @brief Lit une archive ZIP et rend, à la suite, le contenu de ses fichiers de code et de texte, chacun précédé
-		 *        d'une ligne « [fichier] chemin ».
+		 * @brief Lit une archive ZIP et rend, à la suite, le contenu de ses fichiers de code et de texte, chacun
+		 * précédé d'une ligne « [fichier] chemin ».
 		 * @param path Chemin de l'archive sur le disque.
 		 * @param files Reçoit le nombre de fichiers retenus (remis à 0 à l'entrée).
 		 * @param ignores Reçoit le nombre d'entrées écartées, hors dossiers (remis à 0 à l'entrée) : sans lui, on ne
@@ -103,8 +107,8 @@ namespace nkentseu {
 		 * @return Le texte assemblé ; vide si le fichier ne s'ouvre pas, si la mémoire manque, si le catalogue ZIP
 		 *         est illisible, ou si aucune entrée n'est retenue.
 		 */
-		inline NkString ReadArchive(const char *path, int64 &files, int64 &ignores,
-									nk_size maxSize = 2u << 20, DiagArchive *diag = nullptr) {
+		inline NkString ReadArchive(const char *path, int64 &files, int64 &ignores, nk_size maxSize = 2u << 20,
+									DiagArchive *diag = nullptr) {
 			files = 0;
 			ignores = 0;
 			NkString text;
@@ -130,8 +134,7 @@ namespace nkentseu {
 			} else {
 				for (nk_size i = 0; i < entries.Size(); ++i) {
 					// Un dossier est une entree de taille nulle finissant par « / ».
-					if (entries[i].name.Size() == 0 ||
-						entries[i].name.Data()[entries[i].name.Size() - 1] == '/') {
+					if (entries[i].name.Size() == 0 || entries[i].name.Data()[entries[i].name.Size() - 1] == '/') {
 						if (diag)
 							++diag->folders;
 						continue;

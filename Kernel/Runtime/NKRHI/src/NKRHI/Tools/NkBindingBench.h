@@ -1,8 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
-// NkBindingBench.h — (02/12/2026, trr23) le banc des LIAISONS ORPHELINES du RHI (voir NKRHI/Core/NkOrphanBindings.h).
+// NkBindingBench.h — (02/12/2026) le banc des LIAISONS ORPHELINES du RHI (voir NKRHI/Core/NkOrphanBindings.h).
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKBINDINGBENCH_H__
+#define __NKENTSEU_NKRHI_NKBINDINGBENCH_H__
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {
@@ -25,7 +30,7 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkRhiErrorBench
-	 * @brief (trr23, demande de noyaux-vitesse) Le banc des ERREURS DU PÉRIPHÉRIQUE et de
+	 * @brief (demande de noyaux-vitesse) Le banc des ERREURS DU PÉRIPHÉRIQUE et de
 	 *        maxComputeWorkGroupCount, sur DX11, DX12 et Vulkan sans fenêtre : (1) les trois limites du Dispatch
 	 *        lues (Vulkan : au moins 65535, le minimum de la norme) ; (2) un dispositif neuf et une vraie soumission
 	 *        vide : aucune erreur (pas de fausse alarme) ; puis un retour d'échec (VK_ERROR_DEVICE_LOST,
@@ -40,10 +45,10 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkRhiClearBench
-	 * @brief (02/12/2026, trr25) Le banc de l'EFFACEMENT DES TAMPONS (NkICommandBuffer::ClearBuffer) sur DX11, DX12
+	 * @brief (02/12/2026) Le banc de l'EFFACEMENT DES TAMPONS (NkICommandBuffer::ClearBuffer) sur DX11, DX12
 	 *        et Vulkan sans fenêtre : un tampon de stockage rempli de 0xDEADBEEF, effacé en entier (0), puis une
 	 *        plage du milieu remplie (0x12345678, offset 16, 32 octets), relu mot à mot ; un refus (offset non
-	 *        multiple de 4) ne touche rien. Les trois dorsaux doivent effacer VRAIMENT (trr26 : DX11 aussi, par
+	 *        multiple de 4) ne touche rien. Les trois dorsaux doivent effacer VRAIMENT (DX11 aussi, par
 	 *        ClearUnorderedAccessViewUint ; avant, il était rapporté, pas compté).
 	 * @return Le nombre d'échecs (0 = vert).
 	 * @note Contre-épreuve : NK_RHI_EFFACEMENT_MUTATION=1 (DX11 et DX12 n'enregistrent plus le remplissage,
@@ -65,3 +70,5 @@ namespace nkentseu {
 	uint64 NkRhiLiveObjects(NkIDevice *dev);
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKBINDINGBENCH_H__

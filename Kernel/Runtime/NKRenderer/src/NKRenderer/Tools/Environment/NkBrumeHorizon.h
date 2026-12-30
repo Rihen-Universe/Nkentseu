@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKBRUMEHORIZON_H__
+#define __NKENTSEU_NKRENDERER_NKBRUMEHORIZON_H__
 /**
  * @file NkBrumeHorizon.h
  * @brief La brume couleur de l'horizon du ciel, par un seul chemin pour Noge et NKCraft, sur le brouillard de
@@ -40,3 +45,5 @@ namespace nkentseu {
 		math::NkVec3f NkFogHorizonColor(const NkSkyParams &ciel);
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKBRUMEHORIZON_H__

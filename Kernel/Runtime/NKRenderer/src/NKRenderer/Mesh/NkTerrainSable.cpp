@@ -1,6 +1,8 @@
 // =============================================================================
 // NkTerrainSand.cpp — NKRenderer / Mesh
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include "NkTerrainSable.h"
 
@@ -70,8 +72,8 @@ namespace nkentseu {
 			c.deformabilite.Resize(n);
 		}
 
-		NkSandStatus NkSandInitFromLevels(const float32 *levels, uint32 N, uint32 M,
-											   const NkTerrainParams &p, NkTerrainSand &out) {
+		NkSandStatus NkSandInitFromLevels(const float32 *levels, uint32 N, uint32 M, const NkTerrainParams &p,
+										  NkTerrainSand &out) {
 			if (levels == nullptr || N < 2u || M < 2u)
 				return NkSandStatus::NK_SandStatus_Invalid_Field;
 			if (p.pasX <= 0.f || p.pasZ <= 0.f)
@@ -111,7 +113,7 @@ namespace nkentseu {
 		}
 
 		NkSandStatus NkSandDeformabilityFromWeights(const NkTerrainWeights *weights, uint32 weightCount,
-													  NkTerrainSand &field) {
+													NkTerrainSand &field) {
 			if (!field.Valid())
 				return NkSandStatus::NK_SandStatus_Invalid_Field;
 			if (weights == nullptr || weightCount != field.Size())
@@ -157,8 +159,7 @@ namespace nkentseu {
 
 		// Distance d'un point au SEGMENT [A,B], dans le plan XZ. Un segment et non
 		// une droite : une trace de roue s'arrête là où la roue s'est arrêtée.
-		static float32 DistanceAuSegment(float32 px, float32 pz, float32 ax, float32 az, float32 bx,
-										 float32 bz) {
+		static float32 DistanceAuSegment(float32 px, float32 pz, float32 ax, float32 az, float32 bx, float32 bz) {
 			const float32 vx = bx - ax, vz = bz - az;
 			const float32 len2 = vx * vx + vz * vz;
 			float32 t = 0.f;
@@ -179,8 +180,7 @@ namespace nkentseu {
 				bool isEmpty;
 		};
 
-		static CellRange RangeOf(const NkTerrainSand &c, float32 xmin, float32 xmax, float32 zmin,
-									 float32 zmax) {
+		static CellRange RangeOf(const NkTerrainSand &c, float32 xmin, float32 xmax, float32 zmin, float32 zmax) {
 			CellRange r{0u, 0u, 0u, 0u, true};
 			const float32 fi0 = (xmin - c.x0) / c.pasX;
 			const float32 fi1 = (xmax - c.x0) / c.pasX;
@@ -211,10 +211,9 @@ namespace nkentseu {
 			return r;
 		}
 
-		NkSandStatus NkSandCapsuleFootprint(NkTerrainSand &field, const NkTerrainSandParams &p,
-											  float32 ax, float32 az, float32 bx, float32 bz,
-											  float32 halfWidth, float32 depth,
-											  float32 *outVolumeRetire, float32 *outVolumeRedepose) {
+		NkSandStatus NkSandCapsuleFootprint(NkTerrainSand &field, const NkTerrainSandParams &p, float32 ax, float32 az,
+											float32 bx, float32 bz, float32 halfWidth, float32 depth,
+											float32 *outVolumeRetire, float32 *outVolumeRedepose) {
 			if (outVolumeRetire)
 				*outVolumeRetire = 0.f;
 			if (outVolumeRedepose)
@@ -328,11 +327,10 @@ namespace nkentseu {
 			return NkSandStatus::NK_SandStatus_OK;
 		}
 
-		NkSandStatus NkSablePassageRoue(NkTerrainSand &field, const NkTerrainSandParams &p,
-										 float32 ax, float32 az, float32 bx, float32 bz,
-										 float32 halfWidth, float32 contactLength, float32 masseKg,
-										 float32 *outEnfoncement, float32 *outVolumeRetire,
-										 float32 *outVolumeRedepose) {
+		NkSandStatus NkSablePassageRoue(NkTerrainSand &field, const NkTerrainSandParams &p, float32 ax, float32 az,
+										float32 bx, float32 bz, float32 halfWidth, float32 contactLength,
+										float32 masseKg, float32 *outEnfoncement, float32 *outVolumeRetire,
+										float32 *outVolumeRedepose) {
 			if (outEnfoncement)
 				*outEnfoncement = 0.f;
 			if (halfWidth <= 0.f || contactLength <= 0.f)
@@ -344,8 +342,7 @@ namespace nkentseu {
 			const float32 d = NkSableEnfoncement(p, masseKg, aireContact);
 			if (outEnfoncement)
 				*outEnfoncement = d;
-			return NkSandCapsuleFootprint(field, p, ax, az, bx, bz, halfWidth, d, outVolumeRetire,
-										   outVolumeRedepose);
+			return NkSandCapsuleFootprint(field, p, ax, az, bx, bz, halfWidth, d, outVolumeRetire, outVolumeRedepose);
 		}
 
 		// ─────────────────────────────────────────────────────────────────────
@@ -463,8 +460,7 @@ namespace nkentseu {
 							const float32 a = dh < 0.f ? -dh : dh;
 							if (a <= dhMax)
 								continue;
-							const float32 def = field.deformabilite[k2] < defK ? field.deformabilite[k2]
-																			  : defK;
+							const float32 def = field.deformabilite[k2] < defK ? field.deformabilite[k2] : defK;
 							if (def <= 0.f)
 								continue; // la roche ne coule pas
 							const float32 transfert = (a - dhMax) * fac * def;
@@ -505,8 +501,7 @@ namespace nkentseu {
 			return iterations;
 		}
 
-		NkSandStatus NkSandPlaceCone(NkTerrainSand &field, float32 cx, float32 cz, float32 radius,
-									   float32 height) {
+		NkSandStatus NkSandPlaceCone(NkTerrainSand &field, float32 cx, float32 cz, float32 radius, float32 height) {
 			if (!field.Valid())
 				return NkSandStatus::NK_SandStatus_Invalid_Field;
 			if (radius <= 0.f)
@@ -537,8 +532,7 @@ namespace nkentseu {
 		//  RENDRE VISIBLE
 		// ─────────────────────────────────────────────────────────────────────
 
-		NkSandStatus NkSandWriteVertices(const NkTerrainSand &field, NkVertex3D *sommets,
-										   uint32 nbSommets) {
+		NkSandStatus NkSandWriteVertices(const NkTerrainSand &field, NkVertex3D *sommets, uint32 nbSommets) {
 			if (!field.Valid())
 				return NkSandStatus::NK_SandStatus_Invalid_Field;
 			if (sommets == nullptr || nbSommets != field.Size())

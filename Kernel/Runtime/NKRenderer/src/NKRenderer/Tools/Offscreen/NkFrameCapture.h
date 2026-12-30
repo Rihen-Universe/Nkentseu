@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKFRAMECAPTURE_H__
+#define __NKENTSEU_NKRENDERER_NKFRAMECAPTURE_H__
 /**
  * @file NkFrameCapture.h
  * @brief La capture d'images asynchrone, sans attente du GPU, pour l'enregistrement vidéo, les cinématiques et
@@ -105,3 +110,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKFRAMECAPTURE_H__

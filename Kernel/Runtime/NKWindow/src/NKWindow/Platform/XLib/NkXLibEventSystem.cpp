@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkXLibEventSystem.cpp
 // Implementation XLib des methodes platform-specifiques de NkEventSystem.
@@ -206,6 +208,7 @@ namespace nkentseu {
 								NkEventSystem *es;
 								NkWindowId id;
 						} target{this, winId};
+
 						(void)xlibinput::NkXsText(
 							window ? window->mData.mXic : nullptr, &xev.xkey,
 							[](void *ctx, unsigned int cp) {
@@ -245,7 +248,8 @@ namespace nkentseu {
 								NkMouseButtonPressEvent e(NkMouseButton::NK_MouseButton_Middle, x, y, sx, sy, 1, mods);
 								Enqueue(e, winId);
 							} else {
-								NkMouseButtonReleaseEvent e(NkMouseButton::NK_MouseButton_Middle, x, y, sx, sy, 1, mods);
+								NkMouseButtonReleaseEvent e(NkMouseButton::NK_MouseButton_Middle, x, y, sx, sy, 1,
+															mods);
 								Enqueue(e, winId);
 							}
 							break;
@@ -430,8 +434,8 @@ namespace nkentseu {
 				case SelectionRequest: {
 					const NkString &t = NkXLibTextOwned();
 					(void)xlibpp::NkPpReply(xev.xselectionrequest.display, xev.xselectionrequest,
-											   NkXLibPpAtoms(xev.xselectionrequest.display), t.CStr(),
-											   static_cast<unsigned long>(t.Length()));
+											NkXLibPpAtoms(xev.xselectionrequest.display), t.CStr(),
+											static_cast<unsigned long>(t.Length()));
 					break;
 				}
 				case SelectionClear:

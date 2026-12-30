@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKVULKANCOMMANDBUFFER_H__
+#define __NKENTSEU_NKRHI_NKVULKANCOMMANDBUFFER_H__
 // =============================================================================
 // NkVulkanCommandBuffer.h — Command Buffer Vulkan
 // Enregistre directement dans un VkCommandBuffer natif.
@@ -129,8 +134,8 @@ namespace nkentseu {
 			bool mRecording = false;
 			VkPipelineLayout mBoundLayout = VK_NULL_HANDLE;
 			bool mIsCompute = false;
-			uint32 mPassSamples = 1;	  // (12/11) MSAA : les echantillons de la passe courante
-			// (02/12/2026, trr23) les liaisons orphelines refusees (NkOrphanBindings.h) : un bit par indice de jeu
+			uint32 mPassSamples = 1; // (12/11) MSAA : les echantillons de la passe courante
+			// (02/12/2026) les liaisons orphelines refusees (NkOrphanBindings.h) : un bit par indice de jeu
 			// refuse, et la passe refusee ; tant qu'ils tiennent, les traces et les envois de calcul sont sautes.
 			uint32 mRejectedSets = 0;
 			bool mPassRejected = false;
@@ -142,3 +147,5 @@ namespace nkentseu {
 
 } // namespace nkentseu
 #endif // NK_RHI_VK_ENABLED
+
+#endif // __NKENTSEU_NKRHI_NKVULKANCOMMANDBUFFER_H__

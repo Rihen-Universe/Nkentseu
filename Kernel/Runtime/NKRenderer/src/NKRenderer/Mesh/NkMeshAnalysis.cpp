@@ -1,7 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NkMeshAnalysis.cpp
 // @Brief   Lecture structurelle d'un maillage. Voir l'en-tete pour le pourquoi.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -19,9 +22,9 @@ namespace nkentseu {
 			// axe, ce qui borne la grille a 2^21 cellules par axe — largement au-dela
 			// de tout maillage editable.
 			inline uint64 CellKey(int64 x, int64 y, int64 z) {
-				return ((uint64)(x & 0x1FFFFF)) | (((uint64)(y & 0x1FFFFF)) << 21) |
-					   (((uint64)(z & 0x1FFFFF)) << 42);
+				return ((uint64)(x & 0x1FFFFF)) | (((uint64)(y & 0x1FFFFF)) << 21) | (((uint64)(z & 0x1FFFFF)) << 42);
 			}
+
 			inline int64 Quant(float32 v, float32 inv) {
 				return (int64)(v * inv + (v >= 0.f ? 0.5f : -0.5f));
 			}
@@ -44,7 +47,10 @@ namespace nkentseu {
 
 			NkVector<uint32> canon;
 			m.BuildVertexMerge(canon);
-			auto CN = [&](uint32 v) { return (v < (uint32)canon.Size()) ? canon[v] : v; };
+			auto CN = [&](uint32 v) {
+				// Indice canonique du sommet.
+				return (v < (uint32)canon.Size()) ? canon[v] : v;
+			};
 
 			// ── Boite englobante et aire, sur les faces VIVANTES ──────────────
 			st.bboxMin = st.bboxMax = m.verts[0].pos;

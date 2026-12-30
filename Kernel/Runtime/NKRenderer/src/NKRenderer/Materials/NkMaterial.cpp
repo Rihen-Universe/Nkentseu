@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkMaterial.cpp  — NKRenderer v4.0
 // =============================================================================
@@ -239,54 +241,70 @@ namespace nkentseu {
 			static const NkPBRParams d;
 			return d;
 		}
+
 		const NkPBRParams &NkMaterial::PBRRead() const {
 			return mInstance ? mInstance->GetPBR() : NkMatDefaults();
 		}
+
 		NkVec3f NkMaterial::GetAlbedo() const {
 			const NkVec4f a = PBRRead().albedo;
 			return {a.x, a.y, a.z};
 		}
+
 		float32 NkMaterial::GetAlbedoAlpha() const {
 			return PBRRead().albedo.w;
 		}
+
 		float32 NkMaterial::GetMetallic() const {
 			return PBRRead().metallic;
 		}
+
 		float32 NkMaterial::GetRoughness() const {
 			return PBRRead().roughness;
 		}
+
 		float32 NkMaterial::GetAO() const {
 			return PBRRead().ao;
 		}
+
 		NkVec3f NkMaterial::GetEmissive() const {
 			const NkVec4f e = PBRRead().emissive;
 			return {e.x, e.y, e.z};
 		}
+
 		float32 NkMaterial::GetEmissiveStrength() const {
 			return PBRRead().emissiveStrength;
 		}
+
 		float32 NkMaterial::GetNormalStrength() const {
 			return PBRRead().normalStrength;
 		}
+
 		float32 NkMaterial::GetSubsurface() const {
 			return PBRRead().subsurface;
 		}
+
 		NkVec3f NkMaterial::GetSubsurfaceColor() const {
 			const NkVec4f c = PBRRead().subsurfaceColor;
 			return {c.x, c.y, c.z};
 		}
+
 		float32 NkMaterial::GetClearcoat() const {
 			return PBRRead().clearcoat;
 		}
+
 		float32 NkMaterial::GetClearcoatRoughness() const {
 			return PBRRead().clearcoatRough;
 		}
+
 		float32 NkMaterial::GetAnisotropy() const {
 			return PBRRead().anisotropy;
 		}
+
 		float32 NkMaterial::GetSheen() const {
 			return PBRRead().sheen;
 		}
+
 		float32 NkMaterial::GetReflFloorBlend() const {
 			return PBRRead().reflBlend;
 		}

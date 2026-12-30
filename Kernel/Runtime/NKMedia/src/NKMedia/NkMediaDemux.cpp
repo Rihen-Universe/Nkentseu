@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/NkMediaDemux.cpp — extraction des paquets audio (voir .h).
 // MP4 : tables stbl (stsz/stco/co64/stsc/stts + mdhd). WebM : SimpleBlock/Cluster.
@@ -14,9 +16,11 @@ namespace nkentseu {
 			bool Tag4(const uint8 *p, const char *t) {
 				return p[0] == (uint8)t[0] && p[1] == (uint8)t[1] && p[2] == (uint8)t[2] && p[3] == (uint8)t[3];
 			}
+
 			uint32 U32BE(const uint8 *p) {
 				return ((uint32)p[0] << 24) | ((uint32)p[1] << 16) | ((uint32)p[2] << 8) | (uint32)p[3];
 			}
+
 			uint64 U64BE(const uint8 *p) {
 				return ((uint64)U32BE(p) << 32) | (uint64)U32BE(p + 4);
 			}
@@ -402,6 +406,7 @@ namespace nkentseu {
 				value = v;
 				return len;
 			}
+
 			uint64 EbmlUint(const uint8 *p, usize len) {
 				uint64 v = 0;
 				for (usize i = 0; i < len && i < 8; ++i)
@@ -710,8 +715,8 @@ namespace nkentseu {
 			}
 		}
 
-		bool NkMediaDemux::ExtractAudioPacketsFile(const char *path, NkVector<nk_uint8> &outBytes,
-												   NkMediaInfo &outInfo, NkVector<NkMediaPacket> &out) {
+		bool NkMediaDemux::ExtractAudioPacketsFile(const char *path, NkVector<nk_uint8> &outBytes, NkMediaInfo &outInfo,
+												   NkVector<NkMediaPacket> &out) {
 			outBytes = NkFile::ReadAllBytes(path);
 			if (outBytes.Size() == 0)
 				return false;

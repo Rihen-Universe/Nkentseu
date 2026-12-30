@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkArFlow.cpp
 // =============================================================================
@@ -5,8 +6,9 @@
 //   Sélection de points saillants, appariement par vignette, puis ajustement
 //   d'une rotation de caméra sur les déplacements observés.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKXR/AR/NkArFlow.h"
@@ -338,8 +340,7 @@ namespace nkentseu {
 								bestDx = ox;
 								bestDy = oy;
 								hasBest = true;
-							}
-							else if (sad < secondSad && far) {
+							} else if (sad < secondSad && far) {
 								secondSad = sad;
 							}
 						}
@@ -381,8 +382,7 @@ namespace nkentseu {
 					// Pic mou : la vignette s'accorde presque aussi bien ailleurs.
 					// Elle ne sait pas où elle est allée — la laisser voter, c'est
 					// précisément ce qui produisait une fausse « rotation nulle ».
-					if (secondSad != 0xFFFFFFFFu &&
-						float32(bestSad) > mConfig.ambiguityRatio * float32(secondSad)) {
+					if (secondSad != 0xFFFFFFFFu && float32(bestSad) > mConfig.ambiguityRatio * float32(secondSad)) {
 						++result.ambiguous;
 						continue;
 					}
@@ -390,8 +390,8 @@ namespace nkentseu {
 					// Vote « rien n'a bougé » : on ne l'accepte que d'une vignette
 					// franchement texturée (voir minGradientForStillVote).
 					const int32 still = int32(mConfig.stillRadiusPixels);
-					const bool votesStill = (bestDx >= -still && bestDx <= still && bestDy >= -still &&
-											 bestDy <= still);
+					const bool votesStill =
+						(bestDx >= -still && bestDx <= still && bestDy >= -still && bestDy <= still);
 					if (votesStill && bestGradient < medianGrad) {
 						++result.ambiguous;
 						continue;
@@ -472,8 +472,7 @@ namespace nkentseu {
 			// sur celle dont ils sont agglutinés au même endroit. C'est la
 			// signature géométrique qui distingue « la caméra a tourné » de
 			// « quelque chose a bougé devant elle ».
-			const float32 imageDiag = math::NkSqrt(float32(width) * float32(width) +
-												   float32(height) * float32(height));
+			const float32 imageDiag = math::NkSqrt(float32(width) * float32(width) + float32(height) * float32(height));
 			float32 bestScore = -1.f;
 			float32 medU = 0.f;
 			float32 medV = 0.f;

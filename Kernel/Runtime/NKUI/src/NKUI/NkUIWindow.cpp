@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NkUIWindow.cpp
 // @Brief   Fenêtres flottantes NkUI — production-ready.
@@ -249,7 +252,8 @@ namespace nkentseu {
 
 				const float32 hitH =
 					ws->isCollapsed
-						? (HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Title_Bar) ? ws->size.y : titleBarHeight)
+						? (HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Title_Bar) ? ws->size.y
+																							  : titleBarHeight)
 						: ws->size.y;
 				const NkRect r = {ws->pos.x, ws->pos.y, ws->size.x, hitH};
 				if (NkRectContains(r, pos)) {
@@ -449,8 +453,9 @@ namespace nkentseu {
 			// Titre
 			if (ws.name[0]) {
 				const float32 btnW = m.titleBarHeight;
-				const float32 btnCount = (!HasFlag(ws.flags, NkUIWindowFlags::NK_UIWindowFlags_No_Close) ? 1.f : 0.f) +
-										 (!HasFlag(ws.flags, NkUIWindowFlags::NK_UIWindowFlags_No_Collapse) ? 1.f : 0.f);
+				const float32 btnCount =
+					(!HasFlag(ws.flags, NkUIWindowFlags::NK_UIWindowFlags_No_Close) ? 1.f : 0.f) +
+					(!HasFlag(ws.flags, NkUIWindowFlags::NK_UIWindowFlags_No_Collapse) ? 1.f : 0.f);
 				const float32 textMaxW = titleR.w - m.titleBarPadX * 2 - btnCount * btnW;
 				const float32 ty = BaselineY(titleR, font);
 				font.RenderText(dl, {titleR.x + m.titleBarPadX, ty}, ws.name, c.titleBarText, textMaxW, true);
@@ -672,8 +677,9 @@ namespace nkentseu {
 			}
 
 			const bool focused = (wm.activeId == ws->id);
-			const float32 titleH =
-				HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Title_Bar) ? 0.f : ctx.theme.metrics.titleBarHeight;
+			const float32 titleH = HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Title_Bar)
+									   ? 0.f
+									   : ctx.theme.metrics.titleBarHeight;
 			const float32 rx = ctx.theme.metrics.cornerRadius;
 
 			// Dessin du fond de fenêtre
@@ -798,10 +804,10 @@ namespace nkentseu {
 			}
 			dl.PopClipRect();
 
-			const float32 titleH =
-				ws->isDocked
-					? 0.f
-					: (HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Title_Bar) ? 0.f : ctx.theme.metrics.titleBarHeight);
+			const float32 titleH = ws->isDocked ? 0.f
+												: (HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Title_Bar)
+													   ? 0.f
+													   : ctx.theme.metrics.titleBarHeight);
 			const float32 fullViewW = ws->size.x;
 			const float32 fullViewH = ws->size.y - titleH;
 			const float32 sbW = ctx.theme.metrics.scrollbarWidth;

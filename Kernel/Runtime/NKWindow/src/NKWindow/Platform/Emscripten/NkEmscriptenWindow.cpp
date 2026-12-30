@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkEmscriptenWindow.cpp - NkWindow implementation for WASM/Emscripten
 // =============================================================================
@@ -11,7 +13,7 @@
 #include "NKWindow/Platform/Emscripten/NkEmscriptenCanvas.h"
 #include "NKWindow/Platform/Emscripten/NkEmscriptenDropTarget.h"
 #include "NKWindow/Core/NkWindow.h"
-#include "NKLogger/NkLog.h" // SetMousePositionClient DIT ses refus : jamais un repli muet
+#include "NKLogger/NkLog.h"				 // SetMousePositionClient DIT ses refus : jamais un repli muet
 #include "NKWindow/Core/NkWindowAudit.h" // refus NOMME (NK_WindowProp_Bg_Color)
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKEvent/NkEventSystem.h"
@@ -48,6 +50,7 @@ namespace nkentseu {
 	}
 
 	static NkVec2u QueryViewportFallback() {
+		// clang-format off
 		const int width = EM_ASM_INT({
 			var w = window.innerWidth || 0;
 			if (w <= 0 && document && document.documentElement) {
@@ -55,7 +58,9 @@ namespace nkentseu {
 			}
 			return w > 0 ? (w | 0) : 1;
 		});
+		// clang-format on
 
+		// clang-format off
 		const int height = EM_ASM_INT({
 			var h = window.innerHeight || 0;
 			if (h <= 0 && document && document.documentElement) {
@@ -63,6 +68,7 @@ namespace nkentseu {
 			}
 			return h > 0 ? (h | 0) : 1;
 		});
+		// clang-format on
 
 		return {
 			static_cast<uint32>(math::NkMax(1, width)),
@@ -105,13 +111,16 @@ namespace nkentseu {
 	}
 
 	static void SetDocumentTitle(const NkString &title) {
+		// clang-format off
 		EM_ASM({ document.title = UTF8ToString($0); }, title.CStr());
+		// clang-format on
 	}
 
 	static void ApplyDocumentIcon(const NkString &iconPath) {
 		if (iconPath.Empty()) {
 			return;
 		}
+		// clang-format off
 		EM_ASM(
 			{
 				var href = UTF8ToString($0);
@@ -131,10 +140,12 @@ namespace nkentseu {
 				link.href = href;
 			},
 			iconPath.CStr());
+		// clang-format on
 	}
 
 	static void ApplyCanvasTransparency(const char *selector, bool transparent) {
 		const char *canvasSelector = (selector && *selector) ? selector : "#canvas";
+		// clang-format off
 		EM_ASM(
 			{
 				var sel = UTF8ToString($0);
@@ -148,10 +159,12 @@ namespace nkentseu {
 				target.style.backgroundColor = $1 ? "transparent" : "";
 			},
 			canvasSelector, transparent ? 1 : 0);
+		// clang-format on
 	}
 
 	static void ApplyContextMenuPolicy(const char *selector, bool preventContextMenu) {
 		const char *canvasSelector = (selector && *selector) ? selector : "#canvas";
+		// clang-format off
 		EM_ASM(
 			{
 				var sel = UTF8ToString($0);
@@ -175,10 +188,12 @@ namespace nkentseu {
 				}
 			},
 			canvasSelector, preventContextMenu ? 1 : 0);
+		// clang-format on
 	}
 
 	static void InstallCanvasKeyboardFocus(const char *selector) {
 		const char *canvasSelector = (selector && *selector) ? selector : "#canvas";
+		// clang-format off
 		EM_ASM(
 			{
 				var sel = UTF8ToString($0);
@@ -218,10 +233,12 @@ namespace nkentseu {
 				setTimeout(target.__nkFocusHandler, 0);
 			},
 			canvasSelector);
+		// clang-format on
 	}
 
 	static void RemoveCanvasKeyboardFocus(const char *selector) {
 		const char *canvasSelector = (selector && *selector) ? selector : "#canvas";
+		// clang-format off
 		EM_ASM(
 			{
 				var sel = UTF8ToString($0);
@@ -238,9 +255,11 @@ namespace nkentseu {
 				target.removeEventListener('touchstart', target.__nkFocusHandler);
 			},
 			canvasSelector);
+		// clang-format on
 	}
 
 	static void ApplyScreenOrientation(NkScreenOrientation orientation) {
+		// clang-format off
 		EM_ASM(
 			{
 				var o = $0;
@@ -262,6 +281,7 @@ namespace nkentseu {
 				}
 			},
 			static_cast<int>(orientation));
+		// clang-format on
 	}
 
 	// =========================================================================
@@ -284,6 +304,7 @@ namespace nkentseu {
 		const char *canvasSelector = NormalizeCanvasSelector(data.mCanvasId);
 
 		// Appliquer la visibilité
+		// clang-format off
 		EM_ASM(
 			{
 				var sel = UTF8ToString($0);
@@ -296,6 +317,7 @@ namespace nkentseu {
 				target.style.display = $1 ? "" : "none";
 			},
 			canvasSelector, config.visible ? 1 : 0);
+		// clang-format on
 
 		// Appliquer le plein écran si nécessaire
 		if (data.mFullscreen != config.fullscreen) {
@@ -602,9 +624,13 @@ namespace nkentseu {
 
 	NkVec2u NkWindow::GetDisplaySize() const {
 		const int width =
+			// clang-format off
 			EM_ASM_INT({ return (window.screen && window.screen.width) ? (window.screen.width | 0) : 0; });
+		// clang-format on
 		const int height =
+			// clang-format off
 			EM_ASM_INT({ return (window.screen && window.screen.height) ? (window.screen.height | 0) : 0; });
+		// clang-format on
 
 		if (width > 0 && height > 0) {
 			return {static_cast<uint32>(width), static_cast<uint32>(height)};
@@ -701,15 +727,14 @@ namespace nkentseu {
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
 		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "Emscripten",
-							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
-							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
-							   "Posez `bgColor` dans NkWindowConfig avant Create()");
+						   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
+						   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
+						   "Posez `bgColor` dans NkWindowConfig avant Create()");
 	}
 
 	uint32 NkWindow::GetBackgroundColor() const {
 		return mConfig.bgColor;
 	}
-
 
 	void NkWindow::SetAlwaysOnTop(bool onTop) {
 		mConfig.alwaysOnTop = onTop;
@@ -775,6 +800,7 @@ namespace nkentseu {
 		mData.mVisible = visible;
 		mConfig.visible = visible;
 
+		// clang-format off
 		EM_ASM(
 			{
 				var sel = UTF8ToString($0);
@@ -788,6 +814,7 @@ namespace nkentseu {
 				target.style.display = $1 ? "" : "none";
 			},
 			NormalizeCanvasSelector(mData.mCanvasId), visible ? 1 : 0);
+		// clang-format on
 	}
 
 	void NkWindow::Minimize() {
@@ -898,6 +925,7 @@ namespace nkentseu {
 	}
 
 	void NkWindow::ShowMouse(bool show) {
+		// clang-format off
 		EM_ASM(
 			{
 				var sel = UTF8ToString($0);
@@ -911,6 +939,7 @@ namespace nkentseu {
 				target.style.cursor = $1 ? 'auto' : 'none';
 			},
 			NormalizeCanvasSelector(mData.mCanvasId), show ? 1 : 0);
+		// clang-format on
 	}
 
 	void NkWindow::CaptureMouse(bool capture) {

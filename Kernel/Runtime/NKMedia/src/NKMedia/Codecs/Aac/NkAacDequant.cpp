@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Aac/NkAacDequant.cpp — déquantification + scaling (ISO 14496-3).
 // =============================================================================
@@ -49,8 +51,8 @@ namespace nkentseu {
 				specOut[i] = 0.0f;
 
 			// 2-4) Déquant + scaling + désentrelacement (cf. quant_to_spec).
-			int32 kk = 0;			   // index linéaire dans le layout groupé
-			int32 gindex = 0;		   // base du groupe dans la sortie désentrelacée
+			int32 kk = 0;										   // index linéaire dans le layout groupé
+			int32 gindex = 0;									   // base du groupe dans la sortie désentrelacée
 			const int32 winInc = (int32)ics.swbOffset[ics.numSwb]; // longueur de fenêtre (1024/128)
 			for (int32 g = 0; g < ics.numWindowGroups; ++g) {
 				int32 j = 0;

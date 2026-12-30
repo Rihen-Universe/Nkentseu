@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/NkOpusDecoder.cpp
 // Dispatcher Opus : route TOC → CELT-only / SILK-only (+resample) / hybride.
@@ -56,9 +58,9 @@ namespace nkentseu {
 					continue;
 
 				if (op.mode == NkOpusMode::NK_OpusMode_Silk_Only) {
-					const int32 fs = (op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Nb) ? 8
+					const int32 fs = (op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Nb)	  ? 8
 									 : (op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Mb) ? 12
-																			   : 16;
+																							  : 16;
 					const int32 nb = (op.frameSizeMs <= 10.5f) ? 2 : 4;
 					const int32 nFramesPerPkt = (op.frameSizeMs <= 20.5f) ? 1 : (int32)(op.frameSizeMs / 20.0f + 0.5f);
 					// Le nombre de canaux INTERNE est celui du TOC de CE paquet (un flux
@@ -121,17 +123,18 @@ namespace nkentseu {
 					}
 				} else if (op.mode == NkOpusMode::NK_OpusMode_Celt_Only) {
 					// LM depuis la durée de trame : 2.5→0, 5→1, 10→2, 20→3 ms.
-					const int32 LM = (op.frameSizeMs <= 3.0f)	? 0
-									 : (op.frameSizeMs <= 6.0f)	? 1
+					const int32 LM = (op.frameSizeMs <= 3.0f)	 ? 0
+									 : (op.frameSizeMs <= 6.0f)	 ? 1
 									 : (op.frameSizeMs <= 11.0f) ? 2
 																 : 3;
 					// Dernière bande codée selon la bande passante du TOC (opus_decoder.c) :
 					// NB→13, WB→17, SWB→19, FB→21. (MB n'existe pas en CELT-only.)
-					const int32 celtEnd = (op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Nb)	 ? 13
+					const int32 celtEnd = (op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Nb) ? 13
 										  : (op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Mb ||
-											 op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Wb) ? 17
+											 op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Wb)
+											  ? 17
 										  : (op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Swb) ? 19
-																					  : 21;
+																									: 21;
 					float32 pcmF[960 * 2];
 					NkCeltDecoder::NkFrameFlags flags;
 					if (mCelt.DecodeFrame(fd, fl, LM, pcmF, &flags, celtEnd)) {

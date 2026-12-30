@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkXrSpace.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -25,8 +26,9 @@
 //     dans les signatures publiques hautes) pour que l'étage 2 puisse y
 //     accrocher le handle runtime sans changer les appelants.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -42,15 +44,15 @@ namespace nkentseu {
 
 		/**
 		 * @class NkXrSpace
-		 * @brief Un espace de référence XR : le contrat sur l'origine dans lequel les poses sont exprimées (VIEW, LOCAL ou STAGE).
+		 * @brief Un espace de référence XR : le contrat sur l'origine dans lequel les poses sont exprimées (VIEW, LOCAL
+		 * ou STAGE).
 		 * @note Le détail : Docs/reference/fr/NKXR/NkXrSpace.md
 		 * @ingroup NKXR
 		 */
 		class NkXrSpace {
 			public:
 				/** @brief Construit l'espace d'un type donné (VIEW, LOCAL ou STAGE). */
-				explicit NkXrSpace(NkXrSpaceType type) noexcept
-					: mType(type) {
+				explicit NkXrSpace(NkXrSpaceType type) noexcept : mType(type) {
 				}
 
 				/**

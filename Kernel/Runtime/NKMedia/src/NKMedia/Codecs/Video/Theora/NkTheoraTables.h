@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine
 // =============================================================================
@@ -13,6 +16,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKMEDIA_NKTHEORATABLES_H__
+#define __NKENTSEU_NKMEDIA_NKTHEORATABLES_H__
+
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {
@@ -24,14 +30,9 @@ namespace nkentseu {
 			// donne la position correspondante en ordre ZIG-ZAG. Utilisé par la
 			// déquantification (§7.9.2) : DQC[ci] = COEFFS[NAT_TO_ZZ[ci]] * QMAT[ci].
 			static const uint8 kNatToZz[64] = {
-				0,	1,	5,	6,	14, 15, 27, 28,
-				2,	4,	7,	13, 16, 26, 29, 42,
-				3,	8,	12, 17, 25, 30, 41, 43,
-				9,	11, 18, 24, 31, 40, 44, 53,
-				10, 19, 23, 32, 39, 45, 52, 54,
-				20, 22, 33, 38, 46, 51, 55, 60,
-				21, 34, 37, 47, 50, 56, 59, 61,
-				35, 36, 48, 49, 57, 58, 62, 63,
+				0,	1,	5,	6,	14, 15, 27, 28, 2,	4,	7,	13, 16, 26, 29, 42, 3,	8,	12, 17, 25, 30,
+				41, 43, 9,	11, 18, 24, 31, 40, 44, 53, 10, 19, 23, 32, 39, 45, 52, 54, 20, 22, 33, 38,
+				46, 51, 55, 60, 21, 34, 37, 47, 50, 56, 59, 61, 35, 36, 48, 49, 57, 58, 62, 63,
 			};
 
 			// --- Figure 2.4 : courbe de Hilbert des blocs dans un super bloc ----------
@@ -99,24 +100,25 @@ namespace nkentseu {
 					int32 w[4];
 					int32 pdiv;
 			};
+
 			// Masque = P0 + 2*P1 + 4*P2 + 8*P3 (P0=L,P1=DL,P2=D,P3=DR).
 			static const DcWeights kDcPredWeights[16] = {
-				{{0, 0, 0, 0}, 1},		 // 0000 (inutilisé)
-				{{1, 0, 0, 0}, 1},		 // 0001 L
-				{{0, 1, 0, 0}, 1},		 // 0010 DL
-				{{1, 0, 0, 0}, 1},		 // 0011 L+DL
-				{{0, 0, 1, 0}, 1},		 // 0100 D
-				{{1, 0, 1, 0}, 2},		 // 0101 L+D
-				{{0, 0, 1, 0}, 1},		 // 0110 DL+D
-				{{29, -26, 29, 0}, 32},	 // 0111 L+DL+D
-				{{0, 0, 0, 1}, 1},		 // 1000 DR
-				{{75, 0, 0, 53}, 128},	 // 1001 L+DR
-				{{0, 1, 0, 1}, 2},		 // 1010 DL+DR
-				{{75, 0, 0, 53}, 128},	 // 1011 L+DL+DR
-				{{0, 0, 1, 0}, 1},		 // 1100 D+DR
-				{{75, 0, 0, 53}, 128},	 // 1101 L+D+DR
-				{{0, 3, 10, 3}, 16},	 // 1110 DL+D+DR
-				{{29, -26, 29, 0}, 32},	 // 1111 L+DL+D+DR
+				{{0, 0, 0, 0}, 1},		// 0000 (inutilisé)
+				{{1, 0, 0, 0}, 1},		// 0001 L
+				{{0, 1, 0, 0}, 1},		// 0010 DL
+				{{1, 0, 0, 0}, 1},		// 0011 L+DL
+				{{0, 0, 1, 0}, 1},		// 0100 D
+				{{1, 0, 1, 0}, 2},		// 0101 L+D
+				{{0, 0, 1, 0}, 1},		// 0110 DL+D
+				{{29, -26, 29, 0}, 32}, // 0111 L+DL+D
+				{{0, 0, 0, 1}, 1},		// 1000 DR
+				{{75, 0, 0, 53}, 128},	// 1001 L+DR
+				{{0, 1, 0, 1}, 2},		// 1010 DL+DR
+				{{75, 0, 0, 53}, 128},	// 1011 L+DL+DR
+				{{0, 0, 1, 0}, 1},		// 1100 D+DR
+				{{75, 0, 0, 53}, 128},	// 1101 L+D+DR
+				{{0, 3, 10, 3}, 16},	// 1110 DL+D+DR
+				{{29, -26, 29, 0}, 32}, // 1111 L+DL+D+DR
 			};
 
 			// --- Table 7.42 : groupe de table de Huffman selon l'index de token ti ----
@@ -141,3 +143,5 @@ namespace nkentseu {
 		} // namespace theora
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKTHEORATABLES_H__

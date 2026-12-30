@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkCreatureVolumes.cpp — les muscles M1 posés sur la peau G2a (voir l'en-tête)
 // =============================================================================
@@ -19,28 +21,36 @@ namespace nkentseu {
 				v.z = z;
 				return v;
 			}
+
 			NkVec3f Plus(const NkVec3f &a, const NkVec3f &b) {
 				return V3(a.x + b.x, a.y + b.y, a.z + b.z);
 			}
+
 			NkVec3f Moins(const NkVec3f &a, const NkVec3f &b) {
 				return V3(a.x - b.x, a.y - b.y, a.z - b.z);
 			}
+
 			NkVec3f Times(const NkVec3f &a, float32 k) {
 				return V3(a.x * k, a.y * k, a.z * k);
 			}
+
 			float32 Scal(const NkVec3f &a, const NkVec3f &b) {
 				return a.x * b.x + a.y * b.y + a.z * b.z;
 			}
+
 			NkVec3f Vect(const NkVec3f &a, const NkVec3f &b) {
 				return V3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
 			}
+
 			float32 Norme(const NkVec3f &a) {
 				return math::NkSqrt(Scal(a, a));
 			}
+
 			NkVec3f Unitaire(const NkVec3f &a) {
 				const float32 n = Norme(a);
 				return n > 1e-20f ? Times(a, 1.f / n) : V3(0.f, 0.f, 0.f);
 			}
+
 			float32 Abs(float32 x) {
 				return x < 0.f ? -x : x;
 			}
@@ -54,8 +64,8 @@ namespace nkentseu {
 			 *        le rayon de sa section au point le plus proche) ; `radiale` recoit la
 			 *        direction unitaire depuis l'axe (nulle si p est sur l'axe).
 			 */
-			float32 DistanceCapsule(const NkR32Document &doc, const NkVector<NkR32Frame> &reps, uint32 b, const NkVec3f &p,
-									NkVec3f *radiale) {
+			float32 DistanceCapsule(const NkR32Document &doc, const NkVector<NkR32Frame> &reps, uint32 b,
+									const NkVec3f &p, NkVec3f *radiale) {
 				const NkR32Frame &ro = reps[b];
 				const NkVec3f axe = Unitaire(ro.axe);
 				float32 ax = Scal(Moins(p, ro.root), axe);
@@ -75,7 +85,8 @@ namespace nkentseu {
 			 * (lot 9) Le rayon de la section de l'os b au point de son axe le plus proche de p
 			 * (le meme point que DistanceCapsule).
 			 */
-			float32 CapsuleRadius(const NkR32Document &doc, const NkVector<NkR32Frame> &reps, uint32 b, const NkVec3f &p) {
+			float32 CapsuleRadius(const NkR32Document &doc, const NkVector<NkR32Frame> &reps, uint32 b,
+								  const NkVec3f &p) {
 				const NkR32Frame &ro = reps[b];
 				const NkVec3f axe = Unitaire(ro.axe);
 				float32 ax = Scal(Moins(p, ro.root), axe);
@@ -138,11 +149,12 @@ namespace nkentseu {
 				return (uint32)(e[0] - '0');
 			}
 
-			bool SameName(const char *a, const char *b);  // plus bas : deux noms d'os egaux
+			bool SameName(const char *a, const char *b); // plus bas : deux noms d'os egaux
 
 			// (lot 13) Le marquage des sommets qui suivent la normale de la peau (voir
 			// DirectionPeau) : 1 si le sommet est concerne par le mode.
-			void MarquerDirectionPeau(const NkR32Document &doc, const NkR32Skin &peau, uint32 mode, NkVector<uint8> &mark) {
+			void MarquerDirectionPeau(const NkR32Document &doc, const NkR32Skin &peau, uint32 mode,
+									  NkVector<uint8> &mark) {
 				const uint32 nv = peau.maillage.VertCount();
 				const uint32 nOs = (uint32)doc.os.Size();
 				mark.Resize(nv);
@@ -166,7 +178,7 @@ namespace nkentseu {
 					const NkR32VertexAddress &a = peau.sommets[v];
 					const bool jonction = a.lieu == NkR32Place::NK_R32Place_Far_End && a.os < nOs && nEnf[a.os] >= 2u;
 					const bool nearChild = a.lieu == NkR32Place::NK_R32Place_Tube && a.os < nOs && parent[a.os] >= 0 &&
-											  nEnf[(uint32)parent[a.os]] >= 2u && a.ring <= 1;
+										   nEnf[(uint32)parent[a.os]] >= 2u && a.ring <= 1;
 					uint8 x = 0u;
 					if (mode == 2u) {
 						x = 1u;
@@ -192,7 +204,8 @@ namespace nkentseu {
 			 * leurs voisins (Jacobi amorti, 200 passes, deterministe) ; les autres sommets
 			 * sont le bord fixe. Un deplacement nul partout reste nul au bit pres.
 			 */
-			void LisserDeplacementsJonction(const NkR32Document &doc, const NkR32Skin &peau, NkVector<NkVec3f> &targets) {
+			void LisserDeplacementsJonction(const NkR32Document &doc, const NkR32Skin &peau,
+											NkVector<NkVec3f> &targets) {
 				const NkEditMesh &m = peau.maillage;
 				const uint32 nv = m.VertCount();
 				const uint32 nOs = (uint32)doc.os.Size();
@@ -287,9 +300,9 @@ namespace nkentseu {
 			/** @brief Un volume résolu : son repère monde et ses demi-axes en unités monde. */
 			struct Ellipsoid {
 					NkVec3f centre;
-					NkVec3f u0;  ///< le long de l'os
-					NkVec3f u1;  ///< vers l'avant
-					NkVec3f u2;  ///< en travers
+					NkVec3f u0; ///< le long de l'os
+					NkVec3f u1; ///< vers l'avant
+					NkVec3f u2; ///< en travers
 					float32 a0 = 1.f;
 					float32 a1 = 1.f;
 					float32 a2 = 1.f;
@@ -297,7 +310,7 @@ namespace nkentseu {
 			};
 
 			bool Solve(const NkR32Document &doc, const NkVector<NkR32Frame> &reps, const NkCreatureVolume &v,
-						  Ellipsoid &e, float32 &r, char *pourquoi, uint32 cap) {
+					   Ellipsoid &e, float32 &r, char *pourquoi, uint32 cap) {
 				const int32 i = doc.Find(v.os);
 				if (i < 0) {
 					Refusal(pourquoi, cap, "volume : l'os `", v.os, "` n'existe pas");
@@ -454,7 +467,7 @@ namespace nkentseu {
 			// (lot 9) la largeur du fondu de la direction (voir plus bas) ; 0 = l'union dure.
 			const float32 fLisse = SmoothNormalWidth(0.f);
 			if (mute == 1u || number == 0u) {
-				return true;  // contre-epreuve 1 : le volume est ignore
+				return true; // contre-epreuve 1 : le volume est ignore
 			}
 			NkEditMesh &m = peau.maillage;
 			const uint32 nv = m.VertCount();
@@ -578,15 +591,16 @@ namespace nkentseu {
 						}
 						const float32 h = 1e-4f * es[i].a1;
 						const NkVec3f q = targets[v];
-						const NkVec3f grad = Unitaire(V3(Distance(es[i], Plus(q, V3(h, 0.f, 0.f))) - Distance(es[i], Moins(q, V3(h, 0.f, 0.f))),
-														 Distance(es[i], Plus(q, V3(0.f, h, 0.f))) - Distance(es[i], Moins(q, V3(0.f, h, 0.f))),
-														 Distance(es[i], Plus(q, V3(0.f, 0.f, h))) - Distance(es[i], Moins(q, V3(0.f, 0.f, h)))));
+						const NkVec3f grad = Unitaire(
+							V3(Distance(es[i], Plus(q, V3(h, 0.f, 0.f))) - Distance(es[i], Moins(q, V3(h, 0.f, 0.f))),
+							   Distance(es[i], Plus(q, V3(0.f, h, 0.f))) - Distance(es[i], Moins(q, V3(0.f, h, 0.f))),
+							   Distance(es[i], Plus(q, V3(0.f, 0.f, h))) - Distance(es[i], Moins(q, V3(0.f, 0.f, h)))));
 						targets[v] = Moins(q, Times(grad, g));
 					}
 					continue;
 				}
 				if (Field(es, p, n, 0.f) >= 0.f) {
-					continue;  // hors de portee de tout volume : le sommet ne bouge pas
+					continue; // hors de portee de tout volume : le sommet ne bouge pas
 				}
 				// Le champ est <= 0 en t = 0 ; on cherche une borne ou il est > 0, puis on
 				// coupe en deux (40 pas, deterministe, sans derivee).

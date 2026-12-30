@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkWESystem.cpp â€” cycle de vie global + registre des fenÃªtres
 // =============================================================================
@@ -141,9 +143,11 @@ namespace nkentseu {
 		NkActionManager &actions = mEventSystem.GetActionManager();
 
 		mEventSystem.AddEventCallback<NkKeyPressEvent>([&actions](NkKeyPressEvent *e) {
+			// Touche enfoncée : l'action s'arme.
 			actions.TriggerAction(NkInputCode::Key(e->GetKey()), true);
 		});
 		mEventSystem.AddEventCallback<NkKeyReleaseEvent>([&actions](NkKeyReleaseEvent *e) {
+			// Touche relâchée : l'action se désarme.
 			actions.TriggerAction(NkInputCode::Key(e->GetKey()), false);
 		});
 		mEventSystem.AddEventCallback<NkMouseButtonPressEvent>([&actions](NkMouseButtonPressEvent *e) {

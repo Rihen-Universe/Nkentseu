@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKRENDERER_NKRENDERERRESOURCEPATH_H__
+#define __NKENTSEU_NKRENDERER_NKRENDERERRESOURCEPATH_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkRendererResourcePath.h
  * @brief Trouve le dossier Resources/NKRenderer quel que soit le dossier de lancement : le chemin relatif d'abord,
@@ -84,3 +89,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKRENDERERRESOURCEPATH_H__

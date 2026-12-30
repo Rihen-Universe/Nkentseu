@@ -1,7 +1,12 @@
 #pragma once
 
+#ifndef __NKENTSEU_NKWINDOW_NKCRASH_H__
+#define __NKENTSEU_NKWINDOW_NKCRASH_H__
+
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkCrash.h
 // -----------------------------------------------------------------------------
 // PREVENIR LA PERSONNE QUAND L'APPLICATION PLANTE (08/12/2026 : l'utilisateur doit etre signale
@@ -29,7 +34,8 @@
  * @brief Prévenir la personne quand l'application plante : compagnon de surveillance, rapport et fenêtre d'alerte.
  * @ingroup NKWindow
  * @note Explication détaillée : Docs/reference/fr/NKWindow/NkCrash.md.
- * @note Le compagnon est le même exécutable lancé avec --nk-vigie ; il lit le code de sortie et la pile de l'extérieur. Rien ne part par le réseau, aucun vidage mémoire.
+ * @note Le compagnon est le même exécutable lancé avec --nk-vigie ; il lit le code de sortie et la pile de l'extérieur.
+ * Rien ne part par le réseau, aucun vidage mémoire.
  */
 
 namespace nkentseu {
@@ -39,19 +45,20 @@ namespace nkentseu {
 	/**
 	 * @struct NkCrashShared
 	 * @brief Section partagée entre l'application et son compagnon de surveillance : code, contexte et état de l'arrêt.
-	 * @note Interne : seuls NkCrash*.cpp la lisent. Types de base seulement (long est le LONG de Windows, unsigned long long son ULONGLONG).
+	 * @note Interne : seuls NkCrash*.cpp la lisent. Types de base seulement (long est le LONG de Windows, unsigned long
+	 * long son ULONGLONG).
 	 * @ingroup NKWindow
 	 */
 	struct NkCrashShared {
 			unsigned int magic;
 			unsigned int pid;
-			volatile long request; // 1 : le processus malade a depose code et contexte
-			volatile long closing; // 1 : l'application s'arrete deja
+			volatile long request;	  // 1 : le processus malade a depose code et contexte
+			volatile long closing;	  // 1 : l'application s'arrete deja
 			volatile long sessionEnd; // 1 : le systeme met fin a la session
-			volatile long trial; // 1 : lance avec --essai-plantage (le filtre termine lui-meme le processus)
+			volatile long trial;	  // 1 : lance avec --essai-plantage (le filtre termine lui-meme le processus)
 			unsigned int code;
 			unsigned int thread;
-			unsigned long long context; // adresse d'un CONTEXT dans le processus malade
+			unsigned long long context;	  // adresse d'un CONTEXT dans le processus malade
 			unsigned long long exception; // adresse d'un EXCEPTION_RECORD
 			unsigned int durationActivateUs;
 			volatile long notesN;
@@ -73,8 +80,11 @@ namespace nkentseu {
 
 	/**
 	 * @class NkCrash
-	 * @brief Prévient la personne quand l'application plante : un compagnon lancé d'avance lit la fin du processus, écrit un rapport puis ouvre une fenêtre d'alerte.
-	 * @note Réglages par variables d'environnement : NK_SANS_VIGIE=1 (rien du tout), NK_PLANTAGES_DOSSIER (remplace le dossier des rapports et autorise --essai-plantage=...), NK_FENETRE_CACHEE=1 (sans NK_PLANTAGES_DOSSIER, Enable ne fait rien ; avec, aucune fenêtre).
+	 * @brief Prévient la personne quand l'application plante : un compagnon lancé d'avance lit la fin du processus,
+	 * écrit un rapport puis ouvre une fenêtre d'alerte.
+	 * @note Réglages par variables d'environnement : NK_SANS_VIGIE=1 (rien du tout), NK_PLANTAGES_DOSSIER (remplace le
+	 * dossier des rapports et autorise --essai-plantage=...), NK_FENETRE_CACHEE=1 (sans NK_PLANTAGES_DOSSIER, Enable ne
+	 * fait rien ; avec, aucune fenêtre).
 	 * @note Hors Windows : des replis vides.
 	 * @ingroup NKWindow
 	 */
@@ -82,8 +92,10 @@ namespace nkentseu {
 		public:
 			/**
 			 * @fn IsCompanion
-			 * @brief Dit si ce processus est le compagnon (argument --nk-vigie) ; à appeler au tout début du point d'entrée.
-			 * @param code Reçoit le code de sortie à rendre quand le processus est le compagnon (qui a alors tout fait).
+			 * @brief Dit si ce processus est le compagnon (argument --nk-vigie) ; à appeler au tout début du point
+			 * d'entrée.
+			 * @param code Reçoit le code de sortie à rendre quand le processus est le compagnon (qui a alors tout
+			 * fait).
 			 * @return true si ce processus est le compagnon.
 			 */
 			static bool IsCompanion(int *code);
@@ -93,15 +105,19 @@ namespace nkentseu {
 			 * @brief Lance le compagnon et installe la capture des plantages.
 			 * @param name Nom de l'application, écrit dans le rapport.
 			 * @param version Version de l'application, écrite dans le rapport.
-			 * @param sentence Dernière phrase de la fenêtre d'alerte, propre à l'application (255 caractères au plus) ; nullptr : phrase générale.
-			 * @note Sans effet si NK_SANS_VIGIE=1, sous débogueur, ou en mode caché sans NK_PLANTAGES_DOSSIER. Lit aussi --essai-plantage=nul|pile|tas|abort|fil|fastfail (essais), seulement si NK_PLANTAGES_DOSSIER est posée.
+			 * @param sentence Dernière phrase de la fenêtre d'alerte, propre à l'application (255 caractères au plus) ;
+			 * nullptr : phrase générale.
+			 * @note Sans effet si NK_SANS_VIGIE=1, sous débogueur, ou en mode caché sans NK_PLANTAGES_DOSSIER. Lit
+			 * aussi --essai-plantage=nul|pile|tas|abort|fil|fastfail (essais), seulement si NK_PLANTAGES_DOSSIER est
+			 * posée.
 			 * @note Le noyau ne connaît le nom d'aucune application.
 			 */
 			static void Enable(const char *name, const char *version, const wchar_t *sentence = nullptr);
 
 			/**
 			 * @fn SetRelaunch
-			 * @brief Fixe les arguments (après le chemin de l'exécutable) avec lesquels le bouton Rouvrir relance l'application.
+			 * @brief Fixe les arguments (après le chemin de l'exécutable) avec lesquels le bouton Rouvrir relance
+			 * l'application.
 			 * @param args Arguments de relance ; à défaut, les arguments d'origine moins --essai-plantage.
 			 */
 			static void SetRelaunch(const char *args);
@@ -115,7 +131,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn ClosingInProgress
-			 * @brief Signale que l'application commence à s'arrêter : un plantage ensuite donne un rapport, sans fenêtre.
+			 * @brief Signale que l'application commence à s'arrêter : un plantage ensuite donne un rapport, sans
+			 * fenêtre.
 			 */
 			static void ClosingInProgress();
 
@@ -127,3 +144,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKCRASH_H__

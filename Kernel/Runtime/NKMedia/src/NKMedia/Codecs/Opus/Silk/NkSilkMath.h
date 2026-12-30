@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -13,6 +16,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKSILKMATH_H__
+#define __NKENTSEU_NKMEDIA_NKSILKMATH_H__
 
 #include "NKCore/NkTypes.h"
 
@@ -41,6 +47,7 @@ namespace nkentseu {
 				static inline int32 LSHIFT(int32 a, int32 s) {
 					return (int32)((uint32)a << s);
 				}
+
 				/**
 				 * @fn RSHIFT
 				 * @brief Décalage arithmétique à droite (silk_RSHIFT).
@@ -51,6 +58,7 @@ namespace nkentseu {
 				static inline int32 RSHIFT(int32 a, int32 s) {
 					return a >> s;
 				}
+
 				/**
 				 * @fn ADD_RSHIFT32
 				 * @brief silk_ADD_RSHIFT32 : a + (b >> s).
@@ -62,6 +70,7 @@ namespace nkentseu {
 				static inline int32 ADD_RSHIFT32(int32 a, int32 b, int32 s) {
 					return a + (b >> s);
 				}
+
 				/**
 				 * @fn MUL
 				 * @brief Produit 32 bits (silk_MUL).
@@ -72,6 +81,7 @@ namespace nkentseu {
 				static inline int32 MUL(int32 a, int32 b) {
 					return a * b;
 				}
+
 				// silk_SMULWB : a (32b) × 16 bits bas de b, résultat >>16.
 				/**
 				 * @fn SMULWB
@@ -83,6 +93,7 @@ namespace nkentseu {
 				static inline int32 SMULWB(int32 a, int32 b) {
 					return (int32)(((int64)a * (int16)b) >> 16);
 				}
+
 				/**
 				 * @fn SMLAWB
 				 * @brief silk_SMLAWB : a + SMULWB(b, c).
@@ -94,6 +105,7 @@ namespace nkentseu {
 				static inline int32 SMLAWB(int32 a, int32 b, int32 c) {
 					return a + SMULWB(b, c);
 				}
+
 				// silk_SMULBB : 16 bits × 16 bits → 32.
 				/**
 				 * @fn SMULBB
@@ -105,6 +117,7 @@ namespace nkentseu {
 				static inline int32 SMULBB(int32 a, int32 b) {
 					return (int32)((int16)a) * (int32)((int16)b);
 				}
+
 				/**
 				 * @fn MLA
 				 * @brief silk_MLA : a + b x c.
@@ -116,6 +129,7 @@ namespace nkentseu {
 				static inline int32 MLA(int32 a, int32 b, int32 c) {
 					return a + b * c;
 				}
+
 				/**
 				 * @fn maxInt
 				 * @brief Le plus grand de deux entiers.
@@ -126,6 +140,7 @@ namespace nkentseu {
 				static inline int32 maxInt(int32 a, int32 b) {
 					return a > b ? a : b;
 				}
+
 				/**
 				 * @fn minInt
 				 * @brief Le plus petit de deux entiers.
@@ -136,6 +151,7 @@ namespace nkentseu {
 				static inline int32 minInt(int32 a, int32 b) {
 					return a < b ? a : b;
 				}
+
 				/**
 				 * @fn min32
 				 * @brief Le plus petit de deux entiers 32 bits (silk_min_32).
@@ -146,6 +162,7 @@ namespace nkentseu {
 				static inline int32 min32(int32 a, int32 b) {
 					return a < b ? a : b;
 				}
+
 				// silk_LIMIT_int(a, lo, hi) — cas lo <= hi (clamp).
 				/**
 				 * @fn LIMIT_int
@@ -186,6 +203,7 @@ namespace nkentseu {
 				static inline int32 ADD32(int32 a, int32 b) {
 					return a + b;
 				}
+
 				/**
 				 * @fn SUB32
 				 * @brief Différence 32 bits (silk_SUB32).
@@ -196,6 +214,7 @@ namespace nkentseu {
 				static inline int32 SUB32(int32 a, int32 b) {
 					return a - b;
 				}
+
 				/**
 				 * @fn ADD16
 				 * @brief Somme de valeurs 16 bits (silk_ADD16), calculée sur 32 bits.
@@ -206,6 +225,7 @@ namespace nkentseu {
 				static inline int32 ADD16(int32 a, int32 b) {
 					return a + b;
 				}
+
 				/**
 				 * @fn SUB16
 				 * @brief Différence de valeurs 16 bits (silk_SUB16), calculée sur 32 bits.
@@ -216,6 +236,7 @@ namespace nkentseu {
 				static inline int32 SUB16(int32 a, int32 b) {
 					return a - b;
 				}
+
 				/**
 				 * @fn DIV32_16
 				 * @brief Division d'un 32 bits par un 16 bits (silk_DIV32_16).
@@ -226,6 +247,7 @@ namespace nkentseu {
 				static inline int32 DIV32_16(int32 a, int32 b) {
 					return (int32)(a / b);
 				}
+
 				/**
 				 * @fn DIV32
 				 * @brief Division 32 bits (silk_DIV32).
@@ -236,6 +258,7 @@ namespace nkentseu {
 				static inline int32 DIV32(int32 a, int32 b) {
 					return (int32)(a / b);
 				}
+
 				/**
 				 * @fn ADD_LSHIFT32
 				 * @brief silk_ADD_LSHIFT32 : a + (b << s).
@@ -247,6 +270,7 @@ namespace nkentseu {
 				static inline int32 ADD_LSHIFT32(int32 a, int32 b, int32 s) {
 					return a + LSHIFT(b, s);
 				}
+
 				/**
 				 * @fn RSHIFT64
 				 * @brief Décalage arithmétique à droite sur 64 bits.
@@ -257,6 +281,7 @@ namespace nkentseu {
 				static inline int64 RSHIFT64(int64 a, int32 s) {
 					return a >> s;
 				}
+
 				/**
 				 * @fn SMULL
 				 * @brief silk_SMULL : produit 32 x 32 bits sur 64 bits.
@@ -267,6 +292,7 @@ namespace nkentseu {
 				static inline int64 SMULL(int32 a, int32 b) {
 					return (int64)a * (int64)b;
 				}
+
 				/**
 				 * @fn SMMUL
 				 * @brief silk_SMMUL : les 32 bits hauts du produit 64 bits.
@@ -277,6 +303,7 @@ namespace nkentseu {
 				static inline int32 SMMUL(int32 a, int32 b) {
 					return (int32)(SMULL(a, b) >> 32);
 				}
+
 				/**
 				 * @fn SMULWW
 				 * @brief silk_SMULWW : produit 32 x 32 bits décalé de 16.
@@ -287,6 +314,7 @@ namespace nkentseu {
 				static inline int32 SMULWW(int32 a, int32 b) {
 					return (int32)(((int64)a * b) >> 16);
 				}
+
 				/**
 				 * @fn SMLAWW
 				 * @brief silk_SMLAWW : a + ((b x c) >> 16).
@@ -298,6 +326,7 @@ namespace nkentseu {
 				static inline int32 SMLAWW(int32 a, int32 b, int32 c) {
 					return (int32)(a + (((int64)b * c) >> 16));
 				}
+
 				/**
 				 * @fn abs32
 				 * @brief Valeur absolue 32 bits (silk_abs_int32).
@@ -307,6 +336,7 @@ namespace nkentseu {
 				static inline int32 abs32(int32 a) {
 					return a > 0 ? a : -a;
 				}
+
 				/**
 				 * @fn SAT16
 				 * @brief silk_SAT16 : sature dans [-32768, 32767].
@@ -316,6 +346,7 @@ namespace nkentseu {
 				static inline int32 SAT16(int32 a) {
 					return a > kInt16Max ? kInt16Max : (a < kInt16Min ? kInt16Min : a);
 				}
+
 				// silk_ADD_SAT16 : addition saturée dans le domaine int16.
 				/**
 				 * @fn ADD_SAT16
@@ -327,6 +358,7 @@ namespace nkentseu {
 				static inline int32 ADD_SAT16(int32 a, int32 b) {
 					return SAT16(a + b);
 				}
+
 				// silk_SUB_SAT32 : soustraction saturée dans le domaine int32.
 				/**
 				 * @fn SUB_SAT32
@@ -343,6 +375,7 @@ namespace nkentseu {
 						r = kInt32Min;
 					return (int32)r;
 				}
+
 				// silk_LIMIT(a, l1, l2) général (l1 et l2 dans n'importe quel ordre).
 				/**
 				 * @fn LIMIT
@@ -355,6 +388,7 @@ namespace nkentseu {
 				static inline int32 LIMIT(int32 a, int32 l1, int32 l2) {
 					return l1 > l2 ? (a > l1 ? l1 : (a < l2 ? l2 : a)) : (a > l2 ? l2 : (a < l1 ? l1 : a));
 				}
+
 				// Décalage gauche saturé (borne l'entrée pour éviter l'overflow après <<).
 				/**
 				 * @fn LSHIFT_SAT32
@@ -366,6 +400,7 @@ namespace nkentseu {
 				static inline int32 LSHIFT_SAT32(int32 a, int32 s) {
 					return LSHIFT(LIMIT(a, RSHIFT(kInt32Min, s), RSHIFT(kInt32Max, s)), s);
 				}
+
 				// silk_RSHIFT_ROUND (arrondi au plus proche lors d'un décalage droit).
 				/**
 				 * @fn RSHIFT_ROUND
@@ -377,6 +412,7 @@ namespace nkentseu {
 				static inline int32 RSHIFT_ROUND(int32 a, int32 s) {
 					return s == 1 ? (a >> 1) + (a & 1) : ((a >> (s - 1)) + 1) >> 1;
 				}
+
 				/**
 				 * @fn RSHIFT_ROUND64
 				 * @brief silk_RSHIFT_ROUND64 : décalage à droite arrondi, sur 64 bits.
@@ -387,6 +423,7 @@ namespace nkentseu {
 				static inline int64 RSHIFT_ROUND64(int64 a, int32 s) {
 					return s == 1 ? (a >> 1) + (a & 1) : ((a >> (s - 1)) + 1) >> 1;
 				}
+
 				// MUL32_FRAC_Q(a, b, Q) = arrondi( a*b / 2^Q ) via produit 64 bits.
 				/**
 				 * @fn MUL32_FRAC_Q
@@ -399,6 +436,7 @@ namespace nkentseu {
 				static inline int32 MUL32_FRAC_Q(int32 a, int32 b, int32 Q) {
 					return (int32)RSHIFT_ROUND64(SMULL(a, b), Q);
 				}
+
 				// silk_CLZ32 : nombre de bits de tête à zéro (0 → 32).
 				/**
 				 * @fn CLZ32
@@ -422,6 +460,7 @@ namespace nkentseu {
 				static inline int32 ADD32_ovflw(int32 a, int32 b) {
 					return (int32)((uint32)a + (uint32)b);
 				}
+
 				/**
 				 * @fn SUB32_ovflw
 				 * @brief Différence avec débordement permis, calculée en non signé.
@@ -432,6 +471,7 @@ namespace nkentseu {
 				static inline int32 SUB32_ovflw(int32 a, int32 b) {
 					return (int32)((uint32)a - (uint32)b);
 				}
+
 				/**
 				 * @fn MLA_ovflw
 				 * @brief a + b x c avec débordement permis.
@@ -443,6 +483,7 @@ namespace nkentseu {
 				static inline int32 MLA_ovflw(int32 a, int32 b, int32 c) {
 					return ADD32_ovflw(a, (int32)((uint32)b * (uint32)c));
 				}
+
 				/**
 				 * @fn LSHIFT_ovflw
 				 * @brief Décalage à gauche avec débordement permis.
@@ -453,6 +494,7 @@ namespace nkentseu {
 				static inline int32 LSHIFT_ovflw(int32 a, int32 s) {
 					return (int32)((uint32)a << s);
 				}
+
 				/**
 				 * @fn SMLABB_ovflw
 				 * @brief a + SMULBB(b, c) avec débordement permis.
@@ -464,6 +506,7 @@ namespace nkentseu {
 				static inline int32 SMLABB_ovflw(int32 a, int32 b, int32 c) {
 					return ADD32_ovflw(a, SMULBB(b, c));
 				}
+
 				// silk_ADD_SAT32 : addition saturée dans le domaine int32.
 				/**
 				 * @fn ADD_SAT32
@@ -480,6 +523,7 @@ namespace nkentseu {
 						r = kInt32Min;
 					return (int32)r;
 				}
+
 				// silk_RAND : LCG (RAND_INCREMENT + seed*RAND_MULTIPLIER, débordement ok).
 				/**
 				 * @fn RAND
@@ -490,6 +534,7 @@ namespace nkentseu {
 				static inline int32 RAND(int32 seed) {
 					return MLA_ovflw(907633515, seed, 196314165);
 				}
+
 				// silk_DIV32_varQ : approximation de (a32<<Qres)/b32.
 				/**
 				 * @fn DIV32_varQ
@@ -522,3 +567,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKSILKMATH_H__

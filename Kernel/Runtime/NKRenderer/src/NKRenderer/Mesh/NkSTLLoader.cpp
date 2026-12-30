@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSTLLoader.cpp — NKRenderer (Mesh/) — STL binaire + ASCII, zero-STL.
 // =============================================================================
@@ -15,8 +17,8 @@ namespace nkentseu {
 		namespace {
 			using namespace meshutil;
 
-			/// (26/12/2026) La contre-epreuve de l'enroulement : NK_IMPORT_STL_SANS_ENROULEMENT=1 garde l'ordre du fichier,
-			/// comme avant (le nom est celui que lisait deja l'import de NKCraft, NkImpRetournerEnroulement).
+			/// (26/12/2026) La contre-epreuve de l'enroulement : NK_IMPORT_STL_SANS_ENROULEMENT=1 garde l'ordre du
+			/// fichier, comme avant (le nom est celui que lisait deja l'import de NKCraft, NkImpRetournerEnroulement).
 			bool STLFileOrder() {
 				static const bool sOrder = [] {
 					const char *v = env::GetEnvVar("NK_IMPORT_STL_SANS_ENROULEMENT");
@@ -130,15 +132,16 @@ namespace nkentseu {
 				NkLog::Instance().Warnf("[NkSTLLoader] aucune geometrie dans %s", path.CStr());
 				return false;
 			}
-			// (26/12/2026) L'ENROULEMENT DU DEPOT, A LA SOURCE (comme NkGLTFLoader.cpp depuis le 02/12 et NkOBJLoader.cpp
-			// depuis le 25/12). Un STL est ecrit CCW vu de dehors (la norme : la normale de facette sort du volume, et
-			// celle que EmitTri calcule quand elle manque suit l'ordre du fichier, donc sort aussi). Le depot rend en
-			// avant = HORAIRE (NkCubeAtlas.cpp, NkEditMesh.cpp « CONVENTION DE WINDING »). Recopie tel quel, chaque
-			// triangle etait vu DE DOS et le PBR retournait sa normale. Mesure (Nogee, scene du rocher ou rock.obj est
-			// remplace par son STL ecrit dans le meme ordre) : fenetre du rocher 42,41,41 en binaire comme en ASCII,
-			// contre 125,78,40 pour le .obj. On echange donc ICI les deux derniers indices de chaque triangle ; les
-			// sommets et les normales ne changent pas. L'import de NKCraft, qui retournait les .stl en aval
-			// (NkImpRetournerEnroulement), ne le fait plus. MUTATION : NK_IMPORT_STL_SANS_ENROULEMENT=1, l'ordre du fichier.
+			// (26/12/2026) L'ENROULEMENT DU DEPOT, A LA SOURCE (comme NkGLTFLoader.cpp depuis le 02/12 et
+			// NkOBJLoader.cpp depuis le 25/12). Un STL est ecrit CCW vu de dehors (la norme : la normale de facette
+			// sort du volume, et celle que EmitTri calcule quand elle manque suit l'ordre du fichier, donc sort aussi).
+			// Le depot rend en avant = HORAIRE (NkCubeAtlas.cpp, NkEditMesh.cpp « CONVENTION DE WINDING »). Recopie tel
+			// quel, chaque triangle etait vu DE DOS et le PBR retournait sa normale. Mesure (Nogee, scene du rocher ou
+			// rock.obj est remplace par son STL ecrit dans le meme ordre) : fenetre du rocher 42,41,41 en binaire comme
+			// en ASCII, contre 125,78,40 pour le .obj. On echange donc ICI les deux derniers indices de chaque triangle
+			// ; les sommets et les normales ne changent pas. L'import de NKCraft, qui retournait les .stl en aval
+			// (NkImpRetournerEnroulement), ne le fait plus. MUTATION : NK_IMPORT_STL_SANS_ENROULEMENT=1, l'ordre du
+			// fichier.
 			if (!STLFileOrder()) {
 				for (uint32 i = 0; i + 2 < (uint32)out.indices.Size(); i += 3) {
 					const uint32 echange = out.indices[i + 1];

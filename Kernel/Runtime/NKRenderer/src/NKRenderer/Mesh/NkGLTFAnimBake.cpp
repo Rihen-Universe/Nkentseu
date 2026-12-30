@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKRenderer/Mesh/NkGLTFAnimBake.cpp — voir NkGLTFAnimBake.h
 // -----------------------------------------------------------------------------
@@ -102,8 +104,8 @@ namespace nkentseu {
 			out.duration = dur;
 			out.loop = true;
 			out.RecalcDuration();
-			logger.Info("[NkGLTFAnimBake] BakeClipFromGLTF : {0} os, {1} frames @ {2}fps, dur={3}s (LOCAL)\n", jc, frameCount,
-						fps, out.duration);
+			logger.Info("[NkGLTFAnimBake] BakeClipFromGLTF : {0} os, {1} frames @ {2}fps, dur={3}s (LOCAL)\n", jc,
+						frameCount, fps, out.duration);
 			return true;
 		}
 	} // namespace renderer

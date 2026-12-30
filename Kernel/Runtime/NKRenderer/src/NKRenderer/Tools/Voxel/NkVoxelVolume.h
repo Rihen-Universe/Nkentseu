@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKVOXELVOLUME_H__
+#define __NKENTSEU_NKRENDERER_NKVOXELVOLUME_H__
 /**
  * @file NkVoxelVolume.h
  * @brief Le volume de voxels : des images de stockage 3D (densité, matériau, couleur), écrites par les brosses
@@ -99,3 +104,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKVOXELVOLUME_H__

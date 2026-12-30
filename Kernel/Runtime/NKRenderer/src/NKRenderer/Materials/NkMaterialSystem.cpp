@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkMaterialSystem.cpp  — NKRenderer v4.0
 // =============================================================================
@@ -11,7 +13,7 @@
 #include "NKRenderer/Materials/NkMaterialBindings.h"
 #include "NKLogger/NkLog.h"
 #include "NKMemory/NkAllocator.h"
-#include "NKPlatform/NkEnv.h" // (20/11/2026, trr16) NK_CANAUX_TEMOIN
+#include "NKPlatform/NkEnv.h" // (20/11/2026) NK_CANAUX_TEMOIN
 
 namespace nkentseu {
 	namespace renderer {
@@ -27,8 +29,9 @@ namespace nkentseu {
 				const char *v = env::GetEnvVar("NK_MUTATION_MASQUE_T9");
 				sBinding = (v && v[0] == '1') ? 9 : (int32)NK_MATBIND_LAYER_MASK;
 				if (sBinding == 9)
-					logger.Warnf("[NkMaterialSystem] MUTANT NK_MUTATION_MASQUE_T9=1 : masque des couches sur le binding 9 "
-								 "(l'ancien, en collision avec le prefiltre t9 sous DX11)\n");
+					logger.Warnf(
+						"[NkMaterialSystem] MUTANT NK_MUTATION_MASQUE_T9=1 : masque des couches sur le binding 9 "
+						"(l'ancien, en collision avec le prefiltre t9 sous DX11)\n");
 			}
 			return (uint32)sBinding;
 		}
@@ -60,13 +63,20 @@ namespace nkentseu {
 			//                   3=albedo, 4=normal, 5=ORM, 6=emissive texture.
 			// → binding=8 est libre dans les deux namespaces (UBO et texture).
 			NkDescriptorSetLayoutDesc instLayout;
-			instLayout.Add(NK_MATBIND_UBO, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, RHIStage::NK_SLStage_All_Graphics)
-				.Add(NK_MATBIND_ALBEDO, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
-				.Add(NK_MATBIND_NORMAL_OR_MATCAP, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
-				.Add(NK_MATBIND_ORM, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
-				.Add(NK_MATBIND_EMISSIVE, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
+			instLayout
+				.Add(NK_MATBIND_UBO, NkDescriptorType::NK_DescriptorType_Uniform_Buffer,
+					 RHIStage::NK_SLStage_All_Graphics)
+				.Add(NK_MATBIND_ALBEDO, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					 RHIStage::NK_SLStage_All_Graphics)
+				.Add(NK_MATBIND_NORMAL_OR_MATCAP, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					 RHIStage::NK_SLStage_All_Graphics)
+				.Add(NK_MATBIND_ORM, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					 RHIStage::NK_SLStage_All_Graphics)
+				.Add(NK_MATBIND_EMISSIVE, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					 RHIStage::NK_SLStage_All_Graphics)
 				// binding 7 : carte de HAUTEUR du parallax (etape 3, 10 aout).
-				.Add(NK_MATBIND_HEIGHT, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
+				.Add(NK_MATBIND_HEIGHT, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					 RHIStage::NK_SLStage_All_Graphics)
 				// binding 9 : carte de MASQUE des couches (22 aout, LayeredV1).
 				//
 				// ⚠️ CE LAYOUT EST UNIQUE ET PARTAGE PAR TOUS LES ARCHETYPES. Ce
@@ -79,23 +89,25 @@ namespace nkentseu {
 				//
 				// 8 est deja pris par l'UBO materiau ; on saute donc a 9.
 				// (15/12/2026) LayerMaskBinding() = NK_MATBIND_LAYER_MASK (25), 9 sous le mutant
-				.Add(LayerMaskBinding(), NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
+				.Add(LayerMaskBinding(), NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					 RHIStage::NK_SLStage_All_Graphics)
 				// (09/11/2026) binding 31 : la carte de DETAIL (micro-relief tuile), OPT-IN :
 				// toute instance la recoit (la normale plate 1x1 par defaut), seul le PBR la
 				// lit, et seulement quand le dessin en demande (uObj.wetParams.w > 0).
 				// Temoin d'identite : tests/temoin_detail_identite.py (NKCraft, PV3DE, Nogee,
 				// NkAnimaEditor au pixel pres, avant et apres).
-				.Add(NK_MATBIND_DETAIL, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics);
+				.Add(NK_MATBIND_DETAIL, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					 RHIStage::NK_SLStage_All_Graphics);
 			mInstDescLayout = mDevice->CreateDescriptorSetLayout(instLayout);
 
-			// (09/12/2026) NK_ANISOTROPIE=<2 a 16> : le filtrage anisotrope des cartes de matiere. En trilineaire, un sol vu au
-			// ras prend le niveau de mip de son axe le plus ecrase : les veines d'un parquet s'effacent a trois metres.
-			// Sans la variable : le filtrage d'avant, au bit. (PERIME depuis le 19/12 : voir ci-dessous, 16 par defaut.)
-			// (19/12/2026) L'ANISOTROPIE 16 PAR DEFAUT (ordre de Rodolf du 16/12, « anisotropie 16 » dans le
-			// socle) : sans la variable, k = 16 ; NK_ANISOTROPIE=<k> la regle encore (1 : le filtrage d'avant, au bit) ;
-			// k est borne par la capacite de la carte (Vulkan sans samplerAnisotropy, OpenGL ES ou WebGL sans l'extension : 1).
-			// NK_ANISOTROPIE_AVANT=1 : la regle d'avant (sans la variable, pas d'anisotropie), la contre-epreuve.
-			// Le code d'avant, garde pour memoire :
+			// (09/12/2026) NK_ANISOTROPIE=<2 a 16> : le filtrage anisotrope des cartes de matiere. En trilineaire, un
+			// sol vu au ras prend le niveau de mip de son axe le plus ecrase : les veines d'un parquet s'effacent a
+			// trois metres. Sans la variable : le filtrage d'avant, au bit. (PERIME depuis le 19/12 : voir ci-dessous,
+			// 16 par defaut.) (19/12/2026) L'ANISOTROPIE 16 PAR DEFAUT (ordre de Rodolf du 16/12, « anisotropie 16 »
+			// dans le socle) : sans la variable, k = 16 ; NK_ANISOTROPIE=<k> la regle encore (1 : le filtrage d'avant,
+			// au bit) ; k est borne par la capacite de la carte (Vulkan sans samplerAnisotropy, OpenGL ES ou WebGL sans
+			// l'extension : 1). NK_ANISOTROPIE_AVANT=1 : la regle d'avant (sans la variable, pas d'anisotropie), la
+			// contre-epreuve. Le code d'avant, garde pour memoire :
 			//   if (const char *va = env::GetEnvVar("NK_ANISOTROPIE")) { k = chiffres de va ; if (k >= 2u)
 			//       sdMat.maxAnisotropy = (float32)(k > 16u ? 16u : k); }
 			NkSamplerDesc sdMat = NkSamplerDesc::Linear();
@@ -212,10 +224,12 @@ namespace nkentseu {
 			mTmplToonInk = reg(NkMaterialType::NK_MaterialType_Toon_Ink, "Default_ToonInk", "ToonInk");
 			mTmplEmissive = reg(NkMaterialType::NK_MaterialType_Emissive, "Default_Emissive", "Emissive");
 			mTmplUnlit = reg(NkMaterialType::NK_MaterialType_Unlit, "Default_Unlit", "Unlit");
-			mTmplWire = reg(NkMaterialType::NK_MaterialType_Wireframe_Mat, "Default_Wireframe", "PBR", NkRenderQueue::NK_RenderQueue_Opaque,
-							NkCullMode::NK_CullMode_None, NkFillMode::NK_FillMode_Wireframe);
+			mTmplWire = reg(NkMaterialType::NK_MaterialType_Wireframe_Mat, "Default_Wireframe", "PBR",
+							NkRenderQueue::NK_RenderQueue_Opaque, NkCullMode::NK_CullMode_None,
+							NkFillMode::NK_FillMode_Wireframe);
 			mTmplSkin = reg(NkMaterialType::NK_MaterialType_Skin, "Default_Skin", "Skin");
-			mTmplHair = reg(NkMaterialType::NK_MaterialType_Hair, "Default_Hair", "Hair", NkRenderQueue::NK_RenderQueue_Alpha_Test);
+			mTmplHair = reg(NkMaterialType::NK_MaterialType_Hair, "Default_Hair", "Hair",
+							NkRenderQueue::NK_RenderQueue_Alpha_Test);
 			mTmplAnime = reg(NkMaterialType::NK_MaterialType_Anime, "Default_Anime", "Anime");
 			// Famille REALISTE (11 aout) : leurs shaders existaient depuis
 			// toujours mais aucun gabarit ne les nommait — Create() retombait
@@ -245,9 +259,9 @@ namespace nkentseu {
 			// masks parametriques. Shader Resources/.../Shaders/LayeredV1/VK/.
 			// L'instance ecrit NkLayeredV1Params (~336B) au lieu du PBR (96B).
 			mTmplLayeredV1 = reg(NkMaterialType::NK_MaterialType_Layered_V1, "Default_LayeredV1", "LayeredV1");
-			// (20/11/2026, trr16) LE BANC DE LA LISTE DES CANAUX (NK_CANAUX_TEMOIN=1, une fois au demarrage) : une instance
-			// PBR de passage recoit « detail » (connu : aucun bandeau attendu) puis « canal_banc_inconnu » (le bandeau
-			// attendu) par la VRAIE porte SetTexture ; le journal tranche. Sans la variable : rien.
+			// (20/11/2026) LE BANC DE LA LISTE DES CANAUX (NK_CANAUX_TEMOIN=1, une fois au demarrage) : une
+			// instance PBR de passage recoit « detail » (connu : aucun bandeau attendu) puis « canal_banc_inconnu » (le
+			// bandeau attendu) par la VRAIE porte SetTexture ; le journal tranche. Sans la variable : rien.
 			if (env::GetEnvVar("NK_CANAUX_TEMOIN")) {
 				if (NkMaterialInstance *control = CreateInstance(mTmplPBR)) {
 					control->SetTexture("detail", NkTexHandle{});
@@ -276,7 +290,7 @@ namespace nkentseu {
 			}
 		}
 
-		// (02/12/2026, trr22) voir la declaration : les reflets dans l'ecran allumes ou eteints en cours de route
+		// (02/12/2026) voir la declaration : les reflets dans l'ecran allumes ou eteints en cours de route
 		void NkMaterialSystem::ReinitialiserPipelines() {
 			if (!mDevice)
 				return;
@@ -296,8 +310,8 @@ namespace nkentseu {
 				e.pipeline = {};
 				e.pipelineWire = {};
 				e.compiled = false;
-				// le nuanceur designe par un indice (vertSrcGL seul, cas 2 de CompilePipeline) se relit : sa variante a pu
-				// changer ; un nuanceur explicite ou en ligne reste
+				// le nuanceur designe par un indice (vertSrcGL seul, cas 2 de CompilePipeline) se relit : sa variante a
+				// pu changer ; un nuanceur explicite ou en ligne reste
 				const bool parIndice = !e.desc.vertSrcGL.Empty() && e.desc.fragSrcGL.Empty();
 				if (parIndice)
 					e.shaderHandle = {};
@@ -359,7 +373,8 @@ namespace nkentseu {
 			// (07/12/2026) NkToonParams passe a 256 octets (palette, encre,
 			// decoupe) : le UBO des types Toon suit, sinon l'ecriture et la plage de 256
 			// deborderaient un tampon de 96. Ancien commentaire : « 96 B, suffit Toon/Anime aussi ».
-			else if (matType == NkMaterialType::NK_MaterialType_Toon || matType == NkMaterialType::NK_MaterialType_Toon_Ink ||
+			else if (matType == NkMaterialType::NK_MaterialType_Toon ||
+					 matType == NkMaterialType::NK_MaterialType_Toon_Ink ||
 					 matType == NkMaterialType::NK_MaterialType_Anime)
 				uboBytes = sizeof(NkToonParams);
 			inst->mUBO = mDevice->CreateBuffer(NkBufferDesc::Uniform(uboBytes));
@@ -693,7 +708,8 @@ namespace nkentseu {
 						mDevice->WriteBuffer(inst->mUBO, &inst->mLayered, sizeof(NkLayeredParams));
 					} else if (matType == NkMaterialType::NK_MaterialType_Layered_V1) {
 						mDevice->WriteBuffer(inst->mUBO, &inst->mLayeredV1, sizeof(NkLayeredV1Params));
-					} else if (matType == NkMaterialType::NK_MaterialType_Toon || matType == NkMaterialType::NK_MaterialType_Toon_Ink ||
+					} else if (matType == NkMaterialType::NK_MaterialType_Toon ||
+							   matType == NkMaterialType::NK_MaterialType_Toon_Ink ||
 							   matType == NkMaterialType::NK_MaterialType_Anime) {
 						mDevice->WriteBuffer(inst->mUBO, &inst->mToon, sizeof(NkToonParams));
 					} else {
@@ -788,7 +804,8 @@ namespace nkentseu {
 						uboRange = sizeof(NkLayeredParams);
 					else if (matType == NkMaterialType::NK_MaterialType_Layered_V1)
 						uboRange = sizeof(NkLayeredV1Params);
-					else if (matType == NkMaterialType::NK_MaterialType_Toon || matType == NkMaterialType::NK_MaterialType_Toon_Ink ||
+					else if (matType == NkMaterialType::NK_MaterialType_Toon ||
+							 matType == NkMaterialType::NK_MaterialType_Toon_Ink ||
 							 matType == NkMaterialType::NK_MaterialType_Anime)
 						uboRange = sizeof(NkToonParams);
 					writes[0].set = inst->mDescSet;
@@ -810,15 +827,15 @@ namespace nkentseu {
 				fillTex(3, NK_MATBIND_ORM, ormTex);
 				fillTex(4, NK_MATBIND_EMISSIVE, emissiveTex);
 				fillTex(5, NK_MATBIND_HEIGHT, heightTex);
-				fillTex(6, LayerMaskBinding(), maskTex); // (15/12/2026) etait NK_MATBIND_LAYER_MASK : la meme, sauf mutant
+				fillTex(6, LayerMaskBinding(),
+						maskTex); // (15/12/2026) etait NK_MATBIND_LAYER_MASK : la meme, sauf mutant
 				fillTex(7, NK_MATBIND_DETAIL, detailTex);
 				mDevice->UpdateDescriptorSets(writes, 8);
 				inst->MarkClean();
 			}
 		}
 
-		bool NkMaterialSystem::BindInstanceSetOnly(NkICommandBuffer *cmd,
-												   NkMaterialInstance *inst) {
+		bool NkMaterialSystem::BindInstanceSetOnly(NkICommandBuffer *cmd, NkMaterialInstance *inst) {
 			if (!cmd || !inst)
 				return false;
 			UpdateInstanceDescriptors(inst);
@@ -855,7 +872,8 @@ namespace nkentseu {
 				tmplEntry->eauEssaye[passe] = true;
 				tmplEntry->pipelineEau[passe] = CompilePipeline(*tmplEntry, false, passe);
 				if (!tmplEntry->pipelineEau[passe].IsValid())
-					logger.Errorf("[NkMaterialSystem] passe %d de l'eau : pipeline invalide, dessin d'avant\n", (int)passe);
+					logger.Errorf("[NkMaterialSystem] passe %d de l'eau : pipeline invalide, dessin d'avant\n",
+								  (int)passe);
 			}
 			if (!tmplEntry->pipelineEau[passe].IsValid())
 				return false;
@@ -942,11 +960,13 @@ namespace nkentseu {
 			//   4. skip → template param-only, aucun rendu direct
 			::nkentseu::NkShaderHandle sh = t.shaderHandle;
 			// (06/12/2026) UNE PASSE DE L'EAU : son propre nuanceur (Resources/NKRenderer/Shaders/
-			// EauTransmission ou EauSurface), jamais celui du gabarit, qui reste tel quel (t.shaderHandle n'est pas touche)
+			// EauTransmission ou EauSurface), jamais celui du gabarit, qui reste tel quel (t.shaderHandle n'est pas
+			// touche)
 			if (passeEau >= 0) {
 				sh = {};
 				if (mShaderLib) {
-					auto progEau = mShaderLib->LoadOrCompileVF(passeEau == 0 ? "EauTransmission" : "EauSurface", "", "");
+					auto progEau =
+						mShaderLib->LoadOrCompileVF(passeEau == 0 ? "EauTransmission" : "EauSurface", "", "");
 					sh = mShaderLib->GetRHIHandle(progEau);
 				}
 				if (!sh.IsValid())
@@ -1028,11 +1048,12 @@ namespace nkentseu {
 					break;
 				default:
 					pd.blend = queueTrans ? NkBlendDesc::Alpha() : NkBlendDesc::Opaque();
-					// (20/11/2026, trr16) LA CIBLE DES REFLETS DANS L'ECRAN (SetSsrMrt) : un gabarit opaque dessine par le
-					// nuanceur PBR (sa variante PBRSsrP y sort normale, rugosite, poids) la declare ecrite ; les autres
-					// pipelines de la passe la gardent sans ecriture (le dorsal complete).
+					// (20/11/2026) LA CIBLE DES REFLETS DANS L'ECRAN (SetSsrMrt) : un gabarit opaque dessine par
+					// le nuanceur PBR (sa variante PBRSsrP y sort normale, rugosite, poids) la declare ecrite ; les
+					// autres pipelines de la passe la gardent sans ecriture (le dorsal complete).
 					if (mSsrMrt && !queueTrans && !forceWireframe &&
-						(t.desc.type == NkMaterialType::NK_MaterialType_PBR_Metallic || t.desc.type == NkMaterialType::NK_MaterialType_Archiviz))
+						(t.desc.type == NkMaterialType::NK_MaterialType_PBR_Metallic ||
+						 t.desc.type == NkMaterialType::NK_MaterialType_Archiviz))
 						pd.blend.attachments.PushBack(NkBlendAttachment::Opaque());
 					break;
 			}
@@ -1059,10 +1080,12 @@ namespace nkentseu {
 				b.blendEnable = true;
 				b.srcColor = passeEau == 0 ? NkBlendFactor::NK_BlendFactor_Zero : NkBlendFactor::NK_BlendFactor_One;
 				// (08/12/2026, decision du coordinateur) passe 1 : destination x (1 - alpha source) au
-				// lieu de x 1. Neutre au bit tant que EauSurface ecrit alpha 0 (ce qu'elle fait) ; ouvre a la surface le
-				// droit de doser le dessous (E-1 : reflets masques par la houle qui rentrent dans l'eau). Ligne d'avant :
-				// b.dstColor = passeEau == 0 ? NkBlendFactor::NK_BlendFactor_Src_Color : NkBlendFactor::NK_BlendFactor_One;
-				b.dstColor = passeEau == 0 ? NkBlendFactor::NK_BlendFactor_Src_Color : NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha;
+				// lieu de x 1. Neutre au bit tant que EauSurface ecrit alpha 0 (ce qu'elle fait) ; ouvre a la surface
+				// le droit de doser le dessous (E-1 : reflets masques par la houle qui rentrent dans l'eau). Ligne
+				// d'avant : b.dstColor = passeEau == 0 ? NkBlendFactor::NK_BlendFactor_Src_Color :
+				// NkBlendFactor::NK_BlendFactor_One;
+				b.dstColor = passeEau == 0 ? NkBlendFactor::NK_BlendFactor_Src_Color
+										   : NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha;
 				b.srcAlpha = NkBlendFactor::NK_BlendFactor_Zero;
 				b.dstAlpha = NkBlendFactor::NK_BlendFactor_One;
 				pd.blend = NkBlendDesc{};
@@ -1073,7 +1096,8 @@ namespace nkentseu {
 				}
 			}
 			// (28/11/2026) la couverture alpha du feuillage (SetFoliageCoverage, NkMaterialSystem.h)
-			if (mFoliageCoverage && t.desc.type == NkMaterialType::NK_MaterialType_Foliage && !queueTrans && !forceWireframe)
+			if (mFoliageCoverage && t.desc.type == NkMaterialType::NK_MaterialType_Foliage && !queueTrans &&
+				!forceWireframe)
 				pd.blend.alphaToCoverage = true;
 
 			// LA PROFONDEUR RESTE ECRITE, meme en file transparente. Couper
@@ -1410,10 +1434,10 @@ namespace nkentseu {
 			// d'avoir ses propres parametres, et un refus dur casserait ce qui
 			// marche aujourd'hui. Une fois par nom suffit a se faire entendre.
 			{
-				// (20/11/2026, trr16) + « detail » : lu par la liaison (GetTexOr("detail"), le micro-relief de la peau) --
-				// le bandeau qu'il levait etait une fausse alarme (constat de l'agent NKAvatar)
-				static const char *const kKnown[] = {"albedo", "normal", "orm",	"emissive",
-													  "height", "mask",	  "matcap", "detail"};
+				// (20/11/2026) + « detail » : lu par la liaison (GetTexOr("detail"), le micro-relief de la peau)
+				// -- le bandeau qu'il levait etait une fausse alarme (constat de l'agent NKAvatar)
+				static const char *const kKnown[] = {"albedo", "normal", "orm",	   "emissive",
+													 "height", "mask",	 "matcap", "detail"};
 				bool known = false;
 				for (uint32 i = 0; i < (uint32)(sizeof(kKnown) / sizeof(kKnown[0])); ++i)
 					if (n == kKnown[i]) {

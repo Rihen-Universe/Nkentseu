@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -13,6 +16,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKMEDIA_NKVIDEOCONVERTER_H__
+#define __NKENTSEU_NKMEDIA_NKVIDEOCONVERTER_H__
+
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {
@@ -27,8 +33,8 @@ namespace nkentseu {
 			public:
 				/**
 				 * @fn ImageSequenceToVideo
-				 * @brief Encode une séquence d'images numérotées en une vidéo ; la séquence s'arrête à la première image
-				 *        illisible.
+				 * @brief Encode une séquence d'images numérotées en une vidéo ; la séquence s'arrête à la première
+				 * image illisible.
 				 * @param prefix Début du nom de chaque image (« frame_ »).
 				 * @param digits Nombre de chiffres de l'indice, complété par des zéros (3 donne « 007 »).
 				 * @param suffix Fin du nom de chaque image (« .png »).
@@ -57,3 +63,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKVIDEOCONVERTER_H__

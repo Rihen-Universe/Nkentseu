@@ -1,4 +1,6 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkWin32EventSystem.cpp
 // Implémentation Win32 des méthodes platform-spécifiques de NkEventSystem.
@@ -157,7 +159,7 @@ namespace nkentseu {
 			// Point 2 : via fonction d'accès
 			NkWin32UnregisterWindow(hwnd);
 			SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
-			NkWin32ImeForget(hwnd); // les proprietes posees par SetTextInputArea
+			NkWin32ImeForget(hwnd);				 // les proprietes posees par SetTextInputArea
 			NkWin32ForgetBeforeFullscreen(hwnd); // (17/12/2026, W1) ce que le plein ecran devait rendre
 			return DefWindowProcW(hwnd, msg, wp, lp);
 		}
@@ -173,11 +175,11 @@ namespace nkentseu {
 			NCCALCSIZE_PARAMS *p = reinterpret_cast<NCCALCSIZE_PARAMS *>(lp);
 			if (IsZoomed(hwnd)) { // maximise : le client est la zone de travail de SON ecran (NkWin32Maximized.h)
 				// (17/12/2026, W1) Rodolf : « corriger vraiment tout ce qui touche au redimensionnement
-				// maximisation et fermeture ». Le cadre retire etait celui du PROCESSUS (GetSystemMetrics), pas celui de
-				// l'ecran ou la fenetre s'agrandit : quelques pixels debordaient sur l'ecran voisin d'une autre echelle. Et
-				// une barre des taches masquee ne pouvait plus revenir sous une fenetre agrandie. L'ecran est celui du
-				// rectangle PROPOSE (la fenetre n'y est peut-etre pas encore). Essai K de NkWindowSonde (k2, k4).
-				// ANCIEN (jusqu'au 17/12), garde pour memoire -- c'est le repli de NkWin32MaximizedRect :
+				// maximisation et fermeture ». Le cadre retire etait celui du PROCESSUS (GetSystemMetrics), pas celui
+				// de l'ecran ou la fenetre s'agrandit : quelques pixels debordaient sur l'ecran voisin d'une autre
+				// echelle. Et une barre des taches masquee ne pouvait plus revenir sous une fenetre agrandie. L'ecran
+				// est celui du rectangle PROPOSE (la fenetre n'y est peut-etre pas encore). Essai K de NkWindowSonde
+				// (k2, k4). ANCIEN (jusqu'au 17/12), garde pour memoire -- c'est le repli de NkWin32MaximizedRect :
 				//   p->rgrc[0].left += fx; p->rgrc[0].top += fy; p->rgrc[0].right -= fx; p->rgrc[0].bottom -= fy;
 				const int fx = GetSystemMetrics(SM_CXFRAME) + GetSystemMetrics(SM_CXPADDEDBORDER);
 				const int fy = GetSystemMetrics(SM_CYFRAME) + GetSystemMetrics(SM_CXPADDEDBORDER);
@@ -186,7 +188,8 @@ namespace nkentseu {
 				MONITORINFO info{};
 				info.cbSize = sizeof(info);
 				if (screen && GetMonitorInfoW(screen, &info)) {
-					client = NkWin32MaximizedRect(client, info.rcWork, NkWin32HiddenBorders(info.rcMonitor, info.rcWork), fx, fy);
+					client = NkWin32MaximizedRect(client, info.rcWork,
+												  NkWin32HiddenBorders(info.rcMonitor, info.rcWork), fx, fy);
 				} else { // aucun ecran lisible : le calcul d'avant
 					client.left += fx;
 					client.top += fy;
@@ -217,7 +220,7 @@ namespace nkentseu {
 		// sont lues A PART, et NkSplitAltGr (NKEvent/NkLayoutKey.h) en fait ctrl, alt,
 		// altGr. Avant : m.ctrl = VK_CONTROL tenu ; m.alt = VK_MENU tenu.
 		NkSplitAltGr(m, (GetKeyState(VK_LCONTROL) & 0x8000) != 0, (GetKeyState(VK_RCONTROL) & 0x8000) != 0,
-					  (GetKeyState(VK_LMENU) & 0x8000) != 0, (GetKeyState(VK_RMENU) & 0x8000) != 0);
+					 (GetKeyState(VK_LMENU) & 0x8000) != 0, (GetKeyState(VK_RMENU) & 0x8000) != 0);
 		m.shift = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
 		m.super = ((GetKeyState(VK_LWIN) & 0x8000) != 0) || ((GetKeyState(VK_RWIN) & 0x8000) != 0);
 		m.capLock = (GetKeyState(VK_CAPITAL) & 0x0001) != 0;
@@ -243,7 +246,10 @@ namespace nkentseu {
 		LRESULT result = 0;
 		bool suppressDefaultProc = false;
 
-		auto EnqueueForWindow = [&](NkEvent &evt) { sys.Enqueue_Public(evt, winId); };
+		auto EnqueueForWindow = [&](NkEvent &evt) {
+			// Met l'événement en file pour cette fenêtre.
+			sys.Enqueue_Public(evt, winId);
+		};
 
 		switch (msg) {
 				// =====================================================================
@@ -414,7 +420,9 @@ namespace nkentseu {
 				if (r) {
 					RedrawWindow(hwnd, NULL, NULL, RDW_INVALIDATE | RDW_NOERASE | RDW_INTERNALPAINT | RDW_UPDATENOW);
 
-					NkWindowResizeEvent::ResizeState state = NkWindowResizeEvent::ResizeState::NK_ResizeState_Not_Change; // (17/12, W1) surface egale : plus de valeur indeterminee
+					NkWindowResizeEvent::ResizeState state =
+						NkWindowResizeEvent::ResizeState::NK_ResizeState_Not_Change; // (17/12, W1) surface egale : plus
+																					 // de valeur indeterminee
 
 					float32 newarea = owner->GetConfig().width * owner->GetConfig().height;
 					float32 area = (uint32)(r->right - r->left) * (float32)(r->bottom - r->top);
@@ -440,10 +448,11 @@ namespace nkentseu {
 				// minimisation (taille nulle) cela reentre dans la boucle de rendu
 				// au pire moment, pendant que la swapchain change de taille.
 				if (nw > 0 && nh > 0)
-					RedrawWindow(hwnd, NULL, NULL,
-								 RDW_INVALIDATE | RDW_NOERASE | RDW_INTERNALPAINT | RDW_UPDATENOW);
+					RedrawWindow(hwnd, NULL, NULL, RDW_INVALIDATE | RDW_NOERASE | RDW_INTERNALPAINT | RDW_UPDATENOW);
 
-				NkWindowResizeEvent::ResizeState state = NkWindowResizeEvent::ResizeState::NK_ResizeState_Not_Change; // (17/12, W1) surface egale : plus de valeur indeterminee
+				NkWindowResizeEvent::ResizeState state =
+					NkWindowResizeEvent::ResizeState::NK_ResizeState_Not_Change; // (17/12, W1) surface egale : plus de
+																				 // valeur indeterminee
 
 				float32 newarea = owner->GetConfig().width * owner->GetConfig().height;
 				float32 area = nw * (float32)nh;
@@ -548,8 +557,9 @@ namespace nkentseu {
 				// =====================================================================
 
 			case WM_MOUSEMOVE: {
-				// (05/11) Le pointeur est revenu dans la zone client : la sortie du bouton agrandir est deja reglee. Windows envoie
-				// WM_NCMOUSELEAVE APRES ce message, et ce rejeu effacait alors la vraie position du bouton voisin.
+				// (05/11) Le pointeur est revenu dans la zone client : la sortie du bouton agrandir est deja reglee.
+				// Windows envoie WM_NCMOUSELEAVE APRES ce message, et ce rejeu effacait alors la vraie position du
+				// bouton voisin.
 				if (owner && owner->mData.mMaxBtnHover && !NkWin32_MutationSnap("snap-sortie-efface"))
 					owner->mData.mMaxBtnHover = false;
 				if (owner && !owner->mData.mMouseTracking) {
@@ -715,7 +725,8 @@ namespace nkentseu {
 				POINT pt = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
 				POINT sp = pt;
 				ClientToScreen(hwnd, &sp);
-				NkMouseButton btn = (HIWORD(wp) & XBUTTON1) ? NkMouseButton::NK_MouseButton_Back : NkMouseButton::NK_MouseButton_Forward;
+				NkMouseButton btn = (HIWORD(wp) & XBUTTON1) ? NkMouseButton::NK_MouseButton_Back
+															: NkMouseButton::NK_MouseButton_Forward;
 				if (msg == WM_XBUTTONDOWN) {
 					NkMouseButtonPressEvent e(btn, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(e);
@@ -866,8 +877,9 @@ namespace nkentseu {
 					// backend implemente BeginResize nativement). Le drag de titre = idem
 					// via BeginDragMove. Voir NkEditorShell::HandleEdgeResize.
 					result = HTCLIENT;
-					// (05/11, point 18) le bouton agrandir que NOUS dessinons : le systeme doit le savoir pour ouvrir, au survol, les
-					// dispositions de Windows 11 (Snap Layouts) ; le clic, lui, est celui du systeme (agrandir / restaurer).
+					// (05/11, point 18) le bouton agrandir que NOUS dessinons : le systeme doit le savoir pour ouvrir,
+					// au survol, les dispositions de Windows 11 (Snap Layouts) ; le clic, lui, est celui du systeme
+					// (agrandir / restaurer).
 					if (owner->mData.mMaxBtnValid) {
 						POINT pc = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
 						ScreenToClient(hwnd, &pc);
@@ -878,8 +890,9 @@ namespace nkentseu {
 				}
 				break;
 
-			// (05/11, point 18) Le survol et la sortie du bouton agrandir ne sont plus des messages CLIENT : l'application ne recevrait plus
-			// de mouvement de souris, et son bouton resterait sans survol. On le lui rejoue, en coordonnees client.
+			// (05/11, point 18) Le survol et la sortie du bouton agrandir ne sont plus des messages CLIENT :
+			// l'application ne recevrait plus de mouvement de souris, et son bouton resterait sans survol. On le lui
+			// rejoue, en coordonnees client.
 			case WM_NCMOUSEMOVE:
 				if (owner && wp == HTMAXBUTTON) {
 					TRACKMOUSEEVENT tme{};
@@ -887,14 +900,16 @@ namespace nkentseu {
 					tme.dwFlags = TME_LEAVE | TME_NONCLIENT;
 					tme.hwndTrack = hwnd;
 					TrackMouseEvent(&tme);
-					// (05/11) Cette demande remplace le suivi de la zone client : le prochain WM_MOUSEMOVE doit le reposer.
+					// (05/11) Cette demande remplace le suivi de la zone client : le prochain WM_MOUSEMOVE doit le
+					// reposer.
 					owner->mData.mMouseTracking = false;
 					owner->mData.mMaxBtnHover = true;
 					POINT pc = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
 					POINT ps = pc;
 					ScreenToClient(hwnd, &pc);
 					NkMouseButtons nothing;
-					NkMouseMoveEvent evt((int)pc.x, (int)pc.y, (int32)ps.x, (int32)ps.y, 0, 0, nothing, NkWin32_CurrentMods(), winId);
+					NkMouseMoveEvent evt((int)pc.x, (int)pc.y, (int32)ps.x, (int32)ps.y, 0, 0, nothing,
+										 NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(evt);
 				}
 				break;
@@ -902,7 +917,8 @@ namespace nkentseu {
 				if (owner && owner->mData.mMaxBtnHover) {
 					owner->mData.mMaxBtnHover = false;
 					NkMouseButtons nothing;
-					NkMouseMoveEvent evt(-100, -100, 0, 0, 0, 0, nothing, NkWin32_CurrentMods(), winId); // hors du bouton : le survol s'efface
+					NkMouseMoveEvent evt(-100, -100, 0, 0, 0, 0, nothing, NkWin32_CurrentMods(),
+										 winId); // hors du bouton : le survol s'efface
 					EnqueueForWindow(evt);
 				}
 				break;
@@ -940,8 +956,8 @@ namespace nkentseu {
 					mm->ptMinTrackSize.x = rcMin.right - rcMin.left;
 					mm->ptMinTrackSize.y = rcMin.bottom - rcMin.top;
 
-					const bool capped = (wc.maxWidth > 0 && wc.maxWidth < 0xFFFF) ||
-										  (wc.maxHeight > 0 && wc.maxHeight < 0xFFFF);
+					const bool capped =
+						(wc.maxWidth > 0 && wc.maxWidth < 0xFFFF) || (wc.maxHeight > 0 && wc.maxHeight < 0xFFFF);
 					if (capped) {
 						const LONG cw = (wc.maxWidth > 0 && wc.maxWidth < 0xFFFF) ? (LONG)wc.maxWidth : 0xFFFF;
 						const LONG ch = (wc.maxHeight > 0 && wc.maxHeight < 0xFFFF) ? (LONG)wc.maxHeight : 0xFFFF;
@@ -996,12 +1012,11 @@ namespace nkentseu {
 					const NkWindowConfig &wc = owner->GetConfig();
 					const UINT cmd = (UINT)(wp & 0xFFF0);
 
-					const bool forbidden = (cmd == SC_CLOSE && !wc.closable) ||
-										  (cmd == SC_MOVE && !wc.movable) ||
-										  (cmd == SC_SIZE && !wc.resizable) ||
-										  (cmd == SC_MINIMIZE && !wc.minimizable) ||
-										  (cmd == SC_MAXIMIZE && (!wc.maximizable || !wc.resizable)) ||
-										  (cmd == SC_MAXIMIZE && !wc.canFullscreen);
+					const bool forbidden = (cmd == SC_CLOSE && !wc.closable) || (cmd == SC_MOVE && !wc.movable) ||
+										   (cmd == SC_SIZE && !wc.resizable) ||
+										   (cmd == SC_MINIMIZE && !wc.minimizable) ||
+										   (cmd == SC_MAXIMIZE && (!wc.maximizable || !wc.resizable)) ||
+										   (cmd == SC_MAXIMIZE && !wc.canFullscreen);
 					if (forbidden)
 						suppressDefaultProc = true;
 				}
@@ -1015,24 +1030,27 @@ namespace nkentseu {
 				if (owner && !owner->GetConfig().movable && wp == HTCAPTION)
 					suppressDefaultProc = true;
 				[[fallthrough]];
-			// (05/11) Rodolf : « le bouton minimiser maximiser et les fleches de redimensionnement ne fonctionnent plus ». HTMAXBUTTON
-			// donnait le clic au systeme : il passait par SC_MAXIMIZE, que WM_SYSCOMMAND filtre plus haut, et par le bouton de cadre
-			// d'une fenetre qui n'en a pas. Le clic revient a l'application, qui agrandit ET restaure comme ses deux voisins.
-			// NK_NKCODE_MUTATION=snap-clic-systeme : l'etat d'avant.
+			// (05/11) Rodolf : « le bouton minimiser maximiser et les fleches de redimensionnement ne fonctionnent plus
+			// ». HTMAXBUTTON donnait le clic au systeme : il passait par SC_MAXIMIZE, que WM_SYSCOMMAND filtre plus
+			// haut, et par le bouton de cadre d'une fenetre qui n'en a pas. Le clic revient a l'application, qui
+			// agrandit ET restaure comme ses deux voisins. NK_NKCODE_MUTATION=snap-clic-systeme : l'etat d'avant.
 			case WM_NCLBUTTONDBLCLK:
 				if (owner && wp == HTMAXBUTTON && !NkWin32_MutationSnap("snap-clic-systeme")) {
 					suppressDefaultProc = true;
 					POINT sp = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
 					POINT pt = sp;
 					ScreenToClient(hwnd, &pt);
-					// (17/12/2026, fenetres-natives, W3) L'APPUI ARRIVE AVEC SA POSITION. Nos boutons agissent au RELACHE sur
-					// eux-memes (NkBarreFenetre) et l'interface lit la position courante : un WM_NCMOUSELEAVE passe entre deux
-					// (le panneau des dispositions de Windows 11 qui s'ouvre, ou un pointeur qui n'est pas sur la fenetre) l'avait
-					// mise a (-100, -100), et le relachement tombait hors du bouton.
+					// (17/12/2026, fenetres-natives, W3) L'APPUI ARRIVE AVEC SA POSITION. Nos boutons agissent au
+					// RELACHE sur eux-memes (NkBarreFenetre) et l'interface lit la position courante : un
+					// WM_NCMOUSELEAVE passe entre deux (le panneau des dispositions de Windows 11 qui s'ouvre, ou un
+					// pointeur qui n'est pas sur la fenetre) l'avait mise a (-100, -100), et le relachement tombait
+					// hors du bouton.
 					NkMouseButtons nothingBottom;
-					NkMouseMoveEvent here((int)pt.x, (int)pt.y, (int32)sp.x, (int32)sp.y, 0, 0, nothingBottom, NkWin32_CurrentMods(), winId);
+					NkMouseMoveEvent here((int)pt.x, (int)pt.y, (int32)sp.x, (int32)sp.y, 0, 0, nothingBottom,
+										  NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(here);
-					NkMouseButtonPressEvent evt(NkMouseButton::NK_MouseButton_Left, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId);
+					NkMouseButtonPressEvent evt(NkMouseButton::NK_MouseButton_Left, pt.x, pt.y, sp.x, sp.y, 1,
+												NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(evt);
 				}
 				break;
@@ -1044,9 +1062,11 @@ namespace nkentseu {
 					ScreenToClient(hwnd, &pt);
 					// (17/12/2026, W3) le relachement aussi arrive avec sa position (voir l'appui, plus haut)
 					NkMouseButtons nothingTop;
-					NkMouseMoveEvent here((int)pt.x, (int)pt.y, (int32)sp.x, (int32)sp.y, 0, 0, nothingTop, NkWin32_CurrentMods(), winId);
+					NkMouseMoveEvent here((int)pt.x, (int)pt.y, (int32)sp.x, (int32)sp.y, 0, 0, nothingTop,
+										  NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(here);
-					NkMouseButtonReleaseEvent evt(NkMouseButton::NK_MouseButton_Left, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId);
+					NkMouseButtonReleaseEvent evt(NkMouseButton::NK_MouseButton_Left, pt.x, pt.y, sp.x, sp.y, 1,
+												  NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(evt);
 				}
 				break;

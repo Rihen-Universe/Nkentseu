@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -14,6 +17,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKSILKLTP_H__
+#define __NKENTSEU_NKMEDIA_NKSILKLTP_H__
 
 #include "NKCore/NkTypes.h"
 
@@ -43,21 +49,21 @@ namespace nkentseu {
 				 * @param perIndex La périodicité (0 à 2).
 				 * @return Le premier élément du dictionnaire.
 				 */
-				static const int8 *LtpVq(int32 perIndex);	 // codebook VQ Q7 (5 taps/entrée)
+				static const int8 *LtpVq(int32 perIndex); // codebook VQ Q7 (5 taps/entrée)
 				/**
 				 * @fn LtpVqSize
 				 * @brief Le nombre d'entrées du dictionnaire VQ d'une périodicité.
 				 * @param perIndex La périodicité (0 à 2).
 				 * @return 8, 16 ou 32.
 				 */
-				static int32 LtpVqSize(int32 perIndex);		 // 8 / 16 / 32
+				static int32 LtpVqSize(int32 perIndex); // 8 / 16 / 32
 				/**
 				 * @fn LtpScale
 				 * @brief Le gain d'échelle LTP d'un indice.
 				 * @param idx L'indice (0 à 2).
 				 * @return Le gain en Q14.
 				 */
-				static int16 LtpScale(int32 idx);			 // gain d'échelle Q14
+				static int16 LtpScale(int32 idx); // gain d'échelle Q14
 		};
 
 		/**
@@ -106,3 +112,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKSILKLTP_H__

@@ -1,6 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
-// NkOpenglEsNative.cpp — le GLSL de bureau donné à un GL ES natif (voir NkOpenglEsNative.h : pourquoi, mesures, limites)
+// NkOpenglEsNative.cpp — le GLSL de bureau donné à un GL ES natif (voir NkOpenglEsNative.h : pourquoi, mesures,
+// limites)
 // =============================================================================
 
 #include "NkOpenglEsNative.h"
@@ -11,8 +14,8 @@ namespace nkentseu {
 	namespace {
 
 		// Les précisions par défaut qu'ES exige (les types de base et chaque famille d'échantillonneurs que le
-		// générateur NkSL écrit). Sans « float », tout nuanceur de fragment est refusé ; les échantillonneurs d'ombre et
-		// de tableau n'ont AUCUNE précision par défaut en ES. Tous ces types existent en GLSL ES 3.10.
+		// générateur NkSL écrit). Sans « float », tout nuanceur de fragment est refusé ; les échantillonneurs d'ombre
+		// et de tableau n'ont AUCUNE précision par défaut en ES. Tous ces types existent en GLSL ES 3.10.
 		const char *const kPrecisionsEs = "precision highp float;\n"
 										  "precision highp int;\n"
 										  "precision highp sampler2D;\n"
@@ -157,7 +160,8 @@ namespace nkentseu {
 		(void)FindVersionLine(src, begin, end);
 		NkString out;
 		out.Append(src, static_cast<NkString::SizeType>(begin - src));
-		out.Append(versionEs >= 320 ? "#version 320 es\n" : (versionEs >= 310 ? "#version 310 es\n" : "#version 300 es\n"));
+		out.Append(versionEs >= 320 ? "#version 320 es\n"
+									: (versionEs >= 310 ? "#version 310 es\n" : "#version 300 es\n"));
 		out.Append(*end == '\n' ? end + 1 : end);
 		return out;
 	}

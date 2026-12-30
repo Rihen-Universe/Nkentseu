@@ -1,7 +1,9 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkRenderGraph.cpp  — NKRenderer v5.0
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 #include "NkRenderGraph.h"
 #include "NKCore/Text/NkSnprintf.h"
@@ -22,35 +24,46 @@ namespace nkentseu {
 		// s'execute apres) -- la contre-epreuve du banc : toutes les passes doivent rendre ~0.
 		namespace {
 			constexpr uint32 kChronoBase = 16, kChronoMax = 48;
+
 			struct PassTimer {
 					char name[48];
 					float64 msSum;
 					uint32 n;
 			};
+
 			PassTimer sChronos[kChronoMax];
 			uint32 sChronoNb = 0, sChronoImage = 0;
 
 			// (19/12/2026) A2, LE VIDAGE DU GRAPHE (NK_GRAPHE_VIDAGE=1) : les aretes a la compilation, les
-			// passes triees et les barrieres posees PAR LE GRAPHE pendant les 3 premieres images (lignes « [GRAPHE-VIDAGE] »).
-			// Sert a prouver qu'une declaration neuve n'ajoute que ses aretes. Sans la variable : rien n'est ecrit.
+			// passes triees et les barrieres posees PAR LE GRAPHE pendant les 3 premieres images (lignes «
+			// [GRAPHE-VIDAGE] »). Sert a prouver qu'une declaration neuve n'ajoute que ses aretes. Sans la variable :
+			// rien n'est ecrit.
 			bool GraphFlush() {
 				static int32 v = -1;
 				if (v < 0)
 					v = env::GetEnvVar("NK_GRAPHE_VIDAGE") != nullptr ? 1 : 0;
 				return v == 1;
 			}
+
 			// vrai pendant les images ou le vidage ecrit les barrieres (posee par Execute)
 			bool sVidageImage = false;
 
 			const char *StateName(NkResourceState s) {
 				switch (s) {
-					case NkResourceState::NK_ResourceState_Undefined: return "UNDEFINED";
-					case NkResourceState::NK_ResourceState_Shader_Read: return "SHADER_READ";
-					case NkResourceState::NK_ResourceState_Render_Target: return "RENDER_TARGET";
-					case NkResourceState::NK_ResourceState_Depth_Write: return "DEPTH_WRITE";
-					case NkResourceState::NK_ResourceState_Unordered_Access: return "UNORDERED_ACCESS";
-					case NkResourceState::NK_ResourceState_Present: return "PRESENT";
-					default: return "AUTRE";
+					case NkResourceState::NK_ResourceState_Undefined:
+						return "UNDEFINED";
+					case NkResourceState::NK_ResourceState_Shader_Read:
+						return "SHADER_READ";
+					case NkResourceState::NK_ResourceState_Render_Target:
+						return "RENDER_TARGET";
+					case NkResourceState::NK_ResourceState_Depth_Write:
+						return "DEPTH_WRITE";
+					case NkResourceState::NK_ResourceState_Unordered_Access:
+						return "UNORDERED_ACCESS";
+					case NkResourceState::NK_ResourceState_Present:
+						return "PRESENT";
+					default:
+						return "AUTRE";
 				}
 			}
 
@@ -86,19 +99,21 @@ namespace nkentseu {
 			}
 
 			// (15/12/2026, A3 (d)) L'INSTRUMENT SE JUGE LUI-MEME, sur l'horloge de la carte. Pour un releve ou
-			// CHAQUE passe a rendu exactement une mesure (une seule image), on garde les intervalles [t0, t1] et on en tire :
-			// la REUNION (le temps ou la carte travaille a au moins une passe), le CHEVAUCHEMENT (somme - reunion : 0 si les
-			// horodatages sont justes, car les passes d'un tampon s'executent l'une apres l'autre), l'ETENDUE (de la premiere
-			// passe a la fin de la derniere) et la PERIODE (debut de cette image - debut de l'image precedente jugee, ramenee
-			// a une image). Le critere (d) comparait la somme au temps de l'image MESURE SUR LE CPU : sous DX11 la somme le
-			// depassait (10,36 ms contre 9,02) ; la periode de la carte dit si c'est le CPU qui court devant la carte (file
-			// d'attente) ou les intervalles qui se recouvrent (instrument faux). Rien de plus sans NK_CHRONO_PASSES.
+			// CHAQUE passe a rendu exactement une mesure (une seule image), on garde les intervalles [t0, t1] et on en
+			// tire : la REUNION (le temps ou la carte travaille a au moins une passe), le CHEVAUCHEMENT (somme -
+			// reunion : 0 si les horodatages sont justes, car les passes d'un tampon s'executent l'une apres l'autre),
+			// l'ETENDUE (de la premiere passe a la fin de la derniere) et la PERIODE (debut de cette image - debut de
+			// l'image precedente jugee, ramenee a une image). Le critere (d) comparait la somme au temps de l'image
+			// MESURE SUR LE CPU : sous DX11 la somme le depassait (10,36 ms contre 9,02) ; la periode de la carte dit
+			// si c'est le CPU qui court devant la carte (file d'attente) ou les intervalles qui se recouvrent
+			// (instrument faux). Rien de plus sans NK_CHRONO_PASSES.
 			struct ChronoImage {
 					float64 reunionMs, chevauchementMs, extentMs, periodMs;
 					uint32 n, nPeriod;
 					uint64 previousStart;
 					uint32 imagePrec;
 			};
+
 			ChronoImage sChronoImg = {0.0, 0.0, 0.0, 0.0, 0u, 0u, 0ull, 0u};
 
 			void ChronoJudgeImage(const uint64 *t0, const uint64 *t1, uint32 nb, float64 ns) {
@@ -138,9 +153,10 @@ namespace nkentseu {
 				sChronoImg.extentMs += (float64)(maxEnd - a[0]) * ns * 1e-6;
 				++sChronoImg.n;
 				// la periode : entre deux images jugees, divisee par le nombre d'images du graphe entre elles
-				if (sChronoImg.previousStart != 0ull && a[0] > sChronoImg.previousStart && sChronoImage > sChronoImg.imagePrec) {
+				if (sChronoImg.previousStart != 0ull && a[0] > sChronoImg.previousStart &&
+					sChronoImage > sChronoImg.imagePrec) {
 					sChronoImg.periodMs += (float64)(a[0] - sChronoImg.previousStart) * ns * 1e-6 /
-											(float64)(sChronoImage - sChronoImg.imagePrec);
+										   (float64)(sChronoImage - sChronoImg.imagePrec);
 					++sChronoImg.nPeriod;
 				}
 				sChronoImg.previousStart = a[0];
@@ -172,8 +188,9 @@ namespace nkentseu {
 					else
 						imgOne = false; // aucune mesure, ou plusieurs images dans ce releve : l'image n'est pas jugee
 				}
-				// NK_CHRONO_IMAGE_MUTATION=1 (la contre-epreuve de l'instrument) : la passe la plus longue est comptee DEUX fois,
-				// un recouvrement fabrique ; le chevauchement rapporte doit valoir sa duree, la reunion ne doit pas bouger.
+				// NK_CHRONO_IMAGE_MUTATION=1 (la contre-epreuve de l'instrument) : la passe la plus longue est comptee
+				// DEUX fois, un recouvrement fabrique ; le chevauchement rapporte doit valoir sa duree, la reunion ne
+				// doit pas bouger.
 				static const bool sImgMutation = env::GetEnvVar("NK_CHRONO_IMAGE_MUTATION") != nullptr;
 				if (imgOne && imgNb == sChronoNb && sImgMutation && imgNb < kChronoMax) {
 					uint32 worst = 0;
@@ -198,17 +215,19 @@ namespace nkentseu {
 					logger.Info("{0}", line);
 				}
 				char line[96];
-				NkSnprintf(line, sizeof(line), "[CHRONO-GPU] image %u : TOTAL des passes %8.4f ms\n", sChronoImage, total);
+				NkSnprintf(line, sizeof(line), "[CHRONO-GPU] image %u : TOTAL des passes %8.4f ms\n", sChronoImage,
+						   total);
 				logger.Info("{0}", line);
 				{ // l'instrument juge par lui-meme (voir ChronoJudgeImage)
 					const float64 k = sChronoImg.n > 0 ? 1.0 / (float64)sChronoImg.n : 0.0;
 					char l2[200];
-					NkSnprintf(l2, sizeof(l2),
-							   "[CHRONO-GPU] image %u : CARTE reunion %8.4f ms, chevauchement %8.4f ms, etendue %8.4f ms, "
-							   "periode %8.4f ms (%u images jugees, %u periodes)\n",
-							   sChronoImage, sChronoImg.reunionMs * k, sChronoImg.chevauchementMs * k, sChronoImg.extentMs * k,
-							   sChronoImg.nPeriod > 0 ? sChronoImg.periodMs / (float64)sChronoImg.nPeriod : 0.0, sChronoImg.n,
-							   sChronoImg.nPeriod);
+					NkSnprintf(
+						l2, sizeof(l2),
+						"[CHRONO-GPU] image %u : CARTE reunion %8.4f ms, chevauchement %8.4f ms, etendue %8.4f ms, "
+						"periode %8.4f ms (%u images jugees, %u periodes)\n",
+						sChronoImage, sChronoImg.reunionMs * k, sChronoImg.chevauchementMs * k, sChronoImg.extentMs * k,
+						sChronoImg.nPeriod > 0 ? sChronoImg.periodMs / (float64)sChronoImg.nPeriod : 0.0, sChronoImg.n,
+						sChronoImg.nPeriod);
 					logger.Info("{0}", l2);
 					sChronoImg.reunionMs = sChronoImg.chevauchementMs = sChronoImg.extentMs = sChronoImg.periodMs = 0.0;
 					sChronoImg.n = sChronoImg.nPeriod = 0u;
@@ -398,7 +417,10 @@ namespace nkentseu {
 			for (uint32 i = 0; i < R; i++)
 				lastWriter[i] = -1;
 
-			auto resIdx = [](NkGraphResId rid) -> int32 { return (rid == NK_INVALID_RES_ID) ? -1 : (int32)(rid - 1); };
+			auto resIdx = [](NkGraphResId rid) -> int32 {
+				// Rang d'une ressource, ou -1.
+				return (rid == NK_INVALID_RES_ID) ? -1 : (int32)(rid - 1);
+			};
 
 			// Collecte des dependances : adj[B] contient les passes qui dependent de B.
 			NkVector<NkVector<uint32>> adj;
@@ -513,7 +535,10 @@ namespace nkentseu {
 			for (uint32 i = 0; i < N; i++)
 				alivePass[i] = mPasses[i].alwaysExecute;
 
-			auto resIdx = [](NkGraphResId rid) -> int32 { return (rid == NK_INVALID_RES_ID) ? -1 : (int32)(rid - 1); };
+			auto resIdx = [](NkGraphResId rid) -> int32 {
+				// Rang d'une ressource, ou -1.
+				return (rid == NK_INVALID_RES_ID) ? -1 : (int32)(rid - 1);
+			};
 
 			bool changed = true;
 			while (changed) {
@@ -608,7 +633,8 @@ namespace nkentseu {
 																   ca.clearRGBA.w};
 							}
 						}
-						if (pass.hasDepth && pass.depth.resId == myId && pass.depth.loadOp == NkLoadOp::NK_LoadOp_Clear) {
+						if (pass.hasDepth && pass.depth.resId == myId &&
+							pass.depth.loadOp == NkLoadOp::NK_LoadOp_Clear) {
 							res.transientDesc.optClearDepth = pass.depth.clearDepth;
 						}
 					}
@@ -648,7 +674,8 @@ namespace nkentseu {
 							StateName(newState));
 			if (res.isBuffer) {
 				if (res.buffer.IsValid()) {
-					NkBufferBarrier b{res.buffer, res.currentState, newState, NkPipelineStage::NK_PipelineStage_All_Commands,
+					NkBufferBarrier b{res.buffer, res.currentState, newState,
+									  NkPipelineStage::NK_PipelineStage_All_Commands,
 									  NkPipelineStage::NK_PipelineStage_All_Commands};
 					cmd->Barrier(&b, 1, nullptr, 0);
 				}
@@ -768,7 +795,8 @@ namespace nkentseu {
 				// Pas de RenderPass automatique pour les passes compute, ni pour
 				// les passes "callback-only" (sans attachments declares — utile
 				// quand le sous-systeme gere son propre FBO, ex : NkShadowSystem).
-				bool needsRP = (pass.type != NkPassType::NK_PassType_Compute) && (!pass.colors.Empty() || pass.hasDepth);
+				bool needsRP =
+					(pass.type != NkPassType::NK_PassType_Compute) && (!pass.colors.Empty() || pass.hasDepth);
 				if (needsRP) {
 					// Setup des valeurs de clear (consommees par BeginRenderPass)
 					if (!pass.colors.Empty()) {
@@ -892,7 +920,8 @@ namespace nkentseu {
 								if (auto *r = FindRes(ca.resId)) {
 									NkAttachmentDesc ad;
 									ad.format = r->transientDesc.format;
-									ad.samples = r->transientDesc.samples; // (12/11) MSAA : l'attachement garde ses echantillons
+									ad.samples =
+										r->transientDesc.samples; // (12/11) MSAA : l'attachement garde ses echantillons
 									ad.loadOp = ca.loadOp;
 									ad.storeOp = NkStoreOp::NK_StoreOp_Store;
 									rpd.AddColor(ad);
@@ -968,25 +997,47 @@ namespace nkentseu {
 					// que la capture lisait la cible redirigee. On imprime a la premiere vue
 					// d'une passe et a CHAQUE changement de son tuple.
 					if (std::getenv("NK_RG_ETENDUE")) {
-						struct Vu { char name[32]; uint32 t[9]; };
-						static Vu sSeen[32]; static uint32 sNb = 0; static uint32 sLines = 0;
+						struct Vu {
+								char name[32];
+								uint32 t[9];
+						};
+
+						static Vu sSeen[32];
+						static uint32 sNb = 0;
+						static uint32 sLines = 0;
 						uint32 dw = 0, dh = 0, imp = 0, tex = 0;
 						if (!pass.colors.Empty()) {
 							if (auto *r = FindRes(pass.colors[0].resId)) {
-								dw = r->transientDesc.width; dh = r->transientDesc.height;
-								imp = r->isTransient ? 0u : 1u; tex = r->texture.IsValid() ? 1u : 0u;
+								dw = r->transientDesc.width;
+								dh = r->transientDesc.height;
+								imp = r->isTransient ? 0u : 1u;
+								tex = r->texture.IsValid() ? 1u : 0u;
 							}
 						}
 						const uint32 t[9] = {rpW, rpH, swW, swH, needsCustomFB ? 1u : 0u, imp, tex, dw, dh};
 						Vu *v = nullptr;
 						for (uint32 i = 0; i < sNb; ++i)
-							if (std::strncmp(sSeen[i].name, pass.name.CStr(), 31) == 0) { v = &sSeen[i]; break; }
+							if (std::strncmp(sSeen[i].name, pass.name.CStr(), 31) == 0) {
+								v = &sSeen[i];
+								break;
+							}
 						bool change = false;
-						if (!v && sNb < 32) { v = &sSeen[sNb++]; std::strncpy(v->name, pass.name.CStr(), 31); v->name[31] = 0; change = true; }
-						if (v && !change) for (int k = 0; k < 9; ++k) if (v->t[k] != t[k]) { change = true; break; }
+						if (!v && sNb < 32) {
+							v = &sSeen[sNb++];
+							std::strncpy(v->name, pass.name.CStr(), 31);
+							v->name[31] = 0;
+							change = true;
+						}
+						if (v && !change)
+							for (int k = 0; k < 9; ++k)
+								if (v->t[k] != t[k]) {
+									change = true;
+									break;
+								}
 						if (v && change && sLines < 200) {
 							++sLines;
-							for (int k = 0; k < 9; ++k) v->t[k] = t[k];
+							for (int k = 0; k < 9; ++k)
+								v->t[k] = t[k];
 							std::printf("[rg-etendue] %-16s viewport/ciseaux %ux%u | swapchain %ux%u | fbo custom=%u"
 										" | couleur0 : importee=%u handle=%u declaree %ux%u\n",
 										pass.name.CStr(), rpW, rpH, swW, swH, t[4], imp, tex, dw, dh);
@@ -1116,17 +1167,17 @@ namespace nkentseu {
 			float32 totalGpu = 0.f, totalCpu = 0.f;
 			for (auto *p : mSorted) {
 				char buf[160];
-				nkentseu::NkSnprintf(buf, sizeof(buf), "  %-24s : GPU %.3f ms  CPU %.3f ms\n", p->name.CStr(), p->gpuTimeMs,
-						 p->cpuTimeMs);
+				nkentseu::NkSnprintf(buf, sizeof(buf), "  %-24s : GPU %.3f ms  CPU %.3f ms\n", p->name.CStr(),
+									 p->gpuTimeMs, p->cpuTimeMs);
 				out += buf;
 				totalGpu += p->gpuTimeMs;
 				totalCpu += p->cpuTimeMs;
 			}
 			char total[128];
 			nkentseu::NkSnprintf(total, sizeof(total),
-					 "  ----------------------------------------\n"
-					 "  TOTAL                    : GPU %.3f ms  CPU %.3f ms\n",
-					 totalGpu, totalCpu);
+								 "  ----------------------------------------\n"
+								 "  TOTAL                    : GPU %.3f ms  CPU %.3f ms\n",
+								 totalGpu, totalCpu);
 			out += total;
 			return out;
 		}

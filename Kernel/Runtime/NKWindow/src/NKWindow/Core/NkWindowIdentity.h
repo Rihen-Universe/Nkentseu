@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKWINDOWIDENTITY_H__
+#define __NKENTSEU_NKWINDOW_NKWINDOWIDENTITY_H__
 // =============================================================================
 // NkWindowIdentity.h — L'IDENTITE D'UNE APPLICATION AUPRES DE L'OS
 //
@@ -35,7 +40,8 @@
  * @ingroup NKWindow
  * @note Explication détaillée : Docs/reference/fr/NKWindow/NkWindowIdentity.md.
  * @note Exemple compilé : Docs/exemples/Runtime/NKWindow/identite.cpp.
- * @note Priorité : variable d'environnement NkAppUserModelID, puis identifiant déclaré, puis Rihen.Nkentseu.<nom de l'exécutable>.
+ * @note Priorité : variable d'environnement NkAppUserModelID, puis identifiant déclaré, puis Rihen.Nkentseu.<nom de
+ * l'exécutable>.
  */
 
 #include "NKContainers/String/NkString.h"
@@ -52,14 +58,16 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkWindowExecutableName
-	 * @brief Donne le nom de l'exécutable de ce processus, sans dossier ni extension (par exemple UnkenyEditor, NKCode).
+	 * @brief Donne le nom de l'exécutable de ce processus, sans dossier ni extension (par exemple UnkenyEditor,
+	 * NKCode).
 	 * @return Le nom, ou une chaîne vide si l'OS ne le dit pas.
 	 */
 	NkString NkWindowExecutableName() noexcept;
 
 	/**
 	 * @fn NkWindowIdentitySegment
-	 * @brief Convertit un nom quelconque en segment d'AUMID : lettres, chiffres, '.' et '-' sont gardés, le reste devient '-', 64 caractères au plus.
+	 * @brief Convertit un nom quelconque en segment d'AUMID : lettres, chiffres, '.' et '-' sont gardés, le reste
+	 * devient '-', 64 caractères au plus.
 	 * @param name Nom à convertir.
 	 * @return Le segment obtenu.
 	 */
@@ -76,14 +84,16 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkWindowComputedIdentity
-	 * @brief Calcule l'identifiant que ce processus prendra, par priorité : environnement, puis déclaré, puis exécutable.
+	 * @brief Calcule l'identifiant que ce processus prendra, par priorité : environnement, puis déclaré, puis
+	 * exécutable.
 	 * @return L'identifiant calculé.
 	 */
 	NkString NkWindowComputedIdentity() noexcept;
 
 	/**
 	 * @fn NkWindowApplyIdentity
-	 * @brief Pose l'identifiant calculé auprès de l'OS, une seule fois par processus (les appels suivants ne font rien).
+	 * @brief Pose l'identifiant calculé auprès de l'OS, une seule fois par processus (les appels suivants ne font
+	 * rien).
 	 * @return true si l'OS l'a accepté.
 	 * @note Sans objet hors Windows : rend true.
 	 */
@@ -91,9 +101,12 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkWindowSetIdentity
-	 * @brief Lit l'identifiant effectivement tenu par l'OS pour ce processus (Windows : GetCurrentProcessExplicitAppUserModelID).
+	 * @brief Lit l'identifiant effectivement tenu par l'OS pour ce processus (Windows :
+	 * GetCurrentProcessExplicitAppUserModelID).
 	 * @return L'identifiant, ou une chaîne vide s'il n'y en a pas.
 	 */
 	NkString NkWindowSetIdentity() noexcept;
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKWINDOWIDENTITY_H__

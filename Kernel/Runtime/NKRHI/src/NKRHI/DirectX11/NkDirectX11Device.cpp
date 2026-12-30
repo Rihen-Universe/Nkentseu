@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkRHI_Device_DX11.cpp — Backend DirectX 11.1
 //
 // LEVIER NK_DX11_WARP (22/12/2026) : NK_DX11_WARP=1 (exactement) cree le peripherique en WARP, le
@@ -13,7 +15,7 @@
 #include "NkDirectX11CommandBuffer.h"
 #include "NKRHI/Core/NkGpuPolicy.h"
 #include "NKLogger/NkLog.h"
-#include "NKRHI/Core/NkOrphanBindings.h" // (02/12/2026, trr23)
+#include "NKRHI/Core/NkOrphanBindings.h" // (02/12/2026)
 #include "NKMemory/NkAllocator.h"
 #include "NKSL/ShaderConvert/NkShaderConvert.h" // NkShaderCache : cache du DXBC compilé
 #include <cstring>
@@ -190,7 +192,8 @@ namespace nkentseu {
 		IDXGIAdapter1 *selectedAdapter = nullptr;
 		IDXGIFactory1 *enumFactory = nullptr;
 		// (33) avant : if (SUCCEEDED(CreateDXGIFactory1(...)) && enumFactory) { ; sous le levier, pas d'enumeration.
-		if (!forceWarp && SUCCEEDED(CreateDXGIFactory1(__uuidof(IDXGIFactory1), (void **)&enumFactory)) && enumFactory) {
+		if (!forceWarp && SUCCEEDED(CreateDXGIFactory1(__uuidof(IDXGIFactory1), (void **)&enumFactory)) &&
+			enumFactory) {
 			struct Candidate {
 					IDXGIAdapter1 *adapter = nullptr;
 					UINT index = 0;
@@ -270,8 +273,9 @@ namespace nkentseu {
 		// Avant : selectedAdapter ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_HARDWARE, dans les deux appels.
 		const D3D_DRIVER_TYPE driverType =
 			selectedAdapter ? D3D_DRIVER_TYPE_UNKNOWN : (forceWarp ? D3D_DRIVER_TYPE_WARP : D3D_DRIVER_TYPE_HARDWARE);
-		HRESULT hr = D3D11CreateDevice(selectedAdapter, driverType, nullptr, flags, requestedLevels,
-									   requestedLevelCount, D3D11_SDK_VERSION, &baseDevice, &createdLevel, &baseContext);
+		HRESULT hr =
+			D3D11CreateDevice(selectedAdapter, driverType, nullptr, flags, requestedLevels, requestedLevelCount,
+							  D3D11_SDK_VERSION, &baseDevice, &createdLevel, &baseContext);
 
 		// Retry sans la couche DEBUG si elle n'est pas installée (Graphics Tools absent).
 		if (FAILED(hr) && (flags & D3D11_CREATE_DEVICE_DEBUG)) {
@@ -449,7 +453,8 @@ namespace nkentseu {
 
 		// Render pass
 		NkRenderPassDesc rpd;
-		rpd.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_BGRA8_Unorm)).SetDepth(NkAttachmentDesc::Depth());
+		rpd.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_BGRA8_Unorm))
+			.SetDepth(NkAttachmentDesc::Depth());
 		mSwapchainRP = CreateRenderPass(rpd);
 
 		NkFramebufferDesc fbd;
@@ -565,7 +570,8 @@ namespace nkentseu {
 		mSwapchainDepthTex = CreateTexture(dd);
 
 		NkRenderPassDesc rpd;
-		rpd.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_BGRA8_Unorm)).SetDepth(NkAttachmentDesc::Depth());
+		rpd.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_BGRA8_Unorm))
+			.SetDepth(NkAttachmentDesc::Depth());
 		mSwapchainRP = CreateRenderPass(rpd);
 
 		NkFramebufferDesc fbd;
@@ -666,8 +672,8 @@ namespace nkentseu {
 		// donc des vues RAW (R32_TYPELESS + FLAG_RAW), pas STRUCTURED. Une vue
 		// structured (stride 4) etait incompatible -> le VS skin lisait des
 		// bones = 0 -> mesh a l'origine -> INVISIBLE sur DX11.
-		bool isStorage =
-			NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Storage_Buffer) || desc.type == NkBufferType::NK_BufferType_Storage;
+		bool isStorage = NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Storage_Buffer) ||
+						 desc.type == NkBufferType::NK_BufferType_Storage;
 		if (isStorage) {
 			bd.BindFlags |= D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_UNORDERED_ACCESS;
 			bd.MiscFlags |= D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS;
@@ -755,7 +761,7 @@ namespace nkentseu {
 		NK_DX11_SAFE(it->uav);
 		NK_DX11_SAFE(it->buf);
 		mBuffers.Erase(h.id);
-		++mGenerationDestructions; // (trr23) les jeux qui le liaient seront reverifies
+		++mGenerationDestructions; // les jeux qui le liaient seront reverifies
 		h.id = 0;
 	}
 
@@ -1067,7 +1073,7 @@ namespace nkentseu {
 				sd.TextureCube.MipLevels = td.MipLevels;
 			} else {
 				sd.ViewDimension = desc.samples > NkSampleCount::NK_SampleCount_S1 ? D3D11_SRV_DIMENSION_TEXTURE2DMS
-																	   : D3D11_SRV_DIMENSION_TEXTURE2D;
+																				   : D3D11_SRV_DIMENSION_TEXTURE2D;
 				sd.Texture2D.MipLevels = td.MipLevels;
 			}
 			hr = mDevice->CreateShaderResourceView(tex, &sd, &t.srv);
@@ -1080,8 +1086,8 @@ namespace nkentseu {
 		if (td.BindFlags & D3D11_BIND_DEPTH_STENCIL) {
 			D3D11_DEPTH_STENCIL_VIEW_DESC dd{};
 			dd.Format = dsvFormat;
-			dd.ViewDimension =
-				desc.samples > NkSampleCount::NK_SampleCount_S1 ? D3D11_DSV_DIMENSION_TEXTURE2DMS : D3D11_DSV_DIMENSION_TEXTURE2D;
+			dd.ViewDimension = desc.samples > NkSampleCount::NK_SampleCount_S1 ? D3D11_DSV_DIMENSION_TEXTURE2DMS
+																			   : D3D11_DSV_DIMENSION_TEXTURE2D;
 			hr = mDevice->CreateDepthStencilView(tex, &dd, &t.dsv);
 			NK_DX11_CHECK(hr, "CreateDepthStencilView");
 		}
@@ -1127,7 +1133,7 @@ namespace nkentseu {
 			NK_DX11_SAFE(it->uav);
 		}
 		mTextures.Erase(h.id);
-		++mGenerationDestructions; // (trr23) les jeux et framebuffers qui la liaient seront reverifies
+		++mGenerationDestructions; // les jeux et framebuffers qui la liaient seront reverifies
 		h.id = 0;
 	}
 
@@ -1152,9 +1158,10 @@ namespace nkentseu {
 		D3D11_BOX box{x, y, z, x + w, y + h, z + d2};
 		uint32 sub = D3D11CalcSubresource(mip, layer, desc.mipLevels ? desc.mipLevels : 1);
 		// (15/12/2026) LES DERNIERS NIVEAUX D'UNE TEXTURE PAR BLOCS RESTAIENT NOIRS. D3D11 refuse, sans
-		// erreur rendue, une zone dont les bords ne tombent pas sur un bloc : les niveaux 2x2 et 1x1 d'un actif cuit (BC1 a
-		// BC7) n'etaient jamais ecrits et valaient zero. Vu de loin, ou ces niveaux servent, le gazon devenait une bande
-		// noire a l'horizon (DirectX 11 seul). La zone va jusqu'au bord du bloc, comme la taille physique du niveau.
+		// erreur rendue, une zone dont les bords ne tombent pas sur un bloc : les niveaux 2x2 et 1x1 d'un actif cuit
+		// (BC1 a BC7) n'etaient jamais ecrits et valaient zero. Vu de loin, ou ces niveaux servent, le gazon devenait
+		// une bande noire a l'horizon (DirectX 11 seul). La zone va jusqu'au bord du bloc, comme la taille physique du
+		// niveau.
 		if (NkFormatIsBlockCompressed(desc.format)) {
 			uint32 bw = 1, bh = 1;
 			NkFormatBlockDim(desc.format, bw, bh);
@@ -1211,7 +1218,7 @@ namespace nkentseu {
 			return;
 		NK_DX11_SAFE(it->ss);
 		mSamplers.Erase(h.id);
-		++mGenerationDestructions; // (trr23)
+		++mGenerationDestructions; //
 		h.id = 0;
 	}
 
@@ -1424,9 +1431,9 @@ namespace nkentseu {
 		// Rasterizer state
 		D3D11_RASTERIZER_DESC1 rd{};
 		rd.FillMode = d.rasterizer.fillMode == NkFillMode::NK_FillMode_Solid ? D3D11_FILL_SOLID : D3D11_FILL_WIREFRAME;
-		rd.CullMode = d.rasterizer.cullMode == NkCullMode::NK_CullMode_None	  ? D3D11_CULL_NONE
+		rd.CullMode = d.rasterizer.cullMode == NkCullMode::NK_CullMode_None	   ? D3D11_CULL_NONE
 					  : d.rasterizer.cullMode == NkCullMode::NK_CullMode_Front ? D3D11_CULL_FRONT
-																	  : D3D11_CULL_BACK;
+																			   : D3D11_CULL_BACK;
 		// ⚠️ RECALIBRAGE D'ENROULEMENT (essai groupe 1), CALQUE SUR CELUI DE VULKAN.
 		// Le sens d'enroulement se determine sur l'AIRE SIGNEE en coordonnees de
 		// framebuffer. Negativer Y en sortie du nuanceur de sommets en inverse le
@@ -1544,7 +1551,7 @@ namespace nkentseu {
 		for (uint32 i = 0; i < d.colorAttachments.Size(); i++) {
 			auto it = mTextures.Find(d.colorAttachments[i].id);
 			if (it) {
-				fb.colorTexIds[fb.rtvCount] = d.colorAttachments[i].id; // (trr23)
+				fb.colorTexIds[fb.rtvCount] = d.colorAttachments[i].id; //
 				fb.rtvs[fb.rtvCount++] = it->rtv;
 			}
 		}
@@ -1552,10 +1559,10 @@ namespace nkentseu {
 			auto it = mTextures.Find(d.depthAttachment.id);
 			if (it) {
 				fb.dsv = it->dsv;
-				fb.depthTexId = d.depthAttachment.id; // (trr23)
+				fb.depthTexId = d.depthAttachment.id; //
 			}
 		}
-		fb.generation = mGenerationDestructions; // (trr23) verifie a sa creation
+		fb.generation = mGenerationDestructions; // verifie a sa creation
 		uint64 hid = NextId();
 		mFramebuffers[hid] = fb;
 		NkFramebufferHandle h;
@@ -1620,7 +1627,7 @@ namespace nkentseu {
 					break;
 				}
 			if (!slot) {
-				if (ds.count >= NkDX11DescSet::kMaxSlots) // (trr19) garde : jamais hors du tableau
+				if (ds.count >= NkDX11DescSet::kMaxSlots) // garde : jamais hors du tableau
 					continue;
 				slot = &ds.slots[ds.count++];
 				slot->slot = w.binding;
@@ -1635,7 +1642,7 @@ namespace nkentseu {
 					// le binder en SRV (VS/PS skinning) ou UAV (compute).
 					slot->srv = bit->srv;
 					slot->uav = bit->uav;
-					slot->bufId = w.buffer.id; // (trr23) d'ou viennent ces pointeurs
+					slot->bufId = w.buffer.id; // d'ou viennent ces pointeurs
 					slot->texId = 0;
 				}
 			}
@@ -1644,17 +1651,19 @@ namespace nkentseu {
 				if (tit) {
 					slot->srv = tit->srv;
 					slot->uav = tit->uav;
-					slot->texId = w.texture.id; // (trr23)
+					slot->texId = w.texture.id; //
 					slot->bufId = 0;
-					slot->kind = slot->ss ? NkDX11DescSet::Slot::NK_Slot_Texture_And_Sampler : NkDX11DescSet::Slot::NK_Slot_Texture;
+					slot->kind = slot->ss ? NkDX11DescSet::Slot::NK_Slot_Texture_And_Sampler
+										  : NkDX11DescSet::Slot::NK_Slot_Texture;
 				}
 			}
 			if (w.sampler.IsValid()) {
 				auto sit2 = mSamplers.Find(w.sampler.id);
 				if (sit2) {
 					slot->ss = sit2->ss;
-					slot->sampId = w.sampler.id; // (trr23)
-					slot->kind = slot->srv ? NkDX11DescSet::Slot::NK_Slot_Texture_And_Sampler : NkDX11DescSet::Slot::NK_Slot_Sampler;
+					slot->sampId = w.sampler.id; //
+					slot->kind = slot->srv ? NkDX11DescSet::Slot::NK_Slot_Texture_And_Sampler
+										   : NkDX11DescSet::Slot::NK_Slot_Sampler;
 				}
 			}
 		}
@@ -1664,7 +1673,7 @@ namespace nkentseu {
 		auto it = mDescSets.Find(id);
 		if (!it)
 			return;
-		if (it->generation != mGenerationDestructions) { // (trr23) jamais une vue d'une ressource detruite
+		if (it->generation != mGenerationDestructions) { // jamais une vue d'une ressource detruite
 			threading::NkScopedLockMutex lock(mMutex);
 			CheckSet(*it);
 		}
@@ -1757,7 +1766,7 @@ namespace nkentseu {
 			if (dx)
 				dx->Execute(this);
 		}
-		CheckRemoval("Submit (ExecuteCommandList)", S_OK); // (trr23) un retrait du peripherique ne reste pas muet
+		CheckRemoval("Submit (ExecuteCommandList)", S_OK); // un retrait du peripherique ne reste pas muet
 		if (fence.IsValid()) {
 			auto it = mFences.Find(fence.id);
 			if (it)
@@ -1773,7 +1782,7 @@ namespace nkentseu {
 		const UINT flags = (!mVsync && mAllowTearing) ? DXGI_PRESENT_ALLOW_TEARING : 0u;
 		ProbeBackground();
 		HRESULT phr = mSwapchain->Present(syncInterval, flags);
-		CheckRemoval("Present", phr); // (trr23) lu, jamais ignore
+		CheckRemoval("Present", phr); // lu, jamais ignore
 		// DIAG gated (NK_DX11_PRESENT_DIAG) : log si Present ne renvoie pas S_OK
 		// (DXGI_STATUS_OCCLUDED=0x087A0001, DEVICE_REMOVED=0x887A0005...) + la taille
 		// courante -> sert à diagnostiquer le "figeage après maximize" (occlusion).
@@ -1798,7 +1807,8 @@ namespace nkentseu {
 	}
 
 	// (16/12/2026) NK_DX11_FOND=<fichier> et NK_DX11_FOND_IMAGE=<n> : l'image n telle qu'elle part a l'ecran,
-	// relue dans la chaine d'echange avant sa presentation (« largeur hauteur », puis les octets BGRA). Sans la variable : rien.
+	// relue dans la chaine d'echange avant sa presentation (« largeur hauteur », puis les octets BGRA). Sans la
+	// variable : rien.
 	void NkDirectX11Device::ProbeBackground() {
 		static const char *const sFile = getenv("NK_DX11_FOND");
 		if (!sFile || !sFile[0])
@@ -1873,8 +1883,9 @@ namespace nkentseu {
 	bool NkDirectX11Device::BeginFrame(NkFrameContext &frame) {
 		frame.frameIndex = mFrameIndex;
 		frame.frameNumber = mFrameNumber;
-		// (15/12/2026, A3) le chrono GPU : la tranche de cette image est recoltee (elle date de MAX_FRAMES images), puis
-		// rouverte sous une nouvelle requete disjointe ; les horodatages de l'image ne s'ecrivent que dans une tranche ouverte.
+		// (15/12/2026, A3) le chrono GPU : la tranche de cette image est recoltee (elle date de MAX_FRAMES images),
+		// puis rouverte sous une nouvelle requete disjointe ; les horodatages de l'image ne s'ecrivent que dans une
+		// tranche ouverte.
 		if (mChronoCreated && mContext) {
 			ChronoCollect(mFrameIndex);
 			mContext->Begin(mChronoDisjoint[mFrameIndex]);
@@ -1884,7 +1895,8 @@ namespace nkentseu {
 	}
 
 	void NkDirectX11Device::EndFrame(NkFrameContext &) {
-		if (mChronoCreated && mContext && mChronoState[mFrameIndex] == 1) { // (15/12/2026, A3) fin de la requete disjointe
+		if (mChronoCreated && mContext &&
+			mChronoState[mFrameIndex] == 1) { // (15/12/2026, A3) fin de la requete disjointe
 			mContext->End(mChronoDisjoint[mFrameIndex]);
 			mChronoState[mFrameIndex] = 2;
 		}
@@ -1913,7 +1925,8 @@ namespace nkentseu {
 		if (ctx == nullptr || k >= kNkDx11Chronos || mChronoRefuse || mDevice == nullptr)
 			return;
 		if (!mChronoCreated) {
-			// la premiere demande cree les requetes ; la mesure commence a l'image suivante (BeginFrame ouvre la tranche)
+			// la premiere demande cree les requetes ; la mesure commence a l'image suivante (BeginFrame ouvre la
+			// tranche)
 			D3D11_QUERY_DESC qd{};
 			qd.Query = D3D11_QUERY_TIMESTAMP;
 			D3D11_QUERY_DESC qdj{};
@@ -1963,7 +1976,8 @@ namespace nkentseu {
 		const ULONGLONG limit = GetTickCount64() + 250u;
 		D3D11_QUERY_DATA_TIMESTAMP_DISJOINT dj{};
 		HRESULT hr;
-		while ((hr = mContext->GetData(mChronoDisjoint[slice], &dj, sizeof(dj), 0)) == S_FALSE && GetTickCount64() < limit)
+		while ((hr = mContext->GetData(mChronoDisjoint[slice], &dj, sizeof(dj), 0)) == S_FALSE &&
+			   GetTickCount64() < limit)
 			SwitchToThread();
 		if (hr != S_OK || dj.Disjoint || dj.Frequency == 0) {
 			++mChronoLost; // horloge disjointe (frequence changee) ou resultat absent : rien de faux n'est rendu
@@ -1976,7 +1990,8 @@ namespace nkentseu {
 			UINT64 v[2] = {0, 0};
 			bool ok = true;
 			for (uint32 j = 0; j < 2u && ok; ++j) {
-				while ((hr = mContext->GetData(mChronoQueries[slice][2u * k + j], &v[j], sizeof(UINT64), 0)) == S_FALSE &&
+				while ((hr = mContext->GetData(mChronoQueries[slice][2u * k + j], &v[j], sizeof(UINT64), 0)) ==
+						   S_FALSE &&
 					   GetTickCount64() < limit)
 					SwitchToThread();
 				ok = (hr == S_OK);
@@ -1990,7 +2005,8 @@ namespace nkentseu {
 				--mChronoResN[k];
 			}
 			const uint32 s = (mChronoResLu[k] + mChronoResN[k]) % kNkDx11ChronoRing;
-			// t0 converti seul, la duree convertie a part : un grand compteur de tics ne mange pas la precision de l'ecart
+			// t0 converti seul, la duree convertie a part : un grand compteur de tics ne mange pas la precision de
+			// l'ecart
 			mChronoRes[k][s][0] = (uint64)((float64)v[0] * nsParTic);
 			mChronoRes[k][s][1] = mChronoRes[k][s][0] + (uint64)((float64)(v[1] - v[0]) * nsParTic);
 			++mChronoResN[k];
@@ -2085,10 +2101,11 @@ namespace nkentseu {
 		return it;
 	}
 
-	// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkOrphanBindings.h). Le jeu et le framebuffer gardent des
+	// (02/12/2026) LES LIAISONS ORPHELINES (NkOrphanBindings.h). Le jeu et le framebuffer gardent des
 	// pointeurs BRUTS de vues ; une texture, un tampon ou un echantillonneur detruit fait monter la generation, et la
-	// porte suivante (GetDescSet, GetFBO, ApplyDescSet) reverifie : la vue d'un objet disparu est RETIREE, jamais relue.
-	// Le cout : une comparaison d'entiers par liaison tant que rien n'est detruit. Avant : `return it;` sans verification.
+	// porte suivante (GetDescSet, GetFBO, ApplyDescSet) reverifie : la vue d'un objet disparu est RETIREE, jamais
+	// relue. Le cout : une comparaison d'entiers par liaison tant que rien n'est detruit. Avant : `return it;` sans
+	// verification.
 	const NkDX11DescSet *NkDirectX11Device::GetDescSet(uint64 id) {
 		auto it = mDescSets.Find(id);
 		if (it && it->generation != mGenerationDestructions) {
@@ -2110,9 +2127,10 @@ namespace nkentseu {
 	void NkDirectX11Device::RecordOrphanBinding(const char *what, uint64 id, uint32 binding) {
 		++mOrphanBindings;
 		if (mOrphanBindings <= kNkRhiBindingLogMax)
-			NK_DX11_ERR("LIAISON ORPHELINE : %s #%llu detruit(e) encore lie(e) (liaison %u) : vue retiree, jamais relue "
-						"(%llu en tout)\n",
-						what, (unsigned long long)id, (unsigned)binding, (unsigned long long)mOrphanBindings);
+			NK_DX11_ERR(
+				"LIAISON ORPHELINE : %s #%llu detruit(e) encore lie(e) (liaison %u) : vue retiree, jamais relue "
+				"(%llu en tout)\n",
+				what, (unsigned long long)id, (unsigned)binding, (unsigned long long)mOrphanBindings);
 	}
 
 	void NkDirectX11Device::CheckSet(NkDX11DescSet &ds) {
@@ -2146,7 +2164,8 @@ namespace nkentseu {
 				if (s.kind == NkDX11DescSet::Slot::NK_Slot_Buffer)
 					s.kind = s.buf ? NkDX11DescSet::Slot::NK_Slot_Buffer : NkDX11DescSet::Slot::NK_Slot_None;
 				else if (s.srv || s.uav)
-					s.kind = s.ss ? NkDX11DescSet::Slot::NK_Slot_Texture_And_Sampler : NkDX11DescSet::Slot::NK_Slot_Texture;
+					s.kind =
+						s.ss ? NkDX11DescSet::Slot::NK_Slot_Texture_And_Sampler : NkDX11DescSet::Slot::NK_Slot_Texture;
 				else
 					s.kind = s.ss ? NkDX11DescSet::Slot::NK_Slot_Sampler : NkDX11DescSet::Slot::NK_Slot_None;
 			}
@@ -2171,7 +2190,7 @@ namespace nkentseu {
 		fb.generation = mGenerationDestructions;
 	}
 
-	// (02/12/2026, trr23, demande de noyaux-vitesse) le retour lu, jamais ignore : un HRESULT d'echec, ou un retrait du
+	// (02/12/2026, demande de noyaux-vitesse) le retour lu, jamais ignore : un HRESULT d'echec, ou un retrait du
 	// peripherique, devient l'erreur nommee de NkIDevice (la premiere, journalisee une fois).
 	void NkDirectX11Device::CheckRemoval(const char *ou, HRESULT hr) {
 		if (mDeviceError != NkDeviceError::NK_DeviceError_None || NkRhiSubmitMutation())
@@ -2279,9 +2298,11 @@ namespace nkentseu {
 		bool aniso = false; // détection simplifiée
 		if (cmp)
 			return D3D11_FILTER_COMPARISON_MIN_MAG_MIP_LINEAR;
-		if (mag == NkFilter::NK_Filter_Linear && min == NkFilter::NK_Filter_Linear && mip == NkMipFilter::NK_MipFilter_Linear)
+		if (mag == NkFilter::NK_Filter_Linear && min == NkFilter::NK_Filter_Linear &&
+			mip == NkMipFilter::NK_MipFilter_Linear)
 			return D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-		if (mag == NkFilter::NK_Filter_Nearest && min == NkFilter::NK_Filter_Nearest && mip == NkMipFilter::NK_MipFilter_Nearest)
+		if (mag == NkFilter::NK_Filter_Nearest && min == NkFilter::NK_Filter_Nearest &&
+			mip == NkMipFilter::NK_MipFilter_Nearest)
 			return D3D11_FILTER_MIN_MAG_MIP_POINT;
 		return D3D11_FILTER_MIN_MAG_LINEAR_MIP_POINT;
 	}

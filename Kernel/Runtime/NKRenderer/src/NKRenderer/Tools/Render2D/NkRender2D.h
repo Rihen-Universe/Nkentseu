@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKRENDER2D_H__
+#define __NKENTSEU_NKRENDERER_NKRENDER2D_H__
 /**
  * @file NkRender2D.h
  * @brief Le rendu 2D : sprites, formes, 9-slice, pile de découpe et regroupement automatique des tracés.
@@ -8,7 +11,9 @@
 // =============================================================================
 // NkRender2D.h  — NKRenderer v4.0  (Tools/Render2D/)
 // Sprites, shapes, 9-slice, clip stack, batching automatique.
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
@@ -45,7 +50,7 @@ namespace nkentseu {
 				// ne sert plus qu'a une camera 2D (cX, cY, zoom).
 				void Begin(NkICommandBuffer *cmd, uint32 w, uint32 h, float32 cX = 0, float32 cY = 0,
 						   float32 zoom = 1.f, float32 rotDeg = 0.f);
-				// (11/12/2026, kits-correctifs-1) La projection par defaut, en pixels de la cible (w x h),
+				// (11/12/2026) La projection par defaut, en pixels de la cible (w x h),
 				// SANS toucher au command buffer. Avant, un appelant qui dessinait sans Begin() (le cours
 				// « Ma salle », etapes 3 et 5) gardait une projection NULLE : tous les sommets en (0,0,0,0),
 				// rien de dessine, et une fenetre « noire » (seule la couleur d'effacement) sur toutes les API.
@@ -248,7 +253,7 @@ namespace nkentseu {
 				NkPipelineHandle mPipeGlow;
 				NkVec4f mGlowColor = {1.f, 0.5f, 0.1f, 1.f};
 				NkVec4f mGlowParams = {3.f, 1.f, 0.f, 0.f}; // x=power
-				bool mGlowNext = false; // arme par DrawSpriteGlow pour le PushQuad suivant
+				bool mGlowNext = false;						// arme par DrawSpriteGlow pour le PushQuad suivant
 				NkDescSetHandle mTexLayout, mTexSet;
 				// Pool de descriptor sets pour l'atlas PER-BATCH (binding 0) : le set
 				// unique partage etait ecrase au Submit sur GL (execution differee →
@@ -293,3 +298,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKRENDER2D_H__

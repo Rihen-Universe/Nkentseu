@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMESHNETTOYAGEPARAMS_H__
+#define __NKENTSEU_NKRENDERER_NKMESHNETTOYAGEPARAMS_H__
 /**
  * @file NkMeshNettoyageParams.h
  * @brief Les réglages des trois opérations de nettoyage, seuls, pour que la commande d'édition puisse les porter.
@@ -59,9 +64,9 @@ namespace nkentseu {
 		 *        détachés sur un maillage.
 		 */
 		struct NkIsolatedParams {
-				int32 neighbors = 16;		 ///< k, borne a [1, 64]
+				int32 neighbors = 16;			  ///< k, borne a [1, 64]
 				float32 standardDeviations = 3.f; ///< n ; plus petit = plus severe
-				int32 passes = 2;		 ///< passes successives (>= 1) ; s'arrete si une passe ne retire rien
+				int32 passes = 2;				  ///< passes successives (>= 1) ; s'arrete si une passe ne retire rien
 				float32 ilotRelatif = 0.01f; ///< maillage : ilot si faces <= ilotRelatif x la plus grande composante
 		};
 
@@ -78,7 +83,7 @@ namespace nkentseu {
 		 */
 		struct NkEdgeSmoothingParams {
 				float32 sigmaNormales = 0.35f; ///< ecart de normales (norme de n_i - n_j) ; <= 0 : coupe
-				float32 spatialRadius = 1.f;	   ///< x la distance moyenne des centres de faces voisines
+				float32 spatialRadius = 1.f;   ///< x la distance moyenne des centres de faces voisines
 				int32 iterNormales = 20;	   ///< passes de filtrage des normales
 				int32 iterSommets = 10;		   ///< passes de mise a jour des sommets
 		};
@@ -101,8 +106,10 @@ namespace nkentseu {
 		 */
 		struct NkProjectionMLSParams {
 				float32 relativeRadius = 10.f; ///< h / espacement moyen
-				int32 order = 2;			///< 1 = plan, 2 = polynome de degre 2
+				int32 order = 2;			   ///< 1 = plan, 2 = polynome de degre 2
 		};
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMESHNETTOYAGEPARAMS_H__

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKUIKITWINDOW_H__
+#define __NKENTSEU_NKWINDOW_NKUIKITWINDOW_H__
 // =============================================================================
 // NkUIKitWindow.h - UIKit (iOS/tvOS) platform data for NkWindow (data only)
 // =============================================================================
@@ -11,12 +16,14 @@
 struct objc_object;
 /**
  * @typedef UIWindow
- * @brief Déclaration avancée de UIWindow, la fenêtre native iOS, pour les unités qui ne sont pas en Objective-C++ (alias de `struct objc_object`).
+ * @brief Déclaration avancée de UIWindow, la fenêtre native iOS, pour les unités qui ne sont pas en Objective-C++
+ * (alias de `struct objc_object`).
  */
 using UIWindow = struct objc_object;
 /**
  * @typedef UIView
- * @brief Déclaration avancée de UIView, la vue native iOS, pour les unités qui ne sont pas en Objective-C++ (alias de `struct objc_object`).
+ * @brief Déclaration avancée de UIView, la vue native iOS, pour les unités qui ne sont pas en Objective-C++ (alias de
+ * `struct objc_object`).
  */
 using UIView = struct objc_object;
 // (10/10) LA DEFINITION DU SDK VULKAN (vulkan_metal.h : typedef void CAMetalLayer;).
@@ -26,7 +33,8 @@ using UIView = struct objc_object;
 // Avant : using CAMetalLayer = struct objc_object;
 /**
  * @typedef CAMetalLayer
- * @brief Déclaration de CAMetalLayer (couche Metal) pour les unités sans Objective-C++ : le même `typedef void` que celui du SDK Vulkan.
+ * @brief Déclaration de CAMetalLayer (couche Metal) pour les unités sans Objective-C++ : le même `typedef void` que
+ * celui du SDK Vulkan.
  */
 typedef void CAMetalLayer;
 #endif
@@ -38,7 +46,8 @@ namespace nkentseu {
 
 	/**
 	 * @struct NkWindowData
-	 * @brief Données natives d'une fenêtre iOS (UIKit) embarquées dans NkWindow : fenêtre, vue, couche Metal, vue parente et observateurs d'écrans.
+	 * @brief Données natives d'une fenêtre iOS (UIKit) embarquées dans NkWindow : fenêtre, vue, couche Metal, vue
+	 * parente et observateurs d'écrans.
 	 */
 	struct NkWindowData {
 			UIWindow *mUIWindow = nullptr;
@@ -64,3 +73,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKUIKITWINDOW_H__

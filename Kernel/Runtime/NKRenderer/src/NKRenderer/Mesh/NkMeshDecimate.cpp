@@ -1,8 +1,11 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NkMeshDecimate.cpp
 // @Brief   Decimation QEM par contraction d'aretes. Voir l'en-tete pour le
 //          POURQUOI ; ici le COMMENT.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -37,6 +40,7 @@ namespace nkentseu {
 						i += w * nz * nd;
 						j += w * nd * nd;
 					}
+
 					void Add(const Quadric &o) {
 						a += o.a;
 						b += o.b;
@@ -49,9 +53,10 @@ namespace nkentseu {
 						i += o.i;
 						j += o.j;
 					}
+
 					float64 Eval(float64 x, float64 y, float64 z) const {
-						return a * x * x + 2 * b * x * y + 2 * c * x * z + 2 * d * x + e * y * y + 2 * f * y * z
-							   + 2 * g * y + h * z * z + 2 * i * z + j;
+						return a * x * x + 2 * b * x * y + 2 * c * x * z + 2 * d * x + e * y * y + 2 * f * y * z +
+							   2 * g * y + h * z * z + 2 * i * z + j;
 					}
 			};
 
@@ -62,15 +67,19 @@ namespace nkentseu {
 			inline V3 Sub(const V3 &p, const V3 &q) {
 				return V3{p.x - q.x, p.y - q.y, p.z - q.z};
 			}
+
 			inline V3 Cross(const V3 &p, const V3 &q) {
 				return V3{p.y * q.z - p.z * q.y, p.z * q.x - p.x * q.z, p.x * q.y - p.y * q.x};
 			}
+
 			inline float64 Dot(const V3 &p, const V3 &q) {
 				return p.x * q.x + p.y * q.y + p.z * q.z;
 			}
+
 			inline float64 Len(const V3 &p) {
 				return sqrt(Dot(p, p));
 			}
+
 			inline V3 Norm(const V3 &p) {
 				const float64 l = Len(p);
 				return l > 1e-20 ? V3{p.x / l, p.y / l, p.z / l} : V3{0, 0, 0};
@@ -103,6 +112,7 @@ namespace nkentseu {
 							i = p;
 						}
 					}
+
 					bool Pop(HeapItem &out) {
 						if (h.Empty())
 							return false;
@@ -133,9 +143,9 @@ namespace nkentseu {
 
 			struct Ctx {
 					NkVector<V3> pos;
-					NkVector<uint32> sorting;	 ///< 3 indices par triangle
-					NkVector<uint16> triMat; ///< materiau de la FACE MERE de chaque triangle
-					NkVector<uint8> triDead; ///< 1 = triangle supprime
+					NkVector<uint32> sorting; ///< 3 indices par triangle
+					NkVector<uint16> triMat;  ///< materiau de la FACE MERE de chaque triangle
+					NkVector<uint8> triDead;  ///< 1 = triangle supprime
 					NkVector<uint8> vertDead;
 					NkVector<uint32> stamp; ///< incremente a chaque modification d'un sommet
 					NkVector<Quadric> quad;
@@ -148,6 +158,7 @@ namespace nkentseu {
 						const V3 &C = pos[sorting[t * 3 + 2]];
 						return Norm(Cross(Sub(B, A), Sub(C, A)));
 					}
+
 					float64 TriArea(uint32 t) const {
 						const V3 &A = pos[sorting[t * 3 + 0]];
 						const V3 &B = pos[sorting[t * 3 + 1]];
@@ -287,8 +298,8 @@ namespace nkentseu {
 			V3 OptimalPos(const Quadric &q, const V3 &pu, const V3 &pv) {
 				const float64 m00 = q.a, m01 = q.b, m02 = q.c;
 				const float64 m11 = q.e, m12 = q.f, m22 = q.h;
-				const float64 det = m00 * (m11 * m22 - m12 * m12) - m01 * (m01 * m22 - m12 * m02)
-									+ m02 * (m01 * m12 - m11 * m02);
+				const float64 det =
+					m00 * (m11 * m22 - m12 * m12) - m01 * (m01 * m22 - m12 * m02) + m02 * (m01 * m12 - m11 * m02);
 				if (det > 1e-12 || det < -1e-12) {
 					const float64 i00 = (m11 * m22 - m12 * m12) / det;
 					const float64 i01 = -(m01 * m22 - m02 * m12) / det;
@@ -605,8 +616,8 @@ namespace nkentseu {
 			// `quadify` reste faux : QEM produit des triangles, c'est assume dans
 			// l'en-tete. Le compteur de fusion est branche quand meme — s'il devient
 			// vrai un jour, la perte sera comptee sans qu'on ait a y repenser.
-			m.BuildFromIndexed(outV.Data(), (uint32)outV.Size(), outI.Data(), (uint32)outI.Size(), false,
-							   outMat.Data(), &st.facesMaterialChanged);
+			m.BuildFromIndexed(outV.Data(), (uint32)outV.Size(), outI.Data(), (uint32)outI.Size(), false, outMat.Data(),
+							   &st.facesMaterialChanged);
 			m.RecomputeNormals();
 
 			st.matSlotsAfter = SlotsDistincts(m);
@@ -654,8 +665,7 @@ namespace nkentseu {
 			return fabs(Dot(n, ap));
 		}
 
-		void NkMeshDecimate::ShapeError(const NkEditMesh &m, const NkEditMesh &ref, float32 &outMean,
-										float32 &outMax) {
+		void NkMeshDecimate::ShapeError(const NkEditMesh &m, const NkEditMesh &ref, float32 &outMean, float32 &outMax) {
 			outMean = 0.f;
 			outMax = 0.f;
 			// Triangles de `m`, en positions brutes.

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Video/H264/NkH264Transform.cpp — transformée + quant H.264.
 // =============================================================================
@@ -18,12 +20,12 @@ namespace nkentseu {
 					return 1;
 				return 2;
 			}
+
 			// MF (quantification) : [qp%6][classe].
 			const int32 kMF[6][3] = {{13107, 5243, 8066}, {11916, 4660, 7490}, {10082, 4194, 6554},
-									 {9362, 3647, 5825},   {8192, 3355, 5243}, {7282, 2893, 4559}};
+									 {9362, 3647, 5825},  {8192, 3355, 5243},  {7282, 2893, 4559}};
 			// normAdjust (déquantification) : [qp%6][classe].
-			const int32 kV[6][3] = {{10, 16, 13}, {11, 18, 14}, {13, 20, 16},
-									{14, 23, 18}, {16, 25, 20}, {18, 29, 23}};
+			const int32 kV[6][3] = {{10, 16, 13}, {11, 18, 14}, {13, 20, 16}, {14, 23, 18}, {16, 25, 20}, {18, 29, 23}};
 
 			inline int32 Sign(int32 v) {
 				return v < 0 ? -1 : 1;
@@ -172,23 +174,33 @@ namespace nkentseu {
 		void NkH264Transform::Dequant8x8(const int32 lvl[64], int32 coef[64], int32 qp, const uint8 *w) {
 			// normAdjust8x8 (Table 8-14) : 6 valeurs par (qp%6), selectionnees par la position (i,j).
 			static const int32 v8[6][6] = {{20, 18, 32, 19, 25, 24}, {22, 19, 35, 21, 28, 26},
-				{26, 23, 42, 24, 33, 31}, {28, 25, 45, 26, 35, 33},
-				{32, 28, 51, 30, 40, 38}, {36, 32, 58, 34, 46, 43}};
+										   {26, 23, 42, 24, 33, 31}, {28, 25, 45, 26, 35, 33},
+										   {32, 28, 51, 30, 40, 38}, {36, 32, 58, 34, 46, 43}};
 			const int32 m = qp % 6, shift = qp / 6;
 			for (int32 idx = 0; idx < 64; ++idx) {
 				const int32 i = idx >> 3, j = idx & 7;
 				const int32 i4 = i & 3, j4 = j & 3, i2 = i & 1, j2 = j & 1;
 				int32 cls;
-				if (i4 == 0 && j4 == 0) cls = 0;
-				else if (i2 == 1 && j2 == 1) cls = 1;
-				else if (i4 == 2 && j4 == 2) cls = 2;
-				else if ((i4 == 0 && j2 == 1) || (i2 == 1 && j4 == 0)) cls = 3;
-				else if ((i4 == 0 && j4 == 2) || (i4 == 2 && j4 == 0)) cls = 4;
-				else cls = 5;
+				if (i4 == 0 && j4 == 0)
+					cls = 0;
+				else if (i2 == 1 && j2 == 1)
+					cls = 1;
+				else if (i4 == 2 && j4 == 2)
+					cls = 2;
+				else if ((i4 == 0 && j2 == 1) || (i2 == 1 && j4 == 0))
+					cls = 3;
+				else if ((i4 == 0 && j4 == 2) || (i4 == 2 && j4 == 0))
+					cls = 4;
+				else
+					cls = 5;
 				// weightScale : 16 (plat) ou la liste custom en raster ; LevelScale = weightScale * v8.
 				const int32 ls = (w ? (int32)w[idx] : 16) * v8[m][cls];
-				if (qp >= 36) coef[idx] = (lvl[idx] * ls) << (shift - 6);
-				else { const int32 sh = 6 - shift; coef[idx] = (lvl[idx] * ls + (1 << (sh - 1))) >> sh; }
+				if (qp >= 36)
+					coef[idx] = (lvl[idx] * ls) << (shift - 6);
+				else {
+					const int32 sh = 6 - shift;
+					coef[idx] = (lvl[idx] * ls + (1 << (sh - 1))) >> sh;
+				}
 			}
 		}
 
@@ -204,20 +216,30 @@ namespace nkentseu {
 				const int32 a7 = d[3] + d[5] + d[1] + (d[1] >> 1);
 				const int32 b1 = a1 + (a7 >> 2), b7 = a7 - (a1 >> 2);
 				const int32 b3 = a3 + (a5 >> 2), b5 = (a3 >> 2) - a5;
-				e[0] = b0 + b7; e[7] = b0 - b7; e[1] = b2 + b5; e[6] = b2 - b5;
-				e[2] = b4 + b3; e[5] = b4 - b3; e[3] = b6 + b1; e[4] = b6 - b1;
+				e[0] = b0 + b7;
+				e[7] = b0 - b7;
+				e[1] = b2 + b5;
+				e[6] = b2 - b5;
+				e[2] = b4 + b3;
+				e[5] = b4 - b3;
+				e[3] = b6 + b1;
+				e[4] = b6 - b1;
 			};
 			int32 t[64], row[8], er[8];
 			for (int32 i = 0; i < 8; ++i) {
-				for (int32 j = 0; j < 8; ++j) row[j] = in[i * 8 + j];
+				for (int32 j = 0; j < 8; ++j)
+					row[j] = in[i * 8 + j];
 				idct1d(row, er);
-				for (int32 j = 0; j < 8; ++j) t[i * 8 + j] = er[j];
+				for (int32 j = 0; j < 8; ++j)
+					t[i * 8 + j] = er[j];
 			}
 			int32 col[8], ec[8];
 			for (int32 j = 0; j < 8; ++j) {
-				for (int32 i = 0; i < 8; ++i) col[i] = t[i * 8 + j];
+				for (int32 i = 0; i < 8; ++i)
+					col[i] = t[i * 8 + j];
 				idct1d(col, ec);
-				for (int32 i = 0; i < 8; ++i) out[i * 8 + j] = (ec[i] + 32) >> 6;
+				for (int32 i = 0; i < 8; ++i)
+					out[i * 8 + j] = (ec[i] + 32) >> 6;
 			}
 		}
 
@@ -252,10 +274,9 @@ namespace nkentseu {
 
 		int32 NkH264Transform::ChromaQp(int32 lumaQp) {
 			// qPi = Clip3(0,51,QPy) → QPc (table 8-15). Identité < 30, puis compression.
-			static const int32 kMap[52] = {0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12,
-										   13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
-										   26, 27, 28, 29, 29, 30, 31, 32, 32, 33, 34, 34, 35,
-										   35, 36, 36, 37, 37, 37, 38, 38, 38, 39, 39, 39, 39};
+			static const int32 kMap[52] = {0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 15, 16, 17,
+										   18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 29, 30, 31, 32, 32, 33,
+										   34, 34, 35, 35, 36, 36, 37, 37, 37, 38, 38, 38, 39, 39, 39, 39};
 			const int32 qpi = lumaQp < 0 ? 0 : (lumaQp > 51 ? 51 : lumaQp);
 			return kMap[qpi];
 		}

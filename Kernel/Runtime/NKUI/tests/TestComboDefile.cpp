@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // @File    TestComboDefile.cpp
 // @Brief   La liste ouverte de NkUI::Combo défile à la molette, et ses éléments cachés ne se cliquent plus.
@@ -28,7 +30,7 @@
 using namespace nkentseu::nkui;
 
 namespace {
-	const char *const kElements[20] = {"e0",  "e1",  "e2",  "e3",  "e4",  "e5",  "e6",  "e7",  "e8",  "e9",
+	const char *const kElements[20] = {"e0",  "e1",	 "e2",	"e3",  "e4",  "e5",	 "e6",	"e7",  "e8",  "e9",
 									   "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19"};
 
 	// Une image : entrée neuve (position, clic, molette), puis le Combo en (0, 0).
@@ -64,7 +66,7 @@ NKUI_BANC(ComboDefile) {
 	const nkentseu::float32 premiereLigne = h + 2.f + h * 0.5f;
 
 	nkentseu::int32 choisi = 0;
-	UneImage(ctx, ls, dl, police, 10.f, h * 0.5f, true, 0.f, choisi);	 // ouvre
+	UneImage(ctx, ls, dl, police, 10.f, h * 0.5f, true, 0.f, choisi);		 // ouvre
 	UneImage(ctx, ls, dl, police, 40.f, premiereLigne, false, -3.f, choisi); // 3 crans vers le bas
 	UneImage(ctx, ls, dl, police, 40.f, premiereLigne, true, 0.f, choisi);	 // clic sur la première ligne visible
 	::printf("    après 3 crans, clic sur la première ligne : élément %d\n", static_cast<int>(choisi));

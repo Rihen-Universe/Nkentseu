@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Video/NkVideoRecorder.cpp — enregistreur A/V threadé (capture moteur → MP4).
 // La boucle de rendu pousse les trames dans une file (rapide) ; un thread de fond les
@@ -16,9 +18,8 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		bool NkVideoRecorder::Begin(const char *path, int32 width, int32 height, int32 fpsNum, int32 fpsDen,
-									int32 qp, int32 maxQueuedFrames, NkRecorderCodec codec, int32 mjpegQuality,
-									int32 gop) {
+		bool NkVideoRecorder::Begin(const char *path, int32 width, int32 height, int32 fpsNum, int32 fpsDen, int32 qp,
+									int32 maxQueuedFrames, NkRecorderCodec codec, int32 mjpegQuality, int32 gop) {
 			if (mOpen)
 				return false;
 			mWidth = width;
@@ -60,12 +61,16 @@ namespace nkentseu {
 					return false;
 			} else {
 				// GOP raisonnable pour de la capture temps réel (IDR régulières = seek/robustesse).
-				// (23/10) `gop` : 60 par defaut ; le direct de NKCode demande 2 s (YouTube : une image cle toutes les 2 s).
+				// (23/10) `gop` : 60 par defaut ; le direct de NKCode demande 2 s (YouTube : une image cle toutes les 2
+				// s).
 				if (!mEnc.Open(path, width, height, fpsNum, fpsDen, qp, gop > 0 ? gop : 60))
 					return false;
 			}
 			mOpen = true;
-			mWorker.Start([this](void *) { WorkerLoop(); }); // thread d'encodage
+			mWorker.Start([this](void *) {
+				// Boucle du fil d'encodage.
+				WorkerLoop();
+			}); // thread d'encodage
 			return true;
 		}
 
@@ -196,8 +201,7 @@ namespace nkentseu {
 					}
 					mLastEncodeNs = nowNs;
 					mMutex.Unlock();
-				}
-				else if (item.type == 1 && !mUseMjpeg)
+				} else if (item.type == 1 && !mUseMjpeg)
 					mEnc.WriteAudioPcm(item.track, reinterpret_cast<const int16 *>(item.data.Data()), item.frames);
 				else if (item.type == 3 && !mUseMjpeg)
 					mEnc.AddSubtitle(item.track, reinterpret_cast<const char *>(item.data.Data()), item.startMs,

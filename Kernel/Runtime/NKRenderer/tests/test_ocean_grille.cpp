@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_ocean_grille.cpp — LES TÉMOINS DE LA GRILLE PROJETÉE (2026-09-07, nuit).
 // Johanson 2004, « projected grid ». Aucun GPU, aucune fenêtre : de la géométrie
@@ -37,8 +39,8 @@
 #include "NKMath/NkProjectedGrid.h"
 #include "NKMath/NkWaterSurface.h"
 #include "NKMath/NkWaterDisturbance.h" // la PERTURBATION, temoin (p4)
-#include "NKVFX/NkWaterMeshBuilder.h" // le PRODUCTEUR, eprouve sans fenetre
-#include "NKVFX/NkVfxLiveness.h"	  // le CONTROLE DE VIE : « ca s'execute »
+#include "NKVFX/NkWaterMeshBuilder.h"  // le PRODUCTEUR, eprouve sans fenetre
+#include "NKVFX/NkVfxLiveness.h"	   // le CONTROLE DE VIE : « ca s'execute »
 #include <cstdio>
 #include <cstring> // memcmp : les comparaisons AU BIT du temoin (p4)
 
@@ -87,13 +89,14 @@ namespace {
 		return NkMat4f::LookAt(pose.oeil, pose.target, NkVec3f{0.f, 1.f, 0.f});
 	}
 
-	NkMat4f VP(const Pose &pose, float32 aspect = 16.f / 9.f) { return PROJ(aspect) * VIEW(pose); }
+	NkMat4f VP(const Pose &pose, float32 aspect = 16.f / 9.f) {
+		return PROJ(aspect) * VIEW(pose);
+	}
 
 	// La grille demande desormais la PROJECTION et la VUE separement au lieu de leur
 	// produit : la camera de portee reutilise la projection du rendu SANS son
 	// orientation. Ce raccourci garde les temoins lisibles malgre le changement.
-	NkProjectedGrid BUILD(const Pose &pose, const NkProjectedGridParams &p,
-						  float32 aspect = 16.f / 9.f) {
+	NkProjectedGrid BUILD(const Pose &pose, const NkProjectedGridParams &p, float32 aspect = 16.f / 9.f) {
 		return NkProjectedGridBuild(PROJ(aspect), VIEW(pose), pose.oeil, p);
 	}
 
@@ -139,12 +142,11 @@ namespace {
 	// est utile si, a l'une au moins des trois hauteurs que la houle lui permet
 	// (repos, crete, creux), il tombe dans l'ecran du RENDU. Dehors aux trois,
 	// aucune vague ne le rendra visible : il est paye et jamais vu.
-	float32 Gachis(const NkProjectedGrid &g, const NkProjectedGridParams &p,
-				   const NkMat4f &renderVP, uint32 pas, uint32 &total) {
+	float32 Gachis(const NkProjectedGrid &g, const NkProjectedGridParams &p, const NkMat4f &renderVP, uint32 pas,
+				   uint32 &total) {
 		uint32 perdus = 0;
 		total = 0;
-		const float32 heights[3] = {p.baseY, p.baseY + p.displacementMax,
-									 p.baseY - p.displacementMax};
+		const float32 heights[3] = {p.baseY, p.baseY + p.displacementMax, p.baseY - p.displacementMax};
 		for (uint32 j = 0; j <= p.rows; j += pas) {
 			for (uint32 i = 0; i <= p.cols; i += pas) {
 				NkVec3f m;
@@ -186,8 +188,8 @@ namespace {
 	// l'angle par quatre, le deplacement doit etre divise par quatre. Un saut, lui,
 	// ne se divise pas. On rapporte le glissement a la taille de la maille pour que
 	// le nombre ne depende ni de l'echelle ni de la distance.
-	float32 MeanSlide(const NkProjectedGrid &ga, const NkProjectedGrid &gb,
-							const NkProjectedGridParams &p, uint32 pas) {
+	float32 MeanSlide(const NkProjectedGrid &ga, const NkProjectedGrid &gb, const NkProjectedGridParams &p,
+					  uint32 pas) {
 		float64 sum = 0.0;
 		uint32 nb = 0;
 		for (uint32 j = 0; j <= p.rows; j += pas) {
@@ -216,8 +218,8 @@ namespace {
 	// vouloir dire « aucun sommet comparable ». Les deux se ressemblent a l'oeil nu
 	// et ne disent pas du tout la meme chose -- c'est le meme piege qu'une
 	// couverture de 1,00 sur une population vide, deja paye deux fois cette nuit.
-	uint32 SommetsComparables(const NkProjectedGrid &ga, const NkProjectedGrid &gb,
-							  const NkProjectedGridParams &p, uint32 pas) {
+	uint32 SommetsComparables(const NkProjectedGrid &ga, const NkProjectedGrid &gb, const NkProjectedGridParams &p,
+							  uint32 pas) {
 		uint32 nb = 0;
 		for (uint32 j = 0; j <= p.rows; j += pas) {
 			for (uint32 i = 0; i + pas <= p.cols; i += pas) {
@@ -246,8 +248,7 @@ namespace {
 	// et n'ont aucune intersection avec le plan : la fonction rendait 0 m². Elle
 	// confondait « etendue nulle » et « coin manquant », et faisait rougir (x11b)
 	// pour une raison qui n'avait rien a voir avec ce qu'il mesure.
-	float32 FootprintArea(const NkProjectedGrid &g, const NkProjectedGridParams &p,
-						  uint32 &sommets) {
+	float32 FootprintArea(const NkProjectedGrid &g, const NkProjectedGridParams &p, uint32 &sommets) {
 		float32 mnx = 1e30f, mxx = -1e30f, mnz = 1e30f, mxz = -1e30f;
 		sommets = 0;
 		for (uint32 j = 0; j <= p.rows; j += 2u) {
@@ -272,14 +273,12 @@ namespace {
 	// Le rapport entre la PLUS GRANDE et la PLUS PETITE maille A L'ECRAN DU RENDU.
 	// 1,00 = densite parfaitement uniforme, et c'est tout l'apport de la grille
 	// projetee : depenser un sommet par bloc de pixels, pas par metre carre.
-	float32 ScreenStepRatio(const NkProjectedGrid &g, const NkProjectedGridParams &p,
-							const NkMat4f &vpRender) {
+	float32 ScreenStepRatio(const NkProjectedGrid &g, const NkProjectedGridParams &p, const NkMat4f &vpRender) {
 		float32 mn = 1e30f, mx = 0.f;
 		for (uint32 j = 0; j <= p.rows; j += 8u) {
 			for (uint32 i = 0; i + 8u <= p.cols; i += 8u) {
 				NkVec3f a, b;
-				if (!NkProjectedGridVertex(g, p, i, j, a) ||
-					!NkProjectedGridVertex(g, p, i + 8u, j, b))
+				if (!NkProjectedGridVertex(g, p, i, j, a) || !NkProjectedGridVertex(g, p, i + 8u, j, b))
 					continue;
 				const NkVec4f qa = vpRender * NkVec4f(a.x, a.y, a.z, 1.f);
 				const NkVec4f qb = vpRender * NkVec4f(b.x, b.y, b.z, 1.f);
@@ -303,7 +302,7 @@ namespace {
 	struct NkPavingMeasure {
 			uint32 indices = 0u;
 			uint32 singleUseEdges = 0u; // vues une seule fois = le BORD du maillage
-			uint32 threeWayEdges = 0u;   // vues trois fois ou plus : impossible si sain
+			uint32 threeWayEdges = 0u;	// vues trois fois ou plus : impossible si sain
 			uint32 orientationPos = 0u, orientationNeg = 0u;
 			uint32 degeneres = 0u;
 			uint32 outOfBounds = 0u;
@@ -387,8 +386,7 @@ namespace {
 		for (uint32 i = 1u; i < n; ++i) { // tri par insertion sur (x, puis y)
 			const uint32 k = order[i];
 			uint32 j = i;
-			while (j > 0u && (px[order[j - 1u]] > px[k] ||
-							  (px[order[j - 1u]] == px[k] && py[order[j - 1u]] > py[k]))) {
+			while (j > 0u && (px[order[j - 1u]] > px[k] || (px[order[j - 1u]] == px[k] && py[order[j - 1u]] > py[k]))) {
 				order[j] = order[j - 1u];
 				--j;
 			}
@@ -415,8 +413,7 @@ namespace {
 		return m;
 	}
 
-	bool InPolygon(const float32 *px, const float32 *py, const uint32 *idx, uint32 m, float32 x,
-					  float32 y) {
+	bool InPolygon(const float32 *px, const float32 *py, const uint32 *idx, uint32 m, float32 x, float32 y) {
 		if (m < 3u)
 			return false;
 		bool within = false;
@@ -431,8 +428,8 @@ namespace {
 
 	// Declaration anticipee : `MovedFootprint` s'appuie sur elle, et elle est
 	// definie plus bas avec les autres instruments d'etendue.
-	bool VertexOverExtent(const NkProjectedGrid &g, const NkProjectedGridParams &p, float32 x0,
-						  float32 x1, float32 y0, float32 y1, uint32 i, uint32 j, NkVec3f &out);
+	bool VertexOverExtent(const NkProjectedGrid &g, const NkProjectedGridParams &p, float32 x0, float32 x1, float32 y0,
+						  float32 y1, uint32 i, uint32 j, NkVec3f &out);
 
 	// Une houle a UN train, pour le banc de composition.
 	NkWaterParams OneSwellTest(float32 lambda, float32 amplitude, float32 raideur, float32 phase) {
@@ -454,10 +451,9 @@ namespace {
 	// surface se replie, le polygone s'auto-intersecte, et un test pair-impair y
 	// rendrait n'importe quoi -- un nombre, mais pas une mesure. On REND donc `jMin`
 	// pour que l'appelant sache dans quel regime il mesure au lieu de le supposer.
-	uint32 MovedFootprint(const NkProjectedGrid &g, const NkProjectedGridParams &p,
-							 const NkWaterParams &houle, float32 t, float32 x0, float32 x1,
-							 float32 y0, float32 y1, float32 *px, float32 *pz, uint32 *idx,
-							 uint32 capacity, float32 &jMin) {
+	uint32 MovedFootprint(const NkProjectedGrid &g, const NkProjectedGridParams &p, const NkWaterParams &houle,
+						  float32 t, float32 x0, float32 x1, float32 y0, float32 y1, float32 *px, float32 *pz,
+						  uint32 *idx, uint32 capacity, float32 &jMin) {
 		jMin = 1e30f;
 		uint32 m = 0;
 		const uint32 pas = 2u;
@@ -506,9 +502,8 @@ namespace {
 	// REPARTIS -- et les deux ne s'expliquent pas pareil. C'est un PROXY, dit comme
 	// tel : le bord de l'ecran n'est pas exactement le bord de l'etendue, mais
 	// l'etendue est construite pour couvrir l'ecran, donc les deux se correspondent.
-	float32 ComposedCoverage(const NkMat4f &renderInvVP, float32 height, uint32 N,
-							   const float32 *px, const float32 *pz, const uint32 *idx, uint32 m,
-							   float32 fenetre, uint32 &seen) {
+	float32 ComposedCoverage(const NkMat4f &renderInvVP, float32 height, uint32 N, const float32 *px, const float32 *pz,
+							 const uint32 *idx, uint32 m, float32 fenetre, uint32 &seen) {
 		uint32 within = 0;
 		seen = 0;
 		for (uint32 i = 0; i <= N; ++i) {
@@ -538,10 +533,9 @@ namespace {
 	// MECANIQUEMENT. Le 1,000 qui en sort mesure donc la CONVERGENCE, pas la
 	// couverture. Les nombres porteurs sont ceux qu'on rend a cote : le RESIDU, le
 	// nombre d'ITERATIONS, et les REFUS.
-	uint32 PreimageFootprint(const NkProjectedGrid &g, const NkProjectedGridParams &p,
-							 const NkWaterParams &houle, float32 t, float32 x0, float32 x1,
-							 float32 y0, float32 y1, float32 *px, float32 *pz, uint32 *idx,
-							 uint32 capacity, float32 &residuMax, uint32 &iterMax, uint32 &refusal) {
+	uint32 PreimageFootprint(const NkProjectedGrid &g, const NkProjectedGridParams &p, const NkWaterParams &houle,
+							 float32 t, float32 x0, float32 x1, float32 y0, float32 y1, float32 *px, float32 *pz,
+							 uint32 *idx, uint32 capacity, float32 &residuMax, uint32 &iterMax, uint32 &refusal) {
 		residuMax = 0.f;
 		iterMax = 0u;
 		refusal = 0u;
@@ -597,13 +591,11 @@ namespace {
 	// seulement les sommets qui tombent DEJA dans l'enveloppe, et on mesure LEUR
 	// taux de perte : c'est exactement ce que vaudrait le gachis si l'etendue
 	// epousait la forme au lieu de sa boite.
-	float32 WasteInShape(const NkProjectedGrid &g, const NkProjectedGridParams &p,
-							const NkMat4f &renderVP, const uint32 *idx, uint32 m, uint32 pas,
-							uint32 &within) {
+	float32 WasteInShape(const NkProjectedGrid &g, const NkProjectedGridParams &p, const NkMat4f &renderVP,
+						 const uint32 *idx, uint32 m, uint32 pas, uint32 &within) {
 		uint32 perdus = 0;
 		within = 0;
-		const float32 heights[3] = {p.baseY, p.baseY + p.displacementMax,
-									 p.baseY - p.displacementMax};
+		const float32 heights[3] = {p.baseY, p.baseY + p.displacementMax, p.baseY - p.displacementMax};
 		for (uint32 j = 0; j <= p.rows; j += pas) {
 			for (uint32 i = 0; i <= p.cols; i += pas) {
 				const float32 u = (float32)i / (float32)p.cols;
@@ -634,8 +626,7 @@ namespace {
 	}
 
 	// La position AU SOL que designe un point de l'ecran de portee.
-	bool GroundFromNDC(const NkProjectedGrid &g, const NkProjectedGridParams &p, float32 nx,
-					  float32 ny, NkVec3f &out) {
+	bool GroundFromNDC(const NkProjectedGrid &g, const NkProjectedGridParams &p, float32 nx, float32 ny, NkVec3f &out) {
 		NkVec3f a, b;
 		if (!NkUnprojectNDC(g.invViewProj, nx, ny, -1.f, a))
 			return false;
@@ -655,10 +646,8 @@ namespace {
 	// La camera de RENDU voit-elle de l'eau a cette position au sol ? MEME critere
 	// que `Gachis`, mot pour mot : trois hauteurs, dans l'ecran, devant. Il DOIT
 	// etre le meme, sinon comparer les deux instruments ne voudrait rien dire.
-	bool EauVisibleAuSol(const NkMat4f &renderVP, const NkProjectedGridParams &p, float32 x,
-						 float32 z) {
-		const float32 heights[3] = {p.baseY, p.baseY + p.displacementMax,
-									 p.baseY - p.displacementMax};
+	bool EauVisibleAuSol(const NkMat4f &renderVP, const NkProjectedGridParams &p, float32 x, float32 z) {
+		const float32 heights[3] = {p.baseY, p.baseY + p.displacementMax, p.baseY - p.displacementMax};
 		for (uint32 h = 0; h < 3u; ++h) {
 			const NkVec4f q = renderVP * NkVec4f(x, heights[h], z, 1.f);
 			if (q.w <= 1e-6f)
@@ -671,8 +660,8 @@ namespace {
 		return false;
 	}
 
-	bool VertexOverExtent(const NkProjectedGrid &g, const NkProjectedGridParams &p, float32 x0,
-						  float32 x1, float32 y0, float32 y1, uint32 i, uint32 j, NkVec3f &out) {
+	bool VertexOverExtent(const NkProjectedGrid &g, const NkProjectedGridParams &p, float32 x0, float32 x1, float32 y0,
+						  float32 y1, uint32 i, uint32 j, NkVec3f &out) {
 		const float32 u = (float32)i / (float32)p.cols;
 		const float32 v = (float32)j / (float32)p.rows;
 		return GroundFromNDC(g, p, x0 + (x1 - x0) * u, y0 + (y1 - y0) * v, out);
@@ -681,9 +670,8 @@ namespace {
 	// Le gachis d'une grille etalee sur une ETENDUE DONNEE, et non sur celle que la
 	// grille a retenue. Sert a mesurer ce que vaudrait l'etendue si tel point n'y
 	// avait pas contribue -- SANS rien changer a l'algorithme.
-	float32 WasteOverExtent(const NkProjectedGrid &g, const NkProjectedGridParams &p,
-							 const NkMat4f &renderVP, float32 x0, float32 x1, float32 y0,
-							 float32 y1, uint32 pas, uint32 &total) {
+	float32 WasteOverExtent(const NkProjectedGrid &g, const NkProjectedGridParams &p, const NkMat4f &renderVP,
+							float32 x0, float32 x1, float32 y0, float32 y1, uint32 pas, uint32 &total) {
 		uint32 perdus = 0;
 		total = 0;
 		for (uint32 j = 0; j <= p.rows; j += pas) {
@@ -699,9 +687,8 @@ namespace {
 		return (total > 0u) ? (float32)perdus / (float32)total : 0.f;
 	}
 
-	float32 ScreenStepRatioOverExtent(const NkProjectedGrid &g, const NkProjectedGridParams &p,
-									  const NkMat4f &vpRender, float32 x0, float32 x1, float32 y0,
-									  float32 y1) {
+	float32 ScreenStepRatioOverExtent(const NkProjectedGrid &g, const NkProjectedGridParams &p, const NkMat4f &vpRender,
+									  float32 x0, float32 x1, float32 y0, float32 y1) {
 		float32 mn = 1e30f, mx = 0.f;
 		for (uint32 j = 0; j <= p.rows; j += 8u) {
 			for (uint32 i = 0; i + 8u <= p.cols; i += 8u) {
@@ -755,8 +742,8 @@ namespace {
 	// Une grille absente (`visible` faux) rend TOUS les pixels decouverts. Ce n'est
 	// pas une punition, c'est le sens de la mesure : si la grille refuse de se
 	// construire, il n'y a effectivement aucun sommet a l'ecran.
-	uint32 PixelsDecouvertsPortee(const NkProjectedGrid &g, const NkProjectedGridParams &p,
-								  const NkMat4f &renderInvVP, float32 py, uint32 N, uint32 &seen) {
+	uint32 PixelsDecouvertsPortee(const NkProjectedGrid &g, const NkProjectedGridParams &p, const NkMat4f &renderInvVP,
+								  float32 py, uint32 N, uint32 &seen) {
 		uint32 trous = 0;
 		seen = 0;
 		for (uint32 i = 0; i <= N; ++i) {
@@ -779,8 +766,7 @@ namespace {
 				const float32 iw = 1.f / q.w;
 				const float32 gx = q.x * iw, gy = q.y * iw;
 				const float32 eps = 1e-4f;
-				if (gx < g.ndcMinX - eps || gx > g.ndcMaxX + eps || gy < g.ndcMinY - eps ||
-					gy > g.ndcMaxY + eps)
+				if (gx < g.ndcMinX - eps || gx > g.ndcMaxX + eps || gy < g.ndcMinY - eps || gy > g.ndcMaxY + eps)
 					++trous;
 			}
 		}
@@ -799,10 +785,9 @@ namespace {
 	// Une hauteur que personne ne voit ne compte pas -- lecon du 07/09, payee deux
 	// fois -- et `seenHeights` dit combien ont pu etre mesurees, pour que
 	// l'appelant distingue « 1,00 partout » de « rien n'a pu etre mesure ».
-	float32 MinCoverage(const NkProjectedGrid &g, const NkProjectedGridParams &p,
-						  const NkMat4f &invRender, uint32 &seenHeights) {
-		const float32 heights[3] = {p.baseY, p.baseY + p.displacementMax,
-									 p.baseY - p.displacementMax};
+	float32 MinCoverage(const NkProjectedGrid &g, const NkProjectedGridParams &p, const NkMat4f &invRender,
+						uint32 &seenHeights) {
+		const float32 heights[3] = {p.baseY, p.baseY + p.displacementMax, p.baseY - p.displacementMax};
 		float32 worst = 1.f;
 		seenHeights = 0;
 		for (uint32 h = 0; h < 3u; ++h) {
@@ -836,9 +821,9 @@ int NkSondeOceanGrille() {
 	const NkMat4f vp = VP(nominale);
 	NkProjectedGrid g = BUILD(nominale, p);
 
-	std::fprintf(stderr, "     (x0) %u points retenus, etendue NDC x[%.3f, %.3f] y[%.3f, %.3f]%s\n",
-				 g.keptPoints, (double)g.ndcMinX, (double)g.ndcMaxX, (double)g.ndcMinY,
-				 (double)g.ndcMaxY, g.fullScreenFallback ? "  (repli plein ecran)" : "");
+	std::fprintf(stderr, "     (x0) %u points retenus, etendue NDC x[%.3f, %.3f] y[%.3f, %.3f]%s\n", g.keptPoints,
+				 (double)g.ndcMinX, (double)g.ndcMaxX, (double)g.ndcMinY, (double)g.ndcMaxY,
+				 g.fullScreenFallback ? "  (repli plein ecran)" : "");
 	XCHECK(g.visible && g.keptPoints > 0u, "(x0) pose nominale : la grille se construit et le dit");
 
 	// (x1) COUVERTURE DU PLAN DE REPOS.
@@ -847,9 +832,7 @@ int NkSondeOceanGrille() {
 		// La camera de RENDU est donnee explicitement : c'est elle qui decide de ce
 		// qu'on voit, et elle ne se lit pas dans la grille.
 		const uint32 trous = PixelsDecouvertsPortee(g, p, vp.Inverse(), p.baseY, 48u, seen);
-		std::fprintf(stderr,
-					 "     (x1) plan de repos : %u pixels d'eau echantillonnes, %u decouverts\n", seen,
-					 trous);
+		std::fprintf(stderr, "     (x1) plan de repos : %u pixels d'eau echantillonnes, %u decouverts\n", seen, trous);
 		XCHECK(seen > 0u && trous == 0u, "(x1) aucun pixel du plan de repos n'est laisse hors de la grille");
 	}
 
@@ -884,13 +867,12 @@ int NkSondeOceanGrille() {
 
 		const NkMat4f invBas = VP(oeilBas).Inverse();
 		uint32 seenH = 0, seenB = 0;
-		const uint32 trousH =
-			PixelsDecouvertsPortee(gb, pb, invBas, pb.baseY + pb.displacementMax, 48u, seenH);
-		const uint32 trousB =
-			PixelsDecouvertsPortee(gb, pb, invBas, pb.baseY - pb.displacementMax, 48u, seenB);
-		std::fprintf(stderr,
-					 "     (x2) oeil a 6 m | crete (+2 m) : %u vus, %u decouverts | creux (-2 m) : %u vus, %u decouverts\n",
-					 seenH, trousH, seenB, trousB);
+		const uint32 trousH = PixelsDecouvertsPortee(gb, pb, invBas, pb.baseY + pb.displacementMax, 48u, seenH);
+		const uint32 trousB = PixelsDecouvertsPortee(gb, pb, invBas, pb.baseY - pb.displacementMax, 48u, seenB);
+		std::fprintf(
+			stderr,
+			"     (x2) oeil a 6 m | crete (+2 m) : %u vus, %u decouverts | creux (-2 m) : %u vus, %u decouverts\n",
+			seenH, trousH, seenB, trousB);
 		XCHECK(gb.visible && seenH > 0u && trousH == 0u && trousB == 0u,
 			   "(x2) la TRANCHE entiere est couverte : une vague qui monte reste dans la grille");
 
@@ -917,8 +899,7 @@ int NkSondeOceanGrille() {
 			p0.displacementMax = 0.f;
 			const NkProjectedGrid g0 = BUILD(oeilBas, p0);
 			uint32 seen0 = 0;
-			const uint32 trous0 =
-				PixelsDecouvertsPortee(g0, p0, invBas, pb.displacementMax, 48u, seen0);
+			const uint32 trous0 = PixelsDecouvertsPortee(g0, p0, invBas, pb.displacementMax, 48u, seen0);
 			const float32 couv0 = Coverage(seen0, trous0);
 			std::fprintf(stderr,
 						 "     (x2b) MEME pose, MEME marge, displacementMax 2 -> 0 : %u vus a la crete,"
@@ -1006,9 +987,10 @@ int NkSondeOceanGrille() {
 			}
 		}
 		const float32 rapportMonde = (mMin > 1e-9f) ? mMax / mMin : 0.f;
-		std::fprintf(stderr,
-					 "     (x3) pas ecran : grille PROJETEE min %.5f max %.5f -> rapport %.2f | grille MONDE rapport %.2f\n",
-					 (double)pasMin, (double)pasMax, (double)rapportProjete, (double)rapportMonde);
+		std::fprintf(
+			stderr,
+			"     (x3) pas ecran : grille PROJETEE min %.5f max %.5f -> rapport %.2f | grille MONDE rapport %.2f\n",
+			(double)pasMin, (double)pasMax, (double)rapportProjete, (double)rapportMonde);
 		XCHECK(allFinished && rapportProjete > 0.f && rapportProjete < 1.5f,
 			   "(x3) la grille projetee a un pas ECRAN quasi constant (rapport < 1,5)");
 		XCHECK(rapportMonde > 3.f * rapportProjete,
@@ -1045,12 +1027,11 @@ int NkSondeOceanGrille() {
 						++absurdes;
 				}
 			}
-			std::fprintf(stderr, "     (x4) %-24s : %u sommets rendus, etendue x[%.2f, %.2f]%s\n",
-						 poses[k].name, renderedOnes, (double)gg.ndcMinX, (double)gg.ndcMaxX,
-						 gg.fullScreenFallback ? " (repli)" : "");
+			std::fprintf(stderr, "     (x4) %-24s : %u sommets rendus, etendue x[%.2f, %.2f]%s\n", poses[k].name,
+						 renderedOnes, (double)gg.ndcMinX, (double)gg.ndcMaxX, gg.fullScreenFallback ? " (repli)" : "");
 		}
-		std::fprintf(stderr, "     (x4) %u poses construites, %u NaN, %u positions > 10 000 km\n", construites,
-					 nan, absurdes);
+		std::fprintf(stderr, "     (x4) %u poses construites, %u NaN, %u positions > 10 000 km\n", construites, nan,
+					 absurdes);
 		XCHECK(nan == 0u, "(x4) aucune pose degeneree ne produit de NaN");
 		XCHECK(absurdes == 0u, "(x4b) ni de position absurde : un rayon qui rate le plan REFUSE, il n'invente pas");
 	}
@@ -1098,8 +1079,7 @@ int NkSondeOceanGrille() {
 			if (renderedOnes == 0u)
 				++steriles;
 		}
-		XCHECK(steriles == 0u,
-			   "(x6) des que l'oeil quitte le plan, meme de 50 cm, la grille produit des sommets");
+		XCHECK(steriles == 0u, "(x6) des que l'oeil quitte le plan, meme de 50 cm, la grille produit des sommets");
 	}
 
 	// (x7) LE REFUS HORS DOMAINE SE PROUVE. Une capacite qui declare refuser et
@@ -1125,8 +1105,8 @@ int NkSondeOceanGrille() {
 				++refusees;
 			if (gg.outOfDomain)
 				++dites;
-			std::fprintf(stderr, "     (x7) SANS portee | %-30s : visible=%d horsDomaine=%d\n",
-						 outside[k].name, gg.visible ? 1 : 0, gg.outOfDomain ? 1 : 0);
+			std::fprintf(stderr, "     (x7) SANS portee | %-30s : visible=%d horsDomaine=%d\n", outside[k].name,
+						 gg.visible ? 1 : 0, gg.outOfDomain ? 1 : 0);
 		}
 		XCHECK(refusees == 3u && dites == 3u,
 			   "(x7) SANS portee, les trois poses hors domaine sont REFUSEES, et le refus se lit");
@@ -1156,8 +1136,7 @@ int NkSondeOceanGrille() {
 		for (uint32 k = 0; k < 3u; ++k) {
 			const NkProjectedGrid gg = BUILD(outside[k], p);
 			const NkMat4f invR = VP(outside[k]).Inverse();
-			const float32 heights[3] = {p.baseY + p.displacementMax, p.baseY,
-										 p.baseY - p.displacementMax};
+			const float32 heights[3] = {p.baseY + p.displacementMax, p.baseY, p.baseY - p.displacementMax};
 			uint32 mesurees = 0, bonnes = 0, seenTotal = 0;
 			for (uint32 h = 0; h < 3u; ++h) {
 				uint32 seen = 0;
@@ -1172,13 +1151,11 @@ int NkSondeOceanGrille() {
 			std::fprintf(stderr,
 						 "     (x7c) AVEC portee | %-30s : visible=%d remontee=%d | %u pixels sur"
 						 " %u hauteurs visibles, %u a 1,00\n",
-						 outside[k].name, gg.visible ? 1 : 0, gg.rangeRaised ? 1 : 0, seenTotal,
-						 mesurees, bonnes);
+						 outside[k].name, gg.visible ? 1 : 0, gg.rangeRaised ? 1 : 0, seenTotal, mesurees, bonnes);
 			if (gg.visible && mesurees > 0u && bonnes == mesurees)
 				++servies;
 		}
-		XCHECK(servies == 3u,
-			   "(x7c) AVEC la camera de portee, les trois poses d'hier sont COUVERTES a 1,00");
+		XCHECK(servies == 3u, "(x7c) AVEC la camera de portee, les trois poses d'hier sont COUVERTES a 1,00");
 	}
 
 	// (x8) LE CAS QUI DOIT ROUGIR AVANT DE VERDIR : OEIL A 1 M, CRETE A 2 M.
@@ -1196,15 +1173,13 @@ int NkSondeOceanGrille() {
 		const NkProjectedGrid gr = BUILD(ras, p);
 		const NkMat4f invRender = VP(ras).Inverse();
 		uint32 seen = 0;
-		const uint32 trous =
-			PixelsDecouvertsPortee(gr, p, invRender, p.baseY + p.displacementMax, 48u, seen);
+		const uint32 trous = PixelsDecouvertsPortee(gr, p, invRender, p.baseY + p.displacementMax, 48u, seen);
 		const float32 couv = Coverage(seen, trous);
 		std::fprintf(stderr,
 					 "     (x8) oeil a 1 m, crete a 2 m : %u pixels voient la crete, %u decouverts"
 					 " -> COUVERTURE %.2f (visible=%d horsDomaine=%d)\n",
 					 seen, trous, (double)couv, gr.visible ? 1 : 0, gr.outOfDomain ? 1 : 0);
-		XCHECK(seen > 0u && couv > 0.999f,
-			   "(x8) COUVERTURE 1,00 a la crete, camera au ras de l'eau");
+		XCHECK(seen > 0u && couv > 0.999f, "(x8) COUVERTURE 1,00 a la crete, camera au ras de l'eau");
 	}
 
 	// (x9) LE GACHIS. La couverture seule se triche : il suffit de mailler la
@@ -1230,11 +1205,9 @@ int NkSondeOceanGrille() {
 				worst = gach;
 			if (k == 0u)
 				gachisNominal = gach;
-			std::fprintf(stderr, "     (x9) %-28s : %u sommets, gachis %.2f\n", poses[k].name, total,
-						 (double)gach);
+			std::fprintf(stderr, "     (x9) %-28s : %u sommets, gachis %.2f\n", poses[k].name, total, (double)gach);
 		}
-		XCHECK(worst < 0.50f,
-			   "(x9) le gachis reste borne : moins d'un sommet sur deux tombe hors champ");
+		XCHECK(worst < 0.50f, "(x9) le gachis reste borne : moins d'un sommet sur deux tombe hors champ");
 
 		// CONTRE-EPREUVE A UNE SEULE VARIABLE : meme pose, meme grille, meme tout --
 		// sauf la camera de portee, juchee a 200 m. Elle embrasse alors bien plus
@@ -1322,8 +1295,7 @@ int NkSondeOceanGrille() {
 		const float32 dRef = MeanSlide(gA, gB, p, 4u);
 		const float32 dJ = MeanSlide(gA, gJ, p, 4u);
 		const float32 rapportSaut = (dJ > 1e-9f) ? dRef / dJ : 0.f;
-		std::fprintf(stderr, "     (x10b) portee qui SAUTE (0,5 -> 5 m) : rapport %.2f\n",
-					 (double)rapportSaut);
+		std::fprintf(stderr, "     (x10b) portee qui SAUTE (0,5 -> 5 m) : rapport %.2f\n", (double)rapportSaut);
 		XCHECK(rapportSaut <= 3.f || rapportSaut >= 5.f,
 			   "(x10b) CONTRE-EPREUVE : un saut de la camera de portee SORT de la bande");
 	}
@@ -1393,8 +1365,7 @@ int NkSondeOceanGrille() {
 				pk.rangePitchMin = pitches[a];
 				const NkProjectedGrid gk = BUILD(rasante, pk);
 				uint32 seen = 0;
-				const uint32 trous =
-					PixelsDecouvertsPortee(gk, pk, invR, pk.baseY + pk.displacementMax, 48u, seen);
+				const uint32 trous = PixelsDecouvertsPortee(gk, pk, invR, pk.baseY + pk.displacementMax, 48u, seen);
 				uint32 tot = 0;
 				const float32 gach = Gachis(gk, pk, vpR, 2u, tot);
 				++cellules;
@@ -1405,10 +1376,8 @@ int NkSondeOceanGrille() {
 					floorPitch = pitches[a];
 					elevationFloor = elevations[e];
 				}
-				std::fprintf(stderr,
-							 "     (x12) pitchMin %.2f | elev %5.2f m -> couverture %.2f | gachis %.2f\n",
-							 (double)pitches[a], (double)elevations[e],
-							 (double)Coverage(seen, trous), (double)gach);
+				std::fprintf(stderr, "     (x12) pitchMin %.2f | elev %5.2f m -> couverture %.2f | gachis %.2f\n",
+							 (double)pitches[a], (double)elevations[e], (double)Coverage(seen, trous), (double)gach);
 			}
 		}
 
@@ -1450,6 +1419,7 @@ int NkSondeOceanGrille() {
 				float32 elev;
 				const char *name;
 		};
+
 		const Cand cands[4] = {
 			{0.05f, 0.5f, "defaut actuel"},
 			{0.15f, 2.0f, "intermediaire"},
@@ -1478,8 +1448,8 @@ int NkSondeOceanGrille() {
 			std::fprintf(stderr,
 						 "     (x13) %-14s (pitch %.2f, elev %5.2f) : gachis pont %.2f | rasante %.2f"
 						 " | sous l'eau %.2f | pas ecran x%.2f\n",
-						 cands[c].name, (double)cands[c].pitch, (double)cands[c].elev, (double)g3[0],
-						 (double)g3[1], (double)g3[2], (double)rap);
+						 cands[c].name, (double)cands[c].pitch, (double)cands[c].elev, (double)g3[0], (double)g3[1],
+						 (double)g3[2], (double)rap);
 			if (c == 0u) {
 				defaultBridgeWaste = g3[0];
 				defaultRatio = rap;
@@ -1492,8 +1462,7 @@ int NkSondeOceanGrille() {
 		std::fprintf(stderr,
 					 "     (x13) ce que coute le plein aplomb sur la vue de pont : gachis %.2f -> %.2f,"
 					 " pas ecran x%.2f -> x%.2f\n",
-					 (double)defaultBridgeWaste, (double)gachPontAplomb, (double)defaultRatio,
-					 (double)rapportAplomb);
+					 (double)defaultBridgeWaste, (double)gachPontAplomb, (double)defaultRatio, (double)rapportAplomb);
 		XCHECK(gachPontAplomb > defaultBridgeWaste || rapportAplomb > defaultRatio * 1.5f,
 			   "(x13) le compromis est REEL : ce qui soulage la vue rasante abime la vue de pont");
 	}
@@ -1559,8 +1528,7 @@ int NkSondeOceanGrille() {
 		// gachis non explique reste porte par (x9), qui reste rouge.
 		XCHECK(deviations[0] < 0.10f && deviations[2] < 0.10f,
 			   "(x14) hors de la tranche, le vide de la boite PREDIT le gachis (ecart < 0,10)");
-		XCHECK(deviations[1] > 0.30f,
-			   "(x14b) DANS la tranche il ne le predit plus : une TROISIEME cause existe");
+		XCHECK(deviations[1] > 0.30f, "(x14b) DANS la tranche il ne le predit plus : une TROISIEME cause existe");
 	}
 
 	// (x15) LE CAS DEGENERE AVANT LE CAS GENERAL.
@@ -1596,11 +1564,9 @@ int NkSondeOceanGrille() {
 			const bool pavable = (m >= 3u) && (aire > 1e-9f);
 			if (pavable)
 				++pavables;
-			std::fprintf(stderr,
-						 "     (x15) %-20s : %u points, enveloppe %u sommets, aire %.4f%s%s -> %s\n",
+			std::fprintf(stderr, "     (x15) %-20s : %u points, enveloppe %u sommets, aire %.4f%s%s -> %s\n",
 						 degen[k].name, gk.ndcCount, m, (double)aire,
-						 gk.fullScreenFallback ? " [repli plein ecran]" : "",
-						 gk.clipHorizon ? " [rogne horizon]" : "",
+						 gk.fullScreenFallback ? " [repli plein ecran]" : "", gk.clipHorizon ? " [rogne horizon]" : "",
 						 pavable ? "PAVABLE" : "PAS DE POLYGONE");
 		}
 		std::fprintf(stderr, "     (x15) %u poses visibles, %u pavables\n", visibleOnes, pavables);
@@ -1638,9 +1604,7 @@ int NkSondeOceanGrille() {
 		NkProjectedGridParams pBefore = p;
 		pBefore.pullbackStray = false;
 		for (uint32 k = 0; k < 7u; ++k) {
-			const Pose po = {{0.f, heights[k], 0.f},
-							 {0.f, heights[k] + 0.2f, -60.f},
-							 "sonde hauteur"};
+			const Pose po = {{0.f, heights[k], 0.f}, {0.f, heights[k] + 0.2f, -60.f}, "sonde hauteur"};
 			const NkProjectedGrid gk = BUILD(po, pBefore);
 			uint32 env[40];
 			const uint32 m = EnveloppeConvexe(gk.ndcX, gk.ndcY, gk.ndcCount, env);
@@ -1655,8 +1619,8 @@ int NkSondeOceanGrille() {
 						 "     (x16) oeil a %4.2f m %-14s : remplissage %.2f | gachis %.2f |"
 						 " ecart %.2f | en pavant la forme %.2f\n",
 						 (double)heights[k], (heights[k] > 2.f) ? "(HORS tranche)" : "(DANS tranche)",
-						 (double)remplissage, (double)gachis[k],
-						 (double)NkFabs((1.f - remplissage) - gachis[k]), (double)pavage[k]);
+						 (double)remplissage, (double)gachis[k], (double)NkFabs((1.f - remplissage) - gachis[k]),
+						 (double)pavage[k]);
 		}
 
 		// 🔴 ET MA DEUXIEME VERSION DE CE TEMOIN ETAIT FAUSSE AUSSI -- dite, pas
@@ -1728,8 +1692,8 @@ int NkSondeOceanGrille() {
 			// ne voudrait rien dire.
 			uint32 totRef = 0, totOwn = 0;
 			const float32 gachRef = Gachis(gk, p, renderVP, 2u, totRef);
-			const float32 gachOwn = WasteOverExtent(gk, p, renderVP, gk.ndcMinX, gk.ndcMaxX,
-													 gk.ndcMinY, gk.ndcMaxY, 2u, totOwn);
+			const float32 gachOwn =
+				WasteOverExtent(gk, p, renderVP, gk.ndcMinX, gk.ndcMaxX, gk.ndcMinY, gk.ndcMaxY, 2u, totOwn);
 			if (NkFabs(gachOwn - gachRef) < 0.01f)
 				++instrumentsAccordes;
 
@@ -1775,31 +1739,28 @@ int NkSondeOceanGrille() {
 			// aussi celui de l'etendue ACTUELLE, sur la MEME pose. Comparer une
 			// etendue hypothetique au x1,00 de la pose nominale serait comparer deux
 			// choses differentes.
-			const float32 pasActuel = ScreenStepRatioOverExtent(
-				gk, p, renderVP, gk.ndcMinX, gk.ndcMaxX, gk.ndcMinY, gk.ndcMaxY);
+			const float32 pasActuel =
+				ScreenStepRatioOverExtent(gk, p, renderVP, gk.ndcMinX, gk.ndcMaxX, gk.ndcMinY, gk.ndcMaxY);
 			float32 gachReduit = -1.f, pasReduit = -1.f;
 			if (guards >= 2u && mxx > mnx && mxy > mny) {
 				const float32 ex = (mxx - mnx) * p.edgeBias, ey = (mxy - mny) * p.edgeBias;
 				uint32 totR = 0;
-				gachReduit = WasteOverExtent(gk, p, renderVP, mnx - ex, mxx + ex, mny - ey,
-											  mxy + ey, 2u, totR);
-				pasReduit = ScreenStepRatioOverExtent(gk, p, renderVP, mnx - ex, mxx + ex,
-													  mny - ey, mxy + ey);
+				gachReduit = WasteOverExtent(gk, p, renderVP, mnx - ex, mxx + ex, mny - ey, mxy + ey, 2u, totR);
+				pasReduit = ScreenStepRatioOverExtent(gk, p, renderVP, mnx - ex, mxx + ex, mny - ey, mxy + ey);
 			}
 			gachReduits[k] = gachReduit;
 			std::fprintf(stderr,
 						 "     (x17) %-20s : %u points dont %u EGARES | distance moyenne egares"
 						 " %.0f m contre gardes %.0f m | ecrasement moyen %.2f contre %.2f m\n",
-						 bancs[k].name, gk.ndcCount, egares,
-						 (egares > 0u) ? distEgares / (float64)egares : 0.0,
+						 bancs[k].name, gk.ndcCount, egares, (egares > 0u) ? distEgares / (float64)egares : 0.0,
 						 (guards > 0u) ? keptDistances / (float64)guards : 0.0,
 						 (egares > 0u) ? ecrasEgares / (float64)egares : 0.0,
 						 (guards > 0u) ? keptCrushes / (float64)guards : 0.0);
 			std::fprintf(stderr,
 						 "     (x17) %-20s : gachis %.2f (controle %.2f) -> SANS les egares"
 						 " %.2f | pas ecran actuel x%.2f -> reduit x%.2f\n",
-						 bancs[k].name, (double)gachRef, (double)gachOwn, (double)gachReduit,
-						 (double)pasActuel, (double)pasReduit);
+						 bancs[k].name, (double)gachRef, (double)gachOwn, (double)gachReduit, (double)pasActuel,
+						 (double)pasReduit);
 		}
 
 		// 🔴 LA CAUSE EST TROUVEE, ET LE MECANISME EST L'INVERSE DE CE QUE J'AVAIS
@@ -1826,8 +1787,7 @@ int NkSondeOceanGrille() {
 		// l'instrument rend -1,00 au lieu d'inventer. C'est une limite de la mesure,
 		// pas un resultat -- la contribution du rabattement n'est donc etablie QUE sur
 		// la vue rasante.
-		XCHECK(instrumentsAccordes == 2u,
-			   "(x17) le nouvel instrument retrouve le gachis de (x9) sur l'etendue reelle");
+		XCHECK(instrumentsAccordes == 2u, "(x17) le nouvel instrument retrouve le gachis de (x9) sur l'etendue reelle");
 		XCHECK(gachReduits[0] >= 0.f && gachReduits[0] < 0.50f,
 			   "(x17b) LE RABATTEMENT EXPLIQUE LE GACHIS RASANT : sans les egares, sous 0,50");
 	}
@@ -1856,13 +1816,10 @@ int NkSondeOceanGrille() {
 			const float32 rap = ScreenStepRatio(gk, p, VP(threePoses[k]));
 			if (rap > worst)
 				worst = rap;
-			std::fprintf(stderr, "     (x18) %-12s : pas ecran x%.2f\n", threePoses[k].name,
-						 (double)rap);
+			std::fprintf(stderr, "     (x18) %-12s : pas ecran x%.2f\n", threePoses[k].name, (double)rap);
 		}
-		std::fprintf(stderr, "     (x18) pire pas ecran sur les trois poses : x%.2f\n",
-					 (double)worst);
-		XCHECK(worst < 1.5f,
-			   "(x18) le pas ecran reste quasi constant sur TOUTES les poses, pas seulement la nominale");
+		std::fprintf(stderr, "     (x18) pire pas ecran sur les trois poses : x%.2f\n", (double)worst);
+		XCHECK(worst < 1.5f, "(x18) le pas ecran reste quasi constant sur TOUTES les poses, pas seulement la nominale");
 	}
 
 	// (x19) LE RETRAIT, JUGE SUR LES QUATRE CRITERES ET SUR LES TROIS POSES.
@@ -1921,8 +1878,8 @@ int NkSondeOceanGrille() {
 						 " %u sommets compares\n",
 						 threePoses[k].name,
 						 gB.pullbackApplied ? "APPLIQUE " : (gB.pullbackDropped ? "abandonne" : "inactif  "),
-						 (double)cA, (double)cB, hB, (double)gaA, (double)gaB, (double)paA,
-						 (double)paB, (double)rapport, comparables);
+						 (double)cA, (double)cB, hB, (double)gaA, (double)gaB, (double)paA, (double)paB,
+						 (double)rapport, comparables);
 
 			if (hB > 0u && cB > 0.999f)
 				++couvertes;
@@ -1939,8 +1896,8 @@ int NkSondeOceanGrille() {
 			else if (rapport > 3.f && rapport < 5.f)
 				++stables;
 		}
-		std::fprintf(stderr, "     (x19) stabilite : %u mesurables et lisses, %u INDETERMINEES\n",
-					 stables, stablesIndet);
+		std::fprintf(stderr, "     (x19) stabilite : %u mesurables et lisses, %u INDETERMINEES\n", stables,
+					 stablesIndet);
 		XCHECK(couvertes == 3u, "(x19) COUVERTURE 1,00 sur les trois poses APRES le retrait");
 		XCHECK(gachisOk == 3u, "(x19b) GACHIS sous 0,50 sur les trois poses");
 		XCHECK(pasOk == 3u, "(x19c) PAS ECRAN quasi constant sur les TROIS poses");
@@ -1989,10 +1946,10 @@ int NkSondeOceanGrille() {
 				binaires[a] = b;
 				continus[a] = c;
 			}
-			const bool bB = (binaires[0] != binaires[1]) || (binaires[1] != binaires[2]) ||
-							(binaires[2] != binaires[3]);
-			const bool bC = (continus[0] != continus[1]) || (continus[1] != continus[2]) ||
-							(continus[2] != continus[3]);
+			const bool bB =
+				(binaires[0] != binaires[1]) || (binaires[1] != binaires[2]) || (binaires[2] != binaires[3]);
+			const bool bC =
+				(continus[0] != continus[1]) || (continus[1] != continus[2]) || (continus[2] != continus[3]);
 			if (bB)
 				++basculesBinaire;
 			if (bC)
@@ -2000,9 +1957,8 @@ int NkSondeOceanGrille() {
 			std::fprintf(stderr,
 						 "     (x20) %-12s : critere BINAIRE a 0/0,25/0,5/1 deg = %u/%u/%u/%u (%s)"
 						 " | critere CONTINU = %u/%u/%u/%u (%s)\n",
-						 bancs[k].name, binaires[0], binaires[1], binaires[2], binaires[3],
-						 bB ? "BASCULE" : "stable", continus[0], continus[1], continus[2],
-						 continus[3], bC ? "BASCULE" : "stable");
+						 bancs[k].name, binaires[0], binaires[1], binaires[2], binaires[3], bB ? "BASCULE" : "stable",
+						 continus[0], continus[1], continus[2], continus[3], bC ? "BASCULE" : "stable");
 		}
 		// ⚠️ CE TEMOIN A CHANGE DE SENS DEUX FOIS, ET LES DEUX SONT ECRITES.
 		//
@@ -2065,18 +2021,16 @@ int NkSondeOceanGrille() {
 			for (uint32 r = 0; r < 5u; ++r) {
 				const NkWaterParams houle = OneSwellTest(20.f, 0.6f, raideurs[r], phases[k]);
 				float32 jMin = 0.f;
-				const uint32 m = MovedFootprint(gk, p, houle, 0.f, gk.ndcMinX, gk.ndcMaxX,
-												   gk.ndcMinY, gk.ndcMaxY, px, pz, idx, 512u, jMin);
+				const uint32 m = MovedFootprint(gk, p, houle, 0.f, gk.ndcMinX, gk.ndcMaxX, gk.ndcMinY, gk.ndcMaxY, px,
+												pz, idx, 512u, jMin);
 				uint32 seenFull = 0, seenCenter = 0;
-				const float32 cFull =
-					ComposedCoverage(invR, p.baseY, 48u, px, pz, idx, m, 1.f, seenFull);
-				const float32 cCentre =
-					ComposedCoverage(invR, p.baseY, 48u, px, pz, idx, m, 0.5f, seenCenter);
+				const float32 cFull = ComposedCoverage(invR, p.baseY, 48u, px, pz, idx, m, 1.f, seenFull);
+				const float32 cCentre = ComposedCoverage(invR, p.baseY, 48u, px, pz, idx, m, 0.5f, seenCenter);
 				std::fprintf(stderr,
 							 "     (z2) %-12s raideur %.2f : J min %+.3f | couverture composee"
 							 " PLEIN ECRAN %.3f (%u px) | CENTRE %.3f (%u px)\n",
-							 threePoses[k].name, (double)raideurs[r], (double)jMin, (double)cFull,
-							 seenFull, (double)cCentre, seenCenter);
+							 threePoses[k].name, (double)raideurs[r], (double)jMin, (double)cFull, seenFull,
+							 (double)cCentre, seenCenter);
 				// (z1) LE CONTROLE NEGATIF : a raideur nulle, rien ne bouge, donc la
 				// couverture composee DOIT valoir 1,000. Si elle ne le vaut pas, c'est
 				// ma mesure qui est fausse -- pas la grille.
@@ -2093,8 +2047,7 @@ int NkSondeOceanGrille() {
 					 "     (z1/z2) controle negatif OK sur %u/3 poses | %u cas (raideur >= 0,5)"
 					 " perdent de la couverture, dont %u AU BORD (centre intact)\n",
 					 checkOk, confirmees, atEdge);
-		XCHECK(checkOk == 3u,
-			   "(z1) CONTROLE NEGATIF : a raideur nulle, la couverture composee vaut 1,000");
+		XCHECK(checkOk == 3u, "(z1) CONTROLE NEGATIF : a raideur nulle, la couverture composee vaut 1,000");
 
 		// (z3) LE PRIX DE LA GARDE. Elargir l'etendue rachete la couverture, mais
 		// c'est du GACHIS en plus -- et on a mesure que descendre le gachis a 0,58
@@ -2114,8 +2067,7 @@ int NkSondeOceanGrille() {
 				const float32 x0 = gk.ndcMinX - ex, x1 = gk.ndcMaxX + ex;
 				const float32 y0 = gk.ndcMinY - ey, y1 = gk.ndcMaxY + ey;
 				float32 jMin = 0.f;
-				const uint32 m =
-					MovedFootprint(gk, p, houle, 0.f, x0, x1, y0, y1, px, pz, idx, 512u, jMin);
+				const uint32 m = MovedFootprint(gk, p, houle, 0.f, x0, x1, y0, y1, px, pz, idx, 512u, jMin);
 				uint32 seen = 0, tot = 0;
 				const float32 c = ComposedCoverage(invR, p.baseY, 48u, px, pz, idx, m, 1.f, seen);
 				const float32 gach = WasteOverExtent(gk, p, vpR, x0, x1, y0, y1, 2u, tot);
@@ -2177,9 +2129,8 @@ int NkSondeOceanGrille() {
 				const NkWaterParams houle = OneSwellTest(20.f, 0.6f, raideurs[r], phases[k]);
 				float32 residu = 0.f;
 				uint32 iter = 0u, refusal = 0u;
-				const uint32 m =
-					PreimageFootprint(gk, p, houle, 0.f, gk.ndcMinX, gk.ndcMaxX, gk.ndcMinY,
-									  gk.ndcMaxY, px, pz, idx, 512u, residu, iter, refusal);
+				const uint32 m = PreimageFootprint(gk, p, houle, 0.f, gk.ndcMinX, gk.ndcMaxX, gk.ndcMinY, gk.ndcMaxY,
+												   px, pz, idx, 512u, residu, iter, refusal);
 				uint32 seen = 0;
 				const float32 c = ComposedCoverage(invR, p.baseY, 48u, px, pz, idx, m, 1.f, seen);
 				uint32 tot = 0;
@@ -2191,8 +2142,8 @@ int NkSondeOceanGrille() {
 				std::fprintf(stderr,
 							 "     (k2) %-12s raideur %.2f : couverture RE-FORMEE %.3f | residu max"
 							 " %.2e m | %u iterations max | %u refus | gachis %.2f (ref %.2f)\n",
-							 threePoses[k].name, (double)raideurs[r], (double)c, (double)residu,
-							 iter, refusal, (double)gach, (double)gachRef);
+							 threePoses[k].name, (double)raideurs[r], (double)c, (double)residu, iter, refusal,
+							 (double)gach, (double)gachRef);
 				if (r == 0u && c > 0.999f && residu < 1e-6f)
 					++checkOk;
 				if (raideurs[r] > 0.f) {
@@ -2208,8 +2159,7 @@ int NkSondeOceanGrille() {
 					 "     (w1/w2) controle negatif %u/3 | %u cas sur %u restaures a 1,000 sans"
 					 " refus | gachis tenu sur %u | pire residu %.2e m en %u iterations\n",
 					 checkOk, restaurees, casMesures, gachisTenu, (double)worstResidual, worstIter);
-		XCHECK(checkOk == 3u,
-			   "(k1) CONTROLE NEGATIF : a raideur nulle la preimage est l'identite, residu nul");
+		XCHECK(checkOk == 3u, "(k1) CONTROLE NEGATIF : a raideur nulle la preimage est l'identite, residu nul");
 		XCHECK(restaurees == casMesures && casMesures > 0u,
 			   "(k2) la preimage RESTAURE la couverture composee a 1,000, sans refus");
 		XCHECK(gachisTenu == casMesures,
@@ -2229,14 +2179,12 @@ int NkSondeOceanGrille() {
 				const NkWaterParams houle = OneSwellTest(20.f, 0.6f, dures[r], phases[1]);
 				float32 residu = 0.f;
 				uint32 iter = 0u, refusal = 0u;
-				const uint32 m =
-					PreimageFootprint(gk, p, houle, 0.f, gk.ndcMinX, gk.ndcMaxX, gk.ndcMinY,
-									  gk.ndcMaxY, px, pz, idx, 512u, residu, iter, refusal);
+				const uint32 m = PreimageFootprint(gk, p, houle, 0.f, gk.ndcMinX, gk.ndcMaxX, gk.ndcMinY, gk.ndcMaxY,
+												   px, pz, idx, 512u, residu, iter, refusal);
 				std::fprintf(stderr,
 							 "     (k3) raideur %.2f (J min ~ %.2f) : %u sommets, %u REFUS, residu"
 							 " max %.2e m, %u iterations\n",
-							 (double)dures[r], (double)(1.f - dures[r]), m, refusal, (double)residu,
-							 iter);
+							 (double)dures[r], (double)(1.f - dures[r]), m, refusal, (double)residu, iter);
 				if (refusal > 0u)
 					++withRefusal;
 			}
@@ -2271,9 +2219,8 @@ int NkSondeOceanGrille() {
 					 "     (n1) %u x %u cellules : %u indices (attendu %u, fonction %u) | aretes"
 					 " vues une fois %u (bord attendu %u), trois fois ou plus %u | orientation"
 					 " +%u / -%u | degeneres %u | hors bornes %u\n",
-					 cols, rows, n, expected, NkProjectedGridIndexCount(cols, rows),
-					 m.singleUseEdges, expectedEdge, m.threeWayEdges, m.orientationPos,
-					 m.orientationNeg, m.degeneres, m.outOfBounds);
+					 cols, rows, n, expected, NkProjectedGridIndexCount(cols, rows), m.singleUseEdges, expectedEdge,
+					 m.threeWayEdges, m.orientationPos, m.orientationNeg, m.degeneres, m.outOfBounds);
 
 		XCHECK(n == expected && NkProjectedGridIndexCount(cols, rows) == expected,
 			   "(n1) le compte d'indices vaut EXACTEMENT 2 (nx-1)(ny-1) 3");
@@ -2281,8 +2228,7 @@ int NkSondeOceanGrille() {
 			   "(n1b) chaque arete INTERIEURE est partagee par exactement DEUX triangles");
 		XCHECK(m.orientationNeg == 0u && m.orientationPos == n / 3u,
 			   "(n1c) l'enroulement est COHERENT : aucun triangle a contresens");
-		XCHECK(m.degeneres == 0u && m.outOfBounds == 0u,
-			   "(n1d) aucun triangle degenere, aucun indice hors bornes");
+		XCHECK(m.degeneres == 0u && m.outOfBounds == 0u, "(n1d) aucun triangle degenere, aucun indice hors bornes");
 
 		// (n2) LE VOLET NEGATIF. Sans lui, (n1) ne prouve que « ca compile ».
 		//
@@ -2304,9 +2250,8 @@ int NkSondeOceanGrille() {
 						 "     (n2) UN indice deplace : aretes une fois %u (contre %u), trois fois"
 						 " %u | orientation +%u / -%u | degeneres %u -> attrape par :"
 						 " compte=%d aretes=%d enroulement=%d degeneres=%d\n",
-						 b.singleUseEdges, expectedEdge, b.threeWayEdges, b.orientationPos,
-						 b.orientationNeg, b.degeneres, countSees ? 1 : 0, aretesVoient ? 1 : 0,
-						 enroulVoit ? 1 : 0, degenVoit ? 1 : 0);
+						 b.singleUseEdges, expectedEdge, b.threeWayEdges, b.orientationPos, b.orientationNeg,
+						 b.degeneres, countSees ? 1 : 0, aretesVoient ? 1 : 0, enroulVoit ? 1 : 0, degenVoit ? 1 : 0);
 			XCHECK(aretesVoient || enroulVoit || degenVoit,
 				   "(n2) une seule maille cassee est ATTRAPEE par les nombres qui peuvent la voir");
 		}
@@ -2323,10 +2268,9 @@ int NkSondeOceanGrille() {
 			for (uint32 i = 0; i < 8u; ++i)
 				if (small[i] != 0xFFFFFFFFu)
 					intact = false;
-			std::fprintf(stderr, "     (n2b) capacite 8 pour %u indices : rend %u, tampon intact=%d\n",
-						 expected, z, intact ? 1 : 0);
-			XCHECK(z == 0u && intact,
-				   "(n2b) capacite insuffisante : le pavage REFUSE et n'ecrit RIEN");
+			std::fprintf(stderr, "     (n2b) capacite 8 pour %u indices : rend %u, tampon intact=%d\n", expected, z,
+						 intact ? 1 : 0);
+			XCHECK(z == 0u && intact, "(n2b) capacite insuffisante : le pavage REFUSE et n'ecrit RIEN");
 		}
 	}
 
@@ -2354,29 +2298,28 @@ int NkSondeOceanGrille() {
 
 		// LES COMPTES ATTENDUS SONT CALCULES A LA MAIN, jamais demandes aux
 		// fonctions qu'on teste : comparer une fonction a elle-meme ne prouve rien.
-		const uint32 sommetsAttendus = 9u * 9u;	   // (cols+1)(rows+1)
+		const uint32 sommetsAttendus = 9u * 9u;		 // (cols+1)(rows+1)
 		const uint32 indicesAttendus = 8u * 8u * 6u; // cols*rows*6
 		const uint32 expectedEdge = 2u * (8u + 8u);
 
 		renderer::NkVertex3D sommets[128];
 		uint32 sorting[512];
 		uint32 missing = 0u;
-		const uint32 nv = vfx::NkWaterBuildVertices(PROJ(), VIEW(pose), pose.oeil, wp, sommets,
-													128u, &missing);
+		const uint32 nv = vfx::NkWaterBuildVertices(PROJ(), VIEW(pose), pose.oeil, wp, sommets, 128u, &missing);
 		const uint32 ni = vfx::NkWaterBuildIndices(wp.grid, sorting, 512u);
 		const NkPavingMeasure m = MeasureTiling(sorting, ni, wp.grid.cols, wp.grid.rows);
 
 		uint32 nan = 0u;
 		for (uint32 k = 0; k < nv; ++k)
-			if (!IsFinished(sommets[k].pos.x) || !IsFinished(sommets[k].pos.y) ||
-				!IsFinished(sommets[k].pos.z) || !IsFinished(sommets[k].normal.y))
+			if (!IsFinished(sommets[k].pos.x) || !IsFinished(sommets[k].pos.y) || !IsFinished(sommets[k].pos.z) ||
+				!IsFinished(sommets[k].normal.y))
 				++nan;
 
 		std::fprintf(stderr,
 					 "     (p1) producteur : %u sommets (attendu %u, manquants %u) | %u indices"
 					 " (attendu %u) | aretes une fois %u (bord %u), trois fois %u | NaN %u\n",
-					 nv, sommetsAttendus, missing, ni, indicesAttendus, m.singleUseEdges,
-					 expectedEdge, m.threeWayEdges, nan);
+					 nv, sommetsAttendus, missing, ni, indicesAttendus, m.singleUseEdges, expectedEdge, m.threeWayEdges,
+					 nan);
 
 		XCHECK(nv == sommetsAttendus && missing == 0u,
 			   "(p1) le producteur rend la grille PLEINE, aucun sommet manquant");
@@ -2396,10 +2339,8 @@ int NkSondeOceanGrille() {
 			flat.waves = OneSwellTest(20.f, 0.f, 0.f, 0.f);
 			renderer::NkVertex3D calmes[128];
 			uint32 manq2 = 0u;
-			const uint32 nv2 = vfx::NkWaterBuildVertices(PROJ(), VIEW(pose), pose.oeil, flat,
-														 calmes, 128u, &manq2);
-			const NkProjectedGrid g =
-				NkProjectedGridBuild(PROJ(), VIEW(pose), pose.oeil, flat.grid);
+			const uint32 nv2 = vfx::NkWaterBuildVertices(PROJ(), VIEW(pose), pose.oeil, flat, calmes, 128u, &manq2);
+			const NkProjectedGrid g = NkProjectedGridBuild(PROJ(), VIEW(pose), pose.oeil, flat.grid);
 			uint32 deviations = 0u, outOfPlane = 0u;
 			float32 worstDeviation = 0.f;
 			for (uint32 j = 0; j <= flat.grid.rows; ++j)
@@ -2448,8 +2389,7 @@ int NkSondeOceanGrille() {
 			static renderer::NkVertex3D withoutBody[49u * 49u];
 			static renderer::NkVertex3D withBody[49u * 49u];
 			uint32 mq1 = 0u, mq2 = 0u;
-			const uint32 na = vfx::NkWaterBuildVertices(PROJ(), VIEW(pose), pose.oeil, wq,
-													   withoutBody, nSommets, &mq1);
+			const uint32 na = vfx::NkWaterBuildVertices(PROJ(), VIEW(pose), pose.oeil, wq, withoutBody, nSommets, &mq1);
 
 			// La carene : on la pose a l'aplomb du sommet CENTRAL rendu ci-dessus,
 			// pour etre sur qu'elle tombe dans l'etendue visible -- une source posee
@@ -2459,8 +2399,7 @@ int NkSondeOceanGrille() {
 			// classement plus bas : `NkWaterEval` recoit (base.x, base.z).
 			const NkProjectedGrid gq = NkProjectedGridBuild(PROJ(), VIEW(pose), pose.oeil, wq.grid);
 			NkVec3f centreRepos = {0.f, 0.f, 0.f};
-			const bool centreOk = NkProjectedGridVertex(gq, wq.grid, wq.grid.cols / 2u,
-													   wq.grid.rows / 2u, centreRepos);
+			const bool centreOk = NkProjectedGridVertex(gq, wq.grid, wq.grid.cols / 2u, wq.grid.rows / 2u, centreRepos);
 			const float32 cx = centreRepos.x;
 			const float32 cz = centreRepos.z;
 			const float32 R = 6.f, V = 40.f;
@@ -2469,8 +2408,7 @@ int NkSondeOceanGrille() {
 			field.Reserve(8u);
 			field.SetHull(1u, NkVec2f{cx, cz}, R, V);
 			wq.disturbance = &field;
-			const uint32 nb = vfx::NkWaterBuildVertices(PROJ(), VIEW(pose), pose.oeil, wq,
-													   withBody, nSommets, &mq2);
+			const uint32 nb = vfx::NkWaterBuildVertices(PROJ(), VIEW(pose), pose.oeil, wq, withBody, nSommets, &mq2);
 
 			// ⚠️ LE CLASSEMENT SE FAIT SUR LA POSITION DE REPOS, PAS SUR CELLE QUI EST
 			// RENDUE — et c'est une correction, pas une precaution. Premiere version :
@@ -2502,11 +2440,9 @@ int NkSondeOceanGrille() {
 						if (dy < worstDrop)
 							worstDrop = dy;
 					}
-					if (!inRadius &&
-						std::memcmp(&withBody[k].pos, &withoutBody[k].pos, sizeof(NkVec3f)) != 0)
+					if (!inRadius && std::memcmp(&withBody[k].pos, &withoutBody[k].pos, sizeof(NkVec3f)) != 0)
 						++changedOutsideRadius;
-					if (inRadius &&
-						std::memcmp(&withBody[k].normal, &withoutBody[k].normal, sizeof(NkVec3f)) != 0)
+					if (inRadius && std::memcmp(&withBody[k].normal, &withoutBody[k].normal, sizeof(NkVec3f)) != 0)
 						++normalesChangees;
 				}
 			std::fprintf(stderr,
@@ -2514,21 +2450,18 @@ int NkSondeOceanGrille() {
 						 "%u sommets, %u dans le rayon | %u sommets BAISSENT (pire %.4f m, "
 						 "borne |a| = %.4f m) | %u normales changees dans le rayon | "
 						 "%u sommets HORS rayon modifies (attendu 0)\n",
-						 (double)R, (double)V, (double)cx, (double)cz, nb, within, baisses,
-						 (double)worstDrop, (double)aCentre, normalesChangees, changedOutsideRadius);
-			XCHECK(na == nSommets && nb == nSommets && mq1 == 0u && mq2 == 0u && within > 0u &&
-					   centreOk,
+						 (double)R, (double)V, (double)cx, (double)cz, nb, within, baisses, (double)worstDrop,
+						 (double)aCentre, normalesChangees, changedOutsideRadius);
+			XCHECK(na == nSommets && nb == nSommets && mq1 == 0u && mq2 == 0u && within > 0u && centreOk,
 				   "(p4a) la condition d'essai tient : deux grilles pleines, et la carene tombe "
 				   "bien DANS l'etendue (sinon le reste serait vert sans rien prouver)");
 			XCHECK(baisses > 0u && worstDrop >= aCentre * 1.001f,
 				   "(p4b) le producteur HONORE `disturbance` : des sommets DESCENDENT, et pas "
 				   "plus bas que l'amplitude derivee -3V/(pi R^2)");
-			XCHECK(normalesChangees > 0u,
-				   "(p4c) et la NORMALE suit le creux -- sans elle le bassin serait peint plat "
-				   "et l'eclairage n'en montrerait rien");
-			XCHECK(changedOutsideRadius == 0u,
-				   "(p4d) NEGATIF : hors du support compact de la carene, les sommets sont "
-				   "INCHANGES AU BIT -- la perturbation ne fuit pas sur toute la nappe");
+			XCHECK(normalesChangees > 0u, "(p4c) et la NORMALE suit le creux -- sans elle le bassin serait peint plat "
+										  "et l'eclairage n'en montrerait rien");
+			XCHECK(changedOutsideRadius == 0u, "(p4d) NEGATIF : hors du support compact de la carene, les sommets sont "
+											   "INCHANGES AU BIT -- la perturbation ne fuit pas sur toute la nappe");
 
 			// (p4e) LE NEGATIF DU CABLAGE LUI-MEME : une perturbation VIDE doit rendre
 			// la grille d'avant, au bit. Sans lui, (p4b) pourrait etre vert parce que
@@ -2538,8 +2471,7 @@ int NkSondeOceanGrille() {
 			wq.disturbance = &isEmpty;
 			static renderer::NkVertex3D emptyBody[49u * 49u];
 			uint32 mq3 = 0u;
-			const uint32 nc = vfx::NkWaterBuildVertices(PROJ(), VIEW(pose), pose.oeil, wq,
-													   emptyBody, nSommets, &mq3);
+			const uint32 nc = vfx::NkWaterBuildVertices(PROJ(), VIEW(pose), pose.oeil, wq, emptyBody, nSommets, &mq3);
 			uint32 different = 0u;
 			for (uint32 k = 0; k < nc && k < na; ++k)
 				if (std::memcmp(&emptyBody[k], &withoutBody[k], sizeof(renderer::NkVertex3D)) != 0)
@@ -2578,9 +2510,10 @@ int NkSondeOceanGrille() {
 				uint32 capacity;
 				bool plugged;
 				uint32 lastResolution; // ecrite a CHAQUE tick, branche ou non
-				uint32 renderedOnes;			   // sommets produits, cumules
-				uint32 refusal;			   // appels ayant rendu 0
+				uint32 renderedOnes;   // sommets produits, cumules
+				uint32 refusal;		   // appels ayant rendu 0
 		};
+
 		// ⚠️ 129 x 129 sommets = ~930 Ko : en STATIQUE, jamais sur la pile. La sonde
 		// du feu est morte en 0xC00000FD avant son premier printf pour l'avoir oublie.
 		static renderer::NkVertex3D buffer[129u * 129u];
@@ -2609,8 +2542,7 @@ int NkSondeOceanGrille() {
 			c.wp.grid.cols = res;
 			c.wp.grid.rows = res;
 			c.wp.time += 1.f / 60.f; // la houle avance : une image, pas un rejeu
-			const uint32 n = vfx::NkWaterBuildVertices(c.proj, c.view, c.oeil, c.wp, c.out, c.capacity,
-													   nullptr);
+			const uint32 n = vfx::NkWaterBuildVertices(c.proj, c.view, c.oeil, c.wp, c.out, c.capacity, nullptr);
 			if (n == 0u)
 				++c.refusal;
 			else

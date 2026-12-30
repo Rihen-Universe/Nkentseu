@@ -1,11 +1,16 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPONTOIDN_H__
+#define __NKENTSEU_NKRENDERER_NKPONTOIDN_H__
 /**
  * @file NkPontOIDN.h
  * @brief Le pont vers Intel Open Image Denoise, utilisé en attendant notre propre débruiteur.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Denoiser/NkPontOIDN.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -47,6 +52,8 @@ namespace nkentseu {
 			 */
 			void Release();
 
-		} // namespace pontoidn
+		} // namespace oidnbridge
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKPONTOIDN_H__

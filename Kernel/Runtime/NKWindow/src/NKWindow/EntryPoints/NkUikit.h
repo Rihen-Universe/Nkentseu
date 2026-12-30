@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkUikit.h
 // Point d'entrée iOS/tvOS (UIKit).
@@ -6,6 +8,9 @@
 // =============================================================================
 
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKUIKIT_H__
+#define __NKENTSEU_NKWINDOW_NKUIKIT_H__
 
 #import <UIKit/UIKit.h>
 /**
@@ -78,7 +83,8 @@ namespace nkentseu {
 // ---------------------------------------------------------------------------
 
 /**
- * @brief Point d'entrée du processus : lit le paquet (identifiant, version, build, dossier Documents) puis lance UIApplicationMain avec le délégué NkUIAppDelegate.
+ * @brief Point d'entrée du processus : lit le paquet (identifiant, version, build, dossier Documents) puis lance
+ * UIApplicationMain avec le délégué NkUIAppDelegate.
  * @param argc Nombre d'arguments.
  * @param argv Arguments du processus.
  * @return Le code de UIApplicationMain.
@@ -109,3 +115,5 @@ int main(int argc, char *argv[]) {
 		return UIApplicationMain(argc, argv, nil, NSStringFromClass([NkUIAppDelegate class]));
 	}
 }
+
+#endif // __NKENTSEU_NKWINDOW_NKUIKIT_H__

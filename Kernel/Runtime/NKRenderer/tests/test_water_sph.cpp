@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_water_sph.cpp — le témoin du PRODUCTEUR : le fluide publie-t-il vraiment
 // ses contacts ? (2026-09-06, ROADMAP_PRODUITS.md §6.6 palier 1)
@@ -131,7 +133,8 @@ namespace {
 					 file.Count(), file.Dropped(), file.Total(), (double)tFree, (double)e0.time, (double)tSim);
 		SCHECK(premier, "(f1) une particule lachee sur un plan produit AU MOINS UN evenement");
 		if (premier) {
-			std::fprintf(stderr, "     position y=%.5f (plan a %.3f, bande %.3f) ; normale (%.2f, %.2f, %.2f) ; vn=%.4f m/s\n",
+			std::fprintf(stderr,
+						 "     position y=%.5f (plan a %.3f, bande %.3f) ; normale (%.2f, %.2f, %.2f) ; vn=%.4f m/s\n",
 						 (double)e0.position.y, (double)sph.params.boundsMin.y, (double)band, (double)e0.normal.x,
 						 (double)e0.normal.y, (double)e0.normal.z, (double)e0.normalSpeed);
 			SCHECK(math::NkFabs(e0.position.y - sph.params.boundsMin.y) <= band,
@@ -223,8 +226,9 @@ namespace {
 				pic = file.Count();
 			lastOne = file.Count();
 		}
-		std::fprintf(stderr, "     %u particules lachees de 0,3 m ; evenements : pic = %u, image 120 = %u, total = %u\n",
-					 n, pic, lastOne, total);
+		std::fprintf(stderr,
+					 "     %u particules lachees de 0,3 m ; evenements : pic = %u, image 120 = %u, total = %u\n", n,
+					 pic, lastOne, total);
 		SCHECK(n > 0u && pic > 0u, "(g1) le bloc tombe et PUBLIE (population et pic dits)");
 		SCHECK(lastOne * 4u < pic, "(g2) puis le debounce le fait retomber : la derniere image publie < pic/4");
 		SCHECK(pic <= n, "(g3) et jamais plus d evenements que de particules dans une image");
@@ -247,13 +251,13 @@ namespace {
 			if (smallOne.Total() > 4u)
 				break;
 		}
-		std::fprintf(stderr, "     file de capacite 4 : prises=%u perdues=%u proposees=%u ; stats du solveur : "
-							 "proposes=%u publies=%u perdus=%u\n",
+		std::fprintf(stderr,
+					 "     file de capacite 4 : prises=%u perdues=%u proposees=%u ; stats du solveur : "
+					 "proposes=%u publies=%u perdus=%u\n",
 					 smallOne.Count(), smallOne.Dropped(), smallOne.Total(), sph2.Stats().contactsProposed,
 					 sph2.Stats().contactsPublished, sph2.Stats().contactsDropped);
 		SCHECK(smallOne.Total() > 4u && smallOne.Dropped() > 0u, "(h1) la file pleine COMPTE ce qu'elle perd");
-		SCHECK(sph2.Stats().contactsDropped == smallOne.Dropped() &&
-				   sph2.Stats().contactsPublished == smallOne.Count(),
+		SCHECK(sph2.Stats().contactsDropped == smallOne.Dropped() && sph2.Stats().contactsPublished == smallOne.Count(),
 			   "(h2) et le SOLVEUR dit le meme chiffre qu'elle : aucune perte silencieuse");
 
 		// (i) L'ÉMETTEUR CONSOMME.
@@ -278,8 +282,9 @@ namespace {
 			evts += emetteur.Last().events;
 			evtsAu += emetteur.Last().eventsAbove;
 		}
-		std::fprintf(stderr, "     chute de 0,3 m, 60 images : %u evenements lus, %u au-dessus du seuil (%.1f m/s), "
-							 "%u gouttes\n",
+		std::fprintf(stderr,
+					 "     chute de 0,3 m, 60 images : %u evenements lus, %u au-dessus du seuil (%.1f m/s), "
+					 "%u gouttes\n",
 					 evts, evtsAu, (double)emetteur.law.speedThreshold, gouttes);
 		SCHECK(evts > 0u, "(i1) l'emetteur LIT des evenements");
 		SCHECK(gouttes > 0u, "(i2) et il en fait naitre des gouttes");
@@ -418,8 +423,7 @@ int main() {
 	ImageMouillage();
 	const int uboFailures = NkSondeUBOMouillage();
 	const int gridFailures = NkSondeOceanGrille();
-	std::fprintf(stderr,
-				 "=== NKRenderer/eau : %d passes, %d echecs (+ %d sonde UBO, + %d grille projetee) ===\n",
+	std::fprintf(stderr, "=== NKRenderer/eau : %d passes, %d echecs (+ %d sonde UBO, + %d grille projetee) ===\n",
 				 gPass, gFail, uboFailures, gridFailures);
 	return (gFail == 0 && uboFailures == 0 && gridFailures == 0) ? 0 : 1;
 }

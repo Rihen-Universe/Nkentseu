@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMATERIAL_H__
+#define __NKENTSEU_NKRENDERER_NKMATERIAL_H__
 /**
  * @file NkMaterial.h
  * @brief Le matériau manipulable (NkMaterial) qui réunit modèle et instance derrière des réglages enchaînés.
@@ -125,7 +130,8 @@ namespace nkentseu {
 				NkMaterial *SetORMMap(NkTexHandle t); // AO+Roughness+Metallic
 				NkMaterial *SetMetallic(float32 v);
 				NkMaterial *SetRoughness(float32 v);
-				NkMaterial *SetReflFloorBlend(float32 blend); // sol miroir : -1=Fresnel physique, [0..1]=voile stylise (cf. NkPBRParams::reflBlend)
+				NkMaterial *SetReflFloorBlend(float32 blend); // sol miroir : -1=Fresnel physique, [0..1]=voile stylise
+															  // (cf. NkPBRParams::reflBlend)
 				NkMaterial *SetEmissive(NkVec3f c, float32 strength = 1.f);
 				NkMaterial *SetEmissiveMap(NkTexHandle t);
 				NkMaterial *SetAOMap(NkTexHandle t);
@@ -194,7 +200,7 @@ namespace nkentseu {
 				// ── Shadow overrides per-material (NkVSM v1) ──────────────────────
 				// Permet a un materiau de specifier comment il interagit avec
 				// les shadow maps, en surcharge des defaults globaux.
-				NkMaterial *SetReceiveShadow(bool b);		// false = skip shadow sample
+				NkMaterial *SetReceiveShadow(bool b); // false = skip shadow sample
 				// (06/12/2026) l'eau en deux passes (NkMaterialInstance::SetWaterTwoPasses)
 				NkMaterial *SetWaterTwoPasses(bool b);
 				NkMaterial *SetShadowBiasMul(float32 m);	// multiplicateur shadowBias
@@ -260,3 +266,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMATERIAL_H__

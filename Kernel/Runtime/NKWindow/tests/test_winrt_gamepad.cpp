@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_winrt_gamepad.cpp
 //
@@ -71,8 +73,8 @@ TEST_CASE(NKWindowWinRTGamepad, W2_RealApi) {
 TEST_CASE(NKWindowWinRTGamepad, W3_BehindNkGamepadSystem) {
 	memory::NkAllocator &a = memory::NkGetDefaultAllocator();
 	NkGamepadSystem sys;
-	const bool ok = sys.Init(memory::NkUniquePtr<NkIGamepad>(a.New<NkWinRTGamepad>(),
-															  memory::NkDefaultDelete<NkIGamepad>(&a)));
+	const bool ok =
+		sys.Init(memory::NkUniquePtr<NkIGamepad>(a.New<NkWinRTGamepad>(), memory::NkDefaultDelete<NkIGamepad>(&a)));
 	ASSERT_TRUE(ok);
 	ASSERT_TRUE(sys.IsReady());
 	sys.PollGamepads();

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include "pch.h"
 // =============================================================================
 // NkPixolSculptSystem.cpp  — NKRenderer v5.0  (Tools/PixolSculpt/)
@@ -67,14 +69,20 @@ namespace nkentseu {
 				.WritesStorage(mPixol.ResNormal())
 				.WritesStorage(mPixol.ResColor())
 				.SetAlwaysExecute(true)
-				.Execute([this](NkICommandBuffer *cmd) { RecordBrushPass(cmd); });
+				.Execute([this](NkICommandBuffer *cmd) {
+					// Passe du pinceau.
+					RecordBrushPass(cmd);
+				});
 
 			if (mCfg.resolveToGBuffer) {
 				NkPassBuilder &res = mGraph->AddComputePass("PixolSculpt_Resolve");
 				res.Reads(mPixol.ResDepth(), mPixol.ResNormal())
 					.Reads(mPixol.ResColor())
 					.SetAlwaysExecute(true)
-					.Execute([this](NkICommandBuffer *cmd) { RecordResolvePass(cmd); });
+					.Execute([this](NkICommandBuffer *cmd) {
+						// Passe de résolution.
+						RecordResolvePass(cmd);
+					});
 			}
 		}
 

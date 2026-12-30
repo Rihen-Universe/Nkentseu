@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSPHSolver.cpp — DFSPH (Bender & Koschier 2015), voir NkSPHSolver.h.
 // Grille uniforme O(N), noyau cubique, fantômes de paroi (Akinci), deux
@@ -32,6 +34,7 @@ namespace nkentseu {
 			const float32 t = 1.f - q;
 			return k * 2.f * t * t * t;
 		}
+
 		// dW/dr (scalaire) ; gradW = (dW/dr) * (x_i - x_j) / r
 		static inline float32 NkCubicDW(float32 r, float32 H) {
 			const float32 q = r / H;
@@ -87,7 +90,10 @@ namespace nkentseu {
 			const float32 d = params.h * 0.5f;
 			const int32 layers = 2;
 			const float32 ex = (float32)layers * d;
-			auto push = [&](float32 x, float32 y, float32 z) { out.PushBack({x, y, z}); };
+			auto push = [&](float32 x, float32 y, float32 z) {
+				// Ajoute un point.
+				out.PushBack({x, y, z});
+			};
 			for (int32 l = 0; l < layers; ++l) {
 				const float32 yb = bmin.y - d * (0.5f + (float32)l);
 				const float32 yt = bmax.y + d * (0.5f + (float32)l);
@@ -146,9 +152,18 @@ namespace nkentseu {
 				cx = (int32)((p.x - gmin.x) * inv);
 				cy = (int32)((p.y - gmin.y) * inv);
 				cz = (int32)((p.z - gmin.z) * inv);
-				if (cx < 0) cx = 0; if (cx >= (int32)nx) cx = (int32)nx - 1;
-				if (cy < 0) cy = 0; if (cy >= (int32)ny) cy = (int32)ny - 1;
-				if (cz < 0) cz = 0; if (cz >= (int32)nz) cz = (int32)nz - 1;
+				if (cx < 0)
+					cx = 0;
+				if (cx >= (int32)nx)
+					cx = (int32)nx - 1;
+				if (cy < 0)
+					cy = 0;
+				if (cy >= (int32)ny)
+					cy = (int32)ny - 1;
+				if (cz < 0)
+					cz = 0;
+				if (cz >= (int32)nz)
+					cz = (int32)nz - 1;
 			};
 			mCellOf.Resize(M);
 			mCellCount.Resize(nc);
@@ -335,10 +350,9 @@ namespace nkentseu {
 				return;
 			const float32 band = params.contactBand > 0.f ? params.contactBand : 0.5f * params.h;
 			const NkVec3f bmin = params.boundsMin, bmax = params.boundsMax;
-			const float32 d[6] = {p.x - bmin.x, bmax.x - p.x, p.y - bmin.y,
-								  bmax.y - p.y, p.z - bmin.z, bmax.z - p.z};
-			static const NkVec3f kN[6] = {{1.f, 0.f, 0.f}, {-1.f, 0.f, 0.f}, {0.f, 1.f, 0.f},
-										  {0.f, -1.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 0.f, -1.f}};
+			const float32 d[6] = {p.x - bmin.x, bmax.x - p.x, p.y - bmin.y, bmax.y - p.y, p.z - bmin.z, bmax.z - p.z};
+			static const NkVec3f kN[6] = {{1.f, 0.f, 0.f},	{-1.f, 0.f, 0.f}, {0.f, 1.f, 0.f},
+										  {0.f, -1.f, 0.f}, {0.f, 0.f, 1.f},  {0.f, 0.f, -1.f}};
 			uint32 best = 0;
 			float32 dbest = d[0];
 			for (uint32 f = 1; f < 6; ++f)
@@ -535,7 +549,8 @@ namespace nkentseu {
 						if (vx >= 0.f)
 							continue;
 						const float32 r2 = dx.x * dx.x + dx.y * dx.y + dx.z * dx.z;
-						const float32 pi = -params.artViscosity * params.artSoundSpeed * h * vx / (r2 + eps) / (0.5f * (D[k] + rhoj));
+						const float32 pi =
+							-params.artViscosity * params.artSoundSpeed * h * vx / (r2 + eps) / (0.5f * (D[k] + rhoj));
 						acc.x -= m * pi * NG[q].x;
 						acc.y -= m * pi * NG[q].y;
 						acc.z -= m * pi * NG[q].z;
@@ -580,7 +595,9 @@ namespace nkentseu {
 				}
 			}
 			mTime += dt;
-			const bool wind = mField.type != NkForceFieldType::NK_ForceFieldType_None; // le vent (newtons) / Mass() s'ajoute à la gravité (2026-09-05)
+			const bool wind =
+				mField.type != NkForceFieldType::NK_ForceFieldType_None; // le vent (newtons) / Mass() s'ajoute à la
+																		 // gravité (2026-09-05)
 			const float32 invMass = m > 1e-12f ? 1.f / m : 0.f;
 			for (uint32 k = 0; k < n; ++k) {
 				NkVec3f a = params.gravity;
@@ -707,18 +724,40 @@ namespace nkentseu {
 				// Après les trois lignes qui suivent, elle est déjà réfléchie.
 				PublishContact(i, p, v);
 				const float32 e = -params.restitution;
-				if (p.x < bmin.x) { p.x = bmin.x; v.x *= e; }
-				if (p.x > bmax.x) { p.x = bmax.x; v.x *= e; }
-				if (p.y < bmin.y) { p.y = bmin.y; v.y *= e; }
-				if (p.y > bmax.y) { p.y = bmax.y; v.y *= e; }
-				if (p.z < bmin.z) { p.z = bmin.z; v.z *= e; }
-				if (p.z > bmax.z) { p.z = bmax.z; v.z *= e; }
+				if (p.x < bmin.x) {
+					p.x = bmin.x;
+					v.x *= e;
+				}
+				if (p.x > bmax.x) {
+					p.x = bmax.x;
+					v.x *= e;
+				}
+				if (p.y < bmin.y) {
+					p.y = bmin.y;
+					v.y *= e;
+				}
+				if (p.y > bmax.y) {
+					p.y = bmax.y;
+					v.y *= e;
+				}
+				if (p.z < bmin.z) {
+					p.z = bmin.z;
+					v.z *= e;
+				}
+				if (p.z > bmax.z) {
+					p.z = bmax.z;
+					v.z *= e;
+				}
 				V[i] = v;
 				P[i] = p;
-				if (p.x > xmax) xmax = p.x;
-				if (D[k] >= 0.5f * rho0 && p.x > xdense) xdense = p.x;
-				if (p.y > ymax) ymax = p.y;
-				if (p.y < ymin) ymin = p.y;
+				if (p.x > xmax)
+					xmax = p.x;
+				if (D[k] >= 0.5f * rho0 && p.x > xdense)
+					xdense = p.x;
+				if (p.y > ymax)
+					ymax = p.y;
+				if (p.y < ymin)
+					ymin = p.y;
 				const float32 sp = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
 				if (sp > vmax)
 					vmax = sp;
@@ -726,8 +765,10 @@ namespace nkentseu {
 				if (rho > 1.1f * rho0)
 					++mStats.clumped;
 				rhoSum += rho;
-				if (rho < rhoMin) rhoMin = rho;
-				if (rho > rhoMax) rhoMax = rho;
+				if (rho < rhoMin)
+					rhoMin = rho;
+				if (rho > rhoMax)
+					rhoMax = rho;
 				if (p.y < bmin.y + h) {
 					floorSum += rho;
 					++floorN;

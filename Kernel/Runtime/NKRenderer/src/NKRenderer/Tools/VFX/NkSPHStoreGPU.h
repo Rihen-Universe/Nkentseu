@@ -1,11 +1,16 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSPHSTOREGPU_H__
+#define __NKENTSEU_NKRENDERER_NKSPHSTOREGPU_H__
 /**
  * @file NkSPHStoreGPU.h
  * @brief Le fluide DFSPH sur le GPU, derrière NkIParticleStore : les mêmes étapes que NkSPHSolver.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSPHStoreGPU.h — le fluide DFSPH sur GPU (2026-09-05), derrière NkIParticleStore.
 // Le SPH CPU (NkSPHSolver) tient au repos et donne un front juste depuis le 04/09 ;
@@ -38,24 +43,31 @@ namespace nkentseu {
 		 */
 		class NkSPHStoreGPU final : public NkIParticleStore {
 			public:
-				explicit NkSPHStoreGPU(NkSPHSolver *owner) : mOwner(owner) {}
+				explicit NkSPHStoreGPU(NkSPHSolver *owner) : mOwner(owner) {
+				}
+
 				bool Init(NkIDevice *device, const NkEmitterDesc &desc) override;
 				void Shutdown(NkIDevice *device) override;
 				void Spawn(const NkParticleBirth *births, uint32 n) override;
 				void Step(NkICommandBuffer *cmd, const NkEmitterDesc &desc, float32 dt,
 						  NkParticleStepStats &stats) override;
+
 				NkBufferHandle InstanceBuffer() const override {
 					return mInstances;
 				}
+
 				uint32 DrawCount() const override {
 					return mCapacity;
 				}
+
 				uint32 AliveCount() const override {
 					return mAliveCount;
 				}
+
 				bool IsGPU() const override {
 					return true;
 				}
+
 				/**
 				 * @brief Pourquoi Init a refusé, pour que l'appelant le dise.
 				 * @return La raison du refus.
@@ -74,15 +86,34 @@ namespace nkentseu {
 						float32 size = 0.f;
 						uint32 color = 0, pad0 = 0, pad1 = 0;
 				};
+
 				struct SortParams {
 						uint32 j = 0, k = 0, which = 0, n = 0;
 				};
+
 				struct Kernel {
 						::nkentseu::NkShaderHandle shader;
 						NkPipelineHandle pipe;
 				};
-				enum { K_BIRTH = 0, K_CELLCOUNT, K_FILL, K_SCATTER, K_DENS, K_KAPPA, K_CORRECT, K_WARM, K_STOREWARM,
-					   K_NONP, K_APPLY, K_REDUCE, K_INTEG, K_STATS, K_NEIGH, K_COUNT };
+
+				enum {
+					K_BIRTH = 0,
+					K_CELLCOUNT,
+					K_FILL,
+					K_SCATTER,
+					K_DENS,
+					K_KAPPA,
+					K_CORRECT,
+					K_WARM,
+					K_STOREWARM,
+					K_NONP,
+					K_APPLY,
+					K_REDUCE,
+					K_INTEG,
+					K_STATS,
+					K_NEIGH,
+					K_COUNT
+				};
 
 				bool CompileKernel(int which, const char *name, const char *body);
 				void Dispatch(int which, uint32 count);
@@ -97,24 +128,29 @@ namespace nkentseu {
 				uint32 mCapacity = 0, mBoundary = 0, mFpad = 0, mGpad = 0, mNumCells = 0;
 				Params mParams;
 				// 12 blocs de stockage (NVIDIA en expose 16 par etage) : paires (cle, indice) et (debut, fin), et un
-				// bloc de champs par particule a foulee 8 (rho, alpha, kappa, kappa chaud, kappa total, erreur, voisines).
+				// bloc de champs par particule a foulee 8 (rho, alpha, kappa, kappa chaud, kappa total, erreur,
+				// voisines).
 				NkBufferHandle mX, mV, mKV, mGKV, mFSE, mGSE, mFL, mT, mRed, mInstances, mBirths, mUbo, mSortUbo;
 				NkBufferHandle mFieldUbo; // le vent (3 x vec4), écrit à chaque image
 				float32 mTime = 0.f;
 				NkBufferHandle mCC, mCF; // comptes par cellule et curseurs (tri par comptage)
-				NkBufferHandle mPK;		 // le paquet lu par les voisines : (pos, kappa/rho), (vel, m/rho) -- moins d'octets par voisine (05/09)
+				NkBufferHandle mPK; // le paquet lu par les voisines : (pos, kappa/rho), (vel, m/rho) -- moins d'octets
+									// par voisine (05/09)
 				NkVector<uint32> mScratchU, mScratchSE; // relecture des comptes, (debut, fin) a envoyer
-				NkBufferHandle mNB; // listes de voisines : cap x 64 indices, refaites a chaque sous-pas (05/09, levier de cout)
+				NkBufferHandle
+					mNB; // listes de voisines : cap x 64 indices, refaites a chaque sous-pas (05/09, levier de cout)
 				float32 mNeighMax = 0.f;
 				bool mNeighOverflowSaid = false;
 				Kernel mKernels[K_COUNT];
 				NkDescSetHandle mLayout, mSet;
 				NkICommandBuffer *mCmd = nullptr;
 				bool mRecording = false;
+
 				// Le CPU décide qui naît et tient l'horloge des vies (comme NkParticleStoreGPU).
 				struct GpuBirth {
 						NkVec4f posLife, velRot, slotFlag; // slotFlag.z : 1 naissance, 0 mort
 				};
+
 				NkVector<GpuBirth> mPending;
 				NkVector<float32> mLife;
 				NkVector<uint8> mAlive;
@@ -125,7 +161,8 @@ namespace nkentseu {
 				uint32 mIterD = 0, mIterV = 0, mCaps = 0, mWarm = 0;
 				float32 mResD = 0.f, mResV = 0.f;
 				uint32 mSyncs = 0; // relectures (synchronisations) de l'image
-				// profil par passe : un chrono du device par sorte de noyau (index 4 + sorte), draine apres chaque relecture
+				// profil par passe : un chrono du device par sorte de noyau (index 4 + sorte), draine apres chaque
+				// relecture
 				bool mProfile = false;
 				float32 mPassMs[K_COUNT] = {};
 				uint32 mPassN[K_COUNT] = {};
@@ -136,3 +173,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKSPHSTOREGPU_H__

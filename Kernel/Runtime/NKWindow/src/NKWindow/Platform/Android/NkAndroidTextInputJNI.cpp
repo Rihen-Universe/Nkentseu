@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkAndroidTextInputJNI.cpp
 // Implémentation native des méthodes de com.nkentseu.window.NkNativeActivity.
@@ -95,7 +97,8 @@ JNIEXPORT void JNICALL Java_com_nkentseu_window_NkNativeActivity_nkCommitText(JN
 			}
 		}
 		if (cp == '\n' || cp == '\r') {
-			EmitKey(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter, AKEY_EVENT_ACTION_DOWN, win);
+			EmitKey(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter, AKEY_EVENT_ACTION_DOWN,
+					win);
 			EmitKey(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter, AKEY_EVENT_ACTION_UP, win);
 			continue;
 		}

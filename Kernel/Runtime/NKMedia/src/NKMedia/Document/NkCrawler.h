@@ -1,5 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la
+// racine du dépôt
 // =============================================================================
 
 /**
@@ -35,10 +39,10 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct CrawlRules {
-			int64 maxPages = 200;	// plafond dur
-			int64 delayMs = 1000;	// pause entre deux requetes
-			int32 maxDepth = 3; // liens suivis depuis la page de depart
-			nk_size minLength = 180;
+				int64 maxPages = 200; // plafond dur
+				int64 delayMs = 1000; // pause entre deux requetes
+				int32 maxDepth = 3;	  // liens suivis depuis la page de depart
+				nk_size minLength = 180;
 		};
 
 		/**
@@ -47,10 +51,10 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct CrawledPage {
-			NkString url;
-			NkString text;
-			int64 keptBlocks = 0;
-			int64 droppedBlocks = 0;
+				NkString url;
+				NkString text;
+				int64 keptBlocks = 0;
+				int64 droppedBlocks = 0;
 		};
 
 		// ── Adresses ─────────────────────────────────────────────────────────
@@ -66,8 +70,7 @@ namespace nkentseu {
 			nk_size deb = url.Find("://");
 			deb = (deb == NkString::npos) ? 0 : deb + 3;
 			nk_size end = deb;
-			while (end < url.Size() && url.Data()[end] != '/' && url.Data()[end] != '?' &&
-				   url.Data()[end] != '#')
+			while (end < url.Size() && url.Data()[end] != '/' && url.Data()[end] != '?' && url.Data()[end] != '#')
 				++end;
 			return url.SubStr(deb, end - deb);
 		}
@@ -110,8 +113,8 @@ namespace nkentseu {
 			// Extensions qui ne sont pas des pages. Le PDF est exclu ici parce que
 			// la collecte vise le texte des pages ; un PDF se depose a la main,
 			// ou l'on sait ce qu'on prend.
-			const char *bin[] = {".jpg", ".jpeg", ".png", ".gif",  ".svg", ".webp", ".zip",
-								 ".mp4", ".mp3",  ".css", ".js",   ".ico", ".woff", ".pdf"};
+			const char *bin[] = {".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp", ".zip",
+								 ".mp4", ".mp3",  ".css", ".js",  ".ico", ".woff", ".pdf"};
 			for (nk_size i = 0; i < 14; ++i) {
 				const nk_size l = NkString(bin[i]).Size();
 				if (link.Size() > l) {
@@ -214,8 +217,7 @@ namespace nkentseu {
 					end = robots.Size();
 				NkString line = robots.SubStr(i, end - i);
 				i = end + 1;
-				while (line.Size() > 0 && (line.Data()[line.Size() - 1] == '\r' ||
-											line.Data()[line.Size() - 1] == ' '))
+				while (line.Size() > 0 && (line.Data()[line.Size() - 1] == '\r' || line.Data()[line.Size() - 1] == ' '))
 					line = line.SubStr(0, line.Size() - 1);
 				if (line.Size() == 0 || line.Data()[0] == '#')
 					continue;

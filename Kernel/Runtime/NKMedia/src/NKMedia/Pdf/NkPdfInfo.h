@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkPdfInfo.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -12,6 +14,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKMEDIA_NKPDFINFO_H__
+#define __NKENTSEU_NKMEDIA_NKPDFINFO_H__
+
 #include "NKMedia/Pdf/NkPdf.h"
 
 namespace nkentseu {
@@ -23,8 +28,8 @@ namespace nkentseu {
 			 * @brief Une date PDF décomposée ; valide dit si l'année au moins a été lue.
 			 * @ingroup MediaModule
 			 * @note Les champs absents gardent leur valeur par défaut plutôt que d'invalider le tout : « D:2019 » seul
-			 *       est une information, pas une erreur. hasTimeZone distingue « UTC+0 déclaré » de « rien de déclaré » ;
-			 *       timeZoneMinutes est négatif à l'ouest. brut garde la date telle qu'écrite.
+			 *       est une information, pas une erreur. hasTimeZone distingue « UTC+0 déclaré » de « rien de déclaré »
+			 * ; timeZoneMinutes est négatif à l'ouest. brut garde la date telle qu'écrite.
 			 */
 			struct NkPdfDate {
 					bool valid = false;
@@ -47,11 +52,11 @@ namespace nkentseu {
 			struct NkPdfDocInfo {
 					bool aInfo = false; // le trailer portait un /Info exploitable
 
-					NkString title;		 // /Title
-					NkString author;	 // /Author
-					NkString subject;		 // /Subject
-					NkString keywords;	 // /Keywords
-					NkString creator;	 // /Creator   (l'application d'origine)
+					NkString title;	   // /Title
+					NkString author;   // /Author
+					NkString subject;  // /Subject
+					NkString keywords; // /Keywords
+					NkString creator;  // /Creator   (l'application d'origine)
 					NkString producer; // /Producer  (le convertisseur PDF)
 
 					NkPdfDate creation;		// /CreationDate
@@ -82,8 +87,8 @@ namespace nkentseu {
 			 *        par FF FE, PDFDocEncoding sinon.
 			 * @return Le texte UTF-8 ; vide si v n'est pas une chaîne ou est vide.
 			 * @note PDFDocEncoding n'est pas du Latin-1 : 0x18 à 0x1F et 0x80 à 0x9F y portent des signes
-			 *       typographiques. Publique parce que signets, destinations nommées et champs de formulaire portent des
-			 *       chaînes de même nature.
+			 *       typographiques. Publique parce que signets, destinations nommées et champs de formulaire portent
+			 * des chaînes de même nature.
 			 */
 			NkString NkPdfStringToUtf8(const NkPdfDoc &doc, const NkPdfVal &v);
 
@@ -109,3 +114,5 @@ namespace nkentseu {
 		} // namespace pdf
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKPDFINFO_H__

@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCocoaKeyboard.h
  * @brief Clavier macOS : Cmd fait ce que Ctrl fait ailleurs pour les raccourcis.
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKCOCOAKEYBOARD_H__
+#define __NKENTSEU_NKWINDOW_NKCOCOAKEYBOARD_H__
 // =============================================================================
 // NkCocoaKeyboard.h — sur macOS, Cmd fait ce que Ctrl fait ailleurs
 // -----------------------------------------------------------------------------
@@ -37,3 +42,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_MACOS
+
+#endif // __NKENTSEU_NKWINDOW_NKCOCOAKEYBOARD_H__

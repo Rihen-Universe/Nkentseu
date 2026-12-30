@@ -1,11 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkPeintureCarrosserie.h
  * @brief La peinture de carrosserie définie une seule fois : base PBR, vernis et paillettes, lus par trois rendus.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// NKRenderer/Materials/NkPeintureCarrosserie.h (10/11/2026, rendu-realiste)
+// NKRenderer/Materials/NkPeintureCarrosserie.h (10/11/2026)
 //
 // LA PEINTURE DE CARROSSERIE : UNE SEULE DEFINITION, TROIS LECTEURS.
 //
@@ -24,6 +26,9 @@
 // meme hachage des cellules, meme inclinaison) et la reference Cycles des bancs
 // (Tests/rendu_realiste/outils/reference_cycles2.py). Qui change une formule ici change les trois.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPEINTURECARROSSERIE_H__
+#define __NKENTSEU_NKRENDERER_NKPEINTURECARROSSERIE_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKMath/NkFunctions.h"
@@ -46,6 +51,7 @@ namespace nkentseu {
 			const float32 d = densite < 0.f ? 0.f : (densite > 1.f ? 1.f : densite);
 			return 1.f / (kNkCpDensiteMin * (float32)math::NkPow((float64)kNkCpDensiteRapport, (float64)d));
 		}
+
 		/**
 		 * @brief L'inverse de NkCpFlakeSize : la densité qui donne un côté de paillette.
 		 * @param sizeM Le côté de la paillette, en mètres ; hors de [0,5 mm ; 25 mm], la densité est bornée.
@@ -54,9 +60,12 @@ namespace nkentseu {
 		inline float32 NkCpDensityFromSize(float32 sizeM) {
 			if (sizeM <= 0.f)
 				return 1.f;
-			const float64 d = math::NkLog(1.0 / ((float64)kNkCpDensiteMin * (float64)sizeM)) / math::NkLog((float64)kNkCpDensiteRapport);
+			const float64 d = math::NkLog(1.0 / ((float64)kNkCpDensiteMin * (float64)sizeM)) /
+							  math::NkLog((float64)kNkCpDensiteRapport);
 			return d < 0.0 ? 0.f : (d > 1.0 ? 1.f : (float32)d);
 		}
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKPEINTURECARROSSERIE_H__

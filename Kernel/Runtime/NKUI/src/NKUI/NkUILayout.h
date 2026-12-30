@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKUI_NKUILAYOUT_H__
+#define __NKENTSEU_NKUI_NKUILAYOUT_H__
 
 /*
  * NKUI_MAINTENANCE_GUIDE
@@ -49,14 +54,14 @@ namespace nkentseu {
 		 */
 		enum class NkUILayoutType : uint8 {
 			NK_UILayoutType_None = 0,
-			NK_UILayoutType_Free,   // positionnement libre (défaut)
-			NK_UILayoutType_Row,	   // horizontal gauche-droite
+			NK_UILayoutType_Free,	// positionnement libre (défaut)
+			NK_UILayoutType_Row,	// horizontal gauche-droite
 			NK_UILayoutType_Column, // vertical haut-bas
-			NK_UILayoutType_Grid,   // grille N colonnes
-			NK_UILayoutType_Split,  // deux panneaux séparés par un splitter draggable
-			NK_UILayoutType_Tab,	   // barre d'onglets
+			NK_UILayoutType_Grid,	// grille N colonnes
+			NK_UILayoutType_Split,	// deux panneaux séparés par un splitter draggable
+			NK_UILayoutType_Tab,	// barre d'onglets
 			NK_UILayoutType_Scroll, // région scrollable
-			NK_UILayoutType_Group,  // groupe avec bordure optionnelle
+			NK_UILayoutType_Group,	// groupe avec bordure optionnelle
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
@@ -70,10 +75,15 @@ namespace nkentseu {
 		struct NkUIConstraint {
 				/**
 				 * @enum Type
-				 * @brief La nature de la contrainte : NK_UIConstraint_Auto, NK_UIConstraint_Fixed (value en pixels), NK_UIConstraint_Percent (value de 0 à 1),
-				 *        NK_UIConstraint_Grow (value = poids).
+				 * @brief La nature de la contrainte : NK_UIConstraint_Auto, NK_UIConstraint_Fixed (value en pixels),
+				 * NK_UIConstraint_Percent (value de 0 à 1), NK_UIConstraint_Grow (value = poids).
 				 */
-				enum Type : uint8 { NK_UIConstraint_Auto = 0, NK_UIConstraint_Fixed, NK_UIConstraint_Percent, NK_UIConstraint_Grow } type = NK_UIConstraint_Auto;
+				enum Type : uint8 {
+					NK_UIConstraint_Auto = 0,
+					NK_UIConstraint_Fixed,
+					NK_UIConstraint_Percent,
+					NK_UIConstraint_Grow
+				} type = NK_UIConstraint_Auto;
 
 				float32 value = 0.f; // pixels ou [0,1] selon type
 				float32 minSize = 0.f;
@@ -230,7 +240,8 @@ namespace nkentseu {
 		struct NKUI_API NkUILayout {
 				/**
 				 * @fn NextItemRect
-				 * @brief Calcule le rectangle du prochain widget selon sa contrainte et la mise en page du sommet de pile.
+				 * @brief Calcule le rectangle du prochain widget selon sa contrainte et la mise en page du sommet de
+				 * pile.
 				 * @param ctx    Contexte UI
 				 * @param stack  Pile de layout active
 				 * @param wantW  Largeur naturelle du widget (si contrainte = Auto)
@@ -252,7 +263,8 @@ namespace nkentseu {
 				/**
 				 * @fn ResolveWidth
 				 * @brief Résout la largeur d'un widget selon sa contrainte et la mise en page parente.
-				 * @param node La mise en page parente (sa largeur sert aux contraintes NK_UIConstraint_Percent et NK_UIConstraint_Grow).
+				 * @param node La mise en page parente (sa largeur sert aux contraintes NK_UIConstraint_Percent et
+				 * NK_UIConstraint_Grow).
 				 * @param c La contrainte du widget.
 				 * @param want La largeur naturelle du widget, prise pour NK_UIConstraint_Auto.
 				 * @return La largeur en pixels, bornée par c.minSize et c.maxSize.
@@ -261,7 +273,8 @@ namespace nkentseu {
 				/**
 				 * @fn ResolveHeight
 				 * @brief Résout la hauteur d'un widget selon sa contrainte et la mise en page parente.
-				 * @param node La mise en page parente (sa hauteur sert aux contraintes NK_UIConstraint_Percent et NK_UIConstraint_Grow).
+				 * @param node La mise en page parente (sa hauteur sert aux contraintes NK_UIConstraint_Percent et
+				 * NK_UIConstraint_Grow).
 				 * @param c La contrainte du widget.
 				 * @param want La hauteur naturelle du widget, prise pour NK_UIConstraint_Auto.
 				 * @return La hauteur en pixels, bornée par c.minSize et c.maxSize.
@@ -304,3 +317,5 @@ namespace nkentseu {
 		};
 	} // namespace nkui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKUI_NKUILAYOUT_H__

@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKFORCEFIELD_H__
+#define __NKENTSEU_NKRENDERER_NKFORCEFIELD_H__
 /**
  * @file NkForceField.h
  * @brief Le vent : un champ de forces externe commun, lu par les particules et par le fluide SPH, sur le
@@ -6,7 +9,9 @@
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkForceField.h — le VENT : une source de force externe commune (2026-09-05).
 // ROADMAP_PRODUITS §6.2/6.3 : un champ de forces que TOUTES les familles lisent —
@@ -33,7 +38,13 @@
 namespace nkentseu {
 	namespace renderer {
 
-		enum class NkForceFieldType : uint8 { NK_ForceFieldType_None, NK_ForceFieldType_Uniform, NK_ForceFieldType_Vortex, NK_ForceFieldType_Turbulence, NK_ForceFieldType_Curl };
+		enum class NkForceFieldType : uint8 {
+			NK_ForceFieldType_None,
+			NK_ForceFieldType_Uniform,
+			NK_ForceFieldType_Vortex,
+			NK_ForceFieldType_Turbulence,
+			NK_ForceFieldType_Curl
+		};
 
 		struct NkForceField;
 		inline NkVec3f NkEvalForceField(const NkForceField &f, NkVec3f pos, float32 t);
@@ -42,13 +53,13 @@ namespace nkentseu {
 		// MÊME chose -- une force en newtons -- et chacun divise par la masse de sa particule.
 		struct NkForceField : public math::NkIForceField {
 				NkForceFieldType type = NkForceFieldType::NK_ForceFieldType_None;
-				float32 strength = 0.f;			   // force (N) pour UNIFORM/VORTEX ; amplitude (N) pour les bruits
+				float32 strength = 0.f;				 // force (N) pour UNIFORM/VORTEX ; amplitude (N) pour les bruits
 				NkVec3f direction = {1.f, 0.f, 0.f}; // UNIFORM : direction ; VORTEX : centre
-				NkVec3f axis = {0.f, 1.f, 0.f};		   // VORTEX : axe
-				float32 radius = 1.f;				   // VORTEX : rayon du noyau plein
-				float32 frequency = 1.f;			   // bruits : fréquence spatiale (1/m)
-				float32 seed = 0.f;					   // bruits : graine
-				float32 speed = 0.f;				   // bruits : dérive temporelle (le bruit avance de speed · t)
+				NkVec3f axis = {0.f, 1.f, 0.f};		 // VORTEX : axe
+				float32 radius = 1.f;				 // VORTEX : rayon du noyau plein
+				float32 frequency = 1.f;			 // bruits : fréquence spatiale (1/m)
+				float32 seed = 0.f;					 // bruits : graine
+				float32 speed = 0.f;				 // bruits : dérive temporelle (le bruit avance de speed · t)
 
 				NkVec3f Force(const NkVec3f &position, float32 time) const override {
 					return NkEvalForceField(*this, position, time); // newtons
@@ -60,10 +71,12 @@ namespace nkentseu {
 			inline float32 Fract(float32 x) {
 				return x - floorf(x);
 			}
+
 			inline float32 Hash(float32 x, float32 y, float32 z, float32 seed) {
 				const float32 d = x * 127.1f + y * 311.7f + z * 74.7f + seed;
 				return Fract(sinf(d) * 43758.5453f);
 			}
+
 			// bruit de valeur 3D dans [0,1], interpolation trilinéaire lissée
 			inline float32 Noise(float32 x, float32 y, float32 z, float32 seed) {
 				const float32 ix = floorf(x), iy = floorf(y), iz = floorf(z);
@@ -74,17 +87,20 @@ namespace nkentseu {
 				const float32 c000 = Hash(ix, iy, iz, seed), c100 = Hash(ix + 1.f, iy, iz, seed);
 				const float32 c010 = Hash(ix, iy + 1.f, iz, seed), c110 = Hash(ix + 1.f, iy + 1.f, iz, seed);
 				const float32 c001 = Hash(ix, iy, iz + 1.f, seed), c101 = Hash(ix + 1.f, iy, iz + 1.f, seed);
-				const float32 c011 = Hash(ix, iy + 1.f, iz + 1.f, seed), c111 = Hash(ix + 1.f, iy + 1.f, iz + 1.f, seed);
+				const float32 c011 = Hash(ix, iy + 1.f, iz + 1.f, seed),
+							  c111 = Hash(ix + 1.f, iy + 1.f, iz + 1.f, seed);
 				const float32 x00 = c000 + (c100 - c000) * fx, x10 = c010 + (c110 - c010) * fx;
 				const float32 x01 = c001 + (c101 - c001) * fx, x11 = c011 + (c111 - c011) * fx;
 				const float32 y0 = x00 + (x10 - x00) * fy, y1 = x01 + (x11 - x01) * fy;
 				return y0 + (y1 - y0) * fz;
 			}
+
 			// potentiel vectoriel : trois bruits centrés dans [-1,1]
 			inline NkVec3f Potential(NkVec3f p, float32 seed) {
 				return {2.f * Noise(p.x, p.y, p.z, seed) - 1.f, 2.f * Noise(p.x, p.y, p.z, seed + 17.f) - 1.f,
 						2.f * Noise(p.x, p.y, p.z, seed + 43.f) - 1.f};
 			}
+
 			// rotationnel du potentiel par différences centrées (pas e)
 			inline NkVec3f Curl(NkVec3f p, float32 seed, float32 e) {
 				const NkVec3f dx1 = Potential({p.x + e, p.y, p.z}, seed), dx0 = Potential({p.x - e, p.y, p.z}, seed);
@@ -105,7 +121,8 @@ namespace nkentseu {
 				case NkForceFieldType::NK_ForceFieldType_Vortex: {
 					const NkVec3f r = {pos.x - f.direction.x, pos.y - f.direction.y, pos.z - f.direction.z};
 					// tangentiel : axe x r
-					NkVec3f tg = {f.axis.y * r.z - f.axis.z * r.y, f.axis.z * r.x - f.axis.x * r.z, f.axis.x * r.y - f.axis.y * r.x};
+					NkVec3f tg = {f.axis.y * r.z - f.axis.z * r.y, f.axis.z * r.x - f.axis.x * r.z,
+								  f.axis.x * r.y - f.axis.y * r.x};
 					const float32 l = sqrtf(tg.x * tg.x + tg.y * tg.y + tg.z * tg.z);
 					if (l < 1e-6f)
 						return {0.f, 0.f, 0.f};
@@ -142,7 +159,8 @@ namespace nkentseu {
 		}
 
 		// La même évaluation en NkSL : à concaténer au préambule d'un noyau qui déclare un
-		// bloc uniforme `Field { vec4 f0; vec4 f1; vec4 f2; vec4 f3; } wf;` ; nkForceField rend l'ACCELERATION (force x f3.x).
+		// bloc uniforme `Field { vec4 f0; vec4 f1; vec4 f2; vec4 f3; } wf;` ; nkForceField rend l'ACCELERATION (force x
+		// f3.x).
 		inline const char *NkForceFieldNkSL() {
 			return R"NKSL(
 float ffHash(vec3 v, float seed) {
@@ -215,3 +233,5 @@ vec3 nkForceField(vec3 pos) {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKFORCEFIELD_H__

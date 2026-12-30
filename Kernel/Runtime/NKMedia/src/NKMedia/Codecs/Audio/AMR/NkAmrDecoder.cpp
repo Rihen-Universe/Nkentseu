@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Audio/AMR/NkAmrDecoder.cpp
 // -----------------------------------------------------------------------------
@@ -23,8 +26,8 @@ namespace nkentseu {
 			// Nombre de bits par mode (TS 26.090 table 1 / TS 26.101 table 2).
 			const int32 kBitsPerMode[8] = {95, 103, 118, 134, 148, 159, 204, 244};
 			// Tables d'ordonnancement d(j) -> s (TS 26.101 Annexe B, 0-based).
-			const nk_int16 *kOrderTabs[8] = {kOrder475, kOrder515, kOrder59, kOrder67,
-											 kOrder74, kOrder795, kOrder102, kOrder122};
+			const nk_int16 *kOrderTabs[8] = {kOrder475, kOrder515, kOrder59,  kOrder67,
+											 kOrder74,	kOrder795, kOrder102, kOrder122};
 			// Énergie moyenne d'innovation Ē (dB) par mode (TS 26.090 §5.8.2).
 			const float64 kMeanEnergy[8] = {33.0, 33.0, 33.0, 28.75, 30.0, 36.0, 33.0, 36.0};
 			// Coefficients MA du prédicteur d'énergie (TS 26.090 eq. 54).
@@ -52,6 +55,7 @@ namespace nkentseu {
 				const float64 px = 3.14159265358979323846 * x;
 				return math::NkSin(px) / px;
 			}
+
 			void InitInterpFilters() {
 				if (gInterpInit)
 					return;
@@ -70,6 +74,7 @@ namespace nkentseu {
 			struct NkSBits {
 					const nk_uint8 *s;
 					int32 pos;
+
 					int32 Get(int32 n) {
 						int32 v = 0;
 						for (int32 i = 0; i < n; ++i)
@@ -88,7 +93,6 @@ namespace nkentseu {
 					int32 gpIdx = 0;	 // gain adaptatif scalaire (12.2/7.95)
 					int32 gcIdx = 0;	 // correction gain fixe scalaire (12.2/7.95)
 			};
-
 
 			float64 Median5(const float64 *v) {
 				float64 t[5];
@@ -165,6 +169,7 @@ namespace nkentseu {
 					prev = f[i] + kGap;
 				}
 			}
+
 			void LsfToLsp(const float64 *f, float64 *q) {
 				for (int32 i = 0; i < 10; ++i)
 					q[i] = math::NkCos(3.14159265358979323846 * f[i] / 16384.0);
@@ -219,7 +224,8 @@ namespace nkentseu {
 				// p_j = pred_fac_j * r̂_j(n-1) (eq. 25-26).
 				float64 r[10];
 				const bool lowLsf = (mode == NK_AmrMode_MR475 || mode == NK_AmrMode_MR515);
-				const nk_int16 *d1 = (mode == NK_AmrMode_MR795) ? (kMr795Dico1 + idx[0] * 3) : (kDico1Lsf3 + idx[0] * 3);
+				const nk_int16 *d1 =
+					(mode == NK_AmrMode_MR795) ? (kMr795Dico1 + idx[0] * 3) : (kDico1Lsf3 + idx[0] * 3);
 				// Sous-vecteur 2 : 9 bits (512 entrées) sauf 4.75/5.15 : 8 bits
 				// -> une entrée sur deux du même dictionnaire.
 				const nk_int16 *d2 = kDico2Lsf3 + (lowLsf ? (idx[1] * 2) : idx[1]) * 3;
@@ -470,11 +476,11 @@ namespace nkentseu {
 					int32 p[8];
 					const int32 bA = wA >> 3, hA = wA & 7;
 					const int32 bB = wB >> 3, hB = wB & 7;
-					p[0] = 2 * (bA % 5) + (hA & 1);		   // i0 (piste 0)
-					p[4] = 2 * ((bA / 5) % 5) + ((hA >> 1) & 1); // i4 (piste 0)
+					p[0] = 2 * (bA % 5) + (hA & 1);				  // i0 (piste 0)
+					p[4] = 2 * ((bA / 5) % 5) + ((hA >> 1) & 1);  // i4 (piste 0)
 					p[1] = 2 * ((bA / 25) % 5) + ((hA >> 2) & 1); // i1 (piste 1)
-					p[2] = 2 * (bB % 5) + (hB & 1);		   // i2 (piste 2)
-					p[6] = 2 * ((bB / 5) % 5) + ((hB >> 1) & 1); // i6 (piste 2)
+					p[2] = 2 * (bB % 5) + (hB & 1);				  // i2 (piste 2)
+					p[6] = 2 * ((bB / 5) % 5) + ((hB >> 1) & 1);  // i6 (piste 2)
 					p[5] = 2 * ((bB / 25) % 5) + ((hB >> 2) & 1); // i5 (piste 1)
 					// Mot 7 bits {i3,i7} : division arrondie 25/32 puis
 					// parcours en serpentin de la grille 5x5 des demi-positions
@@ -483,8 +489,8 @@ namespace nkentseu {
 					const int32 pC = (25 * bC + 12) >> 5;
 					const int32 kh7 = pC / 5;
 					const int32 kh3 = (kh7 & 1) ? (4 - pC % 5) : (pC % 5);
-					p[3] = 2 * kh3 + (hC & 1);			   // i3 (piste 3)
-					p[7] = 2 * kh7 + ((hC >> 1) & 1);	   // i7 (piste 3)
+					p[3] = 2 * kh3 + (hC & 1);		  // i3 (piste 3)
+					p[7] = 2 * kh7 + ((hC >> 1) & 1); // i7 (piste 3)
 					static const int32 kTrack[8] = {0, 1, 2, 3, 0, 1, 2, 3};
 					for (int32 t = 0; t < 4; ++t) {
 						const int32 first = t, second = t + 4;

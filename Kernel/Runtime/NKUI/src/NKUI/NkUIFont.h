@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKUI_NKUIFONT_H__
+#define __NKENTSEU_NKUI_NKUIFONT_H__
 
 /*
  * NKUI_MAINTENANCE_GUIDE
@@ -120,7 +125,7 @@ namespace nkentseu {
 				static constexpr int32 ATLAS_W =
 					1024; ///< Largeur de l'atlas (512->1024 : marge pour grandes tailles + accents ; atlas par police)
 				/** @brief Hauteur de l'atlas en pixels. */
-				static constexpr int32 ATLAS_H = 1024;	  ///< Hauteur de l'atlas
+				static constexpr int32 ATLAS_H = 1024; ///< Hauteur de l'atlas
 				/** @brief Nombre maximal de glyphes dans un atlas. */
 				static constexpr int32 MAX_GLYPHS = 1024; ///< Nombre max de glyphes par atlas
 
@@ -319,7 +324,7 @@ namespace nkentseu {
 				/** @brief Nombre maximal de polices du gestionnaire. */
 				static constexpr int32 MAX_FONTS = 16; ///< Nombre max de polices
 				/** @brief Nombre maximal d'atlas du gestionnaire. */
-				static constexpr int32 MAX_ATLAS = 4;  ///< Nombre max d'atlas
+				static constexpr int32 MAX_ATLAS = 4; ///< Nombre max d'atlas
 
 				NkUIFont fonts[MAX_FONTS] = {};		   ///< Tableau des polices
 				int32 numFonts = 0;					   ///< Nombre de polices chargées
@@ -477,3 +482,5 @@ namespace nkentseu {
 		};
 	} // namespace nkui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKUI_NKUIFONT_H__

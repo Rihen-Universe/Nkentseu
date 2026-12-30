@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkPdfRender.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -14,6 +16,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKPDFRENDER_H__
+#define __NKENTSEU_NKMEDIA_NKPDFRENDER_H__
 
 #include "NKMedia/Pdf/NkPdf.h"
 #include "NKMedia/Pdf/NkPdfFont.h"
@@ -44,6 +49,7 @@ namespace nkentseu {
 						*ox = a * x + c * y + e;
 						*oy = b * x + d * y + f;
 					}
+
 					/**
 					 * @fn Mul
 					 * @brief Le produit m × n : m s'applique avant n (convention PDF de l'opérateur cm).
@@ -61,10 +67,12 @@ namespace nkentseu {
 						r.f = m.e * n.b + m.f * n.d + n.f;
 						return r;
 					}
+
 					/**
 					 * @fn Scale
 					 * @brief Le facteur d'échelle moyen, pour convertir une épaisseur de trait.
-					 * @return La moyenne géométrique des échelles des deux axes, juste même pour une matrice anisotrope.
+					 * @return La moyenne géométrique des échelles des deux axes, juste même pour une matrice
+					 * anisotrope.
 					 */
 					double Scale() const;
 			};
@@ -85,7 +93,8 @@ namespace nkentseu {
 					 * @param dpi Points par pouce (72 = taille nominale).
 					 * @param out Le canevas, recréé aux dimensions de la page (rotation comprise).
 					 * @return Faux si la page est introuvable, si ses dimensions à dpi font moins d'un pixel, ou si le
-					 *         canevas ne se crée pas ; vrai sinon. Sans /MediaBox, le format Lettre est pris et signalé.
+					 *         canevas ne se crée pas ; vrai sinon. Sans /MediaBox, le format Lettre est pris et
+					 * signalé.
 					 */
 					bool RenderPage(NkPdfDoc &doc, int32 pageIdx, double dpi, NkPdfCanvas &out);
 
@@ -111,33 +120,37 @@ namespace nkentseu {
 					 * @param offX Abscisse du coin haut-gauche de la fenêtre, en pixels de la page rendue à dpi.
 					 * @param offY Ordonnée du coin haut-gauche de la fenêtre, en pixels de la page rendue à dpi.
 					 * @param out Le canevas, qui garde ses dimensions.
-					 * @return Faux si le canevas n'est pas valide, ou pour les mêmes raisons que RenderPage ; vrai sinon.
-					 * @note La texture du dorsal a une taille figée à sa création : rendre toujours à la taille du panneau
-					 *       évite une réallocation (et une fuite) à chaque cran de zoom.
+					 * @return Faux si le canevas n'est pas valide, ou pour les mêmes raisons que RenderPage ; vrai
+					 * sinon.
+					 * @note La texture du dorsal a une taille figée à sa création : rendre toujours à la taille du
+					 * panneau évite une réallocation (et une fuite) à chaque cran de zoom.
 					 */
 					bool RenderPageWindow(NkPdfDoc &doc, int32 pageIdx, double dpi, double offX, double offY,
 										  NkPdfCanvas &out);
 
 					/**
 					 * @fn PagePixelSize
-					 * @brief Les dimensions de la page entière à dpi, rotation comprise, sans rien rendre (pour borner le
-					 *        défilement).
+					 * @brief Les dimensions de la page entière à dpi, rotation comprise, sans rien rendre (pour borner
+					 * le défilement).
 					 * @param doc Le document.
 					 * @param pageIdx Indice de la page, à partir de 0.
 					 * @param dpi Points par pouce.
 					 * @param w Reçoit la largeur en pixels ; peut être nul.
 					 * @param h Reçoit la hauteur en pixels ; peut être nul.
-					 * @return Faux si une dimension fait moins d'un pixel ; vrai sinon. Sans /MediaBox, le format Lettre.
+					 * @return Faux si une dimension fait moins d'un pixel ; vrai sinon. Sans /MediaBox, le format
+					 * Lettre.
 					 */
 					static bool PagePixelSize(NkPdfDoc &doc, int32 pageIdx, double dpi, int32 *w, int32 *h);
 
 					/**
 					 * @fn Unsupported
-					 * @brief Les fonctions rencontrées et non rendues au dernier rendu, chacune mentionnée une fois, pour
-					 *        le dire à l'utilisateur au lieu de laisser croire à un rendu fidèle.
+					 * @brief Les fonctions rencontrées et non rendues au dernier rendu, chacune mentionnée une fois,
+					 * pour le dire à l'utilisateur au lieu de laisser croire à un rendu fidèle.
 					 * @return La liste, en texte ; vide si tout a été rendu.
 					 */
-					const NkString &Unsupported() const { return mUnsupported; }
+					const NkString &Unsupported() const {
+						return mUnsupported;
+					}
 
 					// ── Texte SELECTIONNABLE ──
 					// Chaque caractere dessine laisse sa boite, en pixels du canevas, et
@@ -150,8 +163,8 @@ namespace nkentseu {
 					// d'inventer, et la selection le saute.
 					/**
 					 * @struct TextItem
-					 * @brief Un caractère dessiné : sa boîte en pixels du canevas, son texte UTF-8 (vide si la police ne
-					 *        le dit pas) et le MCID du contenu marqué qui le porte (-1 hors de tout bloc).
+					 * @brief Un caractère dessiné : sa boîte en pixels du canevas, son texte UTF-8 (vide si la police
+					 * ne le dit pas) et le MCID du contenu marqué qui le porte (-1 hors de tout bloc).
 					 * @note Le MCID est le seul lien entre l'ordre visuel et l'arbre de structure (NkPdfStruct.h).
 					 */
 					struct TextItem {
@@ -178,22 +191,27 @@ namespace nkentseu {
 							// `NKIlyana --sonder` le remesure.
 							int32 mcid = -1;
 					};
+
 					/**
 					 * @fn TextItems
 					 * @brief Les caractères dessinés au dernier rendu, dans l'ordre de peinture.
 					 * @return La liste, valable jusqu'au rendu suivant.
 					 */
-					const NkVector<TextItem> &TextItems() const { return mText; }
+					const NkVector<TextItem> &TextItems() const {
+						return mText;
+					}
 
-				// Compteurs de DIAGNOSTIC : une page blanche sans avertissement ne
+					// Compteurs de DIAGNOSTIC : une page blanche sans avertissement ne
 					// se diagnostique pas autrement. Ils disent OU la chaine se rompt —
 					// contenu vide, operateurs non executes, glyphes sans contour, ou
 					// peinture hors cadre.
 					/**
 					 * @struct Stats
-					 * @brief Les compteurs de diagnostic du dernier rendu : ils disent où la chaîne se rompt (contenu vide,
-					 *        opérateurs non exécutés, glyphes sans contour, peinture hors cadre), et la sonde /ToUnicode.
-					 * @note tuDeclared > 0 avec tuLue == 0 désigne un défaut de notre lecture, pas une limite du document.
+					 * @brief Les compteurs de diagnostic du dernier rendu : ils disent où la chaîne se rompt (contenu
+					 * vide, opérateurs non exécutés, glyphes sans contour, peinture hors cadre), et la sonde
+					 * /ToUnicode.
+					 * @note tuDeclared > 0 avec tuLue == 0 désigne un défaut de notre lecture, pas une limite du
+					 * document.
 					 */
 					struct Stats {
 							int32 contentBytes = 0;
@@ -207,7 +225,7 @@ namespace nkentseu {
 							// defaut de NOTRE lecture, et non une limite du document.
 							int32 tuDeclared = 0, tuLue = 0;
 							int32 images = 0, forms = 0;
-							int32 strBytes = 0;   // octets de chaine passes au rendu de texte
+							int32 strBytes = 0; // octets de chaine passes au rendu de texte
 							uint32 firstCodes[8] = {0, 0, 0, 0, 0, 0, 0, 0};
 							int32 nFirstCodes = 0;
 							// ── Sonde /ToUnicode NON BIAISEE ──
@@ -228,19 +246,25 @@ namespace nkentseu {
 							bool probeTwoByte = false;
 							NkString probeFontName;
 					};
+
 					/**
 					 * @fn GetStats
 					 * @brief Les compteurs de diagnostic du dernier rendu.
 					 * @return Une référence valable jusqu'au rendu suivant.
 					 */
-					const Stats &GetStats() const { return mStats; }
+					const Stats &GetStats() const {
+						return mStats;
+					}
+
 					// Derniere police vue par Tf : sert au diagnostic des pages blanches.
 					/**
 					 * @fn LastFont
 					 * @brief La dernière police choisie par un opérateur Tf au dernier rendu, pour le diagnostic.
 					 * @return La police, possédée par le cache du moteur de rendu ; nulle si aucune.
 					 */
-					NkPdfFont *LastFont() const { return mLastFont; }
+					NkPdfFont *LastFont() const {
+						return mLastFont;
+					}
 
 				private:
 					struct GState {
@@ -253,17 +277,17 @@ namespace nkentseu {
 							double charSpace = 0.0, wordSpace = 0.0, hscale = 1.0;
 							double leading = 0.0, rise = 0.0, fontSize = 0.0;
 							int32 render = 0; // Tr : 3 = invisible (texte de calque OCR)
-						// Motif/degrade non rendu : on s'ABSTIENT de peindre plutot que
-						// de poser un aplat. Un aplat gris sur une grande forme couvre
-						// le texte pose au-dessus et detruit la page ; ne rien peindre
-						// laisse le contenu lisible. Mesure a l'appui : le repli gris
-						// portait certaines pages a 95 % d'encre.
-						bool fillIsPattern = false;
-						bool strokeIsPattern = false;
-						// Nom du motif courant : sert a le RETROUVER dans les ressources
-						// au moment de peindre, pas au moment de le declarer (les
-						// ressources peuvent changer entre les deux via un formulaire).
-						NkString fillPattern, strokePattern;
+							// Motif/degrade non rendu : on s'ABSTIENT de peindre plutot que
+							// de poser un aplat. Un aplat gris sur une grande forme couvre
+							// le texte pose au-dessus et detruit la page ; ne rien peindre
+							// laisse le contenu lisible. Mesure a l'appui : le repli gris
+							// portait certaines pages a 95 % d'encre.
+							bool fillIsPattern = false;
+							bool strokeIsPattern = false;
+							// Nom du motif courant : sert a le RETROUVER dans les ressources
+							// au moment de peindre, pas au moment de le declarer (les
+							// ressources peuvent changer entre les deux via un formulaire).
+							NkString fillPattern, strokePattern;
 							NkPdfFont *font = nullptr;
 							// Le decoupage n'est PLUS ici : il vit dans la pile du canevas,
 							// pour eviter de copier un masque de la taille de la page a
@@ -297,7 +321,7 @@ namespace nkentseu {
 
 					NkVector<GState> mStack;
 					GState mGs;
-					NkPdfPath mPath;	 // trace en construction, en pixels
+					NkPdfPath mPath; // trace en construction, en pixels
 					bool mPendingClip = false;
 					bool mPendingClipEO = false;
 
@@ -311,3 +335,5 @@ namespace nkentseu {
 		} // namespace pdf
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKPDFRENDER_H__

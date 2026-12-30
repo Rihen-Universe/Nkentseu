@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NkMeshNettoyage.cpp
 // @Brief   Points isoles (SOR), lissage qui garde les aretes (filtrage bilateral
@@ -22,12 +24,15 @@ namespace nkentseu {
 				r.z = z;
 				return r;
 			}
+
 			inline NkVec3f Sub(const NkVec3f &a, const NkVec3f &b) {
 				return V(a.x - b.x, a.y - b.y, a.z - b.z);
 			}
+
 			inline float32 Dot(const NkVec3f &a, const NkVec3f &b) {
 				return a.x * b.x + a.y * b.y + a.z * b.z;
 			}
+
 			inline float32 D2(const NkVec3f &a, const NkVec3f &b) {
 				const float32 dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
 				return dx * dx + dy * dy + dz * dz;
@@ -54,6 +59,7 @@ namespace nkentseu {
 							c = nmax - 1;
 						return c;
 					}
+
 					uint32 Case(int32 x, int32 y, int32 z) const {
 						return (uint32)x + (uint32)nx * ((uint32)y + (uint32)ny * (uint32)z);
 					}
@@ -68,22 +74,31 @@ namespace nkentseu {
 						my = My;
 						mz = Mz;
 						for (uint32 i = 1; i < cnt; ++i) {
-							if (pts[i].x < mx) mx = pts[i].x;
-							if (pts[i].y < my) my = pts[i].y;
-							if (pts[i].z < mz) mz = pts[i].z;
-							if (pts[i].x > Mx) Mx = pts[i].x;
-							if (pts[i].y > My) My = pts[i].y;
-							if (pts[i].z > Mz) Mz = pts[i].z;
+							if (pts[i].x < mx)
+								mx = pts[i].x;
+							if (pts[i].y < my)
+								my = pts[i].y;
+							if (pts[i].z < mz)
+								mz = pts[i].z;
+							if (pts[i].x > Mx)
+								Mx = pts[i].x;
+							if (pts[i].y > My)
+								My = pts[i].y;
+							if (pts[i].z > Mz)
+								Mz = pts[i].z;
 						}
 						const float32 ex = Mx - mx, ey = My - my, ez = Mz - mz;
 						float32 emax = ex;
-						if (ey > emax) emax = ey;
-						if (ez > emax) emax = ez;
+						if (ey > emax)
+							emax = ey;
+						if (ez > emax)
+							emax = ez;
 						if (emax <= 0.f)
 							emax = 1.f;
 						const float32 floorValue = emax * 1e-6f;
 						if (size <= 0.f) {
-							const float32 vol = (ex > floorValue ? ex : floorValue) * (ey > floorValue ? ey : floorValue) *
+							const float32 vol = (ex > floorValue ? ex : floorValue) *
+												(ey > floorValue ? ey : floorValue) *
 												(ez > floorValue ? ez : floorValue);
 							size = cbrtf(vol / (float32)(cnt > 0 ? cnt : 1));
 						}
@@ -162,8 +177,10 @@ namespace nkentseu {
 						const uint32 *deb = begin.Data(), *ord = order.Data();
 						const int32 cx = Key(q.x, mx, nx), cy = Key(q.y, my, ny), cz = Key(q.z, mz, nz);
 						int32 rmax = nx;
-						if (ny > rmax) rmax = ny;
-						if (nz > rmax) rmax = nz;
+						if (ny > rmax)
+							rmax = ny;
+						if (nz > rmax)
+							rmax = nz;
 						uint32 cntK = 0;
 						for (int32 r = 0; r <= rmax; ++r) {
 							for (int32 dz = -r; dz <= r; ++dz) {
@@ -194,12 +211,18 @@ namespace nkentseu {
 											float32 ex = lx - q.x - tol, ey = ly - q.y - tol, ez = lz - q.z - tol;
 											const float32 fx = q.x - (lx + s) - tol, fy = q.y - (ly + s) - tol,
 														  fz = q.z - (lz + s) - tol;
-											if (fx > ex) ex = fx;
-											if (fy > ey) ey = fy;
-											if (fz > ez) ez = fz;
-											if (ex < 0.f) ex = 0.f;
-											if (ey < 0.f) ey = 0.f;
-											if (ez < 0.f) ez = 0.f;
+											if (fx > ex)
+												ex = fx;
+											if (fy > ey)
+												ey = fy;
+											if (fz > ez)
+												ez = fz;
+											if (ex < 0.f)
+												ex = 0.f;
+											if (ey < 0.f)
+												ey = 0.f;
+											if (ez < 0.f)
+												ez = 0.f;
 											if (ex * ex + ey * ey + ez * ez >= d2[k - 1u])
 												continue;
 										}
@@ -235,12 +258,18 @@ namespace nkentseu {
 								const float32 by1 = (cy + r < ny - 1) ? my + (float32)(cy + r + 1) * s - q.y : inf;
 								const float32 bz0 = (cz - r > 0) ? q.z - (mz + (float32)(cz - r) * s) : inf;
 								const float32 bz1 = (cz + r < nz - 1) ? mz + (float32)(cz + r + 1) * s - q.z : inf;
-								if (bx0 < bound) bound = bx0;
-								if (bx1 < bound) bound = bx1;
-								if (by0 < bound) bound = by0;
-								if (by1 < bound) bound = by1;
-								if (bz0 < bound) bound = bz0;
-								if (bz1 < bound) bound = bz1;
+								if (bx0 < bound)
+									bound = bx0;
+								if (bx1 < bound)
+									bound = bx1;
+								if (by0 < bound)
+									bound = by0;
+								if (by1 < bound)
+									bound = by1;
+								if (bz0 < bound)
+									bound = bz0;
+								if (bz1 < bound)
+									bound = bz1;
 								if (bound >= inf)
 									break; // toute la grille est visitee
 								bound -= tol;
@@ -312,8 +341,10 @@ namespace nkentseu {
 						}
 				}
 				int32 m = 0;
-				if (a[1][1] < a[m][m]) m = 1;
-				if (a[2][2] < a[m][m]) m = 2;
+				if (a[1][1] < a[m][m])
+					m = 1;
+				if (a[2][2] < a[m][m])
+					m = 2;
 				outV[0] = v[0][m];
 				outV[1] = v[1][m];
 				outV[2] = v[2][m];
@@ -541,7 +572,8 @@ namespace nkentseu {
 		// 2. LISSER EN GARDANT LES ARETES
 		// =====================================================================
 		bool NkLisserAretes(NkVec3f *pos, uint32 nv, const uint32 *faceStart, uint32 nf, const uint32 *faceVerts,
-							const uint8 *mobile, const NkEdgeSmoothingParams &prm, NkSmoothingReport *rapport) noexcept {
+							const uint8 *mobile, const NkEdgeSmoothingParams &prm,
+							NkSmoothingReport *rapport) noexcept {
 			if (rapport)
 				*rapport = NkSmoothingReport{};
 			if (!pos || !faceStart || !faceVerts || nv == 0 || nf == 0)
@@ -812,7 +844,8 @@ namespace nkentseu {
 				nn[1] /= ln;
 				nn[2] /= ln;
 				// Origine locale : p projete sur le plan.
-				const float64 hp = ((float64)p.x - qx) * nn[0] + ((float64)p.y - qy) * nn[1] + ((float64)p.z - qz) * nn[2];
+				const float64 hp =
+					((float64)p.x - qx) * nn[0] + ((float64)p.y - qy) * nn[1] + ((float64)p.z - qz) * nn[2];
 				const float64 ox = (float64)p.x - hp * nn[0], oy = (float64)p.y - hp * nn[1],
 							  oz = (float64)p.z - hp * nn[2];
 				float64 a0 = 0.0;

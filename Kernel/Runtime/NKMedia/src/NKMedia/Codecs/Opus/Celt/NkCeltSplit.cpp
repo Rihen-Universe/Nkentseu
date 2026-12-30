@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltSplit.cpp — haar1 + compute_qn (bands.c).
 // =============================================================================
@@ -16,9 +18,11 @@ namespace nkentseu {
 			int32 IMin(int32 a, int32 b) {
 				return a < b ? a : b;
 			}
+
 			int32 Sudiv(int32 n, int32 d) {
 				return d != 0 ? n / d : 0;
 			}
+
 			int32 Ilog(uint32 v) {
 				int32 r = 0;
 				while (v) {
@@ -27,6 +31,7 @@ namespace nkentseu {
 				}
 				return r;
 			}
+
 			// FRAC_MUL16 (RFC 6716) : (16384 + a·b) >> 15.
 			int32 FracMul16(int32 a, int32 b) {
 				return (16384 + a * b) >> 15;

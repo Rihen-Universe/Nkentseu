@@ -1,11 +1,16 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSPLASHEMITTER_H__
+#define __NKENTSEU_NKRENDERER_NKSPLASHEMITTER_H__
 /**
  * @file NkSplashEmitter.h
  * @brief L'émetteur qui consomme les contacts du fluide et fait naître des gouttes ; un adaptateur mince.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSplashEmitter.h — l'ÉMETTEUR qui consomme les contacts du fluide et fait
 // naître des gouttes (2026-09-06). ROADMAP_PRODUITS.md §6.6, palier 1.
@@ -49,12 +54,12 @@ namespace nkentseu {
 				 *        refusées, contacts perdus par la file.
 				 */
 				struct Stats {
-						uint32 events = 0;		  // événements lus dans la file
-						uint32 eventsAbove = 0;	  // ceux qui passent le seuil de vitesse de la loi
-						uint32 drops = 0;		  // naissances écrites
-						uint32 dropsRefused = 0;  // gouttes que la loi voulait et que le plafond a refusées
+						uint32 events = 0;			// événements lus dans la file
+						uint32 eventsAbove = 0;		// ceux qui passent le seuil de vitesse de la loi
+						uint32 drops = 0;			// naissances écrites
+						uint32 dropsRefused = 0;	// gouttes que la loi voulait et que le plafond a refusées
 						uint32 contactsDropped = 0; // ce que la FILE avait déjà perdu (débordement)
-						uint32 contactsTotal = 0;   // la population : contacts proposés à la file
+						uint32 contactsTotal = 0;	// la population : contacts proposés à la file
 				};
 
 				// Lit la file et écrit des naissances dans `out` (vidé au préalable).
@@ -113,3 +118,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKSPLASHEMITTER_H__

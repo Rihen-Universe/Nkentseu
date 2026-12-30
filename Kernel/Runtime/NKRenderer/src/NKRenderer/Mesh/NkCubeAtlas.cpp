@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkCubeAtlas.cpp  — NKRenderer (Mesh/)
 // =============================================================================
@@ -45,8 +47,7 @@ namespace nkentseu {
 			const NkVec3f p[8] = {{-0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, 0.5f},   {0.5f, 0.5f, 0.5f},
 								  {-0.5f, 0.5f, 0.5f},	{-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, -0.5f},
 								  {0.5f, 0.5f, -0.5f},	{-0.5f, 0.5f, -0.5f}};
-			const int fi[6][4] = {{1, 0, 3, 2}, {4, 5, 6, 7}, {0, 4, 7, 3},
-								  {5, 1, 2, 6}, {3, 7, 6, 2}, {0, 1, 5, 4}};
+			const int fi[6][4] = {{1, 0, 3, 2}, {4, 5, 6, 7}, {0, 4, 7, 3}, {5, 1, 2, 6}, {3, 7, 6, 2}, {0, 1, 5, 4}};
 			NkVec2f uvs[4] = {{0, 1}, {1, 1}, {1, 0}, {0, 0}};
 			if (MutationCube("uv-modifie")) {
 				for (int v = 0; v < 4; v++)

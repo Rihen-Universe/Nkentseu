@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKGLTFMATERIALBRIDGE_H__
+#define __NKENTSEU_NKRENDERER_NKGLTFMATERIALBRIDGE_H__
 /**
  * @file NkGLTFMaterialBridge.h
  * @brief Le pont entre les matériaux glTF décodés et le système de matériaux : une instance de matériau par
@@ -19,7 +25,7 @@
 // Zero-STL : conteneurs NKContainers, allocation via NkMaterialSystem.
 // N'altere PAS NkMaterialSystem (API publique uniquement).
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKRenderer/Core/NkRendererTypes.h"
@@ -76,3 +82,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKGLTFMATERIALBRIDGE_H__

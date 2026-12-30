@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Video/NkVideoWriter.cpp — création vidéo from-scratch (AVI: brut + MJPEG).
 // =============================================================================
@@ -56,7 +58,8 @@ namespace nkentseu {
 
 			const bool wantAudio = (cfg.audioSampleRate > 0 && cfg.audioChannels > 0);
 			// L'audio n'a de sens que muxé dans un conteneur (AVI/MOV) — pas en flux élémentaire.
-			if (wantAudio && (cfg.codec == NkVideoCodec::NK_VideoCodec_MPEG1 || cfg.container == NkVideoContainer::NK_VideoContainer_Elementary))
+			if (wantAudio && (cfg.codec == NkVideoCodec::NK_VideoCodec_MPEG1 ||
+							  cfg.container == NkVideoContainer::NK_VideoContainer_Elementary))
 				return false;
 
 			if (cfg.codec == NkVideoCodec::NK_VideoCodec_MPEG1) {

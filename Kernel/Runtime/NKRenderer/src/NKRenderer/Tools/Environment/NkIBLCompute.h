@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKIBLCOMPUTE_H__
+#define __NKENTSEU_NKRENDERER_NKIBLCOMPUTE_H__
 /**
  * @file NkIBLCompute.h
  * @brief Les convolutions de l'éclairage par image calculées sur le GPU (irradiance et préfiltrage).
@@ -102,3 +107,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKIBLCOMPUTE_H__

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKRenderer/Tools/Animation/NkPoseDebugDraw.h
 // -----------------------------------------------------------------------------
@@ -15,6 +18,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPOSEDEBUGDRAW_H__
+#define __NKENTSEU_NKRENDERER_NKPOSEDEBUGDRAW_H__
 /**
  * @file NkPoseDebugDraw.h
  * @brief Le dessin de débogage de l'équilibre d'une pose (centre de masse et appuis), par les primitives de NkRender3D.
@@ -37,11 +43,11 @@ namespace nkentseu {
 		 *        aplomb, flèche de bascule, et leurs tailles.
 		 */
 		struct NkPoseDebugVizOptions {
-				bool drawCOM = true;		 // sphère au centre de masse
-				bool drawSupport = true;	 // arêtes + coins du polygone de support
-				bool drawProjection = true;	 // fil d'aplomb COM→sol + cercle au sol
-				bool drawTipArrow = false;	 // flèche de direction de bascule (si comVelocity fourni)
-				float32 comRadius = 0.05f;	 // rayon de la sphère COM (mètres)
+				bool drawCOM = true;		   // sphère au centre de masse
+				bool drawSupport = true;	   // arêtes + coins du polygone de support
+				bool drawProjection = true;	   // fil d'aplomb COM→sol + cercle au sol
+				bool drawTipArrow = false;	   // flèche de direction de bascule (si comVelocity fourni)
+				float32 comRadius = 0.05f;	   // rayon de la sphère COM (mètres)
 				float32 supportRadius = 0.02f; // rayon des sphères de coin
 		};
 
@@ -65,8 +71,8 @@ namespace nkentseu {
 				 * @param opt Ce qu'il faut afficher.
 				 * @param comVelocity La vitesse monde du centre de masse, pour la flèche de bascule.
 				 */
-				static void Draw(NkRender3D &r3d, const math::NkVec3f *jointWorld, int32 count, const anim::NkPoseMass &mass,
-								 const math::NkVec3f *supportPts, int32 supportCount,
+				static void Draw(NkRender3D &r3d, const math::NkVec3f *jointWorld, int32 count,
+								 const anim::NkPoseMass &mass, const math::NkVec3f *supportPts, int32 supportCount,
 								 const math::NkVec3f &groundNormal = math::NkVec3f{0.f, 1.f, 0.f},
 								 const NkPoseDebugVizOptions &opt = NkPoseDebugVizOptions{},
 								 const math::NkVec3f &comVelocity = math::NkVec3f{0.f, 0.f, 0.f});
@@ -74,3 +80,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKPOSEDEBUGDRAW_H__

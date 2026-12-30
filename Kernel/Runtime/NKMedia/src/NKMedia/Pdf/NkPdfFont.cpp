@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // NkPdfFont.cpp — voir NkPdfFont.h.
 //
@@ -29,14 +31,17 @@ namespace nkentseu {
 						NkPdfType1 *t1 = nullptr;
 						int32 index[256];
 				};
+
 				threading::NkMutex &T1Lock() {
 					static threading::NkMutex m;
 					return m;
 				}
+
 				NkVector<T1Link> &T1Links() {
 					static NkVector<T1Link> v;
 					return v;
 				}
+
 				bool T1Mutation(const char *name) {
 					const char *v = std::getenv("NK_PDF_MUTATION");
 					if (!v || !name)
@@ -46,6 +51,7 @@ namespace nkentseu {
 						++i;
 					return v[i] == 0 && name[i] == 0;
 				}
+
 				/// Le glyphe Type 1 du code `code` (le programme, et l'index du glyphe).
 				const NkPdfType1 *T1Glyph(const NkPdfFont *f, uint32 code, int32 &index) {
 					index = -1;
@@ -62,6 +68,7 @@ namespace nkentseu {
 					T1Lock().Unlock();
 					return r;
 				}
+
 				void T1Detach(const NkPdfFont *f) {
 					T1Lock().Lock();
 					NkVector<T1Link> &v = T1Links();
@@ -74,12 +81,14 @@ namespace nkentseu {
 						}
 					T1Lock().Unlock();
 				}
+
 				/// code -> glyphe d'un programme Type 1 (defini apres les tables d'encodage).
-				void T1Indexer(const NkPdfType1 *p, const NkVector<uint32> &codes, const NkVector<NkString> &names, usize nDiff,
-							   int32 baseEnc, int32 *index);
+				void T1Indexer(const NkPdfType1 *p, const NkVector<uint32> &codes, const NkVector<NkString> &names,
+							   usize nDiff, int32 baseEnc, int32 *index);
 				/// (06/10) Le meme, pour un programme CFF (Type1C) lu par NKFont.
 				void CffIndexer(const nkfont::NkFontFaceInfo &f, const NkVector<uint32> &codes,
 								const NkVector<NkString> &names, usize nDiff, int32 baseEnc, int32 *index);
+
 				/// Le texte UTF-8 d'un point de code (BMP).
 				NkString T1Utf8(uint32 u) {
 					NkString t;
@@ -277,7 +286,8 @@ namespace nkentseu {
 				// sans cmap Unicode -- c'est-a-dire toutes les polices des chapitres
 				// XeLaTeX de Rodolf : pages sans un seul caractere.
 				if (prog.kind != NK_PdfKind_Stream || !doc.DecodeStream(prog, mProgram) || mProgram.Empty() ||
-					!nkfont::NkInitFontFace(&mFace, mProgram.Data(), mProgram.Size(), 0, /*cmapUnicodeRequired=*/false)) {
+					!nkfont::NkInitFontFace(&mFace, mProgram.Data(), mProgram.Size(), 0,
+											/*cmapUnicodeRequired=*/false)) {
 					mHasFace = false;
 					mUnitsPerEmInv = 1.0 / 1000.0; // convention PDF pour les largeurs
 					// (05/10) Le Type 1 brut : son programme lu, ses glyphes dessines.
@@ -291,7 +301,10 @@ namespace nkentseu {
 								T1Link link;
 								link.police = this;
 								link.t1 = p;
-								const int32 be = mBaseEnc == NK_BaseEnc_Win_Ansi ? 1 : mBaseEnc == NK_BaseEnc_Mac_Roman ? 2 : mBaseEnc == NK_BaseEnc_Standard ? 3 : 0;
+								const int32 be = mBaseEnc == NK_BaseEnc_Win_Ansi	? 1
+												 : mBaseEnc == NK_BaseEnc_Mac_Roman ? 2
+												 : mBaseEnc == NK_BaseEnc_Standard	? 3
+																					: 0;
 								T1Indexer(p, mNameCodes, mNames, nDiff, be, link.index);
 								T1Lock().Lock();
 								T1Links().PushBack(link);
@@ -306,7 +319,10 @@ namespace nkentseu {
 
 				// (06/10) Adressage des glyphes selon le programme.
 				if (mFace.isCFF && !mTwoByte) { // Type1C : par nom, comme le Type 1
-					const int32 be = mBaseEnc == NK_BaseEnc_Win_Ansi ? 1 : mBaseEnc == NK_BaseEnc_Mac_Roman ? 2 : mBaseEnc == NK_BaseEnc_Standard ? 3 : 0;
+					const int32 be = mBaseEnc == NK_BaseEnc_Win_Ansi	? 1
+									 : mBaseEnc == NK_BaseEnc_Mac_Roman ? 2
+									 : mBaseEnc == NK_BaseEnc_Standard	? 3
+																		: 0;
 					CffIndexer(mFace, mNameCodes, mNames, nDiff, be, mCffCodeGid);
 					mCffIndexed = true;
 				}
@@ -396,8 +412,8 @@ namespace nkentseu {
 				return static_cast<NkGlyphId>(code);
 			}
 
-			bool NkPdfFont::AppendGlyph(uint32 code, double tx, double ty, double scale, double shearX,
-										double vScale, NkPdfPath &out) const {
+			bool NkPdfFont::AppendGlyph(uint32 code, double tx, double ty, double scale, double shearX, double vScale,
+										NkPdfPath &out) const {
 				if (!mHasFace) {
 					// (05/10) Type 1 : le contour de son interpreteur, mis a l'echelle par la
 					// /FontMatrix (unites du programme -> em), puis comme les autres.
@@ -409,10 +425,22 @@ namespace nkentseu {
 					if (!t1->Outline(idx, ops) || ops.Empty())
 						return false;
 					const double *M = t1->Matrix();
-					auto EX = [&](double x, double y) { return M[0] * x + M[2] * y + M[4]; };
-					auto EY = [&](double x, double y) { return M[1] * x + M[3] * y + M[5]; };
-					auto X = [&](double x, double y) { return tx + EX(x, y) * scale + EY(x, y) * scale * shearX; };
-					auto Y = [&](double x, double y) { return ty + EY(x, y) * scale * vScale; };
+					auto EX = [&](double x, double y) {
+						// Abscisse par la matrice du glyphe.
+						return M[0] * x + M[2] * y + M[4];
+					};
+					auto EY = [&](double x, double y) {
+						// Ordonnée par la matrice du glyphe.
+						return M[1] * x + M[3] * y + M[5];
+					};
+					auto X = [&](double x, double y) {
+						// Abscisse à l'écran.
+						return tx + EX(x, y) * scale + EY(x, y) * scale * shearX;
+					};
+					auto Y = [&](double x, double y) {
+						// Ordonnée à l'écran.
+						return ty + EY(x, y) * scale * vScale;
+					};
 					for (usize i = 0; i < ops.Size(); ++i) {
 						const NkPdfT1Op &o = ops[i];
 						if (o.type == 0)
@@ -420,7 +448,8 @@ namespace nkentseu {
 						else if (o.type == 1)
 							out.LineTo(X(o.x2, o.y2), Y(o.x2, o.y2));
 						else if (o.type == 2)
-							out.CurveTo(X(o.x0, o.y0), Y(o.x0, o.y0), X(o.x1, o.y1), Y(o.x1, o.y1), X(o.x2, o.y2), Y(o.x2, o.y2));
+							out.CurveTo(X(o.x0, o.y0), Y(o.x0, o.y0), X(o.x1, o.y1), Y(o.x1, o.y1), X(o.x2, o.y2),
+										Y(o.x2, o.y2));
 						else
 							out.Close();
 					}
@@ -435,7 +464,10 @@ namespace nkentseu {
 				// celui de l'image descend : l'appelant fournit `vScale` negatif pour
 				// exprimer ce retournement, ce qui evite de le cabler ici.
 				const double k = mUnitsPerEmInv * scale;
-				auto X = [&](double px, double py) { return tx + (px * k) + (py * k * shearX); };
+				auto X = [&](double px, double py) {
+					// Abscisse à l'écran.
+					return tx + (px * k) + (py * k * shearX);
+				};
 				auto Y = [&](double px, double py) {
 					(void)px;
 					return ty + (py * k * vScale);
@@ -460,11 +492,11 @@ namespace nkentseu {
 						case nkfont::NK_FONT_VERTEX_CUBIC: { // cubique (CFF)
 							const double a1x = static_cast<double>(v.cx), a1y = static_cast<double>(v.cy);
 							const double a2x = static_cast<double>(v.cx1), a2y = static_cast<double>(v.cy1);
-							out.CurveTo(X(a1x, a1y), Y(a1x, a1y), X(a2x, a2y), Y(a2x, a2y), X(vx, vy),
-										Y(vx, vy));
+							out.CurveTo(X(a1x, a1y), Y(a1x, a1y), X(a2x, a2y), Y(a2x, a2y), X(vx, vy), Y(vx, vy));
 							break;
 						}
-						default: break;
+						default:
+							break;
 					}
 					cx = vx;
 					cy = vy;
@@ -486,7 +518,6 @@ namespace nkentseu {
 				}
 				return ok;
 			}
-
 
 			// ============================================================
 			// /ToUnicode
@@ -673,8 +704,7 @@ namespace nkentseu {
 							for (uint32 cc = c0; cc <= lim; ++cc) {
 								NkVector<uint8> cur = dst;
 								if (cur.Size() >= 2) {
-									uint32 tail = (static_cast<uint32>(cur[cur.Size() - 2]) << 8) |
-												  cur[cur.Size() - 1];
+									uint32 tail = (static_cast<uint32>(cur[cur.Size() - 2]) << 8) | cur[cur.Size() - 1];
 									tail += (cc - c0);
 									cur[cur.Size() - 2] = static_cast<uint8>((tail >> 8) & 0xFFu);
 									cur[cur.Size() - 1] = static_cast<uint8>(tail & 0xFFu);
@@ -702,53 +732,62 @@ namespace nkentseu {
 			// ailleurs dans ce depot). WinAnsiEncoding coincide avec Windows-1252 ;
 			// les codes que la spec laisse indefinis valent 0 (aucun texte rendu).
 			static const uint16 kWinAnsiToUni[256] = {
-				0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-				0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-				0x0020, 0x0021, 0x0022, 0x0023, 0x0024, 0x0025, 0x0026, 0x0027, 0x0028, 0x0029, 0x002A, 0x002B, 0x002C, 0x002D, 0x002E, 0x002F,
-				0x0030, 0x0031, 0x0032, 0x0033, 0x0034, 0x0035, 0x0036, 0x0037, 0x0038, 0x0039, 0x003A, 0x003B, 0x003C, 0x003D, 0x003E, 0x003F,
-				0x0040, 0x0041, 0x0042, 0x0043, 0x0044, 0x0045, 0x0046, 0x0047, 0x0048, 0x0049, 0x004A, 0x004B, 0x004C, 0x004D, 0x004E, 0x004F,
-				0x0050, 0x0051, 0x0052, 0x0053, 0x0054, 0x0055, 0x0056, 0x0057, 0x0058, 0x0059, 0x005A, 0x005B, 0x005C, 0x005D, 0x005E, 0x005F,
-				0x0060, 0x0061, 0x0062, 0x0063, 0x0064, 0x0065, 0x0066, 0x0067, 0x0068, 0x0069, 0x006A, 0x006B, 0x006C, 0x006D, 0x006E, 0x006F,
-				0x0070, 0x0071, 0x0072, 0x0073, 0x0074, 0x0075, 0x0076, 0x0077, 0x0078, 0x0079, 0x007A, 0x007B, 0x007C, 0x007D, 0x007E, 0x007F,
-				0x20AC, 0x0000, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0x0000, 0x017D, 0x0000,
-				0x0000, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x0000, 0x017E, 0x0178,
-				0x00A0, 0x00A1, 0x00A2, 0x00A3, 0x00A4, 0x00A5, 0x00A6, 0x00A7, 0x00A8, 0x00A9, 0x00AA, 0x00AB, 0x00AC, 0x00AD, 0x00AE, 0x00AF,
-				0x00B0, 0x00B1, 0x00B2, 0x00B3, 0x00B4, 0x00B5, 0x00B6, 0x00B7, 0x00B8, 0x00B9, 0x00BA, 0x00BB, 0x00BC, 0x00BD, 0x00BE, 0x00BF,
-				0x00C0, 0x00C1, 0x00C2, 0x00C3, 0x00C4, 0x00C5, 0x00C6, 0x00C7, 0x00C8, 0x00C9, 0x00CA, 0x00CB, 0x00CC, 0x00CD, 0x00CE, 0x00CF,
-				0x00D0, 0x00D1, 0x00D2, 0x00D3, 0x00D4, 0x00D5, 0x00D6, 0x00D7, 0x00D8, 0x00D9, 0x00DA, 0x00DB, 0x00DC, 0x00DD, 0x00DE, 0x00DF,
-				0x00E0, 0x00E1, 0x00E2, 0x00E3, 0x00E4, 0x00E5, 0x00E6, 0x00E7, 0x00E8, 0x00E9, 0x00EA, 0x00EB, 0x00EC, 0x00ED, 0x00EE, 0x00EF,
-				0x00F0, 0x00F1, 0x00F2, 0x00F3, 0x00F4, 0x00F5, 0x00F6, 0x00F7, 0x00F8, 0x00F9, 0x00FA, 0x00FB, 0x00FC, 0x00FD, 0x00FE, 0x00FF,
+				0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+				0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+				0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0020, 0x0021, 0x0022, 0x0023, 0x0024, 0x0025, 0x0026,
+				0x0027, 0x0028, 0x0029, 0x002A, 0x002B, 0x002C, 0x002D, 0x002E, 0x002F, 0x0030, 0x0031, 0x0032, 0x0033,
+				0x0034, 0x0035, 0x0036, 0x0037, 0x0038, 0x0039, 0x003A, 0x003B, 0x003C, 0x003D, 0x003E, 0x003F, 0x0040,
+				0x0041, 0x0042, 0x0043, 0x0044, 0x0045, 0x0046, 0x0047, 0x0048, 0x0049, 0x004A, 0x004B, 0x004C, 0x004D,
+				0x004E, 0x004F, 0x0050, 0x0051, 0x0052, 0x0053, 0x0054, 0x0055, 0x0056, 0x0057, 0x0058, 0x0059, 0x005A,
+				0x005B, 0x005C, 0x005D, 0x005E, 0x005F, 0x0060, 0x0061, 0x0062, 0x0063, 0x0064, 0x0065, 0x0066, 0x0067,
+				0x0068, 0x0069, 0x006A, 0x006B, 0x006C, 0x006D, 0x006E, 0x006F, 0x0070, 0x0071, 0x0072, 0x0073, 0x0074,
+				0x0075, 0x0076, 0x0077, 0x0078, 0x0079, 0x007A, 0x007B, 0x007C, 0x007D, 0x007E, 0x007F, 0x20AC, 0x0000,
+				0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0x0000, 0x017D,
+				0x0000, 0x0000, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A,
+				0x0153, 0x0000, 0x017E, 0x0178, 0x00A0, 0x00A1, 0x00A2, 0x00A3, 0x00A4, 0x00A5, 0x00A6, 0x00A7, 0x00A8,
+				0x00A9, 0x00AA, 0x00AB, 0x00AC, 0x00AD, 0x00AE, 0x00AF, 0x00B0, 0x00B1, 0x00B2, 0x00B3, 0x00B4, 0x00B5,
+				0x00B6, 0x00B7, 0x00B8, 0x00B9, 0x00BA, 0x00BB, 0x00BC, 0x00BD, 0x00BE, 0x00BF, 0x00C0, 0x00C1, 0x00C2,
+				0x00C3, 0x00C4, 0x00C5, 0x00C6, 0x00C7, 0x00C8, 0x00C9, 0x00CA, 0x00CB, 0x00CC, 0x00CD, 0x00CE, 0x00CF,
+				0x00D0, 0x00D1, 0x00D2, 0x00D3, 0x00D4, 0x00D5, 0x00D6, 0x00D7, 0x00D8, 0x00D9, 0x00DA, 0x00DB, 0x00DC,
+				0x00DD, 0x00DE, 0x00DF, 0x00E0, 0x00E1, 0x00E2, 0x00E3, 0x00E4, 0x00E5, 0x00E6, 0x00E7, 0x00E8, 0x00E9,
+				0x00EA, 0x00EB, 0x00EC, 0x00ED, 0x00EE, 0x00EF, 0x00F0, 0x00F1, 0x00F2, 0x00F3, 0x00F4, 0x00F5, 0x00F6,
+				0x00F7, 0x00F8, 0x00F9, 0x00FA, 0x00FB, 0x00FC, 0x00FD, 0x00FE, 0x00FF,
 			};
 			static const uint16 kMacRomanToUni[256] = {
-				0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-				0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-				0x0020, 0x0021, 0x0022, 0x0023, 0x0024, 0x0025, 0x0026, 0x0027, 0x0028, 0x0029, 0x002A, 0x002B, 0x002C, 0x002D, 0x002E, 0x002F,
-				0x0030, 0x0031, 0x0032, 0x0033, 0x0034, 0x0035, 0x0036, 0x0037, 0x0038, 0x0039, 0x003A, 0x003B, 0x003C, 0x003D, 0x003E, 0x003F,
-				0x0040, 0x0041, 0x0042, 0x0043, 0x0044, 0x0045, 0x0046, 0x0047, 0x0048, 0x0049, 0x004A, 0x004B, 0x004C, 0x004D, 0x004E, 0x004F,
-				0x0050, 0x0051, 0x0052, 0x0053, 0x0054, 0x0055, 0x0056, 0x0057, 0x0058, 0x0059, 0x005A, 0x005B, 0x005C, 0x005D, 0x005E, 0x005F,
-				0x0060, 0x0061, 0x0062, 0x0063, 0x0064, 0x0065, 0x0066, 0x0067, 0x0068, 0x0069, 0x006A, 0x006B, 0x006C, 0x006D, 0x006E, 0x006F,
-				0x0070, 0x0071, 0x0072, 0x0073, 0x0074, 0x0075, 0x0076, 0x0077, 0x0078, 0x0079, 0x007A, 0x007B, 0x007C, 0x007D, 0x007E, 0x007F,
-				0x00C4, 0x00C5, 0x00C7, 0x00C9, 0x00D1, 0x00D6, 0x00DC, 0x00E1, 0x00E0, 0x00E2, 0x00E4, 0x00E3, 0x00E5, 0x00E7, 0x00E9, 0x00E8,
-				0x00EA, 0x00EB, 0x00ED, 0x00EC, 0x00EE, 0x00EF, 0x00F1, 0x00F3, 0x00F2, 0x00F4, 0x00F6, 0x00F5, 0x00FA, 0x00F9, 0x00FB, 0x00FC,
-				0x2020, 0x00B0, 0x00A2, 0x00A3, 0x00A7, 0x2022, 0x00B6, 0x00DF, 0x00AE, 0x00A9, 0x2122, 0x00B4, 0x00A8, 0x2260, 0x00C6, 0x00D8,
-				0x221E, 0x00B1, 0x2264, 0x2265, 0x00A5, 0x00B5, 0x2202, 0x2211, 0x220F, 0x03C0, 0x222B, 0x00AA, 0x00BA, 0x03A9, 0x00E6, 0x00F8,
-				0x00BF, 0x00A1, 0x00AC, 0x221A, 0x0192, 0x2248, 0x2206, 0x00AB, 0x00BB, 0x2026, 0x00A0, 0x00C0, 0x00C3, 0x00D5, 0x0152, 0x0153,
-				0x2013, 0x2014, 0x201C, 0x201D, 0x2018, 0x2019, 0x00F7, 0x25CA, 0x00FF, 0x0178, 0x2044, 0x20AC, 0x2039, 0x203A, 0xFB01, 0xFB02,
-				0x2021, 0x00B7, 0x201A, 0x201E, 0x2030, 0x00C2, 0x00CA, 0x00C1, 0x00CB, 0x00C8, 0x00CD, 0x00CE, 0x00CF, 0x00CC, 0x00D3, 0x00D4,
-				0xF8FF, 0x00D2, 0x00DA, 0x00DB, 0x00D9, 0x0131, 0x02C6, 0x02DC, 0x00AF, 0x02D8, 0x02D9, 0x02DA, 0x00B8, 0x02DD, 0x02DB, 0x02C7,
+				0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+				0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+				0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0020, 0x0021, 0x0022, 0x0023, 0x0024, 0x0025, 0x0026,
+				0x0027, 0x0028, 0x0029, 0x002A, 0x002B, 0x002C, 0x002D, 0x002E, 0x002F, 0x0030, 0x0031, 0x0032, 0x0033,
+				0x0034, 0x0035, 0x0036, 0x0037, 0x0038, 0x0039, 0x003A, 0x003B, 0x003C, 0x003D, 0x003E, 0x003F, 0x0040,
+				0x0041, 0x0042, 0x0043, 0x0044, 0x0045, 0x0046, 0x0047, 0x0048, 0x0049, 0x004A, 0x004B, 0x004C, 0x004D,
+				0x004E, 0x004F, 0x0050, 0x0051, 0x0052, 0x0053, 0x0054, 0x0055, 0x0056, 0x0057, 0x0058, 0x0059, 0x005A,
+				0x005B, 0x005C, 0x005D, 0x005E, 0x005F, 0x0060, 0x0061, 0x0062, 0x0063, 0x0064, 0x0065, 0x0066, 0x0067,
+				0x0068, 0x0069, 0x006A, 0x006B, 0x006C, 0x006D, 0x006E, 0x006F, 0x0070, 0x0071, 0x0072, 0x0073, 0x0074,
+				0x0075, 0x0076, 0x0077, 0x0078, 0x0079, 0x007A, 0x007B, 0x007C, 0x007D, 0x007E, 0x007F, 0x00C4, 0x00C5,
+				0x00C7, 0x00C9, 0x00D1, 0x00D6, 0x00DC, 0x00E1, 0x00E0, 0x00E2, 0x00E4, 0x00E3, 0x00E5, 0x00E7, 0x00E9,
+				0x00E8, 0x00EA, 0x00EB, 0x00ED, 0x00EC, 0x00EE, 0x00EF, 0x00F1, 0x00F3, 0x00F2, 0x00F4, 0x00F6, 0x00F5,
+				0x00FA, 0x00F9, 0x00FB, 0x00FC, 0x2020, 0x00B0, 0x00A2, 0x00A3, 0x00A7, 0x2022, 0x00B6, 0x00DF, 0x00AE,
+				0x00A9, 0x2122, 0x00B4, 0x00A8, 0x2260, 0x00C6, 0x00D8, 0x221E, 0x00B1, 0x2264, 0x2265, 0x00A5, 0x00B5,
+				0x2202, 0x2211, 0x220F, 0x03C0, 0x222B, 0x00AA, 0x00BA, 0x03A9, 0x00E6, 0x00F8, 0x00BF, 0x00A1, 0x00AC,
+				0x221A, 0x0192, 0x2248, 0x2206, 0x00AB, 0x00BB, 0x2026, 0x00A0, 0x00C0, 0x00C3, 0x00D5, 0x0152, 0x0153,
+				0x2013, 0x2014, 0x201C, 0x201D, 0x2018, 0x2019, 0x00F7, 0x25CA, 0x00FF, 0x0178, 0x2044, 0x20AC, 0x2039,
+				0x203A, 0xFB01, 0xFB02, 0x2021, 0x00B7, 0x201A, 0x201E, 0x2030, 0x00C2, 0x00CA, 0x00C1, 0x00CB, 0x00C8,
+				0x00CD, 0x00CE, 0x00CF, 0x00CC, 0x00D3, 0x00D4, 0xF8FF, 0x00D2, 0x00DA, 0x00DB, 0x00D9, 0x0131, 0x02C6,
+				0x02DC, 0x00AF, 0x02D8, 0x02D9, 0x02DA, 0x00B8, 0x02DD, 0x02DB, 0x02C7,
 			};
 
 			// (05/10) code -> glyphe d'un programme Type 1 : /Differences, puis l'encodage de
 			// BASE declare (WinAnsi / MacRoman : par le TEXTE de chaque glyphe ; Standard :
 			// par son nom), puis l'encodage interne du programme (ISO 32000-1, 9.6.6.2).
 			namespace {
-				void T1Indexer(const NkPdfType1 *p, const NkVector<uint32> &codes, const NkVector<NkString> &names, usize nDiff,
-							   int32 baseEnc, int32 *index) {
+				void T1Indexer(const NkPdfType1 *p, const NkVector<uint32> &codes, const NkVector<NkString> &names,
+							   usize nDiff, int32 baseEnc, int32 *index) {
 					const bool internalOnly = T1Mutation("type1-encodage-interne-seul");
 					NkVector<NkString> glyphText;
 					if (!internalOnly && (baseEnc == 1 || baseEnc == 2))
 						for (int32 g = 0; g < p->GlyphCount(); ++g)
-							glyphText.PushBack(NkPdfGlyphNameToText(p->GlyphName(g).CStr(), static_cast<int32>(p->GlyphName(g).Size())));
+							glyphText.PushBack(NkPdfGlyphNameToText(p->GlyphName(g).CStr(),
+																	static_cast<int32>(p->GlyphName(g).Size())));
 					for (uint32 code = 0; code < 256u; ++code) {
 						int32 idx = -1;
 						if (!internalOnly)
@@ -792,7 +831,8 @@ namespace nkentseu {
 						char name[128];
 						const int32 ng = nkfont::NkCffGlyphCount(&f);
 						for (int32 g = 0; g < ng; ++g) {
-							const int32 l = nkfont::NkCffGlyphName(&f, static_cast<NkGlyphId>(g), name, static_cast<int32>(sizeof(name)));
+							const int32 l = nkfont::NkCffGlyphName(&f, static_cast<NkGlyphId>(g), name,
+																   static_cast<int32>(sizeof(name)));
 							glyphText.PushBack(l > 0 ? NkPdfGlyphNameToText(name, l) : NkString());
 						}
 					}
@@ -800,7 +840,8 @@ namespace nkentseu {
 						NkGlyphId g = 0;
 						for (usize i = 0; i < nDiff && i < codes.Size() && !g; ++i)
 							if (codes[i] == code)
-								g = nkfont::NkCffGlyphFromName(&f, names[i].CStr(), static_cast<int32>(names[i].Size()));
+								g = nkfont::NkCffGlyphFromName(&f, names[i].CStr(),
+															   static_cast<int32>(names[i].Size()));
 						if (!g && baseEnc == 3) {
 							const char *nm = NkPdfType1::StandardName(code);
 							int32 l = 0;
@@ -832,12 +873,14 @@ namespace nkentseu {
 				const uint8 *p = prog.Data();
 				usize n = prog.Size();
 				for (usize i = 0; i + 5 <= n; ++i)
-					if (p[i] == 'e' && p[i + 1] == 'e' && p[i + 2] == 'x' && p[i + 3] == 'e' &&
-						p[i + 4] == 'c') {
+					if (p[i] == 'e' && p[i + 1] == 'e' && p[i + 2] == 'x' && p[i + 3] == 'e' && p[i + 4] == 'c') {
 						n = i; // tout ce qui suit est chiffre : hors de portee, et inutile
 						break;
 					}
-				auto isBlank = [](uint8 c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
+				auto isBlank = [](uint8 c) {
+					// Blanc au sens du PDF.
+					return c == ' ' || c == '\t' || c == '\r' || c == '\n';
+				};
 				for (usize i = 0; i + 4 <= n;) {
 					if (p[i] == 'd' && p[i + 1] == 'u' && p[i + 2] == 'p' && isBlank(p[i + 3])) {
 						usize j = i + 4;
@@ -855,8 +898,8 @@ namespace nkentseu {
 						if (num && j < n && p[j] == '/') {
 							++j;
 							NkString name;
-							while (j < n && p[j] > ' ' && p[j] != '/' && p[j] != '(' && p[j] != ')' &&
-								   p[j] != '[' && p[j] != ']' && p[j] != '{' && p[j] != '}') {
+							while (j < n && p[j] > ' ' && p[j] != '/' && p[j] != '(' && p[j] != ')' && p[j] != '[' &&
+								   p[j] != ']' && p[j] != '{' && p[j] != '}') {
 								name += static_cast<char>(p[j]);
 								++j;
 							}
@@ -865,8 +908,8 @@ namespace nkentseu {
 								++k;
 							// Seul le « put » scelle l'assignation ; sans lui, ce
 							// « dup » appartenait a une autre construction.
-							if (k + 3 <= n && p[k] == 'p' && p[k + 1] == 'u' && p[k + 2] == 't' &&
-								name.Size() > 0 && code < 256u && !(name == ".notdef")) {
+							if (k + 3 <= n && p[k] == 'p' && p[k + 1] == 'u' && p[k + 2] == 't' && name.Size() > 0 &&
+								code < 256u && !(name == ".notdef")) {
 								mNameCodes.PushBack(code);
 								mNames.PushBack(name);
 								i = k + 3;
@@ -890,8 +933,7 @@ namespace nkentseu {
 				// reste tente ensuite.
 				for (usize i = 0; i < mNameCodes.Size(); ++i)
 					if (mNameCodes[i] == code) {
-						NkString t = NkPdfGlyphNameToText(mNames[i].CStr(),
-														  static_cast<int32>(mNames[i].Size()));
+						NkString t = NkPdfGlyphNameToText(mNames[i].CStr(), static_cast<int32>(mNames[i].Size()));
 						if (t.Size() > 0)
 							return t;
 						// (05/10) Les noms de TeX hors de la liste d'Adobe : la police des grands
@@ -900,7 +942,8 @@ namespace nkentseu {
 						// lui, dans la liste (« summation » -> U+2211). Contre-epreuve :
 						// NK_PDF_MUTATION=pdf-noms-tex-coupes.
 						if (!T1Mutation("pdf-noms-tex-coupes")) {
-							static const char *kSuffixes[] = {"display", "text", "Bigg", "bigg", "Big", "big", "bt", "tp", "bd"};
+							static const char *kSuffixes[] = {"display", "text", "Bigg", "bigg", "Big",
+															  "big",	 "bt",	 "tp",	 "bd"};
 							const NkString &n = mNames[i];
 							for (const char *suf : kSuffixes) {
 								int32 ls = 0;

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKLIGHTGIZMO_H__
+#define __NKENTSEU_NKRENDERER_NKLIGHTGIZMO_H__
 /**
  * @file NkLightGizmo.h
  * @brief La représentation des lumières à l'écran : pour chaque type, un widget qui montre ses vrais paramètres
@@ -52,8 +57,8 @@ namespace nkentseu {
 		// Ce qu'une poignee d'echelle signifie pour un type de lumiere donne.
 		// Sert a l'editeur pour n'exposer que les manipulations qui ont un effet.
 		enum class NkLightScaleMeaning : uint8 {
-			NK_LightScaleMeaning_None = 0,	// aucune (directionnelle)
-			NK_LightScaleMeaning_Range,		// portee (ponctuelle, spot)
+			NK_LightScaleMeaning_None = 0,	 // aucune (directionnelle)
+			NK_LightScaleMeaning_Range,		 // portee (ponctuelle, spot)
 			NK_LightScaleMeaning_Dimensions, // largeur/hauteur (area)
 		};
 
@@ -78,15 +83,25 @@ namespace nkentseu {
 				//                    passer a une vraie texture ne touchera que BodyIcon().
 				//   Solid3D          l'ancien octaedre, conserve : utile en debogage pour
 				//                    verifier une position en profondeur.
-				enum class Style : uint8 { NK_Style_Blender_Wire = 0, NK_Style_Unreal_Billboard = 1, NK_Style_Solid_3D = 2 };
+				enum class Style : uint8 {
+					NK_Style_Blender_Wire = 0,
+					NK_Style_Unreal_Billboard = 1,
+					NK_Style_Solid_3D = 2
+				};
 
 				static Style &StyleRef() {
 					// NK_LIGHT_STYLE (0/1/2) permet de comparer les trois sans recompiler.
 					static Style s = ParseStyleEnv();
 					return s;
 				}
-				static void SetStyle(Style s) { StyleRef() = s; }
-				static Style GetStyle() { return StyleRef(); }
+
+				static void SetStyle(Style s) {
+					StyleRef() = s;
+				}
+
+				static Style GetStyle() {
+					return StyleRef();
+				}
 
 				// AXES ECRAN DE LA CAMERA — a poser une fois par frame avant tout Draw().
 				// Sans eux un symbole « face camera » resterait plaque dans un plan du
@@ -98,10 +113,12 @@ namespace nkentseu {
 					static NkVec3f v{1.f, 0.f, 0.f};
 					return v;
 				}
+
 				static NkVec3f &CamUpRef() {
 					static NkVec3f v{0.f, 1.f, 0.f};
 					return v;
 				}
+
 				static void SetCameraAxes(NkVec3f right, NkVec3f up) {
 					const float32 lr = right.Len(), lu = up.Len();
 					if (lr > 1e-5f)
@@ -119,10 +136,12 @@ namespace nkentseu {
 				static float32 PickRadiusPx() {
 					return 14.f; // aligne sur le pick de sommets en mode edition
 				}
+
 				static bool HitScreen(float32 lx, float32 ly, float32 px, float32 py) {
 					const float32 dx = px - lx, dy = py - ly, r = PickRadiusPx();
 					return (dx * dx + dy * dy) <= (r * r);
 				}
+
 				// Point d'ANCRAGE du widget : c'est lui qu'on projette pour le pick, et il
 				// doit rester le meme que celui du dessin, sinon on cliquerait a cote.
 				static NkVec3f Anchor(const NkLightDesc &L) {
@@ -139,9 +158,12 @@ namespace nkentseu {
 
 				static NkLightScaleMeaning ScaleMeaning(NkLightType t) {
 					switch (t) {
-						case NkLightType::NK_LightType_Directional: return NkLightScaleMeaning::NK_LightScaleMeaning_None;
-						case NkLightType::NK_LightType_Area: return NkLightScaleMeaning::NK_LightScaleMeaning_Dimensions;
-						default: return NkLightScaleMeaning::NK_LightScaleMeaning_Range;
+						case NkLightType::NK_LightType_Directional:
+							return NkLightScaleMeaning::NK_LightScaleMeaning_None;
+						case NkLightType::NK_LightType_Area:
+							return NkLightScaleMeaning::NK_LightScaleMeaning_Dimensions;
+						default:
+							return NkLightScaleMeaning::NK_LightScaleMeaning_Range;
 					}
 				}
 
@@ -179,10 +201,18 @@ namespace nkentseu {
 					const NkVec4f col = ColorFor(selected, active);
 					const float32 r = BodyRadius(camDistance);
 					switch (L.type) {
-						case NkLightType::NK_LightType_Directional: DrawSun(L, col, r, drawLine, drawTri); break;
-						case NkLightType::NK_LightType_Spot: DrawSpot(L, col, r, selected, drawLine, drawTri); break;
-						case NkLightType::NK_LightType_Area: DrawArea(L, col, r, drawLine, drawTri); break;
-						default: DrawPoint(L, col, r, selected, drawLine, drawTri); break;
+						case NkLightType::NK_LightType_Directional:
+							DrawSun(L, col, r, drawLine, drawTri);
+							break;
+						case NkLightType::NK_LightType_Spot:
+							DrawSpot(L, col, r, selected, drawLine, drawTri);
+							break;
+						case NkLightType::NK_LightType_Area:
+							DrawArea(L, col, r, drawLine, drawTri);
+							break;
+						default:
+							DrawPoint(L, col, r, selected, drawLine, drawTri);
+							break;
 					}
 				}
 
@@ -216,15 +246,22 @@ namespace nkentseu {
 				static void Body(NkVec3f c, float32 r, NkVec4f col, NkLightType type, DrawLine drawLine,
 								 DrawTri drawTri) {
 					switch (StyleRef()) {
-						case Style::NK_Style_Unreal_Billboard: BodyIcon(c, r, col, type, drawLine, drawTri); break;
-						case Style::NK_Style_Solid_3D: BodySolid(c, r, col, drawTri); break;
-						default: BodyWire(c, r, col, type, drawLine); break;
+						case Style::NK_Style_Unreal_Billboard:
+							BodyIcon(c, r, col, type, drawLine, drawTri);
+							break;
+						case Style::NK_Style_Solid_3D:
+							BodySolid(c, r, col, drawTri);
+							break;
+						default:
+							BodyWire(c, r, col, type, drawLine);
+							break;
 					}
 				}
 
 				// Cercle FACE CAMERA — brique commune aux deux nouveaux designs.
 				template <class DrawLine>
-				static void ScreenCircle(NkVec3f c, float32 rad, NkVec4f col, int32 seg, bool dashed, DrawLine drawLine) {
+				static void ScreenCircle(NkVec3f c, float32 rad, NkVec4f col, int32 seg, bool dashed,
+										 DrawLine drawLine) {
 					const NkVec3f cr = CamRightRef(), cu = CamUpRef();
 					NkVec3f prev{};
 					for (int32 i = 0; i <= seg; i++) {
@@ -426,3 +463,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKLIGHTGIZMO_H__

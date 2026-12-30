@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkWaylandDropTarget.h
  * @brief Cible de glisser-déposer Wayland (wl_data_device).
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKWAYLANDDROPTARGET_H__
+#define __NKENTSEU_NKWINDOW_NKWAYLANDDROPTARGET_H__
 
 // =============================================================================
 // NkWaylandDropTarget.h - Wayland drag and drop target (wl_data_device)
@@ -436,3 +441,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_LINUX && NKENTSEU_WINDOWING_WAYLAND
+
+#endif // __NKENTSEU_NKWINDOW_NKWAYLANDDROPTARGET_H__

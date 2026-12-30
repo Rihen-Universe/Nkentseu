@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // NkPdfLoad.cpp — chargement d'un document PDF : index (xref), objets, filtres,
 // arbre des pages. L'analyse syntaxique elle-meme vit dans NkPdf.cpp.
@@ -15,6 +17,7 @@ namespace nkentseu {
 			static inline bool IsWsL(uint8 c) {
 				return c == 0 || c == 9 || c == 10 || c == 12 || c == 13 || c == 32;
 			}
+
 			static bool KwAt(const NkVector<uint8> &b, usize p, const char *kw) {
 				usize i = 0;
 				for (; kw[i]; ++i)
@@ -29,14 +32,19 @@ namespace nkentseu {
 
 			const char *NkPdfDoc::StatusText() const {
 				switch (mStatus) {
-					case NK_PdfStatus_OK: return "";
-					case NK_PdfStatus_Err_Open: return "Fichier illisible.";
-					case NK_PdfStatus_Err_Signature: return "Ce fichier n'est pas un PDF (signature %PDF- absente).";
-					case NK_PdfStatus_Err_Xref: return "Index du document introuvable ou corrompu.";
+					case NK_PdfStatus_OK:
+						return "";
+					case NK_PdfStatus_Err_Open:
+						return "Fichier illisible.";
+					case NK_PdfStatus_Err_Signature:
+						return "Ce fichier n'est pas un PDF (signature %PDF- absente).";
+					case NK_PdfStatus_Err_Xref:
+						return "Index du document introuvable ou corrompu.";
 					case NK_PdfStatus_Err_Encrypted:
 						return "Document chiffre : la lecture des documents proteges n'est pas encore prise en "
 							   "charge.";
-					case NK_PdfStatus_Err_Structure: return "Structure du document inexploitable (catalogue ou pages).";
+					case NK_PdfStatus_Err_Structure:
+						return "Structure du document inexploitable (catalogue ou pages).";
 				}
 				return "";
 			}
@@ -91,8 +99,8 @@ namespace nkentseu {
 					for (usize p = 0; p + 3 < mBuf.Size(); ++p) {
 						if (!KwAt(mBuf, p, "obj"))
 							continue;
-						if (p + 3 < mBuf.Size() && !IsWsL(mBuf[p + 3]) && mBuf[p + 3] != '<' &&
-							mBuf[p + 3] != '[' && mBuf[p + 3] != '/')
+						if (p + 3 < mBuf.Size() && !IsWsL(mBuf[p + 3]) && mBuf[p + 3] != '<' && mBuf[p + 3] != '[' &&
+							mBuf[p + 3] != '/')
 							continue;
 						// Remonte « N G » avant « obj ».
 						usize q = p;
@@ -627,12 +635,10 @@ namespace nkentseu {
 				if (pred == 2) { // predicteur TIFF : seul le cas 8 bits est courant
 					if (bpc != 8)
 						return true;
-					for (usize r = 0; r + static_cast<usize>(rowLen) <= data.Size();
-						 r += static_cast<usize>(rowLen))
+					for (usize r = 0; r + static_cast<usize>(rowLen) <= data.Size(); r += static_cast<usize>(rowLen))
 						for (int32 i = bpp; i < rowLen; ++i)
-							data[r + static_cast<usize>(i)] =
-								static_cast<uint8>(data[r + static_cast<usize>(i)] +
-												   data[r + static_cast<usize>(i - bpp)]);
+							data[r + static_cast<usize>(i)] = static_cast<uint8>(data[r + static_cast<usize>(i)] +
+																				 data[r + static_cast<usize>(i - bpp)]);
 					return true;
 				}
 
@@ -647,16 +653,23 @@ namespace nkentseu {
 					uint8 *dst = out.Data() + r * static_cast<usize>(rowLen);
 					const uint8 *up = (r > 0) ? (out.Data() + (r - 1) * static_cast<usize>(rowLen)) : nullptr;
 					for (int32 i = 0; i < rowLen; ++i) {
-						const int32 a = (i >= bpp) ? dst[i - bpp] : 0;			 // gauche
-						const int32 b = up ? up[i] : 0;							 // haut
-						const int32 c = (up && i >= bpp) ? up[i - bpp] : 0;		 // haut-gauche
+						const int32 a = (i >= bpp) ? dst[i - bpp] : 0;		// gauche
+						const int32 b = up ? up[i] : 0;						// haut
+						const int32 c = (up && i >= bpp) ? up[i - bpp] : 0; // haut-gauche
 						int32 v = src[i];
 						switch (ft) {
-							case 0: break;					  // None
-							case 1: v += a; break;			  // Sub
-							case 2: v += b; break;			  // Up
-							case 3: v += (a + b) / 2; break; // Average
-							case 4: {						  // Paeth
+							case 0:
+								break; // None
+							case 1:
+								v += a;
+								break; // Sub
+							case 2:
+								v += b;
+								break; // Up
+							case 3:
+								v += (a + b) / 2;
+								break; // Average
+							case 4: {  // Paeth
 								const int32 p = a + b - c;
 								const int32 pa = p > a ? p - a : a - p;
 								const int32 pb = p > b ? p - b : b - p;
@@ -664,7 +677,8 @@ namespace nkentseu {
 								v += (pa <= pb && pa <= pc) ? a : (pb <= pc ? b : c);
 								break;
 							}
-							default: break; // type inconnu : laisse tel quel
+							default:
+								break; // type inconnu : laisse tel quel
 						}
 						dst[i] = static_cast<uint8>(v & 0xFF);
 					}
@@ -687,8 +701,7 @@ namespace nkentseu {
 			// confondre rend du bruit des le troisieme code).
 			//   256 = remise a zero du dictionnaire · 257 = fin de donnees
 			//   258+ = entrees apprises
-			bool NkPdfDoc::LzwDecode(const uint8 *in, usize inSz, NkVector<uint8> &out,
-									 int32 earlyChange) {
+			bool NkPdfDoc::LzwDecode(const uint8 *in, usize inSz, NkVector<uint8> &out, int32 earlyChange) {
 				if (!in || inSz == 0)
 					return false;
 
@@ -705,10 +718,10 @@ namespace nkentseu {
 					suffix[(nk_size)i] = static_cast<uint8>(i);
 				}
 
-				int32 next = 258;  // 256 et 257 sont reserves
+				int32 next = 258; // 256 et 257 sont reserves
 				int32 width = 9;
 				int32 previous = -1;
-				NkVector<uint8> stack;  // une chaine se reconstruit a l'envers
+				NkVector<uint8> stack; // une chaine se reconstruit a l'envers
 
 				usize bitPos = 0;
 				const usize bitsTotal = inSz * 8;
@@ -812,16 +825,14 @@ namespace nkentseu {
 					// /EarlyChange vaut 1 par defaut (§7.4.4, table 8).
 					const int32 early = static_cast<int32>(Num(DictGet(parms, "EarlyChange"), 1.0));
 					ok = LzwDecode(in.Data(), in.Size(), out, early);
-				}
-				else if (is("Crypt")) { // filtre d'identite en pratique
+				} else if (is("Crypt")) { // filtre d'identite en pratique
 					out = in;
 					ok = true;
 				} else {
 					// DCTDecode / JPXDecode / CCITTFaxDecode / JBIG2Decode : ce sont des
 					// filtres d'IMAGE. Ils ne se decodent pas ici : les octets sont
 					// remis tels quels au decodeur d'image, qui sait les lire.
-					if (is("DCTDecode") || is("DCT") || is("JPXDecode") || is("CCITTFaxDecode") ||
-						is("JBIG2Decode")) {
+					if (is("DCTDecode") || is("DCT") || is("JPXDecode") || is("CCITTFaxDecode") || is("JBIG2Decode")) {
 						out = in;
 						return true;
 					}

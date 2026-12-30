@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkDecoder.cpp
 // Port fidèle de libopus (decode_frame.c + decode_parameters.c).
@@ -160,8 +162,8 @@ namespace nkentseu {
 														  {255, 252, 226, 155, 61, 11, 2, 0}};
 					static const uint8 kU8[8] = {224, 192, 160, 128, 96, 64, 32, 0};
 					static const uint8 kDelta[41] = {250, 245, 234, 203, 71, 50, 42, 38, 35, 33, 31, 29, 28, 27,
-													 26,  25,  24,  23,  22, 21, 20, 19, 18, 17, 16, 15, 14, 13,
-													 12,  11,  10,  9,   8,  7,  6,  5,  4,  3,  2,  1,  0};
+													 26,  25,  24,	23,	 22, 21, 20, 19, 18, 17, 16, 15, 14, 13,
+													 12,  11,  10,	9,	 8,	 7,	 6,	 5,	 4,	 3,	 2,	 1,	 0};
 					enc.EncodeIcdf(3, kGainICDF[st], 8);
 					enc.EncodeIcdf(4, kU8, 8);
 					for (int32 k = 1; k < nb; k++)

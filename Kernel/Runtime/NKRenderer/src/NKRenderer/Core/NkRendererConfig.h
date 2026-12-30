@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKRENDERERCONFIG_H__
+#define __NKENTSEU_NKRENDERER_NKRENDERERCONFIG_H__
 // =============================================================================
 // NkRendererConfig.h  — NKRenderer v5.0  (Core/)
 //
@@ -33,8 +38,8 @@ namespace nkentseu {
 		// SubsystemFlags — opt-in granulaire
 		// L'utilisateur peut activer SEULEMENT ce qu'il consomme :
 		//   ex. un jeu 2D : NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Text
-		//   ex. un viewer model 3D : NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow | NK_SubsystemFlags_Post_Process
-		//   ex. tout : NK_SubsystemFlags_All
+		//   ex. un viewer model 3D : NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow |
+		//   NK_SubsystemFlags_Post_Process ex. tout : NK_SubsystemFlags_All
 		// =====================================================================
 		enum NkSubsystemFlags : uint32 {
 			NK_SubsystemFlags_None = 0,
@@ -54,7 +59,8 @@ namespace nkentseu {
 
 			// Bundles courants
 			NK_SubsystemFlags_2D_Essentials = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Text,
-			NK_SubsystemFlags_3D_Base = NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow | NK_SubsystemFlags_Post_Process,
+			NK_SubsystemFlags_3D_Base =
+				NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow | NK_SubsystemFlags_Post_Process,
 			NK_SubsystemFlags_Debug = NK_SubsystemFlags_Overlay | NK_SubsystemFlags_Simulation,
 			NK_SubsystemFlags_All = 0xFFFFFFFFu,
 		};
@@ -84,8 +90,8 @@ namespace nkentseu {
 		};
 
 		enum class NkPipelineMode : uint8 {
-			NK_PipelineMode_Forward = 0,		 // simple, mobile-friendly
-			NK_PipelineMode_Deferred = 1,	 // many lights, no forward MSAA
+			NK_PipelineMode_Forward = 0,	  // simple, mobile-friendly
+			NK_PipelineMode_Deferred = 1,	  // many lights, no forward MSAA
 			NK_PipelineMode_Forward_Plus = 2, // clustered light culling, MSAA-friendly (default desktop)
 			NK_PipelineMode_Tiled_Deferred = 3,
 		};
@@ -102,7 +108,7 @@ namespace nkentseu {
 				uint32 resolution = 2048; // par cascade
 				float32 maxDistance = 200.f;
 				float32 cascadeLambda = 0.85f; // 0=lineaire, 1=logarithmique
-				bool softShadows = true; // PCF 3x3
+				bool softShadows = true;	   // PCF 3x3
 				// PCSS PAR DEFAUT (decision de Rihen, 10 aout) : contact net,
 				// penombre qui grandit — le comportement d'une vraie source.
 				bool pcss = true;
@@ -181,8 +187,8 @@ namespace nkentseu {
 		// Courbe de tons du style Personnalise (le Realiste garde ACES). AUCUNE borne simplement la couleur a [0, 1].
 		// NEUTRE : la courbe « PBR Neutral » de Khronos (couleurs de base intactes jusqu'a 0,76, compression au-dela).
 		// (07/12) Ancien nom : `enum class NkToneCurve`. Renomme parce que
-		// renderer::NkCourbeTons existe deja : la courbe a points de l'etalonnage (Tools/PostProcess/NkColorGrading.h) ;
-		// tout fichier qui incluait les deux (NKCraft : NkDemo3D.cpp, NkRealisticRender.cpp) ne compilait plus.
+		// renderer::NkCourbeTons existe deja : la courbe a points de l'etalonnage (Tools/PostProcess/NkColorGrading.h)
+		// ; tout fichier qui incluait les deux (NKCraft : NkDemo3D.cpp, NkRealisticRender.cpp) ne compilait plus.
 		enum class NkToneOperator : uint8 {
 			NK_ToneOperator_Aces = 0,
 			NK_ToneOperator_Neutral = 1,
@@ -214,14 +220,14 @@ namespace nkentseu {
 				// entrait, d'ou l'eponge. La conversion en HDR se fait au montage
 				// de la passe (x kNkAcesWhitePoint / exposition resolue).
 				float32 bloomThreshold = 1.f;
-				float32 bloomStrength = 1.5f;	// intensite de la halo
+				float32 bloomStrength = 1.5f; // intensite de la halo
 				uint32 bloomPasses = 6;
 				// (09/12/2026) LE HALO DU TRACEUR (NkFinitionImage, Halo) : > 0, la loi du traceur, son
 				// rayon en fraction de la HAUTEUR rendue. Le seuil se lit alors en lumiere EXPOSEE (bloomThreshold /
-				// exposition, sans le blanc d'ACES : le traceur irradie des 1, le temps reel des 7,24) et les six niveaux de
-				// la remontee sont ponderes pour rendre trois gaussiennes r, 2r, 4r (0,5 0,3 0,2) au lieu de l'eparpillement
-				// unique (0,7 : 55 % de l'energie dans les 4 premiers pixels, le traceur 28 % ; outils\halo_sim.py du
-				// chantier). 0 : le halo d'avant, au bit.
+				// exposition, sans le blanc d'ACES : le traceur irradie des 1, le temps reel des 7,24) et les six
+				// niveaux de la remontee sont ponderes pour rendre trois gaussiennes r, 2r, 4r (0,5 0,3 0,2) au lieu de
+				// l'eparpillement unique (0,7 : 55 % de l'energie dans les 4 premiers pixels, le traceur 28 % ;
+				// outils\halo_sim.py du chantier). 0 : le halo d'avant, au bit.
 				float32 tracerBloomRadius = 0.f;
 				// SSAO (ground-truth ambient occlusion)
 				bool ssao = true;
@@ -231,36 +237,38 @@ namespace nkentseu {
 				// passe tourne — le reglage honnete pour « attenuer sans couper ».
 				float32 ssaoIntensity = 1.f;
 				uint32 ssaoSamples = 32;
-				/// @brief (02/12/2026, trr21, demande D2 de noge-rendu-3) Le SSAO lit la profondeur au CENTRE d'un texel
-				/// choisi sans ambiguite (pp_ssao.frag.nksl, NkCentreTexel), lecture ET reconstruction de la position. La
-				/// passe tourne en demi-resolution sur la profondeur pleine : le centre de ses pixels tombe sur la frontiere
-				/// de deux texels, que les dorsaux tranchent chacun a leur maniere (bandes du sol sous OpenGL). Faux par
-				/// defaut : le calcul d'avant, au bit (PV3DE, NKCraft). NK_SSAO_CENTRE_TEXEL=1 ou 0, outil de mesure,
-				/// l'emporte (NkPostChoice.h).
+				/// @brief (02/12/2026) Le SSAO lit la profondeur au CENTRE d'un
+				/// texel choisi sans ambiguite (pp_ssao.frag.nksl, NkCentreTexel), lecture ET reconstruction de la
+				/// position. La passe tourne en demi-resolution sur la profondeur pleine : le centre de ses pixels
+				/// tombe sur la frontiere de deux texels, que les dorsaux tranchent chacun a leur maniere (bandes du
+				/// sol sous OpenGL). Faux par defaut : le calcul d'avant, au bit (PV3DE, NKCraft).
+				/// NK_SSAO_CENTRE_TEXEL=1 ou 0, outil de mesure, l'emporte (NkPostChoice.h).
 				bool ssaoCentreTexel = false;
 				/// @brief (22/12/2026) L'OMBRE DE CONTACT : la passe SSAO en mode « contact » (seuls
-				/// comptent les occludeurs qui font face au point ET sont au-dessus de lui, pp_ssao.frag.nksl), quand la SSAO
-				/// (ssao) est eteinte. Le trait sombre sous une boule posee, au traceur : la lumiere du ciel et des rebonds
-				/// qui ne passe plus pres du contact, que la grille de sondes, trop grossiere, ne porte pas. Faux ici (rien ne
-				/// change pour PV3DE, NogeDemo, l'ancien rendu) ; vrai dans la configuration commune (NkRrImageConfig : la vue
-				/// de NKCraft, Noge sous l'image commune) et dans la description de la scene (occlusion.contact). Quand ssao
-				/// est vraie, la SSAO l'emporte, au bit. NK_OMBRE_CONTACT=0 : l'avant, au bit (aucune passe ; NkPostChoice.h).
-				/// Les valeurs : mesurees contre le traceur (Tests\agents_14-10\ETAT_rendu-tr-socle-31.md).
+				/// comptent les occludeurs qui font face au point ET sont au-dessus de lui, pp_ssao.frag.nksl), quand
+				/// la SSAO (ssao) est eteinte. Le trait sombre sous une boule posee, au traceur : la lumiere du ciel et
+				/// des rebonds qui ne passe plus pres du contact, que la grille de sondes, trop grossiere, ne porte
+				/// pas. Faux ici (rien ne change pour PV3DE, NogeDemo, l'ancien rendu) ; vrai dans la configuration
+				/// commune (NkRrImageConfig : la vue de NKCraft, Noge sous l'image commune) et dans la description de
+				/// la scene (occlusion.contact). Quand ssao est vraie, la SSAO l'emporte, au bit. NK_OMBRE_CONTACT=0 :
+				/// l'avant, au bit (aucune passe ; NkPostChoice.h). Les valeurs : mesurees contre le traceur
+				/// (dans les notes de suivi).
 				bool contact = false;
-				/// Mesure (passage 4 de rendu-tr-socle-31, piece_a4 contre le traceur) : rayon 0,5 m et force 3 comblent 0,79
-				/// de l'ecart du sol sous la boule, l'image entiere bouge de +0,04/255, le bas de la boule ne bouge pas ;
-				/// force 4 : 1,00 mais l'image +0,07 ; rayon 0,8 ou 1 : trop sombre (1,67 ; 1,80) ; 0,15 m : rien (0,08).
-				/// (22/12/2026) L'OMBRE DE CONTACT PAR RAYONS (NkContactRayons, pp_ssao.frag.nksl) : le rayon
-				/// est la LONGUEUR des rayons montants (l'epaisseur supposee d'un objet : 0,3 fois), la force multiplie
-				/// l'occlusion moyenne des rayons (dans [0, 1]), le biais est l'ecart minimal derriere la surface vue. Mesure
-				/// (passage 3 de rendu-tr-socle-32) : 0,35 m et 2 mettent le creux au contact (y 452, comme le traceur),
-				/// comblent 1,02 du sol et 0,85 du bord, l'image entiere 7,27 -> 7,25 ; 0,5 m : le sol plus loin trop sombre.
+				/// Mesure (passage 4, piece_a4 contre le traceur) : rayon 0,5 m et force 3
+				/// comblent 0,79 de l'ecart du sol sous la boule, l'image entiere bouge de +0,04/255, le bas de la
+				/// boule ne bouge pas ; force 4 : 1,00 mais l'image +0,07 ; rayon 0,8 ou 1 : trop sombre (1,67 ; 1,80)
+				/// ; 0,15 m : rien (0,08). (22/12/2026) L'OMBRE DE CONTACT PAR RAYONS (NkContactRayons,
+				/// pp_ssao.frag.nksl) : le rayon est la LONGUEUR des rayons montants (l'epaisseur supposee d'un objet :
+				/// 0,3 fois), la force multiplie l'occlusion moyenne des rayons (dans [0, 1]), le biais est l'ecart
+				/// minimal derriere la surface vue. Mesure (passage 3) : 0,35 m et 2 mettent le
+				/// creux au contact (y 452, comme le traceur), comblent 1,02 du sol et 0,85 du bord, l'image entiere
+				/// 7,27 -> 7,25 ; 0,5 m : le sol plus loin trop sombre.
 				// float32 contactRadius = 0.5f;  // (la somme des occludeurs vus)
 				// float32 contactForce = 3.f;   //
 				float32 contactRadius = 0.35f; // en METRES : la longueur des rayons
-				float32 contactBiais = 0.01f; // en METRES, comme ssaoBias
-				float32 contactForce = 2.f;   // l'occlusion moyenne des rayons, multipliee
-				bool hbao = false; // upgrade vers HBAO (qualite > SSAO)
+				float32 contactBiais = 0.01f;  // en METRES, comme ssaoBias
+				float32 contactForce = 2.f;	   // l'occlusion moyenne des rayons, multipliee
+				bool hbao = false;			   // upgrade vers HBAO (qualite > SSAO)
 				// DOF
 				bool dof = false;
 				float32 dofFocusDist = 10.f;
@@ -271,11 +279,11 @@ namespace nkentseu {
 				// AA
 				bool fxaa = true;
 				bool taa = false; // necessite history buffer + jittered proj
-				/// @brief (02/12/2026, trr21, demande D1 de noge-rendu-3) Les VARIANTES de reglage du TAA, un champ de bits
-				/// lu par pp_taa.frag.nksl et pp_taau.frag.nksl (1024 : le poids anti-clignotement d'Unreal en mouvement ;
-				/// 2048 : la confiance gardee quand la boite rogne peu ; 4096 : l'image courante filtree). -1 (le defaut) ou
-				/// 0 : aucune, le TAA d'avant. Noge y pose 7168 au lieu d'ecrire dans l'environnement du processus.
-				/// NK_TAA_VARIANTE, outil de mesure, l'emporte quand elle est posee (NkPostChoice.h).
+				/// @brief (02/12/2026) Les VARIANTES de reglage du TAA, un champ de
+				/// bits lu par pp_taa.frag.nksl et pp_taau.frag.nksl (1024 : le poids anti-clignotement d'Unreal en
+				/// mouvement ; 2048 : la confiance gardee quand la boite rogne peu ; 4096 : l'image courante filtree).
+				/// -1 (le defaut) ou 0 : aucune, le TAA d'avant. Noge y pose 7168 au lieu d'ecrire dans l'environnement
+				/// du processus. NK_TAA_VARIANTE, outil de mesure, l'emporte quand elle est posee (NkPostChoice.h).
 				int32 taaVariants = -1;
 				// Color grading
 				bool colorGrading = false;
@@ -308,12 +316,14 @@ namespace nkentseu {
 				// etre reconstruit (SetPostConfig). Les separer, c'est cocher une
 				// case sans obtenir la passe qu'elle demande.
 				static constexpr float32 kAutoExposureOn = 0.001f;
+
 				// L'auto est-elle DEMANDEE par cette config ? (L'override
 				// d'environnement NK_AUTOEXP, lui, ne varie pas en cours de route :
 				// il ne peut donc pas provoquer un changement de jeu de passes.)
 				bool AutoExposureRequested() const {
 					return autoExposureStrength > kAutoExposureOn;
 				}
+
 				float32 autoExposureKey = 0.18f; // mid-gray target (Reinhard standard)
 				// Vitesse d'adaptation (unites par seconde) : la valeur converge en
 				// 1 - exp(-dt * vitesse), donc independante du framerate. 2 = ~0.5 s
@@ -334,24 +344,25 @@ namespace nkentseu {
 				float32 autoExposureArretIL = 0.05f;
 				// SSR
 				bool ssr = false;
-				/// @brief (02/12/2026, trr22) Les reflets dans l'ecran BASCULABLES en cours de route : SetPostConfig avec un
-				/// autre « ssr » les allume ou les eteint a l'image suivante (NkRendererImpl::BasculerReflets), sans recreer
-				/// le renderer ni perdre la scene. Lu a la CREATION seulement : les liaisons 32 a 35 du jeu global y sont
-				/// reservees sur les dorsaux ou la configuration allume les reflets (NkSsrDefaults : Vulkan, DX11). Faux par
-				/// defaut : un changement de « ssr » apres la creation reste sans effet, comme avant (PV3DE, Noge, le film).
-				/// NKCraft le pose, pour sa case « Reflets d'ecran ».
+				/// @brief (02/12/2026) Les reflets dans l'ecran BASCULABLES en cours de route : SetPostConfig
+				/// avec un autre « ssr » les allume ou les eteint a l'image suivante (NkRendererImpl::BasculerReflets),
+				/// sans recreer le renderer ni perdre la scene. Lu a la CREATION seulement : les liaisons 32 a 35 du
+				/// jeu global y sont reservees sur les dorsaux ou la configuration allume les reflets (NkSsrDefaults :
+				/// Vulkan, DX11). Faux par defaut : un changement de « ssr » apres la creation reste sans effet, comme
+				/// avant (PV3DE, Noge, le film). NKCraft le pose, pour sa case « Reflets d'ecran ».
 				bool ssrBasculable = false;
 				// Vignette / grain
 				bool vignette = false;
 				float32 vignetteIntens = 0.4f;
-				/// @brief (02/12/2026, trr26) LE GRAIN DE FILM, lu par pp_tonemap (avant trr26 : par AUCUNE passe) : apres la
-				/// table de couleurs, chaque pixel x (1 + 0,25 force n (1 - luminance)), n un bruit triangulaire dans
-				/// ]-1, 1[ fixe par pixel (NkGrainFilm, NkColorGrading.h : la meme loi pour le traceur final). Faux : rien
-				/// (le rendu au bit).
+				/// @brief (02/12/2026) LE GRAIN DE FILM, lu par pp_tonemap (avant : par AUCUNE passe) :
+				/// apres la table de couleurs, chaque pixel x (1 + 0,25 force n (1 - luminance)), n un bruit
+				/// triangulaire dans
+				/// ]-1, 1[ fixe par pixel (NkGrainFilm, NkColorGrading.h : la meme loi pour le traceur final). Faux :
+				/// rien (le rendu au bit).
 				bool filmGrain = false;
 				/// @brief La force du grain, de 0 a 1 (lue seulement si filmGrain).
 				float32 filmGrainStr = 0.3f;
-				/// @brief (02/12/2026, trr26) LA NETTETE DE LA SCENE, de 0 a 1 (0 : rien, le rendu au bit) : la loi de
+				/// @brief (02/12/2026) LA NETTETE DE LA SCENE, de 0 a 1 (0 : rien, le rendu au bit) : la loi de
 				/// PP_Nettete (adaptative au contraste, bornee par le voisinage : ni halo ni anneau) appliquee dans
 				/// pp_tonemap, juste apres ACES, sur la croix des quatre voisins. Pas sous l'exposition locale
 				/// (PP_TonemapLE) ; sous E1 (NK_AGRANDIR), la nettete de sortie d'E1 reste la sienne.
@@ -538,8 +549,8 @@ namespace nkentseu {
 				// =================================================================
 				// Presets
 				// =================================================================
-				static NkRendererConfig ForGame(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL, uint32 w = 1920,
-												uint32 h = 1080) {
+				static NkRendererConfig ForGame(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL,
+												uint32 w = 1920, uint32 h = 1080) {
 					NkRendererConfig c;
 					c.api = api;
 					c.width = w;
@@ -552,8 +563,9 @@ namespace nkentseu {
 					c.ApplyQuality();
 					c.pipeline = NkPipelineMode::NK_PipelineMode_Forward_Plus;
 					c.quality = NkRenderQuality::NK_RenderQuality_High;
-					c.subsystems = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Text | NK_SubsystemFlags_Shadow | NK_SubsystemFlags_Post_Process |
-								   NK_SubsystemFlags_VFX | NK_SubsystemFlags_Animation | NK_SubsystemFlags_Overlay;
+					c.subsystems = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Text |
+								   NK_SubsystemFlags_Shadow | NK_SubsystemFlags_Post_Process | NK_SubsystemFlags_VFX |
+								   NK_SubsystemFlags_Animation | NK_SubsystemFlags_Overlay;
 					c.shadow.resolution = 2048;
 					c.shadow.cascadeCount = 4;
 					c.postProcess.bloom = true;
@@ -563,8 +575,8 @@ namespace nkentseu {
 					return c;
 				}
 
-				static NkRendererConfig ForFilm(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_Vulkan, uint32 w = 3840,
-												uint32 h = 2160) {
+				static NkRendererConfig ForFilm(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_Vulkan,
+												uint32 w = 3840, uint32 h = 2160) {
 					NkRendererConfig c;
 					c.api = api;
 					c.width = w;
@@ -577,8 +589,9 @@ namespace nkentseu {
 					c.ApplyQuality();
 					c.pipeline = NkPipelineMode::NK_PipelineMode_Deferred;
 					c.quality = NkRenderQuality::NK_RenderQuality_Cinematic;
-					c.subsystems = NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow | NK_SubsystemFlags_Post_Process | NK_SubsystemFlags_VFX | NK_SubsystemFlags_Animation |
-								   NK_SubsystemFlags_Offscreen;
+					c.subsystems = NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow |
+								   NK_SubsystemFlags_Post_Process | NK_SubsystemFlags_VFX |
+								   NK_SubsystemFlags_Animation | NK_SubsystemFlags_Offscreen;
 					c.shadow.resolution = 4096;
 					c.shadow.cascadeCount = 4;
 					c.shadow.softShadows = true;
@@ -608,7 +621,8 @@ namespace nkentseu {
 					c.ApplyQuality();
 					c.pipeline = NkPipelineMode::NK_PipelineMode_Deferred;
 					c.quality = NkRenderQuality::NK_RenderQuality_Ultra;
-					c.subsystems = NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow | NK_SubsystemFlags_Post_Process | NK_SubsystemFlags_Overlay;
+					c.subsystems = NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow |
+								   NK_SubsystemFlags_Post_Process | NK_SubsystemFlags_Overlay;
 					c.shadow.resolution = 4096;
 					c.postProcess.hbao = true;
 					c.postProcess.ssr = true;
@@ -616,7 +630,8 @@ namespace nkentseu {
 					c.postProcess.colorGrading = true;
 					c.postProcess.taa = true;
 					// ⚠️ DEVIATION ASSUMEE du palier ci-dessus : declaree, donc VISIBLE.
-					c.OverrideAfterQuality("archviz : bloom eteint volontairement (une image d'architecture ne halote pas)");
+					c.OverrideAfterQuality(
+						"archviz : bloom eteint volontairement (une image d'architecture ne halote pas)");
 					return c;
 				}
 
@@ -656,13 +671,14 @@ namespace nkentseu {
 					c.ApplyQuality();
 					c.pipeline = NkPipelineMode::NK_PipelineMode_Forward;
 					c.quality = NkRenderQuality::NK_RenderQuality_Low;
-					c.subsystems = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Text | NK_SubsystemFlags_UI | NK_SubsystemFlags_Overlay;
+					c.subsystems = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Text | NK_SubsystemFlags_UI |
+								   NK_SubsystemFlags_Overlay;
 					c.hdr = false;
 					return c;
 				}
 
-				static NkRendererConfig ForEditor(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL, uint32 w = 2560,
-												  uint32 h = 1440) {
+				static NkRendererConfig ForEditor(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL,
+												  uint32 w = 2560, uint32 h = 1440) {
 					NkRendererConfig c;
 					c.api = api;
 					c.width = w;
@@ -680,14 +696,15 @@ namespace nkentseu {
 					c.shadow.resolution = 1024;
 					c.postProcess.fxaa = true;
 					// ⚠️ DEVIATION ASSUMEE du palier ci-dessus : declaree, donc VISIBLE.
-					c.OverrideAfterQuality("editeur : ombre 1024 au lieu de 2048 -- latence et lisibilite priment sur la richesse");
+					c.OverrideAfterQuality(
+						"editeur : ombre 1024 au lieu de 2048 -- latence et lisibilite priment sur la richesse");
 					return c;
 				}
 
 				// Minimal : juste un device + un command buffer, rien d'autre.
 				// Utile pour tests ou pour batir son propre pipeline custom.
-				static NkRendererConfig ForMinimal(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL, uint32 w = 800,
-												   uint32 h = 600) {
+				static NkRendererConfig ForMinimal(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL,
+												   uint32 w = 800, uint32 h = 600) {
 					NkRendererConfig c;
 					c.api = api;
 					c.width = w;
@@ -790,59 +807,90 @@ namespace nkentseu {
 				void ApplyQuality() noexcept {
 					switch (quality) {
 						case NkRenderQuality::NK_RenderQuality_Mobile:
-							shadow.resolution = 512;  shadow.cascadeCount = 1;
-							shadow.pcss = false;      shadow.softShadows = false;
+							shadow.resolution = 512;
+							shadow.cascadeCount = 1;
+							shadow.pcss = false;
+							shadow.softShadows = false;
 							shadow.poissonSamples = 4;
-							hdr = false;    maxLights = 16;
-							postProcess.bloom = false;  postProcess.ssao = false;
+							hdr = false;
+							maxLights = 16;
+							postProcess.bloom = false;
+							postProcess.ssao = false;
 							postProcess.hbao = false;
-							postProcess.taa = false;    postProcess.ssr = false;
+							postProcess.taa = false;
+							postProcess.ssr = false;
 							break;
 						case NkRenderQuality::NK_RenderQuality_Low:
-							shadow.resolution = 1024; shadow.cascadeCount = 2;
-							shadow.pcss = false;      shadow.softShadows = true;
+							shadow.resolution = 1024;
+							shadow.cascadeCount = 2;
+							shadow.pcss = false;
+							shadow.softShadows = true;
 							shadow.poissonSamples = 8;
-							hdr = false;    maxLights = 32;
-							postProcess.bloom = false;  postProcess.ssao = false;
+							hdr = false;
+							maxLights = 32;
+							postProcess.bloom = false;
+							postProcess.ssao = false;
 							postProcess.hbao = false;
-							postProcess.taa = false;    postProcess.ssr = false;
+							postProcess.taa = false;
+							postProcess.ssr = false;
 							break;
 						case NkRenderQuality::NK_RenderQuality_Medium:
-							shadow.resolution = 1024; shadow.cascadeCount = 3;
-							shadow.pcss = false;      shadow.softShadows = true;
+							shadow.resolution = 1024;
+							shadow.cascadeCount = 3;
+							shadow.pcss = false;
+							shadow.softShadows = true;
 							shadow.poissonSamples = 12;
-							hdr = true;     maxLights = 64;
-							postProcess.bloom = true;   postProcess.ssao = true;
+							hdr = true;
+							maxLights = 64;
+							postProcess.bloom = true;
+							postProcess.ssao = true;
 							postProcess.hbao = false;
-							postProcess.taa = false;    postProcess.ssr = false;
+							postProcess.taa = false;
+							postProcess.ssr = false;
 							break;
 						case NkRenderQuality::NK_RenderQuality_High:
-							shadow.resolution = 2048; shadow.cascadeCount = 4;
-							shadow.pcss = true;       shadow.softShadows = true;
+							shadow.resolution = 2048;
+							shadow.cascadeCount = 4;
+							shadow.pcss = true;
+							shadow.softShadows = true;
 							shadow.poissonSamples = 16;
-							hdr = true;     maxLights = 256;
-							postProcess.bloom = true;   postProcess.ssao = true;
+							hdr = true;
+							maxLights = 256;
+							postProcess.bloom = true;
+							postProcess.ssao = true;
 							postProcess.hbao = false;
-							postProcess.taa = false;    postProcess.ssr = false;
+							postProcess.taa = false;
+							postProcess.ssr = false;
 							break;
 						case NkRenderQuality::NK_RenderQuality_Ultra:
-							shadow.resolution = 4096; shadow.cascadeCount = 4;
-							shadow.pcss = true;       shadow.softShadows = true;
+							shadow.resolution = 4096;
+							shadow.cascadeCount = 4;
+							shadow.pcss = true;
+							shadow.softShadows = true;
 							shadow.poissonSamples = 24;
-							hdr = true;     maxLights = 512;
-							postProcess.bloom = true;   postProcess.ssao = true;
+							hdr = true;
+							maxLights = 512;
+							postProcess.bloom = true;
+							postProcess.ssao = true;
 							postProcess.hbao = true;
-							postProcess.taa = true;     postProcess.ssr = true;
+							postProcess.taa = true;
+							postProcess.ssr = true;
 							break;
 						case NkRenderQuality::NK_RenderQuality_Cinematic:
-							shadow.resolution = 4096; shadow.cascadeCount = 4;
-							shadow.pcss = true;       shadow.softShadows = true;
+							shadow.resolution = 4096;
+							shadow.cascadeCount = 4;
+							shadow.pcss = true;
+							shadow.softShadows = true;
 							shadow.poissonSamples = 32;
-							hdr = true;     maxLights = 1024;
-							postProcess.bloom = true;   postProcess.ssao = true;
+							hdr = true;
+							maxLights = 1024;
+							postProcess.bloom = true;
+							postProcess.ssao = true;
 							postProcess.hbao = true;
-							postProcess.taa = true;     postProcess.ssr = true;
-							postProcess.dof = true;     postProcess.motionBlur = true;
+							postProcess.taa = true;
+							postProcess.ssr = true;
+							postProcess.dof = true;
+							postProcess.motionBlur = true;
 							break;
 					}
 				}
@@ -868,7 +916,8 @@ namespace nkentseu {
 					NkRendererConfig c;
 
 					// ── Etage 1 : la cible (compilation) ─────────────────────────
-#if defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_IOS) || defined(NKENTSEU_PLATFORM_HARMONYOS) || defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
+#if defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_IOS) || defined(NKENTSEU_PLATFORM_HARMONYOS) ||    \
+	defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 					c.api = NkGraphicsApi::NK_GraphicsApi_OpenGLES;
 					c.quality = NkRenderQuality::NK_RenderQuality_Mobile;
 					c.width = w ? w : 1280;
@@ -889,15 +938,16 @@ namespace nkentseu {
 						if (info->totalMemory > 0 && info->totalMemory < 2 * kGio)
 							c.quality = NkRenderQuality::NK_RenderQuality_Mobile;
 						else if (info->totalMemory > 0 && info->totalMemory < 4 * kGio &&
-							 c.quality > NkRenderQuality::NK_RenderQuality_Low)
+								 c.quality > NkRenderQuality::NK_RenderQuality_Low)
 							c.quality = NkRenderQuality::NK_RenderQuality_Low;
 						else if (info->cpuCoreCount > 0 && info->cpuCoreCount <= 2 &&
-							 c.quality > NkRenderQuality::NK_RenderQuality_Medium)
+								 c.quality > NkRenderQuality::NK_RenderQuality_Medium)
 							c.quality = NkRenderQuality::NK_RenderQuality_Medium;
 					}
 
-					c.subsystems = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Text | NK_SubsystemFlags_Shadow |
-						   NK_SubsystemFlags_Post_Process | NK_SubsystemFlags_Animation | NK_SubsystemFlags_Overlay;
+					c.subsystems = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Text |
+								   NK_SubsystemFlags_Shadow | NK_SubsystemFlags_Post_Process |
+								   NK_SubsystemFlags_Animation | NK_SubsystemFlags_Overlay;
 					c.ApplyQuality(); // <- la qualite decide, PAS l'appelant
 					c.qualityAuto = true;
 					return c;
@@ -906,3 +956,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKRENDERERCONFIG_H__

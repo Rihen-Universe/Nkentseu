@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkAppleGameController.h
  * @brief Gamepads macOS et iOS par le framework GameController (déclaration C++ seule).
@@ -40,8 +41,9 @@
 //   - Vibration : NON implementee (CoreHaptics, iOS 14 / macOS 11) -- Rumble
 //     ne fait rien, et GetName le dit.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once

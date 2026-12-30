@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKFBXLOADER_H__
+#define __NKENTSEU_NKRENDERER_NKFBXLOADER_H__
 /**
  * @file NkFBXLoader.h
  * @brief Le chargeur FBX écrit sans la bibliothèque standard, binaire et texte : arbre de nœuds et géométrie.
@@ -43,7 +49,7 @@
 // UpAxis lu depuis GlobalSettings (Z-up -> Y-up auto). Les
 // exports 3ds Max ont parfois une geometrie Z-up mal etiquetee Y-up : variable
 // d'env NK_FBX_ZUP pour forcer la conversion. Sortie : NkGLTFMeshData.
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKContainers/String/NkString.h"
@@ -58,5 +64,7 @@ namespace nkentseu {
 		 *         géométrie exploitable.
 		 */
 		bool LoadFBX(const NkString &path, NkGLTFMeshData &out);
-	}
+	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKFBXLOADER_H__

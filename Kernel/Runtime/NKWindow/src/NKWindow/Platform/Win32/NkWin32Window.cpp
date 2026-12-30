@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkWin32Window.cpp
 // Implémentation Win32 de NkWindow sans PIMPL.
@@ -18,13 +20,13 @@
 #include "NKWindow/Platform/Win32/NkWin32DropTarget.h"
 #include "NKWindow/Platform/Win32/NkWin32Maximized.h" // (17/12/2026, W1) Maximize idempotent, plein ecran sur SON ecran
 #include "NKWindow/Core/NkWindow.h"
-#include "NKWindow/Core/NkWindowAudit.h" // ce que Win32 ne tient pas, il le DIT
+#include "NKWindow/Core/NkWindowAudit.h"	// ce que Win32 ne tient pas, il le DIT
 #include "NKWindow/Core/NkWindowIdentity.h" // (19/11) l'AUMID : une identite par executable
-#include "NKWindow/Core/NkWindowPlace.h"	 // (21/12/2026) la place retenue de chaque fenetre
-#include "NKPlatform/NkEnv.h" // (19/11) NK_DIRE_AUMID
-#include <stdio.h> // (19/11) NK_DIRE_AUMID : une ligne sur la sortie standard
-#include <stdlib.h> // (12/12) getenv : NK_ENTREE_MUTATION
-#include "NKLogger/NkLog.h" // SetMousePositionClient DIT ses refus : jamais un repli muet
+#include "NKWindow/Core/NkWindowPlace.h"	// (21/12/2026) la place retenue de chaque fenetre
+#include "NKPlatform/NkEnv.h"				// (19/11) NK_DIRE_AUMID
+#include <stdio.h>							// (19/11) NK_DIRE_AUMID : une ligne sur la sortie standard
+#include <stdlib.h>							// (12/12) getenv : NK_ENTREE_MUTATION
+#include "NKLogger/NkLog.h"					// SetMousePositionClient DIT ses refus : jamais un repli muet
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKEvent/NkEventSystem.h"
 #include "NKWindow/Platform/Win32/NkWin32EventSystem.h"
@@ -318,9 +320,10 @@ namespace nkentseu {
 	//    toute la fenetre cliente).
 	// =============================================================================
 	static DWORD NkWin32ComposeStyle(const NkWindowConfig &c) {
-		// (05/11) LIMITE CONNUE : le panneau des dispositions de Windows 11 n'apparait que fenetre agrandie. Essais de Rodolf a la
-		// main, sans effet sur la fenetre non agrandie : WS_OVERLAPPED au lieu de WS_POPUP, DwmDefWindowProc avant nos messages, un
-		// pixel de cadre en bas. La cause n'est pas trouvee. Le lever demande un autre essai que ces trois-la.
+		// (05/11) LIMITE CONNUE : le panneau des dispositions de Windows 11 n'apparait que fenetre agrandie. Essais de
+		// Rodolf a la main, sans effet sur la fenetre non agrandie : WS_OVERLAPPED au lieu de WS_POPUP,
+		// DwmDefWindowProc avant nos messages, un pixel de cadre en bas. La cause n'est pas trouvee. Le lever demande
+		// un autre essai que ces trois-la.
 		DWORD style = (c.frame ? WS_OVERLAPPED : WS_POPUP) | WS_CAPTION | WS_SYSMENU;
 		if (c.resizable)
 			style |= WS_THICKFRAME;
@@ -392,8 +395,8 @@ namespace nkentseu {
 	//    `SetDecorated` peut l'avoir change depuis la creation, et calculer un
 	//    cadre avec un style perime est la meme faute sous un autre nom.
 	// =============================================================================
-	static void NkWin32WindowSizeFromClient(HWND hwnd, bool borderless, LONG clientW, LONG clientH,
-											  LONG &windowW, LONG &windowH) {
+	static void NkWin32WindowSizeFromClient(HWND hwnd, bool borderless, LONG clientW, LONG clientH, LONG &windowW,
+											LONG &windowH) {
 		RECT rc = {0, 0, clientW, clientH};
 		// Fenetre SANS cadre : WM_NCCALCSIZE rend toute la fenetre cliente, donc
 		// fenetre == client et il n'y a RIEN a ajouter.
@@ -410,8 +413,9 @@ namespace nkentseu {
 	// Fonctions de synchronisation mData ↔ mConfig
 	// =============================================================================
 
-	// (17/12/2026, fenetres-natives, W4) La place d'avant le plein ecran, gardee sur la fenetre par SetFullscreen(true) le
-	// temps du plein ecran (voir NkWin32BeforeFullscreen, plus bas) : definie ICI pour que SyncConfigFromWindow la lise.
+	// (17/12/2026, fenetres-natives, W4) La place d'avant le plein ecran, gardee sur la fenetre par SetFullscreen(true)
+	// le temps du plein ecran (voir NkWin32BeforeFullscreen, plus bas) : definie ICI pour que SyncConfigFromWindow la
+	// lise.
 	static const wchar_t *const kNkPropertyBeforeFullscreen = L"NkAvantPleinEcran";
 
 	static void SyncConfigFromWindow(HWND hwnd, NkWindowConfig &config, const NkWindowData &data) {
@@ -431,18 +435,19 @@ namespace nkentseu {
 		config.height = clientRect.bottom - clientRect.top;
 
 		// État fenêtré / plein écran
-		// (17/12/2026, fenetres-natives, W4) LE STYLE WS_POPUP NE DIT PAS LE PLEIN ECRAN : une fenetre SANS CADRE (frame =
-		// false) est WS_POPUP aussi, et GetConfig().fullscreen etait VRAI pour toute la famille sans cadre (NKCode, Nogee,
-		// NKLettering...) : sa barre de titre se serait crue en plein ecran (le banc de la famille l'a montre). Une fenetre
-		// sans cadre est en plein ecran quand SetFullscreen(true) a garde sa place d'avant ; une fenetre AVEC cadre garde la
-		// regle du style (elle n'est WS_POPUP qu'en plein ecran). Contre-epreuve NK_WIN32_MUTATION=plein-ecran-style : l'ancien
-		// calcul, ci-dessous.
+		// (17/12/2026, fenetres-natives, W4) LE STYLE WS_POPUP NE DIT PAS LE PLEIN ECRAN : une fenetre SANS CADRE
+		// (frame = false) est WS_POPUP aussi, et GetConfig().fullscreen etait VRAI pour toute la famille sans cadre
+		// (NKCode, Nogee, NKLettering...) : sa barre de titre se serait crue en plein ecran (le banc de la famille l'a
+		// montre). Une fenetre sans cadre est en plein ecran quand SetFullscreen(true) a garde sa place d'avant ; une
+		// fenetre AVEC cadre garde la regle du style (elle n'est WS_POPUP qu'en plein ecran). Contre-epreuve
+		// NK_WIN32_MUTATION=plein-ecran-style : l'ancien calcul, ci-dessous.
 		//     config.fullscreen = (GetWindowLongW(hwnd, GWL_STYLE) & WS_POPUP) != 0;
 		const bool styleSingle = (GetWindowLongW(hwnd, GWL_STYLE) & WS_POPUP) != 0;
 		if (NkWin32Mutation("plein-ecran-style")) {
 			config.fullscreen = styleSingle;
 		} else {
-			config.fullscreen = GetPropW(hwnd, kNkPropertyBeforeFullscreen) != nullptr || (!data.mBorderless && styleSingle);
+			config.fullscreen =
+				GetPropW(hwnd, kNkPropertyBeforeFullscreen) != nullptr || (!data.mBorderless && styleSingle);
 		}
 
 		// Visibilité
@@ -594,10 +599,12 @@ namespace nkentseu {
 		NkPlaceRecordVerdict(v);
 		if (v == NkPlaceVerdict::NK_PlaceVerdict_None)
 			return false;
-		// ⚠️ DEUX FOIS. Le premier deplacement peut changer d'ecran, donc de DPI : WM_DPICHANGED pose alors la taille que
+		// ⚠️ DEUX FOIS. Le premier deplacement peut changer d'ecran, donc de DPI : WM_DPICHANGED pose alors la taille
+		// que
 		//    Windows propose (mise a l'echelle). Le second pose la taille retenue, deja sur l'ecran d'arrivee.
 		for (int32 k = 0; k < 2; ++k)
-			SetWindowPos(hwnd, nullptr, returned.x, returned.y, returned.width, returned.height, SWP_NOZORDER | SWP_NOACTIVATE);
+			SetWindowPos(hwnd, nullptr, returned.x, returned.y, returned.width, returned.height,
+						 SWP_NOZORDER | SWP_NOACTIVATE);
 		maximized = returned.maximized;
 		if (NkWin32ReportPlace())
 			::printf("[nkwindow] place RENDUE (%s, %s) : %d,%d %dx%d agrandie=%d ecran=%s\n", config.name.CStr(),
@@ -848,11 +855,10 @@ namespace nkentseu {
 				wc.hbrBackground = existing.hbrBackground;
 				LOGBRUSH lb = {};
 				if (GetObjectW(existing.hbrBackground, sizeof(lb), &lb) && lb.lbColor != wanted) {
-					NkWindowRefuseOnce(
-						NkWindowProp::NK_WindowProp_Bg_Color, "Win32",
-						"la brosse de fond appartient a la CLASSE de fenetre, nommee par config.name : "
-						"une classe deja enregistree garde la couleur de la premiere fenetre. Donnez un "
-						"`name` distinct pour une couleur distincte");
+					NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "Win32",
+									   "la brosse de fond appartient a la CLASSE de fenetre, nommee par config.name : "
+									   "une classe deja enregistree garde la couleur de la premiere fenetre. Donnez un "
+									   "`name` distinct pour une couleur distincte");
 				}
 			} else {
 				// Classe neuve : la brosse lui appartient des l'enregistrement, et
@@ -914,15 +920,17 @@ namespace nkentseu {
 			//   SetWindowPos(mData.mHwnd, nullptr, (sw - ww) / 2, (sh - wh) / 2, ww, wh, SWP_NOZORDER);
 			//   SetWindowPos(mData.mHwnd, nullptr, config.x, config.y, ww, wh, SWP_NOZORDER);
 			if (config.centered) {
-				SetWindowPos(mData.mHwnd, nullptr, (sw - ww) / 2, (sh - wh) / 2, ww, wh, SWP_NOZORDER | NkWin32ShowWithoutActivating());
+				SetWindowPos(mData.mHwnd, nullptr, (sw - ww) / 2, (sh - wh) / 2, ww, wh,
+							 SWP_NOZORDER | NkWin32ShowWithoutActivating());
 			} else {
-				SetWindowPos(mData.mHwnd, nullptr, config.x, config.y, ww, wh, SWP_NOZORDER | NkWin32ShowWithoutActivating());
+				SetWindowPos(mData.mHwnd, nullptr, config.x, config.y, ww, wh,
+							 SWP_NOZORDER | NkWin32ShowWithoutActivating());
 			}
 		}
 
 		// (21/12/2026) LA PLACE RETENUE l'emporte sur la place de la configuration (centree ou x, y) :
-		// meme ecran, meme position, meme taille, agrandie si elle l'etait, ramenee sur un ecran visible au besoin. Rien
-		// pour une fenetre secondaire, un banc, une sonde ou une taille imposee (NkPlaceAllowed).
+		// meme ecran, meme position, meme taille, agrandie si elle l'etait, ramenee sur un ecran visible au besoin.
+		// Rien pour une fenetre secondaire, un banc, une sonde ou une taille imposee (NkPlaceAllowed).
 		bool placeMaximized = false;
 		if (!config.fullscreen && NkWin32ReturnPlace(mData.mHwnd, config, placeMaximized) && placeMaximized &&
 			!config.visible)
@@ -969,9 +977,9 @@ namespace nkentseu {
 				EnableWindow(mData.mModalOwner, FALSE);
 			} else {
 				NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Modal, "Win32",
-									   "aucune fenetre parent : renseignez native.parentWindowHandle. "
-									   "Win32 rend une fenetre modale en DESACTIVANT son parent ; sans "
-									   "parent il n'y a rien a desactiver");
+								   "aucune fenetre parent : renseignez native.parentWindowHandle. "
+								   "Win32 rend une fenetre modale en DESACTIVANT son parent ; sans "
+								   "parent il n'y a rien a desactiver");
 			}
 		}
 
@@ -1297,9 +1305,10 @@ namespace nkentseu {
 	}
 
 	// (17/12/2026, W1) UN SEUL CONTRAT SUR LES TROIS SYSTEMES : `Maximize()` AGRANDIT, il ne restaure
-	// jamais. Il BASCULAIT ici (`IsZoomed ? SW_RESTORE : SW_MAXIMIZE`) alors qu'il AJOUTE l'etat agrandi sous X11 et Wayland
-	// et qu'il est idempotent sous macOS depuis le 14/12 : un appelant qui comptait sur la bascule (le double-clic de la
-	// barre du kit) restaurait sous Windows et jamais sous Linux. Les appelants disent maintenant ce qu'ils veulent
+	// jamais. Il BASCULAIT ici (`IsZoomed ? SW_RESTORE : SW_MAXIMIZE`) alors qu'il AJOUTE l'etat agrandi sous X11 et
+	// Wayland et qu'il est idempotent sous macOS depuis le 14/12 : un appelant qui comptait sur la bascule (le
+	// double-clic de la barre du kit) restaurait sous Windows et jamais sous Linux. Les appelants disent maintenant ce
+	// qu'ils veulent
 	// (`IsMaximized() ? Restore() : Maximize()`). Contre-epreuve : NK_WIN32_MUTATION=bascule (essai K, k1).
 	// ANCIEN : ShowWindow(mData.mHwnd, IsZoomed(mData.mHwnd) ? SW_RESTORE : SW_MAXIMIZE);
 	void NkWindow::Maximize() {
@@ -1396,15 +1405,15 @@ namespace nkentseu {
 			return;
 		if (!mConfig.movable) {
 			NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Movable, "Win32",
-								   "BeginDragMove appele sur une fenetre creee movable=false : ignore");
+							   "BeginDragMove appele sur une fenetre creee movable=false : ignore");
 			return;
 		}
 		if (!NkWin32_LeftButtonHeld())
 			return;
 		POINT mouse;
 		GetCursorPos(&mouse);
-		// (05/11) Rodolf : la fenetre agrandie ne se deplace pas. Comme VS Code : tirer sa barre de titre la restaure sous le
-		// pointeur, au meme endroit relatif de la largeur, et le deplacement continue.
+		// (05/11) Rodolf : la fenetre agrandie ne se deplace pas. Comme VS Code : tirer sa barre de titre la restaure
+		// sous le pointeur, au meme endroit relatif de la largeur, et le deplacement continue.
 		if (IsZoomed(mData.mHwnd)) {
 			RECT maximized;
 			GetWindowRect(mData.mHwnd, &maximized);
@@ -1413,9 +1422,11 @@ namespace nkentseu {
 			GetWindowPlacement(mData.mHwnd, &place);
 			const int32 widthMaximized = maximized.right - maximized.left;
 			const int32 normalWidth = place.rcNormalPosition.right - place.rcNormalPosition.left;
-			const int32 grab = widthMaximized > 0 ? MulDiv(mouse.x - maximized.left, normalWidth, widthMaximized) : normalWidth / 2;
+			const int32 grab =
+				widthMaximized > 0 ? MulDiv(mouse.x - maximized.left, normalWidth, widthMaximized) : normalWidth / 2;
 			Restore();
-			SetWindowPos(mData.mHwnd, nullptr, mouse.x - grab, mouse.y - 12, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+			SetWindowPos(mData.mHwnd, nullptr, mouse.x - grab, mouse.y - 12, 0, 0,
+						 SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
 		}
 		ReleaseCapture();
 		SendMessageW(mData.mHwnd, WM_NCLBUTTONDOWN, HTCAPTION, MAKELPARAM((short)mouse.x, (short)mouse.y));
@@ -1527,7 +1538,8 @@ namespace nkentseu {
 					h = bh;
 					ok = true;
 				} else
-					reason = NkString("format d'image du presse-papiers non pris en charge (ni 24 ni 32 bits non compresses)");
+					reason = NkString(
+						"format d'image du presse-papiers non pris en charge (ni 24 ni 32 bits non compresses)");
 				GlobalUnlock(hd);
 			}
 		}
@@ -1610,8 +1622,8 @@ namespace nkentseu {
 		HBRUSH newBrush = CreateSolidBrush(NkWin32BackgroundColor(rgba));
 		if (!newBrush) {
 			NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "Win32",
-								   "CreateSolidBrush a echoue : le fond garde sa couleur precedente "
-								   "plutot que de tomber sur une couleur de repli qui mentirait");
+							   "CreateSolidBrush a echoue : le fond garde sa couleur precedente "
+							   "plutot que de tomber sur une couleur de repli qui mentirait");
 			return;
 		}
 
@@ -1747,7 +1759,8 @@ namespace nkentseu {
 					dst[i] = hdrBytes[i];
 				uint8 *px = dst + sizeof(hdr);
 				for (uint32 y = 0; y < h; ++y) {
-					const uint8 *src = image.pixels.Data() + static_cast<usize>(h - 1 - y) * w * 4u; // inversion bottom-up
+					const uint8 *src =
+						image.pixels.Data() + static_cast<usize>(h - 1 - y) * w * 4u; // inversion bottom-up
 					uint8 *row = px + static_cast<usize>(y) * w * 4u;
 					for (uint32 x = 0; x < w; ++x) { // RGBA → BGRA
 						row[x * 4 + 0] = src[x * 4 + 2];
@@ -1938,7 +1951,7 @@ namespace nkentseu {
 		// une decoration qui croit encore gerer le redimensionnement doit l'apprendre.
 		if (!mConfig.resizable) {
 			NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Resizable, "Win32",
-								   "BeginResize appele sur une fenetre creee resizable=false : ignore");
+							   "BeginResize appele sur une fenetre creee resizable=false : ignore");
 			return;
 		}
 		if (!NkWin32_LeftButtonHeld())
@@ -1982,19 +1995,22 @@ namespace nkentseu {
 	// ── (17/12/2026, W1) LE PLEIN ECRAN SUR L'ECRAN DE LA FENETRE, ET LE RETOUR A LA PLACE D'AVANT ──
 	// Trois defauts d'avant, mesures par l'essai K de NkWindowSonde (k3) :
 	//   1. l'ecran PRINCIPAL (`SM_CXSCREEN` en 0,0) quel que soit l'ecran de la fenetre ;
-	//   2. le retour a `mConfig.x/y/width/height` -- que l'entree venait d'ECRASER avec la taille de l'ecran : la fenetre
+	//   2. le retour a `mConfig.x/y/width/height` -- que l'entree venait d'ECRASER avec la taille de l'ecran : la
+	//   fenetre
 	//      restait grande comme l'ecran, et une fenetre agrandie revenait « normale » ;
 	//   3. `WS_VISIBLE` pose a l'entree et PERDU a la sortie (`mDwStyle` ne le porte pas) : le plein ecran montrait une
 	//      fenetre cachee, et la sortie cachait une fenetre montree.
-	// Ce qu'il faut rendre est garde sur la fenetre (propriete Win32), pas dans NkWindowData : son en-tete est lu par tout
-	// le depot (NkWin32Maximized.h). Contre-epreuve : NK_WIN32_MUTATION=plein-ecran-ancien (la geometrie d'avant, la
-	// visibilite gardee -- une sonde ne doit jamais montrer de fenetre).
+	// Ce qu'il faut rendre est garde sur la fenetre (propriete Win32), pas dans NkWindowData : son en-tete est lu par
+	// tout le depot (NkWin32Maximized.h). Contre-epreuve : NK_WIN32_MUTATION=plein-ecran-ancien (la geometrie d'avant,
+	// la visibilite gardee -- une sonde ne doit jamais montrer de fenetre).
 	struct NkWin32BeforeFullscreen {
 			WINDOWPLACEMENT place; // dont le rectangle « normal » d'une fenetre agrandie
 			RECT rect;			   // le rectangle de fenetre d'avant
 			LONG_PTR style;		   // le style d'avant (WS_MAXIMIZE compris)
 	};
-	// (17/12/2026, W4) kNkPropertyBeforeFullscreen est maintenant definie plus haut (SyncConfigFromWindow la lit). Ici avant :
+
+	// (17/12/2026, W4) kNkPropertyBeforeFullscreen est maintenant definie plus haut (SyncConfigFromWindow la lit). Ici
+	// avant :
 	//     static const wchar_t *const kNkPropertyBeforeFullscreen = L"NkAvantPleinEcran";
 
 	void NkWin32ForgetBeforeFullscreen(HWND hwnd) {
@@ -2076,9 +2092,9 @@ namespace nkentseu {
 		p.maximized = maximized;
 		const bool written = NkPlaceSave(config, p);
 		if (NkWin32ReportPlace())
-			::printf("[nkwindow] place %s (%s) : %d,%d %dx%d agrandie=%d ecran=%s -> %s\n", written ? "RETENUE" : "NON ECRITE",
-					 config.name.CStr(), (int)p.x, (int)p.y, (int)p.width, (int)p.height, maximized ? 1 : 0, p.screen,
-					 NkPlacePath(config).CStr());
+			::printf("[nkwindow] place %s (%s) : %d,%d %dx%d agrandie=%d ecran=%s -> %s\n",
+					 written ? "RETENUE" : "NON ECRITE", config.name.CStr(), (int)p.x, (int)p.y, (int)p.width,
+					 (int)p.height, maximized ? 1 : 0, p.screen, NkPlacePath(config).CStr());
 	}
 
 	void NkWindow::SetFullscreen(bool fs) {
@@ -2089,10 +2105,14 @@ namespace nkentseu {
 		const bool old = NkWin32Mutation("plein-ecran-ancien");
 		const LONG_PTR visible = GetWindowLongPtrW(h, GWL_STYLE) & WS_VISIBLE; // le plein ecran ne montre ni ne cache
 		if (fs)
-			RemovePropW(h, kNkPropertyPlaceMaximized); // (21/12, place) un plein ecran ne s'agrandit pas a son apparition
+			RemovePropW(h,
+						kNkPropertyPlaceMaximized); // (21/12, place) un plein ecran ne s'agrandit pas a son apparition
 		if (fs) {
-			if (!GetPropW(h, kNkPropertyBeforeFullscreen)) { // deja plein ecran : on garde la place d'avant la PREMIERE entree
-				auto *before = static_cast<NkWin32BeforeFullscreen *>(LocalAlloc(LPTR, sizeof(NkWin32BeforeFullscreen)));
+			if (!GetPropW(
+					h,
+					kNkPropertyBeforeFullscreen)) { // deja plein ecran : on garde la place d'avant la PREMIERE entree
+				auto *before =
+					static_cast<NkWin32BeforeFullscreen *>(LocalAlloc(LPTR, sizeof(NkWin32BeforeFullscreen)));
 				if (before) {
 					before->place.length = sizeof(WINDOWPLACEMENT);
 					GetWindowPlacement(h, &before->place);
@@ -2102,7 +2122,8 @@ namespace nkentseu {
 						LocalFree(before);
 				}
 			}
-			RECT screen = {0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)}; // l'ancien : le principal
+			RECT screen = {0, 0, GetSystemMetrics(SM_CXSCREEN),
+						   GetSystemMetrics(SM_CYSCREEN)}; // l'ancien : le principal
 			if (!old) {
 				const HMONITOR m = MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST);
 				MONITORINFO info{};
@@ -2130,8 +2151,9 @@ namespace nkentseu {
 				mConfig.width = static_cast<uint32>(rc.right - rc.left);
 				mConfig.height = static_cast<uint32>(rc.bottom - rc.top);
 			} else {
-				// Le retour d'avant le 17/12 (contre-epreuve, ou rien de garde) : le style de la creation, la place de la
-				// configuration. ANCIEN : SetWindowLongW(mData.mHwnd, GWL_STYLE, (LONG)mData.mDwStyle); (perdait WS_VISIBLE)
+				// Le retour d'avant le 17/12 (contre-epreuve, ou rien de garde) : le style de la creation, la place de
+				// la configuration. ANCIEN : SetWindowLongW(mData.mHwnd, GWL_STYLE, (LONG)mData.mDwStyle); (perdait
+				// WS_VISIBLE)
 				SetWindowLongPtrW(h, GWL_STYLE, static_cast<LONG_PTR>(mData.mDwStyle) | visible);
 				SetWindowPos(h, nullptr, mConfig.x, mConfig.y, (int)mConfig.width, (int)mConfig.height,
 							 SWP_FRAMECHANGED | SWP_NOZORDER);
@@ -2143,7 +2165,8 @@ namespace nkentseu {
 		//             SetWindowPos(h, HWND_TOP, 0, 0, SM_CXSCREEN, SM_CYSCREEN, SWP_FRAMECHANGED);
 		//             mConfig.width = SM_CXSCREEN; mConfig.height = SM_CYSCREEN; }
 		//   else    { SetWindowLongW(h, GWL_STYLE, (LONG)mData.mDwStyle);
-		//             SetWindowPos(h, nullptr, mConfig.x, mConfig.y, mConfig.width, mConfig.height, SWP_FRAMECHANGED | SWP_NOZORDER); }
+		//             SetWindowPos(h, nullptr, mConfig.x, mConfig.y, mConfig.width, mConfig.height, SWP_FRAMECHANGED |
+		//             SWP_NOZORDER); }
 	}
 
 	// =============================================================================
@@ -2193,8 +2216,8 @@ namespace nkentseu {
 			return false;
 		}
 		if (!::SetCursorPos(pt.x, pt.y)) {
-			NkLog::Instance().Warnf("[NkWindow] SetMousePositionClient : SetCursorPos a echoue (%d, %d).",
-									(int)pt.x, (int)pt.y);
+			NkLog::Instance().Warnf("[NkWindow] SetMousePositionClient : SetCursorPos a echoue (%d, %d).", (int)pt.x,
+									(int)pt.y);
 			return false;
 		}
 		return true;
@@ -2291,7 +2314,7 @@ namespace nkentseu {
 		// Un bureau Windows ne tourne pas sur commande d'une application. Le corps
 		// etait VIDE : l'appelant croyait avoir agi.
 		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Screen_Orientation, "Win32",
-							   "un bureau Windows n'a pas d'orientation pilotable par l'application");
+						   "un bureau Windows n'a pas d'orientation pilotable par l'application");
 	}
 
 	NkScreenOrientation NkWindow::GetScreenOrientation() const {
@@ -2300,7 +2323,7 @@ namespace nkentseu {
 
 	void NkWindow::SetAutoRotateEnabled(bool) {
 		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Lock_Orientation, "Win32",
-							   "la rotation automatique n'existe pas sur un bureau Windows");
+						   "la rotation automatique n'existe pas sur un bureau Windows");
 	}
 
 	bool NkWindow::IsAutoRotateEnabled() const {

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKICOMMANDBUFFER_H__
+#define __NKENTSEU_NKRHI_NKICOMMANDBUFFER_H__
 /**
  * @file NkICommandBuffer.h
  * @brief Interface abstraite du tampon de commandes : passes, états, dessins, calculs, copies et barrières.
@@ -35,7 +40,7 @@ namespace nkentseu {
 	 */
 	enum class NkCommandBufferType : uint32 {
 		NK_CommandBufferType_Graphics, // peut aussi faire compute et copy
-		NK_CommandBufferType_Compute,	 // compute + copy uniquement (queue dédiée)
+		NK_CommandBufferType_Compute,  // compute + copy uniquement (queue dédiée)
 		NK_CommandBufferType_Transfer, // copy uniquement (DMA engine)
 	};
 
@@ -331,8 +336,7 @@ namespace nkentseu {
 			 * @param firstInstance Première instance.
 			 * @note Les triangles comptés supposent des listes de triangles (sommets / 3).
 			 */
-			void Draw(uint32 vertexCount, uint32 instanceCount = 1, uint32 firstVertex = 0,
-					  uint32 firstInstance = 0) {
+			void Draw(uint32 vertexCount, uint32 instanceCount = 1, uint32 firstVertex = 0, uint32 firstInstance = 0) {
 				++mCbStats.drawCalls;
 				mCbStats.vertices += vertexCount * instanceCount;
 				mCbStats.triangles += (vertexCount / 3u) * instanceCount;
@@ -348,8 +352,8 @@ namespace nkentseu {
 			 * @param vertexOffset  Valeur ajoutée à chaque indice.
 			 * @param firstInstance Première instance.
 			 */
-			void DrawIndexed(uint32 indexCount, uint32 instanceCount = 1, uint32 firstIndex = 0,
-							 int32 vertexOffset = 0, uint32 firstInstance = 0) {
+			void DrawIndexed(uint32 indexCount, uint32 instanceCount = 1, uint32 firstIndex = 0, int32 vertexOffset = 0,
+							 uint32 firstInstance = 0) {
 				++mCbStats.drawCalls;
 				mCbStats.vertices += indexCount * instanceCount;
 				mCbStats.triangles += (indexCount / 3u) * instanceCount;
@@ -399,6 +403,7 @@ namespace nkentseu {
 					uint32 drawCalls = 0;
 					uint32 triangles = 0;
 					uint32 vertices = 0;
+
 					/**
 					 * @fn Reset
 					 * @brief Remet les trois compteurs à zéro.
@@ -407,6 +412,7 @@ namespace nkentseu {
 						drawCalls = triangles = vertices = 0;
 					}
 			};
+
 			/**
 			 * @fn Stats
 			 * @brief Donne les compteurs de dessin accumulés depuis le dernier ResetStats.
@@ -416,6 +422,7 @@ namespace nkentseu {
 			const NkCbStats &Stats() const {
 				return mCbStats;
 			}
+
 			/**
 			 * @fn ResetStats
 			 * @brief Remet les compteurs de dessin à zéro.
@@ -549,7 +556,8 @@ namespace nkentseu {
 			 * @param buf Tampon.
 			 */
 			void UAVBarrier(NkBufferHandle buf) {
-				NkBufferBarrier b{buf, NkResourceState::NK_ResourceState_Unordered_Access, NkResourceState::NK_ResourceState_Unordered_Access};
+				NkBufferBarrier b{buf, NkResourceState::NK_ResourceState_Unordered_Access,
+								  NkResourceState::NK_ResourceState_Unordered_Access};
 				Barrier(&b, 1, nullptr, 0);
 			}
 
@@ -644,8 +652,8 @@ namespace nkentseu {
 			 * @param value  Valeur répétée.
 			 * @param offset Décalage en octets.
 			 * @param size   Nombre d'octets (UINT64_MAX : jusqu'à la fin).
-			 * @note Vulkan, DirectX 11 et DirectX 12 l'implémentent ; sous OpenGL, Metal et le dorsal logiciel, le corps
-			 *       de base journalise un avertissement et n'écrit RIEN : un appelant qui a besoin de la garantie la
+			 * @note Vulkan, DirectX 11 et DirectX 12 l'implémentent ; sous OpenGL, Metal et le dorsal logiciel, le
+			 * corps de base journalise un avertissement et n'écrit RIEN : un appelant qui a besoin de la garantie la
 			 *       vérifie par relecture.
 			 */
 			virtual void ClearBuffer(NkBufferHandle buffer, uint32 value = 0, uint64 offset = 0,
@@ -679,17 +687,19 @@ namespace nkentseu {
 			virtual void DrawImpl(uint32 vertexCount, uint32 instanceCount, uint32 firstVertex,
 								  uint32 firstInstance) = 0;
 
-			virtual void DrawIndexedImpl(uint32 indexCount, uint32 instanceCount, uint32 firstIndex,
-										 int32 vertexOffset, uint32 firstInstance) = 0;
+			virtual void DrawIndexedImpl(uint32 indexCount, uint32 instanceCount, uint32 firstIndex, int32 vertexOffset,
+										 uint32 firstInstance) = 0;
 
 			virtual void DrawIndirectImpl(NkBufferHandle argsBuffer, uint64 offset, uint32 drawCount,
 										  uint32 stride) = 0;
 
-			virtual void DrawIndexedIndirectImpl(NkBufferHandle argsBuffer, uint64 offset,
-												 uint32 drawCount, uint32 stride) = 0;
+			virtual void DrawIndexedIndirectImpl(NkBufferHandle argsBuffer, uint64 offset, uint32 drawCount,
+												 uint32 stride) = 0;
 
 		private:
 			NkCbStats mCbStats;
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKICOMMANDBUFFER_H__

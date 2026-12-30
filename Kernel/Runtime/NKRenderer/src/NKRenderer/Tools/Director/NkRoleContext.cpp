@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKRenderer/Tools/Director/NkRoleContext.cpp — implémentation (voir .h)
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
@@ -186,7 +189,7 @@ namespace nkentseu {
 		// ── NkRoleContextSchema ──────────────────────────────────────────────────
 
 		static bool GetF32InRange(const NkArchive &a, const char *key, float32 lo, float32 hi, float32 &out,
-								   NkString &err) {
+								  NkString &err) {
 			float32 v = 0.f;
 			if (!a.GetFloat32(key, v)) {
 				err = NkString::Fmtf("champ numerique manquant/invalide : %s", key);

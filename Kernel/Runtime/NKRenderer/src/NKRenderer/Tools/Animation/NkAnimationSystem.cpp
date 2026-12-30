@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKRenderer/Tools/Animation/NkAnimationSystem.cpp — voir le .h
 // -----------------------------------------------------------------------------
@@ -115,8 +117,8 @@ namespace nkentseu {
 		}
 
 		void NkAnimationSystem::ApplyOnionSkin(NkMeshHandle mesh, NkMatInstHandle mat, const NkMat4f &baseWorld,
-											   const anim::NkAnimationPlayer &player, const int32 *offsets, uint32 ghostCount,
-											   NkVec4f pastCol, NkVec4f futureCol) {
+											   const anim::NkAnimationPlayer &player, const int32 *offsets,
+											   uint32 ghostCount, NkVec4f pastCol, NkVec4f futureCol) {
 			if (!mR3D || !player.GetClip())
 				return;
 			const anim::NkAnimationClip *clip = player.GetClip();

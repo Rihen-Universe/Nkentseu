@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSPHStoreGPU.cpp — DFSPH sur GPU (2026-09-05), voir le .h. Les formules sont celles de
 // NkSPHSolver.cpp (noyau cubique, alpha, kappa, Morris, XSPH, filets) : les cinq témoins
@@ -208,7 +210,6 @@ void main() {
     }
 }
 )NKSL";
-
 
 		// listes de voisines (une fois par sous-pas, 64 max, compte brut releve) -- les quatre passes de
 		// voisinage lisent la liste au lieu de retraverser 27 cellules (mesure du 05/09 : c'etait le cout)
@@ -813,9 +814,12 @@ void main() {
 				mX = device->CreateBuffer(bx);
 				NkVector<uint8> zeros;
 				uint32 zbytes = M * 32u;
-				if (mFpad * 8u > zbytes) zbytes = mFpad * 8u;
-				if (mGpad * 8u > zbytes) zbytes = mGpad * 8u;
-				if (mNumCells * 8u > zbytes) zbytes = mNumCells * 8u;
+				if (mFpad * 8u > zbytes)
+					zbytes = mFpad * 8u;
+				if (mGpad * 8u > zbytes)
+					zbytes = mGpad * 8u;
+				if (mNumCells * 8u > zbytes)
+					zbytes = mNumCells * 8u;
 				zeros.Resize(zbytes);
 				for (uint32 i = 0; i < zbytes; ++i)
 					zeros[i] = 0;
@@ -837,7 +841,8 @@ void main() {
 				mk(mCC, (uint64)mNumCells * 4u, "sph_cellcount");
 				mk(mCF, (uint64)mNumCells * 4u, "sph_cellfill");
 				{
-					// Le paquet lu par les voisines : (pos, kappa/rho) et (vel, m/rho) ; les fantomes une fois pour toutes.
+					// Le paquet lu par les voisines : (pos, kappa/rho) et (vel, m/rho) ; les fantomes une fois pour
+					// toutes.
 					NkVector<NkVec4f> pk;
 					pk.Resize((uint32)M * 2u);
 					const float32 mOverRho0 = pr.Mass() / pr.restDensity;
@@ -870,11 +875,13 @@ void main() {
 				mSortUbo = device->CreateBuffer(NkBufferDesc::Uniform(sizeof(SortParams)));
 				mFieldUbo = device->CreateBuffer(NkBufferDesc::Uniform(64));
 				{
-					NkVec4f fw[4] = {{0.f, 0.f, 0.f, 0.f}, {0.f, 0.f, 0.f, 0.f}, {0.f, 0.f, 0.f, 0.f}, {0.f, 0.f, 0.f, 0.f}};
+					NkVec4f fw[4] = {
+						{0.f, 0.f, 0.f, 0.f}, {0.f, 0.f, 0.f, 0.f}, {0.f, 0.f, 0.f, 0.f}, {0.f, 0.f, 0.f, 0.f}};
 					device->WriteBuffer(mFieldUbo, fw, 64);
 				}
 			}
-			NkBufferHandle *all[] = {&mX, &mV, &mKV, &mGKV, &mFSE, &mGSE, &mFL, &mT, &mRed, &mInstances, &mBirths, &mUbo, &mSortUbo, &mNB, &mFieldUbo, &mCC, &mCF, &mPK};
+			NkBufferHandle *all[] = {&mX,		  &mV,		&mKV,  &mGKV,	  &mFSE, &mGSE,		 &mFL, &mT,	 &mRed,
+									 &mInstances, &mBirths, &mUbo, &mSortUbo, &mNB,	 &mFieldUbo, &mCC, &mCF, &mPK};
 			for (NkBufferHandle *b : all)
 				if (!b->IsValid()) {
 					mFail = "un tampon de stockage n'a pas pu etre cree";
@@ -893,12 +900,12 @@ void main() {
 			ld.Add(17, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
 			ld.Add(18, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
 			mLayout = mDevice->CreateDescriptorSetLayout(ld);
-			static const char *names[K_COUNT] = {"sph_birth", "sph_count", "sph_fill", "sph_scatter", "sph_dens", "sph_kappa",
-												 "sph_correct", "sph_warm", "sph_storewarm", "sph_nonp", "sph_apply", "sph_reduce",
-												 "sph_integ", "sph_stats", "sph_neigh"};
-			static const char *bodies[K_COUNT] = {kBirthBody, kCountBody, kFillBody, kScatterBody, kDensBody, kKappaBody,
-												  kCorrectBody, kWarmBody, kStoreWarmBody, kNonPBody, kApplyBody, kReduceBody,
-												  kIntegBody, kStatsBody, kNeighBody};
+			static const char *names[K_COUNT] = {"sph_birth", "sph_count",	 "sph_fill",  "sph_scatter",   "sph_dens",
+												 "sph_kappa", "sph_correct", "sph_warm",  "sph_storewarm", "sph_nonp",
+												 "sph_apply", "sph_reduce",	 "sph_integ", "sph_stats",	   "sph_neigh"};
+			static const char *bodies[K_COUNT] = {kBirthBody, kCountBody,	kFillBody,	kScatterBody,	kDensBody,
+												  kKappaBody, kCorrectBody, kWarmBody,	kStoreWarmBody, kNonPBody,
+												  kApplyBody, kReduceBody,	kIntegBody, kStatsBody,		kNeighBody};
 			for (int k = 0; k < K_COUNT; ++k)
 				if (!CompileKernel(k, names[k], bodies[k]))
 					return false;
@@ -907,7 +914,8 @@ void main() {
 				mFail = "AllocateDescriptorSet refuse";
 				return false;
 			}
-			NkBufferHandle *ssbo[12] = {&mX, &mV, &mKV, &mGKV, &mFSE, &mGSE, &mFL, &mT, &mRed, &mInstances, &mInstances, &mBirths};
+			NkBufferHandle *ssbo[12] = {&mX,  &mV, &mKV,  &mGKV,	   &mFSE,		&mGSE,
+										&mFL, &mT, &mRed, &mInstances, &mInstances, &mBirths};
 			for (uint32 b = 0; b < 12u; ++b) {
 				NkDescriptorWrite w{};
 				w.set = mSet;
@@ -953,11 +961,15 @@ void main() {
 			mOwner->mStats = NkSPHStats{};
 			mOwner->mStats.boundary = mBoundary;
 			if (const char *pf = std::getenv("NK_SPH_PROFILE"); pf && pf[0] == '1') {
-				mProfile = device->GetCaps().timestampQueries || device->GetApi() == NkGraphicsApi::NK_GraphicsApi_OpenGL;
-				std::fprintf(stderr, "[NkSPHStoreGPU] profil par passe : %s\n", mProfile ? "chronos GPU armes (un par sorte de noyau)" : "REFUSE : pas de chrono GPU sur ce device (Vulkan n'en a pas) -- dit");
+				mProfile =
+					device->GetCaps().timestampQueries || device->GetApi() == NkGraphicsApi::NK_GraphicsApi_OpenGL;
+				std::fprintf(stderr, "[NkSPHStoreGPU] profil par passe : %s\n",
+							 mProfile ? "chronos GPU armes (un par sorte de noyau)"
+									  : "REFUSE : pas de chrono GPU sur ce device (Vulkan n'en a pas) -- dit");
 			}
 			std::fprintf(stderr,
-						 "[NkSPHStoreGPU] pret : %u emplacements, %u fantomes, grille %u x %u x %u (%u cellules), tri sur %u / %u\n",
+						 "[NkSPHStoreGPU] pret : %u emplacements, %u fantomes, grille %u x %u x %u (%u cellules), tri "
+						 "sur %u / %u\n",
 						 mCapacity, mBoundary, nx, ny, nz, mNumCells, mFpad, mGpad);
 			return true;
 		}
@@ -968,7 +980,8 @@ void main() {
 					device->DestroyCommandBuffer(mCmd);
 				if (mSet.IsValid())
 					device->FreeDescriptorSet(mSet);
-				NkBufferHandle *all[] = {&mX, &mV, &mKV, &mGKV, &mFSE, &mGSE, &mFL, &mT, &mRed, &mInstances, &mBirths, &mUbo, &mSortUbo, &mNB, &mFieldUbo, &mCC, &mCF, &mPK};
+				NkBufferHandle *all[] = {&mX,		  &mV,		&mKV,  &mGKV,	  &mFSE, &mGSE,		 &mFL, &mT,	 &mRed,
+										 &mInstances, &mBirths, &mUbo, &mSortUbo, &mNB,	 &mFieldUbo, &mCC, &mCF, &mPK};
 				for (NkBufferHandle *b : all)
 					if (b->IsValid()) {
 						device->DestroyBuffer(*b);
@@ -1179,23 +1192,34 @@ void main() {
 				if (r[12] <= 0.f)
 					continue;
 				sumRho += r[0];
-				if (r[1] < minRho) minRho = r[1];
-				if (r[2] > maxRho) maxRho = r[2];
-				if (r[3] > vmax) vmax = r[3];
-				if (r[4] > xmax) xmax = r[4];
-				if (r[5] > ymax) ymax = r[5];
-				if (r[6] < ymin) ymin = r[6];
-				if (r[7] > xdense) xdense = r[7];
+				if (r[1] < minRho)
+					minRho = r[1];
+				if (r[2] > maxRho)
+					maxRho = r[2];
+				if (r[3] > vmax)
+					vmax = r[3];
+				if (r[4] > xmax)
+					xmax = r[4];
+				if (r[5] > ymax)
+					ymax = r[5];
+				if (r[6] < ymin)
+					ymin = r[6];
+				if (r[7] > xdense)
+					xdense = r[7];
 				floorSum += r[8];
 				floorN += r[9];
 				clumped += r[10];
 				clamped += r[11];
 				cnt += r[12];
-				if (r[13] > nmax) nmax = r[13];
+				if (r[13] > nmax)
+					nmax = r[13];
 			}
 			if (nmax > 64.f && !mNeighOverflowSaid) {
 				mNeighOverflowSaid = true;
-				std::fprintf(stderr, "[NkSPHStoreGPU] ATTENTION : %g voisines pour une particule, la liste en garde 64 -- densite fausse la\n", nmax);
+				std::fprintf(stderr,
+							 "[NkSPHStoreGPU] ATTENTION : %g voisines pour une particule, la liste en garde 64 -- "
+							 "densite fausse la\n",
+							 nmax);
 			}
 			mNeighMax = nmax;
 			NkSPHStats &s = mOwner->mStats;
@@ -1234,7 +1258,8 @@ void main() {
 			mTime += dt;
 			{
 				NkVec4f fw[4];
-				NkPackForceField(desc.field, mTime, pr.Mass(), fw[0], fw[1], fw[2], fw[3]); // le SPH divise par SA masse calibree
+				NkPackForceField(desc.field, mTime, pr.Mass(), fw[0], fw[1], fw[2],
+								 fw[3]); // le SPH divise par SA masse calibree
 				mDevice->WriteBuffer(mFieldUbo, fw, 64);
 			}
 			// horloge des vies : les mortes rendent leur emplacement et sont dites au GPU
@@ -1301,7 +1326,8 @@ void main() {
 			for (uint32 s = 0; s < sub; ++s)
 				StepOnce(dts);
 			{
-				NkBufferBarrier b{mInstances, NkResourceState::NK_ResourceState_Unordered_Access, NkResourceState::NK_ResourceState_Vertex_Buffer};
+				NkBufferBarrier b{mInstances, NkResourceState::NK_ResourceState_Unordered_Access,
+								  NkResourceState::NK_ResourceState_Vertex_Buffer};
 				mCmd->Barrier(&b, 1, nullptr, 0);
 			}
 			const float32 ms = (float32)((::nkentseu::NkChrono::Now().nanoseconds - t0) / 1.0e6);

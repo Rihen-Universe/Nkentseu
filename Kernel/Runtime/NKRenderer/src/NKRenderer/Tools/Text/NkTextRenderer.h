@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKTEXTRENDERER_H__
+#define __NKENTSEU_NKRENDERER_NKTEXTRENDERER_H__
 /**
  * @file NkTextRenderer.h
  * @brief Le pont entre NKRenderer et les bibliothèques de texte (NKFont par défaut, d'autres par rappel).
@@ -146,3 +151,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKTEXTRENDERER_H__

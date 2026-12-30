@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkWaylandEventSystem.h
  * @brief Données Wayland du système d'événements (NkEventSystem).
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKWAYLANDEVENTSYSTEM_H__
+#define __NKENTSEU_NKWINDOW_NKWAYLANDEVENTSYSTEM_H__
 // =============================================================================
 // NkWaylandEventSystem.h - Wayland platform data for NkEventSystem
 // =============================================================================
@@ -37,3 +42,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_LINUX && NKENTSEU_WINDOWING_WAYLAND
+
+#endif // __NKENTSEU_NKWINDOW_NKWAYLANDEVENTSYSTEM_H__

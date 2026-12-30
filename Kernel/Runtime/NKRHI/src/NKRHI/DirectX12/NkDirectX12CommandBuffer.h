@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKDIRECTX12COMMANDBUFFER_H__
+#define __NKENTSEU_NKRHI_NKDIRECTX12COMMANDBUFFER_H__
 // =============================================================================
 // NkDirectX12CommandBuffer.h — ID3D12GraphicsCommandList wrapper
 // =============================================================================
@@ -100,9 +105,9 @@ namespace nkentseu {
 			void DispatchIndirect(NkBufferHandle buf, uint64 off) override;
 
 			void CopyBuffer(NkBufferHandle s, NkBufferHandle d, const NkBufferCopyRegion &r) override;
-			// (02/12/2026, trr25) un VRAI remplissage sur DX12 (ClearUnorderedAccessViewUint sur une vue RAW de la plage,
-			// puis une barriere UAV) ; un refus (tampon introuvable, sans UAV, plage non multiple de 4, plus de place pour
-			// les descripteurs) est ecrit dans le journal et rien n'est efface : jamais un succes menteur.
+			// (02/12/2026) un VRAI remplissage sur DX12 (ClearUnorderedAccessViewUint sur une vue RAW de la
+			// plage, puis une barriere UAV) ; un refus (tampon introuvable, sans UAV, plage non multiple de 4, plus de
+			// place pour les descripteurs) est ecrit dans le journal et rien n'est efface : jamais un succes menteur.
 			void ClearBuffer(NkBufferHandle buffer, uint32 value, uint64 offset, uint64 size) override;
 			void CopyBufferToTexture(NkBufferHandle s, NkTextureHandle d, const NkBufferTextureCopyRegion &r) override;
 			void CopyTextureToBuffer(NkTextureHandle s, NkBufferHandle d, const NkBufferTextureCopyRegion &r) override;
@@ -117,7 +122,8 @@ namespace nkentseu {
 			void BeginDebugGroup(const char *name, float r, float g, float b) override;
 			void EndDebugGroup() override;
 			void InsertDebugLabel(const char *name) override;
-			void WriteTimestamp(uint32 idx) override; ///< (15/12/2026, A3) le chrono GPU (NkDirectX12Device::Dx12ChronoEcrire)
+			void WriteTimestamp(
+				uint32 idx) override; ///< (15/12/2026, A3) le chrono GPU (NkDirectX12Device::Dx12ChronoEcrire)
 
 		private:
 			// (15/12/2026, A3) les requetes d'horodatage ecrites par CE tampon, resolues a sa fermeture (End)
@@ -133,7 +139,7 @@ namespace nkentseu {
 			// création du pipeline a échoué, on saute PushConstants/BindDescriptorSet/Draw pour
 			// éviter SetRoot*/Draw sur une command list sans root sig (SIGSEGV driver).
 			bool mRootSigBound = false;
-			// (02/12/2026, trr23) la passe refusee (une cible detruite encore liee) : ses traces sont sautes
+			// (02/12/2026) la passe refusee (une cible detruite encore liee) : ses traces sont sautes
 			bool mPassRejected = false;
 			uint64 mActiveColorTexIds[8]{};
 			uint32 mActiveColorCount = 0;
@@ -156,9 +162,9 @@ namespace nkentseu {
 			// depuis le dernier BeginRenderPass ; à chaque bind on ré-émet l'INTÉGRALITÉ de l'état
 			// fusionné dans un bloc de ring frais → le set 0 survit aux re-binds du set 1.
 			static constexpr uint32 kMergedCbv = 32;  // NUM_CBV (b0..b31, inclut MPC_UBO @ b25)
-			static constexpr uint32 kMergedSrv = 40;  // NUM_SRV (trr19 : 32 -> 40)
+			static constexpr uint32 kMergedSrv = 40;  // NUM_SRV (32 -> 40)
 			static constexpr uint32 kMergedUav = 8;	  // NUM_UAV
-			static constexpr uint32 kMergedSamp = 40; // NUM_SAMP (trr19 : 32 -> 40)
+			static constexpr uint32 kMergedSamp = 40; // NUM_SAMP (32 -> 40)
 			uint32 mMergedCbv[kMergedCbv]{};
 			uint32 mMergedSrv[kMergedSrv]{};
 			uint32 mMergedUav[kMergedUav]{};
@@ -179,3 +185,5 @@ namespace nkentseu {
 
 } // namespace nkentseu
 #endif // NK_RHI_DX12_ENABLED
+
+#endif // __NKENTSEU_NKRHI_NKDIRECTX12COMMANDBUFFER_H__

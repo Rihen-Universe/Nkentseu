@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NkUIAnimation.h
 // @Brief   Système d'animations — easing, transitions, keyframes.
@@ -28,6 +31,9 @@
 // -----------------------------------------------------------------------------
 
 #pragma once
+
+#ifndef __NKENTSEU_NKUI_NKUIANIMATION_H__
+#define __NKENTSEU_NKUI_NKUIANIMATION_H__
 
 /*
  * NKUI_MAINTENANCE_GUIDE
@@ -227,16 +233,16 @@ namespace nkentseu {
 		 *        fois, en boucle ou en va-et-vient ; value porte la valeur courante.
 		 */
 		struct NkUITween {
-				NkUIID id = 0;					   // Identifiant de l'animation
-				float32 start = 0.f;			   // Valeur initiale
-				float32 end = 1.f;				   // Valeur cible
-				float32 duration = 0.2f;		   // Durée totale (secondes)
-				float32 elapsed = 0.f;			   // Temps écoulé
+				NkUIID id = 0;							// Identifiant de l'animation
+				float32 start = 0.f;					// Valeur initiale
+				float32 end = 1.f;						// Valeur cible
+				float32 duration = 0.2f;				// Durée totale (secondes)
+				float32 elapsed = 0.f;					// Temps écoulé
 				NkEase ease = NkEase::NK_Ease_Out_Quad; // Fonction d'interpolation
-				bool looping = false;			   // Boucle infinie ?
-				bool pingPong = false;			   // Va-et-vient ?
-				bool active = false;			   // Animation active ?
-				float32 value = 0.f;			   // Valeur courante calculée
+				bool looping = false;					// Boucle infinie ?
+				bool pingPong = false;					// Va-et-vient ?
+				bool active = false;					// Animation active ?
+				float32 value = 0.f;					// Valeur courante calculée
 
 				// Met à jour l'animation avec le temps delta
 				/**
@@ -314,8 +320,9 @@ namespace nkentseu {
 				 * @param pingPong Vrai pour un aller-retour.
 				 * @return from ; si les MAX_TWEENS animations sont prises, to (rien n'est lancé).
 				 */
-				float32 Play(NkUIID id, float32 from, float32 to, float32 duration, NkEase ease = NkEase::NK_Ease_Out_Quad,
-							 bool loop = false, bool pingPong = false) noexcept {
+				float32 Play(NkUIID id, float32 from, float32 to, float32 duration,
+							 NkEase ease = NkEase::NK_Ease_Out_Quad, bool loop = false,
+							 bool pingPong = false) noexcept {
 					NkUITween *t = Find(id);
 					if (!t) {
 						if (numTweens >= MAX_TWEENS)
@@ -519,3 +526,5 @@ namespace nkentseu {
 
 	} // namespace nkui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKUI_NKUIANIMATION_H__

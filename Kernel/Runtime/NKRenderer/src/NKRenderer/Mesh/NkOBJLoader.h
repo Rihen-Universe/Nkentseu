@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKOBJLOADER_H__
+#define __NKENTSEU_NKRENDERER_NKOBJLOADER_H__
 /**
  * @file NkOBJLoader.h
  * @brief Le chargeur Wavefront OBJ (avec .mtl) écrit sans la bibliothèque standard.
@@ -24,7 +30,7 @@
 // Sortie : NkGLTFMeshData (format CPU commun). Champs skinning/nodes vides.
 // V flippe (1-v) : OBJ a une origine UV bas-gauche, nos textures haut-gauche.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKContainers/String/NkString.h"
@@ -43,3 +49,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKOBJLOADER_H__

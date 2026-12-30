@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltRate.cpp — bits<->pulses (cœur allocation CELT).
 // Coût = log2(V(N,K)) en 1/8 de bit, calculé en VIRGULE FIXE BIT-EXACT (algorithme
@@ -64,10 +66,8 @@ namespace nkentseu {
 
 		bool NkCeltRate::FitsIn32(int32 n, int32 k) {
 			// Tables du format (RFC 6716) : V(N,K) tient-il dans un uint32 ?
-			static const int32 maxN[15] = {32767, 32767, 32767, 1476, 283, 109, 60, 40,
-										   29,    24,    20,    18,   16,  14,  13};
-			static const int32 maxK[15] = {32767, 32767, 32767, 32767, 1172, 238, 95, 53,
-										   36,    27,    22,    18,    16,   15,  13};
+			static const int32 maxN[15] = {32767, 32767, 32767, 1476, 283, 109, 60, 40, 29, 24, 20, 18, 16, 14, 13};
+			static const int32 maxK[15] = {32767, 32767, 32767, 32767, 1172, 238, 95, 53, 36, 27, 22, 18, 16, 15, 13};
 			if (n >= 14) {
 				if (k >= 14)
 					return false;
@@ -195,9 +195,8 @@ namespace nkentseu {
 
 			// 4) Cache (structure index get_pulses) : get_pulses, fits_in32, monotonie pulses2bits.
 			{
-				if (NkCeltRate::GetPulses(7) != 7 || NkCeltRate::GetPulses(8) != 8 ||
-					NkCeltRate::GetPulses(9) != 9 || NkCeltRate::GetPulses(16) != 16 ||
-					NkCeltRate::GetPulses(24) != 32)
+				if (NkCeltRate::GetPulses(7) != 7 || NkCeltRate::GetPulses(8) != 8 || NkCeltRate::GetPulses(9) != 9 ||
+					NkCeltRate::GetPulses(16) != 16 || NkCeltRate::GetPulses(24) != 32)
 					ok = false;
 				if (!NkCeltRate::FitsIn32(1476, 3) || NkCeltRate::FitsIn32(1477, 3) || !NkCeltRate::FitsIn32(2, 1))
 					ok = false;

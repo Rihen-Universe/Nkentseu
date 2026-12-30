@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkCreatureVolumes.h — les MUSCLES posés sur la peau G2a (série G, G3, pas M1)
 // =============================================================================
@@ -31,6 +33,9 @@
 // =============================================================================
 
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKCREATUREVOLUMES_H__
+#define __NKENTSEU_NKRENDERER_NKCREATUREVOLUMES_H__
 /**
  * @file NkCreatureVolumes.h
  * @brief Les muscles posés sur la peau d'une créature : des volumes fondus sur lesquels la peau se pose.
@@ -125,3 +130,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKCREATUREVOLUMES_H__

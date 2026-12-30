@@ -1,9 +1,11 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Kernel\Runtime\NKRenderer\src\NKRenderer\Mesh\NkCreatureScene.cpp
 // DESCRIPTION: Implementation du lecteur `.nkscene` v2 (voir NkCreatureScene.h).
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE: 2026-09-29
 // VERSION: 0.1.0
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 //
 // ⚠️ AUCUN NOMBRE N'EST LU PAR LA LOCALE (`atof` rend 0,5 en fr-FR pour « 0.5 » ou
@@ -213,7 +215,8 @@ namespace nkentseu {
 				const NkVec3f ap = Unitaire(parent.direction);
 				const NkVec3f ac = Unitaire(axeEnfant);
 				const NkVec3f rp = parent.reference;
-				NkVec3f e1 = Unitaire(V3(rp.x - ap.x * Scal(rp, ap), rp.y - ap.y * Scal(rp, ap), rp.z - ap.z * Scal(rp, ap)));
+				NkVec3f e1 =
+					Unitaire(V3(rp.x - ap.x * Scal(rp, ap), rp.y - ap.y * Scal(rp, ap), rp.z - ap.z * Scal(rp, ap)));
 				const NkVec3f k = Vect(ap, ac);
 				const float32 s = std::sqrt(Scal(k, k));
 				const float32 c = Scal(ap, ac);
@@ -275,8 +278,8 @@ namespace nkentseu {
 			}
 
 			bool AddBone(NkSceneState &e, const char *name, int32 parent, const NkVec3f &position, const NkVec3f &dir,
-						   float32 length, float32 r0, float32 r1, bool isReference, const NkVec3f &reference,
-						   uint32 line, char *pourquoi, uint32 cap) {
+						 float32 length, float32 r0, float32 r1, bool isReference, const NkVec3f &reference,
+						 uint32 line, char *pourquoi, uint32 cap) {
 				NkR32Bone o;
 				Copy(o.name, name, NK_R32_NAME_MAX);
 				o.root = position;
@@ -330,7 +333,7 @@ namespace nkentseu {
 			// `os NOM ...` a partir du jeton `i` (qui vaut « os »). Rend l'indice du
 			// jeton suivant la definition (plusieurs os par ligne dans un membre).
 			bool ReadBone(NkSceneState &e, const NkSceneLine &l, uint32 &i, bool inLimb, uint32 line, char *pourquoi,
-						uint32 cap) {
+						  uint32 cap) {
 				++i;
 				if (i >= l.n) {
 					Dire(pourquoi, cap, "ligne %u : nom d'os attendu apres `os`", line);
@@ -389,7 +392,8 @@ namespace nkentseu {
 							i += 1u;
 						}
 					} else {
-						Dire(pourquoi, cap, "ligne %u : mot inconnu `%s` dans la definition de l'os `%s`", line, m, name);
+						Dire(pourquoi, cap, "ligne %u : mot inconnu `%s` dans la definition de l'os `%s`", line, m,
+							 name);
 						return false;
 					}
 				}
@@ -411,8 +415,8 @@ namespace nkentseu {
 				if (r1 < 0.f) {
 					r1 = r0;
 				}
-				if (!AddBone(e, name, isRoot ? -1 : parent, position, dir, length, r0, r1, isRef, ref, line,
-							   pourquoi, cap)) {
+				if (!AddBone(e, name, isRoot ? -1 : parent, position, dir, length, r0, r1, isRef, ref, line, pourquoi,
+							 cap)) {
 					return false;
 				}
 				if (inLimb) {
@@ -481,7 +485,8 @@ namespace nkentseu {
 					return false;
 				}
 				if (!isRoot && parent < 0) {
-					Dire(pourquoi, cap, "ligne %u : la chaine `%s` doit etre `racine` ou `depuis` un os", line, ch.name);
+					Dire(pourquoi, cap, "ligne %u : la chaine `%s` doit etre `racine` ou `depuis` un os", line,
+						 ch.name);
 					return false;
 				}
 				if (!isDir && parent >= 0) {
@@ -499,7 +504,7 @@ namespace nkentseu {
 					const float32 ra = radius * (1.f + (effilement - 1.f) * (float32)(k - 1u) / (float32)segments);
 					const float32 rb = radius * (1.f + (effilement - 1.f) * (float32)k / (float32)segments);
 					if (!AddBone(e, name, precedent, position, dk, length / (float32)segments, ra, rb, false,
-								   V3(0.f, 0.f, 1.f), line, pourquoi, cap)) {
+								 V3(0.f, 0.f, 1.f), line, pourquoi, cap)) {
 						return false;
 					}
 					precedent = e.doc->Find(name);
@@ -510,9 +515,10 @@ namespace nkentseu {
 			}
 
 			bool ReadProfile(NkSceneState &e, const NkSceneLine &l, uint32 line, char *pourquoi, uint32 cap,
-							char *avert, uint32 capAvert) {
+							 char *avert, uint32 capAvert) {
 				if (l.n < 3u) {
-					Dire(pourquoi, cap, "ligne %u : `profil MOTIF section ...` ou `profil MOTIF clefs ...` attendu", line);
+					Dire(pourquoi, cap, "ligne %u : `profil MOTIF section ...` ou `profil MOTIF clefs ...` attendu",
+						 line);
 					return false;
 				}
 				NkSceneProfile p;
@@ -542,8 +548,9 @@ namespace nkentseu {
 						}
 					}
 					if (!(p.width > 0.f) || !(p.height > 0.f) || !(p.exposant >= 1.f)) {
-						Dire(pourquoi, cap, "ligne %u : la section de `%s` demande largeur, hauteur > 0 et exposant >= 1",
-							 line, p.pattern);
+						Dire(pourquoi, cap,
+							 "ligne %u : la section de `%s` demande largeur, hauteur > 0 et exposant >= 1", line,
+							 p.pattern);
 						return false;
 					}
 				} else if (Equal(l.jetons[i], "clefs")) {
@@ -559,12 +566,13 @@ namespace nkentseu {
 						const bool lu = Real(q, c.s, &f) && *f == ':' && Real(f + 1, c.width, &f) && *f == 'x' &&
 										Real(f + 1, c.height, &f) && *f == 0;
 						if (!lu || c.s < 0.f || c.s > 1.f || !(c.width > 0.f) || !(c.height > 0.f)) {
-							Dire(pourquoi, cap, "ligne %u : clef `%s` : forme attendue `s:LARGEURxHAUTEUR`, s dans [0, 1]",
-								 line, q);
+							Dire(pourquoi, cap,
+								 "ligne %u : clef `%s` : forme attendue `s:LARGEURxHAUTEUR`, s dans [0, 1]", line, q);
 							return false;
 						}
 						if (!p.clefs.Empty() && c.s <= p.clefs[(uint32)p.clefs.Size() - 1u].s) {
-							Dire(pourquoi, cap, "ligne %u : les clefs de `%s` doivent etre en s CROISSANT", line, p.pattern);
+							Dire(pourquoi, cap, "ligne %u : les clefs de `%s` doivent etre en s CROISSANT", line,
+								 p.pattern);
 							return false;
 						}
 						p.clefs.PushBack(c);
@@ -578,8 +586,8 @@ namespace nkentseu {
 					Dire(pourquoi, cap, "ligne %u : profil `membrane` (aile, nageoire) : G2c", line);
 					return false;
 				} else {
-					Dire(pourquoi, cap, "ligne %u : profil `%s` : `section` ou `clefs` attendu, `%s` trouve", line, p.pattern,
-						 l.jetons[i]);
+					Dire(pourquoi, cap, "ligne %u : profil `%s` : `section` ou `clefs` attendu, `%s` trouve", line,
+						 p.pattern, l.jetons[i]);
 					return false;
 				}
 				e.profils.PushBack(p);
@@ -763,13 +771,13 @@ namespace nkentseu {
 			bool Refuse(const char *word, uint32 line, char *pourquoi, uint32 cap) {
 				for (uint32 k = 0u; k < (uint32)(sizeof(NK_SCENE_REFUSAL) / sizeof(NK_SCENE_REFUSAL[0])); ++k) {
 					if (Equal(word, NK_SCENE_REFUSAL[k].word)) {
-						Dire(pourquoi, cap, "ligne %u : `%s` n'est pas lu en G1 -- %s", line, word, NK_SCENE_REFUSAL[k].palier);
+						Dire(pourquoi, cap, "ligne %u : `%s` n'est pas lu en G1 -- %s", line, word,
+							 NK_SCENE_REFUSAL[k].palier);
 						return true;
 					}
 				}
 				return false;
 			}
-
 
 			// ========================================
 			// (23/12, lot 2) LA SECTION `volumes` : les muscles (G3)
@@ -842,7 +850,8 @@ namespace nkentseu {
 						miroir = true;
 						i += 1u;
 					} else {
-						Dire(pourquoi, cap, "ligne %u : volume `%s` : mot inconnu ou valeur illisible `%s`", line, v.name, m);
+						Dire(pourquoi, cap, "ligne %u : volume `%s` : mot inconnu ou valeur illisible `%s`", line,
+							 v.name, m);
 						return false;
 					}
 				}
@@ -856,8 +865,9 @@ namespace nkentseu {
 				}
 				char osMiroir[NK_R32_NAME_MAX];
 				if (miroir && !MirrorName(v.os, osMiroir, sizeof(osMiroir))) {
-					Dire(pourquoi, cap, "ligne %u : volume `%s` : `miroir` demande un os en `_g` (`%s` n'en est pas un)", line,
-						 v.name, v.os);
+					Dire(pourquoi, cap,
+						 "ligne %u : volume `%s` : `miroir` demande un os en `_g` (`%s` n'en est pas un)", line, v.name,
+						 v.os);
 					return false;
 				}
 				return true;
@@ -877,7 +887,7 @@ namespace nkentseu {
 				}
 			}
 
-		}  // namespace
+		} // namespace
 
 		// ============================================================
 		// IMPLEMENTATIONS
@@ -886,7 +896,7 @@ namespace nkentseu {
 		// (23/12, lot 2) Le corps de l'ancienne NkCreatureReadScene, deplace ici pour
 		// servir les deux entrees : `volumes` nul = l'ancienne lecture (section refusee).
 		static bool ReadSceneInternal(const char *text, NkR32Document &doc, NkVector<NkCreatureVolume> *volumes,
-									 char *pourquoi, uint32 cap, char *avertissements, uint32 capAvertissements) {
+									  char *pourquoi, uint32 cap, char *avertissements, uint32 capAvertissements) {
 			doc = NkR32Document{};
 			NkVector<NkCreatureVolume> lus;
 			NkVector<uint8> miroirs;
@@ -916,7 +926,7 @@ namespace nkentseu {
 				NK_SceneSection_Header = 0,
 				NK_SceneSection_Squelette,
 				NK_SceneSection_Shape,
-				NK_SceneSection_Volumes  ///< (lot 2) lue seulement par l'entree avec volumes
+				NK_SceneSection_Volumes ///< (lot 2) lue seulement par l'entree avec volumes
 			};
 			NkSceneSection section = NkSceneSection::NK_SceneSection_Header;
 			bool isVersion = false;
@@ -961,8 +971,8 @@ namespace nkentseu {
 					}
 					for (uint32 i = 2u; i + 1u < l.n; i += 2u) {
 						if (Equal(l.jetons[i], "style")) {
-							Avertir(avertissements, capAvertissements, "ligne %u : `style %s` ignore (prereglages : G3)",
-									line, l.jetons[i + 1u]);
+							Avertir(avertissements, capAvertissements,
+									"ligne %u : `style %s` ignore (prereglages : G3)", line, l.jetons[i + 1u]);
 						} else if (Equal(l.jetons[i], "symetrie")) {
 							if (!Equal(l.jetons[i + 1u], "X")) {
 								Dire(pourquoi, cap, "ligne %u : symetrie `%s` : seule la symetrie X est lue", line,
@@ -1042,7 +1052,8 @@ namespace nkentseu {
 					e.isMember = true;
 					e.retraitMembre = l.retrait;
 				} else if (section == NkSceneSection::NK_SceneSection_Squelette && Equal(m, "miroir")) {
-					if (l.n != 4u || !Equal(l.jetons[1], "*_g") || !Equal(l.jetons[2], "->") || !Equal(l.jetons[3], "*_d")) {
+					if (l.n != 4u || !Equal(l.jetons[1], "*_g") || !Equal(l.jetons[2], "->") ||
+						!Equal(l.jetons[3], "*_d")) {
 						Dire(pourquoi, cap, "ligne %u : seule la regle `miroir *_g -> *_d` est lue", line);
 						return false;
 					}
@@ -1062,7 +1073,8 @@ namespace nkentseu {
 							continue;
 						}
 						if (i + 1u >= l.n || !Entier(l.jetons[i + 1u], v)) {
-							Dire(pourquoi, cap, "ligne %u : `resolution anneaux M boucles_articulation K` attendu", line);
+							Dire(pourquoi, cap, "ligne %u : `resolution anneaux M boucles_articulation K` attendu",
+								 line);
 							return false;
 						}
 						if (Equal(l.jetons[i], "anneaux")) {
@@ -1100,8 +1112,8 @@ namespace nkentseu {
 				volumes->Clear();
 				for (uint32 i = 0u; i < (uint32)lus.Size(); ++i) {
 					if (doc.Find(lus[i].os) < 0) {
-						Dire(pourquoi, cap, "ligne %u : volume `%s` : l'os `%s` n'existe pas", volumeLines[i], lus[i].name,
-							 lus[i].os);
+						Dire(pourquoi, cap, "ligne %u : volume `%s` : l'os `%s` n'existe pas", volumeLines[i],
+							 lus[i].name, lus[i].os);
 						return false;
 					}
 					volumes->PushBack(lus[i]);
@@ -1110,8 +1122,8 @@ namespace nkentseu {
 						MirrorVolumeName(lus[i].name, d.name, sizeof(d.name));
 						MirrorName(lus[i].os, d.os, sizeof(d.os));
 						if (doc.Find(d.os) < 0) {
-							Dire(pourquoi, cap, "ligne %u : volume `%s` : l'os miroir `%s` n'existe pas", volumeLines[i],
-								 lus[i].name, d.os);
+							Dire(pourquoi, cap, "ligne %u : volume `%s` : l'os miroir `%s` n'existe pas",
+								 volumeLines[i], lus[i].name, d.os);
 							return false;
 						}
 						volumes->PushBack(d);
@@ -1139,11 +1151,12 @@ namespace nkentseu {
 			return ReadSceneInternal(text, doc, &volumes, pourquoi, cap, avertissements, capAvertissements);
 		}
 
-	}  // namespace renderer
-}  // namespace nkentseu
+	} // namespace renderer
+} // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // Proprietary License - Free to use and modify
 //
 // Creation Date: 2026-09-29

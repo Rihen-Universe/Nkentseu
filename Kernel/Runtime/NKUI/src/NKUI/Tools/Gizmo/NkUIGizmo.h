@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKUI_NKUIGIZMO_H__
+#define __NKENTSEU_NKUI_NKUIGIZMO_H__
 
 /**
  * @file    NkUIGizmo.h
@@ -84,11 +89,11 @@ namespace nkentseu {
 		/** @brief Code de l'axe actif : Z seul. */
 		static constexpr uint8 NKGIZMO_AX_Z = 4u;
 		/** @brief Code de l'axe actif : le plan XY. */
-		static constexpr uint8 NKGIZMO_AX_XY = 3u;	  // plan XY
+		static constexpr uint8 NKGIZMO_AX_XY = 3u; // plan XY
 		/** @brief Code de l'axe actif : le plan XZ. */
-		static constexpr uint8 NKGIZMO_AX_XZ = 5u;	  // plan XZ
+		static constexpr uint8 NKGIZMO_AX_XZ = 5u; // plan XZ
 		/** @brief Code de l'axe actif : le plan YZ. */
-		static constexpr uint8 NKGIZMO_AX_YZ = 6u;	  // plan YZ
+		static constexpr uint8 NKGIZMO_AX_YZ = 6u; // plan YZ
 		/** @brief Code de l'axe actif : toutes les directions (échelle uniforme ou déplacement libre). */
 		static constexpr uint8 NKGIZMO_AX_UNI = 255u; // scale uniforme / translate libre
 
@@ -347,3 +352,5 @@ namespace nkentseu {
 
 	} // namespace nkui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKUI_NKUIGIZMO_H__

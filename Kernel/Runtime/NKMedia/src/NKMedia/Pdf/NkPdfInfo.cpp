@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // NkPdfInfo.cpp — metadonnees du document (/Info) et langue (/Lang).
 //
@@ -21,17 +23,20 @@ namespace nkentseu {
 			//     donc on ne duplique aucune donnee.
 			// Les deux plages sont dans l'ordre exact de la table de la
 			// specification, qui est alphabetique par nom de glyphe.
-			static const char *const kPdfDoc18[8] = {"breve",	   "caron",	 "circumflex", "dotaccent",
+			static const char *const kPdfDoc18[8] = {"breve",		 "caron",  "circumflex", "dotaccent",
 													 "hungarumlaut", "ogonek", "ring",		 "tilde"};
 
-			static const char *const kPdfDoc80[32] = {
-				"bullet",		 "dagger",		  "daggerdbl",	  "ellipsis",	   "emdash",
-				"endash",		 "florin",		  "fraction",	  "guilsinglleft", "guilsinglright",
-				"minus",		 "perthousand",	  "quotedblbase", "quotedblleft",  "quotedblright",
-				"quoteleft",	 "quoteright",	  "quotesinglbase", "trademark",   "fi",
-				"fl",			 "Lslash",		  "OE",			  "Scaron",		   "Ydieresis",
-				"Zcaron",		 "dotlessi",	  "lslash",		  "oe",			   "scaron",
-				"zcaron",		 nullptr /*0x9F non defini*/};
+			static const char *const kPdfDoc80[32] = {"bullet",			"dagger",		"daggerdbl",
+													  "ellipsis",		"emdash",		"endash",
+													  "florin",			"fraction",		"guilsinglleft",
+													  "guilsinglright", "minus",		"perthousand",
+													  "quotedblbase",	"quotedblleft", "quotedblright",
+													  "quoteleft",		"quoteright",	"quotesinglbase",
+													  "trademark",		"fi",			"fl",
+													  "Lslash",			"OE",			"Scaron",
+													  "Ydieresis",		"Zcaron",		"dotlessi",
+													  "lslash",			"oe",			"scaron",
+													  "zcaron",			nullptr /*0x9F non defini*/};
 
 			// Longueur d'une chaine C, sans <cstring> (module zero-STL).
 			static int32 CStringLength(const char *s) {
@@ -106,7 +111,7 @@ namespace nkentseu {
 						name = kPdfDoc80[c - 0x80u];
 					else if (c == 0xA0u)
 						name = "Euro"; // PDFDocEncoding place l'euro la ou Latin-1
-									  // met une espace insecable
+									   // met une espace insecable
 
 					if (name) {
 						const NkString t = NkPdfGlyphNameToText(name, CStringLength(name));
@@ -225,9 +230,8 @@ namespace nkentseu {
 						out.modification = NkPdfParseDate(m);
 
 					out.aInfo = !out.title.Empty() || !out.author.Empty() || !out.subject.Empty() ||
-								!out.keywords.Empty() || !out.creator.Empty() ||
-								!out.producer.Empty() || out.creation.valid ||
-								out.modification.valid;
+								!out.keywords.Empty() || !out.creator.Empty() || !out.producer.Empty() ||
+								out.creation.valid || out.modification.valid;
 				}
 
 				// /Lang est dans le CATALOGUE. C'est un nom ou une chaine selon les

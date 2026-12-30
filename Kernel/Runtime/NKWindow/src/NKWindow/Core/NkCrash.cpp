@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkCrash.cpp
 // -----------------------------------------------------------------------------
 // Voir NkCrash.h. Le cote APPLICATION : lancer le compagnon, installer la capture, deposer le malheur dans
@@ -26,20 +28,22 @@ namespace nkentseu {
 
 	namespace {
 		// Portee de fichier, initialisation constante : une statique DE FONCTION demanderait __cxa_guard_acquire
-		// (libstdc++), et l'edition de liens de certaines applications ne tire pas cette bibliotheque (voir NkSession.cpp).
+		// (libstdc++), et l'edition de liens de certaines applications ne tire pas cette bibliotheque (voir
+		// NkSession.cpp).
 		NkCrashShared *gP = nullptr;
 		HANDLE gSection = nullptr;
 		HANDLE gRequest = nullptr;
 		HANDLE gRead = nullptr;
 		HANDLE gSentinel = nullptr; // le processus du compagnon
-		HANDLE gReady = nullptr; // signale : le lancement du compagnon est termine (reussi ou non)
+		HANDLE gReady = nullptr;	// signale : le lancement du compagnon est termine (reussi ou non)
 		volatile LONG gAbandon = 0;
 		volatile LONG gInProgress = 0;
 		volatile LONG gActive = 0;
 		CONTEXT gCtxAbort;
 		EXCEPTION_RECORD gRecAbort;
 		EXCEPTION_POINTERS gPtrAbort;
-		constexpr DWORD kCodeAbort = 0xE0000006u; // SIGABRT (6) dans un code client : le signal n'a pas de code NTSTATUS
+		constexpr DWORD kCodeAbort =
+			0xE0000006u; // SIGABRT (6) dans un code client : le signal n'a pas de code NTSTATUS
 		constexpr DWORD kWaitMs = 5000;
 		constexpr int kSigAbrt = 22;
 		volatile int *volatile gNull = nullptr;
@@ -48,14 +52,17 @@ namespace nkentseu {
 			const DWORD n = GetEnvironmentVariableW(name, output, cap);
 			return n > 0 && n < cap;
 		}
+
 		bool EnvEquals(const wchar_t *name, wchar_t v) {
 			wchar_t t[8];
 			return ReadEnv(name, t, 8) && t[0] == v && t[1] == 0;
 		}
+
 		bool EnvIsSet(const wchar_t *name) {
 			wchar_t t[4];
 			return GetEnvironmentVariableW(name, t, 4) > 0;
 		}
+
 		bool Equal(const wchar_t *a, const wchar_t *b) {
 			while (*a && *a == *b) {
 				++a;
@@ -63,10 +70,12 @@ namespace nkentseu {
 			}
 			return *a == *b;
 		}
+
 		bool Mutation(const wchar_t *name) {
 			wchar_t t[64];
 			return EnvIsSet(L"NK_PLANTAGES_DOSSIER") && ReadEnv(L"NK_PLANTAGE_MUTATION", t, 64) && Equal(t, name);
 		}
+
 		void CopyChar(char *dst, const char *src, int cap) {
 			int i = 0;
 			if (src)
@@ -74,6 +83,7 @@ namespace nkentseu {
 					dst[i] = src[i];
 			dst[i] = 0;
 		}
+
 		void CopyWide(wchar_t *dst, const wchar_t *src, int cap) {
 			int i = 0;
 			if (src)
@@ -129,12 +139,15 @@ namespace nkentseu {
 		__attribute__((noinline, used)) void NkCrashTrialNull() {
 			*gNull = 1;
 		}
+
 		__attribute__((noinline, used)) int NkCrashTrialStack(int n) {
 			volatile char buffer[4096];
 			buffer[0] = static_cast<char>(n);
-			const int r = (gNull == nullptr) ? NkCrashTrialStack(n + 1) : 0; // gNul reste nul : la recursion ne finit pas
+			const int r =
+				(gNull == nullptr) ? NkCrashTrialStack(n + 1) : 0; // gNul reste nul : la recursion ne finit pas
 			return r + buffer[0];
 		}
+
 		__attribute__((noinline, used)) void NkCrashTrialHeap() {
 			HANDLE heap = GetProcessHeap();
 			char *p = static_cast<char *>(HeapAlloc(heap, 0, 32));
@@ -148,11 +161,14 @@ namespace nkentseu {
 				HeapFree(heap, 0, p); // et une liberation double
 			}
 		}
+
 		__attribute__((noinline, used)) void NkCrashTrialAbort() {
 			// EXCEPTION A LA GARDE std (08/12/2026, motivee) : l'essai `abort` doit passer par le VRAI abort() de la
-			// bibliotheque C (c'est lui qui leve SIGABRT) ; la garde n'a pas de mecanisme d'exception, d'ou ce commentaire.
+			// bibliotheque C (c'est lui qui leve SIGABRT) ; la garde n'a pas de mecanisme d'exception, d'ou ce
+			// commentaire.
 			abort();
 		}
+
 		__attribute__((noinline, used)) void NkCrashTrialFastfail() {
 #if defined(__x86_64__)
 			__asm__ __volatile__("int $0x29" : : "c"(7) : "memory");
@@ -160,6 +176,7 @@ namespace nkentseu {
 			RaiseFailFastException(nullptr, nullptr, 0);
 #endif
 		}
+
 		__attribute__((noinline, used)) DWORD WINAPI NkCrashTrialThread(LPVOID) {
 			NkCrashTrialNull(); // le meme essai, mais sur un fil de travail
 			return 0;
@@ -168,6 +185,7 @@ namespace nkentseu {
 		struct NkTrial {
 				wchar_t name[24];
 		};
+
 		NkTrial gTrial;
 
 		DWORD WINAPI TrialThread(LPVOID) {
@@ -242,6 +260,7 @@ namespace nkentseu {
 				}
 			}
 		}
+
 		/// Sur un fil a part : donne ses poignees au compagnon (et a lui seul) et le lance.
 		DWORD WINAPI LaunchThread(LPVOID) {
 			HANDLE me = nullptr;
@@ -255,7 +274,8 @@ namespace nkentseu {
 				return 0;
 			}
 			HANDLE hs[4] = {gSection, gRequest, gRead, me};
-			const bool inheritsAll = Mutation(L"herite-tout"); // temoin negatif : tout ce qui est heritable est donne au compagnon
+			const bool inheritsAll =
+				Mutation(L"herite-tout"); // temoin negatif : tout ce qui est heritable est donne au compagnon
 			for (int i = 0; i < 4; ++i)
 				SetHandleInformation(hs[i], HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT);
 			wchar_t line[MAX_PATH * 2 + 200];
@@ -283,26 +303,31 @@ namespace nkentseu {
 			if (!inheritsAll && size > 0 && size <= sizeof(list)) {
 				si.lpAttributeList = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(list);
 				list_ok = InitializeProcThreadAttributeList(si.lpAttributeList, 1, 0, &size) &&
-						   UpdateProcThreadAttribute(si.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, hs, sizeof(hs), nullptr, nullptr);
+						  UpdateProcThreadAttribute(si.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, hs,
+													sizeof(hs), nullptr, nullptr);
 			}
 			PROCESS_INFORMATION pi;
 			for (SIZE_T i = 0; i < sizeof(pi); ++i)
 				reinterpret_cast<char *>(&pi)[i] = 0;
 			bool launched = false;
 			if (list_ok) {
-				// DETACHED_PROCESS : ni console ni fenetre ; CREATE_DEFAULT_ERROR_MODE : le compagnon n'herite pas de nos reglages
-				launched = CreateProcessW(exe, line, nullptr, nullptr, TRUE, EXTENDED_STARTUPINFO_PRESENT | DETACHED_PROCESS | CREATE_DEFAULT_ERROR_MODE,
-									   nullptr, nullptr, &si.StartupInfo, &pi) != 0;
+				// DETACHED_PROCESS : ni console ni fenetre ; CREATE_DEFAULT_ERROR_MODE : le compagnon n'herite pas de
+				// nos reglages
+				launched = CreateProcessW(exe, line, nullptr, nullptr, TRUE,
+										  EXTENDED_STARTUPINFO_PRESENT | DETACHED_PROCESS | CREATE_DEFAULT_ERROR_MODE,
+										  nullptr, nullptr, &si.StartupInfo, &pi) != 0;
 				DeleteProcThreadAttributeList(si.lpAttributeList);
 			} else if (inheritsAll) {
 				si.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
 				si.StartupInfo.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
 				si.StartupInfo.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
 				si.StartupInfo.hStdError = GetStdHandle(STD_ERROR_HANDLE);
-				launched = CreateProcessW(exe, line, nullptr, nullptr, TRUE, DETACHED_PROCESS, nullptr, nullptr, &si.StartupInfo, &pi) != 0;
+				launched = CreateProcessW(exe, line, nullptr, nullptr, TRUE, DETACHED_PROCESS, nullptr, nullptr,
+										  &si.StartupInfo, &pi) != 0;
 			}
 			for (int i = 0; i < 4; ++i)
-				SetHandleInformation(hs[i], HANDLE_FLAG_INHERIT, 0); // jamais donnes a un autre processus enfant de l'application
+				SetHandleInformation(hs[i], HANDLE_FLAG_INHERIT,
+									 0); // jamais donnes a un autre processus enfant de l'application
 			CloseHandle(me);
 			if (launched) {
 				CloseHandle(pi.hThread);
@@ -325,7 +350,8 @@ namespace nkentseu {
 		if (!test && EnvEquals(L"NK_FENETRE_CACHEE", L'1'))
 			return; // les bancs et les rendus sans fenetre n'ont pas de compagnon
 		if (IsDebuggerPresent() || Mutation(L"sans-vigie"))
-			return; // sous debogueur : le debogueur voit le plantage ; la mutation « sans-vigie » est le temoin negatif du banc
+			return; // sous debogueur : le debogueur voit le plantage ; la mutation « sans-vigie » est le temoin negatif
+					// du banc
 		LARGE_INTEGER f, t0, t1;
 		QueryPerformanceFrequency(&f);
 		QueryPerformanceCounter(&t0);
@@ -423,14 +449,19 @@ namespace nkentseu {
 	bool NkCrash::IsCompanion(int *) {
 		return false;
 	}
+
 	void NkCrash::Enable(const char *, const char *, const wchar_t *) {
 	}
+
 	void NkCrash::SetRelaunch(const char *) {
 	}
+
 	void NkCrash::Record(const char *) {
 	}
+
 	void NkCrash::ClosingInProgress() {
 	}
+
 	void NkCrash::SessionEnd() {
 	}
 

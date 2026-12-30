@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @File    NkUIDock.cpp
  * @Brief   Système de docking NkUI — refonte inspirée ImGui.
@@ -55,7 +57,8 @@ namespace nkentseu {
 			if (idx < 0 || idx >= dm.numNodes)
 				return;
 			NkUIDockNode &n = dm.nodes[idx];
-			if (n.type == NkUIDockNodeType::NK_UIDockNodeType_Leaf || n.type == NkUIDockNodeType::NK_UIDockNodeType_Root) {
+			if (n.type == NkUIDockNodeType::NK_UIDockNodeType_Leaf ||
+				n.type == NkUIDockNodeType::NK_UIDockNodeType_Root) {
 				for (int32 i = 0; i < n.numWindows; ++i) {
 					NkUIWindowState *ws = wm.Find(n.windows[i]);
 					if (ws) {
@@ -177,7 +180,8 @@ namespace nkentseu {
 			if (idx < 0 || idx >= numNodes)
 				return;
 			NkUIDockNode &n = nodes[idx];
-			if (n.type == NkUIDockNodeType::NK_UIDockNodeType_Leaf || n.type == NkUIDockNodeType::NK_UIDockNodeType_Root)
+			if (n.type == NkUIDockNodeType::NK_UIDockNodeType_Leaf ||
+				n.type == NkUIDockNodeType::NK_UIDockNodeType_Root)
 				return;
 
 			const int32 c0 = n.children[0], c1 = n.children[1];
@@ -284,7 +288,8 @@ namespace nkentseu {
 				oldWins[i] = target.windows[i];
 
 			const bool horiz = (drop == NkUIDockDrop::NK_UIDockDrop_Left || drop == NkUIDockDrop::NK_UIDockDrop_Right);
-			target.type = horiz ? NkUIDockNodeType::NK_UIDockNodeType_Split_H : NkUIDockNodeType::NK_UIDockNodeType_Split_V;
+			target.type =
+				horiz ? NkUIDockNodeType::NK_UIDockNodeType_Split_H : NkUIDockNodeType::NK_UIDockNodeType_Split_V;
 			target.children[0] = c0;
 			target.children[1] = c1;
 			target.splitRatio = 0.5f;
@@ -303,7 +308,8 @@ namespace nkentseu {
 			nodes[c1].splitRatio = 0.5f;
 
 			// La nouvelle fenêtre va à gauche/haut si L/T, droite/bas sinon
-			const int32 newChildIdx = (drop == NkUIDockDrop::NK_UIDockDrop_Left || drop == NkUIDockDrop::NK_UIDockDrop_Top) ? 0 : 1;
+			const int32 newChildIdx =
+				(drop == NkUIDockDrop::NK_UIDockDrop_Left || drop == NkUIDockDrop::NK_UIDockDrop_Top) ? 0 : 1;
 			const int32 existChildIdx = 1 - newChildIdx;
 
 			NkUIDockNode &existNode = nodes[existChildIdx == 0 ? c0 : c1];
@@ -583,7 +589,8 @@ namespace nkentseu {
 		void NkUIDockManager::SyncDockedWindowRects(NkUIWindowManager &wm) noexcept {
 			for (int32 i = 0; i < numNodes; ++i) {
 				NkUIDockNode &node = nodes[i];
-				if (node.type != NkUIDockNodeType::NK_UIDockNodeType_Leaf && node.type != NkUIDockNodeType::NK_UIDockNodeType_Root)
+				if (node.type != NkUIDockNodeType::NK_UIDockNodeType_Leaf &&
+					node.type != NkUIDockNodeType::NK_UIDockNodeType_Root)
 					continue;
 				if (node.numWindows <= 0)
 					continue;
@@ -618,7 +625,8 @@ namespace nkentseu {
 			NkUIDockNode &node = nodes[idx];
 
 			// ── Nœuds split ───────────────────────────────────────────────────────────
-			if (node.type == NkUIDockNodeType::NK_UIDockNodeType_Split_H || node.type == NkUIDockNodeType::NK_UIDockNodeType_Split_V) {
+			if (node.type == NkUIDockNodeType::NK_UIDockNodeType_Split_H ||
+				node.type == NkUIDockNodeType::NK_UIDockNodeType_Split_V) {
 				NkUIDrawList &bgDl = ctx.layers[NkUIContext::LAYER_BG];
 				const bool vert = (node.type == NkUIDockNodeType::NK_UIDockNodeType_Split_H);
 				const NkUIID spId = NkHashInt(idx, 0xDC);
@@ -642,7 +650,8 @@ namespace nkentseu {
 				return;
 			}
 
-			if ((node.type != NkUIDockNodeType::NK_UIDockNodeType_Leaf && node.type != NkUIDockNodeType::NK_UIDockNodeType_Root) ||
+			if ((node.type != NkUIDockNodeType::NK_UIDockNodeType_Leaf &&
+				 node.type != NkUIDockNodeType::NK_UIDockNodeType_Root) ||
 				node.numWindows <= 0)
 				return;
 
@@ -1093,8 +1102,8 @@ namespace nkentseu {
 					ws->isActiveTab = true; // ← marqué actif
 				} else {
 					ws->isActiveTab = false; // ← marqué inactif
-					// On garde pos/size intacts pour ne pas avoir {0,0}
-					// mais isActiveTab = false suffit à bloquer Begin
+											 // On garde pos/size intacts pour ne pas avoir {0,0}
+											 // mais isActiveTab = false suffit à bloquer Begin
 				}
 			}
 		}
@@ -1353,7 +1362,8 @@ namespace nkentseu {
 //         static void RebindWindowsRecursive(NkUIDockManager& dm, NkUIWindowManager& wm, int32 idx) noexcept {
 //             if (idx < 0 || idx >= dm.numNodes) return;
 //             NkUIDockNode& n = dm.nodes[idx];
-//             if (n.type == NkUIDockNodeType::NK_UIDockNodeType_Leaf || n.type == NkUIDockNodeType::NK_UIDockNodeType_Root) {
+//             if (n.type == NkUIDockNodeType::NK_UIDockNodeType_Leaf || n.type ==
+//             NkUIDockNodeType::NK_UIDockNodeType_Root) {
 //                 for (int32 i = 0; i < n.numWindows; ++i) {
 //                     NkUIWindowState* ws = wm.Find(n.windows[i]);
 //                     if (ws) { ws->isDocked = true; ws->dockNodeId = (NkUIID)idx; ws->zOrder = 0; }
@@ -1373,13 +1383,13 @@ namespace nkentseu {
 //                 if (pi < 0 || pi >= dm.numNodes) { c.type = NkUIDockNodeType::NK_UIDockNodeType_Root;
 //                 c.children[0]=c.children[1]=-1; break; } NkUIDockNode& parent = dm.nodes[pi]; const int32 sib =
 //                 (parent.children[0]==cur) ? parent.children[1] : parent.children[0]; if (sib < 0 || sib >=
-//                 dm.numNodes) { parent.type=NkUIDockNodeType::NK_UIDockNodeType_Leaf; parent.numWindows=0; parent.activeTab=0;
-//                 parent.children[0]=parent.children[1]=-1; cur=pi; continue; } NkUIDockNode sc = dm.nodes[sib];
-//                 sc.parent=parent.parent; sc.rect=parent.rect; dm.nodes[pi] = sc; if (dm.nodes[pi].children[0]>=0)
-//                 dm.nodes[dm.nodes[pi].children[0]].parent=pi; if (dm.nodes[pi].children[1]>=0)
-//                 dm.nodes[dm.nodes[pi].children[1]].parent=pi; dm.nodes[cur]=NkUIDockNode{};
-//                 dm.nodes[sib]=NkUIDockNode{}; if (cur==dm.rootIdx||sib==dm.rootIdx) dm.rootIdx=pi;
-//                 RebindWindowsRecursive(dm,wm,pi); cur=pi;
+//                 dm.numNodes) { parent.type=NkUIDockNodeType::NK_UIDockNodeType_Leaf; parent.numWindows=0;
+//                 parent.activeTab=0; parent.children[0]=parent.children[1]=-1; cur=pi; continue; } NkUIDockNode sc =
+//                 dm.nodes[sib]; sc.parent=parent.parent; sc.rect=parent.rect; dm.nodes[pi] = sc; if
+//                 (dm.nodes[pi].children[0]>=0) dm.nodes[dm.nodes[pi].children[0]].parent=pi; if
+//                 (dm.nodes[pi].children[1]>=0) dm.nodes[dm.nodes[pi].children[1]].parent=pi;
+//                 dm.nodes[cur]=NkUIDockNode{}; dm.nodes[sib]=NkUIDockNode{}; if (cur==dm.rootIdx||sib==dm.rootIdx)
+//                 dm.rootIdx=pi; RebindWindowsRecursive(dm,wm,pi); cur=pi;
 //             }
 //         }
 
@@ -1389,7 +1399,8 @@ namespace nkentseu {
 //             numTabDecos=0; dockOverflowButton=true;
 //             ::memset(nodes,0,sizeof(nodes));
 //             rootIdx=AllocNode();
-//             if(rootIdx>=0){nodes[rootIdx].type=NkUIDockNodeType::NK_UIDockNodeType_Root; nodes[rootIdx].rect=viewport;}
+//             if(rootIdx>=0){nodes[rootIdx].type=NkUIDockNodeType::NK_UIDockNodeType_Root;
+//             nodes[rootIdx].rect=viewport;}
 //         }
 //         void NkUIDockManager::Destroy() noexcept { numNodes=0; rootIdx=-1; }
 //         void NkUIDockManager::SetViewport(NkRect r) noexcept { if(rootIdx>=0) nodes[rootIdx].rect=r;
@@ -1407,8 +1418,8 @@ namespace nkentseu {
 //         void NkUIDockManager::RecalcRects(int32 idx) noexcept {
 //             if(idx<0||idx>=numNodes) return;
 //             NkUIDockNode& n=nodes[idx];
-//             if(n.type==NkUIDockNodeType::NK_UIDockNodeType_Leaf||n.type==NkUIDockNodeType::NK_UIDockNodeType_Root) return;
-//             int32 c0=n.children[0],c1=n.children[1]; if(c0<0||c1<0) return;
+//             if(n.type==NkUIDockNodeType::NK_UIDockNodeType_Leaf||n.type==NkUIDockNodeType::NK_UIDockNodeType_Root)
+//             return; int32 c0=n.children[0],c1=n.children[1]; if(c0<0||c1<0) return;
 //             if(n.type==NkUIDockNodeType::NK_UIDockNodeType_Split_H){float32 w0=n.rect.w*n.splitRatio;
 //             nodes[c0].rect={n.rect.x,n.rect.y,w0,n.rect.h};
 //             nodes[c1].rect={n.rect.x+w0,n.rect.y,n.rect.w-w0,n.rect.h};} else{float32 h0=n.rect.h*n.splitRatio;
@@ -1422,8 +1433,8 @@ namespace nkentseu {
 //             const NkUIDockNode& node=nodes[ni];
 //             for(int32 i=0;i<node.numWindows;++i){const NkUIWindowState*
 //             ws=const_cast<NkUIWindowManager&>(wm).Find(node.windows[i]);
-//             if(ws&&HasFlag(ws->flags,NkUIWindowFlags::NK_UIWindowFlags_No_Tabs)) return false;} if(di!=NKUI_ID_NONE){const
-//             NkUIWindowState* dws=const_cast<NkUIWindowManager&>(wm).Find(di);
+//             if(ws&&HasFlag(ws->flags,NkUIWindowFlags::NK_UIWindowFlags_No_Tabs)) return false;}
+//             if(di!=NKUI_ID_NONE){const NkUIWindowState* dws=const_cast<NkUIWindowManager&>(wm).Find(di);
 //             if(dws&&HasFlag(dws->flags,NkUIWindowFlags::NK_UIWindowFlags_No_Tabs)) return false;} return true;
 //         }
 
@@ -1432,14 +1443,15 @@ namespace nkentseu {
 //             NkUIWindowState* ws=wm.Find(winId); if(!ws) return false;
 //             if(HasFlag(ws->flags,NkUIWindowFlags::NK_UIWindowFlags_No_Dock)) return false;
 //             if((drop==NkUIDockDrop::NK_UIDockDrop_Center||drop==NkUIDockDrop::NK_UIDockDrop_Tab)&&!NodeAllowsTabs(wm,ni,winId))
-//             drop=NkUIDockDrop::NK_UIDockDrop_Bottom; if(drop==NkUIDockDrop::NK_UIDockDrop_Center||drop==NkUIDockDrop::NK_UIDockDrop_Tab){
+//             drop=NkUIDockDrop::NK_UIDockDrop_Bottom;
+//             if(drop==NkUIDockDrop::NK_UIDockDrop_Center||drop==NkUIDockDrop::NK_UIDockDrop_Tab){
 //                 if(ws->isDocked) UndockWindow(wm,winId);
 //                 NkUIDockNode& node=nodes[ni];
 //                 for(int32 i=0;i<node.numWindows;++i) if(node.windows[i]==winId){node.activeTab=i;return true;}
 //                 if(node.numWindows>=NkUIDockNode::MAX_WINDOWS) return false;
 //                 node.windows[node.numWindows++]=winId; node.activeTab=node.numWindows-1;
-//                 node.type=NkUIDockNodeType::NK_UIDockNodeType_Leaf; ws->isDocked=true; ws->dockNodeId=(NkUIID)ni; ws->zOrder=0;
-//                 return true;
+//                 node.type=NkUIDockNodeType::NK_UIDockNodeType_Leaf; ws->isDocked=true; ws->dockNodeId=(NkUIID)ni;
+//                 ws->zOrder=0; return true;
 //             }
 //             if(ws->isDocked) UndockWindow(wm,winId);
 //             int32 c0=AllocNode(); if(c0<0) return false;
@@ -1453,10 +1465,10 @@ namespace nkentseu {
 //             target.activeTab=0;
 //             ::memset(target.windows,0,sizeof(target.windows));
 //             nodes[c0]=NkUIDockNode{}; nodes[c0].type=NkUIDockNodeType::NK_UIDockNodeType_Leaf; nodes[c0].parent=ni;
-//             nodes[c0].splitRatio=0.5f; nodes[c1]=NkUIDockNode{}; nodes[c1].type=NkUIDockNodeType::NK_UIDockNodeType_Leaf;
-//             nodes[c1].parent=ni; nodes[c1].splitRatio=0.5f; int32
-//             nc=(drop==NkUIDockDrop::NK_UIDockDrop_Left||drop==NkUIDockDrop::NK_UIDockDrop_Top)?0:1, ec=1-nc; NkUIDockNode&
-//             exN=nodes[ec==0?c0:c1]; NkUIDockNode& newN=nodes[nc==0?c0:c1]; for(int32
+//             nodes[c0].splitRatio=0.5f; nodes[c1]=NkUIDockNode{};
+//             nodes[c1].type=NkUIDockNodeType::NK_UIDockNodeType_Leaf; nodes[c1].parent=ni; nodes[c1].splitRatio=0.5f;
+//             int32 nc=(drop==NkUIDockDrop::NK_UIDockDrop_Left||drop==NkUIDockDrop::NK_UIDockDrop_Top)?0:1, ec=1-nc;
+//             NkUIDockNode& exN=nodes[ec==0?c0:c1]; NkUIDockNode& newN=nodes[nc==0?c0:c1]; for(int32
 //             i=0;i<oldN&&exN.numWindows<NkUIDockNode::MAX_WINDOWS;++i){exN.windows[exN.numWindows++]=ow[i];
 //             NkUIWindowState* m=wm.Find(ow[i]);
 //             if(m){m->isDocked=true;m->dockNodeId=(NkUIID)(ec==0?c0:c1);m->zOrder=0;}}
@@ -1525,9 +1537,11 @@ namespace nkentseu {
 //             for(const auto& z:zones) if(z.en&&NkRectContains(z.rect,mp)){hov=z.drop;break;}
 //             if(hov==NkUIDockDrop::NK_UIDockDrop_None&&NkRectContains(r,mp)){
 //                 const float32 band=std::clamp((r.w<r.h?r.w:r.h)*.1f,sz*.4f,sz*.9f);
-//                 float32 dL=mp.x-r.x,dR=r.x+r.w-mp.x,dT=mp.y-r.y,dB=r.y+r.h-mp.y,dMin=dL; hov=NkUIDockDrop::NK_UIDockDrop_Left;
-//                 if(dR<dMin){dMin=dR;hov=NkUIDockDrop::NK_UIDockDrop_Right;} if(dT<dMin){dMin=dT;hov=NkUIDockDrop::NK_UIDockDrop_Top;}
-//                 if(dB<dMin){dMin=dB;hov=NkUIDockDrop::NK_UIDockDrop_Bottom;} if(dMin>band) hov=NkUIDockDrop::NK_UIDockDrop_None;
+//                 float32 dL=mp.x-r.x,dR=r.x+r.w-mp.x,dT=mp.y-r.y,dB=r.y+r.h-mp.y,dMin=dL;
+//                 hov=NkUIDockDrop::NK_UIDockDrop_Left; if(dR<dMin){dMin=dR;hov=NkUIDockDrop::NK_UIDockDrop_Right;}
+//                 if(dT<dMin){dMin=dT;hov=NkUIDockDrop::NK_UIDockDrop_Top;}
+//                 if(dB<dMin){dMin=dB;hov=NkUIDockDrop::NK_UIDockDrop_Bottom;} if(dMin>band)
+//                 hov=NkUIDockDrop::NK_UIDockDrop_None;
 //             }
 //             if(hov!=NkUIDockDrop::NK_UIDockDrop_None){
 //                 NkRect prev={};

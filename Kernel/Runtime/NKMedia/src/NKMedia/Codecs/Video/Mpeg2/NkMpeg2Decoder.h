@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -18,6 +21,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKMEDIA_NKMPEG2DECODER_H__
+#define __NKENTSEU_NKMEDIA_NKMPEG2DECODER_H__
+
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 
@@ -34,13 +40,13 @@ namespace nkentseu {
 		 */
 		struct NkMpeg2Frame {
 				NkVector<uint8> y, cb, cr;
-				int32 lumaW = 0, lumaH = 0;	   // plans luma alloués (padding MB)
-				int32 chromaW = 0, chromaH = 0; // plans chroma alloués
-				int32 width = 0, height = 0;	// dimensions d'affichage (luma)
+				int32 lumaW = 0, lumaH = 0;				// plans luma alloués (padding MB)
+				int32 chromaW = 0, chromaH = 0;			// plans chroma alloués
+				int32 width = 0, height = 0;			// dimensions d'affichage (luma)
 				int32 dispChromaW = 0, dispChromaH = 0; // dimensions d'affichage chroma
-				int32 pictType = 0;			   // 1=I, 2=P, 3=B
-				int32 temporalRef = 0;		   // temporal_reference (ordre d'affichage dans le GOP)
-				int32 poc = 0;				   // ordre d'affichage global (calculé)
+				int32 pictType = 0;						// 1=I, 2=P, 3=B
+				int32 temporalRef = 0;					// temporal_reference (ordre d'affichage dans le GOP)
+				int32 poc = 0;							// ordre d'affichage global (calculé)
 		};
 
 		/**
@@ -52,8 +58,8 @@ namespace nkentseu {
 			public:
 				/**
 				 * @fn DecodeAll
-				 * @brief Décode tout un flux élémentaire (.m2v, codes de départ 00 00 01) et rend ses images dans l'ordre
-				 *        d'affichage (les B réordonnées).
+				 * @brief Décode tout un flux élémentaire (.m2v, codes de départ 00 00 01) et rend ses images dans
+				 * l'ordre d'affichage (les B réordonnées).
 				 * @param data Les octets du flux.
 				 * @param size Leur nombre.
 				 * @param out Vidé, puis reçoit les images.
@@ -61,8 +67,8 @@ namespace nkentseu {
 				 *        vidé sinon.
 				 * @param errcap La place dans errmsg, zéro final compris.
 				 * @return Faux si aucun code de départ n'est trouvé, si une image précède l'en-tête de séquence, si une
-				 *         fonction hors périmètre est refusée, ou si aucune image n'est décodée. Une désynchronisation en
-				 *         cours de flux garde les images déjà décodées (vrai s'il y en a).
+				 *         fonction hors périmètre est refusée, ou si aucune image n'est décodée. Une désynchronisation
+				 * en cours de flux garde les images déjà décodées (vrai s'il y en a).
 				 */
 				static bool DecodeAll(const uint8 *data, usize size, NkVector<NkMpeg2Frame> &out,
 									  char *errmsg = nullptr, usize errcap = 0);
@@ -78,3 +84,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKMPEG2DECODER_H__

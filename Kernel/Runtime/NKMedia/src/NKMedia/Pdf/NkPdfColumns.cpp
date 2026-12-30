@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // NkPdfColumns.cpp — detection de gouttiere par projection sur l'axe x.
 //
@@ -46,10 +48,14 @@ namespace nkentseu {
 					const NkPdfRenderer::TextItem &it = items[i];
 					if (it.text.Size() == 0 || it.w <= 0.f || it.h <= 0.f)
 						continue;
-					if (it.x < x0) x0 = it.x;
-					if (it.x + it.w > x1) x1 = it.x + it.w;
-					if (it.y < y0) y0 = it.y;
-					if (it.y + it.h > y1) y1 = it.y + it.h;
+					if (it.x < x0)
+						x0 = it.x;
+					if (it.x + it.w > x1)
+						x1 = it.x + it.w;
+					if (it.y < y0)
+						y0 = it.y;
+					if (it.y + it.h > y1)
+						y1 = it.y + it.h;
 					heights.PushBack(it.h);
 				}
 				if (heights.Size() < 100u || x1 <= x0 || y1 <= y0)
@@ -78,8 +84,10 @@ namespace nkentseu {
 					const int32 by = (int32)(((it.y - y0) / height) * (float32)(kNy - 1));
 					int32 bx0 = (int32)(((it.x - x0) / width) * (float32)(kNx - 1));
 					int32 bx1 = (int32)(((it.x + it.w - x0) / width) * (float32)(kNx - 1));
-					if (bx0 < 0) bx0 = 0;
-					if (bx1 > kNx - 1) bx1 = kNx - 1;
+					if (bx0 < 0)
+						bx0 = 0;
+					if (bx1 > kNx - 1)
+						bx1 = kNx - 1;
 					if (by < 0 || by > kNy - 1)
 						continue;
 					for (int32 bx = bx0; bx <= bx1; ++bx)
@@ -130,8 +138,7 @@ namespace nkentseu {
 					return out;
 
 				out.multiColumn = true;
-				out.gutterX = x0 + (((float32)bestStart + (float32)bestLen * 0.5f) /
-									   (float32)kNx) * width;
+				out.gutterX = x0 + (((float32)bestStart + (float32)bestLen * 0.5f) / (float32)kNx) * width;
 				out.gutterWidth = gutterWidth;
 				return out;
 			}

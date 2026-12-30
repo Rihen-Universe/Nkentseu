@@ -1,5 +1,7 @@
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshFamilles.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
@@ -36,6 +38,7 @@ namespace nkentseu {
 					NkVector<uint32> fs; // CSR : fs[i]..fs[i+1]
 					NkVector<uint32> fv;
 					NkVector<NkEditMesh::FaceAttrib> fa;
+
 					uint32 Faces() const {
 						return fs.Size() ? (uint32)fs.Size() - 1u : 0u;
 					}
@@ -46,6 +49,7 @@ namespace nkentseu {
 			/// ferait quatre faces sur une arete -- un maillage non manifold, que les
 			/// operations de detail traiteraient mal.
 			uint32 gStart = 0;
+
 			uint32 Sommet(Soup &s, float32 x, float32 y, float32 z) {
 				for (uint32 i = gStart; i < (uint32)s.v.Size(); ++i) {
 					const NkVec3f &p = s.v[i].pos;
@@ -117,7 +121,8 @@ namespace nkentseu {
 				const uint32 a = Sommet(s, x0, y0, z0), b = Sommet(s, x1, y0, z0), c = Sommet(s, x1, y0, z1),
 							 d = Sommet(s, x0, y0, z1), e = Sommet(s, x0, y1, z0), f = Sommet(s, x1, y1, z0),
 							 g = Sommet(s, x1, y1, z1), h = Sommet(s, x0, y1, z1);
-				const uint32 F[6][4] = {{a, b, c, d}, {e, h, g, f}, {a, e, f, b}, {d, c, g, h}, {a, d, h, e}, {b, f, g, c}};
+				const uint32 F[6][4] = {{a, b, c, d}, {e, h, g, f}, {a, e, f, b},
+										{d, c, g, h}, {a, d, h, e}, {b, f, g, c}};
 				for (int32 i = 0; i < 6; ++i) {
 					const uint32 inv[4] = {F[i][3], F[i][2], F[i][1], F[i][0]};
 					Face(s, inv, 4);
@@ -128,6 +133,7 @@ namespace nkentseu {
 			void ToMesh(const Soup &s, NkEditMesh &m) {
 				m.BuildFromPolygons(s.v.Data(), (uint32)s.v.Size(), s.fs.Data(), s.Faces(), s.fv.Data(), s.fa.Data());
 			}
+
 			/// NkEditMesh -> soupe (faces vivantes, dans l'ordre).
 			void ToSoup(const NkEditMesh &m, Soup &s) {
 				s.v.Clear();
@@ -141,7 +147,7 @@ namespace nkentseu {
 			/// Les sommets sont ajoutes SANS recherche de doublon : un balayage partage
 			/// deja les siens, et deux pieces distinctes ne doivent pas se souder.
 			void AddSweep(Soup &s, const NkVec2f *prof, uint32 np, const NkVec3f *path, uint32 nc,
-								 const NkVec3f *ref = nullptr, bool bouchons = true) {
+						  const NkVec3f *ref = nullptr, bool bouchons = true) {
 				NkEditMesh m;
 				if (!m.BuildSweep(prof, np, path, nc, true, bouchons, ref))
 					return;
@@ -189,8 +195,7 @@ namespace nkentseu {
 
 			/// LA REGLE DE SELECTION : les faces dont la normale suit `dir` (a 0,1 pres),
 			/// et, si `filtre` est donne, dont le centre le satisfait.
-			template <class F>
-			void Selectionner(NkEditMesh &m, const Soup &s, NkVec3f dir, F filter) {
+			template <class F> void Selectionner(NkEditMesh &m, const Soup &s, NkVec3f dir, F filter) {
 				NkVector<uint8> ff, vf;
 				ff.Resize(s.Faces());
 				vf.Resize(s.v.Size());
@@ -208,7 +213,11 @@ namespace nkentseu {
 				m.SetVertSelection(vf.Data(), (uint32)vf.Size());
 				m.SetFaceSelection(ff.Data(), (uint32)ff.Size());
 			}
-			auto All = [](const NkVec3f &) { return true; };
+
+			auto All = [](const NkVec3f &) {
+				// Tous les sommets sont retenus.
+				return true;
+			};
 
 			/// PANNEAUX EN CREUX sur les faces orientees `dir` : decoupe (subdivide
 			/// `coupes`), puis inset individuel a profondeur NEGATIVE. C'est le geste
@@ -408,9 +417,9 @@ namespace nkentseu {
 			// releve, +z et -z la meme section) et son faitage est HORIZONTAL (t = 0
 			// donne y = 0 quel que soit u).
 			struct RoofCurve {
-					float32 xm = 1.f;	  // demi-longueur, le long du faitage
-					float32 larg = 1.f;	  // profondeur horizontale d'un versant
-					float32 chute = 0.6f; // denivele du faitage a l'egout
+					float32 xm = 1.f;		// demi-longueur, le long du faitage
+					float32 larg = 1.f;		// profondeur horizontale d'un versant
+					float32 chute = 0.6f;	// denivele du faitage a l'egout
 					float32 report = 0.4f;	// montee supplementaire du coin
 					float32 output = 0.15f; // debord supplementaire du coin
 					float32 sgn = 1.f;		// +1 versant avant, -1 versant arriere
@@ -458,8 +467,14 @@ namespace nkentseu {
 						push(p);
 					}
 				const uint32 nb = (uint32)(nu * nv);
-				auto H = [&](int32 i, int32 j) { return off + (uint32)(i * nv + j); };
-				auto B = [&](int32 i, int32 j) { return off + nb + (uint32)(i * nv + j); };
+				auto H = [&](int32 i, int32 j) {
+					// Indice d'un sommet de la nappe haute.
+					return off + (uint32)(i * nv + j);
+				};
+				auto B = [&](int32 i, int32 j) {
+					// Indice d'un sommet de la nappe basse.
+					return off + nb + (uint32)(i * nv + j);
+				};
 				for (int32 i = 0; i + 1 < nu; ++i)
 					for (int32 j = 0; j + 1 < nv; ++j) {
 						const uint32 h[4] = {H(i, j), H(i, j + 1), H(i + 1, j + 1), H(i + 1, j)};
@@ -592,8 +607,9 @@ namespace nkentseu {
 						return (int32)i;
 				return -1;
 			}
-			void Articuler(Output &S, const char *parent, NkJointFamily l, NkVec3f pivot, NkVec3f axe,
-						   float32 buteeMin, float32 buteeMax) {
+
+			void Articuler(Output &S, const char *parent, NkJointFamily l, NkVec3f pivot, NkVec3f axe, float32 buteeMin,
+						   float32 buteeMax) {
 				if (!S.out || S.out->Size() == 0)
 					return;
 				NkFamilyPart &q = (*S.out)[S.out->Size() - 1u];
@@ -661,8 +677,8 @@ namespace nkentseu {
 						// qui se desaccorderait au premier changement.
 						const bool handleAtBottom = (nb == 1 || b == 1);
 						const float32 xGond = handleAtBottom ? bx1 : bx0;
-						Articuler(S, handleAtBottom ? "montant_droit" : "montant_gauche", NkJointFamily::NK_JointFamily_Hinge,
-								  {xGond, 0.f, 0.f}, {0.f, 1.f, 0.f}, 0.f, 110.f);
+						Articuler(S, handleAtBottom ? "montant_droit" : "montant_gauche",
+								  NkJointFamily::NK_JointFamily_Hinge, {xGond, 0.f, 0.f}, {0.f, 1.f, 0.f}, 0.f, 110.f);
 						if (det) {
 							// POIGNEE : une rosace tournee et un bec, cote ouverture.
 							const float32 hx = (nb == 1 || b == 1) ? bx0 + 0.07f : bx1 - 0.07f;
@@ -672,7 +688,8 @@ namespace nkentseu {
 							// suit. C'est une liaison FIXE, et le dire vaut mieux que de la
 							// laisser sans parent -- une piece sans parent reste au cadre
 							// quand la porte s'ouvre.
-							Articuler(S, nameB, NkJointFamily::NK_JointFamily_Fixed, {hx, 1.0f, ep * 0.5f}, {0.f, 0.f, 1.f}, 0.f, 0.f);
+							Articuler(S, nameB, NkJointFamily::NK_JointFamily_Fixed, {hx, 1.0f, ep * 0.5f},
+									  {0.f, 0.f, 1.f}, 0.f, 0.f);
 							Soup bec;
 							const float32 sens = (nb == 1 || b == 1) ? 1.f : -1.f;
 							Pave(bec, hx, 0.99f, ep * 0.5f + 0.012f, hx + sens * 0.12f, 1.01f, ep * 0.5f + 0.03f);
@@ -681,17 +698,17 @@ namespace nkentseu {
 							// LA POIGNEE TOURNE SUR L'AXE DE SA ROSACE, perpendiculaire a
 							// la face de la porte -- pas sur l'axe de la porte. Butees :
 							// du repos jusqu'a 45 degres vers le bas.
-							Articuler(S, nameB, NkJointFamily::NK_JointFamily_Hinge, {hx, 1.0f, ep * 0.5f}, {0.f, 0.f, 1.f},
-									  -45.f, 0.f);
+							Articuler(S, nameB, NkJointFamily::NK_JointFamily_Hinge, {hx, 1.0f, ep * 0.5f},
+									  {0.f, 0.f, 1.f}, -45.f, 0.f);
 						}
 					}
 					return;
 				}
 				// ── PORTE CHINOISE ANCIENNE : poteaux laques, linteaux sculptes, toit a
 				//    coyaux releves couvert de tuiles, deux battants cloutes ──
-				const float32 r = 0.11f;				// rayon des poteaux
-				const float32 hp = H;					// hauteur des poteaux
-				const float32 xp = W * 0.5f + r;		// axe des poteaux
+				const float32 r = 0.11f;		 // rayon des poteaux
+				const float32 hp = H;			 // hauteur des poteaux
+				const float32 xp = W * 0.5f + r; // axe des poteaux
 				for (int32 k = 0; k < 2; ++k) {
 					const float32 sx = k == 0 ? -xp : xp;
 					Soup socle;
@@ -829,12 +846,13 @@ namespace nkentseu {
 				const float32 hp = H - e;
 				for (int32 k = 0; k < 4; ++k) {
 					const float32 x = (k & 1) ? lx : -lx, z = (k & 2) ? lz : -lz;
-					static const char *const names[4] = {"pied_arriere_gauche", "pied_arriere_droit", "pied_avant_gauche",
-														 "pied_avant_droit"};
+					static const char *const names[4] = {"pied_arriere_gauche", "pied_arriere_droit",
+														 "pied_avant_gauche", "pied_avant_droit"};
 					if (det) {
 						// PIED FUSELE, tourne : collier en haut, fuseau, bague, sabot
-						const float32 f[16] = {0.020f, 0.f,		   0.022f, 0.03f,		0.018f, 0.04f,	 0.026f, hp * 0.55f,
-											   0.032f, hp * 0.62f, 0.026f, hp * 0.66f, 0.034f, hp * 0.80f, 0.034f, hp};
+						const float32 f[16] = {0.020f, 0.f,		   0.022f, 0.03f,	   0.018f, 0.04f,
+											   0.026f, hp * 0.55f, 0.032f, hp * 0.62f, 0.026f, hp * 0.66f,
+											   0.034f, hp * 0.80f, 0.034f, hp};
 						Tournee(S, f, 8, names[k], "bois", {x, 0.f, z});
 					} else {
 						Soup s;
@@ -864,7 +882,9 @@ namespace nkentseu {
 			struct Opening {
 					float32 x0, x1, y0, y1;
 			};
-			void Facade(Soup &s, float32 X0, float32 X1, float32 H, float32 z0, float32 z1, const Opening *o, int32 no) {
+
+			void Facade(Soup &s, float32 X0, float32 X1, float32 H, float32 z0, float32 z1, const Opening *o,
+						int32 no) {
 				// les bornes en x : bords de la facade et de chaque ouverture
 				float32 xs[64];
 				int32 nx = 0;
@@ -928,7 +948,8 @@ namespace nkentseu {
 							const float32 cx = -W * 0.5f + W * (i + 0.5f) / nf;
 							if (e == 0 && fabsf(cx) < 1.0f)
 								continue;
-							Pave(fe, cx - fw * 0.5f, e * he + fy, D * 0.5f, cx + fw * 0.5f, e * he + fy + fh, D * 0.5f + 0.04f);
+							Pave(fe, cx - fw * 0.5f, e * he + fy, D * 0.5f, cx + fw * 0.5f, e * he + fy + fh,
+								 D * 0.5f + 0.04f);
 						}
 					Emettre(S, fe, "fenetres", "verre");
 				} else {
@@ -971,7 +992,8 @@ namespace nkentseu {
 						Pave(vitres, o.x0 + c, o.y0 + c, zf - 0.006f, o.x1 - c, o.y1 - c, zf + 0.006f);
 						const float32 zo = before ? D * 0.5f : -D * 0.5f, sgn = before ? 1.f : -1.f;
 						const float32 za = zo - sgn * t * 0.6f, zb = zo + sgn * 0.06f;
-						Pave(appuis, o.x0 - 0.05f, o.y0 - 0.06f, za < zb ? za : zb, o.x1 + 0.05f, o.y0, za < zb ? zb : za);
+						Pave(appuis, o.x0 - 0.05f, o.y0 - 0.06f, za < zb ? za : zb, o.x1 + 0.05f, o.y0,
+							 za < zb ? zb : za);
 					}
 					Chamfer(appuis, {0.f, 1.f, 0.f}, 0.012f, 1);
 					Emettre(S, cadres, "cadres", "blanc");
@@ -979,7 +1001,8 @@ namespace nkentseu {
 					Emettre(S, appuis, "appuis", "pierre");
 					// la porte d'entree, en retrait, a panneaux
 					// la porte d'entree, EN RETRAIT dans son embrasure
-					Battant(S, "porte_entree", -0.52f, 0.52f, 0.02f, 2.22f, 0.06f, true, "bois_sombre", D * 0.5f - t * 0.5f);
+					Battant(S, "porte_entree", -0.52f, 0.52f, 0.02f, 2.22f, 0.06f, true, "bois_sombre",
+							D * 0.5f - t * 0.5f);
 					// ── BANDEAUX entre etages, CORNICHE en haut ──
 					Soup band;
 					for (int32 e = 1; e <= et; ++e) {
@@ -1021,15 +1044,16 @@ namespace nkentseu {
 				const float32 hf = D * 0.5f * tanf(a); // le faitage : le plan du versant passe par le haut du mur
 				for (int32 c = 0; c < 2; ++c)
 					Versant(S, c == 0 ? "versant_avant" : "versant_arriere", c == 0 ? "tuiles_avant" : "tuiles_arriere",
-							-W * 0.5f - deb, W * 0.5f + deb, larg, ep, pente, c == 0 ? 1.f : -1.f, H + hf,
-							det, 0.28f, false);
+							-W * 0.5f - deb, W * 0.5f + deb, larg, ep, pente, c == 0 ? 1.f : -1.f, H + hf, det, 0.28f,
+							false);
 				// les pignons triangulaires, sous les versants
 				for (int32 c = 0; c < 2; ++c) {
 					const float32 x = c == 0 ? -W * 0.5f : W * 0.5f - t;
 					Soup g;
 					gStart = 0;
 					const float32 h2 = (D * 0.5f) * tanf(a);
-					const uint32 p0 = Sommet(g, x, H, -D * 0.5f), p1 = Sommet(g, x, H, D * 0.5f), p2 = Sommet(g, x, H + h2, 0.f);
+					const uint32 p0 = Sommet(g, x, H, -D * 0.5f), p1 = Sommet(g, x, H, D * 0.5f),
+								 p2 = Sommet(g, x, H + h2, 0.f);
 					const uint32 q0 = Sommet(g, x + t, H, -D * 0.5f), q1 = Sommet(g, x + t, H, D * 0.5f),
 								 q2 = Sommet(g, x + t, H + h2, 0.f);
 					const uint32 f0[3] = {p0, p1, p2}, f1[3] = {q0, q2, q1};
@@ -1064,38 +1088,47 @@ namespace nkentseu {
 		void *NkFamOpNewSoup() {
 			return new Soup();
 		}
+
 		void NkFamOpReleaseSoup(void *s) {
 			delete (Soup *)s;
 		}
+
 		void NkFamOpPave(void *s, float32 x0, float32 y0, float32 z0, float32 x1, float32 y1, float32 z1) {
 			if (s)
 				Pave(*(Soup *)s, x0, y0, z0, x1, y1, z1);
 		}
+
 		void NkFamOpChamfer(void *s, float32 dx, float32 dy, float32 dz, float32 width, int32 segments) {
 			if (s)
 				Chamfer(*(Soup *)s, {dx, dy, dz}, width, segments);
 		}
+
 		void NkFamOpPanneaux(void *s, float32 dx, float32 dy, float32 dz, int32 n, float32 edge, float32 creux) {
 			if (s)
 				PanneauxEnCreux(*(Soup *)s, {dx, dy, dz}, n, edge, creux);
 		}
+
 		void *NkFamOpOutput(NkVector<NkFamilyPart> *out) {
 			Output *S = new Output();
 			S->out = out;
 			return S;
 		}
+
 		void NkFamOpReleaseOutput(void *s) {
 			delete (Output *)s;
 		}
+
 		bool NkFamOpOutputOk(void *s) {
 			return s ? ((Output *)s)->ok : false;
 		}
+
 		bool NkFamOpEmettre(void *output, void *s, const char *name, const char *matiere) {
 			if (!output || !s)
 				return false;
 			Emettre(*(Output *)output, *(Soup *)s, name, matiere);
 			return ((Output *)output)->ok;
 		}
+
 		bool NkFamOpTournee(void *output, const float32 *rh, int32 n, const char *name, const char *matiere, float32 tx,
 							float32 ty, float32 tz, float32 rxDeg) {
 			if (!output)
@@ -1103,13 +1136,15 @@ namespace nkentseu {
 			Tournee(*(Output *)output, rh, n, name, matiere, {tx, ty, tz}, rxDeg);
 			return ((Output *)output)->ok;
 		}
+
 		void NkFamOpJoint(void *output, const char *parent, int32 binding, float32 px, float32 py, float32 pz,
-							float32 ax, float32 ay, float32 az, float32 bmin, float32 bmax) {
+						  float32 ax, float32 ay, float32 az, float32 bmin, float32 bmax) {
 			if (!output)
 				return;
 			Articuler(*(Output *)output, parent,
-					  binding == 1 ? NkJointFamily::NK_JointFamily_Hinge
-								   : (binding == 2 ? NkJointFamily::NK_JointFamily_Slider : NkJointFamily::NK_JointFamily_Fixed),
+					  binding == 1
+						  ? NkJointFamily::NK_JointFamily_Hinge
+						  : (binding == 2 ? NkJointFamily::NK_JointFamily_Slider : NkJointFamily::NK_JointFamily_Fixed),
 					  {px, py, pz}, {ax, ay, az}, bmin, bmax);
 		}
 
@@ -1127,29 +1162,34 @@ namespace nkentseu {
 					void (*bati)(Output &, const NkFamilyParams &);
 					const char *formulaire;
 			};
+
 			// ⚠️ `<metres>` ET JAMAIS `<m>` (mesure du 22/09). Avec `largeur <m>`, le 7B
 			//    a repondu `largeur 0.08 m hauteur 0.12 m` : l'unite abregee dans le
 			//    gabarit invite a la RECOPIER dans la reponse, et le lecteur a rejete
 			//    deux parametres inconnus (« m », « 0.12 »). Le mot entier ne se
 			//    recopie pas.
 			const Family kFamilles[] = {
-					{"porte", &Porte,
-					 "famille porte style <simple|chinois> largeur <metres> hauteur <metres> battants <1|2> detail <simple|detaille>"},
-					{"portail", &Porte,
-					 "famille portail style <simple|chinois> largeur <metres> hauteur <metres> battants <1|2> detail <simple|detaille>"},
-					{"table", &Table,
-					 					 // ⚠️ PAS DE CHAMP `pieds` (25/09). Le formulaire le demandait, `Table`
-					 // ne le lit pas -- quatre pieds, toujours -- et le lecteur du
-					 // modeleur n'en connait pas la cle : le modele repondait
-					 // consciencieusement `pieds 4` et recevait « parametre inconnu
-					 // « pieds », ignore ». Un formulaire ne demande QUE ce que le
-					 // constructeur honore ; sinon il fabrique un refus a partir de sa
-					 // propre question.
-					 "famille table largeur <metres> profondeur <metres> hauteur <metres> detail <simple|detaille>"},
-					{"maison", &Maison,
-					 "famille maison toit <deux_pans|plat> largeur <metres> profondeur <metres> etages <1|2|3> fenetres <2..6> detail <simple|detaille>"},
+				{"porte", &Porte,
+				 "famille porte style <simple|chinois> largeur <metres> hauteur <metres> battants <1|2> detail "
+				 "<simple|detaille>"},
+				{"portail", &Porte,
+				 "famille portail style <simple|chinois> largeur <metres> hauteur <metres> battants <1|2> detail "
+				 "<simple|detaille>"},
+				{"table", &Table,
+				 // ⚠️ PAS DE CHAMP `pieds` (25/09). Le formulaire le demandait, `Table`
+				 // ne le lit pas -- quatre pieds, toujours -- et le lecteur du
+				 // modeleur n'en connait pas la cle : le modele repondait
+				 // consciencieusement `pieds 4` et recevait « parametre inconnu
+				 // « pieds », ignore ». Un formulaire ne demande QUE ce que le
+				 // constructeur honore ; sinon il fabrique un refus a partir de sa
+				 // propre question.
+				 "famille table largeur <metres> profondeur <metres> hauteur <metres> detail <simple|detaille>"},
+				{"maison", &Maison,
+				 "famille maison toit <deux_pans|plat> largeur <metres> profondeur <metres> etages <1|2|3> fenetres "
+				 "<2..6> detail <simple|detaille>"},
 			};
 			const int32 kNbFamilles = (int32)(sizeof(kFamilles) / sizeof(kFamilles[0]));
+
 			const Family *Find(const char *name) {
 				if (!name)
 					return nullptr;
@@ -1196,13 +1236,14 @@ namespace nkentseu {
 					const char *field;
 					const char *values; ///< separees par '|', la PREMIERE est le defaut
 			};
+
 			const Enumere kEnumeres[] = {
-					{"porte", "style", "simple|chinois"},
-					{"portail", "style", "simple|chinois"},
-					{"maison", "toit", "deux_pans|plat"},
-					{"maison", "style", "deux_pans|plat"},
-					{nullptr, "detail", "detaille|simple"},
-					{nullptr, "silhouette", "droit|evase|ventru|goulot|coupe|dome|conique|colonne"},
+				{"porte", "style", "simple|chinois"},
+				{"portail", "style", "simple|chinois"},
+				{"maison", "toit", "deux_pans|plat"},
+				{"maison", "style", "deux_pans|plat"},
+				{nullptr, "detail", "detaille|simple"},
+				{nullptr, "silhouette", "droit|evase|ventru|goulot|coupe|dome|conique|colonne"},
 			};
 		} // namespace
 
@@ -1219,11 +1260,12 @@ namespace nkentseu {
 					const char *family;
 					float32 lo[3], hi[3], def[3]; ///< largeur, hauteur, profondeur
 			};
+
 			const DimPlausible kDims[] = {
-					{"porte", {0.70f, 2.00f, 0.05f}, {1.60f, 2.20f, 0.30f}, {0.90f, 2.10f, 0.14f}},
-					{"portail", {1.20f, 1.80f, 0.05f}, {4.00f, 3.40f, 0.40f}, {2.40f, 2.60f, 0.20f}},
-					{"table", {0.60f, 0.72f, 0.40f}, {2.60f, 0.78f, 1.20f}, {1.40f, 0.75f, 0.80f}},
-					{"maison", {4.00f, 2.50f, 4.00f}, {20.00f, 12.00f, 16.00f}, {9.00f, 6.00f, 7.00f}},
+				{"porte", {0.70f, 2.00f, 0.05f}, {1.60f, 2.20f, 0.30f}, {0.90f, 2.10f, 0.14f}},
+				{"portail", {1.20f, 1.80f, 0.05f}, {4.00f, 3.40f, 0.40f}, {2.40f, 2.60f, 0.20f}},
+				{"table", {0.60f, 0.72f, 0.40f}, {2.60f, 0.78f, 1.20f}, {1.40f, 0.75f, 0.80f}},
+				{"maison", {4.00f, 2.50f, 4.00f}, {20.00f, 12.00f, 16.00f}, {9.00f, 6.00f, 7.00f}},
 			};
 		} // namespace
 
@@ -1245,7 +1287,7 @@ namespace nkentseu {
 		}
 
 		bool NkFamilyAllowedValue(const char *family, const char *field, const char *value, char *remplacement,
-									  uint32 cap) {
+								  uint32 cap) {
 			if (!field || !value)
 				return true;
 			for (const Enumere &e : kEnumeres) {
@@ -1275,8 +1317,7 @@ namespace nkentseu {
 			return true; // champ libre (un nombre) : rien a controler ici
 		}
 
-		int32 NkFamilyBuild(const NkFamilyParams &p, NkVector<NkFamilyPart> &out, char *pourquoi,
-								  uint32 capPourquoi) {
+		int32 NkFamilyBuild(const NkFamilyParams &p, NkVector<NkFamilyPart> &out, char *pourquoi, uint32 capPourquoi) {
 			// ── LE FICHIER D'ABORD (Q16) ──────────────────────────────────────
 			// ⚠️ ET SON REFUS N'EFFACE PAS LE REPLI : si l'interprete refuse (recette
 			//    invalide, ou `implementation cpp`), on essaie le C++. Un fichier mal

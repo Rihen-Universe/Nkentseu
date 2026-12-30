@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkExcitation.cpp
 // Port fidèle de libopus (decode_pulses.c, shell_coder.c, code_signs.c).
@@ -11,16 +13,17 @@ namespace nkentseu {
 
 		using M = NkSilkMath;
 
-		static constexpr int32 SHELL = 16;			  // SHELL_CODEC_FRAME_LENGTH
-		static constexpr int32 LOG2_SHELL = 4;		  // LOG2_SHELL_CODEC_FRAME_LENGTH
-		static constexpr int32 SILK_MAX_PULSES = 16;  // seuil d'extension LSB
+		static constexpr int32 SHELL = 16;			 // SHELL_CODEC_FRAME_LENGTH
+		static constexpr int32 LOG2_SHELL = 4;		 // LOG2_SHELL_CODEC_FRAME_LENGTH
+		static constexpr int32 SILK_MAX_PULSES = 16; // seuil d'extension LSB
 		static constexpr int32 N_RATE_LEVELS = 10;
-		static constexpr int32 kMaxShellBlocks = 24;  // MAX_FRAME_LENGTH/16 (=20) + marge
+		static constexpr int32 kMaxShellBlocks = 24; // MAX_FRAME_LENGTH/16 (=20) + marge
 
 		// silk_dec_map(x) = 2x-1 (0→-1, 1→+1) ; silk_enc_map(x) = (x>>15)+1.
 		static inline int32 decMap(int32 x) {
 			return M::LSHIFT(x, 1) - 1;
 		}
+
 		static inline int32 encMap(int32 x) {
 			return M::RSHIFT(x, 15) + 1;
 		}
@@ -134,10 +137,12 @@ namespace nkentseu {
 			if (p > 0)
 				enc.EncodeIcdf(p_child1, &shell_table[kSilk_shell_code_table_offsets[p]], 8);
 		}
+
 		static void combinePulses(int32 *out, const int32 *in, int32 len) {
 			for (int32 k = 0; k < len; k++)
 				out[k] = in[2 * k] + in[2 * k + 1];
 		}
+
 		static void shellEncoder(NkOpusRangeEncoder &enc, const int32 *pulses0) {
 			int32 p1[8], p2[4], p3[2], p4[1];
 			combinePulses(p1, pulses0, 8);
@@ -160,6 +165,7 @@ namespace nkentseu {
 			encodeSplit(enc, pulses0[12], p1[6], kSilk_shell_code_table0);
 			encodeSplit(enc, pulses0[14], p1[7], kSilk_shell_code_table0);
 		}
+
 		static void encodeSigns(NkOpusRangeEncoder &enc, const int8 *pulses, int32 length, int32 signalType,
 								int32 quantOffsetType, const int32 *sum_pulses) {
 			uint8 icdf[2];

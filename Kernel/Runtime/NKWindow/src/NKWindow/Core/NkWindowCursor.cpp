@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkWindowCursor.cpp — implémentation de NkWindow::SetCursor.
 // Mappe NkCursorType sur les curseurs natifs. Win32 : IDC_* + ::SetCursor, le
@@ -50,11 +52,11 @@ namespace nkentseu {
 			return;
 		HWND underC = ::WindowFromPoint(ptC);
 		if (underC && ::GetAncestor(underC, GA_ROOT) == mData.mHwnd)
-			::SetCursor(hc);		  // applique immédiatement si dans le client
+			::SetCursor(hc); // applique immédiatement si dans le client
 	}
 
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-	// (17/12/2026, M1, fenetres-mac-1) macOS EST CABLE : NkWindow::SetCursor vit dans
+	// (17/12/2026, M1) macOS EST CABLE : NkWindow::SetCursor vit dans
 	// Platform/Cocoa/NkCocoaWindow.mm (NSCursor ne s'ecrit qu'en Objective-C). La branche
 	// suivante garde sa mention de macOS pour la lecture ; elle ne le voit plus.
 #elif defined(NKENTSEU_PLATFORM_LINUX) || defined(NKENTSEU_PLATFORM_MACOS)
@@ -73,13 +75,13 @@ namespace nkentseu {
 	// phrase fait chercher ailleurs, la seconde fait attendre un correctif.
 	void NkWindow::SetCursor(NkCursorType /*cursor*/) {
 		NkWindowRefuseMethod("SetCursor",
-#	if defined(NKENTSEU_PLATFORM_MACOS)
-							   "Cocoa",
-#	else
-							   "X11/Wayland",
-#	endif
-							   "La forme du curseur n'est implementee que sur Win32 ; "
-							   "les curseurs natifs de ce dorsal ne sont pas encore cables.");
+#if defined(NKENTSEU_PLATFORM_MACOS)
+							 "Cocoa",
+#else
+							 "X11/Wayland",
+#endif
+							 "La forme du curseur n'est implementee que sur Win32 ; "
+							 "les curseurs natifs de ce dorsal ne sont pas encore cables.");
 	}
 
 #else

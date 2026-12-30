@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkPdfGlyphList.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -11,6 +13,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKPDFGLYPHLIST_H__
+#define __NKENTSEU_NKMEDIA_NKPDFGLYPHLIST_H__
 
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTypes.h"
@@ -32,3 +37,5 @@ namespace nkentseu {
 		} // namespace pdf
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKPDFGLYPHLIST_H__

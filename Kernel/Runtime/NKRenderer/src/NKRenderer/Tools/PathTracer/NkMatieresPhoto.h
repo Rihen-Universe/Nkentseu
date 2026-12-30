@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMATIERESPHOTO_H__
+#define __NKENTSEU_NKRENDERER_NKMATIERESPHOTO_H__
 /**
  * @file NkMatieresPhoto.h
  * @brief Les matières tirées de photos sous licence CC0 (couleur, normale, rugosité, déplacement), rangées hors
@@ -6,17 +9,19 @@
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresPhoto.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 //
 // =============================================================================
-//  LES CARTES IMAGE CC0 (13/11/2026, rendu-realiste)
+//  LES CARTES IMAGE CC0 (13/11/2026)
 // =============================================================================
 //  Des PHOTOS de matieres (Poly Haven, ambientCG, licence CC0, 2K), rangees hors de
-//  git dans D:\Rihen\References\textures_cc0\<source>\<nom>\ : couleur_2k.jpg,
+//  git (bibliotheque de textures de reference, un dossier par source et par nom) : couleur_2k.jpg,
 //  normale_2k.jpg (convention OpenGL : le vert monte vers le HAUT de l'image),
 //  rugosite_2k.jpg, deplacement_2k.jpg et echelle.txt (les metres couverts par une
 //  repetition). Rien de ces images n'entre dans git ni dans un kit.
@@ -52,10 +57,10 @@ namespace nkentseu {
 		 */
 		struct NkPhotoSet {
 				bool ok = false;
-				char color[520] = {0}; ///< couleur cuite (PNG sRGB)
-				char normal[520] = {0}; ///< normale (PNG lineaire, vert inverse : +y = v croissants)
-				char orm[520] = {0};	 ///< occlusion / rugosite / metal (PNG lineaire)
-				float32 scale = 1.f;	 ///< metres couverts par une repetition (echelle.txt)
+				char color[520] = {0};				 ///< couleur cuite (PNG sRGB)
+				char normal[520] = {0};				 ///< normale (PNG lineaire, vert inverse : +y = v croissants)
+				char orm[520] = {0};				 ///< occlusion / rugosite / metal (PNG lineaire)
+				float32 scale = 1.f;				 ///< metres couverts par une repetition (echelle.txt)
 				float32 medLin[3] = {1.f, 1.f, 1.f}; ///< mediane lineaire de la photo (avant cuisson ; 1 si deja cuite)
 				float32 medRug = 1.f;				 ///< mediane de la rugosite de la photo (idem)
 		};
@@ -73,8 +78,8 @@ namespace nkentseu {
 		 * @param out Reçoit les cartes.
 		 * @return Faux si une image source manque ou si l'ecriture echoue (la matiere reste alors sans photo).
 		 */
-		bool NkPhotoPreparer(const char *root, const char *name, const float32 *color, float32 rugosite, float32 contraste,
-							 const char *cache, int32 size, NkPhotoSet &out);
+		bool NkPhotoPreparer(const char *root, const char *name, const float32 *color, float32 rugosite,
+							 float32 contraste, const char *cache, int32 size, NkPhotoSet &out);
 
 		/**
 		 * @brief LE BANC (sans carte graphique) des cartes cuites.
@@ -94,3 +99,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMATIERESPHOTO_H__

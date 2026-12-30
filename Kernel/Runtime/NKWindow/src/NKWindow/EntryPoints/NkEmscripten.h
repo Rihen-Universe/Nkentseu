@@ -1,4 +1,6 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 // =============================================================================
 // NkEmscripten.h â€” Point d'entrÃ©e WebAssembly (Emscripten)
@@ -27,7 +29,8 @@ namespace nkentseu {
 
 /**
  * @fn main
- * @brief Point d'entrée du processus : range les arguments dans NkEntryState, démarre le runtime (NkEntryRuntimeInit), appelle nkmain() puis arrête le runtime.
+ * @brief Point d'entrée du processus : range les arguments dans NkEntryState, démarre le runtime (NkEntryRuntimeInit),
+ * appelle nkmain() puis arrête le runtime.
  * @param argc Nombre d'arguments.
  * @param argv Arguments du processus.
  * @return Le code rendu par nkmain(), ou -1 si le runtime n'a pas démarré.

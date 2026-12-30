@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkIXrBackend.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -20,8 +21,9 @@
 //     la fabrique (NkXrBackendFactory) qui remet le pointeur à nullptr —
 //     même geste que NkDeviceFactory de NKRHI.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -48,68 +50,69 @@ namespace nkentseu {
 		 */
 		enum class NkXrBackendType : uint8 {
 			NK_XrBackendType_Simulator = 0,
-			NK_XrBackendType_OpenXR = 1,    ///< Étage 2 — pas encore implémenté.
+			NK_XrBackendType_OpenXR = 1, ///< Étage 2 — pas encore implémenté.
 		};
 
 		// ── Description de session ───────────────────────────────────────────
 		// ── Réglages du casque SIMULÉ ────────────────────────────────────────
 		/**
 		 * @struct NkXrSimulatorConfig
-		 * @brief Les réglages du casque SIMULÉ : pose figée (captures reproductibles), champ imposé, taille, vitesse, latence, cadence.
-		 *   Angles en degrés, positions en mètres, vitesse en m/s, latence en secondes, cadence en Hz.
+		 * @brief Les réglages du casque SIMULÉ : pose figée (captures reproductibles), champ imposé, taille, vitesse,
+		 * latence, cadence. Angles en degrés, positions en mètres, vitesse en m/s, latence en secondes, cadence en Hz.
 		 * @ingroup NKXR
 		 */
 		struct NkXrSimulatorConfig {
-			// Pose figée : pour les captures reproductibles (les entrées sont
-			// alors ignorées). Angles en DEGRÉS, position en mètres.
-			bool poseFixed = false;
-			float32 yawDegrees = 0.f;
-			float32 pitchDegrees = 0.f;
-			NkVec3f position{ 0.f, 1.70f, 0.f };
+				// Pose figée : pour les captures reproductibles (les entrées sont
+				// alors ignorées). Angles en DEGRÉS, position en mètres.
+				bool poseFixed = false;
+				float32 yawDegrees = 0.f;
+				float32 pitchDegrees = 0.f;
+				NkVec3f position{0.f, 1.70f, 0.f};
 
-			// FOV imposé (sinon symétrique, dérivé de l'aspect de la fenêtre).
-			bool fovOverride = false;
-			NkXrFov fov{};
-			float32 eyeHeightMeters = 1.70f;
-			float32 moveSpeed = 2.5f;      ///< m/s
-			float32 latencySeconds = 0.f;  ///< latence de tracking simulée
-			float32 displayHz = 72.f;
+				// FOV imposé (sinon symétrique, dérivé de l'aspect de la fenêtre).
+				bool fovOverride = false;
+				NkXrFov fov{};
+				float32 eyeHeightMeters = 1.70f;
+				float32 moveSpeed = 2.5f;	  ///< m/s
+				float32 latencySeconds = 0.f; ///< latence de tracking simulée
+				float32 displayHz = 72.f;
 		};
 
 		/**
 		 * @struct NkXrSessionDesc
-		 * @brief La description d'une session XR : backend, fenêtre hôte (nullptr = sans tête), écart des pupilles, réglages de restitution.
-		 *   Tout se règle par le code ; NkXrApplyEnvOverrides n'est qu'une couche de développement par-dessus.
+		 * @brief La description d'une session XR : backend, fenêtre hôte (nullptr = sans tête), écart des pupilles,
+		 * réglages de restitution. Tout se règle par le code ; NkXrApplyEnvOverrides n'est qu'une couche de
+		 * développement par-dessus.
 		 * @ingroup NKXR
 		 */
 		struct NkXrSessionDesc {
-			NkXrBackendType backend = NkXrBackendType::NK_XrBackendType_Simulator;
+				NkXrBackendType backend = NkXrBackendType::NK_XrBackendType_Simulator;
 
-			// Fenêtre hôte du simulateur (stéréo côte à côte + souris/clavier).
-			// nullptr accepté : mode « sans tête » pour les tests numériques —
-			// le simulateur tourne alors sur sa pose scriptée, sans entrées.
-			NkWindow *window = nullptr;
-			float32 ipdMeters = 0.063f;  ///< Écart interpupillaire.
+				// Fenêtre hôte du simulateur (stéréo côte à côte + souris/clavier).
+				// nullptr accepté : mode « sans tête » pour les tests numériques —
+				// le simulateur tourne alors sur sa pose scriptée, sans entrées.
+				NkWindow *window = nullptr;
+				float32 ipdMeters = 0.063f; ///< Écart interpupillaire.
 
-			// Profondeur de la projection recommandée par GetSystemInfo — le
-			// backend n'impose rien, il mémorise pour qui la lui demande.
-			bool depthZeroToOne = false;
+				// Profondeur de la projection recommandée par GetSystemInfo — le
+				// backend n'impose rien, il mémorise pour qui la lui demande.
+				bool depthZeroToOne = false;
 
-			// ── Réglages de restitution ──────────────────────────────────────
-			// TOUT est un champ : une application (ou son interface de
-			// réglages) doit pouvoir tout piloter par le code. Les variables
-			// d'environnement ne sont qu'une COUCHE optionnelle par-dessus
-			// (NkXrApplyEnvOverrides) réservée au développement.
-			float32 renderScale = 0.85f;         ///< × la taille recommandée par œil
-			bool halfRate = true;                ///< verrou demi-cadence (régularité)
-			bool submitDepthLayer = true;        ///< profondeur au compositeur
-			float32 requestedRefreshRateHz = 0.f;///< 0 = laisser le runtime décider
+				// ── Réglages de restitution ──────────────────────────────────────
+				// TOUT est un champ : une application (ou son interface de
+				// réglages) doit pouvoir tout piloter par le code. Les variables
+				// d'environnement ne sont qu'une COUCHE optionnelle par-dessus
+				// (NkXrApplyEnvOverrides) réservée au développement.
+				float32 renderScale = 0.85f;		  ///< × la taille recommandée par œil
+				bool halfRate = true;				  ///< verrou demi-cadence (régularité)
+				bool submitDepthLayer = true;		  ///< profondeur au compositeur
+				float32 requestedRefreshRateHz = 0.f; ///< 0 = laisser le runtime décider
 
-			// Chemin d'un loader OpenXR à charger en priorité (nullptr = auto).
-			const char *openXrLoaderPath = nullptr;
-			bool listExtensions = false;         ///< journaliser les extensions du runtime
+				// Chemin d'un loader OpenXR à charger en priorité (nullptr = auto).
+				const char *openXrLoaderPath = nullptr;
+				bool listExtensions = false; ///< journaliser les extensions du runtime
 
-			NkXrSimulatorConfig simulator;
+				NkXrSimulatorConfig simulator;
 		};
 
 		// Applique par-dessus une description les variables d'environnement de
@@ -118,8 +121,9 @@ namespace nkentseu {
 		// un développeur l'appelle pour régler sans recompiler.
 		/**
 		 * @fn NkXrApplyEnvOverrides
-		 * @brief Applique par-dessus une description les variables d'environnement de développement NK_XR_* (explicite et optionnel).
-		 *   Une application de production ne l'appelle pas ; une variable absente ou vide laisse le champ tel quel.
+		 * @brief Applique par-dessus une description les variables d'environnement de développement NK_XR_* (explicite
+		 * et optionnel). Une application de production ne l'appelle pas ; une variable absente ou vide laisse le champ
+		 * tel quel.
 		 * @param desc La description à compléter, modifiée en place.
 		 */
 		void NkXrApplyEnvOverrides(NkXrSessionDesc &desc);
@@ -133,27 +137,29 @@ namespace nkentseu {
 
 		/**
 		 * @struct NkXrVulkanRequirements
-		 * @brief Les extensions Vulkan qu'exige le runtime : listes d'instance et de device, noms séparés par des espaces.
+		 * @brief Les extensions Vulkan qu'exige le runtime : listes d'instance et de device, noms séparés par des
+		 * espaces.
 		 * @ingroup NKXR
 		 */
 		struct NkXrVulkanRequirements {
-			// Listes d'extensions au format OpenXR : noms séparés par des
-			// espaces (c'est ce que rendent les fonctions xrGetVulkan*).
-			char instanceExtensions[1024] = {};
-			char deviceExtensions[1024] = {};
+				// Listes d'extensions au format OpenXR : noms séparés par des
+				// espaces (c'est ce que rendent les fonctions xrGetVulkan*).
+				char instanceExtensions[1024] = {};
+				char deviceExtensions[1024] = {};
 		};
 
 		/**
 		 * @struct NkXrVulkanBinding
-		 * @brief Les handles Vulkan que l'application remet au backend après la création de son device (void* : en-têtes sans Vulkan).
+		 * @brief Les handles Vulkan que l'application remet au backend après la création de son device (void* :
+		 * en-têtes sans Vulkan).
 		 * @ingroup NKXR
 		 */
 		struct NkXrVulkanBinding {
-			void *instance = nullptr;        ///< VkInstance
-			void *physicalDevice = nullptr;  ///< VkPhysicalDevice
-			void *device = nullptr;          ///< VkDevice
-			uint32 queueFamilyIndex = 0;
-			uint32 queueIndex = 0;
+				void *instance = nullptr;		///< VkInstance
+				void *physicalDevice = nullptr; ///< VkPhysicalDevice
+				void *device = nullptr;			///< VkDevice
+				uint32 queueFamilyIndex = 0;
+				uint32 queueIndex = 0;
 		};
 
 		// ── Métriques de performance du compositeur ──────────────────────────
@@ -167,13 +173,13 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrPerfMetrics {
-			float32 appCpuMs = -1.f;
-			float32 appGpuMs = -1.f;
-			float32 compositorCpuMs = -1.f;
-			float32 compositorGpuMs = -1.f;
-			float32 appMotionToPhotonMs = -1.f;
-			int32 staleFrames = -1;   ///< Frames que le compositeur a dû réafficher.
-			bool available = false;
+				float32 appCpuMs = -1.f;
+				float32 appGpuMs = -1.f;
+				float32 compositorCpuMs = -1.f;
+				float32 compositorGpuMs = -1.f;
+				float32 appMotionToPhotonMs = -1.f;
+				int32 staleFrames = -1; ///< Frames que le compositeur a dû réafficher.
+				bool available = false;
 		};
 
 		// ── Masque de visibilité (zones invisibles à travers la lentille) ────
@@ -182,20 +188,21 @@ namespace nkentseu {
 		// OpenXR, et elle se projette telle quelle sur le plan near.
 		/**
 		 * @struct NkXrVisibilityMask
-		 * @brief Le masque de visibilité d'un œil : un maillage 2D en tangentes d'angle des zones jamais vues à travers la lentille.
+		 * @brief Le masque de visibilité d'un œil : un maillage 2D en tangentes d'angle des zones jamais vues à travers
+		 * la lentille.
 		 * @ingroup NKXR
 		 */
 		struct NkXrVisibilityMask {
-			NkVector<NkVec2f> vertices;
-			NkVector<uint32> indices;
-			bool valid = false;
+				NkVector<NkVec2f> vertices;
+				NkVector<uint32> indices;
+				bool valid = false;
 		};
 
 		// ── Le contrat backend ───────────────────────────────────────────────
 		/**
 		 * @class NkIXrBackend
-		 * @brief Le contrat d'un backend XR (simulateur ou OpenXR) : rien du backend ne doit transparaître dans l'API publique.
-		 *   Préfixe NKI des interfaces ; création et destruction par NkXrBackendFactory.
+		 * @brief Le contrat d'un backend XR (simulateur ou OpenXR) : rien du backend ne doit transparaître dans l'API
+		 * publique. Préfixe NKI des interfaces ; création et destruction par NkXrBackendFactory.
 		 * @ingroup NKXR
 		 */
 		class NkIXrBackend {
@@ -207,7 +214,8 @@ namespace nkentseu {
 				 * @fn Initialize
 				 * @brief Démarre le backend : instance, système et état initial selon la description.
 				 * @param desc La description de la session.
-				 * @return false si le backend ne peut pas servir (pas de runtime, pas de casque) ; la fabrique le détruit alors.
+				 * @return false si le backend ne peut pas servir (pas de runtime, pas de casque) ; la fabrique le
+				 * détruit alors.
 				 */
 				virtual bool Initialize(const NkXrSessionDesc &desc) = 0;
 
@@ -247,7 +255,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn BindVulkan
-				 * @brief Remet au backend les handles Vulkan créés par l'application, APRÈS la création du device. Par défaut : accepté sans effet.
+				 * @brief Remet au backend les handles Vulkan créés par l'application, APRÈS la création du device. Par
+				 * défaut : accepté sans effet.
 				 * @param binding L'instance, le device physique, le device et la file graphique.
 				 * @return false si la liaison est refusée par le runtime.
 				 */
@@ -264,7 +273,8 @@ namespace nkentseu {
 				// sans rien faire : son « casque » est la fenêtre, déjà servie.
 				/**
 				 * @fn CreateHmdSwapchains
-				 * @brief Crée les swapchains du CASQUE, possédées par le backend. Par défaut (simulateur) : accepté sans effet.
+				 * @brief Crée les swapchains du CASQUE, possédées par le backend. Par défaut (simulateur) : accepté
+				 * sans effet.
 				 * @param width La largeur d'image par œil, en pixels.
 				 * @param height La hauteur d'image par œil, en pixels.
 				 * @return false si le runtime refuse la création.
@@ -281,8 +291,9 @@ namespace nkentseu {
 				// alors à peine — c'est le remède aux « sauts ».
 				/**
 				 * @fn SubmitEyes
-				 * @brief Remet au compositeur les images d'œil rendues par l'application ; il les copie et les compose au prochain EndFrame.
-				 *   Par défaut (simulateur) : accepté sans effet. Une profondeur fournie permet la reprojection positionnelle.
+				 * @brief Remet au compositeur les images d'œil rendues par l'application ; il les copie et les compose
+				 * au prochain EndFrame. Par défaut (simulateur) : accepté sans effet. Une profondeur fournie permet la
+				 * reprojection positionnelle.
 				 * @param views Les vues (pose et champ) utilisées au rendu, une par œil.
 				 * @param nativeImageLeft L'image de l'œil gauche, handle natif opaque (VkImage sous Vulkan).
 				 * @param nativeImageRight L'image de l'œil droit, handle natif opaque.
@@ -295,9 +306,8 @@ namespace nkentseu {
 				 * @return false si la soumission est refusée.
 				 */
 				virtual bool SubmitEyes(const NkXrView views[NK_XR_EYE_COUNT], uint64 nativeImageLeft,
-										uint64 nativeImageRight, uint32 width, uint32 height,
-										uint64 depthLeft = 0, uint64 depthRight = 0, float32 nearZ = 0.f,
-										float32 farZ = 0.f) {
+										uint64 nativeImageRight, uint32 width, uint32 height, uint64 depthLeft = 0,
+										uint64 depthRight = 0, float32 nearZ = 0.f, float32 farZ = 0.f) {
 					(void)views;
 					(void)nativeImageLeft;
 					(void)nativeImageRight;
@@ -334,7 +344,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn BeginSession
-				 * @brief Démarre la session ; l'état doit être READY. Les changements d'état suivants arrivent par PollEvent.
+				 * @brief Démarre la session ; l'état doit être READY. Les changements d'état suivants arrivent par
+				 * PollEvent.
 				 * @return false si la session n'est pas READY ou si le runtime refuse.
 				 */
 				virtual bool BeginSession() = 0;
@@ -348,7 +359,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn RequestExit
-				 * @brief Demande la fin définitive de la session ; l'état passe ensuite à STOPPING puis EXITING, par événements.
+				 * @brief Demande la fin définitive de la session ; l'état passe ensuite à STOPPING puis EXITING, par
+				 * événements.
 				 */
 				virtual void RequestExit() = 0;
 
@@ -385,7 +397,8 @@ namespace nkentseu {
 				 * @param outViews Reçoit une vue par œil.
 				 * @return false si le tracking n'a encore aucune pose à rendre.
 				 */
-				virtual bool LocateViews(NkXrSpaceType space, NkXrTime displayTime, NkXrView outViews[NK_XR_EYE_COUNT]) = 0;
+				virtual bool LocateViews(NkXrSpaceType space, NkXrTime displayTime,
+										 NkXrView outViews[NK_XR_EYE_COUNT]) = 0;
 
 				// Pose de l'origine de « space » exprimée dans « base ».
 				/**
@@ -401,7 +414,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn AttachActions
-				 * @brief Attache les actions déclarées par l'application ; leurs handles sont leurs indices + 1 dans ce tableau.
+				 * @brief Attache les actions déclarées par l'application ; leurs handles sont leurs indices + 1 dans ce
+				 * tableau.
 				 * @param actions Les déclarations d'actions (copiées).
 				 * @param count Le nombre de déclarations.
 				 */
@@ -420,7 +434,8 @@ namespace nkentseu {
 				// Défaut neutre : le simulateur n'a rien à faire vibrer.
 				/**
 				 * @fn ApplyHaptic
-				 * @brief Fait vibrer la manette liée à une action NK_XrActionType_Haptic. Par défaut (simulateur) : accepté sans effet.
+				 * @brief Fait vibrer la manette liée à une action NK_XrActionType_Haptic. Par défaut (simulateur) :
+				 * accepté sans effet.
 				 * @param handle L'action de vibration.
 				 * @param amplitude L'amplitude, de 0 à 1.
 				 * @param durationSeconds La durée, en secondes.
@@ -465,14 +480,17 @@ namespace nkentseu {
 
 				/**
 				 * @fn LocateActionPose
-				 * @brief La pose d'une action de type pose (visée ou paume), exprimée dans l'espace demandé, à l'instant time.
+				 * @brief La pose d'une action de type pose (visée ou paume), exprimée dans l'espace demandé, à
+				 * l'instant time.
 				 * @param handle L'action, de type NK_XrActionType_Pose.
 				 * @param space L'espace de référence de la pose rendue.
 				 * @param time L'instant de la localisation.
 				 * @param outPose Reçoit la pose.
-				 * @return false si le handle est invalide, si l'action n'est pas une pose, ou si le tracking n'a aucune pose.
+				 * @return false si le handle est invalide, si l'action n'est pas une pose, ou si le tracking n'a aucune
+				 * pose.
 				 */
-				virtual bool LocateActionPose(NkXrActionHandle handle, NkXrSpaceType space, NkXrTime time, NkXrPose &outPose) = 0;
+				virtual bool LocateActionPose(NkXrActionHandle handle, NkXrSpaceType space, NkXrTime time,
+											  NkXrPose &outPose) = 0;
 
 				// Vraies mains (XR_EXT_hand_tracking). Défaut : pas de mains —
 				// le simulateur et les runtimes sans l'extension répondent
@@ -526,7 +544,8 @@ namespace nkentseu {
 				// Masque de visibilité d'un œil (zones jamais vues).
 				/**
 				 * @fn GetVisibilityMask
-				 * @brief Le masque de visibilité d'un œil (zones jamais vues à travers la lentille). Par défaut : aucun.
+				 * @brief Le masque de visibilité d'un œil (zones jamais vues à travers la lentille). Par défaut :
+				 * aucun.
 				 * @param eye L'œil.
 				 * @param outMask Reçoit le maillage ; outMask.valid dit s'il est servi.
 				 * @return true si le runtime sert le masque.
@@ -539,7 +558,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn LocateHand
-				 * @brief Les articulations d'une vraie main suivie (XR_EXT_hand_tracking). Par défaut : pas de mains, l'application retombe sur les manettes.
+				 * @brief Les articulations d'une vraie main suivie (XR_EXT_hand_tracking). Par défaut : pas de mains,
+				 * l'application retombe sur les manettes.
 				 * @param side La main voulue.
 				 * @param space L'espace de référence des articulations rendues.
 				 * @param time L'instant de la localisation.
@@ -567,7 +587,8 @@ namespace nkentseu {
 				 * @fn Create
 				 * @brief Crée le backend demandé par la description et l'initialise.
 				 * @param desc La description ; desc.backend choisit le simulateur ou OpenXR.
-				 * @return Le backend prêt, possédé par l'appelant (à rendre par Destroy), ou nullptr si Initialize a échoué.
+				 * @return Le backend prêt, possédé par l'appelant (à rendre par Destroy), ou nullptr si Initialize a
+				 * échoué.
 				 */
 				static NkIXrBackend *Create(const NkXrSessionDesc &desc);
 
@@ -576,7 +597,8 @@ namespace nkentseu {
 				// oubliée du pointeur.
 				/**
 				 * @fn Destroy
-				 * @brief Arrête et libère un backend (Shutdown, libération), puis remet le pointeur à nullptr. Sans effet sur nullptr.
+				 * @brief Arrête et libère un backend (Shutdown, libération), puis remet le pointeur à nullptr. Sans
+				 * effet sur nullptr.
 				 * @param backend Le pointeur du backend, remis à nullptr.
 				 */
 				static void Destroy(NkIXrBackend *&backend);

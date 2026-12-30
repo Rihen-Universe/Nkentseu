@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkAccelBench.h — (13/11/2026, plan RTX etape 1) le banc des structures d'acceleration du RHI.
 // =============================================================================
@@ -8,6 +10,9 @@
  * @ingroup RHIModule
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKACCELBENCH_H__
+#define __NKENTSEU_NKRHI_NKACCELBENCH_H__
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {
@@ -29,3 +34,5 @@ namespace nkentseu {
 	int32 NkRhiBancAccel();
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKACCELBENCH_H__

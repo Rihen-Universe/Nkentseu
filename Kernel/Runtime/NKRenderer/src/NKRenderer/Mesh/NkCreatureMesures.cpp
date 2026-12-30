@@ -1,9 +1,11 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Kernel\Runtime\NKRenderer\src\NKRenderer\Mesh\NkCreatureMesures.cpp
 // DESCRIPTION: Implementation des mesures du §6 (voir NkCreatureMesures.h).
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE: 2026-09-29
 // VERSION: 0.1.0
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 
 // ============================================================
@@ -15,7 +17,7 @@
 
 // Nkentseu headers
 #include "NKContainers/Associative/NkHashMap.h"
-#include "NKCore/Text/NkSnprintf.h"  // (lot 3) le diagnostic des liaisons, sans std
+#include "NKCore/Text/NkSnprintf.h" // (lot 3) le diagnostic des liaisons, sans std
 
 // Standard library
 #include <cmath>
@@ -135,7 +137,8 @@ namespace nkentseu {
 				float32 wb = w;
 				// Antipodalite : q et -q sont la meme rotation ; on melange dans le
 				// meme hemisphere, sinon le chemin fait le grand tour.
-				const float32 dot = a.real.w * b.real.w + a.real.x * b.real.x + a.real.y * b.real.y + a.real.z * b.real.z;
+				const float32 dot =
+					a.real.w * b.real.w + a.real.x * b.real.x + a.real.y * b.real.y + a.real.z * b.real.z;
 				if (dot < 0.f) {
 					wb = -w;
 				}
@@ -283,6 +286,7 @@ namespace nkentseu {
 						   (uint64)(uint32)(z + 1048576);
 				};
 				auto bound = [&](float32 c) -> int32 {
+					// Indice de la cellule d'une coordonnée.
 					return (int32)std::floor(c / cellule);
 				};
 				for (uint32 i = 0u; i < (uint32)tris.Size(); ++i) {
@@ -340,8 +344,8 @@ namespace nkentseu {
 							NkVec3f b1 = m.verts[tj.v[1]].pos;
 							NkVec3f b2 = m.verts[tj.v[2]].pos;
 							const bool cut = CutSegment(a0, a1, b0, b1, b2) || CutSegment(a1, a2, b0, b1, b2) ||
-											   CutSegment(a2, a0, b0, b1, b2) || CutSegment(b0, b1, a0, a1, a2) ||
-											   CutSegment(b1, b2, a0, a1, a2) || CutSegment(b2, b0, a0, a1, a2);
+											 CutSegment(a2, a0, b0, b1, b2) || CutSegment(b0, b1, a0, a1, a2) ||
+											 CutSegment(b1, b2, a0, a1, a2) || CutSegment(b2, b0, a0, a1, a2);
 							if (cut) {
 								if (n == 0u && premiere) {
 									premiere[0] = ti.face;
@@ -384,7 +388,7 @@ namespace nkentseu {
 				return n;
 			}
 
-		}  // namespace
+		} // namespace
 
 		// ============================================================
 		// IMPLEMENTATIONS
@@ -507,7 +511,7 @@ namespace nkentseu {
 			if (r.boundaryEdges == 0u && r.aretesNonManifold == 0u) {
 				r.genre = (2 * (int32)r.components - r.euler) / 2;
 			}
-			r.expectedSum = 4 * r.euler;  // quads fermes : Σ(4 - val) = 4 chi = Σ (8 - 8 g)
+			r.expectedSum = 4 * r.euler; // quads fermes : Σ(4 - val) = 4 chi = Σ (8 - 8 g)
 			{
 				uint32 premiere[2] = {0u, 0u};
 				r.autoIntersections = AutoIntersections(m, premiere);
@@ -597,7 +601,8 @@ namespace nkentseu {
 					if (!a.isLoop) {
 						continue;
 					}
-					const bool inBand = (a.os == p && a.s >= sourceLoop[p] - 1e-6f) || (a.os == c && a.s <= targetLoop[c] + 1e-6f);
+					const bool inBand =
+						(a.os == p && a.s >= sourceLoop[p] - 1e-6f) || (a.os == c && a.s <= targetLoop[c] + 1e-6f);
 					if (!inBand) {
 						continue;
 					}
@@ -724,6 +729,7 @@ namespace nkentseu {
 				//    miroir, etait SAUTEE (1399 -> 1401). Le banc a vu « ecart 1 » sur un
 				//    bras parfaitement symetrique -- la force brute trouvait 1,2e-7.
 				auto indice = [&](float32 c) -> int64 {
+					// Indice de la cellule d'une coordonnée.
 					return (int64)std::floor(c / cellule);
 				};
 				auto key = [](int64 x, int64 y, int64 z) -> uint64 {
@@ -798,9 +804,12 @@ namespace nkentseu {
 						if (ma != 0xFFFFFFFFu && mb != 0xFFFFFFFFu && aretes.Find(edgeKey(ma, mb))) {
 							continue;
 						}
-						if (halfWithoutMirror == 0u && a < (uint32)peau.sommets.Size() && b < (uint32)peau.sommets.Size()) {
-							NkSnprintf(r.edgeWithoutBoneMirror[0], sizeof(r.edgeWithoutBoneMirror[0]), "%s", doc.os[peau.sommets[a].os].name);
-							NkSnprintf(r.edgeWithoutBoneMirror[1], sizeof(r.edgeWithoutBoneMirror[1]), "%s", doc.os[peau.sommets[b].os].name);
+						if (halfWithoutMirror == 0u && a < (uint32)peau.sommets.Size() &&
+							b < (uint32)peau.sommets.Size()) {
+							NkSnprintf(r.edgeWithoutBoneMirror[0], sizeof(r.edgeWithoutBoneMirror[0]), "%s",
+									   doc.os[peau.sommets[a].os].name);
+							NkSnprintf(r.edgeWithoutBoneMirror[1], sizeof(r.edgeWithoutBoneMirror[1]), "%s",
+									   doc.os[peau.sommets[b].os].name);
 						}
 						++halfWithoutMirror;
 					}
@@ -881,7 +890,7 @@ namespace nkentseu {
 				}
 				const uint32 p = (uint32)parentOs[c];
 				if (nEnfants[p] >= 2u) {
-					continue;  // enfant de jonction (G2a) : pli non juge, voir enfantsDeJonction
+					continue; // enfant de jonction (G2a) : pli non juge, voir enfantsDeJonction
 				}
 				const NkR32Frame &rp = reps[p];
 				const NkVec3f J = Plus(rp.root, Times(rp.axe, rp.length));
@@ -893,7 +902,7 @@ namespace nkentseu {
 				qr.x = axe.x * std::sin(0.5f * angle);
 				qr.y = axe.y * std::sin(0.5f * angle);
 				qr.z = axe.z * std::sin(0.5f * angle);
-				const NkVec3f RJ = Plus(J, Tourner(Moins(V3(0.f, 0.f, 0.f), J), axe, angle));  // R(0 - J) + J
+				const NkVec3f RJ = Plus(J, Tourner(Moins(V3(0.f, 0.f, 0.f), J), axe, angle)); // R(0 - J) + J
 				const NkQuatDual dParent = Rigide(NkQuat{}, V3(0.f, 0.f, 0.f));
 				const NkQuatDual dEnfant = Rigide(qr, RJ);
 				uint16 chain = 0u;
@@ -928,7 +937,8 @@ namespace nkentseu {
 							// en s le long de l'arc ; 1 au-dela.
 							weightV = 1.f;
 							const float32 sA = targetLoop[c];
-							if (weights == NkCreatureWeights::NK_CreatureWeights_Construction && sA <= 1.f && a.s <= sA + 1e-6f) {
+							if (weights == NkCreatureWeights::NK_CreatureWeights_Construction && sA <= 1.f &&
+								a.s <= sA + 1e-6f) {
 								weightV = 0.5f + 0.25f * (sA > 0.f ? a.s / sA : 1.f);
 							}
 						} else if (a.os == p && weights == NkCreatureWeights::NK_CreatureWeights_Construction) {
@@ -967,7 +977,7 @@ namespace nkentseu {
 						}
 						wf /= (float32)fv.Size();
 						if (wf <= 0.f || wf >= 1.f) {
-							continue;  // rigide : ne peut pas se retourner
+							continue; // rigide : ne peut pas se retourner
 						}
 						// UNE PLIURE : la face est a l'envers pour les DEUX os.
 						const NkVec3f n0 = FaceNormal(m, repos, f);
@@ -987,7 +997,8 @@ namespace nkentseu {
 							r.worstFolds = retournees;
 							std::snprintf(r.worstJoint, sizeof(r.worstJoint), "%s", doc.os[c].name);
 						}
-						r.worstTotalVolumeLoss = totalLoss > r.worstTotalVolumeLoss ? totalLoss : r.worstTotalVolumeLoss;
+						r.worstTotalVolumeLoss =
+							totalLoss > r.worstTotalVolumeLoss ? totalLoss : r.worstTotalVolumeLoss;
 						r.facesRetournees += retournees;
 					} else {
 						r.linearLocalVolumeLoss =
@@ -1000,11 +1011,12 @@ namespace nkentseu {
 			return true;
 		}
 
-	}  // namespace renderer
-}  // namespace nkentseu
+	} // namespace renderer
+} // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // Proprietary License - Free to use and modify
 //
 // Creation Date: 2026-09-29

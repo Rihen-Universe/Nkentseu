@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkArSession.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -24,8 +25,9 @@
 //   - Lissage exponentiel sur la position ET l'orientation (slerp) : une pose
 //     brute tremble, et le tremblement se voit bien plus qu'une petite erreur.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -46,7 +48,7 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		enum class NkArImageFormat : uint8 {
-			NK_ArImageFormat_Gray_8 = 0,  ///< Déjà en niveaux de gris : rien à convertir.
+			NK_ArImageFormat_Gray_8 = 0, ///< Déjà en niveaux de gris : rien à convertir.
 			NK_ArImageFormat_RGBA8 = 1,
 			NK_ArImageFormat_BGRA8 = 2,
 		};
@@ -54,8 +56,9 @@ namespace nkentseu {
 		// ── Que fait-on d'un marqueur qu'on ne voit plus ? ───────────────────
 		/**
 		 * @enum NkArAnchorMode
-		 * @brief Ce que devient la scène d'un marqueur qu'on ne voit plus : SUIVI (elle disparaît après lostToleranceFrames) ou ANCRÉ (elle reste jusqu'à Forget).
-		 *   Le mode ANCRÉ ne vaut que si la caméra ne bouge pas (pas de SLAM).
+		 * @brief Ce que devient la scène d'un marqueur qu'on ne voit plus : SUIVI (elle disparaît après
+		 * lostToleranceFrames) ou ANCRÉ (elle reste jusqu'à Forget). Le mode ANCRÉ ne vaut que si la caméra ne bouge
+		 * pas (pas de SLAM).
 		 * @ingroup NKXR
 		 */
 		enum class NkArAnchorMode : uint8 {
@@ -79,60 +82,63 @@ namespace nkentseu {
 		// ── Réglages de la session AR ────────────────────────────────────────
 		/**
 		 * @struct NkArSessionConfig
-		 * @brief Les réglages de la session AR : mode d'ancrage, détecteur, intrinsèques (ou champ supposé), taille du marqueur, tolérance de perte, lissage.
-		 *   Tailles en mètres, angles en radians (sauf fallbackFovXDegrees, en degrés).
+		 * @brief Les réglages de la session AR : mode d'ancrage, détecteur, intrinsèques (ou champ supposé), taille du
+		 * marqueur, tolérance de perte, lissage. Tailles en mètres, angles en radians (sauf fallbackFovXDegrees, en
+		 * degrés).
 		 * @ingroup NKXR
 		 */
 		struct NkArSessionConfig {
-			NkArAnchorMode anchorMode = NkArAnchorMode::NK_ArAnchorMode_Tracked;
-			NkArDetectorConfig detector;
-			NkArCameraIntrinsics intrinsics;   ///< fx=0 → déduites du FOV ci-dessous
-			float32 fallbackFovXDegrees = 60.f;///< champ supposé si non calibrée
-			float32 markerSizeMeters = 0.10f;  ///< côté du marqueur imprimé
+				NkArAnchorMode anchorMode = NkArAnchorMode::NK_ArAnchorMode_Tracked;
+				NkArDetectorConfig detector;
+				NkArCameraIntrinsics intrinsics;	///< fx=0 → déduites du FOV ci-dessous
+				float32 fallbackFovXDegrees = 60.f; ///< champ supposé si non calibrée
+				float32 markerSizeMeters = 0.10f;	///< côté du marqueur imprimé
 
-			// Combien d'images un marqueur survit sans être revu. 0 = il
-			// disparaît dès la première image ratée (scintillement garanti).
-			uint32 lostToleranceFrames = 8;
+				// Combien d'images un marqueur survit sans être revu. 0 = il
+				// disparaît dès la première image ratée (scintillement garanti).
+				uint32 lostToleranceFrames = 8;
 
-			// Lissage : 0 = pose brute (tremble), 1 = figée. 0,35 tient le
-			// compromis entre stabilité et réactivité, mesuré à l'œil.
-			float32 smoothing = 0.35f;
+				// Lissage : 0 = pose brute (tremble), 1 = figée. 0,35 tient le
+				// compromis entre stabilité et réactivité, mesuré à l'œil.
+				float32 smoothing = 0.35f;
 
-			// Déplacement à partir duquel le lissage s'efface COMPLÈTEMENT.
-			// En deçà, l'écart est traité comme du bruit et fortement filtré ;
-			// au-delà, comme un vrai geste et suivi sans retard. 2 cm sépare
-			// bien les deux à distance de bras : le tremblement d'une pose
-			// mesurée reste millimétrique, un mouvement de la main non.
-			float32 motionReferenceMeters = 0.015f;
+				// Déplacement à partir duquel le lissage s'efface COMPLÈTEMENT.
+				// En deçà, l'écart est traité comme du bruit et fortement filtré ;
+				// au-delà, comme un vrai geste et suivi sans retard. 2 cm sépare
+				// bien les deux à distance de bras : le tremblement d'une pose
+				// mesurée reste millimétrique, un mouvement de la main non.
+				float32 motionReferenceMeters = 0.015f;
 
-			// Même principe pour la ROTATION, avec sa propre référence : vue de
-			// face, un marqueur plan contraint mal son inclinaison, et un bruit
-			// d'un pixel sur un coin fait basculer l'objet de plusieurs degrés.
-			// En deçà de ~12°, on tient le changement pour du bruit et on le
-			// filtre fort ; au-delà, c'est un vrai geste, on le suit.
-			float32 turnReferenceRadians = 0.20f;
+				// Même principe pour la ROTATION, avec sa propre référence : vue de
+				// face, un marqueur plan contraint mal son inclinaison, et un bruit
+				// d'un pixel sur un coin fait basculer l'objet de plusieurs degrés.
+				// En deçà de ~12°, on tient le changement pour du bruit et on le
+				// filtre fort ; au-delà, c'est un vrai geste, on le suit.
+				float32 turnReferenceRadians = 0.20f;
 		};
 
 		// ── Un marqueur SUIVI (pas seulement détecté) ────────────────────────
 		/**
 		 * @struct NkArTrackedMarker
-		 * @brief Un marqueur SUIVI d'une image à l'autre : code, pose lissée dans le repère caméra, derniers coins vus, visibilité et ancienneté.
+		 * @brief Un marqueur SUIVI d'une image à l'autre : code, pose lissée dans le repère caméra, derniers coins vus,
+		 * visibilité et ancienneté.
 		 * @ingroup NKXR
 		 */
 		struct NkArTrackedMarker {
-			int32 id = -1;
-			NkXrPose pose{};            ///< Lissée, dans le repère caméra.
-			NkVec2f corners[4]{};       ///< Derniers coins vus, en pixels.
-			bool visibleThisFrame = false;
-			uint32 framesSinceSeen = 0;
-			uint32 framesTracked = 0;   ///< Ancienneté : un marqueur jeune est moins sûr.
+				int32 id = -1;
+				NkXrPose pose{};	  ///< Lissée, dans le repère caméra.
+				NkVec2f corners[4]{}; ///< Derniers coins vus, en pixels.
+				bool visibleThisFrame = false;
+				uint32 framesSinceSeen = 0;
+				uint32 framesTracked = 0; ///< Ancienneté : un marqueur jeune est moins sûr.
 		};
 
 		// ── La session ───────────────────────────────────────────────────────
 		/**
 		 * @class NkArSession
-		 * @brief La session AR : une image de caméra entre, des poses de marqueurs en sortent ; elle convertit en gris, suit les marqueurs d'une image à l'autre et lisse leur pose.
-		 *   L'application fournit les octets : pas de dépendance à une caméra.
+		 * @brief La session AR : une image de caméra entre, des poses de marqueurs en sortent ; elle convertit en gris,
+		 * suit les marqueurs d'une image à l'autre et lisse leur pose. L'application fournit les octets : pas de
+		 * dépendance à une caméra.
 		 * @note Le détail : Docs/reference/fr/NKXR/NkArSession.md
 		 * @ingroup NKXR
 		 */
@@ -140,7 +146,8 @@ namespace nkentseu {
 			public:
 				/**
 				 * @fn Initialize
-				 * @brief Prépare la session pour une taille d'image : tampons de gris et de masque, intrinsèques (déduites du champ supposé si config.intrinsics.fx <= 0), suivis effacés.
+				 * @brief Prépare la session pour une taille d'image : tampons de gris et de masque, intrinsèques
+				 * (déduites du champ supposé si config.intrinsics.fx <= 0), suivis effacés.
 				 * @param config Les réglages (copiés).
 				 * @param imageWidth La largeur des images, en pixels (16 au moins).
 				 * @param imageHeight La hauteur des images, en pixels (16 au moins).
@@ -163,7 +170,8 @@ namespace nkentseu {
 				 * @param height La hauteur ; doit être celle donnée à Initialize.
 				 * @param stride Les octets par ligne ; 0 = lignes contiguës (width, ou width × 4 en RGBA/BGRA).
 				 * @param format Le format des octets.
-				 * @return Le nombre de marqueurs VISIBLES dans cette image (0 si l'image est absente ou de taille différente).
+				 * @return Le nombre de marqueurs VISIBLES dans cette image (0 si l'image est absente ou de taille
+				 * différente).
 				 */
 				uint32 ProcessFrame(const uint8 *pixels, uint32 width, uint32 height, uint32 stride,
 									NkArImageFormat format);
@@ -173,7 +181,8 @@ namespace nkentseu {
 				// elle les affiche encore — elle a le chiffre pour trancher.
 				/**
 				 * @fn GetTracked
-				 * @brief Tous les marqueurs suivis, y compris ceux momentanément perdus (framesSinceSeen > 0) : l'application décide de les afficher.
+				 * @brief Tous les marqueurs suivis, y compris ceux momentanément perdus (framesSinceSeen > 0) :
+				 * l'application décide de les afficher.
 				 * @return La liste des marqueurs suivis, valide jusqu'au prochain ProcessFrame.
 				 */
 				const NkVector<NkArTrackedMarker> &GetTracked() const {
@@ -233,7 +242,8 @@ namespace nkentseu {
 				// savoir si le problème est le seuillage ou la géométrie.
 				/**
 				 * @fn GetMask
-				 * @brief Le masque de la dernière frame après seuillage (255 = encre), pour savoir si un échec vient du seuillage ou de la géométrie.
+				 * @brief Le masque de la dernière frame après seuillage (255 = encre), pour savoir si un échec vient du
+				 * seuillage ou de la géométrie.
 				 * @return GetGrayWidth() × GetGrayHeight() octets, ou nullptr avant Initialize.
 				 */
 				const uint8 *GetMask() const {

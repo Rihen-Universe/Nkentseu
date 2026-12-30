@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKWINDOWCONFIG_H__
+#define __NKENTSEU_NKWINDOW_NKWINDOWCONFIG_H__
 // =============================================================================
 // NkWindowConfig.h
 // Configuration de création de fenêtre.
@@ -16,20 +21,23 @@
  * @brief Configuration de création d'une fenêtre : position, taille, comportement, apparence, identité, mobile et web.
  * @ingroup NKWindow
  * @note Explication détaillée : Docs/reference/fr/NKWindow/NkWindowConfig.md.
- * @note La taille est toujours la zone client ; la position est toujours le coin haut-gauche de la fenêtre, cadre compris.
- * @note Tous les réglages ne sont pas tenus par tous les dorsaux : un réglage demandé et non tenu sort au journal en refus nommé (voir NkWindowAudit.h).
+ * @note La taille est toujours la zone client ; la position est toujours le coin haut-gauche de la fenêtre, cadre
+ * compris.
+ * @note Tous les réglages ne sont pas tenus par tous les dorsaux : un réglage demandé et non tenu sort au journal en
+ * refus nommé (voir NkWindowAudit.h).
  */
 
 #include "NkTypes.h"
 #include "NKEvent/NkSafeArea.h"
-#include "NkSurfaceHint.h" // ← seul ajout d'include
+#include "NkSurfaceHint.h"					  // ← seul ajout d'include
 #include "NKContainers/Sequential/NkVector.h" // NkWindowIconImage (pixels de l'icone)
 
 namespace nkentseu {
 
 	/**
 	 * @struct NkWebInputOptions
-	 * @brief Options de capture des entrées pour le dorsal web (clavier, souris, toucher, raccourcis du navigateur, menu contextuel).
+	 * @brief Options de capture des entrées pour le dorsal web (clavier, souris, toucher, raccourcis du navigateur,
+	 * menu contextuel).
 	 * @ingroup NKWindow
 	 */
 	struct NkWebInputOptions {
@@ -71,8 +79,12 @@ namespace nkentseu {
 	/**
 	 * @struct NkNativeWindowOptions
 	 * @brief Options natives avancées de création de fenêtre, par poignées opaques valables pour tous les dorsaux.
-	 * @note Poignées externes : Windows HWND ; XLib ::Window ; XCB xcb_window_t ; Wayland (parent seulement) xdg_toplevel* ; macOS NSWindow* ; iOS UIWindow* (externe) et UIView* (parent) ; Android ANativeWindow* ; web const char* (sélecteur du canevas, par exemple "#canvas") ; UWP, Xbox et Noop : poignée opaque.
-	 * @note externalDisplayHandle ne sert que si besoin : XLib Display*, XCB xcb_connection_t*, Wayland wl_display*, macOS NSScreen*, iOS UIScreen* (création interne seulement), Android android_app* (facultatif), web sélecteur de canevas alternatif.
+	 * @note Poignées externes : Windows HWND ; XLib ::Window ; XCB xcb_window_t ; Wayland (parent seulement)
+	 * xdg_toplevel* ; macOS NSWindow* ; iOS UIWindow* (externe) et UIView* (parent) ; Android ANativeWindow* ; web
+	 * const char* (sélecteur du canevas, par exemple "#canvas") ; UWP, Xbox et Noop : poignée opaque.
+	 * @note externalDisplayHandle ne sert que si besoin : XLib Display*, XCB xcb_connection_t*, Wayland wl_display*,
+	 * macOS NSScreen*, iOS UIScreen* (création interne seulement), Android android_app* (facultatif), web sélecteur de
+	 * canevas alternatif.
 	 * @ingroup NKWindow
 	 */
 	struct NkNativeWindowOptions {
@@ -97,8 +109,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	/**
 	 * @struct NkWindowIconImage
-	 * @brief Une taille de l'icône de la fenêtre, en pixels bruts RGBA8 (lignes du haut vers le bas, alpha non prémultiplié).
-	 * @note Des pixels et non un fichier : NKWindow ne dépend pas de NKImage. L'application donne les tailles qu'elle veut, le système choisit celle qui lui convient.
+	 * @brief Une taille de l'icône de la fenêtre, en pixels bruts RGBA8 (lignes du haut vers le bas, alpha non
+	 * prémultiplié).
+	 * @note Des pixels et non un fichier : NKWindow ne dépend pas de NKImage. L'application donne les tailles qu'elle
+	 * veut, le système choisit celle qui lui convient.
 	 * @ingroup NKWindow
 	 */
 	struct NkWindowIconImage {
@@ -109,7 +123,8 @@ namespace nkentseu {
 			/**
 			 * @fn IsValid
 			 * @brief Dit si l'image est utilisable.
-			 * @return true si la largeur et la hauteur sont non nulles et que pixels contient exactement width * height * 4 octets.
+			 * @return true si la largeur et la hauteur sont non nulles et que pixels contient exactement width * height
+			 * * 4 octets.
 			 */
 			bool IsValid() const {
 				return width > 0 && height > 0 && pixels.Size() == static_cast<usize>(width) * height * 4u;
@@ -167,8 +182,13 @@ namespace nkentseu {
 	/**
 	 * @struct NkWindowConfig
 	 * @brief Configuration de création d'une fenêtre, à remplir avant NkWindow::Create.
-	 * @note Contrat taille et position : width, height, minWidth, minHeight, maxWidth, maxHeight et NkWindow::GetSize/SetSize parlent de la zone client (c'est aussi la taille de la swapchain) ; x, y et NkWindow::GetPosition/SetPosition parlent du coin haut-gauche de la fenêtre, cadre compris. SetSize(GetSize()) est une identité, et la conversion client vers fenêtre n'existe qu'à un endroit par dorsal.
-	 * @note Un accesseur décrit le monde, pas la mémoire de NKWindow : IsAlwaysOnTop(), GetOpacity() et IsClickThrough() rendent false, 1.0 et false là où la propriété n'a pas été appliquée ou là où il n'y a pas de fenêtre native.
+	 * @note Contrat taille et position : width, height, minWidth, minHeight, maxWidth, maxHeight et
+	 * NkWindow::GetSize/SetSize parlent de la zone client (c'est aussi la taille de la swapchain) ; x, y et
+	 * NkWindow::GetPosition/SetPosition parlent du coin haut-gauche de la fenêtre, cadre compris. SetSize(GetSize())
+	 * est une identité, et la conversion client vers fenêtre n'existe qu'à un endroit par dorsal.
+	 * @note Un accesseur décrit le monde, pas la mémoire de NKWindow : IsAlwaysOnTop(), GetOpacity() et
+	 * IsClickThrough() rendent false, 1.0 et false là où la propriété n'a pas été appliquée ou là où il n'y a pas de
+	 * fenêtre native.
 	 * @note Table de vérité propriété par dorsal : wiki/Runtime/NKWindow/Proprietes-par-dorsal.md.
 	 * @ingroup NKWindow
 	 */
@@ -268,23 +288,24 @@ namespace nkentseu {
 			bool hideSystemUI = false;	  // Masquer status bar + navigation bar
 			bool lockOrientation = false; // Empêcher la rotation
 			/// @brief (02/12/2026) L'IMAGE SOUS LA DÉCOUPE (l'encoche, le trou de la caméra) : vrai, la
-			///        fenêtre s'étend sous la découpe des bords COURTS, en portrait comme en paysage (Android 9, API 28+ :
-			///        LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES). La zone sûre (GetSafeAreaInsets) dit alors où est la
-			///        découpe, pour que l'interface l'évite. Faux (le défaut) : rien ne change, le système laisse une bande
-			///        noire en paysage (le mode DEFAULT). Ignoré hors d'Android.
+			///        fenêtre s'étend sous la découpe des bords COURTS, en portrait comme en paysage (Android 9, API
+			///        28+ : LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES). La zone sûre (GetSafeAreaInsets) dit alors où
+			///        est la découpe, pour que l'interface l'évite. Faux (le défaut) : rien ne change, le système
+			///        laisse une bande noire en paysage (le mode DEFAULT). Ignoré hors d'Android.
 			bool cutoutShortEdges = false;
 			/// @brief (02/12/2026) « LIBRE » : vrai, NK_ScreenOrientation_Auto suit le capteur EN
 			///        RESPECTANT le verrou de rotation que l'utilisateur a mis sur son téléphone (Android :
 			///        SCREEN_ORIENTATION_FULL_USER, 13). Faux (le défaut) : AUTO suit le capteur même verrou mis
-			///        (SCREEN_ORIENTATION_FULL_SENSOR, 10), comme avant. Lu à chaque SetScreenOrientation : changer ce champ
-			///        (ConfigData()) puis rappeler SetScreenOrientation(AUTO) passe de « capteur » à « libre » en cours
-			///        de jeu. Ignoré hors d'Android.
+			///        (SCREEN_ORIENTATION_FULL_SENSOR, 10), comme avant. Lu à chaque SetScreenOrientation : changer ce
+			///        champ (ConfigData()) puis rappeler SetScreenOrientation(AUTO) passe de « capteur » à « libre » en
+			///        cours de jeu. Ignoré hors d'Android.
 			bool autoRotateRespectsUserLock = false;
 			/// @brief (06/12/2026) PAYSAGE ET PORTRAIT DANS LES DEUX SENS (Android). Vrai : une demande
-			///        NK_ScreenOrientation_Landscape pose SCREEN_ORIENTATION_SENSOR_LANDSCAPE (6 : le paysage, d'un cote
-			///        ou de l'autre selon le capteur) et PORTRAIT pose SENSOR_PORTRAIT (7 : le portrait, a l'endroit ou
-			///        a l'envers). Faux (le defaut : rien ne change pour les autres applications) : LANDSCAPE (0) et
-			///        PORTRAIT (1), un seul sens. Lu a chaque SetScreenOrientation. Ignore hors d'Android.
+			///        NK_ScreenOrientation_Landscape pose SCREEN_ORIENTATION_SENSOR_LANDSCAPE (6 : le paysage, d'un
+			///        cote ou de l'autre selon le capteur) et PORTRAIT pose SENSOR_PORTRAIT (7 : le portrait, a
+			///        l'endroit ou a l'envers). Faux (le defaut : rien ne change pour les autres applications) :
+			///        LANDSCAPE (0) et PORTRAIT (1), un seul sens. Lu a chaque SetScreenOrientation. Ignore hors
+			///        d'Android.
 			bool orientationBothSides = false;
 
 			// --- Web / WASM ---
@@ -301,3 +322,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKWINDOWCONFIG_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltBands.cpp — table des bandes CELT (libopus).
 // =============================================================================
@@ -9,7 +11,7 @@ namespace nkentseu {
 
 		// eband5ms (libopus modes.c) : 22 bornes → 21 bandes, base 2.5 ms (120 éch.) à 48 kHz.
 		//   0 200 400 600 800 1k 1.2 1.4 1.6 2k 2.4 2.8 3.2 4k 4.8 5.6 6.8 8k 9.6 12k 15.6 20k
-		static const int16 kEband5ms[22] = {0,  1,  2,  3,  4,  5,  6,  7,  8,  10, 12,
+		static const int16 kEband5ms[22] = {0,	1,	2,	3,	4,	5,	6,	7,	8,	10, 12,
 											14, 16, 20, 24, 28, 34, 40, 48, 60, 78, 100};
 
 		const int16 *NkCeltBands::Eband5ms() {

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Video/H264/NkH264Encoder.cpp — encodeur H.264 baseline (brique 2b).
 // SPS/PPS + slice IDR (I) + macroblocs I_16×16 (prédiction V/H/DC) + résidu luma
@@ -63,9 +65,11 @@ namespace nkentseu {
 			inline uint8 ClampU8(int32 v) {
 				return (uint8)(v < 0 ? 0 : (v > 255 ? 255 : v));
 			}
+
 			inline int32 Clamp(int32 v, int32 lo, int32 hi) {
 				return v < lo ? lo : (v > hi ? hi : v);
 			}
+
 			// Balayage zig-zag 4×4 (position raster pour chaque indice de scan).
 			const int32 kZigZag[16] = {0, 1, 4, 8, 5, 2, 3, 6, 9, 12, 13, 10, 7, 11, 14, 15};
 
@@ -93,7 +97,7 @@ namespace nkentseu {
 			const int32 kTrAvail[16] = {1, 1, 2, 0, 1, 3, 2, 0, 2, 2, 2, 0, 2, 0, 2, 0};
 
 			// coded_block_pattern Intra (Table 9-4, ChromaArrayType 1/2) : codeNum → CBP.
-			const int32 kCbpIntra[48] = {47, 31, 15, 0,  23, 27, 29, 30, 7,	11, 13, 14, 39, 43, 45, 46,
+			const int32 kCbpIntra[48] = {47, 31, 15, 0,	 23, 27, 29, 30, 7,	 11, 13, 14, 39, 43, 45, 46,
 										 16, 3,	 5,	 10, 12, 19, 21, 26, 28, 35, 37, 42, 44, 1,	 2,	 4,
 										 8,	 17, 18, 20, 24, 6,	 9,	 22, 25, 32, 33, 34, 36, 40, 38, 41};
 
@@ -106,9 +110,18 @@ namespace nkentseu {
 			// tl = coin. avt/avl = disponibilité haut/gauche (pour DC). Sort pred[16] (raster y*4+x).
 			void Predict4x4(int32 mode, const int32 t[8], const int32 l[4], int32 tl, bool avt, bool avl,
 							uint8 pred[16]) {
-				auto T = [&](int32 i) -> int32 { return i < 0 ? tl : t[i]; };
-				auto L = [&](int32 j) -> int32 { return j < 0 ? tl : l[j]; };
-				auto P = [&](int32 y, int32 x, int32 v) { pred[y * 4 + x] = ClampU8(v); };
+				auto T = [&](int32 i) -> int32 {
+					// Voisin du dessus, coin compris.
+					return i < 0 ? tl : t[i];
+				};
+				auto L = [&](int32 j) -> int32 {
+					// Voisin de gauche, coin compris.
+					return j < 0 ? tl : l[j];
+				};
+				auto P = [&](int32 y, int32 x, int32 v) {
+					// Écrit un pixel prédit, borné.
+					pred[y * 4 + x] = ClampU8(v);
+				};
 				switch (mode) {
 					case 0: // Vertical
 						for (int32 y = 0; y < 4; ++y)
@@ -138,8 +151,9 @@ namespace nkentseu {
 						for (int32 y = 0; y < 4; ++y)
 							for (int32 x = 0; x < 4; ++x) {
 								const int32 i = x + y;
-								P(y, x, (x == 3 && y == 3) ? (t[6] + 3 * t[7] + 2) >> 2
-														   : (t[i] + 2 * t[i + 1] + t[i + 2] + 2) >> 2);
+								P(y, x,
+								  (x == 3 && y == 3) ? (t[6] + 3 * t[7] + 2) >> 2
+													 : (t[i] + 2 * t[i + 1] + t[i + 2] + 2) >> 2);
 							}
 						break;
 					case 4: // Diagonal Down-Right
@@ -207,23 +221,22 @@ namespace nkentseu {
 						break;
 				}
 			}
+
 			// --- Filtre de déblocage (§8.7) : tables α/β (8-16) et tC0 (8-17) ---
-			const int32 kAlpha[52] = {0,	0,	 0,	  0,   0,	0,	 0,	  0,   0,	0,	 0,	  0,	0,
-									  0,	0,	 0,	  4,   4,	5,	 6,	  7,   8,	9,	 10,  12,	13,
-									  15,	17,	 20,  22,  25,	28,	 32,  36,  40,	45,	 50,  56,	63,
-									  71,	80,	 90,  101, 113, 127, 144, 162, 182, 203, 226, 255, 255};
-			const int32 kBeta[52] = {0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 2,	 2,
-									 2,	 3,	 3,	 3,	 3,	 4,	 4,	 4,	 6,	 6,	 7,	 7,	 8,	 8,	 9,	 9,	 10, 10,
+			const int32 kAlpha[52] = {0,  0,  0,  0,  0,  0,  0,   0,	0,	 0,	  0,   0,	0,	 0,	  0,   0,  4,  4,
+									  5,  6,  7,  8,  9,  10, 12,  13,	15,	 17,  20,  22,	25,	 28,  32,  36, 40, 45,
+									  50, 56, 63, 71, 80, 90, 101, 113, 127, 144, 162, 182, 203, 226, 255, 255};
+			const int32 kBeta[52] = {0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0, 2,	2,
+									 2,	 3,	 3,	 3,	 3,	 4,	 4,	 4,	 6,	 6,	 7,	 7,	 8,	 8,	 9,	 9, 10, 10,
 									 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 18};
 			const int32 kTc0[52][3] = {
-				{0, 0, 0},	{0, 0, 0},	{0, 0, 0},	{0, 0, 0},	{0, 0, 0},	{0, 0, 0},	{0, 0, 0},
-				{0, 0, 0},	{0, 0, 0},	{0, 0, 0},	{0, 0, 0},	{0, 0, 0},	{0, 0, 0},	{0, 0, 0},
-				{0, 0, 0},	{0, 0, 0},	{0, 0, 0},	{0, 0, 1},	{0, 0, 1},	{0, 0, 1},	{0, 0, 1},
-				{0, 0, 1},	{0, 0, 1},	{0, 1, 1},	{0, 1, 1},	{1, 1, 1},	{1, 1, 1},	{1, 1, 1},
-				{1, 1, 1},	{1, 1, 2},	{1, 1, 2},	{1, 1, 2},	{1, 1, 2},	{1, 2, 3},	{1, 2, 3},
-				{2, 2, 3},	{2, 2, 4},	{2, 3, 4},	{2, 3, 4},	{3, 3, 5},	{3, 4, 6},	{3, 4, 6},
-				{4, 5, 7},	{4, 5, 8},	{5, 6, 9},	{6, 7, 10}, {6, 8, 11}, {7, 9, 12}, {8, 10, 13},
-				{9, 12, 15}, {10, 13, 17}, {11, 17, 25}};
+				{0, 0, 0},	 {0, 0, 0},	  {0, 0, 0},	{0, 0, 0},	 {0, 0, 0}, {0, 0, 0},	{0, 0, 0},	{0, 0, 0},
+				{0, 0, 0},	 {0, 0, 0},	  {0, 0, 0},	{0, 0, 0},	 {0, 0, 0}, {0, 0, 0},	{0, 0, 0},	{0, 0, 0},
+				{0, 0, 0},	 {0, 0, 1},	  {0, 0, 1},	{0, 0, 1},	 {0, 0, 1}, {0, 0, 1},	{0, 0, 1},	{0, 1, 1},
+				{0, 1, 1},	 {1, 1, 1},	  {1, 1, 1},	{1, 1, 1},	 {1, 1, 1}, {1, 1, 2},	{1, 1, 2},	{1, 1, 2},
+				{1, 1, 2},	 {1, 2, 3},	  {1, 2, 3},	{2, 2, 3},	 {2, 2, 4}, {2, 3, 4},	{2, 3, 4},	{3, 3, 5},
+				{3, 4, 6},	 {3, 4, 6},	  {4, 5, 7},	{4, 5, 8},	 {5, 6, 9}, {6, 7, 10}, {6, 8, 11}, {7, 9, 12},
+				{8, 10, 13}, {9, 12, 15}, {10, 13, 17}, {11, 17, 25}};
 
 			// Filtre luma d'une ligne perpendiculaire au bord. `q` pointe q0 ; `d` = pas p→q.
 			void FiltLuma(uint8 *q, int32 d, int32 alpha, int32 beta, int32 bS, int32 tc0) {
@@ -348,7 +361,10 @@ namespace nkentseu {
 			mMp4 = false;
 			if (n >= 4) {
 				const char *e = path + n - 4;
-				auto lc = [](char ch) -> char { return (ch >= 'A' && ch <= 'Z') ? (char)(ch + 32) : ch; };
+				auto lc = [](char ch) -> char {
+					// Passe en minuscule.
+					return (ch >= 'A' && ch <= 'Z') ? (char)(ch + 32) : ch;
+				};
 				if (lc(e[0]) == '.' && lc(e[1]) == 'm' && lc(e[2]) == 'p' && e[3] == '4')
 					mMp4 = true;
 				if (lc(e[0]) == '.' && lc(e[1]) == 'm' && lc(e[2]) == 'o' && lc(e[3]) == 'v')
@@ -678,15 +694,15 @@ namespace nkentseu {
 				const int32 sLT = cl[0] + cl[1] + cl[2] + cl[3], sLB = cl[4] + cl[5] + cl[6] + cl[7];
 				int32 q[4];
 				q[0] = availTop && availLeft ? (sTL + sLT + 4) >> 3
-										   : availTop ? (sTL + 2) >> 2
-										   : availLeft ? (sLT + 2) >> 2
-													   : 128;
+					   : availTop			 ? (sTL + 2) >> 2
+					   : availLeft			 ? (sLT + 2) >> 2
+											 : 128;
 				q[1] = availTop ? (sTR + 2) >> 2 : availLeft ? (sLT + 2) >> 2 : 128;
 				q[2] = availLeft ? (sLB + 2) >> 2 : availTop ? (sTL + 2) >> 2 : 128;
 				q[3] = availTop && availLeft ? (sTR + sLB + 4) >> 3
-										   : availTop ? (sTR + 2) >> 2
-										   : availLeft ? (sLB + 2) >> 2
-													   : 128;
+					   : availTop			 ? (sTR + 2) >> 2
+					   : availLeft			 ? (sLB + 2) >> 2
+											 : 128;
 				for (int32 j = 0; j < 8; ++j)
 					for (int32 i = 0; i < 8; ++i)
 						cPred[comp][j * 8 + i] = ClampU8(q[(i < 4 ? 0 : 1) + (j < 4 ? 0 : 2)]);
@@ -804,10 +820,18 @@ namespace nkentseu {
 				const bool avtl = avt && avl;
 				bool avtr;
 				switch (kTrAvail[blk]) {
-					case 2: avtr = true; break;
-					case 1: avtr = availTop; break;
-					case 3: avtr = availTrMb; break;
-					default: avtr = false; break;
+					case 2:
+						avtr = true;
+						break;
+					case 1:
+						avtr = availTop;
+						break;
+					case 3:
+						avtr = availTrMb;
+						break;
+					default:
+						avtr = false;
+						break;
 				}
 
 				int32 t[8], l[4], tl;
@@ -1252,8 +1276,14 @@ namespace nkentseu {
 			auto Ver = [&](int32 x, int32 y) -> int32 {
 				return R(x, y - 2) - 5 * R(x, y - 1) + 20 * R(x, y) + 20 * R(x, y + 1) - 5 * R(x, y + 2) + R(x, y + 3);
 			};
-			auto B = [&](int32 x, int32 y) -> int32 { return ClampU8((Hor(x, y) + 16) >> 5); };	// demi-pel horiz.
-			auto Hh = [&](int32 x, int32 y) -> int32 { return ClampU8((Ver(x, y) + 16) >> 5); }; // demi-pel vert.
+			auto B = [&](int32 x, int32 y) -> int32 {
+				// Demi-pixel horizontal.
+				return ClampU8((Hor(x, y) + 16) >> 5);
+			}; // demi-pel horiz.
+			auto Hh = [&](int32 x, int32 y) -> int32 {
+				// Demi-pixel vertical.
+				return ClampU8((Ver(x, y) + 16) >> 5);
+			}; // demi-pel vert.
 			auto J = [&](int32 x, int32 y) -> int32 {
 				const int32 j1 = Hor(x, y - 2) - 5 * Hor(x, y - 1) + 20 * Hor(x, y) + 20 * Hor(x, y + 1) -
 								 5 * Hor(x, y + 2) + Hor(x, y + 3);
@@ -1266,22 +1296,54 @@ namespace nkentseu {
 					const int32 ix = bx + x, iy = by + y;
 					int32 v;
 					switch (fy * 4 + fx) {
-						case 0: v = R(ix, iy); break;
-						case 1: v = (R(ix, iy) + B(ix, iy) + 1) >> 1; break;
-						case 2: v = B(ix, iy); break;
-						case 3: v = (B(ix, iy) + R(ix + 1, iy) + 1) >> 1; break;
-						case 4: v = (R(ix, iy) + Hh(ix, iy) + 1) >> 1; break;
-						case 5: v = (B(ix, iy) + Hh(ix, iy) + 1) >> 1; break;
-						case 6: v = (B(ix, iy) + J(ix, iy) + 1) >> 1; break;
-						case 7: v = (B(ix, iy) + Hh(ix + 1, iy) + 1) >> 1; break;
-						case 8: v = Hh(ix, iy); break;
-						case 9: v = (Hh(ix, iy) + J(ix, iy) + 1) >> 1; break;
-						case 10: v = J(ix, iy); break;
-						case 11: v = (J(ix, iy) + Hh(ix + 1, iy) + 1) >> 1; break;
-						case 12: v = (Hh(ix, iy) + R(ix, iy + 1) + 1) >> 1; break;
-						case 13: v = (Hh(ix, iy) + B(ix, iy + 1) + 1) >> 1; break;
-						case 14: v = (J(ix, iy) + B(ix, iy + 1) + 1) >> 1; break;
-						default: v = (Hh(ix + 1, iy) + B(ix, iy + 1) + 1) >> 1; break; // 15
+						case 0:
+							v = R(ix, iy);
+							break;
+						case 1:
+							v = (R(ix, iy) + B(ix, iy) + 1) >> 1;
+							break;
+						case 2:
+							v = B(ix, iy);
+							break;
+						case 3:
+							v = (B(ix, iy) + R(ix + 1, iy) + 1) >> 1;
+							break;
+						case 4:
+							v = (R(ix, iy) + Hh(ix, iy) + 1) >> 1;
+							break;
+						case 5:
+							v = (B(ix, iy) + Hh(ix, iy) + 1) >> 1;
+							break;
+						case 6:
+							v = (B(ix, iy) + J(ix, iy) + 1) >> 1;
+							break;
+						case 7:
+							v = (B(ix, iy) + Hh(ix + 1, iy) + 1) >> 1;
+							break;
+						case 8:
+							v = Hh(ix, iy);
+							break;
+						case 9:
+							v = (Hh(ix, iy) + J(ix, iy) + 1) >> 1;
+							break;
+						case 10:
+							v = J(ix, iy);
+							break;
+						case 11:
+							v = (J(ix, iy) + Hh(ix + 1, iy) + 1) >> 1;
+							break;
+						case 12:
+							v = (Hh(ix, iy) + R(ix, iy + 1) + 1) >> 1;
+							break;
+						case 13:
+							v = (Hh(ix, iy) + B(ix, iy + 1) + 1) >> 1;
+							break;
+						case 14:
+							v = (J(ix, iy) + B(ix, iy + 1) + 1) >> 1;
+							break;
+						default:
+							v = (Hh(ix + 1, iy) + B(ix, iy + 1) + 1) >> 1;
+							break; // 15
 					}
 					out[y * 16 + x] = (uint8)v;
 				}
@@ -1313,8 +1375,8 @@ namespace nkentseu {
 					const int32 rx = cpx + x + ox, ry = cpy + y + oy;
 					const int32 A = C(rx, ry), Bb = C(rx + 1, ry), Cc = C(rx, ry + 1), D = C(rx + 1, ry + 1);
 					out[y * 8 + x] = (uint8)(((8 - fx) * (8 - fy) * A + fx * (8 - fy) * Bb + (8 - fx) * fy * Cc +
-											 fx * fy * D + 32) >>
-											6);
+											  fx * fy * D + 32) >>
+											 6);
 				}
 		}
 
@@ -1408,7 +1470,8 @@ namespace nkentseu {
 				int32 res[16], coef[16], lvl[16];
 				for (int32 r = 0; r < 4; ++r)
 					for (int32 c = 0; c < 4; ++c)
-						res[r * 4 + c] = (int32)mY[(usize)(py + y4 + r) * mLumaW + px + x4 + c] - predY[(y4 + r) * 16 + (x4 + c)];
+						res[r * 4 + c] =
+							(int32)mY[(usize)(py + y4 + r) * mLumaW + px + x4 + c] - predY[(y4 + r) * 16 + (x4 + c)];
 				NkH264Transform::Forward4x4(res, coef);
 				NkH264Transform::Quant4x4(coef, lvl, mQp, false);
 				for (int32 i = 0; i < 16; ++i)
@@ -1475,7 +1538,10 @@ namespace nkentseu {
 					biy = iy;
 				}
 			};
-			auto toInteger = [](int32 q) { return (q + 2) >> 2; }; // quart de pixel -> pixel le plus proche
+			auto toInteger = [](int32 q) {
+				// Quart de pixel vers le pixel le plus proche.
+				return (q + 2) >> 2;
+			}; // quart de pixel -> pixel le plus proche
 			if (mutationZeroSearch) { // contre-epreuve h264-recherche-zero : le vecteur nul seul
 				tryCandidate(0, 0);
 				return n;
@@ -1622,7 +1688,8 @@ namespace nkentseu {
 				int32 res[16], coef[16];
 				for (int32 r = 0; r < 4; ++r)
 					for (int32 c = 0; c < 4; ++c)
-						res[r * 4 + c] = (int32)mY[(usize)(py + y4 + r) * mLumaW + px + x4 + c] - predY[(y4 + r) * 16 + (x4 + c)];
+						res[r * 4 + c] =
+							(int32)mY[(usize)(py + y4 + r) * mLumaW + px + x4 + c] - predY[(y4 + r) * 16 + (x4 + c)];
 				NkH264Transform::Forward4x4(res, coef);
 				NkH264Transform::Quant4x4(coef, lvlBlk[blk], mQp, false);
 			}
@@ -1648,10 +1715,10 @@ namespace nkentseu {
 					break;
 				}
 
-			bs.Ue(0);				  // mb_type = P_L0_16×16
-			bs.Se(bmx - pmx);		  // mvd_l0 x
-			bs.Se(bmy - pmy);		  // mvd_l0 y
-			bs.Ue((uint32)codeNum);	  // coded_block_pattern (Inter)
+			bs.Ue(0);				// mb_type = P_L0_16×16
+			bs.Se(bmx - pmx);		// mvd_l0 x
+			bs.Se(bmy - pmy);		// mvd_l0 y
+			bs.Ue((uint32)codeNum); // coded_block_pattern (Inter)
 			if (cbp > 0)
 				bs.Se(0); // mb_qp_delta
 
@@ -1816,7 +1883,7 @@ namespace nkentseu {
 		// En-tete d'une tranche (§7.3.3) qui commence au macrobloc `firstMb`.
 		void NkH264Encoder::WriteSliceHeader(NkH264BitWriter &bs, int32 firstMb, bool idr) {
 			bs.Clear();
-			bs.Ue((uint32)firstMb);		  // first_mb_in_slice
+			bs.Ue((uint32)firstMb);			  // first_mb_in_slice
 			bs.Ue(idr ? 2u : 0u);			  // slice_type = I ou P
 			bs.Ue(0);						  // pic_parameter_set_id
 			bs.PutBits((uint32)mFrameNum, 8); // frame_num (IDR = 0)
@@ -1842,7 +1909,8 @@ namespace nkentseu {
 		// --------------------------------------------------------------------------
 		void NkH264Encoder::EncodeFrame(NkVector<uint8> &out) {
 			// Type de trame : IDR périodique (intra) sinon P (inter). La 1re trame est toujours IDR.
-			// (23/10) l intervalle se compte DEPUIS LA DERNIERE IDR (une IDR demandee par ForceKeyFrame le remet a zero)
+			// (23/10) l intervalle se compte DEPUIS LA DERNIERE IDR (une IDR demandee par ForceKeyFrame le remet a
+			// zero)
 			const bool idr = mFrame == 0 || mSinceIdr >= mGop || mForceIdr;
 			mForceIdr = false;
 			mSinceIdr = idr ? 1 : mSinceIdr + 1;
@@ -1874,9 +1942,9 @@ namespace nkentseu {
 			const bool crop = (mLumaW != mWidth) || (mLumaH != mHeight);
 			bs.PutBits(crop ? 1 : 0, 1);
 			if (crop) {
-				bs.Ue(0);							  // crop left
-				bs.Ue((uint32)((mLumaW - mWidth) / 2));	  // crop right (CropUnitX=2)
-				bs.Ue(0);							  // crop top
+				bs.Ue(0);								 // crop left
+				bs.Ue((uint32)((mLumaW - mWidth) / 2));	 // crop right (CropUnitX=2)
+				bs.Ue(0);								 // crop top
 				bs.Ue((uint32)((mLumaH - mHeight) / 2)); // crop bottom (CropUnitY=2)
 			}
 			// VUI : signale un flux YUV PLEINE PLAGE (0..255) + BT.601. Sans ca le decodeur
@@ -1935,7 +2003,10 @@ namespace nkentseu {
 			const float64 tIntra = mProfileActive ? ProfileNowMs() : 0.0;
 			const int32 n = EffectiveSlices();
 			NkVector<uint8> nals[8];
-			H264InParallel(n, n, [&](int32 k) { EncodeSliceI(k * mMbH / n, (k + 1) * mMbH / n, nals[k]); });
+			H264InParallel(n, n, [&](int32 k) {
+				// Une tranche par tâche.
+				EncodeSliceI(k * mMbH / n, (k + 1) * mMbH / n, nals[k]);
+			});
 			for (int32 k = 0; k < n; ++k)
 				for (usize i = 0; i < nals[k].Size(); ++i)
 					out.PushBack(nals[k][i]);

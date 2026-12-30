@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Video/HEVC/NkHevcDecoder.cpp — brique 1 (NAL split + VPS/SPS/PPS).
 // =============================================================================
@@ -47,7 +49,7 @@ namespace nkentseu {
 					br.Skip(4);	 // progressive/interlaced/non_packed/frame_only_constraint
 					br.Skip(43); // constraint flags (profil-dépendants OU reserved_zero_43bits —
 								 // même longueur totale dans les deux cas, §7.3.3)
-					br.Skip(1);	 // general_inbld_flag OU reserved_zero_bit
+					br.Skip(1); // general_inbld_flag OU reserved_zero_bit
 				}
 				out.generalLevelIdc = (int32)br.U(8);
 				bool subProfilePresent[8] = {false, false, false, false, false, false, false, false};
@@ -62,9 +64,9 @@ namespace nkentseu {
 				for (int32 i = 0; i < maxNumSubLayersMinus1 && i < 8; ++i) {
 					if (subProfilePresent[i]) {
 						br.Skip(2 + 1 + 5); // sub_layer_profile_space/tier_flag/profile_idc
-						br.Skip(32);		 // sub_layer_profile_compatibility_flag[0..31]
-						br.Skip(4);			 // 4 flags source/constraint
-						br.Skip(43 + 1);	 // constraint flags + inbld/reserved (même schéma que general)
+						br.Skip(32);		// sub_layer_profile_compatibility_flag[0..31]
+						br.Skip(4);			// 4 flags source/constraint
+						br.Skip(43 + 1);	// constraint flags + inbld/reserved (même schéma que general)
 					}
 					if (subLevelPresent[i])
 						br.Skip(8); // sub_layer_level_idc[i]
@@ -89,8 +91,8 @@ namespace nkentseu {
 			// `stRpsIdx` = index du jeu en cours ; `numRps` = num_short_term_ref_pic_sets du
 			// SPS (stRpsIdx == numRps <=> RPS signalé INLINE dans un slice header, seul cas où
 			// delta_idx_minus1 est présent) ; `sets` = jeux déjà décodés (prédiction inter-RPS).
-			bool ReadShortTermRps(NkH264BitReader &br, int32 stRpsIdx, int32 numRps,
-								  const NkHevcShortTermRps *sets, NkHevcShortTermRps &out) {
+			bool ReadShortTermRps(NkH264BitReader &br, int32 stRpsIdx, int32 numRps, const NkHevcShortTermRps *sets,
+								  NkHevcShortTermRps &out) {
 				out = NkHevcShortTermRps{};
 				bool interPred = false;
 				if (stRpsIdx != 0)
@@ -232,8 +234,7 @@ namespace nkentseu {
 				emit(prevStart, size);
 		}
 
-		bool NkHevcDecoder::ParseVps(const uint8 *nal, usize size, int32 &outVpsId,
-									NkHevcProfileTierLevel &outPtl) {
+		bool NkHevcDecoder::ParseVps(const uint8 *nal, usize size, int32 &outVpsId, NkHevcProfileTierLevel &outPtl) {
 			outVpsId = -1;
 			outPtl = NkHevcProfileTierLevel{};
 			if (!nal || size < 4)
@@ -315,18 +316,17 @@ namespace nkentseu {
 			out.sampleAdaptiveOffsetEnabled = br.U1() != 0;
 			out.pcmEnabled = br.U1() != 0;
 			if (out.pcmEnabled) {
-				out.pcmBitDepthLuma = (int32)br.U(4) + 1;   // pcm_sample_bit_depth_luma_minus1
+				out.pcmBitDepthLuma = (int32)br.U(4) + 1;	// pcm_sample_bit_depth_luma_minus1
 				out.pcmBitDepthChroma = (int32)br.U(4) + 1; // pcm_sample_bit_depth_chroma_minus1
-				out.log2MinPcmCbSize = (int32)br.UE() + 3;  // log2_min_pcm_..._minus3
+				out.log2MinPcmCbSize = (int32)br.UE() + 3;	// log2_min_pcm_..._minus3
 				out.log2MaxPcmCbSize = out.log2MinPcmCbSize + (int32)br.UE();
-				out.pcmLoopFilterDisabled = br.U1() != 0;   // pcm_loop_filter_disabled_flag
+				out.pcmLoopFilterDisabled = br.U1() != 0; // pcm_loop_filter_disabled_flag
 			}
 			out.numShortTermRefPicSets = (int32)br.UE();
 			if (out.numShortTermRefPicSets > 64)
 				return false;
 			for (int32 i = 0; i < out.numShortTermRefPicSets; ++i)
-				if (!ReadShortTermRps(br, i, out.numShortTermRefPicSets, out.shortTermRps,
-									  out.shortTermRps[i]))
+				if (!ReadShortTermRps(br, i, out.numShortTermRefPicSets, out.shortTermRps, out.shortTermRps[i]))
 					return false;
 			out.longTermRefPicsPresent = br.U1() != 0;
 			if (out.longTermRefPicsPresent) {
@@ -405,7 +405,7 @@ namespace nkentseu {
 					out.ppsTcOffsetDiv2 = (int32)br.SE();
 				}
 			}
-			if (br.U1()) // pps_scaling_list_data_present_flag
+			if (br.U1())	  // pps_scaling_list_data_present_flag
 				return false; // scaling_list_data() pas encore porté (refus propre)
 			out.listsModificationPresent = br.U1() != 0;
 			out.log2ParallelMergeLevel = (int32)br.UE() + 2;
@@ -466,8 +466,7 @@ namespace nkentseu {
 											  sps.shortTermRps, out.rps))
 							return false;
 					} else if (sps.numShortTermRefPicSets > 1) {
-						out.shortTermRefPicSetIdx =
-							(int32)br.U(CeilLog2((uint32)sps.numShortTermRefPicSets));
+						out.shortTermRefPicSetIdx = (int32)br.U(CeilLog2((uint32)sps.numShortTermRefPicSets));
 						if (out.shortTermRefPicSetIdx >= sps.numShortTermRefPicSets)
 							return false;
 						out.rps = sps.shortTermRps[out.shortTermRefPicSetIdx];
@@ -494,8 +493,8 @@ namespace nkentseu {
 								if (br.U1())			 // used_by_curr_pic_lt_flag
 									++ltUsedCount;
 							}
-							if (br.U1())	// delta_poc_msb_present_flag
-								br.UE();	// delta_poc_msb_cycle_lt
+							if (br.U1()) // delta_poc_msb_present_flag
+								br.UE(); // delta_poc_msb_cycle_lt
 						}
 					}
 					if (sps.spsTemporalMvpEnabled)
@@ -555,8 +554,8 @@ namespace nkentseu {
 								return false;
 							int32 *lumaW = (list == 0) ? out.lumaWeightL0 : out.lumaWeightL1;
 							int32 *lumaO = (list == 0) ? out.lumaOffsetL0 : out.lumaOffsetL1;
-							int32 (*chromaW)[2] = (list == 0) ? out.chromaWeightL0 : out.chromaWeightL1;
-							int32 (*chromaO)[2] = (list == 0) ? out.chromaOffsetL0 : out.chromaOffsetL1;
+							int32(*chromaW)[2] = (list == 0) ? out.chromaWeightL0 : out.chromaWeightL1;
+							int32(*chromaO)[2] = (list == 0) ? out.chromaOffsetL0 : out.chromaOffsetL1;
 							bool lumaFlag[16], chromaFlag[16];
 							for (int32 i = 0; i < numRefs; ++i)
 								lumaFlag[i] = br.U1() != 0;
@@ -578,19 +577,19 @@ namespace nkentseu {
 										// §7.4.7.3 : offset final recentré sur le poids (évite le
 										// biais qu'introduirait un simple decalage additif quand
 										// le poids diffère du défaut).
-										chromaO[i][j] = Clip3i(-128, 127,
-																deltaOffset + 128 -
-																	((128 * chromaW[i][j]) >> out.chromaLog2WeightDenom));
+										chromaO[i][j] = Clip3i(
+											-128, 127,
+											deltaOffset + 128 - ((128 * chromaW[i][j]) >> out.chromaLog2WeightDenom));
 									}
 							}
 						}
-				}
+					}
 					out.maxNumMergeCand = 5 - (int32)br.UE(); // five_minus_max_num_merge_cand
 					if (out.maxNumMergeCand < 1 || out.maxNumMergeCand > 5)
 						return false;
 				}
 				out.sliceQp = pps.initQp + (int32)br.SE(); // slice_qp_delta
-				if (out.sliceQp < -12 || out.sliceQp > 51)  // borne basse = -QpBdOffsetY max (profondeur 14)
+				if (out.sliceQp < -12 || out.sliceQp > 51) // borne basse = -QpBdOffsetY max (profondeur 14)
 					return false;
 				if (pps.sliceChromaQpOffsetsPresent) {
 					out.sliceCbQpOffset = (int32)br.SE();
@@ -611,8 +610,7 @@ namespace nkentseu {
 					}
 				}
 				out.loopFilterAcrossSlices = pps.loopFilterAcrossSlices;
-				if (pps.loopFilterAcrossSlices &&
-					(out.saoLuma || out.saoChroma || !out.deblockingFilterDisabled))
+				if (pps.loopFilterAcrossSlices && (out.saoLuma || out.saoChroma || !out.deblockingFilterDisabled))
 					out.loopFilterAcrossSlices = br.U1() != 0;
 			}
 			// Points d'entrée (§7.4.7.1) — HORS du bloc !dependent (les slices dépendantes
@@ -651,8 +649,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		int32 NkHevcDecoder::ComputePoc(int32 picOrderCntLsb, int32 log2MaxPocLsb, bool isIdr,
-										int32 prevPocTid0) {
+		int32 NkHevcDecoder::ComputePoc(int32 picOrderCntLsb, int32 log2MaxPocLsb, bool isIdr, int32 prevPocTid0) {
 			if (isIdr)
 				return 0; // IDR : PicOrderCntMsb=0 ET picOrderCntLsb=0 (jamais lu, §7.4.7.1)
 			const int32 maxLsb = 1 << log2MaxPocLsb;
@@ -667,9 +664,8 @@ namespace nkentseu {
 			return msb + picOrderCntLsb;
 		}
 
-		void NkHevcDecoder::BuildRefPicLists(const NkHevcShortTermRps &rps, int32 poc,
-											 int32 numRefIdxL0Active, int32 numRefIdxL1Active, bool isB,
-											 NkHevcRefPicLists &out) {
+		void NkHevcDecoder::BuildRefPicLists(const NkHevcShortTermRps &rps, int32 poc, int32 numRefIdxL0Active,
+											 int32 numRefIdxL1Active, bool isB, NkHevcRefPicLists &out) {
 			out = NkHevcRefPicLists{};
 			// PocStCurrBefore/After (§8.3.2) : deltas CUMULÉS déjà résolus dans le RPS
 			// (S0 = négatifs, ordre proximité croissante ; S1 = positifs, idem).
@@ -712,10 +708,23 @@ namespace nkentseu {
 			// SplitNalsAnnexB : 2 NALs synthétiques (VPS type=32, SPS type=33), en-tête
 			// 2 octets HEVC (contre 1 en H.264) — vérifie l'extraction type/layer/temporal.
 			uint8 buf[] = {
-				0, 0, 0, 1,										// start code
-				(uint8)(NK_HevcNalType_Vps << 1), 0x01, 0xAA, 0xBB,	// VPS : layer=0, temporal_id_plus1=1
-				0, 0, 0, 1,										// start code
-				(uint8)(NK_HevcNalType_Sps << 1), 0x01, 0xCC, 0xDD, 0xEE, // SPS : layer=0, temporal_id_plus1=1
+				0,
+				0,
+				0,
+				1, // start code
+				(uint8)(NK_HevcNalType_Vps << 1),
+				0x01,
+				0xAA,
+				0xBB, // VPS : layer=0, temporal_id_plus1=1
+				0,
+				0,
+				0,
+				1, // start code
+				(uint8)(NK_HevcNalType_Sps << 1),
+				0x01,
+				0xCC,
+				0xDD,
+				0xEE, // SPS : layer=0, temporal_id_plus1=1
 			};
 			NkVector<NkHevcNal> nals;
 			NkHevcDecoder::SplitNalsAnnexB(buf, sizeof(buf), nals);
@@ -732,18 +741,15 @@ namespace nkentseu {
 			// ffmpeg/libx265 — cf. validation --hevcheader vs ffprobe). Slice tronquée à 24
 			// octets : le slice header tient dans les tout premiers octets du NAL, le reste
 			// (slice_data CABAC) n'est pas nécessaire à ce test structurel.
-			static const uint8 kVps[] = {0x40, 0x01, 0x0c, 0x01, 0xff, 0xff, 0x01, 0x60, 0x00, 0x00,
-										 0x03, 0x00, 0x90, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00,
-										 0x3c, 0x95, 0x98, 0x09};
-			static const uint8 kSpsReal[] = {0x42, 0x01, 0x01, 0x01, 0x60, 0x00, 0x00, 0x03, 0x00, 0x90,
-											 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x3c, 0xa0, 0x0a,
-											 0x48, 0x0f, 0x9c, 0x92, 0x65, 0x95, 0x9a, 0x49, 0x32, 0xbc,
-											 0x05, 0xa0, 0x20, 0x00, 0x00, 0x03, 0x00, 0x20, 0x00, 0x00,
-											 0x03, 0x03, 0x21};
+			static const uint8 kVps[] = {0x40, 0x01, 0x0c, 0x01, 0xff, 0xff, 0x01, 0x60, 0x00, 0x00, 0x03, 0x00,
+										 0x90, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x3c, 0x95, 0x98, 0x09};
+			static const uint8 kSpsReal[] = {0x42, 0x01, 0x01, 0x01, 0x60, 0x00, 0x00, 0x03, 0x00, 0x90, 0x00,
+											 0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x3c, 0xa0, 0x0a, 0x48, 0x0f,
+											 0x9c, 0x92, 0x65, 0x95, 0x9a, 0x49, 0x32, 0xbc, 0x05, 0xa0, 0x20,
+											 0x00, 0x00, 0x03, 0x00, 0x20, 0x00, 0x00, 0x03, 0x03, 0x21};
 			static const uint8 kPpsReal[] = {0x44, 0x01, 0xc1, 0x72, 0xb4, 0x62, 0x40};
-			static const uint8 kIdrReal[] = {0x28, 0x01, 0xaf, 0x1d, 0x20, 0xab, 0x19, 0x8e, 0xb4, 0x20,
-											 0xb3, 0xdb, 0xdf, 0x8c, 0x6e, 0x90, 0x4f, 0xff, 0xeb, 0x9d,
-											 0x3d, 0x33, 0x81, 0xb4};
+			static const uint8 kIdrReal[] = {0x28, 0x01, 0xaf, 0x1d, 0x20, 0xab, 0x19, 0x8e, 0xb4, 0x20, 0xb3, 0xdb,
+											 0xdf, 0x8c, 0x6e, 0x90, 0x4f, 0xff, 0xeb, 0x9d, 0x3d, 0x33, 0x81, 0xb4};
 
 			int32 vpsId;
 			NkHevcProfileTierLevel ptl;

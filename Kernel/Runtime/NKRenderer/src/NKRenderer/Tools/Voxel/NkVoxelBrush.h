@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKVOXELBRUSH_H__
+#define __NKENTSEU_NKRENDERER_NKVOXELBRUSH_H__
 /**
  * @file NkVoxelBrush.h
  * @brief La brosse 3D, son tampon le long d'un tracé, et le bloc de constantes poussé au noyau (NkVoxelBrushGPU).
@@ -94,3 +99,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKVOXELBRUSH_H__

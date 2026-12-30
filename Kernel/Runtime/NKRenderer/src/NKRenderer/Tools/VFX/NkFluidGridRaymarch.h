@@ -1,11 +1,16 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKFLUIDGRIDRAYMARCH_H__
+#define __NKENTSEU_NKRENDERER_NKFLUIDGRIDRAYMARCH_H__
 /**
  * @file NkFluidGridRaymarch.h
  * @brief Le rendu de volume d'une NkFluidGrid par marche de rayon, de l'avant vers l'arrière.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkFluidGridRaymarch.h — RENDU DE VOLUME d'une NkFluidGrid par MARCHE DE RAYON.
 //
@@ -81,8 +86,8 @@ namespace nkentseu {
 
 		struct NkFluidRaymarchStats {
 				uint32 rays = 0;
-				uint32 raysHit = 0;		 // rayons qui coupent la boîte du volume
-				uint64 samples = 0;		 // échantillons de la marche principale
+				uint32 raysHit = 0;		  // rayons qui coupent la boîte du volume
+				uint64 samples = 0;		  // échantillons de la marche principale
 				uint64 shadowSamples = 0; // échantillons de la marche d'ombre
 				float32 ms = 0.f;
 		};
@@ -139,3 +144,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKFLUIDGRIDRAYMARCH_H__

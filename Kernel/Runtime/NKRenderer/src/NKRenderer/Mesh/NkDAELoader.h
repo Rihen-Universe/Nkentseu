@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKDAELOADER_H__
+#define __NKENTSEU_NKRENDERER_NKDAELOADER_H__
 /**
  * @file NkDAELoader.h
  * @brief Le chargeur COLLADA (.dae) écrit sans la bibliothèque standard : géométrie lue dans un petit DOM XML,
@@ -19,7 +25,7 @@
 //
 // NON supporte : materiaux/textures, skin/anim, library_visual_scenes
 // (transforms de noeuds). Sortie : NkGLTFMeshData.
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKContainers/String/NkString.h"
@@ -34,5 +40,7 @@ namespace nkentseu {
 		 *         aucune géométrie exploitable.
 		 */
 		bool LoadDAE(const NkString &path, NkGLTFMeshData &out);
-	}
+	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKDAELOADER_H__

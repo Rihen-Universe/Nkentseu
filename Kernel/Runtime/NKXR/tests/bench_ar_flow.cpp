@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // bench_ar_flow.cpp — Ce que vaut `NkArImageFlow`, mesuré séparément.
 //
@@ -75,7 +77,8 @@ int main() {
 	for (usize i = 0; i < (usize)w * h; ++i) {
 		if (channels >= 3) {
 			gray[i] = (uint8)(((uint32)px[i * channels] * 77 + (uint32)px[i * channels + 1] * 150 +
-							   (uint32)px[i * channels + 2] * 29) >> 8);
+							   (uint32)px[i * channels + 2] * 29) >>
+							  8);
 		} else {
 			gray[i] = px[i * channels];
 		}
@@ -94,7 +97,7 @@ int main() {
 	std::printf("  decalage    verite    mesure    erreur   points   residu   valide\n");
 	std::printf("  (pixels)     (deg)     (deg)     (deg)                (px)\n");
 
-	const int32 decalages[] = { 1, 2, 4, 8, 16, 32, 48, 64, 96, 128 };
+	const int32 decalages[] = {1, 2, 4, 8, 16, 32, 48, 64, 96, 128};
 	int failures = 0;
 	int valides = 0;
 
@@ -120,9 +123,8 @@ int main() {
 		const float32 mesureDeg = r.yawRad * 180.f / 3.14159265f;
 		const float32 errorDeg = r.valid ? (mesureDeg - truthDeg) : 0.f;
 
-		std::printf("  %8d  %8.3f  %8.3f  %+8.3f  %7u  %7.2f   %s\n", dx, truthDeg,
-					r.valid ? mesureDeg : 0.f, r.valid ? errorDeg : 0.f, r.inliers, r.residualPixels,
-					r.valid ? "oui" : "NON");
+		std::printf("  %8d  %8.3f  %8.3f  %+8.3f  %7u  %7.2f   %s\n", dx, truthDeg, r.valid ? mesureDeg : 0.f,
+					r.valid ? errorDeg : 0.f, r.inliers, r.residualPixels, r.valid ? "oui" : "NON");
 
 		if (r.valid) {
 			++valides;

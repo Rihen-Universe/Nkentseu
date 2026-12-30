@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKCONTEXT_H__
+#define __NKENTSEU_NKWINDOW_NKCONTEXT_H__
 
 // =============================================================================
 // NkContext.h
@@ -32,11 +37,15 @@
 
 /**
  * @file NkContext.h
- * @brief API de contexte graphique à la manière de GLFW et SDL : hints globaux, création, activation, échange des tampons et chargeur de fonctions.
+ * @brief API de contexte graphique à la manière de GLFW et SDL : hints globaux, création, activation, échange des
+ * tampons et chargeur de fonctions.
  * @ingroup NKWindow
- * @note Contextes natifs : WGL (Windows), GLX (XLib et XCB), EGL (Wayland, Android, HarmonyOS), NSOpenGLContext ou CGL (macOS), EAGLContext (iOS, tvOS, watchOS), WebGL via Emscripten.
- * @note Les API sans contexte natif (Vulkan, DX11, DX12, Metal, Software) sont en mode surface seule : NkContextCreate réussit toujours et le RHI gère tout lui-même.
- * @note Flux recommandé : NkContextInit, NkContextWindowHint, NkContextApplyWindowHints avant Create, NkWindow::Create, NkContextCreate, NkContextMakeCurrent, puis gladLoadGLLoader(NkContextGetProcAddress).
+ * @note Contextes natifs : WGL (Windows), GLX (XLib et XCB), EGL (Wayland, Android, HarmonyOS), NSOpenGLContext ou CGL
+ * (macOS), EAGLContext (iOS, tvOS, watchOS), WebGL via Emscripten.
+ * @note Les API sans contexte natif (Vulkan, DX11, DX12, Metal, Software) sont en mode surface seule : NkContextCreate
+ * réussit toujours et le RHI gère tout lui-même.
+ * @note Flux recommandé : NkContextInit, NkContextWindowHint, NkContextApplyWindowHints avant Create, NkWindow::Create,
+ * NkContextCreate, NkContextMakeCurrent, puis gladLoadGLLoader(NkContextGetProcAddress).
  */
 
 #include "NkTypes.h"
@@ -63,7 +72,8 @@ namespace nkentseu {
 	// ── Hints de configuration ────────────────────────────────────────────────
 	/**
 	 * @enum NkContextHint
-	 * @brief Hints de configuration du contexte, posés par NkContextWindowHint : API, version, profil, débogage, double tampon, MSAA, synchronisation verticale, bits de canaux, profondeur, stencil et stéréo.
+	 * @brief Hints de configuration du contexte, posés par NkContextWindowHint : API, version, profil, débogage, double
+	 * tampon, MSAA, synchronisation verticale, bits de canaux, profondeur, stencil et stéréo.
 	 * @ingroup NKWindow
 	 */
 	enum class NkContextHint : uint32 {
@@ -87,11 +97,12 @@ namespace nkentseu {
 	// ── Mode de contexte ──────────────────────────────────────────────────────
 	/**
 	 * @enum NkContextMode
-	 * @brief Mode d'un contexte : surface seule (Vulkan, DX, Metal, Software) ou contexte graphique à la manière d'OpenGL.
+	 * @brief Mode d'un contexte : surface seule (Vulkan, DX, Metal, Software) ou contexte graphique à la manière
+	 * d'OpenGL.
 	 * @ingroup NKWindow
 	 */
 	enum class NkContextMode : uint32 {
-		NK_ContextMode_Surface_Only = 0,	  // Vulkan / DX / Metal / Software
+		NK_ContextMode_Surface_Only = 0,	 // Vulkan / DX / Metal / Software
 		NK_ContextMode_Graphics_Context = 1, // OpenGL style context
 	};
 
@@ -106,7 +117,8 @@ namespace nkentseu {
 	/**
 	 * @struct NkWin32PixelFormatConfig
 	 * @brief Format de pixel Win32, pour WGL uniquement : miroir du descripteur de format de pixel de Windows.
-	 * @note pixelType : 0 = RGBA, 1 = indexé en couleurs. layerType : 0 = principal, 1 = recouvrement, -1 = sous-couche. forcedPixelFormatIndex : 0 = automatique.
+	 * @note pixelType : 0 = RGBA, 1 = indexé en couleurs. layerType : 0 = principal, 1 = recouvrement, -1 =
+	 * sous-couche. forcedPixelFormatIndex : 0 = automatique.
 	 * @ingroup NKWindow
 	 */
 	struct NkWin32PixelFormatConfig {
@@ -181,8 +193,11 @@ namespace nkentseu {
 	// ── Contexte graphique ───────────────────────────────────────────────────
 	/**
 	 * @struct NkContext
-	 * @brief Contexte graphique d'une fenêtre : configuration, mode, surface, dernière erreur et poignées natives opaques.
-	 * @note Les poignées natives sont d'usage avancé : HDC, Display* ou EGLDisplay (nativeDisplay) ; HGLRC, GLXContext, EGLContext ou NSOpenGLContext* (nativeContext) ; wl_egl_window* ou EAGLContext* (nativeWindow) ; GLXDrawable, EGLSurface ou HWND (nativeDrawable).
+	 * @brief Contexte graphique d'une fenêtre : configuration, mode, surface, dernière erreur et poignées natives
+	 * opaques.
+	 * @note Les poignées natives sont d'usage avancé : HDC, Display* ou EGLDisplay (nativeDisplay) ; HGLRC, GLXContext,
+	 * EGLContext ou NSOpenGLContext* (nativeContext) ; wl_egl_window* ou EAGLContext* (nativeWindow) ; GLXDrawable,
+	 * EGLSurface ou HWND (nativeDrawable).
 	 * @ingroup NKWindow
 	 */
 	struct NkContext {
@@ -281,7 +296,8 @@ namespace nkentseu {
 	 * @param window Fenêtre ouverte.
 	 * @param outContext Reçoit le contexte ; son lastError dit la cause d'un échec.
 	 * @param overrideConfig Configuration à utiliser à la place des hints globaux ; nullptr pour les hints globaux.
-	 * @return true si le contexte est valide ; false si la fenêtre est fermée, la surface invalide ou la création native échoue.
+	 * @return true si le contexte est valide ; false si la fenêtre est fermée, la surface invalide ou la création
+	 * native échoue.
 	 * @note En mode surface seule, réussit toujours : aucun contexte natif n'est créé.
 	 */
 	bool NkContextCreate(NkWindow &window, NkContext &outContext, const NkContextConfig *overrideConfig = nullptr);
@@ -296,7 +312,8 @@ namespace nkentseu {
 	 * @fn NkContextMakeCurrent
 	 * @brief Rend le contexte courant dans le thread appelant.
 	 * @param context Contexte à activer.
-	 * @return false si le contexte est invalide ou si l'activation échoue ; true en mode surface seule, où il n'y a rien à activer.
+	 * @return false si le contexte est invalide ou si l'activation échoue ; true en mode surface seule, où il n'y a
+	 * rien à activer.
 	 */
 	bool NkContextMakeCurrent(NkContext &context);
 	/**
@@ -324,3 +341,5 @@ namespace nkentseu {
 	void *NkContextGetProcAddress(NkContext &context, const char *procName);
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKCONTEXT_H__

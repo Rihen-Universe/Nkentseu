@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkStreamingSystem.cpp  — NKRenderer v5.0
 // V1 REELLE : disque + decode CPU sur worker thread, upload GPU au Update()
@@ -33,7 +35,10 @@ namespace nkentseu {
 			if (mCfg.async) {
 				// Worker unique : boucle disque + decode CPU. L'upload GPU reste
 				// sur le thread de rendu (contrainte contexte GL + pattern NKRHI).
-				mWorker.Start([this](void *) { WorkerLoop(); });
+				mWorker.Start([this](void *) {
+					// Boucle du fil de chargement.
+					WorkerLoop();
+				});
 			}
 			mReady = true;
 			return true;
@@ -475,7 +480,8 @@ namespace nkentseu {
 			if (r.fullOnly) {
 				if (e)
 					e->refineInFlight = false;
-				if (!e || e->state != NkStreamState::NK_StreamState_Resident || e->residentMip != 1 || !r.ok || !mTexLib) {
+				if (!e || e->state != NkStreamState::NK_StreamState_Resident || e->residentMip != 1 || !r.ok ||
+					!mTexLib) {
 					FreePayload(r); // entry evincee/disparue entre-temps : on jette
 					return;
 				}

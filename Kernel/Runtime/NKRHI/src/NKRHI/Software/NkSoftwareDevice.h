@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKSOFTWAREDEVICE_H__
+#define __NKENTSEU_NKRHI_NKSOFTWAREDEVICE_H__
 /**
  * @file NkSoftwareDevice.h
  * @brief Dorsal logiciel du RHI : tout le rendu se fait sur le CPU (rastérisation, profondeur, nuanceurs en
@@ -819,8 +824,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn FillTriangleInterpolated
-			 * @brief Remplit un triangle 2D (fonctions d'arête, centres de pixels, les deux sens), couleur et profondeur
-			 *        interpolées ; un triangle plat est dessiné en contour.
+			 * @brief Remplit un triangle 2D (fonctions d'arête, centres de pixels, les deux sens), couleur et
+			 * profondeur interpolées ; un triangle plat est dessiné en contour.
 			 * @param v0    Premier sommet.
 			 * @param c0    Sa couleur.
 			 * @param v1    Deuxième sommet.
@@ -1396,7 +1401,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn RtAddTriangle
-			 * @brief Ajoute à la scène du lancer de rayons un triangle donné en coordonnées de découpe, ramené au monde.
+			 * @brief Ajoute à la scène du lancer de rayons un triangle donné en coordonnées de découpe, ramené au
+			 * monde.
 			 * @param a Premier sommet.
 			 * @param b Deuxième sommet.
 			 * @param c Troisième sommet.
@@ -1623,3 +1629,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKSOFTWAREDEVICE_H__

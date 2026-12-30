@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKRenderer/Tools/Director/NkRoleContext.h
 // -----------------------------------------------------------------------------
@@ -24,6 +27,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKROLECONTEXT_H__
+#define __NKENTSEU_NKRENDERER_NKROLECONTEXT_H__
 /**
  * @file NkRoleContext.h
  * @brief Le contexte de rôle de la couche acteur et directeur : la sortie du modèle de langage, structurée et
@@ -82,7 +88,7 @@ namespace nkentseu {
 		// =========================================================================
 		struct NkSceneObjective {
 				NkString description;
-				int32 priority = 0;	 // 0 = fond, plus haut = plus urgent/prioritaire
+				int32 priority = 0;	   // 0 = fond, plus haut = plus urgent/prioritaire
 				float32 urgency = 0.f; // [0,1] — pression temporelle perçue
 		};
 
@@ -101,13 +107,13 @@ namespace nkentseu {
 		// =========================================================================
 		class NkRoleContext {
 			public:
-				NkString roleName;						  // ex. "Garde du village"
-				NkVector<NkPersonalityTrait> traits;		  // personnalité
+				NkString roleName;					 // ex. "Garde du village"
+				NkVector<NkPersonalityTrait> traits; // personnalité
 				NkEmotion emotion = NkEmotion::NK_Emotion_Neutral;
-				float32 emotionIntensity = 0.f;			  // [0,1]
+				float32 emotionIntensity = 0.f; // [0,1]
 				NkSceneObjective objective;
-				NkVector<NkHistoryEvent> history;			  // historique COURT (borné)
-				uint32 maxHistory = 8;						  // taille max de l'historique
+				NkVector<NkHistoryEvent> history; // historique COURT (borné)
+				uint32 maxHistory = 8;			  // taille max de l'historique
 
 				// Ajoute un événement ; si l'historique dépasse `maxHistory`, l'événement
 				// le PLUS ANCIEN est retiré (FIFO — mémoire de travail glissante).
@@ -153,3 +159,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKROLECONTEXT_H__

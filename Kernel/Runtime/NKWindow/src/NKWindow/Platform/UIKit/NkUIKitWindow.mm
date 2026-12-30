@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkUIKitWindow.mm
 // UIKit implementation of NkWindow without PIMPL.
@@ -58,8 +60,8 @@ namespace nkentseu {
 
 // (16/12/2026) LE CONTRÔLEUR DE LA FENÊTRE. C'est lui, et non la fenêtre, qu'iOS interroge pour savoir dans
 // quels sens l'écran peut tourner et si la barre d'état se montre. Avant, un UIViewController nu répondait « tous » :
-// l'orientation demandée par l'application (NkWindowConfig::screenOrientation, SetScreenOrientation) était rangée, jamais
-// appliquée. iOS croise cette réponse avec l'Info.plist (Jenga, iosorientations) : les deux doivent l'autoriser.
+// l'orientation demandée par l'application (NkWindowConfig::screenOrientation, SetScreenOrientation) était rangée,
+// jamais appliquée. iOS croise cette réponse avec l'Info.plist (Jenga, iosorientations) : les deux doivent l'autoriser.
 @interface NkUIKitController : UIViewController {
 @public
 	UIInterfaceOrientationMask mOrientations;
@@ -102,8 +104,8 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 @implementation NkUIKitTouchView
 
 // (16/12/2026) La couche Metal est une SOUS-COUCHE : iOS redimensionne la vue (rotation, partage d'écran de
-// l'iPad), jamais la couche. Sans ceci, l'image restait dans l'ancien rectangle après une rotation. La taille en pixels,
-// elle, est relue par l'application à chaque image (NkWindow::GetSize).
+// l'iPad), jamais la couche. Sans ceci, l'image restait dans l'ancien rectangle après une rotation. La taille en
+// pixels, elle, est relue par l'application à chaque image (NkWindow::GetSize).
 - (void)layoutSubviews {
 	[super layoutSubviews];
 	[CATransaction begin];
@@ -248,20 +250,20 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 		const uint32_t cp = cps[i];
 
 		if (cp == '\n' || cp == '\r') {
-			nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter, {}, 0, false,
-											winId);
+			nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter, {},
+											0, false, winId);
 			nkentseu::NkWESystem::Events().Enqueue_Public(press, winId);
-			nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter, {}, 0,
-												false, winId);
+			nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter,
+												{}, 0, false, winId);
 			nkentseu::NkWESystem::Events().Enqueue_Public(release, winId);
 			continue;
 		}
 		if (cp == '\t') {
-			nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_Key_Tab, nkentseu::NkScancode::NK_Scancode_Tab, {}, 0, false,
-											winId);
+			nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_Key_Tab, nkentseu::NkScancode::NK_Scancode_Tab, {}, 0,
+											false, winId);
 			nkentseu::NkWESystem::Events().Enqueue_Public(press, winId);
-			nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_Key_Tab, nkentseu::NkScancode::NK_Scancode_Tab, {}, 0, false,
-												winId);
+			nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_Key_Tab, nkentseu::NkScancode::NK_Scancode_Tab, {},
+												0, false, winId);
 			nkentseu::NkWESystem::Events().Enqueue_Public(release, winId);
 			continue;
 		}
@@ -291,11 +293,11 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 		return;
 	}
 	const nkentseu::uint64 winId = mOwner->GetId();
-	nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_Key_Back, nkentseu::NkScancode::NK_Scancode_Backspace, {}, 0, false,
-									winId);
+	nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_Key_Back, nkentseu::NkScancode::NK_Scancode_Backspace, {}, 0,
+									false, winId);
 	nkentseu::NkWESystem::Events().Enqueue_Public(press, winId);
-	nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_Key_Back, nkentseu::NkScancode::NK_Scancode_Backspace, {}, 0, false,
-										winId);
+	nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_Key_Back, nkentseu::NkScancode::NK_Scancode_Backspace, {},
+										0, false, winId);
 	nkentseu::NkWESystem::Events().Enqueue_Public(release, winId);
 }
 
@@ -463,8 +465,8 @@ namespace nkentseu {
 				mData.mOwnsView = true;
 			} else {
 				// (16/12/2026) La fenetre nait DANS la scene d'iOS (voir NkUIKitScene.h) : une UIWindow sans
-				// scene ne s'affiche pas dans une application qui suit ce cycle de vie. Sans scene (une application hote
-				// qui ne le suit pas), l'ancien chemin. Avant : initWithFrame:screen.bounds, toujours.
+				// scene ne s'affiche pas dans une application qui suit ce cycle de vie. Sans scene (une application
+				// hote qui ne le suit pas), l'ancien chemin. Avant : initWithFrame:screen.bounds, toujours.
 				UIWindowScene *scene = NkUIKitSceneCurrent();
 				if (scene != nil && config.native.externalDisplayHandle == 0) {
 					window = [[UIWindow alloc] initWithWindowScene:scene];
@@ -885,15 +887,14 @@ namespace nkentseu {
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
 		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "UIKit",
-							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
-							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
-							   "Posez `bgColor` dans NkWindowConfig avant Create()");
+						   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
+						   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
+						   "Posez `bgColor` dans NkWindowConfig avant Create()");
 	}
 
 	uint32 NkWindow::GetBackgroundColor() const {
 		return mConfig.bgColor;
 	}
-
 
 	void NkWindow::SetAlwaysOnTop(bool onTop) {
 		mConfig.alwaysOnTop = onTop;

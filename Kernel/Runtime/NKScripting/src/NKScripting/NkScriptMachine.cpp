@@ -1,14 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkScriptMachine : voir NkScriptMachine.h.
 #include "NKScripting/NkScriptMachine.h"
 
 #include "NKScripting/Lua/NkLuaMachine.h"
-#include "NKScripting/Python/NkPocketPyMachine.h" // (02/12/2026, scripts-communs-6)
-#include "NKScripting/CSharp/NkMonoMachine.h"	  // (02/12/2026, scripts-communs-6)
-#include "NKScripting/AngelScript/NkAngelScriptMachine.h" // (02/12/2026, scripts-communs-7)
-#include "NKContainers/String/NkStringView.h" // (07/12/2026, ukblob-langages-8) AcceptNatives : la contre-epreuve
-#include "NKCore/Text/NkSnprintf.h"			  // (07/12/2026, ukblob-langages-8) le refus nomme
-#include "NKPlatform/NkEnv.h"				  // (07/12/2026, ukblob-langages-8) NK_WS_MUTATION
+#include "NKScripting/Python/NkPocketPyMachine.h"		  // (02/12/2026)
+#include "NKScripting/CSharp/NkMonoMachine.h"			  // (02/12/2026)
+#include "NKScripting/AngelScript/NkAngelScriptMachine.h" // (02/12/2026)
+#include "NKContainers/String/NkStringView.h" // (07/12/2026) AcceptNatives : la contre-epreuve
+#include "NKCore/Text/NkSnprintf.h"			  // (07/12/2026) le refus nomme
+#include "NKPlatform/NkEnv.h"				  // (07/12/2026) NK_WS_MUTATION
 
 namespace nkentseu {
 	namespace scripting {
@@ -19,6 +23,7 @@ namespace nkentseu {
 			r.x = v;
 			return r;
 		}
+
 		NkValue NkValue::Integer(int64 v) noexcept {
 			NkValue r;
 			r.kind = NkValueKind::NK_ValueKind_Integer;
@@ -26,18 +31,21 @@ namespace nkentseu {
 			r.entity = static_cast<uint64>(v);
 			return r;
 		}
+
 		NkValue NkValue::Boolean(bool v) noexcept {
 			NkValue r;
 			r.kind = NkValueKind::NK_ValueKind_Boolean;
 			r.x = v ? 1.0 : 0.0;
 			return r;
 		}
+
 		NkValue NkValue::Text(const char *t) noexcept {
 			NkValue r;
 			r.kind = NkValueKind::NK_ValueKind_Text;
 			r.text = t != nullptr ? t : "";
 			return r;
 		}
+
 		NkValue NkValue::Entity(uint64 e) noexcept {
 			NkValue r;
 			r.kind = NkValueKind::NK_ValueKind_Entity;
@@ -45,6 +53,7 @@ namespace nkentseu {
 			r.x = static_cast<float64>(e);
 			return r;
 		}
+
 		NkValue NkValue::Vec2(float64 vx, float64 vy) noexcept {
 			NkValue r;
 			r.kind = NkValueKind::NK_ValueKind_Vec_2;
@@ -61,7 +70,7 @@ namespace nkentseu {
 			mError[i] = '\0';
 		}
 
-		// (10/12/2026, nkora-lua-7) Voir NkScriptMachine.h (CallWithValue).
+		// (10/12/2026) Voir NkScriptMachine.h (CallWithValue).
 		NkValue NkScriptMachine::KeepReturnedValue(const NkValue &v) noexcept {
 			const char *mutation = env::GetEnvVar("NK_WS_MUTATION");
 			if (mutation != nullptr && NkStringView(mutation) == NkStringView("av_valeur_muette")) {
@@ -77,15 +86,15 @@ namespace nkentseu {
 			return r;
 		}
 
-		// (07/12/2026, ukblob-langages-8) Voir NkScriptMachine.h.
+		// (07/12/2026) Voir NkScriptMachine.h.
 		bool NkScriptMachine::AcceptNatives(const char *module, const NkNative *natives, uint32 count,
-											  uint32 alreadySet) noexcept {
+											uint32 alreadySet) noexcept {
 			const char *mutation = env::GetEnvVar("NK_WS_MUTATION");
 			if (mutation != nullptr && NkStringView(mutation) == NkStringView("natives_plafond_muet")) {
 				return true;
 			}
-			// NK_WS_MUTATION=natives_plafond_50 : le plafond ramene a 50 (la table d'Unkeny en a plus) ; le banc voit le
-			// refus traverser tout le chemin (machine refusee, script refuse au registre, « ne peut pas tourner »).
+			// NK_WS_MUTATION=natives_plafond_50 : le plafond ramene a 50 (la table d'Unkeny en a plus) ; le banc voit
+			// le refus traverser tout le chemin (machine refusee, script refuse au registre, « ne peut pas tourner »).
 			const uint32 cap =
 				mutation != nullptr && NkStringView(mutation) == NkStringView("natives_plafond_50") ? 50u : kMaxNatives;
 			uint32 valid = alreadySet;
@@ -103,11 +112,12 @@ namespace nkentseu {
 				return true;
 			}
 			char text[kErrorSize] = {};
-			(void)NkSnprintf(text, sizeof(text),
-					   "plafond des natives depasse : %u natives pour %u places (NkMachineScript::kMaxNatives) ; « %s.%s » et "
-					   "les %u suivantes n'existeraient pas : aucune n'est posee, agrandir kMaxNatives",
-					   static_cast<unsigned>(valid), static_cast<unsigned>(cap), module != nullptr ? module : "?",
-					   first != nullptr ? first : "?", static_cast<unsigned>(valid - cap - 1u));
+			(void)NkSnprintf(
+				text, sizeof(text),
+				"plafond des natives depasse : %u natives pour %u places (NkMachineScript::kMaxNatives) ; « %s.%s » et "
+				"les %u suivantes n'existeraient pas : aucune n'est posee, agrandir kMaxNatives",
+				static_cast<unsigned>(valid), static_cast<unsigned>(cap), module != nullptr ? module : "?",
+				first != nullptr ? first : "?", static_cast<unsigned>(valid - cap - 1u));
 			SetError(text);
 			return false;
 		}
@@ -122,6 +132,7 @@ namespace nkentseu {
 				}
 				return a[i] == b[i];
 			}
+
 			bool StartsWith(const char *t, const char *start) noexcept {
 				uint32 i = 0u;
 				for (; start[i] != '\0'; ++i) {
@@ -131,6 +142,7 @@ namespace nkentseu {
 				}
 				return true;
 			}
+
 			bool EndsWith(const char *t, const char *end) noexcept {
 				uint32 nt = 0u;
 				uint32 nf = 0u;
@@ -159,21 +171,24 @@ namespace nkentseu {
 			return nullptr;
 		}
 
-		// (02/12/2026, scripts-communs-11) L'HÉRITAGE ENTRE FICHIERS. Sans la libc : un balayage du texte.
+		// (02/12/2026) L'HÉRITAGE ENTRE FICHIERS. Sans la libc : un balayage du texte.
 		namespace {
 			bool IsNameLetter(char c) noexcept {
 				return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
 			}
+
 			bool Blank(char c) noexcept {
 				return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 			}
 		} // namespace
 
-		bool NkClassParent(const char *source, const char *className, const char *language, char *parent, uint32 size) noexcept {
+		bool NkClassParent(const char *source, const char *className, const char *language, char *parent,
+						   uint32 size) noexcept {
 			if (parent != nullptr && size > 0u) {
 				parent[0] = '\0';
 			}
-			if (source == nullptr || className == nullptr || className[0] == '\0' || language == nullptr || parent == nullptr || size < 2u) {
+			if (source == nullptr || className == nullptr || className[0] == '\0' || language == nullptr ||
+				parent == nullptr || size < 2u) {
 				return false;
 			}
 			const bool python = Equal(language, "py");
@@ -182,8 +197,8 @@ namespace nkentseu {
 			}
 			for (const char *p = source; *p != '\0'; ++p) {
 				// « class » : un mot entier
-				if (p[0] != 'c' || p[1] != 'l' || p[2] != 'a' || p[3] != 's' || p[4] != 's' || (p > source && IsNameLetter(p[-1])) ||
-					!Blank(p[5])) {
+				if (p[0] != 'c' || p[1] != 'l' || p[2] != 'a' || p[3] != 's' || p[4] != 's' ||
+					(p > source && IsNameLetter(p[-1])) || !Blank(p[5])) {
 					continue;
 				}
 				const char *q = p + 5;
@@ -257,16 +272,16 @@ namespace nkentseu {
 			if (Equal(l, "lua")) {
 				return NkCreateLuaMachine();
 			}
-			// (02/12/2026, scripts-communs-6) « py » : la machine PocketPy.
+			// (02/12/2026) « py » : la machine PocketPy.
 			if (Equal(l, "py")) {
 				return NkCreatePocketPyMachine();
 			}
-			// (02/12/2026, scripts-communs-6) « cs » : la machine Mono (chargée à l'exécution ; sans Mono, IsReady() est
-			// faux et l'erreur le dit).
+			// (02/12/2026) « cs » : la machine Mono (chargée à l'exécution ; sans Mono, IsReady()
+			// est faux et l'erreur le dit).
 			if (Equal(l, "cs")) {
 				return NkCreateMonoMachine();
 			}
-			// (02/12/2026, scripts-communs-7) « as » : la machine AngelScript (reprise de l'hôte de Noge).
+			// (02/12/2026) « as » : la machine AngelScript (reprise de l'hôte de Noge).
 			// Avant : « (01/12/2026) « as » : la machine AngelScript vient ensuite ; un nom de ces langages est connu
 			// (NkLanguageFromName) et refusé en le disant. »
 			if (Equal(l, "as")) {

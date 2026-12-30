@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkWaylandWindow.cpp - NkWindow implementation for Wayland
 //
@@ -258,7 +260,8 @@ namespace nkentseu {
 			info->announced = true;
 			if (gOutputsBootstrapped) {
 				const int32 idx = IndexOfOutput(info);
-				EmitDisplayEvent(NkDisplayChange::NK_DisplayChange_Added, info, idx >= 0 ? static_cast<uint32>(idx) : 0u);
+				EmitDisplayEvent(NkDisplayChange::NK_DisplayChange_Added, info,
+								 idx >= 0 ? static_cast<uint32>(idx) : 0u);
 			}
 		}
 	}
@@ -534,7 +537,8 @@ namespace nkentseu {
 		const bool pendingSize = window && window->mData.mPendingResize;
 
 		if (firstConfigure || !pendingSize) {
-			if (NkWlTrace()) std::fprintf(stderr, "[RAW] xdg_surface.configure serial=%u -> ack immediat\n", serial);
+			if (NkWlTrace())
+				std::fprintf(stderr, "[RAW] xdg_surface.configure serial=%u -> ack immediat\n", serial);
 			xdg_surface_ack_configure(surface, serial);
 			if (window) {
 				window->mData.mPendingAckSerial = 0;
@@ -545,7 +549,8 @@ namespace nkentseu {
 			// que le dernier, ce que le protocole autorise.
 			window->mData.mPendingAckSerial = serial;
 			window->mData.mPendingAckDelay = 1; // une frame de sursis
-			if (NkWlTrace()) std::fprintf(stderr, "[RAW] xdg_surface.configure serial=%u -> ack DIFFERE\n", serial);
+			if (NkWlTrace())
+				std::fprintf(stderr, "[RAW] xdg_surface.configure serial=%u -> ack DIFFERE\n", serial);
 		}
 
 		if (window) {
@@ -570,7 +575,8 @@ namespace nkentseu {
 					 width, height, static_cast<void *>(states));
 		// Diagnostic BRUT, hors logger : ce dernier cesse d'emettre apres
 		// l'initialisation, ce qui empeche de savoir si ce gestionnaire tourne.
-		if (NkWlTrace()) std::fprintf(stderr, "[RAW] toplevel.configure w=%d h=%d\n", width, height);
+		if (NkWlTrace())
+			std::fprintf(stderr, "[RAW] toplevel.configure w=%d h=%d\n", width, height);
 
 		// Lecture des états
 		bool isFullscreen = false;
@@ -653,10 +659,11 @@ namespace nkentseu {
 		// la surface (mEglWindow nul) — cas des backends logiciel et X11.
 #if NKENTSEU_WL_WINDOW_HAS_EGL
 		if (window->mData.mEglWindow) {
-			wl_egl_window_resize(static_cast<::wl_egl_window *>(window->mData.mEglWindow),
-								 static_cast<int>(width), static_cast<int>(height), 0, 0);
+			wl_egl_window_resize(static_cast<::wl_egl_window *>(window->mData.mEglWindow), static_cast<int>(width),
+								 static_cast<int>(height), 0, 0);
 			logger.Warnf("[NkWayland][DBG] wl_egl_window_resize %ux%u", width, height);
-			if (NkWlTrace()) std::fprintf(stderr, "[RAW] wl_egl_window_resize %ux%u\n", width, height);
+			if (NkWlTrace())
+				std::fprintf(stderr, "[RAW] wl_egl_window_resize %ux%u\n", width, height);
 		} else {
 			// Trace explicite : sans elle, un enregistrement manque passerait
 			// pour un correctif qui « ne marche pas », alors que le code n'est
@@ -1582,15 +1589,14 @@ namespace nkentseu {
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
 		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "Wayland",
-							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
-							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
-							   "Posez `bgColor` dans NkWindowConfig avant Create()");
+						   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
+						   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
+						   "Posez `bgColor` dans NkWindowConfig avant Create()");
 	}
 
 	uint32 NkWindow::GetBackgroundColor() const {
 		return mConfig.bgColor;
 	}
-
 
 	// Toujours-devant : pas de protocole xdg pour un toplevel « above » (le
 	// compositeur décide de l'empilement). Intention mémorisée sans effet.
@@ -1793,8 +1799,8 @@ namespace nkentseu {
 		//    l'EventSystem -- c'est pourquoi ShowMouse agit et pas celle-ci.
 		mData.mMouseCaptured = capture;
 		NkWindowRefuseMethod("CaptureMouse", "Wayland",
-							   "Wayland n'expose pas de capture de pointeur simple (il faudrait "
-							   "zwp_pointer_constraints) ; l'etat est memorise mais rien ne le lit.");
+							 "Wayland n'expose pas de capture de pointeur simple (il faudrait "
+							 "zwp_pointer_constraints) ; l'etat est memorise mais rien ne le lit.");
 	}
 
 	void NkWindow::ClipMouseToClient(bool clip) {
@@ -1803,8 +1809,8 @@ namespace nkentseu {
 		// dans mMouseCaptured pour usage futur.
 		mData.mMouseCaptured = clip;
 		NkWindowRefuseMethod("ClipMouseToClient", "Wayland",
-							   "Le confinement demande zwp_pointer_constraints (locked/confined "
-							   "pointer), non cable ; l'etat est memorise mais rien ne le lit.");
+							 "Le confinement demande zwp_pointer_constraints (locked/confined "
+							 "pointer), non cable ; l'etat est memorise mais rien ne le lit.");
 	}
 
 	// =========================================================================

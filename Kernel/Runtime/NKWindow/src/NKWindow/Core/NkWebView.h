@@ -1,31 +1,41 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKWEBVIEW_H__
+#define __NKENTSEU_NKWINDOW_NKWEBVIEW_H__
 // =============================================================================
 // NkWebView.h — UNE VUE WEB DANS UNE FENETRE (05/11).
 //
-// Rodolf : « de tel sorte qu'on puisse voir le resultat sur NKCode sans ouvrir un navigateur ». Windows : WebView2 (Edge, le
-// runtime Evergreen deja present sur Windows 11), une fenetre FILLE de la fenetre de l'application. Les autres plateformes : pas de
-// vue (Available rend faux, avec sa raison), l'appelant ouvre le navigateur.
+// Rodolf : « de tel sorte qu'on puisse voir le resultat sur NKCode sans ouvrir un navigateur ». Windows : WebView2
+// (Edge, le runtime Evergreen deja present sur Windows 11), une fenetre FILLE de la fenetre de l'application. Les
+// autres plateformes : pas de vue (Available rend faux, avec sa raison), l'appelant ouvre le navigateur.
 //
 // L'interface ne montre AUCUN type Windows ni COM : tout vit dans Platform/Win32/NkWin32WebView.cpp.
 //
-// LE CHARGEUR : WebView2Loader.dll n'est PAS lie, il est charge par LoadLibrary (a cote de l'executable, ou NK_WEBVIEW2_LOADER). Absent,
-// ou runtime absent : Available rend faux avec un message clair, Create rend nullptr, jamais un plantage.
+// LE CHARGEUR : WebView2Loader.dll n'est PAS lie, il est charge par LoadLibrary (a cote de l'executable, ou
+// NK_WEBVIEW2_LOADER). Absent, ou runtime absent : Available rend faux avec un message clair, Create rend nullptr,
+// jamais un plantage.
 //
-// LA CREATION EST ASYNCHRONE : Creer rend tout de suite ; l'etat passe de Creation a Pret (ou Echec) quand la boucle de messages de
-// l'application a servi les rappels (elle les sert deja a chaque image).
+// LA CREATION EST ASYNCHRONE : Creer rend tout de suite ; l'etat passe de Creation a Pret (ou Echec) quand la boucle de
+// messages de l'application a servi les rappels (elle les sert deja a chaque image).
 //
-// UNE FENETRE FILLE RECOUVRE LE RENDU de l'application : l'appelant la cache (Montrer(false)) des qu'un menu, une modale ou un autre
-// panneau passe par-dessus, et la repositionne (Position) a chaque image.
+// UNE FENETRE FILLE RECOUVRE LE RENDU de l'application : l'appelant la cache (Montrer(false)) des qu'un menu, une
+// modale ou un autre panneau passe par-dessus, et la repositionne (Position) a chaque image.
 // =============================================================================
 /**
  * @file NkWebView.h
- * @brief Vue web fille d'une fenêtre : WebView2 sous Windows, aucune vue ailleurs (Available rend false avec sa raison).
+ * @brief Vue web fille d'une fenêtre : WebView2 sous Windows, aucune vue ailleurs (Available rend false avec sa
+ * raison).
  * @ingroup NKWindow
  * @note L'interface ne montre aucun type Windows ni COM : tout vit dans Platform/Win32/NkWin32WebView.cpp.
- * @note WebView2Loader.dll n'est pas lié mais chargé par LoadLibrary (à côté de l'exécutable, ou NK_WEBVIEW2_LOADER) ; absent, ou runtime absent : Available rend false avec un message clair et Create rend nullptr, jamais un plantage.
- * @note La création est asynchrone : l'état passe de Creating à Ready (ou Failed) quand la boucle de messages de l'application a servi les rappels.
- * @note Une fenêtre fille recouvre le rendu : l'appelant la cache (Show(false)) dès qu'un menu, une modale ou un autre panneau passe par-dessus, et la repositionne (Position) à chaque image.
+ * @note WebView2Loader.dll n'est pas lié mais chargé par LoadLibrary (à côté de l'exécutable, ou NK_WEBVIEW2_LOADER) ;
+ * absent, ou runtime absent : Available rend false avec un message clair et Create rend nullptr, jamais un plantage.
+ * @note La création est asynchrone : l'état passe de Creating à Ready (ou Failed) quand la boucle de messages de
+ * l'application a servi les rappels.
+ * @note Une fenêtre fille recouvre le rendu : l'appelant la cache (Show(false)) dès qu'un menu, une modale ou un autre
+ * panneau passe par-dessus, et la repositionne (Position) à chaque image.
  */
 
 #include "NKContainers/String/NkString.h"
@@ -69,7 +79,7 @@ namespace nkentseu {
 			 * @return La vue, ou nullptr si la plateforme ne sait pas en créer.
 			 */
 			static NkWebView *Create(NkWindow &window, int32 x, int32 y, int32 w, int32 h, const NkString &folderData,
-									NkString &reason);
+									 NkString &reason);
 
 			~NkWebView();
 			NkWebView(const NkWebView &) = delete;
@@ -143,7 +153,7 @@ namespace nkentseu {
 			 * @brief Donne le dernier titre lu (par RequestTitle ou le titre du document).
 			 * @return Le titre.
 			 */
-			const NkString &Title() const;	 ///< le dernier titre lu (RequestTitle ou le titre du document)
+			const NkString &Title() const; ///< le dernier titre lu (RequestTitle ou le titre du document)
 			/**
 			 * @fn CanGoBack
 			 * @brief Dit si l'historique permet de reculer.
@@ -161,13 +171,13 @@ namespace nkentseu {
 			 * @brief Dit si la dernière navigation est terminée.
 			 * @return true si elle est terminée.
 			 */
-			bool Loaded() const;	  ///< la derniere navigation est terminee
+			bool Loaded() const; ///< la derniere navigation est terminee
 			/**
 			 * @fn OnError
 			 * @brief Dit si la dernière navigation terminée a échoué (l'adresse ne répond pas).
 			 * @return true si elle a échoué.
 			 */
-			bool OnError() const;	  ///< ... et elle a echoue (l'adresse ne repond pas)
+			bool OnError() const; ///< ... et elle a echoue (l'adresse ne repond pas)
 			/**
 			 * @fn NavigationCount
 			 * @brief Compte les navigations terminées, pour les bancs.
@@ -209,7 +219,8 @@ namespace nkentseu {
 			 */
 			void Close();
 
-			/// L'etat interne (opaque : defini dans la plateforme). Public pour que les rappels de la plateforme le nomment.
+			/// L'etat interne (opaque : defini dans la plateforme). Public pour que les rappels de la plateforme le
+			/// nomment.
 			struct Impl;
 
 		private:
@@ -218,3 +229,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKWEBVIEW_H__

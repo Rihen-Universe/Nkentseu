@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKVOXELSTROKE_H__
+#define __NKENTSEU_NKRENDERER_NKVOXELSTROKE_H__
 /**
  * @file NkVoxelStroke.h
  * @brief Le tracé 3D : les tampons accumulés le long du geste et la boîte des voxels touchés depuis le dernier
@@ -73,3 +78,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKVOXELSTROKE_H__

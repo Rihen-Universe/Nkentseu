@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKCOMPUTECONTEXT_H__
+#define __NKENTSEU_NKRHI_NKCOMPUTECONTEXT_H__
 /**
  * @file NkComputeContext.h
  * @brief Couche de calcul (compute) au-dessus du RHI : cache de pipelines, liaisons différées, répartitions 1D, 2D
@@ -411,7 +416,8 @@ namespace nkentseu {
 			 * @param tex    Texture.
 			 * @param before État d'où elle vient.
 			 */
-			void TransitionForCompute(NkTextureHandle tex, NkResourceState before = NkResourceState::NK_ResourceState_Shader_Read);
+			void TransitionForCompute(NkTextureHandle tex,
+									  NkResourceState before = NkResourceState::NK_ResourceState_Shader_Read);
 
 			/**
 			 * @fn TransitionForGraphics
@@ -419,7 +425,8 @@ namespace nkentseu {
 			 * @param tex   Texture.
 			 * @param after État visé.
 			 */
-			void TransitionForGraphics(NkTextureHandle tex, NkResourceState after = NkResourceState::NK_ResourceState_Shader_Read);
+			void TransitionForGraphics(NkTextureHandle tex,
+									   NkResourceState after = NkResourceState::NK_ResourceState_Shader_Read);
 
 			/**
 			 * @fn FullBarrier
@@ -789,3 +796,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKCOMPUTECONTEXT_H__

@@ -1,5 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
+// Description :
 // NkScriptMachine : LA MACHINE d'un langage de script, commune aux moteurs (Noge,
 // Unkeny), sans rien d'un moteur (01/12/2026, scripts-communs ; Rodolf, « oui » à
 // « un hôte de scripts commun à Noge et Unkeny »).
@@ -21,6 +22,10 @@
 // vec2. Un texte reçu n'est valide que pendant l'appel.
 // Une machine n'est PAS multi-fils : un seul fil l'appelle.
 // Notre code : aucun std::, zéro avertissement.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 /**
  * @file NkScriptMachine.h
@@ -42,7 +47,15 @@ namespace nkentseu {
 		 * @brief Le genre d'une NkValue : rien, réel, entier, booléen, texte, entité du moteur, ou vec2.
 		 * @ingroup NKScripting
 		 */
-		enum class NkValueKind : uint8 { NK_ValueKind_None = 0, NK_ValueKind_Real, NK_ValueKind_Integer, NK_ValueKind_Boolean, NK_ValueKind_Text, NK_ValueKind_Entity, NK_ValueKind_Vec_2 };
+		enum class NkValueKind : uint8 {
+			NK_ValueKind_None = 0,
+			NK_ValueKind_Real,
+			NK_ValueKind_Integer,
+			NK_ValueKind_Boolean,
+			NK_ValueKind_Text,
+			NK_ValueKind_Entity,
+			NK_ValueKind_Vec_2
+		};
 
 		/**
 		 * @struct NkValue
@@ -74,8 +87,8 @@ namespace nkentseu {
 				 * @fn Integer
 				 * @brief Fabrique une valeur entière.
 				 * @param v L'entier.
-				 * @return Une valeur de genre NK_ValueKind_Integer : `x` = v converti en réel, et `entity` = v (un entier
-				 *         peut désigner une entité).
+				 * @return Une valeur de genre NK_ValueKind_Integer : `x` = v converti en réel, et `entity` = v (un
+				 * entier peut désigner une entité).
 				 */
 				static NkValue Integer(int64 v) noexcept;
 				/**
@@ -108,20 +121,22 @@ namespace nkentseu {
 				 * @return Une valeur de genre NK_ValueKind_Vec_2, `x` = vx et `y` = vy.
 				 */
 				static NkValue Vec2(float64 vx, float64 vy) noexcept;
+
 				/**
 				 * @fn IsTrue
 				 * @brief Dit si la valeur compte pour vraie.
 				 * @return Pour un texte : non nul et non vide. Sinon : `x` non nul ou `entity` non nulle.
 				 */
 				[[nodiscard]] bool IsTrue() const noexcept {
-					return kind == NkValueKind::NK_ValueKind_Text ? (text != nullptr && text[0] != '\0') : (x != 0.0 || entity != 0u);
+					return kind == NkValueKind::NK_ValueKind_Text ? (text != nullptr && text[0] != '\0')
+																  : (x != 0.0 || entity != 0u);
 				}
 		};
 
 		/**
 		 * @typedef NkNativeFunction
-		 * @brief Une fonction NATIVE : lit `args`, écrit `result` (NK_ValueKind_None : rien à rendre). false : une erreur, que la
-		 * machine lève dans le script (le texte : `result.text` s'il est posé).
+		 * @brief Une fonction NATIVE : lit `args`, écrit `result` (NK_ValueKind_None : rien à rendre). false : une
+		 * erreur, que la machine lève dans le script (le texte : `result.text` s'il est posé).
 		 * @ingroup NKScripting
 		 */
 		using NkNativeFunction = bool (*)(void *data, const NkValue *args, uint32 argCount, NkValue &result);
@@ -154,7 +169,8 @@ namespace nkentseu {
 		 * @brief La machine d'un langage de script (Lua, Python, AngelScript, C#) : natives, chargement, instances,
 		 *        appels par nom, dernière erreur.
 		 * @note Une machine n'est pas multi-fils : un seul fil l'appelle.
-		 * @note Exemple compilé : Docs/exemples/Runtime/NKScripting/deux_langages.cpp (le même code pilote Lua et Python).
+		 * @note Exemple compilé : Docs/exemples/Runtime/NKScripting/deux_langages.cpp (le même code pilote Lua et
+		 * Python).
 		 * @ingroup NKScripting
 		 */
 		class NkScriptMachine {
@@ -166,8 +182,9 @@ namespace nkentseu {
 				/// @note (06/12/2026) 96 -> 160 : la table d'Unkeny en compte 100 ; au-dela du plafond, une
 				/// native est ignoree EN SILENCE (Unkeny.DrawCircle valait nil).
 				/// @note (14/12/2026) 160 -> 192 : la table d'Unkeny en compte 156 avec les mineures 31 et 32 de l'ABI
-				/// (données du joueur, préchargement), et la 33 arrive. Coût : 32 places de NkNative (24 octets) par machine Lua,
-				/// AngelScript, C# et Python, et 32 relais de plus dans la table de PocketPy (PyNativeTable).
+				/// (données du joueur, préchargement), et la 33 arrive. Coût : 32 places de NkNative (24 octets) par
+				/// machine Lua, AngelScript, C# et Python, et 32 relais de plus dans la table de PocketPy
+				/// (PyNativeTable).
 				static constexpr uint32 kMaxNatives = 192u;
 
 				/// @brief Détruit la machine ; NkDestroyMachine passe par lui.
@@ -199,10 +216,11 @@ namespace nkentseu {
 				 *         posée, et LastError nomme la première de trop).
 				 */
 				virtual bool SetNatives(const char *module, const char *declare, const NkNative *natives,
-										  uint32 count) noexcept = 0;
+										uint32 count) noexcept = 0;
 				/**
 				 * @fn Load
-				 * @brief Exécute `source` : ses classes deviennent connues. `nameSection` nomme le texte dans les erreurs.
+				 * @brief Exécute `source` : ses classes deviennent connues. `nameSection` nomme le texte dans les
+				 * erreurs.
 				 * @param nameSection Le nom du texte, repris dans les messages d'erreur (souvent le chemin du fichier).
 				 * @param source Le texte source, terminé par un zéro.
 				 * @return Faux : une erreur de syntaxe ou d'exécution (LastError).
@@ -236,19 +254,21 @@ namespace nkentseu {
 				 * @param method Le nom de la méthode.
 				 * @param args Les arguments (peut être nul si `count` vaut 0).
 				 * @param count Le nombre d'arguments.
-				 * @return NK_CallResult_Done : faite ; NK_CallResult_Missing : la classe ne l'a pas ; NK_CallResult_Error :
-				 *         une erreur du script (LastError).
+				 * @return NK_CallResult_Done : faite ; NK_CallResult_Missing : la classe ne l'a pas ;
+				 * NK_CallResult_Error : une erreur du script (LastError).
 				 */
 				virtual NkCallResult Call(void *instance, const char *method, const NkValue *args,
-										uint32 count) noexcept = 0;
+										  uint32 count) noexcept = 0;
+
 				/**
 				 * @fn CallWithValue
 				 * @brief (10/12/2026) Appelle `method` comme Call, et rend dans `output` la VALEUR que la
-				 *        méthode rend (le Blueprint lit ainsi une valeur calculée par un script Lua, Python, AngelScript ou
-				 *        C#). NK_ValueKind_None : la méthode ne rend rien, ou un genre que NkValue ne dit pas (une table, un objet).
-				 *        Un texte rendu est COPIÉ par la machine : valide jusqu'à son prochain CallWithValue.
-				 *        Par défaut (une machine qui ne sait pas lire le retour) : Call, et NK_ValueKind_None.
-				 *        Contre-épreuve : NK_WS_MUTATION=av_valeur_muette (toujours NK_ValueKind_None : l'état d'avant).
+				 *        méthode rend (le Blueprint lit ainsi une valeur calculée par un script Lua, Python,
+				 * AngelScript ou C#). NK_ValueKind_None : la méthode ne rend rien, ou un genre que NkValue ne dit pas
+				 * (une table, un objet). Un texte rendu est COPIÉ par la machine : valide jusqu'à son prochain
+				 * CallWithValue. Par défaut (une machine qui ne sait pas lire le retour) : Call, et NK_ValueKind_None.
+				 *        Contre-épreuve : NK_WS_MUTATION=av_valeur_muette (toujours NK_ValueKind_None : l'état
+				 * d'avant).
 				 * @param instance L'instance (rendue par Create).
 				 * @param method Le nom de la méthode.
 				 * @param args Les arguments (peut être nul si `count` vaut 0).
@@ -256,8 +276,8 @@ namespace nkentseu {
 				 * @param output Reçoit la valeur rendue (NK_ValueKind_None si aucune).
 				 * @return Comme Call : faite, absente ou erreur.
 				 */
-				virtual NkCallResult CallWithValue(void *instance, const char *method, const NkValue *args, uint32 count,
-												  NkValue &output) noexcept {
+				virtual NkCallResult CallWithValue(void *instance, const char *method, const NkValue *args,
+												   uint32 count, NkValue &output) noexcept {
 					output = NkValue();
 					return Call(instance, method, args, count);
 				}
@@ -270,6 +290,7 @@ namespace nkentseu {
 				[[nodiscard]] const char *LastError() const noexcept {
 					return mError;
 				}
+
 				/**
 				 * @fn CurrentLine
 				 * @brief (02/12/2026) La LIGNE du script qui appelle la native en cours (1 = la
@@ -284,16 +305,17 @@ namespace nkentseu {
 			protected:
 				void SetError(const char *text) noexcept;
 				/// @brief (07/12/2026) LE PLAFOND DES NATIVES, BRUYANT. Chaque SetNatives l'appelle
-				///        AVANT de poser quoi que ce soit : faux (et LastError nomme la premiere native qui n'aurait pas
-				///        existe, le nombre demande et le plafond) si les `nombre` natives valides (nom et fonction non nuls)
-				///        ne tiennent pas dans kMaxNatives apres les `alreadySet`. La machine n'en pose alors AUCUNE : un
-				///        langage a moitie branche ne se fait pas passer pour un langage complet. Avant, les natives
-				///        au-dela etaient ignorees en silence (Unkeny.DrawCircle valait nil).
+				///        AVANT de poser quoi que ce soit : faux (et LastError nomme la premiere native qui n'aurait
+				///        pas existe, le nombre demande et le plafond) si les `nombre` natives valides (nom et fonction
+				///        non nuls) ne tiennent pas dans kMaxNatives apres les `alreadySet`. La machine n'en pose alors
+				///        AUCUNE : un langage a moitie branche ne se fait pas passer pour un langage complet. Avant,
+				///        les natives au-dela etaient ignorees en silence (Unkeny.DrawCircle valait nil).
 				///        Contre-epreuve : NK_WS_MUTATION=natives_plafond_muet (toujours vrai : l'ancien silence).
-				bool AcceptNatives(const char *module, const NkNative *natives, uint32 count, uint32 alreadySet) noexcept;
+				bool AcceptNatives(const char *module, const NkNative *natives, uint32 count,
+								   uint32 alreadySet) noexcept;
 				/// @brief (10/12/2026) La valeur RENDUE par une méthode (CallWithValue), gardée par la
-				///        machine : un texte est copié dans mReturnedText (le texte du script meurt avec sa pile). Sous la
-				///        mutation av_valeur_muette : NK_ValueKind_None.
+				///        machine : un texte est copié dans mReturnedText (le texte du script meurt avec sa pile). Sous
+				///        la mutation av_valeur_muette : NK_ValueKind_None.
 				NkValue KeepReturnedValue(const NkValue &v) noexcept;
 				char mError[kErrorSize] = {};
 				NkString mReturnedText; ///< le texte rendu par le dernier CallWithValue
@@ -338,11 +360,13 @@ namespace nkentseu {
 		 *         « Unkeny.Script », « Unkeny::Script », ou « Script » seul), ou un nom trop long.
 		 * @ingroup NKScripting
 		 */
-		bool NkClassParent(const char *source, const char *className, const char *language, char *parent, uint32 size) noexcept;
+		bool NkClassParent(const char *source, const char *className, const char *language, char *parent,
+						   uint32 size) noexcept;
 
 		/**
 		 * @fn NkSectionClassName
-		 * @brief Le nom de CLASSE d'une section : « Contenu/Scripts/Porte.lua » -> « Porte » ; « lua:Porte » -> « Porte ».
+		 * @brief Le nom de CLASSE d'une section : « Contenu/Scripts/Porte.lua » -> « Porte » ; « lua:Porte » -> « Porte
+		 * ».
 		 * @param section Le nom de la section (chemin ou « langage:Classe ») ; nul donne un nom vide.
 		 * @param className Reçoit le nom de la classe (terminé par un zéro).
 		 * @param size La place de `className`, en octets (0 : rien n'est écrit).

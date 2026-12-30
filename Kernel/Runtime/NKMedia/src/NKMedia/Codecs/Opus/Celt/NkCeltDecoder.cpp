@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltDecoder.cpp — orchestration CELT (celt_decode).
 // Chemin MONO complet : flags + coarse/fine energy + tf_decode + spread + caps +
@@ -35,8 +37,7 @@ namespace nkentseu {
 			const uint8 kTapsetIcdf[3] = {2, 1, 0};
 			const uint8 kSpreadIcdf[4] = {25, 23, 2, 0};
 			const uint8 kTrimIcdf[11] = {126, 124, 119, 109, 87, 41, 19, 9, 4, 2, 0};
-			const int16 kLogN[21] = {0, 0, 0, 0, 0,  0,  0,  0,  8,  8, 8,
-									 8, 16, 16, 16, 21, 21, 24, 29, 34, 36};
+			const int16 kLogN[21] = {0, 0, 0, 0, 0, 0, 0, 0, 8, 8, 8, 8, 16, 16, 16, 21, 21, 24, 29, 34, 36};
 			const int32 kTfSelect[4][8] = {
 				{0, -1, 0, -1, 0, -1, 0, -1},
 				{0, -1, 0, -2, 1, 0, 1, -1},
@@ -45,18 +46,19 @@ namespace nkentseu {
 			};
 			// cache.caps (libopus static_modes) : 21 bandes × 8 (2*LM+C-1).
 			const uint8 kCacheCaps[168] = {
-				224, 224, 224, 224, 224, 224, 224, 224, 160, 160, 160, 160, 185, 185, 185, 178, 178, 168, 134, 61,	37,
-				224, 224, 224, 224, 224, 224, 224, 224, 240, 240, 240, 240, 207, 207, 207, 198, 198, 183, 144, 66,	40,
-				160, 160, 160, 160, 160, 160, 160, 160, 185, 185, 185, 185, 193, 193, 193, 183, 183, 172, 138, 64,	38,
-				240, 240, 240, 240, 240, 240, 240, 240, 207, 207, 207, 207, 204, 204, 204, 193, 193, 180, 143, 66,	40,
-				185, 185, 185, 185, 185, 185, 185, 185, 193, 193, 193, 193, 193, 193, 193, 183, 183, 172, 138, 65,	39,
-				207, 207, 207, 207, 207, 207, 207, 207, 204, 204, 204, 204, 201, 201, 201, 188, 188, 176, 141, 66,	40,
-				193, 193, 193, 193, 193, 193, 193, 193, 193, 193, 193, 193, 194, 194, 194, 184, 184, 173, 139, 65,	39,
-				204, 204, 204, 204, 204, 204, 204, 204, 201, 201, 201, 201, 198, 198, 198, 187, 187, 175, 140, 66,	40};
+				224, 224, 224, 224, 224, 224, 224, 224, 160, 160, 160, 160, 185, 185, 185, 178, 178, 168, 134, 61, 37,
+				224, 224, 224, 224, 224, 224, 224, 224, 240, 240, 240, 240, 207, 207, 207, 198, 198, 183, 144, 66, 40,
+				160, 160, 160, 160, 160, 160, 160, 160, 185, 185, 185, 185, 193, 193, 193, 183, 183, 172, 138, 64, 38,
+				240, 240, 240, 240, 240, 240, 240, 240, 207, 207, 207, 207, 204, 204, 204, 193, 193, 180, 143, 66, 40,
+				185, 185, 185, 185, 185, 185, 185, 185, 193, 193, 193, 193, 193, 193, 193, 183, 183, 172, 138, 65, 39,
+				207, 207, 207, 207, 207, 207, 207, 207, 204, 204, 204, 204, 201, 201, 201, 188, 188, 176, 141, 66, 40,
+				193, 193, 193, 193, 193, 193, 193, 193, 193, 193, 193, 193, 194, 194, 194, 184, 184, 173, 139, 65, 39,
+				204, 204, 204, 204, 204, 204, 204, 204, 201, 201, 201, 201, 198, 198, 198, 187, 187, 175, 140, 66, 40};
 
 			int32 IMax(int32 a, int32 b) {
 				return a > b ? a : b;
 			}
+
 			int32 IMin(int32 a, int32 b) {
 				return a < b ? a : b;
 			}
@@ -81,8 +83,8 @@ namespace nkentseu {
 					logp = isTransient ? 4 : 5;
 				}
 				int32 tfSelect = 0;
-				if (tfSelectRsv && kTfSelect[LM][4 * isTransient + 0 + tfChanged] !=
-									   kTfSelect[LM][4 * isTransient + 2 + tfChanged])
+				if (tfSelectRsv &&
+					kTfSelect[LM][4 * isTransient + 0 + tfChanged] != kTfSelect[LM][4 * isTransient + 2 + tfChanged])
 					tfSelect = dec.DecodeBitLogp(1);
 				for (int32 i = start; i < end; ++i)
 					tfRes[i] = kTfSelect[LM][4 * isTransient + 2 * tfSelect + tfRes[i]];
@@ -297,8 +299,8 @@ namespace nkentseu {
 							continue;
 						for (int32 c = 0; c < C; ++c) {
 							const int32 q2 = (int32)dec.DecodeBits(1);
-							const float32 offset = ((float32)q2 - 0.5f) * (float32)(1 << (14 - fineQuant[i] - 1)) *
-												   (1.0f / 16384.0f);
+							const float32 offset =
+								((float32)q2 - 0.5f) * (float32)(1 << (14 - fineQuant[i] - 1)) * (1.0f / 16384.0f);
 							oldEBands[i + c * kNbEBands] += offset;
 							bitsLeft--;
 						}
@@ -322,10 +324,9 @@ namespace nkentseu {
 			// trop faible (le deemphasis, LTI, amplifie moins un signal non enrichi en basses).
 			void CombFilter(float32 *y, const float32 *x, int32 T0, int32 T1, int32 N, float32 g0, float32 g1,
 							int32 tapset0, int32 tapset1, int32 overlap) {
-				static const float32 kCombGains[3][3] = {
-					{0.3066406250f, 0.2170410156f, 0.1296386719f},
-					{0.4638671875f, 0.2680664062f, 0.0f},
-					{0.7998046875f, 0.1000976562f, 0.0f}};
+				static const float32 kCombGains[3][3] = {{0.3066406250f, 0.2170410156f, 0.1296386719f},
+														 {0.4638671875f, 0.2680664062f, 0.0f},
+														 {0.7998046875f, 0.1000976562f, 0.0f}};
 				const int32 kMinPeriod = 15; // COMBFILTER_MINPERIOD
 				if (g0 == 0.0f && g1 == 0.0f) {
 					if (x != y)
@@ -350,10 +351,9 @@ namespace nkentseu {
 					const float32 x0 = x[i - T1 + 2];
 					const float32 fw = CeltWindow(i, overlap);
 					const float32 f = fw * fw;
-					y[i] = x[i] + (1.0f - f) * g00 * x[i - T0] +
-						   (1.0f - f) * g01 * (x[i - T0 + 1] + x[i - T0 - 1]) +
-						   (1.0f - f) * g02 * (x[i - T0 + 2] + x[i - T0 - 2]) + f * g10 * x2 +
-						   f * g11 * (x1 + x3) + f * g12 * (x0 + x4);
+					y[i] = x[i] + (1.0f - f) * g00 * x[i - T0] + (1.0f - f) * g01 * (x[i - T0 + 1] + x[i - T0 - 1]) +
+						   (1.0f - f) * g02 * (x[i - T0 + 2] + x[i - T0 - 2]) + f * g10 * x2 + f * g11 * (x1 + x3) +
+						   f * g12 * (x0 + x4);
 					x4 = x3;
 					x3 = x2;
 					x2 = x1;
@@ -614,16 +614,16 @@ namespace nkentseu {
 				// Allocation (décodage) ; en stéréo décode aussi intensity + dual stereo.
 				int32 pulses[kNumBands] = {0}, fineQuant[kNumBands] = {0}, finePriority[kNumBands] = {0};
 				int32 balance = 0, intensity = 0, dualStereo = 0;
-				const int32 codedBands = ComputeAllocation(dec, start, end, offsets, cap, allocTrim, bits, LM, C,
-														   eBands, pulses, fineQuant, finePriority, &balance,
-														   &intensity, &dualStereo);
+				const int32 codedBands =
+					ComputeAllocation(dec, start, end, offsets, cap, allocTrim, bits, LM, C, eBands, pulses, fineQuant,
+									  finePriority, &balance, &intensity, &dualStereo);
 
 				// Énergie fine.
 				NkCeltEnergy::UnquantFine(dec, mOldEBands, kNumBands, fineQuant, start, end, C);
 
 				// Décodage des bandes (forme spectrale). En stéréo, Y = plan du canal 1.
-				NkCeltQuantBands::QuantAllBands(dec, start, end, X, (C == 2) ? (X + N) : nullptr, collapseMasks,
-												pulses, shortBlocks, spread, dualStereo, intensity, tfRes,
+				NkCeltQuantBands::QuantAllBands(dec, start, end, X, (C == 2) ? (X + N) : nullptr, collapseMasks, pulses,
+												shortBlocks, spread, dualStereo, intensity, tfRes,
 												(totalBitsRaw << BITRES) - antiCollapseRsv, balance, LM, codedBands,
 												&mRng);
 
@@ -649,10 +649,9 @@ namespace nkentseu {
 								prev1 = prev1 > mOldLogE[kNumBands + i] ? prev1 : mOldLogE[kNumBands + i];
 								prev2 = prev2 > mOldLogE2[kNumBands + i] ? prev2 : mOldLogE2[kNumBands + i];
 							}
-							mRng = NkCeltAntiCollapse::ApplyBand(X + c * N + M * (int32)eBands[i], N0, LM,
-																 collapseMasks[i * C + c],
-																 mOldEBands[c * kNumBands + i], prev1, prev2,
-																 pulses[i], mRng);
+							mRng = NkCeltAntiCollapse::ApplyBand(
+								X + c * N + M * (int32)eBands[i], N0, LM, collapseMasks[i * C + c],
+								mOldEBands[c * kNumBands + i], prev1, prev2, pulses[i], mRng);
 						}
 					}
 				}
@@ -694,8 +693,8 @@ namespace nkentseu {
 				// filtre courant ; le reste avec le nouveau pitch/gain de cette trame. In-place sur
 				// outSyn (l'historique x[i-T] est en amont dans le buffer glissant). No-op si gains nuls
 				// (hybride + trames sans post-filtre) → n'affecte pas le chemin hybride bit-exact.
-				CombFilter(outSyn, outSyn, mPostfilterPeriodOld, mPostfilterPeriod, kShortMdctSize,
-						   mPostfilterGainOld, mPostfilterGain, mPostfilterTapsetOld, mPostfilterTapset, kOverlap);
+				CombFilter(outSyn, outSyn, mPostfilterPeriodOld, mPostfilterPeriod, kShortMdctSize, mPostfilterGainOld,
+						   mPostfilterGain, mPostfilterTapsetOld, mPostfilterTapset, kOverlap);
 				if (LM != 0)
 					CombFilter(outSyn + kShortMdctSize, outSyn + kShortMdctSize, mPostfilterPeriod, pfPitch,
 							   N - kShortMdctSize, mPostfilterGain, pfGain, mPostfilterTapset, pfTapset, kOverlap);
@@ -704,7 +703,10 @@ namespace nkentseu {
 				float32 *pcmC = (float32 *)memory::NkAlloc((size_t)N * sizeof(float32));
 				NkCeltDeemphasis::Apply(outSyn, pcmC, N, NkCeltDeemphasis::kPreemphCoef48k, &mPreemphMem[c]);
 				for (int32 i = 0; i < N; ++i)
-					if (accum) pcm[i * C + c] += pcmC[i] * (1.0f / 32768.0f); else pcm[i * C + c] = pcmC[i] * (1.0f / 32768.0f); // SCALEOUT + accum (hybride)
+					if (accum)
+						pcm[i * C + c] += pcmC[i] * (1.0f / 32768.0f);
+					else
+						pcm[i * C + c] = pcmC[i] * (1.0f / 32768.0f); // SCALEOUT + accum (hybride)
 				memory::NkFree(pcmC);
 			}
 

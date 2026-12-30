@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Video/VP9/NkVp9Itxfm.cpp — transformées inverses VP9 (port
 // fidèle étape par étape de vpx_dsp/inv_txfm.c ; le mimétisme strict de
@@ -16,10 +18,10 @@ namespace nkentseu {
 			typedef int32 TranHigh; // tran_high_t
 
 			// Constantes Q14 du format (txfm_common.h) : cospi_k_64 = round(16384·cos(k·π/64)).
-			constexpr TranHigh kCospi[32] = {0,	   16364, 16305, 16207, 16069, 15893, 15679, 15426,
-											15137, 14811, 14449, 14053, 13623, 13160, 12665, 12140,
-											11585, 11003, 10394, 9760,	9102,  8423,  7723,	 7005,
-											6270,  5520,  4756,	 3981,	3196,  2404,  1606,	 804};
+			constexpr TranHigh kCospi[32] = {0,		16364, 16305, 16207, 16069, 15893, 15679, 15426,
+											 15137, 14811, 14449, 14053, 13623, 13160, 12665, 12140,
+											 11585, 11003, 10394, 9760,	 9102,	8423,  7723,  7005,
+											 6270,	5520,  4756,  3981,	 3196,	2404,  1606,  804};
 			constexpr TranHigh kSinpi1 = 5283, kSinpi2 = 9929, kSinpi3 = 13377, kSinpi4 = 15212;
 
 #define NK_COSPI(k) (kCospi[(k)])
@@ -27,9 +29,11 @@ namespace nkentseu {
 			inline TranHigh DctRound(TranHigh x) {
 				return (x + (1 << 13)) >> 14; // dct_const_round_shift (Q14)
 			}
+
 			inline int32 RoundPow2(int32 x, int32 n) {
 				return (x + (1 << (n - 1))) >> n;
 			}
+
 			inline uint8 ClipPixelAdd(uint8 d, int32 t) {
 				const int32 v = (int32)d + t;
 				return (uint8)(v < 0 ? 0 : (v > 255 ? 255 : v));
@@ -336,8 +340,7 @@ namespace nkentseu {
 				TranHigh x4 = input[11], x5 = input[4], x6 = input[9], x7 = input[6];
 				TranHigh x8 = input[7], x9 = input[8], x10 = input[5], x11 = input[10];
 				TranHigh x12 = input[3], x13 = input[12], x14 = input[1], x15 = input[14];
-				if (!(x0 | x1 | x2 | x3 | x4 | x5 | x6 | x7 | x8 | x9 | x10 | x11 | x12 | x13 |
-					  x14 | x15)) {
+				if (!(x0 | x1 | x2 | x3 | x4 | x5 | x6 | x7 | x8 | x9 | x10 | x11 | x12 | x13 | x14 | x15)) {
 					for (int32 i = 0; i < 16; ++i)
 						output[i] = 0;
 					return;
@@ -482,12 +485,11 @@ namespace nkentseu {
 				int16 step1[32], step2[32];
 				TranHigh temp1, temp2;
 				// étape 1 : réordonnancement + papillons impairs Q14
-				static const int32 kEvenIn[16] = {0,  16, 8,  24, 4,  20, 12, 28,
-												  2,  18, 10, 26, 6,  22, 14, 30};
+				static const int32 kEvenIn[16] = {0, 16, 8, 24, 4, 20, 12, 28, 2, 18, 10, 26, 6, 22, 14, 30};
 				for (int32 i = 0; i < 16; ++i)
 					step1[i] = (int16)input[kEvenIn[i]];
 				// (paires : entrée impaire basse/haute, cospi bas/haut — ordre normatif)
-				static const int32 kOddIn[8][2] = {{1, 31}, {17, 15}, {9, 23}, {25, 7},
+				static const int32 kOddIn[8][2] = {{1, 31}, {17, 15}, {9, 23},	{25, 7},
 												   {5, 27}, {21, 11}, {13, 19}, {29, 3}};
 				static const int32 kOddCos[8] = {31, 15, 23, 7, 27, 11, 19, 3};
 				for (int32 i = 0; i < 8; ++i) {
@@ -738,8 +740,8 @@ namespace nkentseu {
 			typedef void (*Txfm1D)(const TranLow *, TranLow *);
 
 			// Passe lignes puis colonnes + ajout au bloc prédit (shift 4/5/6/6).
-			void Transform2DAdd(const TranLow *input, uint8 *dest, int32 stride, Txfm1D rows,
-								Txfm1D cols, int32 n, int32 shift) {
+			void Transform2DAdd(const TranLow *input, uint8 *dest, int32 stride, Txfm1D rows, Txfm1D cols, int32 n,
+								int32 shift) {
 				TranLow out[32 * 32];
 				TranLow tempIn[32], tempOut[32];
 				for (int32 i = 0; i < n; ++i)
@@ -749,8 +751,7 @@ namespace nkentseu {
 						tempIn[j] = out[j * n + i];
 					cols(tempIn, tempOut);
 					for (int32 j = 0; j < n; ++j)
-						dest[j * stride + i] =
-							ClipPixelAdd(dest[j * stride + i], RoundPow2(tempOut[j], shift));
+						dest[j * stride + i] = ClipPixelAdd(dest[j * stride + i], RoundPow2(tempOut[j], shift));
 				}
 			}
 
@@ -760,7 +761,7 @@ namespace nkentseu {
 		// ADST_DCT = ADST VERTICAL (cols=iadst) + DCT horizontal (rows=idct) : la
 		// passe lignes utilise le champ [1], la passe colonnes le champ [0].
 		void NkVp9Itxfm::Iht4x4Add(const int16 *input, uint8 *dest, int32 stride, int32 txType) {
-			static const Txfm1D kIht4[4][2] = {{Idct4, Idct4},	   // {cols, rows}
+			static const Txfm1D kIht4[4][2] = {{Idct4, Idct4}, // {cols, rows}
 											   {Iadst4, Idct4},
 											   {Idct4, Iadst4},
 											   {Iadst4, Iadst4}};
@@ -768,18 +769,13 @@ namespace nkentseu {
 		}
 
 		void NkVp9Itxfm::Iht8x8Add(const int16 *input, uint8 *dest, int32 stride, int32 txType) {
-			static const Txfm1D kIht8[4][2] = {{Idct8, Idct8},
-											   {Iadst8, Idct8},
-											   {Idct8, Iadst8},
-											   {Iadst8, Iadst8}};
+			static const Txfm1D kIht8[4][2] = {{Idct8, Idct8}, {Iadst8, Idct8}, {Idct8, Iadst8}, {Iadst8, Iadst8}};
 			Transform2DAdd(input, dest, stride, kIht8[txType][1], kIht8[txType][0], 8, 5);
 		}
 
 		void NkVp9Itxfm::Iht16x16Add(const int16 *input, uint8 *dest, int32 stride, int32 txType) {
-			static const Txfm1D kIht16[4][2] = {{Idct16, Idct16},
-												{Iadst16, Idct16},
-												{Idct16, Iadst16},
-												{Iadst16, Iadst16}};
+			static const Txfm1D kIht16[4][2] = {
+				{Idct16, Idct16}, {Iadst16, Idct16}, {Idct16, Iadst16}, {Iadst16, Iadst16}};
 			Transform2DAdd(input, dest, stride, kIht16[txType][1], kIht16[txType][0], 16, 6);
 		}
 

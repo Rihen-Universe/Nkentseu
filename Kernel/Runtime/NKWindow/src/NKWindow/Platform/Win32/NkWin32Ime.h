@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkWin32Ime.h
- * @brief La composition IME sous Win32 (IMM32) : lire la chaîne en cours et son curseur, placer la fenêtre des candidats.
+ * @brief La composition IME sous Win32 (IMM32) : lire la chaîne en cours et son curseur, placer la fenêtre des
+ * candidats.
  * @ingroup NKWindow
  */
 //
@@ -29,8 +31,9 @@
 //    NkWindow::SetImeInlineComposition(true) ; alors seulement la fenetre de
 //    composition de l'IME est masquee.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -63,6 +66,7 @@ namespace nkentseu {
 	inline const wchar_t *NkWin32ImePropInline() noexcept {
 		return L"NkImeInline";
 	}
+
 	/**
 	 * @fn NkWin32ImePropXY
 	 * @brief Le nom de la propriété du HWND qui porte la position de la zone de saisie.
@@ -71,6 +75,7 @@ namespace nkentseu {
 	inline const wchar_t *NkWin32ImePropXY() noexcept {
 		return L"NkImeXY";
 	}
+
 	/**
 	 * @fn NkWin32ImePropWH
 	 * @brief Le nom de la propriété du HWND qui porte la taille de la zone de saisie.
@@ -170,7 +175,8 @@ namespace nkentseu {
 
 		/**
 		 * @struct NkImmFunctions
-		 * @brief Les cinq fonctions d'imm32.dll utilisées, avec un drapeau `charge` qui dit que le chargement a été tenté.
+		 * @brief Les cinq fonctions d'imm32.dll utilisées, avec un drapeau `charge` qui dit que le chargement a été
+		 * tenté.
 		 */
 		struct NkImmFunctions {
 				bool load = false;
@@ -234,7 +240,7 @@ namespace nkentseu {
 	 * @return Le nombre d'octets écrits (hors zéro final) ; 0 si le tampon ou la composition est vide.
 	 */
 	inline uint32 NkWin32ImeConvert(const wchar_t *w, int32 n, int32 cursor16, char *output, uint32 capacity,
-									  int32 &cursorCp) noexcept {
+									int32 &cursorCp) noexcept {
 		cursorCp = 0;
 		if (output == nullptr || capacity == 0) {
 			return 0;

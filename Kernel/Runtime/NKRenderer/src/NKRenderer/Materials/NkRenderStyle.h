@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkRenderStyle.h
  * @brief Les styles de rendu nommés par usage (réaliste, cartoon, stylisé) sur le même système de matériaux,
@@ -31,6 +33,9 @@
 //     m.ApplyTo(drawCall);                                        // matière + paramètres d'objet
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKRENDERSTYLE_H__
+#define __NKENTSEU_NKRENDERER_NKRENDERSTYLE_H__
 
 #include "NKRenderer/Core/NkRendererConfig.h"
 #include "NKRenderer/Core/NkRendererTypes.h"
@@ -87,8 +92,9 @@ namespace nkentseu {
 
 		// Crée l'instance de matériau du style pour cette matière. nullptr si
 		// le système de matériaux est absent.
-		NkStyledMaterial NkCreateStyledMaterial(NkMaterialSystem *mats, NkRenderStyle s,
-												const NkStyledMaterialDesc &d);
+		NkStyledMaterial NkCreateStyledMaterial(NkMaterialSystem *mats, NkRenderStyle s, const NkStyledMaterialDesc &d);
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKRENDERSTYLE_H__

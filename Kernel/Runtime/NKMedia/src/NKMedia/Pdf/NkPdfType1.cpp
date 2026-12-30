@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // NkPdfType1.cpp — voir NkPdfType1.h.
 //
@@ -25,12 +27,16 @@ namespace nkentseu {
 				inline bool T1Whitespace(uint8 c) {
 					return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f' || c == 0;
 				}
+
 				inline bool T1Delim(uint8 c) {
-					return c == '/' || c == '[' || c == ']' || c == '{' || c == '}' || c == '(' || c == ')' || c == '<' || c == '>';
+					return c == '/' || c == '[' || c == ']' || c == '{' || c == '}' || c == '(' || c == ')' ||
+						   c == '<' || c == '>';
 				}
+
 				inline bool T1Hex(uint8 c) {
 					return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
 				}
+
 				inline int32 T1HexVal(uint8 c) {
 					return c <= '9' ? c - '0' : (c >= 'a' ? c - 'a' + 10 : c - 'A' + 10);
 				}
@@ -62,6 +68,7 @@ namespace nkentseu {
 					lon = i - start;
 					return true;
 				}
+
 				inline bool T1Equal(const uint8 *p, usize start, usize lon, const char *s) {
 					usize k = 0;
 					for (; s[k]; ++k)
@@ -69,6 +76,7 @@ namespace nkentseu {
 							return false;
 					return k == lon;
 				}
+
 				/// Un nombre PostScript (entier ou reel) ; `ok` faux si ce n'en est pas un.
 				double T1Number(const uint8 *p, usize start, usize lon, bool &ok) {
 					ok = false;
@@ -112,6 +120,7 @@ namespace nkentseu {
 					ok = encrypted;
 					return neg ? -v : v;
 				}
+
 				/// Cherche le motif `s` (un nom ou un mot) dans [de, n) ; rend sa position ou n.
 				usize T1Find(const uint8 *p, usize n, usize from, const char *s) {
 					usize l = 0;
@@ -146,27 +155,156 @@ namespace nkentseu {
 						uint8 code;
 						const char *name;
 				};
+
 				static const T1Std kStandard[] = {
-					{32, "space"}, {33, "exclam"}, {34, "quotedbl"}, {35, "numbersign"}, {36, "dollar"}, {37, "percent"}, {38, "ampersand"},
-					{39, "quoteright"}, {40, "parenleft"}, {41, "parenright"}, {42, "asterisk"}, {43, "plus"}, {44, "comma"}, {45, "hyphen"},
-					{46, "period"}, {47, "slash"}, {48, "zero"}, {49, "one"}, {50, "two"}, {51, "three"}, {52, "four"}, {53, "five"},
-					{54, "six"}, {55, "seven"}, {56, "eight"}, {57, "nine"}, {58, "colon"}, {59, "semicolon"}, {60, "less"}, {61, "equal"},
-					{62, "greater"}, {63, "question"}, {64, "at"}, {65, "A"}, {66, "B"}, {67, "C"}, {68, "D"}, {69, "E"}, {70, "F"}, {71, "G"},
-					{72, "H"}, {73, "I"}, {74, "J"}, {75, "K"}, {76, "L"}, {77, "M"}, {78, "N"}, {79, "O"}, {80, "P"}, {81, "Q"}, {82, "R"},
-					{83, "S"}, {84, "T"}, {85, "U"}, {86, "V"}, {87, "W"}, {88, "X"}, {89, "Y"}, {90, "Z"}, {91, "bracketleft"},
-					{92, "backslash"}, {93, "bracketright"}, {94, "asciicircum"}, {95, "underscore"}, {96, "quoteleft"}, {97, "a"}, {98, "b"},
-					{99, "c"}, {100, "d"}, {101, "e"}, {102, "f"}, {103, "g"}, {104, "h"}, {105, "i"}, {106, "j"}, {107, "k"}, {108, "l"},
-					{109, "m"}, {110, "n"}, {111, "o"}, {112, "p"}, {113, "q"}, {114, "r"}, {115, "s"}, {116, "t"}, {117, "u"}, {118, "v"},
-					{119, "w"}, {120, "x"}, {121, "y"}, {122, "z"}, {123, "braceleft"}, {124, "bar"}, {125, "braceright"}, {126, "asciitilde"},
-					{161, "exclamdown"}, {162, "cent"}, {163, "sterling"}, {164, "fraction"}, {165, "yen"}, {166, "florin"}, {167, "section"},
-					{168, "currency"}, {169, "quotesingle"}, {170, "quotedblleft"}, {171, "guillemotleft"}, {172, "guilsinglleft"},
-					{173, "guilsinglright"}, {174, "fi"}, {175, "fl"}, {177, "endash"}, {178, "dagger"}, {179, "daggerdbl"},
-					{180, "periodcentered"}, {182, "paragraph"}, {183, "bullet"}, {184, "quotesinglbase"}, {185, "quotedblbase"},
-					{186, "quotedblright"}, {187, "guillemotright"}, {188, "ellipsis"}, {189, "perthousand"}, {191, "questiondown"},
-					{193, "grave"}, {194, "acute"}, {195, "circumflex"}, {196, "tilde"}, {197, "macron"}, {198, "breve"}, {199, "dotaccent"},
-					{200, "dieresis"}, {202, "ring"}, {203, "cedilla"}, {205, "hungarumlaut"}, {206, "ogonek"}, {207, "caron"},
-					{208, "emdash"}, {225, "AE"}, {227, "ordfeminine"}, {232, "Lslash"}, {233, "Oslash"}, {234, "OE"},
-					{235, "ordmasculine"}, {241, "ae"}, {245, "dotlessi"}, {248, "lslash"}, {249, "oslash"}, {250, "oe"},
+					{32, "space"},
+					{33, "exclam"},
+					{34, "quotedbl"},
+					{35, "numbersign"},
+					{36, "dollar"},
+					{37, "percent"},
+					{38, "ampersand"},
+					{39, "quoteright"},
+					{40, "parenleft"},
+					{41, "parenright"},
+					{42, "asterisk"},
+					{43, "plus"},
+					{44, "comma"},
+					{45, "hyphen"},
+					{46, "period"},
+					{47, "slash"},
+					{48, "zero"},
+					{49, "one"},
+					{50, "two"},
+					{51, "three"},
+					{52, "four"},
+					{53, "five"},
+					{54, "six"},
+					{55, "seven"},
+					{56, "eight"},
+					{57, "nine"},
+					{58, "colon"},
+					{59, "semicolon"},
+					{60, "less"},
+					{61, "equal"},
+					{62, "greater"},
+					{63, "question"},
+					{64, "at"},
+					{65, "A"},
+					{66, "B"},
+					{67, "C"},
+					{68, "D"},
+					{69, "E"},
+					{70, "F"},
+					{71, "G"},
+					{72, "H"},
+					{73, "I"},
+					{74, "J"},
+					{75, "K"},
+					{76, "L"},
+					{77, "M"},
+					{78, "N"},
+					{79, "O"},
+					{80, "P"},
+					{81, "Q"},
+					{82, "R"},
+					{83, "S"},
+					{84, "T"},
+					{85, "U"},
+					{86, "V"},
+					{87, "W"},
+					{88, "X"},
+					{89, "Y"},
+					{90, "Z"},
+					{91, "bracketleft"},
+					{92, "backslash"},
+					{93, "bracketright"},
+					{94, "asciicircum"},
+					{95, "underscore"},
+					{96, "quoteleft"},
+					{97, "a"},
+					{98, "b"},
+					{99, "c"},
+					{100, "d"},
+					{101, "e"},
+					{102, "f"},
+					{103, "g"},
+					{104, "h"},
+					{105, "i"},
+					{106, "j"},
+					{107, "k"},
+					{108, "l"},
+					{109, "m"},
+					{110, "n"},
+					{111, "o"},
+					{112, "p"},
+					{113, "q"},
+					{114, "r"},
+					{115, "s"},
+					{116, "t"},
+					{117, "u"},
+					{118, "v"},
+					{119, "w"},
+					{120, "x"},
+					{121, "y"},
+					{122, "z"},
+					{123, "braceleft"},
+					{124, "bar"},
+					{125, "braceright"},
+					{126, "asciitilde"},
+					{161, "exclamdown"},
+					{162, "cent"},
+					{163, "sterling"},
+					{164, "fraction"},
+					{165, "yen"},
+					{166, "florin"},
+					{167, "section"},
+					{168, "currency"},
+					{169, "quotesingle"},
+					{170, "quotedblleft"},
+					{171, "guillemotleft"},
+					{172, "guilsinglleft"},
+					{173, "guilsinglright"},
+					{174, "fi"},
+					{175, "fl"},
+					{177, "endash"},
+					{178, "dagger"},
+					{179, "daggerdbl"},
+					{180, "periodcentered"},
+					{182, "paragraph"},
+					{183, "bullet"},
+					{184, "quotesinglbase"},
+					{185, "quotedblbase"},
+					{186, "quotedblright"},
+					{187, "guillemotright"},
+					{188, "ellipsis"},
+					{189, "perthousand"},
+					{191, "questiondown"},
+					{193, "grave"},
+					{194, "acute"},
+					{195, "circumflex"},
+					{196, "tilde"},
+					{197, "macron"},
+					{198, "breve"},
+					{199, "dotaccent"},
+					{200, "dieresis"},
+					{202, "ring"},
+					{203, "cedilla"},
+					{205, "hungarumlaut"},
+					{206, "ogonek"},
+					{207, "caron"},
+					{208, "emdash"},
+					{225, "AE"},
+					{227, "ordfeminine"},
+					{232, "Lslash"},
+					{233, "Oslash"},
+					{234, "OE"},
+					{235, "ordmasculine"},
+					{241, "ae"},
+					{245, "dotlessi"},
+					{248, "lslash"},
+					{249, "oslash"},
+					{250, "oe"},
 					{251, "germandbls"},
 				};
 
@@ -193,9 +331,11 @@ namespace nkentseu {
 							if (sp < 32)
 								stack[sp++] = v;
 						}
+
 						double Pop() {
 							return sp > 0 ? stack[--sp] : 0.0;
 						}
+
 						void Close() {
 							if (segments > 0) {
 								NkPdfT1Op o;
@@ -204,6 +344,7 @@ namespace nkentseu {
 							}
 							segments = 0;
 						}
+
 						void MoveTo(double nx, double ny) {
 							x = nx;
 							y = ny;
@@ -222,6 +363,7 @@ namespace nkentseu {
 							o.y2 = y + dy;
 							ops->PushBack(o);
 						}
+
 						void LineTo(double nx, double ny) {
 							x = nx;
 							y = ny;
@@ -232,6 +374,7 @@ namespace nkentseu {
 							ops->PushBack(o);
 							++segments;
 						}
+
 						void CurveTo(double ax, double ay, double bx, double by, double cx, double cy) {
 							NkPdfT1Op o;
 							o.type = 2;
@@ -306,14 +449,16 @@ namespace nkentseu {
 									continue;
 								usize d2 = 0, l2 = 0, d3 = 0, l3 = 0, d4 = 0, l4 = 0;
 								const usize saved = i;
-								if (!T1Token(p, eexec, i, d2, l2) || !T1Token(p, eexec, i, d3, l3) || !T1Token(p, eexec, i, d4, l4)) {
+								if (!T1Token(p, eexec, i, d2, l2) || !T1Token(p, eexec, i, d3, l3) ||
+									!T1Token(p, eexec, i, d4, l4)) {
 									i = saved;
 									continue;
 								}
 								bool ok = false;
 								const double c = T1Number(p, d2, l2, ok);
 								if (ok && c >= 0.0 && c < 256.0 && l3 > 1 && p[d3] == '/' && T1Equal(p, d4, l4, "put"))
-									mEncoding[(int32)c] = NkString((const char *)p + d3 + 1, (NkString::SizeType)(l3 - 1));
+									mEncoding[(int32)c] =
+										NkString((const char *)p + d3 + 1, (NkString::SizeType)(l3 - 1));
 								else
 									i = saved;
 							}
@@ -329,7 +474,8 @@ namespace nkentseu {
 				if (start + 4 > n)
 					return false;
 				NkVector<uint8> encrypted;
-				const uint16 key = T1MutationProg("type1-eexec-faux") ? 55666u : 55665u; // contre-epreuve : la cle faussee
+				const uint16 key =
+					T1MutationProg("type1-eexec-faux") ? 55666u : 55665u; // contre-epreuve : la cle faussee
 				const bool hexa = T1Hex(p[start]) && T1Hex(p[start + 1]) && T1Hex(p[start + 2]) && T1Hex(p[start + 3]);
 				if (hexa) {
 					int32 half = -1;
@@ -469,8 +615,9 @@ namespace nkentseu {
 
 			namespace {
 				/// Execute un charstring (deja dechiffre). `prof` : profondeur des callsubr.
-				bool T1Execute(const uint8 *cs, usize n, T1State &E, const NkVector<uint8> &privateData, const NkVector<usize> &subrStart,
-								const NkVector<usize> &subrLon, int32 lenIV, int32 prof) {
+				bool T1Execute(const uint8 *cs, usize n, T1State &E, const NkVector<uint8> &privateData,
+							   const NkVector<usize> &subrStart, const NkVector<usize> &subrLon, int32 lenIV,
+							   int32 prof) {
 					if (prof > 12)
 						return false;
 					usize i = 0;
@@ -490,15 +637,16 @@ namespace nkentseu {
 							} else {
 								if (i + 4 > n)
 									return false;
-								const int32 w = (int32)(((uint32)cs[i] << 24) | ((uint32)cs[i + 1] << 16) | ((uint32)cs[i + 2] << 8) | (uint32)cs[i + 3]);
+								const int32 w = (int32)(((uint32)cs[i] << 24) | ((uint32)cs[i + 1] << 16) |
+														((uint32)cs[i + 2] << 8) | (uint32)cs[i + 3]);
 								i += 4;
 								E.Push((double)w);
 							}
 							continue;
 						}
 						switch (v) {
-							case 1:	 // hstem
-							case 3:	 // vstem
+							case 1: // hstem
+							case 3: // vstem
 								E.sp = 0;
 								break;
 							case 4: { // vmoveto
@@ -529,7 +677,8 @@ namespace nkentseu {
 								if (E.sp < 6)
 									return false;
 								const double *a = &E.stack[E.sp - 6];
-								const double x1 = E.x + a[0], y1 = E.y + a[1], x2 = x1 + a[2], y2 = y1 + a[3], x3 = x2 + a[4], y3 = y2 + a[5];
+								const double x1 = E.x + a[0], y1 = E.y + a[1], x2 = x1 + a[2], y2 = y1 + a[3],
+											 x3 = x2 + a[4], y3 = y2 + a[5];
 								E.sp = 0;
 								E.CurveTo(x1, y1, x2, y2, x3, y3);
 								break;
@@ -544,7 +693,8 @@ namespace nkentseu {
 									return false;
 								NkVector<uint8> s;
 								if (lenIV >= 0)
-									T1Decrypt(privateData.Data() + subrStart[(usize)k], subrLon[(usize)k], 4330u, s, (usize)lenIV);
+									T1Decrypt(privateData.Data() + subrStart[(usize)k], subrLon[(usize)k], 4330u, s,
+											  (usize)lenIV);
 								else
 									for (usize j = 0; j < subrLon[(usize)k]; ++j)
 										s.PushBack(privateData[subrStart[(usize)k] + j]);
@@ -582,7 +732,8 @@ namespace nkentseu {
 								if (E.sp < 4)
 									return false;
 								const double *a = &E.stack[E.sp - 4];
-								const double x1 = E.x, y1 = E.y + a[0], x2 = x1 + a[1], y2 = y1 + a[2], x3 = x2 + a[3], y3 = y2;
+								const double x1 = E.x, y1 = E.y + a[0], x2 = x1 + a[1], y2 = y1 + a[2], x3 = x2 + a[3],
+											 y3 = y2;
 								E.sp = 0;
 								E.CurveTo(x1, y1, x2, y2, x3, y3);
 								break;
@@ -591,7 +742,8 @@ namespace nkentseu {
 								if (E.sp < 4)
 									return false;
 								const double *a = &E.stack[E.sp - 4];
-								const double x1 = E.x + a[0], y1 = E.y, x2 = x1 + a[1], y2 = y1 + a[2], x3 = x2, y3 = y2 + a[3];
+								const double x1 = E.x + a[0], y1 = E.y, x2 = x1 + a[1], y2 = y1 + a[2], x3 = x2,
+											 y3 = y2 + a[3];
 								E.sp = 0;
 								E.CurveTo(x1, y1, x2, y2, x3, y3);
 								break;
@@ -601,9 +753,9 @@ namespace nkentseu {
 									return false;
 								const uint8 w = cs[i++];
 								switch (w) {
-									case 0:	 // dotsection
-									case 1:	 // vstem3
-									case 2:	 // hstem3
+									case 0: // dotsection
+									case 1: // vstem3
+									case 2: // hstem3
 										E.sp = 0;
 										break;
 									case 6: { // seac asb adx ady bchar achar
@@ -648,7 +800,7 @@ namespace nkentseu {
 										if (other == 1) { // le debut d'un flex
 											E.flex = true;
 											E.nf = 0;
-										} else if (other == 2) { // un point du flex : retenu par rmoveto
+										} else if (other == 2) {		   // un point du flex : retenu par rmoveto
 										} else if (other == 0 && E.flex) { // la fin du flex : deux courbes
 											E.flex = false;
 											// 7 points retenus : [0] la reference (ignoree), [1..3] et [4..6]
@@ -696,7 +848,8 @@ namespace nkentseu {
 				}
 			} // namespace
 
-			bool NkPdfType1::Execute(int32 index, NkVector<NkPdfT1Op> &ops, double dx, double dy, double *width, int32 seacDepth) const {
+			bool NkPdfType1::Execute(int32 index, NkVector<NkPdfT1Op> &ops, double dx, double dy, double *width,
+									 int32 seacDepth) const {
 				if (!mValid || index < 0 || (usize)index >= mGlyphs.Size() || seacDepth > 2)
 					return false;
 				const Glyph &g = mGlyphs[(usize)index];
@@ -715,7 +868,8 @@ namespace nkentseu {
 					*width = E.width;
 				if (!ok)
 					return false;
-				if (E.seac && !T1MutationProg("type1-seac-ignore")) { // un caractere ACCENTUE : la base, puis l'accent decale de (adx - asb, ady)
+				if (E.seac && !T1MutationProg("type1-seac-ignore")) { // un caractere ACCENTUE : la base, puis l'accent
+																	  // decale de (adx - asb, ady)
 					const char *nb = StandardName((uint32)E.bchar), *na = StandardName((uint32)E.achar);
 					int32 lb = 0, la = 0;
 					while (nb && nb[lb])

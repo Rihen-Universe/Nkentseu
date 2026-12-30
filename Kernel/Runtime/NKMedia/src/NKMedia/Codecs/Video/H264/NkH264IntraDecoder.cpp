@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Video/H264/NkH264IntraDecoder.cpp
 // -----------------------------------------------------------------------------
@@ -33,6 +36,7 @@ namespace nkentseu {
 			inline int32 Clamp(int32 v, int32 lo, int32 hi) {
 				return v < lo ? lo : (v > hi ? hi : v);
 			}
+
 			inline uint8 ClampU8(int32 v) {
 				return (uint8)(v < 0 ? 0 : (v > 255 ? 255 : v));
 			}
@@ -41,11 +45,10 @@ namespace nkentseu {
 			const int32 kZigZag[16] = {0, 1, 4, 8, 5, 2, 3, 6, 9, 12, 13, 10, 7, 11, 14, 15};
 
 			// Balayage zig-zag 8x8 (profil High) — position raster (row-major) pour chaque indice de scan.
-			const int32 kZigZag8x8[64] = {
-				0,  1,  8,  16, 9,  2,  3,  10, 17, 24, 32, 25, 18, 11, 4,  5,
-				12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6,  7,  14, 21, 28,
-				35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51,
-				58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63};
+			const int32 kZigZag8x8[64] = {0,  1,  8,  16, 9,  2,  3,  10, 17, 24, 32, 25, 18, 11, 4,  5,
+										  12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6,  7,  14, 21, 28,
+										  35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51,
+										  58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63};
 
 			inline void LumaBlk(int32 blkIdx, int32 &x4, int32 &y4) {
 				const int32 b8 = blkIdx >> 2, b4 = blkIdx & 3;
@@ -80,10 +83,20 @@ namespace nkentseu {
 			}
 
 			// --- Prédiction Intra_4x4 (§8.3.1.2), 9 modes — copie exacte de l'encodeur ---
-			void Predict4x4(int32 mode, const int32 t[8], const int32 l[4], int32 tl, bool avt, bool avl, uint8 pred[16]) {
-				auto T = [&](int32 i) -> int32 { return i < 0 ? tl : t[i]; };
-				auto L = [&](int32 j) -> int32 { return j < 0 ? tl : l[j]; };
-				auto P = [&](int32 y, int32 x, int32 v) { pred[y * 4 + x] = ClampU8(v); };
+			void Predict4x4(int32 mode, const int32 t[8], const int32 l[4], int32 tl, bool avt, bool avl,
+							uint8 pred[16]) {
+				auto T = [&](int32 i) -> int32 {
+					// Voisin du dessus, coin compris.
+					return i < 0 ? tl : t[i];
+				};
+				auto L = [&](int32 j) -> int32 {
+					// Voisin de gauche, coin compris.
+					return j < 0 ? tl : l[j];
+				};
+				auto P = [&](int32 y, int32 x, int32 v) {
+					// Écrit un pixel prédit, borné.
+					pred[y * 4 + x] = ClampU8(v);
+				};
 				switch (mode) {
 					case 0:
 						for (int32 y = 0; y < 4; ++y)
@@ -113,8 +126,9 @@ namespace nkentseu {
 						for (int32 y = 0; y < 4; ++y)
 							for (int32 x = 0; x < 4; ++x) {
 								const int32 i = x + y;
-								P(y, x, (x == 3 && y == 3) ? (t[6] + 3 * t[7] + 2) >> 2
-														  : (t[i] + 2 * t[i + 1] + t[i + 2] + 2) >> 2);
+								P(y, x,
+								  (x == 3 && y == 3) ? (t[6] + 3 * t[7] + 2) >> 2
+													 : (t[i] + 2 * t[i + 1] + t[i + 2] + 2) >> 2);
 							}
 						break;
 					case 4:
@@ -284,17 +298,21 @@ namespace nkentseu {
 			// --- Prediction Intra_8x8 (8.3.2), 9 modes + filtrage des references (8.3.2.2.1) ---
 			// Entree : top[16] (p[0..15][-1]), tl (coin), left[8]. avtr = top-right dispo (top[8..15]).
 			void Predict8x8(int32 mode, const int32 top0[16], int32 tlIn, const int32 left0[8], bool avt, bool avl,
-				bool avtr, uint8 pred[64]) {
+							bool avtr, uint8 pred[64]) {
 				// Filtrage low-pass des references (8.3.2.2.1). Si top-right absent, on etend top[7].
 				int32 tp[16], lf[8], tl;
 				int32 rawT[16];
 				for (int32 x = 0; x < 16; ++x)
 					rawT[x] = (x < 8) ? top0[x] : (avtr ? top0[x] : top0[7]);
 				// Coin filtre.
-				if (avt && avl) tl = (rawT[0] + 2 * tlIn + left0[0] + 2) >> 2;
-				else if (avt) tl = (3 * tlIn + rawT[0] + 2) >> 2;
-				else if (avl) tl = (3 * tlIn + left0[0] + 2) >> 2;
-				else tl = tlIn;
+				if (avt && avl)
+					tl = (rawT[0] + 2 * tlIn + left0[0] + 2) >> 2;
+				else if (avt)
+					tl = (3 * tlIn + rawT[0] + 2) >> 2;
+				else if (avl)
+					tl = (3 * tlIn + left0[0] + 2) >> 2;
+				else
+					tl = tlIn;
 				// Top filtre.
 				if (avt) {
 					tp[0] = avl ? ((tlIn + 2 * rawT[0] + rawT[1] + 2) >> 2) : ((3 * rawT[0] + rawT[1] + 2) >> 2);
@@ -309,72 +327,123 @@ namespace nkentseu {
 						lf[y] = (left0[y - 1] + 2 * left0[y] + left0[y + 1] + 2) >> 2;
 					lf[7] = (left0[6] + 3 * left0[7] + 2) >> 2;
 				}
-				auto TP = [&](int32 i) -> int32 { return i < 0 ? tl : tp[i]; };
-				auto LF = [&](int32 j) -> int32 { return j < 0 ? tl : lf[j]; };
-				auto P = [&](int32 y, int32 x, int32 v) { pred[y * 8 + x] = ClampU8(v); };
+				auto TP = [&](int32 i) -> int32 {
+					// Voisin du dessus, coin compris.
+					return i < 0 ? tl : tp[i];
+				};
+				auto LF = [&](int32 j) -> int32 {
+					// Voisin de gauche, coin compris.
+					return j < 0 ? tl : lf[j];
+				};
+				auto P = [&](int32 y, int32 x, int32 v) {
+					// Écrit un pixel prédit, borné.
+					pred[y * 8 + x] = ClampU8(v);
+				};
 				switch (mode) {
 					case 0: // Vertical
-						for (int32 y = 0; y < 8; ++y) for (int32 x = 0; x < 8; ++x) P(y, x, tp[x]);
+						for (int32 y = 0; y < 8; ++y)
+							for (int32 x = 0; x < 8; ++x)
+								P(y, x, tp[x]);
 						break;
 					case 1: // Horizontal
-						for (int32 y = 0; y < 8; ++y) for (int32 x = 0; x < 8; ++x) P(y, x, lf[y]);
+						for (int32 y = 0; y < 8; ++y)
+							for (int32 x = 0; x < 8; ++x)
+								P(y, x, lf[y]);
 						break;
 					case 2: { // DC
 						int32 dc;
-						if (avt && avl) { int32 s = 0; for (int32 k = 0; k < 8; ++k) s += tp[k] + lf[k]; dc = (s + 8) >> 4; }
-						else if (avt) { int32 s = 0; for (int32 k = 0; k < 8; ++k) s += tp[k]; dc = (s + 4) >> 3; }
-						else if (avl) { int32 s = 0; for (int32 k = 0; k < 8; ++k) s += lf[k]; dc = (s + 4) >> 3; }
-						else dc = 128;
-						for (int32 i = 0; i < 64; ++i) pred[i] = ClampU8(dc);
+						if (avt && avl) {
+							int32 s = 0;
+							for (int32 k = 0; k < 8; ++k)
+								s += tp[k] + lf[k];
+							dc = (s + 8) >> 4;
+						} else if (avt) {
+							int32 s = 0;
+							for (int32 k = 0; k < 8; ++k)
+								s += tp[k];
+							dc = (s + 4) >> 3;
+						} else if (avl) {
+							int32 s = 0;
+							for (int32 k = 0; k < 8; ++k)
+								s += lf[k];
+							dc = (s + 4) >> 3;
+						} else
+							dc = 128;
+						for (int32 i = 0; i < 64; ++i)
+							pred[i] = ClampU8(dc);
 						break;
 					}
 					case 3: // Diagonal Down-Left
-						for (int32 y = 0; y < 8; ++y) for (int32 x = 0; x < 8; ++x) {
-							const int32 i = x + y;
-							P(y, x, (x == 7 && y == 7) ? (tp[14] + 3 * tp[15] + 2) >> 2
-								: (tp[i] + 2 * tp[i + 1] + tp[i + 2] + 2) >> 2);
-						}
+						for (int32 y = 0; y < 8; ++y)
+							for (int32 x = 0; x < 8; ++x) {
+								const int32 i = x + y;
+								P(y, x,
+								  (x == 7 && y == 7) ? (tp[14] + 3 * tp[15] + 2) >> 2
+													 : (tp[i] + 2 * tp[i + 1] + tp[i + 2] + 2) >> 2);
+							}
 						break;
 					case 4: // Diagonal Down-Right
-						for (int32 y = 0; y < 8; ++y) for (int32 x = 0; x < 8; ++x) {
-							if (x > y) P(y, x, (TP(x - y - 2) + 2 * TP(x - y - 1) + TP(x - y) + 2) >> 2);
-							else if (x < y) P(y, x, (LF(y - x - 2) + 2 * LF(y - x - 1) + LF(y - x) + 2) >> 2);
-							else P(y, x, (tp[0] + 2 * tl + lf[0] + 2) >> 2);
-						}
+						for (int32 y = 0; y < 8; ++y)
+							for (int32 x = 0; x < 8; ++x) {
+								if (x > y)
+									P(y, x, (TP(x - y - 2) + 2 * TP(x - y - 1) + TP(x - y) + 2) >> 2);
+								else if (x < y)
+									P(y, x, (LF(y - x - 2) + 2 * LF(y - x - 1) + LF(y - x) + 2) >> 2);
+								else
+									P(y, x, (tp[0] + 2 * tl + lf[0] + 2) >> 2);
+							}
 						break;
 					case 5: // Vertical-Right
-						for (int32 y = 0; y < 8; ++y) for (int32 x = 0; x < 8; ++x) {
-							const int32 z = 2 * x - y, h = x - (y >> 1);
-							if (z >= 0 && (z & 1) == 0) P(y, x, (TP(h - 1) + TP(h) + 1) >> 1);
-							else if (z >= 0) P(y, x, (TP(h - 2) + 2 * TP(h - 1) + TP(h) + 2) >> 2);
-							else if (z == -1) P(y, x, (lf[0] + 2 * tl + tp[0] + 2) >> 2);
-							else P(y, x, (LF(y - 2 * x - 1) + 2 * LF(y - 2 * x - 2) + LF(y - 2 * x - 3) + 2) >> 2);
-						}
+						for (int32 y = 0; y < 8; ++y)
+							for (int32 x = 0; x < 8; ++x) {
+								const int32 z = 2 * x - y, h = x - (y >> 1);
+								if (z >= 0 && (z & 1) == 0)
+									P(y, x, (TP(h - 1) + TP(h) + 1) >> 1);
+								else if (z >= 0)
+									P(y, x, (TP(h - 2) + 2 * TP(h - 1) + TP(h) + 2) >> 2);
+								else if (z == -1)
+									P(y, x, (lf[0] + 2 * tl + tp[0] + 2) >> 2);
+								else
+									P(y, x, (LF(y - 2 * x - 1) + 2 * LF(y - 2 * x - 2) + LF(y - 2 * x - 3) + 2) >> 2);
+							}
 						break;
 					case 6: // Horizontal-Down
-						for (int32 y = 0; y < 8; ++y) for (int32 x = 0; x < 8; ++x) {
-							const int32 z = 2 * y - x, h = y - (x >> 1);
-							if (z >= 0 && (z & 1) == 0) P(y, x, (LF(h - 1) + LF(h) + 1) >> 1);
-							else if (z >= 0) P(y, x, (LF(h - 2) + 2 * LF(h - 1) + LF(h) + 2) >> 2);
-							else if (z == -1) P(y, x, (lf[0] + 2 * tl + tp[0] + 2) >> 2);
-							else P(y, x, (TP(x - 2 * y - 1) + 2 * TP(x - 2 * y - 2) + TP(x - 2 * y - 3) + 2) >> 2);
-						}
+						for (int32 y = 0; y < 8; ++y)
+							for (int32 x = 0; x < 8; ++x) {
+								const int32 z = 2 * y - x, h = y - (x >> 1);
+								if (z >= 0 && (z & 1) == 0)
+									P(y, x, (LF(h - 1) + LF(h) + 1) >> 1);
+								else if (z >= 0)
+									P(y, x, (LF(h - 2) + 2 * LF(h - 1) + LF(h) + 2) >> 2);
+								else if (z == -1)
+									P(y, x, (lf[0] + 2 * tl + tp[0] + 2) >> 2);
+								else
+									P(y, x, (TP(x - 2 * y - 1) + 2 * TP(x - 2 * y - 2) + TP(x - 2 * y - 3) + 2) >> 2);
+							}
 						break;
 					case 7: // Vertical-Left
-						for (int32 y = 0; y < 8; ++y) for (int32 x = 0; x < 8; ++x) {
-							const int32 h = x + (y >> 1);
-							if ((y & 1) == 0) P(y, x, (tp[h] + tp[h + 1] + 1) >> 1);
-							else P(y, x, (tp[h] + 2 * tp[h + 1] + tp[h + 2] + 2) >> 2);
-						}
+						for (int32 y = 0; y < 8; ++y)
+							for (int32 x = 0; x < 8; ++x) {
+								const int32 h = x + (y >> 1);
+								if ((y & 1) == 0)
+									P(y, x, (tp[h] + tp[h + 1] + 1) >> 1);
+								else
+									P(y, x, (tp[h] + 2 * tp[h + 1] + tp[h + 2] + 2) >> 2);
+							}
 						break;
 					default: // 8 Horizontal-Up
-						for (int32 y = 0; y < 8; ++y) for (int32 x = 0; x < 8; ++x) {
-							const int32 z = x + 2 * y, h = y + (x >> 1);
-							if (z < 13 && (z & 1) == 0) P(y, x, (LF(h) + LF(h + 1) + 1) >> 1);
-							else if (z < 13) P(y, x, (LF(h) + 2 * LF(h + 1) + LF(h + 2) + 2) >> 2);
-							else if (z == 13) P(y, x, (lf[6] + 3 * lf[7] + 2) >> 2);
-							else P(y, x, lf[7]);
-						}
+						for (int32 y = 0; y < 8; ++y)
+							for (int32 x = 0; x < 8; ++x) {
+								const int32 z = x + 2 * y, h = y + (x >> 1);
+								if (z < 13 && (z & 1) == 0)
+									P(y, x, (LF(h) + LF(h + 1) + 1) >> 1);
+								else if (z < 13)
+									P(y, x, (LF(h) + 2 * LF(h + 1) + LF(h + 2) + 2) >> 2);
+								else if (z == 13)
+									P(y, x, (lf[6] + 3 * lf[7] + 2) >> 2);
+								else
+									P(y, x, lf[7]);
+							}
 						break;
 				}
 			}
@@ -424,14 +493,18 @@ namespace nkentseu {
 					// 4x4 : [0]=IntraY [1]=IntraCb [2]=IntraCr [3]=InterY [4]=InterCb [5]=InterCr.
 					const nk_uint8 *wsl4[6] = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
 					const nk_uint8 *wsl8[2] = {nullptr, nullptr}; // 8x8 : [0]=IntraY [1]=InterY
+
 					int32 W00(int32 i) const {
 						return wsl4[i] ? (int32)wsl4[i][0] : 16; // weightScale(0,0) pour les DC
 					}
+
 					int32 qpprimeBypass = 0; // SPS qpprime_y_zero_transform_bypass_flag
+
 					// Transform bypass §8.5.15 : lossless quand le flag SPS est armé ET QP du MB == 0.
 					bool TsBypass() const {
 						return qpprimeBypass != 0 && qp == 0;
 					}
+
 					// Par MB : 1 si 16x16 ou intra (sauvegarde dans la frame pour le Direct spatial des
 					// B ULTERIEURES, qui liront cette image comme co-localisee).
 					uint8 *mb16x16OrIntra = nullptr;
@@ -459,7 +532,7 @@ namespace nkentseu {
 					// ⚠️ N'affecte QUE les partitions bi-predites (une partition mono-liste reste brute).
 					int32 biPredMode = 0; // 0 = aucune ponderation, 1 = explicite, 2 = implicite
 					int32 implicitW0[16][16];
-					// (10/12/2026, unkeny-film-2) TRANCHES MULTIPLES. Un voisin n'est disponible (§6.4.8) que
+					// (10/12/2026) TRANCHES MULTIPLES. Un voisin n'est disponible (§6.4.8) que
 					// s'il est dans l'image ET dans la tranche courante : l'encodeur maison coupe chaque image
 					// en tranches de rangées (une par coeur), et un voisin d'une autre tranche lu comme
 					// disponible décale tout (prédiction intra, nC, MV). mbSlice[mb] = numéro de la tranche
@@ -467,6 +540,7 @@ namespace nkentseu {
 					// (chemin CABAC, qui ne décode encore que la première tranche).
 					int32 *mbSlice = nullptr;
 					int32 curSlice = 0;
+
 					bool MbAvailable(int32 mx, int32 my) const {
 						if (mx < 0 || my < 0 || mx >= mbW || my >= mbH)
 							return false;
@@ -501,8 +575,8 @@ namespace nkentseu {
 			//   logWD == 0 : Clip1(((p0*w0 + p1*w1 + 1) >> 1) + ((o0+o1+1) >> 1))
 			int32 ApplyBiWeight(int32 p0, int32 p1, int32 w0, int32 w1, int32 o0, int32 o1, int32 logWD) {
 				const int32 s = p0 * w0 + p1 * w1;
-				const int32 v = ((logWD >= 1) ? ((s + (1 << logWD)) >> (logWD + 1)) : ((s + 1) >> 1)) +
-								((o0 + o1 + 1) >> 1);
+				const int32 v =
+					((logWD >= 1) ? ((s + (1 << logWD)) >> (logWD + 1)) : ((s + 1) >> 1)) + ((o0 + o1 + 1) >> 1);
 				return v < 0 ? 0 : (v > 255 ? 255 : v);
 			}
 
@@ -522,10 +596,12 @@ namespace nkentseu {
 					return ref[(usize)y * W + x];
 				};
 				auto Hor = [&](int32 x, int32 y) -> int32 {
-					return R(x - 2, y) - 5 * R(x - 1, y) + 20 * R(x, y) + 20 * R(x + 1, y) - 5 * R(x + 2, y) + R(x + 3, y);
+					return R(x - 2, y) - 5 * R(x - 1, y) + 20 * R(x, y) + 20 * R(x + 1, y) - 5 * R(x + 2, y) +
+						   R(x + 3, y);
 				};
 				auto Ver = [&](int32 x, int32 y) -> int32 {
-					return R(x, y - 2) - 5 * R(x, y - 1) + 20 * R(x, y) + 20 * R(x, y + 1) - 5 * R(x, y + 2) + R(x, y + 3);
+					return R(x, y - 2) - 5 * R(x, y - 1) + 20 * R(x, y) + 20 * R(x, y + 1) - 5 * R(x, y + 2) +
+						   R(x, y + 3);
 				};
 				int32 horBuf[21 * 16];
 				int32 rowLo = 0;
@@ -536,9 +612,18 @@ namespace nkentseu {
 						for (int32 xx = 0; xx < w; ++xx)
 							horBuf[(r - rowLo) * w + xx] = Hor(bx + xx, by + r);
 				}
-				auto HorC = [&](int32 x, int32 y) -> int32 { return horBuf[(y - by - rowLo) * w + (x - bx)]; };
-				auto Bh = [&](int32 x, int32 y) -> int32 { return ClampU8((HorC(x, y) + 16) >> 5); };
-				auto Hh = [&](int32 x, int32 y) -> int32 { return ClampU8((Ver(x, y) + 16) >> 5); };
+				auto HorC = [&](int32 x, int32 y) -> int32 {
+					// Valeur déjà filtrée à l'horizontale.
+					return horBuf[(y - by - rowLo) * w + (x - bx)];
+				};
+				auto Bh = [&](int32 x, int32 y) -> int32 {
+					// Demi-pixel horizontal.
+					return ClampU8((HorC(x, y) + 16) >> 5);
+				};
+				auto Hh = [&](int32 x, int32 y) -> int32 {
+					// Demi-pixel vertical.
+					return ClampU8((Ver(x, y) + 16) >> 5);
+				};
 				auto Jj = [&](int32 x, int32 y) -> int32 {
 					const int32 j1 = HorC(x, y - 2) - 5 * HorC(x, y - 1) + 20 * HorC(x, y) + 20 * HorC(x, y + 1) -
 									 5 * HorC(x, y + 2) + HorC(x, y + 3);
@@ -554,22 +639,54 @@ namespace nkentseu {
 						const int32 ix = bx + x;
 						int32 v;
 						switch (pos) {
-							case 0: v = R(ix, iy); break;
-							case 1: v = (R(ix, iy) + Bh(ix, iy) + 1) >> 1; break;
-							case 2: v = Bh(ix, iy); break;
-							case 3: v = (Bh(ix, iy) + R(ix + 1, iy) + 1) >> 1; break;
-							case 4: v = (R(ix, iy) + Hh(ix, iy) + 1) >> 1; break;
-							case 5: v = (Bh(ix, iy) + Hh(ix, iy) + 1) >> 1; break;
-							case 6: v = (Bh(ix, iy) + Jj(ix, iy) + 1) >> 1; break;
-							case 7: v = (Bh(ix, iy) + Hh(ix + 1, iy) + 1) >> 1; break;
-							case 8: v = Hh(ix, iy); break;
-							case 9: v = (Hh(ix, iy) + Jj(ix, iy) + 1) >> 1; break;
-							case 10: v = Jj(ix, iy); break;
-							case 11: v = (Jj(ix, iy) + Hh(ix + 1, iy) + 1) >> 1; break;
-							case 12: v = (Hh(ix, iy) + R(ix, iy + 1) + 1) >> 1; break;
-							case 13: v = (Hh(ix, iy) + Bh(ix, iy + 1) + 1) >> 1; break;
-							case 14: v = (Jj(ix, iy) + Bh(ix, iy + 1) + 1) >> 1; break;
-							default: v = (Hh(ix + 1, iy) + Bh(ix, iy + 1) + 1) >> 1; break;
+							case 0:
+								v = R(ix, iy);
+								break;
+							case 1:
+								v = (R(ix, iy) + Bh(ix, iy) + 1) >> 1;
+								break;
+							case 2:
+								v = Bh(ix, iy);
+								break;
+							case 3:
+								v = (Bh(ix, iy) + R(ix + 1, iy) + 1) >> 1;
+								break;
+							case 4:
+								v = (R(ix, iy) + Hh(ix, iy) + 1) >> 1;
+								break;
+							case 5:
+								v = (Bh(ix, iy) + Hh(ix, iy) + 1) >> 1;
+								break;
+							case 6:
+								v = (Bh(ix, iy) + Jj(ix, iy) + 1) >> 1;
+								break;
+							case 7:
+								v = (Bh(ix, iy) + Hh(ix + 1, iy) + 1) >> 1;
+								break;
+							case 8:
+								v = Hh(ix, iy);
+								break;
+							case 9:
+								v = (Hh(ix, iy) + Jj(ix, iy) + 1) >> 1;
+								break;
+							case 10:
+								v = Jj(ix, iy);
+								break;
+							case 11:
+								v = (Jj(ix, iy) + Hh(ix + 1, iy) + 1) >> 1;
+								break;
+							case 12:
+								v = (Hh(ix, iy) + R(ix, iy + 1) + 1) >> 1;
+								break;
+							case 13:
+								v = (Hh(ix, iy) + Bh(ix, iy + 1) + 1) >> 1;
+								break;
+							case 14:
+								v = (Jj(ix, iy) + Bh(ix, iy + 1) + 1) >> 1;
+								break;
+							default:
+								v = (Hh(ix + 1, iy) + Bh(ix, iy + 1) + 1) >> 1;
+								break;
 						}
 						if (doWeight)
 							v = ApplyWeight(v, lw, lo, logWD);
@@ -579,9 +696,8 @@ namespace nkentseu {
 			}
 
 			// MC luma quart-pel (§8.4.2.2.1) d'un rectangle w×h -> écrit dans predY[16*16] à (ox,oy).
-			void McLumaRect(const DecCtx &c, const RefList &L, int32 dx, int32 dy, int32 ox, int32 oy, int32 w, int32 h, int32 mvx,
-							int32 mvy, uint8 predY[256], int32 refIdx = 0,
-							bool applyWeight = true) {
+			void McLumaRect(const DecCtx &c, const RefList &L, int32 dx, int32 dy, int32 ox, int32 oy, int32 w, int32 h,
+							int32 mvx, int32 mvy, uint8 predY[256], int32 refIdx = 0, bool applyWeight = true) {
 				const int32 W = c.lumaW, H = c.lumaH;
 				if (refIdx < 0)
 					refIdx = 0;
@@ -653,8 +769,8 @@ namespace nkentseu {
 			}
 
 			// MC chroma 1/8-pel bilinéaire (§8.4.2.2.2) d'un rectangle cw×ch -> cPred[64] à (ox,oy).
-			void McChromaRect(const DecCtx &c, const RefList &L, int32 comp, int32 dx, int32 dy, int32 ox, int32 oy, int32 cw, int32 ch,
-							  int32 mvx, int32 mvy, uint8 cPred[64], int32 refIdx = 0,
+			void McChromaRect(const DecCtx &c, const RefList &L, int32 comp, int32 dx, int32 dy, int32 ox, int32 oy,
+							  int32 cw, int32 ch, int32 mvx, int32 mvy, uint8 cPred[64], int32 refIdx = 0,
 							  bool applyWeight = true) {
 				if (refIdx < 0)
 					refIdx = 0;
@@ -679,7 +795,8 @@ namespace nkentseu {
 			}
 
 			// Voisin 4x4 pour la prédiction de MV : dispo + ref (-1 = intra/hors) + MV.
-			void GetMv4(const DecCtx &c, const RefList &L, int32 x4, int32 y4, bool &avail, int32 &ref, int32 &mx, int32 &my) {
+			void GetMv4(const DecCtx &c, const RefList &L, int32 x4, int32 y4, bool &avail, int32 &ref, int32 &mx,
+						int32 &my) {
 				const int32 w4 = c.mbW * 4, h4 = c.mbH * 4;
 				// (10/12/2026) ... ou d'une AUTRE tranche (MbAvailable) : sa MV ne prédit rien (§6.4.11.7).
 				if (x4 < 0 || y4 < 0 || x4 >= w4 || y4 >= h4 || L.ref4[y4 * c.nzW + x4] == -2 ||
@@ -702,8 +819,8 @@ namespace nkentseu {
 			}
 
 			// Stocke la MV + l'index de référence d'une partition (grille 4x4). ref4 = refIdx (>=0 inter).
-			void StoreMv4(const DecCtx &c, const RefList &L, int32 bx, int32 by, int32 pw, int32 ph, int32 mvx, int32 mvy,
-						  int32 refIdx) {
+			void StoreMv4(const DecCtx &c, const RefList &L, int32 bx, int32 by, int32 pw, int32 ph, int32 mvx,
+						  int32 mvy, int32 refIdx) {
 				for (int32 y = by; y < by + ph; ++y)
 					for (int32 x = bx; x < bx + pw; ++x) {
 						L.mvx4[y * c.nzW + x] = mvx;
@@ -730,8 +847,7 @@ namespace nkentseu {
 			// Prédiction de MV d'une partition (§8.4.1.3). (bx,by) = coin 4x4, pw/ph = taille 4x4,
 			// mbType (1=16x8, 2=8x16 -> cas directionnels), part = index. refIdx=0 (baseline ref=1).
 			void PredMvPart(const DecCtx &c, const RefList &L, int32 bx, int32 by, int32 pw, int32 mbType, int32 part,
-							int32 refIdx,
-							int32 &pmx, int32 &pmy) {
+							int32 refIdx, int32 &pmx, int32 &pmy) {
 				bool avA, avB, avC;
 				int32 rA, rB, rC, ax, ay, bxx, byy, cx, cy;
 				GetMv4(c, L, bx - 1, by, avA, rA, ax, ay);
@@ -739,7 +855,7 @@ namespace nkentseu {
 				GetMv4(c, L, bx + pw, by - 1, avC, rC, cx, cy);
 				if (!avC)
 					GetMv4(c, L, bx - 1, by - 1, avC, rC, cx, cy); // repli D
-				if (mbType == 1) { // P_16x8
+				if (mbType == 1) {								   // P_16x8
 					if (part == 0 && avB && rB == refIdx) {
 						pmx = bxx;
 						pmy = byy;
@@ -961,10 +1077,18 @@ namespace nkentseu {
 					const bool avtl = (x4 == 0 && y4 == 0) ? availTlMb : (avt && avl);
 					bool avtr;
 					switch (kTrAvail[blk]) {
-						case 2: avtr = true; break;
-						case 1: avtr = availTop; break;
-						case 3: avtr = availTrMb; break;
-						default: avtr = false; break;
+						case 2:
+							avtr = true;
+							break;
+						case 1:
+							avtr = availTop;
+							break;
+						case 3:
+							avtr = availTrMb;
+							break;
+						default:
+							avtr = false;
+							break;
 					}
 					int32 t[8], l[4], tl;
 					for (int32 i = 0; i < 4; ++i)
@@ -1127,7 +1251,8 @@ namespace nkentseu {
 
 				// Compense une partition (bx4,by4 = coin 4x4 ; pw4/ph4 = taille 4x4) + stocke MV/refIdx.
 				auto doPart = [&](int32 bx4, int32 by4, int32 pw4, int32 ph4, int32 mvx, int32 mvy, int32 ri) {
-					McLumaRect(c, L, px + bx4 * 4, py + by4 * 4, bx4 * 4, by4 * 4, pw4 * 4, ph4 * 4, mvx, mvy, predY, ri);
+					McLumaRect(c, L, px + bx4 * 4, py + by4 * 4, bx4 * 4, by4 * 4, pw4 * 4, ph4 * 4, mvx, mvy, predY,
+							   ri);
 					McChromaRect(c, L, 0, cpx + bx4 * 2, cpy + by4 * 2, bx4 * 2, by4 * 2, pw4 * 2, ph4 * 2, mvx, mvy,
 								 cPred[0], ri);
 					McChromaRect(c, L, 1, cpx + bx4 * 2, cpy + by4 * 2, bx4 * 2, by4 * 2, pw4 * 2, ph4 * 2, mvx, mvy,
@@ -1247,29 +1372,22 @@ namespace nkentseu {
 			}
 
 			// --- Déblocage (§8.7) : tables + filtres (copie de l'encodeur) ---
-			const int32 kAlpha[52] = {0,   0,	0,	 0,	  0,   0,	0,	 0,	  0,   0,	0,	 0,	  0,	0,	 0,	  0,
-									  4,   4,	5,	 6,	  7,   8,	9,	 10,  12,  13,	15,	 17,  20,	22,	 25,  28,
-									  32,  36,	40,	 45,  50,  56,	63,	 71,  80,  90,	101, 113, 127, 144, 162, 182,
-									  203, 226, 255, 255};
-			const int32 kBeta[52] = {0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 2,	 2,
-									 2,	 3,	 3,	 3,	 3,	 4,	 4,	 4,	 6,	 6,	 7,	 7,	 8,	 8,	 9,	 9,	 10, 10,
+			const int32 kAlpha[52] = {0,  0,  0,  0,  0,  0,  0,   0,	0,	 0,	  0,   0,	0,	 0,	  0,   0,  4,  4,
+									  5,  6,  7,  8,  9,  10, 12,  13,	15,	 17,  20,  22,	25,	 28,  32,  36, 40, 45,
+									  50, 56, 63, 71, 80, 90, 101, 113, 127, 144, 162, 182, 203, 226, 255, 255};
+			const int32 kBeta[52] = {0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0, 2,	2,
+									 2,	 3,	 3,	 3,	 3,	 4,	 4,	 4,	 6,	 6,	 7,	 7,	 8,	 8,	 9,	 9, 10, 10,
 									 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 18};
 			// Table 8-18 (tc0 par indexA x bS 1..3) — EXTRAITE PROGRAMMATIQUEMENT de la référence
 			// (l'ancienne transcription manuelle était décalée d'un cran à partir de indexA~21 :
 			// ±1 de tc -> ±1 de delta au clamp -> résidu chroma/luma fin au déblocage).
 			const int32 kTc0[52][3] = {
-				{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0},
-				{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0},
-				{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0},
-				{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0},
-				{0, 0, 0}, {0, 0, 1}, {0, 0, 1}, {0, 0, 1},
-				{0, 0, 1}, {0, 1, 1}, {0, 1, 1}, {1, 1, 1},
-				{1, 1, 1}, {1, 1, 1}, {1, 1, 1}, {1, 1, 2},
-				{1, 1, 2}, {1, 1, 2}, {1, 1, 2}, {1, 2, 3},
-				{1, 2, 3}, {2, 2, 3}, {2, 2, 4}, {2, 3, 4},
-				{2, 3, 4}, {3, 3, 5}, {3, 4, 6}, {3, 4, 6},
-				{4, 5, 7}, {4, 5, 8}, {4, 6, 9}, {5, 7, 10},
-				{6, 8, 11}, {6, 8, 13}, {7, 10, 14}, {8, 11, 16},
+				{0, 0, 0},	 {0, 0, 0},	   {0, 0, 0},	 {0, 0, 0},	  {0, 0, 0},  {0, 0, 0},  {0, 0, 0},   {0, 0, 0},
+				{0, 0, 0},	 {0, 0, 0},	   {0, 0, 0},	 {0, 0, 0},	  {0, 0, 0},  {0, 0, 0},  {0, 0, 0},   {0, 0, 0},
+				{0, 0, 0},	 {0, 0, 1},	   {0, 0, 1},	 {0, 0, 1},	  {0, 0, 1},  {0, 1, 1},  {0, 1, 1},   {1, 1, 1},
+				{1, 1, 1},	 {1, 1, 1},	   {1, 1, 1},	 {1, 1, 2},	  {1, 1, 2},  {1, 1, 2},  {1, 1, 2},   {1, 2, 3},
+				{1, 2, 3},	 {2, 2, 3},	   {2, 2, 4},	 {2, 3, 4},	  {2, 3, 4},  {3, 3, 5},  {3, 4, 6},   {3, 4, 6},
+				{4, 5, 7},	 {4, 5, 8},	   {4, 6, 9},	 {5, 7, 10},  {6, 8, 11}, {6, 8, 13}, {7, 10, 14}, {8, 11, 16},
 				{9, 12, 18}, {10, 13, 20}, {11, 15, 23}, {13, 17, 25}};
 
 			void FiltLuma(uint8 *q, int32 d, int32 alpha, int32 beta, int32 bS, int32 tc0) {
@@ -1386,7 +1504,7 @@ namespace nkentseu {
 				for (int32 mbY = 0; mbY < c.mbH; ++mbY)
 					for (int32 mbX = 0; mbX < mbW; ++mbX) {
 						const int32 cur = mbY * mbW + mbX;
-						// (10/12/2026, unkeny-film-2) Tranches multiples : chaque MB se filtre avec les
+						// (10/12/2026) Tranches multiples : chaque MB se filtre avec les
 						// réglages de SA tranche (§8.7 : disable_deblocking_filter_idc et décalages sont par
 						// tranche) ; idc 1 = MB non filtré ; idc 2 = pas de filtre sur un bord de MB qui touche
 						// une autre tranche. Sans table (CABAC, tranche unique) : réglages passés en paramètre.
@@ -1422,7 +1540,8 @@ namespace nkentseu {
 									continue;
 								lumaEdge(qPav, bS);
 								for (int32 r = 0; r < 4; ++r)
-									FiltLuma(&c.Y[(usize)(mbY * 16 + seg * 4 + r) * c.lumaW + x], 1, alpha, beta, bS, tc0);
+									FiltLuma(&c.Y[(usize)(mbY * 16 + seg * 4 + r) * c.lumaW + x], 1, alpha, beta, bS,
+											 tc0);
 							}
 						}
 						// Luma bords horizontaux.
@@ -1441,8 +1560,8 @@ namespace nkentseu {
 									continue;
 								lumaEdge(qPav, bS);
 								for (int32 col = 0; col < 4; ++col)
-									FiltLuma(&c.Y[(usize)y * c.lumaW + mbX * 16 + seg * 4 + col], c.lumaW, alpha, beta, bS,
-											 tc0);
+									FiltLuma(&c.Y[(usize)y * c.lumaW + mbX * 16 + seg * 4 + col], c.lumaW, alpha, beta,
+											 bS, tc0);
 							}
 						}
 						// Chroma 4:2:0 : bords ec=0/1 (↔ luma e=0/2) ; bS repris du segment luma cr/2.
@@ -1485,8 +1604,10 @@ namespace nkentseu {
 								lumaEdge(qPavC, bS);
 								for (int32 sub = 0; sub < 2; ++sub) {
 									const int32 cc = seg * 2 + sub;
-									FiltChroma(&c.Cb[(usize)cy * c.chromaW + mbX * 8 + cc], c.chromaW, alpha, beta, bS, tc0);
-									FiltChroma(&c.Cr[(usize)cy * c.chromaW + mbX * 8 + cc], c.chromaW, alpha, beta, bS, tc0);
+									FiltChroma(&c.Cb[(usize)cy * c.chromaW + mbX * 8 + cc], c.chromaW, alpha, beta, bS,
+											   tc0);
+									FiltChroma(&c.Cr[(usize)cy * c.chromaW + mbX * 8 + cc], c.chromaW, alpha, beta, bS,
+											   tc0);
 								}
 							}
 						}
@@ -1501,35 +1622,35 @@ namespace nkentseu {
 
 			// Table 9-11 : ctxIdxOffset par élément de syntaxe (les indices utiles).
 			enum : int32 {
-				kCtxMbTypeSI = 0,		 // mb_type (SI) 0..2
-				kCtxMbTypeI = 3,		 // mb_type (I) 3..10
-				kCtxMbSkipP = 11,		 // mb_skip_flag (P/SP) 11..13
-				kCtxMbTypePpre = 14,	 // mb_type (P) préfixe 14..16
-				kCtxMbTypePsuf = 17,	 // mb_type (P) suffixe 17..20
-				kCtxSubMbTypeP = 21,	 // sub_mb_type (P) 21..23
-				kCtxMbSkipB = 24,		 // mb_skip_flag (B) 24..26 (= 11 + 13)
-				kCtxMbTypeB = 27,		 // mb_type (B) prefixe 27..35
-				kCtxMbTypeBIntra = 32,	 // mb_type (B) : echappement intra (intraSlice=0)
-				kCtxSubMbTypeB = 36,	 // sub_mb_type (B) 36..39
-				kCtxMvd0 = 40,			 // mvd_l0[][][0] (x) 40..46
-				kCtxMvd1 = 47,			 // mvd_l0[][][1] (y) 47..53
-				kCtxRefIdx = 54,		 // ref_idx_l0 54..59
-				kCtxMbQpDelta = 60,		 // mb_qp_delta 60..63
-				kCtxIntraChroma = 64,	 // intra_chroma_pred_mode 64..67
-				kCtxPrevIntra4 = 68,	 // prev_intra4x4_pred_mode_flag 68
-				kCtxRemIntra4 = 69,		 // rem_intra4x4_pred_mode 69
-				kCtxCbpLuma = 73,		 // coded_block_pattern (luma) 73..76
-				kCtxCbpChroma = 77,		 // coded_block_pattern (chroma) 77..84
-				kCtxCbf = 85,			 // coded_block_flag 85..104 (+1012.. High)
-				kCtxSig = 105,			 // significant_coeff_flag 105..165
-				kCtxLast = 166,			 // last_significant_coeff_flag 166..226
-				kCtxCoeffAbs = 227,		 // coeff_abs_level_minus1 227..275
-				kCtxEndOfSlice = 276,	 // end_of_slice_flag (terminaison)
+				kCtxMbTypeSI = 0,	   // mb_type (SI) 0..2
+				kCtxMbTypeI = 3,	   // mb_type (I) 3..10
+				kCtxMbSkipP = 11,	   // mb_skip_flag (P/SP) 11..13
+				kCtxMbTypePpre = 14,   // mb_type (P) préfixe 14..16
+				kCtxMbTypePsuf = 17,   // mb_type (P) suffixe 17..20
+				kCtxSubMbTypeP = 21,   // sub_mb_type (P) 21..23
+				kCtxMbSkipB = 24,	   // mb_skip_flag (B) 24..26 (= 11 + 13)
+				kCtxMbTypeB = 27,	   // mb_type (B) prefixe 27..35
+				kCtxMbTypeBIntra = 32, // mb_type (B) : echappement intra (intraSlice=0)
+				kCtxSubMbTypeB = 36,   // sub_mb_type (B) 36..39
+				kCtxMvd0 = 40,		   // mvd_l0[][][0] (x) 40..46
+				kCtxMvd1 = 47,		   // mvd_l0[][][1] (y) 47..53
+				kCtxRefIdx = 54,	   // ref_idx_l0 54..59
+				kCtxMbQpDelta = 60,	   // mb_qp_delta 60..63
+				kCtxIntraChroma = 64,  // intra_chroma_pred_mode 64..67
+				kCtxPrevIntra4 = 68,   // prev_intra4x4_pred_mode_flag 68
+				kCtxRemIntra4 = 69,	   // rem_intra4x4_pred_mode 69
+				kCtxCbpLuma = 73,	   // coded_block_pattern (luma) 73..76
+				kCtxCbpChroma = 77,	   // coded_block_pattern (chroma) 77..84
+				kCtxCbf = 85,		   // coded_block_flag 85..104 (+1012.. High)
+				kCtxSig = 105,		   // significant_coeff_flag 105..165
+				kCtxLast = 166,		   // last_significant_coeff_flag 166..226
+				kCtxCoeffAbs = 227,	   // coeff_abs_level_minus1 227..275
+				kCtxEndOfSlice = 276,  // end_of_slice_flag (terminaison)
 				// ── Profil High (transformée 8x8) ──
-				kCtxTransform8x8 = 399,	 // transform_size_8x8_flag 399..401
-				kCtxSig8x8 = 402,		 // significant_coeff_flag 8x8 (frame) 402..416 (15 ctx)
-				kCtxLast8x8 = 417,		 // last_significant_coeff_flag 8x8 (frame) 417..425 (9 ctx)
-				kCtxCoeffAbs8x8 = 426,	 // coeff_abs_level_minus1 8x8 426..435 (10 ctx)
+				kCtxTransform8x8 = 399, // transform_size_8x8_flag 399..401
+				kCtxSig8x8 = 402,		// significant_coeff_flag 8x8 (frame) 402..416 (15 ctx)
+				kCtxLast8x8 = 417,		// last_significant_coeff_flag 8x8 (frame) 417..425 (9 ctx)
+				kCtxCoeffAbs8x8 = 426,	// coeff_abs_level_minus1 8x8 426..435 (10 ctx)
 			};
 
 			// Décodeur CABAC au niveau macrobloc : moteur + 1024 contextes + grilles voisines.
@@ -1537,15 +1658,15 @@ namespace nkentseu {
 					NkCabacEngine e;
 					NkCabacCtx ctx[1024];
 					// Grilles voisines (par MB) pour les ctxIdxInc dépendants du voisinage.
-					NkVector<int32> mbTypeClass; // -1 indispo, 0 I_NxN, 1 I_16x16/inter (par MB)
-					NkVector<int32> cbpLumaMb;	   // CodedBlockPatternLuma par MB (4 bits)
-					NkVector<int32> cbpChromaMb;   // CodedBlockPatternChroma par MB
-					NkVector<int32> chromaModeMb;  // intra_chroma_pred_mode par MB
-					NkVector<int32> lumaDcCodedMb; // cbf luma DC (I_16x16) par MB, pour le contexte cbf DC
+					NkVector<int32> mbTypeClass;	 // -1 indispo, 0 I_NxN, 1 I_16x16/inter (par MB)
+					NkVector<int32> cbpLumaMb;		 // CodedBlockPatternLuma par MB (4 bits)
+					NkVector<int32> cbpChromaMb;	 // CodedBlockPatternChroma par MB
+					NkVector<int32> chromaModeMb;	 // intra_chroma_pred_mode par MB
+					NkVector<int32> lumaDcCodedMb;	 // cbf luma DC (I_16x16) par MB, pour le contexte cbf DC
 					NkVector<int32> chromaDcCodedMb; // cbf chroma DC par MB (bit0=Cb, bit1=Cr)
-					NkVector<int32> mbSkipMb;	// 1 si le MB est P_Skip/B_Skip (ctx de mb_skip_flag)
-					NkVector<int32> mbDirectMb; // 1 si le MB est B_Direct/B_Skip (ctx du 1er bin mb_type B)
-					NkVector<int32> transform8x8Mb; // 1 si transform_size_8x8_flag (ctx du flag, §9.3.3.1.1.10)
+					NkVector<int32> mbSkipMb;		 // 1 si le MB est P_Skip/B_Skip (ctx de mb_skip_flag)
+					NkVector<int32> mbDirectMb;		 // 1 si le MB est B_Direct/B_Skip (ctx du 1er bin mb_type B)
+					NkVector<int32> transform8x8Mb;	 // 1 si transform_size_8x8_flag (ctx du flag, §9.3.3.1.1.10)
 					int32 mbW = 0;
 					int32 prevQpDeltaNonZero = 0;
 
@@ -1584,17 +1705,18 @@ namespace nkentseu {
 					uint32 Bin(int32 ctxIdx) {
 						return e.DecodeDecision(ctx[ctxIdx]);
 					}
+
 					uint32 Bypass() {
 						return e.DecodeBypass();
 					}
+
 					uint32 Terminate() {
 						return e.DecodeTerminate();
 					}
 
 					// Binarisation Unary tronquée (TU) de max cMax, contextes ctxIdxOffset+inc(bin).
 					// incFn(binIdx) -> ctxIdxInc. Renvoie la valeur.
-					template <typename F>
-					int32 DecodeTU(int32 cMax, F incFn) {
+					template <typename F> int32 DecodeTU(int32 cMax, F incFn) {
 						int32 v = 0;
 						while (v < cMax) {
 							if (Bin(incFn(v)) == 0)
@@ -1655,8 +1777,8 @@ namespace nkentseu {
 				mbType += 12 * (int32)cab.Bin(base + 1);					 // cbp_luma != 0
 				if (cab.Bin(base + 2))										 // cbp_chroma present
 					mbType += 4 + 4 * (int32)cab.Bin(base + 2 + intraSlice); // cbp_chroma == 2 ? 2 : 1
-				mbType += 2 * (int32)cab.Bin(base + 3 + intraSlice);			 // pred mode (bit haut)
-				mbType += (int32)cab.Bin(base + 3 + 2 * intraSlice);			 // pred mode (bit bas)
+				mbType += 2 * (int32)cab.Bin(base + 3 + intraSlice);		 // pred mode (bit haut)
+				mbType += (int32)cab.Bin(base + 3 + 2 * intraSlice);		 // pred mode (bit bas)
 				return mbType;
 			}
 
@@ -1696,9 +1818,8 @@ namespace nkentseu {
 			// coded_block_pattern luma (4 bits, un par 8x8). (ctxIdxOffset 73)
 			int32 DecodeCbpLumaCabac(CabacMb &cab, int32 mbX, int32 mbY) {
 				const int32 idx = mbY * cab.mbW + mbX;
-				const int32 cbpA = (mbX > 0 && cab.mbTypeClass[(uint64)(idx - 1)] >= 0)
-									   ? cab.cbpLumaMb[(uint64)(idx - 1)]
-									   : 0x0F;
+				const int32 cbpA =
+					(mbX > 0 && cab.mbTypeClass[(uint64)(idx - 1)] >= 0) ? cab.cbpLumaMb[(uint64)(idx - 1)] : 0x0F;
 				const int32 cbpB = (mbY > 0 && cab.mbTypeClass[(uint64)(idx - cab.mbW)] >= 0)
 									   ? cab.cbpLumaMb[(uint64)(idx - cab.mbW)]
 									   : 0x0F;
@@ -1717,9 +1838,8 @@ namespace nkentseu {
 			// coded_block_pattern chroma (0/1/2). (ctxIdxOffset 77)
 			int32 DecodeCbpChromaCabac(CabacMb &cab, int32 mbX, int32 mbY) {
 				const int32 idx = mbY * cab.mbW + mbX;
-				const int32 cbpA = (mbX > 0 && cab.mbTypeClass[(uint64)(idx - 1)] >= 0)
-									   ? cab.cbpChromaMb[(uint64)(idx - 1)]
-									   : 0;
+				const int32 cbpA =
+					(mbX > 0 && cab.mbTypeClass[(uint64)(idx - 1)] >= 0) ? cab.cbpChromaMb[(uint64)(idx - 1)] : 0;
 				const int32 cbpB = (mbY > 0 && cab.mbTypeClass[(uint64)(idx - cab.mbW)] >= 0)
 									   ? cab.cbpChromaMb[(uint64)(idx - cab.mbW)]
 									   : 0;
@@ -1764,8 +1884,7 @@ namespace nkentseu {
 				int32 ctx = 0;
 				if (mbX > 0 && cab.mbTypeClass[(uint64)(idx - 1)] >= 0 && !cab.mbSkipMb[(uint64)(idx - 1)])
 					++ctx;
-				if (mbY > 0 && cab.mbTypeClass[(uint64)(idx - cab.mbW)] >= 0 &&
-					!cab.mbSkipMb[(uint64)(idx - cab.mbW)])
+				if (mbY > 0 && cab.mbTypeClass[(uint64)(idx - cab.mbW)] >= 0 && !cab.mbSkipMb[(uint64)(idx - cab.mbW)])
 					++ctx;
 				return (int32)cab.Bin(kCtxMbSkipP + ctx);
 			}
@@ -1777,7 +1896,7 @@ namespace nkentseu {
 				if (cab.Bin(kCtxMbTypePpre) == 0) {
 					if (cab.Bin(kCtxMbTypePpre + 1) == 0)
 						return 3 * (int32)cab.Bin(kCtxMbTypePpre + 2); // P_L0_16x16 (0) ou P_8x8 (3)
-					return 2 - (int32)cab.Bin(kCtxMbTypePsuf);		  // P_8x16 (2) ou P_16x8 (1)
+					return 2 - (int32)cab.Bin(kCtxMbTypePsuf);		   // P_8x16 (2) ou P_16x8 (1)
 				}
 				isIntra = true;
 				return DecodeMbTypeIntraCabac(cab, kCtxMbTypePsuf, 0, 0, 0);
@@ -1787,9 +1906,9 @@ namespace nkentseu {
 			// Les B ont 23 mb_type et 13 sub_mb_type : chaque entree dit la GEOMETRIE des partitions
 			// et, pour CHAQUE partition, de quelle(s) liste(s) elle predit (L0, L1 ou les deux = Bi).
 			struct BPartInfo {
-					int32 pw = 4, ph = 4; // taille de partition en blocs 4x4 (4x4=16x16, 4x2=16x8, 2x4=8x16)
-					int32 nParts = 1;	  // 1, 2 ou 4
-					bool direct = false;  // B_Direct (le mouvement est DEDUIT, rien n'est code)
+					int32 pw = 4, ph = 4;		 // taille de partition en blocs 4x4 (4x4=16x16, 4x2=16x8, 2x4=8x16)
+					int32 nParts = 1;			 // 1, 2 ou 4
+					bool direct = false;		 // B_Direct (le mouvement est DEDUIT, rien n'est code)
 					bool l0[2] = {false, false}; // la partition p predit-elle depuis L0 ?
 					bool l1[2] = {false, false}; // ... depuis L1 ? (les deux = bi-prediction)
 			};
@@ -1876,8 +1995,7 @@ namespace nkentseu {
 				int32 ctx = 0;
 				if (mbX > 0 && cab.mbTypeClass[(uint64)(idx - 1)] >= 0 && !cab.mbSkipMb[(uint64)(idx - 1)])
 					++ctx;
-				if (mbY > 0 && cab.mbTypeClass[(uint64)(idx - cab.mbW)] >= 0 &&
-					!cab.mbSkipMb[(uint64)(idx - cab.mbW)])
+				if (mbY > 0 && cab.mbTypeClass[(uint64)(idx - cab.mbW)] >= 0 && !cab.mbSkipMb[(uint64)(idx - cab.mbW)])
 					++ctx;
 				return (int32)cab.Bin(kCtxMbSkipB + ctx);
 			}
@@ -2091,17 +2209,16 @@ namespace nkentseu {
 			// réutilisent la même machine node_ctx que le 4x4 (offset 426). out[64] pré-mis à zéro (raster).
 			int32 DecodeResidualCabac8x8(CabacMb &cab, int32 *out) {
 				// ctxIdxMap significant_coeff_flag 8x8 (frame), levelListIdx 0..62 (Table 9-43).
-				static const int32 sig8[63] = {
-					0, 1,	2,	3,	4,	5,	5,	4,	4,	3,	3,	4,	4,	4,	5,	5,	4,	4,	4,	4,	3,
-					3, 6,	7,	7,	7,	8,	9,	10, 9,	8,	7,	7,	6,	11, 12, 13, 11, 6,	7,	8,	9,
-					14, 10, 9,	8,	6,	11, 12, 13, 11, 6,	9,	14, 10, 9,	11, 12, 13, 11, 14, 10, 12};
+				static const int32 sig8[63] = {0,  1,  2,  3,  4,  5,  5,  4, 4,  3,  3,  4,  4,  4,  5, 5,
+											   4,  4,  4,  4,  3,  3,  6,  7, 7,  7,  8,  9,  10, 9,  8, 7,
+											   7,  6,  11, 12, 13, 11, 6,  7, 8,  9,  14, 10, 9,  8,  6, 11,
+											   12, 13, 11, 6,  9,  14, 10, 9, 11, 12, 13, 11, 14, 10, 12};
 				// ctxIdxMap last_significant_coeff_flag 8x8 (frame), levelListIdx 0..62 (9 contextes : 0..8).
 				// ⚠️ Table EXACTE de ffmpeg (cabac.c) : 15 uns puis 16 DEUX (idx 16..31), pas le motif
 				// "régulier" du texte de la spec — le décalage à idx 16 est la clé de la bit-exactness.
-				static const int32 last8[63] = {
-					0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2,
-					2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4,
-					4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8};
+				static const int32 last8[63] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2,
+												2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4,
+												4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8};
 				const int32 sb = kCtxSig8x8, lb = kCtxLast8x8, ab = kCtxCoeffAbs8x8;
 				int32 index[64];
 				int32 coeffCount = 0;
@@ -2181,8 +2298,7 @@ namespace nkentseu {
 							} else {
 								int32 gdc[4];
 								NkH264Transform::Hadamard2x2(dcRaster, gdc);
-								NkH264Transform::DequantChromaDC(gdc, cDcRec[comp], qpC,
-																 c.W00(comp == 0 ? wCb : wCr));
+								NkH264Transform::DequantChromaDC(gdc, cDcRec[comp], qpC, c.W00(comp == 0 ? wCb : wCr));
 							}
 						}
 					}
@@ -2315,10 +2431,18 @@ namespace nkentseu {
 					const bool avtl = avt && avl;
 					bool avtr;
 					switch (kTrAvail[blk]) {
-						case 2: avtr = true; break;
-						case 1: avtr = availTop; break;
-						case 3: avtr = availTrMb; break;
-						default: avtr = false; break;
+						case 2:
+							avtr = true;
+							break;
+						case 1:
+							avtr = availTop;
+							break;
+						case 3:
+							avtr = availTrMb;
+							break;
+						default:
+							avtr = false;
+							break;
 					}
 					int32 t[8], l[4], tl;
 					for (int32 i = 0; i < 4; ++i)
@@ -2421,10 +2545,18 @@ namespace nkentseu {
 					// Disponibilité du haut-droit de ce bloc 8x8 (Predict8x8 étend top[7] sinon).
 					bool avtr;
 					switch (i8) {
-						case 0: avtr = availTop; break;   // rangée au-dessus du MB
-						case 1: avtr = availTrMb; break;  // MB en haut à droite
-						case 2: avtr = true; break;		  // bloc 1 (déjà reconstruit)
-						default: avtr = false; break;	  // MB de droite, non décodé
+						case 0:
+							avtr = availTop;
+							break; // rangée au-dessus du MB
+						case 1:
+							avtr = availTrMb;
+							break; // MB en haut à droite
+						case 2:
+							avtr = true;
+							break; // bloc 1 (déjà reconstruit)
+						default:
+							avtr = false;
+							break; // MB de droite, non décodé
 					}
 					int32 top0[16], left0[8], tl;
 					for (int32 i = 0; i < 8; ++i)
@@ -2638,8 +2770,7 @@ namespace nkentseu {
 			//  2) l'image CO-LOCALISEE (RefPicList1[0]) : si le bloc y est "immobile" (reference 0 et
 			//     |MV| <= 1), on FORCE la MV a 0 pour la liste dont la reference vaut 0 ("col_zero").
 			// Sorties : ref[2] (-1 = liste inutilisee), mv[2][2], zero8[4] = col_zero par 8x8.
-			void PredDirectSpatial(const DecCtx &c, int32 mbX, int32 mbY, int32 ref[2], int32 mv[2][2],
-								   bool zero8[4]) {
+			void PredDirectSpatial(const DecCtx &c, int32 mbX, int32 mbY, int32 ref[2], int32 mv[2][2], bool zero8[4]) {
 				const int32 bx = mbX * 4, by = mbY * 4;
 				// 1) ref = min des voisins A (gauche), B (haut), C (haut-droite, sinon haut-gauche).
 				for (int32 l = 0; l < 2; ++l) {
@@ -2726,9 +2857,9 @@ namespace nkentseu {
 			//   - mono-liste : ponderation EXPLICITE seulement (l'implicite ne s'applique pas) ;
 			//   - bi-predite : UNE formule combinant les deux poids — jamais deux ponderations
 			//     successives — d'ou le passage de applyWeight=false a la MC.
-			void McPartB(const DecCtx &c, int32 mbX, int32 mbY, int32 bx4, int32 by4, int32 pw4, int32 ph4,
-						 bool useL0, bool useL1, int32 ri0, int32 ri1, int32 mvx0, int32 mvy0, int32 mvx1,
-						 int32 mvy1, uint8 predY[256], uint8 cPred[2][64]) {
+			void McPartB(const DecCtx &c, int32 mbX, int32 mbY, int32 bx4, int32 by4, int32 pw4, int32 ph4, bool useL0,
+						 bool useL1, int32 ri0, int32 ri1, int32 mvx0, int32 mvy0, int32 mvx1, int32 mvy1,
+						 uint8 predY[256], uint8 cPred[2][64]) {
 				const int32 px = mbX * 16, py = mbY * 16, cpx = mbX * 8, cpy = mbY * 8;
 				const int32 dx = px + bx4 * 4, dy = py + by4 * 4;
 				const int32 ox = bx4 * 4, oy = by4 * 4, w = pw4 * 4, h = ph4 * 4;
@@ -2772,9 +2903,9 @@ namespace nkentseu {
 						if (!weighted)
 							predY[i] = (uint8)((a + b + 1) >> 1);
 						else if (c.biPredMode == 1)
-							predY[i] = (uint8)ApplyBiWeight(a, b, c.L[0].lumaWeight[ri0], c.L[1].lumaWeight[ri1],
-															c.L[0].lumaOffset[ri0], c.L[1].lumaOffset[ri1],
-															c.lumaLog2Denom);
+							predY[i] =
+								(uint8)ApplyBiWeight(a, b, c.L[0].lumaWeight[ri0], c.L[1].lumaWeight[ri1],
+													 c.L[0].lumaOffset[ri0], c.L[1].lumaOffset[ri1], c.lumaLog2Denom);
 						else
 							predY[i] = (uint8)ApplyBiWeight(a, b, w0, w1, o0, o1, logWD);
 					}
@@ -2788,8 +2919,7 @@ namespace nkentseu {
 							else if (c.biPredMode == 1)
 								cPred[comp][i] = (uint8)ApplyBiWeight(
 									a, b, c.L[0].chromaWeight[ri0][comp], c.L[1].chromaWeight[ri1][comp],
-									c.L[0].chromaOffset[ri0][comp], c.L[1].chromaOffset[ri1][comp],
-									c.chromaLog2Denom);
+									c.L[0].chromaOffset[ri0][comp], c.L[1].chromaOffset[ri1][comp], c.chromaLog2Denom);
 							else
 								cPred[comp][i] = (uint8)ApplyBiWeight(a, b, w0, w1, o0, o1, logWD);
 						}
@@ -2808,8 +2938,7 @@ namespace nkentseu {
 				}
 				const bool u0 = (ref[0] >= 0), u1 = (ref[1] >= 0);
 				const int32 r0 = u0 ? ref[0] : 0, r1 = u1 ? ref[1] : 0;
-				McPartB(c, mbX, mbY, sbx, sby, 2, 2, u0, u1, r0, r1, m[0][0], m[0][1], m[1][0], m[1][1],
-						predY, cPred);
+				McPartB(c, mbX, mbY, sbx, sby, 2, 2, u0, u1, r0, r1, m[0][0], m[0][1], m[1][0], m[1][1], predY, cPred);
 				StoreMv4(c, c.L[0], mbX * 4 + sbx, mbY * 4 + sby, 2, 2, m[0][0], m[0][1], u0 ? ref[0] : -1);
 				StoreMv4(c, c.L[1], mbX * 4 + sbx, mbY * 4 + sby, 2, 2, m[1][0], m[1][1], u1 ? ref[1] : -1);
 			}
@@ -2825,7 +2954,8 @@ namespace nkentseu {
 			}
 
 			// Ecrit |mvd| sur le rectangle d'une partition (grille 4x4).
-			void StoreMvd4(const DecCtx &c, const RefList &L, int32 bx, int32 by, int32 pw, int32 ph, int32 ax, int32 ay) {
+			void StoreMvd4(const DecCtx &c, const RefList &L, int32 bx, int32 by, int32 pw, int32 ph, int32 ax,
+						   int32 ay) {
 				for (int32 y = by; y < by + ph; ++y)
 					for (int32 x = bx; x < bx + pw; ++x) {
 						L.mvdx4[y * c.nzW + x] = ax;
@@ -2844,9 +2974,10 @@ namespace nkentseu {
 				uint8 predY[256], cPred[2][64];
 
 				// Compense une partition (bx4,by4 = coin 4x4 ; pw4/ph4 = taille 4x4) + stocke MV/refIdx/|mvd|.
-				auto doPart = [&](int32 bx4, int32 by4, int32 pw4, int32 ph4, int32 mvx, int32 mvy, int32 ri,
-								  int32 ax, int32 ay) {
-					McLumaRect(c, L, px + bx4 * 4, py + by4 * 4, bx4 * 4, by4 * 4, pw4 * 4, ph4 * 4, mvx, mvy, predY, ri);
+				auto doPart = [&](int32 bx4, int32 by4, int32 pw4, int32 ph4, int32 mvx, int32 mvy, int32 ri, int32 ax,
+								  int32 ay) {
+					McLumaRect(c, L, px + bx4 * 4, py + by4 * 4, bx4 * 4, by4 * 4, pw4 * 4, ph4 * 4, mvx, mvy, predY,
+							   ri);
 					McChromaRect(c, L, 0, cpx + bx4 * 2, cpy + by4 * 2, bx4 * 2, by4 * 2, pw4 * 2, ph4 * 2, mvx, mvy,
 								 cPred[0], ri);
 					McChromaRect(c, L, 1, cpx + bx4 * 2, cpy + by4 * 2, bx4 * 2, by4 * 2, pw4 * 2, ph4 * 2, mvx, mvy,
@@ -3101,14 +3232,14 @@ namespace nkentseu {
 						} else if (si[b].nParts > 1)
 							noSub8 = false;
 					}
-						// Marque les sous-blocs Direct AVANT les ref_idx (contexte des voisins internes).
-						if (c.direct4)
-							for (int32 b = 0; b < 4; ++b) {
-								const int32 sbx = (b & 1) * 2, sby = (b >> 1) * 2;
-								for (int32 y = 0; y < 2; ++y)
-									for (int32 x = 0; x < 2; ++x)
-										c.direct4[(gby + sby + y) * c.nzW + (gbx + sbx + x)] = si[b].direct ? 1 : 0;
-							}
+					// Marque les sous-blocs Direct AVANT les ref_idx (contexte des voisins internes).
+					if (c.direct4)
+						for (int32 b = 0; b < 4; ++b) {
+							const int32 sbx = (b & 1) * 2, sby = (b >> 1) * 2;
+							for (int32 y = 0; y < 2; ++y)
+								for (int32 x = 0; x < 2; ++x)
+									c.direct4[(gby + sby + y) * c.nzW + (gbx + sbx + x)] = si[b].direct ? 1 : 0;
+						}
 					// Tous les ref_idx (L0 puis L1) AVANT tous les mvd — ordre de la reference.
 					// Sous-blocs Direct calcules + stockes + compenses ICI, AVANT ref/mvd (comme la reference
 					// ff_h264_pred_direct_motion qui precede les ref_idx). Sinon un sous-bloc CODE ayant un
@@ -3142,64 +3273,64 @@ namespace nkentseu {
 								return false;
 							StoreRef4(c, c.L[l], gbx + sbx, gby + sby, 2, 2, ri[l][b]);
 						}
-						// Position (en blocs 4x4, dans le MB) de la sous-partition sp d'un 8x8.
-						auto subOff = [&](int32 b, int32 sp, const BPartInfo &sinf, int32 &ox, int32 &oy) {
-							ox = (b & 1) * 2;
-							oy = (b >> 1) * 2;
-							if (sinf.nParts == 2) {
-								if (sinf.ph == 1)
-									oy += sp; // 8x4
-								else
-									ox += sp; // 4x8
-							} else if (sinf.nParts == 4) {
-								ox += (sp & 1);
-								oy += (sp >> 1);
-							}
-						};
-						// mvd LISTE-EXTERNE (toute la L0 puis toute la L1), block puis sous-partition, en
-						// SAUTANT les blocs Direct -- exactement l'ordre de la reference (sinon desync).
-						int32 mvSub[2][4][4][2] = {{{{0}}}}; // [list][block][subpart][xy]
-						for (int32 l = 0; l < 2; ++l)
-							for (int32 b = 0; b < 4; ++b) {
-								if (si[b].direct)
-									continue;
-								const bool use = (l == 0) ? si[b].l0[0] : si[b].l1[0];
-								if (!use)
-									continue;
-								for (int32 sp = 0; sp < si[b].nParts; ++sp) {
-									int32 ox, oy;
-									subOff(b, sp, si[b], ox, oy);
-									int32 pmx, pmy;
-									PredMvPart(c, c.L[l], gbx + ox, gby + oy, si[b].pw, 3, 0, ri[l][b], pmx, pmy);
-									const int32 ax0 = (gbx + ox > 0) ? c.L[l].mvdx4[(gby + oy) * c.nzW + gbx + ox - 1] : 0;
-									const int32 ax1 = (gby + oy > 0) ? c.L[l].mvdx4[(gby + oy - 1) * c.nzW + gbx + ox] : 0;
-									const int32 ay0 = (gbx + ox > 0) ? c.L[l].mvdy4[(gby + oy) * c.nzW + gbx + ox - 1] : 0;
-									const int32 ay1 = (gby + oy > 0) ? c.L[l].mvdy4[(gby + oy - 1) * c.nzW + gbx + ox] : 0;
-									int32 ax, ay;
-									const int32 dx = DecodeMvdCabac(cab, kCtxMvd0, ax0 + ax1, ax);
-									const int32 dy = DecodeMvdCabac(cab, kCtxMvd1, ay0 + ay1, ay);
-									if (dx == kMvdOverflow || dy == kMvdOverflow)
-										return false;
-									mvSub[l][b][sp][0] = pmx + dx;
-									mvSub[l][b][sp][1] = pmy + dy;
-									StoreMvd4(c, c.L[l], gbx + ox, gby + oy, si[b].pw, si[b].ph, ax, ay);
-									StoreMv4(c, c.L[l], gbx + ox, gby + oy, si[b].pw, si[b].ph, mvSub[l][b][sp][0],
-											 mvSub[l][b][sp][1], ri[l][b]);
-								}
-							}
-						// Compensation (2e passage) : SEULEMENT les sous-blocs codes (les Direct ont deja
-						// ete compenses plus haut, avant ref/mvd).
+					// Position (en blocs 4x4, dans le MB) de la sous-partition sp d'un 8x8.
+					auto subOff = [&](int32 b, int32 sp, const BPartInfo &sinf, int32 &ox, int32 &oy) {
+						ox = (b & 1) * 2;
+						oy = (b >> 1) * 2;
+						if (sinf.nParts == 2) {
+							if (sinf.ph == 1)
+								oy += sp; // 8x4
+							else
+								ox += sp; // 4x8
+						} else if (sinf.nParts == 4) {
+							ox += (sp & 1);
+							oy += (sp >> 1);
+						}
+					};
+					// mvd LISTE-EXTERNE (toute la L0 puis toute la L1), block puis sous-partition, en
+					// SAUTANT les blocs Direct -- exactement l'ordre de la reference (sinon desync).
+					int32 mvSub[2][4][4][2] = {{{{0}}}}; // [list][block][subpart][xy]
+					for (int32 l = 0; l < 2; ++l)
 						for (int32 b = 0; b < 4; ++b) {
 							if (si[b].direct)
+								continue;
+							const bool use = (l == 0) ? si[b].l0[0] : si[b].l1[0];
+							if (!use)
 								continue;
 							for (int32 sp = 0; sp < si[b].nParts; ++sp) {
 								int32 ox, oy;
 								subOff(b, sp, si[b], ox, oy);
-								McPartB(c, mbX, mbY, ox, oy, si[b].pw, si[b].ph, si[b].l0[0], si[b].l1[0],
-										si[b].l0[0] ? ri[0][b] : 0, si[b].l1[0] ? ri[1][b] : 0, mvSub[0][b][sp][0],
-										mvSub[0][b][sp][1], mvSub[1][b][sp][0], mvSub[1][b][sp][1], predY, cPred);
+								int32 pmx, pmy;
+								PredMvPart(c, c.L[l], gbx + ox, gby + oy, si[b].pw, 3, 0, ri[l][b], pmx, pmy);
+								const int32 ax0 = (gbx + ox > 0) ? c.L[l].mvdx4[(gby + oy) * c.nzW + gbx + ox - 1] : 0;
+								const int32 ax1 = (gby + oy > 0) ? c.L[l].mvdx4[(gby + oy - 1) * c.nzW + gbx + ox] : 0;
+								const int32 ay0 = (gbx + ox > 0) ? c.L[l].mvdy4[(gby + oy) * c.nzW + gbx + ox - 1] : 0;
+								const int32 ay1 = (gby + oy > 0) ? c.L[l].mvdy4[(gby + oy - 1) * c.nzW + gbx + ox] : 0;
+								int32 ax, ay;
+								const int32 dx = DecodeMvdCabac(cab, kCtxMvd0, ax0 + ax1, ax);
+								const int32 dy = DecodeMvdCabac(cab, kCtxMvd1, ay0 + ay1, ay);
+								if (dx == kMvdOverflow || dy == kMvdOverflow)
+									return false;
+								mvSub[l][b][sp][0] = pmx + dx;
+								mvSub[l][b][sp][1] = pmy + dy;
+								StoreMvd4(c, c.L[l], gbx + ox, gby + oy, si[b].pw, si[b].ph, ax, ay);
+								StoreMv4(c, c.L[l], gbx + ox, gby + oy, si[b].pw, si[b].ph, mvSub[l][b][sp][0],
+										 mvSub[l][b][sp][1], ri[l][b]);
 							}
 						}
+					// Compensation (2e passage) : SEULEMENT les sous-blocs codes (les Direct ont deja
+					// ete compenses plus haut, avant ref/mvd).
+					for (int32 b = 0; b < 4; ++b) {
+						if (si[b].direct)
+							continue;
+						for (int32 sp = 0; sp < si[b].nParts; ++sp) {
+							int32 ox, oy;
+							subOff(b, sp, si[b], ox, oy);
+							McPartB(c, mbX, mbY, ox, oy, si[b].pw, si[b].ph, si[b].l0[0], si[b].l1[0],
+									si[b].l0[0] ? ri[0][b] : 0, si[b].l1[0] ? ri[1][b] : 0, mvSub[0][b][sp][0],
+									mvSub[0][b][sp][1], mvSub[1][b][sp][0], mvSub[1][b][sp][1], predY, cPred);
+						}
+					}
 				} else { // 16x16 / 16x8 / 8x16, avec une direction par partition
 					const int32 nP = info.nParts;
 					const int32 shape = (nP == 1) ? 0 : (info.ph == 2 ? 1 : 2); // 0=16x16,1=16x8,2=8x16
@@ -3245,14 +3376,14 @@ namespace nkentseu {
 							mvPart[l][p][0] = pmx + dx;
 							mvPart[l][p][1] = pmy + dy;
 							StoreMvd4(c, c.L[l], gbx + ox, gby + oy, info.pw, info.ph, ax, ay);
-							StoreMv4(c, c.L[l], gbx + ox, gby + oy, info.pw, info.ph, mvPart[l][p][0],
-									 mvPart[l][p][1], ri[l][p]);
+							StoreMv4(c, c.L[l], gbx + ox, gby + oy, info.pw, info.ph, mvPart[l][p][0], mvPart[l][p][1],
+									 ri[l][p]);
 						}
 					for (int32 p = 0; p < nP; ++p) {
 						const int32 ox = (shape == 2) ? p * 2 : 0, oy = (shape == 1) ? p * 2 : 0;
 						McPartB(c, mbX, mbY, ox, oy, info.pw, info.ph, info.l0[p], info.l1[p],
-								info.l0[p] ? ri[0][p] : 0, info.l1[p] ? ri[1][p] : 0, mvPart[0][p][0],
-								mvPart[0][p][1], mvPart[1][p][0], mvPart[1][p][1], predY, cPred);
+								info.l0[p] ? ri[0][p] : 0, info.l1[p] ? ri[1][p] : 0, mvPart[0][p][0], mvPart[0][p][1],
+								mvPart[1][p][0], mvPart[1][p][1], predY, cPred);
 					}
 				}
 
@@ -3381,7 +3512,7 @@ namespace nkentseu {
 			SplitNalsAnnexB(annexB, size, nals);
 			const uint8 *spsN = nullptr, *ppsN = nullptr, *idrN = nullptr;
 			usize spsS = 0, ppsS = 0, idrS = 0;
-			// (10/12/2026, unkeny-film-2) TOUTES les tranches de l'image, dans l'ordre du flux. Avant, seule
+			// (10/12/2026) TOUTES les tranches de l'image, dans l'ordre du flux. Avant, seule
 			// la première était lue : nos mp4 (une tranche par coeur) ne montraient que la bande du haut,
 			// le reste prolongeait le fond (l'objet rouge du film disparaissait au relu).
 			NkVector<uint64> sliceNals;
@@ -3414,13 +3545,14 @@ namespace nkentseu {
 				return false;
 
 			// De-emulation + lecteur sur le slice IDR ; on lit l'en-tête inline puis les MB.
-			// (10/12/2026, unkeny-film-2) L'en-tête de tranche est lu par UNE fonction (readHeader), appelée
+			// (10/12/2026) L'en-tête de tranche est lu par UNE fonction (readHeader), appelée
 			// pour la première tranche puis pour chacune des suivantes : le code de lecture est celui d'avant,
 			// déplacé tel quel ; seules ses déclarations sont sorties ici pour survivre d'une tranche à l'autre.
 			struct ListMod {
 					int32 idc = 0;			 // 0 = soustraire, 1 = ajouter
 					int32 absDiffMinus1 = 0; // abs_diff_pic_num_minus1
 			};
+
 			NkVector<nk_uint8> rbsp;
 			NkH264BitReader br;
 			int32 nalRefIdc = 0, nalType = 0, firstMb = 0, sliceType = 0, st = 0;
@@ -3435,214 +3567,214 @@ namespace nkentseu {
 			bool useWeighted = false, useImplicit = false;
 			int32 cabacInitIdc = 0, qp = 0, disableDeblock = 0, alphaOff = 0, betaOff = 0;
 			auto readHeader = [&](const uint8 *nalP, usize nalS) -> bool {
-			Deemul(nalP + 1, nalS - 1, rbsp);
-			br = NkH264BitReader(rbsp.Data(), (usize)rbsp.Size());
-			nalRefIdc = (nalP[0] >> 5) & 3;
+				Deemul(nalP + 1, nalS - 1, rbsp);
+				br = NkH264BitReader(rbsp.Data(), (usize)rbsp.Size());
+				nalRefIdc = (nalP[0] >> 5) & 3;
 
-			nalType = nalP[0] & 0x1F;
-			firstMb = (int32)br.UE();
-			sliceType = (int32)br.UE();
-			st = sliceType % 5;
-			isI = (st == 2);
-			isP = (st == 0);
-			isB = (st == 1);
-			isInter = isP || isB; // slices a compensation de mouvement (listes de refs)
-			if (!isI && !isInter) // seules I / P / B gerees (firstMb : verifie par l'appelant)
-				return false;
-			if (isInter && numRefs <= 0) // P/B sans reference
-				return false;
-			// ⚠️ Les B ne sont decodees qu'en CABAC (les B CAVLC tomberaient dans le chemin P de la
-			// branche `else if (isI) ... else <P>` et sortiraient des pixels FAUX au lieu d'un echec).
-			if (isB && pps.entropyCodingMode != 1)
-				return false;
-			br.UE();				   // pps_id
-			frameNum = (int32)br.U(sps.log2MaxFrameNum); // frame_num
-			if (nalType == 5)
-				br.UE(); // idr_pic_id
-			// ── POC (§8.2.1.1, pic_order_cnt_type 0) ─────────────────────────────────
-			// L'etat requis (prevPicOrderCntMsb/Lsb) est celui de l'IMAGE DE REFERENCE PRECEDENTE en
-			// ordre de decodage — c'est exactement refs[0] (le DPB est trie plus recent d'abord), donc
-			// la derivation reste SANS ETAT tant que l'appelant n'insere que les references dans le DPB.
-			pocLsb = 0;
-			pocMsb = 0;
-			poc = 0;
-			if (sps.pocType == 0) {
-				pocLsb = (int32)br.U(sps.log2MaxPocLsb); // pic_order_cnt_lsb
-				if (pps.bottomFieldPocPresent)
-					br.SE(); // delta_pic_order_cnt_bottom (frame coding : ignore)
-				const int32 maxPocLsb = 1 << sps.log2MaxPocLsb;
-				int32 prevMsb = 0, prevLsb = 0;
-				if (nalType != 5 && numRefs > 0 && refs && refs[0]) {
-					prevMsb = refs[0]->pocMsb;
-					prevLsb = refs[0]->pocLsb;
-				}
-				if (pocLsb < prevLsb && (prevLsb - pocLsb) >= (maxPocLsb / 2))
-					pocMsb = prevMsb + maxPocLsb;
-				else if (pocLsb > prevLsb && (pocLsb - prevLsb) > (maxPocLsb / 2))
-					pocMsb = prevMsb - maxPocLsb;
-				else
-					pocMsb = prevMsb;
-				poc = pocMsb + pocLsb;
-			} else if (sps.pocType == 2) {
-				// §8.2.1.3 : POC = 2*(FrameNumOffset + frame_num), -1 si l'image n'est pas une
-				// reference. x264 choisit ce type en BASELINE (sans B, ordre decodage == affichage).
-				// FrameNumOffset absorbe le rebouclage de frame_num ; on le transporte dans pocMsb.
-				const int32 maxFrameNum = 1 << sps.log2MaxFrameNum;
-				int32 frameNumOffset = 0;
-				if (nalType != 5 && numRefs > 0 && refs && refs[0])
-					frameNumOffset = (refs[0]->frameNum > frameNum) ? refs[0]->pocMsb + maxFrameNum
-																   : refs[0]->pocMsb;
-				pocMsb = frameNumOffset; // ce que l'image SUIVANTE devra reprendre
+				nalType = nalP[0] & 0x1F;
+				firstMb = (int32)br.UE();
+				sliceType = (int32)br.UE();
+				st = sliceType % 5;
+				isI = (st == 2);
+				isP = (st == 0);
+				isB = (st == 1);
+				isInter = isP || isB; // slices a compensation de mouvement (listes de refs)
+				if (!isI && !isInter) // seules I / P / B gerees (firstMb : verifie par l'appelant)
+					return false;
+				if (isInter && numRefs <= 0) // P/B sans reference
+					return false;
+				// ⚠️ Les B ne sont decodees qu'en CABAC (les B CAVLC tomberaient dans le chemin P de la
+				// branche `else if (isI) ... else <P>` et sortiraient des pixels FAUX au lieu d'un echec).
+				if (isB && pps.entropyCodingMode != 1)
+					return false;
+				br.UE();									 // pps_id
+				frameNum = (int32)br.U(sps.log2MaxFrameNum); // frame_num
+				if (nalType == 5)
+					br.UE(); // idr_pic_id
+				// ── POC (§8.2.1.1, pic_order_cnt_type 0) ─────────────────────────────────
+				// L'etat requis (prevPicOrderCntMsb/Lsb) est celui de l'IMAGE DE REFERENCE PRECEDENTE en
+				// ordre de decodage — c'est exactement refs[0] (le DPB est trie plus recent d'abord), donc
+				// la derivation reste SANS ETAT tant que l'appelant n'insere que les references dans le DPB.
 				pocLsb = 0;
-				poc = 2 * (frameNumOffset + frameNum) - ((nalRefIdc != 0) ? 0 : 1);
-			} else if (sps.pocType == 1) {
-				if (!sps.deltaPocAlwaysZero) {
-					br.SE();
-					br.SE();
-				}
-				// ⚠️ Type 1 NON derive : il exige les champs de cycle du SPS (offset_for_ref_frame[]…)
-				// que l'on ne parse pas. Approximation valable tant que decodage == affichage (pas de B).
-				// Aucun encodeur courant ne l'emet (x264 : type 0 avec B, type 2 en baseline).
-				poc = 2 * frameNum;
 				pocMsb = 0;
-				pocLsb = 0;
-			}
-			if (pps.redundantPicCntPresent)
-				br.UE();
-			// ref_pic_list_modification (§7.3.3.1) : operations de reordonnancement de RefPicList0.
-			// x264 s'en sert en profil Main avec weightp=2 (le DEFAUT) pour placer une copie ponderee
-			// d'une reference dans la liste -> sans l'appliquer on compenserait la MAUVAISE image.
-			// (struct ListMod : déclarée plus haut, avant readHeader.)
-			listMods.Clear();
-			hasLongTerm = false;
-			// direct_spatial_mv_pred_flag (B uniquement) : 1 = Direct SPATIAL (le defaut x264), 0 = temporel.
-			directSpatial = 1;
-			if (isB) {
-				directSpatial = (int32)br.U1();
-				// Le Direct SPATIAL seul est implemente (defaut x264) ; le temporel exigerait la mise
-				// a l'echelle des MV de la co-localisee par les distances POC.
-				if (!directSpatial)
-					return false;
-			}
-			listMods1.Clear();								   // reordonnancement de RefPicList1 (B)
-			numRefActive = pps.numRefIdxL0DefaultActive;  // num_ref_idx_l0_active effectif
-			numRefActive1 = pps.numRefIdxL1DefaultActive; // num_ref_idx_l1_active effectif (B)
-			if (isInter) {
-				if (br.U1()) {							 // num_ref_idx_active_override_flag
-					numRefActive = (int32)br.UE() + 1;	 // num_ref_idx_l0_active_minus1 + 1
+				poc = 0;
+				if (sps.pocType == 0) {
+					pocLsb = (int32)br.U(sps.log2MaxPocLsb); // pic_order_cnt_lsb
+					if (pps.bottomFieldPocPresent)
+						br.SE(); // delta_pic_order_cnt_bottom (frame coding : ignore)
+					const int32 maxPocLsb = 1 << sps.log2MaxPocLsb;
+					int32 prevMsb = 0, prevLsb = 0;
+					if (nalType != 5 && numRefs > 0 && refs && refs[0]) {
+						prevMsb = refs[0]->pocMsb;
+						prevLsb = refs[0]->pocLsb;
+					}
+					if (pocLsb < prevLsb && (prevLsb - pocLsb) >= (maxPocLsb / 2))
+						pocMsb = prevMsb + maxPocLsb;
+					else if (pocLsb > prevLsb && (pocLsb - prevLsb) > (maxPocLsb / 2))
+						pocMsb = prevMsb - maxPocLsb;
+					else
+						pocMsb = prevMsb;
+					poc = pocMsb + pocLsb;
+				} else if (sps.pocType == 2) {
+					// §8.2.1.3 : POC = 2*(FrameNumOffset + frame_num), -1 si l'image n'est pas une
+					// reference. x264 choisit ce type en BASELINE (sans B, ordre decodage == affichage).
+					// FrameNumOffset absorbe le rebouclage de frame_num ; on le transporte dans pocMsb.
+					const int32 maxFrameNum = 1 << sps.log2MaxFrameNum;
+					int32 frameNumOffset = 0;
+					if (nalType != 5 && numRefs > 0 && refs && refs[0])
+						frameNumOffset =
+							(refs[0]->frameNum > frameNum) ? refs[0]->pocMsb + maxFrameNum : refs[0]->pocMsb;
+					pocMsb = frameNumOffset; // ce que l'image SUIVANTE devra reprendre
+					pocLsb = 0;
+					poc = 2 * (frameNumOffset + frameNum) - ((nalRefIdc != 0) ? 0 : 1);
+				} else if (sps.pocType == 1) {
+					if (!sps.deltaPocAlwaysZero) {
+						br.SE();
+						br.SE();
+					}
+					// ⚠️ Type 1 NON derive : il exige les champs de cycle du SPS (offset_for_ref_frame[]…)
+					// que l'on ne parse pas. Approximation valable tant que decodage == affichage (pas de B).
+					// Aucun encodeur courant ne l'emet (x264 : type 0 avec B, type 2 en baseline).
+					poc = 2 * frameNum;
+					pocMsb = 0;
+					pocLsb = 0;
+				}
+				if (pps.redundantPicCntPresent)
+					br.UE();
+				// ref_pic_list_modification (§7.3.3.1) : operations de reordonnancement de RefPicList0.
+				// x264 s'en sert en profil Main avec weightp=2 (le DEFAUT) pour placer une copie ponderee
+				// d'une reference dans la liste -> sans l'appliquer on compenserait la MAUVAISE image.
+				// (struct ListMod : déclarée plus haut, avant readHeader.)
+				listMods.Clear();
+				hasLongTerm = false;
+				// direct_spatial_mv_pred_flag (B uniquement) : 1 = Direct SPATIAL (le defaut x264), 0 = temporel.
+				directSpatial = 1;
+				if (isB) {
+					directSpatial = (int32)br.U1();
+					// Le Direct SPATIAL seul est implemente (defaut x264) ; le temporel exigerait la mise
+					// a l'echelle des MV de la co-localisee par les distances POC.
+					if (!directSpatial)
+						return false;
+				}
+				listMods1.Clear();							  // reordonnancement de RefPicList1 (B)
+				numRefActive = pps.numRefIdxL0DefaultActive;  // num_ref_idx_l0_active effectif
+				numRefActive1 = pps.numRefIdxL1DefaultActive; // num_ref_idx_l1_active effectif (B)
+				if (isInter) {
+					if (br.U1()) {						   // num_ref_idx_active_override_flag
+						numRefActive = (int32)br.UE() + 1; // num_ref_idx_l0_active_minus1 + 1
+						if (isB)
+							numRefActive1 = (int32)br.UE() + 1; // num_ref_idx_l1_active_minus1 + 1
+					}
+					// ref_pic_list_modification_flag_l0 puis (B) _l1.
+					auto readMods = [&](NkVector<ListMod> &dst) {
+						if (!br.U1())
+							return;
+						uint32 idc;
+						do {
+							idc = br.UE();
+							if (idc == 0 || idc == 1) {
+								ListMod m;
+								m.idc = (int32)idc;
+								m.absDiffMinus1 = (int32)br.UE(); // abs_diff_pic_num_minus1
+								if (dst.Size() < 32)
+									dst.PushBack(m);
+							} else if (idc == 2) {
+								br.UE(); // long_term_pic_num : references long terme non gerees
+								hasLongTerm = true;
+							}
+						} while (idc != 3 && !br.Eof());
+					};
+					readMods(listMods);
 					if (isB)
-						numRefActive1 = (int32)br.UE() + 1; // num_ref_idx_l1_active_minus1 + 1
+						readMods(listMods1);
 				}
-				// ref_pic_list_modification_flag_l0 puis (B) _l1.
-				auto readMods = [&](NkVector<ListMod> &dst) {
-					if (!br.U1())
-						return;
-					uint32 idc;
-					do {
-						idc = br.UE();
-						if (idc == 0 || idc == 1) {
-							ListMod m;
-							m.idc = (int32)idc;
-							m.absDiffMinus1 = (int32)br.UE(); // abs_diff_pic_num_minus1
-							if (dst.Size() < 32)
-								dst.PushBack(m);
-						} else if (idc == 2) {
-							br.UE();		 // long_term_pic_num : references long terme non gerees
-							hasLongTerm = true;
-						}
-					} while (idc != 3 && !br.Eof());
-				};
-				readMods(listMods);
-				if (isB)
-					readMods(listMods1);
-			}
-			// pred_weight_table() (§7.3.3.2) : presente en P/SP si weighted_pred_flag=1, et en B si
-			// weighted_bipred_idc==1 (ponderation EXPLICITE ; l'idc==2 = IMPLICITE ne transmet aucune
-			// table, les poids se derivent des distances POC). x264 active weightp PAR DEFAUT en Main
-			// -> indispensable des qu'on sort du baseline, sinon tout le reste de l'en-tete est decale.
-			wpLumaDenom = 0;
-			wpChromaDenom = 0;
-			// (tables wpLumaW... : déclarées plus haut, avant readHeader ; [0] = liste L0, [1] = liste L1.)
-			useWeighted = (isP && pps.weightedPred != 0) || (isB && pps.weightedBipredIdc == 1);
-			useImplicit = (isB && pps.weightedBipredIdc == 2); // defaut x264 (weightb=1)
-			for (int32 l = 0; l < 2; ++l)
-				for (int32 i = 0; i < 16; ++i) {
-					wpLumaW[l][i] = 1;
-					wpLumaO[l][i] = 0;
-					wpChromaW[l][i][0] = wpChromaW[l][i][1] = 1;
-					wpChromaO[l][i][0] = wpChromaO[l][i][1] = 0;
-				}
-			if (useWeighted) {
-				wpLumaDenom = (int32)br.UE();	// luma_log2_weight_denom
-				wpChromaDenom = (int32)br.UE(); // chroma_log2_weight_denom (ChromaArrayType != 0)
-				if (wpLumaDenom > 7 || wpChromaDenom > 7)
-					return false;
-				const int32 nLists = isB ? 2 : 1;
-				for (int32 l = 0; l < nLists; ++l) {
-					const int32 act = (l == 0) ? numRefActive : numRefActive1;
-					const int32 nw = act > 16 ? 16 : act;
-					for (int32 i = 0; i < 16; ++i) { // defaut si le drapeau est absent : poids neutre
-						wpLumaW[l][i] = 1 << wpLumaDenom;
+				// pred_weight_table() (§7.3.3.2) : presente en P/SP si weighted_pred_flag=1, et en B si
+				// weighted_bipred_idc==1 (ponderation EXPLICITE ; l'idc==2 = IMPLICITE ne transmet aucune
+				// table, les poids se derivent des distances POC). x264 active weightp PAR DEFAUT en Main
+				// -> indispensable des qu'on sort du baseline, sinon tout le reste de l'en-tete est decale.
+				wpLumaDenom = 0;
+				wpChromaDenom = 0;
+				// (tables wpLumaW... : déclarées plus haut, avant readHeader ; [0] = liste L0, [1] = liste L1.)
+				useWeighted = (isP && pps.weightedPred != 0) || (isB && pps.weightedBipredIdc == 1);
+				useImplicit = (isB && pps.weightedBipredIdc == 2); // defaut x264 (weightb=1)
+				for (int32 l = 0; l < 2; ++l)
+					for (int32 i = 0; i < 16; ++i) {
+						wpLumaW[l][i] = 1;
 						wpLumaO[l][i] = 0;
-						wpChromaW[l][i][0] = wpChromaW[l][i][1] = 1 << wpChromaDenom;
+						wpChromaW[l][i][0] = wpChromaW[l][i][1] = 1;
 						wpChromaO[l][i][0] = wpChromaO[l][i][1] = 0;
 					}
-					for (int32 i = 0; i < nw; ++i) {
-						if (br.U1()) { // luma_weight_lX_flag
-							wpLumaW[l][i] = br.SE();
-							wpLumaO[l][i] = br.SE();
+				if (useWeighted) {
+					wpLumaDenom = (int32)br.UE();	// luma_log2_weight_denom
+					wpChromaDenom = (int32)br.UE(); // chroma_log2_weight_denom (ChromaArrayType != 0)
+					if (wpLumaDenom > 7 || wpChromaDenom > 7)
+						return false;
+					const int32 nLists = isB ? 2 : 1;
+					for (int32 l = 0; l < nLists; ++l) {
+						const int32 act = (l == 0) ? numRefActive : numRefActive1;
+						const int32 nw = act > 16 ? 16 : act;
+						for (int32 i = 0; i < 16; ++i) { // defaut si le drapeau est absent : poids neutre
+							wpLumaW[l][i] = 1 << wpLumaDenom;
+							wpLumaO[l][i] = 0;
+							wpChromaW[l][i][0] = wpChromaW[l][i][1] = 1 << wpChromaDenom;
+							wpChromaO[l][i][0] = wpChromaO[l][i][1] = 0;
 						}
-						if (br.U1()) { // chroma_weight_lX_flag
-							for (int32 j = 0; j < 2; ++j) {
-								wpChromaW[l][i][j] = br.SE();
-								wpChromaO[l][i][j] = br.SE();
+						for (int32 i = 0; i < nw; ++i) {
+							if (br.U1()) { // luma_weight_lX_flag
+								wpLumaW[l][i] = br.SE();
+								wpLumaO[l][i] = br.SE();
+							}
+							if (br.U1()) { // chroma_weight_lX_flag
+								for (int32 j = 0; j < 2; ++j) {
+									wpChromaW[l][i][j] = br.SE();
+									wpChromaO[l][i][j] = br.SE();
+								}
 							}
 						}
 					}
 				}
-			}
-			if (nalRefIdc != 0) {
-				if (nalType == 5) {
-					br.U1(); // no_output_of_prior_pics_flag
-					br.U1(); // long_term_reference_flag
-				} else if (br.U1()) { // adaptive_ref_pic_marking_mode_flag
-					uint32 op;
-					do {
-						op = br.UE();
-						if (op == 1 || op == 3)
-							br.UE();
-						if (op == 2)
-							br.UE();
-						if (op == 3 || op == 6)
-							br.UE();
-						if (op == 4)
-							br.UE();
-					} while (op != 0 && !br.Eof());
+				if (nalRefIdc != 0) {
+					if (nalType == 5) {
+						br.U1();		  // no_output_of_prior_pics_flag
+						br.U1();		  // long_term_reference_flag
+					} else if (br.U1()) { // adaptive_ref_pic_marking_mode_flag
+						uint32 op;
+						do {
+							op = br.UE();
+							if (op == 1 || op == 3)
+								br.UE();
+							if (op == 2)
+								br.UE();
+							if (op == 3 || op == 6)
+								br.UE();
+							if (op == 4)
+								br.UE();
+						} while (op != 0 && !br.Eof());
+					}
 				}
-			}
-			// cabac_init_idc : present SEULEMENT si CABAC et slice non-I. Selectionne la variante de table
-			// d'init des contextes. ⚠️ A lire meme si inutilise, sinon tout le reste de l'en-tete decale.
-			cabacInitIdc = 0;
-			if (pps.entropyCodingMode == 1 && !isI) {
-				cabacInitIdc = (int32)br.UE();
-				if (cabacInitIdc < 0 || cabacInitIdc > 2)
+				// cabac_init_idc : present SEULEMENT si CABAC et slice non-I. Selectionne la variante de table
+				// d'init des contextes. ⚠️ A lire meme si inutilise, sinon tout le reste de l'en-tete decale.
+				cabacInitIdc = 0;
+				if (pps.entropyCodingMode == 1 && !isI) {
+					cabacInitIdc = (int32)br.UE();
+					if (cabacInitIdc < 0 || cabacInitIdc > 2)
+						return false;
+				}
+				qp = pps.picInitQp + br.SE();
+				if (qp < 0 || qp > 51)
 					return false;
-			}
-			qp = pps.picInitQp + br.SE();
-			if (qp < 0 || qp > 51)
-				return false;
-			// deblocking_filter_control (présent dans ce PPS) : idc + offsets, AVANT les données MB.
-			disableDeblock = 0;
-			alphaOff = 0;
-			betaOff = 0;
-			if (pps.deblockingControlPresent) {
-				disableDeblock = (int32)br.UE(); // disable_deblocking_filter_idc
-				if (disableDeblock != 1) {
-					alphaOff = br.SE() * 2; // slice_alpha_c0_offset_div2 ×2
-					betaOff = br.SE() * 2;	// slice_beta_offset_div2 ×2
+				// deblocking_filter_control (présent dans ce PPS) : idc + offsets, AVANT les données MB.
+				disableDeblock = 0;
+				alphaOff = 0;
+				betaOff = 0;
+				if (pps.deblockingControlPresent) {
+					disableDeblock = (int32)br.UE(); // disable_deblocking_filter_idc
+					if (disableDeblock != 1) {
+						alphaOff = br.SE() * 2; // slice_alpha_c0_offset_div2 ×2
+						betaOff = br.SE() * 2;	// slice_beta_offset_div2 ×2
+					}
 				}
-			}
-			return true;
+				return true;
 			}; // fin de readHeader
 			if (!readHeader(idrN, idrS))
 				return false;
@@ -3671,7 +3803,7 @@ namespace nkentseu {
 			NkVector<int32> lumaNz, cnz0, cnz1, i4mode, mvx4G, mvy4G, ref4G, mvdx4G, mvdy4G;
 			NkVector<int32> mvx4G1, mvy4G1, ref4G1, mvdx4G1, mvdy4G1; // grilles de la liste L1 (B)
 			NkVector<int32> direct4G; // par 4x4 : 1 si bloc Direct (contexte ref_idx des B)
-			NkVector<uint8> shape16; // par MB : 1 si 16x16 ou intra (granularite du Direct spatial)
+			NkVector<uint8> shape16;  // par MB : 1 si 16x16 ou intra (granularite du Direct spatial)
 			NkVector<uint8> t8x8Grid; // par MB : 1 si transformée 8x8 (règle de déblocage High)
 			lumaNz.Resize(n4);
 			i4mode.Resize(n4);
@@ -3766,258 +3898,257 @@ namespace nkentseu {
 			c.L[1].mvdx4 = mvdx4G1.Data();
 			c.L[1].mvdy4 = mvdy4G1.Data();
 			c.direct4 = direct4G.Data();
-			// (10/12/2026, unkeny-film-2) Ce qui dépend de l'EN-TÊTE DE TRANCHE (QP, pondération, listes de
+			// (10/12/2026) Ce qui dépend de l'EN-TÊTE DE TRANCHE (QP, pondération, listes de
 			// références) est posé par prepareSlice, rappelée pour chaque tranche suivante : le code est
 			// celui d'avant, enveloppé tel quel.
 			auto prepareSlice = [&]() -> bool {
-			c.qp = qp;
-			c.weightedPred = useWeighted ? 1 : 0;
-			c.lumaLog2Denom = wpLumaDenom;
-			c.chromaLog2Denom = wpChromaDenom;
-			for (int32 l = 0; l < 2; ++l)
-				for (int32 i = 0; i < 16; ++i) {
-					c.L[l].lumaWeight[i] = wpLumaW[l][i];
-					c.L[l].lumaOffset[i] = wpLumaO[l][i];
-					for (int32 j = 0; j < 2; ++j) {
-						c.L[l].chromaWeight[i][j] = wpChromaW[l][i][j];
-						c.L[l].chromaOffset[i][j] = wpChromaO[l][i][j];
+				c.qp = qp;
+				c.weightedPred = useWeighted ? 1 : 0;
+				c.lumaLog2Denom = wpLumaDenom;
+				c.chromaLog2Denom = wpChromaDenom;
+				for (int32 l = 0; l < 2; ++l)
+					for (int32 i = 0; i < 16; ++i) {
+						c.L[l].lumaWeight[i] = wpLumaW[l][i];
+						c.L[l].lumaOffset[i] = wpLumaO[l][i];
+						for (int32 j = 0; j < 2; ++j) {
+							c.L[l].chromaWeight[i][j] = wpChromaW[l][i][j];
+							c.L[l].chromaOffset[i][j] = wpChromaO[l][i][j];
+						}
 					}
-				}
-			if (isInter) {
-				if (numRefs <= 0)
-					return false; // référence incompatible
-				if (hasLongTerm)
-					return false; // references long terme non gerees
-				const int32 nUse = numRefs > 16 ? 16 : numRefs;
-				for (int32 i = 0; i < nUse; ++i) {
-					const NkH264Frame *r = refs[i];
-					if (!r || r->lumaW != lumaW || r->lumaH != lumaH)
-						return false; // reference incompatible
-				}
-				const int32 maxPicNum = 1 << sps.log2MaxFrameNum;
-				const int32 kNoPic = -1000000;
-				int32 dpbPn[16]; // PicNum = FrameNumWrap (§8.2.4.1)
-				for (int32 i = 0; i < nUse; ++i)
-					dpbPn[i] = (refs[i]->frameNum > frameNum) ? refs[i]->frameNum - maxPicNum : refs[i]->frameNum;
-
-				// ── Ordre initial (§8.2.4.2) : indices dans refs[] ───────────────────
-				int32 init[2][16];
-				int32 nInit[2] = {0, 0};
-				if (isP) {
-					// §8.2.4.2.1 : PicNum decroissant = l'ordre du DPB (plus recente d'abord).
+				if (isInter) {
+					if (numRefs <= 0)
+						return false; // référence incompatible
+					if (hasLongTerm)
+						return false; // references long terme non gerees
+					const int32 nUse = numRefs > 16 ? 16 : numRefs;
+					for (int32 i = 0; i < nUse; ++i) {
+						const NkH264Frame *r = refs[i];
+						if (!r || r->lumaW != lumaW || r->lumaH != lumaH)
+							return false; // reference incompatible
+					}
+					const int32 maxPicNum = 1 << sps.log2MaxFrameNum;
+					const int32 kNoPic = -1000000;
+					int32 dpbPn[16]; // PicNum = FrameNumWrap (§8.2.4.1)
 					for (int32 i = 0; i < nUse; ++i)
-						init[0][nInit[0]++] = i;
-				} else {
-					// §8.2.4.2.3 : ce sont les POC qui ordonnent (pas les PicNum). L0 = images du
-					// PASSE par POC DECROISSANT puis du FUTUR par POC CROISSANT ; L1 = l'inverse.
-					int32 past[16], nPast = 0, futu[16], nFutu = 0;
-					for (int32 i = 0; i < nUse; ++i) {
-						if (refs[i]->poc < poc)
-							past[nPast++] = i;
-						else if (refs[i]->poc > poc)
-							futu[nFutu++] = i;
-					}
-					for (int32 a = 1; a < nPast; ++a) { // tri par insertion, POC decroissant
-						const int32 v = past[a];
-						int32 b = a - 1;
-						while (b >= 0 && refs[past[b]]->poc < refs[v]->poc) {
-							past[b + 1] = past[b];
-							--b;
-						}
-						past[b + 1] = v;
-					}
-					for (int32 a = 1; a < nFutu; ++a) { // tri par insertion, POC croissant
-						const int32 v = futu[a];
-						int32 b = a - 1;
-						while (b >= 0 && refs[futu[b]]->poc > refs[v]->poc) {
-							futu[b + 1] = futu[b];
-							--b;
-						}
-						futu[b + 1] = v;
-					}
-					for (int32 i = 0; i < nPast; ++i)
-						init[0][nInit[0]++] = past[i];
-					for (int32 i = 0; i < nFutu; ++i)
-						init[0][nInit[0]++] = futu[i];
-					for (int32 i = 0; i < nFutu; ++i)
-						init[1][nInit[1]++] = futu[i];
-					for (int32 i = 0; i < nPast; ++i)
-						init[1][nInit[1]++] = past[i];
-					// §8.2.4.2.3 : si les deux listes sont IDENTIQUES et de longueur > 1, echanger
-					// les deux premieres entrees de L1 (sans quoi L0 et L1 prediraient a l'identique).
-					if (nInit[0] == nInit[1] && nInit[1] > 1) {
-						bool same = true;
-						for (int32 i = 0; i < nInit[0]; ++i)
-							if (init[0][i] != init[1][i]) {
-								same = false;
-								break;
-							}
-						if (same) {
-							const int32 t = init[1][0];
-							init[1][0] = init[1][1];
-							init[1][1] = t;
-						}
-					}
-				}
+						dpbPn[i] = (refs[i]->frameNum > frameNum) ? refs[i]->frameNum - maxPicNum : refs[i]->frameNum;
 
-				// ── Reordonnancement (§8.2.4.3.1) + troncature, pour UNE liste ───────
-				// L'image est prise dans le DPB, inseree en refIdx apres decalage a droite, puis la
-				// compaction retire ses AUTRES copies a partir de refIdx (les entrees deja placees
-				// avant refIdx sont donc protegees : c'est ainsi qu'une meme image peut figurer
-				// DEUX FOIS dans la liste — exactement ce que fait x264 en weightp=2, via un
-				// abs_diff_pic_num == MaxPicNum qui reboucle sur la meme image).
-				auto buildList = [&](int32 li, const NkVector<ListMod> &mods, int32 nActive) -> bool {
-					// La liste de travail va jusqu'a l'indice nAct INCLUS (le §8.2.4.3.1 manipule
-					// num_ref_idx_active+1 entrees avant troncature).
-					const int32 nAct = (nActive < 1) ? 1 : (nActive > 16 ? 16 : nActive);
-					const uint8 *ly[18], *lcb[18], *lcr[18];
-					int32 lpn[18], lpoc[18];
-					for (int32 i = 0; i <= nAct + 1; ++i) {
-						if (i < nInit[li]) {
-							const NkH264Frame *r = refs[init[li][i]];
-							ly[i] = r->y.Data();
-							lcb[i] = r->cb.Data();
-							lcr[i] = r->cr.Data();
-							lpn[i] = dpbPn[init[li][i]];
-							lpoc[i] = r->poc;
-						} else {
-							ly[i] = lcb[i] = lcr[i] = nullptr;
-							lpn[i] = kNoPic;
-							lpoc[i] = 0;
-						}
-					}
-					int32 refIdx = 0, picNumPred = frameNum;
-					for (uint64 m = 0; m < mods.Size(); ++m) {
-						const int32 absDiff = mods[m].absDiffMinus1 + 1;
-						int32 noWrap;
-						if (mods[m].idc == 0) {
-							noWrap = picNumPred - absDiff;
-							if (noWrap < 0)
-								noWrap += maxPicNum;
-						} else {
-							noWrap = picNumPred + absDiff;
-							if (noWrap >= maxPicNum)
-								noWrap -= maxPicNum;
-						}
-						picNumPred = noWrap;
-						const int32 picNum = (noWrap > frameNum) ? noWrap - maxPicNum : noWrap;
-						int32 src = -1;
-						for (int32 j = 0; j < nUse; ++j)
-							if (dpbPn[j] == picNum) {
-								src = j;
-								break;
-							}
-						if (src < 0 || refIdx > nAct)
-							return false; // reference absente du DPB / flux invalide
-						const uint8 *sy = refs[src]->y.Data();
-						const uint8 *scb = refs[src]->cb.Data();
-						const uint8 *scr = refs[src]->cr.Data();
-						for (int32 cIdx = nAct; cIdx > refIdx; --cIdx) {
-							ly[cIdx] = ly[cIdx - 1];
-							lcb[cIdx] = lcb[cIdx - 1];
-							lcr[cIdx] = lcr[cIdx - 1];
-							lpn[cIdx] = lpn[cIdx - 1];
-							lpoc[cIdx] = lpoc[cIdx - 1];
-						}
-						ly[refIdx] = sy;
-						lcb[refIdx] = scb;
-						lcr[refIdx] = scr;
-						lpn[refIdx] = picNum;
-						lpoc[refIdx] = refs[src]->poc;
-						++refIdx;
-						int32 nIdx = refIdx;
-						for (int32 cIdx = refIdx; cIdx <= nAct; ++cIdx) {
-							if (lpn[cIdx] != picNum) {
-								ly[nIdx] = ly[cIdx];
-								lcb[nIdx] = lcb[cIdx];
-								lcr[nIdx] = lcr[cIdx];
-								lpn[nIdx] = lpn[cIdx];
-								lpoc[nIdx] = lpoc[cIdx];
-								++nIdx;
-							}
-						}
-					}
-					// Sans reordonnancement la liste initiale suffit : on garde alors ses entrees.
-					const int32 nFinal = mods.Size() > 0 ? nAct : (nAct < nInit[li] ? nAct : nInit[li]);
-					for (int32 i = 0; i < nFinal; ++i) {
-						if (!ly[i])
-							return false; // entree "aucune image de reference" : flux invalide
-						c.L[li].y[i] = ly[i];
-						c.L[li].cb[i] = lcb[i];
-						c.L[li].cr[i] = lcr[i];
-						c.L[li].poc[i] = lpoc[i];
-					}
-					c.L[li].numRefs = nFinal;
-					c.L[li].numRefActive = nFinal;
-					return nFinal > 0;
-				};
-				if (!buildList(0, listMods, numRefActive))
-					return false;
-				if (isB && !buildList(1, listMods1, numRefActive1))
-					return false;
-				// ── Image CO-LOCALISEE = RefPicList1[0] (§8.4.1.2) ───────────────────
-				// Le Direct spatial y teste si le bloc est immobile. On la retrouve par identite de
-				// plan (buildList ne garde que des pointeurs) ; il faut aussi son champ de mouvement,
-				// donc l'image DOIT l'avoir conserve (mvW correct).
-				if (isB) {
-					for (int32 i = 0; i < nUse; ++i) {
-						if (refs[i]->y.Data() != c.L[1].y[0])
-							continue;
-						if (refs[i]->mvW != c.nzW || refs[i]->mvL0Ref.Size() == 0)
-							break; // mouvement absent/incompatible -> pas de col_zero
-						c.colL0x = refs[i]->mvL0x.Data();
-						c.colL0y = refs[i]->mvL0y.Data();
-						c.colL0Ref = refs[i]->mvL0Ref.Data();
-						c.colL1x = refs[i]->mvL1x.Data();
-						c.colL1y = refs[i]->mvL1y.Data();
-						c.colL1Ref = refs[i]->mvL1Ref.Data();
-						if (refs[i]->mb16x16OrIntra.Size() == (uint64)(mbW * mbH))
-							c.col16x16OrIntra = refs[i]->mb16x16OrIntra.Data();
-						break;
-					}
-				}
-
-				// ── Poids IMPLICITES des B (§8.4.2.3.1, weighted_bipred_idc == 2) ────
-				// Aucune table n'est transmise : les poids se derivent des distances POC entre
-				// l'image courante et les deux references. denom = 5, offsets nuls.
-				c.biPredMode = useWeighted ? 1 : (useImplicit ? 2 : 0);
-				if (useImplicit) {
-					// Cas degenere : une seule ref de chaque cote, exactement symetriques autour de
-					// l'image courante -> poids 32/32 = simple moyenne, on n'active pas la ponderation.
-					if (c.L[0].numRefs == 1 && c.L[1].numRefs == 1 &&
-						c.L[0].poc[0] + c.L[1].poc[0] == 2 * poc) {
-						c.biPredMode = 0;
+					// ── Ordre initial (§8.2.4.2) : indices dans refs[] ───────────────────
+					int32 init[2][16];
+					int32 nInit[2] = {0, 0};
+					if (isP) {
+						// §8.2.4.2.1 : PicNum decroissant = l'ordre du DPB (plus recente d'abord).
+						for (int32 i = 0; i < nUse; ++i)
+							init[0][nInit[0]++] = i;
 					} else {
-						c.lumaLog2Denom = 5;
-						c.chromaLog2Denom = 5;
-						for (int32 r0 = 0; r0 < 16; ++r0)
-							for (int32 r1 = 0; r1 < 16; ++r1) {
-								int32 w = 32; // defaut : moyenne
-								if (r0 < c.L[0].numRefs && r1 < c.L[1].numRefs) {
-									const int32 poc0 = c.L[0].poc[r0], poc1 = c.L[1].poc[r1];
-									const int32 td = ClampI8(poc1 - poc0);
-									if (td != 0) {
-										const int32 tb = ClampI8(poc - poc0);
-										const int32 ad = td < 0 ? -td : td;
-										const int32 tx = (16384 + (ad >> 1)) / td;
-										const int32 dsf = (tb * tx + 32) >> 8;
-										if (dsf >= -64 && dsf <= 128)
-											w = 64 - dsf; // w0 ; w1 = 64 - w0 = dsf
-									}
-								}
-								c.implicitW0[r0][r1] = w;
+						// §8.2.4.2.3 : ce sont les POC qui ordonnent (pas les PicNum). L0 = images du
+						// PASSE par POC DECROISSANT puis du FUTUR par POC CROISSANT ; L1 = l'inverse.
+						int32 past[16], nPast = 0, futu[16], nFutu = 0;
+						for (int32 i = 0; i < nUse; ++i) {
+							if (refs[i]->poc < poc)
+								past[nPast++] = i;
+							else if (refs[i]->poc > poc)
+								futu[nFutu++] = i;
+						}
+						for (int32 a = 1; a < nPast; ++a) { // tri par insertion, POC decroissant
+							const int32 v = past[a];
+							int32 b = a - 1;
+							while (b >= 0 && refs[past[b]]->poc < refs[v]->poc) {
+								past[b + 1] = past[b];
+								--b;
 							}
+							past[b + 1] = v;
+						}
+						for (int32 a = 1; a < nFutu; ++a) { // tri par insertion, POC croissant
+							const int32 v = futu[a];
+							int32 b = a - 1;
+							while (b >= 0 && refs[futu[b]]->poc > refs[v]->poc) {
+								futu[b + 1] = futu[b];
+								--b;
+							}
+							futu[b + 1] = v;
+						}
+						for (int32 i = 0; i < nPast; ++i)
+							init[0][nInit[0]++] = past[i];
+						for (int32 i = 0; i < nFutu; ++i)
+							init[0][nInit[0]++] = futu[i];
+						for (int32 i = 0; i < nFutu; ++i)
+							init[1][nInit[1]++] = futu[i];
+						for (int32 i = 0; i < nPast; ++i)
+							init[1][nInit[1]++] = past[i];
+						// §8.2.4.2.3 : si les deux listes sont IDENTIQUES et de longueur > 1, echanger
+						// les deux premieres entrees de L1 (sans quoi L0 et L1 prediraient a l'identique).
+						if (nInit[0] == nInit[1] && nInit[1] > 1) {
+							bool same = true;
+							for (int32 i = 0; i < nInit[0]; ++i)
+								if (init[0][i] != init[1][i]) {
+									same = false;
+									break;
+								}
+							if (same) {
+								const int32 t = init[1][0];
+								init[1][0] = init[1][1];
+								init[1][1] = t;
+							}
+						}
+					}
+
+					// ── Reordonnancement (§8.2.4.3.1) + troncature, pour UNE liste ───────
+					// L'image est prise dans le DPB, inseree en refIdx apres decalage a droite, puis la
+					// compaction retire ses AUTRES copies a partir de refIdx (les entrees deja placees
+					// avant refIdx sont donc protegees : c'est ainsi qu'une meme image peut figurer
+					// DEUX FOIS dans la liste — exactement ce que fait x264 en weightp=2, via un
+					// abs_diff_pic_num == MaxPicNum qui reboucle sur la meme image).
+					auto buildList = [&](int32 li, const NkVector<ListMod> &mods, int32 nActive) -> bool {
+						// La liste de travail va jusqu'a l'indice nAct INCLUS (le §8.2.4.3.1 manipule
+						// num_ref_idx_active+1 entrees avant troncature).
+						const int32 nAct = (nActive < 1) ? 1 : (nActive > 16 ? 16 : nActive);
+						const uint8 *ly[18], *lcb[18], *lcr[18];
+						int32 lpn[18], lpoc[18];
+						for (int32 i = 0; i <= nAct + 1; ++i) {
+							if (i < nInit[li]) {
+								const NkH264Frame *r = refs[init[li][i]];
+								ly[i] = r->y.Data();
+								lcb[i] = r->cb.Data();
+								lcr[i] = r->cr.Data();
+								lpn[i] = dpbPn[init[li][i]];
+								lpoc[i] = r->poc;
+							} else {
+								ly[i] = lcb[i] = lcr[i] = nullptr;
+								lpn[i] = kNoPic;
+								lpoc[i] = 0;
+							}
+						}
+						int32 refIdx = 0, picNumPred = frameNum;
+						for (uint64 m = 0; m < mods.Size(); ++m) {
+							const int32 absDiff = mods[m].absDiffMinus1 + 1;
+							int32 noWrap;
+							if (mods[m].idc == 0) {
+								noWrap = picNumPred - absDiff;
+								if (noWrap < 0)
+									noWrap += maxPicNum;
+							} else {
+								noWrap = picNumPred + absDiff;
+								if (noWrap >= maxPicNum)
+									noWrap -= maxPicNum;
+							}
+							picNumPred = noWrap;
+							const int32 picNum = (noWrap > frameNum) ? noWrap - maxPicNum : noWrap;
+							int32 src = -1;
+							for (int32 j = 0; j < nUse; ++j)
+								if (dpbPn[j] == picNum) {
+									src = j;
+									break;
+								}
+							if (src < 0 || refIdx > nAct)
+								return false; // reference absente du DPB / flux invalide
+							const uint8 *sy = refs[src]->y.Data();
+							const uint8 *scb = refs[src]->cb.Data();
+							const uint8 *scr = refs[src]->cr.Data();
+							for (int32 cIdx = nAct; cIdx > refIdx; --cIdx) {
+								ly[cIdx] = ly[cIdx - 1];
+								lcb[cIdx] = lcb[cIdx - 1];
+								lcr[cIdx] = lcr[cIdx - 1];
+								lpn[cIdx] = lpn[cIdx - 1];
+								lpoc[cIdx] = lpoc[cIdx - 1];
+							}
+							ly[refIdx] = sy;
+							lcb[refIdx] = scb;
+							lcr[refIdx] = scr;
+							lpn[refIdx] = picNum;
+							lpoc[refIdx] = refs[src]->poc;
+							++refIdx;
+							int32 nIdx = refIdx;
+							for (int32 cIdx = refIdx; cIdx <= nAct; ++cIdx) {
+								if (lpn[cIdx] != picNum) {
+									ly[nIdx] = ly[cIdx];
+									lcb[nIdx] = lcb[cIdx];
+									lcr[nIdx] = lcr[cIdx];
+									lpn[nIdx] = lpn[cIdx];
+									lpoc[nIdx] = lpoc[cIdx];
+									++nIdx;
+								}
+							}
+						}
+						// Sans reordonnancement la liste initiale suffit : on garde alors ses entrees.
+						const int32 nFinal = mods.Size() > 0 ? nAct : (nAct < nInit[li] ? nAct : nInit[li]);
+						for (int32 i = 0; i < nFinal; ++i) {
+							if (!ly[i])
+								return false; // entree "aucune image de reference" : flux invalide
+							c.L[li].y[i] = ly[i];
+							c.L[li].cb[i] = lcb[i];
+							c.L[li].cr[i] = lcr[i];
+							c.L[li].poc[i] = lpoc[i];
+						}
+						c.L[li].numRefs = nFinal;
+						c.L[li].numRefActive = nFinal;
+						return nFinal > 0;
+					};
+					if (!buildList(0, listMods, numRefActive))
+						return false;
+					if (isB && !buildList(1, listMods1, numRefActive1))
+						return false;
+					// ── Image CO-LOCALISEE = RefPicList1[0] (§8.4.1.2) ───────────────────
+					// Le Direct spatial y teste si le bloc est immobile. On la retrouve par identite de
+					// plan (buildList ne garde que des pointeurs) ; il faut aussi son champ de mouvement,
+					// donc l'image DOIT l'avoir conserve (mvW correct).
+					if (isB) {
+						for (int32 i = 0; i < nUse; ++i) {
+							if (refs[i]->y.Data() != c.L[1].y[0])
+								continue;
+							if (refs[i]->mvW != c.nzW || refs[i]->mvL0Ref.Size() == 0)
+								break; // mouvement absent/incompatible -> pas de col_zero
+							c.colL0x = refs[i]->mvL0x.Data();
+							c.colL0y = refs[i]->mvL0y.Data();
+							c.colL0Ref = refs[i]->mvL0Ref.Data();
+							c.colL1x = refs[i]->mvL1x.Data();
+							c.colL1y = refs[i]->mvL1y.Data();
+							c.colL1Ref = refs[i]->mvL1Ref.Data();
+							if (refs[i]->mb16x16OrIntra.Size() == (uint64)(mbW * mbH))
+								c.col16x16OrIntra = refs[i]->mb16x16OrIntra.Data();
+							break;
+						}
+					}
+
+					// ── Poids IMPLICITES des B (§8.4.2.3.1, weighted_bipred_idc == 2) ────
+					// Aucune table n'est transmise : les poids se derivent des distances POC entre
+					// l'image courante et les deux references. denom = 5, offsets nuls.
+					c.biPredMode = useWeighted ? 1 : (useImplicit ? 2 : 0);
+					if (useImplicit) {
+						// Cas degenere : une seule ref de chaque cote, exactement symetriques autour de
+						// l'image courante -> poids 32/32 = simple moyenne, on n'active pas la ponderation.
+						if (c.L[0].numRefs == 1 && c.L[1].numRefs == 1 && c.L[0].poc[0] + c.L[1].poc[0] == 2 * poc) {
+							c.biPredMode = 0;
+						} else {
+							c.lumaLog2Denom = 5;
+							c.chromaLog2Denom = 5;
+							for (int32 r0 = 0; r0 < 16; ++r0)
+								for (int32 r1 = 0; r1 < 16; ++r1) {
+									int32 w = 32; // defaut : moyenne
+									if (r0 < c.L[0].numRefs && r1 < c.L[1].numRefs) {
+										const int32 poc0 = c.L[0].poc[r0], poc1 = c.L[1].poc[r1];
+										const int32 td = ClampI8(poc1 - poc0);
+										if (td != 0) {
+											const int32 tb = ClampI8(poc - poc0);
+											const int32 ad = td < 0 ? -td : td;
+											const int32 tx = (16384 + (ad >> 1)) / td;
+											const int32 dsf = (tb * tx + 32) >> 8;
+											if (dsf >= -64 && dsf <= 128)
+												w = 64 - dsf; // w0 ; w1 = 64 - w0 = dsf
+										}
+									}
+									c.implicitW0[r0][r1] = w;
+								}
+						}
 					}
 				}
-			}
-			return true;
+				return true;
 			}; // fin de prepareSlice
 			if (!prepareSlice())
 				return false;
 
 			NkVector<int32> mbQp;
 			mbQp.Resize((uint64)numMb);
-			// (10/12/2026, unkeny-film-2) Tranche de chaque MB (-1 : pas décodé) et, par tranche, les réglages
+			// (10/12/2026) Tranche de chaque MB (-1 : pas décodé) et, par tranche, les réglages
 			// du déblocage {idc, alphaOff, betaOff}. Le chemin CAVLC s'en sert (voisins, déblocage) ; le
 			// CABAC garde mbSlice nul (première tranche seule, comme avant).
 			NkVector<int32> mbSlice, sliceDb;
@@ -4138,7 +4269,7 @@ namespace nkentseu {
 						break;
 				}
 			} else {
-				// ── CAVLC : TOUTES les tranches de l'image (10/12/2026, unkeny-film-2) ─────────────────
+				// ── CAVLC : TOUTES les tranches de l'image (10/12/2026) ─────────────────
 				// Chaque tranche commence à SON first_mb_in_slice et s'arrête à la fin de ses données
 				// (more_rbsp_data, §7.3.4) ; avant, la première tranche était lue jusqu'à numMb et lisait
 				// des zéros au-delà de sa fin. Les MB jamais décodés gardent un QP sain pour le déblocage.
@@ -4164,65 +4295,65 @@ namespace nkentseu {
 					}
 					c.curSlice = (int32)t;
 					if (isI) {
-				for (int32 mbAddr = firstMb; mbAddr < numMb; ++mbAddr) {
-					const int32 mbX = mbAddr % mbW, mbY = mbAddr / mbW;
-					mbSlice[(uint64)mbAddr] = c.curSlice; // avant le décodage : ses propres blocs sont « là »
-					const uint32 mbType = br.UE();
-					if (mbType == 0) {
-						if (!DecodeMbI4x4(c, br, mbX, mbY))
-							return false;
-					} else if (mbType <= 24) {
-						if (!DecodeMbI16x16(c, br, mbX, mbY, (int32)mbType))
-							return false;
-					} else {
-						return false; // I_PCM
-					}
-					mbQp[(uint64)mbAddr] = c.qp;
-					if (!br.MoreRbspData()) // fin de la tranche
-						break;
-				}
-					} else { // P-slice : mb_skip_run + P_L0_16x16 / intra
-				int32 mbAddr = firstMb;
-				while (mbAddr < numMb) {
-					uint32 skipRun = br.UE();
-					for (uint32 s = 0; s < skipRun && mbAddr < numMb; ++s) {
-						mbSlice[(uint64)mbAddr] = c.curSlice;
-						DecodeMbSkip(c, mbAddr % mbW, mbAddr / mbW);
-						mbQp[(uint64)mbAddr] = c.qp;
-						++mbAddr;
-					}
-					if (mbAddr >= numMb)
-						break;
-					if (skipRun > 0 && !br.MoreRbspData()) // la tranche finit sur des P_Skip
-						break;
-					const int32 mbX = mbAddr % mbW, mbY = mbAddr / mbW;
-					mbSlice[(uint64)mbAddr] = c.curSlice;
-					const uint32 mbType = br.UE();
-					if (mbType <= 4) { // P_16x16(0)/16x8(1)/8x16(2)/8x8(3)/8x8ref0(4)
-						if (!DecodeMbInterP(c, br, mbX, mbY, (int32)mbType))
-							return false;
-					} else { // intra dans une P-slice : I mb_type = mbType-5
-						const int32 iType = (int32)mbType - 5;
-						if (iType == 0) {
-							if (!DecodeMbI4x4(c, br, mbX, mbY))
-								return false;
-						} else if (iType <= 24) {
-							if (!DecodeMbI16x16(c, br, mbX, mbY, iType))
-								return false;
-						} else {
-							return false; // I_PCM
+						for (int32 mbAddr = firstMb; mbAddr < numMb; ++mbAddr) {
+							const int32 mbX = mbAddr % mbW, mbY = mbAddr / mbW;
+							mbSlice[(uint64)mbAddr] = c.curSlice; // avant le décodage : ses propres blocs sont « là »
+							const uint32 mbType = br.UE();
+							if (mbType == 0) {
+								if (!DecodeMbI4x4(c, br, mbX, mbY))
+									return false;
+							} else if (mbType <= 24) {
+								if (!DecodeMbI16x16(c, br, mbX, mbY, (int32)mbType))
+									return false;
+							} else {
+								return false; // I_PCM
+							}
+							mbQp[(uint64)mbAddr] = c.qp;
+							if (!br.MoreRbspData()) // fin de la tranche
+								break;
 						}
-						// MB intra -> ref4 = -1 (voisin non disponible pour la prédiction de MV)
-						const int32 bx0 = mbX * 4, by0 = mbY * 4;
-						for (int32 by = by0; by < by0 + 4; ++by)
-							for (int32 bx = bx0; bx < bx0 + 4; ++bx)
-								c.L[0].ref4[by * c.nzW + bx] = -1;
-					}
-					mbQp[(uint64)mbAddr] = c.qp;
-					++mbAddr;
-					if (!br.MoreRbspData()) // fin de la tranche
-						break;
-				}
+					} else { // P-slice : mb_skip_run + P_L0_16x16 / intra
+						int32 mbAddr = firstMb;
+						while (mbAddr < numMb) {
+							uint32 skipRun = br.UE();
+							for (uint32 s = 0; s < skipRun && mbAddr < numMb; ++s) {
+								mbSlice[(uint64)mbAddr] = c.curSlice;
+								DecodeMbSkip(c, mbAddr % mbW, mbAddr / mbW);
+								mbQp[(uint64)mbAddr] = c.qp;
+								++mbAddr;
+							}
+							if (mbAddr >= numMb)
+								break;
+							if (skipRun > 0 && !br.MoreRbspData()) // la tranche finit sur des P_Skip
+								break;
+							const int32 mbX = mbAddr % mbW, mbY = mbAddr / mbW;
+							mbSlice[(uint64)mbAddr] = c.curSlice;
+							const uint32 mbType = br.UE();
+							if (mbType <= 4) { // P_16x16(0)/16x8(1)/8x16(2)/8x8(3)/8x8ref0(4)
+								if (!DecodeMbInterP(c, br, mbX, mbY, (int32)mbType))
+									return false;
+							} else { // intra dans une P-slice : I mb_type = mbType-5
+								const int32 iType = (int32)mbType - 5;
+								if (iType == 0) {
+									if (!DecodeMbI4x4(c, br, mbX, mbY))
+										return false;
+								} else if (iType <= 24) {
+									if (!DecodeMbI16x16(c, br, mbX, mbY, iType))
+										return false;
+								} else {
+									return false; // I_PCM
+								}
+								// MB intra -> ref4 = -1 (voisin non disponible pour la prédiction de MV)
+								const int32 bx0 = mbX * 4, by0 = mbY * 4;
+								for (int32 by = by0; by < by0 + 4; ++by)
+									for (int32 bx = bx0; bx < bx0 + 4; ++bx)
+										c.L[0].ref4[by * c.nzW + bx] = -1;
+							}
+							mbQp[(uint64)mbAddr] = c.qp;
+							++mbAddr;
+							if (!br.MoreRbspData()) // fin de la tranche
+								break;
+						}
 					}
 				}
 			}

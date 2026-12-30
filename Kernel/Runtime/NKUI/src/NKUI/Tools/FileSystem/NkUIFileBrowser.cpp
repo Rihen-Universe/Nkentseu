@@ -1,5 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /*
- * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+ * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * NkUIFileBrowser_v3.cpp
  * FileBrowser v3 + ContentBrowser — implémentation complète.
  */
@@ -196,7 +199,8 @@ namespace nkentseu {
 				struct stat st{};
 				if (::stat(path, &st) != 0)
 					return false;
-				out->type = S_ISDIR(st.st_mode) ? NkUIFileType::NK_UIFileType_Directory : NkUIFileType::NK_UIFileType_File;
+				out->type =
+					S_ISDIR(st.st_mode) ? NkUIFileType::NK_UIFileType_Directory : NkUIFileType::NK_UIFileType_File;
 				out->size = static_cast<uint64>(st.st_size);
 				out->modifiedTime = static_cast<uint64>(st.st_mtime);
 				const char *sl = ::strrchr(path, '/');
@@ -1217,7 +1221,8 @@ namespace nkentseu {
 				{cfg.showFileSize ? "Taille" : "", cx + state.colNameW, szW, NkUIFBSortCol::NK_UIFBSortCol_Size},
 				{cfg.showModifiedDate ? "Modifi\xc3\xa9" : "", cx + state.colNameW + szW, dtW,
 				 NkUIFBSortCol::NK_UIFBSortCol_Date},
-				{cfg.showTypeCol ? "Type" : "", cx + state.colNameW + szW + dtW, tpW, NkUIFBSortCol::NK_UIFBSortCol_Type},
+				{cfg.showTypeCol ? "Type" : "", cx + state.colNameW + szW + dtW, tpW,
+				 NkUIFBSortCol::NK_UIFBSortCol_Type},
 			};
 			for (const auto &col : cols) {
 				if (!col.lbl || !col.lbl[0] || col.w < 4.f)
@@ -1443,7 +1448,8 @@ namespace nkentseu {
 			}
 
 			// DnD cible (dossier survolé)
-			if (state.dndActive && hovered && state.dndSourceIdx != idx && e.type == NkUIFileType::NK_UIFileType_Directory) {
+			if (state.dndActive && hovered && state.dndSourceIdx != idx &&
+				e.type == NkUIFileType::NK_UIFileType_Directory) {
 				dl.AddRect(row, ctx.theme.colors.accent, 2.f, 3.f);
 				if (!ctx.input.mouseDown[0]) {
 					const NkUIFileEntry &src = state.entries[state.dndSourceIdx];
@@ -1682,8 +1688,8 @@ namespace nkentseu {
 				cellW = r.w - kSBW;
 				cellH = cfg.rowHeight * 2.0f;
 			} else {
-				const float32 sz =
-					(cfg.viewMode == NkUIFBViewMode::NK_UIFBViewMode_Icons_Small) ? cfg.iconSmallSize : cfg.iconGridSize;
+				const float32 sz = (cfg.viewMode == NkUIFBViewMode::NK_UIFBViewMode_Icons_Small) ? cfg.iconSmallSize
+																								 : cfg.iconGridSize;
 				cellW = sz + 8.f;
 				cellH = sz + font.metrics.lineHeight + 10.f;
 			}
@@ -1915,7 +1921,7 @@ namespace nkentseu {
 					nkentseu::NkSnprintf(info, sizeof(info), "%s", e.name);
 			} else if (state.numSelected > 1)
 				nkentseu::NkSnprintf(info, sizeof(info), "%d \xc3\xa9l\xc3\xa9ments s\xc3\xa9lectionn\xc3\xa9s",
-						   state.numSelected);
+									 state.numSelected);
 			else
 				nkentseu::NkSnprintf(info, sizeof(info), "%d \xc3\xa9l\xc3\xa9ments", state.numEntries);
 
@@ -2012,9 +2018,9 @@ namespace nkentseu {
 				const NkRect btn = {r.x + r.w - bw - ph, by, bw, bh};
 				const bool hov = NkRectContains(btn, ctx.input.mousePos);
 				dl.AddRectFilled(btn, hov ? ctx.theme.colors.accentHover : ctx.theme.colors.accent, kBtnR);
-				const char *oklbl = (cfg.mode == NkUIFBMode::NK_UIFBMode_Save)		  ? "Enregistrer"
+				const char *oklbl = (cfg.mode == NkUIFBMode::NK_UIFBMode_Save)		   ? "Enregistrer"
 									: (cfg.mode == NkUIFBMode::NK_UIFBMode_Select_Dir) ? "S\xc3\xa9lectionner"
-																				  : "Ouvrir";
+																					   : "Ouvrir";
 				font.RenderText(dl,
 								{btn.x + (bw - font.MeasureWidth(oklbl)) * 0.5f,
 								 btn.y + (bh - font.metrics.lineHeight) * 0.5f + asc},
@@ -2108,8 +2114,9 @@ namespace nkentseu {
 								ctx.theme.colors.textOnAccent, bw, false);
 				if (hov && ctx.ConsumeMouseClick(0)) {
 					::strncpy(result.path, state.confirmDeletePath, 511);
-					result.event = state.confirmPermanentDelete ? NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Delete_Permanent
-																: NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Delete_Requested;
+					result.event = state.confirmPermanentDelete
+									   ? NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Delete_Permanent
+									   : NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Delete_Requested;
 					state.confirmDeletePending = false;
 				}
 			}

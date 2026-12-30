@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresProcedurales.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -51,33 +53,41 @@ namespace nkentseu {
 				const int32 i = (int32)x;
 				return (x < (float32)i) ? i - 1 : i;
 			}
+
 			inline float32 Frac(float32 x) {
 				return x - (float32)Floor(x);
 			}
+
 			inline int32 Mod(int32 a, int32 p) {
 				if (sNonPeriodique)
 					return a; // la mutation : pas de repli
 				const int32 r = a % p;
 				return r < 0 ? r + p : r;
 			}
+
 			inline float32 Bound(float32 x, float32 a, float32 b) {
 				return x < a ? a : (x > b ? b : x);
 			}
+
 			inline float32 Lisse(float32 t) {
 				return t * t * t * (t * (t * 6.f - 15.f) + 10.f);
 			}
+
 			inline float32 Marche(float32 a, float32 b, float32 x) {
 				const float32 t = Bound((x - a) / (b - a), 0.f, 1.f);
 				return t * t * (3.f - 2.f * t);
 			}
+
 			inline float32 Blend(float32 a, float32 b, float32 t) {
 				return a + (b - a) * t;
 			}
+
 			inline uint32 Hache(int32 x, int32 y, uint32 seed) {
 				uint32 h = (uint32)x * 374761393u + (uint32)y * 668265263u + seed * 2246822519u;
 				h = (h ^ (h >> 13)) * 1274126177u;
 				return h ^ (h >> 16);
 			}
+
 			inline float32 Alea(int32 x, int32 y, uint32 g) {
 				return (float32)(Hache(x, y, g) & 0xFFFFFFu) / 16777216.f;
 			}
@@ -110,6 +120,7 @@ namespace nkentseu {
 					float32 f1, f2;
 					int32 idX, idY;
 			};
+
 			Cell Worley(float32 u, float32 v, int32 px, int32 py, uint32 g) {
 				const float32 x = u * (float32)px, y = v * (float32)py;
 				const int32 cx = Floor(x), cy = Floor(y);
@@ -166,7 +177,8 @@ namespace nkentseu {
 					case NK_MaterialClass_Concrete: {
 						const float32 n = Fbm(u, v, 16, 16, 4, 41u), big = Fbm(u, v, 3, 3, 4, 43u);
 						const Cell c = Worley(u, v, 24, 24, 47u);
-						const float32 pore = (Alea(c.idX, c.idY, 53u) < 0.5f) ? (1.f - Marche(0.06f, 0.16f, c.f1)) : 0.f;
+						const float32 pore =
+							(Alea(c.idX, c.idY, 53u) < 0.5f) ? (1.f - Marche(0.06f, 0.16f, c.f1)) : 0.f;
 						const float32 a = 0.82f + 0.36f * (big - 0.5f) + 0.12f * (n - 0.5f) - 0.25f * pore;
 						Grey(p, a, 1.f, 0.98f, 0.95f);
 						p.h = 0.5f * n + 0.5f - 0.6f * pore;
@@ -195,7 +207,7 @@ namespace nkentseu {
 					}
 					case NK_MaterialClass_Wood: {
 						// Le FIL suit v (vertical sur un mur, grace a la projection du chargeur).
-						const float32 ul = u * 5.f;	 // cinq lames de 20 cm par tuile de 1 m
+						const float32 ul = u * 5.f; // cinq lames de 20 cm par tuile de 1 m
 						const int32 lame = Floor(ul);
 						const float32 pu = ul - (float32)lame;
 						// (10/11) le decalage des abouts reste loin du bord de la tuile (5 % a 95 %) : un about
@@ -311,15 +323,20 @@ namespace nkentseu {
 						// les flammes : l'epaisseur d'un fil varie lentement le long de lui
 						const float32 flC = 0.75f + 0.5f * Value((float32)Mod(ix, N) / (float32)N, v, N, 6, 191u);
 						const float32 flT = 0.75f + 0.5f * Value(u, (float32)Mod(iy, N) / (float32)N, 6, N, 193u);
-						const float32 sC = math::NkSin(3.14159265f * Bound(0.5f + (fx - 0.5f) / Bound(flC, 0.5f, 1.2f), 0.f, 1.f));
-						const float32 sT = math::NkSin(3.14159265f * Bound(0.5f + (fy - 0.5f) / Bound(flT, 0.5f, 1.2f), 0.f, 1.f));
+						const float32 sC =
+							math::NkSin(3.14159265f * Bound(0.5f + (fx - 0.5f) / Bound(flC, 0.5f, 1.2f), 0.f, 1.f));
+						const float32 sT =
+							math::NkSin(3.14159265f * Bound(0.5f + (fy - 0.5f) / Bound(flT, 0.5f, 1.2f), 0.f, 1.f));
 						// l'ondulation : le fil du dessus bombe au milieu du croisement
 						const float32 bombe = math::NkSin(3.14159265f * (chainAbove ? fy : fx));
-						const float32 hC = math::NkSqrt(Bound(sC, 0.f, 1.f)) * (chainAbove ? 0.7f + 0.3f * bombe : 0.45f);
-						const float32 hT = math::NkSqrt(Bound(sT, 0.f, 1.f)) * (chainAbove ? 0.45f : 0.7f + 0.3f * bombe);
+						const float32 hC =
+							math::NkSqrt(Bound(sC, 0.f, 1.f)) * (chainAbove ? 0.7f + 0.3f * bombe : 0.45f);
+						const float32 hT =
+							math::NkSqrt(Bound(sT, 0.f, 1.f)) * (chainAbove ? 0.45f : 0.7f + 0.3f * bombe);
 						const bool chain = hC >= hT;
 						const float32 h = chain ? hC : hT;
-						const float32 nuance = 0.92f + 0.12f * (chain ? Alea(Mod(ix, N), 0, 197u) : Alea(0, Mod(iy, N), 199u));
+						const float32 nuance =
+							0.92f + 0.12f * (chain ? Alea(Mod(ix, N), 0, 197u) : Alea(0, Mod(iy, N), 199u));
 						const float32 duvet = Fbm(u, v, 256, 256, 2, 211u);
 						const float32 a = nuance * (0.80f + 0.20f * h) * (0.94f + 0.12f * (duvet - 0.5f));
 						Grey(p, a, 1.f, 1.f, 1.f);
@@ -358,12 +375,16 @@ namespace nkentseu {
 						const float32 uu = ((float32)paire + pu) / (float32)(nLes / 2);
 						const float32 onde = Fbm(uu, v, 3, 2, 3, 233u); // le fil ondule doucement
 						const float32 fil = 0.5f + 0.5f * math::NkSin(6.2831853f * (pu * 28.f + 3.f * onde));
-						const float32 cerne = 0.5f + 0.5f * math::NkSin(6.2831853f * (pu * 7.f + 1.5f * onde + 0.3f * Fbm(uu, v, 4, 8, 3, 239u)));
+						const float32 cerne =
+							0.5f + 0.5f * math::NkSin(6.2831853f *
+													  (pu * 7.f + 1.5f * onde + 0.3f * Fbm(uu, v, 4, 8, 3, 239u)));
 						const float32 pores = Value(uu, v, 900, 12, 241u);
 						const float32 nuance = 0.95f + 0.10f * Alea(paire, 0, 251u);
 						const float32 joint = 1.f - Marche(0.0f, 0.004f, pu) * Marche(1.0f, 0.996f, pu);
-						const float32 a = nuance * (0.86f - 0.10f * cerne * cerne - 0.05f * fil - 0.06f * Marche(0.75f, 0.95f, pores)) *
-										  (1.f - 0.12f * joint);
+						const float32 a =
+							nuance *
+							(0.86f - 0.10f * cerne * cerne - 0.05f * fil - 0.06f * Marche(0.75f, 0.95f, pores)) *
+							(1.f - 0.12f * joint);
 						Grey(p, a, 1.f, 0.97f, 0.93f);
 						p.h = 0.6f + 0.06f * fil - 0.08f * Marche(0.75f, 0.95f, pores) - 0.1f * joint;
 						p.rug = 0.42f + 0.10f * (fil - 0.5f) + 0.15f * Marche(0.75f, 0.95f, pores);
@@ -392,6 +413,7 @@ namespace nkentseu {
 				const float32 y = Bound(x, 0.f, 1.f) * 255.f + 0.5f;
 				return (uint8)(int32)y;
 			}
+
 			// Encodage sRGB (IEC 61966-2-1).
 			float32 ToSRGB(float32 c) {
 				if (c <= 0.0031308f)
@@ -526,8 +548,9 @@ namespace nkentseu {
 			NkVector<Point> pts;
 			pts.Resize((usize)(T * T));
 			int32 failures = 0;
-			NkPrintfOutput("[matieres] BANC%s : %d classes, cartes %dx%d\n", mutation ? " (MUTATION : bruit non periodique)" : "",
-						   (int)NK_MaterialClass_Count, (int)T, (int)T);
+			NkPrintfOutput("[matieres] BANC%s : %d classes, cartes %dx%d\n",
+						   mutation ? " (MUTATION : bruit non periodique)" : "", (int)NK_MaterialClass_Count, (int)T,
+						   (int)T);
 			for (int32 c = 0; c < NK_MaterialClass_Count; ++c) {
 				const NkProcMaterialParams &M = NkMatiereDe(c);
 				if (!M.cartes)
@@ -583,7 +606,8 @@ namespace nkentseu {
 				const bool ok = couture && relief && moy;
 				if (!ok)
 					++failures;
-				NkPrintfOutput("[matieres]   %-10s couture u %.2f v %.2f | lum moy %.3f ecart %.3f | hauteur ecart %.3f : %s%s%s%s\n",
+				NkPrintfOutput("[matieres]   %-10s couture u %.2f v %.2f | lum moy %.3f ecart %.3f | hauteur ecart "
+							   "%.3f : %s%s%s%s\n",
 							   M.name, rU, rV, m, sd, sdh, ok ? "VERT" : "ROUGE", couture ? "" : " (couture)",
 							   relief ? "" : " (plat)", moy ? "" : " (moyenne)");
 			}

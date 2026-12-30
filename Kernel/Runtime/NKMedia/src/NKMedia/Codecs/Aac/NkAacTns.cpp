@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Aac/NkAacTns.cpp — Temporal Noise Shaping (ISO 14496-3 §4.6.9).
 // =============================================================================
@@ -31,12 +33,13 @@ namespace nkentseu {
 				 -0.5264321629f, -0.3612416662f, -0.1837495178f}};
 
 			// Bande max où le TNS s'applique (tns_sbf_max, Main/LC ; [long, court]).
-			const uint8 kTnsMaxBands[12][2] = {{31, 9},  {31, 9},	{34, 10}, {40, 14}, {42, 14}, {51, 14},
+			const uint8 kTnsMaxBands[12][2] = {{31, 9},	 {31, 9},  {34, 10}, {40, 14}, {42, 14}, {51, 14},
 											   {46, 14}, {46, 14}, {42, 14}, {42, 14}, {42, 14}, {39, 14}};
 
 			int32 IMin(int32 a, int32 b) {
 				return a < b ? a : b;
 			}
+
 			int32 IMax(int32 a, int32 b) {
 				return a > b ? a : b;
 			}

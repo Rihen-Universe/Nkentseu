@@ -1,4 +1,11 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMATERIALBINDINGS_H__
+#define __NKENTSEU_NKRENDERER_NKMATERIALBINDINGS_H__
+
 /**
  * @file NkMaterialBindings.h
  * @brief Les numéros de liaison du jeu de descripteurs des matériaux (set 2), écrits en un seul endroit.
@@ -8,7 +15,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkMaterialBindings.h
 // @Brief   Les numeros de binding du SET MATERIAU (set 2), en un seul endroit.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // POURQUOI CE FICHIER EXISTE — un defaut MESURE le 2026-08-22
@@ -61,7 +68,7 @@ namespace nkentseu {
 			NK_MATBIND_UBO = 8,
 			// Carte de masque des couches (LayeredV1). Quatre canaux = quatre
 			// masques dans une seule texture.
-			// (15/12/2026, rendu-tr-socle-7) 25 et plus 9 : sous DX11 le registre d'une texture est son binding QUEL
+			// (15/12/2026) 25 et plus 9 : sous DX11 le registre d'une texture est son binding QUEL
 			// QUE SOIT LE SET (voir NK_MATBIND_DETAIL juste dessous). Le binding 9 du set GLOBAL porte le prefiltre de
 			// l'IBL (TextureCube t9, NkRender3D.cpp, BindTextureSampler(gs, 9, ...)) ; chaque instance ecrivait son
 			// masque 2D sur le binding 9 de SON set, lie APRES le set global : t9 devenait une Texture2D, et le
@@ -165,3 +172,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMATERIALBINDINGS_H__

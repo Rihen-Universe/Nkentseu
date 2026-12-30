@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkXrOpenXRBackend.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -29,8 +30,9 @@
 // Crochets d'environnement :
 //   NK_XR_OPENXR_LOADER=<chemin>   bibliothèque loader à charger en priorité
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -45,8 +47,8 @@ namespace nkentseu {
 
 		/**
 		 * @class NkXrOpenXRBackend
-		 * @brief Le backend des VRAIS casques, par le protocole OpenXR (Quest, Pico, runtimes PC), chargé dynamiquement.
-		 *   Aucun type OpenXR n'est exposé : l'état vit dans une structure opaque du .cpp.
+		 * @brief Le backend des VRAIS casques, par le protocole OpenXR (Quest, Pico, runtimes PC), chargé
+		 * dynamiquement. Aucun type OpenXR n'est exposé : l'état vit dans une structure opaque du .cpp.
 		 * @note Le détail : Docs/reference/fr/NKXR/NkXrOpenXRBackend.md
 		 * @ingroup NKXR
 		 */
@@ -80,9 +82,9 @@ namespace nkentseu {
 				bool CreateHmdSwapchains(uint32 width, uint32 height) override;
 
 				/** @brief Version OpenXR de NkIXrBackend::SubmitEyes (le contrat y est décrit). */
-				bool SubmitEyes(const NkXrView views[NK_XR_EYE_COUNT], uint64 nativeImageLeft,
-								uint64 nativeImageRight, uint32 width, uint32 height, uint64 depthLeft,
-								uint64 depthRight, float32 nearZ, float32 farZ) override;
+				bool SubmitEyes(const NkXrView views[NK_XR_EYE_COUNT], uint64 nativeImageLeft, uint64 nativeImageRight,
+								uint32 width, uint32 height, uint64 depthLeft, uint64 depthRight, float32 nearZ,
+								float32 farZ) override;
 
 				/** @brief Version OpenXR de NkIXrBackend::GetSystemInfo (le contrat y est décrit). */
 				NkXrSystemInfo GetSystemInfo() const override;
@@ -112,7 +114,8 @@ namespace nkentseu {
 				bool EndFrame(const NkXrFrameEndInfo &info) override;
 
 				/** @brief Version OpenXR de NkIXrBackend::LocateViews (le contrat y est décrit). */
-				bool LocateViews(NkXrSpaceType space, NkXrTime displayTime, NkXrView outViews[NK_XR_EYE_COUNT]) override;
+				bool LocateViews(NkXrSpaceType space, NkXrTime displayTime,
+								 NkXrView outViews[NK_XR_EYE_COUNT]) override;
 
 				/** @brief Version OpenXR de NkIXrBackend::LocateSpace (le contrat y est décrit). */
 				bool LocateSpace(NkXrSpaceType space, NkXrSpaceType base, NkXrTime time, NkXrPose &outPose) override;
@@ -154,7 +157,8 @@ namespace nkentseu {
 				bool GetActionStateVec2(NkXrActionHandle handle, NkXrActionStateVec2 &outState) override;
 
 				/** @brief Version OpenXR de NkIXrBackend::LocateActionPose (le contrat y est décrit). */
-				bool LocateActionPose(NkXrActionHandle handle, NkXrSpaceType space, NkXrTime time, NkXrPose &outPose) override;
+				bool LocateActionPose(NkXrActionHandle handle, NkXrSpaceType space, NkXrTime time,
+									  NkXrPose &outPose) override;
 
 			private:
 				// Tout l'état OpenXR (handles, pointeurs de fonctions) vit dans

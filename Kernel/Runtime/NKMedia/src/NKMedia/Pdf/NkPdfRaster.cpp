@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // NkPdfRaster.cpp — rasterisation de traces, anti-aliasee (voir NkPdfRaster.h).
 //
@@ -8,9 +10,17 @@ namespace nkentseu {
 	namespace media {
 		namespace pdf {
 
-			static inline double Abs(double v) { return v < 0 ? -v : v; }
-			static inline double Min2(double a, double b) { return a < b ? a : b; }
-			static inline double Max2(double a, double b) { return a > b ? a : b; }
+			static inline double Abs(double v) {
+				return v < 0 ? -v : v;
+			}
+
+			static inline double Min2(double a, double b) {
+				return a < b ? a : b;
+			}
+
+			static inline double Max2(double a, double b) {
+				return a > b ? a : b;
+			}
 
 			// ============================================================
 			// Construction du trace
@@ -181,7 +191,9 @@ namespace nkentseu {
 				}
 			}
 
-			void NkPdfCanvas::ClearClip() { mClip.Clear(); }
+			void NkPdfCanvas::ClearClip() {
+				mClip.Clear();
+			}
 
 			void NkPdfCanvas::PushClipState() {
 				// Aucune copie ici : c'est tout l'interet. On note simplement qu'un
@@ -218,13 +230,17 @@ namespace nkentseu {
 			// elle, chaque sous-ligne reparcourait toutes les aretes de la page.
 			static constexpr int32 kSub = 16; // sous-lignes par pixel
 
-			void NkPdfCanvas::Rasterize(const NkPdfPath &path, bool evenOdd, NkVector<uint8> &cov,
-										int32 *obx0, int32 *oby0, int32 *obx1, int32 *oby1) const {
+			void NkPdfCanvas::Rasterize(const NkPdfPath &path, bool evenOdd, NkVector<uint8> &cov, int32 *obx0,
+										int32 *oby0, int32 *obx1, int32 *oby1) const {
 				// Boite vide par defaut : l'appelant ne parcourt alors rien.
-				if (obx0) *obx0 = 0;
-				if (oby0) *oby0 = 0;
-				if (obx1) *obx1 = 0;
-				if (oby1) *oby1 = 0;
+				if (obx0)
+					*obx0 = 0;
+				if (oby0)
+					*oby0 = 0;
+				if (obx1)
+					*obx1 = 0;
+				if (oby1)
+					*oby1 = 0;
 				if (cov.Size() != static_cast<usize>(mW) * static_cast<usize>(mH))
 					cov.Resize(static_cast<usize>(mW) * static_cast<usize>(mH));
 				if (path.Empty() || mW <= 0 || mH <= 0)
@@ -236,10 +252,14 @@ namespace nkentseu {
 					return;
 				int32 cx0 = static_cast<int32>(px0) - 1, cy0 = static_cast<int32>(py0) - 1;
 				int32 cx1 = static_cast<int32>(px1) + 2, cy1 = static_cast<int32>(py1) + 2;
-				if (cx0 < 0) cx0 = 0;
-				if (cy0 < 0) cy0 = 0;
-				if (cx1 > mW) cx1 = mW;
-				if (cy1 > mH) cy1 = mH;
+				if (cx0 < 0)
+					cx0 = 0;
+				if (cy0 < 0)
+					cy0 = 0;
+				if (cx1 > mW)
+					cx1 = mW;
+				if (cy1 > mH)
+					cy1 = mH;
 				if (cx0 >= cx1 || cy0 >= cy1)
 					return;
 				for (int32 y = cy0; y < cy1; ++y) {
@@ -247,10 +267,14 @@ namespace nkentseu {
 					for (int32 x = cx0; x < cx1; ++x)
 						row[x] = 0;
 				}
-				if (obx0) *obx0 = cx0;
-				if (oby0) *oby0 = cy0;
-				if (obx1) *obx1 = cx1;
-				if (oby1) *oby1 = cy1;
+				if (obx0)
+					*obx0 = cx0;
+				if (oby0)
+					*oby0 = cy0;
+				if (obx1)
+					*obx1 = cx1;
+				if (oby1)
+					*oby1 = cy1;
 
 				const NkVector<NkPdfPt> &pts = path.Points();
 				const NkVector<int32> &starts = path.Starts();
@@ -260,6 +284,7 @@ namespace nkentseu {
 						double x0, y0, x1, y1;
 						int32 dir;
 				};
+
 				NkVector<Edge> edges;
 				for (usize s = 0; s < starts.Size(); ++s) {
 					const int32 beg = starts[s];
@@ -326,13 +351,13 @@ namespace nkentseu {
 					}
 					order[j] = k;
 				}
-				usize nextEdge = 0;	   // prochaine arete a activer, dans `order`
+				usize nextEdge = 0;		// prochaine arete a activer, dans `order`
 				NkVector<int32> active; // index d'aretes chevauchant la ligne courante
 
 				// Accumulateur de couverture d'une ligne, en 1/kSub de pixel.
 				NkVector<float32> acc;
 				acc.Resize(static_cast<usize>(cx1 - cx0));
-				NkVector<double> xs;   // abscisses des croisements
+				NkVector<double> xs;  // abscisses des croisements
 				NkVector<int32> dirs; // sens correspondant
 
 				const double subH = 1.0 / static_cast<double>(kSub);
@@ -350,8 +375,7 @@ namespace nkentseu {
 
 						// Active ce qui commence, retire ce qui est fini. `order` etant
 						// trie par y0 et `sy` croissant, un seul curseur suffit.
-						while (nextEdge < order.Size() &&
-							   edges[static_cast<usize>(order[nextEdge])].y0 <= sy) {
+						while (nextEdge < order.Size() && edges[static_cast<usize>(order[nextEdge])].y0 <= sy) {
 							active.PushBack(order[nextEdge]);
 							++nextEdge;
 						}
@@ -411,8 +435,7 @@ namespace nkentseu {
 							const int32 ib = static_cast<int32>(xb);
 							if (ia == ib) { // segment entierement dans un pixel
 								if (ia >= cx0 && ia < cx1)
-									acc[static_cast<usize>(ia - cx0)] +=
-										static_cast<float32>(xb - xa) * subW;
+									acc[static_cast<usize>(ia - cx0)] += static_cast<float32>(xb - xa) * subW;
 								continue;
 							}
 							// Pixel de gauche : fraction couverte a droite de xa.
@@ -453,34 +476,32 @@ namespace nkentseu {
 					return;
 				const bool clip = !mClip.Empty();
 				for (int32 yy = y0; yy < y1; ++yy)
-				for (int32 xx = x0; xx < x1; ++xx) {
-					const usize i = static_cast<usize>(yy) * static_cast<usize>(mW) +
-									static_cast<usize>(xx);
-					uint32 c = mScratch[i];
-					if (!c)
-						continue;
-					if (clip) {
-						c = (c * mClip[i]) / 255u; // intersection avec le decoupage
+					for (int32 xx = x0; xx < x1; ++xx) {
+						const usize i = static_cast<usize>(yy) * static_cast<usize>(mW) + static_cast<usize>(xx);
+						uint32 c = mScratch[i];
 						if (!c)
 							continue;
+						if (clip) {
+							c = (c * mClip[i]) / 255u; // intersection avec le decoupage
+							if (!c)
+								continue;
+						}
+						const uint32 alpha = (c * static_cast<uint32>(a)) / 255u;
+						if (!alpha)
+							continue;
+						uint8 *p = mPix.Data() + i * 4u;
+						// Melange « source over », en entiers : dst = src*a + dst*(1-a).
+						p[0] = static_cast<uint8>((r * alpha + p[0] * (255u - alpha)) / 255u);
+						p[1] = static_cast<uint8>((g * alpha + p[1] * (255u - alpha)) / 255u);
+						p[2] = static_cast<uint8>((b * alpha + p[2] * (255u - alpha)) / 255u);
+						const uint32 na = alpha + (p[3] * (255u - alpha)) / 255u;
+						p[3] = static_cast<uint8>(na > 255u ? 255u : na);
 					}
-					const uint32 alpha = (c * static_cast<uint32>(a)) / 255u;
-					if (!alpha)
-						continue;
-					uint8 *p = mPix.Data() + i * 4u;
-					// Melange « source over », en entiers : dst = src*a + dst*(1-a).
-					p[0] = static_cast<uint8>((r * alpha + p[0] * (255u - alpha)) / 255u);
-					p[1] = static_cast<uint8>((g * alpha + p[1] * (255u - alpha)) / 255u);
-					p[2] = static_cast<uint8>((b * alpha + p[2] * (255u - alpha)) / 255u);
-					const uint32 na = alpha + (p[3] * (255u - alpha)) / 255u;
-					p[3] = static_cast<uint8>(na > 255u ? 255u : na);
-				}
 			}
 
 			// Couverture COMPLETE (hors boite = 0). Le decoupage en a besoin : il
 			// doit valoir 0 partout ailleurs, pas conserver d'anciennes valeurs.
-			void NkPdfCanvas::ComputeCoverageRaw(const NkPdfPath &path, bool evenOdd,
-												 NkVector<uint8> &cov) const {
+			void NkPdfCanvas::ComputeCoverageRaw(const NkPdfPath &path, bool evenOdd, NkVector<uint8> &cov) const {
 				cov.Resize(static_cast<usize>(mW) * static_cast<usize>(mH));
 				for (usize i = 0; i < cov.Size(); ++i)
 					cov[i] = 0;
@@ -488,8 +509,7 @@ namespace nkentseu {
 				Rasterize(path, evenOdd, cov, &x0, &y0, &x1, &y1);
 			}
 
-			void NkPdfCanvas::ComputeCoverage(const NkPdfPath &path, bool evenOdd,
-											  NkVector<uint8> &cov) const {
+			void NkPdfCanvas::ComputeCoverage(const NkPdfPath &path, bool evenOdd, NkVector<uint8> &cov) const {
 				int32 x0 = 0, y0 = 0, x1 = 0, y1 = 0;
 				Rasterize(path, evenOdd, cov, &x0, &y0, &x1, &y1);
 				// Les pixels HORS boite conservent leur valeur precedente : ils ne sont
@@ -511,8 +531,7 @@ namespace nkentseu {
 			void NkPdfCanvas::BlendPixel(int32 x, int32 y, uint8 r, uint8 g, uint8 b, uint32 alpha) {
 				if (x < 0 || y < 0 || x >= mW || y >= mH || alpha == 0)
 					return;
-				uint8 *p = mPix.Data() + (static_cast<usize>(y) * static_cast<usize>(mW) +
-										  static_cast<usize>(x)) * 4u;
+				uint8 *p = mPix.Data() + (static_cast<usize>(y) * static_cast<usize>(mW) + static_cast<usize>(x)) * 4u;
 				if (alpha > 255u)
 					alpha = 255u;
 				p[0] = static_cast<uint8>((r * alpha + p[0] * (255u - alpha)) / 255u);
@@ -551,8 +570,7 @@ namespace nkentseu {
 			// NULLE. Cela evite d'ecrire un second moteur de rasterisation, au prix
 			// d'un rendu de jointure approximatif — suffisant pour de la lecture, et
 			// ameliorable plus tard sans toucher au reste.
-			void NkPdfCanvas::StrokePath(const NkPdfPath &path, double width, uint8 r, uint8 g, uint8 b,
-										 uint8 a) {
+			void NkPdfCanvas::StrokePath(const NkPdfPath &path, double width, uint8 r, uint8 g, uint8 b, uint8 a) {
 				if (!Valid() || a == 0 || path.Empty())
 					return;
 				// Une epaisseur nulle signifie « le trait le plus fin possible » en PDF,

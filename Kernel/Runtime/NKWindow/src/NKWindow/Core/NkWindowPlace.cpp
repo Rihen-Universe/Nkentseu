@@ -1,6 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
-// NkWindowPlace.cpp — voir NkWindowPlace.h pour le pourquoi (21/12/2026, fenetres-place-1).
+// NkWindowPlace.cpp — voir NkWindowPlace.h pour le pourquoi (21/12/2026).
 // Sans la bibliotheque standard : copies, comparaisons et lectures de nombres a la main, env::GetEnvVar.
 // =============================================================================
 
@@ -130,8 +132,8 @@ namespace nkentseu {
 				return s;
 			for (usize i = 0; name[i] != 0 && i < 64; ++i) {
 				const char c = name[i];
-				const bool guard = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' ||
-								   c == '_' || c == '.';
+				const bool guard = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+								   c == '-' || c == '_' || c == '.';
 				s.Append(guard ? c : '_');
 			}
 			return s;
@@ -238,14 +240,16 @@ namespace nkentseu {
 			returned.valid = false;
 			return NkPlaceVerdict::NK_PlaceVerdict_None;
 		}
-		// 1. ENTIEREMENT VISIBLE sur les ecrans branches (la somme des recouvrements : deux ecrans ne se chevauchent pas,
+		// 1. ENTIEREMENT VISIBLE sur les ecrans branches (la somme des recouvrements : deux ecrans ne se chevauchent
+		// pas,
 		//    une fenetre a cheval sur deux ecrans branches reste ou l'utilisateur l'a mise).
 		const int64 area = (int64)retained.width * (int64)retained.height;
 		int64 view = 0;
 		for (uint32 i = 0; i < count; ++i) {
 			const NkPlaceScreen &e = screens[i];
 			if (e.width > 0 && e.height > 0)
-				view += Intersection(retained.x, retained.y, retained.width, retained.height, e.x, e.y, e.width, e.height);
+				view +=
+					Intersection(retained.x, retained.y, retained.width, retained.height, e.x, e.y, e.width, e.height);
 		}
 		// ⚠️ LA CONTRE-EPREUVE `sans-ramener` : la place est rendue telle quelle, meme hors des ecrans. Le banc doit
 		//    alors rougir sur l'ecran disparu et sur la fenetre qui deborde.
@@ -256,7 +260,8 @@ namespace nkentseu {
 		//    branchement a l'autre, pas un ecran qui reste a la meme place).
 		int32 target = -1;
 		for (uint32 i = 0; i < count && target < 0; ++i)
-			if (screens[i].width > 0 && screens[i].height > 0 && retained.screen[0] != 0 && AllEqual(retained.screen, screens[i].name))
+			if (screens[i].width > 0 && screens[i].height > 0 && retained.screen[0] != 0 &&
+				AllEqual(retained.screen, screens[i].name))
 				target = (int32)i;
 		for (uint32 i = 0; i < count && target < 0 && retained.ewidth > 0; ++i)
 			if (screens[i].width > 0 && screens[i].x == retained.ex && screens[i].y == retained.ey &&
@@ -362,8 +367,8 @@ namespace nkentseu {
 	}
 
 	bool NkPlaceMainWindow(const NkWindowConfig &c) noexcept {
-		return c.resizable && !c.fullscreen && !c.modal && !c.noActivate && !c.transparent &&
-			   !c.alwaysOnTop && !c.clickThrough && !c.native.useExternalWindow && c.native.parentWindowHandle == 0 &&
+		return c.resizable && !c.fullscreen && !c.modal && !c.noActivate && !c.transparent && !c.alwaysOnTop &&
+			   !c.clickThrough && !c.native.useExternalWindow && c.native.parentWindowHandle == 0 &&
 			   !c.native.utilityWindow;
 	}
 
@@ -380,9 +385,11 @@ namespace nkentseu {
 		} else if (LineImposesSize()) {
 			yes = false;
 			cause = "--taille= : l'application impose sa taille";
-		} else if (!BenchFolder() && (EnvIsSet("NK_FENETRE_CACHEE") || EnvIsSet("NK_SONDE") || EnvNotEmpty("NK_FENETRE_TAILLE"))) {
+		} else if (!BenchFolder() &&
+				   (EnvIsSet("NK_FENETRE_CACHEE") || EnvIsSet("NK_SONDE") || EnvNotEmpty("NK_FENETRE_TAILLE"))) {
 			yes = false;
-			cause = "banc ou sonde (NK_FENETRE_CACHEE, NK_SONDE, NK_FENETRE_TAILLE) : la place de l'utilisateur n'est ni lue "
+			cause = "banc ou sonde (NK_FENETRE_CACHEE, NK_SONDE, NK_FENETRE_TAILLE) : la place de l'utilisateur n'est "
+					"ni lue "
 					"ni ecrite";
 		}
 		if (reason != nullptr)

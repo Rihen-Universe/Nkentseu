@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKCONTEXTDESC_H__
+#define __NKENTSEU_NKRHI_NKCONTEXTDESC_H__
 /**
  * @file NkContextDesc.h
  * @brief Description unifiée de la création d'un contexte ou périphérique RHI : API, options par dorsal, carte.
@@ -33,13 +38,13 @@ namespace nkentseu {
 	enum class NkSwapchainFormat : uint8 {
 		// ── 8-bit, universels [U] ────────────────────────────────────────────────
 		NK_SwapchainFormat_BGRA8_Unorm = 0, // [U] défaut : couleur affichée telle quelle (pas de
-									  //     ré-encodage gamma). Comportement GL/DX historique.
-		NK_SwapchainFormat_BGRA8_SRGB,	  // [U] encode gamma auto à la présentation (shader linéaire).
-		NK_SwapchainFormat_RGBA8_Unorm,	  // [U] idem UNORM, ordre canaux RGBA.
-		NK_SwapchainFormat_RGBA8_SRGB,	  // [U] idem sRGB, ordre canaux RGBA.
+											//     ré-encodage gamma). Comportement GL/DX historique.
+		NK_SwapchainFormat_BGRA8_SRGB,		// [U] encode gamma auto à la présentation (shader linéaire).
+		NK_SwapchainFormat_RGBA8_Unorm,		// [U] idem UNORM, ordre canaux RGBA.
+		NK_SwapchainFormat_RGBA8_SRGB,		// [U] idem sRGB, ordre canaux RGBA.
 		// ── HDR / wide-gamut, GPU uniquement [G] (pas Software) ───────────────────
 		NK_SwapchainFormat_RGB10_A2_Unorm, // [G] HDR10 / wide-gamut 10-bit.
-		NK_SwapchainFormat_RGBA16_F,		// [G] scRGB HDR float16.
+		NK_SwapchainFormat_RGBA16_F,	   // [G] scRGB HDR float16.
 		// État de câblage actuel : BGRA8_UNORM/SRGB pleinement câblés (VK+GL ; DX=UNORM).
 		// Les autres tombent en fallback BGRA8_UNORM tant que les RTV/format hardcodés
 		// (ex. DX12 RTVFormats=B8G8R8A8) + le setup HDR du swapchain ne sont pas alignés.
@@ -53,7 +58,8 @@ namespace nkentseu {
 	 * @return Vrai pour BGRA8 sRGB et RGBA8 sRGB.
 	 */
 	inline bool NkSwapchainFormatIsSrgb(NkSwapchainFormat f) {
-		return f == NkSwapchainFormat::NK_SwapchainFormat_BGRA8_SRGB || f == NkSwapchainFormat::NK_SwapchainFormat_RGBA8_SRGB;
+		return f == NkSwapchainFormat::NK_SwapchainFormat_BGRA8_SRGB ||
+			   f == NkSwapchainFormat::NK_SwapchainFormat_RGBA8_SRGB;
 	}
 
 	/**
@@ -113,10 +119,11 @@ namespace nkentseu {
 			int32 msaaSamples = 1;
 			uint32 preferredAdapterIndex = UINT32_MAX;
 			bool enableComputeQueue = true;
-			// (13/11/2026, plan RTX etape 1) DEMANDE les structures d'acceleration et rayQuery (VK_KHR_acceleration_structure,
-			// VK_KHR_ray_query, VK_KHR_deferred_host_operations, bufferDeviceAddress ; Vulkan 1.2 si apiVersion vaut 0).
-			// Faux par defaut : sans la demande, le dispositif est cree exactement comme avant. Si la carte ne les a pas,
-			// caps.rayQuery reste faux et CreateBottomLevelAS rend une poignee nulle.
+			// (13/11/2026, plan RTX etape 1) DEMANDE les structures d'acceleration et rayQuery
+			// (VK_KHR_acceleration_structure, VK_KHR_ray_query, VK_KHR_deferred_host_operations, bufferDeviceAddress ;
+			// Vulkan 1.2 si apiVersion vaut 0). Faux par defaut : sans la demande, le dispositif est cree exactement
+			// comme avant. Si la carte ne les a pas, caps.rayQuery reste faux et CreateBottomLevelAS rend une poignee
+			// nulle.
 			bool rayTracing = false;
 			const char **extraInstanceExt = nullptr;
 			uint32 extraInstanceExtCount = 0;
@@ -677,3 +684,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKCONTEXTDESC_H__

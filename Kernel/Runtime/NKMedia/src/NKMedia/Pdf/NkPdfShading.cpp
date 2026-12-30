@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // NkPdfShading.cpp — voir NkPdfShading.h.
 //
@@ -8,7 +10,10 @@ namespace nkentseu {
 	namespace media {
 		namespace pdf {
 
-			static inline double Clamp01(double v) { return v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v); }
+			static inline double Clamp01(double v) {
+				return v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v);
+			}
+
 			static double Pow(double b, double e) {
 				// Puissance a exposant reel positif, sans <cmath> : exp(e * ln b).
 				if (b <= 0.0)
@@ -195,8 +200,7 @@ namespace nkentseu {
 					const double frac = pos - static_cast<double>(i0);
 					const int32 n = mOutN < maxOut ? mOutN : maxOut;
 					for (int32 c = 0; c < n; ++c) {
-						const usize a = static_cast<usize>(i0) * static_cast<usize>(mOutN) +
-										static_cast<usize>(c);
+						const usize a = static_cast<usize>(i0) * static_cast<usize>(mOutN) + static_cast<usize>(c);
 						const usize b = a + static_cast<usize>(mOutN);
 						if (b >= mSamples.Size())
 							break;

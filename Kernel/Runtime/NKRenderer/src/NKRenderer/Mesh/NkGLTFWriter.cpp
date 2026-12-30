@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkGLTFWriter.cpp — l'ecrivain .glb (voir NkGLTFWriter.h).
 //
@@ -25,11 +27,13 @@ namespace nkentseu {
 		namespace {
 			struct Buffer {
 					NkVector<nk_uint8> bytes;
+
 					void Aligner() {
 						while (bytes.Size() % 4u) {
 							bytes.PushBack(0);
 						}
 					}
+
 					uint32 Add(const void *p, usize n) {
 						Aligner();
 						const uint32 begin = (uint32)bytes.Size();
@@ -49,11 +53,13 @@ namespace nkentseu {
 				std::snprintf(b, sizeof(b), "%.9g", (double)v);
 				j.Append(b);
 			}
+
 			void Ent(NkString &j, long long v) {
 				char b[32];
 				std::snprintf(b, sizeof(b), "%lld", v);
 				j.Append(b);
 			}
+
 			/// Une chaine JSON (guillemets et barres echappes).
 			void Text(NkString &j, const NkString &s) {
 				j.Append("\"");
@@ -77,6 +83,7 @@ namespace nkentseu {
 					uint32 offset, length;
 					int32 target; ///< 34962 ARRAY_BUFFER, 34963 ELEMENT_ARRAY_BUFFER, 0 aucun
 			};
+
 			struct Accessor {
 					uint32 view;
 					uint32 composant; ///< 5126 FLOAT, 5123 UNSIGNED_SHORT, 5125 UNSIGNED_INT
@@ -97,8 +104,8 @@ namespace nkentseu {
 			if (d.positions == nullptr || d.vertexCount == 0 || d.indices == nullptr || d.indexCount < 3) {
 				return Refusal("maillage vide (positions ou triangles absents)");
 			}
-			const bool peau = d.jointCount > 0 && d.jointWorld != nullptr && d.jointParent != nullptr && d.joints4 != nullptr &&
-							  d.weights4 != nullptr;
+			const bool peau = d.jointCount > 0 && d.jointWorld != nullptr && d.jointParent != nullptr &&
+							  d.joints4 != nullptr && d.weights4 != nullptr;
 			for (uint32 i = 0; i < d.indexCount; ++i) {
 				if (d.indices[i] >= d.vertexCount) {
 					return Refusal("un indice de triangle depasse le nombre de sommets");
@@ -159,7 +166,8 @@ namespace nkentseu {
 			// (08/12/2026) LE SECOND JEU D'INFLUENCES (CRITERES_8, L) : ecrit seulement si
 			// l'appelant le donne, qu'un sommet y a un poids non nul, et sans la contre-epreuve.
 			const char *fourOnly = env::GetEnvVar("NK_EXPORT_GLTF_4_INFLUENCES");
-			bool second = d.joints4b != nullptr && d.weights4b != nullptr && !(fourOnly != nullptr && fourOnly[0] == '1');
+			bool second =
+				d.joints4b != nullptr && d.weights4b != nullptr && !(fourOnly != nullptr && fourOnly[0] == '1');
 			if (second) {
 				bool nonNull = false;
 				for (uint32 i = 0; i < nv * 4u && !nonNull; ++i) {
@@ -260,11 +268,13 @@ namespace nkentseu {
 				aMorphPos.PushBack((int32)a);
 				aMorphNor.PushBack(mo.dNormal != nullptr ? (int32)Acc(Vec3(mo.dNormal), 5126, nv, "VEC3") : -1);
 			}
-			// (22/11/2026, nkavatar-p4) LES PARTIES (NkGLTFWritePart) : leurs attributs, leurs indices, leur image. Rien sans
-			// partie : le fichier d'avant, octet pour octet.
+
+			// (22/11/2026, nkavatar-p4) LES PARTIES (NkGLTFWritePart) : leurs attributs, leurs indices, leur image.
+			// Rien sans partie : le fichier d'avant, octet pour octet.
 			struct AccPart {
 					int32 pos = -1, nor = -1, uv = -1, joi = -1, poi = -1, idx = -1, image = -1;
 			};
+
 			NkVector<AccPart> pa;
 			NkVector<uint32> imageViews;
 			for (uint32 k = 0; k < (uint32)d.parts.Size(); ++k) {
@@ -373,7 +383,8 @@ namespace nkentseu {
 				j.Append(",");
 			}
 			Ent(j, noeudMaillage);
-			for (uint32 k = 0; k < (uint32)pa.Size(); ++k) { // (22/11/2026) les parties : un noeud chacune, apres le maillage
+			for (uint32 k = 0; k < (uint32)pa.Size();
+				 ++k) { // (22/11/2026) les parties : un noeud chacune, apres le maillage
 				j.Append(",");
 				Ent(j, noeudMaillage + 1u + k);
 			}
@@ -388,7 +399,9 @@ namespace nkentseu {
 					std::snprintf(fallback, sizeof(fallback), "joint_%u", k);
 					Text(j, d.jointNames != nullptr && !d.jointNames[k].Empty() ? d.jointNames[k] : NkString(fallback));
 					const int32 p = d.jointParent[k];
-					const NkMat4f local = (p >= 0 && (uint32)p < d.jointCount) ? d.jointWorld[p].Inverse() * d.jointWorld[k] : d.jointWorld[k];
+					const NkMat4f local = (p >= 0 && (uint32)p < d.jointCount)
+											  ? d.jointWorld[p].Inverse() * d.jointWorld[k]
+											  : d.jointWorld[k];
 					j.Append(",\"matrix\":[");
 					for (uint32 e = 0; e < 16; ++e) {
 						if (e > 0) {
@@ -415,9 +428,10 @@ namespace nkentseu {
 					// if (torsionEcrite && d.jointTwistSource != nullptr && !d.jointTwistSource[k].Empty()) {
 					//     j.Append(",\"extras\":{\"twistSource\":"); Texte(j, d.jointTwistSource[k]);
 					//     j.Append(",\"twistFraction\":"); Num(j, ...); j.Append("}"); }
-					// Gardee en commentaire : l'os d'aide (swingSource) partage le meme objet extras. Sans os d'aide, les
-					// octets ecrits sont les memes qu'avant (meme ordre, memes separateurs).
-					const bool torsionIci = torsionEcrite && d.jointTwistSource != nullptr && !d.jointTwistSource[k].Empty();
+					// Gardee en commentaire : l'os d'aide (swingSource) partage le meme objet extras. Sans os d'aide,
+					// les octets ecrits sont les memes qu'avant (meme ordre, memes separateurs).
+					const bool torsionIci =
+						torsionEcrite && d.jointTwistSource != nullptr && !d.jointTwistSource[k].Empty();
 					const bool aideIci = d.jointSwingSource != nullptr && !d.jointSwingSource[k].Empty();
 					if (torsionIci || aideIci) {
 						j.Append(",\"extras\":{");

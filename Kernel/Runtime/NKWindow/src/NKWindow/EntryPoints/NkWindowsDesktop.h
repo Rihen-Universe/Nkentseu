@@ -1,4 +1,6 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 
 // =============================================================================
@@ -9,9 +11,11 @@
 
 /**
  * @file NkWindowsDesktop.h
- * @brief Point d'entrée Win32 de bureau : analyse la ligne de commande (CommandLineToArgvW, UTF-8), crée NkEntryState et appelle nkmain().
+ * @brief Point d'entrée Win32 de bureau : analyse la ligne de commande (CommandLineToArgvW, UTF-8), crée NkEntryState
+ * et appelle nkmain().
  * @ingroup NKWindow
- * @note Le même exécutable lancé avec --nk-vigie est le compagnon de surveillance des plantages (NkCrash.h) : il ne fait que veiller, avant console, mémoire et fenêtre.
+ * @note Le même exécutable lancé avec --nk-vigie est le compagnon de surveillance des plantages (NkCrash.h) : il ne
+ * fait que veiller, avant console, mémoire et fenêtre.
  */
 
 #ifndef WIN32_LEAN_AND_MEAN
@@ -36,13 +40,17 @@ namespace nkentseu {
 }
 
 /**
- * @brief Point d'entrée du processus Windows : joue le compagnon de plantages si besoin, prend une console en débogage seulement si l'appelant n'en a pas donné, démarre le runtime, appelle nkmain() puis l'arrête.
+ * @brief Point d'entrée du processus Windows : joue le compagnon de plantages si besoin, prend une console en débogage
+ * seulement si l'appelant n'en a pas donné, démarre le runtime, appelle nkmain() puis l'arrête.
  * @param hInstance Instance du module.
  * @param hPrevInstance Instance précédente (toujours nulle sous Win32).
  * @param lpCmdLine Ligne de commande.
  * @param nCmdShow Mode d'affichage demandé.
- * @return Le code rendu par nkmain(), le code du compagnon si le processus en est un, ou -1 si le runtime n'a pas démarré.
- * @note En débogage (_DEBUG ou NKENTSEU_DEBUG_CONSOLE), AllocConsole réinitialise les poignées standard : on ne la prend donc que sans sortie standard héritée (double-clic), sinon l'application volerait la sortie de son appelant et casserait les redirections.
+ * @return Le code rendu par nkmain(), le code du compagnon si le processus en est un, ou -1 si le runtime n'a pas
+ * démarré.
+ * @note En débogage (_DEBUG ou NKENTSEU_DEBUG_CONSOLE), AllocConsole réinitialise les poignées standard : on ne la
+ * prend donc que sans sortie standard héritée (double-clic), sinon l'application volerait la sortie de son appelant et
+ * casserait les redirections.
  */
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
 	// (08/12/2026) LE COMPAGNON DES PLANTAGES : le meme exe lance avec `--nk-vigie` ne fait que veiller sur

@@ -1,5 +1,7 @@
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshFileFamily.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
@@ -42,7 +44,7 @@ namespace nkentseu {
 		void NkFamOpReleaseOutput(void *s);
 		bool NkFamOpOutputOk(void *s);
 		void NkFamOpJoint(void *output, const char *parent, int32 binding, float32 px, float32 py, float32 pz,
-							float32 ax, float32 ay, float32 az, float32 bmin, float32 bmax);
+						  float32 ax, float32 ay, float32 az, float32 bmin, float32 bmax);
 
 		namespace {
 
@@ -55,6 +57,7 @@ namespace nkentseu {
 					char name[24] = {0};
 					float32 lo = 0.f, hi = 0.f, def = 0.f;
 			};
+
 			struct Fam {
 					Bound bornes[8];
 					int32 nBornes = 0;
@@ -63,13 +66,15 @@ namespace nkentseu {
 					char synonymes[256] = {0};
 					char formulaire[400] = {0};
 					char source[16000] = {0};
-					bool cpp = false;            ///< `implementation cpp` : l'interprete ne la construit pas
+					bool cpp = false;			 ///< `implementation cpp` : l'interprete ne la construit pas
 					char pourquoiCpp[200] = {0}; ///< et le fichier DIT pourquoi
 			};
+
 			NkVector<Fam> &Table() {
 				static NkVector<Fam> t;
 				return t;
 			}
+
 			char gFolder[260] = {0};
 
 			// ── UN EVALUATEUR D'EXPRESSIONS, ET RIEN DE PLUS ──────────────────
@@ -80,6 +85,7 @@ namespace nkentseu {
 					char names[48][24];
 					float32 vals[48];
 					int32 n = 0;
+
 					void Set(const char *name, float32 v) {
 						for (int32 i = 0; i < n; ++i)
 							if (strcmp(names[i], name) == 0) {
@@ -91,6 +97,7 @@ namespace nkentseu {
 							vals[n++] = v;
 						}
 					}
+
 					bool Read(const char *name, float32 &v) const {
 						for (int32 i = 0; i < n; ++i)
 							if (strcmp(names[i], name) == 0) {
@@ -112,6 +119,7 @@ namespace nkentseu {
 				while (*L.c == ' ' || *L.c == '\t')
 					++L.c;
 			}
+
 			float32 Expr(Lex &L);
 
 			float32 Primaire(Lex &L) {
@@ -348,7 +356,7 @@ namespace nkentseu {
 
 		// ── LA CONSTRUCTION ───────────────────────────────────────────────────
 		int32 NkFamilyFileBuild(const NkFamilyParams &p, NkVector<NkFamilyPart> &out, char *pourquoi,
-										 uint32 capPourquoi) {
+								uint32 capPourquoi) {
 			const Fam *f = nullptr;
 			NkVector<Fam> &t = Table();
 			for (usize i = 0; i < t.Size(); ++i)
@@ -435,9 +443,9 @@ namespace nkentseu {
 				// de construction les rencontre et doit les SAUTER. Sans cela, le
 				// premier `borne` faisait « mot-cle inconnu, ligne 10 » -- et comme le
 				// repli C++ rendait quand meme le bon objet, le refus ne se voyait pas.
-				static const char *const kDeclaratifs[] = {"famille",  "synonymes",      "formulaire", "borne",
-														   "plausible", "valeurs",       "implementation",
-														   "pourquoi",  "manque"};
+				static const char *const kDeclaratifs[] = {"famille",		 "synonymes", "formulaire",
+														   "borne",			 "plausible", "valeurs",
+														   "implementation", "pourquoi",  "manque"};
 				{
 					bool decl = false;
 					for (const char *d : kDeclaratifs)

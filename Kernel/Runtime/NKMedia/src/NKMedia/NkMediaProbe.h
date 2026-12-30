@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -19,6 +22,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKMEDIA_NKMEDIAPROBE_H__
+#define __NKENTSEU_NKMEDIA_NKMEDIAPROBE_H__
+
 #include "NKCore/NkTypes.h"
 #include "NKContainers/String/NkString.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -33,7 +39,7 @@ namespace nkentseu {
 		 */
 		enum class NkMediaContainer {
 			NK_MediaContainer_Unknown,
-			NK_MediaContainer_MP4,	 // ISOBMFF (mp4/m4a/mov)
+			NK_MediaContainer_MP4,	// ISOBMFF (mp4/m4a/mov)
 			NK_MediaContainer_WebM, // Matroska/WebM (EBML)
 			NK_MediaContainer_WAV,
 			NK_MediaContainer_OGG,
@@ -57,11 +63,11 @@ namespace nkentseu {
 		 */
 		struct NkMediaTrack {
 				NkMediaTrackType type = NkMediaTrackType::NK_MediaTrackType_Unknown;
-				NkString codec;			 // "aac","opus","vorbis","vp8","vp9","h264","pcm","mp3",...
-				int32 sampleRate = 0;	 // audio (Hz)
-				int32 channels = 0;		 // audio
-				int32 width = 0;		 // vidéo
-				int32 height = 0;		 // vidéo
+				NkString codec;		  // "aac","opus","vorbis","vp8","vp9","h264","pcm","mp3",...
+				int32 sampleRate = 0; // audio (Hz)
+				int32 channels = 0;	  // audio
+				int32 width = 0;	  // vidéo
+				int32 height = 0;	  // vidéo
 				// PCM (codec=="pcm", fourcc twos/sowt/lpcm) uniquement : profondeur (8/16/24/32) et
 				// boutisme des échantillons. "twos" = big-endian, "sowt"/"lpcm" = little-endian.
 				int32 bitsPerSample = 0;
@@ -91,14 +97,16 @@ namespace nkentseu {
 				/**
 				 * @fn FirstAudio
 				 * @brief Cherche la première piste audio.
-				 * @return Un pointeur dans tracks, valable tant que tracks ne change pas ; nullptr s'il n'y en a aucune.
+				 * @return Un pointeur dans tracks, valable tant que tracks ne change pas ; nullptr s'il n'y en a
+				 * aucune.
 				 */
 				const NkMediaTrack *FirstAudio() const;
 
 				/**
 				 * @fn FirstVideo
 				 * @brief Cherche la première piste vidéo.
-				 * @return Un pointeur dans tracks, valable tant que tracks ne change pas ; nullptr s'il n'y en a aucune.
+				 * @return Un pointeur dans tracks, valable tant que tracks ne change pas ; nullptr s'il n'y en a
+				 * aucune.
 				 */
 				const NkMediaTrack *FirstVideo() const;
 		};
@@ -116,8 +124,8 @@ namespace nkentseu {
 				 * @param data Les octets du fichier ; l'en-tête suffit, le fichier entier donne plus de pistes.
 				 * @param size Nombre d'octets de data.
 				 * @param out Reçoit le conteneur et les pistes (la liste est vidée d'abord).
-				 * @return Faux si le conteneur n'est pas reconnu ; vrai sinon, même quand aucune piste n'a été lue (MP3 et
-				 *         FLAC n'ont pas encore de lecture détaillée).
+				 * @return Faux si le conteneur n'est pas reconnu ; vrai sinon, même quand aucune piste n'a été lue (MP3
+				 * et FLAC n'ont pas encore de lecture détaillée).
 				 */
 				static bool Probe(const uint8 *data, usize size, NkMediaInfo &out);
 
@@ -149,3 +157,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKMEDIAPROBE_H__

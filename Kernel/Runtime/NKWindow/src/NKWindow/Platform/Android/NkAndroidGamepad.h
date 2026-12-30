@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkAndroidGamepad.h
  * @brief Gamepads Android, lus par les événements AInputEvent.
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKANDROIDGAMEPAD_H__
+#define __NKENTSEU_NKWINDOW_NKANDROIDGAMEPAD_H__
 // =============================================================================
 // NkAndroidGamepad.h - Android gamepad backend via AInputEvent
 // =============================================================================
@@ -152,16 +157,20 @@ namespace nkentseu {
 							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_RB)] = pressed;
 							break;
 						case AKEYCODE_BUTTON_L2:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_LT_Digital)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_LT_Digital)] =
+								pressed;
 							break;
 						case AKEYCODE_BUTTON_R2:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_RT_Digital)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_RT_Digital)] =
+								pressed;
 							break;
 						case AKEYCODE_BUTTON_THUMBL:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Left_Stick)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Left_Stick)] =
+								pressed;
 							break;
 						case AKEYCODE_BUTTON_THUMBR:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Right_Stick)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Right_Stick)] =
+								pressed;
 							break;
 						case AKEYCODE_BUTTON_START:
 							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Start)] = pressed;
@@ -176,13 +185,16 @@ namespace nkentseu {
 							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Up)] = pressed;
 							break;
 						case AKEYCODE_DPAD_DOWN:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Down)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Down)] =
+								pressed;
 							break;
 						case AKEYCODE_DPAD_LEFT:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Left)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Left)] =
+								pressed;
 							break;
 						case AKEYCODE_DPAD_RIGHT:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Right)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Right)] =
+								pressed;
 							break;
 						default:
 							break;
@@ -217,3 +229,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_ANDROID
+
+#endif // __NKENTSEU_NKWINDOW_NKANDROIDGAMEPAD_H__

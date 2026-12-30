@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMESHLOADERUTIL_H__
+#define __NKENTSEU_NKRENDERER_NKMESHLOADERUTIL_H__
 /**
  * @file NkMeshLoaderUtil.h
  * @brief Les aides partagées par les chargeurs de maillage (OBJ, STL, PLY, FBX) : lecture des nombres à la main,
@@ -18,7 +24,7 @@
 // materiaux/images). Les champs glTF-specifiques (skinning/nodes/animations)
 // restent vides pour les formats statiques.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include <cmath>
@@ -279,3 +285,5 @@ namespace nkentseu {
 		} // namespace meshutil
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMESHLOADERUTIL_H__

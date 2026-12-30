@@ -1,12 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkPocketPyMachine : voir NkPocketPyMachine.h. PocketPy reste tiers (Externals/Libs/NKPocketPy).
 #include "NKScripting/Python/NkPocketPyMachine.h"
 
-#include "NKPlatform/NkEnv.h" // (02/12/2026, scripts-communs-6) la contre-épreuve sc6_py_pile
+#include "NKPlatform/NkEnv.h" // (02/12/2026) la contre-épreuve sc6_py_pile
 
 #include <pocketpy.h>
 
-// (02/12/2026, scripts-communs-6) Le brouillon (scripts-communs-2, vérifié contre l'API 2.2.0 par scripts-communs-5)
+// (02/12/2026) Le brouillon (vérifié contre l'API 2.2.0)
 // devient la source : NkCreateMachine(« py ») rend cette machine. Ajouts : NkPyStackHeight (la pile revient à sa
 // hauteur après chaque appel, même en erreur : un banc le mesure) et sa contre-épreuve.
 
@@ -19,10 +23,11 @@ namespace nkentseu {
 					void *owner = nullptr;
 					uint32 kind = 0u;
 			};
+
 			bool gPyInitialized = false;
 			PySlot gPySlots[kPySlots] = {};
 
-			/// (02/12/2026, scripts-communs-8) Contre-épreuve NK_WS_MUTATION=sc8_py_place, lue une fois : une place est
+			/// (02/12/2026) Contre-épreuve NK_WS_MUTATION=sc8_py_place, lue une fois : une place est
 			/// notée au genre de la machine commune, quel que soit le demandeur (un hôte de Noge ne se retrouve plus).
 			bool MutationSlotKind() noexcept {
 				static int read = -1;
@@ -140,8 +145,8 @@ namespace nkentseu {
 				return NkValue();
 			}
 
-			/// Les contre-épreuves (NK_WS_MUTATION), lues une fois : 1 = sc6_py_pile (une erreur d'appel ne ramène plus la
-			/// pile à sa hauteur) ; 2 = sc6_py_vm (un appel ne rend plus la machine courante à l'appelant).
+			/// Les contre-épreuves (NK_WS_MUTATION), lues une fois : 1 = sc6_py_pile (une erreur d'appel ne ramène plus
+			/// la pile à sa hauteur) ; 2 = sc6_py_vm (un appel ne rend plus la machine courante à l'appelant).
 			int MutationPy() noexcept {
 				static int read = -1;
 				if (read < 0) {
@@ -157,28 +162,32 @@ namespace nkentseu {
 				}
 				return read;
 			}
+
 			bool MutationStack() noexcept {
 				return MutationPy() == 1;
 			}
 
-			/// La machine courante de PocketPy, rendue à la sortie d'un appel : une native de la machine A qui appelle la
-			/// machine B (réentrance entre deux machines) retrouve A en revenant, et le script de A continue sur A.
+			/// La machine courante de PocketPy, rendue à la sortie d'un appel : une native de la machine A qui appelle
+			/// la machine B (réentrance entre deux machines) retrouve A en revenant, et le script de A continue sur A.
 			struct VmGuard {
 					int before = 0;
+
 					VmGuard() noexcept : before(py_currentvm()) {
 					}
+
 					~VmGuard() noexcept {
 						if (MutationPy() != 2 && py_currentvm() != before) {
 							py_switchvm(before);
 						}
 					}
+
 					VmGuard(const VmGuard &) = delete;
 					VmGuard &operator=(const VmGuard &) = delete;
 			};
 
-			/// (scripts-communs-6) __new__(cls, ...) de la classe de base `Script` : un objet à dictionnaire du type
-			/// demandé. Un type créé en C n'a pas droit à object.__new__ (py_object.c, « is not safe ») : sans lui, AUCUNE
-			/// classe de script ne naissait (le premier banc l'a montré, 03:08) ; Noge fait de même (PyNouveau).
+			/// __new__(cls, ...) de la classe de base `Script` : un objet à dictionnaire du type
+			/// demandé. Un type créé en C n'a pas droit à object.__new__ (py_object.c, « is not safe ») : sans lui,
+			/// AUCUNE classe de script ne naissait (le premier banc l'a montré, 03:08) ; Noge fait de même (PyNouveau).
 			bool NewScript(int argc, py_StackRef argv) {
 				if (argc < 1 || !py_istype(py_arg(0), tp_type)) {
 					return py_exception(tp_TypeError, "__new__ attend une classe");
@@ -191,19 +200,18 @@ namespace nkentseu {
 			bool CallNative(uint32 index, int argc, py_StackRef argv) noexcept;
 
 			/// Une native PocketPy n'a pas de donnée : une fonction par indice (patron), qui passe son indice.
-			template <uint32 K>
-			bool NativePy(int argc, py_StackRef argv) {
+			template <uint32 K> bool NativePy(int argc, py_StackRef argv) {
 				return CallNative(K, argc, argv);
 			}
-			template <uint32 N>
-			struct PyNativeTable {
+
+			template <uint32 N> struct PyNativeTable {
 					static void Fill(py_CFunction *t) noexcept {
 						t[N - 1u] = &NativePy<N - 1u>;
 						PyNativeTable<N - 1u>::Fill(t);
 					}
 			};
-			template <>
-			struct PyNativeTable<0u> {
+
+			template <> struct PyNativeTable<0u> {
 					static void Fill(py_CFunction *) noexcept {
 					}
 			};
@@ -216,7 +224,7 @@ namespace nkentseu {
 							SetError("plus de machine PocketPy libre (15 au plus par processus)");
 							return;
 						}
-						VmGuard guard; // (scripts-communs-6) la machine courante de l'appelant, rendue
+						VmGuard guard; // la machine courante de l'appelant, rendue
 						py_switchvm(mSlot);
 						py_GlobalRef m = py_newmodule("_nkmachine");
 						py_TValue alive;
@@ -224,9 +232,11 @@ namespace nkentseu {
 						py_setdict(m, py_name("vivants"), &alive);
 						mBase = py_peek(0);
 					}
+
 					~NkPocketPyMachine() noexcept override {
 						if (mSlot > 0) {
-							// (scripts-communs-6) l'appelant retrouve sa machine courante, sauf si c'était celle-ci : 0.
+							// l'appelant retrouve sa machine courante, sauf si c'était celle-ci :
+							// 0.
 							const int before = py_currentvm();
 							Enable();
 							py_resetvm(); // la machine, propre, pour le suivant
@@ -239,17 +249,18 @@ namespace nkentseu {
 					const char *Language() const noexcept override {
 						return "py";
 					}
+
 					bool IsReady() const noexcept override {
 						return mSlot > 0;
 					}
 
 					bool SetNatives(const char *module, const char *declare, const NkNative *natives,
-									  uint32 count) noexcept override {
+									uint32 count) noexcept override {
 						if (mSlot <= 0 || module == nullptr) {
 							return false;
 						}
 						if (!AcceptNatives(module, natives, count, mNativeCount)) {
-							return false; // (07/12/2026, ukblob-langages-8) le plafond, nomme (LastError)
+							return false; // (07/12/2026) le plafond, nomme (LastError)
 						}
 						VmGuard guard;
 						Enable();
@@ -269,7 +280,7 @@ namespace nkentseu {
 						}
 						if (declare != nullptr) {
 							const py_Type t = py_newtype(declare, tp_object, m, nullptr);
-							py_bindmagic(t, py_name("__new__"), &NewScript); // (scripts-communs-6)
+							py_bindmagic(t, py_name("__new__"), &NewScript); //
 							py_setdict(m, py_name(declare), py_tpobject(t));
 						}
 						py_setglobal(py_name(module), m);
@@ -340,24 +351,28 @@ namespace nkentseu {
 						VmGuard guard;
 						Enable();
 						py_StackRef p0 = py_peek(0);
-						if (py_dict_delitem_by_int(Alive(), static_cast<py_i64>(reinterpret_cast<uintptr>(instance))) < 0) {
+						if (py_dict_delitem_by_int(Alive(), static_cast<py_i64>(reinterpret_cast<uintptr>(instance))) <
+							0) {
 							py_clearexc(p0);
 						}
 					}
 
 					NkCallResult Call(void *instance, const char *method, const NkValue *args,
-									uint32 count) noexcept override {
+									  uint32 count) noexcept override {
 						return CallInternal(instance, method, args, count, nullptr);
 					}
-					/// (10/12/2026, nkora-lua-7) La valeur rendue : py_retval() après l'appel (None : NK_ValueKind_None).
+
+					/// (10/12/2026) La valeur rendue : py_retval() après l'appel (None :
+					/// NK_ValueKind_None).
 					NkCallResult CallWithValue(void *instance, const char *method, const NkValue *args, uint32 count,
-											  NkValue &output) noexcept override {
+											   NkValue &output) noexcept override {
 						output = NkValue();
 						return CallInternal(instance, method, args, count, &output);
 					}
-					/// (nkora-lua-7) Le corps de Call (inchangé), et `output` : nul, rien n'est lu (comme avant).
+
+					/// Le corps de Call (inchangé), et `output` : nul, rien n'est lu (comme avant).
 					NkCallResult CallInternal(void *instance, const char *method, const NkValue *args, uint32 count,
-										   NkValue *output) noexcept {
+											  NkValue *output) noexcept {
 						if (mSlot <= 0 || instance == nullptr || method == nullptr) {
 							return NkCallResult::NK_CallResult_Missing;
 						}
@@ -365,7 +380,8 @@ namespace nkentseu {
 						Enable();
 						py_StackRef p0 = py_peek(0);
 						py_StackRef o = py_pushtmp();
-						if (py_dict_getitem_by_int(Alive(), static_cast<py_i64>(reinterpret_cast<uintptr>(instance))) != 1) {
+						if (py_dict_getitem_by_int(Alive(), static_cast<py_i64>(reinterpret_cast<uintptr>(instance))) !=
+							1) {
 							py_clearexc(p0);
 							return NkCallResult::NK_CallResult_Missing;
 						}
@@ -375,8 +391,9 @@ namespace nkentseu {
 							py_clearexc(p0);
 							return NkCallResult::NK_CallResult_Missing;
 						}
-						// (scripts-communs-6) seulement les valeurs que la méthode déclare : Python refuse le surplus
-						// (« takes 2 positional arguments but 10 were given »), Lua l'ignore ; même règle pour les deux.
+						// seulement les valeurs que la méthode déclare : Python refuse le surplus
+						// (« takes 2 positional arguments but 10 were given »), Lua l'ignore ; même règle pour les
+						// deux.
 						const uint32 n = AcceptedArgs(py_typeof(o), py_name(method), fn, count);
 						if (!py_getattr(o, py_name(method))) {
 							RecordException();
@@ -399,7 +416,8 @@ namespace nkentseu {
 							return NkCallResult::NK_CallResult_Error;
 						}
 						if (output != nullptr) {
-							*output = KeepReturnedValue(Read(py_retval())); // (nkora-lua-7) copié avant que la pile ne revienne
+							*output = KeepReturnedValue(
+								Read(py_retval())); // copié avant que la pile ne revienne
 						}
 						py_clearexc(p0); // aucune exception : ramène la pile à p0 (o, f et les arguments)
 						return NkCallResult::NK_CallResult_Done;
@@ -412,14 +430,17 @@ namespace nkentseu {
 						}
 						static constexpr uint32 kMaxArgs = 16u;
 						NkValue vals[kMaxArgs];
-						const uint32 count = argc < 0 ? 0u : (static_cast<uint32>(argc) < kMaxArgs ? static_cast<uint32>(argc) : kMaxArgs);
+						const uint32 count =
+							argc < 0 ? 0u
+									 : (static_cast<uint32>(argc) < kMaxArgs ? static_cast<uint32>(argc) : kMaxArgs);
 						for (uint32 i = 0u; i < count; ++i) {
 							vals[i] = Read(py_arg(i));
 						}
 						NkValue r;
 						const NkNative &f = mNatives[k];
 						if (!f.function(f.data, vals, count, r)) {
-							return py_exception(tp_RuntimeError, "%s : %s", f.name, r.text != nullptr ? r.text : "refus");
+							return py_exception(tp_RuntimeError, "%s : %s", f.name,
+												r.text != nullptr ? r.text : "refus");
 						}
 						Push(py_retval(), r);
 						return true;
@@ -436,9 +457,9 @@ namespace nkentseu {
 					}
 
 				private:
-					/// (scripts-communs-6) Combien de valeurs passer à la méthode `nom` du type `t` : au plus ce qu'elle
-					/// déclare après self (sans limite avec *args). Lu une fois par (type, nom), puis gardé : un
-					/// rechargement crée un type neuf, donc une ligne neuve.
+					/// Combien de valeurs passer à la méthode `nom` du type `t` : au plus ce
+					/// qu'elle déclare après self (sans limite avec *args). Lu une fois par (type, nom), puis gardé :
+					/// un rechargement crée un type neuf, donc une ligne neuve.
 					uint32 AcceptedArgs(py_Type t, py_Name name, py_Ref fn, uint32 count) noexcept {
 						int32 max = -2;
 						for (uint32 i = 0u; i < mArityCount && max == -2; ++i) {
@@ -455,8 +476,10 @@ namespace nkentseu {
 						}
 						return (max < 0 || static_cast<uint32>(max) >= count) ? count : static_cast<uint32>(max);
 					}
+
 					/// Les valeurs qu'une fonction Python accepte en position, self ôté ; -1 : sans limite (*args), ou
-					/// pas une fonction Python (on passe tout). Par inspect._signature_data, présent dans toute machine.
+					/// pas une fonction Python (on passe tout). Par inspect._signature_data, présent dans toute
+					/// machine.
 					static int32 Arity(py_Ref fn) noexcept {
 						if (fn == nullptr || !py_istype(fn, tp_function)) {
 							return -1;
@@ -480,7 +503,8 @@ namespace nkentseu {
 						const int count = py_istype(tup, tp_tuple) ? py_tuple_len(tup) : 0;
 						for (int i = 0; i < count; ++i) {
 							py_Ref e = py_tuple_getitem(tup, i);
-							const py_i64 kind = (py_istype(e, tp_tuple) && py_tuple_len(e) > 1) ? py_toint(py_tuple_getitem(e, 1)) : 0;
+							const py_i64 kind =
+								(py_istype(e, tp_tuple) && py_tuple_len(e) > 1) ? py_toint(py_tuple_getitem(e, 1)) : 0;
 							positions += kind == 1 ? 1 : 0;
 							star = star || kind == 2;
 						}
@@ -493,6 +517,7 @@ namespace nkentseu {
 							py_switchvm(mSlot);
 						}
 					}
+
 					void RecordException() noexcept {
 						char *m = py_formatexc();
 						CopyP(mError, kErrorSize, m != nullptr ? m : "exception Python");
@@ -506,11 +531,13 @@ namespace nkentseu {
 					int64 mNextKey = 1;
 					NkNative mNatives[kMaxNatives];
 					uint32 mNativeCount = 0u;
+
 					struct KnownArity {
 							py_Type type = 0;
 							py_Name name = nullptr;
 							int32 max = -1;
 					};
+
 					static constexpr uint32 kMaxArities = 128u;
 					KnownArity mArities[kMaxArities];
 					uint32 mArityCount = 0u;

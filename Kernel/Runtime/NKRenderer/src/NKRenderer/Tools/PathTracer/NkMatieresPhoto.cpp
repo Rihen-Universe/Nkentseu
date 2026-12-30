@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresPhoto.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -21,6 +23,7 @@ namespace nkentseu {
 			struct Tables {
 					float32 lin[256];
 					uint8 srgb[4096];
+
 					Tables() {
 						for (int32 i = 0; i < 256; ++i) {
 							const float64 c = (float64)i / 255.0;
@@ -34,15 +37,18 @@ namespace nkentseu {
 						}
 					}
 			};
+
 			const Tables &Tab() {
 				static Tables t;
 				return t;
 			}
+
 			uint8 ToSrgb(float32 l) {
 				int32 i = (int32)(l * 4095.f + 0.5f);
 				i = i < 0 ? 0 : (i > 4095 ? 4095 : i);
 				return Tab().srgb[i];
 			}
+
 			uint8 Byte(float32 v01) {
 				const int32 v = (int32)(v01 * 255.f + 0.5f);
 				return (uint8)(v < 0 ? 0 : (v > 255 ? 255 : v));
@@ -118,10 +124,12 @@ namespace nkentseu {
 			// adoucie de moitie en log -- un mur fraichement peint est plus uni que la photo d'un enduit use)
 			float32 Rapport(float32 v, float32 med, float32 contraste) {
 				const float32 r = v / med;
-				return contraste == 1.f ? r : (float32)math::NkPow((float64)(r > 1e-6f ? r : 1e-6f), (float64)contraste);
+				return contraste == 1.f ? r
+										: (float32)math::NkPow((float64)(r > 1e-6f ? r : 1e-6f), (float64)contraste);
 			}
 
-			// LA COULEUR CUITE : couleur x (texel / mediane)^contraste (lineaire), bornee a 1 ; rend la mediane de la photo
+			// LA COULEUR CUITE : couleur x (texel / mediane)^contraste (lineaire), bornee a 1 ; rend la mediane de la
+			// photo
 			void BakeColor(const NkImage &src, const float32 *color, float32 contraste, NkImage &dst, float32 *med) {
 				const int32 w = src.Width(), h = src.Height();
 				uint8 table[3][256]; // un octet source -> un octet cuit, par canal (pas de puissance par texel)
@@ -192,8 +200,8 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		bool NkPhotoPreparer(const char *root, const char *name, const float32 *color, float32 rugosite, float32 contraste,
-							 const char *cache, int32 size, NkPhotoSet &out) {
+		bool NkPhotoPreparer(const char *root, const char *name, const float32 *color, float32 rugosite,
+							 float32 contraste, const char *cache, int32 size, NkPhotoSet &out) {
 			out = NkPhotoSet();
 			if (!root || !root[0] || !name || !name[0] || !cache || !cache[0] || !color)
 				return false;
@@ -210,15 +218,18 @@ namespace nkentseu {
 			if (kk != 100)
 				NkSnprintf(suf, sizeof(suf), "_k%03d", (int)kk);
 			// v2 (13/11) : cuites a la MEDIANE (les v1, a la moyenne, restent dans le cache sans servir)
-			NkSnprintf(out.color, sizeof(out.color), "%s/photo_%s_%d_c%02x%02x%02x%s_couleur_v2.png", cache, flat, (int)size, cr, cg,
-					   cb, suf);
-			NkSnprintf(out.orm, sizeof(out.orm), "%s/photo_%s_%d_r%03d%s_orm_v2.png", cache, flat, (int)size, (int)rr, suf);
-			// NK_PHOTO_MUTATION=1 : la contre-epreuve des bancs de rendu (le vert n'est plus inverse ; une carte a part)
+			NkSnprintf(out.color, sizeof(out.color), "%s/photo_%s_%d_c%02x%02x%02x%s_couleur_v2.png", cache, flat,
+					   (int)size, cr, cg, cb, suf);
+			NkSnprintf(out.orm, sizeof(out.orm), "%s/photo_%s_%d_r%03d%s_orm_v2.png", cache, flat, (int)size, (int)rr,
+					   suf);
+			// NK_PHOTO_MUTATION=1 : la contre-epreuve des bancs de rendu (le vert n'est plus inverse ; une carte a
+			// part)
 			const bool mutation = env::GetEnvVar("NK_PHOTO_MUTATION") != nullptr;
 			NkSnprintf(out.normal, sizeof(out.normal), "%s/photo_%s_%d_normale%s_v1.png", cache, flat, (int)size,
 					   mutation ? "_mutation" : "");
 			out.scale = ReadScale(root, name);
-			// la couleur et la rugosite cuites a la valeur QUANTIFIEE du nom (deux matieres au meme nom : la meme carte)
+			// la couleur et la rugosite cuites a la valeur QUANTIFIEE du nom (deux matieres au meme nom : la meme
+			// carte)
 			const float32 cq[3] = {(float32)cr / 255.f, (float32)cg / 255.f, (float32)cb / 255.f};
 			const float32 rq = (float32)rr / 1000.f;
 			const float32 kq = (float32)kk / 100.f;
@@ -305,7 +316,8 @@ namespace nkentseu {
 						for (int32 x = 1; x < t - 1; ++x) {
 							const float64 gx = -((float64)h1[(x + 1) * 4] - (float64)h1[(x - 1) * 4]);
 							const float64 gy = -((float64)h2[x * 4] - (float64)h0[x * 4]);
-							const float64 nx = (float64)l[x * 4] / 127.5 - 1.0, ny = (float64)l[x * 4 + 1] / 127.5 - 1.0;
+							const float64 nx = (float64)l[x * 4] / 127.5 - 1.0,
+										  ny = (float64)l[x * 4 + 1] / 127.5 - 1.0;
 							sxy[0] += nx * gx;
 							sxy[1] += ny * gy;
 							snn[0] += nx * nx;
@@ -318,7 +330,8 @@ namespace nkentseu {
 				float64 cor[2];
 				for (int32 k = 0; k < 2; ++k)
 					cor[k] = (snn[k] > 0.0 && sgg[k] > 0.0) ? sxy[k] / math::NkSqrt(snn[k] * sgg[k]) : 0.0;
-				// un axe dont le deplacement ne dit rien (|correlation| < 0,1) ne juge pas ; un axe qui juge doit etre positif
+				// un axe dont le deplacement ne dit rien (|correlation| < 0,1) ne juge pas ; un axe qui juge doit etre
+				// positif
 				const bool decX = cor[0] >= 0.1 || cor[0] <= -0.1, decY = cor[1] >= 0.1 || cor[1] <= -0.1;
 				const bool sensOk = (!decX || cor[0] > 0.0) && (!decY || cor[1] > 0.0);
 				if (decY && cor[1] > 0.0)
@@ -326,13 +339,16 @@ namespace nkentseu {
 				const bool vert = moyOk && sensOk;
 				if (!vert)
 					++failures;
-				NkPrintfOutput("[photo] BANC %-30s echelle %.3f m ; mediane cuite - decrite : couleur %.4f, rugosite %.4f ; "
-							   "sens de la normale (correlation avec la pente du deplacement) x %.3f%s y %.3f%s%s -> %s\n",
-							   name, (double)j.scale, (double)ec, (double)er, cor[0], decX ? "" : " (indecidable)", cor[1],
-							   decY ? "" : " (indecidable)", mutation ? " (MUTATION : vert non inverse)" : "", vert ? "VERT" : "ROUGE");
+				NkPrintfOutput(
+					"[photo] BANC %-30s echelle %.3f m ; mediane cuite - decrite : couleur %.4f, rugosite %.4f ; "
+					"sens de la normale (correlation avec la pente du deplacement) x %.3f%s y %.3f%s%s -> %s\n",
+					name, (double)j.scale, (double)ec, (double)er, cor[0], decX ? "" : " (indecidable)", cor[1],
+					decY ? "" : " (indecidable)", mutation ? " (MUTATION : vert non inverse)" : "",
+					vert ? "VERT" : "ROUGE");
 			}
 			const bool assez = ydecides >= 10;
-			NkPrintfOutput("[photo] BANC DES PHOTOS : %d photo(s), %d echec(s), %d au sens vertical decide et juste (10 exigees) -> %s\n",
+			NkPrintfOutput("[photo] BANC DES PHOTOS : %d photo(s), %d echec(s), %d au sens vertical decide et juste "
+						   "(10 exigees) -> %s\n",
 						   (int)seen, (int)failures, (int)ydecides, (failures == 0 && assez) ? "VERT" : "ROUGE");
 			return failures + (assez ? 0 : 1);
 		}

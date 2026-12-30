@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKDIRECTX12DEVICE_H__
+#define __NKENTSEU_NKRHI_NKDIRECTX12DEVICE_H__
 // =============================================================================
 // NkRHI_Device_DX12.h — Backend DirectX 12
 // D3D12 avec descriptor heaps, command allocators par frame,
@@ -155,16 +160,16 @@ namespace nkentseu {
 		// limite Tier 1 des 14 CBV en root descriptor NE s'applique PAS (OK tout GPU Tier 2+).
 		constexpr uint32 NUM_CBV = 32;
 		constexpr uint32 OFF_CBV = 0; // b0..b31 → bloc[0..31]
-		// (01/12/2026, trr19) NUM_SRV et NUM_SAMP 32 -> 40 : les reflets dans l'ecran lisent t32-t35 / s32-s35 (jeu global
-		// de NkRender3D) ; hors de la signature racine, le pipeline les refusait. Bloc par dessin 72 -> 80 (anneau agrandi
-		// d'autant : NkDirectX12Device.cpp). Avant : NUM_SRV = 32, NUM_SAMP = 32.
+		// (01/12/2026) NUM_SRV et NUM_SAMP 32 -> 40 : les reflets dans l'ecran lisent t32-t35 / s32-s35 (jeu
+		// global de NkRender3D) ; hors de la signature racine, le pipeline les refusait. Bloc par dessin 72 -> 80
+		// (anneau agrandi d'autant : NkDirectX12Device.cpp). Avant : NUM_SRV = 32, NUM_SAMP = 32.
 		constexpr uint32 NUM_SRV = 40;
 		constexpr uint32 OFF_SRV = OFF_CBV + NUM_CBV; // t0..t39 → bloc[32..71]
 		constexpr uint32 NUM_UAV = 8;
 		constexpr uint32 OFF_UAV = OFF_SRV + NUM_SRV;			// u0..u7  → bloc[64..71]
 		constexpr uint32 BLOCK_CBV_SRV_UAV = OFF_UAV + NUM_UAV; // 72 descripteurs / draw
 		// Les samplers combinés suivent le numéro de leur texture (tN/sN) → couvrir s0..s31.
-		constexpr uint32 NUM_SAMP = 40; // (trr19) 32 -> 40
+		constexpr uint32 NUM_SAMP = 40;			   // 32 -> 40
 		constexpr uint32 BLOCK_SAMPLER = NUM_SAMP; // 32 samplers / draw
 	} // namespace NkDX12RootLayout
 
@@ -262,6 +267,7 @@ namespace nkentseu {
 			// cacher la bonne variante au 1er bind dans une passe (cf. ResolvePipelineForRenderPass).
 			NkGraphicsPipelineDesc desc; // desc d'origine (graphics only)
 			uint64 baseFmtSig = 0;		 // signature du PSO de base (.pso)
+
 			// Variantes additionnelles : signature formats -> PSO. Le PSO de base (baseFmtSig)
 			// reste dans .pso ; on ne stocke ici que les formats DIFFÉRENTS rencontrés au bind.
 			// NkVector volontairement (2-4 variantes max, scan linéaire) — l'ancien
@@ -278,6 +284,7 @@ namespace nkentseu {
 					uint64 sig = 0;
 					ComPtr<ID3D12PipelineState> pso;
 			};
+
 			NkVector<NkPsoVariant> variants;
 	};
 
@@ -326,7 +333,8 @@ namespace nkentseu {
 	struct NkDX12DescSet {
 			/**
 			 * @struct Binding
-			 * @brief Une liaison du jeu : le registre, le type, et l'identifiant du tampon, de la texture ou de l'échantillonneur.
+			 * @brief Une liaison du jeu : le registre, le type, et l'identifiant du tampon, de la texture ou de
+			 * l'échantillonneur.
 			 */
 			struct Binding {
 					uint32 slot = 0;
@@ -505,15 +513,18 @@ namespace nkentseu {
 			}
 
 			// (15/12/2026, A3) LE CHRONO GPU DX12, le contrat de NkVulkanDevice : le tampon de commandes
-			// ecrit WriteTimestamp(2k) puis (2k + 1) ; GetTimestampResult(k) rend, en NANOSECONDES, le plus ancien resultat
-			// disponible du chrono k et le consomme. Un tas de requetes TIMESTAMP (une tranche par image en vol) ; chaque
-			// tampon de commandes RESOUT ses propres requetes a sa fermeture (ResolveQueryData vers un tampon de relecture) ;
-			// la tranche est lue dans BeginFrame, apres l'attente de la barriere de l'image (frequence de la file graphique).
-			// Rien n'est cree tant que personne ne mesure. Avant : aucun horodatage sous DX12.
+			// ecrit WriteTimestamp(2k) puis (2k + 1) ; GetTimestampResult(k) rend, en NANOSECONDES, le plus ancien
+			// resultat disponible du chrono k et le consomme. Un tas de requetes TIMESTAMP (une tranche par image en
+			// vol) ; chaque tampon de commandes RESOUT ses propres requetes a sa fermeture (ResolveQueryData vers un
+			// tampon de relecture) ; la tranche est lue dans BeginFrame, apres l'attente de la barriere de l'image
+			// (frequence de la file graphique). Rien n'est cree tant que personne ne mesure. Avant : aucun horodatage
+			// sous DX12.
 			bool GetTimestampResult(uint32 index, uint64 &t0, uint64 &t1) override;
+
 			float32 GetTimestampPeriodNs() override {
 				return 1.f; // les resultats sont deja convertis en nanosecondes (GetTimestampFrequency)
 			}
+
 			/**
 			 * @fn Dx12ChronoWrite
 			 * @brief Écrit l'horodatage `idx` (chrono idx >> 1, début si pair, fin si impair) ; appelé par
@@ -651,9 +662,9 @@ namespace nkentseu {
 			 */
 			bool IsSwapchainTexture(uint64 id) const;
 
-			// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkOrphanBindings.h) : l'indice d'un objet vivant, sinon
-			// (objet detruit encore lie) le descripteur NUL, compte et journalise. Avant : UINT_MAX, non copie, et le bloc
-			// de l'anneau gardait le descripteur PERIME d'une ressource liberee.
+			// (02/12/2026) LES LIAISONS ORPHELINES (NkOrphanBindings.h) : l'indice d'un objet vivant, sinon
+			// (objet detruit encore lie) le descripteur NUL, compte et journalise. Avant : UINT_MAX, non copie, et le
+			// bloc de l'anneau gardait le descripteur PERIME d'une ressource liberee.
 			/**
 			 * @fn SrvBoundTexture
 			 * @brief L'indice SRV d'une texture à copier dans l'anneau, même si elle a été détruite entre-temps.
@@ -664,7 +675,8 @@ namespace nkentseu {
 			UINT SrvBoundTexture(uint64 id);
 			/**
 			 * @fn UavBoundTexture
-			 * @brief L'indice UAV d'une texture liée, ou le descripteur NUL si elle est détruite (voir SrvBoundTexture).
+			 * @brief L'indice UAV d'une texture liée, ou le descripteur NUL si elle est détruite (voir
+			 * SrvBoundTexture).
 			 * @param id L'identifiant de la texture liée.
 			 * @return L'indice de la vue, ou celui du descripteur nul (liaison orpheline comptée et journalisée).
 			 */
@@ -692,12 +704,13 @@ namespace nkentseu {
 			UINT UavBoundBuffer(uint64 id);
 			/**
 			 * @fn FramebufferUsable
-			 * @brief (trr23) Dit si un framebuffer peut servir à une passe.
+			 * @brief Dit si un framebuffer peut servir à une passe.
 			 * @param fbId L'identifiant du framebuffer.
 			 * @return Faux si le framebuffer est inconnu ou si une de ses cibles couleur est détruite (la passe est
 			 *         alors refusée) ; toujours vrai sous la contre-épreuve NkRhiBindingMutation.
 			 */
 			bool FramebufferUsable(uint64 fbId);
+
 			/**
 			 * @fn OrphanBindings
 			 * @brief Le nombre de liaisons orphelines vues depuis la création.
@@ -706,26 +719,30 @@ namespace nkentseu {
 			uint64 OrphanBindings() const {
 				return mOrphanBindings;
 			}
+
 			/**
 			 * @fn LiveObjects
-			 * @brief (trr23) Le nombre d'objets vivants, pour les bancs de fuite.
+			 * @brief Le nombre d'objets vivants, pour les bancs de fuite.
 			 * @return Textures + tampons + échantillonneurs + pipelines + jeux + framebuffers.
 			 */
 			uint64 LiveObjects() const {
 				return (uint64)mTextures.Size() + (uint64)mBuffers.Size() + (uint64)mSamplers.Size() +
 					   (uint64)mPipelines.Size() + (uint64)mDescSets.Size() + (uint64)mFramebuffers.Size();
 			}
+
 			/**
 			 * @fn CheckRemoval
-			 * @brief (trr23) Le retour lu, jamais ignoré : un HRESULT d'échec ou un retrait devient l'erreur nommée de
+			 * @brief Le retour lu, jamais ignoré : un HRESULT d'échec ou un retrait devient l'erreur nommée de
 			 *        NkIDevice (la première est gardée et journalisée).
 			 * @param ou Le nom de l'appel vérifié (texte journalisé).
-			 * @param hr Le retour de l'appel ; DXGI_STATUS_OCCLUDED et DXGI_ERROR_WAS_STILL_DRAWING ne sont pas des erreurs.
+			 * @param hr Le retour de l'appel ; DXGI_STATUS_OCCLUDED et DXGI_ERROR_WAS_STILL_DRAWING ne sont pas des
+			 * erreurs.
 			 */
 			void CheckRemoval(const char *ou, HRESULT hr);
+
 			/**
 			 * @fn ClearSlotCPU
-			 * @brief (02/12/2026, trr25) Un emplacement de la réserve CPU (non visible des nuanceurs) gardé pour
+			 * @brief (02/12/2026) Un emplacement de la réserve CPU (non visible des nuanceurs) gardé pour
 			 *        ClearBuffer : ClearUnorderedAccessViewUint y lit la vue à l'enregistrement.
 			 * @return Le descripteur CPU, réservé au premier appel ; réserve pleine (un emplacement déjà pris serait
 			 *         écrasé) : ptr 0, et ClearBuffer refuse.
@@ -740,9 +757,10 @@ namespace nkentseu {
 				}
 				return mCbvSrvUavHeap.CPUFrom(mClearIdx);
 			}
+
 			/**
 			 * @fn BenchSimulateReadback
-			 * @brief (trr23) Le banc des erreurs : le MÊME chemin que Submit et Present, sans rien soumettre.
+			 * @brief Le banc des erreurs : le MÊME chemin que Submit et Present, sans rien soumettre.
 			 * @param ou Le nom de l'appel simulé.
 			 * @param hr Le retour simulé, passé à CheckRemoval.
 			 */
@@ -1049,7 +1067,7 @@ namespace nkentseu {
 			NkDX12DescHeap mCbvSrvUavHeap; // staging
 			NkDX12DescHeap mSamplerHeap;   // staging
 			NkDX12DescHeap mCbvSrvUavRing; // shader-visible (ring linéaire, reset/frame)
-			UINT mClearIdx = UINT_MAX; // (trr25) l'emplacement CPU de ClearBuffer (ClearSlotCPU)
+			UINT mClearIdx = UINT_MAX;	   // l'emplacement CPU de ClearBuffer (ClearSlotCPU)
 			NkDX12DescHeap mSamplerRing;   // shader-visible (ring linéaire, reset/frame)
 			// Tête linéaire remise à 0 à chaque frame. Sûr car le présent est SÉRIALISÉ
 			// (SubmitAndPresent attend la fence → GPU idle entre frames). Si on pipeline les
@@ -1062,7 +1080,7 @@ namespace nkentseu {
 			// SRV/UAV = descripteurs NULL (lecture = 0), CBV = petit buffer dummy, sampler = défaut.
 			UINT mNullSrvIdx = UINT_MAX, mNullUavIdx = UINT_MAX, mDefaultCbvIdx = UINT_MAX,
 				 mDefaultSamplerIdx = UINT_MAX;
-			// (02/12/2026, trr23) les liaisons orphelines
+			// (02/12/2026) les liaisons orphelines
 			UINT OrphanBinding(const char *what, uint64 id, UINT isNull);
 			uint64 mOrphanBindings = 0;
 			ComPtr<ID3D12Resource> mDummyCbvBuffer;
@@ -1084,15 +1102,15 @@ namespace nkentseu {
 			UINT64 mFenceValue = 0;
 
 			// (15/12/2026, A3) le chrono GPU : une tranche de requetes par image en vol
-			static constexpr uint32 kNkDx12Chronos = 64;	 ///< chronos (2 requetes chacun) par tranche
+			static constexpr uint32 kNkDx12Chronos = 64;   ///< chronos (2 requetes chacun) par tranche
 			static constexpr uint32 kNkDx12ChronoRing = 8; ///< resultats gardes par chrono entre deux lectures
 			ComPtr<ID3D12QueryHeap> mChronoHeap;
 			ComPtr<ID3D12Resource> mChronoReadback; ///< MAX_FRAMES x 128 x 8 octets, tas READBACK
 			bool mChronoRefuse = false;
 			float64 mChronoNsParTic = 1.0;
-			bool mChronoArmed[MAX_FRAMES] = {};									  ///< tranche ouverte dans cette image
+			bool mChronoArmed[MAX_FRAMES] = {};									 ///< tranche ouverte dans cette image
 			uint64 mChronoBegins[MAX_FRAMES] = {}, mChronoEnds[MAX_FRAMES] = {}; ///< requetes ecrites, par tranche
-			uint64 mChronoResolved[MAX_FRAMES][2] = {};							  ///< requetes resolues, par tranche
+			uint64 mChronoResolved[MAX_FRAMES][2] = {};							 ///< requetes resolues, par tranche
 			uint64 mChronoRes[kNkDx12Chronos][kNkDx12ChronoRing][2] = {};
 			uint32 mChronoResN[kNkDx12Chronos] = {}, mChronoResLu[kNkDx12Chronos] = {};
 			void ChronoCollect(uint32 slice);
@@ -1130,6 +1148,7 @@ namespace nkentseu {
 					ComPtr<IUnknown> obj;
 					UINT64 fenceValue = 0;
 			};
+
 			NkVector<NkDeferredRelease> mDeferredReleases;
 			void DeferRelease(const ComPtr<IUnknown> &obj);
 			void DrainDeferredReleases(UINT64 completedFence);
@@ -1156,3 +1175,5 @@ namespace nkentseu {
 
 } // namespace nkentseu
 #endif // NK_RHI_DX12_ENABLED
+
+#endif // __NKENTSEU_NKRHI_NKDIRECTX12DEVICE_H__

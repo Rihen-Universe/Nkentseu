@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkMath.cpp
 // Port fidèle de libopus silk/log2lin.c (silk_log2lin).
@@ -11,11 +13,11 @@ namespace nkentseu {
 		// Port fidèle de libopus silk/Inlines.h (silk_INVERSE32_varQ).
 		int32 NkSilkMath::INVERSE32_varQ(int32 b32, int32 Qres) {
 			const int32 b_headrm = CLZ32(abs32(b32)) - 1;
-			const int32 b32_nrm = LSHIFT(b32, b_headrm);				 // Q: b_headrm
-			const int32 b32_inv = DIV32_16(kInt32Max >> 2, RSHIFT(b32_nrm, 16)); // Q: 29+16-b_headrm
-			int32 result = LSHIFT(b32_inv, 16);							 // Q: 61-b_headrm
+			const int32 b32_nrm = LSHIFT(b32, b_headrm);								  // Q: b_headrm
+			const int32 b32_inv = DIV32_16(kInt32Max >> 2, RSHIFT(b32_nrm, 16));		  // Q: 29+16-b_headrm
+			int32 result = LSHIFT(b32_inv, 16);											  // Q: 61-b_headrm
 			const int32 err_Q32 = LSHIFT(((int32)1 << 29) - SMULWB(b32_nrm, b32_inv), 3); // Q32
-			result = SMLAWW(result, err_Q32, b32_inv);					 // Q: 61-b_headrm
+			result = SMLAWW(result, err_Q32, b32_inv);									  // Q: 61-b_headrm
 			const int32 lshift = 61 - b_headrm - Qres;
 			if (lshift <= 0) {
 				return LSHIFT_SAT32(result, -lshift);

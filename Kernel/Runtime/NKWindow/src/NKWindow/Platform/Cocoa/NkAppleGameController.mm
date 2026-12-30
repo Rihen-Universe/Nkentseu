@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkAppleGameController.mm
 // =============================================================================
@@ -8,8 +9,9 @@
 //    tant que NKENTSEU_GAMECONTROLLER_REAL n'est pas defini ; ce fichier n'est
 //    alors qu'une unite de compilation vide. ⚠️⚠️
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKWindow/Platform/Cocoa/NkAppleGameController.h"

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // NkPdf.cpp — analyseur de structure PDF (lecture seule).
 //
@@ -17,11 +19,16 @@ namespace nkentseu {
 			static inline bool IsWs(uint8 c) {
 				return c == 0 || c == 9 || c == 10 || c == 12 || c == 13 || c == 32;
 			}
+
 			static inline bool IsDelim(uint8 c) {
-				return c == '(' || c == ')' || c == '<' || c == '>' || c == '[' || c == ']' || c == '{' ||
-					   c == '}' || c == '/' || c == '%';
+				return c == '(' || c == ')' || c == '<' || c == '>' || c == '[' || c == ']' || c == '{' || c == '}' ||
+					   c == '/' || c == '%';
 			}
-			static inline bool IsReg(uint8 c) { return !IsWs(c) && !IsDelim(c); }
+
+			static inline bool IsReg(uint8 c) {
+				return !IsWs(c) && !IsDelim(c);
+			}
+
 			static inline int32 HexVal(uint8 c) {
 				if (c >= '0' && c <= '9')
 					return c - '0';
@@ -222,16 +229,27 @@ namespace nkentseu {
 								break;
 							const uint8 e = mBuf[p++];
 							switch (e) {
-								case 'n': s += '\n'; break;
-								case 'r': s += '\r'; break;
-								case 't': s += '\t'; break;
-								case 'b': s += '\b'; break;
-								case 'f': s += '\f'; break;
+								case 'n':
+									s += '\n';
+									break;
+								case 'r':
+									s += '\r';
+									break;
+								case 't':
+									s += '\t';
+									break;
+								case 'b':
+									s += '\b';
+									break;
+								case 'f':
+									s += '\f';
+									break;
 								case '\r': // continuation de ligne : rien
 									if (p < mBuf.Size() && mBuf[p] == '\n')
 										++p;
 									break;
-								case '\n': break;
+								case '\n':
+									break;
 								default:
 									if (e >= '0' && e <= '7') { // octal, 1 a 3 chiffres
 										int32 o = e - '0';

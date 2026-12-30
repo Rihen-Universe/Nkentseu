@@ -1,7 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkXrTypes.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les types de base du runtime XR : temps, yeux, espaces, états de session, champ de vision, vues, et la projection asymétrique.
+ * @brief Les types de base du runtime XR : temps, yeux, espaces, états de session, champ de vision, vues, et la
+ * projection asymétrique.
  * @ingroup NKXR
  */
 //
@@ -28,8 +30,9 @@
 //     de xrCreateProjectionFov) — absente de NKMath, écrite ici pour ne pas
 //     toucher un module partagé par tout le moteur.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -43,6 +46,7 @@
 namespace nkentseu {
 	namespace xr {
 
+		// clang-format off
 		using nkentseu::float32;
 		using nkentseu::float64;
 		using nkentseu::int64;
@@ -55,6 +59,7 @@ namespace nkentseu {
 		using nkentseu::math::NkVec4f;
 		using nkentseu::math::NkMat4f;
 		using nkentseu::math::NkQuatf;
+		// clang-format on
 
 		// ── Temps XR ─────────────────────────────────────────────────────────
 		// Nanosecondes monotones, origine arbitraire (celle de NkChrono).
@@ -71,7 +76,8 @@ namespace nkentseu {
 		// ── Yeux ─────────────────────────────────────────────────────────────
 		/**
 		 * @enum NkXrEye
-		 * @brief L'œil d'une vue stéréo : gauche (0) ou droit (1), sert d'indice dans les tableaux de NK_XR_EYE_COUNT vues.
+		 * @brief L'œil d'une vue stéréo : gauche (0) ou droit (1), sert d'indice dans les tableaux de NK_XR_EYE_COUNT
+		 * vues.
 		 * @ingroup NKXR
 		 */
 		enum class NkXrEye : uint8 {
@@ -89,7 +95,8 @@ namespace nkentseu {
 		//   STAGE = origine au SOL, au centre de la zone de jeu (roomscale).
 		/**
 		 * @enum NkXrSpaceType
-		 * @brief Les trois espaces de référence d'OpenXR : VIEW (tête), LOCAL (pose initiale, assis), STAGE (sol, roomscale).
+		 * @brief Les trois espaces de référence d'OpenXR : VIEW (tête), LOCAL (pose initiale, assis), STAGE (sol,
+		 * roomscale).
 		 * @ingroup NKXR
 		 */
 		enum class NkXrSpaceType : uint8 {
@@ -109,13 +116,13 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		enum class NkXrSessionState : uint8 {
-			NK_XrSessionState_Idle = 0,       ///< Créée, système pas encore prêt.
-			NK_XrSessionState_Ready = 1,      ///< Le système accepte Begin().
+			NK_XrSessionState_Idle = 0,			///< Créée, système pas encore prêt.
+			NK_XrSessionState_Ready = 1,		///< Le système accepte Begin().
 			NK_XrSessionState_Synchronized = 2, ///< La boucle de frame est calée.
-			NK_XrSessionState_Visible = 3,    ///< Rendu affiché, entrées PAS routées.
-			NK_XrSessionState_Focused = 4,    ///< Affiché + entrées routées à l'app.
-			NK_XrSessionState_Stopping = 5,   ///< L'app DOIT appeler End().
-			NK_XrSessionState_Exiting = 6,    ///< Fin définitive demandée.
+			NK_XrSessionState_Visible = 3,		///< Rendu affiché, entrées PAS routées.
+			NK_XrSessionState_Focused = 4,		///< Affiché + entrées routées à l'app.
+			NK_XrSessionState_Stopping = 5,		///< L'app DOIT appeler End().
+			NK_XrSessionState_Exiting = 6,		///< Fin définitive demandée.
 		};
 
 		// ── Événements de session ────────────────────────────────────────────
@@ -135,9 +142,9 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrEvent {
-			NkXrEventType type = NkXrEventType::NK_XrEventType_None;
-			NkXrSessionState state = NkXrSessionState::NK_XrSessionState_Idle;
-			NkXrTime time = 0;
+				NkXrEventType type = NkXrEventType::NK_XrEventType_None;
+				NkXrSessionState state = NkXrSessionState::NK_XrSessionState_Idle;
+				NkXrTime time = 0;
 		};
 
 		// ── Champ de vision asymétrique (radians signés) ─────────────────────
@@ -146,49 +153,51 @@ namespace nkentseu {
 		// l'étage 2 recopie les valeurs du runtime sans transformation.
 		/**
 		 * @struct NkXrFov
-		 * @brief Le champ de vision d'un œil : quatre demi-angles en radians signés (gauche et bas négatifs), comme XrFovf.
+		 * @brief Le champ de vision d'un œil : quatre demi-angles en radians signés (gauche et bas négatifs), comme
+		 * XrFovf.
 		 * @ingroup NKXR
 		 */
 		struct NkXrFov {
-			float32 angleLeft = 0.f;
-			float32 angleRight = 0.f;
-			float32 angleUp = 0.f;
-			float32 angleDown = 0.f;
+				float32 angleLeft = 0.f;
+				float32 angleRight = 0.f;
+				float32 angleUp = 0.f;
+				float32 angleDown = 0.f;
 
-			// Frustum symétrique depuis deux demi-angles positifs (radians).
-			/**
-			 * @fn Symmetric
-			 * @brief Construit un champ symétrique à partir de deux demi-angles positifs.
-			 * @param halfHorizontal Demi-angle horizontal, en radians, positif.
-			 * @param halfVertical Demi-angle vertical, en radians, positif.
-			 * @return Le champ { -halfHorizontal, halfHorizontal, halfVertical, -halfVertical }.
-			 */
-			static constexpr NkXrFov Symmetric(float32 halfHorizontal, float32 halfVertical) noexcept {
-				return NkXrFov{ -halfHorizontal, halfHorizontal, halfVertical, -halfVertical };
-			}
+				// Frustum symétrique depuis deux demi-angles positifs (radians).
+				/**
+				 * @fn Symmetric
+				 * @brief Construit un champ symétrique à partir de deux demi-angles positifs.
+				 * @param halfHorizontal Demi-angle horizontal, en radians, positif.
+				 * @param halfVertical Demi-angle vertical, en radians, positif.
+				 * @return Le champ { -halfHorizontal, halfHorizontal, halfVertical, -halfVertical }.
+				 */
+				static constexpr NkXrFov Symmetric(float32 halfHorizontal, float32 halfVertical) noexcept {
+					return NkXrFov{-halfHorizontal, halfHorizontal, halfVertical, -halfVertical};
+				}
 
-			/**
-			 * @fn IsSymmetric
-			 * @brief Dit si le champ est symétrique (gauche = -droite et bas = -haut, égalité exacte).
-			 * @return true si les deux paires d'angles sont opposées.
-			 */
-			constexpr bool IsSymmetric() const noexcept {
-				return angleLeft == -angleRight && angleDown == -angleUp;
-			}
+				/**
+				 * @fn IsSymmetric
+				 * @brief Dit si le champ est symétrique (gauche = -droite et bas = -haut, égalité exacte).
+				 * @return true si les deux paires d'angles sont opposées.
+				 */
+				constexpr bool IsSymmetric() const noexcept {
+					return angleLeft == -angleRight && angleDown == -angleUp;
+				}
 		};
 
 		// ── Vue d'un œil : pose + FOV ────────────────────────────────────────
 		// Ce que LocateViews rend pour chaque œil, l'équivalent de XrView.
 		/**
 		 * @struct NkXrView
-		 * @brief La vue d'un œil rendue par LocateViews : position, orientation et champ de vision, l'équivalent de XrView.
+		 * @brief La vue d'un œil rendue par LocateViews : position, orientation et champ de vision, l'équivalent de
+		 * XrView.
 		 * @ingroup NKXR
 		 */
 		struct NkXrView {
-			// Pose de l'œil DANS l'espace de référence demandé.
-			NkVec3f position{ 0.f, 0.f, 0.f };
-			NkQuatf orientation{};
-			NkXrFov fov{};
+				// Pose de l'œil DANS l'espace de référence demandé.
+				NkVec3f position{0.f, 0.f, 0.f};
+				NkQuatf orientation{};
+				NkXrFov fov{};
 		};
 
 		// ── État de frame (WaitFrame) ────────────────────────────────────────
@@ -198,15 +207,15 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrFrameState {
-			// Instant PRÉDIT d'affichage : c'est pour CET instant que les poses
-			// doivent être demandées, pas pour « maintenant » — sinon l'image
-			// est en retard d'une frame sur la tête (la nausée vient de là).
-			NkXrTime predictedDisplayTime = 0;
-			NkXrTime predictedDisplayPeriod = 0;
+				// Instant PRÉDIT d'affichage : c'est pour CET instant que les poses
+				// doivent être demandées, pas pour « maintenant » — sinon l'image
+				// est en retard d'une frame sur la tête (la nausée vient de là).
+				NkXrTime predictedDisplayTime = 0;
+				NkXrTime predictedDisplayPeriod = 0;
 
-			// false = ne pas rendre (fenêtre réduite, casque posé) : soumettre
-			// quand même EndFrame pour garder la boucle synchronisée.
-			bool shouldRender = false;
+				// false = ne pas rendre (fenêtre réduite, casque posé) : soumettre
+				// quand même EndFrame pour garder la boucle synchronisée.
+				bool shouldRender = false;
 		};
 
 		// ── Configuration recommandée d'une vue ──────────────────────────────
@@ -216,8 +225,8 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrViewConfigView {
-			uint32 recommendedWidth = 0;
-			uint32 recommendedHeight = 0;
+				uint32 recommendedWidth = 0;
+				uint32 recommendedHeight = 0;
 		};
 
 		// ── Description du système XR ────────────────────────────────────────
@@ -227,10 +236,10 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrSystemInfo {
-			// Nom lisible du « matériel » (simulateur : « NKXR Simulator »).
-			const char *systemName = "";
-			NkXrViewConfigView views[NK_XR_EYE_COUNT]{};
-			float32 ipdMeters = 0.063f;
+				// Nom lisible du « matériel » (simulateur : « NKXR Simulator »).
+				const char *systemName = "";
+				NkXrViewConfigView views[NK_XR_EYE_COUNT]{};
+				float32 ipdMeters = 0.063f;
 		};
 
 		// ── Conventions directionnelles d'une orientation XR ─────────────────
@@ -283,7 +292,8 @@ namespace nkentseu {
 		 * @param depthZeroToOne true : profondeur [0, 1] (Vulkan, DX) ; false : [-1, 1] (OpenGL).
 		 * @return La matrice de projection.
 		 */
-		inline NkMat4f NkXrProjectionFromFov(const NkXrFov &fov, float32 nearPlane, float32 farPlane, bool depthZeroToOne) noexcept {
+		inline NkMat4f NkXrProjectionFromFov(const NkXrFov &fov, float32 nearPlane, float32 farPlane,
+											 bool depthZeroToOne) noexcept {
 			const float32 tanLeft = math::NkTan(fov.angleLeft);
 			const float32 tanRight = math::NkTan(fov.angleRight);
 			const float32 tanUp = math::NkTan(fov.angleUp);
@@ -305,8 +315,7 @@ namespace nkentseu {
 			if (depthZeroToOne) {
 				result.mat[2][2] = farPlane / (nearPlane - farPlane);
 				result.mat[3][2] = (farPlane * nearPlane) / (nearPlane - farPlane);
-			}
-			else {
+			} else {
 				result.mat[2][2] = (farPlane + nearPlane) / (nearPlane - farPlane);
 				result.mat[3][2] = (2.f * farPlane * nearPlane) / (nearPlane - farPlane);
 			}

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 
 /**
  * @file NkVp8Decoder.h
@@ -10,4 +12,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKVP8DECODER_H__
+#define __NKENTSEU_NKMEDIA_NKVP8DECODER_H__
 #include "NKImage/Codecs/VP8/NkVp8Decoder.h"
+
+#endif // __NKENTSEU_NKMEDIA_NKVP8DECODER_H__

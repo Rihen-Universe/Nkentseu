@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkOpenglCompat41.cpp — DOUBLURES 4.2-4.5 POUR UN CONTEXTE OPENGL 4.1 CORE
 // (voir NkOpenglCompat41.h pour le pourquoi)
@@ -36,8 +38,9 @@ namespace nkentseu {
 			reported = true;
 			logger_src.Errorf("[NkRHI_GL][4.1] refus nomme : %s (absent d'OpenGL 4.1 core)\n", what);
 		}
-		bool gDitCalcul = false, gDitImages = false, gDitBaseInstance = false, gDitCopie = false,
-			 gDitFormat = false, gDitVao = false;
+
+		bool gDitCalcul = false, gDitImages = false, gDitBaseInstance = false, gDitCopie = false, gDitFormat = false,
+			 gDitVao = false;
 
 		// ── Liaisons sauvees / restaurees ───────────────────────────────────────
 		GLenum NkRequeteTexture(GLenum target) {
@@ -78,10 +81,12 @@ namespace nkentseu {
 		struct NkBoundTexture {
 				GLenum target;
 				GLint before = 0;
+
 				explicit NkBoundTexture(GLuint tex) : target(NkCibleDe(tex)) {
 					glGetIntegerv(NkRequeteTexture(target), &before);
 					glBindTexture(target, tex);
 				}
+
 				~NkBoundTexture() {
 					glBindTexture(target, (GLuint)before);
 				}
@@ -101,10 +106,12 @@ namespace nkentseu {
 		struct NkBoundBuffer {
 				GLenum target;
 				GLint before = 0;
+
 				NkBoundBuffer(GLenum c, GLuint b) : target(c) {
 					glGetIntegerv(NkRequeteTampon(c), &before);
 					glBindBuffer(c, b);
 				}
+
 				~NkBoundBuffer() {
 					glBindBuffer(target, (GLuint)before);
 				}
@@ -113,11 +120,13 @@ namespace nkentseu {
 		struct NkBoundFbo {
 				GLenum target;
 				GLint before = 0;
+
 				NkBoundFbo(GLenum c, GLuint f) : target(c) {
 					glGetIntegerv(c == GL_READ_FRAMEBUFFER ? GL_READ_FRAMEBUFFER_BINDING : GL_DRAW_FRAMEBUFFER_BINDING,
 								  &before);
 					glBindFramebuffer(c, f);
 				}
+
 				~NkBoundFbo() {
 					glBindFramebuffer(target, (GLuint)before);
 				}
@@ -125,10 +134,12 @@ namespace nkentseu {
 
 		struct NkBoundVao {
 				GLint before = 0;
+
 				explicit NkBoundVao(GLuint v) {
 					glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &before);
 					glBindVertexArray(v);
 				}
+
 				~NkBoundVao() {
 					glBindVertexArray((GLuint)before);
 				}
@@ -420,7 +431,8 @@ namespace nkentseu {
 				switch (target) {
 					case GL_TEXTURE_1D:
 						if (compresse)
-							glCompressedTexImage1D(target, n, internal, lw, 0, NkOctetsCompresses(internal, lw, 1), nullptr);
+							glCompressedTexImage1D(target, n, internal, lw, 0, NkOctetsCompresses(internal, lw, 1),
+												   nullptr);
 						else
 							glTexImage1D(target, n, (GLint)internal, lw, 0, format, type, nullptr);
 						break;
@@ -707,8 +719,8 @@ namespace nkentseu {
 		}
 
 		void GLAD_API_PTR Emu_CompressedTextureSubImage3D(GLuint tex, GLint niveau, GLint x, GLint y, GLint z,
-														  GLsizei w, GLsizei h, GLsizei d, GLenum format,
-														  GLsizei size, const void *data) {
+														  GLsizei w, GLsizei h, GLsizei d, GLenum format, GLsizei size,
+														  const void *data) {
 			NkBoundTexture lie(tex);
 			if (lie.target == GL_TEXTURE_CUBE_MAP) {
 				const GLsizei face = d > 0 ? size / d : size;
@@ -733,9 +745,14 @@ namespace nkentseu {
 				glBindTexture(NkCibleDe(tex), tex);
 			} else {
 				// DSA : 0 delie TOUTES les cibles de l'unite.
-				static const GLenum kCibles[] = {GL_TEXTURE_1D,		  GL_TEXTURE_2D,		 GL_TEXTURE_3D,
-												 GL_TEXTURE_1D_ARRAY, GL_TEXTURE_2D_ARRAY,	 GL_TEXTURE_CUBE_MAP,
-												 GL_TEXTURE_CUBE_MAP_ARRAY, GL_TEXTURE_2D_MULTISAMPLE,
+				static const GLenum kCibles[] = {GL_TEXTURE_1D,
+												 GL_TEXTURE_2D,
+												 GL_TEXTURE_3D,
+												 GL_TEXTURE_1D_ARRAY,
+												 GL_TEXTURE_2D_ARRAY,
+												 GL_TEXTURE_CUBE_MAP,
+												 GL_TEXTURE_CUBE_MAP_ARRAY,
+												 GL_TEXTURE_2D_MULTISAMPLE,
 												 GL_TEXTURE_RECTANGLE};
 				for (GLenum c : kCibles)
 					glBindTexture(c, 0);
@@ -831,8 +848,7 @@ namespace nkentseu {
 			NkFormatAttrib(vao, a, size, type, norm, false, decalage);
 		}
 
-		void GLAD_API_PTR Emu_VertexArrayAttribIFormat(GLuint vao, GLuint a, GLint size, GLenum type,
-													   GLuint decalage) {
+		void GLAD_API_PTR Emu_VertexArrayAttribIFormat(GLuint vao, GLuint a, GLint size, GLenum type, GLuint decalage) {
 			NkFormatAttrib(vao, a, size, type, GL_FALSE, true, decalage);
 		}
 
@@ -904,9 +920,9 @@ namespace nkentseu {
 			return glCheckFramebufferStatus(c);
 		}
 
-		void GLAD_API_PTR Emu_BlitNamedFramebuffer(GLuint lu, GLuint written, GLint sx0, GLint sy0, GLint sx1, GLint sy1,
-												   GLint dx0, GLint dy0, GLint dx1, GLint dy1, GLbitfield mask,
-												   GLenum filtre) {
+		void GLAD_API_PTR Emu_BlitNamedFramebuffer(GLuint lu, GLuint written, GLint sx0, GLint sy0, GLint sx1,
+												   GLint sy1, GLint dx0, GLint dy0, GLint dx1, GLint dy1,
+												   GLbitfield mask, GLenum filtre) {
 			NkBoundFbo l1(GL_READ_FRAMEBUFFER, lu);
 			NkBoundFbo l2(GL_DRAW_FRAMEBUFFER, written);
 			glBlitFramebuffer(sx0, sy0, sx1, sy1, dx0, dy0, dx1, dy1, mask, filtre);
@@ -975,59 +991,59 @@ namespace nkentseu {
 	// Toutes les doublures, une ligne chacune (X-macro) : la meme liste sert a
 	// les POSER (NkGLCompat41Installer) et, en simulation, a faire le vide que
 	// laisse un contexte 4.1 (NkGLCompat41Simuler).
-#define NK_GL41_DOUBLURES(X)                                                                                \
-	X(CreateBuffers) \
-	X(NamedBufferData) \
-	X(NamedBufferSubData) \
-	X(MapNamedBufferRange) \
-	X(UnmapNamedBuffer) \
-	X(GetNamedBufferSubData) \
-	X(CopyNamedBufferSubData) \
-	X(CreateTextures) \
-	X(TextureStorage1D) \
-	X(TextureStorage2D) \
-	X(TextureStorage3D) \
-	X(TextureStorage2DMultisample) \
-	X(TextureSubImage2D) \
-	X(TextureSubImage3D) \
-	X(CompressedTextureSubImage2D) \
-	X(CompressedTextureSubImage3D) \
-	X(GenerateTextureMipmap) \
-	X(BindTextureUnit) \
-	X(GetTextureImage) \
-	X(CreateSamplers) \
-	X(CreateVertexArrays) \
-	X(EnableVertexArrayAttrib) \
-	X(VertexArrayAttribFormat) \
-	X(VertexArrayAttribIFormat) \
-	X(VertexArrayAttribBinding) \
-	X(VertexArrayBindingDivisor) \
-	X(CreateFramebuffers) \
-	X(NamedFramebufferTexture) \
-	X(NamedFramebufferDrawBuffer) \
-	X(NamedFramebufferDrawBuffers) \
-	X(NamedFramebufferReadBuffer) \
-	X(CheckNamedFramebufferStatus) \
-	X(BlitNamedFramebuffer) \
-	X(TexStorage2D) \
-	X(TexStorage3D) \
-	X(BindVertexBuffer) \
-	X(VertexAttribFormat) \
-	X(VertexAttribIFormat) \
-	X(VertexAttribBinding) \
-	X(VertexBindingDivisor) \
-	X(DrawArraysInstancedBaseInstance) \
-	X(DrawElementsInstancedBaseVertexBaseInstance) \
-	X(MultiDrawArraysIndirect) \
-	X(MultiDrawElementsIndirect) \
-	X(CopyImageSubData) \
-	X(DispatchCompute) \
-	X(DispatchComputeIndirect) \
-	X(BindImageTexture) \
-	X(MemoryBarrier) \
-	X(ObjectLabel) \
-	X(PushDebugGroup) \
-	X(PopDebugGroup) \
+#define NK_GL41_DOUBLURES(X)                                                                                           \
+	X(CreateBuffers)                                                                                                   \
+	X(NamedBufferData)                                                                                                 \
+	X(NamedBufferSubData)                                                                                              \
+	X(MapNamedBufferRange)                                                                                             \
+	X(UnmapNamedBuffer)                                                                                                \
+	X(GetNamedBufferSubData)                                                                                           \
+	X(CopyNamedBufferSubData)                                                                                          \
+	X(CreateTextures)                                                                                                  \
+	X(TextureStorage1D)                                                                                                \
+	X(TextureStorage2D)                                                                                                \
+	X(TextureStorage3D)                                                                                                \
+	X(TextureStorage2DMultisample)                                                                                     \
+	X(TextureSubImage2D)                                                                                               \
+	X(TextureSubImage3D)                                                                                               \
+	X(CompressedTextureSubImage2D)                                                                                     \
+	X(CompressedTextureSubImage3D)                                                                                     \
+	X(GenerateTextureMipmap)                                                                                           \
+	X(BindTextureUnit)                                                                                                 \
+	X(GetTextureImage)                                                                                                 \
+	X(CreateSamplers)                                                                                                  \
+	X(CreateVertexArrays)                                                                                              \
+	X(EnableVertexArrayAttrib)                                                                                         \
+	X(VertexArrayAttribFormat)                                                                                         \
+	X(VertexArrayAttribIFormat)                                                                                        \
+	X(VertexArrayAttribBinding)                                                                                        \
+	X(VertexArrayBindingDivisor)                                                                                       \
+	X(CreateFramebuffers)                                                                                              \
+	X(NamedFramebufferTexture)                                                                                         \
+	X(NamedFramebufferDrawBuffer)                                                                                      \
+	X(NamedFramebufferDrawBuffers)                                                                                     \
+	X(NamedFramebufferReadBuffer)                                                                                      \
+	X(CheckNamedFramebufferStatus)                                                                                     \
+	X(BlitNamedFramebuffer)                                                                                            \
+	X(TexStorage2D)                                                                                                    \
+	X(TexStorage3D)                                                                                                    \
+	X(BindVertexBuffer)                                                                                                \
+	X(VertexAttribFormat)                                                                                              \
+	X(VertexAttribIFormat)                                                                                             \
+	X(VertexAttribBinding)                                                                                             \
+	X(VertexBindingDivisor)                                                                                            \
+	X(DrawArraysInstancedBaseInstance)                                                                                 \
+	X(DrawElementsInstancedBaseVertexBaseInstance)                                                                     \
+	X(MultiDrawArraysIndirect)                                                                                         \
+	X(MultiDrawElementsIndirect)                                                                                       \
+	X(CopyImageSubData)                                                                                                \
+	X(DispatchCompute)                                                                                                 \
+	X(DispatchComputeIndirect)                                                                                         \
+	X(BindImageTexture)                                                                                                \
+	X(MemoryBarrier)                                                                                                   \
+	X(ObjectLabel)                                                                                                     \
+	X(PushDebugGroup)                                                                                                  \
+	X(PopDebugGroup)                                                                                                   \
 	X(DebugMessageInsert)
 
 	int NkGLCompat41Installer() {
@@ -1040,10 +1056,10 @@ namespace nkentseu {
 
 		// Pose la doublure de glXxx SEULEMENT si le pilote ne la fournit pas.
 		int poses = 0;
-#define NK_GL41_POSER(name) \
-	if (!glad_gl##name) { \
-		glad_gl##name = &Emu_##name; \
-		++poses; \
+#define NK_GL41_POSER(name)                                                                                            \
+	if (!glad_gl##name) {                                                                                              \
+		glad_gl##name = &Emu_##name;                                                                                   \
+		++poses;                                                                                                       \
 	}
 		NK_GL41_DOUBLURES(NK_GL41_POSER)
 #undef NK_GL41_POSER
@@ -1081,6 +1097,7 @@ namespace nkentseu {
 	int NkGLCompat41Installer() {
 		return 0;
 	}
+
 	const char *NkGLCompat41Refused() {
 		return "";
 	}

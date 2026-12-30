@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -14,6 +17,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKVIDEOREADER_H__
+#define __NKENTSEU_NKMEDIA_NKVIDEOREADER_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -53,8 +59,9 @@ namespace nkentseu {
 				// (14/12/2026, unkeny-video, V1) LA COULEUR QUE DIT LE FLUX, et que suit la conversion en RGBA (H.264 :
 				// VUI matrix_coefficients et video_full_range_flag ; VP9 : color_space et color_range ; les autres
 				// codecs : BT.601 plage limitée, comme avant). Connue dès Open pour H.264 (avcC) et VP9.
-				const char *matrix = "bt601"; ///< "bt601" (aussi un flux qui ne dit rien), "bt709", "bt2020", "smpte240"
-				bool fullRange = false;		///< vrai : Y de 0 à 255 (JPEG, navigateur) ; faux : de 16 à 235 (télévision)
+				const char *matrix =
+					"bt601";			///< "bt601" (aussi un flux qui ne dit rien), "bt709", "bt2020", "smpte240"
+				bool fullRange = false; ///< vrai : Y de 0 à 255 (JPEG, navigateur) ; faux : de 16 à 235 (télévision)
 		};
 
 		/**
@@ -152,7 +159,7 @@ namespace nkentseu {
 				 * @fn SelfTestH264
 				 * @brief Aller-retour H.264 : NkH264Encoder écrit des mp4 à plusieurs tranches (aplat rouge plein
 				 *        cadre, carré rouge sur fond sombre, carré qui bouge ; gop 1 puis 30), le lecteur les relit et
-				 *        chaque critère est vérifié (10/12/2026, unkeny-film-2).
+				 *        chaque critère est vérifié (10/12/2026).
 				 * @param dossier Où écrire les mp4, gardés pour un témoin externe ; nul vaut le dossier courant.
 				 * @param rapport Reçoit une ligne par critère, marquée [ OK ] ou [ECHEC].
 				 * @return Le nombre de critères en échec ; 0 si tout est vert.
@@ -161,10 +168,10 @@ namespace nkentseu {
 
 				/**
 				 * @fn SelfTestColors
-				 * @brief Banc des couleurs : relit les deux mires versionnées de dossier (couleurs_bt709_vp9.webm, BT.709
-				 *        pleine plage ; couleurs_bt709_h264.mp4, BT.709 plage limitée) et vérifie la matrice et la plage
-				 *        lues, le nombre d'images, et le centre des 8 cases à 8 niveaux près (14/12/2026,
-				 *        unkeny-video, V1).
+				 * @brief Banc des couleurs : relit les deux mires versionnées de dossier (couleurs_bt709_vp9.webm,
+				 * BT.709 pleine plage ; couleurs_bt709_h264.mp4, BT.709 plage limitée) et vérifie la matrice et la
+				 * plage lues, le nombre d'images, et le centre des 8 cases à 8 niveaux près (14/12/2026, unkeny-video,
+				 * V1).
 				 * @param dossier Le dossier des deux mires ; leur origine est écrite dans NkVideoReader.cpp.
 				 * @param rapport Reçoit une ligne par critère, marquée [ OK ] ou [ECHEC].
 				 * @return Le nombre de critères en échec ; 0 si tout est vert.
@@ -183,3 +190,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKVIDEOREADER_H__

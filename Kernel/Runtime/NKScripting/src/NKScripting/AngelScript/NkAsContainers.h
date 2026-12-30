@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkAsContainers : le TABLEAU d'AngelScript (array<T>, et la syntaxe T[]) et les MÉTHODES DE TEXTE de `string`
 // (s[i], substr, find, findFirst, findLast, isEmpty, opCmp), écrits sur NOS conteneurs (NkVector, NkString), jamais
 // par les modules d'extension d'AngelScript (scriptarray, scriptstdstring : std::vector, std::string).
-// (06/12/2026, ukblob-langages-5 ; décision du coordinateur pour qu'UKBlob se joue en AngelScript comme en C#.)
+// (06/12/2026 ; décidé pour qu'UKBlob se joue en AngelScript comme en C#.)
 //
 // Mêmes noms et même sens que les modules d'extension d'AngelScript, pour qu'un script écrit ailleurs se lise ici :
 //   array<T> : length, resize, isEmpty, insertLast, insertAt, removeLast, removeAt, opIndex, opAssign, la liste
@@ -10,7 +14,7 @@
 //   string   : opIndex (un octet, uint8, en lecture et en écriture), substr(début, nombre = -1), find et findFirst
 //              (premier, -1 si absent), findLast, isEmpty, opCmp (<, >, <=, >=).
 // Un index hors du tableau ou du texte lève l'exception de script « Index out of range » (jamais une lecture hors
-// mémoire). Le banc : les sondes AngelScript d'UKBlob (Tests/agents_14-10/ukblob-langages-5).
+// mémoire). Le banc : les sondes AngelScript d'UKBlob.
 /**
  * @file NkAsContainers.h
  * @brief Le tableau d'AngelScript (array<T>, T[]) et les méthodes de texte de `string`, écrits sur NkVector et

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkOpenglAppleContext.mm — CONTEXTE NSOPENGL 4.1 CORE POUR LE DEVICE GL
 // (voir NkOpenglAppleContext.h). Compile sous ARC (nkobjcarc, NKRHI.jenga).
@@ -29,6 +31,7 @@ namespace nkentseu {
 				bool accelere;
 				const char *name;
 		};
+
 		const Attempt essais[] = {
 			{true, "4.1 core accelere"},
 			{false, "4.1 core sans acceleration exigee (rendu logiciel d'Apple possible)"},

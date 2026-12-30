@@ -1,5 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
- * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+ * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @File    NkUILayout2.cpp
  * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @Brief   SaveLayout/LoadLayout, ColorPicker complet, NKFont intégration,
@@ -71,7 +74,10 @@ namespace nkentseu {
 				nkentseu::NkSnprintf(tmp, sizeof(tmp), "%d", v);
 				W(tmp);
 			};
-			auto B = [&](bool v) { W(v ? "true" : "false"); };
+			auto B = [&](bool v) {
+				// Écrit le booléen en toutes lettres.
+				W(v ? "true" : "false");
+			};
 			auto S = [&](const char *s) {
 				W("\"");
 				W(s);
@@ -531,8 +537,8 @@ namespace nkentseu {
 			}
 
 			// Input hex
-			nkentseu::NkSnprintf(st->hexBuf, sizeof(st->hexBuf), "#%02X%02X%02X%02X", newColor.r, newColor.g, newColor.b,
-					   newColor.a);
+			nkentseu::NkSnprintf(st->hexBuf, sizeof(st->hexBuf), "#%02X%02X%02X%02X", newColor.r, newColor.g,
+								 newColor.b, newColor.a);
 			NkUI::InputText(ctx, ls, dl, font, "##hex", st->hexBuf, sizeof(st->hexBuf), totalW);
 			// Parse hex si modifié
 			if (::strlen(st->hexBuf) == 9 && st->hexBuf[0] == '#') {

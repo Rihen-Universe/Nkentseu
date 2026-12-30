@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKVOXELTYPES_H__
+#define __NKENTSEU_NKRENDERER_NKVOXELTYPES_H__
 /**
  * @file NkVoxelTypes.h
  * @brief Les types de base de l'édition de voxels : des calculs GPU bornés par la boîte de la brosse, le
@@ -38,22 +43,28 @@ namespace nkentseu {
 		// Mode de brosse 3D. Chaque mode = un kernel compute distinct.
 		// ─────────────────────────────────────────────────────────────────────
 		enum class NkVoxelBrushMode : uint8 {
-			NK_VoxelBrushMode_Add = 0,		///< Ajoute de la densite (depose de la matiere).
-			NK_VoxelBrushMode_Sub = 1,		///< Retire de la densite (creuse).
-			NK_VoxelBrushMode_Paint = 2,	///< Peint la couleur sans changer la densite.
-			NK_VoxelBrushMode_Smooth = 3,	///< Lisse la densite (moyenne du voisinage 3D).
+			NK_VoxelBrushMode_Add = 0,	   ///< Ajoute de la densite (depose de la matiere).
+			NK_VoxelBrushMode_Sub = 1,	   ///< Retire de la densite (creuse).
+			NK_VoxelBrushMode_Paint = 2,   ///< Peint la couleur sans changer la densite.
+			NK_VoxelBrushMode_Smooth = 3,  ///< Lisse la densite (moyenne du voisinage 3D).
 			NK_VoxelBrushMode_Flatten = 4, ///< Aplati vers un plan.
 			NK_VoxelBrushMode_Count
 		};
 
 		// Profil d'attenuation radiale (centre -> bord, en 3D).
-		enum class NkVoxelFalloff : uint8 { NK_VoxelFalloff_Smooth = 0, NK_VoxelFalloff_Linear = 1, NK_VoxelFalloff_Constant = 2, NK_VoxelFalloff_Sphere = 3, NK_VoxelFalloff_Count };
+		enum class NkVoxelFalloff : uint8 {
+			NK_VoxelFalloff_Smooth = 0,
+			NK_VoxelFalloff_Linear = 1,
+			NK_VoxelFalloff_Constant = 2,
+			NK_VoxelFalloff_Sphere = 3,
+			NK_VoxelFalloff_Count
+		};
 
 		// Formats des cibles du volume (storage images 3D, NK_UNORDERED_ACCESS).
 		struct NkVoxelFormat {
-				NkGPUFormat density = NkGPUFormat::NK_GPUFormat_R16_Float;	///< Densite signee (SDF-like) ou occupation.
+				NkGPUFormat density = NkGPUFormat::NK_GPUFormat_R16_Float; ///< Densite signee (SDF-like) ou occupation.
 				NkGPUFormat material = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm; ///< id mat / roughness / metallic.
-				NkGPUFormat color = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;	///< Albedo peint.
+				NkGPUFormat color = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;	  ///< Albedo peint.
 		};
 
 		// Config a la creation du sous-systeme.
@@ -106,3 +117,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKVOXELTYPES_H__

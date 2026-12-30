@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkVulkanCommandBuffer.cpp
 // =============================================================================
 #ifdef NK_RHI_VK_ENABLED
@@ -51,7 +53,7 @@ namespace nkentseu {
 			return false;
 		}
 		mRecording = true;
-		mRejectedSets = 0; // (trr23)
+		mRejectedSets = 0; //
 		mPassRejected = false;
 		if (mDev) // (18/11/2026) le chrono GPU : la remise a zero de la tranche de l'image, hors passe de rendu
 			mDev->VkChronoDebutCommandes(mCmdBuf);
@@ -81,7 +83,7 @@ namespace nkentseu {
 		const VkFramebuffer vkFb = mDev->GetVkFB(fb.id);
 		if (vkFb == VK_NULL_HANDLE)
 			return false;
-		// (02/12/2026, trr23) une cible detruite encore liee : la passe est REFUSEE (le VkFramebuffer garde une vue
+		// (02/12/2026) une cible detruite encore liee : la passe est REFUSEE (le VkFramebuffer garde une vue
 		// liberee) ; ses traces sont sautes et EndRenderPass ne ferme rien. NkOrphanBindings.h.
 		if (!mDev->FramebufferUsable(fb.id)) {
 			mPassRejected = true;
@@ -136,7 +138,7 @@ namespace nkentseu {
 	}
 
 	void NkVulkanCommandBuffer::EndRenderPass() {
-		if (mPassRejected) { // (trr23) la passe refusee n'a rien ouvert
+		if (mPassRejected) { // la passe refusee n'a rien ouvert
 			mPassRejected = false;
 			return;
 		}
@@ -213,9 +215,9 @@ namespace nkentseu {
 			if (!reported) {
 				reported = true;
 				logger.Errorf("[NkRHI_VK][ERR] BindGraphicsPipeline : pipeline id=%llu INTROUVABLE — non lie. "
-						  "Lier VK_NULL_HANDLE est un comportement indefini ; le tirage qui suit "
-						  "ne dessinera rien. (dit une seule fois)\n",
-						  (unsigned long long)p.id);
+							  "Lier VK_NULL_HANDLE est un comportement indefini ; le tirage qui suit "
+							  "ne dessinera rien. (dit une seule fois)\n",
+							  (unsigned long long)p.id);
 			}
 			return;
 		}
@@ -231,8 +233,8 @@ namespace nkentseu {
 			if (!reported) {
 				reported = true;
 				logger.Errorf("[NkRHI_VK][ERR] BindComputePipeline : pipeline id=%llu INTROUVABLE — non lie. "
-						  "(dit une seule fois)\n",
-						  (unsigned long long)p.id);
+							  "(dit une seule fois)\n",
+							  (unsigned long long)p.id);
 			}
 			return;
 		}
@@ -242,7 +244,7 @@ namespace nkentseu {
 	}
 
 	void NkVulkanCommandBuffer::BindDescriptorSet(NkDescSetHandle set, uint32 idx, uint32 *off, uint32 cnt) {
-		// (02/12/2026, trr23) un jeu qui lie une ressource detruite est REFUSE (jamais lie : sa vue est liberee) ; les
+		// (02/12/2026) un jeu qui lie une ressource detruite est REFUSE (jamais lie : sa vue est liberee) ; les
 		// traces qui suivent sont sautes jusqu'a une liaison saine au meme indice. NkOrphanBindings.h.
 		const uint32 bit = idx < 32 ? (1u << idx) : 0u;
 		if (!mDev->SetUsable(set.id)) {
@@ -315,7 +317,7 @@ namespace nkentseu {
 	}
 
 	// ── Draw (les publiques comptent dans NkICommandBuffer, patron NVI) ──────────
-	// (02/12/2026, trr23) chaque trace et chaque envoi est saute tant qu'un jeu refuse ou une passe refusee tient
+	// (02/12/2026) chaque trace et chaque envoi est saute tant qu'un jeu refuse ou une passe refusee tient
 	void NkVulkanCommandBuffer::DrawImpl(uint32 v, uint32 i, uint32 fv, uint32 fi) {
 		if (mRejectedSets != 0 || mPassRejected)
 			return;

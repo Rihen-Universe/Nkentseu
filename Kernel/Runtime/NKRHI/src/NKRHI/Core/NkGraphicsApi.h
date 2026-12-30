@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKGRAPHICSAPI_H__
+#define __NKENTSEU_NKRHI_NKGRAPHICSAPI_H__
 /**
  * @file NkGraphicsApi.h
  * @brief Nom lisible d'une API graphique (l'énumération NkGraphicsApi vient de NKEvent).
@@ -39,3 +44,5 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKGRAPHICSAPI_H__

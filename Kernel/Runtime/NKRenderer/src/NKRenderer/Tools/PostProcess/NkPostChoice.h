@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPOSTCHOICE_H__
+#define __NKENTSEU_NKRENDERER_NKPOSTCHOICE_H__
 /**
  * @file NkPostChoice.h
  * @brief Les choix de réglage des passes (NkPostConfig contre la variable de mesure), en un seul endroit et
@@ -12,8 +17,8 @@
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // (02/12/2026) LES CHOIX DE REGLAGE DES PASSES : la configuration (NkPostConfig) contre la
-// variable d'environnement de mesure, a un seul endroit et sans effet de bord (ni device ni environnement lus ici), pour
-// qu'un banc les eprouve hors de l'application : Tests\temps_reel_realiste\outils\banc_post_choix.cpp (la table de
+// variable d'environnement de mesure, a un seul endroit et sans effet de bord (ni device ni environnement lus ici),
+// pour qu'un banc les eprouve hors de l'application : Tests\temps_reel_realiste\outils\banc_post_choix.cpp (la table de
 // verite, et sa contre-epreuve). Appeles par NkPostProcessStack.cpp (RunTAAInPass, RunTAAUInPass, DrawSSAOPass), qui
 // lit les variables. Les demandes D1 et D2 du rendu de Noge : que Noge pose
 // ses reglages dans la configuration au lieu d'ecrire dans l'environnement du processus.
@@ -57,15 +62,16 @@ namespace nkentseu {
 		}
 
 		/**
-		 * @brief Range les deux reglages du TAA du feuillage au-dessus du bit 8192 (pp_taa.frag.nksl les lit dans PP_TAAF) :
-		 * G (bits 14 a 17) : le gamma de la boite de variance sous le masque = 0,25 x G ; H (bits 18 a 21) : le melange a
-		 * faible vitesse sous le masque = 0,90 + 0,005 x H. Un champ a 0 garde le defaut du nuanceur (gamma 2,0, melange 0,95).
-		 * Sans le bit 8192, les bits reviennent tels quels (le TAA d'avant, au bit).
+		 * @brief Range les deux reglages du TAA du feuillage au-dessus du bit 8192 (pp_taa.frag.nksl les lit dans
+		 * PP_TAAF) : G (bits 14 a 17) : le gamma de la boite de variance sous le masque = 0,25 x G ; H (bits 18 a 21) :
+		 * le melange a faible vitesse sous le masque = 0,90 + 0,005 x H. Un champ a 0 garde le defaut du nuanceur
+		 * (gamma 2,0, melange 0,95). Sans le bit 8192, les bits reviennent tels quels (le TAA d'avant, au bit).
 		 * @param bits Les bits rendus par NkTaaVariantBits.
 		 * @param gammaText Le texte de NK_TAA_FEUILLAGE_GAMMA (nullptr : absente) : de 0,25 a 3,75, arrondi au quart.
-		 * @param blendText Le texte de NK_TAA_FEUILLAGE_MELANGE (nullptr : absente) : de 0,905 a 0,975, arrondi a 0,005.
-		 * @return Les bits a pousser (1 + bits dans p2.y). Une valeur hors bornes est ramenee a la borne ; un texte mal forme
-		 * laisse le champ tel que les bits le portaient.
+		 * @param blendText Le texte de NK_TAA_FEUILLAGE_MELANGE (nullptr : absente) : de 0,905 a 0,975, arrondi a
+		 * 0,005.
+		 * @return Les bits a pousser (1 + bits dans p2.y). Une valeur hors bornes est ramenee a la borne ; un texte mal
+		 * forme laisse le champ tel que les bits le portaient.
 		 */
 		inline int32 NkTaaFeuillageBits(int32 bits, const char *gammaText, const char *blendText) noexcept {
 			if (!NkTaaFoliageMask(bits))
@@ -106,8 +112,8 @@ namespace nkentseu {
 		/**
 		 * @brief (22/12/2026) L'ombre de contact tourne-t-elle (NkPostConfig::contact) ? Jamais quand la
 		 * SSAO tourne : elle l'emporte, au bit.
-		 * @param variableText Le texte de NK_OMBRE_CONTACT (nullptr : absente) : « 0 » l'eteint (l'avant, au bit), « 1 »
-		 * l'allume ; tout autre texte est sans effet.
+		 * @param variableText Le texte de NK_OMBRE_CONTACT (nullptr : absente) : « 0 » l'eteint (l'avant, au bit), « 1
+		 * » l'allume ; tout autre texte est sans effet.
 		 * @param ssao NkPostConfig::ssao.
 		 * @param configField NkPostConfig::contact.
 		 * @return true si l'ombre de contact tourne.
@@ -132,3 +138,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKPOSTCHOICE_H__

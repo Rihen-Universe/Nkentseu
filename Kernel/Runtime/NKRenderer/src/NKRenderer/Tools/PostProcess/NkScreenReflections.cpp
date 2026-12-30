@@ -1,8 +1,11 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkScreenReflections.cpp — (20/11/2026) les passes de preparation des reflets dans l'ecran.
-// Voir NkScreenReflections.h et Include/NkSsr.glsli. Le motif est celui du mode film (NkPostProcessStack::RunFilmInPass) :
-// un triangle plein ecran, un jeu de descripteurs a soi, des constantes poussees, un pipeline cree a la demande.
+// Voir NkScreenReflections.h et Include/NkSsr.glsli. Le motif est celui du mode film
+// (NkPostProcessStack::RunFilmInPass) : un triangle plein ecran, un jeu de descripteurs a soi, des constantes poussees,
+// un pipeline cree a la demande.
 // =============================================================================
 #include "NkScreenReflections.h"
 #include "NKRenderer/Core/NkResources.h"
@@ -42,7 +45,7 @@ namespace nkentseu {
 				mDevice->DestroyDescriptorSetLayout(mLayoutNiv);
 			mLayoutPrep = {};
 			mLayoutNiv = {};
-			// (trr16) la passe a part
+			// la passe a part
 			if (mPipeTrace.IsValid())
 				mDevice->DestroyPipeline(mPipeTrace);
 			if (mPipeResolve.IsValid())
@@ -81,9 +84,11 @@ namespace nkentseu {
 			NkDescSetHandle &layout = prep ? mLayoutPrep : mLayoutNiv;
 			if (!layout.IsValid()) {
 				NkDescriptorSetLayoutDesc dl;
-				dl.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				dl.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					   ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				if (prep)
-					dl.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+					dl.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+						   ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				layout = mDevice->CreateDescriptorSetLayout(dl);
 				NkDescSetHandle *sets = prep ? mPrepSets : mLevelSets;
 				for (int i = 0; i < kSets; i++)
@@ -116,7 +121,7 @@ namespace nkentseu {
 		}
 
 		bool NkScreenReflections::RunPrepInPass(NkICommandBuffer *cmd, NkTextureHandle scene, NkTextureHandle depth,
-										   float32 A, float32 B, NkRenderPassHandle rp) {
+												float32 A, float32 B, NkRenderPassHandle rp) {
 			if (!cmd || !scene.IsValid() || !depth.IsValid() || !Pipeline(true, rp)) {
 				if (!mFailureReported)
 					logger.Error("[NkRefletsEcran] preparation impossible (nuanceur, pipeline ou cibles)\n");
@@ -137,8 +142,8 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool NkScreenReflections::RunNivInPass(NkICommandBuffer *cmd, NkTextureHandle source, uint32 width, uint32 height,
-										  NkRenderPassHandle rp) {
+		bool NkScreenReflections::RunNivInPass(NkICommandBuffer *cmd, NkTextureHandle source, uint32 width,
+											   uint32 height, NkRenderPassHandle rp) {
 			if (!cmd || !source.IsValid() || !Pipeline(false, rp)) {
 				if (!mFailureReported)
 					logger.Error("[NkRefletsEcran] niveau impossible (nuanceur, pipeline ou cible)\n");
@@ -158,7 +163,8 @@ namespace nkentseu {
 		}
 
 		// ── (20/11/2026) LA PASSE A PART ─────────────────────────────────────────────────────
-		// Le bloc C++ doit etre celui du nuanceur, octet pour octet (std140 : trois mat4, deux vec4, deux vec2, trois vec4).
+		// Le bloc C++ doit etre celui du nuanceur, octet pour octet (std140 : trois mat4, deux vec4, deux vec2, trois
+		// vec4).
 		static_assert(sizeof(NkScreenReflections::PassBlock) == 288, "BlocPasse : std140 de Include/NkSsrPasse.glsli");
 
 		// le pipeline de la marche (trace) ou de la reconstruction ; la premiere fois, la disposition commune (cinq
@@ -179,8 +185,10 @@ namespace nkentseu {
 			if (!mLayoutPasse.IsValid()) {
 				NkDescriptorSetLayoutDesc dl;
 				for (uint32 b = 0; b < 5u; ++b)
-					dl.Add(b, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
-				dl.Add(5, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+					dl.Add(b, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+						   ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				dl.Add(5, NkDescriptorType::NK_DescriptorType_Uniform_Buffer,
+					   ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				mLayoutPasse = mDevice->CreateDescriptorSetLayout(dl);
 				for (int i = 0; i < kSets && mLayoutPasse.IsValid(); i++) {
 					mPassSets[i] = mDevice->AllocateDescriptorSet(mLayoutPasse);
@@ -209,7 +217,7 @@ namespace nkentseu {
 
 		// le jeu suivant de l'anneau : son tampon recoit le bloc, ses cinq textures sont liees ; puis le dessin
 		bool NkScreenReflections::PreparerPasse(NkICommandBuffer *cmd, bool trace, const PassBlock &block,
-										   const NkTextureHandle tex[5], NkRenderPassHandle rp) {
+												const NkTextureHandle tex[5], NkRenderPassHandle rp) {
 			bool ok = cmd && PipelinePasse(trace, rp);
 			for (uint32 i = 0; i < 5u && ok; ++i)
 				ok = tex[i].IsValid();
@@ -235,14 +243,15 @@ namespace nkentseu {
 		}
 
 		bool NkScreenReflections::RunTraceInPass(NkICommandBuffer *cmd, const PassBlock &block, NkTextureHandle color,
-											const NkTextureHandle niv[3], NkTextureHandle geo, NkRenderPassHandle rp) {
+												 const NkTextureHandle niv[3], NkTextureHandle geo,
+												 NkRenderPassHandle rp) {
 			const NkTextureHandle tex[5] = {color, niv[0], niv[1], niv[2], geo};
 			return PreparerPasse(cmd, true, block, tex, rp);
 		}
 
 		bool NkScreenReflections::RunResolveInPass(NkICommandBuffer *cmd, const PassBlock &block, NkTextureHandle color,
-											  NkTextureHandle trace, NkTextureHandle hist, NkTextureHandle geo,
-											  NkRenderPassHandle rp) {
+												   NkTextureHandle trace, NkTextureHandle hist, NkTextureHandle geo,
+												   NkRenderPassHandle rp) {
 			// binding 3 : libre (le nuanceur ne le lit pas) ; une texture valide quand meme
 			const NkTextureHandle tex[5] = {color, trace, hist, color, geo};
 			return PreparerPasse(cmd, false, block, tex, rp);

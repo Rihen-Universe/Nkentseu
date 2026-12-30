@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKRENDERER_NKTEXTUREASSET_H__
+#define __NKENTSEU_NKRENDERER_NKTEXTUREASSET_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkTextureAsset.h
  * @brief L'actif de texture .nkasset : des métadonnées légères qui renvoient à un fichier image sur le disque.
@@ -141,3 +146,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKTEXTUREASSET_H__

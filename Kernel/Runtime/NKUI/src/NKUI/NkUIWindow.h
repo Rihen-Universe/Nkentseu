@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // FICHIER: NkUIWindow.h
 // DESCRIPTION: Déclaration des fenêtres flottantes NkUI — titre, redimensionnement,
@@ -6,6 +8,9 @@
 // -----------------------------------------------------------------------------
 
 #pragma once
+
+#ifndef __NKENTSEU_NKUI_NKUIWINDOW_H__
+#define __NKENTSEU_NKUI_NKUIWINDOW_H__
 
 /*
  * NKUI_MAINTENANCE_GUIDE
@@ -51,9 +56,9 @@ namespace nkentseu {
 			NK_UIWindowFlags_Modal = 1 << 10,
 			NK_UIWindowFlags_Auto_Size = 1 << 11,
 			NK_UIWindowFlags_Child_Window = 1 << 12,
-			NK_UIWindowFlags_No_Tabs = 1 << 13,		   // Interdit l'ajout de cette fenêtre en onglet
+			NK_UIWindowFlags_No_Tabs = 1 << 13,			 // Interdit l'ajout de cette fenêtre en onglet
 			NK_UIWindowFlags_Allow_Dock_Child = 1 << 14, // Cette fenêtre peut contenir un sous‑dock
-			NK_UIWindowFlags_No_Dock = 1 << 15,		   // Cette fenêtre ne peut pas être ancrée
+			NK_UIWindowFlags_No_Dock = 1 << 15,			 // Cette fenêtre ne peut pas être ancrée
 		};
 
 		// Opérateur OU binaire pour NkUIWindowFlags
@@ -141,7 +146,7 @@ namespace nkentseu {
 				 * @fn Init
 				 * @brief Vide la liste des fenêtres et remet à zéro saisie, survol, déplacement et redimensionnement.
 				 */
-				void Init() noexcept;	 // Initialise le gestionnaire
+				void Init() noexcept; // Initialise le gestionnaire
 				/**
 				 * @fn Destroy
 				 * @brief Sans effet : le gestionnaire n'alloue rien.
@@ -169,7 +174,7 @@ namespace nkentseu {
 				 * @param id L'identifiant (empreinte du nom).
 				 * @return L'état de la fenêtre, ou nullptr.
 				 */
-				NkUIWindowState *Find(NkUIID id) noexcept;		  // Trouve par ID
+				NkUIWindowState *Find(NkUIID id) noexcept; // Trouve par ID
 				/**
 				 * @fn Find
 				 * @brief Cherche une fenêtre par son nom.
@@ -188,7 +193,7 @@ namespace nkentseu {
 				 * @fn SortZOrder
 				 * @brief Trie zOrder par ordre d'empilement croissant (la dernière est devant).
 				 */
-				void SortZOrder() noexcept;			   // Trie l'ordre Z (plus grand = devant)
+				void SortZOrder() noexcept; // Trie l'ordre Z (plus grand = devant)
 
 				// Teste quelle fenêtre est sous le curseur
 				/**
@@ -212,7 +217,7 @@ namespace nkentseu {
 				 * @brief Ferme l'image des fenêtres : renumérote l'ordre d'empilement de 0 à n - 1.
 				 * @param ctx Le contexte de l'image.
 				 */
-				void EndFrame(NkUIContext &ctx) noexcept;	// Fin de frame
+				void EndFrame(NkUIContext &ctx) noexcept; // Fin de frame
 		};
 
 		// ============================================================
@@ -267,7 +272,7 @@ namespace nkentseu {
 				 * @brief Impose la position de la prochaine fenêtre ouverte par Begin (une seule fois).
 				 * @param pos La position, en pixels.
 				 */
-				static void SetNextWindowPos(NkVec2 pos) noexcept;	 // Position pour la prochaine fenêtre
+				static void SetNextWindowPos(NkVec2 pos) noexcept; // Position pour la prochaine fenêtre
 				/**
 				 * @fn SetNextWindowSize
 				 * @brief Impose la taille de la prochaine fenêtre ouverte par Begin (une seule fois).
@@ -387,3 +392,5 @@ namespace nkentseu {
 		// non-intrusif.
 	} // namespace nkui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKUI_NKUIWINDOW_H__

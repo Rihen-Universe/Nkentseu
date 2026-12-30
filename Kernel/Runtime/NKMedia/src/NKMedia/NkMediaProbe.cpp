@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/NkMediaProbe.cpp — détection conteneur + démux d'en-tête (voir .h).
 // Parseurs from-scratch : ISOBMFF (MP4) + EBML (Matroska/WebM).
@@ -19,9 +21,11 @@ namespace nkentseu {
 			uint32 U32BE(const uint8 *p) {
 				return ((uint32)p[0] << 24) | ((uint32)p[1] << 16) | ((uint32)p[2] << 8) | (uint32)p[3];
 			}
+
 			uint16 U16BE(const uint8 *p) {
 				return (uint16)(((uint16)p[0] << 8) | (uint16)p[1]);
 			}
+
 			uint64 U64BE(const uint8 *p) {
 				return ((uint64)U32BE(p) << 32) | (uint64)U32BE(p + 4);
 			}
@@ -89,15 +93,17 @@ namespace nkentseu {
 							return -1;
 						q += 2; // ES_ID
 						const uint8 flags = *q++;
-						if (flags & 0x80) q += 2; // streamDependenceFlag -> dependsOn_ES_ID
-						if (flags & 0x40) {		  // URL_Flag -> URLlength + URL
+						if (flags & 0x80)
+							q += 2;			// streamDependenceFlag -> dependsOn_ES_ID
+						if (flags & 0x40) { // URL_Flag -> URLlength + URL
 							if (q >= boxEnd)
 								return -1;
 							const uint8 urlLen = *q++;
 							q += urlLen;
 						}
-						if (flags & 0x20) q += 2; // OCRstreamFlag -> OCR_ES_Id
-						if (q >= boxEnd || *q != 0x04)	  // DecoderConfigDescrTag
+						if (flags & 0x20)
+							q += 2;					   // OCRstreamFlag -> OCR_ES_Id
+						if (q >= boxEnd || *q != 0x04) // DecoderConfigDescrTag
 							return -1;
 						++q;
 						if (ReadDescLen(q, boxEnd) < 0 || q >= boxEnd)
@@ -131,7 +137,7 @@ namespace nkentseu {
 					tr.channels = (int32)U16BE(body + 16);
 					tr.bitsPerSample = (int32)U16BE(body + 18);
 					tr.sampleRate = (int32)U16BE(body + 24); // partie entière du 16.16
-					tr.pcmBigEndian = Tag4(fourcc, "twos"); // "sowt"/"lpcm" = little-endian
+					tr.pcmBigEndian = Tag4(fourcc, "twos");	 // "sowt"/"lpcm" = little-endian
 					// ⚠️ "mp4a" NE VEUT PAS DIRE AAC : le vrai codec est dans la boite enfant
 					// `esds` (objectTypeIndication du DecoderConfigDescriptor). Un MP3 encapsulé
 					// en MP4 (ex. ffmpeg -c:a mp3 -f mp4) utilise ENCORE le fourcc "mp4a" — sans
@@ -233,6 +239,7 @@ namespace nkentseu {
 					v = (v << 8) | p[i];
 				return v;
 			}
+
 			double EbmlFloat(const uint8 *p, usize len) {
 				if (len == 4) {
 					uint32 u = U32BE(p);
@@ -318,8 +325,9 @@ namespace nkentseu {
 						const usize dl = dend - dstart;
 						if (id == 0x83ULL) { // TrackType
 							const uint64 t = EbmlUint(d, dl);
-							cur->type = (t == 2) ? NkMediaTrackType::NK_MediaTrackType_Audio
-												 : (t == 1) ? NkMediaTrackType::NK_MediaTrackType_Video : NkMediaTrackType::NK_MediaTrackType_Unknown;
+							cur->type = (t == 2)   ? NkMediaTrackType::NK_MediaTrackType_Audio
+										: (t == 1) ? NkMediaTrackType::NK_MediaTrackType_Video
+												   : NkMediaTrackType::NK_MediaTrackType_Unknown;
 						} else if (id == 0x86ULL) { // CodecID
 							cur->codec = WebmCodec(d, dl);
 						} else if (id == 0xB5ULL) { // SamplingFrequency (float)
@@ -367,6 +375,7 @@ namespace nkentseu {
 					return &tracks[i];
 			return nullptr;
 		}
+
 		const NkMediaTrack *NkMediaInfo::FirstVideo() const {
 			for (uint64 i = 0; i < tracks.Size(); ++i)
 				if (tracks[i].type == NkMediaTrackType::NK_MediaTrackType_Video)
@@ -413,8 +422,8 @@ namespace nkentseu {
 						tr.channels = (int32)U16BE(data + 22); // little-endian en réalité...
 						// WAV est little-endian : relire correctement.
 						tr.channels = (int32)((uint16)data[22] | ((uint16)data[23] << 8));
-						tr.sampleRate = (int32)((uint32)data[24] | ((uint32)data[25] << 8) |
-												((uint32)data[26] << 16) | ((uint32)data[27] << 24));
+						tr.sampleRate = (int32)((uint32)data[24] | ((uint32)data[25] << 8) | ((uint32)data[26] << 16) |
+												((uint32)data[27] << 24));
 						out.tracks.PushBack(tr);
 					}
 					return true;

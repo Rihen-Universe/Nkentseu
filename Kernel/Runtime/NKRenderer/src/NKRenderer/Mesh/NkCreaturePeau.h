@@ -2,9 +2,11 @@
 // FICHIER: Kernel\Runtime\NKRenderer\src\NKRenderer\Mesh\NkCreaturePeau.h
 // DESCRIPTION: La peau G1 du generateur de creatures : un tube de quads continu
 //              par CHAINE d'os, boucles d'articulation, capuchons en quads.
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE: 2026-09-29
 // VERSION: 0.1.0
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 /**
  * @file NkCreaturePeau.h
@@ -82,13 +84,14 @@ namespace nkentseu {
 		 */
 		bool NkCreatureBuildSkin(const NkR32Document &doc, NkR32Skin &out, char *pourquoi, uint32 cap);
 
-	}  // namespace renderer
-}  // namespace nkentseu
+	} // namespace renderer
+} // namespace nkentseu
 
-#endif  // NK_NKRENDERER_SRC_NKRENDERER_MESH_NKCREATUREPEAU_H_INCLUDED
+#endif // NK_NKRENDERER_SRC_NKRENDERER_MESH_NKCREATUREPEAU_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // Proprietary License - Free to use and modify
 //
 // Creation Date: 2026-09-29

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKSURFACEHINT_H__
+#define __NKENTSEU_NKWINDOW_NKSURFACEHINT_H__
 // =============================================================================
 // NkSurfaceHint.h
 // Hints opaques transmis dans NkWindowConfig AVANT la création de la fenêtre,
@@ -27,7 +32,8 @@
  * @brief Hints opaques transmis par NkWindowConfig avant la création de la fenêtre, puis recopiés dans NkSurfaceDesc.
  * @ingroup NKWindow
  * @note Exemple compilé : Docs/exemples/Runtime/NKWindow/surface_et_reglages.cpp.
- * @note NkWindow ne sait pas ce que ces hints signifient : il les transmet au dorsal de plateforme (XLib, XCB), qui les applique mécaniquement.
+ * @note NkWindow ne sait pas ce que ces hints signifient : il les transmet au dorsal de plateforme (XLib, XCB), qui les
+ * applique mécaniquement.
  */
 
 #include "NkTypes.h" // uint32, uintptr (= uintptr_t)
@@ -48,12 +54,12 @@ namespace nkentseu {
 		NK_SurfaceHintKey_None = 0,
 
 		// GLX — XLib/XCB
-		NK_SurfaceHintKey_GLX_Visual_ID = 0x0100,	   ///< VisualID choisi par glXChooseFBConfig
+		NK_SurfaceHintKey_GLX_Visual_ID = 0x0100,	  ///< VisualID choisi par glXChooseFBConfig
 		NK_SurfaceHintKey_GLX_Fb_Config_Ptr = 0x0101, ///< GLXFBConfig* (opaque, castée en uintptr_t)
 
 		// EGL — Wayland / Android / X11 avec EGL
 		NK_SurfaceHintKey_EGL_Display = 0x0200, ///< EGLDisplay (uintptr_t)
-		NK_SurfaceHintKey_EGL_Config = 0x0201,	 ///< EGLConfig  (uintptr_t)
+		NK_SurfaceHintKey_EGL_Config = 0x0201,	///< EGLConfig  (uintptr_t)
 
 		// WGL — Win32
 		// WGL n'a pas de contrainte de création sur HWND, pixel format
@@ -152,3 +158,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKSURFACEHINT_H__

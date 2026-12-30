@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -16,6 +19,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKWEBMWRITER_H__
+#define __NKENTSEU_NKMEDIA_NKWEBMWRITER_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -40,7 +46,8 @@ namespace nkentseu {
 
 		/**
 		 * @struct NkWebmConfig
-		 * @brief Les réglages passés à NkWebmWriter::Open : la piste vidéo (obligatoire) et la piste audio Opus (facultative).
+		 * @brief Les réglages passés à NkWebmWriter::Open : la piste vidéo (obligatoire) et la piste audio Opus
+		 * (facultative).
 		 * @ingroup MediaModule
 		 * @note audioCodecPrivate n'est lu que pendant Open : il peut être libéré ensuite.
 		 */
@@ -95,8 +102,8 @@ namespace nkentseu {
 				 * @param data Les octets du paquet ; copiés dans le Cluster courant.
 				 * @param size Nombre d'octets de data (non nul).
 				 * @param timestampMs Horodatage de présentation, en millisecondes.
-				 * @return Faux si la configuration n'a pas de piste Opus, si le fichier n'est pas ouvert, si data est nul
-				 *         ou si size vaut 0 ; vrai sinon.
+				 * @return Faux si la configuration n'a pas de piste Opus, si le fichier n'est pas ouvert, si data est
+				 * nul ou si size vaut 0 ; vrai sinon.
 				 */
 				bool AddAudioFrame(const uint8 *data, usize size, int64 timestampMs);
 
@@ -137,7 +144,8 @@ namespace nkentseu {
 				/**
 				 * @fn SelfTest
 				 * @brief Banc du module : écrit un WebM de deux paquets VP9 factices, relit ses octets et vérifie sa
-				 *        structure EBML (en-tête, Segment, Info, Tracks, Cluster et SimpleBlock, numéro de piste, image-clé).
+				 *        structure EBML (en-tête, Segment, Info, Tracks, Cluster et SimpleBlock, numéro de piste,
+				 * image-clé).
 				 * @return Vrai si tout est conforme.
 				 */
 				static bool SelfTest();
@@ -160,15 +168,16 @@ namespace nkentseu {
 				bool mClusterOpen = false;
 
 				// Positions à rapiécer dans le fichier.
-				nk_int64 mSegmentSizePos = 0;   // les 8 octets de taille du Segment
+				nk_int64 mSegmentSizePos = 0;	// les 8 octets de taille du Segment
 				nk_int64 mSegmentDataStart = 0; // 1er octet du contenu du Segment
 				nk_int64 mDurationPos = 0;		// les 8 octets du double Duration
 
 				void StartCluster(int64 tsMs);
 				void FlushCluster();
-				bool AddBlock(uint64 trackNum, const uint8 *data, usize size, int64 timestampMs,
-							  bool keyframe);
+				bool AddBlock(uint64 trackNum, const uint8 *data, usize size, int64 timestampMs, bool keyframe);
 		};
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKWEBMWRITER_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // NkPdfRender.cpp — interpretation du flux de contenu (voir NkPdfRender.h).
 //
@@ -13,11 +15,16 @@ namespace nkentseu {
 			static inline bool IsWsC(uint8 c) {
 				return c == 0 || c == 9 || c == 10 || c == 12 || c == 13 || c == 32;
 			}
+
 			static inline bool IsDelimC(uint8 c) {
-				return c == '(' || c == ')' || c == '<' || c == '>' || c == '[' || c == ']' || c == '{' ||
-					   c == '}' || c == '/' || c == '%';
+				return c == '(' || c == ')' || c == '<' || c == '>' || c == '[' || c == ']' || c == '{' || c == '}' ||
+					   c == '/' || c == '%';
 			}
-			static inline double Abs2(double v) { return v < 0 ? -v : v; }
+
+			static inline double Abs2(double v) {
+				return v < 0 ? -v : v;
+			}
+
 			static double Sqrt2(double v) {
 				if (v <= 0.0)
 					return 0.0;
@@ -26,6 +33,7 @@ namespace nkentseu {
 					x = 0.5 * (x + v / x);
 				return x;
 			}
+
 			static inline uint8 ToByte(double v) {
 				if (v <= 0.0)
 					return 0;
@@ -72,7 +80,16 @@ namespace nkentseu {
 
 			namespace {
 				struct Tok {
-						enum Kind { NK_Tok_Num, NK_Tok_Str, NK_Tok_Name, NK_Tok_Arr_Beg, NK_Tok_Arr_End, NK_Tok_Op, NK_Tok_End } kind = NK_Tok_End;
+						enum Kind {
+							NK_Tok_Num,
+							NK_Tok_Str,
+							NK_Tok_Name,
+							NK_Tok_Arr_Beg,
+							NK_Tok_Arr_End,
+							NK_Tok_Op,
+							NK_Tok_End
+						} kind = NK_Tok_End;
+
 						double num = 0.0;
 						const uint8 *ptr = nullptr; // Str/Name/Op : debut
 						int32 len = 0;
@@ -80,7 +97,8 @@ namespace nkentseu {
 
 				class Lex {
 					public:
-						Lex(const NkVector<uint8> &b) : mB(b) {}
+						Lex(const NkVector<uint8> &b) : mB(b) {
+						}
 
 						// /MCID du dernier dictionnaire en ligne rencontre, ou -1.
 						//
@@ -88,7 +106,9 @@ namespace nkentseu {
 						// l'interessait). Il en releve desormais le /MCID au passage :
 						// c'est le seul endroit ou le contenu du dictionnaire est encore
 						// sous la main, et cela evite d'ecrire un second analyseur.
-						int32 LastMcid() const { return mLastMcid; }
+						int32 LastMcid() const {
+							return mLastMcid;
+						}
 
 						Tok Next() {
 							Tok t;
@@ -217,8 +237,13 @@ namespace nkentseu {
 							return t;
 						}
 
-						usize Pos() const { return mP; }
-						void SetPos(usize p) { mP = p; }
+						usize Pos() const {
+							return mP;
+						}
+
+						void SetPos(usize p) {
+							mP = p;
+						}
 
 					private:
 						void SkipWs() {
@@ -233,6 +258,7 @@ namespace nkentseu {
 								return;
 							}
 						}
+
 						// Cherche « /MCID <entier> » entre `deb` et `fin`. Recherche
 						// litterale plutot qu'analyse complete du dictionnaire : on ne
 						// veut qu'un entier, et ecrire un second analyseur pour cela
@@ -309,21 +335,31 @@ namespace nkentseu {
 							break;
 						const uint8 e = p[i];
 						switch (e) {
-							case 'n': out.PushBack('\n'); break;
-							case 'r': out.PushBack('\r'); break;
-							case 't': out.PushBack('\t'); break;
-							case 'b': out.PushBack('\b'); break;
-							case 'f': out.PushBack('\f'); break;
+							case 'n':
+								out.PushBack('\n');
+								break;
+							case 'r':
+								out.PushBack('\r');
+								break;
+							case 't':
+								out.PushBack('\t');
+								break;
+							case 'b':
+								out.PushBack('\b');
+								break;
+							case 'f':
+								out.PushBack('\f');
+								break;
 							case '\r':
 								if (i + 1 < len && p[i + 1] == '\n')
 									++i;
 								break;
-							case '\n': break;
+							case '\n':
+								break;
 							default:
 								if (e >= '0' && e <= '7') {
 									int32 o = e - '0';
-									for (int32 k = 0; k < 2 && i + 1 < len && p[i + 1] >= '0' && p[i + 1] <= '7';
-										 ++k)
+									for (int32 k = 0; k < 2 && i + 1 < len && p[i + 1] >= '0' && p[i + 1] <= '7'; ++k)
 										o = o * 8 + (p[++i] - '0');
 									out.PushBack(static_cast<uint8>(o & 0xFF));
 								} else
@@ -346,8 +382,7 @@ namespace nkentseu {
 			// Rendu d'une page
 			// ============================================================
 
-			bool NkPdfRenderer::PagePixelSize(NkPdfDoc &doc, int32 pageIdx, double dpi, int32 *w,
-											  int32 *h) {
+			bool NkPdfRenderer::PagePixelSize(NkPdfDoc &doc, int32 pageIdx, double dpi, int32 *w, int32 *h) {
 				double x0 = 0, y0 = 0, x1 = 612, y1 = 792;
 				doc.PageMediaBox(pageIdx, &x0, &y0, &x1, &y1);
 				const double k = dpi / 72.0;
@@ -365,8 +400,8 @@ namespace nkentseu {
 				return true;
 			}
 
-			bool NkPdfRenderer::RenderPageWindow(NkPdfDoc &doc, int32 pageIdx, double dpi, double offX,
-												 double offY, NkPdfCanvas &out) {
+			bool NkPdfRenderer::RenderPageWindow(NkPdfDoc &doc, int32 pageIdx, double dpi, double offX, double offY,
+												 NkPdfCanvas &out) {
 				if (!out.Valid())
 					return false;
 				// Meme chemin que RenderPage, mais SANS recreer le canevas et avec une
@@ -427,20 +462,36 @@ namespace nkentseu {
 				NkPdfMat base;
 				switch (rot) {
 					case 90:
-						base.a = 0; base.b = k; base.c = k; base.d = 0;
-						base.e = -y0 * k; base.f = -x0 * k;
+						base.a = 0;
+						base.b = k;
+						base.c = k;
+						base.d = 0;
+						base.e = -y0 * k;
+						base.f = -x0 * k;
 						break;
 					case 180:
-						base.a = -k; base.b = 0; base.c = 0; base.d = k;
-						base.e = x1 * k; base.f = -y0 * k;
+						base.a = -k;
+						base.b = 0;
+						base.c = 0;
+						base.d = k;
+						base.e = x1 * k;
+						base.f = -y0 * k;
 						break;
 					case 270:
-						base.a = 0; base.b = -k; base.c = -k; base.d = 0;
-						base.e = y1 * k; base.f = x1 * k;
+						base.a = 0;
+						base.b = -k;
+						base.c = -k;
+						base.d = 0;
+						base.e = y1 * k;
+						base.f = x1 * k;
 						break;
 					default:
-						base.a = k; base.b = 0; base.c = 0; base.d = -k;
-						base.e = -x0 * k; base.f = y1 * k;
+						base.a = k;
+						base.b = 0;
+						base.c = 0;
+						base.d = -k;
+						base.e = -x0 * k;
+						base.f = y1 * k;
 						break;
 				}
 				if (mWindowMode) { // decale la page pour amener la fenetre a l'origine
@@ -594,8 +645,12 @@ namespace nkentseu {
 					}
 					if (OpIs(t, "cm") && nNum >= 6) {
 						NkPdfMat m;
-						m.a = num[0]; m.b = num[1]; m.c = num[2];
-						m.d = num[3]; m.e = num[4]; m.f = num[5];
+						m.a = num[0];
+						m.b = num[1];
+						m.c = num[2];
+						m.d = num[3];
+						m.e = num[4];
+						m.f = num[5];
 						mGs.ctm = NkPdfMat::Mul(m, mGs.ctm);
 						clear();
 						continue;
@@ -705,25 +760,20 @@ namespace nkentseu {
 						const bool fillStrokeNz = OpIs(t, "B") || OpIs(t, "b");
 						const bool fillStrokeEo = OpIs(t, "B*") || OpIs(t, "b*");
 						const bool noPaint = OpIs(t, "n");
-						if (fillNz || fillEo || strokeOnly || closeStroke || fillStrokeNz || fillStrokeEo ||
-							noPaint) {
+						if (fillNz || fillEo || strokeOnly || closeStroke || fillStrokeNz || fillStrokeEo || noPaint) {
 							if (closeStroke || OpIs(t, "b") || OpIs(t, "b*"))
 								mPath.Close();
 							if ((fillNz || fillEo || fillStrokeNz || fillStrokeEo) && mGs.fillIsPattern) {
 								++mStats.fills;
-								FillWithPattern(mPath, fillEo || fillStrokeEo, mGs.fillPattern, resources,
-												depth);
+								FillWithPattern(mPath, fillEo || fillStrokeEo, mGs.fillPattern, resources, depth);
 							} else if (fillNz || fillEo || fillStrokeNz || fillStrokeEo) {
 								++mStats.fills;
-								mCv->FillPath(mPath, fillEo || fillStrokeEo, ToByte(mGs.fill[0]),
-											  ToByte(mGs.fill[1]), ToByte(mGs.fill[2]),
-											  ToByte(mGs.fillAlpha));
+								mCv->FillPath(mPath, fillEo || fillStrokeEo, ToByte(mGs.fill[0]), ToByte(mGs.fill[1]),
+											  ToByte(mGs.fill[2]), ToByte(mGs.fillAlpha));
 							}
-							if ((strokeOnly || closeStroke || fillStrokeNz || fillStrokeEo) &&
-								!mGs.strokeIsPattern)
-								mCv->StrokePath(mPath, mGs.lineWidth * mGs.ctm.Scale(),
-												ToByte(mGs.stroke[0]), ToByte(mGs.stroke[1]),
-												ToByte(mGs.stroke[2]), ToByte(mGs.strokeAlpha));
+							if ((strokeOnly || closeStroke || fillStrokeNz || fillStrokeEo) && !mGs.strokeIsPattern)
+								mCv->StrokePath(mPath, mGs.lineWidth * mGs.ctm.Scale(), ToByte(mGs.stroke[0]),
+												ToByte(mGs.stroke[1]), ToByte(mGs.stroke[2]), ToByte(mGs.strokeAlpha));
 							if (mPendingClip) {
 								mCv->SetClipFromPath(mPath, mPendingClipEO);
 								mPendingClip = false;
@@ -747,7 +797,9 @@ namespace nkentseu {
 						const bool isF = OpIs(t, "rg");
 						double *c = isF ? mGs.fill : mGs.stroke;
 						(isF ? mGs.fillIsPattern : mGs.strokeIsPattern) = false;
-						c[0] = num[0]; c[1] = num[1]; c[2] = num[2];
+						c[0] = num[0];
+						c[1] = num[1];
+						c[2] = num[2];
 						clear();
 						continue;
 					}
@@ -767,7 +819,9 @@ namespace nkentseu {
 						const bool isFill = (t.ptr[0] == 's');
 						double *c = isFill ? mGs.fill : mGs.stroke;
 						if (nNum >= 3) {
-							c[0] = num[0]; c[1] = num[1]; c[2] = num[2];
+							c[0] = num[0];
+							c[1] = num[1];
+							c[2] = num[2];
 						} else if (nNum == 1) {
 							c[0] = c[1] = c[2] = num[0];
 						} else if (nNum == 4) {
@@ -810,8 +864,7 @@ namespace nkentseu {
 							const NkPdfVal shd = doc.DictGet(doc.DictGet(resources, "Shading"), nm.CStr());
 							if (shd.IsDictLike()) {
 								NkPdfPath full;
-								full.Rect(0, 0, static_cast<double>(mCv->Width()),
-									   static_cast<double>(mCv->Height()));
+								full.Rect(0, 0, static_cast<double>(mCv->Width()), static_cast<double>(mCv->Height()));
 								FillWithShading(full, false, shd, mGs.ctm, mGs.fillAlpha);
 							}
 						}
@@ -858,8 +911,8 @@ namespace nkentseu {
 					if (OpIs(t, "Tf") && nNum >= 1) {
 						mGs.fontSize = num[0];
 						if (lastName.kind == Tok::NK_Tok_Name)
-							mGs.font = mFonts.Get(doc, resources, reinterpret_cast<const char *>(lastName.ptr),
-												  lastName.len);
+							mGs.font =
+								mFonts.Get(doc, resources, reinterpret_cast<const char *>(lastName.ptr), lastName.len);
 						if (mGs.font) {
 							mLastFont = mGs.font;
 							// Departage « le document ne declare rien » (limite du
@@ -898,8 +951,12 @@ namespace nkentseu {
 						continue;
 					}
 					if (OpIs(t, "Tm") && nNum >= 6) {
-						mTlm.a = num[0]; mTlm.b = num[1]; mTlm.c = num[2];
-						mTlm.d = num[3]; mTlm.e = num[4]; mTlm.f = num[5];
+						mTlm.a = num[0];
+						mTlm.b = num[1];
+						mTlm.c = num[2];
+						mTlm.d = num[3];
+						mTlm.e = num[4];
+						mTlm.f = num[5];
 						mTm = mTlm;
 						clear();
 						continue;
@@ -912,12 +969,36 @@ namespace nkentseu {
 						clear();
 						continue;
 					}
-					if (OpIs(t, "TL") && nNum >= 1) { mGs.leading = num[0]; clear(); continue; }
-					if (OpIs(t, "Tc") && nNum >= 1) { mGs.charSpace = num[0]; clear(); continue; }
-					if (OpIs(t, "Tw") && nNum >= 1) { mGs.wordSpace = num[0]; clear(); continue; }
-					if (OpIs(t, "Tz") && nNum >= 1) { mGs.hscale = num[0] / 100.0; clear(); continue; }
-					if (OpIs(t, "Ts") && nNum >= 1) { mGs.rise = num[0]; clear(); continue; }
-					if (OpIs(t, "Tr") && nNum >= 1) { mGs.render = static_cast<int32>(num[0]); clear(); continue; }
+					if (OpIs(t, "TL") && nNum >= 1) {
+						mGs.leading = num[0];
+						clear();
+						continue;
+					}
+					if (OpIs(t, "Tc") && nNum >= 1) {
+						mGs.charSpace = num[0];
+						clear();
+						continue;
+					}
+					if (OpIs(t, "Tw") && nNum >= 1) {
+						mGs.wordSpace = num[0];
+						clear();
+						continue;
+					}
+					if (OpIs(t, "Tz") && nNum >= 1) {
+						mGs.hscale = num[0] / 100.0;
+						clear();
+						continue;
+					}
+					if (OpIs(t, "Ts") && nNum >= 1) {
+						mGs.rise = num[0];
+						clear();
+						continue;
+					}
+					if (OpIs(t, "Tr") && nNum >= 1) {
+						mGs.render = static_cast<int32>(num[0]);
+						clear();
+						continue;
+					}
 
 					// Ecriture effective
 					{
@@ -949,8 +1030,7 @@ namespace nkentseu {
 								mStats.strBytes += static_cast<int32>(s.Size());
 								for (int32 i = 0; i < static_cast<int32>(s.Size());) {
 									uint32 code = 0;
-									const int32 used = f->NextCode(s.Data(), static_cast<int32>(s.Size()), i,
-																   &code);
+									const int32 used = f->NextCode(s.Data(), static_cast<int32>(s.Size()), i, &code);
 									if (used <= 0)
 										break;
 									i += used;
@@ -1017,8 +1097,7 @@ namespace nkentseu {
 										// table affichee — c'est ce qui manquait au relevé
 										// firstCodes/LastFont, qui comparait deux polices
 										// potentiellement differentes.
-										if (it.text.Size() == 0 && f->HasToUnicode() &&
-											mStats.nProbeCodes < 6 &&
+										if (it.text.Size() == 0 && f->HasToUnicode() && mStats.nProbeCodes < 6 &&
 											(mStats.probeFont == nullptr || mStats.probeFont == f)) {
 											mStats.probeFont = f;
 											mStats.probeCodes[mStats.nProbeCodes++] = code;
@@ -1066,8 +1145,7 @@ namespace nkentseu {
 					// Objets externes : images et formulaires
 					if (OpIs(t, "Do")) {
 						if (lastName.kind == Tok::NK_Tok_Name)
-							DoXObject(reinterpret_cast<const char *>(lastName.ptr), lastName.len, resources,
-									  depth);
+							DoXObject(reinterpret_cast<const char *>(lastName.ptr), lastName.len, resources, depth);
 						clear();
 						continue;
 					}
@@ -1076,9 +1154,8 @@ namespace nkentseu {
 						// un second chemin de decodage pour un gain marginal.
 						Note("image en ligne");
 						usize p = lex.Pos();
-						while (p + 1 < content.Size() &&
-							   !(content[p] == 'E' && content[p + 1] == 'I' &&
-								 (p + 2 >= content.Size() || IsWsC(content[p + 2]))))
+						while (p + 1 < content.Size() && !(content[p] == 'E' && content[p + 1] == 'I' &&
+														   (p + 2 >= content.Size() || IsWsC(content[p + 2]))))
 							++p;
 						lex.SetPos(p + 2 < content.Size() ? p + 2 : content.Size());
 						clear();
@@ -1094,14 +1171,12 @@ namespace nkentseu {
 				}
 			}
 
-
 			// ============================================================
 			// Degrades et motifs
 			// ============================================================
 
-			void NkPdfRenderer::FillWithShading(const NkPdfPath &path, bool evenOdd,
-												const NkPdfVal &shDict, const NkPdfMat &mat,
-												double alpha) {
+			void NkPdfRenderer::FillWithShading(const NkPdfPath &path, bool evenOdd, const NkPdfVal &shDict,
+												const NkPdfMat &mat, double alpha) {
 				NkPdfShading sh;
 				if (!sh.Load(*mDoc, shDict)) {
 					// Types 1 et 4 a 7 (maillages) : rares, et une seconde mecanique
@@ -1211,10 +1286,14 @@ namespace nkentseu {
 				for (int32 i = 0; i < 4; ++i) {
 					const double u = cx[i] * ia + cy[i] * ic + ie;
 					const double v = cx[i] * ib + cy[i] * id + iff;
-					if (u < ux0) ux0 = u;
-					if (v < uy0) uy0 = v;
-					if (u > ux1) ux1 = u;
-					if (v > uy1) uy1 = v;
+					if (u < ux0)
+						ux0 = u;
+					if (v < uy0)
+						uy0 = v;
+					if (u > ux1)
+						ux1 = u;
+					if (v > uy1)
+						uy1 = v;
 				}
 
 				const int32 i0 = static_cast<int32>(ux0 / xs) - 1;
@@ -1286,8 +1365,7 @@ namespace nkentseu {
 			// XObjects
 			// ============================================================
 
-			void NkPdfRenderer::DoXObject(const char *name, int32 nameLen, const NkPdfVal &resources,
-										  int32 depth) {
+			void NkPdfRenderer::DoXObject(const char *name, int32 nameLen, const NkPdfVal &resources, int32 depth) {
 				NkPdfDoc &doc = *mDoc;
 				NkString nm;
 				for (int32 i = 0; i < nameLen; ++i)
@@ -1398,16 +1476,15 @@ namespace nkentseu {
 				NkImage decoded;
 				bool viaCodec = false;
 				if (!raw) {
-					const bool isJpeg =
-						(filt.kind == NK_PdfKind_Name && doc.NameIs(filt, "DCTDecode")) ||
-						(filt.kind == NK_PdfKind_Array && [&] {
-							for (int32 i = 0; i < filt.b; ++i)
-								if (doc.NameIs(doc.ArrayAt(filt, i), "DCTDecode"))
-									return true;
-							return false;
-						}());
-					if (isJpeg && decoded.LoadFromMemory(data.Data(), data.Size(), 4) &&
-						decoded.Width() > 0 && decoded.Height() > 0) {
+					const bool isJpeg = (filt.kind == NK_PdfKind_Name && doc.NameIs(filt, "DCTDecode")) ||
+										(filt.kind == NK_PdfKind_Array && [&] {
+											for (int32 i = 0; i < filt.b; ++i)
+												if (doc.NameIs(doc.ArrayAt(filt, i), "DCTDecode"))
+													return true;
+											return false;
+										}());
+					if (isJpeg && decoded.LoadFromMemory(data.Data(), data.Size(), 4) && decoded.Width() > 0 &&
+						decoded.Height() > 0) {
 						viaCodec = true;
 					} else {
 						Note(isJpeg ? "image JPEG illisible" : "image compressee (JPX/CCITT/JBIG2)");
@@ -1539,20 +1616,28 @@ namespace nkentseu {
 				for (int32 i = 0; i < 4; ++i) {
 					double X, Y;
 					m.Apply(cx[i], cy[i], &X, &Y);
-					if (X < bx0) bx0 = X;
-					if (Y < by0) by0 = Y;
-					if (X > bx1) bx1 = X;
-					if (Y > by1) by1 = Y;
+					if (X < bx0)
+						bx0 = X;
+					if (Y < by0)
+						by0 = Y;
+					if (X > bx1)
+						bx1 = X;
+					if (Y > by1)
+						by1 = Y;
 				}
 				int32 px0 = static_cast<int32>(bx0), py0 = static_cast<int32>(by0);
 				int32 px1 = static_cast<int32>(bx1) + 1, py1 = static_cast<int32>(by1) + 1;
-				if (px0 < 0) px0 = 0;
-				if (py0 < 0) py0 = 0;
-				if (px1 > mCv->Width()) px1 = mCv->Width();
-				if (py1 > mCv->Height()) py1 = mCv->Height();
+				if (px0 < 0)
+					px0 = 0;
+				if (py0 < 0)
+					py0 = 0;
+				if (px1 > mCv->Width())
+					px1 = mCv->Width();
+				if (py1 > mCv->Height())
+					py1 = mCv->Height();
 
-				const usize rowBytes = (static_cast<usize>(iw) * static_cast<usize>(comps) *
-										static_cast<usize>(bpc) + 7u) / 8u;
+				const usize rowBytes =
+					(static_cast<usize>(iw) * static_cast<usize>(comps) * static_cast<usize>(bpc) + 7u) / 8u;
 				uint8 *dst = mCv->Pixels();
 				const uint8 fr = ToByte(mGs.fill[0]), fg = ToByte(mGs.fill[1]), fb = ToByte(mGs.fill[2]);
 				const uint32 ga = static_cast<uint32>(ToByte(mGs.fillAlpha));
@@ -1591,8 +1676,8 @@ namespace nkentseu {
 							if (sp[3] < 255)
 								a = (a * sp[3]) / 255u;
 						} else if (bpc == 8) {
-							const usize off = static_cast<usize>(sy) * rowBytes +
-											  static_cast<usize>(sx) * static_cast<usize>(comps);
+							const usize off =
+								static_cast<usize>(sy) * rowBytes + static_cast<usize>(sx) * static_cast<usize>(comps);
 							if (off + static_cast<usize>(comps) > data.Size())
 								continue;
 							if (indexed) {
@@ -1605,7 +1690,9 @@ namespace nkentseu {
 							} else if (comps == 1) {
 								r = g = b = data[off];
 							} else if (comps == 3) {
-								r = data[off]; g = data[off + 1]; b = data[off + 2];
+								r = data[off];
+								g = data[off + 1];
+								b = data[off + 2];
 							} else {
 								const double c0 = data[off] / 255.0, m0 = data[off + 1] / 255.0;
 								const double y0 = data[off + 2] / 255.0, k0 = data[off + 3] / 255.0;
@@ -1623,7 +1710,9 @@ namespace nkentseu {
 								// Un masque peint la COULEUR courante la ou le bit est 0.
 								if (on)
 									continue;
-								r = fr; g = fg; b = fb;
+								r = fr;
+								g = fg;
+								b = fb;
 							} else if (indexed) {
 								const usize pi = (on ? 1u : 0u) * 3u;
 								if (pi + 2 < palette.Size()) {
@@ -1651,8 +1740,9 @@ namespace nkentseu {
 							}
 						}
 
-						uint8 *p = dst + (static_cast<usize>(y) * static_cast<usize>(mCv->Width()) +
-										  static_cast<usize>(x)) * 4u;
+						uint8 *p =
+							dst +
+							(static_cast<usize>(y) * static_cast<usize>(mCv->Width()) + static_cast<usize>(x)) * 4u;
 						p[0] = static_cast<uint8>((r * a + p[0] * (255u - a)) / 255u);
 						p[1] = static_cast<uint8>((g * a + p[1] * (255u - a)) / 255u);
 						p[2] = static_cast<uint8>((b * a + p[2] * (255u - a)) / 255u);

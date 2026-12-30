@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkPdfFont.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -11,6 +13,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKPDFFONT_H__
+#define __NKENTSEU_NKMEDIA_NKPDFFONT_H__
 
 #include "NKMedia/Pdf/NkPdf.h"
 #include "NKMedia/Pdf/NkPdfRaster.h"
@@ -31,7 +36,10 @@ namespace nkentseu {
 			class NkPdfFont {
 				public:
 					NkPdfFont() = default;
-					~NkPdfFont() { Unload(); }
+
+					~NkPdfFont() {
+						Unload();
+					}
 
 					NkPdfFont(const NkPdfFont &) = delete;
 					NkPdfFont &operator=(const NkPdfFont &) = delete;
@@ -39,7 +47,8 @@ namespace nkentseu {
 					/**
 					 * @fn Load
 					 * @brief Charge la police depuis son dictionnaire : nom, encodage, largeurs, /ToUnicode, et le
-					 *        programme embarqué s'il y en a un (TrueType, CFF ou Type 1) ; oublie d'abord la précédente.
+					 *        programme embarqué s'il y en a un (TrueType, CFF ou Type 1) ; oublie d'abord la
+					 * précédente.
 					 * @param doc Le document qui possède fontDict.
 					 * @param fontDict Le dictionnaire de la police.
 					 * @return Faux seulement si fontDict n'est pas un dictionnaire. Une police sans programme lisible
@@ -57,14 +66,19 @@ namespace nkentseu {
 					 * @brief Dit si un programme TrueType ou CFF a été chargé dans NKFont.
 					 * @return Vrai si NKFont tient une face ; faux pour une police Type 1 ou sans programme.
 					 */
-					bool HasProgram() const { return mHasFace; }
+					bool HasProgram() const {
+						return mHasFace;
+					}
 
 					/**
 					 * @fn IsTwoByte
 					 * @brief Dit si la police est composite (Type0, CID) : ses codes font deux octets.
-					 * @return Vrai pour une police composite ; c'est la première chose à savoir pour découper une chaîne.
+					 * @return Vrai pour une police composite ; c'est la première chose à savoir pour découper une
+					 * chaîne.
 					 */
-					bool IsTwoByte() const { return mTwoByte; }
+					bool IsTwoByte() const {
+						return mTwoByte;
+					}
 
 					/**
 					 * @fn NextCode
@@ -72,10 +86,10 @@ namespace nkentseu {
 					 * @param s Les octets de la chaîne.
 					 * @param len Leur nombre.
 					 * @param i La position du code.
-					 * @param codeOut Si non nul, reçoit le code (gros-boutiste sur deux octets pour une police composite) ;
-					 *        0 si i est au-delà de la fin.
-					 * @return Le nombre d'octets lus : 0 si i est au-delà de la fin, 2 pour une police composite (1 pour
-					 *         un octet isolé en fin de chaîne, toléré), 1 sinon.
+					 * @param codeOut Si non nul, reçoit le code (gros-boutiste sur deux octets pour une police
+					 * composite) ; 0 si i est au-delà de la fin.
+					 * @return Le nombre d'octets lus : 0 si i est au-delà de la fin, 2 pour une police composite (1
+					 * pour un octet isolé en fin de chaîne, toléré), 1 sinon.
 					 */
 					int32 NextCode(const uint8 *s, int32 len, int32 i, uint32 *codeOut) const;
 
@@ -97,10 +111,11 @@ namespace nkentseu {
 					 * @param shearX Inclinaison horizontale (x reçoit y fois shearX).
 					 * @param vScale Échelle verticale relative.
 					 * @param out Le tracé, complété et non effacé : plusieurs glyphes peuvent s'y accumuler.
-					 * @return Faux si la police n'a ni programme ni Type 1 lisible, ou si le glyphe est vide ; vrai sinon.
+					 * @return Faux si la police n'a ni programme ni Type 1 lisible, ou si le glyphe est vide ; vrai
+					 * sinon.
 					 */
-					bool AppendGlyph(uint32 code, double tx, double ty, double scale,
-									 double shearX, double vScale, NkPdfPath &out) const;
+					bool AppendGlyph(uint32 code, double tx, double ty, double scale, double shearX, double vScale,
+									 NkPdfPath &out) const;
 
 					// Texte UNICODE (UTF-8) correspondant a un code, via la table
 					// /ToUnicode du document. Chaine vide si la police n'en fournit pas.
@@ -111,19 +126,22 @@ namespace nkentseu {
 					// ne peut PAS deviner — et on le dira plutot que d'inventer.
 					/**
 					 * @fn ToUnicode
-					 * @brief Le texte UTF-8 d'un code : par /ToUnicode, sinon par le nom du glyphe (/Differences ou table
-					 *        en clair du Type 1, traduit par l'AGL), sinon par l'encodage de base déclaré.
+					 * @brief Le texte UTF-8 d'un code : par /ToUnicode, sinon par le nom du glyphe (/Differences ou
+					 * table en clair du Type 1, traduit par l'AGL), sinon par l'encodage de base déclaré.
 					 * @param code Le code.
-					 * @return Le texte ; vide si rien ne le dit : un code de glyphe n'a pas de sens hors de sa police, et on
-					 *         ne devine pas.
+					 * @return Le texte ; vide si rien ne le dit : un code de glyphe n'a pas de sens hors de sa police,
+					 * et on ne devine pas.
 					 */
 					NkString ToUnicode(uint32 code) const;
+
 					/**
 					 * @fn HasToUnicode
 					 * @brief Dit si la lecture de /ToUnicode a produit des entrées.
 					 * @return Vrai si la table lue n'est pas vide.
 					 */
-					bool HasToUnicode() const { return !mUniCodes.Empty(); }
+					bool HasToUnicode() const {
+						return !mUniCodes.Empty();
+					}
 
 					// La police DECLARAIT-elle une table /ToUnicode ?
 					//
@@ -137,10 +155,12 @@ namespace nkentseu {
 					/**
 					 * @fn HadToUnicode
 					 * @brief Dit si le dictionnaire de la police déclarait une table /ToUnicode.
-					 * @return Vrai si la table était déclarée, qu'elle ait été lue ou non ; avec HasToUnicode, sépare « le
-					 *         document ne déclare rien » de « nous ne savons pas lire sa table ».
+					 * @return Vrai si la table était déclarée, qu'elle ait été lue ou non ; avec HasToUnicode, sépare «
+					 * le document ne déclare rien » de « nous ne savons pas lire sa table ».
 					 */
-					bool HadToUnicode() const { return mHadToUnicode; }
+					bool HadToUnicode() const {
+						return mHadToUnicode;
+					}
 
 					// Codes INDEXES par la table, pour les confronter a ceux que le
 					// flux de texte demande reellement. Une table lue sans faute mais
@@ -152,21 +172,28 @@ namespace nkentseu {
 					 * @brief Le nombre de codes indexés par la table /ToUnicode lue.
 					 * @return Le nombre d'entrées.
 					 */
-					nk_size UniEntryCount() const { return mUniCodes.Size(); }
+					nk_size UniEntryCount() const {
+						return mUniCodes.Size();
+					}
+
 					/**
 					 * @fn CodeUniAt
 					 * @brief Le code de la i-ème entrée de la table /ToUnicode, pour le confronter aux codes du flux.
 					 * @param i L'indice d'entrée.
 					 * @return Le code ; 0 si i est hors bornes.
 					 */
-					uint32 CodeUniAt(nk_size i) const { return (i < mUniCodes.Size()) ? mUniCodes[i] : 0u; }
+					uint32 CodeUniAt(nk_size i) const {
+						return (i < mUniCodes.Size()) ? mUniCodes[i] : 0u;
+					}
 
 					/**
 					 * @fn BaseFont
 					 * @brief Le nom de la police tel que déclaré (/BaseFont), pour le diagnostic.
 					 * @return Le nom ; vide s'il n'est pas déclaré.
 					 */
-					const NkString &BaseFont() const { return mBaseFont; }
+					const NkString &BaseFont() const {
+						return mBaseFont;
+					}
 
 					// DIAGNOSTIC : combien des `n` premiers identifiants de glyphe
 					// produisent un contour ? Isole NKFont de ce module — si ce compte
@@ -174,17 +201,21 @@ namespace nkentseu {
 					// la lecture du programme de police, pas dans l'appelant.
 					/**
 					 * @fn DiagGlyphsWithShape
-					 * @brief Diagnostic : combien des n premiers identifiants de glyphe de la face NKFont ont un contour.
+					 * @brief Diagnostic : combien des n premiers identifiants de glyphe de la face NKFont ont un
+					 * contour.
 					 * @param n Le nombre d'identifiants à essayer, à partir de 0.
 					 * @return Le compte ; -1 s'il n'y a pas de face du tout (distinct de « face sans contour »).
 					 */
 					int32 DiagGlyphsWithShape(int32 n) const;
+
 					/**
 					 * @fn ProgramSize
 					 * @brief La taille du programme de police gardé.
 					 * @return Le nombre d'octets ; 0 sans programme.
 					 */
-					usize ProgramSize() const { return mProgram.Size(); }
+					usize ProgramSize() const {
+						return mProgram.Size();
+					}
 
 				private:
 					NkGlyphId GlyphOf(uint32 code) const;
@@ -217,6 +248,7 @@ namespace nkentseu {
 						NK_BaseEnc_Mac_Roman,
 						NK_BaseEnc_Standard
 					};
+
 					NkBaseEnc mBaseEnc = NK_BaseEnc_None;
 
 					// Encodage par NOMS de glyphes d'une police simple : code -> nom,
@@ -256,13 +288,16 @@ namespace nkentseu {
 			// Une police est chargee UNE fois meme si elle sert des milliers de fois.
 			/**
 			 * @class NkPdfFontCache
-			 * @brief Le cache des polices d'une page (dictionnaire /Font des ressources) : chaque police est chargée une
-			 *        seule fois, même si elle sert des milliers de fois.
+			 * @brief Le cache des polices d'une page (dictionnaire /Font des ressources) : chaque police est chargée
+			 * une seule fois, même si elle sert des milliers de fois.
 			 * @ingroup MediaModule
 			 */
 			class NkPdfFontCache {
 				public:
-					~NkPdfFontCache() { Clear(); }
+					~NkPdfFontCache() {
+						Clear();
+					}
+
 					/**
 					 * @fn Clear
 					 * @brief Libère toutes les polices du cache.
@@ -276,13 +311,12 @@ namespace nkentseu {
 					 * @param resources Le dictionnaire de ressources (de la page ou d'un formulaire XObject).
 					 * @param name Le nom de la police, sans barre oblique ; pas forcément terminé par un zéro.
 					 * @param nameLen La longueur du nom.
-					 * @return La police, possédée par le cache ; nul si name est vide, si la police n'existe pas ou ne se
-					 *         charge pas (l'échec est mémorisé, pas retenté).
-					 * @note La clé est l'objet dictionnaire et non le nom seul : un formulaire XObject peut donner au même
-					 *       « /F4 » une autre police.
+					 * @return La police, possédée par le cache ; nul si name est vide, si la police n'existe pas ou ne
+					 * se charge pas (l'échec est mémorisé, pas retenté).
+					 * @note La clé est l'objet dictionnaire et non le nom seul : un formulaire XObject peut donner au
+					 * même « /F4 » une autre police.
 					 */
-					NkPdfFont *Get(const NkPdfDoc &doc, const NkPdfVal &resources, const char *name,
-								   int32 nameLen);
+					NkPdfFont *Get(const NkPdfDoc &doc, const NkPdfVal &resources, const char *name, int32 nameLen);
 
 				private:
 					struct Slot {
@@ -295,9 +329,12 @@ namespace nkentseu {
 							uint8 dictKind = 0;
 							NkPdfFont *font = nullptr;
 					};
+
 					NkVector<Slot> mSlots;
 			};
 
 		} // namespace pdf
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKPDFFONT_H__

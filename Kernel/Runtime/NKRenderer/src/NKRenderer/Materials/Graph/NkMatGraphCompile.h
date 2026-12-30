@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 /**
  * @file NkMatGraphCompile.h
@@ -9,7 +12,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkMatGraphCompile.h
 // @Brief   Le compilateur : un graphe de materiau -> du NkSL.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // POURQUOI IL EMET DU NkSL ET PAS DU GLSL
@@ -70,7 +73,7 @@ namespace nkentseu {
 			// les positions de l'ordre de declaration ecrirait a cote des le
 			// premier `vec3` — sans erreur, avec une valeur credible.
 			struct NkMatParamExpose {
-					NkString name;	 ///< le nom PUBLIC, celui qu'emploie le code du jeu
+					NkString name; ///< le nom PUBLIC, celui qu'emploie le code du jeu
 					NkTypeId type = NK_TYPE_INVALID;
 					uint32 offset = 0; ///< en octets, depuis le debut du bloc
 					// ⚠️ REMPLISSAGE A EMETTRE AVANT CE MEMBRE, en nombre de reels.
@@ -81,7 +84,7 @@ namespace nkentseu {
 					// a un endroit, le moteur ecrirait a un autre, et le pixel resterait
 					// parfaitement plausible.
 					uint32 fillBefore = 0;
-					uint32 size = 0;	 ///< en octets
+					uint32 size = 0; ///< en octets
 					// ⚠️ LE DEFAUT EST CELUI DE LA PRISE, recopie ici pour que le
 					// moteur n'ait pas a retraverser le graphe. Il n'existe PAS de
 					// seconde valeur : deux sources pour une meme chose divergent,
@@ -102,9 +105,9 @@ namespace nkentseu {
 			// graphe, parce que le graphe peut etre recompile et cette valeur doit
 			// survivre.
 			struct NkMatMaterialOutput {
-					NkString name;	///< le nom PUBLIC, celui qu'emploie le code de jeu
-					NkString etage; ///< le MOT choisi par l'auteur, recopie tel quel
-					uint32 components = 0;			  ///< 1 (un reel) ou 3 (une couleur)
+					NkString name;		   ///< le nom PUBLIC, celui qu'emploie le code de jeu
+					NkString etage;		   ///< le MOT choisi par l'auteur, recopie tel quel
+					uint32 components = 0; ///< 1 (un reel) ou 3 (une couleur)
 					float32 value[3] = {0.f, 0.f, 0.f};
 
 					// ⚠️ LA VALEUR CI-DESSUS N'EXISTE QUE POUR L'ETAGE (a).
@@ -301,7 +304,6 @@ namespace nkentseu {
 					out.Append(")");
 				}
 
-
 				// ── LES BRIQUES PROCEDURALES, RECOPIEES VERBATIM ─────────────
 				//
 				// ⚠️ POURQUOI RECOPIEES ET NON INCLUSES. Mesure le 2026-08-22 : le
@@ -388,7 +390,6 @@ namespace nkentseu {
 				return detail::kCompCount;
 			}
 
-
 			// ── LE COMPILATEUR ───────────────────────────────────────────────
 			// Parcours topologique, une locale par sortie, les entrees resolues
 			// soit vers la locale qui les alimente, soit vers le DEFAUT de la
@@ -424,6 +425,7 @@ namespace nkentseu {
 									return parPixel[i] != 0;
 							return false;
 						}
+
 						void Ecris(NkNodeId id, bool v) {
 							ids.PushBack(id);
 							parPixel.PushBack(v ? (uint8)1 : (uint8)0);
@@ -435,8 +437,8 @@ namespace nkentseu {
 				// lieu de recursive, et surtout ce qui la rend SURE — pas de pile
 				// a borner, pas de cycle a craindre, TopoSort ayant deja echoue si
 				// le graphe en avait un.
-				inline void CalculeContagion(const NkMatRegistreProtos &reg, const NkNodeGraph &g, const NkVector<NkNodeId> &order,
-											 NkMatContagion &out) {
+				inline void CalculeContagion(const NkMatRegistreProtos &reg, const NkNodeGraph &g,
+											 const NkVector<NkNodeId> &order, NkMatContagion &out) {
 					for (uint32 i = 0; i < (uint32)order.Size(); ++i) {
 						const NkNode *n = g.Find(order[i]);
 						if (!n)
@@ -464,7 +466,7 @@ namespace nkentseu {
 				// l'auteur chercher lequel de ses quinze noeuds est coupable. On
 				// remonte donc jusqu'a la SOURCE intrinseque et on la nomme.
 				inline NkNodeId FindSourcePerPixel(const NkMatRegistreProtos &reg, const NkNodeGraph &g, NkNodeId start,
-													 const NkMatContagion &c, NkVector<NkNodeId> &seen) {
+												   const NkMatContagion &c, NkVector<NkNodeId> &seen) {
 					for (uint32 i = 0; i < (uint32)seen.Size(); ++i)
 						if (seen[i] == start)
 							return NK_NODE_INVALID;
@@ -564,8 +566,7 @@ namespace nkentseu {
 						bool Output(NkNodeId id, int32 socket, NkMatCPUValue &out);
 				};
 
-				inline bool NkMatEvalCPU::Entry(const NkNode &n, const char *socket, uint32 comp,
-												 NkMatCPUValue &out) {
+				inline bool NkMatEvalCPU::Entry(const NkNode &n, const char *socket, uint32 comp, NkMatCPUValue &out) {
 					const int32 idx = n.FindSocket(socket, NkSocketDir::NK_SocketDir_Input);
 					if (idx < 0)
 						return Echoue("prise inconnue a l evaluation", &n);
@@ -603,6 +604,7 @@ namespace nkentseu {
 				inline float32 NkMatMixF(float32 a, float32 b, float32 f) {
 					return a + (b - a) * f;
 				}
+
 				inline float32 NkMatClampF(float32 v, float32 a, float32 b) {
 					return v < a ? a : (v > b ? b : v);
 				}
@@ -619,9 +621,8 @@ namespace nkentseu {
 					if (ty == NkString(NK_MN_VALUE)) {
 						const NkGraphValue *p = nullptr;
 						out.n = 1;
-						out.v[0] = (Prop(*n, NK_MPROP_VALUE, &p) && p->IsSet() && p->numbers.Size() > 0)
-									   ? p->numbers[0]
-									   : 0.f;
+						out.v[0] =
+							(Prop(*n, NK_MPROP_VALUE, &p) && p->IsSet() && p->numbers.Size() > 0) ? p->numbers[0] : 0.f;
 						return true;
 					}
 					if (ty == NkString(NK_MN_RGB)) {
@@ -670,8 +671,7 @@ namespace nkentseu {
 					}
 					if (ty == NkString(NK_MN_MIX_COLOR)) {
 						NkMatCPUValue f, c1, c2;
-						if (!Entry(*n, "fac", 1, f) || !Entry(*n, "color1", 3, c1) ||
-							!Entry(*n, "color2", 3, c2))
+						if (!Entry(*n, "fac", 1, f) || !Entry(*n, "color1", 3, c1) || !Entry(*n, "color2", 3, c2))
 							return false;
 						const NkGraphValue *p = nullptr;
 						const char *op = (Prop(*n, NK_MPROP_OPERATION, &p) && p->IsSet()) ? p->text.CStr() : "melanger";
@@ -765,9 +765,8 @@ namespace nkentseu {
 							return false;
 						// La composante vient du NUMERO DE PRISE DE SORTIE, pas
 						// d'une propriete : x, y, z sont trois prises distinctes.
-						const NkSocket *sk = (socket >= 0 && socket < (int32)n->sockets.Size())
-												 ? &n->sockets[(uint32)socket]
-												 : nullptr;
+						const NkSocket *sk =
+							(socket >= 0 && socket < (int32)n->sockets.Size()) ? &n->sockets[(uint32)socket] : nullptr;
 						if (!sk || sk->dir != NkSocketDir::NK_SocketDir_Output)
 							return Echoue("prise de sortie invalide sur separer_xyz", n);
 						uint32 c = 0;
@@ -821,8 +820,8 @@ namespace nkentseu {
 						for (uint32 k = 1; k < arrets; ++k) {
 							const float32 p0 = st[(k - 1) * NK_RAMP_REELS_PAR_ARRET];
 							const float32 p1 = st[k * NK_RAMP_REELS_PAR_ARRET];
-							const float32 w = constante ? (fc >= p1 ? 1.f : 0.f)
-														: NkMatClampF((fc - p0) / (p1 - p0), 0.f, 1.f);
+							const float32 w =
+								constante ? (fc >= p1 ? 1.f : 0.f) : NkMatClampF((fc - p0) / (p1 - p0), 0.f, 1.f);
 							for (uint32 c = 0; c < 3; ++c)
 								out.v[c] = NkMatMixF(out.v[c], st[k * NK_RAMP_REELS_PAR_ARRET + 1 + c], w);
 						}
@@ -861,14 +860,13 @@ namespace nkentseu {
 							return Echoue("interpolation hors table a l evaluation", n);
 						const bool constanteC = OpIs(idc->key, "constante");
 
-						const float32 cx = NkMatClampF(vin.v[0], cp[0],
-													   cp[(pts - 1) * NK_CURVE_REELS_PAR_POINT]);
+						const float32 cx = NkMatClampF(vin.v[0], cp[0], cp[(pts - 1) * NK_CURVE_REELS_PAR_POINT]);
 						float32 cy = cp[1];
 						for (uint32 k = 1; k < pts; ++k) {
 							const float32 x0 = cp[(k - 1) * NK_CURVE_REELS_PAR_POINT];
 							const float32 x1 = cp[k * NK_CURVE_REELS_PAR_POINT];
-							const float32 w = constanteC ? (cx >= x1 ? 1.f : 0.f)
-														 : NkMatClampF((cx - x0) / (x1 - x0), 0.f, 1.f);
+							const float32 w =
+								constanteC ? (cx >= x1 ? 1.f : 0.f) : NkMatClampF((cx - x0) / (x1 - x0), 0.f, 1.f);
 							cy = NkMatMixF(cy, cp[k * NK_CURVE_REELS_PAR_POINT + 1], w);
 						}
 
@@ -880,8 +878,7 @@ namespace nkentseu {
 						{
 							const int32 iv = n->FindSocket("fac", NkSocketDir::NK_SocketDir_Input);
 							const bool cable = iv >= 0 && g->IncomingOf(n->id, iv) != nullptr;
-							const NkGraphValue *d =
-								iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
+							const NkGraphValue *d = iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
 							if (cable || (d && d->IsSet())) {
 								NkMatCPUValue fv;
 								if (!Entry(*n, "fac", 1, fv))
@@ -1431,9 +1428,9 @@ namespace nkentseu {
 						// existera, le graphe changerait de sens tout seul.
 						if (!pv || !pv->IsSet() || pv->text.Size() == 0) {
 							r.error = NkString(isUV ? "UV Map sans canal : la propriete « canal » n'est pas "
-													   "renseignee, et il n'y a pas de defaut"
-													 : "Attribute sans nom : la propriete « nom » n'est pas "
-													   "renseignee, et il n'y a pas de defaut");
+													  "renseignee, et il n'y a pas de defaut"
+													: "Attribute sans nom : la propriete « nom » n'est pas "
+													  "renseignee, et il n'y a pas de defaut");
 							return r;
 						}
 						const NkMatChannel *c =
@@ -1453,7 +1450,6 @@ namespace nkentseu {
 						}
 					}
 				}
-
 
 				NkString &s = r.source;
 				s.Append("// ENGENDRE par NkMatCompileToNkSL -- ne pas editer a la main.\n");
@@ -1587,7 +1583,7 @@ namespace nkentseu {
 				// Resout une entree : soit la locale du producteur, soit le defaut
 				// de la prise, soit le neutre documente.
 				auto writeEntry = [&](const NkNode &n, const char *socket, const char *expectedType,
-									   const char *composante) {
+									  const char *composante) {
 					const int32 idx = n.FindSocket(socket, NkSocketDir::NK_SocketDir_Input);
 					if (idx >= 0) {
 						const graph::NkLink *l = g.IncomingOf(n.id, idx);
@@ -1608,8 +1604,7 @@ namespace nkentseu {
 								const NkNode *src = g.Find(l->fromNode);
 								const char *socketName = "val";
 								NkTypeId typeSource = graph::NK_TYPE_INVALID;
-								if (src && l->fromSocket >= 0 &&
-									(uint32)l->fromSocket < (uint32)src->sockets.Size()) {
+								if (src && l->fromSocket >= 0 && (uint32)l->fromSocket < (uint32)src->sockets.Size()) {
 									socketName = src->sockets[(uint32)l->fromSocket].name.CStr();
 									typeSource = src->sockets[(uint32)l->fromSocket].type;
 								}
@@ -1628,9 +1623,8 @@ namespace nkentseu {
 								// C'est le garde-fou du depot pris en flagrant
 								// delit : « ca compile sur les 4 backends » etait
 								// vrai, et le shader ne compilait pas.
-								const bool elargit =
-									expectedType && expectedType[0] == 'v' && typeSource != graph::NK_TYPE_INVALID &&
-									typeSource == t.real;
+								const bool elargit = expectedType && expectedType[0] == 'v' &&
+													 typeSource != graph::NK_TYPE_INVALID && typeSource == t.real;
 								if (elargit)
 									s.Append("vec3(");
 								detail::PutName(s, l->fromNode, socketName);
@@ -1799,8 +1793,7 @@ namespace nkentseu {
 						// n'est pas une prise : il n'y a rien a y brancher, c'est
 						// le depart d'une chaine. Elle vit donc dans `props`.
 						const bool isColor = (t == NkString(NK_MN_RGB));
-						const NkGraphValue *pv =
-							g.FindProp(n->id, isColor ? NK_MPROP_COLOR : NK_MPROP_VALUE);
+						const NkGraphValue *pv = g.FindProp(n->id, isColor ? NK_MPROP_COLOR : NK_MPROP_VALUE);
 						s.Append("    ");
 						s.Append(isColor ? "vec3 " : "float ");
 						// `RGB` sort sur « color », `Value` sur « value » : la locale
@@ -1857,8 +1850,7 @@ namespace nkentseu {
 						// d'echouer — donc la mutation etait bien tuee, mais par
 						// un segfault et non par le cas prevu. La difference
 						// compte : un plantage ne dit pas CE QUI est faux.
-						const NkMatOperation *opd =
-							(iop >= 0) ? NkMatOperationAt(color, (uint32)iop) : nullptr;
+						const NkMatOperation *opd = (iop >= 0) ? NkMatOperationAt(color, (uint32)iop) : nullptr;
 						if (!opd) {
 							r.error = NkString("operation hors table sur ");
 							r.error.Append(n->type);
@@ -1875,8 +1867,14 @@ namespace nkentseu {
 						if (!color) {
 							// Math : deux reels, une operation.
 							const NkString a = NkString("a"), b = NkString("b");
-							auto ecrisA = [&]() { writeEntry(*n, "a", "float", nullptr); };
-							auto ecrisB = [&]() { writeEntry(*n, "b", "float", nullptr); };
+							auto ecrisA = [&]() {
+								// Écrit l'entrée « a » du nœud.
+								writeEntry(*n, "a", "float", nullptr);
+							};
+							auto ecrisB = [&]() {
+								// Écrit l'entrée « b » du nœud.
+								writeEntry(*n, "b", "float", nullptr);
+							};
 							if (detail::OpIs(op, "ajouter")) {
 								ecrisA();
 								s.Append(" + ");
@@ -2231,8 +2229,7 @@ namespace nkentseu {
 						{
 							const int32 iv = n->FindSocket("fac", NkSocketDir::NK_SocketDir_Input);
 							const bool cable = iv >= 0 && g.IncomingOf(n->id, iv);
-							const NkGraphValue *d =
-								iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
+							const NkGraphValue *d = iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
 							if (cable || (d && d->IsSet())) {
 								s.Append("clamp(");
 								writeEntry(*n, "fac", "float", nullptr);
@@ -2262,8 +2259,7 @@ namespace nkentseu {
 						{
 							const int32 iv = n->FindSocket("scale", NkSocketDir::NK_SocketDir_Input);
 							const bool cable = iv >= 0 && g.IncomingOf(n->id, iv);
-							const NkGraphValue *d =
-								iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
+							const NkGraphValue *d = iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
 							if (cable || (d && d->IsSet()))
 								writeEntry(*n, "scale", "vec3", nullptr);
 							else
@@ -2523,7 +2519,8 @@ namespace nkentseu {
 								if ((scalaire && readsVector) || (!scalaire && readsValue)) {
 									r.error = NkString("prise mal accordee sur mat.math_vecteur : l operation « ");
 									r.error.Append(opv);
-									r.error.Append(scalaire ? " » rend un REEL, la prise « " : " » rend un VECTEUR, la prise « ");
+									r.error.Append(scalaire ? " » rend un REEL, la prise « "
+															: " » rend un VECTEUR, la prise « ");
 									r.error.Append(socketName);
 									r.error.Append(" » ne peut pas etre lue");
 									r.source = NkString("");
@@ -3239,7 +3236,7 @@ namespace nkentseu {
 						detail::PutName(s, n->id, "color");
 						s.Append(" = ");
 						// Meme raison qu'au-dessus : pas de repli plausible.
-							// Meme raison qu au-dessus, et meme mesure : un filet
+						// Meme raison qu au-dessus, et meme mesure : un filet
 						// inatteignable ne protege rien. Il refuse.
 						if (!c) {
 							r.error = NkString("attribut non valide a l emission (le filet du rang 4 a repris "

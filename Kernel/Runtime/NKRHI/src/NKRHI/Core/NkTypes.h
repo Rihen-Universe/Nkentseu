@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKTYPES_H__
+#define __NKENTSEU_NKRHI_NKTYPES_H__
 /**
  * @file NkTypes.h
  * @brief Types fondamentaux du RHI : poignées opaques, formats, drapeaux, états et codes de résultat.
@@ -138,7 +143,8 @@ namespace nkentseu {
 	// (13/11/2026, plan RTX etape 1) une structure d'acceleration du lancer de rayons materiel (BLAS ou TLAS)
 	/**
 	 * @struct NkTagAccelStruct
-	 * @brief Étiquette des poignées de structure d'accélération du lancer de rayons, BLAS ou TLAS (NkAccelStructHandle).
+	 * @brief Étiquette des poignées de structure d'accélération du lancer de rayons, BLAS ou TLAS
+	 * (NkAccelStructHandle).
 	 */
 	struct NkTagAccelStruct {};
 
@@ -254,8 +260,8 @@ namespace nkentseu {
 
 		// ── Formats vertex spéciaux ──
 		NK_GPUFormat_R8G8B8A8_Unorm_Packed, // vertex color compact
-		NK_GPUFormat_A2B10G10R10_Unorm,	  // normal packed
-		NK_GPUFormat_R11G11B10_Float,		  // HDR color compact
+		NK_GPUFormat_A2B10G10R10_Unorm,		// normal packed
+		NK_GPUFormat_R11G11B10_Float,		// HDR color compact
 
 		// ── Depth / Stencil ──
 		NK_GPUFormat_D16_Unorm,
@@ -311,8 +317,9 @@ namespace nkentseu {
 	 */
 	inline bool NkFormatIsSrgb(NkGPUFormat f) {
 		return f == NkGPUFormat::NK_GPUFormat_RGBA8_SRGB || f == NkGPUFormat::NK_GPUFormat_BGRA8_SRGB ||
-			   f == NkGPUFormat::NK_GPUFormat_BC1_RGB_SRGB || f == NkGPUFormat::NK_GPUFormat_BC3_SRGB || f == NkGPUFormat::NK_GPUFormat_BC7_SRGB ||
-			   f == NkGPUFormat::NK_GPUFormat_ASTC_4_X4_SRGB || f == NkGPUFormat::NK_GPUFormat_ETC2_RGB_Unorm; // approximation
+			   f == NkGPUFormat::NK_GPUFormat_BC1_RGB_SRGB || f == NkGPUFormat::NK_GPUFormat_BC3_SRGB ||
+			   f == NkGPUFormat::NK_GPUFormat_BC7_SRGB || f == NkGPUFormat::NK_GPUFormat_ASTC_4_X4_SRGB ||
+			   f == NkGPUFormat::NK_GPUFormat_ETC2_RGB_Unorm; // approximation
 	}
 
 	// =============================================================================
@@ -558,9 +565,9 @@ namespace nkentseu {
 	 * @brief Qui lit et qui écrit une ressource (GPU seul, CPU vers GPU, GPU vers CPU, ou fixée à la création).
 	 */
 	enum class NkResourceUsage : uint32 {
-		NK_ResourceUsage_Default = 0,	  // GPU read/write, pas d'accès CPU direct
-		NK_ResourceUsage_Upload = 1,	  // CPU write → GPU read (staging, uniforms dynamiques)
-		NK_ResourceUsage_Readback = 2,  // GPU write → CPU read (screenshots, readbacks)
+		NK_ResourceUsage_Default = 0,	// GPU read/write, pas d'accès CPU direct
+		NK_ResourceUsage_Upload = 1,	// CPU write → GPU read (staging, uniforms dynamiques)
+		NK_ResourceUsage_Readback = 2,	// GPU write → CPU read (screenshots, readbacks)
 		NK_ResourceUsage_Immutable = 3, // Init une fois, jamais modifié (géométrie statique)
 	};
 
@@ -575,9 +582,9 @@ namespace nkentseu {
 		NK_BindFlags_None = 0,
 		NK_BindFlags_Vertex_Buffer = 1 << 0,
 		NK_BindFlags_Index_Buffer = 1 << 1,
-		NK_BindFlags_Uniform_Buffer = 1 << 2,	  // Constant Buffer
-		NK_BindFlags_Storage_Buffer = 1 << 3,	  // SSBO / UAV Buffer
-		NK_BindFlags_Shader_Resource = 1 << 4,  // Texture SRV / Buffer SRV
+		NK_BindFlags_Uniform_Buffer = 1 << 2,	// Constant Buffer
+		NK_BindFlags_Storage_Buffer = 1 << 3,	// SSBO / UAV Buffer
+		NK_BindFlags_Shader_Resource = 1 << 4,	// Texture SRV / Buffer SRV
 		NK_BindFlags_Unordered_Access = 1 << 5, // UAV / Storage Image
 		NK_BindFlags_Render_Target = 1 << 6,
 		NK_BindFlags_Depth_Stencil = 1 << 7,
@@ -640,7 +647,14 @@ namespace nkentseu {
 	 * @enum NkBufferType
 	 * @brief Rôle principal d'un tampon : sommets, indices, uniformes, stockage, arguments indirects ou transit.
 	 */
-	enum class NkBufferType : uint32 { NK_BufferType_Vertex, NK_BufferType_Index, NK_BufferType_Uniform, NK_BufferType_Storage, NK_BufferType_Indirect, NK_BufferType_Staging };
+	enum class NkBufferType : uint32 {
+		NK_BufferType_Vertex,
+		NK_BufferType_Index,
+		NK_BufferType_Uniform,
+		NK_BufferType_Storage,
+		NK_BufferType_Indirect,
+		NK_BufferType_Staging
+	};
 
 	// =============================================================================
 	// Type de texture
@@ -649,7 +663,14 @@ namespace nkentseu {
 	 * @enum NkTextureType
 	 * @brief Forme d'une texture : 1D, 2D, 3D, cube, tableau 2D ou tableau de cubes.
 	 */
-	enum class NkTextureType : uint32 { NK_TextureType_Tex_1D, NK_TextureType_Tex_2D, NK_TextureType_Tex_3D, NK_TextureType_Cube, NK_TextureType_Tex_2D_Array, NK_TextureType_Cube_Array };
+	enum class NkTextureType : uint32 {
+		NK_TextureType_Tex_1D,
+		NK_TextureType_Tex_2D,
+		NK_TextureType_Tex_3D,
+		NK_TextureType_Cube,
+		NK_TextureType_Tex_2D_Array,
+		NK_TextureType_Cube_Array
+	};
 
 	// =============================================================================
 	// Sample count (MSAA)
@@ -790,7 +811,13 @@ namespace nkentseu {
 	 * @enum NkBlendOp
 	 * @brief Opération qui combine source et destination pondérées : somme, différences, minimum ou maximum.
 	 */
-	enum class NkBlendOp : uint32 { NK_BlendOp_Add, NK_BlendOp_Sub, NK_BlendOp_Rev_Sub, NK_BlendOp_Min, NK_BlendOp_Max };
+	enum class NkBlendOp : uint32 {
+		NK_BlendOp_Add,
+		NK_BlendOp_Sub,
+		NK_BlendOp_Rev_Sub,
+		NK_BlendOp_Min,
+		NK_BlendOp_Max
+	};
 
 	// =============================================================================
 	// Filter / Address mode (samplers)
@@ -821,9 +848,14 @@ namespace nkentseu {
 
 	/**
 	 * @enum NkBorderColor
-	 * @brief Couleur lue hors de la texture en mode NK_AddressMode_Clamp_To_Border : noir transparent, noir ou blanc opaques.
+	 * @brief Couleur lue hors de la texture en mode NK_AddressMode_Clamp_To_Border : noir transparent, noir ou blanc
+	 * opaques.
 	 */
-	enum class NkBorderColor : uint32 { NK_BorderColor_Transparent_Black, NK_BorderColor_Opaque_Black, NK_BorderColor_Opaque_White };
+	enum class NkBorderColor : uint32 {
+		NK_BorderColor_Transparent_Black,
+		NK_BorderColor_Opaque_Black,
+		NK_BorderColor_Opaque_White
+	};
 
 	// =============================================================================
 	// Attachment load / store
@@ -907,9 +939,9 @@ namespace nkentseu {
 	 */
 	enum class NkQueueType : uint32 {
 		NK_QueueType_Graphics = 0, // graphics + compute + copy (queue principale)
-		NK_QueueType_Compute = 1,	 // compute + copy (async compute queue)
+		NK_QueueType_Compute = 1,  // compute + copy (async compute queue)
 		NK_QueueType_Transfer = 2, // copy uniquement (DMA engine dédié)
-		NK_QueueType_Present = 3	 // présentation (peut être identique à NK_QueueType_Graphics)
+		NK_QueueType_Present = 3   // présentation (peut être identique à NK_QueueType_Graphics)
 	};
 
 	// =============================================================================
@@ -1030,3 +1062,5 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKTYPES_H__

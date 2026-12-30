@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkVFXSystem.cpp  — NKRenderer v4.0
 // =============================================================================
@@ -78,7 +80,8 @@ namespace nkentseu {
 			// uCam, lie par nom sur le chemin aplati GL -- le jeu global Vulkan est la borne 3).
 			{
 				NkDescriptorSetLayoutDesc tl;
-				tl.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				tl.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					   ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				tl.debugName = "ParticlesTexture";
 				mTexLayout = mDevice->CreateDescriptorSetLayout(tl);
 			}
@@ -109,35 +112,36 @@ namespace nkentseu {
 				mFallbackTex = mTexLib->Create(td);
 			}
 			const NkBlendDesc familles[3] = {NkBlendDesc::Additive(), NkBlendDesc::Alpha(), NkBlendDesc::Opaque()};
-			const char *names[3] = {"ParticlesBillboard.Additive", "ParticlesBillboard.Alpha", "ParticlesBillboard.Opaque"};
+			const char *names[3] = {"ParticlesBillboard.Additive", "ParticlesBillboard.Alpha",
+									"ParticlesBillboard.Opaque"};
 			for (uint32 f = 0; f < 3; ++f) {
-					NkGraphicsPipelineDesc pd;
-					pd.rasterizer = NkRasterizerDesc::Default();
-					pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_CullMode_None;
-					pd.depthStencil = NkDepthStencilDesc::Default();
-					pd.depthStencil.depthWriteEnable = false;
-					pd.blend = familles[f];
-					pd.debugName = names[f];
-					pd.shader = particleShader;
-					if (mTexLayout.IsValid())
-						pd.descriptorSetLayouts.PushBack(mTexLayout); // borne 2 : la texture
-					// INSTANCIATION (2026-09-04, soir) : binding 0 = le coin, PAR SOMMET, six
-					// vec2 statiques partages par tous les emetteurs ; binding 1 = la
-					// particule, PAR INSTANCE (NkParticleInstance, 24 o). Le CPU n'ecrit plus
-					// six sommets de 32 o par particule ; le VS expanse le coin depuis
-					// aCorner + aSize. Draw(6, vivantes).
-					pd.vertexLayout.AddBinding(0, sizeof(NkVec2f), false)
-						.AddBinding(1, sizeof(NkParticleInstance), true)
-						.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 0, "TEXCOORD", 0)
-						.AddAttribute(1, 1, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
-						.AddAttribute(2, 1, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 16, "COLOR", 0)
-						.AddAttribute(3, 1, NkGPUFormat::NK_GPUFormat_R32_Float, 12, "TEXCOORD", 1)
-						.AddAttribute(4, 1, NkGPUFormat::NK_GPUFormat_R32_Float, 20, "TEXCOORD", 2);
-					mPipeParticle[f] = mDevice->CreateGraphicsPipeline(pd);
-					if (!mPipeParticle[f].IsValid())
-						logger.Errorf("[NkVFXSystem] pipeline particules INVALIDE (shader_valid=%d) -- "
-									  "rien ne se dessinera\n",
-									  particleShader.IsValid() ? 1 : 0);
+				NkGraphicsPipelineDesc pd;
+				pd.rasterizer = NkRasterizerDesc::Default();
+				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_CullMode_None;
+				pd.depthStencil = NkDepthStencilDesc::Default();
+				pd.depthStencil.depthWriteEnable = false;
+				pd.blend = familles[f];
+				pd.debugName = names[f];
+				pd.shader = particleShader;
+				if (mTexLayout.IsValid())
+					pd.descriptorSetLayouts.PushBack(mTexLayout); // borne 2 : la texture
+				// INSTANCIATION (2026-09-04, soir) : binding 0 = le coin, PAR SOMMET, six
+				// vec2 statiques partages par tous les emetteurs ; binding 1 = la
+				// particule, PAR INSTANCE (NkParticleInstance, 24 o). Le CPU n'ecrit plus
+				// six sommets de 32 o par particule ; le VS expanse le coin depuis
+				// aCorner + aSize. Draw(6, vivantes).
+				pd.vertexLayout.AddBinding(0, sizeof(NkVec2f), false)
+					.AddBinding(1, sizeof(NkParticleInstance), true)
+					.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 0, "TEXCOORD", 0)
+					.AddAttribute(1, 1, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+					.AddAttribute(2, 1, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 16, "COLOR", 0)
+					.AddAttribute(3, 1, NkGPUFormat::NK_GPUFormat_R32_Float, 12, "TEXCOORD", 1)
+					.AddAttribute(4, 1, NkGPUFormat::NK_GPUFormat_R32_Float, 20, "TEXCOORD", 2);
+				mPipeParticle[f] = mDevice->CreateGraphicsPipeline(pd);
+				if (!mPipeParticle[f].IsValid())
+					logger.Errorf("[NkVFXSystem] pipeline particules INVALIDE (shader_valid=%d) -- "
+								  "rien ne se dessinera\n",
+								  particleShader.IsValid() ? 1 : 0);
 			}
 			// Les six coins du quad (deux triangles, TRIANGLE_LIST), STATIQUES : un
 			// seul tampon de 48 octets pour tous les emetteurs, cree une fois.
@@ -145,7 +149,8 @@ namespace nkentseu {
 				static const NkVec2f kCorners[6] = {{0, 0}, {1, 0}, {1, 1}, {0, 0}, {1, 1}, {0, 1}};
 				mQuadVB = mDevice->CreateBuffer(NkBufferDesc::Vertex(sizeof(kCorners), kCorners));
 				if (!mQuadVB.IsValid())
-					logger.Errorf("[NkVFXSystem] tampon des coins du quad INVALIDE -- aucune particule ne se dessinera\n");
+					logger.Errorf(
+						"[NkVFXSystem] tampon des coins du quad INVALIDE -- aucune particule ne se dessinera\n");
 			}
 			{
 				NkGraphicsPipelineDesc pd;
@@ -156,8 +161,9 @@ namespace nkentseu {
 				pd.blend = NkBlendDesc::Alpha();
 				pd.debugName = "TrailMesh";
 				// (15/12/2026) LA DISPOSITION DES SOMMETS : le nuanceur lit les six attributs de NkVertex3D (et
-				// RenderTrail ecrit des NkVertex3D) ; sans elle, DirectX 12 refusait le pipeline (CreateGraphicsPipelineState
-				// 0x80070057, numInputElems = 0). Les autres dorsaux l'acceptaient et n'auraient lu que des zeros.
+				// RenderTrail ecrit des NkVertex3D) ; sans elle, DirectX 12 refusait le pipeline
+				// (CreateGraphicsPipelineState 0x80070057, numInputElems = 0). Les autres dorsaux l'acceptaient et
+				// n'auraient lu que des zeros.
 				DispositionSommets3D(pd);
 				// LE FIL QUI MANQUAIT, POSE LE 2026-09-26. Le defaut etait grave ici
 				// depuis le 2026-09-03 (« aucun des trois pipelines VFX n'a de shader »)
@@ -193,7 +199,8 @@ namespace nkentseu {
 				pd.depthStencil.depthWriteEnable = false;
 				pd.blend = NkBlendDesc::Alpha();
 				pd.debugName = "Decal";
-				DispositionSommets3D(pd); // (15/12/2026) comme TrailMesh : le meme nuanceur d'entree, le meme refus sous DirectX 12
+				DispositionSommets3D(
+					pd); // (15/12/2026) comme TrailMesh : le meme nuanceur d'entree, le meme refus sous DirectX 12
 				// Meme fil que « TrailMesh » ci-dessus : les nuanceurs existent dans
 				// `Shaders/Decal/` sur les six dorsaux, et rien ne les chargeait.
 				if (mShaderLib) {
@@ -247,10 +254,12 @@ namespace nkentseu {
 				return NkSimTarget::NK_SimTarget_CPU;
 			if (!compute) {
 				if (requested == NkSimTarget::NK_SimTarget_Auto)
-					std::fprintf(stderr, "[NkVFX] emetteur %llu : simTarget=AUTO -> CPU (pas de compute sur ce device)\n",
+					std::fprintf(stderr,
+								 "[NkVFX] emetteur %llu : simTarget=AUTO -> CPU (pas de compute sur ce device)\n",
 								 (unsigned long long)id);
 				else
-					std::fprintf(stderr, "[NkVFX] emetteur %llu : simTarget=GPU demande, pas de compute sur ce device -> CPU\n",
+					std::fprintf(stderr,
+								 "[NkVFX] emetteur %llu : simTarget=GPU demande, pas de compute sur ce device -> CPU\n",
 								 (unsigned long long)id);
 				return NkSimTarget::NK_SimTarget_CPU;
 			}
@@ -274,7 +283,8 @@ namespace nkentseu {
 					std::fprintf(stderr, "[NkVFX] emetteur %llu : stockage fourni par l'appelant (%u emplacements)\n",
 								 (unsigned long long)e->id.id, desc.maxParticles);
 				} else {
-					std::fprintf(stderr, "[NkVFX] emetteur %llu : le stockage fourni a refuse -> stockage de simTarget\n",
+					std::fprintf(stderr,
+								 "[NkVFX] emetteur %llu : le stockage fourni a refuse -> stockage de simTarget\n",
 								 (unsigned long long)e->id.id);
 					desc.store->Shutdown(mDevice);
 					memory::NkGetDefaultAllocator().Delete(desc.store);
@@ -288,11 +298,14 @@ namespace nkentseu {
 				NkIParticleStore *gs = desc.solver->CreateGPUStore(mDevice, desc);
 				if (gs && gs->Init(mDevice, desc)) {
 					e->store = gs;
-					std::fprintf(stderr, "[NkVFX] emetteur %llu : simTarget=%s -> GPU (solveur sur GPU, %u emplacements)\n",
-								 (unsigned long long)e->id.id, desc.simTarget == NkSimTarget::NK_SimTarget_Auto ? "AUTO" : "GPU", desc.maxParticles);
+					std::fprintf(stderr,
+								 "[NkVFX] emetteur %llu : simTarget=%s -> GPU (solveur sur GPU, %u emplacements)\n",
+								 (unsigned long long)e->id.id,
+								 desc.simTarget == NkSimTarget::NK_SimTarget_Auto ? "AUTO" : "GPU", desc.maxParticles);
 				} else {
 					std::fprintf(stderr, "[NkVFX] emetteur %llu : %s -> stockage CPU\n", (unsigned long long)e->id.id,
-								 gs ? "le stockage GPU du solveur a refuse (raison au journal)" : "le solveur n'a pas de stockage GPU");
+								 gs ? "le stockage GPU du solveur a refuse (raison au journal)"
+									: "le solveur n'a pas de stockage GPU");
 					if (gs) {
 						gs->Shutdown(mDevice);
 						memory::NkGetDefaultAllocator().Delete(gs);
@@ -305,10 +318,11 @@ namespace nkentseu {
 				if (gpu->Init(mDevice, desc)) {
 					e->store = gpu;
 					std::fprintf(stderr, "[NkVFX] emetteur %llu : simTarget=%s -> GPU (noyau NkSL, %u emplacements)\n",
-								 (unsigned long long)e->id.id, desc.simTarget == NkSimTarget::NK_SimTarget_Auto ? "AUTO" : "GPU", desc.maxParticles);
+								 (unsigned long long)e->id.id,
+								 desc.simTarget == NkSimTarget::NK_SimTarget_Auto ? "AUTO" : "GPU", desc.maxParticles);
 				} else {
-					std::fprintf(stderr, "[NkVFX] emetteur %llu : stockage GPU refuse (%s) -> CPU\n", (unsigned long long)e->id.id,
-								 gpu->FailReason());
+					std::fprintf(stderr, "[NkVFX] emetteur %llu : stockage GPU refuse (%s) -> CPU\n",
+								 (unsigned long long)e->id.id, gpu->FailReason());
 					gpu->Shutdown(mDevice);
 					memory::NkGetDefaultAllocator().Delete(gpu);
 					e->resolved = NkSimTarget::NK_SimTarget_CPU;
@@ -318,8 +332,9 @@ namespace nkentseu {
 				auto *cpu = memory::NkGetDefaultAllocator().New<NkParticleStoreCPU>();
 				cpu->solver = desc.solver;
 				if (!cpu->Init(mDevice, desc))
-					logger.Errorf("[NkVFXSystem] emetteur %llu : stockage CPU sans tampon d'instances -- rien ne se dessinera\n",
-								  (unsigned long long)e->id.id);
+					logger.Errorf(
+						"[NkVFXSystem] emetteur %llu : stockage CPU sans tampon d'instances -- rien ne se dessinera\n",
+						(unsigned long long)e->id.id);
 				e->store = cpu;
 			}
 			e->births.Reserve(64);
@@ -637,10 +652,14 @@ namespace nkentseu {
 
 		NkPipelineHandle NkVFXSystem::PipelineFor(NkBlendMode mode) {
 			switch (mode) {
-			case NkBlendMode::NK_BlendMode_Additive: return mPipeParticle[0];
-			case NkBlendMode::NK_BlendMode_Alpha: return mPipeParticle[1];
-			case NkBlendMode::NK_BlendMode_Opaque: return mPipeParticle[2];
-			default: break;
+				case NkBlendMode::NK_BlendMode_Additive:
+					return mPipeParticle[0];
+				case NkBlendMode::NK_BlendMode_Alpha:
+					return mPipeParticle[1];
+				case NkBlendMode::NK_BlendMode_Opaque:
+					return mPipeParticle[2];
+				default:
+					break;
 			}
 			// MULTIPLY / PREMULT / SCREEN : NkBlendDesc n'a pas de fabrique pour eux.
 			// Repli Alpha, dit UNE fois par mode -- une degradation qui se tait est
@@ -648,7 +667,8 @@ namespace nkentseu {
 			const uint32 k = (uint32)mode < 8u ? (uint32)mode : 7u;
 			if (!mBlendFallbackReported[k]) {
 				mBlendFallbackReported[k] = true;
-				std::fprintf(stderr, "[NkVFX] NkBlendMode %u non honore (pas de fabrique NkBlendDesc) : rendu en Alpha\n",
+				std::fprintf(stderr,
+							 "[NkVFX] NkBlendMode %u non honore (pas de fabrique NkBlendDesc) : rendu en Alpha\n",
 							 (unsigned)mode);
 			}
 			return mPipeParticle[1];
@@ -660,17 +680,19 @@ namespace nkentseu {
 			cmd->BindGraphicsPipeline(PipelineFor(e->desc.blend)); // le melange DECLARE est celui qui rend
 			if (e->texSet.IsValid())
 				cmd->BindDescriptorSet(e->texSet, 0); // la texture DECLAREE (ou le repli dit)
-			cmd->BindVertexBuffer(0, mQuadVB, 0);                  // les six coins, statiques, partages
-			cmd->BindVertexBuffer(1, e->store->InstanceBuffer(), 0); // un enregistrement de 24 o par instance, du stockage
-			cmd->Draw(6, e->store->DrawCount(), 0, 0);             // six sommets x N instances : le quad s'expanse sur le GPU
+			cmd->BindVertexBuffer(0, mQuadVB, 0);	  // les six coins, statiques, partages
+			cmd->BindVertexBuffer(1, e->store->InstanceBuffer(),
+								  0);				   // un enregistrement de 24 o par instance, du stockage
+			cmd->Draw(6, e->store->DrawCount(), 0, 0); // six sommets x N instances : le quad s'expanse sur le GPU
 			mProfile.drawMs += (float32)((::nkentseu::NkChrono::Now().nanoseconds - t0) / 1.0e6);
 		}
 
 		// (24/12/2026, lot 6) LE MASQUE « RÉACTIF » POUR LE TAA (voir l'en-tête et
-		// ParticlesReactif/NkSL/particlesreactif.vert.nksl). Le pipeline des particules, avec : le nuanceur ParticlesReactif,
-		// la passe de rendu de la cible du mouvement, l'ALPHA SEUL écrit (masque 0x8), par MIN (le nuanceur écrit moins la
-		// réactivité : la plus forte gagne ; la cible est effacée à 0). Ni test ni écriture de profondeur : exactement là où
-		// la passe VFX tire (elle ne lie pas la profondeur non plus). Les mêmes instances, les mêmes textures.
+		// ParticlesReactif/NkSL/particlesreactif.vert.nksl). Le pipeline des particules, avec : le nuanceur
+		// ParticlesReactif, la passe de rendu de la cible du mouvement, l'ALPHA SEUL écrit (masque 0x8), par MIN (le
+		// nuanceur écrit moins la réactivité : la plus forte gagne ; la cible est effacée à 0). Ni test ni écriture de
+		// profondeur : exactement là où la passe VFX tire (elle ne lie pas la profondeur non plus). Les mêmes
+		// instances, les mêmes textures.
 		bool NkVFXSystem::RenderReactif(NkICommandBuffer *cmd, NkRenderPassHandle rp) {
 			if (!mReactifEssaye) {
 				mReactifEssaye = true;

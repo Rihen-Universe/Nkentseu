@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMATERIALASSET_H__
+#define __NKENTSEU_NKRENDERER_NKMATERIALASSET_H__
 /**
  * @file NkMaterialAsset.h
  * @brief Le format des matériaux enregistrés en fichiers .nkasset (en-tête, métadonnées, charge sérialisée).
@@ -341,3 +346,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMATERIALASSET_H__

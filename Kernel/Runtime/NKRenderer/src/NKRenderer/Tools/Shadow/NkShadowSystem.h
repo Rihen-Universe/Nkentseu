@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSHADOWSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKSHADOWSYSTEM_H__
 /**
  * @file NkShadowSystem.h
  * @brief Les ombres de la lumière directionnelle en cascades (CSM), filtrées selon NkPCFMode et réglées par
@@ -21,7 +26,13 @@ namespace nkentseu {
 		class NkMaterialSystem;
 		class NkRender3D;
 
-		enum class NkPCFMode : uint8 { NK_PCFMode_None = 0, NK_PCFMode_PCF3_X3, NK_PCFMode_PCF5_X5, NK_PCFMode_Poisson, NK_PCFMode_PCSS };
+		enum class NkPCFMode : uint8 {
+			NK_PCFMode_None = 0,
+			NK_PCFMode_PCF3_X3,
+			NK_PCFMode_PCF5_X5,
+			NK_PCFMode_Poisson,
+			NK_PCFMode_PCSS
+		};
 
 		struct NkShadowSystemConfig {
 				uint32 resolution = 2048;
@@ -155,3 +166,5 @@ namespace nkentseu {
 		};
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKSHADOWSYSTEM_H__

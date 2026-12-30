@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -13,6 +16,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKMOVWRITER_H__
+#define __NKENTSEU_NKMEDIA_NKMOVWRITER_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -37,8 +43,8 @@ namespace nkentseu {
 				 * @param height Hauteur des images, en pixels (strictement positive).
 				 * @param fpsNum Numérateur de la cadence (images par seconde = fpsNum / fpsDen), strictement positif.
 				 * @param fpsDen Dénominateur de la cadence, strictement positif.
-				 * @return Faux si une dimension ou un terme de la cadence n'est pas strictement positif, ou si le fichier ne
-				 *         s'ouvre pas ; vrai sinon.
+				 * @return Faux si une dimension ou un terme de la cadence n'est pas strictement positif, ou si le
+				 * fichier ne s'ouvre pas ; vrai sinon.
 				 */
 				bool Open(const char *path, int32 width, int32 height, int32 fpsNum, int32 fpsDen);
 
@@ -66,8 +72,8 @@ namespace nkentseu {
 				 * @brief Écrit des trames PCM 16 bits entrelacées comme UN bloc audio dans mdat.
 				 * @param interleaved Les échantillons, canaux entrelacés ; l'appelant garde la mémoire.
 				 * @param frames Nombre de trames (une trame = un échantillon par canal).
-				 * @return Faux si le fichier n'est pas ouvert, si interleaved est nul, si frames vaut 0, ou si SetAudio n'a
-				 *         pas été appelé ; vrai sinon.
+				 * @return Faux si le fichier n'est pas ouvert, si interleaved est nul, si frames vaut 0, ou si SetAudio
+				 * n'a pas été appelé ; vrai sinon.
 				 * @note S'entrelace avec WriteFrame : l'ordre des appels est l'ordre du fichier.
 				 */
 				bool WriteAudio(const int16 *interleaved, uint32 frames);
@@ -115,3 +121,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKMOVWRITER_H__

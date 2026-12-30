@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NkUIContext.h
 // @Brief   Contexte global NkUI — état de l'interface par frame.
@@ -29,6 +32,9 @@
 // -----------------------------------------------------------------------------
 
 #pragma once
+
+#ifndef __NKENTSEU_NKUI_NKUICONTEXT_H__
+#define __NKENTSEU_NKUI_NKUICONTEXT_H__
 
 /*
  * NKUI_MAINTENANCE_GUIDE
@@ -531,7 +537,8 @@ namespace nkentseu {
 				/**
 				 * @fn PushStyleColor
 				 * @brief Change une couleur du thème jusqu'au PopStyle correspondant.
-				 * @param var La couleur à changer (NK_StyleVar_Button_Bg, NK_StyleVar_Button_Text ou NK_StyleVar_Text_Color).
+				 * @param var La couleur à changer (NK_StyleVar_Button_Bg, NK_StyleVar_Button_Text ou
+				 * NK_StyleVar_Text_Color).
 				 * @param col La nouvelle couleur.
 				 */
 				void PushStyleColor(NkStyleVar var, NkColor col) noexcept;
@@ -823,3 +830,5 @@ namespace nkentseu {
 
 	} // namespace nkui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKUI_NKUICONTEXT_H__

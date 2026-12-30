@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 
 // =============================================================================
@@ -32,7 +34,8 @@ namespace nkentseu {
 }
 
 /**
- * @brief Point d'entrée du processus : range les arguments dans NkEntryState, démarre le runtime, appelle nkmain() puis l'arrête.
+ * @brief Point d'entrée du processus : range les arguments dans NkEntryState, démarre le runtime, appelle nkmain() puis
+ * l'arrête.
  * @param argc Nombre d'arguments.
  * @param argv Arguments du processus.
  * @return Le code rendu par nkmain(), ou -1 si le runtime n'a pas démarré.

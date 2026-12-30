@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -15,6 +18,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKCELTDECODER_H__
+#define __NKENTSEU_NKMEDIA_NKCELTDECODER_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKMedia/Codecs/Opus/NkOpusRange.h"
@@ -105,12 +111,12 @@ namespace nkentseu {
 
 			private:
 				int32 mC = 1;
-				float32 mOldEBands[kNumBands * kMaxChannels];				// énergie (coarse+fine) trame précédente
-				float32 mOldLogE[kNumBands * kMaxChannels];					// historique énergie (anti-collapse)
-				float32 mOldLogE2[kNumBands * kMaxChannels];				// historique énergie -2 (anti-collapse)
-				float32 mPreemphMem[kMaxChannels];							// état deemphasis
+				float32 mOldEBands[kNumBands * kMaxChannels];				 // énergie (coarse+fine) trame précédente
+				float32 mOldLogE[kNumBands * kMaxChannels];					 // historique énergie (anti-collapse)
+				float32 mOldLogE2[kNumBands * kMaxChannels];				 // historique énergie -2 (anti-collapse)
+				float32 mPreemphMem[kMaxChannels];							 // état deemphasis
 				float32 mDecodeMem[(kDecBufSize + kOverlap) * kMaxChannels]; // buffer glissant de synthèse
-				uint32 mRng = 0;											// graine LCG (folding + anti-collapse)
+				uint32 mRng = 0;											 // graine LCG (folding + anti-collapse)
 				// État du post-filtre (comb filter CELT), conservé entre trames. La trame N applique
 				// les params de la trame N-1 (…Old) sur le 1er sous-bloc puis fond vers les params
 				// courants (crossfade). Décodés seulement en CELT-only (start==0).
@@ -125,3 +131,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKCELTDECODER_H__

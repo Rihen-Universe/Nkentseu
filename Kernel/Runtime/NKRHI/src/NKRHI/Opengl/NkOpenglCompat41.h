@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKRHI_NKOPENGLCOMPAT41_H__
+#define __NKENTSEU_NKRHI_NKOPENGLCOMPAT41_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkOpenglCompat41.h — DOUBLURES 4.2-4.5 POUR UN CONTEXTE OPENGL 4.1 CORE
 //
@@ -62,3 +67,5 @@ namespace nkentseu {
 #endif
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKOPENGLCOMPAT41_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkProgressiveView.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -38,8 +40,8 @@ namespace nkentseu {
 			for (int32 k = 0; k < 7; ++k)
 				v.sig[k] = sig[k];
 			if (v.spp > 0 && !(v.L != L || v.H != H))
-				NkPrintfOutput("[vue-realiste] la camera bouge apres %d ech./pixel (lot %d, %.0f ms) : on repart\n", (int)v.spp,
-							   (int)v.parLot, v.msLot);
+				NkPrintfOutput("[vue-realiste] la camera bouge apres %d ech./pixel (lot %d, %.0f ms) : on repart\n",
+							   (int)v.spp, (int)v.parLot, v.msLot);
 			v.L = L;
 			v.H = H;
 			v.sommes.Resize(n * 16u);
@@ -55,7 +57,7 @@ namespace nkentseu {
 		}
 
 		const uint8 *NkRrViewAdvance(NkRrProgressiveView &v, NkIDevice *dev, const NkTcCamera &cam, NkTcSettings r,
-									const char *pngPrefix, bool mutation) {
+									 const char *pngPrefix, bool mutation) {
 			if (v.finie)
 				return nullptr;
 			const usize n = (usize)v.L * (usize)v.H;
@@ -87,8 +89,8 @@ namespace nkentseu {
 					v.sommes[i] += v.lot[i];
 			}
 			v.spp += done;
-			// 4. L'IMAGE : brute pendant l'accumulation (au plus 4 fois par seconde passe les 16 premiers echantillons :
-			// la fin de l'image coute autant que le lot), debruitee a la cible
+			// 4. L'IMAGE : brute pendant l'accumulation (au plus 4 fois par seconde passe les 16 premiers echantillons
+			// : la fin de l'image coute autant que le lot), debruitee a la cible
 			const bool end = v.spp >= kNkRrViewTarget;
 			if (!end && v.spp >= 16 && v.image && (NkChrono::Now() - v.tImage).ToMilliseconds() < 250.0)
 				return nullptr;
@@ -105,12 +107,13 @@ namespace nkentseu {
 			}
 			if (end) {
 				v.finie = true;
-				NkPrintfOutput("[vue-realiste] FIN : %d ech./pixel en %.1f s (%dx%d, dernier lot %d en %.0f ms), debruitee%s\n",
-							   (int)v.spp, (NkChrono::Now() - v.t0).ToMilliseconds() / 1000.0, (int)v.L, (int)v.H,
-							   (int)v.parLot, v.msLot, mutation ? " -- MUTATION (lots remplaces, non ajoutes)" : "");
+				NkPrintfOutput(
+					"[vue-realiste] FIN : %d ech./pixel en %.1f s (%dx%d, dernier lot %d en %.0f ms), debruitee%s\n",
+					(int)v.spp, (NkChrono::Now() - v.t0).ToMilliseconds() / 1000.0, (int)v.L, (int)v.H, (int)v.parLot,
+					v.msLot, mutation ? " -- MUTATION (lots remplaces, non ajoutes)" : "");
 				NkRrViewWritePng(v, pngPrefix, "fin");
-				// le banc : la MEME vue rendue d'un coup par la porte de « Rendre l'image » (256 ech., debruitee) -- la vue
-				// accumulee doit la rejoindre
+				// le banc : la MEME vue rendue d'un coup par la porte de « Rendre l'image » (256 ech., debruitee) -- la
+				// vue accumulee doit la rejoindre
 				if (pngPrefix && pngPrefix[0]) {
 					char c[600];
 					NkSnprintf(c, sizeof(c), "%s_%d_ref.png", pngPrefix, (int)v.departs);

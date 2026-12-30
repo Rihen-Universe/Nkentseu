@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkWindowAudit.cpp
 //
@@ -20,11 +22,13 @@ namespace nkentseu {
 		// l'utilisateur doit pouvoir chercher la chaîne du journal dans son code
 		// et tomber sur la ligne qu'il a écrite.
 		const char *const kNames[static_cast<uint32>(NkWindowProp::NK_WindowProp_Count)] = {
-			"resizable",   "movable",	   "closable",	  "minimizable",	   "maximizable",
-			"canFullscreen", "fullscreen", "modal",		  "centered",		   "dropEnabled",
-			"frame",	   "hasShadow",	   "transparent", "visible",		   "bgColor",
-			"alwaysOnTop", "clickThrough", "opacity",	  "noActivate",		   "minWidth/minHeight",
-			"maxWidth/maxHeight", "screenOrientation", "respectSafeArea", "hideSystemUI", "lockOrientation",
+			"resizable",		  "movable",		   "closable",		  "minimizable",
+			"maximizable",		  "canFullscreen",	   "fullscreen",	  "modal",
+			"centered",			  "dropEnabled",	   "frame",			  "hasShadow",
+			"transparent",		  "visible",		   "bgColor",		  "alwaysOnTop",
+			"clickThrough",		  "opacity",		   "noActivate",	  "minWidth/minHeight",
+			"maxWidth/maxHeight", "screenOrientation", "respectSafeArea", "hideSystemUI",
+			"lockOrientation",
 		};
 
 		// « Déjà dit » : un seul dorsal est compilé par processus, donc un
@@ -57,32 +61,58 @@ namespace nkentseu {
 		// applications qui n'ont rien demandé.
 		bool IsRequested(NkWindowProp p, const NkWindowConfig &c, const NkWindowConfig &d) {
 			switch (p) {
-				case NkWindowProp::NK_WindowProp_Resizable:	 return c.resizable != d.resizable;
-				case NkWindowProp::NK_WindowProp_Movable:		 return c.movable != d.movable;
-				case NkWindowProp::NK_WindowProp_Closable:	 return c.closable != d.closable;
-				case NkWindowProp::NK_WindowProp_Minimizable:	 return c.minimizable != d.minimizable;
-				case NkWindowProp::NK_WindowProp_Maximizable:	 return c.maximizable != d.maximizable;
-				case NkWindowProp::NK_WindowProp_Can_Fullscreen:return c.canFullscreen != d.canFullscreen;
-				case NkWindowProp::NK_WindowProp_Fullscreen:	 return c.fullscreen != d.fullscreen;
-				case NkWindowProp::NK_WindowProp_Modal:		 return c.modal != d.modal;
-				case NkWindowProp::NK_WindowProp_Centered:	 return c.centered != d.centered;
-				case NkWindowProp::NK_WindowProp_Drop_Enabled:	 return c.dropEnabled != d.dropEnabled;
-				case NkWindowProp::NK_WindowProp_Frame:		 return c.frame != d.frame;
-				case NkWindowProp::NK_WindowProp_Has_Shadow:	 return c.hasShadow != d.hasShadow;
-				case NkWindowProp::NK_WindowProp_Transparent:	 return c.transparent != d.transparent;
-				case NkWindowProp::NK_WindowProp_Visible:		 return c.visible != d.visible;
-				case NkWindowProp::NK_WindowProp_Bg_Color:		 return c.bgColor != d.bgColor;
-				case NkWindowProp::NK_WindowProp_Always_On_Top:	 return c.alwaysOnTop != d.alwaysOnTop;
-				case NkWindowProp::NK_WindowProp_Click_Through: return c.clickThrough != d.clickThrough;
-				case NkWindowProp::NK_WindowProp_Opacity:		 return c.opacity < 1.0f;
-				case NkWindowProp::NK_WindowProp_No_Activate:	 return c.noActivate != d.noActivate;
-				case NkWindowProp::NK_WindowProp_Min_Size:		 return c.minWidth != d.minWidth || c.minHeight != d.minHeight;
-				case NkWindowProp::NK_WindowProp_Max_Size:		 return c.maxWidth != d.maxWidth || c.maxHeight != d.maxHeight;
-				case NkWindowProp::NK_WindowProp_Screen_Orientation: return c.screenOrientation != d.screenOrientation;
-				case NkWindowProp::NK_WindowProp_Respect_Safe_Area:	  return c.respectSafeArea != d.respectSafeArea;
-				case NkWindowProp::NK_WindowProp_Hide_System_UI:	  return c.hideSystemUI != d.hideSystemUI;
-				case NkWindowProp::NK_WindowProp_Lock_Orientation:	  return c.lockOrientation != d.lockOrientation;
-				default: return false;
+				case NkWindowProp::NK_WindowProp_Resizable:
+					return c.resizable != d.resizable;
+				case NkWindowProp::NK_WindowProp_Movable:
+					return c.movable != d.movable;
+				case NkWindowProp::NK_WindowProp_Closable:
+					return c.closable != d.closable;
+				case NkWindowProp::NK_WindowProp_Minimizable:
+					return c.minimizable != d.minimizable;
+				case NkWindowProp::NK_WindowProp_Maximizable:
+					return c.maximizable != d.maximizable;
+				case NkWindowProp::NK_WindowProp_Can_Fullscreen:
+					return c.canFullscreen != d.canFullscreen;
+				case NkWindowProp::NK_WindowProp_Fullscreen:
+					return c.fullscreen != d.fullscreen;
+				case NkWindowProp::NK_WindowProp_Modal:
+					return c.modal != d.modal;
+				case NkWindowProp::NK_WindowProp_Centered:
+					return c.centered != d.centered;
+				case NkWindowProp::NK_WindowProp_Drop_Enabled:
+					return c.dropEnabled != d.dropEnabled;
+				case NkWindowProp::NK_WindowProp_Frame:
+					return c.frame != d.frame;
+				case NkWindowProp::NK_WindowProp_Has_Shadow:
+					return c.hasShadow != d.hasShadow;
+				case NkWindowProp::NK_WindowProp_Transparent:
+					return c.transparent != d.transparent;
+				case NkWindowProp::NK_WindowProp_Visible:
+					return c.visible != d.visible;
+				case NkWindowProp::NK_WindowProp_Bg_Color:
+					return c.bgColor != d.bgColor;
+				case NkWindowProp::NK_WindowProp_Always_On_Top:
+					return c.alwaysOnTop != d.alwaysOnTop;
+				case NkWindowProp::NK_WindowProp_Click_Through:
+					return c.clickThrough != d.clickThrough;
+				case NkWindowProp::NK_WindowProp_Opacity:
+					return c.opacity < 1.0f;
+				case NkWindowProp::NK_WindowProp_No_Activate:
+					return c.noActivate != d.noActivate;
+				case NkWindowProp::NK_WindowProp_Min_Size:
+					return c.minWidth != d.minWidth || c.minHeight != d.minHeight;
+				case NkWindowProp::NK_WindowProp_Max_Size:
+					return c.maxWidth != d.maxWidth || c.maxHeight != d.maxHeight;
+				case NkWindowProp::NK_WindowProp_Screen_Orientation:
+					return c.screenOrientation != d.screenOrientation;
+				case NkWindowProp::NK_WindowProp_Respect_Safe_Area:
+					return c.respectSafeArea != d.respectSafeArea;
+				case NkWindowProp::NK_WindowProp_Hide_System_UI:
+					return c.hideSystemUI != d.hideSystemUI;
+				case NkWindowProp::NK_WindowProp_Lock_Orientation:
+					return c.lockOrientation != d.lockOrientation;
+				default:
+					return false;
 			}
 		}
 
@@ -99,7 +129,10 @@ namespace nkentseu {
 		for (uint32 i = 0; i < gMethCount; ++i) {
 			const char *a = gMethodsReported[i];
 			const char *b = method;
-			while (*a && *a == *b) { ++a; ++b; }
+			while (*a && *a == *b) {
+				++a;
+				++b;
+			}
 			if (*a == *b)
 				return; // deja dit
 		}
@@ -125,8 +158,8 @@ namespace nkentseu {
 			if (!IsRequested(p, config, defaults))
 				continue; // valeur par défaut : l'appelant n'a rien demandé
 			Report(p, platform,
-				 (withoutObject & bit) ? "cette plateforme n'a pas la notion correspondante"
-								   : "ce dorsal ne l'implemente pas encore");
+				   (withoutObject & bit) ? "cette plateforme n'a pas la notion correspondante"
+										 : "ce dorsal ne l'implemente pas encore");
 		}
 	}
 
@@ -152,26 +185,32 @@ namespace nkentseu {
 
 		// Ce qu'un appareil sans bureau n'a pas : cadre, barre de titre, bords,
 		// empilement, curseur qui traverse. Une application plein ecran unique.
-		constexpr uint64 kWithoutDesktop = NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Movable) | NK_WPROP(NK_WindowProp_Closable) |
-									   NK_WPROP(NK_WindowProp_Minimizable) | NK_WPROP(NK_WindowProp_Maximizable) | NK_WPROP(NK_WindowProp_Can_Fullscreen) |
-									   NK_WPROP(NK_WindowProp_Modal) | NK_WPROP(NK_WindowProp_Centered) | NK_WPROP(NK_WindowProp_Frame) |
-									   NK_WPROP(NK_WindowProp_Has_Shadow) | NK_WPROP(NK_WindowProp_Drop_Enabled) | NK_WPROP(NK_WindowProp_Min_Size) |
-									   NK_WPROP(NK_WindowProp_Max_Size) | NK_WPROP(NK_WindowProp_Always_On_Top) | NK_WPROP(NK_WindowProp_Click_Through) |
-									   NK_WPROP(NK_WindowProp_Opacity) | NK_WPROP(NK_WindowProp_No_Activate);
+		constexpr uint64 kWithoutDesktop =
+			NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Movable) | NK_WPROP(NK_WindowProp_Closable) |
+			NK_WPROP(NK_WindowProp_Minimizable) | NK_WPROP(NK_WindowProp_Maximizable) |
+			NK_WPROP(NK_WindowProp_Can_Fullscreen) | NK_WPROP(NK_WindowProp_Modal) | NK_WPROP(NK_WindowProp_Centered) |
+			NK_WPROP(NK_WindowProp_Frame) | NK_WPROP(NK_WindowProp_Has_Shadow) | NK_WPROP(NK_WindowProp_Drop_Enabled) |
+			NK_WPROP(NK_WindowProp_Min_Size) | NK_WPROP(NK_WindowProp_Max_Size) |
+			NK_WPROP(NK_WindowProp_Always_On_Top) | NK_WPROP(NK_WindowProp_Click_Through) |
+			NK_WPROP(NK_WindowProp_Opacity) | NK_WPROP(NK_WindowProp_No_Activate);
 
 		// Ce qu'un bureau n'a pas : rotation d'ecran, barre systeme, encoche.
-		constexpr uint64 kWithoutMobile = NK_WPROP(NK_WindowProp_Screen_Orientation) | NK_WPROP(NK_WindowProp_Respect_Safe_Area) |
-									   NK_WPROP(NK_WindowProp_Hide_System_UI) | NK_WPROP(NK_WindowProp_Lock_Orientation);
+		constexpr uint64 kWithoutMobile =
+			NK_WPROP(NK_WindowProp_Screen_Orientation) | NK_WPROP(NK_WindowProp_Respect_Safe_Area) |
+			NK_WPROP(NK_WindowProp_Hide_System_UI) | NK_WPROP(NK_WindowProp_Lock_Orientation);
 
 #if defined(NKENTSEU_FORCE_WINDOWING_NOOP_ONLY)
-		NkWindowAuditConfig(config, "Noop", kBase, kWithoutDesktop | kWithoutMobile | NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Bg_Color));
+		NkWindowAuditConfig(config, "Noop", kBase,
+							kWithoutDesktop | kWithoutMobile | NK_WPROP(NK_WindowProp_Transparent) |
+								NK_WPROP(NK_WindowProp_Bg_Color));
 
 #elif defined(NKENTSEU_PLATFORM_UWP)
 		NkWindowAuditConfig(config, "UWP", kBase, kWithoutDesktop | kWithoutMobile);
 
 #elif defined(NKENTSEU_PLATFORM_XBOX)
-		NkWindowAuditConfig(config, "Xbox", kBase | NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Bg_Color),
-							  kWithoutDesktop | kWithoutMobile);
+		NkWindowAuditConfig(config, "Xbox",
+							kBase | NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Bg_Color),
+							kWithoutDesktop | kWithoutMobile);
 
 #elif defined(NKENTSEU_PLATFORM_WINDOWS)
 		// Win32 apres le correctif du 25/09 : le style DESCEND de la config, et
@@ -186,40 +225,46 @@ namespace nkentseu {
 		//    cas « deja enregistree avec une autre couleur » est donc refuse a son
 		//    propre site, dans NkWin32Window.cpp, la ou il se constate.
 		NkWindowAuditConfig(config, "Win32",
-							  kBase | NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Movable) | NK_WPROP(NK_WindowProp_Closable) |
-								  NK_WPROP(NK_WindowProp_Minimizable) | NK_WPROP(NK_WindowProp_Maximizable) | NK_WPROP(NK_WindowProp_Centered) |
-								  NK_WPROP(NK_WindowProp_Drop_Enabled) | NK_WPROP(NK_WindowProp_Frame) | NK_WPROP(NK_WindowProp_Has_Shadow) |
-								  NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Always_On_Top) | NK_WPROP(NK_WindowProp_Click_Through) |
-								  NK_WPROP(NK_WindowProp_Opacity) | NK_WPROP(NK_WindowProp_No_Activate) | NK_WPROP(NK_WindowProp_Min_Size) |
-							  NK_WPROP(NK_WindowProp_Max_Size) | NK_WPROP(NK_WindowProp_Bg_Color) | NK_WPROP(NK_WindowProp_Modal) |
-							  NK_WPROP(NK_WindowProp_Can_Fullscreen),
-							  kWithoutMobile);
+							kBase | NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Movable) |
+								NK_WPROP(NK_WindowProp_Closable) | NK_WPROP(NK_WindowProp_Minimizable) |
+								NK_WPROP(NK_WindowProp_Maximizable) | NK_WPROP(NK_WindowProp_Centered) |
+								NK_WPROP(NK_WindowProp_Drop_Enabled) | NK_WPROP(NK_WindowProp_Frame) |
+								NK_WPROP(NK_WindowProp_Has_Shadow) | NK_WPROP(NK_WindowProp_Transparent) |
+								NK_WPROP(NK_WindowProp_Always_On_Top) | NK_WPROP(NK_WindowProp_Click_Through) |
+								NK_WPROP(NK_WindowProp_Opacity) | NK_WPROP(NK_WindowProp_No_Activate) |
+								NK_WPROP(NK_WindowProp_Min_Size) | NK_WPROP(NK_WindowProp_Max_Size) |
+								NK_WPROP(NK_WindowProp_Bg_Color) | NK_WPROP(NK_WindowProp_Modal) |
+								NK_WPROP(NK_WindowProp_Can_Fullscreen),
+							kWithoutMobile);
 
 #elif defined(NKENTSEU_PLATFORM_MACOS)
 		// Cocoa lit resizable et minimizable ; closable est pose SANS CONDITION
 		// avec le cadre (le champ n'est jamais relu), donc il n'est pas promis.
 		NkWindowAuditConfig(config, "Cocoa",
-							  kBase | NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Minimizable) | NK_WPROP(NK_WindowProp_Centered) |
-								  NK_WPROP(NK_WindowProp_Frame) | NK_WPROP(NK_WindowProp_Has_Shadow) | NK_WPROP(NK_WindowProp_Transparent) |
-								  NK_WPROP(NK_WindowProp_Always_On_Top) | NK_WPROP(NK_WindowProp_Click_Through) | NK_WPROP(NK_WindowProp_Opacity),
-							  kWithoutMobile);
+							kBase | NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Minimizable) |
+								NK_WPROP(NK_WindowProp_Centered) | NK_WPROP(NK_WindowProp_Frame) |
+								NK_WPROP(NK_WindowProp_Has_Shadow) | NK_WPROP(NK_WindowProp_Transparent) |
+								NK_WPROP(NK_WindowProp_Always_On_Top) | NK_WPROP(NK_WindowProp_Click_Through) |
+								NK_WPROP(NK_WindowProp_Opacity),
+							kWithoutMobile);
 
 #elif defined(NKENTSEU_PLATFORM_IOS)
 		NkWindowAuditConfig(config, "UIKit",
-							  kBase | NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Screen_Orientation),
-							  kWithoutDesktop);
+							kBase | NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Screen_Orientation),
+							kWithoutDesktop);
 
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
 		NkWindowAuditConfig(config, "Android",
-							  kBase | NK_WPROP(NK_WindowProp_Screen_Orientation) | NK_WPROP(NK_WindowProp_Respect_Safe_Area) |
-								  NK_WPROP(NK_WindowProp_Hide_System_UI) | NK_WPROP(NK_WindowProp_Lock_Orientation),
-							  kWithoutDesktop);
+							kBase | NK_WPROP(NK_WindowProp_Screen_Orientation) |
+								NK_WPROP(NK_WindowProp_Respect_Safe_Area) | NK_WPROP(NK_WindowProp_Hide_System_UI) |
+								NK_WPROP(NK_WindowProp_Lock_Orientation),
+							kWithoutDesktop);
 
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
 		NkWindowAuditConfig(config, "HarmonyOS",
-							  kBase | NK_WPROP(NK_WindowProp_Screen_Orientation) | NK_WPROP(NK_WindowProp_Hide_System_UI) |
-								  NK_WPROP(NK_WindowProp_Lock_Orientation),
-							  kWithoutDesktop);
+							kBase | NK_WPROP(NK_WindowProp_Screen_Orientation) |
+								NK_WPROP(NK_WindowProp_Hide_System_UI) | NK_WPROP(NK_WindowProp_Lock_Orientation),
+							kWithoutDesktop);
 
 #elif defined(NKENTSEU_WINDOWING_WAYLAND)
 		// Wayland est le seul a honorer maxWidth/maxHeight. En revanche
@@ -227,31 +272,39 @@ namespace nkentseu {
 		// au-dessus », ni opacite par fenetre : ce sont des protocoles
 		// d'extension que nous n'implementons pas.
 		NkWindowAuditConfig(config, "Wayland",
-							  kBase | NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Frame) | NK_WPROP(NK_WindowProp_Transparent) |
-								  NK_WPROP(NK_WindowProp_Drop_Enabled) | NK_WPROP(NK_WindowProp_Click_Through) | NK_WPROP(NK_WindowProp_Min_Size) |
-								  NK_WPROP(NK_WindowProp_Max_Size),
-							  kWithoutMobile | NK_WPROP(NK_WindowProp_Centered));
+							kBase | NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Frame) |
+								NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Drop_Enabled) |
+								NK_WPROP(NK_WindowProp_Click_Through) | NK_WPROP(NK_WindowProp_Min_Size) |
+								NK_WPROP(NK_WindowProp_Max_Size),
+							kWithoutMobile | NK_WPROP(NK_WindowProp_Centered));
 
 #elif defined(NKENTSEU_WINDOWING_XCB)
 		NkWindowAuditConfig(config, "XCB",
-							  kBase | NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Centered) | NK_WPROP(NK_WindowProp_Frame) |
-								  NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Bg_Color) | NK_WPROP(NK_WindowProp_Always_On_Top) |
-								  NK_WPROP(NK_WindowProp_Click_Through) | NK_WPROP(NK_WindowProp_Opacity) | NK_WPROP(NK_WindowProp_Min_Size),
-							  kWithoutMobile);
+							kBase | NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Centered) |
+								NK_WPROP(NK_WindowProp_Frame) | NK_WPROP(NK_WindowProp_Transparent) |
+								NK_WPROP(NK_WindowProp_Bg_Color) | NK_WPROP(NK_WindowProp_Always_On_Top) |
+								NK_WPROP(NK_WindowProp_Click_Through) | NK_WPROP(NK_WindowProp_Opacity) |
+								NK_WPROP(NK_WindowProp_Min_Size),
+							kWithoutMobile);
 
 #elif defined(NKENTSEU_WINDOWING_XLIB)
 		NkWindowAuditConfig(config, "XLib",
-							  kBase | NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Centered) | NK_WPROP(NK_WindowProp_Frame) |
-								  NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Bg_Color) | NK_WPROP(NK_WindowProp_Always_On_Top) |
-								  NK_WPROP(NK_WindowProp_Click_Through) | NK_WPROP(NK_WindowProp_Opacity) | NK_WPROP(NK_WindowProp_Min_Size),
-							  kWithoutMobile);
+							kBase | NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Centered) |
+								NK_WPROP(NK_WindowProp_Frame) | NK_WPROP(NK_WindowProp_Transparent) |
+								NK_WPROP(NK_WindowProp_Bg_Color) | NK_WPROP(NK_WindowProp_Always_On_Top) |
+								NK_WPROP(NK_WindowProp_Click_Through) | NK_WPROP(NK_WindowProp_Opacity) |
+								NK_WPROP(NK_WindowProp_Min_Size),
+							kWithoutMobile);
 
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 		NkWindowAuditConfig(config, "Emscripten",
-							  kBase | NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Screen_Orientation), kWithoutDesktop);
+							kBase | NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Screen_Orientation),
+							kWithoutDesktop);
 
 #else
-		NkWindowAuditConfig(config, "Noop", kBase, kWithoutDesktop | kWithoutMobile | NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Bg_Color));
+		NkWindowAuditConfig(config, "Noop", kBase,
+							kWithoutDesktop | kWithoutMobile | NK_WPROP(NK_WindowProp_Transparent) |
+								NK_WPROP(NK_WindowProp_Bg_Color));
 #endif
 	}
 

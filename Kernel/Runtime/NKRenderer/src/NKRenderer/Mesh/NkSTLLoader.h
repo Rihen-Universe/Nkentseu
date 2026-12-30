@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSTLLOADER_H__
+#define __NKENTSEU_NKRENDERER_NKSTLLOADER_H__
 /**
  * @file NkSTLLoader.h
  * @brief Le chargeur STL, binaire et texte, écrit sans la bibliothèque standard.
@@ -17,7 +23,7 @@
 //     sequentiels.
 //
 // Sortie : NkGLTFMeshData (un seul sous-mesh, materiau -1).
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKContainers/String/NkString.h"
@@ -31,5 +37,7 @@ namespace nkentseu {
 		 * @return false si le fichier est introuvable, vide ou sans géométrie.
 		 */
 		bool LoadSTL(const NkString &path, NkGLTFMeshData &out);
-	}
+	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKSTLLOADER_H__

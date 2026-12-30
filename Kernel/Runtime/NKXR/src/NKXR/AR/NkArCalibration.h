@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkArCalibration.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -37,8 +38,9 @@
 //   moderne à champ modéré, elle reste sous le pour cent au centre de l'image,
 //   là où on regarde un marqueur.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -57,61 +59,62 @@ namespace nkentseu {
 		// marqueur est `firstId` ; ils se suivent en balayant les lignes.
 		/**
 		 * @struct NkArCalibrationBoard
-		 * @brief La planche de calibration : une grille cols × rows de marqueurs à positions CONNUES, numérotés depuis firstId en balayant les lignes.
-		 *   Tailles en mètres : le côté du carré noir (markerSizeMeters) donne l'échelle.
+		 * @brief La planche de calibration : une grille cols × rows de marqueurs à positions CONNUES, numérotés depuis
+		 * firstId en balayant les lignes. Tailles en mètres : le côté du carré noir (markerSizeMeters) donne l'échelle.
 		 * @ingroup NKXR
 		 */
 		struct NkArCalibrationBoard {
-			uint32 cols = 3;
-			uint32 rows = 3;
-			uint32 gridBits = 4;
-			int32 firstId = 100;
+				uint32 cols = 3;
+				uint32 rows = 3;
+				uint32 gridBits = 4;
+				int32 firstId = 100;
 
-			/// Côté du CARRÉ NOIR d'un marqueur, en mètres, tel qu'il est
-			/// affiché ou imprimé. C'est lui qui donne l'échelle.
-			float32 markerSizeMeters = 0.04f;
+				/// Côté du CARRÉ NOIR d'un marqueur, en mètres, tel qu'il est
+				/// affiché ou imprimé. C'est lui qui donne l'échelle.
+				float32 markerSizeMeters = 0.04f;
 
-			/// Distance entre les CENTRES de deux marqueurs voisins.
-			float32 spacingMeters = 0.06f;
+				/// Distance entre les CENTRES de deux marqueurs voisins.
+				float32 spacingMeters = 0.06f;
 
-			/**
-			 * @fn CenterOf
-			 * @brief Position du centre d'un marqueur dans le plan de la planche.
-			 * @param id Le code du marqueur.
-			 * @param outX Reçoit l'abscisse du centre, en mètres, origine au centre de la planche.
-			 * @param outY Reçoit l'ordonnée du centre, en mètres, vers le haut.
-			 * @return false si le marqueur n'appartient pas à la planche (sorties inchangées).
-			 */
-			bool CenterOf(int32 id, float32 &outX, float32 &outY) const;
+				/**
+				 * @fn CenterOf
+				 * @brief Position du centre d'un marqueur dans le plan de la planche.
+				 * @param id Le code du marqueur.
+				 * @param outX Reçoit l'abscisse du centre, en mètres, origine au centre de la planche.
+				 * @param outY Reçoit l'ordonnée du centre, en mètres, vers le haut.
+				 * @return false si le marqueur n'appartient pas à la planche (sorties inchangées).
+				 */
+				bool CenterOf(int32 id, float32 &outX, float32 &outY) const;
 		};
 
 		// ── Résultat ─────────────────────────────────────────────────────────
 		/**
 		 * @struct NkArCalibrationResult
-		 * @brief Le résultat d'une calibration : intrinsèques résolues, nombre de vues utilisées, erreur moyenne de reprojection (pixels) et champ horizontal (degrés).
+		 * @brief Le résultat d'une calibration : intrinsèques résolues, nombre de vues utilisées, erreur moyenne de
+		 * reprojection (pixels) et champ horizontal (degrés).
 		 * @ingroup NKXR
 		 */
 		struct NkArCalibrationResult {
-			bool valid = false;
-			NkArCameraIntrinsics intrinsics{};
-			uint32 viewsUsed = 0;
+				bool valid = false;
+				NkArCameraIntrinsics intrinsics{};
+				uint32 viewsUsed = 0;
 
-			/// Erreur moyenne de reprojection, en pixels. C'est LE chiffre qui
-			/// dit si la calibration vaut quelque chose : sous un pixel, elle
-			/// est bonne ; au-delà de trois, quelque chose cloche (planche non
-			/// plane, vues trop semblables, détections fausses).
-			float32 reprojectionErrorPixels = 0.f;
+				/// Erreur moyenne de reprojection, en pixels. C'est LE chiffre qui
+				/// dit si la calibration vaut quelque chose : sous un pixel, elle
+				/// est bonne ; au-delà de trois, quelque chose cloche (planche non
+				/// plane, vues trop semblables, détections fausses).
+				float32 reprojectionErrorPixels = 0.f;
 
-			/// Champ horizontal correspondant, en degrés — pour comparer d'un
-			/// coup d'œil à la valeur qu'on supposait.
-			float32 fovXDegrees = 0.f;
+				/// Champ horizontal correspondant, en degrés — pour comparer d'un
+				/// coup d'œil à la valeur qu'on supposait.
+				float32 fovXDegrees = 0.f;
 		};
 
 		// ── Le calibrateur ───────────────────────────────────────────────────
 		/**
 		 * @class NkArCalibration
-		 * @brief Le calibrateur de caméra : il accumule des vues de la planche sous des angles différents et en résout les intrinsèques.
-		 *   Sans fichier : l'application range le résultat où elle veut.
+		 * @brief Le calibrateur de caméra : il accumule des vues de la planche sous des angles différents et en résout
+		 * les intrinsèques. Sans fichier : l'application range le résultat où elle veut.
 		 * @note Le détail : Docs/reference/fr/NKXR/NkArCalibration.md
 		 * @ingroup NKXR
 		 */
@@ -139,8 +142,10 @@ namespace nkentseu {
 				 * ou point de vue trop proche d'une vue déjà prise — deux vues
 				 * identiques donnent deux fois la même équation, donc aucune
 				 * information supplémentaire).
-				 * @param detections Les marqueurs détectés dans l'image ; ceux qui n'appartiennent pas à la planche sont ignorés.
-				 * @return true si la vue est retenue ; false s'il y a moins de trois marqueurs de la planche, si la forme est trop proche d'une vue déjà prise, ou si l'homographie est dégénérée.
+				 * @param detections Les marqueurs détectés dans l'image ; ceux qui n'appartiennent pas à la planche
+				 * sont ignorés.
+				 * @return true si la vue est retenue ; false s'il y a moins de trois marqueurs de la planche, si la
+				 * forme est trop proche d'une vue déjà prise, ou si l'homographie est dégénérée.
 				 */
 				bool AddView(const NkVector<NkArDetection> &detections);
 
@@ -166,7 +171,8 @@ namespace nkentseu {
 				/**
 				 * @fn Solve
 				 * @brief Résout la géométrie de l'objectif. À appeler quand IsReady().
-				 * @return Le résultat ; valid = false s'il y a moins de trois vues ou si la solution n'est pas physique.
+				 * @return Le résultat ; valid = false s'il y a moins de trois vues ou si la solution n'est pas
+				 * physique.
 				 */
 				NkArCalibrationResult Solve() const;
 
@@ -175,7 +181,8 @@ namespace nkentseu {
 				 * @brief Supposer le centre optique AU MILIEU de l'image et ne
 				 * résoudre que les deux focales (le défaut, et le bon compromis).
 				 * @note Pourquoi : Docs/reference/fr/NKXR/NkArCalibration.md.
-				 * @param centered true (défaut) : centre supposé au milieu, seules les focales sont résolues ; false : le centre est résolu aussi.
+				 * @param centered true (défaut) : centre supposé au milieu, seules les focales sont résolues ; false :
+				 * le centre est résolu aussi.
 				 */
 				void SetAssumeCenteredPrincipalPoint(bool centered) {
 					mAssumeCentered = centered;
@@ -188,9 +195,9 @@ namespace nkentseu {
 
 			private:
 				struct View {
-					NkVector<NkVec2f> imagePoints;  ///< coins observés, en pixels
-					NkVector<NkVec2f> boardPoints;  ///< mêmes coins sur la planche, en mètres
-					float32 homography[9] = {};
+						NkVector<NkVec2f> imagePoints; ///< coins observés, en pixels
+						NkVector<NkVec2f> boardPoints; ///< mêmes coins sur la planche, en mètres
+						float32 homography[9] = {};
 				};
 
 				NkArCalibrationBoard mBoard{};

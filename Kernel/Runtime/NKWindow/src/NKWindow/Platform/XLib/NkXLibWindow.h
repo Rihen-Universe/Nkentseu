@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkXLibWindow.h
  * @brief Données XLib de la fenêtre (NkWindow) : des données seulement, aucune méthode.
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKXLIBWINDOW_H__
+#define __NKENTSEU_NKWINDOW_NKXLIBWINDOW_H__
 // =============================================================================
 // NkXLibWindow.h - XLib platform data for NkWindow (data only, no methods)
 //
@@ -19,9 +24,9 @@
 #if defined(NKENTSEU_PLATFORM_LINUX) && defined(NKENTSEU_WINDOWING_XLIB)
 
 #include <X11/Xlib.h>
-#include "NKContainers/String/NkString.h"			 // (21/10) le texte du presse-papiers
+#include "NKContainers/String/NkString.h"			// (21/10) le texte du presse-papiers
 #include "NKWindow/Platform/XLib/NkXLibClipboard.h" // (21/10) CLIPBOARD
-#include "NKWindow/Platform/XLib/NkXLibInput.h"		 // (21/10) accents, touches mortes (XIM)
+#include "NKWindow/Platform/XLib/NkXLibInput.h"		// (21/10) accents, touches mortes (XIM)
 
 namespace nkentseu {
 
@@ -37,7 +42,7 @@ namespace nkentseu {
 			bool mExternal = false;
 			NkXLibDropTarget *mDropTarget = nullptr;
 			NkSurfaceHints mAppliedHints; // ← ajout
-			XIC mXic = nullptr;			  ///< (21/10) contexte de saisie (NkXLibInput.h) ; nullptr = repli XLookupString
+			XIC mXic = nullptr; ///< (21/10) contexte de saisie (NkXLibInput.h) ; nullptr = repli XLookupString
 	};
 
 	// Backend registry accessors (map lives as static in NkXLibWindow.cpp)
@@ -57,3 +62,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_LINUX && NKENTSEU_WINDOWING_XLIB
+
+#endif // __NKENTSEU_NKWINDOW_NKXLIBWINDOW_H__

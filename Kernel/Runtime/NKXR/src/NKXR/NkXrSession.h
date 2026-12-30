@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkXrSession.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -20,8 +21,9 @@
 //   - Possède les swapchains (création/destruction par NKMemory) ; le
 //     backend, lui, ne possède que le tracking et le matériel.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -39,8 +41,9 @@ namespace nkentseu {
 
 		/**
 		 * @class NkXrSession
-		 * @brief La session XR, le point d'entrée unique de l'application : cycle de vie, boucle de frame, espaces, swapchains, actions.
-		 *   Enveloppe vigilante du backend : les transitions illégales et les frames mal imbriquées sont refusées et journalisées.
+		 * @brief La session XR, le point d'entrée unique de l'application : cycle de vie, boucle de frame, espaces,
+		 * swapchains, actions. Enveloppe vigilante du backend : les transitions illégales et les frames mal imbriquées
+		 * sont refusées et journalisées.
 		 * @note Le détail : Docs/reference/fr/NKXR/NkXrSession.md
 		 * @ingroup NKXR
 		 */
@@ -48,7 +51,8 @@ namespace nkentseu {
 			public:
 				/**
 				 * @fn Create
-				 * @brief Crée une session : crée et initialise le backend choisi par desc, puis la session qui le possède.
+				 * @brief Crée une session : crée et initialise le backend choisi par desc, puis la session qui le
+				 * possède.
 				 * @param desc La description de la session.
 				 * @return La session, à rendre par Destroy, ou nullptr si le backend n'a pas pu démarrer.
 				 */
@@ -56,7 +60,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn Destroy
-				 * @brief Détruit une session : libère les swapchains oubliées (avec un avertissement au journal), le backend, puis remet le pointeur à nullptr.
+				 * @brief Détruit une session : libère les swapchains oubliées (avec un avertissement au journal), le
+				 * backend, puis remet le pointeur à nullptr.
 				 * @param session Le pointeur de la session, remis à nullptr ; sans effet sur nullptr.
 				 */
 				static void Destroy(NkXrSession *&session);
@@ -67,7 +72,8 @@ namespace nkentseu {
 				// NkVulkanDesc.pickPhysicalDevice), Bind APRÈS.
 				/**
 				 * @fn GetVulkanRequirements
-				 * @brief Les extensions Vulkan qu'exige le runtime (à demander AVANT la création du device NKRHI) ; délégué au backend.
+				 * @brief Les extensions Vulkan qu'exige le runtime (à demander AVANT la création du device NKRHI) ;
+				 * délégué au backend.
 				 * @param outRequirements Reçoit les listes d'extensions d'instance et de device.
 				 * @return false si le backend exige une liaison et ne peut pas rendre ses exigences.
 				 */
@@ -75,7 +81,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn GetVulkanPhysicalDevice
-				 * @brief Le VkPhysicalDevice qu'impose le runtime (à utiliser PENDANT la création du device, par NkVulkanDesc.pickPhysicalDevice).
+				 * @brief Le VkPhysicalDevice qu'impose le runtime (à utiliser PENDANT la création du device, par
+				 * NkVulkanDesc.pickPhysicalDevice).
 				 * @param vkInstance La VkInstance de l'application, en void*.
 				 * @return Le VkPhysicalDevice imposé en void*, ou nullptr si aucun n'est imposé.
 				 */
@@ -100,7 +107,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn SubmitEyes
-				 * @brief Remet au compositeur les images d'œil rendues par l'application, composées au prochain EndFrame ; délégué au backend.
+				 * @brief Remet au compositeur les images d'œil rendues par l'application, composées au prochain
+				 * EndFrame ; délégué au backend.
 				 * @param views Les vues (pose et champ) utilisées au rendu, une par œil.
 				 * @param nativeImageLeft L'image de l'œil gauche, handle natif opaque (VkImage sous Vulkan).
 				 * @param nativeImageRight L'image de l'œil droit, handle natif opaque.
@@ -112,9 +120,9 @@ namespace nkentseu {
 				 * @param farZ La distance du plan lointain du rendu (avec la profondeur).
 				 * @return false si la soumission est refusée.
 				 */
-				bool SubmitEyes(const NkXrView views[NK_XR_EYE_COUNT], uint64 nativeImageLeft,
-								uint64 nativeImageRight, uint32 width, uint32 height, uint64 depthLeft = 0,
-								uint64 depthRight = 0, float32 nearZ = 0.f, float32 farZ = 0.f);
+				bool SubmitEyes(const NkXrView views[NK_XR_EYE_COUNT], uint64 nativeImageLeft, uint64 nativeImageRight,
+								uint32 width, uint32 height, uint64 depthLeft = 0, uint64 depthRight = 0,
+								float32 nearZ = 0.f, float32 farZ = 0.f);
 
 				// ── Système ──────────────────────────────────────────────────
 				/**
@@ -133,7 +141,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn PollEvent
-				 * @brief Retire l'événement de session le plus ancien ; à appeler à chaque tour de boucle jusqu'à false.
+				 * @brief Retire l'événement de session le plus ancien ; à appeler à chaque tour de boucle jusqu'à
+				 * false.
 				 * @param outEvent Reçoit l'événement (inchangé si la file est vide).
 				 * @return true si un événement a été retiré.
 				 */
@@ -156,14 +165,16 @@ namespace nkentseu {
 
 				/**
 				 * @fn RequestExit
-				 * @brief Demande la fin définitive de la session ; les états STOPPING puis EXITING arrivent par PollEvent.
+				 * @brief Demande la fin définitive de la session ; les états STOPPING puis EXITING arrivent par
+				 * PollEvent.
 				 */
 				void RequestExit();
 
 				// ── Boucle de frame ──────────────────────────────────────────
 				/**
 				 * @fn WaitFrame
-				 * @brief Attend la prochaine frame ; refusé (et journalisé) si la frame précédente n'a pas été soumise par EndFrame.
+				 * @brief Attend la prochaine frame ; refusé (et journalisé) si la frame précédente n'a pas été soumise
+				 * par EndFrame.
 				 * @param outState Reçoit l'instant d'affichage prédit, la période et s'il faut rendre.
 				 * @return false si une frame est encore ouverte ou si le backend refuse.
 				 */
@@ -178,8 +189,9 @@ namespace nkentseu {
 
 				/**
 				 * @fn EndFrame
-				 * @brief Soumet les couches et ferme la frame ; refusé si aucune frame n'est ouverte ou si une swapchain de la projection est encore acquise.
-				 *   Dans ce dernier cas, la frame est fermée sans soumission et le refus est journalisé.
+				 * @brief Soumet les couches et ferme la frame ; refusé si aucune frame n'est ouverte ou si une
+				 * swapchain de la projection est encore acquise. Dans ce dernier cas, la frame est fermée sans
+				 * soumission et le refus est journalisé.
 				 * @param info L'instant d'affichage de la frame et ses couches (lues pendant l'appel seulement).
 				 * @return false en cas de refus, sinon le résultat du backend.
 				 */
@@ -228,7 +240,8 @@ namespace nkentseu {
 				// le backend construit ses liaisons une fois, pas à chaque sync.
 				/**
 				 * @fn AttachActionSet
-				 * @brief Attache le jeu d'actions au backend ; attacher FIGE le jeu, un second appel est refusé (et journalisé).
+				 * @brief Attache le jeu d'actions au backend ; attacher FIGE le jeu, un second appel est refusé (et
+				 * journalisé).
 				 * @param set Le jeu d'actions ; ses déclarations sont copiées par le backend.
 				 * @return false si un jeu est déjà attaché.
 				 */
@@ -236,7 +249,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn SyncActions
-				 * @brief Relit le matériel et met à jour l'état des actions ; les entrées ne sont routées qu'en état FOCUSED.
+				 * @brief Relit le matériel et met à jour l'état des actions ; les entrées ne sont routées qu'en état
+				 * FOCUSED.
 				 * @return false si aucun jeu n'est attaché, si la session n'est pas FOCUSED, ou si le backend échoue.
 				 */
 				bool SyncActions();
@@ -275,20 +289,24 @@ namespace nkentseu {
 				 * @param space L'espace de référence de la pose rendue.
 				 * @param time L'instant de la localisation.
 				 * @param outPose Reçoit la pose.
-				 * @return false si le handle est invalide, si l'action n'est pas une pose, ou si le tracking n'a aucune pose.
+				 * @return false si le handle est invalide, si l'action n'est pas une pose, ou si le tracking n'a aucune
+				 * pose.
 				 */
-				bool LocateActionPose(NkXrActionHandle handle, const NkXrSpace &space, NkXrTime time, NkXrPose &outPose);
+				bool LocateActionPose(NkXrActionHandle handle, const NkXrSpace &space, NkXrTime time,
+									  NkXrPose &outPose);
 
 				/**
 				 * @fn ApplyHaptic
-				 * @brief Fait vibrer la manette liée à une action NK_XrActionType_Haptic (sans effet sur le simulateur).
+				 * @brief Fait vibrer la manette liée à une action NK_XrActionType_Haptic (sans effet sur le
+				 * simulateur).
 				 * @param handle L'action de vibration.
 				 * @param amplitude L'amplitude, de 0 à 1.
 				 * @param durationSeconds La durée, en secondes.
 				 * @param frequencyHz La fréquence en Hz ; 0 = au choix du runtime.
 				 * @return false si la vibration est refusée.
 				 */
-				bool ApplyHaptic(NkXrActionHandle handle, float32 amplitude, float32 durationSeconds, float32 frequencyHz = 0.f);
+				bool ApplyHaptic(NkXrActionHandle handle, float32 amplitude, float32 durationSeconds,
+								 float32 frequencyHz = 0.f);
 
 				// Vraies mains (sans manettes) — false si le tracking des mains
 				// n'existe pas ou ne voit pas la main : retomber sur les manettes.
@@ -299,7 +317,8 @@ namespace nkentseu {
 				 * @param space L'espace de référence des articulations rendues.
 				 * @param time L'instant de la localisation.
 				 * @param outHand Reçoit la main.
-				 * @return false si le tracking des mains n'existe pas ou ne voit pas la main : retomber sur les manettes.
+				 * @return false si le tracking des mains n'existe pas ou ne voit pas la main : retomber sur les
+				 * manettes.
 				 */
 				bool LocateHand(NkXrHandSide side, const NkXrSpace &space, NkXrTime time, NkXrHand &outHand);
 

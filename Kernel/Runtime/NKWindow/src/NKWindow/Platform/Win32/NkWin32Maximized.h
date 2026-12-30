@@ -1,10 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NkWin32Maximized.h
-// @Brief   (17/12/2026, fenetres-natives-3, lot W1) La fenetre SANS CADRE agrandie et le plein ecran sous Win32 :
+// @Brief   (17/12/2026, lot W1) La fenetre SANS CADRE agrandie et le plein ecran sous Win32 :
 //          le rectangle client d'une fenetre agrandie, tire de la zone de travail de SON ecran ; les bords ou une
 //          barre se masque seule ; ce que le plein ecran doit rendre ; les contre-epreuves du lot.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // =============================================================================
@@ -17,13 +19,17 @@
 // =============================================================================
 //  LES CONTRE-EPREUVES (NK_WIN32_MUTATION=<nom>, lu une fois)
 // =============================================================================
-//    bascule              : Maximize() BASCULE comme avant le 17/12 (agrandie -> SW_RESTORE)        -> essai K, k1 rougit
-//    agrandi-metriques    : le client agrandi retire le cadre DU PROCESSUS, comme avant le 17/12   -> essai K, k2 rougit
-//    agrandi-sans-masquee : la marge laissee a une barre masquee n'est pas posee                   -> essai K, k4 rougit
-//    plein-ecran-ancien   : la geometrie du plein ecran d'avant (ecran principal, retour a la config) -> k3 rougit
+//    bascule              : Maximize() BASCULE comme avant le 17/12 (agrandie -> SW_RESTORE)        -> essai K, k1
+//    rougit agrandi-metriques    : le client agrandi retire le cadre DU PROCESSUS, comme avant le 17/12   -> essai K,
+//    k2 rougit agrandi-sans-masquee : la marge laissee a une barre masquee n'est pas posee                   -> essai
+//    K, k4 rougit plein-ecran-ancien   : la geometrie du plein ecran d'avant (ecran principal, retour a la config) ->
+//    k3 rougit
 //  Sans la variable : aucune.
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKWIN32MAXIMIZED_H__
+#define __NKENTSEU_NKWINDOW_NKWIN32MAXIMIZED_H__
 
 #include "NKPlatform/NkPlatformDetect.h"
 
@@ -72,17 +78,18 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkWin32HiddenBorders
-	 * @brief LES BORDS MASQUES DE L'ECRAN `screen` (rcMonitor). Une barre qui se masque ne reserve aucune zone de travail : on
-	 * ne la cherche donc que sur les bords ou `work` (rcWork) touche le bord de l'ecran.
+	 * @brief LES BORDS MASQUES DE L'ECRAN `screen` (rcMonitor). Une barre qui se masque ne reserve aucune zone de
+	 * travail : on ne la cherche donc que sur les bords ou `work` (rcWork) touche le bord de l'ecran.
 	 * @param screen Le rectangle de l'écran entier (rcMonitor).
 	 * @param work La zone de travail de cet écran (rcWork).
 	 * @return Les bords masqués, en combinaison de bits NK_WIN32_BORD_* ; 0 si aucun bord n'est masqué.
 	 */
 	inline unsigned NkWin32HiddenBorders(const RECT &screen, const RECT &work) {
 		const UINT sides[4] = {ABE_LEFT, ABE_TOP, ABE_RIGHT, ABE_BOTTOM};
-		const unsigned bits[4] = {NK_WIN32_BORDER_LEFT, NK_WIN32_BORDER_TOP, NK_WIN32_BORDER_RIGHT, NK_WIN32_BORDER_BOTTOM};
+		const unsigned bits[4] = {NK_WIN32_BORDER_LEFT, NK_WIN32_BORDER_TOP, NK_WIN32_BORDER_RIGHT,
+								  NK_WIN32_BORDER_BOTTOM};
 		const bool free[4] = {work.left == screen.left, work.top == screen.top, work.right == screen.right,
-							   work.bottom == screen.bottom};
+							  work.bottom == screen.bottom};
 		unsigned borders = 0u;
 		for (int i = 0; i < 4; ++i) {
 			if (!free[i])
@@ -115,12 +122,14 @@ namespace nkentseu {
 	 * @param propose Le rectangle de FENÊTRE que Windows propose, élargi du cadre invisible.
 	 * @param work La zone de travail de l'écran où la fenêtre s'agrandit (rcWork).
 	 * @param bordersMasks Les bords masqués de l'écran, en NK_WIN32_BORD_* (NkWin32HiddenBorders).
-	 * @param frameX Épaisseur du cadre horizontal lue par GetSystemMetrics, à l'échelle du processus : le repli seulement.
-	 * @param frameY Épaisseur du cadre vertical lue par GetSystemMetrics, à l'échelle du processus : le repli seulement.
+	 * @param frameX Épaisseur du cadre horizontal lue par GetSystemMetrics, à l'échelle du processus : le repli
+	 * seulement.
+	 * @param frameY Épaisseur du cadre vertical lue par GetSystemMetrics, à l'échelle du processus : le repli
+	 * seulement.
 	 * @return Le rectangle client de la fenêtre agrandie.
 	 */
 	inline RECT NkWin32MaximizedRect(const RECT &propose, const RECT &work, unsigned bordersMasks, int frameX,
-								   int frameY) {
+									 int frameY) {
 		RECT r = propose;
 		const bool covers = propose.left <= work.left && propose.top <= work.top && propose.right >= work.right &&
 							propose.bottom >= work.bottom;
@@ -158,3 +167,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_WINDOWS && !UWP && !XBOX
+
+#endif // __NKENTSEU_NKWINDOW_NKWIN32MAXIMIZED_H__

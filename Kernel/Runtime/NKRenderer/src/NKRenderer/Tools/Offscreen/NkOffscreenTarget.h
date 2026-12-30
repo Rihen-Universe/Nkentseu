@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKOFFSCREENTARGET_H__
+#define __NKENTSEU_NKRENDERER_NKOFFSCREENTARGET_H__
 /**
  * @file NkOffscreenTarget.h
  * @brief La cible de rendu hors écran (NkOffscreenTarget) : création, puis BeginCapture et la fin de capture
@@ -7,7 +10,9 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
 // NkOffscreenTarget.h — NKRenderer v4.0 (Tools/Offscreen/)
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include "../../Core/NkRendererTypes.h"
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
@@ -131,3 +136,5 @@ namespace nkentseu {
 		};
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKOFFSCREENTARGET_H__

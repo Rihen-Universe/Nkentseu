@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKVOXELBRICKPOOL_H__
+#define __NKENTSEU_NKRENDERER_NKVOXELBRICKPOOL_H__
 /**
  * @file NkVoxelBrickPool.h
  * @brief Squelette, hors de la première version : des briques de voxels pour des volumes plus gros qu'une
@@ -80,3 +85,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKVOXELBRICKPOOL_H__

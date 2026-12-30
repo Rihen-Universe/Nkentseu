@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKCAMERA_H__
+#define __NKENTSEU_NKRENDERER_NKCAMERA_H__
 /**
  * @file NkCamera.h
  * @brief Les caméras du renderer : la base NkCamera (vue, projection, tampon commun), NkCamera3D et NkCamera2D.
@@ -229,3 +234,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKCAMERA_H__

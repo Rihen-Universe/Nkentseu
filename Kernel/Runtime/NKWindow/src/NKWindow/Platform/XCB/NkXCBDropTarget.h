@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkXCBDropTarget.h
  * @brief Cible de glisser-déposer XDND v5 pour XCB.
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKXCBDROPTARGET_H__
+#define __NKENTSEU_NKWINDOW_NKXCBDROPTARGET_H__
 
 // =============================================================================
 // NkXCBDropTarget.h
@@ -403,3 +408,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_LINUX && NKENTSEU_WINDOWING_XCB
+
+#endif // __NKENTSEU_NKWINDOW_NKXCBDROPTARGET_H__

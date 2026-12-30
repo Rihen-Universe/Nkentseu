@@ -1,8 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkWindowFiles.cpp — Fichiers du presse-papiers et glisser vers l'exterieur : REPLI des plateformes sans dorsal dedie.
-//   Win32 desktop : Platform/Win32/NkWin32Files.cpp (CF_HDROP, DoDragDrop). Ici, une liste INTERNE a l'application (copier /
-//   couper / coller de fichiers dans l'application) ; le glisser vers l'exterieur n'existe pas (rend faux, l'appelant le dit).
+//   Win32 desktop : Platform/Win32/NkWin32Files.cpp (CF_HDROP, DoDragDrop). Ici, une liste INTERNE a l'application
+//   (copier / couper / coller de fichiers dans l'application) ; le glisser vers l'exterieur n'existe pas (rend faux,
+//   l'appelant le dit).
 // =============================================================================
 #include "NKWindow/Core/NkWindow.h"
 
@@ -15,6 +18,7 @@ namespace nkentseu {
 				NkVector<NkString> paths;
 				bool cut = false;
 		};
+
 		NkFileList &List() {
 			static NkFileList l;
 			return l;

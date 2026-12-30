@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Video/H264/NkH264Cavlc.cpp — codage CAVLC H.264 (§9.2).
 // =============================================================================
@@ -207,7 +209,8 @@ namespace nkentseu {
 				const int32 maxTz = maxNumCoeff - totalCoeff;
 				bool ftz = false;
 				for (int32 tz = 0; tz <= maxTz && !ftz; ++tz) {
-					const uint8 *e = (maxNumCoeff == 4) ? kTotalZerosChroma[totalCoeff][tz] : kTotalZeros[totalCoeff][tz];
+					const uint8 *e =
+						(maxNumCoeff == 4) ? kTotalZerosChroma[totalCoeff][tz] : kTotalZeros[totalCoeff][tz];
 					if (e[1] == 0)
 						continue;
 					if (bs.Peek(e[1]) == (uint32)e[0]) {

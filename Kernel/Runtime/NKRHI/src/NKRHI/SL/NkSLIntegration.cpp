@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSLIntegration.cpp  — v4.0
 //
@@ -30,8 +32,10 @@ namespace nkentseu {
 		static std::once_flag gInitFlag;
 
 		NkSLCompiler &GetCompiler() {
-			std::call_once(gInitFlag,
-						   []() { gCompiler = nkentseu::memory::NkGetDefaultAllocator().New<NkSLCompiler>(); });
+			std::call_once(gInitFlag, []() {
+				// Compilateur créé une seule fois.
+				gCompiler = nkentseu::memory::NkGetDefaultAllocator().New<NkSLCompiler>();
+			});
 			return *gCompiler;
 		}
 
@@ -120,7 +124,8 @@ namespace nkentseu {
 				// dans `spirvBinary`, et Vulkan se plaignait a la place du shader fautif.
 				// La cause est corrigee dans NkSLCompiler ; cette garde est la ceinture :
 				// elle coute une comparaison de champ et rend l'accident irrepresentable.
-				else if (target == NkSLTarget::NK_SLTarget_SPIRV && compiled.result.target == NkSLTarget::NK_SLTarget_SPIRV) {
+				else if (target == NkSLTarget::NK_SLTarget_SPIRV &&
+						 compiled.result.target == NkSLTarget::NK_SLTarget_SPIRV) {
 					sd.spirvBinary.Resize((uint64)compiled.result.bytecode.Size());
 					memcpy(sd.spirvBinary.Data(), compiled.result.bytecode.Data(),
 						   (size_t)compiled.result.bytecode.Size());
@@ -237,7 +242,8 @@ namespace nkentseu {
 					sd.mslSource = compiled.result.source.CStr();
 				// Meme garde qu au-dessus : le resultat doit ETRE du SPIR-V, pas seulement
 				// avoir ete demande. Voir la note longue du premier site.
-				if (target == NkSLTarget::NK_SLTarget_SPIRV && compiled.result.target == NkSLTarget::NK_SLTarget_SPIRV) {
+				if (target == NkSLTarget::NK_SLTarget_SPIRV &&
+					compiled.result.target == NkSLTarget::NK_SLTarget_SPIRV) {
 					sd.spirvBinary.Resize((uint64)compiled.result.bytecode.Size());
 					memcpy(sd.spirvBinary.Data(), compiled.result.bytecode.Data(),
 						   (size_t)compiled.result.bytecode.Size());

@@ -1,9 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkMeshSystem.cpp  — NKRenderer v4.0
 // =============================================================================
 #include "NkMeshSystem.h"
-#include "NkCubeAtlas.h" // (25/12/2026) le cube, une seule source (NkBuildCubeData)
+#include "NkCubeAtlas.h"	 // (25/12/2026) le cube, une seule source (NkBuildCubeData)
 #include "NkPrimitiveData.h" // (25/12/2026) les autres primitives, une seule source (NkBuildSphereData...)
 #include "NkGLTFLoader.h"
 #include "NkOBJLoader.h"
@@ -108,7 +110,8 @@ namespace nkentseu {
 
 			NkBufferDesc vbd;
 			vbd.sizeBytes = desc.vertexCount * desc.layout.stride;
-			vbd.usage = desc.dynamic ? NkResourceUsage::NK_ResourceUsage_Upload : NkResourceUsage::NK_ResourceUsage_Immutable;
+			vbd.usage =
+				desc.dynamic ? NkResourceUsage::NK_ResourceUsage_Upload : NkResourceUsage::NK_ResourceUsage_Immutable;
 			vbd.type = NkBufferType::NK_BufferType_Vertex;
 			vbd.initialData = desc.vertices;
 			e.vbo = mDevice->CreateBuffer(vbd);
@@ -116,7 +119,8 @@ namespace nkentseu {
 			if (desc.indices && desc.indexCount > 0) {
 				NkBufferDesc ibd;
 				ibd.sizeBytes = desc.indexCount * sizeof(uint32);
-				ibd.usage = desc.dynamic ? NkResourceUsage::NK_ResourceUsage_Upload : NkResourceUsage::NK_ResourceUsage_Immutable;
+				ibd.usage = desc.dynamic ? NkResourceUsage::NK_ResourceUsage_Upload
+										 : NkResourceUsage::NK_ResourceUsage_Immutable;
 				ibd.type = NkBufferType::NK_BufferType_Index;
 				ibd.initialData = desc.indices;
 				e.ibo = mDevice->CreateBuffer(ibd);
@@ -127,7 +131,7 @@ namespace nkentseu {
 				const uint32 vbytes = desc.vertexCount * desc.layout.stride;
 				e.cpuVerts.Resize(vbytes);
 				std::memcpy(e.cpuVerts.Data(), desc.vertices, vbytes);
-				e.cpuRevision = ++mRevisionCpu; // (trr11)
+				e.cpuRevision = ++mRevisionCpu; //
 				if (desc.indices && desc.indexCount > 0) {
 					e.cpuIdx.Resize(desc.indexCount);
 					std::memcpy(e.cpuIdx.Data(), desc.indices, desc.indexCount * sizeof(uint32));
@@ -210,7 +214,7 @@ namespace nkentseu {
 				const uint32 bytes = count * e->layout.stride;
 				if (bytes == (uint32)e->cpuVerts.Size())
 					std::memcpy(e->cpuVerts.Data(), data, bytes);
-				e->cpuRevision = ++mRevisionCpu; // (trr11)
+				e->cpuRevision = ++mRevisionCpu; //
 			}
 			return mDevice->WriteBuffer(e->vbo, data, count * e->layout.stride);
 		}
@@ -226,7 +230,7 @@ namespace nkentseu {
 			const uint64 bytes = (uint64)count * (uint64)stride;
 			if (!e->cpuVerts.Empty() && offset + bytes <= (uint64)e->cpuVerts.Size()) {
 				std::memcpy(e->cpuVerts.Data() + offset, data, (size_t)bytes);
-				e->cpuRevision = ++mRevisionCpu; // (trr11)
+				e->cpuRevision = ++mRevisionCpu; //
 			}
 			return mDevice->WriteBuffer(e->vbo, data, bytes, offset);
 		}
@@ -374,7 +378,7 @@ namespace nkentseu {
 
 			// ── CUBE ──────────────────────────────────────────────────────────────
 			{
-				// (25/12/2026, nogee-materiaux-2) Les 24 sommets et 36 indices viennent de NkBuildCubeData
+				// (25/12/2026) Les 24 sommets et 36 indices viennent de NkBuildCubeData
 				// (NkCubeAtlas.cpp), ou le bloc d'avant est DEPLACE tel quel : une seule source pour le rendu et
 				// pour la peinture de Nogee. Seul changement : uv2 recoit l'atlas 3 x 2 (avant : {0, 0}) ; uv
 				// est le meme au bit pres (banc (m13) de Nogee, contre-epreuve NK_CUBE_MUTATION=uv-modifie).
@@ -629,7 +633,8 @@ namespace nkentseu {
 #endif
 
 		void NkMeshSystem::BuildIcosphereData(uint32 subs, NkVector<NkVertex3D> &v, NkVector<uint32> &idx) {
-			// (25/12/2026) une seule source : NkBuildIcosphereData (NkPrimitiveData.cpp), le corps recopie mot pour mot.
+			// (25/12/2026) une seule source : NkBuildIcosphereData (NkPrimitiveData.cpp), le corps recopie mot pour
+			// mot.
 			NkBuildIcosphereData(subs, v, idx);
 		}
 
@@ -738,7 +743,6 @@ namespace nkentseu {
 			return mCapsule;
 		}
 
-
 		// ── GENERATEURS PARAMETRIQUES (menu Ajouter du modeleur) ─────────────────
 		// Un mesh NEUF par appel (l'appelant garde le handle). Les chapeaux sont
 		// emis dans les deux sens : visibles quelle que soit la politique de
@@ -785,13 +789,14 @@ namespace nkentseu {
 			NkVector<uint32> idx;
 			BuildSphereData(stacks, slices, v, idx);
 			{
-				NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), v.Data(),
-												  (uint32)v.Size(), idx.Data(), (uint32)idx.Size());
+				NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), v.Data(), (uint32)v.Size(), idx.Data(),
+												  (uint32)idx.Size());
 				d.debugName = "SphereParam";
 				d.bounds = NkAABB::Unit();
 				return Create(d);
 			}
 		}
+
 		NkMeshHandle NkMeshSystem::CreateIcosphereMesh(uint32 subdivisions) {
 			if (subdivisions > 5)
 				subdivisions = 5;
@@ -799,13 +804,14 @@ namespace nkentseu {
 			NkVector<uint32> idx;
 			BuildIcosphereData(subdivisions, v, idx);
 			{
-				NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), v.Data(),
-												  (uint32)v.Size(), idx.Data(), (uint32)idx.Size());
+				NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), v.Data(), (uint32)v.Size(), idx.Data(),
+												  (uint32)idx.Size());
 				d.debugName = "IcoParam";
 				d.bounds = NkAABB::Unit();
 				return Create(d);
 			}
 		}
+
 		NkMeshHandle NkMeshSystem::CreatePlaneMesh(uint32 divX, uint32 divY) {
 			if (divX < 1)
 				divX = 1;
@@ -865,13 +871,14 @@ namespace nkentseu {
 					idx.PushBack(b);
 				}
 			{
-				NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), v.Data(),
-												  (uint32)v.Size(), idx.Data(), (uint32)idx.Size());
+				NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), v.Data(), (uint32)v.Size(), idx.Data(),
+												  (uint32)idx.Size());
 				d.debugName = "PlaneParam";
 				d.bounds = NkAABB{{-0.5f, -0.01f, -0.5f}, {0.5f, 0.01f, 0.5f}};
 				return Create(d);
 			}
 		}
+
 		// (25/12/2026) LES CORPS DES QUATRE GENERATEURS viennent de NkPrimitiveData.cpp (une seule source) ; le
 		// descripteur (nom, boite) reste ici, comme avant. Les anciens corps suivent, en commentaire.
 		NkMeshHandle NkMeshSystem::CreateCylinderMesh(uint32 segs) {

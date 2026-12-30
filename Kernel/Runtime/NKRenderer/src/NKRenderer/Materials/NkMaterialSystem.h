@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMATERIALSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKMATERIALSYSTEM_H__
 // =============================================================================
 // NkMaterialSystem.h  — NKRenderer v4.0  (Materials/)
 // Template + instance, catalogue PBR/NPR/Debug/Custom.
@@ -302,7 +307,8 @@ namespace nkentseu {
 		static_assert(sizeof(NkPBRParams) == 96, "NkPBRParams a change de taille : le UBO du shader PBR doit suivre");
 		static_assert(sizeof(NkPBRLayer) == 32, "NkPBRLayer a change de taille : layeredv1.frag doit suivre");
 		static_assert(sizeof(NkLayeredParams) == 208, "NkLayeredParams a change de taille : layered.frag doit suivre");
-		static_assert(sizeof(NkLayeredV1Params) == 336, "NkLayeredV1Params a change de taille : layeredv1.frag doit suivre");
+		static_assert(sizeof(NkLayeredV1Params) == 336,
+					  "NkLayeredV1Params a change de taille : layeredv1.frag doit suivre");
 		// (07/12/2026) 96 -> 256 : + dessin, encre, palette[8] (toon.frag
 		// et dessinmasque.frag suivent). Ancienne garde : sizeof(NkToonParams) == 96.
 		// (26/12/2026) 256 -> 272 : + indirect (toon.frag suit ; les autres blocs Toon en restent un prefixe).
@@ -408,9 +414,11 @@ namespace nkentseu {
 					mSkinZones = z;
 					return this;
 				}
+
 				const NkSkinZones &GetSkinZones() const {
 					return mSkinZones;
 				}
+
 				NkMatInstHandle GetHandle() const {
 					return mHandle;
 				}
@@ -647,7 +655,15 @@ namespace nkentseu {
 						}
 
 						NkString name;
-						enum class Kind : uint8 { NK_Param_F, NK_Param_V2, NK_Param_V3, NK_Param_V4, NK_Param_I, NK_Param_B, NK_Param_Tex } kind = Kind::NK_Param_F;
+						enum class Kind : uint8 {
+							NK_Param_F,
+							NK_Param_V2,
+							NK_Param_V3,
+							NK_Param_V4,
+							NK_Param_I,
+							NK_Param_B,
+							NK_Param_Tex
+						} kind = Kind::NK_Param_F;
 
 						union {
 								float32 f;
@@ -702,20 +718,24 @@ namespace nkentseu {
 				void SetSharedContext(NkDescSetHandle globalLayout, NkDescSetHandle objectLayout,
 									  const NkVertexLayout &vertexLayout, NkRenderPassHandle rp = {});
 				void UpdateRenderPass(NkRenderPassHandle rp);
+
 				// (20/11/2026) la passe Geometry porte une SECONDE cible (les reflets dans l'ecran,
-				// NK_SSR=1) : les pipelines opaques des gabarits PBR et archviz la declarent ecrite (NkRender3D::SetSsrMrt).
-				// A poser avant la premiere compilation ; faux : les pipelines d'avant.
+				// NK_SSR=1) : les pipelines opaques des gabarits PBR et archviz la declarent ecrite
+				// (NkRender3D::SetSsrMrt). A poser avant la premiere compilation ; faux : les pipelines d'avant.
 				void SetSsrMrt(bool active) {
 					mSsrMrt = active;
 				}
+
 				/**
-				 * @brief (02/12/2026, trr22) Oublie les pipelines de tous les gabarits (et leurs variantes filaires), et le
-				 *        nuanceur des gabarits qui le designent par un indice (« PBR ») : tout se recompile paresseusement au
-				 *        prochain GetPipeline, avec la variante et la passe du moment (les reflets allumes en cours de route).
-				 * @note Les nuanceurs donnes explicitement (gabarit sur mesure, sources en ligne) sont gardes. L'appelant
-				 *       attend la fin du GPU avant (les pipelines sont detruits tout de suite).
+				 * @brief (02/12/2026) Oublie les pipelines de tous les gabarits (et leurs variantes filaires),
+				 * et le nuanceur des gabarits qui le designent par un indice (« PBR ») : tout se recompile
+				 * paresseusement au prochain GetPipeline, avec la variante et la passe du moment (les reflets allumes
+				 * en cours de route).
+				 * @note Les nuanceurs donnes explicitement (gabarit sur mesure, sources en ligne) sont gardes.
+				 * L'appelant attend la fin du GPU avant (les pipelines sont detruits tout de suite).
 				 */
 				void ReinitialiserPipelines();
+
 				// (28/11/2026) LA COUVERTURE ALPHA DU FEUILLAGE : les pipelines des gabarits NK_MaterialType_Foliage
 				// prennent alphaToCoverage (le bord d'une feuille couvre une part des echantillons d'une passe
 				// multi-echantillonnee ; le nuanceur doit sortir sa couverture en alpha : la variante FoliageNogeA2C).
@@ -875,7 +895,7 @@ namespace nkentseu {
 				struct TemplateEntry {
 						NkMaterialTemplateDesc desc;
 						NkPipelineHandle pipeline;
-						NkPipelineHandle pipelineWire;			 // variante wireframe (lazy, mode d'affichage)
+						NkPipelineHandle pipelineWire; // variante wireframe (lazy, mode d'affichage)
 						// (06/12/2026) les deux passes de l'eau (BindEauPasse), a la demande
 						NkPipelineHandle pipelineEau[2];
 						bool eauEssaye[2] = {false, false}; // une compilation ratee ne se retente pas a chaque image
@@ -901,7 +921,7 @@ namespace nkentseu {
 				NkDescSetHandle mSharedGlobalLayout;
 				NkDescSetHandle mSharedObjectLayout;
 				NkRenderPassHandle mCurrentRP;
-				bool mSsrMrt = false; // (trr16) SetSsrMrt
+				bool mSsrMrt = false;		   // SetSsrMrt
 				bool mFoliageCoverage = false; // SetFoliageCoverage
 
 				NkMatHandle mTmplPBR, mTmplToon, mTmplUnlit, mTmplWire;
@@ -930,3 +950,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMATERIALSYSTEM_H__

@@ -1,11 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkAngelScriptMachine.h
  * @brief La machine AngelScript commune, son socle (string, min, max) et la profondeur de son contexte.
  * @ingroup NKScripting
  */
 // =============================================================================
-// NkAngelScriptMachine : la machine AngelScript (2.39.0) commune (02/12/2026, scripts-communs-7).
+// NkAngelScriptMachine : la machine AngelScript (2.39.0) commune (02/12/2026).
 //
 // REPRISE de l'hôte AngelScript de Noge (Engine/Noge/src/Noge/ECS/Scripting/AngelScript/NkHoteAngelScript.cpp),
 // pas une réécriture : le type `string` (notre NkString) et sa fabrique de constantes, min et max (l. 114-213,
@@ -53,7 +57,7 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkCreateAngelScriptMachine
-		 * @brief (02/12/2026, scripts-communs-7) La machine AngelScript (NkCreateMachine(« as »)).
+		 * @brief (02/12/2026) La machine AngelScript (NkCreateMachine(« as »)).
 		 * @return Une machine neuve, jamais nulle, à rendre par NkDestroyMachine ; IsReady() est faux si AngelScript
 		 *         n'a pas pu naître.
 		 * @ingroup NKScripting

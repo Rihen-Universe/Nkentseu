@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -13,6 +16,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKAACICS_H__
+#define __NKENTSEU_NKMEDIA_NKAACICS_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKMedia/Codecs/Aac/NkAacBitReader.h"
@@ -43,7 +49,7 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkAacPulseData {
-				uint8 numberPulse;	  // + 1 = nombre réel
+				uint8 numberPulse; // + 1 = nombre réel
 				uint8 pulseStartSfb;
 				uint8 pulseOffset[4];
 				uint8 pulseAmp[4];
@@ -70,8 +76,8 @@ namespace nkentseu {
 				int32 numWindowGroups = 1;
 				int32 windowGroupLength[kMaxWindows] = {1};
 				int32 numSwb = 0;
-				uint16 swbOffset[64] = {0};			   // offsets de bande (0..numSwb) → coefficients
-				uint16 sectSfbOffset[8][64] = {{0}};   // offset coefficient par groupe/bande
+				uint16 swbOffset[64] = {0};			 // offsets de bande (0..numSwb) → coefficients
+				uint16 sectSfbOffset[8][64] = {{0}}; // offset coefficient par groupe/bande
 
 				// --- niveau élément ---
 				int32 globalGain = 0;
@@ -145,3 +151,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKAACICS_H__

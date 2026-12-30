@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // @File    TestAnimateToward.cpp
 // @Brief   NkUIContext::AnimateToward existe et fait tendre l'animation vers sa cible, sans changer sa vitesse.
@@ -38,8 +40,9 @@ NKUI_BANC(AnimateToward) {
 	NKUI_VERIFIE(fautes, ::fabsf(ctx.anims[0].value - attendu) < 1e-5f, "la valeur avance selon la loi du pas");
 	NKUI_VERIFIE(fautes, ctx.anims[0].speed == 5.f, "la vitesse n'a pas changé");
 	ctx.AnimateToward(7777u, 0.5f);
-	NKUI_VERIFIE(fautes, ctx.numAnims == 2 && ctx.anims[1].id == 7777u && ctx.anims[1].value == 0.5f &&
-							 ctx.anims[1].speed == 8.f,
+	NKUI_VERIFIE(fautes,
+				 ctx.numAnims == 2 && ctx.anims[1].id == 7777u && ctx.anims[1].value == 0.5f &&
+					 ctx.anims[1].speed == 8.f,
 				 "identifiant inconnu : créée comme Animate (valeur = cible, vitesse 8)");
 	return fautes;
 }

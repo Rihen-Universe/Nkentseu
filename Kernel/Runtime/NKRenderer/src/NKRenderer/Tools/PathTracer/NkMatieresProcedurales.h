@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMATIERESPROCEDURALES_H__
+#define __NKENTSEU_NKRENDERER_NKMATIERESPROCEDURALES_H__
 /**
  * @file NkMatieresProcedurales.h
  * @brief Les matières physiques calculées par notre code (enduit, pierre, bois, carrelage), sans aucune image
@@ -6,14 +9,16 @@
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 //
 // =============================================================================
-//  LES MATIERES PHYSIQUES GENEREES PAR NOTRE CODE (09/11/2026, rendu-realiste)
+//  LES MATIERES PHYSIQUES GENEREES PAR NOTRE CODE (09/11/2026)
 // =============================================================================
 //  Rodolf (09/11) : « je veux les rendus realistes ». Une matiere reelle n'est pas
 //  un aplat : l'enduit a son grain, la pierre ses joints, le bois son fil et ses
@@ -49,23 +54,25 @@ namespace nkentseu {
 		 * @brief Les classes de matières calculées : chacune a son générateur de cartes et ses réglages.
 		 */
 		enum NkMaterialClass : int32 {
-			NK_MaterialClass_Plaster = 0,	  ///< murs blancs, plafonds : grain fin d'enduit
-			NK_MaterialClass_Concrete,		  ///< marches, dalles, poteaux : pores et nuances
+			NK_MaterialClass_Plaster = 0, ///< murs blancs, plafonds : grain fin d'enduit
+			NK_MaterialClass_Concrete,	  ///< marches, dalles, poteaux : pores et nuances
 			NK_MaterialClass_Stone,		  ///< parements : moellons irreguliers et joints
 			NK_MaterialClass_Wood,		  ///< bardage, menuiserie : fil, cernes, lames
-			NK_MaterialClass_Tiles,	  ///< sols interieurs : carreaux de 60 cm, joints de 4 mm
+			NK_MaterialClass_Tiles,		  ///< sols interieurs : carreaux de 60 cm, joints de 4 mm
 			NK_MaterialClass_Metal,		  ///< chassis, garde-corps : metal brosse
 			NK_MaterialClass_Foliage,	  ///< plantes : feuilles en cellules
 			NK_MaterialClass_Grass,		  ///< le terrain : herbe et terre (couleur propre)
 			NK_MaterialClass_Ceramic,	  ///< sanitaires, faiences : poli
-			NK_MaterialClass_Leather,		  ///< assises : grain fin
-			NK_MaterialClass_Paint,	  ///< teintes sombres ou colorees non classees
+			NK_MaterialClass_Leather,	  ///< assises : grain fin
+			NK_MaterialClass_Paint,		  ///< teintes sombres ou colorees non classees
 			NK_MaterialClass_Glass,		  ///< vitrages : pas de carte, transmission par l'opacite
 			NK_MaterialClass_Emissive,	  ///< bandeaux, spots, ecrans : pas de carte
 			// (10/11/2026, pour le film de l'archviz) les etoffes et les placages
-			NK_MaterialClass_Fabric,		  ///< lin, chenille, bouclette, plaid : une TRAME (fils de chaine et de trame, flammes du lin)
-			NK_MaterialClass_Velvet,	  ///< velours : poil fin, moire d'ecrasement ; le lustre fait le reste
-			NK_MaterialClass_Veneer,	  ///< grands panneaux : fil continu sur 2,4 m, lies assortis en livre, sans lames ni damier
+			NK_MaterialClass_Fabric, ///< lin, chenille, bouclette, plaid : une TRAME (fils de chaine et de trame,
+									 ///< flammes du lin)
+			NK_MaterialClass_Velvet, ///< velours : poil fin, moire d'ecrasement ; le lustre fait le reste
+			NK_MaterialClass_Veneer, ///< grands panneaux : fil continu sur 2,4 m, lies assortis en livre, sans lames ni
+									 ///< damier
 			NK_MaterialClass_Count
 		};
 
@@ -75,12 +82,12 @@ namespace nkentseu {
 		 */
 		struct NkProcMaterialParams {
 				const char *name;
-				float32 tileM;	   ///< taille de la tuile en metres (UV = metres / tuileM)
-				float32 rugosite;  ///< rugosite moyenne (0 miroir, 1 mat)
-				float32 metal;	   ///< 0 dielectrique, 1 metal
-				float32 relief;	   ///< intensite de la carte normale (0..2)
-				bool cartes;	   ///< false : verre, emissif (valeurs numeriques seules)
-				bool ownColor; ///< true : la carte porte la couleur (herbe), la teinte est blanche
+				float32 tileM;	  ///< taille de la tuile en metres (UV = metres / tuileM)
+				float32 rugosite; ///< rugosite moyenne (0 miroir, 1 mat)
+				float32 metal;	  ///< 0 dielectrique, 1 metal
+				float32 relief;	  ///< intensite de la carte normale (0..2)
+				bool cartes;	  ///< false : verre, emissif (valeurs numeriques seules)
+				bool ownColor;	  ///< true : la carte porte la couleur (herbe), la teinte est blanche
 		};
 
 		/**
@@ -124,3 +131,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMATIERESPROCEDURALES_H__

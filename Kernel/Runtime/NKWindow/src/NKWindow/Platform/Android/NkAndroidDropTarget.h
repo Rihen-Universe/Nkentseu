@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkAndroidDropTarget.h
  * @brief Façade Android de la cible de glisser-déposer.
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKANDROIDDROPTARGET_H__
+#define __NKENTSEU_NKWINDOW_NKANDROIDDROPTARGET_H__
 // =============================================================================
 // NkAndroidDropTarget.h - Android drag and drop target facade
 // =============================================================================
@@ -242,3 +247,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_ANDROID
+
+#endif // __NKENTSEU_NKWINDOW_NKANDROIDDROPTARGET_H__

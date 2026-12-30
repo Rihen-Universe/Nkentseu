@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 
 /**
  * @file NkAacEncoder.h
@@ -15,6 +17,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKAACENCODER_H__
+#define __NKENTSEU_NKMEDIA_NKAACENCODER_H__
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 
@@ -60,6 +65,7 @@ namespace nkentseu {
 				 * @return L'écart relatif.
 				 */
 				static float64 SelfTestMdct();
+
 				/**
 				 * @fn LastFactor
 				 * @brief Le facteur d'échelle retenu pour la dernière trame codée.
@@ -68,6 +74,7 @@ namespace nkentseu {
 				int32 LastFactor() const {
 					return mLastFactor;
 				}
+
 				// (bancs) contre-epreuve : la MDCT sans le facteur 2 de la norme (le son sort a moitie).
 				bool mutationWithoutFactorTwo = false;
 
@@ -83,3 +90,5 @@ namespace nkentseu {
 		};
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKAACENCODER_H__

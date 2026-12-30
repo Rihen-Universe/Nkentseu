@@ -1,11 +1,16 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSPHSOLVER_H__
+#define __NKENTSEU_NKRENDERER_NKSPHSOLVER_H__
 /**
  * @file NkSPHSolver.h
  * @brief Le fluide SPH sur le stockage des particules : un émetteur dont le solveur est un NkSPHSolver.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSPHSolver.h — fluide SPH sur le stockage des particules (2026-09-04).
 // Rodolf : « si tu ne trouves pas, on crée. »
@@ -39,7 +44,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		struct NkSPHParams {
-				float32 h = 0.1f;			  // rayon de support (m) = cellule de la grille ; espacement des particules h/2
+				float32 h = 0.1f; // rayon de support (m) = cellule de la grille ; espacement des particules h/2
 				float32 restDensity = 1000.f; // rho0 (kg/m3)
 				float32 stiffness = 200.f;	  // (WCSPH historique, inutilisé par DFSPH ; gardé pour la trace)
 				float32 viscosity = 0.05f;	  // coefficient XSPH (0 = aucune viscosité)
@@ -50,7 +55,7 @@ namespace nkentseu {
 				float32 cfl = 0.4f;			  // dt_sous-pas <= cfl * h / vmax mesuré
 				uint32 maxIterDensity = 100;  // bornes des solveurs, dites quand atteintes
 				uint32 maxIterDivergence = 100;
-				float32 tolDensity = 0.001f;  // 0,1 % : |rho* - rho0| / rho0 moyen
+				float32 tolDensity = 0.001f; // 0,1 % : |rho* - rho0| / rho0 moyen
 				float32 tolDivergence = 0.001f;
 				// ── Boutons d'EXPÉRIENCE (04/09 nuit, chasse au front trop rapide) ──
 				// surfaceMode : 1 = borne dure rho* >= rho0 (défaut DFSPH), 0 = aucune borne
@@ -83,7 +88,8 @@ namespace nkentseu {
 				// (n² = 2, canal 3D, fantômes sur les six faces) : 9 % brut, 11 % à h/2 -- là, la comparaison est
 				// légitime. Balayage : nu = 0 -> 41 %, 0,01 -> 27 %, 0,02 -> 10 %, 0,03 -> 10 % (repos vert aussi) ;
 				// 0,02 retenu (le plus petit qui tient la cible). Reynolds du banc : U a / nu = sqrt(2 g a) a / nu ~
-				// 3,96 x 0,8 / 0,02 ~ 160. L'eau (1e-6, Re ~ 3e6) est hors de portée d'un maillage à 16 particules par largeur.
+				// 3,96 x 0,8 / 0,02 ~ 160. L'eau (1e-6, Re ~ 3e6) est hors de portée d'un maillage à 16 particules par
+				// largeur.
 				float32 kinematicViscosity = 0.02f;
 				// Frottement de paroi : poids du terme XSPH des fantômes (0 = glissement libre,
 				// 1 = même poids qu'une voisine fluide à vitesse nulle = non-glissement partiel).
@@ -101,7 +107,8 @@ namespace nkentseu {
 				// Amortissement de la poussée à chaud : kappa_chaud = warmStartScale x kappa total du pas précédent.
 				// MESURÉ (04/09, 23h30) à 1,0 : le solveur ne sait pas tirer (kappa >= 0, borne de surface, et le
 				// solveur de divergence ignore la détente) -> tout excès rejoué est irréversible et s'accumule :
-				// repos à 0,41 rho0 en 30 images. À s < 1 un excès décroît en s^n et les itérations fournissent le reste.
+				// repos à 0,41 rho0 en 30 images. À s < 1 un excès décroît en s^n et les itérations fournissent le
+				// reste.
 				float32 warmStartScale = 0.5f;
 				// ── LES CONTACTS PUBLIÉS (2026-09-06, ROADMAP_PRODUITS.md §6.6 palier 1) ──
 				// Jusqu'ici les contacts étaient RÉSOLUS et jamais dits. Une particule est
@@ -135,23 +142,23 @@ namespace nkentseu {
 				float32 maxSpeed = 0.f;
 				float32 ms = 0.f;
 				float32 maxX = 0.f, maxY = 0.f, minY = 0.f; // front (rupture de barrage), hauteur (repos)
-				float32 frontDenseX = 0.f;					  // max x des particules a rho >= 0,5 rho0 : le front que l'on FILME,
-															  // pas l'eclat isole qui vole devant (mesure du 04/09)
-				uint32 boundary = 0;						  // particules fantômes de paroi (fixes)
-				float32 densityFloorMean = 0.f;				  // densité moyenne de la couche du sol (y < ymin + h)
+				float32 frontDenseX = 0.f;		// max x des particules a rho >= 0,5 rho0 : le front que l'on FILME,
+												// pas l'eclat isole qui vole devant (mesure du 04/09)
+				uint32 boundary = 0;			// particules fantômes de paroi (fixes)
+				float32 densityFloorMean = 0.f; // densité moyenne de la couche du sol (y < ymin + h)
 				// DFSPH : par image (moyennes sur les sous-pas), la trace les dit
 				float32 iterDensity = 0.f, iterDivergence = 0.f; // itérations moyennes par sous-pas
 				float32 residualDensity = 0.f;					 // résidu final moyen |rho*-rho0|/rho0 (fraction)
 				float32 residualDivergence = 0.f;				 // résidu final moyen Drho/Dt dt / rho0
 				uint32 iterCapHits = 0;							 // fois où une borne d'itérations a été atteinte
-				uint32 warmStarts = 0;							 // sous-pas où le kappa du pas précédent a été appliqué avant d'itérer
+				uint32 warmStarts = 0; // sous-pas où le kappa du pas précédent a été appliqué avant d'itérer
 				// Instrument du démarrage à chaud (dernier sous-pas) : résidu NON BORNÉ |rho* - rho0|/rho0 moyen
 				// (la détente comptée, que la borne de surface cache au solveur) avant et après la poussée, et le
 				// minimum de rho*/rho0 après elle.
 				float32 warmResidualBefore = 0.f, warmResidualAfter = 0.f, warmMinRatio = 0.f;
-				uint32 subStepsViscous = 0;						 // sous-pas imposés par la CFL visqueuse (0 = la CFL de vitesse a décidé)
-				uint32 clumped = 0;								 // particules à rho > 1,1 rho0 (agglutination = instabilité de traction)
-				uint32 syncs = 0;								 // GPU : relectures (synchronisations) de l'image -- une par itération, dites
+				uint32 subStepsViscous = 0; // sous-pas imposés par la CFL visqueuse (0 = la CFL de vitesse a décidé)
+				uint32 clumped = 0;			// particules à rho > 1,1 rho0 (agglutination = instabilité de traction)
+				uint32 syncs = 0; // GPU : relectures (synchronisations) de l'image -- une par itération, dites
 				// Contacts publiés (2026-09-06) : ce que le pas a PROPOSÉ à la file, ce
 				// qu'elle a PRIS, ce qu'elle a PERDU parce qu'elle était pleine. Les trois,
 				// parce qu'un chiffre de gouttes sans sa population ne veut rien dire.
@@ -182,6 +189,7 @@ namespace nkentseu {
 				NkIParticleStore *CreateGPUStore(NkIDevice *device, const NkEmitterDesc &desc) override;
 				// Les fantômes de paroi : une seule recette pour le CPU et le GPU.
 				static void BuildBoundaryPositions(const NkSPHParams &p, NkVector<NkVec3f> &out);
+
 				const NkSPHStats &Stats() const {
 					return mStats;
 				}
@@ -198,7 +206,7 @@ namespace nkentseu {
 				void BuildNeighbors(const NkVec3f *X, uint32 n, uint32 M);
 				void ComputeDensityAndAlpha(uint32 n);
 				// grille et tampons réutilisés (aucune allocation par pas en régime établi)
-				NkVector<uint32> mAlive;	   // indices vivants dans le stockage
+				NkVector<uint32> mAlive; // indices vivants dans le stockage
 				NkVector<uint32> mCellOf, mCellStart, mCellCount, mSorted;
 				NkVector<NkVec3f> mPosAll; // vivantes puis fantômes
 				NkVector<NkVec3f> mVel;	   // vitesses de travail des vivantes
@@ -209,12 +217,13 @@ namespace nkentseu {
 				NkVector<NkVec3f> mNbGrad; // gradW_ij (de i vers j : gradient en x_i)
 				NkVector<float32> mNbW;	   // W_ij
 				NkVector<float32> mDensity, mAlpha, mKappa, mDensityAdv;
-				NkVector<float32> mKappaSlot; // démarrage à chaud : kappa total du pas précédent, par emplacement du stockage
+				NkVector<float32>
+					mKappaSlot; // démarrage à chaud : kappa total du pas précédent, par emplacement du stockage
 				// 1 = cette particule est DÉJÀ dans la bande de contact d'une paroi : on ne
 				// republie pas tant qu'elle n'en est pas sortie (front montant, en-tête).
 				NkVector<uint8> mInContact;
 				void PublishContact(uint32 slot, const NkVec3f &p, const NkVec3f &v);
-				NkVector<float32> mKappaSum;  // kappa total du pas courant (vivantes)
+				NkVector<float32> mKappaSum; // kappa total du pas courant (vivantes)
 				NkVector<uint32> mNbCount;
 				// PAROIS PAR PARTICULES FANTÔMES : deux couches fixes autour de la boîte,
 				// espacement h/2, même masse ; comptées dans la densité, jamais intégrées.
@@ -229,3 +238,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKSPHSOLVER_H__

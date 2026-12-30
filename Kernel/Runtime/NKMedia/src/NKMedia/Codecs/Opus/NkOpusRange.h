@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -12,6 +15,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKOPUSRANGE_H__
+#define __NKENTSEU_NKMEDIA_NKOPUSRANGE_H__
 
 #include "NKCore/NkTypes.h"
 
@@ -53,14 +59,14 @@ namespace nkentseu {
 				 * @param ft La fréquence totale.
 				 * @return La fréquence cumulée fs où tombe le symbole.
 				 */
-				uint32 Decode(uint32 ft);				  // renvoie fs (cf. RFC), puis appeler Update
+				uint32 Decode(uint32 ft); // renvoie fs (cf. RFC), puis appeler Update
 				/**
 				 * @fn DecodeBin
 				 * @brief Comme Decode, avec une fréquence totale de 2^bits (ec_decode_bin).
 				 * @param bits Le logarithme en base 2 de la fréquence totale.
 				 * @return La fréquence cumulée fs ; appeler Update ensuite.
 				 */
-				uint32 DecodeBin(uint32 bits);			  // ft = 1<<bits
+				uint32 DecodeBin(uint32 bits); // ft = 1<<bits
 				/**
 				 * @fn Update
 				 * @brief Seconde moitié du décodage d'un symbole (ec_dec_update).
@@ -75,7 +81,7 @@ namespace nkentseu {
 				 * @param logp L'exposant de la probabilité.
 				 * @return Le bit (0 ou 1).
 				 */
-				int32 DecodeBitLogp(uint32 logp);		  // 1 bit avec proba 2^-logp
+				int32 DecodeBitLogp(uint32 logp); // 1 bit avec proba 2^-logp
 				/**
 				 * @fn DecodeIcdf
 				 * @brief Décode un symbole d'après une table icdf (ec_dec_icdf).
@@ -90,26 +96,26 @@ namespace nkentseu {
 				 * @param bits Leur nombre.
 				 * @return Leur valeur.
 				 */
-				uint32 DecodeBits(uint32 bits);			  // bits bruts (depuis la fin du buffer)
+				uint32 DecodeBits(uint32 bits); // bits bruts (depuis la fin du buffer)
 				/**
 				 * @fn DecodeUint
 				 * @brief Décode un entier uniforme dans [0, ft) (ec_dec_uint).
 				 * @param ft La borne exclue.
 				 * @return L'entier ; ft - 1 si la valeur lue dépasse la borne, et error passe alors à 1.
 				 */
-				uint32 DecodeUint(uint32 ft);			  // entier uniforme [0, ft)
+				uint32 DecodeUint(uint32 ft); // entier uniforme [0, ft)
 				/**
 				 * @fn Tell
 				 * @brief Le nombre de bits consommés (ec_tell).
 				 * @return nbits_total - ilog(rng).
 				 */
-				int32 Tell() const;						  // bits consommés (ec_tell) = nbits_total - ilog(rng)
+				int32 Tell() const; // bits consommés (ec_tell) = nbits_total - ilog(rng)
 				/**
 				 * @fn TellFrac
 				 * @brief Le nombre de bits consommés, en huitièmes de bit (ec_tell_frac).
 				 * @return Ce nombre.
 				 */
-				uint32 TellFrac() const;				  // bits consommés en 1/8 de bit (ec_tell_frac, BITRES=3)
+				uint32 TellFrac() const; // bits consommés en 1/8 de bit (ec_tell_frac, BITRES=3)
 		};
 
 		// Encodeur entropique (range encoder) — pour les tests d'aller-retour.
@@ -191,6 +197,7 @@ namespace nkentseu {
 				 *        (ec_enc_done).
 				 */
 				void Done();
+
 				/**
 				 * @fn RangeBytes
 				 * @brief Le nombre d'octets écrits, aux deux bouts du tampon.
@@ -217,3 +224,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKOPUSRANGE_H__

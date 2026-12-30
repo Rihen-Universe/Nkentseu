@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkWindowClipboard.cpp — Presse-papiers : FALLBACK multiplateforme.
 //   Win32 fournit la vraie implementation OS (CF_UNICODETEXT) dans
@@ -17,7 +19,7 @@
 // Win32 a sa vraie implementation OS, tout le reste recoit ce fallback.
 // (21/10) le dorsal XLib (le defaut sous Linux) a maintenant le VRAI presse-papiers d'X11
 // (Platform/XLib/NkXLibWindow.cpp, NkXLibClipboard.h) : ce repli ne le concerne plus.
-#if !(defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)) && \
+#if !(defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)) &&    \
 	!(defined(NKENTSEU_PLATFORM_LINUX) && defined(NKENTSEU_WINDOWING_XLIB))
 
 namespace nkentseu {

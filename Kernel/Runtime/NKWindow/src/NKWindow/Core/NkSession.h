@@ -1,7 +1,12 @@
 #pragma once
 
+#ifndef __NKENTSEU_NKWINDOW_NKSESSION_H__
+#define __NKENTSEU_NKWINDOW_NKSESSION_H__
+
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkSession.h
 // -----------------------------------------------------------------------------
 // LA REOUVERTURE APRES UN REDEMARRAGE DU PC (decision de Rodolf, 07/11/2026 :
@@ -37,11 +42,15 @@
 
 /**
  * @file NkSession.h
- * @brief Réouverture après un redémarrage du PC : fin de session annoncée à l'application et relance demandée au système.
+ * @brief Réouverture après un redémarrage du PC : fin de session annoncée à l'application et relance demandée au
+ * système.
  * @ingroup NKWindow
  * @note Explication détaillée : Docs/reference/fr/NKWindow/NkSession.md.
- * @note Le service ne sait pas ce que chaque application garde ouvert : il annonce la fin de session, inscrit la relance et reconnaît l'argument --reouvrir-session ; la mémoire de l'application garantit qu'une fenêtre fermée à la main ne revient pas.
- * @note Windows : WM_QUERYENDSESSION, WM_ENDSESSION et RegisterApplicationRestart ; aucun réglage de Windows n'est activé (voir SystemRelaunchActive). Ailleurs : repli qui compile, le rappel n'est jamais appelé par le système.
+ * @note Le service ne sait pas ce que chaque application garde ouvert : il annonce la fin de session, inscrit la
+ * relance et reconnaît l'argument --reouvrir-session ; la mémoire de l'application garantit qu'une fenêtre fermée à la
+ * main ne revient pas.
+ * @note Windows : WM_QUERYENDSESSION, WM_ENDSESSION et RegisterApplicationRestart ; aucun réglage de Windows n'est
+ * activé (voir SystemRelaunchActive). Ailleurs : repli qui compile, le rappel n'est jamais appelé par le système.
  */
 
 #include "NKCore/NkTypes.h"
@@ -51,7 +60,8 @@ namespace nkentseu {
 	/**
 	 * @enum NkSessionReopen
 	 * @brief Choix de réouverture après un redémarrage, réglage de l'application appliqué côté système.
-	 * @note Restart : le système relance l'application, un lancement ordinaire ne reprend rien. Double_Click : aucune relance par le système, un lancement ordinaire reprend. None : ni l'un ni l'autre.
+	 * @note Restart : le système relance l'application, un lancement ordinaire ne reprend rien. Double_Click : aucune
+	 * relance par le système, un lancement ordinaire reprend. None : ni l'un ni l'autre.
 	 * @ingroup NKWindow
 	 */
 	enum class NkSessionReopen : int32 {
@@ -97,7 +107,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn OnSessionEnd
-			 * @brief Pose le rappel de fin de session, appelé une fois et de façon synchrone quand le système met fin à la session.
+			 * @brief Pose le rappel de fin de session, appelé une fois et de façon synchrone quand le système met fin à
+			 * la session.
 			 * @param callback Rappel à appeler ; un seul rappel existe, le dernier remplace le précédent.
 			 * @param user Valeur transmise au rappel.
 			 */
@@ -121,7 +132,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn SystemRelaunchActive
-			 * @brief Dit si le réglage « Redémarrer les applications » est activé pour cette personne (lecture seule du registre, jamais modifié).
+			 * @brief Dit si le réglage « Redémarrer les applications » est activé pour cette personne (lecture seule du
+			 * registre, jamais modifié).
 			 * @param known Mis à false quand le système ne sait pas le dire ; peut être nullptr.
 			 * @return true si la relance est active ; false sous les autres systèmes.
 			 */
@@ -141,7 +153,10 @@ namespace nkentseu {
 			 * @param real true si la fin de session aura bien lieu.
 			 * @note Réservée aux dorsaux de plateforme, jamais aux applications.
 			 */
-			static void NotifyEnd(bool real); // pas : le rappel de l application peut tout faire, et tirerait std::terminate (libstdc++)
+			static void NotifyEnd(
+				bool real); // pas : le rappel de l application peut tout faire, et tirerait std::terminate (libstdc++)
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKSESSION_H__

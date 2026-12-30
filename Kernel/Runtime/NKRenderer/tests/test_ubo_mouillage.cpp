@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_ubo_mouillage.cpp — LA SONDE DU BLOC UNIFORME PARTAGÉ, et le témoin de la
 // formule de mouillage (2026-09-07, nuit).
@@ -305,8 +307,8 @@ namespace {
 					--a;
 				if (b > a) {
 					NkString word = body.SubStr(a, b - a);
-					if (word != "mat4" && word != "vec4" && word != "float" && word != "float4" &&
-						word != "float4x4" && word != "NkMat4f" && word != "NkVec4f" && word != "float32") {
+					if (word != "mat4" && word != "vec4" && word != "float" && word != "float4" && word != "float4x4" &&
+						word != "NkMat4f" && word != "NkVec4f" && word != "float32") {
 						if (!out.Empty())
 							out += " ";
 						out += word;
@@ -351,13 +353,15 @@ namespace {
 	// ── (u5)(u6) les générateurs ────────────────────────────────────────────
 	void GeneratorControl(const NkString &srcVert, const NkString &srcFrag) {
 		NkSLCompiler c;
+
 		struct Target {
 				NkSLTarget t;
 				const char *name;
 		};
+
 		const Target targets[5] = {
 			{NkSLTarget::NK_SLTarget_GLSL, "GLSL-OpenGL"},	  {NkSLTarget::NK_SLTarget_GLSL_Vulkan, "GLSL-Vulkan"},
-			{NkSLTarget::NK_SLTarget_HLSL_DX11, "HLSL-DX11"},  {NkSLTarget::NK_SLTarget_HLSL_DX12, "HLSL-DX12"},
+			{NkSLTarget::NK_SLTarget_HLSL_DX11, "HLSL-DX11"}, {NkSLTarget::NK_SLTarget_HLSL_DX12, "HLSL-DX12"},
 			{NkSLTarget::NK_SLTarget_MSL, "MSL-Metal"},
 		};
 		// ⚠️ TOLERANCE DATEE, ET ELLE SE RESORBE TOUTE SEULE. Au 2026-09-07, le
@@ -417,13 +421,11 @@ namespace {
 				UCHECK(true, what);
 			}
 		}
-		std::fprintf(stderr,
-					 "     (u5) backends qui ne reemettent PAS le bloc : %u au total, dont %u hors MSL\n",
+		std::fprintf(stderr, "     (u5) backends qui ne reemettent PAS le bloc : %u au total, dont %u hors MSL\n",
 					 missing, missingOutsideMSL);
 		UCHECK(missingOutsideMSL == 0u,
 			   "(u5) AUCUN backend hors MSL ne perd le bloc uniforme (MSL : dette datee, cf. en-tete)");
-		UCHECK(missing <= 2u,
-			   "(u5b) et le manque MSL ne s'est pas ETENDU : au plus les deux etages Metal");
+		UCHECK(missing <= 2u, "(u5b) et le manque MSL ne s'est pas ETENDU : au plus les deux etages Metal");
 
 		// (u6) SPIR-V : le SEUL chemin qui traverse un vrai compilateur (glslang).
 		// Lu AU MOT MAGIQUE. `success` reste vrai sur un repli qui remet du texte
@@ -435,17 +437,16 @@ namespace {
 			NkSLCompileResult r = c.Compile(src, st, NkSLTarget::NK_SLTarget_SPIRV);
 			bool magique = false;
 			if (r.bytecode.Size() >= 4u) {
-				const uint32 m = (uint32)r.bytecode[0] | ((uint32)r.bytecode[1] << 8) |
-								 ((uint32)r.bytecode[2] << 16) | ((uint32)r.bytecode[3] << 24);
+				const uint32 m = (uint32)r.bytecode[0] | ((uint32)r.bytecode[1] << 8) | ((uint32)r.bytecode[2] << 16) |
+								 ((uint32)r.bytecode[3] << 24);
 				magique = (m == 0x07230203u);
 			}
 			char what[160];
 			std::snprintf(what, sizeof(what),
 						  "(u6) SPIR-V %-8s : mot magique 0x07230203 (glslang, PAS le drapeau success)",
 						  (e == 0u) ? "vertex" : "fragment");
-			std::fprintf(stderr, "     SPIR-V %s : %u octets, success=%d, magique=%s\n",
-						 (e == 0u) ? "VS" : "FS", (unsigned)r.bytecode.Size(), r.success ? 1 : 0,
-						 magique ? "oui" : "NON");
+			std::fprintf(stderr, "     SPIR-V %s : %u octets, success=%d, magique=%s\n", (e == 0u) ? "VS" : "FS",
+						 (unsigned)r.bytecode.Size(), r.success ? 1 : 0, magique ? "oui" : "NON");
 			UCHECK(magique, what);
 		}
 	}
@@ -510,9 +511,9 @@ namespace {
 					}
 				}
 			}
-			std::fprintf(stderr,
-						 "     (w2) 605 points (wet x porosite x pellicule) : ecart max albedo/rugosite %.3g, F0 %.3g\n",
-						 (double)worst, (double)worstF0);
+			std::fprintf(
+				stderr, "     (w2) 605 points (wet x porosite x pellicule) : ecart max albedo/rugosite %.3g, F0 %.3g\n",
+				(double)worst, (double)worstF0);
 			UCHECK(worst < 1e-6f && worstF0 < 1e-6f,
 				   "(w2) la forme REDUITE du nuanceur EGALE NkApplyWetness (Lagarde 3b) partout");
 		}
@@ -544,8 +545,7 @@ namespace {
 			if (!(a && b && d && e))
 				std::fprintf(stderr, "     (w3) manquant : albedo=%d rugosite=%d F0=%d n=%d\n", a ? 1 : 0, b ? 1 : 0,
 							 d ? 1 : 0, e ? 1 : 0);
-			UCHECK(a && b && d && e,
-				   "(w3) le fragment VIVANT ecrit EXACTEMENT la forme reduite prouvee par (w2)");
+			UCHECK(a && b && d && e, "(w3) le fragment VIVANT ecrit EXACTEMENT la forme reduite prouvee par (w2)");
 		}
 	}
 
@@ -571,15 +571,14 @@ int NkSondeUBOMouillage() {
 	// corriger du code juste : on le vérifie avant de juger quoi que ce soit.
 	{
 		const uint32 t = Std140Size(kRef);
-		std::fprintf(stderr, "     (u1) reference : %u membres, sequence '%s', %u octets std140\n",
-					 (unsigned)15, kRef, t);
+		std::fprintf(stderr, "     (u1) reference : %u membres, sequence '%s', %u octets std140\n", (unsigned)15, kRef,
+					 t);
 		UCHECK(t == kRefSize, "(u1) la reference std140 fait bien 240 octets");
 	}
 
-	const NkString cpp = WithoutComments(
-		Read("Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Render3D/NkRender3D.cpp"));
-	const NkString rawCpp =
-		Read("Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Render3D/NkRender3D.cpp");
+	const NkString cpp =
+		WithoutComments(Read("Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Render3D/NkRender3D.cpp"));
+	const NkString rawCpp = Read("Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Render3D/NkRender3D.cpp");
 	if (cpp.Empty()) {
 		std::fprintf(stderr, "  [ROUGE] (u2) NkRender3D.cpp illisible depuis la racine trouvee.\n");
 		return 1;
@@ -600,8 +599,7 @@ int NkSondeUBOMouillage() {
 				std::fprintf(stderr, "     ObjBlock #%u : sequence '%s'\n", i, SequenceTypes(body).CStr());
 		}
 		std::fprintf(stderr, "     (u2) copies locales ObjBlock : %u trouvees, %u conformes\n", copies, bonnes);
-		UCHECK(copies > 0u && copies == bonnes,
-			   "(u2) TOUTES les copies locales ObjBlock portent la meme disposition");
+		UCHECK(copies > 0u && copies == bonnes, "(u2) TOUTES les copies locales ObjBlock portent la meme disposition");
 
 		// La garde de taille : chaque copie doit en avoir une, et à 240. C'est
 		// elle qui transforme une copie oubliee -- ici ou a une fusion -- en
@@ -616,8 +614,7 @@ int NkSondeUBOMouillage() {
 			pos = (uint32)f + 8u;
 		}
 		std::fprintf(stderr, "     (u2) gardes de taille a 240 : %u pour %u copies\n", guards, copies);
-		UCHECK(guards == copies,
-			   "(u2b) chaque copie porte SA garde de taille : une copie oubliee ne compilera pas");
+		UCHECK(guards == copies, "(u2b) chaque copie porte SA garde de taille : une copie oubliee ne compilera pas");
 	}
 
 	// (u3)(u4) LES DEUX NUANCEURS VIVANTS.
@@ -630,8 +627,10 @@ int NkSondeUBOMouillage() {
 	NkString namesV, namesF;
 	const NkString vertWithoutComments = WithoutComments(rawVert);
 	const NkString fragWithoutComments = WithoutComments(rawFrag);
-	VerifieSite(vertWithoutComments, "ObjectUBO", 0, "(u3) NkSL pbr.vert.nksl (VIVANT) : meme disposition", true, &namesV);
-	VerifieSite(fragWithoutComments, "ObjectUBO", 0, "(u3) NkSL pbr.frag.nksl (VIVANT) : meme disposition", true, &namesF);
+	VerifieSite(vertWithoutComments, "ObjectUBO", 0, "(u3) NkSL pbr.vert.nksl (VIVANT) : meme disposition", true,
+				&namesV);
+	VerifieSite(fragWithoutComments, "ObjectUBO", 0, "(u3) NkSL pbr.frag.nksl (VIVANT) : meme disposition", true,
+				&namesF);
 	if (namesV != namesF)
 		std::fprintf(stderr, "     (u4) vertex : %s\n     (u4) fragment: %s\n", namesV.CStr(), namesF.CStr());
 	UCHECK(!namesV.Empty() && namesV == namesF,
@@ -666,12 +665,9 @@ int NkSondeUBOMouillage() {
 			{"Resources/NKRenderer/Shaders/PBR/VK/pbr.vert.vk.glsl", "ObjectUBO", "repli VK vertex"},
 			{"Resources/NKRenderer/Shaders/PBR/VK/pbr.frag.vk.glsl", "ObjectUBO", "repli VK fragment"},
 			{"Resources/NKRenderer/Shaders/PBR/GL/pbr.frag.gl.glsl", "ObjectUBO", "copie GL (jamais chargee)"},
-			{"Resources/NKRenderer/Shaders/PBR/DX11/pbr.frag.dx11.hlsl", "ObjectUBO",
-			 "copie DX11 (jamais chargee)"},
-			{"Resources/NKRenderer/Shaders/PBR/DX12/pbr.frag.dx12.hlsl", "ObjectUBO",
-			 "copie DX12 (jamais chargee)"},
-			{"Resources/NKRenderer/Shaders/PBR/MSL/pbr.frag.metal.msl", "ObjectUBO",
-			 "copie MSL (jamais chargee)"},
+			{"Resources/NKRenderer/Shaders/PBR/DX11/pbr.frag.dx11.hlsl", "ObjectUBO", "copie DX11 (jamais chargee)"},
+			{"Resources/NKRenderer/Shaders/PBR/DX12/pbr.frag.dx12.hlsl", "ObjectUBO", "copie DX12 (jamais chargee)"},
+			{"Resources/NKRenderer/Shaders/PBR/MSL/pbr.frag.metal.msl", "ObjectUBO", "copie MSL (jamais chargee)"},
 			{"Kernel/Runtime/NKRenderer/src/NKRenderer/Shaders/PBR/NkSL/pbr.nksl", "ObjectUBO",
 			 "copie source du 05/05 (jamais chargee)"},
 		};

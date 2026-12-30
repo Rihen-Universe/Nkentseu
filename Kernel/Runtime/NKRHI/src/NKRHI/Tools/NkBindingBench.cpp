@@ -1,6 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
-// NkBindingBench.cpp — (02/12/2026, trr23) le banc des liaisons orphelines (voir l'en-tete). Aucune fenetre : les
+// NkBindingBench.cpp — (02/12/2026) le banc des liaisons orphelines (voir l'en-tete). Aucune fenetre : les
 // dispositifs sont crees sans surface ; la seule suite de commandes soumise ouvre une passe de 64 x 64 et lie un jeu.
 // =============================================================================
 #include "NKRHI/Tools/NkBindingBench.h"
@@ -70,12 +72,13 @@ namespace nkentseu {
 		// Ce que le dorsal dit du jeu et du framebuffer, PAR LA MEME FONCTION que celle que ses liaisons appellent :
 		// vrai = sain (rien de detruit n'y est lie). deadTex, deadUbo : les identifiants d'avant la destruction (DX12).
 		// oldView : le pointeur de la vue DX11 d'avant (compare, jamais dereference).
-		bool SetIsHealthy(NkIDevice *dev, NkGraphicsApi api, const NkBindingBenchObjects &o, uint64 deadTex, uint64 deadUbo,
-					 uintptr oldView) {
+		bool SetIsHealthy(NkIDevice *dev, NkGraphicsApi api, const NkBindingBenchObjects &o, uint64 deadTex,
+						  uint64 deadUbo, uintptr oldView) {
 #ifdef NK_RHI_DX11_ENABLED
 			if (api == NkGraphicsApi::NK_GraphicsApi_DX11) {
 				auto *d = static_cast<NkDirectX11Device *>(dev);
-				const NkDX11DescSet *js = d->GetDescSet(o.set.id); // verifie le jeu (la meme porte que BindDescriptorSet)
+				const NkDX11DescSet *js =
+					d->GetDescSet(o.set.id); // verifie le jeu (la meme porte que BindDescriptorSet)
 				if (!js)
 					return false;
 				for (uint32 i = 0; i < js->count; ++i) {
@@ -189,8 +192,8 @@ namespace nkentseu {
 			const NkGraphicsApi api = apis[a];
 			const char *name = ApiName(api);
 			auto verdict = [&](bool ok, const char *what, float64 mesure, float64 expected) {
-				NkPrintfOutput("[erreurs-banc] %-6s %-62s mesure %.6g attendu %.6g : %s\n", name, what, mesure, expected,
-							   ok ? "VERT" : "ROUGE");
+				NkPrintfOutput("[erreurs-banc] %-6s %-62s mesure %.6g attendu %.6g : %s\n", name, what, mesure,
+							   expected, ok ? "VERT" : "ROUGE");
 				if (!ok)
 					++failures;
 			};
@@ -212,7 +215,7 @@ namespace nkentseu {
 						   (unsigned)caps.maxComputeWorkGroupCountX, (unsigned)caps.maxComputeWorkGroupCountY,
 						   (unsigned)caps.maxComputeWorkGroupCountZ);
 			const bool limits = caps.maxComputeWorkGroupCountX >= 65535 && caps.maxComputeWorkGroupCountY >= 65535 &&
-								 caps.maxComputeWorkGroupCountZ >= 65535;
+								caps.maxComputeWorkGroupCountZ >= 65535;
 			verdict(limits, "maxComputeWorkGroupCount >= 65535 par axe", (float64)caps.maxComputeWorkGroupCountX,
 					65535.0);
 			// (2) neuf, puis une vraie soumission vide : aucune erreur
@@ -230,7 +233,7 @@ namespace nkentseu {
 					"soumission vide reelle : aucune erreur (pas de fausse alarme)",
 					(float64)(uint32)dev->GetDeviceError(), 0.0);
 #ifdef NK_BENCH_BINDINGS_VK
-			// (02/12/2026, trr24) LES ENVOIS INTERNES de Vulkan : chacun passe son retour par CheckResult (le releve
+			// (02/12/2026) LES ENVOIS INTERNES de Vulkan : chacun passe son retour par CheckResult (le releve
 			// NK_RHI_RETOURS_LUS=1, pose par bancs23.sh pour ce banc ; sans lui, ces lignes ne sont pas ecrites). Une
 			// ecriture de tampon de sommets (EndOneShot), une barriere attendue (WaitFence, IsFenceSignaled), WaitIdle.
 			if (api == NkGraphicsApi::NK_GraphicsApi_Vulkan && NkRhiReadbackLogging()) {
@@ -250,9 +253,9 @@ namespace nkentseu {
 					dev->DestroyBuffer(buffer);
 				verdict(written && expectedValue && signaled, "envois internes faits (tampon, barriere)",
 						(written && expectedValue && signaled) ? 1.0 : 0.0, 1.0);
-				const char *const calls[6] = {"vkQueueSubmit (Submit)",		"vkQueueSubmit (EndOneShot)",
-											   "vkQueueWaitIdle (EndOneShot)",	"vkWaitForFences (WaitFence)",
-											   "vkGetFenceStatus (IsFenceSignaled)", "vkDeviceWaitIdle (WaitIdle)"};
+				const char *const calls[6] = {
+					"vkQueueSubmit (Submit)",	   "vkQueueSubmit (EndOneShot)",		 "vkQueueWaitIdle (EndOneShot)",
+					"vkWaitForFences (WaitFence)", "vkGetFenceStatus (IsFenceSignaled)", "vkDeviceWaitIdle (WaitIdle)"};
 				char what[96];
 				for (uint32 k = 0; k < 6u; ++k) {
 					// « retour lu : <appel> », sans la bibliotheque du C
@@ -274,14 +277,16 @@ namespace nkentseu {
 			bool simulated = false;
 #ifdef NK_RHI_DX11_ENABLED
 			if (api == NkGraphicsApi::NK_GraphicsApi_DX11) {
-				static_cast<NkDirectX11Device *>(dev)->BenchSimulateReadback("Present (banc)", DXGI_ERROR_DEVICE_REMOVED);
+				static_cast<NkDirectX11Device *>(dev)->BenchSimulateReadback("Present (banc)",
+																			 DXGI_ERROR_DEVICE_REMOVED);
 				static_cast<NkDirectX11Device *>(dev)->BenchSimulateReadback("second (banc)", E_OUTOFMEMORY);
 				simulated = true;
 			}
 #endif
 #ifdef NK_RHI_DX12_ENABLED
 			if (api == NkGraphicsApi::NK_GraphicsApi_DX12) {
-				static_cast<NkDirectX12Device *>(dev)->BenchSimulateReadback("Present (banc)", DXGI_ERROR_DEVICE_REMOVED);
+				static_cast<NkDirectX12Device *>(dev)->BenchSimulateReadback("Present (banc)",
+																			 DXGI_ERROR_DEVICE_REMOVED);
 				static_cast<NkDirectX12Device *>(dev)->BenchSimulateReadback("second (banc)", E_OUTOFMEMORY);
 				simulated = true;
 			}
@@ -289,7 +294,8 @@ namespace nkentseu {
 #ifdef NK_BENCH_BINDINGS_VK
 			if (api == NkGraphicsApi::NK_GraphicsApi_Vulkan) {
 				static_cast<NkVulkanDevice *>(dev)->BenchSimulateReadback("vkQueueSubmit (banc)", VK_ERROR_DEVICE_LOST);
-				static_cast<NkVulkanDevice *>(dev)->BenchSimulateReadback("second (banc)", VK_ERROR_OUT_OF_DEVICE_MEMORY);
+				static_cast<NkVulkanDevice *>(dev)->BenchSimulateReadback("second (banc)",
+																		  VK_ERROR_OUT_OF_DEVICE_MEMORY);
 				simulated = true;
 			}
 #endif
@@ -303,8 +309,8 @@ namespace nkentseu {
 				bool call = false;
 				for (const char *p = t; p && *p && !call; ++p)
 					call = p[0] == '(' && p[1] == 'b' && p[2] == 'a' && p[3] == 'n' && p[4] == 'c';
-				verdict(t && t[0] == 'p' && call, "le texte nomme l'erreur et l'appel", (t && t[0] == 'p' && call) ? 1.0 : 0.0,
-						1.0);
+				verdict(t && t[0] == 'p' && call, "le texte nomme l'erreur et l'appel",
+						(t && t[0] == 'p' && call) ? 1.0 : 0.0, 1.0);
 			}
 			dev->WaitIdle();
 			NkDeviceFactory::Destroy(dev);
@@ -324,8 +330,8 @@ namespace nkentseu {
 			const NkGraphicsApi api = apis[a];
 			const char *name = ApiName(api);
 			auto verdict = [&](bool ok, const char *what, float64 mesure, float64 expected) {
-				NkPrintfOutput("[liaisons-banc] %-6s %-62s mesure %.6g attendu %.6g : %s\n", name, what, mesure, expected,
-							   ok ? "VERT" : "ROUGE");
+				NkPrintfOutput("[liaisons-banc] %-6s %-62s mesure %.6g attendu %.6g : %s\n", name, what, mesure,
+							   expected, ok ? "VERT" : "ROUGE");
 				if (!ok)
 					++failures;
 			};
@@ -350,7 +356,8 @@ namespace nkentseu {
 			o.ubo = dev->CreateBuffer(NkBufferDesc::Uniform(256));
 			o.ech = dev->CreateSampler(NkSamplerDesc{});
 			NkDescriptorSetLayoutDesc ld;
-			ld.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer).Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler);
+			ld.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer)
+				.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler);
 			o.disposition = dev->CreateDescriptorSetLayout(ld);
 			o.set = dev->AllocateDescriptorSet(o.disposition);
 			NkDescriptorWrite ecr[2];
@@ -371,8 +378,9 @@ namespace nkentseu {
 			fd.height = 64;
 			o.fb = dev->CreateFramebuffer(fd);
 			const bool objects = o.tex.IsValid() && o.target.IsValid() && o.ubo.IsValid() && o.ech.IsValid() &&
-								o.disposition.IsValid() && o.set.IsValid() && o.fb.IsValid();
-			verdict(objects, "objets crees (texture, cible, tampon, echantillonneur, jeu, fb)", objects ? 1.0 : 0.0, 1.0);
+								 o.disposition.IsValid() && o.set.IsValid() && o.fb.IsValid();
+			verdict(objects, "objets crees (texture, cible, tampon, echantillonneur, jeu, fb)", objects ? 1.0 : 0.0,
+					1.0);
 
 			if (objects) {
 				// 1. Le temoin : tout vivant. Vulkan ne lie pas le jeu ici (aucun pipeline : la liaison d'un jeu sain
@@ -380,7 +388,8 @@ namespace nkentseu {
 				const uint64 start = Orphans(dev, api);
 				const bool controlSet = SetIsHealthy(dev, api, o, 0, 0, 0);
 				const bool fbT = FramebufferSain(dev, api, o);
-				verdict(controlSet && fbT, "temoin, tout vivant : jeu et framebuffer sains", (controlSet && fbT) ? 1.0 : 0.0, 1.0);
+				verdict(controlSet && fbT, "temoin, tout vivant : jeu et framebuffer sains",
+						(controlSet && fbT) ? 1.0 : 0.0, 1.0);
 				const bool passeT = Passe(dev, o, api == NkGraphicsApi::NK_GraphicsApi_DX11);
 				verdict(passeT, "temoin : la passe s'ouvre", passeT ? 1.0 : 0.0, 1.0);
 				verdict(Orphans(dev, api) == start, "temoin : aucune liaison orpheline comptee",
@@ -403,19 +412,21 @@ namespace nkentseu {
 				dev->DestroyTexture(o.target);
 
 				// 3. Le dorsal doit le voir AVANT toute liaison.
-				//    DX11 et DX12 : « sain » = la liaison est nettoyee (vue retiree, descripteur nul) ; Vulkan : « sain » =
-				//    le jeu serait lie, donc il doit etre REFUSE.
+				//    DX11 et DX12 : « sain » = la liaison est nettoyee (vue retiree, descripteur nul) ; Vulkan : « sain
+				//    » = le jeu serait lie, donc il doit etre REFUSE.
 				const bool seenSet = (api == NkGraphicsApi::NK_GraphicsApi_Vulkan)
-									   ? !SetIsHealthy(dev, api, o, deadTex, deadUbo, 0)
-									   : SetIsHealthy(dev, api, o, deadTex, deadUbo, oldView);
+										 ? !SetIsHealthy(dev, api, o, deadTex, deadUbo, 0)
+										 : SetIsHealthy(dev, api, o, deadTex, deadUbo, oldView);
 				const bool fbVu = !FramebufferSain(dev, api, o);
-				verdict(seenSet, "detruits encore lies : le jeu ne relit plus l'ancienne vue", seenSet ? 1.0 : 0.0, 1.0);
+				verdict(seenSet, "detruits encore lies : le jeu ne relit plus l'ancienne vue", seenSet ? 1.0 : 0.0,
+						1.0);
 				verdict(fbVu, "detruits encore lies : le framebuffer ne relit plus la cible", fbVu ? 1.0 : 0.0, 1.0);
 				const uint64 after = Orphans(dev, api) - start;
 				verdict(after >= 2, "les liaisons orphelines sont comptees (jeu et framebuffer)", (float64)after, 2.0);
 
 				// 4. Seulement si le dorsal l'a vu : la vraie suite de commandes. DX11 ouvre la passe sans la cible
-				//    (vue retiree) et lie le jeu sans la texture ; DX12 et Vulkan refusent la passe, Vulkan refuse le jeu.
+				//    (vue retiree) et lie le jeu sans la texture ; DX12 et Vulkan refusent la passe, Vulkan refuse le
+				//    jeu.
 				if (seenSet && fbVu) {
 					const bool passeA = Passe(dev, o, api != NkGraphicsApi::NK_GraphicsApi_DX12);
 					const bool expected = (api == NkGraphicsApi::NK_GraphicsApi_DX11);
@@ -423,9 +434,10 @@ namespace nkentseu {
 							passeA ? 1.0 : 0.0, expected ? 1.0 : 0.0);
 					verdict(true, "apres : la suite de commandes soumise et attendue sans plantage", 1.0, 1.0);
 				} else {
-					NkPrintfOutput("[liaisons-banc] %-6s verification ABSENTE : ARRET avant toute liaison (jamais de lecture "
-								   "d'une vue liberee)\n",
-								   name);
+					NkPrintfOutput(
+						"[liaisons-banc] %-6s verification ABSENTE : ARRET avant toute liaison (jamais de lecture "
+						"d'une vue liberee)\n",
+						name);
 				}
 			}
 
@@ -450,7 +462,7 @@ namespace nkentseu {
 		return failures;
 	}
 
-	// (02/12/2026, trr25) le banc de l'effacement des tampons : voir NkBindingBench.h
+	// (02/12/2026) le banc de l'effacement des tampons : voir NkBindingBench.h
 	int32 NkRhiClearBench() {
 		int32 failures = 0;
 		NkPrintfOutput("[effacement-banc] contre-epreuve NK_RHI_EFFACEMENT_MUTATION : %s\n",
@@ -460,12 +472,12 @@ namespace nkentseu {
 		for (uint32 a = 0; a < 3; ++a) {
 			const NkGraphicsApi api = apis[a];
 			const char *name = ApiName(api);
-			// (trr26) DX11 compte aussi : il a sa surcharge (ClearUnorderedAccessViewUint). Avant (trr25) : rapporte seulement.
-			// const bool compte = api != NkGraphicsApi::NK_GraphicsApi_DX11;
+			// DX11 compte aussi : il a sa surcharge (ClearUnorderedAccessViewUint). Avant : rapporte
+			// seulement. const bool compte = api != NkGraphicsApi::NK_GraphicsApi_DX11;
 			const bool count = true;
 			auto verdict = [&](bool ok, const char *what, float64 mesure, float64 expected) {
-				NkPrintfOutput("[effacement-banc] %-6s %-58s mesure %.6g attendu %.6g : %s\n", name, what, mesure, expected,
-							   ok ? "VERT" : (count ? "ROUGE" : "NON PRIS EN CHARGE (rapporte)"));
+				NkPrintfOutput("[effacement-banc] %-6s %-58s mesure %.6g attendu %.6g : %s\n", name, what, mesure,
+							   expected, ok ? "VERT" : (count ? "ROUGE" : "NON PRIS EN CHARGE (rapporte)"));
 				if (!ok && count)
 					++failures;
 			};
@@ -486,8 +498,8 @@ namespace nkentseu {
 			for (uint32 i = 0; i < n; ++i)
 				pattern[i] = 0xDEADBEEFu;
 			NkBufferHandle buffer = dev->CreateBuffer(NkBufferDesc::Storage(n * 4u));
-			// une passe : ecrire le motif, enregistrer l'effacement, soumettre, attendre, relire (ReadBuffer : la copie par
-			// un tampon de relecture est celle du dorsal ; une relecture DX12 ne peut pas avoir de vue UAV)
+			// une passe : ecrire le motif, enregistrer l'effacement, soumettre, attendre, relire (ReadBuffer : la copie
+			// par un tampon de relecture est celle du dorsal ; une relecture DX12 ne peut pas avoir de vue UAV)
 			auto passe = [&](uint32 value, uint64 off, uint64 size) -> bool {
 				for (uint32 i = 0; i < n; ++i)
 					readBack[i] = 0x0BADF00Du;
@@ -518,7 +530,8 @@ namespace nkentseu {
 				uint32 correct = 0;
 				for (uint32 i = 0; i < n; ++i)
 					correct += readBack[i] == ((i >= 4u && i < 12u) ? 0x12345678u : 0xDEADBEEFu) ? 1u : 0u;
-				verdict(p2 && correct == n, "plage [16, 48) a 0x12345678, le reste intact", (float64)correct, (float64)n);
+				verdict(p2 && correct == n, "plage [16, 48) a 0x12345678, le reste intact", (float64)correct,
+						(float64)n);
 				// (3) un refus (offset non multiple de 4) : rien ne change
 				const bool p3 = passe(0u, 2u, 8u);
 				uint32 intact = 0;
@@ -526,8 +539,8 @@ namespace nkentseu {
 					intact += readBack[i] == 0xDEADBEEFu ? 1u : 0u;
 				verdict(p3 && intact == n, "offset 2 (refuse) : le tampon intact", (float64)intact, (float64)n);
 				// (4) aucune erreur du peripherique apres tout cela
-				verdict(dev->GetDeviceError() == NkIDevice::NkDeviceError::NK_DeviceError_None, "aucune erreur du peripherique",
-						(float64)(uint32)dev->GetDeviceError(), 0.0);
+				verdict(dev->GetDeviceError() == NkIDevice::NkDeviceError::NK_DeviceError_None,
+						"aucune erreur du peripherique", (float64)(uint32)dev->GetDeviceError(), 0.0);
 			}
 			if (buffer.IsValid())
 				dev->DestroyBuffer(buffer);

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -13,6 +16,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKMP4H264WRITER_H__
+#define __NKENTSEU_NKMEDIA_NKMP4H264WRITER_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -38,8 +44,8 @@ namespace nkentseu {
 				 * @param height Hauteur des images, en pixels (strictement positive).
 				 * @param fpsNum Numérateur de la cadence (images par seconde = fpsNum / fpsDen), strictement positif.
 				 * @param fpsDen Dénominateur de la cadence, strictement positif.
-				 * @return Faux si une dimension ou un terme de la cadence n'est pas strictement positif, ou si le fichier ne
-				 *         s'ouvre pas ; vrai sinon.
+				 * @return Faux si une dimension ou un terme de la cadence n'est pas strictement positif, ou si le
+				 * fichier ne s'ouvre pas ; vrai sinon.
 				 */
 				bool Open(const char *path, int32 width, int32 height, int32 fpsNum, int32 fpsDen);
 
@@ -61,7 +67,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn WriteSample
-				 * @brief Écrit un échantillon vidéo : des NAL VCL préfixées chacune par sa longueur (4 octets, gros-boutiste).
+				 * @brief Écrit un échantillon vidéo : des NAL VCL préfixées chacune par sa longueur (4 octets,
+				 * gros-boutiste).
 				 * @param data Les octets de l'échantillon ; l'appelant garde la mémoire.
 				 * @param size Nombre d'octets de data.
 				 * @param sync Vrai pour une image-clé (IDR) : elle est listée dans stss.
@@ -75,14 +82,17 @@ namespace nkentseu {
 				 * @param sampleRate Fréquence d'échantillonnage, en hertz (strictement positive).
 				 * @param channels Nombre de canaux entrelacés (strictement positif).
 				 * @param lang3 Code de langue ISO 639-2 (« fre », « eng », « spa »...) ; nullptr donne « und ».
-				 * @return L'indice de la nouvelle piste audio, ou -1 si sampleRate ou channels n'est pas strictement positif.
-				 * @note Plusieurs pistes audio forment un choix de langue (même alternate_group). Leur nombre n'a pas de borne.
+				 * @return L'indice de la nouvelle piste audio, ou -1 si sampleRate ou channels n'est pas strictement
+				 * positif.
+				 * @note Plusieurs pistes audio forment un choix de langue (même alternate_group). Leur nombre n'a pas
+				 * de borne.
 				 */
 				int32 AddAudioTrack(int32 sampleRate, int32 channels, const char *lang3);
 
 				/**
 				 * @fn AppendAudioPcm
-				 * @brief Ajoute des trames PCM entrelacées à une piste audio ; elles sont gardées en mémoire jusqu'à Close.
+				 * @brief Ajoute des trames PCM entrelacées à une piste audio ; elles sont gardées en mémoire jusqu'à
+				 * Close.
 				 * @param trackIdx Indice rendu par AddAudioTrack ; un indice hors bornes est ignoré.
 				 * @param interleaved Les échantillons, canaux entrelacés ; copiés.
 				 * @param frames Nombre de trames (une trame = un échantillon par canal).
@@ -109,9 +119,10 @@ namespace nkentseu {
 
 				/**
 				 * @fn Close
-				 * @brief Écrit l'audio et les sous-titres gardés en mémoire, puis moov et ses tables, et ferme le fichier.
-				 * @return Faux si le fichier n'était pas ouvert, ou si le SPS (au moins 4 octets) ou le PPS manque ; vrai
-				 *         sinon.
+				 * @brief Écrit l'audio et les sous-titres gardés en mémoire, puis moov et ses tables, et ferme le
+				 * fichier.
+				 * @return Faux si le fichier n'était pas ouvert, ou si le SPS (au moins 4 octets) ou le PPS manque ;
+				 * vrai sinon.
 				 */
 				bool Close();
 
@@ -151,6 +162,7 @@ namespace nkentseu {
 						NkVector<uint8> pcm;
 						uint32 offset = 0, frames = 0; // remplis à Close()
 				};
+
 				// Piste sous-titres 'tx3g' : échantillons texte (avec trous vides) construits à la volée.
 				struct SubTrk {
 						uint16 lang = 0x55C4;
@@ -176,3 +188,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKMP4H264WRITER_H__

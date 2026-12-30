@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSCULPTTYPES_H__
+#define __NKENTSEU_NKRENDERER_NKSCULPTTYPES_H__
 /**
  * @file NkSculptTypes.h
  * @brief Les types de base du sculpt en espace écran : un tampon d'image pixol modifié par des calculs GPU
@@ -67,11 +72,12 @@ namespace nkentseu {
 		// NK_UNORDERED_ACCESS (storage images) pour etre ecrites par compute.
 		// ─────────────────────────────────────────────────────────────────────
 		struct NkPixolFormat {
-				NkGPUFormat depth = NkGPUFormat::NK_GPUFormat_R32_Float;		///< Z lineaire par pixol.
-				NkGPUFormat normal = NkGPUFormat::NK_GPUFormat_RGBA16_Float;	///< Normale reconstruite (xyz) + courbure (w).
+				NkGPUFormat depth = NkGPUFormat::NK_GPUFormat_R32_Float; ///< Z lineaire par pixol.
+				NkGPUFormat normal =
+					NkGPUFormat::NK_GPUFormat_RGBA16_Float; ///< Normale reconstruite (xyz) + courbure (w).
 				NkGPUFormat material = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm; ///< id materiau / roughness / metallic.
-				NkGPUFormat color = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;	///< Albedo peint (mode NK_PAINT).
-				NkGPUFormat mask = NkGPUFormat::NK_GPUFormat_R8_Unorm;		///< Masque protecteur [0..1].
+				NkGPUFormat color = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;	  ///< Albedo peint (mode NK_PAINT).
+				NkGPUFormat mask = NkGPUFormat::NK_GPUFormat_R8_Unorm;		  ///< Masque protecteur [0..1].
 		};
 
 		// Config a la creation du sous-systeme.
@@ -112,3 +118,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKSCULPTTYPES_H__

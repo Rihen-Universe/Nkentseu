@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkGains.cpp
 // Port fidèle de libopus (tables_gain.c, decode_indices.c, gain_quant.c).
@@ -18,7 +20,7 @@ namespace nkentseu {
 		};
 		static const uint8 kDeltaGainICDF[41] = {
 			250, 245, 234, 203, 71, 50, 42, 38, 35, 33, 31, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20,
-			19,  18,  17,  16,  15, 14, 13, 12, 11, 10, 9,  8,  7,  6,  5,  4,  3,  2,  1,  0,
+			19,	 18,  17,  16,	15, 14, 13, 12, 11, 10, 9,	8,	7,	6,	5,	4,	3,	2,	1,	0,
 		};
 		static const uint8 kUniform8ICDF[8] = {224, 192, 160, 128, 96, 64, 32, 0};
 

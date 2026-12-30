@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -15,6 +18,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKMEDIA_NKH264BITREADER_H__
+#define __NKENTSEU_NKMEDIA_NKH264BITREADER_H__
+
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {
@@ -31,6 +37,7 @@ namespace nkentseu {
 				usize pos = 0; // position courante en bits
 
 				NkH264BitReader() = default;
+
 				NkH264BitReader(const uint8 *d, usize nbytes) : data(d), sizeBits(nbytes * 8), pos(0) {
 				}
 
@@ -42,6 +49,7 @@ namespace nkentseu {
 				bool Eof() const {
 					return pos >= sizeBits;
 				}
+
 				/**
 				 * @fn BitsLeft
 				 * @brief Le nombre de bits qui restent à lire.
@@ -50,6 +58,7 @@ namespace nkentseu {
 				usize BitsLeft() const {
 					return (pos < sizeBits) ? (sizeBits - pos) : 0;
 				}
+
 				// §7.2 more_rbsp_data() : reste-t-il des donnees AVANT le rbsp_stop_one_bit ?
 				// Vrai s'il existe un bit a 1 quelque part apres la position courante (le dernier 1
 				// du RBSP est le stop bit ; tout ce qui precede est de la vraie donnee).
@@ -84,6 +93,7 @@ namespace nkentseu {
 					++pos;
 					return b;
 				}
+
 				/**
 				 * @fn U
 				 * @brief Lit n bits, poids fort d'abord.
@@ -96,6 +106,7 @@ namespace nkentseu {
 						v = (v << 1) | U1();
 					return v;
 				}
+
 				// Lit sans consommer (jusqu'à 24 bits) — pour matcher les VLC.
 				/**
 				 * @fn Peek
@@ -113,6 +124,7 @@ namespace nkentseu {
 					}
 					return v;
 				}
+
 				/**
 				 * @fn Skip
 				 * @brief Avance de n bits, sans borne.
@@ -139,6 +151,7 @@ namespace nkentseu {
 						v = (v << 1) | U1();
 					return ((1u << z) - 1u) + v;
 				}
+
 				// Exp-Golomb signé se(v).
 				/**
 				 * @fn SE
@@ -153,3 +166,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKH264BITREADER_H__

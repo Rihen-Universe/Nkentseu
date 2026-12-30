@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKDIALOGS_H__
+#define __NKENTSEU_NKWINDOW_NKDIALOGS_H__
 
 // =============================================================================
 // NkDialogs.h
@@ -47,7 +52,8 @@ namespace nkentseu {
 
 	/**
 	 * @class NkDialogs
-	 * @brief Interface statique des boîtes de dialogue natives (ouvrir, enregistrer, dossier, message, couleur), synchrones ou à rappel.
+	 * @brief Interface statique des boîtes de dialogue natives (ouvrir, enregistrer, dossier, message, couleur),
+	 * synchrones ou à rappel.
 	 * @note Une fenêtre cachée n'ouvre aucune boîte du système : voir Blocked.
 	 * @ingroup NKWindow
 	 */
@@ -115,7 +121,8 @@ namespace nkentseu {
 			 * @fn Blocked
 			 * @brief Dit si les boîtes du système sont refusées.
 			 * @return true si NK_FENETRE_CACHEE est posée (ni vide ni « 0 »), ou après SetBlocked(true).
-			 * @note Bloquée, chaque fonction écrit sur la sortie standard ce qu'elle aurait montré et rend « non confirmé ».
+			 * @note Bloquée, chaque fonction écrit sur la sortie standard ce qu'elle aurait montré et rend « non
+			 * confirmé ».
 			 */
 			static bool Blocked();
 			/**
@@ -143,7 +150,8 @@ namespace nkentseu {
 			 * @typedef Callback
 			 * @brief Rappel d'un dialogue asynchrone, invoqué sur le thread principal.
 			 * @param result Résultat du dialogue.
-			 * @note Les variantes asynchrones sont requises sur mobile (iOS présente ses sélecteurs de façon asynchrone) ; sur bureau, elles enveloppent la version synchrone (rappel immédiat).
+			 * @note Les variantes asynchrones sont requises sur mobile (iOS présente ses sélecteurs de façon
+			 * asynchrone) ; sur bureau, elles enveloppent la version synchrone (rappel immédiat).
 			 */
 			using Callback = NkFunction<void(const NkDialogResult &)>;
 
@@ -175,3 +183,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKDIALOGS_H__

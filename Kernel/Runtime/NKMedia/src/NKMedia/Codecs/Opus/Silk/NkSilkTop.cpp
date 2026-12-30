@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkTop.cpp
 // Port fidèle de libopus (dec_API.c silk_Decode — chemin mono, sans FEC).
@@ -147,8 +149,8 @@ namespace nkentseu {
 				// (outBuf, sLPC, lagPrev, LastGainIndex, prevSignalType, first_frame) —
 				// l'état entropique (ec_prev*) et prevNLSF ne sont PAS touchés (libopus).
 				if (onlyMid == 0 && prevDecodeOnlyMiddle == 1) {
-					for (int32 k = 0;
-						 k < NkSilkDecoderState::kMaxLtpMemLength + NkSilkDecoderState::kMaxFrameLength; ++k)
+					for (int32 k = 0; k < NkSilkDecoderState::kMaxLtpMemLength + NkSilkDecoderState::kMaxFrameLength;
+						 ++k)
 						decSide.core.outBuf[k] = 0;
 					for (int32 k = 0; k < NkSilkDecoderState::kMaxLpcOrder; ++k)
 						decSide.core.sLPC_Q14_buf[k] = 0;
@@ -166,10 +168,10 @@ namespace nkentseu {
 				dec.DecodeFrame(rd, &x1[2], VAD_flags[i], condCoding);
 				// Canal side (ou silence si mid-only).
 				if (!onlyMid) {
-					const int32 ccSide = (i == 0) ? NkSilkIndices::kCodeIndependently
-										 : (prevDecodeOnlyMiddle
-												? NkSilkIndices::kCodeIndependentlyNoLtpScaling
-												: NkSilkIndices::kCodeConditionally);
+					const int32 ccSide = (i == 0)
+											 ? NkSilkIndices::kCodeIndependently
+											 : (prevDecodeOnlyMiddle ? NkSilkIndices::kCodeIndependentlyNoLtpScaling
+																	 : NkSilkIndices::kCodeConditionally);
 					decSide.DecodeFrame(rd, &x2[2], VAD_side[i], ccSide);
 				} else {
 					for (int32 k = 0; k < flen; ++k)
@@ -202,8 +204,8 @@ namespace nkentseu {
 													  {255, 252, 226, 155, 61, 11, 2, 0}};
 				static const uint8 kU8[8] = {224, 192, 160, 128, 96, 64, 32, 0};
 				static const uint8 kDelta[41] = {250, 245, 234, 203, 71, 50, 42, 38, 35, 33, 31, 29, 28, 27,
-												 26,  25,  24,  23,  22, 21, 20, 19, 18, 17, 16, 15, 14, 13,
-												 12,  11,  10,  9,   8,  7,  6,  5,  4,  3,  2,  1,  0};
+												 26,  25,  24,	23,	 22, 21, 20, 19, 18, 17, 16, 15, 14, 13,
+												 12,  11,  10,	9,	 8,	 7,	 6,	 5,	 4,	 3,	 2,	 1,	 0};
 				static const uint8 kInterp[5] = {243, 221, 192, 181, 0};
 				static const uint8 kU4[4] = {192, 128, 64, 0};
 

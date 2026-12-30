@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMATERIALCOLLECTION_H__
+#define __NKENTSEU_NKRENDERER_NKMATERIALCOLLECTION_H__
 /**
  * @file NkMaterialCollection.h
  * @brief La collection de paramètres nommés partagés par plusieurs matériaux, dans un seul tampon uniforme global.
@@ -98,3 +103,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMATERIALCOLLECTION_H__

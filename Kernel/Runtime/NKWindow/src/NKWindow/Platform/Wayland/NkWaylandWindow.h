@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkWaylandWindow.h
  * @brief Données Wayland de la fenêtre (NkWindow) : des données seulement.
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKWAYLANDWINDOW_H__
+#define __NKENTSEU_NKWINDOW_NKWAYLANDWINDOW_H__
 // =============================================================================
 // NkWaylandWindow.h - Wayland platform data for NkWindow (data only)
 //
@@ -193,3 +198,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_LINUX && NKENTSEU_WINDOWING_WAYLAND
+
+#endif // __NKENTSEU_NKWINDOW_NKWAYLANDWINDOW_H__

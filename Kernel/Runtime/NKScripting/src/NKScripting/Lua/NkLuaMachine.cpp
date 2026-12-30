@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkLuaMachine : voir NkLuaMachine.h. Lua reste tiers (Externals/Libs/NKLua).
 #include "NKScripting/Lua/NkLuaMachine.h"
 
-#include "NKPlatform/NkEnv.h" // (02/12/2026, scripts-communs-8) les contre-épreuves sc8_lua_*
+#include "NKPlatform/NkEnv.h" // (02/12/2026) les contre-épreuves sc8_lua_*
 
 #include <lua.hpp>
 
@@ -10,7 +14,7 @@ namespace nkentseu {
 	namespace scripting {
 
 		namespace {
-			/// (02/12/2026, scripts-communs-8) Les contre-épreuves (NK_WS_MUTATION), lues une fois : 1 = sc8_lua_ouvrir
+			/// (02/12/2026) Les contre-épreuves (NK_WS_MUTATION), lues une fois : 1 = sc8_lua_ouvrir
 			/// (l'état n'ouvre que la base : ni string, ni math, ni table) ; 2 = sc8_lua_appel (une erreur d'appel perd
 			/// son message). Elles prouvent que les bancs de Noge ET d'Unkeny passent par ce bas niveau commun.
 			int MutationLua() noexcept {
@@ -36,6 +40,7 @@ namespace nkentseu {
 				}
 				return n;
 			}
+
 			void CopyL(char *dst, uint32 size, const char *src) noexcept {
 				if (dst == nullptr || size == 0u) {
 					return;
@@ -86,6 +91,7 @@ namespace nkentseu {
 						lua_createtable(mL, 0, 8);
 						mClasses = luaL_ref(mL, LUA_REGISTRYINDEX);
 					}
+
 					~NkLuaMachine() noexcept override {
 						if (mL != nullptr) {
 							lua_close(mL);
@@ -96,17 +102,18 @@ namespace nkentseu {
 					const char *Language() const noexcept override {
 						return "lua";
 					}
+
 					bool IsReady() const noexcept override {
 						return mL != nullptr;
 					}
 
 					bool SetNatives(const char *module, const char *declare, const NkNative *natives,
-									  uint32 count) noexcept override {
+									uint32 count) noexcept override {
 						if (mL == nullptr || module == nullptr) {
 							return false;
 						}
 						if (!AcceptNatives(module, natives, count, mNativeCount)) {
-							return false; // (07/12/2026, ukblob-langages-8) le plafond, nomme (LastError)
+							return false; // (07/12/2026) le plafond, nomme (LastError)
 						}
 						lua_createtable(mL, 0, static_cast<int>(count + 1u));
 						for (uint32 i = 0u; i < count && mNativeCount < kMaxNatives; ++i) {
@@ -124,8 +131,8 @@ namespace nkentseu {
 							lua_pushlightuserdata(mL, this);
 							lua_pushcclosure(mL, &NkLuaMachine::Declare, 1);
 							lua_setfield(mL, -2, declare);
-							// (02/12/2026, scripts-communs-11) `module.Class("Nom")` : la classe d'un AUTRE fichier, pour
-							// l'héritage par métatable (setmetatable(Classe, {__index = module.Class("Base")})).
+							// (02/12/2026) `module.Class("Nom")` : la classe d'un AUTRE fichier,
+							// pour l'héritage par métatable (setmetatable(Classe, {__index = module.Class("Base")})).
 							lua_pushlightuserdata(mL, this);
 							lua_pushcclosure(mL, &NkLuaMachine::NamedClass, 1);
 							lua_setfield(mL, -2, "Class");
@@ -154,8 +161,8 @@ namespace nkentseu {
 						return ok;
 					}
 
-					/// (02/12/2026, scripts-communs-12) La ligne de la fonction Lua qui appelle la native en cours (niveau 1 :
-					/// le niveau 0 est la native elle-même).
+					/// (02/12/2026) La ligne de la fonction Lua qui appelle la native en cours
+					/// (niveau 1 : le niveau 0 est la native elle-même).
 					int32 CurrentLine() const noexcept override {
 						lua_Debug ar;
 						if (mL == nullptr || lua_getstack(mL, 1, &ar) == 0 || lua_getinfo(mL, "l", &ar) == 0) {
@@ -163,6 +170,7 @@ namespace nkentseu {
 						}
 						return ar.currentline > 0 ? static_cast<int32>(ar.currentline) : 0;
 					}
+
 					bool HasClass(const char *className) const noexcept override {
 						if (mL == nullptr || className == nullptr) {
 							return false;
@@ -200,25 +208,28 @@ namespace nkentseu {
 					}
 
 					NkCallResult Call(void *instance, const char *method, const NkValue *args,
-									uint32 count) noexcept override {
+									  uint32 count) noexcept override {
 						return CallInternal(instance, method, args, count, nullptr);
 					}
-					/// (10/12/2026, nkora-lua-7) La valeur rendue : le premier résultat de la méthode (Read).
+
+					/// (10/12/2026) La valeur rendue : le premier résultat de la méthode (Read).
 					NkCallResult CallWithValue(void *instance, const char *method, const NkValue *args, uint32 count,
-											  NkValue &output) noexcept override {
+											   NkValue &output) noexcept override {
 						output = NkValue();
 						return CallInternal(instance, method, args, count, &output);
 					}
 
 				private:
-					/// (nkora-lua-7) Le corps de Call (inchangé), et `output` : nul, aucun résultat demandé (comme avant).
+					/// Le corps de Call (inchangé), et `output` : nul, aucun résultat demandé (comme
+					/// avant).
 					NkCallResult CallInternal(void *instance, const char *method, const NkValue *args, uint32 count,
-										   NkValue *output) noexcept {
+											  NkValue *output) noexcept {
 						if (mL == nullptr || instance == nullptr || method == nullptr) {
 							return NkCallResult::NK_CallResult_Missing;
 						}
 						const int top = lua_gettop(mL);
-						lua_rawgeti(mL, LUA_REGISTRYINDEX, static_cast<lua_Integer>(reinterpret_cast<uintptr>(instance)));
+						lua_rawgeti(mL, LUA_REGISTRYINDEX,
+									static_cast<lua_Integer>(reinterpret_cast<uintptr>(instance)));
 						if (lua_type(mL, -1) != LUA_TTABLE || lua_getfield(mL, -1, method) != LUA_TFUNCTION) {
 							lua_settop(mL, top);
 							return NkCallResult::NK_CallResult_Missing;
@@ -227,11 +238,12 @@ namespace nkentseu {
 						for (uint32 i = 0u; i < count; ++i) {
 							Push(mL, args[i]);
 						}
-						// (nkora-lua-7) un résultat si `output` le demande. Avant : NkLuaProtectedCall(..., 0, ...).
-						const bool ok = NkLuaProtectedCall(mL, static_cast<int>(count + 1u), output != nullptr ? 1 : 0, mError, kErrorSize);
+						// un résultat si `output` le demande. Avant : NkLuaProtectedCall(..., 0, ...).
+						const bool ok = NkLuaProtectedCall(mL, static_cast<int>(count + 1u), output != nullptr ? 1 : 0,
+														   mError, kErrorSize);
 						if (ok && output != nullptr) {
-							// Indice ABSOLU : Read empile x puis y pour une table (un -1 glisserait). Le texte est copié
-							// avant que la pile ne le rende.
+							// Indice ABSOLU : Read empile x puis y pour une table (un -1 glisserait). Le texte est
+							// copié avant que la pile ne le rende.
 							*output = KeepReturnedValue(Read(mL, lua_gettop(mL)));
 						}
 						lua_settop(mL, top);
@@ -289,7 +301,7 @@ namespace nkentseu {
 								const int iy = lua_getfield(L, i, "y");
 								if (ix == LUA_TNUMBER && iy == LUA_TNUMBER) {
 									v = NkValue::Vec2(static_cast<float64>(lua_tonumberx(L, -2, nullptr)),
-													   static_cast<float64>(lua_tonumberx(L, -1, nullptr)));
+													  static_cast<float64>(lua_tonumberx(L, -1, nullptr)));
 								}
 								lua_settop(L, -3);
 								break;
@@ -310,7 +322,8 @@ namespace nkentseu {
 						static constexpr uint32 kMaxArgs = 16u;
 						NkValue args[kMaxArgs];
 						const int n = lua_gettop(L);
-						const uint32 count = n < 0 ? 0u : (static_cast<uint32>(n) < kMaxArgs ? static_cast<uint32>(n) : kMaxArgs);
+						const uint32 count =
+							n < 0 ? 0u : (static_cast<uint32>(n) < kMaxArgs ? static_cast<uint32>(n) : kMaxArgs);
 						for (uint32 i = 0u; i < count; ++i) {
 							args[i] = Read(L, static_cast<int>(i) + 1);
 						}
@@ -345,13 +358,13 @@ namespace nkentseu {
 						return 1;
 					}
 
-					/// (02/12/2026, scripts-communs-11) `module.Class("Nom")` : une table PARESSEUSE qui lit, à CHAQUE accès,
-					/// la classe « Nom » du registre. Le fichier de la base peut donc se charger APRÈS celui de l'héritier
-					/// (l'éditeur relève les fichiers par ordre alphabétique : « G06_Niveau.lua » avant
-					/// « G06_NiveauBase.lua »), et un rechargement à chaud de la base sert aussitôt ses héritiers. Une
+					/// (02/12/2026) `module.Class("Nom")` : une table PARESSEUSE qui lit, à CHAQUE
+					/// accès, la classe « Nom » du registre. Le fichier de la base peut donc se charger APRÈS celui de
+					/// l'héritier (l'éditeur relève les fichiers par ordre alphabétique : « G06_Niveau.lua » avant «
+					/// G06_NiveauBase.lua »), et un rechargement à chaud de la base sert aussitôt ses héritiers. Une
 					/// base absente : chaque accès rend nil (le script le voit à l'appel, l'erreur le dit).
-					/// Contre-épreuve : NK_WS_MUTATION=sc11_lua_classe_vide (une table vide, sans lien) -> le G06 Lua et
-					/// (her1) du banc ROUGES.
+					/// Contre-épreuve : NK_WS_MUTATION=sc11_lua_classe_vide (une table vide, sans lien) -> le G06 Lua
+					/// et (her1) du banc ROUGES.
 					static int NamedClass(lua_State *L) {
 						const char *name = lua_type(L, 1) == LUA_TSTRING ? lua_tolstring(L, 1, nullptr) : nullptr;
 						if (name == nullptr || name[0] == '\0') {
@@ -371,9 +384,10 @@ namespace nkentseu {
 						lua_setmetatable(L, -2);
 						return 1;
 					}
-					/// `__index` du mandataire : (mandataire, clé) -> registre[nom][clé] (par lua_gettable : une base qui
-					/// hérite elle-même d'une autre passe la question à SA métatable ; une chaîne qui boucle s'arrête sur
-					/// l'erreur de pile de Lua, rattrapée par l'appel protégé).
+
+					/// `__index` du mandataire : (mandataire, clé) -> registre[nom][clé] (par lua_gettable : une base
+					/// qui hérite elle-même d'une autre passe la question à SA métatable ; une chaîne qui boucle
+					/// s'arrête sur l'erreur de pile de Lua, rattrapée par l'appel protégé).
 					static int ClassIndex(lua_State *L) {
 						NkLuaMachine *m = static_cast<NkLuaMachine *>(lua_touserdata(L, lua_upvalueindex(1)));
 						const char *name = lua_tolstring(L, lua_upvalueindex(2), nullptr);
@@ -390,6 +404,7 @@ namespace nkentseu {
 						(void)lua_gettable(L, -2);
 						return 1;
 					}
+
 					static bool MutationEmptyClass() noexcept {
 						static int read = -1;
 						if (read < 0) {

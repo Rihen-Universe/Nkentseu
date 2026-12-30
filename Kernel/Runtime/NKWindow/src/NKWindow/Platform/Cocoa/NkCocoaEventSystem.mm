@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkCocoaEventSystem.mm
 // Implémentation Cocoa (macOS) des méthodes platform-spécifiques de NkEventSystem.
@@ -27,8 +29,8 @@
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Platform/Cocoa/NkCocoaKeyboard.h" // (14/12/2026) Cmd fait ce que Ctrl fait ailleurs
-#include <cstdio>  // (14/12/2026) printf de la sonde NK_SONDE_CMD_MAC
-#include <cstdlib> // getenv (NK_MAC_CMD, NK_SONDE_CMD_MAC)
+#include <cstdio>									 // (14/12/2026) printf de la sonde NK_SONDE_CMD_MAC
+#include <cstdlib>									 // getenv (NK_MAC_CMD, NK_SONDE_CMD_MAC)
 
 namespace nkentseu {
 	using namespace math;
@@ -127,16 +129,26 @@ namespace nkentseu {
 	static bool CocoaModifierPressed(unsigned short macKC, NSEventModifierFlags flags) {
 		const NSUInteger bits = static_cast<NSUInteger>(flags);
 		switch (macKC) {
-			case 0x38: return (bits & 0x00000002u) != 0;  // Maj gauche
-			case 0x3C: return (bits & 0x00000004u) != 0;  // Maj droite
-			case 0x3B: return (bits & 0x00000001u) != 0;  // Ctrl gauche
-			case 0x3E: return (bits & 0x00002000u) != 0;  // Ctrl droite
-			case 0x3A: return (bits & 0x00000020u) != 0;  // Option gauche
-			case 0x3D: return (bits & 0x00000040u) != 0;  // Option droite
-			case 0x37: return (bits & 0x00000008u) != 0;  // Cmd gauche
-			case 0x36: return (bits & 0x00000010u) != 0;  // Cmd droite
-			case 0x39: return (flags & NSEventModifierFlagCapsLock) != 0;
-			default:   return false;
+			case 0x38:
+				return (bits & 0x00000002u) != 0; // Maj gauche
+			case 0x3C:
+				return (bits & 0x00000004u) != 0; // Maj droite
+			case 0x3B:
+				return (bits & 0x00000001u) != 0; // Ctrl gauche
+			case 0x3E:
+				return (bits & 0x00002000u) != 0; // Ctrl droite
+			case 0x3A:
+				return (bits & 0x00000020u) != 0; // Option gauche
+			case 0x3D:
+				return (bits & 0x00000040u) != 0; // Option droite
+			case 0x37:
+				return (bits & 0x00000008u) != 0; // Cmd gauche
+			case 0x36:
+				return (bits & 0x00000010u) != 0; // Cmd droite
+			case 0x39:
+				return (flags & NSEventModifierFlagCapsLock) != 0;
+			default:
+				return false;
 		}
 	}
 
@@ -225,7 +237,7 @@ namespace nkentseu {
 	// modificateurs qu'elle en tire (« [sonde-cmd] Cmd+C appui : ctrl=1 super=1 »), et si Cmd+Q, Cmd+H, Cmd+M, Cmd+C
 	// sont des combinaisons du menu du systeme (evenements construits, JAMAIS postes : Cmd+Q quitterait).
 	// Lu par .github/scripts/banc-fenetre-mac.sh. Sans la variable : rien.
-	static int sProbeCmd = -1; // -1 pas encore lu, 0 eteinte, 1 a poster, 2 postee
+	static int sProbeCmd = -1;					// -1 pas encore lu, 0 eteinte, 1 a poster, 2 postee
 	static const unsigned short kProbeKeyC = 8; // kVK_ANSI_C
 
 	static void CocoaProbeCmdPost() {
@@ -286,9 +298,11 @@ namespace nkentseu {
 		if (sProbeCmd != 2 || [ev keyCode] != kProbeKeyC)
 			return;
 		const NSEventModifierFlags f = [ev modifierFlags];
-		const char *name = (f & NSEventModifierFlagCommand) ? "Cmd+C" : ((f & NSEventModifierFlagControl) ? "Ctrl+C" : "C");
-		printf("[sonde-cmd] %s %s : ctrl=%d super=%d commande=%d\n", name, [ev type] == NSEventTypeKeyUp ? "relache" : "appui",
-			   mods.ctrl ? 1 : 0, mods.super ? 1 : 0, NkCocoaCommandPressed() ? 1 : 0);
+		const char *name =
+			(f & NSEventModifierFlagCommand) ? "Cmd+C" : ((f & NSEventModifierFlagControl) ? "Ctrl+C" : "C");
+		printf("[sonde-cmd] %s %s : ctrl=%d super=%d commande=%d\n", name,
+			   [ev type] == NSEventTypeKeyUp ? "relache" : "appui", mods.ctrl ? 1 : 0, mods.super ? 1 : 0,
+			   NkCocoaCommandPressed() ? 1 : 0);
 		fflush(stdout);
 	}
 
@@ -344,17 +358,17 @@ namespace nkentseu {
 											   inMode:NSDefaultRunLoopMode
 											  dequeue:YES]) != nil) {
 				// Laisser NSApp traiter ses propres événements internes
-				// (17/12/2026, M1) Encadre : pendant cet envoi, un redimensionnement en direct (boucle de suivi d'AppKit)
-				// rend des images par le delegue de la fenetre (NkCocoaPumpEnter, NkCocoaEventSystem.h).
+				// (17/12/2026, M1) Encadre : pendant cet envoi, un redimensionnement en direct (boucle de suivi
+				// d'AppKit) rend des images par le delegue de la fenetre (NkCocoaPumpEnter, NkCocoaEventSystem.h).
 				sCocoaResizeDuringSend = false;
 				if ([ev type] == NSEventTypeLeftMouseDown)
 					++sCocoaPressesSeen; // sonde de la CI ; un simple compte, rien ne change
 				NkCocoaPumpEnter();
 				[NSApp sendEvent:ev];
 				NkCocoaPumpExit();
-				// (17/12/2026, M1) L'APPUI QUI A OUVERT UN REDIMENSIONNEMENT DU SYSTEME APPARTENAIT AU SYSTEME : sa boucle
-				// de suivi a deja mange les glissements et le relachement. Le transmettre laisserait a l'application un
-				// bouton enfonce sans relachement (et un clic sur ce qui se trouve sous le bord).
+				// (17/12/2026, M1) L'APPUI QUI A OUVERT UN REDIMENSIONNEMENT DU SYSTEME APPARTENAIT AU SYSTEME : sa
+				// boucle de suivi a deja mange les glissements et le relachement. Le transmettre laisserait a
+				// l'application un bouton enfonce sans relachement (et un clic sur ce qui se trouve sous le bord).
 				if (sCocoaResizeDuringSend && [ev type] == NSEventTypeLeftMouseDown) {
 					sCocoaResizeDuringSend = false;
 					++sCocoaSystemPresses;
@@ -412,8 +426,7 @@ namespace nkentseu {
 						//    - Cmd+C n'est pas la lettre « c » : un raccourci ne
 						//      saisit rien.
 						const NSEventModifierFlags flags = [ev modifierFlags];
-						const bool shortcut =
-							(flags & (NSEventModifierFlagCommand | NSEventModifierFlagControl)) != 0;
+						const bool shortcut = (flags & (NSEventModifierFlagCommand | NSEventModifierFlagControl)) != 0;
 						if ([ev type] == NSEventTypeKeyDown && !shortcut) {
 							NSString *chars = [ev characters];
 							const NSUInteger n = chars ? [chars length] : 0;
@@ -536,7 +549,8 @@ namespace nkentseu {
 					// ----------------------------------------------------------------
 					case NSEventTypeScrollWheel: {
 						const NSPoint p = CocoaClientPx(ev);
-						NkModifierState mods = CocoaModsShortcut(ev, false); // (14/12/2026) Cmd+molette fait Ctrl+molette
+						NkModifierState mods =
+							CocoaModsShortcut(ev, false); // (14/12/2026) Cmd+molette fait Ctrl+molette
 						bool precise = ([ev hasPreciseScrollingDeltas] == YES);
 						double dy = [ev scrollingDeltaY];
 						double dx = [ev scrollingDeltaX];

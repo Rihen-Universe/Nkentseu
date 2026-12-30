@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKIDEVICE_H__
+#define __NKENTSEU_NKRHI_NKIDEVICE_H__
 /**
  * @file NkIDevice.h
  * @brief Interface abstraite du périphérique RHI (NkIDevice), la porte d'entrée de toutes les opérations GPU.
@@ -64,7 +69,7 @@ namespace nkentseu {
 			uint32 maxComputeGroupSizeY = 1024;
 			uint32 maxComputeGroupSizeZ = 64;
 			uint32 maxComputeSharedMemory = 32768;
-			/// (02/12/2026, trr23, demande de noyaux-vitesse) le nombre MAXIMAL de groupes d'un Dispatch, par axe
+			/// (02/12/2026, demande de noyaux-vitesse) le nombre MAXIMAL de groupes d'un Dispatch, par axe
 			/// (Vulkan : maxComputeWorkGroupCount ; DX11 et DX12 : 65535 par axe, D3D11_CS_DISPATCH_MAX_THREAD_GROUPS_
 			/// PER_DIMENSION ; OpenGL : GL_MAX_COMPUTE_WORK_GROUP_COUNT ; Metal et logiciel : la valeur par defaut).
 			uint32 maxComputeWorkGroupCountX = 65535;
@@ -99,8 +104,8 @@ namespace nkentseu {
 			bool bindlessTextures = false; // DX12/VK descriptor indexing
 			bool rayTracing = false;	   // DX12 DXR / VK KHR_ray_tracing
 			// (13/11/2026, plan RTX etape 1) les structures d'acceleration (BLAS, TLAS) se construisent et un nuanceur
-			// de calcul les traverse par rayQuery. Rempli par Vulkan quand NkVulkanDesc.rayTracing est demande et que la
-			// carte a VK_KHR_acceleration_structure + VK_KHR_ray_query ; faux partout ailleurs. rayTracing le suit.
+			// de calcul les traverse par rayQuery. Rempli par Vulkan quand NkVulkanDesc.rayTracing est demande et que
+			// la carte a VK_KHR_acceleration_structure + VK_KHR_ray_query ; faux partout ailleurs. rayTracing le suit.
 			bool rayQuery = false;
 			bool variableRateShading = false;
 			bool conservativeRasterization = false;
@@ -170,13 +175,19 @@ namespace nkentseu {
 				// LAQUELLE tient, et laissent une des deux etre du code que rien ne
 				// peut prouver juste.
 				switch (static_cast<uint32>(s)) {
-					case 1: return true; // pas de MSAA : toujours honorable
-					case 2: return msaa2x;
-					case 4: return msaa4x;
-					case 8: return msaa8x;
-					case 16: return msaa16x;
+					case 1:
+						return true; // pas de MSAA : toujours honorable
+					case 2:
+						return msaa2x;
+					case 4:
+						return msaa4x;
+					case 8:
+						return msaa8x;
+					case 16:
+						return msaa16x;
 					// 0, 3, 5, 7... : inexprimables. 32, 64 : exprimables, jamais honorables.
-					default: return false;
+					default:
+						return false;
 				}
 			}
 
@@ -189,10 +200,14 @@ namespace nkentseu {
 			 * @return 16, 8, 4, 2 ou 1, d'après les drapeaux msaa.
 			 */
 			uint32 MaxSamples() const {
-				if (msaa16x) return 16u;
-				if (msaa8x) return 8u;
-				if (msaa4x) return 4u;
-				if (msaa2x) return 2u;
+				if (msaa16x)
+					return 16u;
+				if (msaa8x)
+					return 8u;
+				if (msaa4x)
+					return 4u;
+				if (msaa2x)
+					return 2u;
 				return 1u;
 			}
 	};
@@ -301,7 +316,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn GetContextInfo
-			 * @brief Résume le contexte : API, mémoire vidéo, calcul, taille de texture et MSAA maximaux, taille de fenêtre.
+			 * @brief Résume le contexte : API, mémoire vidéo, calcul, taille de texture et MSAA maximaux, taille de
+			 * fenêtre.
 			 * @return Les informations, tirées de GetCaps et de la chaîne d'échange.
 			 */
 			virtual NkContextInfo GetContextInfo() const {
@@ -438,8 +454,8 @@ namespace nkentseu {
 
 			// (19/11/2026) La meme ecriture, SANS ATTENDRE que la carte l'ait faite : les pixels
 			// sont recopies avant le retour, la copie part sur la file de l'image, et ce qui est soumis apres la voit.
-			// Vulkan l'implemente (tampon de transit libere quand sa barriere de fin est passee) ; par defaut, les autres
-			// dorsaux font l'ecriture ordinaire.
+			// Vulkan l'implemente (tampon de transit libere quand sa barriere de fin est passee) ; par defaut, les
+			// autres dorsaux font l'ecriture ordinaire.
 			/**
 			 * @fn WriteTextureRegionAsync
 			 * @brief Comme WriteTextureRegion, sans attendre la carte : les pixels sont recopiés avant le retour, et ce
@@ -456,7 +472,8 @@ namespace nkentseu {
 			 * @param arrayLayer Couche.
 			 * @param rowPitch   Pas d'une rangée source (0 : rangées serrées).
 			 * @return Vrai si l'écriture est faite ou programmée.
-			 * @note Seul Vulkan l'implémente sans attente ; par défaut, les autres dorsaux appellent WriteTextureRegion.
+			 * @note Seul Vulkan l'implémente sans attente ; par défaut, les autres dorsaux appellent
+			 * WriteTextureRegion.
 			 */
 			virtual bool WriteTextureRegionAsync(NkTextureHandle tex, const void *pixels, uint32 x, uint32 y, uint32 z,
 												 uint32 width, uint32 height, uint32 depth, uint32 mipLevel = 0,
@@ -821,7 +838,8 @@ namespace nkentseu {
 			// Attendre que TOUT le GPU soit idle (flush complet — utiliser avec parcimonie)
 			/**
 			 * @fn WaitIdle
-			 * @brief Attend que le GPU ait fini tout le travail soumis ; coûteux, à réserver aux fermetures et rechargements.
+			 * @brief Attend que le GPU ait fini tout le travail soumis ; coûteux, à réserver aux fermetures et
+			 * rechargements.
 			 */
 			virtual void WaitIdle() = 0;
 
@@ -937,9 +955,10 @@ namespace nkentseu {
 			// =========================================================================
 			// (13/11/2026, plan RTX etape 1) LES STRUCTURES D'ACCELERATION (lancer de rayons materiel)
 			// =========================================================================
-			// Par defaut : NON PRIS EN CHARGE -- poignee nulle, taille et adresse 0 (DX11, DX12 avant DXR, OpenGL, Metal,
-			// logiciel, et Vulkan sans NkVulkanDesc.rayTracing). La construction est SYNCHRONE (le dispositif attend la
-			// fin) ; une TLAS reference ses BLAS par adresse : detruire une BLAS avant la TLAS qui l'emploie est une faute.
+			// Par defaut : NON PRIS EN CHARGE -- poignee nulle, taille et adresse 0 (DX11, DX12 avant DXR, OpenGL,
+			// Metal, logiciel, et Vulkan sans NkVulkanDesc.rayTracing). La construction est SYNCHRONE (le dispositif
+			// attend la fin) ; une TLAS reference ses BLAS par adresse : detruire une BLAS avant la TLAS qui l'emploie
+			// est une faute.
 			/**
 			 * @fn CreateBottomLevelAS
 			 * @brief Construit une BLAS (triangles) et attend la fin de la construction.
@@ -948,6 +967,7 @@ namespace nkentseu {
 			virtual NkAccelStructHandle CreateBottomLevelAS(const NkBlasDesc & /*desc*/) {
 				return NkAccelStructHandle::Null();
 			}
+
 			/**
 			 * @fn CreateTopLevelAS
 			 * @brief Construit une TLAS à partir d'instances de BLAS, et attend la fin de la construction.
@@ -957,6 +977,7 @@ namespace nkentseu {
 			virtual NkAccelStructHandle CreateTopLevelAS(const NkTlasDesc & /*desc*/) {
 				return NkAccelStructHandle::Null();
 			}
+
 			/**
 			 * @fn DestroyAccelStruct
 			 * @brief Détruit une structure d'accélération.
@@ -965,6 +986,7 @@ namespace nkentseu {
 			virtual void DestroyAccelStruct(NkAccelStructHandle &handle) {
 				handle = NkAccelStructHandle::Null();
 			}
+
 			/**
 			 * @fn GetAccelStructSize
 			 * @brief Donne la taille d'une structure d'accélération dans la mémoire de la carte.
@@ -973,6 +995,7 @@ namespace nkentseu {
 			virtual uint64 GetAccelStructSize(NkAccelStructHandle /*handle*/) const {
 				return 0;
 			}
+
 			/**
 			 * @fn GetAccelStructDeviceAddress
 			 * @brief Donne l'adresse d'une structure sur la carte (ce qu'une instance de TLAS désigne).
@@ -1050,20 +1073,21 @@ namespace nkentseu {
 			}
 
 			// =========================================================================
-			// (02/12/2026, trr23, demande de noyaux-vitesse) LES ERREURS DU PERIPHERIQUE, jamais un silence : le retour
-			// d'une soumission (vkQueueSubmit, la presentation, l'attente d'une barriere, le retrait DX11/DX12) est lu ;
-			// la PREMIERE erreur est gardee, nommee, et journalisee au niveau erreur (une fois). Un appareil perdu le
+			// (02/12/2026, demande de noyaux-vitesse) LES ERREURS DU PERIPHERIQUE, jamais un silence : le retour
+			// d'une soumission (vkQueueSubmit, la presentation, l'attente d'une barriere, le retrait DX11/DX12) est lu
+			// ; la PREMIERE erreur est gardee, nommee, et journalisee au niveau erreur (une fois). Un appareil perdu le
 			// reste : l'application le lit ici au lieu de deviner.
 			// =========================================================================
 			/**
 			 * @enum NkDeviceError
-			 * @brief Première erreur grave rendue par le périphérique (appareil perdu, mémoire épuisée, soumission refusée).
+			 * @brief Première erreur grave rendue par le périphérique (appareil perdu, mémoire épuisée, soumission
+			 * refusée).
 			 */
 			enum class NkDeviceError : uint32 {
-				NK_DeviceError_None = 0,			   ///< tout va bien
-				NK_DeviceError_Device_Lost = 1, ///< VK_ERROR_DEVICE_LOST, DXGI_ERROR_DEVICE_REMOVED / HUNG / RESET
-				NK_DeviceError_Out_Of_Memory = 2,	   ///< VK_ERROR_OUT_OF_*_MEMORY, E_OUTOFMEMORY
-				NK_DeviceError_Submit_Refused = 3  ///< tout autre echec d'une soumission
+				NK_DeviceError_None = 0,		  ///< tout va bien
+				NK_DeviceError_Device_Lost = 1,	  ///< VK_ERROR_DEVICE_LOST, DXGI_ERROR_DEVICE_REMOVED / HUNG / RESET
+				NK_DeviceError_Out_Of_Memory = 2, ///< VK_ERROR_OUT_OF_*_MEMORY, E_OUTOFMEMORY
+				NK_DeviceError_Submit_Refused = 3 ///< tout autre echec d'une soumission
 			};
 
 			/**
@@ -1140,7 +1164,6 @@ namespace nkentseu {
 			char mDeviceErrorText[128] = {};
 
 		public:
-
 			// Nommage des ressources pour les outils de débogage
 			/**
 			 * @fn SetDebugName
@@ -1243,7 +1266,8 @@ namespace nkentseu {
 			 * @brief Soumet sur une file donnée, avec sémaphores attendus et signalés.
 			 * @param queue File visée.
 			 * @param info  Tampons, sémaphores et barrière.
-			 * @note Par défaut, la file et les sémaphores sont ignorés : l'appel revient à Submit sur la file principale.
+			 * @note Par défaut, la file et les sémaphores sont ignorés : l'appel revient à Submit sur la file
+			 * principale.
 			 */
 			virtual void SubmitOnQueue(NkQueueType queue, const NkSubmitInfo &info) {
 				// Implémentation par défaut : ignore les semaphores, soumet sur la queue principale
@@ -1254,7 +1278,8 @@ namespace nkentseu {
 			// (helper courant pour le rendu : attendre imageAvailable, signaler renderFinished)
 			/**
 			 * @fn SubmitGraphics
-			 * @brief Raccourci : soumet un tampon sur la file graphique en attendant un sémaphore et en signalant un autre.
+			 * @brief Raccourci : soumet un tampon sur la file graphique en attendant un sémaphore et en signalant un
+			 * autre.
 			 * @param cmd       Tampon de commandes.
 			 * @param waitSem   Sémaphore attendu (invalide : aucun).
 			 * @param waitStage Étape qui attend ce sémaphore.
@@ -1364,3 +1389,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKIDEVICE_H__

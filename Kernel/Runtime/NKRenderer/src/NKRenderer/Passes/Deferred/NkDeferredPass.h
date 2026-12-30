@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKDEFERREDPASS_H__
+#define __NKENTSEU_NKRENDERER_NKDEFERREDPASS_H__
 /**
  * @file NkDeferredPass.h
  * @brief La passe de rendu différé : remplissage du G-buffer, puis accumulation de l'éclairage en HDR.
@@ -159,3 +164,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKDEFERREDPASS_H__

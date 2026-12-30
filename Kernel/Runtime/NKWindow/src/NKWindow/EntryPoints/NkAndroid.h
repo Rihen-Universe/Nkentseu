@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 
 // =============================================================================
@@ -8,16 +10,18 @@
 
 /**
  * @file NkAndroid.h
- * @brief Point d'entrée Android (NDK) : android_main attend la fenêtre, lit le nom du paquet par JNI, fixe HOME, démarre le runtime et appelle nkmain().
+ * @brief Point d'entrée Android (NDK) : android_main attend la fenêtre, lit le nom du paquet par JNI, fixe HOME,
+ * démarre le runtime et appelle nkmain().
  * @ingroup NKWindow
- * @note args ne contient que le nom du paquet : Android ne transmet aucun argument utilisateur (voir NkEntryState::GetArgs).
+ * @note args ne contient que le nom du paquet : Android ne transmet aucun argument utilisateur (voir
+ * NkEntryState::GetArgs).
  */
 
 #include "NKWindow/Core/NkEntry.h"
 #include "NKLogger/NkLog.h"
 #include "NKCore/NkTraits.h"
 
-#include <stdlib.h> // (10/12/2026, nkora-unkeny-10) setenv : HOME, le dossier prive de l'application
+#include <stdlib.h> // (10/12/2026) setenv : HOME, le dossier prive de l'application
 #include <android/looper.h>
 #include <android_native_app_glue.h>
 #include <jni.h>
@@ -39,10 +43,13 @@ namespace nkentseu {
 
 /**
  * @fn android_main
- * @brief Point d'entrée du processus Android : attend APP_CMD_INIT_WINDOW avant nkmain(), fixe HOME sur le dossier privé de l'application, lit le nom du paquet par JNI, démarre le runtime, appelle nkmain() puis l'arrête.
+ * @brief Point d'entrée du processus Android : attend APP_CMD_INIT_WINDOW avant nkmain(), fixe HOME sur le dossier
+ * privé de l'application, lit le nom du paquet par JNI, démarre le runtime, appelle nkmain() puis l'arrête.
  * @param app État de l'application fourni par android_native_app_glue.
- * @note Rend la main sans appeler nkmain() si l'application est détruite ou sans fenêtre avant le démarrage, ou si le runtime n'a pas démarré.
- * @note HOME reçoit internalDataPath de l'activité (/data/user/0/<paquet>/files), pour que les réglages ne partent pas vers /data/.config : NkDirectory::GetHomeDirectory lit HOME.
+ * @note Rend la main sans appeler nkmain() si l'application est détruite ou sans fenêtre avant le démarrage, ou si le
+ * runtime n'a pas démarré.
+ * @note HOME reçoit internalDataPath de l'activité (/data/user/0/<paquet>/files), pour que les réglages ne partent pas
+ * vers /data/.config : NkDirectory::GetHomeDirectory lit HOME.
  */
 extern "C" void android_main(android_app *app) {
 	NK_ANDROID_BOOTLOG("android_main enter app=%p", static_cast<void *>(app));
@@ -74,12 +81,13 @@ extern "C" void android_main(android_app *app) {
 		return;
 	}
 
-	// (10/12/2026, nkora-unkeny-10) LE DOSSIER DE L'UTILISATEUR SUR ANDROID : le dossier PRIVE de l'application
-	// (internalDataPath de l'activite, /data/user/0/<paquet>/files). Avant, HOME valait « /data » : les reglages d'un jeu
-	// Unkeny partaient vers /data/.config/Nkentseu/... (« reglages : ecriture impossible », APK 2 de NKORA, logcat du
-	// 10/12 12:30), donc ni reglages ni profil gardes. NkDirectory::GetHomeDirectory lit HOME et GetAppDataDirectory en
-	// tire HOME/.config : poser HOME ICI, au point d'entree, sert tous les jeux et applications Nkentseu sur Android, sans
-	// toucher a l'en-tete de NKFileSystem. Preuve : sur l'emulateur, reglages ecrits puis relus apres relance.
+	// (10/12/2026) LE DOSSIER DE L'UTILISATEUR SUR ANDROID : le dossier PRIVE de l'application
+	// (internalDataPath de l'activite, /data/user/0/<paquet>/files). Avant, HOME valait « /data » : les reglages d'un
+	// jeu Unkeny partaient vers /data/.config/Nkentseu/... (« reglages : ecriture impossible », APK 2 de NKORA, logcat
+	// du 10/12 12:30), donc ni reglages ni profil gardes. NkDirectory::GetHomeDirectory lit HOME et GetAppDataDirectory
+	// en tire HOME/.config : poser HOME ICI, au point d'entree, sert tous les jeux et applications Nkentseu sur
+	// Android, sans toucher a l'en-tete de NKFileSystem. Preuve : sur l'emulateur, reglages ecrits puis relus apres
+	// relance.
 	if (app->activity && app->activity->internalDataPath && app->activity->internalDataPath[0] != '\0') {
 		setenv("HOME", app->activity->internalDataPath, 1);
 		NK_ANDROID_BOOTLOG("HOME = %s", app->activity->internalDataPath);

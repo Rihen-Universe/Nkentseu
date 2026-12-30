@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkEmscriptenGamepad.h
  * @brief Gamepads WASM, lus par `navigator.getGamepads()`.
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKEMSCRIPTENGAMEPAD_H__
+#define __NKENTSEU_NKWINDOW_NKEMSCRIPTENGAMEPAD_H__
 // =============================================================================
 // NkEmscriptenGamepad.h - WASM gamepad backend via navigator.getGamepads()
 // =============================================================================
@@ -157,16 +162,22 @@ namespace nkentseu {
 					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LT)] = lt;
 					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RT)] = rt;
 					snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_LT_Digital)] =
-						snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_LT_Digital)] || (lt > 0.5f);
+						snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_LT_Digital)] ||
+						(lt > 0.5f);
 					snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_RT_Digital)] =
-						snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_RT_Digital)] || (rt > 0.5f);
+						snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_RT_Digital)] ||
+						(rt > 0.5f);
 
 					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_X)] =
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Right)] ? 1.0f : 0.0f) -
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Left)] ? 1.0f : 0.0f);
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Right)] ? 1.0f
+																											 : 0.0f) -
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Left)] ? 1.0f
+																											: 0.0f);
 					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_Y)] =
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Down)] ? 1.0f : 0.0f) -
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Up)] ? 1.0f : 0.0f);
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Down)] ? 1.0f
+																											: 0.0f) -
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Up)] ? 1.0f
+																										  : 0.0f);
 
 					info = {};
 					info.index = static_cast<uint32>(i);
@@ -253,3 +264,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_EMSCRIPTEN || __EMSCRIPTEN__
+
+#endif // __NKENTSEU_NKWINDOW_NKEMSCRIPTENGAMEPAD_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkPdfRaster.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -12,6 +14,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKPDFRASTER_H__
+#define __NKENTSEU_NKMEDIA_NKPDFRASTER_H__
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKCore/NkTypes.h"
@@ -46,12 +51,15 @@ namespace nkentseu {
 						mStarts.Clear();
 						mHasCur = false;
 					}
+
 					/**
 					 * @fn Empty
 					 * @brief Dit si le tracé n'a aucun sous-tracé.
 					 * @return Vrai si aucun MoveTo n'a été fait depuis Clear.
 					 */
-					bool Empty() const { return mStarts.Empty(); }
+					bool Empty() const {
+						return mStarts.Empty();
+					}
 
 					/**
 					 * @fn MoveTo
@@ -69,8 +77,8 @@ namespace nkentseu {
 					void LineTo(double x, double y);
 					/**
 					 * @fn CurveTo
-					 * @brief Ajoute une Bézier cubique (opérateur c du PDF, contours CFF), aplatie à FlatTolerance près ;
-					 *        sans point courant, part de (x1, y1).
+					 * @brief Ajoute une Bézier cubique (opérateur c du PDF, contours CFF), aplatie à FlatTolerance près
+					 * ; sans point courant, part de (x1, y1).
 					 * @param x1 Abscisse du premier point de contrôle.
 					 * @param y1 Ordonnée du premier point de contrôle.
 					 * @param x2 Abscisse du second point de contrôle.
@@ -81,8 +89,8 @@ namespace nkentseu {
 					void CurveTo(double x1, double y1, double x2, double y2, double x3, double y3);
 					/**
 					 * @fn QuadTo
-					 * @brief Ajoute une Bézier quadratique (contours TrueType), aplatie ; sans point courant, part du point
-					 *        de contrôle.
+					 * @brief Ajoute une Bézier quadratique (contours TrueType), aplatie ; sans point courant, part du
+					 * point de contrôle.
 					 * @param cx Abscisse du point de contrôle.
 					 * @param cy Ordonnée du point de contrôle.
 					 * @param x Abscisse de l'arrivée.
@@ -110,13 +118,18 @@ namespace nkentseu {
 					 * @brief Les points de tous les sous-tracés, à la suite.
 					 * @return La liste des points.
 					 */
-					const NkVector<NkPdfPt> &Points() const { return mPts; }
+					const NkVector<NkPdfPt> &Points() const {
+						return mPts;
+					}
+
 					/**
 					 * @fn Starts
 					 * @brief L'indice du premier point de chaque sous-tracé dans Points().
 					 * @return La liste des débuts.
 					 */
-					const NkVector<int32> &Starts() const { return mStarts; }
+					const NkVector<int32> &Starts() const {
+						return mStarts;
+					}
 
 					/**
 					 * @fn Bounds
@@ -132,13 +145,16 @@ namespace nkentseu {
 					/**
 					 * @fn FlatTolerance
 					 * @brief La tolérance d'aplatissement des courbes, en pixels.
-					 * @return 0,25 px : invisible à l'œil, sans faire exploser le nombre de segments d'une page chargée.
+					 * @return 0,25 px : invisible à l'œil, sans faire exploser le nombre de segments d'une page
+					 * chargée.
 					 */
-					static double FlatTolerance() { return 0.25; }
+					static double FlatTolerance() {
+						return 0.25;
+					}
 
 				private:
-					void Flatten(double x0, double y0, double x1, double y1, double x2, double y2, double x3,
-								 double y3, int32 depth);
+					void Flatten(double x0, double y0, double x1, double y1, double x2, double y2, double x3, double y3,
+								 int32 depth);
 
 					NkVector<NkPdfPt> mPts;
 					NkVector<int32> mStarts; // index de debut de chaque sous-trace
@@ -159,8 +175,8 @@ namespace nkentseu {
 					 * @brief Crée le bitmap, rempli de blanc opaque ; détruit d'abord le précédent.
 					 * @param w Largeur en pixels.
 					 * @param h Hauteur en pixels.
-					 * @return Faux si une dimension est nulle ou négative, ou dépasse 20 000 pixels (garde-fou contre une
-					 *         page aux dimensions aberrantes) ; vrai sinon.
+					 * @return Faux si une dimension est nulle ou négative, ou dépasse 20 000 pixels (garde-fou contre
+					 * une page aux dimensions aberrantes) ; vrai sinon.
 					 */
 					bool Create(int32 w, int32 h);
 					/**
@@ -168,37 +184,51 @@ namespace nkentseu {
 					 * @brief Libère le bitmap et le découpage.
 					 */
 					void Destroy();
+
 					/**
 					 * @fn Valid
 					 * @brief Dit si le bitmap existe.
 					 * @return Vrai après un Create réussi.
 					 */
-					bool Valid() const { return mW > 0 && mH > 0 && !mPix.Empty(); }
+					bool Valid() const {
+						return mW > 0 && mH > 0 && !mPix.Empty();
+					}
 
 					/**
 					 * @fn Width
 					 * @brief La largeur du bitmap.
 					 * @return La largeur en pixels ; 0 sans bitmap.
 					 */
-					int32 Width() const { return mW; }
+					int32 Width() const {
+						return mW;
+					}
+
 					/**
 					 * @fn Height
 					 * @brief La hauteur du bitmap.
 					 * @return La hauteur en pixels ; 0 sans bitmap.
 					 */
-					int32 Height() const { return mH; }
+					int32 Height() const {
+						return mH;
+					}
+
 					/**
 					 * @fn Pixels
 					 * @brief Les pixels, en lecture : Width x Height x 4 octets, ligne par ligne, de haut en bas.
 					 * @return Le tampon ; nul sans bitmap.
 					 */
-					const uint8 *Pixels() const { return mPix.Data(); }
+					const uint8 *Pixels() const {
+						return mPix.Data();
+					}
+
 					/**
 					 * @fn Pixels
 					 * @brief Les pixels, en écriture.
 					 * @return Le tampon ; nul sans bitmap.
 					 */
-					uint8 *Pixels() { return mPix.Data(); }
+					uint8 *Pixels() {
+						return mPix.Data();
+					}
 
 					/**
 					 * @fn Clear
@@ -212,8 +242,8 @@ namespace nkentseu {
 
 					/**
 					 * @fn Swap
-					 * @brief Échange le contenu de deux canevas en temps constant, pour transmettre une page rendue depuis
-					 *        un fil de travail sans copier des mégaoctets sous verrou.
+					 * @brief Échange le contenu de deux canevas en temps constant, pour transmettre une page rendue
+					 * depuis un fil de travail sans copier des mégaoctets sous verrou.
 					 * @param o L'autre canevas.
 					 */
 					void Swap(NkPdfCanvas &o) {
@@ -246,8 +276,8 @@ namespace nkentseu {
 					 * @brief Trace le contour d'un tracé (opérateur S), en construisant le tracé du contour (un
 					 *        quadrilatère par segment, une pastille carrée à chaque jonction) puis en le remplissant.
 					 * @param path Le tracé.
-					 * @param width L'épaisseur en pixels ; moins d'un pixel est ramené à un (en PDF, 0 veut dire « le plus
-					 *        fin possible »).
+					 * @param width L'épaisseur en pixels ; moins d'un pixel est ramené à un (en PDF, 0 veut dire « le
+					 * plus fin possible »).
 					 * @param r Rouge.
 					 * @param g Vert.
 					 * @param b Bleu.
@@ -258,8 +288,8 @@ namespace nkentseu {
 
 					/**
 					 * @fn ComputeCoverage
-					 * @brief La couverture d'un tracé, sans peindre, découpage courant déjà appliqué : pour une couleur qui
-					 *        varie par pixel (dégradés, motifs).
+					 * @brief La couverture d'un tracé, sans peindre, découpage courant déjà appliqué : pour une couleur
+					 * qui varie par pixel (dégradés, motifs).
 					 * @param path Le tracé.
 					 * @param evenOdd La règle de remplissage (voir FillPath).
 					 * @param cov Reçoit Width x Height octets de couverture, 0 hors du tracé.
@@ -267,8 +297,8 @@ namespace nkentseu {
 					void ComputeCoverage(const NkPdfPath &path, bool evenOdd, NkVector<uint8> &cov) const;
 					/**
 					 * @fn ComputeCoverageRaw
-					 * @brief La couverture d'un tracé, sans le découpage courant, remise à zéro partout ailleurs : ce dont a
-					 *        besoin le découpage lui-même.
+					 * @brief La couverture d'un tracé, sans le découpage courant, remise à zéro partout ailleurs : ce
+					 * dont a besoin le découpage lui-même.
 					 * @param path Le tracé.
 					 * @param evenOdd La règle de remplissage.
 					 * @param cov Reçoit Width x Height octets de couverture.
@@ -304,12 +334,15 @@ namespace nkentseu {
 					 * @brief Retire tout découpage.
 					 */
 					void ClearClip();
+
 					/**
 					 * @fn HasClip
 					 * @brief Dit si un découpage est actif.
 					 * @return Vrai si un masque de découpage existe.
 					 */
-					bool HasClip() const { return !mClip.Empty(); }
+					bool HasClip() const {
+						return !mClip.Empty();
+					}
 
 					// ── Pile de decoupage, a COPIE PARESSEUSE ──
 					// Les operateurs q/Q du PDF sont TRES frequents (des centaines par
@@ -342,8 +375,8 @@ namespace nkentseu {
 					// taille de la page a chaque fois representait des GIGA-octets de
 					// memoire ecrite pour rien. Le defilement et le zoom en devenaient
 					// inutilisables.
-					void Rasterize(const NkPdfPath &path, bool evenOdd, NkVector<uint8> &cov, int32 *bx0,
-								   int32 *by0, int32 *bx1, int32 *by1) const;
+					void Rasterize(const NkPdfPath &path, bool evenOdd, NkVector<uint8> &cov, int32 *bx0, int32 *by0,
+								   int32 *bx1, int32 *by1) const;
 
 					int32 mW = 0, mH = 0;
 					NkVector<uint8> mPix;  // RGBA, mW*mH*4
@@ -357,9 +390,12 @@ namespace nkentseu {
 							NkVector<uint8> saved;
 							bool dirty = false;
 					};
+
 					NkVector<ClipLevel> mClipStack;
 			};
 
 		} // namespace pdf
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKPDFRASTER_H__

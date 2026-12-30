@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkSession.cpp
 // -----------------------------------------------------------------------------
 // Voir NkSession.h. Windows : RegisterApplicationRestart ; ailleurs, un repli qui compile.
@@ -27,12 +29,15 @@ namespace nkentseu {
 				void *user = nullptr;
 				bool end = false;
 		};
+
 		// Portee de fichier, initialisation constante : une statique DE FONCTION demanderait __cxa_guard_acquire
 		// (libstdc++), et l'edition de liens des applications ne tire pas cette bibliotheque.
 		NkSessionState sState;
+
 		NkSessionState &State() {
 			return sState;
 		}
+
 		constexpr const char *kArgumentRelaunch = "--reouvrir-session";
 	} // namespace
 
@@ -86,7 +91,8 @@ namespace nkentseu {
 		}
 		// RESTART_NO_CRASH | RESTART_NO_HANG | RESTART_NO_PATCH : un plantage ou un blocage ne relance pas ;
 		// un redemarrage du PC, si.
-		const HRESULT hr = ::RegisterApplicationRestart(L"--reouvrir-session", RESTART_NO_CRASH | RESTART_NO_HANG | RESTART_NO_PATCH);
+		const HRESULT hr =
+			::RegisterApplicationRestart(L"--reouvrir-session", RESTART_NO_CRASH | RESTART_NO_HANG | RESTART_NO_PATCH);
 		return SUCCEEDED(hr);
 	}
 
@@ -103,8 +109,8 @@ namespace nkentseu {
 		bool active = false;
 		if (get) {
 			DWORD value = 0, size = sizeof(value);
-			const LONG r = get(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon", L"RestartApps",
-							   0x00000010 /* RRF_RT_REG_DWORD */, nullptr, &value, &size);
+			const LONG r = get(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+							   L"RestartApps", 0x00000010 /* RRF_RT_REG_DWORD */, nullptr, &value, &size);
 			if (r == 0) {
 				active = value != 0;
 				if (known)

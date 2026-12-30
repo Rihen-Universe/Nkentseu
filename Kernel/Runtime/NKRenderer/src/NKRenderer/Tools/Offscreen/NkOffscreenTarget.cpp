@@ -1,6 +1,8 @@
 // =============================================================================
 // NkOffscreenTarget.cpp  — NKRenderer v4.0
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include "NkOffscreenTarget.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
@@ -97,9 +99,7 @@ namespace nkentseu {
 				if (NkICommandBuffer *cmd = mDevice->CreateCommandBuffer()) {
 					if (cmd->Begin()) {
 						cmd->SetClearColor(0.f, 0.f, 0.f, 0.f);
-						if (cmd->BeginRenderPass(mRP, mFBO,
-												 NkRect2D{0, 0, (int32)desc.width,
-														  (int32)desc.height}))
+						if (cmd->BeginRenderPass(mRP, mFBO, NkRect2D{0, 0, (int32)desc.width, (int32)desc.height}))
 							cmd->EndRenderPass();
 						cmd->End();
 						mDevice->Submit(&cmd, 1);
@@ -176,14 +176,16 @@ namespace nkentseu {
 			NkTextureHandle colorRHI = mTexLib->GetRHIHandle(mColor);
 			NkICommandBuffer *cmd = mDevice->CreateCommandBuffer();
 			if (cmd && cmd->Begin()) {
-				cmd->TextureBarrier(colorRHI, NkResourceState::NK_ResourceState_Shader_Read, NkResourceState::NK_ResourceState_Transfer_Src);
+				cmd->TextureBarrier(colorRHI, NkResourceState::NK_ResourceState_Shader_Read,
+									NkResourceState::NK_ResourceState_Transfer_Src);
 				NkBufferTextureCopyRegion region{};
 				region.width = mDesc.width;
 				region.height = mDesc.height;
 				region.depth = 1;
 				region.bufferRowPitch = 0; // tight packed (width*4)
 				cmd->CopyTextureToBuffer(colorRHI, mReadBuf, region);
-				cmd->TextureBarrier(colorRHI, NkResourceState::NK_ResourceState_Transfer_Src, NkResourceState::NK_ResourceState_Shader_Read);
+				cmd->TextureBarrier(colorRHI, NkResourceState::NK_ResourceState_Transfer_Src,
+									NkResourceState::NK_ResourceState_Shader_Read);
 				cmd->End();
 				mDevice->Submit(&cmd, 1);
 			}

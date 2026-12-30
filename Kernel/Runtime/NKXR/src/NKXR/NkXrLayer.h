@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkXrLayer.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -21,8 +22,9 @@
 //   - Pointeurs non possédants : les couches décrivent, la session consomme
 //     pendant EndFrame, rien ne survit à l'appel.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -40,14 +42,15 @@ namespace nkentseu {
 		// ── Une vue de la couche de projection (un œil) ──────────────────────
 		/**
 		 * @struct NkXrProjectionLayerView
-		 * @brief Une vue de la couche de projection (un œil) : pose et champ utilisés au rendu, swapchain et image rendue.
+		 * @brief Une vue de la couche de projection (un œil) : pose et champ utilisés au rendu, swapchain et image
+		 * rendue.
 		 * @ingroup NKXR
 		 */
 		struct NkXrProjectionLayerView {
-			NkXrPose pose{};             ///< Pose de l'œil utilisée au rendu.
-			NkXrFov fov{};               ///< FOV utilisé au rendu.
-			NkXrSwapchain *swapchain = nullptr;
-			uint32 imageIndex = 0;
+				NkXrPose pose{}; ///< Pose de l'œil utilisée au rendu.
+				NkXrFov fov{};	 ///< FOV utilisé au rendu.
+				NkXrSwapchain *swapchain = nullptr;
+				uint32 imageIndex = 0;
 		};
 
 		// ── Couche de projection : la scène stéréo ───────────────────────────
@@ -57,9 +60,9 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrLayerProjection {
-			// Espace dans lequel les poses des vues sont exprimées.
-			NkXrSpaceType space = NkXrSpaceType::NK_XrSpaceType_Stage;
-			NkXrProjectionLayerView views[NK_XR_EYE_COUNT]{};
+				// Espace dans lequel les poses des vues sont exprimées.
+				NkXrSpaceType space = NkXrSpaceType::NK_XrSpaceType_Stage;
+				NkXrProjectionLayerView views[NK_XR_EYE_COUNT]{};
 		};
 
 		// ── Couche quad : un rectangle dans le monde ─────────────────────────
@@ -69,11 +72,11 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrLayerQuad {
-			NkXrSpaceType space = NkXrSpaceType::NK_XrSpaceType_Local;
-			NkXrPose pose{};             ///< Centre du quad dans l'espace.
-			NkVec2f sizeMeters{ 1.f, 1.f };
-			NkXrSwapchain *swapchain = nullptr;
-			uint32 imageIndex = 0;
+				NkXrSpaceType space = NkXrSpaceType::NK_XrSpaceType_Local;
+				NkXrPose pose{}; ///< Centre du quad dans l'espace.
+				NkVec2f sizeMeters{1.f, 1.f};
+				NkXrSwapchain *swapchain = nullptr;
+				uint32 imageIndex = 0;
 		};
 
 		// ── Ce qu'EndFrame reçoit ────────────────────────────────────────────
@@ -84,12 +87,12 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrFrameEndInfo {
-			// Reprendre le predictedDisplayTime du WaitFrame de CETTE frame :
-			// c'est lui qui date les poses soumises.
-			NkXrTime displayTime = 0;
-			const NkXrLayerProjection *projection = nullptr;
-			const NkXrLayerQuad *quads = nullptr;
-			uint32 quadCount = 0;
+				// Reprendre le predictedDisplayTime du WaitFrame de CETTE frame :
+				// c'est lui qui date les poses soumises.
+				NkXrTime displayTime = 0;
+				const NkXrLayerProjection *projection = nullptr;
+				const NkXrLayerQuad *quads = nullptr;
+				uint32 quadCount = 0;
 		};
 
 	} // namespace xr

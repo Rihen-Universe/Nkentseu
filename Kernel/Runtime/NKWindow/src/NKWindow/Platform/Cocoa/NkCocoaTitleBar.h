@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCocoaTitleBar.h
  * @brief La barre de titre dessinée par l'application, sur macOS.
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKCOCOATITLEBAR_H__
+#define __NKENTSEU_NKWINDOW_NKCOCOATITLEBAR_H__
 // =============================================================================
 // NkCocoaTitleBar.h — la barre de titre DESSINEE par l'application, sur macOS
 // -----------------------------------------------------------------------------
@@ -42,7 +47,7 @@ namespace nkentseu {
 	/// Ce que le systeme reserve dans une barre de titre integree, en PIXELS de la zone client (le repere des
 	/// evenements souris et du dessin : points x backingScaleFactor).
 	///
-	/// (17/12/2026, M1, fenetres-mac-1) LES BOUTONS SONT LES NOTRES. Rodolf : « biensur ca doit etre sur nos system
+	/// (17/12/2026, M1) LES BOUTONS SONT LES NOTRES. Rodolf : « biensur ca doit etre sur nos system
 	/// personaliser pas ceux natif ». La fenetre integree reste titree (bords, zoom, plein ecran et rangement d'AppKit)
 	/// mais les trois boutons du systeme sont CACHES ; l'application peint les siens et appelle Close, Minimize,
 	/// Maximize/Restore, NkCocoaTitleBarMaximizeMenu. `integree` GARDE SON SENS d'avant (« les boutons du systeme sont
@@ -50,26 +55,27 @@ namespace nkentseu {
 	/// vide. Le kit de M2 lit `titree` et `systemButtons`. NK_MAC_BARRE=boutons-systeme (contre-epreuve des bancs) rend
 	/// l'etat du 14/12 : boutons du systeme visibles, `integree` vrai.
 	struct NkCocoaTitleBarInfo {
-			bool integrated = false;		///< les boutons du SYSTEME sont visibles (titree + systemButtons) : le sens du 14/12
-			bool fullScreen = false;	///< plein ecran natif : AppKit cache la barre, rien a reserver
-			float32 leftMargin = 0.f;	///< largeur a laisser libre a gauche (les trois boutons + une marge)
+			bool integrated =
+				false; ///< les boutons du SYSTEME sont visibles (titree + systemButtons) : le sens du 14/12
+			bool fullScreen = false;	 ///< plein ecran natif : AppKit cache la barre, rien a reserver
+			float32 leftMargin = 0.f;	 ///< largeur a laisser libre a gauche (les trois boutons + une marge)
 			float32 buttonsHeight = 0.f; ///< hauteur de la bande occupee par les boutons (depuis le haut)
 			// (17/12/2026, M1) ce que le kit de M2 lit
-			bool titled = false;		 ///< titree, barre transparente, contenu pleine taille : bords et zoom d'AppKit
+			bool titled = false;		///< titree, barre transparente, contenu pleine taille : bords et zoom d'AppKit
 			bool systemButtons = false; ///< les boutons du systeme sont visibles (contre-epreuve seulement)
-			bool zoomed = false;		 ///< agrandie (zoom du Mac) : notre bouton montre « restaurer »
-			bool placed = false;		 ///< placee a gauche ou a droite par NkCocoaTitleBarPlace (pas agrandie)
-			bool menusVisible = true;	 ///< la barre des menus du systeme est montree (en plein ecran : souris en haut)
-			float32 menusHeight = 0.f;	 ///< hauteur de la barre des menus (encoche comprise) : en plein ecran, notre barre
-										 ///< se pose dessous quand `menusVisible`
+			bool zoomed = false;		///< agrandie (zoom du Mac) : notre bouton montre « restaurer »
+			bool placed = false;		///< placee a gauche ou a droite par NkCocoaTitleBarPlace (pas agrandie)
+			bool menusVisible = true;	///< la barre des menus du systeme est montree (en plein ecran : souris en haut)
+			float32 menusHeight = 0.f;	///< hauteur de la barre des menus (encoche comprise) : en plein ecran, notre
+										///< barre se pose dessous quand `menusVisible`
 	};
 
 	/// (17/12/2026, M1) Ou placer la fenetre sur SON ecran (la partie utile : sans la barre des menus ni le Dock).
 	enum class NkCocoaPlacement : uint32 {
 		NK_COCOA_PLACEMENT_LEFT = 0, ///< moitie gauche de l'ecran
-		NK_COCOA_PLACEMENT_RIGHT,	   ///< moitie droite de l'ecran
-		NK_COCOA_PLACEMENT_FILL,	   ///< tout l'ecran utile (le zoom du Mac : Maximize)
-		NK_COCOA_PLACEMENT_CENTRER	   ///< meme taille, au centre
+		NK_COCOA_PLACEMENT_RIGHT,	 ///< moitie droite de l'ecran
+		NK_COCOA_PLACEMENT_FILL,	 ///< tout l'ecran utile (le zoom du Mac : Maximize)
+		NK_COCOA_PLACEMENT_CENTRER	 ///< meme taille, au centre
 	};
 
 	/// Passe une fenetre SANS CADRE (`frame = false`) en barre de titre integree. Idempotent. Rend faux si la fenetre
@@ -98,3 +104,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_MACOS
+
+#endif // __NKENTSEU_NKWINDOW_NKCOCOATITLEBAR_H__

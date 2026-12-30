@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKSWSHADERBRIDGE_H__
+#define __NKENTSEU_NKRHI_NKSWSHADERBRIDGE_H__
 /**
  * @file NkSWShaderBridge.h
  * @brief Le pont NkSL vers le dorsal logiciel : la réflexion d'un nuanceur NkSL devient des fonctions de sommets
@@ -215,7 +220,8 @@ namespace nkentseu {
 			if (location == 1) {
 				if (type == NkSLBaseType::NK_SLBaseType_Vec2)
 					return AttrSemantic::NK_AttrSemantic_UV;
-				if (type == NkSLBaseType::NK_SLBaseType_Vec3 || type == NkSLBaseType::NK_SLBaseType_Vec4 || type == NkSLBaseType::NK_SLBaseType_Uvec4)
+				if (type == NkSLBaseType::NK_SLBaseType_Vec3 || type == NkSLBaseType::NK_SLBaseType_Vec4 ||
+					type == NkSLBaseType::NK_SLBaseType_Uvec4)
 					return AttrSemantic::NK_AttrSemantic_Color;
 			}
 
@@ -278,7 +284,8 @@ namespace nkentseu {
 				off += a.bytes;
 
 				// Déterminer la sémantique
-				if (mapping && mapping->isSet[a.location] && mapping->semantics[a.location] != AttrSemantic::NK_AttrSemantic_Auto) {
+				if (mapping && mapping->isSet[a.location] &&
+					mapping->semantics[a.location] != AttrSemantic::NK_AttrSemantic_Auto) {
 					a.semantic = mapping->semantics[a.location];
 				} else {
 					a.semantic = AutoSemantic(a.location, a.type, hasPos, hasCol, hasUV, hasNorm);
@@ -539,7 +546,8 @@ namespace nkentseu {
 							cr = x;
 							cg = y;
 							cb = z;
-							ca = (attrs[i].type == NkSLBaseType::NK_SLBaseType_Vec4 || attrs[i].type == NkSLBaseType::NK_SLBaseType_Uvec4)
+							ca = (attrs[i].type == NkSLBaseType::NK_SLBaseType_Vec4 ||
+								  attrs[i].type == NkSLBaseType::NK_SLBaseType_Uvec4)
 									 ? w
 									 : 1.f;
 							break;
@@ -704,8 +712,8 @@ namespace nkentseu {
 			// ── Vertex ────────────────────────────────────────────────────────────────
 			NkSLCompileOptions vo;
 			vo.entryPoint = "vert_main";
-			auto vr =
-				compiler.CompileWithReflection(vertSrc, NkSLStage::NK_SLStage_Vertex, NkSLTarget::NK_SLTarget_Cplusplus, vo, vertName);
+			auto vr = compiler.CompileWithReflection(vertSrc, NkSLStage::NK_SLStage_Vertex,
+													 NkSLTarget::NK_SLTarget_Cplusplus, vo, vertName);
 
 			if (!vr.result.success) {
 				res.error = "Vertex: ";
@@ -719,8 +727,8 @@ namespace nkentseu {
 			// ── Fragment ──────────────────────────────────────────────────────────────
 			NkSLCompileOptions fo;
 			fo.entryPoint = "frag_main";
-			auto fr =
-				compiler.CompileWithReflection(fragSrc, NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_Cplusplus, fo, fragName);
+			auto fr = compiler.CompileWithReflection(fragSrc, NkSLStage::NK_SLStage_Fragment,
+													 NkSLTarget::NK_SLTarget_Cplusplus, fo, fragName);
 
 			if (!fr.result.success) {
 				res.error = "Fragment: ";
@@ -879,3 +887,5 @@ namespace nkentseu {
 
 	} // namespace swbridge
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKSWSHADERBRIDGE_H__

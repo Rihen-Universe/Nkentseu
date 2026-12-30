@@ -1,8 +1,13 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSCENECONTEXT_H__
+#define __NKENTSEU_NKRENDERER_NKSCENECONTEXT_H__
 // =============================================================================
 // NkSceneContext.h  — NKRenderer v5.0  (Core/)
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // Contexte d'une frame de rendu 3D : camera, lumieres, IBL, fog, time.
 // Fourni par l'utilisateur a NkRender3D::BeginScene(ctx).
@@ -13,7 +18,8 @@
 // =============================================================================
 /**
  * @file NkSceneContext.h
- * @brief Le contexte d'une image de rendu 3D (caméra, lumières, IBL, brouillard, temps), passé à NkRender3D::BeginScene.
+ * @brief Le contexte d'une image de rendu 3D (caméra, lumières, IBL, brouillard, temps), passé à
+ * NkRender3D::BeginScene.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
@@ -26,7 +32,7 @@ namespace nkentseu {
 		// =====================================================================
 		// NkSceneContext
 		// =====================================================================
-		// (21/12/2026, kit-r3d-mac-1) Le clang d'Apple signale aussi les champs [[deprecated]] ci-dessous
+		// (21/12/2026) Le clang d'Apple signale aussi les champs [[deprecated]] ci-dessous
 		// quand il ENGENDRE la copie implicite du contexte (`mCtx = ctx` de NkRender3D::BeginScene : 6
 		// avertissements a la construction du kit R3D pour Mac), et il les place ICI, sur la structure.
 		// Ces signalements sont tus sur la structure seulement : un apprenant qui ECRIT l'un de ces champs
@@ -128,3 +134,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKSCENECONTEXT_H__

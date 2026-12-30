@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NkUIWidgets.h
 // @Brief   Tous les widgets NkUI — API immédiat-mode.
@@ -23,6 +26,9 @@
 // -----------------------------------------------------------------------------
 
 #pragma once
+
+#ifndef __NKENTSEU_NKUI_NKUIWIDGETS_H__
+#define __NKENTSEU_NKUI_NKUIWIDGETS_H__
 
 /*
  * NKUI_MAINTENANCE_GUIDE
@@ -902,3 +908,5 @@ namespace nkentseu {
 
 	} // namespace nkui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKUI_NKUIWIDGETS_H__

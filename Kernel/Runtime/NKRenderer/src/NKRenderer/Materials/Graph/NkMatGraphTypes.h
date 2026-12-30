@@ -1,7 +1,11 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 /**
  * @file NkMatGraphTypes.h
- * @brief Les types de prises et la bibliothèque de prototypes de nœuds des graphes de matériau, posés sur le cœur NKGraph.
+ * @brief Les types de prises et la bibliothèque de prototypes de nœuds des graphes de matériau, posés sur le cœur
+ * NKGraph.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
@@ -9,7 +13,7 @@
 // @File    NkMatGraphTypes.h
 // @Brief   COUCHE 3 pour les materiaux : types de sockets et bibliotheque de
 //          prototypes de noeuds, poses SUR le coeur agnostique NKGraph.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // OU CE FICHIER SE SITUE, ET POURQUOI CA COMPTE
@@ -51,6 +55,7 @@ namespace nkentseu {
 	namespace renderer {
 		namespace matgraph {
 
+			// clang-format off
 			using graph::NkGraphProp;
 			using graph::NkGraphValue;
 			using graph::NkNode;
@@ -61,6 +66,7 @@ namespace nkentseu {
 			using graph::NkTypeId;
 			using graph::NK_NODE_INVALID;
 			using graph::NK_TYPE_INVALID;
+			// clang-format on
 
 			// ── LES TYPES DE PRISES D'UN GRAPHE DE MATERIAU ──────────────────
 			// Ce sont des NOMS que le coeur enregistre et compare sans jamais
@@ -183,8 +189,8 @@ namespace nkentseu {
 
 			namespace detail {
 				static const NkMatOperation kOpsMath[] = {
-					{"ajouter", "Add"},		  {"soustraire", "Subtract"}, {"multiplier", "Multiply"},
-					{"diviser", "Divide"},	  {"minimum", "Minimum"},	  {"maximum", "Maximum"},
+					{"ajouter", "Add"},		{"soustraire", "Subtract"}, {"multiplier", "Multiply"},
+					{"diviser", "Divide"},	{"minimum", "Minimum"},		{"maximum", "Maximum"},
 					{"puissance", "Power"},
 				};
 				static const uint32 kOpsMathCount = 7;
@@ -244,13 +250,18 @@ namespace nkentseu {
 				// et pourquoi le compilateur doit refuser de lire la mauvaise : brancher
 				// `vector` apres un produit scalaire rendrait un vecteur invente.
 				static const NkMatOperation kVectorOps[] = {
-					{"ajouter", "Add"},           {"soustraire", "Subtract"},
-					{"multiplier", "Multiply"},   {"diviser", "Divide"},
-					{"produit_vectoriel", "Cross Product"}, {"normaliser", "Normalize"},
-					{"absolu", "Absolute"},       {"minimum", "Minimum"},
+					{"ajouter", "Add"},
+					{"soustraire", "Subtract"},
+					{"multiplier", "Multiply"},
+					{"diviser", "Divide"},
+					{"produit_vectoriel", "Cross Product"},
+					{"normaliser", "Normalize"},
+					{"absolu", "Absolute"},
+					{"minimum", "Minimum"},
 					{"maximum", "Maximum"},
 					// Les trois qui rendent un SCALAIRE :
-					{"produit_scalaire", "Dot Product"}, {"longueur", "Length"},
+					{"produit_scalaire", "Dot Product"},
+					{"longueur", "Length"},
 					{"distance", "Distance"},
 				};
 				static const uint32 kVectorOpsCount = 12;
@@ -433,12 +444,12 @@ namespace nkentseu {
 			// PARAMETRES, et il n existe qu une lecture.
 			enum class NkMatPointsError : uint8 {
 				NK_MatPointsError_OK = 0,
-				NK_MatPointsError_Missing,	  ///< pas de propriete : cas LEGITIME, valeur par defaut
-				NK_MatPointsError_Malformed,	  ///< le compte de reels n est pas un multiple du pas
-				NK_MatPointsError_Empty,		  ///< zero element
-				NK_MatPointsError_Not_Enough,	  ///< au moins un, mais sous le plancher du noeud
-				NK_MatPointsError_Too_Many_Elements,	  ///< au-dela du plafond
-				NK_MatPointsError_Unsorted,	  ///< positions dans le DESORDRE : il faut les reordonner
+				NK_MatPointsError_Missing,			 ///< pas de propriete : cas LEGITIME, valeur par defaut
+				NK_MatPointsError_Malformed,		 ///< le compte de reels n est pas un multiple du pas
+				NK_MatPointsError_Empty,			 ///< zero element
+				NK_MatPointsError_Not_Enough,		 ///< au moins un, mais sous le plancher du noeud
+				NK_MatPointsError_Too_Many_Elements, ///< au-dela du plafond
+				NK_MatPointsError_Unsorted,			 ///< positions dans le DESORDRE : il faut les reordonner
 				// ⚠️ DEUX ELEMENTS A LA MEME POSITION EST UN AUTRE DEFAUT, et il se
 				// repare autrement : le desordre se corrige en reordonnant, une
 				// egalite en DEPLACANT un element. Un message commun obligerait
@@ -447,8 +458,8 @@ namespace nkentseu {
 				NK_MatPointsError_Equal_Positions,
 			};
 
-			inline NkMatPointsError NkMatLisPointsTries(const NkGraphValue *v, uint32 pas, uint32 mini,
-														 uint32 maxi, uint32 *outCount) {
+			inline NkMatPointsError NkMatLisPointsTries(const NkGraphValue *v, uint32 pas, uint32 mini, uint32 maxi,
+														uint32 *outCount) {
 				if (outCount)
 					*outCount = 0;
 				if (!v || !v->IsSet())
@@ -487,13 +498,13 @@ namespace nkentseu {
 			// Les deux appels nommes. Ils ne REFONT rien : ils fixent le pas, le
 			// plancher et le plafond de leur noeud, une seule fois chacun.
 			inline NkMatPointsError NkMatLisRampe(const NkGraphValue *v, uint32 *outArrets) {
-				return NkMatLisPointsTries(v, NK_RAMP_REELS_PAR_ARRET, NK_RAMP_ARRETS_MIN,
-										   NK_RAMP_ARRETS_MAX, outArrets);
+				return NkMatLisPointsTries(v, NK_RAMP_REELS_PAR_ARRET, NK_RAMP_ARRETS_MIN, NK_RAMP_ARRETS_MAX,
+										   outArrets);
 			}
 
 			inline NkMatPointsError NkMatReadCurve(const NkGraphValue *v, uint32 *outPoints) {
-				return NkMatLisPointsTries(v, NK_CURVE_REELS_PAR_POINT, NK_CURVE_POINTS_MIN,
-										   NK_CURVE_POINTS_MAX, outPoints);
+				return NkMatLisPointsTries(v, NK_CURVE_REELS_PAR_POINT, NK_CURVE_POINTS_MIN, NK_CURVE_POINTS_MAX,
+										   outPoints);
 			}
 
 			// ⚠️ DEUX VOCABULAIRES, UNE SEULE CLASSIFICATION. Ce qui ne doit pas
@@ -758,8 +769,8 @@ namespace nkentseu {
 				if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_'))
 					return false;
 				for (; *p; ++p) {
-					const bool ok = (*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') ||
-									(*p >= '0' && *p <= '9') || *p == '_';
+					const bool ok =
+						(*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '_';
 					if (!ok)
 						return false;
 				}
@@ -987,6 +998,7 @@ namespace nkentseu {
 						const char *key;
 						const char *pourquoiPas;
 				};
+
 				static const NkMatUnavailableNode kIndisponibles[] = {
 					{"mat.info_objet",
 					 "aucune donnee PAR OBJET n'atteint le fragment : le shader engendre ne dispose que du bloc "
@@ -999,27 +1011,33 @@ namespace nkentseu {
 			inline uint32 NkMatUVChannelCount() {
 				return detail::kUVChannelsCount;
 			}
+
 			inline const NkMatChannel *NkMatUVChannelAt(uint32 i) {
 				return i < detail::kUVChannelsCount ? &detail::kUVChannels[i] : nullptr;
 			}
+
 			inline const NkMatChannel *NkMatFindUVChannel(const char *key) {
 				for (uint32 i = 0; i < detail::kUVChannelsCount; ++i)
 					if (NkMatKeyEquals(detail::kUVChannels[i].key, key))
 						return &detail::kUVChannels[i];
 				return nullptr;
 			}
+
 			inline uint32 NkMatAttributCount() {
 				return detail::kAttributsCount;
 			}
+
 			inline const NkMatChannel *NkMatAttributAt(uint32 i) {
 				return i < detail::kAttributsCount ? &detail::kAttributs[i] : nullptr;
 			}
+
 			inline const NkMatChannel *NkMatFindAttribute(const char *key) {
 				for (uint32 i = 0; i < detail::kAttributsCount; ++i)
 					if (NkMatKeyEquals(detail::kAttributs[i].key, key))
 						return &detail::kAttributs[i];
 				return nullptr;
 			}
+
 			// Rend la RAISON de l'indisponibilite, ou nullptr si la cle n'est pas
 			// dans la liste. Sert a distinguer « je ne connais pas ce noeud » de
 			// « je le connais et voici ce qui manque ».
@@ -1029,6 +1047,7 @@ namespace nkentseu {
 						return detail::kIndisponibles[i].pourquoiPas;
 				return nullptr;
 			}
+
 			// Le nom public de la sortie : meme grammaire qu'un parametre expose,
 			// et pour la meme raison — c'est une cle que du code de jeu ecrira.
 			static const char *const NK_MPROP_OUTPUT_NAME = "nom";
@@ -1045,6 +1064,7 @@ namespace nkentseu {
 						bool implemente;
 						const char *pourquoiPas; ///< non nul quand implemente == false
 				};
+
 				static const NkMatOutputStage kEtages[] = {
 					{"par_materiau", "par materiau, cote processeur", true, nullptr},
 					// (b1), construit le 2026-08-22. Format signe par Rodolf :
@@ -1115,6 +1135,7 @@ namespace nkentseu {
 			static const char *const NK_MPROP_TYPE = "type";
 			static const char *const NK_MPROP_STOPS = "arrets";
 			static const char *const NK_MPROP_INTERP = "interpolation";
+
 			namespace detail {
 
 				// Principled REDUIT a ce qui a un sens dans un rasteriseur, et
@@ -1536,7 +1557,7 @@ namespace nkentseu {
 			// plausibles. C'est precisement la forme de defaut la plus couteuse de
 			// ce depot. Un tableau de capacite fixe rend les adresses STABLES par
 			// construction, et le plafond se refuse EN SE NOMMANT.
-			static const uint32 NK_MAT_GROUPS_MAX = 32;	   ///< groupes vivants simultanement
+			static const uint32 NK_MAT_GROUPS_MAX = 32;		   ///< groupes vivants simultanement
 			static const uint32 NK_MAT_GROUP_SOCKETS_MAX = 16; ///< prises par groupe
 			static const uint32 NK_MAT_NAME_MAX = 48;		   ///< octets d'un nom, zero final compris
 
@@ -1578,12 +1599,12 @@ namespace nkentseu {
 			enum class NkMatRegistryError : uint8 {
 				NK_MatRegistryError_OK = 0,
 				NK_MatRegistryError_Name_Empty,
-				NK_MatRegistryError_Name_Too_Long,	 ///< la cle, le libelle ou un nom de prise depasse NK_MAT_NAME_MAX
-				NK_MatRegistryError_Already_Static,	 ///< la condition de Rodolf : ne JAMAIS eclipser un proto compile
-				NK_MatRegistryError_Already_Registered,	 ///< deux groupes du meme nom
-				NK_MatRegistryError_Full,			 ///< NK_MAT_GROUPS_MAX atteint
-				NK_MatRegistryError_Too_Many_Sockets,	 ///< NK_MAT_GROUP_SOCKETS_MAX atteint
-				NK_MatRegistryError_No_Socket,		 ///< un prototype sans aucune prise ne sert a rien
+				NK_MatRegistryError_Name_Too_Long,	///< la cle, le libelle ou un nom de prise depasse NK_MAT_NAME_MAX
+				NK_MatRegistryError_Already_Static, ///< la condition de Rodolf : ne JAMAIS eclipser un proto compile
+				NK_MatRegistryError_Already_Registered, ///< deux groupes du meme nom
+				NK_MatRegistryError_Full,				///< NK_MAT_GROUPS_MAX atteint
+				NK_MatRegistryError_Too_Many_Sockets,	///< NK_MAT_GROUP_SOCKETS_MAX atteint
+				NK_MatRegistryError_No_Socket,			///< un prototype sans aucune prise ne sert a rien
 			};
 
 			inline const char *NkMatRegistryErrorName(NkMatRegistryError e) {
@@ -1607,7 +1628,6 @@ namespace nkentseu {
 				}
 				return "?";
 			}
-
 
 			// ═════════════════════════════════════════════════════════════════
 			// ✅ DEFAUT CORRIGE LE 2026-08-23 — il etait declare ici depuis la
@@ -1650,7 +1670,7 @@ namespace nkentseu {
 			class NkMatRegistreProtos {
 				public:
 					NkMatRegistryError Enregistre(const char *key, const char *label, const NkMatSocketDecl *sockets,
-												   uint32 n, bool parPixel);
+												  uint32 n, bool parPixel);
 
 					const NkMatNodeProto *Found(const char *key) const {
 						for (uint32 i = 0; i < mN; ++i)
@@ -1736,8 +1756,8 @@ namespace nkentseu {
 			// frapper a la porte laisserait entrer exactement ce que Rodolf a
 			// demande de refuser.
 			inline NkMatRegistryError NkMatRegistreProtos::Enregistre(const char *key, const char *label,
-																	   const NkMatSocketDecl *sockets, uint32 n,
-																	   bool parPixel) {
+																	  const NkMatSocketDecl *sockets, uint32 n,
+																	  bool parPixel) {
 				if (!key || !key[0])
 					return NkMatRegistryError::NK_MatRegistryError_Name_Empty;
 				if (detail::MatLength(key) + 1u > NK_MAT_NAME_MAX || detail::MatLength(label) + 1u > NK_MAT_NAME_MAX)
@@ -1801,8 +1821,7 @@ namespace nkentseu {
 			// designer « couleur » ici et « vecteur » la. C'est la meme regle que
 			// le controle d'interface de NkGraphDocument, et pour la meme raison.
 			inline NkMatRegistryError NkMatRegisterGroup(NkMatRegistreProtos &reg, const graph::NkNodeGraph &subGraph,
-													 const char *key,
-															 const char *label = nullptr) {
+														 const char *key, const char *label = nullptr) {
 				NkMatSocketDecl decls[NK_MAT_GROUP_SOCKETS_MAX];
 				uint32 n = 0;
 				bool tooManySockets = false;
@@ -1925,7 +1944,7 @@ namespace nkentseu {
 			// Rend le nombre de prototypes proposables ; remplit `out` jusqu'a
 			// `maxOut`. `out` peut etre nul pour ne compter que.
 			inline uint32 NkMatNodesForSocket(const NkMatRegistreProtos &reg, const NkNodeGraph &g, NkTypeId socketType,
-											   const NkMatNodeProto **out = nullptr, uint32 maxOut = 0) {
+											  const NkMatNodeProto **out = nullptr, uint32 maxOut = 0) {
 				if (socketType == NK_TYPE_INVALID)
 					return 0;
 				uint32 n = 0;
@@ -1959,9 +1978,9 @@ namespace nkentseu {
 
 			// La meme question, posee comme l'interface la pose : « sur CETTE
 			// prise de CE noeud ». Rend 0 si la prise est declaree constante.
-			inline uint32 NkMatNodesForSocketOf(const NkMatRegistreProtos &reg, const NkNodeGraph &g, const char *protoKey,
-												 const char *socket,
-												 const NkMatNodeProto **out = nullptr, uint32 maxOut = 0) {
+			inline uint32 NkMatNodesForSocketOf(const NkMatRegistreProtos &reg, const NkNodeGraph &g,
+												const char *protoKey, const char *socket,
+												const NkMatNodeProto **out = nullptr, uint32 maxOut = 0) {
 				const NkMatNodeProto *p = NkMatFindProto(reg, protoKey);
 				if (!p || !socket)
 					return 0;
@@ -1991,7 +2010,7 @@ namespace nkentseu {
 			// la construction rendrait le graphe chargeable mais pas editable.
 			enum class NkMatGraphError : uint8 {
 				NK_MatGraphError_OK = 0,
-				NK_MatGraphError_No_Output,	   ///< aucun Material Output
+				NK_MatGraphError_No_Output,		  ///< aucun Material Output
 				NK_MatGraphError_Multiple_Output, ///< plusieurs Material Output
 				NK_MatGraphError_Output_Unlinked, ///< la sortie existe mais rien n'y entre
 				NK_MatGraphError_Cycle,
@@ -2027,8 +2046,7 @@ namespace nkentseu {
 			// diagnostics qui en designent un -- « type-de-noeud-inconnu » sans
 			// dire lequel obligerait a fouiller un graphe de cent noeuds.
 			inline NkMatGraphError NkMatValidate(const NkMatRegistreProtos &reg, const NkNodeGraph &g,
-										 NkNodeId *outOutput = nullptr,
-												 NkString *outDetail = nullptr) {
+												 NkNodeId *outOutput = nullptr, NkString *outDetail = nullptr) {
 				NkNodeId found = graph::NK_NODE_INVALID;
 				uint32 count = 0;
 

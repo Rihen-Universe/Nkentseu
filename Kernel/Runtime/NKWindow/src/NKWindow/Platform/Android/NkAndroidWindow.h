@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkAndroidWindow.h
  * @brief Données Android de la fenêtre (NkWindow) : des données seulement.
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKANDROIDWINDOW_H__
+#define __NKENTSEU_NKWINDOW_NKANDROIDWINDOW_H__
 // =============================================================================
 // NkAndroidWindow.h — Android platform data for NkWindow (data only)
 // =============================================================================
@@ -63,8 +68,8 @@ namespace nkentseu {
 	///        (la configuration, sinon la taille) et la zone sûre de `window`. Émet NkWindowOrientationChangedEvent si
 	///        l'angle ou la forme a changé, NkWindowSafeAreaChangedEvent si la zone sûre a changé ; rien sinon (un
 	///        redimensionnement sans rotation n'émet rien). Appelée par le système d'événements sur
-	///        APP_CMD_CONFIG_CHANGED et APP_CMD_WINDOW_RESIZED (les deux arrivent à chaque rotation : la seconde voit la
-	///        zone sûre déjà recalculée).
+	///        APP_CMD_CONFIG_CHANGED et APP_CMD_WINDOW_RESIZED (les deux arrivent à chaque rotation : la seconde voit
+	///        la zone sûre déjà recalculée).
 	/// @param window La fenêtre Android à relire.
 	void NkAndroidOnDisplayChanged(NkWindow &window);
 	// La bascule de volume regle le flux MEDIA meme quand l'application se tait
@@ -80,8 +85,9 @@ namespace nkentseu {
 	/// Hors mode proprietaire d'appareil, le systeme laisse une sortie -- et
 	/// c'est deliberé de sa part.
 	bool NkAndroidPinScreen(struct android_app *app, bool active);
-	/// (07/11, 1.5.8) FERME l'activite : la boucle de l'application est finie (retour non reclame, fermeture demandee) et il faut le dire au systeme.
-	/// Sans cela la boucle s'arretait mais l'activite restait au premier plan, figee : « retour sans effet » (constate sur l'emulateur avec FoodHunt).
+	/// (07/11, 1.5.8) FERME l'activite : la boucle de l'application est finie (retour non reclame, fermeture demandee)
+	/// et il faut le dire au systeme. Sans cela la boucle s'arretait mais l'activite restait au premier plan, figee : «
+	/// retour sans effet » (constate sur l'emulateur avec FoodHunt).
 	bool NkAndroidFinishActivity(struct android_app *app);
 	/// Vrai si l'ecran est allume. `out_of_service` rend vrai quand la question
 	/// n'a pas pu etre posee -- une reponse par defaut qui se tait serait
@@ -97,17 +103,21 @@ namespace nkentseu {
 	/// Un banc de saisie doit alors rougir. Lue une fois par processus ; absente sur un telephone ordinaire.
 	bool NkAndroidMutationImeMuted();
 	/// (14/12/2026, nkora-clavier-2) L'ETAT REEL du clavier virtuel, tel que le contenu de l'activite le montre
-	/// (NkAndroidEventSystem.cpp, NkAndroidFollowKeyboard) : IsSoftKeyboardVisible le suit. Un clavier ferme par le retour
-	/// du systeme n'est plus « visible » (avant : vrai jusqu'au prochain HideSoftKeyboard du jeu).
+	/// (NkAndroidEventSystem.cpp, NkAndroidFollowKeyboard) : IsSoftKeyboardVisible le suit. Un clavier ferme par le
+	/// retour du systeme n'est plus « visible » (avant : vrai jusqu'au prochain HideSoftKeyboard du jeu).
 	void NkAndroidRecordRealKeyboard(bool visible);
-	/// (16/12/2026) Pose la taille des tampons d'une fenetre : l x h pixels de l'ecran (0, 0 : toute la fenetre), reduits par la
-	/// regle de NKWindow/Core/NkReducedSurface.h s'il y en a une. Retient la taille REELLE, que la fenetre native ne dit plus.
+	/// (16/12/2026) Pose la taille des tampons d'une fenetre : l x h pixels de l'ecran (0, 0 : toute la fenetre),
+	/// reduits par la regle de NKWindow/Core/NkReducedSurface.h s'il y en a une. Retient la taille REELLE, que la
+	/// fenetre native ne dit plus.
 	void NkAndroidSetBuffers(ANativeWindow *nw, int32 l, int32 h);
 	void NkAndroidRealSize(ANativeWindow *nw, int32 &l, int32 &h);
-	/// LA taille de la fenetre, pour tout le monde (rendu, mise en page, evenements) : celle des tampons. Sans reduction : getWidth, getHeight, comme
-	/// avant. Reduite : la taille posee, car getWidth redit celle de l'ecran (mesure sur Android 14 : 1080 pour un tampon de 720, page decalee).
+	/// LA taille de la fenetre, pour tout le monde (rendu, mise en page, evenements) : celle des tampons. Sans
+	/// reduction : getWidth, getHeight, comme avant. Reduite : la taille posee, car getWidth redit celle de l'ecran
+	/// (mesure sur Android 14 : 1080 pour un tampon de 720, page decalee).
 	void NkAndroidWindowSize(ANativeWindow *nw, int32 &l, int32 &h);
 
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_ANDROID
+
+#endif // __NKENTSEU_NKWINDOW_NKANDROIDWINDOW_H__

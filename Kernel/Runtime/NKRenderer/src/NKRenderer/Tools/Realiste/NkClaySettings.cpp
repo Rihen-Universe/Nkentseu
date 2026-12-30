@@ -1,5 +1,7 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NKRenderer/Tools/Realiste/NkClaySettings.cpp (12/11/2026, rendu-realiste) : les reglages du mode argile (voir
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// NKRenderer/Tools/Realiste/NkClaySettings.cpp (12/11/2026) : les reglages du mode argile (voir
 // l'en-tete). (13/11/2026) DEPLACE depuis Applications/NKCraft/src/NKCraft/Render/ (espace nk3d -> renderer).
 #include "NKRenderer/Tools/Realiste/NkClaySettings.h"
 #include "NKRenderer/Tools/PathTracer/NkPathTracerCore.h"
@@ -26,11 +28,13 @@ namespace nkentseu {
 				}
 				return *a == *b;
 			}
+
 			const char *Whites(const char *s) {
 				while (s && (*s == ' ' || *s == '\t' || *s == ',' || *s == ';'))
 					++s;
 				return s;
 			}
+
 			const char *Word(const char *s, char *out, int32 cap) {
 				s = Whites(s);
 				int32 n = 0;
@@ -42,6 +46,7 @@ namespace nkentseu {
 				out[n] = 0;
 				return s;
 			}
+
 			// un reel decimal (signe, partie entiere, virgule ou point) ; faux s'il n'y en a pas
 			bool Real(const char *&s, float32 &v) {
 				s = Whites(s);
@@ -66,18 +71,23 @@ namespace nkentseu {
 				v = (float32)(neg ? -x : x);
 				return true;
 			}
+
 			float32 Lin(uint8 c) {
 				const float32 x = (float32)c / 255.f;
 				return x <= 0.04045f ? x / 12.92f : (float32)math::NkPow((float64)((x + 0.055f) / 1.055f), 2.4);
 			}
+
 			uint8 Srgb(float32 c) {
 				c = c < 0.f ? 0.f : (c > 1.f ? 1.f : c);
-				const float32 s = c <= 0.0031308f ? 12.92f * c : 1.055f * (float32)math::NkPow((float64)c, 1.0 / 2.4) - 0.055f;
+				const float32 s =
+					c <= 0.0031308f ? 12.92f * c : 1.055f * (float32)math::NkPow((float64)c, 1.0 / 2.4) - 0.055f;
 				return (uint8)(int32)(s * 255.f + 0.5f);
 			}
+
 			float32 Lum(float32 r, float32 g, float32 b) {
 				return 0.2126f * r + 0.7152f * g + 0.0722f * b;
 			}
+
 			bool Mutation() {
 				const char *m = env::GetEnvVar("NK_ARGILE_MUTATION");
 				return m && m[0] == '1';
@@ -106,15 +116,21 @@ namespace nkentseu {
 			const float32 k = (a.key > 0.f ? a.key : kNkClayReferenceKey) * kNkClayRealtimeKey;
 			return k > 1.f ? 1.f : k;
 		}
+
 		const char *NkClayPresetName(int32 k) {
 			return k == kNkArgileChaude ? "Argile chaude" : "Argile de reference";
 		}
+
 		bool NkArgileEgaux(const NkClaySettings &a, const NkClaySettings &b) {
-			auto pres = [](float32 x, float32 y) { return math::NkFabs(x - y) < 1e-4f; };
+			auto pres = [](float32 x, float32 y) {
+				// Égalité à une tolérance près.
+				return math::NkFabs(x - y) < 1e-4f;
+			};
 			return a.eclairage == b.eclairage && a.balance == b.balance && pres(a.pipette[0], b.pipette[0]) &&
-				   pres(a.pipette[1], b.pipette[1]) && pres(a.temperatureK, b.temperatureK) && a.exposition == b.exposition &&
-				   pres(a.key, b.key) && pres(a.ev, b.ev) && a.grey == b.grey;
+				   pres(a.pipette[1], b.pipette[1]) && pres(a.temperatureK, b.temperatureK) &&
+				   a.exposition == b.exposition && pres(a.key, b.key) && pres(a.ev, b.ev) && a.grey == b.grey;
 		}
+
 		int32 NkArgileQuelPrereglage(const NkClaySettings &a) {
 			for (int32 k = 0; k < kNkArgilePrereglages; ++k)
 				if (NkArgileEgaux(a, NkArgilePrereglage(k)))
@@ -273,12 +289,14 @@ namespace nkentseu {
 			if (a.balance == 1)
 				NkArgileGainsTemperature(a, g);
 			else if (a.balance == 0) {
-				// la teinte moyenne des pixels ni brules ni noirs (en argile : la lumiere), ou d'une fenetre a la pipette
+				// la teinte moyenne des pixels ni brules ni noirs (en argile : la lumiere), ou d'une fenetre a la
+				// pipette
 				float64 s[3] = {0.0, 0.0, 0.0};
 				int32 n = 0;
 				int32 x0 = 0, x1 = W - 1, y0 = 0, y1 = H - 1;
 				if (a.pipette[0] >= 0.f && a.pipette[1] >= 0.f) {
-					const int32 cx = (int32)(a.pipette[0] * (float32)W), cy = (int32)(a.pipette[1] * (float32)H), rr = W / 100 > 4 ? W / 100 : 4;
+					const int32 cx = (int32)(a.pipette[0] * (float32)W), cy = (int32)(a.pipette[1] * (float32)H),
+								rr = W / 100 > 4 ? W / 100 : 4;
 					x0 = cx - rr;
 					x1 = cx + rr;
 					y0 = cy - rr;
@@ -349,11 +367,13 @@ namespace nkentseu {
 				const bool lu = NkJSONReader::ReadArchive(NkStringView(json.CStr()), readBack, &err);
 				NkClaySettings r;
 				bool active = false;
-				const bool ok = lu && NkArgileRestaurer(readBack, r, active) && NkArgileEgaux(r, cas[i]) && active == ((i & 1) != 0);
+				const bool ok = lu && NkArgileRestaurer(readBack, r, active) && NkArgileEgaux(r, cas[i]) &&
+								active == ((i & 1) != 0);
 				if (!ok)
 					++failures;
 				NkPrintfOutput("[argile] BANC DOCUMENT cas %d (%s) : %s\n", (int)i,
-							   NkArgileQuelPrereglage(cas[i]) >= 0 ? NkClayPresetName(NkArgileQuelPrereglage(cas[i])) : "reglages libres",
+							   NkArgileQuelPrereglage(cas[i]) >= 0 ? NkClayPresetName(NkArgileQuelPrereglage(cas[i]))
+																   : "reglages libres",
 							   ok ? "IDENTIQUE apres JSON" : "DIFFERENT apres JSON");
 			}
 			// les lignes de liste (et donc les variables, meme syntaxe)

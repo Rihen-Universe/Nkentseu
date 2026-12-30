@@ -2,13 +2,16 @@
 // FICHIER: Kernel\Runtime\NKRenderer\src\NKRenderer\Mesh\NkCreatureScene.h
 // DESCRIPTION: Lecteur du `.nkscene` version 2, partie squelette et profils (G1
 //              du generateur de creatures) -> NkR32Document.
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE: 2026-09-29
 // VERSION: 0.1.0
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 /**
  * @file NkCreatureScene.h
- * @brief Le lecteur du .nkscene version 2, partie squelette et profils du générateur de créatures, vers un NkR32Document.
+ * @brief Le lecteur du .nkscene version 2, partie squelette et profils du générateur de créatures, vers un
+ * NkR32Document.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
@@ -112,13 +115,14 @@ namespace nkentseu {
 								 char *pourquoi, uint32 cap, char *avertissements = nullptr,
 								 uint32 capAvertissements = 0u);
 
-	}  // namespace renderer
-}  // namespace nkentseu
+	} // namespace renderer
+} // namespace nkentseu
 
-#endif  // NK_NKRENDERER_SRC_NKRENDERER_MESH_NKCREATURESCENE_H_INCLUDED
+#endif // NK_NKRENDERER_SRC_NKRENDERER_MESH_NKCREATURESCENE_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // Proprietary License - Free to use and modify
 //
 // Creation Date: 2026-09-29

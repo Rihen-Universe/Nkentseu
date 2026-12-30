@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkHarmonyWindow.h
  * @brief Données HarmonyOS de la fenêtre (NkWindow).
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKHARMONYWINDOW_H__
+#define __NKENTSEU_NKWINDOW_NKHARMONYWINDOW_H__
 // =============================================================================
 // NkHarmonyWindow.h — HarmonyOS platform data for NkWindow
 //
@@ -151,3 +156,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_HARMONYOS
+
+#endif // __NKENTSEU_NKWINDOW_NKHARMONYWINDOW_H__

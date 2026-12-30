@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKDIRECTX11COMMANDBUFFER_H__
+#define __NKENTSEU_NKRHI_NKDIRECTX11COMMANDBUFFER_H__
 // =============================================================================
 // NkDirectX11CommandBuffer.h — Deferred Context DX11
 // Utilise un ID3D11DeviceContext différé pour l'enregistrement,
@@ -90,9 +95,9 @@ namespace nkentseu {
 			void UpdateBuffer(NkBufferHandle, uint64, uint64, const void *) override {
 			} // TODO: ID3D11DeviceContext::UpdateSubresource
 
-			/// @brief (02/12/2026, trr26) Remplit les mots de 32 bits de [offset, offset + size) avec `value` (le contrat
-			/// de Vulkan, vkCmdFillBuffer : multiples de 4 ; size = UINT64_MAX : jusqu'a la fin). Un tampon de stockage
-			/// seulement (vue RAW). Un refus est ecrit dans le journal et ne touche a rien.
+			/// @brief (02/12/2026) Remplit les mots de 32 bits de [offset, offset + size) avec `value` (le
+			/// contrat de Vulkan, vkCmdFillBuffer : multiples de 4 ; size = UINT64_MAX : jusqu'a la fin). Un tampon de
+			/// stockage seulement (vue RAW). Un refus est ecrit dans le journal et ne touche a rien.
 			/// @param buffer Le tampon a remplir.
 			/// @param value La valeur de chaque mot.
 			/// @param offset Le premier octet (multiple de 4).
@@ -131,19 +136,22 @@ namespace nkentseu {
 			void BeginDebugGroup(const char *name, float, float, float) override;
 			void EndDebugGroup() override;
 			void InsertDebugLabel(const char *name) override;
-			void WriteTimestamp(uint32 idx) override; ///< (15/12/2026, A3) le chrono GPU (NkDirectX11Device::Dx11ChronoEcrire)
+			void WriteTimestamp(
+				uint32 idx) override; ///< (15/12/2026, A3) le chrono GPU (NkDirectX11Device::Dx11ChronoEcrire)
 
 		private:
 			NkDirectX11Device *mDev = nullptr;
 			ID3D11DeviceContext1 *mDeferred = nullptr;
 			ID3D11CommandList *mCmdList = nullptr;
 			NkCommandBufferType mType;
+
 			// Readbacks texture→buffer en attente (traités à Execute, après ExecuteCommandList).
 			struct NkPendingReadback {
 					ID3D11Texture2D *staging = nullptr;
 					uint64 bufId = 0;
 					uint32 width = 0, height = 0;
 			};
+
 			std::vector<NkPendingReadback> mPendingReadbacks;
 			// Un pipeline COMPUTE est-il lié ? -> un storage buffer se binde en UAV
 			// (compute) et NON en SRV (graphics). Éviter le double-bind SRV+UAV d'une
@@ -156,8 +164,9 @@ namespace nkentseu {
 			bool mPendingClearColor = false; // un clear couleur a été demandé (loadOp CLEAR)
 			bool mPendingClearDepth = false;
 			uint8 mPushCpu[256] = {}; // shadow CPU des push constants (uploadé en b13)
-			// (trr26) Les vues RAW des effacements (ClearBuffer) de l'enregistrement : la liste differee les lit a son
-			// execution ; rendues au prochain Begin ou Reset, ou a la destruction. Pleine : ClearBuffer refuse (journal).
+			// Les vues RAW des effacements (ClearBuffer) de l'enregistrement : la liste differee les lit a son
+			// execution ; rendues au prochain Begin ou Reset, ou a la destruction. Pleine : ClearBuffer refuse
+			// (journal).
 			static constexpr uint32 kMaxClearViews = 32;
 			ID3D11UnorderedAccessView *mClearViews[kMaxClearViews] = {};
 			uint32 mClearViewCount = 0;
@@ -166,3 +175,5 @@ namespace nkentseu {
 
 } // namespace nkentseu
 #endif
+
+#endif // __NKENTSEU_NKRHI_NKDIRECTX11COMMANDBUFFER_H__

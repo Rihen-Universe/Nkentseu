@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Video/Containers/NkWebmWriter.cpp — muxer WebM (EBML/Matroska).
 // EBML : identifiants (IDs) et tailles (VINT) big-endian ; contenu des blocs
@@ -55,14 +57,17 @@ namespace nkentseu {
 					void U8(uint8 v) {
 						d.PushBack(v);
 					}
+
 					void Bytes(const uint8 *p, usize n) {
 						for (usize i = 0; i < n; ++i)
 							d.PushBack(p[i]);
 					}
+
 					void Append(const Ebml &o) {
 						for (uint64 i = 0; i < o.d.Size(); ++i)
 							d.PushBack(o.d[i]);
 					}
+
 					usize Size() const {
 						return (usize)d.Size();
 					}
@@ -95,12 +100,14 @@ namespace nkentseu {
 							++L;
 						return L;
 					}
+
 					// Écrit `v` en VINT de longueur `L` forcée (marqueur au bit 7*L).
 					void VintFixed(uint64 v, uint32 L) {
 						const uint64 enc = (1ULL << (7 * L)) | v;
 						for (int32 i = (int32)L - 1; i >= 0; --i)
 							U8((uint8)(enc >> (8 * (uint32)i)));
 					}
+
 					// Écrit une taille/valeur VINT de longueur minimale.
 					void Size(uint64 v) {
 						VintFixed(v, VintLen(v));
@@ -116,6 +123,7 @@ namespace nkentseu {
 						for (int32 i = (int32)n - 1; i >= 0; --i)
 							U8((uint8)(val >> (8 * (uint32)i)));
 					}
+
 					void ElemStr(uint32 id, const char *s) {
 						usize n = 0;
 						while (s[n] != 0)
@@ -125,22 +133,27 @@ namespace nkentseu {
 						for (usize i = 0; i < n; ++i)
 							U8((uint8)s[i]);
 					}
+
 					void ElemFloat64(uint32 id, double val) {
 						Id(id);
 						Size(8);
+
 						union {
 								double dd;
 								uint64 uu;
 						} cv;
+
 						cv.dd = val;
 						for (int32 i = 7; i >= 0; --i)
 							U8((uint8)(cv.uu >> (8 * (uint32)i)));
 					}
+
 					void ElemBin(uint32 id, const uint8 *p, usize n) {
 						Id(id);
 						Size(n);
 						Bytes(p, n);
 					}
+
 					void ElemMaster(uint32 id, const Ebml &payload) {
 						Id(id);
 						Size(payload.Size());
@@ -179,8 +192,7 @@ namespace nkentseu {
 			mClusterOpen = false;
 		}
 
-		bool NkWebmWriter::AddBlock(uint64 trackNum, const uint8 *data, usize size, int64 timestampMs,
-									bool keyframe) {
+		bool NkWebmWriter::AddBlock(uint64 trackNum, const uint8 *data, usize size, int64 timestampMs, bool keyframe) {
 			if (!mFile.IsOpen() || data == nullptr || size == 0)
 				return false;
 
@@ -188,8 +200,7 @@ namespace nkentseu {
 			// champ int16 du SimpleBlock, ou l'on démarre une image-clé vidéo sur un
 			// Cluster déjà rempli (pratique standard : chaque Cluster commence par une
 			// image-clé → seekable). Un Cluster « vide » ne contient que son Timestamp.
-			const bool videoKeyStart =
-				keyframe && trackNum == kVideoTrack && mClusterOpen && mCluster.Size() > 3;
+			const bool videoKeyStart = keyframe && trackNum == kVideoTrack && mClusterOpen && mCluster.Size() > 3;
 			int64 rel = mClusterOpen ? (timestampMs - mClusterBaseTs) : 0;
 			const bool relOverflow = mClusterOpen && (rel > 32767 || rel < -32768);
 			if (!mClusterOpen || videoKeyStart || relOverflow) {
@@ -221,7 +232,8 @@ namespace nkentseu {
 		}
 
 		bool NkWebmWriter::Open(const char *path, const NkWebmConfig &config) {
-			if (config.videoCodec == NkWebmVideoCodec::NK_WebmVideoCodec_None || config.width <= 0 || config.height <= 0)
+			if (config.videoCodec == NkWebmVideoCodec::NK_WebmVideoCodec_None || config.width <= 0 ||
+				config.height <= 0)
 				return false;
 			if (config.audioCodec == NkWebmAudioCodec::NK_WebmAudioCodec_Opus &&
 				(config.audioCodecPrivate == nullptr || config.audioCodecPrivateSize < 8))
@@ -276,6 +288,7 @@ namespace nkentseu {
 						double dd;
 						uint64 uu;
 				} cv;
+
 				cv.dd = 0.0;
 				for (int32 i = 7; i >= 0; --i)
 					info.U8((uint8)(cv.uu >> (8 * (uint32)i)));
@@ -303,7 +316,8 @@ namespace nkentseu {
 				te.ElemUint(kIdTrackUid, kVideoTrack);
 				te.ElemUint(kIdTrackType, 1); // vidéo
 				te.ElemUint(kIdFlagLacing, 0);
-				te.ElemStr(kIdCodecId, config.videoCodec == NkWebmVideoCodec::NK_WebmVideoCodec_VP8 ? "V_VP8" : "V_VP9");
+				te.ElemStr(kIdCodecId,
+						   config.videoCodec == NkWebmVideoCodec::NK_WebmVideoCodec_VP8 ? "V_VP8" : "V_VP9");
 				te.ElemMaster(kIdVideo, video);
 				tracks.ElemMaster(kIdTrackEntry, te);
 			}
@@ -325,8 +339,8 @@ namespace nkentseu {
 				// SeekPreRoll = 80 ms (valeur canonique Opus). Le pre-skip est aux octets
 				// 10..11 (little-endian) de l'OpusHead.
 				if (config.audioCodecPrivateSize >= 12) {
-					const uint32 preSkip = (uint32)config.audioCodecPrivate[10] |
-										   ((uint32)config.audioCodecPrivate[11] << 8);
+					const uint32 preSkip =
+						(uint32)config.audioCodecPrivate[10] | ((uint32)config.audioCodecPrivate[11] << 8);
 					const uint64 codecDelayNs = (uint64)preSkip * 1000000000ULL / 48000ULL;
 					te.ElemUint(kIdCodecDelay, codecDelayNs);
 				}
@@ -342,8 +356,7 @@ namespace nkentseu {
 			return mFile.IsOpen();
 		}
 
-		bool NkWebmWriter::AddVideoFrame(const uint8 *data, usize size, int64 timestampMs,
-										 bool isKeyframe) {
+		bool NkWebmWriter::AddVideoFrame(const uint8 *data, usize size, int64 timestampMs, bool isKeyframe) {
 			if (!AddBlock(kVideoTrack, data, size, timestampMs, isKeyframe))
 				return false;
 			++mVideoFrames;
@@ -372,10 +385,12 @@ namespace nkentseu {
 			// pour les lecteurs ; ffprobe recalcule de toute façon depuis les paquets).
 			{
 				const double durationMs = (double)(mMaxEndTsMs > 0 ? mMaxEndTsMs : 0);
+
 				union {
 						double dd;
 						uint64 uu;
 				} cv;
+
 				cv.dd = durationMs;
 				uint8 fb[8];
 				for (int32 i = 7; i >= 0; --i)
@@ -425,6 +440,7 @@ namespace nkentseu {
 				value = v;
 				return len;
 			}
+
 			uint64 SelfReadUint(const uint8 *p, usize len) {
 				uint64 v = 0;
 				for (usize i = 0; i < len && i < 8; ++i)
@@ -482,6 +498,7 @@ namespace nkentseu {
 			struct Range {
 					usize pos, end;
 			};
+
 			Range stack[32];
 			int32 sp = 0;
 			stack[sp++] = {0, n};
@@ -523,8 +540,8 @@ namespace nkentseu {
 					if (SelfReadUint(d + ds, de - ds) == 1)
 						sawVideoTrack = true;
 				} else if (id == kIdCodecId) {
-					if (de - ds == 5 && d[ds] == 'V' && d[ds + 1] == '_' && d[ds + 2] == 'V' &&
-						d[ds + 3] == 'P' && d[ds + 4] == '9')
+					if (de - ds == 5 && d[ds] == 'V' && d[ds + 1] == '_' && d[ds + 2] == 'V' && d[ds + 3] == 'P' &&
+						d[ds + 4] == '9')
 						codecOk = true;
 				} else if (id == kIdPixelWidth) {
 					foundW = (int32)SelfReadUint(d + ds, de - ds);
@@ -547,8 +564,8 @@ namespace nkentseu {
 					stack[sp++] = {ds, de};
 			}
 
-			return sawSegment && sawInfo && sawTracks && sawVideoTrack && sawCluster && codecOk &&
-				   foundW == W && foundH == H && blockCount == 2 && keyBlocks == 1;
+			return sawSegment && sawInfo && sawTracks && sawVideoTrack && sawCluster && codecOk && foundW == W &&
+				   foundH == H && blockCount == 2 && keyBlocks == 1;
 		}
 
 	} // namespace media

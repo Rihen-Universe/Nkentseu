@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkShaderLibrary.cpp  — NKRenderer v4.0
 // =============================================================================
 #include "NkShaderLibrary.h"
@@ -225,9 +227,9 @@ namespace nkentseu {
 					return "spirv";
 				case NkGraphicsApi::NK_GraphicsApi_DX11: {
 					// (15/12/2026) PALIER DU HLSL DX11 SEUL : l'indice sur une matrice y lit la colonne
-					// (NkSLCodeGenHLSL.cpp, NK_SLNodeKind_Expr_Index) ; sans lui, le cache sert l'ancienne traduction. Sous la
-					// contre-epreuve NK_MUTATION_INDICE_LIGNE=1, l'ancienne cle : ses .nksc sont ceux de l'ancienne traduction.
-					// Ancien : return "hlsl11";
+					// (NkSLCodeGenHLSL.cpp, NK_SLNodeKind_Expr_Index) ; sans lui, le cache sert l'ancienne traduction.
+					// Sous la contre-epreuve NK_MUTATION_INDICE_LIGNE=1, l'ancienne cle : ses .nksc sont ceux de
+					// l'ancienne traduction. Ancien : return "hlsl11";
 					static const bool sMutIndice = [] {
 						const char *m = getenv("NK_MUTATION_INDICE_LIGNE"); // meme regle que le generateur : « 1 »
 						return m != nullptr && m[0] == '1';
@@ -252,10 +254,11 @@ namespace nkentseu {
 						return m != nullptr && m[0] == '1';
 					}();
 					// (15/12/2026) PALIER « d » : atan(x) a un argument (NkSLCodeGenHLSLDX12.cpp) a ete corrige
-					// SANS monter le palier « c » : le cache servait encore le PBR ecrit avant (atan2 a un argument), que dxc
-					// refuse, et DX12 ne rendait rien. Ancien : return sMutIndice12 ? "hlsl12" : "hlsl12c";
-					// PALIER « e » (meme jour) : texelFetch sur une texture multi-echantillons (Load(int2, echantillon)).
-					// REGLE : tout changement d'un generateur monte le palier de sa cible, dans le MEME lot.
+					// SANS monter le palier « c » : le cache servait encore le PBR ecrit avant (atan2 a un argument),
+					// que dxc refuse, et DX12 ne rendait rien. Ancien : return sMutIndice12 ? "hlsl12" : "hlsl12c";
+					// PALIER « e » (meme jour) : texelFetch sur une texture multi-echantillons (Load(int2,
+					// echantillon)). REGLE : tout changement d'un generateur monte le palier de sa cible, dans le MEME
+					// lot.
 					return sMutIndice12 ? "hlsl12ei" : "hlsl12e";
 				}
 				case NkGraphicsApi::NK_GraphicsApi_Metal:
@@ -337,9 +340,9 @@ namespace nkentseu {
 			// (la CI le publie en artefact).
 			if (const char *folder = getenv("NK_DUMP_MSL")) {
 				if (folder[0]) {
-					const char *etage = st.stage == ::nkentseu::NkShaderStage::NK_SLStage_Vertex	   ? "vert"
+					const char *etage = st.stage == ::nkentseu::NkShaderStage::NK_SLStage_Vertex	 ? "vert"
 										: st.stage == ::nkentseu::NkShaderStage::NK_SLStage_Fragment ? "frag"
-																							 : "autre";
+																									 : "autre";
 					NkString path = NkString(folder) + "/" + name + "." + etage + ".metal";
 					WriteStringToFile(path.CStr(), src);
 				}
@@ -593,7 +596,8 @@ namespace nkentseu {
 			// SPIR-V déjà produit par glslang en HLSL via SPIRV-Cross. Pour DX on NE
 			// remplit PAS spirvBinary : le device DX12 prendrait le SPIR-V pour du
 			// DXBC. L'entry point reste "main" (SPIRV-Cross conserve le nom du SPIR-V).
-			const bool isDX = (mApi == NkGraphicsApi::NK_GraphicsApi_DX11 || mApi == NkGraphicsApi::NK_GraphicsApi_DX12);
+			const bool isDX =
+				(mApi == NkGraphicsApi::NK_GraphicsApi_DX11 || mApi == NkGraphicsApi::NK_GraphicsApi_DX12);
 			// Metal : le MSL est dans vsGlslStr/fsGlslStr (preprocessed ou cache) ;
 			// il part en mslSource, jamais en spirvBinary (voir NkFillMsl).
 			const bool isMetal = (mApi == NkGraphicsApi::NK_GraphicsApi_Metal);
@@ -744,7 +748,7 @@ namespace nkentseu {
 			// Taire le succès répété, jamais l'échec.
 			logger.Trace("[NkShaderLibrary] LoadOrCompileVF '{0}' (api={1})\n", materialName, (int)mApi);
 
-			// (20/11/2026, trr15) LA VARIANTE (SetVariant) : chargee sous son propre nom ; son echec rend le nuanceur
+			// (20/11/2026) LA VARIANTE (SetVariant) : chargee sous son propre nom ; son echec rend le nuanceur
 			// d'origine (le chemin d'avant), jamais un trou.
 			if (const NkString *variant = mVariants.Find(materialName)) {
 				if (!variant->Empty() && *variant != materialName) {
@@ -798,14 +802,15 @@ namespace nkentseu {
 						if (s.Empty())
 							return NkString("");
 						// (15/12/2026) CONTRE-EPREUVE NK_MUTATION_PLAN_LIGNE=1 : remet l'ancienne lecture du plan
-						// du dessin (uObj.normalMatrix[3], une LIGNE en HLSL) a la place de la colonne 3 par un produit (pbr.vert,
-						// pbr.frag, emissive.vert, skybox.frag). La cle du cache suit la source : le mutant se compile a part.
-						// Inerte sans la variable.
+						// du dessin (uObj.normalMatrix[3], une LIGNE en HLSL) a la place de la colonne 3 par un produit
+						// (pbr.vert, pbr.frag, emissive.vert, skybox.frag). La cle du cache suit la source : le mutant
+						// se compile a part. Inerte sans la variable.
 						static const bool sMutLinePlane = getenv("NK_MUTATION_PLAN_LIGNE") != nullptr;
 						if (sMutLinePlane) {
 							const char *kFresh = "uObj.normalMatrix * vec4(0.0, 0.0, 0.0, 1.0)";
 							const NkString::SizeType nFresh = (NkString::SizeType)strlen(kFresh);
-							for (NkString::SizeType at = s.Find(kFresh); at != NkString::npos; at = s.Find(kFresh, at + 1))
+							for (NkString::SizeType at = s.Find(kFresh); at != NkString::npos;
+								 at = s.Find(kFresh, at + 1))
 								s.Replace(at, nFresh, "uObj.normalMatrix[3]");
 						}
 						// Résout les #include "Include/*.glsli" (BRDF/shadow/voxel partagés)

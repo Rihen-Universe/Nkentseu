@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @File    NkUILayout.cpp
  * @author  TEUGUIA TADJUIDJE Rodolf Séderis
@@ -337,7 +339,8 @@ namespace nkentseu {
 				dl.AddArrow({center.x, center.y + 3.f}, arrowSize, 1, handleCol);
 			}
 			if (hov || act) {
-				ctx.SetMouseCursor(vertical ? NkUIMouseCursor::NK_UIMouseCursor_Resize_We : NkUIMouseCursor::NK_UIMouseCursor_Resize_Ns);
+				ctx.SetMouseCursor(vertical ? NkUIMouseCursor::NK_UIMouseCursor_Resize_We
+											: NkUIMouseCursor::NK_UIMouseCursor_Resize_Ns);
 			}
 
 			if (hov && ctx.ConsumeMouseClick(0))

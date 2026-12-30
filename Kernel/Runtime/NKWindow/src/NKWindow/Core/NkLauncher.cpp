@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkLauncher.cpp
 // AUTEUR (ajout RevealFile, 2026-09-05) : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
@@ -72,7 +74,6 @@ namespace nkentseu {
 		out[i] = '\0';
 		return true;
 	}
-
 
 	// ─────────────────────────────────────────────────────────────────────────
 	// OpenURL — selon plateforme
@@ -191,7 +192,9 @@ namespace nkentseu {
 
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN) || defined(__EMSCRIPTEN__)
 		// window.open dans un nouvel onglet.
+		// clang-format off
 		EM_ASM({ window.open(UTF8ToString($0), '_blank'); }, url);
+		// clang-format on
 		return true;
 
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
@@ -289,7 +292,7 @@ namespace nkentseu {
 	bool NkLauncher::RevealFile(const char *filePath) noexcept {
 		if (!filePath || !*filePath)
 			return false;
-	#if defined(NKENTSEU_PLATFORM_WINDOWS)
+#if defined(NKENTSEU_PLATFORM_WINDOWS)
 		// ⚠️ Explorer rend souvent un code d'echec MEME quand il a ouvert la fenetre.
 		//    On ne peut donc pas se fier a sa valeur de retour comme a un succes
 		//    d'affichage ; l'appelant garde de toute facon le chemin lisible.
@@ -310,11 +313,11 @@ namespace nkentseu {
 		if (!ok)
 			logger.Warn("[NkLauncher] explorer /select a echoue pour {0}", filePath);
 		return ok;
-	#elif defined(NKENTSEU_PLATFORM_MACOS)
+#elif defined(NKENTSEU_PLATFORM_MACOS)
 		char cmd[2048];
 		std::snprintf(cmd, sizeof(cmd), "open -R '%s' >/dev/null 2>&1 &", filePath);
 		return std::system(cmd) == 0;
-	#else
+#else
 		// Linux et le reste : pas de selection possible, on ouvre LE DOSSIER.
 		const char *end = nullptr;
 		for (const char *p = filePath; *p; ++p)
@@ -328,7 +331,7 @@ namespace nkentseu {
 		std::memcpy(folder, filePath, m);
 		folder[m] = '\0';
 		return OpenFolder(folder);
-	#endif
+#endif
 	}
 
 } // namespace nkentseu

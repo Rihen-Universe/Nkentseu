@@ -1,12 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkWin32WebView.cpp — WEBVIEW2 SOUS WINDOWS, derriere NkWebView (05/11).
 //
-// Le SDK (en-tete WebView2.h, BSD-3, third_party/WebView2) donne les interfaces COM ; la BIBLIOTHEQUE n'est PAS liee : WebView2Loader.dll
-// se charge par LoadLibrary (a cote de l'executable, ou par NK_WEBVIEW2_LOADER). Rien de Windows ni de COM ne sort de ce fichier.
+// Le SDK (en-tete WebView2.h, BSD-3, third_party/WebView2) donne les interfaces COM ; la BIBLIOTHEQUE n'est PAS liee :
+// WebView2Loader.dll se charge par LoadLibrary (a cote de l'executable, ou par NK_WEBVIEW2_LOADER). Rien de Windows ni
+// de COM ne sort de ce fichier.
 //
-// UN ETAT PARTAGE COMPTE (Impl) : chaque rappel COM tient une reference. Fermer() le marque mort et relache la vue ; un rappel qui
-// arrive apres ne touche plus rien.
+// UN ETAT PARTAGE COMPTE (Impl) : chaque rappel COM tient une reference. Fermer() le marque mort et relache la vue ; un
+// rappel qui arrive apres ne touche plus rien.
 // =============================================================================
 #include "NKPlatform/NkPlatformDetect.h"
 
@@ -21,7 +24,8 @@
 #include <windows.h>
 #include <objbase.h>
 #include <shlwapi.h>
-// L'en-tete du SDK (MIDL) porte des « #pragma warning » que Clang ne connait pas : zero avertissement, sans toucher a l'en-tete livre.
+// L'en-tete du SDK (MIDL) porte des « #pragma warning » que Clang ne connait pas : zero avertissement, sans toucher a
+// l'en-tete livre.
 #if defined(__clang__)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wunknown-pragmas"
@@ -35,15 +39,18 @@ namespace nkentseu {
 
 	namespace {
 
-		/// Un pointeur COM minimal (WRL tire des classes de la bibliotheque standard qui se heurtent a la liaison statique de libstdc++).
+		/// Un pointeur COM minimal (WRL tire des classes de la bibliotheque standard qui se heurtent a la liaison
+		/// statique de libstdc++).
 		template <typename T> class NkComPtr {
 			public:
 				NkComPtr() = default;
 				NkComPtr(const NkComPtr &) = delete;
 				NkComPtr &operator=(const NkComPtr &) = delete;
+
 				~NkComPtr() {
 					Reset();
 				}
+
 				NkComPtr &operator=(T *p) { // prend UNE reference de plus
 					if (p)
 						p->AddRef();
@@ -51,26 +58,32 @@ namespace nkentseu {
 					mP = p;
 					return *this;
 				}
+
 				void Attach(T *p) { // prend possession (sans AddRef)
 					Reset();
 					mP = p;
 				}
+
 				void Reset() {
 					if (mP) {
 						mP->Release();
 						mP = nullptr;
 					}
 				}
+
 				T **operator&() { // pour les get_xxx(T **) : relache l'ancien
 					Reset();
 					return &mP;
 				}
+
 				T *operator->() const {
 					return mP;
 				}
+
 				explicit operator bool() const {
 					return mP != nullptr;
 				}
+
 				T *Get() const {
 					return mP;
 				}
@@ -80,7 +93,7 @@ namespace nkentseu {
 		};
 
 		using FnCreateEnv = HRESULT(STDAPICALLTYPE *)(PCWSTR, PCWSTR, ICoreWebView2EnvironmentOptions *,
-													 ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler *);
+													  ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler *);
 		using FnVersion = HRESULT(STDAPICALLTYPE *)(PCWSTR, LPWSTR *);
 
 		NkString ToLocal(const wchar_t *w) {
@@ -107,15 +120,17 @@ namespace nkentseu {
 			return w;
 		}
 
-		/// Le chargeur : NK_WEBVIEW2_LOADER (meme invalide : c'est ce que le banc exige), sinon a cote de l'executable, et RIEN d'autre.
-		/// Jamais un nom nu : LoadLibrary suivrait l'ordre de recherche de Windows (dossier courant, PATH), et dans un projet recu ce serait la
-		/// DLL DU PROJET qui se chargerait (execution de code). La DLL n'est pas du systeme : ce repli n'a aucun usage legitime.
+		/// Le chargeur : NK_WEBVIEW2_LOADER (meme invalide : c'est ce que le banc exige), sinon a cote de l'executable,
+		/// et RIEN d'autre. Jamais un nom nu : LoadLibrary suivrait l'ordre de recherche de Windows (dossier courant,
+		/// PATH), et dans un projet recu ce serait la DLL DU PROJET qui se chargerait (execution de code). La DLL n'est
+		/// pas du systeme : ce repli n'a aucun usage legitime.
 		HMODULE LoadLoader(NkString &reason) {
 			wchar_t env[1024] = {};
 			if (GetEnvironmentVariableW(L"NK_WEBVIEW2_LOADER", env, 1024) > 0) {
 				HMODULE h = LoadLibraryW(env);
 				if (!h)
-					reason = NkString("WebView2Loader.dll introuvable (NK_WEBVIEW2_LOADER : ") + ToLocal(env).CStr() + ")";
+					reason =
+						NkString("WebView2Loader.dll introuvable (NK_WEBVIEW2_LOADER : ") + ToLocal(env).CStr() + ")";
 				return h;
 			}
 			wchar_t exe[MAX_PATH] = {};
@@ -129,7 +144,8 @@ namespace nkentseu {
 						return h;
 				}
 			}
-			// Contre-epreuve du banc (NK_NKCODE_MUTATION=chargeur-nom-nu) : l'ancien repli par nom nu, pour prouver que le banc le voit.
+			// Contre-epreuve du banc (NK_NKCODE_MUTATION=chargeur-nom-nu) : l'ancien repli par nom nu, pour prouver que
+			// le banc le voit.
 			wchar_t mut[64] = {};
 			HMODULE h = nullptr;
 			if (GetEnvironmentVariableW(L"NK_NKCODE_MUTATION", mut, 64) > 0 && wcscmp(mut, L"chargeur-nom-nu") == 0)
@@ -162,10 +178,12 @@ namespace nkentseu {
 			void AddRef() {
 				InterlockedIncrement(&ref);
 			}
+
 			void Release() {
 				if (InterlockedDecrement(&ref) == 0)
 					delete this;
 			}
+
 			void Uppercase() { // met a jour ce qui se lit apres une navigation
 				if (!view)
 					return;
@@ -180,6 +198,7 @@ namespace nkentseu {
 					CoTaskMemFree(s);
 				}
 			}
+
 			void Apply() {
 				if (!controller)
 					return;
@@ -191,8 +210,8 @@ namespace nkentseu {
 	namespace {
 
 		// ── les rappels COM : IUnknown minimal, une reference a l'etat partage ───────────
-// MinGW : MIDL_INTERFACE n'attache aucun uuid (pas de __uuidof) et les IID_* ne sont definis nulle part : les IID des rappels viennent de
-// WebView2.h (MIDL_INTERFACE("...")), ecrits ici.
+		// MinGW : MIDL_INTERFACE n'attache aucun uuid (pas de __uuidof) et les IID_* ne sont definis nulle part : les
+		// IID des rappels viennent de WebView2.h (MIDL_INTERFACE("...")), ecrits ici.
 		const GUID kIidController = {0x6c4819f3, 0xc9b7, 0x4260, {0x81, 0x27, 0xc9, 0xf5, 0xbd, 0xe7, 0xf6, 0x8c}};
 		const GUID kIidEnvironment = {0x4e8a3389, 0xc9d8, 0x4bd2, {0xb6, 0xb5, 0x12, 0x4f, 0xee, 0x6c, 0xc1, 0x4d}};
 		const GUID kIidNavigation = {0xd33a35bf, 0x1c49, 0x4f98, {0x93, 0xab, 0x00, 0x6e, 0x05, 0x33, 0xfe, 0x1c}};
@@ -201,24 +220,24 @@ namespace nkentseu {
 		const GUID kIidScript = {0x49511172, 0xcc67, 0x4bca, {0x99, 0x23, 0x13, 0x71, 0x12, 0xf4, 0xc4, 0xcc}};
 		const GUID kIidCapture = {0x697e05e9, 0x3d8f, 0x45fa, {0x96, 0xf4, 0x8f, 0xfe, 0x1e, 0xde, 0xda, 0xf5}};
 
-#define NK_WV_UNKNOWN(Interface, iid)                                                                                 \
-	ULONG STDMETHODCALLTYPE AddRef() override {                                                                      \
-		return static_cast<ULONG>(InterlockedIncrement(&mRef));                                                      \
-	}                                                                                                                \
-	ULONG STDMETHODCALLTYPE Release() override {                                                                     \
-		const LONG r = InterlockedDecrement(&mRef);                                                                  \
-		if (r == 0)                                                                                                  \
-			delete this;                                                                                             \
-		return static_cast<ULONG>(r);                                                                                \
-	}                                                                                                                \
-	HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void **ppv) override {                                     \
-		if (IsEqualGUID(riid, IID_IUnknown) || IsEqualGUID(riid, iid)) {                                                   \
-			*ppv = static_cast<Interface *>(this);                                                                   \
-			AddRef();                                                                                                \
-			return S_OK;                                                                                             \
-		}                                                                                                            \
-		*ppv = nullptr;                                                                                              \
-		return E_NOINTERFACE;                                                                                        \
+#define NK_WV_UNKNOWN(Interface, iid)                                                                                  \
+	ULONG STDMETHODCALLTYPE AddRef() override {                                                                        \
+		return static_cast<ULONG>(InterlockedIncrement(&mRef));                                                        \
+	}                                                                                                                  \
+	ULONG STDMETHODCALLTYPE Release() override {                                                                       \
+		const LONG r = InterlockedDecrement(&mRef);                                                                    \
+		if (r == 0)                                                                                                    \
+			delete this;                                                                                               \
+		return static_cast<ULONG>(r);                                                                                  \
+	}                                                                                                                  \
+	HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void **ppv) override {                                       \
+		if (IsEqualGUID(riid, IID_IUnknown) || IsEqualGUID(riid, iid)) {                                               \
+			*ppv = static_cast<Interface *>(this);                                                                     \
+			AddRef();                                                                                                  \
+			return S_OK;                                                                                               \
+		}                                                                                                              \
+		*ppv = nullptr;                                                                                                \
+		return E_NOINTERFACE;                                                                                          \
 	}
 
 		using ImplT = NkWebView::Impl;
@@ -228,6 +247,7 @@ namespace nkentseu {
 				explicit ControllerCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
+
 				~ControllerCallback() {
 					mI->Release();
 				}
@@ -244,10 +264,12 @@ namespace nkentseu {
 				explicit EnvironmentCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
+
 				~EnvironmentCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler, kIidEnvironment)
+
 				HRESULT STDMETHODCALLTYPE Invoke(HRESULT code, ICoreWebView2Environment *e) override {
 					if (!mI->alive)
 						return S_OK;
@@ -277,11 +299,14 @@ namespace nkentseu {
 				explicit NavigationCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
+
 				~NavigationCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2NavigationCompletedEventHandler, kIidNavigation)
-				HRESULT STDMETHODCALLTYPE Invoke(ICoreWebView2 *, ICoreWebView2NavigationCompletedEventArgs *a) override {
+
+				HRESULT STDMETHODCALLTYPE Invoke(ICoreWebView2 *,
+												 ICoreWebView2NavigationCompletedEventArgs *a) override {
 					if (!mI->alive)
 						return S_OK;
 					BOOL ok = FALSE;
@@ -304,10 +329,12 @@ namespace nkentseu {
 				explicit SourceCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
+
 				~SourceCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2SourceChangedEventHandler, kIidSource)
+
 				HRESULT STDMETHODCALLTYPE Invoke(ICoreWebView2 *, ICoreWebView2SourceChangedEventArgs *) override {
 					if (mI->alive)
 						mI->Uppercase();
@@ -324,10 +351,12 @@ namespace nkentseu {
 				explicit TitleCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
+
 				~TitleCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2DocumentTitleChangedEventHandler, kIidTitle)
+
 				HRESULT STDMETHODCALLTYPE Invoke(ICoreWebView2 *v, IUnknown *) override {
 					if (!mI->alive || !v)
 						return S_OK;
@@ -349,10 +378,12 @@ namespace nkentseu {
 				explicit ScriptCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
+
 				~ScriptCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2ExecuteScriptCompletedHandler, kIidScript)
+
 				HRESULT STDMETHODCALLTYPE Invoke(HRESULT code, LPCWSTR json) override {
 					if (!mI->alive || FAILED(code) || !json)
 						return S_OK;
@@ -373,17 +404,20 @@ namespace nkentseu {
 				explicit CaptureCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
+
 				~CaptureCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2CapturePreviewCompletedHandler, kIidCapture)
+
 				HRESULT STDMETHODCALLTYPE Invoke(HRESULT code) override {
 					mI->captureCode = (long)code;
 					if (mI->alive && SUCCEEDED(code) && mI->stream) {
 						LARGE_INTEGER zero = {};
 						mI->stream->Seek(zero, STREAM_SEEK_SET, nullptr);
 						const NkVector<wchar_t> path = ToWide(mI->capturePath);
-						HANDLE f = CreateFileW(path.Data(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+						HANDLE f = CreateFileW(path.Data(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
+											   FILE_ATTRIBUTE_NORMAL, nullptr);
 						if (f != INVALID_HANDLE_VALUE) {
 							char buffer[8192];
 							ULONG read = 0;
@@ -474,18 +508,20 @@ namespace nkentseu {
 	}
 
 	NkWebView *NkWebView::Create(NkWindow &window, int32 x, int32 y, int32 w, int32 h, const NkString &folderData,
-								NkString &reason) {
+								 NkString &reason) {
 		NkString m;
 		HMODULE loader = LoadLoader(m);
 		if (!loader) {
 			reason = m;
 			return nullptr;
 		}
-		FnCreateEnv create = reinterpret_cast<FnCreateEnv>(GetProcAddress(loader, "CreateCoreWebView2EnvironmentWithOptions"));
+		FnCreateEnv create =
+			reinterpret_cast<FnCreateEnv>(GetProcAddress(loader, "CreateCoreWebView2EnvironmentWithOptions"));
 		HWND parent = static_cast<HWND>(window.NativeWindowHandle());
 		if (!create || !parent) {
 			FreeLibrary(loader);
-			reason = NkString("WebView2Loader.dll ne porte pas CreateCoreWebView2EnvironmentWithOptions, ou la fenetre n'a pas de poignee");
+			reason = NkString("WebView2Loader.dll ne porte pas CreateCoreWebView2EnvironmentWithOptions, ou la fenetre "
+							  "n'a pas de poignee");
 			return nullptr;
 		}
 		NkWebView *v = new NkWebView();
@@ -509,36 +545,47 @@ namespace nkentseu {
 	NkWebView::State NkWebView::GetState() const {
 		return mImpl->state;
 	}
+
 	const NkString &NkWebView::Reason() const {
 		return mImpl->reason;
 	}
+
 	const NkString &NkWebView::Address() const {
 		return mImpl->address;
 	}
+
 	const NkString &NkWebView::Title() const {
 		return mImpl->title;
 	}
+
 	bool NkWebView::CanGoBack() const {
 		return mImpl->back;
 	}
+
 	bool NkWebView::CanGoForward() const {
 		return mImpl->forward;
 	}
+
 	bool NkWebView::Loaded() const {
 		return mImpl->load;
 	}
+
 	bool NkWebView::OnError() const {
 		return mImpl->error;
 	}
+
 	int32 NkWebView::NavigationCount() const {
 		return mImpl->navigationCount;
 	}
+
 	bool NkWebView::IsVisible() const {
 		return mImpl->visible;
 	}
+
 	long NkWebView::CaptureCode() const {
 		return mImpl->captureCode;
 	}
+
 	bool NkWebView::CaptureDone() const {
 		return mImpl->captureDone;
 	}
@@ -553,28 +600,34 @@ namespace nkentseu {
 		} else
 			mImpl->pendingUrl = url;
 	}
+
 	void NkWebView::Reload() {
 		if (mImpl->view) {
 			mImpl->load = false;
 			mImpl->view->Reload();
 		}
 	}
+
 	void NkWebView::Previous() {
 		if (mImpl->view && mImpl->back)
 			mImpl->view->GoBack();
 	}
+
 	void NkWebView::Next() {
 		if (mImpl->view && mImpl->forward)
 			mImpl->view->GoForward();
 	}
+
 	void NkWebView::Position(int32 x, int32 y, int32 w, int32 h) {
 		mImpl->bounds = {x, y, x + w, y + h};
 		mImpl->Apply();
 	}
+
 	void NkWebView::Show(bool visible) {
 		mImpl->visible = visible;
 		mImpl->Apply();
 	}
+
 	void NkWebView::RequestTitle() {
 		if (!mImpl->view)
 			return;
@@ -582,6 +635,7 @@ namespace nkentseu {
 		mImpl->view->ExecuteScript(L"document.title", s);
 		s->Release();
 	}
+
 	bool NkWebView::CapturePng(const NkString &path) {
 		if (!mImpl->view)
 			return false;

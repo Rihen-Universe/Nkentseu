@@ -1,6 +1,8 @@
 // =============================================================================
 // NkTerrainSplat.h — NKRenderer / Mesh
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkTerrainSplat.h
  * @brief La pente choisit la couche du terrain (roche, terre, neige...) : quatre poids par sommet, de somme 1.
@@ -75,6 +77,9 @@
 // =============================================================================
 #pragma once
 
+#ifndef __NKENTSEU_NKRENDERER_NKTERRAINSPLAT_H__
+#define __NKENTSEU_NKRENDERER_NKTERRAINSPLAT_H__
+
 #include "NkTerrainHeightMap.h"
 
 namespace nkentseu {
@@ -90,9 +95,9 @@ namespace nkentseu {
 		// d'aperçu sont les yeux de Rodolf. Adopté ≠ décidé.
 		enum NkTerrainLayer : uint8 {
 			NK_TerrainLayer_Grass = 0, // Grass
-			NK_TerrainLayer_Dirt = 1, // Dirt — c'est ici que « le sable » atterrit, COMME COUCHE
-			NK_TerrainLayer_Rock = 2, // Rock
-			NK_TerrainLayer_Snow = 3, // Snow
+			NK_TerrainLayer_Dirt = 1,  // Dirt — c'est ici que « le sable » atterrit, COMME COUCHE
+			NK_TerrainLayer_Rock = 2,  // Rock
+			NK_TerrainLayer_Snow = 3,  // Snow
 		};
 
 		// Un jeu de quatre poids. `w[NK_TERRAIN_*]`, somme = 1.
@@ -102,6 +107,7 @@ namespace nkentseu {
 				float32 Sum() const {
 					return w[0] + w[1] + w[2] + w[3];
 				}
+
 				uint8 Dominante() const {
 					uint8 d = 0;
 					for (uint8 k = 1; k < 4; ++k)
@@ -163,8 +169,8 @@ namespace nkentseu {
 		// `hMin`/`hMax` sont l'étendue MESURÉE du terrain. Si elle est nulle
 		// (terrain plat), les deux transitions s'effondrent : règle posée,
 		// fNeige = 0 et fTerre = 1, donc wTerre = reste.
-		NkTerrainWeights NkTerrainWeightsFromSlope(float32 angleDeg, float32 height, float32 hMin,
-												 float32 hMax, const NkTerrainSplatParams &p);
+		NkTerrainWeights NkTerrainWeightsFromSlope(float32 angleDeg, float32 height, float32 hMin, float32 hMax,
+												   const NkTerrainSplatParams &p);
 
 		// Calcule les poids de CHAQUE sommet du maillage, dans l'ordre des
 		// sommets — donc `out[k]` correspond au pixel (k % N, k / N).
@@ -172,7 +178,7 @@ namespace nkentseu {
 		// `hMin`/`hMax` sont mesurés sur le maillage lui-même : un seuil dérivé
 		// du terrain qu'il juge, jamais recopié.
 		NkTerrainStatus NkTerrainMeshWeights(const NkEditMesh &mesh, const NkTerrainSplatParams &p,
-												 NkVector<NkTerrainWeights> &out);
+											 NkVector<NkTerrainWeights> &out);
 
 		// ── LA SPLATMAP, AU FORMAT QUE LE NUANCEUR DÉCLARE ──────────────────
 		// RGBA8 : R = herbe, G = terre, B = roche, A = neige — l'ordre de
@@ -185,8 +191,10 @@ namespace nkentseu {
 		// `outSum255Max`, quand il est fourni, reçoit le plus grand écart à
 		// 255 constaté : l'erreur de quantification, mesurée au lieu d'être
 		// supposée.
-		NkTerrainStatus NkTerrainSplatmapFromWeights(const NkTerrainWeights *weights, uint32 N, uint32 M,
-													 NkImage &out, uint32 *outSum255Max = nullptr);
+		NkTerrainStatus NkTerrainSplatmapFromWeights(const NkTerrainWeights *weights, uint32 N, uint32 M, NkImage &out,
+													 uint32 *outSum255Max = nullptr);
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKTERRAINSPLAT_H__

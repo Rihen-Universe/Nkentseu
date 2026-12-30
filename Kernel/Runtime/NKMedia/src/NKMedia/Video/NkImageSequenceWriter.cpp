@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NKMedia/Video/NkImageSequenceWriter.cpp — export séquence d'images (PNG/JPEG/…).
 // =============================================================================
 #include "NKMedia/Video/NkImageSequenceWriter.h"
@@ -21,6 +23,7 @@ namespace nkentseu {
 						dst[i] = src[i];
 				dst[i] = 0;
 			}
+
 			inline int32 InBpp(NkVideoInputFormat f) {
 				return (f == NkVideoInputFormat::NK_VideoInputFormat_RGBA32) ? 4 : 3;
 			}
@@ -66,7 +69,9 @@ namespace nkentseu {
 
 			// Construit une NkImage (RGB24 ou RGBA32 selon l'entrée) à partir des pixels (haut-en-bas).
 			const bool hasAlpha = (inFmt == NkVideoInputFormat::NK_VideoInputFormat_RGBA32);
-			NkImage img = NkImage::Alloc(w, h, hasAlpha ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
+			NkImage img = NkImage::Alloc(w, h,
+										 hasAlpha ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32
+												  : NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
 			if (!img.IsValid())
 				return false;
 			uint8 *base = img.Pixels();

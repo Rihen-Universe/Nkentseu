@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKGPUPOLICY_H__
+#define __NKENTSEU_NKRHI_NKGPUPOLICY_H__
 /**
  * @file NkGpuPolicy.h
  * @brief Politique de choix de la carte graphique, commune à toutes les plateformes.
@@ -51,3 +56,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKGPUPOLICY_H__

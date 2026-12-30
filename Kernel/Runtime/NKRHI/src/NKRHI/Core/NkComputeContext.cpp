@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkComputeContext.cpp
 // =============================================================================
@@ -300,22 +302,25 @@ namespace nkentseu {
 	void NkComputeContext::UAVBarrier(NkTextureHandle tex) {
 		if (!mCmd)
 			return;
-		NkTextureBarrier b{tex, NkResourceState::NK_ResourceState_Unordered_Access, NkResourceState::NK_ResourceState_Unordered_Access,
-						   NkPipelineStage::NK_PipelineStage_Compute_Shader, NkPipelineStage::NK_PipelineStage_Compute_Shader};
+		NkTextureBarrier b{
+			tex, NkResourceState::NK_ResourceState_Unordered_Access, NkResourceState::NK_ResourceState_Unordered_Access,
+			NkPipelineStage::NK_PipelineStage_Compute_Shader, NkPipelineStage::NK_PipelineStage_Compute_Shader};
 		mCmd->Barrier(nullptr, 0, &b, 1);
 	}
 
 	void NkComputeContext::TransitionForCompute(NkTextureHandle tex, NkResourceState before) {
 		if (!mCmd)
 			return;
-		mCmd->TextureBarrier(tex, before, NkResourceState::NK_ResourceState_Unordered_Access, NkPipelineStage::NK_PipelineStage_All_Commands,
+		mCmd->TextureBarrier(tex, before, NkResourceState::NK_ResourceState_Unordered_Access,
+							 NkPipelineStage::NK_PipelineStage_All_Commands,
 							 NkPipelineStage::NK_PipelineStage_Compute_Shader);
 	}
 
 	void NkComputeContext::TransitionForGraphics(NkTextureHandle tex, NkResourceState after) {
 		if (!mCmd)
 			return;
-		mCmd->TextureBarrier(tex, NkResourceState::NK_ResourceState_Unordered_Access, after, NkPipelineStage::NK_PipelineStage_Compute_Shader,
+		mCmd->TextureBarrier(tex, NkResourceState::NK_ResourceState_Unordered_Access, after,
+							 NkPipelineStage::NK_PipelineStage_Compute_Shader,
 							 NkPipelineStage::NK_PipelineStage_All_Commands);
 	}
 

@@ -3,9 +3,11 @@
 // DESCRIPTION: R32 — adresses stables sur la peau d'une creature, et pile
 //              d'operations (C3) rejouee par-dessus une base regeneree (C2).
 //              Palier G0 du generateur de creatures de NKCraft.
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE: 2026-09-29
 // VERSION: 0.1.0
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 /**
  * @file NkMeshR32.h
@@ -150,11 +152,11 @@ namespace nkentseu {
 
 		/** @brief Nature d'une entree de lignee (ce que le squelette est devenu). */
 		enum class NkR32LineageType : uint8 {
-			NK_R32LineageType_Renamed = 0,  ///< a -> b
-			NK_R32LineageType_Cut,  ///< a -> b (s < t) + c (s >= t)
-			NK_R32LineageType_Merge,  ///< a (haut) + b (bas) -> c ; t = part de a
+			NK_R32LineageType_Renamed = 0, ///< a -> b
+			NK_R32LineageType_Cut,		   ///< a -> b (s < t) + c (s >= t)
+			NK_R32LineageType_Merge,	   ///< a (haut) + b (bas) -> c ; t = part de a
 			NK_R32LineageType_Reoriented,  ///< reference de a : versionBefore -> versionAfter
-			NK_R32LineageType_Removed  ///< a disparait
+			NK_R32LineageType_Removed	   ///< a disparait
 		};
 
 		/**
@@ -248,8 +250,8 @@ namespace nkentseu {
 		/** @brief Ou se trouve une face de base sur son os. */
 		enum class NkR32Place : uint8 {
 			NK_R32Place_Tube = 0,
-			NK_R32Place_Start_End,  ///< le n-gone qui ferme s = 0
-			NK_R32Place_Far_End  ///< le n-gone qui ferme s = 1
+			NK_R32Place_Start_End, ///< le n-gone qui ferme s = 0
+			NK_R32Place_Far_End	   ///< le n-gone qui ferme s = 1
 		};
 
 		/**
@@ -351,18 +353,14 @@ namespace nkentseu {
 		// ========================================
 
 		/** @brief Qui a ecrit l'operation (04 §10.2). */
-		enum class NkR32Auteur : uint8 {
-			NK_R32Auteur_Humain = 0,
-			NK_R32Auteur_Auto,
-			NK_R32Auteur_Ia
-		};
+		enum class NkR32Auteur : uint8 { NK_R32Auteur_Humain = 0, NK_R32Auteur_Auto, NK_R32Auteur_Ia };
 
 		/** @brief Les verbes de G0. */
 		enum class NkR32Verb : uint8 {
-			NK_R32Verb_Extrude = 0,  ///< valeur = distance le long de la normale moyenne
-			NK_R32Verb_Move,  ///< local = (normale, tangente de l'os, bitangente)
-			NK_R32Verb_Scale,  ///< valeur = facteur, autour du centre de la cible
-			NK_R32Verb_Insert,  ///< valeur = epaisseur, valeur2 = profondeur
+			NK_R32Verb_Extrude = 0, ///< valeur = distance le long de la normale moyenne
+			NK_R32Verb_Move,		///< local = (normale, tangente de l'os, bitangente)
+			NK_R32Verb_Scale,		///< valeur = facteur, autour du centre de la cible
+			NK_R32Verb_Insert,		///< valeur = epaisseur, valeur2 = profondeur
 			NK_R32Verb_Delete
 		};
 
@@ -419,10 +417,10 @@ namespace nkentseu {
 
 		/** @brief Ce qu'il est advenu d'une operation au rejeu. */
 		enum class NkR32Status : uint8 {
-			NK_R32Status_Applied = 0,  ///< cible trouvee telle quelle
-			NK_R32Status_Postponed,  ///< cible trouvee APRES un report de lignee
-			NK_R32Status_Orphan,  ///< gardee, montree, NON appliquee
-			NK_R32Status_To_Confirm  ///< renommage propose, en attente (non appliquee)
+			NK_R32Status_Applied = 0, ///< cible trouvee telle quelle
+			NK_R32Status_Postponed,	  ///< cible trouvee APRES un report de lignee
+			NK_R32Status_Orphan,	  ///< gardee, montree, NON appliquee
+			NK_R32Status_To_Confirm	  ///< renommage propose, en attente (non appliquee)
 		};
 
 		/** @brief Pourquoi une operation n'a pas ete appliquee. */
@@ -437,7 +435,7 @@ namespace nkentseu {
 			NK_R32Cause_Designation_Pas_En_G0,
 			NK_R32Cause_Unknown_Group,
 			NK_R32Cause_Operation_Echouee,
-			NK_R32Cause_Rejeu_Interrompu  ///< seulement sous NK_R32_MUTE=3
+			NK_R32Cause_Rejeu_Interrompu ///< seulement sous NK_R32_MUTE=3
 		};
 
 		/** @brief Le compte rendu d'une operation : ce qui se MONTRE a l'artiste. */
@@ -457,11 +455,7 @@ namespace nkentseu {
 		 * prolongee par l'operation k, en bout (ou en flanc) ». Stable d'une
 		 * regeneration a l'autre, puisque l'operation est rejouee.
 		 */
-		enum class NkR32Role : uint8 {
-			NK_R32Role_Base = 0,
-			NK_R32Role_Bout,
-			NK_R32Role_Flanc
-		};
+		enum class NkR32Role : uint8 { NK_R32Role_Base = 0, NK_R32Role_Bout, NK_R32Role_Flanc };
 
 		/** @brief Identite d'une face : ce que porte `Face::origine` (identifiant = indice + 1). */
 		struct NkR32Origin {
@@ -536,13 +530,14 @@ namespace nkentseu {
 		const char *NkR32StatusName(NkR32Status s);
 		const char *NkR32CauseName(NkR32Cause c);
 
-	}  // namespace renderer
-}  // namespace nkentseu
+	} // namespace renderer
+} // namespace nkentseu
 
-#endif  // NK_NKRENDERER_SRC_NKRENDERER_MESH_NKMESHR32_H_INCLUDED
+#endif // NK_NKRENDERER_SRC_NKRENDERER_MESH_NKMESHR32_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // Proprietary License - Free to use and modify
 //
 // Creation Date: 2026-09-29

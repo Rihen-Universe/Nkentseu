@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // @File    TestColorPicker.cpp
 // @Brief   NkUI::ColorPicker choisit une couleur : teinte par l'angle, saturation par la distance au centre,
@@ -71,8 +73,8 @@ NKUI_BANC(ColorPicker) {
 	NKUI_VERIFIE(fautes, col.r <= 10 && col.g >= 250 && col.b >= 250, "au bord gauche, la couleur est cyan");
 
 	UnClic(ctx, ls, dl, police, 1.f, sz + 16.f, col);
-	::printf("    barre, bout gauche : couleur (%u, %u, %u)\n", static_cast<unsigned>(col.r), static_cast<unsigned>(col.g),
-			 static_cast<unsigned>(col.b));
+	::printf("    barre, bout gauche : couleur (%u, %u, %u)\n", static_cast<unsigned>(col.r),
+			 static_cast<unsigned>(col.g), static_cast<unsigned>(col.b));
 	NKUI_VERIFIE(fautes, col.r <= 5 && col.g <= 5 && col.b <= 5, "au bout gauche de la barre, la couleur est noire");
 
 	change = UnClic(ctx, ls, dl, police, 2.f, 2.f, col);

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKSWPIXEL_H__
+#define __NKENTSEU_NKRHI_NKSWPIXEL_H__
 // =============================================================================
 // NkSWPixel.h — Layout de pixel natif plateforme + helpers SIMD
 //
@@ -414,3 +419,5 @@ namespace nkentseu {
 
 	} // namespace sw_detail
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKSWPIXEL_H__

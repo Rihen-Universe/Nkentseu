@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -14,6 +17,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKMEDIA_NKAVIWRITER_H__
+#define __NKENTSEU_NKMEDIA_NKAVIWRITER_H__
+
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKFileSystem/NkFile.h"
@@ -23,7 +29,8 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkFourCC
-		 * @brief Empaquette quatre caractères ASCII en un FourCC, petit-boutiste ('M','J','P','G' donne 'GPJM' en mémoire).
+		 * @brief Empaquette quatre caractères ASCII en un FourCC, petit-boutiste ('M','J','P','G' donne 'GPJM' en
+		 * mémoire).
 		 * @param a Premier caractère (octet de poids faible).
 		 * @param b Deuxième caractère.
 		 * @param c Troisième caractère.
@@ -35,14 +42,16 @@ namespace nkentseu {
 		}
 
 		// biCompression courants.
-		constexpr uint32 kAviCompressionRGB = 0;						 // BI_RGB (BGR brut, bas-en-haut)
+		constexpr uint32 kAviCompressionRGB = 0; // BI_RGB (BGR brut, bas-en-haut)
 
 		/**
 		 * @fn NkAviCompressionMJPG
 		 * @brief Donne la valeur biCompression de MJPEG (le FourCC 'MJPG').
 		 * @return NkFourCC('M', 'J', 'P', 'G').
 		 */
-		inline uint32 NkAviCompressionMJPG() { return NkFourCC('M', 'J', 'P', 'G'); }
+		inline uint32 NkAviCompressionMJPG() {
+			return NkFourCC('M', 'J', 'P', 'G');
+		}
 
 		/**
 		 * @struct NkAviWriter
@@ -69,14 +78,16 @@ namespace nkentseu {
 				 * @param height Hauteur des images, en pixels (strictement positive).
 				 * @param fpsNum Numérateur de la cadence (images par seconde = fpsNum / fpsDen).
 				 * @param fpsDen Dénominateur de la cadence (strictement positif).
-				 * @param fourccHandler FourCC du codec du flux vidéo (0 pour du brut DIB, NkAviCompressionMJPG() pour MJPEG).
-				 * @param biCompression Valeur biCompression de l'en-tête d'image (kAviCompressionRGB ou le FourCC du codec).
+				 * @param fourccHandler FourCC du codec du flux vidéo (0 pour du brut DIB, NkAviCompressionMJPG() pour
+				 * MJPEG).
+				 * @param biCompression Valeur biCompression de l'en-tête d'image (kAviCompressionRGB ou le FourCC du
+				 * codec).
 				 * @param bitCount Bits par pixel (24 pour du BGR brut ou du MJPEG).
-				 * @return Faux si width, height ou fpsDen n'est pas strictement positif, ou si le fichier ne s'ouvre pas ;
-				 *         vrai sinon.
+				 * @return Faux si width, height ou fpsDen n'est pas strictement positif, ou si le fichier ne s'ouvre
+				 * pas ; vrai sinon.
 				 */
-				bool Open(const char *path, int32 width, int32 height, int32 fpsNum, int32 fpsDen,
-						  uint32 fourccHandler, uint32 biCompression, int32 bitCount);
+				bool Open(const char *path, int32 width, int32 height, int32 fpsNum, int32 fpsDen, uint32 fourccHandler,
+						  uint32 biCompression, int32 bitCount);
 
 				/**
 				 * @fn WriteFrame
@@ -93,8 +104,8 @@ namespace nkentseu {
 				 * @brief Écrit un bloc audio '01wb' : PCM 16 bits entrelacé, octets bruts déjà petit-boutistes.
 				 * @param data Les octets PCM ; l'appelant garde la mémoire.
 				 * @param size Nombre d'octets de data.
-				 * @return Faux si le fichier n'est pas ouvert, si data est nul, si size vaut 0, ou si SetAudio n'a pas été
-				 *         appelé avant Open ; vrai sinon.
+				 * @return Faux si le fichier n'est pas ouvert, si data est nul, si size vaut 0, ou si SetAudio n'a pas
+				 * été appelé avant Open ; vrai sinon.
 				 * @note S'entrelace avec WriteFrame : l'ordre des appels est l'ordre du fichier.
 				 */
 				bool WriteAudio(const uint8 *data, uint32 size);
@@ -140,10 +151,10 @@ namespace nkentseu {
 				uint32 mChunkId = 0;
 
 				// Flux audio PCM optionnel (chunks '01wb').
-				int32 mAudioRate = 0;	  // 0 = pas d'audio
+				int32 mAudioRate = 0; // 0 = pas d'audio
 				int32 mAudioChannels = 0;
 				uint32 mAudioChunkId = 0;
-				uint64 mAudioBytes = 0;	  // total d'octets PCM écrits
+				uint64 mAudioBytes = 0; // total d'octets PCM écrits
 				uint32 mAudioMaxChunk = 0;
 				int32 mAudioChunkCount = 0;
 
@@ -166,3 +177,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKAVIWRITER_H__

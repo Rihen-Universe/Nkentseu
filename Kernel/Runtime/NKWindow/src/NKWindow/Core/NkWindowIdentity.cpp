@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkWindowIdentity.cpp — voir NkWindowIdentity.h pour le pourquoi.
 // (19/11/2026, NKCode 1.7.0) Repris du commit c17d825d (branche famille/maj-capture-aumid), la partie identite
@@ -33,6 +35,7 @@ namespace nkentseu {
 		bool NkIsOn(char c) noexcept {
 			return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '-';
 		}
+
 		/// Copie bornee, toujours terminee (la place de strncpy).
 		void NkCopy(char *dst, usize size, const char *src) noexcept {
 			usize i = 0;
@@ -41,6 +44,7 @@ namespace nkentseu {
 			if (size > 0)
 				dst[i] = 0;
 		}
+
 		bool NkEqual(const char *a, const char *b) noexcept {
 			if (!a || !b)
 				return false;
@@ -57,7 +61,8 @@ namespace nkentseu {
 				return NkString();
 			}
 			char buffer[1024] = {};
-			const int n = WideCharToMultiByte(CP_UTF8, 0, w, -1, buffer, static_cast<int>(sizeof(buffer)), nullptr, nullptr);
+			const int n =
+				WideCharToMultiByte(CP_UTF8, 0, w, -1, buffer, static_cast<int>(sizeof(buffer)), nullptr, nullptr);
 			return n > 0 ? NkString(buffer) : NkString();
 		}
 #endif

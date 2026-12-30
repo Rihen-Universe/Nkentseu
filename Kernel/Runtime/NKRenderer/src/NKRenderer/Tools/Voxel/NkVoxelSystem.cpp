@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include "pch.h"
 // =============================================================================
 // NkVoxelSystem.cpp  — NKRenderer v5.0  (Tools/Voxel/)
@@ -76,14 +78,20 @@ namespace nkentseu {
 			edit.WritesStorage(mVolume.ResDensity())
 				.WritesStorage(mVolume.ResColor())
 				.SetAlwaysExecute(true)
-				.Execute([this](NkICommandBuffer *cmd) { RecordEditPass(cmd); });
+				.Execute([this](NkICommandBuffer *cmd) {
+					// Passe d'édition.
+					RecordEditPass(cmd);
+				});
 
 			// Passe 2 : Raymarch (volume -> G-buffer deferred).
 			if (mCfg.resolveToGBuffer) {
 				NkPassBuilder &rm = mGraph->AddComputePass("Voxel_Raymarch");
 				rm.Reads(mVolume.ResDensity(), mVolume.ResColor())
 					.SetAlwaysExecute(true)
-					.Execute([this](NkICommandBuffer *cmd) { RecordRaymarchPass(cmd); });
+					.Execute([this](NkICommandBuffer *cmd) {
+						// Passe de marche de rayons.
+						RecordRaymarchPass(cmd);
+					});
 			}
 			// Barriers inserees automatiquement par le graph entre les passes.
 		}

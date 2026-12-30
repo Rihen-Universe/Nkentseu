@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMESHANALYSIS_H__
+#define __NKENTSEU_NKRENDERER_NKMESHANALYSIS_H__
 /**
  * @file NkMeshAnalysis.h
  * @brief La lecture structurelle d'un maillage : ce qu'il faut savoir pour le retopologiser, le réparer ou en faire
@@ -10,7 +16,7 @@
 // @File    NkMeshAnalysis.h
 // @Brief   Lecture STRUCTURELLE d'un maillage : ce qu'il faut savoir pour le
 //          retopologiser, le reparer, ou en faire une donnee d'apprentissage.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // POURQUOI CE MODULE
@@ -50,11 +56,12 @@ namespace nkentseu {
 		// deformation. Un maillage « propre » n'en a pas zero — il en a peu, et
 		// aux bons endroits.
 		struct NkMeshPoles {
-				uint32 valence3 = 0;	///< pole en E : 3 aretes (le plus courant)
-				uint32 valence5 = 0;	///< pole en N : 5 aretes
+				uint32 valence3 = 0;	 ///< pole en E : 3 aretes (le plus courant)
+				uint32 valence5 = 0;	 ///< pole en N : 5 aretes
 				uint32 valence6plus = 0; ///< 6 et plus : souvent un defaut
-				uint32 regular = 0;		///< valence 4 : le cas nominal d'un quad mesh
-				uint32 boundary = 0;	///< sur un bord : la valence n'y signifie pas la meme chose
+				uint32 regular = 0;		 ///< valence 4 : le cas nominal d'un quad mesh
+				uint32 boundary = 0;	 ///< sur un bord : la valence n'y signifie pas la meme chose
+
 				uint32 Total() const {
 					return valence3 + valence5 + valence6plus;
 				}
@@ -66,11 +73,13 @@ namespace nkentseu {
 		// ici imposerait un jugement a tous les appelants.
 		struct NkMeshSymmetry {
 				float32 x = 0.f, y = 0.f, z = 0.f;
+
 				int32 BestAxis() const {
 					if (x >= y && x >= z)
 						return 0;
 					return (y >= z) ? 1 : 2;
 				}
+
 				float32 BestRatio() const {
 					const int32 a = BestAxis();
 					return (a == 0) ? x : (a == 1 ? y : z);
@@ -79,22 +88,22 @@ namespace nkentseu {
 
 		struct NkMeshStats {
 				// ── Comptage, sur identite SOUDEE ────────────────────────────────
-				uint32 verts = 0;	  ///< sommets topologiques (copies coincidentes fusionnees)
-				uint32 rawVerts = 0;  ///< sommets bruts (avant soudure) — ecart = duplication par coin
+				uint32 verts = 0;	 ///< sommets topologiques (copies coincidentes fusionnees)
+				uint32 rawVerts = 0; ///< sommets bruts (avant soudure) — ecart = duplication par coin
 				uint32 edges = 0;
 				uint32 faces = 0;
 				uint32 tris = 0, quads = 0, ngons = 0;
 
 				// ── Sante topologique ────────────────────────────────────────────
-				uint32 boundaryEdges = 0;	///< portees par UNE face : le maillage est ouvert la
+				uint32 boundaryEdges = 0;	 ///< portees par UNE face : le maillage est ouvert la
 				uint32 nonManifoldEdges = 0; ///< plus de deux faces : pathologique
-				uint32 looseVerts = 0;		///< aucun bord incident : invisibles et nuisibles
-				uint32 degenerateFaces = 0;	///< aire quasi nulle
+				uint32 looseVerts = 0;		 ///< aucun bord incident : invisibles et nuisibles
+				uint32 degenerateFaces = 0;	 ///< aire quasi nulle
 
 				// ── Forme ────────────────────────────────────────────────────────
 				NkMeshPoles poles;
 				NkMeshSymmetry symmetry;
-				float32 quadRatio = 0.f;	///< quads / faces — 1 = full quad
+				float32 quadRatio = 0.f; ///< quads / faces — 1 = full quad
 				float32 edgeMin = 0.f, edgeMax = 0.f, edgeMean = 0.f;
 				float32 edgeDeviation = 0.f; ///< ecart-type / moyenne : 0 = densite parfaitement homogene
 				float32 area = 0.f;
@@ -114,6 +123,7 @@ namespace nkentseu {
 				bool IsClosed() const {
 					return boundaryEdges == 0;
 				}
+
 				bool IsManifold() const {
 					return nonManifoldEdges == 0;
 				}
@@ -133,3 +143,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMESHANALYSIS_H__

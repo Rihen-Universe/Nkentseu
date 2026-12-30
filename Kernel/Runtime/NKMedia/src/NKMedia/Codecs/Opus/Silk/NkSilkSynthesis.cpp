@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkSynthesis.cpp
 // Port fidèle de libopus (decode_core.c, LPC_analysis_filter.c).
@@ -167,8 +169,7 @@ namespace nkentseu {
 						LPC_pred_Q10 = M::SMLAWB(LPC_pred_Q10, sLPC_Q14[MAX_LPC_ORDER + i - 1 - j], A_Q12_tmp[j]);
 
 					sLPC_Q14[MAX_LPC_ORDER + i] = M::ADD_SAT32(pres_Q14[i], M::LSHIFT_SAT32(LPC_pred_Q10, 4));
-					pxq[i] = (int16)M::SAT16(
-						M::RSHIFT_ROUND(M::SMULWW(sLPC_Q14[MAX_LPC_ORDER + i], Gain_Q10), 8));
+					pxq[i] = (int16)M::SAT16(M::RSHIFT_ROUND(M::SMULWW(sLPC_Q14[MAX_LPC_ORDER + i], Gain_Q10), 8));
 				}
 
 				for (int32 i = 0; i < MAX_LPC_ORDER; i++)
@@ -208,7 +209,7 @@ namespace nkentseu {
 				int32 rand_seed = 0;
 				for (int32 i = 0; i < s.frame_length; i++) {
 					rand_seed = M::RAND(rand_seed);
-					int32 exc = 0;			  // pulses = 0
+					int32 exc = 0; // pulses = 0
 					exc += offset << 4;
 					if (rand_seed < 0)
 						exc = -exc;

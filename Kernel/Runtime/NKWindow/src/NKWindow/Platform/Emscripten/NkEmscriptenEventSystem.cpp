@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkEmscriptenEventSystem.cpp
 // WASM/Emscripten implementation of platform-specific NkEventSystem methods.
@@ -159,6 +161,7 @@ namespace nkentseu {
 
 	static void InstallDropBridge(const char *canvasSelector) {
 		const char *selector = (canvasSelector && *canvasSelector) ? canvasSelector : "#canvas";
+		// clang-format off
 		EM_ASM(
 			{
 				var sel = UTF8ToString($0);
@@ -254,10 +257,12 @@ namespace nkentseu {
 				target.addEventListener('drop', target.__nkDropHandler);
 			},
 			selector);
+		// clang-format on
 	}
 
 	static void UninstallDropBridge(const char *canvasSelector) {
 		const char *selector = (canvasSelector && *canvasSelector) ? canvasSelector : "#canvas";
+		// clang-format off
 		EM_ASM(
 			{
 				var sel = UTF8ToString($0);
@@ -281,6 +286,7 @@ namespace nkentseu {
 				target.__nkDropBridgeInstalled = false;
 			},
 			selector);
+		// clang-format on
 	}
 
 	static NkWindowId ResolveDropWindowId() {
@@ -586,8 +592,7 @@ namespace nkentseu {
 			// Voir NkEmscriptenCanvas.h.
 			uint32 grantedL = 0;
 			uint32 grantedH = 0;
-			emscripten_canvas::MatchBuffer(selector, window.mData.mWidth, window.mData.mHeight, grantedL,
-											  grantedH);
+			emscripten_canvas::MatchBuffer(selector, window.mData.mWidth, window.mData.mHeight, grantedL, grantedH);
 			const int width = static_cast<int>(grantedL);
 			const int height = static_cast<int>(grantedH);
 			if (width <= 0 || height <= 0) {

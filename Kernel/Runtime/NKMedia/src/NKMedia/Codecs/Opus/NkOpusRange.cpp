@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/NkOpusRange.cpp — range coder Opus (RFC 6716 §4.1).
 // Port fidèle de libopus (entdec.c / entenc.c). Aller-retour prouvé en self-test.
@@ -13,9 +15,9 @@ namespace nkentseu {
 			constexpr int32 EC_SYM_BITS = 8;
 			constexpr int32 EC_CODE_BITS = 32;
 			constexpr uint32 EC_SYM_MAX = 0xFFu;
-			constexpr uint32 EC_CODE_TOP = 0x80000000u;			   // 1<<31
-			constexpr uint32 EC_CODE_BOT = EC_CODE_TOP >> EC_SYM_BITS; // 1<<23
-			constexpr int32 EC_CODE_SHIFT = EC_CODE_BITS - EC_SYM_BITS - 1; // 23
+			constexpr uint32 EC_CODE_TOP = 0x80000000u;							  // 1<<31
+			constexpr uint32 EC_CODE_BOT = EC_CODE_TOP >> EC_SYM_BITS;			  // 1<<23
+			constexpr int32 EC_CODE_SHIFT = EC_CODE_BITS - EC_SYM_BITS - 1;		  // 23
 			constexpr int32 EC_CODE_EXTRA = (EC_CODE_BITS - 2) % EC_SYM_BITS + 1; // 7
 			constexpr int32 EC_WINDOW_SIZE = 32;
 			constexpr int32 EC_UINT_BITS = 8;
@@ -23,6 +25,7 @@ namespace nkentseu {
 			uint32 Mini(uint32 a, uint32 b) {
 				return a < b ? a : b;
 			}
+
 			// EC_ILOG : nombre de bits significatifs (position du MSB + 1). ILOG(0)=0.
 			int32 Ilog(uint32 v) {
 				int32 r = 0;
@@ -40,9 +43,11 @@ namespace nkentseu {
 		static uint8 ReadByte(NkOpusRangeDecoder *d) {
 			return d->offs < d->storage ? d->buf[d->offs++] : 0;
 		}
+
 		static uint8 ReadByteFromEnd(NkOpusRangeDecoder *d) {
 			return d->end_offs < d->storage ? d->buf[d->storage - ++d->end_offs] : 0;
 		}
+
 		static void DecNormalize(NkOpusRangeDecoder *d) {
 			while (d->rng <= EC_CODE_BOT) {
 				int32 sym;
@@ -75,17 +80,20 @@ namespace nkentseu {
 			const uint32 s = val / ext;
 			return ft - Mini(s + 1, ft);
 		}
+
 		uint32 NkOpusRangeDecoder::DecodeBin(uint32 bits) {
 			ext = rng >> bits;
 			const uint32 s = val / ext;
 			return (1u << bits) - Mini(s + 1u, 1u << bits);
 		}
+
 		void NkOpusRangeDecoder::Update(uint32 fl, uint32 fh, uint32 ft) {
 			const uint32 s = ext * (ft - fh);
 			val -= s;
 			rng = fl > 0 ? ext * (fh - fl) : rng - s;
 			DecNormalize(this);
 		}
+
 		int32 NkOpusRangeDecoder::DecodeBitLogp(uint32 logp) {
 			const uint32 r = rng;
 			const uint32 d = val;
@@ -97,6 +105,7 @@ namespace nkentseu {
 			DecNormalize(this);
 			return ret;
 		}
+
 		int32 NkOpusRangeDecoder::DecodeIcdf(const uint8 *icdf, uint32 ftb) {
 			uint32 s = rng;
 			const uint32 d = val;
@@ -112,6 +121,7 @@ namespace nkentseu {
 			DecNormalize(this);
 			return ret;
 		}
+
 		uint32 NkOpusRangeDecoder::DecodeBits(uint32 bits) {
 			uint32 window = end_window;
 			int32 available = nend_bits;
@@ -129,6 +139,7 @@ namespace nkentseu {
 			nbits_total += (int32)bits;
 			return ret;
 		}
+
 		uint32 NkOpusRangeDecoder::DecodeUint(uint32 ft) {
 			ft--;
 			int32 ftb = Ilog(ft);
@@ -178,6 +189,7 @@ namespace nkentseu {
 			}
 			e->buf[e->offs++] = (uint8)value;
 		}
+
 		static void WriteByteAtEnd(NkOpusRangeEncoder *e, uint32 value) {
 			if (e->offs + e->end_offs >= e->storage) {
 				e->error = -1;
@@ -185,6 +197,7 @@ namespace nkentseu {
 			}
 			e->buf[e->storage - ++e->end_offs] = (uint8)value;
 		}
+
 		static void EncCarryOut(NkOpusRangeEncoder *e, int32 c) {
 			if ((uint32)c != EC_SYM_MAX) {
 				const int32 carry = c >> EC_SYM_BITS;
@@ -201,6 +214,7 @@ namespace nkentseu {
 				e->ext++;
 			}
 		}
+
 		static void EncNormalize(NkOpusRangeEncoder *e) {
 			while (e->rng <= EC_CODE_BOT) {
 				EncCarryOut(e, (int32)(e->val >> EC_CODE_SHIFT));
@@ -224,6 +238,7 @@ namespace nkentseu {
 			storage = sizeBytes;
 			error = 0;
 		}
+
 		void NkOpusRangeEncoder::Encode(uint32 fl, uint32 fh, uint32 ft) {
 			const uint32 r = rng / ft;
 			if (fl > 0) {
@@ -234,6 +249,7 @@ namespace nkentseu {
 			}
 			EncNormalize(this);
 		}
+
 		void NkOpusRangeEncoder::EncodeBin(uint32 fl, uint32 fh, uint32 bits) {
 			const uint32 r = rng >> bits;
 			if (fl > 0) {
@@ -244,6 +260,7 @@ namespace nkentseu {
 			}
 			EncNormalize(this);
 		}
+
 		void NkOpusRangeEncoder::EncodeBitLogp(int32 v, uint32 logp) {
 			uint32 r = rng;
 			const uint32 l = val;
@@ -254,6 +271,7 @@ namespace nkentseu {
 			rng = v ? s : r;
 			EncNormalize(this);
 		}
+
 		void NkOpusRangeEncoder::EncodeIcdf(int32 s, const uint8 *icdf, uint32 ftb) {
 			const uint32 r = rng >> ftb;
 			if (s > 0) {
@@ -264,6 +282,7 @@ namespace nkentseu {
 			}
 			EncNormalize(this);
 		}
+
 		void NkOpusRangeEncoder::EncodeBits(uint32 fl, uint32 bits) {
 			uint32 window = end_window;
 			int32 used = nend_bits;
@@ -280,6 +299,7 @@ namespace nkentseu {
 			nend_bits = used;
 			nbits_total += (int32)bits;
 		}
+
 		void NkOpusRangeEncoder::EncodeUint(uint32 fl, uint32 ft) {
 			ft--;
 			int32 ftb = Ilog(ft);
@@ -292,6 +312,7 @@ namespace nkentseu {
 				Encode(fl, fl + 1, ft + 1);
 			}
 		}
+
 		void NkOpusRangeEncoder::Done() {
 			int32 l = EC_CODE_BITS - Ilog(rng);
 			uint32 msk = (EC_CODE_TOP - 1) >> l;
@@ -351,8 +372,8 @@ namespace nkentseu {
 
 			// Séquence à coder : symboles icdf + bits bruts + uint.
 			const int32 syms[10] = {0, 2, 1, 1, 0, 2, 0, 1, 2, 0};
-			const uint32 rawbits[5] = {5, 0, 15, 8, 3};	 // 4 bits chacun
-			const uint32 uints[4] = {0, 100, 999, 42};	 // uint sur ft=1000
+			const uint32 rawbits[5] = {5, 0, 15, 8, 3}; // 4 bits chacun
+			const uint32 uints[4] = {0, 100, 999, 42};	// uint sur ft=1000
 
 			NkOpusRangeEncoder enc;
 			enc.Init(buffer, CAP);

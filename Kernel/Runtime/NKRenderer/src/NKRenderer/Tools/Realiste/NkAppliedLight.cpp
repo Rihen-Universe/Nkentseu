@@ -1,11 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkAppliedLight.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // (21/12/2026) l'application de la lumiere precalculee, deplacee de NKCraft (NkRealisticRender.cpp :
-// PlacerGrilleSondes, PlacerCarteLumiere, CheminCarteCle, CuireCarteLumiere, CuireSondesReflet, ModeSondes) ; le fichier de la
-// lumiere entiere ; le chargement d'une scene. Voir NkAppliedLight.h.
+// PlacerGrilleSondes, PlacerCarteLumiere, CheminCarteCle, CuireCarteLumiere, CuireSondesReflet, ModeSondes) ; le
+// fichier de la lumiere entiere ; le chargement d'une scene. Voir NkAppliedLight.h.
 // -----------------------------------------------------------------------------
 
 #include "NKRenderer/Tools/Realiste/NkAppliedLight.h"
@@ -25,7 +27,8 @@ namespace nkentseu {
 	namespace renderer {
 
 		namespace {
-			/// NK_LUMIERE_APPLIQUEE_MUTATION=<etape> : la contre-epreuve du banc (relue a chaque appel : le banc la croise)
+			/// NK_LUMIERE_APPLIQUEE_MUTATION=<etape> : la contre-epreuve du banc (relue a chaque appel : le banc la
+			/// croise)
 			bool Mutation(const char *etape) {
 				const char *m = env::GetEnvVar("NK_LUMIERE_APPLIQUEE_MUTATION");
 				if (!m)
@@ -35,12 +38,14 @@ namespace nkentseu {
 					++i;
 				return m[i] == 0 && etape[i] == 0;
 			}
+
 			usize Length(const char *s) {
 				usize n = 0;
 				while (s && s[n])
 					++n;
 				return n;
 			}
+
 			bool FinitPar(const char *s, usize n, const char *end) {
 				const usize f = Length(end);
 				if (n < f)
@@ -53,6 +58,7 @@ namespace nkentseu {
 
 			constexpr uint32 kLaMagie = 0x504C4B4Eu; // « NKLP »
 			constexpr uint32 kLaVersion = 1u;
+
 			struct theHeader {
 					uint32 magie = kLaMagie, version = kLaVersion;
 					uint64 disposition = 0;
@@ -65,9 +71,11 @@ namespace nkentseu {
 					int32 reflets = 0;
 					int32 reserve = 0;
 			};
+
 			/// au millimetre : deux applications ne passent pas par les memes multiplications
 			bool Nearby(const float32 *a, const float32 *b, float32 tol) {
-				return math::NkFabs(a[0] - b[0]) <= tol && math::NkFabs(a[1] - b[1]) <= tol && math::NkFabs(a[2] - b[2]) <= tol;
+				return math::NkFabs(a[0] - b[0]) <= tol && math::NkFabs(a[1] - b[1]) <= tol &&
+					   math::NkFabs(a[2] - b[2]) <= tol;
 			}
 		} // namespace
 
@@ -75,7 +83,8 @@ namespace nkentseu {
 		float32 NkRrModeDesSondes(const NkRrProbeChoice &c) {
 			if (Mutation("mode"))
 				return 2.f;
-			return (!c.visibilite ? 3.f : (!c.fade ? 4.f : (!c.reflets ? 5.f : 2.f))) + (!c.aoFade ? 0.25f : (!c.loi ? 0.f : 0.125f));
+			return (!c.visibilite ? 3.f : (!c.fade ? 4.f : (!c.reflets ? 5.f : 2.f))) +
+				   (!c.aoFade ? 0.25f : (!c.loi ? 0.f : 0.125f));
 		}
 
 		// ── LE PLACEMENT ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -83,7 +92,8 @@ namespace nkentseu {
 			if (!(bmn[0] < bmx[0]))
 				return false;
 			const bool withoutMargin = Mutation("marge");
-			const float32 m = withoutMargin ? 0.f : 1.f, bas = withoutMargin ? 0.f : 0.25f, top = withoutMargin ? 0.f : 0.5f;
+			const float32 m = withoutMargin ? 0.f : 1.f, bas = withoutMargin ? 0.f : 0.25f,
+						  top = withoutMargin ? 0.f : 0.5f;
 			const float32 mn[3] = {bmn[0] - m, bmn[1] - bas, bmn[2] - m};
 			const float32 mx[3] = {bmx[0] + m, bmx[1] + top, bmx[2] + m};
 			return NkSdPlacer(mn, mx, pas, budget, g);
@@ -100,7 +110,7 @@ namespace nkentseu {
 		}
 
 		bool NkRrPlaceLightMap(NkRrSurface *s, usize n, const NkSdGrid &g, const NkClSettings &r, NkClAtlas &a,
-									NkRrPlacementSummary &b) {
+							   NkRrPlacementSummary &b) {
 			b = NkRrPlacementSummary{};
 			a = NkClAtlas{};
 			const NkElapsedTime t0 = NkChrono::Now();
@@ -115,7 +125,8 @@ namespace nkentseu {
 				NkRrSurface &f = s[i];
 				m[i].excluded = f.excluded || !f.sommets || !f.indices || f.indices->Empty();
 				// (09/12/2026) des triangles bien plus petits que leur texel (l'ecorce d'un arbre du jardin, vu a
-				// douze metres) : une carte n'y porterait qu'un point par face, et des centaines de milliers de rectangles. Les sondes.
+				// douze metres) : une carte n'y porterait qu'un point par face, et des centaines de milliers de
+				// rectangles. Les sondes.
 				if (!m[i].excluded) {
 					float32 d2 = 1e30f;
 					for (usize k = 0; k < nYeux; ++k) {
@@ -128,7 +139,8 @@ namespace nkentseu {
 						d2 = math::NkMin(d2, v2);
 					}
 					const float32 tx = r.parMetre > 0.f && nYeux > 0u
-										   ? math::NkMin(math::NkMax(math::NkSqrt(d2) * r.parMetre, r.texel), math::NkMax(r.texelMax, r.texel))
+										   ? math::NkMin(math::NkMax(math::NkSqrt(d2) * r.parMetre, r.texel),
+														 math::NkMax(r.texelMax, r.texel))
 										   : r.texel;
 					const NkVector<NkVertex3D> &so = *f.sommets;
 					const NkVector<uint32> &ix = *f.indices;
@@ -139,7 +151,8 @@ namespace nkentseu {
 						const NkVec3f x = {u.y * v.z - u.z * v.y, u.z * v.x - u.x * v.z, u.x * v.y - u.y * v.x};
 						aire += 0.5 * (float64)math::NkSqrt(x.x * x.x + x.y * x.y + x.z * x.z);
 					}
-					const float64 side2 = aire / (float64)math::NkMax(ix.Size() / 3u, (usize)1u); // l'aire moyenne d'un triangle
+					const float64 side2 =
+						aire / (float64)math::NkMax(ix.Size() / 3u, (usize)1u); // l'aire moyenne d'un triangle
 					m[i].excluded = side2 < 0.25 * (float64)tx * (float64)tx && ix.Size() > 30000u;
 				}
 				f.excluded = m[i].excluded;
@@ -169,7 +182,8 @@ namespace nkentseu {
 			const usize n = Length(name);
 			const usize base = (n > 5u && FinitPar(name, n, ".nkcl")) ? n - 5u : n;
 			char queue[64] = {0};
-			const int32 q = NkSnprintf(queue, sizeof(queue), ".%016llx.nkcl%s", (unsigned long long)key, suffixe ? suffixe : "");
+			const int32 q =
+				NkSnprintf(queue, sizeof(queue), ".%016llx.nkcl%s", (unsigned long long)key, suffixe ? suffixe : "");
 			if (q <= 0 || (usize)q >= sizeof(queue) || base + (usize)q >= size)
 				return false;
 			for (usize i = 0; i < base; ++i)
@@ -180,8 +194,8 @@ namespace nkentseu {
 		}
 
 		bool NkRrBakeLightMap(const NkClAtlas &a, const NkClSettings &r, const NkSdSettings &rg, bool graphicsCard,
-								   const char *name, uint64 key, bool refaire, NkSdVolume &v, threading::NkThreadPool *group,
-								   NkRrBakeSummary &b) {
+							  const char *name, uint64 key, bool refaire, NkSdVolume &v, threading::NkThreadPool *group,
+							  NkRrBakeSummary &b) {
 			b = NkRrBakeSummary{};
 			if (!a.Pret())
 				return false;
@@ -204,8 +218,9 @@ namespace nkentseu {
 			return ok;
 		}
 
-		bool NkRrBakeReflectionProbes(const NkSrSettings &r, const NkSdSettings &rg, bool graphicsCard, const char *name, uint64 key,
-								   bool refaire, NkSdVolume &v, threading::NkThreadPool *group, NkRrBakeSummary &b) {
+		bool NkRrBakeReflectionProbes(const NkSrSettings &r, const NkSdSettings &rg, bool graphicsCard,
+									  const char *name, uint64 key, bool refaire, NkSdVolume &v,
+									  threading::NkThreadPool *group, NkRrBakeSummary &b) {
 			b = NkRrBakeSummary{};
 			if (r.energie && key != 0u) // (15/12/2026) une autre cuisson : une autre cle pour son fichier
 				key ^= 0x9E3779B97F4A7C15ull;
@@ -371,9 +386,9 @@ namespace nkentseu {
 				return NkRrRead::NK_RrRead_Truncated;
 			const NkRrFingerprint emp = NkRrAtlasFingerprint(a);
 			const int32 tranches = a.Pret() ? a.tranches : 0;
-			const bool sameOnes = e.disposition == emp.disposition && Nearby(e.middle, emp.middle, 1e-3f) && e.nx == g.nx && e.ny == g.ny &&
-							   e.nz == g.nz && Nearby(e.origine, g.origine, 1e-3f) && math::NkFabs(e.pas - g.pas) <= 1e-4f &&
-							   e.D == 2 * g.ny + tranches + 2 * e.reflets;
+			const bool sameOnes = e.disposition == emp.disposition && Nearby(e.middle, emp.middle, 1e-3f) &&
+								  e.nx == g.nx && e.ny == g.ny && e.nz == g.nz && Nearby(e.origine, g.origine, 1e-3f) &&
+								  math::NkFabs(e.pas - g.pas) <= 1e-4f && e.D == 2 * g.ny + tranches + 2 * e.reflets;
 			if (!sameOnes && !Mutation("empreinte"))
 				return NkRrRead::NK_RrRead_Other_Scene;
 			NkSdVolume &v = p.volume;
@@ -394,8 +409,8 @@ namespace nkentseu {
 		}
 
 		// ── LE CHARGEMENT D'UNE SCENE ────────────────────────────────────────────────────────────────────────────────
-		bool NkRrChargerLumierePrecalculee(const char *scenePath, NkRrSurface *s, usize n, const float32 *bmn, const float32 *bmx,
-										   NkRrPrecomputeApplied &p, NkRrLoadSummary &b) {
+		bool NkRrChargerLumierePrecalculee(const char *scenePath, NkRrSurface *s, usize n, const float32 *bmn,
+										   const float32 *bmx, NkRrPrecomputeApplied &p, NkRrLoadSummary &b) {
 			b = NkRrLoadSummary{};
 			NkRrBakedLight block;
 			(void)NkRrReadPrecomputedLightFile(scenePath, block);
@@ -421,8 +436,8 @@ namespace nkentseu {
 			b.reading = NkRrReadByReflections(b.reading, reg.reflets, p.volume.reflets);
 			if (b.reading == NkRrRead::NK_RrRead_Done)
 				return true;
-			// les surfaces gardent des uv2 qui ne menent nulle part : sans sondes liees, le nuanceur ne les lit pas ; mais une
-			// lumiere d'ailleurs, liee plus tard, les lirait de travers
+			// les surfaces gardent des uv2 qui ne menent nulle part : sans sondes liees, le nuanceur ne les lit pas ;
+			// mais une lumiere d'ailleurs, liee plus tard, les lirait de travers
 			for (usize i = 0; i < n; ++i)
 				if (s[i].sommets)
 					for (usize k = 0; k < s[i].sommets->Size(); ++k)
@@ -434,7 +449,9 @@ namespace nkentseu {
 		namespace {
 			/// un quadrilatere (a, a + u, a + u + v, a + v), deux triangles, sommets separes
 			void Quad(NkVector<NkVertex3D> &s, NkVector<uint32> &ix, NkVec3f a, NkVec3f u, NkVec3f v, NkVec3f nn) {
-				const NkVec3f c[4] = {a, {a.x + u.x, a.y + u.y, a.z + u.z}, {a.x + u.x + v.x, a.y + u.y + v.y, a.z + u.z + v.z},
+				const NkVec3f c[4] = {a,
+									  {a.x + u.x, a.y + u.y, a.z + u.z},
+									  {a.x + u.x + v.x, a.y + u.y + v.y, a.z + u.z + v.z},
 									  {a.x + v.x, a.y + v.y, a.z + v.z}};
 				const int32 order[6] = {0, 1, 2, 0, 2, 3};
 				for (int32 k = 0; k < 6; ++k) {
@@ -445,21 +462,27 @@ namespace nkentseu {
 					s.PushBack(p);
 				}
 			}
+
 			struct BenchPiece {
 					NkVector<NkVertex3D> s[4];
 					NkVector<uint32> i[4];
 					NkRrSurface f[4];
 					float32 mn[3] = {0.f, 0.f, 0.f}, mx[3] = {6.f, 3.f, 5.f};
-					/// `ecart` : le bruit d'arrondi d'une autre application ; `grand` : une autre scene (un mur plus long)
+
+					/// `ecart` : le bruit d'arrondi d'une autre application ; `grand` : une autre scene (un mur plus
+					/// long)
 					void Set(float32 deviation, float32 grand) {
 						mx[0] = 6.f + grand;
 						const float32 e = deviation;
-						Quad(s[0], i[0], {e, 0.f, 0.f}, {6.f + grand, 0.f, 0.f}, {0.f, 0.f, 5.f}, {0.f, 1.f, 0.f}); // sol
-						Quad(s[1], i[1], {0.f, e, 0.f}, {6.f + grand, 0.f, 0.f}, {0.f, 3.f, 0.f}, {0.f, 0.f, 1.f}); // mur
-						Quad(s[2], i[2], {1.f, 1.f, e}, {1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, 0.f, 1.f});			// verre (exclu)
+						Quad(s[0], i[0], {e, 0.f, 0.f}, {6.f + grand, 0.f, 0.f}, {0.f, 0.f, 5.f},
+							 {0.f, 1.f, 0.f}); // sol
+						Quad(s[1], i[1], {0.f, e, 0.f}, {6.f + grand, 0.f, 0.f}, {0.f, 3.f, 0.f},
+							 {0.f, 0.f, 1.f}); // mur
+						Quad(s[2], i[2], {1.f, 1.f, e}, {1.f, 0.f, 0.f}, {0.f, 1.f, 0.f},
+							 {0.f, 0.f, 1.f});			 // verre (exclu)
 						for (int32 k = 0; k < 6000; ++k) // une ecorce : des triangles d'un millimetre
-							Quad(s[3], i[3], {2.f + 0.001f * (float32)(k % 100), 0.001f * (float32)(k / 100), 2.f}, {0.001f, 0.f, 0.f},
-								 {0.f, 0.001f, 0.f}, {0.f, 0.f, 1.f});
+							Quad(s[3], i[3], {2.f + 0.001f * (float32)(k % 100), 0.001f * (float32)(k / 100), 2.f},
+								 {0.001f, 0.f, 0.f}, {0.f, 0.001f, 0.f}, {0.f, 0.f, 1.f});
 						for (int32 k = 0; k < 4; ++k) {
 							f[k].sommets = &s[k];
 							f[k].indices = &i[k];
@@ -470,6 +493,7 @@ namespace nkentseu {
 						}
 						f[2].excluded = true;
 					}
+
 					int32 WithUv2(int32 k) const {
 						int32 n = 0;
 						for (usize q = 0; q < s[k].Size(); ++q)
@@ -515,11 +539,13 @@ namespace nkentseu {
 			{
 				const float32 mn[3] = {-1.f, -0.25f, -1.f}, mx[3] = {7.f, 3.5f, 6.f};
 				const bool ok = NkRrPlacerGrilleSondes(a.mn, a.mx, 0.5f, kNkLaBudgetSondes, g) &&
-								NkSdPlacer(mn, mx, 0.5f, kNkLaBudgetSondes, expectedValue) && g.nx == expectedValue.nx && g.ny == expectedValue.ny &&
-								g.nz == expectedValue.nz && Nearby(g.origine, expectedValue.origine, 0.f) && g.pas == expectedValue.pas;
+								NkSdPlacer(mn, mx, 0.5f, kNkLaBudgetSondes, expectedValue) &&
+								g.nx == expectedValue.nx && g.ny == expectedValue.ny && g.nz == expectedValue.nz &&
+								Nearby(g.origine, expectedValue.origine, 0.f) && g.pas == expectedValue.pas;
 				const float32 isEmpty[3] = {1.f, 0.f, 0.f}, aussi[3] = {1.f, 0.f, 0.f};
 				NkSdGrid nothing;
-				verdict(ok && !NkRrPlacerGrilleSondes(isEmpty, aussi, 0.5f, 100, nothing), "la grille des sondes : la boite et sa marge ; une boite vide est refusee");
+				verdict(ok && !NkRrPlacerGrilleSondes(isEmpty, aussi, 0.5f, 100, nothing),
+						"la grille des sondes : la boite et sa marge ; une boite vide est refusee");
 			}
 			// 3. le placement
 			NkClSettings rc;
@@ -527,7 +553,8 @@ namespace nkentseu {
 			NkClAtlas at;
 			NkRrPlacementSummary bp;
 			const bool place = NkRrPlaceLightMap(a.f, 4u, g, rc, at, bp);
-			verdict(place && at.Pret() && at.base == 2 * g.ny && a.WithUv2(0) == (int32)a.s[0].Size() && a.WithUv2(1) == (int32)a.s[1].Size(),
+			verdict(place && at.Pret() && at.base == 2 * g.ny && a.WithUv2(0) == (int32)a.s[0].Size() &&
+						a.WithUv2(1) == (int32)a.s[1].Size(),
 					"le sol et le mur portent la carte (uv2 de chaque sommet), rangee apres les sondes");
 			verdict(bp.ajoutes > 0u, "une face plus longue qu'une demi-tranche est coupee");
 			verdict(bp.exclus == 2 && a.WithUv2(2) == 0 && a.WithUv2(3) == 0 && a.f[3].excluded,
@@ -537,10 +564,12 @@ namespace nkentseu {
 				char c[64] = {0};
 				bool ok = NkRrKeyPath("x/p.nkcl", 0x1Aull, ".reflets", c, sizeof(c));
 				ok = ok && FinitPar(c, Length(c), "x/p.000000000000001a.nkcl.reflets") && Length(c) == 33u;
-				verdict(ok && !NkRrKeyPath("x/p.nkcl", 0u, "", c, sizeof(c)) && !NkRrKeyPath("x/p.nkcl", 1u, "", c, 12u),
+				verdict(ok && !NkRrKeyPath("x/p.nkcl", 0u, "", c, sizeof(c)) &&
+							!NkRrKeyPath("x/p.nkcl", 1u, "", c, 12u),
 						"le fichier sous sa cle ; sans cle ou sans place : refuse");
 				NkRrFullLightPath("x/p.nkcl", c, sizeof(c));
-				verdict(FinitPar(c, Length(c), "x/p.nklp") && Length(c) == 8u, "la lumiere entiere a cote de la carte (.nklp)");
+				verdict(FinitPar(c, Length(c), "x/p.nklp") && Length(c) == 8u,
+						"la lumiere entiere a cote de la carte (.nklp)");
 			}
 			// 5. l'aller-retour du fichier, sur un volume de motif connu
 			const char *tmp = env::GetEnvVar("TEMP");
@@ -564,7 +593,8 @@ namespace nkentseu {
 				usize wrong = p.volume.texels.Size() == v.texels.Size() ? 0u : 1u;
 				for (usize k = 0; wrong == 0u && k < v.texels.Size(); ++k)
 					wrong += p.volume.texels[k] != v.texels[k] ? 1u : 0u;
-				verdict(written && l == NkRrRead::NK_RrRead_Done && wrong == 0u && p.mode == 2.125f && p.volume.reflets == 3 && p.volume.D == v.D &&
+				verdict(written && l == NkRrRead::NK_RrRead_Done && wrong == 0u && p.mode == 2.125f &&
+							p.volume.reflets == 3 && p.volume.D == v.D &&
 							Nearby(p.volume.grille.origine, g.origine, 0.f),
 						"la lumiere entiere relue : volume a l'octet, grille, reflets et mode");
 			}
@@ -588,7 +618,8 @@ namespace nkentseu {
 				(void)NkRrPlacerGrilleSondes(loin.mn, loin.mx, 0.5f, kNkLaBudgetSondes, g3);
 				(void)NkRrPlaceLightMap(loin.f, 4u, g3, rc, at3, bp2);
 				NkRrPrecomputeApplied q;
-				verdict(NkRrRelireLumiere(nklp, at3, g3, q) == NkRrRead::NK_RrRead_Other_Scene && q.volume.texels.Empty(),
+				verdict(NkRrRelireLumiere(nklp, at3, g3, q) == NkRrRead::NK_RrRead_Other_Scene &&
+							q.volume.texels.Empty(),
 						"le fichier d'une autre scene est refuse, rien n'est pose");
 			}
 			{
@@ -601,7 +632,8 @@ namespace nkentseu {
 				(void)NkFile::WriteAllBytes(court, f);
 				f[0] = 0;
 				(void)NkFile::WriteAllBytes(wrong, f);
-				verdict(NkRrRelireLumiere(court, at, g, q) == NkRrRead::NK_RrRead_Truncated && NkRrRelireLumiere(wrong, at, g, q) == NkRrRead::NK_RrRead_Foreign &&
+				verdict(NkRrRelireLumiere(court, at, g, q) == NkRrRead::NK_RrRead_Truncated &&
+							NkRrRelireLumiere(wrong, at, g, q) == NkRrRead::NK_RrRead_Foreign &&
 							NkRrRelireLumiere("x/pas_de_fichier.nklp", at, g, q) == NkRrRead::NK_RrRead_Missing,
 						"un fichier tronque, etranger ou absent : chacun son nom");
 				(void)NkFile::Delete(court);
@@ -624,7 +656,8 @@ namespace nkentseu {
 							q.volume.texels.Size() == v.texels.Size(),
 						"une scene au bloc actif : placee et relue sans traceur");
 				// (24/12/2026) LE FICHIER SANS SONDES DE REFLET alors que la qualite du bloc en demande
-				// (normale) : refuse (SansReflets), le temps reel pur, les uv2 remis a zero ; « reflets 0 » au bloc : accepte.
+				// (normale) : refuse (SansReflets), le temps reel pur, les uv2 remis a zero ; « reflets 0 » au bloc :
+				// accepte.
 				{
 					NkSdVolume v0 = v;
 					v0.reflets = 0;
@@ -635,7 +668,8 @@ namespace nkentseu {
 					without.Set(0.f, 0.f);
 					NkRrPrecomputeApplied q0;
 					NkRrLoadSummary b0;
-					const bool taken = NkRrChargerLumierePrecalculee(scene, without.f, 4u, without.mn, without.mx, q0, b0);
+					const bool taken =
+						NkRrChargerLumierePrecalculee(scene, without.f, 4u, without.mn, without.mx, q0, b0);
 					NkRrBakedLight block0 = block;
 					block0.reflets = 0;
 					char text0[1024] = {0};
@@ -645,10 +679,13 @@ namespace nkentseu {
 					without2.Set(0.f, 0.f);
 					NkRrPrecomputeApplied q1;
 					NkRrLoadSummary b1;
-					const bool taken0 = NkRrChargerLumierePrecalculee(scene, without2.f, 4u, without2.mn, without2.mx, q1, b1);
-					verdict(written0 && !taken && b0.reading == NkRrRead::NK_RrRead_No_Reflections && without.WithUv2(0) == 0 && taken0 &&
-								b1.reading == NkRrRead::NK_RrRead_Done && q1.volume.reflets == 0,
-							"un fichier SANS sondes de reflet que la qualite demande : refuse ; « reflets 0 » au bloc : accepte");
+					const bool taken0 =
+						NkRrChargerLumierePrecalculee(scene, without2.f, 4u, without2.mn, without2.mx, q1, b1);
+					verdict(written0 && !taken && b0.reading == NkRrRead::NK_RrRead_No_Reflections &&
+								without.WithUv2(0) == 0 && taken0 && b1.reading == NkRrRead::NK_RrRead_Done &&
+								q1.volume.reflets == 0,
+							"un fichier SANS sondes de reflet que la qualite demande : refuse ; « reflets 0 » au bloc "
+							": accepte");
 					(void)NkFile::WriteAllText(scene, text); // le bloc d'avant, et le fichier d'avant, pour la suite
 					(void)NkRrWriteLight(nklp, at, v, 2.125f);
 				}
@@ -658,13 +695,14 @@ namespace nkentseu {
 				BenchPiece pur;
 				pur.Set(0.f, 0.f);
 				NkRrPrecomputeApplied r;
-				verdict(!NkRrChargerLumierePrecalculee(scene, pur.f, 4u, pur.mn, pur.mx, r, bc) && !bc.active && pur.s[0].Size() == 6u &&
-							pur.WithUv2(0) == 0 && r.volume.texels.Empty(),
+				verdict(!NkRrChargerLumierePrecalculee(scene, pur.f, 4u, pur.mn, pur.mx, r, bc) && !bc.active &&
+							pur.s[0].Size() == 6u && pur.WithUv2(0) == 0 && r.volume.texels.Empty(),
 						"une scene au bloc eteint : le temps reel pur, pas un sommet touche");
 			}
 			(void)NkFile::Delete(nklp);
 			(void)NkFile::Delete(scene);
-			NkPrintfOutput("[lumiere-appliquee-banc] %d echec(s) : %s\n", (int)failures, failures == 0 ? "VERT" : "ROUGE");
+			NkPrintfOutput("[lumiere-appliquee-banc] %d echec(s) : %s\n", (int)failures,
+						   failures == 0 ? "VERT" : "ROUGE");
 			return failures;
 		}
 

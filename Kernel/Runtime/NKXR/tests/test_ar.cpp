@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // tests/test_ar.cpp — Self-test AR (standalone, ZÉRO stdlib, SANS caméra).
 //
@@ -128,8 +130,7 @@ static void SynthesizeView(uint8 *out, uint32 w, uint32 h, const NkArCameraIntri
 	// Les 4 coins du marqueur, projetés — l'ordre suit celui de la détection
 	// (sens horaire, coin 0 en haut à gauche du motif).
 	const float32 half = sizeMeters * 0.5f;
-	const math::NkVec3f local[4] = { { -half, half, 0.f }, { half, half, 0.f }, { half, -half, 0.f },
-									 { -half, -half, 0.f } };
+	const math::NkVec3f local[4] = {{-half, half, 0.f}, {half, half, 0.f}, {half, -half, 0.f}, {-half, -half, 0.f}};
 	NkVec2f projected[4];
 	for (uint32 i = 0; i < 4u; ++i) {
 		math::NkVec3f p;
@@ -337,7 +338,8 @@ int main() {
 		session.Initialize(cfg, W, H);
 
 		SynthesizeView(image, W, H, K, id, 4, size, 0.f, 0.f, math::NkVec3f(0.f, 0.f, -1.f));
-		CHECK(session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8) == 1u, "ancre : marqueur pose");
+		CHECK(session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8) == 1u,
+			  "ancre : marqueur pose");
 		const NkArTrackedMarker *anchored = session.Find(id);
 		CHECK(anchored != nullptr, "ancre : marqueur retenu");
 		const math::NkVec3f placed = (anchored != nullptr) ? anchored->pose.position : math::NkVec3f();
@@ -739,9 +741,9 @@ int main() {
 		// Huit points de vue differents. La diversite n'est pas cosmetique :
 		// deux vues semblables donnent deux fois la meme equation, et le systeme
 		// reste sous-determine quel que soit leur nombre.
-		const float32 yaws[8] = { -38.f, -26.f, -8.f, 10.f, 24.f, 36.f, -32.f, 18.f };
-		const float32 pitches[8] = { 6.f, -30.f, 26.f, -18.f, 34.f, -10.f, 20.f, -36.f };
-		const float32 dists[8] = { 0.30f, 0.34f, 0.28f, 0.32f, 0.36f, 0.30f, 0.33f, 0.29f };
+		const float32 yaws[8] = {-38.f, -26.f, -8.f, 10.f, 24.f, 36.f, -32.f, 18.f};
+		const float32 pitches[8] = {6.f, -30.f, 26.f, -18.f, 34.f, -10.f, 20.f, -36.f};
+		const float32 dists[8] = {0.30f, 0.34f, 0.28f, 0.32f, 0.36f, 0.30f, 0.33f, 0.29f};
 		uint32 accepted = 0;
 		for (uint32 v = 0; v < 8u; ++v) {
 			NkVector<NkArDetection> dets;
@@ -754,10 +756,10 @@ int main() {
 					float32 bx = 0.f, by = 0.f;
 					board.CenterOf(id, bx, by);
 					const float32 half = board.markerSizeMeters * 0.5f;
-					const math::NkVec3f local[4] = { { bx - half, by + half, 0.f },
-													 { bx + half, by + half, 0.f },
-													 { bx + half, by - half, 0.f },
-													 { bx - half, by - half, 0.f } };
+					const math::NkVec3f local[4] = {{bx - half, by + half, 0.f},
+													{bx + half, by + half, 0.f},
+													{bx + half, by - half, 0.f},
+													{bx - half, by - half, 0.f}};
 					NkArDetection d;
 					d.id = id;
 					bool ok = true;

@@ -1,7 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include "pch.h"
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkMeshSculpt.cpp
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @Brief   Application d'un trait de brosse aux sommets d'un NkEditMesh.
 // -----------------------------------------------------------------------------
 
@@ -54,8 +57,8 @@ namespace nkentseu {
 			return (float32)(acc / 6.0);
 		}
 
-		uint32 NkSculptExpandSymmetry(const NkSculptPoint *in, uint32 count, uint8 symX, uint8 symY,
-									  uint8 symZ, NkVector<NkSculptPoint> &out) noexcept {
+		uint32 NkSculptExpandSymmetry(const NkSculptPoint *in, uint32 count, uint8 symX, uint8 symY, uint8 symZ,
+									  NkVector<NkSculptPoint> &out) noexcept {
 			out.Clear();
 			if (!in || count == 0)
 				return 0;
@@ -105,8 +108,8 @@ namespace nkentseu {
 			return (uint32)out.Size();
 		}
 
-		NkSculptApply NkSculptApplyStroke(NkEditMesh &mesh, const NkBrushDesc &brush,
-										  const NkSculptPoint *points, uint32 count) noexcept {
+		NkSculptApply NkSculptApplyStroke(NkEditMesh &mesh, const NkBrushDesc &brush, const NkSculptPoint *points,
+										  uint32 count) noexcept {
 			NkSculptApply out;
 
 			// ── LE ZERO : SORTIR AVANT D'ECRIRE QUOI QUE CE SOIT ────────────────
@@ -199,9 +202,9 @@ namespace nkentseu {
 						deg[b]++;
 					}
 				}
-			// Somme prefixe, puis remplissage : une liste contigue plutot qu'un
-			// vecteur de vecteurs -- sur 72 000 sommets, la difference n'est pas
-			// une elegance.
+				// Somme prefixe, puis remplissage : une liste contigue plutot qu'un
+				// vecteur de vecteurs -- sur 72 000 sommets, la difference n'est pas
+				// une elegance.
 				nbrStart.Resize(vc + 1u);
 				uint32 acc2 = 0;
 				for (uint32 i = 0; i < vc; ++i) {
@@ -232,7 +235,7 @@ namespace nkentseu {
 					}
 				}
 			}
-			
+
 			// ── LA BROSSE MASQUE : ELLE N'ECRIT AUCUNE POSITION ────────────────
 			// Troisieme primitive, et la seule qui ne deforme rien : elle pose un
 			// POIDS par sommet. Elle sort donc AVANT tout le calcul de deplacement --
@@ -357,18 +360,18 @@ namespace nkentseu {
 					// leur est commun. Ce qui les distingue tient en une direction : l une
 					// IMPOSE la sienne (la normale), l autre la DEDUIT de l entourage.
 					if (brush.op == NkSculptOp::NK_SculptOp_Smooth) {
-					//
-					//   LISSER : on vise la MOYENNE DES VOISINS (Laplacien uniforme).
-					//   Le deplacement est une FRACTION du chemin vers cette moyenne, et
-					//   non une longueur : c est ce qui rend l operation convergente et
-					//   bornee. Pousser d une distance fixe vers la moyenne ferait
-					//   osciller un sommet autour d elle au lieu de s y poser.
-					//
-					//   [!] PAS DE MISE A L ECHELLE PAR LE RAYON ICI, contrairement a
-					//       l autre branche. `w * r` a un sens pour un DEPLACEMENT (une
-					//       longueur) ; il n en a aucun pour une FRACTION deja sans unite,
-					//       et multiplier par r ferait qu une grosse brosse lisserait plus
-					//       fort au centre -- un effet que personne n a demande.
+						//
+						//   LISSER : on vise la MOYENNE DES VOISINS (Laplacien uniforme).
+						//   Le deplacement est une FRACTION du chemin vers cette moyenne, et
+						//   non une longueur : c est ce qui rend l operation convergente et
+						//   bornee. Pousser d une distance fixe vers la moyenne ferait
+						//   osciller un sommet autour d elle au lieu de s y poser.
+						//
+						//   [!] PAS DE MISE A L ECHELLE PAR LE RAYON ICI, contrairement a
+						//       l autre branche. `w * r` a un sens pour un DEPLACEMENT (une
+						//       longueur) ; il n en a aucun pour une FRACTION deja sans unite,
+						//       et multiplier par r ferait qu une grosse brosse lisserait plus
+						//       fort au centre -- un effet que personne n a demande.
 						const uint32 b0 = nbrStart[g];
 						const uint32 b1 = nbrStart[g + 1u];
 						if (b1 <= b0)
@@ -378,13 +381,13 @@ namespace nkentseu {
 							moy = moy + gPos[nbrList[k]];
 						const float32 invN = 1.f / (float32)(b1 - b0);
 						moy = moy * invN;
-					//   `w` porte deja force x sens x attenuation x pression. Un `sens`
-					//   negatif ELOIGNE de la moyenne : le relief se durcit au lieu de
-					//   s adoucir, et c est la meme formule prise a rebours.
+						//   `w` porte deja force x sens x attenuation x pression. Un `sens`
+						//   negatif ELOIGNE de la moyenne : le relief se durcit au lieu de
+						//   s adoucir, et c est la meme formule prise a rebours.
 						float32 f = w;
-					//   Le pas est borne a 1 : au-dela, le sommet DEPASSE la moyenne et
-					//   le lissage se met a osciller. La borne n est pas une precaution
-					//   de confort, c est la condition de convergence du schema.
+						//   Le pas est borne a 1 : au-dela, le sommet DEPASSE la moyenne et
+						//   le lissage se met a osciller. La borne n est pas une precaution
+						//   de confort, c est la condition de convergence du schema.
 						if (f > 1.f)
 							f = 1.f;
 						if (f < -1.f)

@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkXboxGamepad.h
  * @brief Gamepads Xbox (version de repli sûre).
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKXBOXGAMEPAD_H__
+#define __NKENTSEU_NKWINDOW_NKXBOXGAMEPAD_H__
 // =============================================================================
 // NkXboxGamepad.h - Xbox gamepad backend (safe fallback implementation)
 // =============================================================================
@@ -66,16 +71,24 @@ namespace nkentseu {
 					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_East, (buttons & XINPUT_GAMEPAD_B) != 0);
 					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_West, (buttons & XINPUT_GAMEPAD_X) != 0);
 					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_North, (buttons & XINPUT_GAMEPAD_Y) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_LB, (buttons & XINPUT_GAMEPAD_LEFT_SHOULDER) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_RB, (buttons & XINPUT_GAMEPAD_RIGHT_SHOULDER) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_LB,
+							  (buttons & XINPUT_GAMEPAD_LEFT_SHOULDER) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_RB,
+							  (buttons & XINPUT_GAMEPAD_RIGHT_SHOULDER) != 0);
 					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_Start, (buttons & XINPUT_GAMEPAD_START) != 0);
 					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_Back, (buttons & XINPUT_GAMEPAD_BACK) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_Left_Stick, (buttons & XINPUT_GAMEPAD_LEFT_THUMB) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_Right_Stick, (buttons & XINPUT_GAMEPAD_RIGHT_THUMB) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_DPad_Up, (buttons & XINPUT_GAMEPAD_DPAD_UP) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_DPad_Down, (buttons & XINPUT_GAMEPAD_DPAD_DOWN) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_DPad_Left, (buttons & XINPUT_GAMEPAD_DPAD_LEFT) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_DPad_Right, (buttons & XINPUT_GAMEPAD_DPAD_RIGHT) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_Left_Stick,
+							  (buttons & XINPUT_GAMEPAD_LEFT_THUMB) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_Right_Stick,
+							  (buttons & XINPUT_GAMEPAD_RIGHT_THUMB) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_DPad_Up,
+							  (buttons & XINPUT_GAMEPAD_DPAD_UP) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_DPad_Down,
+							  (buttons & XINPUT_GAMEPAD_DPAD_DOWN) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_DPad_Left,
+							  (buttons & XINPUT_GAMEPAD_DPAD_LEFT) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_DPad_Right,
+							  (buttons & XINPUT_GAMEPAD_DPAD_RIGHT) != 0);
 
 					const float32 lt = static_cast<float32>(state.Gamepad.bLeftTrigger) / 255.0f;
 					const float32 rt = static_cast<float32>(state.Gamepad.bRightTrigger) / 255.0f;
@@ -94,11 +107,15 @@ namespace nkentseu {
 					SetAxis(snapshot, NkGamepadAxis::NK_GamepadAxis_RY, ry);
 
 					const float32 dpadX =
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Right)] ? 1.0f : 0.0f) -
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Left)] ? 1.0f : 0.0f);
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Right)] ? 1.0f
+																											 : 0.0f) -
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Left)] ? 1.0f
+																											: 0.0f);
 					const float32 dpadY =
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Up)] ? 1.0f : 0.0f) -
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Down)] ? 1.0f : 0.0f);
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Up)] ? 1.0f
+																										  : 0.0f) -
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Down)] ? 1.0f
+																											: 0.0f);
 					SetAxis(snapshot, NkGamepadAxis::NK_GamepadAxis_DPad_X, dpadX);
 					SetAxis(snapshot, NkGamepadAxis::NK_GamepadAxis_DPad_Y, dpadY);
 				}
@@ -208,3 +225,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_XBOX
+
+#endif // __NKENTSEU_NKWINDOW_NKXBOXGAMEPAD_H__

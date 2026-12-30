@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkDenoiserSystem.cpp  — NKRenderer v4.0
 // =============================================================================
@@ -52,7 +54,7 @@ namespace nkentseu {
 			mBackendName = (mActiveBackend == NkDenoiserBackend::NK_DenoiserBackend_OIDN)	   ? "OIDN"
 						   : (mActiveBackend == NkDenoiserBackend::NK_DenoiserBackend_NRD)	   ? "NRD"
 						   : (mActiveBackend == NkDenoiserBackend::NK_DenoiserBackend_Spatial) ? "Spatial"
-																					   : "TAA";
+																							   : "TAA";
 
 			mReady = mSupported;
 			return mReady;

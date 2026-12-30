@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -15,6 +18,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKH264DECODER_H__
+#define __NKENTSEU_NKMEDIA_NKH264DECODER_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -44,7 +50,7 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkH264ScalingLists {
-				bool present = false;		 // scaling_matrix_present_flag (SPS ou PPS)
+				bool present = false;		   // scaling_matrix_present_flag (SPS ou PPS)
 				nk_uint8 listPresent[8] = {0}; // scaling_list_present_flag par liste (pour le fallback B)
 				nk_uint8 w4[6][16];
 				nk_uint8 w8[2][64];
@@ -69,13 +75,13 @@ namespace nkentseu {
 				int32 log2MaxPocLsb = 4;	  // (poc type 0)
 				int32 deltaPocAlwaysZero = 0; // (poc type 1)
 				int32 frameMbsOnly = 1;
-				int32 directInference = 1;	  // direct_8x8_inference_flag (B Direct + transform 8x8)
-				int32 qpprimeBypass = 0;	  // qpprime_y_zero_transform_bypass_flag : QP'=0 -> lossless §8.5.15
+				int32 directInference = 1; // direct_8x8_inference_flag (B Direct + transform 8x8)
+				int32 qpprimeBypass = 0;   // qpprime_y_zero_transform_bypass_flag : QP'=0 -> lossless §8.5.15
 				int32 picWidthInMbs = 0;
 				int32 picHeightInMapUnits = 0;
 				// Scaling matrices du SPS (résolues au parsing : fallback A + listes par défaut).
 				NkH264ScalingLists scaling;
-				// (10/12/2026, unkeny-film-2) VUI, video_signal_type (§E.2.1) : l'encodeur maison écrit
+				// (10/12/2026) VUI, video_signal_type (§E.2.1) : l'encodeur maison écrit
 				// video_full_range_flag = 1 (YUV 0..255, BT.601) ; le lecteur supposait la plage limitée et
 				// assombrissait tout (fond 20,23,31 relu 3,9,16). 0 = plage limitée (défaut de la norme).
 				int32 fullRange = 0;
@@ -92,10 +98,10 @@ namespace nkentseu {
 				bool valid = false;
 				int32 ppsId = 0;
 				int32 spsId = 0;
-				int32 entropyCodingMode = 0;  // 0 = CAVLC, 1 = CABAC
+				int32 entropyCodingMode = 0; // 0 = CAVLC, 1 = CABAC
 				int32 bottomFieldPocPresent = 0;
 				int32 numSliceGroups = 1;
-				int32 picInitQp = 26;		 // 26 + pic_init_qp_minus26
+				int32 picInitQp = 26; // 26 + pic_init_qp_minus26
 				int32 chromaQpIndexOffset = 0;
 				int32 deblockingControlPresent = 0;
 				int32 constrainedIntraPred = 0;
@@ -124,7 +130,7 @@ namespace nkentseu {
 				int32 ppsId = 0;
 				int32 frameNum = 0;
 				int32 idrPicId = 0;
-				int32 sliceQp = 26;	   // pic_init_qp + slice_qp_delta
+				int32 sliceQp = 26;		// pic_init_qp + slice_qp_delta
 				int32 cabacInitIdc = 0; // 0..2 : variante de table d'init CABAC (P/B seulement)
 				bool isIntra = false;
 		};
@@ -178,7 +184,7 @@ namespace nkentseu {
 		 */
 		class NkH264Decoder {
 			public:
-				// (10/12/2026, unkeny-film-2) Contre-épreuves du banc aller-retour H.264
+				// (10/12/2026) Contre-épreuves du banc aller-retour H.264
 				// (NkVideoReader::SelfTestH264), dans le MÊME binaire : 1 = « h264-premiere-tranche » (seule la
 				// 1re tranche est décodée, le défaut d'avant) ; 2 = « h264-plage-limitee » (le lecteur ignore la
 				// pleine plage signalée). 0 en service ; seul un banc le change.
@@ -304,3 +310,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKH264DECODER_H__

@@ -1,5 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /*
- * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+ * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * NkUIGizmo.cpp — v3 final
  *
  * Corrections :
@@ -472,12 +475,13 @@ namespace nkentseu {
 				}
 
 				// Centre translate libre
-				if (hovAxis == NK_UIGizmoAxisMask_None && cfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Translate && cfg.showCenterMove &&
-					Len2({mp.x - O.x, mp.y - O.y}) < cR * 2.f)
+				if (hovAxis == NK_UIGizmoAxisMask_None && cfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Translate &&
+					cfg.showCenterMove && Len2({mp.x - O.x, mp.y - O.y}) < cR * 2.f)
 					hovAxis = NKGIZMO_AX_UNI;
 
 				// Centre scale uniforme
-				if (hovAxis == NK_UIGizmoAxisMask_None && cfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Scale && cfg.showCenterScale) {
+				if (hovAxis == NK_UIGizmoAxisMask_None && cfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Scale &&
+					cfg.showCenterScale) {
 					const float32 hs = cR * 1.8f;
 					if (mp.x >= O.x - hs && mp.x <= O.x + hs && mp.y >= O.y - hs && mp.y <= O.y + hs)
 						hovAxis = NKGIZMO_AX_UNI;

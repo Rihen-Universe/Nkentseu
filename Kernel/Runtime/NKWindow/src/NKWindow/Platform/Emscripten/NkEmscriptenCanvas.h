@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkEmscriptenCanvas.h
  * @brief La taille du canevas Web, calculée une seule fois.
@@ -49,6 +51,9 @@
 // =============================================================================
 #pragma once
 
+#ifndef __NKENTSEU_NKWINDOW_NKEMSCRIPTENCANVAS_H__
+#define __NKENTSEU_NKWINDOW_NKEMSCRIPTENCANVAS_H__
+
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 
 #include "NKCore/NkTypes.h"
@@ -71,8 +76,8 @@ namespace nkentseu {
 		/// `canvas.width` EFFACE le contenu du canvas et repart d'un tampon
 		/// vierge. Appelee a chaque trame sans ce test, elle produirait un
 		/// clignotement permanent.
-		inline void MatchBuffer(const char *selector, uint32 fallbackWidth, uint32 fallbackHeight,
-								   uint32 &outputWidth, uint32 &outputHeight) noexcept {
+		inline void MatchBuffer(const char *selector, uint32 fallbackWidth, uint32 fallbackHeight, uint32 &outputWidth,
+								uint32 &outputHeight) noexcept {
 			double cssL = 0.0;
 			double cssH = 0.0;
 			int target = 0;
@@ -122,3 +127,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_EMSCRIPTEN
+
+#endif // __NKENTSEU_NKWINDOW_NKEMSCRIPTENCANVAS_H__

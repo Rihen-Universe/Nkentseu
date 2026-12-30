@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Video/VP9/NkVp9Decoder.cpp — briques 1-3 :
 //   1) superframes + en-tête de trame non compressé (§6.2 / Annexe B) ;
@@ -40,12 +42,14 @@ namespace nkentseu {
 						++bitPos;
 						return b;
 					}
+
 					int32 Literal(int32 nBits) {
 						int32 v = 0;
 						for (int32 i = 0; i < nBits; ++i)
 							v = (v << 1) | Bit();
 						return v;
 					}
+
 					// Littéral signé : magnitude puis bit de signe (vpx_rb_read_signed_literal).
 					int32 SignedLiteral(int32 nBits) {
 						const int32 v = Literal(nBits);
@@ -157,8 +161,7 @@ namespace nkentseu {
 				hdr.deltaQYDc = ReadDeltaQ(rb);
 				hdr.deltaQUvDc = ReadDeltaQ(rb);
 				hdr.deltaQUvAc = ReadDeltaQ(rb);
-				hdr.lossless = (hdr.baseQIdx == 0 && hdr.deltaQYDc == 0 && hdr.deltaQUvDc == 0 &&
-								hdr.deltaQUvAc == 0);
+				hdr.lossless = (hdr.baseQIdx == 0 && hdr.deltaQYDc == 0 && hdr.deltaQUvDc == 0 && hdr.deltaQUvAc == 0);
 			}
 
 			// setup_segmentation (§6.2.10). Bornes/signe par feature :
@@ -176,8 +179,7 @@ namespace nkentseu {
 						hdr.segTreeProbs[i] = rb.Bit() ? (uint8)rb.Literal(8) : (uint8)255;
 					hdr.segTemporalUpdate = rb.Bit() != 0;
 					for (int32 i = 0; i < 3; ++i)
-						hdr.segPredProbs[i] =
-							(hdr.segTemporalUpdate && rb.Bit()) ? (uint8)rb.Literal(8) : (uint8)255;
+						hdr.segPredProbs[i] = (hdr.segTemporalUpdate && rb.Bit()) ? (uint8)rb.Literal(8) : (uint8)255;
 				}
 				hdr.segUpdateData = rb.Bit() != 0;
 				if (hdr.segUpdateData) {
@@ -282,7 +284,7 @@ namespace nkentseu {
 				return a < b ? a : b;
 			}
 
-			constexpr int32 kBlock8x8 = 3;	 // BLOCK_8X8
+			constexpr int32 kBlock8x8 = 3; // BLOCK_8X8
 			constexpr int32 kBlock64x64 = 12;
 			constexpr int32 kMiBlockSize = 8; // unités mi (8x8) par superbloc 64
 
@@ -292,22 +294,24 @@ namespace nkentseu {
 			// MV entier (1/8 pel) — pas de int_mv 32 bits packé, deux int16 explicites.
 			struct SimpleMv {
 					int16 row = 0, col = 0;
+
 					bool operator==(const SimpleMv &o) const {
 						return row == o.row && col == o.col;
 					}
+
 					bool operator!=(const SimpleMv &o) const {
 						return !(*this == o);
 					}
 			};
 
 			struct MiCell {
-					uint8 sbType = 0;  // BLOCK_SIZE
+					uint8 sbType = 0; // BLOCK_SIZE
 					uint8 skip = 0;
 					uint8 txSize = 0;
-					uint8 mode = 0;	   // mode Y (bloc >= 8x8) ou bmi[3]
+					uint8 mode = 0; // mode Y (bloc >= 8x8) ou bmi[3]
 					uint8 uvMode = 0;
 					uint8 segId = 0;
-					uint8 segIdPredicted = 0; // valide seulement si segTemporalUpdate (voisin pour le contexte)
+					uint8 segIdPredicted = 0;	 // valide seulement si segTemporalUpdate (voisin pour le contexte)
 					uint8 bmi[4] = {0, 0, 0, 0}; // sous-modes 4x4 (ou modes b_mode sub8x8 inter)
 					// --- Inter (brique 6) ---
 					int8 refFrame[2] = {0, -1}; // 0=INTRA_FRAME (défaut : bloc intra), -1=NONE
@@ -318,6 +322,7 @@ namespace nkentseu {
 					bool IsInter() const {
 						return refFrame[0] > 0; // > INTRA_FRAME(0)
 					}
+
 					bool HasSecondRef() const {
 						return refFrame[1] > 0;
 					}
@@ -328,16 +333,17 @@ namespace nkentseu {
 					const NkVp9FrameHeader *hdr = nullptr;
 					const NkVp9FrameContext *fc = nullptr;
 					int32 miCols = 0, miRows = 0;
-					int32 sbCols = 0; // superblocs (alignement des contextes above)
-					MiCell *mi = nullptr;			  // grille miRows × miCols
-					uint8 *aboveSegCtx = nullptr;	  // par colonne mi (alignée sb) — contexte de PARTITION
-					uint8 leftSegCtx[8] = {0};		  // par rangée mi dans le SB — contexte de PARTITION
+					int32 sbCols = 0;			  // superblocs (alignement des contextes above)
+					MiCell *mi = nullptr;		  // grille miRows × miCols
+					uint8 *aboveSegCtx = nullptr; // par colonne mi (alignée sb) — contexte de PARTITION
+					uint8 leftSegCtx[8] = {0};	  // par rangée mi dans le SB — contexte de PARTITION
 					// Carte de SEGMENTATION (segment_id par unité mi, miRows*miCols) — sans
 					// rapport avec aboveSegCtx/leftSegCtx ci-dessus (contexte de partition).
-					uint8 *currentSegMap = nullptr;  // écrite pendant CETTE trame (set_segment_id)
-					const uint8 *lastSegMap = nullptr; // lue depuis la trame PRÉCÉDENTE (dec_get_segment_id) ; nullptr = indisponible (→ 0)
+					uint8 *currentSegMap = nullptr; // écrite pendant CETTE trame (set_segment_id)
+					const uint8 *lastSegMap =
+						nullptr; // lue depuis la trame PRÉCÉDENTE (dec_get_segment_id) ; nullptr = indisponible (→ 0)
 					uint8 *aboveEntCtx[3] = {nullptr, nullptr, nullptr}; // par plane, 2/mi
-					uint8 leftEntCtx[3][16] = {{0}};  // par plane, unités 4x4 dans le SB
+					uint8 leftEntCtx[3][16] = {{0}};					 // par plane, unités 4x4 dans le SB
 					// Tile courante.
 					int32 tileMiColStart = 0, tileMiColEnd = 0;
 					int32 txMode = 0; // du header compressé (TX_MODE_SELECT = 4)
@@ -361,7 +367,7 @@ namespace nkentseu {
 
 					// --- Inter (brique 6) : nullptr/false = trame clé (comportement inchangé). ---
 					bool isInterFrame = false;
-					int32 signBias[4] = {0, 0, 0, 0};	 // indexé MV_REFERENCE_FRAME (0=intra inutilisé)
+					int32 signBias[4] = {0, 0, 0, 0}; // indexé MV_REFERENCE_FRAME (0=intra inutilisé)
 					int32 compFixedRef = 0, compVarRef[2] = {0, 0};
 					int32 referenceMode = 0; // NkVp9ReferenceMode
 					bool allowHighPrecisionMv = false;
@@ -386,13 +392,13 @@ namespace nkentseu {
 				switch (txSize) {
 					case 0:
 						*scan = (variant == 1) ? kVp9RowScan4x4 : (variant == 2) ? kVp9ColScan4x4 : kVp9DefaultScan4x4;
-						*nb = (variant == 1) ? kVp9RowScan4x4Neighbors
+						*nb = (variant == 1)   ? kVp9RowScan4x4Neighbors
 							  : (variant == 2) ? kVp9ColScan4x4Neighbors
 											   : kVp9DefaultScan4x4Neighbors;
 						break;
 					case 1:
 						*scan = (variant == 1) ? kVp9RowScan8x8 : (variant == 2) ? kVp9ColScan8x8 : kVp9DefaultScan8x8;
-						*nb = (variant == 1) ? kVp9RowScan8x8Neighbors
+						*nb = (variant == 1)   ? kVp9RowScan8x8Neighbors
 							  : (variant == 2) ? kVp9ColScan8x8Neighbors
 											   : kVp9DefaultScan8x8Neighbors;
 						break;
@@ -422,10 +428,9 @@ namespace nkentseu {
 			// decode_coefs (vp9_detokenize.c) : décode les tokens d'UN bloc de
 			// transformée et écrit les coefficients DÉQUANTIFIÉS dans `dqcoeff`
 			// (ordre du scan). dq = {DC, AC} ; dqShift = 1 pour les 32x32. Renvoie l'EOB.
-			int32 DecodeCoefs(NkVp8BoolDecoder &bd, const NkVp9FrameContext &fc, int32 planeType,
-							  int32 txSize, int32 ctx, const int16 *scan, const int16 *nb,
-							  const int16 *dq, int16 *dqcoeff, int32 refIdx,
-							  NkVp9FrameCounts *counts) {
+			int32 DecodeCoefs(NkVp8BoolDecoder &bd, const NkVp9FrameContext &fc, int32 planeType, int32 txSize,
+							  int32 ctx, const int16 *scan, const int16 *nb, const int16 *dq, int16 *dqcoeff,
+							  int32 refIdx, NkVp9FrameCounts *counts) {
 				const int32 maxEob = 16 << (txSize << 1);
 				const int32 dqShift = (txSize == 3) ? 1 : 0;
 				const uint8(*coefProbs)[6][3] = fc.coefProbs[txSize][planeType][refIdx]; // 0=intra,1=inter
@@ -498,7 +503,7 @@ namespace nkentseu {
 					} else {
 						if (coefCounts)
 							++coefCounts[band][ctx][1]; // ONE_TOKEN
-						tokenCache[scan[c]] = 1; // ONE
+						tokenCache[scan[c]] = 1;		// ONE
 						v = dqv >> dqShift;
 					}
 					dqcoeff[scan[c]] = (int16)(bd.GetFlag() ? -v : v); // signe
@@ -523,8 +528,8 @@ namespace nkentseu {
 
 			// vp9_set_contexts : propage has_eob dans les contextes A/L, avec clip aux
 			// bords de l'image (les unités au-delà reçoivent 0).
-			void SetEntropyContexts(FrameParseState &st, int32 plane, int32 txSize, int32 hasEob,
-									int32 aoff, int32 loff, int32 ssx, int32 ssy) {
+			void SetEntropyContexts(FrameParseState &st, int32 plane, int32 txSize, int32 hasEob, int32 aoff,
+									int32 loff, int32 ssx, int32 ssy) {
 				uint8 *a = st.aboveEntCtx[plane] + st.aboveOff[plane] + aoff;
 				uint8 *l = st.leftEntCtx[plane] + st.leftOff[plane] + loff;
 				const int32 n = 1 << txSize;
@@ -565,6 +570,7 @@ namespace nkentseu {
 				}
 				return cur.bmi[b - 2];
 			}
+
 			uint8 LeftBlockMode(const MiCell &cur, const MiCell *left, int32 b) {
 				if (b == 0 || b == 2) {
 					if (left == nullptr)
@@ -607,9 +613,9 @@ namespace nkentseu {
 			}
 
 			// (défini plus bas, avec les prédicteurs)
-			void PredictIntra(const FrameParseState &st, int32 plane, int32 mode, int32 txSize,
-							  uint8 *dst, int32 stride, int32 aoff, int32 loff, int32 frameW,
-							  int32 frameH, bool haveTop, bool haveLeft, bool haveRight);
+			void PredictIntra(const FrameParseState &st, int32 plane, int32 mode, int32 txSize, uint8 *dst,
+							  int32 stride, int32 aoff, int32 loff, int32 frameW, int32 frameH, bool haveTop,
+							  bool haveLeft, bool haveRight);
 
 			// Blocs de transformée d'un bloc de prédiction : prédiction intra (si
 			// reconstruction active) + tokens + transformée inverse ajoutée.
@@ -646,11 +652,10 @@ namespace nkentseu {
 					for (int32 row = 0; row < maxH; row += step) {
 						for (int32 col = 0; col < maxW; col += step) {
 							// Mode du bloc tx (luma <8x8 : sous-mode ; sinon mode/uv).
-							const uint8 mode = (plane == 0)
-												   ? ((st.cur.sbType < kBlock8x8)
-														  ? st.cur.bmi[(row << 1) + col]
-														  : st.cur.mode)
-												   : st.cur.uvMode;
+							const uint8 mode =
+								(plane == 0)
+									? ((st.cur.sbType < kBlock8x8) ? st.cur.bmi[(row << 1) + col] : st.cur.mode)
+									: st.cur.uvMode;
 							uint8 *dst = nullptr;
 							if (recon) {
 								const int32 px = (((-st.mbToLeftEdge) >> (3 + ssx)) + col * 4);
@@ -660,9 +665,8 @@ namespace nkentseu {
 									const bool haveTop = (row != 0) || (st.aboveMi != nullptr);
 									const bool haveLeft = (col != 0) || (st.leftMi != nullptr);
 									const bool haveRight = (col + step) < (1 << n4wl);
-									PredictIntra(st, plane, mode, txSize, dst, st.planeStride[plane],
-												 col, row, st.planeW[plane], st.planeH[plane], haveTop,
-												 haveLeft, haveRight);
+									PredictIntra(st, plane, mode, txSize, dst, st.planeStride[plane], col, row,
+												 st.planeW[plane], st.planeH[plane], haveTop, haveLeft, haveRight);
 								}
 							}
 							if (skip)
@@ -673,16 +677,16 @@ namespace nkentseu {
 								txType = (int32)kVp9IntraModeToTxType[mode];
 							const int16 *scan = nullptr, *nb = nullptr;
 							GetScan(txSize, txType, &scan, &nb);
-							const int32 ctx = GetEntropyContext(
-								txSize, st.aboveEntCtx[plane] + st.aboveOff[plane] + col,
-								st.leftEntCtx[plane] + st.leftOff[plane] + row);
+							const int32 ctx =
+								GetEntropyContext(txSize, st.aboveEntCtx[plane] + st.aboveOff[plane] + col,
+												  st.leftEntCtx[plane] + st.leftOff[plane] + row);
 							if (recon) {
 								const int32 n = 16 << (txSize << 1);
 								for (int32 i = 0; i < n; ++i)
 									dqcoeff[i] = 0;
 							}
-							const int32 eob = DecodeCoefs(bd, *st.fc, plane ? 1 : 0, txSize, ctx, scan, nb, dq,
-														  dqcoeff, isInter ? 1 : 0, st.counts);
+							const int32 eob = DecodeCoefs(bd, *st.fc, plane ? 1 : 0, txSize, ctx, scan, nb, dq, dqcoeff,
+														  isInter ? 1 : 0, st.counts);
 							st.stats->eobTotal += eob;
 							if (recon && eob > 0) {
 								if (hdr.lossless) {
@@ -715,10 +719,10 @@ namespace nkentseu {
 			int32 ClampI(int32 v, int32 lo, int32 hi);
 			int32 ReadIsInterBlock(NkVp8BoolDecoder &bd, FrameParseState &st, int32 segId);
 			void ReadInterBlockModeInfo(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol);
-			int32 ReadIntraSegmentId(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol,
+			int32 ReadIntraSegmentId(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol, int32 xMis,
+									 int32 yMis);
+			int32 ReadInterSegmentId(NkVp8BoolDecoder &bd, FrameParseState &st, MiCell &mi, int32 miRow, int32 miCol,
 									 int32 xMis, int32 yMis);
-			int32 ReadInterSegmentId(NkVp8BoolDecoder &bd, FrameParseState &st, MiCell &mi, int32 miRow,
-									 int32 miCol, int32 xMis, int32 yMis);
 
 			// read_intra_block_mode_info (non-kf) : modes intra dans une trame INTER —
 			// contexte size_group_lookup (pas d'arbre à voisins comme en kf).
@@ -769,8 +773,8 @@ namespace nkentseu {
 
 			// read_inter_frame_mode_info : segment id + skip + is_inter + tx_size, puis
 			// délègue au chemin intra (non-kf) ou inter selon read_is_inter_block.
-			void ReadInterFrameModeInfo(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol,
-									   int32 xMis, int32 yMis) {
+			void ReadInterFrameModeInfo(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol, int32 xMis,
+										int32 yMis) {
 				const NkVp9FrameHeader &hdr = *st.hdr;
 				MiCell &mi = st.cur;
 				// Segment id : prédiction temporelle depuis la carte de la trame précédente
@@ -813,13 +817,14 @@ namespace nkentseu {
 			inline uint8 ClipPixelU8(int32 v) {
 				return (uint8)(v < 0 ? 0 : (v > 255 ? 255 : v));
 			}
+
 			inline int32 RoundPow2(int32 v, int32 n) {
 				return (v + (1 << (n - 1))) >> n;
 			}
 
 			// vpx_convolve8_c (non scalé) : horizontal puis vertical, 8 taps Q7.
-			void Vp9Convolve8(const uint8 *src, int32 srcStride, uint8 *dst, int32 dstStride,
-							  const int16 kernel[16][8], int32 x0q4, int32 y0q4, int32 w, int32 h, bool avgMode) {
+			void Vp9Convolve8(const uint8 *src, int32 srcStride, uint8 *dst, int32 dstStride, const int16 kernel[16][8],
+							  int32 x0q4, int32 y0q4, int32 w, int32 h, bool avgMode) {
 				uint8 temp[64 * 80];
 				const int32 interH = (((h - 1) * 16 + y0q4) >> 4) + 8;
 				const uint8 *s = src - srcStride * 3 - 3;
@@ -854,9 +859,11 @@ namespace nkentseu {
 			int32 RoundMvCompQ2(int32 v) {
 				return (v < 0 ? v - 1 : v + 1) / 2;
 			}
+
 			int32 RoundMvCompQ4(int32 v) {
 				return (v < 0 ? v - 2 : v + 2) / 4;
 			}
+
 			// average_split_mvs (reconinter.c) : MV chroma sous-échantillonnée depuis
 			// les MV des sous-blocs 4x4 luma couverts.
 			SimpleMv AverageSplitMvs(const MiCell &mi, int32 ref, int32 block, int32 ssx, int32 ssy) {
@@ -914,8 +921,8 @@ namespace nkentseu {
 					const int32 refStride = st.refStride[mi.refFrame[ref] - 1][plane];
 					const uint8 *pre = refPlane + (usize)(blockY + y) * (usize)refStride + (usize)(blockX + x);
 					pre += (mvQ4.row >> 4) * refStride + (mvQ4.col >> 4);
-					Vp9Convolve8(pre, refStride, dst, dstStride, kVp9FilterKernels[mi.interpFilter], subpelX,
-								subpelY, w, h, ref == 1);
+					Vp9Convolve8(pre, refStride, dst, dstStride, kVp9FilterKernels[mi.interpFilter], subpelX, subpelY,
+								 w, h, ref == 1);
 				}
 			}
 
@@ -931,8 +938,8 @@ namespace nkentseu {
 					int32 i = 0;
 					for (int32 yy = 0; yy < num4h; ++yy)
 						for (int32 xx = 0; xx < num4w; ++xx)
-							PredictInterRegion(st, plane, bw, bh, 4 * xx, 4 * yy, 4, 4, i++, dst + 4 * yy * dstStride + 4 * xx,
-											   dstStride);
+							PredictInterRegion(st, plane, bw, bh, 4 * xx, 4 * yy, 4, 4, i++,
+											   dst + 4 * yy * dstStride + 4 * xx, dstStride);
 				} else {
 					PredictInterRegion(st, plane, bw, bh, 0, 0, bw, bh, 0, dst, dstStride);
 				}
@@ -940,8 +947,8 @@ namespace nkentseu {
 				(void)ssy;
 			}
 
-			void DecodeLeafBlock(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol,
-								 int32 bsize, int32 bwl, int32 bhl) {
+			void DecodeLeafBlock(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol, int32 bsize,
+								 int32 bwl, int32 bhl) {
 				const NkVp9FrameHeader &hdr = *st.hdr;
 				const NkVp9FrameContext &fc = *st.fc;
 				const int32 bw = 1 << (bwl - 1); // unités mi
@@ -1003,10 +1010,9 @@ namespace nkentseu {
 					switch (bsize) {
 						case 0: // BLOCK_4X4 : 4 sous-modes
 							for (int32 i = 0; i < 4; ++i)
-								cell.bmi[i] = (uint8)bd.GetTree(
-									kVp9IntraModeTree,
-									kVp9KfYModeProb[AboveBlockMode(cell, st.aboveMi, i)]
-												   [LeftBlockMode(cell, st.leftMi, i)]);
+								cell.bmi[i] = (uint8)bd.GetTree(kVp9IntraModeTree,
+																kVp9KfYModeProb[AboveBlockMode(cell, st.aboveMi, i)]
+																			   [LeftBlockMode(cell, st.leftMi, i)]);
 							cell.mode = cell.bmi[3];
 							break;
 						case 1: // BLOCK_4X8
@@ -1026,9 +1032,9 @@ namespace nkentseu {
 																  [LeftBlockMode(cell, st.leftMi, 2)]);
 							break;
 						default:
-							cell.mode = (uint8)bd.GetTree(
-								kVp9IntraModeTree, kVp9KfYModeProb[AboveBlockMode(cell, st.aboveMi, 0)]
-																  [LeftBlockMode(cell, st.leftMi, 0)]);
+							cell.mode = (uint8)bd.GetTree(kVp9IntraModeTree,
+														  kVp9KfYModeProb[AboveBlockMode(cell, st.aboveMi, 0)]
+																		 [LeftBlockMode(cell, st.leftMi, 0)]);
 							cell.bmi[0] = cell.bmi[1] = cell.bmi[2] = cell.bmi[3] = cell.mode;
 							break;
 					}
@@ -1094,15 +1100,17 @@ namespace nkentseu {
 			constexpr int32 kMvBorder = 16 << 3;	// MV_BORDER
 			constexpr int32 kMvRefThresh = 64;		// use_mv_hp
 			constexpr int32 kMvUpp = (1 << 14) - 1; // MV_UPP
-			constexpr int32 kMvLow = -(1 << 14);	 // MV_LOW
+			constexpr int32 kMvLow = -(1 << 14);	// MV_LOW
 
 			int32 ClampI(int32 v, int32 lo, int32 hi) {
 				return v < lo ? lo : (v > hi ? hi : v);
 			}
+
 			bool UseMvHp(const SimpleMv &ref) {
 				return (ref.row < kMvRefThresh && ref.row > -kMvRefThresh) &&
 					   (ref.col < kMvRefThresh && ref.col > -kMvRefThresh);
 			}
+
 			void ClampMvRef(SimpleMv &mv, const FrameParseState &st) {
 				mv.col = (int16)ClampI(mv.col, st.mbToLeftEdge - kMvBorder, st.mbToRightEdge + kMvBorder);
 				mv.row = (int16)ClampI(mv.row, st.mbToTopEdge - kMvBorder, st.mbToBottomEdge + kMvBorder);
@@ -1118,6 +1126,7 @@ namespace nkentseu {
 					return cand.bmiMv[kIdxNColumnToSubblock[block][searchCol == 0 ? 1 : 0]][which];
 				return cand.mv[which];
 			}
+
 			// scale_mv : inverse le signe si le sign bias diffère entre la réf du
 			// candidat et la réf recherchée.
 			SimpleMv ScaleMv(const MiCell &mi, int32 ref, int32 thisRefFrame, const int32 *signBias) {
@@ -1152,9 +1161,8 @@ namespace nkentseu {
 			// dec_find_mv_refs (vp9_decodemv.c) : recherche des MV candidats pour un
 			// bloc/référence donnés. `block` >= 0 pour les sous-blocs 4x4 (sub8x8),
 			// -1 pour un bloc >=8x8. Renvoie refmvCount (1 sauf NEARMV : 2).
-			int32 DecFindMvRefs(const FrameParseState &st, int32 mode, int32 refFrame,
-								const int8 mvRefSearch[8][2], SimpleMv mvList[2], int32 miRow, int32 miCol,
-								int32 block) {
+			int32 DecFindMvRefs(const FrameParseState &st, int32 mode, int32 refFrame, const int8 mvRefSearch[8][2],
+								SimpleMv mvList[2], int32 miRow, int32 miCol, int32 block) {
 				int32 refmvCount = 0;
 				bool differentRefFound = false;
 				const bool earlyBreak = (mode != 11); // NEARMV=11 (NEARESTMV=10,ZEROMV=12,NEWMV=13)
@@ -1211,13 +1219,11 @@ namespace nkentseu {
 						if (!cand.IsInter())
 							continue;
 						if (cand.refFrame[0] != refFrame) {
-							if (AddMvRefList(ScaleMv(cand, 0, refFrame, st.signBias), refmvCount, mvList,
-											 earlyBreak))
+							if (AddMvRefList(ScaleMv(cand, 0, refFrame, st.signBias), refmvCount, mvList, earlyBreak))
 								goto Done;
 						}
 						if (cand.HasSecondRef() && cand.refFrame[1] != refFrame && cand.mv[1] != cand.mv[0]) {
-							if (AddMvRefList(ScaleMv(cand, 1, refFrame, st.signBias), refmvCount, mvList,
-											 earlyBreak))
+							if (AddMvRefList(ScaleMv(cand, 1, refFrame, st.signBias), refmvCount, mvList, earlyBreak))
 								goto Done;
 						}
 					}
@@ -1252,8 +1258,8 @@ namespace nkentseu {
 			}
 
 			// append_sub8x8_mvs_for_idx : MV candidate pour un sous-bloc <8x8 donné.
-			void AppendSub8x8Mvs(const FrameParseState &st, const int8 mvRefSearch[8][2], int32 bMode,
-								 int32 block, int32 ref, int32 miRow, int32 miCol, SimpleMv &bestSub8x8) {
+			void AppendSub8x8Mvs(const FrameParseState &st, const int8 mvRefSearch[8][2], int32 bMode, int32 block,
+								 int32 ref, int32 miRow, int32 miCol, SimpleMv &bestSub8x8) {
 				const MiCell &mi = st.cur;
 				SimpleMv mvList[2];
 				if (block == 0) {
@@ -1338,8 +1344,8 @@ namespace nkentseu {
 
 			// read_intra_segment_id : trame clé/intra-only — pas de prédiction temporelle
 			// (toujours 0 si !update_map, sinon lecture directe de l'arbre).
-			int32 ReadIntraSegmentId(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol,
-									 int32 xMis, int32 yMis) {
+			int32 ReadIntraSegmentId(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol, int32 xMis,
+									 int32 yMis) {
 				const NkVp9FrameHeader &hdr = *st.hdr;
 				if (!hdr.segEnabled)
 					return 0;
@@ -1354,8 +1360,8 @@ namespace nkentseu {
 
 			// read_inter_segment_id : trame inter — prédiction temporelle optionnelle
 			// (1 bit "réutiliser le segment prédit" avant de retomber sur l'arbre complet).
-			int32 ReadInterSegmentId(NkVp8BoolDecoder &bd, FrameParseState &st, MiCell &mi, int32 miRow,
-									 int32 miCol, int32 xMis, int32 yMis) {
+			int32 ReadInterSegmentId(NkVp8BoolDecoder &bd, FrameParseState &st, MiCell &mi, int32 miRow, int32 miCol,
+									 int32 xMis, int32 yMis) {
 				const NkVp9FrameHeader &hdr = *st.hdr;
 				if (!hdr.segEnabled)
 					return 0;
@@ -1668,8 +1674,7 @@ namespace nkentseu {
 				return sign ? -mag : mag;
 			}
 
-			void ReadMv(NkVp8BoolDecoder &bd, FrameParseState &st, SimpleMv &mv, const SimpleMv &ref,
-					   bool allowHp) {
+			void ReadMv(NkVp8BoolDecoder &bd, FrameParseState &st, SimpleMv &mv, const SimpleMv &ref, bool allowHp) {
 				const NkVp9FrameContext &fc = *st.fc;
 				const int32 joint = bd.GetTree(kVp9MvJointTree, fc.nmvJoints);
 				if (st.counts)
@@ -1689,8 +1694,8 @@ namespace nkentseu {
 			}
 
 			// assign_mv : NEWMV lit un delta ; NEAR(EST)MV recopie le candidat ; ZEROMV = 0.
-			bool AssignMv(NkVp8BoolDecoder &bd, FrameParseState &st, int32 mode, SimpleMv mv[2],
-						 SimpleMv refMv[2], SimpleMv nearNearestMv[2], bool isCompound, bool allowHp) {
+			bool AssignMv(NkVp8BoolDecoder &bd, FrameParseState &st, int32 mode, SimpleMv mv[2], SimpleMv refMv[2],
+						  SimpleMv nearNearestMv[2], bool isCompound, bool allowHp) {
 				switch (mode) {
 					case 13: // NEWMV
 						for (int32 i = 0; i < (isCompound ? 2 : 1); ++i) {
@@ -1715,8 +1720,7 @@ namespace nkentseu {
 
 			// get_mode_context (decodemv.c) : contexte inter_mode depuis les 2 voisins
 			// immédiats (mode_2_counter/counter_to_context, tables extraites).
-			int32 GetModeContext(const FrameParseState &st, const int8 mvRefSearch[8][2], int32 miRow,
-								 int32 miCol) {
+			int32 GetModeContext(const FrameParseState &st, const int8 mvRefSearch[8][2], int32 miRow, int32 miCol) {
 				int32 counter = 0;
 				for (int32 i = 0; i < 2; ++i) {
 					const int32 pr = mvRefSearch[i][0], pc = mvRefSearch[i][1];
@@ -1745,8 +1749,8 @@ namespace nkentseu {
 					mi.mode = (uint8)ReadInterMode(bd, st, interModeCtx);
 				}
 
-				mi.interpFilter = (st.interpFilterHdr == 4) ? (uint8)ReadSwitchableInterpFilter(bd, st)
-															 : (uint8)st.interpFilterHdr;
+				mi.interpFilter =
+					(st.interpFilterHdr == 4) ? (uint8)ReadSwitchableInterpFilter(bd, st) : (uint8)st.interpFilterHdr;
 
 				if (mi.sbType < kBlock8x8) {
 					int32 bModeLast = 0;
@@ -1836,9 +1840,11 @@ namespace nkentseu {
 			inline uint8 Avg2(int32 a, int32 b) {
 				return (uint8)((a + b + 1) >> 1);
 			}
+
 			inline uint8 Avg3(int32 a, int32 b, int32 c) {
 				return (uint8)((a + 2 * b + c + 2) >> 2);
 			}
+
 			inline uint8 ClipPixel(int32 v) {
 				return (uint8)(v < 0 ? 0 : (v > 255 ? 255 : v));
 			}
@@ -1850,23 +1856,27 @@ namespace nkentseu {
 					for (int32 c = 0; c < bs; ++c)
 						dst[c] = above[c];
 			}
+
 			void PredH(uint8 *dst, int32 stride, int32 bs, const uint8 *above, const uint8 *left) {
 				(void)above;
 				for (int32 r = 0; r < bs; ++r, dst += stride)
 					for (int32 c = 0; c < bs; ++c)
 						dst[c] = left[r];
 			}
+
 			void PredTm(uint8 *dst, int32 stride, int32 bs, const uint8 *above, const uint8 *left) {
 				const int32 topLeft = above[-1];
 				for (int32 r = 0; r < bs; ++r, dst += stride)
 					for (int32 c = 0; c < bs; ++c)
 						dst[c] = ClipPixel(left[r] + above[c] - topLeft);
 			}
+
 			void PredDc128(uint8 *dst, int32 stride, int32 bs, const uint8 *, const uint8 *) {
 				for (int32 r = 0; r < bs; ++r, dst += stride)
 					for (int32 c = 0; c < bs; ++c)
 						dst[c] = 128;
 			}
+
 			void PredDcLeft(uint8 *dst, int32 stride, int32 bs, const uint8 *, const uint8 *left) {
 				int32 sum = 0;
 				for (int32 i = 0; i < bs; ++i)
@@ -1876,6 +1886,7 @@ namespace nkentseu {
 					for (int32 c = 0; c < bs; ++c)
 						dst[c] = dc;
 			}
+
 			void PredDcTop(uint8 *dst, int32 stride, int32 bs, const uint8 *above, const uint8 *) {
 				int32 sum = 0;
 				for (int32 i = 0; i < bs; ++i)
@@ -1885,6 +1896,7 @@ namespace nkentseu {
 					for (int32 c = 0; c < bs; ++c)
 						dst[c] = dc;
 			}
+
 			void PredDc(uint8 *dst, int32 stride, int32 bs, const uint8 *above, const uint8 *left) {
 				int32 sum = 0;
 				for (int32 i = 0; i < bs; ++i)
@@ -1894,6 +1906,7 @@ namespace nkentseu {
 					for (int32 c = 0; c < bs; ++c)
 						dst[c] = dc;
 			}
+
 			void PredD45(uint8 *dst, int32 stride, int32 bs, const uint8 *above, const uint8 *left) {
 				(void)left;
 				const uint8 aboveRight = above[bs - 1];
@@ -1910,6 +1923,7 @@ namespace nkentseu {
 					dst += stride;
 				}
 			}
+
 			void PredD63(uint8 *dst, int32 stride, int32 bs, const uint8 *above, const uint8 *left) {
 				(void)left;
 				for (int32 c = 0; c < bs; ++c) {
@@ -1927,6 +1941,7 @@ namespace nkentseu {
 						dst[(r + 1) * stride + i] = above[bs - 1];
 				}
 			}
+
 			void PredD117(uint8 *dst, int32 stride, int32 bs, const uint8 *above, const uint8 *left) {
 				// 1re rangée.
 				for (int32 c = 0; c < bs; ++c)
@@ -1948,6 +1963,7 @@ namespace nkentseu {
 					dst += stride;
 				}
 			}
+
 			void PredD135(uint8 *dst, int32 stride, int32 bs, const uint8 *above, const uint8 *left) {
 				uint8 border[32 + 32 - 1]; // bordure externe, du bas-gauche au haut-droit
 				for (int32 i = 0; i < bs - 2; ++i)
@@ -1961,6 +1977,7 @@ namespace nkentseu {
 					for (int32 c = 0; c < bs; ++c)
 						dst[i * stride + c] = border[bs - 1 - i + c];
 			}
+
 			void PredD153(uint8 *dst, int32 stride, int32 bs, const uint8 *above, const uint8 *left) {
 				dst[0] = Avg2(above[-1], left[0]);
 				for (int32 r = 1; r < bs; ++r)
@@ -1980,6 +1997,7 @@ namespace nkentseu {
 					dst += stride;
 				}
 			}
+
 			void PredD207(uint8 *dst, int32 stride, int32 bs, const uint8 *above, const uint8 *left) {
 				(void)above;
 				// 1re colonne.
@@ -2004,7 +2022,8 @@ namespace nkentseu {
 			// --- Variantes 4x4 DÉDIÉES des modes directionnels (intrapred.c) : les
 			// coins utilisent l'above-right RÉEL (E..H) au lieu de la réplication du
 			// générique (« differs from vp8 »). Sans elles : coins faux en 4x4.
-#define NK_DST(x, y) dst[(x) + (y)*stride]
+#define NK_DST(x, y) dst[(x) + (y) * stride]
+
 			void PredD207_4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
 				const int32 I = left[0], J = left[1], K = left[2], L = left[3];
 				(void)above;
@@ -2014,9 +2033,9 @@ namespace nkentseu {
 				NK_DST(1, 0) = Avg3(I, J, K);
 				NK_DST(3, 0) = NK_DST(1, 1) = Avg3(J, K, L);
 				NK_DST(3, 1) = NK_DST(1, 2) = Avg3(K, L, L);
-				NK_DST(3, 2) = NK_DST(2, 2) = NK_DST(0, 3) = NK_DST(1, 3) = NK_DST(2, 3) =
-					NK_DST(3, 3) = (uint8)L;
+				NK_DST(3, 2) = NK_DST(2, 2) = NK_DST(0, 3) = NK_DST(1, 3) = NK_DST(2, 3) = NK_DST(3, 3) = (uint8)L;
 			}
+
 			void PredD63_4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
 				const int32 A = above[0], B = above[1], C = above[2], D = above[3];
 				const int32 E = above[4], F = above[5], G = above[6];
@@ -2032,6 +2051,7 @@ namespace nkentseu {
 				NK_DST(3, 1) = NK_DST(2, 3) = Avg3(D, E, F);
 				NK_DST(3, 3) = Avg3(E, F, G);
 			}
+
 			void PredD45_4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
 				const int32 A = above[0], B = above[1], C = above[2], D = above[3];
 				const int32 E = above[4], F = above[5], G = above[6], H = above[7];
@@ -2044,6 +2064,7 @@ namespace nkentseu {
 				NK_DST(3, 2) = NK_DST(2, 3) = Avg3(F, G, H);
 				NK_DST(3, 3) = (uint8)H;
 			}
+
 			void PredD117_4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
 				const int32 I = left[0], J = left[1], K = left[2];
 				const int32 X = above[-1], A = above[0], B = above[1], C = above[2], D = above[3];
@@ -2058,6 +2079,7 @@ namespace nkentseu {
 				NK_DST(2, 1) = NK_DST(3, 3) = Avg3(A, B, C);
 				NK_DST(3, 1) = Avg3(B, C, D);
 			}
+
 			void PredD135_4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
 				const int32 I = left[0], J = left[1], K = left[2], L = left[3];
 				const int32 X = above[-1], A = above[0], B = above[1], C = above[2], D = above[3];
@@ -2069,6 +2091,7 @@ namespace nkentseu {
 				NK_DST(3, 1) = NK_DST(2, 0) = Avg3(C, B, A);
 				NK_DST(3, 0) = Avg3(D, C, B);
 			}
+
 			void PredD153_4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
 				const int32 I = left[0], J = left[1], K = left[2], L = left[3];
 				const int32 X = above[-1], A = above[0], B = above[1], C = above[2];
@@ -2083,6 +2106,7 @@ namespace nkentseu {
 				NK_DST(1, 2) = NK_DST(3, 3) = Avg3(K, J, I);
 				NK_DST(1, 3) = Avg3(L, K, J);
 			}
+
 #undef NK_DST
 
 			// Besoins de bords par mode : {left, above, aboveRight}.
@@ -2091,9 +2115,9 @@ namespace nkentseu {
 			const uint8 kNeedAboveRight[10] = {0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
 
 			// build_intra_predictors (vp9_reconintra.c, port fidèle — motif 127/129).
-			void PredictIntra(const FrameParseState &st, int32 plane, int32 mode, int32 txSize,
-							  uint8 *dst, int32 stride, int32 aoff, int32 loff, int32 frameW,
-							  int32 frameH, bool haveTop, bool haveLeft, bool haveRight) {
+			void PredictIntra(const FrameParseState &st, int32 plane, int32 mode, int32 txSize, uint8 *dst,
+							  int32 stride, int32 aoff, int32 loff, int32 frameW, int32 frameH, bool haveTop,
+							  bool haveLeft, bool haveRight) {
 				uint8 leftCol[32];
 				uint8 aboveData[64 + 16];
 				uint8 *aboveRow = aboveData + 16;
@@ -2219,7 +2243,7 @@ namespace nkentseu {
 					kPred4[mode - 3](dst, stride, constAboveRow, leftCol);
 				} else {
 					typedef void (*PredFn)(uint8 *, int32, int32, const uint8 *, const uint8 *);
-					static const PredFn kPred[10] = {nullptr, PredV,	PredH,	 PredD45, PredD135,
+					static const PredFn kPred[10] = {nullptr,  PredV,	 PredH,	   PredD45, PredD135,
 													 PredD117, PredD153, PredD207, PredD63, PredTm};
 					kPred[mode](dst, stride, bs, constAboveRow, leftCol);
 				}
@@ -2233,13 +2257,14 @@ namespace nkentseu {
 			inline int8 SignedCharClamp(int32 t) {
 				return (int8)(t < -128 ? -128 : (t > 127 ? 127 : t));
 			}
+
 			inline int32 IAbs(int32 v) {
 				return v < 0 ? -v : v;
 			}
 
 			// Faut-il filtrer du tout ? (~0 oui, 0 non)
-			int8 LfFilterMask(uint8 limit, uint8 blimit, uint8 p3, uint8 p2, uint8 p1, uint8 p0,
-							  uint8 q0, uint8 q1, uint8 q2, uint8 q3) {
+			int8 LfFilterMask(uint8 limit, uint8 blimit, uint8 p3, uint8 p2, uint8 p1, uint8 p0, uint8 q0, uint8 q1,
+							  uint8 q2, uint8 q3) {
 				int8 mask = 0;
 				mask |= (int8)((IAbs(p3 - p2) > limit) * -1);
 				mask |= (int8)((IAbs(p2 - p1) > limit) * -1);
@@ -2250,8 +2275,9 @@ namespace nkentseu {
 				mask |= (int8)((IAbs(p0 - q0) * 2 + IAbs(p1 - q1) / 2 > blimit) * -1);
 				return (int8)~mask;
 			}
-			int8 LfFlatMask4(uint8 thresh, uint8 p3, uint8 p2, uint8 p1, uint8 p0, uint8 q0,
-							 uint8 q1, uint8 q2, uint8 q3) {
+
+			int8 LfFlatMask4(uint8 thresh, uint8 p3, uint8 p2, uint8 p1, uint8 p0, uint8 q0, uint8 q1, uint8 q2,
+							 uint8 q3) {
 				int8 mask = 0;
 				mask |= (int8)((IAbs(p1 - p0) > thresh) * -1);
 				mask |= (int8)((IAbs(q1 - q0) > thresh) * -1);
@@ -2261,13 +2287,15 @@ namespace nkentseu {
 				mask |= (int8)((IAbs(q3 - q0) > thresh) * -1);
 				return (int8)~mask;
 			}
-			int8 LfFlatMask5(uint8 thresh, uint8 p4, uint8 p3, uint8 p2, uint8 p1, uint8 p0,
-							 uint8 q0, uint8 q1, uint8 q2, uint8 q3, uint8 q4) {
+
+			int8 LfFlatMask5(uint8 thresh, uint8 p4, uint8 p3, uint8 p2, uint8 p1, uint8 p0, uint8 q0, uint8 q1,
+							 uint8 q2, uint8 q3, uint8 q4) {
 				int8 mask = (int8)~LfFlatMask4(thresh, p3, p2, p1, p0, q0, q1, q2, q3);
 				mask |= (int8)((IAbs(p4 - p0) > thresh) * -1);
 				mask |= (int8)((IAbs(q4 - q0) > thresh) * -1);
 				return (int8)~mask;
 			}
+
 			int8 LfHevMask(uint8 thresh, uint8 p1, uint8 p0, uint8 q0, uint8 q1) {
 				int8 hev = 0;
 				hev |= (int8)((IAbs(p1 - p0) > thresh) * -1);
@@ -2294,8 +2322,8 @@ namespace nkentseu {
 				*op1 = (uint8)(SignedCharClamp(ps1 + filter) ^ 0x80);
 			}
 
-			void LfFilter8(int8 mask, uint8 thresh, int8 flat, uint8 *op3, uint8 *op2, uint8 *op1,
-						   uint8 *op0, uint8 *oq0, uint8 *oq1, uint8 *oq2, uint8 *oq3) {
+			void LfFilter8(int8 mask, uint8 thresh, int8 flat, uint8 *op3, uint8 *op2, uint8 *op1, uint8 *op0,
+						   uint8 *oq0, uint8 *oq1, uint8 *oq2, uint8 *oq3) {
 				if (flat && mask) {
 					const uint8 p3 = *op3, p2 = *op2, p1 = *op1, p0 = *op0;
 					const uint8 q0 = *oq0, q1 = *oq1, q2 = *oq2, q3 = *oq3;
@@ -2311,25 +2339,26 @@ namespace nkentseu {
 				}
 			}
 
-			void LfFilter16(int8 mask, uint8 thresh, int8 flat, int8 flat2, uint8 *op7, uint8 *op6,
-							uint8 *op5, uint8 *op4, uint8 *op3, uint8 *op2, uint8 *op1, uint8 *op0,
-							uint8 *oq0, uint8 *oq1, uint8 *oq2, uint8 *oq3, uint8 *oq4, uint8 *oq5,
-							uint8 *oq6, uint8 *oq7) {
+			void LfFilter16(int8 mask, uint8 thresh, int8 flat, int8 flat2, uint8 *op7, uint8 *op6, uint8 *op5,
+							uint8 *op4, uint8 *op3, uint8 *op2, uint8 *op1, uint8 *op0, uint8 *oq0, uint8 *oq1,
+							uint8 *oq2, uint8 *oq3, uint8 *oq4, uint8 *oq5, uint8 *oq6, uint8 *oq7) {
 				if (flat2 && flat && mask) {
-					const uint8 p7 = *op7, p6 = *op6, p5 = *op5, p4 = *op4, p3 = *op3, p2 = *op2,
-								p1 = *op1, p0 = *op0;
-					const uint8 q0 = *oq0, q1 = *oq1, q2 = *oq2, q3 = *oq3, q4 = *oq4, q5 = *oq5,
-								q6 = *oq6, q7 = *oq7;
+					const uint8 p7 = *op7, p6 = *op6, p5 = *op5, p4 = *op4, p3 = *op3, p2 = *op2, p1 = *op1, p0 = *op0;
+					const uint8 q0 = *oq0, q1 = *oq1, q2 = *oq2, q3 = *oq3, q4 = *oq4, q5 = *oq5, q6 = *oq6, q7 = *oq7;
 					// filtre 15 taps [1×7, 2, 1×7]
 					*op6 = (uint8)((p7 * 7 + p6 * 2 + p5 + p4 + p3 + p2 + p1 + p0 + q0 + 8) >> 4);
 					*op5 = (uint8)((p7 * 6 + p6 + p5 * 2 + p4 + p3 + p2 + p1 + p0 + q0 + q1 + 8) >> 4);
 					*op4 = (uint8)((p7 * 5 + p6 + p5 + p4 * 2 + p3 + p2 + p1 + p0 + q0 + q1 + q2 + 8) >> 4);
 					*op3 = (uint8)((p7 * 4 + p6 + p5 + p4 + p3 * 2 + p2 + p1 + p0 + q0 + q1 + q2 + q3 + 8) >> 4);
 					*op2 = (uint8)((p7 * 3 + p6 + p5 + p4 + p3 + p2 * 2 + p1 + p0 + q0 + q1 + q2 + q3 + q4 + 8) >> 4);
-					*op1 = (uint8)((p7 * 2 + p6 + p5 + p4 + p3 + p2 + p1 * 2 + p0 + q0 + q1 + q2 + q3 + q4 + q5 + 8) >> 4);
-					*op0 = (uint8)((p7 + p6 + p5 + p4 + p3 + p2 + p1 + p0 * 2 + q0 + q1 + q2 + q3 + q4 + q5 + q6 + 8) >> 4);
-					*oq0 = (uint8)((p6 + p5 + p4 + p3 + p2 + p1 + p0 + q0 * 2 + q1 + q2 + q3 + q4 + q5 + q6 + q7 + 8) >> 4);
-					*oq1 = (uint8)((p5 + p4 + p3 + p2 + p1 + p0 + q0 + q1 * 2 + q2 + q3 + q4 + q5 + q6 + q7 * 2 + 8) >> 4);
+					*op1 =
+						(uint8)((p7 * 2 + p6 + p5 + p4 + p3 + p2 + p1 * 2 + p0 + q0 + q1 + q2 + q3 + q4 + q5 + 8) >> 4);
+					*op0 = (uint8)((p7 + p6 + p5 + p4 + p3 + p2 + p1 + p0 * 2 + q0 + q1 + q2 + q3 + q4 + q5 + q6 + 8) >>
+								   4);
+					*oq0 = (uint8)((p6 + p5 + p4 + p3 + p2 + p1 + p0 + q0 * 2 + q1 + q2 + q3 + q4 + q5 + q6 + q7 + 8) >>
+								   4);
+					*oq1 =
+						(uint8)((p5 + p4 + p3 + p2 + p1 + p0 + q0 + q1 * 2 + q2 + q3 + q4 + q5 + q6 + q7 * 2 + 8) >> 4);
 					*oq2 = (uint8)((p4 + p3 + p2 + p1 + p0 + q0 + q1 + q2 * 2 + q3 + q4 + q5 + q6 + q7 * 3 + 8) >> 4);
 					*oq3 = (uint8)((p3 + p2 + p1 + p0 + q0 + q1 + q2 + q3 * 2 + q4 + q5 + q6 + q7 * 4 + 8) >> 4);
 					*oq4 = (uint8)((p2 + p1 + p0 + q0 + q1 + q2 + q3 + q4 * 2 + q5 + q6 + q7 * 5 + 8) >> 4);
@@ -2351,26 +2380,23 @@ namespace nkentseu {
 						LfFilter4(mask, thresh, s - 2 * pitch, s - 1 * pitch, s, s + 1 * pitch);
 					} else if (kind == 1) {
 						const int8 flat = LfFlatMask4(1, p3, p2, p1, p0, q0, q1, q2, q3);
-						LfFilter8(mask, thresh, flat, s - 4 * pitch, s - 3 * pitch, s - 2 * pitch,
-								  s - 1 * pitch, s, s + 1 * pitch, s + 2 * pitch, s + 3 * pitch);
+						LfFilter8(mask, thresh, flat, s - 4 * pitch, s - 3 * pitch, s - 2 * pitch, s - 1 * pitch, s,
+								  s + 1 * pitch, s + 2 * pitch, s + 3 * pitch);
 					} else {
 						const int8 flat = LfFlatMask4(1, p3, p2, p1, p0, q0, q1, q2, q3);
-						const int8 flat2 = LfFlatMask5(1, s[-8 * pitch], s[-7 * pitch], s[-6 * pitch],
-													   s[-5 * pitch], p0, q0, s[4 * pitch],
-													   s[5 * pitch], s[6 * pitch], s[7 * pitch]);
-						LfFilter16(mask, thresh, flat, flat2, s - 8 * pitch, s - 7 * pitch,
-								   s - 6 * pitch, s - 5 * pitch, s - 4 * pitch, s - 3 * pitch,
-								   s - 2 * pitch, s - 1 * pitch, s, s + 1 * pitch, s + 2 * pitch,
-								   s + 3 * pitch, s + 4 * pitch, s + 5 * pitch, s + 6 * pitch,
-								   s + 7 * pitch);
+						const int8 flat2 = LfFlatMask5(1, s[-8 * pitch], s[-7 * pitch], s[-6 * pitch], s[-5 * pitch],
+													   p0, q0, s[4 * pitch], s[5 * pitch], s[6 * pitch], s[7 * pitch]);
+						LfFilter16(mask, thresh, flat, flat2, s - 8 * pitch, s - 7 * pitch, s - 6 * pitch,
+								   s - 5 * pitch, s - 4 * pitch, s - 3 * pitch, s - 2 * pitch, s - 1 * pitch, s,
+								   s + 1 * pitch, s + 2 * pitch, s + 3 * pitch, s + 4 * pitch, s + 5 * pitch,
+								   s + 6 * pitch, s + 7 * pitch);
 					}
 					++s;
 				}
 			}
 
 			// Arête VERTICALE (pixels à gauche/droite), sur `count` rangées.
-			void LpfVertical(uint8 *s, int32 pitch, uint8 blimit, uint8 limit, uint8 thresh,
-							 int32 kind, int32 count) {
+			void LpfVertical(uint8 *s, int32 pitch, uint8 blimit, uint8 limit, uint8 thresh, int32 kind, int32 count) {
 				for (int32 i = 0; i < count; ++i) {
 					const uint8 p3 = s[-4], p2 = s[-3], p1 = s[-2], p0 = s[-1];
 					const uint8 q0 = s[0], q1 = s[1], q2 = s[2], q3 = s[3];
@@ -2382,10 +2408,9 @@ namespace nkentseu {
 						LfFilter8(mask, thresh, flat, s - 4, s - 3, s - 2, s - 1, s, s + 1, s + 2, s + 3);
 					} else {
 						const int8 flat = LfFlatMask4(1, p3, p2, p1, p0, q0, q1, q2, q3);
-						const int8 flat2 =
-							LfFlatMask5(1, s[-8], s[-7], s[-6], s[-5], p0, q0, s[4], s[5], s[6], s[7]);
-						LfFilter16(mask, thresh, flat, flat2, s - 8, s - 7, s - 6, s - 5, s - 4, s - 3,
-								   s - 2, s - 1, s, s + 1, s + 2, s + 3, s + 4, s + 5, s + 6, s + 7);
+						const int8 flat2 = LfFlatMask5(1, s[-8], s[-7], s[-6], s[-5], p0, q0, s[4], s[5], s[6], s[7]);
+						LfFilter16(mask, thresh, flat, flat2, s - 8, s - 7, s - 6, s - 5, s - 4, s - 3, s - 2, s - 1, s,
+								   s + 1, s + 2, s + 3, s + 4, s + 5, s + 6, s + 7);
 					}
 					s += pitch;
 				}
@@ -2394,6 +2419,7 @@ namespace nkentseu {
 			// Seuils par niveau 0..63 (update_sharpness + hev_thr = lvl>>4).
 			struct LfThresholds {
 					uint8 mblim[64], lim[64], hev[64];
+
 					void Build(int32 sharpness) {
 						for (int32 lvl = 0; lvl <= 63; ++lvl) {
 							int32 blockInsideLimit = lvl >> ((sharpness > 0) + (sharpness > 4));
@@ -2409,8 +2435,8 @@ namespace nkentseu {
 			};
 
 			// filter_selectively_vert : arêtes verticales d'une rangée mi (8 unités 8x8).
-			void FilterSelectivelyVert(uint8 *s, int32 pitch, uint32 m16, uint32 m8, uint32 m4,
-									   uint32 m4i, const LfThresholds &thr, const uint8 *lfl) {
+			void FilterSelectivelyVert(uint8 *s, int32 pitch, uint32 m16, uint32 m8, uint32 m4, uint32 m4i,
+									   const LfThresholds &thr, const uint8 *lfl) {
 				for (uint32 mask = m16 | m8 | m4 | m4i; mask; mask >>= 1) {
 					const uint8 lvl = *lfl;
 					if (mask & 1) {
@@ -2434,8 +2460,8 @@ namespace nkentseu {
 
 			// filter_selectively_horiz : arêtes horizontales (les « duals » = même
 			// résultat que 2 appels adjacents ; count=2 quand 2 bits consécutifs).
-			void FilterSelectivelyHoriz(uint8 *s, int32 pitch, uint32 m16, uint32 m8, uint32 m4,
-										uint32 m4i, const LfThresholds &thr, const uint8 *lfl) {
+			void FilterSelectivelyHoriz(uint8 *s, int32 pitch, uint32 m16, uint32 m8, uint32 m4, uint32 m4i,
+										const LfThresholds &thr, const uint8 *lfl) {
 				int32 count;
 				for (uint32 mask = m16 | m8 | m4 | m4i; mask; mask >>= count) {
 					count = 1;
@@ -2454,24 +2480,24 @@ namespace nkentseu {
 								LpfHorizontal(s, pitch, thr.mblim[lvl], thr.lim[lvl], thr.hev[lvl], 1, 8);
 								LpfHorizontal(s + 8, pitch, thr.mblim[ln], thr.lim[ln], thr.hev[ln], 1, 8);
 								if ((m4i & 3) == 3) {
-									LpfHorizontal(s + 4 * pitch, pitch, thr.mblim[lvl], thr.lim[lvl],
-												  thr.hev[lvl], 0, 8);
-									LpfHorizontal(s + 8 + 4 * pitch, pitch, thr.mblim[ln], thr.lim[ln],
-												  thr.hev[ln], 0, 8);
+									LpfHorizontal(s + 4 * pitch, pitch, thr.mblim[lvl], thr.lim[lvl], thr.hev[lvl], 0,
+												  8);
+									LpfHorizontal(s + 8 + 4 * pitch, pitch, thr.mblim[ln], thr.lim[ln], thr.hev[ln], 0,
+												  8);
 								} else {
 									if (m4i & 1)
-										LpfHorizontal(s + 4 * pitch, pitch, thr.mblim[lvl], thr.lim[lvl],
-													  thr.hev[lvl], 0, 8);
+										LpfHorizontal(s + 4 * pitch, pitch, thr.mblim[lvl], thr.lim[lvl], thr.hev[lvl],
+													  0, 8);
 									else if (m4i & 2)
-										LpfHorizontal(s + 8 + 4 * pitch, pitch, thr.mblim[ln],
-													  thr.lim[ln], thr.hev[ln], 0, 8);
+										LpfHorizontal(s + 8 + 4 * pitch, pitch, thr.mblim[ln], thr.lim[ln], thr.hev[ln],
+													  0, 8);
 								}
 								count = 2;
 							} else {
 								LpfHorizontal(s, pitch, thr.mblim[lvl], thr.lim[lvl], thr.hev[lvl], 1, 8);
 								if (m4i & 1)
-									LpfHorizontal(s + 4 * pitch, pitch, thr.mblim[lvl], thr.lim[lvl],
-												  thr.hev[lvl], 0, 8);
+									LpfHorizontal(s + 4 * pitch, pitch, thr.mblim[lvl], thr.lim[lvl], thr.hev[lvl], 0,
+												  8);
 							}
 						} else if (m4 & 1) {
 							if ((m4 & 3) == 3) {
@@ -2479,28 +2505,27 @@ namespace nkentseu {
 								LpfHorizontal(s, pitch, thr.mblim[lvl], thr.lim[lvl], thr.hev[lvl], 0, 8);
 								LpfHorizontal(s + 8, pitch, thr.mblim[ln], thr.lim[ln], thr.hev[ln], 0, 8);
 								if ((m4i & 3) == 3) {
-									LpfHorizontal(s + 4 * pitch, pitch, thr.mblim[lvl], thr.lim[lvl],
-												  thr.hev[lvl], 0, 8);
-									LpfHorizontal(s + 8 + 4 * pitch, pitch, thr.mblim[ln], thr.lim[ln],
-												  thr.hev[ln], 0, 8);
+									LpfHorizontal(s + 4 * pitch, pitch, thr.mblim[lvl], thr.lim[lvl], thr.hev[lvl], 0,
+												  8);
+									LpfHorizontal(s + 8 + 4 * pitch, pitch, thr.mblim[ln], thr.lim[ln], thr.hev[ln], 0,
+												  8);
 								} else {
 									if (m4i & 1)
-										LpfHorizontal(s + 4 * pitch, pitch, thr.mblim[lvl], thr.lim[lvl],
-													  thr.hev[lvl], 0, 8);
+										LpfHorizontal(s + 4 * pitch, pitch, thr.mblim[lvl], thr.lim[lvl], thr.hev[lvl],
+													  0, 8);
 									else if (m4i & 2)
-										LpfHorizontal(s + 8 + 4 * pitch, pitch, thr.mblim[ln],
-													  thr.lim[ln], thr.hev[ln], 0, 8);
+										LpfHorizontal(s + 8 + 4 * pitch, pitch, thr.mblim[ln], thr.lim[ln], thr.hev[ln],
+													  0, 8);
 								}
 								count = 2;
 							} else {
 								LpfHorizontal(s, pitch, thr.mblim[lvl], thr.lim[lvl], thr.hev[lvl], 0, 8);
 								if (m4i & 1)
-									LpfHorizontal(s + 4 * pitch, pitch, thr.mblim[lvl], thr.lim[lvl],
-												  thr.hev[lvl], 0, 8);
+									LpfHorizontal(s + 4 * pitch, pitch, thr.mblim[lvl], thr.lim[lvl], thr.hev[lvl], 0,
+												  8);
 							}
 						} else {
-							LpfHorizontal(s + 4 * pitch, pitch, thr.mblim[lvl], thr.lim[lvl],
-										  thr.hev[lvl], 0, 8);
+							LpfHorizontal(s + 4 * pitch, pitch, thr.mblim[lvl], thr.lim[lvl], thr.hev[lvl], 0, 8);
 						}
 					}
 					s += 8 * count;
@@ -2527,8 +2552,8 @@ namespace nkentseu {
 				const int32 rowStep = 1 << ssy;
 				const int32 colStep = 1 << ssx;
 				const int32 stride = st.planeStride[plane];
-				uint8 *const dst0 = st.planes[plane] +
-									(usize)((miRow * 8) >> ssy) * (usize)stride + ((miCol * 8) >> ssx);
+				uint8 *const dst0 =
+					st.planes[plane] + (usize)((miRow * 8) >> ssy) * (usize)stride + ((miCol * 8) >> ssx);
 				uint8 *dst = dst0;
 				uint32 mask16[8] = {0}, mask8[8] = {0}, mask4[8] = {0}, mask4i[8] = {0};
 				uint8 lfl[64] = {0};
@@ -2540,14 +2565,10 @@ namespace nkentseu {
 						const int32 sbType = mi.sbType;
 						const bool skipThis = mi.skip != 0 && mi.IsInter();
 						const int32 blockEdgeLeft =
-							(kVp9Num4x4BlocksWide[sbType] > 1)
-								? !(c & (kVp9Num8x8BlocksWide[sbType] - 1))
-								: 1;
+							(kVp9Num4x4BlocksWide[sbType] > 1) ? !(c & (kVp9Num8x8BlocksWide[sbType] - 1)) : 1;
 						const bool skipThisC = skipThis && !blockEdgeLeft;
 						const int32 blockEdgeAbove =
-							(kVp9Num4x4BlocksHigh[sbType] > 1)
-								? !(r & (kVp9Num8x8BlocksHigh[sbType] - 1))
-								: 1;
+							(kVp9Num4x4BlocksHigh[sbType] > 1) ? !(r & (kVp9Num8x8BlocksHigh[sbType] - 1)) : 1;
 						const bool skipThisR = skipThis && !blockEdgeAbove;
 						// tx du plane (uv : min avec le max du bloc sous-échantillonné)
 						int32 txSize = mi.txSize;
@@ -2610,8 +2631,8 @@ namespace nkentseu {
 					}
 					// Pas de filtrage sur la toute première colonne de l'image.
 					const uint32 borderMask = ~((miCol == 0) ? 1u : 0u);
-					FilterSelectivelyVert(dst, stride, m16c & borderMask, m8c & borderMask,
-										  m4c & borderMask, mask4i[r], thr, &lfl[r << 3]);
+					FilterSelectivelyVert(dst, stride, m16c & borderMask, m8c & borderMask, m4c & borderMask, mask4i[r],
+										  thr, &lfl[r << 3]);
 					dst += 8 * stride;
 				}
 
@@ -2637,7 +2658,10 @@ namespace nkentseu {
 			// Trame clé : seul [s][INTRA_FRAME=0][0] est jamais lu (mode intra → lut=0).
 			void BuildLfLevels(const NkVp9FrameHeader &hdr, uint8 lvlTable[8][4][2]) {
 				const int32 scale = 1 << (hdr.lfLevel >> 5);
-				auto Clamp63 = [](int32 v) { return v < 0 ? 0 : (v > 63 ? 63 : v); };
+				auto Clamp63 = [](int32 v) {
+					// Borne entre 0 et 63.
+					return v < 0 ? 0 : (v > 63 ? 63 : v);
+				};
 				for (int32 s = 0; s < 8; ++s) {
 					int32 lvlSeg = hdr.lfLevel;
 					if (hdr.segEnabled && hdr.segFeatureEnabled[s][1]) { // ALT_LF
@@ -2675,8 +2699,8 @@ namespace nkentseu {
 			}
 
 			// read_partition : arbre complet ou lecture partielle aux bords.
-			int32 ReadPartition(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol,
-								bool hasRows, bool hasCols, int32 bsl) {
+			int32 ReadPartition(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol, bool hasRows,
+								bool hasCols, int32 bsl) {
 				// dec_partition_plane_context.
 				const int32 above = (st.aboveSegCtx[miCol] >> bsl) & 1;
 				const int32 left = (st.leftSegCtx[miRow & 7] >> bsl) & 1;
@@ -2697,8 +2721,8 @@ namespace nkentseu {
 			}
 
 			// decode_partition récursif (n4x4_l2 : 64x64 → 4).
-			void DecodePartition(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol,
-								 int32 bsize, int32 n4x4l2) {
+			void DecodePartition(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol, int32 bsize,
+								 int32 n4x4l2) {
 				if (miRow >= st.miRows || miCol >= st.miCols)
 					return;
 				const int32 n8x8l2 = n4x4l2 - 1;
@@ -2783,8 +2807,8 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool NkVp9Decoder::ParseUncompressedHeader(const uint8 *data, usize size, NkVp9FrameHeader &out,
-												   int32 refW, int32 refH) {
+		bool NkVp9Decoder::ParseUncompressedHeader(const uint8 *data, usize size, NkVp9FrameHeader &out, int32 refW,
+												   int32 refH) {
 			out = NkVp9FrameHeader{};
 			BitReader rb;
 			rb.data = data;
@@ -3108,24 +3132,29 @@ namespace nkentseu {
 				const int32 clipped = p | ((255 - p) >> 23) | (p == 0);
 				return (uint8)clipped;
 			}
+
 			uint8 GetBinaryProb(uint32 n0, uint32 n1) {
 				const uint32 den = n0 + n1;
 				if (den == 0)
 					return 128;
 				return GetProb(n0, den);
 			}
+
 			uint8 WeightedProb(int32 p1, int32 p2, int32 factor) {
 				return (uint8)((p1 * (256 - factor) + p2 * factor + 128) >> 8);
 			}
+
 			uint8 MergeProbs(uint8 preProb, const uint32 ct[2], uint32 countSat, uint32 maxUpdateFactor) {
 				const uint8 prob = GetBinaryProb(ct[0], ct[1]);
 				const uint32 count = IMin(ct[0] + ct[1], countSat);
 				const uint32 factor = maxUpdateFactor * count / countSat;
 				return WeightedProb(preProb, prob, (int32)factor);
 			}
+
 			// mode_mv_merge_probs + count_to_update_factor (MODE_MV_COUNT_SAT=20).
-			const int32 kCountToUpdateFactor[21] = {0,  6,  12, 19, 25, 32,  38,  44,  51,  57, 64,
-													 70, 76, 83, 89, 96, 102, 108, 115, 121, 128};
+			const int32 kCountToUpdateFactor[21] = {0,	6,	12, 19, 25, 32,	 38,  44,  51,	57, 64,
+													70, 76, 83, 89, 96, 102, 108, 115, 121, 128};
+
 			uint8 ModeMvMergeProbs(uint8 preProb, const uint32 ct[2]) {
 				const uint32 den = ct[0] + ct[1];
 				if (den == 0)
@@ -3135,19 +3164,19 @@ namespace nkentseu {
 				const uint8 prob = GetProb(ct[0], den);
 				return WeightedProb(preProb, prob, factor);
 			}
+
 			// vpx_tree_merge_probs (générique, récursif sur un arbre vpx_tree).
 			uint32 TreeMergeProbsImpl(int32 i, const nk_int8 *tree, const uint8 *preProbs, const uint32 *counts,
 									  uint8 *probs) {
 				const int32 l = tree[i];
-				const uint32 leftCount =
-					(l <= 0) ? counts[-l] : TreeMergeProbsImpl(l, tree, preProbs, counts, probs);
+				const uint32 leftCount = (l <= 0) ? counts[-l] : TreeMergeProbsImpl(l, tree, preProbs, counts, probs);
 				const int32 r = tree[i + 1];
-				const uint32 rightCount =
-					(r <= 0) ? counts[-r] : TreeMergeProbsImpl(r, tree, preProbs, counts, probs);
+				const uint32 rightCount = (r <= 0) ? counts[-r] : TreeMergeProbsImpl(r, tree, preProbs, counts, probs);
 				const uint32 ct[2] = {leftCount, rightCount};
 				probs[i >> 1] = ModeMvMergeProbs(preProbs[i >> 1], ct);
 				return leftCount + rightCount;
 			}
+
 			void TreeMergeProbs(const nk_int8 *tree, const uint8 *preProbs, const uint32 *counts, uint8 *probs) {
 				TreeMergeProbsImpl(0, tree, preProbs, counts, probs);
 			}
@@ -3159,12 +3188,14 @@ namespace nkentseu {
 				branchCt[0][0] = counts[0];
 				branchCt[0][1] = counts[1];
 			}
+
 			void TxCountsToBranchCounts16x16(const uint32 counts[3], uint32 branchCt[2][2]) {
 				branchCt[0][0] = counts[0];
 				branchCt[0][1] = counts[1] + counts[2];
 				branchCt[1][0] = counts[1];
 				branchCt[1][1] = counts[2];
 			}
+
 			void TxCountsToBranchCounts32x32(const uint32 counts[4], uint32 branchCt[3][2]) {
 				branchCt[0][0] = counts[0];
 				branchCt[0][1] = counts[1] + counts[2] + counts[3];
@@ -3178,8 +3209,8 @@ namespace nkentseu {
 			void MergeCoefProbsForTx(NkVp9FrameContext &fc, const NkVp9FrameContext &preFc,
 									 const NkVp9FrameCounts &counts, int32 txSize, uint32 countSat,
 									 uint32 updateFactor) {
-				for (int32 i = 0; i < 2; ++i)	  // plane type
-					for (int32 j = 0; j < 2; ++j) // ref (0=intra,1=inter)
+				for (int32 i = 0; i < 2; ++i)			// plane type
+					for (int32 j = 0; j < 2; ++j)		// ref (0=intra,1=inter)
 						for (int32 k = 0; k < 6; ++k) { // bande
 							const int32 nCtx = (k == 0) ? 3 : 6;
 							for (int32 l = 0; l < nCtx; ++l) {
@@ -3188,18 +3219,18 @@ namespace nkentseu {
 								const uint32 n2 = counts.coef[txSize][i][j][k][l][2];
 								const uint32 neob = counts.coef[txSize][i][j][k][l][3];
 								const uint32 eobCount = counts.eobBranch[txSize][i][j][k][l];
-								const uint32 branchCt[3][2] = {
-									{neob, eobCount - neob}, {n0, n1 + n2}, {n1, n2}};
+								const uint32 branchCt[3][2] = {{neob, eobCount - neob}, {n0, n1 + n2}, {n1, n2}};
 								for (int32 m = 0; m < 3; ++m)
 									fc.coefProbs[txSize][i][j][k][l][m] = MergeProbs(
 										preFc.coefProbs[txSize][i][j][k][l][m], branchCt[m], countSat, updateFactor);
 							}
 						}
 			}
+
 			// vp9_adapt_coef_probs : s'applique MÊME sur une trame intra-only (contrairement
 			// à mode/mv). `intraOnly` = trame COURANTE ; `lastFrameWasKey` = trame PRÉCÉDENTE.
-			void AdaptCoefProbs(NkVp9FrameContext &fc, const NkVp9FrameContext &preFc,
-							   const NkVp9FrameCounts &counts, bool intraOnly, bool lastFrameWasKey) {
+			void AdaptCoefProbs(NkVp9FrameContext &fc, const NkVp9FrameContext &preFc, const NkVp9FrameCounts &counts,
+								bool intraOnly, bool lastFrameWasKey) {
 				const uint32 countSat = 24;
 				const uint32 updateFactor = (!intraOnly && lastFrameWasKey) ? 128 : 112;
 				for (int32 t = 0; t < 4; ++t)
@@ -3207,8 +3238,8 @@ namespace nkentseu {
 			}
 
 			// vp9_adapt_mode_probs : SEULEMENT si !frame_is_intra_only(cm) (appelant).
-			void AdaptModeProbs(NkVp9FrameContext &fc, const NkVp9FrameContext &preFc,
-							   const NkVp9FrameCounts &counts, int32 txMode, int32 interpFilterHdr) {
+			void AdaptModeProbs(NkVp9FrameContext &fc, const NkVp9FrameContext &preFc, const NkVp9FrameCounts &counts,
+								int32 txMode, int32 interpFilterHdr) {
 				for (int32 i = 0; i < 4; ++i)
 					fc.intraInterProb[i] = ModeMvMergeProbs(preFc.intraInterProb[i], counts.intraInter[i]);
 				for (int32 i = 0; i < 5; ++i)
@@ -3227,8 +3258,7 @@ namespace nkentseu {
 				for (int32 i = 0; i < 10; ++i)
 					TreeMergeProbs(kVp9IntraModeTree, preFc.uvModeProb[i], counts.uvMode[i], fc.uvModeProb[i]);
 				for (int32 i = 0; i < 16; ++i)
-					TreeMergeProbs(kVp9PartitionTree, preFc.partitionProb[i], counts.partition[i],
-								   fc.partitionProb[i]);
+					TreeMergeProbs(kVp9PartitionTree, preFc.partitionProb[i], counts.partition[i], fc.partitionProb[i]);
 
 				if (interpFilterHdr == 4) { // SWITCHABLE
 					for (int32 i = 0; i < 4; ++i)
@@ -3258,8 +3288,8 @@ namespace nkentseu {
 			}
 
 			// vp9_adapt_mv_probs : SEULEMENT si !frame_is_intra_only(cm) (appelant).
-			void AdaptMvProbs(NkVp9FrameContext &fc, const NkVp9FrameContext &preFc,
-							 const NkVp9FrameCounts &counts, bool allowHp) {
+			void AdaptMvProbs(NkVp9FrameContext &fc, const NkVp9FrameContext &preFc, const NkVp9FrameCounts &counts,
+							  bool allowHp) {
 				TreeMergeProbs(kVp9MvJointTree, preFc.nmvJoints, counts.mvJoints, fc.nmvJoints);
 				for (int32 i = 0; i < 2; ++i) {
 					NkVp9NmvComponent &comp = fc.nmvComps[i];
@@ -3372,176 +3402,176 @@ namespace nkentseu {
 
 		namespace {
 			// Corps commun briques 3-4 : parse (img == nullptr) ou reconstruction.
-			bool ParseOrDecodeKeyContent(const uint8 *tileData, usize tileSize,
-										 const NkVp9FrameHeader &hdr, const NkVp9FrameContext &fc,
-										 const NkVp9CompressedHeader &chdr,
+			bool ParseOrDecodeKeyContent(const uint8 *tileData, usize tileSize, const NkVp9FrameHeader &hdr,
+										 const NkVp9FrameContext &fc, const NkVp9CompressedHeader &chdr,
 										 NkVp9Decoder::NkTileParseStats &stats, NkVp9Image *img,
 										 bool applyLoopFilter = true, NkVp9FrameCounts *counts = nullptr,
-										 const uint8 *lastSegMap = nullptr,
-										 NkVector<uint8> *outSegMap = nullptr) {
-			stats = NkVp9Decoder::NkTileParseStats{};
-			if (tileData == nullptr || tileSize == 0 || hdr.width <= 0 || hdr.height <= 0)
-				return false;
-			if (hdr.frameType != NK_Vp9FrameType_Key_Frame && !hdr.intraOnly)
-				return false; // intra seulement (l'inter = briques suivantes)
+										 const uint8 *lastSegMap = nullptr, NkVector<uint8> *outSegMap = nullptr) {
+				stats = NkVp9Decoder::NkTileParseStats{};
+				if (tileData == nullptr || tileSize == 0 || hdr.width <= 0 || hdr.height <= 0)
+					return false;
+				if (hdr.frameType != NK_Vp9FrameType_Key_Frame && !hdr.intraOnly)
+					return false; // intra seulement (l'inter = briques suivantes)
 
-			FrameParseState st;
-			st.hdr = &hdr;
-			st.fc = &fc;
-			st.miCols = (hdr.width + 7) >> 3;
-			st.miRows = (hdr.height + 7) >> 3;
-			st.sbCols = (st.miCols + 7) >> 3;
-			st.txMode = chdr.txMode;
+				FrameParseState st;
+				st.hdr = &hdr;
+				st.fc = &fc;
+				st.miCols = (hdr.width + 7) >> 3;
+				st.miRows = (hdr.height + 7) >> 3;
+				st.sbCols = (st.miCols + 7) >> 3;
+				st.txMode = chdr.txMode;
 
-			if (img != nullptr) {
-				// Buffers de sortie I420 + tables de déquantification par segment.
-				// ⚠ MARGE de 64 px à droite et en bas : les blocs PARTIELS des bords
-				// écrivent leur emprise COMPLÈTE (prédiction pleine taille, normatif —
-				// libvpx alloue pareil des bordures) ; sans marge, un bloc du bord
-				// droit déborde du stride et écrase la bande gauche de la rangée
-				// suivante. La marge n'est jamais LUE (les chemins de bord répliquent
-				// via frameW/frameH), elle absorbe seulement les écritures.
-				img->width = hdr.width;
-				img->height = hdr.height;
-				img->uvWidth = (hdr.width + hdr.subsamplingX) >> hdr.subsamplingX;
-				img->uvHeight = (hdr.height + hdr.subsamplingY) >> hdr.subsamplingY;
-				img->yStride = hdr.width + 64;
-				img->uvStride = img->uvWidth + 64;
-				img->y.Resize((usize)img->yStride * (usize)(img->height + 64));
-				img->u.Resize((usize)img->uvStride * (usize)(img->uvHeight + 64));
-				img->v.Resize((usize)img->uvStride * (usize)(img->uvHeight + 64));
-				st.planes[0] = img->y.Data();
-				st.planes[1] = img->u.Data();
-				st.planes[2] = img->v.Data();
-				st.planeStride[0] = img->yStride;
-				st.planeStride[1] = st.planeStride[2] = img->uvStride;
-				st.planeW[0] = img->width;
-				st.planeH[0] = img->height;
-				st.planeW[1] = st.planeW[2] = img->uvWidth;
-				st.planeH[1] = st.planeH[2] = img->uvHeight;
-				// get_qindex + vp9_dc/ac_quant par segment (ALT_Q = feature 0).
-				for (int32 s = 0; s < 8; ++s) {
-					int32 q = hdr.baseQIdx;
-					if (hdr.segEnabled && hdr.segFeatureEnabled[s][0]) {
-						const int32 data = hdr.segFeatureData[s][0];
-						q = hdr.segAbsDelta ? data : hdr.baseQIdx + data;
-						q = q < 0 ? 0 : (q > 255 ? 255 : q);
+				if (img != nullptr) {
+					// Buffers de sortie I420 + tables de déquantification par segment.
+					// ⚠ MARGE de 64 px à droite et en bas : les blocs PARTIELS des bords
+					// écrivent leur emprise COMPLÈTE (prédiction pleine taille, normatif —
+					// libvpx alloue pareil des bordures) ; sans marge, un bloc du bord
+					// droit déborde du stride et écrase la bande gauche de la rangée
+					// suivante. La marge n'est jamais LUE (les chemins de bord répliquent
+					// via frameW/frameH), elle absorbe seulement les écritures.
+					img->width = hdr.width;
+					img->height = hdr.height;
+					img->uvWidth = (hdr.width + hdr.subsamplingX) >> hdr.subsamplingX;
+					img->uvHeight = (hdr.height + hdr.subsamplingY) >> hdr.subsamplingY;
+					img->yStride = hdr.width + 64;
+					img->uvStride = img->uvWidth + 64;
+					img->y.Resize((usize)img->yStride * (usize)(img->height + 64));
+					img->u.Resize((usize)img->uvStride * (usize)(img->uvHeight + 64));
+					img->v.Resize((usize)img->uvStride * (usize)(img->uvHeight + 64));
+					st.planes[0] = img->y.Data();
+					st.planes[1] = img->u.Data();
+					st.planes[2] = img->v.Data();
+					st.planeStride[0] = img->yStride;
+					st.planeStride[1] = st.planeStride[2] = img->uvStride;
+					st.planeW[0] = img->width;
+					st.planeH[0] = img->height;
+					st.planeW[1] = st.planeW[2] = img->uvWidth;
+					st.planeH[1] = st.planeH[2] = img->uvHeight;
+					// get_qindex + vp9_dc/ac_quant par segment (ALT_Q = feature 0).
+					for (int32 s = 0; s < 8; ++s) {
+						int32 q = hdr.baseQIdx;
+						if (hdr.segEnabled && hdr.segFeatureEnabled[s][0]) {
+							const int32 data = hdr.segFeatureData[s][0];
+							q = hdr.segAbsDelta ? data : hdr.baseQIdx + data;
+							q = q < 0 ? 0 : (q > 255 ? 255 : q);
+						}
+						auto ClampQ = [](int32 v) {
+							// Borne entre 0 et 255.
+							return v < 0 ? 0 : (v > 255 ? 255 : v);
+						};
+						st.yDequant[s][0] = kVp9DcQLookup[ClampQ(q + hdr.deltaQYDc)];
+						st.yDequant[s][1] = kVp9AcQLookup[q];
+						st.uvDequant[s][0] = kVp9DcQLookup[ClampQ(q + hdr.deltaQUvDc)];
+						st.uvDequant[s][1] = kVp9AcQLookup[ClampQ(q + hdr.deltaQUvAc)];
 					}
-					auto ClampQ = [](int32 v) { return v < 0 ? 0 : (v > 255 ? 255 : v); };
-					st.yDequant[s][0] = kVp9DcQLookup[ClampQ(q + hdr.deltaQYDc)];
-					st.yDequant[s][1] = kVp9AcQLookup[q];
-					st.uvDequant[s][0] = kVp9DcQLookup[ClampQ(q + hdr.deltaQUvDc)];
-					st.uvDequant[s][1] = kVp9AcQLookup[ClampQ(q + hdr.deltaQUvAc)];
 				}
-			}
 
-			const int32 miAligned = st.sbCols * kMiBlockSize;
-			st.mi = (MiCell *)memory::NkAlloc((size_t)st.miRows * (size_t)st.miCols * sizeof(MiCell));
-			st.aboveSegCtx = (uint8 *)memory::NkAlloc((size_t)miAligned);
-			st.currentSegMap = (uint8 *)memory::NkAlloc((size_t)st.miRows * (size_t)st.miCols);
-			for (int32 p = 0; p < 3; ++p)
-				st.aboveEntCtx[p] = (uint8 *)memory::NkAlloc((size_t)miAligned * 2);
-			if (!st.mi || !st.aboveSegCtx || !st.currentSegMap || !st.aboveEntCtx[0] ||
-				!st.aboveEntCtx[1] || !st.aboveEntCtx[2]) {
+				const int32 miAligned = st.sbCols * kMiBlockSize;
+				st.mi = (MiCell *)memory::NkAlloc((size_t)st.miRows * (size_t)st.miCols * sizeof(MiCell));
+				st.aboveSegCtx = (uint8 *)memory::NkAlloc((size_t)miAligned);
+				st.currentSegMap = (uint8 *)memory::NkAlloc((size_t)st.miRows * (size_t)st.miCols);
+				for (int32 p = 0; p < 3; ++p)
+					st.aboveEntCtx[p] = (uint8 *)memory::NkAlloc((size_t)miAligned * 2);
+				if (!st.mi || !st.aboveSegCtx || !st.currentSegMap || !st.aboveEntCtx[0] || !st.aboveEntCtx[1] ||
+					!st.aboveEntCtx[2]) {
+					memory::NkFree(st.mi);
+					memory::NkFree(st.aboveSegCtx);
+					memory::NkFree(st.currentSegMap);
+					for (int32 p = 0; p < 3; ++p)
+						memory::NkFree(st.aboveEntCtx[p]);
+					return false;
+				}
+				for (int32 i = 0; i < st.miRows * st.miCols; ++i) {
+					st.mi[i] = MiCell{};
+					st.currentSegMap[i] = 0;
+				}
+				for (int32 i = 0; i < miAligned; ++i)
+					st.aboveSegCtx[i] = 0;
+				for (int32 p = 0; p < 3; ++p)
+					for (int32 i = 0; i < miAligned * 2; ++i)
+						st.aboveEntCtx[p][i] = 0;
+				st.stats = &stats;
+				st.counts = counts;
+				st.lastSegMap = lastSegMap;
+
+				const int32 tileCols = 1 << hdr.tileColsLog2;
+				const int32 tileRows = 1 << hdr.tileRowsLog2;
+				const int32 sbRows = (st.miRows + 7) >> 3;
+
+				// get_tile_offset : min(((idx * sbDim) >> log2) << 3, miDim).
+				auto TileOffset = [](int32 idx, int32 sbDim, int32 log2, int32 miDim) -> int32 {
+					const int32 off = ((idx * sbDim) >> log2) << 3;
+					return off < miDim ? off : miDim;
+				};
+
+				bool ok = true;
+				const uint8 *p = tileData;
+				usize remaining = tileSize;
+				for (int32 tr = 0; tr < tileRows && ok; ++tr) {
+					const int32 miRowStart = TileOffset(tr, sbRows, hdr.tileRowsLog2, st.miRows);
+					const int32 miRowEnd = TileOffset(tr + 1, sbRows, hdr.tileRowsLog2, st.miRows);
+					for (int32 tc = 0; tc < tileCols && ok; ++tc) {
+						const bool last = (tr == tileRows - 1) && (tc == tileCols - 1);
+						usize sz = remaining;
+						if (!last) {
+							if (remaining < 4) {
+								ok = false;
+								break;
+							}
+							sz = ((usize)p[0] << 24) | ((usize)p[1] << 16) | ((usize)p[2] << 8) | (usize)p[3];
+							p += 4;
+							remaining -= 4;
+							if (sz > remaining) {
+								ok = false;
+								break;
+							}
+						}
+						st.tileMiColStart = TileOffset(tc, st.sbCols, hdr.tileColsLog2, st.miCols);
+						st.tileMiColEnd = TileOffset(tc + 1, st.sbCols, hdr.tileColsLog2, st.miCols);
+
+						NkVp8BoolDecoder bd(p, sz);
+						if (bd.GetFlag() != 0) { // bit marqueur (vpx_reader_init)
+							ok = false;
+							break;
+						}
+						for (int32 miRow = miRowStart; miRow < miRowEnd && ok; miRow += kMiBlockSize) {
+							// Nouvelle rangée de superblocs : contextes gauche à zéro.
+							for (int32 q = 0; q < 3; ++q)
+								for (int32 i = 0; i < 16; ++i)
+									st.leftEntCtx[q][i] = 0;
+							for (int32 i = 0; i < 8; ++i)
+								st.leftSegCtx[i] = 0;
+							for (int32 miCol = st.tileMiColStart; miCol < st.tileMiColEnd; miCol += kMiBlockSize)
+								DecodePartition(bd, st, miRow, miCol, kBlock64x64, 4);
+						}
+						// Consommation EXACTE : pré-chargement de 2 octets toléré.
+						if (bd.overreadBytes > 2 || bd.pos < sz) {
+							ok = false;
+						}
+						if (bd.overreadBytes > stats.maxOverread)
+							stats.maxOverread = bd.overreadBytes;
+						++stats.tiles;
+						p += sz;
+						remaining -= sz;
+					}
+				}
+
+				// BRIQUE 5 : loop filter sur la trame reconstruite (grille mi encore vivante).
+				if (ok && img != nullptr && applyLoopFilter)
+					LoopFilterFrame(st);
+
+				if (ok && outSegMap != nullptr) {
+					outSegMap->Resize((usize)st.miRows * (usize)st.miCols);
+					for (int32 i = 0; i < st.miRows * st.miCols; ++i)
+						(*outSegMap)[i] = st.currentSegMap[i];
+				}
+
 				memory::NkFree(st.mi);
 				memory::NkFree(st.aboveSegCtx);
 				memory::NkFree(st.currentSegMap);
-				for (int32 p = 0; p < 3; ++p)
-					memory::NkFree(st.aboveEntCtx[p]);
-				return false;
-			}
-			for (int32 i = 0; i < st.miRows * st.miCols; ++i) {
-				st.mi[i] = MiCell{};
-				st.currentSegMap[i] = 0;
-			}
-			for (int32 i = 0; i < miAligned; ++i)
-				st.aboveSegCtx[i] = 0;
-			for (int32 p = 0; p < 3; ++p)
-				for (int32 i = 0; i < miAligned * 2; ++i)
-					st.aboveEntCtx[p][i] = 0;
-			st.stats = &stats;
-			st.counts = counts;
-			st.lastSegMap = lastSegMap;
-
-			const int32 tileCols = 1 << hdr.tileColsLog2;
-			const int32 tileRows = 1 << hdr.tileRowsLog2;
-			const int32 sbRows = (st.miRows + 7) >> 3;
-
-			// get_tile_offset : min(((idx * sbDim) >> log2) << 3, miDim).
-			auto TileOffset = [](int32 idx, int32 sbDim, int32 log2, int32 miDim) -> int32 {
-				const int32 off = ((idx * sbDim) >> log2) << 3;
-				return off < miDim ? off : miDim;
-			};
-
-			bool ok = true;
-			const uint8 *p = tileData;
-			usize remaining = tileSize;
-			for (int32 tr = 0; tr < tileRows && ok; ++tr) {
-				const int32 miRowStart = TileOffset(tr, sbRows, hdr.tileRowsLog2, st.miRows);
-				const int32 miRowEnd = TileOffset(tr + 1, sbRows, hdr.tileRowsLog2, st.miRows);
-				for (int32 tc = 0; tc < tileCols && ok; ++tc) {
-					const bool last = (tr == tileRows - 1) && (tc == tileCols - 1);
-					usize sz = remaining;
-					if (!last) {
-						if (remaining < 4) {
-							ok = false;
-							break;
-						}
-						sz = ((usize)p[0] << 24) | ((usize)p[1] << 16) | ((usize)p[2] << 8) | (usize)p[3];
-						p += 4;
-						remaining -= 4;
-						if (sz > remaining) {
-							ok = false;
-							break;
-						}
-					}
-					st.tileMiColStart = TileOffset(tc, st.sbCols, hdr.tileColsLog2, st.miCols);
-					st.tileMiColEnd = TileOffset(tc + 1, st.sbCols, hdr.tileColsLog2, st.miCols);
-
-					NkVp8BoolDecoder bd(p, sz);
-					if (bd.GetFlag() != 0) { // bit marqueur (vpx_reader_init)
-						ok = false;
-						break;
-					}
-					for (int32 miRow = miRowStart; miRow < miRowEnd && ok; miRow += kMiBlockSize) {
-						// Nouvelle rangée de superblocs : contextes gauche à zéro.
-						for (int32 q = 0; q < 3; ++q)
-							for (int32 i = 0; i < 16; ++i)
-								st.leftEntCtx[q][i] = 0;
-						for (int32 i = 0; i < 8; ++i)
-							st.leftSegCtx[i] = 0;
-						for (int32 miCol = st.tileMiColStart; miCol < st.tileMiColEnd;
-							 miCol += kMiBlockSize)
-							DecodePartition(bd, st, miRow, miCol, kBlock64x64, 4);
-					}
-					// Consommation EXACTE : pré-chargement de 2 octets toléré.
-					if (bd.overreadBytes > 2 || bd.pos < sz) {
-						ok = false;
-					}
-					if (bd.overreadBytes > stats.maxOverread)
-						stats.maxOverread = bd.overreadBytes;
-					++stats.tiles;
-					p += sz;
-					remaining -= sz;
-				}
-			}
-
-			// BRIQUE 5 : loop filter sur la trame reconstruite (grille mi encore vivante).
-			if (ok && img != nullptr && applyLoopFilter)
-				LoopFilterFrame(st);
-
-			if (ok && outSegMap != nullptr) {
-				outSegMap->Resize((usize)st.miRows * (usize)st.miCols);
-				for (int32 i = 0; i < st.miRows * st.miCols; ++i)
-					(*outSegMap)[i] = st.currentSegMap[i];
-			}
-
-			memory::NkFree(st.mi);
-			memory::NkFree(st.aboveSegCtx);
-			memory::NkFree(st.currentSegMap);
-			for (int32 q = 0; q < 3; ++q)
-				memory::NkFree(st.aboveEntCtx[q]);
-			return ok;
+				for (int32 q = 0; q < 3; ++q)
+					memory::NkFree(st.aboveEntCtx[q]);
+				return ok;
 			}
 
 			// Regroupe l'état inter préparé par DecodeInterFrame (refs + probas dérivées)
@@ -3566,8 +3596,7 @@ namespace nkentseu {
 										   const InterFrameCtx &ictx, NkVp9Decoder::NkTileParseStats &stats,
 										   NkVp9Image *img, bool applyLoopFilter = true,
 										   NkVp9FrameCounts *counts = nullptr,
-										   NkVector<NkVp9MvRef> *outMvGrid = nullptr,
-										   const uint8 *lastSegMap = nullptr,
+										   NkVector<NkVp9MvRef> *outMvGrid = nullptr, const uint8 *lastSegMap = nullptr,
 										   NkVector<uint8> *outSegMap = nullptr) {
 				stats = NkVp9Decoder::NkTileParseStats{};
 				if (tileData == nullptr || tileSize == 0 || hdr.width <= 0 || hdr.height <= 0)
@@ -3625,7 +3654,10 @@ namespace nkentseu {
 							q = hdr.segAbsDelta ? data : hdr.baseQIdx + data;
 							q = q < 0 ? 0 : (q > 255 ? 255 : q);
 						}
-						auto ClampQ = [](int32 v) { return v < 0 ? 0 : (v > 255 ? 255 : v); };
+						auto ClampQ = [](int32 v) {
+							// Borne entre 0 et 255.
+							return v < 0 ? 0 : (v > 255 ? 255 : v);
+						};
 						st.yDequant[s][0] = kVp9DcQLookup[ClampQ(q + hdr.deltaQYDc)];
 						st.yDequant[s][1] = kVp9AcQLookup[q];
 						st.uvDequant[s][0] = kVp9DcQLookup[ClampQ(q + hdr.deltaQUvDc)];
@@ -3759,16 +3791,14 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		bool NkVp9Decoder::ParseKeyFrameContent(const uint8 *tileData, usize tileSize,
-												const NkVp9FrameHeader &hdr, const NkVp9FrameContext &fc,
-												const NkVp9CompressedHeader &chdr,
+		bool NkVp9Decoder::ParseKeyFrameContent(const uint8 *tileData, usize tileSize, const NkVp9FrameHeader &hdr,
+												const NkVp9FrameContext &fc, const NkVp9CompressedHeader &chdr,
 												NkTileParseStats &stats) {
 			return ParseOrDecodeKeyContent(tileData, tileSize, hdr, fc, chdr, stats, nullptr);
 		}
 
-		bool NkVp9Decoder::DecodeKeyFrame(const uint8 *frame, usize size, NkVp9Image &out,
-										  NkVp9EntropyState &entropy, NkTileParseStats *statsOut,
-										  bool applyLoopFilter) {
+		bool NkVp9Decoder::DecodeKeyFrame(const uint8 *frame, usize size, NkVp9Image &out, NkVp9EntropyState &entropy,
+										  NkTileParseStats *statsOut, bool applyLoopFilter) {
 			NkVp9FrameHeader hdr;
 			if (!ParseUncompressedHeader(frame, size, hdr))
 				return false;
@@ -3786,8 +3816,7 @@ namespace nkentseu {
 			NkVp9FrameContext fc = entropy.frameContexts[hdr.frameContextIdx];
 
 			NkVp9CompressedHeader chdr;
-			if (!ParseCompressedHeader(frame + hdr.uncompressedBytes, (usize)hdr.headerSizeBytes, hdr,
-									   fc, chdr))
+			if (!ParseCompressedHeader(frame + hdr.uncompressedBytes, (usize)hdr.headerSizeBytes, hdr, fc, chdr))
 				return false;
 
 			// Carte de segmentation persistée : n'est valide que si elle correspond aux
@@ -3801,9 +3830,8 @@ namespace nkentseu {
 
 			NkVp9FrameCounts counts;
 			NkTileParseStats stats;
-			const bool ok = ParseOrDecodeKeyContent(frame + hdrBytes, size - hdrBytes, hdr, fc, chdr,
-													stats, &out, applyLoopFilter, &counts, lastSegMap,
-													&outSegMap);
+			const bool ok = ParseOrDecodeKeyContent(frame + hdrBytes, size - hdrBytes, hdr, fc, chdr, stats, &out,
+													applyLoopFilter, &counts, lastSegMap, &outSegMap);
 			if (ok && hdr.segEnabled)
 				entropy.lastFrameSegMap = outSegMap;
 
@@ -3840,8 +3868,7 @@ namespace nkentseu {
 			out.uOrigin = out.uBuf.Data() + B * out.uvStride + B;
 			out.vOrigin = out.vBuf.Data() + B * out.uvStride + B;
 
-			auto Extend = [B](const uint8 *src, int32 srcStride, int32 w, int32 h, uint8 *origin,
-							  int32 dstStride) {
+			auto Extend = [B](const uint8 *src, int32 srcStride, int32 w, int32 h, uint8 *origin, int32 dstStride) {
 				for (int32 y = 0; y < h; ++y)
 					for (int32 x = 0; x < w; ++x)
 						origin[y * dstStride + x] = src[y * srcStride + x];
@@ -3871,9 +3898,8 @@ namespace nkentseu {
 		}
 
 		bool NkVp9Decoder::DecodeInterFrame(const uint8 *frame, usize size, const NkVp9Image *refImages[3],
-											NkVp9Image &out, NkVp9EntropyState &entropy,
-											NkTileParseStats *statsOut, bool applyLoopFilter,
-											bool usePrevFrameMvs, const NkVp9MvRef *prevMvs,
+											NkVp9Image &out, NkVp9EntropyState &entropy, NkTileParseStats *statsOut,
+											bool applyLoopFilter, bool usePrevFrameMvs, const NkVp9MvRef *prevMvs,
 											NkVector<NkVp9MvRef> *outMvGrid) {
 			// Dimensions héritées d'une réf (frame_size_with_refs) : on suppose que les 3
 			// références partagent la même résolution (cas courant — un flux qui change
@@ -3907,8 +3933,7 @@ namespace nkentseu {
 			NkVp9RefBuffer bufs[3];
 			InterFrameCtx ictx;
 			for (int32 i = 0; i < 3; ++i) {
-				if (refImages[i] == nullptr || refImages[i]->width != hdr.width ||
-					refImages[i]->height != hdr.height)
+				if (refImages[i] == nullptr || refImages[i]->width != hdr.width || refImages[i]->height != hdr.height)
 					return false; // référence manquante ou de taille différente (non géré)
 				NkVp9RefBuffer::Build(*refImages[i], bufs[i]);
 				ictx.refPlanes[i][0] = bufs[i].yOrigin;
@@ -3946,9 +3971,9 @@ namespace nkentseu {
 
 			NkVp9FrameCounts counts;
 			NkTileParseStats stats;
-			const bool ok = ParseOrDecodeInterContent(frame + hdrBytes, size - hdrBytes, hdr, fc, chdr, ictx,
-													  stats, &out, applyLoopFilter, &counts, outMvGrid,
-													  lastSegMap, &outSegMap);
+			const bool ok =
+				ParseOrDecodeInterContent(frame + hdrBytes, size - hdrBytes, hdr, fc, chdr, ictx, stats, &out,
+										  applyLoopFilter, &counts, outMvGrid, lastSegMap, &outSegMap);
 			if (ok && hdr.segEnabled)
 				entropy.lastFrameSegMap = outSegMap;
 
@@ -3985,8 +4010,7 @@ namespace nkentseu {
 				NkVp9Superframe sf;
 				if (!NkVp9Decoder::ParseSuperframe(buf, sizeof(buf), sf))
 					return false;
-				if (sf.count != 2 || sf.offsets[0] != 0 || sf.sizes[0] != 3 || sf.offsets[1] != 3 ||
-					sf.sizes[1] != 4)
+				if (sf.count != 2 || sf.offsets[0] != 0 || sf.sizes[0] != 3 || sf.offsets[1] != 3 || sf.sizes[1] != 4)
 					return false;
 			}
 			// 2) Charge sans index : 1 trame.
@@ -4020,25 +4044,25 @@ namespace nkentseu {
 				Put(0, 1); // error_resilient
 				Put(0x49, 8);
 				Put(0x83, 8);
-				Put(0x42, 8);	  // sync
-				Put(1, 3);		  // color_space = BT601
-				Put(0, 1);		  // color_range
-				Put(63, 16);	  // width-1
-				Put(47, 16);	  // height-1
-				Put(0, 1);		  // render_size flag
-				Put(1, 1);		  // refresh_frame_context
-				Put(0, 1);		  // frame_parallel
-				Put(0, 2);		  // frame_context_idx
-				Put(0, 6);		  // lf level
-				Put(0, 3);		  // lf sharpness
-				Put(0, 1);		  // lf delta enabled
-				Put(0, 8);		  // base_q_idx
-				Put(0, 1);		  // delta_q_y_dc flag
-				Put(0, 1);		  // delta_q_uv_dc flag
-				Put(0, 1);		  // delta_q_uv_ac flag
-				Put(0, 1);		  // seg enabled
-				Put(0, 1);		  // tile rows (cols : min==max==0 → 0 bit)
-				Put(123, 16);	  // header_size
+				Put(0x42, 8); // sync
+				Put(1, 3);	  // color_space = BT601
+				Put(0, 1);	  // color_range
+				Put(63, 16);  // width-1
+				Put(47, 16);  // height-1
+				Put(0, 1);	  // render_size flag
+				Put(1, 1);	  // refresh_frame_context
+				Put(0, 1);	  // frame_parallel
+				Put(0, 2);	  // frame_context_idx
+				Put(0, 6);	  // lf level
+				Put(0, 3);	  // lf sharpness
+				Put(0, 1);	  // lf delta enabled
+				Put(0, 8);	  // base_q_idx
+				Put(0, 1);	  // delta_q_y_dc flag
+				Put(0, 1);	  // delta_q_uv_dc flag
+				Put(0, 1);	  // delta_q_uv_ac flag
+				Put(0, 1);	  // seg enabled
+				Put(0, 1);	  // tile rows (cols : min==max==0 → 0 bit)
+				Put(123, 16); // header_size
 				NkVp9FrameHeader h;
 				if (!NkVp9Decoder::ParseUncompressedHeader(bits, sizeof(bits), h))
 					return false;

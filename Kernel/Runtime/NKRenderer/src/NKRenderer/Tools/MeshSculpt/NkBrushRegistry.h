@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKBRUSHREGISTRY_H__
+#define __NKENTSEU_NKRENDERER_NKBRUSHREGISTRY_H__
 /**
  * @file NkBrushRegistry.h
  * @brief Le registre des brosses : ce que l'interface énumère, et la seule porte par laquelle une brosse existe.
@@ -7,7 +13,7 @@
  */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkBrushRegistry.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @Brief   Le registre des brosses : ce que l'interface ENUMERE, et l'unique
 //          porte par laquelle une brosse existe.
 //
@@ -127,3 +133,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKBRUSHREGISTRY_H__

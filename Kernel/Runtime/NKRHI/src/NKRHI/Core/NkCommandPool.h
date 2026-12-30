@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKCOMMANDPOOL_H__
+#define __NKENTSEU_NKRHI_NKCOMMANDPOOL_H__
 /**
  * @file NkCommandPool.h
  * @brief Réserve de tampons de commandes réutilisés d'une image à l'autre, sans new ni delete.
@@ -41,7 +46,8 @@ namespace nkentseu {
 			// ── Construction ──────────────────────────────────────────────────────────
 			NkCommandPool() = default;
 
-			explicit NkCommandPool(NkIDevice *device, NkCommandBufferType type = NkCommandBufferType::NK_CommandBufferType_Graphics)
+			explicit NkCommandPool(NkIDevice *device,
+								   NkCommandBufferType type = NkCommandBufferType::NK_CommandBufferType_Graphics)
 				: mDevice(device), mType(type) {
 			}
 
@@ -66,7 +72,8 @@ namespace nkentseu {
 			 * @param device Périphérique qui crée les tampons.
 			 * @param type   Sorte des tampons créés.
 			 */
-			void Init(NkIDevice *device, NkCommandBufferType type = NkCommandBufferType::NK_CommandBufferType_Graphics) {
+			void Init(NkIDevice *device,
+					  NkCommandBufferType type = NkCommandBufferType::NK_CommandBufferType_Graphics) {
 				mDevice = device;
 				mType = type;
 			}
@@ -123,7 +130,8 @@ namespace nkentseu {
 			// ── Reset — détruire tous les CBs (à l'arrêt du device) ──────────────
 			/**
 			 * @fn Reset
-			 * @brief Détruit tous les tampons, libres et en vol (à l'arrêt du périphérique) ; appelé par le destructeur.
+			 * @brief Détruit tous les tampons, libres et en vol (à l'arrêt du périphérique) ; appelé par le
+			 * destructeur.
 			 */
 			void Reset() {
 				if (!mDevice)
@@ -174,3 +182,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKCOMMANDPOOL_H__

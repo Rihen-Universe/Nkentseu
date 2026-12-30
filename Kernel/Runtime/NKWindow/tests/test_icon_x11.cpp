@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_icon_x11.cpp
 //
@@ -50,6 +52,7 @@ namespace {
 	constexpr Atom kXNone = None;
 	constexpr Bool kXFaux = False;
 } // namespace
+
 #undef True
 #undef False
 #undef None
@@ -65,12 +68,15 @@ namespace {
 	uint8 ChannelR(uint32 x, uint32 y) {
 		return static_cast<uint8>((x * 37u + y * 11u + 3u) & 0xFFu);
 	}
+
 	uint8 ChannelG(uint32 x, uint32 y) {
 		return static_cast<uint8>((x * 5u + y * 59u + 17u) & 0xFFu);
 	}
+
 	uint8 ChannelB(uint32 x, uint32 y) {
 		return static_cast<uint8>((x * 101u + y * 7u + 200u) & 0xFFu);
 	}
+
 	uint8 ChannelA(uint32 x, uint32 y) {
 		return static_cast<uint8>(255u - ((x + y * 7u) & 0x7Fu));
 	}

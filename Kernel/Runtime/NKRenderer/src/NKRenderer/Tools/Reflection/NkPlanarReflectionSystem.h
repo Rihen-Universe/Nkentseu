@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPLANARREFLECTIONSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKPLANARREFLECTIONSYSTEM_H__
 /**
  * @file NkPlanarReflectionSystem.h
  * @brief Les reflets plans automatiques : l'application enregistre des plans, le renderer gère leurs cibles
@@ -49,7 +54,11 @@ namespace nkentseu {
 		//   NK_PlanarFaceMode_Back_Only  = face arriere visible (debug surtout), face avant = discard
 		//   BOTH       = les deux faces visibles, chacune avec son propre RT
 		//                (twoSided force auto -> active la 2eme passe miroir)
-		enum class NkPlanarFaceMode : uint8 { NK_PlanarFaceMode_Front_Only = 0, NK_PlanarFaceMode_Back_Only = 1, NK_PlanarFaceMode_Both = 2 };
+		enum class NkPlanarFaceMode : uint8 {
+			NK_PlanarFaceMode_Front_Only = 0,
+			NK_PlanarFaceMode_Back_Only = 1,
+			NK_PlanarFaceMode_Both = 2
+		};
 
 		struct NkPlanarReflectionDesc {
 				// Plane equation : N . (P - point) = 0. Normale orientee vers le
@@ -80,13 +89,14 @@ namespace nkentseu {
 				// automatiquement si faceMode == BOTH.
 				bool twoSided = false;
 
-				// (09/12/2026, hall-temps-reel-6) LA CIBLE PBR (le parquet, le plateau d'un comptoir) : le RT va au slot
-				// « emissive » de CHAQUE instance de pbrTargets (une matiere coupee en plusieurs seaux en a plusieurs), leur
-				// reflFloorFaceMode vaut 4, et pbr.frag le lit au point de l'ecran du fragment (NkRefletPlanLire), floute
-				// selon la rugosite, a la place du reflet des sondes. La passe miroir porte le plan avec chaque dessin
-				// (NkRender3D::FlushIntoRT, planPbr) : le plan peut etre quelconque, et plusieurs plans par image. Le RT est
-				// efface a (0,0,0,0) : alpha 0 = rien de reflechi (le ciel), le reflet d'avant y reste. Le RT doit avoir les
-				// PROPORTIONS de la vue (la lecture se fait en coordonnees d'ecran). twoSided et faceMode ne s'y appliquent pas.
+				// (09/12/2026) LA CIBLE PBR (le parquet, le plateau d'un comptoir) : le RT va au
+				// slot « emissive » de CHAQUE instance de pbrTargets (une matiere coupee en plusieurs seaux en a
+				// plusieurs), leur reflFloorFaceMode vaut 4, et pbr.frag le lit au point de l'ecran du fragment
+				// (NkRefletPlanLire), floute selon la rugosite, a la place du reflet des sondes. La passe miroir porte
+				// le plan avec chaque dessin (NkRender3D::FlushIntoRT, planPbr) : le plan peut etre quelconque, et
+				// plusieurs plans par image. Le RT est efface a (0,0,0,0) : alpha 0 = rien de reflechi (le ciel), le
+				// reflet d'avant y reste. Le RT doit avoir les PROPORTIONS de la vue (la lecture se fait en coordonnees
+				// d'ecran). twoSided et faceMode ne s'y appliquent pas.
 				bool pbr = false;
 				NkVector<NkMatInstHandle> pbrTargets;
 		};
@@ -143,3 +153,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKPLANARREFLECTIONSYSTEM_H__

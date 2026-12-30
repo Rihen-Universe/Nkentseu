@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKFLUIDVOLUMESTORE_H__
+#define __NKENTSEU_NKRENDERER_NKFLUIDVOLUMESTORE_H__
 /**
  * @file NkFluidVolumeStore.h
  * @brief Le registre des volumes de fluide, sur le processeur seul : une poignée stable par volume, le suivi
@@ -6,7 +9,9 @@
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkFluidVolumeStore.h — BRANCHER la grille (2026-09-06).
 //
@@ -116,13 +121,15 @@ namespace nkentseu {
 				uint32 Count() const {
 					return (uint32)mVolumes.Size();
 				}
+
 				// Parcourir le registre par INDICE (le rendu et le ramassage des
 				// orphelins en ont besoin). L'indice n'est PAS stable : il change des
 				// qu'un volume est detruit. Seule la poignee identifie un volume.
 				NkFluidVolumeId IdAt(uint32 i) const {
 					return (i < (uint32)mVolumes.Size() && mVolumes[i] != nullptr) ? mVolumes[i]->id
-																				  : NkFluidVolumeId{};
+																				   : NkFluidVolumeId{};
 				}
+
 				// Combien de volumes ont RÉELLEMENT avancé au dernier StepAll. C'est le
 				// chiffre qui dit « la grille est branchée sur quelque chose » : il reste
 				// à zéro si personne n'appelle StepAll, si tout est éteint, ou si une
@@ -131,9 +138,11 @@ namespace nkentseu {
 				uint32 SteppedLastFrame() const {
 					return mSteppedLastFrame;
 				}
+
 				uint64 StepsTotal() const {
 					return mStepsTotal;
 				}
+
 				float32 LastStepMs() const {
 					return mLastStepMs;
 				}
@@ -159,3 +168,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKFLUIDVOLUMESTORE_H__

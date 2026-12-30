@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKAIRENDERINGTARGET_H__
+#define __NKENTSEU_NKRENDERER_NKAIRENDERINGTARGET_H__
 /**
  * @file NkAIRenderingTarget.h
  * @brief La cible de rendu des traitements par IA (agrandissement, segmentation, débruitage neuronal...).
@@ -46,13 +51,13 @@ namespace nkentseu {
 		// =========================================================================
 		enum class NkAIChannel : uint32 {
 			NK_AIChannel_None = 0,
-			NK_AIChannel_Color = 1 << 0,		// RGBA rendu
-			NK_AIChannel_Depth = 1 << 1,		// profondeur linéarisée
-			NK_AIChannel_Normal = 1 << 2,		// normales world-space
-			NK_AIChannel_Albedo = 1 << 3,		// albedo G-buffer
-			NK_AIChannel_Motion = 1 << 4,		// motion vectors
+			NK_AIChannel_Color = 1 << 0,	   // RGBA rendu
+			NK_AIChannel_Depth = 1 << 1,	   // profondeur linéarisée
+			NK_AIChannel_Normal = 1 << 2,	   // normales world-space
+			NK_AIChannel_Albedo = 1 << 3,	   // albedo G-buffer
+			NK_AIChannel_Motion = 1 << 4,	   // motion vectors
 			NK_AIChannel_Instance_ID = 1 << 5, // ID instance (segmentation)
-			NK_AIChannel_Custom = 1 << 6,		// texture user-définie
+			NK_AIChannel_Custom = 1 << 6,	   // texture user-définie
 		};
 
 		inline NkAIChannel operator|(NkAIChannel a, NkAIChannel b) {
@@ -68,8 +73,8 @@ namespace nkentseu {
 		// =========================================================================
 		enum class NkAIDataFormat : uint8 {
 			NK_AIDataFormat_Uint8 = 0, // [0,255] normalisé — inference légère
-			NK_AIDataFormat_FP16 = 1,	 // float16 — inférence GPU (ONNX, TensorRT)
-			NK_AIDataFormat_FP32 = 2,	 // float32 — précision maximale / OIDN
+			NK_AIDataFormat_FP16 = 1,  // float16 — inférence GPU (ONNX, TensorRT)
+			NK_AIDataFormat_FP32 = 2,  // float32 — précision maximale / OIDN
 		};
 
 		// =========================================================================
@@ -212,3 +217,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKAIRENDERINGTARGET_H__

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkArImu.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -29,8 +30,9 @@
 //     est un cadeau : elle donne gratuitement la normale du sol, dont la
 //     détection de plans aura besoin.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -45,23 +47,24 @@ namespace nkentseu {
 
 		/**
 		 * @struct NkArImuSample
-		 * @brief Ce que rend la centrale inertielle à chaque lecture : l'incrément de rotation et la direction de la pesanteur, dans le repère de l'appareil.
+		 * @brief Ce que rend la centrale inertielle à chaque lecture : l'incrément de rotation et la direction de la
+		 * pesanteur, dans le repère de l'appareil.
 		 * @ingroup NKXR
 		 */
 		struct NkArImuSample {
-			bool valid = false;
+				bool valid = false;
 
-			/// Rotation accumulée depuis la dernière lecture, dans le repère de
-			/// l'appareil. C'est un INCRÉMENT : l'appelant le compose, il ne le
-			/// remplace pas.
-			NkQuatf deltaRotation{};
+				/// Rotation accumulée depuis la dernière lecture, dans le repère de
+				/// l'appareil. C'est un INCRÉMENT : l'appelant le compose, il ne le
+				/// remplace pas.
+				NkQuatf deltaRotation{};
 
-			/// Direction de la pesanteur dans le repère de l'appareil, normalisée.
-			/// Utile telle quelle : elle dit où est le bas, donc l'inclinaison
-			/// réelle de l'appareil, sans aucune image.
-			NkVec3f gravity{ 0.f, -1.f, 0.f };
-			bool hasGravity = false;
-			uint32 samples = 0; ///< Mesures consommées depuis le dernier appel.
+				/// Direction de la pesanteur dans le repère de l'appareil, normalisée.
+				/// Utile telle quelle : elle dit où est le bas, donc l'inclinaison
+				/// réelle de l'appareil, sans aucune image.
+				NkVec3f gravity{0.f, -1.f, 0.f};
+				bool hasGravity = false;
+				uint32 samples = 0; ///< Mesures consommées depuis le dernier appel.
 		};
 
 		// ── La centrale inertielle ───────────────────────────────────────────
@@ -70,8 +73,9 @@ namespace nkentseu {
 		// partout sans se garder elle-même.
 		/**
 		 * @class NkArImu
-		 * @brief La centrale inertielle : la rotation de l'appareil mesurée par ses capteurs (gyroscope, accéléromètre), pas par l'image.
-		 *   Sur Android seulement (ASensorManager) ; ailleurs elle rend « pas disponible ». Ne donne PAS la translation.
+		 * @brief La centrale inertielle : la rotation de l'appareil mesurée par ses capteurs (gyroscope,
+		 * accéléromètre), pas par l'image. Sur Android seulement (ASensorManager) ; ailleurs elle rend « pas disponible
+		 * ». Ne donne PAS la translation.
 		 * @note Le détail : Docs/reference/fr/NKXR/NkArImu.md
 		 * @ingroup NKXR
 		 */
@@ -80,7 +84,8 @@ namespace nkentseu {
 				/**
 				 * @fn Initialize
 				 * @brief Ouvre les capteurs (gyroscope, accéléromètre) et leur file d'événements sur le fil appelant.
-				 * @return false hors d'Android, ou si l'appareil n'a ni gyroscope ni accéléromètre, ou si la file est refusée (journalisé).
+				 * @return false hors d'Android, ou si l'appareil n'a ni gyroscope ni accéléromètre, ou si la file est
+				 * refusée (journalisé).
 				 */
 				bool Initialize();
 
@@ -105,7 +110,8 @@ namespace nkentseu {
 				 * la rotation cumulée sur cet intervalle. À appeler une fois par
 				 * image : les mesures arrivent beaucoup plus vite que les images,
 				 * et les cumuler ici évite d'en perdre.
-				 * @return Les mesures cumulées ; valid = false si la centrale n'est pas disponible ou si aucune mesure n'est arrivée.
+				 * @return Les mesures cumulées ; valid = false si la centrale n'est pas disponible ou si aucune mesure
+				 * n'est arrivée.
 				 */
 				NkArImuSample Poll();
 

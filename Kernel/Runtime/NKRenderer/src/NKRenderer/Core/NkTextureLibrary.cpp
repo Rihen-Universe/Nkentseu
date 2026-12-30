@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkTextureLibrary.cpp  — NKRenderer v5.0
 // =============================================================================
@@ -53,7 +55,8 @@ namespace nkentseu {
 				sd.addressU = sd.addressV = sd.addressW = NkAddressMode::NK_AddressMode_Repeat;
 				NkSamplerHandle s = mDevice->CreateSampler(sd);
 				if (!s.IsValid()) {
-					NkRSetLastError(NkRResult::NK_RResult_Err_Out_Of_Memory, "NkTextureLibrary fallback sampler failed");
+					NkRSetLastError(NkRResult::NK_RResult_Err_Out_Of_Memory,
+									"NkTextureLibrary fallback sampler failed");
 					return NkRResult::NK_RResult_Err_Out_Of_Memory;
 				}
 
@@ -102,8 +105,8 @@ namespace nkentseu {
 		}
 
 		NkTexHandle NkTextureLibrary::WrapRHI(NkTextureHandle rhi, NkSamplerHandle sampler, uint32 w, uint32 h,
-											  uint32 mips, const NkString &dbgName, bool ownsSampler,
-											  bool ownsTexture, NkGPUFormat dbgFormat) {
+											  uint32 mips, const NkString &dbgName, bool ownsSampler, bool ownsTexture,
+											  NkGPUFormat dbgFormat) {
 			if (!rhi.IsValid())
 				return NkTexHandle::Null();
 			NkTexHandle out = AllocHandle();
@@ -118,7 +121,7 @@ namespace nkentseu {
 			e.ownsTexture = ownsTexture;
 			e.ownsSampler = ownsSampler;
 			e.bytes = (dbgFormat == NkGPUFormat::NK_GPUFormat_Undefined) ? EstimateBytes(w, h, mips, 4)
-															   : StringBytes(dbgFormat, w, h, mips);
+																		 : StringBytes(dbgFormat, w, h, mips);
 			mTotalBytes += e.bytes;
 			mTextures.Insert(out.id, e);
 			return out;
@@ -587,8 +590,9 @@ namespace nkentseu {
 				}
 				ignoreSrgb = (m != nullptr && m[k] == '\0' && wanted[k] == '\0') ? 1 : 0;
 			}
-			d.format = (desc.srgb && desc.format == NkGPUFormat::NK_GPUFormat_RGBA8_Unorm && ignoreSrgb == 0) ? NkGPUFormat::NK_GPUFormat_RGBA8_SRGB
-																										: desc.format;
+			d.format = (desc.srgb && desc.format == NkGPUFormat::NK_GPUFormat_RGBA8_Unorm && ignoreSrgb == 0)
+						   ? NkGPUFormat::NK_GPUFormat_RGBA8_SRGB
+						   : desc.format;
 			d.width = desc.width;
 			d.height = desc.height;
 			d.depth = desc.depth;
@@ -616,14 +620,14 @@ namespace nkentseu {
 		// =====================================================================
 		// Cuisson d'un manque de cache
 		// =====================================================================
-		void NkTextureLibrary::BakeIntoCache(const NkString &source, const NkString &bakedPath,
-												const NkImageData &img, const NkTexOvenSettings &settings) {
+		void NkTextureLibrary::BakeIntoCache(const NkString &source, const NkString &bakedPath, const NkImageData &img,
+											 const NkTexOvenSettings &settings) {
 			// `LoadWithNKImage` rend TOUJOURS du RGBA dense : RGBA8 en LDR, RGBA128F
 			// en HDR. Le four n'a donc pas a redecouvrir le format.
-			const nk_uint8 *pixels =
-				img.isHDR ? reinterpret_cast<const nk_uint8 *>(img.hdrPixels) : static_cast<const nk_uint8 *>(img.pixels);
-			const NkImagePixelFormat fmt =
-				img.isHDR ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F : NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
+			const nk_uint8 *pixels = img.isHDR ? reinterpret_cast<const nk_uint8 *>(img.hdrPixels)
+											   : static_cast<const nk_uint8 *>(img.pixels);
+			const NkImagePixelFormat fmt = img.isHDR ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F
+													 : NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
 			if (!pixels || img.width == 0 || img.height == 0) {
 				NkTextureCache::CountRefusal();
 				return;
@@ -657,8 +661,7 @@ namespace nkentseu {
 				// UNE LIGNE PAR CUISSON : c'est ce qui manquait. Sans elle, la
 				// premiere course est lente et personne ne sait pourquoi.
 				logger.Info("[NkTextureCache] cuit : {0} -> {1} ({2}, {3} Mo)\n", source.CStr(),
-							NkTextureOven::LastDecision().CStr(), bakedPath.CStr(),
-							double(payload.Size()) / 1048576.0);
+							NkTextureOven::LastDecision().CStr(), bakedPath.CStr(), double(payload.Size()) / 1048576.0);
 			} else {
 				NkTextureCache::CountRefusal();
 			}
@@ -740,8 +743,7 @@ namespace nkentseu {
 				const NkTexLevelView &n = view.levels[i];
 				const uint32 mip = uint32(i % nk_size(mips));
 				const uint32 layer = uint32(i / nk_size(mips));
-				if (!mDevice->WriteTextureRegion(rhi, n.data, 0, 0, 0, n.width, n.height, 1, mip, layer,
-												 n.rowPitch)) {
+				if (!mDevice->WriteTextureRegion(rhi, n.data, 0, 0, 0, n.width, n.height, 1, mip, layer, n.rowPitch)) {
 					logger.Error("[NkTextureLibrary] actif cuit : televersement du niveau {0} refuse\n", mip);
 					mDevice->DestroyTexture(rhi);
 					return NkTexHandle::Null();

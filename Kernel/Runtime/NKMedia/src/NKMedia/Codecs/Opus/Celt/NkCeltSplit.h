@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -13,6 +16,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKCELTSPLIT_H__
+#define __NKENTSEU_NKMEDIA_NKCELTSPLIT_H__
 
 #include "NKCore/NkTypes.h"
 
@@ -59,7 +65,7 @@ namespace nkentseu {
 				 * @param x L'angle, de 0 à 16384 pour un quart de tour.
 				 * @return Le cosinus en Q15, décroissant sur (0, 16384].
 				 */
-				static int32 BitexactCos(int32 x);				  // cos approx Q15
+				static int32 BitexactCos(int32 x); // cos approx Q15
 				/**
 				 * @fn BitexactLog2Tan
 				 * @brief log2(isin / icos) en virgule fixe, exact au bit (bitexact_log2tan).
@@ -74,7 +80,7 @@ namespace nkentseu {
 				 * @param val La valeur.
 				 * @return La partie entière de √val ; 0 pour 0.
 				 */
-				static uint32 Isqrt32(uint32 val);				  // racine entière
+				static uint32 Isqrt32(uint32 val); // racine entière
 
 				/**
 				 * @fn SelfTest
@@ -87,3 +93,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKCELTSPLIT_H__

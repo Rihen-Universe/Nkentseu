@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkArFlow.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -37,8 +38,9 @@
 // s'ajoute à la précédente. Il COMBLE le trou entre deux marqueurs ; il ne le
 // remplace pas.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -55,129 +57,130 @@ namespace nkentseu {
 		// ── Le mouvement estimé entre deux images ────────────────────────────
 		/**
 		 * @struct NkArFlowResult
-		 * @brief La rotation de la caméra estimée entre l'image de référence et l'image courante, avec ses mesures de qualité.
-		 *   Angles en radians ; valid = false : trop peu de points fiables, ne rien conclure.
+		 * @brief La rotation de la caméra estimée entre l'image de référence et l'image courante, avec ses mesures de
+		 * qualité. Angles en radians ; valid = false : trop peu de points fiables, ne rien conclure.
 		 * @ingroup NKXR
 		 */
 		struct NkArFlowResult {
-			bool valid = false;      ///< false = trop peu de points fiables : ne rien conclure.
-			float32 yawRad = 0.f;    ///< Rotation autour de +Y (haut) : tourner à gauche > 0.
-			float32 pitchRad = 0.f;  ///< Rotation autour de +X (droite) : lever les yeux > 0.
-			float32 rollRad = 0.f;   ///< Rotation autour de +Z (arrière) : pencher la tête.
-			uint32 inliers = 0;      ///< Points ayant voté pour ce mouvement.
-			uint32 candidates = 0;   ///< Points assez texturés pour être suivis.
-			uint32 ambiguous = 0;    ///< Points ÉCARTÉS faute d'un pic net (voir plus bas).
-			float32 residualPixels = 0.f; ///< Écart moyen restant : la qualité de l'ajustement.
+				bool valid = false;			  ///< false = trop peu de points fiables : ne rien conclure.
+				float32 yawRad = 0.f;		  ///< Rotation autour de +Y (haut) : tourner à gauche > 0.
+				float32 pitchRad = 0.f;		  ///< Rotation autour de +X (droite) : lever les yeux > 0.
+				float32 rollRad = 0.f;		  ///< Rotation autour de +Z (arrière) : pencher la tête.
+				uint32 inliers = 0;			  ///< Points ayant voté pour ce mouvement.
+				uint32 candidates = 0;		  ///< Points assez texturés pour être suivis.
+				uint32 ambiguous = 0;		  ///< Points ÉCARTÉS faute d'un pic net (voir plus bas).
+				float32 residualPixels = 0.f; ///< Écart moyen restant : la qualité de l'ajustement.
 
-			// Glissement médian observé, en pixels. Grand ET mal ajusté = la
-			// scène a probablement changé (objet qui passe, lumière) plutôt que
-			// la caméra : l'appelant peut refuser d'y croire.
-			float32 medianShiftPixels = 0.f;
+				// Glissement médian observé, en pixels. Grand ET mal ajusté = la
+				// scène a probablement changé (objet qui passe, lumière) plutôt que
+				// la caméra : l'appelant peut refuser d'y croire.
+				float32 medianShiftPixels = 0.f;
 		};
 
 		/**
 		 * @struct NkArFlowConfig
-		 * @brief Les réglages du suivi par l'image : grille de sélection, vignettes, rayon de recherche, seuils de relief et d'ambiguïté, image de référence.
-		 *   Distances en pixels ; les valeurs par défaut sont celles mesurées par tests/bench_ar_flow.cpp.
+		 * @brief Les réglages du suivi par l'image : grille de sélection, vignettes, rayon de recherche, seuils de
+		 * relief et d'ambiguïté, image de référence. Distances en pixels ; les valeurs par défaut sont celles mesurées
+		 * par tests/bench_ar_flow.cpp.
 		 * @ingroup NKXR
 		 */
 		struct NkArFlowConfig {
-			uint32 cellsX = 10;         ///< Grille de sélection : un point fort par case,
-			uint32 cellsY = 8;          ///< pour couvrir l'image au lieu de s'agglutiner.
-			uint32 patchRadius = 5;     ///< Demi-côté de la vignette comparée (11×11).
+				uint32 cellsX = 10;		///< Grille de sélection : un point fort par case,
+				uint32 cellsY = 8;		///< pour couvrir l'image au lieu de s'agglutiner.
+				uint32 patchRadius = 5; ///< Demi-côté de la vignette comparée (11×11).
 
-			// Déplacement maximal cherché, en pixels. Au-delà, un mouvement vif
-			// sort de la fenêtre et le suivi s'accrocherait à un mauvais minimum :
-			// il croirait que RIEN n'a bougé, ce qui est pire que d'avouer son
-			// ignorance.
-			//
-			// ⚠️ CE QUE 40 PX VALENT EN DEGRÉS DÉPEND DE LA FOCALE, et un nombre
-			// calculé doit porter la valeur dont il dérive — sinon il ment en
-			// silence le jour où sa source change :
-			//     f =  550 px (SUPPOSÉE)  ->  40 px = 4,2°  ->  125°/s à 30 img/s
-			//     f =  918,9 px (MESURÉE, calibration du 13/08, S22+)
-			//                             ->  40 px = 2,5°  ->   75°/s à 30 img/s
-			// Le commentaire précédent n'annonçait que le premier chiffre. Il
-			// était juste quand il a été écrit, et faux dès l'arrivée de la
-			// calibration : la donnée a été mise à jour, sa conséquence écrite
-			// ailleurs ne l'a pas été.
-			//
-			// 📏 MESURÉ (`tests/bench_ar_flow.cpp`, 2026-08-17, image réelle) :
-			// la coupure réelle arrive plus tôt que la fenêtre — suivi valide
-			// jusqu'à 32 px (1,99°), **aucun point retenu dès 48 px**. Bande
-			// utile constatée : 0,25° à 2,0° par image, soit ~60°/s à 30 img/s.
-			uint32 searchRadius = 40;
+				// Déplacement maximal cherché, en pixels. Au-delà, un mouvement vif
+				// sort de la fenêtre et le suivi s'accrocherait à un mauvais minimum :
+				// il croirait que RIEN n'a bougé, ce qui est pire que d'avouer son
+				// ignorance.
+				//
+				// ⚠️ CE QUE 40 PX VALENT EN DEGRÉS DÉPEND DE LA FOCALE, et un nombre
+				// calculé doit porter la valeur dont il dérive — sinon il ment en
+				// silence le jour où sa source change :
+				//     f =  550 px (SUPPOSÉE)  ->  40 px = 4,2°  ->  125°/s à 30 img/s
+				//     f =  918,9 px (MESURÉE, calibration du 13/08, S22+)
+				//                             ->  40 px = 2,5°  ->   75°/s à 30 img/s
+				// Le commentaire précédent n'annonçait que le premier chiffre. Il
+				// était juste quand il a été écrit, et faux dès l'arrivée de la
+				// calibration : la donnée a été mise à jour, sa conséquence écrite
+				// ailleurs ne l'a pas été.
+				//
+				// 📏 MESURÉ (`tests/bench_ar_flow.cpp`, 2026-08-17, image réelle) :
+				// la coupure réelle arrive plus tôt que la fenêtre — suivi valide
+				// jusqu'à 32 px (1,99°), **aucun point retenu dès 48 px**. Bande
+				// utile constatée : 0,25° à 2,0° par image, soit ~60°/s à 30 img/s.
+				uint32 searchRadius = 40;
 
-			// Pas du balayage grossier. Le pic reste trouvable car la vignette
-			// est plus large que le pas ; l'affinage rattrape le reste.
-			uint32 coarseStep = 3;
+				// Pas du balayage grossier. Le pic reste trouvable car la vignette
+				// est plus large que le pas ; l'affinage rattrape le reste.
+				uint32 coarseStep = 3;
 
-			// Relief minimal pour qu'une vignette soit suivie. Bas exprès : une
-			// pièce ordinaire (murs clairs, lumière plate) n'offre pas beaucoup
-			// mieux, et un seuil sévère laisserait le suivi sans aucun point.
-			uint32 minGradient = 700;
+				// Relief minimal pour qu'une vignette soit suivie. Bas exprès : une
+				// pièce ordinaire (murs clairs, lumière plate) n'offre pas beaucoup
+				// mieux, et un seuil sévère laisserait le suivi sans aucun point.
+				uint32 minGradient = 700;
 
-			// Nombre de points effectivement suivis : les MEILLEURS du lot, par
-			// relief décroissant. Un seuil absolu convient à une scène et affame
-			// la suivante ; un classement s'adapte tout seul.
-			uint32 maxPoints = 32;
+				// Nombre de points effectivement suivis : les MEILLEURS du lot, par
+				// relief décroissant. Un seuil absolu convient à une scène et affame
+				// la suivante ; un classement s'adapte tout seul.
+				uint32 maxPoints = 32;
 
-			// Un vote « rien n'a bougé » n'est accepté que d'une vignette dont le
-			// relief atteint la MÉDIANE des points retenus. Asymétrie voulue :
-			// un mur uni, un ciel, une zone surexposée ne contiennent plus que du
-			// bruit et les blocs de compression de la webcam — lesquels sont
-			// accrochés à la GRILLE DE PIXELS et non à la scène. Une vignette
-			// prise là se recolle parfaitement à sa PROPRE place, quoi qu'ait
-			// fait la caméra. Ces faux votes se concentrent tous au même endroit
-			// (zéro) et forment une majorité qui écrase les vrais ; les faux
-			// votes « ça a bougé », eux, sont dispersés et le rejet des intrus
-			// s'en charge. On se méfie donc de l'immobilité, pas du mouvement.
-			// Le seuil est RELATIF : la moitié des points le franchit toujours,
-			// la règle ne peut donc pas tout rejeter.
-			// En deçà, le vote compte comme « immobile ». Volontairement étroit :
-			// un panoramique lent vaut 1 à 2 pixels par image, et s'en méfier
-			// reviendrait à jeter la moitié des preuves du mouvement réel.
-			uint32 stillRadiusPixels = 1;
-			uint32 minInliers = 6;      ///< En dessous, on préfère ne rien dire.
+				// Un vote « rien n'a bougé » n'est accepté que d'une vignette dont le
+				// relief atteint la MÉDIANE des points retenus. Asymétrie voulue :
+				// un mur uni, un ciel, une zone surexposée ne contiennent plus que du
+				// bruit et les blocs de compression de la webcam — lesquels sont
+				// accrochés à la GRILLE DE PIXELS et non à la scène. Une vignette
+				// prise là se recolle parfaitement à sa PROPRE place, quoi qu'ait
+				// fait la caméra. Ces faux votes se concentrent tous au même endroit
+				// (zéro) et forment une majorité qui écrase les vrais ; les faux
+				// votes « ça a bougé », eux, sont dispersés et le rejet des intrus
+				// s'en charge. On se méfie donc de l'immobilité, pas du mouvement.
+				// Le seuil est RELATIF : la moitié des points le franchit toujours,
+				// la règle ne peut donc pas tout rejeter.
+				// En deçà, le vote compte comme « immobile ». Volontairement étroit :
+				// un panoramique lent vaut 1 à 2 pixels par image, et s'en méfier
+				// reviendrait à jeter la moitié des preuves du mouvement réel.
+				uint32 stillRadiusPixels = 1;
+				uint32 minInliers = 6; ///< En dessous, on préfère ne rien dire.
 
-			// En dessous de ce nombre de points retenus, le quota par région est
-			// LEVÉ : sur une scène pauvre, les rares points texturés sont
-			// naturellement groupés, et les jeter au nom de la répartition
-			// revient à ne rien mesurer du tout.
-			uint32 minPointsBeforeQuota = 16;
-			float32 inlierPixels = 4.f; ///< Tolérance autour du mouvement médian.
+				// En dessous de ce nombre de points retenus, le quota par région est
+				// LEVÉ : sur une scène pauvre, les rares points texturés sont
+				// naturellement groupés, et les jeter au nom de la répartition
+				// revient à ne rien mesurer du tout.
+				uint32 minPointsBeforeQuota = 16;
+				float32 inlierPixels = 4.f; ///< Tolérance autour du mouvement médian.
 
-			// Le meilleur accord doit être NETTEMENT meilleur que le meilleur
-			// accord concurrent situé ailleurs. Sans ce test, une vignette qui se
-			// recolle presque aussi bien à dix endroits vote quand même — et comme
-			// ces votes-là se concentrent sur « rien n'a bougé », ils forment une
-			// fausse majorité qui fait rejeter les vrais points en mouvement.
-			float32 ambiguityRatio = 0.88f;
+				// Le meilleur accord doit être NETTEMENT meilleur que le meilleur
+				// accord concurrent situé ailleurs. Sans ce test, une vignette qui se
+				// recolle presque aussi bien à dix endroits vote quand même — et comme
+				// ces votes-là se concentrent sur « rien n'a bougé », ils forment une
+				// fausse majorité qui fait rejeter les vrais points en mouvement.
+				float32 ambiguityRatio = 0.88f;
 
-			// ── Image de RÉFÉRENCE, et non image précédente ──────────────────
-			// Un panoramique lent déplace l'image d'un pixel ou deux par image.
-			// C'est le niveau du BRUIT d'une webcam en faible lumière : mesuré
-			// image après image, ce mouvement se noie, et la somme de ces
-			// mesures noyées reste nulle alors que la pièce défile. Constaté :
-			// 300 px parcourus, 0,1° cumulés.
-			// On compare donc à une image de référence CONSERVÉE, et l'on ne
-			// conclut qu'une fois le glissement franchement au-dessus du bruit.
-			// Le mouvement s'accumule alors dans l'IMAGE, où il est visible, au
-			// lieu de s'accumuler dans une somme de presque-riens.
-			float32 keyframeShiftPixels = 3.f;
+				// ── Image de RÉFÉRENCE, et non image précédente ──────────────────
+				// Un panoramique lent déplace l'image d'un pixel ou deux par image.
+				// C'est le niveau du BRUIT d'une webcam en faible lumière : mesuré
+				// image après image, ce mouvement se noie, et la somme de ces
+				// mesures noyées reste nulle alors que la pièce défile. Constaté :
+				// 300 px parcourus, 0,1° cumulés.
+				// On compare donc à une image de référence CONSERVÉE, et l'on ne
+				// conclut qu'une fois le glissement franchement au-dessus du bruit.
+				// Le mouvement s'accumule alors dans l'IMAGE, où il est visible, au
+				// lieu de s'accumuler dans une somme de presque-riens.
+				float32 keyframeShiftPixels = 3.f;
 
-			// Filet de sécurité : au-delà de cet âge on conclut quand même et
-			// l'on renouvelle la référence. Sans lui, une scène qui change
-			// d'aspect (exposition, ombre) garderait une référence périmée que
-			// plus rien ne peut apparier.
-			uint32 keyframeMaxAgeFrames = 45;
+				// Filet de sécurité : au-delà de cet âge on conclut quand même et
+				// l'on renouvelle la référence. Sans lui, une scène qui change
+				// d'aspect (exposition, ombre) garderait une référence périmée que
+				// plus rien ne peut apparier.
+				uint32 keyframeMaxAgeFrames = 45;
 
-			// « Ailleurs » = à plus de tant de pixels du pic. Une webcam donne une
-			// image molle : le creux d'accord est LARGE, et à quatre pixels du
-			// fond on est encore sur son flanc — le comparer au fond faisait
-			// passer tout bon appariement pour ambigu (mesuré : 16 sur 16
-			// rejetés). Le concurrent doit être franchement ailleurs.
-			uint32 peakRadius = 10;
+				// « Ailleurs » = à plus de tant de pixels du pic. Une webcam donne une
+				// image molle : le creux d'accord est LARGE, et à quatre pixels du
+				// fond on est encore sur son flanc — le comparer au fond faisait
+				// passer tout bon appariement pour ambigu (mesuré : 16 sur 16
+				// rejetés). Le concurrent doit être franchement ailleurs.
+				uint32 peakRadius = 10;
 		};
 
 		// ── L'estimateur ─────────────────────────────────────────────────────
@@ -188,8 +191,9 @@ namespace nkentseu {
 		// au moment précis où l'on a besoin de lui.
 		/**
 		 * @class NkArImageFlow
-		 * @brief L'estimateur de rotation par l'image, pour une caméra sans capteurs : il compare l'image courante à une image de référence conservée.
-		 *   Appeler Track à CHAQUE image, même quand un marqueur est visible, sinon le glissement sort du rayon de recherche.
+		 * @brief L'estimateur de rotation par l'image, pour une caméra sans capteurs : il compare l'image courante à
+		 * une image de référence conservée. Appeler Track à CHAQUE image, même quand un marqueur est visible, sinon le
+		 * glissement sort du rayon de recherche.
 		 * @note Le détail : Docs/reference/fr/NKXR/NkArImageFlow.md
 		 * @ingroup NKXR
 		 */
@@ -214,11 +218,14 @@ namespace nkentseu {
 				 * @fn Track
 				 * @brief Compare une image en niveaux de gris à la référence et en déduit la rotation de la caméra.
 				 *   La première image, ou une image de taille différente, devient la référence (résultat non valide).
-				 *   Tant que le glissement reste sous keyframeShiftPixels (et la référence plus jeune que keyframeMaxAgeFrames), la référence est gardée et le résultat est non valide ; sinon la rotation est rendue et l'image devient la nouvelle référence.
+				 *   Tant que le glissement reste sous keyframeShiftPixels (et la référence plus jeune que
+				 * keyframeMaxAgeFrames), la référence est gardée et le résultat est non valide ; sinon la rotation est
+				 * rendue et l'image devient la nouvelle référence.
 				 * @param gray L'image, un octet par pixel, width × height, lignes contiguës.
 				 * @param width La largeur, en pixels (32 au moins).
 				 * @param height La hauteur, en pixels (32 au moins).
-				 * @param intrinsics Les paramètres de la caméra (focale, centre optique), pour passer des pixels aux angles.
+				 * @param intrinsics Les paramètres de la caméra (focale, centre optique), pour passer des pixels aux
+				 * angles.
 				 * @return La rotation depuis la référence et ses mesures ; valid = false si rien ne peut être conclu.
 				 */
 				NkArFlowResult Track(const uint8 *gray, uint32 width, uint32 height,
@@ -235,10 +242,10 @@ namespace nkentseu {
 
 			private:
 				NkArFlowConfig mConfig{};
-				NkVector<uint8> mPrev;   ///< L'image de RÉFÉRENCE (pas la précédente).
+				NkVector<uint8> mPrev; ///< L'image de RÉFÉRENCE (pas la précédente).
 				uint32 mWidth = 0;
 				uint32 mHeight = 0;
-				uint32 mRefAge = 0;      ///< Images écoulées depuis la référence.
+				uint32 mRefAge = 0; ///< Images écoulées depuis la référence.
 				bool mHasPrev = false;
 		};
 

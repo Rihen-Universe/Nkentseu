@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKTAAVERSION_H__
+#define __NKENTSEU_NKRENDERER_NKTAAVERSION_H__
 /**
  * @file NkTAAVersion.h
  * @brief La version de l'anticrénelage temporel (TAA), lue en un seul endroit par les deux sites qui en
@@ -73,9 +78,9 @@ namespace nkentseu {
 		}
 
 		/// (25/11/2026) E1, L'AGRANDISSEMENT TEMPOREL (plan du rendu § 14.5, nuanceur PP_TAAU) :
-		/// NK_AGRANDIR=<e> (0,25 <= e < 1, ex. 0,6667 : 1920x1080 affiches, 1280x720 calcules) rend la scene a e fois la
-		/// taille affichee et la reconstruit a la taille affichee dans la passe du TAA (v2 seul). Absente, hors bornes, ou
-		/// sous NK_TAA_V1=1 : 0, et RIEN ne change (chaque image identique au bit, critere_e1.txt, I).
+		/// NK_AGRANDIR=<e> (0,25 <= e < 1, ex. 0,6667 : 1920x1080 affiches, 1280x720 calcules) rend la scene a e fois
+		/// la taille affichee et la reconstruit a la taille affichee dans la passe du TAA (v2 seul). Absente, hors
+		/// bornes, ou sous NK_TAA_V1=1 : 0, et RIEN ne change (chaque image identique au bit, critere_e1.txt, I).
 		inline float32 NkUpscaleScale() {
 			static float32 sE = -2.f;
 			if (sE < -1.5f) {
@@ -103,7 +108,8 @@ namespace nkentseu {
 		}
 
 		/// NK_AGRANDIR_NOYAU=<k> : le noyau de reconstruction exp(-k d^2), d en pixels affiches (0 = le defaut du
-		/// nuanceur, 2,29) ; NK_AGRANDIR_PHASES=<n> : le nombre de phases de la gigue (defaut : 8 / e^2 arrondi, 18 a 2/3)
+		/// nuanceur, 2,29) ; NK_AGRANDIR_PHASES=<n> : le nombre de phases de la gigue (defaut : 8 / e^2 arrondi, 18 a
+		/// 2/3)
 		inline float32 NkUpscaleKernel() {
 			static float32 s = -2.f;
 			if (s < -1.5f) {
@@ -119,6 +125,7 @@ namespace nkentseu {
 		/// (25/11, 17 h 20, MESURE maison, D2 « zone de detail » rapportee a l'etire : 0 -> 0,58 / 0,70 / 0,67 ; 0,5 ->
 		/// 0,51 / 0,64 / 0,61 ; 1 -> 0,53 / 0,66 / 0,65, trop : elle depasse le natif) : 0,5. Avant : 0 (gardee ici).
 		constexpr float32 kNkUpscaleDefaultSharpness = 0.5f;
+
 		inline float32 NkAgrandirNettete() {
 			static float32 s = -2.f;
 			if (s < -1.5f) {
@@ -143,3 +150,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKTAAVERSION_H__

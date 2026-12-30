@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMESHFAMILLES_H__
+#define __NKENTSEU_NKRENDERER_NKMESHFAMILLES_H__
 /**
  * @file NkMeshFamilles.h
  * @brief Les familles d'objets paramétriques en bibliothèque partagée (paramètres, pièces, liaisons).
@@ -6,7 +9,9 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshFamilles.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
@@ -47,7 +52,7 @@ namespace nkentseu {
 				char family[24] = {0};
 				char style[24] = {0};
 				float32 width = 0.f, height = 0.f, depth = 0.f;
-				int32 number = 0;   ///< battants, etages, marches, pieds... selon la famille
+				int32 number = 0;	///< battants, etages, marches, pieds... selon la famille
 				int32 fenetres = 0; ///< maison : fenetres par facade et par etage
 				bool detaille = true;
 		};
@@ -66,9 +71,9 @@ namespace nkentseu {
 		/// ⚠️ ET UNE PARTIE RESTE UNE PARTIE : parente ne veut pas dire fondue. Elle
 		///    garde son nom, sa matiere, sa selection ; on peut la casser du parent.
 		enum class NkJointFamily : uint8 {
-			NK_JointFamily_Fixed = 0,     ///< solidaire du parent
-			NK_JointFamily_Hinge,    ///< tourne autour de `axe` passant par `pivot` (butees en DEGRES)
-			NK_JointFamily_Slider,    ///< coulisse le long de `axe` (butees en METRES)
+			NK_JointFamily_Fixed = 0, ///< solidaire du parent
+			NK_JointFamily_Hinge,	  ///< tourne autour de `axe` passant par `pivot` (butees en DEGRES)
+			NK_JointFamily_Slider,	  ///< coulisse le long de `axe` (butees en METRES)
 		};
 
 		struct NkFamilyPart {
@@ -78,7 +83,7 @@ namespace nkentseu {
 				NkVector<uint32> indices;
 				uint32 faces = 0; ///< faces AVANT triangulation (n-gons) : la mesure « simple contre detaille »
 				// ── ARTICULATION ───────────────────────────────────────────────
-				int32 parent = -1;  ///< indice d'une piece DEJA emise, ou -1
+				int32 parent = -1; ///< indice d'une piece DEJA emise, ou -1
 				NkJointFamily binding = NkJointFamily::NK_JointFamily_Fixed;
 				/// Le pivot est en coordonnees OBJET, comme les sommets : c'est le
 				/// point que la rotation ne doit pas bouger (l'arete des gonds, l'axe
@@ -91,8 +96,7 @@ namespace nkentseu {
 
 		/// Construit la famille. Rend le nombre de pieces, ou -1 avec `pourquoi`.
 		/// `out` est vide au depart ; il est rempli dans l'ordre de construction.
-		int32 NkFamilyBuild(const NkFamilyParams &p, NkVector<NkFamilyPart> &out, char *pourquoi,
-								  uint32 capPourquoi);
+		int32 NkFamilyBuild(const NkFamilyParams &p, NkVector<NkFamilyPart> &out, char *pourquoi, uint32 capPourquoi);
 
 		/// La famille est-elle construite ici ?
 		bool NkFamilyKnown(const char *family);
@@ -133,7 +137,9 @@ namespace nkentseu {
 		/// quand le champ est libre (un nombre). Quand elle est refusee, `remplacement`
 		/// recoit la valeur par defaut -- on CORRIGE au lieu de rejeter le document.
 		bool NkFamilyAllowedValue(const char *family, const char *field, const char *value, char *remplacement,
-									  uint32 cap);
+								  uint32 cap);
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMESHFAMILLES_H__

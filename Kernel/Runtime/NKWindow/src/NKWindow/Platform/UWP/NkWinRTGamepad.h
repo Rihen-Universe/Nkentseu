@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkWinRTGamepad.h
  * @brief Gamepads Windows.Gaming.Input (WinRT), le dorsal réel de NkUWPGamepad.
@@ -30,8 +31,9 @@
 // ⚠️ NkWinRTFill est PURE (une lecture WinRT -> un NkGamepadSnapshot) : le
 //    banc l'eprouve sans manette branchee.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -65,7 +67,8 @@ namespace nkentseu {
 		using FnRoInitialize = HRESULT(WINAPI *)(RO_INIT_TYPE);
 		/**
 		 * @typedef FnRoGetActivationFactory
-		 * @brief Type de `RoGetActivationFactory` (obtient la fabrique d'une classe du Windows Runtime), chargé dynamiquement.
+		 * @brief Type de `RoGetActivationFactory` (obtient la fabrique d'une classe du Windows Runtime), chargé
+		 * dynamiquement.
 		 */
 		using FnRoGetActivationFactory = HRESULT(WINAPI *)(HSTRING, REFIID, void **);
 		/**
@@ -81,7 +84,8 @@ namespace nkentseu {
 
 		/**
 		 * @struct NkWinRTFunctions
-		 * @brief Les quatre fonctions du Windows Runtime utilisées par le gamepad, avec un drapeau `charge` qui dit que le chargement a été tenté.
+		 * @brief Les quatre fonctions du Windows Runtime utilisées par le gamepad, avec un drapeau `charge` qui dit que
+		 * le chargement a été tenté.
 		 */
 		struct NkWinRTFunctions {
 				bool load = false;
@@ -93,7 +97,8 @@ namespace nkentseu {
 
 		/**
 		 * @fn Functions
-		 * @brief Charge une seule fois les fonctions du Windows Runtime (liées directement en UWP, via combase.dll sinon).
+		 * @brief Charge une seule fois les fonctions du Windows Runtime (liées directement en UWP, via combase.dll
+		 * sinon).
 		 * @return La table des fonctions ; un pointeur reste nul si sa fonction n'a pas été trouvée.
 		 */
 		inline const NkWinRTFunctions &Functions() noexcept {
@@ -136,13 +141,16 @@ namespace nkentseu {
 		using B = NkGamepadButton;
 		using A = NkGamepadAxis;
 		const uint32 m = static_cast<uint32>(r.Buttons);
-		auto button = [&](B b, uint32 mask) { s.buttons[static_cast<uint32>(b)] = (m & mask) != 0u; };
-		button(B::NK_GamepadButton_South, 0x4u);	   // A
-		button(B::NK_GamepadButton_East, 0x8u);	   // B
-		button(B::NK_GamepadButton_West, 0x10u);	   // X
-		button(B::NK_GamepadButton_North, 0x20u);	   // Y
-		button(B::NK_GamepadButton_Start, 0x1u);	   // Menu
-		button(B::NK_GamepadButton_Back, 0x2u);	   // View
+		auto button = [&](B b, uint32 mask) {
+			// Range l'état d'un bouton.
+			s.buttons[static_cast<uint32>(b)] = (m & mask) != 0u;
+		};
+		button(B::NK_GamepadButton_South, 0x4u);  // A
+		button(B::NK_GamepadButton_East, 0x8u);	  // B
+		button(B::NK_GamepadButton_West, 0x10u);  // X
+		button(B::NK_GamepadButton_North, 0x20u); // Y
+		button(B::NK_GamepadButton_Start, 0x1u);  // Menu
+		button(B::NK_GamepadButton_Back, 0x2u);	  // View
 		button(B::NK_GamepadButton_DPad_Up, 0x40u);
 		button(B::NK_GamepadButton_DPad_Down, 0x80u);
 		button(B::NK_GamepadButton_DPad_Left, 0x100u);
@@ -180,7 +188,8 @@ namespace nkentseu {
 
 	/**
 	 * @class NkWinRTGamepad
-	 * @brief Gamepads Windows (Windows.Gaming.Input) : obtient la fabrique IGamepadStatics et lit chaque manette dans les instantanés de NkIGamepad.
+	 * @brief Gamepads Windows (Windows.Gaming.Input) : obtient la fabrique IGamepadStatics et lit chaque manette dans
+	 * les instantanés de NkIGamepad.
 	 */
 	class NkWinRTGamepad : public NkIGamepad {
 		public:

@@ -1,5 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
+// Description :
 // test_grid_path.cpp : banc de NkGridPath (parcours en largeur + ligne de vue).
 //
 // PRE-ENREGISTREMENT (grille 10 x 10, mur vertical x = 5 de y = 0 a 8, passage en y = 9) :
@@ -13,6 +14,10 @@
 //        passage de (4,5) a (5,4) ; le segment (0,0)-(9,9) est coupe
 // Contre-epreuve : retirer le voisin « haut » du BFS -> (g1) rouge ; retirer la
 // verification des deux cases de l'angle dans LineOfSight -> (g5) rouge.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include <Unitest/Unitest.h>

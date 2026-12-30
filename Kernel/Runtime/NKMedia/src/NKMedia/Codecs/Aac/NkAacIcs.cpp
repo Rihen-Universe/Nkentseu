@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Aac/NkAacIcs.cpp — flux d'un canal AAC-LC (ISO 14496-3 §4.4.2).
 // Chemin AAC-LC standard (pas d'ER/RVLC, pas de prédiction, pas de gain control).
@@ -64,7 +66,8 @@ namespace nkentseu {
 				int32 sectSfb = 0;
 				int32 offset = 0;
 				for (int32 i = 0; i < numSwb; ++i) {
-					int32 width = (i + 1 == numSwb) ? ((kFrameLen / 8) - (int32)swb[i]) : ((int32)swb[i + 1] - (int32)swb[i]);
+					int32 width =
+						(i + 1 == numSwb) ? ((kFrameLen / 8) - (int32)swb[i]) : ((int32)swb[i + 1] - (int32)swb[i]);
 					width *= windowGroupLength[g];
 					sectSfbOffset[g][sectSfb++] = (uint16)offset;
 					offset += width;
@@ -293,7 +296,7 @@ namespace nkentseu {
 			};
 
 			NkBitWriter w;
-			w.PutBits(100, 8);	// global_gain
+			w.PutBits(100, 8); // global_gain
 			// ics_info : reserved=0, window_sequence=0 (ONLY_LONG), shape=0, max_sfb=4.
 			w.PutBits(0, 1);
 			w.PutBits(0, 2);

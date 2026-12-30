@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // NkPdfStruct.cpp — parcours de /StructTreeRoot et ordre de lecture logique.
 //
@@ -21,9 +23,8 @@ namespace nkentseu {
 				return -1;
 			}
 
-			void NkPdfStructIndex::Walk(const NkPdfDoc &doc, const NkPdfVal &node,
-											 const NkString &inheritedType, int32 inheritedPage,
-											 int32 level, NkVector<int32> &vus, int32 &rank) {
+			void NkPdfStructIndex::Walk(const NkPdfDoc &doc, const NkPdfVal &node, const NkString &inheritedType,
+										int32 inheritedPage, int32 level, NkVector<int32> &vus, int32 &rank) {
 				// Deux gardes, comme partout dans ce module : profondeur bornee ET
 				// liste d'objets visites. La profondeur seule laisserait boucler un
 				// arbre dont deux noeuds se pointent l'un l'autre en largeur.
@@ -171,8 +172,7 @@ namespace nkentseu {
 			}
 
 			void NkPdfAssemblerParStructure(const NkPdfStructIndex &index, int32 page,
-											const NkVector<NkPdfRenderer::TextItem> &items,
-											NkVector<NkPdfBlock> &out) {
+											const NkVector<NkPdfRenderer::TextItem> &items, NkVector<NkPdfBlock> &out) {
 				if (items.Size() == 0)
 					return;
 

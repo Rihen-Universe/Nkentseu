@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkIndices.cpp
 // Port fidèle de libopus (decode_indices.c complet + decoder_set_fs.c).
@@ -92,6 +94,7 @@ namespace nkentseu {
 			struct Cfg {
 					int32 fs, nb, vad, st;
 			};
+
 			const Cfg cfgs[3] = {{16, 4, 1, 2}, {8, 4, 1, 2}, {12, 2, 1, 1}};
 			uint8 buf[256];
 
@@ -123,8 +126,8 @@ namespace nkentseu {
 														  {255, 252, 226, 155, 61, 11, 2, 0}};
 					static const uint8 kU8[8] = {224, 192, 160, 128, 96, 64, 32, 0};
 					static const uint8 kDelta[41] = {250, 245, 234, 203, 71, 50, 42, 38, 35, 33, 31, 29, 28, 27,
-													 26,  25,  24,  23,  22, 21, 20, 19, 18, 17, 16, 15, 14, 13,
-													 12,  11,  10,  9,   8,  7,  6,  5,  4,  3,  2,  1,  0};
+													 26,  25,  24,	23,	 22, 21, 20, 19, 18, 17, 16, 15, 14, 13,
+													 12,  11,  10,	9,	 8,	 7,	 6,	 5,	 4,	 3,	 2,	 1,	 0};
 					const int32 msb = 3, lsb = 4;
 					truth.GainsIndices[0] = (int8)((msb << 3) + lsb);
 					enc.EncodeIcdf(msb, kGainICDF[st], 8);

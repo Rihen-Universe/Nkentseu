@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMESHRETOPO_H__
+#define __NKENTSEU_NKRENDERER_NKMESHRETOPO_H__
 /**
  * @file NkMeshRetopo.h
  * @brief La retopologie, deuxième passe : champ de croix puis remaillage à dominante de quads.
@@ -8,7 +14,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkMeshRetopo.h
 // @Brief   Retopologie passe 2 : champ de croix + remaillage quad-dominant.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // LA PIECE QUI MANQUAIT ENTRE « ALLEGER » ET « RETOPOLOGIER »
@@ -73,13 +79,13 @@ namespace nkentseu {
 		};
 
 		struct NkRetopoStats {
-				uint32 trisIn = 0;		  ///< triangles en entree de la fusion
+				uint32 trisIn = 0; ///< triangles en entree de la fusion
 				uint32 quadsOut = 0;
-				uint32 trisOut = 0;		  ///< triangles restes seuls
-				float32 quadRatio = 0.f;  ///< quads / faces de sortie
-				float32 alignMean = 0.f;  ///< alignement moyen des aretes de quads sur le champ (0..1)
-				uint32 pinnedFaces = 0;	  ///< faces epinglees par une arete vive ou un bord
-				NkDecimateStats decim;	  ///< stats de la passe 1 si elle a tourne
+				uint32 trisOut = 0;		 ///< triangles restes seuls
+				float32 quadRatio = 0.f; ///< quads / faces de sortie
+				float32 alignMean = 0.f; ///< alignement moyen des aretes de quads sur le champ (0..1)
+				uint32 pinnedFaces = 0;	 ///< faces epinglees par une arete vive ou un bord
+				NkDecimateStats decim;	 ///< stats de la passe 1 si elle a tourne
 		};
 
 		class NkMeshRetopo {
@@ -100,3 +106,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMESHRETOPO_H__

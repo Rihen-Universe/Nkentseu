@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkTextureAsset.cpp  — NKRenderer Phase H
 // =============================================================================
@@ -64,7 +66,7 @@ namespace nkentseu {
 			// commande) appelle exactement la meme fonction que le moteur.
 			NkString err;
 			if (!NkWriteTextureAsset(payload, payloadSize, outDiskPath.CStr(), logicalPath.View(),
-									  sourceFilePath.View(), outId, &err)) {
+									 sourceFilePath.View(), outId, &err)) {
 				logger.Errorf("[NkTextureAssetIO] SaveBaked refuse : %s\n", err.CStr());
 				return false;
 			}

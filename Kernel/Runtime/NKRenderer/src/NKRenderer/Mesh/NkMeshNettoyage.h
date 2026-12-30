@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMESHNETTOYAGE_H__
+#define __NKENTSEU_NKRENDERER_NKMESHNETTOYAGE_H__
 /**
  * @file NkMeshNettoyage.h
  * @brief Le nettoyage d'un nuage de points ou d'un maillage bruité (reconstruction, générateurs, scans) : points
@@ -43,13 +48,13 @@ namespace nkentseu {
 
 		// moyenne / standardDeviation / seuil : ceux de la DERNIERE passe effectuee.
 		struct NkIsolatedReport {
-				uint32 points = 0;		 ///< points traites
-				uint32 aberrants = 0;	 ///< points marques
-				float32 mean = 0.f;	 ///< moyenne des distances moyennes aux k voisins
+				uint32 points = 0;				 ///< points traites
+				uint32 aberrants = 0;			 ///< points marques
+				float32 mean = 0.f;				 ///< moyenne des distances moyennes aux k voisins
 				float32 standardDeviation = 0.f; ///< ecart-type de ces distances (n - 1)
-				float32 threshold = 0.f;	 ///< moyenne + n x ecart-type
-				uint32 ilots = 0;		 ///< (maillage) composantes detachees retirees
-				uint32 maillage = 0;	 ///< 1 : la selection designait un maillage (ilots), 0 : un nuage (SOR)
+				float32 threshold = 0.f;		 ///< moyenne + n x ecart-type
+				uint32 ilots = 0;				 ///< (maillage) composantes detachees retirees
+				uint32 maillage = 0;			 ///< 1 : la selection designait un maillage (ilots), 0 : un nuage (SOR)
 		};
 
 		// `aberrant` recoit n octets (1 = aberrant). Rend le nombre de points marques.
@@ -96,3 +101,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMESHNETTOYAGE_H__

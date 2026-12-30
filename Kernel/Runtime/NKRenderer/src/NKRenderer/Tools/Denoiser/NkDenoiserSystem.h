@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKDENOISERSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKDENOISERSYSTEM_H__
 /**
  * @file NkDenoiserSystem.h
  * @brief Le débruitage des sorties de rendu (lancer de rayons, path tracing, occlusion stochastique), avec plusieurs
@@ -100,14 +105,16 @@ namespace nkentseu {
 		// (un petit reseau entraine sur nos rendus, execute par NKInfer) prendra la place du pont.
 		// =========================================================================
 		struct NkDenoiseImage {
-				const float32 *color = nullptr; ///< L x H x 3 flottants LINEAIRES (radiance HDR si `hdr`), de haut en bas
-				const float32 *albedo = nullptr;  ///< optionnel : L x H x 3 dans [0, 1] (premier impact non speculaire)
+				const float32 *color =
+					nullptr; ///< L x H x 3 flottants LINEAIRES (radiance HDR si `hdr`), de haut en bas
+				const float32 *albedo = nullptr; ///< optionnel : L x H x 3 dans [0, 1] (premier impact non speculaire)
 				const float32 *normal = nullptr; ///< optionnel, EXIGE l'albedo (regle d'OIDN) : L x H x 3 dans [-1, 1]
-				float32 *output = nullptr;		  ///< L x H x 3 ; peut etre `couleur`
+				float32 *output = nullptr;		 ///< L x H x 3 ; peut etre `couleur`
 				int32 width = 0, height = 0;
 				bool hdr = true;
 				/// les auxiliaires sont DEBRUITES d'abord (un filtre a part pour l'albedo, un pour la normale), puis
-				/// annonces propres au filtre de la couleur (cleanAux) : la voie conseillee par Intel pour le rendu final
+				/// annonces propres au filtre de la couleur (cleanAux) : la voie conseillee par Intel pour le rendu
+				/// final
 				bool prefiltrerAux = false;
 				bool auxPropres = false; ///< les auxiliaires sont deja sans bruit (cleanAux sans prefiltre)
 				float32 scale = 0.f;	 ///< inputScale d'OIDN (1 = 100 cd/m2) ; <= 0 : calculee par OIDN
@@ -115,12 +122,14 @@ namespace nkentseu {
 		};
 
 		struct NkDenoiseSummary {
-				bool done = false;			 ///< faux : `sortie` n'a PAS ete ecrite (raison dans `raison`)
-				int32 version = 0;			 ///< celle de la bibliotheque chargee (20501 = 2.5.1)
+				bool done = false;	   ///< faux : `sortie` n'a PAS ete ecrite (raison dans `raison`)
+				int32 version = 0;	   ///< celle de la bibliotheque chargee (20501 = 2.5.1)
 				char device[16] = {0}; ///< "cpu", "cuda", "sycl", "hip", "metal"
-				float64 msPreparation = 0.0; ///< peripherique, filtres, tampons (0 quand rien n'a change d'un appel a l'autre)
-				float64 msFilter = 0.0;		 ///< copies, filtres des auxiliaires, filtre de la couleur
-				char reason[256] = {0};		 ///< pourquoi rien n'a ete fait ; ou, si fait, un repli (ex. carte refusee -> cpu)
+				float64 msPreparation =
+					0.0; ///< peripherique, filtres, tampons (0 quand rien n'a change d'un appel a l'autre)
+				float64 msFilter = 0.0; ///< copies, filtres des auxiliaires, filtre de la couleur
+				char reason[256] = {
+					0}; ///< pourquoi rien n'a ete fait ; ou, si fait, un repli (ex. carte refusee -> cpu)
 		};
 
 		// =========================================================================
@@ -132,11 +141,12 @@ namespace nkentseu {
 				~NkDenoiserSystem();
 
 				// ── (24/11/2026, oidn) Une image en memoire, par OIDN ────────────────
-				/// Debruite `img` (filtre « RT » d'OIDN) ; vrai si `img.sortie` est ecrite. Faux, sans rien ecrire, si la
-				/// bibliotheque est absente ou refuse (la raison dans `bilan`) : l'appelant le DIT, jamais de faux signal.
-				/// Le peripherique : NK_OIDN_PERIPH = cpu (defaut) | cuda | sycl | hip | auto ; une carte refusee retombe
-				/// sur le processeur. Les bibliotheques : NK_OIDN_DOSSIER, sinon <dossier de l'exe>/oidn, sinon celui de
-				/// l'exe. Peripherique, filtres et tampons sont GARDES d'un appel a l'autre (meme taille, memes entrees).
+				/// Debruite `img` (filtre « RT » d'OIDN) ; vrai si `img.sortie` est ecrite. Faux, sans rien ecrire, si
+				/// la bibliotheque est absente ou refuse (la raison dans `bilan`) : l'appelant le DIT, jamais de faux
+				/// signal. Le peripherique : NK_OIDN_PERIPH = cpu (defaut) | cuda | sycl | hip | auto ; une carte
+				/// refusee retombe sur le processeur. Les bibliotheques : NK_OIDN_DOSSIER, sinon <dossier de
+				/// l'exe>/oidn, sinon celui de l'exe. Peripherique, filtres et tampons sont GARDES d'un appel a l'autre
+				/// (meme taille, memes entrees).
 				static bool DebruiterImage(const NkDenoiseImage &img, NkDenoiseSummary *summary = nullptr);
 				/// Vrai si OIDN se charge (sans creer de peripherique) ; `raison` sinon.
 				static bool OIDNAvailable(const char **reason = nullptr);
@@ -144,7 +154,8 @@ namespace nkentseu {
 				static void ReleaseOIDN();
 
 				// ── Cycle de vie ──────────────────────────────────────────────────────
-				bool Init(NkIDevice *device, NkDenoiserBackend preferredBackend = NkDenoiserBackend::NK_DenoiserBackend_Auto,
+				bool Init(NkIDevice *device,
+						  NkDenoiserBackend preferredBackend = NkDenoiserBackend::NK_DenoiserBackend_Auto,
 						  const NkDenoiserConfig &cfg = {});
 				void Shutdown();
 
@@ -205,3 +216,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKDENOISERSYSTEM_H__

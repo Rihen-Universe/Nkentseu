@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @File    NkUIDrawList.cpp
  * @Brief   Implémentation NkUIDrawList — tessellation, primitives, path.
@@ -105,10 +107,10 @@ namespace nkentseu {
 
 		void NkUIDrawList::EnsureCmd() noexcept {
 			const NkRect clip = GetClipRect();
-			const bool needNew = (cmdCount == 0) || (cmds[cmdCount - 1].type != NkUIDrawCmdType::NK_UIDrawCmdType_Triangles) ||
-								 (cmds[cmdCount - 1].clipRect.x != clip.x) ||
-								 (cmds[cmdCount - 1].clipRect.y != clip.y) ||
-								 (cmds[cmdCount - 1].clipRect.w != clip.w) || (cmds[cmdCount - 1].clipRect.h != clip.h);
+			const bool needNew =
+				(cmdCount == 0) || (cmds[cmdCount - 1].type != NkUIDrawCmdType::NK_UIDrawCmdType_Triangles) ||
+				(cmds[cmdCount - 1].clipRect.x != clip.x) || (cmds[cmdCount - 1].clipRect.y != clip.y) ||
+				(cmds[cmdCount - 1].clipRect.w != clip.w) || (cmds[cmdCount - 1].clipRect.h != clip.h);
 
 			if (needNew) {
 				if (cmdCount >= cmdCap)

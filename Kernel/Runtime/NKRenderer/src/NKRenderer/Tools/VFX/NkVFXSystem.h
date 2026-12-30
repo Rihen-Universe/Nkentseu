@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKVFXSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKVFXSYSTEM_H__
 /**
  * @file NkVFXSystem.h
  * @brief Les effets visuels : particules sur le processeur ou le GPU, traînées, décalques projetés et reflets
@@ -6,7 +9,9 @@
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkVFXSystem.h  — NKRenderer v4.0  (Tools/VFX/)
 // Particules CPU/GPU, trails, decals projetés, lens flares.
@@ -67,14 +72,16 @@ namespace nkentseu {
 				NkSimTarget simTarget = NkSimTarget::NK_SimTarget_Auto;
 				NkIParticleSolver *solver = nullptr; // nul = gravite ; sinon ses forces (SPH) sur le stockage CPU
 				NkForceField field;					 // le VENT (newtons), lu par les quatre chemins (2026-09-05)
-				float32 particleMass = 1.f;			 // kg, EXPLICITE : la force du vent est divisée par elle (le SPH ignore ce champ : Mass() calibrée)
+				float32 particleMass = 1.f; // kg, EXPLICITE : la force du vent est divisée par elle (le SPH ignore ce
+											// champ : Mass() calibrée)
 				uint32 maxParticles = 1000;
 				bool worldSpace = true;
 				bool loop = true;
 				// (24/12/2026) UN STOCKAGE FOURNI PAR L'APPELANT : un effet .nkvfx (NKVFX/NkVfxEffet.h)
-				// tient lui-même ses particules (le producteur de NKVFXCore). Il doit venir de memory::NkGetDefaultAllocator() :
-				// CreateEmitter le prend (Init), et NkVFXSystem le DÉTRUIT avec l'émetteur ; refusé par Init, il est détruit
-				// aussitôt et l'émetteur reprend le stockage de simTarget, en le disant. Nul : comme avant.
+				// tient lui-même ses particules (le producteur de NKVFXCore). Il doit venir de
+				// memory::NkGetDefaultAllocator() : CreateEmitter le prend (Init), et NkVFXSystem le DÉTRUIT avec
+				// l'émetteur ; refusé par Init, il est détruit aussitôt et l'émetteur reprend le stockage de simTarget,
+				// en le disant. Nul : comme avant.
 				NkIParticleStore *store = nullptr;
 		};
 
@@ -138,8 +145,7 @@ namespace nkentseu {
 				NkVFXSystem() = default;
 				~NkVFXSystem();
 
-				bool Init(NkIDevice *device, NkTextureLibrary *texLib, NkMeshSystem *mesh,
-						  NkShaderLibrary *shaderLib);
+				bool Init(NkIDevice *device, NkTextureLibrary *texLib, NkMeshSystem *mesh, NkShaderLibrary *shaderLib);
 				void Shutdown();
 
 				// ── Émetteurs ─────────────────────────────────────────────────────────
@@ -174,6 +180,7 @@ namespace nkentseu {
 				NkFluidVolumeStore &FluidVolumes() {
 					return mFluids;
 				}
+
 				const NkFluidVolumeStore &FluidVolumes() const {
 					return mFluids;
 				}
@@ -182,10 +189,11 @@ namespace nkentseu {
 				void Update(float32 dt, const NkCamera3DData &cam);
 				void Render(NkICommandBuffer *cmd, const NkCamera3DData &cam);
 				/// (24/12/2026, lot 6) LE MASQUE « RÉACTIF » POUR LE TAA : les mêmes instances que Render,
-				/// dessinées dans la cible du mouvement (RGBA16F, passe « VfxReactif » de NkRendererImpl, `rp` sa passe de
-				/// rendu) par le nuanceur ParticlesReactif, qui n'écrit que l'alpha, par MIN : moins la réactivité de chaque
-				/// particule plus mince que deux pixels. pp_taa.frag.nksl y relève le poids de l'image courante. Faux : le
-				/// nuanceur ou le pipeline manque (dit une fois) ; rien n'est dessiné, le TAA reste celui d'avant.
+				/// dessinées dans la cible du mouvement (RGBA16F, passe « VfxReactif » de NkRendererImpl, `rp` sa passe
+				/// de rendu) par le nuanceur ParticlesReactif, qui n'écrit que l'alpha, par MIN : moins la réactivité
+				/// de chaque particule plus mince que deux pixels. pp_taa.frag.nksl y relève le poids de l'image
+				/// courante. Faux : le nuanceur ou le pipeline manque (dit une fois) ; rien n'est dessiné, le TAA reste
+				/// celui d'avant.
 				bool RenderReactif(NkICommandBuffer *cmd, NkRenderPassHandle rp);
 
 				// ── Stats ──────────────────────────────────────────────────────────────
@@ -197,15 +205,19 @@ namespace nkentseu {
 						float32 spawnMs = 0.f, simMs = 0.f, buildMs = 0.f, uploadMs = 0.f, drawMs = 0.f;
 						uint32 alive = 0, spawned = 0, uploadBytes = 0;
 				};
+
 				const NkVFXProfile &Profile() const {
 					return mProfile;
 				}
+
 				uint32 GetActiveParticleCount() const {
 					return mTotalParticles;
 				}
+
 				// (24/12/2026, lot 6) vrai si un émetteur a des instances à tirer à cette image : le critère
-				// de Render (DrawCount), pas GetActiveParticleCount, qui n'est tenu que par Update (un stockage fourni par
-				// l'appelant, comme l'atelier des effets de Nogee, avance sans lui : mesuré, le compte restait à 0).
+				// de Render (DrawCount), pas GetActiveParticleCount, qui n'est tenu que par Update (un stockage fourni
+				// par l'appelant, comme l'atelier des effets de Nogee, avance sans lui : mesuré, le compte restait à
+				// 0).
 				bool ADesInstancesADessiner() const;
 
 				uint32 GetActiveEmitterCount() const {
@@ -266,7 +278,8 @@ namespace nkentseu {
 				// descripteur par emetteur, et un repli (disque doux blanc 32x32) DIT une fois.
 				NkDescSetHandle mTexLayout;
 				NkVFXProfile mProfile;
-				NkBufferHandle mQuadVB; // les six coins du quad, statiques, binding 0 -- partages par tous les emetteurs (2026-09-04)
+				NkBufferHandle mQuadVB; // les six coins du quad, statiques, binding 0 -- partages par tous les
+										// emetteurs (2026-09-04)
 				NkTexHandle mFallbackTex;
 				NkPipelineHandle PipelineFor(NkBlendMode mode);
 				bool mBlendFallbackReported[8] = {};
@@ -286,3 +299,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKVFXSYSTEM_H__

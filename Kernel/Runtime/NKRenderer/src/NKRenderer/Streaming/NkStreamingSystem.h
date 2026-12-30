@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSTREAMINGSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKSTREAMINGSYSTEM_H__
 /**
  * @file NkStreamingSystem.h
  * @brief Le chargement progressif des textures et maillages pour les mondes ouverts : lecture sur un fil dédié,
@@ -67,8 +72,8 @@ namespace nkentseu {
 				// streamInDist. GetTexture() retourne toujours le meilleur
 				// disponible ; surveiller le handle pour re-binder au raffinement.
 				bool enableMipStreaming = true;
-				uint32 lowResMax = 128;			// grand cote de la version floue
-				float32 refineDistMult = 0.6f;	// refineDist = streamInDist * mult
+				uint32 lowResMax = 128;		   // grand cote de la version floue
+				float32 refineDistMult = 0.6f; // refineDist = streamInDist * mult
 				bool enableMeshStreaming = true;
 				bool async = true; // false = tout synchrone (debug/tests)
 		};
@@ -216,7 +221,7 @@ namespace nkentseu {
 						uint64 id = 0;
 						bool isMesh = false;
 						bool ok = false;
-						bool fullOnly = false; // resultat d'un job de refine
+						bool fullOnly = false;				// resultat d'un job de refine
 						NkImage img;						// texture PLEINE resolution (RGBA8), possedee
 						NkImage imgLow;						// version basse resolution (mip streaming), possedee
 						NkGLTFMeshData *meshData = nullptr; // mesh parse
@@ -253,20 +258,20 @@ namespace nkentseu {
 				threading::NkThread mWorker;
 				threading::NkMutex mJobMutex;
 				threading::NkConditionVariable mJobCv;
-				NkVector<LoadJob> mJobsIn;		 // protegee par mJobMutex
-				NkVector<LoadResult> mResults;	 // protegee par mJobMutex
-				bool mStop = false;				 // protegee par mJobMutex
+				NkVector<LoadJob> mJobsIn;	   // protegee par mJobMutex
+				NkVector<LoadResult> mResults; // protegee par mJobMutex
+				bool mStop = false;			   // protegee par mJobMutex
 				void WorkerLoop();
 				LoadResult DoLoadCPU(const LoadJob &job) const; // pur CPU, thread-safe
 				void FreePayload(LoadResult &r);
 
 				// ── Basse res CPU : propriete par valeur, adressee par slot ──────
 				// (thread de rendu uniquement — voir mLowPayloads)
-				int32 AcquireLowSlot();								   // slot libre (recycle ou neuf)
-				void StoreLowPayload(NkStreamEntry &e, NkImage &&img);  // MOVE vers le slot
-				void ReleaseLowPayload(NkStreamEntry &e);			   // vide le slot et le recycle
+				int32 AcquireLowSlot();										// slot libre (recycle ou neuf)
+				void StoreLowPayload(NkStreamEntry &e, NkImage &&img);		// MOVE vers le slot
+				void ReleaseLowPayload(NkStreamEntry &e);					// vide le slot et le recycle
 				const NkImage *GetLowPayload(const NkStreamEntry &e) const; // observateur (ne possede rien)
-				void TickRefines(uint32 &budgetJobs); // upgrades/downgrades de mip par distance
+				void TickRefines(uint32 &budgetJobs);						// upgrades/downgrades de mip par distance
 
 				void TickQueue(float32 dt);
 				void StartLoadJob(uint64 id);
@@ -279,3 +284,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKSTREAMINGSYSTEM_H__

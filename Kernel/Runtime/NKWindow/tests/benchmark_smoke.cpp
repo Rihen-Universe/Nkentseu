@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
@@ -26,8 +28,8 @@ TEST_CASE(NKWindowBenchmark, RendererApiToStringLoop) {
 		// declare NkGraphicsApiToString n'etait pas inclus : ce fichier ne
 		// compilait pas, donc TOUTE la suite de tests de NKWindow etait morte
 		// sans que rien ne le dise. Repare le 2026-09-05.
-		sink += std::char_traits<char>::length(NkGraphicsApiToString(
-			static_cast<NkGraphicsApi>(i % static_cast<int>(NkGraphicsApi::NK_GraphicsApi_Max))));
+		sink += std::char_traits<char>::length(
+			NkGraphicsApiToString(static_cast<NkGraphicsApi>(i % static_cast<int>(NkGraphicsApi::NK_GraphicsApi_Max))));
 	}
 	const clock_t t1 = std::clock();
 	const double ns = (static_cast<double>(t1 - t0) * 1000000000.0) / static_cast<double>(CLOCKS_PER_SEC);

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkSceneRealiste.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -33,12 +35,14 @@ namespace nkentseu {
 			// ── UNE SEULE DESCRIPTION DU FICHIER, pour ecrire, relire et prendre l'empreinte ──
 			struct Band {
 					enum Mode { NK_Mode_Write, NK_Mode_Read, NK_Mode_Fingerprint };
+
 					Mode mode = NK_Mode_Write;
 					NkVector<nk_uint8> *output = nullptr;
 					const nk_uint8 *source = nullptr;
 					usize size = 0, head = 0;
 					uint64 h = 1469598103934665603ull;
 					bool bon = true;
+
 					void Bytes(void *p, usize n) {
 						if (!bon || n == 0)
 							return;
@@ -58,14 +62,17 @@ namespace nkentseu {
 							for (usize i = 0; i < n; ++i)
 								h = (h ^ o[i]) * 1099511628211ull;
 					}
+
 					template <typename T> void V(T &v) {
 						Bytes(&v, sizeof(T));
 					}
+
 					void B(bool &b) {
 						nk_uint8 o = b ? 1u : 0u;
 						V(o);
 						b = o != 0u;
 					}
+
 					/// une suite de valeurs brutes, sa longueur d'abord (refusee si le fichier ne peut pas la porter)
 					template <typename T> void Suffix(NkVector<T> &v) {
 						uint32 n = (uint32)v.Size();
@@ -80,16 +87,18 @@ namespace nkentseu {
 						Bytes(v.Data(), (usize)n * sizeof(T));
 					}
 			};
+
 			void Header(Band &b, uint32 magie) {
 				uint32 m = magie, version = 1u, ts = (uint32)sizeof(NkVertex3D), tl = (uint32)sizeof(NkLightDesc);
 				b.V(m);
 				b.V(version);
 				b.V(ts);
 				b.V(tl);
-				if (b.mode == Band::NK_Mode_Read &&
-					(m != magie || version != 1u || ts != (uint32)sizeof(NkVertex3D) || tl != (uint32)sizeof(NkLightDesc)))
+				if (b.mode == Band::NK_Mode_Read && (m != magie || version != 1u || ts != (uint32)sizeof(NkVertex3D) ||
+													 tl != (uint32)sizeof(NkLightDesc)))
 					b.bon = false; // un autre fichier, ou une autre version du moteur : refuse
 			}
+
 			void DecrireMatiere(Band &b, NkRrMaterial &m) {
 				for (int32 c = 0; c < 5; ++c)
 					b.Bytes(m.cartes[c], sizeof(m.cartes[c]));
@@ -112,6 +121,7 @@ namespace nkentseu {
 				for (int32 c = 0; c < 5; ++c)
 					m.cartes[c][sizeof(m.cartes[c]) - 1] = 0;
 			}
+
 			void DecrireScene(Band &b, NkRrPreparedScene &s) {
 				Header(b, 0x52504B4Eu); // « NKPR »
 				b.Bytes(s.batMn, sizeof(s.batMn));
@@ -133,7 +143,8 @@ namespace nkentseu {
 				uint32 n = (uint32)s.pieces.Size();
 				b.V(n);
 				if (b.mode == Band::NK_Mode_Read) {
-					if (!b.bon || (usize)n * sizeof(NkRrMaterial) / 2u > b.size) { // un nombre que le fichier ne peut pas porter
+					if (!b.bon ||
+						(usize)n * sizeof(NkRrMaterial) / 2u > b.size) { // un nombre que le fichier ne peut pas porter
 						b.bon = false;
 						return;
 					}
@@ -158,6 +169,7 @@ namespace nkentseu {
 							b.bon = m.indices[k] < (uint32)m.sommets.Size();
 				}
 			}
+
 			void DescribeView(Band &b, NkRrView &v) {
 				Header(b, 0x55564B4Eu); // « NKVU »
 				b.Bytes(v.oeil, sizeof(v.oeil));
@@ -170,6 +182,7 @@ namespace nkentseu {
 				b.V(v.temps);
 				b.Suffix(v.lumieres);
 			}
+
 			template <typename T, typename F> bool Relire(const char *path, T &t, F decrire) {
 				if (!path || !path[0] || !NkFile::Exists(path))
 					return false;
@@ -205,7 +218,8 @@ namespace nkentseu {
 				NkTexHandle t;
 				if (NkTextureLibrary *tl = r->GetTextures()) {
 					NkLoadOptions o;
-					o.srgb = c == 0 || c == 3; // la couleur et l'emissif ; une normale ou une rugosite est deja lineaire
+					o.srgb =
+						c == 0 || c == 3; // la couleur et l'emissif ; une normale ou une rugosite est deja lineaire
 					t = tl->Load(NkString(m.cartes[c]), o);
 				}
 				if (!t.IsValid()) {
@@ -215,10 +229,18 @@ namespace nkentseu {
 				if (textures)
 					textures[c] = t;
 				switch (c) {
-					case 0: e->SetAlbedoMap(t); break;
-					case 1: e->SetNormalMap(t, m.normalStrength); break;
-					case 2: e->SetORMMap(t); break;
-					case 3: e->SetEmissiveMap(t); break;
+					case 0:
+						e->SetAlbedoMap(t);
+						break;
+					case 1:
+						e->SetNormalMap(t, m.normalStrength);
+						break;
+					case 2:
+						e->SetORMMap(t);
+						break;
+					case 3:
+						e->SetEmissiveMap(t);
+						break;
 					default:
 						e->SetTexture("height", t);
 						e->SetParallaxScale(m.parallaxe);
@@ -230,6 +252,7 @@ namespace nkentseu {
 			e->SetAnisotropy(m.anisotropie)->SetSheen(m.lustre);
 			return e;
 		}
+
 		// (deplace de NKCraft, HostMatSlotToDC)
 		void NkRrMatiereDessin(const NkRrMaterial &m, NkDrawCall3D &dc) {
 			dc.tint = {m.albedo[0], m.albedo[1], m.albedo[2]};
@@ -252,6 +275,7 @@ namespace nkentseu {
 				l[k].pos = {m.sommets[k].pos.x - c[0], m.sommets[k].pos.y - c[1], m.sommets[k].pos.z - c[2]};
 			}
 		}
+
 		void NkRrSurfacePieces(NkRrPiece *m, usize n, NkVector<NkRrSurface> &s) {
 			s.Clear();
 			s.Resize(n);
@@ -287,6 +311,7 @@ namespace nkentseu {
 			const float32 vs = dx / (float32)g.res[0];
 			g.shadowStep = (uint32)(math::NkSqrt(dx * dx + dy * dy + dz * dz) / (vs * 1.25f)) + 1u;
 		}
+
 		void NkRrGrilleTriangle(NkVoxelAOSystem *v, const NkVertex3D &a, const NkVertex3D &b, const NkVertex3D &c,
 								const float32 *mean, float32 opacity, bool feuillage, bool pergola) {
 			const uint32 col = a.color;
@@ -296,18 +321,21 @@ namespace nkentseu {
 											  (float32)((col >> 16) & 0xFFu) / 255.f * mean[2]},
 								opacity, feuillage, pergola);
 		}
+
 		bool NkRrGridOpen(NkRenderer *r, const NkRrGrid &g) {
 			NkVoxelAOSystem *v = r ? r->GetVoxelAO() : nullptr;
 			if (!v)
 				return false;
 			v->Clear();
 			v->SetLevels(g.levels, g.scale);
-			if (!v->Reconfigure({g.mn[0], g.mn[1], g.mn[2]}, {g.mx[0], g.mx[1], g.mx[2]}, g.res[0], g.res[1], g.res[2], g.shadowStep))
+			if (!v->Reconfigure({g.mn[0], g.mn[1], g.mn[2]}, {g.mx[0], g.mx[1], g.mx[2]}, g.res[0], g.res[1], g.res[2],
+								g.shadowStep))
 				return false;
 			if (r->GetRender3D())
 				r->GetRender3D()->SetVoxelAO(v); // la texture a pu etre recreee
 			return true;
 		}
+
 		void NkRrGrilleInjecter(NkRenderer *r, const NkRrGrid &g, const NkVector<NkLightDesc> &lumieres) {
 			NkVoxelAOSystem *v = r ? r->GetVoxelAO() : nullptr;
 			if (!v)
@@ -323,16 +351,20 @@ namespace nkentseu {
 			v->SetCielInjecte(math::NkVec3f{g.ciel[0], g.ciel[1], g.ciel[2]}, ciel ? 16u : 0u);
 			v->InjectLighting(li);
 		}
-		bool NkRrGridFill(NkRenderer *r, const NkRrGrid &g, const NkRrPiece *m, usize n, const NkVector<NkLightDesc> &lumieres) {
+
+		bool NkRrGridFill(NkRenderer *r, const NkRrGrid &g, const NkRrPiece *m, usize n,
+						  const NkVector<NkLightDesc> &lumieres) {
 			if (!g.active || !NkRrGridOpen(r, g))
 				return false;
 			for (usize i = 0; i < n; ++i)
 				for (usize k = 0; k + 2 < m[i].indices.Size(); k += 3)
-					NkRrGrilleTriangle(r->GetVoxelAO(), m[i].sommets[m[i].indices[k]], m[i].sommets[m[i].indices[k + 1]],
-									   m[i].sommets[m[i].indices[k + 2]], m[i].mean, m[i].opacity, m[i].feuillage, m[i].pergola);
+					NkRrGrilleTriangle(r->GetVoxelAO(), m[i].sommets[m[i].indices[k]],
+									   m[i].sommets[m[i].indices[k + 1]], m[i].sommets[m[i].indices[k + 2]], m[i].mean,
+									   m[i].opacity, m[i].feuillage, m[i].pergola);
 			NkRrGrilleInjecter(r, g, lumieres);
 			return true;
 		}
+
 		bool NkRrSondesDeGrille(NkRenderer *r, const NkRrGrid &g, const float32 *bmn, const float32 *bmx,
 								const NkVector<NkLightDesc> &lumieres, NkRrPrecomputeApplied &p) {
 			// (21/12/2026) la meme cuisson que le suivi de la lumiere (NkLiveLight.h), ici d'une traite
@@ -344,13 +376,17 @@ namespace nkentseu {
 			p.mode = 0.f; // celui par defaut
 			const bool posee = cuite && NkRrAppliquerPrecalcul(r, p);
 			// (22/12/2026) ... et les sondes de reflet (NkVxSettings::reflets) : nombre, cote, rayons, duree
-			NkPrintfOutput("[rendu-realiste] SONDES DE LA GRILLE : %s%s ; %dx%dx%d au pas de %.2f m (%d eteinte(s)), %u face(s), sol dehors "
-						   "%.3f ; ciel %s ; faces %.0f ms, rebonds %.0f ms, sondes %.0f ms ; sondes de reflet %d (demandees %d), %dx%d texels, "
-						   "%.1f M rayons, %.0f ms\n",
-						   posee ? "liees" : "REFUSEES", d.settings.radianceUnique ? " (MUTATION : une radiance par case)" : "", (int)d.place.nx,
-						   (int)d.place.ny, (int)d.place.nz, (double)d.place.pas, (int)b.sondes.eteintes, (unsigned)b.faces, (double)b.groundOutside[1],
-						   d.cielImage ? "de l'image" : "constant", b.msFaces, b.msRebonds, b.msSondes, (int)b.reflets, (int)d.settings.reflets,
-						   (int)b.reflectionsSide, (int)b.reflectionsSide, (double)b.reflectionRays * 1e-6, b.msReflets);
+			NkPrintfOutput(
+				"[rendu-realiste] SONDES DE LA GRILLE : %s%s ; %dx%dx%d au pas de %.2f m (%d eteinte(s)), %u face(s), "
+				"sol dehors "
+				"%.3f ; ciel %s ; faces %.0f ms, rebonds %.0f ms, sondes %.0f ms ; sondes de reflet %d (demandees %d), "
+				"%dx%d texels, "
+				"%.1f M rayons, %.0f ms\n",
+				posee ? "liees" : "REFUSEES", d.settings.radianceUnique ? " (MUTATION : une radiance par case)" : "",
+				(int)d.place.nx, (int)d.place.ny, (int)d.place.nz, (double)d.place.pas, (int)b.sondes.eteintes,
+				(unsigned)b.faces, (double)b.groundOutside[1], d.cielImage ? "de l'image" : "constant", b.msFaces,
+				b.msRebonds, b.msSondes, (int)b.reflets, (int)d.settings.reflets, (int)b.reflectionsSide,
+				(int)b.reflectionsSide, (double)b.reflectionRays * 1e-6, b.msReflets);
 			return posee;
 		}
 
@@ -374,6 +410,7 @@ namespace nkentseu {
 			memory::NkCopy(dst, scene, base);
 			memory::NkCopy(dst + base, ".nkprep", 8u);
 		}
+
 		bool NkRrPreparedWrite(const char *path, const NkRrPreparedScene &s) {
 			NkVector<nk_uint8> f;
 			Band b;
@@ -381,6 +418,7 @@ namespace nkentseu {
 			DecrireScene(b, const_cast<NkRrPreparedScene &>(s)); // ecrire ne change rien a la scene
 			return path && path[0] && NkFile::WriteAllBytes(path, f);
 		}
+
 		bool NkRrPreparedRead(const char *path, NkRrPreparedScene &s) {
 			s = NkRrPreparedScene{};
 			if (!Relire(path, s, DecrireScene)) {
@@ -391,12 +429,14 @@ namespace nkentseu {
 				s.pieces[0].sommets[0].pos.x += 0.25f;
 			return true;
 		}
+
 		uint64 NkRrPreparedFingerprint(const NkRrPreparedScene &s) {
 			Band b;
 			b.mode = Band::NK_Mode_Fingerprint;
 			DecrireScene(b, const_cast<NkRrPreparedScene &>(s));
 			return b.h;
 		}
+
 		bool NkRrViewWrite(const char *path, const NkRrView &v) {
 			NkVector<nk_uint8> f;
 			Band b;
@@ -404,6 +444,7 @@ namespace nkentseu {
 			DescribeView(b, const_cast<NkRrView &>(v));
 			return path && path[0] && NkFile::WriteAllBytes(path, f);
 		}
+
 		bool NkRrViewRead(const char *path, NkRrView &v) {
 			v = NkRrView{};
 			return Relire(path, v, DescribeView);
@@ -423,7 +464,8 @@ namespace nkentseu {
 				NkRrPiece &m = s.pieces[i];
 				(void)NkSnprintf(m.name, sizeof(m.name), "morceau_%u", (unsigned)i);
 				const float32 t = 2.f + (float32)i;
-				const float32 p[4][3] = {{0.f, 0.f, 0.f}, {t, 0.f, 0.f}, {t, i ? t : 0.f, i ? 0.f : t}, {0.f, i ? t : 0.f, i ? 0.f : t}};
+				const float32 p[4][3] = {
+					{0.f, 0.f, 0.f}, {t, 0.f, 0.f}, {t, i ? t : 0.f, i ? 0.f : t}, {0.f, i ? t : 0.f, i ? 0.f : t}};
 				const uint32 q[6] = {0, 1, 2, 0, 2, 3};
 				for (uint32 k = 0; k < 6; ++k) {
 					NkVertex3D v{};
@@ -449,7 +491,7 @@ namespace nkentseu {
 			s.grille.active = true;
 			NkRrGrillePlacer(s.batMn, s.batMx, s.grille);
 			reported("la grille voxel : 40 x 32 x 40, des voxels de 17,5 cm",
-				s.grille.res[0] == 40u && s.grille.res[1] == 32u && s.grille.res[2] == 40u);
+					 s.grille.res[0] == 40u && s.grille.res[1] == 32u && s.grille.res[2] == 40u);
 			NkLightDesc lampe;
 			lampe.type = NkLightType::NK_LightType_Point;
 			lampe.position = {1.f, 2.f, 1.f};
@@ -460,7 +502,8 @@ namespace nkentseu {
 			NkRrPreparedScene t;
 			reported("la scene preparee s'ecrit", NkRrPreparedWrite(ch, s));
 			reported("elle se relit", NkRrPreparedRead(ch, t));
-			reported("la scene relue porte la meme empreinte", NkRrPreparedFingerprint(s) == NkRrPreparedFingerprint(t));
+			reported("la scene relue porte la meme empreinte",
+					 NkRrPreparedFingerprint(s) == NkRrPreparedFingerprint(t));
 			// tronquee d'un octet : refusee, et la scene rendue est vide
 			NkVector<nk_uint8> f = NkFile::ReadAllBytes(ch);
 			if (!f.Empty())
@@ -473,25 +516,30 @@ namespace nkentseu {
 			NkRrPiece *mt = t.pieces.Data();
 			NkVector<NkRrSurface> a;
 			NkRrSurfacePieces(mt, t.pieces.Size(), a);
-			reported("les surfaces suivent l'ordre des morceaux",
-				a.Size() == 3 && a[0].sommets == &mt[0].sommets && a[2].excluded && !a[0].excluded && a[2].indices == &mt[2].indices);
+			reported("les surfaces suivent l'ordre des morceaux", a.Size() == 3 && a[0].sommets == &mt[0].sommets &&
+																	  a[2].excluded && !a[0].excluded &&
+																	  a[2].indices == &mt[2].indices);
 			NkVector<NkVertex3D> l;
 			float32 c[3];
 			NkRrLocalPiece(s.pieces[1], l, c);
-			reported("les sommets locaux entourent le centre", l.Size() == 6 && l[0].pos.x == -1.5f && c[0] == 1.5f && c[1] == 1.5f);
+			reported("les sommets locaux entourent le centre",
+					 l.Size() == 6 && l[0].pos.x == -1.5f && c[0] == 1.5f && c[1] == 1.5f);
 
 			NkDrawCall3D dc;
 			NkRrMatiereDessin(s.pieces[2].matiere, dc);
-			reported("l'appel de dessin porte la matiere", dc.roughness == s.pieces[2].matiere.rugosite && dc.alpha == 0.18f);
+			reported("l'appel de dessin porte la matiere",
+					 dc.roughness == s.pieces[2].matiere.rugosite && dc.alpha == 0.18f);
 
 			NkRrView v, w;
 			v.oeil[1] = 1.5f;
 			v.fovY = 73.7f;
 			v.lumieres.PushBack(lampe);
 			(void)NkSnprintf(ch, sizeof(ch), "%s/banc_vue.nkvue", folder && folder[0] ? folder : ".");
-			reported("la vue s'ecrit et se relit", NkRrViewWrite(ch, v) && NkRrViewRead(ch, w) && w.oeil[1] == 1.5f && w.fovY == 73.7f &&
-												  w.lumieres.Size() == 1 && w.lumieres[0].position.y == 2.f);
-			NkPrintfOutput("[banc-scene-realiste] %d echec(s) -> %s\n", (int)failures, failures == 0 ? "VERT" : "ROUGE");
+			reported("la vue s'ecrit et se relit", NkRrViewWrite(ch, v) && NkRrViewRead(ch, w) && w.oeil[1] == 1.5f &&
+													   w.fovY == 73.7f && w.lumieres.Size() == 1 &&
+													   w.lumieres[0].position.y == 2.f);
+			NkPrintfOutput("[banc-scene-realiste] %d echec(s) -> %s\n", (int)failures,
+						   failures == 0 ? "VERT" : "ROUGE");
 			return failures;
 		}
 	} // namespace renderer

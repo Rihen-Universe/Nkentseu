@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkRHI_Device_Metal.mm — Backend Apple Metal
 // Compilé en Objective-C++ (.mm)
@@ -68,7 +70,8 @@ namespace nkentseu {
 				return MTLPixelFormatDepth32Float;
 			case NkGPUFormat::NK_GPUFormat_D24_Unorm_S8_Uint:
 #if TARGET_OS_OSX
-				return sNkMtlDepth24Stencil8 ? MTLPixelFormatDepth24Unorm_Stencil8 : MTLPixelFormatDepth32Float_Stencil8;
+				return sNkMtlDepth24Stencil8 ? MTLPixelFormatDepth24Unorm_Stencil8
+											 : MTLPixelFormatDepth32Float_Stencil8;
 #else
 				return MTLPixelFormatDepth32Float_Stencil8;
 #endif
@@ -451,7 +454,11 @@ namespace nkentseu {
 														  options:MTLResourceStorageModeShared];
 				id<MTLCommandBuffer> cmd = [mQueue commandBuffer];
 				id<MTLBlitCommandEncoder> blit = [cmd blitCommandEncoder];
-				[blit copyFromBuffer:stage sourceOffset:0 toBuffer:buf destinationOffset:0 size:(NSUInteger)desc.sizeBytes];
+				[blit copyFromBuffer:stage
+						 sourceOffset:0
+							 toBuffer:buf
+					destinationOffset:0
+								 size:(NSUInteger)desc.sizeBytes];
 				[blit endEncoding];
 				[cmd commit];
 				[cmd waitUntilCompleted];
@@ -937,9 +944,9 @@ namespace nkentseu {
 		// Metal cullait les faces AVANT : on voyait l'interieur des objets, eclaire
 		// par en dessous (CI du 2026-10-01, sphere de Tuto03).
 		p.frontFaceCCW = d.rasterizer.frontFace != NkFrontFace::NK_FrontFace_CCW;
-		p.cullMode = d.rasterizer.cullMode == NkCullMode::NK_CullMode_None	 ? 0
+		p.cullMode = d.rasterizer.cullMode == NkCullMode::NK_CullMode_None	  ? 0
 					 : d.rasterizer.cullMode == NkCullMode::NK_CullMode_Front ? 1
-																	 : 2;
+																			  : 2;
 		p.depthBiasConst = d.rasterizer.depthBiasConst;
 		p.depthBiasSlope = d.rasterizer.depthBiasSlope;
 		p.depthBiasClamp = d.rasterizer.depthBiasClamp;

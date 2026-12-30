@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKDESCS_H__
+#define __NKENTSEU_NKRHI_NKDESCS_H__
 /**
  * @file NkDescs.h
  * @brief Descripteurs de création de toutes les ressources du RHI (tampons, textures, pipelines, passes...).
@@ -45,8 +50,8 @@ namespace nkentseu {
 			 * @return La description (usage NK_ResourceUsage_Immutable, liaison NK_BindFlags_Vertex_Buffer).
 			 */
 			static NkBufferDesc Vertex(uint64 sz, const void *data = nullptr) {
-				return {sz, NkBufferType::NK_BufferType_Vertex, NkResourceUsage::NK_ResourceUsage_Immutable, NkBindFlags::NK_BindFlags_Vertex_Buffer,
-						data};
+				return {sz, NkBufferType::NK_BufferType_Vertex, NkResourceUsage::NK_ResourceUsage_Immutable,
+						NkBindFlags::NK_BindFlags_Vertex_Buffer, data};
 			}
 
 			/**
@@ -56,7 +61,8 @@ namespace nkentseu {
 			 * @return La description.
 			 */
 			static NkBufferDesc VertexDynamic(uint64 sz) {
-				return {sz, NkBufferType::NK_BufferType_Vertex, NkResourceUsage::NK_ResourceUsage_Upload, NkBindFlags::NK_BindFlags_Vertex_Buffer};
+				return {sz, NkBufferType::NK_BufferType_Vertex, NkResourceUsage::NK_ResourceUsage_Upload,
+						NkBindFlags::NK_BindFlags_Vertex_Buffer};
 			}
 
 			/**
@@ -67,7 +73,8 @@ namespace nkentseu {
 			 * @return La description (usage NK_ResourceUsage_Immutable, liaison NK_BindFlags_Index_Buffer).
 			 */
 			static NkBufferDesc Index(uint64 sz, const void *data = nullptr) {
-				return {sz, NkBufferType::NK_BufferType_Index, NkResourceUsage::NK_ResourceUsage_Immutable, NkBindFlags::NK_BindFlags_Index_Buffer, data};
+				return {sz, NkBufferType::NK_BufferType_Index, NkResourceUsage::NK_ResourceUsage_Immutable,
+						NkBindFlags::NK_BindFlags_Index_Buffer, data};
 			}
 
 			/**
@@ -77,7 +84,8 @@ namespace nkentseu {
 			 * @return La description.
 			 */
 			static NkBufferDesc IndexDynamic(uint64 sz) {
-				return {sz, NkBufferType::NK_BufferType_Index, NkResourceUsage::NK_ResourceUsage_Upload, NkBindFlags::NK_BindFlags_Index_Buffer};
+				return {sz, NkBufferType::NK_BufferType_Index, NkResourceUsage::NK_ResourceUsage_Upload,
+						NkBindFlags::NK_BindFlags_Index_Buffer};
 			}
 
 			/**
@@ -87,18 +95,21 @@ namespace nkentseu {
 			 * @return La description (liaison NK_UNIFORM_BUFFER).
 			 */
 			static NkBufferDesc Uniform(uint64 sz) {
-				return {sz, NkBufferType::NK_BufferType_Uniform, NkResourceUsage::NK_ResourceUsage_Upload, NkBindFlags::NK_BindFlags_Uniform_Buffer};
+				return {sz, NkBufferType::NK_BufferType_Uniform, NkResourceUsage::NK_ResourceUsage_Upload,
+						NkBindFlags::NK_BindFlags_Uniform_Buffer};
 			}
 
 			/**
 			 * @fn Storage
 			 * @brief Tampon de stockage, lu et écrit par les nuanceurs (SSBO ou UAV).
 			 * @param sz      Taille en octets.
-			 * @param cpuRead Vrai pour que le CPU puisse relire le tampon (usage NK_ResourceUsage_Readback au lieu de NK_ResourceUsage_Default).
+			 * @param cpuRead Vrai pour que le CPU puisse relire le tampon (usage NK_ResourceUsage_Readback au lieu de
+			 * NK_ResourceUsage_Default).
 			 * @return La description (liaisons NK_BindFlags_Storage_Buffer et NK_BindFlags_Unordered_Access).
 			 */
 			static NkBufferDesc Storage(uint64 sz, bool cpuRead = false) {
-				NkResourceUsage usage = cpuRead ? NkResourceUsage::NK_ResourceUsage_Readback : NkResourceUsage::NK_ResourceUsage_Default;
+				NkResourceUsage usage =
+					cpuRead ? NkResourceUsage::NK_ResourceUsage_Readback : NkResourceUsage::NK_ResourceUsage_Default;
 				return {sz, NkBufferType::NK_BufferType_Storage, usage,
 						NkBindFlags::NK_BindFlags_Storage_Buffer | NkBindFlags::NK_BindFlags_Unordered_Access};
 			}
@@ -110,7 +121,8 @@ namespace nkentseu {
 			 * @return La description (type NK_BufferType_Staging, usage NK_ResourceUsage_Upload, sans liaison).
 			 */
 			static NkBufferDesc Staging(uint64 sz) {
-				return {sz, NkBufferType::NK_BufferType_Staging, NkResourceUsage::NK_ResourceUsage_Upload, NkBindFlags::NK_BindFlags_None};
+				return {sz, NkBufferType::NK_BufferType_Staging, NkResourceUsage::NK_ResourceUsage_Upload,
+						NkBindFlags::NK_BindFlags_None};
 			}
 	};
 
@@ -164,9 +176,11 @@ namespace nkentseu {
 			 * @param h    Hauteur en pixels.
 			 * @param fmt  Format (RGBA8 sRGB par défaut).
 			 * @param msaa Nombre d'échantillons par pixel.
-			 * @return La description (un seul mip, liaisons NK_BindFlags_Render_Target et NK_BindFlags_Shader_Resource).
+			 * @return La description (un seul mip, liaisons NK_BindFlags_Render_Target et
+			 * NK_BindFlags_Shader_Resource).
 			 */
-			static NkTextureDesc RenderTarget(uint32 w, uint32 h, NkGPUFormat fmt = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB,
+			static NkTextureDesc RenderTarget(uint32 w, uint32 h,
+											  NkGPUFormat fmt = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB,
 											  NkSampleCount msaa = NkSampleCount::NK_SampleCount_S1) {
 				NkTextureDesc d;
 				d.type = NkTextureType::NK_TextureType_Tex_2D;
@@ -186,7 +200,8 @@ namespace nkentseu {
 			 * @param h    Hauteur en pixels.
 			 * @param fmt  Format de profondeur (D32 par défaut).
 			 * @param msaa Nombre d'échantillons par pixel.
-			 * @return La description (un seul mip, liaisons NK_BindFlags_Depth_Stencil et NK_BindFlags_Shader_Resource).
+			 * @return La description (un seul mip, liaisons NK_BindFlags_Depth_Stencil et
+			 * NK_BindFlags_Shader_Resource).
 			 */
 			static NkTextureDesc DepthStencil(uint32 w, uint32 h, NkGPUFormat fmt = NkGPUFormat::NK_GPUFormat_D32_Float,
 											  NkSampleCount msaa = NkSampleCount::NK_SampleCount_S1) {
@@ -209,9 +224,11 @@ namespace nkentseu {
 			 * @param mips Nombre de niveaux de mip (0 par défaut : toute la chaîne).
 			 * @return La description (6 couches).
 			 */
-			static NkTextureDesc Cubemap(uint32 sz, NkGPUFormat fmt = NkGPUFormat::NK_GPUFormat_RGBA16_Float, uint32 mips = 0) {
-				return {NkTextureType::NK_TextureType_Cube,			fmt, sz, sz, 1, 6, mips, NkSampleCount::NK_SampleCount_S1,
-						NkBindFlags::NK_BindFlags_Shader_Resource};
+			static NkTextureDesc Cubemap(uint32 sz, NkGPUFormat fmt = NkGPUFormat::NK_GPUFormat_RGBA16_Float,
+										 uint32 mips = 0) {
+				return {
+					NkTextureType::NK_TextureType_Cube,		  fmt, sz, sz, 1, 6, mips, NkSampleCount::NK_SampleCount_S1,
+					NkBindFlags::NK_BindFlags_Shader_Resource};
 			}
 
 			/**
@@ -221,9 +238,11 @@ namespace nkentseu {
 			 * @param h   Hauteur en pixels.
 			 * @param d2  Profondeur en pixels.
 			 * @param fmt Format (R32 flottant par défaut).
-			 * @return La description (un seul mip, liaisons NK_BindFlags_Shader_Resource et NK_BindFlags_Unordered_Access).
+			 * @return La description (un seul mip, liaisons NK_BindFlags_Shader_Resource et
+			 * NK_BindFlags_Unordered_Access).
 			 */
-			static NkTextureDesc Tex3D(uint32 w, uint32 h, uint32 d2, NkGPUFormat fmt = NkGPUFormat::NK_GPUFormat_R32_Float) {
+			static NkTextureDesc Tex3D(uint32 w, uint32 h, uint32 d2,
+									   NkGPUFormat fmt = NkGPUFormat::NK_GPUFormat_R32_Float) {
 				return {NkTextureType::NK_TextureType_Tex_3D,
 						fmt,
 						w,
@@ -536,7 +555,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn ShadowMap
-			 * @brief État d'une passe d'ombre : biais de profondeur (constant 1,25, pente 1,75) et faces AVANT écartées.
+			 * @brief État d'une passe d'ombre : biais de profondeur (constant 1,25, pente 1,75) et faces AVANT
+			 * écartées.
 			 * @return La description.
 			 */
 			static NkRasterizerDesc ShadowMap() {
@@ -918,7 +938,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn AddSWFragment
-			 * @brief Ajoute une étape de fragments logicielle à partir d'une fonction ; une copie est allouée sur le tas.
+			 * @brief Ajoute une étape de fragments logicielle à partir d'une fonction ; une copie est allouée sur le
+			 * tas.
 			 * @param fn Fonction du nuanceur de pixels.
 			 * @return La description elle-même.
 			 * @note Comme AddSWVertex, l'étape est ajoutée deux fois avec le même pointeur.
@@ -1112,9 +1133,9 @@ namespace nkentseu {
 			static NkRenderPassDesc GBuffer() {
 				// Albedo, Normal, ORMa (Occlusion/Roughness/Metal/alpha), Emission
 				NkRenderPassDesc rp;
-				rp.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_RGBA8_SRGB))	 // albedo
+				rp.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_RGBA8_SRGB))	   // albedo
 					.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_RGBA16_Float)) // normal
-					.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_RGBA8_Unorm))	 // ORM
+					.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_RGBA8_Unorm))  // ORM
 					.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_RGBA16_Float)) // emission
 					.SetDepth(NkAttachmentDesc::Depth());
 				return rp;
@@ -1239,17 +1260,18 @@ namespace nkentseu {
 	// =============================================================================
 	/**
 	 * @enum NkDescriptorType
-	 * @brief Sorte de ressource qu'un descripteur relie à un nuanceur (uniformes, stockage, texture, échantillonneur...).
-	 * @note NK_DescriptorType_Acceleration_Structure (une TLAS lue par rayQuery) n'est prise en charge que par Vulkan avec le lancer
-	 *       de rayons activé.
+	 * @brief Sorte de ressource qu'un descripteur relie à un nuanceur (uniformes, stockage, texture,
+	 * échantillonneur...).
+	 * @note NK_DescriptorType_Acceleration_Structure (une TLAS lue par rayQuery) n'est prise en charge que par Vulkan
+	 * avec le lancer de rayons activé.
 	 */
 	enum class NkDescriptorType : uint32 {
 		NK_DescriptorType_Uniform_Buffer,
 		NK_DescriptorType_Uniform_Buffer_Dynamic,
 		NK_DescriptorType_Storage_Buffer,
 		NK_DescriptorType_Storage_Buffer_Dynamic,
-		NK_DescriptorType_Sampled_Texture,		   // texture + sampler séparés
-		NK_DescriptorType_Storage_Texture,		   // image load/store
+		NK_DescriptorType_Sampled_Texture,		  // texture + sampler séparés
+		NK_DescriptorType_Storage_Texture,		  // image load/store
 		NK_DescriptorType_Combined_Image_Sampler, // texture + sampler combinés (GL style)
 		NK_DescriptorType_Sampler,
 		NK_DescriptorType_Input_Attachment, // subpass input (Vulkan)
@@ -1288,7 +1310,8 @@ namespace nkentseu {
 			 * @return La disposition elle-même, pour enchaîner les appels.
 			 */
 			NkDescriptorSetLayoutDesc &Add(uint32 binding, NkDescriptorType type,
-										   NkShaderStage stages = NkShaderStage::NK_SLStage_All_Graphics, uint32 count = 1) {
+										   NkShaderStage stages = NkShaderStage::NK_SLStage_All_Graphics,
+										   uint32 count = 1) {
 				bindings.PushBack({binding, type, count, stages});
 				return *this;
 			}
@@ -1340,7 +1363,8 @@ namespace nkentseu {
 			NkSamplerHandle sampler;
 			// Layout attendu pour la texture
 			NkResourceState textureLayout = NkResourceState::NK_ResourceState_Shader_Read;
-			// (13/11/2026, plan RTX etape 1) la structure d'acceleration (type NK_DescriptorType_Acceleration_Structure)
+			// (13/11/2026, plan RTX etape 1) la structure d'acceleration (type
+			// NK_DescriptorType_Acceleration_Structure)
 			NkAccelStructHandle accelStruct;
 	};
 
@@ -1372,7 +1396,8 @@ namespace nkentseu {
 	 */
 	struct NkTlasInstance {
 			float32 transform[12] = {1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f};
-			uint32 instanceId = 0; ///< 24 bits : gl_InstanceCustomIndexEXT / rayQueryGetIntersectionInstanceCustomIndexEXT
+			uint32 instanceId =
+				0; ///< 24 bits : gl_InstanceCustomIndexEXT / rayQueryGetIntersectionInstanceCustomIndexEXT
 			uint8 mask = 0xFF;
 			NkAccelStructHandle blas;
 	};
@@ -1541,3 +1566,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKDESCS_H__

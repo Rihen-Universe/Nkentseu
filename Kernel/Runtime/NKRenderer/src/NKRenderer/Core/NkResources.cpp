@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkResources.cpp  — NKRenderer v5.0
 // =============================================================================
@@ -27,12 +29,14 @@ namespace nkentseu {
 
 			logger.Info("[NkResources]   1.a CreateDefaultTextures...\n");
 			if (!CreateDefaultTextures()) {
-				NkRSetLastError(NkRResult::NK_RResult_Err_Out_Of_Memory, "NkResources : default textures creation failed");
+				NkRSetLastError(NkRResult::NK_RResult_Err_Out_Of_Memory,
+								"NkResources : default textures creation failed");
 				return NkRResult::NK_RResult_Err_Out_Of_Memory;
 			}
 			logger.Info("[NkResources]   1.b CreateDefaultSamplers...\n");
 			if (!CreateDefaultSamplers()) {
-				NkRSetLastError(NkRResult::NK_RResult_Err_Out_Of_Memory, "NkResources : default samplers creation failed");
+				NkRSetLastError(NkRResult::NK_RResult_Err_Out_Of_Memory,
+								"NkResources : default samplers creation failed");
 				return NkRResult::NK_RResult_Err_Out_Of_Memory;
 			}
 			logger.Info("[NkResources]   1.c CreateStandardLayouts...\n");

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 
 // =============================================================================
@@ -12,9 +14,11 @@
 
 /**
  * @file NkWayland.h
- * @brief Point d'entrée Linux Wayland : vérifie l'environnement Wayland (avec repli WSLg), démarre le runtime et appelle nkmain().
+ * @brief Point d'entrée Linux Wayland : vérifie l'environnement Wayland (avec repli WSLg), démarre le runtime et
+ * appelle nkmain().
  * @ingroup NKWindow
- * @note La connexion au compositeur (wl_display_connect) est établie par fenêtre dans NkWaylandWindow.cpp, pas ici : ce fichier vérifie seulement que WAYLAND_DISPLAY et XDG_RUNTIME_DIR désignent un socket existant.
+ * @note La connexion au compositeur (wl_display_connect) est établie par fenêtre dans NkWaylandWindow.cpp, pas ici : ce
+ * fichier vérifie seulement que WAYLAND_DISPLAY et XDG_RUNTIME_DIR désignent un socket existant.
  */
 
 #include "NKWindow/Core/NkEntry.h"
@@ -45,7 +49,8 @@ namespace {
 	 * @brief Dit si le socket du compositeur existe.
 	 * @param runtimeDir Dossier d'exécution (XDG_RUNTIME_DIR).
 	 * @param displayName Nom du socket (WAYLAND_DISPLAY).
-	 * @return true si le chemin runtimeDir/displayName est accessible ; false si un argument est vide ou si le chemin est trop long.
+	 * @return true si le chemin runtimeDir/displayName est accessible ; false si un argument est vide ou si le chemin
+	 * est trop long.
 	 */
 	bool NkWaylandSocketExists(const char *runtimeDir, const char *displayName) {
 		if (!runtimeDir || !runtimeDir[0] || !displayName || !displayName[0]) {
@@ -61,7 +66,8 @@ namespace {
 	}
 
 	/**
-	 * @brief Sous WSLg, remplace XDG_RUNTIME_DIR par /mnt/wslg/runtime-dir quand le socket n'existe pas dans le dossier courant mais existe là.
+	 * @brief Sous WSLg, remplace XDG_RUNTIME_DIR par /mnt/wslg/runtime-dir quand le socket n'existe pas dans le dossier
+	 * courant mais existe là.
 	 * @param displayName Nom du socket (WAYLAND_DISPLAY).
 	 */
 	void NkWaylandMaybeFixWslRuntimeDir(const char *displayName) {
@@ -80,7 +86,8 @@ namespace {
 } // namespace
 
 /**
- * @brief Point d'entrée du processus : vérifie ou répare l'environnement Wayland (WAYLAND_DISPLAY par défaut wayland-0), démarre le runtime, appelle nkmain() puis l'arrête.
+ * @brief Point d'entrée du processus : vérifie ou répare l'environnement Wayland (WAYLAND_DISPLAY par défaut
+ * wayland-0), démarre le runtime, appelle nkmain() puis l'arrête.
  * @param argc Nombre d'arguments.
  * @param argv Arguments du processus.
  * @return Le code rendu par nkmain(), 1 si l'environnement Wayland est invalide, -1 si le runtime n'a pas démarré.

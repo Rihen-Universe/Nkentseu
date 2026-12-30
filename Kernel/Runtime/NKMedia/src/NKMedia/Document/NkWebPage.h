@@ -1,5 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la
+// racine du dépôt
 // =============================================================================
 
 /**
@@ -62,13 +66,12 @@ namespace nkentseu {
 		 * @brief Rend le texte de l'article d'une page HTML, un paragraphe par bloc, séparés par une ligne vide.
 		 * @param html Le code HTML de la page ; il passe d'abord par XhtmlToText.
 		 * @param kept Reçoit le nombre de blocs gardés (remis à 0 à l'entrée).
-		 * @param dropped Reçoit le nombre de blocs jetés, blocs vides compris (remis à 0 à l'entrée) : un tri qui ne dit
-		 *        pas ce qu'il a jeté ne se vérifie pas.
+		 * @param dropped Reçoit le nombre de blocs jetés, blocs vides compris (remis à 0 à l'entrée) : un tri qui ne
+		 * dit pas ce qu'il a jeté ne se vérifie pas.
 		 * @param minLength Longueur minimale d'un bloc gardé, en octets (voir ArticleBlock).
 		 * @return Le texte gardé ; vide si aucun bloc ne passe le tri.
 		 */
-		inline NkString WebPageToText(const NkString &html, int64 &kept, int64 &dropped,
-										 nk_size minLength = 180) {
+		inline NkString WebPageToText(const NkString &html, int64 &kept, int64 &dropped, nk_size minLength = 180) {
 			kept = 0;
 			dropped = 0;
 			const NkString raw = XhtmlToText(html);

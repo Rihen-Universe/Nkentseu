@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 
 // =============================================================================
@@ -16,7 +18,8 @@
  * @file NkAppleMobile.h
  * @brief Point d'entrée iOS, tvOS et visionOS, côté C++ pur : définit main() et délègue à NkAppleMobileRunApp.
  * @ingroup NKWindow
- * @note Tout l'Objective-C (UIApplication, délégué) vit dans NkAppleMobileMain.mm, compilé par NKWindow ; le nom d'application par défaut NK_APP_NAME est générique ("ios_app").
+ * @note Tout l'Objective-C (UIApplication, délégué) vit dans NkAppleMobileMain.mm, compilé par NKWindow ; le nom
+ * d'application par défaut NK_APP_NAME est générique ("ios_app").
  */
 
 #include "NKWindow/Core/NkEntry.h"

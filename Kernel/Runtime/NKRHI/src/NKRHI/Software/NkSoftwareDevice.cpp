@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkRHI_Device_SW.cpp — Software Rasterizer
 // =============================================================================
@@ -25,8 +27,8 @@
 #include <cassert>
 
 #if defined(NKENTSEU_PLATFORM_HARMONYOS)
-	#include <sys/mman.h> // mmap/munmap du BufferHandle natif (présentation logicielle)
-	#include <unistd.h>
+#include <sys/mman.h> // mmap/munmap du BufferHandle natif (présentation logicielle)
+#include <unistd.h>
 #endif
 
 #define NK_SW_LOG(...) logger_src.Infof("[NkRHI_SW] " __VA_ARGS__)
@@ -154,7 +156,10 @@ namespace nkentseu {
 		int x0 = (int)math::NkFloor(px), y0 = (int)math::NkFloor(py);
 		int x1 = x0 + 1, y1 = y0 + 1;
 		float32 fx = px - x0, fy = py - y0;
-		auto wrap = [](int v, int sz) { return ((v % sz) + sz) % sz; };
+		auto wrap = [](int v, int sz) {
+			// Repli d'une coordonnée qui déborde.
+			return ((v % sz) + sz) % sz;
+		};
 		NkSWColor c00 = Read((uint32)wrap(x0, w), (uint32)wrap(y0, h), mip);
 		NkSWColor c10 = Read((uint32)wrap(x1, w), (uint32)wrap(y0, h), mip);
 		NkSWColor c01 = Read((uint32)wrap(x0, w), (uint32)wrap(y1, h), mip);
@@ -777,7 +782,8 @@ namespace nkentseu {
 		auto depthH = CreateTexture(dd);
 
 		NkRenderPassDesc rpd;
-		rpd.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_RGBA8_Unorm)).SetDepth(NkAttachmentDesc::Depth());
+		rpd.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_RGBA8_Unorm))
+			.SetDepth(NkAttachmentDesc::Depth());
 		mSwapchainRP = CreateRenderPass(rpd);
 
 		NkFramebufferDesc fbd;
@@ -1078,10 +1084,10 @@ namespace nkentseu {
 				NkSLCompileOptions o;
 				o.optimize = false;
 				o.debugInfo = false;
-				auto vr = comp.CompileWithReflection(NkString(vSw), NkSLStage::NK_SLStage_Vertex, NkSLTarget::NK_SLTarget_Bytecode, o,
-													 "sw.vert");
-				auto fr = comp.CompileWithReflection(NkString(fSw), NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_Bytecode, o,
-													 "sw.frag");
+				auto vr = comp.CompileWithReflection(NkString(vSw), NkSLStage::NK_SLStage_Vertex,
+													 NkSLTarget::NK_SLTarget_Bytecode, o, "sw.vert");
+				auto fr = comp.CompileWithReflection(NkString(fSw), NkSLStage::NK_SLStage_Fragment,
+													 NkSLTarget::NK_SLTarget_Bytecode, o, "sw.frag");
 				if (!vr.result.success)
 					for (auto &e : vr.result.errors)
 						NK_SW_LOG("VM vert L%u: %s\n", e.line, e.message.CStr());
@@ -1150,7 +1156,10 @@ namespace nkentseu {
 									o[0] = o[1] = o[2] = o[3] = 1.f;
 								}
 							};
-							env.texSize = [](void *, int, float o[2]) { o[0] = o[1] = 1.f; };
+							env.texSize = [](void *, int, float o[2]) {
+								// Sans texture : taille d'un texel.
+								o[0] = o[1] = 1.f;
+							};
 							NkSLVM::Execute(*fp, env);
 							return {outBuf[0], outBuf[1], outBuf[2], outBuf[3]};
 						};
@@ -1773,7 +1782,10 @@ namespace nkentseu {
 					const uint8 *v = (const uint8 *)vdata + (uint64)idx * stride;
 					// Lecture BORNÉE par le stride réel (évite tout OOB). Layout NKRenderer :
 					// aPos@0 aNormal@12 aTangent@24 aUV@36 aUV2@44 aColor@52.
-					auto g = [&](uint32 o, float def) -> float { return (o + 4u <= stride) ? rf(v, o) : def; };
+					auto g = [&](uint32 o, float def) -> float {
+						// Lit un flottant, ou la valeur par défaut hors du sommet.
+						return (o + 4u <= stride) ? rf(v, o) : def;
+					};
 					const float px = g(0, 0.f), py = g(4, 0.f), pz = g(8, 0.f);
 					const float nx = g(12, 0.f), ny = g(16, 0.f), nz = g(20, 1.f);
 					const float uu = g(36, 0.f), vv = g(40, 0.f);
@@ -1974,8 +1986,8 @@ namespace nkentseu {
 							float tilePx = (tuv[2] - tuv[0]) * (float)aw;
 							if (tilePx < 1.f)
 								tilePx = 1.f;
-							const float texelW = 2.f * (wr > 1e-4f ? wr : 1e-4f)
-												 / ((sxr > 1e-6f ? sxr : 1e-6f) * tilePx);
+							const float texelW =
+								2.f * (wr > 1e-4f ? wr : 1e-4f) / ((sxr > 1e-6f ? sxr : 1e-6f) * tilePx);
 							const float nBias = nBiasTexels * texelW;
 							const float wpx = f.attrs[0] + nx * nBias, wpy = f.attrs[1] + ny * nBias,
 										wpz = f.attrs[2] + nz * nBias;
@@ -2630,8 +2642,8 @@ namespace nkentseu {
 				// accessibles qu'après mmap du fd du handle (cf. sample NDK drawing).
 				BufferHandle *handle = OH_NativeWindow_GetBufferHandleFromNative(buffer);
 				if (handle) {
-					void *addr = mmap(handle->virAddr, (size_t)handle->size, PROT_READ | PROT_WRITE, MAP_SHARED,
-									  handle->fd, 0);
+					void *addr =
+						mmap(handle->virAddr, (size_t)handle->size, PROT_READ | PROT_WRITE, MAP_SHARED, handle->fd, 0);
 					if (addr != MAP_FAILED) {
 						// Copie ligne à ligne : la surface peut être plus large que
 						// l'image (stride en octets), pas de swap de canaux (RGBA = RGBA).
@@ -2663,6 +2675,7 @@ namespace nkentseu {
 		// (normal pendant la phase d'initialisation avant OnSurfaceCreated)
 
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
+		// clang-format off
 		EM_ASM(
 			{
 				var id = UTF8ToString($0);
@@ -2686,6 +2699,7 @@ namespace nkentseu {
 				ctx.putImageData(imgData, 0, 0);
 			},
 			mData.canvasId, (int)mWidth, (int)mHeight, (int)(uintptr_t)pixels);
+		// clang-format on
 #endif
 
 		// #if defined(NKENTSEU_PLATFORM_WINDOWS)

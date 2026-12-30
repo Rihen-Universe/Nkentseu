@@ -1,6 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
-// NkOrphanBindings.h — (02/12/2026, trr23) ce que les dorsaux partagent pour les LIAISONS ORPHELINES.
+// NkOrphanBindings.h — (02/12/2026) ce que les dorsaux partagent pour les LIAISONS ORPHELINES.
 //
 // Une liaison orpheline : un jeu de descripteurs (ou un framebuffer) qui lie encore une texture, un tampon ou un
 // echantillonneur DETRUIT. Le 02/12, sous DX11, eteindre les reflets d'ecran detruisait leurs cibles alors que le jeu
@@ -18,6 +20,9 @@
  * @ingroup RHIModule
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKORPHANBINDINGS_H__
+#define __NKENTSEU_NKRHI_NKORPHANBINDINGS_H__
 #include "NKCore/NkTypes.h"
 #include "NKPlatform/NkEnv.h"
 
@@ -38,7 +43,7 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkRhiSubmitMutation
-	 * @brief (trr23, demande de noyaux-vitesse) La contre-epreuve du banc des erreurs du peripherique :
+	 * @brief (demande de noyaux-vitesse) La contre-epreuve du banc des erreurs du peripherique :
 	 *        NK_RHI_SOUMISSION_MUTATION=1 fait IGNORER le retour des soumissions (le comportement d'avant le 02/12) ;
 	 *        le banc NkRhiErrorBench doit alors rougir. Aucune application ne doit la poser.
 	 * @return vrai si la variable est posee (lue une fois par processus).
@@ -50,7 +55,7 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkRhiReadbackLogging
-	 * @brief (02/12/2026, trr24, demande de noyaux-vitesse) Le RELEVE DES RETOURS LUS : avec NK_RHI_RETOURS_LUS=1, un
+	 * @brief (02/12/2026, demande de noyaux-vitesse) Le RELEVE DES RETOURS LUS : avec NK_RHI_RETOURS_LUS=1, un
 	 *        dispositif note le nom de chaque appel dont il a lu le retour (Vulkan : CheckResult ; OpenGL :
 	 *        glGetGraphicsResetStatus apres la presentation) et le journalise a l'extinction.
 	 * @return vrai si la variable est posee (lue une fois par processus).
@@ -61,10 +66,11 @@ namespace nkentseu {
 		static const bool sReport = env::GetEnvVar("NK_RHI_RETOURS_LUS") != nullptr;
 		return sReport;
 	}
+
 	/**
 	 * @fn NkRhiClearMutation
-	 * @brief (02/12/2026, trr25) La contre-epreuve du banc de l'effacement (NkRhiClearBench) : avec
-	 *        NK_RHI_EFFACEMENT_MUTATION=1, le ClearBuffer de DX11 et de DX12 (trr26) n'enregistre PAS le remplissage
+	 * @brief (02/12/2026) La contre-epreuve du banc de l'effacement (NkRhiClearBench) : avec
+	 *        NK_RHI_EFFACEMENT_MUTATION=1, le ClearBuffer de DX11 et de DX12 n'enregistre PAS le remplissage
 	 *        (l'ancien « vrai » menteur) : le banc doit rougir. Aucune application ne la pose.
 	 * @return vrai si la variable est posee (lue une fois par processus).
 	 */
@@ -72,9 +78,10 @@ namespace nkentseu {
 		static const bool sMutation = env::GetEnvVar("NK_RHI_EFFACEMENT_MUTATION") != nullptr;
 		return sMutation;
 	}
+
 	/**
 	 * @fn NkRhiGlSimulatedLoss
-	 * @brief (trr24) Le banc OpenGL de la perte du contexte : avec NK_RHI_GL_PERTE_SIMULEE=1, le premier
+	 * @brief Le banc OpenGL de la perte du contexte : avec NK_RHI_GL_PERTE_SIMULEE=1, le premier
 	 *        glGetGraphicsResetStatus lu apres la presentation est REMPLACE par GL_UNKNOWN_CONTEXT_RESET.
 	 * @return vrai si la variable est posee (lue une fois par processus).
 	 * @note Le contexte reste sain : seul le chemin du retour est eprouve, l'appel etant nomme « ... (banc) ». Aucune
@@ -84,6 +91,7 @@ namespace nkentseu {
 		static const bool sSimulated = env::GetEnvVar("NK_RHI_GL_PERTE_SIMULEE") != nullptr;
 		return sSimulated;
 	}
+
 	/**
 	 * @brief Le nombre de lignes de journal ecrites par dispositif pour les liaisons orphelines ; au-dela, elles sont
 	 *        seulement comptees (OrphanBindings() de chaque dispositif).
@@ -91,3 +99,5 @@ namespace nkentseu {
 	static constexpr uint64 kNkRhiBindingLogMax = 16;
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKORPHANBINDINGS_H__

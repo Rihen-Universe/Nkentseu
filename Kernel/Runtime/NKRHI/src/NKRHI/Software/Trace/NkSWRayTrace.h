@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKSWRAYTRACE_H__
+#define __NKENTSEU_NKRHI_NKSWRAYTRACE_H__
 // =============================================================================
 // NkSWRayTrace.h — Ray-tracing CPU (Phase 4 BPR, fondation)
 //
@@ -347,7 +352,8 @@ namespace nkentseu {
 				 * @param tMin La distance minimale acceptée.
 				 * @param tBest Reçoit la distance du plus proche (1e30 si aucun).
 				 * @return L'indice du triangle dans `tris`, -1 si aucun.
-				 * @note Pile de parcours de 64 : au-delà de 62 entrées, les enfants ne sont plus visités (limite connue).
+				 * @note Pile de parcours de 64 : au-delà de 62 entrées, les enfants ne sont plus visités (limite
+				 * connue).
 				 */
 				int Closest(const Ray &r, float tMin, float &tBest) const {
 					tBest = 1e30f;
@@ -582,8 +588,8 @@ namespace nkentseu {
 		 * @param q Les réglages ; la récursion s'arrête à q.maxDepth.
 		 * @return La couleur.
 		 */
-		static V3 TraceRay(const Ray &r, const BVH &bvh, const Tri *triangles, const V3 &lightDir, const V3 &sky, int depth,
-						   const Quality &q) {
+		static V3 TraceRay(const Ray &r, const BVH &bvh, const Tri *triangles, const V3 &lightDir, const V3 &sky,
+						   int depth, const Quality &q) {
 			float t;
 			const int hit = bvh.Closest(r, 1e-3f, t);
 			if (hit < 0)
@@ -679,7 +685,12 @@ namespace nkentseu {
 			threading::NkThreadPool &pool = threading::NkThreadPool::GetGlobal();
 			if (!s_rtNoMT && pool.GetNumWorkers() > 1) {
 				const nk_size grain = (nk_size)((uint32)H / (pool.GetNumWorkers() * 4u) + 1u);
-				pool.ParallelFor((nk_size)H, [&](nk_size yy) { renderRow((int)yy); }, grain);
+				pool.ParallelFor((nk_size)H,
+								 [&](nk_size yy) {
+									 // Une ligne par tâche.
+									 renderRow((int)yy);
+								 },
+								 grain);
 				pool.Join();
 			} else {
 				for (int y = 0; y < H; ++y)
@@ -757,7 +768,8 @@ namespace nkentseu {
 			const math::NkMat4f proj =
 				math::NkMat4f::Perspective(math::NkAngle(45.f), (float)W / (float)H, 0.1f, 100.f);
 			const V3 lightDir = Normalize(V3(-0.6f, -1.0f, -0.4f));
-			RenderScene(backbuf, W, H, view, proj, triangles, n, lightDir, V3(0.55f, 0.75f, 0.95f), Quality::Live(), bgra);
+			RenderScene(backbuf, W, H, view, proj, triangles, n, lightDir, V3(0.55f, 0.75f, 0.95f), Quality::Live(),
+						bgra);
 		}
 
 		// ── Self-test : ray-trace une scène (sol + cube + ombre) → fichier PPM ────
@@ -794,3 +806,5 @@ namespace nkentseu {
 
 	} // namespace swtrace
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKSWRAYTRACE_H__

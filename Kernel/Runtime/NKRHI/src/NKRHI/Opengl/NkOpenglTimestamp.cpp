@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkOpenglTimestamp.cpp — le chrono GPU du backend OpenGL (2026-09-04).
 //
@@ -54,7 +56,8 @@ namespace nkentseu {
 		if (!NK_GL_QUERY_COUNTER || !NK_GL_GET_QUERY_UI64 || !glad_glGenQueries) {
 			if (!mTsMissingReported) {
 				mTsMissingReported = true;
-				fprintf(stderr, "[NkGL] chrono GPU absent : glQueryCounter(GL_TIMESTAMP) indisponible sur ce contexte -- le HUD dira « -- »\n");
+				fprintf(stderr, "[NkGL] chrono GPU absent : glQueryCounter(GL_TIMESTAMP) indisponible sur ce contexte "
+								"-- le HUD dira « -- »\n");
 			}
 			return;
 		}
@@ -81,7 +84,9 @@ namespace nkentseu {
 		if (!outNs || count < 2 || !NK_GL_GET_QUERY_UI64)
 			return false;
 		bool ok0 = false;
-		for (uint32 idx = 0; idx < kTsIdx && (idx + 1u) * 2u <= count; ++idx) { // borne par `count` : avec kTsIdx = 32, la borne d'avant ecrivait 32 paires dans le ns[4] de l'appelant (SIGSEGV en 0x0, mesure le 05/09)
+		for (uint32 idx = 0; idx < kTsIdx && (idx + 1u) * 2u <= count;
+			 ++idx) { // borne par `count` : avec kTsIdx = 32, la borne d'avant ecrivait 32 paires dans le ns[4] de
+					  // l'appelant (SIGSEGV en 0x0, mesure le 05/09)
 			outNs[idx * 2] = outNs[idx * 2 + 1] = 0;
 			for (uint32 k = 1; k <= kTsRing; ++k) {
 				const uint32 s = (mTsSlot[idx] + k) % kTsRing;

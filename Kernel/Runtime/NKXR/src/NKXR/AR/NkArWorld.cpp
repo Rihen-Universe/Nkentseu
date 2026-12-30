@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkArWorld.cpp
 // =============================================================================
@@ -5,8 +6,9 @@
 //   Localisation de la caméra dans le monde depuis un marqueur connu, et
 //   extension de la carte par les marqueurs vus en même temps.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKXR/AR/NkArWorld.h"
@@ -140,7 +142,7 @@ namespace nkentseu {
 			//   T_monde_camera = T_monde_marqueur * inverse(T_camera_marqueur)
 			// Le plus GRAND marqueur à l'image est retenu : plus il occupe de
 			// pixels, plus sa pose est précise — un marqueur lointain
-            // entraînerait tout le monde dans son erreur.
+			// entraînerait tout le monde dans son erreur.
 			const NkArTrackedMarker *best = nullptr;
 			const NkArMapEntry *bestEntry = nullptr;
 			for (nk_size i = 0; i < tracked.Size(); ++i) {
@@ -165,8 +167,7 @@ namespace nkentseu {
 				mFramesSinceLocalized = 0;
 				mBlindFrames = 0;
 				mBlindRotation = NkVec3f(0.f, 0.f, 0.f);
-			}
-			else {
+			} else {
 				++mFramesSinceLocalized;
 
 				// ── 2bis) Aucun marqueur : entretenir la pose par l'image ────
@@ -199,8 +200,7 @@ namespace nkentseu {
 				if (mConfig.trackByImage && alive) {
 					mFlowThisFrame = true;
 					mBlindFrames = 0;
-				}
-				else {
+				} else {
 					++mBlindFrames;
 				}
 

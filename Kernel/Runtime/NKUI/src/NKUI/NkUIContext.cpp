@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NkUIContext.cpp
 // @Brief   Implémentation NkUIContext — état, IDs, animations, styles.
@@ -472,7 +475,8 @@ namespace nkentseu {
 
 				case NkUIWidgetType::NK_UIWidgetType_Slider_Float:
 				case NkUIWidgetType::NK_UIWidgetType_Slider_Int:
-					if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Active) || HasState(state, NkUIWidgetState::NK_UIWidgetState_Hovered))
+					if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Active) ||
+						HasState(state, NkUIWidgetState::NK_UIWidgetState_Hovered))
 						return c.accentHover;
 					return c.sliderThumb;
 

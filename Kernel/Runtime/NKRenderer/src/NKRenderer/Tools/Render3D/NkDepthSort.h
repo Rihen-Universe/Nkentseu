@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // NKRenderer/Tools/Render3D/NkDepthSort.h : le tri des dessins par
 // profondeur, STABLE et en temps lineaire, sans la bibliotheque standard.
@@ -21,6 +23,9 @@
 // et l'appelant garde alors l'ancien tri (meme resultat qu'avant, au bit pres).
 // -----------------------------------------------------------------------------
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKDEPTHSORT_H__
+#define __NKENTSEU_NKRENDERER_NKDEPTHSORT_H__
 /**
  * @file NkDepthSort.h
  * @brief Le tri des dessins par profondeur, stable et en temps linéaire, sans la bibliothèque standard.
@@ -41,6 +46,7 @@ namespace nkentseu {
 					float32 f;
 					uint32 u;
 			} v;
+
 			v.f = f;
 			if ((v.u & 0x7FFFFFFFu) == 0u) {
 				return 0x80000000u; // -0 comme +0
@@ -53,6 +59,7 @@ namespace nkentseu {
 					float32 f;
 					uint32 u;
 			} v;
+
 			v.f = f;
 			return (v.u & 0x7F800000u) == 0x7F800000u && (v.u & 0x007FFFFFu) != 0u;
 		}
@@ -64,7 +71,7 @@ namespace nkentseu {
 		/// `instable` (bancs seulement) : contre-epreuve, les egalites sont
 		/// departagees a l'envers ; le banc d'empreinte DOIT alors rougir.
 		inline bool NkStableDepthSort(const float32 *prof, uint32 n, bool descending, uint32 *order, uint32 *keys,
-										   uint32 *tmpOrder, uint32 *tmpKeys, bool instable = false) {
+									  uint32 *tmpOrder, uint32 *tmpKeys, bool instable = false) {
 			for (uint32 i = 0; i < n; ++i) {
 				if (NkIsNaN(prof[i])) {
 					return false;
@@ -150,7 +157,6 @@ namespace nkentseu {
 			return true;
 		}
 
-
 		/// Applique un ordre : la position j recoit l'element ordre[j]. Par cycles,
 		/// chaque element est DEPLACE une fois, jamais recopie. `ordre` est consomme
 		/// (rendu a l'identite).
@@ -183,9 +189,9 @@ namespace nkentseu {
 		/// Rend vrai si la file a ete permutee.
 		template <typename T>
 		inline bool NkSortByDepth(T *elems, uint32 n, bool descending, NkVector<float32> &prof,
-										 NkVector<uint32> &buffer,
-										 void (*callback)(const float32 *, const uint32 *, uint32, void *) = nullptr,
-										 void *datum = nullptr, bool instable = false) {
+								  NkVector<uint32> &buffer,
+								  void (*callback)(const float32 *, const uint32 *, uint32, void *) = nullptr,
+								  void *datum = nullptr, bool instable = false) {
 			if (n < 2u) {
 				return false;
 			}
@@ -210,3 +216,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKDEPTHSORT_H__

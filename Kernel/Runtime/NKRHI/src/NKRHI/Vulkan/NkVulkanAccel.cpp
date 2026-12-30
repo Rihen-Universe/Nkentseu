@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkVulkanAccel.cpp — (13/11/2026, plan RTX etape 1) LES STRUCTURES D'ACCELERATION du lancer de rayons materiel
 // (VK_KHR_acceleration_structure) : BLAS de triangles, TLAS d'instances, construites sur la carte et attendues.
@@ -41,7 +43,7 @@ namespace nkentseu {
 		NkVector<VkExtensionProperties> exts(n);
 		vkEnumerateDeviceExtensionProperties(mPhysicalDevice, nullptr, &n, exts.Data());
 		const char *wantedValues[3] = {VK_KHR_ACCELERATION_STRUCTURE_EXTENSION_NAME, VK_KHR_RAY_QUERY_EXTENSION_NAME,
-								  VK_KHR_DEFERRED_HOST_OPERATIONS_EXTENSION_NAME};
+									   VK_KHR_DEFERRED_HOST_OPERATIONS_EXTENSION_NAME};
 		for (uint32 k = 0; k < 3; ++k) {
 			bool view = false;
 			for (uint32 e = 0; e < n && !view; ++e)
@@ -53,19 +55,24 @@ namespace nkentseu {
 	}
 
 	bool NkVulkanDevice::LoadRTFunctions() {
-		mVkCreateAS = (PFN_vkCreateAccelerationStructureKHR)vkGetDeviceProcAddr(mDevice, "vkCreateAccelerationStructureKHR");
-		mVkDestroyAS = (PFN_vkDestroyAccelerationStructureKHR)vkGetDeviceProcAddr(mDevice, "vkDestroyAccelerationStructureKHR");
-		mVkASSizes = (PFN_vkGetAccelerationStructureBuildSizesKHR)vkGetDeviceProcAddr(mDevice, "vkGetAccelerationStructureBuildSizesKHR");
-		mVkCmdBuildAS =
-			(PFN_vkCmdBuildAccelerationStructuresKHR)vkGetDeviceProcAddr(mDevice, "vkCmdBuildAccelerationStructuresKHR");
+		mVkCreateAS =
+			(PFN_vkCreateAccelerationStructureKHR)vkGetDeviceProcAddr(mDevice, "vkCreateAccelerationStructureKHR");
+		mVkDestroyAS =
+			(PFN_vkDestroyAccelerationStructureKHR)vkGetDeviceProcAddr(mDevice, "vkDestroyAccelerationStructureKHR");
+		mVkASSizes = (PFN_vkGetAccelerationStructureBuildSizesKHR)vkGetDeviceProcAddr(
+			mDevice, "vkGetAccelerationStructureBuildSizesKHR");
+		mVkCmdBuildAS = (PFN_vkCmdBuildAccelerationStructuresKHR)vkGetDeviceProcAddr(
+			mDevice, "vkCmdBuildAccelerationStructuresKHR");
 		mVkASAddress = (PFN_vkGetAccelerationStructureDeviceAddressKHR)vkGetDeviceProcAddr(
 			mDevice, "vkGetAccelerationStructureDeviceAddressKHR");
 		mVkBufferAddress = (PFN_vkGetBufferDeviceAddress)vkGetDeviceProcAddr(mDevice, "vkGetBufferDeviceAddress");
 		// l'alignement des tampons de travail (scratch) de la construction
-		VkPhysicalDeviceAccelerationStructurePropertiesKHR pas{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_PROPERTIES_KHR};
+		VkPhysicalDeviceAccelerationStructurePropertiesKHR pas{
+			VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_PROPERTIES_KHR};
 		VkPhysicalDeviceProperties2 p2{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2};
 		p2.pNext = &pas;
-		auto pProps2 = (PFN_vkGetPhysicalDeviceProperties2)vkGetInstanceProcAddr(mInstance, "vkGetPhysicalDeviceProperties2");
+		auto pProps2 =
+			(PFN_vkGetPhysicalDeviceProperties2)vkGetInstanceProcAddr(mInstance, "vkGetPhysicalDeviceProperties2");
 		if (pProps2) {
 			pProps2(mPhysicalDevice, &p2);
 			if (pas.minAccelerationStructureScratchOffsetAlignment > 0)
@@ -75,8 +82,8 @@ namespace nkentseu {
 	}
 
 	// un tampon dont la carte connait l'ADRESSE (bufferDeviceAddress) ; `visible` : memoire ecrite par le processeur
-	bool NkVulkanDevice::CreateBufferRT(uint64 size, VkBufferUsageFlags usage, bool visible, VkBuffer &b, VkDeviceMemory &m,
-									   void **map) {
+	bool NkVulkanDevice::CreateBufferRT(uint64 size, VkBufferUsageFlags usage, bool visible, VkBuffer &b,
+										VkDeviceMemory &m, void **map) {
 		b = VK_NULL_HANDLE;
 		m = VK_NULL_HANDLE;
 		VkBufferCreateInfo bci{VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO};
@@ -92,9 +99,9 @@ namespace nkentseu {
 		VkMemoryAllocateInfo mai{VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO};
 		mai.pNext = &fl;
 		mai.allocationSize = req.size;
-		mai.memoryTypeIndex = FindMemoryType(req.memoryTypeBits, visible
-																	? (VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)
-																	: VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+		mai.memoryTypeIndex = FindMemoryType(
+			req.memoryTypeBits, visible ? (VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)
+										: VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
 		if (vkAllocateMemory(mDevice, &mai, nullptr, &m) != VK_SUCCESS) {
 			vkDestroyBuffer(mDevice, b, nullptr);
 			b = VK_NULL_HANDLE;
@@ -125,9 +132,10 @@ namespace nkentseu {
 	}
 
 	// la construction commune : tailles, stockage, structure, tampon de travail, commande unique ATTENDUE
-	NkAccelStructHandle NkVulkanDevice::BuildAS(bool top, const VkAccelerationStructureGeometryKHR &geo, uint32 primitives,
-													 const char *name) {
-		VkAccelerationStructureBuildGeometryInfoKHR bi{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_GEOMETRY_INFO_KHR};
+	NkAccelStructHandle NkVulkanDevice::BuildAS(bool top, const VkAccelerationStructureGeometryKHR &geo,
+												uint32 primitives, const char *name) {
+		VkAccelerationStructureBuildGeometryInfoKHR bi{
+			VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_GEOMETRY_INFO_KHR};
 		bi.type = top ? VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR : VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR;
 		bi.flags = VK_BUILD_ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT_KHR;
 		bi.mode = VK_BUILD_ACCELERATION_STRUCTURE_MODE_BUILD_KHR;
@@ -142,7 +150,8 @@ namespace nkentseu {
 		NkVkAccel a;
 		a.top = top;
 		a.size = (uint64)sizes.accelerationStructureSize;
-		if (!CreateBufferRT(a.size, VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_STORAGE_BIT_KHR, false, a.buffer, a.memory, nullptr)) {
+		if (!CreateBufferRT(a.size, VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_STORAGE_BIT_KHR, false, a.buffer, a.memory,
+							nullptr)) {
 			NK_VKA_ERR("RTX : stockage de la structure refuse (%llu octets)\n", (unsigned long long)a.size);
 			return NkAccelStructHandle::Null();
 		}
@@ -159,8 +168,8 @@ namespace nkentseu {
 		VkBuffer scratch = VK_NULL_HANDLE;
 		VkDeviceMemory scratchMemory = VK_NULL_HANDLE;
 		const uint64 al = mRtAlignScratch;
-		if (!CreateBufferRT((uint64)sizes.buildScratchSize + al, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, false, scratch, scratchMemory,
-						   nullptr)) {
+		if (!CreateBufferRT((uint64)sizes.buildScratchSize + al, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, false, scratch,
+							scratchMemory, nullptr)) {
 			mVkDestroyAS(mDevice, a.as, nullptr);
 			DestroyBufferRT(a.buffer, a.memory);
 			NK_VKA_ERR("RTX : tampon de travail refuse (%llu octets)\n", (unsigned long long)sizes.buildScratchSize);
@@ -176,13 +185,14 @@ namespace nkentseu {
 		mVkCmdBuildAS(cmd, 1, &bi, &pRange);
 		EndOneShot(cmd); // soumet et ATTEND la file : la structure est prete au retour
 		DestroyBufferRT(scratch, scratchMemory);
-		VkAccelerationStructureDeviceAddressInfoKHR ai{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR};
+		VkAccelerationStructureDeviceAddressInfoKHR ai{
+			VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR};
 		ai.accelerationStructure = a.as;
 		a.address = (uint64)mVkASAddress(mDevice, &ai);
 		const uint64 id = NextId();
 		mAccels[id] = a;
-		NK_VKA_LOG("RTX : %s construite (%s) : %u primitive(s), %llu octets, travail %llu octets\n", top ? "TLAS" : "BLAS",
-				   name ? name : "sans nom", (unsigned)primitives, (unsigned long long)a.size,
+		NK_VKA_LOG("RTX : %s construite (%s) : %u primitive(s), %llu octets, travail %llu octets\n",
+				   top ? "TLAS" : "BLAS", name ? name : "sans nom", (unsigned)primitives, (unsigned long long)a.size,
 				   (unsigned long long)sizes.buildScratchSize);
 		return NkAccelStructHandle{id};
 	}
@@ -199,8 +209,8 @@ namespace nkentseu {
 		void *pv = nullptr;
 		void *pi = nullptr;
 		const VkBufferUsageFlags entry = VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR;
-		if (!CreateBufferRT(sizeV, entry, true, bv, mv, &pv) || !CreateBufferRT(sizeI, entry, true, bix, mi, &pi) || !pv ||
-			!pi) {
+		if (!CreateBufferRT(sizeV, entry, true, bv, mv, &pv) || !CreateBufferRT(sizeI, entry, true, bix, mi, &pi) ||
+			!pv || !pi) {
 			DestroyBufferRT(bv, mv);
 			DestroyBufferRT(bix, mi);
 			NK_VKA_ERR("RTX : tampons d'entree de la BLAS refuses\n");
@@ -238,13 +248,14 @@ namespace nkentseu {
 		if (!mRtActive || !desc.instances || desc.instanceCount == 0)
 			return NkAccelStructHandle::Null();
 		threading::NkScopedLockMutex lock(mMutex);
-		// NK_RTX_MUTATION=1 : la contre-epreuve du banc -- la transformation est recopiee TRANSPOSEE (colonnes pour lignes)
+		// NK_RTX_MUTATION=1 : la contre-epreuve du banc -- la transformation est recopiee TRANSPOSEE (colonnes pour
+		// lignes)
 		static const bool mutation = env::GetEnvVar("NK_RTX_MUTATION") != nullptr;
 		VkBuffer bi = VK_NULL_HANDLE;
 		VkDeviceMemory mi = VK_NULL_HANDLE;
 		void *pi = nullptr;
 		if (!CreateBufferRT((uint64)desc.instanceCount * sizeof(VkAccelerationStructureInstanceKHR),
-						   VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR, true, bi, mi, &pi) ||
+							VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR, true, bi, mi, &pi) ||
 			!pi) {
 			DestroyBufferRT(bi, mi);
 			NK_VKA_ERR("RTX : tampon des instances refuse\n");

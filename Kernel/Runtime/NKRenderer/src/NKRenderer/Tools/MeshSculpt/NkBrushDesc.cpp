@@ -1,7 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include "pch.h"
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkBrushDesc.cpp
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @Brief   Lecture d'un descripteur de brosse depuis du texte `.nkbrush`.
 //
 // FORMAT -- calque sur `.nktheme`, qui est deja celui du produit :
@@ -120,14 +123,10 @@ namespace nkentseu {
 			//    « elle marche ». « lisser » y entre AUJOURD'HUI parce que
 			//    `NkSculptApplyStroke` la traite, pas parce qu'on la prevoit.
 			const NamedOp kOps[] = {
-				{"normale", NkSculptOp::NK_SculptOp_Normal},
-				{"normal", NkSculptOp::NK_SculptOp_Normal},
-				{"lisser", NkSculptOp::NK_SculptOp_Smooth},
-				{"lissage", NkSculptOp::NK_SculptOp_Smooth},
-				{"smooth", NkSculptOp::NK_SculptOp_Smooth},
-				{"masque", NkSculptOp::NK_SculptOp_Mask},
-				{"masquer", NkSculptOp::NK_SculptOp_Mask},
-				{"mask", NkSculptOp::NK_SculptOp_Mask},
+				{"normale", NkSculptOp::NK_SculptOp_Normal}, {"normal", NkSculptOp::NK_SculptOp_Normal},
+				{"lisser", NkSculptOp::NK_SculptOp_Smooth},	 {"lissage", NkSculptOp::NK_SculptOp_Smooth},
+				{"smooth", NkSculptOp::NK_SculptOp_Smooth},	 {"masque", NkSculptOp::NK_SculptOp_Mask},
+				{"masquer", NkSculptOp::NK_SculptOp_Mask},	 {"mask", NkSculptOp::NK_SculptOp_Mask},
 			};
 
 			struct NamedFalloff {

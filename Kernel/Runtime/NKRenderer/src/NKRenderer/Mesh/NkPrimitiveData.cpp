@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NKRenderer/Mesh/NkPrimitiveData.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -105,8 +107,7 @@ namespace nkentseu {
 					// AUX POLES : u decale d'un demi-pas. Les deux sommets de base du triangle
 					// polaire portent u=j/slices et u=(j+1)/slices ; centrer le sommet du pole
 					// entre les deux evite l'etirement en eventail de la texture au sommet.
-					vt.uv = {pole ? ((float32)j + 0.5f) / slices : (float32)j / slices,
-							 1.f - (float32)i / stacks};
+					vt.uv = {pole ? ((float32)j + 0.5f) / slices : (float32)j / slices, 1.f - (float32)i / stacks};
 					vt.color = white;
 					v.PushBack(vt);
 				}
@@ -344,8 +345,8 @@ namespace nkentseu {
 			const uint32 rows = rings * 2 + 2;
 			for (uint32 k = 0; k < rows; k++) {
 				const bool topH = k <= rings;
-				const float32 th = topH ? (NK_PI * 0.5f) * k / rings
-										: (NK_PI * 0.5f) + (NK_PI * 0.5f) * (k - rings - 1) / rings;
+				const float32 th =
+					topH ? (NK_PI * 0.5f) * k / rings : (NK_PI * 0.5f) + (NK_PI * 0.5f) * (k - rings - 1) / rings;
 				const float32 y = (topH ? hh : -hh) + r * cosf(th);
 				const float32 rad = r * sinf(th);
 				for (uint32 s2 = 0; s2 <= segs; s2++) {

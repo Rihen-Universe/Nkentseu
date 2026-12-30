@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSHADERINCLUDERESOLVER_H__
+#define __NKENTSEU_NKRENDERER_NKSHADERINCLUDERESOLVER_H__
 /**
  * @file NkShaderIncludeResolver.h
  * @brief Le préprocesseur des #include des shaders GLSL : il insère récursivement le contenu des fichiers inclus.
@@ -70,3 +75,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKSHADERINCLUDERESOLVER_H__

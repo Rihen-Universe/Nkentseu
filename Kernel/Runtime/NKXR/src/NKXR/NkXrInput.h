@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkXrInput.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -23,8 +24,9 @@
 //     un jeu a besoin pour un clic — le fournir évite à chaque app de
 //     re-bricoler sa détection de front.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -41,7 +43,8 @@ namespace nkentseu {
 		// ── Type de la valeur portée par une action ──────────────────────────
 		/**
 		 * @enum NkXrActionType
-		 * @brief Le type de la valeur portée par une action : booléen, flottant, vecteur 2D, pose, ou vibration (sortie).
+		 * @brief Le type de la valeur portée par une action : booléen, flottant, vecteur 2D, pose, ou vibration
+		 * (sortie).
 		 * @ingroup NKXR
 		 */
 		enum class NkXrActionType : uint8 {
@@ -65,13 +68,13 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		enum class NkXrActionUsage : uint8 {
-			NK_XrActionUsage_Select = 0,    ///< Le « clic » principal (gâchette droite).
-			NK_XrActionUsage_Grab = 1,      ///< Attraper (grip droit).
-			NK_XrActionUsage_Menu = 2,      ///< Bouton menu/système (gauche).
-			NK_XrActionUsage_Move = 3,      ///< Locomotion 2D (stick gauche).
-			NK_XrActionUsage_Aim_Pose = 4,  ///< Pose de visée de la main droite.
+			NK_XrActionUsage_Select = 0,	///< Le « clic » principal (gâchette droite).
+			NK_XrActionUsage_Grab = 1,		///< Attraper (grip droit).
+			NK_XrActionUsage_Menu = 2,		///< Bouton menu/système (gauche).
+			NK_XrActionUsage_Move = 3,		///< Locomotion 2D (stick gauche).
+			NK_XrActionUsage_Aim_Pose = 4,	///< Pose de visée de la main droite.
 			NK_XrActionUsage_Grip_Pose = 5, ///< Pose de la paume de la main droite.
-			NK_XrActionUsage_Haptic = 6,    ///< Vibration de la manette droite.
+			NK_XrActionUsage_Haptic = 6,	///< Vibration de la manette droite.
 			// ── Main GAUCHE (symétrique) ─────────────────────────────────
 			NK_XrActionUsage_Select_Left = 7,
 			NK_XrActionUsage_Grab_Left = 8,
@@ -97,22 +100,23 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrActionDesc {
-			const char *name = "";     ///< Diagnostic/journal uniquement.
-			NkXrActionType type = NkXrActionType::NK_XrActionType_Bool;
-			NkXrActionUsage usage = NkXrActionUsage::NK_XrActionUsage_Select;
+				const char *name = ""; ///< Diagnostic/journal uniquement.
+				NkXrActionType type = NkXrActionType::NK_XrActionType_Bool;
+				NkXrActionUsage usage = NkXrActionUsage::NK_XrActionUsage_Select;
 		};
 
 		// ── États rendus par la session après SyncActions ────────────────────
 		/**
 		 * @struct NkXrActionStateBool
-		 * @brief L'état d'une action booléenne après SyncActions : valeur, basculée depuis la sync précédente, liée, instant du dernier changement.
+		 * @brief L'état d'une action booléenne après SyncActions : valeur, basculée depuis la sync précédente, liée,
+		 * instant du dernier changement.
 		 * @ingroup NKXR
 		 */
 		struct NkXrActionStateBool {
-			bool current = false;
-			bool changed = false;      ///< A basculé depuis la sync précédente.
-			bool active = false;       ///< Une source matérielle est liée.
-			NkXrTime lastChangeTime = 0;
+				bool current = false;
+				bool changed = false; ///< A basculé depuis la sync précédente.
+				bool active = false;  ///< Une source matérielle est liée.
+				NkXrTime lastChangeTime = 0;
 		};
 
 		/**
@@ -121,9 +125,9 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrActionStateFloat {
-			float32 current = 0.f;
-			bool changed = false;
-			bool active = false;
+				float32 current = 0.f;
+				bool changed = false;
+				bool active = false;
 		};
 
 		/**
@@ -132,9 +136,9 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrActionStateVec2 {
-			NkVec2f current{ 0.f, 0.f };
-			bool changed = false;
-			bool active = false;
+				NkVec2f current{0.f, 0.f};
+				bool changed = false;
+				bool active = false;
 		};
 
 		// ── Vraies mains (hand tracking, sans manettes) ──────────────────────
@@ -161,20 +165,21 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrHandJoint {
-			NkVec3f position{ 0.f, 0.f, 0.f };
-			NkQuatf orientation{};
-			float32 radius = 0.f;   ///< Rayon de l'articulation (mètres).
-			bool valid = false;
+				NkVec3f position{0.f, 0.f, 0.f};
+				NkQuatf orientation{};
+				float32 radius = 0.f; ///< Rayon de l'articulation (mètres).
+				bool valid = false;
 		};
 
 		/**
 		 * @struct NkXrHand
-		 * @brief Une main suivie : vue ou non par le tracking, et ses 26 articulations (disposition de XR_EXT_hand_tracking).
+		 * @brief Une main suivie : vue ou non par le tracking, et ses 26 articulations (disposition de
+		 * XR_EXT_hand_tracking).
 		 * @ingroup NKXR
 		 */
 		struct NkXrHand {
-			bool active = false;    ///< La main est vue par le tracking.
-			NkXrHandJoint joints[NK_XR_HAND_JOINT_COUNT]{};
+				bool active = false; ///< La main est vue par le tracking.
+				NkXrHandJoint joints[NK_XR_HAND_JOINT_COUNT]{};
 		};
 
 		// ── Jeu d'actions : le paquet que l'app déclare puis attache ─────────
@@ -215,7 +220,8 @@ namespace nkentseu {
 				/**
 				 * @fn Data
 				 * @brief Les déclarations, dans l'ordre des handles.
-				 * @return Un pointeur sur la première déclaration (valide jusqu'au prochain CreateAction), ou nullptr si le jeu est vide.
+				 * @return Un pointeur sur la première déclaration (valide jusqu'au prochain CreateAction), ou nullptr
+				 * si le jeu est vide.
 				 */
 				const NkXrActionDesc *Data() const noexcept {
 					return mActions.Size() ? &mActions[0] : nullptr;
@@ -223,7 +229,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn Get
-				 * @brief La déclaration d'une action ; le handle doit être valide (voir IsValidHandle), il n'est pas vérifié.
+				 * @brief La déclaration d'une action ; le handle doit être valide (voir IsValidHandle), il n'est pas
+				 * vérifié.
 				 * @param handle Le handle rendu par CreateAction.
 				 * @return La déclaration de l'action.
 				 */

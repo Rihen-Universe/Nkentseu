@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkUSDALoader.cpp — NKRenderer (Mesh/) — USD ASCII (.usda), zero-STL.
 // =============================================================================
@@ -223,16 +225,17 @@ namespace nkentseu {
 					}
 				}
 				// (26/12/2026) L'ENROULEMENT DU DEPOT, A LA SOURCE (comme les chargeurs glTF, OBJ, STL, PLY et DAE). Un
-				// maillage USD est « rightHanded » par defaut : ses faces sont CCW vu de dehors ; « leftHanded » (attribut
-				// orientation du Mesh) : CW, deja l'avant du depot (NkCubeAtlas.cpp, NkEditMesh.cpp « CONVENTION DE
-				// WINDING »). Recopie tel quel, un maillage rightHanded etait vu DE DOS. Mesure (Nogee, scene du rocher a
-				// matiere unie ou rock.obj est remplace par son USDA ecrit dans le meme ordre) : fenetre du rocher 71,8
-				// contre 213,5 pour le .obj. On echange donc ICI les deux derniers indices de chaque triangle d'un maillage
-				// rightHanded (les normales calculees plus haut suivent l'ordre du fichier : elles sortent). Un maillage
-				// leftHanded garde son ordre ; ses normales CALCULEES (le calcul suppose le sens direct) rentraient : on les
-				// retourne (celles du fichier sont gardees). La conversion Z plus bas est une rotation : elle garde
-				// l'ordre. L'import de NKCraft ne retourne plus le .usda en aval.
-				// MUTATIONS : NK_IMPORT_USDA_SANS_ENROULEMENT=1 (l'ordre du fichier), NK_IMPORT_USDA_SANS_GAUCHE=1.
+				// maillage USD est « rightHanded » par defaut : ses faces sont CCW vu de dehors ; « leftHanded »
+				// (attribut orientation du Mesh) : CW, deja l'avant du depot (NkCubeAtlas.cpp, NkEditMesh.cpp «
+				// CONVENTION DE WINDING »). Recopie tel quel, un maillage rightHanded etait vu DE DOS. Mesure (Nogee,
+				// scene du rocher a matiere unie ou rock.obj est remplace par son USDA ecrit dans le meme ordre) :
+				// fenetre du rocher 71,8 contre 213,5 pour le .obj. On echange donc ICI les deux derniers indices de
+				// chaque triangle d'un maillage rightHanded (les normales calculees plus haut suivent l'ordre du
+				// fichier : elles sortent). Un maillage leftHanded garde son ordre ; ses normales CALCULEES (le calcul
+				// suppose le sens direct) rentraient : on les retourne (celles du fichier sont gardees). La conversion
+				// Z plus bas est une rotation : elle garde l'ordre. L'import de NKCraft ne retourne plus le .usda en
+				// aval. MUTATIONS : NK_IMPORT_USDA_SANS_ENROULEMENT=1 (l'ordre du fichier),
+				// NK_IMPORT_USDA_SANS_GAUCHE=1.
 				const bool left = !USDAMutation("NK_IMPORT_USDA_SANS_GAUCHE") && Contains(bs, be, "\"leftHanded\"");
 				if (left) {
 					if (!anyNormal)

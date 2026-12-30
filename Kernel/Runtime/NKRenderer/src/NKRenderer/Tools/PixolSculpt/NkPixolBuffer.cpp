@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include "pch.h"
 // =============================================================================
 // NkPixolBuffer.cpp  — NKRenderer v5.0  (Tools/PixolSculpt/)
@@ -99,11 +101,14 @@ namespace nkentseu {
 			if (!graph)
 				return;
 			mResDepth = graph->ImportTexture("Pixol_Depth", mDepth, NkResourceState::NK_ResourceState_Unordered_Access);
-			mResNormal = graph->ImportTexture("Pixol_Normal", mNormal, NkResourceState::NK_ResourceState_Unordered_Access);
+			mResNormal =
+				graph->ImportTexture("Pixol_Normal", mNormal, NkResourceState::NK_ResourceState_Unordered_Access);
 			if (mColor.IsValid())
-				mResColor = graph->ImportTexture("Pixol_Color", mColor, NkResourceState::NK_ResourceState_Unordered_Access);
+				mResColor =
+					graph->ImportTexture("Pixol_Color", mColor, NkResourceState::NK_ResourceState_Unordered_Access);
 			if (mMask.IsValid())
-				mResMask = graph->ImportTexture("Pixol_Mask", mMask, NkResourceState::NK_ResourceState_Unordered_Access);
+				mResMask =
+					graph->ImportTexture("Pixol_Mask", mMask, NkResourceState::NK_ResourceState_Unordered_Access);
 		}
 
 	} // namespace renderer

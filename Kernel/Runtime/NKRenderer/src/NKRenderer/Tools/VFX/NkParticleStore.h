@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPARTICLESTORE_H__
+#define __NKENTSEU_NKRENDERER_NKPARTICLESTORE_H__
 /**
  * @file NkParticleStore.h
  * @brief Le stockage de l'état des particules d'un émetteur, derrière une interface, avec la cible de
@@ -6,7 +9,9 @@
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkParticleStore.h — le STOCKAGE de l'état des particules d'un émetteur (2026-09-04)
 //
@@ -34,6 +39,7 @@
 
 namespace nkentseu {
 	class NkICommandBuffer;
+
 	namespace renderer {
 
 		struct NkEmitterDesc;
@@ -62,6 +68,7 @@ namespace nkentseu {
 			public:
 				virtual ~NkIParticleSolver() = default;
 				virtual void Apply(NkParticleStoreCPU &store, const NkEmitterDesc &desc, float32 dt) = 0;
+
 				// Un solveur qui sait vivre sur le GPU fournit SON stockage (2026-09-05, le SPH) : l'appelant
 				// l'initialise, et retombe sur le CPU en le disant si Init refuse. Nul = CPU seulement.
 				virtual NkIParticleStore *CreateGPUStore(NkIDevice *device, const NkEmitterDesc &desc) {
@@ -112,22 +119,26 @@ namespace nkentseu {
 				void Spawn(const NkParticleBirth *births, uint32 n) override;
 				void Step(NkICommandBuffer *cmd, const NkEmitterDesc &desc, float32 dt,
 						  NkParticleStepStats &stats) override;
+
 				NkBufferHandle InstanceBuffer() const override {
 					return mVbo;
 				}
+
 				uint32 DrawCount() const override {
 					return mAliveCount;
 				}
+
 				uint32 AliveCount() const override {
 					return mAliveCount;
 				}
+
 				bool IsGPU() const override {
 					return false;
 				}
 
 			private:
 				NkIDevice *mDevice = nullptr;
-				NkBufferHandle mVbo;						 // NkParticleInstance × capacity, binding 1
+				NkBufferHandle mVbo;				   // NkParticleInstance × capacity, binding 1
 				NkVector<NkParticleInstance> mScratch; // réutilisé : pas de réallocation par image
 				uint32 mAliveCount = 0;
 				float32 mTime = 0.f; // horloge du vent (bruits qui dérivent)
@@ -135,3 +146,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKPARTICLESTORE_H__

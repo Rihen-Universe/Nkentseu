@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKCOCOAWINDOW_H__
+#define __NKENTSEU_NKWINDOW_NKCOCOAWINDOW_H__
 // =============================================================================
 // NkCocoaWindow.h - Cocoa (macOS) platform data for NkWindow (data only)
 // =============================================================================
@@ -11,12 +16,14 @@
 struct objc_object;
 /**
  * @typedef NSWindow
- * @brief Déclaration avancée de NSWindow, la fenêtre native macOS, pour les unités qui ne sont pas en Objective-C++ (alias de `struct objc_object`).
+ * @brief Déclaration avancée de NSWindow, la fenêtre native macOS, pour les unités qui ne sont pas en Objective-C++
+ * (alias de `struct objc_object`).
  */
 using NSWindow = struct objc_object;
 /**
  * @typedef NSView
- * @brief Déclaration avancée de NSView, la vue native macOS, pour les unités qui ne sont pas en Objective-C++ (alias de `struct objc_object`).
+ * @brief Déclaration avancée de NSView, la vue native macOS, pour les unités qui ne sont pas en Objective-C++ (alias de
+ * `struct objc_object`).
  */
 using NSView = struct objc_object;
 // (10/10) LA DEFINITION DU SDK VULKAN (vulkan_metal.h : typedef void CAMetalLayer;).
@@ -26,7 +33,8 @@ using NSView = struct objc_object;
 // Avant : using CAMetalLayer = struct objc_object;
 /**
  * @typedef CAMetalLayer
- * @brief Déclaration de CAMetalLayer (couche Metal) pour les unités sans Objective-C++ : le même `typedef void` que celui du SDK Vulkan.
+ * @brief Déclaration de CAMetalLayer (couche Metal) pour les unités sans Objective-C++ : le même `typedef void` que
+ * celui du SDK Vulkan.
  */
 typedef void CAMetalLayer;
 #endif
@@ -43,7 +51,8 @@ namespace nkentseu {
 	// manuel, ou ce sont ces membres qui portent les references).
 	/**
 	 * @struct NkWindowData
-	 * @brief Données natives d'une fenêtre macOS (Cocoa) embarquées dans NkWindow : fenêtre, vue, couche Metal, fenêtre parente et observateurs d'écrans.
+	 * @brief Données natives d'une fenêtre macOS (Cocoa) embarquées dans NkWindow : fenêtre, vue, couche Metal, fenêtre
+	 * parente et observateurs d'écrans.
 	 */
 	struct NkWindowData {
 			NSWindow *NK_OBJC_NOT_RETAINED mNSWindow = nullptr;
@@ -51,7 +60,7 @@ namespace nkentseu {
 			CAMetalLayer *NK_OBJC_NOT_RETAINED mMetalLayer = nullptr;
 			NSWindow *NK_OBJC_NOT_RETAINED mParentWindow = nullptr;
 #ifdef __OBJC__
-			id NK_OBJC_NOT_RETAINED mDelegate = nil;		  // NkCocoaWindowDelegate*
+			id NK_OBJC_NOT_RETAINED mDelegate = nil;	   // NkCocoaWindowDelegate*
 			id NK_OBJC_NOT_RETAINED mScreenObserver = nil; // token NSNotificationCenter (hot-plug écrans)
 #else
 			void *mDelegate = nullptr;
@@ -67,3 +76,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKCOCOAWINDOW_H__

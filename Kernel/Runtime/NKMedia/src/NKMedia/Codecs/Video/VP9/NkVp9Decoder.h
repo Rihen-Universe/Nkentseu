@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -17,6 +20,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKVP9DECODER_H__
+#define __NKENTSEU_NKMEDIA_NKVP9DECODER_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -88,16 +94,13 @@ namespace nkentseu {
 		 * @brief Le type d'une trame (§7.2) : clé ou non clé.
 		 * @ingroup MediaModule
 		 */
-		enum NkVp9FrameType : nk_int32 {
-			NK_Vp9FrameType_Key_Frame = 0,
-			NK_Vp9FrameType_Non_Key_Frame = 1
-		};
+		enum NkVp9FrameType : nk_int32 { NK_Vp9FrameType_Key_Frame = 0, NK_Vp9FrameType_Non_Key_Frame = 1 };
 
 		// Filtres d'interpolation (§6.2.5).
 		/**
 		 * @enum NkVp9InterpFilter
-		 * @brief Le filtre d'interpolation de la compensation de mouvement (§6.2.5) ; NK_Vp9InterpFilter_Switchable le choisit par
-		 *        bloc.
+		 * @brief Le filtre d'interpolation de la compensation de mouvement (§6.2.5) ; NK_Vp9InterpFilter_Switchable le
+		 * choisit par bloc.
 		 * @ingroup MediaModule
 		 */
 		enum NkVp9InterpFilter : nk_int32 {
@@ -142,8 +145,8 @@ namespace nkentseu {
 
 				// Références (non-key).
 				int32 resetFrameContext = 0;
-				uint32 refreshFrameFlags = 0; // 8 bits — slots de référence rafraîchis
-				int32 refFrameIdx[3] = {0, 0, 0};	  // LAST/GOLDEN/ALTREF -> slot 0-7
+				uint32 refreshFrameFlags = 0;	  // 8 bits — slots de référence rafraîchis
+				int32 refFrameIdx[3] = {0, 0, 0}; // LAST/GOLDEN/ALTREF -> slot 0-7
 				bool refFrameSignBias[3] = {false, false, false};
 				bool allowHighPrecisionMv = false;
 				int32 interpFilter = NK_Vp9InterpFilter_Switchable;
@@ -274,6 +277,7 @@ namespace nkentseu {
 				uint32 class0Hp[2] = {0};
 				uint32 hp[2] = {0};
 		};
+
 		/**
 		 * @struct NkVp9FrameCounts
 		 * @brief Les compteurs d'une trame (FRAME_COUNTS), qui servent en fin de trame à l'adaptation des probabilités
@@ -284,7 +288,7 @@ namespace nkentseu {
 				uint32 yMode[4][10] = {{0}};
 				uint32 uvMode[10][10] = {{0}};
 				uint32 partition[16][4] = {{0}};
-				uint32 coef[4][2][2][6][6][4] = {}; // [tx][plane][ref][bande][ctx][token 0..3]
+				uint32 coef[4][2][2][6][6][4] = {};	  // [tx][plane][ref][bande][ctx][token 0..3]
 				uint32 eobBranch[4][2][2][6][6] = {}; // [tx][plane][ref][bande][ctx]
 				uint32 switchableInterp[4][3] = {{0}};
 				uint32 interMode[7][4] = {{0}};
@@ -433,11 +437,11 @@ namespace nkentseu {
 				 *        coefficients lus et pire dépassement du décodeur booléen.
 				 */
 				struct NkTileParseStats {
-						int32 tiles = 0;		// tiles décodées
-						int32 blocks = 0;		// blocs feuilles (unités de prédiction)
-						int32 skipBlocks = 0;	// blocs à skip=1 (aucun résidu)
-						int64 eobTotal = 0;		// somme des EOB (nb de coefficients lus)
-						int32 maxOverread = 0;	// pire dépassement bool decoder (≤2 = normal)
+						int32 tiles = 0;	   // tiles décodées
+						int32 blocks = 0;	   // blocs feuilles (unités de prédiction)
+						int32 skipBlocks = 0;  // blocs à skip=1 (aucun résidu)
+						int64 eobTotal = 0;	   // somme des EOB (nb de coefficients lus)
+						int32 maxOverread = 0; // pire dépassement bool decoder (≤2 = normal)
 				};
 
 				// BRIQUE 3 : parse le CONTENU d'une trame CLÉ (§8-9) — tiles (tailles 4
@@ -459,12 +463,11 @@ namespace nkentseu {
 				 * @param fc Le contexte d'entropie de la trame.
 				 * @param chdr Le résultat de ParseCompressedHeader.
 				 * @param stats Les statistiques de lecture (remises à zéro au départ).
-				 * @return false si les données sont vides, si la taille de l'image est inconnue, si la trame n'est ni clé
-				 *         ni intra-only, ou si une tuile ne se consomme pas exactement.
+				 * @return false si les données sont vides, si la taille de l'image est inconnue, si la trame n'est ni
+				 * clé ni intra-only, ou si une tuile ne se consomme pas exactement.
 				 */
-				static bool ParseKeyFrameContent(const uint8 *tileData, usize tileSize,
-												 const NkVp9FrameHeader &hdr, const NkVp9FrameContext &fc,
-												 const NkVp9CompressedHeader &chdr,
+				static bool ParseKeyFrameContent(const uint8 *tileData, usize tileSize, const NkVp9FrameHeader &hdr,
+												 const NkVp9FrameContext &fc, const NkVp9CompressedHeader &chdr,
 												 NkTileParseStats &stats);
 
 				// BRIQUE 4 : décode ENTIÈREMENT une trame clé/intra-only (en-têtes +
@@ -490,9 +493,8 @@ namespace nkentseu {
 				 * @note L'ancien commentaire « sans loop filter pour l'instant » est périmé : le filtre est appliqué
 				 *       quand applyLoopFilter est vrai.
 				 */
-				static bool DecodeKeyFrame(const uint8 *frame, usize size, NkVp9Image &out,
-										   NkVp9EntropyState &entropy, NkTileParseStats *statsOut = nullptr,
-										   bool applyLoopFilter = true);
+				static bool DecodeKeyFrame(const uint8 *frame, usize size, NkVp9Image &out, NkVp9EntropyState &entropy,
+										   NkTileParseStats *statsOut = nullptr, bool applyLoopFilter = true);
 
 				// BRIQUE 6 : décode une trame INTER (non-clé, non-intra-only) référençant
 				// jusqu'à 3 images déjà décodées. `refImages[i]` : LAST(0)/GOLDEN(1)/
@@ -529,11 +531,10 @@ namespace nkentseu {
 				 *         ou n'a pas la taille de la trame, ou si le contenu ne se décode pas.
 				 */
 				static bool DecodeInterFrame(const uint8 *frame, usize size, const NkVp9Image *refImages[3],
-											NkVp9Image &out, NkVp9EntropyState &entropy,
-											NkTileParseStats *statsOut = nullptr,
-											bool applyLoopFilter = true, bool usePrevFrameMvs = false,
-											const struct NkVp9MvRef *prevMvs = nullptr,
-											NkVector<struct NkVp9MvRef> *outMvGrid = nullptr);
+											 NkVp9Image &out, NkVp9EntropyState &entropy,
+											 NkTileParseStats *statsOut = nullptr, bool applyLoopFilter = true,
+											 bool usePrevFrameMvs = false, const struct NkVp9MvRef *prevMvs = nullptr,
+											 NkVector<struct NkVp9MvRef> *outMvGrid = nullptr);
 
 				/**
 				 * @fn SelfTest
@@ -560,3 +561,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKVP9DECODER_H__

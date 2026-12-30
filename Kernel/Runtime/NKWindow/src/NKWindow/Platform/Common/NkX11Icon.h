@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKX11ICON_H__
+#define __NKENTSEU_NKWINDOW_NKX11ICON_H__
 
 // =============================================================================
 // NkX11Icon.h
@@ -43,8 +48,7 @@ namespace nkentseu {
 	 *            en 0xAARRGGBB. Vidé au début.
 	 * @return Le nombre d'images emballées (0 = rien à poser).
 	 */
-	inline uint32 NkX11WrapIcons(const NkVector<NkWindowIconImage> &images, usize maxCardinal,
-									  NkVector<uint32> &out) {
+	inline uint32 NkX11WrapIcons(const NkVector<NkWindowIconImage> &images, usize maxCardinal, NkVector<uint32> &out) {
 		out.Clear();
 		uint32 wrapped = 0;
 		for (usize i = 0; i < images.Size(); ++i) {
@@ -75,7 +79,8 @@ namespace nkentseu {
 	/**
 	 * @fn NkX11RefuseIcon
 	 * @brief Le refus NOMMÉ, une fois par processus : ce que le dorsal ne posera pas, et pourquoi.
-	 * `NkWindowRefuserMethode` ne convient pas ici : son message parle d'une méthode et renvoie à la table des curseurs.
+	 * `NkWindowRefuserMethode` ne convient pas ici : son message parle d'une méthode et renvoie à la table des
+	 * curseurs.
 	 * @param backend Nom du dorsal qui refuse (reproduit dans le message) ; nul, il s'écrit « ? ».
 	 * @param path `iconPath` s'il a été donné SANS `iconImages` (sinon nul ou vide).
 	 */
@@ -97,3 +102,5 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKX11ICON_H__

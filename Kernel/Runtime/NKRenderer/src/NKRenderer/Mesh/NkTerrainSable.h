@@ -1,6 +1,8 @@
 // =============================================================================
 // NkTerrainSand.h — NKRenderer / Mesh
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkTerrainSand.h
  * @brief Le sol meuble : une roue laisse son ornière, et un tas s'effondre au-delà de son angle de repos.
@@ -94,6 +96,9 @@
 // =============================================================================
 #pragma once
 
+#ifndef __NKENTSEU_NKRENDERER_NKTERRAINSABLE_H__
+#define __NKENTSEU_NKRENDERER_NKTERRAINSABLE_H__
+
 #include "NkTerrainSplat.h"
 
 namespace nkentseu {
@@ -105,9 +110,9 @@ namespace nkentseu {
 		// pas au maillage », et l'appelant retomberait sur « ça n'a pas marché ».
 		enum class NkSandStatus : uint8 {
 			NK_SandStatus_OK = 0,
-			NK_SandStatus_Invalid_Field,			  ///< N < 2, M < 2, ou tableaux non alloués
-			NK_SandStatus_Incompatible_Dimensions,  ///< le maillage / le tableau n'a pas N*M éléments
-			NK_SandStatus_Parameter_Out_Of_Range,	  ///< pas <= 0, angle hors [0,90], aire <= 0…
+			NK_SandStatus_Invalid_Field,		   ///< N < 2, M < 2, ou tableaux non alloués
+			NK_SandStatus_Incompatible_Dimensions, ///< le maillage / le tableau n'a pas N*M éléments
+			NK_SandStatus_Parameter_Out_Of_Range,  ///< pas <= 0, angle hors [0,90], aire <= 0…
 		};
 
 		const char *NkSandStatusName(NkSandStatus s);
@@ -131,9 +136,9 @@ namespace nkentseu {
 				// Ordres de grandeur d'un sable sec meuble : portance quelques
 				// kPa, raideur quelques dizaines de kPa/m. ⚠️ NON TRANCHÉ : les
 				// valeurs exactes sont les yeux de Rodolf, pas une mesure.
-				float32 portance = 6000.f;	  // Pa
-				float32 raideur = 60000.f;	  // Pa/m
-				float32 gravite = 9.81f;	  // m/s²
+				float32 portance = 6000.f; // Pa
+				float32 raideur = 60000.f; // Pa/m
+				float32 gravite = 9.81f;   // m/s²
 
 				// Garde-fou d'enfoncement. Sans lui, une masse absurde ferait un
 				// puits traversant le terrain, et l'image ne dirait pas pourquoi.
@@ -218,8 +223,7 @@ namespace nkentseu {
 		// Publique et `inline` pour la même raison que
 		// `NkTerrainHeightFromLevel` : un banc doit calculer l'attendu avec
 		// EXACTEMENT cette arithmétique, sans la recopier.
-		inline float32 NkSableEnfoncement(const NkTerrainSandParams &p, float32 masseKg,
-										  float32 aireContact) {
+		inline float32 NkSableEnfoncement(const NkTerrainSandParams &p, float32 masseKg, float32 aireContact) {
 			if (aireContact <= 0.f || p.raideur <= 0.f || masseKg <= 0.f)
 				return 0.f;
 			const float32 pression = masseKg * p.gravite / aireContact;
@@ -258,13 +262,13 @@ namespace nkentseu {
 		//  LE CHAMP
 		// ═══════════════════════════════════════════════════════════════════
 		struct NkTerrainSand {
-				uint32 N = 0, M = 0;		 ///< figés après l'init (voir l'en-tête)
+				uint32 N = 0, M = 0; ///< figés après l'init (voir l'en-tête)
 				float32 pasX = 1.f, pasZ = 1.f;
-				float32 x0 = 0.f, z0 = 0.f;	 ///< coin (i=0, j=0), convention de NkTerrainHeightMap
+				float32 x0 = 0.f, z0 = 0.f; ///< coin (i=0, j=0), convention de NkTerrainHeightMap
 
-				NkVector<float32> base;		 ///< hauteur du monde dite par l'image — JAMAIS réécrite
-				NkVector<float32> depot;	 ///< déformation ; 0.f exactement = intact
-				NkVector<float32> combine;	 ///< base (+ depot) — c'est CE tableau que le collideur pointe
+				NkVector<float32> base;	   ///< hauteur du monde dite par l'image — JAMAIS réécrite
+				NkVector<float32> depot;   ///< déformation ; 0.f exactement = intact
+				NkVector<float32> combine; ///< base (+ depot) — c'est CE tableau que le collideur pointe
 
 				// 🔴 `combine` EST UN CACHE, ET LES FONCTIONS DE CE FICHIER SONT
 				// LES SEULES À LE TENIR À JOUR. Écrire directement dans `depot`
@@ -287,10 +291,10 @@ namespace nkentseu {
 				uint32 Size() const {
 					return N * M;
 				}
+
 				bool Valid() const {
-					return N >= 2u && M >= 2u && base.Size() == (usize)(N * M) &&
-						   depot.Size() == (usize)(N * M) && combine.Size() == (usize)(N * M) &&
-						   deformabilite.Size() == (usize)(N * M);
+					return N >= 2u && M >= 2u && base.Size() == (usize)(N * M) && depot.Size() == (usize)(N * M) &&
+						   combine.Size() == (usize)(N * M) && deformabilite.Size() == (usize)(N * M);
 				}
 		};
 
@@ -319,8 +323,8 @@ namespace nkentseu {
 
 		// Depuis les niveaux bruts, avec la MÊME loi et les MÊMES conventions
 		// d'origine que `NkTerrainFromLevels` (x0/z0 centrés ou non).
-		NkSandStatus NkSandInitFromLevels(const float32 *levels, uint32 N, uint32 M,
-											   const NkTerrainParams &p, NkTerrainSand &out);
+		NkSandStatus NkSandInitFromLevels(const float32 *levels, uint32 N, uint32 M, const NkTerrainParams &p,
+										  NkTerrainSand &out);
 
 		// ── ADOPTER LA BASE DU MAILLAGE, ET POURQUOI CETTE PORTE EXISTE ─────
 		// `NkSandInitFromLevels` RECALCULE `hauteurMin + niveau * pas`. Le
@@ -345,7 +349,7 @@ namespace nkentseu {
 		// commentaires de prises du nuanceur GL qui fait foi. Coder « couche 0 »
 		// aurait rendu l'HERBE indéformable et la ROCHE molle, avec un banc vert.
 		NkSandStatus NkSandDeformabilityFromWeights(const NkTerrainWeights *weights, uint32 weightCount,
-													  NkTerrainSand &field);
+													NkTerrainSand &field);
 
 		// Pose une déformabilité uniforme (bancs, sols d'une seule matière).
 		NkSandStatus NkSableDeformabiliteUniforme(NkTerrainSand &field, float32 value);
@@ -393,19 +397,15 @@ namespace nkentseu {
 		// effectivement redéposé dans `outVolumeRedepose`. On ne le cache pas.
 		//
 		// `outVolumeRetire` / `outVolumeRedepose` : m³, facultatifs.
-		NkSandStatus NkSandCapsuleFootprint(NkTerrainSand &field, const NkTerrainSandParams &p,
-											  float32 ax, float32 az, float32 bx, float32 bz,
-											  float32 halfWidth, float32 depth,
-											  float32 *outVolumeRetire = nullptr,
-											  float32 *outVolumeRedepose = nullptr);
+		NkSandStatus NkSandCapsuleFootprint(NkTerrainSand &field, const NkTerrainSandParams &p, float32 ax, float32 az,
+											float32 bx, float32 bz, float32 halfWidth, float32 depth,
+											float32 *outVolumeRetire = nullptr, float32 *outVolumeRedepose = nullptr);
 
 		// Appui statique : la capsule dégénérée.
-		inline NkSandStatus NkSandFootprint(NkTerrainSand &field, const NkTerrainSandParams &p,
-											  float32 cx, float32 cz, float32 radius, float32 depth,
-											  float32 *outVolumeRetire = nullptr,
-											  float32 *outVolumeRedepose = nullptr) {
-			return NkSandCapsuleFootprint(field, p, cx, cz, cx, cz, radius, depth, outVolumeRetire,
-										   outVolumeRedepose);
+		inline NkSandStatus NkSandFootprint(NkTerrainSand &field, const NkTerrainSandParams &p, float32 cx, float32 cz,
+											float32 radius, float32 depth, float32 *outVolumeRetire = nullptr,
+											float32 *outVolumeRedepose = nullptr) {
+			return NkSandCapsuleFootprint(field, p, cx, cz, cx, cz, radius, depth, outVolumeRetire, outVolumeRedepose);
 		}
 
 		// ── LA ROUE ─────────────────────────────────────────────────────────
@@ -416,12 +416,10 @@ namespace nkentseu {
 		// `outEnfoncement`, quand il est fourni, reçoit la profondeur retenue :
 		// un banc doit pouvoir confronter le nombre utilisé à celui qu'il a
 		// calculé lui-même, et non le supposer.
-		NkSandStatus NkSablePassageRoue(NkTerrainSand &field, const NkTerrainSandParams &p,
-										 float32 ax, float32 az, float32 bx, float32 bz,
-										 float32 halfWidth, float32 contactLength, float32 masseKg,
-										 float32 *outEnfoncement = nullptr,
-										 float32 *outVolumeRetire = nullptr,
-										 float32 *outVolumeRedepose = nullptr);
+		NkSandStatus NkSablePassageRoue(NkTerrainSand &field, const NkTerrainSandParams &p, float32 ax, float32 az,
+										float32 bx, float32 bz, float32 halfWidth, float32 contactLength,
+										float32 masseKg, float32 *outEnfoncement = nullptr,
+										float32 *outVolumeRetire = nullptr, float32 *outVolumeRedepose = nullptr);
 
 		// ═══════════════════════════════════════════════════════════════════
 		//  LE TALUS NATUREL
@@ -469,8 +467,7 @@ namespace nkentseu {
 		// (cx, cz). Sert au négatif de (s3) : un cône plus raide que l'angle de
 		// repos DOIT s'effondrer. La pente initiale est `atan(hauteur / rayon)` —
 		// dérivable, donc le banc sait ce qu'il a posé avant de mesurer.
-		NkSandStatus NkSandPlaceCone(NkTerrainSand &field, float32 cx, float32 cz, float32 radius,
-									   float32 height);
+		NkSandStatus NkSandPlaceCone(NkTerrainSand &field, float32 cx, float32 cz, float32 radius, float32 height);
 
 		// ═══════════════════════════════════════════════════════════════════
 		//  RENDRE VISIBLE
@@ -479,8 +476,7 @@ namespace nkentseu {
 		// Réécrit le seul `.y` des sommets d'un tableau de N*M `NkVertex3D` — le
 		// tableau que les sept appelants de `NkMeshSystem::UpdateVertices`
 		// gardent côté processeur. Ne touche ni X, ni Z, ni UV, ni couleur.
-		NkSandStatus NkSandWriteVertices(const NkTerrainSand &field, NkVertex3D *sommets,
-										   uint32 nbSommets);
+		NkSandStatus NkSandWriteVertices(const NkTerrainSand &field, NkVertex3D *sommets, uint32 nbSommets);
 
 		// Réécrit le `.y` des sommets du maillage éditable puis recalcule les
 		// normales (sans quoi l'ornière serait creusée mais éclairée comme un
@@ -489,3 +485,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKTERRAINSABLE_H__

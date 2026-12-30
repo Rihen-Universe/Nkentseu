@@ -1,6 +1,8 @@
 // =============================================================================
 // NkTerrainSplat.cpp — NKRenderer / Mesh
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include "NkTerrainSplat.h"
 
@@ -11,8 +13,8 @@
 namespace nkentseu {
 	namespace renderer {
 
-		NkTerrainWeights NkTerrainWeightsFromSlope(float32 angleDeg, float32 height, float32 hMin,
-												 float32 hMax, const NkTerrainSplatParams &p) {
+		NkTerrainWeights NkTerrainWeightsFromSlope(float32 angleDeg, float32 height, float32 hMin, float32 hMax,
+												   const NkTerrainSplatParams &p) {
 			NkTerrainWeights r;
 
 			const float32 s = NkTerrainLisser(angleDeg, p.penteRoche0, p.penteRoche1);
@@ -48,7 +50,7 @@ namespace nkentseu {
 		}
 
 		NkTerrainStatus NkTerrainMeshWeights(const NkEditMesh &mesh, const NkTerrainSplatParams &p,
-												 NkVector<NkTerrainWeights> &out) {
+											 NkVector<NkTerrainWeights> &out) {
 			const uint32 nv = (uint32)mesh.verts.Size();
 			out.Clear();
 			if (nv == 0u)
@@ -82,8 +84,8 @@ namespace nkentseu {
 			return NkTerrainStatus::NK_TerrainStatus_OK;
 		}
 
-		NkTerrainStatus NkTerrainSplatmapFromWeights(const NkTerrainWeights *weights, uint32 N, uint32 M,
-													 NkImage &out, uint32 *outSum255Max) {
+		NkTerrainStatus NkTerrainSplatmapFromWeights(const NkTerrainWeights *weights, uint32 N, uint32 M, NkImage &out,
+													 uint32 *outSum255Max) {
 			if (weights == nullptr || N == 0u || M == 0u)
 				return NkTerrainStatus::NK_TerrainStatus_Invalid_Image;
 			out = NkImage::Create(N, M, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32, 0u);

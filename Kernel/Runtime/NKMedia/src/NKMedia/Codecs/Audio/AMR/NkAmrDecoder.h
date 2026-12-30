@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -17,6 +20,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKAMRDECODER_H__
+#define __NKENTSEU_NKMEDIA_NKAMRDECODER_H__
 
 #include "NKCore/NkTypes.h"
 
@@ -57,21 +63,21 @@ namespace nkentseu {
 
 				// --- État persistant inter-trames ---
 				float64 mExc[kExcHistory + kFrameSamples]; // u(n) : passé + trame courante
-				float64 mLspOld[kLpcOrder];		 // q̂4(n-1) (domaine cosinus)
-				float64 mPastR[kLpcOrder];		 // r̂(n-1) résiduel LSF quantifié (modes SVQ)
-				float64 mPastR2[kLpcOrder];		 // r̂(2)(n-1) (mode 12.2, SMQ)
-				float64 mEnerHist[4];			 // R̂(n-1..n-4) : erreurs d'énergie (dB) prédicteur MA
-				float64 mPrevGp;				 // ĝp du sous-trame précédent (sharpening)
-				float64 mPrevOddGp;				 // ĝp du sous-trame impair précédent (MR475)
-				float64 mGpHist[5];				 // ĝp courant + 4 passés (anti-sparseness, médiane)
-				float64 mGcHist[5];				 // ĝc courant + 4 passés (lissage du gain)
-				float64 mPrevGc;				 // ĝc du sous-trame précédent (détection d'attaque)
-				int32 mPrevImpNr;				 // anti-sparseness : impNr précédent
-				float64 mLspAvg[kLpcOrder];		 // q̄(n) moyenne LSP (lissage gain, eq. 70)
-				int32 mDiffCount;				 // trames consécutives avec diff > 0.65
-				int32 mNoSmoothHangover;		 // hangover 40 sous-trames (km = 1)
-				int32 mPrevT1;					 // lag entier du sous-trame (impair) précédent
-				float64 mSynMem[kLpcOrder];		 // mémoire du filtre de synthèse 1/Â(z)
+				float64 mLspOld[kLpcOrder];				   // q̂4(n-1) (domaine cosinus)
+				float64 mPastR[kLpcOrder];				   // r̂(n-1) résiduel LSF quantifié (modes SVQ)
+				float64 mPastR2[kLpcOrder];				   // r̂(2)(n-1) (mode 12.2, SMQ)
+				float64 mEnerHist[4];					   // R̂(n-1..n-4) : erreurs d'énergie (dB) prédicteur MA
+				float64 mPrevGp;						   // ĝp du sous-trame précédent (sharpening)
+				float64 mPrevOddGp;						   // ĝp du sous-trame impair précédent (MR475)
+				float64 mGpHist[5];						   // ĝp courant + 4 passés (anti-sparseness, médiane)
+				float64 mGcHist[5];						   // ĝc courant + 4 passés (lissage du gain)
+				float64 mPrevGc;						   // ĝc du sous-trame précédent (détection d'attaque)
+				int32 mPrevImpNr;						   // anti-sparseness : impNr précédent
+				float64 mLspAvg[kLpcOrder];				   // q̄(n) moyenne LSP (lissage gain, eq. 70)
+				int32 mDiffCount;						   // trames consécutives avec diff > 0.65
+				int32 mNoSmoothHangover;				   // hangover 40 sous-trames (km = 1)
+				int32 mPrevT1;							   // lag entier du sous-trame (impair) précédent
+				float64 mSynMem[kLpcOrder];				   // mémoire du filtre de synthèse 1/Â(z)
 				// Post-filtre adaptatif
 				float64 mPfResMem[kLpcOrder]; // mémoire Â(z/γn) (entrée ŝ passée)
 				float64 mPfSynMem[kLpcOrder]; // mémoire 1/Â(z/γd)
@@ -93,7 +99,8 @@ namespace nkentseu {
 				 *        (NO_DATA).
 				 * @param payload Les bits d(j) de la trame, poids fort d'abord, de la taille donnée par PayloadBytes.
 				 * @param out Reçoit 160 échantillons de 16 bits.
-				 * @return Faux si frameType est négatif ou dépasse 15 ; vrai sinon. Les types 8 à 15 rendent du silence.
+				 * @return Faux si frameType est négatif ou dépasse 15 ; vrai sinon. Les types 8 à 15 rendent du
+				 * silence.
 				 */
 				bool DecodeFrame(int32 frameType, const nk_uint8 *payload, nk_int16 *out);
 
@@ -151,3 +158,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKAMRDECODER_H__

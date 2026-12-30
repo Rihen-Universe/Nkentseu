@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKUI_NKUITREE_H__
+#define __NKENTSEU_NKUI_NKUITREE_H__
 /*
  * NKUI_MAINTENANCE_GUIDE
  * Responsibility: Generic tree widget — callback-first provider.
@@ -120,10 +125,10 @@ namespace nkentseu {
 		 */
 		enum class NkUITreeEvent : uint8 {
 			NK_UITreeEvent_None = 0,
-			NK_UITreeEvent_Node_Selected,	// clic simple
+			NK_UITreeEvent_Node_Selected,  // clic simple
 			NK_UITreeEvent_Node_Activated, // double-clic
-			NK_UITreeEvent_Node_Renamed,	// renommage validé
-			NK_UITreeEvent_Node_Moved,		// DnD reparent terminé
+			NK_UITreeEvent_Node_Renamed,   // renommage validé
+			NK_UITreeEvent_Node_Moved,	   // DnD reparent terminé
 			NK_UITreeEvent_Expand_Changed, // noeud expand/collapse
 		};
 
@@ -326,3 +331,5 @@ namespace nkentseu {
 
 	} // namespace nkui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKUI_NKUITREE_H__

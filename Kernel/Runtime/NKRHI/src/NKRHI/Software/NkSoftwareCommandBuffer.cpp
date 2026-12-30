@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSoftwareCommandBuffer.cpp — Replay des commandes sur le rasteriseur CPU
 // =============================================================================
@@ -248,7 +250,10 @@ namespace nkentseu {
 	// =============================================================================
 	void NkSoftwareCommandBuffer::SetViewport(const NkViewport &vp) {
 		NkViewport v = vp;
-		Push([v](NkSoftwareDevice *dev) { dev->SwSetViewport(v); });
+		Push([v](NkSoftwareDevice *dev) {
+			// Rejoué sur le device à la soumission.
+			dev->SwSetViewport(v);
+		});
 	}
 
 	void NkSoftwareCommandBuffer::SetViewports(const NkViewport *vps, uint32 n) {
@@ -286,7 +291,10 @@ namespace nkentseu {
 		if (idx < kMaxDescSets)
 			mBoundDescSets[idx] = set.id; // record-time (set primaire = compat)
 		// Replay-time : le device mémorise TOUS les sets liés (NKRenderer bind set 0/1/2).
-		Push([id = set.id, idx](NkSoftwareDevice *dev) { dev->SwSetCurDescSet(idx, id); });
+		Push([id = set.id, idx](NkSoftwareDevice *dev) {
+			// Rejoué sur le device à la soumission.
+			dev->SwSetCurDescSet(idx, id);
+		});
 	}
 
 	void NkSoftwareCommandBuffer::PushConstants(NkShaderStage, uint32, uint32 size, const void *data) {
@@ -295,7 +303,10 @@ namespace nkentseu {
 		if (data && size > 0)
 			memcpy(buf.Data(), data, size);
 		// v5 : fournir le blob push constants au device pour la VM (@push → uboBlock set=0xFFFF).
-		Push([b = traits::NkMove(buf)](NkSoftwareDevice *dev) { dev->SwSetPushConstants(b.Data(), (uint32)b.Size()); });
+		Push([b = traits::NkMove(buf)](NkSoftwareDevice *dev) {
+			// Rejoué sur le device à la soumission.
+			dev->SwSetPushConstants(b.Data(), (uint32)b.Size());
+		});
 	}
 
 	// =============================================================================
@@ -635,7 +646,10 @@ namespace nkentseu {
 
 	void NkSoftwareCommandBuffer::GenerateMipmaps(NkTextureHandle tex, NkFilter f) {
 		uint64 tid = tex.id;
-		Push([tid](NkSoftwareDevice *dev) { dev->GenerateMipmaps({tid}, NkFilter::NK_Filter_Linear); });
+		Push([tid](NkSoftwareDevice *dev) {
+			// Rejouée à la soumission de la liste.
+			dev->GenerateMipmaps({tid}, NkFilter::NK_Filter_Linear);
+		});
 	}
 
 	// =============================================================================

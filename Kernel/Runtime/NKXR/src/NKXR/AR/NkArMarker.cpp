@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkArMarker.cpp
 // =============================================================================
@@ -5,8 +6,9 @@
 //   La chaîne de vision complète, écrite de zéro : Otsu → contours de Moore →
 //   quadrilatères → homographie → lecture du code → pose plane.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKXR/AR/NkArMarker.h"
@@ -64,8 +66,7 @@ namespace nkentseu {
 						bestVariance = variance;
 						plateauFirst = t;
 						plateauLast = t;
-					}
-					else if (variance == bestVariance) {
+					} else if (variance == bestVariance) {
 						plateauLast = t;
 					}
 				}
@@ -96,7 +97,8 @@ namespace nkentseu {
 					uint64 rowSum = 0;
 					for (uint32 x = 0; x < width; ++x) {
 						rowSum += gray[nk_size(y) * width + x];
-						integral[nk_size(y) * width + x] = rowSum + ((y > 0u) ? integral[nk_size(y - 1u) * width + x] : 0u);
+						integral[nk_size(y) * width + x] =
+							rowSum + ((y > 0u) ? integral[nk_size(y - 1u) * width + x] : 0u);
 					}
 				}
 
@@ -261,49 +263,49 @@ namespace nkentseu {
 
 		} // namespace
 
-			// ── Les quatre coins de la grille sont RÉSERVÉS ─────────────────
-			// (0,0) est BLANC, les trois autres NOIRS : une seule rotation
-			// satisfait cette signature, donc l'orientation du marqueur est
-			// DÉTERMINÉE — et avec elle l'identifiant ET la pose.
-			// Sans cette marque, la lecture retenait « la première rotation qui
-			// donne un code non nul » : l'identifiant dépendait alors de
-			// l'ordre des coins trouvés, donc du seuillage. Ça marchait par
-			// chance jusqu'à ce qu'on change de seuillage.
-			inline bool NkArCellIsOrientation(uint32 gx, uint32 gy, uint32 gridBits) {
-				(void)gridBits;
-				return gx == 0u && gy == 0u;
-			}
+		// ── Les quatre coins de la grille sont RÉSERVÉS ─────────────────
+		// (0,0) est BLANC, les trois autres NOIRS : une seule rotation
+		// satisfait cette signature, donc l'orientation du marqueur est
+		// DÉTERMINÉE — et avec elle l'identifiant ET la pose.
+		// Sans cette marque, la lecture retenait « la première rotation qui
+		// donne un code non nul » : l'identifiant dépendait alors de
+		// l'ordre des coins trouvés, donc du seuillage. Ça marchait par
+		// chance jusqu'à ce qu'on change de seuillage.
+		inline bool NkArCellIsOrientation(uint32 gx, uint32 gy, uint32 gridBits) {
+			(void)gridBits;
+			return gx == 0u && gy == 0u;
+		}
 
-			inline bool NkArCellIsReserved(uint32 gx, uint32 gy, uint32 gridBits) {
-				const uint32 last = gridBits - 1u;
-				return (gx == 0u || gx == last) && (gy == 0u || gy == last);
-			}
+		inline bool NkArCellIsReserved(uint32 gx, uint32 gy, uint32 gridBits) {
+			const uint32 last = gridBits - 1u;
+			return (gx == 0u || gx == last) && (gy == 0u || gy == last);
+		}
 
-			// Index du bit d'identifiant porté par une cellule utile : les
-			// cellules réservées sont sautées, la numérotation reste dense.
-			inline uint32 NkArBitIndexOf(uint32 gx, uint32 gy, uint32 gridBits) {
-				uint32 index = 0;
-				for (uint32 y = 0; y < gridBits; ++y) {
-					for (uint32 x = 0; x < gridBits; ++x) {
-						if (NkArCellIsReserved(x, y, gridBits)) {
-							continue;
-						}
-
-						if (x == gx && y == gy) {
-							return index;
-						}
-
-						++index;
+		// Index du bit d'identifiant porté par une cellule utile : les
+		// cellules réservées sont sautées, la numérotation reste dense.
+		inline uint32 NkArBitIndexOf(uint32 gx, uint32 gy, uint32 gridBits) {
+			uint32 index = 0;
+			for (uint32 y = 0; y < gridBits; ++y) {
+				for (uint32 x = 0; x < gridBits; ++x) {
+					if (NkArCellIsReserved(x, y, gridBits)) {
+						continue;
 					}
+
+					if (x == gx && y == gy) {
+						return index;
+					}
+
+					++index;
 				}
-
-				return 0xFFFFFFFFu;
 			}
 
-			inline bool NkArIdBitAt(uint32 id, uint32 gx, uint32 gy, uint32 gridBits) {
-				const uint32 bit = NkArBitIndexOf(gx, gy, gridBits);
-				return (bit < 32u) && (((id >> bit) & 1u) != 0u);
-			}
+			return 0xFFFFFFFFu;
+		}
+
+		inline bool NkArIdBitAt(uint32 id, uint32 gx, uint32 gy, uint32 gridBits) {
+			const uint32 bit = NkArBitIndexOf(gx, gy, gridBits);
+			return (bit < 32u) && (((id >> bit) & 1u) != 0u);
+		}
 
 		// ── Fabrication d'un marqueur ────────────────────────────────────────
 
@@ -352,9 +354,8 @@ namespace nkentseu {
 
 		// ── Détection ────────────────────────────────────────────────────────
 
-		uint32 NkArDetectMarkers(const uint8 *gray, uint32 width, uint32 height,
-								 const NkArDetectorConfig &config, NkVector<NkArDetection> &outDetections,
-								 uint8 *outMask) {
+		uint32 NkArDetectMarkers(const uint8 *gray, uint32 width, uint32 height, const NkArDetectorConfig &config,
+								 NkVector<NkArDetection> &outDetections, uint8 *outMask) {
 			outDetections.Clear();
 			if (gray == nullptr || width < 8u || height < 8u) {
 				return 0;
@@ -392,8 +393,7 @@ namespace nkentseu {
 			if (config.adaptive) {
 				const uint32 window = (config.adaptiveWindow | 1u); // impair obligatoire
 				AdaptiveThreshold(gray, width, height, window, config.adaptiveBias, mask, allocator);
-			}
-			else {
+			} else {
 				for (uint32 i = 0; i < pixelCount; ++i) {
 					mask[i] = (gray[i] < threshold) ? 1u : 0u;
 				}
@@ -429,8 +429,8 @@ namespace nkentseu {
 					int32 curY = startY;
 
 					// Voisinage 8, sens horaire, en partant de l'ouest.
-					const int32 dx8[8] = { -1, -1, 0, 1, 1, 1, 0, -1 };
-					const int32 dy8[8] = { 0, -1, -1, -1, 0, 1, 1, 1 };
+					const int32 dx8[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+					const int32 dy8[8] = {0, -1, -1, -1, 0, 1, 1, 1};
 					uint32 dir = 0;
 					uint32 steps = 0;
 					const uint32 maxSteps = 4u * (width + height);
@@ -518,14 +518,13 @@ namespace nkentseu {
 					const NkVec2f &pa = contour[idx0];
 					const NkVec2f &pb = contour[idx1];
 					for (uint32 i = 0; i < n; ++i) {
-						const float32 cross = (pb.x - pa.x) * (contour[i].y - pa.y) -
-											  (pb.y - pa.y) * (contour[i].x - pa.x);
+						const float32 cross =
+							(pb.x - pa.x) * (contour[i].y - pa.y) - (pb.y - pa.y) * (contour[i].x - pa.x);
 						const float32 dist = PointSegmentDistance(contour[i], pa, pb);
 						if (cross > 0.f && dist > bestA) {
 							bestA = dist;
 							idx2 = i;
-						}
-						else if (cross < 0.f && dist > bestB) {
+						} else if (cross < 0.f && dist > bestB) {
 							bestB = dist;
 							idx3 = i;
 						}
@@ -538,7 +537,7 @@ namespace nkentseu {
 
 					// Ordonner les quatre coins par indice le long du contour :
 					// ils sont alors dans l'ordre de parcours, donc cohérents.
-					uint32 corners[4] = { idx0, idx1, idx2, idx3 };
+					uint32 corners[4] = {idx0, idx1, idx2, idx3};
 					for (uint32 i = 0; i < 4u; ++i) {
 						for (uint32 j = i + 1u; j < 4u; ++j) {
 							if (corners[j] < corners[i]) {
@@ -576,9 +575,8 @@ namespace nkentseu {
 
 					// ── Redressement + lecture du code ───────────────────────
 					const uint32 cells = config.gridBits + 2u;
-					const NkVec2f unit[4] = { NkVec2f(0.f, 0.f), NkVec2f(float32(cells), 0.f),
-											  NkVec2f(float32(cells), float32(cells)),
-											  NkVec2f(0.f, float32(cells)) };
+					const NkVec2f unit[4] = {NkVec2f(0.f, 0.f), NkVec2f(float32(cells), 0.f),
+											 NkVec2f(float32(cells), float32(cells)), NkVec2f(0.f, float32(cells))};
 					float64 h[9] = {};
 					if (!ComputeHomography(unit, quad, h)) {
 						continue;
@@ -588,10 +586,10 @@ namespace nkentseu {
 					// marqueur d'un rectangle quelconque de la scène.
 					bool borderOk = true;
 					for (uint32 c = 0; c < cells && borderOk; ++c) {
-						const uint32 checks[4][2] = { { c, 0u }, { c, cells - 1u }, { 0u, c }, { cells - 1u, c } };
+						const uint32 checks[4][2] = {{c, 0u}, {c, cells - 1u}, {0u, c}, {cells - 1u, c}};
 						for (uint32 k = 0; k < 4u; ++k) {
-							const NkVec2f p = ApplyHomography(h, float32(checks[k][0]) + 0.5f,
-															  float32(checks[k][1]) + 0.5f);
+							const NkVec2f p =
+								ApplyHomography(h, float32(checks[k][0]) + 0.5f, float32(checks[k][1]) + 0.5f);
 							const int32 px = int32(p.x);
 							const int32 py = int32(p.y);
 
@@ -623,7 +621,8 @@ namespace nkentseu {
 					// voisines — un seul échantillon mal placé inverse alors un
 					// bit et le code entier devient faux. On reste au centre
 					// (±25 % de la cellule) pour ne jamais mordre sur le voisin.
-					const uint32 samples = (config.samplesPerCell < 1u) ? 1u : ((config.samplesPerCell > 3u) ? 3u : config.samplesPerCell);
+					const uint32 samples =
+						(config.samplesPerCell < 1u) ? 1u : ((config.samplesPerCell > 3u) ? 3u : config.samplesPerCell);
 					for (uint32 gy = 0; gy < gridBits && readOk; ++gy) {
 						for (uint32 gx = 0; gx < gridBits; ++gx) {
 							uint32 lightVotes = 0;
@@ -648,11 +647,13 @@ namespace nkentseu {
 							for (uint32 sy = 0; sy < samples; ++sy) {
 								for (uint32 sx = 0; sx < samples; ++sx) {
 									const float32 offsetX =
-										biasX + ((samples == 1u) ? 0.f
-																 : (-0.18f + 0.36f * float32(sx) / float32(samples - 1u)));
+										biasX + ((samples == 1u)
+													 ? 0.f
+													 : (-0.18f + 0.36f * float32(sx) / float32(samples - 1u)));
 									const float32 offsetY =
-										biasY + ((samples == 1u) ? 0.f
-																 : (-0.18f + 0.36f * float32(sy) / float32(samples - 1u)));
+										biasY + ((samples == 1u)
+													 ? 0.f
+													 : (-0.18f + 0.36f * float32(sy) / float32(samples - 1u)));
 									const NkVec2f p = ApplyHomography(h, float32(gx + 1u) + 0.5f + offsetX,
 																	  float32(gy + 1u) + 0.5f + offsetY);
 									const int32 px = int32(p.x);
@@ -738,15 +739,14 @@ namespace nkentseu {
 							bestScore = score;
 							bestRot = rot;
 							bestCount = 1;
-						}
-						else if (score == bestScore) {
+						} else if (score == bestScore) {
 							++bestCount;
 						}
 					}
 
 					if (debug) {
-						logger.Infof("[NkAr]   signature : meilleure %u/4 (rotation %u, %u ex aequo)\n",
-									 bestScore, bestRot, bestCount);
+						logger.Infof("[NkAr]   signature : meilleure %u/4 (rotation %u, %u ex aequo)\n", bestScore,
+									 bestRot, bestCount);
 					}
 
 					// 3 coins sur 4 suffisent SI la meilleure est unique.
@@ -782,17 +782,17 @@ namespace nkentseu {
 
 					if (detection.id >= 0) {
 						outDetections.PushBack(detection);
-					}
-					else {
+					} else {
 						++dbgNoCode;
 					}
 				}
 			}
 
 			if (debug) {
-				logger.Infof("[NkAr] contours=%u trop-courts=%u non-quad=%u trop-petits=%u bordure-KO=%u sans-code=%u -> %u\n",
-							 dbgContours, dbgTooShort, dbgNotQuad, dbgTooSmall, dbgBorder, dbgNoCode,
-							 uint32(outDetections.Size()));
+				logger.Infof(
+					"[NkAr] contours=%u trop-courts=%u non-quad=%u trop-petits=%u bordure-KO=%u sans-code=%u -> %u\n",
+					dbgContours, dbgTooShort, dbgNotQuad, dbgTooSmall, dbgBorder, dbgNoCode,
+					uint32(outDetections.Size()));
 			}
 
 			allocator.Deallocate(mask);
@@ -810,8 +810,8 @@ namespace nkentseu {
 
 			// Le marqueur : carré centré, dans le plan z = 0, en mètres.
 			const float32 half = sizeMeters * 0.5f;
-			const NkVec2f object[4] = { NkVec2f(-half, half), NkVec2f(half, half), NkVec2f(half, -half),
-										NkVec2f(-half, -half) };
+			const NkVec2f object[4] = {NkVec2f(-half, half), NkVec2f(half, half), NkVec2f(half, -half),
+									   NkVec2f(-half, -half)};
 			float64 h[9] = {};
 			if (!ComputeHomography(object, detection.corners, h)) {
 				return false;

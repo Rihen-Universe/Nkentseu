@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKRENDERTARGET_H__
+#define __NKENTSEU_NKRENDERER_NKRENDERTARGET_H__
 /**
  * @file NkRenderTarget.h
  * @brief Le rendu dans une texture (NkRenderTarget), une enveloppe de haut niveau sur NkOffscreenTarget.
@@ -115,3 +120,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKRENDERTARGET_H__

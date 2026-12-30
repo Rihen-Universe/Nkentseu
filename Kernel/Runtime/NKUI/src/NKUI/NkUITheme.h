@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NkUITheme.h
 // @Brief   Thème NkUI — couleurs, mesures, polices, animations.
@@ -20,6 +23,9 @@
 // -----------------------------------------------------------------------------
 
 #pragma once
+
+#ifndef __NKENTSEU_NKUI_NKUITHEME_H__
+#define __NKENTSEU_NKUI_NKUITHEME_H__
 
 /*
  * NKUI_MAINTENANCE_GUIDE
@@ -278,8 +284,8 @@ namespace nkentseu {
 
 		/**
 		 * @enum NkUIWidgetType
-		 * @brief Les familles de widgets que le thème sait habiller (bouton, case, curseur, champ, menu...) ; NK_UIWidgetType_Count
-		 *       donne leur nombre.
+		 * @brief Les familles de widgets que le thème sait habiller (bouton, case, curseur, champ, menu...) ;
+		 * NK_UIWidgetType_Count donne leur nombre.
 		 */
 		enum class NkUIWidgetType : uint8 {
 			NK_UIWidgetType_None = 0,
@@ -376,3 +382,5 @@ namespace nkentseu {
 
 	} // namespace nkui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKUI_NKUITHEME_H__

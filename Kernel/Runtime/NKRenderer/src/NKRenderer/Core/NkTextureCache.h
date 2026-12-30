@@ -1,5 +1,7 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkTextureCache.h
  * @brief Le cache des actifs cuits dans Build/Cache/Assets : chaque fichier est nommé par l'empreinte du contenu
@@ -62,7 +64,7 @@ namespace nkentseu {
 				// cuisson. Rend 0 si le fichier est illisible — l'appelant doit
 				// alors se passer du cache, pas inventer une empreinte.
 				[[nodiscard]] static nk_uint64 Fingerprint(const char *sourcePath,
-														 const NkTexOvenSettings &settings) noexcept;
+														   const NkTexOvenSettings &settings) noexcept;
 
 				// `Build/Cache/Assets/<16 hex>.nktex`
 				[[nodiscard]] static NkString Path(nk_uint64 fingerprint) noexcept;
@@ -73,7 +75,7 @@ namespace nkentseu {
 				// Rend faux et le DIT si l'ecriture echoue — un cache muet qui
 				// n'ecrit jamais se confondrait avec un cache toujours froid.
 				static bool Write(const NkString &path, const nk_uint8 *payload, nk_size size,
-								   const NkString &sourcePath) noexcept;
+								  const NkString &sourcePath) noexcept;
 
 				// ── Recuisson forcee ──────────────────────────────────────────
 				// L'empreinte par contenu rend la recuisson AUTOMATIQUE : une
@@ -83,16 +85,16 @@ namespace nkentseu {
 				//
 				// Rien n'est perdu : un actif cuit est un DERIVE. Le prochain
 				// chargement le refabrique.
-				[[nodiscard]] static nk_uint32 Clear() noexcept;	// rend le nombre d'actifs supprimes
+				[[nodiscard]] static nk_uint32 Clear() noexcept; // rend le nombre d'actifs supprimes
 				static bool Invalider(const char *sourcePath, const NkTexOvenSettings &settings) noexcept;
 
 				// ── Compteurs, pour que la mesure soit possible ───────────────
 				// Un cache sature et un cache qui rate ont le meme taux de service
 				// (porte du 2026-08-19) : sans ces trois compteurs, on ne saurait
 				// pas distinguer « tout en cache » de « cache jamais consulte ».
-				[[nodiscard]] static nk_uint32 Hits() noexcept;   // servis par le cache
-				[[nodiscard]] static nk_uint32 Manques() noexcept;   // cuits a la volee
-				[[nodiscard]] static nk_uint32 Refusal() noexcept;     // non cuisinables
+				[[nodiscard]] static nk_uint32 Hits() noexcept;	   // servis par le cache
+				[[nodiscard]] static nk_uint32 Manques() noexcept; // cuits a la volee
+				[[nodiscard]] static nk_uint32 Refusal() noexcept; // non cuisinables
 				static void RemettreCompteursAZero() noexcept;
 
 				// ── OU PART LE TEMPS, POSTE PAR POSTE ─────────────────────────
@@ -102,8 +104,8 @@ namespace nkentseu {
 				// decodage, pourtant reel et mesure sur banc CPU (x7 a x10), AVAIT
 				// DISPARU dans l'application. Sans separer lecture, decodage et
 				// televersement, on ne pouvait qu'en faire des hypotheses.
-				[[nodiscard]] static float64 MsRead() noexcept;       // E/S disque
-				[[nodiscard]] static float64 MsDecodage() noexcept;      // codec PNG/JPEG
+				[[nodiscard]] static float64 MsRead() noexcept;			 // E/S disque
+				[[nodiscard]] static float64 MsDecodage() noexcept;		 // codec PNG/JPEG
 				[[nodiscard]] static float64 MsTeleversement() noexcept; // vers le GPU
 				[[nodiscard]] static nk_uint64 BytesRead() noexcept;
 

@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkUWPGamepad.h
  * @brief Gamepads UWP, par Windows.Gaming.Input (NkWinRTGamepad.h).
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKUWPGAMEPAD_H__
+#define __NKENTSEU_NKWINDOW_NKUWPGAMEPAD_H__
 // =============================================================================
 // NkUWPGamepad.h - UWP gamepad backend
 //
@@ -37,3 +42,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_UWP
+
+#endif // __NKENTSEU_NKWINDOW_NKUWPGAMEPAD_H__

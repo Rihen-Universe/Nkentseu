@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 /**
  * @file NkPixolBrush.h
@@ -7,7 +10,7 @@
  */
 // =============================================================================
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PixolSculpt/NkPixolBrush.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // NkPixolBrush.h  — NKRenderer v5.0  (Tools/PixolSculpt/)
 //
 // ⚠️ RENOMME LE 19/09/2026, ET LA RAISON EST UNE COLLISION DANGEREUSE.
@@ -102,7 +105,7 @@ namespace nkentseu {
 		 * @return Le bloc prêt à pousser.
 		 */
 		inline NkPixolBrushGPU MakeBrushGPU(const NkPixolBrush &b, const NkPixolDab &dab, int32 tileOffX,
-											 int32 tileOffY) noexcept {
+											int32 tileOffY) noexcept {
 			NkPixolBrushGPU g{};
 			g.center = dab.screenPos;
 			g.radius = dab.radiusPx;

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkXrSwapchain.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -22,8 +23,9 @@
 //   - Zéro allocation : tableau d'images à taille fixe. Quatre suffisent, les
 //     runtimes réels en donnent 2 ou 3.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -42,20 +44,21 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrSwapchainDesc {
-			uint32 width = 0;
-			uint32 height = 0;
+				uint32 width = 0;
+				uint32 height = 0;
 
-			// 1 image = rendu direct dans une cible unique (le cas simulateur :
-			// le compositeur lit la cible après le rendu, pas en parallèle).
-			uint32 imageCount = 1;
-			NkXrEye eye = NkXrEye::NK_XrEye_Left;
-			const char *name = "";
+				// 1 image = rendu direct dans une cible unique (le cas simulateur :
+				// le compositeur lit la cible après le rendu, pas en parallèle).
+				uint32 imageCount = 1;
+				NkXrEye eye = NkXrEye::NK_XrEye_Left;
+				const char *name = "";
 		};
 
 		/**
 		 * @class NkXrSwapchain
 		 * @brief La swapchain XR d'un œil : une file d'images à taille fixe et la discipline Acquire, rendre, Release.
-		 *   Les images GPU sont des handles opaques posés par l'application (simulateur) ou fournis par le runtime (OpenXR).
+		 *   Les images GPU sont des handles opaques posés par l'application (simulateur) ou fournis par le runtime
+		 * (OpenXR).
 		 * @note Le détail : Docs/reference/fr/NKXR/NkXrSwapchain.md
 		 * @ingroup NKXR
 		 */
@@ -66,7 +69,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn Init
-				 * @brief Prépare la swapchain : copie la description, remet la file à la première image, efface les handles.
+				 * @brief Prépare la swapchain : copie la description, remet la file à la première image, efface les
+				 * handles.
 				 * @param desc La description ; largeur et hauteur non nulles, imageCount entre 1 et kMaxImages.
 				 * @return false si la description est refusée (rien n'est modifié), true sinon.
 				 */
@@ -130,7 +134,8 @@ namespace nkentseu {
 				// interprète pas, elle les restitue à la composition).
 				/**
 				 * @fn SetImageNative
-				 * @brief Enregistre le handle GPU d'une image (NkTexHandle, identifiant RHI : la swapchain ne l'interprète pas).
+				 * @brief Enregistre le handle GPU d'une image (NkTexHandle, identifiant RHI : la swapchain ne
+				 * l'interprète pas).
 				 * @param index L'indice de l'image ; ignoré s'il dépasse imageCount.
 				 * @param native Le handle opaque de l'image.
 				 */

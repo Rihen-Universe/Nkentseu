@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkXrSession.cpp
 // =============================================================================
@@ -9,8 +10,9 @@
 //   - Chaque refus est JOURNALISÉ : une transition illégale silencieuse est
 //     la première cause de « ça marche sur le simulateur, pas sur le casque ».
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKXR/NkXrSession.h"
@@ -136,7 +138,8 @@ namespace nkentseu {
 
 		bool NkXrSession::Begin() {
 			if (mBackend->GetState() != NkXrSessionState::NK_XrSessionState_Ready) {
-				logger.Errorf("[NKXR] Begin() refusé : la session n'est pas READY (état %d).\n", int(mBackend->GetState()));
+				logger.Errorf("[NKXR] Begin() refusé : la session n'est pas READY (état %d).\n",
+							  int(mBackend->GetState()));
 				return false;
 			}
 
@@ -161,7 +164,8 @@ namespace nkentseu {
 
 		bool NkXrSession::WaitFrame(NkXrFrameState &outState) {
 			if (mFrameOpen) {
-				logger.Errorf("[NKXR] WaitFrame() refusé : la frame précédente n'a pas été soumise (EndFrame manquant).\n");
+				logger.Errorf(
+					"[NKXR] WaitFrame() refusé : la frame précédente n'a pas été soumise (EndFrame manquant).\n");
 				return false;
 			}
 
@@ -195,7 +199,9 @@ namespace nkentseu {
 				for (uint32 eye = 0u; eye < NK_XR_EYE_COUNT; ++eye) {
 					const NkXrSwapchain *sc = info.projection->views[eye].swapchain;
 					if (sc != nullptr && sc->IsAcquired()) {
-						logger.Errorf("[NKXR] EndFrame() : la swapchain de l'œil %u est encore acquise (ReleaseImage manquant).\n", eye);
+						logger.Errorf("[NKXR] EndFrame() : la swapchain de l'œil %u est encore acquise (ReleaseImage "
+									  "manquant).\n",
+									  eye);
 						mFrameOpen = false;
 						return false;
 					}
@@ -208,7 +214,8 @@ namespace nkentseu {
 
 		// ── Vues et espaces ──────────────────────────────────────────────────
 
-		bool NkXrSession::LocateViews(const NkXrSpace &space, NkXrTime displayTime, NkXrView outViews[NK_XR_EYE_COUNT]) {
+		bool NkXrSession::LocateViews(const NkXrSpace &space, NkXrTime displayTime,
+									  NkXrView outViews[NK_XR_EYE_COUNT]) {
 			return mBackend->LocateViews(space.GetType(), displayTime, outViews);
 		}
 
@@ -225,8 +232,8 @@ namespace nkentseu {
 			}
 
 			if (!swapchain->Init(desc)) {
-				logger.Errorf("[NKXR] CreateSwapchain refusé : desc invalide (%ux%u, %u images).\n",
-							  desc.width, desc.height, desc.imageCount);
+				logger.Errorf("[NKXR] CreateSwapchain refusé : desc invalide (%ux%u, %u images).\n", desc.width,
+							  desc.height, desc.imageCount);
 				memory::NkGetDefaultAllocator().Delete(swapchain);
 				return nullptr;
 			}
@@ -294,11 +301,13 @@ namespace nkentseu {
 			return mBackend->GetActionStateVec2(handle, outState);
 		}
 
-		bool NkXrSession::LocateActionPose(NkXrActionHandle handle, const NkXrSpace &space, NkXrTime time, NkXrPose &outPose) {
+		bool NkXrSession::LocateActionPose(NkXrActionHandle handle, const NkXrSpace &space, NkXrTime time,
+										   NkXrPose &outPose) {
 			return mBackend->LocateActionPose(handle, space.GetType(), time, outPose);
 		}
 
-		bool NkXrSession::ApplyHaptic(NkXrActionHandle handle, float32 amplitude, float32 durationSeconds, float32 frequencyHz) {
+		bool NkXrSession::ApplyHaptic(NkXrActionHandle handle, float32 amplitude, float32 durationSeconds,
+									  float32 frequencyHz) {
 			return mBackend->ApplyHaptic(handle, amplitude, durationSeconds, frequencyHz);
 		}
 

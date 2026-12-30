@@ -1,12 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkDirectX11CommandBuffer.cpp
 // =============================================================================
 #ifdef NK_RHI_DX11_ENABLED
 #include "NkDirectX11CommandBuffer.h"
 #include "NkDirectX11Device.h"
-#include "NKLogger/NkLog.h"					 // (trr26) ClearBuffer : un refus se dit, il ne se tait pas
-#include "NKRHI/Core/NkOrphanBindings.h" // (trr26) NkRhiClearMutation : la contre-epreuve de ClearBuffer
+#include "NKLogger/NkLog.h"				 // ClearBuffer : un refus se dit, il ne se tait pas
+#include "NKRHI/Core/NkOrphanBindings.h" // NkRhiClearMutation : la contre-epreuve de ClearBuffer
 #include <cstring>
 #include <algorithm>
 
@@ -36,7 +38,7 @@ namespace nkentseu {
 			mCmdList->Release();
 			mCmdList = nullptr;
 		}
-		ReleaseClearViews(); // (trr26) la liste qui les lisait est rendue
+		ReleaseClearViews(); // la liste qui les lisait est rendue
 		// Le contexte différé est déjà prêt à enregistrer après CreateDeferredContext
 		return true;
 	}
@@ -55,12 +57,12 @@ namespace nkentseu {
 			mCmdList->Release();
 			mCmdList = nullptr;
 		}
-		ReleaseClearViews(); // (trr26)
+		ReleaseClearViews(); //
 		if (mDeferred)
 			mDeferred->ClearState();
 	}
 
-	// (02/12/2026, trr26) Les vues des effacements du dernier enregistrement, rendues apres la liste qui les lisait.
+	// (02/12/2026) Les vues des effacements du dernier enregistrement, rendues apres la liste qui les lisait.
 	void NkDirectX11CommandBuffer::ReleaseClearViews() {
 		for (uint32 i = 0; i < mClearViewCount; ++i) {
 			if (mClearViews[i])
@@ -70,13 +72,13 @@ namespace nkentseu {
 		mClearViewCount = 0;
 	}
 
-	// (02/12/2026, trr26 ; demande du coordinateur) LE REMPLISSAGE D'UN TAMPON SUR DX11. Avant : le corps de base (un
+	// (02/12/2026) LE REMPLISSAGE D'UN TAMPON SUR DX11. Avant : le corps de base (un
 	// avertissement, RIEN d'efface ; NkTensorGpu::ClearDisponible le voyait par son temoin). Le contrat de Vulkan
 	// (vkCmdFillBuffer) et de DX12 : offset et size multiples de 4 ; size = UINT64_MAX : jusqu'a la fin du tampon ; un
 	// tampon de stockage seulement (BIND_UNORDERED_ACCESS et ALLOW_RAW_VIEWS, NkDirectX11Device::CreateBuffer). Une vue
-	// RAW (R32_TYPELESS) de la plage est creee ; ClearUnorderedAccessViewUint, enregistre dans le contexte differe, remplit
-	// chaque mot de 32 bits (une vue RAW ne lit que la premiere valeur). DX11 ordonne seul les acces : aucune barriere.
-	// La vue est gardee jusqu'au prochain enregistrement (ReleaseClearViews). Un refus est ecrit, jamais tu.
+	// RAW (R32_TYPELESS) de la plage est creee ; ClearUnorderedAccessViewUint, enregistre dans le contexte differe,
+	// remplit chaque mot de 32 bits (une vue RAW ne lit que la premiere valeur). DX11 ordonne seul les acces : aucune
+	// barriere. La vue est gardee jusqu'au prochain enregistrement (ReleaseClearViews). Un refus est ecrit, jamais tu.
 	void NkDirectX11CommandBuffer::ClearBuffer(NkBufferHandle buffer, uint32 value, uint64 offset, uint64 size) {
 		if (!mDeferred || !mDev || !mDev->D3D()) {
 			logger.Warnf("[NkRHI_DX11] ClearBuffer REFUSE : aucun contexte differe, RIEN n'a ete efface.");
@@ -94,18 +96,19 @@ namespace nkentseu {
 		const uint64 bytes = (size == UINT64_MAX) ? (offset < total ? total - offset : 0) : size;
 		const bool brute = (bd.BindFlags & D3D11_BIND_UNORDERED_ACCESS) != 0 &&
 						   (bd.MiscFlags & D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS) != 0;
-		if ((offset % 4) != 0 || (bytes % 4) != 0 || bytes == 0 || offset > total || bytes > total - offset ||
-			!brute) {
-			logger.Warnf("[NkRHI_DX11] ClearBuffer REFUSE : offset=%llu size=%llu (tampon de %llu octets%s) ; il faut des "
-						 "multiples de 4 dans le tampon, et un tampon de stockage (UAV). RIEN n'a ete efface.",
-						 (unsigned long long)offset, (unsigned long long)bytes, (unsigned long long)total,
-						 brute ? "" : ", SANS UAV");
+		if ((offset % 4) != 0 || (bytes % 4) != 0 || bytes == 0 || offset > total || bytes > total - offset || !brute) {
+			logger.Warnf(
+				"[NkRHI_DX11] ClearBuffer REFUSE : offset=%llu size=%llu (tampon de %llu octets%s) ; il faut des "
+				"multiples de 4 dans le tampon, et un tampon de stockage (UAV). RIEN n'a ete efface.",
+				(unsigned long long)offset, (unsigned long long)bytes, (unsigned long long)total,
+				brute ? "" : ", SANS UAV");
 			return;
 		}
 		if (mClearViewCount >= kMaxClearViews) {
-			logger.Warnf("[NkRHI_DX11] ClearBuffer REFUSE : plus de %u effacements dans un enregistrement, RIEN n'a ete "
-						 "efface.",
-						 (unsigned)kMaxClearViews);
+			logger.Warnf(
+				"[NkRHI_DX11] ClearBuffer REFUSE : plus de %u effacements dans un enregistrement, RIEN n'a ete "
+				"efface.",
+				(unsigned)kMaxClearViews);
 			return;
 		}
 		D3D11_UNORDERED_ACCESS_VIEW_DESC ud{};
@@ -524,7 +527,7 @@ namespace nkentseu {
 	}
 
 	void NkDirectX11CommandBuffer::CopyTextureToBuffer(NkTextureHandle src, NkBufferHandle dst,
-													  const NkBufferTextureCopyRegion &r) {
+													   const NkBufferTextureCopyRegion &r) {
 		// DX11 : pas de copie GPU texture→buffer. On copie la texture source vers une staging texture
 		// (sur le deferred context), puis Execute() transférera les pixels dans le buffer readback.
 		ID3D11Texture2D *srcTex = mDev->GetDXTexture(src.id);
@@ -598,7 +601,8 @@ namespace nkentseu {
 	}
 
 	// (15/12/2026, A3) le chrono GPU : la requete d'horodatage est fermee sur le contexte differe (elle
-	// s'execute avec la liste de commandes) ; le peripherique tient les tranches, la requete disjointe et les resultats.
+	// s'execute avec la liste de commandes) ; le peripherique tient les tranches, la requete disjointe et les
+	// resultats.
 	void NkDirectX11CommandBuffer::WriteTimestamp(uint32 idx) {
 		if (mDev != nullptr && mDeferred != nullptr)
 			mDev->Dx11ChronoWrite(mDeferred, idx);

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKUI_NKUIDRAWLIST_H__
+#define __NKENTSEU_NKUI_NKUIDRAWLIST_H__
 
 /*
  * NKUI_MAINTENANCE_GUIDE
@@ -63,10 +68,10 @@ namespace nkentseu {
 		 * @brief Le genre d'une commande de dessin.
 		 */
 		enum class NkUIDrawCmdType : uint8 {
-			NK_UIDrawCmdType_Triangles,	  // liste de triangles (vertex + index)
+			NK_UIDrawCmdType_Triangles,		// liste de triangles (vertex + index)
 			NK_UIDrawCmdType_Textured_Tris, // triangles avec texture
-			NK_UIDrawCmdType_Clip_Rect,	  // push/pop clip rect
-			NK_UIDrawCmdType_Set_Font,	  // change de police
+			NK_UIDrawCmdType_Clip_Rect,		// push/pop clip rect
+			NK_UIDrawCmdType_Set_Font,		// change de police
 		};
 
 		/**
@@ -570,3 +575,5 @@ namespace nkentseu {
 		};
 	} // namespace nkui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKUI_NKUIDRAWLIST_H__

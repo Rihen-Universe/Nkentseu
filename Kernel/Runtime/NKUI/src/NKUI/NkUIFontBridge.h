@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file    NkUIFontBridge.h
  * @brief   Pont entre les polices de NKUI et NKFont : remplit un atlas et une NkUIFont depuis un fichier, un tampon,
@@ -9,6 +11,9 @@
  *          commentaire, périmé, est gardé dans Docs/exemples/Runtime/NKUI/a_compiler/NkUIFontBridge.md).
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKUI_NKUIFONTBRIDGE_H__
+#define __NKENTSEU_NKUI_NKUIFONTBRIDGE_H__
 
 #include "NKUI/NkUIFont.h"			  // NkUIFontAtlas, NkUIGlyph, NkUIFontMetrics
 #include "NKFont/Core/NkFontParser.h" // NKFont backend
@@ -62,7 +67,8 @@ namespace nkentseu {
 
 		/**
 		 * @typedef NkUIFontGetBBoxFn
-		 * @brief Fonction de rappel qui fournit la boîte englobante d'un glyphe (pour lui réserver sa place dans l'atlas).
+		 * @brief Fonction de rappel qui fournit la boîte englobante d'un glyphe (pour lui réserver sa place dans
+		 * l'atlas).
 		 * @param handle   Handle retourné par LoadFont.
 		 * @param cp       Codepoint Unicode.
 		 * @param userData Données utilisateur.
@@ -219,3 +225,5 @@ namespace nkentseu {
 
 	} // namespace nkui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKUI_NKUIFONTBRIDGE_H__

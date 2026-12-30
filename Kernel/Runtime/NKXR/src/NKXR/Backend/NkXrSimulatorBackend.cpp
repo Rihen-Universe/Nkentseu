@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkXrSimulatorBackend.cpp
 // =============================================================================
@@ -10,8 +11,9 @@
 //     le tracking est échantillonné, et ça garantit un échantillon par frame
 //     exactement (ni plus — dérive —, ni moins — poses figées).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKXR/Backend/NkXrSimulatorBackend.h"
@@ -23,13 +25,12 @@
 #include "NKEvent/NkKeyboardEvent.h"
 #include "NKEvent/NkMouseEvent.h"
 
-
 namespace nkentseu {
 	namespace xr {
 
 		namespace {
 
-			constexpr float32 kMouseSensitivityRad = 0.0025f;      ///< rad par compte souris brut.
+			constexpr float32 kMouseSensitivityRad = 0.0025f; ///< rad par compte souris brut.
 			constexpr float32 kPitchLimitRad = 89.f * math::NK_PI_F / 180.f;
 			constexpr float32 kDefaultHalfFovVRad = 35.f * math::NK_PI_F / 180.f;
 
@@ -302,9 +303,8 @@ namespace nkentseu {
 			outState.predictedDisplayTime = mPredictedDisplayTime;
 			outState.predictedDisplayPeriod = mDisplayPeriod;
 			const bool minimized = (mDesc.window != nullptr) && mDesc.window->IsMinimized();
-			outState.shouldRender = !minimized &&
-									(mState == NkXrSessionState::NK_XrSessionState_Visible ||
-									 mState == NkXrSessionState::NK_XrSessionState_Focused);
+			outState.shouldRender = !minimized && (mState == NkXrSessionState::NK_XrSessionState_Visible ||
+												   mState == NkXrSessionState::NK_XrSessionState_Focused);
 			return true;
 		}
 
@@ -357,8 +357,7 @@ namespace nkentseu {
 				if (dt > 1e-6f) {
 					sample.velocity.linear = (poseStage.position - previous.pose.position) * (1.f / dt);
 					sample.velocity.angular = NkXrAngularVelocity(previous.pose.orientation, poseStage.orientation, dt);
-				}
-				else {
+				} else {
 					sample.velocity = previous.velocity;
 				}
 			}
@@ -430,7 +429,8 @@ namespace nkentseu {
 			return false;
 		}
 
-		bool NkXrSimulatorBackend::LocateSpace(NkXrSpaceType space, NkXrSpaceType base, NkXrTime time, NkXrPose &outPose) {
+		bool NkXrSimulatorBackend::LocateSpace(NkXrSpaceType space, NkXrSpaceType base, NkXrTime time,
+											   NkXrPose &outPose) {
 			NkXrPose spaceInStage;
 			NkXrPose baseInStage;
 			if (!SpaceInStage(space, time, spaceInStage) || !SpaceInStage(base, time, baseInStage)) {
@@ -474,7 +474,8 @@ namespace nkentseu {
 			return NkXrFov::Symmetric(halfH, halfV);
 		}
 
-		bool NkXrSimulatorBackend::LocateViews(NkXrSpaceType space, NkXrTime displayTime, NkXrView outViews[NK_XR_EYE_COUNT]) {
+		bool NkXrSimulatorBackend::LocateViews(NkXrSpaceType space, NkXrTime displayTime,
+											   NkXrView outViews[NK_XR_EYE_COUNT]) {
 			if (mSampleCount == 0u) {
 				return false;
 			}
@@ -662,7 +663,8 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool NkXrSimulatorBackend::LocateActionPose(NkXrActionHandle handle, NkXrSpaceType space, NkXrTime time, NkXrPose &outPose) {
+		bool NkXrSimulatorBackend::LocateActionPose(NkXrActionHandle handle, NkXrSpaceType space, NkXrTime time,
+													NkXrPose &outPose) {
 			if (handle == NK_XR_ACTION_INVALID || handle > mActions.Size()) {
 				return false;
 			}
@@ -687,8 +689,7 @@ namespace nkentseu {
 			NkXrPose offset;
 			if (isGrip) {
 				offset.position = NkVec3f(side * 0.18f, -0.30f, -0.25f);
-			}
-			else {
+			} else {
 				offset.position = NkVec3f(side * 0.18f, -0.25f, -0.40f);
 			}
 

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -17,6 +20,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKH264ENCODER_H__
+#define __NKENTSEU_NKMEDIA_NKH264ENCODER_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -68,6 +74,7 @@ namespace nkentseu {
 				 *       IDR sont des P.
 				 */
 				bool WriteFrame(const uint8 *pixels, NkVideoInputFormat fmt);
+
 				// (23/10) La prochaine trame encodee sera une image IDR (le direct en veut une toutes les 2 s).
 				/**
 				 * @fn ForceKeyFrame
@@ -92,6 +99,7 @@ namespace nkentseu {
 				bool IsOpen() const {
 					return mOpen;
 				}
+
 				/**
 				 * @fn FrameCount
 				 * @brief Le nombre de trames encodées.
@@ -171,9 +179,9 @@ namespace nkentseu {
 						float64 conversionMs = 0.0; ///< RGB -> YUV
 						float64 intraMs = 0.0;		///< macroblocs des images IDR
 						float64 skipMs = 0.0;		///< essais P_Skip (TryInterSkip)
-						float64 motionMs = 0.0;	///< recherche de mouvement (entiere + demi + quart)
-						float64 residualMs = 0.0;		///< P code : compensation, residu, CAVLC, reconstruction
-						float64 deblockingMs = 0.0;	///< filtre de deblocage
+						float64 motionMs = 0.0;		///< recherche de mouvement (entiere + demi + quart)
+						float64 residualMs = 0.0;	///< P code : compensation, residu, CAVLC, reconstruction
+						float64 deblockingMs = 0.0; ///< filtre de deblocage
 						float64 plansMs = 0.0;		///< plans demi-pel de la reference (une fois par image P)
 						float64 totalIMs = 0.0, totalPMs = 0.0;
 						int32 imagesI = 0, imagesP = 0;
@@ -254,7 +262,7 @@ namespace nkentseu {
 				// Par macrobloc : vecteur mouvement (quart-pel) + indicateur inter (P), pour la prédiction de MV.
 				int32 *mMvX = nullptr, *mMvY = nullptr, *mMbInter = nullptr;
 				int32 mGop = 30, mFrameNum = 0, mPoc = 0;
-				int32 mSinceIdr = 0;	  ///< (23/10) trames depuis la derniere IDR
+				int32 mSinceIdr = 0;	///< (23/10) trames depuis la derniere IDR
 				bool mForceIdr = false; ///< (23/10) la prochaine trame sera une IDR
 				// total_coeff des blocs luma 4×4 (contexte nC CAVLC), grille (mMbW*4) × (mMbH*4).
 				int32 *mLumaNz = nullptr;
@@ -266,6 +274,7 @@ namespace nkentseu {
 
 				void ConvertToYuv(const uint8 *pixels, NkVideoInputFormat fmt);
 				void EncodeFrame(NkVector<uint8> &out);
+
 				// État chroma d'un macrobloc (niveaux + CBP), partagé entre I_16×16 et I_4×4.
 				struct ChromaMb {
 						int32 lvl[2][4][16]; // niveaux quantifiés (AC en positions 1..15) par composante/bloc
@@ -277,7 +286,7 @@ namespace nkentseu {
 				void EncodeMbIntra4x4(NkH264BitWriter &bs, int32 mbX, int32 mbY); // I_4×4
 				// P-slices (inter-frame) : trame P complète, macrobloc P_L0_16×16, détection P_Skip.
 				void EncodePFrame(NkVector<uint8> &out);
-				bool TryInterSkip(int32 mbX, int32 mbY); // vrai + commit si le MB est P_Skip
+				bool TryInterSkip(int32 mbX, int32 mbY);					   // vrai + commit si le MB est P_Skip
 				void EncodeMbInter(NkH264BitWriter &bs, int32 mbX, int32 mbY); // P_L0_16×16 codé
 				// Compensation de mouvement depuis la référence (quart-pel luma / 1-8-pel chroma bilinéaire).
 				void McLuma(int32 px, int32 py, int32 mvx, int32 mvy, uint8 out[256]);
@@ -288,7 +297,7 @@ namespace nkentseu {
 				bool McLumaPlans(int32 px, int32 py, int32 mvx, int32 mvy, uint8 out[256]) const; // faux : hors plans
 				void PreparePlanes();
 				int32 FastSearch(int32 mbX, int32 mbY, int32 pmx, int32 pmy, int32 &bix,
-									  int32 &biy);		// rend les positions vues
+								 int32 &biy);			  // rend les positions vues
 				static constexpr int32 kPlaneMargin = 32; ///< pixels de reference hors image couverts par les plans
 				uint8 *mPlanF = nullptr, *mPlanB = nullptr, *mPlanH = nullptr, *mPlanJ = nullptr; ///< plein, b, h, j
 				int16 *mPlanHor = nullptr; ///< le filtre horizontal brut (avant arrondi), source de « j »
@@ -297,7 +306,7 @@ namespace nkentseu {
 				int32 *mMvPrecX = nullptr, *mMvPrecY = nullptr; ///< les vecteurs de l'image P precedente
 				void McChroma(int32 comp, int32 cpx, int32 cpy, int32 mvx, int32 mvy, uint8 out[64]);
 				void PredictMv(int32 mbX, int32 mbY, int32 &pmx, int32 &pmy); // prédicteur médian (MVD)
-				void SkipMv(int32 mbX, int32 mbY, int32 &smx, int32 &smy);	 // prédicteur P_Skip
+				void SkipMv(int32 mbX, int32 mbY, int32 &smx, int32 &smy);	  // prédicteur P_Skip
 				// Prédit (intra DC) + résidu + reconstruit le chroma (DC 2×2 + AC), remplit `c`.
 				void ComputeChroma(int32 mbX, int32 mbY, bool availTop, bool availLeft, ChromaMb &c);
 				// Résidu + reconstruction chroma à partir d'une prédiction donnée (intra DC ou compensée).
@@ -311,3 +320,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKH264ENCODER_H__

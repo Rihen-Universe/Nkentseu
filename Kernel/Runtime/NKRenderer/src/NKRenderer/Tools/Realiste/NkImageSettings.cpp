@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkImageSettings.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -33,41 +35,52 @@ namespace nkentseu {
 				}
 				return m[i] == 0 && etape[i] == 0;
 			}
+
 			float32 Bound(float32 v, float32 bas, float32 top) {
 				return v < bas ? bas : (v > top ? top : v);
 			}
+
 			uint32 BitsDe(float32 f) {
 				union {
 						float32 f;
 						uint32 u;
 				} x;
+
 				x.f = f;
 				return x.u;
 			}
+
 			float32 RealOf(uint32 u) {
 				union {
 						float32 f;
 						uint32 u;
 				} x;
+
 				x.u = u;
 				return x.f;
 			}
 
 			// ── TOUS LES CHAMPS, UNE SEULE LISTE : l'ecriture, la lecture, la comparaison et le banc la parcourent.
-			// Un champ ajoute a l'une des structures du moteur : l'ajouter ici (les deux tailles ci-dessous le rappellent).
-			// static_assert(sizeof(NkPostConfig) == 164u, ...) avant la SSAO du chemin temps reel (+ contact et ses trois reels : 180)
-			static_assert(sizeof(NkPostConfig) == 180u, "NkPostConfig a change : ajouter le champ a ChampsImage, puis cette taille");
-			static_assert(sizeof(NkSkyParams) == 224u, "NkSkyParams a change : ajouter le champ a ChampsImage, puis cette taille");
+			// Un champ ajoute a l'une des structures du moteur : l'ajouter ici (les deux tailles ci-dessous le
+			// rappellent). static_assert(sizeof(NkPostConfig) == 164u, ...) avant la SSAO du chemin temps reel (+
+			// contact et ses trois reels : 180)
+			static_assert(sizeof(NkPostConfig) == 180u,
+						  "NkPostConfig a change : ajouter le champ a ChampsImage, puis cette taille");
+			static_assert(sizeof(NkSkyParams) == 224u,
+						  "NkSkyParams a change : ajouter le champ a ChampsImage, puis cette taille");
+
 			template <typename F, typename E> void Enumere(F &f, const char *name, E &e) {
 				int32 v = (int32)e;
 				f.Entier(name, v);
 				e = (E)v;
 			}
+
 			template <typename F> void Entier32(F &f, const char *name, uint32 &u) {
 				int32 v = (int32)u;
 				f.Entier(name, v);
 				u = (uint32)(v < 0 ? 0 : v);
 			}
+
 			template <typename F> void ImageFields(NkRrImageSettings &d, F &f) {
 				NkSkyParams &c = d.ciel;
 				Enumere(f, "ciel.modele", c.model);
@@ -95,8 +108,10 @@ namespace nkentseu {
 				f.Reels("ciel.etoiles_filantes", &c.shootingRate, 1);
 				f.Entier("ciel.lunes", c.moonCount);
 				static const char *const kLune[NkSkyParams::kMaxMoons][6] = {
-					{"lune1.direction", "lune1.taille", "lune1.couleur", "lune1.eclat", "lune1.phase_manuelle", "lune1.phase"},
-					{"lune2.direction", "lune2.taille", "lune2.couleur", "lune2.eclat", "lune2.phase_manuelle", "lune2.phase"}};
+					{"lune1.direction", "lune1.taille", "lune1.couleur", "lune1.eclat", "lune1.phase_manuelle",
+					 "lune1.phase"},
+					{"lune2.direction", "lune2.taille", "lune2.couleur", "lune2.eclat", "lune2.phase_manuelle",
+					 "lune2.phase"}};
 				for (int32 m = 0; m < NkSkyParams::kMaxMoons; ++m) {
 					f.Reels(kLune[m][0], &c.moons[m].direction.x, 3);
 					f.Reels(kLune[m][1], &c.moons[m].angularSize, 1);
@@ -195,6 +210,7 @@ namespace nkentseu {
 
 			struct Writer {
 					NkString text;
+
 					void Reels(const char *name, float32 *v, int32 n) {
 						char l[240];
 						int32 k = NkSnprintf(l, sizeof(l), "%s", name);
@@ -205,16 +221,19 @@ namespace nkentseu {
 						(void)NkSnprintf(l + k, sizeof(l) - (usize)k, "]\n");
 						text += l;
 					}
+
 					void Entier(const char *name, int32 &v) {
 						char l[120];
 						(void)NkSnprintf(l, sizeof(l), "%s %d\n", name, (int)v);
 						text += l;
 					}
+
 					void Oui(const char *name, bool &v) {
 						int32 e = v ? 1 : 0;
 						Entier(name, e);
 					}
 			};
+
 			/// une ligne du fichier : le nom, trois nombres au plus, leurs bits s'ils y sont
 			struct Line {
 					char name[48] = {0};
@@ -223,9 +242,11 @@ namespace nkentseu {
 					int32 n = 0, nBits = 0;
 					bool socket = false;
 			};
+
 			struct Reader {
 					NkVector<Line> lines;
 					int32 posees = 0;
+
 					Line *Find(const char *name) {
 						for (usize i = 0; i < lines.Size(); ++i) {
 							const char *a = lines[i].name, *b = name;
@@ -236,6 +257,7 @@ namespace nkentseu {
 						}
 						return nullptr;
 					}
+
 					void Reels(const char *name, float32 *v, int32 n) {
 						Line *l = Find(name);
 						if (!l || l->n < n)
@@ -246,9 +268,11 @@ namespace nkentseu {
 							const float32 exact = RealOf(l->bits[i]);
 							const float32 tol = 1e-5f * math::NkAbs(l->v[i]) + 1e-8f;
 							// la valeur changee a la main l'emporte sur les bits d'avant
-							v[i] = (l->nBits == n && (Mute("main") || math::NkAbs(exact - l->v[i]) <= tol)) ? exact : l->v[i];
+							v[i] = (l->nBits == n && (Mute("main") || math::NkAbs(exact - l->v[i]) <= tol)) ? exact
+																											: l->v[i];
 						}
 					}
+
 					void Entier(const char *name, int32 &v) {
 						Line *l = Find(name);
 						if (!l || l->n < 1)
@@ -257,37 +281,46 @@ namespace nkentseu {
 						++posees;
 						v = (int32)(l->v[0] < 0.f ? l->v[0] - 0.5f : l->v[0] + 0.5f);
 					}
+
 					void Oui(const char *name, bool &v) {
 						int32 e = v ? 1 : 0;
 						Entier(name, e);
 						v = e != 0;
 					}
 			};
+
 			/// la comparaison : `a` se deroule, puis `b` contre lui
 			struct BitCollector {
 					NkVector<uint32> bits;
+
 					void Reels(const char *, float32 *v, int32 n) {
 						for (int32 i = 0; i < n; ++i)
 							bits.PushBack(BitsDe(v[i]));
 					}
+
 					void Entier(const char *, int32 &v) {
 						bits.PushBack((uint32)v);
 					}
+
 					void Oui(const char *, bool &v) {
 						bits.PushBack(v ? 1u : 0u);
 					}
 			};
+
 			/// le banc : une valeur differente du defaut dans CHAQUE champ
 			struct Scrambler {
 					int32 k = 0;
+
 					void Reels(const char *, float32 *v, int32 n) {
 						for (int32 i = 0; i < n; ++i)
 							v[i] = 0.1234567f + 0.0371f * (float32)(++k);
 					}
+
 					void Entier(const char *, int32 &v) {
 						++k;
 						v = v == 1 ? 2 : 1;
 					}
+
 					void Oui(const char *, bool &v) {
 						++k;
 						v = !v;
@@ -323,7 +356,8 @@ namespace nkentseu {
 							int32 c = 0;
 							for (;; ++p, ++c) {
 								const char q = *p;
-								const int32 h = q >= '0' && q <= '9' ? q - '0' : (q >= 'a' && q <= 'f' ? q - 'a' + 10 : -1);
+								const int32 h =
+									q >= '0' && q <= '9' ? q - '0' : (q >= 'a' && q <= 'f' ? q - 'a' + 10 : -1);
 								if (h < 0)
 									break;
 								u = (u << 4) | (uint32)h;
@@ -354,7 +388,9 @@ namespace nkentseu {
 						r.lines.PushBack(l);
 				}
 			}
+
 			constexpr const char *kHeader = "nkimage 1";
+
 			bool SameStart(const char *t, const char *d) {
 				while (*d)
 					if (*t++ != *d++)
@@ -363,7 +399,8 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		// La vue de NKCraft a sa creation (Viewport/NkDemo3D.cpp, HostInit) ; les raisons de chaque choix y sont ecrites.
+		// La vue de NKCraft a sa creation (Viewport/NkDemo3D.cpp, HostInit) ; les raisons de chaque choix y sont
+		// ecrites.
 		NkRendererConfig NkRrImageConfig(graphics::NkGraphicsApi api, uint32 width, uint32 height) {
 			NkRendererConfig cfg = NkRendererConfig::ForGame(api, width, height);
 			cfg.shadow.cascadeCount = 1;
@@ -392,7 +429,8 @@ namespace nkentseu {
 			// le seuil du halo est en fraction du blanc affiche : 1 = seules les sources plus claires que le blanc
 			p.bloomThreshold = Bound(p.bloomThreshold, 0.f, 16.f);
 			p.bloomStrength = Bound(p.bloomStrength, 0.f, 8.f);
-			p.tracerBloomRadius = p.tracerBloomRadius > 0.f ? (p.tracerBloomRadius > 0.25f ? 0.25f : p.tracerBloomRadius) : 0.f;
+			p.tracerBloomRadius =
+				p.tracerBloomRadius > 0.f ? (p.tracerBloomRadius > 0.25f ? 0.25f : p.tracerBloomRadius) : 0.f;
 			// sous 5 cm, le disque d'ecran de l'occlusion tombe sous le texel : du bruit
 			p.ssaoRadius = Bound(p.ssaoRadius, 0.05f, 10.f);
 			p.ssaoIntensity = Bound(p.ssaoIntensity, 0.f, 4.f);
@@ -404,7 +442,8 @@ namespace nkentseu {
 			p.autoExposureKey = Bound(p.autoExposureKey, 0.01f, 1.f);
 			p.autoExposureSpeed = Bound(p.autoExposureSpeed, 0.f, 20.f);
 			p.autoExposureMinExp = p.autoExposureMinExp < 1e-5f ? 1e-5f : p.autoExposureMinExp;
-			p.autoExposureMaxExp = p.autoExposureMaxExp < p.autoExposureMinExp ? p.autoExposureMinExp : p.autoExposureMaxExp;
+			p.autoExposureMaxExp =
+				p.autoExposureMaxExp < p.autoExposureMinExp ? p.autoExposureMinExp : p.autoExposureMaxExp;
 			d.ombres.biaisNormal = Bound(d.ombres.biaisNormal, 0.f, 8.f);
 			d.ombres.biaisPente = Bound(d.ombres.biaisPente, 0.f, 0.05f);
 			d.ombres.douceur = Bound(d.ombres.douceur, 0.f, 0.05f);
@@ -464,12 +503,11 @@ namespace nkentseu {
 			if (parts & NK_RrImagePart_Background)
 				r->SetBackgroundColor({d.background[0], d.background[1], d.background[2], 1.f});
 			if (parts & NK_RrImagePart_Sky) {
-				if (r3)
-					{
-						NkSkyParams vu = d.ciel; // le ciel dessine : l'echelle de stockage ne vaut que pour les cubes
-						vu.storageScale = 1.f;
-						r3->SetSkyParams(vu);
-					}
+				if (r3) {
+					NkSkyParams vu = d.ciel; // le ciel dessine : l'echelle de stockage ne vaut que pour les cubes
+					vu.storageScale = 1.f;
+					r3->SetSkyParams(vu);
+				}
 				return NkRrImageBakeSky(r, d.ciel);
 			}
 			return true;
@@ -528,6 +566,7 @@ namespace nkentseu {
 			s.storageScale = c.storageScale;
 			return s;
 		}
+
 		bool NkRrImageBakeSky(NkRenderer *r, const NkSkyParams &ciel) {
 			NkEnvironmentSystem *env = r ? r->GetEnvironment() : nullptr;
 			if (!env)
@@ -551,6 +590,7 @@ namespace nkentseu {
 			output.castShadow = true;
 			return true;
 		}
+
 		void NkRrImageBrume(const NkRrImageSettings &d, NkSceneContext &ctx) {
 			ctx.fogEnabled = d.brume.active;
 			ctx.fogColor = {d.brume.color[0], d.brume.color[1], d.brume.color[2]};
@@ -593,18 +633,21 @@ namespace nkentseu {
 			}
 			(void)NkSnprintf(dst, cap, "%.*s.nkimage", (int)(point ? point : end), scenePath);
 		}
+
 		bool NkRrImageWrite(const char *path, const NkRrImageSettings &d) {
 			if (!path || !path[0])
 				return false;
 			Writer e;
 			e.text = kHeader;
-			e.text += "\n# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen\n"
-					   "# Les reglages d'image de la scene, communs a NKCraft et a Noge (NKRenderer, NkImageSettings.h).\n"
-					   "# Une ligne absente garde le defaut commun ; une valeur changee a la main l'emporte sur ses bits.\n";
+			e.text +=
+				"\n# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen\n"
+				"# Les reglages d'image de la scene, communs a NKCraft et a Noge (NKRenderer, NkImageSettings.h).\n"
+				"# Une ligne absente garde le defaut commun ; une valeur changee a la main l'emporte sur ses bits.\n";
 			NkRrImageSettings copy = d;
 			ImageFields(copy, e);
 			return NkFile::WriteAllText(path, e.text.CStr());
 		}
+
 		bool NkRrImageReadFile(const char *path, NkRrImageSettings &d, NkRrImageSummary *b) {
 			if (b)
 				*b = NkRrImageSummary{};
@@ -626,6 +669,7 @@ namespace nkentseu {
 			}
 			return true;
 		}
+
 		int32 NkRrImageDeviations(const NkRrImageSettings &a, const NkRrImageSettings &b, int32 *total) {
 			NkRrImageSettings x = a, y = b;
 			BitCollector ra, rb;
@@ -654,14 +698,16 @@ namespace nkentseu {
 			ImageFields(a, br);
 			int32 total = 0;
 			const int32 changes = NkRrImageDeviations(a, fallback, &total);
-			(void)NkSnprintf(l, sizeof(l), "temoin : le banc change chaque valeur (%d sur %d)", (int)changes, (int)total);
+			(void)NkSnprintf(l, sizeof(l), "temoin : le banc change chaque valeur (%d sur %d)", (int)changes,
+							 (int)total);
 			verdict(l, changes == total && total > 120);
 			NkRrImageSettings ecrite = a;
 			if (Mute("champ"))
 				ecrite.post.autoExposureKey = fallback.post.autoExposureKey;
 			NkRrImageSummary bi;
 			const bool lu = NkRrImageWrite(f, ecrite) && NkRrImageReadFile(f, b, &bi);
-			(void)NkSnprintf(l, sizeof(l), "ecrite puis relue : %d valeur(s) differente(s) au bit, %d ligne(s) inconnue(s)",
+			(void)NkSnprintf(l, sizeof(l),
+							 "ecrite puis relue : %d valeur(s) differente(s) au bit, %d ligne(s) inconnue(s)",
 							 (int)NkRrImageDeviations(a, b), (int)bi.inconnues);
 			verdict(l, lu && NkRrImageDeviations(a, b) == 0 && bi.inconnues == 0);
 
@@ -669,7 +715,8 @@ namespace nkentseu {
 			bool ok = NkFile::WriteAllText(f, "nkimage 1\nimage.exposition 0.75\nreglage.inconnu 3\n");
 			b = a;
 			ok = ok && NkRrImageReadFile(f, b, &bi);
-			(void)NkSnprintf(l, sizeof(l), "un fichier d'une valeur : %d valeur(s) hors du defaut (1 attendue), %d inconnue (1)",
+			(void)NkSnprintf(l, sizeof(l),
+							 "un fichier d'une valeur : %d valeur(s) hors du defaut (1 attendue), %d inconnue (1)",
 							 (int)NkRrImageDeviations(b, fallback), (int)bi.inconnues);
 			verdict(l, ok && b.post.exposure == 0.75f && NkRrImageDeviations(b, fallback) == 1 && bi.inconnues == 1);
 
@@ -680,7 +727,8 @@ namespace nkentseu {
 
 			ok = NkFile::WriteAllText(f, "autre chose\nimage.exposition 0.75\n");
 			b = a;
-			verdict("un fichier etranger est refuse, rien n'est pose", ok && !NkRrImageReadFile(f, b) && NkRrImageDeviations(a, b) == 0);
+			verdict("un fichier etranger est refuse, rien n'est pose",
+					ok && !NkRrImageReadFile(f, b) && NkRrImageDeviations(a, b) == 0);
 
 			NkRrImageSettings h = fallback;
 			h.post.exposure = 99.f;
@@ -690,8 +738,8 @@ namespace nkentseu {
 			h.ciel.sunIntensity = 900.f;
 			NkRrImageClamp(h);
 			verdict("les bornes (exposition 16, occlusion 5 cm, ambiance 0, ombres 4, soleil 200)",
-					h.post.exposure == 16.f && h.post.ssaoRadius == 0.05f && h.iblForce == 0.f && h.ombres.qualite == 4 &&
-						h.ciel.sunIntensity == 200.f);
+					h.post.exposure == 16.f && h.post.ssaoRadius == 0.05f && h.iblForce == 0.f &&
+						h.ombres.qualite == 4 && h.ciel.sunIntensity == 200.f);
 			NkRrImageSettings bd = fallback;
 			NkRrImageClamp(bd);
 			verdict("les bornes ne changent pas le defaut", NkRrImageDeviations(bd, fallback) == 0);
@@ -704,10 +752,12 @@ namespace nkentseu {
 			n2.ombres.tile = 2048u;
 			const NkRrImageSettings n2Before = n2;
 			NkRrImageNiveau(n2, NkRrImageLevel::NK_RrImageLevel_Phone);
-			(void)NkSnprintf(l, sizeof(l), "le niveau complet ne change rien (%d) ; le telephone reduit la meme description (%d valeurs)",
-							 (int)NkRrImageDeviations(n0, n0Before), (int)NkRrImageDeviations(n2, n2Before));
-			verdict(l, NkRrImageDeviations(n0, n0Before) == 0 && !n2.post.bloom && !n2.post.ssao && !n2.post.taa && n2.post.fxaa &&
-						   n2.ombres.tile == 1024u && n2.ombres.qualite == 2);
+			(void)NkSnprintf(
+				l, sizeof(l),
+				"le niveau complet ne change rien (%d) ; le telephone reduit la meme description (%d valeurs)",
+				(int)NkRrImageDeviations(n0, n0Before), (int)NkRrImageDeviations(n2, n2Before));
+			verdict(l, NkRrImageDeviations(n0, n0Before) == 0 && !n2.post.bloom && !n2.post.ssao && !n2.post.taa &&
+						   n2.post.fxaa && n2.ombres.tile == 1024u && n2.ombres.qualite == 2);
 
 			NkLightDesc s;
 			NkRrImageSettings so = fallback;
@@ -721,8 +771,9 @@ namespace nkentseu {
 
 			const NkSkyParams cu = NkRrImageCielCuit(a.ciel), isEmpty;
 			verdict("le ciel cuit garde le soleil et son echelle, sans lune ni etoiles",
-					cu.sunIntensity == a.ciel.sunIntensity && cu.storageScale == a.ciel.storageScale && cu.moonCount == isEmpty.moonCount &&
-						cu.starIntensity == isEmpty.starIntensity && cu.cloudSpeed == isEmpty.cloudSpeed);
+					cu.sunIntensity == a.ciel.sunIntensity && cu.storageScale == a.ciel.storageScale &&
+						cu.moonCount == isEmpty.moonCount && cu.starIntensity == isEmpty.starIntensity &&
+						cu.cloudSpeed == isEmpty.cloudSpeed);
 
 			char c1[64], c2[64];
 			NkRrImagePath("E:/a.b/piece.nkscene", c1, sizeof(c1));
@@ -730,7 +781,8 @@ namespace nkentseu {
 			verdict("le chemin : piece.nkscene donne piece.nkimage",
 					NkString(c1) == NkString("E:/a.b/piece.nkimage") && NkString(c2) == NkString(c1));
 			(void)NkFile::Delete(f);
-			NkPrintfOutput("[reglages-image] %s (%d echec(s))\n", failures == 0 ? "BANC VERT" : "BANC ROUGE", (int)failures);
+			NkPrintfOutput("[reglages-image] %s (%d echec(s))\n", failures == 0 ? "BANC VERT" : "BANC ROUGE",
+						   (int)failures);
 			return failures;
 		}
 	} // namespace renderer

@@ -1,6 +1,8 @@
 // =============================================================================
 // NkTerrainHeightMap.cpp — NKRenderer / Mesh
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include "NkTerrainHeightMap.h"
 
@@ -25,8 +27,8 @@ namespace nkentseu {
 			return "?";
 		}
 
-		NkTerrainStatus NkTerrainReadLevels(const NkImage &img, const NkTerrainParams &p,
-											 NkVector<float32> &outLevels, uint32 &outN, uint32 &outM) {
+		NkTerrainStatus NkTerrainReadLevels(const NkImage &img, const NkTerrainParams &p, NkVector<float32> &outLevels,
+											uint32 &outN, uint32 &outM) {
 			outLevels.Clear();
 			outN = 0;
 			outM = 0;
@@ -43,10 +45,12 @@ namespace nkentseu {
 				return NkTerrainStatus::NK_TerrainStatus_Missing_Channel;
 
 			const NkImagePixelFormat fmt = img.Format();
-			const bool floating = (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F || fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F);
-			const bool entier =
-				(fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray_8 || fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16 ||
-				 fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB24 || fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
+			const bool floating = (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F ||
+								   fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F);
+			const bool entier = (fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray_8 ||
+								 fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16 ||
+								 fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB24 ||
+								 fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (!floating && !entier)
 				return NkTerrainStatus::NK_TerrainStatus_Unknown_Format;
 
@@ -76,8 +80,8 @@ namespace nkentseu {
 			return NkTerrainStatus::NK_TerrainStatus_OK;
 		}
 
-		NkTerrainStatus NkTerrainFromLevels(const float32 *levels, uint32 N, uint32 M,
-											   const NkTerrainParams &p, NkEditMesh &out) {
+		NkTerrainStatus NkTerrainFromLevels(const float32 *levels, uint32 N, uint32 M, const NkTerrainParams &p,
+											NkEditMesh &out) {
 			if (levels == nullptr || N == 0u || M == 0u)
 				return NkTerrainStatus::NK_TerrainStatus_Invalid_Image;
 			// Le refus nommé. Voir la note du header : (N-1)(M-1) = 0, et
@@ -145,10 +149,10 @@ namespace nkentseu {
 			uint32 f = 0;
 			for (uint32 j = 0; j + 1u < M; ++j) {
 				for (uint32 i = 0; i + 1u < N; ++i) {
-					const uint32 a = j * N + i;			 // (i,   j  )
-					const uint32 b = a + 1u;			 // (i+1, j  )
-					const uint32 c = a + N + 1u;		 // (i+1, j+1)
-					const uint32 d = a + N;				 // (i,   j+1)
+					const uint32 a = j * N + i;	 // (i,   j  )
+					const uint32 b = a + 1u;	 // (i+1, j  )
+					const uint32 c = a + N + 1u; // (i+1, j+1)
+					const uint32 d = a + N;		 // (i,   j+1)
 					faceStart[f] = f * 4u;
 					faceVerts[f * 4u + 0u] = a;
 					faceVerts[f * 4u + 1u] = b;

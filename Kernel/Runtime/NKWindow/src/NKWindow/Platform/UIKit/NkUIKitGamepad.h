@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkUIKitGamepad.h
  * @brief Gamepads iOS (UIKit).
  * @ingroup NKWindow
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKUIKITGAMEPAD_H__
+#define __NKENTSEU_NKWINDOW_NKUIKITGAMEPAD_H__
 // =============================================================================
 // NkUIKitGamepad.h - UIKit gamepad backend
 // =============================================================================
@@ -83,3 +88,5 @@ namespace nkentseu {
 #endif // NKENTSEU_GAMECONTROLLER_REAL
 
 #endif // NKENTSEU_PLATFORM_IOS
+
+#endif // __NKENTSEU_NKWINDOW_NKUIKITGAMEPAD_H__

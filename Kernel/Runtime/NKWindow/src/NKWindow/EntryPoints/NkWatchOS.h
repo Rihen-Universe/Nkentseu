@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkWatchOS.h
 // Point d'entrée watchOS (WatchKit).
@@ -6,6 +8,9 @@
 // =============================================================================
 
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKWATCHOS_H__
+#define __NKENTSEU_NKWINDOW_NKWATCHOS_H__
 
 #import <WatchKit/WatchKit.h>
 /**
@@ -75,7 +80,8 @@ static NkWatchOSArgs g_watchos_args;
 // ---------------------------------------------------------------------------
 
 /**
- * @brief Point d'entrée du processus : lit le paquet (identifiant, version, build, dossier de cache) puis lance WKApplicationMain avec le délégué NkWatchAppDelegate.
+ * @brief Point d'entrée du processus : lit le paquet (identifiant, version, build, dossier de cache) puis lance
+ * WKApplicationMain avec le délégué NkWatchAppDelegate.
  * @param argc Nombre d'arguments.
  * @param argv Arguments du processus.
  * @return Le code de WKApplicationMain.
@@ -100,3 +106,5 @@ int main(int argc, char *argv[]) {
 		return WKApplicationMain(argc, argv, NSStringFromClass([NkWatchAppDelegate class]));
 	}
 }
+
+#endif // __NKENTSEU_NKWINDOW_NKWATCHOS_H__

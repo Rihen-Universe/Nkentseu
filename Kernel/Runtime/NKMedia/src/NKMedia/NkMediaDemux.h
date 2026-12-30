@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -14,6 +17,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKMEDIA_NKMEDIADEMUX_H__
+#define __NKENTSEU_NKMEDIA_NKMEDIADEMUX_H__
+
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKMedia/NkMediaProbe.h"
@@ -29,11 +35,11 @@ namespace nkentseu {
 		 *       qu'on lit les paquets.
 		 */
 		struct NkMediaPacket {
-				usize offset = 0;		// position dans le buffer source
-				usize size = 0;			// taille en octets
-				int64 timestampMs = 0;	// horodatage approx (ms depuis le début)
-				int64 granule = -1;		// OGG : granulepos de la page où le paquet se termine
-										// (dernier paquet complet de la page), -1 sinon
+				usize offset = 0;			// position dans le buffer source
+				usize size = 0;				// taille en octets
+				int64 timestampMs = 0;		// horodatage approx (ms depuis le début)
+				int64 granule = -1;			// OGG : granulepos de la page où le paquet se termine
+											// (dernier paquet complet de la page), -1 sinon
 				int64 discardPaddingNs = 0; // WebM : DiscardPadding (0x75A2) du BlockGroup —
 											// nanosecondes à JETER en FIN de bloc décodé
 											// (padding d'encodeur du dernier paquet Opus)
@@ -53,8 +59,8 @@ namespace nkentseu {
 				 * @param size Nombre d'octets de data.
 				 * @param info Le résultat de NkMediaProbe::Probe sur ce même contenu (il donne le conteneur).
 				 * @param out Reçoit les paquets, dans l'ordre du fichier.
-				 * @return Faux si data est vide, si le conteneur n'est ni MP4, ni WebM, ni OGG (WAV, MP3 et FLAC se lisent
-				 *         par NKAudio), ou si l'extraction échoue ; vrai sinon.
+				 * @return Faux si data est vide, si le conteneur n'est ni MP4, ni WebM, ni OGG (WAV, MP3 et FLAC se
+				 * lisent par NKAudio), ou si l'extraction échoue ; vrai sinon.
 				 */
 				static bool ExtractAudioPackets(const uint8 *data, usize size, const NkMediaInfo &info,
 												NkVector<NkMediaPacket> &out);
@@ -66,15 +72,16 @@ namespace nkentseu {
 				 * @param outBytes Reçoit le contenu du fichier ; à garder vivant, les paquets pointent dedans.
 				 * @param outInfo Reçoit le conteneur et les pistes.
 				 * @param out Reçoit les paquets de la première piste audio.
-				 * @return Faux si le fichier est vide ou illisible, si son conteneur n'est pas reconnu ou si l'extraction
-				 *         échoue ; vrai sinon.
+				 * @return Faux si le fichier est vide ou illisible, si son conteneur n'est pas reconnu ou si
+				 * l'extraction échoue ; vrai sinon.
 				 */
 				static bool ExtractAudioPacketsFile(const char *path, NkVector<nk_uint8> &outBytes,
 													NkMediaInfo &outInfo, NkVector<NkMediaPacket> &out);
 
 				/**
 				 * @fn SelfTest
-				 * @brief Banc du module : lecture des entiers variables EBML et des entiers gros-boutistes de 32 et 64 bits.
+				 * @brief Banc du module : lecture des entiers variables EBML et des entiers gros-boutistes de 32 et 64
+				 * bits.
 				 * @return Vrai si tout est conforme.
 				 */
 				static bool SelfTest();
@@ -82,3 +89,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKMEDIADEMUX_H__

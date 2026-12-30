@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkShaderBackend.cpp  — NKRenderer v4.0
 // Compilation shaders par backend + transpiler NkSL → GLSL/HLSL/MSL.
 // =============================================================================
@@ -430,7 +432,7 @@ namespace nkentseu {
 									: stage == NkShaderStage::NK_ShaderStage_Fragment ? "FS"
 									: stage == NkShaderStage::NK_ShaderStage_Geometry ? "GS"
 									: stage == NkShaderStage::NK_ShaderStage_Compute  ? "CS"
-																		  : "??";
+																					  : "??";
 			logger.Info("[NkShaderBackendVK] Compile {0} start (src={1} bytes)\n", stageName, (uint32)src.Size());
 
 			// Strip annotations centralise dans NkShaderLibrary au moment du
@@ -647,8 +649,8 @@ namespace nkentseu {
 			slOpts.disableAutoYFlip = src.Contains("@gl-no-flip-y");
 			slOpts.glFlipYPosition = (target == NkSLTarget::NK_SLTarget_GLSL) && !slOpts.disableAutoYFlip;
 			// (18/11/2026) LE PRAGMA INVERSE, « @gl-flip-y » : un VS de GEOMETRIE (matrices en
-			// convention Vulkan) qui n'a que des constantes poussees, et que le heuristique « 2D pur » ne retournerait pas.
-			// Cas mesure : motion.vert.nksl, rasterise a l'envers de Geometry sous GL (fantome du TAA).
+			// convention Vulkan) qui n'a que des constantes poussees, et que le heuristique « 2D pur » ne retournerait
+			// pas. Cas mesure : motion.vert.nksl, rasterise a l'envers de Geometry sous GL (fantome du TAA).
 			slOpts.glForceFlipYPosition = slOpts.glFlipYPosition && src.Contains("@gl-flip-y");
 			NkSLCompileResult r = nksl::GetCompiler().Compile(src, ToRHIStage(stage), target, slOpts, "nksl_renderer");
 

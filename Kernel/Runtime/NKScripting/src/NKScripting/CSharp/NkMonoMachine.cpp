@@ -1,4 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkMonoMachine : voir NkMonoMachine.h. Mono reste tiers et HORS du dépôt : ouvert à l'exécution, jamais lié.
 #include "NKScripting/CSharp/NkMonoMachine.h"
 
@@ -31,16 +35,17 @@ namespace nkentseu {
 
 			// ── (03/12/2026) LES EMPREINTES DE MONO POUR ANDROID ───────────────────────────────────
 			// Le Mono officiel de .NET 10.0.15 (paquets NuGet Microsoft.NETCore.App.Runtime.Mono.android-arm64 et -x64,
-			// SHA-512 vérifié contre le catalogue NuGet, licence MIT) : la taille et l'empreinte FNV-1a 64 du CONTENU de
-			// chaque fichier, par ABI (Tests/agents_14-10/csharp_mw/mw4/empreintes.py). L'export refuse un Mono dont un
-			// fichier diffère ; le joueur Android recopie un fichier interne qui n'a pas cette empreinte. Un autre Mono est
-			// une autre version : un autre dossier (mono-android/<version>) et cette table refaite.
+			// SHA-512 vérifié contre le catalogue NuGet, licence MIT) : la taille et l'empreinte FNV-1a 64 du CONTENU
+			// de chaque fichier, par ABI (Tests/agents_14-10/csharp_mw/mw4/empreintes.py). L'export refuse un Mono dont
+			// un fichier diffère ; le joueur Android recopie un fichier interne qui n'a pas cette empreinte. Un autre
+			// Mono est une autre version : un autre dossier (mono-android/<version>) et cette table refaite.
 			struct NkMonoFingerprint {
-				const char *abi;
-				const char *file;
-				uint64 bytes;
-				uint64 fnv;
+					const char *abi;
+					const char *file;
+					uint64 bytes;
+					uint64 fnv;
 			};
+
 			const NkMonoFingerprint kMonoAndroidFingerprints[] = {
 				{"arm64-v8a", "libmonosgen-2.0.so", 3123640ull, 0xa28bac472330f863ull},
 				{"arm64-v8a", "libSystem.Native.so", 104408ull, 0x4842b26aa993af8full},
@@ -63,7 +68,8 @@ namespace nkentseu {
 				return a != nullptr && b != nullptr && a[i] == b[i];
 			}
 
-			/// Vrai si NK_WS_MUTATION vaut exactement `a` (les contre-épreuves du C# mobile et Web, toutes plateformes).
+			/// Vrai si NK_WS_MUTATION vaut exactement `a` (les contre-épreuves du C# mobile et Web, toutes
+			/// plateformes).
 			bool MutationCmw4(const char *a) noexcept {
 				return SameText(env::GetEnvVar("NK_WS_MUTATION"), a);
 			}
@@ -101,8 +107,8 @@ namespace nkentseu {
 				dst[i] = '\0';
 			}
 #if defined(_WIN32) || defined(__ANDROID__) // ailleurs, rien ne s'en sert (zéro avertissement)
-			/// Les classes parentes référencées par une bibliothèque, au plus (le compilateur et l'empreinte en tiennent
-			/// compte autant).
+			/// Les classes parentes référencées par une bibliothèque, au plus (le compilateur et l'empreinte en
+			/// tiennent compte autant).
 			constexpr uint32 kMaxOtherCs = 8u;
 
 			bool NamedMutation(const char *a) noexcept {
@@ -132,8 +138,8 @@ namespace nkentseu {
 				return NkString(d, n);
 			}
 
-			/// FNV-1a 64 : ajoute `s` à `h`, sans les retours chariot (un texte lu sous Windows ou sur le téléphone, CRLF
-			/// ou LF, donne la même empreinte).
+			/// FNV-1a 64 : ajoute `s` à `h`, sans les retours chariot (un texte lu sous Windows ou sur le téléphone,
+			/// CRLF ou LF, donne la même empreinte).
 			void FnvAdd(uint64 &h, const char *s) noexcept {
 				for (const char *p = s; p != nullptr && *p != '\0'; ++p) {
 					if (*p == '\r') {
@@ -150,7 +156,7 @@ namespace nkentseu {
 			/// références oubliées : un parent changé laisse le nom de l'héritier inchangé) ; cmw2_empreinte_fausse
 			/// (un octet de plus : aucun fichier ne correspond plus).
 			NkString PrecompiledName(const char *base, const char *source, const char *reference,
-								   const NkVector<NkString> *others) noexcept {
+									 const NkVector<NkString> *others) noexcept {
 				uint64 h = 14695981039346656037ull;
 				FnvAdd(h, source);
 				if (!NamedMutation("cmw2_empreinte_sans_refs")) {
@@ -237,15 +243,16 @@ namespace nkentseu {
 			MonoDomain *gDomain = nullptr;
 			char gMonoError[NkScriptMachine::kErrorSize] = {};
 #if !defined(__ANDROID__) // le compilateur C# et son cache : Windows seulement
-			MonoMethod *gCompiler = nullptr;	   // Mono.CSharp.CompilerCallableEntryPoint.InvokeCompiler(string[], TextWriter)
-			MonoClass *gWriter = nullptr;		   // System.IO.StringWriter
-			MonoMethod *gNewWriter = nullptr;   // son constructeur sans argument
+			MonoMethod *gCompiler =
+				nullptr;				  // Mono.CSharp.CompilerCallableEntryPoint.InvokeCompiler(string[], TextWriter)
+			MonoClass *gWriter = nullptr; // System.IO.StringWriter
+			MonoMethod *gNewWriter = nullptr; // son constructeur sans argument
 			char gCache[260] = {};
 			uint32 gCompilations = 0u;
 #else
 			// Android. gAssets : le dossier « mono » des données du jeu (les assets de l'APK, ou le
-			// dossier posé) ; gInternal : la copie que Mono lit (/data/data/<paquet>/files/nkmono) ; gSearchPath : le même,
-			// suivi de « : » (NATIVE_DLL_SEARCH_DIRECTORIES).
+			// dossier posé) ; gInternal : la copie que Mono lit (/data/data/<paquet>/files/nkmono) ; gSearchPath : le
+			// même, suivi de « : » (NATIVE_DLL_SEARCH_DIRECTORIES).
 			char gAssets[260] = {};
 			char gInternal[260] = {};
 			char gSearchPath[264] = {};
@@ -289,8 +296,8 @@ namespace nkentseu {
 			/// nom d'un script porte son empreinte ; les fichiers de Mono changent de taille avec leur version).
 			/// Faux si `de` est absent ou vide, ou si l'écriture échoue.
 			/// (03/12/2026) Par l'EMPREINTE (NkMonoCopyIfFingerprintDiffers) : `attendue` est celle de
-			/// la table pour un fichier de Mono, 0 pour une bibliothèque précompilée ; `raison` reçoit la cause d'un refus.
-			/// Avant :
+			/// la table pour un fichier de Mono, 0 pour une bibliothèque précompilée ; `raison` reçoit la cause d'un
+			/// refus. Avant :
 			///   const nk_int64 n = NkFile::GetFileSize(de); if (n <= 0) { return false; }
 			///   if (NkFile::GetFileSize(vers) == n) { return true; }   // la taille SEULE
 			///   const NkVector<nk_uint8> octets = NkFile::ReadAllBytes(de);
@@ -322,10 +329,12 @@ namespace nkentseu {
 						break;
 					}
 					const char c = package[i];
-					valid = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '_';
+					valid = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' ||
+							c == '_';
 				}
 				CopyM(dst, size,
-						valid ? NkString::Format("/data/data/%s/files/nkmono", package).CStr() : "/data/local/tmp/nkmono");
+					  valid ? NkString::Format("/data/data/%s/files/nkmono", package).CStr()
+							: "/data/local/tmp/nkmono");
 			}
 #endif
 
@@ -376,14 +385,18 @@ namespace nkentseu {
 				"    public static implicit operator double(Valeur v) { return v.x; }\n"
 				"    public static implicit operator float(Valeur v) { return (float)v.x; }\n"
 				"    public static implicit operator long(Valeur v) { return v.genre == 5 ? v.entite : (long)v.x; }\n"
-				"    public static implicit operator int(Valeur v) { return (int)(v.genre == 5 ? v.entite : (long)v.x); }\n"
-				"    public static implicit operator bool(Valeur v) { return v.genre == 4 ? !string.IsNullOrEmpty(v.texte) : (v.x != 0.0 || v.entite != 0); }\n"
+				"    public static implicit operator int(Valeur v) { return (int)(v.genre == 5 ? v.entite : "
+				"(long)v.x); }\n"
+				"    public static implicit operator bool(Valeur v) { return v.genre == 4 ? "
+				"!string.IsNullOrEmpty(v.texte) : (v.x != 0.0 || v.entite != 0); }\n"
 				"    public static implicit operator string(Valeur v) { return v.ToString(); }\n"
-				"    public override string ToString() { return genre == 4 ? texte : (genre == 6 ? \"(\" + x + \", \" + y + \")\" : x.ToString()); }\n"
+				"    public override string ToString() { return genre == 4 ? texte : (genre == 6 ? \"(\" + x + \", \" "
+				"+ y + \")\" : x.ToString()); }\n"
 				"  }\n"
 				"  public static class Pont {\n"
 				"    [MethodImpl(MethodImplOptions.InternalCall)] public static extern void Vider();\n"
-				"    [MethodImpl(MethodImplOptions.InternalCall)] public static extern void Poser(int genre, double x, double y, long entite, string texte);\n"
+				"    [MethodImpl(MethodImplOptions.InternalCall)] public static extern void Poser(int genre, double x, "
+				"double y, long entite, string texte);\n"
 				"    [MethodImpl(MethodImplOptions.InternalCall)] public static extern int Native(int k);\n"
 				"    [MethodImpl(MethodImplOptions.InternalCall)] public static extern double Res(int champ);\n"
 				"    [MethodImpl(MethodImplOptions.InternalCall)] public static extern long ResEntite();\n"
@@ -397,7 +410,8 @@ namespace nkentseu {
 				"    static void PoserObjet(object o) {\n"
 				"      if (o is Valeur) { Valeur v = (Valeur)o; Poser(v.genre, v.x, v.y, v.entite, v.texte); }\n"
 				"      else if (o is bool) Poser(3, (bool)o ? 1.0 : 0.0, 0.0, 0, null);\n"
-				"      else if (o is int || o is long || o is short || o is uint || o is ulong) { long e = Convert.ToInt64(o); Poser(2, (double)e, 0.0, e, null); }\n"
+				"      else if (o is int || o is long || o is short || o is uint || o is ulong) { long e = "
+				"Convert.ToInt64(o); Poser(2, (double)e, 0.0, e, null); }\n"
 				"      else if (o is float || o is double) Poser(1, Convert.ToDouble(o), 0.0, 0, null);\n"
 				"      else if (o is string) Poser(4, 0.0, 0.0, 0, (string)o);\n"
 				"      else Poser(0, 0.0, 0.0, 0, null);\n"
@@ -407,11 +421,13 @@ namespace nkentseu {
 				"      if (a != null) foreach (object o in a) PoserObjet(o);\n"
 				"      int g = Native(k);\n"
 				"      if (g < 0) throw new InvalidOperationException(ResTexte());\n"
-				"      Valeur v; v.genre = g; v.x = Res(0); v.y = Res(1); v.entite = ResEntite(); v.texte = g == 4 ? ResTexte() : null;\n"
+				"      Valeur v; v.genre = g; v.x = Res(0); v.y = Res(1); v.entite = ResEntite(); v.texte = g == 4 ? "
+				"ResTexte() : null;\n"
 				"      return v;\n"
 				"    }\n"
 				"    static object Arg(int i, Type t) {\n"
-				"      Valeur v; v.genre = ArgGenre(i); v.x = ArgX(i, 0); v.y = ArgX(i, 1); v.entite = ArgEntite(i); v.texte = v.genre == 4 ? ArgTexte(i) : null;\n"
+				"      Valeur v; v.genre = ArgGenre(i); v.x = ArgX(i, 0); v.y = ArgX(i, 1); v.entite = ArgEntite(i); "
+				"v.texte = v.genre == 4 ? ArgTexte(i) : null;\n"
 				"      if (t == typeof(bool)) return (bool)v;\n"
 				"      if (t == typeof(long)) return (long)v;\n"
 				"      if (t == typeof(int)) return (int)v;\n"
@@ -423,17 +439,20 @@ namespace nkentseu {
 				"    }\n"
 				"    public static int AppelerMethode(object o, string nom) {\n"
 				"      MethodInfo m = null;\n"
-				"      try { m = o.GetType().GetMethod(nom, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance); }\n"
+				"      try { m = o.GetType().GetMethod(nom, BindingFlags.Public | BindingFlags.NonPublic | "
+				"BindingFlags.Instance); }\n"
 				"      catch (Exception e) { Erreur(nom + \" : \" + e.Message); return -1; }\n"
 				"      if (m == null) return 0;\n"
 				"      ParameterInfo[] ps = m.GetParameters();\n"
 				"      object[] a = new object[ps.Length];\n"
 				"      int n = NbArgs();\n"
-				"      for (int i = 0; i < ps.Length; ++i) a[i] = i < n ? Arg(i, ps[i].ParameterType) : (ps[i].ParameterType.IsValueType ? Activator.CreateInstance(ps[i].ParameterType) : null);\n"
+				"      for (int i = 0; i < ps.Length; ++i) a[i] = i < n ? Arg(i, ps[i].ParameterType) : "
+				"(ps[i].ParameterType.IsValueType ? Activator.CreateInstance(ps[i].ParameterType) : null);\n"
 				// (10/12/2026) LA VALEUR RENDUE (CallWithValue) : après l'appel, les poses sont vidées
 				// puis, si la méthode rend quelque chose, sa valeur est posée (le C++ lit mPosted[0]). Avant :
 				// "      try { m.Invoke(o, a); return 1; }\n"
-				"      try { object r = m.Invoke(o, a); Vider(); if (m.ReturnType != typeof(void)) PoserObjet(r); return 1; }\n"
+				"      try { object r = m.Invoke(o, a); Vider(); if (m.ReturnType != typeof(void)) PoserObjet(r); "
+				"return 1; }\n"
 				"      catch (TargetInvocationException e) { Erreur((e.InnerException ?? e).Message); return -1; }\n"
 				"      catch (Exception e) { Erreur(e.Message); return -1; }\n"
 				"    }\n"
@@ -452,6 +471,7 @@ namespace nkentseu {
 							SetError(gMonoError);
 						}
 					}
+
 					~NkMonoMachine() noexcept override {
 						// Mono ne décharge pas un assemblage du domaine racine : les images restent (le cache aussi).
 						ClearPosted();
@@ -460,12 +480,13 @@ namespace nkentseu {
 					const char *Language() const noexcept override {
 						return "cs";
 					}
+
 					bool IsReady() const noexcept override {
 						return gDomain != nullptr && mBridge != nullptr;
 					}
 
 					bool SetNatives(const char *module, const char *declare, const NkNative *natives,
-									  uint32 count) noexcept override {
+									uint32 count) noexcept override {
 						if (gDomain == nullptr || module == nullptr) {
 							return false;
 						}
@@ -478,9 +499,10 @@ namespace nkentseu {
 								continue;
 							}
 							mNatives[mNativeCount] = natives[i];
-							cs.Append(NkString::Format("  public static NkScripting.Valeur %s(params object[] a) { return "
-													   "NkScripting.Pont.Appeler(%u, a); }\n",
-													   natives[i].name, static_cast<unsigned int>(mNativeCount)));
+							cs.Append(
+								NkString::Format("  public static NkScripting.Valeur %s(params object[] a) { return "
+												 "NkScripting.Pont.Appeler(%u, a); }\n",
+												 natives[i].name, static_cast<unsigned int>(mNativeCount)));
 							++mNativeCount;
 						}
 						cs.Append("}\n");
@@ -489,7 +511,9 @@ namespace nkentseu {
 							return false;
 						}
 						MonoClass *bridge = gM.mono_class_from_name(img, "NkScripting", "Pont");
-						mCallMethod = bridge != nullptr ? gM.mono_class_get_method_from_name(bridge, "AppelerMethode", 2) : nullptr;
+						mCallMethod = bridge != nullptr
+										  ? gM.mono_class_get_method_from_name(bridge, "AppelerMethode", 2)
+										  : nullptr;
 						if (mCallMethod == nullptr) {
 							SetError("le module C# n'a pas NkScripting.Pont.AppelerMethode");
 							return false;
@@ -505,14 +529,16 @@ namespace nkentseu {
 							return false;
 						}
 						// (02/12/2026) Avant : un tableau de 64 places, et CHAQUE chargement en usait une,
-						// même le rechargement d'un nom déjà chargé : au 65e chargement (64 rechargements à chaud d'un .cs,
-						// ou 64 relevés du banc), « trop de scripts C# chargés dans cette machine (64) » et le C# s'arrêtait.
+						// même le rechargement d'un nom déjà chargé : au 65e chargement (64 rechargements à chaud d'un
+						// .cs, ou 64 relevés du banc), « trop de scripts C# chargés dans cette machine (64) » et le C#
+						// s'arrêtait.
 						//   if (mNbImages >= kMaxImages) {
 						//       SetError("trop de scripts C# chargés dans cette machine (64)");
 						//       return false;
 						//   }
 						// Maintenant : un script de même nom REPREND sa place (comme le module AngelScript de la même
-						// section) ; la liste compte les scripts DIFFÉRENTS, sans plafond fixe. La mutation rend l'ancien.
+						// section) ; la liste compte les scripts DIFFÉRENTS, sans plafond fixe. La mutation rend
+						// l'ancien.
 						const NkString section(nameSection != nullptr ? nameSection : "script");
 						if (MutationReloadCount() && mImages.Size() >= kMaxImages) {
 							SetError("trop de scripts C# chargés dans cette machine (64)");
@@ -524,14 +550,15 @@ namespace nkentseu {
 						// (02/12/2026) L'HÉRITAGE ENTRE FICHIERS : « class Niveau : NiveauBase » dont la
 						// base vit dans un AUTRE script (son assemblage) : l'héritier est compilé avec la référence au
 						// fichier compilé de la base (-r:), comme un projet .NET référence une bibliothèque. La classe
-						// parente est alors LE type de la base (une seule copie). La base doit être chargée avant (l'hôte
-						// s'en charge : NkTextScripts). Contre-épreuve : NK_WS_MUTATION=sc11_cs_sans_parent (pas de
-						// référence) -> CS0246, (her1) et le G06 C# ROUGES.
+						// parente est alors LE type de la base (une seule copie). La base doit être chargée avant
+						// (l'hôte s'en charge : NkTextScripts). Contre-épreuve : NK_WS_MUTATION=sc11_cs_sans_parent
+						// (pas de référence) -> CS0246, (her1) et le G06 C# ROUGES.
 						char parent[64];
 						char className[64];
 						NkSectionClassName(nameSection, className, sizeof(className));
 						NkVector<NkString> ancestors; // copiés : mImages peut bouger plus bas
-						if (!MutationWithoutParent() && NkClassParent(source, className, "cs", parent, sizeof(parent))) {
+						if (!MutationWithoutParent() &&
+							NkClassParent(source, className, "cs", parent, sizeof(parent))) {
 							for (usize i = mImages.Size(); i > 0u; --i) {
 								const ImageCs &ip = mImages[i - 1u];
 								if (gM.mono_class_from_name(ip.image, "", parent) != nullptr && !ip.dll.Empty()) {
@@ -548,12 +575,13 @@ namespace nkentseu {
 							// L'erreur du compilateur nomme le fichier du cache ; on y ajoute le nom du script.
 							char e[kErrorSize];
 							CopyM(e, sizeof(e), mError);
-							SetError(NkString::Format("%s : %s", nameSection != nullptr ? nameSection : "script", e).CStr());
+							SetError(
+								NkString::Format("%s : %s", nameSection != nullptr ? nameSection : "script", e).CStr());
 							return false;
 						}
 						// avant : `mImages[mNbImages++] = img;`. Le script de même nom est retiré de son
-						// rang (ses instances vivantes gardent leur classe : Mono ne décharge rien du domaine racine) et le
-						// nouveau va en fin : le plus récent gagne toujours la recherche d'une classe (Classe).
+						// rang (ses instances vivantes gardent leur classe : Mono ne décharge rien du domaine racine)
+						// et le nouveau va en fin : le plus récent gagne toujours la recherche d'une classe (Classe).
 						// Un échec de compilation (plus haut) laisse l'ancien en place : le jeu continue avec lui.
 						for (usize k = 0u; !MutationReloadCount() && k < mImages.Size(); ++k) {
 							if (mImages[k].section == section) {
@@ -612,7 +640,8 @@ namespace nkentseu {
 						const uint32 h = gM.mono_gchandle_new(o, 0);
 						// avant : `return h != 0u ? (void *)h : nullptr;` -- un handle libéré puis
 						// relu (Call après Release) est indéfini chez Mono. Maintenant une CASE à génération : une
-						// instance libérée ne se relit jamais (NK_CallResult_Missing), même si Mono réutilise le handle.
+						// instance libérée ne se relit jamais (NK_CallResult_Missing), même si Mono réutilise le
+						// handle.
 						if (h == 0u) {
 							return nullptr;
 						}
@@ -626,7 +655,8 @@ namespace nkentseu {
 						}
 						mSlots[k].handle = h;
 						mSlots[k].generation = mSlots[k].generation + 1u;
-						const uint64 key = (static_cast<uint64>(mSlots[k].generation) << 32u) | static_cast<uint64>(k + 1u);
+						const uint64 key =
+							(static_cast<uint64>(mSlots[k].generation) << 32u) | static_cast<uint64>(k + 1u);
 						return reinterpret_cast<void *>(static_cast<uintptr>(key));
 					}
 
@@ -640,25 +670,29 @@ namespace nkentseu {
 					}
 
 					NkCallResult Call(void *instance, const char *method, const NkValue *args,
-									uint32 count) noexcept override {
+									  uint32 count) noexcept override {
 						const NkCallResult a = CallBridge(instance, method, args, count);
 						ClearPosted(); // la valeur rendue que le pont a posée : personne ne la lit ici
 						return a;
 					}
+
 					/// (10/12/2026) La valeur rendue : le pont C# (AppelerMethode) vide les poses après
 					/// l'appel puis pose la valeur de la méthode si elle en rend une ; elle est la pose 0.
 					NkCallResult CallWithValue(void *instance, const char *method, const NkValue *args, uint32 count,
-											  NkValue &output) noexcept override {
+											   NkValue &output) noexcept override {
 						output = NkValue();
 						const NkCallResult a = CallBridge(instance, method, args, count);
 						if (a == NkCallResult::NK_CallResult_Done && mPostedCount > 0u) {
-							output = KeepReturnedValue(mPosted[0]); // le texte (mono_string_to_utf8) est copié avant ClearPosted
+							output = KeepReturnedValue(
+								mPosted[0]); // le texte (mono_string_to_utf8) est copié avant ClearPosted
 						}
 						ClearPosted();
 						return a;
 					}
+
 					/// Le corps de Call (inchangé).
-					NkCallResult CallBridge(void *instance, const char *method, const NkValue *args, uint32 count) noexcept {
+					NkCallResult CallBridge(void *instance, const char *method, const NkValue *args,
+											uint32 count) noexcept {
 						if (!IsReady() || instance == nullptr || method == nullptr) {
 							return NkCallResult::NK_CallResult_Missing;
 						}
@@ -685,10 +719,13 @@ namespace nkentseu {
 							return NkCallResult::NK_CallResult_Error;
 						}
 						const int32 code = r != nullptr ? *static_cast<int32 *>(gM.mono_object_unbox(r)) : -1;
-						return code > 0 ? NkCallResult::NK_CallResult_Done : (code == 0 ? NkCallResult::NK_CallResult_Missing : NkCallResult::NK_CallResult_Error);
+						return code > 0 ? NkCallResult::NK_CallResult_Done
+										: (code == 0 ? NkCallResult::NK_CallResult_Missing
+													 : NkCallResult::NK_CallResult_Error);
 					}
 
-					// ── Les appels internes (NkScripting.Pont), sur la machine courante ───────────────────────────────
+					// ── Les appels internes (NkScripting.Pont), sur la machine courante
+					// ───────────────────────────────
 					void ClearPosted() noexcept {
 						for (uint32 i = 0u; i < mPostedCount; ++i) {
 							if (mPostedTexts[i] != nullptr) {
@@ -698,12 +735,14 @@ namespace nkentseu {
 						}
 						mPostedCount = 0u;
 					}
+
 					void Set(int32 kind, float64 x, float64 y, int64 entity, MonoString *text) noexcept {
 						if (mPostedCount >= kMaxArgs) {
 							return;
 						}
 						NkValue v;
-						v.kind = kind >= 0 && kind <= 6 ? static_cast<NkValueKind>(kind) : NkValueKind::NK_ValueKind_None;
+						v.kind =
+							kind >= 0 && kind <= 6 ? static_cast<NkValueKind>(kind) : NkValueKind::NK_ValueKind_None;
 						v.x = x;
 						v.y = y;
 						v.entity = static_cast<uint64>(entity);
@@ -712,6 +751,7 @@ namespace nkentseu {
 						mPostedTexts[mPostedCount] = u;
 						mPosted[mPostedCount++] = v;
 					}
+
 					int32 Native(int32 k) noexcept {
 						if (k < 0 || static_cast<uint32>(k) >= mNativeCount) {
 							CopyM(mResultText, sizeof(mResultText), "native C# inconnue");
@@ -733,10 +773,11 @@ namespace nkentseu {
 						const bool ok = f.function(f.data, args, count, r);
 						if (!ok) {
 							CopyM(mResultText, sizeof(mResultText),
-									NkString::Format("%s : %s", f.name, r.text != nullptr ? r.text : "refus").CStr());
+								  NkString::Format("%s : %s", f.name, r.text != nullptr ? r.text : "refus").CStr());
 						} else {
 							mRes = r;
-							CopyM(mResultText, sizeof(mResultText), r.kind == NkValueKind::NK_ValueKind_Text && r.text != nullptr ? r.text : "");
+							CopyM(mResultText, sizeof(mResultText),
+								  r.kind == NkValueKind::NK_ValueKind_Text && r.text != nullptr ? r.text : "");
 							mRes.text = nullptr;
 						}
 						for (uint32 i = 0u; i < count; ++i) {
@@ -746,21 +787,27 @@ namespace nkentseu {
 						}
 						return ok ? static_cast<int32>(r.kind) : -1;
 					}
+
 					float64 Res(int32 field) const noexcept {
 						return field == 1 ? mRes.y : mRes.x;
 					}
+
 					int64 ResultEntity() const noexcept {
 						return static_cast<int64>(mRes.entity);
 					}
+
 					MonoString *ResultText() const noexcept {
 						return gM.mono_string_new(gDomain, mResultText);
 					}
+
 					int32 ArgCount() const noexcept {
 						return static_cast<int32>(mArgCount);
 					}
+
 					const NkValue *Arg(int32 i) const noexcept {
 						return i >= 0 && static_cast<uint32>(i) < mArgCount ? &mArgs[i] : nullptr;
 					}
+
 					void CsError(MonoString *m) noexcept {
 						char *u = m != nullptr ? gM.mono_string_to_utf8(m) : nullptr;
 						SetError(u != nullptr ? u : "erreur C#");
@@ -775,6 +822,7 @@ namespace nkentseu {
 							uint32 handle = 0u;
 							uint32 generation = 0u;
 					};
+
 					/// La case vivante d'une instance ; nul : nulle, inconnue, ou libérée (génération dépassée).
 					CsSlot *Slot(void *instance) noexcept {
 						const uint64 key = static_cast<uint64>(reinterpret_cast<uintptr>(instance));
@@ -835,21 +883,22 @@ namespace nkentseu {
 						if (!CopyAsset(asset.CStr(), dll.CStr(), 0u, reason, sizeof(reason))) {
 							// (03/12/2026) la raison de la copie (absent, écriture impossible) est dite
 							SetError(NkString::Format("script C# non précompilé : %s (%s ; l'export pour Android le "
-														 "compile)",
-														 base != nullptr ? base : "script", reason)
-											.CStr());
+													  "compile)",
+													  base != nullptr ? base : "script", reason)
+										 .CStr());
 							return nullptr;
 						}
 #else
 						const uint32 n = ++gCompilations;
 						const unsigned int pid = static_cast<unsigned int>(::GetCurrentProcessId());
 						// (02/12/2026) LA PRÉCOMPILATION (NkMonoSetPrecompiledOutput) : le fichier porte
-						// l'empreinte du texte (« base_EMPREINTE.dll », son assemblage aussi), dans le dossier de sortie ; déjà
-						// là, il est repris sans recompiler. Sans elle, rien ne change (le cache, au numéro du processus).
+						// l'empreinte du texte (« base_EMPREINTE.dll », son assemblage aussi), dans le dossier de
+						// sortie ; déjà là, il est repris sans recompiler. Sans elle, rien ne change (le cache, au
+						// numéro du processus).
 						const char *precompiled = PrecompiledOutput();
 						// Une référence compilée HORS de la précompilation (le module d'une machine créée avant la pose
-						// du dossier, une parente chargée avant) donnerait un nom que le téléphone ne calcule pas : refus
-						// nommé, jamais un fichier faux en silence.
+						// du dossier, une parente chargée avant) donnerait un nom que le téléphone ne calcule pas :
+						// refus nommé, jamais un fichier faux en silence.
 						const char *outsidePrecompilation = nullptr;
 						if (precompiled != nullptr && reference != nullptr && !InFolder(reference, precompiled)) {
 							outsidePrecompilation = reference;
@@ -860,18 +909,19 @@ namespace nkentseu {
 							}
 						}
 						if (outsidePrecompilation != nullptr && !NamedMutation("cmw2_precompile_sans_garde")) {
-							SetError(NkString::Format("précompilation C# de %s : la bibliothèque référencée %s a été compilée "
-														 "hors du dossier de précompilation %s (crée la machine, et charge les "
-														 "parentes, APRÈS NkMonoPoserSortiePrecompilee)",
-														 base != nullptr ? base : "script", outsidePrecompilation, precompiled)
-											.CStr());
+							SetError(NkString::Format(
+										 "précompilation C# de %s : la bibliothèque référencée %s a été compilée "
+										 "hors du dossier de précompilation %s (crée la machine, et charge les "
+										 "parentes, APRÈS NkMonoPoserSortiePrecompilee)",
+										 base != nullptr ? base : "script", outsidePrecompilation, precompiled)
+										 .CStr());
 							return nullptr;
 						}
 						const NkString namePrecompiled =
 							precompiled != nullptr ? PrecompiledName(base, source, reference, others) : NkString();
-						// const NkString cs = NkString::Format("%s\\%s_%u_%u.cs", gCache, base, pid, static_cast<unsigned int>(n));
-						// const NkString dll = NkString::Format("%s\\%s_%u_%u.dll", gCache, base, pid, static_cast<unsigned int>(n));
-						// (avant le 02/12/2026 : toujours le cache)
+						// const NkString cs = NkString::Format("%s\\%s_%u_%u.cs", gCache, base, pid,
+						// static_cast<unsigned int>(n)); const NkString dll = NkString::Format("%s\\%s_%u_%u.dll",
+						// gCache, base, pid, static_cast<unsigned int>(n)); (avant le 02/12/2026 : toujours le cache)
 						const NkString cs =
 							precompiled != nullptr
 								? NkString::Format("%s\\%s.cs", gCache, namePrecompiled.CStr())
@@ -900,7 +950,7 @@ namespace nkentseu {
 					/// La compilation proprement dite (le corps de Compiler avant le 02/12) : `source`
 					/// écrit dans `cs`, compilé par mcs en `dll`. Faux : l'erreur du compilateur est notée.
 					bool CompileTo(const NkString &cs, const NkString &dll, const char *source, const char *reference,
-									  const NkVector<NkString> *others) noexcept {
+								   const NkVector<NkString> *others) noexcept {
 						if (!NkFile::WriteAllText(cs.CStr(), source)) {
 							SetError(NkString::Format("le cache C# n'accepte pas l'écriture : %s", cs.CStr()).CStr());
 							return false;
@@ -937,7 +987,8 @@ namespace nkentseu {
 						}
 						void *params[2] = {tab, writer};
 						MonoObject *r = gM.mono_runtime_invoke(gCompiler, nullptr, params, &exc);
-						const bool compile = exc == nullptr && r != nullptr && *static_cast<uint8 *>(gM.mono_object_unbox(r)) != 0u;
+						const bool compile =
+							exc == nullptr && r != nullptr && *static_cast<uint8 *>(gM.mono_object_unbox(r)) != 0u;
 						if (!compile) {
 							TextOf(exc != nullptr ? exc : writer, mError, kErrorSize);
 							return false;
@@ -961,13 +1012,15 @@ namespace nkentseu {
 								return false;
 							}
 						}
-						return path[i] == '/' || path[i] == '\\' || (i > 0u && (folder[i - 1u] == '/' || folder[i - 1u] == '\\'));
+						return path[i] == '/' || path[i] == '\\' ||
+							   (i > 0u && (folder[i - 1u] == '/' || folder[i - 1u] == '\\'));
 					}
 
 					/// Le dossier de la précompilation : posé (NkMonoSetPrecompiledOutput), sinon
 					/// NK_MONO_SORTIE_PRECOMPILEE ; créé au besoin. Nul : pas de précompilation.
 					static const char *PrecompiledOutput() noexcept {
-						const char *d = gPrecompiledOutput[0] != '\0' ? gPrecompiledOutput : env::GetEnvVar("NK_MONO_SORTIE_PRECOMPILEE");
+						const char *d = gPrecompiledOutput[0] != '\0' ? gPrecompiledOutput
+																	  : env::GetEnvVar("NK_MONO_SORTIE_PRECOMPILEE");
 						if (d == nullptr || d[0] == '\0') {
 							return nullptr;
 						}
@@ -981,8 +1034,10 @@ namespace nkentseu {
 					MonoImage *mBridge = nullptr;
 					MonoMethod *mCallMethod = nullptr;
 					char mBridgePath[300] = {};
+
 					// avant : `MonoImage *mImages[kMaxImages] = {}; uint32 mNbImages = 0u;` (64 places,
-					// usées par chaque rechargement). Maintenant : une image par script DIFFÉRENT, avec le nom qui la désigne.
+					// usées par chaque rechargement). Maintenant : une image par script DIFFÉRENT, avec le nom qui la
+					// désigne.
 					struct ImageCs {
 							MonoImage *image = nullptr;
 							NkString section;
@@ -991,6 +1046,7 @@ namespace nkentseu {
 							/// sienne...) : un héritier de troisième rang doit les référencer TOUS (sinon CS0012).
 							NkVector<NkString> ancestors;
 					};
+
 					NkVector<ImageCs> mImages;
 					NkNative mNatives[kMaxNatives];
 					uint32 mNativeCount = 0u;
@@ -1001,52 +1057,64 @@ namespace nkentseu {
 					uint32 mPostedCount = 0u;
 					NkValue mRes;
 					char mResultText[kErrorSize] = {};
-					NkVector<CsSlot> mSlots;   // les instances
-					NkVector<uint32> mFree;  // les cases libérées, à reprendre
+					NkVector<CsSlot> mSlots; // les instances
+					NkVector<uint32> mFree;	 // les cases libérées, à reprendre
 			};
 
-			// ── Les appels internes : des fonctions C, sur la machine courante ─────────────────────────────────────────
+			// ── Les appels internes : des fonctions C, sur la machine courante
+			// ─────────────────────────────────────────
 			void IcClear() {
 				if (gCurrent != nullptr) {
 					gCurrent->ClearPosted();
 				}
 			}
+
 			void IcSet(int32 kind, float64 x, float64 y, int64 entity, MonoString *text) {
 				if (gCurrent != nullptr) {
 					gCurrent->Set(kind, x, y, entity, text);
 				}
 			}
+
 			int32 IcNative(int32 k) {
 				return gCurrent != nullptr ? gCurrent->Native(k) : -1;
 			}
+
 			float64 IcRes(int32 field) {
 				return gCurrent != nullptr ? gCurrent->Res(field) : 0.0;
 			}
+
 			int64 IcResEntity() {
 				return gCurrent != nullptr ? gCurrent->ResultEntity() : 0;
 			}
+
 			MonoString *IcResText() {
 				return gCurrent != nullptr ? gCurrent->ResultText() : gM.mono_string_new(gDomain, "");
 			}
+
 			int32 IcArgCount() {
 				return gCurrent != nullptr ? gCurrent->ArgCount() : 0;
 			}
+
 			int32 IcArgKind(int32 i) {
 				const NkValue *v = gCurrent != nullptr ? gCurrent->Arg(i) : nullptr;
 				return v != nullptr ? static_cast<int32>(v->kind) : 0;
 			}
+
 			float64 IcArgX(int32 i, int32 field) {
 				const NkValue *v = gCurrent != nullptr ? gCurrent->Arg(i) : nullptr;
 				return v != nullptr ? (field == 1 ? v->y : v->x) : 0.0;
 			}
+
 			int64 IcArgEntity(int32 i) {
 				const NkValue *v = gCurrent != nullptr ? gCurrent->Arg(i) : nullptr;
 				return v != nullptr ? static_cast<int64>(v->entity) : 0;
 			}
+
 			MonoString *IcArgText(int32 i) {
 				const NkValue *v = gCurrent != nullptr ? gCurrent->Arg(i) : nullptr;
 				return gM.mono_string_new(gDomain, v != nullptr && v->text != nullptr ? v->text : "");
 			}
+
 			void IcError(MonoString *m) {
 				if (gCurrent != nullptr) {
 					gCurrent->CsError(m);
@@ -1073,8 +1141,10 @@ namespace nkentseu {
 #if defined(__ANDROID__)
 			/// (02/12/2026) ANDROID : le Mono officiel de .NET 10, en INTERPRÉTEUR SEUL.
 			/// 1. libmonosgen-2.0.so par son nom (s'il est dans lib/<abi>/ de l'APK), sinon sa copie interne ;
-			/// 2. les fichiers de mono/android/<abi>/ (données du jeu) copiés vers le dossier interne (Mono lit des fichiers) ;
-			/// 3. le dossier des assemblages, les propriétés de l'exécution (culture invariante : pas d'ICU sur Android),
+			/// 2. les fichiers de mono/android/<abi>/ (données du jeu) copiés vers le dossier interne (Mono lit des
+			/// fichiers) ;
+			/// 3. le dossier des assemblages, les propriétés de l'exécution (culture invariante : pas d'ICU sur
+			/// Android),
 			///    MONO_AOT_MODE_INTERP_ONLY (8), puis mono_jit_init.
 			bool InitializeMono() noexcept {
 				if (gMonoTried) {
@@ -1083,7 +1153,8 @@ namespace nkentseu {
 				gMonoTried = true;
 				if (kAbiAndroid[0] == '\0') {
 					CopyM(gMonoError, sizeof(gMonoError),
-							"C# : cette ABI Android n'a pas de Mono livré (x86_64 et arm64-v8a seulement) : le C# est refusé");
+						  "C# : cette ABI Android n'a pas de Mono livré (x86_64 et arm64-v8a seulement) : le C# est "
+						  "refusé");
 					return false;
 				}
 				CopyM(gAssets, sizeof(gAssets), gMonoFolderSet[0] != '\0' ? gMonoFolderSet : "mono");
@@ -1092,7 +1163,7 @@ namespace nkentseu {
 				(void)NkDirectory::CreateRecursive(gInternal);
 				void *h = ::dlopen("libmonosgen-2.0.so", RTLD_NOW | RTLD_GLOBAL);
 				const char *const files[] = {"libmonosgen-2.0.so", "libSystem.Native.so", "System.Private.CoreLib.dll",
-												"mscorlib.dll", "System.Runtime.dll"};
+											 "mscorlib.dll", "System.Runtime.dll"};
 				for (uint32 i = 0u; i < 5u; ++i) {
 					const NkString of = NkString::Format("%s/android/%s/%s", gAssets, kAbiAndroid, files[i]);
 					const NkString to = NkString::Format("%s/%s", gInternal, files[i]);
@@ -1100,15 +1171,16 @@ namespace nkentseu {
 						continue; // les .so sont dans lib/<abi>/ de l'APK : rien à copier
 					}
 					// (03/12/2026) par l'empreinte de la table (une autre version de Mono, ou un
-					// fichier altéré, est recopié ou refusé en le disant) ; avant : CopyAsset(de, vers), la taille seule.
+					// fichier altéré, est recopié ou refusé en le disant) ; avant : CopyAsset(de, vers), la taille
+					// seule.
 					char reason[400] = {};
 					const uint64 expected = NkMonoAndroidFingerprint(kAbiAndroid, files[i], nullptr);
 					if (!CopyAsset(of.CStr(), to.CStr(), expected, reason, sizeof(reason))) {
 						CopyM(gMonoError, sizeof(gMonoError),
-								NkString::Format("Mono pour Android incomplet : %s, non copié vers %s (l'export "
-												 "le livre quand le jeu a un script C#) : le C# est refusé",
-												 reason, gInternal)
-									.CStr());
+							  NkString::Format("Mono pour Android incomplet : %s, non copié vers %s (l'export "
+											   "le livre quand le jeu a un script C#) : le C# est refusé",
+											   reason, gInternal)
+								  .CStr());
 						return false;
 					}
 				}
@@ -1118,14 +1190,16 @@ namespace nkentseu {
 				if (h == nullptr) {
 					const char *e = ::dlerror();
 					CopyM(gMonoError, sizeof(gMonoError),
-							NkString::Format("Mono ne s'ouvre pas (%s/libmonosgen-2.0.so) : %s", gInternal, e != nullptr ? e : "?").CStr());
+						  NkString::Format("Mono ne s'ouvre pas (%s/libmonosgen-2.0.so) : %s", gInternal,
+										   e != nullptr ? e : "?")
+							  .CStr());
 					return false;
 				}
 				const char *missing = nullptr;
 #define NK_MONO_READ(r, n, a)                                                                                          \
 	gM.n = reinterpret_cast<r(*) a>(::dlsym(h, #n));                                                                   \
-	if (gM.n == nullptr && missing == nullptr) {                                                                        \
-		missing = #n;                                                                                                   \
+	if (gM.n == nullptr && missing == nullptr) {                                                                       \
+		missing = #n;                                                                                                  \
 	}
 				NK_MONO_FUNCTIONS(NK_MONO_READ)
 				NK_MONO_FUNCTIONS_ANDROID(NK_MONO_READ)
@@ -1135,11 +1209,12 @@ namespace nkentseu {
 					return false;
 				}
 				gM.mono_set_assemblies_path(gInternal);
-				const char *keys[4] = {"APP_CONTEXT_BASE_DIRECTORY", "RUNTIME_IDENTIFIER", "System.Globalization.Invariant",
-									   "NATIVE_DLL_SEARCH_DIRECTORIES"};
+				const char *keys[4] = {"APP_CONTEXT_BASE_DIRECTORY", "RUNTIME_IDENTIFIER",
+									   "System.Globalization.Invariant", "NATIVE_DLL_SEARCH_DIRECTORIES"};
 				const char *values[4] = {gInternal, kRidAndroid, "true", gSearchPath};
 				(void)gM.monovm_initialize(4, keys, values);
-				gM.mono_jit_set_aot_mode(8); // MONO_AOT_MODE_INTERP_ONLY (jit-types.h du paquet) : aucun code des scripts
+				gM.mono_jit_set_aot_mode(
+					8); // MONO_AOT_MODE_INTERP_ONLY (jit-types.h du paquet) : aucun code des scripts
 				MonoDomain *d = gM.mono_jit_init("NkScripting");
 				if (d == nullptr) {
 					CopyM(gMonoError, sizeof(gMonoError), "mono_jit_init a échoué");
@@ -1184,21 +1259,23 @@ namespace nkentseu {
 				char folder[260];
 				if (!FindMono(folder, sizeof(folder))) {
 					CopyM(gMonoError, sizeof(gMonoError),
-							NkString::Format("Mono introuvable (cherché : %s ; NK_MONO_DOSSIER le nomme) : le C# est refusé",
-											 folder).CStr());
+						  NkString::Format(
+							  "Mono introuvable (cherché : %s ; NK_MONO_DOSSIER le nomme) : le C# est refusé", folder)
+							  .CStr());
 					return false;
 				}
 				const NkString dll = NkString::Format("%s\\bin\\mono-2.0-sgen.dll", folder);
 				HMODULE h = ::LoadLibraryExA(dll.CStr(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
 				if (h == nullptr) {
-					CopyM(gMonoError, sizeof(gMonoError), NkString::Format("Mono ne s'ouvre pas : %s", dll.CStr()).CStr());
+					CopyM(gMonoError, sizeof(gMonoError),
+						  NkString::Format("Mono ne s'ouvre pas : %s", dll.CStr()).CStr());
 					return false;
 				}
 				const char *missing = nullptr;
 #define NK_MONO_READ(r, n, a)                                                                                          \
-	gM.n = reinterpret_cast<r(*) a>(reinterpret_cast<void *>(::GetProcAddress(h, #n)));                              \
-	if (gM.n == nullptr && missing == nullptr) {                                                                        \
-		missing = #n;                                                                                                   \
+	gM.n = reinterpret_cast<r(*) a>(reinterpret_cast<void *>(::GetProcAddress(h, #n)));                                \
+	if (gM.n == nullptr && missing == nullptr) {                                                                       \
+		missing = #n;                                                                                                  \
 	}
 				NK_MONO_FUNCTIONS(NK_MONO_READ)
 #undef NK_MONO_READ
@@ -1214,7 +1291,8 @@ namespace nkentseu {
 									   : NkString::Format("%s\\nkscripting", temp != nullptr ? temp : ".");
 				CopyM(gCache, sizeof(gCache), c.CStr());
 				(void)NkDirectory::CreateRecursive(gCache);
-				gM.mono_set_dirs(NkString::Format("%s\\lib", folder).CStr(), NkString::Format("%s\\etc", folder).CStr());
+				gM.mono_set_dirs(NkString::Format("%s\\lib", folder).CStr(),
+								 NkString::Format("%s\\etc", folder).CStr());
 				gM.mono_config_parse(nullptr);
 				MonoDomain *d = gM.mono_jit_init("NkScripting");
 				if (d == nullptr) {
@@ -1222,9 +1300,12 @@ namespace nkentseu {
 					return false;
 				}
 				// Le compilateur (mcs.exe) et l'écrivain de ses messages.
-				MonoAssembly *mcs = gM.mono_domain_assembly_open(d, NkString::Format("%s\\lib\\mono\\4.5\\mcs.exe", folder).CStr());
+				MonoAssembly *mcs =
+					gM.mono_domain_assembly_open(d, NkString::Format("%s\\lib\\mono\\4.5\\mcs.exe", folder).CStr());
 				MonoImage *imcs = mcs != nullptr ? gM.mono_assembly_get_image(mcs) : nullptr;
-				MonoClass *entry = imcs != nullptr ? gM.mono_class_from_name(imcs, "Mono.CSharp", "CompilerCallableEntryPoint") : nullptr;
+				MonoClass *entry = imcs != nullptr
+									   ? gM.mono_class_from_name(imcs, "Mono.CSharp", "CompilerCallableEntryPoint")
+									   : nullptr;
 				gCompiler = entry != nullptr ? gM.mono_class_get_method_from_name(entry, "InvokeCompiler", 2) : nullptr;
 				gWriter = gM.mono_class_from_name(gM.mono_get_corlib(), "System.IO", "StringWriter");
 				gNewWriter = gWriter != nullptr ? gM.mono_class_get_method_from_name(gWriter, ".ctor", 0) : nullptr;
@@ -1252,30 +1333,38 @@ namespace nkentseu {
 			class NkMissingMonoMachine final : public NkScriptMachine {
 				public:
 					NkMissingMonoMachine() noexcept {
-						// SetError("C# : Mono chargé à l'exécution, Windows seulement pour l'instant"); (avant le 02/12/2026,
-						// Android s'y ajoute)
+						// SetError("C# : Mono chargé à l'exécution, Windows seulement pour l'instant"); (avant le
+						// 02/12/2026, Android s'y ajoute)
 						SetError("C# : Mono chargé à l'exécution, Windows et Android seulement pour l'instant");
 					}
+
 					const char *Language() const noexcept override {
 						return "cs";
 					}
+
 					bool IsReady() const noexcept override {
 						return false;
 					}
+
 					bool SetNatives(const char *, const char *, const NkNative *, uint32) noexcept override {
 						return false;
 					}
+
 					bool Load(const char *, const char *) noexcept override {
 						return false;
 					}
+
 					bool HasClass(const char *) const noexcept override {
 						return false;
 					}
+
 					void *Create(const char *) noexcept override {
 						return nullptr;
 					}
+
 					void Release(void *) noexcept override {
 					}
+
 					NkCallResult Call(void *, const char *, const NkValue *, uint32) noexcept override {
 						return NkCallResult::NK_CallResult_Missing;
 					}
@@ -1303,12 +1392,8 @@ namespace nkentseu {
 
 			/// Le sous-ensemble MESURÉ le 02/12/2026 (19 Mo sur 612) : voir NkMonoMachine.h.
 			const char *const kMonoDeliveredFiles[] = {
-				"bin/mono-2.0-sgen.dll",
-				"lib/mono/4.5/mscorlib.dll",
-				"lib/mono/4.5/mcs.exe",
-				"lib/mono/4.5/System.dll",
-				"lib/mono/4.5/System.Core.dll",
-				"lib/mono/4.5/System.Xml.dll",
+				"bin/mono-2.0-sgen.dll",   "lib/mono/4.5/mscorlib.dll",	   "lib/mono/4.5/mcs.exe",
+				"lib/mono/4.5/System.dll", "lib/mono/4.5/System.Core.dll", "lib/mono/4.5/System.Xml.dll",
 				"etc/mono/config",
 			};
 			constexpr uint32 kMonoDeliveredFileCount =
@@ -1348,9 +1433,9 @@ namespace nkentseu {
 			char source[260] = {};
 			if (!NkMonoFindFolder(source, sizeof(source))) {
 				CopyDelivery(error, size,
-								NkString::Format("Mono introuvable sur cette machine (cherche : %s ; NK_MONO_DOSSIER le nomme)",
-												 source)
-									.CStr());
+							 NkString::Format(
+								 "Mono introuvable sur cette machine (cherche : %s ; NK_MONO_DOSSIER le nomme)", source)
+								 .CStr());
 				return false;
 			}
 			uint64 total = 0u;
@@ -1365,7 +1450,8 @@ namespace nkentseu {
 				}
 				(void)NkDirectory::CreateRecursive(NkString(to.CStr(), end).CStr());
 				if (!NkFile::Copy(of.CStr(), to.CStr(), true)) {
-					CopyDelivery(error, size, NkString::Format("copie impossible : %s -> %s", of.CStr(), to.CStr()).CStr());
+					CopyDelivery(error, size,
+								 NkString::Format("copie impossible : %s -> %s", of.CStr(), to.CStr()).CStr());
 					return false;
 				}
 				const nk_int64 n = NkFile::GetFileSize(to.CStr());
@@ -1382,7 +1468,8 @@ namespace nkentseu {
 			/// Les fichiers de Mono qu'un jeu Android emporte par ABI (mesurés le 02/12/2026 : avec eux seuls, les 13
 			/// scripts C# du guide tournent en interpréteur seul dans l'émulateur).
 			const char *const kMonoAndroidFiles[] = {
-				"libmonosgen-2.0.so", "libSystem.Native.so", "System.Private.CoreLib.dll", "mscorlib.dll", "System.Runtime.dll",
+				"libmonosgen-2.0.so", "libSystem.Native.so", "System.Private.CoreLib.dll",
+				"mscorlib.dll",		  "System.Runtime.dll",
 			};
 			constexpr uint32 kMonoAndroidFileCount =
 				static_cast<uint32>(sizeof(kMonoAndroidFiles) / sizeof(kMonoAndroidFiles[0]));
@@ -1421,14 +1508,17 @@ namespace nkentseu {
 				CopyDelivery(folder, size, v); // la variable est SEULE lue (un banc simule ainsi un Mono absent)
 				return AbiAndroidComplete(v, kAbisAndroid[0]) || AbiAndroidComplete(v, kAbisAndroid[1]);
 			}
-			// Le dossier de l'éditeur (NkMonoSetAndroidFolder). Contre-épreuve : NK_WS_MUTATION=cmw4_sans_dossier_editeur.
+			// Le dossier de l'éditeur (NkMonoSetAndroidFolder). Contre-épreuve :
+			// NK_WS_MUTATION=cmw4_sans_dossier_editeur.
 			if (gMonoAndroidSet[0] != '\0' && !MutationCmw4("cmw4_sans_dossier_editeur")) {
 				CopyDelivery(folder, size, gMonoAndroidSet);
-				if (AbiAndroidComplete(gMonoAndroidSet, kAbisAndroid[0]) || AbiAndroidComplete(gMonoAndroidSet, kAbisAndroid[1])) {
+				if (AbiAndroidComplete(gMonoAndroidSet, kAbisAndroid[0]) ||
+					AbiAndroidComplete(gMonoAndroidSet, kAbisAndroid[1])) {
 					return true;
 				}
 			}
-			const bool found = AbiAndroidComplete(profile.CStr(), kAbisAndroid[0]) || AbiAndroidComplete(profile.CStr(), kAbisAndroid[1]);
+			const bool found = AbiAndroidComplete(profile.CStr(), kAbisAndroid[0]) ||
+							   AbiAndroidComplete(profile.CStr(), kAbisAndroid[1]);
 			if (found || gMonoAndroidSet[0] == '\0' || MutationCmw4("cmw4_sans_dossier_editeur")) {
 				CopyDelivery(folder, size, profile.CStr());
 			} else {
@@ -1440,7 +1530,8 @@ namespace nkentseu {
 
 		uint64 NkMonoAndroidFingerprint(const char *abi, const char *file, uint64 *bytes) noexcept {
 			for (uint32 i = 0u; i < kMonoAndroidFingerprintCount; ++i) {
-				if (SameText(kMonoAndroidFingerprints[i].abi, abi) && SameText(kMonoAndroidFingerprints[i].file, file)) {
+				if (SameText(kMonoAndroidFingerprints[i].abi, abi) &&
+					SameText(kMonoAndroidFingerprints[i].file, file)) {
 					if (bytes != nullptr) {
 						*bytes = kMonoAndroidFingerprints[i].bytes;
 					}
@@ -1493,8 +1584,9 @@ namespace nkentseu {
 			const uint64 actual = FnvOfBytes(bytes);
 			if (actual != wanted) {
 				CopyText(reason, size,
-							NkString::Format("%s : empreinte fausse (%s au lieu de %s)", of, Hex16(actual).CStr(), Hex16(wanted).CStr())
-								.CStr());
+						 NkString::Format("%s : empreinte fausse (%s au lieu de %s)", of, Hex16(actual).CStr(),
+										  Hex16(wanted).CStr())
+							 .CStr());
 				return false;
 			}
 			(void)NkFile::Delete(log.CStr()); // un carnet ne survit jamais à son fichier
@@ -1514,7 +1606,7 @@ namespace nkentseu {
 		}
 
 		bool NkMonoDeliverAndroid(const char *destination, const char *const *abis, uint32 countAbis, uint64 *bytes,
-								 char *error, uint32 size) noexcept {
+								  char *error, uint32 size) noexcept {
 			if (bytes != nullptr) {
 				*bytes = 0u;
 			}
@@ -1526,10 +1618,10 @@ namespace nkentseu {
 			char source[260] = {};
 			if (!NkMonoFindAndroidFolder(source, sizeof(source))) {
 				CopyDelivery(error, size,
-								NkString::Format("Mono pour Android introuvable sur cette machine (cherche : %s ; "
-												 "NK_MONO_ANDROID_DOSSIER le nomme)",
-												 source)
-									.CStr());
+							 NkString::Format("Mono pour Android introuvable sur cette machine (cherche : %s ; "
+											  "NK_MONO_ANDROID_DOSSIER le nomme)",
+											  source)
+								 .CStr());
 				return false;
 			}
 			const char *const *list = abis != nullptr ? abis : kAbisAndroid;
@@ -1543,33 +1635,36 @@ namespace nkentseu {
 					const NkString of = NkString::Format("%s/%s/%s", source, abi, kMonoAndroidFiles[i]);
 					const NkString to = NkString::Format("%s/%s", folder.CStr(), kMonoAndroidFiles[i]);
 					// (03/12/2026) L'EMPREINTE avant la copie : la taille et le FNV-1a 64 du contenu
-					// doivent être ceux de la table (le Mono officiel 10.0.15). Avant : NkFile::Copy(de, vers, true) sans
-					// rien vérifier. Contre-épreuve : NK_WS_MUTATION=cmw4_sans_verif_empreinte.
+					// doivent être ceux de la table (le Mono officiel 10.0.15). Avant : NkFile::Copy(de, vers, true)
+					// sans rien vérifier. Contre-épreuve : NK_WS_MUTATION=cmw4_sans_verif_empreinte.
 					uint64 bytesExpected = 0u;
 					const uint64 expected = NkMonoAndroidFingerprint(abi, kMonoAndroidFiles[i], &bytesExpected);
 					const NkVector<nk_uint8> content = NkFile::ReadAllBytes(of.CStr());
 					if (content.Empty()) {
-						CopyDelivery(error, size,
-										NkString::Format("Mono pour Android (%s) : %s absent ou illisible", abi, of.CStr()).CStr());
+						CopyDelivery(
+							error, size,
+							NkString::Format("Mono pour Android (%s) : %s absent ou illisible", abi, of.CStr()).CStr());
 						return false;
 					}
 					const uint64 actual = FnvOfBytes(content);
 					if (!MutationCmw4("cmw4_sans_verif_empreinte") &&
-						(expected == 0u || actual != expected || static_cast<uint64>(content.Size()) != bytesExpected)) {
+						(expected == 0u || actual != expected ||
+						 static_cast<uint64>(content.Size()) != bytesExpected)) {
 						CopyDelivery(error, size,
-										NkString::Format("Mono pour Android (%s) : %s n'est pas le Mono 10.0.15 livre avec "
-														 "l'editeur (empreinte %s, %llu octets ; attendue %s, %llu octets) : refuse",
-														 abi, of.CStr(), Hex16(actual).CStr(),
-														 static_cast<unsigned long long>(content.Size()), Hex16(expected).CStr(),
-														 static_cast<unsigned long long>(bytesExpected))
-											.CStr());
+									 NkString::Format(
+										 "Mono pour Android (%s) : %s n'est pas le Mono 10.0.15 livre avec "
+										 "l'editeur (empreinte %s, %llu octets ; attendue %s, %llu octets) : refuse",
+										 abi, of.CStr(), Hex16(actual).CStr(),
+										 static_cast<unsigned long long>(content.Size()), Hex16(expected).CStr(),
+										 static_cast<unsigned long long>(bytesExpected))
+										 .CStr());
 						return false;
 					}
 					if (!NkFile::WriteAllBytes(to.CStr(), content)) {
 						CopyDelivery(error, size,
-										NkString::Format("Mono pour Android (%s) : copie impossible : %s -> %s", abi, of.CStr(),
-														 to.CStr())
-											.CStr());
+									 NkString::Format("Mono pour Android (%s) : copie impossible : %s -> %s", abi,
+													  of.CStr(), to.CStr())
+										 .CStr());
 						return false;
 					}
 					total += static_cast<uint64>(content.Size());
@@ -1583,14 +1678,17 @@ namespace nkentseu {
 				const NkString to = NkString::Format("%s/android/%s", destination, licenses[l]);
 				if (!NkFile::Exists(of.CStr())) {
 					if (l == 0u) {
-						CopyDelivery(error, size,
-										NkString::Format("Mono pour Android sans sa licence (%s absent) : refuse", of.CStr()).CStr());
+						CopyDelivery(
+							error, size,
+							NkString::Format("Mono pour Android sans sa licence (%s absent) : refuse", of.CStr())
+								.CStr());
 						return false;
 					}
 					continue;
 				}
 				if (!NkFile::Copy(of.CStr(), to.CStr(), true)) {
-					CopyDelivery(error, size, NkString::Format("copie impossible : %s -> %s", of.CStr(), to.CStr()).CStr());
+					CopyDelivery(error, size,
+								 NkString::Format("copie impossible : %s -> %s", of.CStr(), to.CStr()).CStr());
 					return false;
 				}
 				const nk_int64 n = NkFile::GetFileSize(to.CStr());

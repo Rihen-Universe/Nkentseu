@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMedia/Codecs/Opus/NkOpusPacket.cpp — parsing de paquet Opus (RFC 6716 §3).
 // =============================================================================
@@ -13,7 +15,9 @@ namespace nkentseu {
 			void ConfigToParams(int32 c, NkOpusMode &mode, NkOpusBandwidth &bw, float32 &ms) {
 				if (c < 12) { // SILK-only : NB/MB/WB × {10,20,40,60} ms
 					mode = NkOpusMode::NK_OpusMode_Silk_Only;
-					bw = (c < 4) ? NkOpusBandwidth::NK_OpusBandwidth_Nb : (c < 8) ? NkOpusBandwidth::NK_OpusBandwidth_Mb : NkOpusBandwidth::NK_OpusBandwidth_Wb;
+					bw = (c < 4)   ? NkOpusBandwidth::NK_OpusBandwidth_Nb
+						 : (c < 8) ? NkOpusBandwidth::NK_OpusBandwidth_Mb
+								   : NkOpusBandwidth::NK_OpusBandwidth_Wb;
 					const float32 t[4] = {10.f, 20.f, 40.f, 60.f};
 					ms = t[c & 3];
 				} else if (c < 16) { // Hybrid : SWB/FB × {10,20} ms
@@ -22,8 +26,9 @@ namespace nkentseu {
 					ms = (c & 1) ? 20.f : 10.f;
 				} else { // CELT-only : NB/WB/SWB/FB × {2.5,5,10,20} ms
 					mode = NkOpusMode::NK_OpusMode_Celt_Only;
-					const NkOpusBandwidth b[4] = {NkOpusBandwidth::NK_OpusBandwidth_Nb, NkOpusBandwidth::NK_OpusBandwidth_Wb,
-												  NkOpusBandwidth::NK_OpusBandwidth_Swb, NkOpusBandwidth::NK_OpusBandwidth_Fb};
+					const NkOpusBandwidth b[4] = {
+						NkOpusBandwidth::NK_OpusBandwidth_Nb, NkOpusBandwidth::NK_OpusBandwidth_Wb,
+						NkOpusBandwidth::NK_OpusBandwidth_Swb, NkOpusBandwidth::NK_OpusBandwidth_Fb};
 					bw = b[(c - 16) >> 2];
 					const float32 t[4] = {2.5f, 5.f, 10.f, 20.f};
 					ms = t[c & 3];

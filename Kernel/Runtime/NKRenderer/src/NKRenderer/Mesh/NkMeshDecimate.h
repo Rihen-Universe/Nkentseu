@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMESHDECIMATE_H__
+#define __NKENTSEU_NKRENDERER_NKMESHDECIMATE_H__
 /**
  * @file NkMeshDecimate.h
  * @brief La décimation par quadriques d'erreur (QEM), par contraction d'arêtes.
@@ -8,7 +14,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkMeshDecimate.h
 // @Brief   Decimation QEM (quadriques d'erreur) par contraction d'aretes.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // POURQUOI QEM ALORS QUE LA DECIMATION PAR CLUSTERING EXISTE DEJA
@@ -102,12 +108,12 @@ namespace nkentseu {
 				// slot disparaissent, ce slot sort du maillage. Le compte de faces ne
 				// le dit pas, l'image ne le dit qu'a celui qui cherchait cette couleur.
 				//   > Un zero rassure, mais un zero ne s'invente pas : il se compte.
-				uint32 matSlotsBefore = 0;		  ///< slots DISTINCTS portes par des faces vivantes, avant
-				uint32 matSlotsAfter = 0;		  ///< ... apres. Plus petit = une couleur a disparu.
-				uint32 facesMaterialChanged = 0;  ///< faces dont le materiau n'a pas survecu a une FUSION
-												  ///< (0 ici : QEM supprime des faces, il n'en fusionne
-												  ///< aucune — mesure, pas hypothese ; la valeur remonte
-												  ///< de BuildFromIndexed, elle n'est pas ecrite en dur)
+				uint32 matSlotsBefore = 0;		 ///< slots DISTINCTS portes par des faces vivantes, avant
+				uint32 matSlotsAfter = 0;		 ///< ... apres. Plus petit = une couleur a disparu.
+				uint32 facesMaterialChanged = 0; ///< faces dont le materiau n'a pas survecu a une FUSION
+												 ///< (0 ici : QEM supprime des faces, il n'en fusionne
+												 ///< aucune — mesure, pas hypothese ; la valeur remonte
+												 ///< de BuildFromIndexed, elle n'est pas ecrite en dur)
 		};
 
 		class NkMeshDecimate {
@@ -120,9 +126,10 @@ namespace nkentseu {
 				// Erreur de forme : distance moyenne et maximale des sommets de `ref`
 				// a la surface de `m`. Sert a COMPARER deux decimations -- un compte de
 				// triangles ne dit rien de ce qui a ete perdu.
-				static void ShapeError(const NkEditMesh &m, const NkEditMesh &ref, float32 &outMean,
-									   float32 &outMax);
+				static void ShapeError(const NkEditMesh &m, const NkEditMesh &ref, float32 &outMean, float32 &outMax);
 		};
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKMESHDECIMATE_H__

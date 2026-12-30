@@ -1,18 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKWINDOWPLACE_H__
+#define __NKENTSEU_NKWINDOW_NKWINDOWPLACE_H__
 
 /**
  * @file NkWindowPlace.h
- * @brief Place retenue d'une fenêtre principale : écran, position et taille normales, état agrandi, enregistrés à la fermeture et rendus à l'ouverture.
+ * @brief Place retenue d'une fenêtre principale : écran, position et taille normales, état agrandi, enregistrés à la
+ * fermeture et rendus à l'ouverture.
  * @ingroup NKWindow
  * @note Explication détaillée : Docs/reference/fr/NKWindow/NkWindowPlace.md.
  * @note Exemple compilé : Docs/exemples/Runtime/NKWindow/place.cpp.
- * @note Fichier : <réglages de l'utilisateur>/<application>/fenetre_<clé>.place, la clé étant le name de la configuration.
- * @note Garde : une place entièrement visible est rendue telle quelle ; sinon la fenêtre revient sur l'écran principal si l'écran retenu n'existe plus, ou est ramenée entièrement dans la zone de travail de son écran.
- * @note N'ont pas de place : les fenêtres non principales (externe, enfant, outil, modale, plein écran, sans activation, transparente, toujours devant, traversée par la souris, non redimensionnable), les applications qui imposent leur taille (--taille=), les bancs et sondes (NK_FENETRE_CACHEE, NK_SONDE, NK_FENETRE_TAILLE), et tout le monde si NK_PLACE=0 ; NK_PLACE_DOSSIER=<dossier> envoie la place d'un banc dans ce dossier.
+ * @note Fichier : <réglages de l'utilisateur>/<application>/fenetre_<clé>.place, la clé étant le name de la
+ * configuration.
+ * @note Garde : une place entièrement visible est rendue telle quelle ; sinon la fenêtre revient sur l'écran principal
+ * si l'écran retenu n'existe plus, ou est ramenée entièrement dans la zone de travail de son écran.
+ * @note N'ont pas de place : les fenêtres non principales (externe, enfant, outil, modale, plein écran, sans
+ * activation, transparente, toujours devant, traversée par la souris, non redimensionnable), les applications qui
+ * imposent leur taille (--taille=), les bancs et sondes (NK_FENETRE_CACHEE, NK_SONDE, NK_FENETRE_TAILLE), et tout le
+ * monde si NK_PLACE=0 ; NK_PLACE_DOSSIER=<dossier> envoie la place d'un banc dans ce dossier.
  */
 // =============================================================================
-// NkWindowPlace.h — LA PLACE RETENUE D'UNE FENETRE (21/12/2026, fenetres-place-1)
+// NkWindowPlace.h — LA PLACE RETENUE D'UNE FENETRE (21/12/2026)
 //
 // POURQUOI (Rodolf, 20/12 05:11) : « pourquoi quand vscode [est] ferme sur l'autre ecran, si je l'ouvre il s'ouvre sur
 // l'autre ecran, pareil que l'explorateur et plusieurs autres applications, mais c'est pas le cas pour nos
@@ -42,7 +53,8 @@
 //   une liste d'ecrans simulee (deux, puis un seul).
 //
 // QUI N'EN A PAS :
-//   - une fenetre qui n'est pas principale : externe, enfant, outil, modale, plein ecran, sans activation, transparente,
+//   - une fenetre qui n'est pas principale : externe, enfant, outil, modale, plein ecran, sans activation,
+//   transparente,
 //     toujours devant, traversee par la souris, ou non redimensionnable (les ecrans de demarrage, les outils fixes) ;
 //   - une application qui impose sa taille : `--taille=` sur sa ligne de commande ;
 //   - un banc ou une sonde : NK_FENETRE_CACHEE, NK_SONDE, NK_FENETRE_TAILLE. Ils ne lisent ni n'ecrivent la place de
@@ -68,7 +80,8 @@ namespace nkentseu {
 
 	/**
 	 * @struct NkPlaceScreen
-	 * @brief Un écran tel que la place le voit : nom système, rectangle, zone de travail (sans la barre des tâches ; nulle = le rectangle entier) et caractère principal.
+	 * @brief Un écran tel que la place le voit : nom système, rectangle, zone de travail (sans la barre des tâches ;
+	 * nulle = le rectangle entier) et caractère principal.
 	 * @note Coordonnées du bureau virtuel.
 	 * @ingroup NKWindow
 	 */
@@ -81,7 +94,8 @@ namespace nkentseu {
 
 	/**
 	 * @struct NkPlaceWindow
-	 * @brief Place d'une fenêtre : rectangle normal (Win32 : extérieur, cadre compris ; ailleurs : position extérieure et taille client), écran qui le portait, rectangle de cet écran à l'enregistrement et état agrandi.
+	 * @brief Place d'une fenêtre : rectangle normal (Win32 : extérieur, cadre compris ; ailleurs : position extérieure
+	 * et taille client), écran qui le portait, rectangle de cet écran à l'enregistrement et état agrandi.
 	 * @ingroup NKWindow
 	 */
 	struct NkPlaceWindow {
@@ -95,14 +109,16 @@ namespace nkentseu {
 	/**
 	 * @enum NkPlaceVerdict
 	 * @brief Verdict de la garde sur une place retenue.
-	 * @note None : rien de retenu ou illisible, la fenêtre garde la place de sa configuration. Intact : entièrement visible, rendue telle quelle. Screen_Gone : l'écran retenu n'existe plus, ramenée sur l'écran principal. Restored : l'écran est là mais la fenêtre en débordait, ramenée entièrement dessus.
+	 * @note None : rien de retenu ou illisible, la fenêtre garde la place de sa configuration. Intact : entièrement
+	 * visible, rendue telle quelle. Screen_Gone : l'écran retenu n'existe plus, ramenée sur l'écran principal. Restored
+	 * : l'écran est là mais la fenêtre en débordait, ramenée entièrement dessus.
 	 * @ingroup NKWindow
 	 */
 	enum class NkPlaceVerdict : uint8 {
-		NK_PlaceVerdict_None = 0,	///< rien de retenu, ou illisible : la fenetre garde la place de sa configuration
-		NK_PlaceVerdict_Intact,		///< entierement visible sur les ecrans branches : rendue telle quelle
+		NK_PlaceVerdict_None = 0,	 ///< rien de retenu, ou illisible : la fenetre garde la place de sa configuration
+		NK_PlaceVerdict_Intact,		 ///< entierement visible sur les ecrans branches : rendue telle quelle
 		NK_PlaceVerdict_Screen_Gone, ///< l'ecran retenu n'existe plus : ramenee sur l'ecran principal
-		NK_PlaceVerdict_Restored		///< l'ecran est la mais la fenetre en debordait : ramenee entierement dessus
+		NK_PlaceVerdict_Restored	 ///< l'ecran est la mais la fenetre en debordait : ramenee entierement dessus
 	};
 
 	/**
@@ -152,7 +168,8 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkPlaceAllowed
-	 * @brief Dit si cette fenêtre lit et écrit sa place dans ce processus : principale, et ni banc, ni sonde, ni taille imposée, ni NK_PLACE=0.
+	 * @brief Dit si cette fenêtre lit et écrit sa place dans ce processus : principale, et ni banc, ni sonde, ni taille
+	 * imposée, ni NK_PLACE=0.
 	 * @param config Configuration de la fenêtre.
 	 * @param reason Reçoit le motif d'un refus ; peut être nullptr.
 	 * @return true si la place est autorisée.
@@ -208,7 +225,8 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkPlaceReturnGeneric
-	 * @brief Voie générique (X11, macOS) : rend la place à la fenêtre par la seule interface publique de NkWindow ; à appeler à la fin de Create.
+	 * @brief Voie générique (X11, macOS) : rend la place à la fenêtre par la seule interface publique de NkWindow ; à
+	 * appeler à la fin de Create.
 	 * @param window Fenêtre qui vient d'être créée.
 	 * @param config Configuration de la fenêtre.
 	 * @note Sans effet si la place n'est pas autorisée.
@@ -216,11 +234,15 @@ namespace nkentseu {
 	void NkPlaceReturnGeneric(NkWindow &window, const NkWindowConfig &config) noexcept;
 	/**
 	 * @fn NkPlaceRetainGeneric
-	 * @brief Voie générique (X11, macOS) : retient la place de la fenêtre par la seule interface publique de NkWindow ; à appeler au début de Close.
+	 * @brief Voie générique (X11, macOS) : retient la place de la fenêtre par la seule interface publique de NkWindow ;
+	 * à appeler au début de Close.
 	 * @param window Fenêtre qui se ferme.
 	 * @param config Configuration de la fenêtre.
-	 * @note Sans effet si la place n'est pas autorisée. Une fenêtre fermée agrandie garde la taille normale de sa place précédente.
+	 * @note Sans effet si la place n'est pas autorisée. Une fenêtre fermée agrandie garde la taille normale de sa place
+	 * précédente.
 	 */
 	void NkPlaceRetainGeneric(NkWindow &window, const NkWindowConfig &config) noexcept;
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKWINDOWPLACE_H__

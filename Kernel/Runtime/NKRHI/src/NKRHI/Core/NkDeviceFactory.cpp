@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkDeviceFactory.cpp
 // =============================================================================
@@ -331,7 +333,8 @@ namespace nkentseu {
 			gpu.adapterIndex = index;
 		} else {
 			logger_src.Infof("[NkDeviceFactory] NK_GPU=%s inconnu (nvidia, amd, intel, dediee, integree ou un "
-							 "numero) : choix automatique\n", v);
+							 "numero) : choix automatique\n",
+							 v);
 			return;
 		}
 		logger_src.Infof("[NkDeviceFactory] NK_GPU=%s : carte demandee par l'environnement\n", v);

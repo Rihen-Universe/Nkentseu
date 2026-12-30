@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkRHI_Device_GL.cpp — Implémentation OpenGL 4.3+ du NkIDevice
 // Utilise Direct State Access (GL 4.5+) avec fallback OpenGL ES sur Android
@@ -6,7 +8,7 @@
 #include "NkOpenglDevice.h"
 #include "NkOpenglCommandBuffer.h"
 #include "NKRHI/Core/NkGpuPolicy.h"
-#include "NKRHI/Core/NkOrphanBindings.h" // (02/12/2026, trr24) NkRhiReadbackLogging, NkRhiSubmitMutation
+#include "NKRHI/Core/NkOrphanBindings.h" // (02/12/2026) NkRhiReadbackLogging, NkRhiSubmitMutation
 #include "NKLogger/NkLog.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKContainers/Associative/NkUnorderedMap.h"
@@ -17,8 +19,8 @@
 // ── Contexte NSOpenGL 4.1 core (macOS) ──────────────────────────────────────
 // Contexte (NkOpenglAppleContext.mm) et doublures 4.2-4.5 des fonctions que ce
 // device appelle (NkOpenglCompat41.cpp) : macOS plafonne a OpenGL 4.1 core.
-#include "NkOpenglCompat41.h" // NK_GL_41 : macOS, ou simulation NK_GL_SIMULER_41
-#include "NkOpenglEsNative.h"  // (24/12/2026) GLSL de bureau -> GL ES natif (Android, HarmonyOS)
+#include "NkOpenglCompat41.h"			// NK_GL_41 : macOS, ou simulation NK_GL_SIMULER_41
+#include "NkOpenglEsNative.h"			// (24/12/2026) GLSL de bureau -> GL ES natif (Android, HarmonyOS)
 #include "NKWindow/Core/NkSystemPump.h" // (25/12/2026) les événements et l'image pendant le chargement (Android)
 #if defined(NKENTSEU_PLATFORM_MACOS)
 #include "NkOpenglAppleContext.h"
@@ -76,7 +78,6 @@ extern "C" int gladLoadGLES2(GLADloadfunc load);
 extern "C" int gladLoaderLoadGLES2(void);
 #endif
 
-
 // ── Contexte WebGL (Emscripten/WASM) ────────────────────────────────────────
 // Meme contrainte de header que le bloc EGL ci-dessus : glad/gles2.h est
 // inconciliable avec glad/gl.h deja inclus — on declare donc localement le
@@ -89,6 +90,7 @@ extern "C" int gladLoadGLES2(GLADloadfunc load);
 // NKTEMP-DIAG : a retirer — declare le setter de post-callback de gles2.c
 // (gl.h ne declare que la variante GL desktop, jamais linkee sur Web).
 extern "C" void gladSetGLES2PostCallback(GLADpostcallback cb);
+
 // NKTEMP-DIAG : a retirer (fonction libre : une lambda variadique n'est pas
 // convertible en pointeur de fonction variadique sous clang/wasm).
 // 2026-09-04 : (1) pour glEnable/glDisable/glIsEnabled l'argument est LU
@@ -118,13 +120,15 @@ static void NkWebGladPostCallback(void *, const char *name, GLADapiproc, int len
 		va_end(ap);
 		hasCap = true;
 	}
+
 	// Memoire des erreurs deja dites : table fixe, sans allocation (chemin
 	// appele a chaque commande GL). `name` est un litteral de glad : stable.
 	struct NkViewInfo {
-		GLenum err;
-		const char *name;
-		unsigned cap;
+			GLenum err;
+			const char *name;
+			unsigned cap;
 	};
+
 	static NkViewInfo sVues[32];
 	static int sNb = 0;
 	for (int i = 0; i < sNb; ++i)
@@ -138,11 +142,11 @@ static void NkWebGladPostCallback(void *, const char *name, GLADapiproc, int len
 	glad_glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
 	glad_glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &fbo);
 	if (hasCap)
-		fprintf(stderr, "[WebDiag] GLERR 0x%X in %s(cap=0x%X) prog=%d vao=%d fbo=%d (dite une fois, tue ensuite)\n", err,
-				name, cap, prog, vao, fbo);
+		fprintf(stderr, "[WebDiag] GLERR 0x%X in %s(cap=0x%X) prog=%d vao=%d fbo=%d (dite une fois, tue ensuite)\n",
+				err, name, cap, prog, vao, fbo);
 	else
-		fprintf(stderr, "[WebDiag] GLERR 0x%X in %s prog=%d vao=%d fbo=%d (dite une fois, tue ensuite)\n", err, name, prog,
-				vao, fbo);
+		fprintf(stderr, "[WebDiag] GLERR 0x%X in %s prog=%d vao=%d fbo=%d (dite une fois, tue ensuite)\n", err, name,
+				prog, vao, fbo);
 }
 #endif
 
@@ -186,10 +190,8 @@ namespace nkentseu {
 			++gNkGlCompressedErrors;
 		// Au JOURNAL, pas sur stderr : les 25 lignes du 2026-09-05 sont parties
 		// dans un terminal que personne ne relisait.
-		NkLog::Instance().Errorf("[NkRHI_GL] erreur %u (0x%04X) dans %s", (unsigned)e, (unsigned)e,
-								 name ? name : "?");
+		NkLog::Instance().Errorf("[NkRHI_GL] erreur %u (0x%04X) dans %s", (unsigned)e, (unsigned)e, name ? name : "?");
 	}
-
 
 	bool NkWebDiagEnabled() noexcept {
 		// Lu UNE fois : le diagnostic est sur un chemin chaud (chaque liaison
@@ -348,7 +350,8 @@ namespace nkentseu {
 			pfd.nSize = sizeof(pfd);
 			pfd.nVersion = fb.version;
 			pfd.dwFlags = static_cast<DWORD>(fb.flags);
-			pfd.iPixelType = (fb.pixelType == NkPFDPixelType::NK_PFDPixelType_RGBA) ? PFD_TYPE_RGBA : PFD_TYPE_COLORINDEX;
+			pfd.iPixelType =
+				(fb.pixelType == NkPFDPixelType::NK_PFDPixelType_RGBA) ? PFD_TYPE_RGBA : PFD_TYPE_COLORINDEX;
 			pfd.cColorBits = fb.colorBits;
 			pfd.cAlphaBits = fb.alphaBits;
 			pfd.cDepthBits = fb.depthBits;
@@ -397,8 +400,8 @@ namespace nkentseu {
 #endif
 
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-	// (25/12/2026) L'IMAGE DE CHARGEMENT QUI SUIT LA FENETRE. Sur le telephone de Rodolf (25/12), la premiere image bleu
-	// nuit couvrait la MOITIE HAUTE de l'ecran, le reste noir : la fenetre a change de taille apres elle (NKWindow
+	// (25/12/2026) L'IMAGE DE CHARGEMENT QUI SUIT LA FENETRE. Sur le telephone de Rodolf (25/12), la premiere image
+	// bleu nuit couvrait la MOITIE HAUTE de l'ecran, le reste noir : la fenetre a change de taille apres elle (NKWindow
 	// demande la rotation a la creation de la fenetre ; mise a l'echelle de l'ecran), et personne n'a pose d'image
 	// pendant le chargement : le vieux tampon restait affiche, rogne. Mesure sur l'emulateur (1080x2340 puis 1440x3088
 	// pendant le chargement) : 57 % de l'ecran en bleu, la colonne du milieu bleue sur 76 % de la hauteur (2340/3088).
@@ -415,8 +418,9 @@ namespace nkentseu {
 				void *dpy = nullptr;
 				void *surf = nullptr;
 				void *fenetre = nullptr; // l'ANativeWindow de la surface EGL ; une autre fenetre : rien n'est pose
-				int intervalle = 1;      // l'intervalle d'echange demande par le jeu, rendu a la fin du chargement
+				int intervalle = 1;		 // l'intervalle d'echange demande par le jeu, rendu a la fin du chargement
 		};
+
 		NkGlImageLoading gImageChargement;
 
 		void NkGlReposerImageChargement(void *utilisateur, void *fenetreNative, int32 /*largeur*/, int32 /*hauteur*/) {
@@ -600,8 +604,8 @@ namespace nkentseu {
 		mWglSwapIntervalExt = reinterpret_cast<BOOL(WINAPI *)(int)>(NkOpenGLGetProcAddressCompat("wglSwapIntervalEXT"));
 		if (mWglSwapIntervalExt) {
 			// (21/12/2026) NK_GL_SYNCHRO=0 : sans attendre l'ecran, POUR MESURER le temps d'une image. Avec
-			// l'attente, une image qui depasse 16,7 ms en compte 33,3 (deux balayages), quelle que soit sa duree. Absente :
-			// l'intervalle demande, comme avant.
+			// l'attente, une image qui depasse 16,7 ms en compte 33,3 (deux balayages), quelle que soit sa duree.
+			// Absente : l'intervalle demande, comme avant.
 			const char *synchro = ::getenv("NK_GL_SYNCHRO");
 			const bool noWait = synchro != nullptr && synchro[0] == '0';
 			mWglSwapIntervalExt(noWait ? 0 : static_cast<int>(init.context.opengl.swapInterval));
@@ -883,8 +887,8 @@ namespace nkentseu {
 		// natifs Android usuels).
 		EGLSurface eglSurface = EGL_NO_SURFACE;
 		for (int attempt = 0; attempt < 10; ++attempt) {
-			eglSurface = eglCreateWindowSurface(eglDisplay, eglConfig, reinterpret_cast<EGLNativeWindowType>(nativeWindow),
-												nullptr);
+			eglSurface = eglCreateWindowSurface(eglDisplay, eglConfig,
+												reinterpret_cast<EGLNativeWindowType>(nativeWindow), nullptr);
 			if (eglSurface != EGL_NO_SURFACE)
 				break;
 			NK_GL_LOG("eglCreateWindowSurface essai %d/10 echoue (0x%x), nouvelle tentative...\n", attempt + 1,
@@ -975,9 +979,10 @@ namespace nkentseu {
 		// apres son demarrage a froid) ; Rodolf (son telephone, 25/12) a vu « la page noire ». On
 		// pose donc des maintenant une image unie bleu nuit, opaque : l'application se voit vivante pendant le
 		// chargement. Contre-epreuve sur l'appareil : `setprop debug.nkrhi.mutation sanspremiere` saute ce geste.
-		// Effet de bord mesure (25/12, emulateur qui remet en portrait un jeu qui demande le paysage) : l'initialisation,
-		// retardee d'environ 0,6 s par ce swap, peut lire la taille paysage, et un cadrage calcule une seule fois au
-		// demarrage en garde la trace. Sur un appareil qui suit le paysage, les deux tailles sont les memes.
+		// Effet de bord mesure (25/12, emulateur qui remet en portrait un jeu qui demande le paysage) :
+		// l'initialisation, retardee d'environ 0,6 s par ce swap, peut lire la taille paysage, et un cadrage calcule
+		// une seule fois au demarrage en garde la trace. Sur un appareil qui suit le paysage, les deux tailles sont les
+		// memes.
 		{
 			bool sauterPremiere = false;
 #if defined(NKENTSEU_PLATFORM_ANDROID)
@@ -991,8 +996,8 @@ namespace nkentseu {
 				const EGLBoolean premiereOk = eglSwapBuffers(eglDisplay, eglSurface);
 				NK_GL_LOG("premiere image bleu nuit posee (swap ok=%d)\n", (int)premiereOk);
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-				// (25/12/2026) et elle suit la fenetre pendant tout le chargement (voir NkGlReposerImageChargement) ; la
-				// pompe du chargement veille jusqu'a la premiere vraie image (SubmitAndPresent).
+				// (25/12/2026) et elle suit la fenetre pendant tout le chargement (voir NkGlReposerImageChargement) ;
+				// la pompe du chargement veille jusqu'a la premiere vraie image (SubmitAndPresent).
 				gImageChargement.active = true;
 				gImageChargement.dpy = eglDisplay;
 				gImageChargement.surf = eglSurface;
@@ -1075,8 +1080,8 @@ namespace nkentseu {
 				return false;
 			}
 			const int doublures = NkGLCompat41Installer();
-			NK_GL_LOG("macOS : OpenGL %s (%s), %d doublures 4.2-4.5 posees\n",
-					  (const char *)glGetString(GL_VERSION), (const char *)glGetString(GL_RENDERER), doublures);
+			NK_GL_LOG("macOS : OpenGL %s (%s), %d doublures 4.2-4.5 posees\n", (const char *)glGetString(GL_VERSION),
+					  (const char *)glGetString(GL_RENDERER), doublures);
 			NK_GL_LOG("macOS : refus nommes en 4.1 core : %s\n", NkGLCompat41Refused());
 		}
 #elif defined(NKENTSEU_PLATFORM_IOS)
@@ -1193,10 +1198,22 @@ namespace nkentseu {
 #endif
 		WaitIdle();
 		// Détruire toutes les ressources restantes
-		mBuffers.ForEach([](const uint64 &, GLBuffer &b) { glDeleteBuffers(1, &b.id); });
-		mTextures.ForEach([](const uint64 &, GLTexture &t) { glDeleteTextures(1, &t.id); });
-		mSamplers.ForEach([](const uint64 &, GLSampler &s) { glDeleteSamplers(1, &s.id); });
-		mShaders.ForEach([](const uint64 &, GLShader &sh) { glDeleteProgram(sh.program); });
+		mBuffers.ForEach([](const uint64 &, GLBuffer &b) {
+			// Libère l'objet OpenGL.
+			glDeleteBuffers(1, &b.id);
+		});
+		mTextures.ForEach([](const uint64 &, GLTexture &t) {
+			// Libère l'objet OpenGL.
+			glDeleteTextures(1, &t.id);
+		});
+		mSamplers.ForEach([](const uint64 &, GLSampler &s) {
+			// Libère l'objet OpenGL.
+			glDeleteSamplers(1, &s.id);
+		});
+		mShaders.ForEach([](const uint64 &, GLShader &sh) {
+			// Libère l'objet OpenGL.
+			glDeleteProgram(sh.program);
+		});
 		mPipelines.ForEach([](const uint64 &, GLPipeline &p) {
 			if (p.vao)
 				glDeleteVertexArrays(1, &p.vao);
@@ -1277,7 +1294,6 @@ namespace nkentseu {
 		mIsValid = false;
 		NK_GL_LOG("Shutdown\n");
 	}
-
 
 	// =====================================================================
 	// INTERROGATION DES CAPACITES -- deux pieges neutralises (2026-09-02)
@@ -1427,7 +1443,7 @@ namespace nkentseu {
 				mCaps.maxComputeGroupSizeZ = (uint32)v;
 			if (NkGLQueryCap(GL_MAX_COMPUTE_SHARED_MEMORY_SIZE, v))
 				mCaps.maxComputeSharedMemory = (uint32)v;
-			// (02/12/2026, trr23, demande de noyaux-vitesse) le nombre maximal de groupes d'un Dispatch, par axe
+			// (02/12/2026, demande de noyaux-vitesse) le nombre maximal de groupes d'un Dispatch, par axe
 			if (NkGLQueryCapIndexed(GL_MAX_COMPUTE_WORK_GROUP_COUNT, 0, v))
 				mCaps.maxComputeWorkGroupCountX = (uint32)v;
 			if (NkGLQueryCapIndexed(GL_MAX_COMPUTE_WORK_GROUP_COUNT, 1, v))
@@ -1441,7 +1457,7 @@ namespace nkentseu {
 			mCaps.maxComputeGroupSizeY = 0;
 			mCaps.maxComputeGroupSizeZ = 0;
 			mCaps.maxComputeSharedMemory = 0;
-			mCaps.maxComputeWorkGroupCountX = 0; // (trr23) pas de calcul
+			mCaps.maxComputeWorkGroupCountX = 0; // pas de calcul
 			mCaps.maxComputeWorkGroupCountY = 0;
 			mCaps.maxComputeWorkGroupCountZ = 0;
 		}
@@ -1551,8 +1567,8 @@ namespace nkentseu {
 		// classe sera fixee par le premier bind reel (ARRAY / ELEMENT_ARRAY / UBO).
 		glGenBuffers(1, &id);
 		GLenum usage = ToGLBufferUsage(desc.usage, desc.bindFlags);
-		const bool isIndex =
-			desc.type == NkBufferType::NK_BufferType_Index || NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Index_Buffer);
+		const bool isIndex = desc.type == NkBufferType::NK_BufferType_Index ||
+							 NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Index_Buffer);
 		if (isIndex) {
 			// Buffer d'INDEX : la classe "element" doit etre fixee ICI, des la
 			// creation. Constate en boucle de rendu : le tout PREMIER
@@ -1580,11 +1596,12 @@ namespace nkentseu {
 		}
 #elif defined(NK_OPENGL_ES)
 		glGenBuffers(1, &id);
-		GLenum target = (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Uniform_Buffer))	  ? GL_UNIFORM_BUFFER
-						: (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Storage_Buffer)) ? GL_SHADER_STORAGE_BUFFER
-						: (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Vertex_Buffer))  ? GL_ARRAY_BUFFER
-						: (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Index_Buffer))	  ? GL_ELEMENT_ARRAY_BUFFER
-																					  : GL_COPY_READ_BUFFER; // fallback
+		GLenum target =
+			(NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Uniform_Buffer))	? GL_UNIFORM_BUFFER
+			: (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Storage_Buffer)) ? GL_SHADER_STORAGE_BUFFER
+			: (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Vertex_Buffer))	? GL_ARRAY_BUFFER
+			: (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Index_Buffer))	? GL_ELEMENT_ARRAY_BUFFER
+																					: GL_COPY_READ_BUFFER; // fallback
 		glBindBuffer(target, id);
 		GLenum usage = ToGLBufferUsage(desc.usage, desc.bindFlags);
 		glBufferData(target, (GLsizeiptr)desc.sizeBytes, desc.initialData, usage);
@@ -1638,10 +1655,10 @@ namespace nkentseu {
 		glBufferSubData(GL_COPY_WRITE_BUFFER, (GLintptr)offset, (GLsizeiptr)size, data);
 		glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
 #elif defined(NK_OPENGL_ES)
-		GLenum target = (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Uniform_Buffer))	? GL_UNIFORM_BUFFER
+		GLenum target = (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Uniform_Buffer))	  ? GL_UNIFORM_BUFFER
 						: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Storage_Buffer)) ? GL_SHADER_STORAGE_BUFFER
-						: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Vertex_Buffer))	? GL_ARRAY_BUFFER
-																					: GL_ELEMENT_ARRAY_BUFFER;
+						: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Vertex_Buffer))  ? GL_ARRAY_BUFFER
+																							  : GL_ELEMENT_ARRAY_BUFFER;
 		glBindBuffer(target, buffer->id);
 		glBufferSubData(target, (GLintptr)offset, (GLsizeiptr)size, data);
 		glBindBuffer(target, 0);
@@ -1663,10 +1680,10 @@ namespace nkentseu {
 		glBufferSubData(GL_COPY_WRITE_BUFFER, (GLintptr)offset, (GLsizeiptr)size, data);
 		glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
 #elif defined(NK_OPENGL_ES)
-		GLenum target = (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Uniform_Buffer))	? GL_UNIFORM_BUFFER
+		GLenum target = (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Uniform_Buffer))	  ? GL_UNIFORM_BUFFER
 						: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Storage_Buffer)) ? GL_SHADER_STORAGE_BUFFER
-						: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Vertex_Buffer))	? GL_ARRAY_BUFFER
-																					: GL_ELEMENT_ARRAY_BUFFER;
+						: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Vertex_Buffer))  ? GL_ARRAY_BUFFER
+																							  : GL_ELEMENT_ARRAY_BUFFER;
 		glBindBuffer(target, buffer->id);
 		void *ptr = glMapBufferRange(target, (GLintptr)offset, (GLsizeiptr)size,
 									 GL_MAP_WRITE_BIT | GL_MAP_UNSYNCHRONIZED_BIT | GL_MAP_INVALIDATE_RANGE_BIT);
@@ -1705,10 +1722,10 @@ namespace nkentseu {
 		glBindBuffer(GL_COPY_READ_BUFFER, 0);
 		return ptr != nullptr;
 #elif defined(NK_OPENGL_ES)
-		GLenum target = NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Uniform_Buffer)	  ? GL_UNIFORM_BUFFER
+		GLenum target = NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Uniform_Buffer)	? GL_UNIFORM_BUFFER
 						: NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Storage_Buffer) ? GL_SHADER_STORAGE_BUFFER
-						: NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Vertex_Buffer)  ? GL_ARRAY_BUFFER
-																				  : GL_ELEMENT_ARRAY_BUFFER;
+						: NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Vertex_Buffer)	? GL_ARRAY_BUFFER
+																							: GL_ELEMENT_ARRAY_BUFFER;
 		glBindBuffer(target, buffer->id);
 		void *ptr = glMapBufferRange(target, (GLintptr)offset, (GLsizeiptr)size, GL_MAP_READ_BIT);
 		if (ptr) {
@@ -1747,10 +1764,10 @@ namespace nkentseu {
 			return {};
 		return {ptr, mapSz};
 #elif defined(NK_OPENGL_ES)
-		GLenum target = (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Uniform_Buffer))	? GL_UNIFORM_BUFFER
+		GLenum target = (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Uniform_Buffer))	  ? GL_UNIFORM_BUFFER
 						: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Storage_Buffer)) ? GL_SHADER_STORAGE_BUFFER
-						: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Vertex_Buffer))	? GL_ARRAY_BUFFER
-																					: GL_ELEMENT_ARRAY_BUFFER;
+						: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Vertex_Buffer))  ? GL_ARRAY_BUFFER
+																							  : GL_ELEMENT_ARRAY_BUFFER;
 		glBindBuffer(target, buffer->id);
 		void *ptr = glMapBufferRange(target, (GLintptr)off, (GLsizeiptr)mapSz, access);
 		glBindBuffer(target, 0);
@@ -1777,10 +1794,11 @@ namespace nkentseu {
 			glUnmapBuffer(GL_COPY_WRITE_BUFFER);
 			glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
 #elif defined(NK_OPENGL_ES)
-			GLenum target = (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Uniform_Buffer))	? GL_UNIFORM_BUFFER
-							: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Storage_Buffer)) ? GL_SHADER_STORAGE_BUFFER
-							: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Vertex_Buffer))	? GL_ARRAY_BUFFER
-																						: GL_ELEMENT_ARRAY_BUFFER;
+			GLenum target =
+				(NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Uniform_Buffer))	  ? GL_UNIFORM_BUFFER
+				: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Storage_Buffer)) ? GL_SHADER_STORAGE_BUFFER
+				: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Vertex_Buffer))  ? GL_ARRAY_BUFFER
+																					  : GL_ELEMENT_ARRAY_BUFFER;
 			glBindBuffer(target, buffer->id);
 			glUnmapBuffer(target);
 			glBindBuffer(target, 0);
@@ -1873,8 +1891,7 @@ namespace nkentseu {
 		// `ToGLInternalFormat` : refuser ICI, avant d'allouer, plutot que
 		// d'envoyer des sous-blocs a une texture RGBA8.
 		if (NkFormatIsBlockCompressed(desc.format) && internal == 0) {
-			NK_GL_ERR("texture par blocs refusee : aucun format interne OpenGL pour l'enum %d\n",
-					  (int)desc.format);
+			NK_GL_ERR("texture par blocs refusee : aucun format interne OpenGL pour l'enum %d\n", (int)desc.format);
 			++gNkGlCompressedErrors;
 			return {};
 		}
@@ -2019,7 +2036,8 @@ namespace nkentseu {
 			// Sur ES non-DSA : cible specifique a la face. Layer 0..5 -> +X, -X, +Y, -Y, +Z, -Z.
 			GLenum face = GL_TEXTURE_CUBE_MAP_POSITIVE_X + layer;
 			glTexSubImage2D(face, (GLint)mip, (GLint)x, (GLint)y, (GLsizei)w, (GLsizei)h, base, type2, pixels);
-		} else if (desc.type == NkTextureType::NK_TextureType_Tex_3D || desc.type == NkTextureType::NK_TextureType_Tex_2D_Array ||
+		} else if (desc.type == NkTextureType::NK_TextureType_Tex_3D ||
+				   desc.type == NkTextureType::NK_TextureType_Tex_2D_Array ||
 				   desc.type == NkTextureType::NK_TextureType_Cube_Array) {
 			glTexSubImage3D(texture->target, (GLint)mip, (GLint)x, (GLint)y, (GLint)(layer + z), (GLsizei)w, (GLsizei)h,
 							(GLsizei)d2, base, type2, pixels);
@@ -2029,8 +2047,10 @@ namespace nkentseu {
 		if (desc.type == NkTextureType::NK_TextureType_Tex_2D) {
 			glTextureSubImage2D(texture->id, (GLint)mip, (GLint)x, (GLint)y, (GLsizei)w, (GLsizei)h, base, type2,
 								pixels);
-		} else if (desc.type == NkTextureType::NK_TextureType_Tex_3D || desc.type == NkTextureType::NK_TextureType_Tex_2D_Array ||
-				   desc.type == NkTextureType::NK_TextureType_Cube || desc.type == NkTextureType::NK_TextureType_Cube_Array) {
+		} else if (desc.type == NkTextureType::NK_TextureType_Tex_3D ||
+				   desc.type == NkTextureType::NK_TextureType_Tex_2D_Array ||
+				   desc.type == NkTextureType::NK_TextureType_Cube ||
+				   desc.type == NkTextureType::NK_TextureType_Cube_Array) {
 			// En DSA, cubemap = TEX2D_ARRAY a 6 layers : on upload face N comme layer N
 			// via glTextureSubImage3D. Sans ce cas, les faces n'etaient PAS uploadees
 			// (bug silencieux de l'ancien code -> cubemap restait noire).
@@ -2070,7 +2090,7 @@ namespace nkentseu {
 	//     SwiftShader headless ne l'expose pas, d'ou la cascade
 	//     "samplerParameter: invalid parameter".
 	static bool NkGLHasAnisotropicFilter() {
-		#if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
+#if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 		static int cached = -1;
 		if (cached < 0) {
 			cached = 0;
@@ -2079,9 +2099,9 @@ namespace nkentseu {
 				cached = 1;
 		}
 		return cached == 1;
-		#else
+#else
 		return true;
-		#endif
+#endif
 	}
 
 	// =============================================================================
@@ -2776,172 +2796,171 @@ namespace nkentseu {
 
 	namespace {
 
-	// =========================================================================
-	// BUDGET D'UNITES DE TEXTURE — ET CE N'EST PAS UN CORRECTIF « WEB »
-	// =========================================================================
-	// Mesure du 2026-09-02, sur une VRAIE carte : `PBR` declare 17
-	// echantillonneurs au fragment (apres la fusion des cookies), WebGL2 en
-	// accorde 16, glLinkProgram refuse, ecran vide. Le defaut datait du 11/08
-	// 00h01 (tables LTC) et personne ne l'avait vu pendant 22 jours : le seul
-	// web jamais execute (SwiftShader) en accorde PLUS de 16.
-	//
-	// 🔴 CE BLOC NE TESTE AUCUNE PLATEFORME, ET C'EST TOUT L'INTERET. La regle
-	// gravee dit : « une application qui interroge la plateforme a deja perdu ».
-	// Le voisin du dessus (NkWebGL2AdaptGLSL) est pilote par
-	// `#if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)` -- un `si (web)` dans le
-	// moteur. Celui-ci compare CE QUE LE SHADER DEMANDE a CE QUE LE PILOTE
-	// ACCORDE (mCaps.maxFragmentTextureUnits, lu au glGetIntegerv). Il se
-	// declenche donc sur n'importe quelle cible etroite -- WebGL2 aujourd'hui,
-	// un GL ES pauvre demain -- sans que personne ne l'ait nommee.
-	//
-	// ⚠️ IL EST VOLONTAIREMENT HORS DE TOUTE GARDE DE PLATEFORME, et il
-	// n'utilise AUCUN des helpers NkWeb* (qui, eux, vivent sous la garde) :
-	// une fonction pilotee par une capacite ne doit pas dependre d'un #if de
-	// cible, sinon elle redevient un `si (web)` par la porte de derriere.
-	//
-	// ⚠️ CE QU'IL RETIRE, ET POURQUOI C'EST GRATUIT ICI. `tShadowAtlasRaw` n'a
-	// qu'UN usage : la recherche de bloqueurs PCSS (NkShadowAtlas.glsli). Or
-	// NkRendererConfig::ApplyQuality() met `pcss = false` des NK_LOW, et
-	// ForTarget() donne NK_MOBILE aux cibles etroites : sur elles, cette
-	// branche est DEJA MORTE a l'execution. On ne perd aucune image.
-	//
-	// ⚠️ ET LE REPLI EST UNE DEGRADATION, PAS UN TROU. On neutralise le test
-	// `mode == 4` : le flot tombe alors sur le PCF 3x3 de fin de fonction, qui
-	// n'utilise que le sampler comparatif. L'ombre devient plus douce, elle ne
-	// disparait pas. « Ce qui ne peut pas se faire doit avoir une doublure
-	// credible, jamais un trou. »
-	//
-	// 🗄️ RESERVE DISPONIBLE, non depensee : fusionner l'IBL (irradiance +
-	// prefiltre) et le cube de ciel rendrait 2 unites de plus. On ne les prend
-	// pas parce qu'on n'en a pas besoin -- elles retablissent la marge le jour
-	// ou une cible descendrait plus bas.
+		// =========================================================================
+		// BUDGET D'UNITES DE TEXTURE — ET CE N'EST PAS UN CORRECTIF « WEB »
+		// =========================================================================
+		// Mesure du 2026-09-02, sur une VRAIE carte : `PBR` declare 17
+		// echantillonneurs au fragment (apres la fusion des cookies), WebGL2 en
+		// accorde 16, glLinkProgram refuse, ecran vide. Le defaut datait du 11/08
+		// 00h01 (tables LTC) et personne ne l'avait vu pendant 22 jours : le seul
+		// web jamais execute (SwiftShader) en accorde PLUS de 16.
+		//
+		// 🔴 CE BLOC NE TESTE AUCUNE PLATEFORME, ET C'EST TOUT L'INTERET. La regle
+		// gravee dit : « une application qui interroge la plateforme a deja perdu ».
+		// Le voisin du dessus (NkWebGL2AdaptGLSL) est pilote par
+		// `#if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)` -- un `si (web)` dans le
+		// moteur. Celui-ci compare CE QUE LE SHADER DEMANDE a CE QUE LE PILOTE
+		// ACCORDE (mCaps.maxFragmentTextureUnits, lu au glGetIntegerv). Il se
+		// declenche donc sur n'importe quelle cible etroite -- WebGL2 aujourd'hui,
+		// un GL ES pauvre demain -- sans que personne ne l'ait nommee.
+		//
+		// ⚠️ IL EST VOLONTAIREMENT HORS DE TOUTE GARDE DE PLATEFORME, et il
+		// n'utilise AUCUN des helpers NkWeb* (qui, eux, vivent sous la garde) :
+		// une fonction pilotee par une capacite ne doit pas dependre d'un #if de
+		// cible, sinon elle redevient un `si (web)` par la porte de derriere.
+		//
+		// ⚠️ CE QU'IL RETIRE, ET POURQUOI C'EST GRATUIT ICI. `tShadowAtlasRaw` n'a
+		// qu'UN usage : la recherche de bloqueurs PCSS (NkShadowAtlas.glsli). Or
+		// NkRendererConfig::ApplyQuality() met `pcss = false` des NK_LOW, et
+		// ForTarget() donne NK_MOBILE aux cibles etroites : sur elles, cette
+		// branche est DEJA MORTE a l'execution. On ne perd aucune image.
+		//
+		// ⚠️ ET LE REPLI EST UNE DEGRADATION, PAS UN TROU. On neutralise le test
+		// `mode == 4` : le flot tombe alors sur le PCF 3x3 de fin de fonction, qui
+		// n'utilise que le sampler comparatif. L'ombre devient plus douce, elle ne
+		// disparait pas. « Ce qui ne peut pas se faire doit avoir une doublure
+		// credible, jamais un trou. »
+		//
+		// 🗄️ RESERVE DISPONIBLE, non depensee : fusionner l'IBL (irradiance +
+		// prefiltre) et le cube de ciel rendrait 2 unites de plus. On ne les prend
+		// pas parce qu'on n'en a pas besoin -- elles retablissent la marge le jour
+		// ou une cible descendrait plus bas.
 
-	// Combien d'echantillonneurs une source DECLARE-t-elle ?
-	// On compare la DEMANDE du shader au BUDGET du pilote, plutot que de coder
-	// en dur le besoin de PBR ici : NKRHI n'a pas a connaitre ses shaders.
-	inline uint32 NkCountDeclaredSamplers(const char *src) {
-		uint32 n = 0;
-		for (const char *p = src; (p = strstr(p, "uniform")) != nullptr; ++p) {
-			const char *q = p + 7;
-			if (*q != ' ' && *q != '\t')
-				continue;
-			while (*q == ' ' || *q == '\t')
-				++q;
-			static const char *kPrec[] = {"lowp", "mediump", "highp"};
-			for (uint32 i = 0; i < 3; ++i) {
-				const size_t l = strlen(kPrec[i]);
-				if (strncmp(q, kPrec[i], l) == 0 && (q[l] == ' ' || q[l] == '\t')) {
-					q += l;
-					while (*q == ' ' || *q == '\t')
-						++q;
-					break;
+		// Combien d'echantillonneurs une source DECLARE-t-elle ?
+		// On compare la DEMANDE du shader au BUDGET du pilote, plutot que de coder
+		// en dur le besoin de PBR ici : NKRHI n'a pas a connaitre ses shaders.
+		inline uint32 NkCountDeclaredSamplers(const char *src) {
+			uint32 n = 0;
+			for (const char *p = src; (p = strstr(p, "uniform")) != nullptr; ++p) {
+				const char *q = p + 7;
+				if (*q != ' ' && *q != '\t')
+					continue;
+				while (*q == ' ' || *q == '\t')
+					++q;
+				static const char *kPrec[] = {"lowp", "mediump", "highp"};
+				for (uint32 i = 0; i < 3; ++i) {
+					const size_t l = strlen(kPrec[i]);
+					if (strncmp(q, kPrec[i], l) == 0 && (q[l] == ' ' || q[l] == '\t')) {
+						q += l;
+						while (*q == ' ' || *q == '\t')
+							++q;
+						break;
+					}
 				}
+				if (strncmp(q, "sampler", 7) == 0 || strncmp(q, "isampler", 8) == 0 || strncmp(q, "usampler", 8) == 0)
+					++n;
 			}
-			if (strncmp(q, "sampler", 7) == 0 || strncmp(q, "isampler", 8) == 0 ||
-				strncmp(q, "usampler", 8) == 0)
-				++n;
+			return n;
 		}
-		return n;
-	}
 
-	// FUSION DES COOKIES DE LUMIERE -- pilotee par le BUDGET, pas par la cible
-	// (2026-10-01). macOS n'accorde que 16 unites au fragment, et `PBR` en declare
-	// 24 : le seul retrait de PCSS (ci-dessous) n'y suffit pas. Meme mecanique que
-	// NkWebMergeCookieSamplers (declarations des cookies 1..9 retirees, usages
-	// rediriges vers le slot 0), ecrite SANS ses helpers NkWeb* pour la raison
-	// dite plus haut. Cout visuel : les lumieres a cookie partagent la texture du
-	// slot 0 (aucune dans les demos). Elle passe AVANT le retrait de PCSS : elle
-	// ne coute rien a l'image, PCSS si. Sur le Web la source est deja fusionnee
-	// (sans effet) ; sur un bureau large, jamais appelee.
-	inline bool NkBudgetIdent(char c) {
-		return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
-	}
-
-	// Chiffre N de « tLight3D[Cube]CookieN » (N = 1..9, mot entier) dans [s,e).
-	inline char *NkBudgetChiffreCookie(char *s, const char *e) {
-		static const char *k2D = "tLight3DCookie";
-		static const char *kCube = "tLight3DCubeCookie";
-		const size_t l2D = strlen(k2D), lCube = strlen(kCube);
-		for (char *p = s; p + l2D + 1 <= e; ++p) {
-			if (p > s && NkBudgetIdent(p[-1]))
-				continue;
-			char *chiffre = nullptr;
-			if (p + lCube + 1 <= e && strncmp(p, kCube, lCube) == 0)
-				chiffre = p + lCube;
-			else if (strncmp(p, k2D, l2D) == 0)
-				chiffre = p + l2D;
-			if (!chiffre)
-				continue;
-			if (*chiffre >= '1' && *chiffre <= '9' && (chiffre + 1 == e || !NkBudgetIdent(chiffre[1])))
-				return chiffre;
+		// FUSION DES COOKIES DE LUMIERE -- pilotee par le BUDGET, pas par la cible
+		// (2026-10-01). macOS n'accorde que 16 unites au fragment, et `PBR` en declare
+		// 24 : le seul retrait de PCSS (ci-dessous) n'y suffit pas. Meme mecanique que
+		// NkWebMergeCookieSamplers (declarations des cookies 1..9 retirees, usages
+		// rediriges vers le slot 0), ecrite SANS ses helpers NkWeb* pour la raison
+		// dite plus haut. Cout visuel : les lumieres a cookie partagent la texture du
+		// slot 0 (aucune dans les demos). Elle passe AVANT le retrait de PCSS : elle
+		// ne coute rien a l'image, PCSS si. Sur le Web la source est deja fusionnee
+		// (sans effet) ; sur un bureau large, jamais appelee.
+		inline bool NkBudgetIdent(char c) {
+			return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
 		}
-		return nullptr;
-	}
 
-	inline NkString NkMergeBudgetCookies(const char *src) {
-		NkString out;
-		const char *p = src;
-		const char *end = src + strlen(src);
-		while (p < end) {
-			const char *nl = (const char *)memchr(p, '\n', (size_t)(end - p));
-			const char *lineEnd = nl ? nl : end;
-			NkString line;
-			line.Append(p, (uint32)(lineEnd - p));
-			char *c = (char *)line.CStr();
-			char *ce = c + line.Length();
-			const bool declaration = strstr(c, "uniform") != nullptr && strstr(c, "sampler") != nullptr &&
-									 NkBudgetChiffreCookie(c, ce) != nullptr;
-			if (!declaration) {
-				for (char *d = NkBudgetChiffreCookie(c, ce); d; d = NkBudgetChiffreCookie(d + 1, ce))
-					*d = '0'; // meme longueur : remplacement en place
-				out.Append(c, line.Length());
-				out += "\n";
+		// Chiffre N de « tLight3D[Cube]CookieN » (N = 1..9, mot entier) dans [s,e).
+		inline char *NkBudgetChiffreCookie(char *s, const char *e) {
+			static const char *k2D = "tLight3DCookie";
+			static const char *kCube = "tLight3DCubeCookie";
+			const size_t l2D = strlen(k2D), lCube = strlen(kCube);
+			for (char *p = s; p + l2D + 1 <= e; ++p) {
+				if (p > s && NkBudgetIdent(p[-1]))
+					continue;
+				char *chiffre = nullptr;
+				if (p + lCube + 1 <= e && strncmp(p, kCube, lCube) == 0)
+					chiffre = p + lCube;
+				else if (strncmp(p, k2D, l2D) == 0)
+					chiffre = p + l2D;
+				if (!chiffre)
+					continue;
+				if (*chiffre >= '1' && *chiffre <= '9' && (chiffre + 1 == e || !NkBudgetIdent(chiffre[1])))
+					return chiffre;
 			}
-			p = nl ? nl + 1 : end;
+			return nullptr;
 		}
-		return out;
-	}
 
-	// Retire `tShadowAtlasRaw` et neutralise la branche qui l'utilise.
-	// Ligne par ligne, sur une COPIE : la source d'origine n'est jamais touchee,
-	// donc le chemin BUREAU reste identique octet pour octet -- « le bureau ne
-	// bouge pas d'un pixel » est vrai PAR CONSTRUCTION, pas par comparaison.
-	inline NkString NkTrimShadowRawSampler(const char *src) {
-		NkString out;
-		const char *p = src;
-		const char *end = src + strlen(src);
-		while (p < end) {
-			const char *nl = (const char *)memchr(p, '\n', (size_t)(end - p));
-			const char *lineEnd = nl ? nl : end;
-
-			NkString line;
-			line.Append(p, (uint32)(lineEnd - p));
-			const char *c = line.CStr();
-			const char *name = strstr(c, "tShadowAtlasRaw");
-			const char *pcss = strstr(c, "mode == 4");
-
-			if (name && strstr(c, "uniform") != nullptr) {
-				// la DECLARATION disparait : c'est elle qui coute l'unite.
-			} else if (name) {
-				// usage unique (recherche de bloqueurs PCSS) : valeur neutre.
-				// 1.0 = « rien de plus proche que le plan » -> aucun bloqueur.
-				// Code mort de toute facon : le test ci-dessous ne passe plus.
-				out += "            float zs = 1.0;\n";
-			} else if (pcss) {
-				// PCSS neutralise -> le flot tombe sur le PCF 3x3 de fin de
-				// fonction. Degradation, pas suppression.
-				out.Append(c, (uint32)(pcss - c));
-				out += "false /* PCSS retire : budget d'unites de texture */";
-				out += (pcss + 9);
-				out += "\n";
-			} else {
-				out += line;
-				out += "\n";
+		inline NkString NkMergeBudgetCookies(const char *src) {
+			NkString out;
+			const char *p = src;
+			const char *end = src + strlen(src);
+			while (p < end) {
+				const char *nl = (const char *)memchr(p, '\n', (size_t)(end - p));
+				const char *lineEnd = nl ? nl : end;
+				NkString line;
+				line.Append(p, (uint32)(lineEnd - p));
+				char *c = (char *)line.CStr();
+				char *ce = c + line.Length();
+				const bool declaration = strstr(c, "uniform") != nullptr && strstr(c, "sampler") != nullptr &&
+										 NkBudgetChiffreCookie(c, ce) != nullptr;
+				if (!declaration) {
+					for (char *d = NkBudgetChiffreCookie(c, ce); d; d = NkBudgetChiffreCookie(d + 1, ce))
+						*d = '0'; // meme longueur : remplacement en place
+					out.Append(c, line.Length());
+					out += "\n";
+				}
+				p = nl ? nl + 1 : end;
 			}
-			p = nl ? nl + 1 : end;
+			return out;
 		}
-		return out;
-	}
+
+		// Retire `tShadowAtlasRaw` et neutralise la branche qui l'utilise.
+		// Ligne par ligne, sur une COPIE : la source d'origine n'est jamais touchee,
+		// donc le chemin BUREAU reste identique octet pour octet -- « le bureau ne
+		// bouge pas d'un pixel » est vrai PAR CONSTRUCTION, pas par comparaison.
+		inline NkString NkTrimShadowRawSampler(const char *src) {
+			NkString out;
+			const char *p = src;
+			const char *end = src + strlen(src);
+			while (p < end) {
+				const char *nl = (const char *)memchr(p, '\n', (size_t)(end - p));
+				const char *lineEnd = nl ? nl : end;
+
+				NkString line;
+				line.Append(p, (uint32)(lineEnd - p));
+				const char *c = line.CStr();
+				const char *name = strstr(c, "tShadowAtlasRaw");
+				const char *pcss = strstr(c, "mode == 4");
+
+				if (name && strstr(c, "uniform") != nullptr) {
+					// la DECLARATION disparait : c'est elle qui coute l'unite.
+				} else if (name) {
+					// usage unique (recherche de bloqueurs PCSS) : valeur neutre.
+					// 1.0 = « rien de plus proche que le plan » -> aucun bloqueur.
+					// Code mort de toute facon : le test ci-dessous ne passe plus.
+					out += "            float zs = 1.0;\n";
+				} else if (pcss) {
+					// PCSS neutralise -> le flot tombe sur le PCF 3x3 de fin de
+					// fonction. Degradation, pas suppression.
+					out.Append(c, (uint32)(pcss - c));
+					out += "false /* PCSS retire : budget d'unites de texture */";
+					out += (pcss + 9);
+					out += "\n";
+				} else {
+					out += line;
+					out += "\n";
+				}
+				p = nl ? nl + 1 : end;
+			}
+			return out;
+		}
 
 	} // namespace
 
@@ -3031,8 +3050,8 @@ namespace nkentseu {
 #endif
 #if defined(NK_OPENGL_ES) && !defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 		// (24/12/2026) GL ES NATIF (Android, HarmonyOS) : la version GLSL ES du contexte, pour
-		// l'en-tete pose sur le GLSL de bureau du generateur NkSL (NkOpenglEsNative.h). Mesure : l'emulateur Android sur
-		// la vraie carte donne 3.1 (GLSL ES 3.10) ; les telephones recents 3.2. Un contexte 3.0 recoit 310 es et le
+		// l'en-tete pose sur le GLSL de bureau du generateur NkSL (NkOpenglEsNative.h). Mesure : l'emulateur Android
+		// sur la vraie carte donne 3.1 (GLSL ES 3.10) ; les telephones recents 3.2. Un contexte 3.0 recoit 310 es et le
 		// pilote le refuse par son nom au journal.
 		GLint esMajeur = 3, esMineur = 0;
 		glGetIntegerv(GL_MAJOR_VERSION, &esMajeur);
@@ -3105,8 +3124,7 @@ namespace nkentseu {
 				fprintf(stderr,
 						"[NkRHI_GL] budget d'unites de texture : %u demandees pour %u "
 						"accordees -> PCSS retire (repli PCF 3x3), %u restantes\n",
-						(unsigned)NkCountDeclaredSamplers(src),
-						(unsigned)mCaps.maxFragmentTextureUnits,
+						(unsigned)NkCountDeclaredSamplers(src), (unsigned)mCaps.maxFragmentTextureUnits,
 						(unsigned)NkCountDeclaredSamplers(budgetTrimmed.CStr()));
 				src = budgetTrimmed.CStr();
 			}
@@ -3195,11 +3213,10 @@ namespace nkentseu {
 				GLint usize = 0;
 				GLenum utype = 0;
 				glGetActiveUniform(prog, (GLuint)u, 127, nullptr, &usize, &utype, uname);
-				const bool isSampler =
-					utype == GL_SAMPLER_2D || utype == GL_SAMPLER_3D || utype == GL_SAMPLER_CUBE ||
-					utype == GL_SAMPLER_2D_SHADOW || utype == GL_SAMPLER_2D_ARRAY ||
-					utype == GL_SAMPLER_2D_ARRAY_SHADOW || utype == GL_SAMPLER_CUBE_SHADOW ||
-					utype == GL_INT_SAMPLER_2D || utype == GL_UNSIGNED_INT_SAMPLER_2D;
+				const bool isSampler = utype == GL_SAMPLER_2D || utype == GL_SAMPLER_3D || utype == GL_SAMPLER_CUBE ||
+									   utype == GL_SAMPLER_2D_SHADOW || utype == GL_SAMPLER_2D_ARRAY ||
+									   utype == GL_SAMPLER_2D_ARRAY_SHADOW || utype == GL_SAMPLER_CUBE_SHADOW ||
+									   utype == GL_INT_SAMPLER_2D || utype == GL_UNSIGNED_INT_SAMPLER_2D;
 				if (!isSampler)
 					continue;
 				fprintf(stderr, "[WebDiag] prog=%u '%s' active sampler '%s' type=0x%X\n", prog,
@@ -3333,18 +3350,18 @@ namespace nkentseu {
 				default:
 					break;
 			}
-			// IMPORTANT (ES) : glVertexAttribPointer/IPointer classiques exigent un
-			// buffer DEJA lie sur GL_ARRAY_BUFFER au moment de l'appel — hors, ici,
-			// à la création du pipeline, AUCUN vertex buffer n'est encore lié (il ne
-			// l'est que plus tard, par tirage, via glBindVertexBuffer). Les appeler
-			// ici capturait `offset` comme un POINTEUR CPU brut invalide dans le VAO
-			// -> GL_INVALID_OPERATION (0x502) puis crash au premier draw. On utilise
-			// donc le modele "vertex attrib binding" (ES 3.1+, disponible : nos
-			// contextes ES sont créés en 3.2) : Format = géométrie de l'attribut
-			// SEULE (sans buffer), Binding = association attribut<->binding index,
-			// et c'est glBindVertexBuffer (déjà correct, cf. NkOpenglCommandBuffer)
-			// qui fournit le buffer réel à chaque tirage. Exactement le pendant non-DSA
-			// du chemin desktop (glVertexArrayAttribFormat/Binding) juste en-dessous.
+				// IMPORTANT (ES) : glVertexAttribPointer/IPointer classiques exigent un
+				// buffer DEJA lie sur GL_ARRAY_BUFFER au moment de l'appel — hors, ici,
+				// à la création du pipeline, AUCUN vertex buffer n'est encore lié (il ne
+				// l'est que plus tard, par tirage, via glBindVertexBuffer). Les appeler
+				// ici capturait `offset` comme un POINTEUR CPU brut invalide dans le VAO
+				// -> GL_INVALID_OPERATION (0x502) puis crash au premier draw. On utilise
+				// donc le modele "vertex attrib binding" (ES 3.1+, disponible : nos
+				// contextes ES sont créés en 3.2) : Format = géométrie de l'attribut
+				// SEULE (sans buffer), Binding = association attribut<->binding index,
+				// et c'est glBindVertexBuffer (déjà correct, cf. NkOpenglCommandBuffer)
+				// qui fournit le buffer réel à chaque tirage. Exactement le pendant non-DSA
+				// du chemin desktop (glVertexArrayAttribFormat/Binding) juste en-dessous.
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 			// WebGL2 = ES 3.0 : le modele "vertex attrib binding" (glVertexAttribFormat/
 			// Binding/BindingDivisor, ES 3.1+) N'EXISTE PAS — les pointeurs glad sont
@@ -3644,7 +3661,7 @@ namespace nkentseu {
 			NK_GL_ERR("Framebuffer incomplete: 0x%X (ctx WebGL courant=%d)\n", (unsigned)status,
 					  (int)emscripten_webgl_get_current_context());
 #else
-			NK_GL_ERR("Framebuffer incomplete: 0x%X\n", (unsigned)status);
+				NK_GL_ERR("Framebuffer incomplete: 0x%X\n", (unsigned)status);
 #endif
 		}
 
@@ -3714,7 +3731,7 @@ namespace nkentseu {
 			GLDescSet *set = mDescSets.Find(w.set.id);
 			if (!set)
 				continue;
-			if (w.binding >= GLDescSet::kMaxBindings) // (trr19) garde : jamais hors du tableau
+			if (w.binding >= GLDescSet::kMaxBindings) // garde : jamais hors du tableau
 				continue;
 			auto &b = set->bindings[w.binding];
 			b.type = w.type;
@@ -3751,7 +3768,7 @@ namespace nkentseu {
 		const NkDescriptorSetLayoutDesc &layout = layoutObj->desc;
 		for (uint32 i = 0; i < layout.bindings.Size(); i++) {
 			auto &lb = layout.bindings[i];
-			if (lb.binding >= GLDescSet::kMaxBindings) // (trr19) garde : jamais hors du tableau
+			if (lb.binding >= GLDescSet::kMaxBindings) // garde : jamais hors du tableau
 				continue;
 			auto &b = ds.bindings[lb.binding];
 			switch (b.type) {
@@ -3810,7 +3827,7 @@ namespace nkentseu {
 						glActiveTexture(GL_TEXTURE0 + lb.binding);
 						glBindTexture(b.textureTarget ? b.textureTarget : GL_TEXTURE_2D, b.textureId);
 #else
-						glBindTextureUnit(lb.binding, b.textureId);
+							glBindTextureUnit(lb.binding, b.textureId);
 #endif
 					}
 					if (b.samplerId) {
@@ -3852,7 +3869,7 @@ namespace nkentseu {
 						if (sst.compareEnable)
 							glTexParameteri(tgt, GL_TEXTURE_COMPARE_FUNC, sst.compareFunc);
 #else
-						glBindSampler(lb.binding, b.samplerId);
+							glBindSampler(lb.binding, b.samplerId);
 #endif
 					}
 					break;
@@ -3918,96 +3935,97 @@ namespace nkentseu {
 			glXSwapBuffers(reinterpret_cast<Display *>(mGlxDisplay), static_cast<::Window>(mGlxWindow));
 		}
 #elif defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_HARMONYOS)
-		if (mEglDisplay && mEglSurface) {
-			// On controle le retour d'eglSwapBuffers : un swap sur une surface EGL
-			// liee a un ANativeWindow recree par l'OS echoue sinon en SILENCE
-			// (EGL_BAD_SURFACE / EGL_BAD_NATIVE_WINDOW) et l'ecran reste noir sans
-			// qu'aucune erreur GL ne soit levee.
-			EGLDisplay dpy = reinterpret_cast<EGLDisplay>(mEglDisplay);
-			EGLSurface surf = reinterpret_cast<EGLSurface>(mEglSurface);
-			// (25/12/2026) L'ALPHA DU TAMPON ARRIERE REMIS A 1 AVANT LE SWAP : UNE ASSURANCE, PAS UNE CAUSE PROUVEE.
-			// La configuration EGL demande 8 bits d'alpha (une couche RGBA : HarmonyOS n'affiche rien sans, voir
-			// NKCanvas, NkOpenGLContext::InitEGL). HYPOTHESE : si le compositeur melange la fenetre selon cet alpha et
-			// que les passes 3D y laissent moins que 1, la fenetre devient transparente et la page reste NOIRE (Rodolf,
-			// son telephone, 25/12 : « s'installe bien mais la page est noire »). MESURE sur l'emulateur (25/12) : alpha
-			// deja 255 au centre avant le geste ; l'hypothese n'y est donc pas reproduite. On ecrit quand meme alpha = 1 sur
-			// tout le tampon arriere, couleurs intactes (masque d'ecriture), puis l'etat GL est rendu tel quel. Les 8
-			// premieres images disent au journal l'alpha lu au centre, avant et apres.
-			// Contre-epreuve sur l'appareil : `setprop debug.nkrhi.mutation alphalibre` saute ce geste.
-			{
-				bool sauter = false;
+			if (mEglDisplay && mEglSurface) {
+				// On controle le retour d'eglSwapBuffers : un swap sur une surface EGL
+				// liee a un ANativeWindow recree par l'OS echoue sinon en SILENCE
+				// (EGL_BAD_SURFACE / EGL_BAD_NATIVE_WINDOW) et l'ecran reste noir sans
+				// qu'aucune erreur GL ne soit levee.
+				EGLDisplay dpy = reinterpret_cast<EGLDisplay>(mEglDisplay);
+				EGLSurface surf = reinterpret_cast<EGLSurface>(mEglSurface);
+				// (25/12/2026) L'ALPHA DU TAMPON ARRIERE REMIS A 1 AVANT LE SWAP : UNE ASSURANCE, PAS UNE CAUSE
+				// PROUVEE. La configuration EGL demande 8 bits d'alpha (une couche RGBA : HarmonyOS n'affiche rien
+				// sans, voir NKCanvas, NkOpenGLContext::InitEGL). HYPOTHESE : si le compositeur melange la fenetre
+				// selon cet alpha et que les passes 3D y laissent moins que 1, la fenetre devient transparente et la
+				// page reste NOIRE (Rodolf, son telephone, 25/12 : « s'installe bien mais la page est noire »). MESURE
+				// sur l'emulateur (25/12) : alpha deja 255 au centre avant le geste ; l'hypothese n'y est donc pas
+				// reproduite. On ecrit quand meme alpha = 1 sur tout le tampon arriere, couleurs intactes (masque
+				// d'ecriture), puis l'etat GL est rendu tel quel. Les 8 premieres images disent au journal l'alpha lu
+				// au centre, avant et apres. Contre-epreuve sur l'appareil : `setprop debug.nkrhi.mutation alphalibre`
+				// saute ce geste.
+				{
+					bool sauter = false;
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-				char mutation[PROP_VALUE_MAX] = {0};
-				sauter = __system_property_get("debug.nkrhi.mutation", mutation) > 0 &&
-						 ::strcmp(mutation, "alphalibre") == 0;
+					char mutation[PROP_VALUE_MAX] = {0};
+					sauter = __system_property_get("debug.nkrhi.mutation", mutation) > 0 &&
+							 ::strcmp(mutation, "alphalibre") == 0;
 #endif
-				GLint fbDessin = 0, fbLecture = 0;
-				glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &fbDessin);
-				glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &fbLecture);
-				glBindFramebuffer(GL_FRAMEBUFFER, 0);
-				static int sAlphaLog = 0;
-				const bool journal = sAlphaLog < 8;
-				EGLint lw = 0, lh = 0;
-				GLubyte before[4] = {0, 0, 0, 0};
-				if (journal) {
-					eglQuerySurface(dpy, surf, EGL_WIDTH, &lw);
-					eglQuerySurface(dpy, surf, EGL_HEIGHT, &lh);
-					glReadPixels(lw / 2, lh / 2, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, before);
+					GLint fbDessin = 0, fbLecture = 0;
+					glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &fbDessin);
+					glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &fbLecture);
+					glBindFramebuffer(GL_FRAMEBUFFER, 0);
+					static int sAlphaLog = 0;
+					const bool journal = sAlphaLog < 8;
+					EGLint lw = 0, lh = 0;
+					GLubyte before[4] = {0, 0, 0, 0};
+					if (journal) {
+						eglQuerySurface(dpy, surf, EGL_WIDTH, &lw);
+						eglQuerySurface(dpy, surf, EGL_HEIGHT, &lh);
+						glReadPixels(lw / 2, lh / 2, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, before);
+					}
+					if (!sauter) {
+						GLboolean mask[4] = {GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE};
+						GLfloat fond[4] = {0.f, 0.f, 0.f, 0.f};
+						glGetBooleanv(GL_COLOR_WRITEMASK, mask);
+						glGetFloatv(GL_COLOR_CLEAR_VALUE, fond);
+						const GLboolean ciseaux = glIsEnabled(GL_SCISSOR_TEST);
+						if (ciseaux)
+							glDisable(GL_SCISSOR_TEST);
+						glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
+						glClearColor(0.f, 0.f, 0.f, 1.f);
+						glClear(GL_COLOR_BUFFER_BIT);
+						glColorMask(mask[0], mask[1], mask[2], mask[3]);
+						glClearColor(fond[0], fond[1], fond[2], fond[3]);
+						if (ciseaux)
+							glEnable(GL_SCISSOR_TEST);
+					}
+					if (journal) {
+						GLubyte after[4] = {0, 0, 0, 0};
+						glReadPixels(lw / 2, lh / 2, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, after);
+						++sAlphaLog;
+						logger.Infof("[NkRHI_GL][ES] alpha du tampon arriere au centre (%dx%d) : avant=%u apres=%u "
+									 "(rvb %u,%u,%u)%s\n",
+									 (int)lw, (int)lh, (unsigned)before[3], (unsigned)after[3], (unsigned)after[0],
+									 (unsigned)after[1], (unsigned)after[2], sauter ? " [mutation alphalibre]" : "");
+					}
+					glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(fbDessin));
+					glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(fbLecture));
 				}
-				if (!sauter) {
-					GLboolean mask[4] = {GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE};
-					GLfloat fond[4] = {0.f, 0.f, 0.f, 0.f};
-					glGetBooleanv(GL_COLOR_WRITEMASK, mask);
-					glGetFloatv(GL_COLOR_CLEAR_VALUE, fond);
-					const GLboolean ciseaux = glIsEnabled(GL_SCISSOR_TEST);
-					if (ciseaux)
-						glDisable(GL_SCISSOR_TEST);
-					glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
-					glClearColor(0.f, 0.f, 0.f, 1.f);
-					glClear(GL_COLOR_BUFFER_BIT);
-					glColorMask(mask[0], mask[1], mask[2], mask[3]);
-					glClearColor(fond[0], fond[1], fond[2], fond[3]);
-					if (ciseaux)
-						glEnable(GL_SCISSOR_TEST);
+				EGLBoolean swapOk = eglSwapBuffers(dpy, surf);
+				static int sSwapLog = 0;
+				if (!swapOk || sSwapLog < 8) {
+					sSwapLog++;
+					EGLint sw = -1, sh = -1;
+					eglQuerySurface(dpy, surf, EGL_WIDTH, &sw);
+					eglQuerySurface(dpy, surf, EGL_HEIGHT, &sh);
+					logger.Infof("[NkRHI_GL][ES] eglSwapBuffers ok=%d eglErr=0x%X surf=%p natWin=%p surfSize=%dx%d "
+								 "curCtx=%p curSurf=%p\n",
+								 (int)swapOk, (unsigned)eglGetError(), mEglSurface, mEglNativeWindow, (int)sw, (int)sh,
+								 (void *)eglGetCurrentContext(), (void *)eglGetCurrentSurface(EGL_DRAW));
 				}
-				if (journal) {
-					GLubyte after[4] = {0, 0, 0, 0};
-					glReadPixels(lw / 2, lh / 2, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, after);
-					++sAlphaLog;
-					logger.Infof("[NkRHI_GL][ES] alpha du tampon arriere au centre (%dx%d) : avant=%u apres=%u "
-								 "(rvb %u,%u,%u)%s\n",
-								 (int)lw, (int)lh, (unsigned)before[3], (unsigned)after[3], (unsigned)after[0],
-								 (unsigned)after[1], (unsigned)after[2], sauter ? " [mutation alphalibre]" : "");
-				}
-				glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(fbDessin));
-				glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(fbLecture));
 			}
-			EGLBoolean swapOk = eglSwapBuffers(dpy, surf);
-			static int sSwapLog = 0;
-			if (!swapOk || sSwapLog < 8) {
-				sSwapLog++;
-				EGLint sw = -1, sh = -1;
-				eglQuerySurface(dpy, surf, EGL_WIDTH, &sw);
-				eglQuerySurface(dpy, surf, EGL_HEIGHT, &sh);
-				logger.Infof("[NkRHI_GL][ES] eglSwapBuffers ok=%d eglErr=0x%X surf=%p natWin=%p surfSize=%dx%d "
-							 "curCtx=%p curSurf=%p\n",
-							 (int)swapOk, (unsigned)eglGetError(), mEglSurface, mEglNativeWindow, (int)sw, (int)sh,
-							 (void *)eglGetCurrentContext(), (void *)eglGetCurrentSurface(EGL_DRAW));
-			}
-		}
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-		NkGLApplePresenter(mNsglContexte);
+			NkGLApplePresenter(mNsglContexte);
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-		// Pas de swap explicite sur le Web : le navigateur compose le canvas a la
-		// fin du callback requestAnimationFrame. Un glFlush suffit pour pousser
-		// les commandes avant le retour au navigateur.
-		if (mWebGLContext) {
-			glFlush();
-		}
+			// Pas de swap explicite sur le Web : le navigateur compose le canvas a la
+			// fin du callback requestAnimationFrame. Un glFlush suffit pour pousser
+			// les commandes avant le retour au navigateur.
+			if (mWebGLContext) {
+				glFlush();
+			}
 #endif
-		// (02/12/2026, trr24, demande de noyaux-vitesse) LA PERTE DU CONTEXTE, lue apres la presentation : un contexte
-		// reinitialise par le pilote (GL_GUILTY / INNOCENT / UNKNOWN_CONTEXT_RESET) devient l'erreur nommee de NkIDevice
-		// (GetDeviceError, « peripherique perdu »), la premiere, journalisee une fois. LIMITE : sans contexte
+		// (02/12/2026, demande de noyaux-vitesse) LA PERTE DU CONTEXTE, lue apres la presentation : un contexte
+		// reinitialise par le pilote (GL_GUILTY / INNOCENT / UNKNOWN_CONTEXT_RESET) devient l'erreur nommee de
+		// NkIDevice (GetDeviceError, « peripherique perdu »), la premiere, journalisee une fois. LIMITE : sans contexte
 		// robuste (strategie LOSE_CONTEXT_ON_RESET), le pilote peut ne jamais la signaler (GL_NO_ERROR) ; l'appel reste
 		// sans danger. Contre-epreuve : NK_RHI_SOUMISSION_MUTATION ; banc : NK_RHI_GL_PERTE_SIMULEE (voir
 		// NkOrphanBindings.h).

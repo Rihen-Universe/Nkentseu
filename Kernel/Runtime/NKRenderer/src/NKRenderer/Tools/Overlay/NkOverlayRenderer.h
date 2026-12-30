@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKOVERLAYRENDERER_H__
+#define __NKENTSEU_NKRENDERER_NKOVERLAYRENDERER_H__
 /**
  * @file NkOverlayRenderer.h
  * @brief La couche dessinée par-dessus l'image (statistiques, aperçu de textures), sur NkRender2D et
@@ -50,3 +55,5 @@ namespace nkentseu {
 		};
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKOVERLAYRENDERER_H__

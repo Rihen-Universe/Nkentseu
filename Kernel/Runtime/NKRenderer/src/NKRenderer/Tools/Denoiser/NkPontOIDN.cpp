@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Denoiser/NkPontOIDN.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -52,9 +54,10 @@ namespace nkentseu {
 				typedef void *OidnDevice;
 				typedef void *OidnBuffer;
 				typedef void *OidnFilter;
-				constexpr int32 kDefaultType = 0, kTypeCpu = 1, kTypeSycl = 2, kTypeCuda = 3, kTypeHip = 4, kTypeMetal = 5;
+				constexpr int32 kDefaultType = 0, kTypeCpu = 1, kTypeSycl = 2, kTypeCuda = 3, kTypeHip = 4,
+								kTypeMetal = 5;
 				constexpr int32 kFormatFloat3 = 3; // OIDN_FORMAT_FLOAT3
-				constexpr int32 kNoError = 0; // OIDN_ERROR_NONE
+				constexpr int32 kNoError = 0;	   // OIDN_ERROR_NONE
 
 				typedef OidnDevice (*FnNewDevice)(int32 type);
 				typedef void (*FnDevice)(OidnDevice d);
@@ -65,8 +68,9 @@ namespace nkentseu {
 				typedef void (*FnReadBuffer)(OidnBuffer b, usize offset, usize bytes, void *dst);
 				typedef void (*FnReleaseBuffer)(OidnBuffer b);
 				typedef OidnFilter (*FnNewFilter)(OidnDevice d, const char *type);
-				typedef void (*FnSetFilterImage)(OidnFilter f, const char *name, OidnBuffer b, int32 format, usize width, usize height,
-												 usize offset, usize pasPixel, usize lineStep);
+				typedef void (*FnSetFilterImage)(OidnFilter f, const char *name, OidnBuffer b, int32 format,
+												 usize width, usize height, usize offset, usize pasPixel,
+												 usize lineStep);
 				typedef void (*FnSetFilterBool)(OidnFilter f, const char *name, bool v);
 				typedef void (*FnSetFilterInt)(OidnFilter f, const char *name, int32 v);
 				typedef void (*FnSetFilterFloat)(OidnFilter f, const char *name, float32 v);
@@ -132,19 +136,24 @@ namespace nkentseu {
 				}
 
 				const char *TypeName(int32 t) {
-					return t == kTypeCpu ? "cpu" : t == kTypeCuda ? "cuda" : t == kTypeSycl ? "sycl" : t == kTypeHip ? "hip"
-												   : t == kTypeMetal ? "metal"
-																	 : "auto";
+					return t == kTypeCpu	 ? "cpu"
+						   : t == kTypeCuda	 ? "cuda"
+						   : t == kTypeSycl	 ? "sycl"
+						   : t == kTypeHip	 ? "hip"
+						   : t == kTypeMetal ? "metal"
+											 : "auto";
 				}
 
 				int32 WantedType() {
 					const char *p = env::GetEnvVar("NK_OIDN_PERIPH");
 					if (!p || !p[0])
 						return kTypeCpu;
-					return Equal(p, "cuda") ? kTypeCuda : Equal(p, "sycl") ? kTypeSycl : Equal(p, "hip") ? kTypeHip
-													   : Equal(p, "metal") ? kTypeMetal
-													   : Equal(p, "auto")  ? kDefaultType
-																		  : kTypeCpu;
+					return Equal(p, "cuda")	   ? kTypeCuda
+						   : Equal(p, "sycl")  ? kTypeSycl
+						   : Equal(p, "hip")   ? kTypeHip
+						   : Equal(p, "metal") ? kTypeMetal
+						   : Equal(p, "auto")  ? kDefaultType
+											   : kTypeCpu;
 				}
 
 				template <typename T> bool Symbol(State &e, const char *name, T &f) {
@@ -186,19 +195,26 @@ namespace nkentseu {
 							Copy(e.path, sizeof(e.path), cand[i]);
 					}
 					if (!e.module) {
-						NkSnprintf(e.reason, sizeof(e.reason), "OIDN absent : OpenImageDenoise.dll introuvable (NK_OIDN_DOSSIER=%s ; %s\\oidn ; %s)",
-								   folder ? folder : "-", exe, exe);
+						NkSnprintf(
+							e.reason, sizeof(e.reason),
+							"OIDN absent : OpenImageDenoise.dll introuvable (NK_OIDN_DOSSIER=%s ; %s\\oidn ; %s)",
+							folder ? folder : "-", exe, exe);
 						return false;
 					}
-					const bool ok = Symbol(e, "oidnNewDevice", e.newDevice) && Symbol(e, "oidnCommitDevice", e.commitDevice) &&
-									Symbol(e, "oidnReleaseDevice", e.releaseDevice) && Symbol(e, "oidnGetDeviceError", e.getDeviceError) &&
-									Symbol(e, "oidnGetDeviceInt", e.getDeviceInt) && Symbol(e, "oidnNewBuffer", e.newBuffer) &&
-									Symbol(e, "oidnWriteBuffer", e.writeBuffer) && Symbol(e, "oidnReadBuffer", e.readBuffer) &&
-									Symbol(e, "oidnReleaseBuffer", e.releaseBuffer) && Symbol(e, "oidnNewFilter", e.newFilter) &&
-									Symbol(e, "oidnSetFilterImage", e.setFilterImage) && Symbol(e, "oidnSetFilterBool", e.setFilterBool) &&
-									Symbol(e, "oidnSetFilterInt", e.setFilterInt) && Symbol(e, "oidnSetFilterFloat", e.setFilterFloat) &&
-									Symbol(e, "oidnCommitFilter", e.commitFilter) && Symbol(e, "oidnExecuteFilter", e.executeFilter) &&
-									Symbol(e, "oidnReleaseFilter", e.releaseFilter);
+					const bool ok =
+						Symbol(e, "oidnNewDevice", e.newDevice) && Symbol(e, "oidnCommitDevice", e.commitDevice) &&
+						Symbol(e, "oidnReleaseDevice", e.releaseDevice) &&
+						Symbol(e, "oidnGetDeviceError", e.getDeviceError) &&
+						Symbol(e, "oidnGetDeviceInt", e.getDeviceInt) && Symbol(e, "oidnNewBuffer", e.newBuffer) &&
+						Symbol(e, "oidnWriteBuffer", e.writeBuffer) && Symbol(e, "oidnReadBuffer", e.readBuffer) &&
+						Symbol(e, "oidnReleaseBuffer", e.releaseBuffer) && Symbol(e, "oidnNewFilter", e.newFilter) &&
+						Symbol(e, "oidnSetFilterImage", e.setFilterImage) &&
+						Symbol(e, "oidnSetFilterBool", e.setFilterBool) &&
+						Symbol(e, "oidnSetFilterInt", e.setFilterInt) &&
+						Symbol(e, "oidnSetFilterFloat", e.setFilterFloat) &&
+						Symbol(e, "oidnCommitFilter", e.commitFilter) &&
+						Symbol(e, "oidnExecuteFilter", e.executeFilter) &&
+						Symbol(e, "oidnReleaseFilter", e.releaseFilter);
 					// la bibliotheque n'est jamais dechargee (ses fils TBB vivent jusqu'a la fin du processus)
 					e.charge = ok;
 					return ok;
@@ -210,7 +226,8 @@ namespace nkentseu {
 					const int32 c = e.getDeviceError(d, &msg);
 					if (c == kNoError)
 						return false;
-					NkSnprintf(b->reason, sizeof(b->reason), "OIDN %s : erreur %d (%s)", etape, (int)c, msg ? msg : "-");
+					NkSnprintf(b->reason, sizeof(b->reason), "OIDN %s : erreur %d (%s)", etape, (int)c,
+							   msg ? msg : "-");
 					return true;
 				}
 
@@ -259,13 +276,15 @@ namespace nkentseu {
 					if (d) {
 						e.commitDevice(d);
 						if (e.getDeviceError(d, &msg) != kNoError) {
-							NkSnprintf(e.remarque, sizeof(e.remarque), "peripherique %s refuse (%s)", TypeName(wanted), msg ? msg : "-");
+							NkSnprintf(e.remarque, sizeof(e.remarque), "peripherique %s refuse (%s)", TypeName(wanted),
+									   msg ? msg : "-");
 							e.releaseDevice(d);
 							d = nullptr;
 						}
 					} else {
 						(void)e.getDeviceError(nullptr, &msg);
-						NkSnprintf(e.remarque, sizeof(e.remarque), "peripherique %s non cree (%s)", TypeName(wanted), msg ? msg : "-");
+						NkSnprintf(e.remarque, sizeof(e.remarque), "peripherique %s non cree (%s)", TypeName(wanted),
+								   msg ? msg : "-");
 					}
 					// une carte refusee retombe sur le processeur, en le disant (bilan.raison)
 					if (!d && wanted != kTypeCpu) {
@@ -304,7 +323,8 @@ namespace nkentseu {
 						e.bNrm = e.newBuffer(e.dev, bytes);
 					if (Error(e, e.dev, "tampons", b) || !e.bCoul || !e.bSort || (alb && !e.bAlb) || (nrm && !e.bNrm)) {
 						if (!b->reason[0])
-							NkSnprintf(b->reason, sizeof(b->reason), "OIDN tampons : allocation refusee (%llu octets)", (unsigned long long)bytes);
+							NkSnprintf(b->reason, sizeof(b->reason), "OIDN tampons : allocation refusee (%llu octets)",
+									   (unsigned long long)bytes);
 						ReleaseBuffers(e);
 						return false;
 					}
@@ -326,8 +346,9 @@ namespace nkentseu {
 
 				bool Filters(State &e, const NkDenoiseImage &img, bool alb, bool nrm, NkDenoiseSummary *b) {
 					const float32 ech = img.scale > 0.f ? img.scale : 0.f;
-					if (e.fil && e.L == img.width && e.H == img.height && e.cAlb == alb && e.cNrm == nrm && e.cPre == img.prefiltrerAux &&
-						e.cPropres == img.auxPropres && e.cHdr == img.hdr && e.cQual == img.qualite && e.cEch == ech)
+					if (e.fil && e.L == img.width && e.H == img.height && e.cAlb == alb && e.cNrm == nrm &&
+						e.cPre == img.prefiltrerAux && e.cPropres == img.auxPropres && e.cHdr == img.hdr &&
+						e.cQual == img.qualite && e.cEch == ech)
 						return true;
 					ReleaseFilters(e);
 					const usize L = (usize)img.width, H = (usize)img.height;
@@ -340,8 +361,8 @@ namespace nkentseu {
 					e.setFilterImage(e.fil, "color", e.bCoul, kFormatFloat3, L, H, 0, 0, 0);
 					if (alb)
 						e.setFilterImage(e.fil, "albedo", e.bAlb, kFormatFloat3, L, H, 0, 0, 0);
-					// NK_OIDN_MUTATION=1 : la CONTRE-EPREUVE du banc de parite (la normale liee au tampon de l'albedo : une
-					// erreur de branchement que la parite avec l'outil d'Intel doit voir)
+					// NK_OIDN_MUTATION=1 : la CONTRE-EPREUVE du banc de parite (la normale liee au tampon de l'albedo :
+					// une erreur de branchement que la parite avec l'outil d'Intel doit voir)
 					const char *mu = env::GetEnvVar("NK_OIDN_MUTATION");
 					const bool mutation = mu && mu[0] == '1' && alb;
 					if (nrm)
@@ -358,7 +379,8 @@ namespace nkentseu {
 						e.filAlb = AuxFilter(e, "albedo", e.bAlb, L, H, img.qualite);
 					if (nrm && img.prefiltrerAux)
 						e.filNrm = AuxFilter(e, "normal", e.bNrm, L, H, img.qualite);
-					if (Error(e, e.dev, "filtres", b) || (alb && img.prefiltrerAux && !e.filAlb) || (nrm && img.prefiltrerAux && !e.filNrm)) {
+					if (Error(e, e.dev, "filtres", b) || (alb && img.prefiltrerAux && !e.filAlb) ||
+						(nrm && img.prefiltrerAux && !e.filNrm)) {
 						if (!b->reason[0])
 							NkSnprintf(b->reason, sizeof(b->reason), "OIDN : filtre des auxiliaires non cree");
 						ReleaseFilters(e);
@@ -450,7 +472,8 @@ namespace nkentseu {
 #else // plateformes sans le pont
 
 			namespace {
-				const char *const kNonBranche = "OIDN : pont pas encore branche sur cette plateforme (Windows d'abord, 24/11/2026)";
+				const char *const kNonBranche =
+					"OIDN : pont pas encore branche sur cette plateforme (Windows d'abord, 24/11/2026)";
 			}
 
 			bool Charger(const char **reason) {
@@ -472,6 +495,6 @@ namespace nkentseu {
 
 #endif
 
-		} // namespace pontoidn
+		} // namespace oidnbridge
 	} // namespace renderer
 } // namespace nkentseu

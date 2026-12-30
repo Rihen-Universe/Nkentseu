@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKBRUSHDESC_H__
+#define __NKENTSEU_NKRENDERER_NKBRUSHDESC_H__
 /**
  * @file NkBrushDesc.h
  * @brief Le descripteur d'une brosse de sculpture : une donnée, pas un cas d'énumération.
@@ -7,7 +13,7 @@
  */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkBrushDesc.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @Brief   Le DESCRIPTEUR d'une brosse de sculpture : une DONNEE, pas un cas
 //          d'enumeration.
 //
@@ -93,7 +99,7 @@ namespace nkentseu {
 			/// ⚠️ Elle entre dans cette table parce que `NkSculptApplyStroke` la
 			///    TRAITE, pas parce qu'on la prevoit -- la regle ecrite au-dessus.
 			NK_SculptOp_Mask = 2,
-			NK_SculptOp_Count		 ///< ⚠️ Compte ce qui AGIT, pas ce qu'on projette.
+			NK_SculptOp_Count ///< ⚠️ Compte ce qui AGIT, pas ce qu'on projette.
 		};
 
 		// Profil d'attenuation du centre (t=0) vers le bord (t=1) de la brosse.
@@ -147,14 +153,14 @@ namespace nkentseu {
 				NkSculptOp op = NkSculptOp::NK_SculptOp_Normal;
 				NkSculptFalloffKind falloff = NkSculptFalloffKind::NK_SculptFalloffKind_Smooth;
 
-				float32 radius = 0.25f;	  ///< Rayon en UNITES MONDE (pas en pixels).
-				float32 strength = 0.5f;  ///< Intensite [0..1].
-				float32 hardness = 0.5f;  ///< Durete du profil [0..1].
+				float32 radius = 0.25f;	 ///< Rayon en UNITES MONDE (pas en pixels).
+				float32 strength = 0.5f; ///< Intensite [0..1].
+				float32 hardness = 0.5f; ///< Durete du profil [0..1].
 				// ⚠️ LE CHAMP QUI PORTE LA DEMANDE DE RODOLF. `sens = -1` transforme
 				//    Dessiner en Creuser SANS UNE LIGNE DE CODE. C'est l'exemple le
 				//    plus court de « une brosse est une donnee ».
-				float32 dir = 1.f;		  ///< +1 sort de la surface, -1 y entre.
-				float32 spacing = 0.25f;  ///< Espacement des tampons (x rayon).
+				float32 dir = 1.f;		 ///< +1 sort de la surface, -1 y entre.
+				float32 spacing = 0.25f; ///< Espacement des tampons (x rayon).
 
 				// Bornes de l'interface. Elles vivent dans la DONNEE parce qu'une
 				// brosse de detail et une brosse de blocage n'ont pas la meme
@@ -180,9 +186,9 @@ namespace nkentseu {
 		 */
 		enum class NkBrushParse : uint8 {
 			NK_BrushParse_OK = 0,
-			NK_BrushParse_Err_Magic,		 ///< Premiere ligne utile != « nkbrush <version> ».
-			NK_BrushParse_Err_Version,	 ///< Version du format inconnue.
-			NK_BrushParse_Err_No_Name,	 ///< Pas de `nom` : la brosse n'a pas d'identite.
+			NK_BrushParse_Err_Magic,	  ///< Premiere ligne utile != « nkbrush <version> ».
+			NK_BrushParse_Err_Version,	  ///< Version du format inconnue.
+			NK_BrushParse_Err_No_Name,	  ///< Pas de `nom` : la brosse n'a pas d'identite.
 			NK_BrushParse_Err_Unknown_Op, ///< `operation` nomme une primitive qui n'existe pas.
 			NK_BrushParse_Err_Unknown_Falloff,
 			NK_BrushParse_Err_Bad_Number, ///< Un champ numerique est illisible.
@@ -231,3 +237,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKBRUSHDESC_H__

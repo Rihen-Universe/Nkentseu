@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKUI_NKUIDOCK_H__
+#define __NKENTSEU_NKUI_NKUIDOCK_H__
 
 /*
  * NKUI_MAINTENANCE_GUIDE
@@ -23,14 +28,27 @@ namespace nkentseu {
 		 * @brief La nature d'un nœud d'arrimage : racine, feuille (porte des fenêtres en onglets), ou partage
 		 *        horizontal ou vertical en deux enfants.
 		 */
-		enum class NkUIDockNodeType : uint8 { NK_UIDockNodeType_Root = 0, NK_UIDockNodeType_Leaf, NK_UIDockNodeType_Split_H, NK_UIDockNodeType_Split_V };
+		enum class NkUIDockNodeType : uint8 {
+			NK_UIDockNodeType_Root = 0,
+			NK_UIDockNodeType_Leaf,
+			NK_UIDockNodeType_Split_H,
+			NK_UIDockNodeType_Split_V
+		};
 
 		/**
 		 * @enum NkUIDockDrop
 		 * @brief Où déposer une fenêtre glissée sur un nœud : nulle part, sur un bord (gauche, droite, haut, bas), au
 		 *        centre ou en onglet.
 		 */
-		enum class NkUIDockDrop : uint8 { NK_UIDockDrop_None = 0, NK_UIDockDrop_Left, NK_UIDockDrop_Right, NK_UIDockDrop_Top, NK_UIDockDrop_Bottom, NK_UIDockDrop_Center, NK_UIDockDrop_Tab };
+		enum class NkUIDockDrop : uint8 {
+			NK_UIDockDrop_None = 0,
+			NK_UIDockDrop_Left,
+			NK_UIDockDrop_Right,
+			NK_UIDockDrop_Top,
+			NK_UIDockDrop_Bottom,
+			NK_UIDockDrop_Center,
+			NK_UIDockDrop_Tab
+		};
 
 		/**
 		 * @struct NkUIDockNode
@@ -144,14 +162,15 @@ namespace nkentseu {
 				 * @fn DockWindow
 				 * @brief Arrime une fenêtre à un nœud, en onglet au centre ou sur un bord qui partage le nœud.
 				 *
-				 * Si les onglets sont interdits (NK_UIWindowFlags_No_Tabs), un dépôt au centre ou en onglet devient un dépôt en
-				 * bas ; une fenêtre qui porte NK_UIWindowFlags_No_Dock est refusée.
+				 * Si les onglets sont interdits (NK_UIWindowFlags_No_Tabs), un dépôt au centre ou en onglet devient un
+				 * dépôt en bas ; une fenêtre qui porte NK_UIWindowFlags_No_Dock est refusée.
 				 * @param wm Les fenêtres (la fenêtre doit y exister).
 				 * @param windowId Identifiant de la fenêtre.
 				 * @param nodeIdx Indice du nœud cible.
 				 * @param drop Où la déposer ; un bord partage le nœud en deux.
 				 * @return Vrai si la fenêtre est arrimée ; faux si la fenêtre ou le nœud n'existe pas, si la fenêtre
-				 *         porte NK_UIWindowFlags_No_Dock, si le nœud a déjà MAX_WINDOWS onglets ou s'il ne reste aucun nœud libre.
+				 *         porte NK_UIWindowFlags_No_Dock, si le nœud a déjà MAX_WINDOWS onglets ou s'il ne reste aucun
+				 * nœud libre.
 				 */
 				bool DockWindow(NkUIWindowManager &wm, NkUIID windowId, int32 nodeIdx, NkUIDockDrop drop) noexcept;
 				/**
@@ -169,7 +188,8 @@ namespace nkentseu {
 				 * @param wm Les fenêtres (pour lire leurs drapeaux).
 				 * @param nodeIdx Indice du nœud.
 				 * @param draggedWindowId Fenêtre en cours de glisser, ou NKUI_ID_NONE.
-				 * @return Vrai si aucune de ces fenêtres ne porte NK_UIWindowFlags_No_Tabs ; faux aussi pour un indice hors bornes.
+				 * @return Vrai si aucune de ces fenêtres ne porte NK_UIWindowFlags_No_Tabs ; faux aussi pour un indice
+				 * hors bornes.
 				 */
 				bool NodeAllowsTabs(const NkUIWindowManager &wm, int32 nodeIdx,
 									NkUIID draggedWindowId = NKUI_ID_NONE) const noexcept;
@@ -377,3 +397,5 @@ namespace nkentseu {
 
 	} // namespace nkui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKUI_NKUIDOCK_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 
 // =============================================================================
@@ -16,7 +18,9 @@
  * @file NkCocoa.h
  * @brief Point d'entrée macOS Cocoa, côté C++ pur : définit main() et délègue à NkCocoaRunApp.
  * @ingroup NKWindow
- * @note Tout l'Objective-C (NSApplication, délégué, boucle) vit dans NkCocoaMain.mm, compilé par NKWindow : ce header, inclus par le main.cpp de chaque application, ne contient aucun type Foundation (l'ancienne version définissait le délégué ici et donnait un mur d'erreurs en C++).
+ * @note Tout l'Objective-C (NSApplication, délégué, boucle) vit dans NkCocoaMain.mm, compilé par NKWindow : ce header,
+ * inclus par le main.cpp de chaque application, ne contient aucun type Foundation (l'ancienne version définissait le
+ * délégué ici et donnait un mur d'erreurs en C++).
  */
 
 #include "NKWindow/Core/NkEntry.h"

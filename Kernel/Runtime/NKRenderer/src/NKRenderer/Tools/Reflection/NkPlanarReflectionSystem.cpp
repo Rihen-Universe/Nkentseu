@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkPlanarReflectionSystem.cpp  — NKRenderer Tools/Reflection
 // =============================================================================
@@ -129,9 +131,10 @@ namespace nkentseu {
 				const bool needsBack = p.desc.twoSided || p.desc.faceMode == NkPlanarFaceMode::NK_PlanarFaceMode_Both ||
 									   p.desc.faceMode == NkPlanarFaceMode::NK_PlanarFaceMode_Back_Only;
 
-				// (09/12/2026, hall-temps-reel-6) LA CIBLE PBR (NkPlanarReflectionDesc::pbr) : une passe, le plan avec chaque
-				// dessin (planPbr), le RT efface a alpha 0 (rien de reflechi), puis le slot « emissive » de chaque cible
-				// et reflFloorFaceMode = 4 (pbr.frag, NkRefletPlanLire). Le chemin d'avant ci-dessous reste tel quel.
+				// (09/12/2026) LA CIBLE PBR (NkPlanarReflectionDesc::pbr) : une passe, le plan avec
+				// chaque dessin (planPbr), le RT efface a alpha 0 (rien de reflechi), puis le slot « emissive » de
+				// chaque cible et reflFloorFaceMode = 4 (pbr.frag, NkRefletPlanLire). Le chemin d'avant ci-dessous
+				// reste tel quel.
 				if (p.desc.pbr) {
 					const NkMat4f mirror = BuildMirrorMatrix(N, d);
 					const NkMat4f mirrorViewProj = ctx.camera.GetViewProj() * mirror;

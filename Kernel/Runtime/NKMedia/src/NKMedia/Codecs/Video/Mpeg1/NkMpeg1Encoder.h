@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -14,6 +17,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKMPEG1ENCODER_H__
+#define __NKENTSEU_NKMEDIA_NKMPEG1ENCODER_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKMedia/Video/NkBitWriter.h"
@@ -40,8 +46,8 @@ namespace nkentseu {
 				 * @param fpsDen Dénominateur des images par seconde.
 				 * @param qscale Échelle de quantification, ramenée entre 1 et 31 (petit : meilleure qualité).
 				 * @param gop Intervalle entre images I, les autres étant des P ; 1 (ou moins) : que des I.
-				 * @return Faux si une dimension ou fpsNum ou fpsDen n'est pas strictement positif, si la mémoire manque,
-				 *         ou si le fichier ne s'ouvre pas ; vrai sinon.
+				 * @return Faux si une dimension ou fpsNum ou fpsDen n'est pas strictement positif, si la mémoire
+				 * manque, ou si le fichier ne s'ouvre pas ; vrai sinon.
 				 * @note Vérifié au 24/12/2026 : si le fichier ne s'ouvre pas après les allocations, les plans ne sont
 				 *       pas libérés, et un second Open sans Close n'est pas refusé (fuite). Constat non corrigé, relevé
 				 *       dans refonte_defauts_trouves.md.
@@ -74,6 +80,7 @@ namespace nkentseu {
 				bool IsOpen() const {
 					return mOpen;
 				}
+
 				/**
 				 * @fn FrameCount
 				 * @brief Le nombre d'images écrites depuis Open.
@@ -85,8 +92,8 @@ namespace nkentseu {
 
 			private:
 				NkFile mFile;
-				int32 mWidth = 0, mHeight = 0;	 // dimensions réelles
-				int32 mMbW = 0, mMbH = 0;		 // en macroblocs (padding multiple de 16)
+				int32 mWidth = 0, mHeight = 0; // dimensions réelles
+				int32 mMbW = 0, mMbH = 0;	   // en macroblocs (padding multiple de 16)
 				int32 mFpsNum = 25, mFpsDen = 1;
 				int32 mQScale = 8;
 				int32 mGop = 12;
@@ -115,3 +122,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKMPEG1ENCODER_H__

@@ -1,5 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkAsConteneurs : voir NkAsContainers.h (06/12/2026, ukblob-langages-5).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// NkAsConteneurs : voir NkAsContainers.h (06/12/2026).
 //
 // LE TABLEAU. array<T> est un type GABARIT par référence. Ses éléments vivent dans un NkVector<uint8> :
 //   - un primitif (bool, int8..int64, float, double, une énumération) : sa valeur, à sa taille ;
@@ -39,7 +43,8 @@ namespace nkentseu {
 						asIScriptEngine *m = mType->GetEngine();
 						const bool object = (mSubTypeId & asTYPEID_MASK_OBJECT) != 0;
 						mSubType = object ? m->GetTypeInfoById(mSubTypeId) : nullptr;
-						mSize = object ? static_cast<asUINT>(sizeof(void *)) : static_cast<asUINT>(m->GetSizeOfPrimitiveType(mSubTypeId));
+						mSize = object ? static_cast<asUINT>(sizeof(void *))
+									   : static_cast<asUINT>(m->GetSizeOfPrimitiveType(mSubTypeId));
 						if ((mType->GetFlags() & asOBJ_GC) != 0u) {
 							m->NotifyGarbageCollectorOfNewObject(this, mType);
 						}
@@ -67,18 +72,22 @@ namespace nkentseu {
 						mGc = false;
 						++mRef;
 					}
+
 					void Release() noexcept {
 						mGc = false;
 						if (--mRef == 0) {
 							memory::NkGetDefaultAllocator().Delete(this);
 						}
 					}
+
 					int RefCount() const noexcept {
 						return mRef;
 					}
+
 					void SetGc() noexcept {
 						mGc = true;
 					}
+
 					bool ReadGc() const noexcept {
 						return mGc;
 					}
@@ -119,7 +128,8 @@ namespace nkentseu {
 						}
 					}
 
-					/// Copie la valeur rangée à `valeur` (l'adresse d'un `const T &in`) dans l'élément `i` (qui existe).
+					/// Copie la valeur rangée à `valeur` (l'adresse d'un `const T &in`) dans l'élément `i` (qui
+					/// existe).
 					void Set(asUINT i, const void *value) noexcept {
 						asIScriptEngine *m = mType->GetEngine();
 						if (IsHandle()) {
@@ -148,8 +158,8 @@ namespace nkentseu {
 							Raise(kOutOfBounds);
 							return;
 						}
-						// La valeur peut vivre DANS ce tableau (t.insertLast(t[0])) : un primitif ou un handle est copié
-						// avant que le tampon bouge (un objet, lui, ne bouge pas : seul son pointeur se déplace).
+						// La valeur peut vivre DANS ce tableau (t.insertLast(t[0])) : un primitif ou un handle est
+						// copié avant que le tampon bouge (un objet, lui, ne bouge pas : seul son pointeur se déplace).
 						uint8 copy[8] = {};
 						const void *source = value;
 						if (!IsObject() && value != nullptr) {
@@ -193,8 +203,8 @@ namespace nkentseu {
 
 					/// La liste d'initialisation { a, b, c } : le tampon du moteur, un asUINT (le nombre) puis les
 					/// éléments, serrés (comme le module d'extension l'y lit). Handles et objets par référence : les
-					/// pointeurs sont REPRIS et le tampon remis à zéro (le moteur n'a plus rien à rendre) ; objets valeur
-					/// (string) : rangés dans le tampon, copiés par affectation.
+					/// pointeurs sont REPRIS et le tampon remis à zéro (le moteur n'a plus rien à rendre) ; objets
+					/// valeur (string) : rangés dans le tampon, copiés par affectation.
 					void Fill(void *buffer) noexcept {
 						if (buffer == nullptr) {
 							return;
@@ -245,12 +255,15 @@ namespace nkentseu {
 					bool IsHandle() const noexcept {
 						return (mSubTypeId & asTYPEID_OBJHANDLE) != 0;
 					}
+
 					bool IsObject() const noexcept {
 						return (mSubTypeId & asTYPEID_MASK_OBJECT) != 0 && (mSubTypeId & asTYPEID_OBJHANDLE) == 0;
 					}
+
 					uint8 *Slot(asUINT i) noexcept {
 						return mData.Data() + static_cast<usize>(i) * mSize;
 					}
+
 					void Clear(asUINT i) noexcept {
 						if ((mSubTypeId & asTYPEID_MASK_OBJECT) == 0) {
 							return;
@@ -275,6 +288,7 @@ namespace nkentseu {
 			AsArray *SelfT(asIScriptGeneric *g) noexcept {
 				return static_cast<AsArray *>(g->GetObject());
 			}
+
 			asITypeInfo *TemplateType(asIScriptGeneric *g) noexcept {
 				return *static_cast<asITypeInfo **>(g->GetAddressOfArg(0));
 			}
@@ -298,7 +312,8 @@ namespace nkentseu {
 							found = kind == asBEHAVE_CONSTRUCT && f != nullptr && f->GetParamCount() == 0u;
 						}
 						if (!found) {
-							m->WriteMessage("array", 0, 0, asMSGTYPE_ERROR, "array<T> : le type T n'a pas de constructeur sans argument");
+							m->WriteMessage("array", 0, 0, asMSGTYPE_ERROR,
+											"array<T> : le type T n'a pas de constructeur sans argument");
 							return false;
 						}
 					} else if ((flags & asOBJ_REF) != 0u) {
@@ -307,7 +322,8 @@ namespace nkentseu {
 							found = f != nullptr && f->GetParamCount() == 0u;
 						}
 						if (!found) {
-							m->WriteMessage("array", 0, 0, asMSGTYPE_ERROR, "array<T> : le type T n'a pas de fabrique sans argument");
+							m->WriteMessage("array", 0, 0, asMSGTYPE_ERROR,
+											"array<T> : le type T n'a pas de fabrique sans argument");
 							return false;
 						}
 					}
@@ -333,13 +349,16 @@ namespace nkentseu {
 				bool *withoutGc = *static_cast<bool **>(g->GetAddressOfArg(1));
 				*static_cast<bool *>(g->GetAddressOfReturnLocation()) = TemplateAccepted(ti, *withoutGc);
 			}
+
 			void ArrayFactory(asIScriptGeneric *g) {
 				*static_cast<AsArray **>(g->GetAddressOfReturnLocation()) = AsArray::Create(TemplateType(g), 0u);
 			}
+
 			void ArrayFactoryN(asIScriptGeneric *g) {
 				*static_cast<AsArray **>(g->GetAddressOfReturnLocation()) =
 					AsArray::Create(TemplateType(g), static_cast<asUINT>(g->GetArgDWord(1)));
 			}
+
 			void ArrayFactoryNValue(asIScriptGeneric *g) {
 				const asUINT n = static_cast<asUINT>(g->GetArgDWord(1));
 				AsArray *t = AsArray::Create(TemplateType(g), n);
@@ -349,6 +368,7 @@ namespace nkentseu {
 				}
 				*static_cast<AsArray **>(g->GetAddressOfReturnLocation()) = t;
 			}
+
 			void ArrayFactoryList(asIScriptGeneric *g) {
 				AsArray *t = AsArray::Create(TemplateType(g), 0u);
 				if (t != nullptr) {
@@ -356,30 +376,39 @@ namespace nkentseu {
 				}
 				*static_cast<AsArray **>(g->GetAddressOfReturnLocation()) = t;
 			}
+
 			void ArrayAddRef(asIScriptGeneric *g) {
 				SelfT(g)->AddRef();
 			}
+
 			void ArrayRelease(asIScriptGeneric *g) {
 				SelfT(g)->Release();
 			}
+
 			void ArrayRefCount(asIScriptGeneric *g) {
 				g->SetReturnDWord(static_cast<asDWORD>(SelfT(g)->RefCount()));
 			}
+
 			void ArraySetGc(asIScriptGeneric *g) {
 				SelfT(g)->SetGc();
 			}
+
 			void ArrayReadGc(asIScriptGeneric *g) {
 				g->SetReturnByte(SelfT(g)->ReadGc() ? 1u : 0u);
 			}
+
 			void ArrayEnumerate(asIScriptGeneric *g) {
 				SelfT(g)->EnumerateReferences(*static_cast<asIScriptEngine **>(g->GetAddressOfArg(0)));
 			}
+
 			void ArrayReleaseAll(asIScriptGeneric *g) {
 				SelfT(g)->ReleaseAll();
 			}
+
 			void ArrayIndex(asIScriptGeneric *g) {
 				g->SetReturnAddress(SelfT(g)->Element(static_cast<asUINT>(g->GetArgDWord(0))));
 			}
+
 			void ArrayAssign(asIScriptGeneric *g) {
 				AsArray *t = SelfT(g);
 				AsArray *other = static_cast<AsArray *>(g->GetArgObject(0));
@@ -388,22 +417,28 @@ namespace nkentseu {
 				}
 				g->SetReturnAddress(t);
 			}
+
 			void ArrayLength(asIScriptGeneric *g) {
 				g->SetReturnDWord(static_cast<asDWORD>(SelfT(g)->Length()));
 			}
+
 			void ArrayEmpty(asIScriptGeneric *g) {
 				g->SetReturnByte(SelfT(g)->Length() == 0u ? 1u : 0u);
 			}
+
 			void ArrayResize(asIScriptGeneric *g) {
 				SelfT(g)->Resize(static_cast<asUINT>(g->GetArgDWord(0)));
 			}
+
 			void ArrayInsertEnd(asIScriptGeneric *g) {
 				AsArray *t = SelfT(g);
 				t->Insert(t->Length(), g->GetArgAddress(0));
 			}
+
 			void ArrayInsertA(asIScriptGeneric *g) {
 				SelfT(g)->Insert(static_cast<asUINT>(g->GetArgDWord(0)), g->GetArgAddress(1));
 			}
+
 			void ArrayRemoveEnd(asIScriptGeneric *g) {
 				AsArray *t = SelfT(g);
 				if (t->Length() == 0u) {
@@ -412,6 +447,7 @@ namespace nkentseu {
 				}
 				t->Remove(t->Length() - 1u);
 			}
+
 			void ArrayRemoveA(asIScriptGeneric *g) {
 				SelfT(g)->Remove(static_cast<asUINT>(g->GetArgDWord(0)));
 			}
@@ -459,7 +495,8 @@ namespace nkentseu {
 				g->SetReturnDWord(static_cast<asDWORD>(r));
 			}
 
-			/// findLast(texte, début = -1) : la dernière position qui commence au plus à `début` (-1 : la fin), -1 si absent.
+			/// findLast(texte, début = -1) : la dernière position qui commence au plus à `début` (-1 : la fin), -1 si
+			/// absent.
 			void StringFindLast(asIScriptGeneric *g) {
 				const NkString &s = SelfS(g);
 				const NkString &what = *static_cast<const NkString *>(g->GetArgAddress(0));
@@ -510,21 +547,28 @@ namespace nkentseu {
 										 asCALL_GENERIC));
 			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_FACTORY, "array<T>@ f(int&in, uint length) explicit",
 										 asFUNCTION(ArrayFactoryN), asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_FACTORY, "array<T>@ f(int&in, uint length, const T &in value)",
+			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_FACTORY,
+										 "array<T>@ f(int&in, uint length, const T &in value)",
 										 asFUNCTION(ArrayFactoryNValue), asCALL_GENERIC));
 			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_LIST_FACTORY, "array<T>@ f(int&in, int&in) {repeat T}",
 										 asFUNCTION(ArrayFactoryList), asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_ADDREF, "void f()", asFUNCTION(ArrayAddRef), asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_RELEASE, "void f()", asFUNCTION(ArrayRelease), asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_GETREFCOUNT, "int f()", asFUNCTION(ArrayRefCount), asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_SETGCFLAG, "void f()", asFUNCTION(ArraySetGc), asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_GETGCFLAG, "bool f()", asFUNCTION(ArrayReadGc), asCALL_GENERIC));
+			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_ADDREF, "void f()", asFUNCTION(ArrayAddRef),
+										 asCALL_GENERIC));
+			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_RELEASE, "void f()", asFUNCTION(ArrayRelease),
+										 asCALL_GENERIC));
+			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_GETREFCOUNT, "int f()", asFUNCTION(ArrayRefCount),
+										 asCALL_GENERIC));
+			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_SETGCFLAG, "void f()", asFUNCTION(ArraySetGc),
+										 asCALL_GENERIC));
+			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_GETGCFLAG, "bool f()", asFUNCTION(ArrayReadGc),
+										 asCALL_GENERIC));
 			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_ENUMREFS, "void f(int&in)", asFUNCTION(ArrayEnumerate),
 										 asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_RELEASEREFS, "void f(int&in)", asFUNCTION(ArrayReleaseAll),
-										 asCALL_GENERIC));
+			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_RELEASEREFS, "void f(int&in)",
+										 asFUNCTION(ArrayReleaseAll), asCALL_GENERIC));
 			r(m->RegisterObjectMethod("array<T>", "T &opIndex(uint index)", asFUNCTION(ArrayIndex), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("array<T>", "const T &opIndex(uint index) const", asFUNCTION(ArrayIndex), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("array<T>", "const T &opIndex(uint index) const", asFUNCTION(ArrayIndex),
+									  asCALL_GENERIC));
 			r(m->RegisterObjectMethod("array<T>", "array<T> &opAssign(const array<T>&in)", asFUNCTION(ArrayAssign),
 									  asCALL_GENERIC));
 			r(m->RegisterObjectMethod("array<T>", "uint length() const", asFUNCTION(ArrayLength), asCALL_GENERIC));
@@ -532,24 +576,27 @@ namespace nkentseu {
 			r(m->RegisterObjectMethod("array<T>", "void resize(uint length)", asFUNCTION(ArrayResize), asCALL_GENERIC));
 			r(m->RegisterObjectMethod("array<T>", "void insertLast(const T &in value)", asFUNCTION(ArrayInsertEnd),
 									  asCALL_GENERIC));
-			r(m->RegisterObjectMethod("array<T>", "void insertAt(uint index, const T &in value)", asFUNCTION(ArrayInsertA),
-									  asCALL_GENERIC));
+			r(m->RegisterObjectMethod("array<T>", "void insertAt(uint index, const T &in value)",
+									  asFUNCTION(ArrayInsertA), asCALL_GENERIC));
 			r(m->RegisterObjectMethod("array<T>", "void removeLast()", asFUNCTION(ArrayRemoveEnd), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("array<T>", "void removeAt(uint index)", asFUNCTION(ArrayRemoveA), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("array<T>", "void removeAt(uint index)", asFUNCTION(ArrayRemoveA),
+									  asCALL_GENERIC));
 			r(m->RegisterDefaultArrayType("array<T>"));
 			// Les méthodes de texte
 			r(m->RegisterObjectMethod("string", "uint8 &opIndex(uint index)", asFUNCTION(StringIndex), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("string", "const uint8 &opIndex(uint index) const", asFUNCTION(StringIndex), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("string", "string substr(uint start = 0, int count = -1) const", asFUNCTION(StringSubstring),
+			r(m->RegisterObjectMethod("string", "const uint8 &opIndex(uint index) const", asFUNCTION(StringIndex),
 									  asCALL_GENERIC));
-			r(m->RegisterObjectMethod("string", "int find(const string &in, uint start = 0) const", asFUNCTION(StringFind),
-									  asCALL_GENERIC));
+			r(m->RegisterObjectMethod("string", "string substr(uint start = 0, int count = -1) const",
+									  asFUNCTION(StringSubstring), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("string", "int find(const string &in, uint start = 0) const",
+									  asFUNCTION(StringFind), asCALL_GENERIC));
 			r(m->RegisterObjectMethod("string", "int findFirst(const string &in, uint start = 0) const",
 									  asFUNCTION(StringFind), asCALL_GENERIC));
 			r(m->RegisterObjectMethod("string", "int findLast(const string &in, int start = -1) const",
 									  asFUNCTION(StringFindLast), asCALL_GENERIC));
 			r(m->RegisterObjectMethod("string", "bool isEmpty() const", asFUNCTION(StringIsEmpty), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("string", "int opCmp(const string &in) const", asFUNCTION(StringCompare), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("string", "int opCmp(const string &in) const", asFUNCTION(StringCompare),
+									  asCALL_GENERIC));
 			return ok;
 		}
 

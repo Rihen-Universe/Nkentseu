@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKSWRASTERCORE_H__
+#define __NKENTSEU_NKRHI_NKSWRASTERCORE_H__
 // =============================================================================
 // NkSWRasterCore.h — Cœur de rasterisation logiciel (réécriture v4)
 //
@@ -54,7 +59,8 @@ namespace nkentseu {
 				bool depthTest = true;
 				bool depthWrite = true;
 				NkCompareOp depthOp = NkCompareOp::NK_CompareOp_Less;
-				NkCullMode cullMode = NkCullMode::NK_CullMode_None; // NK_CullMode_None tant que le pipeline force NK_CullMode_None
+				NkCullMode cullMode =
+					NkCullMode::NK_CullMode_None; // NK_CullMode_None tant que le pipeline force NK_CullMode_None
 				NkFrontFace frontFace = NkFrontFace::NK_FrontFace_CCW;
 				bool blendEnable = false;
 				NkBlendFactor srcColor = NkBlendFactor::NK_BlendFactor_Src_Alpha;
@@ -888,3 +894,5 @@ namespace nkentseu {
 
 	} // namespace swraster
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRHI_NKSWRASTERCORE_H__

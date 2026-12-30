@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKFINITIONIMAGE_H__
+#define __NKENTSEU_NKRENDERER_NKFINITIONIMAGE_H__
 /**
  * @file NkFinitionImage.h
  * @brief La finition de l'image du traceur (effets d'objectif et d'étalonnage), appliquée avant le rendu des
@@ -6,14 +9,16 @@
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkFinitionImage.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 //
 // =============================================================================
-//  LA FINITION DE L'IMAGE DU TRACEUR (13/11/2026, rendu-realiste)
+//  LA FINITION DE L'IMAGE DU TRACEUR (13/11/2026)
 // =============================================================================
 //  Ce qu'un objectif et un etalonneur ajoutent a l'image physique, applique a l'image
 //  EXPOSEE (lineaire, 1 = le blanc) avant le rendu des tons ACES. Chaque effet a son
@@ -43,9 +48,10 @@ namespace nkentseu {
 		 *        chaleur ; neutres par défaut.
 		 */
 		struct NkFinish {
-				float32 bloom = 0.f;		 ///< part de la lumiere au-dessus du seuil rediffusee en halo (0 : aucun)
-				float32 bloomThreshold = 1.f;	 ///< luminance exposee au-dessus de laquelle la lumiere diffuse (1 = le blanc)
-				float32 bloomRadius = 0.01f;	 ///< rayon de la premiere gaussienne, en fraction de la hauteur de l'image
+				float32 bloom = 0.f; ///< part de la lumiere au-dessus du seuil rediffusee en halo (0 : aucun)
+				float32 bloomThreshold =
+					1.f; ///< luminance exposee au-dessus de laquelle la lumiere diffuse (1 = le blanc)
+				float32 bloomRadius = 0.01f; ///< rayon de la premiere gaussienne, en fraction de la hauteur de l'image
 				float32 eblouissement = 0.f; ///< part rediffusee en etoiles (0 : aucune)
 				int32 branches = 6;			 ///< branches des etoiles (paire, 4 a 16)
 				float32 vignette = 0.f;		 ///< dosage de la loi cos^4 (0 : aucune, 1 : toute)
@@ -53,13 +59,14 @@ namespace nkentseu {
 				float32 contraste = 1.f;	 ///< puissance du rapport au gris 0,18 (1 : neutre)
 				float32 saturation = 1.f;	 ///< 1 : neutre ; 0 : niveaux de gris
 				float32 chaleur = 0.f;		 ///< + rechauffe, - refroidit (gains R x (1 + 0,1 c), B x (1 - 0,1 c))
+
 				/**
 				 * @brief La finition change-t-elle l'image ?
 				 * @return true si au moins un réglage s'écarte du neutre.
 				 */
 				bool Active() const {
-					return bloom > 0.f || eblouissement > 0.f || vignette > 0.f || aberration > 0.f || contraste != 1.f ||
-						   saturation != 1.f || chaleur != 0.f;
+					return bloom > 0.f || eblouissement > 0.f || vignette > 0.f || aberration > 0.f ||
+						   contraste != 1.f || saturation != 1.f || chaleur != 0.f;
 				}
 		};
 
@@ -87,3 +94,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKFINITIONIMAGE_H__

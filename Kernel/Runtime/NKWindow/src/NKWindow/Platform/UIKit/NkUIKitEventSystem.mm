@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkUIKitEventSystem.mm
 // Implémentation UIKit (iOS) des méthodes platform-spécifiques de NkEventSystem.
@@ -65,10 +67,11 @@ namespace nkentseu {
 		// Sur iOS, pumper la CFRunLoop en mode non-bloquant pour traiter
 		// les callbacks UIKit en attente (timers, sources réseau, etc.)
 		//
-		// (16/12/2026, nkora-ios-1) TANT QU'IL Y EN A, et non un seul par image : avec TRUE, CFRunLoopRunInMode revient
-		// après UNE source traitée ; un glissement du doigt (plusieurs touchers par image sur un écran à 120 Hz) prenait
-		// du retard. Bornée : une source bavarde ne doit pas retenir l'image. La seconde boucle est le mode où UIKit
-		// livre les touchers pendant un défilement système (clavier, centre de notifications). La réserve d'objets
+		// (16/12/2026) TANT QU'IL Y EN A, et non un seul par image : avec TRUE, CFRunLoopRunInMode revient
+		// après UNE source traitée ; un glissement du doigt (plusieurs touchers par image sur un écran à 120 Hz)
+		// prenait du retard. Bornée : une source bavarde ne doit pas retenir l'image. La seconde boucle est le mode où
+		// UIKit livre les touchers pendant un défilement système (clavier, centre de notifications). La réserve
+		// d'objets
 		// (@autoreleasepool) rend à chaque image ce que UIKit y dépose : la boucle du jeu ne revient jamais à celle du
 		// système, qui le ferait sinon. Avant : CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.0, TRUE);
 		@autoreleasepool {

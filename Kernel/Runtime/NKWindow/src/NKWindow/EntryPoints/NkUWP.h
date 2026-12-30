@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 // =============================================================================
 // NkUWP.h - Point d'entree UWP pur (CoreApplication/CoreWindow).
@@ -13,7 +15,8 @@
  * @file NkUWP.h
  * @brief Point d'entrée UWP pur (CoreApplication et CoreWindow) et petite API runtime consommée par le dorsal UWP.
  * @ingroup NKWindow
- * @note Avec C++/WinRT, NkUWPView crée la CoreWindow et appelle nkmain() dans Run() ; sans lui, un repli compile mais n'a pas de CoreWindow. NKENTSEU_UWP_RUNTIME_ONLY n'expose que l'API runtime, sans point d'entrée.
+ * @note Avec C++/WinRT, NkUWPView crée la CoreWindow et appelle nkmain() dans Run() ; sans lui, un repli compile mais
+ * n'a pas de CoreWindow. NKENTSEU_UWP_RUNTIME_ONLY n'expose que l'API runtime, sans point d'entrée.
  */
 
 #include "NKPlatform/NkPlatformDetect.h"
@@ -111,7 +114,8 @@ namespace nkentseu {
 
 #if !defined(NKENTSEU_UWP_RUNTIME_ONLY)
 	/**
-	 * @brief Vue de l'application UWP : garde la CoreWindow (SetWindow), puis Run() démarre le runtime, appelle nkmain() et quitte l'application.
+	 * @brief Vue de l'application UWP : garde la CoreWindow (SetWindow), puis Run() démarre le runtime, appelle
+	 * nkmain() et quitte l'application.
 	 * @ingroup NKWindow
 	 */
 	struct NkUWPView final : winrt::implements<NkUWPView, winrt::Windows::ApplicationModel::IFrameworkView> {
@@ -164,7 +168,8 @@ namespace nkentseu {
 	};
 
 	/**
-	 * @brief Point d'entrée UWP avec C++/WinRT : initialise l'appartement et lance CoreApplication avec NkUWPViewSource.
+	 * @brief Point d'entrée UWP avec C++/WinRT : initialise l'appartement et lance CoreApplication avec
+	 * NkUWPViewSource.
 	 * @return Le code de sortie rendu par nkmain(), gardé dans gUwpExitCode.
 	 */
 	[MTAThread] int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {

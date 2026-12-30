@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkCocoaMain.mm — le point d'entrée macOS, côté Objective-C++.
 //
@@ -15,8 +17,8 @@
 #if defined(NKENTSEU_PLATFORM_MACOS)
 
 #import <Cocoa/Cocoa.h>
-#include <cstdlib>	// (17/12/2026) getenv : NK_COCOA_LANCEMENT
-#include <cstring>	// strcmp
+#include <cstdlib> // (17/12/2026) getenv : NK_COCOA_LANCEMENT
+#include <cstring> // strcmp
 #include "NKWindow/Core/NkEntry.h"
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKWindow/Core/NkWindow.h"
@@ -181,32 +183,31 @@ namespace nkentseu {
 			// l'application comme Ctrl+F (rechercher) ; Fn+F, le raccourci du systeme, reste disponible.
 			NSString *appName = [NSString stringWithUTF8String:sCocoaAppName.CStr()];
 			NSMenuItem *hideItem = [[NSMenuItem alloc] initWithTitle:[@"Masquer " stringByAppendingString:appName]
-																 action:@selector(hide:)
-														  keyEquivalent:@"h"];
+															  action:@selector(hide:)
+													   keyEquivalent:@"h"];
 			[appMenu addItem:hideItem];
 			[appMenu addItem:[NSMenuItem separatorItem]];
-			NSString *quitTitle =
-				[@"Quitter " stringByAppendingString:appName];
+			NSString *quitTitle = [@"Quitter " stringByAppendingString:appName];
 			NSMenuItem *quitItem = [[NSMenuItem alloc] initWithTitle:quitTitle
 															  action:@selector(terminate:)
 													   keyEquivalent:@"q"];
 			[appMenu addItem:quitItem];
-			// Le menu Fenetre : `performMiniaturize:` / `performZoom:` / `toggleFullScreen:` vont a la fenetre CLE par la
-			// chaine des repondeurs (cible nil) ; une fenetre qui ne sait pas les faire grise l'entree d'elle-meme.
+			// Le menu Fenetre : `performMiniaturize:` / `performZoom:` / `toggleFullScreen:` vont a la fenetre CLE par
+			// la chaine des repondeurs (cible nil) ; une fenetre qui ne sait pas les faire grise l'entree d'elle-meme.
 			NSMenuItem *windowMenuItem = [[NSMenuItem alloc] init];
 			[menuBar addItem:windowMenuItem];
 			NSMenu *windowMenu = [[NSMenu alloc] initWithTitle:@"Fenêtre"];
 			[windowMenuItem setSubmenu:windowMenu];
 			[windowMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Réduire"
-															action:@selector(performMiniaturize:)
-													 keyEquivalent:@"m"]];
+														   action:@selector(performMiniaturize:)
+													keyEquivalent:@"m"]];
 			[windowMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Agrandir"
-															action:@selector(performZoom:)
-													 keyEquivalent:@""]];
+														   action:@selector(performZoom:)
+													keyEquivalent:@""]];
 			[windowMenu addItem:[NSMenuItem separatorItem]];
 			[windowMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Plein écran"
-															action:@selector(toggleFullScreen:)
-													 keyEquivalent:@""]];
+														   action:@selector(toggleFullScreen:)
+													keyEquivalent:@""]];
 			[app setMainMenu:menuBar];
 			[app setWindowsMenu:windowMenu]; // AppKit y ajoute la liste des fenetres ouvertes
 

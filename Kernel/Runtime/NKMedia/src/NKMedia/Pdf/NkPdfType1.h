@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkPdfType1.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -15,6 +17,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMEDIA_NKPDFTYPE1_H__
+#define __NKENTSEU_NKMEDIA_NKPDFTYPE1_H__
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -48,28 +53,33 @@ namespace nkentseu {
 					 * @param prog Les octets du programme.
 					 * @param n Leur nombre.
 					 * @param length1 Le /Length1 du flux (fin de la partie en clair) ; 0 si inconnu.
-					 * @return Faux si prog est nul, fait moins de 16 octets, n'a pas de « eexec », si la partie chiffrée
-					 *         ou le dictionnaire privé est illisible, ou si aucun glyphe n'est trouvé ; vrai sinon.
+					 * @return Faux si prog est nul, fait moins de 16 octets, n'a pas de « eexec », si la partie
+					 * chiffrée ou le dictionnaire privé est illisible, ou si aucun glyphe n'est trouvé ; vrai sinon.
 					 */
 					bool Load(const uint8 *prog, usize n, usize length1);
+
 					/**
 					 * @fn Valid
 					 * @brief Dit si la police est chargée.
 					 * @return Vrai après un Load réussi.
 					 */
-					bool Valid() const { return mValid; }
+					bool Valid() const {
+						return mValid;
+					}
 
 					/**
 					 * @fn Matrix
 					 * @brief La /FontMatrix [a b c d e f] du programme.
 					 * @return Six nombres ; 0,001 0 0 0,001 0 0 si le programme n'en déclare pas.
 					 */
-					const double *Matrix() const { return mMatrix; }
+					const double *Matrix() const {
+						return mMatrix;
+					}
 
 					/**
 					 * @fn BuiltinName
-					 * @brief Le nom du glyphe d'un code dans l'encodage interne du programme, ou dans StandardEncoding si
-					 *        le programme le déclare.
+					 * @brief Le nom du glyphe d'un code dans l'encodage interne du programme, ou dans StandardEncoding
+					 * si le programme le déclare.
 					 * @param code Le code, de 0 à 255.
 					 * @return Le nom ; nul si code vaut 256 ou plus, ou si aucun glyphe n'y est encodé.
 					 */
@@ -83,19 +93,25 @@ namespace nkentseu {
 					 * @return L'indice ; -1 si nom est nul, len nul ou négatif, ou le glyphe absent.
 					 */
 					int32 GlyphIndex(const char *name, int32 len) const;
+
 					/**
 					 * @fn GlyphCount
 					 * @brief Le nombre de glyphes du programme (/CharStrings).
 					 * @return Le nombre ; 0 si rien n'est chargé.
 					 */
-					int32 GlyphCount() const { return static_cast<int32>(mGlyphs.Size()); }
+					int32 GlyphCount() const {
+						return static_cast<int32>(mGlyphs.Size());
+					}
+
 					/**
 					 * @fn GlyphName
 					 * @brief Le nom d'un glyphe.
 					 * @param i L'indice, de 0 à GlyphCount() - 1 ; il n'est pas vérifié.
 					 * @return Le nom.
 					 */
-					const NkString &GlyphName(int32 i) const { return mGlyphs[static_cast<usize>(i)].name; }
+					const NkString &GlyphName(int32 i) const {
+						return mGlyphs[static_cast<usize>(i)].name;
+					}
 
 					/**
 					 * @fn Outline
@@ -120,6 +136,7 @@ namespace nkentseu {
 							NkString name;
 							usize start = 0, length = 0; ///< dans mPrivate (charstring encore chiffre)
 					};
+
 					bool mValid = false;
 					double mMatrix[6] = {0.001, 0.0, 0.0, 0.001, 0.0, 0.0};
 					bool mStandardEncoding = false;
@@ -129,9 +146,12 @@ namespace nkentseu {
 					NkVector<usize> mSubrStart, mSubrLength;
 					int32 mLenIV = 4;
 
-					bool Execute(int32 index, NkVector<NkPdfT1Op> &ops, double dx, double dy, double *width, int32 seacDepth) const;
+					bool Execute(int32 index, NkVector<NkPdfT1Op> &ops, double dx, double dy, double *width,
+								 int32 seacDepth) const;
 			};
 
 		} // namespace pdf
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIA_NKPDFTYPE1_H__

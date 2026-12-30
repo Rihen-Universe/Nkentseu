@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKANIMATIONSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKANIMATIONSYSTEM_H__
 /**
  * @file NkAnimationSystem.h
  * @brief La façade de rendu de l'animation : matrices de skinning, maillages skinnés, pelure d'oignon, formes
@@ -79,7 +85,8 @@ namespace nkentseu {
 									NkVec4f futureColor = {0.3f, 0.3f, 1.f, 0.5f});
 
 				// Transform — calcule la matrice world depuis le state
-				NkMat4f ApplyTransform(const anim::NkAnimationPlayer &player, const NkMat4f &base = NkMat4f::Identity());
+				NkMat4f ApplyTransform(const anim::NkAnimationPlayer &player,
+									   const NkMat4f &base = NkMat4f::Identity());
 
 				// Matériau — écrit les paramètres animés dans une NkMaterialInstance
 				void ApplyMaterial(NkMaterialInstance *inst, const anim::NkAnimationPlayer &player);
@@ -97,8 +104,9 @@ namespace nkentseu {
 				NkVec4f GetAnimatedSpriteUV(const anim::NkAnimationPlayer &player);
 
 				// Squelette — dessine le squelette en debug
-				void DrawSkeleton(const anim::NkAnimationPlayer &player, const NkMat4f &baseWorld, const int32 *parentIdx,
-								  NkVec4f boneColor = {1.f, 0.6f, 0.f, 1.f}, float32 boneSize = 0.05f);
+				void DrawSkeleton(const anim::NkAnimationPlayer &player, const NkMat4f &baseWorld,
+								  const int32 *parentIdx, NkVec4f boneColor = {1.f, 0.6f, 0.f, 1.f},
+								  float32 boneSize = 0.05f);
 
 				// Morph targets CPU/GPU
 				NkMeshHandle ApplyMorphTargets(NkMeshHandle base, const NkMeshHandle *targets, const float32 *weights,
@@ -120,3 +128,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKRENDERER_NKANIMATIONSYSTEM_H__

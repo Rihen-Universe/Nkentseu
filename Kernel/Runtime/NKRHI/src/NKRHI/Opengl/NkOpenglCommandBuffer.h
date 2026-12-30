@@ -1,5 +1,7 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkOpenGLCommandBuffer.h
 // Command buffer OpenGL : enregistre les commandes en mémoire CPU,
@@ -81,7 +83,10 @@ namespace nkentseu {
 				// pas de NkRenderPassHandle explicite => clear via mClearR/G/B/A.
 				if (!mRecording || area.width <= 0 || area.height <= 0)
 					return false;
-				Push([=] { GL_BeginRenderPass(rp, fb, area); });
+				Push([=] {
+					// Rejouée à la soumission de la liste.
+					GL_BeginRenderPass(rp, fb, area);
+				});
 				return true;
 			}
 
@@ -165,17 +170,26 @@ namespace nkentseu {
 			// =========================================================================
 			void BindGraphicsPipeline(NkPipelineHandle p) override {
 				mBoundPipeline = p;
-				Push([this, p] { GL_BindGraphicsPipeline(p); });
+				Push([this, p] {
+					// Rejouée à la soumission de la liste.
+					GL_BindGraphicsPipeline(p);
+				});
 			}
 
 			void BindComputePipeline(NkPipelineHandle p) override {
 				mBoundPipeline = p;
-				Push([this, p] { GL_BindComputePipeline(p); });
+				Push([this, p] {
+					// Rejouée à la soumission de la liste.
+					GL_BindComputePipeline(p);
+				});
 			}
 
 			void BindDescriptorSet(NkDescSetHandle set, uint32 idx, uint32 *dynOff, uint32 dynCount) override {
 				NkVector<uint32> offs = CopyArray(dynOff, dynCount);
-				Push([this, set, idx, offs = traits::NkMove(offs)] { GL_BindDescriptorSet(set, idx, offs); });
+				Push([this, set, idx, offs = traits::NkMove(offs)] {
+					// Rejouée à la soumission de la liste.
+					GL_BindDescriptorSet(set, idx, offs);
+				});
 			}
 
 			void PushConstants(NkShaderStage stages, uint32 offset, uint32 size, const void *data) override {
@@ -213,7 +227,10 @@ namespace nkentseu {
 			// Vertex / Index Buffers
 			// =========================================================================
 			void BindVertexBuffer(uint32 binding, NkBufferHandle buf, uint64 offset) override {
-				Push([this, binding, buf, offset] { GL_BindVertexBuffer(binding, buf, offset); });
+				Push([this, binding, buf, offset] {
+					// Rejouée à la soumission de la liste.
+					GL_BindVertexBuffer(binding, buf, offset);
+				});
 			}
 
 			void UpdateBuffer(NkBufferHandle buf, uint64 dstOffset, uint64 size, const void *data) override;
@@ -229,7 +246,10 @@ namespace nkentseu {
 			}
 
 			void BindIndexBuffer(NkBufferHandle buf, NkIndexFormat fmt, uint64 offset) override {
-				Push([this, buf, fmt, offset] { GL_BindIndexBuffer(buf, fmt, offset); });
+				Push([this, buf, fmt, offset] {
+					// Rejouée à la soumission de la liste.
+					GL_BindIndexBuffer(buf, fmt, offset);
+				});
 			}
 
 			// =========================================================================
@@ -249,10 +269,13 @@ namespace nkentseu {
 				});
 			}
 
-			void DrawIndexedImpl(uint32 idxCnt, uint32 instCnt, uint32 firstIdx, int32 vtxOff, uint32 firstInst) override {
+			void DrawIndexedImpl(uint32 idxCnt, uint32 instCnt, uint32 firstIdx, int32 vtxOff,
+								 uint32 firstInst) override {
 				Push([this, idxCnt, instCnt, firstIdx, vtxOff, firstInst] {
-					GLenum idxFmt = mIndexFormat == NkIndexFormat::NK_IndexFormat_Uint16 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_INT;
-					uint64 byteOff = firstIdx * (mIndexFormat == NkIndexFormat::NK_IndexFormat_Uint16 ? 2 : 4) + mIndexOffset;
+					GLenum idxFmt =
+						mIndexFormat == NkIndexFormat::NK_IndexFormat_Uint16 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_INT;
+					uint64 byteOff =
+						firstIdx * (mIndexFormat == NkIndexFormat::NK_IndexFormat_Uint16 ? 2 : 4) + mIndexOffset;
 					// ── TRACE DU REJEU, OPT-IN ───────────────────────────────────────
 					// ⚠️ ELLE RESTE. Ce dorsal est le seul des quatre a DIFFERER ses
 					// commandes : rien n'est dessine quand une passe « s'execute » dans
@@ -283,10 +306,9 @@ namespace nkentseu {
 								"iboOctets=%d besoin=%llu%s | prog=%d vbo=%d fbo=%d | pipeline.id=%llu "
 								"mVAO=%u mProg=%u\n",
 								++sDrawNo, idxCnt, idxFmt == GL_UNSIGNED_SHORT ? "u16" : "u32",
-								(unsigned long long)byteOff, vtxOff, vao, ibo, iboSize,
-								(unsigned long long)needed,
-								(iboSize > 0 && needed > (uint64)iboSize) ? "  <<< DEBORDE" : "",
-								prog, vbo, fbo, (unsigned long long)mBoundPipeline.id, mCurrentVAO, mCurrentProgram);
+								(unsigned long long)byteOff, vtxOff, vao, ibo, iboSize, (unsigned long long)needed,
+								(iboSize > 0 && needed > (uint64)iboSize) ? "  <<< DEBORDE" : "", prog, vbo, fbo,
+								(unsigned long long)mBoundPipeline.id, mCurrentVAO, mCurrentProgram);
 						fflush(stderr);
 					}
 
@@ -372,7 +394,8 @@ namespace nkentseu {
 			void DrawIndexedIndirectImpl(NkBufferHandle buf, uint64 off, uint32 cnt, uint32 stride) override {
 				Push([this, buf, off, cnt, stride] {
 					GL_BindForIndirect(buf);
-					GLenum fmt = mIndexFormat == NkIndexFormat::NK_IndexFormat_Uint16 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_INT;
+					GLenum fmt =
+						mIndexFormat == NkIndexFormat::NK_IndexFormat_Uint16 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_INT;
 #if defined(NK_OPENGL_ES)
 					for (uint32 i = 0; i < cnt; ++i) {
 						glDrawElementsIndirect(mPrimitive, fmt, (const void *)(off + i * stride));
@@ -390,7 +413,10 @@ namespace nkentseu {
 			// Compute
 			// =========================================================================
 			void Dispatch(uint32 gx, uint32 gy, uint32 gz) override {
-				Push([gx, gy, gz] { glDispatchCompute(gx, gy, gz); });
+				Push([gx, gy, gz] {
+					// Rejouée à la soumission de la liste.
+					glDispatchCompute(gx, gy, gz);
+				});
 			}
 
 			void DispatchIndirect(NkBufferHandle buf, uint64 off) override {
@@ -404,26 +430,41 @@ namespace nkentseu {
 			// Copies
 			// =========================================================================
 			void CopyBuffer(NkBufferHandle src, NkBufferHandle dst, const NkBufferCopyRegion &r) override {
-				Push([this, src, dst, r] { GL_CopyBuffer(src, dst, r); });
+				Push([this, src, dst, r] {
+					// Rejouée à la soumission de la liste.
+					GL_CopyBuffer(src, dst, r);
+				});
 			}
 
 			void CopyBufferToTexture(NkBufferHandle src, NkTextureHandle dst,
 									 const NkBufferTextureCopyRegion &r) override {
-				Push([this, src, dst, r] { GL_CopyBufferToTexture(src, dst, r); });
+				Push([this, src, dst, r] {
+					// Rejouée à la soumission de la liste.
+					GL_CopyBufferToTexture(src, dst, r);
+				});
 			}
 
 			void CopyTextureToBuffer(NkTextureHandle src, NkBufferHandle dst,
 									 const NkBufferTextureCopyRegion &r) override {
-				Push([this, src, dst, r] { GL_CopyTextureToBuffer(src, dst, r); });
+				Push([this, src, dst, r] {
+					// Rejouée à la soumission de la liste.
+					GL_CopyTextureToBuffer(src, dst, r);
+				});
 			}
 
 			void CopyTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &r) override {
-				Push([this, src, dst, r] { GL_CopyTexture(src, dst, r); });
+				Push([this, src, dst, r] {
+					// Rejouée à la soumission de la liste.
+					GL_CopyTexture(src, dst, r);
+				});
 			}
 
 			void BlitTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &r,
 							 NkFilter filter) override {
-				Push([this, src, dst, r, filter] { GL_BlitTexture(src, dst, r, filter); });
+				Push([this, src, dst, r, filter] {
+					// Rejouée à la soumission de la liste.
+					GL_BlitTexture(src, dst, r, filter);
+				});
 			}
 
 			// =========================================================================
@@ -464,7 +505,10 @@ namespace nkentseu {
 				// acces concernes y sont deja ordonnes implicitement -> no-op.
 				(void)bits;
 #else
-				Push([bits] { glMemoryBarrier(bits); });
+				Push([bits] {
+					// Rejouée à la soumission de la liste.
+					glMemoryBarrier(bits);
+				});
 #endif
 			}
 
@@ -472,7 +516,10 @@ namespace nkentseu {
 			// Mip generation
 			// =========================================================================
 			void GenerateMipmaps(NkTextureHandle tex, NkFilter) override {
-				Push([this, tex] { GL_GenerateMipmaps(tex); });
+				Push([this, tex] {
+					// Rejouée à la soumission de la liste.
+					GL_GenerateMipmaps(tex);
+				});
 			}
 
 			// =========================================================================
@@ -490,7 +537,10 @@ namespace nkentseu {
 			}
 
 			void EndDebugGroup() override {
-				Push([] { glPopDebugGroup(); });
+				Push([] {
+					// Rejouée à la soumission de la liste.
+					glPopDebugGroup();
+				});
 			}
 
 			void InsertDebugLabel(const char *name) override {
@@ -515,7 +565,10 @@ namespace nkentseu {
 				(void)idx;
 				// OpenGL ES ne supporte pas les timestamp queries de cette manière.
 #else
-				Push([this, idx] { GL_WriteTimestamp(idx); }); // corps dans le .cpp : le device n'est que declare ici
+				Push([this, idx] {
+					// Rejouée à la soumission de la liste.
+					GL_WriteTimestamp(idx);
+				}); // corps dans le .cpp : le device n'est que declare ici
 #endif
 			}
 
