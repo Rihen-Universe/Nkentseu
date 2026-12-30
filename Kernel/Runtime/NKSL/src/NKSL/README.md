@@ -285,7 +285,7 @@ auto multi = compiler.CompileAllTargets(source, NkSLStage::NK_SLStage_Vertex, {
     NkSLTarget::NK_SLTarget_MSL,
 }, opts, "phong");
 
-if (multi.allSucceeded()) {
+if (multi.AllSucceeded()) {
     // multi.results[0] = GLSL OpenGL
     // multi.results[1] = GLSL Vulkan
     // multi.results[2] = SPIR-V

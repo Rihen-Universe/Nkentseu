@@ -62,7 +62,7 @@ Ces fonctions existent sur tous les flux.
 
 `Write` et `Read` comptent en **éléments** : `Write(valeurs, 3)` écrit trois `int32`, donc douze octets. `WriteRaw` et `ReadRaw` comptent en **octets**. Toutes rendent ce qui a vraiment été fait : si on te rend moins que demandé, c'est qu'il n'y avait plus assez de place ou d'octets.
 
-Pour `Open`, le mode est une combinaison de ces valeurs de `NkStream` : `NK_READ_MODE`, `NK_WRITE_MODE`, `NK_APPEND_MODE`, `NK_BINARY_MODE` et `NK_TEXT_MODE`. On les combine avec `|`.
+Pour `Open`, le mode est une combinaison de ces valeurs de `NkStream` : `NK_OpenMode_Read`, `NK_OpenMode_Write`, `NK_OpenMode_Append`, `NK_OpenMode_Binary` et `NK_OpenMode_Text`. On les combine avec `|`.
 
 ## En mémoire : NkBinaryStream
 
@@ -102,10 +102,10 @@ Pour écraser un morceau, place-toi avec `Seek` puis écris. `Resize(n)` fixe la
 
 [[NkFileStream]] s'appuie sur [NKFileSystem](@/manuel/system/nkfilesystem). Le fichier est toujours ouvert en binaire : aucune conversion de fin de ligne.
 
-- `NK_WRITE_MODE` crée le fichier, ou le vide s'il existe.
-- `NK_READ_MODE` ouvre un fichier existant. S'il n'existe pas, `Open` rend `false`.
-- `NK_WRITE_MODE | NK_APPEND_MODE` écrit à la fin, sans effacer.
-- `NK_READ_MODE | NK_WRITE_MODE` lit et écrit.
+- `NK_OpenMode_Write` crée le fichier, ou le vide s'il existe.
+- `NK_OpenMode_Read` ouvre un fichier existant. S'il n'existe pas, `Open` rend `false`.
+- `NK_OpenMode_Write | NK_OpenMode_Append` écrit à la fin, sans effacer.
+- `NK_OpenMode_Read | NK_OpenMode_Write` lit et écrit.
 
 Le destructeur ferme le fichier, mais appelle `Close()` toi-même quand tu as fini : c'est plus clair.
 
@@ -127,11 +127,11 @@ Le destructeur ferme le fichier, mais appelle `Close()` toi-même quand tu as fi
 ## La console : NkConsoleStream
 
 > [!attention] Problème connu : NkConsoleStream ne se construit pas
-> [[NkConsoleStream]] devrait donner l'entrée et la sortie de la console, mais il ne définit pas `IsEOF()`, que [[NkStream]] exige. Le compilateur le voit comme une classe abstraite, et `NkConsoleStream sortie(NkConsoleStream::NK_OUTPUT);` ne compile pas. En attendant la correction, écris dans la console avec `NkPrintln`. Les autres flux ne sont pas touchés.
+> [[NkConsoleStream]] devrait donner l'entrée et la sortie de la console, mais il ne définit pas `IsEOF()`, que [[NkStream]] exige. Le compilateur le voit comme une classe abstraite, et `NkConsoleStream sortie(NkConsoleStream::NK_StreamType_Output);` ne compile pas. En attendant la correction, écris dans la console avec `NkPrintln`. Les autres flux ne sont pas touchés.
 
 ## L'encodage
 
-`SetEncoding(Encoding::NK_UTF8)` demande au flux d'écrire la marque d'ordre des octets (BOM) en tête d'un fichier ouvert en écriture, sous Windows. `Encoding::NK_UTF16_LE` fait de même pour l'UTF-16. Les valeurs sont `NK_SYSTEM_DEFAULT`, `NK_UTF8`, `NK_UTF16_LE` et `NK_UTF16_BE`. `GetEncoding()` rend la valeur choisie. Sous Windows, `SetEncoding` rend `false` pour une autre valeur.
+`SetEncoding(NkEncoding::NK_Encoding_UTF8)` demande au flux d'écrire la marque d'ordre des octets (BOM) en tête d'un fichier ouvert en écriture, sous Windows. `NkEncoding::NK_Encoding_UTF16_LE` fait de même pour l'UTF-16. Les valeurs sont `NK_Encoding_System_Default`, `NK_Encoding_UTF8`, `NK_Encoding_UTF16_LE` et `NK_Encoding_UTF16_BE`. `GetEncoding()` rend la valeur choisie. Sous Windows, `SetEncoding` rend `false` pour une autre valeur.
 
 ## Pour aller plus loin
 

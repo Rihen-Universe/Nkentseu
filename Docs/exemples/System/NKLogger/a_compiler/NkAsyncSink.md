@@ -223,9 +223,9 @@ NOTES DE MAINTENANCE ET BONNES PRATIQUES
    - Choisir selon les exigences métier : fiabilité vs performance vs latence
 
 3. THREAD-SAFETY ET SYNCHRONISATION :
-   - m_QueueMutex protège l'accès à m_MessageQueue : enqueue/dequeue concurrents safe
-   - m_Condition permet wait/notify efficace : worker sleep quand file vide, wake-up sur nouveau message
-   - m_Running/m_StopRequested atomiques : lecture/écriture thread-safe sans mutex supplémentaire
+   - mQueueMutex protège l'accès à mMessageQueue : enqueue/dequeue concurrents safe
+   - mCondition permet wait/notify efficace : worker sleep quand file vide, wake-up sur nouveau message
+   - mRunning/mStopRequested atomiques : lecture/écriture thread-safe sans mutex supplémentaire
    - Les sinks doivent être thread-safe : appelés depuis le worker thread, potentiellement en concurrence avec
   Flush()
 

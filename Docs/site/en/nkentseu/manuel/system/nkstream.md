@@ -62,7 +62,7 @@ These functions exist on all streams.
 
 `Write` and `Read` count in **elements**: `Write(values, 3)` writes three `int32`, so twelve bytes. `WriteRaw` and `ReadRaw` count in **bytes**. All of them return what was really done: if you get less than you asked for, there was not enough room or not enough bytes.
 
-For `Open`, the mode is a mix of these `NkStream` values: `NK_READ_MODE`, `NK_WRITE_MODE`, `NK_APPEND_MODE`, `NK_BINARY_MODE` and `NK_TEXT_MODE`. You combine them with `|`.
+For `Open`, the mode is a mix of these `NkStream` values: `NK_OpenMode_Read`, `NK_OpenMode_Write`, `NK_OpenMode_Append`, `NK_OpenMode_Binary` and `NK_OpenMode_Text`. You combine them with `|`.
 
 ## In memory: NkBinaryStream
 
@@ -102,10 +102,10 @@ To overwrite a piece, move with `Seek` then write. `Resize(n)` sets the size, an
 
 [[NkFileStream]] is built on [NKFileSystem](@/manuel/system/nkfilesystem). The file is always opened in binary: no conversion of line ends.
 
-- `NK_WRITE_MODE` creates the file, or empties it if it exists.
-- `NK_READ_MODE` opens an existing file. If it does not exist, `Open` returns `false`.
-- `NK_WRITE_MODE | NK_APPEND_MODE` writes at the end, without erasing.
-- `NK_READ_MODE | NK_WRITE_MODE` reads and writes.
+- `NK_OpenMode_Write` creates the file, or empties it if it exists.
+- `NK_OpenMode_Read` opens an existing file. If it does not exist, `Open` returns `false`.
+- `NK_OpenMode_Write | NK_OpenMode_Append` writes at the end, without erasing.
+- `NK_OpenMode_Read | NK_OpenMode_Write` reads and writes.
 
 The destructor closes the file, but call `Close()` yourself when you are done: it is clearer.
 
@@ -127,11 +127,11 @@ The destructor closes the file, but call `Close()` yourself when you are done: i
 ## The console: NkConsoleStream
 
 > [!attention] Known problem: NkConsoleStream cannot be built
-> [[NkConsoleStream]] should give the input and the output of the console, but it does not define `IsEOF()`, which [[NkStream]] requires. The compiler sees it as an abstract class, and `NkConsoleStream out(NkConsoleStream::NK_OUTPUT);` does not compile. Until it is fixed, write to the console with `NkPrintln`. The other streams are not affected.
+> [[NkConsoleStream]] should give the input and the output of the console, but it does not define `IsEOF()`, which [[NkStream]] requires. The compiler sees it as an abstract class, and `NkConsoleStream out(NkConsoleStream::NK_StreamType_Output);` does not compile. Until it is fixed, write to the console with `NkPrintln`. The other streams are not affected.
 
 ## Encoding
 
-`SetEncoding(Encoding::NK_UTF8)` asks the stream to write the byte order mark (BOM) at the head of a file opened for writing, on Windows. `Encoding::NK_UTF16_LE` does the same for UTF-16. The values are `NK_SYSTEM_DEFAULT`, `NK_UTF8`, `NK_UTF16_LE` and `NK_UTF16_BE`. `GetEncoding()` returns the chosen value. On Windows, `SetEncoding` returns `false` for any other value.
+`SetEncoding(NkEncoding::NK_Encoding_UTF8)` asks the stream to write the byte order mark (BOM) at the head of a file opened for writing, on Windows. `NkEncoding::NK_Encoding_UTF16_LE` does the same for UTF-16. The values are `NK_Encoding_System_Default`, `NK_Encoding_UTF8`, `NK_Encoding_UTF16_LE` and `NK_Encoding_UTF16_BE`. `GetEncoding()` returns the chosen value. On Windows, `SetEncoding` returns `false` for any other value.
 
 ## To go further
 

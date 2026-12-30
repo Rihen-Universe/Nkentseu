@@ -198,7 +198,7 @@ NOTES DE MAINTENANCE ET BONNES PRATIQUES
 ```cpp fragment
 1. SINGLETON ET THREAD-SAFETY :
    - Instance() utilise static local : thread-safe en C++11+ (magic statics)
-   - Toutes les méthodes héritées de NkLogger sont thread-safe via m_Mutex
+   - Toutes les méthodes héritées de NkLogger sont thread-safe via mMutex
    - L'API fluide retourne *this : safe car chaque appel acquiert le mutex
 
 2. INITIALISATION LAZY VS EXPLICITE :

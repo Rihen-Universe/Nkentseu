@@ -265,7 +265,7 @@ nkentseu::NkSinkPtr CreateDistributingSinkFromConfig(const nkentseu::NkString& s
 NOTES DE MAINTENANCE ET BONNES PRATIQUES
 ```cpp fragment
 1. THREAD-SAFETY ET ITÉRATION SUR COLLECTION :
-   - Toutes les méthodes acquièrent m_Mutex avant d'itérer sur m_Sinks
+   - Toutes les méthodes acquièrent mMutex avant d'itérer sur mSinks
    - Log()/Flush() : itération avec check if (sink) pour robustesse null
    - GetSinks() : retourne une copie pour éviter l'itération hors lock
    - Les sous-sinks partagés doivent être thread-safe individuellement
@@ -289,7 +289,7 @@ NOTES DE MAINTENANCE ET BONNES PRATIQUES
    - Pour optimisation : trier les sinks par probabilité de filtrage
 
 5. GESTION MÉMOIRE VIA SHARED_PTR :
-   - m_Sinks contient des NkSharedPtr : refcount géré automatiquement
+   - mSinks contient des NkSharedPtr : refcount géré automatiquement
    - AddSink() incrémente le refcount, RemoveSink() le décrémente
    - Destruction du distributeur : décrémentation sans destruction forcée
    - Safe pour partage : un sink peut appartenir à plusieurs distributeurs
@@ -302,7 +302,7 @@ NOTES DE MAINTENANCE ET BONNES PRATIQUES
 
 7. EXTENSIBILITÉ FUTURES :
    - Filtrage par nom/type : ajouter ShouldForward(sink, message) pour routing conditionnel
-   - Priorité de distribution : ordonner m_Sinks par priorité pour traitement séquentiel
+   - Priorité de distribution : ordonner mSinks par priorité pour traitement séquentiel
    - Async distribution : queue de messages + thread worker pour non-blocking Log()
    - Métriques : compter les messages distribués/ignorés par sous-sink pour monitoring
 

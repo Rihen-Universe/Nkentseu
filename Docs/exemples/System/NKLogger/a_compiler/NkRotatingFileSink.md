@@ -17,7 +17,7 @@ valait plus, et ce que l'exemple compilé fait à la place :
 - `NkLog::Instance().AddSink`, `NkConfig.h`/`core::Config`, `NkLogLevelFromString` (le nom réel est `NkStringToLogLevel`), `NkFileExists`/`NkFileDelete`, `NkString(200, 'X')`, gtest n'existent pas ou ne compilent pas : `NkFile` (NKFileSystem), `NkString::Append`, des réglages déjà lus. `NkString::Format` est de style printf (`"%d"`), pas à accolades.
 - Mesuré : avec `NkRotatingFileSink(chemin, taille, 3)` on obtient le fichier courant plus `.0`, `.1`, `.2` (`.0` la plus récente), soit `maxFiles` sauvegardes ; une rotation manuelle (`Rotate()`) fait du fichier courant `.0`.
 - Exemple 2 : le fragment cherchait le sink dans le logger par une boucle vide (« suppose un accès direct ») ; il suffit de garder le pointeur du sink. Exemple 4 : le format `{3:.1}` du fragment compte des chiffres significatifs (voir la page NkLog) : l'exemple calcule des entiers.
-- Exemple 6 : `m_CurrentSize` n'existe pas et `CheckRotation()` est PRIVÉE dans `NkRotatingFileSink` (l'appeler, comme le faisait le fragment, ne compile pas) ; seul `Log()` est redéfinissable. `GetFileSize()` (héritée de `NkFileSink`) interroge le disque à chaque appel.
+- Exemple 6 : `mCurrentSize` n'existe pas et `CheckRotation()` est PRIVÉE dans `NkRotatingFileSink` (l'appeler, comme le faisait le fragment, ne compile pas) ; seul `Log()` est redéfinissable. `GetFileSize()` (héritée de `NkFileSink`) interroge le disque à chaque appel.
 
 ```cpp fragment
 #include <NKLogger/Sinks/NkRotatingFileSink.h>
@@ -180,7 +180,7 @@ protected:
 		// Estimation incrémentale : ajouter la taille approximative du message
 		// Note : approximation car formatage peut varier légèrement
 		const nkentseu::usize approxSize = message.message.Length() + 64;  // + metadata
-		m_CurrentSize += approxSize;
+		mCurrentSize += approxSize;
 
 		// Vérifier la rotation avec l'estimation
 		CheckRotation();
@@ -188,7 +188,7 @@ protected:
 		// Recalibrer périodiquement avec la taille réelle (tous les 100 logs)
 		static nkentseu::usize logCount = 0;
 		if (++logCount >= 100) {
-			m_CurrentSize = GetFileSize();  // Recalage via stat()
+			mCurrentSize = GetFileSize();  // Recalage via stat()
 			logCount = 0;
 		}
 	}
@@ -205,7 +205,7 @@ NOTES DE MAINTENANCE ET BONNES PRATIQUES
 
 2. ATOMICITÉ DE LA ROTATION :
    - Séquence Close() → rename() → Open() doit être atomic vis-à-vis des autres threads
-   - Garantit par m_Mutex hérité de NkFileSink : toutes les méthodes publiques lockent
+   - Garantit par mMutex hérité de NkFileSink : toutes les méthodes publiques lockent
    - Risk : si crash pendant rotation, fichier .0 peut être partiellement écrit
    - Mitigation : rotation déclenchée uniquement après écriture complète du message
 
@@ -220,12 +220,12 @@ NOTES DE MAINTENANCE ET BONNES PRATIQUES
    - Alternative : timestamp dans le nom pour archivage externe (ex: app.log.20240115-143022)
 
 5. ESPACE DISQUE ET NETTOYAGE :
-   - Espace maximum utilisé : m_MaxSize * m_MaxFiles (plus fichier courant)
+   - Espace maximum utilisé : mMaxSize * mMaxFiles (plus fichier courant)
    - Pour gestion proactive : monitorer GetFileSize() et alerte si > seuil
    - Nettoyage externe possible : scripts cron pour archiver/supprimer les .N anciens
 
 6. THREAD-SAFETY HÉRITÉE :
-   - Toutes les méthodes publiques acquièrent m_Mutex via NkScopedLock (hérité)
+   - Toutes les méthodes publiques acquièrent mMutex via NkScopedLock (hérité)
    - CheckRotation() et PerformRotation() appelés depuis Log() qui détient déjà le lock
    - Safe pour partage entre multiples loggers via NkSharedPtr
 

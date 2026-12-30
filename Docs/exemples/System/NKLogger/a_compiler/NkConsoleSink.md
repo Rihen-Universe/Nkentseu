@@ -181,7 +181,7 @@ NOTES DE MAINTENANCE ET BONNES PRATIQUES
    - Alternative Windows : utiliser SetWindowsColor() via Win32 API si ANSI non supporté
 
 2. ROUTAGE STDOUT/STDERR :
-   - m_UseStderrForErrors permet séparation logique sans changer m_Stream
+   - mUseStderrForErrors permet séparation logique sans changer mStream
    - Utile pour scripting shell : ./app > out.log 2> err.log
    - Attention : buffering différent entre stdout (line-buffered) et stderr (unbuffered)
 
@@ -191,7 +191,7 @@ NOTES DE MAINTENANCE ET BONNES PRATIQUES
    - Le tag logcat est dérivé de loggerName (tronqué à 23 caractères max)
 
 4. THREAD-SAFETY DES ÉCRITURES CONSOLE :
-   - Toutes les méthodes publiques acquièrent m_Mutex via NkScopedLock
+   - Toutes les méthodes publiques acquièrent mMutex via NkScopedLock
    - fwrite/fputc sont thread-safe sur la plupart des implémentations C stdio
    - Pour garantie stricte : envisager mutex global console si écritures depuis multiples sinks
 

@@ -832,18 +832,18 @@ configThread = std::thread([&logger]() {
 
 // ⚠️ Attention : les sinks custom doivent être thread-safe
 class MyCustomSink : public nkentseu::NkISink {
-    // ❌ Non thread-safe si accès concurrent à m_Buffer sans protection
-    nkentseu::NkString m_Buffer;
+    // ❌ Non thread-safe si accès concurrent à mBuffer sans protection
+    nkentseu::NkString mBuffer;
   
     void Log(const nkentseu::NkLogMessage& msg) override {
-        m_Buffer += msg.message;  // Race condition possible !
+        mBuffer += msg.message;  // Race condition possible !
     }
   
     // ✅ Correction : protéger avec mutex interne
-    mutable nkentseu::threading::NkMutex m_Mutex;
+    mutable nkentseu::threading::NkMutex mMutex;
     void Log(const nkentseu::NkLogMessage& msg) override {
-        nkentseu::threading::NkScopedLock lock(m_Mutex);
-        m_Buffer += msg.message;  // Safe maintenant
+        nkentseu::threading::NkScopedLock lock(mMutex);
+        mBuffer += msg.message;  // Safe maintenant
     }
 };
 ```

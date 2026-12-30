@@ -57,7 +57,7 @@ l'appel (vérifié : « call to 'FromMilliseconds' is ambiguous »). Écrire `in
 en commentaire des en-têtes et ceux de ce document sont corrigés dans ce sens.
 
 **Noms en anglais.** Les aides internes s'appellent `WritePadded(value, digits)` (`NkSystemClock.cpp`),
-`g_fineTimer` et `g_minPeriod` (`NkChrono.cpp`) ; les bancs (`tests/`) ont reçu des noms anglais. La table
+`gFineTimer` et `gMinPeriod` (`NkChrono.cpp`) ; les bancs (`tests/`) ont reçu des noms anglais. La table
 complète est `Tools/EnglishNaming/rename_table.tsv`.
 
 ---

@@ -15,7 +15,7 @@ polices, sons) : chargement depuis un fichier, un tampon ou un flux, sauvegarde 
 
 | Fichier | Rôle |
 |---|---|
-| `NkStream.h` | L'interface `NkStream` (Open, Close, ReadRaw, WriteRaw, Seek, Tell, Size, IsEOF, encodage) et les drapeaux d'ouverture `NK_READ_MODE`, `NK_WRITE_MODE`, `NK_APPEND_MODE`, `NK_BINARY_MODE`, `NK_TEXT_MODE`. |
+| `NkStream.h` | L'interface `NkStream` (Open, Close, ReadRaw, WriteRaw, Seek, Tell, Size, IsEOF, encodage) et les drapeaux d'ouverture `NK_OpenMode_Read`, `NK_OpenMode_Write`, `NK_OpenMode_Append`, `NK_OpenMode_Binary`, `NK_OpenMode_Text`. |
 | `NkFileStream.h` | Flux fichier au-dessus de `NkFile` (NKFileSystem), toujours en binaire ; repli sur les `assets/` de l'APK sous Android. |
 | `NkBinaryStream.h` | Flux en mémoire : tampon emprunté ou possédé, qui grandit à l'écriture. |
 | `NkConsoleStream.h` | Flux console (entrée, sortie, erreur standard). Attention : la classe est encore abstraite (IsEOF manque), voir son commentaire. |
@@ -47,7 +47,7 @@ memory.Read(read, 3);
 
 // Dans un fichier : les mêmes appels.
 NkFileStream file;
-if (file.Open("sortie.bin", NkStream::NK_WRITE_MODE | NkStream::NK_BINARY_MODE)) {
+if (file.Open("sortie.bin", NkStream::NK_OpenMode_Write | NkStream::NK_OpenMode_Binary)) {
     file.Write(values, 3);
     file.Close();
 }

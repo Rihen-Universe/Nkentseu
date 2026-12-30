@@ -182,7 +182,7 @@ void SetupMaintenanceWindowRotation() {
 NOTES DE MAINTENANCE ET BONNES PRATIQUES
 ```cpp fragment
 1. PERFORMANCE DE CheckRotation() :
-   - Vérification limitée à une fois par minute via m_LastCheck
+   - Vérification limitée à une fois par minute via mLastCheck
    - localtime() appelé uniquement si minute écoulée depuis dernière vérification
    - Comparaison de date : simple comparaison d'entiers (tm_year, tm_mon, tm_mday)
    - Overhead négligeable en régime normal : < 1 µs par appel Log()
@@ -190,7 +190,7 @@ NOTES DE MAINTENANCE ET BONNES PRATIQUES
 2. ATOMICITÉ DE PerformRotation() :
    - Séquence Close() → rename() → Open() doit être exécutée atomiquement
    - Garantit par le fait que cette méthode est appelée uniquement depuis
-	 Log() ou Rotate() qui acquièrent déjà m_Mutex
+	 Log() ou Rotate() qui acquièrent déjà mMutex
    - Risk : crash pendant rotation → fichier backup potentiellement partiel
    - Mitigation : rotation déclenchée uniquement après écriture complète du message
 
@@ -206,13 +206,13 @@ NOTES DE MAINTENANCE ET BONNES PRATIQUES
    - Alternative : timestamp dans le nom pour précision sub-jour (ex: app.log.20240115-043022)
 
 5. NETTOYAGE DES ANCIENS FICHIERS :
-   - CleanOldFiles() appelé après chaque rotation si m_MaxDays > 0
+   - CleanOldFiles() appelé après chaque rotation si mMaxDays > 0
    - Parcours du répertoire : O(n) avec n = nombre de fichiers dans le dossier
    - Pour grands répertoires : envisager cache ou index pour optimisation
    - Suppression via remove() : échecs ignorés silencieusement pour robustesse
 
 6. THREAD-SAFETY HÉRITÉE :
-   - Toutes les méthodes publiques acquièrent m_Mutex via NkScopedLock (hérité)
+   - Toutes les méthodes publiques acquièrent mMutex via NkScopedLock (hérité)
    - CheckRotation() et PerformRotation() appelés depuis Log() avec lock déjà acquis
    - Safe pour partage entre multiples loggers via NkSharedPtr
 

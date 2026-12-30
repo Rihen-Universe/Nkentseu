@@ -235,7 +235,7 @@ NOTES DE MAINTENANCE ET BONNES PRATIQUES
    - Exemple : if (logger.ShouldLog(DEBUG)) { auto debug = Expensive(); logger.Debug(...); }
 
 3. THREAD-SAFETY ET SYNCHRONISATION :
-   - Toutes les méthodes publiques sont thread-safe via m_Mutex
+   - Toutes les méthodes publiques sont thread-safe via mMutex
    - Les sinks partagés doivent être thread-safe individuellement
    - Pour performance : envisager un logger asynchrone avec queue de messages
 

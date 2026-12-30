@@ -122,7 +122,7 @@ Nkentseu/
 | **NKLogger** | Logging (sinks multiples, async) | ✅ |
 | **NKThreading** | Threads, mutex, atomics, ThreadPool | ✅ |
 | **NKTime** | Chrono, clock, date | ✅ |
-| **NKStream** | Flux binaire / texte, interface `NKIResource` | ✅ |
+| **NKStream** | Flux binaire / texte, interface `NkIResource` | ✅ |
 | **NKFileSystem** | Path, fichiers, watcher | ✅ |
 | **NKSerialization** | JSON / XML / YAML / binaire / NkNative | ✅ |
 | **NKReflection** | Réflexion (audit du 19/07 : mature, pont NKECS branché) | ✅ |

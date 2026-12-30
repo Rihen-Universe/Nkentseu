@@ -12,7 +12,7 @@ implémentations livrées : binaire en mémoire (`NkBinaryStream`), fichier
 
 | Phase / Composant | Statut | Effort | Priorité |
 |-------------------|--------|--------|----------|
-| Interface NkStream + flags OpenMode + Encoding | Livré | — | — |
+| Interface NkStream + flags OpenMode + NkEncoding | Livré | — | — |
 | NkBinaryStream (buffer mémoire, owned/borrowed, resize) | Livré | — | — |
 | NkFileStream (au-dessus de NkFile, mapping mode → NkFileMode) | Livré | — | — |
 | NkConsoleStream (stdin/stdout/stderr, Win + POSIX) | Livré | — | — |
@@ -34,9 +34,9 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
 
 ### Interface et types
 - [NkStream](src/NKStream/NkStream.h) : interface abstraite avec
-  `OpenMode` (READ/WRITE/APPEND/BINARY/TEXT en flags), `Encoding`
+  `OpenMode` (READ/WRITE/APPEND/BINARY/TEXT en flags), `NkEncoding`
   (SYSTEM/UTF-8/UTF-16 LE/BE), `Read<T>`/`Write<T>` templatisés sur octets.
-- `Encoding` énuméré dans l'API mais `SetEncoding` / `GetEncoding` reviennent
+- `NkEncoding` énuméré dans l'API mais `SetEncoding` / `GetEncoding` reviennent
   au défaut système dans la base.
 
 ### Implémentations
@@ -64,7 +64,7 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
 ### Encoding réel sur ConsoleStream
 Windows lit déjà via `ReadConsoleW` (UTF-16) mais `WriteRaw` ne convertit pas
 encore UTF-8 → UTF-16 explicitement (à vérifier dans le .cpp). À câbler avec
-`SetEncoding(NK_UTF8)` honoré bidirectionnellement.
+`SetEncoding(NK_Encoding_UTF8)` honoré bidirectionnellement.
 
 ### Helpers typés
 - `Read<T>(&value)` retourne déjà `usize` count, manque `WriteInt32LE`,
@@ -82,9 +82,9 @@ encore UTF-8 → UTF-16 explicitement (à vérifier dans le .cpp). À câbler av
 
 ### Bug à vérifier
 Dans [NkConsoleStream.h](src/NKStream/NkConsoleStream.h) le ternaire `type ==
-NK_INPUT ? STD_INPUT_HANDLE : type == NK_INPUT ? STD_ERROR_HANDLE :
-STD_OUTPUT_HANDLE` répète `NK_INPUT` deux fois — le second devrait être
-`NK_ERROR`. Probable bug copy-paste qui shunte la sortie stderr.
+NK_StreamType_Input ? STD_INPUT_HANDLE : type == NK_StreamType_Input ? STD_ERROR_HANDLE :
+STD_OUTPUT_HANDLE` répète `NK_StreamType_Input` deux fois — le second devrait être
+`NK_StreamType_Error`. Probable bug copy-paste qui shunte la sortie stderr.
 
 ---
 
