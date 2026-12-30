@@ -44,8 +44,12 @@ with project("NKCamera"):
     cppdialect("C++17")
     location(".")
 
+    # (30/12/2026) NKCanvas retiré : aucun fichier de NKCamera (src, tests, essai) ne l'inclut ni n'appelle un de ses
+    # symboles (mesuré : NKCamera.lib se lie en entier sans lui) ; le registre config/modules.jenga ne le porte pas
+    # non plus. L'ancienne liste, gardée pour mémoire :
+    # ["NKCore", "NKPlatform", "NKMath", "NKMemory", "NKContainers", "NKLogger", "NKThreading", "NKTime", "NKWindow", "NKCanvas", "NKImage", "NKStream", "NKFileSystem"],
     nkentseudependson(
-        ["NKCore", "NKPlatform", "NKMath", "NKMemory", "NKContainers", "NKLogger", "NKThreading", "NKTime", "NKWindow", "NKCanvas", "NKImage", "NKStream", "NKFileSystem"],
+        ["NKCore", "NKPlatform", "NKMath", "NKMemory", "NKContainers", "NKLogger", "NKThreading", "NKTime", "NKWindow", "NKImage", "NKStream", "NKFileSystem"],
         selfexport="NKCamera",
         extra_includes=["%{wks.location}/Externals"],
     )
@@ -196,10 +200,10 @@ with project("NKCamera"):
         with test():
             testfiles(["tests/**.cpp"])
             # Force explicit static link order for GNU/MinGW linkers.
+            # (30/12/2026) "NKCanvas" retiré, entre "NKImage" et "NKWindow" : les tests ne l'emploient pas (voir plus haut).
             links([
                 "NKCamera",
                 "NKImage",
-                "NKCanvas",
                 "NKWindow",
                 "NKStream",
                 "NKFileSystem",
@@ -234,8 +238,10 @@ if os.environ.get("NK_PHOTO_ESSAI") == "1":
         cppdialect("C++17")
         location(".")
         files(["essai/**.cpp"])
+        # (30/12/2026) "NKCanvas" retiré, entre "NKWindow" et "NKImage" : essai/main.cpp ne l'inclut pas et aucun des
+        # modules de la liste ne le demande (voir plus haut). Essai Android seulement : non reconstruit ce jour-là.
         nkentseudependson(
-            ["NKCamera", "NKEvent", "NKWindow", "NKCanvas", "NKImage", "NKStream", "NKFileSystem", "NKLogger", "NKThreading",
+            ["NKCamera", "NKEvent", "NKWindow", "NKImage", "NKStream", "NKFileSystem", "NKLogger", "NKThreading",
              "NKTime", "NKMath", "NKContainers", "NKMemory", "NKCore", "NKPlatform"],
             extra_includes=["%{wks.location}/Externals"],
         )

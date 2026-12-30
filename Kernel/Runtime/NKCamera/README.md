@@ -1,6 +1,6 @@
 # NKCamera
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech -->
 
 ## En bref (24/12/2026)
 
@@ -15,8 +15,9 @@ Camera NDK (Android), la caméra de HarmonyOS, V4L2 (Linux), getUserMedia (Web),
 caméra simulée pour les bancs (`Synthetic`).
 
 **Dépendances.** `NKCore`, `NKPlatform`, `NKMath`, `NKMemory`, `NKContainers`, `NKLogger`, `NKThreading`, `NKTime`,
-`NKWindow`, `NKCanvas`, `NKImage`, `NKStream`, `NKFileSystem` (déclarées dans `NKCamera.jenga` par
-`nkentseudependson`). Construction par Jenga depuis la racine.
+`NKWindow`, `NKImage`, `NKStream`, `NKFileSystem` (déclarées dans `NKCamera.jenga` par
+`nkentseudependson` ; `NKCanvas`, que NKCamera n'emploie pas, en est retiré depuis le 30/12/2026). Construction
+par Jenga depuis la racine.
 
 **Noms.** Les noms du code sont en anglais, la documentation en français (blocs `/** @brief @param @return */`
 au-dessus de chaque symbole public, `@ingroup` sur chaque type). Les tables du renommage de ce module sont

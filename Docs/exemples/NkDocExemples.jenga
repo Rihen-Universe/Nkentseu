@@ -74,13 +74,16 @@ _DEPS_EN_PLUS = {
     # ces modules : la fermeture transitive ne donne pas ce que le module lit vraiment. Mêmes noms que dans leur .jenga :
     #   NKAudio : NkOpusCodec appelle NKMedia (NkOpusFile::Decode) -> référence indéfinie ;
     #   NKImage : ses en-têtes incluent NKStream/NkIResource.h -> fichier introuvable ;
-    #   NKCamera : ses en-têtes incluent NKWindow/Core/NkTypes.h ; la bibliothèque lit NKCanvas, NKImage, NKTime... ;
+    #   NKCamera : ses en-têtes incluent NKWindow/Core/NkTypes.h ; la bibliothèque lit NKImage, NKTime... ;
+    #     (30/12/2026) NKCanvas retiré de cette liste et de NKCamera.jenga : aucun fichier de NKCamera ne l'emploie (la
+    #     bibliothèque se lie en entier sans lui). L'ancienne liste : ["NKThreading", "NKTime", "NKWindow", "NKCanvas",
+    #     "NKImage", "NKStream", "NKFileSystem"] ;
     #   NKSL : glslang et SPIRV-Cross (NkGLSLCompiler : glslang::InitializeProcess indéfini) ;
     #   NKWindow : NkWindowPlace lit NKFileSystem, la fenêtre NKTime (NkChrono::Now indéfini) ; donc aussi NKXR et NKRHI,
     #     qui lisent NKWindow ; NKRHI lie en plus glad (gladLoadGL indéfini), glslang et SPIRV-Cross (par NKSL).
     "NKAudio": ["NKMedia"],
     "NKImage": ["NKStream"],
-    "NKCamera": ["NKThreading", "NKTime", "NKWindow", "NKCanvas", "NKImage", "NKStream", "NKFileSystem"],
+    "NKCamera": ["NKThreading", "NKTime", "NKWindow", "NKImage", "NKStream", "NKFileSystem"],
     "NKSL": ["NKGLSlang", "NKSPIRVCross"],
     "NKWindow": ["NKTime", "NKThreading", "NKFileSystem"],
     "NKXR": ["NKThreading", "NKFileSystem"],
