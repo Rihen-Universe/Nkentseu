@@ -369,7 +369,7 @@ static void TestAssetMetadataSerialization() {
 	NkAssetMetadata meta;
 	meta.id = NkAssetId::Generate();
 	meta.assetPath = NkAssetPath("/Game/Meshes/Cube");
-	meta.type = NkAssetType::StaticMesh;
+	meta.type = NkAssetType::NK_AssetType_Static_Mesh;
 	meta.typeName = NkString("UStaticMesh");
 	meta.assetVersion = 3u;
 	meta.AddTag("renderable");
@@ -387,7 +387,7 @@ static void TestAssetMetadataSerialization() {
 	EXPECT_TRUE(meta2.id == meta.id);
 	EXPECT_STR(meta2.assetPath.path.CStr(), "/Game/Meshes/Cube");
 	EXPECT_STR(meta2.assetPath.name.CStr(), "Cube");
-	EXPECT_EQ(meta2.type, NkAssetType::StaticMesh);
+	EXPECT_EQ(meta2.type, NkAssetType::NK_AssetType_Static_Mesh);
 	EXPECT_EQ(meta2.assetVersion, 3u);
 	EXPECT_EQ(meta2.tags.Size(), 2u);
 	EXPECT_TRUE(meta2.HasTag("renderable"));
@@ -408,7 +408,7 @@ static void TestAssetIO() {
 	NkAssetMetadata meta;
 	meta.id = NkAssetId::Generate();
 	meta.assetPath = NkAssetPath("/Game/Textures/Albedo");
-	meta.type = NkAssetType::Texture2D;
+	meta.type = NkAssetType::NK_AssetType_Texture_2D;
 	meta.typeName = NkString("UTexture2D");
 	meta.AddTag("albedo");
 
@@ -458,7 +458,7 @@ static void TestAssetRegistry() {
 	NkAssetRecord r1;
 	r1.id = NkAssetId::Generate();
 	r1.assetPath = NkAssetPath("/Game/Meshes/Cube");
-	r1.type = NkAssetType::StaticMesh;
+	r1.type = NkAssetType::NK_AssetType_Static_Mesh;
 	r1.typeName = NkString("UStaticMesh");
 	r1.diskPath = NkString("/Content/Meshes/Cube.nkasset");
 	reg.Register(r1);
@@ -466,7 +466,7 @@ static void TestAssetRegistry() {
 	NkAssetRecord r2;
 	r2.id = NkAssetId::Generate();
 	r2.assetPath = NkAssetPath("/Game/Materials/M_Metal");
-	r2.type = NkAssetType::Material;
+	r2.type = NkAssetType::NK_AssetType_Material;
 	r2.typeName = NkString("UMaterial");
 	r2.diskPath = NkString("/Content/Materials/M_Metal.nkasset");
 	reg.Register(r2);
@@ -475,8 +475,8 @@ static void TestAssetRegistry() {
 
 	// const char *regPath = "/tmp/test_registry.nkreg";
 	// (avant le 25/12) Même défaut que tmpPath plus haut : « Cannot open registry file » et 5 FAIL sous Windows.
-	const NkPath tmpRegistre = NkPath::GetTempDirectory() / "test_registry.nkreg";
-	const char *regPath = tmpRegistre.CStr();
+	const NkPath tmpRegistry = NkPath::GetTempDirectory() / "test_registry.nkreg";
+	const char *regPath = tmpRegistry.CStr();
 	NkString err;
 	EXPECT_TRUE(reg.SaveRegistry(regPath, &err));
 	if (!err.Empty())
@@ -493,11 +493,11 @@ static void TestAssetRegistry() {
 	EXPECT_TRUE(found != nullptr);
 	if (found) {
 		EXPECT_TRUE(found->id == r1.id);
-		EXPECT_EQ(found->type, NkAssetType::StaticMesh);
+		EXPECT_EQ(found->type, NkAssetType::NK_AssetType_Static_Mesh);
 	}
 
 	NkVector<const NkAssetRecord *> meshes;
-	reg2.GetByType(NkAssetType::StaticMesh, meshes);
+	reg2.GetByType(NkAssetType::NK_AssetType_Static_Mesh, meshes);
 	EXPECT_EQ(meshes.Size(), 1u);
 }
 

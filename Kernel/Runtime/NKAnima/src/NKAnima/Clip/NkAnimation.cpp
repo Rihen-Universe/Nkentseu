@@ -349,7 +349,7 @@ namespace nkentseu {
 		// machine le RELIT toujours, le clip le REFUSE en le nommant.
 		// ⚠️ Ni .nkanim ni .nkanimctl ne passent par NkAssetFileHeader : NKAnima
 		// ne tire pas NKSerialization. La correspondance type <-> extension, elle,
-		// est dans NKSerialization (NkAssetType::Animation / AnimationController,
+		// est dans NKSerialization (NkAssetType::NK_AssetType_Animation / AnimationController,
 		// NkAssetExtensionFor) — et nulle part ici.
 		// =====================================================================
 		namespace {

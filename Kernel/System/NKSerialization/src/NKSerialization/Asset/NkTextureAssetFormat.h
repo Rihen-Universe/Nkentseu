@@ -77,22 +77,22 @@ namespace nkentseu {
 	 * reutilises (ce ne sont pas les valeurs d'une enumeration du moteur). 1xxx = compresses par blocs.
 	 */
 	enum NkTexFormatCode : nk_uint32 {
-		NKTEXFMT_UNKNOWN = 0u,
+		NK_TexFormatCode_Unknown = 0u,
 
 		// Valeur de DEMANDE, jamais ecrite dans un fichier : « choisis pour moi ».
-		NKTEXFMT_AUTO = 0xFFFFFFFFu,
+		NK_TexFormatCode_Auto = 0xFFFFFFFFu,
 
 		// ── 1..99 : non compresses, un octet par canal ──
-		NKTEXFMT_R8_UNORM = 1u,
-		NKTEXFMT_RG8_UNORM = 2u,
-		NKTEXFMT_RGB8_UNORM = 3u,
-		NKTEXFMT_RGBA8_UNORM = 4u,
-		NKTEXFMT_RGB8_SRGB = 5u,
-		NKTEXFMT_RGBA8_SRGB = 6u,
+		NK_TexFormatCode_R8_Unorm = 1u,
+		NK_TexFormatCode_RG8_Unorm = 2u,
+		NK_TexFormatCode_RGB8_Unorm = 3u,
+		NK_TexFormatCode_RGBA8_Unorm = 4u,
+		NK_TexFormatCode_RGB8_SRGB = 5u,
+		NK_TexFormatCode_RGBA8_SRGB = 6u,
 
 		// ── 100..199 : non compresses, flottants ──
-		NKTEXFMT_RGB32_FLOAT = 100u,
-		NKTEXFMT_RGBA32_FLOAT = 101u,
+		NK_TexFormatCode_RGB32_Float = 100u,
+		NK_TexFormatCode_RGBA32_Float = 101u,
 
 		// ── 1000..1999 : compresses par blocs — PALIER SUIVANT, NON LIVRE.
 		//    Les codes sont reserves ici pour qu'un fichier ecrit aujourd'hui
@@ -100,17 +100,17 @@ namespace nkentseu {
 		//    four ne les produit pas encore, et le RHI ne sait pas les
 		//    televerser (`NkFormatBytesPerPixel` rend 0 pour tous les formats
 		//    par blocs — mesure du 2026-09-05).
-		NKTEXFMT_BC1_RGB_UNORM = 1000u,
-		NKTEXFMT_BC1_RGB_SRGB = 1001u,
-		NKTEXFMT_BC3_UNORM = 1002u,
-		NKTEXFMT_BC3_SRGB = 1003u,
-		NKTEXFMT_BC5_UNORM = 1004u,
-		NKTEXFMT_BC7_UNORM = 1005u,
-		NKTEXFMT_BC7_SRGB = 1006u,
-		NKTEXFMT_ETC2_RGB_UNORM = 1100u,
-		NKTEXFMT_ETC2_RGBA_UNORM = 1101u,
-		NKTEXFMT_ASTC_4X4_UNORM = 1200u,
-		NKTEXFMT_ASTC_4X4_SRGB = 1201u,
+		NK_TexFormatCode_BC1_RGB_Unorm = 1000u,
+		NK_TexFormatCode_BC1_RGB_SRGB = 1001u,
+		NK_TexFormatCode_BC3_Unorm = 1002u,
+		NK_TexFormatCode_BC3_SRGB = 1003u,
+		NK_TexFormatCode_BC5_Unorm = 1004u,
+		NK_TexFormatCode_BC7_Unorm = 1005u,
+		NK_TexFormatCode_BC7_SRGB = 1006u,
+		NK_TexFormatCode_ETC2_RGB_Unorm = 1100u,
+		NK_TexFormatCode_ETC2_RGBA_Unorm = 1101u,
+		NK_TexFormatCode_ASTC_4x4_Unorm = 1200u,
+		NK_TexFormatCode_ASTC_4x4_SRGB = 1201u,
 	};
 
 	// Octets par pixel d'un format NON compresse. Rend 0 pour un format
@@ -127,19 +127,19 @@ namespace nkentseu {
 	 */
 	[[nodiscard]] inline nk_uint32 NkTexFormatBytesPerPixel(nk_uint32 code) noexcept {
 		switch (code) {
-			case NKTEXFMT_R8_UNORM:
+			case NK_TexFormatCode_R8_Unorm:
 				return 1u;
-			case NKTEXFMT_RG8_UNORM:
+			case NK_TexFormatCode_RG8_Unorm:
 				return 2u;
-			case NKTEXFMT_RGB8_UNORM:
-			case NKTEXFMT_RGB8_SRGB:
+			case NK_TexFormatCode_RGB8_Unorm:
+			case NK_TexFormatCode_RGB8_SRGB:
 				return 3u;
-			case NKTEXFMT_RGBA8_UNORM:
-			case NKTEXFMT_RGBA8_SRGB:
+			case NK_TexFormatCode_RGBA8_Unorm:
+			case NK_TexFormatCode_RGBA8_SRGB:
 				return 4u;
-			case NKTEXFMT_RGB32_FLOAT:
+			case NK_TexFormatCode_RGB32_Float:
 				return 12u;
-			case NKTEXFMT_RGBA32_FLOAT:
+			case NK_TexFormatCode_RGBA32_Float:
 				return 16u;
 			default:
 				return 0u;
@@ -163,8 +163,9 @@ namespace nkentseu {
 	 * @return true si le format est en sRGB, false sinon.
 	 */
 	[[nodiscard]] inline bool NkTexFormatIsSrgb(nk_uint32 code) noexcept {
-		return code == NKTEXFMT_RGB8_SRGB || code == NKTEXFMT_RGBA8_SRGB || code == NKTEXFMT_BC1_RGB_SRGB ||
-			   code == NKTEXFMT_BC3_SRGB || code == NKTEXFMT_BC7_SRGB || code == NKTEXFMT_ASTC_4X4_SRGB;
+		return code == NK_TexFormatCode_RGB8_SRGB || code == NK_TexFormatCode_RGBA8_SRGB ||
+			   code == NK_TexFormatCode_BC1_RGB_SRGB || code == NK_TexFormatCode_BC3_SRGB ||
+			   code == NK_TexFormatCode_BC7_SRGB || code == NK_TexFormatCode_ASTC_4x4_SRGB;
 	}
 
 	/**
@@ -175,43 +176,43 @@ namespace nkentseu {
 	 */
 	[[nodiscard]] inline const char *NkTexFormatName(nk_uint32 code) noexcept {
 		switch (code) {
-			case NKTEXFMT_R8_UNORM:
+			case NK_TexFormatCode_R8_Unorm:
 				return "R8_UNORM";
-			case NKTEXFMT_RG8_UNORM:
+			case NK_TexFormatCode_RG8_Unorm:
 				return "RG8_UNORM";
-			case NKTEXFMT_RGB8_UNORM:
+			case NK_TexFormatCode_RGB8_Unorm:
 				return "RGB8_UNORM";
-			case NKTEXFMT_RGBA8_UNORM:
+			case NK_TexFormatCode_RGBA8_Unorm:
 				return "RGBA8_UNORM";
-			case NKTEXFMT_RGB8_SRGB:
+			case NK_TexFormatCode_RGB8_SRGB:
 				return "RGB8_SRGB";
-			case NKTEXFMT_RGBA8_SRGB:
+			case NK_TexFormatCode_RGBA8_SRGB:
 				return "RGBA8_SRGB";
-			case NKTEXFMT_RGB32_FLOAT:
+			case NK_TexFormatCode_RGB32_Float:
 				return "RGB32_FLOAT";
-			case NKTEXFMT_RGBA32_FLOAT:
+			case NK_TexFormatCode_RGBA32_Float:
 				return "RGBA32_FLOAT";
-			case NKTEXFMT_BC1_RGB_UNORM:
+			case NK_TexFormatCode_BC1_RGB_Unorm:
 				return "BC1_UNORM";
-			case NKTEXFMT_BC1_RGB_SRGB:
+			case NK_TexFormatCode_BC1_RGB_SRGB:
 				return "BC1_SRGB";
-			case NKTEXFMT_BC3_UNORM:
+			case NK_TexFormatCode_BC3_Unorm:
 				return "BC3_UNORM";
-			case NKTEXFMT_BC3_SRGB:
+			case NK_TexFormatCode_BC3_SRGB:
 				return "BC3_SRGB";
-			case NKTEXFMT_BC5_UNORM:
+			case NK_TexFormatCode_BC5_Unorm:
 				return "BC5_UNORM";
-			case NKTEXFMT_BC7_UNORM:
+			case NK_TexFormatCode_BC7_Unorm:
 				return "BC7_UNORM";
-			case NKTEXFMT_BC7_SRGB:
+			case NK_TexFormatCode_BC7_SRGB:
 				return "BC7_SRGB";
-			case NKTEXFMT_ETC2_RGB_UNORM:
+			case NK_TexFormatCode_ETC2_RGB_Unorm:
 				return "ETC2_RGB";
-			case NKTEXFMT_ETC2_RGBA_UNORM:
+			case NK_TexFormatCode_ETC2_RGBA_Unorm:
 				return "ETC2_RGBA";
-			case NKTEXFMT_ASTC_4X4_UNORM:
+			case NK_TexFormatCode_ASTC_4x4_Unorm:
 				return "ASTC_4x4_UNORM";
-			case NKTEXFMT_ASTC_4X4_SRGB:
+			case NK_TexFormatCode_ASTC_4x4_SRGB:
 				return "ASTC_4x4_SRGB";
 			default:
 				return "inconnu";
@@ -226,11 +227,11 @@ namespace nkentseu {
 	 * @brief Drapeaux d'une texture (combinables par OU binaire).
 	 */
 	enum NkTexFlag : nk_uint32 {
-		NKTEXFLAG_NONE = 0u,
-		NKTEXFLAG_SRGB = 1u << 0,			 // l'echantillonnage doit deliner
-		NKTEXFLAG_CUBEMAP = 1u << 1,		 // arrayLayers == 6, ordre +X -X +Y -Y +Z -Z
-		NKTEXFLAG_ALPHA_PREMULT = 1u << 2,	 // couleur deja multipliee par alpha
-		NKTEXFLAG_PRECOMPUTED_MIPS = 1u << 3 // les niveaux > 0 sont dans le fichier
+		NK_TexFlag_None = 0u,
+		NK_TexFlag_SRGB = 1u << 0,			  // l'echantillonnage doit deliner
+		NK_TexFlag_Cubemap = 1u << 1,		  // arrayLayers == 6, ordre +X -X +Y -Y +Z -Z
+		NK_TexFlag_Alpha_Premult = 1u << 2,	  // couleur deja multipliee par alpha
+		NK_TexFlag_Precomputed_Mips = 1u << 3 // les niveaux > 0 sont dans le fichier
 	};
 
 	/**
@@ -238,9 +239,9 @@ namespace nkentseu {
 	 * @brief Mode d'adressage hors de [0, 1].
 	 */
 	enum NkTexAddressMode : nk_uint32 {
-		NKTEXADDR_REPEAT = 0u,
-		NKTEXADDR_CLAMP = 1u,
-		NKTEXADDR_MIRROR = 2u,
+		NK_TexAddressMode_Repeat = 0u,
+		NK_TexAddressMode_Clamp = 1u,
+		NK_TexAddressMode_Mirror = 2u,
 	};
 
 	/**
@@ -248,9 +249,9 @@ namespace nkentseu {
 	 * @brief Mode de filtrage a l'echantillonnage.
 	 */
 	enum NkTexFilterMode : nk_uint32 {
-		NKTEXFILTER_LINEAR = 0u,
-		NKTEXFILTER_NEAREST = 1u,
-		NKTEXFILTER_ANISO = 2u,
+		NK_TexFilterMode_Linear = 0u,
+		NK_TexFilterMode_Nearest = 1u,
+		NK_TexFilterMode_Aniso = 2u,
 	};
 
 	// =========================================================================
@@ -342,14 +343,14 @@ namespace nkentseu {
 	 * et octets d'en-tete d'une version plus recente (`unknownHeader`).
 	 */
 	struct NkTexBakeSettings {
-			nk_uint32 formatCode = NKTEXFMT_UNKNOWN;
+			nk_uint32 formatCode = NK_TexFormatCode_Unknown;
 			nk_uint32 width = 0u;
 			nk_uint32 height = 0u;
 			nk_uint32 depth = 1u;
 			nk_uint32 arrayLayers = 1u;
-			nk_uint32 flags = NKTEXFLAG_NONE;
-			nk_uint32 addressMode = NKTEXADDR_REPEAT;
-			nk_uint32 filterMode = NKTEXFILTER_LINEAR;
+			nk_uint32 flags = NK_TexFlag_None;
+			nk_uint32 addressMode = NK_TexAddressMode_Repeat;
+			nk_uint32 filterMode = NK_TexFilterMode_Linear;
 			nk_uint32 rowAlignment = 1u;
 			// Niveaux, dans l'ordre mip 0..N-1 pour la couche 0, puis couche 1, etc.
 			NkVector<NkTexSourceLevel> levels;
@@ -382,15 +383,15 @@ namespace nkentseu {
 	 */
 	struct NkTexView {
 			nk_uint32 version = 0u;
-			nk_uint32 formatCode = NKTEXFMT_UNKNOWN;
+			nk_uint32 formatCode = NK_TexFormatCode_Unknown;
 			nk_uint32 width = 0u;
 			nk_uint32 height = 0u;
 			nk_uint32 depth = 1u;
 			nk_uint32 arrayLayers = 1u;
 			nk_uint32 mipCount = 0u;
-			nk_uint32 flags = NKTEXFLAG_NONE;
-			nk_uint32 addressMode = NKTEXADDR_REPEAT;
-			nk_uint32 filterMode = NKTEXFILTER_LINEAR;
+			nk_uint32 flags = NK_TexFlag_None;
+			nk_uint32 addressMode = NK_TexAddressMode_Repeat;
+			nk_uint32 filterMode = NK_TexFilterMode_Linear;
 			nk_uint32 rowAlignment = 1u;
 			NkVector<NkTexLevelView> levels;
 			NkVector<nk_uint8> unknownHeader; // copie des octets d'en-tete non compris
@@ -401,7 +402,7 @@ namespace nkentseu {
 			 * @return true si le drapeau sRGB est pose, false sinon.
 			 */
 			[[nodiscard]] bool IsSrgb() const noexcept {
-				return (flags & NKTEXFLAG_SRGB) != 0u;
+				return (flags & NK_TexFlag_SRGB) != 0u;
 			}
 
 			/**
@@ -410,7 +411,7 @@ namespace nkentseu {
 			 * @return true si le drapeau cubemap est pose, false sinon.
 			 */
 			[[nodiscard]] bool IsCubemap() const noexcept {
-				return (flags & NKTEXFLAG_CUBEMAP) != 0u;
+				return (flags & NK_TexFlag_Cubemap) != 0u;
 			}
 	};
 
@@ -457,7 +458,7 @@ namespace nkentseu {
 												NkString *err = nullptr) noexcept {
 				out.Clear();
 
-				if (src.formatCode == NKTEXFMT_UNKNOWN)
+				if (src.formatCode == NK_TexFormatCode_Unknown)
 					return Refuse(err, "format de pixel inconnu");
 				if (src.width == 0u || src.height == 0u)
 					return Refuse(err, "dimensions nulles");
@@ -491,7 +492,7 @@ namespace nkentseu {
 
 				// ── Verification et positions des niveaux ──
 				NkVector<nk_uint32> offsets;
-				NkVector<nk_uint32> tailles;
+				NkVector<nk_uint32> sizes;
 				NkVector<nk_uint32> step;
 				nk_uint32 cursor = 0u;
 				for (nk_size i = 0; i < nLevels; ++i) {
@@ -507,7 +508,7 @@ namespace nkentseu {
 						return Refuse(err, "taille de niveau nulle");
 					step.PushBack(rowPitch);
 					offsets.PushBack(cursor);
-					tailles.PushBack(size);
+					sizes.PushBack(size);
 					cursor += size;
 				}
 
@@ -555,7 +556,7 @@ namespace nkentseu {
 					nktexdetail::WriteU32(out, step[i]);
 					nktexdetail::WriteU32(out, slice);
 					nktexdetail::WriteU32(out, offsets[i]);
-					nktexdetail::WriteU32(out, tailles[i]);
+					nktexdetail::WriteU32(out, sizes[i]);
 					nktexdetail::WriteU32(out, 0u); // reserve
 													// 8 * 4 = 32
 				}
@@ -563,7 +564,7 @@ namespace nkentseu {
 				// ── Pixels ──
 				for (nk_size i = 0; i < nLevels; ++i) {
 					const nk_uint8 *p = src.levels[i].data;
-					for (nk_uint32 k = 0; k < tailles[i]; ++k)
+					for (nk_uint32 k = 0; k < sizes[i]; ++k)
 						out.PushBack(p[k]);
 				}
 				return true;
@@ -726,7 +727,7 @@ namespace nkentseu {
 
 		NkAssetMetadata meta;
 		meta.id = NkAssetId::FromName(pathLogical);
-		meta.type = check.IsCubemap() ? NkAssetType::TextureCube : NkAssetType::Texture2D;
+		meta.type = check.IsCubemap() ? NkAssetType::NK_AssetType_Texture_Cube : NkAssetType::NK_AssetType_Texture_2D;
 		meta.typeName = NkString(NkAssetTypeName(meta.type));
 		meta.assetPath = NkAssetPath(pathLogical);
 		meta.assetVersion = 1u;

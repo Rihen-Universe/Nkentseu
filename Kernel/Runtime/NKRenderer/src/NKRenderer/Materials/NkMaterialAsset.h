@@ -26,7 +26,7 @@
 // Convention chemin logique : "/Materials/<categorie>/<nom>".
 //   ex: "/Materials/Metals/Gold", "/Materials/Plastics/RedRubber".
 //
-// Type asset : NkAssetType::Material (deja declare dans NkAssetMetadata.h).
+// Type asset : NkAssetType::NK_AssetType_Material (deja declare dans NkAssetMetadata.h).
 //
 // Dependances :
 //   - Les textures referencees sont stockees comme NkAssetId (resolution

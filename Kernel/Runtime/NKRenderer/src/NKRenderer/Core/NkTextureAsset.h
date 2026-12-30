@@ -22,7 +22,7 @@
 // Format binaire .nkasset Texture2D :
 //   Header(40B) + NkAssetMetadata + Payload(NkTextureAsset serialise)
 //
-// Type asset : NkAssetType::Texture2D (deja declare).
+// Type asset : NkAssetType::NK_AssetType_Texture_2D (deja declare).
 // =============================================================================
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NKSerialization/NkISerializable.h"

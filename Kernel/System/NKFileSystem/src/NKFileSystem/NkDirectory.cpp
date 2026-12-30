@@ -379,7 +379,8 @@ namespace nkentseu {
 		// Pour chaque sous-répertoire
 		for (usize i = 0; i < dirs.Size(); ++i) {
 			// Collecte des fichiers au niveau courant (non-récursif)
-			NkVector<NkString> files = GetFiles(dirs[i].CStr(), pattern, NkSearchOption::NK_SearchOption_Top_Directory_Only);
+			NkVector<NkString> files =
+				GetFiles(dirs[i].CStr(), pattern, NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			// Ajout des fichiers trouvés au vecteur de résultats
 			for (usize j = 0; j < files.Size(); ++j) {
@@ -398,7 +399,8 @@ namespace nkentseu {
 		// Pour chaque sous-répertoire
 		for (usize i = 0; i < dirs.Size(); ++i) {
 			// Collecte des sous-sous-répertoires au niveau courant
-			NkVector<NkString> subdirs = GetDirectories(dirs[i].CStr(), pattern, NkSearchOption::NK_SearchOption_Top_Directory_Only);
+			NkVector<NkString> subdirs =
+				GetDirectories(dirs[i].CStr(), pattern, NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			// Ajout des répertoires trouvés au vecteur de résultats
 			for (usize j = 0; j < subdirs.Size(); ++j) {

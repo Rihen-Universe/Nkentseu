@@ -70,8 +70,8 @@ namespace nkentseu {
 	// Initialisation sécurisée avec valeurs par défaut neutres.
 
 	NkDriveInfo::NkDriveInfo()
-		: Name(), Label(), Type(NkFileSystemType::NK_FileSystemType_Unknown), TotalSize(0), FreeSpace(0), AvailableSpace(0),
-		  IsReady(false) {
+		: Name(), Label(), Type(NkFileSystemType::NK_FileSystemType_Unknown), TotalSize(0), FreeSpace(0),
+		  AvailableSpace(0), IsReady(false) {
 		// Constructeur par défaut : tous les champs à l'état neutre
 		// IsReady = false signifie que les champs de taille ne sont pas fiables
 	}
@@ -126,9 +126,10 @@ namespace nkentseu {
 						// CORRIGE 25/12/2026 : la correspondance est maintenant GetFileSystemTypeFromName (eprouvee
 						// sans disque) ; elle reconnait aussi les valeurs d'enumeration qui n'etaient jamais produites.
 						// Ancien code, garde :
-						//   if (strcmp(fileSystemName, "NTFS") == 0) { info.Type = NkFileSystemType::NK_FileSystemType_NTFS; }
-						//   else if (strcmp(fileSystemName, "FAT32") == 0) { info.Type = NkFileSystemType::NK_FileSystemType_FAT32; }
-						//   else if (strcmp(fileSystemName, "exFAT") == 0) { info.Type = NkFileSystemType::NK_FileSystemType_ExFAT; }
+						//   if (strcmp(fileSystemName, "NTFS") == 0) { info.Type =
+						//   NkFileSystemType::NK_FileSystemType_NTFS; } else if (strcmp(fileSystemName, "FAT32") == 0)
+						//   { info.Type = NkFileSystemType::NK_FileSystemType_FAT32; } else if (strcmp(fileSystemName,
+						//   "exFAT") == 0) { info.Type = NkFileSystemType::NK_FileSystemType_ExFAT; }
 						info.Type = GetFileSystemTypeFromName(fileSystemName);
 						// Autres types : restent NK_FileSystemType_Unknown par défaut
 					}

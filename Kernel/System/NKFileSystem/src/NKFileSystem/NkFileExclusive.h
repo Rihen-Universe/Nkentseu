@@ -37,9 +37,9 @@ namespace nkentseu {
 	 * @brief Résultat de NkFileCreateExclusive.
 	 */
 	enum class NkCreateExclusiveResult {
-		NK_CreateExclusiveResult_Created,		   ///< Le nom était libre : le fichier est créé et le contenu écrit
+		NK_CreateExclusiveResult_Created,		 ///< Le nom était libre : le fichier est créé et le contenu écrit
 		NK_CreateExclusiveResult_Already_Exists, ///< Le nom était pris (fichier ou dossier) : rien n'est touché
-		NK_CreateExclusiveResult_Failed		   ///< Autre échec (dossier parent absent, droits, disque plein) : rien ne reste
+		NK_CreateExclusiveResult_Failed ///< Autre échec (dossier parent absent, droits, disque plein) : rien ne reste
 	};
 
 	/**
@@ -50,8 +50,9 @@ namespace nkentseu {
 	 * @param path Chemin UTF-8 du fichier à créer ; son dossier doit exister
 	 * @param data Octets à écrire (peut être nul si size vaut 0)
 	 * @param size Nombre d'octets
-	 * @return NK_CREATED, NK_CreateExclusiveResult_Already_Exists (rien n'est touché) ou NK_CreateExclusiveResult_Failed (rien ne reste ; aussi rendu si `path` est
-	 * nul ou vide, ou si `data` est nul avec `size` > 0)
+	 * @return NK_CREATED, NK_CreateExclusiveResult_Already_Exists (rien n'est touché) ou
+	 * NK_CreateExclusiveResult_Failed (rien ne reste ; aussi rendu si `path` est nul ou vide, ou si `data` est nul avec
+	 * `size` > 0)
 	 * @note Si l'écriture échoue après la création, le fichier que CET appel vient de créer est retiré (il n'a jamais
 	 *       contenu que des octets partiels de cet appel) et le résultat est NK_CreateExclusiveResult_Failed.
 	 */

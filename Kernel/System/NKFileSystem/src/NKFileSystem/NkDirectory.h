@@ -96,7 +96,7 @@ namespace nkentseu {
 	 */
 	enum class NkSearchOption {
 		NK_SearchOption_Top_Directory_Only, ///< Ne parcourir que le répertoire spécifié
-		NK_SearchOption_All_Directories	   ///< Parcours récursif de tous les sous-répertoires
+		NK_SearchOption_All_Directories		///< Parcours récursif de tous les sous-répertoires
 	};
 
 	// =====================================================================
@@ -237,8 +237,9 @@ namespace nkentseu {
 			 * @return NkVector<NkString> contenant les chemins complets des fichiers trouvés
 			 * @note Les chemins retournés sont normalisés avec '/' comme séparateur
 			 */
-			static NkVector<NkString> GetFiles(const char *path, const char *pattern = "*",
-											   NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
+			static NkVector<NkString>
+			GetFiles(const char *path, const char *pattern = "*",
+					 NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			/**
 			 * @fn GetFiles
@@ -248,8 +249,9 @@ namespace nkentseu {
 			 * @param option Option de recherche
 			 * @return NkVector<NkString> contenant les chemins complets des fichiers trouvés
 			 */
-			static NkVector<NkString> GetFiles(const NkPath &path, const char *pattern = "*",
-											   NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
+			static NkVector<NkString>
+			GetFiles(const NkPath &path, const char *pattern = "*",
+					 NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			/**
 			 * @fn GetDirectories
@@ -259,8 +261,9 @@ namespace nkentseu {
 			 * @param option Option de recherche (défaut : NK_SearchOption_Top_Directory_Only)
 			 * @return NkVector<NkString> contenant les chemins des sous-répertoires trouvés
 			 */
-			static NkVector<NkString> GetDirectories(const char *path, const char *pattern = "*",
-													 NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
+			static NkVector<NkString>
+			GetDirectories(const char *path, const char *pattern = "*",
+						   NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			/**
 			 * @fn GetDirectories
@@ -270,8 +273,9 @@ namespace nkentseu {
 			 * @param option Option de recherche
 			 * @return NkVector<NkString> contenant les chemins des sous-répertoires trouvés
 			 */
-			static NkVector<NkString> GetDirectories(const NkPath &path, const char *pattern = "*",
-													 NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
+			static NkVector<NkString>
+			GetDirectories(const NkPath &path, const char *pattern = "*",
+						   NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			/**
 			 * @fn GetEntries
@@ -282,8 +286,9 @@ namespace nkentseu {
 			 * @return NkVector<NkDirectoryEntry> contenant les entrées trouvées
 			 * @note Les métadonnées (Size, ModificationTime) peuvent être 0 selon la plateforme
 			 */
-			static NkVector<NkDirectoryEntry> GetEntries(const char *path, const char *pattern = "*",
-														 NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
+			static NkVector<NkDirectoryEntry>
+			GetEntries(const char *path, const char *pattern = "*",
+					   NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			/**
 			 * @fn GetEntries
@@ -293,8 +298,9 @@ namespace nkentseu {
 			 * @param option Option de recherche
 			 * @return NkVector<NkDirectoryEntry> contenant les entrées trouvées
 			 */
-			static NkVector<NkDirectoryEntry> GetEntries(const NkPath &path, const char *pattern = "*",
-														 NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
+			static NkVector<NkDirectoryEntry>
+			GetEntries(const NkPath &path, const char *pattern = "*",
+					   NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			// -------------------------------------------------------------
 			// SOUS-SECTION 2.3.3 : Copie et déplacement de répertoires

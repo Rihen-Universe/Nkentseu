@@ -68,7 +68,7 @@ namespace nkentseu {
 					logger.Warnf("[NkMaterialLibrary] skip '%s' : %s\n", files[i].CStr(), err.CStr());
 					continue;
 				}
-				if (meta.type != NkAssetType::Material)
+				if (meta.type != NkAssetType::NK_AssetType_Material)
 					continue;
 
 				NkAssetRecord rec;
@@ -172,7 +172,7 @@ namespace nkentseu {
 			// ID dans une scene/blueprint serialise.
 			NkString logicalPath = NkString("/Materials/") + asset.name;
 			meta.id = NkAssetId::FromName(logicalPath.View());
-			meta.type = NkAssetType::Material;
+			meta.type = NkAssetType::NK_AssetType_Material;
 			meta.typeName = NkString("Material");
 			meta.assetPath = NkAssetPath(logicalPath.View());
 			meta.assetVersion = 1u;

@@ -160,28 +160,28 @@ namespace nkentseu {
 		 */
 		enum class NkNativeType : nk_uint8 {
 			/// @brief Valeur nulle (aucune donnée)
-			NK_NATIVE_TYPE_NULL = 0,
+			NK_NativeType_Null = 0,
 
 			/// @brief Valeur booléenne (1 byte)
-			NK_NATIVE_TYPE_BOOL = 1,
+			NK_NativeType_Bool = 1,
 
 			/// @brief Entier signé 64 bits (8 bytes little-endian)
-			NK_NATIVE_TYPE_INT64 = 2,
+			NK_NativeType_Int64 = 2,
 
 			/// @brief Entier non-signé 64 bits (8 bytes little-endian)
-			NK_NATIVE_TYPE_UINT64 = 3,
+			NK_NativeType_Uint64 = 3,
 
 			/// @brief Flottant double précision (8 bytes IEEE 754)
-			NK_NATIVE_TYPE_FLOAT64 = 4,
+			NK_NativeType_Float64 = 4,
 
 			/// @brief Chaîne UTF-8 (ValueLen bytes raw)
-			NK_NATIVE_TYPE_STRING = 5,
+			NK_NativeType_String = 5,
 
 			/// @brief Objet imbriqué (sous-archive NkArchive)
-			NK_NATIVE_TYPE_OBJECT = 6,
+			NK_NativeType_Object = 6,
 
 			/// @brief Tableau d'éléments (count:4 + éléments)
-			NK_NATIVE_TYPE_ARRAY = 7,
+			NK_NativeType_Array = 7,
 
 		}; // enum class NkNativeType
 
@@ -647,33 +647,33 @@ namespace nkentseu {
 				 * @param t Type d'archive à convertir
 				 * @return NkNativeType correspondant pour l'encodage binaire
 				 * @note noexcept : garantie de non-levée d'exception
-				 * @note Fallback : tout type inconnu → NK_NATIVE_TYPE_STRING (tolérant)
+				 * @note Fallback : tout type inconnu → NK_NativeType_String (tolérant)
 				 *
 				 * Correspondances :
-				 *  - NK_VALUE_NULL    → NK_NATIVE_TYPE_NULL
-				 *  - NK_VALUE_BOOL    → NK_NATIVE_TYPE_BOOL
-				 *  - NK_VALUE_INT64   → NK_NATIVE_TYPE_INT64
-				 *  - NK_VALUE_UINT64  → NK_NATIVE_TYPE_UINT64
-				 *  - NK_VALUE_FLOAT64 → NK_NATIVE_TYPE_FLOAT64
-				 *  - NK_VALUE_STRING  → NK_NATIVE_TYPE_STRING
-				 *  - Autres           → NK_NATIVE_TYPE_STRING (fallback sécurisé)
+				 *  - NK_ArchiveValueType_Null    → NK_NativeType_Null
+				 *  - NK_ArchiveValueType_Bool    → NK_NativeType_Bool
+				 *  - NK_ArchiveValueType_Int64   → NK_NativeType_Int64
+				 *  - NK_ArchiveValueType_Uint64  → NK_NativeType_Uint64
+				 *  - NK_ArchiveValueType_Float64 → NK_NativeType_Float64
+				 *  - NK_ArchiveValueType_String  → NK_NativeType_String
+				 *  - Autres           → NK_NativeType_String (fallback sécurisé)
 				 */
 				static NkNativeType ValueTypeToNative(NkArchiveValueType t) noexcept {
 					switch (t) {
-						case NkArchiveValueType::NK_VALUE_NULL:
-							return NkNativeType::NK_NATIVE_TYPE_NULL;
-						case NkArchiveValueType::NK_VALUE_BOOL:
-							return NkNativeType::NK_NATIVE_TYPE_BOOL;
-						case NkArchiveValueType::NK_VALUE_INT64:
-							return NkNativeType::NK_NATIVE_TYPE_INT64;
-						case NkArchiveValueType::NK_VALUE_UINT64:
-							return NkNativeType::NK_NATIVE_TYPE_UINT64;
-						case NkArchiveValueType::NK_VALUE_FLOAT64:
-							return NkNativeType::NK_NATIVE_TYPE_FLOAT64;
-						case NkArchiveValueType::NK_VALUE_STRING:
-							return NkNativeType::NK_NATIVE_TYPE_STRING;
+						case NkArchiveValueType::NK_ArchiveValueType_Null:
+							return NkNativeType::NK_NativeType_Null;
+						case NkArchiveValueType::NK_ArchiveValueType_Bool:
+							return NkNativeType::NK_NativeType_Bool;
+						case NkArchiveValueType::NK_ArchiveValueType_Int64:
+							return NkNativeType::NK_NativeType_Int64;
+						case NkArchiveValueType::NK_ArchiveValueType_Uint64:
+							return NkNativeType::NK_NativeType_Uint64;
+						case NkArchiveValueType::NK_ArchiveValueType_Float64:
+							return NkNativeType::NK_NativeType_Float64;
+						case NkArchiveValueType::NK_ArchiveValueType_String:
+							return NkNativeType::NK_NativeType_String;
 						default:
-							return NkNativeType::NK_NATIVE_TYPE_STRING;
+							return NkNativeType::NK_NativeType_String;
 					}
 				}
 
@@ -697,17 +697,17 @@ namespace nkentseu {
 				 */
 				static nk_uint32 ValueSize(const NkArchiveValue &v, NkNativeType t) noexcept {
 					switch (t) {
-						case NkNativeType::NK_NATIVE_TYPE_NULL:
+						case NkNativeType::NK_NativeType_Null:
 							return 0u;
-						case NkNativeType::NK_NATIVE_TYPE_BOOL:
+						case NkNativeType::NK_NativeType_Bool:
 							return 1u;
-						case NkNativeType::NK_NATIVE_TYPE_INT64:
+						case NkNativeType::NK_NativeType_Int64:
 							return 8u;
-						case NkNativeType::NK_NATIVE_TYPE_UINT64:
+						case NkNativeType::NK_NativeType_Uint64:
 							return 8u;
-						case NkNativeType::NK_NATIVE_TYPE_FLOAT64:
+						case NkNativeType::NK_NativeType_Float64:
 							return 8u;
-						case NkNativeType::NK_NATIVE_TYPE_STRING:
+						case NkNativeType::NK_NativeType_String:
 							return static_cast<nk_uint32>(v.text.Length());
 						default:
 							return 0u;
@@ -734,21 +734,21 @@ namespace nkentseu {
 				 */
 				static void WriteValue(const NkArchiveValue &v, NkNativeType t, NkVector<nk_uint8> &out) noexcept {
 					switch (t) {
-						case NkNativeType::NK_NATIVE_TYPE_NULL:
+						case NkNativeType::NK_NativeType_Null:
 							break;
-						case NkNativeType::NK_NATIVE_TYPE_BOOL:
+						case NkNativeType::NK_NativeType_Bool:
 							io::WriteU8(out, v.raw.b ? 1u : 0u);
 							break;
-						case NkNativeType::NK_NATIVE_TYPE_INT64:
+						case NkNativeType::NK_NativeType_Int64:
 							io::WriteU64LE(out, static_cast<nk_uint64>(v.raw.i));
 							break;
-						case NkNativeType::NK_NATIVE_TYPE_UINT64:
+						case NkNativeType::NK_NativeType_Uint64:
 							io::WriteU64LE(out, v.raw.u);
 							break;
-						case NkNativeType::NK_NATIVE_TYPE_FLOAT64:
+						case NkNativeType::NK_NativeType_Float64:
 							io::WriteF64(out, v.raw.f);
 							break;
-						case NkNativeType::NK_NATIVE_TYPE_STRING:
+						case NkNativeType::NK_NativeType_String:
 							io::WriteBytes(out, v.text.CStr(), v.text.Length());
 							break;
 						default:
@@ -912,7 +912,7 @@ namespace nkentseu {
 				// Type = Object, longueur = taille du sous-bloc
 				NkVector<nk_uint8> sub;
 				WriteArchivePayload(*node.object, sub);
-				io::WriteU8(out, static_cast<nk_uint8>(NkNativeType::NK_NATIVE_TYPE_OBJECT));
+				io::WriteU8(out, static_cast<nk_uint8>(NkNativeType::NK_NativeType_Object));
 				io::WriteU32LE(out, static_cast<nk_uint32>(sub.Size()));
 				io::WriteBytes(out, sub.Data(), sub.Size());
 
@@ -923,7 +923,7 @@ namespace nkentseu {
 				for (nk_size i = 0; i < node.array.Size(); ++i) {
 					WriteNodePayload(node.array[i], sub);
 				}
-				io::WriteU8(out, static_cast<nk_uint8>(NkNativeType::NK_NATIVE_TYPE_ARRAY));
+				io::WriteU8(out, static_cast<nk_uint8>(NkNativeType::NK_NativeType_Array));
 				io::WriteU32LE(out, static_cast<nk_uint32>(sub.Size()));
 				io::WriteBytes(out, sub.Data(), sub.Size());
 			}
@@ -1191,17 +1191,17 @@ namespace nkentseu {
 					}
 
 					switch (nativeType) {
-						case NkNativeType::NK_NATIVE_TYPE_NULL:
+						case NkNativeType::NK_NativeType_Null:
 							out = NkArchiveNode(NkArchiveValue::Null());
 							break;
-						case NkNativeType::NK_NATIVE_TYPE_BOOL:
+						case NkNativeType::NK_NativeType_Bool:
 							if (valLen < 1u) {
 								return false;
 							}
 							out = NkArchiveNode(NkArchiveValue::FromBool(d[off] != 0u));
 							off += valLen;
 							break;
-						case NkNativeType::NK_NATIVE_TYPE_INT64:
+						case NkNativeType::NK_NativeType_Int64:
 							if (valLen < 8u) {
 								return false;
 							}
@@ -1209,25 +1209,25 @@ namespace nkentseu {
 								NkArchiveValue::FromInt64(static_cast<nk_int64>(io::ReadU64LE(d, sz, off))));
 							// off déjà avancé par ReadU64LE
 							break;
-						case NkNativeType::NK_NATIVE_TYPE_UINT64:
+						case NkNativeType::NK_NativeType_Uint64:
 							if (valLen < 8u) {
 								return false;
 							}
 							out = NkArchiveNode(NkArchiveValue::FromUInt64(io::ReadU64LE(d, sz, off)));
 							break;
-						case NkNativeType::NK_NATIVE_TYPE_FLOAT64:
+						case NkNativeType::NK_NativeType_Float64:
 							if (valLen < 8u) {
 								return false;
 							}
 							out = NkArchiveNode(NkArchiveValue::FromFloat64(io::ReadF64(d, sz, off)));
 							break;
-						case NkNativeType::NK_NATIVE_TYPE_STRING: {
+						case NkNativeType::NK_NativeType_String: {
 							NkString s(reinterpret_cast<const char *>(d + off), valLen);
 							out = NkArchiveNode(NkArchiveValue::FromString(s.View()));
 							off += valLen;
 							break;
 						}
-						case NkNativeType::NK_NATIVE_TYPE_OBJECT: {
+						case NkNativeType::NK_NativeType_Object: {
 							NkArchive sub;
 							nk_size subOff = 0;
 							if (!ReadArchivePayload(d + off, valLen, subOff, sub, err)) {
@@ -1237,7 +1237,7 @@ namespace nkentseu {
 							out.SetObject(sub);
 							break;
 						}
-						case NkNativeType::NK_NATIVE_TYPE_ARRAY: {
+						case NkNativeType::NK_NativeType_Array: {
 							out.MakeArray();
 							const nk_uint8 *arrData = d + off;
 							nk_size arrOff = 0;

@@ -133,34 +133,34 @@ namespace nkentseu {
 		 * @note Retourne toujours une string valide (défaut: "string")
 		 *
 		 * Correspondances type → string :
-		 *  - NK_VALUE_NULL    → "null"
-		 *  - NK_VALUE_BOOL    → "bool"
-		 *  - NK_VALUE_INT64   → "int64"
-		 *  - NK_VALUE_UINT64  → "uint64"
-		 *  - NK_VALUE_FLOAT64 → "float64"
-		 *  - NK_VALUE_STRING  → "string" (et tout type inconnu)
+		 *  - NK_ArchiveValueType_Null    → "null"
+		 *  - NK_ArchiveValueType_Bool    → "bool"
+		 *  - NK_ArchiveValueType_Int64   → "int64"
+		 *  - NK_ArchiveValueType_Uint64  → "uint64"
+		 *  - NK_ArchiveValueType_Float64 → "float64"
+		 *  - NK_ArchiveValueType_String  → "string" (et tout type inconnu)
 		 *
 		 * @note Utilisé pour l'attribut type= dans les éléments <entry>.
 		 *       Permet la reconstruction exacte du type lors du parsing.
 		 *
 		 * @example
 		 * @code
-		 * NkTypeStr(NK_VALUE_BOOL)    → "bool"
-		 * NkTypeStr(NK_VALUE_FLOAT64) → "float64"
-		 * NkTypeStr(NK_VALUE_STRING)  → "string"
+		 * NkTypeStr(NK_ArchiveValueType_Bool)    → "bool"
+		 * NkTypeStr(NK_ArchiveValueType_Float64) → "float64"
+		 * NkTypeStr(NK_ArchiveValueType_String)  → "string"
 		 * @endcode
 		 */
 		const char *NkTypeStr(NkArchiveValueType t) noexcept {
 			switch (t) {
-				case NkArchiveValueType::NK_VALUE_NULL:
+				case NkArchiveValueType::NK_ArchiveValueType_Null:
 					return "null";
-				case NkArchiveValueType::NK_VALUE_BOOL:
+				case NkArchiveValueType::NK_ArchiveValueType_Bool:
 					return "bool";
-				case NkArchiveValueType::NK_VALUE_INT64:
+				case NkArchiveValueType::NK_ArchiveValueType_Int64:
 					return "int64";
-				case NkArchiveValueType::NK_VALUE_UINT64:
+				case NkArchiveValueType::NK_ArchiveValueType_Uint64:
 					return "uint64";
-				case NkArchiveValueType::NK_VALUE_FLOAT64:
+				case NkArchiveValueType::NK_ArchiveValueType_Float64:
 					return "float64";
 				default:
 					return "string";
@@ -223,7 +223,7 @@ namespace nkentseu {
 				out.Append("\" type=\"");
 				out.Append(NkTypeStr(node.value.type));
 				out.Append("\">");
-				if (node.value.type != NkArchiveValueType::NK_VALUE_NULL) {
+				if (node.value.type != NkArchiveValueType::NK_ArchiveValueType_Null) {
 					out.Append(NkXMLEscape(node.value.text.View()));
 				}
 				out.Append("</entry>");

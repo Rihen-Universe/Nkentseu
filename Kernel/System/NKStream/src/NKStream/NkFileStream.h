@@ -66,7 +66,7 @@ namespace nkentseu {
 			// NK_READ_MODE   (0x01) -> NK_FileMode_Read
 			// NK_WRITE_MODE  (0x02) -> NK_WRITE  (+ NK_FileMode_Truncate par defaut sauf append)
 			// NK_APPEND_MODE        -> NK_FileMode_Append
-			// On force NK_BINARY pour usage stream (pas de conversion newline).
+			// On force NK_SerializationFormat_Binary pour usage stream (pas de conversion newline).
 			// ─────────────────────────────────────────────────────────────────
 			/**
 			 * @brief Ouvre un fichier.

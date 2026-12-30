@@ -417,7 +417,8 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_ANDROID)
 		// Fallback Android : si fopen echoue ET qu'on est en lecture seule
 		// (les assets de l'APK sont read-only), tenter via AAssetManager.
-		const bool isWriteMode = NkHasFlag(mode, NkFileMode::NK_FileMode_Write) || NkHasFlag(mode, NkFileMode::NK_FileMode_Append) ||
+		const bool isWriteMode = NkHasFlag(mode, NkFileMode::NK_FileMode_Write) ||
+								 NkHasFlag(mode, NkFileMode::NK_FileMode_Append) ||
 								 NkHasFlag(mode, NkFileMode::NK_FileMode_Truncate);
 		if (!isWriteMode) {
 			AAsset *asset = TryOpenAndroidAsset(path);
@@ -431,7 +432,8 @@ namespace nkentseu {
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
 		// Fallback HarmonyOS : si fopen echoue ET qu'on est en lecture seule
 		// (les rawfiles du HAP sont read-only), tenter via le rawfile manager.
-		const bool isWriteMode = NkHasFlag(mode, NkFileMode::NK_FileMode_Write) || NkHasFlag(mode, NkFileMode::NK_FileMode_Append) ||
+		const bool isWriteMode = NkHasFlag(mode, NkFileMode::NK_FileMode_Write) ||
+								 NkHasFlag(mode, NkFileMode::NK_FileMode_Append) ||
 								 NkHasFlag(mode, NkFileMode::NK_FileMode_Truncate);
 		if (!isWriteMode) {
 			RawFile64 *raw = TryOpenHarmonyRawFile(path);

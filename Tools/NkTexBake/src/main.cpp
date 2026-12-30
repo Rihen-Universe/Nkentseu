@@ -203,11 +203,11 @@ int main(int argc, char **argv) {
 	bool toCache = false;
 	bool forcer = false;
 	const char *dossier = nullptr;
-	nk_uint32 addressing = NKTEXADDR_REPEAT;
+	nk_uint32 addressing = NK_TexAddressMode_Repeat;
 	// Le defaut SUIT `NkLoadOptions::useAnisotropic == true`. Ce champ entre dans
 	// l'empreinte : s'il divergeait, le moteur ne trouverait jamais ce que ce
 	// four a pre-cuit, et rien ne le dirait.
-	nk_uint32 filter = NKTEXFILTER_ANISO;
+	nk_uint32 filter = NK_TexFilterMode_Aniso;
 
 	for (int i = 1; i < argc; ++i) {
 		const char *a = argv[i];
@@ -233,11 +233,11 @@ int main(int argc, char **argv) {
 		} else if (std::strcmp(a, "--adressage") == 0) {
 			const char *m = next();
 			if (m && std::strcmp(m, "repeat") == 0)
-				addressing = NKTEXADDR_REPEAT;
+				addressing = NK_TexAddressMode_Repeat;
 			else if (m && std::strcmp(m, "clamp") == 0)
-				addressing = NKTEXADDR_CLAMP;
+				addressing = NK_TexAddressMode_Clamp;
 			else if (m && std::strcmp(m, "mirror") == 0)
-				addressing = NKTEXADDR_MIRROR;
+				addressing = NK_TexAddressMode_Mirror;
 			else {
 				std::printf("[NkTexBake] --adressage attend « repeat », « clamp » ou « mirror ».\n");
 				return 2;
@@ -245,11 +245,11 @@ int main(int argc, char **argv) {
 		} else if (std::strcmp(a, "--filtre") == 0) {
 			const char *m = next();
 			if (m && std::strcmp(m, "aniso") == 0)
-				filter = NKTEXFILTER_ANISO;
+				filter = NK_TexFilterMode_Aniso;
 			else if (m && std::strcmp(m, "lineaire") == 0)
-				filter = NKTEXFILTER_LINEAR;
+				filter = NK_TexFilterMode_Linear;
 			else if (m && std::strcmp(m, "proche") == 0)
-				filter = NKTEXFILTER_NEAREST;
+				filter = NK_TexFilterMode_Nearest;
 			else {
 				std::printf("[NkTexBake] --filtre attend « aniso », « lineaire » ou « proche ».\n");
 				return 2;
@@ -487,7 +487,7 @@ int main(int argc, char **argv) {
 		if (point != NkString::npos)
 			outputPath = outputPath.SubStr(0, point);
 		outputPath.Append(".");
-		outputPath.Append(NkAssetExtensionFor(NkAssetType::Texture2D));
+		outputPath.Append(NkAssetExtensionFor(NkAssetType::NK_AssetType_Texture_2D));
 	}
 
 	NkString logical;

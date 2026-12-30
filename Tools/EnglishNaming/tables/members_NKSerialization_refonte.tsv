@@ -1,0 +1,4 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKSerialization : § 5.7 (visibilité -> préfixe m), membres.py, 29/12
+NKSerialization	field	Calculator::mTotal	Total	Kernel/System/NKSerialization/tests/test_reflect_phase5.cpp	

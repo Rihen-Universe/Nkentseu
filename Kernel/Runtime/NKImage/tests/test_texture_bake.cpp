@@ -250,7 +250,7 @@ namespace {
 		char d[220];
 
 		const bool dims = (view.width == nk_uint32(direct.Width()) && view.height == nk_uint32(direct.Height()) &&
-						   view.formatCode == nk_uint32(NKTEXFMT_RGBA8_SRGB) && view.IsSrgb());
+						   view.formatCode == nk_uint32(NK_TexFormatCode_RGBA8_SRGB) && view.IsSrgb());
 		std::snprintf(d, sizeof(d), "%ux%u format=%s srgb=%d", view.width, view.height,
 					  NkTexFormatName(view.formatCode), view.IsSrgb() ? 1 : 0);
 		Verdict("aller-retour / en-tete relu", dims, d);
@@ -348,7 +348,7 @@ namespace {
 		Verdict("mipmaps / chaque niveau = moyenne des blocs 2x2", gapMax == 0 && components > 0, d);
 
 		// ── Le drapeau doit DIRE que les mips sont dans le fichier.
-		Verdict("mipmaps / drapeau MIPS_PRECALCULES pose", (view.flags & nk_uint32(NKTEXFLAG_PRECOMPUTED_MIPS)) != 0u,
+		Verdict("mipmaps / drapeau MIPS_PRECALCULES pose", (view.flags & nk_uint32(NK_TexFlag_Precomputed_Mips)) != 0u,
 				"le fichier annonce porter ses niveaux");
 	}
 

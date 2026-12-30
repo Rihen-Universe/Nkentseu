@@ -300,7 +300,7 @@ static NkString WriteWitness(const NkArchive &ar, bool honorTrivia) noexcept {
 		// le litteral, lui, PORTE DEJA ses guillemets tels qu'ecrits.
 		if (honorTrivia) {
 			out.Append(e.node.Lexeme());
-		} else if (e.node.value.type == NkArchiveValueType::NK_VALUE_STRING) {
+		} else if (e.node.value.type == NkArchiveValueType::NK_ArchiveValueType_String) {
 			out.Append('"');
 			out.Append(e.node.value.text);
 			out.Append('"');
@@ -794,7 +794,7 @@ static bool EstCleReservee(const NkString &k) noexcept {
 
 static NkStringView ArcString(const NkArchive &ar, const char *key) noexcept {
 	const NkArchiveNode *n = const_cast<NkArchive &>(ar).FindNode(NkStringView(key));
-	if (!n || n->value.type != NkArchiveValueType::NK_VALUE_STRING) {
+	if (!n || n->value.type != NkArchiveValueType::NK_ArchiveValueType_String) {
 		return NkStringView("");
 	}
 	return NkStringView(n->value.text.Data());
@@ -1187,8 +1187,8 @@ static void T11_SectionInconnueVerbatim() {
 	//    elle disparaitrait du binaire natif et d'un export JSON sans que rien
 	//    ne le signale.
 	EXPECT_TRUE(ar.Has(NkStringView("$raw")));
-	EXPECT_TRUE(n->kind == NkNodeKind::NK_NODE_SCALAR
-				&& n->value.type == NkArchiveValueType::NK_VALUE_STRING);
+	EXPECT_TRUE(n->kind == NkNodeKind::NK_NodeKind_Scalar
+				&& n->value.type == NkArchiveValueType::NK_ArchiveValueType_String);
 }
 
 #include "NkGuiLayer.h"

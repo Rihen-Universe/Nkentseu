@@ -79,19 +79,19 @@ namespace nkentseu {
 	 * @enum NkFileSystemType
 	 * @brief Types de systèmes de fichiers reconnus pour identifier un volume.
 	 * @note NK_FileSystemType_Unknown est conservé pour compatibilité API (faute de frappe historique).
-	 * @note Seuls NK_FileSystemType_NTFS, NK_FileSystemType_FAT32 et NK_FileSystemType_ExFAT sont produits aujourd'hui (Windows) ; les autres valeurs sont
-	 * réservées.
+	 * @note Seuls NK_FileSystemType_NTFS, NK_FileSystemType_FAT32 et NK_FileSystemType_ExFAT sont produits aujourd'hui
+	 * (Windows) ; les autres valeurs sont réservées.
 	 */
 	enum class NkFileSystemType {
 		NK_FileSystemType_Unknown, ///< Type inconnu ou non détecté (compatibilité legacy).
-		NK_FileSystemType_NTFS,   ///< NTFS : système de fichiers Windows moderne.
-		NK_FileSystemType_FAT32,  ///< FAT32 : système legacy compatible multi-plateforme.
-		NK_FileSystemType_ExFAT,  ///< exFAT : optimisé pour supports amovibles de grande capacité.
-		NK_FileSystemType_Ext4,   ///< ext4 : système de fichiers Linux par défaut.
-		NK_FileSystemType_Ext3,   ///< ext3 : prédécesseur d'ext4, encore utilisé.
+		NK_FileSystemType_NTFS,	   ///< NTFS : système de fichiers Windows moderne.
+		NK_FileSystemType_FAT32,   ///< FAT32 : système legacy compatible multi-plateforme.
+		NK_FileSystemType_ExFAT,   ///< exFAT : optimisé pour supports amovibles de grande capacité.
+		NK_FileSystemType_Ext4,	   ///< ext4 : système de fichiers Linux par défaut.
+		NK_FileSystemType_Ext3,	   ///< ext3 : prédécesseur d'ext4, encore utilisé.
 		NK_FileSystemType_HFS,	   ///< HFS/HFS+ : système de fichiers macOS legacy.
-		NK_FileSystemType_APFS,   ///< APFS : Apple File System, macOS/iOS moderne.
-		NK_FileSystemType_Network ///< Système de fichiers réseau (SMB, NFS, etc.).
+		NK_FileSystemType_APFS,	   ///< APFS : Apple File System, macOS/iOS moderne.
+		NK_FileSystemType_Network  ///< Système de fichiers réseau (SMB, NFS, etc.).
 	};
 
 	// =====================================================================
@@ -528,8 +528,9 @@ namespace nkentseu {
 			 * @brief Traduit le nom d'un système de fichiers, tel que le rend le système (« NTFS », « exFAT »...), en
 			 * NkFileSystemType.
 			 * @param name Nom du système de fichiers ; la casse est ignorée.
-			 * @return NK_FileSystemType_NTFS, NK_FileSystemType_FAT32, NK_FileSystemType_ExFAT, NK_FileSystemType_Ext4, NK_FileSystemType_Ext3, NK_FileSystemType_HFS (« HFS » ou « HFS+ »), NK_FileSystemType_APFS, NK_FileSystemType_Network
-			 * (« NFS », « SMB », « CIFS »), sinon NK_FileSystemType_Unknown.
+			 * @return NK_FileSystemType_NTFS, NK_FileSystemType_FAT32, NK_FileSystemType_ExFAT, NK_FileSystemType_Ext4,
+			 * NK_FileSystemType_Ext3, NK_FileSystemType_HFS (« HFS » ou « HFS+ »), NK_FileSystemType_APFS,
+			 * NK_FileSystemType_Network (« NFS », « SMB », « CIFS »), sinon NK_FileSystemType_Unknown.
 			 * @note Sans accès au disque : GetDrives() s'en sert, et le banc l'éprouve sans dépendre des volumes de la
 			 * machine.
 			 */

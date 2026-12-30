@@ -82,7 +82,8 @@ namespace nkentseu {
 	// =============================================================================
 	// Constructeurs de la structure d'événement.
 
-	NkFileChangeEvent::NkFileChangeEvent() : Type(NkFileChangeType::NK_FileChangeType_Modified), Path(), OldPath(), Timestamp(0) {
+	NkFileChangeEvent::NkFileChangeEvent()
+		: Type(NkFileChangeType::NK_FileChangeType_Modified), Path(), OldPath(), Timestamp(0) {
 		// Initialisation par défaut : événement de type MODIFIED avec valeurs neutres
 		// Timestamp à 0 signifie "non initialisé" pour le consommateur
 	}

@@ -417,7 +417,7 @@ namespace nkentseu {
 					return v && v[0] == 'r' && v[1] == 'a' && v[2] == 'w';
 				}();
 				if (s_bruteForce)
-					bakeSettings.compression = NKTEXFMT_UNKNOWN;
+					bakeSettings.compression = NK_TexFormatCode_Unknown;
 			}
 
 			// 🔴 CE QUE LE DORSAL ACCEPTE, DEMANDE AU DORSAL.
@@ -427,14 +427,14 @@ namespace nkentseu {
 			// en BC1 pour un dorsal qui refuse les blocs (le logiciel), obtient un
 			// handle nul, retombe sur le codec, et RECOMMENCE au lancement
 			// suivant : un cache qui ne sert jamais et qui coute a chaque fois.
-			if (bakeSettings.compression == NKTEXFMT_AUTO && mDevice && !mDevice->GetCaps().textureCompressionBC) {
+			if (bakeSettings.compression == NK_TexFormatCode_Auto && mDevice && !mDevice->GetCaps().textureCompressionBC) {
 				static bool s_reported = false;
 				if (!s_reported) {
 					s_reported = true;
 					logger.Info("[NkTextureCache] ce dorsal n'annonce pas la compression BC : les actifs seront "
 								"cuits en BRUT. Ce message ne sera pas repete.\n");
 				}
-				bakeSettings.compression = NKTEXFMT_UNKNOWN;
+				bakeSettings.compression = NK_TexFormatCode_Unknown;
 			}
 
 			nk_uint64 fingerprint = 0u;
@@ -669,23 +669,23 @@ namespace nkentseu {
 		// =====================================================================
 		NkGPUFormat NkTextureLibrary::GpuFormatFromCode(uint32 code) {
 			switch (code) {
-				case NKTEXFMT_R8_UNORM:
+				case NK_TexFormatCode_R8_Unorm:
 					return NkGPUFormat::NK_GPUFormat_R8_Unorm;
-				case NKTEXFMT_RG8_UNORM:
+				case NK_TexFormatCode_RG8_Unorm:
 					return NkGPUFormat::NK_GPUFormat_RG8_Unorm;
-				case NKTEXFMT_RGBA8_UNORM:
+				case NK_TexFormatCode_RGBA8_Unorm:
 					return NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
-				case NKTEXFMT_RGBA8_SRGB:
+				case NK_TexFormatCode_RGBA8_SRGB:
 					return NkGPUFormat::NK_GPUFormat_RGBA8_SRGB;
-				case NKTEXFMT_RGB32_FLOAT:
+				case NK_TexFormatCode_RGB32_Float:
 					return NkGPUFormat::NK_GPUFormat_RGB32_Float;
-				case NKTEXFMT_RGBA32_FLOAT:
+				case NK_TexFormatCode_RGBA32_Float:
 					return NkGPUFormat::NK_GPUFormat_RGBA32_Float;
 				// Formats par blocs LIVRES : le RHI sait les televerser depuis le
 				// 2026-09-05 (arithmetique de blocs dans les quatre dorsaux).
-				case NKTEXFMT_BC1_RGB_UNORM:
+				case NK_TexFormatCode_BC1_RGB_Unorm:
 					return NkGPUFormat::NK_GPUFormat_BC1_RGB_Unorm;
-				case NKTEXFMT_BC1_RGB_SRGB:
+				case NK_TexFormatCode_BC1_RGB_SRGB:
 					return NkGPUFormat::NK_GPUFormat_BC1_RGB_SRGB;
 				default:
 					// Y compris NKTEXFMT_RGB8_* (aucun format GPU a 3 octets) et
@@ -752,7 +752,7 @@ namespace nkentseu {
 			NkTextureCache::AddUploadMs(writeTimer.Elapsed().ToMilliseconds());
 
 			NkLoadOptions o = opts;
-			o.useClampEdge = (view.addressMode == NKTEXADDR_CLAMP);
+			o.useClampEdge = (view.addressMode == NK_TexAddressMode_Clamp);
 			NkSamplerHandle samp = PickSampler(o);
 			NkTexHandle out = WrapRHI(rhi, samp, view.width, view.height, mips, d.debugName, false, true, fmt);
 			if (out.IsValid()) {

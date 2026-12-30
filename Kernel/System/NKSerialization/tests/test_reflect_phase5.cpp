@@ -52,14 +52,14 @@ static int s_fail = 0;
 // =============================================================================
 // ENUM DE TEST (categorie NK_TypeCategory_Enum)
 // =============================================================================
-enum class WeaponType : nk_uint8 { Sword = 0, Bow = 1, Staff = 2 };
-NKENTSEU_REFLECT_ENUM(WeaponType, Sword, Bow, Staff)
+enum class NkWeaponType : nk_uint8 { NK_WeaponType_Sword = 0, NK_WeaponType_Bow = 1, NK_WeaponType_Staff = 2 };
+NKENTSEU_REFLECT_ENUM(NkWeaponType, NK_WeaponType_Sword, NK_WeaponType_Bow, NK_WeaponType_Staff)
 
 // =============================================================================
 // CLASSE INSPECTEUR : props variees (range / tooltip / enum / hidden / readonly)
 // =============================================================================
-class Character {
-		NKENTSEU_REFLECT_CLASS(Character)
+class NkTestCharacter {
+		NKENTSEU_REFLECT_CLASS(NkTestCharacter)
 	public:
 		nk_int32 level; // int avec range
 		NKENTSEU_REFLECT_PROPERTY(level)
@@ -70,7 +70,7 @@ class Character {
 		NkString displayName; // string avec tooltip
 		NKENTSEU_REFLECT_PROPERTY(displayName)
 	public:
-		WeaponType weapon; // enum
+		NkWeaponType weapon; // enum
 		NKENTSEU_REFLECT_PROPERTY(weapon)
 	public:
 		// Propriete CACHEE de l'editeur (ne doit pas apparaitre dans l'enumeration).
@@ -79,14 +79,14 @@ class Character {
 		// Propriete READ-ONLY (apparait mais readOnly==true, SetPropertyByName echoue).
 		NKENTSEU_PROPERTY_FLAGS(nk_int32, hashCode, NK_ReflectMeta_Read_Only)
 	public:
-		Character()
-			: level(1), stamina(50.0f), displayName("Hero"), weapon(WeaponType::Sword), internalId(999),
+		NkTestCharacter()
+			: level(1), stamina(50.0f), displayName("Hero"), weapon(NkWeaponType::NK_WeaponType_Sword), internalId(999),
 			  hashCode(0xABCD) {
 		}
 };
 
 static void WireCharacterMeta() {
-	const auto &cls = Character::GetStaticClass();
+	const auto &cls = NkTestCharacter::GetStaticClass();
 	NkRegistry::Get().RegisterClass(&cls);
 
 	NkProperty &levelProp = const_cast<NkProperty &>(*cls.GetProperty("level"));
@@ -113,7 +113,7 @@ static const NkEditableProperty *FindProp(const NkVector<NkEditableProperty> &v,
 static void TestInspector() {
 	printf("[TEST] Inspecteur : EnumerateEditableProperties\n");
 
-	Character c;
+	NkTestCharacter c;
 	NkVector<NkEditableProperty> props = EnumerateEditableProperties(c);
 
 	// 'internalId' (HIDE_EDITOR) doit etre ABSENT. Les autres presents :
@@ -149,7 +149,7 @@ static void TestInspector() {
 	const NkEditableProperty *wp = FindProp(props, "weapon");
 	if (wp) {
 		EXPECT_EQ(wp->category, NkTypeCategory::NK_TypeCategory_Enum);
-		EXPECT_EQ(wp->value.ToInt64(), (nk_int64)WeaponType::Sword);
+		EXPECT_EQ(wp->value.ToInt64(), (nk_int64)NkWeaponType::NK_WeaponType_Sword);
 	}
 
 	// -- hashCode : read-only --
@@ -169,7 +169,7 @@ static void TestInspector() {
 	EXPECT_NEAR(c.stamina, 73.5f);
 
 	// Live-edit d'une string.
-	EXPECT_TRUE((SetPropertyValue<Character, NkString>(c, "displayName", NkString("Mage"))));
+	EXPECT_TRUE((SetPropertyValue<NkTestCharacter, NkString>(c, "displayName", NkString("Mage"))));
 	EXPECT_TRUE(c.displayName == NkString("Mage"));
 
 	// Live-read : doit refleter la modification.
@@ -188,7 +188,7 @@ static void TestInspector() {
 // =============================================================================
 // TEST 2 : INVOCATION DE METHODES (args > 0)
 // =============================================================================
-class Calculator {
+class NkCalculator {
 	public:
 		nk_int32 Add(nk_int32 a, nk_int32 b) {
 			return a + b;
@@ -203,24 +203,24 @@ class Calculator {
 		}
 
 		void Accumulate(nk_int32 v) {
-			mTotal += v;
+			Total += v;
 		}
 
 		nk_int32 GetTotal() const {
-			return mTotal;
+			return Total;
 		}
 
-		nk_int32 mTotal = 0;
+		nk_int32 Total = 0;
 };
 
 static void TestMethodInvocation() {
 	printf("[TEST] Invocation methode 2-args : Add(int,int)\n");
 
-	Calculator calc;
+	NkCalculator calc;
 	const NkType &intType = NkTypeOf<nk_int32>();
 
 	// -- Add(3,4) via Invoke (void**) brut --
-	NkMethod add = NkMethod::MakeFromMember(&calc, &Calculator::Add, "Add", intType);
+	NkMethod add = NkMethod::MakeFromMember(&calc, &NkCalculator::Add, "Add", intType);
 	EXPECT_TRUE(add.HasInvoke());
 	EXPECT_EQ(add.GetParameterCount(), (nk_usize)2);
 	EXPECT_EQ(&add.GetParameterType(0), &intType);
@@ -243,7 +243,7 @@ static void TestMethodInvocation() {
 	EXPECT_EQ(ret.ToInt64(), (nk_int64)42);
 
 	printf("[TEST] Invocation methode float 2-args : Scale(float,float)\n");
-	NkMethod scale = NkMethod::MakeFromMember(&calc, &Calculator::Scale, "Scale", NkTypeOf<nk_float32>());
+	NkMethod scale = NkMethod::MakeFromMember(&calc, &NkCalculator::Scale, "Scale", NkTypeOf<nk_float32>());
 	NkReflectVariant sargs[2] = {
 		NkReflectVariant::From<nk_float32>(2.5f),
 		NkReflectVariant::From<nk_float32>(4.0f),
@@ -253,7 +253,7 @@ static void TestMethodInvocation() {
 	EXPECT_NEAR((nk_float32)sret.ToFloat64(), 10.0f);
 
 	printf("[TEST] Invocation methode 3-args : Sum3(int,int,int)\n");
-	NkMethod sum3 = NkMethod::MakeFromMember(&calc, &Calculator::Sum3, "Sum3", intType);
+	NkMethod sum3 = NkMethod::MakeFromMember(&calc, &NkCalculator::Sum3, "Sum3", intType);
 	EXPECT_EQ(sum3.GetParameterCount(), (nk_usize)3);
 	NkReflectVariant args3[3] = {
 		NkReflectVariant::From<nk_int32>(100),
@@ -264,14 +264,14 @@ static void TestMethodInvocation() {
 	EXPECT_EQ(ret3.ToInt64(), (nk_int64)123);
 
 	printf("[TEST] Invocation methode void 1-arg + methode const 0-arg\n");
-	NkMethod acc = NkMethod::MakeFromMember(&calc, &Calculator::Accumulate, "Accumulate", NkTypeOf<void>());
+	NkMethod acc = NkMethod::MakeFromMember(&calc, &NkCalculator::Accumulate, "Accumulate", NkTypeOf<void>());
 	NkReflectVariant accArg[1] = {NkReflectVariant::From<nk_int32>(5)};
 	NkReflectVariant accRet = acc.InvokeVariant(&calc, accArg, 1);
 	EXPECT_TRUE(!accRet.IsValid()); // void -> variant invalide
-	EXPECT_EQ(calc.mTotal, 5);
+	EXPECT_EQ(calc.Total, 5);
 
 	// Methode CONST 0-arg (surcharge const + flag NK_MethodFlags_Const).
-	NkMethod getTotal = NkMethod::MakeFromMember(&calc, &Calculator::GetTotal, "GetTotal", intType);
+	NkMethod getTotal = NkMethod::MakeFromMember(&calc, &NkCalculator::GetTotal, "GetTotal", intType);
 	EXPECT_TRUE(getTotal.IsConst());
 	NkReflectVariant tot = getTotal.InvokeVariant(&calc, nullptr, 0);
 	EXPECT_EQ(tot.ToInt64(), (nk_int64)5);
@@ -280,8 +280,8 @@ static void TestMethodInvocation() {
 // =============================================================================
 // TEST 3 : SERIALISATION PROFONDE (Transform avec Vec3/Quat)
 // =============================================================================
-class Transform {
-		NKENTSEU_REFLECT_CLASS(Transform)
+class NkTestTransform {
+		NKENTSEU_REFLECT_CLASS(NkTestTransform)
 	public:
 		NkVec3f position;
 		NKENTSEU_REFLECT_PROPERTY(position)
@@ -292,7 +292,7 @@ class Transform {
 		NkVec3f scale;
 		NKENTSEU_REFLECT_PROPERTY(scale)
 	public:
-		Transform() : position(0, 0, 0), rotation(0, 0, 0, 1), scale(1, 1, 1) {
+		NkTestTransform() : position(0, 0, 0), rotation(0, 0, 0, 1), scale(1, 1, 1) {
 		}
 };
 
@@ -304,10 +304,10 @@ static void TestDeepSerialization() {
 	EXPECT_TRUE(NkTypeOf<NkVec3f>().GetClass() != nullptr);
 	EXPECT_TRUE(NkTypeOf<NkQuatf>().GetClass() != nullptr);
 
-	const auto &tcls = Transform::GetStaticClass();
+	const auto &tcls = NkTestTransform::GetStaticClass();
 	NkRegistry::Get().RegisterClass(&tcls);
 
-	Transform src;
+	NkTestTransform src;
 	src.position = NkVec3f(1.5f, -2.0f, 3.25f);
 	src.rotation = NkQuatf(0.0f, 0.7071f, 0.0f, 0.7071f);
 	src.scale = NkVec3f(2.0f, 2.0f, 2.0f);
@@ -332,7 +332,7 @@ static void TestDeepSerialization() {
 		printf("    parse err: %s\n", err.CStr());
 	}
 
-	Transform dst; // identite par defaut
+	NkTestTransform dst; // identite par defaut
 	EXPECT_TRUE(NkReflectSerializer::DeserializeReflected(&tcls, &dst, ar2));
 
 	// -- Verifie que chaque composante a survecu au round-trip --
@@ -353,8 +353,8 @@ static void TestDeepSerialization() {
 // =============================================================================
 // TEST 4 : SERIALISATION PROFONDE MATRICE + COULEURS (NkMathReflect etendu)
 // =============================================================================
-class RenderState {
-		NKENTSEU_REFLECT_CLASS(RenderState)
+class NkRenderState {
+		NKENTSEU_REFLECT_CLASS(NkRenderState)
 	public:
 		NkMat4f transform; // 16 floats column-major
 		NKENTSEU_REFLECT_PROPERTY(transform)
@@ -365,7 +365,7 @@ class RenderState {
 		NkColor border; // 4 uint8 r/g/b/a
 		NKENTSEU_REFLECT_PROPERTY(border)
 	public:
-		RenderState() {
+		NkRenderState() {
 		}
 };
 
@@ -383,10 +383,10 @@ static void TestMatrixColorSerialization() {
 	EXPECT_EQ(NkTypeOf<NkColorF>().GetClass()->GetPropertyCount(), (nk_usize)4);
 	EXPECT_EQ(NkTypeOf<NkColor>().GetClass()->GetPropertyCount(), (nk_usize)4);
 
-	const auto &cls = RenderState::GetStaticClass();
+	const auto &cls = NkRenderState::GetStaticClass();
 	NkRegistry::Get().RegisterClass(&cls);
 
-	RenderState src;
+	NkRenderState src;
 	// Remplit la matrice avec 16 valeurs distinctes m0..m15.
 	for (int i = 0; i < 16; ++i) {
 		src.transform.data[i] = static_cast<nk_float32>(i) * 1.25f - 3.0f;
@@ -415,7 +415,7 @@ static void TestMatrixColorSerialization() {
 		printf("    parse err: %s\n", err.CStr());
 	}
 
-	RenderState dst; // identite par defaut
+	NkRenderState dst; // identite par defaut
 	EXPECT_TRUE(NkReflectSerializer::DeserializeReflected(&cls, &dst, ar2));
 
 	// -- Verifie que CHAQUE composante de la matrice a survecu --
@@ -439,8 +439,8 @@ static void TestMatrixColorSerialization() {
 // =============================================================================
 // TEST 5 : SERIALISATION PROFONDE ANGLES (NkAngle + NkEulerAngle)
 // =============================================================================
-class Orientation {
-		NKENTSEU_REFLECT_CLASS(Orientation)
+class NkOrientation {
+		NKENTSEU_REFLECT_CLASS(NkOrientation)
 	public:
 		NkAngle heading; // 1 float "degrees" (wrap (-180,180])
 		NKENTSEU_REFLECT_PROPERTY(heading)
@@ -448,7 +448,7 @@ class Orientation {
 		NkEulerAngle rotation; // 3 floats pitch/yaw/roll
 		NKENTSEU_REFLECT_PROPERTY(rotation)
 	public:
-		Orientation() {
+		NkOrientation() {
 		}
 };
 
@@ -462,10 +462,10 @@ static void TestAngleSerialization() {
 	EXPECT_EQ(NkTypeOf<NkAngle>().GetClass()->GetPropertyCount(), (nk_usize)1);
 	EXPECT_EQ(NkTypeOf<NkEulerAngle>().GetClass()->GetPropertyCount(), (nk_usize)3);
 
-	const auto &cls = Orientation::GetStaticClass();
+	const auto &cls = NkOrientation::GetStaticClass();
 	NkRegistry::Get().RegisterClass(&cls);
 
-	Orientation src;
+	NkOrientation src;
 	// Valeurs DANS l'intervalle canonique (-180,180] pour round-trip exact.
 	src.heading = NkAngle(135.0f);
 	src.rotation = NkEulerAngle(NkAngle(45.0f), NkAngle(-90.0f), NkAngle(30.0f));
@@ -491,7 +491,7 @@ static void TestAngleSerialization() {
 		printf("    parse err: %s\n", err.CStr());
 	}
 
-	Orientation dst;
+	NkOrientation dst;
 	EXPECT_TRUE(NkReflectSerializer::DeserializeReflected(&cls, &dst, ar2));
 
 	EXPECT_NEAR(dst.heading.Deg(), 135.0f);

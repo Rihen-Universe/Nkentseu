@@ -144,7 +144,7 @@ namespace nkentseu {
 	 * nkentseu : il n'y a pas d'espace nkentseu::serialization. L'alias de convenance qui suit le visait
 	 * (« namespace serial = serialization; ») : l'en-tete parapluie ne compilait donc nulle part (« expected
 	 * namespace name », releve par l'epreuve des kits du 21/10). Personne ne l'employait ; il est garde en
-	 * commentaire. Banc : NKSerialization/tests/test_entete_parapluie.cpp.
+	 * commentaire. Banc : NKSerialization/tests/test_umbrella_header.cpp.
 	 *
 	 * @example
 	 * @code
@@ -202,7 +202,7 @@ namespace nkentseu {
 		nkentseu::NkString jsonOutput;
 		if (nkentseu::Serialize(
 				player,
-				nkentseu::NkSerializationFormat::NK_JSON,
+				nkentseu::NkSerializationFormat::NK_SerializationFormat_JSON,
 				jsonOutput,
 				true)) {
 			printf("Serialized: %s\n", jsonOutput.CStr());
@@ -229,7 +229,7 @@ namespace nkentseu {
 		if (nkentseu::LoadFromFile(
 				"saves/player.json",
 				player,
-				nkentseu::NkSerializationFormat::NK_AUTO_DETECT)) {
+				nkentseu::NkSerializationFormat::NK_SerializationFormat_Auto_Detect)) {
 			printf("Loaded player: health=%d, experience=%.2f\n",
 				player.health, player.experience);
 		} else {
@@ -253,7 +253,7 @@ namespace nkentseu {
 		nkentseu::NkVector<nkentseu::nk_uint8> binaryData;
 		if (nkentseu::SerializeBinary(
 				player,
-				nkentseu::NkSerializationFormat::NK_NATIVE,
+				nkentseu::NkSerializationFormat::NK_SerializationFormat_Native,
 				binaryData)) {
 			printf("Serialized to %zu bytes (binary format)\n", binaryData.Size());
 
@@ -287,7 +287,7 @@ namespace nkentseu {
 		serial::NkString yamlOutput;
 		if (serial::SerializeArchiveText(
 				archive,
-				serial::NkSerializationFormat::NK_YAML,
+				serial::NkSerializationFormat::NK_SerializationFormat_YAML,
 				yamlOutput)) {
 			printf("YAML output:\n%s\n", yamlOutput.CStr());
 		}
@@ -313,7 +313,7 @@ namespace nkentseu {
 		// Ou tester un format specifique
 		/\*
 		auto result = nkentseu::benchmark::RunFormat(
-			nkentseu::NkSerializationFormat::NK_NATIVE,
+			nkentseu::NkSerializationFormat::NK_SerializationFormat_Native,
 			5000u  // Plus d'iterations pour des mesures plus stables
 		);
 
@@ -343,7 +343,7 @@ namespace nkentseu {
 		if (!nkentseu::SaveToFile(
 				player,
 				path,
-				nkentseu::NkSerializationFormat::NK_AUTO_DETECT,
+				nkentseu::NkSerializationFormat::NK_SerializationFormat_Auto_Detect,
 				true,   // pretty-print pour les formats texte
 				&error  // Capture des messages d'erreur
 		)) {
@@ -361,7 +361,7 @@ namespace nkentseu {
 		if (!nkentseu::LoadFromFile(
 				path,
 				outPlayer,
-				nkentseu::NkSerializationFormat::NK_AUTO_DETECT,
+				nkentseu::NkSerializationFormat::NK_SerializationFormat_Auto_Detect,
 				&error
 		)) {
 			NK_FOUNDATION_LOG_ERROR("Load failed: %s", error.CStr());
@@ -396,7 +396,7 @@ namespace nkentseu {
 		// Lecture de l'archive depuis le fichier
 		nkentseu::NkArchive archive;
 		if (!nkentseu::LoadFromFile(path, archive,
-				nkentseu::NkSerializationFormat::NK_AUTO_DETECT)) {
+				nkentseu::NkSerializationFormat::NK_SerializationFormat_Auto_Detect)) {
 			return nullptr;
 		}
 

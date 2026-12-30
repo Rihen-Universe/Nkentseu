@@ -1,0 +1,107 @@
+module	kind	old_name	new_name	scope	note
+NKSerialization	enumerator	nkentseu::NkAssetCooker::Platform::PC	NK_Platform_PC		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetCooker::Platform::Console	NK_Platform_Console		
+NKSerialization	enumerator	nkentseu::NkAssetCooker::Platform::Mobile	NK_Platform_Mobile		
+NKSerialization	enumerator	nkentseu::NkAssetCooker::Platform::Web	NK_Platform_Web		
+NKSerialization	enumerator	nkentseu::NkAssetType::Unknown	NK_AssetType_Unknown		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::StaticMesh	NK_AssetType_Static_Mesh		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::SkeletalMesh	NK_AssetType_Skeletal_Mesh		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::Texture2D	NK_AssetType_Texture_2D		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::TextureCube	NK_AssetType_Texture_Cube		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::Material	NK_AssetType_Material		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::MaterialInstance	NK_AssetType_Material_Instance		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::Sound	NK_AssetType_Sound		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::Animation	NK_AssetType_Animation		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::Blueprint	NK_AssetType_Blueprint		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::DataTable	NK_AssetType_Data_Table		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::Map	NK_AssetType_Map		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::World	NK_AssetType_World		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::Prefab	NK_AssetType_Prefab		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::Font	NK_AssetType_Font		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::Shader	NK_AssetType_Shader		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::Script	NK_AssetType_Script		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::AnimationController	NK_AssetType_Animation_Controller		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::Scene	NK_AssetType_Scene		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::SaveGame	NK_AssetType_Save_Game		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::Mesh2D	NK_AssetType_Mesh_2D		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkAssetType::Custom	NK_AssetType_Custom		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkTexAddressMode::NKTEXADDR_REPEAT	NK_TexAddressMode_Repeat		
+NKSerialization	enumerator	nkentseu::NkTexAddressMode::NKTEXADDR_CLAMP	NK_TexAddressMode_Clamp		
+NKSerialization	enumerator	nkentseu::NkTexAddressMode::NKTEXADDR_MIRROR	NK_TexAddressMode_Mirror		
+NKSerialization	enumerator	nkentseu::NkTexFilterMode::NKTEXFILTER_LINEAR	NK_TexFilterMode_Linear		
+NKSerialization	enumerator	nkentseu::NkTexFilterMode::NKTEXFILTER_NEAREST	NK_TexFilterMode_Nearest		
+NKSerialization	enumerator	nkentseu::NkTexFilterMode::NKTEXFILTER_ANISO	NK_TexFilterMode_Aniso		
+NKSerialization	enumerator	nkentseu::NkTexFlag::NKTEXFLAG_NONE	NK_TexFlag_None		
+NKSerialization	enumerator	nkentseu::NkTexFlag::NKTEXFLAG_SRGB	NK_TexFlag_SRGB		
+NKSerialization	enumerator	nkentseu::NkTexFlag::NKTEXFLAG_CUBEMAP	NK_TexFlag_Cubemap		
+NKSerialization	enumerator	nkentseu::NkTexFlag::NKTEXFLAG_ALPHA_PREMULT	NK_TexFlag_Alpha_Premult		
+NKSerialization	enumerator	nkentseu::NkTexFlag::NKTEXFLAG_PRECOMPUTED_MIPS	NK_TexFlag_Precomputed_Mips		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_UNKNOWN	NK_TexFormatCode_Unknown		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_AUTO	NK_TexFormatCode_Auto		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_R8_UNORM	NK_TexFormatCode_R8_Unorm		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_RG8_UNORM	NK_TexFormatCode_RG8_Unorm		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_RGB8_UNORM	NK_TexFormatCode_RGB8_Unorm		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_RGBA8_UNORM	NK_TexFormatCode_RGBA8_Unorm		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_RGB8_SRGB	NK_TexFormatCode_RGB8_SRGB		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_RGBA8_SRGB	NK_TexFormatCode_RGBA8_SRGB		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_RGB32_FLOAT	NK_TexFormatCode_RGB32_Float		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_RGBA32_FLOAT	NK_TexFormatCode_RGBA32_Float		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_BC1_RGB_UNORM	NK_TexFormatCode_BC1_RGB_Unorm		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_BC1_RGB_SRGB	NK_TexFormatCode_BC1_RGB_SRGB		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_BC3_UNORM	NK_TexFormatCode_BC3_Unorm		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_BC3_SRGB	NK_TexFormatCode_BC3_SRGB		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_BC5_UNORM	NK_TexFormatCode_BC5_Unorm		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_BC7_UNORM	NK_TexFormatCode_BC7_Unorm		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_BC7_SRGB	NK_TexFormatCode_BC7_SRGB		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_ETC2_RGB_UNORM	NK_TexFormatCode_ETC2_RGB_Unorm		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_ETC2_RGBA_UNORM	NK_TexFormatCode_ETC2_RGBA_Unorm		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_ASTC_4X4_UNORM	NK_TexFormatCode_ASTC_4x4_Unorm		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_ASTC_4X4_SRGB	NK_TexFormatCode_ASTC_4x4_SRGB		
+NKSerialization	enumerator	nkentseu::native::NkNativeType::NK_NATIVE_TYPE_NULL	NK_NativeType_Null		
+NKSerialization	enumerator	nkentseu::native::NkNativeType::NK_NATIVE_TYPE_BOOL	NK_NativeType_Bool		
+NKSerialization	enumerator	nkentseu::native::NkNativeType::NK_NATIVE_TYPE_INT64	NK_NativeType_Int64		
+NKSerialization	enumerator	nkentseu::native::NkNativeType::NK_NATIVE_TYPE_UINT64	NK_NativeType_Uint64		
+NKSerialization	enumerator	nkentseu::native::NkNativeType::NK_NATIVE_TYPE_FLOAT64	NK_NativeType_Float64		
+NKSerialization	enumerator	nkentseu::native::NkNativeType::NK_NATIVE_TYPE_STRING	NK_NativeType_String		
+NKSerialization	enumerator	nkentseu::native::NkNativeType::NK_NATIVE_TYPE_OBJECT	NK_NativeType_Object		
+NKSerialization	enumerator	nkentseu::native::NkNativeType::NK_NATIVE_TYPE_ARRAY	NK_NativeType_Array		
+NKSerialization	enumerator	nkentseu::NkArchiveValueType::NK_VALUE_NULL	NK_ArchiveValueType_Null		préfixe commun retiré : Value
+NKSerialization	enumerator	nkentseu::NkArchiveValueType::NK_VALUE_BOOL	NK_ArchiveValueType_Bool		préfixe commun retiré : Value
+NKSerialization	enumerator	nkentseu::NkArchiveValueType::NK_VALUE_INT64	NK_ArchiveValueType_Int64		préfixe commun retiré : Value
+NKSerialization	enumerator	nkentseu::NkArchiveValueType::NK_VALUE_UINT64	NK_ArchiveValueType_Uint64		préfixe commun retiré : Value
+NKSerialization	enumerator	nkentseu::NkArchiveValueType::NK_VALUE_FLOAT64	NK_ArchiveValueType_Float64		préfixe commun retiré : Value
+NKSerialization	enumerator	nkentseu::NkArchiveValueType::NK_VALUE_STRING	NK_ArchiveValueType_String		préfixe commun retiré : Value
+NKSerialization	enumerator	nkentseu::NkNodeKind::NK_NODE_SCALAR	NK_NodeKind_Scalar		préfixe commun retiré : Node
+NKSerialization	enumerator	nkentseu::NkNodeKind::NK_NODE_OBJECT	NK_NodeKind_Object		préfixe commun retiré : Node
+NKSerialization	enumerator	nkentseu::NkNodeKind::NK_NODE_ARRAY	NK_NodeKind_Array		préfixe commun retiré : Node
+NKSerialization	enumerator	nkentseu::(anonymous)::Tk::End	NK_GuiTokenKind_End	kernel/system/nkserialization/src/nkserialization/nkgui/nkguiarchive.cpp	
+NKSerialization	enumerator	nkentseu::(anonymous)::Tk::Ident	NK_GuiTokenKind_Ident	kernel/system/nkserialization/src/nkserialization/nkgui/nkguiarchive.cpp	
+NKSerialization	enumerator	nkentseu::(anonymous)::Tk::Str	NK_GuiTokenKind_Str	kernel/system/nkserialization/src/nkserialization/nkgui/nkguiarchive.cpp	
+NKSerialization	enumerator	nkentseu::(anonymous)::Tk::Num	NK_GuiTokenKind_Num	kernel/system/nkserialization/src/nkserialization/nkgui/nkguiarchive.cpp	
+NKSerialization	enumerator	nkentseu::(anonymous)::Tk::Punct	NK_GuiTokenKind_Punct	kernel/system/nkserialization/src/nkserialization/nkgui/nkguiarchive.cpp	
+NKSerialization	enumerator	nkentseu::(anonymous)::Writer::Layout::Default	NK_Layout_Default	kernel/system/nkserialization/src/nkserialization/nkgui/nkguiarchive.cpp	
+NKSerialization	enumerator	nkentseu::(anonymous)::Writer::Layout::Block	NK_Layout_Block	kernel/system/nkserialization/src/nkserialization/nkgui/nkguiarchive.cpp	
+NKSerialization	enumerator	nkentseu::(anonymous)::Writer::Layout::Line	NK_Layout_Line	kernel/system/nkserialization/src/nkserialization/nkgui/nkguiarchive.cpp	
+NKSerialization	enumerator	nkentseu::(anonymous)::Writer::Layout::CommaLine	NK_Layout_Comma_Line	kernel/system/nkserialization/src/nkserialization/nkgui/nkguiarchive.cpp	
+NKSerialization	enumerator	nkentseu::NkGuiValueKind::Invalid	NK_GuiValueKind_Invalid		
+NKSerialization	enumerator	nkentseu::NkGuiValueKind::Null	NK_GuiValueKind_Null		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	nkentseu::NkGuiValueKind::Number	NK_GuiValueKind_Number		
+NKSerialization	enumerator	nkentseu::NkGuiValueKind::String	NK_GuiValueKind_String		
+NKSerialization	enumerator	nkentseu::NkGuiValueKind::Color	NK_GuiValueKind_Color		
+NKSerialization	enumerator	nkentseu::NkGuiValueKind::Vec2	NK_GuiValueKind_Vec2		
+NKSerialization	enumerator	nkentseu::NkGuiValueKind::Ident	NK_GuiValueKind_Ident		
+NKSerialization	enumerator	nkentseu::NkGuiValueKind::Flags	NK_GuiValueKind_Flags		
+NKSerialization	enumerator	nkentseu::NkGuiValueKind::List	NK_GuiValueKind_List		
+NKSerialization	enumerator	nkentseu::NkGuiValueKind::Dict	NK_GuiValueKind_Dict		
+NKSerialization	enumerator	nkentseu::NkSerializationFormat::NK_JSON	NK_SerializationFormat_JSON		
+NKSerialization	enumerator	nkentseu::NkSerializationFormat::NK_XML	NK_SerializationFormat_XML		
+NKSerialization	enumerator	nkentseu::NkSerializationFormat::NK_YAML	NK_SerializationFormat_YAML		
+NKSerialization	enumerator	nkentseu::NkSerializationFormat::NK_BINARY	NK_SerializationFormat_Binary		
+NKSerialization	enumerator	nkentseu::NkSerializationFormat::NK_NATIVE	NK_SerializationFormat_Native		
+NKSerialization	enumerator	nkentseu::NkSerializationFormat::NK_AUTO_DETECT	NK_SerializationFormat_Auto_Detect		
+NKSerialization	enumerator	CreatureKind::Goblin	NK_CreatureKind_Goblin	kernel/system/nkserialization/tests/test_reflect_phase3.cpp	
+NKSerialization	enumerator	CreatureKind::Orc	NK_CreatureKind_Orc	kernel/system/nkserialization/tests/test_reflect_phase3.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	CreatureKind::Dragon	NK_CreatureKind_Dragon	kernel/system/nkserialization/tests/test_reflect_phase3.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKSerialization	enumerator	WeaponType::Sword	NK_WeaponType_Sword	kernel/system/nkserialization/tests/test_reflect_phase5.cpp	
+NKSerialization	enumerator	WeaponType::Bow	NK_WeaponType_Bow	kernel/system/nkserialization/tests/test_reflect_phase5.cpp	
+NKSerialization	enumerator	WeaponType::Staff	NK_WeaponType_Staff	kernel/system/nkserialization/tests/test_reflect_phase5.cpp	

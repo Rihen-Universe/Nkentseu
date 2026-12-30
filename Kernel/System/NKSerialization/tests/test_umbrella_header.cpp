@@ -2,7 +2,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
-// test_entete_parapluie.cpp
+// test_umbrella_header.cpp
 //
 // NKSerialization/NKSerialization.h compile SEUL et s'emploie : cette unite de traduction n'inclut QUE lui
 // (et le cadre de test).

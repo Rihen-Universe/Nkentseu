@@ -377,7 +377,7 @@ static void L4_Inconnu() {
 		EXPECT_TRUE(bb && bb->IsArray() && bb->array.Size() == 2);
 		if (bb && bb->IsArray() && bb->array.Size() == 2) {
 			EXPECT_TRUE(bb->array[0].IsScalar()
-						&& bb->array[0].value.type == NkArchiveValueType::NK_VALUE_STRING);
+						&& bb->array[0].value.type == NkArchiveValueType::NK_ArchiveValueType_String);
 			EXPECT_STREQ(NkString(bb->array[0].Lexeme()), NkString("set n1.value = a + 2"));
 			EXPECT_TRUE(!bb->array[0].HasUsableLiteral());  // aucun mecanisme : T11
 		}
@@ -999,15 +999,15 @@ static NkGuiValueKind NkGKindDe(const char *valeur) {
 	NkArchive ar;
 	NkGuiDiag err;
 	if (!NkGuiArchive::Read(src.Data(), (nk_uint32)src.Size(), ar, err)) {
-		return NkGuiValueKind::Invalid;
+		return NkGuiValueKind::NK_GuiValueKind_Invalid;
 	}
 	const NkArchive *b = NkGSousBloc(ar, 0);
 	if (!b) {
-		return NkGuiValueKind::Invalid;
+		return NkGuiValueKind::NK_GuiValueKind_Invalid;
 	}
 	const NkArchiveNode *n = b->FindNode(NkStringView("p"));
 	if (!n) {
-		return NkGuiValueKind::Invalid;
+		return NkGuiValueKind::NK_GuiValueKind_Invalid;
 	}
 	return NkGuiArchive::KindOf(*n);
 }
@@ -1016,42 +1016,42 @@ static void L17_ClasserUneValeur() {
 	printf("[L17] Classer une valeur, et les quatre refus qui ont change de domicile\n");
 
 	// -- 1. LES FORMES BIEN FORMEES -------------------------------------------
-	EXPECT_TRUE(NkGKindDe("\"bonjour\"") == NkGuiValueKind::String);
-	EXPECT_TRUE(NkGKindDe("\"\"") == NkGuiValueKind::String);
-	EXPECT_TRUE(NkGKindDe("12") == NkGuiValueKind::Number);
-	EXPECT_TRUE(NkGKindDe("0.50") == NkGuiValueKind::Number);
-	EXPECT_TRUE(NkGKindDe("-3") == NkGuiValueKind::Number);
-	EXPECT_TRUE(NkGKindDe("#F79A28") == NkGuiValueKind::Color);
-	EXPECT_TRUE(NkGKindDe("#0000003A") == NkGuiValueKind::Color);
-	EXPECT_TRUE(NkGKindDe("(0, 2)") == NkGuiValueKind::Vec2);
-	EXPECT_TRUE(NkGKindDe("(-1.0, 2)") == NkGuiValueKind::Vec2);
-	EXPECT_TRUE(NkGKindDe("true") == NkGuiValueKind::Ident);
-	EXPECT_TRUE(NkGKindDe("false") == NkGuiValueKind::Ident);
-	EXPECT_TRUE(NkGKindDe("Enum.X") == NkGuiValueKind::Ident);
-	EXPECT_TRUE(NkGKindDe("Resizable | Closable") == NkGuiValueKind::Flags);
-	EXPECT_TRUE(NkGKindDe("[]") == NkGuiValueKind::List);
-	EXPECT_TRUE(NkGKindDe("[1, \"a\", #FF0000]") == NkGuiValueKind::List);
-	EXPECT_TRUE(NkGKindDe("{ }") == NkGuiValueKind::Dict);
-	EXPECT_TRUE(NkGKindDe("{ a = 1, \"b\" = [2] }") == NkGuiValueKind::Dict);
+	EXPECT_TRUE(NkGKindDe("\"bonjour\"") == NkGuiValueKind::NK_GuiValueKind_String);
+	EXPECT_TRUE(NkGKindDe("\"\"") == NkGuiValueKind::NK_GuiValueKind_String);
+	EXPECT_TRUE(NkGKindDe("12") == NkGuiValueKind::NK_GuiValueKind_Number);
+	EXPECT_TRUE(NkGKindDe("0.50") == NkGuiValueKind::NK_GuiValueKind_Number);
+	EXPECT_TRUE(NkGKindDe("-3") == NkGuiValueKind::NK_GuiValueKind_Number);
+	EXPECT_TRUE(NkGKindDe("#F79A28") == NkGuiValueKind::NK_GuiValueKind_Color);
+	EXPECT_TRUE(NkGKindDe("#0000003A") == NkGuiValueKind::NK_GuiValueKind_Color);
+	EXPECT_TRUE(NkGKindDe("(0, 2)") == NkGuiValueKind::NK_GuiValueKind_Vec2);
+	EXPECT_TRUE(NkGKindDe("(-1.0, 2)") == NkGuiValueKind::NK_GuiValueKind_Vec2);
+	EXPECT_TRUE(NkGKindDe("true") == NkGuiValueKind::NK_GuiValueKind_Ident);
+	EXPECT_TRUE(NkGKindDe("false") == NkGuiValueKind::NK_GuiValueKind_Ident);
+	EXPECT_TRUE(NkGKindDe("Enum.X") == NkGuiValueKind::NK_GuiValueKind_Ident);
+	EXPECT_TRUE(NkGKindDe("Resizable | Closable") == NkGuiValueKind::NK_GuiValueKind_Flags);
+	EXPECT_TRUE(NkGKindDe("[]") == NkGuiValueKind::NK_GuiValueKind_List);
+	EXPECT_TRUE(NkGKindDe("[1, \"a\", #FF0000]") == NkGuiValueKind::NK_GuiValueKind_List);
+	EXPECT_TRUE(NkGKindDe("{ }") == NkGuiValueKind::NK_GuiValueKind_Dict);
+	EXPECT_TRUE(NkGKindDe("{ a = 1, \"b\" = [2] }") == NkGuiValueKind::NK_GuiValueKind_Dict);
 
 	// -- 2. LES QUATRE REFUS QUI ONT CHANGE DE DOMICILE ------------------------
-	EXPECT_TRUE(NkGKindDe("#12345") == NkGuiValueKind::Invalid);		 // 5 chiffres
-	EXPECT_TRUE(NkGKindDe("#F79A288F2") == NkGuiValueKind::Invalid);	 // 9 chiffres
-	EXPECT_TRUE(NkGKindDe("[\"a\",]") == NkGuiValueKind::Invalid);		 // virgule finale
-	EXPECT_TRUE(NkGKindDe("{ 1 = 2 }") == NkGuiValueKind::Invalid);		 // cle qui n'en est pas une
+	EXPECT_TRUE(NkGKindDe("#12345") == NkGuiValueKind::NK_GuiValueKind_Invalid);		 // 5 chiffres
+	EXPECT_TRUE(NkGKindDe("#F79A288F2") == NkGuiValueKind::NK_GuiValueKind_Invalid);	 // 9 chiffres
+	EXPECT_TRUE(NkGKindDe("[\"a\",]") == NkGuiValueKind::NK_GuiValueKind_Invalid);		 // virgule finale
+	EXPECT_TRUE(NkGKindDe("{ 1 = 2 }") == NkGuiValueKind::NK_GuiValueKind_Invalid);		 // cle qui n'en est pas une
 
 	// -- 3. ET LE TEMOIN QUI EMPECHE `Invalid` D'ETRE UNE REPONSE PARESSEUSE ---
 	// Chacun des quatre a un JUMEAU legal qui ne differe que par la faute. Sans
 	// lui, un classificateur qui rendrait Invalid un peu trop souvent passerait.
-	EXPECT_TRUE(NkGKindDe("#123456") == NkGuiValueKind::Color);
-	EXPECT_TRUE(NkGKindDe("#F79A288F") == NkGuiValueKind::Color);
-	EXPECT_TRUE(NkGKindDe("[\"a\"]") == NkGuiValueKind::List);
-	EXPECT_TRUE(NkGKindDe("{ a = 2 }") == NkGuiValueKind::Dict);
+	EXPECT_TRUE(NkGKindDe("#123456") == NkGuiValueKind::NK_GuiValueKind_Color);
+	EXPECT_TRUE(NkGKindDe("#F79A288F") == NkGuiValueKind::NK_GuiValueKind_Color);
+	EXPECT_TRUE(NkGKindDe("[\"a\"]") == NkGuiValueKind::NK_GuiValueKind_List);
+	EXPECT_TRUE(NkGKindDe("{ a = 2 }") == NkGuiValueKind::NK_GuiValueKind_Dict);
 
 	// -- 4. TOUT LE LEXEME DOIT ETRE CONSOMME ---------------------------------
 	// `#12345 zut` n'est pas une couleur suivie de bruit : c'est une faute.
-	EXPECT_TRUE(NkGKindDe("#123456 zut") == NkGuiValueKind::Invalid);
-	EXPECT_TRUE(NkGKindDe("(1, 2) (3, 4)") == NkGuiValueKind::Invalid);
+	EXPECT_TRUE(NkGKindDe("#123456 zut") == NkGuiValueKind::NK_GuiValueKind_Invalid);
+	EXPECT_TRUE(NkGKindDe("(1, 2) (3, 4)") == NkGuiValueKind::NK_GuiValueKind_Invalid);
 
 	// -- 5. LE FICHIER RESTE LISIBLE ET REENREGISTRABLE MALGRE LA FAUTE -------
 	// C'est la moitie que le classificateur ne dit pas tout seul, et c'est la
@@ -1069,13 +1069,13 @@ static void L17_ClasserUneValeur() {
 		NkArchive a;
 		a.SetString(NkStringView("p"), NkStringView("#12345"));
 		EXPECT_TRUE(NkGuiArchive::KindOf(*a.FindNode(NkStringView("p")))
-					== NkGuiValueKind::String);
+					== NkGuiValueKind::NK_GuiValueKind_String);
 		NkGuiArchive::SetToken(a, NkStringView("q"), NkStringView("#12345"));
 		EXPECT_TRUE(NkGuiArchive::KindOf(*a.FindNode(NkStringView("q")))
-					== NkGuiValueKind::Invalid);
+					== NkGuiValueKind::NK_GuiValueKind_Invalid);
 		a.SetInt64(NkStringView("r"), 7);
 		EXPECT_TRUE(NkGuiArchive::KindOf(*a.FindNode(NkStringView("r")))
-					== NkGuiValueKind::Number);
+					== NkGuiValueKind::NK_GuiValueKind_Number);
 	}
 }
 

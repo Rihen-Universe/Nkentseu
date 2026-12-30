@@ -77,10 +77,10 @@ namespace nkentseu {
 	namespace benchmark {
 
 		// =================================================================
-		// STRUCTURE : BenchmarkResult
+		// STRUCTURE : NkBenchmarkResult
 		// =================================================================
 		/**
-		 * @struct BenchmarkResult
+		 * @struct NkBenchmarkResult
 		 * @brief Resultats d'un benchmark de serialisation pour un format donne
 		 *
 		 * Cette structure encapsule toutes les metriques mesurees lors d'un
@@ -90,9 +90,9 @@ namespace nkentseu {
 		 * @note Le ratio de compression est calcule comme : serializedSize / originalSize
 		 *       (valeur < 1.0 indique une compression, > 1.0 une expansion)
 		 */
-		struct BenchmarkResult {
+		struct NkBenchmarkResult {
 				/** Format de serialisation teste */
-				NkSerializationFormat format = NkSerializationFormat::NK_JSON;
+				NkSerializationFormat format = NkSerializationFormat::NK_SerializationFormat_JSON;
 
 				/** Taille approximative des donnees originales en octets */
 				nk_size originalSize = 0u;
@@ -147,7 +147,7 @@ namespace nkentseu {
 		 * @note Herite de NkISerializable pour etre compatible avec l'API de serialisation
 		 * @note Les valeurs par defaut sont choisies pour generer des donnees testables
 		 */
-		struct BenchmarkData : public NkISerializable {
+		struct NkBenchmarkData : public NkISerializable {
 				/** Entier signe 64 bits pour tester la serialisation numerique */
 				nk_int64 intValue = 42;
 
@@ -251,7 +251,7 @@ namespace nkentseu {
 		 * @brief Execute un benchmark pour un format de serialisation specifique
 		 * @param format Format de serialisation a tester
 		 * @param iterations Nombre d'iterations pour la mesure de performance (defaut : 1000)
-		 * @return BenchmarkResult contenant toutes les metriques mesurees
+		 * @return NkBenchmarkResult contenant toutes les metriques mesurees
 		 *
 		 * @note Le benchmark mesure :
 		 *       - Temps moyen de serialisation par iteration
@@ -270,7 +270,7 @@ namespace nkentseu {
 		 * @example
 		 * @code
 		 * auto result = nkentseu::benchmark::RunFormat(
-		 *     nkentseu::NkSerializationFormat::NK_JSON,
+		 *     nkentseu::NkSerializationFormat::NK_SerializationFormat_JSON,
 		 *     5000  // Plus d'iterations pour une mesure plus stable
 		 * );
 		 * if (result.success) {
@@ -279,19 +279,19 @@ namespace nkentseu {
 		 * }
 		 * @endcode
 		 */
-		[[nodiscard]] static BenchmarkResult RunFormat(NkSerializationFormat format,
-													   nk_uint32 iterations = 1000u) noexcept {
-			BenchmarkResult result;
+		[[nodiscard]] static NkBenchmarkResult RunFormat(NkSerializationFormat format,
+														 nk_uint32 iterations = 1000u) noexcept {
+			NkBenchmarkResult result;
 			result.format = format;
 
-			BenchmarkData data;
+			NkBenchmarkData data;
 			result.originalSize = data.ApproxSize();
 
 			nk_bool isBinary = false;
-			if (format == NkSerializationFormat::NK_BINARY) {
+			if (format == NkSerializationFormat::NK_SerializationFormat_Binary) {
 				isBinary = true;
 			}
-			if (format == NkSerializationFormat::NK_NATIVE) {
+			if (format == NkSerializationFormat::NK_SerializationFormat_Native) {
 				isBinary = true;
 			}
 
@@ -344,7 +344,7 @@ namespace nkentseu {
 			auto t2 = std::chrono::high_resolution_clock::now();
 
 			for (nk_uint32 i = 0u; i < iterations; ++i) {
-				BenchmarkData loaded;
+				NkBenchmarkData loaded;
 
 				if (isBinary) {
 					success = DeserializeBinary(binBuf.Data(), binBuf.Size(), format, loaded);
@@ -380,13 +380,13 @@ namespace nkentseu {
 		 *       Format | Succes | Taille | Ser(ms) | Deser(ms) | Ratio
 		 *
 		 * @note Les formats testes sont :
-		 *       - NK_JSON : Format texte JSON, lisible et interopérable
-		 *       - NK_XML : Format texte XML, structure hierarchique explicite
-		 *       - NK_YAML : Format texte YAML, syntaxe concise
-		 *       - NK_BINARY : Format binaire generique, compact et rapide
-		 *       - NK_NATIVE : Format binaire optimise pour NKEntseu
+		 *       - NK_SerializationFormat_JSON : Format texte JSON, lisible et interopérable
+		 *       - NK_SerializationFormat_XML : Format texte XML, structure hierarchique explicite
+		 *       - NK_SerializationFormat_YAML : Format texte YAML, syntaxe concise
+		 *       - NK_SerializationFormat_Binary : Format binaire generique, compact et rapide
+		 *       - NK_SerializationFormat_Native : Format binaire optimise pour NKEntseu
 		 *
-		 * @warning NK_AUTO_DETECT n'est pas teste car c'est un mode de detection,
+		 * @warning NK_SerializationFormat_Auto_Detect n'est pas teste car c'est un mode de detection,
 		 *          pas un format de serialisation a proprement parler
 		 *
 		 * @note La sortie est compatible avec tous les terminaux (pas d'emojis)
@@ -414,14 +414,16 @@ namespace nkentseu {
 
 			printf("%-12s %8s %10s %12s %12s %8s\n", "--------", "-------", "-----", "-------", "---------", "-----");
 
-			const NkSerializationFormat formats[] = {NkSerializationFormat::NK_JSON, NkSerializationFormat::NK_XML,
-													 NkSerializationFormat::NK_YAML, NkSerializationFormat::NK_BINARY,
-													 NkSerializationFormat::NK_NATIVE};
+			const NkSerializationFormat formats[] = {NkSerializationFormat::NK_SerializationFormat_JSON,
+													 NkSerializationFormat::NK_SerializationFormat_XML,
+													 NkSerializationFormat::NK_SerializationFormat_YAML,
+													 NkSerializationFormat::NK_SerializationFormat_Binary,
+													 NkSerializationFormat::NK_SerializationFormat_Native};
 
 			const nk_char *names[] = {"JSON", "XML", "YAML", "Binary", "NkNative"};
 
 			for (nk_size i = 0u; i < 5u; ++i) {
-				BenchmarkResult r = RunFormat(formats[i], iterations);
+				NkBenchmarkResult r = RunFormat(formats[i], iterations);
 
 				printf("%-12s %8s %10zu %12.4f %12.4f %7.2fx\n", names[i], r.success ? "OK" : "FAIL", r.serializedSize,
 					   r.serializeMs, r.deserializeMs, r.compressionRatio);
@@ -436,7 +438,7 @@ namespace nkentseu {
 		/**
 		 * @fn ExportResultsJSON
 		 * @brief Exporte une serie de resultats de benchmark vers un fichier JSON
-		 * @param results Vecteur constant de BenchmarkResult a exporter
+		 * @param results Vecteur constant de NkBenchmarkResult a exporter
 		 * @param path Chemin du fichier de sortie (doit etre writable)
 		 * @return nk_bool vrai si l'export a reussi, faux sinon
 		 *
@@ -466,16 +468,16 @@ namespace nkentseu {
 		 *
 		 * @example
 		 * @code
-		 * nkentseu::NkVector<nkentseu::benchmark::BenchmarkResult> results;
-		 * results.PushBack(nkentseu::benchmark::RunFormat(NkSerializationFormat::NK_JSON));
-		 * results.PushBack(nkentseu::benchmark::RunFormat(NkSerializationFormat::NK_NATIVE));
+		 * nkentseu::NkVector<nkentseu::benchmark::NkBenchmarkResult> results;
+		 * results.PushBack(nkentseu::benchmark::RunFormat(NkSerializationFormat::NK_SerializationFormat_JSON));
+		 * results.PushBack(nkentseu::benchmark::RunFormat(NkSerializationFormat::NK_SerializationFormat_Native));
 		 *
 		 * if (nkentseu::benchmark::ExportResultsJSON(results, "benchmarks/results.json")) {
 		 *     printf("Results exported to benchmarks/results.json\n");
 		 * }
 		 * @endcode
 		 */
-		static nk_bool ExportResultsJSON(const NkVector<BenchmarkResult> &results, const nk_char *path) noexcept {
+		static nk_bool ExportResultsJSON(const NkVector<NkBenchmarkResult> &results, const nk_char *path) noexcept {
 			if (!path) {
 				return false;
 			}
@@ -495,7 +497,7 @@ namespace nkentseu {
 			data += NkString::Fmtf("{\n  \"results\": [\n");
 
 			for (nk_size i = 0u; i < results.Size(); ++i) {
-				const BenchmarkResult &r = results[i];
+				const NkBenchmarkResult &r = results[i];
 				nk_uint8 fi = static_cast<nk_uint8>(r.format);
 				const nk_char *formatName = "Unknown";
 				if (fi < 6u) {
@@ -568,7 +570,7 @@ namespace nkentseu {
 	void QuickBenchmarkExample() {
 		// Tester uniquement le format JSON avec 100 iterations pour un test rapide
 		auto result = nkentseu::benchmark::RunFormat(
-			nkentseu::NkSerializationFormat::NK_JSON,
+			nkentseu::NkSerializationFormat::NK_SerializationFormat_JSON,
 			100u
 		);
 
@@ -597,19 +599,19 @@ namespace nkentseu {
 		nkentseu::benchmark::RunAllBenchmarks(2000u);
 
 		// Collecter les resultats pour export
-		nkentseu::NkVector<nkentseu::benchmark::BenchmarkResult> results;
+		nkentseu::NkVector<nkentseu::benchmark::NkBenchmarkResult> results;
 		results.Reserve(5u);
 
 		results.PushBack(nkentseu::benchmark::RunFormat(
-			nkentseu::NkSerializationFormat::NK_JSON, 2000u));
+			nkentseu::NkSerializationFormat::NK_SerializationFormat_JSON, 2000u));
 		results.PushBack(nkentseu::benchmark::RunFormat(
-			nkentseu::NkSerializationFormat::NK_XML, 2000u));
+			nkentseu::NkSerializationFormat::NK_SerializationFormat_XML, 2000u));
 		results.PushBack(nkentseu::benchmark::RunFormat(
-			nkentseu::NkSerializationFormat::NK_YAML, 2000u));
+			nkentseu::NkSerializationFormat::NK_SerializationFormat_YAML, 2000u));
 		results.PushBack(nkentseu::benchmark::RunFormat(
-			nkentseu::NkSerializationFormat::NK_BINARY, 2000u));
+			nkentseu::NkSerializationFormat::NK_SerializationFormat_Binary, 2000u));
 		results.PushBack(nkentseu::benchmark::RunFormat(
-			nkentseu::NkSerializationFormat::NK_NATIVE, 2000u));
+			nkentseu::NkSerializationFormat::NK_SerializationFormat_Native, 2000u));
 
 		// Exporter vers JSON pour analyse ulterieure
 		if (nkentseu::benchmark::ExportResultsJSON(results, "benchmarks/results.json")) {
@@ -631,15 +633,15 @@ namespace nkentseu {
 
 		// Formats texte
 		auto jsonResult = nkentseu::benchmark::RunFormat(
-			nkentseu::NkSerializationFormat::NK_JSON, 5000u);
+			nkentseu::NkSerializationFormat::NK_SerializationFormat_JSON, 5000u);
 		auto yamlResult = nkentseu::benchmark::RunFormat(
-			nkentseu::NkSerializationFormat::NK_YAML, 5000u);
+			nkentseu::NkSerializationFormat::NK_SerializationFormat_YAML, 5000u);
 
 		// Formats binaires
 		auto binResult = nkentseu::benchmark::RunFormat(
-			nkentseu::NkSerializationFormat::NK_BINARY, 5000u);
+			nkentseu::NkSerializationFormat::NK_SerializationFormat_Binary, 5000u);
 		auto nativeResult = nkentseu::benchmark::RunFormat(
-			nkentseu::NkSerializationFormat::NK_NATIVE, 5000u);
+			nkentseu::NkSerializationFormat::NK_SerializationFormat_Native, 5000u);
 
 		printf("\n%-10s %10s %12s %12s %10s\n",
 			"Format", "Size", "Ser(ms)", "Deser(ms)", "MB/s");
@@ -722,7 +724,7 @@ namespace nkentseu {
 		// une version template de la fonction ou un callback de creation
 		// Pour l'instant, utiliser BenchmarkData standard
 		auto result = nkentseu::benchmark::RunFormat(
-			nkentseu::NkSerializationFormat::NK_NATIVE, 1000u);
+			nkentseu::NkSerializationFormat::NK_SerializationFormat_Native, 1000u);
 
 		if (result.success) {
 			printf("Large data benchmark complete\n");
@@ -747,7 +749,7 @@ namespace nkentseu {
 		constexpr nk_float64 MIN_THROUGHPUT_MBS = 1.0;
 
 		auto nativeResult = nkentseu::benchmark::RunFormat(
-			nkentseu::NkSerializationFormat::NK_NATIVE, iterations);
+			nkentseu::NkSerializationFormat::NK_SerializationFormat_Native, iterations);
 
 		if (!nativeResult.success) {
 			printf("FAIL: Native format benchmark failed\n");

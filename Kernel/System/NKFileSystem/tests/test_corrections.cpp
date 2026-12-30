@@ -130,7 +130,8 @@ namespace {
 	};
 } // namespace
 
-// 5. Windows : renommer un fichier surveillé donne, sur le NOUVEAU nom, un NK_FileChangeType_Renamed dont OldPath est l'ancien chemin.
+// 5. Windows : renommer un fichier surveillé donne, sur le NOUVEAU nom, un NK_FileChangeType_Renamed dont OldPath est
+// l'ancien chemin.
 TEST_CASE(NKFileSystemCorrections, WatcherOldPath) {
 	const NkString dir = NkTcRoot() + "/surveille";
 	NkDirectory::CreateRecursive(dir.CStr());
@@ -203,8 +204,8 @@ namespace {
 	};
 } // namespace
 
-// 6. Partout : renommer un fichier surveillé donne, sur le NOUVEAU nom, un NK_FileChangeType_Renamed dont OldPath est l'ancien chemin
-// (Windows : cas 5 ; Linux : inotify, même cookie sur IN_MOVED_FROM et IN_MOVED_TO).
+// 6. Partout : renommer un fichier surveillé donne, sur le NOUVEAU nom, un NK_FileChangeType_Renamed dont OldPath est
+// l'ancien chemin (Windows : cas 5 ; Linux : inotify, même cookie sur IN_MOVED_FROM et IN_MOVED_TO).
 TEST_CASE(NKFileSystemCorrections, WatcherOldPathEverywhere) {
 	const NkString dir = NkTcRoot() + "/surveille_l";
 	NkDirectory::CreateRecursive(dir.CStr());

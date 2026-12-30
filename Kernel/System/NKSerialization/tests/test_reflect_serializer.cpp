@@ -47,8 +47,8 @@ static int s_fail = 0;
 // reflechit via NKENTSEU_REFLECT_PROPERTY, en re-ouvrant public a chaque fois.
 
 // Sous-objet imbrique reflechi (categorie NK_TypeCategory_Class avec NkClass associe).
-class Vec3Like {
-		NKENTSEU_REFLECT_CLASS(Vec3Like)
+class NkVec3Like {
+		NKENTSEU_REFLECT_CLASS(NkVec3Like)
 	public:
 		nk_float32 x;
 		NKENTSEU_REFLECT_PROPERTY(x)
@@ -59,14 +59,14 @@ class Vec3Like {
 		nk_float32 z;
 		NKENTSEU_REFLECT_PROPERTY(z)
 	public:
-		Vec3Like() : x(0.0f), y(0.0f), z(0.0f) {
+		NkVec3Like() : x(0.0f), y(0.0f), z(0.0f) {
 		}
 };
 
 // Classe principale : primitifs + string + bool + entier (proxy d'enum) + objet
 // imbrique reflechi + une propriete transiente qui NE doit PAS etre serialisee.
-class Entity {
-		NKENTSEU_REFLECT_CLASS(Entity)
+class NkTestEntity {
+		NKENTSEU_REFLECT_CLASS(NkTestEntity)
 	public:
 		nk_int32 health;
 		NKENTSEU_REFLECT_PROPERTY(health)
@@ -89,14 +89,14 @@ class Entity {
 		NkString name;
 		NKENTSEU_REFLECT_PROPERTY(name)
 	public:
-		Vec3Like position;
+		NkVec3Like position;
 		NKENTSEU_REFLECT_PROPERTY(position)
 	public:
 		// Propriete transiente : enregistree manuellement avec le flag NK_PropertyFlags_Transient
 		// dans WireReflection (la macro NKENTSEU_PROPERTY ne porte pas de flags).
 		nk_int32 cacheToken;
 
-		Entity()
+		NkTestEntity()
 			: health(0), score(0), speed(0.0f), ratio(0.0), alive(false), kind(0), name(), position(), cacheToken(0) {
 		}
 };
@@ -104,18 +104,18 @@ class Entity {
 // =============================================================================
 // LIAISON DE TYPE NKType -> NkClass (necessaire pour les objets imbriques)
 // =============================================================================
-// Pour qu'une propriete de type Vec3Like soit reconnue comme NK_TypeCategory_Class avec un
-// NkClass associe, on lie le NkType<Vec3Like> a son NkClass. On le fait une
+// Pour qu'une propriete de type NkVec3Like soit reconnue comme NK_TypeCategory_Class avec un
+// NkClass associe, on lie le NkType<NkVec3Like> a son NkClass. On le fait une
 // fois au demarrage du test (idempotent).
 
 static void WireReflection() {
 	// Force l'instanciation des NkClass + enregistrement.
-	const auto &entityClass = Entity::GetStaticClass();
-	const auto &vecClass = Vec3Like::GetStaticClass();
+	const auto &entityClass = NkTestEntity::GetStaticClass();
+	const auto &vecClass = NkVec3Like::GetStaticClass();
 
-	// Lie NkType(Vec3Like) -> NkClass(Vec3Like) pour la recursion d'objet.
-	const_cast<reflection::NkType &>(reflection::NkTypeOf<Vec3Like>()).SetClass(&vecClass);
-	const_cast<reflection::NkType &>(reflection::NkTypeOf<Entity>()).SetClass(&entityClass);
+	// Lie NkType(NkVec3Like) -> NkClass(NkVec3Like) pour la recursion d'objet.
+	const_cast<reflection::NkType &>(reflection::NkTypeOf<NkVec3Like>()).SetClass(&vecClass);
+	const_cast<reflection::NkType &>(reflection::NkTypeOf<NkTestEntity>()).SetClass(&entityClass);
 
 	// Enregistre la propriete transiente "cacheToken" avec le flag NK_PropertyFlags_Transient.
 	// Statique : creee une seule fois ; AddProperty deduplique par nom.
@@ -125,7 +125,7 @@ static void WireReflection() {
 	NKENTSEU_DISABLE_WARNING_PUSH
 	NKENTSEU_DISABLE_WARNING_CLANG("-Winvalid-offsetof")
 	static reflection::NkProperty s_cacheTokenProp(
-		"cacheToken", reflection::NkTypeOf<nk_int32>(), offsetof(Entity, cacheToken),
+		"cacheToken", reflection::NkTypeOf<nk_int32>(), offsetof(NkTestEntity, cacheToken),
 		static_cast<nk_uint32>(reflection::NkPropertyFlags::NK_PropertyFlags_Transient));
 	NKENTSEU_DISABLE_WARNING_POP
 	const_cast<reflection::NkClass &>(entityClass).AddProperty(&s_cacheTokenProp);
@@ -143,7 +143,7 @@ static void TestReflectRoundTrip() {
 	WireReflection();
 
 	// 1. Instance source remplie.
-	Entity src;
+	NkTestEntity src;
 	src.health = 137;
 	src.score = 9876543210LL;
 	src.speed = 4.25f;
@@ -181,7 +181,7 @@ static void TestReflectRoundTrip() {
 		printf("    parse err: %s\n", err.CStr());
 
 	// 5. Deserialisation reflechie -> instance vierge.
-	Entity dst;
+	NkTestEntity dst;
 	dst.health = 0;
 	dst.score = 0;
 	dst.speed = 0.0f;

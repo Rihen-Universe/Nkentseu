@@ -90,58 +90,58 @@ namespace nkentseu {
 			/**
 			 * @fn DetectType
 			 * @brief Deduit le type d'asset de l'extension de `sourcePath` (insensible a la casse) ;
-			 * NkAssetType::Unknown sans extension, Custom pour une extension non reconnue.
+			 * NkAssetType::NK_AssetType_Unknown sans extension, Custom pour une extension non reconnue.
 			 * @param sourcePath Chemin du fichier source ; seule son extension est lue.
 			 * @return Le type d'asset deduit de l'extension.
 			 */
 			[[nodiscard]] static NkAssetType DetectType(const char *sourcePath) noexcept {
 				if (!sourcePath)
-					return NkAssetType::Unknown;
+					return NkAssetType::NK_AssetType_Unknown;
 				const char *dot = strrchr(sourcePath, '.');
 				if (!dot)
-					return NkAssetType::Unknown;
+					return NkAssetType::NK_AssetType_Unknown;
 				const char *ext = dot + 1;
 
 				// Meshes
 				if (strcasecmp(ext, "fbx") == 0 || strcasecmp(ext, "obj") == 0 || strcasecmp(ext, "gltf") == 0 ||
 					strcasecmp(ext, "glb") == 0 || strcasecmp(ext, "dae") == 0)
-					return NkAssetType::StaticMesh;
+					return NkAssetType::NK_AssetType_Static_Mesh;
 
 				// Textures
 				if (strcasecmp(ext, "png") == 0 || strcasecmp(ext, "jpg") == 0 || strcasecmp(ext, "jpeg") == 0 ||
 					strcasecmp(ext, "tga") == 0 || strcasecmp(ext, "bmp") == 0 || strcasecmp(ext, "hdr") == 0 ||
 					strcasecmp(ext, "exr") == 0 || strcasecmp(ext, "dds") == 0)
-					return NkAssetType::Texture2D;
+					return NkAssetType::NK_AssetType_Texture_2D;
 				// (2026-09-30) Les autres formats que NKImage decode (Codecs/) : ils
 				// tombaient en Custom, et l'import de l'editeur les refusait.
 				if (strcasecmp(ext, "gif") == 0 || strcasecmp(ext, "svg") == 0 || strcasecmp(ext, "webp") == 0 ||
 					strcasecmp(ext, "qoi") == 0 || strcasecmp(ext, "ico") == 0 || strcasecmp(ext, "ppm") == 0)
-					return NkAssetType::Texture2D;
+					return NkAssetType::NK_AssetType_Texture_2D;
 
 				// Sons
 				if (strcasecmp(ext, "wav") == 0 || strcasecmp(ext, "ogg") == 0 || strcasecmp(ext, "mp3") == 0 ||
 					strcasecmp(ext, "flac") == 0 || strcasecmp(ext, "opus") == 0)
-					return NkAssetType::Sound;
+					return NkAssetType::NK_AssetType_Sound;
 
 				// Shaders
 				if (strcasecmp(ext, "glsl") == 0 || strcasecmp(ext, "hlsl") == 0 || strcasecmp(ext, "vert") == 0 ||
 					strcasecmp(ext, "frag") == 0 || strcasecmp(ext, "comp") == 0 || strcasecmp(ext, "spv") == 0)
-					return NkAssetType::Shader;
+					return NkAssetType::NK_AssetType_Shader;
 
 				// Scripts
 				if (strcasecmp(ext, "lua") == 0 || strcasecmp(ext, "py") == 0 || strcasecmp(ext, "js") == 0)
-					return NkAssetType::Script;
+					return NkAssetType::NK_AssetType_Script;
 
 				// Fonts
 				if (strcasecmp(ext, "ttf") == 0 || strcasecmp(ext, "otf") == 0)
-					return NkAssetType::Font;
+					return NkAssetType::NK_AssetType_Font;
 
 				// Data
 				if (strcasecmp(ext, "json") == 0 || strcasecmp(ext, "csv") == 0 || strcasecmp(ext, "xml") == 0 ||
 					strcasecmp(ext, "yaml") == 0)
-					return NkAssetType::DataTable;
+					return NkAssetType::NK_AssetType_Data_Table;
 
-				return NkAssetType::Custom;
+				return NkAssetType::NK_AssetType_Custom;
 			}
 
 			// ── Import principal ───────────────────────────────────────────────────────
@@ -374,7 +374,7 @@ namespace nkentseu {
 			 * @enum Platform
 			 * @brief Plateforme visee par la cuisson.
 			 */
-			enum class Platform { PC, Console, Mobile, Web };
+			enum class Platform { NK_Platform_PC, NK_Platform_Console, NK_Platform_Mobile, NK_Platform_Web };
 
 			/**
 			 * @struct CookOptions
@@ -382,7 +382,7 @@ namespace nkentseu {
 			 * taille maximale des textures (pixels, 0 = sans limite).
 			 */
 			struct CookOptions {
-					Platform platform = Platform::PC;
+					Platform platform = Platform::NK_Platform_PC;
 					bool compressPayload = true;
 					bool stripSourcePaths = true; // Retirer sourceFilePath du cooked build
 					bool stripThumbnails = true;
@@ -421,13 +421,13 @@ namespace nkentseu {
 				// Ajouter des tags de plateforme
 				const char *platformTag = "PC";
 				switch (opts.platform) {
-					case Platform::Console:
+					case Platform::NK_Platform_Console:
 						platformTag = "console";
 						break;
-					case Platform::Mobile:
+					case Platform::NK_Platform_Mobile:
 						platformTag = "mobile";
 						break;
-					case Platform::Web:
+					case Platform::NK_Platform_Web:
 						platformTag = "web";
 						break;
 					default:

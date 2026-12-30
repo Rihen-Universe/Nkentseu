@@ -225,13 +225,13 @@ namespace nkentseu {
 
 			/**
 			 * @brief Constructeur avec valeurs explicites pour major/minor/patch
-			 * @param maj Numéro de version majeure
+			 * @param majorPart Numéro de version majeure
 			 * @param min Numéro de version mineure
 			 * @param pat Numéro de patch
 			 * @note constexpr : évaluable à la compilation pour les constantes
 			 */
-			constexpr NkSchemaVersion(nk_uint16 maj, nk_uint16 min, nk_uint16 pat) noexcept
-				: major(maj), minor(min), patch(pat) {
+			constexpr NkSchemaVersion(nk_uint16 majorPart, nk_uint16 min, nk_uint16 pat) noexcept
+				: major(majorPart), minor(min), patch(pat) {
 			}
 
 			// -----------------------------------------------------------------
@@ -1154,7 +1154,7 @@ namespace nkentseu {
 // DESCRIPTION : Enregistrement automatique d'une fonction de migration
 // =============================================================================
 /**
- * @def NK_REGISTER_MIGRATION(Type, FromMaj, FromMin, FromPat, ToMaj, ToMin, ToPat, FnPtr)
+ * @def NK_REGISTER_MIGRATION(Type, FromMajor, FromMin, FromPat, ToMajor, ToMin, ToPat, FnPtr)
  * @brief Macro pour l'enregistrement automatique d'une fonction de migration
  * @ingroup SchemaMacros
  *
@@ -1165,8 +1165,8 @@ namespace nkentseu {
  *
  * Paramètres :
  *  - Type : type C++ concerné par la migration (pour NkTypeOf<Type>())
- *  - FromMaj/Min/Pat : version source de la migration (ex: 1, 0, 0)
- *  - ToMaj/Min/Pat : version cible de la migration (ex: 1, 1, 0)
+ *  - FromMajor/Min/Pat : version source de la migration (ex: 1, 0, 0)
+ *  - ToMajor/Min/Pat : version cible de la migration (ex: 1, 1, 0)
  *  - FnPtr : pointeur vers la fonction de migration à appliquer
  *
  * Mécanisme :
@@ -1196,21 +1196,21 @@ namespace nkentseu {
  * NK_REGISTER_MIGRATION(PlayerData, 1, 0, 0, 1, 1, 0, Migrate_PlayerData_v100_to_v110);
  * @endcode
  */
-#define NK_REGISTER_MIGRATION(Type, FromMaj, FromMin, FromPat, ToMaj, ToMin, ToPat, FnPtr)                             \
+#define NK_REGISTER_MIGRATION(Type, FromMajor, FromMin, FromPat, ToMajor, ToMin, ToPat, FnPtr)                         \
 	namespace {                                                                                                        \
-		struct _NkMig_##Type##_##FromMaj##_##ToMaj {                                                                   \
-				_NkMig_##Type##_##FromMaj##_##ToMaj() noexcept {                                                       \
+		struct _NkMig_##Type##_##FromMajor##_##ToMajor {                                                               \
+				_NkMig_##Type##_##FromMajor##_##ToMajor() noexcept {                                                   \
 					::nkentseu::NkSchemaRegistry::RegisterMigration(                                                   \
-						::nkentseu::NkTypeOf<Type>(), {FromMaj, FromMin, FromPat}, {ToMaj, ToMin, ToPat}, FnPtr);      \
+						::nkentseu::NkTypeOf<Type>(), {FromMajor, FromMin, FromPat}, {ToMajor, ToMin, ToPat}, FnPtr);  \
 				}                                                                                                      \
-		} _sNkMig_##Type##_##FromMaj##_##ToMaj;                                                                        \
+		} _sNkMig_##Type##_##FromMajor##_##ToMajor;                                                                    \
 	}
 
 // =============================================================================
 // MACROS : HELPERS DE MIGRATION DE CHAMP PAR TYPE
 // =============================================================================
 /**
- * @def NK_ADD_FIELD_MIGRATION_BOOL(Type, FromMaj, FromMin, FromPat, ToMaj, ToMin, ToPat, FieldName, DefaultValue)
+ * @def NK_ADD_FIELD_MIGRATION_BOOL(Type, FromMajor, FromMin, FromPat, ToMajor, ToMin, ToPat, FieldName, DefaultValue)
  * @brief Macro pour ajouter un champ booléen avec valeur par défaut
  * @ingroup SchemaMacros
  *
@@ -1219,35 +1219,39 @@ namespace nkentseu {
  * NK_ADD_FIELD_MIGRATION_BOOL(GameConfig, 1, 0, 0, 1, 1, 0, "settings.enableTutorial", true);
  * @endcode
  */
-#define NK_ADD_FIELD_MIGRATION_BOOL(Type, FromMaj, FromMin, FromPat, ToMaj, ToMin, ToPat, FieldName, DefaultValue)     \
-	NK_SCHEMA_ADD_FIELD_MIGRATION_IMPL(Type, FromMaj, FromMin, FromPat, ToMaj, ToMin, ToPat, FieldName,                \
+#define NK_ADD_FIELD_MIGRATION_BOOL(Type, FromMajor, FromMin, FromPat, ToMajor, ToMin, ToPat, FieldName, DefaultValue) \
+	NK_SCHEMA_ADD_FIELD_MIGRATION_IMPL(Type, FromMajor, FromMin, FromPat, ToMajor, ToMin, ToPat, FieldName,            \
 									   []() -> nk_bool { return DefaultValue; })
 
 /**
- * @def NK_ADD_FIELD_MIGRATION_INT32(Type, FromMaj, FromMin, FromPat, ToMaj, ToMin, ToPat, FieldName, DefaultValue)
+ * @def NK_ADD_FIELD_MIGRATION_INT32(Type, FromMajor, FromMin, FromPat, ToMajor, ToMin, ToPat, FieldName, DefaultValue)
  * @brief Macro pour ajouter un champ int32 avec valeur par défaut
  * @ingroup SchemaMacros
  */
-#define NK_ADD_FIELD_MIGRATION_INT32(Type, FromMaj, FromMin, FromPat, ToMaj, ToMin, ToPat, FieldName, DefaultValue)    \
-	NK_SCHEMA_ADD_FIELD_MIGRATION_IMPL(Type, FromMaj, FromMin, FromPat, ToMaj, ToMin, ToPat, FieldName,                \
+#define NK_ADD_FIELD_MIGRATION_INT32(Type, FromMajor, FromMin, FromPat, ToMajor, ToMin, ToPat, FieldName,              \
+									 DefaultValue)                                                                     \
+	NK_SCHEMA_ADD_FIELD_MIGRATION_IMPL(Type, FromMajor, FromMin, FromPat, ToMajor, ToMin, ToPat, FieldName,            \
 									   []() -> nk_int32 { return DefaultValue; })
 
 /**
- * @def NK_ADD_FIELD_MIGRATION_FLOAT64(Type, FromMaj, FromMin, FromPat, ToMaj, ToMin, ToPat, FieldName, DefaultValue)
+ * @def NK_ADD_FIELD_MIGRATION_FLOAT64(Type, FromMajor, FromMin, FromPat, ToMajor, ToMin, ToPat, FieldName,
+ * DefaultValue)
  * @brief Macro pour ajouter un champ float64 avec valeur par défaut
  * @ingroup SchemaMacros
  */
-#define NK_ADD_FIELD_MIGRATION_FLOAT64(Type, FromMaj, FromMin, FromPat, ToMaj, ToMin, ToPat, FieldName, DefaultValue)  \
-	NK_SCHEMA_ADD_FIELD_MIGRATION_IMPL(Type, FromMaj, FromMin, FromPat, ToMaj, ToMin, ToPat, FieldName,                \
+#define NK_ADD_FIELD_MIGRATION_FLOAT64(Type, FromMajor, FromMin, FromPat, ToMajor, ToMin, ToPat, FieldName,            \
+									   DefaultValue)                                                                   \
+	NK_SCHEMA_ADD_FIELD_MIGRATION_IMPL(Type, FromMajor, FromMin, FromPat, ToMajor, ToMin, ToPat, FieldName,            \
 									   []() -> nk_float64 { return DefaultValue; })
 
 /**
- * @def NK_ADD_FIELD_MIGRATION_STRING(Type, FromMaj, FromMin, FromPat, ToMaj, ToMin, ToPat, FieldName, DefaultValue)
+ * @def NK_ADD_FIELD_MIGRATION_STRING(Type, FromMajor, FromMin, FromPat, ToMajor, ToMin, ToPat, FieldName, DefaultValue)
  * @brief Macro pour ajouter un champ string avec valeur par défaut
  * @ingroup SchemaMacros
  */
-#define NK_ADD_FIELD_MIGRATION_STRING(Type, FromMaj, FromMin, FromPat, ToMaj, ToMin, ToPat, FieldName, DefaultValue)   \
-	NK_SCHEMA_ADD_FIELD_MIGRATION_IMPL(Type, FromMaj, FromMin, FromPat, ToMaj, ToMin, ToPat, FieldName,                \
+#define NK_ADD_FIELD_MIGRATION_STRING(Type, FromMajor, FromMin, FromPat, ToMajor, ToMin, ToPat, FieldName,             \
+									  DefaultValue)                                                                    \
+	NK_SCHEMA_ADD_FIELD_MIGRATION_IMPL(Type, FromMajor, FromMin, FromPat, ToMajor, ToMin, ToPat, FieldName,            \
 									   []() -> nkentseu::NkString { return DefaultValue; })
 
 // -------------------------------------------------------------------------
@@ -1258,16 +1262,16 @@ namespace nkentseu {
  * @brief Implémentation interne des macros NK_ADD_FIELD_MIGRATION_*
  * @note Ne pas utiliser directement — préférer les macros typées ci-dessus
  */
-#define NK_SCHEMA_ADD_FIELD_MIGRATION_IMPL(Type, FromMaj, FromMin, FromPat, ToMaj, ToMin, ToPat, FieldName,            \
+#define NK_SCHEMA_ADD_FIELD_MIGRATION_IMPL(Type, FromMajor, FromMin, FromPat, ToMajor, ToMin, ToPat, FieldName,        \
 										   GetterLambda)                                                               \
 	namespace {                                                                                                        \
-		struct _NkFieldMig_##Type##_##FromMaj##_##ToMaj##_##__LINE__ {                                                 \
-				_NkFieldMig_##Type##_##FromMaj##_##ToMaj##_##__LINE__() noexcept {                                     \
+		struct _NkFieldMig_##Type##_##FromMajor##_##ToMajor##_##__LINE__ {                                             \
+				_NkFieldMig_##Type##_##FromMajor##_##ToMajor##_##__LINE__() noexcept {                                 \
 					::nkentseu::NkSchemaRegistry::AddFieldMigration(::nkentseu::NkTypeOf<Type>(),                      \
-																	{FromMaj, FromMin, FromPat},                       \
-																	{ToMaj, ToMin, ToPat}, FieldName, GetterLambda);   \
+																	{FromMajor, FromMin, FromPat},                     \
+																	{ToMajor, ToMin, ToPat}, FieldName, GetterLambda); \
 				}                                                                                                      \
-		} _sNkFieldMig_##Type##_##FromMaj##_##ToMaj##_##__LINE__;                                                      \
+		} _sNkFieldMig_##Type##_##FromMajor##_##ToMajor##_##__LINE__;                                                  \
 	}
 
 #endif // NKENTSEU_SERIALIZATION_NKSCHEMAVERSIONING_H

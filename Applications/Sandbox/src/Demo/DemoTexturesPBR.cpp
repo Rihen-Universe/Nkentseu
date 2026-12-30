@@ -111,8 +111,8 @@ namespace nkentseu {
 				opts.srgb = kCartes[i].couleur;
 				opts.genMipmaps = true;
 				if (st->bc1)
-					opts.compression = kCartes[i].couleur ? uint32(NKTEXFMT_BC1_RGB_SRGB)
-														  : uint32(NKTEXFMT_BC1_RGB_UNORM);
+					opts.compression = kCartes[i].couleur ? uint32(NK_TexFormatCode_BC1_RGB_SRGB)
+														  : uint32(NK_TexFormatCode_BC1_RGB_Unorm);
 				st->textures[i] = texLib->Load(NkString(kCartes[i].chemin), opts);
 				if (st->textures[i].IsValid())
 					++st->chargees;

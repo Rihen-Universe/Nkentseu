@@ -74,7 +74,8 @@ TEST_CASE(NKReflectionIntegerCategories, ce1_Categories) {
 	ASSERT_EQUAL(CategoryOf(NkTypeCategory::NK_TypeCategory_Int_32), CategoryOf(NkTypeOf<nk_int32>().GetCategory()));
 	ASSERT_EQUAL(CategoryOf(NkTypeCategory::NK_TypeCategory_Int_64), CategoryOf(NkTypeOf<nk_int64>().GetCategory()));
 	ASSERT_EQUAL(CategoryOf(NkTypeCategory::NK_TypeCategory_Uint_64), CategoryOf(NkTypeOf<nk_uint64>().GetCategory()));
-	ASSERT_EQUAL(CategoryOf(NkTypeCategory::NK_TypeCategory_Class), CategoryOf(NkTypeOf<NkIntegerProbe>().GetCategory()));
+	ASSERT_EQUAL(CategoryOf(NkTypeCategory::NK_TypeCategory_Class),
+				 CategoryOf(NkTypeOf<NkIntegerProbe>().GetCategory()));
 }
 
 // (ce2) Écrits puis relus par la voie générique.

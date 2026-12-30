@@ -190,7 +190,7 @@ namespace nkentseu {
 				// Sérialisation JSON
 				std::string jsonOutput;
 				t0 = std::chrono::high_resolution_clock::now();
-				serialization::NkSerializeArchive(archive, serialization::NkSerializationFormat::NK_JSON, jsonOutput);
+				serialization::NkSerializeArchive(archive, serialization::NkSerializationFormat::NK_SerializationFormat_JSON, jsonOutput);
 				t1 = std::chrono::high_resolution_clock::now();
 				res.jsonSizeBytes = static_cast<double>(jsonOutput.size());
 				res.serializeTimeMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
@@ -207,7 +207,7 @@ namespace nkentseu {
 				// JSON
 				NkArchive jsonArchive;
 				t0 = std::chrono::high_resolution_clock::now();
-				serialization::NkDeserializeArchive(jsonOutput.c_str(), serialization::NkSerializationFormat::NK_JSON,
+				serialization::NkDeserializeArchive(jsonOutput.c_str(), serialization::NkSerializationFormat::NK_SerializationFormat_JSON,
 													jsonArchive);
 				t1 = std::chrono::high_resolution_clock::now();
 				res.deserializeTimeMs = std::chrono::duration<double, std::milli>(t1 - t0).count();

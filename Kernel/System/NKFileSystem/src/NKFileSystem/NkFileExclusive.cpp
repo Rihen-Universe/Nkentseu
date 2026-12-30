@@ -116,7 +116,8 @@ namespace nkentseu {
 		// O_CREAT | O_EXCL : le système crée le fichier SEULEMENT si le nom est libre, en une opération.
 		const int fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0644);
 		if (fd < 0)
-			return errno == EEXIST ? NkCreateExclusiveResult::NK_CreateExclusiveResult_Already_Exists : NkCreateExclusiveResult::NK_CreateExclusiveResult_Failed;
+			return errno == EEXIST ? NkCreateExclusiveResult::NK_CreateExclusiveResult_Already_Exists
+								   : NkCreateExclusiveResult::NK_CreateExclusiveResult_Failed;
 
 		// Écriture jusqu'au dernier octet ; un appel interrompu (EINTR) est repris.
 		while (remaining > 0) {

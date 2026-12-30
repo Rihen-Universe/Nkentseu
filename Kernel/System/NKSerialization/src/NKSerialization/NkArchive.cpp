@@ -42,7 +42,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkArchiveValue NkArchiveValue::Null() noexcept {
 		NkArchiveValue v;
-		v.type = NkArchiveValueType::NK_VALUE_NULL;
+		v.type = NkArchiveValueType::NK_ArchiveValueType_Null;
 		// text reste vide par défaut : représentation canonique de null
 		return v;
 	}
@@ -53,7 +53,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkArchiveValue NkArchiveValue::FromBool(nk_bool b) noexcept {
 		NkArchiveValue v;
-		v.type = NkArchiveValueType::NK_VALUE_BOOL;
+		v.type = NkArchiveValueType::NK_ArchiveValueType_Bool;
 		v.raw.b = b;
 		v.text = b ? NkString("true") : NkString("false");
 		return v;
@@ -73,7 +73,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkArchiveValue NkArchiveValue::FromInt64(nk_int64 i) noexcept {
 		NkArchiveValue v;
-		v.type = NkArchiveValueType::NK_VALUE_INT64;
+		v.type = NkArchiveValueType::NK_ArchiveValueType_Int64;
 		v.raw.i = i;
 		v.text = NkString::Fmtf("%lld", static_cast<long long>(i));
 		return v;
@@ -93,7 +93,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkArchiveValue NkArchiveValue::FromUInt64(nk_uint64 u) noexcept {
 		NkArchiveValue v;
-		v.type = NkArchiveValueType::NK_VALUE_UINT64;
+		v.type = NkArchiveValueType::NK_ArchiveValueType_Uint64;
 		v.raw.u = u;
 		v.text = NkString::Fmtf("%llu", static_cast<unsigned long long>(u));
 		return v;
@@ -113,7 +113,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkArchiveValue NkArchiveValue::FromFloat64(nk_float64 f) noexcept {
 		NkArchiveValue v;
-		v.type = NkArchiveValueType::NK_VALUE_FLOAT64;
+		v.type = NkArchiveValueType::NK_ArchiveValueType_Float64;
 		v.raw.f = f;
 		// "%.17g" garantit la réversibilité : float→string→float sans perte
 		v.text = NkString::Fmtf("%.17g", f);
@@ -126,7 +126,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkArchiveValue NkArchiveValue::FromString(NkStringView sv) noexcept {
 		NkArchiveValue v;
-		v.type = NkArchiveValueType::NK_VALUE_STRING;
+		v.type = NkArchiveValueType::NK_ArchiveValueType_String;
 		v.text = NkString(sv);
 		return v;
 	}
@@ -145,14 +145,14 @@ namespace nkentseu {
 		dst.kind = src.kind;
 		dst.value = src.value;
 
-		if (src.kind == NkNodeKind::NK_NODE_OBJECT && src.object) {
+		if (src.kind == NkNodeKind::NK_NodeKind_Object && src.object) {
 			// Copie profonde de l'objet imbriqué
 			dst.object = new NkArchive(*src.object);
 		} else {
 			dst.object = nullptr;
 		}
 
-		if (src.kind == NkNodeKind::NK_NODE_ARRAY) {
+		if (src.kind == NkNodeKind::NK_NodeKind_Array) {
 			// Copie sémantique du tableau via NkVector::operator=
 			dst.array = src.array;
 		}
@@ -203,7 +203,7 @@ namespace nkentseu {
 		// Réinitialisation de la source pour sécurité post-move
 		o.object = nullptr;
 		o.mTrivia = nullptr;
-		o.kind = NkNodeKind::NK_NODE_SCALAR;
+		o.kind = NkNodeKind::NK_NodeKind_Scalar;
 		// array est déjà vidé par traits::NkMove, value est dans état valide
 	}
 
@@ -238,7 +238,7 @@ namespace nkentseu {
 			// Réinitialisation de la source
 			o.object = nullptr;
 			o.mTrivia = nullptr;
-			o.kind = NkNodeKind::NK_NODE_SCALAR;
+			o.kind = NkNodeKind::NK_NodeKind_Scalar;
 		}
 		return *this;
 	}
@@ -250,7 +250,7 @@ namespace nkentseu {
 	void NkArchiveNode::SetObject(const NkArchive &arc) noexcept {
 		FreeObject();
 		array.Clear();
-		kind = NkNodeKind::NK_NODE_OBJECT;
+		kind = NkNodeKind::NK_NodeKind_Object;
 		object = new NkArchive(arc);
 	}
 
@@ -367,7 +367,7 @@ namespace nkentseu {
 		if (!mTrivia || mTrivia->literal.Empty()) {
 			return false;
 		}
-		if (kind != NkNodeKind::NK_NODE_SCALAR) {
+		if (kind != NkNodeKind::NK_NodeKind_Scalar) {
 			return false;
 		}
 		return mTrivia->literalOf.View() == CanonicalLexeme();
@@ -378,10 +378,10 @@ namespace nkentseu {
 	// DESCRIPTION : Ce que l'archive écrirait sans rien savoir du fichier
 	// -------------------------------------------------------------------------
 	NkStringView NkArchiveNode::CanonicalLexeme() const noexcept {
-		if (kind != NkNodeKind::NK_NODE_SCALAR) {
+		if (kind != NkNodeKind::NK_NodeKind_Scalar) {
 			return NkStringView();
 		}
-		if (value.type == NkArchiveValueType::NK_VALUE_NULL) {
+		if (value.type == NkArchiveValueType::NK_ArchiveValueType_Null) {
 			// `text` est vide pour un null : la forme canonique est le mot-clé.
 			// Sans ce cas, un null s'imprimerait vide — exactement le défaut de
 			// NkGValue::raw qu'on ne veut pas reproduire.
@@ -855,7 +855,7 @@ namespace nkentseu {
 			return false;
 		}
 
-		if (v.type == NkArchiveValueType::NK_VALUE_BOOL) {
+		if (v.type == NkArchiveValueType::NK_ArchiveValueType_Bool) {
 			out = v.raw.b;
 			return true;
 		}
@@ -897,13 +897,13 @@ namespace nkentseu {
 		}
 
 		// Cas direct : type match exact
-		if (v.type == NkArchiveValueType::NK_VALUE_INT64) {
+		if (v.type == NkArchiveValueType::NK_ArchiveValueType_Int64) {
 			out = v.raw.i;
 			return true;
 		}
 
 		// Coercition depuis uint64 (avec vérification de signe)
-		if (v.type == NkArchiveValueType::NK_VALUE_UINT64) {
+		if (v.type == NkArchiveValueType::NK_ArchiveValueType_Uint64) {
 			if (v.raw.u > static_cast<nk_uint64>(INT64_MAX)) {
 				return false; // Overflow vers signed
 			}
@@ -912,7 +912,7 @@ namespace nkentseu {
 		}
 
 		// Coercition depuis float64 (troncature, pas d'arrondi)
-		if (v.type == NkArchiveValueType::NK_VALUE_FLOAT64) {
+		if (v.type == NkArchiveValueType::NK_ArchiveValueType_Float64) {
 			if (v.raw.f < static_cast<nk_float64>(INT64_MIN) || v.raw.f > static_cast<nk_float64>(INT64_MAX)) {
 				return false; // Hors bounds
 			}
@@ -951,13 +951,13 @@ namespace nkentseu {
 		}
 
 		// Cas direct : type match exact
-		if (v.type == NkArchiveValueType::NK_VALUE_UINT64) {
+		if (v.type == NkArchiveValueType::NK_ArchiveValueType_Uint64) {
 			out = v.raw.u;
 			return true;
 		}
 
 		// Coercition depuis int64 (seulement si non-négatif)
-		if (v.type == NkArchiveValueType::NK_VALUE_INT64) {
+		if (v.type == NkArchiveValueType::NK_ArchiveValueType_Int64) {
 			if (v.raw.i < 0) {
 				return false; // Négatif non convertible en unsigned
 			}
@@ -966,7 +966,7 @@ namespace nkentseu {
 		}
 
 		// Coercition depuis float64 (troncature, vérification de bounds)
-		if (v.type == NkArchiveValueType::NK_VALUE_FLOAT64) {
+		if (v.type == NkArchiveValueType::NK_ArchiveValueType_Float64) {
 			if (v.raw.f < 0.0 || v.raw.f > static_cast<nk_float64>(UINT64_MAX)) {
 				return false;
 			}
@@ -1002,25 +1002,26 @@ namespace nkentseu {
 		}
 
 		// Cas direct : type match exact
-		if (v.type == NkArchiveValueType::NK_VALUE_FLOAT64) {
+		if (v.type == NkArchiveValueType::NK_ArchiveValueType_Float64) {
 			out = v.raw.f;
 			return true;
 		}
 
 		// Coercition depuis int64 (conversion exacte dans la plage représentable)
-		if (v.type == NkArchiveValueType::NK_VALUE_INT64) {
+		if (v.type == NkArchiveValueType::NK_ArchiveValueType_Int64) {
 			out = static_cast<nk_float64>(v.raw.i);
 			return true;
 		}
 
 		// Coercition depuis uint64 (attention : perte de précision au-delà de 2^53)
-		if (v.type == NkArchiveValueType::NK_VALUE_UINT64) {
+		if (v.type == NkArchiveValueType::NK_ArchiveValueType_Uint64) {
 			out = static_cast<nk_float64>(v.raw.u);
 			return true;
 		}
 
 		// Types non-numériques : bool et null ne sont pas convertibles en float
-		if (v.type == NkArchiveValueType::NK_VALUE_BOOL || v.type == NkArchiveValueType::NK_VALUE_NULL) {
+		if (v.type == NkArchiveValueType::NK_ArchiveValueType_Bool ||
+			v.type == NkArchiveValueType::NK_ArchiveValueType_Null) {
 			return false;
 		}
 
@@ -1341,7 +1342,7 @@ namespace nkentseu {
 			return false;
 		}
 		// Erase appelle automatiquement le destructeur de NkArchiveEntry
-		// qui libère l'objet possédé si kind == NK_NODE_OBJECT
+		// qui libère l'objet possédé si kind == NK_NodeKind_Object
 		mEntries.Erase(mEntries.begin() + static_cast<ptrdiff_t>(idx));
 		return true;
 	}

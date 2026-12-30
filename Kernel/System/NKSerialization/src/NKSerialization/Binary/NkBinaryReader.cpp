@@ -116,11 +116,11 @@ namespace nkentseu {
 		 * @note noexcept : garantie de non-levée d'exception
 		 *
 		 * Logique par type :
-		 *  - NK_VALUE_BOOL : "true" → raw.b=true, autre → raw.b=false
-		 *  - NK_VALUE_INT64 : parsing décimal via ToInt64() → raw.i
-		 *  - NK_VALUE_UINT64 : parsing décimal via ToUInt64() → raw.u
-		 *  - NK_VALUE_FLOAT64 : parsing via ToDouble() → raw.f
-		 *  - NK_VALUE_NULL/STRING : raw non-modifié (texte déjà correct)
+		 *  - NK_ArchiveValueType_Bool : "true" → raw.b=true, autre → raw.b=false
+		 *  - NK_ArchiveValueType_Int64 : parsing décimal via ToInt64() → raw.i
+		 *  - NK_ArchiveValueType_Uint64 : parsing décimal via ToUInt64() → raw.u
+		 *  - NK_ArchiveValueType_Float64 : parsing via ToDouble() → raw.f
+		 *  - NK_ArchiveValueType_Null/STRING : raw non-modifié (texte déjà correct)
 		 *
 		 * @note Cette fonction est nécessaire car le format NKS0 stocke tout en texte.
 		 *       La reconstruction permet d'utiliser les valeurs en mode binaire natif.
@@ -129,23 +129,23 @@ namespace nkentseu {
 		 * @example
 		 * @code
 		 * NkArchiveValue val;
-		 * val.type = NK_VALUE_INT64;
+		 * val.type = NK_ArchiveValueType_Int64;
 		 * val.text = "42";
 		 * ReconstructRaw(val);  // val.raw.i == 42
 		 * @endcode
 		 */
 		void ReconstructRaw(NkArchiveValue &v) noexcept {
 			switch (v.type) {
-				case NkArchiveValueType::NK_VALUE_BOOL:
+				case NkArchiveValueType::NK_ArchiveValueType_Bool:
 					v.raw.b = (v.text == NkString("true"));
 					break;
-				case NkArchiveValueType::NK_VALUE_INT64:
+				case NkArchiveValueType::NK_ArchiveValueType_Int64:
 					v.text.ToInt64(v.raw.i);
 					break;
-				case NkArchiveValueType::NK_VALUE_UINT64:
+				case NkArchiveValueType::NK_ArchiveValueType_Uint64:
 					v.text.ToUInt64(v.raw.u);
 					break;
-				case NkArchiveValueType::NK_VALUE_FLOAT64:
+				case NkArchiveValueType::NK_ArchiveValueType_Float64:
 					v.text.ToDouble(v.raw.f);
 					break;
 				default:
@@ -260,7 +260,7 @@ namespace nkentseu {
 			if (valLen > 0) {
 				val.text = NkString(reinterpret_cast<const char *>(data + off), valLen);
 			}
-			if (val.type == NkArchiveValueType::NK_VALUE_NULL) {
+			if (val.type == NkArchiveValueType::NK_ArchiveValueType_Null) {
 				val.text.Clear();
 			}
 			off += valLen;

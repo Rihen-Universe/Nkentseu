@@ -2033,7 +2033,7 @@ namespace nkentseu {
 				// d'animation », decision de Rihen du 30/09 : un clip et une machine
 				// ne se deposent pas au meme endroit avec le meme effet). Le fichier
 				// se reconnait a son magic 'NKAC' ; l'appelant le NOMME en .nkanimctl
-				// (NkAssetExtensionFor(NkAssetType::AnimationController), dans
+				// (NkAssetExtensionFor(NkAssetType::NK_AssetType_Animation_Controller), dans
 				// NKSerialization — NKAnima ne tire pas ce module).
 				// Contenu, section 'HFSM' : etats, hierarchie, entrees, etiquettes,
 				// parametres et leurs defauts, transitions et conditions. Les clips et

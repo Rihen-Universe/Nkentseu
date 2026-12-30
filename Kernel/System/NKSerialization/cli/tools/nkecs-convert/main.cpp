@@ -57,11 +57,11 @@ int main(int argc, char **argv) {
 	NkSerializationFormat inFmt = detail::DetectFormatFromExtension(inPath);
 	NkSerializationFormat outFmt = detail::DetectFormatFromExtension(outPath);
 
-	if (inFmt == NkSerializationFormat::NK_AUTO_DETECT) {
+	if (inFmt == NkSerializationFormat::NK_SerializationFormat_Auto_Detect) {
 		fprintf(stderr, "Unknown input format for: %s\n", inPath);
 		return 1;
 	}
-	if (outFmt == NkSerializationFormat::NK_AUTO_DETECT) {
+	if (outFmt == NkSerializationFormat::NK_SerializationFormat_Auto_Detect) {
 		fprintf(stderr, "Unknown output format for: %s\n", outPath);
 		return 1;
 	}

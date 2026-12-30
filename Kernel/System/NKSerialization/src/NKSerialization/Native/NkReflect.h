@@ -78,7 +78,7 @@ namespace nkentseu {
 		// TRAITS : Détection de capacités de sérialisation
 		// -----------------------------------------------------------------
 		/**
-		 * @struct HasSerialize
+		 * @struct NkHasSerialize
 		 * @brief Trait SFINAE pour détecter la méthode Serialize(NkArchive&) const
 		 * @ingroup SerializationTraits
 		 *
@@ -91,15 +91,15 @@ namespace nkentseu {
 		 * @note Basé sur SFINAE via decltype et std::declval (C++11+)
 		 * @note Retourne NkTrueType ou NkFalseType pour branchement compile-time
 		 */
-		template <typename T, typename = void> struct HasSerialize : traits::NkFalseType {};
+		template <typename T, typename = void> struct NkHasSerialize : traits::NkFalseType {};
 
 		template <typename T>
-		struct HasSerialize<
+		struct NkHasSerialize<
 			T, traits::NkVoidT<decltype(traits::NkDeclval<const T &>().Serialize(traits::NkDeclval<NkArchive &>()))>>
 			: traits::NkTrueType {};
 
 		/**
-		 * @struct HasReflect
+		 * @struct NkHasReflect
 		 * @brief Trait SFINAE pour détecter les macros NK_REFLECT_*
 		 * @ingroup SerializationTraits
 		 *
@@ -110,9 +110,9 @@ namespace nkentseu {
 		 *       pour éviter les collisions de noms avec d'autres systèmes.
 		 * @note Retourne NkTrueType ou NkFalseType pour branchement compile-time
 		 */
-		template <typename T, typename = void> struct HasReflect : traits::NkFalseType {};
+		template <typename T, typename = void> struct NkHasReflect : traits::NkFalseType {};
 
-		template <typename T> struct HasReflect<T, traits::NkVoidT<typename T::NkReflectTag>> : traits::NkTrueType {};
+		template <typename T> struct NkHasReflect<T, traits::NkVoidT<typename T::NkReflectTag>> : traits::NkTrueType {};
 
 		// -----------------------------------------------------------------
 		// FONCTION : SerializeField
@@ -129,8 +129,8 @@ namespace nkentseu {
 		 * Dispatch compile-time via if constexpr :
 		 *  - Types scalaires natifs : conversion vers SetInt64/SetFloat64/etc.
 		 *  - NkString : stockage direct via SetString()
-		 *  - Types avec HasReflect<T> : sérialisation récursive via NkReflectSerialize()
-		 *  - Types avec HasSerialize<T> : appel de Serialize() via NkISerializable
+		 *  - Types avec NkHasReflect<T> : sérialisation récursive via NkReflectSerialize()
+		 *  - Types avec NkHasSerialize<T> : appel de Serialize() via NkISerializable
 		 *  - Autres types : ignorés silencieusement (extensibilité future)
 		 *
 		 * @note Les conversions de type (ex: int32→int64) sont explicites pour éviter
@@ -158,11 +158,11 @@ namespace nkentseu {
 				arc.SetFloat64(key, v);
 			} else if constexpr (traits::NkIsSame_v<T, NkString>) {
 				arc.SetString(key, v.View());
-			} else if constexpr (HasReflect<T>::value) {
+			} else if constexpr (NkHasReflect<T>::value) {
 				NkArchive childArc;
 				T::NkReflectSerialize(v, childArc);
 				arc.SetObject(key, childArc);
-			} else if constexpr (HasSerialize<T>::value) {
+			} else if constexpr (NkHasSerialize<T>::value) {
 				NkArchive childArc;
 				v.Serialize(childArc);
 				arc.SetObject(key, childArc);
@@ -181,8 +181,8 @@ namespace nkentseu {
 		 * Dispatch compile-time via if constexpr (symétrique à SerializeField) :
 		 *  - Types scalaires : lecture via Get*() avec conversion explicite
 		 *  - NkString : lecture directe via GetString()
-		 *  - Types avec HasReflect<T> : désérialisation récursive via NkReflectDeserialize()
-		 *  - Types avec HasSerialize<T> : appel de Deserialize() via NkISerializable
+		 *  - Types avec NkHasReflect<T> : désérialisation récursive via NkReflectDeserialize()
+		 *  - Types avec NkHasSerialize<T> : appel de Deserialize() via NkISerializable
 		 *  - Autres types : ignorés silencieusement
 		 *
 		 * @note Les conversions de type gèrent les échecs de parsing via les retours bool
@@ -220,12 +220,12 @@ namespace nkentseu {
 				(void)arc.GetFloat64(key, v);
 			} else if constexpr (traits::NkIsSame_v<T, NkString>) {
 				(void)arc.GetString(key, v);
-			} else if constexpr (HasReflect<T>::value) {
+			} else if constexpr (NkHasReflect<T>::value) {
 				NkArchive childArc;
 				if (arc.GetObject(key, childArc)) {
 					T::NkReflectDeserialize(childArc, v);
 				}
-			} else if constexpr (HasSerialize<T>::value) {
+			} else if constexpr (NkHasSerialize<T>::value) {
 				NkArchive childArc;
 				if (arc.GetObject(key, childArc)) {
 					v.Deserialize(childArc);
@@ -300,8 +300,8 @@ namespace nkentseu {
 		 * @ingroup NkReflectAPI
 		 *
 		 * Comportement :
-		 *  - Si HasReflect<T> : appelle T::NkReflectSerialize(obj, arc)
-		 *  - Si HasSerialize<T> : appelle obj.Serialize(arc) via NkISerializable
+		 *  - Si NkHasReflect<T> : appelle T::NkReflectSerialize(obj, arc)
+		 *  - Si NkHasSerialize<T> : appelle obj.Serialize(arc) via NkISerializable
 		 *  - Sinon : retourne false (type non supporté)
 		 *
 		 * @note Aucune allocation dynamique — tout passe par l'archive fourni.
@@ -310,10 +310,10 @@ namespace nkentseu {
 		 * @example Voir l'exemple dans la documentation du namespace NkReflect.
 		 */
 		template <typename T> nk_bool Serialize(const T &obj, NkArchive &arc) noexcept {
-			if constexpr (reflect_detail::HasReflect<T>::value) {
+			if constexpr (reflect_detail::NkHasReflect<T>::value) {
 				T::NkReflectSerialize(obj, arc);
 				return true;
-			} else if constexpr (reflect_detail::HasSerialize<T>::value) {
+			} else if constexpr (reflect_detail::NkHasSerialize<T>::value) {
 				return obj.Serialize(arc);
 			}
 			return false;
@@ -330,8 +330,8 @@ namespace nkentseu {
 		 * @ingroup NkReflectAPI
 		 *
 		 * Comportement :
-		 *  - Si HasReflect<T> : appelle T::NkReflectDeserialize(arc, obj)
-		 *  - Si HasSerialize<T> : appelle obj.Deserialize(arc) via NkISerializable
+		 *  - Si NkHasReflect<T> : appelle T::NkReflectDeserialize(arc, obj)
+		 *  - Si NkHasSerialize<T> : appelle obj.Deserialize(arc) via NkISerializable
 		 *  - Sinon : retourne false (type non supporté)
 		 *
 		 * @note Aucune allocation dynamique — tout passe par l'archive fourni.
@@ -340,10 +340,10 @@ namespace nkentseu {
 		 * @example Voir l'exemple dans la documentation du namespace NkReflect.
 		 */
 		template <typename T> nk_bool Deserialize(const NkArchive &arc, T &obj) noexcept {
-			if constexpr (reflect_detail::HasReflect<T>::value) {
+			if constexpr (reflect_detail::NkHasReflect<T>::value) {
 				T::NkReflectDeserialize(arc, obj);
 				return true;
-			} else if constexpr (reflect_detail::HasSerialize<T>::value) {
+			} else if constexpr (reflect_detail::NkHasSerialize<T>::value) {
 				return obj.Deserialize(arc);
 			}
 			return false;

@@ -77,12 +77,12 @@ namespace nkentseu {
 		 * @note noexcept : garantie de non-levée d'exception
 		 *
 		 * Formats de sortie par type :
-		 *  - NK_VALUE_NULL    : null (mot-clé JSON, minuscules)
-		 *  - NK_VALUE_BOOL    : true/false (sans quotes, minuscules)
-		 *  - NK_VALUE_INT64   : 123 (décimal, sans quotes)
-		 *  - NK_VALUE_UINT64  : 456 (décimal, sans quotes)
-		 *  - NK_VALUE_FLOAT64 : 3.14 (notation décimale, sans quotes)
-		 *  - NK_VALUE_STRING  : "text" (double-quoted avec échappement via NkJSONEscapeString)
+		 *  - NK_ArchiveValueType_Null    : null (mot-clé JSON, minuscules)
+		 *  - NK_ArchiveValueType_Bool    : true/false (sans quotes, minuscules)
+		 *  - NK_ArchiveValueType_Int64   : 123 (décimal, sans quotes)
+		 *  - NK_ArchiveValueType_Uint64  : 456 (décimal, sans quotes)
+		 *  - NK_ArchiveValueType_Float64 : 3.14 (notation décimale, sans quotes)
+		 *  - NK_ArchiveValueType_String  : "text" (double-quoted avec échappement via NkJSONEscapeString)
 		 *
 		 * @note Utilise la représentation textuelle canonique stockée dans v.text
 		 *       pour garantir la cohérence avec le reste du système de sérialisation.
@@ -96,16 +96,16 @@ namespace nkentseu {
 		 */
 		void WriteValueJSON(const NkArchiveValue &v, NkString &out) noexcept {
 			switch (v.type) {
-				case NkArchiveValueType::NK_VALUE_NULL:
+				case NkArchiveValueType::NK_ArchiveValueType_Null:
 					out.Append("null");
 					break;
-				case NkArchiveValueType::NK_VALUE_BOOL:
-				case NkArchiveValueType::NK_VALUE_INT64:
-				case NkArchiveValueType::NK_VALUE_UINT64:
-				case NkArchiveValueType::NK_VALUE_FLOAT64:
+				case NkArchiveValueType::NK_ArchiveValueType_Bool:
+				case NkArchiveValueType::NK_ArchiveValueType_Int64:
+				case NkArchiveValueType::NK_ArchiveValueType_Uint64:
+				case NkArchiveValueType::NK_ArchiveValueType_Float64:
 					out.Append(v.text);
 					break;
-				case NkArchiveValueType::NK_VALUE_STRING:
+				case NkArchiveValueType::NK_ArchiveValueType_String:
 				default:
 					out.Append('"');
 					out.Append(NkJSONEscapeString(v.text.View()));

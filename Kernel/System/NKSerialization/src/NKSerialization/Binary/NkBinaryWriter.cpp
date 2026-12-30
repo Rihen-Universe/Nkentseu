@@ -154,9 +154,9 @@ namespace nkentseu {
 		 * @note noexcept : garantie de non-levée d'exception
 		 *
 		 * Règles de mapping :
-		 *  - Scalar : retourne node.value.type tel quel (NK_VALUE_BOOL, INT64, etc.)
-		 *  - Object : retourne NK_VALUE_STRING (le JSON texte est stocké comme string)
-		 *  - Array  : retourne NK_VALUE_STRING (le JSON texte est stocké comme string)
+		 *  - Scalar : retourne node.value.type tel quel (NK_ArchiveValueType_Bool, INT64, etc.)
+		 *  - Object : retourne NK_ArchiveValueType_String (le JSON texte est stocké comme string)
+		 *  - Array  : retourne NK_ArchiveValueType_String (le JSON texte est stocké comme string)
 		 *
 		 * @note Au chargement, le lecteur devra parser le JSON si type=STRING et
 		 *       que la clé correspond à un objet/tableau attendu — convention implicite.
@@ -165,7 +165,7 @@ namespace nkentseu {
 			if (node.IsScalar()) {
 				return static_cast<nk_uint8>(node.value.type);
 			}
-			return static_cast<nk_uint8>(NkArchiveValueType::NK_VALUE_STRING);
+			return static_cast<nk_uint8>(NkArchiveValueType::NK_ArchiveValueType_String);
 		}
 
 	} // namespace

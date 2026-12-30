@@ -58,12 +58,12 @@ namespace nkentseu {
 			// occlusion) : la deliner l'abimerait.
 			bool sRGB = true;						  // NkLoadOptions::srgb
 			bool generateMips = true;				  // NkLoadOptions::genMipmaps
-			nk_uint32 addressMode = NKTEXADDR_REPEAT; // NkLoadOptions::useClampEdge == false
-			nk_uint32 filterMode = NKTEXFILTER_ANISO; // NkLoadOptions::useAnisotropic == true
+			nk_uint32 addressMode = NK_TexAddressMode_Repeat; // NkLoadOptions::useClampEdge == false
+			nk_uint32 filterMode = NK_TexFilterMode_Aniso; // NkLoadOptions::useAnisotropic == true
 
 			// ── COMPRESSION PAR BLOCS ────────────────────────────────────────
-			// `NKTEXFMT_UNKNOWN` (le defaut) = pas de compression, pixels bruts.
-			// Sinon, le code du format vise — seul `NKTEXFMT_BC1_RGB_UNORM` /
+			// `NK_TexFormatCode_Unknown` (le defaut) = pas de compression, pixels bruts.
+			// Sinon, le code du format vise — seul `NK_TexFormatCode_BC1_RGB_Unorm` /
 			// `_SRGB` est livre aujourd'hui.
 			//
 			// ── COMPRESSION : `AUTO` PAR DEFAUT (2026-09-05) ─────────────────
@@ -81,9 +81,9 @@ namespace nkentseu {
 			//                            BC5 est fait pour elles, il n'est pas livre)
 			//   - tout le reste        -> BC1 (ecart 8 a 93, PSNR 26,8 a 46,7 dB)
 			//
-			// `NKTEXFMT_UNKNOWN` reste disponible et veut dire « brut, je l'ai
+			// `NK_TexFormatCode_Unknown` reste disponible et veut dire « brut, je l'ai
 			// choisi » — c'est ce que pose `NK_TEX_FORMAT=raw`.
-			nk_uint32 compression = NKTEXFMT_AUTO;
+			nk_uint32 compression = NK_TexFormatCode_Auto;
 	};
 
 	// =========================================================================
@@ -120,25 +120,25 @@ namespace nkentseu {
 			 * @brief Donne le code de format GPU (`NKTEXFMT_*`) qui correspond à un format de pixel.
 			 * @param f Format de pixel de l'image.
 			 * @param srgb true pour une carte de couleur (RGBA8 en sRGB), false pour une donnée.
-			 * @return Le code de format ; NKTEXFMT_UNKNOWN si l'image doit d'abord être convertie (RGB24 : le GPU n'a
+			 * @return Le code de format ; NK_TexFormatCode_Unknown si l'image doit d'abord être convertie (RGB24 : le GPU n'a
 			 *         pas de format à 3 octets) ou si le format est inconnu.
 			 */
 			[[nodiscard]] static nk_uint32 CodeFormat(NkImagePixelFormat f, bool srgb) noexcept {
 				switch (f) {
 					case NkImagePixelFormat::NK_ImagePixelFormat_Gray_8:
-						return NKTEXFMT_R8_UNORM;
+						return NK_TexFormatCode_R8_Unorm;
 					case NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16:
-						return NKTEXFMT_RG8_UNORM;
+						return NK_TexFormatCode_RG8_Unorm;
 					case NkImagePixelFormat::NK_ImagePixelFormat_RGBA32:
-						return srgb ? nk_uint32(NKTEXFMT_RGBA8_SRGB) : nk_uint32(NKTEXFMT_RGBA8_UNORM);
+						return srgb ? nk_uint32(NK_TexFormatCode_RGBA8_SRGB) : nk_uint32(NK_TexFormatCode_RGBA8_Unorm);
 					case NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F:
-						return NKTEXFMT_RGBA32_FLOAT;
+						return NK_TexFormatCode_RGBA32_Float;
 					case NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F:
-						return NKTEXFMT_RGB32_FLOAT;
+						return NK_TexFormatCode_RGB32_Float;
 					default:
 						// NK_ImagePixelFormat_RGB24 tombe ici EXPRES : il faut le convertir en
 						// RGBA32 avant, le GPU n'a pas de format a 3 octets.
-						return NKTEXFMT_UNKNOWN;
+						return NK_TexFormatCode_Unknown;
 				}
 			}
 
@@ -229,12 +229,12 @@ namespace nkentseu {
 			 * @param img Image à examiner.
 			 * @param srgb true pour une carte de couleur (BC1 sRGB), false pour une donnée (BC1 UNORM).
 			 * @param reason Si non nul, reçoit une phrase statique qui explique la décision.
-			 * @return NKTEXFMT_BC1_RGB_SRGB ou NKTEXFMT_BC1_RGB_UNORM, ou NKTEXFMT_UNKNOWN pour laisser brut.
+			 * @return NK_TexFormatCode_BC1_RGB_SRGB ou NK_TexFormatCode_BC1_RGB_Unorm, ou NK_TexFormatCode_Unknown pour laisser brut.
 			 */
 			[[nodiscard]] static nk_uint32 ChooseCompression(const NkImage &img, bool srgb,
 															 const char **reason) noexcept {
 				const char *r = nullptr;
-				nk_uint32 code = NKTEXFMT_UNKNOWN;
+				nk_uint32 code = NK_TexFormatCode_Unknown;
 
 				if (HasUsefulAlpha(img)) {
 					r = "alpha utile : BC1 n'en a pas, il la mangerait en silence";
@@ -247,7 +247,7 @@ namespace nkentseu {
 						   img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16) {
 					r = "format non 8 bits par canal (HDR) : BC1 ne s'y applique pas";
 				} else {
-					code = srgb ? nk_uint32(NKTEXFMT_BC1_RGB_SRGB) : nk_uint32(NKTEXFMT_BC1_RGB_UNORM);
+					code = srgb ? nk_uint32(NK_TexFormatCode_BC1_RGB_SRGB) : nk_uint32(NK_TexFormatCode_BC1_RGB_Unorm);
 					r = "BC1";
 				}
 				if (reason)
@@ -285,15 +285,15 @@ namespace nkentseu {
 			 * @brief Dit pourquoi une compression demandée ne peut pas s'appliquer à une image.
 			 *
 			 * Un refus muet ferait croire à une compression appliquée.
-			 * @param code Code de compression demandé (`NKTEXFMT_*`), NKTEXFMT_UNKNOWN pour aucune.
+			 * @param code Code de compression demandé (`NKTEXFMT_*`), NK_TexFormatCode_Unknown pour aucune.
 			 * @param fmt Format de pixel de l'image.
 			 * @return nullptr si la compression est possible (ou si aucune n'est demandée) ; sinon une phrase statique
 			 * : seul BC1 est livré, et seulement pour des images RGB24 ou RGBA32.
 			 */
 			[[nodiscard]] static const char *CompressionRejectReason(nk_uint32 code, NkImagePixelFormat fmt) noexcept {
-				if (code == NKTEXFMT_UNKNOWN)
+				if (code == NK_TexFormatCode_Unknown)
 					return nullptr; // pas de compression demandee
-				if (code != nk_uint32(NKTEXFMT_BC1_RGB_UNORM) && code != nk_uint32(NKTEXFMT_BC1_RGB_SRGB))
+				if (code != nk_uint32(NK_TexFormatCode_BC1_RGB_Unorm) && code != nk_uint32(NK_TexFormatCode_BC1_RGB_SRGB))
 					return "seul BC1 est livre : BC7, ETC2 et ASTC sont nommes, pas faits";
 				if (fmt != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 &&
 					fmt != NkImagePixelFormat::NK_ImagePixelFormat_RGB24)
@@ -330,7 +330,7 @@ namespace nkentseu {
 					return Reject(err, "conversion vers un format televersable impossible");
 
 				const nk_uint32 code = CodeFormat(work.Format(), settings.sRGB);
-				if (code == NKTEXFMT_UNKNOWN)
+				if (code == NK_TexFormatCode_Unknown)
 					return Reject(err, "format de pixel non cuisinable");
 				const nk_uint32 bpp = nk_uint32(BytesPerPixelOf(work.Format()));
 
@@ -370,14 +370,14 @@ namespace nkentseu {
 				// `AUTO` se resout ICI, sur l'image reelle. La decision est rendue
 				// par `LastDecision` : le moteur l'imprime, l'outil aussi.
 				nk_uint32 requested = settings.compression;
-				if (requested == NKTEXFMT_AUTO) {
+				if (requested == NK_TexFormatCode_Auto) {
 					const char *reason = nullptr;
 					requested = ChooseCompression(source, settings.sRGB, &reason);
 					LastDecision() = reason ? reason : "";
 				} else {
-					LastDecision() = (requested == NKTEXFMT_UNKNOWN) ? "brut demande" : "compression demandee";
+					LastDecision() = (requested == NK_TexFormatCode_Unknown) ? "brut demande" : "compression demandee";
 				}
-				if (requested != NKTEXFMT_UNKNOWN) {
+				if (requested != NK_TexFormatCode_Unknown) {
 					const char *reject = CompressionRejectReason(requested, target);
 					if (reject)
 						return Reject(err, reject);
@@ -402,8 +402,8 @@ namespace nkentseu {
 				bake.height = heights[0];
 				bake.depth = 1u;
 				bake.arrayLayers = 1u;
-				bake.flags = (settings.sRGB && NkTexFormatIsSrgb(codeFinal) ? nk_uint32(NKTEXFLAG_SRGB) : 0u) |
-							 (nLevels > 1u ? nk_uint32(NKTEXFLAG_PRECOMPUTED_MIPS) : 0u);
+				bake.flags = (settings.sRGB && NkTexFormatIsSrgb(codeFinal) ? nk_uint32(NK_TexFlag_SRGB) : 0u) |
+							 (nLevels > 1u ? nk_uint32(NK_TexFlag_Precomputed_Mips) : 0u);
 				bake.addressMode = settings.addressMode;
 				bake.filterMode = settings.filterMode;
 				bake.rowAlignment = 1u;

@@ -35,7 +35,7 @@
 #include "NKContainers/String/NkString.h"
 #include "NKFileSystem/NkFile.h"
 #include <cstdio>
-#include <utility> // std::move : l'include manquait, visible des que l'en-tete est inclus seul (2026-09-04)
+#include "NKCore/NkTraits.h" // traits::NkMove (remplace std::move et <utility>)
 #include <cstring>
 #include <cstdlib>
 
@@ -308,41 +308,41 @@ namespace nkentseu {
 	 * ajoute a la fin.
 	 */
 	enum class NkAssetType : nk_uint16 {
-		Unknown = 0,
-		StaticMesh = 1,
-		SkeletalMesh = 2,
-		Texture2D = 3,
-		TextureCube = 4,
-		Material = 5,
-		MaterialInstance = 6,
-		Sound = 7,
-		Animation = 8,
-		Blueprint = 9,
-		DataTable = 10,
-		Map = 11,
-		World = 12,
-		Prefab = 13,
-		Font = 14,
-		Shader = 15,
-		Script = 16,
+		NK_AssetType_Unknown = 0,
+		NK_AssetType_Static_Mesh = 1,
+		NK_AssetType_Skeletal_Mesh = 2,
+		NK_AssetType_Texture_2D = 3,
+		NK_AssetType_Texture_Cube = 4,
+		NK_AssetType_Material = 5,
+		NK_AssetType_Material_Instance = 6,
+		NK_AssetType_Sound = 7,
+		NK_AssetType_Animation = 8,
+		NK_AssetType_Blueprint = 9,
+		NK_AssetType_Data_Table = 10,
+		NK_AssetType_Map = 11,
+		NK_AssetType_World = 12,
+		NK_AssetType_Prefab = 13,
+		NK_AssetType_Font = 14,
+		NK_AssetType_Shader = 15,
+		NK_AssetType_Script = 16,
 		// Ajout du 2026-09-30 (decision de Rihen) : la machine a etats
 		// d'animation (NKAnima) a sa nature et son extension, `.nkanimctl`. Un
 		// clip reste `Animation` / `.nkanim`. Valeur APRES les existantes : un
 		// numero deja ecrit dans un fichier ne change jamais de sens.
-		AnimationController = 17,
+		NK_AssetType_Animation_Controller = 17,
 		// AJOUTES le 2026-09-29, apres AnimationController (arrive le premier a
 		// la fusion) : aucun fichier n'ecrivait encore 17 ni 18 pour une scene
 		// (.nkscene est du JSON qui porte son "format"), rien ne change de sens.
-		Scene = 18,	   ///< une scene : entites, hierarchie, etat de simulation (.nkscene)
-		SaveGame = 19, ///< une sauvegarde de PARTIE (.nksave) — pas une scene qu'on edite
+		NK_AssetType_Scene = 18,	 ///< une scene : entites, hierarchie, etat de simulation (.nkscene)
+		NK_AssetType_Save_Game = 19, ///< une sauvegarde de PARTIE (.nksave) — pas une scene qu'on edite
 		// AJOUTE le 2026-10-02 (R31, le maillage 2D d'Unkeny) : un maillage PLAN dont
 		// la texture se deforme, ses PARTIES (chacune sa physique), ses liens et,
 		// demain, ses poids d'os (R30). Il ne se depose pas ou se depose un
 		// StaticMesh (.nkmesh, consomme par NKRenderer -- Unkeny rend par NKCanvas,
 		// les deux sont exclusifs) : d'ou sa nature et son extension (regle du § 1
 		// de CONVENTIONS_FICHIERS.md). JSON qui porte son "format" (« unkeny.maillage2d »).
-		Mesh2D = 20, ///< un maillage 2D d'Unkeny (.nkmesh2d)
-		Custom = 255,
+		NK_AssetType_Mesh_2D = 20, ///< un maillage 2D d'Unkeny (.nkmesh2d)
+		NK_AssetType_Custom = 255,
 	};
 
 	/**
@@ -353,47 +353,47 @@ namespace nkentseu {
 	 */
 	inline const char *NkAssetTypeName(NkAssetType t) noexcept {
 		switch (t) {
-			case NkAssetType::StaticMesh:
+			case NkAssetType::NK_AssetType_Static_Mesh:
 				return "StaticMesh";
-			case NkAssetType::SkeletalMesh:
+			case NkAssetType::NK_AssetType_Skeletal_Mesh:
 				return "SkeletalMesh";
-			case NkAssetType::Texture2D:
+			case NkAssetType::NK_AssetType_Texture_2D:
 				return "Texture2D";
-			case NkAssetType::TextureCube:
+			case NkAssetType::NK_AssetType_Texture_Cube:
 				return "TextureCube";
-			case NkAssetType::Material:
+			case NkAssetType::NK_AssetType_Material:
 				return "Material";
-			case NkAssetType::MaterialInstance:
+			case NkAssetType::NK_AssetType_Material_Instance:
 				return "MaterialInstance";
-			case NkAssetType::Sound:
+			case NkAssetType::NK_AssetType_Sound:
 				return "Sound";
-			case NkAssetType::Animation:
+			case NkAssetType::NK_AssetType_Animation:
 				return "Animation";
-			case NkAssetType::Blueprint:
+			case NkAssetType::NK_AssetType_Blueprint:
 				return "Blueprint";
-			case NkAssetType::DataTable:
+			case NkAssetType::NK_AssetType_Data_Table:
 				return "DataTable";
-			case NkAssetType::Map:
+			case NkAssetType::NK_AssetType_Map:
 				return "Map";
-			case NkAssetType::World:
+			case NkAssetType::NK_AssetType_World:
 				return "World";
-			case NkAssetType::Prefab:
+			case NkAssetType::NK_AssetType_Prefab:
 				return "Prefab";
-			case NkAssetType::Font:
+			case NkAssetType::NK_AssetType_Font:
 				return "Font";
-			case NkAssetType::Shader:
+			case NkAssetType::NK_AssetType_Shader:
 				return "Shader";
-			case NkAssetType::Script:
+			case NkAssetType::NK_AssetType_Script:
 				return "Script";
-			case NkAssetType::AnimationController:
+			case NkAssetType::NK_AssetType_Animation_Controller:
 				return "AnimationController";
-			case NkAssetType::Scene:
+			case NkAssetType::NK_AssetType_Scene:
 				return "Scene";
-			case NkAssetType::SaveGame:
+			case NkAssetType::NK_AssetType_Save_Game:
 				return "SaveGame";
-			case NkAssetType::Mesh2D:
+			case NkAssetType::NK_AssetType_Mesh_2D:
 				return "Mesh2D";
-			case NkAssetType::Custom:
+			case NkAssetType::NK_AssetType_Custom:
 				return "Custom";
 			default:
 				return "Unknown";
@@ -426,47 +426,47 @@ namespace nkentseu {
 	 */
 	inline const char *NkAssetExtensionFor(NkAssetType t) noexcept {
 		switch (t) {
-			case NkAssetType::StaticMesh:
+			case NkAssetType::NK_AssetType_Static_Mesh:
 				return "nkmesh";
-			case NkAssetType::SkeletalMesh:
+			case NkAssetType::NK_AssetType_Skeletal_Mesh:
 				return "nkskel";
-			case NkAssetType::Texture2D:
+			case NkAssetType::NK_AssetType_Texture_2D:
 				return "nktex";
-			case NkAssetType::TextureCube:
+			case NkAssetType::NK_AssetType_Texture_Cube:
 				return "nktexc";
-			case NkAssetType::Material:
+			case NkAssetType::NK_AssetType_Material:
 				return "nkmat";
-			case NkAssetType::MaterialInstance:
+			case NkAssetType::NK_AssetType_Material_Instance:
 				return "nkmati";
-			case NkAssetType::Sound:
+			case NkAssetType::NK_AssetType_Sound:
 				return "nksnd";
-			case NkAssetType::Animation:
+			case NkAssetType::NK_AssetType_Animation:
 				return "nkanim";
-			case NkAssetType::Blueprint:
+			case NkAssetType::NK_AssetType_Blueprint:
 				return "nkbp";
-			case NkAssetType::DataTable:
+			case NkAssetType::NK_AssetType_Data_Table:
 				return "nkdata";
-			case NkAssetType::Map:
+			case NkAssetType::NK_AssetType_Map:
 				return "nkmap";
-			case NkAssetType::World:
+			case NkAssetType::NK_AssetType_World:
 				return "nkworld";
-			case NkAssetType::Prefab:
+			case NkAssetType::NK_AssetType_Prefab:
 				return "nkprefab";
-			case NkAssetType::Font:
+			case NkAssetType::NK_AssetType_Font:
 				return "nkfont";
-			case NkAssetType::Shader:
+			case NkAssetType::NK_AssetType_Shader:
 				return "nkshader";
-			case NkAssetType::Script:
+			case NkAssetType::NK_AssetType_Script:
 				return "nkscript";
-			case NkAssetType::AnimationController:
+			case NkAssetType::NK_AssetType_Animation_Controller:
 				return "nkanimctl";
-			case NkAssetType::Scene:
+			case NkAssetType::NK_AssetType_Scene:
 				return "nkscene";
-			case NkAssetType::SaveGame:
+			case NkAssetType::NK_AssetType_Save_Game:
 				return "nksave";
-			case NkAssetType::Mesh2D:
+			case NkAssetType::NK_AssetType_Mesh_2D:
 				return "nkmesh2d";
-			case NkAssetType::Custom:
+			case NkAssetType::NK_AssetType_Custom:
 			default:
 				// `.nkasset` reste la nature « non standard » — et reste accepte
 				// EN LECTURE pour tout le reste (compatibilite avec l'existant).
@@ -479,14 +479,14 @@ namespace nkentseu {
 	// l'en-tete, qui est la verite.
 	/**
 	 * @fn NkAssetTypeFromExtension
-	 * @brief Categorie deduite d'une extension ("nkmat", ".nkmat" ou "NKMAT") ; NkAssetType::Unknown si elle n'est pas
-	 * connue.
+	 * @brief Categorie deduite d'une extension ("nkmat", ".nkmat" ou "NKMAT") ; NkAssetType::NK_AssetType_Unknown si
+	 * elle n'est pas connue.
 	 * @param ext Extension, avec ou sans point, casse ignoree.
-	 * @return La categorie deduite, ou NkAssetType::Unknown.
+	 * @return La categorie deduite, ou NkAssetType::NK_AssetType_Unknown.
 	 */
 	inline NkAssetType NkAssetTypeFromExtension(const char *ext) noexcept {
 		if (!ext)
-			return NkAssetType::Unknown;
+			return NkAssetType::NK_AssetType_Unknown;
 		if (*ext == '.')
 			++ext;
 		char low[16] = {};
@@ -496,7 +496,7 @@ namespace nkentseu {
 			low[n] = (c >= 'A' && c <= 'Z') ? char(c - 'A' + 'a') : c;
 		}
 		if (ext[n] != '\0')
-			return NkAssetType::Unknown; // trop long pour etre une de nos extensions
+			return NkAssetType::NK_AssetType_Unknown; // trop long pour etre une de nos extensions
 		low[n] = '\0';
 
 		struct Pair {
@@ -506,32 +506,32 @@ namespace nkentseu {
 
 		// Une seule liste, parcourue dans les deux sens de la table ci-dessus.
 		static const Pair kTable[] = {
-			{"nkmesh", NkAssetType::StaticMesh},
-			{"nkskel", NkAssetType::SkeletalMesh},
-			{"nktex", NkAssetType::Texture2D},
-			{"nktexc", NkAssetType::TextureCube},
-			{"nkmat", NkAssetType::Material},
-			{"nkmati", NkAssetType::MaterialInstance},
-			{"nksnd", NkAssetType::Sound},
-			{"nkanim", NkAssetType::Animation},
-			{"nkbp", NkAssetType::Blueprint},
-			{"nkdata", NkAssetType::DataTable},
-			{"nkmap", NkAssetType::Map},
-			{"nkworld", NkAssetType::World},
-			{"nkprefab", NkAssetType::Prefab},
-			{"nkfont", NkAssetType::Font},
-			{"nkshader", NkAssetType::Shader},
-			{"nkscript", NkAssetType::Script},
-			{"nkanimctl", NkAssetType::AnimationController},
-			{"nkscene", NkAssetType::Scene},
-			{"nksave", NkAssetType::SaveGame},
-			{"nkmesh2d", NkAssetType::Mesh2D},
-			{"nkasset", NkAssetType::Custom},
+			{"nkmesh", NkAssetType::NK_AssetType_Static_Mesh},
+			{"nkskel", NkAssetType::NK_AssetType_Skeletal_Mesh},
+			{"nktex", NkAssetType::NK_AssetType_Texture_2D},
+			{"nktexc", NkAssetType::NK_AssetType_Texture_Cube},
+			{"nkmat", NkAssetType::NK_AssetType_Material},
+			{"nkmati", NkAssetType::NK_AssetType_Material_Instance},
+			{"nksnd", NkAssetType::NK_AssetType_Sound},
+			{"nkanim", NkAssetType::NK_AssetType_Animation},
+			{"nkbp", NkAssetType::NK_AssetType_Blueprint},
+			{"nkdata", NkAssetType::NK_AssetType_Data_Table},
+			{"nkmap", NkAssetType::NK_AssetType_Map},
+			{"nkworld", NkAssetType::NK_AssetType_World},
+			{"nkprefab", NkAssetType::NK_AssetType_Prefab},
+			{"nkfont", NkAssetType::NK_AssetType_Font},
+			{"nkshader", NkAssetType::NK_AssetType_Shader},
+			{"nkscript", NkAssetType::NK_AssetType_Script},
+			{"nkanimctl", NkAssetType::NK_AssetType_Animation_Controller},
+			{"nkscene", NkAssetType::NK_AssetType_Scene},
+			{"nksave", NkAssetType::NK_AssetType_Save_Game},
+			{"nkmesh2d", NkAssetType::NK_AssetType_Mesh_2D},
+			{"nkasset", NkAssetType::NK_AssetType_Custom},
 		};
 		for (const Pair &p : kTable)
 			if (strcmp(low, p.ext) == 0)
 				return p.type;
-		return NkAssetType::Unknown;
+		return NkAssetType::NK_AssetType_Unknown;
 	}
 
 	// =============================================================================
@@ -559,7 +559,7 @@ namespace nkentseu {
 			// ── Identité ─────────────────────────────────────────────────────────────
 			NkAssetId id;
 			NkAssetPath assetPath;
-			NkAssetType type = NkAssetType::Unknown;
+			NkAssetType type = NkAssetType::NK_AssetType_Unknown;
 			NkString typeName;		 // Nom de classe C++ (ex: "UStaticMesh")
 			NkString sourceFilePath; // Fichier source avant import (ex: .fbx, .png)
 
@@ -625,7 +625,7 @@ namespace nkentseu {
 				dep.id = depId;
 				dep.path = NkAssetPath(depPath);
 				dep.hardRef = hard;
-				dependencies.PushBack(std::move(dep));
+				dependencies.PushBack(traits::NkMove(dep));
 			}
 
 			// ── Sérialisation vers NkArchive ─────────────────────────────────────────
@@ -722,7 +722,7 @@ namespace nkentseu {
 						NkString k = NkString::Fmtf("tag_%u", i);
 						NkString tv;
 						(void)tagArchive.GetString(k.View(), tv);
-						tags.PushBack(std::move(tv));
+						tags.PushBack(traits::NkMove(tv));
 					}
 				}
 
@@ -746,7 +746,7 @@ namespace nkentseu {
 						(void)depArc.GetBool("hard", dep.hardRef);
 						dep.id = NkAssetId::FromString(depId.View());
 						dep.path = NkAssetPath(depPath.View());
-						dependencies.PushBack(std::move(dep));
+						dependencies.PushBack(traits::NkMove(dep));
 					}
 				}
 				return true;
@@ -1042,7 +1042,7 @@ namespace nkentseu {
 	struct NkAssetRecord {
 			NkAssetId id;
 			NkAssetPath assetPath;
-			NkAssetType type = NkAssetType::Unknown;
+			NkAssetType type = NkAssetType::NK_AssetType_Unknown;
 			NkString typeName;
 			NkString diskPath; // Chemin réel du fichier .nkasset sur le disque
 			bool loaded = false;
@@ -1103,7 +1103,7 @@ namespace nkentseu {
 				rec.type = meta.type;
 				rec.typeName = meta.typeName;
 				rec.diskPath = pathStr;
-				mRecords.PushBack(std::move(rec));
+				mRecords.PushBack(traits::NkMove(rec));
 				return true;
 			}
 
@@ -1328,7 +1328,7 @@ namespace nkentseu {
 					(void)recArc.GetUInt32("type", typeRaw);
 					rec.type = static_cast<NkAssetType>(typeRaw);
 					(void)recArc.GetString("diskPath", rec.diskPath);
-					mRecords.PushBack(std::move(rec));
+					mRecords.PushBack(traits::NkMove(rec));
 				}
 				return true;
 			}

@@ -62,12 +62,12 @@ namespace nkentseu {
 	 * @brief Nature d'un changement détecté par NkFileWatcher.
 	 */
 	enum class NkFileChangeType {
-		NK_FileChangeType_Created,			 ///< Fichier ou répertoire nouvellement créé.
-		NK_FileChangeType_Deleted,			 ///< Fichier ou répertoire supprimé.
-		NK_FileChangeType_Modified,		 ///< Contenu du fichier modifié.
-		NK_FileChangeType_Renamed,			 ///< Fichier ou répertoire renommé ou déplacé.
-		NK_FileChangeType_Attribute_Changed ///< Métadonnées modifiées (permissions, date, etc.) ; rendu par Linux seulement, Windows
-							 ///< rend NK_FileChangeType_Modified.
+		NK_FileChangeType_Created,			///< Fichier ou répertoire nouvellement créé.
+		NK_FileChangeType_Deleted,			///< Fichier ou répertoire supprimé.
+		NK_FileChangeType_Modified,			///< Contenu du fichier modifié.
+		NK_FileChangeType_Renamed,			///< Fichier ou répertoire renommé ou déplacé.
+		NK_FileChangeType_Attribute_Changed ///< Métadonnées modifiées (permissions, date, etc.) ; rendu par Linux
+											///< seulement, Windows rend NK_FileChangeType_Modified.
 	};
 
 	// =====================================================================
@@ -83,9 +83,9 @@ namespace nkentseu {
 	struct NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFileChangeEvent {
 			NkFileChangeType Type; ///< Type de l'événement survenu.
 			NkString Path;		   ///< Chemin complet de l'élément concerné.
-			NkString
-				OldPath; ///< Ancien chemin : renseigné sur le NK_FileChangeType_Renamed du nouveau nom (Windows et Linux ; vide sous
-						 ///< macOS). Un renommage arrive toujours en deux événements, l'ancien nom puis le nouveau.
+			NkString OldPath; ///< Ancien chemin : renseigné sur le NK_FileChangeType_Renamed du nouveau nom (Windows et
+							  ///< Linux ; vide sous macOS). Un renommage arrive toujours en deux événements, l'ancien
+							  ///< nom puis le nouveau.
 			nk_int64 Timestamp; ///< Horodatage de l'événement (epoch Unix).
 
 			// -------------------------------------------------------------

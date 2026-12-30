@@ -67,27 +67,27 @@ namespace nkentseu {
 
 		/// La nature d'un fichier d'apres son extension (NkAssetTypeFromExtension),
 		/// « File » pour le reste (une image, un son, un source...).
-		NkString NatureDe(const char *file) {
+		NkString NatureOf(const char *file) {
 			const char *point = file != nullptr ? std::strrchr(file, '.') : nullptr;
 			const char *bar = file != nullptr ? std::strrchr(file, '/') : nullptr;
 			if (point == nullptr || (bar != nullptr && point < bar)) {
 				return NkString("File");
 			}
 			const NkAssetType t = NkAssetTypeFromExtension(point);
-			if (t != NkAssetType::Unknown) {
+			if (t != NkAssetType::NK_AssetType_Unknown) {
 				return NkString(NkAssetTypeName(t));
 			}
 
-			struct E {
+			struct NkExtensionNature {
 					const char *ext;
 					const char *nature;
 			};
 
-			static const E known[] = {
+			static const NkExtensionNature known[] = {
 				{".png", "Image"},	   {".jpg", "Image"},	{".jpeg", "Image"},	   {".bmp", "Image"}, {".tga", "Image"},
 				{".wav", "Sound"},	   {".ogg", "Sound"},	{".mp3", "Sound"},	   {".ttf", "Font"},  {".otf", "Font"},
 				{".cpp", "SourceCpp"}, {".h", "SourceCpp"}, {".hpp", "SourceCpp"}, {".json", "Data"}, {".txt", "Text"}};
-			for (const E &e : known) {
+			for (const NkExtensionNature &e : known) {
 				const char *a = point;
 				const char *b = e.ext;
 				bool equal = true;
@@ -331,7 +331,7 @@ namespace nkentseu {
 		}
 		meta = NkAssetMeta();
 		meta.guid = GenerateUnique();
-		meta.nature = NatureDe(file);
+		meta.nature = NatureOf(file);
 		meta.sourceFingerprint = Fingerprint(file);
 		if (created != nullptr) {
 			*created = true;

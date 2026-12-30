@@ -59,17 +59,17 @@ namespace nkentseu {
 				const char *debugName = nullptr;
 
 				// ── COMPRESSION PAR BLOCS, sur DEMANDE ────────────────────────
-				// `NKTEXFMT_UNKNOWN` (defaut) = pixels bruts. Le moteur ne
+				// `NK_TexFormatCode_Unknown` (defaut) = pixels bruts. Le moteur ne
 				// compresse JAMAIS de lui-meme : BC1 est avec perte et sans
 				// alpha, l'appliquer d'office abimerait les cartes de normales et
 				// mangerait l'alpha. C'est a l'appelant de le demander, carte par
 				// carte. Le code voyage jusqu'a l'empreinte du cache : deux
 				// compressions differentes sont deux actifs differents.
-				// `NKTEXFMT_AUTO` : le four regarde l'image et decide (BC1 sauf
+				// `NK_TexFormatCode_Auto` : le four regarde l'image et decide (BC1 sauf
 				// alpha utile, normales et HDR). C'est le DEFAUT depuis le
 				// 2026-09-05 — avec « aucune » le format d'actif ne gagnait rien,
-				// mesure a l'appui. `NKTEXFMT_UNKNOWN` = brut, explicitement.
-				uint32 compression = 0xFFFFFFFFu; // NKTEXFMT_AUTO
+				// mesure a l'appui. `NK_TexFormatCode_Unknown` = brut, explicitement.
+				uint32 compression = 0xFFFFFFFFu; // NK_TexFormatCode_Auto
 		};
 
 		// =====================================================================
@@ -147,8 +147,8 @@ namespace nkentseu {
 					NkTexOvenSettings r;
 					r.sRGB = opts.srgb;
 					r.generateMips = opts.genMipmaps;
-					r.addressMode = opts.useClampEdge ? nk_uint32(NKTEXADDR_CLAMP) : nk_uint32(NKTEXADDR_REPEAT);
-					r.filterMode = opts.useAnisotropic ? nk_uint32(NKTEXFILTER_ANISO) : nk_uint32(NKTEXFILTER_LINEAR);
+					r.addressMode = opts.useClampEdge ? nk_uint32(NK_TexAddressMode_Clamp) : nk_uint32(NK_TexAddressMode_Repeat);
+					r.filterMode = opts.useAnisotropic ? nk_uint32(NK_TexFilterMode_Aniso) : nk_uint32(NK_TexFilterMode_Linear);
 					r.compression = opts.compression;
 					return r;
 				}

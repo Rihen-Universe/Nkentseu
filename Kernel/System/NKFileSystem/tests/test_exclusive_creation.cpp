@@ -54,7 +54,8 @@ TEST_CASE(NKFileSystemExclusive, FreeNameTakenNameMissingParent) {
 	const usize n = sizeof(content) - 1;
 
 	// nom libre : créé, contenu exact (LF reste LF)
-	ASSERT_TRUE(NkFileCreateExclusive(f.CStr(), content, n) == NkCreateExclusiveResult::NK_CreateExclusiveResult_Created);
+	ASSERT_TRUE(NkFileCreateExclusive(f.CStr(), content, n) ==
+				NkCreateExclusiveResult::NK_CreateExclusiveResult_Created);
 	ASSERT_TRUE(NkTceSameBytes(NkFile::ReadAllBytes(f.CStr()), content, n));
 
 	// nom pris : refus, et le contenu ne bouge pas
@@ -71,12 +72,14 @@ TEST_CASE(NKFileSystemExclusive, FreeNameTakenNameMissingParent) {
 
 	// dossier parent absent : échec, rien ne reste
 	const NkString g = root + "/absent/verrou.txt";
-	ASSERT_TRUE(NkFileCreateExclusive(g.CStr(), other, sizeof(other) - 1) == NkCreateExclusiveResult::NK_CreateExclusiveResult_Failed);
+	ASSERT_TRUE(NkFileCreateExclusive(g.CStr(), other, sizeof(other) - 1) ==
+				NkCreateExclusiveResult::NK_CreateExclusiveResult_Failed);
 	ASSERT_TRUE(!NkFile::Exists(g.CStr()));
 
 	// contenu vide : permis
 	const NkString h = root + "/vide.txt";
-	ASSERT_TRUE(NkFileCreateExclusive(h.CStr(), nullptr, 0) == NkCreateExclusiveResult::NK_CreateExclusiveResult_Created);
+	ASSERT_TRUE(NkFileCreateExclusive(h.CStr(), nullptr, 0) ==
+				NkCreateExclusiveResult::NK_CreateExclusiveResult_Created);
 	ASSERT_TRUE(NkFile::GetFileSize(h.CStr()) == 0);
 
 	NkDirectory::Delete(root.CStr(), true);
@@ -103,7 +106,8 @@ TEST_CASE(NKFileSystemExclusive, FourThreadsSingleWinnerPerRound) {
 				while (start.Load() == 0) {
 				}
 				const char c[] = "pris\n";
-				if (NkFileCreateExclusive(name.CStr(), c, sizeof(c) - 1) == NkCreateExclusiveResult::NK_CreateExclusiveResult_Created)
+				if (NkFileCreateExclusive(name.CStr(), c, sizeof(c) - 1) ==
+					NkCreateExclusiveResult::NK_CreateExclusiveResult_Created)
 					winners.FetchAdd(1);
 			});
 		}

@@ -184,16 +184,16 @@ namespace nkentseu {
 	 *    dont il signale la faute rend cette faute incorrigible.
 	 */
 	enum class NkGuiValueKind : nk_uint8 {
-		Invalid = 0, ///< ne correspond a AUCUNE forme de valeur du format
-		Null,
-		Number, ///< -?[0-9]+(.[0-9]+)?
-		String, ///< "..."
-		Color,	///< #RRGGBB ou #RRGGBBAA, et rien d'autre
-		Vec2,	///< (x, y)
-		Ident,	///< un identifiant, eventuellement pointe ; `true`/`false` compris
-		Flags,	///< A | B | C
-		List,	///< [ ... ]
-		Dict	///< { cle = valeur, ... }
+		NK_GuiValueKind_Invalid = 0, ///< ne correspond a AUCUNE forme de valeur du format
+		NK_GuiValueKind_Null,
+		NK_GuiValueKind_Number, ///< -?[0-9]+(.[0-9]+)?
+		NK_GuiValueKind_String, ///< "..."
+		NK_GuiValueKind_Color,	///< #RRGGBB ou #RRGGBBAA, et rien d'autre
+		NK_GuiValueKind_Vec2,	///< (x, y)
+		NK_GuiValueKind_Ident,	///< un identifiant, eventuellement pointe ; `true`/`false` compris
+		NK_GuiValueKind_Flags,	///< A | B | C
+		NK_GuiValueKind_List,	///< [ ... ]
+		NK_GuiValueKind_Dict	///< { cle = valeur, ... }
 	};
 
 	/// Le TYPE au nom duquel les migrations `.nkgui` sont enregistrees. Il n'a pas

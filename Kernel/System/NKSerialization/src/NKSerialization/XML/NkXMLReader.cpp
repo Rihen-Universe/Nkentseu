@@ -168,45 +168,45 @@ namespace nkentseu {
 		/**
 		 * @brief Convertit une chaîne de type XML en enum NkArchiveValueType
 		 * @param t Vue de chaîne contenant le type (ex: "int64", "string")
-		 * @return NkArchiveValueType correspondant, ou NK_VALUE_STRING par défaut
+		 * @return NkArchiveValueType correspondant, ou NK_ArchiveValueType_String par défaut
 		 * @note noexcept : garantie de non-levée d'exception
 		 * @note Comparaisons case-sensitive : "Int64" ≠ "int64"
 		 *
 		 * Correspondances string → type :
-		 *  - "null"    → NK_VALUE_NULL
-		 *  - "bool"    → NK_VALUE_BOOL
-		 *  - "int64"   → NK_VALUE_INT64
-		 *  - "uint64"  → NK_VALUE_UINT64
-		 *  - "float64" → NK_VALUE_FLOAT64
-		 *  - autre     → NK_VALUE_STRING (fallback sécurisé)
+		 *  - "null"    → NK_ArchiveValueType_Null
+		 *  - "bool"    → NK_ArchiveValueType_Bool
+		 *  - "int64"   → NK_ArchiveValueType_Int64
+		 *  - "uint64"  → NK_ArchiveValueType_Uint64
+		 *  - "float64" → NK_ArchiveValueType_Float64
+		 *  - autre     → NK_ArchiveValueType_String (fallback sécurisé)
 		 *
 		 * @note Utilisé pour reconstruire le type exact lors du parsing des <entry>.
 		 *       Le fallback vers string garantit la robustesse face à des XML inconnus.
 		 *
 		 * @example
 		 * @code
-		 * NkParseType("bool")    → NK_VALUE_BOOL
-		 * NkParseType("float64") → NK_VALUE_FLOAT64
-		 * NkParseType("unknown") → NK_VALUE_STRING
+		 * NkParseType("bool")    → NK_ArchiveValueType_Bool
+		 * NkParseType("float64") → NK_ArchiveValueType_Float64
+		 * NkParseType("unknown") → NK_ArchiveValueType_String
 		 * @endcode
 		 */
 		NkArchiveValueType NkParseType(NkStringView t) noexcept {
 			if (t == "null") {
-				return NkArchiveValueType::NK_VALUE_NULL;
+				return NkArchiveValueType::NK_ArchiveValueType_Null;
 			}
 			if (t == "bool") {
-				return NkArchiveValueType::NK_VALUE_BOOL;
+				return NkArchiveValueType::NK_ArchiveValueType_Bool;
 			}
 			if (t == "int64") {
-				return NkArchiveValueType::NK_VALUE_INT64;
+				return NkArchiveValueType::NK_ArchiveValueType_Int64;
 			}
 			if (t == "uint64") {
-				return NkArchiveValueType::NK_VALUE_UINT64;
+				return NkArchiveValueType::NK_ArchiveValueType_Uint64;
 			}
 			if (t == "float64") {
-				return NkArchiveValueType::NK_VALUE_FLOAT64;
+				return NkArchiveValueType::NK_ArchiveValueType_Float64;
 			}
-			return NkArchiveValueType::NK_VALUE_STRING;
+			return NkArchiveValueType::NK_ArchiveValueType_String;
 		}
 
 		// -------------------------------------------------------------------------
@@ -313,18 +313,18 @@ namespace nkentseu {
 					NkArchiveValue val;
 					val.type = NkParseType(typeStr.View());
 					val.text = content;
-					if (val.type == NkArchiveValueType::NK_VALUE_NULL) {
+					if (val.type == NkArchiveValueType::NK_ArchiveValueType_Null) {
 						val.text.Clear();
 					}
 
 					// Reconstruction de l'union raw selon le type
-					if (val.type == NkArchiveValueType::NK_VALUE_BOOL) {
+					if (val.type == NkArchiveValueType::NK_ArchiveValueType_Bool) {
 						val.raw.b = (val.text == NkString("true"));
-					} else if (val.type == NkArchiveValueType::NK_VALUE_INT64) {
+					} else if (val.type == NkArchiveValueType::NK_ArchiveValueType_Int64) {
 						val.text.ToInt64(val.raw.i);
-					} else if (val.type == NkArchiveValueType::NK_VALUE_UINT64) {
+					} else if (val.type == NkArchiveValueType::NK_ArchiveValueType_Uint64) {
 						val.text.ToUInt64(val.raw.u);
-					} else if (val.type == NkArchiveValueType::NK_VALUE_FLOAT64) {
+					} else if (val.type == NkArchiveValueType::NK_ArchiveValueType_Float64) {
 						val.text.ToDouble(val.raw.f);
 					}
 
@@ -408,16 +408,16 @@ namespace nkentseu {
 							NkArchiveValue val;
 							val.type = NkParseType(eType.View());
 							val.text = NkXMLUnescape(rawContent.View());
-							if (val.type == NkArchiveValueType::NK_VALUE_NULL) {
+							if (val.type == NkArchiveValueType::NK_ArchiveValueType_Null) {
 								val.text.Clear();
 							}
-							if (val.type == NkArchiveValueType::NK_VALUE_BOOL) {
+							if (val.type == NkArchiveValueType::NK_ArchiveValueType_Bool) {
 								val.raw.b = (val.text == NkString("true"));
-							} else if (val.type == NkArchiveValueType::NK_VALUE_INT64) {
+							} else if (val.type == NkArchiveValueType::NK_ArchiveValueType_Int64) {
 								val.text.ToInt64(val.raw.i);
-							} else if (val.type == NkArchiveValueType::NK_VALUE_UINT64) {
+							} else if (val.type == NkArchiveValueType::NK_ArchiveValueType_Uint64) {
 								val.text.ToUInt64(val.raw.u);
-							} else if (val.type == NkArchiveValueType::NK_VALUE_FLOAT64) {
+							} else if (val.type == NkArchiveValueType::NK_ArchiveValueType_Float64) {
 								val.text.ToDouble(val.raw.f);
 							}
 							elems.PushBack(NkArchiveNode(val));

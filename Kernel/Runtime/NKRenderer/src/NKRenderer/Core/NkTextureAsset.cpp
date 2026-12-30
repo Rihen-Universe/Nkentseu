@@ -13,7 +13,7 @@ namespace nkentseu {
 			// Metadata : id stable depuis logicalPath, type Texture2D.
 			NkAssetMetadata meta;
 			meta.id = NkAssetId::FromName(logicalPath.View());
-			meta.type = NkAssetType::Texture2D;
+			meta.type = NkAssetType::NK_AssetType_Texture_2D;
 			meta.typeName = NkString("Texture2D");
 			meta.assetPath = NkAssetPath(logicalPath.View());
 			meta.assetVersion = 1u;
@@ -81,7 +81,7 @@ namespace nkentseu {
 			NkString err;
 			if (!NkAssetIO::ReadFull(diskPath.CStr(), meta, payload, &err))
 				return NkTexHandle::Null(); // absent ou abime : l'appelant repliera
-			if (meta.type != NkAssetType::Texture2D && meta.type != NkAssetType::TextureCube) {
+			if (meta.type != NkAssetType::NK_AssetType_Texture_2D && meta.type != NkAssetType::NK_AssetType_Texture_Cube) {
 				logger.Warnf("[NkTextureAssetIO] '%s' n'est pas une texture (type=%d)\n", diskPath.CStr(),
 							 (int)meta.type);
 				return NkTexHandle::Null();
@@ -99,7 +99,7 @@ namespace nkentseu {
 			NkLoadOptions opts = optsAppelant ? *optsAppelant : NkLoadOptions{};
 			opts.srgb = view.IsSrgb();
 			opts.genMipmaps = false; // ils sont DANS le fichier
-			opts.useClampEdge = (view.addressMode == NKTEXADDR_CLAMP);
+			opts.useClampEdge = (view.addressMode == NK_TexAddressMode_Clamp);
 			opts.debugName = diskPath.CStr();
 			return texLib->CreateFromBaked(view, opts);
 		}
@@ -140,7 +140,7 @@ namespace nkentseu {
 				logger.Errorf("[NkTextureAssetIO] Load read failed : %s\n", err.CStr());
 				return NkTexHandle::Null();
 			}
-			if (meta.type != NkAssetType::Texture2D) {
+			if (meta.type != NkAssetType::NK_AssetType_Texture_2D) {
 				logger.Warnf("[NkTextureAssetIO] '%s' is not Texture2D (type=%d)\n", diskPath.CStr(), (int)meta.type);
 				return NkTexHandle::Null();
 			}

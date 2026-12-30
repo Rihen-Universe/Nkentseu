@@ -69,13 +69,13 @@ namespace nkentseu {
 		// -------------------------------------------------------------
 		// Flags d'accès
 		// -------------------------------------------------------------
-		NK_FileMode_Read = 1 << 0,  ///< Mode lecture seule : "r"
+		NK_FileMode_Read = 1 << 0,	///< Mode lecture seule : "r"
 		NK_FileMode_Write = 1 << 1, ///< Mode écriture seule : "w"
 
 		// -------------------------------------------------------------
 		// Flags de comportement
 		// -------------------------------------------------------------
-		NK_FileMode_Append = 1 << 2,	  ///< Mode ajout en fin de fichier : "a"
+		NK_FileMode_Append = 1 << 2,   ///< Mode ajout en fin de fichier : "a"
 		NK_FileMode_Truncate = 1 << 3, ///< Tronquer le fichier à l'ouverture
 
 		// -------------------------------------------------------------
@@ -101,23 +101,26 @@ namespace nkentseu {
 		// -------------------------------------------------------------
 		// Combinaisons prédéfinies — Lecture + Écriture
 		// -------------------------------------------------------------
-		NK_FileMode_Read_Write = NK_FileMode_Read | NK_FileMode_Write,				  ///< Lecture/écriture sans truncate : "r+"
-		NK_FileMode_Read_Write_Binary = NK_FileMode_Read_Write | NK_FileMode_Binary, ///< Lecture/écriture binaire : "rb+"
+		NK_FileMode_Read_Write = NK_FileMode_Read | NK_FileMode_Write, ///< Lecture/écriture sans truncate : "r+"
+		NK_FileMode_Read_Write_Binary =
+			NK_FileMode_Read_Write | NK_FileMode_Binary, ///< Lecture/écriture binaire : "rb+"
 
 		// -------------------------------------------------------------
 		// Combinaisons prédéfinies — Écriture + Lecture (truncate)
 		// -------------------------------------------------------------
 		NK_FileMode_Write_Read =
-			NK_FileMode_Write |
-			NK_FileMode_Read, ///< Même valeur que NK_FileMode_Read_Write : "r+", SANS troncature (ajouter NK_FileMode_Truncate pour obtenir "w+")
-		NK_FileMode_Write_Read_Binary = NK_FileMode_Write_Read | NK_FileMode_Binary, ///< Même valeur que NK_FileMode_Read_Write_Binary : "rb+", SANS
-														  ///< troncature (ajouter NK_FileMode_Truncate pour "wb+")
+			NK_FileMode_Write | NK_FileMode_Read, ///< Même valeur que NK_FileMode_Read_Write : "r+", SANS troncature
+												  ///< (ajouter NK_FileMode_Truncate pour obtenir "w+")
+		NK_FileMode_Write_Read_Binary =
+			NK_FileMode_Write_Read | NK_FileMode_Binary, ///< Même valeur que NK_FileMode_Read_Write_Binary : "rb+",
+														 ///< SANS troncature (ajouter NK_FileMode_Truncate pour "wb+")
 
 		// -------------------------------------------------------------
 		// Combinaisons prédéfinies — Lecture + Ajout
 		// -------------------------------------------------------------
-		NK_FileMode_Read_Append = NK_FileMode_Read | NK_FileMode_Append,					///< Lecture avec ajout en fin : "a+"
-		NK_FileMode_Read_Append_Binary = NK_FileMode_Read | NK_FileMode_Append | NK_FileMode_Binary ///< Lecture/ajout binaire : "ab+"
+		NK_FileMode_Read_Append = NK_FileMode_Read | NK_FileMode_Append, ///< Lecture avec ajout en fin : "a+"
+		NK_FileMode_Read_Append_Binary =
+			NK_FileMode_Read | NK_FileMode_Append | NK_FileMode_Binary ///< Lecture/ajout binaire : "ab+"
 	};
 
 	/**
@@ -167,9 +170,9 @@ namespace nkentseu {
 	 * @brief Point de référence d'un déplacement de la position de lecture/écriture (Seek()).
 	 */
 	enum class NkSeekOrigin {
-		NK_SeekOrigin_Begin,	///< Début du fichier (équivalent à SEEK_SET)
+		NK_SeekOrigin_Begin,   ///< Début du fichier (équivalent à SEEK_SET)
 		NK_SeekOrigin_Current, ///< Position courante (équivalent à SEEK_CUR)
-		NK_SeekOrigin_End		///< Fin du fichier (équivalent à SEEK_END)
+		NK_SeekOrigin_End	   ///< Fin du fichier (équivalent à SEEK_END)
 	};
 
 	// =====================================================================

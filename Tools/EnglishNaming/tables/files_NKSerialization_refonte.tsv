@@ -1,0 +1,2 @@
+module	old_path	new_path	alias	scope	note
+NKSerialization	Kernel/System/NKSerialization/tests/test_entete_parapluie.cpp	Kernel/System/NKSerialization/tests/test_umbrella_header.cpp		Kernel/System/NKSerialization	entete_parapluie=umbrella_header

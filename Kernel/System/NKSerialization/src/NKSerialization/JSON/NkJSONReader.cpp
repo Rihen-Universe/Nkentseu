@@ -331,9 +331,9 @@ namespace nkentseu {
 				 *  - Optionnel : exposant 'e' ou 'E' avec signe optionnel et chiffres
 				 *
 				 * Type de retour :
-				 *  - Si exposant ou point décimal : NK_VALUE_FLOAT64 via ToDouble()
-				 *  - Si signe '-' : NK_VALUE_INT64 via ToInt64()
-				 *  - Sinon : NK_VALUE_UINT64 via ToUInt64(), fallback sur Int64 si échec
+				 *  - Si exposant ou point décimal : NK_ArchiveValueType_Float64 via ToDouble()
+				 *  - Si signe '-' : NK_ArchiveValueType_Int64 via ToInt64()
+				 *  - Sinon : NK_ArchiveValueType_Uint64 via ToUInt64(), fallback sur Int64 si échec
 				 *
 				 * @note Gestion des erreurs : pas de chiffres → false, parsing échoué → false
 				 */

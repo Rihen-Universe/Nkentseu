@@ -202,11 +202,11 @@ int main() {
 		// Un format par blocs : reserve dans le format, pas televersable par le
 		// RHI aujourd'hui. Le refus doit venir d'ici, pas d'un pas de ligne nul
 		// calcule trois couches plus bas.
-		const NkGPUFormat f = NkTextureLibrary::GpuFormatFromCode(NKTEXFMT_BC7_UNORM);
+		const NkGPUFormat f = NkTextureLibrary::GpuFormatFromCode(NK_TexFormatCode_BC7_Unorm);
 		std::snprintf(d, sizeof(d), "BC7 -> %s", f == NkGPUFormat::NK_GPUFormat_Undefined ? "NK_UNDEFINED (refuse)" : "un format");
 		Verdict("refus / un format par blocs est refuse a l'entree", f == NkGPUFormat::NK_GPUFormat_Undefined, d);
 
-		const NkGPUFormat g = NkTextureLibrary::GpuFormatFromCode(NKTEXFMT_RGBA8_SRGB);
+		const NkGPUFormat g = NkTextureLibrary::GpuFormatFromCode(NK_TexFormatCode_RGBA8_SRGB);
 		std::snprintf(d, sizeof(d), "RGBA8_SRGB -> %s",
 					  g == NkGPUFormat::NK_GPUFormat_RGBA8_SRGB ? "NK_RGBA8_SRGB (accepte)" : "REFUSE (faux)");
 		Verdict("refus / contre-epreuve : un format livre est accepte", g == NkGPUFormat::NK_GPUFormat_RGBA8_SRGB, d);
@@ -228,7 +228,7 @@ int main() {
 		// non compressee. Depuis que le defaut est `AUTO`, l'actif serait en BC1
 		// et comparer ses octets a des pixels n'aurait aucun sens — la perte de
 		// BC1 se juge au PSNR, temoin 10, pas au bit.
-		r2.compression = NKTEXFMT_UNKNOWN;
+		r2.compression = NK_TexFormatCode_Unknown;
 		if (!NkTextureOven::BakeFile(png, r2, p2, &e2)) {
 			Verdict("bout en bout / cuisson d'un PNG du depot", false, e2.CStr());
 		} else if (!NkWriteTextureAsset(p2.Data(), p2.Size(), activePng, NkStringView("/Textures/TestPattern"),
@@ -302,7 +302,7 @@ int main() {
 		// nom. Sinon les deux lignes ci-dessus passeraient meme si l'empreinte
 		// ignorait les reglages.
 		NkTexOvenSettings other = four;
-		other.filterMode = NKTEXFILTER_NEAREST;
+		other.filterMode = NK_TexFilterMode_Nearest;
 		const nk_uint64 e3 = NkTexCacheNaming::Fingerprint(tmoin, other);
 		std::snprintf(d, sizeof(d), "filtre change -> %016llX (etait %016llX)", (unsigned long long)e3,
 					  (unsigned long long)e1);
@@ -401,7 +401,7 @@ int main() {
 			NkLoadOptions o;
 			o.genMipmaps = false;
 			o.useAnisotropic = false;
-			o.compression = NKTEXFMT_UNKNOWN; // le CACHE est le sujet, pas BC1
+			o.compression = NK_TexFormatCode_Unknown; // le CACHE est le sujet, pas BC1
 			NkTexHandle t = l.Load(path, o);
 			if (!t.IsValid())
 				return -1;
@@ -421,8 +421,8 @@ int main() {
 			NkTexOvenSettings r;
 			r.sRGB = srgb;
 			r.generateMips = false;
-			r.filterMode = NKTEXFILTER_LINEAR;	  // ce que le temoin demandera
-			r.compression = NKTEXFMT_UNKNOWN;	  // idem : ce banc juge le CACHE,
+			r.filterMode = NK_TexFilterMode_Linear;	  // ce que le temoin demandera
+			r.compression = NK_TexFormatCode_Unknown;	  // idem : ce banc juge le CACHE,
 												  // pas la compression
 			const nk_uint64 emp = NkTexCacheNaming::Fingerprint(source, r);
 			if (emp != 0u)
@@ -492,7 +492,7 @@ int main() {
 		} else {
 			NkTexOvenSettings r;
 			r.generateMips = false;
-			r.compression = NKTEXFMT_UNKNOWN; // le sujet est la recuisson
+			r.compression = NK_TexFormatCode_Unknown; // le sujet est la recuisson
 			const nk_uint64 emp = NkTexCacheNaming::Fingerprint(pngInv, r);
 			NkVector<nk_uint8> payload;
 			NkString e;
@@ -533,7 +533,7 @@ int main() {
 				l4.Init(&dev, nullptr);
 				NkLoadOptions o4;
 				o4.genMipmaps = false;
-				o4.compression = NKTEXFMT_UNKNOWN;
+				o4.compression = NK_TexFormatCode_Unknown;
 				NkTextureCache::RemettreCompteursAZero();
 				NkTexHandle h4 = l4.Load(NkString(pngInv), o4);
 				std::snprintf(d, sizeof(d), "%s, %u manque(s) — l'actif a ete refabrique",
@@ -556,9 +556,9 @@ int main() {
 		const char *src = "Resources/NKRenderer/Textures/Defaults/test_pattern.png";
 
 		NkTexOvenSettings raw;
-		raw.compression = NKTEXFMT_UNKNOWN;
+		raw.compression = NK_TexFormatCode_Unknown;
 		NkTexOvenSettings various = raw;
-		various.compression = NKTEXFMT_AUTO;
+		various.compression = NK_TexFormatCode_Auto;
 
 		const nk_uint64 eRaw = NkTexCacheNaming::Fingerprint(src, raw);
 		const nk_uint64 eAuto = NkTexCacheNaming::Fingerprint(src, various);
@@ -695,7 +695,7 @@ int main() {
 		NkTexOvenSettings r;
 		r.sRGB = true;
 		r.generateMips = true;
-		r.compression = NKTEXFMT_BC1_RGB_SRGB;
+		r.compression = NK_TexFormatCode_BC1_RGB_SRGB;
 		NkVector<nk_uint8> payloadBC1;
 		NkString e;
 		if (!NkTextureOven::Bake(src, r, payloadBC1, &e)) {
@@ -709,7 +709,7 @@ int main() {
 							  NkTexFormatName(view.formatCode), view.mipCount,
 							  (unsigned long long)NkTexturePayload::PixelBytes(view));
 				Verdict("BC1 / le four produit un actif relisable",
-						view.formatCode == nk_uint32(NKTEXFMT_BC1_RGB_SRGB) && view.mipCount > 1u, d);
+						view.formatCode == nk_uint32(NK_TexFormatCode_BC1_RGB_SRGB) && view.mipCount > 1u, d);
 
 				// Le niveau 0 de l'actif DOIT etre exactement ce que l'encodeur
 				// a produit : sinon le four aurait recompresse autre chose.
@@ -726,7 +726,7 @@ int main() {
 				Verdict("BC1 / le niveau 0 de l'actif EST le BC1 attendu", diff == 0, d);
 
 				// Et le RHI l'accepte a l'entree, maintenant.
-				const NkGPUFormat g = NkTextureLibrary::GpuFormatFromCode(NKTEXFMT_BC1_RGB_SRGB);
+				const NkGPUFormat g = NkTextureLibrary::GpuFormatFromCode(NK_TexFormatCode_BC1_RGB_SRGB);
 				std::snprintf(d, sizeof(d), "BC1_SRGB -> %s",
 							  g == NkGPUFormat::NK_GPUFormat_BC1_RGB_SRGB ? "NK_BC1_RGB_SRGB (accepte)" : "REFUSE");
 				Verdict("BC1 / le RHI accepte le format a l'entree", g == NkGPUFormat::NK_GPUFormat_BC1_RGB_SRGB, d);
@@ -736,7 +736,7 @@ int main() {
 		// Ce que le four REFUSE, et il le dit : BC7, ETC2, ASTC sont nommes, pas
 		// faits. Un refus muet laisserait croire a une compression appliquee.
 		NkTexOvenSettings r7 = r;
-		r7.compression = NKTEXFMT_BC7_UNORM;
+		r7.compression = NK_TexFormatCode_BC7_Unorm;
 		NkVector<nk_uint8> nothing;
 		NkString e7;
 		const bool refuse = !NkTextureOven::Bake(src, r7, nothing, &e7);

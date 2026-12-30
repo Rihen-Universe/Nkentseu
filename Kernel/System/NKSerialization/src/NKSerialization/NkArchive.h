@@ -70,28 +70,28 @@ namespace nkentseu {
 	 * Ces types définissent le discriminant de stockage pour NkArchiveValue.
 	 * Chaque type possède une représentation binaire (union Raw) et textuelle (NkString).
 	 *
-	 * @note NK_VALUE_NULL représente l'absence de valeur (équivalent JSON null).
+	 * @note NK_ArchiveValueType_Null représente l'absence de valeur (équivalent JSON null).
 	 * @note Les conversions entre types numériques sont gérées automatiquement dans les getters.
 	 */
 	enum class NkArchiveValueType : nk_uint8 {
 
 		/// @brief Valeur nulle (absence de donnée)
-		NK_VALUE_NULL = 0,
+		NK_ArchiveValueType_Null = 0,
 
 		/// @brief Valeur booléenne (true/false)
-		NK_VALUE_BOOL = 1,
+		NK_ArchiveValueType_Bool = 1,
 
 		/// @brief Entier signé 64 bits
-		NK_VALUE_INT64 = 2,
+		NK_ArchiveValueType_Int64 = 2,
 
 		/// @brief Entier non-signé 64 bits
-		NK_VALUE_UINT64 = 3,
+		NK_ArchiveValueType_Uint64 = 3,
 
 		/// @brief Flottant double précision 64 bits
-		NK_VALUE_FLOAT64 = 4,
+		NK_ArchiveValueType_Float64 = 4,
 
 		/// @brief Chaîne de caractères UTF-8
-		NK_VALUE_STRING = 5,
+		NK_ArchiveValueType_String = 5,
 
 	}; // enum class NkArchiveValueType
 
@@ -117,13 +117,13 @@ namespace nkentseu {
 	enum class NkNodeKind : nk_uint8 {
 
 		/// @brief Nœud contenant une valeur scalaire
-		NK_NODE_SCALAR = 0,
+		NK_NodeKind_Scalar = 0,
 
 		/// @brief Nœud contenant un objet imbriqué (table clé/valeur)
-		NK_NODE_OBJECT = 1,
+		NK_NodeKind_Object = 1,
 
 		/// @brief Nœud contenant un tableau ordonné de nœuds
-		NK_NODE_ARRAY = 2,
+		NK_NodeKind_Array = 2,
 
 	}; // enum class NkNodeKind
 
@@ -177,9 +177,9 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 			/**
 			 * @brief Type discriminant de la valeur scalaire
-			 * @note Défaut : NK_VALUE_NULL pour sécurité (valeur indéfinie)
+			 * @note Défaut : NK_ArchiveValueType_Null pour sécurité (valeur indéfinie)
 			 */
-			NkArchiveValueType type = NkArchiveValueType::NK_VALUE_NULL;
+			NkArchiveValueType type = NkArchiveValueType::NK_ArchiveValueType_Null;
 
 			/**
 			 * @union Raw
@@ -234,7 +234,7 @@ namespace nkentseu {
 			/**
 			 * @fn Null
 			 * @brief Crée une valeur null (absence de donnée)
-			 * @return NkArchiveValue initialisé à NK_VALUE_NULL
+			 * @return NkArchiveValue initialisé à NK_ArchiveValueType_Null
 			 * @note Méthode noexcept : garantie de non-levée d'exception
 			 */
 			[[nodiscard]] static NkArchiveValue Null() noexcept;
@@ -243,7 +243,7 @@ namespace nkentseu {
 			 * @fn FromBool
 			 * @brief Crée une valeur booléenne
 			 * @param v Valeur booléenne à encapsuler
-			 * @return NkArchiveValue avec type NK_VALUE_BOOL et text "true"/"false"
+			 * @return NkArchiveValue avec type NK_ArchiveValueType_Bool et text "true"/"false"
 			 */
 			[[nodiscard]] static NkArchiveValue FromBool(nk_bool v) noexcept;
 
@@ -251,7 +251,7 @@ namespace nkentseu {
 			 * @fn FromInt32
 			 * @brief Crée une valeur entier signé 32 bits (convertie en 64 bits interne)
 			 * @param v Valeur int32 à encapsuler
-			 * @return NkArchiveValue avec type NK_VALUE_INT64
+			 * @return NkArchiveValue avec type NK_ArchiveValueType_Int64
 			 * @note Conversion implicite vers int64 pour unicité du type interne
 			 */
 			[[nodiscard]] static NkArchiveValue FromInt32(nk_int32 v) noexcept;
@@ -260,7 +260,7 @@ namespace nkentseu {
 			 * @fn FromInt64
 			 * @brief Crée une valeur entier signé 64 bits
 			 * @param v Valeur int64 à encapsuler
-			 * @return NkArchiveValue avec type NK_VALUE_INT64 et formatage décimal
+			 * @return NkArchiveValue avec type NK_ArchiveValueType_Int64 et formatage décimal
 			 */
 			[[nodiscard]] static NkArchiveValue FromInt64(nk_int64 v) noexcept;
 
@@ -268,7 +268,7 @@ namespace nkentseu {
 			 * @fn FromUInt32
 			 * @brief Crée une valeur entier non-signé 32 bits (convertie en 64 bits interne)
 			 * @param v Valeur uint32 à encapsuler
-			 * @return NkArchiveValue avec type NK_VALUE_UINT64
+			 * @return NkArchiveValue avec type NK_ArchiveValueType_Uint64
 			 */
 			[[nodiscard]] static NkArchiveValue FromUInt32(nk_uint32 v) noexcept;
 
@@ -276,7 +276,7 @@ namespace nkentseu {
 			 * @fn FromUInt64
 			 * @brief Crée une valeur entier non-signé 64 bits
 			 * @param v Valeur uint64 à encapsuler
-			 * @return NkArchiveValue avec type NK_VALUE_UINT64 et formatage décimal
+			 * @return NkArchiveValue avec type NK_ArchiveValueType_Uint64 et formatage décimal
 			 */
 			[[nodiscard]] static NkArchiveValue FromUInt64(nk_uint64 v) noexcept;
 
@@ -284,7 +284,7 @@ namespace nkentseu {
 			 * @fn FromFloat32
 			 * @brief Crée une valeur flottant 32 bits (convertie en 64 bits interne)
 			 * @param v Valeur float32 à encapsuler
-			 * @return NkArchiveValue avec type NK_VALUE_FLOAT64
+			 * @return NkArchiveValue avec type NK_ArchiveValueType_Float64
 			 * @note Conversion vers double pour précision maximale en stockage
 			 */
 			[[nodiscard]] static NkArchiveValue FromFloat32(nk_float32 v) noexcept;
@@ -293,7 +293,7 @@ namespace nkentseu {
 			 * @fn FromFloat64
 			 * @brief Crée une valeur flottant 64 bits avec précision maximale
 			 * @param v Valeur float64 à encapsuler
-			 * @return NkArchiveValue avec type NK_VALUE_FLOAT64 et formatage "%.17g"
+			 * @return NkArchiveValue avec type NK_ArchiveValueType_Float64 et formatage "%.17g"
 			 * @note "%.17g" garantit la réversibilité float→string→float sans perte
 			 */
 			[[nodiscard]] static NkArchiveValue FromFloat64(nk_float64 v) noexcept;
@@ -302,7 +302,7 @@ namespace nkentseu {
 			 * @fn FromString
 			 * @brief Crée une valeur chaîne de caractères
 			 * @param v Vue de chaîne à copier (NkStringView pour efficacité)
-			 * @return NkArchiveValue avec type NK_VALUE_STRING et texte copié
+			 * @return NkArchiveValue avec type NK_ArchiveValueType_String et texte copié
 			 */
 			[[nodiscard]] static NkArchiveValue FromString(NkStringView v) noexcept;
 
@@ -320,55 +320,55 @@ namespace nkentseu {
 			/**
 			 * @fn IsNull
 			 * @brief Vérifie si la valeur est null
-			 * @return true si type == NK_VALUE_NULL
+			 * @return true si type == NK_ArchiveValueType_Null
 			 */
 			[[nodiscard]] bool IsNull() const noexcept {
-				return type == NkArchiveValueType::NK_VALUE_NULL;
+				return type == NkArchiveValueType::NK_ArchiveValueType_Null;
 			}
 
 			/**
 			 * @fn IsBool
 			 * @brief Vérifie si la valeur est booléenne
-			 * @return true si type == NK_VALUE_BOOL
+			 * @return true si type == NK_ArchiveValueType_Bool
 			 */
 			[[nodiscard]] bool IsBool() const noexcept {
-				return type == NkArchiveValueType::NK_VALUE_BOOL;
+				return type == NkArchiveValueType::NK_ArchiveValueType_Bool;
 			}
 
 			/**
 			 * @fn IsInt
 			 * @brief Vérifie si la valeur est entier signé
-			 * @return true si type == NK_VALUE_INT64
+			 * @return true si type == NK_ArchiveValueType_Int64
 			 */
 			[[nodiscard]] bool IsInt() const noexcept {
-				return type == NkArchiveValueType::NK_VALUE_INT64;
+				return type == NkArchiveValueType::NK_ArchiveValueType_Int64;
 			}
 
 			/**
 			 * @fn IsUInt
 			 * @brief Vérifie si la valeur est entier non-signé
-			 * @return true si type == NK_VALUE_UINT64
+			 * @return true si type == NK_ArchiveValueType_Uint64
 			 */
 			[[nodiscard]] bool IsUInt() const noexcept {
-				return type == NkArchiveValueType::NK_VALUE_UINT64;
+				return type == NkArchiveValueType::NK_ArchiveValueType_Uint64;
 			}
 
 			/**
 			 * @fn IsFloat
 			 * @brief Vérifie si la valeur est flottant
-			 * @return true si type == NK_VALUE_FLOAT64
+			 * @return true si type == NK_ArchiveValueType_Float64
 			 */
 			[[nodiscard]] bool IsFloat() const noexcept {
-				return type == NkArchiveValueType::NK_VALUE_FLOAT64;
+				return type == NkArchiveValueType::NK_ArchiveValueType_Float64;
 			}
 
 			/**
 			 * @fn IsString
 			 * @brief Vérifie si la valeur est chaîne de caractères
-			 * @return true si type == NK_VALUE_STRING
+			 * @return true si type == NK_ArchiveValueType_String
 			 */
 			[[nodiscard]] bool IsString() const noexcept {
-				return type == NkArchiveValueType::NK_VALUE_STRING;
+				return type == NkArchiveValueType::NK_ArchiveValueType_String;
 			}
 
 			/**
@@ -377,8 +377,9 @@ namespace nkentseu {
 			 * @return true pour tout type permettant des opérations arithmétiques
 			 */
 			[[nodiscard]] bool IsNumeric() const noexcept {
-				return type == NkArchiveValueType::NK_VALUE_INT64 || type == NkArchiveValueType::NK_VALUE_UINT64 ||
-					   type == NkArchiveValueType::NK_VALUE_FLOAT64;
+				return type == NkArchiveValueType::NK_ArchiveValueType_Int64 ||
+					   type == NkArchiveValueType::NK_ArchiveValueType_Uint64 ||
+					   type == NkArchiveValueType::NK_ArchiveValueType_Float64;
 			}
 
 			// -----------------------------------------------------------------
@@ -587,25 +588,25 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 			/**
 			 * @brief Discriminant de type du nœud
-			 * @note Défaut : NK_NODE_SCALAR pour sécurité
+			 * @note Défaut : NK_NodeKind_Scalar pour sécurité
 			 */
-			NkNodeKind kind = NkNodeKind::NK_NODE_SCALAR;
+			NkNodeKind kind = NkNodeKind::NK_NodeKind_Scalar;
 
 			/**
-			 * @brief Valeur scalaire (actif si kind == NK_NODE_SCALAR)
+			 * @brief Valeur scalaire (actif si kind == NK_NodeKind_Scalar)
 			 * @note Stockage par valeur : copie/move triviaux
 			 */
 			NkArchiveValue value;
 
 			/**
-			 * @brief Pointeur vers objet imbriqué (actif si kind == NK_NODE_OBJECT)
+			 * @brief Pointeur vers objet imbriqué (actif si kind == NK_NodeKind_Object)
 			 * @note Owning pointer : détruite dans FreeObject() et le destructeur
 			 * @note nullptr si non actif : vérification via IsObject() requise
 			 */
 			NkArchive *object = nullptr;
 
 			/**
-			 * @brief Tableau de nœuds (actif si kind == NK_NODE_ARRAY)
+			 * @brief Tableau de nœuds (actif si kind == NK_NodeKind_Array)
 			 * @note Stockage par valeur : gestion automatique via NkVector
 			 */
 			NkVector<NkArchiveNode> array;
@@ -622,22 +623,22 @@ namespace nkentseu {
 			/**
 			 * @brief Constructeur depuis valeur scalaire
 			 * @param v Valeur à encapsuler dans un nœud scalaire
-			 * @post kind = NK_NODE_SCALAR, value = v, object = nullptr, array vidé
+			 * @post kind = NK_NodeKind_Scalar, value = v, object = nullptr, array vidé
 			 */
-			explicit NkArchiveNode(const NkArchiveValue &v) noexcept : kind(NkNodeKind::NK_NODE_SCALAR), value(v) {
+			explicit NkArchiveNode(const NkArchiveValue &v) noexcept : kind(NkNodeKind::NK_NodeKind_Scalar), value(v) {
 			}
 
 			/**
 			 * @brief Constructeur de copie : duplication profonde
 			 * @param o Nœud source à dupliquer
-			 * @post Copie profonde de l'objet si kind == NK_NODE_OBJECT
+			 * @post Copie profonde de l'objet si kind == NK_NodeKind_Object
 			 */
 			NkArchiveNode(const NkArchiveNode &o) noexcept;
 
 			/**
 			 * @brief Constructeur de move : transfert de propriété
 			 * @param o Nœud source dont les ressources sont transférées
-			 * @post o.kind réinitialisé à NK_NODE_SCALAR, o.object = nullptr
+			 * @post o.kind réinitialisé à NK_NodeKind_Scalar, o.object = nullptr
 			 */
 			NkArchiveNode(NkArchiveNode &&o) noexcept;
 
@@ -672,7 +673,7 @@ namespace nkentseu {
 			 * @fn SetObject
 			 * @brief Configure ce nœud comme objet imbriqué
 			 * @param arc Archive à copier dans le nouveau sous-objet
-			 * @post kind = NK_NODE_OBJECT, object = new NkArchive(arc), array vidé
+			 * @post kind = NK_NodeKind_Object, object = new NkArchive(arc), array vidé
 			 * @note Copie profonde de l'archive : pas de partage de pointeur
 			 */
 			void SetObject(const NkArchive &arc) noexcept;
@@ -680,24 +681,24 @@ namespace nkentseu {
 			/**
 			 * @fn MakeArray
 			 * @brief Reconfigure ce nœud comme tableau vide
-			 * @post kind = NK_NODE_ARRAY, object détruite si présente, array vidé
+			 * @post kind = NK_NodeKind_Array, object détruite si présente, array vidé
 			 * @note Méthode noexcept : garantie de non-levée d'exception
 			 */
 			void MakeArray() noexcept {
 				FreeObject();
-				kind = NkNodeKind::NK_NODE_ARRAY;
+				kind = NkNodeKind::NK_NodeKind_Array;
 				array.Clear();
 			}
 
 			/**
 			 * @fn MakeScalar
 			 * @brief Reconfigure ce nœud comme scalaire null
-			 * @post kind = NK_NODE_SCALAR, object détruite si présente, array vidé, value = Null()
+			 * @post kind = NK_NodeKind_Scalar, object détruite si présente, array vidé, value = Null()
 			 * @note Méthode noexcept : garantie de non-levée d'exception
 			 */
 			void MakeScalar() noexcept {
 				FreeObject();
-				kind = NkNodeKind::NK_NODE_SCALAR;
+				kind = NkNodeKind::NK_NodeKind_Scalar;
 				array.Clear();
 				value = NkArchiveValue::Null();
 			}
@@ -708,28 +709,28 @@ namespace nkentseu {
 			/**
 			 * @fn IsScalar
 			 * @brief Vérifie si ce nœud contient un scalaire
-			 * @return true si kind == NK_NODE_SCALAR
+			 * @return true si kind == NK_NodeKind_Scalar
 			 */
 			[[nodiscard]] bool IsScalar() const noexcept {
-				return kind == NkNodeKind::NK_NODE_SCALAR;
+				return kind == NkNodeKind::NK_NodeKind_Scalar;
 			}
 
 			/**
 			 * @fn IsObject
 			 * @brief Vérifie si ce nœud contient un objet valide
-			 * @return true si kind == NK_NODE_OBJECT ET object != nullptr
+			 * @return true si kind == NK_NodeKind_Object ET object != nullptr
 			 */
 			[[nodiscard]] bool IsObject() const noexcept {
-				return kind == NkNodeKind::NK_NODE_OBJECT && object;
+				return kind == NkNodeKind::NK_NodeKind_Object && object;
 			}
 
 			/**
 			 * @fn IsArray
 			 * @brief Vérifie si ce nœud contient un tableau
-			 * @return true si kind == NK_NODE_ARRAY
+			 * @return true si kind == NK_NodeKind_Array
 			 */
 			[[nodiscard]] bool IsArray() const noexcept {
-				return kind == NkNodeKind::NK_NODE_ARRAY;
+				return kind == NkNodeKind::NK_NodeKind_Array;
 			}
 
 			// -----------------------------------------------------------------
@@ -865,7 +866,7 @@ namespace nkentseu {
 			/**
 			 * @fn CanonicalLexeme
 			 * @brief Forme canonique de la valeur, telle que l'archive la formaterait
-			 * @return "null" pour NK_VALUE_NULL, sinon NkArchiveValue::text
+			 * @return "null" pour NK_ArchiveValueType_Null, sinon NkArchiveValue::text
 			 * @note Ne rend du vide que pour une chaine reellement vide.
 			 */
 			[[nodiscard]] NkStringView CanonicalLexeme() const noexcept;
@@ -1261,7 +1262,7 @@ namespace nkentseu {
 			 * @brief Méthodes pour manipulation de sous-archives
 			 *
 			 * Pattern Composite : un NkArchive peut contenir d'autres NkArchive
-			 * via des nœuds de type NK_NODE_OBJECT.
+			 * via des nœuds de type NK_NodeKind_Object.
 			 *
 			 * @note SetObject() effectue une copie profonde de l'archive source.
 			 * @note GetObject() effectue une copie vers l'archive de sortie.

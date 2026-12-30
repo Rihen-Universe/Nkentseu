@@ -49,13 +49,13 @@ int main() {
 	// [extrait:texte]
 	// Serialize (la fonction libre) écrit l'objet en texte, dans le format de ton choix.
 	NkString json;
-	NkPrintln("écrit : {}", Serialize(joueur, NkSerializationFormat::NK_JSON, json));
+	NkPrintln("écrit : {}", Serialize(joueur, NkSerializationFormat::NK_SerializationFormat_JSON, json));
 	NkPrintln("{}", json.CStr());
 
 	// Deserialize relit un texte dans un objet existant.
 	Joueur relu;
 	NkString erreur;
-	NkPrintln("relu : {}", Deserialize(json.View(), NkSerializationFormat::NK_JSON, relu, &erreur));
+	NkPrintln("relu : {}", Deserialize(json.View(), NkSerializationFormat::NK_SerializationFormat_JSON, relu, &erreur));
 	NkPrintln("{} niveau {} vie {}", relu.nom.CStr(), relu.niveau, relu.vie);
 	// [/extrait]
 
@@ -77,7 +77,7 @@ int main() {
 	Joueur rien;
 	NkString message;
 	NkPrintln("fichier absent chargé : {}", LoadFromFile((dossier / "absent.json").ToString().CStr(), rien,
-														  NkSerializationFormat::NK_AUTO_DETECT, &message));
+														  NkSerializationFormat::NK_SerializationFormat_Auto_Detect, &message));
 	// [/extrait]
 
 	// [extrait:usine]

@@ -45,8 +45,8 @@ static int s_fail = 0;
 // =============================================================================
 // SOUS-OBJET REFLECHI : Point { x, y }
 // =============================================================================
-struct Point {
-		NKENTSEU_REFLECT_CLASS(Point)
+struct NkPoint {
+		NKENTSEU_REFLECT_CLASS(NkPoint)
 	public:
 		NKENTSEU_PROPERTY(nk_float32, x)
 	public:
@@ -57,12 +57,12 @@ struct Point {
 // =============================================================================
 // OBJET CONTENEUR : Polygon { name; NkVector<Point> points }
 // =============================================================================
-struct Polygon {
-		NKENTSEU_REFLECT_CLASS(Polygon)
+struct NkPolygon {
+		NKENTSEU_REFLECT_CLASS(NkPolygon)
 	public:
 		NKENTSEU_PROPERTY(NkString, name)
 	public:
-		NKENTSEU_PROPERTY(NkVector<Point>, points)
+		NKENTSEU_PROPERTY(NkVector<NkPoint>, points)
 	public:
 };
 
@@ -99,18 +99,18 @@ static void TestObjectContainerRoundTrip() {
 	printf("[TEST] NkVector<Point> round-trip (object-array via reflexion)\n");
 
 	// Force l'enregistrement des NkClass (auto-link via GetStaticClass).
-	(void)Point::GetStaticClass();
-	(void)Polygon::GetStaticClass();
+	(void)NkPoint::GetStaticClass();
+	(void)NkPolygon::GetStaticClass();
 
-	Polygon src;
+	NkPolygon src;
 	src.name = NkString("triangle");
-	Point p0;
+	NkPoint p0;
 	p0.x = 0.0f;
 	p0.y = 0.0f;
-	Point p1;
+	NkPoint p1;
 	p1.x = 10.0f;
 	p1.y = 0.0f;
-	Point p2;
+	NkPoint p2;
 	p2.x = 5.0f;
 	p2.y = 8.0f;
 	src.points.PushBack(p0);
@@ -119,7 +119,7 @@ static void TestObjectContainerRoundTrip() {
 
 	// Serialisation -> archive.
 	NkArchive ar;
-	EXPECT_TRUE(NkReflectSerializer::SerializeReflected(&Polygon::GetStaticClass(), &src, ar));
+	EXPECT_TRUE(NkReflectSerializer::SerializeReflected(&NkPolygon::GetStaticClass(), &src, ar));
 	EXPECT_TRUE(ar.Has("name"));
 	EXPECT_TRUE(ar.Has("points"));
 
@@ -141,8 +141,8 @@ static void TestObjectContainerRoundTrip() {
 		printf("    parse err: %s\n", err.CStr());
 
 	// Deserialisation -> Polygon vierge.
-	Polygon dst;
-	EXPECT_TRUE(NkReflectSerializer::DeserializeReflected(&Polygon::GetStaticClass(), &dst, ar2));
+	NkPolygon dst;
+	EXPECT_TRUE(NkReflectSerializer::DeserializeReflected(&NkPolygon::GetStaticClass(), &dst, ar2));
 
 	// Verification.
 	EXPECT_TRUE(dst.name == NkString("triangle"));

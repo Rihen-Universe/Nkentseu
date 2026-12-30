@@ -1,0 +1,31 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKSerialization : refonte, phase 1 (les noms), 29/12/2026. Table privée, appliquée par nk_rename.py --table.
+NKSerialization	class	Calculator	NkCalculator	Kernel/System/NKSerialization/tests/test_reflect_phase5.cpp	
+NKSerialization	class	Character	NkTestCharacter	Kernel/System/NKSerialization/tests/test_reflect_phase5.cpp	
+NKSerialization	enum	CreatureKind	NkCreatureKind	Kernel/System/NKSerialization/tests/test_reflect_phase3.cpp	
+NKSerialization	class	Entity	NkTestEntity	Kernel/System/NKSerialization/tests/test_reflect_serializer.cpp	
+NKSerialization	class	Hero	NkHero	Kernel/System/NKSerialization/tests/test_reflect_phase3.cpp	
+NKSerialization	class	Orientation	NkOrientation	Kernel/System/NKSerialization/tests/test_reflect_phase5.cpp	
+NKSerialization	struct	Point	NkPoint	Kernel/System/NKSerialization/tests/test_reflect_objcontainer.cpp	
+NKSerialization	struct	Polygon	NkPolygon	Kernel/System/NKSerialization/tests/test_reflect_objcontainer.cpp	
+NKSerialization	class	RenderState	NkRenderState	Kernel/System/NKSerialization/tests/test_reflect_phase5.cpp	
+NKSerialization	local	TestAssetRegistry()::tmpRegistre	tmpRegistry	Kernel/System/NKSerialization/tests/test_smoke.cpp	
+NKSerialization	class	Transform	NkTestTransform	Kernel/System/NKSerialization/tests/test_reflect_phase5.cpp	
+NKSerialization	class	Vec3Like	NkVec3Like	Kernel/System/NKSerialization/tests/test_reflect_serializer.cpp	
+NKSerialization	class	Vec3P3	NkVec3P3	Kernel/System/NKSerialization/tests/test_reflect_phase3.cpp	
+NKSerialization	enum	WeaponType	NkWeaponType	Kernel/System/NKSerialization/tests/test_reflect_phase5.cpp	
+NKSerialization	class	nkentseu::(anonymous)::Lexer	NkGuiLexer	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	function	nkentseu::(anonymous)::NatureDe	NatureOf	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	struct	nkentseu::(anonymous)::NatureDe()::E	NkExtensionNature	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	class	nkentseu::(anonymous)::Parser	NkGuiParser	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	enum	nkentseu::(anonymous)::Tk	NkGuiTokenKind	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	struct	nkentseu::(anonymous)::Tok	NkGuiLexToken	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	class	nkentseu::(anonymous)::Writer	NkGuiWriter	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	local	nkentseu::NkGuiArchive::VersionOf()::maj	majorPart	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	parameter	nkentseu::NkSchemaVersion::NkSchemaVersion()::maj	majorPart	Kernel/System/NKSerialization/src/NKSerialization/NkSchemaVersioning.h	
+NKSerialization	local	nkentseu::NkTexturePayload::Encode()::tailles	sizes	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkTextureAssetFormat.h	
+NKSerialization	struct	nkentseu::benchmark::BenchmarkData	NkBenchmarkData	Kernel/System/NKSerialization/src/NKSerialization/NkSerializationBenchmark.h	
+NKSerialization	struct	nkentseu::benchmark::BenchmarkResult	NkBenchmarkResult	Kernel/System/NKSerialization/src/NKSerialization/NkSerializationBenchmark.h	
+NKSerialization	class	nkentseu::reflect_detail::HasReflect	NkHasReflect	Kernel/System/NKSerialization/src/NKSerialization/Native/NkReflect.h	
+NKSerialization	class	nkentseu::reflect_detail::HasSerialize	NkHasSerialize	Kernel/System/NKSerialization/src/NKSerialization/Native/NkReflect.h	

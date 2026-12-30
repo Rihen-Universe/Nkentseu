@@ -135,7 +135,7 @@ namespace nkentseu {
 			 *
 			 * Format des valeurs :
 			 *  - Scalaires : texte canonique stocké tel quel (ex: "42", "true", "3.14")
-			 *  - Null : valueLen=0, type=NK_VALUE_NULL
+			 *  - Null : valueLen=0, type=NK_ArchiveValueType_Null
 			 *  - Object : texte JSON du sous-archive (ex: "{\"a\":1,\"b\":2}")
 			 *  - Array : texte JSON du tableau (ex: "[1,2,3]")
 			 *
