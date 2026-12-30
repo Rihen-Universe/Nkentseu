@@ -17,7 +17,7 @@ Décision du 27/09/2026 (document 2, § 6.2) : le graphe est **compilé** vers l
 **le même** évaluateur, avec les mêmes garanties. Un graphe tourne dans l'application exactement comme le script
 équivalent : pas d'interpréteur de graphe séparé, donc pas de divergence possible.
 
-C'est la raison d'être de `NkGuiGraphe.h`. Un second interpréteur aurait eu ses propres priorités d'opérateurs, sa
+C'est la raison d'être de `NkGuiGraph.h`. Un second interpréteur aurait eu ses propres priorités d'opérateurs, sa
 propre idée de « vide », sa propre façon de comparer deux jetons, et le jour où les deux divergent, personne ne sait
 lequel a raison. Ici, le graphe produit du **texte de script** que l'[évaluateur](@/manuel/runtime/nkgui-interaction)
 existant exécute : un seul moteur, donc une seule vérité.

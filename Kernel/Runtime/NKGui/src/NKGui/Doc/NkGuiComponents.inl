@@ -1,5 +1,5 @@
 /**
- * @file NkGuiComposants.inl
+ * @file NkGuiComponents.inl
  * @brief Le développement des composants, et les trois refus qu'il sait dire.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-composants.md
  * @ingroup NKGui
@@ -35,7 +35,7 @@ namespace nkentseu {
 			/// document : un `behavior` n'est pas un widget, il ne vit pas dans
 			/// l'arbre des widgets.
 			inline void NkGCBehaviorsOf(const NkArchive &def, const NkString &instance, const NkGCRename &ren,
-										NkVector<NkArchiveNode> &output, NkGuiComponentsReport &rap) noexcept {
+										NkVector<NkArchiveNode> &output, NkGuiComponentsReport &report) noexcept {
 				const NkArchiveNode *body = NkGCBody(def);
 				if (!body)
 					return;
@@ -80,9 +80,9 @@ namespace nkentseu {
 						}
 					}
 
-					rap.rewrittenReferences += NkGCRewriteBody(block, ren);
+					report.rewrittenReferences += NkGCRewriteBody(block, ren);
 					output.PushBack(copy);
-					++rap.copiedBehaviors;
+					++report.copiedBehaviors;
 				}
 			}
 
@@ -91,7 +91,7 @@ namespace nkentseu {
 			/// instances apportent et qui doivent remonter au document.
 			inline void NkGCExpandBody(NkArchiveNode &body, const NkVector<NkGCDefinition> &defs,
 									   NkVector<NkString> &stack, NkVector<NkArchiveNode> &aSet,
-									   NkGuiComponentsReport &rap) noexcept;
+									   NkGuiComponentsReport &report) noexcept;
 
 			// ═════════════════════════════════════════════════════════════════
 			//  P9 — REMPLIR LES `Slot` DU PATRON AVEC LES ENFANTS DE L'INSTANCE
@@ -113,7 +113,7 @@ namespace nkentseu {
 			//     des `behavior` qui désignent deux widgets — un défaut plus
 			//     coûteux que la place perdue.
 			inline uint32 NkGCFillSlots(NkArchiveNode &node, NkArchiveNode *children,
-										NkGuiComponentsReport &rap) noexcept {
+										NkGuiComponentsReport &report) noexcept {
 				if (!node.IsObject() || !node.object)
 					return 0u;
 				NkArchiveNode *body = NkGCBodyMut(*node.object);
@@ -129,25 +129,25 @@ namespace nkentseu {
 						continue;
 					}
 					if (NkGCWordEqual(NkGuiArchive::TypeOf(*n.object), "Slot")) {
-						bool aPose = false;
+						bool hasPlacement = false;
 						if (filled == 0u && children && children->IsArray()) {
 							for (uint32 k = 0; k < (uint32)children->array.Size(); ++k) {
 								if (!children->array[k].IsObject() || !children->array[k].object)
 									continue;
 								output.PushBack(children->array[k]);
-								aPose = true;
+								hasPlacement = true;
 							}
 						}
-						if (aPose) {
+						if (hasPlacement) {
 							++filled;
-							++rap.filledSlots;
+							++report.filledSlots;
 						} else {
-							++rap.emptySlots;
+							++report.emptySlots;
 						}
 						continue; // le `Slot` lui-même ne survit jamais
 					}
 					// Pas un `Slot` : on descend, puis on le garde tel quel.
-					filled += NkGCFillSlots(n, filled == 0u ? children : nullptr, rap);
+					filled += NkGCFillSlots(n, filled == 0u ? children : nullptr, report);
 					output.PushBack(n);
 				}
 				body->array = output;
@@ -156,7 +156,7 @@ namespace nkentseu {
 
 			inline void NkGCExpandBody(NkArchiveNode &body, const NkVector<NkGCDefinition> &defs,
 									   NkVector<NkString> &stack, NkVector<NkArchiveNode> &aSet,
-									   NkGuiComponentsReport &rap) noexcept {
+									   NkGuiComponentsReport &report) noexcept {
 				if (!body.IsArray())
 					return;
 				NkVector<NkArchiveNode> output;
@@ -175,7 +175,7 @@ namespace nkentseu {
 						// le garde tel quel.
 						NkArchiveNode *subBody = NkGCBodyMut(block);
 						if (subBody)
-							NkGCExpandBody(*subBody, defs, stack, aSet, rap);
+							NkGCExpandBody(*subBody, defs, stack, aSet, report);
 						output.PushBack(n);
 						continue;
 					}
@@ -186,10 +186,10 @@ namespace nkentseu {
 					//    profondeur maximale en ferait un document à moitié
 					//    développé -- un défaut silencieux.
 					if (NkGCInStack(stack, type)) {
-						++rap.recursions;
+						++report.recursions;
 						NkString r(type);
 						r += " : s'instancie lui-meme (refuse)";
-						rap.rejected.PushBack(r);
+						report.rejected.PushBack(r);
 						continue; // l'instance disparaît, et le compteur le dit
 					}
 
@@ -215,10 +215,10 @@ namespace nkentseu {
 								++roots;
 
 					if (roots != 1u) {
-						++rap.multipleRoots;
+						++report.multipleRoots;
 						NkString r(type);
 						r += (roots == 0u) ? " : aucune racine (refuse)" : " : plusieurs racines (refuse)";
-						rap.rejected.PushBack(r);
+						report.rejected.PushBack(r);
 						continue;
 					}
 
@@ -245,7 +245,7 @@ namespace nkentseu {
 						// Ses descendants sont préfixés.
 						NkGCPrefixIds(root, instance, ren);
 						// Les attributs de l'instance l'emportent.
-						rap.overriddenAttributes += NkGCOverride(r, block);
+						report.overriddenAttributes += NkGCOverride(r, block);
 						// Les références des `behavior` internes suivent.
 						NkGCRewriteBody(r, ren);
 					}
@@ -266,22 +266,22 @@ namespace nkentseu {
 								if (childrenInstance->array[k].IsObject() && childrenInstance->array[k].object)
 									++nChildren;
 
-						const uint32 poses = NkGCFillSlots(root, childrenInstance, rap);
-						if (nChildren > 0u && poses == 0u) {
+						const uint32 placedWidgets = NkGCFillSlots(root, childrenInstance, report);
+						if (nChildren > 0u && placedWidgets == 0u) {
 							// L'auteur a écrit des enfants ; le patron n'offre
 							// aucune place. Avant P9, ils disparaissaient ICI, en
 							// silence — et le document ressemblait à un document
 							// plus pauvre, pas à un document cassé.
-							++rap.childrenWithoutSlot;
+							++report.childrenWithoutSlot;
 							NkString r(type);
 							r += " : l'instance porte des enfants et le patron n'a aucun `Slot` "
 								 "— ils seraient perdus";
-							rap.rejected.PushBack(r);
+							report.rejected.PushBack(r);
 						}
 					}
 
 					// Les sections que le composant apporte.
-					NkGCBehaviorsOf(def->body, instance, ren, aSet, rap);
+					NkGCBehaviorsOf(def->body, instance, ren, aSet, report);
 
 					// Un composant peut en contenir d'autres : on développe la
 					// racine à son tour, sous protection de récursion.
@@ -289,20 +289,20 @@ namespace nkentseu {
 					{
 						NkArchiveNode *subBody = NkGCBodyMut(*root.object);
 						if (subBody)
-							NkGCExpandBody(*subBody, defs, stack, aSet, rap);
+							NkGCExpandBody(*subBody, defs, stack, aSet, report);
 					}
 					stack.PopBack();
 
 					output.PushBack(root);
-					++rap.instances;
+					++report.instances;
 				}
 				body.array = output;
 			}
 
 		} // namespace detail
 
-		inline bool NkGuiExpandComponents(NkArchive &doc, NkGuiComponentsReport &rap,
-										  NkGuiPatrons *patronsOut) noexcept {
+		inline bool NkGuiExpandComponents(NkArchive &doc, NkGuiComponentsReport &report,
+										  NkGuiTemplates *templatesOut) noexcept {
 			using namespace detail;
 
 			NkArchiveNode *body = NkGCBodyMut(doc);
@@ -321,20 +321,20 @@ namespace nkentseu {
 				d.name = NkString(NkGuiArchive::IdOf(*n.object));
 				d.body = *n.object;
 				if (d.name.Size() == 0u) {
-					++rap.multipleRoots; // un composant sans nom ne s'instancie pas
-					rap.rejected.PushBack(NkString("component sans nom (refuse)"));
+					++report.multipleRoots; // un composant sans nom ne s'instancie pas
+					report.rejected.PushBack(NkString("component sans nom (refuse)"));
 					continue;
 				}
-				rap.names.PushBack(d.name);
+				report.names.PushBack(d.name);
 				// LE PATRON EST RENDU A L'APPELANT AVANT SON RETRAIT du document
 				// (etape 3 plus bas). Sans ca, rien ne survit pour etre repete a
-				// l'execution -- cf. la note de `NkGuiPatrons`.
-				if (patronsOut) {
-					patronsOut->names.PushBack(d.name);
-					patronsOut->body.PushBack(d.body);
+				// l'execution -- cf. la note de `NkGuiTemplates`.
+				if (templatesOut) {
+					templatesOut->names.PushBack(d.name);
+					templatesOut->body.PushBack(d.body);
 				}
 				defs.PushBack(d);
-				++rap.definitions;
+				++report.definitions;
 			}
 
 			if (defs.Size() == 0u)
@@ -351,7 +351,7 @@ namespace nkentseu {
 					continue;
 				NkArchiveNode *wBody = NkGCBodyMut(*n.object);
 				if (wBody)
-					NkGCExpandBody(*wBody, defs, stack, aSet, rap);
+					NkGCExpandBody(*wBody, defs, stack, aSet, report);
 			}
 
 			// ── 3. POSER CE QUE LES INSTANCES ONT APPORTÉ, ET RETIRER LES
@@ -370,7 +370,7 @@ namespace nkentseu {
 				final.PushBack(aSet[i]);
 			body->array = final;
 
-			return rap.Own();
+			return report.Own();
 		}
 
 	} // namespace nkgui

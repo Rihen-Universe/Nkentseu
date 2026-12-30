@@ -1,5 +1,5 @@
 /**
- * @file NkGuiCibles.inl
+ * @file NkGuiTargets.inl
  * @brief La cible courante : le défaut compilé, et la surcharge d'aperçu.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-cibles.md
  * @ingroup NKGui

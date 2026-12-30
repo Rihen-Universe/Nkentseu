@@ -684,8 +684,8 @@
 					ctx.DL().AddText(ctx.font->Face(), ctx.font->TexId(), {tx, CenteredBaseline(ctx, titleR)}, label,
 									 ms.text, -1.f, 0.f, LabelEnd(label));
 				const float32 a = 3.5f, cx = titleR.x + titleR.w - 12.f;
-				ctx.DL().AddLine({cx - a * 0.5f, cy - a}, {cx + a * 0.5f, cy}, ms.discret, 1.4f);
-				ctx.DL().AddLine({cx + a * 0.5f, cy}, {cx - a * 0.5f, cy + a}, ms.discret, 1.4f);
+				ctx.DL().AddLine({cx - a * 0.5f, cy - a}, {cx + a * 0.5f, cy}, ms.muted, 1.4f);
+				ctx.DL().AddLine({cx + a * 0.5f, cy}, {cx - a * 0.5f, cy + a}, ms.muted, 1.4f);
 			} else {
 				if (hov || open)
 					ctx.DL().AddRectFilled(titleR, ctx.theme.buttonHover, inBar ? 0.f : 3.f);
@@ -753,7 +753,7 @@
 						cap[n] = 0;
 						const NkRect tr = {pr.x + 14.f, pr.y + 4.f, pr.w - 20.f, ms.columnTitle - 6.f};
 						ctx.DL().AddText(ctx.font->Face(), ctx.font->TexId(), {tr.x, CenteredBaseline(ctx, tr)}, cap,
-										 ms.discret);
+										 ms.muted);
 					}
 
 					// Les entrees de la colonne : bord a bord, comme celles du panneau.
@@ -862,7 +862,7 @@
 				if (shortcut)
 					ctx.DL().AddText(ctx.font->Face(), ctx.font->TexId(),
 									 {r.x + r.w - sw - 10.f, CenteredBaseline(ctx, r)}, shortcut,
-									 style ? ms.discret : ctx.theme.textDisabled);
+									 style ? ms.muted : ctx.theme.textDisabled);
 			}
 
 			// ⚠️ LA COCHE EST DESSINEE, PAS ECRITE. Un caractère « ✓ » dépendrait de
@@ -1084,7 +1084,7 @@
 			// ensuite -- le tiroir du rail droit recouvrait l'infobulle de sa propre
 			// pastille (Rodolf : « les infobulles doivent toujours etre au premier
 			// plan »). Elle est retenue, et `EndFrame` la pose au sommet.
-			ctx.tooltipPose = true;
+			ctx.tooltipRectSet = true;
 			ctx.tooltipRect = r;
 			// la ligne de base de la PREMIERE ligne (sur une ligne : la meme que
 			// CenteredBaseline).

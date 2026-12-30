@@ -1,0 +1,27 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKGui : noms de fichiers en anglais (§ 5.6), (30/12/2026)
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiCoquille.h	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiShell.h	garder	Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiMonteur.h	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiBuilder.h	garder	Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiRappels.h	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiCallbacks.h	garder	Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiComposants.h	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiComponents.h	garder	Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiComposants.inl	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiComponents.inl		Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiLangues.h	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiLanguages.h	garder	Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiDispositions.h	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiLayouts.h	garder	Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiDispositions.inl	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiLayouts.inl		Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiInclusions.h	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiIncludes.h	garder	Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiInclusions.inl	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiIncludes.inl		Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiCatalogue.h	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiCatalog.h	garder	Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiCibles.h	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiTargets.h	garder	Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiCibles.inl	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiTargets.inl		Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiCommandes.h	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiCommands.h	garder	Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiEcouteurs.h	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiListeners.h	garder	Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiEvenements.h	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiEvents.h	garder	Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiGraphe.h	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiGraph.h	garder	Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiGraphe.inl	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiGraph.inl		Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiJetons.h	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiTokens.h	garder	Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiJetons.inl	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiTokens.inl		Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiLangues.cpp	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiLanguages.cpp		Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiEcouteurs.cpp	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiListeners.cpp		Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiSondeBulles.cpp	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiBubbleProbe.cpp		Kernel/Runtime/NKGui	
+NKGui	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiSondeBulles.h	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiBubbleProbe.h	garder	Kernel/Runtime/NKGui	

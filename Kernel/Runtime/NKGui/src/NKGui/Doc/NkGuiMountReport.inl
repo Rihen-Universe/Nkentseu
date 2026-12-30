@@ -2,7 +2,7 @@
  * @file NkGuiMountReport.inl
  * @brief Le monteur, ce qu'il rend et ce qu'il garde : l'élément monté, le compte rendu du montage et l'état
  *        gardé d'une image à l'autre.
- * @note Morceau de NkGuiMonteur.h (découpé le 30/12/2026), inclus à sa place dans l'espace de noms nkentseu::nkgui ;
+ * @note Morceau de NkGuiBuilder.h (découpé le 30/12/2026), inclus à sa place dans l'espace de noms nkentseu::nkgui ;
  *       il ne se compile pas seul et ne s'inclut nulle part ailleurs.
  * @ingroup NKGui
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -139,8 +139,8 @@
 
 				// ── LE PLACEMENT PAR WIDGET (2026-09-14) ─────────────────────
 				// `pos` est l'interrupteur : un widget qui l'ecrit est POSE.
-				uint32 poses = 0;		 ///< widgets qui ecrivent `pos`
-				uint32 posesHonores = 0; ///< ceux dont le rectangle monte EST celui-la
+				uint32 placedWidgets = 0;		 ///< widgets qui ecrivent `pos`
+				uint32 honoredPlacements = 0; ///< ceux dont le rectangle monte EST celui-la
 				/// ⚠️ UN RECTANGLE POSE MAIS NON CONSOMME. `SetNextItemRect` ne vaut
 				///    que pour le PROCHAIN widget auto-place ; un role qui ne passe
 				///    pas par `NextItemRect` le laisserait ARME pour le suivant. On

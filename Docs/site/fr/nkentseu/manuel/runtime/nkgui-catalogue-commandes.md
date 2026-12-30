@@ -15,7 +15,7 @@ utilisateurs pourraient grâce aux greffons ajouter leurs propres catégories et
 propres composants qui héritent ou non de composants existants. »
 
 Cette seconde phrase change la nature de l'objet. Une table figée aurait répondu à la première et fermé la porte à la
-seconde : un greffon ne s'ajoute pas à un tableau `static const`. `NkGuiCatalogue.h` est donc un **registre** ; les
+seconde : un greffon ne s'ajoute pas à un tableau `static const`. `NkGuiCatalog.h` est donc un **registre** ; les
 rôles du format en sont le contenu de départ, pas la totalité. Chaque entrée porte sa famille, sa catégorie, son
 héritage et l'extrait à coller.
 
@@ -51,7 +51,7 @@ Le 28/09, devant `RegisterCommand("Vue: Hiérarchie", &CmdVueHierarchie, nullptr
 Les deux dernières étaient déjà écrites dans le `.nkgui`, donc en double, et elles avaient déjà divergé : dans
 NKUIDesign, `Ctrl+L` affichait « Verrouiller » et ouvrait l'inspecteur ; `Ctrl+R` et `Ctrl+Maj+Z` n'affichaient rien
 et agissaient. Un raccourci écrit à deux endroits, c'est une promesse faite d'un côté et un câblage de l'autre, sans
-personne pour les tenir d'accord. Avec `NkGuiCommandes.h`, le document donne le libellé et le raccourci ; le C++ ne
+personne pour les tenir d'accord. Avec `NkGuiCommands.h`, le document donne le libellé et le raccourci ; le C++ ne
 garde que la fonction.
 
 ### `Maj+` devient `Shift+`

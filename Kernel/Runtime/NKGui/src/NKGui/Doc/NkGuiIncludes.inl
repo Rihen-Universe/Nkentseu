@@ -1,5 +1,5 @@
 /**
- * @file NkGuiInclusions.inl
+ * @file NkGuiIncludes.inl
  * @brief La résolution des inclusions, et les quatre refus qu'elle sait dire.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-composants.md
  * @ingroup NKGui
@@ -23,7 +23,7 @@ namespace nkentseu {
 			/// La passe récursive. `pile` porte les chemins en cours d'inclusion,
 			/// ce qui rend le cycle détectable sans profondeur maximale.
 			inline void NkGIResolve(NkArchive &doc, const NkString &folderBase, NkVector<NkString> &stack,
-									NkGuiIncludesReport &rap) noexcept {
+									NkGuiIncludesReport &report) noexcept {
 				NkArchiveNode *body = NkGIBodyMut(doc);
 				if (!body)
 					return;
@@ -66,14 +66,14 @@ namespace nkentseu {
 								++k;
 							if (p[k] == '"') {
 								++k;
-								NkString chem;
+								NkString path;
 								while (p[k] && p[k] != '"') {
 									const char c[2] = {p[k], '\0'};
-									chem += c;
+									path += c;
 									++k;
 								}
-								if (p[k] == '"' && chem.Size() > 0u) {
-									relative = chem;
+								if (p[k] == '"' && path.Size() > 0u) {
+									relative = path;
 									isInclude = true;
 								}
 							}
@@ -87,8 +87,8 @@ namespace nkentseu {
 
 					// ── C'EST UNE INCLUSION ─────────────────────────────────
 					if (relative.Size() == 0u) {
-						++rap.unreadable;
-						rap.rejected.PushBack(NkString("include sans chemin (refuse)"));
+						++report.unreadable;
+						report.rejected.PushBack(NkString("include sans chemin (refuse)"));
 						continue;
 					}
 
@@ -97,11 +97,11 @@ namespace nkentseu {
 					//    du processus donnerait un resultat qui depend d'ou on a lance
 					//    l'application. On COMPTE et on garde le bloc.
 					if (folderBase.Size() == 0u) {
-						++rap.unresolved;
+						++report.unresolved;
 						NkString r("include \"");
 						r += relative;
 						r += "\" : aucun dossier de base (document adopte comme arbre)";
-						rap.rejected.PushBack(r);
+						report.rejected.PushBack(r);
 						output.PushBack(n);
 						continue;
 					}
@@ -109,33 +109,33 @@ namespace nkentseu {
 					const NkString path = NkGIJoin(folderBase, relative);
 
 					if (NkGIInStack(stack, path)) {
-						++rap.cycles;
+						++report.cycles;
 						NkString r("include \"");
 						r += relative;
 						r += "\" : cycle d'inclusion (refuse)";
-						rap.rejected.PushBack(r);
+						report.rejected.PushBack(r);
 						continue;
 					}
 
 					const NkVector<nk_uint8> bytes = NkFile::ReadAllBytes(path.CStr());
 					if (bytes.Size() == 0u) {
-						++rap.missing;
+						++report.missing;
 						NkString r("include \"");
 						r += relative;
 						r += "\" : introuvable ou vide -> ";
 						r += path;
-						rap.rejected.PushBack(r);
+						report.rejected.PushBack(r);
 						continue;
 					}
 
 					NkArchive included;
 					NkGuiDiag err;
 					if (!NkGuiArchive::Read((const char *)bytes.Data(), (uint32)bytes.Size(), included, err)) {
-						++rap.unreadable;
+						++report.unreadable;
 						NkString r("include \"");
 						r += relative;
 						r += "\" : illisible (le lecteur refuse)";
-						rap.rejected.PushBack(r);
+						report.rejected.PushBack(r);
 						continue;
 					}
 
@@ -143,7 +143,7 @@ namespace nkentseu {
 					// PROPRE dossier : un chemin ecrit dans une bibliotheque parle
 					// du voisinage de la bibliotheque, pas de celui qui l'emploie.
 					stack.PushBack(path);
-					NkGIResolve(included, NkGIFolderOf(path.CStr()), stack, rap);
+					NkGIResolve(included, NkGIFolderOf(path.CStr()), stack, report);
 					stack.PopBack();
 
 					// ⚠️ LA LIGNE DE VERSION N'EST PAS DU CONTENU. Elle appartient au
@@ -154,21 +154,21 @@ namespace nkentseu {
 					if (bodyIncluded) {
 						for (uint32 k = 0; k < (uint32)bodyIncluded->array.Size(); ++k) {
 							output.PushBack(bodyIncluded->array[k]);
-							++rap.broughtSections;
+							++report.broughtSections;
 						}
 					}
-					++rap.resolved;
+					++report.resolved;
 				}
 				body->array = output;
 			}
 
 		} // namespace detail
 
-		inline bool NkGuiResolveIncludes(NkArchive &doc, const char *folderBase, NkGuiIncludesReport &rap) noexcept {
+		inline bool NkGuiResolveIncludes(NkArchive &doc, const char *folderBase, NkGuiIncludesReport &report) noexcept {
 			using namespace detail;
 			NkVector<NkString> stack;
-			NkGIResolve(doc, NkString(folderBase ? folderBase : ""), stack, rap);
-			return rap.Own();
+			NkGIResolve(doc, NkString(folderBase ? folderBase : ""), stack, report);
+			return report.Own();
 		}
 
 	} // namespace nkgui

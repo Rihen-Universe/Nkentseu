@@ -14,7 +14,7 @@ Rodolf, on September 28th, 2026: "what you do with the icons must be done with t
 their own categories and subcategories, and add their own components that inherit or not from existing components."
 
 That second sentence changes the nature of the object. A frozen table would have answered the first and closed the
-door on the second: a plugin does not add itself to a `static const` array. `NkGuiCatalogue.h` is therefore a
+door on the second: a plugin does not add itself to a `static const` array. `NkGuiCatalog.h` is therefore a
 **registry**; the roles of the format are its starting content, not the whole of it. Each entry carries its family,
 its category, its inheritance and the snippet to paste.
 
@@ -49,7 +49,7 @@ asked: "I thought we went through .nkgui files?" That line glues together three 
 The last two were already written in the `.nkgui`, so twice, and they had already diverged: in NKUIDesign, `Ctrl+L`
 showed "Lock" and opened the inspector; `Ctrl+R` and `Ctrl+Shift+Z` showed nothing and acted. A shortcut written in
 two places is a promise made on one side and a wiring on the other, with nobody to keep them in agreement. With
-`NkGuiCommandes.h`, the document gives the label and the shortcut; the C++ only keeps the function.
+`NkGuiCommands.h`, the document gives the label and the shortcut; the C++ only keeps the function.
 
 ### `Maj+` becomes `Shift+`
 

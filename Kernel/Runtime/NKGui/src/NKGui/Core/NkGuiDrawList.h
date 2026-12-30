@@ -396,17 +396,17 @@ namespace nkentseu {
 				/**
 				 * @fn AddPolylineSmooth
 				 * @brief Ligne brisee LISSEE : raccords en onglet borne, frange de 1 px ;
-				 * `endsRonds` arrondit les deux extremites (demi-disques). Epaisseur
+				 * `roundEnds` arrondit les deux extremites (demi-disques). Epaisseur
 				 * en px (x thickScale) ; sous 1 px, l'alpha porte l'epaisseur.
 				 * @param pts Les points, en pixels.
 				 * @param n Nombre de points.
 				 * @param col La couleur.
 				 * @param thickness Épaisseur, en pixels.
 				 * @param closed Vrai : relie le dernier point au premier.
-				 * @param endsRonds Vrai : extrémités en demi-disques.
+				 * @param roundEnds Vrai : extrémités en demi-disques.
 				 */
 				void AddPolylineSmooth(const NkVec2 *pts, int32 n, const NkColor &col, float32 thickness = 1.f,
-									   bool closed = false, bool endsRonds = false) noexcept;
+									   bool closed = false, bool roundEnds = false) noexcept;
 				/**
 				 * @fn AddBezierCubic
 				 * @brief Courbe de BEZIER cubique (p0, c0, c1, p1), lissee. `segs` <= 0 : le
@@ -419,11 +419,11 @@ namespace nkentseu {
 				 * @param col La couleur.
 				 * @param thickness Épaisseur, en pixels.
 				 * @param segs Nombre de segments ; 0 ou moins : NkGuiDrawList::SegmentsBezier.
-				 * @param endsRonds Vrai : extrémités en demi-disques.
+				 * @param roundEnds Vrai : extrémités en demi-disques.
 				 */
 				void AddBezierCubic(const NkVec2 &p0, const NkVec2 &c0, const NkVec2 &c1, const NkVec2 &p1,
 									const NkColor &col, float32 thickness = 1.f, int32 segs = 0,
-									bool endsRonds = true) noexcept;
+									bool roundEnds = true) noexcept;
 				/**
 				 * @fn SegmentsBezier
 				 * @brief Le nombre de segments adaptatif d'une cubique : un tous les ~4 px de

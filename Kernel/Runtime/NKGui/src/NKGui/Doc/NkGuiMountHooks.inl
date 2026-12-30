@@ -1,7 +1,7 @@
 /**
  * @file NkGuiMountHooks.inl
  * @brief Le monteur, ce que l'hôte fournit : la vue et les crochets du montage.
- * @note Morceau de NkGuiMonteur.h (découpé le 30/12/2026), inclus à sa place dans l'espace de noms nkentseu::nkgui ;
+ * @note Morceau de NkGuiBuilder.h (découpé le 30/12/2026), inclus à sa place dans l'espace de noms nkentseu::nkgui ;
  *       il ne se compile pas seul et ne s'inclut nulle part ailleurs.
  * @ingroup NKGui
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech

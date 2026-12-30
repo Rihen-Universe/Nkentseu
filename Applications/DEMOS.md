@@ -793,7 +793,7 @@ Rodolf**, ce que les règles interdisent ; la case de la démo le lui laisse fai
 **`Build/Bin/Release-Windows/Nogee/Nogee.exe`** *(lancer depuis la racine de l'arbre)*
 
 **Ce que ça montre :** le **même** fil que chez NkAnimaEditor, par le **même fichier partagé**
-(`NKGui/Doc/NkGuiCoquille.h`). Documents : `Resources/Interface/Nogee/BarreEtat.nkgui` et
+(`NKGui/Doc/NkGuiShell.h`). Documents : `Resources/Interface/Nogee/BarreEtat.nkgui` et
 `panneau_scene.nkgui`.
 
 ### Ce qu'on doit voir

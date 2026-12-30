@@ -2,7 +2,7 @@
  * @file NkGuiRoles.inl
  * @brief Le monteur, les rôles : l'énumération NkGuiRole, la lecture d'un rôle par son nom et les mots
  *        d'apparence.
- * @note Morceau de NkGuiMonteur.h (découpé le 30/12/2026), inclus à sa place dans l'espace de noms nkentseu::nkgui ;
+ * @note Morceau de NkGuiBuilder.h (découpé le 30/12/2026), inclus à sa place dans l'espace de noms nkentseu::nkgui ;
  *       il ne se compile pas seul et ne s'inclut nulle part ailleurs.
  * @ingroup NKGui
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech

@@ -46,7 +46,7 @@ namespace nkentseu {
 		} // namespace
 
 		void NkGuiNavMouseMoved(NkGuiNavigation &nav) noexcept {
-			nav.pilote = false;
+			nav.driven = false;
 			nav.phase = 0;
 		}
 
@@ -163,10 +163,10 @@ namespace nkentseu {
 			}
 
 			if (request) {
-				nav.pilote = true;
+				nav.driven = true;
 			}
 
-			if (!nav.pilote || nav.focus == NKGUI_ID_NONE) {
+			if (!nav.driven || nav.focus == NKGUI_ID_NONE) {
 				return;
 			}
 
@@ -206,7 +206,7 @@ namespace nkentseu {
 		}
 
 		void NkGuiNavDraw(NkGuiContext &ctx, const NkGuiNavigation &nav) noexcept {
-			if (!nav.active || !nav.pilote || nav.focus == NKGUI_ID_NONE) {
+			if (!nav.active || !nav.driven || nav.focus == NKGUI_ID_NONE) {
 				return;
 			}
 

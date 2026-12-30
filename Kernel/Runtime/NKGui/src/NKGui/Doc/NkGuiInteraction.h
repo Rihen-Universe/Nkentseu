@@ -17,8 +17,8 @@
 #include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKGui/Core/NkGuiContext.h"
 #include "NKGui/Core/NkGuiFont.h"
-#include "NKGui/Doc/NkGuiGraphe.h" // le Blueprint nodal, compile vers le script
-#include "NKGui/Doc/NkGuiMonteur.h"
+#include "NKGui/Doc/NkGuiGraph.h" // le Blueprint nodal, compile vers le script
+#include "NKGui/Doc/NkGuiBuilder.h"
 #include "NKGui/Widgets/NkGuiWidgets.h"
 #include "NKSerialization/NkGui/NkGuiArchive.h"
 
@@ -162,8 +162,8 @@ namespace nkentseu {
 				/// ⚠️ ET ELLE SE PORTE PAR ETAT, comme le fond. Un bouton dont le repos
 				///    est clair et le survol sombre a besoin des deux encres, sinon le
 				///    libelle disparait dans l'un des deux etats.
-				bool aEncre = false;
-				NkColor encre{0, 0, 0, 255};
+				bool hasInk = false;
+				NkColor ink{0, 0, 0, 255};
 				/// Les couleurs de cet état que le lecteur n'a pas su lire —
 				/// écriture fautive, ou jeton `@nom` que le thème ne connaît pas.
 				/// ⚠️ Comptées, jamais tues : une couleur illisible rendait ce
@@ -354,8 +354,8 @@ namespace nkentseu {
 							// ⚠️ MEME PORTE QUE LE MONTEUR : `text { color }`. Le monteur
 							//    l'appelle « encre » et l'applique a `theme.text` sur un
 							//    `Text` ; ici elle sert le LIBELLE du widget repeint.
-							if (col && NkGuiColorFromLexeme(col->Lexeme(), p.encre))
-								p.aEncre = true;
+							if (col && NkGuiColorFromLexeme(col->Lexeme(), p.ink))
+								p.hasInk = true;
 							else
 								++p.unread;
 						}
@@ -379,7 +379,7 @@ namespace nkentseu {
 		struct NkGuiCondition {
 				bool hovered = false;
 				bool pressed = false;
-				bool focalise = false;
+				bool focused = false;
 				bool keyboardFocus = false; ///< le focus vient-il du CLAVIER ?
 				bool disabled = false;
 		};
@@ -449,9 +449,9 @@ namespace nkentseu {
 			//    appelant futur qui n'aurait pas le monteur derriere lui trouverait
 			//    l'encre a sa place. (L'encre d'un ETAT, elle, n'a que ce chemin-la,
 			//    et le cas (b1.i) la mesure.)
-			if (over.aEncre) {
-				r.aEncre = true;
-				r.encre = over.encre;
+			if (over.hasInk) {
+				r.hasInk = true;
+				r.ink = over.ink;
 			}
 			return r;
 		}
@@ -474,7 +474,7 @@ namespace nkentseu {
 										   NkGuiAppState::NK_GuiAppState_Pressed, NkGuiAppState::NK_GuiAppState_Hover,
 										   NkGuiAppState::NK_GuiAppState_Focus_Visible,
 										   NkGuiAppState::NK_GuiAppState_Focus};
-			const bool trueValue[] = {c.disabled, c.pressed, c.hovered, c.focalise && c.keyboardFocus, c.focalise};
+			const bool trueValue[] = {c.disabled, c.pressed, c.hovered, c.focused && c.keyboardFocus, c.focused};
 			for (uint32 i = 0; i < 5u; ++i)
 				if (trueValue[i] && info.states[(uint32)order[i]].declared)
 					return order[i];
@@ -1891,7 +1891,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @fn DonnerFocus
+				 * @fn GiveFocus
 				 * @brief Le focus. NKGui n'en a pas pour un bouton (`inputId` ne vaut que
 				 * pour un champ de saisie) : il vit donc ici, et il porte SON ORIGINE.
 				 * ⚠️ L'ORIGINE N'EST PAS UN DETAIL. `10_etats_apparence.nkgui` :
@@ -1901,7 +1901,7 @@ namespace nkentseu {
 				 * @param id L'identifiant du widget.
 				 * @param parKeyboard Vrai si le focus vient du clavier (il peint alors FocusVisible).
 				 */
-				void DonnerFocus(NkStringView id, bool parKeyboard) noexcept {
+				void GiveFocus(NkStringView id, bool parKeyboard) noexcept {
 					mFocus = NkString(id);
 					mKeyboardFocus = parKeyboard;
 				}
@@ -2239,7 +2239,7 @@ namespace nkentseu {
 
 				void PaintFieldContour(NkGuiContext &ctx) noexcept {
 					NkGuiCondition c;
-					c.focalise = IsFocused(*mCurrent);
+					c.focused = IsFocused(*mCurrent);
 					c.keyboardFocus = mKeyboardFocus;
 					c.disabled = !mCurrent->active;
 					const NkGuiAppState s = NkGuiResolveState(*mCurrent, c);
@@ -2281,7 +2281,7 @@ namespace nkentseu {
 					c.hovered = it.hovered;
 					c.pressed = it.active;
 					c.disabled = it.disabled;
-					c.focalise = self->IsFocused(info);
+					c.focused = self->IsFocused(info);
 					c.keyboardFocus = self->mKeyboardFocus;
 					const NkGuiAppState s = NkGuiResolveState(info, c);
 					// Le repos est le SOCLE : l'etat se pose dessus, propriete par
@@ -2341,7 +2341,7 @@ namespace nkentseu {
 						const NkColor lc =
 							(it.disabled && !disabledDeclared)
 								? ctx.theme.textDisabled
-								: (p.aEncre ? p.encre : (it.disabled ? ctx.theme.textDisabled : ctx.theme.text));
+								: (p.hasInk ? p.ink : (it.disabled ? ctx.theme.textDisabled : ctx.theme.text));
 						ctx.DL().AddText(ctx.font->Face(), ctx.font->TexId(), {tx, by}, it.label, lc, it.rect.w - 6.f,
 										 0.f, end);
 					}

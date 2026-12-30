@@ -2,7 +2,7 @@
  * @file NkGuiBuilderLayoutCases.inl
  * @brief Le monteur, les rôles de structure : espace d'ancrage, liste, élément, élément d'arbre, séparation,
  *        repliable, barre d'onglets, marge, proportion, surcouche, centrage, flux, grille.
- * @note Morceau de NkGuiMonteur.h (découpé le 30/12/2026), inclus à sa place dans le switch des rôles de NkGuiBuilder::MountBlock ;
+ * @note Morceau de NkGuiBuilder.h (découpé le 30/12/2026), inclus à sa place dans le switch des rôles de NkGuiBuilder::MountBlock ;
  *       il ne se compile pas seul et ne s'inclut nulle part ailleurs.
  * @ingroup NKGui
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -31,12 +31,12 @@
 						//    sait pas quels panneaux une application fournit, et inventer une
 						//    table ici en ferait une seconde autorite.
 						case NkGuiRole::NK_GuiRole_Dock_Space: {
-							static const bool kMutedMasc = []() {
+							static const bool kMutedMask = []() {
 								const char *v = getenv("NK_DOCK_MUTATION"); // =muet : pas de marqueur
 								return v && v[0] == 'm';
 							}();
 							const NkGuiRelSize relD = NkGuiReadRelativeSize(w, ctx.layout.region);
-							NkRect zone = pl.pose ? pl.rect : ctx.layout.region;
+							NkRect zone = pl.placed ? pl.rect : ctx.layout.region;
 							if (relD.aW)
 								zone.w = relD.w;
 							if (relD.aH)
@@ -51,7 +51,7 @@
 										++nZones;
 							// ── P10 : LA DISPOSITION DU DOCUMENT, SI ELLE EXISTE ────────
 							NkVector<NkRect> placed;
-							const bool parDocking = PlaceByDocking(state, cd, zone, placed, rap);
+							const bool parDocking = PlaceByDocking(state, cd, zone, placed, report);
 							if (cd && nZones > 0u && parDocking) {
 								uint32 seenA = 0u;
 								for (uint32 k = 0; k < (uint32)cd->array.Size(); ++k) {
@@ -60,20 +60,20 @@
 									const NkArchive &z = *cd->array[k].object;
 									const NkString name(NkGuiArchive::IdOf(z));
 									const NkRect r = placed[seenA++];
-									++rap.zones;
+									++report.zones;
 									const bool served = hooks && hooks->AnchoredZone(name.CStr(), r);
 									if (!served)
-										++rap.zonesWithoutPanel;
+										++report.zonesWithoutPanel;
 									// ⚠️ LA MARQUE D'UNE ZONE NON SERVIE PASSE PAR LE MEME
 									//    CODE QUE L'AUTRE CHEMIN. L'ecrire une seconde fois
 									//    ici aurait fait deux facons de signaler le meme
 									//    manque, et elles auraient fini par differer.
-									if (!served && !kMutedMasc)
+									if (!served && !kMutedMask)
 										MarkEmptyZone(ctx, r, name.CStr());
-									Note(ctx, rap, name, NkGuiArchive::TypeOf(z), r, depth + 1u, true, true);
+									Note(ctx, report, name, NkGuiArchive::TypeOf(z), r, depth + 1u, true, true);
 								}
-								Note(ctx, rap, id, t, zone, depth, true, horizontal, &ctx.layout.region);
-								++rap.mounted;
+								Note(ctx, report, id, t, zone, depth, true, horizontal, &ctx.layout.region);
+								++report.mounted;
 								return;
 							}
 							if (cd && nZones > 0u) {
@@ -115,7 +115,7 @@
 										width = zone.x + zone.w - x;
 									const NkRect r = {x, zone.y, width, zone.h};
 									x += width;
-									++rap.zones;
+									++report.zones;
 									// L'HOTE DIT s'il fournit un panneau de ce nom.
 									const bool served = hooks && hooks->AnchoredZone(name.CStr(), r);
 									if (!served) {
@@ -123,15 +123,15 @@
 										//    TROU QUI RESSEMBLE A UN FOND. Elle se signale, et elle
 										//    ECRIT SON NOM : c'est le nom que l'application doit
 										//    servir, et sans lui l'hote cherche a l'aveugle.
-										++rap.zonesWithoutPanel;
-										if (!kMutedMasc)
+										++report.zonesWithoutPanel;
+										if (!kMutedMask)
 											MarkEmptyZone(ctx, r, name.CStr());
 									}
-									Note(ctx, rap, name, NkGuiArchive::TypeOf(z), r, depth + 1u, true, true);
+									Note(ctx, report, name, NkGuiArchive::TypeOf(z), r, depth + 1u, true, true);
 								}
 							}
-							Note(ctx, rap, id, t, zone, depth, true, horizontal, &ctx.layout.region);
-							++rap.mounted;
+							Note(ctx, report, id, t, zone, depth, true, horizontal, &ctx.layout.region);
+							++report.mounted;
 							return;
 						}
 						// ── LA HIERARCHIE : liste, arbre, element ────────────
@@ -158,20 +158,20 @@
 								ctx.NextItemRect(relL.aW ? relL.w : -1.f, relL.aH ? relL.h : ctx.ItemHeight() * 5.f);
 							NkVector<NkString> written;
 							const uint32 nWritten = NkGStringList(w, "items", written);
-							const uint32 mountedBefore = rap.mounted;
+							const uint32 mountedBefore = report.mounted;
 							if (BeginListBox(ctx, lbl, zone)) {
 								for (uint32 k = 0; k < nWritten; ++k)
 									(void)SelectItem(ctx, written[k].CStr());
-								MountBody(ctx, w, state, rap, depth + 1u, false, false, hooks);
+								MountBody(ctx, w, state, report, depth + 1u, false, false, hooks);
 								EndListBox(ctx);
 							}
-							const bool filled = (nWritten > 0u) || (rap.mounted > mountedBefore);
+							const bool filled = (nWritten > 0u) || (report.mounted > mountedBefore);
 							const NkString key = NkGText(w, "bind", "");
 							if (!filled && key.Size() > 0u) {
 								// LIEE, ET JAMAIS REMPLIE. Sans ce marqueur, un arbre vide se
 								// fait prendre pour un arbre sans elements, et le document a
 								// l'air monte alors qu'il manque sa moitie.
-								++rap.unfilledLists;
+								++report.unfilledLists;
 								if (!kMutedFem) {
 									NkGuiDrawList &dl = ctx.DL();
 									const NkColor line = ctx.theme.textMuted;
@@ -197,8 +197,8 @@
 												   key.CStr(), line);
 								}
 							}
-							Note(ctx, rap, id, t, zone, depth, true, horizontal, &ctx.layout.region);
-							++rap.mounted;
+							Note(ctx, report, id, t, zone, depth, true, horizontal, &ctx.layout.region);
+							++report.mounted;
 							return;
 						}
 						case NkGuiRole::NK_GuiRole_Item: {
@@ -224,7 +224,7 @@
 							if (e)
 								e->b = open;
 							if (open) {
-								MountBody(ctx, w, state, rap, depth + 1u, false, false, hooks);
+								MountBody(ctx, w, state, report, depth + 1u, false, false, hooks);
 								TreePop(ctx);
 							}
 							break;
@@ -269,7 +269,7 @@
 								ratio = rmin;
 							if (ratio > rmax)
 								ratio = rmax;
-							const NkRect zone = pl.pose ? pl.rect : ctx.layout.region;
+							const NkRect zone = pl.placed ? pl.rect : ctx.layout.region;
 							const float32 thickness = 4.f;
 							NkRect visual{}, taken{};
 							SplitterRects(zone, vertical, ratio, thickness, 12.f, &visual, &taken);
@@ -289,9 +289,9 @@
 								b.y = visual.y + thickness;
 								b.h = (zone.y + zone.h) - b.y;
 							}
-							MountClampedBody(ctx, w, state, rap, depth + 1u, hooks, a, b);
-							Note(ctx, rap, id, t, zone, depth, true, horizontal, &ctx.layout.region);
-							++rap.mounted;
+							MountClampedBody(ctx, w, state, report, depth + 1u, hooks, a, b);
+							Note(ctx, report, id, t, zone, depth, true, horizontal, &ctx.layout.region);
+							++report.mounted;
 							return;
 						}
 						// ── L'EN-TETE REPLIABLE (l'inspecteur du modeleur) ───
@@ -350,10 +350,10 @@
 							if (e && !kAlways && !kFrozen)
 								e->b = open;
 							if (open)
-								MountBody(ctx, w, state, rap, depth + 1u, false, false, hooks);
-							Note(ctx, rap, id, t, BlockConsumed(ctx, cExp), depth, true, horizontal,
+								MountBody(ctx, w, state, report, depth + 1u, false, false, hooks);
+							Note(ctx, report, id, t, BlockConsumed(ctx, cExp), depth, true, horizontal,
 								 &ctx.layout.region);
-							++rap.mounted;
+							++report.mounted;
 							return;
 						}
 						// ── LA BANDE D'ONGLETS ───────────────────────────────
@@ -433,19 +433,19 @@
 									//    nombres pourraient vouloir dire n'importe quoi, et
 									//    choisir a la place du document rendrait une marge que
 									//    personne n'a ecrite.
-									++rap.unhonoredAttributes;
+									++report.unhonoredAttributes;
 									m[0] = m[1] = m[2] = m[3] = 0.f;
 								}
 							}
-							NkRect rP = pl.pose ? pl.rect : ctx.layout.region;
-							if (!pl.pose) {
+							NkRect rP = pl.placed ? pl.rect : ctx.layout.region;
+							if (!pl.placed) {
 								rP.w -= (ctx.layout.cursor.x - rP.x);
 								rP.h -= (ctx.layout.cursor.y - rP.y);
 								rP.x = ctx.layout.cursor.x;
 								rP.y = ctx.layout.cursor.y;
 							}
 							NkRect rSizeP;
-							if (!pl.pose && FlowSize(ctx, w, rSizeP))
+							if (!pl.placed && FlowSize(ctx, w, rSizeP))
 								rP = rSizeP;
 							NkRect inside{rP.x + m[0], rP.y + m[1], rP.w - m[0] - m[2], rP.h - m[1] - m[3]};
 							if (inside.w < 0.f)
@@ -464,11 +464,11 @@
 								ctx.layout.cursor = {inside.x, inside.y};
 								ctx.layout.lineStartX = inside.x;
 								ctx.layout.prevItem = {inside.x, inside.y, 0.f, 0.f};
-								MountBody(ctx, w, state, rap, depth + 1u, horizontal, false, hooks);
+								MountBody(ctx, w, state, report, depth + 1u, horizontal, false, hooks);
 								ctx.layout = savedP;
 							}
-							Note(ctx, rap, id, t, rP, depth, true, horizontal, &ctx.layout.region);
-							++rap.mounted;
+							Note(ctx, report, id, t, rP, depth, true, horizontal, &ctx.layout.region);
+							++report.mounted;
 							return;
 						}
 						case NkGuiRole::NK_GuiRole_Aspect: {
@@ -481,12 +481,12 @@
 								//    il donnerait une hauteur absurde ou une division par zero.
 								//    On le compte et on monte le contenu EN FLUX, sans imposer
 								//    de rectangle — le document garde ce qu'il a ecrit ailleurs.
-								++rap.unhonoredAttributes;
+								++report.unhonoredAttributes;
 								const NkVec2 cA0 = ctx.layout.cursor;
-								MountBody(ctx, w, state, rap, depth + 1u, horizontal, false, hooks);
-								Note(ctx, rap, id, t, BlockConsumed(ctx, cA0), depth, true, horizontal,
+								MountBody(ctx, w, state, report, depth + 1u, horizontal, false, hooks);
+								Note(ctx, report, id, t, BlockConsumed(ctx, cA0), depth, true, horizontal,
 									 &ctx.layout.region);
-								++rap.mounted;
+								++report.mounted;
 								return;
 							}
 							float32 width = ctx.layout.region.w - (ctx.layout.cursor.x - ctx.layout.region.x);
@@ -497,11 +497,11 @@
 							{
 								const NkGuiLayout savedA = ctx.layout;
 								ctx.BeginLayout(rA);
-								MountBody(ctx, w, state, rap, depth + 1u, horizontal, false, hooks);
+								MountBody(ctx, w, state, report, depth + 1u, horizontal, false, hooks);
 								ctx.layout = savedA;
 							}
-							Note(ctx, rap, id, t, rA, depth, true, horizontal, &ctx.layout.region);
-							++rap.mounted;
+							Note(ctx, report, id, t, rA, depth, true, horizontal, &ctx.layout.region);
+							++report.mounted;
 							return;
 						}
 						case NkGuiRole::NK_GuiRole_Overlay: {
@@ -515,11 +515,11 @@
 							//    courant, et le rectangle note est ce qu'il a consomme.
 							const NkVec2 cO = ctx.layout.cursor;
 							PushOverlay(ctx);
-							MountBody(ctx, w, state, rap, depth + 1u, horizontal, false, hooks);
+							MountBody(ctx, w, state, report, depth + 1u, horizontal, false, hooks);
 							PopOverlay(ctx);
-							++rap.overlays;
-							Note(ctx, rap, id, t, BlockConsumed(ctx, cO), depth, true, horizontal, &ctx.layout.region);
-							++rap.mounted;
+							++report.overlays;
+							Note(ctx, report, id, t, BlockConsumed(ctx, cO), depth, true, horizontal, &ctx.layout.region);
+							++report.mounted;
 							return;
 						}
 						case NkGuiRole::NK_GuiRole_Center: {
@@ -542,15 +542,15 @@
 							//    faux confort aurait ete de centrer sur une taille devinee :
 							//    le contenu se serait pose a un endroit que personne n'a
 							//    demande, et aucun chiffre ne l'aurait dit.
-							NkRect rC = pl.pose ? pl.rect : ctx.layout.region;
-							if (!pl.pose) {
+							NkRect rC = pl.placed ? pl.rect : ctx.layout.region;
+							if (!pl.placed) {
 								rC.w -= (ctx.layout.cursor.x - rC.x);
 								rC.h -= (ctx.layout.cursor.y - rC.y);
 								rC.x = ctx.layout.cursor.x;
 								rC.y = ctx.layout.cursor.y;
 							}
 							NkRect rSizeC;
-							if (!pl.pose && FlowSize(ctx, w, rSizeC))
+							if (!pl.placed && FlowSize(ctx, w, rSizeC))
 								rC = rSizeC;
 							// La taille DECLAREE du contenu : somme en hauteur, maximum en
 							// largeur (l'axe du flux interieur est vertical par defaut).
@@ -579,9 +579,9 @@
 								insideC.y = rC.y + (dy > 0.f ? dy : 0.f);
 								insideC.w = rC.w - (dx > 0.f ? dx : 0.f);
 								insideC.h = rC.h - (dy > 0.f ? dy : 0.f);
-								++rap.centerings;
+								++report.centerings;
 							} else if (withoutSize > 0u) {
-								rap.impossibleCenterings += withoutSize;
+								report.impossibleCenterings += withoutSize;
 							}
 							{
 								const NkGuiLayout savedC = ctx.layout;
@@ -593,11 +593,11 @@
 								ctx.layout.cursor = {insideC.x, insideC.y};
 								ctx.layout.lineStartX = insideC.x;
 								ctx.layout.prevItem = {insideC.x, insideC.y, 0.f, 0.f};
-								MountBody(ctx, w, state, rap, depth + 1u, false, false, hooks);
+								MountBody(ctx, w, state, report, depth + 1u, false, false, hooks);
 								ctx.layout = savedC;
 							}
-							Note(ctx, rap, id, t, rC, depth, true, horizontal, &ctx.layout.region);
-							++rap.mounted;
+							Note(ctx, report, id, t, rC, depth, true, horizontal, &ctx.layout.region);
+							++report.mounted;
 							return;
 						}
 						case NkGuiRole::NK_GuiRole_Flow: {
@@ -606,10 +606,10 @@
 							const float32 gapF = NkGA(w, "gap") ? NkGCount(w, "gap", -1.f) : -1.f;
 							const NkVec2 cF = ctx.layout.cursor;
 							BeginFlow(ctx, gapF);
-							MountBody(ctx, w, state, rap, depth + 1u, true, false, hooks);
+							MountBody(ctx, w, state, report, depth + 1u, true, false, hooks);
 							EndFlow(ctx);
-							Note(ctx, rap, id, t, BlockConsumed(ctx, cF), depth, true, horizontal, &ctx.layout.region);
-							++rap.mounted;
+							Note(ctx, report, id, t, BlockConsumed(ctx, cF), depth, true, horizontal, &ctx.layout.region);
+							++report.mounted;
 							return;
 						}
 						case NkGuiRole::NK_GuiRole_Grid: {
@@ -625,12 +625,12 @@
 							//    document rendu AUTREMENT que demande est plus couteux qu'un
 							//    document refuse.
 							if (NkGA(w, "sizes"))
-								++rap.unhonoredAttributes;
+								++report.unhonoredAttributes;
 							const NkVec2 cG = ctx.layout.cursor;
 							BeginGrid(ctx, columns < 1 ? 1 : columns, gapG);
-							MountBody(ctx, w, state, rap, depth + 1u, false, false, hooks);
+							MountBody(ctx, w, state, report, depth + 1u, false, false, hooks);
 							EndGrid(ctx);
-							Note(ctx, rap, id, t, BlockConsumed(ctx, cG), depth, true, horizontal, &ctx.layout.region);
-							++rap.mounted;
+							Note(ctx, report, id, t, BlockConsumed(ctx, cG), depth, true, horizontal, &ctx.layout.region);
+							++report.mounted;
 							return;
 						}

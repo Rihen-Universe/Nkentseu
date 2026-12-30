@@ -48,7 +48,7 @@ champ public que toute application remplit depuis ses événements.
 
 ## La sonde des bulles
 
-`NkGuiSondeBulles.h` compte les éléments qui réagissent au survol, et ceux qui n'ont **pas** d'infobulle. Elle vit dans
+`NkGuiBubbleProbe.h` compte les éléments qui réagissent au survol, et ceux qui n'ont **pas** d'infobulle. Elle vit dans
 le contexte, donc toutes les applications l'ont, quelle que soit leur boucle.
 
 ### Pourquoi dans le contexte

@@ -45,7 +45,7 @@ every application fills from its events.
 
 ## The tooltip probe
 
-`NkGuiSondeBulles.h` counts the elements that react to hovering, and those that have **no** tooltip. It lives in the
+`NkGuiBubbleProbe.h` counts the elements that react to hovering, and those that have **no** tooltip. It lives in the
 context, so every application has it, whatever its loop.
 
 ### Why in the context

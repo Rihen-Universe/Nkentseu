@@ -23,7 +23,7 @@ It is a bare function pointer, and there is **only one** for the whole document.
 3. a **method** neither: `this` must be passed in the `void *` and a static trampoline written, by hand, in each
    application. The interaction bench repeated that gesture six times.
 
-## What `NkGuiRappels.h` does
+## What `NkGuiCallbacks.h` does
 
 You wire a name to a callable:
 

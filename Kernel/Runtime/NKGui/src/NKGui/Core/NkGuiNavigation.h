@@ -49,7 +49,7 @@ namespace nkentseu {
 				/** @brief Rectangle du contrôle focalisé, relevé à l'image d'avant, en pixels de la vue. */
 				NkRect focusRect = {0.f, 0.f, 0.f, 0.f};
 				/** @brief Le pointeur virtuel est posé ; repasse à faux dès que la souris bouge. */
-				bool pilote = false;
+				bool driven = false;
 				/** @brief Activation en cours : 0 rien, 1 viser, 2 appuyer, 3 relâcher (une étape par image). */
 				int32 phase = 0;
 				/** @brief Annulation en cours : Échap posé une image, relâché la suivante. */

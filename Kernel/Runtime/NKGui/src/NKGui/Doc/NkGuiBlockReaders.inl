@@ -2,7 +2,7 @@
  * @file NkGuiBlockReaders.inl
  * @brief Le monteur, la lecture d'un bloc du document : corps, nombres, booléens, textes, libellés, listes de
  *        nombres et de chaînes.
- * @note Morceau de NkGuiMonteur.h (découpé le 30/12/2026), inclus à sa place dans l'espace de noms nkentseu::nkgui ;
+ * @note Morceau de NkGuiBuilder.h (découpé le 30/12/2026), inclus à sa place dans l'espace de noms nkentseu::nkgui ;
  *       il ne se compile pas seul et ne s'inclut nulle part ailleurs.
  * @ingroup NKGui
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -128,7 +128,7 @@
 		 *    d'un `grep` le jour ou on voudra recenser ce qui est traduit.
 		 *
 		 * ⚠️ ET LE REPLI RESTE LA CLE. `@t:` sur une cle absente affiche
-		 *    `design.enregistrer` : laid, visible, corrigeable. Voir `NkGuiLangues.h`.
+		 *    `design.enregistrer` : laid, visible, corrigeable. Voir `NkGuiLanguages.h`.
 		 * @param b Le bloc.
 		 * @param key Le nom de la propriété.
 		 * @param fallback Le texte rendu si la propriété manque.

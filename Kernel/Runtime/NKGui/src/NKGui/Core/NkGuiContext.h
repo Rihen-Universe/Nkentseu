@@ -299,7 +299,7 @@ namespace nkentseu {
 				NkColor hover{0, 0, 0, 0};	 ///< fond d'une entree survolee / sous-menu ouvert
 				NkColor text{0, 0, 0, 0};	 ///< libelle (le survol ne le change pas)
 				NkColor greyed{0, 0, 0, 0};	 ///< libelle d'une entree sans backend
-				NkColor discret{0, 0, 0, 0}; ///< raccourcis, chevrons, titre de colonne
+				NkColor muted{0, 0, 0, 0}; ///< raccourcis, chevrons, titre de colonne
 				NkColor tint{0, 0, 0, 0};	 ///< teinte des icones
 				NkColor line{0, 0, 0, 0};	 ///< separateurs
 				/// L'icone d'une entree, d'apres son libelle (0 = pas d'icone, la place
@@ -991,7 +991,7 @@ namespace nkentseu {
 				/// (Q8, 21/09) L'INFOBULLE RETENUE, peinte par `EndFrame` au SOMMET de
 				/// l'overlay : aucun panneau, menu ou tiroir peint apres elle ne la
 				/// recouvre plus.
-				bool tooltipPose = false;
+				bool tooltipRectSet = false;
 				NkRect tooltipRect = {0.f, 0.f, 0.f, 0.f};
 				float32 tooltipBase = 0.f, tooltipPadX = 0.f;
 				char tooltipText[256] = {0};

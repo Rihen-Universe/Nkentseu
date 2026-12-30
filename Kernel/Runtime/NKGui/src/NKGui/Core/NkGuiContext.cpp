@@ -7,7 +7,7 @@
 
 #include "NKGui/Core/NkGuiContext.h"
 #include "NKGui/Core/NkGuiFont.h"
-#include "NKGui/Core/NkGuiSondeBulles.h" // (03/12) la sonde des bulles : elements sans infobulle
+#include "NKGui/Core/NkGuiBubbleProbe.h" // (03/12) la sonde des bulles : elements sans infobulle
 #include "NKPlatform/NkEnv.h"			 // NK_GUI_INTROSPECT : activation sans recompiler
 #include <cstddef>						 // offsetof — table de description des jetons
 #include <cstdlib>						 // getenv : la mutation de banc de la garde des sentinelles
@@ -155,7 +155,7 @@ namespace nkentseu {
 			// (10/10) LE FOCUS DE PANNEAU : une modale dessinee a l'image d'avant (le kit
 			// compte `modalDepth`, l'hote declare `appModal`) -- lu AVANT leur remise a zero.
 			const bool modalPrev = modalDepth > 0 || appModal;
-			// (03/12) LA SONDE DES BULLES (NkGuiSondeBulles.h) : boutons relaches AVANT NewFrame
+			// (03/12) LA SONDE DES BULLES (NkGuiBubbleProbe.h) : boutons relaches AVANT NewFrame
 			// (jamais de clic), pas de temps fixe. Sans NK_SONDE_BULLES, un test de booleen.
 			NkGuiBubbleProbeFrameStart(*this, dt);
 			input.dt = dt;
@@ -277,18 +277,18 @@ namespace nkentseu {
 			if (popupsInForeground && popupPlanN > 0 && modalDepth == 0)
 				NkGuiPopupsLast(dlOverlay, popupPlanStart, popupPlanEnd, popupPlanN);
 			// (Q8) L'INFOBULLE, EN DERNIER : rien ne se peint plus apres elle.
-			if (tooltipPose && font && font->Valid()) {
-				tooltipPose = false;
+			if (tooltipRectSet && font && font->Valid()) {
+				tooltipRectSet = false;
 				dlOverlay.PushClipRect({0.f, 0.f, 1.0e9f, 1.0e9f}, false);
 				// (03/12) AU THEME DE L'APPLICATION : le fond etait un gris-noir FIXE {24, 26, 32, 245},
 				// et un theme clair y peignait son texte sombre (illisible). Le fond est la carte du
 				// theme, le texte son texte ; le raccourci (apres la tabulation) a droite, en pale.
 				// Contre-epreuve : NK_BULLE_MUTATION=fixe rend le fond d'avant.
-				static const bool kBackgroundFixe = []() {
+				static const bool kFixedBackground = []() {
 					const char *v = nkentseu::env::GetEnvVar("NK_BULLE_MUTATION");
 					return v && v[0] == 'f';
 				}();
-				NkColor background = kBackgroundFixe ? NkColor{24, 26, 32, 245} : theme.card;
+				NkColor background = kFixedBackground ? NkColor{24, 26, 32, 245} : theme.card;
 				background.a = 250;
 				dlOverlay.AddRectFilled(tooltipRect, background, theme.rounding);
 				dlOverlay.AddRect(tooltipRect, theme.border, 1.f, theme.rounding);

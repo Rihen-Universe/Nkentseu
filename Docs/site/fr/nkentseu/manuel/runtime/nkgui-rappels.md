@@ -24,7 +24,7 @@ C'est un pointeur de fonction nu, et il n'y en a **qu'un** pour tout le document
 3. une **méthode** non plus : il faut passer `this` dans le `void *` et écrire un trampoline statique, à la main, dans
    chaque application. Le banc d'interaction répétait ce geste six fois.
 
-## Ce que fait `NkGuiRappels.h`
+## Ce que fait `NkGuiCallbacks.h`
 
 Tu branches un nom sur un appelable :
 

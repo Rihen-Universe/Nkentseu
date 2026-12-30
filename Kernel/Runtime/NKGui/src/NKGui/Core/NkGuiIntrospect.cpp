@@ -115,10 +115,10 @@ namespace nkentseu {
 				return;
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Measure, NkGuiHashStr(key ? key : ""), key, {a, b, c, d},
 						NK_GUI_STATE_NONE);
-			NkGuiIntrospectCler(ctx, key);
+			NkGuiIntrospectKey(ctx, key);
 		}
 
-		void NkGuiIntrospectCler(NkGuiContext &ctx, const char *key) noexcept {
+		void NkGuiIntrospectKey(NkGuiContext &ctx, const char *key) noexcept {
 			if (!ctx.introspect.active || ctx.introspect.notes.Empty())
 				return;
 			NkGuiNote &n = ctx.introspect.notes[ctx.introspect.notes.Size() - 1];

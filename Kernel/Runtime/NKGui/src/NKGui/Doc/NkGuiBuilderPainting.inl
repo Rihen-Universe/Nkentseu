@@ -2,7 +2,7 @@
  * @file NkGuiBuilderPainting.inl
  * @brief Le monteur, la peinture et le relevé : image ou marque d'image manquante, lecture d'un couple de
  *        nombres, grille, exposition d'un widget au relevé, notes du compte rendu, copie de texte.
- * @note Morceau de NkGuiMonteur.h (découpé le 30/12/2026), inclus à sa place dans le corps de la classe NkGuiBuilder ;
+ * @note Morceau de NkGuiBuilder.h (découpé le 30/12/2026), inclus à sa place dans le corps de la classe NkGuiBuilder ;
  *       il ne se compile pas seul et ne s'inclut nulle part ailleurs.
  * @ingroup NKGui
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -25,14 +25,14 @@
 				///    aux yeux sur une photo -- donc qui passerait tous les bancs et
 				///    aucune relecture. L'image est CONTENUE et centree.
 				static void PaintImage(NkGuiContext &ctx, const NkString &name, const NkRect &r,
-									   NkGuiMountReport &rap) noexcept {
+									   NkGuiMountReport &report) noexcept {
 					if (r.w <= 0.f || r.h <= 0.f)
 						return;
 					uint32 tex = 0;
 					NkVec2 size{0.f, 0.f};
 					if (!NkGuiResolveImage(name.CStr(), tex, size) || size.x <= 0.f || size.y <= 0.f) {
-						++rap.unresolvedImages;
-						++rap.unhonoredAttributes;
+						++report.unresolvedImages;
+						++report.unhonoredAttributes;
 						NkGuiDrawList &dl = ctx.DL();
 						const NkColor line = ctx.theme.textMuted;
 						dl.AddRect(r, line, 1.f);
@@ -57,7 +57,7 @@
 					const float32 h = kStretched ? r.h : size.y * f;
 					const NkRect dst{r.x + (r.w - w) * 0.5f, r.y + (r.h - h) * 0.5f, w, h};
 					ctx.DL().AddImage(tex, dst, NkVec2(0.f, 0.f), NkVec2(1.f, 1.f), NkColor(255, 255, 255, 255));
-					++rap.paintedImages;
+					++report.paintedImages;
 				}
 
 				/// `pos = (120, 80)` est un JETON NU : deux nombres entre parentheses.
@@ -138,7 +138,7 @@
 				///    `NkGuiEventHasSources()` continue de le dire.
 				// (28/12/2026) ExposeWidget, et non Expose : X11/X.h definit la macro `Expose` (un numero d'evenement),
 				// qui cassait cette declaration sous Linux des que la fenetre etait incluse avant le monteur.
-				static void ExposeWidget(NkGuiContext &ctx, NkGuiMountReport &rap, const NkString &id,
+				static void ExposeWidget(NkGuiContext &ctx, NkGuiMountReport &report, const NkString &id,
 										 const NkRect &r) noexcept {
 					NkGuiListeners *tab = NkGuiListenersSet();
 					if (!tab || !tab->HasListeners() || id.Empty() || r.w <= 0.f || r.h <= 0.f)
@@ -177,7 +177,7 @@
 						//    des que la souris en sort vite.
 						e.type = NkGuiEvent::NK_GuiEvent_Pointer_Leave;
 						(void)tab->Serve(e);
-						++rap.exposedEvents;
+						++report.exposedEvents;
 						return;
 					}
 					if (!inside)
@@ -213,7 +213,7 @@
 						e.delta = NkVec2(in.wheelH, in.wheel);
 						(void)tab->Serve(e);
 					}
-					++rap.exposedEvents;
+					++report.exposedEvents;
 				}
 
 				/// Le releve d'un widget monte -- ET, depuis le 27/09, le seul endroit d'ou
@@ -231,7 +231,7 @@
 				///    changes d'un seul coup. Un parametre ajoute avec une valeur par
 				///    defaut aurait compile en laissant la plupart des sites muets -- la
 				///    forme exacte de « declarer n'est pas livrer ».
-				static void Note(NkGuiContext &ctx, NkGuiMountReport &rap, const NkString &id, NkStringView role,
+				static void Note(NkGuiContext &ctx, NkGuiMountReport &report, const NkString &id, NkStringView role,
 								 const NkRect &r, uint32 depth, bool container, bool axisHorizontal,
 								 const NkRect *region = nullptr) noexcept {
 					// ═══════════════════════════════════════════════════════
@@ -244,7 +244,7 @@
 					//  le releve ne montrait que sept rectangles anonymes.
 					//
 					//  Or la cle stable existe exactement pour ca --
-					//  `NkGuiIntrospectCler` : « le libelle CHANGE [...] la cle
+					//  `NkGuiIntrospectKey` : « le libelle CHANGE [...] la cle
 					//  stable de l'application ». Un document a DEJA un
 					//  identifiant par widget ; il n'arrivait simplement jamais
 					//  jusqu'au releve.
@@ -254,7 +254,7 @@
 					//     insere un separateur -- et le banc continue de passer,
 					//     en mesurant le voisin.
 					//  ⚠️ LES CONTENEURS SONT EXCLUS, ET LA MESURE L'A EXIGE.
-					//     `NkGuiIntrospectCler` nomme LA DERNIERE NOTE POSEE
+					//     `NkGuiIntrospectKey` nomme LA DERNIERE NOTE POSEE
 					//     (son contrat le dit). Un `HBox` ne pose aucune note
 					//     lui-meme et se `Noter` APRES ses enfants : sa cle
 					//     atterrissait donc sur le DERNIER bouton. Mesure :
@@ -262,8 +262,8 @@
 					//     boite, colle a `design.exporter`. Un widget portait le
 					//     nom de son parent, ce qui est pire que pas de nom.
 					if (!container && id.Size() > 0u)
-						NkGuiIntrospectCler(ctx, id.CStr());
-					ExposeWidget(ctx, rap, id, r);
+						NkGuiIntrospectKey(ctx, id.CStr());
+					ExposeWidget(ctx, report, id, r);
 					NkGuiMountItem it;
 					it.id = id;
 					it.role = NkString(role);
@@ -275,10 +275,10 @@
 					// bord qui touche exactement n'est pas un debordement.
 					if (region &&
 						(r.x + r.w > region->x + region->w + 0.5f || r.y + r.h > region->y + region->h + 0.5f)) {
-						++rap.overflows;
+						++report.overflows;
 						it.overflows = true;
 					}
-					rap.items.PushBack(it);
+					report.items.PushBack(it);
 				}
 
 				static void Copy(char *dst, int32 size, const NkString &s) noexcept {

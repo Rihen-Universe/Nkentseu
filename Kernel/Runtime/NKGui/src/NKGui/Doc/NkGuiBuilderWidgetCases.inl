@@ -2,7 +2,7 @@
  * @file NkGuiBuilderWidgetCases.inl
  * @brief Le monteur, les rôles feuilles : texte, boutons, case à cocher, curseur, champs, liste déroulante, pile,
  *        tableau, badge, tuile, progression, séparateur, espace, image, graphique.
- * @note Morceau de NkGuiMonteur.h (découpé le 30/12/2026), inclus à sa place dans le switch des rôles de NkGuiBuilder::MountBlock ;
+ * @note Morceau de NkGuiBuilder.h (découpé le 30/12/2026), inclus à sa place dans le switch des rôles de NkGuiBuilder::MountBlock ;
  *       il ne se compile pas seul et ne s'inclut nulle part ailleurs.
  * @ingroup NKGui
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -34,7 +34,7 @@
 							const NkColor saved = ctx.theme.button;
 							if (app.aBackground) {
 								ctx.theme.button = app.background;
-								++rap.paintedAppearances;
+								++report.paintedAppearances;
 							}
 							// L'encre du libelle vient de `DocumentInk`, pose plus haut.
 							(void)Button(ctx, s.CStr());
@@ -236,7 +236,7 @@
 							//    demander `Vertical` ou `Both` : on ne fait pas
 							//    semblant.
 							if (NkGA(w, "dir"))
-								++rap.unhonoredAttributes;
+								++report.unhonoredAttributes;
 							const NkString typeD = NkGText(w, "valueType", "Float");
 							if (NkGWordEqual(NkStringView(typeD.CStr()), "Int")) {
 								int32 vi = (int32)(e->f + (e->f < 0.f ? -0.5f : 0.5f));
@@ -291,7 +291,7 @@
 							}
 							// `mode` (RGB / HSV / Hex) n'a pas d'equivalent : compte.
 							if (NkGA(w, "mode"))
-								++rap.unhonoredAttributes;
+								++report.unhonoredAttributes;
 							break;
 						}
 						case NkGuiRole::NK_GuiRole_Switch: {
@@ -392,8 +392,8 @@
 							}
 							if (horiz)
 								EndHBox(ctx);
-							Note(ctx, rap, id, t, BlockConsumed(ctx, cRG), depth, true, horizontal, &ctx.layout.region);
-							++rap.mounted;
+							Note(ctx, report, id, t, BlockConsumed(ctx, cRG), depth, true, horizontal, &ctx.layout.region);
+							++report.mounted;
 							valueMounted = e->f;
 							aValueMounted = true;
 							return;
@@ -422,7 +422,7 @@
 								if (e && e->namedImage)
 									src = NkString(e->image);
 								if (!src.Empty())
-									PaintImage(ctx, src, ctx.layout.prevItem, rap);
+									PaintImage(ctx, src, ctx.layout.prevItem, report);
 							}
 							break;
 						}
@@ -440,7 +440,7 @@
 								const NkGuiRelSize relS = NkGuiReadRelativeSize(w, ctx.layout.region);
 								NkRect rS{};
 								bool aRectS = false;
-								if (pl.pose) {
+								if (pl.placed) {
 									rS = pl.rect;
 									aRectS = true;
 								} else if (relS.aW || relS.aH) {
@@ -455,10 +455,10 @@
 									//    branche, `BeginStack` restait refuse sur le cas
 									//    le plus naturel — un empilement de taille fixe.
 									aRectS = true;
-									++rap.containersFlowSize;
+									++report.containersFlowSize;
 								}
 								if (NkGA(w, "anchor") && !aRectS)
-									++rap.unhonoredAttributes;
+									++report.unhonoredAttributes;
 								if (aRectS) {
 									const NkGuiLayout savedS = ctx.layout;
 									ctx.BeginLayout(rS);
@@ -487,20 +487,20 @@
 											if (!csS->array[k].IsObject() || !csS->array[k].object)
 												continue;
 											ctx.layout.cursor = originS;
-											MountBlock(ctx, *csS->array[k].object, state, rap, depth + 1u, false, true,
+											MountBlock(ctx, *csS->array[k].object, state, report, depth + 1u, false, true,
 													   hooks);
 										}
 									}
 									ctx.layout = savedS;
-									Note(ctx, rap, id, t, rS, depth, true, horizontal, &ctx.layout.region);
+									Note(ctx, report, id, t, rS, depth, true, horizontal, &ctx.layout.region);
 								} else {
 									const NkVec2 c0S = ctx.layout.cursor;
-									MountBody(ctx, w, state, rap, depth + 1u, false, false, hooks);
-									Note(ctx, rap, id, t, BlockConsumed(ctx, c0S), depth, true, horizontal,
+									MountBody(ctx, w, state, report, depth + 1u, false, false, hooks);
+									Note(ctx, report, id, t, BlockConsumed(ctx, c0S), depth, true, horizontal,
 										 &ctx.layout.region);
 								}
 							}
-							++rap.mounted;
+							++report.mounted;
 							return;
 						}
 						case NkGuiRole::NK_GuiRole_Table: {
@@ -521,8 +521,8 @@
 							//    `Window`/`Panel` portaient jusqu'a ce matin.
 							{
 								float32 sT0 = 0.f, sT1 = 0.f;
-								if (!pl.pose && ReadVec2(w, "size", sT0, sT1) && (sT0 > 0.f || sT1 > 0.f))
-									++rap.unhonoredSizes;
+								if (!pl.placed && ReadVec2(w, "size", sT0, sT1) && (sT0 > 0.f || sT1 > 0.f))
+									++report.unhonoredSizes;
 							}
 							NkVector<NkString> cols;
 							NkGStringList(w, "columns", cols);
@@ -533,13 +533,13 @@
 									(void)TableNextColumn(ctx);
 									Text(ctx, cols[k].CStr());
 								}
-								MountBody(ctx, w, state, rap, depth + 1u, false, false, hooks);
+								MountBody(ctx, w, state, report, depth + 1u, false, false, hooks);
 								EndTable(ctx);
 							}
 							if (NkGA(w, "flags"))
-								++rap.unappliedFlags;
-							Note(ctx, rap, id, t, BlockConsumed(ctx, cT), depth, true, horizontal, &ctx.layout.region);
-							++rap.mounted;
+								++report.unappliedFlags;
+							Note(ctx, report, id, t, BlockConsumed(ctx, cT), depth, true, horizontal, &ctx.layout.region);
+							++report.mounted;
 							return;
 						}
 						// ═════════════════════════════════════════════════════
@@ -612,7 +612,7 @@
 								NkString withAt("@");
 								withAt.Append(tone.CStr());
 								if (!NkGuiColor(NkStringView(withAt.CStr()), backgroundB))
-									++rap.unhonoredAttributes;
+									++report.unhonoredAttributes;
 							}
 							const float32 hB = ctx.ItemHeight();
 							const float32 lB = ctx.font && ctx.font->Valid()
@@ -661,7 +661,7 @@
 								if (e && e->namedImage)
 									srcT = NkString(e->image);
 								if (!srcT.Empty())
-									PaintImage(ctx, srcT, rT, rap);
+									PaintImage(ctx, srcT, rT, report);
 							}
 							ctx.DL().AddRect(rT, ctx.theme.border, 1.f, ctx.theme.rounding);
 							if (ctx.font && ctx.font->Valid()) {
@@ -730,7 +730,7 @@
 								const NkString sSB = NkGLabel(w, id);
 								const uint32 nItems = NkGListCount(w, "items");
 								if (nItems > 0u)
-									++rap.unhonoredAttributes;
+									++report.unhonoredAttributes;
 								const float32 hSB = ctx.ItemHeight();
 								const NkRect rSB = ctx.NextItemRect(-1.f, hSB);
 								const float32 widthArrow = hSB;
@@ -843,13 +843,13 @@
 										if (NkGuiColor(NkStringView(kToken[k]), ca))
 											ctx.DL().AddRectFilled({rV.x, rV.y, 2.f, rV.h}, ca, 0.f);
 										else
-											++rap.unhonoredAttributes;
+											++report.unhonoredAttributes;
 									}
 								}
 								EndHBox(ctx);
-								Note(ctx, rap, id, t, BlockConsumed(ctx, cV), depth, true, horizontal,
+								Note(ctx, report, id, t, BlockConsumed(ctx, cV), depth, true, horizontal,
 									 &ctx.layout.region);
-								++rap.mounted;
+								++report.mounted;
 								return;
 							}
 						}
@@ -864,7 +864,7 @@
 							//    est donc compte.
 							{
 								if (NkGA(w, "families"))
-									++rap.unhonoredAttributes;
+									++report.unhonoredAttributes;
 								const NkString nameJ =
 									e && e->text[0] ? NkString(e->text) : NkGText(w, "value", "@accent");
 								NkColor cJ{0, 0, 0, 0};
@@ -884,7 +884,7 @@
 								//    reste lisible — son nom s'affiche en grise — mais
 								//    le document ne doit pas croire qu'il a ete honore.
 								if (!resolved)
-									++rap.unhonoredAttributes;
+									++report.unhonoredAttributes;
 							}
 							break;
 						}
@@ -920,7 +920,7 @@
 							//    deux passes. On rend zero -- le voisin reste DEDANS -- et on COMPTE
 							//    la demande non tenue, plutot que de la taire ou de l'inventer.
 							if (horizontal && !NkGA(w, "size")) {
-								++rap.flexibleSpaces;
+								++report.flexibleSpaces;
 								break;
 							}
 							Spacer(ctx, horizontal ? s : 0.f, horizontal ? 0.f : s);

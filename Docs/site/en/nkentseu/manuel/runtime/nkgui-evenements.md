@@ -59,7 +59,7 @@ Rodolf, on September 27th, about the infinite canvas: "this panel must receive t
 if it receives them the C++ code must listen to them". Then: "each panel widget and others exposes its events when it
 receives them […] since we could have several viewports in an application".
 
-`NkGuiEcouteurs.h` is that table: a widget that receives an event exposes it to the C++, **routed by identifier**. No
+`NkGuiListeners.h` is that table: a widget that receives an event exposes it to the C++, **routed by identifier**. No
 "picking" hook (where did I click?): the application already knows its geometry, it only needs the events. Three
 viewports in a window are three identifiers, with nothing special to plan.
 

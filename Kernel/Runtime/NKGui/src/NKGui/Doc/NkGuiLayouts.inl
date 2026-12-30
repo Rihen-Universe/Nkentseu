@@ -1,5 +1,5 @@
 /**
- * @file NkGuiDispositions.inl
+ * @file NkGuiLayouts.inl
  * @brief La lecture de la section `layout`.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-coquille.md
  * @ingroup NKGui
@@ -39,9 +39,9 @@ namespace nkentseu {
 			///    document se lit toujours avec le point, partout sur Terre.
 			inline bool NkGDCount(const char *p, uint32 &k, float32 &out) noexcept {
 				const uint32 start = k;
-				bool negatif = false;
+				bool negative = false;
 				if (p[k] == '-') {
-					negatif = true;
+					negative = true;
 					++k;
 				}
 				float32 v = 0.f;
@@ -53,10 +53,10 @@ namespace nkentseu {
 				}
 				if (p[k] == '.') {
 					++k;
-					float32 ech = 0.1f;
+					float32 scale = 0.1f;
 					while (p[k] >= '0' && p[k] <= '9') {
-						v += (float32)(p[k] - '0') * ech;
-						ech *= 0.1f;
+						v += (float32)(p[k] - '0') * scale;
+						scale *= 0.1f;
 						aDigit = true;
 						++k;
 					}
@@ -65,7 +65,7 @@ namespace nkentseu {
 					k = start;
 					return false;
 				}
-				out = negatif ? -v : v;
+				out = negative ? -v : v;
 				return true;
 			}
 
@@ -203,7 +203,7 @@ namespace nkentseu {
 		}
 
 		inline bool NkGuiReadLayouts(const NkArchive &doc, NkVector<NkGuiLayoutRule> &out,
-									 NkGuiLayoutsReport &rap) noexcept {
+									 NkGuiLayoutsReport &report) noexcept {
 			const NkArchiveNode *root = detail::NkGDBody(doc);
 			if (!root)
 				return false;
@@ -252,11 +252,11 @@ namespace nkentseu {
 						if (NkGuiTargetFromName(lex.CStr(), (uint32)lex.Size(), c)) {
 							d.target = c;
 						} else {
-							++rap.unknownSides;
+							++report.unknownSides;
 							NkString r(d.name);
 							r += " : `platform` inconnu — ";
 							r += lex;
-							rap.rejected.PushBack(r);
+							report.rejected.PushBack(r);
 						}
 					}
 				}
@@ -287,11 +287,11 @@ namespace nkentseu {
 									// fait pas disparaître la disposition en silence. Il
 									// rejoint les refus NOMMÉS du rapport, qui existent
 									// exactement pour ça.
-									++rap.unknownSides;
+									++report.unknownSides;
 									NkString r(d.name);
 									r += " : `platform` inconnu — ";
 									r += val;
-									rap.rejected.PushBack(r);
+									report.rejected.PushBack(r);
 								}
 								continue;
 							}
@@ -302,11 +302,11 @@ namespace nkentseu {
 							//    côté est mal orthographié placerait le panneau
 							//    ailleurs que demandé — et personne ne saurait
 							//    pourquoi. Elle se compte et se nomme.
-							++rap.unknownSides;
+							++report.unknownSides;
 							NkString r(d.name);
 							r += " : ligne `dock` illisible ou côté inconnu — ";
 							r += NkString(n.Lexeme());
-							rap.rejected.PushBack(r);
+							report.rejected.PushBack(r);
 							continue;
 						}
 						// ⚠️ UNE FRACTION HORS DE [0,1] N'EST PAS RAMENÉE DANS LES
@@ -314,12 +314,12 @@ namespace nkentseu {
 						//    disposition que personne n'a dessinée ; le document
 						//    doit être repris.
 						if (a.aFraction && (a.fraction <= 0.f || a.fraction >= 1.f)) {
-							++rap.fractionsOutOfBounds;
+							++report.fractionsOutOfBounds;
 							NkString r(d.name);
 							r += " / ";
 							r += a.panel;
 							r += " : fraction hors de ]0,1[";
-							rap.rejected.PushBack(r);
+							report.rejected.PushBack(r);
 							continue;
 						}
 						if (a.side == NkGuiSide::NK_GuiSide_Center) {
@@ -332,20 +332,20 @@ namespace nkentseu {
 							}
 						}
 						d.dockings.PushBack(a);
-						++rap.dockings;
+						++report.dockings;
 					}
 				}
 				if (centers > 1u) {
 					// ⚠️ DEUX CENTRES SONT UNE FAUTE DE CONCEPTION, pas d'écriture :
 					//    la zone restante est UNE. On garde la disposition — elle
 					//    reste utilisable — et on le dit.
-					rap.multipleCenters += centers - 1u;
+					report.multipleCenters += centers - 1u;
 					NkString r(d.name);
 					r += " : plusieurs panneaux au centre — la zone restante est UNE";
-					rap.rejected.PushBack(r);
+					report.rejected.PushBack(r);
 				}
 				out.PushBack(d);
-				++rap.layouts;
+				++report.layouts;
 			}
 			return found;
 		}

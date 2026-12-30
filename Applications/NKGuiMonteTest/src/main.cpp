@@ -23,9 +23,9 @@
 #include "NKGui/Core/NkGuiContext.h"
 #include "NKGui/Core/NkGuiDrawListRaster.h"
 #include "NKGui/Core/NkGuiFont.h"
-#include "NKGui/Doc/NkGuiComposants.h"
-#include "NKGui/Doc/NkGuiDispositions.h"
-#include "NKGui/Doc/NkGuiMonteur.h"
+#include "NKGui/Doc/NkGuiComponents.h"
+#include "NKGui/Doc/NkGuiLayouts.h"
+#include "NKGui/Doc/NkGuiBuilder.h"
 #include "NKGui/Widgets/NkGuiWidgets.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKImage/Codecs/PNG/NkPNGCodec.h"
@@ -2396,7 +2396,7 @@ int main(int argc, char **argv) {
 	// =========================================================================
 	//  🔴 `tooltip` EST UNIVERSEL DEPUIS TOUJOURS ET PERSONNE NE LE LISAIT.
 	//     Mesure du 27/09 : ZERO occurrence de « tooltip » dans tout
-	//     `NkGuiMonteur.h`. Les specifications d'interface en ecrivent des
+	//     `NkGuiBuilder.h`. Les specifications d'interface en ecrivent des
 	//     CENTAINES ; toutes tombaient en silence, alors que `SetTooltip` existe
 	//     dans NKGui depuis toujours. Meme famille que la couleur illisible :
 	//     *le document declare, personne ne lit, et rien ne le dit.*

@@ -1,42 +1,42 @@
 /**
- * @file NkGuiLangues.cpp
+ * @file NkGuiLanguages.cpp
  * @brief Le mecanisme multilingue : recherche par cle, a chaud, sans fichier.
  * @details Origine : `NKCode/Shell/NkI18n.h`. Repris le 27/09, moins la lecture de
  *          fichiers -- que NKGui ne peut pas faire (pas de NKFileSystem). Voir l'en-tete
- *          de `NkGuiLangues.h`.
+ *          de `NkGuiLanguages.h`.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NKGui/Doc/NkGuiLangues.h"
+#include "NKGui/Doc/NkGuiLanguages.h"
 
 namespace nkentseu {
 	namespace nkgui {
 
 		namespace {
 
-			struct Table {
+			struct NkTable {
 					const NkGuiTranslation *t = nullptr;
 					int32 n = 0;
 			};
 
-			struct Surcharge {
+			struct NkOverrideEntry {
 					NkString key;
 					int32 lang = 0;
 					NkString text;
 			};
 
-			struct State {
+			struct NkState {
 					static const int32 kTablesMax = 8;
-					Table tables[kTablesMax];
+					NkTable tables[kTablesMax];
 					int32 nbTables = 0;
-					NkVector<Surcharge> surcharges;
+					NkVector<NkOverrideEntry> overrides;
 					int32 language = 0;
-					NkGuiLanguagesReport rap;
+					NkGuiLanguagesReport report;
 			};
 
-			State &E() noexcept {
-				static State e;
+			NkState &E() noexcept {
+				static NkState e;
 				return e;
 			}
 
@@ -85,58 +85,58 @@ namespace nkentseu {
 		}
 
 		bool NkGuiSetLanguageTable(const NkGuiTranslation *table, int32 nb) noexcept {
-			State &e = E();
-			if (!table || nb <= 0 || e.nbTables >= State::kTablesMax)
+			NkState &e = E();
+			if (!table || nb <= 0 || e.nbTables >= NkState::kTablesMax)
 				return false;
 			e.tables[e.nbTables].t = table;
 			e.tables[e.nbTables].n = nb;
 			++e.nbTables;
-			e.rap.tables = e.nbTables;
-			e.rap.entries += nb;
+			e.report.tables = e.nbTables;
+			e.report.entries += nb;
 			return true;
 		}
 
 		void NkGuiForgetLanguageTables() noexcept {
-			State &e = E();
-			for (int32 i = 0; i < State::kTablesMax; ++i)
-				e.tables[i] = Table();
+			NkState &e = E();
+			for (int32 i = 0; i < NkState::kTablesMax; ++i)
+				e.tables[i] = NkTable();
 			e.nbTables = 0;
-			e.rap.tables = 0;
-			e.rap.entries = 0;
+			e.report.tables = 0;
+			e.report.entries = 0;
 		}
 
 		bool NkGuiOverride(const char *key, int32 lang, const char *text) noexcept {
 			if (!key || !*key || !text || lang < 0 || lang >= kNkGuiLanguages)
 				return false;
-			State &e = E();
-			for (uint32 i = 0; i < (uint32)e.surcharges.Size(); ++i) {
-				if (e.surcharges[i].lang == lang && Eq(e.surcharges[i].key.CStr(), key)) {
+			NkState &e = E();
+			for (uint32 i = 0; i < (uint32)e.overrides.Size(); ++i) {
+				if (e.overrides[i].lang == lang && Eq(e.overrides[i].key.CStr(), key)) {
 					// REMPLACE : deux fichiers peuvent porter la meme cle, et le
 					// dernier lu doit gagner -- c'est ce qui permet a un reglage
 					// personnel (`~/.nkcode/lang/`) de battre celui du depot.
-					e.surcharges[i].text = NkString(text);
+					e.overrides[i].text = NkString(text);
 					return true;
 				}
 			}
 
-			Surcharge s;
+			NkOverrideEntry s;
 			s.key = NkString(key);
 			s.lang = lang;
 			s.text = NkString(text);
-			e.surcharges.PushBack(s);
-			e.rap.surcharges = (int32)e.surcharges.Size();
+			e.overrides.PushBack(s);
+			e.report.overrides = (int32)e.overrides.Size();
 			return true;
 		}
 
 		void NkGuiForgetOverrides() noexcept {
-			State &e = E();
-			e.surcharges.Clear();
-			e.rap.surcharges = 0;
+			NkState &e = E();
+			e.overrides.Clear();
+			e.report.overrides = 0;
 		}
 
 		const char *NkGuiLanguageText(const char *key) noexcept {
-			State &e = E();
-			++e.rap.requests;
+			NkState &e = E();
+			++e.report.requests;
 			if (!key || !*key)
 				return "";
 			const int32 L = e.language;
@@ -144,22 +144,22 @@ namespace nkentseu {
 			// 1. LA SURCHARGE, d'abord : c'est ce qui permet de corriger un libelle
 			//    sans recompiler, et donc a quelqu'un qui n'est pas developpeur de
 			//    corriger sa propre langue.
-			for (uint32 i = 0; i < (uint32)e.surcharges.Size(); ++i) {
-				if (e.surcharges[i].lang == L && Eq(e.surcharges[i].key.CStr(), key)) {
-					++e.rap.servedByOverride;
-					return e.surcharges[i].text.CStr();
+			for (uint32 i = 0; i < (uint32)e.overrides.Size(); ++i) {
+				if (e.overrides[i].lang == L && Eq(e.overrides[i].key.CStr(), key)) {
+					++e.report.servedByOverride;
+					return e.overrides[i].text.CStr();
 				}
 			}
 
 			// 2. LES TABLES POSEES, dans l'ordre de pose.
 			for (int32 t = 0; t < e.nbTables; ++t) {
-				const Table &tb = e.tables[t];
+				const NkTable &tb = e.tables[t];
 				for (int32 i = 0; i < tb.n; ++i) {
 					if (!Eq(tb.t[i].key, key))
 						continue;
 					const char *s = tb.t[i].s[L];
 					if (s && *s) {
-						++e.rap.servedByTable;
+						++e.report.servedByTable;
 						return s;
 					}
 
@@ -169,7 +169,7 @@ namespace nkentseu {
 					//    pendant qu'on traduit.
 					const char *en = tb.t[i].s[1];
 					if (en && *en) {
-						++e.rap.englishFallback;
+						++e.report.englishFallback;
 						return en;
 					}
 					break;
@@ -178,8 +178,8 @@ namespace nkentseu {
 
 			// 4. LA CLE. Voir l'en-tete : laid, visible, corrigeable -- tout ce
 			//    qu'une chaine vide n'est pas.
-			++e.rap.keyFallback;
-			e.rap.lastWithoutTranslation = NkString(key);
+			++e.report.keyFallback;
+			e.report.lastWithoutTranslation = NkString(key);
 			return key;
 		}
 
@@ -239,17 +239,17 @@ namespace nkentseu {
 		}
 
 		const NkGuiLanguagesReport &NkGuiLanguagesSnapshot() noexcept {
-			return E().rap;
+			return E().report;
 		}
 
 		void NkGuiLanguagesResetToZero() noexcept {
-			State &e = E();
-			e.rap.requests = 0;
-			e.rap.servedByOverride = 0;
-			e.rap.servedByTable = 0;
-			e.rap.englishFallback = 0;
-			e.rap.keyFallback = 0;
-			e.rap.lastWithoutTranslation = NkString();
+			NkState &e = E();
+			e.report.requests = 0;
+			e.report.servedByOverride = 0;
+			e.report.servedByTable = 0;
+			e.report.englishFallback = 0;
+			e.report.keyFallback = 0;
+			e.report.lastWithoutTranslation = NkString();
 		}
 
 	} // namespace nkgui

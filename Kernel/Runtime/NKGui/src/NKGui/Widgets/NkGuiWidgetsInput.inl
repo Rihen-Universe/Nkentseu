@@ -996,8 +996,8 @@
 
 					if (tl >= 0 && tl < nL) {
 						const int32 tls = vStartOf(tl);
-						const int32 tle = vEndOf(tl, tls);
-						caret = tls + CaretFromX(face, buf + tls, tle - tls, cx);
+						const int32 textLineEnd = vEndOf(tl, tls);
+						caret = tls + CaretFromX(face, buf + tls, textLineEnd - tls, cx);
 					}
 				}
 

@@ -35,7 +35,7 @@ finissent par ne plus être d'accord sur ce qu'il dit.
 
 ## Les langues
 
-`NkGuiLangues.h` est le mécanisme multilingue de la famille : une clé donne un texte, dans la langue courante, à chaud.
+`NkGuiLanguages.h` est le mécanisme multilingue de la famille : une clé donne un texte, dans la langue courante, à chaud.
 Il vient de NKCode et a été descendu dans NKGui le 27/09, sur décision de Rodolf : « vu que NKUIDesign doit aussi
 utiliser le multilingue, il sera le premier à recevoir le fait de décentrer donc ce système dans NKGui ».
 

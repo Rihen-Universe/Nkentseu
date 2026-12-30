@@ -17,7 +17,7 @@ Decision of September 27th, 2026 (document 2, § 6.2): the graph is **compiled**
 by **the same** evaluator, with the same guarantees. A graph runs in the application exactly like the equivalent
 script: no separate graph interpreter, so no possible divergence.
 
-That is the reason for `NkGuiGraphe.h`. A second interpreter would have had its own operator priorities, its own idea
+That is the reason for `NkGuiGraph.h`. A second interpreter would have had its own operator priorities, its own idea
 of "empty", its own way of comparing two tokens, and the day both diverge, nobody knows which one is right. Here, the
 graph produces **script text** that the existing [evaluator](@/manuel/runtime/nkgui-interaction) runs: a single engine,
 so a single truth.

@@ -210,7 +210,7 @@ namespace nkentseu {
 												   float32 d) noexcept;
 
 		/**
-		 * @fn NkGuiIntrospectCler
+		 * @fn NkGuiIntrospectKey
 		 * @brief Donne une CLE STABLE a la DERNIERE note enregistree.
 		 * ⚠️ A APPELER JUSTE APRES LE WIDGET, et le contrat est exactement
 		 *    celui que `ctx.lastItemRect` impose deja : c'est la derniere note
@@ -223,7 +223,7 @@ namespace nkentseu {
 		 * @param ctx Le contexte NKGui.
 		 * @param key La clé stable, copiée et tronquée à NkGuiNote::KeyMax - 1 octets.
 		 */
-		NKENTSEU_NKGUI_API void NkGuiIntrospectCler(NkGuiContext &ctx, const char *key) noexcept;
+		NKENTSEU_NKGUI_API void NkGuiIntrospectKey(NkGuiContext &ctx, const char *key) noexcept;
 
 		/**
 		 * @fn NkGuiIntrospectFindKey

@@ -2,7 +2,7 @@
  * @file NkGuiBuilderMenuCases.inl
  * @brief Le monteur, les rôles de menu et les zones dessinées : barre de menus, menu, menu contextuel, élément
  *        de menu, champ de courbe, toile et zone de l'hôte.
- * @note Morceau de NkGuiMonteur.h (découpé le 30/12/2026), inclus à sa place dans le switch des rôles de NkGuiBuilder::MountBlock ;
+ * @note Morceau de NkGuiBuilder.h (découpé le 30/12/2026), inclus à sa place dans le switch des rôles de NkGuiBuilder::MountBlock ;
  *       il ne se compile pas seul et ne s'inclut nulle part ailleurs.
  * @ingroup NKGui
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -22,8 +22,8 @@
 							// degeneree donnerait des titres invisibles, et le compteur
 							// `menuBars` reste alors a zero pour le dire.
 							const NkGuiRelSize relB = NkGuiReadRelativeSize(w, ctx.layout.region);
-							NkRect band = pl.pose ? pl.rect : ctx.layout.region;
-							if (!pl.pose) {
+							NkRect band = pl.placed ? pl.rect : ctx.layout.region;
+							if (!pl.placed) {
 								band.h = relB.aH ? relB.h : ctx.ItemHeight();
 								if (relB.aW)
 									band.w = relB.w;
@@ -70,30 +70,30 @@
 													   reserved > 0.f ? (band.x + band.w - reserved) : ctx.menuBarLimit,
 													   maxM >= 0.f ? (int32)maxM : -1);
 							}
-							++rap.menuBars;
+							++report.menuBars;
 							// Les titres se posent horizontalement, et c'est `menuBarX`
 							// qui les avance -- pas le curseur de mise en page.
-							MountBody(ctx, w, state, rap, depth + 1u, true, false, hooks);
+							MountBody(ctx, w, state, report, depth + 1u, true, false, hooks);
 							EndMenuBar(ctx);
-							Note(ctx, rap, id, t, band, depth, true, horizontal, &ctx.layout.region);
-							++rap.mounted;
+							Note(ctx, report, id, t, band, depth, true, horizontal, &ctx.layout.region);
+							++report.mounted;
 							return;
 						}
 						case NkGuiRole::NK_GuiRole_Menu: {
 							const NkString lbl = NkGLabel(w, id);
-							++rap.menus;
+							++report.menus;
 							// ⚠️ LE CONTENU D'UN MENU FERME NE SE MONTE PAS, et ce n'est pas
 							//    une perte : NKGui ne dessine ses entrees que dans le popup
 							//    ouvert. Mais un document dont aucun menu n'est deroule
 							//    serait alors indiscernable d'un document dont les menus
 							//    sont VIDES -- d'ou `openMenus`, qui separe les deux.
 							if (BeginMenu(ctx, lbl.CStr())) {
-								++rap.openMenus;
-								MountBody(ctx, w, state, rap, depth + 1u, false, false, hooks);
+								++report.openMenus;
+								MountBody(ctx, w, state, report, depth + 1u, false, false, hooks);
 								EndMenu(ctx);
 							}
-							Note(ctx, rap, id, t, ctx.layout.prevItem, depth, true, horizontal, &ctx.layout.region);
-							++rap.mounted;
+							Note(ctx, report, id, t, ctx.layout.prevItem, depth, true, horizontal, &ctx.layout.region);
+							++report.mounted;
 							return;
 						}
 						// ── P7 : LA COURBE EDITABLE ──────────────────────────
@@ -105,7 +105,7 @@
 							const NkString xLab = NkGText(w, "xLabel", "");
 							const NkString yLab = NkGText(w, "yLabel", "");
 							const NkRect frame = ctx.NextItemRect(-1.f, top);
-							++rap.curves;
+							++report.curves;
 							NkGuiDrawList &dlC = ctx.DL();
 							// Le cadre et la grille d'abord : ils existent meme sans courbe,
 							// et c'est ce qui rend une courbe ABSENTE reperable.
@@ -130,10 +130,10 @@
 								//    pas. Une droite de repli aurait ete indiscernable d'une
 								//    vraie courbe plate — c'est-a-dire un reglage faux qui a
 								//    l'air juste.
-								++rap.curvesWithoutHost;
+								++report.curvesWithoutHost;
 								MarkEmptyZone(ctx, frame, link.Size() > 0 ? link.CStr() : id.CStr());
-								Note(ctx, rap, id, t, frame, depth, false, horizontal, &ctx.layout.region);
-								++rap.mounted;
+								Note(ctx, report, id, t, frame, depth, false, horizontal, &ctx.layout.region);
+								++report.mounted;
 								return;
 							}
 							// ── LES POINTS EN PIXELS ────────────────────────────
@@ -142,7 +142,7 @@
 							const float32 range = (vmax - vmin);
 							const bool rangeNull = (range <= 0.f && range >= 0.f);
 							if (rangeNull)
-								++rap.unhonoredAttributes;
+								++report.unhonoredAttributes;
 							NkVec2 screen[NkGuiMountHooks::kCurvePointsMax];
 							const float32 margin = 4.f;
 							const float32 x0 = frame.x + margin, width = frame.w - 2.f * margin;
@@ -204,7 +204,7 @@
 													(held || hoverP) ? ctx.theme.onAccent : ctx.theme.accent);
 							}
 							if (moves) {
-								++rap.movedCurvePoints;
+								++report.movedCurvePoints;
 								hooks->ModifiedCurve(link.Size() > 0 ? link.CStr() : id.CStr(), pts, nPts);
 							}
 							// Les etiquettes, en dernier : elles se lisent PAR-DESSUS.
@@ -218,8 +218,8 @@
 												{frame.x + 6.f, frame.y + 4.f + ctx.font->Ascent()}, yLab.CStr(),
 												ctx.theme.textMuted);
 							}
-							Note(ctx, rap, id, t, frame, depth, false, horizontal, &ctx.layout.region);
-							++rap.mounted;
+							Note(ctx, report, id, t, frame, depth, false, horizontal, &ctx.layout.region);
+							++report.mounted;
 							return;
 						}
 						// ── LE MENU CONTEXTUEL (refus leve le 27/09) ────────
@@ -232,8 +232,8 @@
 							if (opens)
 								ctx.OpenPopupAt(ctx.GetId(id.CStr()), pos);
 							if (BeginPopupMenu(ctx, id.CStr())) {
-								++rap.openContextMenus;
-								MountBody(ctx, w, state, rap, depth + 1u, false, false, hooks);
+								++report.openContextMenus;
+								MountBody(ctx, w, state, report, depth + 1u, false, false, hooks);
 								EndPopupMenu(ctx);
 							} else if (!opens) {
 								// ⚠️ LE CHIFFRE QUI EMPECHE UN ROLE INVISIBLE DE SE FAIRE
@@ -242,15 +242,15 @@
 								//    se compterait parmi les montes, et personne n'irait
 								//    chercher pourquoi rien n'apparait ». Ici, il se
 								//    compte A PART.
-								++rap.contextMenusWithoutHost;
+								++report.contextMenusWithoutHost;
 							}
 							// ⚠️ ET ON NE NOTE PAS `prevItem`. Un menu contextuel ne prend
 							//    aucune place dans le flux — le lire donnerait le rectangle
 							//    du widget d'AVANT, c'est-a-dire un releve faux qui a l'air
 							//    juste. Meme piege que `lastItemRect` en 09/14.
-							Note(ctx, rap, id, t, NkRect{pos.x, pos.y, 0.f, 0.f}, depth, true, horizontal,
+							Note(ctx, report, id, t, NkRect{pos.x, pos.y, 0.f, 0.f}, depth, true, horizontal,
 								 &ctx.layout.region);
-							++rap.mounted;
+							++report.mounted;
 							return;
 						}
 						case NkGuiRole::NK_GuiRole_Menu_Item: {
@@ -261,7 +261,7 @@
 							//    bouton -- *un chiffre juste sous un nom faux*, applique a
 							//    l'interface. On ne l'approxime donc pas.
 							if (ctx.curPopupLevel < 0) {
-								++rap.menuElementsOutsideMenu;
+								++report.menuElementsOutsideMenu;
 								aDrawn = false;
 								break;
 							}
@@ -276,7 +276,7 @@
 							// cote hote (l'identifiant nomme l'action).
 							(void)MenuItem(ctx, lbl.CStr(), shortcut.Size() > 0u ? shortcut.CStr() : nullptr, active,
 										   checked);
-							++rap.elementsMenu;
+							++report.elementsMenu;
 							break;
 						}
 						case NkGuiRole::NK_GuiRole_Canvas: {
@@ -286,7 +286,7 @@
 								ctx.NextItemRect(relC.aW ? relC.w : -1.f, relC.aH ? relC.h : ctx.ItemHeight() * 8.f);
 							if (zone.w <= 0.f || zone.h <= 0.f)
 								break;
-							++rap.canvases;
+							++report.canvases;
 
 							// ── LE CADRAGE, ET IL SURVIT A L'IMAGE ──────────────
 							// ⚠️ IL VIT DANS L'ETAT DU WIDGET, PAS DANS UNE VARIABLE DE
@@ -346,7 +346,7 @@
 									view.center.x += before.x - after.x;
 									view.center.y += before.y - after.y;
 								}
-								++rap.zoomedCanvases;
+								++report.zoomedCanvases;
 							}
 
 							// ── LE DEPLACEMENT, au bouton du MILIEU ─────────────
@@ -358,7 +358,7 @@
 								const float32 z = view.zoom > 0.0001f ? view.zoom : 1.f;
 								view.center.x -= ctx.input.mouseDelta.x / z;
 								view.center.y -= ctx.input.mouseDelta.y / z;
-								++rap.movedCanvases;
+								++report.movedCanvases;
 							}
 
 							if (e) {
@@ -376,16 +376,16 @@
 							const bool painted = hooks && hooks->FillCanvas(ctx, id.CStr(), zone, view);
 							if (!painted) {
 								// Meme marqueur que la zone hote : visible et NOMME.
-								++rap.unfilledCanvases;
+								++report.unfilledCanvases;
 								MarkEmptyZone(ctx, zone, id.CStr());
 							}
 							dlC.AddRect(zone, ctx.theme.border, 1.f);
-							Note(ctx, rap, id, t, zone, depth, true, horizontal, &ctx.layout.region);
-							++rap.mounted;
+							Note(ctx, report, id, t, zone, depth, true, horizontal, &ctx.layout.region);
+							++report.mounted;
 							return;
 						}
 						case NkGuiRole::NK_GuiRole_Host: {
-							++rap.hosts;
+							++report.hosts;
 							// Un `pos`/`size` pose a deja arme `SetNextItemRect` avant le switch :
 							// `NextItemRect` le rend tel quel. Sinon, la zone lit sa TAILLE RELATIVE
 							// (« 60 % de mon parent ») ; a defaut, elle prend la largeur disponible et
@@ -428,7 +428,7 @@
 								zone = ctx.NextItemRect(-1.f, ctx.ItemHeight());
 							}
 							if (!filled) {
-								++rap.unfilledHosts;
+								++report.unfilledHosts;
 								// MUTATION DE BANC, NK_HOTE_MUTATION=sansmarqueur : la zone vide ne
 								// trace plus rien. Elle sert a prouver que le critere du marqueur
 								// teste quelque chose ; sans la variable, rien ne change.

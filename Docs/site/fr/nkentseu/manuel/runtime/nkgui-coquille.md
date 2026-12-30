@@ -9,7 +9,7 @@ cles: nkgui coquille shell hote host actions zones bande layout disposition dock
 
 ## La coquille
 
-`NkGuiCoquille.h` monte un document `.nkgui` dans une application : une bande, ses actions nommées, ses zones nommées.
+`NkGuiShell.h` monte un document `.nkgui` dans une application : une bande, ses actions nommées, ses zones nommées.
 C'est la partie que toutes les applications partagent.
 
 Elle est née dans NkAnimaEditor le 25/09/2026, où elle a prouvé le fil complet : un document sur le disque devient une
@@ -48,7 +48,7 @@ document, comme le reste. »
 
 ### Qui lit, qui applique
 
-`NkGuiDispositions.h` **lit** la section, l'expose et compte ses refus. Il ne place aucun panneau : amarrer, c'est
+`NkGuiLayouts.h` **lit** la section, l'expose et compte ses refus. Il ne place aucun panneau : amarrer, c'est
 décider de la place d'un panneau, et un panneau de l'application est un objet que le document ne connaît pas. C'est
 l'hôte qui tient ses panneaux, comme il tient les actions, les zones, le thème et les icônes. Le partage est le même que
 pour `Host` : le document dit **où**, l'application garde **quand** et **comment**.

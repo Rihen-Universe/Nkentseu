@@ -507,7 +507,7 @@ namespace nkentseu {
 		// 0). Entre deux points : six triangles (frange+, coeur, frange-). Le coeur
 		// mesure t - 1 px, la frange 1 px de chaque cote : le poids visuel reste t.
 		void NkGuiDrawList::AddPolylineSmooth(const NkVec2 *pts, int32 n, const NkColor &col, float32 thickness,
-											  bool closed, bool endsRonds) noexcept {
+											  bool closed, bool roundEnds) noexcept {
 			if (!pts || n < 2 || col.a == 0)
 				return;
 			if (!smoothLines) {
@@ -522,14 +522,14 @@ namespace nkentseu {
 			if (t <= 0.f)
 				return;
 			NkColor full = col;
-			float32 coeur = t * 0.5f - 0.5f;
+			float32 core = t * 0.5f - 0.5f;
 
 			if (t < 1.f) { // plus fin qu'un pixel : coeur nul, l'alpha porte l'epaisseur
 				full.a = static_cast<uint8>(static_cast<float32>(col.a) * t + 0.5f);
-				coeur = 0.f;
+				core = 0.f;
 			}
 
-			const float32 border = coeur + 1.f;
+			const float32 border = core + 1.f;
 			NkColor empty = col;
 			empty.a = 0;
 			const uint32 cp = NkGuiPackColor(full), cv = NkGuiPackColor(empty);
@@ -605,8 +605,8 @@ namespace nkentseu {
 			for (int32 i = 0; i < m; ++i) {
 				const NkVec2 &q = p[static_cast<uint32>(i)], &nn = nv[static_cast<uint32>(i)];
 				Vtx({q.x + nn.x * border, q.y + nn.y * border}, uv, cv);
-				Vtx({q.x + nn.x * coeur, q.y + nn.y * coeur}, uv, cp);
-				Vtx({q.x - nn.x * coeur, q.y - nn.y * coeur}, uv, cp);
+				Vtx({q.x + nn.x * core, q.y + nn.y * core}, uv, cp);
+				Vtx({q.x - nn.x * core, q.y - nn.y * core}, uv, cp);
 				Vtx({q.x - nn.x * border, q.y - nn.y * border}, uv, cv);
 			}
 
@@ -622,7 +622,7 @@ namespace nkentseu {
 
 			// Les BOUTS RONDS : un demi-disque (coeur plein + anneau de frange)
 			// d'un cote a l'autre de la normale, en passant par la direction SORTANTE.
-			if (endsRonds && !closed) {
+			if (roundEnds && !closed) {
 				const float32 PI = 3.14159265358979f;
 				int32 k = static_cast<int32>(border * 2.f) + 4;
 				k = k > 16 ? 16 : k;
@@ -642,7 +642,7 @@ namespace nkentseu {
 						const float32 an = PI * static_cast<float32>(j) / static_cast<float32>(k);
 						const float32 cs = std::cos(an), sn = std::sin(an);
 						const NkVec2 v{nn.x * cs + sort.x * sn, nn.y * cs + sort.y * sn};
-						const uint32 vc = Vtx({q.x + v.x * coeur, q.y + v.y * coeur}, uv, cp);
+						const uint32 vc = Vtx({q.x + v.x * core, q.y + v.y * core}, uv, cp);
 						const uint32 vo = Vtx({q.x + v.x * border, q.y + v.y * border}, uv, cv);
 
 						if (j > 0) {
@@ -677,7 +677,7 @@ namespace nkentseu {
 		}
 
 		void NkGuiDrawList::AddBezierCubic(const NkVec2 &p0, const NkVec2 &c0, const NkVec2 &c1, const NkVec2 &p1,
-										   const NkColor &col, float32 thickness, int32 segs, bool endsRonds) noexcept {
+										   const NkColor &col, float32 thickness, int32 segs, bool roundEnds) noexcept {
 			if (segs <= 0)
 				segs = SegmentsBezier(p0, c0, c1, p1);
 			if (segs > 256)
@@ -685,7 +685,7 @@ namespace nkentseu {
 			NkVec2 pts[257];
 			for (int32 i = 0; i <= segs; ++i)
 				pts[i] = PointBezier(p0, c0, c1, p1, static_cast<float32>(i) / static_cast<float32>(segs));
-			AddPolylineSmooth(pts, segs + 1, col, thickness, false, endsRonds);
+			AddPolylineSmooth(pts, segs + 1, col, thickness, false, roundEnds);
 		}
 
 		// Le polygone convexe LISSE : le polygone rentre d'un demi-pixel (plein),

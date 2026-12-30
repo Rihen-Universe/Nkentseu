@@ -1,12 +1,12 @@
 /**
- * @file NkGuiSondeBulles.cpp
+ * @file NkGuiBubbleProbe.cpp
  * @brief La sonde des bulles : le critere et ses limites sont dans
- *        NkGuiSondeBulles.h, ecrits avant la mesure.
+ *        NkGuiBubbleProbe.h, ecrits avant la mesure.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NKGui/Core/NkGuiSondeBulles.h"
+#include "NKGui/Core/NkGuiBubbleProbe.h"
 #include "NKGui/Core/NkGuiContext.h"
 #include "NKGui/Core/NkGuiFont.h"
 #include "NKPlatform/NkEnv.h"
@@ -59,7 +59,7 @@ namespace nkentseu {
 			};
 
 			struct NkProbeState {
-					bool lu = false;
+					bool isRead = false;
 					bool active = false; ///< la sonde promene la souris
 					bool draw = false;	 ///< seulement les boites d'un releve
 					char snapshot[512] = {};
@@ -87,18 +87,18 @@ namespace nkentseu {
 				return e;
 			}
 
-			int32 ReadInteger(const char *&s, bool &lu) noexcept {
+			int32 ReadInteger(const char *&s, bool &isRead) noexcept {
 				while (*s == ' ')
 					++s;
 				const bool neg = *s == '-';
 				if (neg)
 					++s;
 				int32 v = 0;
-				lu = false;
+				isRead = false;
 
 				for (; *s >= '0' && *s <= '9'; ++s) {
 					v = v * 10 + (*s - '0');
-					lu = true;
+					isRead = true;
 				}
 
 				return neg ? -v : v;
@@ -108,9 +108,9 @@ namespace nkentseu {
 				const char *s = env::GetEnvVar(name);
 				if (!s || !*s)
 					return fallback;
-				bool lu = false;
-				const int32 v = ReadInteger(s, lu);
-				return lu ? v : fallback;
+				bool isRead = false;
+				const int32 v = ReadInteger(s, isRead);
+				return isRead ? v : fallback;
 			}
 
 			// « x,y,w,h » : quatre entiers separes par des virgules.
@@ -118,9 +118,9 @@ namespace nkentseu {
 				if (!s || !*s)
 					return false;
 				for (int32 i = 0; i < 4; ++i) {
-					bool lu = false;
-					q[i] = ReadInteger(s, lu);
-					if (!lu)
+					bool isRead = false;
+					q[i] = ReadInteger(s, isRead);
+					if (!isRead)
 						return false;
 					if (i < 3) {
 						if (*s != ',')
@@ -318,9 +318,9 @@ namespace nkentseu {
 
 			void Read() noexcept {
 				NkProbeState &e = E();
-				if (e.lu)
+				if (e.isRead)
 					return;
-				e.lu = true;
+				e.isRead = true;
 				const char *d = env::GetEnvVar("NK_SONDE_BULLES_DESSINER");
 				if (d && *d) {
 					e.draw = true;
@@ -571,13 +571,13 @@ namespace nkentseu {
 			NkProbeState &e = E();
 			if (!e.active && !e.draw)
 				return;
-			if (ctx.tooltipPose && e.active) {
+			if (ctx.tooltipRectSet && e.active) {
 				if (e.phase == NkPhase::NK_Phase_Point) {
 					e.bubbleSeen = true;
 					Copy(e.bubbleText, (int32)sizeof(e.bubbleText), ctx.tooltipText);
 				}
 
-				ctx.tooltipPose = false; // jamais peinte : elle changerait l'image comparee
+				ctx.tooltipRectSet = false; // jamais peinte : elle changerait l'image comparee
 			}
 
 			if (e.phase != NkPhase::NK_Phase_End || !ctx.font || !ctx.font->Valid())

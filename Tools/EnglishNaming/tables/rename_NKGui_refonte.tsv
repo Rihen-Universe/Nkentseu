@@ -1,0 +1,96 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKGui : noms, table préparée hors de l'arbre (29/12/2026)
+NKGui	struct	nkentseu::nkgui::(anonymous)::Entry	NkEntry	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiImages.cpp	
+NKGui	field	nkentseu::nkgui::(anonymous)::NkProbeState::lu	isRead	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiSondeBulles.cpp	
+NKGui	parameter	nkentseu::nkgui::(anonymous)::ReadInteger()::lu	isRead	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiSondeBulles.cpp	
+NKGui	local	nkentseu::nkgui::(anonymous)::ReadIntegerVar()::lu	isRead	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiSondeBulles.cpp	
+NKGui	local	nkentseu::nkgui::(anonymous)::ReadZone()::lu	isRead	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiSondeBulles.cpp	
+NKGui	struct	nkentseu::nkgui::(anonymous)::Registry	NkRegistry	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiImages.cpp	
+NKGui	field	nkentseu::nkgui::(anonymous)::Registry::rap	report	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiImages.cpp	
+NKGui	struct	nkentseu::nkgui::(anonymous)::State	NkState	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiLangues.cpp	
+NKGui	field	nkentseu::nkgui::(anonymous)::State::rap	report	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiLangues.cpp	
+NKGui	field	nkentseu::nkgui::(anonymous)::State::surcharges	overrides	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiLangues.cpp	
+NKGui	struct	nkentseu::nkgui::(anonymous)::Surcharge	NkOverrideEntry	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiLangues.cpp	
+NKGui	struct	nkentseu::nkgui::(anonymous)::Table	NkTable	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiLangues.cpp	
+NKGui	local	nkentseu::nkgui::InputTextMultiline()::tle	textLineEnd	Kernel/Runtime/NKGui/src/NKGui/Widgets/NkGuiWidgets.cpp	
+NKGui	field	nkentseu::nkgui::NkDocumentBand::lu	isRead		
+NKGui	field	nkentseu::nkgui::NkDocumentBand::nbActions	actionCount		
+NKGui	field	nkentseu::nkgui::NkDocumentBand::nbZones	zoneCount		
+NKGui	field	nkentseu::nkgui::NkDocumentBand::patrons	templates		
+NKGui	field	nkentseu::nkgui::NkDocumentBand::rap	report		
+NKGui	parameter	nkentseu::nkgui::NkGuiBuilder::CountAppearances()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiMonteur.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiBuilder::ExposeWidget()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiMonteur.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiBuilder::Mount()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiMonteur.h	
+NKGui	local	nkentseu::nkgui::NkGuiBuilder::MountBlock()::encre	ink	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiMonteur.h	
+NKGui	local	nkentseu::nkgui::NkGuiBuilder::MountBlock()::kMutedMasc	kMutedMask	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiMonteur.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiBuilder::MountBlock()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiMonteur.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiBuilder::MountBody()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiMonteur.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiBuilder::MountClampedBody()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiMonteur.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiBuilder::MountGeometry()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiMonteur.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiBuilder::MountInSize()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiMonteur.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiBuilder::Note()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiMonteur.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiBuilder::PaintImage()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiMonteur.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiBuilder::PlaceByDocking()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiMonteur.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiCatalogCheck()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiCatalogue.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiCompileGraph()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiGraphe.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiCompileGraph()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiGraphe.inl	
+NKGui	field	nkentseu::nkgui::NkGuiCondition::focalise	focused		
+NKGui	local	nkentseu::nkgui::NkGuiContext::EndFrame()::kBackgroundFixe	kFixedBackground	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiContext.cpp	
+NKGui	field	nkentseu::nkgui::NkGuiContext::tooltipPose	tooltipRectSet		
+NKGui	parameter	nkentseu::nkgui::NkGuiDrawList::AddBezierCubic()::endsRonds	roundEnds	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiDrawList.cpp	
+NKGui	parameter	nkentseu::nkgui::NkGuiDrawList::AddBezierCubic()::endsRonds	roundEnds	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiDrawList.h	
+NKGui	local	nkentseu::nkgui::NkGuiDrawList::AddPolylineSmooth()::coeur	core	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiDrawList.cpp	
+NKGui	parameter	nkentseu::nkgui::NkGuiDrawList::AddPolylineSmooth()::endsRonds	roundEnds	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiDrawList.cpp	
+NKGui	parameter	nkentseu::nkgui::NkGuiDrawList::AddPolylineSmooth()::endsRonds	roundEnds	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiDrawList.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiEnumerateCommands()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiCommandes.h	
+NKGui	method	nkentseu::nkgui::NkGuiExecution::DonnerFocus	GiveFocus		
+NKGui	parameter	nkentseu::nkgui::NkGuiExpandComponents()::patronsOut	templatesOut	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiComposants.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiExpandComponents()::patronsOut	templatesOut	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiComposants.inl	
+NKGui	parameter	nkentseu::nkgui::NkGuiExpandComponents()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiComposants.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiExpandComponents()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiComposants.inl	
+NKGui	function	nkentseu::nkgui::NkGuiIntrospectCler	NkGuiIntrospectKey		
+NKGui	field	nkentseu::nkgui::NkGuiLanguagesReport::surcharges	overrides		
+NKGui	field	nkentseu::nkgui::NkGuiMenuStyle::discret	muted		
+NKGui	parameter	nkentseu::nkgui::NkGuiMountPattern()::namePatron	templateName	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiCoquille.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiMountPattern()::patrons	templates	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiCoquille.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiMountPattern()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiCoquille.h	
+NKGui	field	nkentseu::nkgui::NkGuiMountReport::poses	placedWidgets		
+NKGui	field	nkentseu::nkgui::NkGuiMountReport::posesHonores	honoredPlacements		
+NKGui	field	nkentseu::nkgui::NkGuiNavigation::pilote	driven		
+NKGui	field	nkentseu::nkgui::NkGuiPaint::aEncre	hasInk		
+NKGui	field	nkentseu::nkgui::NkGuiPaint::encre	ink		
+NKGui	struct	nkentseu::nkgui::NkGuiPatrons	NkGuiTemplates		
+NKGui	field	nkentseu::nkgui::NkGuiPlacement::pose	placed		
+NKGui	parameter	nkentseu::nkgui::NkGuiReadLayouts()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiDispositions.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiReadLayouts()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiDispositions.inl	
+NKGui	parameter	nkentseu::nkgui::NkGuiReadTheme()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiJetons.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiReadTheme()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiJetons.inl	
+NKGui	parameter	nkentseu::nkgui::NkGuiResolveIncludes()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiInclusions.h	
+NKGui	parameter	nkentseu::nkgui::NkGuiResolveIncludes()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiInclusions.inl	
+NKGui	field	nkentseu::nkgui::NkGuiRestAppearance::aEncre	hasInk		
+NKGui	field	nkentseu::nkgui::NkGuiRestAppearance::encre	ink		
+NKGui	field	nkentseu::nkgui::NkGuiRestAppearance::nonRendues	notRendered		
+NKGui	parameter	nkentseu::nkgui::detail::NkGCBehaviorsOf()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiComposants.inl	
+NKGui	local	nkentseu::nkgui::detail::NkGCExpandBody()::poses	placedWidgets	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiComposants.inl	
+NKGui	parameter	nkentseu::nkgui::detail::NkGCExpandBody()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiComposants.inl	
+NKGui	local	nkentseu::nkgui::detail::NkGCFillSlots()::aPose	hasPlacement	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiComposants.inl	
+NKGui	parameter	nkentseu::nkgui::detail::NkGCFillSlots()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiComposants.inl	
+NKGui	local	nkentseu::nkgui::detail::NkGDCount()::ech	scale	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiDispositions.inl	
+NKGui	local	nkentseu::nkgui::detail::NkGDCount()::negatif	negative	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiDispositions.inl	
+NKGui	parameter	nkentseu::nkgui::detail::NkGGExpression()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiGraphe.inl	
+NKGui	parameter	nkentseu::nkgui::detail::NkGGInput()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiGraphe.inl	
+NKGui	parameter	nkentseu::nkgui::detail::NkGGString()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiGraphe.inl	
+NKGui	local	nkentseu::nkgui::detail::NkGIResolve()::chem	path	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiInclusions.inl	
+NKGui	parameter	nkentseu::nkgui::detail::NkGIResolve()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiInclusions.inl	
+NKGui	parameter	nkentseu::nkgui::detail::NkGuiWalkCommands()::rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiCommandes.h	
+# Membres (§ 5.7, 30/12)
+NKGui	field	nkentseu::nkgui::NkGuiTextUndo::currentTime	mCurrentTime		
+NKGui	token	rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiBuilderContainerCases.inl	
+NKGui	token	rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiBuilderLayoutCases.inl	
+NKGui	token	rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiBuilderMenuCases.inl	
+NKGui	token	rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiBuilderWidgetCases.inl	
+NKGui	token	rap	report	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiBuilderPainting.inl	
+NKGui	token	kMutedMasc	kMutedMask	Kernel/Runtime/NKGui/src/NKGui/Doc/NkGuiBuilderLayoutCases.inl	
+NKGui	token	tle	textLineEnd	Kernel/Runtime/NKGui/src/NKGui/Widgets/NkGuiWidgetsInput.inl	
+NKGui	token	discret	muted	Kernel/Runtime/NKGui/src/NKGui/Widgets/NkGuiWidgetsPopupsMenus.inl	

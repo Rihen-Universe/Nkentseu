@@ -1,5 +1,5 @@
 /**
- * @file NkGuiEcouteurs.cpp
+ * @file NkGuiListeners.cpp
  * @brief La table d'ecouteurs posee par l'hote.
  * @details ⚠️ UN POINTEUR, PAS UNE COPIE -- meme choix que les icones (`NkGuiSetIcons`).
  *          La table appartient a l'hote : c'est lui qui la remplit, et il doit pouvoir
@@ -10,7 +10,7 @@
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NKGui/Doc/NkGuiEcouteurs.h"
+#include "NKGui/Doc/NkGuiListeners.h"
 
 namespace nkentseu {
 	namespace nkgui {

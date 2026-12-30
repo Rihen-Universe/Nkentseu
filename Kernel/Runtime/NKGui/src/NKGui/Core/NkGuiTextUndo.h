@@ -74,7 +74,7 @@ namespace nkentseu {
 					}
 					before.text = NkString(buf ? buf : "");
 					before.caret = caret;
-					currentTime = time;
+					mCurrentTime = time;
 				}
 
 				/**
@@ -91,7 +91,7 @@ namespace nkentseu {
 					if (now == before.text)
 						return;
 					const bool groups = typed && typedPrevious && caretEndStep == before.caret &&
-										(currentTime - lastStepTime) < 1.0f && !stack.Empty();
+										(mCurrentTime - lastStepTime) < 1.0f && !stack.Empty();
 					if (!groups) {
 						if (static_cast<int32>(stack.Size()) >= kMax)
 							stack.Erase(stack.Begin());
@@ -99,7 +99,7 @@ namespace nkentseu {
 					}
 					redo.Clear();
 					typedPrevious = typed;
-					lastStepTime = currentTime;
+					lastStepTime = mCurrentTime;
 					caretEndStep = caret;
 				}
 
@@ -170,7 +170,7 @@ namespace nkentseu {
 				}
 
 			private:
-				float32 currentTime = 0.f;
+				float32 mCurrentTime = 0.f;
 		};
 
 		/**

@@ -9,7 +9,7 @@ cles: nkgui shell coquille host actions zones band layout dock docking workspace
 
 ## The shell
 
-`NkGuiCoquille.h` mounts a `.nkgui` document in an application: a band, its named actions, its named zones. It is the
+`NkGuiShell.h` mounts a `.nkgui` document in an application: a band, its named actions, its named zones. It is the
 part every application shares.
 
 It was born in NkAnimaEditor on September 25th, 2026, where it proved the whole thread: a document on disk becomes an
@@ -45,7 +45,7 @@ layout "animation" {
 
 ### Who reads, who applies
 
-`NkGuiDispositions.h` **reads** the section, exposes it and counts its refusals. It places no panel: docking means
+`NkGuiLayouts.h` **reads** the section, exposes it and counts its refusals. It places no panel: docking means
 deciding the place of a panel, and an application panel is an object the document does not know. The host holds its
 panels, as it holds the actions, the zones, the theme and the icons. The split is the same as for `Host`: the document
 says **where**, the application keeps **when** and **how**.

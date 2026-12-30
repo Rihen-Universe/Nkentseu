@@ -34,7 +34,7 @@ disagreeing about what it says.
 
 ## Languages
 
-`NkGuiLangues.h` is the multilingual mechanism of the family: a key gives a text, in the current language, live. It
+`NkGuiLanguages.h` is the multilingual mechanism of the family: a key gives a text, in the current language, live. It
 comes from NKCode and was moved down into NKGui on September 27th, on Rodolf's decision: "since NKUIDesign must also
 use multilingual support, it will be the first to receive the decentring, so this system goes into NKGui".
 

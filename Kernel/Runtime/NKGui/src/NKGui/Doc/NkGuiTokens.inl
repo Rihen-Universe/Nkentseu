@@ -1,5 +1,5 @@
 /**
- * @file NkGuiJetons.inl
+ * @file NkGuiTokens.inl
  * @brief La lecture d'un thème et le registre des jetons.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-jetons-langues.md
  * @ingroup NKGui
@@ -94,9 +94,9 @@ namespace nkentseu {
 		//
 		//  ⚠️ LA COULEUR SE LIT PAR LA PORTE DU MONTEUR, PAS PAR UNE TROISIÈME.
 		//     `NkGuiColor` est déclarée plus haut dans la chaîne d'inclusion
-		//     (`NkGuiMonteur.h`) ; ce fichier est inclus APRÈS elle, exprès. En
+		//     (`NkGuiBuilder.h`) ; ce fichier est inclus APRÈS elle, exprès. En
 		//     écrire une ici aurait recréé le défaut que P1 vient réduire.
-		inline bool NkGuiReadTheme(const NkArchive &doc, NkGuiTokenTable &table, NkGuiThemeReport &rap) noexcept {
+		inline bool NkGuiReadTheme(const NkArchive &doc, NkGuiTokenTable &table, NkGuiThemeReport &report) noexcept {
 			const NkArchiveNode *root = detail::NkGJBody(doc);
 			if (!root)
 				return false;
@@ -108,7 +108,7 @@ namespace nkentseu {
 				if (!detail::NkGJWordEqual(NkGuiArchive::TypeOf(sec), "theme"))
 					continue;
 				found = true;
-				rap.themeName = detail::NkGJBareText(NkGuiArchive::IdOf(sec));
+				report.themeName = detail::NkGJBareText(NkGuiArchive::IdOf(sec));
 				const NkArchiveNode *body = detail::NkGJBody(sec);
 				if (!body)
 					continue;
@@ -138,28 +138,28 @@ namespace nkentseu {
 					//    pleine » est une limite de l'outil. Les mettre dans le
 					//    même compteur rendrait le diagnostic inutile.
 					if (tok.direction.Size() == 0u) {
-						++rap.noDirection;
+						++report.noDirection;
 						NkString r = tok.name;
 						r.Append(" : aucun `sens` — un jeton sans phrase ne dit pas "
 								 "QUELLE information il porte");
-						rap.rejected.PushBack(r);
+						report.rejected.PushBack(r);
 						continue;
 					}
 					if (!tok.aDark && !tok.aLight) {
-						++rap.noValue;
+						++report.noValue;
 						NkString r = tok.name;
 						r.Append(" : ni `sombre` ni `clair` lisible");
-						rap.rejected.PushBack(r);
+						report.rejected.PushBack(r);
 						continue;
 					}
 					if (!table.Add(tok)) {
-						++rap.overflowed;
+						++report.overflowed;
 						NkString r = tok.name;
 						r.Append(" : table de jetons pleine");
-						rap.rejected.PushBack(r);
+						report.rejected.PushBack(r);
 						continue;
 					}
-					++rap.tokens;
+					++report.tokens;
 				}
 			}
 			return found;

@@ -2,7 +2,7 @@
  * @file NkGuiPlacement.inl
  * @brief Le monteur, le placement et l'apparence : placement absolu, taille relative, drapeaux, hachures,
  *        couleur d'un lexème et apparence au repos.
- * @note Morceau de NkGuiMonteur.h (découpé le 30/12/2026), inclus à sa place dans l'espace de noms nkentseu::nkgui ;
+ * @note Morceau de NkGuiBuilder.h (découpé le 30/12/2026), inclus à sa place dans l'espace de noms nkentseu::nkgui ;
  *       il ne se compile pas seul et ne s'inclut nulle part ailleurs.
  * @ingroup NKGui
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -21,7 +21,7 @@
 		 *    exactement ce qu'on attend de « pose au point (x, y) ».
 		 */
 		struct NkGuiPlacement {
-				bool pose = false;
+				bool placed = false;
 				bool aSize = false;
 				NkRect rect{0.f, 0.f, 0.f, 0.f};
 		};
@@ -143,7 +143,7 @@
 			float32 v[4];
 			if (NkGNumbersInLexeme(np->Lexeme(), v, 4u) < 2u)
 				return pl; // `pos = 3` n'est pas un point : la validation le dit deja
-			pl.pose = true;
+			pl.placed = true;
 			pl.rect.x = reg.x + v[0];
 			pl.rect.y = reg.y + v[1];
 			pl.rect.w = container ? (reg.w - v[0]) : 0.f;
@@ -276,7 +276,7 @@
 		//     passe aurait remplacé le jeton par sa valeur dans le document, qui
 		//     aurait donc perdu son thème à la première sauvegarde — et changer
 		//     de thème aurait exigé de tout relire. Voir l'en-tête de
-		//     `NkGuiJetons.h`.
+		//     `NkGuiTokens.h`.
 		//
 		//  ⚠️ UN JETON INCONNU REND FAUX, il ne rend pas NOIR. Une couleur
 		//     absente se compte (`unpaintedAppearances`) et se voit ; un noir
@@ -311,10 +311,10 @@
 		 */
 		struct NkGuiRestAppearance {
 				NkColor background{0, 0, 0, 0};
-				NkColor encre{0, 0, 0, 0};
+				NkColor ink{0, 0, 0, 0};
 				float32 radius = -1.f;
 				bool aBackground = false;
-				bool aEncre = false;
+				bool hasInk = false;
 				/// P11 — `appearance { pattern = Hatch }`. « Une proposition non
 				/// appliquee doit se voir au premier coup d'oeil, PARTOUT. La
 				/// couleur seule ne suffit pas (daltonisme), et la hachure est
@@ -322,7 +322,7 @@
 				/// "pas encore a vous". » (doc 09 §1 P11)
 				bool aHatches = false;
 				/// Les proprietes ECRITES que ce monteur ne rend pas. Comptees, jamais tues.
-				uint32 nonRendues = 0;
+				uint32 notRendered = 0;
 		};
 
 		/**
@@ -381,10 +381,10 @@
 					if (NkGWordEqual(NkStringView(NkGText(ap, "pattern", "").CStr()), "Hatch"))
 						a.aHatches = true;
 					else
-						++a.nonRendues;
+						++a.notRendered;
 				}
 				if (NkGA(ap, "font"))
-					++a.nonRendues; // la chasse : le monteur n'a qu'une fonte
+					++a.notRendered; // la chasse : le monteur n'a qu'une fonte
 				const NkArchiveNode *c2 = NkGMountBody(ap);
 				if (!c2)
 					continue;
@@ -408,13 +408,13 @@
 					if (NkGWordEqual(ts, "fill") && nc) {
 						a.aBackground = NkGuiColor(nc->Lexeme(), a.background);
 						if (!a.aBackground)
-							++a.nonRendues;
+							++a.notRendered;
 					} else if (NkGWordEqual(ts, "text") && nc) {
-						a.aEncre = NkGuiColor(nc->Lexeme(), a.encre);
-						if (!a.aEncre)
-							++a.nonRendues;
+						a.hasInk = NkGuiColor(nc->Lexeme(), a.ink);
+						if (!a.hasInk)
+							++a.notRendered;
 					} else if (NkGWordEqual(ts, "shadow") || NkGWordEqual(ts, "stroke"))
-						++a.nonRendues;
+						++a.notRendered;
 				}
 			}
 			return a;

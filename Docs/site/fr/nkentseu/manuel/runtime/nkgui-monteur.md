@@ -14,7 +14,7 @@ Au 14/09/2026, le format `.nkgui` était spécifié, illustré par une vingtaine
 mesuraient l'aller-retour ou posaient des diagnostics ; aucun fichier n'incluait à la fois l'archive et les widgets. Un
 format que rien n'instancie décrit des interfaces que personne ne voit.
 
-`NkGuiMonteur.h` est cette porte, et rien d'autre : il lit une `NkArchive` produite par `NkGuiArchive::Read` et appelle
+`NkGuiBuilder.h` est cette porte, et rien d'autre : il lit une `NkArchive` produite par `NkGuiArchive::Read` et appelle
 les widgets que NKGui a **déjà**. Il n'écrit pas un widget de plus : chaque rôle du format avait sa fonction dans
 `NkGuiWidgets.h` avant la première ligne du monteur.
 

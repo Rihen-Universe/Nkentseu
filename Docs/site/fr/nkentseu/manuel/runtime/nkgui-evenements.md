@@ -60,7 +60,7 @@ Rodolf, le 27/09, sur la toile infinie : « ce panneau doit recevoir les événe
 reçoit le code C++ doit les écouter ». Puis : « chaque widget panel et autre expose ses événements lorsqu'il les reçoit
 […] vu qu'on pourrait avoir plusieurs viewports dans une application ».
 
-`NkGuiEcouteurs.h` est cette table : un widget qui reçoit un événement l'expose au C++, **routé par identifiant**. Pas
+`NkGuiListeners.h` est cette table : un widget qui reçoit un événement l'expose au C++, **routé par identifiant**. Pas
 de crochet de « picking » (où ai-je cliqué ?) : l'application connaît déjà sa géométrie, il lui faut seulement les
 événements. Trois viewports dans une fenêtre, ce sont trois identifiants, sans rien de particulier à prévoir.
 

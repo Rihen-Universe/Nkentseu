@@ -38,8 +38,8 @@
 #include "NKGui/Core/NkGuiFont.h"
 #include "NKGui/Core/NkGuiIcons.h"
 #include "NKGui/Doc/NkGuiInteraction.h"
-#include "NKGui/Doc/NkGuiMonteur.h"
-#include "NKGui/Doc/NkGuiRappels.h"
+#include "NKGui/Doc/NkGuiBuilder.h"
+#include "NKGui/Doc/NkGuiCallbacks.h"
 #include "NKGui/Widgets/NkGuiWidgets.h"
 #include "NKImage/Codecs/PNG/NkPNGCodec.h"
 #include "NKImage/Core/NkImage.h"
@@ -2020,7 +2020,7 @@ int main(int argc, char **argv) {
 				s.exe.SetPointer(s.ctx, empty_x, empty_y);
 				s.Image();
 				s.Image();
-				s.exe.DonnerFocus(NkStringView("valider"), true);
+				s.exe.GiveFocus(NkStringView("valider"), true);
 				s.Image();
 				s.Png("b1_c_focusvisible.png");
 				CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::NK_GuiAppState_Focus_Visible], 1u,
@@ -2035,7 +2035,7 @@ int main(int argc, char **argv) {
 				Check(CountColorPixels(s.ras, 0x2F6F7AFFu) > 0u,
 					  "(b1.c) et le bouton GARDE son fond de repos -- le repos est le SOCLE");
 
-				s.exe.DonnerFocus(NkStringView("valider"), false); // focus pris a la SOURIS
+				s.exe.GiveFocus(NkStringView("valider"), false); // focus pris a la SOURIS
 				s.Image();
 				s.Png("b1_c_focus_souris.png");
 				CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::NK_GuiAppState_Focus_Visible], 0u,
@@ -2045,7 +2045,7 @@ int main(int argc, char **argv) {
 				s.Image();
 
 				// ── (b1.d) FOCUS sur le CHAMP : un `stroke`, pas un aplat ───
-				s.exe.DonnerFocus(NkStringView("recherche"), true);
+				s.exe.GiveFocus(NkStringView("recherche"), true);
 				s.Image();
 				s.Png("b1_d_champ_focus.png");
 				CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::NK_GuiAppState_Focus], 1u,
@@ -2182,11 +2182,11 @@ int main(int argc, char **argv) {
 		const NkGuiInfoWidget *w = s.exe.infos.Find(NkStringView("ecrire"));
 		Check(w != nullptr, "(b1.g) le widget est lu");
 		if (w) {
-			Check(w->states[(uint32)NkGuiAppState::NK_GuiAppState_Normal].aEncre,
+			Check(w->states[(uint32)NkGuiAppState::NK_GuiAppState_Normal].hasInk,
 				  "(b1.g) l'encre du REPOS est lue depuis le document");
-			CheckEqU(Pack(w->states[(uint32)NkGuiAppState::NK_GuiAppState_Normal].encre), 0x10222BFFu,
+			CheckEqU(Pack(w->states[(uint32)NkGuiAppState::NK_GuiAppState_Normal].ink), 0x10222BFFu,
 					 "(b1.g) ecrire/Normal encre = #10222B");
-			CheckEqU(Pack(w->states[(uint32)NkGuiAppState::NK_GuiAppState_Hover].encre), 0x7A2E00FFu,
+			CheckEqU(Pack(w->states[(uint32)NkGuiAppState::NK_GuiAppState_Hover].ink), 0x7A2E00FFu,
 					 "(b1.g) ecrire/Hover  encre = #7A2E00");
 		}
 		s.Image();
@@ -2253,7 +2253,7 @@ int main(int argc, char **argv) {
 		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 320, 120),
 			  "(b1.i) le document a encre d'ETAT SEUL se charge");
 		const NkGuiInfoWidget *w = s.exe.infos.Find(NkStringView("ecrire"));
-		Check(w && !w->states[(uint32)NkGuiAppState::NK_GuiAppState_Normal].aEncre,
+		Check(w && !w->states[(uint32)NkGuiAppState::NK_GuiAppState_Normal].hasInk,
 			  "(b1.i) le REPOS ne declare aucune encre -- le monteur n'a rien a poser");
 		s.Image();
 		s.Image();
