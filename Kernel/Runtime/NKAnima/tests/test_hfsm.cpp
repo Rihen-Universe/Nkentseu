@@ -73,11 +73,11 @@ namespace {
 
 	// La machine de plateforme d'Unkeny, en plus petit : Sol{idle, marche},
 	// Air{saut, chute}. Les index sont rendus pour les temoins.
-	struct Platform {
+	struct NkTestPlatform {
 			SM sm;
 			int32 ground = -1, idle = -1, walk = -1, air = -1, jump = -1, fall = -1;
 
-			Platform() {
+			NkTestPlatform() {
 				ground = sm.AddSubMachine("Sol");
 				idle = sm.AddEmptyState("idle", ground);
 				walk = sm.AddEmptyState("marche", ground);
@@ -124,7 +124,7 @@ namespace {
 	// Un .nkanim ecrit OCTET PAR OCTET d'apres le commentaire de format, pas
 	// par SaveBinary : un aller-retour par le meme code aurait la meme erreur
 	// dans les deux sens. Un os, deux cles (x = 1 puis x = 3).
-	NkVector<nk_uint8> NkanimALaMain(uint32 version) {
+	NkVector<nk_uint8> NkanimHandwritten(uint32 version) {
 		NkVector<nk_uint8> b;
 		PutU32(b, 0x4E414B4Eu);
 		PutU32(b, version);
@@ -161,7 +161,7 @@ namespace {
 	// de parametres (deux NkHashMap), meme boucle, meme `break`. Le temoin (h0b)
 	// fait tourner les deux machines sur des definitions tirees au hasard et
 	// exige les MEMES etats, les MEMES rappels et la MEME pose a chaque pas.
-	class OldStateMachine {
+	class NkOldStateMachine {
 		public:
 			int32 AddState(const NkString &name, const anim::NkAnimationClip *clip) {
 				St s;
@@ -300,10 +300,10 @@ namespace {
 	};
 
 	// Tirage reproductible (LCG de Numerical Recipes) : une graine = un scenario.
-	struct Random {
+	struct NkTestRandom {
 			uint32 e;
 
-			explicit Random(uint32 seed) : e(seed) {
+			explicit NkTestRandom(uint32 seed) : e(seed) {
 			}
 
 			uint32 U() {
@@ -397,11 +397,11 @@ TEST_CASE(NKAnima, HFSM_h0b_FlatDifferentialAgainstOld) {
 	int32 gaps = 0;
 	int32 switches = 0;
 	for (uint32 seed = 1; seed <= 300; ++seed) {
-		Random h(seed);
+		NkTestRandom h(seed);
 		const int32 nStates = h.Between(2, 5);
 		NkVector<anim::NkAnimationClip> clips;
 		clips.Resize((usize)nStates);
-		OldStateMachine previous;
+		NkOldStateMachine previous;
 		SM isNew;
 		NkVector<NkString> logLines;
 		isNew.SetTransitionCallback([&](const NkString &from, const NkString &to, bool finished) {
@@ -505,7 +505,7 @@ TEST_CASE(NKAnima, HFSM_h1_SubMachineEntryExit) {
 
 // (h2)
 TEST_CASE(NKAnima, HFSM_h2_AnyStatePerLevel) {
-	Platform p;
+	NkTestPlatform p;
 	SM &sm = p.sm;
 	const int32 dead = sm.AddEmptyState("mort");
 	const int32 tAir = sm.AddAnyStateTransition(p.air, p.fall, 0.f);
@@ -580,7 +580,7 @@ TEST_CASE(NKAnima, HFSM_h3_TriggerConsumedOnce) {
 
 // (h4)
 TEST_CASE(NKAnima, HFSM_h4_ConditionsPrioritiesTime) {
-	Platform p;
+	NkTestPlatform p;
 	SM &sm = p.sm;
 	sm.Update(0.1f);
 	ASSERT_EQUAL(p.idle, sm.GetCurrentState());
@@ -711,7 +711,7 @@ TEST_CASE(NKAnima, HFSM_h6_SharedParameters) {
 TEST_CASE(NKAnima, NKANIM_h7_OldFormatReadBack) {
 	const char *paths[2] = {"nkanima_test_v1.nkanim", "nkanima_test_v2.nkanim"};
 	for (uint32 v = 1; v <= 2; ++v) {
-		const NkVector<nk_uint8> bytes = NkanimALaMain(v);
+		const NkVector<nk_uint8> bytes = NkanimHandwritten(v);
 		ASSERT_TRUE(NkFile::WriteAllBytes(paths[v - 1], bytes));
 		anim::NkAnimationClip c;
 		ASSERT_TRUE(c.LoadBinary(paths[v - 1]));
@@ -737,7 +737,7 @@ TEST_CASE(NKAnima, NKANIM_h7_OldFormatReadBack) {
 		NkFile::Delete(paths[v - 1]);
 	}
 	// La machine refuse un clip seul, proprement.
-	const NkVector<nk_uint8> v2 = NkanimALaMain(2);
+	const NkVector<nk_uint8> v2 = NkanimHandwritten(2);
 	SM sm;
 	ASSERT_FALSE(sm.LoadFromBytes(v2.Data(), v2.Size()));
 	// (h7b) Un clip qui ANNONCE plus qu'il ne contient (un milliard d'os, puis
@@ -770,14 +770,14 @@ namespace {
 	// La machine des temoins (h8) et (h8b) : un groupe {a, b} d'entree b
 	// (etiquette 7), un etat z, un parametre declare, une transition a deux
 	// conditions et une any-state de portee « grp ».
-	struct ReferenceMachine {
+	struct NkReferenceMachine {
 			anim::NkAnimationClip ca = ClipX("clipA", 0.f);
 			anim::NkAnimationClip cb = ClipX("clipB", 4.f);
 			SM src;
 			SM::NkResolver res;
 			int32 grp = -1, b = -1, z = -1;
 
-			ReferenceMachine() {
+			NkReferenceMachine() {
 				grp = src.AddSubMachine("grp");
 				src.AddState(grp, "a", &ca);
 				b = src.AddState(grp, "b", &cb);
@@ -845,7 +845,7 @@ namespace {
 
 // (h8)
 TEST_CASE(NKAnima, NKANIMCTL_h8_MachineRoundTrip) {
-	ReferenceMachine ref;
+	NkReferenceMachine ref;
 	NkVector<nk_uint8> bytes;
 	ref.src.SaveToBytes(bytes);
 	// Le fichier se reconnait a son MAGIC : 'NKAC', version 1.
@@ -887,7 +887,7 @@ TEST_CASE(NKAnima, NKANIMCTL_h8_MachineRoundTrip) {
 
 // (h8b)
 TEST_CASE(NKAnima, NKANIMCTL_h8b_OldNkanimV3ReadBack) {
-	ReferenceMachine ref;
+	NkReferenceMachine ref;
 	NkVector<nk_uint8> ctl;
 	ref.src.SaveToBytes(ctl);
 	const NkVector<nk_uint8> v3 = NkanimV3OfTheTwentyNinth(ctl);
@@ -913,7 +913,7 @@ TEST_CASE(NKAnima, NKANIMCTL_h8b_OldNkanimV3ReadBack) {
 TEST_CASE(NKAnima, HFSM_h9_OneDefinitionTwoCharacters) {
 	// Reference : deux machines distinctes. Essai : une seule, dont on echange
 	// l'etat d'execution et les parametres a chaque pas.
-	Platform r1, r2, shared;
+	NkTestPlatform r1, r2, shared;
 	SM::NkRuntime e1, e2;
 	float32 speed[2] = {0.f, 0.f};
 	float32 vy[2] = {0.f, 0.f};

@@ -67,24 +67,24 @@ namespace {
 		return b;
 	}
 
-	struct Mutations {
-			Mutations() {
+	struct NkMutations {
+			NkMutations() {
 				NkRtSetMutations(RequestedMutations());
 			}
 
-			~Mutations() {
+			~NkMutations() {
 				NkRtSetMutations(0u);
 			}
 	};
 
 	// ── Le sol d'essai : un plan et des boites (le « lancer de l'hote ») ──────────
-	struct Box {
+	struct NkTestBox {
 			NkVec3f minimum, maximum;
 	};
 
-	struct TestGround {
+	struct NkTestGround {
 			float32 planY = 0.f;
-			Box boxes[8];
+			NkTestBox boxes[8];
 			uint32 n = 0;
 
 			void Add(const NkVec3f &a, const NkVec3f &b) {
@@ -99,7 +99,7 @@ namespace {
 	}
 
 	bool RunTrial(void *u, const NkVec3f &o, const NkVec3f &d, float32 maxD, NkRtRayHit &hit) {
-		const TestGround &s = *static_cast<const TestGround *>(u);
+		const NkTestGround &s = *static_cast<const NkTestGround *>(u);
 		float32 best = maxD;
 		bool found = false;
 		NkVec3f n = V3(0.f, 1.f, 0.f);
@@ -149,7 +149,7 @@ namespace {
 		return true;
 	}
 
-	NkRtGround Ground(TestGround &s) {
+	NkRtGround Ground(NkTestGround &s) {
 		NkRtGround g;
 		g.raycast = &RunTrial;
 		g.user = &s;
@@ -158,7 +158,7 @@ namespace {
 	}
 
 	// ── Le personnage et ses poses ──────────────────────────────────────────────
-	struct Character {
+	struct NkTestCharacter {
 			NkRtTestHumanoid h;
 			NkRtCharacter c;
 
@@ -173,12 +173,12 @@ namespace {
 	};
 
 	/// Une pose fabriquee en MONDE, par rotations du haut vers le bas.
-	struct Pose {
+	struct NkTestPose {
 			const NkRtRig *rig = nullptr;
 			const NkMat4f *bind = nullptr;
 			NkVector<NkMat4f> world, local;
 
-			void Start(const Character &p) {
+			void Start(const NkTestCharacter &p) {
 				rig = &p.c.rig;
 				bind = p.h.bindLocal.Data();
 				world.Resize(p.N());
@@ -208,7 +208,7 @@ namespace {
 	const NkVec3f kX = {1.f, 0.f, 0.f};
 
 	/// La marche sur place qui avance a `v` m/s (le pas : 1 Hz).
-	const NkMat4f *Stair(Pose &po, const Character &p, float32 t, float32 v) {
+	const NkMat4f *Stair(NkTestPose &po, const NkTestCharacter &p, float32 t, float32 v) {
 		po.Start(p);
 		const float32 ph = 6.2831853f * t;
 		po.Move(V3(0.f, 0.015f * std::sin(2.f * ph), v * t));
@@ -223,7 +223,7 @@ namespace {
 		return po.Finish();
 	}
 
-	const NkMat4f *Standing(Pose &po, const Character &p, const NkVec3f &place) {
+	const NkMat4f *Standing(NkTestPose &po, const NkTestCharacter &p, const NkVec3f &place) {
 		po.Start(p);
 		po.Move(place);
 		return po.Finish();
@@ -249,7 +249,7 @@ namespace {
 // celui qu'un integrateur explicite fait diverger.
 // =============================================================================
 TEST_CASE(NKAnima, RT1_Spring_converges_without_exploding) {
-	Mutations mut;
+	NkMutations mut;
 
 	struct Cas {
 			const char *name;
@@ -258,16 +258,16 @@ TEST_CASE(NKAnima, RT1_Spring_converges_without_exploding) {
 
 	const Cas kCas[2] = {{"defaut 60 i/s", 90.f, 9.f, 1.f / 60.f}, {"raide k=5000 a 15 i/s", 5000.f, 40.f, 1.f / 15.f}};
 	for (const Cas &cas : kCas) {
-		Character p;
+		NkTestCharacter p;
 		p.Build(false);
 		p.c.useBalance = false;
 		p.c.useFootIK = false;
 		ASSERT_TRUE_MSG(p.c.springs.ChainCount() == 1u, "la queue de cheval est trouvee par son nom");
 		p.c.springs.Params(0).stiffness = cas.k;
 		p.c.springs.Params(0).damping = cas.c;
-		TestGround s;
+		NkTestGround s;
 		const NkRtGround g = Ground(s);
-		Pose po;
+		NkTestPose po;
 		float32 pic = 0.f, vmax = 0.f, devEnd = 0.f, devBefore = 0.f, vEnd = 0.f;
 		bool finished = true;
 		const uint32 nIm = (uint32)std::lround(4.f / cas.dt);
@@ -318,14 +318,14 @@ TEST_CASE(NKAnima, RT1_Spring_converges_without_exploding) {
 // reperes de repos droits, et TORDUS (les solveurs ne supposent rien des reperes).
 // =============================================================================
 TEST_CASE(NKAnima, RT2_Foot_IK_on_a_stair_step) {
-	Mutations mut;
+	NkMutations mut;
 	for (int twisted = 0; twisted < 2; ++twisted) {
 		for (int cas = 0; cas < 2; ++cas) {
-			Character p;
+			NkTestCharacter p;
 			p.Build(twisted != 0);
 			p.c.useBalance = false;
 			p.c.useSprings = false;
-			TestGround s;
+			NkTestGround s;
 			float32 groundL = 0.f, groundR = 0.f;
 			if (cas == 0) {
 				s.planY = 0.f;
@@ -337,7 +337,7 @@ TEST_CASE(NKAnima, RT2_Foot_IK_on_a_stair_step) {
 				groundR = -0.12f;
 			}
 			const NkRtGround g = Ground(s);
-			Pose po;
+			NkTestPose po;
 			for (uint32 i = 0; i < 90u; ++i)
 				p.c.Update(Standing(po, p, V3(0.f, 0.f, 0.f)), 0.f, g, 1.f / 60.f);
 			const NkMat4f *w = p.c.World();
@@ -385,13 +385,13 @@ TEST_CASE(NKAnima, RT2_Foot_IK_on_a_stair_step) {
 // Le ragdoll tombe, se pose, se releve vers l'animation, recale.
 // =============================================================================
 TEST_CASE(NKAnima, RT3_Ragdoll_switch_without_pose_jump) {
-	Mutations mut;
+	NkMutations mut;
 	for (int impact = 0; impact < 2; ++impact) {
-		Character p;
+		NkTestCharacter p;
 		p.Build(false);
-		TestGround s;
+		NkTestGround s;
 		const NkRtGround g = Ground(s);
-		Pose po;
+		NkTestPose po;
 		const float32 dt = 1.f / 60.f;
 		const uint32 n = p.N();
 		NkVector<NkVec3f> before, before2;
@@ -516,13 +516,13 @@ TEST_CASE(NKAnima, RT3_Ragdoll_switch_without_pose_jump) {
 // masse sort du polygone des pieds. Le bassin recule, les pieds restent plantes.
 // =============================================================================
 TEST_CASE(NKAnima, RT4_Center_of_mass_balance) {
-	Mutations mut;
-	Character p;
+	NkMutations mut;
+	NkTestCharacter p;
 	p.Build(false);
 	p.c.useSprings = false;
-	TestGround s;
+	NkTestGround s;
 	const NkRtGround g = Ground(s);
-	Pose po;
+	NkTestPose po;
 	const NkRtTestHumanoid &h = p.h;
 	float32 marginBefore = 0.f;
 	for (uint32 i = 0; i < 90u; ++i) {
@@ -572,10 +572,10 @@ TEST_CASE(NKAnima, RT4_Center_of_mass_balance) {
 // imprimees.                                                    [mutation : cost]
 // =============================================================================
 TEST_CASE(NKAnima, RT5_Cost_per_frame) {
-	Mutations mut;
+	NkMutations mut;
 	using Clock = std::chrono::steady_clock;
 	static double walk[600], ragdoll[600];
-	auto Mediane = [](double *v, uint32 n) {
+	auto Median = [](double *v, uint32 n) {
 		if (n == 0u)
 			return 0.0;
 		for (uint32 i = 1; i < n; ++i) { // tri par insertion (600 valeurs au plus)
@@ -593,14 +593,14 @@ TEST_CASE(NKAnima, RT5_Cost_per_frame) {
 	double walkPasses[kPasses] = {}, passesRagdoll[kPasses] = {};
 	double usWalk = 1e30, usRagdoll = 1e30;
 	uint32 nr = 0, bones = 0;
-	for (uint32 passe = 0; passe < kPasses; ++passe) {
-		Character p;
+	for (uint32 pass = 0; pass < kPasses; ++pass) {
+		NkTestCharacter p;
 		p.Build(false);
 		bones = p.N();
-		TestGround s;
+		NkTestGround s;
 		s.Add(V3(0.f, -1.f, 2.f), V3(1.f, 0.12f, 30.f));
 		const NkRtGround g = Ground(s);
-		Pose po;
+		NkTestPose po;
 		const float32 dt = 1.f / 60.f;
 		// Les poses de l'animation sont faites AVANT la mesure : on ne chronometre que
 		// la physique.
@@ -629,10 +629,10 @@ TEST_CASE(NKAnima, RT5_Cost_per_frame) {
 			if (ph == NkRagdollPhase::NK_RagdollPhase_Falling || ph == NkRagdollPhase::NK_RagdollPhase_Ragdoll)
 				ragdoll[nr++] = us;
 		}
-		walkPasses[passe] = Mediane(walk, nm);
-		passesRagdoll[passe] = Mediane(ragdoll, nr);
-		usWalk = walkPasses[passe] < usWalk ? walkPasses[passe] : usWalk;
-		usRagdoll = passesRagdoll[passe] < usRagdoll ? passesRagdoll[passe] : usRagdoll;
+		walkPasses[pass] = Median(walk, nm);
+		passesRagdoll[pass] = Median(ragdoll, nr);
+		usWalk = walkPasses[pass] < usWalk ? walkPasses[pass] : usWalk;
+		usRagdoll = passesRagdoll[pass] < usRagdoll ? passesRagdoll[pass] : usRagdoll;
 	}
 #if defined(NDEBUG)
 	const char *const kConstruction = "Release";

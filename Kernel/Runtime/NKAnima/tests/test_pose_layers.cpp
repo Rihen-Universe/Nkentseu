@@ -33,15 +33,15 @@ using namespace nkentseu::anim::rt;
 
 namespace {
 
-	struct Mutations {
-			Mutations() {
+	struct NkMutations {
+			NkMutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				NkRtSetMutations((e != nullptr && std::strstr(e, "layers_no_weight") != nullptr)
 									 ? (uint32)NK_RtMutation_Layers_No_Weight
 									 : 0u);
 			}
 
-			~Mutations() {
+			~NkMutations() {
 				NkRtSetMutations(0u);
 			}
 	};
@@ -81,7 +81,7 @@ namespace {
 //                                                    [mutation : layers_no_weight]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, CP1_A_layer_weighs_what_its_weight_says) {
-	Mutations _m;
+	NkMutations _m;
 	const NkAnimPose base = Pose(1.f), target = Pose(2.2f);
 	for (float32 w : {0.f, 0.4f, 1.f}) {
 		NkPoseLayerStack pile;
@@ -136,7 +136,7 @@ TEST_CASE(NKAnima, CP1_A_layer_weighs_what_its_weight_says) {
 //                                                    [mutation : layers_no_weight]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, CP2_Layer_order_is_the_priority) {
-	Mutations _m;
+	NkMutations _m;
 	const NkAnimPose base = Pose(1.f), a = Pose(2.2f), b = Pose(-1.4f);
 	{
 		NkPoseLayerStack pile;
@@ -183,7 +183,7 @@ TEST_CASE(NKAnima, CP2_Layer_order_is_the_priority) {
 // rajoute a sa propre reference rend le geste.
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, CP3_An_additive_layer_adds_its_offset) {
-	Mutations _m;
+	NkMutations _m;
 	const NkAnimPose base = Pose(1.f), gesture = Pose(2.2f), other = Pose(-0.6f);
 	NkAnimPose gap;
 	NkMakeAdditive(gesture, base, gap);

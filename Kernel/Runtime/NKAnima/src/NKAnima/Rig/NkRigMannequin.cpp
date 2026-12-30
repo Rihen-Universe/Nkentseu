@@ -41,7 +41,7 @@ namespace nkentseu {
 				return k1 > 1e-12f ? k0 * (k0 - 1.f) / k1 : -r.x;
 			}
 
-			struct Shape {
+			struct NkMannequinShape {
 					NkMannequinKind kind;
 					float32 armAngle = 0.f; ///< radians sous l'horizontale
 
@@ -118,7 +118,7 @@ namespace nkentseu {
 
 		bool NkMakeMannequin(NkMannequinKind kind, NkSkinMesh &out, uint32 resolution) {
 			out = NkSkinMesh();
-			Shape f;
+			NkMannequinShape f;
 			f.kind = kind;
 			f.armAngle = kind == NkMannequinKind::NK_MannequinKind_Humanoid_A ? 0.698f : 0.f;
 			NkVec3f bmin, bmax;

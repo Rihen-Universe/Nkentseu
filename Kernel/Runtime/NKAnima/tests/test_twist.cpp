@@ -67,18 +67,18 @@ namespace {
 		return b;
 	}
 
-	struct Mutations {
-			Mutations() {
+	struct NkMutations {
+			NkMutations() {
 				NkRtSetMutations(RequestedMutations());
 			}
 
-			~Mutations() {
+			~NkMutations() {
 				NkRtSetMutations(0u);
 			}
 	};
 
 	/// Un generateur de nombres (deterministe) dans [0 ; 1[.
-	struct Random {
+	struct NkTestRandom {
 			uint32 e = 20261013u;
 
 			float32 Pop() {
@@ -114,8 +114,8 @@ namespace {
 // rendu est celui qu'on a mis.
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, TW1_Swing_twist_decomposition) {
-	Mutations _m;
-	Random rng;
+	NkMutations _m;
+	NkTestRandom rng;
 	float32 worstRecomposition = 0.f, worstAxis = 0.f, worstPerp = 0.f, worstAngle = 0.f, worstSign = 0.f;
 	for (int32 k = 0; k < 2000; ++k) {
 		const NkVec3f a = rng.Axis();
@@ -153,18 +153,18 @@ TEST_CASE(NKAnima, TW1_Swing_twist_decomposition) {
 // axe rend l'angle mis.                        [mutation : twist_parent_frame]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, TW2_Bone_twist_any_frames) {
-	Mutations _m;
+	NkMutations _m;
 	for (int32 twisted = 0; twisted < 2; ++twisted) {
 		NkRtTestHumanoid h;
 		NkRtMakeTestHumanoid(h, twisted != 0);
-		const NkRtQuat mainRef = QFromMat(h.bindLocal[(usize)h.handR]),
+		const NkRtQuat handRef = QFromMat(h.bindLocal[(usize)h.handR]),
 					   beforeRef = QFromMat(h.bindLocal[(usize)h.foreArmR]);
 		const NkRtQuat armRef = QFromMat(h.bindLocal[(usize)h.upperArmR]);
 		const NkVec3f forearmAxis = BoneAxis(h, h.handR); // dans le repere de l'avant-bras
 		const NkVec3f armAxis = BoneAxis(h, h.foreArmR);  // dans le repere du bras
 		// La main tourne de 70 degres autour de l'axe de l'avant-bras (repere du parent).
-		const NkRtQuat main70 = QMul(QFromAxisAngle(forearmAxis, Rad(70.f)), mainRef);
-		const float32 tMain = Deg(NkRtChildTwist(mainRef, main70, forearmAxis));
+		const NkRtQuat hand70 = QMul(QFromAxisAngle(forearmAxis, Rad(70.f)), handRef);
+		const float32 tHand = Deg(NkRtChildTwist(handRef, hand70, forearmAxis));
 		// Le coude plie de 80 degres autour d'un axe perpendiculaire a l'avant-bras.
 		const NkVec3f bend = AnyPerpendicular(forearmAxis);
 		const NkRtQuat elbow80 = QMul(beforeRef, QFromAxisAngle(bend, Rad(80.f)));
@@ -175,8 +175,8 @@ TEST_CASE(NKAnima, TW2_Bone_twist_any_frames) {
 		std::printf("  [TW2] reperes %s : main tournee de 70 -> %.3f deg ; coude plie de 80 -> torsion %.4f deg ; bras "
 					"tourne de "
 					"-55 -> %.3f deg\n",
-					twisted ? "quelconques" : "droits", (double)tMain, (double)tElbow, (double)tArm);
-		ASSERT_TRUE_MSG(std::fabs(tMain - 70.f) < 0.05f, "la main tournee de 70 degres autour de l'avant-bras rend 70");
+					twisted ? "quelconques" : "droits", (double)tHand, (double)tElbow, (double)tArm);
+		ASSERT_TRUE_MSG(std::fabs(tHand - 70.f) < 0.05f, "la main tournee de 70 degres autour de l'avant-bras rend 70");
 		ASSERT_TRUE_MSG(std::fabs(tElbow) < 0.05f, "plier le coude n'est pas une torsion");
 		ASSERT_TRUE_MSG(std::fabs(tArm + 55.f) < 0.05f, "le bras tourne de -55 degres sur son axe rend -55");
 	}
@@ -189,7 +189,7 @@ TEST_CASE(NKAnima, TW2_Bone_twist_any_frames) {
 // borne, rien n'est touche (au bit pres).      [mutation : twist_no_carry]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, TW3_Twist_limit_and_carry_to_the_parent) {
-	Mutations _m;
+	NkMutations _m;
 	for (int32 twisted = 0; twisted < 2; ++twisted) {
 		NkRtTestHumanoid h;
 		NkRtMakeTestHumanoid(h, twisted != 0);
@@ -202,25 +202,25 @@ TEST_CASE(NKAnima, TW3_Twist_limit_and_carry_to_the_parent) {
 		worldBefore.Resize(n);
 		for (uint32 j = 0; j < n; ++j)
 			local[j] = h.bindLocal[j];
-		const NkRtQuat mainRef = QFromMat(h.bindLocal[(usize)h.handR]),
+		const NkRtQuat handRef = QFromMat(h.bindLocal[(usize)h.handR]),
 					   beforeRef = QFromMat(h.bindLocal[(usize)h.foreArmR]);
 		const NkVec3f axis = BoneAxis(h, h.handR); // l'axe de l'avant-bras, dans son repere
 		// Le coude plie de 50 degres ; la main plie de 25 degres puis tourne de 80.
 		NkRtQuat before = QMul(beforeRef, QFromAxisAngle(AnyPerpendicular(axis), Rad(50.f)));
-		NkRtQuat mainQ =
-			QMul(QFromAxisAngle(axis, Rad(80.f)), QMul(QFromAxisAngle(AnyPerpendicular(axis), Rad(25.f)), mainRef));
+		NkRtQuat handQ =
+			QMul(QFromAxisAngle(axis, Rad(80.f)), QMul(QFromAxisAngle(AnyPerpendicular(axis), Rad(25.f)), handRef));
 		auto SetLandmark = [&](const NkRtQuat &qa, const NkRtQuat &qm) {
 			local[(usize)h.foreArmR] = MatFrom(qa, V3(1.f, 1.f, 1.f), Origin(h.bindLocal[(usize)h.foreArmR]));
 			local[(usize)h.handR] = MatFrom(qm, V3(1.f, 1.f, 1.f), Origin(h.bindLocal[(usize)h.handR]));
 		};
-		SetLandmark(before, mainQ);
+		SetLandmark(before, handQ);
 		rig.LocalToWorld(local.Data(), worldBefore.Data());
 		NkRtTwistLimit bound;
 		bound.minAngle = Rad(-20.f);
 		bound.maxAngle = Rad(20.f);
 		const float32 forearmBefore = NkRtBoneTwist(beforeRef, before, axis);
-		const NkRtTwistCarry r = NkRtLimitTwistCarry(before, mainQ, mainRef, axis, bound);
-		SetLandmark(before, mainQ);
+		const NkRtTwistCarry r = NkRtLimitTwistCarry(before, handQ, handRef, axis, bound);
+		SetLandmark(before, handQ);
 		rig.LocalToWorld(local.Data(), world.Data());
 		const float32 orientation = Gap(QFromMat(worldBefore[(usize)h.handR]), QFromMat(world[(usize)h.handR]));
 		const float32 place = Distance(Origin(worldBefore[(usize)h.handR]), Origin(world[(usize)h.handR]));
@@ -237,9 +237,9 @@ TEST_CASE(NKAnima, TW3_Twist_limit_and_carry_to_the_parent) {
 		ASSERT_TRUE_MSG(orientation < 1e-3f, "la main garde son orientation dans le monde (< 1e-3 rad)");
 		ASSERT_TRUE_MSG(place < 1e-5f, "la main garde sa place dans le monde");
 		// Dans la borne : rien n'est touche, au bit pres.
-		NkRtQuat a2 = beforeRef, m2 = QMul(QFromAxisAngle(axis, Rad(12.f)), mainRef);
+		NkRtQuat a2 = beforeRef, m2 = QMul(QFromAxisAngle(axis, Rad(12.f)), handRef);
 		const NkRtQuat a0 = a2, m0 = m2;
-		const NkRtTwistCarry r2 = NkRtLimitTwistCarry(a2, m2, mainRef, axis, bound);
+		const NkRtTwistCarry r2 = NkRtLimitTwistCarry(a2, m2, handRef, axis, bound);
 		ASSERT_TRUE_MSG(r2.carried == 0.f && std::memcmp(&a2, &a0, sizeof(a0)) == 0 &&
 							std::memcmp(&m2, &m0, sizeof(m0)) == 0,
 						"dans la borne, les deux rotations sont rendues telles quelles");
@@ -256,7 +256,7 @@ TEST_CASE(NKAnima, TW3_Twist_limit_and_carry_to_the_parent) {
 // De meme pour le bras (la torsion de l'os lui-meme, retenue a l'epaule).
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, TW4_Twist_bones_share_the_twist) {
-	Mutations _m;
+	NkMutations _m;
 	constexpr uint32 kRings = 11u;
 	const float32 torsion = Rad(90.f);
 	for (int32 regime = 0; regime < 2; ++regime) {
@@ -362,7 +362,7 @@ TEST_CASE(NKAnima, TW4_Twist_bones_share_the_twist) {
 // elle n'a bouge NI de place NI d'orientation dans le monde.  [mutation : twist_no_carry]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, TW5_A_bone_twist_handed_to_its_child) {
-	Mutations _m;
+	NkMutations _m;
 	for (int32 twisted = 0; twisted < 2; ++twisted) {
 		NkRtTestHumanoid h;
 		NkRtMakeTestHumanoid(h, twisted != 0);
@@ -375,28 +375,28 @@ TEST_CASE(NKAnima, TW5_A_bone_twist_handed_to_its_child) {
 		worldBefore.Resize(n);
 		for (uint32 j = 0; j < n; ++j)
 			local[j] = h.bindLocal[j];
-		const NkRtQuat mainRef = QFromMat(h.bindLocal[(usize)h.handR]),
+		const NkRtQuat handRef = QFromMat(h.bindLocal[(usize)h.handR]),
 					   beforeRef = QFromMat(h.bindLocal[(usize)h.foreArmR]);
 		const NkVec3f axis = BoneAxis(h, h.handR);
 		NkRtQuat before =
 			QMul(beforeRef, QMul(QFromAxisAngle(AnyPerpendicular(axis), Rad(60.f)), QFromAxisAngle(axis, Rad(30.f))));
-		NkRtQuat mainQ = QMul(QFromAxisAngle(AnyPerpendicular(axis), Rad(-15.f)), mainRef);
+		NkRtQuat handQ = QMul(QFromAxisAngle(AnyPerpendicular(axis), Rad(-15.f)), handRef);
 		auto SetLandmark = [&](const NkRtQuat &qa, const NkRtQuat &qm) {
 			local[(usize)h.foreArmR] = MatFrom(qa, V3(1.f, 1.f, 1.f), Origin(h.bindLocal[(usize)h.foreArmR]));
 			local[(usize)h.handR] = MatFrom(qm, V3(1.f, 1.f, 1.f), Origin(h.bindLocal[(usize)h.handR]));
 		};
-		SetLandmark(before, mainQ);
+		SetLandmark(before, handQ);
 		rig.LocalToWorld(local.Data(), worldBefore.Data());
-		const float32 handBefore = NkRtChildTwist(mainRef, mainQ, axis);
+		const float32 handBefore = NkRtChildTwist(handRef, handQ, axis);
 		NkRtTwistLimit bound;
 		bound.minAngle = 0.f;
 		bound.maxAngle = 0.f;
-		const NkRtTwistCarry r = NkRtLimitTwistToChild(before, mainQ, beforeRef, axis, bound);
-		SetLandmark(before, mainQ);
+		const NkRtTwistCarry r = NkRtLimitTwistToChild(before, handQ, beforeRef, axis, bound);
+		SetLandmark(before, handQ);
 		rig.LocalToWorld(local.Data(), world.Data());
 		const float32 orientation = Gap(QFromMat(worldBefore[(usize)h.handR]), QFromMat(world[(usize)h.handR]));
 		const float32 place = Distance(Origin(worldBefore[(usize)h.handR]), Origin(world[(usize)h.handR]));
-		const float32 taken = NkRtChildTwist(mainRef, mainQ, axis) - handBefore;
+		const float32 taken = NkRtChildTwist(handRef, handQ, axis) - handBefore;
 		std::printf("  [TW5] reperes %s : avant-bras %.2f -> %.2f deg (borne 0), la main a pris %.2f deg ; la main "
 					"dans le monde : "
 					"orientation a %.2e rad, place a %.2e m\n",

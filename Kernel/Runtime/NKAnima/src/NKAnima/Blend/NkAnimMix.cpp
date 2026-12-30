@@ -11,9 +11,10 @@
 
 #include "NKFileSystem/NkFile.h"
 #include "NKLogger/NkLog.h"
+#include "NKMemory/NkUtils.h" // 30/12/2026 : memory::NkMemCopy (avant : std::memcpy)
 
 #include <cmath>
-#include <cstring>
+#include <cstring> // std::strncmp, sans équivalent exact dans le noyau
 
 namespace nkentseu {
 	namespace anim {
@@ -98,46 +99,46 @@ namespace nkentseu {
 			}
 
 			// ── Les octets du fichier (.nkanimctl) ──────────────────────────────
-			struct Writer {
+			struct NkWriter {
 					NkVector<nk_uint8> buf;
 
-					void raw(const void *p, usize n) {
+					void Raw(const void *p, usize n) {
 						const nk_uint8 *b = (const nk_uint8 *)p;
 						for (usize i = 0; i < n; ++i) {
 							buf.PushBack(b[i]);
 						}
 					}
 
-					void u8(uint8 v) {
-						raw(&v, 1);
+					void U8(uint8 v) {
+						Raw(&v, 1);
 					}
 
-					void u32(uint32 v) {
-						raw(&v, 4);
+					void U32(uint32 v) {
+						Raw(&v, 4);
 					}
 
-					void f32(float32 v) {
-						raw(&v, 4);
+					void F32(float32 v) {
+						Raw(&v, 4);
 					}
 
-					void str(const NkString &s) {
+					void Str(const NkString &s) {
 						const uint32 n = (uint32)s.Size();
-						u32(n);
+						U32(n);
 						if (n) {
-							raw(s.CStr(), n);
+							Raw(s.CStr(), n);
 						}
 					}
 			};
 
-			struct Reader {
+			struct NkReader {
 					const nk_uint8 *p;
 					usize n, off = 0;
 					bool ok = true;
 
-					Reader(const nk_uint8 *d, usize len) : p(d), n(len) {
+					NkReader(const nk_uint8 *d, usize len) : p(d), n(len) {
 					}
 
-					bool need(usize c) {
+					bool Need(usize c) {
 						if (off + c > n) {
 							ok = false;
 							return false;
@@ -145,33 +146,33 @@ namespace nkentseu {
 						return true;
 					}
 
-					uint8 u8() {
-						return need(1) ? p[off++] : (uint8)0;
+					uint8 U8() {
+						return Need(1) ? p[off++] : (uint8)0;
 					}
 
-					uint32 u32() {
-						if (!need(4)) {
+					uint32 U32() {
+						if (!Need(4)) {
 							return 0;
 						}
 						uint32 v;
-						std::memcpy(&v, p + off, 4);
+						memory::NkMemCopy(&v, p + off, 4);
 						off += 4;
 						return v;
 					}
 
-					float32 f32() {
-						if (!need(4)) {
+					float32 F32() {
+						if (!Need(4)) {
 							return 0.f;
 						}
 						float32 v;
-						std::memcpy(&v, p + off, 4);
+						memory::NkMemCopy(&v, p + off, 4);
 						off += 4;
 						return v;
 					}
 
-					NkString str() {
-						const uint32 len = u32();
-						if (!need(len)) {
+					NkString Str() {
+						const uint32 len = U32();
+						if (!Need(len)) {
 							return NkString();
 						}
 						NkString s((const char *)(p + off), (usize)len);
@@ -180,10 +181,10 @@ namespace nkentseu {
 					}
 			};
 
-			void Section(Writer &w, uint32 tag, const Writer &s) {
-				w.u32(tag);
-				w.u32((uint32)s.buf.Size());
-				w.raw(s.buf.Data(), s.buf.Size());
+			void Section(NkWriter &w, uint32 tag, const NkWriter &s) {
+				w.U32(tag);
+				w.U32((uint32)s.buf.Size());
+				w.Raw(s.buf.Data(), s.buf.Size());
 			}
 
 			float32 ParamValue(const NkAnimStateMachine &sm, const NkString &name) {
@@ -806,25 +807,25 @@ namespace nkentseu {
 			if (out.Size() < 12) {
 				return;
 			}
-			Writer w;
+			NkWriter w;
 			uint32 added = 0;
 			if (!layers.Empty()) {
 				// 'LAYR' : [version=1] [n] par couche : [nom] [poids] [mode(u8)] [masque]
 				//   [parametre de poids] [taille(u32)] [la machine, fichier complet]
-				Writer s;
-				s.u32(1);
-				s.u32((uint32)layers.Size());
+				NkWriter s;
+				s.U32(1);
+				s.U32((uint32)layers.Size());
 				for (uint32 i = 0; i < (uint32)layers.Size(); ++i) {
 					const NkAnimLayer &l = layers[i];
-					s.str(l.name);
-					s.f32(l.weight);
-					s.u8((uint8)l.mode);
-					s.str(l.mask);
-					s.str(l.weightParam);
+					s.Str(l.name);
+					s.F32(l.weight);
+					s.U8((uint8)l.mode);
+					s.Str(l.mask);
+					s.Str(l.weightParam);
 					NkVector<nk_uint8> m;
 					l.machine.SaveToBytes(m);
-					s.u32((uint32)m.Size());
-					s.raw(m.Data(), m.Size());
+					s.U32((uint32)m.Size());
+					s.Raw(m.Data(), m.Size());
 				}
 				Section(w, kSectionLAYR, s);
 				++added;
@@ -832,22 +833,22 @@ namespace nkentseu {
 			if (!blendSpaces.Empty()) {
 				// 'BLND' : [version=1] [n] par arbre : [nom] [dims(u8)] [paramX] [paramY]
 				//   [synchro(u8)] [nbEch] par echantillon : [clip] [x] [y] [vitesse]
-				Writer s;
-				s.u32(1);
-				s.u32((uint32)blendSpaces.Size());
+				NkWriter s;
+				s.U32(1);
+				s.U32((uint32)blendSpaces.Size());
 				for (uint32 i = 0; i < (uint32)blendSpaces.Size(); ++i) {
 					const NkBlendSpaceDef &b = blendSpaces[i];
-					s.str(b.name);
-					s.u8(b.dims);
-					s.str(b.paramX);
-					s.str(b.paramY);
-					s.u8(b.syncPhase ? 1 : 0);
-					s.u32((uint32)b.samples.Size());
+					s.Str(b.name);
+					s.U8(b.dims);
+					s.Str(b.paramX);
+					s.Str(b.paramY);
+					s.U8(b.syncPhase ? 1 : 0);
+					s.U32((uint32)b.samples.Size());
 					for (uint32 k = 0; k < (uint32)b.samples.Size(); ++k) {
-						s.str(b.samples[k].clip);
-						s.f32(b.samples[k].x);
-						s.f32(b.samples[k].y);
-						s.f32(b.samples[k].rate);
+						s.Str(b.samples[k].clip);
+						s.F32(b.samples[k].x);
+						s.F32(b.samples[k].y);
+						s.F32(b.samples[k].rate);
 					}
 				}
 				Section(w, kSectionBLND, s);
@@ -856,16 +857,16 @@ namespace nkentseu {
 			if (!masks.Empty()) {
 				// 'MASK' : [version=1] [n] par masque : [nom] [nbEntrees] par entree :
 				//   [chemin] [poids] [descendants(u8)]
-				Writer s;
-				s.u32(1);
-				s.u32((uint32)masks.Size());
+				NkWriter s;
+				s.U32(1);
+				s.U32((uint32)masks.Size());
 				for (uint32 i = 0; i < (uint32)masks.Size(); ++i) {
-					s.str(masks[i].name);
-					s.u32((uint32)masks[i].entries.Size());
+					s.Str(masks[i].name);
+					s.U32((uint32)masks[i].entries.Size());
 					for (uint32 k = 0; k < (uint32)masks[i].entries.Size(); ++k) {
-						s.str(masks[i].entries[k].path);
-						s.f32(masks[i].entries[k].weight);
-						s.u8(masks[i].entries[k].children ? 1 : 0);
+						s.Str(masks[i].entries[k].path);
+						s.F32(masks[i].entries[k].weight);
+						s.U8(masks[i].entries[k].children ? 1 : 0);
 					}
 				}
 				Section(w, kSectionMASK, s);
@@ -875,9 +876,9 @@ namespace nkentseu {
 				return; // une machine seule : le fichier d'avant, octet pour octet
 			}
 			uint32 count = 0;
-			std::memcpy(&count, out.Data() + 8, 4);
+			memory::NkMemCopy(&count, out.Data() + 8, 4);
 			count += added;
-			std::memcpy(out.Data() + 8, &count, 4);
+			memory::NkMemCopy(out.Data() + 8, &count, 4);
 			for (uint32 i = 0; i < (uint32)w.buf.Size(); ++i) {
 				out.PushBack(w.buf[i]);
 			}
@@ -890,32 +891,32 @@ namespace nkentseu {
 			layers.Clear();
 			blendSpaces.Clear();
 			masks.Clear();
-			Reader r(data, size);
-			if (r.u32() != kMagicCtl) {
+			NkReader r(data, size);
+			if (r.U32() != kMagicCtl) {
 				return true; // un .nkanim v3 (machine du 29/09) : la base seule
 			}
-			r.u32(); // version
-			const uint32 count = r.u32();
+			r.U32(); // version
+			const uint32 count = r.U32();
 			for (uint32 sct = 0; sct < count && r.ok; ++sct) {
-				const uint32 tag = r.u32();
-				const uint32 size = r.u32();
-				if (!r.need(size)) {
+				const uint32 tag = r.U32();
+				const uint32 size = r.U32();
+				if (!r.Need(size)) {
 					break;
 				}
-				Reader s(r.p + r.off, size);
+				NkReader s(r.p + r.off, size);
 				r.off += size;
-				if (tag == kSectionLAYR && s.u32() == 1u) {
-					const uint32 n = s.u32();
+				if (tag == kSectionLAYR && s.U32() == 1u) {
+					const uint32 n = s.U32();
 					for (uint32 i = 0; i < n && s.ok && i + 1 < NK_ANIM_MAX_LAYERS; ++i) {
 						NkAnimLayer l;
-						l.name = s.str();
-						l.weight = s.f32();
-						const uint8 mode = s.u8();
+						l.name = s.Str();
+						l.weight = s.F32();
+						const uint8 mode = s.U8();
 						l.mode = mode == 1 ? NkLayerMode::NK_LayerMode_Additive : NkLayerMode::NK_LayerMode_Override;
-						l.mask = s.str();
-						l.weightParam = s.str();
-						const uint32 tm = s.u32();
-						if (!s.need(tm)) {
+						l.mask = s.Str();
+						l.weightParam = s.Str();
+						const uint32 tm = s.U32();
+						if (!s.Need(tm)) {
 							break;
 						}
 						const bool ok = l.machine.LoadFromBytes(s.p + s.off, tm);
@@ -924,45 +925,45 @@ namespace nkentseu {
 							layers.PushBack(l);
 						}
 					}
-				} else if (tag == kSectionBLND && s.u32() == 1u) {
-					const uint32 n = s.u32();
+				} else if (tag == kSectionBLND && s.U32() == 1u) {
+					const uint32 n = s.U32();
 					for (uint32 i = 0; i < n && s.ok; ++i) {
 						NkBlendSpaceDef b;
-						b.name = s.str();
-						b.dims = s.u8();
-						b.paramX = s.str();
-						b.paramY = s.str();
-						b.syncPhase = s.u8() != 0;
-						uint32 ne = s.u32();
+						b.name = s.Str();
+						b.dims = s.U8();
+						b.paramX = s.Str();
+						b.paramY = s.Str();
+						b.syncPhase = s.U8() != 0;
+						uint32 ne = s.U32();
 						if (ne > (s.n - s.off) / 16u) {
 							ne = 0;
 						}
 						for (uint32 k = 0; k < ne && s.ok; ++k) {
 							NkBlendSample e;
-							e.clip = s.str();
-							e.x = s.f32();
-							e.y = s.f32();
-							e.rate = s.f32();
+							e.clip = s.Str();
+							e.x = s.F32();
+							e.y = s.F32();
+							e.rate = s.F32();
 							b.samples.PushBack(e);
 						}
 						if (s.ok) {
 							blendSpaces.PushBack(b);
 						}
 					}
-				} else if (tag == kSectionMASK && s.u32() == 1u) {
-					const uint32 n = s.u32();
+				} else if (tag == kSectionMASK && s.U32() == 1u) {
+					const uint32 n = s.U32();
 					for (uint32 i = 0; i < n && s.ok; ++i) {
 						NkAnimMask m;
-						m.name = s.str();
-						uint32 ne = s.u32();
+						m.name = s.Str();
+						uint32 ne = s.U32();
 						if (ne > (s.n - s.off) / 9u) {
 							ne = 0;
 						}
 						for (uint32 k = 0; k < ne && s.ok; ++k) {
 							NkAnimMask::Entry e;
-							e.path = s.str();
-							e.weight = s.f32();
-							e.children = s.u8() != 0;
+							e.path = s.Str();
+							e.weight = s.F32();
+							e.children = s.U8() != 0;
 							m.entries.PushBack(e);
 						}
 						if (s.ok) {

@@ -14,19 +14,19 @@ namespace nkentseu {
 		namespace rt {
 
 			namespace {
-				struct P2 {
+				struct NkPoint2 {
 						float32 x, z;
 				};
 
-				float32 Cross(const P2 &o, const P2 &a, const P2 &b) {
+				float32 Cross(const NkPoint2 &o, const NkPoint2 &a, const NkPoint2 &b) {
 					return (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x);
 				}
 
 				/// Enveloppe convexe (chaine monotone d'Andrew), sens trigonometrique.
-				uint32 ConvexHull(P2 *p, uint32 n, P2 *h) {
+				uint32 ConvexHull(NkPoint2 *p, uint32 n, NkPoint2 *h) {
 					// Tri par insertion (n <= 32).
 					for (uint32 i = 1; i < n; ++i) {
-						const P2 v = p[i];
+						const NkPoint2 v = p[i];
 						uint32 k = i;
 						while (k > 0 && (p[k - 1].x > v.x || (p[k - 1].x == v.x && p[k - 1].z > v.z))) {
 							p[k] = p[k - 1];
@@ -53,7 +53,7 @@ namespace nkentseu {
 					return k > 1 ? k - 1 : k;
 				}
 
-				float32 DistSegment(const P2 &q, const P2 &a, const P2 &b) {
+				float32 DistSegment(const NkPoint2 &q, const NkPoint2 &a, const NkPoint2 &b) {
 					const float32 ux = b.x - a.x, uz = b.z - a.z;
 					const float32 l2 = ux * ux + uz * uz;
 					float32 t = l2 > 1e-12f ? ((q.x - a.x) * ux + (q.z - a.z) * uz) / l2 : 0.f;
@@ -62,7 +62,7 @@ namespace nkentseu {
 					return std::sqrt(dx * dx + dz * dz);
 				}
 
-				float32 HullMargin(const P2 &q, const P2 *h, uint32 k) {
+				float32 HullMargin(const NkPoint2 &q, const NkPoint2 *h, uint32 k) {
 					if (k == 0)
 						return -1e30f;
 					if (k == 1)
@@ -72,8 +72,8 @@ namespace nkentseu {
 					bool inside = true;
 					float32 dmin = 1e30f;
 					for (uint32 i = 0; i < k; ++i) {
-						const P2 &a = h[i];
-						const P2 &b = h[(i + 1) % k];
+						const NkPoint2 &a = h[i];
+						const NkPoint2 &b = h[(i + 1) % k];
 						if (Cross(a, b, q) < 0.f)
 							inside = false;
 						const float32 d = DistSegment(q, a, b);
@@ -87,12 +87,12 @@ namespace nkentseu {
 			float32 NkLiveBalance::SignedMargin(const NkVec3f &p, const NkVec3f *pts, uint32 count) {
 				if (pts == nullptr || count == 0u)
 					return -1e30f;
-				P2 tmp[kMaxSupport], h[2u * kMaxSupport + 2u];
+				NkPoint2 tmp[kMaxSupport], h[2u * kMaxSupport + 2u];
 				const uint32 n = count < kMaxSupport ? count : kMaxSupport;
 				for (uint32 i = 0; i < n; ++i)
-					tmp[i] = P2{pts[i].x, pts[i].z};
+					tmp[i] = NkPoint2{pts[i].x, pts[i].z};
 				const uint32 k = ConvexHull(tmp, n, h);
-				return HullMargin(P2{p.x, p.z}, h, k);
+				return HullMargin(NkPoint2{p.x, p.z}, h, k);
 			}
 
 			bool NkLiveBalance::Setup(const NkRtRig &rig, int32 pelvis) {
@@ -161,18 +161,18 @@ namespace nkentseu {
 				float32 targetX = 0.f, targetZ = 0.f;
 				float32 margin = -1e30f;
 				if (support != nullptr && count > 0u) {
-					P2 tmp[kMaxSupport], h[2u * kMaxSupport + 2u];
+					NkPoint2 tmp[kMaxSupport], h[2u * kMaxSupport + 2u];
 					const uint32 n = count < kMaxSupport ? count : kMaxSupport;
 					float32 cx = 0.f, cz = 0.f;
 					for (uint32 i = 0; i < n; ++i) {
-						tmp[i] = P2{support[i].x, support[i].z};
+						tmp[i] = NkPoint2{support[i].x, support[i].z};
 						cx += support[i].x;
 						cz += support[i].z;
 					}
 					cx /= (float32)n;
 					cz /= (float32)n;
 					const uint32 k = ConvexHull(tmp, n, h);
-					const P2 c0{mCom.x, mCom.z};
+					const NkPoint2 c0{mCom.x, mCom.z};
 					margin = HullMargin(c0, h, k);
 					mMarginBefore = margin;
 					const NkLiveBalanceSettings &s = settings;
@@ -181,7 +181,7 @@ namespace nkentseu {
 						float32 lo = 0.f, hi = 1.f;
 						for (uint32 it = 0; it < 14u; ++it) {
 							const float32 m = 0.5f * (lo + hi);
-							const P2 q{c0.x + (cx - c0.x) * m, c0.z + (cz - c0.z) * m};
+							const NkPoint2 q{c0.x + (cx - c0.x) * m, c0.z + (cz - c0.z) * m};
 							if (HullMargin(q, h, k) >= s.targetMargin)
 								hi = m;
 							else

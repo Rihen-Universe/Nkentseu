@@ -35,15 +35,15 @@ using nkentseu::math::NkVec3f;
 
 namespace {
 
-	struct Mutations {
-			Mutations() {
+	struct NkMutations {
+			NkMutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				NkRtSetMutations((e != nullptr && std::strstr(e, "gait_no_stride") != nullptr)
 									 ? (uint32)NK_RtMutation_Gait_No_Stride
 									 : 0u);
 			}
 
-			~Mutations() {
+			~NkMutations() {
 				NkRtSetMutations(0u);
 			}
 	};
@@ -104,7 +104,7 @@ namespace {
 //                                                      [mutation : gait_no_stride]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, GC1_Stride_speed_and_rest_of_a_walk_cycle) {
-	Mutations _m;
+	NkMutations _m;
 	NkVector<NkVec3f> root;
 	NkVector<NkVector<NkVec3f>> feet;
 	Stair(1.f, root, feet);
@@ -141,7 +141,7 @@ TEST_CASE(NKAnima, GC1_Stride_speed_and_rest_of_a_walk_cycle) {
 //                                                      [mutation : gait_no_stride]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, GC2_At_cycle_speed_a_planted_foot_stays_planted) {
-	Mutations _m;
+	NkMutations _m;
 	NkVector<NkVec3f> root;
 	NkVector<NkVector<NkVec3f>> feet;
 	Stair(1.f, root, feet);
@@ -204,7 +204,7 @@ TEST_CASE(NKAnima, GC2_At_cycle_speed_a_planted_foot_stays_planted) {
 //                                                      [mutation : gait_no_stride]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, GC3_A_walk_cycle_scales_to_the_character) {
-	Mutations _m;
+	NkMutations _m;
 	NkVector<NkVec3f> r1, r2;
 	NkVector<NkVector<NkVec3f>> p1, p2;
 	Stair(1.f, r1, p1);

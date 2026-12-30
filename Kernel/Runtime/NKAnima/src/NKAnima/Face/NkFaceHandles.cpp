@@ -585,7 +585,7 @@ namespace nkentseu {
 				mHandles.PushBack(f);
 			}
 			// LA CONTRE-EPREUVE (bancs) : le coin gauche des levres pilote les formes du sourcil gauche.
-			if ((mutation & NK_FaceHandleMutation_WrongZone) != 0u) {
+			if ((mutation & NK_FaceHandleMutation_Wrong_Zone) != 0u) {
 				const int32 c = Find("corner_L");
 				const int32 b = Find("brow_L");
 				if (c >= 0 && b >= 0) {

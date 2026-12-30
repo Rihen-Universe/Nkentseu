@@ -24,16 +24,16 @@ namespace nkentseu {
 
 			/// Les paires de cotes reconnues dans un nom : la premiere moitie est la
 			/// GAUCHE. Suffixes, prefixes, puis mots (dans cet ordre de priorite).
-			struct Pair {
+			struct NkBonePair {
 					const char *g;
 					const char *d;
 			};
 
-			const Pair kSuffixes[] = {{".L", ".R"}, {".l", ".r"}, {"_L", "_R"},
+			const NkBonePair kSuffixes[] = {{".L", ".R"}, {".l", ".r"}, {"_L", "_R"},
 									  {"_l", "_r"}, {"-L", "-R"}, {" L", " R"}};
-			const Pair kPrefixes[] = {{"L_", "R_"}, {"l_", "r_"}, {"L.", "R."}};
+			const NkBonePair kPrefixes[] = {{"L_", "R_"}, {"l_", "r_"}, {"L.", "R."}};
 			// Les infixes (« arm_joint_L_2 » de CesiumMan, « hand.L.001 ») avant les mots.
-			const Pair kWords[] = {{"_L_", "_R_"},		 {"_l_", "_r_"},	  {".L.", ".R."},	 {"-L-", "-R-"},
+			const NkBonePair kWords[] = {{"_L_", "_R_"},		 {"_l_", "_r_"},	  {".L.", ".R."},	 {"-L-", "-R-"},
 								   {"Left", "Right"},	 {"left", "right"},	  {"LEFT", "RIGHT"}, {"Gauche", "Droite"},
 								   {"gauche", "droite"}, {"GAUCHE", "DROITE"}};
 
@@ -54,7 +54,7 @@ namespace nkentseu {
 					return NkString();
 				}
 				const usize l = std::strlen(name);
-				for (const Pair &p : kSuffixes) {
+				for (const NkBonePair &p : kSuffixes) {
 					for (int32 k = 0; k < 2; ++k) {
 						const char *from = k == 0 ? p.g : p.d;
 						const char *to = k == 0 ? p.d : p.g;
@@ -66,7 +66,7 @@ namespace nkentseu {
 						}
 					}
 				}
-				for (const Pair &p : kPrefixes) {
+				for (const NkBonePair &p : kPrefixes) {
 					for (int32 k = 0; k < 2; ++k) {
 						const char *from = k == 0 ? p.g : p.d;
 						const char *to = k == 0 ? p.d : p.g;
@@ -78,7 +78,7 @@ namespace nkentseu {
 						}
 					}
 				}
-				for (const Pair &p : kWords) {
+				for (const NkBonePair &p : kWords) {
 					for (int32 k = 0; k < 2; ++k) {
 						const char *from = k == 0 ? p.g : p.d;
 						const char *to = k == 0 ? p.d : p.g;
@@ -277,7 +277,7 @@ namespace nkentseu {
 			// Un nom de cote garde son suffixe de cote A LA FIN (« doigt.001.L ») : la
 			// symetrie le relit.
 			NkString side;
-			for (const Pair &p : kSuffixes) {
+			for (const NkBonePair &p : kSuffixes) {
 				for (int32 k = 0; k < 2 && side.Empty(); ++k) {
 					const char *s = k == 0 ? p.g : p.d;
 					if (EndsWith(root.CStr(), s)) {

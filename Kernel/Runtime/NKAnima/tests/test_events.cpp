@@ -30,8 +30,8 @@ using namespace nkentseu::anim;
 
 namespace {
 
-	struct Mutations {
-			Mutations() {
+	struct NkMutations {
+			NkMutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				uint32 bits = 0u;
 				if (e != nullptr) {
@@ -41,7 +41,7 @@ namespace {
 				NkClipEventSetMutations(bits);
 			}
 
-			~Mutations() {
+			~NkMutations() {
 				NkClipEventSetMutations(0u);
 			}
 	};
@@ -63,7 +63,7 @@ namespace {
 //                                  [mutations : clip_events_closed ; clip_events_no_loop]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, EV1_Each_event_once_per_cycle) {
-	Mutations _m;
+	NkMutations _m;
 	NkClipEventTrack p;
 	Stair(p);
 	ASSERT_TRUE(p.events[0].name == NkString("pied_gauche") && p.events[2].name == NkString("souffle"));
@@ -118,7 +118,7 @@ TEST_CASE(NKAnima, EV1_Each_event_once_per_cycle) {
 // et souffle, une fois.                                  [mutation : clip_events_no_loop]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, EV2_Time_jumps_and_reverse_play) {
-	Mutations _m;
+	NkMutations _m;
 	NkClipEventTrack p;
 	Stair(p);
 	NkVector<uint32> jump, backward, one;

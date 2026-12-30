@@ -45,8 +45,8 @@ namespace {
 	constexpr float32 kPi = 3.14159265358979f;
 	constexpr float32 kDeg = kPi / 180.f;
 
-	struct Mutations {
-			Mutations() {
+	struct NkMutations {
+			NkMutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				uint32 bits = 0u;
 				if (e != nullptr) {
@@ -58,13 +58,13 @@ namespace {
 				NkRootMotionSetMutations(bits);
 			}
 
-			~Mutations() {
+			~NkMutations() {
 				NkRootMotionSetMutations(0u);
 			}
 	};
 
 	/// La forme d'un clip : position et lacet de la racine a l'instant t (0..1 s).
-	struct Shape {
+	struct NkTestShape {
 			float32 advance = 0.f;	 ///< metres par seconde, droit devant (+Z au depart)
 			float32 iteration = 0.f; ///< lacet par seconde (radians) : la marche tourne
 			float32 radius = 0.f;	 ///< si tour != 0 et rayon > 0 : un arc de ce rayon
@@ -74,7 +74,7 @@ namespace {
 	/// Un clip LOCAL d'une seconde, deux os (la racine, un enfant), 31 cles. La racine
 	/// a une rotation de repos quelconque, tangue de +-6 degres et monte et descend de
 	/// 3 cm (deux pas par seconde) : rien de cela n'est du mouvement de racine.
-	void Fabricate(const Shape &f, NkAnimationClip &c, bool loop = true) {
+	void Fabricate(const NkTestShape &f, NkAnimationClip &c, bool loop = true) {
 		c.name = "marche";
 		c.duration = 1.f;
 		c.loop = loop;
@@ -120,8 +120,8 @@ namespace {
 // boucle pas s'arrete a sa fin.                            [mutation : rootmotion_no_wrap]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, RM1_Straight_walk_and_the_loop) {
-	Mutations _m;
-	Shape f;
+	NkMutations _m;
+	NkTestShape f;
 	f.advance = 1.4f;
 	NkAnimationClip clip;
 	Fabricate(f, clip);
@@ -169,8 +169,8 @@ TEST_CASE(NKAnima, RM1_Straight_walk_and_the_loop) {
 // personnage tourne vers l'est avance vers l'est.       [mutation : rootmotion_world_frame]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, RM2_A_turning_walk_returns_to_its_start) {
-	Mutations _m;
-	Shape f;
+	NkMutations _m;
+	NkTestShape f;
 	f.iteration = 0.5f * kPi;
 	f.radius = 2.f;
 	NkAnimationClip clip;
@@ -214,7 +214,7 @@ TEST_CASE(NKAnima, RM2_A_turning_walk_returns_to_its_start) {
 					"le tour complet ramene au depart");
 	ASSERT_TRUE_MSG(rt::Length(pos) < 2e-3f && std::fabs(yaw - 2.f * kPi) < 1e-3f, "image par image aussi");
 
-	Shape straight;
+	NkTestShape straight;
 	straight.advance = 1.4f;
 	NkAnimationClip walk;
 	Fabricate(straight, walk);
@@ -231,8 +231,8 @@ TEST_CASE(NKAnima, RM2_A_turning_walk_returns_to_its_start) {
 // personnage dans le mauvais sens au milieu du geste).  [mutation : rootmotion_yaw_wrapped]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, RM3_Yaw_accumulates) {
-	Mutations _m;
-	Shape f;
+	NkMutations _m;
+	NkTestShape f;
 	f.iteration = 1.5f * kPi;
 	NkAnimationClip clip;
 	Fabricate(f, clip);
@@ -256,8 +256,8 @@ TEST_CASE(NKAnima, RM3_Yaw_accumulates) {
 //                                                       [mutation : rootmotion_strip_off]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, RM4_The_in_place_pose) {
-	Mutations _m;
-	Shape f;
+	NkMutations _m;
+	NkTestShape f;
 	f.iteration = 0.5f * kPi;
 	f.radius = 2.f;
 	f.departure = 0.4f;

@@ -376,52 +376,52 @@ namespace nkentseu {
 			// La disposition de la machine dans l'editeur (.nkanimctl, page Animateur).
 			constexpr uint32 kNkAnimSectionGRPH = 0x48505247; // 'GRPH' (little-endian)
 
-			struct ByteWriter {
+			struct NkByteWriter {
 					NkVector<nk_uint8> buf;
 
-					void raw(const void *p, usize n) {
+					void Raw(const void *p, usize n) {
 						const nk_uint8 *b = (const nk_uint8 *)p;
 						for (usize i = 0; i < n; ++i)
 							buf.PushBack(b[i]);
 					}
 
-					void u8(uint8 v) {
-						raw(&v, 1);
+					void U8(uint8 v) {
+						Raw(&v, 1);
 					}
 
-					void u32(uint32 v) {
-						raw(&v, 4);
+					void U32(uint32 v) {
+						Raw(&v, 4);
 					}
 
-					void i32(int32 v) {
-						raw(&v, 4);
+					void I32(int32 v) {
+						Raw(&v, 4);
 					}
 
-					void f32(float32 v) {
-						raw(&v, 4);
+					void F32(float32 v) {
+						Raw(&v, 4);
 					}
 
-					void str(const NkString &s) {
+					void Str(const NkString &s) {
 						uint32 n = (uint32)s.Size();
-						u32(n);
+						U32(n);
 						if (n)
-							raw(s.CStr(), n);
+							Raw(s.CStr(), n);
 					}
 
-					void mat(const NkMat4f &m) {
-						raw(m.data, 16 * sizeof(float32));
+					void Mat(const NkMat4f &m) {
+						Raw(m.data, 16 * sizeof(float32));
 					}
 			};
 
-			struct ByteReader {
+			struct NkByteReader {
 					const nk_uint8 *p;
 					usize n, off = 0;
 					bool ok = true;
 
-					ByteReader(const nk_uint8 *d, usize len) : p(d), n(len) {
+					NkByteReader(const nk_uint8 *d, usize len) : p(d), n(len) {
 					}
 
-					bool need(usize c) {
+					bool Need(usize c) {
 						if (off + c > n) {
 							ok = false;
 							return false;
@@ -429,14 +429,14 @@ namespace nkentseu {
 						return true;
 					}
 
-					uint8 u8() {
-						if (!need(1))
+					uint8 U8() {
+						if (!Need(1))
 							return 0;
 						return p[off++];
 					}
 
-					uint32 u32() {
-						if (!need(4))
+					uint32 U32() {
+						if (!Need(4))
 							return 0;
 						uint32 v;
 						memcpy(&v, p + off, 4);
@@ -444,8 +444,8 @@ namespace nkentseu {
 						return v;
 					}
 
-					int32 i32() {
-						if (!need(4))
+					int32 I32() {
+						if (!Need(4))
 							return 0;
 						int32 v;
 						memcpy(&v, p + off, 4);
@@ -453,8 +453,8 @@ namespace nkentseu {
 						return v;
 					}
 
-					float32 f32() {
-						if (!need(4))
+					float32 F32() {
+						if (!Need(4))
 							return 0;
 						float32 v;
 						memcpy(&v, p + off, 4);
@@ -462,19 +462,19 @@ namespace nkentseu {
 						return v;
 					}
 
-					NkString str() {
-						uint32 c = u32();
+					NkString Str() {
+						uint32 c = U32();
 						NkString s;
-						if (c && need(c)) {
+						if (c && Need(c)) {
 							s = NkString((const char *)(p + off), c);
 							off += c;
 						}
 						return s;
 					}
 
-					NkMat4f mat() {
+					NkMat4f Mat() {
 						NkMat4f m;
-						if (need(16 * sizeof(float32))) {
+						if (Need(16 * sizeof(float32))) {
 							memcpy(m.data, p + off, 16 * sizeof(float32));
 							off += 16 * sizeof(float32);
 						}
@@ -485,40 +485,40 @@ namespace nkentseu {
 			// Le CORPS d'un clip : tout ce qui suit [magic][version]. Extrait de
 			// SaveBinary / LoadBinary le 2026-09-29, sans changer un octet. La
 			// machine le SAUTE encore quand elle relit un .nkanim v3.
-			void WriteClipBody(ByteWriter &w, const NkAnimationClip &c) {
-				w.str(c.name);
-				w.f32(c.duration);
-				w.f32(c.fps);
-				w.u8(c.loop ? 1 : 0);
-				w.u32((uint32)c.boneTracks.Size());
+			void WriteClipBody(NkByteWriter &w, const NkAnimationClip &c) {
+				w.Str(c.name);
+				w.F32(c.duration);
+				w.F32(c.fps);
+				w.U8(c.loop ? 1 : 0);
+				w.U32((uint32)c.boneTracks.Size());
 				for (uint32 b = 0; b < (uint32)c.boneTracks.Size(); ++b) {
 					const NkAnimationTrack<NkMat4f> &tr = c.boneTracks[b];
-					w.str(tr.name);
-					w.u8(tr.enabled ? 1 : 0);
-					w.u32(tr.KeyCount());
+					w.Str(tr.name);
+					w.U8(tr.enabled ? 1 : 0);
+					w.U32(tr.KeyCount());
 					for (uint32 k = 0; k < tr.KeyCount(); ++k) {
 						const NkKeyframe<NkMat4f> &kf = tr.GetKey(k);
-						w.f32(kf.time);
-						w.mat(kf.value);
-						w.u8((uint8)kf.interp);
+						w.F32(kf.time);
+						w.Mat(kf.value);
+						w.U8((uint8)kf.interp);
 					}
 				}
 				// Section squelette (v2) : mode local + hiérarchie + inverseBind + topo.
-				w.u8(c.skeletalLocal ? 1 : 0);
-				w.u32((uint32)c.jointParent.Size());
+				w.U8(c.skeletalLocal ? 1 : 0);
+				w.U32((uint32)c.jointParent.Size());
 				for (uint32 j = 0; j < (uint32)c.jointParent.Size(); ++j)
-					w.i32(c.jointParent[j]);
-				w.u32((uint32)c.jointInverseBind.Size());
+					w.I32(c.jointParent[j]);
+				w.U32((uint32)c.jointInverseBind.Size());
 				for (uint32 j = 0; j < (uint32)c.jointInverseBind.Size(); ++j)
-					w.mat(c.jointInverseBind[j]);
-				w.u32((uint32)c.jointTopo.Size());
+					w.Mat(c.jointInverseBind[j]);
+				w.U32((uint32)c.jointTopo.Size());
 				for (uint32 j = 0; j < (uint32)c.jointTopo.Size(); ++j)
-					w.u32(c.jointTopo[j]);
+					w.U32(c.jointTopo[j]);
 			}
 
 			// Lit le corps d'un clip de version `ver` (1, 2 ou 3). Rend le nombre
 			// d'os lus ; l'appelant juge `r.ok`.
-			uint32 ReadClipBody(ByteReader &r, uint32 ver, NkAnimationClip &c) {
+			uint32 ReadClipBody(NkByteReader &r, uint32 ver, NkAnimationClip &c) {
 				// ⚠️ Tout COMPTE lu du fichier est borne par ce qui reste a lire
 				// (`taille` = octets minimum d'un element). Sans cette borne, un
 				// fichier etranger ou abime annoncait des milliards d'os : Resize
@@ -532,23 +532,23 @@ namespace nkentseu {
 					}
 					return count;
 				};
-				c.name = r.str();
-				c.duration = r.f32();
-				c.fps = r.f32();
-				c.loop = (r.u8() != 0);
-				uint32 count = bound(r.u32(), 9); // nom vide (4) + drapeau (1) + nombre de cles (4)
+				c.name = r.Str();
+				c.duration = r.F32();
+				c.fps = r.F32();
+				c.loop = (r.U8() != 0);
+				uint32 count = bound(r.U32(), 9); // nom vide (4) + drapeau (1) + nombre de cles (4)
 				c.boneTracks.Clear();
 				c.boneTracks.Resize(count);
 				c.boneCount = count;
 				for (uint32 b = 0; b < count; ++b) {
 					NkAnimationTrack<NkMat4f> &tr = c.boneTracks[b];
-					tr.name = r.str();
-					tr.enabled = (r.u8() != 0);
-					uint32 nk = bound(r.u32(), 4 + 16 * sizeof(float32) + 1); // temps + matrice + interp
+					tr.name = r.Str();
+					tr.enabled = (r.U8() != 0);
+					uint32 nk = bound(r.U32(), 4 + 16 * sizeof(float32) + 1); // temps + matrice + interp
 					for (uint32 k = 0; k < nk; ++k) {
-						float32 t = r.f32();
-						NkMat4f m = r.mat();
-						uint8 interp = r.u8();
+						float32 t = r.F32();
+						NkMat4f m = r.Mat();
+						uint8 interp = r.U8();
 						tr.AddKey(t, m, (NkInterpMode)interp);
 					}
 				}
@@ -558,19 +558,19 @@ namespace nkentseu {
 				c.jointInverseBind.Clear();
 				c.jointTopo.Clear();
 				if (ver >= 2) {
-					c.skeletalLocal = (r.u8() != 0);
-					uint32 np = bound(r.u32(), 4);
+					c.skeletalLocal = (r.U8() != 0);
+					uint32 np = bound(r.U32(), 4);
 					c.jointParent.Resize(np);
 					for (uint32 j = 0; j < np; ++j)
-						c.jointParent[j] = r.i32();
-					uint32 ni = bound(r.u32(), 16 * sizeof(float32));
+						c.jointParent[j] = r.I32();
+					uint32 ni = bound(r.U32(), 16 * sizeof(float32));
 					c.jointInverseBind.Resize(ni);
 					for (uint32 j = 0; j < ni; ++j)
-						c.jointInverseBind[j] = r.mat();
-					uint32 nt = bound(r.u32(), 4);
+						c.jointInverseBind[j] = r.Mat();
+					uint32 nt = bound(r.U32(), 4);
 					c.jointTopo.Resize(nt);
 					for (uint32 j = 0; j < nt; ++j)
-						c.jointTopo[j] = r.u32();
+						c.jointTopo[j] = r.U32();
 				}
 				// (R30, 02/10) Le fichier n'ecrit pas jointNames, mais chaque piste d'os
 				// porte le NOM de son os : les noms du squelette en reviennent (les
@@ -590,8 +590,8 @@ namespace nkentseu {
 		} // namespace
 
 		bool NkAnimationClip::SaveBinary(const NkString &path) const {
-			ByteWriter w;
-			w.u32(kNkAnimMagic);
+			NkByteWriter w;
+			w.U32(kNkAnimMagic);
 			// Sans piste de propriete : v2, OCTET POUR OCTET comme avant le 01/10 --
 			// un moteur d'hier relit tout clip qu'il savait deja lire.
 			const bool properties = !propertyTracks.Empty();
@@ -608,122 +608,122 @@ namespace nkentseu {
 			const bool shapes = !morphTracks.Empty();
 			const uint32 sectionCount =
 				(properties ? 1u : 0u) + (tangents ? 1u : 0u) + (sequence ? 1u : 0u) + (shapes ? 1u : 0u);
-			w.u32(sectionCount > 0 ? kNkAnimPropertiesVersion : kNkAnimVersion);
+			w.U32(sectionCount > 0 ? kNkAnimPropertiesVersion : kNkAnimVersion);
 			WriteClipBody(w, *this);
 			if (sectionCount > 0) {
-				w.u32(sectionCount);
+				w.U32(sectionCount);
 			}
 			if (properties) {
 				// [sectionCount] puis 'PROP' : [version(u32)=1] [nbPistes(u32)]
 				//   par piste : [cible] [propriete] [genre(u8)] [active(u8)] [nbCles(u32)]
 				//     par cle : [temps(f32)] [x y z w (4*f32)] [interp(u8)]
-				ByteWriter sct;
-				sct.u32(1);
-				sct.u32((uint32)propertyTracks.Size());
+				NkByteWriter sct;
+				sct.U32(1);
+				sct.U32((uint32)propertyTracks.Size());
 				for (uint32 i = 0; i < (uint32)propertyTracks.Size(); ++i) {
 					const NkPropertyTrack &p = propertyTracks[i];
-					sct.str(p.target);
-					sct.str(p.property);
-					sct.u8((uint8)p.kind);
-					sct.u8(p.curve.enabled ? 1 : 0);
-					sct.u32(p.curve.KeyCount());
+					sct.Str(p.target);
+					sct.Str(p.property);
+					sct.U8((uint8)p.kind);
+					sct.U8(p.curve.enabled ? 1 : 0);
+					sct.U32(p.curve.KeyCount());
 					for (uint32 k = 0; k < p.curve.KeyCount(); ++k) {
 						const NkKeyframe<NkVec4f> &kf = p.curve.GetKey(k);
-						sct.f32(kf.time);
-						sct.f32(kf.value.x);
-						sct.f32(kf.value.y);
-						sct.f32(kf.value.z);
-						sct.f32(kf.value.w);
-						sct.u8((uint8)kf.interp);
+						sct.F32(kf.time);
+						sct.F32(kf.value.x);
+						sct.F32(kf.value.y);
+						sct.F32(kf.value.z);
+						sct.F32(kf.value.w);
+						sct.U8((uint8)kf.interp);
 					}
 				}
-				w.u32(kNkAnimSectionPROP);
-				w.u32((uint32)sct.buf.Size());
-				w.raw(sct.buf.Data(), sct.buf.Size());
+				w.U32(kNkAnimSectionPROP);
+				w.U32((uint32)sct.buf.Size());
+				w.Raw(sct.buf.Data(), sct.buf.Size());
 			}
 			if (tangents) {
 				// 'TANG' : [version(u32)=1] [nbPistes(u32)] par piste : [nbCles(u32)]
 				//   par cle : [mode(u8)] et, si USER ou BREAK : [entree xyzw] [sortie xyzw]
-				ByteWriter sct;
-				sct.u32(1);
-				sct.u32((uint32)propertyTracks.Size());
+				NkByteWriter sct;
+				sct.U32(1);
+				sct.U32((uint32)propertyTracks.Size());
 				for (uint32 i = 0; i < (uint32)propertyTracks.Size(); ++i) {
 					const NkPropertyTrack &p = propertyTracks[i];
-					sct.u32(p.curve.KeyCount());
+					sct.U32(p.curve.KeyCount());
 					for (uint32 k = 0; k < p.curve.KeyCount(); ++k) {
 						const NkPropertyTangent tg =
 							k < (uint32)p.tangents.Size() ? p.tangents[k] : NkPropertyTangent();
-						sct.u8((uint8)tg.mode);
+						sct.U8((uint8)tg.mode);
 						if (tg.mode == NkTangentMode::NK_TangentMode_User ||
 							tg.mode == NkTangentMode::NK_TangentMode_Break) {
 							for (uint32 c = 0; c < 4; ++c) {
-								sct.f32(tg.in[c]);
+								sct.F32(tg.in[c]);
 							}
 							for (uint32 c = 0; c < 4; ++c) {
-								sct.f32(tg.out[c]);
+								sct.F32(tg.out[c]);
 							}
 						}
 					}
 				}
-				w.u32(kNkAnimSectionTANG);
-				w.u32((uint32)sct.buf.Size());
-				w.raw(sct.buf.Data(), sct.buf.Size());
+				w.U32(kNkAnimSectionTANG);
+				w.U32((uint32)sct.buf.Size());
+				w.Raw(sct.buf.Data(), sct.buf.Size());
 			}
 			if (sequence) {
 				// 'CLPS' : [version(u32)=1] [nbPistes(u32)] par piste : [nom] [poids(f32)]
 				//   [additif(u8)] [muette(u8)] [masque] [nbClips(u32)] par clip : [clip]
 				//   [debut] [duree] [decalage] [vitesse] [fondu entree] [fondu sortie]
 				//   [poids] (f32) [boucle(u8)] [muet(u8)]
-				ByteWriter sct;
-				sct.u32(1);
-				sct.u32((uint32)clipTracks.Size());
+				NkByteWriter sct;
+				sct.U32(1);
+				sct.U32((uint32)clipTracks.Size());
 				for (uint32 i = 0; i < (uint32)clipTracks.Size(); ++i) {
 					const NkClipStripTrack &tr = clipTracks[i];
-					sct.str(tr.name);
-					sct.f32(tr.weight);
-					sct.u8(tr.additive ? 1 : 0);
-					sct.u8(tr.muted ? 1 : 0);
-					sct.str(tr.mask);
-					sct.u32((uint32)tr.strips.Size());
+					sct.Str(tr.name);
+					sct.F32(tr.weight);
+					sct.U8(tr.additive ? 1 : 0);
+					sct.U8(tr.muted ? 1 : 0);
+					sct.Str(tr.mask);
+					sct.U32((uint32)tr.strips.Size());
 					for (uint32 k = 0; k < (uint32)tr.strips.Size(); ++k) {
 						const NkClipStrip &st = tr.strips[k];
-						sct.str(st.clip);
-						sct.f32(st.start);
-						sct.f32(st.length);
-						sct.f32(st.offset);
-						sct.f32(st.rate);
-						sct.f32(st.blendIn);
-						sct.f32(st.blendOut);
-						sct.f32(st.weight);
-						sct.u8(st.loop ? 1 : 0);
-						sct.u8(st.muted ? 1 : 0);
+						sct.Str(st.clip);
+						sct.F32(st.start);
+						sct.F32(st.length);
+						sct.F32(st.offset);
+						sct.F32(st.rate);
+						sct.F32(st.blendIn);
+						sct.F32(st.blendOut);
+						sct.F32(st.weight);
+						sct.U8(st.loop ? 1 : 0);
+						sct.U8(st.muted ? 1 : 0);
 					}
 				}
-				w.u32(kNkAnimSectionCLPS);
-				w.u32((uint32)sct.buf.Size());
-				w.raw(sct.buf.Data(), sct.buf.Size());
+				w.U32(kNkAnimSectionCLPS);
+				w.U32((uint32)sct.buf.Size());
+				w.Raw(sct.buf.Data(), sct.buf.Size());
 			}
 			if (shapes) {
 				// 'MRPH' : [version(u32)=1] [nbPistes(u32)] par piste : [nom] [active(u8)]
 				//   [nbCles(u32)] par cle : [temps(f32)] [valeur(f32)] [interp(u8)]
-				ByteWriter sct;
-				sct.u32(1);
-				sct.u32((uint32)morphTracks.Size());
+				NkByteWriter sct;
+				sct.U32(1);
+				sct.U32((uint32)morphTracks.Size());
 				for (uint32 i = 0; i < (uint32)morphTracks.Size(); ++i) {
 					const NkAnimationTrack<float32> &tr = morphTracks[i];
-					sct.str(i < (uint32)morphNames.Size() ? morphNames[i] : tr.name);
-					sct.u8(tr.enabled ? 1 : 0);
-					sct.u32(tr.KeyCount());
+					sct.Str(i < (uint32)morphNames.Size() ? morphNames[i] : tr.name);
+					sct.U8(tr.enabled ? 1 : 0);
+					sct.U32(tr.KeyCount());
 					for (uint32 k = 0; k < tr.KeyCount(); ++k) {
 						const NkKeyframe<float32> &kf = tr.GetKey(k);
-						sct.f32(kf.time);
-						sct.f32(kf.value);
-						sct.u8((uint8)kf.interp);
+						sct.F32(kf.time);
+						sct.F32(kf.value);
+						sct.U8((uint8)kf.interp);
 					}
 				}
-				w.u32(kNkAnimSectionMRPH);
-				w.u32((uint32)sct.buf.Size());
-				w.raw(sct.buf.Data(), sct.buf.Size());
+				w.U32(kNkAnimSectionMRPH);
+				w.U32((uint32)sct.buf.Size());
+				w.Raw(sct.buf.Data(), sct.buf.Size());
 			}
 			if (!NkFile::WriteAllBytes(path.CStr(), w.buf)) {
 				logger.Errorf("[NkAnimClip] SaveBinary echec : %s\n", path.CStr());
@@ -740,8 +740,8 @@ namespace nkentseu {
 				logger.Errorf("[NkAnimClip] LoadBinary vide/absent : %s\n", path.CStr());
 				return false;
 			}
-			ByteReader r(bytes.Data(), bytes.Size());
-			uint32 magic = r.u32(), ver = r.u32();
+			NkByteReader r(bytes.Data(), bytes.Size());
+			uint32 magic = r.U32(), ver = r.U32();
 			// Un fichier d'une AUTRE nature se refuse en la NOMMANT : « magic
 			// invalide » enverrait chercher une corruption qui n'existe pas.
 			if (magic == kNkAnimCtlMagic) {
@@ -774,14 +774,14 @@ namespace nkentseu {
 			uint32 tangSize = 0;
 			if (r.ok && ver == kNkAnimPropertiesVersion) {
 				// Les sections : 'PROP' lue, toute autre SAUTEE grace a sa taille.
-				const uint32 sectionCount = r.u32();
+				const uint32 sectionCount = r.U32();
 				for (uint32 sc = 0; sc < sectionCount && r.ok; ++sc) {
-					const uint32 tag = r.u32();
-					const uint32 size = r.u32();
-					if (!r.need(size)) {
+					const uint32 tag = r.U32();
+					const uint32 size = r.U32();
+					if (!r.Need(size)) {
 						break;
 					}
-					ByteReader s(r.p + r.off, size);
+					NkByteReader s(r.p + r.off, size);
 					r.off += size;
 					if (tag == kNkAnimSectionTANG) {
 						tang = s.p;
@@ -790,26 +790,26 @@ namespace nkentseu {
 					}
 					if (tag == kNkAnimSectionMRPH) {
 						// (02/10, rig 3D) Les pistes de formes, par nom.
-						if (s.u32() != 1) {
+						if (s.U32() != 1) {
 							continue; // une version future : sautee
 						}
-						uint32 nt = s.u32();
+						uint32 nt = s.U32();
 						if (nt > (s.n - s.off) / 9u) {
 							nt = 0;
 						}
 						for (uint32 i = 0; i < nt && s.ok; ++i) {
 							NkAnimationTrack<float32> tr;
-							tr.name = s.str();
-							tr.enabled = s.u8() != 0;
-							uint32 nk = s.u32();
+							tr.name = s.Str();
+							tr.enabled = s.U8() != 0;
+							uint32 nk = s.U32();
 							if (nk > (s.n - s.off) / 9u) {
 								nk = 0;
 								s.ok = false;
 							}
 							for (uint32 k = 0; k < nk && s.ok; ++k) {
-								const float32 t = s.f32();
-								const float32 v = s.f32();
-								const uint8 interp = s.u8();
+								const float32 t = s.F32();
+								const float32 v = s.F32();
+								const uint8 interp = s.U8();
 								tr.AddKey(
 									t, v,
 									(NkInterpMode)(interp <= (uint8)NkInterpMode::NK_InterpMode_Back ? interp : 1u));
@@ -822,36 +822,36 @@ namespace nkentseu {
 						continue;
 					}
 					if (tag == kNkAnimSectionCLPS) {
-						if (s.u32() != 1) {
+						if (s.U32() != 1) {
 							continue; // une version future : sautee, le clip reste lisible
 						}
-						uint32 nt = s.u32();
+						uint32 nt = s.U32();
 						if (nt > (s.n - s.off) / 18u) {
 							nt = 0;
 						}
 						for (uint32 i = 0; i < nt && s.ok; ++i) {
 							NkClipStripTrack tr;
-							tr.name = s.str();
-							tr.weight = s.f32();
-							tr.additive = s.u8() != 0;
-							tr.muted = s.u8() != 0;
-							tr.mask = s.str();
-							uint32 ns = s.u32();
+							tr.name = s.Str();
+							tr.weight = s.F32();
+							tr.additive = s.U8() != 0;
+							tr.muted = s.U8() != 0;
+							tr.mask = s.Str();
+							uint32 ns = s.U32();
 							if (ns > (s.n - s.off) / 34u) {
 								ns = 0;
 							}
 							for (uint32 k = 0; k < ns && s.ok; ++k) {
 								NkClipStrip st;
-								st.clip = s.str();
-								st.start = s.f32();
-								st.length = s.f32();
-								st.offset = s.f32();
-								st.rate = s.f32();
-								st.blendIn = s.f32();
-								st.blendOut = s.f32();
-								st.weight = s.f32();
-								st.loop = s.u8() != 0;
-								st.muted = s.u8() != 0;
+								st.clip = s.Str();
+								st.start = s.F32();
+								st.length = s.F32();
+								st.offset = s.F32();
+								st.rate = s.F32();
+								st.blendIn = s.F32();
+								st.blendOut = s.F32();
+								st.weight = s.F32();
+								st.loop = s.U8() != 0;
+								st.muted = s.U8() != 0;
 								tr.strips.PushBack(st);
 							}
 							if (s.ok) {
@@ -863,40 +863,40 @@ namespace nkentseu {
 					if (tag != kNkAnimSectionPROP) {
 						continue;
 					}
-					if (s.u32() != 1) {
+					if (s.U32() != 1) {
 						logger.Errorf("[NkAnimClip] section PROP d'une version inconnue : %s\n", path.CStr());
 						return false;
 					}
 					// Meme borne que ReadClipBody : un compte ne depasse jamais ce qui
 					// reste a lire (14 o = deux noms vides, genre, drapeau, nombre de cles).
-					uint32 np = s.u32();
+					uint32 np = s.U32();
 					if (np > (s.n - s.off) / 14u) {
 						s.ok = false;
 						np = 0;
 					}
 					for (uint32 i = 0; i < np && s.ok; ++i) {
 						NkPropertyTrack p;
-						p.target = s.str();
-						p.property = s.str();
-						const uint8 kind = s.u8();
+						p.target = s.Str();
+						p.property = s.Str();
+						const uint8 kind = s.U8();
 						p.kind = kind <= (uint8)NkPropertyKind::NK_PropertyKind_Step
 									 ? (NkPropertyKind)kind
 									 : NkPropertyKind::NK_PropertyKind_Number;
-						p.curve.enabled = s.u8() != 0;
+						p.curve.enabled = s.U8() != 0;
 						p.curve.name = p.property;
-						uint32 nk = s.u32();
+						uint32 nk = s.U32();
 						if (nk > (s.n - s.off) / 21u) { // temps + 4 flottants + interp
 							s.ok = false;
 							nk = 0;
 						}
 						for (uint32 k = 0; k < nk && s.ok; ++k) {
-							const float32 t = s.f32();
+							const float32 t = s.F32();
 							NkVec4f v;
-							v.x = s.f32();
-							v.y = s.f32();
-							v.z = s.f32();
-							v.w = s.f32();
-							const uint8 interp = s.u8();
+							v.x = s.F32();
+							v.y = s.F32();
+							v.z = s.F32();
+							v.w = s.F32();
+							const uint8 interp = s.U8();
 							p.curve.AddKey(
 								t, v, (NkInterpMode)(interp <= (uint8)NkInterpMode::NK_InterpMode_Back ? interp : 1u));
 						}
@@ -908,26 +908,26 @@ namespace nkentseu {
 				}
 			}
 			if (tang != nullptr) {
-				ByteReader s(tang, tangSize);
-				if (s.u32() == 1u) {
-					const uint32 np = s.u32();
+				NkByteReader s(tang, tangSize);
+				if (s.U32() == 1u) {
+					const uint32 np = s.U32();
 					for (uint32 i = 0; i < np && s.ok && i < (uint32)propertyTracks.Size(); ++i) {
 						NkPropertyTrack &p = propertyTracks[i];
-						const uint32 nk = s.u32();
+						const uint32 nk = s.U32();
 						p.tangents.Clear();
 						for (uint32 k = 0; k < nk && s.ok; ++k) {
 							NkPropertyTangent tg;
-							const uint8 mode = s.u8();
+							const uint8 mode = s.U8();
 							tg.mode = mode <= (uint8)NkTangentMode::NK_TangentMode_Flat
 										  ? (NkTangentMode)mode
 										  : NkTangentMode::NK_TangentMode_Auto;
 							if (mode == (uint8)NkTangentMode::NK_TangentMode_User ||
 								mode == (uint8)NkTangentMode::NK_TangentMode_Break) {
 								for (uint32 c = 0; c < 4; ++c) {
-									tg.in[c] = s.f32();
+									tg.in[c] = s.F32();
 								}
 								for (uint32 c = 0; c < 4; ++c) {
-									tg.out[c] = s.f32();
+									tg.out[c] = s.F32();
 								}
 							}
 							p.tangents.PushBack(tg);

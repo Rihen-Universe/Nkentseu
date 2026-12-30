@@ -38,8 +38,8 @@ namespace {
 
 	constexpr float32 kDeg = 3.14159265358979f / 180.f;
 
-	struct Mutations {
-			Mutations() {
+	struct NkMutations {
+			NkMutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				uint32 bits = 0u;
 				if (e != nullptr) {
@@ -50,7 +50,7 @@ namespace {
 				NkInertializeSetMutations(bits);
 			}
 
-			~Mutations() {
+			~NkMutations() {
 				NkInertializeSetMutations(0u);
 			}
 	};
@@ -65,7 +65,7 @@ namespace {
 
 	/// Les poses : la cible (le nouvel etat, immobile), et les deux dernieres sorties de
 	/// l'ancien etat, l'os 0 arrivant a `vitesse` m/s et `angularSpeed` rad/s VERS la cible.
-	struct Scene {
+	struct NkTestScene {
 			NkAnimPose target, prev, prevPrev;
 			NkVec3f axis;
 			float32 dt = 1.f / 60.f;
@@ -111,8 +111,8 @@ namespace {
 //                                     [mutations : inertia_no_offset ; inertia_linear]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, IN1_No_pose_jump_no_velocity_jump) {
-	Mutations _m;
-	Scene s;
+	NkMutations _m;
+	NkTestScene s;
 	s.Climb(0.5f, 1.5f, 40.f * kDeg, 90.f * kDeg);
 	NkInertialBlend b;
 	b.Start(s.prev, s.prevPrev, s.dt, s.target, 0.3f);
@@ -142,8 +142,8 @@ TEST_CASE(NKAnima, IN1_No_pose_jump_no_velocity_jump) {
 //                                                       [mutation : inertia_no_shorten]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, IN2_Arrival_without_bounce) {
-	Mutations _m;
-	Scene s;
+	NkMutations _m;
+	NkTestScene s;
 	s.Climb(0.5f, 10.f, 40.f * kDeg, 600.f * kDeg);
 	NkInertialBlend b;
 	b.Start(s.prev, s.prevPrev, s.dt, s.target, 0.3f);

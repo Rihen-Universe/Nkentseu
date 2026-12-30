@@ -39,15 +39,15 @@ namespace {
 		return deg * 3.14159265358979f / 180.f;
 	}
 
-	struct Mutations {
-			Mutations() {
+	struct NkMutations {
+			NkMutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				NkRtSetMutations((e != nullptr && std::strstr(e, "twobone_no_roll") != nullptr)
 									 ? (uint32)NK_RtMutation_Twobone_No_Roll
 									 : 0u);
 			}
 
-			~Mutations() {
+			~NkMutations() {
 				NkRtSetMutations(0u);
 			}
 	};
@@ -55,7 +55,7 @@ namespace {
 	/// Le bras droit de l'humanoide d'essai, le coude DEJA plie de 30 degres. SA
 	/// charniere est alors la normale du plan (bras, avant-bras), dans le repere de
 	/// l'avant-bras : c'est autour d'elle, et d'elle seule, que l'IK doit le tourner.
-	struct Arm {
+	struct NkArm {
 			NkRtTestHumanoid h;
 			NkRtRig rig;
 			NkVector<NkMat4f> local, world;
@@ -108,23 +108,23 @@ namespace {
 // de l'axe y est imprimee, elle n'est pas jugee.
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, HK1_Two_bone_IK_the_elbow_stays_a_hinge) {
-	Mutations _m;
+	NkMutations _m;
 	for (int32 twisted = 0; twisted < 2; ++twisted) {
 		float32 worstRemainder = 0.f, worstLength = 0.f, worstOffAxis = 0.f, worstLegs = 0.f, largestBend = 0.f;
 		for (int32 k = 0; k < 12; ++k) {
-			Arm b;
+			NkArm b;
 			ASSERT_TRUE(b.Climb(twisted != 0));
 			const NkVec3f S = Origin(b.world[(usize)b.h.upperArmR]);
 			// Une cible a 55 a 90 % de l'allonge, tout autour de l'epaule (devant, dessous,
 			// en travers du corps).
 			const float32 az = Rad(30.f * (float32)k), el = Rad(-50.f + 12.f * (float32)(k % 5));
-			const float32 portee = (b.l1 + b.l2) * (0.55f + 0.035f * (float32)(k % 11));
+			const float32 reach = (b.l1 + b.l2) * (0.55f + 0.035f * (float32)(k % 11));
 			const NkVec3f target =
-				Add(S, Scale(V3(std::cos(el) * std::sin(az), std::sin(el), std::cos(el) * std::cos(az)), portee));
+				Add(S, Scale(V3(std::cos(el) * std::sin(az), std::sin(el), std::cos(el) * std::cos(az)), reach));
 			const NkVec3f pole = V3(0.3f, -1.f, -0.4f);
 			// L'IK des jambes, sur une copie : pour memoire.
 			{
-				Arm j;
+				NkArm j;
 				ASSERT_TRUE(j.Climb(twisted != 0));
 				(void)NkRtSolveTwoBone(j.rig, j.local.Data(), j.world.Data(), (uint32)j.h.upperArmR,
 									   (uint32)j.h.foreArmR, (uint32)j.h.handR, target, pole);
@@ -162,8 +162,8 @@ TEST_CASE(NKAnima, HK1_Two_bone_IK_the_elbow_stays_a_hinge) {
 // se place du cote du pole.
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, HK2_Hinge_IK_out_of_reach_and_pole) {
-	Mutations _m;
-	Arm b;
+	NkMutations _m;
+	NkArm b;
 	ASSERT_TRUE(b.Climb(true));
 	const NkVec3f S = Origin(b.world[(usize)b.h.upperArmR]);
 	const NkVec3f toFar = Normalize(V3(-0.4f, 0.2f, 1.f), V3(0.f, 0.f, 1.f));
@@ -185,7 +185,7 @@ TEST_CASE(NKAnima, HK2_Hinge_IK_out_of_reach_and_pole) {
 	// Le pole : la meme cible proche, deux poles opposes -- le coude change de cote.
 	float32 side[2] = {0.f, 0.f};
 	for (int32 p = 0; p < 2; ++p) {
-		Arm c;
+		NkArm c;
 		ASSERT_TRUE(c.Climb(true));
 		const NkVec3f s = Origin(c.world[(usize)c.h.upperArmR]);
 		const NkVec3f target = Add(s, Scale(V3(0.f, -0.3f, 1.f), 0.6f * (c.l1 + c.l2)));

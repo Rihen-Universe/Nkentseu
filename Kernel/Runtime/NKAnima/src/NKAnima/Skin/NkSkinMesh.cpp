@@ -19,12 +19,12 @@ namespace nkentseu {
 
 		namespace {
 			/// Une position quantifiee (cellule de la grille de soudure / de miroir).
-			struct Key {
+			struct NkSkinKey {
 					int32 x, y, z;
 					uint32 v;
 			};
 
-			bool Precedes(const Key &a, const Key &b) {
+			bool Precedes(const NkSkinKey &a, const NkSkinKey &b) {
 				if (a.x != b.x) {
 					return a.x < b.x;
 				}
@@ -42,11 +42,11 @@ namespace nkentseu {
 			}
 
 			/// Premier element >= (x, y, z) dans un tableau trie de cles.
-			uint32 LowerBound(const NkVector<Key> &t, int32 x, int32 y, int32 z) {
+			uint32 LowerBound(const NkVector<NkSkinKey> &t, int32 x, int32 y, int32 z) {
 				uint32 lo = 0, hi = (uint32)t.Size();
 				while (lo < hi) {
 					const uint32 mi = (lo + hi) / 2;
-					const Key &c = t[mi];
+					const NkSkinKey &c = t[mi];
 					const bool av = c.x != x ? c.x < x : (c.y != y ? c.y < y : c.z < z);
 					if (av) {
 						lo = mi + 1;
@@ -107,10 +107,10 @@ namespace nkentseu {
 			// SOUDURE : positions egales a 1e-6 de la diagonale (les doubles de couture
 			// sont EGAUX, bit pour bit le plus souvent).
 			const float32 step = (Diagonal() > 0.f ? Diagonal() : 1.f) * 1e-6f;
-			NkVector<Key> keys;
+			NkVector<NkSkinKey> keys;
 			keys.Resize(n);
 			for (uint32 i = 0; i < n; ++i) {
-				keys[i] = Key{Q(positions[i].x, step), Q(positions[i].y, step), Q(positions[i].z, step), i};
+				keys[i] = NkSkinKey{Q(positions[i].x, step), Q(positions[i].y, step), Q(positions[i].z, step), i};
 			}
 			NkSort(keys.Data(), keys.Data() + n, Precedes);
 			rep.Resize(n, 0);
@@ -182,10 +182,10 @@ namespace nkentseu {
 			if (tol <= 0.f) {
 				tol = (Diagonal() > 0.f ? Diagonal() : 1.f) * 0.002f;
 			}
-			NkVector<Key> keys;
+			NkVector<NkSkinKey> keys;
 			keys.Resize(n);
 			for (uint32 i = 0; i < n; ++i) {
-				keys[i] = Key{Q(positions[i].x, tol), Q(positions[i].y, tol), Q(positions[i].z, tol), i};
+				keys[i] = NkSkinKey{Q(positions[i].x, tol), Q(positions[i].y, tol), Q(positions[i].z, tol), i};
 			}
 			NkSort(keys.Data(), keys.Data() + n, Precedes);
 			uint32 paired = 0;
@@ -198,7 +198,7 @@ namespace nkentseu {
 					for (int32 dy = -1; dy <= 1; ++dy) {
 						for (int32 dz = -1; dz <= 1; ++dz) {
 							for (uint32 k = LowerBound(keys, qx + dx, qy + dy, qz + dz); k < n; ++k) {
-								const Key &c = keys[k];
+								const NkSkinKey &c = keys[k];
 								if (c.x != qx + dx || c.y != qy + dy || c.z != qz + dz) {
 									break;
 								}

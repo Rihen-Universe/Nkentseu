@@ -237,24 +237,24 @@ namespace nkentseu {
 						NkVector<NkMat4f> values;	// valeur par os (insert/delete)
 						NkVector<uint8> interps;	// interp par os (insert/delete)
 						// (25/12/2026) INSERT_KEY : ce que l'insertion a REMPLACE. remplacee[b] = 1 si la piste b avait
-						// une cle a ~t0 (anciennes[b] : son temps, sa valeur, son interp, au bit) ; durationBefore : la
+						// une cle a ~t0 (previous[b] : son temps, sa valeur, son interp, au bit) ; durationBefore : la
 						// duree du clip avant l'insertion. L'annulation les rend (avant : la cle remplacee etait
 						// perdue).
 						NkVector<uint8> replaced;
-						NkVector<NkKeyframe<NkMat4f>> anciennes;
+						NkVector<NkKeyframe<NkMat4f>> previous;
 						float32 durationBefore = 0.f;
 				};
 
 				// Primitives non-annulables (utilisées par les ops + undo/redo).
-				void doInsert(float32 t, const NkVector<NkMat4f> &vals, const NkVector<uint8> &interps);
-				void doDelete(float32 t);
-				void doMove(float32 tOld, float32 tNew);
-				Cmd capturePose(float32 t) const; // valeurs+interps des clés à ~t
+				void DoInsert(float32 t, const NkVector<NkMat4f> &vals, const NkVector<uint8> &interps);
+				void DoDelete(float32 t);
+				void DoMove(float32 tOld, float32 tNew);
+				Cmd CapturePose(float32 t) const; // valeurs+interps des clés à ~t
 				// (25/12/2026) Les clés qu'une insertion à ~t va remplacer, et la durée d'avant (dans c).
-				void captureRemplacees(float32 t, Cmd &c) const;
-				// (25/12/2026) Rend les clés remplacées par l'insertion annulée (après doDelete), et la durée d'avant.
-				void restoreReplaced(const Cmd &c);
-				void pushUndo(const Cmd &c);
+				void CaptureReplaced(float32 t, Cmd &c) const;
+				// (25/12/2026) Rend les clés remplacées par l'insertion annulée (après DoDelete), et la durée d'avant.
+				void RestoreReplaced(const Cmd &c);
+				void PushUndo(const Cmd &c);
 
 				NkAnimationClip *mClip = nullptr;
 				float32 mCursor = 0.f;

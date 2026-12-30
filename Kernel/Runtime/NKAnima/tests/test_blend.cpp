@@ -91,7 +91,7 @@ namespace {
 	}
 
 	/// Un registre de clips pour les recherches par nom.
-	struct Registry {
+	struct NkTestRegistry {
 			NkVector<anim::NkAnimationClip> clips;
 
 			anim::NkClipLookup Lookup() {
@@ -249,7 +249,7 @@ TEST_CASE(NKAnima, BLEND_m5_TreeWeights) {
 
 // (m6)
 TEST_CASE(NKAnima, BLEND_m6_PropertyTree) {
-	Registry reg;
+	NkTestRegistry reg;
 	reg.clips.PushBack(ClipConst("idle", 1.f, {{"Transform.position", 0.f}}));
 	reg.clips.PushBack(ClipConst("marche", 1.f, {{"Transform.position", 10.f}}));
 	reg.clips.PushBack(ClipConst("course", 2.f, {{"Transform.position", 30.f}}));
@@ -267,7 +267,7 @@ TEST_CASE(NKAnima, BLEND_m6_PropertyTree) {
 
 // (m7)
 TEST_CASE(NKAnima, BLEND_m7_ClipTracks) {
-	Registry reg;
+	NkTestRegistry reg;
 	reg.clips.PushBack(ClipConst("A", 1.f, {{"x", 0.f}}));
 	reg.clips.PushBack(ClipConst("B", 1.f, {{"x", 10.f}}));
 	anim::NkAnimationClip wavy;
@@ -348,7 +348,7 @@ TEST_CASE(NKAnima, BLEND_m8_FadeCurve) {
 	ASSERT_TRUE(lu.LoadFromBytes(bytes.Data(), bytes.Size()));
 	ASSERT_TRUE(lu.GetTransitionCurve(0) == anim::NkFadeCurve::NK_FadeCurve_Smooth);
 	// Les PROPRIETES de deux etats designes par leur nom (Unkeny) se fondent.
-	Registry reg;
+	NkTestRegistry reg;
 	reg.clips.PushBack(ClipConst("repos", 1.f, {{"x", 0.f}}));
 	reg.clips.PushBack(ClipConst("marche", 1.f, {{"x", 10.f}}));
 	anim::NkAnimController ctl;
@@ -371,7 +371,7 @@ TEST_CASE(NKAnima, BLEND_m8_FadeCurve) {
 
 // (m9)
 TEST_CASE(NKAnima, BLEND_m9_MaskedLayers) {
-	Registry reg;
+	NkTestRegistry reg;
 	reg.clips.PushBack(ClipConst("marche", 1.f, {{"angle", 10.f}}, "Jambes"));
 	reg.clips[0]
 		.AddPropertyTrack("Torse", "angle", PK::NK_PropertyKind_Number)
@@ -455,7 +455,7 @@ TEST_CASE(NKAnima, BLEND_m10_ControllerRoundTrip) {
 
 // (m11)
 TEST_CASE(NKAnima, BLEND_m11_TreeStateInTheMachine) {
-	Registry reg;
+	NkTestRegistry reg;
 	reg.clips.PushBack(ClipConst("idle", 1.f, {{"x", 0.f}}));
 	reg.clips.PushBack(ClipConst("course", 2.f, {{"x", 30.f}}));
 	anim::NkAnimController ctl;
@@ -483,7 +483,7 @@ TEST_CASE(NKAnima, BLEND_m11_TreeStateInTheMachine) {
 // zero » que m11 laissait passer : la PHASE d'un arbre qui entre par un fondu
 // continue la ou le fondu l'a amenee.
 TEST_CASE(NKAnima, BLEND_m12_PhaseContinuesAfterTheFade) {
-	Registry reg;
+	NkTestRegistry reg;
 	reg.clips.PushBack(ClipConst("idle", 1.f, {{"x", 0.f}}));
 	reg.clips.PushBack(ClipConst("course", 1.f, {{"x", 30.f}}));
 	anim::NkAnimController ctl;

@@ -32,15 +32,15 @@ using namespace nkentseu::anim::rt;
 
 namespace {
 
-	struct Mutations {
-			Mutations() {
+	struct NkMutations {
+			NkMutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				NkRtSetMutations((e != nullptr && std::strstr(e, "ease_linear") != nullptr)
 									 ? (uint32)NK_RtMutation_Ease_Linear
 									 : 0u);
 			}
 
-			~Mutations() {
+			~NkMutations() {
 				NkRtSetMutations(0u);
 			}
 	};
@@ -55,7 +55,7 @@ namespace {
 //                                                         [mutation : ease_linear]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, LT1_Minimum_jerk) {
-	Mutations _m;
+	NkMutations _m;
 	ASSERT_TRUE_MSG(NkRtMinJerk(0.f) == 0.f && NkRtMinJerk(1.f) == 1.f, "0 en 0, 1 en 1");
 	ASSERT_TRUE_MSG(NkRtMinJerk(-3.f) == 0.f && NkRtMinJerk(7.f) == 1.f, "u est borne a [0 ; 1]");
 	float32 worstSym = 0.f, worstRecoil = 0.f, before = 0.f;
@@ -89,7 +89,7 @@ TEST_CASE(NKAnima, LT1_Minimum_jerk) {
 //                                                         [mutation : ease_linear]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, LT2_The_envelope_and_the_window) {
-	Mutations _m;
+	NkMutations _m;
 	NkRtEnvelope e;
 	e.attack = 0.4f;
 	e.hold = 1.f;
@@ -137,7 +137,7 @@ TEST_CASE(NKAnima, LT2_The_envelope_and_the_window) {
 // -g a 0,1 % pres -- la loi que le banc de PV3DE exige du saut du patient.
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, LT3_Hermite_and_flight) {
-	Mutations _m;
+	NkMutations _m;
 	const float32 p0 = 0.3f, m0 = -1.2f, p1 = 1.1f, m1 = 0.7f, h = 1e-3f;
 	const float32 slope0 = (NkRtHermite(h, p0, m0, p1, m1) - NkRtHermite(0.f, p0, m0, p1, m1)) / h;
 	const float32 slope1 = (NkRtHermite(1.f, p0, m0, p1, m1) - NkRtHermite(1.f - h, p0, m0, p1, m1)) / h;
@@ -173,7 +173,7 @@ TEST_CASE(NKAnima, LT3_Hermite_and_flight) {
 // le quart a mi-retombee (elle retombe en carre).
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, LT4_Jerk) {
-	Mutations _m;
+	NkMutations _m;
 	const float32 rises = 0.05f, falls = 0.20f;
 	ASSERT_TRUE_MSG(NkRtPulse(-0.1f, rises, falls) == 0.f && NkRtPulse(0.f, rises, falls) == 0.f, "0 avant");
 	ASSERT_TRUE_MSG(std::fabs(NkRtPulse(0.025f, rises, falls) - 0.5f) < 1e-5f,

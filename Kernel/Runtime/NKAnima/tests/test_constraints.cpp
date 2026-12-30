@@ -50,8 +50,8 @@ namespace {
 
 	constexpr float32 kDeg = 3.14159265358979f / 180.f;
 
-	struct Mutations {
-			Mutations() {
+	struct NkMutations {
+			NkMutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				uint32 bits = 0u;
 				if (e != nullptr) {
@@ -71,7 +71,7 @@ namespace {
 				NkRtConstraintSetMutations(bits);
 			}
 
-			~Mutations() {
+			~NkMutations() {
 				NkRtConstraintSetMutations(0u);
 			}
 	};
@@ -90,7 +90,7 @@ namespace {
 	}
 
 	/// Un generateur reproductible (le banc ne depend pas de l'horloge).
-	struct Lcg {
+	struct NkLcg {
 			uint32 s = 12345u;
 
 			float32 U() { // [0, 1)
@@ -105,7 +105,7 @@ namespace {
 
 	/// UN TENTACULE de neuf joints (0..8) aux reperes QUELCONQUES, plus une ventouse
 	/// (9) au bout : la chaine est courbe au repos, ses os font 15 cm.
-	struct Tentacle {
+	struct NkTentacle {
 			NkRtRig rig;
 			NkVector<NkMat4f> local, world;
 			static constexpr uint32 kN = 10u;
@@ -142,7 +142,7 @@ namespace {
 	}
 
 	/// L'humanoide d'essai aux reperes quelconques, au repos.
-	struct Human {
+	struct NkHuman {
 			NkRtTestHumanoid h;
 			NkRtRig rig;
 			NkVector<NkMat4f> local, world;
@@ -172,14 +172,14 @@ namespace {
 // droit vers la cible.                                   [mutation : chain_no_anchor]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, CT1_IK_on_a_chain_of_nine_joints) {
-	Mutations _m;
-	Tentacle t;
+	NkMutations _m;
+	NkTentacle t;
 	ASSERT_TRUE(t.Climb());
 	const uint32 chain[9] = {0, 1, 2, 3, 4, 5, 6, 7, 8};
 	const uint32 skipped[5] = {0, 2, 4, 6, 8};
 	float32 worstTip = 0.f, worstBase = 0.f, worstLong = 0.f, worstSuctionCup = 0.f, worstRigid = 0.f;
 	uint32 passesMax = 0;
-	Lcg g;
+	NkLcg g;
 	for (int32 candidate = 0; candidate < 24; ++candidate) {
 		const bool inBetweens = candidate >= 12;
 		const uint32 *c = inBetweens ? skipped : chain;
@@ -241,8 +241,8 @@ TEST_CASE(NKAnima, CT1_IK_on_a_chain_of_nine_joints) {
 // nul) ; le bout atteint toujours la cible.                 [mutation : chain_pole_off]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, CT2_The_pole_picks_the_bend_side) {
-	Mutations _m;
-	Tentacle t;
+	NkMutations _m;
+	NkTentacle t;
 	ASSERT_TRUE(t.Climb());
 	const uint32 c[5] = {0, 2, 4, 6, 8};
 	float32 worstSide = 0.f, worstTip = 0.f;
@@ -286,8 +286,8 @@ TEST_CASE(NKAnima, CT2_The_pole_picks_the_bend_side) {
 // qui distingue un poids d'un tout-ou-rien, note du 26/09).    [mutation : weight_full]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, CT3_The_chain_weight_is_a_true_weight) {
-	Mutations _m;
-	Tentacle t;
+	NkMutations _m;
+	NkTentacle t;
 	ASSERT_TRUE(t.Climb());
 	const uint32 c[9] = {0, 1, 2, 3, 4, 5, 6, 7, 8};
 	const NkVec3f target = Add(Origin(t.world[0]), V3(0.45f, 0.35f, 0.3f));
@@ -331,8 +331,8 @@ TEST_CASE(NKAnima, CT3_The_chain_weight_is_a_true_weight) {
 //                                                          [mutation : aim_no_up]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, CT4_Aim_without_roll) {
-	Mutations _m;
-	Human hu;
+	NkMutations _m;
+	NkHuman hu;
 	ASSERT_TRUE(hu.Climb());
 	const uint32 head = (uint32)hu.h.head;
 	const NkRtQuat q0 = QFromMat(hu.world[head]);
@@ -372,8 +372,8 @@ TEST_CASE(NKAnima, CT4_Aim_without_roll) {
 //                                       [mutations : aim_no_limit ; weight_full]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, CT5_The_cone_and_weight_of_the_aim) {
-	Mutations _m;
-	Human hu;
+	NkMutations _m;
+	NkHuman hu;
 	ASSERT_TRUE(hu.Climb());
 	const uint32 head = (uint32)hu.h.head;
 	const NkRtQuat q0 = QFromMat(hu.world[head]);
@@ -430,7 +430,7 @@ TEST_CASE(NKAnima, CT5_The_cone_and_weight_of_the_aim) {
 // bras) : borne, et la main suit.                             [mutation : limit_off]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, CT6_Angle_limits) {
-	Mutations _m;
+	NkMutations _m;
 	NkRtSwingTwistLimit lim;
 	lim.twistAxis = Normalize(V3(0.2f, 1.f, 0.1f), V3(0.f, 1.f, 0.f));
 	lim.swingAxis = V3(0.f, 0.f, 1.f);
@@ -439,7 +439,7 @@ TEST_CASE(NKAnima, CT6_Angle_limits) {
 	lim.twistMin = -30.f * kDeg;
 	lim.twistMax = 50.f * kDeg;
 	const NkRtQuat ref = QFromAxisAngle(Normalize(V3(0.4f, -0.3f, 0.8f), V3(1.f, 0.f, 0.f)), 1.1f);
-	Lcg g;
+	NkLcg g;
 	uint32 inside = 0, clamped = 0, wrongBit = 0;
 	float32 worstEllipse = 0.f, worstTwist = 0.f, worstDirection = 0.f;
 	for (int32 i = 0; i < 400; ++i) {
@@ -478,14 +478,14 @@ TEST_CASE(NKAnima, CT6_Angle_limits) {
 	ASSERT_TRUE_MSG(worstDirection < 0.05f, "un balancement borne garde sa direction");
 
 	// Sur un os de la pose monde : l'avant-bras gauche plie de 120 degres.
-	Human hu;
+	NkHuman hu;
 	ASSERT_TRUE(hu.Climb());
-	const uint32 forearm = (uint32)hu.h.foreArmL, main = (uint32)hu.h.handL;
+	const uint32 forearm = (uint32)hu.h.foreArmL, hand = (uint32)hu.h.handL;
 	const NkRtQuat refLocal = QFromMat(hu.local[forearm]);
 	NkVector<NkMat4f> local = hu.local, m;
 	m.Resize(hu.rig.Count());
 	NkRtSwingTwistLimit elbow;
-	elbow.twistAxis = Normalize(Origin(hu.local[main]), V3(0.f, 1.f, 0.f)); // l'axe de l'avant-bras, dans son repere
+	elbow.twistAxis = Normalize(Origin(hu.local[hand]), V3(0.f, 1.f, 0.f)); // l'axe de l'avant-bras, dans son repere
 	elbow.swingAxis = Normalize(Cross(elbow.twistAxis, V3(1.f, 0.f, 0.f)), V3(0.f, 0.f, 1.f));
 	local[forearm] = MatFrom(QMul(refLocal, QFromAxisAngle(elbow.swingAxis, 120.f * kDeg)), V3(1.f, 1.f, 1.f),
 							 Origin(local[forearm]));
@@ -499,7 +499,7 @@ TEST_CASE(NKAnima, CT6_Angle_limits) {
 	float32 s1, s2, tw;
 	NkRtMeasureSwingTwist(QFromMat(l2[forearm]), refLocal, elbow, s1, s2, tw);
 	const float32 bal = std::sqrt(s1 * s1 + s2 * s2) / kDeg;
-	const float32 follows = GapMat(m[main], m[forearm] * local[main]);
+	const float32 follows = GapMat(m[hand], m[forearm] * local[hand]);
 	std::printf("  [CT6] avant-bras plie de 120 deg, borne a 60 : balancement %.4f deg, la main a %.2e de son os\n",
 				(double)bal, (double)follows);
 	ASSERT_TRUE_MSG(bound && std::fabs(bal - 60.f) < 0.01f, "l'os de la pose est ramene au bord de sa limite");
@@ -518,8 +518,8 @@ TEST_CASE(NKAnima, CT6_Angle_limits) {
 // de la tete = local donne * ecart.     [mutations : copy_world_naive ; weight_full]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, CT7_Copy_rotation) {
-	Mutations _m;
-	Human hu;
+	NkMutations _m;
+	NkHuman hu;
 	ASSERT_TRUE(hu.Climb());
 	const uint32 src = (uint32)hu.h.foreArmL, head = (uint32)hu.h.head, tail = (uint32)hu.h.tail0;
 	const NkRtQuat ref = QFromMat(hu.local[src]);
@@ -650,8 +650,8 @@ namespace {
 // la fonction le dit. Au poids 0 : la pose donnee au bit pres.   [mutation : spline_chord]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, CT8_The_chain_on_a_curve) {
-	Mutations _m;
-	Tentacle t;
+	NkMutations _m;
+	NkTentacle t;
 	ASSERT_TRUE(t.Climb());
 	const uint32 c[9] = {0, 1, 2, 3, 4, 5, 6, 7, 8};
 	const NkVec3f shift = V3(0.4f, 0.f, 0.f);
@@ -728,8 +728,8 @@ namespace {
 // allonge, un cone nul ne tourne pas l'axe.                  [mutation : chain_no_check]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, CT9_Degenerate_cases_break_nothing) {
-	Mutations _m;
-	Human hu;
+	NkMutations _m;
+	NkHuman hu;
 	ASSERT_TRUE(hu.Climb());
 	// Les chaines fausses.
 	const uint32 siblings[3] = {(uint32)hu.h.upperArmL, (uint32)hu.h.upperArmR, (uint32)hu.h.foreArmR};
@@ -749,7 +749,7 @@ TEST_CASE(NKAnima, CT9_Degenerate_cases_break_nothing) {
 		changed = std::memcmp(m.Data(), hu.world.Data(), sizeof(NkMat4f) * m.Size()) != 0 ? 1u : 0u;
 	}
 	// Les cas limites, sur un tentacule.
-	Tentacle t;
+	NkTentacle t;
 	ASSERT_TRUE(t.Climb());
 	const uint32 c[9] = {0, 1, 2, 3, 4, 5, 6, 7, 8};
 	bool finished = true;
@@ -826,8 +826,8 @@ TEST_CASE(NKAnima, CT9_Degenerate_cases_break_nothing) {
 // continue et de pente 1 a L - s, et ne depasse jamais L.   [mutation : soft_reach_off]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, CT10_Soft_stretch_the_knee_does_not_snap) {
-	Mutations _m;
-	Human hu;
+	NkMutations _m;
+	NkHuman hu;
 	ASSERT_TRUE(hu.Climb());
 	const uint32 a = (uint32)hu.h.thighL, b = (uint32)hu.h.shinL, c = (uint32)hu.h.footL;
 	const NkVec3f hip = Origin(hu.world[a]);
@@ -880,8 +880,8 @@ TEST_CASE(NKAnima, CT10_Soft_stretch_the_knee_does_not_snap) {
 // pas juge (c'est la limite dite).                             [mutation : pole_flat]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, CT11_FK_IK_switch_without_jump) {
-	Mutations _m;
-	Human hu;
+	NkMutations _m;
+	NkHuman hu;
 	ASSERT_TRUE(hu.Climb());
 	const uint32 a = (uint32)hu.h.upperArmL, b = (uint32)hu.h.foreArmL, c = (uint32)hu.h.handL;
 	// La pose FK.
@@ -914,17 +914,17 @@ TEST_CASE(NKAnima, CT11_FK_IK_switch_without_jump) {
 	// (b) depuis le repos.
 	NkVector<NkMat4f> r = hu.world;
 	NkRtSolveChainIK(hu.rig, hu.local.Data(), r.Data(), chain, 3u, target, s);
-	const float32 elbow = Distance(Origin(r[b]), Origin(fk[b])), main = Distance(Origin(r[c]), Origin(fk[c]));
-	const float32 orientMain = AngleDeg(TransformDir(r[c], V3(1.f, 0.f, 0.f)), TransformDir(fk[c], V3(1.f, 0.f, 0.f))) +
+	const float32 elbow = Distance(Origin(r[b]), Origin(fk[b])), hand = Distance(Origin(r[c]), Origin(fk[c]));
+	const float32 handOrientation = AngleDeg(TransformDir(r[c], V3(1.f, 0.f, 0.f)), TransformDir(fk[c], V3(1.f, 0.f, 0.f))) +
 							   AngleDeg(TransformDir(r[c], V3(0.f, 1.f, 0.f)), TransformDir(fk[c], V3(0.f, 1.f, 0.f)));
 	const float32 roll = Length(QToRotVec(QMul(QConj(QFromMat(fk[a])), QFromMat(r[a])))) / kDeg;
 	std::printf("  [CT11] (a) depuis la pose FK : os a %.2e de la FK ; (b) depuis le repos : coude a %.4f mm, main a "
 				"%.4f mm, orientation de la main "
 				"a %.4f deg ; roulis du bras %.2f deg (non juge : il vient du depart)\n",
-				(double)fromFk, (double)(elbow * 1000.f), (double)(main * 1000.f), (double)orientMain, (double)roll);
+				(double)fromFk, (double)(elbow * 1000.f), (double)(hand * 1000.f), (double)handOrientation, (double)roll);
 	ASSERT_TRUE_MSG(fromFk < 1e-4f, "a l'image du passage, l'IK rend la pose FK");
-	ASSERT_TRUE_MSG(elbow < 1e-4f && main < 1e-4f, "depuis le repos, le coude et la main reviennent a leur place FK");
-	ASSERT_TRUE_MSG(orientMain < 0.02f, "et la main a son orientation FK");
+	ASSERT_TRUE_MSG(elbow < 1e-4f && hand < 1e-4f, "depuis le repos, le coude et la main reviennent a leur place FK");
+	ASSERT_TRUE_MSG(handOrientation < 0.02f, "et la main a son orientation FK");
 }
 
 namespace {
@@ -947,8 +947,8 @@ namespace {
 // direction : atteinte (0,1 mm), sans plier au-dela de 15.        [mutation : bend_free]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, CT12_The_bend_clamped_during_the_solve) {
-	Mutations _m;
-	Tentacle t;
+	NkMutations _m;
+	NkTentacle t;
 	ASSERT_TRUE(t.Climb());
 	const uint32 c[9] = {0, 1, 2, 3, 4, 5, 6, 7, 8};
 	const float32 bendRest = MaxBend(t.world, c, 9u);

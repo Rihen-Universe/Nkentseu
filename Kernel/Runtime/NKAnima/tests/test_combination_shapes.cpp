@@ -39,8 +39,8 @@ using math::NkVec3f;
 
 namespace {
 
-	struct Mutations {
-			Mutations() {
+	struct NkMutations {
+			NkMutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				uint32 bits = 0u;
 				if (e != nullptr) {
@@ -52,7 +52,7 @@ namespace {
 				NkShapeComboSetMutations(bits);
 			}
 
-			~Mutations() {
+			~NkMutations() {
 				NkShapeComboSetMutations(0u);
 			}
 	};
@@ -71,7 +71,7 @@ namespace {
 
 	/// Le visage de trois sommets et ses formes : 0 base, 1 bouche_ouverte, 2 son
 	/// intermediaire, 3 sourire, 4 sourire_ouvert (corrective).
-	struct Face {
+	struct NkTestFace {
 			NkShapeKeySet set;
 			int32 open = -1, middle = -1, smile = -1, corrective = -1;
 
@@ -107,8 +107,8 @@ namespace {
 // pleine ; a 0,25 et 0,75 : les milieux des deux segments.  [mutation : combo_no_inbetween]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, FC1_The_in_between_is_reached_at_its_station) {
-	Mutations _m;
-	Face v;
+	NkMutations _m;
+	NkTestFace v;
 	v.Climb();
 	ASSERT_TRUE(v.corrective == 4);
 	NkShapeCombos c;
@@ -165,8 +165,8 @@ TEST_CASE(NKAnima, FC1_The_in_between_is_reached_at_its_station) {
 //                                                           [mutation : combo_off]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, FC2_The_corrective_lives_on_the_combination) {
-	Mutations _m;
-	Face v;
+	NkMutations _m;
+	NkTestFace v;
 	v.Climb();
 	NkShapeCombos c;
 	NkShapeCombination k;
@@ -205,8 +205,8 @@ TEST_CASE(NKAnima, FC2_The_corrective_lives_on_the_combination) {
 // 0,9 tout.                              [mutations : combo_ramp_linear ; combo_off]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, FC3_A_shape_driven_by_another_through_a_curve) {
-	Mutations _m;
-	Face v;
+	NkMutations _m;
+	NkTestFace v;
 	v.Climb();
 	NkShapeCombos c;
 	NkShapeCombination k;

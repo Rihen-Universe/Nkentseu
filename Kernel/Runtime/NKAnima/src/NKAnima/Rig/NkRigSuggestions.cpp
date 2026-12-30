@@ -81,7 +81,7 @@ namespace nkentseu {
 			}
 
 			// ── LA STRUCTURE D'UN SQUELETTE ─────────────────────────────────────
-			struct Structure {
+			struct NkRigStructure {
 					NkVector<NkVec3f> head;
 					NkVector<NkVec3f> tail;
 					NkVector<NkVector<int32>> children;
@@ -90,7 +90,7 @@ namespace nkentseu {
 					float32 h = 1.f;
 			};
 
-			void ReadStructure(const NkArmature &a, const NkMat4f &object, Structure &s) {
+			void ReadStructure(const NkArmature &a, const NkMat4f &object, NkRigStructure &s) {
 				const uint32 n = a.Count();
 				s.head.Resize(n);
 				s.tail.Resize(n);
@@ -112,7 +112,7 @@ namespace nkentseu {
 				s.h = y1 - y0 > 1e-4f ? y1 - y0 : 1e-4f;
 			}
 
-			uint32 SubtreeSize(const Structure &s, int32 b) {
+			uint32 SubtreeSize(const NkRigStructure &s, int32 b) {
 				uint32 n = 1;
 				for (uint32 k = 0; k < (uint32)s.children[(uint32)b].Size(); ++k) {
 					n += SubtreeSize(s, s.children[(uint32)b][k]);
@@ -121,7 +121,7 @@ namespace nkentseu {
 			}
 
 			/// La feuille du sous-arbre de `b` qui maximise `score` (et le chemin vers elle).
-			template <typename F> void BestLeaf(const Structure &s, int32 b, F score, float32 &best, int32 &leaf) {
+			template <typename F> void BestLeaf(const NkRigStructure &s, int32 b, F score, float32 &best, int32 &leaf) {
 				const float32 v = score(b);
 				if (s.children[(uint32)b].Empty() && v > best) {
 					best = v;
@@ -165,7 +165,7 @@ namespace nkentseu {
 			if (n < 5) {
 				return 0;
 			}
-			Structure s;
+			NkRigStructure s;
 			ReadStructure(a, object, s);
 			// LA RACINE : celle qui porte le plus d'os.
 			int32 root = -1;
@@ -245,20 +245,20 @@ namespace nkentseu {
 						},
 						low, foot);
 					float32 farthest = -1e30f;
-					int32 main = -1;
+					int32 hand = -1;
 					BestLeaf(
 						s, e,
 						[&](int32 b) {
 							// L'écart latéral de l'extrémité par rapport au centre.
 							return std::fabs(s.tail[(uint32)b].x - s.xc);
 						},
-						farthest, main);
+						farthest, hand);
 					const bool leg = foot >= 0 && -low < hips - 0.25f * s.h;
-					const bool isArm = !leg && main >= 0 && farthest > 0.15f * s.h;
+					const bool isArm = !leg && hand >= 0 && farthest > 0.15f * s.h;
 					if (!leg && !isArm) {
 						continue;
 					}
-					const int32 tip = leg ? foot : main;
+					const int32 tip = leg ? foot : hand;
 					const bool left = s.tail[(uint32)tip].x > s.xc;
 					const NkVector<int32> chain = Path(a, e, tip);
 					const uint32 nc = (uint32)chain.Size();

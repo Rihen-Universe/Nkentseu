@@ -56,11 +56,11 @@ namespace nkentseu {
 
 		/// Les contre-epreuves (bancs seulement ; 0 = le produit).
 		enum NkFaceRigMutation : uint32 {
-			NK_FaceRigMutation_StepFalloff = 1u << 0u,	///< le fondu en marche (1 dans la zone)
+			NK_FaceRigMutation_Step_Falloff = 1u << 0u,	///< le fondu en marche (1 dans la zone)
 			NK_FaceRigMutation_Unbounded = 1u << 1u,	///< une zone sans bord (gaussienne jusqu'a 3 R)
 			NK_FaceRigMutation_Additive = 1u << 2u,		///< le correctif additif : (a + b) / 2
-			NK_FaceRigMutation_NoGazeShapes = 1u << 3u, ///< le regard ne derive pas eyeLook*
-			NK_FaceRigMutation_NoSlide = 1u << 4u,		///< sans glisse (translation pure)
+			NK_FaceRigMutation_No_Gaze_Shapes = 1u << 3u, ///< le regard ne derive pas eyeLook*
+			NK_FaceRigMutation_No_Slide = 1u << 4u,		///< sans glisse (translation pure)
 		};
 
 		class NkFaceRig {

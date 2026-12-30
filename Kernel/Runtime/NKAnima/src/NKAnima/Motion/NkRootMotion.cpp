@@ -22,7 +22,7 @@ namespace nkentseu {
 			}
 
 			/// L'origine et l'orientation de l'os racine a un instant.
-			struct RootPose {
+			struct NkRootPose {
 					NkVec3f o = {0.f, 0.f, 0.f};
 					rt::NkRtQuat q;
 			};
@@ -36,8 +36,8 @@ namespace nkentseu {
 				return m;
 			}
 
-			RootPose FromMatrix(const NkMat4f &m) {
-				RootPose r;
+			NkRootPose FromMatrix(const NkMat4f &m) {
+				NkRootPose r;
 				r.o = rt::Origin(m);
 				r.q = rt::QFromMat(m);
 				return r;
@@ -53,7 +53,7 @@ namespace nkentseu {
 			/// L'os racine a `t` : origine lineaire, orientation NLERP entre deux cles, la
 			/// courbe de la cle comprise (le meme geste que l'echantillonnage des poses,
 			/// Blend/NkAnimMix.cpp EchantillonOs).
-			RootPose Sample(const NkAnimationClip &clip, uint32 bone, float32 t) {
+			NkRootPose Sample(const NkAnimationClip &clip, uint32 bone, float32 t) {
 				const NkAnimationTrack<NkMat4f> &tr = clip.boneTracks[bone];
 				const uint32 n = tr.KeyCount();
 				if (n == 1 || t <= tr.GetKey(0).time) {
@@ -68,17 +68,17 @@ namespace nkentseu {
 				}
 				const NkKeyframe<NkMat4f> &ka = tr.GetKey(hi - 1);
 				const NkKeyframe<NkMat4f> &kb = tr.GetKey(hi);
-				const RootPose a = FromMatrix(WorldKey(clip, bone, ka.value));
+				const NkRootPose a = FromMatrix(WorldKey(clip, bone, ka.value));
 				if (ka.interp == NkInterpMode::NK_InterpMode_Step) {
 					return a;
 				}
-				const RootPose b = FromMatrix(WorldKey(clip, bone, kb.value));
+				const NkRootPose b = FromMatrix(WorldKey(clip, bone, kb.value));
 				const float32 d = kb.time - ka.time;
 				float32 u = d > 1e-6f ? (t - ka.time) / d : 0.f;
 				if (ka.interp != NkInterpMode::NK_InterpMode_Linear && ka.interp != NkInterpMode::NK_InterpMode_Cubic) {
 					u = NkAnimationTrack<float32>::Ease(u, ka.interp);
 				}
-				RootPose r;
+				NkRootPose r;
 				r.o = rt::Lerp(a.o, b.o, u);
 				r.q = Nlerp(a.q, b.q, u);
 				return r;
@@ -87,8 +87,8 @@ namespace nkentseu {
 			/// Le lacet de 0 a t, CUMULE de cle en cle (chaque pas est petit, donc jamais
 			/// replie) : un demi-tour fait pi, un tour 2 pi.  MUTATION rootmotion_yaw_wrapped.
 			float32 AccumulatedYaw(const NkAnimationClip &clip, uint32 bone, float32 t, const NkVec3f &up) {
-				const RootPose r0 = Sample(clip, bone, 0.f);
-				const RootPose rt_ = Sample(clip, bone, t);
+				const NkRootPose r0 = Sample(clip, bone, 0.f);
+				const NkRootPose rt_ = Sample(clip, bone, t);
 				if (Mute(NK_RootMotionMutation_Yaw_Wrapped)) {
 					return rt::NkRtTwistAngle(rt::QMul(rt_.q, rt::QConj(r0.q)), up);
 				}
@@ -205,8 +205,8 @@ namespace nkentseu {
 			const float32 dur = Duration(clip, bone);
 			t = t < 0.f ? 0.f : (t > dur ? dur : t);
 			const NkVec3f up = Up(settings);
-			const RootPose r0 = Sample(clip, bone, 0.f);
-			const RootPose r = Sample(clip, bone, t);
+			const NkRootPose r0 = Sample(clip, bone, 0.f);
+			const NkRootPose r = Sample(clip, bone, t);
 			const NkVec3f d = rt::Sub(r.o, r0.o);
 			const NkVec3f v = rt::Scale(up, rt::Dot(d, up));
 			NkVec3f h = rt::V3(0.f, 0.f, 0.f);

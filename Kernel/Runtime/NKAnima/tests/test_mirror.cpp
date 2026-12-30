@@ -34,14 +34,14 @@ using math::NkVec3f;
 
 namespace {
 
-	struct Mutations {
-			Mutations() {
+	struct NkMutations {
+			NkMutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				NkRtSetMutations(
 					(e != nullptr && std::strstr(e, "mirror_off") != nullptr) ? (uint32)NK_RtMutation_Mirror_Off : 0u);
 			}
 
-			~Mutations() {
+			~NkMutations() {
 				NkRtSetMutations(0u);
 			}
 	};
@@ -70,7 +70,7 @@ namespace {
 //                                                          [mutation : mirror_off]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, MI1_The_mirror_of_a_rotation_is_S_R_S) {
-	Mutations _m;
+	NkMutations _m;
 	const NkVec3f normals[3] = {V3(1.f, 0.f, 0.f), V3(0.f, 0.f, 1.f),
 								Normalize(V3(0.36f, 0.48f, 0.8f), V3(1.f, 0.f, 0.f))};
 	const NkVec3f axes[3] = {Normalize(V3(1.f, 2.f, 3.f), V3(1.f, 0.f, 0.f)),
@@ -116,7 +116,7 @@ TEST_CASE(NKAnima, MI1_The_mirror_of_a_rotation_is_S_R_S) {
 //                                                          [mutation : mirror_off]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, MI2_The_mirror_pose_makes_the_left_arm_match_the_right) {
-	Mutations _m;
+	NkMutations _m;
 	const int32 parents[7] = {-1, 0, 1, 2, 0, 4, 5};
 	const NkVec3f places[7] = {V3(0.f, 0.f, 0.f),	 V3(0.2f, 1.4f, 0.f), V3(0.3f, 0.f, 0.f),  V3(0.25f, 0.f, 0.f),
 							   V3(-0.2f, 1.4f, 0.f), V3(-0.3f, 0.f, 0.f), V3(-0.25f, 0.f, 0.f)};

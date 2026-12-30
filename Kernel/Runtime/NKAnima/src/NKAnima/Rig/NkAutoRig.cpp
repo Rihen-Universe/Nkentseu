@@ -51,12 +51,12 @@ namespace nkentseu {
 		}
 
 		namespace {
-			struct Def {
+			struct NkRigDef {
 					const char *id;
 					const char *label;
 			};
 
-			const Def kHumanoid[] = {
+			const NkRigDef kHumanoid[] = {
 				{"sommet_tete", "Sommet de la tête"},
 				{"menton", "Menton"},
 				{"epaule.L", "Épaule gauche"},
@@ -75,7 +75,7 @@ namespace nkentseu {
 				{"orteils.L", "Orteils gauches"},
 				{"orteils.R", "Orteils droits"},
 			};
-			const Def kQuadruped[] = {
+			const NkRigDef kQuadruped[] = {
 				{"museau", "Bout du museau"},
 				{"crane", "Crâne"},
 				{"garrot", "Garrot"},
@@ -99,9 +99,9 @@ namespace nkentseu {
 				{"patte_ar.L", "Patte arrière gauche"},
 				{"patte_ar.R", "Patte arrière droite"},
 			};
-			const Def kChain[] = {{"debut", "Début de la chaîne"}, {"fin", "Fin de la chaîne"}};
+			const NkRigDef kChain[] = {{"debut", "Début de la chaîne"}, {"fin", "Fin de la chaîne"}};
 
-			void TemplateDefs(NkRigTemplate t, const Def *&d, uint32 &n) {
+			void TemplateDefs(NkRigTemplate t, const NkRigDef *&d, uint32 &n) {
 				if (t == NkRigTemplate::NK_RigTemplate_Quadruped) {
 					d = kQuadruped;
 					n = (uint32)(sizeof(kQuadruped) / sizeof(kQuadruped[0]));
@@ -135,7 +135,7 @@ namespace nkentseu {
 			}
 
 			// ── LES COUPES horizontales du maillage ───────────────────────────────
-			struct Island {
+			struct NkIsland {
 					float32 x0 = 0.f, x1 = 0.f;
 					float32 sx = 0.f, sz = 0.f;
 					uint32 n = 0;
@@ -152,7 +152,7 @@ namespace nkentseu {
 			/// Les ilots (le long de X) de la coupe y : les aretes qui traversent le
 			/// plan donnent des points, rassembles par cases de largeur `pas`.
 			void Slice(const NkSkinMesh &m, float32 y, float32 xmin, float32 step, uint32 cases,
-					   NkVector<Island> &out) {
+					   NkVector<NkIsland> &out) {
 				out.Clear();
 				NkVector<uint32> count;
 				NkVector<float32> sx, sz;
@@ -195,7 +195,7 @@ namespace nkentseu {
 						++c;
 						continue;
 					}
-					Island il;
+					NkIsland il;
 					il.x0 = xmin + (float32)c * step;
 					while (c < cases && occ[c]) {
 						il.n += count[c];
@@ -211,7 +211,7 @@ namespace nkentseu {
 			}
 
 			/// L'ilot qui contient x (ou le plus proche), -1 si aucun.
-			int32 IslandOf(const NkVector<Island> &il, float32 x) {
+			int32 IslandOf(const NkVector<NkIsland> &il, float32 x) {
 				int32 best = -1;
 				float32 d = 1e30f;
 				for (uint32 i = 0; i < (uint32)il.Size(); ++i) {
@@ -311,7 +311,7 @@ namespace nkentseu {
 
 		void NkRigDefaultLandmarks(NkRigTemplate t, const NkVec3f &bmin, const NkVec3f &bmax,
 								   NkVector<NkRigLandmark> &out) {
-			const Def *d = nullptr;
+			const NkRigDef *d = nullptr;
 			uint32 n = 0;
 			TemplateDefs(t, d, n);
 			out.Clear();
@@ -386,7 +386,7 @@ namespace nkentseu {
 				const uint32 cases = 200;
 				const float32 step = W * 1.02f / (float32)cases;
 				const float32 xmin = bmin.x - W * 0.01f;
-				NkVector<NkVector<Island>> slices;
+				NkVector<NkVector<NkIsland>> slices;
 				slices.Resize(nc);
 				NkVector<float32> ys;
 				ys.Resize(nc, 0.f);
@@ -399,7 +399,7 @@ namespace nkentseu {
 				float32 groinY = -1e30f;
 				uint32 missing = 0;
 				for (uint32 s = (uint32)(nc * 0.03f); s < (uint32)(nc * 0.7f); ++s) {
-					const NkVector<Island> &il = slices[s];
+					const NkVector<NkIsland> &il = slices[s];
 					bool empty = true, g = false, d = false;
 					for (uint32 i = 0; i < (uint32)il.Size(); ++i) {
 						if (il[i].x0 <= cx && il[i].x1 >= cx) {
@@ -429,7 +429,7 @@ namespace nkentseu {
 					}
 					const int32 i = IslandOf(slices[s], cx);
 					if (i >= 0) {
-						const Island &il = slices[s][(uint32)i];
+						const NkIsland &il = slices[s][(uint32)i];
 						half.PushBack((cx - il.x0) > (il.x1 - cx) ? (cx - il.x0) : (il.x1 - cx));
 					}
 				}
@@ -441,7 +441,7 @@ namespace nkentseu {
 				const float32 halfTrunk = half[(uint32)half.Size() / 2u];
 				rp.halfTrunk = halfTrunk;
 				// ── LES BRAS : les sommets loin du tronc, au-dessus des hanches.
-				NkVec3f shoulder[2], elbow[2], wrist[2], main[2];
+				NkVec3f shoulder[2], elbow[2], wrist[2], hand[2];
 				for (int32 s = 0; s < 2; ++s) {
 					const float32 k = s == 0 ? 1.f : -1.f;
 					NkVector<NkVec3f> pts;
@@ -483,7 +483,7 @@ namespace nkentseu {
 					shoulder[s] = S;
 					elbow[s] = SectionCenter(pts, Lerp(S, tip, 0.42f), d, ep, ray);
 					wrist[s] = SectionCenter(pts, Lerp(S, tip, 0.755f), d, ep, ray);
-					main[s] = Lerp(S, tip, 0.985f);
+					hand[s] = Lerp(S, tip, 0.985f);
 					// (08/12/2026, D8) landmarksInsideVolume : l'epaule prend la profondeur du
 					// milieu du corps dans la tranche |x - S.x| < ep, |y - S.y| < ep de TOUT le maillage (le nuage du
 					// bras s'arrete a 1,3 demi-tronc, avant l'epaule). Coude, poignet et main, deja calcules depuis S,
@@ -544,7 +544,7 @@ namespace nkentseu {
 					if (i < 0) {
 						continue;
 					}
-					const Island &il = slices[s][(uint32)i];
+					const NkIsland &il = slices[s][(uint32)i];
 					if (il.x1 - il.x0 < neckL) {
 						neckL = il.x1 - il.x0;
 						neckY = ys[s];
@@ -562,7 +562,7 @@ namespace nkentseu {
 				for (int32 s = 0; s < 2; ++s) {
 					const float32 k = s == 0 ? 1.f : -1.f;
 					auto LegCenter = [&](float32 y) -> NkVec3f {
-						NkVector<Island> il;
+						NkVector<NkIsland> il;
 						Slice(m, y, xmin, step, cases, il);
 						int32 best = -1;
 						for (uint32 i = 0; i < (uint32)il.Size(); ++i) {
@@ -590,7 +590,7 @@ namespace nkentseu {
 				// La profondeur du bassin.
 				float32 groinZ = 0.f;
 				{
-					NkVector<Island> il;
+					NkVector<NkIsland> il;
 					Slice(m, groinY + 0.03f * H, xmin, step, cases, il);
 					const int32 i = IslandOf(il, cx);
 					groinZ = i >= 0 ? il[(uint32)i].Cz() : 0.f;
@@ -603,7 +603,7 @@ namespace nkentseu {
 					SetLandmark(l, SidedName("epaule", g).CStr(), shoulder[s]);
 					SetLandmark(l, SidedName("coude", g).CStr(), elbow[s]);
 					SetLandmark(l, SidedName("poignet", g).CStr(), wrist[s]);
-					SetLandmark(l, SidedName("main", g).CStr(), main[s]);
+					SetLandmark(l, SidedName("main", g).CStr(), hand[s]);
 					SetLandmark(l, SidedName("genou", g).CStr(), knee[s]);
 					SetLandmark(l, SidedName("cheville", g).CStr(), ankle[s]);
 					SetLandmark(l, SidedName("orteils", g).CStr(), toes[s]);

@@ -43,15 +43,15 @@ namespace {
 		return rad * 180.f / 3.14159265358979f;
 	}
 
-	struct Mutations {
-			Mutations() {
+	struct NkMutations {
+			NkMutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				NkRtSetMutations((e != nullptr && std::strstr(e, "bend_no_half") != nullptr)
 									 ? (uint32)NK_RtMutation_Bend_No_Half
 									 : 0u);
 			}
 
-			~Mutations() {
+			~NkMutations() {
 				NkRtSetMutations(0u);
 			}
 	};
@@ -64,7 +64,7 @@ namespace {
 //                                                        [mutation : bend_no_half]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, PL1_Helper_bone_at_half_the_flexion) {
-	Mutations _m;
+	NkMutations _m;
 	float32 worstAngle = 0.f, worstAxis = 0.f;
 	for (int32 twisted = 0; twisted < 2; ++twisted) {
 		NkRtTestHumanoid h;
@@ -98,13 +98,13 @@ TEST_CASE(NKAnima, PL1_Helper_bone_at_half_the_flexion) {
 // un sommet a parts egales passe en entier sur l'os d'aide.
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, PL2_Weight_distribution_around_the_joint) {
-	Mutations _m;
+	NkMutations _m;
 	// Les joints : 0 l'os du haut, 1 son os de torsion, 2 l'os du bas, 3 le sien, 9 l'os d'aide, 5 un voisin.
 	const uint32 top[2] = {0u, 1u}, low[2] = {2u, 3u};
 	{
 		uint32 j[4] = {0u, 1u, 2u, 3u};
 		float32 w[4] = {0.45f, 0.25f, 0.20f, 0.10f}; // haut 0,70 ; bas 0,30
-		const float32 passe = NkRtBendReweight(j, w, 4u, top, 2u, low, 2u, 9u);
+		const float32 pass = NkRtBendReweight(j, w, 4u, top, 2u, low, 2u, 9u);
 		float32 sum = 0.f, onHelper = 0.f, onTop = 0.f, onLow = 0.f;
 		uint32 cases = 0;
 		for (int32 i = 0; i < 4; ++i) {
@@ -117,9 +117,9 @@ TEST_CASE(NKAnima, PL2_Weight_distribution_around_the_joint) {
 		std::printf("  [PL2] haut 0,70 / bas 0,30, quatre cases pleines : os d'aide %.3f (passe %.3f), haut %.3f, bas "
 					"%.3f, somme %.6f, %u "
 					"cases\n",
-					(double)onHelper, (double)passe, (double)onTop, (double)onLow, (double)sum, cases);
+					(double)onHelper, (double)pass, (double)onTop, (double)onLow, (double)sum, cases);
 		ASSERT_TRUE_MSG(std::fabs(sum - 1.f) < 1e-6f, "la somme des poids est gardee");
-		ASSERT_TRUE_MSG(std::fabs(onHelper - 0.6f) < 1e-6f && std::fabs(passe - 0.6f) < 1e-6f,
+		ASSERT_TRUE_MSG(std::fabs(onHelper - 0.6f) < 1e-6f && std::fabs(pass - 0.6f) < 1e-6f,
 						"l'os d'aide recoit deux fois le plus petit cote");
 		ASSERT_TRUE_MSG(std::fabs(onTop - 0.4f) < 1e-6f && onLow == 0.f,
 						"le grand cote garde la difference, le petit est vide");
@@ -137,8 +137,8 @@ TEST_CASE(NKAnima, PL2_Weight_distribution_around_the_joint) {
 		float32 w[4] = {0.8f, 0.2f, 0.f, 0.f};
 		const uint32 j0[4] = {j[0], j[1], j[2], j[3]};
 		const float32 w0[4] = {w[0], w[1], w[2], w[3]};
-		const float32 passe = NkRtBendReweight(j, w, 4u, top, 2u, low, 2u, 9u);
-		ASSERT_TRUE_MSG(passe == 0.f && std::memcmp(j, j0, sizeof(j0)) == 0 && std::memcmp(w, w0, sizeof(w0)) == 0,
+		const float32 pass = NkRtBendReweight(j, w, 4u, top, 2u, low, 2u, 9u);
+		ASSERT_TRUE_MSG(pass == 0.f && std::memcmp(j, j0, sizeof(j0)) == 0 && std::memcmp(w, w0, sizeof(w0)) == 0,
 						"un sommet porte d'un seul cote n'est pas touche, au bit pres");
 	}
 	{
@@ -165,7 +165,7 @@ TEST_CASE(NKAnima, PL2_Weight_distribution_around_the_joint) {
 // la peau avec os d'aide est celle sans.                 [mutation : bend_no_half]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, PL3_Elbow_volume_holds_at_strong_flexion) {
-	Mutations _m;
+	NkMutations _m;
 	NkRtTestHumanoid h;
 	NkRtMakeTestHumanoid(h, true);
 	NkRtRig rig;

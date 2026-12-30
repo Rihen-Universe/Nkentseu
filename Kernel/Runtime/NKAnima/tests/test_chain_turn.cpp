@@ -35,15 +35,15 @@ namespace {
 
 	constexpr float32 kRad = 3.14159265358979f / 180.f;
 
-	struct Mutations {
-			Mutations() {
+	struct NkMutations {
+			NkMutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				NkRtSetMutations((e != nullptr && std::strstr(e, "turn_no_spread") != nullptr)
 									 ? (uint32)NK_RtMutation_Turn_No_Spread
 									 : 0u);
 			}
 
-			~Mutations() {
+			~NkMutations() {
 				NkRtSetMutations(0u);
 			}
 	};
@@ -56,12 +56,12 @@ namespace {
 	/// Une chaine de trois os (le haut du thorax, le cou, la tete) sous une racine,
 	/// aux reperes QUELCONQUES : les rotations locales de reference, l'orientation du
 	/// parent de chacun, et l'orientation de chacun dans le monde.
-	struct Chain {
+	struct NkChain {
 			NkRtQuat root, ref[3], parent[3], world[3];
 	};
 
-	Chain Make() {
-		Chain c;
+	NkChain Make() {
+		NkChain c;
 		c.root = QFromAxisAngle(Normalize(V3(0.3f, 1.f, -0.2f), V3(0.f, 1.f, 0.f)), 0.8f);
 		c.ref[0] = QFromAxisAngle(Normalize(V3(1.f, 0.2f, 0.4f), V3(1.f, 0.f, 0.f)), -0.5f);
 		c.ref[1] = QFromAxisAngle(Normalize(V3(-0.3f, 0.1f, 1.f), V3(0.f, 0.f, 1.f)), 1.1f);
@@ -76,7 +76,7 @@ namespace {
 	}
 
 	/// L'orientation de chaque os dans le monde, les rotations locales etant `local`.
-	void World(const Chain &c, const NkRtQuat *local, NkRtQuat *world) {
+	void World(const NkChain &c, const NkRtQuat *local, NkRtQuat *world) {
 		NkRtQuat p = c.root;
 		for (int32 k = 0; k < 3; ++k) {
 			world[k] = QMul(p, local[k]);
@@ -93,8 +93,8 @@ namespace {
 // l'axe demande.                                       [mutation : turn_no_spread]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, TC1_Around_one_axis_the_parts_add_up) {
-	Mutations _m;
-	const Chain c = Make();
+	NkMutations _m;
+	const NkChain c = Make();
 	NkRtTurn iteration;
 	iteration.axes[0] = Normalize(V3(0.1f, 1.f, 0.05f), V3(0.f, 1.f, 0.f));
 	iteration.angles[0] = 60.f * kRad;
@@ -124,8 +124,8 @@ TEST_CASE(NKAnima, TC1_Around_one_axis_the_parts_add_up) {
 //                                                      [mutation : turn_no_spread]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, TC2_Three_angles_spread_over_the_chain) {
-	Mutations _m;
-	const Chain c = Make();
+	NkMutations _m;
+	const NkChain c = Make();
 	NkRtTurn iteration;
 	iteration.axes[0] = V3(0.f, 1.f, 0.f);
 	iteration.axes[1] = V3(1.f, 0.f, 0.f);

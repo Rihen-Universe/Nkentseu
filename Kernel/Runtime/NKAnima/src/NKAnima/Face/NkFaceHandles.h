@@ -86,7 +86,7 @@ namespace nkentseu {
 		enum NkFaceHandleMutation : uint32 {
 			/// Le coin gauche des levres BRANCHE sur la zone du sourcil gauche : son ancre reste au coin, ses moteurs
 			/// et leurs deplacements sont ceux du sourcil.
-			NK_FaceHandleMutation_WrongZone = 1u
+			NK_FaceHandleMutation_Wrong_Zone = 1u
 		};
 
 		class NkFaceHandleSet {

@@ -147,8 +147,8 @@ TEST_CASE(NKAnima, SKELETON2D_s2_Pose) {
 	anim::NkBone2D arm = s.BindLocal2D(0);
 	arm.angle = kPi * 0.5f;
 	s.SetBindLocal2D(0, arm);
-	const math::NkVec3f main = s.skeleton.BindWorldPos(2);
-	ASSERT_TRUE(Close(main.x, 0.f) && Close(main.y, 2.f));
+	const math::NkVec3f hand = s.skeleton.BindWorldPos(2);
+	ASSERT_TRUE(Close(hand.x, 0.f) && Close(hand.y, 2.f));
 }
 
 // (s3)
@@ -272,14 +272,14 @@ TEST_CASE(NKAnima, SKELETON2D_s5_NkskelFile) {
 	anim::NkSkeleton2D s;
 	ASSERT_TRUE(anim::NkMakeSkeleton2D(anim::NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Humanoid,
 									   math::NkVec2f(-0.4f, 0.f), math::NkVec2f(0.4f, 1.8f), s));
-	anim::NkSlot2DDef main;
-	main.name = "Main";
-	main.bone = s.FindBone("MainD");
-	main.attachments.PushBack("MainOuverte");
-	main.attachments.PushBack("MainFermee");
-	main.attachment = 0;
-	main.order = 3;
-	s.slots.PushBack(main);
+	anim::NkSlot2DDef hand;
+	hand.name = "Main";
+	hand.bone = s.FindBone("MainD");
+	hand.attachments.PushBack("MainOuverte");
+	hand.attachments.PushBack("MainFermee");
+	hand.attachment = 0;
+	hand.order = 3;
+	s.slots.PushBack(hand);
 	const NkString path("nkanima_test_squelette2d.nkskel");
 	ASSERT_TRUE(s.SaveBinary(path));
 	anim::NkSkeleton2D lu;

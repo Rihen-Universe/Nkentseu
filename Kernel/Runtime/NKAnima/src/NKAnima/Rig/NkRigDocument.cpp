@@ -991,11 +991,11 @@ namespace nkentseu {
 						// POSITION : la rampe commence a h = 0,4 (sous la bande). Sans ces variables : 0,2, au bit.
 						// Avant : float32 q = (hv - 0.2f) / 0.3f;
 						float32 rampStart = 0.2f;
-						const char *varProfil = env::GetEnvVar("NK_RIG31_PROFIL");
-						const char *varProfilMut = env::GetEnvVar("NK_RIG31_PROFIL_MUT");
-						if (varProfilMut != nullptr && varProfilMut[0] == '1') {
+						const char *varProfile = env::GetEnvVar("NK_RIG31_PROFIL");
+						const char *varProfileMut = env::GetEnvVar("NK_RIG31_PROFIL_MUT");
+						if (varProfileMut != nullptr && varProfileMut[0] == '1') {
 							rampStart = 0.4f;
-						} else if (varProfil != nullptr && varProfil[0] == '1') {
+						} else if (varProfile != nullptr && varProfile[0] == '1') {
 							rampStart = 0.1f;
 						}
 						float32 q = (hv - rampStart) / 0.3f;

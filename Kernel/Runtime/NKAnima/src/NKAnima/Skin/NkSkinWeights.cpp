@@ -9,10 +9,11 @@
 #include "NKAnima/Skin/NkSkinWeights.h"
 #include "NKAnima/Rig/NkRigMath.h"
 #include "NKContainers/Utilities/NkSort.h"
+#include "NKMemory/NkUtils.h" // 30/12/2026 : memory::NkMemCopy (avant : std::memcpy de <cstring>)
 
-#include <cmath>
-#include <cstdio>
-#include <cstring>
+#include <cmath> // les fonctions mathématiques : NKMath n'a pas la même sémantique aux bords
+// #include <cstdio>  // 30/12/2026 : rien n'en était employé
+// #include <cstring> // 30/12/2026 : std::memcpy remplacé par memory::NkMemCopy
 
 namespace nkentseu {
 	namespace anim {
@@ -261,7 +262,7 @@ namespace nkentseu {
 				return;
 			}
 			NkSkinInfluence sorted[kSlots];
-			std::memcpy(sorted, Of(v), sizeof(sorted));
+			memory::NkMemCopy(sorted, Of(v), sizeof(sorted));
 			for (uint32 a = 0; a < kSlots; ++a) {
 				for (uint32 b = a + 1; b < kSlots; ++b) {
 					const float32 wa = sorted[a].bone >= 0 ? sorted[a].weight : -1.f;
@@ -325,7 +326,7 @@ namespace nkentseu {
 			}
 			for (uint32 v = 0; v < count; ++v) {
 				NkSkinInfluence before[kSlots];
-				std::memcpy(before, Of(v), sizeof(before));
+				memory::NkMemCopy(before, Of(v), sizeof(before));
 				NkSkinInfluence *s = Of(v);
 				for (uint32 k = 0; k < kSlots; ++k) {
 					s[k] = NkSkinInfluence{};
@@ -372,7 +373,7 @@ namespace nkentseu {
 					continue;
 				}
 				NkSkinInfluence src[kSlots];
-				std::memcpy(src, Of(v), sizeof(src));
+				memory::NkMemCopy(src, Of(v), sizeof(src));
 				NkSkinInfluence *d = Of((uint32)m);
 				for (uint32 k = 0; k < kSlots; ++k) {
 					d[k] = NkSkinInfluence{};
@@ -406,7 +407,7 @@ namespace nkentseu {
 		namespace {
 			/// LA GRILLE DE VOXELS du volume : surface (triangles), exterieur (rempli
 			/// depuis les bords), interieur = le reste.
-			struct Grid {
+			struct NkGrid {
 					NkVec3f origin{0.f, 0.f, 0.f};
 					float32 h = 1.f;
 					int32 nx = 0, ny = 0, nz = 0;
@@ -522,7 +523,7 @@ namespace nkentseu {
 			};
 
 			/// Un tas binaire (distance, voxel) pour Dijkstra.
-			struct Heap {
+			struct NkHeap {
 					struct E {
 							float32 d;
 							uint32 i;
@@ -681,7 +682,7 @@ namespace nkentseu {
 				return true;
 			}
 
-			Grid g;
+			NkGrid g;
 			rp.solidVoxels =
 				g.Build(m, opt.method == NkAutoWeightMethod::NK_AutoWeightMethod_Heat ? 64u : opt.voxelResolution);
 
@@ -725,7 +726,7 @@ namespace nkentseu {
 					for (uint32 i = 0; i < nv; ++i) {
 						D[i] = 1e30f;
 					}
-					Heap heap;
+					NkHeap heap;
 					const NkArmatureBone &o = arm.bones[(uint32)bones[b]];
 					const float32 l = Dist(o.head, o.tail);
 					const int32 step = (int32)std::ceil(l / (g.h * 0.5f)) + 1;
@@ -773,7 +774,7 @@ namespace nkentseu {
 						heap.Push(best, mi);
 					}
 					while (!heap.t.Empty()) {
-						const Heap::E e = heap.Pop();
+						const NkHeap::E e = heap.Pop();
 						if (e.d > D[e.i]) {
 							continue;
 						}

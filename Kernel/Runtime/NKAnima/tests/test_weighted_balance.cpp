@@ -39,15 +39,15 @@ using math::NkVec3f;
 
 namespace {
 
-	struct Mutations {
-			Mutations() {
+	struct NkMutations {
+			NkMutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				NkRtSetMutations((e != nullptr && std::strstr(e, "balance_off") != nullptr)
 									 ? (uint32)NK_RtMutation_Balance_Off
 									 : 0u);
 			}
 
-			~Mutations() {
+			~NkMutations() {
 				NkRtSetMutations(0u);
 			}
 	};
@@ -63,7 +63,7 @@ namespace {
 // d'avant (poids 1, marge 3 cm, 15 cm au plus).         [mutation : balance_off]
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, BL1_Standing_on_one_foot_balance_is_weighted_and_cut) {
-	Mutations _m;
+	NkMutations _m;
 	NkRtTestHumanoid h;
 	NkRtMakeTestHumanoid(h, false);
 	NkRtRig rig;

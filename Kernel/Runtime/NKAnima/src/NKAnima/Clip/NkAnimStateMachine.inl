@@ -1011,9 +1011,9 @@
 		// Une etiquette de section inconnue est SAUTEE grace a sa taille : un
 		// lecteur de 2026 lira un fichier de 2027 qui aura ajoute une section.
 		void NkAnimStateMachine::SaveToBytes(NkVector<nk_uint8> &out) const {
-			ByteWriter w;
-			w.u32(kNkAnimCtlMagic);
-			w.u32(kNkAnimCtlVersion);
+			NkByteWriter w;
+			w.U32(kNkAnimCtlMagic);
+			w.U32(kNkAnimCtlVersion);
 			// (2026-10-01) La disposition de l'editeur, s'il y en a une, dans une
 			// SECONDE section ('GRPH') : sans elle, le fichier est octet pour octet
 			// celui d'avant ; avec, un lecteur d'avant la saute.
@@ -1027,83 +1027,83 @@
 			for (uint32 i = 0; i < (uint32)mTransitions.Size() && !curves; ++i) {
 				curves = mTransitions[i].curve != NkFadeCurve::NK_FadeCurve_Linear;
 			}
-			w.u32(1u + (layout ? 1u : 0u) + (curves ? 1u : 0u));
-			ByteWriter s;
-			s.u32(1); // version de la section HFSM
-			s.u32((uint32)mStates.Size());
+			w.U32(1u + (layout ? 1u : 0u) + (curves ? 1u : 0u));
+			NkByteWriter s;
+			s.U32(1); // version de la section HFSM
+			s.U32((uint32)mStates.Size());
 			for (uint32 i = 0; i < (uint32)mStates.Size(); ++i) {
 				const State &st = mStates[i];
-				s.str(st.name);
-				s.i32(st.parent);
+				s.Str(st.name);
+				s.I32(st.parent);
 				// Le genre est celui de la DECLARATION, pas celui du pointeur : un
 				// clip non resolu au chargement reste un etat-clip a la sauvegarde.
-				s.u8(st.composite ? (uint8)4 : st.refKind);
-				s.str(st.ref);
-				s.i32(st.tag);
-				s.i32(st.entry);
+				s.U8(st.composite ? (uint8)4 : st.refKind);
+				s.Str(st.ref);
+				s.I32(st.tag);
+				s.I32(st.entry);
 			}
-			s.i32(mRootEntry);
+			s.I32(mRootEntry);
 			const NkVector<Param> &ps = Params();
-			s.u32((uint32)ps.Size());
+			s.U32((uint32)ps.Size());
 			for (uint32 i = 0; i < (uint32)ps.Size(); ++i) {
-				s.str(ps[i].name);
-				s.u8((uint8)ps[i].kind);
-				s.f32(ps[i].defaultValue);
+				s.Str(ps[i].name);
+				s.U8((uint8)ps[i].kind);
+				s.F32(ps[i].defaultValue);
 			}
-			s.u32((uint32)mTransitions.Size());
+			s.U32((uint32)mTransitions.Size());
 			for (uint32 i = 0; i < (uint32)mTransitions.Size(); ++i) {
 				const Transition &tr = mTransitions[i];
-				s.i32(tr.from);
-				s.i32(tr.to);
-				s.u8(tr.any ? 1 : 0);
-				s.i32(tr.scope);
-				s.f32(tr.fadeDur);
-				s.i32(tr.priority);
-				s.u32((uint32)tr.conds.Size());
+				s.I32(tr.from);
+				s.I32(tr.to);
+				s.U8(tr.any ? 1 : 0);
+				s.I32(tr.scope);
+				s.F32(tr.fadeDur);
+				s.I32(tr.priority);
+				s.U32((uint32)tr.conds.Size());
 				for (uint32 k = 0; k < (uint32)tr.conds.Size(); ++k) {
-					s.str(tr.conds[k].param);
-					s.u8((uint8)tr.conds[k].kind);
-					s.f32(tr.conds[k].threshold);
+					s.Str(tr.conds[k].param);
+					s.U8((uint8)tr.conds[k].kind);
+					s.F32(tr.conds[k].threshold);
 				}
 			}
-			w.u32(kNkAnimSectionHFSM);
-			w.u32((uint32)s.buf.Size());
-			w.raw(s.buf.Data(), s.buf.Size());
+			w.U32(kNkAnimSectionHFSM);
+			w.U32((uint32)s.buf.Size());
+			w.Raw(s.buf.Data(), s.buf.Size());
 			if (layout) {
 				// 'GRPH' : [version(u32)=1] [nbEtats(u32)] par etat : [place(u8)] [x(f32)] [y(f32)]
 				//   [nbNiveaux(u32)] par niveau : [machine(i32)] 2 x ([place(u8)] [x(f32)] [y(f32)])
-				ByteWriter g;
-				g.u32(1);
-				g.u32((uint32)mStates.Size());
+				NkByteWriter g;
+				g.U32(1);
+				g.U32((uint32)mStates.Size());
 				for (uint32 i = 0; i < (uint32)mStates.Size(); ++i) {
-					g.u8(mStates[i].edPlaced ? 1 : 0);
-					g.f32(mStates[i].edX);
-					g.f32(mStates[i].edY);
+					g.U8(mStates[i].edPlaced ? 1 : 0);
+					g.F32(mStates[i].edX);
+					g.F32(mStates[i].edY);
 				}
-				g.u32((uint32)mPseudos.Size());
+				g.U32((uint32)mPseudos.Size());
 				for (uint32 i = 0; i < (uint32)mPseudos.Size(); ++i) {
-					g.i32(mPseudos[i].machine);
+					g.I32(mPseudos[i].machine);
 					for (int32 k = 0; k < 2; ++k) {
-						g.u8(mPseudos[i].placed[k] ? 1 : 0);
-						g.f32(mPseudos[i].x[k]);
-						g.f32(mPseudos[i].y[k]);
+						g.U8(mPseudos[i].placed[k] ? 1 : 0);
+						g.F32(mPseudos[i].x[k]);
+						g.F32(mPseudos[i].y[k]);
 					}
 				}
-				w.u32(kNkAnimSectionGRPH);
-				w.u32((uint32)g.buf.Size());
-				w.raw(g.buf.Data(), g.buf.Size());
+				w.U32(kNkAnimSectionGRPH);
+				w.U32((uint32)g.buf.Size());
+				w.Raw(g.buf.Data(), g.buf.Size());
 			}
 			if (curves) {
 				// 'FADE' : [version(u32)=1] [nbTransitions(u32)] par transition : [courbe(u8)]
-				ByteWriter f;
-				f.u32(1);
-				f.u32((uint32)mTransitions.Size());
+				NkByteWriter f;
+				f.U32(1);
+				f.U32((uint32)mTransitions.Size());
 				for (uint32 i = 0; i < (uint32)mTransitions.Size(); ++i) {
-					f.u8((uint8)mTransitions[i].curve);
+					f.U8((uint8)mTransitions[i].curve);
 				}
-				w.u32(kNkAnimSectionFADE);
-				w.u32((uint32)f.buf.Size());
-				w.raw(f.buf.Data(), f.buf.Size());
+				w.U32(kNkAnimSectionFADE);
+				w.U32((uint32)f.buf.Size());
+				w.Raw(f.buf.Data(), f.buf.Size());
 			}
 			out = w.buf;
 		}
@@ -1113,9 +1113,9 @@
 				logger.Errorf("[NkAnimSM] LoadFromBytes : rien a lire\n");
 				return false;
 			}
-			ByteReader r(data, size);
-			const uint32 magic = r.u32();
-			const uint32 ver = r.u32();
+			NkByteReader r(data, size);
+			const uint32 magic = r.U32();
+			const uint32 ver = r.U32();
 			if (magic == kNkAnimCtlMagic) {
 				if (ver != kNkAnimCtlVersion) {
 					logger.Errorf("[NkAnimSM] .nkanimctl v%u non supporte\n", ver);
@@ -1136,7 +1136,7 @@
 				logger.Errorf("[NkAnimSM] magic invalide (0x%08X) : ni .nkanimctl ni .nkanim\n", magic);
 				return false;
 			}
-			const uint32 sectionCount = r.u32();
+			const uint32 sectionCount = r.U32();
 			bool found = false;
 			NkAnimStateMachine read;
 			// La disposition de l'editeur ('GRPH'), appliquee APRES la boucle : elle
@@ -1146,9 +1146,9 @@
 			const nk_uint8 *fade = nullptr; // (01/10 soir) les courbes de fondu
 			uint32 fadeSize = 0;
 			for (uint32 sct = 0; sct < sectionCount && r.ok; ++sct) {
-				const uint32 tag = r.u32();
-				const uint32 size = r.u32();
-				if (!r.need(size)) {
+				const uint32 tag = r.U32();
+				const uint32 size = r.U32();
+				if (!r.Need(size)) {
 					break;
 				}
 				if (tag == kNkAnimSectionGRPH && grph == nullptr) {
@@ -1167,22 +1167,22 @@
 					r.off += size; // section inconnue : sautee, pas refusee
 					continue;
 				}
-				ByteReader s(r.p + r.off, size);
+				NkByteReader s(r.p + r.off, size);
 				r.off += size;
-				const uint32 sv = s.u32();
+				const uint32 sv = s.U32();
 				if (sv != 1) {
 					logger.Errorf("[NkAnimSM] section HFSM v%u non supportee\n", sv);
 					return false;
 				}
-				const uint32 ns = s.u32();
+				const uint32 ns = s.U32();
 				for (uint32 i = 0; i < ns && s.ok; ++i) {
 					State st;
-					st.name = s.str();
-					st.parent = s.i32();
-					const uint8 kind = s.u8();
-					st.ref = s.str();
-					st.tag = s.i32();
-					st.entry = s.i32();
+					st.name = s.Str();
+					st.parent = s.I32();
+					const uint8 kind = s.U8();
+					st.ref = s.Str();
+					st.tag = s.I32();
+					st.entry = s.I32();
 					st.composite = kind == 4;
 					st.refKind = kind <= 3 ? kind : (uint8)0;
 					// Le parent doit PRECEDER l'enfant (c'est l'ordre d'ecriture) :
@@ -1210,13 +1210,13 @@
 					}
 					read.mStates.PushBack(st);
 				}
-				read.mRootEntry = s.i32();
-				const uint32 np = s.u32();
+				read.mRootEntry = s.I32();
+				const uint32 np = s.U32();
 				for (uint32 i = 0; i < np && s.ok; ++i) {
 					Param p;
-					p.name = s.str();
-					p.kind = (NkParamKind)s.u8();
-					p.defaultValue = s.f32();
+					p.name = s.Str();
+					p.kind = (NkParamKind)s.U8();
+					p.defaultValue = s.F32();
 					p.value = p.defaultValue;
 					if ((uint8)p.kind > (uint8)NkParamKind::NK_ParamKind_Trigger) {
 						logger.Errorf("[NkAnimSM] parametre '%s' : genre inconnu\n", p.name.CStr());
@@ -1224,21 +1224,21 @@
 					}
 					read.mParams.PushBack(p);
 				}
-				const uint32 nt = s.u32();
+				const uint32 nt = s.U32();
 				for (uint32 i = 0; i < nt && s.ok; ++i) {
 					Transition tr;
-					tr.from = s.i32();
-					tr.to = s.i32();
-					tr.any = s.u8() != 0;
-					tr.scope = s.i32();
-					tr.fadeDur = s.f32();
-					tr.priority = s.i32();
-					const uint32 nc = s.u32();
+					tr.from = s.I32();
+					tr.to = s.I32();
+					tr.any = s.U8() != 0;
+					tr.scope = s.I32();
+					tr.fadeDur = s.F32();
+					tr.priority = s.I32();
+					const uint32 nc = s.U32();
 					for (uint32 k = 0; k < nc && s.ok; ++k) {
 						Condition c;
-						c.param = s.str();
-						c.kind = (NkCondKind)s.u8();
-						c.threshold = s.f32();
+						c.param = s.Str();
+						c.kind = (NkCondKind)s.U8();
+						c.threshold = s.F32();
 						if ((uint8)c.kind > (uint8)NkCondKind::NK_CondKind_Time_In_State) {
 							logger.Errorf("[NkAnimSM] condition de genre inconnu\n");
 							return false;
@@ -1264,10 +1264,10 @@
 			// La definition remplace l'ancienne ; le rappel et le partage de
 			// parametres, qui sont du CABLAGE et non de la definition, restent.
 			if (fade != nullptr) {
-				ByteReader f(fade, fadeSize);
-				if (f.u32() == 1u && f.u32() == (uint32)read.mTransitions.Size()) {
+				NkByteReader f(fade, fadeSize);
+				if (f.U32() == 1u && f.U32() == (uint32)read.mTransitions.Size()) {
 					for (uint32 i = 0; i < (uint32)read.mTransitions.Size() && f.ok; ++i) {
-						const uint8 c = f.u8();
+						const uint8 c = f.U8();
 						read.mTransitions[i].curve = c < (uint8)NkFadeCurve::NK_FadeCurve_Count
 														 ? (NkFadeCurve)c
 														 : NkFadeCurve::NK_FadeCurve_Linear;
@@ -1291,24 +1291,24 @@
 			// d'etats), ignoree sinon -- elle n'a jamais d'effet sur la machine.
 			mPseudos.Clear();
 			if (grph != nullptr) {
-				ByteReader g(grph, grphSize);
-				if (g.u32() == 1u && g.u32() == (uint32)mStates.Size()) {
+				NkByteReader g(grph, grphSize);
+				if (g.U32() == 1u && g.U32() == (uint32)mStates.Size()) {
 					for (uint32 i = 0; i < (uint32)mStates.Size() && g.ok; ++i) {
-						mStates[i].edPlaced = g.u8() != 0;
-						mStates[i].edX = g.f32();
-						mStates[i].edY = g.f32();
+						mStates[i].edPlaced = g.U8() != 0;
+						mStates[i].edX = g.F32();
+						mStates[i].edY = g.F32();
 					}
-					uint32 nn = g.u32();
+					uint32 nn = g.U32();
 					if (nn > (g.n - g.off) / 22u) {
 						nn = 0;
 					}
 					for (uint32 i = 0; i < nn && g.ok; ++i) {
 						Pseudo p;
-						p.machine = g.i32();
+						p.machine = g.I32();
 						for (int32 k = 0; k < 2; ++k) {
-							p.placed[k] = g.u8() != 0;
-							p.x[k] = g.f32();
-							p.y[k] = g.f32();
+							p.placed[k] = g.U8() != 0;
+							p.x[k] = g.F32();
+							p.y[k] = g.F32();
 						}
 						if (g.ok) {
 							mPseudos.PushBack(p);

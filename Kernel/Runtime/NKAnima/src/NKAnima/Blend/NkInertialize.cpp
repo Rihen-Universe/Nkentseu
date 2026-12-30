@@ -39,9 +39,9 @@ namespace nkentseu {
 		}
 
 		// ── La courbe ────────────────────────────────────────────────────────────
-		void NkInertialCurve::Set(float32 x0_, float32 v0_, float32 duration) noexcept {
-			x0 = x0_;
-			v0 = v0_;
+		void NkInertialCurve::Set(float32 x0In, float32 v0In, float32 duration) noexcept {
+			x0 = x0In;
+			v0 = v0In;
 			T = duration > 1e-6f ? duration : 1e-6f;
 			a = b = c = a0 = 0.f;
 			if (x0 <= 1e-9f) {

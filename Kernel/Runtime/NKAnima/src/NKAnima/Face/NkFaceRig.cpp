@@ -37,12 +37,12 @@ namespace nkentseu {
 			// LES RAYONS DES ZONES LIBRES (metres, pour une tete de kNkFaceHeadRef d'ecart des paupieres). Une paupiere
 			// ne touche ni l'autre paupiere ni le sourcil (le chemin sur la peau fait le tour de l'oeil) ; une levre
 			// ne touche pas l'autre (le chemin passe par le coin).
-			struct FreeRow {
+			struct NkFreeRow {
 					const char *id;
 					float32 radius;
 			};
 
-			const FreeRow kFree[] = {
+			const NkFreeRow kFree[] = {
 				{"brow_center", 0.022f}, {"brow_L", 0.026f},	  {"brow_R", 0.026f},	   {"lid_upper_L", 0.012f},
 				{"lid_upper_R", 0.012f}, {"lid_lower_L", 0.010f}, {"lid_lower_R", 0.010f}, {"cheek_L", 0.024f},
 				{"cheek_R", 0.024f},	 {"puff_L", 0.030f},	  {"puff_R", 0.030f},	   {"mouth", 0.012f},
@@ -139,12 +139,12 @@ namespace nkentseu {
 			}
 
 			/// Le tas binaire (le plus petit en tete) du plus court chemin.
-			struct HeapItem {
+			struct NkHeapItem {
 					float32 d;
 					uint32 n;
 			};
 
-			void HeapPush(NkVector<HeapItem> &h, const HeapItem &it) {
+			void HeapPush(NkVector<NkHeapItem> &h, const NkHeapItem &it) {
 				h.PushBack(it);
 				uint32 i = (uint32)h.Size() - 1u;
 				while (i > 0u) {
@@ -152,15 +152,15 @@ namespace nkentseu {
 					if (h[p].d <= h[i].d) {
 						break;
 					}
-					const HeapItem t = h[p];
+					const NkHeapItem t = h[p];
 					h[p] = h[i];
 					h[i] = t;
 					i = p;
 				}
 			}
 
-			HeapItem HeapPop(NkVector<HeapItem> &h) {
-				const HeapItem top = h[0];
+			NkHeapItem HeapPop(NkVector<NkHeapItem> &h) {
+				const NkHeapItem top = h[0];
 				h[0] = h[(uint32)h.Size() - 1u];
 				h.PopBack();
 				const uint32 n = (uint32)h.Size();
@@ -177,7 +177,7 @@ namespace nkentseu {
 					if (m == i) {
 						break;
 					}
-					const HeapItem t = h[m];
+					const NkHeapItem t = h[m];
 					h[m] = h[i];
 					h[i] = t;
 					i = m;
@@ -284,15 +284,15 @@ namespace nkentseu {
 			const uint32 nr = (uint32)m.welded.Size();
 			NkVector<float32> dr;
 			dr.Resize(nr, -1.f);
-			NkVector<HeapItem> heap;
+			NkVector<NkHeapItem> heap;
 			const uint32 r0 = m.rep[seed];
 			if (r0 >= nr) {
 				return;
 			}
 			dr[r0] = 0.f;
-			HeapPush(heap, HeapItem{0.f, r0});
+			HeapPush(heap, NkHeapItem{0.f, r0});
 			while (!heap.Empty()) {
-				const HeapItem it = HeapPop(heap);
+				const NkHeapItem it = HeapPop(heap);
 				if (it.d > dr[it.n]) {
 					continue; // une entree perimee
 				}
@@ -308,7 +308,7 @@ namespace nkentseu {
 					}
 					if (dr[q] < 0.f || nd < dr[q]) {
 						dr[q] = nd;
-						HeapPush(heap, HeapItem{nd, q});
+						HeapPush(heap, NkHeapItem{nd, q});
 					}
 				}
 			}
@@ -356,9 +356,9 @@ namespace nkentseu {
 			const int32 aBG = anchorOf("brow_L");
 			const float32 leftSide = (aBG >= 0 && base[(uint32)aBG].x < xMid) ? -1.f : 1.f;
 			// LA PEAU : la piece de l'ancre du milieu des sourcils (le corps ; ni yeux, ni dents, ni langue a part).
-			NkVector<uint8> peau;
+			NkVector<uint8> skin;
 			Piece(d.mesh, (uint32)(anchorOf("brow_center") >= 0 ? anchorOf("brow_center") : (int32)hs.Handle(0).anchor),
-				  peau);
+				  skin);
 
 			uint32 made = 0u;
 			NkVector<NkVec3f> p;
@@ -413,18 +413,18 @@ namespace nkentseu {
 				const NkVec3f centre = d.armature.bones[(uint32)b].head;
 				for (uint32 axe = 0; axe < 2u; ++axe) {
 					const NkVec3f a = axe == 0u ? V(0.f, 1.f, 0.f) : V(1.f, 0.f, 0.f);
-					uint32 bouges = 0u;
+					uint32 moved = 0u;
 					for (uint32 v = 0; v < nv; ++v) {
-						const float32 w = peau[v] != 0 ? 0.f : d.weights.Get(v, b);
+						const float32 w = skin[v] != 0 ? 0.f : d.weights.Get(v, b);
 						if (w <= 0.f) {
 							p[v] = base[v];
 							continue;
 						}
 						const NkVec3f r = Sub(base[v], centre);
 						p[v] = Add(base[v], Mul(Sub(Rotate(r, a, angle), r), w));
-						++bouges;
+						++moved;
 					}
-					if (bouges > 0u) {
+					if (moved > 0u) {
 						const NkString name =
 							NkString("face.eye_") + NkString(side[c]) + NkString(axe == 0u ? ".yaw" : ".pitch");
 						add(name.CStr(), -1.f, 1.f);
@@ -439,12 +439,12 @@ namespace nkentseu {
 				const NkVec3f centre = d.armature.bones[(uint32)bj].head;
 				const NkVec3f a = V(1.f, 0.f, 0.f);
 				float32 best = 0.f, minError = -1.f;
-				for (int32 pas = -180; pas <= 180; ++pas) {
-					const float32 th = (float32)pas * 0.25f * 3.14159265f / 180.f;
+				for (int32 step = -180; step <= 180; ++step) {
+					const float32 th = (float32)step * 0.25f * 3.14159265f / 180.f;
 					float32 e = 0.f;
 					uint32 n = 0u;
 					for (uint32 v = 0; v < nv; ++v) {
-						if (peau[v] == 0) {
+						if (skin[v] == 0) {
 							continue;
 						}
 						const float32 w = d.weights.Get(v, bj);
@@ -462,18 +462,18 @@ namespace nkentseu {
 						best = th;
 					}
 				}
-				uint32 bouges = 0u;
+				uint32 moved = 0u;
 				for (uint32 v = 0; v < nv; ++v) {
-					const float32 w = peau[v] != 0 ? 0.f : d.weights.Get(v, bj);
+					const float32 w = skin[v] != 0 ? 0.f : d.weights.Get(v, bj);
 					if (w <= 0.f || best == 0.f) {
 						p[v] = base[v];
 						continue;
 					}
 					const NkVec3f r = Sub(base[v], centre);
 					p[v] = Add(base[v], Mul(Sub(Rotate(r, a, best), r), w));
-					++bouges;
+					++moved;
 				}
-				if (bouges > 0u) {
+				if (moved > 0u) {
 					add("face.jaw.teeth", 0.f, 1.f);
 				}
 			}
@@ -507,7 +507,7 @@ namespace nkentseu {
 						float32 fo = 0.f;
 						if (dd >= 0.f) {
 							const float32 q = dd / R;
-							if ((mutation & NK_FaceRigMutation_StepFalloff) != 0u) {
+							if ((mutation & NK_FaceRigMutation_Step_Falloff) != 0u) {
 								fo = q < 1.f ? 1.f : 0.f;
 							} else if (withoutBorder) {
 								fo = math::NkExp(-3.f * q * q);
@@ -520,7 +520,7 @@ namespace nkentseu {
 							continue;
 						}
 						const NkVec3f n = Norm(d.mesh.normals[v], na);
-						const NkVec3f g = (mutation & NK_FaceRigMutation_NoSlide) != 0u ? e : Sub(e, Mul(n, Dot(e, n)));
+						const NkVec3f g = (mutation & NK_FaceRigMutation_No_Slide) != 0u ? e : Sub(e, Mul(n, Dot(e, n)));
 						p[v] = Add(base[v], Mul(g, kNkFaceFreeUnit * scale * fo));
 					}
 					const NkString name = NkString("face.") + NkString(f.id) + NkString(axe == 0u ? ".u" : ".v");
@@ -554,7 +554,7 @@ namespace nkentseu {
 				set(c == 0u ? "face.fix.smileSquint_L" : "face.fix.smileSquint_R", v);
 			}
 			// Le regard : eyeLook* depuis l'angle de chaque oeil (seulement si l'oeil est rige).
-			if ((mutation & NK_FaceRigMutation_NoGazeShapes) == 0u) {
+			if ((mutation & NK_FaceRigMutation_No_Gaze_Shapes) == 0u) {
 				if (s.Find("face.eye_L.yaw") > 0) {
 					const float32 yaw = val("face.eye_L.yaw"), pitch = val("face.eye_L.pitch");
 					set("eyeLookOutLeft", Clamp01(yaw));
