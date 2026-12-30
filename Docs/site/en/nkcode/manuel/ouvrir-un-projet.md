@@ -53,7 +53,7 @@ In the **File** menu you also find:
 
 - **Open File…** and **Open Workspace (.jenga)…**;
 - **Open Recent** and **Clear Recently Opened**;
-- **Start Screen…**, which takes you back to the Home page;
+- **Welcome**, which opens the Welcome tab, or brings it to the front if it is already open (from version 1.9.4; before, this entry was called **Start Screen…**). It is also in the command palette: **Fichier : Accueil**. When the editor is split, a closed Welcome tab opens again in the group you type in, and a Welcome tab already open in the other group takes the keyboard there;
 - **New File** and **New Folder**, which create inside the open workspace.
 
 ## Clone a repository

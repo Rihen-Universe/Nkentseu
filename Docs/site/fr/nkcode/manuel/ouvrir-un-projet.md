@@ -53,7 +53,7 @@ Dans le menu **Fichier**, tu trouves aussi :
 
 - **Ouvrir un fichier…** et **Ouvrir un workspace (.jenga)…** ;
 - **Récemment ouverts** et **Effacer la liste** ;
-- **Écran de démarrage…**, qui te ramène à l'Accueil ;
+- **Accueil**, qui ouvre l'onglet Accueil, ou le met au premier plan s'il est déjà ouvert (à partir de la version 1.9.4 ; avant, cette entrée s'appelait **Écran de démarrage…**). Il est aussi dans la palette de commandes : **Fichier : Accueil**. Quand l'éditeur est scindé, un Accueil fermé se rouvre dans le groupe où tu tapes, et un Accueil déjà ouvert dans l'autre groupe y prend le clavier ;
 - **Nouveau fichier** et **Nouveau dossier**, qui créent dans le workspace ouvert.
 
 ## Cloner un dépôt
