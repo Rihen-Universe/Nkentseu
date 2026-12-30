@@ -1,6 +1,6 @@
 /**
- * @file test_ordonnanceur_after.cpp
- * @brief test_ordonnanceur_after : After<X> explicite contre l'arête implicite des conflits d'accès, et le vrai cycle.
+ * @file test_scheduler_after.cpp
+ * @brief test_scheduler_after : After<X> explicite contre l'arête implicite des conflits d'accès, et le vrai cycle.
  * @details Le défaut (trouvé en compilant la page NkSystem) : NkScheduler::RebuildDAG ajoute une arête implicite pour deux
  *          systèmes qui se disputent un composant dans le même groupe (le premier enregistré passe d'abord). Quand l'un d'eux
  *          déclare After<l'autre> et qu'il a été enregistré le premier, les deux arêtes se contredisent : RunGroup voit un
@@ -9,7 +9,7 @@
  *          Décision de Rodolf (26/12/2026) : l'arête explicite l'emporte ; un vrai cycle (A après B et B après A) écrit une
  *          erreur au journal au lieu de se taire.
  *
- *          Usage : test_ordonnanceur_after <cas> (un cas par processus), cas = 1 à 4 :
+ *          Usage : test_scheduler_after <cas> (un cas par processus), cas = 1 à 4 :
  *            1  Movement (qui lit Velocity, After<Input>) enregistré AVANT Input (qui écrit Velocity) : ordre Input, Movement ;
  *            2  enregistrés dans l'ordre naturel (Input d'abord) : même ordre (le cas qui marchait déjà) ;
  *            3  vrai cycle (A après B, B après A) : aucun des deux ne tourne ET une erreur est journalisée ;
@@ -117,14 +117,14 @@ class CycleB : public NkSystem {
 };
 
 // Un sink qui compte les messages d'erreur.
-class PuitDErreurs : public NkISink {
+class ErrorSink : public NkISink {
 	public:
-		PuitDErreurs() : mFormateur(memory::NkMakeUnique<NkLoggerFormatter>("%v")) {
+		ErrorSink() : mFormateur(memory::NkMakeUnique<NkLoggerFormatter>("%v")) {
 		}
 
 		void Log(const NkLogMessage &message) override {
 			if (message.level >= NkLogLevel::NK_LogLevel_Error) {
-				++erreurs;
+				++errors;
 			}
 		}
 
@@ -147,49 +147,49 @@ class PuitDErreurs : public NkISink {
 			return mFormateur->GetPattern();
 		}
 
-		uint32 erreurs = 0;
+		uint32 errors = 0;
 
 	private:
 		memory::NkUniquePtr<NkLoggerFormatter> mFormateur;
 };
 
-template <typename A, typename B> static void Lancer(NkScheduler &s) {
+template <typename A, typename B> static void Run(NkScheduler &s) {
 	s.AddSystem<A>();
 	s.AddSystem<B>();
 }
 
 int main(int argc, char **argv) {
 	const int32 cas = argc > 1 ? (argv[1][0] - '0') : 0;
-	auto puit = memory::NkMakeShared<PuitDErreurs>();
+	auto puit = memory::NkMakeShared<ErrorSink>();
 	NkLog::Instance().ClearSinks();
 	NkLog::Instance().AddSink(puit);
 	NkLog::Instance().SetLevel(NkLogLevel::NK_LogLevel_Debug);
 
-	NkWorld *monde = new NkWorld();
+	NkWorld *world = new NkWorld();
 	NkScheduler *s = new NkScheduler(1);
 	bool ok = false;
 	if (cas == 1) {
-		Lancer<MovementSystem, InputSystem>(*s); // le mouvement d'abord, l'entrée ensuite
+		Run<MovementSystem, InputSystem>(*s); // le mouvement d'abord, l'entrée ensuite
 	} else if (cas == 2) {
-		Lancer<InputSystem, MovementSystem>(*s);
+		Run<InputSystem, MovementSystem>(*s);
 	} else if (cas == 3) {
-		Lancer<CycleA, CycleB>(*s);
+		Run<CycleA, CycleB>(*s);
 	} else if (cas == 4) {
-		Lancer<UnlinkedA, UnlinkedB>(*s);
+		Run<UnlinkedA, UnlinkedB>(*s);
 	}
-	s->Init(*monde);
-	s->Run(*monde, 0.016f);
-	s->Shutdown(*monde);
+	s->Init(*world);
+	s->Run(*world, 0.016f);
+	s->Shutdown(*world);
 
 	if (cas == 1 || cas == 2) {
 		ok = (g_count == 2 && g_order[0][0] == 'I' && g_order[1][0] == 'M');
 	} else if (cas == 3) {
-		ok = (g_count == 0 && puit->erreurs >= 1);
+		ok = (g_count == 0 && puit->errors >= 1);
 	} else if (cas == 4) {
-		ok = (g_count == 2 && puit->erreurs == 0);
+		ok = (g_count == 2 && puit->errors == 0);
 	}
-	NkPrintln("cas {} : exécutés {}, erreurs journalisées {} : {}", cas, g_count, puit->erreurs, ok ? "OK" : "ECHEC");
+	NkPrintln("cas {} : exécutés {}, erreurs journalisées {} : {}", cas, g_count, puit->errors, ok ? "OK" : "ECHEC");
 	delete s;
-	delete monde;
+	delete world;
 	return ok ? 0 : 1;
 }

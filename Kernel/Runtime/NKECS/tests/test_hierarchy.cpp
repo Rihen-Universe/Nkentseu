@@ -23,15 +23,15 @@
 using namespace nkentseu;
 using namespace nkentseu::ecs;
 
-static int s_pass = 0;
-static int s_fail = 0;
+static int sPass = 0;
+static int sFail = 0;
 #define EXPECT_TRUE(expr)                                                                                              \
 	do {                                                                                                               \
 		if (!(expr)) {                                                                                                 \
 			printf("  FAIL [%s:%d] %s\n", __FILE__, __LINE__, #expr);                                                  \
-			++s_fail;                                                                                                  \
+			++sFail;                                                                                                   \
 		} else {                                                                                                       \
-			++s_pass;                                                                                                  \
+			++sPass;                                                                                                   \
 		}                                                                                                              \
 	} while (0)
 
@@ -58,7 +58,7 @@ static nk_usize IndexOf(const NkVector<NkEntityId> &v, NkEntityId e) {
 }
 
 // (h1)
-static void Case_h1() {
+static void CaseH1() {
 	NkWorld w;
 	const NkEntityId a = w.CreateEntity();
 	const NkEntityId b = w.CreateEntity();
@@ -75,7 +75,7 @@ static void Case_h1() {
 }
 
 // (h2)
-static void Case_h2() {
+static void CaseH2() {
 	NkWorld w;
 	const NkEntityId a = w.CreateEntity();
 	const NkEntityId b = w.CreateEntity();
@@ -90,7 +90,7 @@ static void Case_h2() {
 }
 
 // (h3)
-static void Case_h3() {
+static void CaseH3() {
 	NkWorld w;
 	const NkEntityId r = w.CreateEntity();
 	const NkEntityId e1 = w.CreateEntity();
@@ -112,7 +112,7 @@ static void Case_h3() {
 }
 
 // (h4)
-static void Case_h4() {
+static void CaseH4() {
 	NkWorld w;
 	const NkEntityId a = w.CreateEntity();
 	const NkEntityId b = w.CreateEntity();
@@ -130,7 +130,7 @@ static void Case_h4() {
 }
 
 // (h5)
-static void Case_h5() {
+static void CaseH5() {
 	NkWorld w;
 	const NkEntityId r = w.CreateEntity();
 	const NkEntityId e = w.CreateEntity();
@@ -145,7 +145,7 @@ static void Case_h5() {
 }
 
 // (h6)
-static void Case_h6() {
+static void CaseH6() {
 	NkWorld w;
 	const NkEntityId r = w.CreateEntity();
 	for (int32 i = 0; i < 300; ++i) {
@@ -165,15 +165,15 @@ int main() {
 	printf("  NKECS - Hierarchie parent / enfant\n");
 	printf("======================================================\n");
 
-	Case_h1();
-	Case_h2();
-	Case_h3();
-	Case_h4();
-	Case_h5();
-	Case_h6();
+	CaseH1();
+	CaseH2();
+	CaseH3();
+	CaseH4();
+	CaseH5();
+	CaseH6();
 
 	printf("======================================================\n");
-	printf("  Results: %d passed, %d failed\n", s_pass, s_fail);
+	printf("  Results: %d passed, %d failed\n", sPass, sFail);
 	printf("======================================================\n");
-	return s_fail > 0 ? 1 : 0;
+	return sFail > 0 ? 1 : 0;
 }

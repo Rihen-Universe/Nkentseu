@@ -1,6 +1,6 @@
 /**
- * @file test_pool_copie_interne.cpp
- * @brief test_pool_copie_interne : NkComponentPool::PushCopy(src) quand `src` pointe DANS la réserve elle-même.
+ * @file test_pool_internal_copy.cpp
+ * @brief test_pool_internal_copy : NkComponentPool::PushCopy(src) quand `src` pointe DANS la réserve elle-même.
  * @details Le défaut (trouvé en compilant la page NkComponentPool) : PushCopy appelle Reserve(mSize + 1) AVANT de lire
  *          `src`. Quand la réserve est pleine, Reserve déplace les valeurs, détruit les anciennes et libère l'ancien
  *          tampon : `src` désigne alors de la mémoire détruite puis libérée. Exemple de la page :

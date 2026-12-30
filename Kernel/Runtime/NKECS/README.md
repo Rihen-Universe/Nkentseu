@@ -1,4 +1,4 @@
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech -->
 # NKECS
 
 ## En bref (24/12/2026)

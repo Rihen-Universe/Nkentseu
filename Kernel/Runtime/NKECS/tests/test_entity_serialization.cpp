@@ -29,15 +29,15 @@ using namespace nkentseu;
 using namespace nkentseu::ecs;
 using namespace nkentseu::ecs::reflect;
 
-static int s_pass = 0;
-static int s_fail = 0;
+static int sPass = 0;
+static int sFail = 0;
 #define EXPECT_TRUE(expr)                                                                                              \
 	do {                                                                                                               \
 		if (!(expr)) {                                                                                                 \
 			printf("  FAIL [%s:%d] %s\n", __FILE__, __LINE__, #expr);                                                  \
-			++s_fail;                                                                                                  \
+			++sFail;                                                                                                   \
 		} else {                                                                                                       \
-			++s_pass;                                                                                                  \
+			++sPass;                                                                                                   \
 		}                                                                                                              \
 	} while (0)
 #define EXPECT_EQ(a, b) EXPECT_TRUE((a) == (b))
@@ -346,7 +346,7 @@ int main() {
 	TestEntityRefTable();
 
 	printf("======================================================\n");
-	printf("  Results: %d passed, %d failed\n", s_pass, s_fail);
+	printf("  Results: %d passed, %d failed\n", sPass, sFail);
 	printf("======================================================\n");
-	return s_fail > 0 ? 1 : 0;
+	return sFail > 0 ? 1 : 0;
 }

@@ -1,12 +1,12 @@
 /**
- * @file test_bus_reentrance.cpp
- * @brief test_bus_reentrance : un rappel d'abonné qui agit sur le canal qui l'appelle.
+ * @file test_bus_reentrancy.cpp
+ * @brief test_bus_reentrancy : un rappel d'abonné qui agit sur le canal qui l'appelle.
  * @details Le défaut (trouvé en compilant la page NkGameplayEventBus) : NkEventChannel<T>::Emit et Drain gardent le verrou
  *          du canal (un NkMutex non récursif) pendant qu'ils appellent les rappels. Un rappel qui appelle Unsubscribe
  *          (se désabonner après un premier appel, exemple 3 de la page) ou Queue (poster un événement de suite) sur le même
  *          canal reprend ce verrou sur le même fil : BLOCAGE définitif.
  *
- *          Usage : test_bus_reentrance <cas> avec cas = 1 à 4, un cas par processus (un blocage ne doit pas masquer les autres)
+ *          Usage : test_bus_reentrancy <cas> avec cas = 1 à 4, un cas par processus (un blocage ne doit pas masquer les autres)
  *          :
  *            1  Emit : le rappel se désabonne lui-même ; un second Emit ne l'appelle plus ;
  *            2  Emit : le rappel poste un autre événement du même type (Queue) ; Drain le livre ensuite ;
@@ -30,13 +30,13 @@ struct Evt {
 };
 
 int main(int argc, char **argv) {
-	const int32 cas = argc > 1 ? (argv[1][0] - '0') : 0;
+	const int32 testCase = argc > 1 ? (argv[1][0] - '0') : 0;
 	NkGameplayEventBus bus;
 	NkGameplayEventBus::SubscriptionId id = 0;
 	int32 calls = 0;
 	bool ok = false;
 
-	if (cas == 1) {
+	if (testCase == 1) {
 		id = bus.Subscribe<Evt>([&](const Evt &) {
 			++calls;
 			bus.Unsubscribe<Evt>(id);
@@ -44,19 +44,19 @@ int main(int argc, char **argv) {
 		bus.Emit<Evt>(Evt{1});
 		bus.Emit<Evt>(Evt{2});
 		ok = (calls == 1);
-	} else if (cas == 2) {
-		int32 vus = 0;
+	} else if (testCase == 2) {
+		int32 seenCount = 0;
 		id = bus.Subscribe<Evt>([&](const Evt &e) {
 			++calls;
-			vus += e.v;
+			seenCount += e.v;
 			if (e.v == 1) {
 				bus.Queue<Evt>(Evt{10});
 			}
 		});
 		bus.Emit<Evt>(Evt{1});
 		bus.Drain();
-		ok = (calls == 2 && vus == 11);
-	} else if (cas == 3) {
+		ok = (calls == 2 && seenCount == 11);
+	} else if (testCase == 3) {
 		id = bus.Subscribe<Evt>([&](const Evt &) {
 			++calls;
 			bus.Unsubscribe<Evt>(id);
@@ -66,7 +66,7 @@ int main(int argc, char **argv) {
 		bus.Queue<Evt>(Evt{2});
 		bus.Drain();
 		ok = (calls == 1);
-	} else if (cas == 4) {
+	} else if (testCase == 4) {
 		id = bus.Subscribe<Evt>([&](const Evt &) {
 			// Un appel de plus.
 			++calls;
@@ -75,6 +75,6 @@ int main(int argc, char **argv) {
 		bus.Emit<Evt>(Evt{2});
 		ok = (calls == 2);
 	}
-	NkPrintln("cas {} : appels {} : {}", cas, calls, ok ? "OK" : "ECHEC");
+	NkPrintln("cas {} : appels {} : {}", testCase, calls, ok ? "OK" : "ECHEC");
 	return ok ? 0 : 1;
 }

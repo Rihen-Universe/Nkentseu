@@ -34,16 +34,16 @@ using namespace nkentseu::ecs;
 using namespace nkentseu::ecs::reflect;
 
 // ─── helpers de test ─────────────────────────────────────────────────────────
-static int s_pass = 0;
-static int s_fail = 0;
+static int sPass = 0;
+static int sFail = 0;
 
 #define EXPECT_TRUE(expr)                                                                                              \
 	do {                                                                                                               \
 		if (!(expr)) {                                                                                                 \
 			printf("  FAIL [%s:%d] %s\n", __FILE__, __LINE__, #expr);                                                  \
-			++s_fail;                                                                                                  \
+			++sFail;                                                                                                   \
 		} else {                                                                                                       \
-			++s_pass;                                                                                                  \
+			++sPass;                                                                                                   \
 		}                                                                                                              \
 	} while (0)
 
@@ -52,7 +52,7 @@ static int s_fail = 0;
 // =============================================================================
 // COMPOSANT DE TEST
 // =============================================================================
-// Transform simple : position (3 floats) + scale (float) + nbChildren (uint32)
+// Transform simple : position (3 floats) + scale (float) + childCount (uint32)
 // + alive (bool). Champs scalaires -> (de)serialises par le pont generique.
 
 struct Transform {
@@ -60,7 +60,7 @@ struct Transform {
 		float32 py;
 		float32 pz;
 		float32 scale;
-		uint32 nbChildren;
+		uint32 childCount;
 		bool alive;
 };
 
@@ -73,7 +73,7 @@ NK_FIELD_EX(px, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Float_32)
 NK_FIELD_EX(py, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Float_32)
 NK_FIELD_EX(pz, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Float_32)
 NK_FIELD_EX(scale, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Float_32)
-NK_FIELD_EX(nbChildren, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_U_Int_32)
+NK_FIELD_EX(childCount, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_U_Int_32)
 NK_FIELD_EX(alive, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Bool)
 NK_REFLECT_END(Transform)
 
@@ -117,7 +117,7 @@ static void TestRegistration() {
 	// Les proprietes existent par nom.
 	EXPECT_TRUE(cls->GetProperty("px") != nullptr);
 	EXPECT_TRUE(cls->GetProperty("scale") != nullptr);
-	EXPECT_TRUE(cls->GetProperty("nbChildren") != nullptr);
+	EXPECT_TRUE(cls->GetProperty("childCount") != nullptr);
 	EXPECT_TRUE(cls->GetProperty("alive") != nullptr);
 
 	// Offsets corrects (acces direct).
@@ -130,7 +130,7 @@ static void TestRegistration() {
 	const NkTypeInfo *info = NkReflectRegistry::Global().Get(NkIdOf<Transform>());
 	EXPECT_TRUE(info != nullptr);
 	const NkFieldInfo *fPx = info != nullptr ? info->FindField("px") : nullptr;
-	const NkFieldInfo *fChildCount = info != nullptr ? info->FindField("nbChildren") : nullptr;
+	const NkFieldInfo *fChildCount = info != nullptr ? info->FindField("childCount") : nullptr;
 	const NkFieldInfo *fAlive = info != nullptr ? info->FindField("alive") : nullptr;
 	EXPECT_TRUE(fPx != nullptr && fPx->size == 4u);
 	EXPECT_TRUE(fChildCount != nullptr && fChildCount->size == 4u);
@@ -152,7 +152,7 @@ static void TestRoundTrip() {
 	src.py = -2.5f;
 	src.pz = 10.25f;
 	src.scale = 3.0f;
-	src.nbChildren = 42u;
+	src.childCount = 42u;
 	src.alive = true;
 
 	// 2. Serialisation -> archive.
@@ -160,7 +160,7 @@ static void TestRoundTrip() {
 	EXPECT_TRUE(serialization::SerializeComponent(src, ar));
 	EXPECT_TRUE(ar.Has("px"));
 	EXPECT_TRUE(ar.Has("scale"));
-	EXPECT_TRUE(ar.Has("nbChildren"));
+	EXPECT_TRUE(ar.Has("childCount"));
 	EXPECT_TRUE(ar.Has("alive"));
 
 	// 3. Archive -> JSON string.
@@ -182,7 +182,7 @@ static void TestRoundTrip() {
 	dst.py = 0.f;
 	dst.pz = 0.f;
 	dst.scale = 0.f;
-	dst.nbChildren = 0u;
+	dst.childCount = 0u;
 	dst.alive = false;
 	EXPECT_TRUE(serialization::DeserializeComponent(dst, ar2));
 
@@ -191,7 +191,7 @@ static void TestRoundTrip() {
 	EXPECT_TRUE(dst.py > -2.51f && dst.py < -2.49f);
 	EXPECT_TRUE(dst.pz > 10.24f && dst.pz < 10.26f);
 	EXPECT_TRUE(dst.scale > 2.99f && dst.scale < 3.01f);
-	EXPECT_EQ(dst.nbChildren, 42u);
+	EXPECT_EQ(dst.childCount, 42u);
 	EXPECT_TRUE(dst.alive);
 }
 
@@ -212,7 +212,7 @@ static void TestTypeErased() {
 	src.py = 8.0f;
 	src.pz = 9.0f;
 	src.scale = 1.25f;
-	src.nbChildren = 3u;
+	src.childCount = 3u;
 	src.alive = false;
 
 	NkArchive ar;
@@ -223,13 +223,13 @@ static void TestTypeErased() {
 	dst.py = 0.f;
 	dst.pz = 0.f;
 	dst.scale = 0.f;
-	dst.nbChildren = 99u;
+	dst.childCount = 99u;
 	dst.alive = true;
 	EXPECT_TRUE(serialization::DeserializeComponentMeta(meta, &dst, ar));
 
 	EXPECT_TRUE(dst.px > 6.99f && dst.px < 7.01f);
 	EXPECT_TRUE(dst.scale > 1.24f && dst.scale < 1.26f);
-	EXPECT_EQ(dst.nbChildren, 3u);
+	EXPECT_EQ(dst.childCount, 3u);
 	EXPECT_TRUE(!dst.alive);
 }
 
@@ -247,7 +247,7 @@ int main() {
 	TestTypeErased();
 
 	printf("======================================================\n");
-	printf("  Results: %d passed, %d failed\n", s_pass, s_fail);
+	printf("  Results: %d passed, %d failed\n", sPass, sFail);
 	printf("======================================================\n");
-	return s_fail > 0 ? 1 : 0;
+	return sFail > 0 ? 1 : 0;
 }

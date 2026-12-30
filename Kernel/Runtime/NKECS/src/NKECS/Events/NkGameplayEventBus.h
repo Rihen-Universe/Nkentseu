@@ -30,10 +30,10 @@ namespace nkentseu {
 #define NK_EVENT(Type) /* no-op */
 
 		// =====================================================================
-		// 🎭 IEventQueue — Interface type-erased pour les canaux d'événements
+		// 🎭 NkIEventQueue — Interface type-erased pour les canaux d'événements
 		// =====================================================================
 		/**
-		 * @struct IEventQueue
+		 * @struct NkIEventQueue
 		 * @brief Interface polymorphique pour la gestion des files d'événements.
 		 *
 		 * 🔹 Objectif : Permettre le stockage hétérogène de canaux typés
@@ -51,12 +51,12 @@ namespace nkentseu {
 		 *          correcte des objets dérivés via pointeur de base.
 		 * @ingroup ECSWorld
 		 */
-		struct IEventQueue {
+		struct NkIEventQueue {
 				/**
 				 * @brief Destructeur virtuel, pour détruire un canal par son interface.
 				 * @note Défini dans le .cpp (fonction clé : la table virtuelle est émise dans une seule unité).
 				 */
-				virtual ~IEventQueue() noexcept;
+				virtual ~NkIEventQueue() noexcept;
 
 				/**
 				 * @fn Drain
@@ -120,7 +120,7 @@ namespace nkentseu {
 		 * @note Exemple compilé (par le bus, qui crée les canaux) : Docs/exemples/Runtime/NKECS/evenements.cpp.
 		 * @ingroup ECSWorld
 		 */
-		template <typename T> class NkEventChannel final : public IEventQueue {
+		template <typename T> class NkEventChannel final : public NkIEventQueue {
 			public:
 				/**
 				 * @typedef Handler
@@ -220,7 +220,7 @@ namespace nkentseu {
 				 */
 				void Queue(T &&event) noexcept;
 
-				// ── Implémentation de IEventQueue ──────────────────────────
+				// ── Implémentation de NkIEventQueue ──────────────────────────
 				/**
 				 * @brief Exécute tous les événements en file et purge les handlers inactifs.
 				 *
@@ -547,7 +547,7 @@ namespace nkentseu {
 				 *
 				 * 🔹 Mécanisme :
 				 *    • typeId : identifiant compile-time du type T via NkTypeRegistry
-				 *    • queue : pointeur polymorphique vers IEventQueue (pour Drain/Clear)
+				 *    • queue : pointeur polymorphique vers NkIEventQueue (pour Drain/Clear)
 				 *    • storage[] : buffer inline surprovisionné pour placement-new du canal
 				 *
 				 * 🔹 Pourquoi surprovisionner avec sizeof(NkEventChannel<int>) * 4 ?
@@ -562,8 +562,8 @@ namespace nkentseu {
 						// TypeId du canal (via NkTypeRegistry::TypeId<T>())
 						NkComponentId typeId = kInvalidComponentId;
 
-						// Pointeur polymorphique vers l'interface IEventQueue
-						IEventQueue *queue = nullptr;
+						// Pointeur polymorphique vers l'interface NkIEventQueue
+						NkIEventQueue *queue = nullptr;
 
 						// Buffer inline pour placement-new du canal — évite heap allocation
 						uint8 storage[sizeof(NkEventChannel<int>) * 4] = {};

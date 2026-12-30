@@ -3,7 +3,7 @@
  * @brief Implémentation des méthodes non-template de NkGameplayEventBus.
  *
  *        Ce fichier contient :
- *        - Le destructeur virtuel de IEventQueue (définition pour vtable)
+ *        - Le destructeur virtuel de NkIEventQueue (définition pour vtable)
  *        - Les méthodes publiques non-template de NkGameplayEventBus (Drain, Clear, HasPending)
  *
  *        🔹 Pourquoi si peu de code dans le .cpp ?
@@ -12,7 +12,7 @@
  *             au site d'instantiation pour la compilation.
  *
  *        🔹 Avantages de cette séparation malgré tout :
- *           • IEventQueue::~IEventQueue() définie ici → vtable émise une seule fois
+ *           • NkIEventQueue::~NkIEventQueue() définie ici → vtable émise une seule fois
  *           • Réduction du code généré pour les unités de compilation n'utilisant
  *             pas tous les types d'événements
  *           • Meilleure organisation pour la maintenance et le profilage
@@ -29,11 +29,11 @@ namespace nkentseu {
 	namespace ecs {
 
 		// =====================================================================
-		// 🔧 IEventQueue — Définition du destructeur virtuel
+		// 🔧 NkIEventQueue — Définition du destructeur virtuel
 		// =====================================================================
 
 		/**
-		 * @brief Destructeur virtuel de IEventQueue.
+		 * @brief Destructeur virtuel de NkIEventQueue.
 		 *
 		 * @note Définition "out-of-line" pour :
 		 *    • Émettre la vtable dans cette unité de compilation uniquement
@@ -43,7 +43,7 @@ namespace nkentseu {
 		 * @warning noexcept : essentiel pour la compatibilité avec les handlers
 		 *          et la garantie de non-propagation d'exceptions lors de la destruction.
 		 */
-		IEventQueue::~IEventQueue() noexcept = default;
+		NkIEventQueue::~NkIEventQueue() noexcept = default;
 
 		// =====================================================================
 		// 🚌 NkGameplayEventBus — Méthodes publiques non-template
@@ -184,7 +184,7 @@ namespace nkentseu {
 			// (25/11/2026, scripts-2) Copie sous le verrou, appels verrou rendu (voir l'en-tête).
 			RawCall rawCalls[kMaxRawSubscribers];
 			uint32 rawCount = 0;
-			IEventQueue *channel = nullptr;
+			NkIEventQueue *channel = nullptr;
 			{
 				threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 				rawCount = CopyRawNoLock(typeId, rawCalls);

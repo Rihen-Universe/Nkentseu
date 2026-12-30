@@ -205,7 +205,7 @@ namespace nkentseu {
 
 			// Stockage thread‑safe de l'ID pour un type T.
 			// Chaque type a sa propre instance statique de cette structure.
-			template <typename T> struct ComponentIdStorage {
+			template <typename T> struct NkComponentIdStorage {
 					inline static NkAtomic<NkComponentId> value{kInvalidComponentId};
 			};
 
@@ -249,7 +249,7 @@ namespace nkentseu {
 
 					// Lecture atomique sans lock – la plupart des appels trouveront l'ID déjà présent.
 					NkComponentId id =
-						detail::ComponentIdStorage<TRaw>::value.Load(NkMemoryOrder::NK_MemoryOrder_Acquire);
+						detail::NkComponentIdStorage<TRaw>::value.Load(NkMemoryOrder::NK_MemoryOrder_Acquire);
 					if (id != kInvalidComponentId) {
 						return id;
 					}
@@ -260,7 +260,7 @@ namespace nkentseu {
 					// std::unique_lock — mMutex est un SpinLock maison, et cela evite une
 					// dependance a <mutex> en compilation standalone.
 					UniqueLock lock(mMutex);
-					id = detail::ComponentIdStorage<TRaw>::value.Load(NkMemoryOrder::NK_MemoryOrder_Relaxed);
+					id = detail::NkComponentIdStorage<TRaw>::value.Load(NkMemoryOrder::NK_MemoryOrder_Relaxed);
 					if (id != kInvalidComponentId) {
 						return id;
 					}
@@ -290,7 +290,7 @@ namespace nkentseu {
 					}
 
 					// Sauvegarde de l'ID dans le stockage atomique du type T.
-					detail::ComponentIdStorage<TRaw>::value.Store(id, NkMemoryOrder::NK_MemoryOrder_Release);
+					detail::NkComponentIdStorage<TRaw>::value.Store(id, NkMemoryOrder::NK_MemoryOrder_Release);
 
 					// Mise à jour du nombre de types enregistrés.
 					mNumRegistered = id + 1;
@@ -473,7 +473,7 @@ namespace nkentseu {
 				template <typename T> [[nodiscard]] NkComponentId IdOfConst() const noexcept {
 					using TRaw = traits::NkRemoveConst_t<traits::NkRemoveReference_t<T>>;
 					const NkComponentId id =
-						detail::ComponentIdStorage<TRaw>::value.Load(NkMemoryOrder::NK_MemoryOrder_Acquire);
+						detail::NkComponentIdStorage<TRaw>::value.Load(NkMemoryOrder::NK_MemoryOrder_Acquire);
 					return id;
 				}
 
@@ -528,7 +528,7 @@ namespace nkentseu {
 						 * @fn lock
 						 * @brief Prend le verrou, en attente active jusqu'à ce qu'il se libère.
 						 */
-						void lock() noexcept {
+						void Lock() noexcept {
 							while (flag.TestAndSet(NkMemoryOrder::NK_MemoryOrder_Acquire)) {
 								// attente active
 							}
@@ -539,7 +539,7 @@ namespace nkentseu {
 						 * @fn unlock
 						 * @brief Rend le verrou.
 						 */
-						void unlock() noexcept {
+						void Unlock() noexcept {
 							flag.Clear(NkMemoryOrder::NK_MemoryOrder_Release);
 						}
 				};
@@ -549,11 +549,11 @@ namespace nkentseu {
 						SpinLock &sl;
 
 						UniqueLock(SpinLock &s) noexcept : sl(s) {
-							sl.lock();
+							sl.Lock();
 						}
 
 						~UniqueLock() noexcept {
-							sl.unlock();
+							sl.Unlock();
 						}
 				};
 

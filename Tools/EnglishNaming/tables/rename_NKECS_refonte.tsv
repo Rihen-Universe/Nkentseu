@@ -1,0 +1,27 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKECS : refonte, phase 1 (les noms), 30/12/2026, d'après la préparation du 29/12 ; portées bornées au module.
+NKECS	function	Case_f1	CaseF1	Kernel/Runtime/NKECS/tests	
+NKECS	function	Case_f2	CaseF2	Kernel/Runtime/NKECS/tests	
+NKECS	function	Case_h1	CaseH1	Kernel/Runtime/NKECS/tests	
+NKECS	function	Case_h2	CaseH2	Kernel/Runtime/NKECS/tests	
+NKECS	function	Case_h3	CaseH3	Kernel/Runtime/NKECS/tests	
+NKECS	function	Case_h4	CaseH4	Kernel/Runtime/NKECS/tests	
+NKECS	function	Case_h5	CaseH5	Kernel/Runtime/NKECS/tests	
+NKECS	function	Case_h6	CaseH6	Kernel/Runtime/NKECS/tests	
+NKECS	field	Transform::nbChildren	childCount	Kernel/Runtime/NKECS/tests	
+NKECS	struct	nkentseu::ecs::IEventQueue	NkIEventQueue	Kernel/Runtime/NKECS	
+NKECS	class	nkentseu::ecs::detail::ComponentIdStorage	NkComponentIdStorage	Kernel/Runtime/NKECS	
+NKECS	variable	s_fail	sFail	Kernel/Runtime/NKECS/tests	
+NKECS	variable	s_pass	sPass	Kernel/Runtime/NKECS/tests	
+NKECS	token	gIdentifiant	gIdentifier	Kernel/Runtime/NKECS/tests/test_atomique_constexpr.cpp	
+NKECS	token	cas	testCase	Kernel/Runtime/NKECS/tests/test_bus_reentrance.cpp	
+NKECS	token	vus	seenCount	Kernel/Runtime/NKECS/tests/test_bus_reentrance.cpp	
+NKECS	token	PuitDErreurs	ErrorSink	Kernel/Runtime/NKECS/tests/test_ordonnanceur_after.cpp	
+NKECS	token	erreurs	errors	Kernel/Runtime/NKECS/tests/test_ordonnanceur_after.cpp	
+NKECS	token	Lancer	Run	Kernel/Runtime/NKECS/tests/test_ordonnanceur_after.cpp	
+NKECS	token	monde	world	Kernel/Runtime/NKECS/tests/test_ordonnanceur_after.cpp	
+NKECS	token	gCompteur	gCounter	Kernel/Runtime/NKECS/tests/test_atomique_constexpr.cpp	
+NKECS	method	nkentseu::ecs::NkTypeRegistry::SpinLock::lock	Lock	Kernel/Runtime/NKECS	
+NKECS	method	nkentseu::ecs::NkTypeRegistry::SpinLock::unlock	Unlock	Kernel/Runtime/NKECS	
+# Reporté : nkentseu::ecs::ComponentMeta -> NkComponentTypeMeta : 10 fichiers d'Engine/Noge (propreté non commitée) l'utilisent ; à appliquer avec Noge.

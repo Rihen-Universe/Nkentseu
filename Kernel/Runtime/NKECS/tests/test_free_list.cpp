@@ -40,14 +40,14 @@
 using namespace nkentseu;
 using namespace nkentseu::ecs;
 
-static int s_pass = 0;
-static int s_fail = 0;
+static int sPass = 0;
+static int sFail = 0;
 
 static void Verdict(const char *name, bool ok, const char *detail) {
 	if (ok)
-		++s_pass;
+		++sPass;
 	else
-		++s_fail;
+		++sFail;
 	printf("  [%s] %s : %s\n", ok ? "OK  " : "FAIL", name, detail);
 }
 
@@ -62,7 +62,7 @@ static uint32 Fnv(uint32 h, uint32 v) {
 static constexpr uint32 kFingerprintBefore = 0x95A6617Bu; // f3, relevée sur le binaire d'avant
 
 // f1 : 1 000 créées puis détruites ; `ancienne` : la liste plafonnée (contre-épreuve)
-static bool Case_f1(bool old, char *d, usize nd) {
+static bool CaseF1(bool old, char *d, usize nd) {
 	NkWorld *w = new NkWorld();
 	if (old)
 		w->SetLegacyFreeListCap(256u);
@@ -81,7 +81,7 @@ static bool Case_f1(bool old, char *d, usize nd) {
 }
 
 // f2 : 2 000 tours de 1 000 créations puis 1 000 destructions
-static bool Case_f2(bool old, char *d, usize nd) {
+static bool CaseF2(bool old, char *d, usize nd) {
 	NkWorld *w = new NkWorld();
 	if (old)
 		w->SetLegacyFreeListCap(256u);
@@ -144,22 +144,22 @@ int main() {
 	printf("  NKECS - La liste des indices libres (NkEntityIndex)\n");
 	printf("======================================================\n");
 	char d[240];
-	Verdict("f1", Case_f1(false, d, sizeof(d)), d);
-	Verdict("f2", Case_f2(false, d, sizeof(d)), d);
+	Verdict("f1", CaseF1(false, d, sizeof(d)), d);
+	Verdict("f2", CaseF2(false, d, sizeof(d)), d);
 	const uint32 h = Scenario(false);
 	snprintf(d, sizeof(d), "empreinte 0x%08X (binaire d'avant : 0x%08X)", h, kFingerprintBefore);
 	Verdict("f3", h == kFingerprintBefore, d);
 	// la contre-épreuve : l'ancienne liste plafonnée, dans ce même binaire
-	const bool r1 = Case_f1(true, d, sizeof(d));
+	const bool r1 = CaseF1(true, d, sizeof(d));
 	printf("     (ancienne liste, f1 : %s)\n", d);
-	const bool r2 = Case_f2(true, d, sizeof(d));
+	const bool r2 = CaseF2(true, d, sizeof(d));
 	printf("     (ancienne liste, f2 : %s)\n", d);
 	const uint32 ha = Scenario(true);
 	snprintf(d, sizeof(d), "ancienne liste : f1 %s, f2 %s (les deux doivent rougir), f3 0x%08X (doit etre 0x%08X)",
 			 r1 ? "VERT" : "ROUGE", r2 ? "VERT" : "ROUGE", ha, kFingerprintBefore);
 	Verdict("ce", !r1 && !r2 && ha == kFingerprintBefore, d);
 	printf("======================================================\n");
-	printf("  Results: %d passed, %d failed\n", s_pass, s_fail);
+	printf("  Results: %d passed, %d failed\n", sPass, sFail);
 	printf("======================================================\n");
-	return s_fail > 0 ? 1 : 0;
+	return sFail > 0 ? 1 : 0;
 }
