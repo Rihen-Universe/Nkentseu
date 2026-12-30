@@ -25,7 +25,7 @@ void MakeGlyphBitmapExact(const NkFontFaceInfo* info,
 ## Ce qu'il faut retirer de NkFontParser.cpp
 
 Supprimer tout ce qui est dans le namespace anonymous suivant (à la fin de NkFontParser.cpp):
-- struct ActiveEdge
+- struct NkActiveEdge
 - struct Edge
 - static nkft_float32 gCovBuf[]
 - FlattenQuad()
