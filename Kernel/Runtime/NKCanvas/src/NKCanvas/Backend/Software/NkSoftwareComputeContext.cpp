@@ -210,7 +210,7 @@ namespace nkentseu {
 			NK_SWC_ERR("Dispatch called without a bound pipeline");
 			return;
 		}
-		// Intentional no-op for now: CPU compute backend wiring is in place.
+		// Volontairement sans effet pour l'instant : le câblage du calcul sur le processeur est en place.
 		(void)gx;
 		(void)gy;
 		(void)gz;

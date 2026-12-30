@@ -98,7 +98,7 @@ namespace {
 	};
 
 	// Hauteur exacte de la surface triangulée : poids barycentriques du triangle
-	// (P00, P10, P11) si fx >= fz, sinon (P00, P11, P01) — la même surface que le
+	// (P00, P10, P11) si fx >= fz, sinon (P00, P11, P01) : la même surface que le
 	// contact (NkConvexVsHeightfield3D), écrite autrement que le code éprouvé.
 	float64 HD(const NkField &c, float64 x, float64 z) {
 		const float64 u = (x - c.x0) / c.step, w = (z - c.z0) / c.step;
@@ -446,7 +446,7 @@ namespace {
 	};
 
 	// `boite` : la même pente faite d'une BOÎTE ORIENTÉE (le sol que la voiture
-	// connaissait déjà) — le témoin qui sépare « le rayon du champ » de « la voiture ».
+	// connaissait déjà) : le témoin qui sépare « le rayon du champ » de « la voiture ».
 	// `ancienne` (25/11) : la retenue d'avant le 25/11, qui n'anticipe que
 	// la gravité (`staticFrictionForces = false`). `travers` : la pente monte vers +x, la
 	// voiture la prend EN TRAVERS (champ seulement).

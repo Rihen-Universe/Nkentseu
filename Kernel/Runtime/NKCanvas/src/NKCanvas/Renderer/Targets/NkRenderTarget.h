@@ -61,6 +61,7 @@ namespace nkentseu {
 		 */
 		class NkRenderTarget {
 			public:
+				/// @brief Détruit l'objet et libère ses ressources.
 				virtual ~NkRenderTarget() noexcept = default;
 
 				// ── Frame lifecycle ────────────────────────────────────────────

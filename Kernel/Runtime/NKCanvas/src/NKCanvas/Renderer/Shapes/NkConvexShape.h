@@ -47,8 +47,10 @@ namespace nkentseu {
 		 */
 		class NkConvexShape : public NkShape {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkConvexShape() noexcept = default;
 
+				/// @brief Construit une forme convexe de `pointCount` points.
 				explicit NkConvexShape(uint32 pointCount) {
 					mPoints.Resize(pointCount);
 				}
@@ -73,10 +75,12 @@ namespace nkentseu {
 						mPoints[index] = p;
 				}
 
+				/// @brief Rend le nombre de points du contour.
 				uint32 GetPointCount() const override {
 					return static_cast<uint32>(mPoints.Size());
 				}
 
+				/// @brief Rend le point d'indice donné, en coordonnées locales.
 				NkVec2f GetPoint(uint32 index) const override {
 					return (index < mPoints.Size()) ? mPoints[index] : NkVec2f{0.f, 0.f};
 				}

@@ -314,10 +314,10 @@ namespace nkentseu {
 							mLTC2Tex.IsValid() ? 1 : 0);
 			}
 
-			// ── Descriptor set layouts ────────────────────────────────────────────
-			// Frame set (set 0) : Camera(0) + Lights(2) + Shadow(3) + 4 textures
-			// materiel par defaut(4-7) + Env irradiance/prefilter/BRDFLUT(8/9/10)
-			// + Shadow map(11). Bindings matchent le shader PBR.
+			// ── Dispositions des jeux de liaisons ────────────────────────────────────────────
+			// Jeu de l'image (set 0) : caméra(0) + lampes(2) + ombres(3) + 4 textures
+			// de matériau par défaut(4-7) + environnement : irradiance, préfiltré, table BRDF (8/9/10)
+			// + carte d'ombre(11). Les liaisons correspondent au shader physique.
 			NkDescriptorSetLayoutDesc frameLayout;
 			frameLayout
 				.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer,

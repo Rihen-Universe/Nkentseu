@@ -36,8 +36,10 @@ namespace nkentseu {
 		 */
 		class NkCircleShape : public NkShape {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkCircleShape() noexcept = default;
 
+				/// @brief Construit un cercle de rayon `radius` avec `segments` côtés.
 				explicit NkCircleShape(float32 radius, uint32 segments = 32) noexcept
 					: mRadius(radius), mSegments(segments) {
 				}
@@ -70,10 +72,12 @@ namespace nkentseu {
 					mSegments = n;
 				}
 
+				/// @brief Rend le nombre de points du contour.
 				uint32 GetPointCount() const override {
 					return mSegments;
 				}
 
+				/// @brief Rend le point d'indice donné, en coordonnées locales.
 				NkVec2f GetPoint(uint32 index) const override {
 					if (mSegments == 0)
 						return {0.f, 0.f};

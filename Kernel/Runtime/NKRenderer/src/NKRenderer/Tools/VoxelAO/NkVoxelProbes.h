@@ -34,12 +34,13 @@ namespace nkentseu {
 
 		class NkVoxelAOSystem;
 
+		/// @brief Les réglages du calcul des sondes par voxels.
 		struct NkVxSettings {
 				/// @brief Par sonde, au moins ; une petite grille en tire plus (rayBudget partagé entre ses sondes), 8
 				///        fois au
 				/// plus : à 512, la tache de soleil d'une pièce ne reçoit que quelques rayons et les murs se tachent.
 				int32 rays = 512;
-				float64 rayBudget = 12.0e6;
+				float64 rayBudget = 12.0e6; ///< Budget de rayons.
 				/// @brief Par face, le premier rebond (le ciel et le soleil renvoyé) ; la moitié à chaque rebond
 				///        suivant, 64
 				/// au moins.
@@ -71,25 +72,30 @@ namespace nkentseu {
 				bool quarterCoverage = false;
 		};
 
+		/// @brief Les mesures du calcul.
 		struct NkVxSummary {
-				uint32 faces = 0;
+				uint32 faces = 0; ///< Nombre de faces.
+				/// @brief Durées des faces, des rebonds et des sondes, en millisecondes.
 				float64 msFaces = 0.0, msRebonds = 0.0, msSondes = 0.0;
 				float32 groundOutside[3] = {0.f, 0.f, 0.f}; ///< la radiance du sol au-delà de la grille
-				NkSdStats sondes;
+				NkSdStats sondes; ///< Mesures des sondes.
 				/// @brief (22/12/2026) les sondes de reflet (NkVxSettings::reflets) : posées, côté du niveau 0, durée
 				int32 reflets = 0, reflectionsSide = 0;
-				float64 msReflets = 0.0;
-				uint64 reflectionRays = 0;
+				float64 msReflets = 0.0; ///< Durée des reflets, en millisecondes.
+				uint64 reflectionRays = 0; ///< Nombre de rayons de reflet.
 		};
 
 		/// @brief Le ciel que voit un rayon sorti de la grille par le haut, en radiance de la scène.
 		struct NkVxSky {
-				math::NkVec3f constante = {0.f, 0.f, 0.f};
+				math::NkVec3f constante = {0.f, 0.f, 0.f}; ///< Couleur constante du ciel.
 				/// @brief Ou une table (l x h, RVB à plat, la convention de NkHosekCielTable) : le ciel par direction.
 				///        Vide :
 				/// la constante.
 				NkVector<float32> table;
-				int32 l = 0, h = 0;
+				int32 l = 0, h = 0; ///< Largeur et hauteur de la carte du ciel.
+				/// @brief Lit le ciel dans une direction.
+				/// @param d Direction.
+				/// @param rvb Reçoit la couleur.
 				void Read(const float32 *d, float32 *rvb) const;
 		};
 
@@ -100,17 +106,25 @@ namespace nkentseu {
 				bool Prepare(const NkVoxelAOSystem &v, const NkVector<NkLightDesc> &lumieres, const NkVxSky &ciel,
 							  const NkVxSettings &r, NkVxSummary *b = nullptr);
 
+				/// @brief Ce qu'un rayon a touché.
 				struct Hit {
-						float32 radiance[3] = {0.f, 0.f, 0.f};
-						float32 distance = 0.f;
+						float32 radiance[3] = {0.f, 0.f, 0.f}; ///< Lumière reçue.
+						float32 distance = 0.f; ///< Distance parcourue.
 						uint8 what = 2u; ///< 0 : une face vue de devant ; 1 : de dos ; 2 : le ciel (les codes de
 										 ///< NkSdSettings::rayonsLot)
 				};
 
+				/// @brief Lance un rayon dans les voxels.
+				/// @param o Origine.
+				/// @param d Direction.
+				/// @param loin Distance maximale.
+				/// @param t Reçoit le résultat.
 				void Draw(const float32 *o, const float32 *d, float32 loin, Hit &t) const;
 				/// @brief La part de lumière qui passe de `o` jusqu'à `loin` mètres dans le sens `d`.
 				float32 Free(const float32 *o, const float32 *d, float32 loin) const;
 
+				/// @brief Le nombre de faces.
+				/// @return Le compte.
 				usize Faces() const noexcept {
 					return mFaces.Size();
 				}

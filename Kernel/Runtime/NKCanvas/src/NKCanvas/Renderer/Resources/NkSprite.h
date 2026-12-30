@@ -57,8 +57,11 @@ namespace nkentseu {
 		 */
 		class NkSprite : public NkTransformable, public NkDrawable {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkSprite() = default;
+				/// @brief Construit un sprite qui affiche toute la texture.
 				explicit NkSprite(const NkTexture &texture);
+				/// @brief Construit un sprite qui affiche le rectangle `textureRect` de la texture.
 				NkSprite(const NkTexture &texture, const NkRect2i &textureRect);
 
 				// ── Texture ───────────────────────────────────────────────────────────
@@ -214,7 +217,9 @@ namespace nkentseu {
 		 */
 		class NkText : public NkTransformable, public NkDrawable {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkText() = default;
+				/// @brief Construit un texte avec sa police, sa chaîne et sa taille de caractères.
 				NkText(const NkFont &font, const char *string, uint32 characterSize = 24);
 
 				// ── Content ───────────────────────────────────────────────────────────
@@ -410,7 +415,7 @@ namespace nkentseu {
 				 *        droit, bas gauche.
 				 */
 				struct GlyphVertex {
-						NkVertex2D v[4];
+						NkVertex2D v[4]; ///< les quatre sommets du quad
 				};
 
 				/**

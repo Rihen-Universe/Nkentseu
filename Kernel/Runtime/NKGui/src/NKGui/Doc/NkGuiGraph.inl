@@ -143,8 +143,9 @@ namespace nkentseu {
 						return out.Size() > 0u;
 					}
 
-					/// Une chaîne entre guillemets, GUILLEMETS COMPRIS — c'est ce que
+					/// Une chaîne entre guillemets, GUILLEMETS COMPRIS : c'est ce que
 					/// le script attend, et les retirer ici obligerait à les remettre.
+					/// @param out Reçoit le résultat.
 					bool String(NkString &out) noexcept {
 						SkipSpaces();
 						if (mI >= mS.Size() || mS.Data()[mI] != '"')
@@ -196,8 +197,11 @@ namespace nkentseu {
 			///    identifiant simple (`n1`, `n2`) ; la broche est ce qui suit.
 			///    C'est l'inverse du résolveur de chemins du script, qui coupe au
 			///    DERNIER point parce qu'un chemin de modèle en contient
-			///    plusieurs. Deux règles opposées pour deux grammaires — et les
+			///    plusieurs. Deux règles opposées pour deux grammaires : et les
 			///    confondre ferait chercher un nœud nommé `n2.value`.
+			/// @param ref Référence à couper.
+			/// @param node Noeud traité.
+			/// @param pin Nom de la broche.
 			inline bool NkGGCut(const NkString &ref, NkString &node, NkString &pin) noexcept {
 				const char *p = ref.CStr();
 				uint32 i = 0;
@@ -241,8 +245,13 @@ namespace nkentseu {
 			/// Compile une SORTIE DE DONNÉE en expression de script.
 			///
 			/// ⚠️ ELLE EST RÉCURSIVE, ET LE CYCLE EST REFUSÉ, PAS BORNÉ. Une
-			///    profondeur maximale donnerait un graphe à moitié compilé — un
+			///    profondeur maximale donnerait un graphe à moitié compilé : un
 			///    défaut silencieux, exactement ce que §6.2 interdit.
+			/// @param g Le graphe.
+			/// @param node Noeud traité.
+			/// @param pin Nom de la broche.
+			/// @param out Reçoit le résultat.
+			/// @param report Bilan, mis à jour.
 			inline bool NkGGExpression(NkGGGraph &g, const NkString &node, const char *pin, NkString &out,
 									   NkGuiGraphReport &report) noexcept;
 
@@ -256,14 +265,14 @@ namespace nkentseu {
 				const NkString *v = g.Pin(n, pin);
 				if (v) {
 					// 🔴 UNE VALEUR ÉCRITE `n3.result` EST UNE LIAISON, PAS DU TEXTE.
-					//    C'est la graphie du §6.5 — `node n4 Branch { cond =
-					//    n3.result }` — et la traiter littéralement produisait le
+					//    C'est la graphie du §6.5 : `node n4 Branch { cond =
+					//    n3.result }` : et la traiter littéralement produisait le
 					//    script `if n3.result { … }`. L'évaluateur n'y trouvait aucun
 					//    widget nommé `n3`, en faisait un JETON non vide, donc VRAI :
 					//    la branche vraie était prise **par accident**.
 					//
 					//    Trouvé parce que le cycle de nœuds purs n'était pas détecté
-					//    — et en le cherchant, j'ai vu que mon témoin d'équivalence
+					//    et en le cherchant, j'ai vu que mon témoin d'équivalence
 					//    passait pour la mauvaise raison : le graphe et le script
 					//    donnaient le même état par coïncidence. *Un vert obtenu pour
 					//    une raison fausse est plus coûteux qu'un rouge.*
@@ -335,7 +344,7 @@ namespace nkentseu {
 					}
 				} else if (NkGGWordEqual(n->type, "GetWidgetValue")) {
 					// `GetWidgetValue { target = "nom", field = text }` devient
-					// `"nom".text` — la graphie EXACTE du script, guillemets
+					// `"nom".text` : la graphie EXACTE du script, guillemets
 					// compris, parce qu'un identifiant peut contenir un point.
 					ok = NkGGInput(g, *n, "target", nullptr, a, report) && NkGGInput(g, *n, "field", "value", b, report);
 					if (ok) {
@@ -703,7 +712,7 @@ namespace nkentseu {
 			//  ⚠️ IL EN FAUT UN ET UN SEUL. Zéro : le graphe ne démarre jamais et
 			//     le dire vaut mieux que de le compiler en un script vide. Deux :
 			//     l'ordre d'exécution ne serait pas écrit, il serait choisi par
-			//     l'outil — et il changerait sans que le fichier change.
+			//     l'outil : et il changerait sans que le fichier change.
 			const NkGGNode *input = nullptr;
 			uint32 inputs = 0u;
 			for (uint32 i = 0; i < (uint32)g.nodes.Size(); ++i) {

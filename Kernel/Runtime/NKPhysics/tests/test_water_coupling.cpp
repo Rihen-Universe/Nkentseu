@@ -6,8 +6,8 @@
  *          ressent pas l'impact du cube en mouvement sur l'eau, pareil pour les sphères
  *          quand l'océan est en mouvement ». Les deux sens manquaient, et c'est cohérent.
  *
- *            MOITIÉ A — l'eau agit sur le corps   -> NKMath/NkBuoyancy.h
- *            MOITIÉ B — le corps agit sur l'eau   -> NKMath/NkWaterDisturbance.h
+ *            MOITIÉ A : l'eau agit sur le corps   -> NKMath/NkBuoyancy.h
+ *            MOITIÉ B : le corps agit sur l'eau   -> NKMath/NkWaterDisturbance.h
  *
  *          ⚠️ POURQUOI ICI : `NKPhysics_Tests` lie déjà NKMath, il est DÉJÀ dans la liste
  *          `allow` de dutc/dute (`Nkentseu.jenga`), et les .cpp de `tests/` le ramasse sans
@@ -31,7 +31,7 @@
  *          ── LES IMAGES ──────────────────────────────────────────────────────────────
  *          `NK_EAU_IMAGES=<dossier>` fait écrire des BMP 24 bits : Rodolf doit VOIR
  *          l'avant et l'après, pas lire un chiffre vert. Rendus CPU, sans fenêtre ni
- *          device — le précédent est `Captures/fumee_colonne_2026-09-05.png`. Un
+ *          device : le précédent est `Captures/fumee_colonne_2026-09-05.png`. Un
  *          `LISEZMOI.md` est écrit à côté et dit ce que chaque image prouve ET ce qu'elle
  *          ne prouve pas.
  *
@@ -117,7 +117,7 @@ namespace {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────
-	// ÉCRITURE BMP 24 bits — aucune dépendance (NKPhysics_Tests ne lie pas
+	// ÉCRITURE BMP 24 bits : aucune dépendance (NKPhysics_Tests ne lie pas
 	// NKImage). Lignes du BAS vers le HAUT et remplissage à 4 octets : les deux
 	// pièges du format, écrits ici pour qu'ils ne soient pas re-payés ailleurs.
 	// ─────────────────────────────────────────────────────────────────────
@@ -161,7 +161,7 @@ namespace {
 	// La palette : charte Rihen. Creux -> pétrole #0A555F, repos -> blanc cassé,
 	// bosse -> orange #F79A28. L'ÉCHELLE est un paramètre et elle est IMPRIMÉE :
 	// deux images de la même série la partagent, sinon « avant » et « après » ne
-	// se comparent pas — ils se ressemblent.
+	// se comparent pas : ils se ressemblent.
 	void Color(float32 y, float32 scale, unsigned char *out) noexcept {
 		float32 u = y / (scale > 1e-9f ? scale : 1.f);
 		u = NkClamp(u, -1.f, 1.f);
@@ -346,7 +346,7 @@ namespace {
 	}
 
 	// =====================================================================
-	// MOITIE A — L'EAU AGIT SUR LE CORPS
+	// MOITIE A : L'EAU AGIT SUR LE CORPS
 	// =====================================================================
 
 	// Un flotteur integre a la main (Euler semi-implicite). Pourquoi pas
@@ -651,7 +651,7 @@ namespace {
 	}
 
 	// =====================================================================
-	// MOITIE B — LE CORPS AGIT SUR L'EAU
+	// MOITIE B : LE CORPS AGIT SUR L'EAU
 	// =====================================================================
 	void ProbePerturbation() {
 		std::fprintf(stderr, "-- (p) MOITIE B : le corps agit sur l'eau --\n");

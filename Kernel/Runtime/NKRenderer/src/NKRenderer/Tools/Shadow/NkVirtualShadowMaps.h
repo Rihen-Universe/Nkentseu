@@ -42,26 +42,27 @@ namespace nkentseu {
 
 		/// @brief Modes PCF/PCSS, identique a NkPCFMode dans NkShadowSystem.
 		enum class NkVSMShadowQuality : uint8 {
-			NK_VSMShadowQuality_None = 0,
-			NK_VSMShadowQuality_PCF3_X3 = 1,
-			NK_VSMShadowQuality_PCF5_X5 = 2,
-			NK_VSMShadowQuality_Poisson = 3,
-			NK_VSMShadowQuality_PCSS = 4,
+			NK_VSMShadowQuality_None = 0, ///< Sans filtrage.
+			NK_VSMShadowQuality_PCF3_X3 = 1, ///< Moyenne sur trois par trois.
+			NK_VSMShadowQuality_PCF5_X5 = 2, ///< Moyenne sur cinq par cinq.
+			NK_VSMShadowQuality_Poisson = 3, ///< Échantillons répartis au hasard.
+			NK_VSMShadowQuality_PCSS = 4, ///< Pénombre qui grandit avec la distance.
 		};
 
 		/// @brief Type de slot, doit matcher l'enum cote shader.
 		enum class NkVSMSlotType : int32 {
-			NK_VSMSlotType_Dir_Cascade = 0,
-			NK_VSMSlotType_Spot = 1,
-			NK_VSMSlotType_Point_Face = 2,
+			NK_VSMSlotType_Dir_Cascade = 0, ///< Cascade d'une lampe directionnelle.
+			NK_VSMSlotType_Spot = 1, ///< Projecteur.
+			NK_VSMSlotType_Point_Face = 2, ///< Face d'une lampe ponctuelle.
 		};
 
 		/// @brief Limite hard codee, doit matcher kMaxShadowSlots cote shader.
 		constexpr uint32 kMaxShadowSlots = 256;
 		constexpr uint32 kMaxLightsShadow = 32; ///< doit matcher uLights array
-		constexpr uint32 kMaxCascades = 4;
-		constexpr uint32 kInvalidSlotIdx = 0xFFFFFFFFu;
+		constexpr uint32 kMaxCascades = 4; ///< Nombre maximal de cascades.
+		constexpr uint32 kInvalidSlotIdx = 0xFFFFFFFFu; ///< Indice de place invalide.
 
+		/// @brief La configuration des ombres virtuelles.
 		struct NkVirtualShadowMapsConfig {
 				/// @brief Taille atlas (carre, D32_FLOAT). 4096 par defaut = 64 MB VRAM.
 				/// Reduire a 2048 pour econome en VRAM, augmenter a 8192 pour qualite.
@@ -74,8 +75,8 @@ namespace nkentseu {
 				NkVSMShadowQuality quality = NkVSMShadowQuality::NK_VSMShadowQuality_PCSS;
 				/// @brief Cascade splits log+uniform blend factor (CSM Practical Cascaded Shadow).
 				float32 cascadeLambda = 0.75f;
-				float32 cascadeNear = 0.1f;
-				float32 cascadeFar = 200.f;
+				float32 cascadeNear = 0.1f; ///< Distance proche des cascades.
+				float32 cascadeFar = 200.f; ///< Distance lointaine des cascades.
 				/// @brief Bias depth en NDC space (apres mapping [0,1]). Scale par 1/(N.L)
 				/// cote shader (slope bias). Anti-acne FIN uniquement : c'est le
 				/// normal bias en texels (ci-dessous) qui porte l'essentiel.
@@ -162,7 +163,7 @@ namespace nkentseu {
 				/// qu'avec useFixedCascadeRadius=true (radius constant requis pour que
 				/// le centre fixe couvre toujours la meme region).
 				bool useFixedCascadeCenter = false;
-				NkVec3f cascadeWorldCenter = {0.f, 0.f, 0.f};
+				NkVec3f cascadeWorldCenter = {0.f, 0.f, 0.f}; ///< Centre du volume couvert par les cascades.
 
 				/// @brief AUTO-FIT directionnel (scene close) : si true, la cascade est ajustee
 				/// CHAQUE frame aux bornes reelles des casters (NkRender3D::GetShadowCasterBounds).
@@ -184,8 +185,8 @@ namespace nkentseu {
 				/// sejour
 				/// disparaissait. Une intersection vide garde la boite des porteurs. False : l'ajustement d'avant.
 				bool autoFitBornes = false;
-				NkVec3f autoFitMin = {0.f, 0.f, 0.f};
-				NkVec3f autoFitMax = {0.f, 0.f, 0.f};
+				NkVec3f autoFitMin = {0.f, 0.f, 0.f}; ///< Coin minimal de la boîte ajustée.
+				NkVec3f autoFitMax = {0.f, 0.f, 0.f}; ///< Coin maximal de la boîte ajustée.
 				/// @brief (28/11/2026) LA SPHERE STABLE (mondes ouverts ; la configuration de Noge,
 				/// Noge/Rendu/NkRenduNoge.h). Chaque cascade est la sphere qui englobe SA tranche de vue
 				/// [decoupe c-1, decoupe c] : son rayon ne depend que des decoupes, du champ et du rapport d'aspect (ni
@@ -210,7 +211,7 @@ namespace nkentseu {
 				NkVec4f tileUV = {0, 0, 0, 0};				///< version UV [0,1]
 				NkVec4f lightPosOrDir = {0, 0, 0, 0};		///< pos (POINT/SPOT) ou dir (DIR), .w = range/split
 				uint32 lightIdx = 0;						///< index dans uLights
-				NkVSMSlotType slotType = NkVSMSlotType::NK_VSMSlotType_Dir_Cascade;
+				NkVSMSlotType slotType = NkVSMSlotType::NK_VSMSlotType_Dir_Cascade; ///< Genre de la place.
 				uint32 subIdx = 0;	 ///< cascade idx (DIR) ou face idx (POINT)
 				uint32 tileSize = 0; ///< pixels (viewport/scissor)
 				/// @brief Multiplicateur de DOUCEUR par lumiere (packedIds.w cote GPU) :
@@ -226,20 +227,29 @@ namespace nkentseu {
 		/// @brief NkVSM v1 caching : etat persistant per-light (survit BeginFrame).
 		/// Compare avec l'etat actuel pour detecter les changements pos/dir/range.
 		struct NkLightShadowCache {
-				NkVec3f lastPosition = {0, 0, 0};
-				NkVec3f lastDirection = {0, 0, 0};
-				float32 lastRange = 0.f;
+				NkVec3f lastPosition = {0, 0, 0}; ///< Position de la lampe au dernier rendu.
+				NkVec3f lastDirection = {0, 0, 0}; ///< Direction au dernier rendu.
+				float32 lastRange = 0.f; ///< Portée au dernier rendu.
 				/// @brief Empreinte de la geometrie au dernier RENDU : sert a detecter,
 				/// en mode statique, qu'un recalcul serait utile (bouton bleu).
 				uint64 casterStamp = 0;
-				bool renderedOnce = false;
-				bool wasStatic = false;
+				bool renderedOnce = false; ///< Vrai si la place a été rendue au moins une fois.
+				bool wasStatic = false; ///< Vrai si la scène était immobile au dernier rendu.
 		};
 
+		/// @brief Le système des ombres : un atlas de places pour les lampes.
 		class NkVirtualShadowMaps {
 			public:
+				/// @brief Initialise le système.
+				/// @param d Périphérique.
+				/// @param m Maillages.
+				/// @param mat Matériaux.
+				/// @param cfg Configuration.
+				/// @param framesInFlight Nombre d'images en vol.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *d, NkMeshSystem *m, NkMaterialSystem *mat,
 						  const NkVirtualShadowMapsConfig &cfg = {}, uint32 framesInFlight = 3);
+				/// @brief Libère les ressources.
 				void Shutdown();
 
 				/// @brief Setter config (live tweakable sauf atlasSize qui necessite re-init).
@@ -247,10 +257,14 @@ namespace nkentseu {
 					mCfg = c;
 				}
 
+				/// @brief La configuration, modifiable.
+				/// @return La configuration.
 				NkVirtualShadowMapsConfig &GetConfig() noexcept {
 					return mCfg;
 				}
 
+				/// @brief La configuration.
+				/// @return La configuration.
 				const NkVirtualShadowMapsConfig &GetConfig() const noexcept {
 					return mCfg;
 				}
@@ -288,10 +302,14 @@ namespace nkentseu {
 					return mAtlasRhi;
 				}
 
+				/// @brief L'échantillonneur de comparaison de l'atlas.
+				/// @return La poignée.
 				NkSamplerHandle GetAtlasSampler() const {
 					return mShadowSampler;
 				} // compare-mode
 
+				/// @brief L'échantillonneur brut de l'atlas.
+				/// @return La poignée.
 				NkSamplerHandle GetAtlasRawSampler() const {
 					return mShadowRawSampler;
 				} // PCSS blocker
@@ -309,10 +327,15 @@ namespace nkentseu {
 					return (uint32)mUBOSlotsRing.Size();
 				}
 
+				/// @brief Le tampon d'une image en vol.
+				/// @param i Rang de l'image.
+				/// @return La poignée.
 				NkBufferHandle GetRingBuffer(uint32 i) const {
 					return (i < mUBOSlotsRing.Size()) ? mUBOSlotsRing[i] : NkBufferHandle{};
 				}
 
+				/// @brief La passe de rendu des ombres.
+				/// @return La poignée.
 				NkRenderPassHandle GetShadowRenderPass() const {
 					return mShadowRP;
 				}
@@ -322,6 +345,8 @@ namespace nkentseu {
 					return mActiveSlotCount;
 				}
 
+				/// @brief Le côté de l'atlas.
+				/// @return La taille en pixels.
 				uint32 GetAtlasSize() const {
 					return mCfg.atlasSize;
 				}
@@ -419,6 +444,8 @@ namespace nkentseu {
 					return mRenderedSlotsCount;
 				}
 
+				/// @brief Le nombre de places gardées.
+				/// @return Le compte.
 				uint32 GetCachedSlotsCount() const {
 					return mCachedSlotsCount;
 				}

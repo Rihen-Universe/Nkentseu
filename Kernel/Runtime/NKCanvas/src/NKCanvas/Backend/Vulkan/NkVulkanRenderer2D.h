@@ -41,20 +41,26 @@ namespace nkentseu {
 		 */
 		class NkVulkanRenderer2D final : public NkBatchRenderer2D {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkVulkanRenderer2D() = default;
 
+				/// @brief Détruit l'objet et libère ses ressources.
 				~NkVulkanRenderer2D() override {
 					if (IsValid())
 						Shutdown();
 				}
 
+				/// @brief Initialise l'objet ; rend vrai en cas de succès.
 				bool Initialize(NkIGraphicsContext *ctx) override;
+				/// @brief Libère les ressources.
 				void Shutdown() override;
 
+				/// @brief Dit si l'objet est initialisé et utilisable.
 				bool IsValid() const override {
 					return mIsValid;
 				}
 
+				/// @brief Efface la cible avec une couleur.
 				void Clear(const NkColor2D &col) override;
 
 				// Texture ops (called by NkTexture integration)
@@ -224,18 +230,22 @@ namespace nkentseu {
 		 */
 		class NkVulkanRenderer2D final : public NkBatchRenderer2D {
 			public:
+				/// @brief Initialise l'objet ; rend vrai en cas de succès.
 				bool Initialize(NkIGraphicsContext *) override {
 					logger.Errorf("[NkVkRenderer2D] Vulkan headers not available at build time");
 					return false;
 				}
 
+				/// @brief Libère les ressources.
 				void Shutdown() override {
 				}
 
+				/// @brief Dit si l'objet est initialisé et utilisable.
 				bool IsValid() const override {
 					return false;
 				}
 
+				/// @brief Efface la cible avec une couleur.
 				void Clear(const NkColor2D &) override {
 				}
 

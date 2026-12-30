@@ -80,7 +80,9 @@ using PFNWGLSWAPINTERVALEXTPROC = BOOL(WINAPI *)(int);
 /// dès qu'une unité .cpp non-ObjC incluait les deux en-têtes (révélé par la
 /// première CI macOS, 2026-08-11).
 using NSOpenGLContext = struct objc_object;
+/// @brief Alias du format de pixels Cocoa pour les unités non Objective-C.
 using NSOpenGLPixelFormat = struct objc_object;
+/// @brief Alias de la vue Cocoa pour les unités non Objective-C.
 using NSView = struct objc_object;
 #endif
 
@@ -93,6 +95,7 @@ using NSView = struct objc_object;
 // conflit "struct vs type alias" quand les deux en-têtes sont dans la même
 // unité de compilation .cpp (non-ObjC).
 struct EAGLContext;
+/// @brief Alias de la vue UIKit pour les unités non Objective-C.
 using UIView = struct objc_object;
 #endif
 
@@ -118,31 +121,31 @@ namespace nkentseu {
 			using ProcAddressFn = void *(*)(const char *);
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			HDC hdc = nullptr;
-			HGLRC hglrc = nullptr;
-			HWND hwnd = nullptr;
+			HDC hdc = nullptr; ///< Contexte de périphérique Windows.
+			HGLRC hglrc = nullptr; ///< Contexte de rendu WGL.
+			HWND hwnd = nullptr; ///< Fenêtre Windows.
 			/// @brief Stockage des fn ARB pour mode sans GLAD2
 			PFNWGLCREATECONTEXTATTRIBSARBPROC _wglCreateCtxARB = nullptr;
-			PFNWGLCHOOSEPIXELFORMATARBPROC _wglChoosePFARB = nullptr;
-			PFNWGLSWAPINTERVALEXTPROC _wglSwapIntervalEXT = nullptr;
+			PFNWGLCHOOSEPIXELFORMATARBPROC _wglChoosePFARB = nullptr; ///< Fonction wglChoosePixelFormatARB.
+			PFNWGLSWAPINTERVALEXTPROC _wglSwapIntervalEXT = nullptr; ///< Fonction wglSwapIntervalEXT.
 
 #elif defined(NKENTSEU_WINDOWING_XLIB)
-			Display *display = nullptr;
-			::Window window = 0;
-			GLXContext context = nullptr;
-			GLXFBConfig fbConfig = nullptr;
+			Display *display = nullptr; ///< Connexion à l'affichage X.
+			::Window window = 0; ///< Fenêtre X.
+			GLXContext context = nullptr; ///< Contexte GLX.
+			GLXFBConfig fbConfig = nullptr; ///< Configuration GLX.
 
 #elif defined(NKENTSEU_WINDOWING_XCB)
 			Display *display = nullptr; ///< bridge Xlib-xcb
-			::Window window = 0;
-			GLXContext context = nullptr;
-			GLXFBConfig fbConfig = nullptr;
+			::Window window = 0; ///< Fenêtre XCB.
+			GLXContext context = nullptr; ///< Contexte GLX.
+			GLXFBConfig fbConfig = nullptr; ///< Configuration GLX.
 
 #elif defined(NKENTSEU_WINDOWING_WAYLAND) || defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_HARMONYOS)
-			EGLDisplay eglDisplay = EGL_NO_DISPLAY;
-			EGLSurface eglSurface = EGL_NO_SURFACE;
-			EGLContext eglContext = EGL_NO_CONTEXT;
-			EGLConfig eglConfig = nullptr;
+			EGLDisplay eglDisplay = EGL_NO_DISPLAY; ///< Affichage EGL.
+			EGLSurface eglSurface = EGL_NO_SURFACE; ///< Surface EGL.
+			EGLContext eglContext = EGL_NO_CONTEXT; ///< Contexte EGL.
+			EGLConfig eglConfig = nullptr; ///< Configuration EGL.
 			void *eglNativeWindow = nullptr; ///< wl_egl_window* (Wayland) or ANativeWindow* (Android)
 
 #elif defined(NKENTSEU_PLATFORM_MACOS)
@@ -153,37 +156,37 @@ namespace nkentseu {
 			/// pour des void* (CFBridgingRetain / __bridge) -- ne compilait plus.
 			/// Invisible tant que le .mm n'etait pas compile.
 			void *context = nullptr;
-			void *pixelFormat = nullptr;
-			void *view = nullptr;
+			void *pixelFormat = nullptr; ///< Format de pixels Cocoa.
+			void *view = nullptr; ///< Vue Cocoa.
 
 #elif defined(NKENTSEU_PLATFORM_IOS)
 #ifdef __OBJC__
-			EAGLContext *context = nil;
-			UIView *view = nil;
-			GLuint framebuffer = 0;
-			GLuint colorRenderbuffer = 0;
-			GLuint depthRenderbuffer = 0;
+			EAGLContext *context = nil; ///< Contexte EAGL.
+			UIView *view = nil; ///< Vue UIKit.
+			GLuint framebuffer = 0; ///< Tampon d'image.
+			GLuint colorRenderbuffer = 0; ///< Tampon de rendu couleur.
+			GLuint depthRenderbuffer = 0; ///< Tampon de rendu profondeur.
 #else
-			void *context = nullptr;
-			void *view = nullptr;
-			unsigned int framebuffer = 0;
-			unsigned int colorRenderbuffer = 0;
-			unsigned int depthRenderbuffer = 0;
+			void *context = nullptr; ///< Contexte natif.
+			void *view = nullptr; ///< Vue native.
+			unsigned int framebuffer = 0; ///< Tampon d'image.
+			unsigned int colorRenderbuffer = 0; ///< Tampon de rendu couleur.
+			unsigned int depthRenderbuffer = 0; ///< Tampon de rendu profondeur.
 #endif
 
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-			EMSCRIPTEN_WEBGL_CONTEXT_HANDLE context = 0;
-			const char *canvasId = "#canvas";
+			EMSCRIPTEN_WEBGL_CONTEXT_HANDLE context = 0; ///< Contexte WebGL.
+			const char *canvasId = "#canvas"; ///< Sélecteur du canvas HTML.
 
 #else
-			void *dummy = nullptr;
+			void *dummy = nullptr; ///< Champ de remplissage pour les plateformes sans contexte.
 #endif
-			uint32 width = 0;
-			uint32 height = 0;
-			const char *renderer = "Unknown";
-			const char *vendor = "Unknown";
-			const char *version = "Unknown";
-			ProcAddressFn getProcAddress = nullptr;
+			uint32 width = 0; ///< Largeur de la surface.
+			uint32 height = 0; ///< Hauteur de la surface.
+			const char *renderer = "Unknown"; ///< Nom du moteur de rendu.
+			const char *vendor = "Unknown"; ///< Nom du fabricant.
+			const char *version = "Unknown"; ///< Version de l'interface graphique.
+			ProcAddressFn getProcAddress = nullptr; ///< Fonction de résolution des adresses OpenGL.
 	};
 
 } // namespace nkentseu

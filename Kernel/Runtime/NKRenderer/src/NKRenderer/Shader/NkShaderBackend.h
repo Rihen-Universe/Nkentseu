@@ -67,23 +67,25 @@ namespace nkentseu {
 		// =========================================================================
 		// Étape de shader
 		// =========================================================================
+		/// @brief L'étage d'un shader.
 		enum class NkShaderStage : uint8 {
-			NK_ShaderStage_Vertex = 0,
-			NK_ShaderStage_Fragment = 1,
-			NK_ShaderStage_Geometry = 2,
-			NK_ShaderStage_Compute = 3,
-			NK_ShaderStage_Tess_Ctrl = 4,
-			NK_ShaderStage_Tess_Eval = 5,
+			NK_ShaderStage_Vertex = 0, ///< Sommets.
+			NK_ShaderStage_Fragment = 1, ///< Fragments.
+			NK_ShaderStage_Geometry = 2, ///< Géométrie.
+			NK_ShaderStage_Compute = 3, ///< Calcul.
+			NK_ShaderStage_Tess_Ctrl = 4, ///< Contrôle de la subdivision.
+			NK_ShaderStage_Tess_Eval = 5, ///< Évaluation de la subdivision.
 			NK_ShaderStage_Mesh = 6, ///< DX12/Vulkan mesh shaders
-			NK_ShaderStage_Task = 7,
+			NK_ShaderStage_Task = 7, ///< Tâches des maillages.
 		};
 
 		// =========================================================================
 		// Résultat de compilation
 		// =========================================================================
+		/// @brief Le résultat d'une compilation de shader.
 		struct NkShaderCompileResult {
-				bool success = false;
-				NkString errors;
+				bool success = false; ///< Vrai si la compilation a réussi.
+				NkString errors; ///< Messages d'erreur.
 				NkVector<uint8> bytecode; ///< SPIR-V (VK) ou DXBC/DXIL (DX11/12) ou source (GL/MSL)
 				NkString preprocessed;	  ///< pour debug
 		};
@@ -91,14 +93,15 @@ namespace nkentseu {
 		// =========================================================================
 		// Options de compilation
 		// =========================================================================
+		/// @brief Les options de compilation.
 		struct NkShaderCompileOptions {
-				NkString entryPoint = "main";
+				NkString entryPoint = "main"; ///< Nom de la fonction d'entrée.
 				NkString defines; ///< "DEFINE1=1;DEFINE2;..."
-				bool debug = false;
-				bool optimize = true;
+				bool debug = false; ///< Vrai pour les informations de mise au point.
+				bool optimize = true; ///< Vrai pour optimiser.
 				bool generateSPIRV = false; ///< pour VK depuis GLSL
-				uint32 smMajor = 5;
-				uint32 smMinor = 0;
+				uint32 smMajor = 5; ///< Version majeure du modèle de shader.
+				uint32 smMinor = 0; ///< Version mineure.
 		};
 
 		/**
@@ -106,83 +109,143 @@ namespace nkentseu {
 		 */
 		class NkShaderBackend {
 			public:
+				/// @brief Détruit le dorsal.
 				virtual ~NkShaderBackend() = default;
 
+				/// @brief Compile un source.
+				/// @param source Le source.
+				/// @param stage L'étage.
+				/// @param opts Options de compilation.
+				/// @return Le résultat.
 				virtual NkShaderCompileResult Compile(const NkString &source, NkShaderStage stage,
 													  const NkShaderCompileOptions &opts = {}) = 0;
 
+				/// @brief Dit si le rechargement à chaud est possible.
+				/// @return Vrai si oui.
 				virtual bool SupportsHotReload() const = 0;
+				/// @brief Le nom du dorsal.
+				/// @return Le nom.
 				virtual NkString GetBackendName() const = 0;
 		};
 
 		// =========================================================================
 		// Backends concrets
 		// =========================================================================
+		/// @brief Le dorsal de compilation OpenGL.
 		class NkShaderBackendGL final : public NkShaderBackend {
 			public:
+				/// @brief Compile un source.
+				/// @param src Le source.
+				/// @param stage L'étage.
+				/// @param opts Options de compilation.
+				/// @return Le résultat.
 				NkShaderCompileResult Compile(const NkString &src, NkShaderStage stage,
 											  const NkShaderCompileOptions &opts = {}) override;
 
+				/// @brief Dit si le rechargement à chaud est possible.
+				/// @return Vrai si oui.
 				bool SupportsHotReload() const override {
 					return true;
 				}
 
+				/// @brief Le nom du dorsal.
+				/// @return Le nom.
 				NkString GetBackendName() const override {
 					return "OpenGL GLSL 4.60";
 				}
 		};
 
+		/// @brief Le dorsal de compilation Vulkan.
 		class NkShaderBackendVK final : public NkShaderBackend {
 			public:
+				/// @brief Compile un source.
+				/// @param src Le source.
+				/// @param stage L'étage.
+				/// @param opts Options de compilation.
+				/// @return Le résultat.
 				NkShaderCompileResult Compile(const NkString &src, NkShaderStage stage,
 											  const NkShaderCompileOptions &opts = {}) override;
 
+				/// @brief Dit si le rechargement à chaud est possible.
+				/// @return Vrai si oui.
 				bool SupportsHotReload() const override {
 					return false;
 				}
 
+				/// @brief Le nom du dorsal.
+				/// @return Le nom.
 				NkString GetBackendName() const override {
 					return "Vulkan GLSL → SPIR-V";
 				}
 		};
 
+		/// @brief Le dorsal de compilation Direct3D 11.
 		class NkShaderBackendDX11 final : public NkShaderBackend {
 			public:
+				/// @brief Compile un source.
+				/// @param src Le source.
+				/// @param stage L'étage.
+				/// @param opts Options de compilation.
+				/// @return Le résultat.
 				NkShaderCompileResult Compile(const NkString &src, NkShaderStage stage,
 											  const NkShaderCompileOptions &opts = {}) override;
 
+				/// @brief Dit si le rechargement à chaud est possible.
+				/// @return Vrai si oui.
 				bool SupportsHotReload() const override {
 					return true;
 				}
 
+				/// @brief Le nom du dorsal.
+				/// @return Le nom.
 				NkString GetBackendName() const override {
 					return "HLSL DX11 SM5";
 				}
 		};
 
+		/// @brief Le dorsal de compilation Direct3D 12.
 		class NkShaderBackendDX12 final : public NkShaderBackend {
 			public:
+				/// @brief Compile un source.
+				/// @param src Le source.
+				/// @param stage L'étage.
+				/// @param opts Options de compilation.
+				/// @return Le résultat.
 				NkShaderCompileResult Compile(const NkString &src, NkShaderStage stage,
 											  const NkShaderCompileOptions &opts = {}) override;
 
+				/// @brief Dit si le rechargement à chaud est possible.
+				/// @return Vrai si oui.
 				bool SupportsHotReload() const override {
 					return false;
 				}
 
+				/// @brief Le nom du dorsal.
+				/// @return Le nom.
 				NkString GetBackendName() const override {
 					return "HLSL DX12 SM6 (DXC)";
 				}
 		};
 
+		/// @brief Le dorsal de compilation Metal.
 		class NkShaderBackendMSL final : public NkShaderBackend {
 			public:
+				/// @brief Compile un source.
+				/// @param src Le source.
+				/// @param stage L'étage.
+				/// @param opts Options de compilation.
+				/// @return Le résultat.
 				NkShaderCompileResult Compile(const NkString &src, NkShaderStage stage,
 											  const NkShaderCompileOptions &opts = {}) override;
 
+				/// @brief Dit si le rechargement à chaud est possible.
+				/// @return Vrai si oui.
 				bool SupportsHotReload() const override {
 					return false;
 				}
 
+				/// @brief Le nom du dorsal.
+				/// @return Le nom.
 				NkString GetBackendName() const override {
 					return "Metal MSL 2.x";
 				}
@@ -201,18 +264,29 @@ namespace nkentseu {
 		 */
 		class NkShaderBackendNkSL final : public NkShaderBackend {
 			public:
+				/// @brief Construit le dorsal NkSL.
+				/// @param targetApi Interface graphique visée.
 				explicit NkShaderBackendNkSL(NkGraphicsApi targetApi);
 
+				/// @brief Compile un source NkSL.
+				/// @param src Le source.
+				/// @param stage L'étage.
+				/// @param opts Options de compilation.
+				/// @return Le résultat.
 				NkShaderCompileResult Compile(const NkString &src, NkShaderStage stage,
 											  const NkShaderCompileOptions &opts = {}) override;
 
 				/// @brief Transpile NkSL vers code source du backend cible
 				NkString Transpile(const NkString &nkslSource, NkGraphicsApi target) const;
 
+				/// @brief Dit si le rechargement à chaud est possible.
+				/// @return Vrai si oui.
 				bool SupportsHotReload() const override {
 					return true;
 				}
 
+				/// @brief Le nom du dorsal.
+				/// @return Le nom.
 				NkString GetBackendName() const override {
 					return "NkSL (transpiler)";
 				}
@@ -231,6 +305,10 @@ namespace nkentseu {
 		// =========================================================================
 		// Fabrique
 		// =========================================================================
+		/// @brief Crée le dorsal d'une interface graphique.
+		/// @param api Interface.
+		/// @param useNkSL Vrai pour le dorsal NkSL.
+		/// @return Le dorsal, ou nul.
 		NkShaderBackend *NkCreateShaderBackend(NkGraphicsApi api, bool useNkSL = false);
 
 	} // namespace renderer

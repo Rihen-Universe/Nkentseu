@@ -167,9 +167,9 @@
 			//    (`contextMenusWithoutHost`) : le second est le chiffre qui dit « ce
 			//    document declare un menu que personne n'ouvrira jamais ».
 			NK_GuiRole_Context_Menu,
-			// ── P7 — `CurveField` : la courbe EDITABLE (27/09) ────────────────
+			// ── P7 : `CurveField` : la courbe EDITABLE (27/09) ────────────────
 			// Doc 09 §P7 : « la vitesse le long d'une trajectoire, la part de physique
-			// dans le temps, l'intensite d'un vent — une courbe editable EN PLACE dans
+			// dans le temps, l'intensite d'un vent : une courbe editable EN PLACE dans
 			// une ligne de Details. `Chart` n'est pas editable. »
 			//
 			// ⚠️ LES POINTS APPARTIENNENT A L'HOTE, PAS AU DOCUMENT. Une courbe est une
@@ -187,7 +187,7 @@
 			//    UN AUTRE NOM. `Flow` est une `HBox` AVEC retour a la ligne (c'est sa
 			//    seule difference, et NKGui porte `BeginFlow`) ; `Grid` prend son nombre
 			//    de colonnes. Les ajouter aurait donne deux noms pour un meme agencement
-			//    — et le jour ou l'un gagne un reglage, les documents se partagent en
+			//    et le jour ou l'un gagne un reglage, les documents se partagent en
 			//    deux familles qui ne se relisent plus.
 			//
 			// Les quatre ci-dessous ne se composent PAS a la main dans le format : il
@@ -203,14 +203,14 @@
 		 * @fn NkGuiFormatCurveKey
 		 * @brief La cle d'interaction d'un point de courbe : `<base>#<i>`.
 		 *
-		 * ⚠️ ELLE EST ECRITE A LA MAIN, SANS `snprintf`. Ce noyau est zero-libc — il a
+		 * ⚠️ ELLE EST ECRITE A LA MAIN, SANS `snprintf`. Ce noyau est zero-libc : il a
 		 *    son propre formateur (`NkFormat`, snprintf maison depuis le 20/09) et
 		 *    ce fichier n'en depend pas. Deux chiffres suffisent : la table de points
 		 *    plafonne a 64.
 		 *
 		 * ⚠️ ET LA BASE EST LE `bind`, PAS L'INDICE SEUL. Deux courbes dans le meme
 		 *    document donneraient sinon les memes identifiants a leurs points, et
-		 *    tirer le troisieme point de l'une bougerait celui de l'autre — un defaut
+		 *    tirer le troisieme point de l'une bougerait celui de l'autre : un defaut
 		 *    qui ne se voit qu'a deux courbes, c'est-a-dire jamais pendant l'ecriture.
 		 * @param out Le tampon qui reçoit la clé, terminée par zéro.
 		 * @param size Capacité du tampon, en octets ; 0 : rien n'est écrit.

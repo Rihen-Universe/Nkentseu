@@ -40,8 +40,8 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkBodyPair {
-				NkBodyId a = NK_INVALID_BODY;
-				NkBodyId b = NK_INVALID_BODY;
+				NkBodyId a = NK_INVALID_BODY; ///< Corps de la paire.
+				NkBodyId b = NK_INVALID_BODY; ///< Corps de la paire.
 		};
 
 		// Événement de zone de détection : `trigger` (le corps trigger) chevauche `other`.
@@ -52,8 +52,8 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkTriggerEvent {
-				NkBodyId trigger = NK_INVALID_BODY;
-				NkBodyId other = NK_INVALID_BODY;
+				NkBodyId trigger = NK_INVALID_BODY; ///< Le déclencheur.
+				NkBodyId other = NK_INVALID_BODY; ///< Le corps qui le touche.
 		};
 
 		// (25/11/2026) Ce que le solveur a fait d'une paire SOLIDE au dernier sous-pas :
@@ -66,12 +66,12 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkContactReport {
-				NkBodyId a = NK_INVALID_BODY;
-				NkBodyId b = NK_INVALID_BODY;
-				NkVec3f point{};
-				NkVec3f normal{};
-				float32 impulse = 0.f;
-				int32 points = 0;
+				NkBodyId a = NK_INVALID_BODY; ///< Corps en contact.
+				NkBodyId b = NK_INVALID_BODY; ///< Corps en contact.
+				NkVec3f point{}; ///< Point de contact.
+				NkVec3f normal{}; ///< Normale du contact.
+				float32 impulse = 0.f; ///< Impulsion échangée.
+				int32 points = 0; ///< Nombre de points de contact.
 		};
 
 		// Un contact d'un corps donne, lu dans les paires du dernier pas (2026-09-29).
@@ -84,10 +84,10 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkBodyContact {
-				NkBodyId other = NK_INVALID_BODY;
+				NkBodyId other = NK_INVALID_BODY; ///< L'autre corps.
 				NkVec3f normal{};	 ///< unitaire, de l'AUTRE corps VERS le corps demande (sol -> (0, 1, 0))
 				float32 depth = 0.f; ///< penetration la plus forte de la paire
-				int32 points = 0;
+				int32 points = 0; ///< Nombre de points de contact.
 		};
 
 		// Nombre maximal de sommets d'un polygone 2D DYNAMIQUE (copie tenue par le
@@ -116,7 +116,7 @@ namespace nkentseu {
 				// Crée un corps (def + forme de collision) ; renvoie son id. [spec M0]
 				// ⚠️ `shape` est en repère MONDE (déjà placée à def.position) : la forme de
 				// repos LOCALE en est dérivée par l'inverse de la pose. Une forme centrée
-				// à l'origine pour un corps créé ailleurs naît DÉCALÉE — et entre en
+				// à l'origine pour un corps créé ailleurs naît DÉCALÉE : et entre en
 				// contact avec tout ce qui a fait la même erreur (mesuré le 2026-09-03).
 				/**
 				 * @brief Crée un corps rigide et son double de détection ; la masse et l'inertie viennent de la forme
@@ -188,7 +188,7 @@ namespace nkentseu {
 				 * @return L'identifiant de l'articulation, ou NK_INVALID_JOINT si un corps est inconnu.
 				 */
 				NkJointId CreateBallJoint(NkBodyId a, NkBodyId b, const NkVec3f &pivotWorld);
-				// Joint revolute (charnière 1 DOF) : pivot + axe de rotation (monde) — coude, genou, trappe.
+				// Joint revolute (charnière 1 DOF) : pivot + axe de rotation (monde), coude, genou, trappe.
 				/**
 				 * @brief Crée une charnière : pivot partagé et axe de rotation commun (coude, genou, trappe) ;
 				 *        l'orientation relative de création sert de zéro à l'angle.
@@ -420,7 +420,7 @@ namespace nkentseu {
 				// Contacts entre corps SOLIDES (ni l'un ni l'autre trigger), calcules
 				// par Step. `trigger` y designe simplement le premier corps de la
 				// paire. Ajoute le 2026-09-29 : les triggers avaient leurs
-				// evenements, pas les chocs — un jeu ne pouvait pas savoir qu'une
+				// evenements, pas les chocs : un jeu ne pouvait pas savoir qu'une
 				// balle avait touche un mur sans interroger chaque paire lui-meme.
 				/**
 				 * @brief Contacts entre solides commencés au dernier sous-pas ; trigger y désigne le premier corps de

@@ -136,6 +136,11 @@ namespace nkentseu {
 			return NkLightIntensity(l) * lightValue / (d2 > 0.25f ? d2 : 0.25f);
 		}
 
+		/// @brief Répartit le budget d'ombres entre les lampes les plus utiles.
+		/// @param lumieres Les lampes, modifiées.
+		/// @param eye Position de l'œil.
+		/// @param n Nombre.
+		/// @return Le nombre de lampes à ombre.
 		inline uint32 NkLightsShadowBudget(NkVector<NkLightDesc> &lumieres, const NkVec3f &eye, uint32 n) {
 			uint32 portees = 0;
 			for (usize i = 0; i < lumieres.Size(); ++i)

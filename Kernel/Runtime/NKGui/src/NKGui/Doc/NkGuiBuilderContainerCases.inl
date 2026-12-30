@@ -160,7 +160,7 @@
 								++report.paintedAppearances;
 							}
 							// P11 : SUR LE RECTANGLE DU CONTENEUR, et ici parce que ce
-							// `case` REND LA MAIN — le bloc generique d'apres le
+							// `case` REND LA MAIN : le bloc generique d'apres le
 							// `switch` ne le verrait jamais. C'est ce qu'une premiere
 							// version a mesure : 0 pixel de difference sur un `Panel`
 							// hachure, alors que c'est LE cas que la specification
@@ -313,7 +313,7 @@
 							// ── `size` EN FLUX : la boite se CONFINE ────────────────────
 							// Sans cela, une `VBox { size = (180, 50) }` prenait tout le
 							// reste de la region et son frere partait du curseur qu'elle
-							// avait laisse — c'est-a-dire ailleurs que sous elle des que le
+							// avait laisse : c'est-a-dire ailleurs que sous elle des que le
 							// contenu etait plus court que la taille demandee.
 							NkRect rVB;
 							if (MountInSize(ctx, w, pl, report, rVB, [&]() {

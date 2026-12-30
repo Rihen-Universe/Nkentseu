@@ -130,7 +130,7 @@ namespace nkentseu {
 					return mMatrix;
 				}
 
-				// ── Operations 2D affines (mutent *this, retournent *this) ──────
+				// ── Opérations affines 2D (modifient *this et rendent *this) ─────────
 
 				/**
 				 * @fn Combine

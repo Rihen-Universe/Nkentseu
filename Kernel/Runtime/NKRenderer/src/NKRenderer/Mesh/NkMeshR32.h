@@ -101,9 +101,9 @@ namespace nkentseu {
 		 *        TOTALES) a la position `s` le long de l'os (04 §4.2, `profil ... clefs`).
 		 */
 		struct NkR32Clef {
-				float32 s = 0.f;
-				float32 width = 0.2f;
-				float32 height = 0.2f;
+				float32 s = 0.f; ///< Position de la clef le long de l'os, de 0 à 1.
+				float32 width = 0.2f; ///< Largeur totale de la section.
+				float32 height = 0.2f; ///< Hauteur totale de la section.
 		};
 
 		/**
@@ -120,10 +120,10 @@ namespace nkentseu {
 				char name[NK_R32_NAME_MAX] = {0};
 				/** @brief Vide = racine posee a `racine` ; sinon l'os part de l'extremite du parent. */
 				char parent[NK_R32_NAME_MAX] = {0};
-				NkVec3f root = {0.f, 0.f, 0.f};
+				NkVec3f root = {0.f, 0.f, 0.f}; ///< Point de départ de l'os, s'il n'a pas de parent.
 				/** @brief Normalisee a la construction de la peau. */
 				NkVec3f direction = {0.f, 1.f, 0.f};
-				float32 length = 1.f;
+				float32 length = 1.f; ///< Longueur de l'os.
 				/** @brief Rayon a s = 0. */
 				float32 radius0 = 0.1f;
 				/** @brief Rayon a s = 1. */
@@ -134,7 +134,7 @@ namespace nkentseu {
 				 *          du §3.2bis : le rejeu le DETECTE et refuse le report.
 				 */
 				NkVec3f reference = {0.f, 0.f, 1.f};
-				uint32 versionReference = 1u;
+				uint32 versionReference = 1u; ///< Version de la référence d'orientation.
 				/**
 				 * @brief Le profil (G1). VIDE = cercle de rayon rayon0 -> rayon1 (le cas G0).
 				 *        Sinon la section est une superellipse de dimensions interpolees
@@ -162,17 +162,17 @@ namespace nkentseu {
 		 * au rejeu, seules les entrees POSTERIEURES la concernent.
 		 */
 		struct NkR32Lineage {
-				NkR32LineageType type = NkR32LineageType::NK_R32LineageType_Renamed;
-				char a[NK_R32_NAME_MAX] = {0};
-				char b[NK_R32_NAME_MAX] = {0};
-				char c[NK_R32_NAME_MAX] = {0};
-				float32 t = 0.5f;
-				NkVec3f refBefore = {0.f, 0.f, 1.f};
-				NkVec3f refAfter = {0.f, 0.f, 1.f};
+				NkR32LineageType type = NkR32LineageType::NK_R32LineageType_Renamed; ///< Nature de l'entrée.
+				char a[NK_R32_NAME_MAX] = {0}; ///< Premier os concerné.
+				char b[NK_R32_NAME_MAX] = {0}; ///< Second os concerné (renommage, coupe, fusion).
+				char c[NK_R32_NAME_MAX] = {0}; ///< Troisième os (seconde moitié d'une coupe, résultat d'une fusion).
+				float32 t = 0.5f; ///< Position de la coupe, ou part du premier os dans une fusion.
+				NkVec3f refBefore = {0.f, 0.f, 1.f}; ///< Référence d'orientation avant le changement.
+				NkVec3f refAfter = {0.f, 0.f, 1.f}; ///< Référence d'orientation après le changement.
 				/** @brief Axe de l'os au moment de la reorientation (l'angle se mesure autour). */
 				NkVec3f axis = {0.f, 1.f, 0.f};
-				uint32 versionBefore = 0u;
-				uint32 versionAfter = 0u;
+				uint32 versionBefore = 0u; ///< Version de la référence avant le changement.
+				uint32 versionAfter = 0u; ///< Version de la référence après le changement.
 		};
 
 		/**
@@ -184,8 +184,8 @@ namespace nkentseu {
 		 *          le rejeu doit DETECTER au lieu de reporter faux.
 		 */
 		struct NkR32Document {
-				NkVector<NkR32Bone> os;
-				NkVector<NkR32Lineage> lignee;
+				NkVector<NkR32Bone> os; ///< Les os du squelette.
+				NkVector<NkR32Lineage> lignee; ///< La lignée : ce que le squelette est devenu, dans l'ordre.
 				/** @brief Sommets par anneau (M). PAIR, au moins 4 (04 §5.4). */
 				uint32 anneaux = 12u;
 				/**
@@ -244,7 +244,7 @@ namespace nkentseu {
 
 		/** @brief Ou se trouve une face de base sur son os. */
 		enum class NkR32Place : uint8 {
-			NK_R32Place_Tube = 0,
+			NK_R32Place_Tube = 0, ///< La face est sur le tube, le long de l'os.
 			NK_R32Place_Start_End, ///< le n-gone qui ferme s = 0
 			NK_R32Place_Far_End	   ///< le n-gone qui ferme s = 1
 		};
@@ -256,12 +256,12 @@ namespace nkentseu {
 		 * reference -> (direction x reference).
 		 */
 		struct NkR32FaceAddress {
-				uint16 os = 0;
-				NkR32Place lieu = NkR32Place::NK_R32Place_Tube;
-				float32 s0 = 0.f;
-				float32 s1 = 0.f;
-				float32 a0 = 0.f;
-				float32 a1 = 0.f;
+				uint16 os = 0; ///< Rang de l'os dans le document.
+				NkR32Place lieu = NkR32Place::NK_R32Place_Tube; ///< Partie de la peau qui porte la face.
+				float32 s0 = 0.f; ///< Début de l'étendue le long de l'os.
+				float32 s1 = 0.f; ///< Fin de l'étendue le long de l'os.
+				float32 a0 = 0.f; ///< Début de l'étendue autour de l'os.
+				float32 a1 = 0.f; ///< Fin de l'étendue autour de l'os.
 		};
 
 		/**
@@ -270,10 +270,10 @@ namespace nkentseu {
 		 *        construction du banc de pose).
 		 */
 		struct NkR32VertexAddress {
-				uint16 os = 0;
-				NkR32Place lieu = NkR32Place::NK_R32Place_Tube;
-				float32 s = 0.f;
-				float32 a = 0.f;
+				uint16 os = 0; ///< Rang de l'os dans le document.
+				NkR32Place lieu = NkR32Place::NK_R32Place_Tube; ///< Partie de la peau qui porte le sommet.
+				float32 s = 0.f; ///< Position le long de l'os.
+				float32 a = 0.f; ///< Position autour de l'os.
 				/** @brief Indice de l'anneau LE LONG DE LA CHAINE (capuchon : au-dela des bouts). */
 				int32 ring = 0;
 				/** @brief Indice de la chaine. */
@@ -287,8 +287,8 @@ namespace nkentseu {
 		 * @invariant maillage.faces[f].origine == f + 1 a la sortie de NkR32BuildSkin.
 		 */
 		struct NkR32Skin {
-				NkEditMesh mesh;
-				NkVector<NkR32FaceAddress> adresses;
+				NkEditMesh mesh; ///< Le maillage de base.
+				NkVector<NkR32FaceAddress> adresses; ///< L'adresse de chaque face, dans l'ordre des faces.
 				/** @brief Copie des os au moment de la construction. */
 				NkVector<NkR32Bone> os;
 				/** @brief Adresse de chaque sommet (G1 ; vide en G0). */
@@ -297,13 +297,13 @@ namespace nkentseu {
 
 		/** @brief Le repere d'un os dans le document (rest pose). */
 		struct NkR32Frame {
-				NkVec3f root;
-				NkVec3f axis;
+				NkVec3f root; ///< Origine du repère : la racine de l'os.
+				NkVec3f axis; ///< Direction de l'os.
 				/** @brief a = 0 */
 				NkVec3f e1;
 				/** @brief a = 1/4 */
 				NkVec3f e2;
-				float32 length = 1.f;
+				float32 length = 1.f; ///< Longueur de l'os.
 		};
 
 		/** @brief Reperes de tous les os (dans l'ordre du document). Refus nomme si un repere n'est pas defini. */
@@ -356,7 +356,7 @@ namespace nkentseu {
 			NK_R32Verb_Move,		///< local = (normale, tangente de l'os, bitangente)
 			NK_R32Verb_Scale,		///< valeur = facteur, autour du centre de la cible
 			NK_R32Verb_Insert,		///< valeur = epaisseur, valeur2 = profondeur
-			NK_R32Verb_Delete
+			NK_R32Verb_Delete ///< Supprime les faces visées.
 		};
 
 		/**
@@ -367,15 +367,15 @@ namespace nkentseu {
 		 * `zone:` et `boucle:` sont reconnues et REFUSEES NOMMEMENT (pas en G0).
 		 */
 		struct NkR32Operation {
-				NkR32Auteur auteur = NkR32Auteur::NK_R32Auteur_Humain;
-				NkR32Verb verbe = NkR32Verb::NK_R32Verb_Extrude;
+				NkR32Auteur auteur = NkR32Auteur::NK_R32Auteur_Humain; ///< Qui a écrit l'opération.
+				NkR32Verb verbe = NkR32Verb::NK_R32Verb_Extrude; ///< Le verbe à appliquer.
 				/** @brief La designation, LISIBLE (04 §3.2 : une adresse s'ecrit et se lit). */
 				char target[NK_R32_TARGET_MAX] = {0};
 				/** @brief Nom du resultat, reutilisable par `groupe:` ("" = aucun). */
 				char group[NK_R32_NAME_MAX] = {0};
-				float32 value = 0.f;
-				float32 value2 = 0.f;
-				NkVec3f local = {0.f, 0.f, 0.f};
+				float32 value = 0.f; ///< Première valeur du verbe.
+				float32 value2 = 0.f; ///< Seconde valeur du verbe.
+				NkVec3f local = {0.f, 0.f, 0.f}; ///< Déplacement local : normale, tangente de l'os, bitangente.
 				/** @brief GELE : longueur de la lignee a la creation. */
 				uint32 epoque = 0u;
 				/** @brief GELE : version de la reference de l'os vise (0 = aucun os vise). */
@@ -386,7 +386,7 @@ namespace nkentseu {
 
 		/** @brief La pile C3 : rejouee dans l'ordre apres chaque regeneration. */
 		struct NkR32Stack {
-				NkVector<NkR32Operation> ops;
+				NkVector<NkR32Operation> ops; ///< Les opérations, dans l'ordre d'application.
 
 				/**
 				 * @brief Ajoute une operation en GELANT son epoque et la reference de l'os vise.
@@ -405,9 +405,9 @@ namespace nkentseu {
 
 		/** @brief Reponse humaine a un renommage propose (cas 1). */
 		struct NkR32Confirmation {
-				char old[NK_R32_NAME_MAX] = {0};
-				char fresh[NK_R32_NAME_MAX] = {0};
-				bool isAccepted = false;
+				char old[NK_R32_NAME_MAX] = {0}; ///< Ancien nom de l'os.
+				char fresh[NK_R32_NAME_MAX] = {0}; ///< Nouveau nom proposé.
+				bool isAccepted = false; ///< Vrai si le renommage est accepté.
 		};
 
 		/** @brief Ce qu'il est advenu d'une operation au rejeu. */
@@ -420,27 +420,27 @@ namespace nkentseu {
 
 		/** @brief Pourquoi une operation n'a pas ete appliquee. */
 		enum class NkR32Cause : uint8 {
-			NK_R32Cause_None = 0,
-			NK_R32Cause_OS_Disparu,
-			NK_R32Cause_Renommage_A_Confirmer,
-			NK_R32Cause_Renommage_Refuse,
-			NK_R32Cause_Reference_Changed_Outside_Version,
-			NK_R32Cause_Target_Empty,
-			NK_R32Cause_Unknown_Designation,
-			NK_R32Cause_Designation_Pas_En_G0,
-			NK_R32Cause_Unknown_Group,
-			NK_R32Cause_Operation_Echouee,
+			NK_R32Cause_None = 0, ///< Aucune cause : l'opération s'applique.
+			NK_R32Cause_OS_Disparu, ///< L'os visé a disparu.
+			NK_R32Cause_Renommage_A_Confirmer, ///< Un renommage attend une confirmation.
+			NK_R32Cause_Renommage_Refuse, ///< Le renommage a été refusé.
+			NK_R32Cause_Reference_Changed_Outside_Version, ///< La référence d'orientation a changé hors des versions.
+			NK_R32Cause_Target_Empty, ///< La désignation ne trouve aucune face.
+			NK_R32Cause_Unknown_Designation, ///< La désignation ne se lit pas.
+			NK_R32Cause_Designation_Pas_En_G0, ///< La désignation n'existe pas encore à ce stade (G0).
+			NK_R32Cause_Unknown_Group, ///< Le groupe nommé n'existe pas.
+			NK_R32Cause_Operation_Echouee, ///< L'opération géométrique a échoué.
 			NK_R32Cause_Rejeu_Interrompu ///< seulement sous NK_R32_MUTE=3
 		};
 
 		/** @brief Le compte rendu d'une operation : ce qui se MONTRE a l'artiste. */
 		struct NkR32Result {
-				NkR32Status status = NkR32Status::NK_R32Status_Orphan;
-				NkR32Cause cause = NkR32Cause::NK_R32Cause_None;
+				NkR32Status status = NkR32Status::NK_R32Status_Orphan; ///< Ce qu'il est advenu de l'opération.
+				NkR32Cause cause = NkR32Cause::NK_R32Cause_None; ///< Pourquoi elle n'a pas été appliquée.
 				/** @brief Combinaison de NK_R32_ALERTE_* : prevenir n'empeche pas d'appliquer. */
 				uint8 alertes = 0u;
-				uint32 facesVisees = 0u;
-				char message[NK_R32_MESSAGE_MAX] = {0};
+				uint32 facesVisees = 0u; ///< Nombre de faces visées.
+				char message[NK_R32_MESSAGE_MAX] = {0}; ///< Message montré à l'artiste.
 		};
 
 		/**
@@ -458,14 +458,14 @@ namespace nkentseu {
 				uint32 parent = 0u;
 				/** @brief Indice de la face de base ancetre. */
 				uint32 faceBase = 0u;
-				int32 op = -1;
-				NkR32Role role = NkR32Role::NK_R32Role_Base;
+				int32 op = -1; ///< Rang de l'opération qui a créé la face, -1 pour une face de base.
+				NkR32Role role = NkR32Role::NK_R32Role_Base; ///< Rôle de la face dérivée.
 		};
 
 		/** @brief Un resultat nomme, que `groupe:` retrouve par ses origines (jamais par indices). */
 		struct NkR32Group {
-				char name[NK_R32_NAME_MAX] = {0};
-				NkVector<uint32> origines;
+				char name[NK_R32_NAME_MAX] = {0}; ///< Nom du groupe.
+				NkVector<uint32> origines; ///< Identifiants d'origine des faces du groupe.
 		};
 
 		/** @brief L'etat apres un rejeu. */
@@ -476,7 +476,7 @@ namespace nkentseu {
 				NkEditMesh mesh;
 				/** @brief origines[id - 1]. */
 				NkVector<NkR32Origin> origines;
-				NkVector<NkR32Group> groups;
+				NkVector<NkR32Group> groups; ///< Les résultats nommés.
 				/** @brief Un par operation, dans l'ordre de la pile. */
 				NkVector<NkR32Result> resultats;
 				/**
@@ -522,7 +522,13 @@ namespace nkentseu {
 		 */
 		uint64 NkR32Fingerprint(const NkEditMesh &m);
 
+		/// @brief Le nom lisible d'un statut de rejeu.
+		/// @param s Le statut.
+		/// @return Le nom, texte statique.
 		const char *NkR32StatusName(NkR32Status s);
+		/// @brief Le nom lisible d'une cause de rejet.
+		/// @param c La cause.
+		/// @return Le nom, texte statique.
 		const char *NkR32CauseName(NkR32Cause c);
 
 	} // namespace renderer

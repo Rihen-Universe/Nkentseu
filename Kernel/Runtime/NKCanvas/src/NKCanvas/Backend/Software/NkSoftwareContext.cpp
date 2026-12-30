@@ -562,7 +562,7 @@ namespace nkentseu {
 		const uint32 rows = math::NkMin(fb.height, maxRows);
 		const uint32 cols = math::NkMin(fb.width, stride / 4u);
 
-		// Wayland SHM ARGB8888 on little-endian is stored as BGRA bytes.
+		// En petit-boutiste, l'ARGB8888 de la mémoire partagée Wayland est rangé en octets BGRA.
 		for (uint32 y = 0; y < rows; ++y) {
 			const uint8 *src = fb.RowPtr(y);
 			uint8 *dst = shmPixels + static_cast<uint64>(y) * static_cast<uint64>(stride);

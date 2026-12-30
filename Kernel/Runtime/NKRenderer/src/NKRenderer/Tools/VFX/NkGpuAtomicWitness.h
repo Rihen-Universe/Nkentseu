@@ -30,6 +30,7 @@ namespace nkentseu {
 				bool ran = false;	  ///< le noyau a compilé et tourné
 				uint32 add = 0;		  ///< compteur atomicAdd (attendu : invocations)
 				uint32 max = 0;		  ///< compteur atomicMax (attendu : invocations - 1)
+				/// @brief Raison pour laquelle la mesure n'a pas tourné, vide sinon.
 				const char *why = ""; // pourquoi ça n'a pas tourné
 		};
 

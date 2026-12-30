@@ -40,22 +40,24 @@ namespace nkentseu {
 		// =========================================================================
 		// Configuration
 		// =========================================================================
+		/// @brief La configuration du rendu différé.
 		struct NkDeferredConfig {
-				uint32 maxLights = 1024;
-				uint32 tileSize = 16;
-				bool tiledLighting = true;
-				bool clusteredLighting = false;
-				uint32 clusterSlicesZ = 24;
-				bool ibl = true;
-				bool ssao = true;
-				bool ssr = false;
-				bool outputVelocity = true;
-				float32 emissiveScale = 1.f;
+				uint32 maxLights = 1024; ///< Nombre maximal de lampes.
+				uint32 tileSize = 16; ///< Côté d'une tuile, en pixels.
+				bool tiledLighting = true; ///< Vrai pour l'éclairage par tuiles.
+				bool clusteredLighting = false; ///< Vrai pour l'éclairage par amas.
+				uint32 clusterSlicesZ = 24; ///< Nombre de tranches de profondeur des amas.
+				bool ibl = true; ///< Vrai pour l'éclairage par image.
+				bool ssao = true; ///< Vrai pour l'occlusion en espace écran.
+				bool ssr = false; ///< Vrai pour les reflets en espace écran.
+				bool outputVelocity = true; ///< Vrai pour écrire les vecteurs de mouvement.
+				float32 emissiveScale = 1.f; ///< Échelle de l'émission.
 		};
 
 		// =========================================================================
 		// G-buffer : handles renderer vers les render targets
 		// =========================================================================
+		/// @brief Les textures du tampon de géométrie.
 		struct NkGBuffer {
 				NkTexHandle albedoMetallic;	 ///< RT0 RGBA8
 				NkTexHandle normalRoughness; ///< RT1 RGBA16F
@@ -64,6 +66,8 @@ namespace nkentseu {
 				NkTexHandle depth;			 ///< DS  D32S8
 				NkTexHandle lightAccum;		 ///< Out RGBA16F (résultat HDR)
 
+				/// @brief Dit si le tampon est créé.
+				/// @return Vrai si oui.
 				bool IsValid() const noexcept {
 					return albedoMetallic.IsValid() && normalRoughness.IsValid() && emissiveAO.IsValid() &&
 						   depth.IsValid() && lightAccum.IsValid();
@@ -73,54 +77,99 @@ namespace nkentseu {
 		// =========================================================================
 		// NkDeferredPass
 		// =========================================================================
+		/// @brief La passe de rendu différé.
 		class NkDeferredPass {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkDeferredPass() = default;
+				/// @brief Libère la passe.
 				~NkDeferredPass();
 
+				/// @brief Initialise la passe.
+				/// @param device Périphérique.
+				/// @param graph Graphe de rendu.
+				/// @param texLib Bibliothèque de textures.
+				/// @param width Largeur.
+				/// @param height Hauteur.
+				/// @param cfg Configuration.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *device, NkRenderGraph *graph, NkTextureLibrary *texLib, uint32 width,
 						  uint32 height, const NkDeferredConfig &cfg = {});
+				/// @brief Libère les ressources.
 				void Shutdown();
 
 				/// @brief Inscrit les passes Geometry + Lighting dans le NkRenderGraph
 				void RegisterToRenderGraph();
 
 				// ── Par frame ─────────────────────────────────────────────────────────
+				/// @brief Fixe la caméra.
+				/// @param cam Caméra.
+				/// @param viewProj Matrice vue-projection.
 				void SetCamera(const NkCamera3DData &cam, const NkMat4f &viewProj);
 
+				/// @brief Commence le remplissage du tampon de géométrie.
+				/// @param cmd Liste de commandes.
 				void BeginGeometry(NkICommandBuffer *cmd);
+				/// @brief Termine ce remplissage.
+				/// @param cmd Liste de commandes.
 				void EndGeometry(NkICommandBuffer *cmd);
 
+				/// @brief Soumet une lampe.
+				/// @param light La lampe.
 				void SubmitLight(const NkLightDesc &light);
+				/// @brief Soumet des lampes.
+				/// @param lights Les lampes.
+				/// @param count Leur nombre.
 				void SubmitLights(const NkLightDesc *lights, uint32 count);
+				/// @brief Oublie les lampes soumises.
 				void ClearLights();
 
+				/// @brief Commence l'éclairage.
+				/// @param cmd Liste de commandes.
 				void BeginLighting(NkICommandBuffer *cmd);
+				/// @brief Termine l'éclairage.
+				/// @param cmd Liste de commandes.
 				void EndLighting(NkICommandBuffer *cmd);
 
+				/// @brief Adapte les textures à une taille.
+				/// @param newWidth Largeur.
+				/// @param newHeight Hauteur.
+				/// @return Faux en cas d'échec.
 				bool Resize(uint32 newWidth, uint32 newHeight);
 
 				// ── Accès ─────────────────────────────────────────────────────────────
+				/// @brief Le tampon de géométrie.
+				/// @return La valeur.
 				const NkGBuffer &GetGBuffer() const {
 					return mGBuffer;
 				}
 
+				/// @brief La texture d'éclairement accumulé.
+				/// @return La valeur.
 				NkTexHandle GetLightAccum() const {
 					return mGBuffer.lightAccum;
 				}
 
+				/// @brief La configuration.
+				/// @return La valeur.
 				const NkDeferredConfig &GetConfig() const {
 					return mCfg;
 				}
 
+				/// @brief La largeur.
+				/// @return La valeur.
 				uint32 GetWidth() const {
 					return mWidth;
 				}
 
+				/// @brief La hauteur.
+				/// @return La valeur.
 				uint32 GetHeight() const {
 					return mHeight;
 				}
 
+				/// @brief Le nombre de lampes soumises.
+				/// @return La valeur.
 				uint32 GetSubmittedLights() const {
 					return (uint32)mLights.Size();
 				}

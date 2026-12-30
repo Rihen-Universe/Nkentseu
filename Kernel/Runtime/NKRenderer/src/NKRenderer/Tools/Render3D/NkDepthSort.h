@@ -48,6 +48,9 @@ namespace nkentseu {
 			return (v.u & 0x80000000u) ? ~v.u : (v.u | 0x80000000u);
 		}
 
+		/// @brief Dit si un nombre n'est pas un nombre.
+		/// @param f Valeur.
+		/// @return Vrai si oui.
 		inline bool NkIsNaN(float32 f) {
 			union {
 					float32 f;

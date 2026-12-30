@@ -46,8 +46,10 @@ namespace nkentseu {
 		 */
 		class NkLineShape : public NkShape {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkLineShape() noexcept = default;
 
+				/// @brief Construit un segment de `a` à `b` d'épaisseur `thickness`.
 				NkLineShape(NkVec2f a, NkVec2f b, float32 thickness = 1.f) noexcept
 					: mA(a), mB(b), mThickness(thickness) {
 					Recompute();
@@ -122,10 +124,12 @@ namespace nkentseu {
 					return mThickness;
 				}
 
+				/// @brief Rend le nombre de points du contour.
 				uint32 GetPointCount() const override {
 					return 4;
 				}
 
+				/// @brief Rend le point d'indice donné, en coordonnées locales.
 				NkVec2f GetPoint(uint32 index) const override {
 					if (index >= 4)
 						return {0.f, 0.f};

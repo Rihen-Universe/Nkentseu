@@ -58,10 +58,14 @@ namespace nkentseu {
 		 */
 		class NkTransformable {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkTransformable() noexcept = default;
+				/// @brief Détruit l'objet et libère ses ressources.
 				virtual ~NkTransformable() noexcept = default;
 
+				/// @brief Copie par défaut.
 				NkTransformable(const NkTransformable &) = default;
+				/// @brief Déplacement par défaut.
 				NkTransformable(NkTransformable &&) noexcept = default;
 				/**
 				 * @fn operator=

@@ -42,10 +42,11 @@ namespace nkentseu {
 		// Objet manipulable. base = transform de rendu SANS décalage utilisateur ;
 		// localHalf = demi-extent du mesh en espace modèle (marqueur OBB) ; pickRadius
 		// = rayon de la sphère englobante (ray-pick).
+		/// @brief Un objet manipulable : sa base, sa boîte et son rayon de visée.
 		struct NkGizmoTarget {
-				NkMat4f base;
-				NkVec3f localHalf;
-				float32 pickRadius;
+				NkMat4f base; ///< Matrice de base de l'objet avant la manipulation.
+				NkVec3f localHalf; ///< Demi-dimensions de la boîte dans le repère de l'objet.
+				float32 pickRadius; ///< Rayon de la sphère englobante, pour la sélection au rayon.
 		};
 
 		/// @brief État d'entrée fourni chaque frame (indépendant du système d'événements).
@@ -59,8 +60,10 @@ namespace nkentseu {
 				int32 lockAxis = -1;				  ///< VERROU d'axe pendant le drag : 0=X 1=Y 2=Z (-1=aucun)
 		};
 
+		/// @brief Manipulateur 3D : déplacement, rotation et échelle d'une sélection, avec pivot, orientation et accrochage.
 		class NkGizmo3D {
 			public:
+				/// @brief Modes du manipulateur.
 				enum { MODE_TRANSLATE = 0, MODE_ROTATE = 1, MODE_SCALE = 2, MODE_COMBINE = 3 };
 
 				// ── REPERES DE TRANSFORMATION (les 7 de Blender) ─────────────────
@@ -73,13 +76,13 @@ namespace nkentseu {
 				// parente. Sans repere fourni, ils retombent sur LOCAL -- et
 				// c'est dit, plutot que de faire semblant.
 				enum {
-					ORIENT_GLOBAL = 0,
-					ORIENT_LOCAL = 1,
-					ORIENT_NORMAL = 2,
-					ORIENT_GIMBAL = 3,
-					ORIENT_VIEW = 4,
-					ORIENT_CURSOR = 5,
-					ORIENT_PARENT = 6
+					ORIENT_GLOBAL = 0, ///< Axes du monde.
+					ORIENT_LOCAL = 1, ///< Axes de l'objet.
+					ORIENT_NORMAL = 2, ///< Axes de la normale de la sélection.
+					ORIENT_GIMBAL = 3, ///< Axes des rotations successives (cardan).
+					ORIENT_VIEW = 4, ///< Axes de la vue.
+					ORIENT_CURSOR = 5, ///< Axes du curseur 3D.
+					ORIENT_PARENT = 6 ///< Axes du parent.
 				};
 
 				/// @brief ── POINTS DE PIVOT (Blender : « Transform Pivot Point », touche `.`) ──
@@ -95,14 +98,21 @@ namespace nkentseu {
 				///                sélectionné = ActiveIndex()).
 				enum { PIVOT_MEDIAN = 0, PIVOT_BBOX = 1, PIVOT_CURSOR = 2, PIVOT_INDIVIDUAL = 3, PIVOT_ACTIVE = 4 };
 
-				static const int32 kMax = 256;
+				static const int32 kMax = 256; ///< Nombre maximal d'objets manipulés.
 
+				/// @brief Construit un manipulateur au repos.
 				NkGizmo3D() {
 					for (int32 i = 0; i < kMax; i++)
 						mRot[i] = NkMat4f::Identity();
 				}
 
 				// ── Config ────────────────────────────────────────────────────────
+				/// @brief Décrit la caméra, pour viser les poignées à l'écran.
+				/// @param camPos Position de la caméra.
+				/// @param camTarget Point visé.
+				/// @param fovYDeg Champ vertical, en degrés.
+				/// @param vpW Largeur de la vue, en pixels.
+				/// @param vpH Hauteur de la vue.
 				void SetCamera(NkVec3f camPos, NkVec3f camTarget, float32 fovYDeg, float32 vpW, float32 vpH) {
 					mCamPos = camPos;
 					mFwd = Norm(NkVec3f{camTarget.x - camPos.x, camTarget.y - camPos.y, camTarget.z - camPos.z});
@@ -114,6 +124,7 @@ namespace nkentseu {
 					mVpH = vpH;
 				}
 
+				/// @brief Passe au mode suivant.
 				void CycleMode() {
 					mMode = (mMode + 1) % 4;
 				}
@@ -125,33 +136,46 @@ namespace nkentseu {
 					mDrawOBB = e;
 				}
 
+				/// @brief Dit si la boîte des objets doit être dessinée.
+				/// @return Vrai si oui.
 				bool DrawObjectBounds() const {
 					return mDrawOBB;
 				}
 
+				/// @brief Passe à l'orientation suivante.
 				void CycleOrientation() {
 					mOrient = (mOrient + 1) % 3;
 				}
 
 				// ── Point de pivot (façon Blender, touche `.`) ────────────────────
+				/// @brief Passe au point de pivot suivant.
 				void CyclePivot() {
 					mPivotMode = (mPivotMode + 1) % 5;
 				}
 
+				/// @brief Choisit le point de pivot.
+				/// @param p Le pivot, ramené dans les valeurs connues.
 				void SetPivotMode(int32 p) {
 					mPivotMode = ((p % 5) + 5) % 5;
 				}
 
+				/// @brief Le point de pivot courant.
+				/// @return Le numéro du pivot.
 				int32 PivotMode() const {
 					return mPivotMode;
 				}
 
+				/// @brief Le nom affiché d'un pivot.
+				/// @param p Le numéro.
+				/// @return Le nom.
 				static const char *PivotName(int32 p) {
 					static const char *kN[5] = {"MEDIAN", "BOITE ENGLOBANTE", "CURSEUR 3D", "ORIGINES INDIVIDUELLES",
 												"ELEMENT ACTIF"};
 					return kN[((p % 5) + 5) % 5];
 				}
 
+				/// @brief Le nom du pivot courant.
+				/// @return Le nom.
 				const char *PivotName() const {
 					return PivotName(mPivotMode);
 				}
@@ -162,10 +186,13 @@ namespace nkentseu {
 					mCursor = p;
 				}
 
+				/// @brief La position du curseur 3D.
+				/// @return La position.
 				NkVec3f Get3DCursor() const {
 					return mCursor;
 				}
 
+				/// @brief Ramène le curseur 3D à l'origine.
 				void Reset3DCursor() {
 					mCursor = {0.f, 0.f, 0.f};
 				}
@@ -175,6 +202,8 @@ namespace nkentseu {
 					mMode = m & 3;
 				}
 
+				/// @brief Choisit l'orientation des axes.
+				/// @param o L'orientation.
 				void SetOrientation(int32 o) {
 					mOrient = ((o % 7) + 7) % 7;
 				}
@@ -191,6 +220,8 @@ namespace nkentseu {
 					mAllowShear = on;
 				}
 
+				/// @brief Dit si une échelle en repère global peut cisailler l'objet.
+				/// @return Vrai si le cisaillement est permis.
 				bool AllowShear() const noexcept {
 					return mAllowShear;
 				}
@@ -218,6 +249,8 @@ namespace nkentseu {
 					mExtOk[s] = true;
 				}
 
+				/// @brief Oublie un repère fourni par l'extérieur.
+				/// @param which Lequel des repères.
 				void ClearExtFrame(int32 which) {
 					const int32 s = which - ORIENT_GIMBAL;
 					if (s >= 0 && s <= 2)
@@ -250,10 +283,13 @@ namespace nkentseu {
 					mHasNFrame = true;
 				}
 
+				/// @brief Oublie le repère de la normale.
 				void ClearNormalFrame() {
 					mHasNFrame = false;
 				}
 
+				/// @brief Dit si un repère de normale est fourni.
+				/// @return Vrai s'il l'est.
 				bool HasNormalFrame() const {
 					return mHasNFrame;
 				}
@@ -275,6 +311,8 @@ namespace nkentseu {
 						mMode = MODE_COMBINE;
 				}
 
+				/// @brief Choisit l'orientation par son nom.
+				/// @param name Le nom.
 				void SetOrientationByName(const char *name) {
 					char c = Lower0(name);
 					if (!c)
@@ -287,10 +325,14 @@ namespace nkentseu {
 						mOrient = ORIENT_NORMAL;
 				}
 
+				/// @brief Le mode courant.
+				/// @return Le mode.
 				int32 Mode() const {
 					return mMode;
 				}
 
+				/// @brief L'orientation courante.
+				/// @return L'orientation.
 				int32 Orientation() const {
 					return mOrient;
 				}
@@ -303,29 +345,41 @@ namespace nkentseu {
 					SetSnapScale(scale);
 				}
 
+				/// @brief Fixe le pas d'accrochage en déplacement.
+				/// @param v Le pas.
 				void SetSnapTranslate(float32 v) {
 					if (v > 0.f)
 						mSnapT = v;
 				}
 
+				/// @brief Fixe le pas d'accrochage en rotation.
+				/// @param v Le pas, en degrés.
 				void SetSnapRotateDeg(float32 v) {
 					if (v > 0.f)
 						mSnapRdeg = v;
 				}
 
+				/// @brief Fixe le pas d'accrochage en échelle.
+				/// @param v Le pas.
 				void SetSnapScale(float32 v) {
 					if (v > 0.f)
 						mSnapS = v;
 				}
 
+				/// @brief Le pas d'accrochage en déplacement.
+				/// @return Le pas.
 				float32 SnapTranslate() const {
 					return mSnapT;
 				}
 
+				/// @brief Le pas d'accrochage en rotation.
+				/// @return Le pas, en degrés.
 				float32 SnapRotateDeg() const {
 					return mSnapRdeg;
 				}
 
+				/// @brief Le pas d'accrochage en échelle.
+				/// @return Le pas.
 				float32 SnapScale() const {
 					return mSnapS;
 				}
@@ -344,6 +398,8 @@ namespace nkentseu {
 					mSnapOn = on;
 				}
 
+				/// @brief Dit si l'accrochage est actif.
+				/// @return Vrai s'il l'est.
 				bool IsSnapEnabled() const {
 					return mSnapOn;
 				}
@@ -368,23 +424,34 @@ namespace nkentseu {
 					mSnapAbsolute = on;
 				}
 
+				/// @brief Dit si l'accrochage vise des positions absolues.
+				/// @return Vrai s'il est absolu.
 				bool IsSnapAbsolute() const {
 					return mSnapAbsolute;
 				}
 
 				// ── Sélection ─────────────────────────────────────────────────────
+				/// @brief Dit si quelque chose est sélectionné.
+				/// @return Vrai s'il y a une sélection.
 				bool HasSelection() const {
 					return mHaveSel;
 				}
 
+				/// @brief L'objet actif.
+				/// @return Son rang.
 				int32 ActiveIndex() const {
 					return mSelId;
 				}
 
+				/// @brief Dit si un objet est sélectionné.
+				/// @param i Rang.
+				/// @return Vrai s'il l'est.
 				bool IsSelected(int32 i) const {
 					return (i >= 0 && i < kMax) ? mSel[i] : false;
 				}
 
+				/// @brief Dit si une manipulation à la souris est en cours.
+				/// @return Vrai pendant le glissement.
 				bool IsDragging() const {
 					return mDragging;
 				}
@@ -410,12 +477,14 @@ namespace nkentseu {
 						}
 				}
 
+				/// @brief Désélectionne tout.
 				void ClearSelection() {
 					for (int32 i = 0; i < kMax; i++)
 						mSel[i] = false;
 					mSelId = -1;
 				}
 
+				/// @brief Sélectionne tout.
 				void SelectAll() {
 					for (int32 i = 0; i < mCount; i++)
 						mSel[i] = true;
@@ -468,6 +537,7 @@ namespace nkentseu {
 					}
 				}
 
+				/// @brief Remet à zéro les transformations des objets sélectionnés.
 				void ResetSelected() {
 					for (int32 i = 0; i < kMax; i++)
 						if (mSel[i]) {
@@ -485,12 +555,14 @@ namespace nkentseu {
 							mTr[i] = {0.f, 0.f, 0.f};
 				}
 
+				/// @brief Remet à zéro la rotation des objets sélectionnés.
 				void ClearSelectedRotation() {
 					for (int32 i = 0; i < kMax; i++)
 						if (mSel[i])
 							mRot[i] = NkMat4f::Identity();
 				}
 
+				/// @brief Remet à un l'échelle des objets sélectionnés.
 				void ClearSelectedScale() {
 					for (int32 i = 0; i < kMax; i++)
 						if (mSel[i])
@@ -505,24 +577,39 @@ namespace nkentseu {
 					return (i >= 0 && i < kMax) ? mTr[i] : NkVec3f{0.f, 0.f, 0.f};
 				}
 
+				/// @brief Impose la translation d'un objet.
+				/// @param i Rang.
+				/// @param v La translation.
 				void SetTranslateOf(int32 i, NkVec3f v) {
 					if (i >= 0 && i < kMax)
 						mTr[i] = v;
 				}
 
+				/// @brief La rotation d'un objet.
+				/// @param i Rang.
+				/// @return La matrice, identité hors limites.
 				NkMat4f RotationOf(int32 i) const {
 					return (i >= 0 && i < kMax) ? mRot[i] : NkMat4f::Identity();
 				}
 
+				/// @brief Impose la rotation d'un objet.
+				/// @param i Rang.
+				/// @param m La matrice.
 				void SetRotationOf(int32 i, const NkMat4f &m) {
 					if (i >= 0 && i < kMax)
 						mRot[i] = m;
 				}
 
+				/// @brief L'échelle d'un objet.
+				/// @param i Rang.
+				/// @return Les facteurs.
 				NkVec3f ScaleOf(int32 i) const {
 					return (i >= 0 && i < kMax) ? mScale[i] : NkVec3f{0.f, 0.f, 0.f};
 				}
 
+				/// @brief Impose l'échelle d'un objet.
+				/// @param i Rang.
+				/// @param v Les facteurs.
 				void SetScaleOf(int32 i, NkVec3f v) {
 					if (i >= 0 && i < kMax)
 						mScale[i] = v;
@@ -586,6 +673,11 @@ namespace nkentseu {
 				//                 melange de matrices ne garantirait pas.
 				// w = 1 redonne exactement ApplyAbout, w = 0 l'identite : le voisin
 				// juste hors de portee ne bouge pas d'un cheveu.
+				/// @brief La transformation d'un objet appliquée autour d'un point avec un poids.
+				/// @param i Rang.
+				/// @param about Point autour duquel appliquer.
+				/// @param w Poids : 1 la transformation entière, 0 l'identité.
+				/// @return La matrice.
 				NkMat4f ApplyAboutWeighted(int32 i, NkVec3f about, float32 w) const {
 					if (i < 0 || i >= kMax)
 						return NkMat4f::Identity();
@@ -616,6 +708,9 @@ namespace nkentseu {
 					return M;
 				}
 
+				/// @brief La transposée d'une base de trois axes, en matrice.
+				/// @param B Les trois axes.
+				/// @return La matrice.
 				static NkMat4f BasisMatT(const NkVec3f *B) {
 					NkMat4f M = NkMat4f::Identity();
 					for (int32 a = 0; a < 3; ++a) {
@@ -627,6 +722,10 @@ namespace nkentseu {
 				}
 
 				// ── Boucle par frame : pick + drag ────────────────────────────────
+				/// @brief Fait avancer le manipulateur d'une image : visée, glissement et transformation de la sélection.
+				/// @param targets Les objets manipulables.
+				/// @param count Leur nombre.
+				/// @param in Les entrées de l'image.
 				void Update(const NkGizmoTarget *targets, int32 count, const NkGizmoInput &in) {
 					if (count > kMax)
 						count = kMax;
@@ -1320,6 +1419,9 @@ namespace nkentseu {
 				typedef int32 (*NkGizmoRayTest)(void *user, int32 index, const NkMat4f &world, NkVec3f rayOrigin,
 												NkVec3f rayDir, float32 &tInOut);
 
+				/// @brief Branche le test fin de sélection au rayon.
+				/// @param fn La fonction, nul pour revenir aux boîtes.
+				/// @param user Donnée passée à la fonction.
 				void SetRayPickTest(NkGizmoRayTest fn, void *user) noexcept {
 					mRayFn = fn;
 					mRayUser = user;
@@ -1346,15 +1448,21 @@ namespace nkentseu {
 				//               l'appelant peut passer nullptr.
 				// Elle rend 1 et remplit `out` avec la cible la plus proche,
 				// 0 sinon (cible non geree comprise : le geste reste libre).
+				/// @brief Fonction qui cherche la cible d'accrochage la plus proche.
 				typedef int32 (*NkGizmoSnapQuery)(void *user, int32 target, const NkVec3f &nearPos,
 												  const NkVec3f &origPos, const NkVec3f &rayO, const NkVec3f &rayD,
 												  float32 maxDist, NkVec3f &out, NkVec3f *outN);
 
+				/// @brief Branche la recherche des cibles d'accrochage.
+				/// @param fn La fonction.
+				/// @param user Donnée passée à la fonction.
 				void SetSnapQuery(NkGizmoSnapQuery fn, void *user) noexcept {
 					mSnapFn = fn;
 					mSnapUser = user;
 				}
 
+				/// @brief Choisit le genre de cible d'accrochage.
+				/// @param t Le genre.
 				void SetSnapTarget(int32 t) noexcept {
 					mSnapTarget = t < 0 ? 0 : (t > 8 ? 8 : t);
 					// La GRILLE est la cible 1 : l'ancien drapeau absolu la suit,
@@ -1370,10 +1478,14 @@ namespace nkentseu {
 					mSnapAlignRot = on;
 				}
 
+				/// @brief Dit si l'accrochage aligne aussi la rotation.
+				/// @return Vrai s'il l'aligne.
 				bool SnapAlignRot() const noexcept {
 					return mSnapAlignRot;
 				}
 
+				/// @brief Le genre de cible d'accrochage courant.
+				/// @return Le genre.
 				int32 SnapTarget() const noexcept {
 					return mSnapTarget;
 				}
@@ -1398,11 +1510,18 @@ namespace nkentseu {
 						out[a] = mSclAx[i][a];
 				}
 
+				/// @brief La matrice composée d'un objet, base et manipulation.
+				/// @param i Rang.
+				/// @return La matrice.
 				const NkMat4f &ComposedOf(int32 i) const {
 					static const NkMat4f kI = NkMat4f::Identity();
 					return (i >= 0 && i < kMax) ? mComposed[i] : kI;
 				}
 
+				/// @brief La distance à l'écran entre la souris et la poignée la plus proche.
+				/// @param mouseX Abscisse de la souris.
+				/// @param mouseY Ordonnée.
+				/// @return La distance en pixels, très grande sans sélection.
 				float32 HandlePickDistPx(float32 mouseX, float32 mouseY) const {
 					if (!mHaveSel)
 						return 1e30f;

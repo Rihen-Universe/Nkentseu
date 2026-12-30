@@ -42,11 +42,11 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		enum class NkJointType : uint8 {
-			NK_JointType_Distance = 0, // garde 2 ancres à une distance cible (corde, entretoise)
-			NK_JointType_Ball,		   // point-à-point : les 2 ancres coïncident (épaule, hanche)
-			NK_JointType_Revolute,	   // [M7+] pivot 1 DOF (coude, genou, roue) + limites
-			NK_JointType_Prismatic,	   // [M7+] glissière 1 DOF (piston, ascenseur) + limites
-			NK_JointType_Weld		   // [M7+] soudure rigide (position + orientation)
+			NK_JointType_Distance = 0, ///< garde 2 ancres à une distance cible (corde, entretoise)
+			NK_JointType_Ball,		   ///< point-à-point : les 2 ancres coïncident (épaule, hanche)
+			NK_JointType_Revolute,	   ///< [M7+] pivot 1 DOF (coude, genou, roue) + limites
+			NK_JointType_Prismatic,	   ///< [M7+] glissière 1 DOF (piston, ascenseur) + limites
+			NK_JointType_Weld		   ///< [M7+] soudure rigide (position + orientation)
 		};
 
 		// Articulation entre les corps `a` et `b` (tous deux réels ; pour un point fixe,
@@ -60,28 +60,29 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkJoint {
-				NkJointType type = NkJointType::NK_JointType_Ball;
-				NkBodyId a = NK_INVALID_BODY, b = NK_INVALID_BODY;
-				NkVec3f localAnchorA{};		 // ancre dans le repère local de A
-				NkVec3f localAnchorB{};		 // ancre dans le repère local de B
-				NkVec3f localAxisA{0, 0, 1}; // NK_JointType_Revolute : axe de charnière (repère local A)
-				NkVec3f localAxisB{0, 0, 1}; // NK_JointType_Revolute : axe de charnière (repère local B)
-				float32 restLength = 0.f;	 // NK_JointType_Distance : longueur cible
-				NkQuatf refRotation{}; // NK_JointType_Weld/NK_JointType_Revolute : orientation relative de référence
+				NkJointType type = NkJointType::NK_JointType_Ball; ///< Type de liaison.
+				NkBodyId a = NK_INVALID_BODY, b = NK_INVALID_BODY; ///< Les deux corps liés.
+				NkVec3f localAnchorA{};		 ///< ancre dans le repère local de A
+				NkVec3f localAnchorB{};		 ///< ancre dans le repère local de B
+				NkVec3f localAxisA{0, 0, 1}; ///< NK_JointType_Revolute : axe de charnière (repère local A)
+				NkVec3f localAxisB{0, 0, 1}; ///< NK_JointType_Revolute : axe de charnière (repère local B)
+				float32 restLength = 0.f;	 ///< NK_JointType_Distance : longueur cible
+				NkQuatf refRotation{}; ///< NK_JointType_Weld/NK_JointType_Revolute : orientation relative de référence
 									   // (qA⁻¹·qB)
-				NkVec3f impulse{};	   // warm-start linéaire (ball/point-à-point : 3 axes ; distance : .x)
-				NkVec3f angImpulse{};  // warm-start angulaire (weld : 3 axes monde)
-				// ── M8 : moteur (drive PD vers un angle) + limites — autour de l'axe de charnière ──
+				NkVec3f impulse{};	   ///< warm-start linéaire (ball/point-à-point : 3 axes ; distance : .x)
+				NkVec3f angImpulse{};  ///< warm-start angulaire (weld : 3 axes monde)
+				/// @brief ── M8 : moteur (drive PD vers un angle) + limites, autour de l'axe de charnière ──
 				bool motorEnabled = false;
-				float32 targetAngle = 0.f; // angle cible (rad)
-				float32 motorKp = 10.f;	   // gain proportionnel : vitesse désirée = kp·(cible−θ)
-				float32 maxMotorTorque = 1e30f;
-				float32 motorImpulse = 0.f; // accumulateur moteur (clamp ±maxTorque·dt)
-				bool limitEnabled = false;
-				float32 lowerAngle = 0.f, upperAngle = 0.f; // bornes d'angle (rad)
-				bool enabled = true;
-				// Identifiant rendu par Create*Joint, posé par le monde (25/12/2026) : il ne change pas quand une
-				// articulation créée avant est retirée (avant, l'identifiant valait l'indice + 1 et se décalait).
+				float32 targetAngle = 0.f; ///< angle cible (rad)
+				float32 motorKp = 10.f;	   ///< gain proportionnel : vitesse désirée = kp·(cible−θ)
+				float32 maxMotorTorque = 1e30f; ///< Couple moteur maximal.
+				float32 motorImpulse = 0.f; ///< accumulateur moteur (clamp ±maxTorque·dt)
+				bool limitEnabled = false; ///< Active les bornes d'angle.
+				float32 lowerAngle = 0.f, upperAngle = 0.f; ///< bornes d'angle (rad)
+				bool enabled = true; ///< Vrai si la liaison agit.
+				/// @brief Identifiant rendu par Create*Joint, posé par le monde (25/12/2026) : il ne change pas quand
+				///        une
+				/// articulation créée avant est retirée (avant, l'identifiant valait l'indice + 1 et se décalait).
 				NkJointId id = NK_INVALID_JOINT;
 		};
 

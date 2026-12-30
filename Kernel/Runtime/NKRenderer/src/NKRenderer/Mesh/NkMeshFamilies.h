@@ -49,12 +49,12 @@ namespace nkentseu {
 		/// optionnel : zero = « prends ton defaut », et chaque constructeur borne ce
 		/// qu'il recoit. Un objet sort TOUJOURS, meme d'un formulaire vide.
 		struct NkFamilyParams {
-				char family[24] = {0};
-				char style[24] = {0};
-				float32 width = 0.f, height = 0.f, depth = 0.f;
+				char family[24] = {0}; ///< Famille.
+				char style[24] = {0}; ///< Style.
+				float32 width = 0.f, height = 0.f, depth = 0.f; ///< Largeur, hauteur et profondeur.
 				int32 number = 0;	///< battants, etages, marches, pieds... selon la famille
 				int32 fenetres = 0; ///< maison : fenetres par facade et par etage
-				bool detaille = true;
+				bool detaille = true; ///< Vrai pour la version détaillée.
 		};
 
 		/// @brief UNE PIECE : un maillage triangule, nomme, avec sa matiere. Les coordonnees
@@ -76,21 +76,22 @@ namespace nkentseu {
 			NK_JointFamily_Slider,	  ///< coulisse le long de `axe` (butees en METRES)
 		};
 
+		/// @brief Une partie d'un objet d'une famille.
 		struct NkFamilyPart {
-				char name[24] = {0};
-				char matiere[24] = {0};
-				NkVector<NkVertex3D> verts;
-				NkVector<uint32> indices;
+				char name[24] = {0}; ///< Nom de la partie.
+				char matiere[24] = {0}; ///< Nom de la matière.
+				NkVector<NkVertex3D> verts; ///< Les sommets.
+				NkVector<uint32> indices; ///< Les indices.
 				uint32 faces = 0; ///< faces AVANT triangulation (n-gons) : la mesure « simple contre detaille »
 				// ── ARTICULATION ───────────────────────────────────────────────
 				int32 parent = -1; ///< indice d'une piece DEJA emise, ou -1
-				NkJointFamily binding = NkJointFamily::NK_JointFamily_Fixed;
+				NkJointFamily binding = NkJointFamily::NK_JointFamily_Fixed; ///< Liaison de la partie avec le reste.
 				/// @brief Le pivot est en coordonnees OBJET, comme les sommets : c'est le
 				/// point que la rotation ne doit pas bouger (l'arete des gonds, l'axe
 				/// d'une roue). Il vaut (0,0,0) tant qu'aucune famille ne le place --
 				/// et (0,0,0) est alors le centre de l'objet, pas « pas de pivot ».
 				float32 pivot[3] = {0.f, 0.f, 0.f};
-				float32 axis[3] = {0.f, 1.f, 0.f};
+				float32 axis[3] = {0.f, 1.f, 0.f}; ///< Axe de la liaison.
 				float32 butee[2] = {0.f, 0.f}; ///< min, max ; egales = pas de butee ecrite
 		};
 
@@ -114,6 +115,11 @@ namespace nkentseu {
 		///    et le meme texte sert a l'invite ET au controle.
 		/// Ecrit dans `out` les lignes du formulaire de `famille`. Rend faux si la
 		/// famille est inconnue.
+		/// @brief La forme d'une famille.
+		/// @param family Nom.
+		/// @param out Reçoit la description.
+		/// @param cap Taille du tampon.
+		/// @return Faux si la famille est inconnue.
 		bool NkFamilyForm(const char *family, char *out, uint32 cap);
 
 		// ── LES DIMENSIONS PLAUSIBLES D'UNE FAMILLE (25/09) ───────────────────
@@ -131,6 +137,13 @@ namespace nkentseu {
 		///    confondre laisserait passer une porte de 8 m parce qu'elle se construit.
 		/// Rend faux si la famille n'a pas de dimensions ecrites. `axe` : 0 largeur,
 		/// 1 hauteur, 2 profondeur.
+		/// @brief La plage plausible d'une dimension d'une famille.
+		/// @param family Famille.
+		/// @param axis Axe.
+		/// @param lo Reçoit la borne basse.
+		/// @param hi Reçoit la borne haute.
+		/// @param fallback Valeur de repli.
+		/// @return Faux si elle est inconnue.
 		bool NkFamilyPlausibleDimension(const char *family, int32 axis, float32 *lo, float32 *hi, float32 *fallback);
 
 		/// @brief `valeur` est-elle autorisee pour `champ` de `famille` ? Rend vrai aussi

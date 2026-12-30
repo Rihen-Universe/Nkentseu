@@ -28,11 +28,11 @@ namespace nkentseu {
 		 * @note `Aucune` : le focus reste où il est.
 		 */
 		enum class NkGuiNavDirection : uint8 {
-			NK_GuiNavDirection_None = 0,
-			NK_GuiNavDirection_Up,
-			NK_GuiNavDirection_Down,
-			NK_GuiNavDirection_Left,
-			NK_GuiNavDirection_Right
+			NK_GuiNavDirection_None = 0, ///< Aucune direction.
+			NK_GuiNavDirection_Up, ///< Vers le haut.
+			NK_GuiNavDirection_Down, ///< Vers le bas.
+			NK_GuiNavDirection_Left, ///< Vers la gauche.
+			NK_GuiNavDirection_Right ///< Vers la droite.
 		};
 
 		/**

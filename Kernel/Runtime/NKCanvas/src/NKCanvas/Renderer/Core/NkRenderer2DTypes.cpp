@@ -68,40 +68,40 @@ namespace nkentseu {
 
 		// =============================================================================
 		// NkView2D::ToProjectionMatrix
-		// Orthographic projection for 2D:
-		//   left   = center.x - size.x/2
-		//   right  = center.x + size.x/2
-		//   top    = center.y - size.y/2   (Y-down: top < bottom in world space)
-		//   bottom = center.y + size.y/2
+		// Projection orthographique 2D :
+		//   gauche = center.x - size.x/2
+		//   droite = center.x + size.x/2
+		//   haut   = center.y - size.y/2   (Y vers le bas : haut < bas dans le monde)
+		//   bas    = center.y + size.y/2
 		//
-		// Maps to NDC [-1,+1] x [-1,+1] x [0,1] (DX convention)
-		// OpenGL backends should negate the Y scale or flip in shader.
-		// We use DX-style here and handle OpenGL flip in the GL backend's shader
-		// by simply passing the same matrix (GLSL's gl_Position.y = -pos.y is
-		// handled by the vertex shader which can set y = -y, or we just produce
-		// a Y-down NDC and accept it : OpenGL will still render correctly since
-		// we flip the V coordinate in UV space).
+		// Envoie vers le repère normalisé [-1,+1] x [-1,+1] x [0,1] (convention DirectX).
+		// Les dorsaux OpenGL doivent inverser l'échelle Y ou retourner dans le nuanceur.
+		// On garde ici la convention DirectX et le retournement OpenGL se fait dans le nuanceur du dorsal
+		// en passant la même matrice (le nuanceur de sommets peut poser
+		// y = -y, ou l'on produit un repère à Y vers le bas
+		// et on l'accepte : OpenGL affiche quand même juste puisqu'on
+		// retourne la coordonnée V des textures).
 		//
-		// Column-major output (compatible with glUniformMatrix4fv with transpose=GL_FALSE,
-		// and with HLSL cbuffer when uploaded as-is since HLSL is row-major : we
-		// compensate by transposing at upload in the DX backends).
+		// Sortie rangée par colonnes (compatible avec glUniformMatrix4fv et transpose=GL_FALSE,
+		// et avec un cbuffer HLSL envoyé tel quel ; HLSL lisant par lignes,
+		// les dorsaux DirectX transposent à l'envoi).
 		// =============================================================================
 		void NkView2D::ToProjectionMatrix(float32 m[16]) const {
-			// Apply rotation to the view
+			// Applique la rotation à la vue.
 			const float32 cos_r = cosf(rotation);
 			const float32 sin_r = sinf(rotation);
 
 			const float32 half_w = size.x * 0.5f;
 			const float32 half_h = size.y * 0.5f;
 
-			// Without rotation: straightforward ortho
-			// With rotation: apply 2D rotation to the orthographic axes
+			// Sans rotation : projection orthographique directe.
+			// Avec rotation : rotation 2D appliquée aux axes de la projection.
 			const float32 a = 2.f / size.x;
 			const float32 b = -2.f / size.y; // Y-down (positive Y goes down in screen space)
 			const float32 c = -center.x * a;
 			const float32 d = -center.y * b;
 
-			// Rotation applied to the ortho basis:
+			// Rotation appliquée à la base orthographique :
 			m[0] = a * cos_r;
 			m[1] = a * sin_r;
 			m[2] = 0.f;

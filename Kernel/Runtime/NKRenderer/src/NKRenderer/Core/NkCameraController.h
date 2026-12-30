@@ -215,14 +215,20 @@ namespace nkentseu {
 					return mTarget;
 				}
 
+				/// @brief La distance au point visé.
+				/// @return La distance.
 				float32 GetDistance() const {
 					return mDistance;
 				}
 
+				/// @brief L'angle de lacet.
+				/// @return L'angle.
 				float32 GetYaw() const {
 					return mYaw;
 				}
 
+				/// @brief L'angle de tangage.
+				/// @return L'angle.
 				float32 GetPitch() const {
 					return mPitch;
 				}
@@ -232,30 +238,44 @@ namespace nkentseu {
 					mRotateSpeed = v;
 				}
 
+				/// @brief Fixe la vitesse de translation.
+				/// @param v Vitesse.
 				void SetPanSpeed(float32 v) {
 					mPanSpeed = v;
 				}
 
+				/// @brief Fixe le pas de zoom.
+				/// @param v Pas.
 				void SetZoomStep(float32 v) {
 					mZoomStep = v;
 				}
 
+				/// @brief Active ou coupe la rotation automatique.
+				/// @param on Vrai pour l'activer.
 				void SetAutoOrbit(bool on) {
 					mAutoOrbit = on;
 				}
 
+				/// @brief Fixe la vitesse de la rotation automatique.
+				/// @param v Vitesse.
 				void SetAutoOrbitSpeed(float32 v) {
 					mAutoOrbitSpeed = v;
 				}
 
+				/// @brief Fixe la distance minimale.
+				/// @param v Distance.
 				void SetMinDistance(float32 v) {
 					mMinDistance = v;
 				}
 
+				/// @brief Fixe la distance maximale.
+				/// @param v Distance.
 				void SetMaxDistance(float32 v) {
 					mMaxDistance = v;
 				}
 
+				/// @brief Dit si la rotation automatique est active.
+				/// @return Vrai si oui.
 				bool IsAutoOrbit() const {
 					return mAutoOrbit;
 				}
@@ -353,6 +373,10 @@ namespace nkentseu {
 		 */
 		class NkFlyCameraController3D {
 			public:
+				/// @brief Place la caméra.
+				/// @param position Position.
+				/// @param yaw Lacet.
+				/// @param pitch Tangage.
 				void SetPose(NkVec3f position, float32 yaw, float32 pitch) {
 					mPos = position;
 					mYaw = yaw;
@@ -382,35 +406,51 @@ namespace nkentseu {
 					mPos = mPos + fMove * forward + r * right + NkVec3f{0.f, up, 0.f};
 				}
 
+				/// @brief Déplace la caméra dans les axes du monde.
+				/// @param delta Déplacement.
 				void MoveWorld(NkVec3f delta) {
 					mPos = mPos + delta;
 				}
 
+				/// @brief Écrit la pose dans une caméra.
+				/// @param cam La caméra.
 				void Apply(NkCamera3D &cam) const {
 					cam.SetPosition(mPos);
 					cam.SetTarget(mPos + ForwardDir());
 				}
 
+				/// @brief La position.
+				/// @return La position.
 				NkVec3f GetPosition() const {
 					return mPos;
 				}
 
+				/// @brief La direction du regard.
+				/// @return Le vecteur avant.
 				NkVec3f GetForward() const {
 					return ForwardDir();
 				}
 
+				/// @brief L'angle de lacet.
+				/// @return L'angle.
 				float32 GetYaw() const {
 					return mYaw;
 				}
 
+				/// @brief L'angle de tangage.
+				/// @return L'angle.
 				float32 GetPitch() const {
 					return mPitch;
 				}
 
+				/// @brief Fixe la vitesse du regard.
+				/// @param v Vitesse.
 				void SetLookSpeed(float32 v) {
 					mLookSpeed = v;
 				}
 
+				/// @brief Choisit si la caméra peut monter et descendre en volant.
+				/// @param on Vrai pour le permettre.
 				void SetFlyVertical(bool on) {
 					mFlyVertical = on;
 				}

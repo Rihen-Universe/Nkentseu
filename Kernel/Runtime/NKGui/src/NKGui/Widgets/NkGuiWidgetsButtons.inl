@@ -48,7 +48,7 @@
 			// ⚠️ LE RELEVE SE POSE AVANT LE HOOK DE STYLE, ET C'EST LA SEULE
 			//    PLACE JUSTE. `StyleDraw` sort par un `return` : note en dessous,
 			//    tout bouton re-skinne par l'application deviendrait invisible au
-			//    releve — c'est-a-dire exactement les boutons d'un editeur qui
+			//    releve : c'est-a-dire exactement les boutons d'un editeur qui
 			//    soigne son apparence, donc ceux qu'on cherche le plus souvent.
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Button, id, label, r,
 						static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_STATE_DISABLED : 0) |
@@ -86,7 +86,7 @@
 			const NkRect r = ctx.NextItemRect(w, lh);
 			TextAt(ctx, {r.x, r.y}, s, ctx.IsDisabled() ? ctx.theme.textDisabled : ctx.theme.text);
 			// Un libelle n'a pas d'identite : il n'appelle jamais GetId. On en
-			// derive une pour le releve seulement — elle sert a comparer deux
+			// derive une pour le releve seulement : elle sert a comparer deux
 			// releves, jamais a piloter une interaction.
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Text, ctx.GetId(s), s, r,
 						static_cast<uint16>(ctx.IsDisabled() ? NK_GUI_STATE_DISABLED : 0));

@@ -35,7 +35,7 @@ namespace nkentseu {
 
 		/// @brief Indices (handles). NK_EM_INVALID = absent.
 		using NkEmId = uint32;
-		static const NkEmId NK_EM_INVALID = 0xFFFFFFFFu;
+		static const NkEmId NK_EM_INVALID = 0xFFFFFFFFu; ///< Identifiant qui ne désigne rien (sommet, arête ou face).
 
 		/// @brief ── Paramètres des commandes d'édition (niveau namespace : réutilisables par les
 		///    modificateurs / l'IA, et défauts utilisables comme arguments par défaut). ──
@@ -59,12 +59,14 @@ namespace nkentseu {
 				/// distincte du meme menu.
 				enum Direction { NK_Direction_Region = 0, NK_Direction_Along_Normals = 1, NK_Direction_To_Cursor = 2 };
 
-				bool individual = false;
+				bool individual = false; ///< Vrai pour traiter chaque face séparément au lieu de la région.
+				/// @brief Distance d'extrusion, négative pour l'automatique, nulle pour extruder sur place.
 				float32 offset = 0.f;
-				int32 direction = NK_Direction_Region;
+				int32 direction = NK_Direction_Region; ///< Manière de choisir la direction de l'extrusion.
 				NkVec3f target = {0.f, 0.f, 0.f}; ///< ToCursor : point de convergence
 		};
 
+		/// @brief Paramètres de la fusion de sommets.
 		struct NkMergeParams {
 				// Modes de M (Merge) facon Blender. AJOUTES EN FIN (l'op est serialisee).
 				//   AtCursor   fusionne au CURSEUR 3D (point fourni en espace maillage) ;
@@ -79,22 +81,24 @@ namespace nkentseu {
 				// SetVertSelection (script, chargement) : on retombe sur le plus petit
 				// et le plus grand INDICE. Mieux vaut un ordre arbitraire mais defini
 				// qu'un refus d'operer.
+				/// @brief Point vers lequel les sommets fusionnent.
 				enum Mode {
-					NK_Mode_Center = 0,
-					NK_Mode_First = 1,
-					NK_Mode_Last = 2,
-					NK_Mode_At_Cursor = 3,
-					NK_Mode_Collapse = 4,
-					NK_Mode_By_Distance = 5
+					NK_Mode_Center = 0, ///< Au centre de la sélection.
+					NK_Mode_First = 1, ///< Sur le premier sommet sélectionné.
+					NK_Mode_Last = 2, ///< Sur le dernier sommet sélectionné.
+					NK_Mode_At_Cursor = 3, ///< Au curseur 3D.
+					NK_Mode_Collapse = 4, ///< Chaque îlot de la sélection vers son centre.
+					NK_Mode_By_Distance = 5 ///< Seuls les sommets plus proches que la distance donnée.
 				};
 
-				int32 mode = NK_Mode_Center;
+				int32 mode = NK_Mode_Center; ///< Mode de fusion choisi.
 				NkVec3f point = {0.f, 0.f, 0.f}; ///< cible AtCursor (espace du maillage)
 				float32 distance = 0.f;			 ///< ByDistance ; <= 0 => 0,1 % de la diagonale bbox
 		};
 
+		/// @brief Paramètres de la subdivision.
 		struct NkSubdivideParams {
-				int32 cuts = 1;
+				int32 cuts = 1; ///< Nombre de coupes.
 		}; // faces sélectionnées, ou TOUT si rien n'est sélectionné
 
 		// LOOP CUT : nombre de boucles insérées dans l'anneau de quads (façon Blender,
@@ -107,8 +111,9 @@ namespace nkentseu {
 		//   vers le haut, ou l'inverse) : sans quoi une arête sur deux glisserait à
 		//   contresens, l'ordre canonique lo->hi n'ayant aucune raison d'être aligné sur la
 		//   direction de l'anneau.
+		/// @brief Paramètres de la découpe en boucle.
 		struct NkLoopCutParams {
-				int32 cuts = 1;
+				int32 cuts = 1; ///< Nombre de coupes.
 				float32 slide = 0.f; ///< -1 .. +1
 		};
 
@@ -121,9 +126,9 @@ namespace nkentseu {
 		/// vertexOnly : bevel de SOMMET (le coin devient une petite face) au lieu du bevel
 		///   d'ARÊTE (chaque arête sélectionnée devient une bande de faces).
 		struct NkBevelParams {
-				float32 offset = 0.f;
-				int32 segments = 1;
-				bool vertexOnly = false;
+				float32 offset = 0.f; ///< Largeur du chanfrein.
+				int32 segments = 1; ///< Nombre de segments du chanfrein.
+				bool vertexOnly = false; ///< Vrai pour ne chanfreiner que les sommets.
 		};
 
 		// ── INSET FACES (I) façon Blender ──────────────────────────────────────────
@@ -134,9 +139,9 @@ namespace nkentseu {
 		///   RÉGION (la sélection est traitée comme un bloc : seules les arêtes de BORD de
 		///   la région engendrent la bande, les arêtes intérieures restent partagées).
 		struct NkInsetParams {
-				float32 thickness = 0.f;
-				float32 depth = 0.f;
-				bool individual = true;
+				float32 thickness = 0.f; ///< Épaisseur de l'incrustation.
+				float32 depth = 0.f; ///< Profondeur de l'incrustation.
+				bool individual = true; ///< Vrai pour incruster chaque face séparément.
 		};
 
 		// ── EDGE SPLIT / RIP (V) façon Blender ─────────────────────────────────────
@@ -153,10 +158,10 @@ namespace nkentseu {
 		/// controle positif : zero = le chemin n'est pas parcouru, et alors aucune
 		/// mesure prise dessus ne veut rien dire.
 		struct NkEmBfpPhases {
-				float64 msLinkTwins = 0.0;
-				float64 msRebuildEdges = 0.0;
-				float64 msRecomputeNormals = 0.0;
-				uint64 calls = 0;
+				float64 msLinkTwins = 0.0; ///< Temps passé à apparier les demi-arêtes, en millisecondes.
+				float64 msRebuildEdges = 0.0; ///< Temps passé à reconstruire les arêtes, en millisecondes.
+				float64 msRecomputeNormals = 0.0; ///< Temps passé à recalculer les normales, en millisecondes.
+				uint64 calls = 0; ///< Nombre d'appels, témoin que le chemin est parcouru.
 		};
 
 		// ── SONDE DE PHASES DU CHEMIN EN PLACE ──────────────────────────────────
@@ -166,23 +171,30 @@ namespace nkentseu {
 		/// passes tournent. L'autre chemin est ferme par le `Clear()` de
 		/// `BuildFromPolygons`.
 		struct NkEmIpPhases {
-				float64 msCompactDead = 0.0;
-				float64 msVertHedge = 0.0;
-				float64 msLinkTwins = 0.0;
-				float64 msRecomputeNormals = 0.0;
-				uint64 calls = 0;
+				float64 msCompactDead = 0.0; ///< Temps passé à retirer les éléments morts, en millisecondes.
+				float64 msVertHedge = 0.0; ///< Temps passé à relier sommets et demi-arêtes, en millisecondes.
+				float64 msLinkTwins = 0.0; ///< Temps passé à apparier les demi-arêtes, en millisecondes.
+				float64 msRecomputeNormals = 0.0; ///< Temps passé à recalculer les normales, en millisecondes.
+				uint64 calls = 0; ///< Nombre d'appels, témoin que le chemin est parcouru.
 				uint64 twinsLocaux = 0;	   ///< combien de fois le chemin LOCAL a ete pris
 				uint64 compactNothing = 0; ///< CompactDead sorti sans rien compacter
 				uint64 compactDone = 0;	   ///< CompactDead a reellement recopie
 		};
 
+		/// @brief Les mesures du chemin en place.
+		/// @return La structure de mesures, modifiable.
 		NkEmIpPhases &NkEmIpPhasesGet();
 
+		/// @brief Les mesures de la reconstruction depuis des polygones.
+		/// @return La structure de mesures, modifiable.
 		NkEmBfpPhases &NkEmBfpPhasesGet();
+		/// @brief Dit si la mesure des phases de reconstruction est active.
+		/// @return Vrai si elle l'est.
 		bool NkEmBfpActivePhases();
 
+		/// @brief Paramètres de la séparation d'arêtes.
 		struct NkEdgeSplitParams {
-				float32 gap = 0.f;
+				float32 gap = 0.f; ///< Écart laissé entre les arêtes séparées.
 		};
 
 		// ── SPIN / RÉVOLUTION (J) façon Blender ────────────────────────────────────
@@ -195,11 +207,11 @@ namespace nkentseu {
 		/// duplicate : true = copies ISOLÉES à chaque pas (Blender « Use Duplicates »),
 		///   false (défaut) = copies RELIÉES par une bande de faces.
 		struct NkSpinParams {
-				NkVec3f center = {0.f, 0.f, 0.f};
-				NkVec3f axis = {0.f, 1.f, 0.f};
+				NkVec3f center = {0.f, 0.f, 0.f}; ///< Centre de la révolution.
+				NkVec3f axis = {0.f, 1.f, 0.f}; ///< Axe de la révolution.
 				float32 angle = 6.2831853f; ///< radians (360° par défaut)
-				int32 steps = 12;
-				bool duplicate = false;
+				int32 steps = 12; ///< Nombre de pas.
+				bool duplicate = false; ///< Vrai pour des copies isolées, faux pour des copies reliées par des faces.
 		};
 
 		// ── PROPORTIONAL EDITING (touche O dans Blender) ──────────────────────────
@@ -217,17 +229,18 @@ namespace nkentseu {
 				/// une bosse organique, Sphere pour un dome net, Root pour un effet qui
 				/// s'attenue vite, Constant pour deplacer un bloc en bord franc.
 				enum Falloff {
-					NK_Falloff_Smooth = 0,
-					NK_Falloff_Sphere = 1,
-					NK_Falloff_Root = 2,
-					NK_Falloff_Sharp = 3,
-					NK_Falloff_Linear = 4,
-					NK_Falloff_Constant = 5
+					NK_Falloff_Smooth = 0, ///< Décroissance en courbe lisse.
+					NK_Falloff_Sphere = 1, ///< Décroissance en quart de sphère.
+					NK_Falloff_Root = 2, ///< Décroissance en racine.
+					NK_Falloff_Sharp = 3, ///< Décroissance resserrée près du sommet tiré.
+					NK_Falloff_Linear = 4, ///< Décroissance linéaire.
+					NK_Falloff_Constant = 5 ///< Influence constante dans tout le rayon.
 				};
 
-				bool enabled = false;
+				bool enabled = false; ///< Vrai si l'édition proportionnelle est active.
+				/// @brief Rayon d'influence, nul ou moins pour 25 % de la diagonale.
 				float32 radius = 0.f; // <= 0 => 25 % de la diagonale de la bbox
-				int32 falloff = NK_Falloff_Smooth;
+				int32 falloff = NK_Falloff_Smooth; ///< Loi de décroissance.
 				bool connectedOnly = false; ///< reserve (distance topologique) : non implemente
 		};
 
@@ -243,10 +256,12 @@ namespace nkentseu {
 		/// Un sommet SUR le plan de symetrie est son propre miroir : son deplacement
 		/// est projete DANS le plan, sinon il quitterait l'axe et casserait la symetrie.
 		struct NkSymmetryParams {
-				bool x = false, y = false, z = false;
+				bool x = false, y = false, z = false; ///< Axes de symétrie actifs.
 				float32 tolerance = 1e-4f;		  ///< appariement des positions miroir
 				NkVec3f center = {0.f, 0.f, 0.f}; ///< plan(s) de symetrie passant par ce point
 
+				/// @brief Dit si au moins un axe de symétrie est actif.
+				/// @return Vrai si l'un des trois l'est.
 				bool Any() const {
 					return x || y || z;
 				}
@@ -263,9 +278,9 @@ namespace nkentseu {
 		/// individual = true : chaque FACE entierement selectionnee est spherisee autour
 		/// de SON propre barycentre (equivalent « origines individuelles »).
 		struct NkToSphereParams {
-				NkVec3f center = {0.f, 0.f, 0.f};
-				float32 factor = 1.f;
-				bool individual = false;
+				NkVec3f center = {0.f, 0.f, 0.f}; ///< Centre de la sphère.
+				float32 factor = 1.f; ///< Part de la forme sphérique, 0 sans effet et 1 sphère parfaite.
+				bool individual = false; ///< Vrai pour arrondir chaque face autour de son propre centre.
 		};
 
 		// ── SHRINK / FATTEN (Alt+S dans Blender) ──────────────────────────────────
@@ -275,7 +290,7 @@ namespace nkentseu {
 		/// duplique par face partirait dans 3 directions differentes et le maillage se
 		/// dechirerait. offset > 0 = gonfler · offset < 0 = retrecir.
 		struct NkShrinkFattenParams {
-				float32 offset = 0.f;
+				float32 offset = 0.f; ///< Distance de déplacement le long des normales, positive pour gonfler.
 		};
 
 		// ── DISSOLVE (Ctrl+X) façon Blender ────────────────────────────────────────
@@ -290,7 +305,7 @@ namespace nkentseu {
 		/// mode : 0 = Verts, 1 = Edges, 2 = Faces (l'appelant le choisit selon le mode de
 		/// sélection actif V/E/F, comme le Ctrl+X contextuel de Blender).
 		struct NkDissolveParams {
-				int32 mode = 1;
+				int32 mode = 1; ///< Élément à dissoudre : 0 sommets, 1 arêtes, 2 faces.
 		};
 
 		// ── ECHANTILLONNER UN CHAMP PORTE PAR DES POINTS ────────────────────────
@@ -314,15 +329,25 @@ namespace nkentseu {
 		//
 		// `out` recoit `m` valeurs. Un point de destination qui ne trouve AUCUNE
 		// source (cas impossible sur un maillage, garde par prudence) recoit 0.
+		/// @brief Échantillonne un champ de poids porté par des points.
+		/// @param src Points source.
+		/// @param weights Poids des points source.
+		/// @param n Nombre de points source.
+		/// @param dst Points de destination.
+		/// @param out Reçoit les m poids.
+		/// @param m Nombre de points de destination.
+		/// @param tol Tolérance relative d'égalité de distance.
 		void NkMaskSampleField(const NkVec3f *src, const float32 *weights, uint32 n, const NkVec3f *dst, float32 *out,
 							   uint32 m, float32 tol = 0.02f) noexcept;
 
+		/// @brief Maillage éditable à demi-arêtes : sommets, arêtes, faces et les opérations d'édition.
 		class NkEditMesh {
 			public:
+				/// @brief Un sommet.
 				struct Vert {
-						NkVec3f pos = {0.f, 0.f, 0.f};
-						NkVec3f normal = {0.f, 1.f, 0.f};
-						NkVec2f uv = {0.f, 0.f};
+						NkVec3f pos = {0.f, 0.f, 0.f}; ///< Position.
+						NkVec3f normal = {0.f, 1.f, 0.f}; ///< Normale.
+						NkVec2f uv = {0.f, 0.f}; ///< Coordonnées de texture.
 						// ── ATTRIBUTS CONSERVÉS POUR L'ALLER-RETOUR ───────────────────
 						/// @brief Ces trois champs ne servent PAS à l'édition topologique. Ils
 						/// existent pour qu'entrer en mode édition puis en ressortir soit
@@ -334,10 +359,10 @@ namespace nkentseu {
 						/// Règle générale : ce que la structure ne sait pas représenter,
 						/// elle le perd SILENCIEUSEMENT.
 						NkVec3f tangent = {1.f, 0.f, 0.f};
-						NkVec2f uv2 = {0.f, 0.f};
-						uint32 color = 0xFFFFFFFFu;
+						NkVec2f uv2 = {0.f, 0.f}; ///< Second jeu de coordonnées de texture.
+						uint32 color = 0xFFFFFFFFu; ///< Couleur, sur 32 bits.
 						NkEmId hedge = NK_EM_INVALID; ///< une demi-arête SORTANTE
-						uint8 sel = 0;
+						uint8 sel = 0; ///< Vrai si le sommet est sélectionné.
 						// ── ORDRE DE SÉLECTION (rang de clic) ─────────────────────
 						/// @brief 0 = non sélectionné. Sinon : rang CROISSANT de sélection,
 						/// donné par un compteur monotone. C'est ce qui permet à Merge
@@ -390,16 +415,17 @@ namespace nkentseu {
 				// BuildVertexMerge), pas des indices bruts. Sans cela, une primitive dont
 				// les faces dupliquent leurs sommets (cube = 24) produirait des aretes en
 				// double, chacune vue comme distincte.
+				/// @brief Une arête, avec son cycle radial et ses deux cycles disque.
 				struct Edge {
-						NkEmId v0 = NK_EM_INVALID;
-						NkEmId v1 = NK_EM_INVALID;
+						NkEmId v0 = NK_EM_INVALID; ///< Premier sommet soudé.
+						NkEmId v1 = NK_EM_INVALID; ///< Second sommet soudé.
 						/// @brief Une demi-arete porteuse, ou NK_EM_INVALID pour une arete FILAIRE
 						/// (aucune face incidente). C'est exactement le cas que l'ancienne
 						/// structure ne savait pas representer.
 						NkEmId hedge = NK_EM_INVALID;
 						uint8 faceCount = 0; ///< 0 = filaire, 1 = bord, 2 = interieur, >2 = non manifold
-						uint8 sel = 0;
-						uint8 alive = 1;
+						uint8 sel = 0; ///< Vrai si l'arête est sélectionnée.
+						uint8 alive = 1; ///< Vrai tant que l'arête existe.
 						// ── CYCLE RADIAL (etape 2) ────────────────────────────────
 						/// @brief TOUTES les demi-aretes qui portent cette arete, donc toutes les
 						/// faces incidentes, en liste circulaire chainee depuis `hedge`.
@@ -435,9 +461,11 @@ namespace nkentseu {
 						/// C'est la representation de BMesh, et la raison en est celle
 						/// mesuree : l'insertion devient locale.
 						NkEmId dNext0 = NK_EM_INVALID, dPrev0 = NK_EM_INVALID;
+						/// @brief Voisines de l'arête dans le cycle disque de v1.
 						NkEmId dNext1 = NK_EM_INVALID, dPrev1 = NK_EM_INVALID;
 				};
 
+				/// @brief Une demi-arête, un bord orienté d'une face.
 				struct Hedge {
 						NkEmId origin = NK_EM_INVALID; ///< sommet d'origine
 						NkEmId twin = NK_EM_INVALID;   ///< demi-arête opposée (autre face)
@@ -456,10 +484,11 @@ namespace nkentseu {
 						uint8 alive = 1; ///< 0 = arête interne dissoute (quadify)
 				};
 
+				/// @brief Une face.
 				struct Face {
 						NkEmId hedge = NK_EM_INVALID; ///< une demi-arête du bord (boucle via next)
-						NkVec3f normal = {0.f, 1.f, 0.f};
-						uint8 sel = 0;
+						NkVec3f normal = {0.f, 1.f, 0.f}; ///< Normale.
+						uint8 sel = 0; ///< Vrai si la face est sélectionnée.
 						uint8 alive = 1; ///< 0 = supprimée (compactée plus tard)
 						/// @brief OMBRAGE PAR FACE façon Blender (« Shade Flat » / « Shade Smooth »).
 						/// 0 = FLAT : les coins de la face portent la normale DE LA FACE -> arêtes
@@ -542,8 +571,8 @@ namespace nkentseu {
 				/// ici et suit la meme parente sans qu'aucune operation ne soit modifiee.
 				/// C'etait le motif ecrit de l'arbitrage du 2026-08-22.
 				struct FaceAttrib {
-						uint16 material = 0;
-						uint8 smooth = 0;
+						uint16 material = 0; ///< Indice du matériau.
+						uint8 smooth = 0; ///< Vrai si la face est lissée.
 						/// @brief L'INTENTION DE SELECTION VOYAGE AVEC LE RESTE. Elle est par FACE, comme
 						/// le materiau et l'ombrage, et elle traverse le meme aller-retour : c'est
 						/// ce qui permet a chaque operation de repondre « cette face etait-elle
@@ -592,9 +621,9 @@ namespace nkentseu {
 						uint32 origin = 0;
 				};
 
-				NkVector<Vert> verts;
-				NkVector<Hedge> hedges;
-				NkVector<Face> faces;
+				NkVector<Vert> verts; ///< Les sommets.
+				NkVector<Hedge> hedges; ///< Les demi-arêtes.
+				NkVector<Face> faces; ///< Les faces.
 				// ── L'INTENTION DE FACE, ET POURQUOI ELLE NE SE DEDUIT PAS ──────────
 				/// @brief `FaceIsSelected` repondait « tous ses sommets sont-ils retenus ? ».
 				/// C'est juste tant que les sommets choisis ne couvrent pas l'objet, et
@@ -777,6 +806,10 @@ namespace nkentseu {
 				//
 				// Rend le nombre de sommets qui ont recu un poids non nul. Sans masque
 				// dans `avant`, ne fait rien et rend 0 -- le cout est alors nul.
+				/// @brief Reporte le masque de sculpture d'un ancien maillage sur celui-ci.
+				/// @param before Le maillage d'avant l'opération.
+				/// @param tol Tolérance relative d'égalité de distance.
+				/// @return Le nombre de sommets qui ont reçu un poids non nul.
 				uint32 MaskTransferFrom(const NkEditMesh &before, float32 tol = 0.02f);
 
 				/// @brief Inverser : ce qui etait protege devient libre, et l'inverse.
@@ -789,6 +822,7 @@ namespace nkentseu {
 						vertMask[i] = 1.f - vertMask[i];
 				}
 
+				/// @brief Vide le maillage.
 				void Clear() {
 					verts.Clear();
 					hedges.Clear();
@@ -820,10 +854,14 @@ namespace nkentseu {
 					// Les slots appartiennent au maillage, pas a sa topologie courante.
 				}
 
+				/// @brief Le nombre de sommets.
+				/// @return Le compte.
 				uint32 VertCount() const {
 					return (uint32)verts.Size();
 				}
 
+				/// @brief Le nombre de faces.
+				/// @return Le compte.
 				uint32 FaceCount() const {
 					return (uint32)faces.Size();
 				}
@@ -860,6 +898,10 @@ namespace nkentseu {
 				// dupliquent déjà leurs coins par face) la sortie est STRICTEMENT identique à
 				// Triangulate(). Sinon outV est plus grand que verts : ce maillage est un
 				// PUR CACHE D'AFFICHAGE, jamais une source de sélection/topologie.
+				/// @brief Triangule avec les normales d'affichage, en dédoublant les sommets disputés.
+				/// @param outV Reçoit les sommets.
+				/// @param outIdx Reçoit les indices.
+				/// @param outTriFace Reçoit la face d'origine de chaque triangle.
 				void TriangulateShaded(NkVector<NkVertex3D> &outV, NkVector<uint32> &outIdx,
 									   NkVector<NkEmId> &outTriFace) const;
 
@@ -889,9 +931,9 @@ namespace nkentseu {
 				/// distinctes sans etre rangees ensemble. C'est ce que le decoupage par
 				/// sous-mesh « range a la main » ne savait pas faire.
 				struct SubMeshRange {
-						uint16 material = 0;
+						uint16 material = 0; ///< Indice du matériau du groupe de triangles.
 						uint32 firstIndex = 0; ///< offset dans le tampon d'indices triangule
-						uint32 indexCount = 0;
+						uint32 indexCount = 0; ///< Nombre d'indices du groupe.
 				};
 
 				/// @brief Triangule (via TriangulateShaded, donc en respectant l'ombrage) puis
@@ -954,6 +996,9 @@ namespace nkentseu {
 
 				/// @brief Sommets (dans l'ordre du bord) d'une face n-gon.
 				void GetFaceVerts(NkEmId f, NkVector<NkEmId> &out) const;
+				/// @brief Le nombre de sommets d'une face.
+				/// @param f La face.
+				/// @return Le compte.
 				uint32 FaceSize(NkEmId f) const;
 				/// @brief AIRE d'une face vivante (formule de Newell : somme des produits
 				/// vectoriels le long du cycle, / 2). Exacte pour une face plane, et une
@@ -974,6 +1019,8 @@ namespace nkentseu {
 				/// qui consomme une selection de faces.
 				void RefreshFaceSel();
 
+				/// @brief Dit si la sélection des faces est à jour avec celle des sommets.
+				/// @return Vrai si elle l'est.
 				bool FaceSelUpToDate() const {
 					return faceSelOk;
 				}
@@ -1051,7 +1098,11 @@ namespace nkentseu {
 				/// en a aucune, l'appel retombe sur TOUTES les faces (comportement « objet »).
 				/// Renvoie true si au moins une face a changé d'état.
 				bool SetShadeSmooth(bool smooth, bool selectedOnly = false);
+				/// @brief Dit si une face au moins est lissée.
+				/// @return Vrai s'il y en a une.
 				bool AnyFaceSmooth() const;	 // au moins une face lissée
+				/// @brief Dit si toutes les faces vivantes sont lissées.
+				/// @return Vrai si aucune n'est plate.
 				bool AllFacesSmooth() const; // toutes les faces vivantes lissées
 
 				// ── COUCHE DE COMMANDES D'ÉDITION (paramétrée, découplée de l'UI) ────
@@ -1122,7 +1173,10 @@ namespace nkentseu {
 				///     trait doit survivre aux trois gestes qui separent le trace de la
 				///     demande.
 				uint32 SelectStroke(uint8 number = 1);
+				/// @brief Désélectionne tout.
 				void SelectNone();
+				/// @brief Dit si un sommet au moins est sélectionné.
+				/// @return Vrai s'il y en a un.
 				bool AnyVertSelected() const;
 
 				// ── COMPOSANTES CONNEXES (« loose parts ») ────────────────────────
@@ -1236,14 +1290,20 @@ namespace nkentseu {
 				/// pour le produit.
 				bool DeleteSelected(DeleteMode mode);
 
+				/// @brief Supprime les faces sélectionnées.
+				/// @return Faux si rien n'a été supprimé.
 				bool DeleteSelectedFaces() {
 					return DeleteSelected(DeleteMode::NK_DeleteMode_Faces);
 				}
 
+				/// @brief Supprime les arêtes sélectionnées.
+				/// @return Faux si rien n'a été supprimé.
 				bool DeleteSelectedEdges() {
 					return DeleteSelected(DeleteMode::NK_DeleteMode_Edges);
 				}
 
+				/// @brief Supprime les sommets sélectionnés.
+				/// @return Faux si rien n'a été supprimé.
 				bool DeleteSelectedVerts() {
 					return DeleteSelected(DeleteMode::NK_DeleteMode_Verts);
 				}
@@ -1267,6 +1327,8 @@ namespace nkentseu {
 				/// @brief Premier / dernier SELECTIONNE au sens de l'ordre des gestes. -1 si la
 				/// selection est vide. Repli sur l'indice si aucun rang n'est pose.
 				int32 FirstSelected() const;
+				/// @brief Le dernier élément sélectionné.
+				/// @return Son identifiant, ou -1.
 				int32 LastSelected() const;
 
 				// ── SUBDIVISION DE SURFACE CATMULL-CLARK ────────────────────────────
@@ -1296,9 +1358,17 @@ namespace nkentseu {
 				//
 				// levels : nombre d'applications (chacune multiplie les faces par ~4).
 				// Renvoie false si le maillage est vide ou si rien n'a pu etre produit.
+				/// @brief Subdivise tout le maillage avec le lissage de Catmull-Clark.
+				/// @param levels Nombre d'applications.
+				/// @return Faux si le maillage est vide ou si rien n'a été produit.
 				bool SubdivideCatmullClark(int32 levels = 1);
 
+				/// @brief Fusionne les sommets sélectionnés.
+				/// @param p Paramètres de fusion.
+				/// @return Vrai si le maillage a changé.
 				bool MergeSelectedVerts(const NkMergeParams &p = NkMergeParams{});
+				/// @brief Crée une face à partir des sommets sélectionnés.
+				/// @return Vrai si une face a été créée.
 				bool MakeFaceFromSelected();
 
 				// ── ARETES DE PREMIER PLAN ──────────────────────────────────────────
@@ -1356,22 +1426,37 @@ namespace nkentseu {
 					return (v < (uint32)canonOf.Size()) ? canonOf[v] : v;
 				}
 
+				/// @brief Le nombre de faces incidentes à une arête.
+				/// @param e L'arête.
+				/// @return Le compte.
 				uint32 RadialCount(NkEmId e) const {
 					return (e < (NkEmId)edges.Size() && edges[e].alive) ? edges[e].radialCount : 0u;
 				}
 
+				/// @brief Dit si une arête est filaire, sans face.
+				/// @param e L'arête.
+				/// @return Vrai si elle est filaire.
 				bool EdgeIsWire(NkEmId e) const {
 					return e < (NkEmId)edges.Size() && edges[e].alive && edges[e].radialCount == 0;
 				}
 
+				/// @brief Dit si une arête est au bord, avec une seule face.
+				/// @param e L'arête.
+				/// @return Vrai si elle est au bord.
 				bool EdgeIsBoundary(NkEmId e) const {
 					return e < (NkEmId)edges.Size() && edges[e].alive && edges[e].radialCount == 1;
 				}
 
+				/// @brief Dit si une arête est intérieure régulière, avec deux faces.
+				/// @param e L'arête.
+				/// @return Vrai si elle est régulière.
 				bool EdgeIsManifold(NkEmId e) const {
 					return e < (NkEmId)edges.Size() && edges[e].alive && edges[e].radialCount == 2;
 				}
 
+				/// @brief Dit si une arête porte plus de deux faces.
+				/// @param e L'arête.
+				/// @return Vrai si elle n'est pas régulière.
 				bool EdgeIsNonManifold(NkEmId e) const {
 					return e < (NkEmId)edges.Size() && edges[e].alive && edges[e].radialCount > 2;
 				}
@@ -1429,7 +1514,13 @@ namespace nkentseu {
 				/// Expose pour que l'editeur puisse DESSINER le cercle d'influence avec
 				/// exactement la meme courbe que celle appliquee.
 				static float32 ProportionalWeight(float32 d, float32 r, int32 falloff);
+				/// @brief Subdivise les faces sélectionnées.
+				/// @param p Paramètres de subdivision.
+				/// @return Vrai si le maillage a changé.
 				bool SubdivideSelectedFaces(const NkSubdivideParams &p = NkSubdivideParams{});
+				/// @brief Coupe l'anneau de faces traversé par l'arête sélectionnée.
+				/// @param p Paramètres de découpe.
+				/// @return Vrai si le maillage a changé.
 				bool LoopCutFromSelectedEdge(const NkLoopCutParams &p = NkLoopCutParams{});
 
 				// ── BEVEL / CHANFREIN (Ctrl+B, Ctrl+Shift+B) ────────────────────────
@@ -1478,6 +1569,10 @@ namespace nkentseu {
 				//
 				// `outMaterialChanged` recoit le nombre de faces voisines dont le materiau
 				// n'a pas ete retenu.
+				/// @brief Chanfreine la sélection.
+				/// @param p Paramètres du chanfrein.
+				/// @param outMaterialChanged Reçoit le nombre de faces voisines dont le matériau n'a pas été retenu.
+				/// @return Vrai si le maillage a changé.
 				bool BevelSelected(const NkBevelParams &p = NkBevelParams{}, uint32 *outMaterialChanged = nullptr);
 
 				// ── INSET FACES (I) ─────────────────────────────────────────────────
@@ -1503,6 +1598,9 @@ namespace nkentseu {
 				//     détacher réellement une région ;
 				//   • les arêtes de BORD (sans jumeau) sont déjà « ouvertes » -> ignorées ;
 				//   • l'écart `gap` est obligatoire (cf. NkEdgeSplitParams).
+				/// @brief Sépare les arêtes sélectionnées.
+				/// @param p Paramètres de séparation.
+				/// @return Vrai si le maillage a changé.
 				bool SplitSelectedEdges(const NkEdgeSplitParams &p = NkEdgeSplitParams{});
 
 				// ── EDGE SPLIT PAR LISTE D'ARETES : LA PORTE DES COUTURES ───────────
@@ -1594,6 +1692,15 @@ namespace nkentseu {
 				// ronde doit avoir son dos EN HAUT ; c'est le seul moyen de le dire.
 				// Le vecteur est orthogonalise a la tangente ; s'il lui est colineaire,
 				// il est ignore et le choix arbitraire reprend.
+				/// @brief Construit un balayage d'un profil le long d'un chemin.
+				/// @param profile Points du profil.
+				/// @param np Nombre de points du profil.
+				/// @param path Points du chemin.
+				/// @param nc Nombre de points du chemin.
+				/// @param closed Vrai pour un profil fermé.
+				/// @param bouchons Vrai pour fermer les extrémités.
+				/// @param refInitiale Direction du haut au départ, nul pour un choix arbitraire.
+				/// @return Faux si le balayage est impossible.
 				bool BuildSweep(const NkVec2f *profile, uint32 np, const NkVec3f *path, uint32 nc, bool closed = true,
 								bool bouchons = true, const NkVec3f *refInitiale = nullptr);
 
@@ -1617,6 +1724,10 @@ namespace nkentseu {
 				// `outMaterialChanged`, quand il est fourni, recoit le nombre de faces
 				// source dont le materiau n'a pas ete retenu -- la perte, comptee et non
 				// supposee.
+				/// @brief Dissout la sélection en gardant la surface connectée.
+				/// @param p Paramètres de dissolution.
+				/// @param outMaterialChanged Reçoit le nombre de faces source dont le matériau est perdu.
+				/// @return Vrai si le maillage a changé.
 				bool DissolveSelected(const NkDissolveParams &p = NkDissolveParams{},
 									  uint32 *outMaterialChanged = nullptr);
 				/// @brief planePoint / planeNormal sont exprimés dans l'espace de `localToPlaneSpace`
@@ -1703,8 +1814,11 @@ namespace nkentseu {
 		/// l'état courant avec la pile. Réutilisable (éditeur, rejeu IA). Cap par défaut 64.
 		class NkEditHistory {
 			public:
+				/// @brief Vide l'historique.
 				void Clear();
 
+				/// @brief Fixe le nombre d'états gardés.
+				/// @param n La limite.
 				void SetLimit(uint32 n) {
 					mLimit = (n < 1u) ? 1u : n;
 				}
@@ -1713,22 +1827,33 @@ namespace nkentseu {
 				/// mutation : empile le point de retour et invalide la pile de redo.
 				void Commit(const NkEditMesh &preState);
 
+				/// @brief Dit si une annulation est possible.
+				/// @return Vrai s'il reste un état à reprendre.
 				bool CanUndo() const {
 					return !mUndo.Empty();
 				}
 
+				/// @brief Dit si un rétablissement est possible.
+				/// @return Vrai s'il reste un état à rétablir.
 				bool CanRedo() const {
 					return !mRedo.Empty();
 				}
 
 				/// @brief Échange `mesh` avec l'état précédent/suivant. false si rien à faire.
 				bool Undo(NkEditMesh &mesh);
+				/// @brief Rétablit l'état annulé.
+				/// @param mesh Le maillage à mettre à jour.
+				/// @return Faux s'il n'y a rien à rétablir.
 				bool Redo(NkEditMesh &mesh);
 
+				/// @brief Le nombre d'états annulables.
+				/// @return Le compte.
 				uint32 UndoCount() const {
 					return (uint32)mUndo.Size();
 				}
 
+				/// @brief Le nombre d'états rétablissables.
+				/// @return Le compte.
 				uint32 RedoCount() const {
 					return (uint32)mRedo.Size();
 				}
@@ -1752,31 +1877,32 @@ namespace nkentseu {
 #undef None
 #endif
 
+		/// @brief Les opérations d'édition enregistrables.
 		enum class NkMeshEditOp : uint8 {
-			NK_MeshEditOp_None = 0,
-			NK_MeshEditOp_Extrude,
-			NK_MeshEditOp_Delete,
-			NK_MeshEditOp_Merge,
-			NK_MeshEditOp_Make_Face,
-			NK_MeshEditOp_Subdivide,
-			NK_MeshEditOp_Loop_Cut,
-			NK_MeshEditOp_Bisect,
-			NK_MeshEditOp_Move,
+			NK_MeshEditOp_None = 0, ///< Aucune opération.
+			NK_MeshEditOp_Extrude, ///< Extrusion des faces.
+			NK_MeshEditOp_Delete, ///< Suppression de la sélection.
+			NK_MeshEditOp_Merge, ///< Fusion de sommets.
+			NK_MeshEditOp_Make_Face, ///< Création d'une face.
+			NK_MeshEditOp_Subdivide, ///< Subdivision.
+			NK_MeshEditOp_Loop_Cut, ///< Découpe en boucle.
+			NK_MeshEditOp_Bisect, ///< Coupe par un plan.
+			NK_MeshEditOp_Move, ///< Déplacement.
 			/// @brief AJOUTÉS EN FIN d'énumération (l'op est sérialisée en uint8 : ne jamais
 			/// réordonner, sinon les sessions .nkmec existantes deviendraient fausses).
 			NK_MeshEditOp_Extrude_Verts,
-			NK_MeshEditOp_Extrude_Edges,
-			NK_MeshEditOp_Bevel,
-			NK_MeshEditOp_Inset,
-			NK_MeshEditOp_Edge_Split,
-			NK_MeshEditOp_Spin,
-			NK_MeshEditOp_Dissolve,
-			NK_MeshEditOp_To_Sphere,
-			NK_MeshEditOp_Shrink_Fatten,
+			NK_MeshEditOp_Extrude_Edges, ///< Extrusion des arêtes.
+			NK_MeshEditOp_Bevel, ///< Chanfrein.
+			NK_MeshEditOp_Inset, ///< Incrustation.
+			NK_MeshEditOp_Edge_Split, ///< Séparation d'arêtes.
+			NK_MeshEditOp_Spin, ///< Révolution.
+			NK_MeshEditOp_Dissolve, ///< Dissolution.
+			NK_MeshEditOp_To_Sphere, ///< Mise en sphère.
+			NK_MeshEditOp_Shrink_Fatten, ///< Gonflement ou rétrécissement.
 			/// @brief AJOUTEES EN FIN (l'op est serialisee en uint8) : X ne supprime pas la
 			/// meme chose selon le sous-mode, exactement comme Blender.
 			NK_MeshEditOp_Delete_Edges,
-			NK_MeshEditOp_Delete_Verts,
+			NK_MeshEditOp_Delete_Verts, ///< Suppression de sommets.
 			/// @brief AJOUTEE EN FIN (l'op est serialisee en uint8) : un COUP DE BROSSE.
 			/// Il entre dans la couche de commandes -- et non a cote -- pour une
 			/// raison que Rodolf a posee le 19/09 : les corrections a la main
@@ -1817,8 +1943,8 @@ namespace nkentseu {
 		///    retrouver des reglages a l'execution.
 		struct NkSculptCmdParams {
 				float32 radius = 0.25f; ///< unites monde
-				float32 strength = 0.5f;
-				float32 hardness = 0.5f;
+				float32 strength = 0.5f; ///< Intensité de la brosse.
+				float32 hardness = 0.5f; ///< Dureté du bord de la brosse.
 				float32 dir = 1.f;		 ///< +1 sort de la surface, -1 y entre
 				uint8 falloff = 0;		 ///< NkSculptFalloffKind
 				uint8 primitive = 0;	 ///< NkSculptOp
@@ -1837,8 +1963,8 @@ namespace nkentseu {
 		/// entierement -- c'est Blender, et la seule lecture coherente de
 		/// « l'inverse de rien ».
 		struct NkMaskAllParams {
-				uint8 mode = 0;
-				float32 weights = 1.f;
+				uint8 mode = 0; ///< Action sur le masque entier.
+				float32 weights = 1.f; ///< Poids posé par l'action.
 		};
 
 		// ── L'OUTIL TRANSFORM DE SCULPTURE ─────────────────────────────────
@@ -1854,11 +1980,11 @@ namespace nkentseu {
 		///    gauche en miroir, comme chez Blender. Symetriser en copiant des
 		///    sommets ferait autre chose -- un maillage qui double.
 		struct NkSculptTransformParams {
-				NkVec3f translate = {0.f, 0.f, 0.f};
+				NkVec3f translate = {0.f, 0.f, 0.f}; ///< Translation appliquée.
 				NkVec3f rotDeg = {0.f, 0.f, 0.f}; ///< degres, ordre X puis Y puis Z
-				NkVec3f scale = {1.f, 1.f, 1.f};
+				NkVec3f scale = {1.f, 1.f, 1.f}; ///< Échelle appliquée.
 				NkVec3f pivot = {0.f, 0.f, 0.f}; ///< en REPERE OBJET
-				uint8 symX = 0, symY = 0, symZ = 0;
+				uint8 symX = 0, symY = 0, symZ = 0; ///< Symétries actives sur les trois axes.
 				// ── LE GESTE DU GIZMO ARRIVE EN MATRICE, ET C'EST VOULU ─────────
 				// `NkGizmo3D::ApplyAbout` rend une MATRICE monde. La decomposer en
 				// translation / angles / echelle pour la recomposer ici ferait un
@@ -1869,11 +1995,12 @@ namespace nkentseu {
 				// ci-dessus ne sont plus lus. Ils restent pour la porte ECRITE
 				// (NK_SCULPT_XFORM, verbes), ou une matrice serait illisible.
 				NkMat4f matrix = NkMat4f::Identity(); ///< en REPERE OBJET, deja centree sur le pivot
-				uint8 hasMatrix = 0;
+				uint8 hasMatrix = 0; ///< Vrai si une matrice remplace translation, rotation et échelle.
 		};
 
+		/// @brief Une commande d'édition enregistrée, avec ses paramètres.
 		struct NkMeshEditCommand {
-				NkMeshEditOp op = NkMeshEditOp::NK_MeshEditOp_None;
+				NkMeshEditOp op = NkMeshEditOp::NK_MeshEditOp_None; ///< Opération de la commande.
 				NkVector<uint32> selection; ///< sommets sélectionnés à l'application
 				// ── L'INTENTION DE FACE, ENREGISTREE AVEC LA COMMANDE (v10) ──────────
 				/// @brief ⚠️ SANS ELLE, DEUX GESTES HUMAINS DIFFERENTS S'ECRIVAIENT PAREIL.
@@ -1904,8 +2031,8 @@ namespace nkentseu {
 				NkToSphereParams tosphere;				 ///< (op == ToSphere) centre / facteur
 				NkShrinkFattenParams shrinkfatten;		 ///< (op == ShrinkFatten) deplacement le long des normales
 				NkVec3f planePoint = {0.f, 0.f, 0.f};	 ///< (op == Bisect)
-				NkVec3f planeNormal = {0.f, 1.f, 0.f};
-				NkMat4f bisectXform = NkMat4f::Identity();
+				NkVec3f planeNormal = {0.f, 1.f, 0.f}; ///< Normale du plan de coupe.
+				NkMat4f bisectXform = NkMat4f::Identity(); ///< Matrice du modèle au monde au moment de la coupe.
 				NkVector<NkVec3f> moveDeltas; ///< (op == Move) delta par sommet (aligné sur selection)
 
 				/// @brief (op == Sculpt) LE TRAIT, DANS LE REPERE DE L'OBJET.
@@ -1933,18 +2060,26 @@ namespace nkentseu {
 		/// @brief Journal de commandes : enregistre une session, la rejoue sur un maillage.
 		class NkMeshEditRecorder {
 			public:
+				/// @brief Efface les commandes enregistrées.
 				void Clear() {
 					mCommands.Clear();
 				}
 
+				/// @brief Ajoute une commande.
+				/// @param c La commande.
 				void Push(const NkMeshEditCommand &c) {
 					mCommands.PushBack(c);
 				}
 
+				/// @brief Le nombre de commandes.
+				/// @return Le compte.
 				uint32 Count() const {
 					return (uint32)mCommands.Size();
 				}
 
+				/// @brief Une commande par son rang.
+				/// @param i Rang.
+				/// @return La commande.
 				const NkMeshEditCommand &At(uint32 i) const {
 					return mCommands[i];
 				}
@@ -1962,6 +2097,10 @@ namespace nkentseu {
 				/// @brief Sérialisation binaire autonome (magic "NMEC", versionnée) : persiste une
 				/// session sur disque : données d'imitation IA + modificateurs sauvegardables.
 				void Serialize(NkVector<uint8> &out) const;
+				/// @brief Relit une suite de commandes sérialisée.
+				/// @param data Octets.
+				/// @param size Nombre d'octets.
+				/// @return Faux si les octets sont invalides.
 				bool Deserialize(const uint8 *data, uint32 size);
 
 			private:
@@ -1985,9 +2124,9 @@ namespace nkentseu {
 		/// particules) ou un systeme de POILS sont hors de portee tant que ces
 		/// systemes n'existent pas : les lister sans les faire serait mentir.
 		enum class NkModifierType : uint8 {
-			NK_ModifierType_Mirror = 0,
-			NK_ModifierType_Array = 1,
-			NK_ModifierType_Subsurf = 2,
+			NK_ModifierType_Mirror = 0, ///< Symétrie en miroir.
+			NK_ModifierType_Array = 1, ///< Répétition en série.
+			NK_ModifierType_Subsurf = 2, ///< Subdivision.
 			NK_ModifierType_Solidify = 3,		 ///< epaissit une surface : coque interne + bordure
 			NK_ModifierType_Triangulate = 4,	 ///< n-gons -> triangles
 			NK_ModifierType_Weld = 5,			 ///< soude les sommets sous une distance
@@ -2023,24 +2162,29 @@ namespace nkentseu {
 		// `{ int = 0, ... }` -- NKRenderer ne compilait plus sous Linux. Le prefixe
 		// regle la collision sans toucher a la macro, dont X11 se sert comme TYPE.
 		// Les valeurs numeriques ne changent pas : rien de persiste ne bouge.
+		/// @brief Type d'un paramètre de modificateur.
 		enum class NkModParamType : uint8 {
-			NK_ModParamType_Bool = 0,
-			NK_ModParamType_Int,
-			NK_ModParamType_Float,
-			NK_ModParamType_Vec3
+			NK_ModParamType_Bool = 0, ///< Booléen.
+			NK_ModParamType_Int, ///< Entier.
+			NK_ModParamType_Float, ///< Nombre réel.
+			NK_ModParamType_Vec3 ///< Vecteur à trois composantes.
 		};
 
+		/// @brief La description d'un paramètre de modificateur.
 		struct NkModParam {
+				/// @brief Clé stable, pour l'animation, le rejeu et l'enregistrement.
 				const char *name = "";	// CLE stable (animation, rejeu, serialisation)
+				/// @brief Libellé affiché.
 				const char *label = ""; // libelle affichable, librement modifiable
-				NkModParamType type = NkModParamType::NK_ModParamType_Float;
+				NkModParamType type = NkModParamType::NK_ModParamType_Float; ///< Type de la valeur.
 				uint32 offset = 0;				///< position du champ dans NkMeshModifier
 				float32 minV = 0.f, maxV = 0.f; ///< bornes indicatives (0/0 = libre)
 		};
 
+		/// @brief Un modificateur non destructif du maillage.
 		struct NkMeshModifier {
-				NkModifierType type = NkModifierType::NK_ModifierType_Mirror;
-				bool enabled = true;
+				NkModifierType type = NkModifierType::NK_ModifierType_Mirror; ///< Nature du modificateur.
+				bool enabled = true; ///< Vrai si le modificateur s'applique.
 				/// @brief IDENTIFIANT STABLE, attribue par la pile. Il ne change ni au
 				/// reordonnancement, ni a la desactivation, ni a la duplication (la copie
 				/// en recoit un neuf). C'est l'ancre d'une future courbe d'animation :
@@ -2049,24 +2193,24 @@ namespace nkentseu {
 				uint32 id = 0;
 				// Mirror : miroir sur un axe au plan de l'origine (+ soudure des sommets sur le plan).
 				int32 mirrorAxis = 0; ///< 0=X 1=Y 2=Z
-				bool mirrorMerge = true;
-				float32 mirrorMergeDist = 1e-3f;
+				bool mirrorMerge = true; ///< Vrai pour souder les points proches du plan de symétrie.
+				float32 mirrorMergeDist = 1e-3f; ///< Distance de soudure du miroir.
 				/// @brief Array : duplique le maillage `arrayCount` fois avec un décalage constant.
 				int32 arrayCount = 3;
-				NkVec3f arrayOffset = {2.f, 0.f, 0.f};
+				NkVec3f arrayOffset = {2.f, 0.f, 0.f}; ///< Décalage entre deux copies.
 				// Subsurf : `subsurfLevels` applications sur TOUT le maillage.
 				// subsurfSimple : false (defaut) = CATMULL-CLARK, le lissage de Blender ;
 				//   true = mode « Simple » de Blender, subdivision LINEAIRE qui densifie
 				//   sans deformer. Les deux existent chez Blender parce qu'ils repondent a
 				//   des besoins differents : lisser une forme, ou densifier pour sculpter.
-				int32 subsurfLevels = 1;
-				bool subsurfSimple = false;
+				int32 subsurfLevels = 1; ///< Niveaux de subdivision.
+				bool subsurfSimple = false; ///< Vrai pour une subdivision linéaire sans lissage.
 
 				// ── LOT AJOUTE ──────────────────────────────────────────────────────
 				/// @brief Solidify : epaissit une surface. offset -1 = vers l'interieur,
 				/// +1 = vers l'exterieur, 0 = de part et d'autre (convention Blender).
 				float32 solidifyThickness = 0.05f;
-				float32 solidifyOffset = -1.f;
+				float32 solidifyOffset = -1.f; ///< Position de la coque par rapport à la surface.
 				bool solidifyRim = true; ///< referme le bord, sinon la coque reste ouverte
 
 				/// @brief Triangulate : les faces de moins de `minVerts` cotes sont laissees
@@ -2078,12 +2222,12 @@ namespace nkentseu {
 
 				/// @brief Bevel : largeur mesuree le long des aretes, et nombre de segments.
 				float32 bevelWidth = 0.05f;
-				int32 bevelSegments = 1;
+				int32 bevelSegments = 1; ///< Segments du chanfrein.
 
 				/// @brief Screw : revolution du profil. angle en degres, height = pas d'helice.
 				int32 screwSteps = 12;
-				float32 screwAngle = 360.f;
-				float32 screwHeight = 0.f;
+				float32 screwAngle = 360.f; ///< Angle de la vis, en degrés.
+				float32 screwHeight = 0.f; ///< Hauteur de la vis.
 				int32 screwAxis = 1; ///< 0=X 1=Y 2=Z
 
 				/// @brief EdgeSplit : angle diedre au-dela duquel l'arete est dedoublee.
@@ -2104,30 +2248,32 @@ namespace nkentseu {
 				/// radius <= 0 : deduit du maillage (rayon moyen), un rayon impose a
 				/// zero ferait imploser le modele, ce qui n'est jamais l'intention.
 				int32 castType = 0;
-				float32 castFactor = 0.5f;
-				float32 castRadius = 0.f;
+				float32 castFactor = 0.5f; ///< Part de la forme visée.
+				float32 castRadius = 0.f; ///< Rayon d'influence de la déformation, nul pour tout.
 
 				/// @brief SimpleDeform : 0=torsion 1=courbure 2=effilement 3=etirement.
 				/// angle en degres (torsion/courbure), factor pour effilement/etirement.
 				int32 deformMode = 0;
-				float32 deformAngle = 45.f;
-				float32 deformFactor = 0.5f;
+				float32 deformAngle = 45.f; ///< Angle de déformation, en degrés.
+				float32 deformFactor = 0.5f; ///< Intensité de la déformation.
 				int32 deformAxis = 1; ///< 0=X 1=Y 2=Z
 
 				/// @brief Smooth : relaxation laplacienne. factor 0..1, repetee `repeat` fois.
 				float32 smoothFactor = 0.5f;
-				int32 smoothRepeat = 1;
+				int32 smoothRepeat = 1; ///< Nombre de passes de lissage.
 
 				/// @brief Wave : ondulation radiale. `phase` est le parametre a animer.
 				float32 waveHeight = 0.1f;
-				float32 waveWidth = 0.5f;
-				float32 wavePhase = 0.f;
+				float32 waveWidth = 0.5f; ///< Largeur de l'onde.
+				float32 wavePhase = 0.f; ///< Phase de l'onde.
 				int32 waveAxis = 1; ///< axe le long duquel l'onde deplace les sommets
 
 				/// @brief SmoothByAngle : ombrage doux en dessous de cet angle diedre, franc
 				/// au-dela. C'est « Auto Smooth » de Blender, devenu un modificateur.
 				float32 autoSmoothAngle = 30.f;
 
+				/// @brief Applique le modificateur à un maillage, en place.
+				/// @param m Le maillage.
 				void Apply(NkEditMesh &m) const; // transforme `m` en place
 
 				// ── ACCES GENERIQUE AUX PARAMETRES ──────────────────────────────────
@@ -2135,11 +2281,33 @@ namespace nkentseu {
 				/// d'une courbe d'animation, et la conversion est faite ICI plutot que
 				/// chez chaque appelant : sinon chacun arrondirait a sa facon.
 				uint32 ParamCount() const;
+				/// @brief La description d'un paramètre par son rang.
+				/// @param i Rang.
+				/// @return La description, ou nul.
 				const NkModParam *ParamAt(uint32 i) const;
+				/// @brief La description d'un paramètre par son nom.
+				/// @param name Clé.
+				/// @return La description, ou nul.
 				const NkModParam *FindParam(const char *name) const;
+				/// @brief Lit un paramètre numérique.
+				/// @param name Clé.
+				/// @param out Reçoit la valeur.
+				/// @return Faux si la clé est inconnue.
 				bool GetParam(const char *name, float32 &out) const;
+				/// @brief Écrit un paramètre numérique.
+				/// @param name Clé.
+				/// @param v Valeur.
+				/// @return Faux si la clé est inconnue.
 				bool SetParam(const char *name, float32 v);
+				/// @brief Lit un paramètre vectoriel.
+				/// @param name Clé.
+				/// @param out Reçoit la valeur.
+				/// @return Faux si la clé est inconnue.
 				bool GetParamVec3(const char *name, NkVec3f &out) const;
+				/// @brief Écrit un paramètre vectoriel.
+				/// @param name Clé.
+				/// @param v Valeur.
+				/// @return Faux si la clé est inconnue.
 				bool SetParamVec3(const char *name, const NkVec3f &v);
 		};
 
@@ -2148,14 +2316,18 @@ namespace nkentseu {
 		/// @brief Table des parametres d'un type donne.
 		const NkModParam *NkModifierParams(NkModifierType t, uint32 &count);
 
+		/// @brief La pile de modificateurs, évaluée du haut vers le bas.
 		class NkModifierStack {
 			public:
-				NkVector<NkMeshModifier> modifiers;
+				NkVector<NkMeshModifier> modifiers; ///< Les modificateurs, du premier évalué au dernier.
 
+				/// @brief Dit si la pile est vide.
+				/// @return Vrai si aucun modificateur.
 				bool Empty() const {
 					return modifiers.Empty();
 				}
 
+				/// @brief Vide la pile.
 				void Clear() {
 					modifiers.Clear();
 					mNextId = 1;
@@ -2170,6 +2342,8 @@ namespace nkentseu {
 					return m.id;
 				}
 
+				/// @brief Le nombre de modificateurs.
+				/// @return Le compte.
 				uint32 Count() const {
 					return (uint32)modifiers.Size();
 				}
@@ -2179,15 +2353,34 @@ namespace nkentseu {
 				/// que tableau puis miroir. Pouvoir remonter/descendre un modificateur
 				/// n'est donc pas un confort d'interface, c'est un parametre de resultat.
 				bool Remove(uint32 index);
+				/// @brief Fait évaluer un modificateur plus tôt.
+				/// @param index Son rang.
+				/// @return Faux s'il est déjà en tête.
 				bool MoveUp(uint32 index);	 // vers le HAUT = evalue plus TOT
+				/// @brief Fait évaluer un modificateur plus tard.
+				/// @param index Son rang.
+				/// @return Faux s'il est déjà en queue.
 				bool MoveDown(uint32 index); // vers le BAS = evalue plus TARD
+				/// @brief Active ou coupe un modificateur.
+				/// @param index Son rang.
+				/// @param on Vrai pour l'activer.
+				/// @return Faux si le rang est hors limites.
 				bool SetEnabled(uint32 index, bool on);
 				/// @brief Duplique le modificateur (la copie recoit un identifiant NEUF : deux
 				/// entrees animables independamment, sinon une courbe piloterait les deux).
 				bool Duplicate(uint32 index);
 
+				/// @brief Le rang d'un modificateur d'après son identifiant.
+				/// @param id Identifiant.
+				/// @return Le rang, ou -1.
 				int32 IndexOfId(uint32 id) const;
+				/// @brief Cherche un modificateur par identifiant.
+				/// @param id Identifiant.
+				/// @return Le modificateur, ou nul.
 				NkMeshModifier *FindById(uint32 id);
+				/// @brief Cherche un modificateur par identifiant, en lecture seule.
+				/// @param id Identifiant.
+				/// @return Le modificateur, ou nul.
 				const NkMeshModifier *FindById(uint32 id) const;
 
 				/// @brief APPLIQUER (Blender : « Apply ») : cuit CE modificateur dans le maillage

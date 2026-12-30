@@ -25,12 +25,26 @@ namespace nkentseu {
 		class NkRender2D;
 		class NkTextRenderer;
 
+		/// @brief Le moteur des surimpressions : statistiques, textures et texte par-dessus l'image.
 		class NkOverlayRenderer {
 			public:
+				/// @brief Initialise les surimpressions.
+				/// @param d Périphérique.
+				/// @param r2d Moteur 2D.
+				/// @param txt Moteur de texte.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *d, NkRender2D *r2d, NkTextRenderer *txt);
+				/// @brief Libère les ressources.
 				void Shutdown();
+				/// @brief Ouvre les surimpressions d'une image.
+				/// @param cmd Liste de commandes.
+				/// @param w Largeur.
+				/// @param h Hauteur.
 				void BeginOverlay(NkICommandBuffer *cmd, uint32 w, uint32 h);
+				/// @brief Termine les surimpressions.
 				void EndOverlay();
+				/// @brief Enregistre les tracés en attente.
+				/// @param cmd Liste de commandes.
 				void FlushPending(NkICommandBuffer *cmd);
 
 				/// @brief Notification de resize : Overlay ne possede pas de RT propre,
@@ -40,8 +54,17 @@ namespace nkentseu {
 					mH = h;
 				}
 
+				/// @brief Affiche les statistiques de rendu.
+				/// @param s Les compteurs.
+				/// @param pos Position.
 				void DrawStats(const NkRendererStats &s, NkVec2f pos = {10, 10});
+				/// @brief Affiche une texture.
+				/// @param t Texture.
+				/// @param dst Rectangle de destination.
 				void ShowTexture(NkTexHandle t, NkRectF dst);
+				/// @brief Écrit un texte formaté.
+				/// @param pos Position.
+				/// @param fmt Format, puis ses arguments.
 				void DrawText(NkVec2f pos, const char *fmt, ...);
 
 			private:

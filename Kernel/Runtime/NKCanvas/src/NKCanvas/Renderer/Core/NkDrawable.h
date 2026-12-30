@@ -56,6 +56,7 @@ namespace nkentseu {
 		 */
 		class NkDrawable {
 			public:
+				/// @brief Détruit l'objet et libère ses ressources.
 				virtual ~NkDrawable() noexcept = default;
 
 				/**

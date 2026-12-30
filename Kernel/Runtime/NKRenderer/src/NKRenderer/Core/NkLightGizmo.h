@@ -59,6 +59,7 @@ namespace nkentseu {
 			NK_LightScaleMeaning_Dimensions, ///< largeur/hauteur (area)
 		};
 
+		/// @brief Le dessin et la saisie des lampes dans la vue.
 		class NkLightGizmo {
 			public:
 				// Couleurs : jaune pour une lumiere non selectionnee, teinte plus claire
@@ -80,22 +81,29 @@ namespace nkentseu {
 				//                    passer a une vraie texture ne touchera que BodyIcon().
 				//   Solid3D          l'ancien octaedre, conserve : utile en debogage pour
 				//                    verifier une position en profondeur.
+				/// @brief Le style de dessin.
 				enum class Style : uint8 {
-					NK_Style_Blender_Wire = 0,
-					NK_Style_Unreal_Billboard = 1,
-					NK_Style_Solid_3D = 2
+					NK_Style_Blender_Wire = 0, ///< Traits fins, à la manière d'un logiciel de modélisation.
+					NK_Style_Unreal_Billboard = 1, ///< Pictogramme face à la caméra.
+					NK_Style_Solid_3D = 2 ///< Solides 3D.
 				};
 
+				/// @brief Le style courant, modifiable.
+				/// @return Le style.
 				static Style &StyleRef() {
 					// NK_LIGHT_STYLE (0/1/2) permet de comparer les trois sans recompiler.
 					static Style s = ParseStyleEnv();
 					return s;
 				}
 
+				/// @brief Choisit le style.
+				/// @param s Style.
 				static void SetStyle(Style s) {
 					StyleRef() = s;
 				}
 
+				/// @brief Le style courant.
+				/// @return Le style.
 				static Style GetStyle() {
 					return StyleRef();
 				}
@@ -106,16 +114,23 @@ namespace nkentseu {
 				// symbole et un morceau de geometrie. On les passe par un etat de classe
 				// plutot que par la signature de Draw() pour ne casser aucun appelant ;
 				// non renseignes, on retombe sur les axes du monde (comportement d'avant).
+				/// @brief L'axe droit de la caméra, pour orienter les pictogrammes.
+				/// @return Le vecteur.
 				static NkVec3f &CamRightRef() {
 					static NkVec3f v{1.f, 0.f, 0.f};
 					return v;
 				}
 
+				/// @brief L'axe haut de la caméra.
+				/// @return Le vecteur.
 				static NkVec3f &CamUpRef() {
 					static NkVec3f v{0.f, 1.f, 0.f};
 					return v;
 				}
 
+				/// @brief Fixe les axes de la caméra.
+				/// @param right Axe droit.
+				/// @param up Axe haut.
 				static void SetCameraAxes(NkVec3f right, NkVec3f up) {
 					const float32 lr = right.Len(), lu = up.Len();
 					if (lr > 1e-5f)
@@ -134,6 +149,12 @@ namespace nkentseu {
 					return 14.f; // aligne sur le pick de sommets en mode edition
 				}
 
+				/// @brief Teste si un point de l'écran touche une lampe.
+				/// @param lx Abscisse de la lampe.
+				/// @param ly Ordonnée de la lampe.
+				/// @param px Abscisse du point.
+				/// @param py Ordonnée du point.
+				/// @return Vrai s'il est dans le rayon de saisie.
 				static bool HitScreen(float32 lx, float32 ly, float32 px, float32 py) {
 					const float32 dx = px - lx, dy = py - ly, r = PickRadiusPx();
 					return (dx * dx + dy * dy) <= (r * r);
@@ -145,6 +166,10 @@ namespace nkentseu {
 					return L.position;
 				}
 
+				/// @brief La couleur d'une lampe selon sa sélection.
+				/// @param selected Vrai si sélectionnée.
+				/// @param active Vrai si active.
+				/// @return La couleur.
 				static NkVec4f ColorFor(bool selected, bool active) {
 					if (active)
 						return {1.f, 0.94f, 0.62f, 1.f};
@@ -153,6 +178,9 @@ namespace nkentseu {
 					return {0.62f, 0.58f, 0.30f, 1.f};
 				}
 
+				/// @brief Ce que l'échelle du manipulateur modifie sur une lampe.
+				/// @param t Type de lampe.
+				/// @return La signification.
 				static NkLightScaleMeaning ScaleMeaning(NkLightType t) {
 					switch (t) {
 						case NkLightType::NK_LightType_Directional:
@@ -164,6 +192,9 @@ namespace nkentseu {
 					}
 				}
 
+				/// @brief Dit si une lampe de ce type se déplace.
+				/// @param t Type.
+				/// @return Vrai si oui.
 				static bool CanTranslate(NkLightType t) {
 					// Une directionnelle n'a pas de position utile : le shader n'utilise que
 					// sa direction. La deplacer donnerait un retour visuel sans aucun effet
@@ -171,6 +202,9 @@ namespace nkentseu {
 					return t != NkLightType::NK_LightType_Directional;
 				}
 
+				/// @brief Dit si une lampe de ce type se tourne.
+				/// @param t Type.
+				/// @return Vrai si oui.
 				static bool CanRotate(NkLightType t) {
 					// Une ponctuelle est ISOTROPE : la tourner ne change rien.
 					return t != NkLightType::NK_LightType_Point;

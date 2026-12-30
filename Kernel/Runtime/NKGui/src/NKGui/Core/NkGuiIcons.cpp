@@ -30,7 +30,7 @@ namespace nkentseu {
 			}
 
 			// Copie bornee, toujours terminee. Rend false si le nom est vide ou
-			// s'il a fallu tronquer — un nom tronque se resoudrait mal plus tard,
+			// s'il a fallu tronquer : un nom tronque se resoudrait mal plus tard,
 			// mieux vaut le refuser tout de suite que livrer une poignee piegee.
 			bool NameCopy(char *dst, const char *src) noexcept {
 				if (!src || !*src)
@@ -79,7 +79,7 @@ namespace nkentseu {
 				return NkGuiIconHandle{};
 			// Un glyphe BITMAP n'a aucun sens sans les dimensions de l'atlas : ce
 			// sont elles qui normalisent les UV. Sans elles, le dessin
-			// echantillonnerait en coordonnees PIXELS — soit, pour une region de
+			// echantillonnerait en coordonnees PIXELS : soit, pour une region de
 			// 16 px, seize fois hors de la texture, et EN SILENCE. On refuse donc
 			// la declaration, pour que le defaut apparaisse au chargement du jeu
 			// (poignee invalide, verifiable) et non a l'ecran.
@@ -211,7 +211,7 @@ namespace nkentseu {
 
 		namespace {
 			// Trace un glyphe VECTORIEL : les contours vivent dans la boite unite,
-			// on les mappe dans `r`. Aucun echantillonnage — la geometrie est
+			// on les mappe dans `r`. Aucun echantillonnage : la geometrie est
 			// emise a la taille finale, donc nette a tout facteur DPI, et la
 			// couleur vient entierement de `tint` (recoloration par jeton, sans
 			// atlas par couleur).
@@ -279,7 +279,7 @@ namespace nkentseu {
 			const NkVec2 uv1{static_cast<float32>(g->x + g->w), static_cast<float32>(g->y + g->h)};
 			// Ceinture : AddBitmap refuse deja de declarer un bitmap sans atlas, donc
 			// ce cas n'est plus atteignable par l'API publique. On le garde quand
-			// meme — il vaut mieux ne rien dessiner qu'emettre des UV en pixels.
+			// meme : il vaut mieux ne rien dessiner qu'emettre des UV en pixels.
 			if (set.AtlasW() <= 0 || set.AtlasH() <= 0)
 				return NkGuiIconDraw::NK_GuiIconDraw_None;
 			const float32 sw = static_cast<float32>(set.AtlasW());

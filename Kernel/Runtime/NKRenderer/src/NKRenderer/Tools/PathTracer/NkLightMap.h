@@ -34,13 +34,14 @@ namespace nkentseu {
 
 		/// @brief Un maillage du monde (sommets NON partages entre triangles) ; `uv2` y est ecrit par NkClPlace.
 		struct NkClMesh {
-				NkVertex3D *vertices = nullptr;
-				usize vertexCount = 0;
-				const uint32 *indices = nullptr;
-				usize nIndices = 0;
+				NkVertex3D *vertices = nullptr; ///< Les sommets.
+				usize vertexCount = 0; ///< Leur nombre.
+				const uint32 *indices = nullptr; ///< Les indices.
+				usize nIndices = 0; ///< Leur nombre.
 				bool excluded = false; ///< garde les sondes (feuillage, verre, matiere emissive)
 		};
 
+		/// @brief Les réglages de la cuisson d'une carte de lumière.
 		struct NkClSettings {
 				float32 texel = 0.04f;	///< metres par texel vises (le plus petit, avec `parMetre`)
 				int32 rays = 128;		///< rayons de l'indirect par point
@@ -52,13 +53,13 @@ namespace nkentseu {
 				/// (trois flottants par oeil : les vues, les etapes d'une visite), entre `texel` et `texelMax`. 0 : un
 				/// seul texel.
 				float32 parMetre = 0.f;
-				float32 texelMax = 0.16f;
-				NkVector<float32> yeux;
+				float32 texelMax = 0.16f; ///< Taille maximale d'un texel.
+				NkVector<float32> yeux; ///< Positions des yeux qui guident la résolution.
 				/// @brief le lissage de l'indirect, en texels (0 : aucun) : borne a `lisseParDistance` x la distance
 				///        moyenne
 				/// des surfaces vues (l'eclairement change plus vite pres d'un angle)
 				float32 lisse = 5.f;
-				float32 lisseParDistance = 0.3f;
+				float32 lisseParDistance = 0.3f; ///< Lissage selon la distance.
 				/// @brief LES PICS DE L'INDIRECT : pres d'un ruban de petites lampes, un rayon sur quelques centaines
 				///        tombe a
 				/// deux centimetres de l'une d'elles et pese cent fois les autres ; le lissage en fait des PATES (au
@@ -66,7 +67,7 @@ namespace nkentseu {
 				/// rayons de son tour (le plus fort mis a part). 0 : pas de borne. `lampes` : les candidates du tirage
 				/// des lampes aux impacts (0 : celles du traceur, 8).
 				float32 pic = 0.f;
-				int32 lampes = 0;
+				int32 lampes = 0; ///< Lampes prises en compte.
 				/// @brief LES FUITES. `murs` : deux points que la geometrie separe ne se lissent pas l'un l'autre, et
 				///        la ou un
 				/// mur pose sur un sol coupe un rectangle, le texel partage prend le cote SOMBRE (une fuite est claire,
@@ -92,9 +93,9 @@ namespace nkentseu {
 				/// Fermeture : la somme relancee doit rendre l'indirect brut de la cuisson. `diagMutation`
 				/// (contre-epreuve) : les graines decalees d'un cran, la fermeture doit echouer.
 				const float32 *diag = nullptr;
-				int32 nDiag = 0;
-				float32 radiusDiagnostic = 0.06f;
-				bool diagMutation = false;
+				int32 nDiag = 0; ///< Nombre de points de diagnostic.
+				float32 radiusDiagnostic = 0.06f; ///< Rayon du diagnostic.
+				bool diagMutation = false; ///< Vrai pour la contre-épreuve du diagnostic.
 		};
 
 		/// @brief La borne d'un tour de `n` rayons (`rad` : 3 flottants chacun) : `facteur` x la moyenne de leurs
@@ -102,27 +103,34 @@ namespace nkentseu {
 		/// la plus forte mise a part. Partagee avec les sondes de reflet.
 		float32 NkClClampPeaks(const float32 *rad, int32 n, float32 factor);
 
+		/// @brief Un rectangle de l'atlas.
 		struct NkClRect {
+				/// @brief Position, tranche et taille du rectangle dans l'atlas.
 				int32 x = 0, y = 0, slice = 0, nu = 0, nv = 0;
 				usize first = 0; ///< la place de son premier texel dans NkClAtlas::point
 		};
 
+		/// @brief L'atlas d'une carte de lumière.
 		struct NkClAtlas {
 				int32 W = 0, H = 0, tranches = 0, base = 0; ///< `base` : 2 ny, la premiere tranche de la carte
 				float32 texel = 0.f;						///< le texel retenu
-				NkVector<NkClRect> rects;
+				NkVector<NkClRect> rects; ///< Les rectangles.
 				NkVector<int32> point; ///< par texel des rectangles : l'index de son point
-				NkVector<float32> pos, nor;
+				NkVector<float32> pos, nor; ///< Positions et normales des texels.
 				NkVector<float32> tx; ///< par point : le texel de sa surface (m)
 
+				/// @brief Dit si l'atlas est prêt.
+				/// @return Vrai si oui.
 				bool Ready() const {
 					return tranches > 0 && point.Size() > 0u;
 				}
 		};
 
+		/// @brief Les mesures d'une cuisson.
 		struct NkClStats {
+				/// @brief Temps du direct, de l'indirect et de la finition, en millisecondes.
 				float64 msDirect = 0.0, msIndirect = 0.0, msEnd = 0.0;
-				uint64 directRays = 0, indirectRays = 0;
+				uint64 directRays = 0, indirectRays = 0; ///< Rayons directs et indirects.
 				usize points = 0, texels = 0, caches = 0; ///< caches : points enfermes, repris de leurs voisins
 				float64 partPics = 0.0; ///< la part de l'indirect que la borne des pics a retiree (NkClSettings::pic)
 		};
@@ -152,10 +160,19 @@ namespace nkentseu {
 		/// NkTcEclairementDirect : la contre-epreuve). Critere : cuit / reference dans [0,97 ; 1,03] partout, la
 		/// mutation dehors. Rend faux sans scene preparee.
 		struct NkClBench {
+				/// @brief Moyennes de référence, cuites et muettes.
 				float64 reference[3] = {0.0, 0.0, 0.0}, baked[3] = {0.0, 0.0, 0.0}, mute[3] = {0.0, 0.0, 0.0};
-				usize points[3] = {0, 0, 0};
+				usize points[3] = {0, 0, 0}; ///< Nombre de points comparés.
 		};
 
+		/// @brief Compare l'éclairement direct cuit à une référence.
+		/// @param a L'atlas.
+		/// @param r Réglages.
+		/// @param n Nombre de points.
+		/// @param tirages Nombre de tirages.
+		/// @param b Reçoit la mesure.
+		/// @param group Groupe de fils.
+		/// @return Faux si la comparaison est impossible.
 		bool NkClDirectBench(const NkClAtlas &a, const NkClSettings &r, usize n, int32 tirages, NkClBench &b,
 							threading::NkThreadPool *group = nullptr);
 
@@ -164,6 +181,12 @@ namespace nkentseu {
 		/// tout ce que la cuisson lit : les points, les reglages, la geometrie, les matieres, les sources, le soleil,
 		/// le ciel (le contenu des images des cartes n'y est pas : seulement leur chemin).
 		uint64 NkClKey(const NkClAtlas &a, const NkClSettings &r, const NkSdSettings &sondes, const NkScArchviz &s);
+		/// @brief Écrit une carte de lumière sur disque.
+		/// @param path Chemin.
+		/// @param key Clé de la scène.
+		/// @param a L'atlas.
+		/// @param v Volume des sondes.
+		/// @return Faux en cas d'échec.
 		bool NkClWrite(const char *path, uint64 key, const NkClAtlas &a, const NkSdVolume &v);
 		/// @brief Ajoute la carte du fichier au volume des sondes (comme NkClBake) ; faux si absente, d'une autre cle
 		///        ou

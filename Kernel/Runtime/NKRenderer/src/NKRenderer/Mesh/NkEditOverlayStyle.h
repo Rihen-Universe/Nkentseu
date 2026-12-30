@@ -69,8 +69,8 @@ namespace nkentseu {
 
 				/// @brief ── CENTRES DE FACE : memes etats, un cran plus discret au repos
 				static constexpr float32 kHalfFace = 1.4f;
-				static constexpr float32 kHalfFaceSel = 1.8f;
-				static constexpr float32 kHalfFaceActive = 2.0f;
+				static constexpr float32 kHalfFaceSel = 1.8f; ///< Demi-largeur d'une face sélectionnée.
+				static constexpr float32 kHalfFaceActive = 2.0f; ///< Demi-largeur de la face active.
 
 				/// @brief ⚠️ ZERO : BLENDER N'EN DESSINE PAS. Mesure du 18/09 sur 053421 et
 				///    054024 -- le sommet est un carre PLEIN, noir ou orange, et rien
@@ -129,6 +129,7 @@ namespace nkentseu {
 				//    ⚠️ LE SEPTIEME MARQUEUR N'EST PAS UN PROBLEME DE PROFONDEUR : tripler
 				//       le decalage ne le fait pas apparaitre. Sa cause est ailleurs, et
 				//       elle n'est pas encore trouvee.
+				/// @brief Décalage vers la caméra pour ne pas se confondre avec la surface.
 				static constexpr float32 kShiftTowardCamera = 2.2f;
 
 				// ── COULEURS ───────────────────────────────────────────────────
@@ -164,14 +165,20 @@ namespace nkentseu {
 					return NkVec4f{1.f, 0.155f, 0.f, 1.f};
 				}
 
+				/// @brief La couleur de l'élément actif.
+				/// @return La couleur.
 				static NkVec4f Active() {
 					return NkVec4f{1.f, 1.f, 1.f, 1.f};
 				}
 
+				/// @brief La couleur du liseré.
+				/// @return La couleur.
 				static NkVec4f Rim() {
 					return NkVec4f{0.f, 0.f, 0.f, 0.9f};
 				}
 
+				/// @brief La couleur des arêtes.
+				/// @return La couleur.
 				static NkVec4f Edge() {
 					return NkVec4f{0.f, 0.f, 0.f, 1.f};
 				}

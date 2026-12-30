@@ -39,10 +39,10 @@ namespace nkentseu {
 		 *        facultatifs et son poids par défaut.
 		 */
 		struct NkGLTFWriteMorph {
-				NkString name;
+				NkString name; ///< Nom de la forme clé.
 				const math::NkVec3f *dPos = nullptr;	///< un delta par sommet (obligatoire)
 				const math::NkVec3f *dNormal = nullptr; ///< facultatif
-				float32 defaultWeight = 0.f;
+				float32 defaultWeight = 0.f; ///< Poids par défaut.
 		};
 
 		/**
@@ -53,20 +53,20 @@ namespace nkentseu {
 		 * exportes dans le .glb ». Sans parties, le fichier est celui d'avant, octet pour octet.
 		 */
 		struct NkGLTFWritePart {
-				NkString name = NkString("Partie");
-				const math::NkVec3f *positions = nullptr;
+				NkString name = NkString("Partie"); ///< Nom de la partie.
+				const math::NkVec3f *positions = nullptr; ///< Positions des sommets.
 				const math::NkVec3f *normals = nullptr; ///< facultatif
 				const math::NkVec2f *uvs = nullptr;		///< facultatif (obligatoire avec une texture)
-				uint32 vertexCount = 0;
-				const uint32 *indices = nullptr;
-				uint32 indexCount = 0;
-				float32 baseColor[4] = {0.8f, 0.8f, 0.8f, 1.f};
-				float32 roughness = 0.6f;
+				uint32 vertexCount = 0; ///< Nombre de sommets.
+				const uint32 *indices = nullptr; ///< Indices.
+				uint32 indexCount = 0; ///< Nombre d'indices.
+				float32 baseColor[4] = {0.8f, 0.8f, 0.8f, 1.f}; ///< Couleur de base.
+				float32 roughness = 0.6f; ///< Rugosité.
 				const float32 *joints4 = nullptr; ///< facultatif : 4 indices de joints de la peau principale par sommet
 				const float32 *weights4 = nullptr; ///< 4 poids par sommet
 				NkString baseColorPng;	 ///< facultatif : le chemin d'un PNG (sa couche alpha compte si alphaBlend)
 				bool alphaBlend = false; ///< alphaMode BLEND (des cartes de poils)
-				bool doubleSided = false;
+				bool doubleSided = false; ///< Vrai pour afficher les deux faces.
 		};
 
 		/**
@@ -74,15 +74,15 @@ namespace nkentseu {
 		 *        maillages de plus.
 		 */
 		struct NkGLTFWriteDesc {
-				NkString name = NkString("Maillage");
-				const math::NkVec3f *positions = nullptr;
+				NkString name = NkString("Maillage"); ///< Nom du maillage.
+				const math::NkVec3f *positions = nullptr; ///< Positions des sommets.
 				const math::NkVec3f *normals = nullptr; ///< facultatif
 				const math::NkVec2f *uvs = nullptr;		///< facultatif
-				uint32 vertexCount = 0;
-				const uint32 *indices = nullptr;
-				uint32 indexCount = 0;
-				float32 baseColor[4] = {0.8f, 0.8f, 0.8f, 1.f};
-				float32 roughness = 0.6f;
+				uint32 vertexCount = 0; ///< Nombre de sommets.
+				const uint32 *indices = nullptr; ///< Indices.
+				uint32 indexCount = 0; ///< Nombre d'indices.
+				float32 baseColor[4] = {0.8f, 0.8f, 0.8f, 1.f}; ///< Couleur de base.
+				float32 roughness = 0.6f; ///< Rugosité.
 				/// @brief (07/12/2026) Les indices suivent L'ENROULEMENT DU DEPOT (celui que
 				/// LoadGLTF produit en echangeant les deux derniers indices de chaque triangle, voir
 				/// NkGLTFLoader.cpp) : l'ecrivain les rend alors a la norme glTF (CCW vu de dehors), et un
@@ -102,12 +102,12 @@ namespace nkentseu {
 				/// (la part f de sa torsion) dans son noeud glTF ; relus par ParseGLTFNodes (NkGLTFNode). Hors du
 				/// chemin de rendu. Contre-epreuve : NK_EXPORT_GLTF_SANS_TORSION=1 n'ecrit pas ces extras.
 				const NkString *jointTwistSource = nullptr;
-				const float32 *jointTwistFraction = nullptr;
+				const float32 *jointTwistFraction = nullptr; ///< Part de torsion reportée, par os.
 				/// @brief (08/12/2026) FACULTATIF : les OS D'AIDE, un par joint. Un joint dont la source
 				/// n'est pas vide recoit `extras.swingSource` et `extras.swingFraction` ; sinon rien ne s'ecrit (au
 				/// bit).
 				const NkString *jointSwingSource = nullptr;
-				const float32 *jointSwingFraction = nullptr;
+				const float32 *jointSwingFraction = nullptr; ///< Part de basculement reportée, par os.
 				const math::NkMat4f *inverseBind = nullptr; ///< facultatif : sinon inverse(jointWorld)
 				const float32 *joints4 = nullptr;			///< 4 indices par sommet (flottants, comme NkVertexSkinned)
 				const float32 *weights4 = nullptr;			///< 4 poids par sommet
@@ -117,13 +117,13 @@ namespace nkentseu {
 				/// renormalise JOINTS_0 seul pour le GPU). Contre-epreuve : NK_EXPORT_GLTF_4_INFLUENCES=1
 				/// ignore ce second jeu (l'export d'avant : les 4 premieres, renormalisees).
 				const float32 *joints4b = nullptr;
-				const float32 *weights4b = nullptr;
+				const float32 *weights4b = nullptr; ///< Poids des quatre influences supplémentaires.
 
 				// ── Les formes ───────────────────────────────────────────────────
-				NkVector<NkGLTFWriteMorph> morphs;
+				NkVector<NkGLTFWriteMorph> morphs; ///< Les formes clés.
 
 				// ── (22/11/2026) Les maillages de plus, sous la meme peau ─────────
-				NkVector<NkGLTFWritePart> parts;
+				NkVector<NkGLTFWritePart> parts; ///< Les parties du maillage.
 		};
 
 		/**

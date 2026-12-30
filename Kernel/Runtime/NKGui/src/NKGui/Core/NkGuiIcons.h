@@ -21,7 +21,7 @@ namespace nkentseu {
 
 		struct NkGuiDrawList;
 
-		/// Longueur maximale d'un nom de glyphe, copie DANS le jeu. Bornee pour
+		/// @brief Longueur maximale d'un nom de glyphe, copie DANS le jeu. Bornee pour
 		/// ne dependre d'aucune duree de vie cote appelant : l'application peut
 		/// construire ses noms sur la pile.
 		static constexpr int32 NkGuiIconNameMax = 48;
@@ -81,7 +81,7 @@ namespace nkentseu {
 		enum class NkGuiIconDraw : uint8 {
 			NK_GuiIconDraw_None = 0, ///< rien dessine (poignee invalide, etrangere, ou rect nul)
 			NK_GuiIconDraw_Glyph,	 ///< le glyphe demande
-			NK_GuiIconDraw_Fallback	 ///< le glyphe de SECOURS — la demande n'a pas abouti, et on le dit
+			NK_GuiIconDraw_Fallback	 ///< le glyphe de SECOURS : la demande n'a pas abouti, et on le dit
 		};
 
 		/**
@@ -97,11 +97,11 @@ namespace nkentseu {
 		 * @struct NkGuiIconContour
 		 * @brief Un contour d'un glyphe vectoriel. Les points vivent dans le tampon du
 		 * jeu ; ceux-ci sont exprimes dans la **boite unite [0,1]^2**, y vers le
-		 * bas — donc independants de la taille finale et du DPI.
+		 * bas : donc independants de la taille finale et du DPI.
 		 */
 		struct NkGuiIconContour {
 				int32 first = 0; ///< 1er point dans le tampon du jeu
-				int32 count = 0;
+				int32 count = 0; ///< Nombre de points du contour.
 				bool filled = true;		   ///< true : rempli (convexe) ; false : trait
 				bool closed = true;		   ///< trait : relie le dernier point au premier
 				float32 thickness = 0.08f; ///< trait : epaisseur en UNITES DE BOITE
@@ -114,12 +114,12 @@ namespace nkentseu {
 		 * poignee.
 		 */
 		struct NkGuiIconGlyph {
-				char name[NkGuiIconNameMax] = {};
-				NkGuiIconKind kind = NkGuiIconKind::NK_GuiIconKind_Bitmap;
+				char name[NkGuiIconNameMax] = {}; ///< Nom de l'icône.
+				NkGuiIconKind kind = NkGuiIconKind::NK_GuiIconKind_Bitmap; ///< Genre de l'icône.
 				// ── Bitmap ──
 				int32 x = 0, y = 0, w = 0, h = 0; ///< pixels dans l'atlas
 				uint32 texId = 0;				  ///< 0 = la texture du jeu
-				// ── Path ──
+				/// @brief ── Path ──
 				int32 firstContour = 0, contourCount = 0;
 		};
 
@@ -138,7 +138,7 @@ namespace nkentseu {
 				/**
 				 * @fn Reset
 				 * @brief Vide le jeu et lui attribue un identifiant NEUF : les poignees
-				 * rendues avant deviennent etrangeres, donc rejetees — jamais
+				 * rendues avant deviennent etrangeres, donc rejetees : jamais
 				 * reinterpretees. `texId`/`atlasW`/`atlasH` ne servent qu'aux
 				 * glyphes `Bitmap` ; un jeu 100 % vectoriel passe `Reset(0,0,0)`.
 				 * @param texId Texture de l'atlas des glyphes `Bitmap` ; 0 pour un jeu tout vectoriel.
@@ -153,7 +153,7 @@ namespace nkentseu {
 				 * @brief Ajoute une decoupe et rend sa poignee. Poignee invalide si le nom
 				 * est vide, la region degeneree, ou hors de l'atlas.
 				 * `texId` = 0 : la region utilise la texture du jeu. Une texture
-				 * par region est permise — c'est le modele « une texture par
+				 * par region est permise : c'est le modele « une texture par
 				 * icone » de NKCraft, qui passe donc sans rien changer.
 				 * Un nom deja present est REMPLACE, poignee conservee : recharger
 				 * un jeu n'invalide pas ce que l'application tient.
@@ -175,7 +175,7 @@ namespace nkentseu {
 				 * @brief Ouvre un glyphe vectoriel VIDE et rend sa poignee. Les contours
 				 * s'ajoutent ensuite par `AddContour`, qui n'agit que sur le
 				 * DERNIER glyphe vectoriel ouvert (les contours d'un glyphe sont
-				 * contigus) — `AddContour` le refuse autrement plutot que de
+				 * contigus) : `AddContour` le refuse autrement plutot que de
 				 * melanger deux dessins en silence.
 				 * @param name Nom du glyphe ; vide : refusé.
 				 * @return La poignée du glyphe ouvert, ou une poignée invalide.
@@ -245,7 +245,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn AtlasW
-				 * @brief Dimensions de l'atlas, en pixels — necessaires pour normaliser
+				 * @brief Dimensions de l'atlas, en pixels : necessaires pour normaliser
 				 * les UV d'un glyphe `Bitmap`. 0 pour un jeu purement vectoriel.
 				 * @return La largeur posée par NkGuiIconSet::Reset.
 				 */
@@ -272,7 +272,7 @@ namespace nkentseu {
 				const NkGuiIconGlyph *Glyph(NkGuiIconHandle h) const noexcept;
 				/**
 				 * @fn GlyphAt
-				 * @brief Enumeration par indice — pour un inspecteur, un serialiseur ou
+				 * @brief Enumeration par indice : pour un inspecteur, un serialiseur ou
 				 * le futur NkUIDesign, qui doit pouvoir LISTER et EDITER ce que
 				 * l'application a declare.
 				 * @param index Indice du glyphe, de 0 à Count() - 1.
@@ -311,7 +311,7 @@ namespace nkentseu {
 				NkVector<NkVec2> mPoints;
 				NkGuiIconHandle mFallback;
 				uint32 mTexId = 0;
-				uint32 mSetId = 0;	  ///< distingue deux jeux — voir NkGuiIconHandle
+				uint32 mSetId = 0;	  ///< distingue deux jeux : voir NkGuiIconHandle
 				int32 mOpenPath = -1; ///< indice du dernier glyphe vectoriel ouvert
 				int32 mAtlasW = 0, mAtlasH = 0;
 		};
@@ -319,11 +319,11 @@ namespace nkentseu {
 		// ── DESSIN ───────────────────────────────────────────────────────────
 		// `Bitmap` : emet un quad dont les UV echantillonnent EXACTEMENT la
 		// region declaree. `Path` : emet la geometrie des contours mise a
-		// l'echelle de `r` — aucun echantillonnage, donc net a tout facteur DPI.
+		// l'echelle de `r` : aucun echantillonnage, donc net a tout facteur DPI.
 		//
 		// `tint` multiplie l'echantillon (Bitmap) ou colore les contours (Path) :
 		// les glyphes se teintent par un JETON DE THEME. Aucune couleur en dur
-		// ici — c'est l'appelant qui passe le jeton, volontairement : la
+		// ici : c'est l'appelant qui passe le jeton, volontairement : la
 		// bibliotheque ne devine pas le role d'une icone.
 		//
 		// Le retour dit ce qui s'est passe. Ne pas l'ignorer : c'est lui qui

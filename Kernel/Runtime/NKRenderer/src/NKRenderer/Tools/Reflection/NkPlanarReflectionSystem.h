@@ -52,23 +52,24 @@ namespace nkentseu {
 		///   BOTH       = les deux faces visibles, chacune avec son propre RT
 		///                (twoSided force auto -> active la 2eme passe miroir)
 		enum class NkPlanarFaceMode : uint8 {
-			NK_PlanarFaceMode_Front_Only = 0,
-			NK_PlanarFaceMode_Back_Only = 1,
-			NK_PlanarFaceMode_Both = 2
+			NK_PlanarFaceMode_Front_Only = 0, ///< Reflet visible de face seulement.
+			NK_PlanarFaceMode_Back_Only = 1, ///< De dos seulement.
+			NK_PlanarFaceMode_Both = 2 ///< Des deux côtés.
 		};
 
+		/// @brief La description d'un reflet plan.
 		struct NkPlanarReflectionDesc {
 				/// @brief Plane equation : N . (P - point) = 0. Normale orientee vers le
 				/// "cote actif" (cote dont on capture les objets pour le miroir).
 				NkVec3f normal = {0.f, 1.f, 0.f};
-				NkVec3f point = {0.f, 0.f, 0.f};
+				NkVec3f point = {0.f, 0.f, 0.f}; ///< Un point du plan.
 
 				/// @brief Dimensions du RT (souvent demi-resolution suffit pour un effet
 				/// de reflet realiste).
 				uint32 rtWidth = 512;
-				uint32 rtHeight = 256;
-				bool hdr = true;
-				NkString debugName;
+				uint32 rtHeight = 256; ///< Hauteur de la cible de rendu.
+				bool hdr = true; ///< Vrai pour une large plage lumineuse.
+				NkString debugName; ///< Nom de mise au point.
 
 				/// @brief Material cible : recevra le RT (binding "albedo") + le
 				/// mirrorViewProj (via UBO Camera). Si invalide, le systeme rend
@@ -96,30 +97,48 @@ namespace nkentseu {
 				/// coordonnees
 				/// d'ecran). twoSided et faceMode ne s'y appliquent pas.
 				bool pbr = false;
-				NkVector<NkMatInstHandle> pbrTargets;
+				NkVector<NkMatInstHandle> pbrTargets; ///< Matériaux qui reçoivent le reflet.
 		};
 
+		/// @brief L'identifiant d'un reflet plan.
 		struct NkPlanarReflectionHandle {
-				uint32 idx = ~0u;
+				uint32 idx = ~0u; ///< Rang du reflet, invalide par défaut.
 
+				/// @brief Dit si l'identifiant désigne un reflet.
+				/// @return Vrai si oui.
 				bool IsValid() const {
 					return idx != ~0u;
 				}
 		};
 
+		/// @brief Le système des reflets plans.
 		class NkPlanarReflectionSystem {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkPlanarReflectionSystem() = default;
 
+				/// @brief Libère le système.
 				~NkPlanarReflectionSystem() {
 					Shutdown();
 				}
 
+				/// @brief Initialise le système.
+				/// @param dev Périphérique.
+				/// @param texLib Textures.
+				/// @param matSys Système de matériaux.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *dev, NkTextureLibrary *texLib, NkMaterialSystem *matSys);
+				/// @brief Libère les ressources.
 				void Shutdown();
 
+				/// @brief Enregistre un reflet.
+				/// @param desc Description.
+				/// @return Son identifiant.
 				NkPlanarReflectionHandle Register(const NkPlanarReflectionDesc &desc);
+				/// @brief Retire un reflet.
+				/// @param handle Identifiant.
 				void Unregister(NkPlanarReflectionHandle handle);
+				/// @brief Retire tous les reflets.
 				void Clear();
 
 				/// @brief Appele par NkRendererImpl entre EndScene et le Flush principal :

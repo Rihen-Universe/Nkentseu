@@ -24,9 +24,9 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	enum class NkGLProfile : uint32 {
-		NK_GLProfile_Core = 0,
-		NK_GLProfile_Compatibility = 1,
-		NK_GLProfile_ES = 2,
+		NK_GLProfile_Core = 0, ///< Profil cœur.
+		NK_GLProfile_Compatibility = 1, ///< Profil de compatibilité.
+		NK_GLProfile_ES = 2, ///< OpenGL ES.
 
 		// Alias de compatibilité mis en commentaire au renommage des valeurs (NK_<Type>_<Mots>, 24/12/2026) :
 		// ils valaient la valeur principale, dont ils prennent désormais le nom.
@@ -43,11 +43,11 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	enum class NkGLContextFlags : uint32 {
-		NK_GLContextFlags_None = 0,
-		NK_GLContextFlags_Debug = 1 << 0,
-		NK_GLContextFlags_Forward_Compat = 1 << 1,
-		NK_GLContextFlags_Robust_Access = 1 << 2,
-		NK_GLContextFlags_No_Error = 1 << 3,
+		NK_GLContextFlags_None = 0, ///< Aucun drapeau.
+		NK_GLContextFlags_Debug = 1 << 0, ///< Contexte de débogage.
+		NK_GLContextFlags_Forward_Compat = 1 << 1, ///< Compatible vers l'avant.
+		NK_GLContextFlags_Robust_Access = 1 << 2, ///< Accès robuste.
+		NK_GLContextFlags_No_Error = 1 << 3, ///< Sans contrôle d'erreur.
 
 		// Alias de compatibilité mis en commentaire au renommage des valeurs (NK_<Type>_<Mots>, 24/12/2026) :
 		// ils valaient la valeur principale, dont ils prennent désormais le nom.
@@ -88,9 +88,9 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	enum class NkGLSwapInterval : int32 {
-		NK_GLSwapInterval_Immediate = 0,
-		NK_GLSwapInterval_VSync = 1,
-		NK_GLSwapInterval_Adaptive_VSync = -1,
+		NK_GLSwapInterval_Immediate = 0, ///< Affichage immédiat.
+		NK_GLSwapInterval_VSync = 1, ///< Synchronisé avec l'écran.
+		NK_GLSwapInterval_Adaptive_VSync = -1, ///< Synchronisation adaptative.
 
 		// Alias de compatibilité mis en commentaire au renommage des valeurs (NK_<Type>_<Mots>, 24/12/2026) :
 		// ils valaient la valeur principale, dont ils prennent désormais le nom.
@@ -106,12 +106,12 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkGLXHints {
-			bool stereoRendering = false;
-			bool floatingPointFB = false;
-			bool transparentWindow = false;
-			bool allowPixmap = false;
-			bool allowPbuffer = false;
-			int32 redBits = 8, greenBits = 8, blueBits = 8, alphaBits = 8;
+			bool stereoRendering = false; ///< Rendu stéréoscopique.
+			bool floatingPointFB = false; ///< Tampon en virgule flottante.
+			bool transparentWindow = false; ///< Fenêtre transparente.
+			bool allowPixmap = false; ///< Autorise les pixmaps.
+			bool allowPbuffer = false; ///< Autorise les pbuffers.
+			int32 redBits = 8, greenBits = 8, blueBits = 8, alphaBits = 8; ///< Bits par composante.
 	};
 
 	/**
@@ -121,10 +121,10 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkEGLHints {
-			int32 redBits = 8, greenBits = 8, blueBits = 8, alphaBits = 8;
-			bool bindToTextureRGBA = false;
-			bool pbufferSurface = false;
-			bool openGLConformant = false;
+			int32 redBits = 8, greenBits = 8, blueBits = 8, alphaBits = 8; ///< Bits par composante.
+			bool bindToTextureRGBA = false; ///< Surface liable comme texture RGBA.
+			bool pbufferSurface = false; ///< Surface pbuffer.
+			bool openGLConformant = false; ///< Exige la conformité OpenGL.
 	};
 
 	/**
@@ -134,12 +134,12 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkOpenGLRuntimeOptions {
-			/// @brief If true, the context may auto-load OpenGL entry points via an internal loader.
-			/// When NK_NO_GLAD2 is defined, this option is ignored and external loading is expected.
+			/// @brief Si vrai, le contexte peut charger lui-même les points d'entrée OpenGL par un chargeur interne.
+			/// Quand NK_NO_GLAD2 est défini, cette option est ignorée et le chargement externe est attendu.
 			bool autoLoadEntryPoints = false;
-			bool validateVersion = true;
-			bool installDebugCallback = true;
-			uint32 debugSeverityLevel = 2;
+			bool validateVersion = true; ///< Vérifie la version obtenue.
+			bool installDebugCallback = true; ///< Installe le rappel de débogage.
+			uint32 debugSeverityLevel = 2; ///< Gravité minimale des messages de débogage.
 	};
 
 	/**
@@ -151,30 +151,32 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkOpenGLDesc {
-			int32 majorVersion = 4;
-			int32 minorVersion = 6;
-			NkGLProfile profile = NkGLProfile::NK_GLProfile_Core;
+			int32 majorVersion = 4; ///< Version majeure voulue.
+			int32 minorVersion = 6; ///< Version mineure voulue.
+			NkGLProfile profile = NkGLProfile::NK_GLProfile_Core; ///< Profil voulu.
+			/// @brief Drapeaux du contexte.
 			NkGLContextFlags contextFlags = NkGLContextFlags::NK_GLContextFlags_Forward_Compat;
 
-			int32 colorBits = 32;
-			int32 redBits = 8;
-			int32 greenBits = 8;
-			int32 blueBits = 8;
-			int32 alphaBits = 8;
-			int32 depthBits = 24;
-			int32 stencilBits = 8;
-			int32 msaaSamples = 0;
-			bool srgbFramebuffer = true;
-			bool doubleBuffer = true;
-			bool accumBuffer = false;
+			int32 colorBits = 32; ///< Bits de couleur.
+			int32 redBits = 8; ///< Bits de rouge.
+			int32 greenBits = 8; ///< Bits de vert.
+			int32 blueBits = 8; ///< Bits de bleu.
+			int32 alphaBits = 8; ///< Bits d'alpha.
+			int32 depthBits = 24; ///< Bits de profondeur.
+			int32 stencilBits = 8; ///< Bits de pochoir.
+			int32 msaaSamples = 0; ///< Nombre d'échantillons d'anticrénelage.
+			bool srgbFramebuffer = true; ///< Tampon d'image sRGB.
+			bool doubleBuffer = true; ///< Double tampon.
+			bool accumBuffer = false; ///< Tampon d'accumulation.
 
-			NkGLSwapInterval swapInterval = NkGLSwapInterval::NK_GLSwapInterval_VSync;
+			NkGLSwapInterval swapInterval = NkGLSwapInterval::NK_GLSwapInterval_VSync; ///< Intervalle d'échange.
 
-			NkOpenGLRuntimeOptions runtime;
+			NkOpenGLRuntimeOptions runtime; ///< Réglages d'exécution.
 
+			/// @brief Format de pixels de repli WGL.
 			NkWGLFallbackPixelFormat wglFallback = NkWGLFallbackPixelFormat::Standard();
-			NkGLXHints glxHints;
-			NkEGLHints eglHints;
+			NkGLXHints glxHints; ///< Indications GLX.
+			NkEGLHints eglHints; ///< Indications EGL.
 
 			/**
 			 * @fn Desktop46

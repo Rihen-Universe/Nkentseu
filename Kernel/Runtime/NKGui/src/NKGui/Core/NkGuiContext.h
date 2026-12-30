@@ -31,9 +31,9 @@ namespace nkentseu {
 		 * @brief Version de NKGui, distincte de celle du moteur.
 		 */
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiVersion {
-				static constexpr int32 Major = 0;
-				static constexpr int32 Minor = 1;
-				static constexpr int32 Patch = 0;
+				static constexpr int32 Major = 0; ///< Numéro majeur de la version du module.
+				static constexpr int32 Minor = 1; ///< Numéro mineur de la version du module.
+				static constexpr int32 Patch = 0; ///< Numéro de correctif de la version du module.
 				/**
 				 * @fn String
 				 * @brief La version en texte, « majeur.mineur.correctif ».
@@ -49,19 +49,19 @@ namespace nkentseu {
 		 * @note Chaque champ est aussi un jeton nommé, lisible et modifiable par NkGuiThemeColor et NkGuiThemeScalar.
 		 */
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiTheme {
-				NkColor bgPrimary = {26, 29, 36, 255};
-				NkColor panel = {38, 42, 52, 255};
-				NkColor header = {46, 51, 63, 255};
-				NkColor button = {58, 64, 80, 255};
-				NkColor buttonHover = {78, 92, 120, 255};
-				NkColor buttonActive = {96, 150, 230, 255};
-				NkColor border = {86, 94, 112, 255};
-				NkColor text = {230, 232, 240, 255};
+				NkColor bgPrimary = {26, 29, 36, 255}; ///< Couleur de fond principale.
+				NkColor panel = {38, 42, 52, 255}; ///< Couleur de fond des panneaux.
+				NkColor header = {46, 51, 63, 255}; ///< Couleur des en-têtes et barres de titre.
+				NkColor button = {58, 64, 80, 255}; ///< Couleur d'un bouton au repos.
+				NkColor buttonHover = {78, 92, 120, 255}; ///< Couleur d'un bouton survolé.
+				NkColor buttonActive = {96, 150, 230, 255}; ///< Couleur d'un bouton enfoncé.
+				NkColor border = {86, 94, 112, 255}; ///< Couleur des bordures.
+				NkColor text = {230, 232, 240, 255}; ///< Couleur du texte.
 				NkColor textDisabled = {120, 124, 134, 255}; ///< texte grisé (désactivé)
 				NkColor selection = {64, 110, 200, 235};	 ///< fond d'élément sélectionné
-				NkColor accent = {96, 165, 250, 255};
+				NkColor accent = {96, 165, 250, 255}; ///< Couleur d'accent (sélection, mise en avant).
 				NkColor track = {30, 34, 43, 255}; ///< fond de slider
-				// Onglets de dock — distincts du fond de la barre (personnalisables).
+				// Onglets de dock : distincts du fond de la barre (personnalisables).
 				NkColor tabBar = {22, 25, 31, 255};	   ///< fond de la BARRE d'onglets
 				NkColor tab = {40, 45, 56, 255};	   ///< onglet inactif (≠ barre)
 				NkColor tabHover = {58, 64, 80, 255};  ///< onglet survolé
@@ -85,7 +85,7 @@ namespace nkentseu {
 				NkColor danger = {232, 106, 106, 255};		   ///< [12] etat : erreur/suppression
 				NkColor info = {88, 166, 255, 255};			   ///< [7] etat : information
 
-				float32 rounding = 5.f;
+				float32 rounding = 5.f; ///< Rayon des coins arrondis, en pixels.
 				float32 roundingSmall = 4.f;   ///< cases a cocher, pastilles
 				float32 roundingLarge = 12.f;  ///< cartes, panneaux flottants
 				float32 borderThickness = 1.f; ///< epaisseur par defaut d'un contour
@@ -93,18 +93,18 @@ namespace nkentseu {
 				float32 framePadY = 6.f;	   ///< padding vertical interne d'un widget
 
 				// ── Convention d'onglet ACTIF (ajout 2026-08-31, OPT-IN) ─────────
-				// Faux (defaut) : actif = `panel` sur barre `tabBar` — l'historique,
-				// et NKCode ne bouge pas d'un octet. Vrai : actif = `bgPrimary` sur
-				// barre `panel` (convention V2 des maquettes Banani de NkUIDesign :
-				// l'onglet actif rejoint le FOND de la zone document). En FIN de
-				// struct, apres les champs enumeres par NkGuiThemeTokens — les
-				// offsets de la table ne bougent pas.
+				/// @brief Faux (defaut) : actif = `panel` sur barre `tabBar`, l'historique,
+				/// et NKCode ne bouge pas d'un octet. Vrai : actif = `bgPrimary` sur
+				/// barre `panel` (convention V2 des maquettes Banani de NkUIDesign :
+				/// l'onglet actif rejoint le FOND de la zone document). En FIN de
+				/// struct, apres les champs enumeres par NkGuiThemeTokens : les
+				/// offsets de la table ne bougent pas.
 				bool tabActiveIsWindowBg = false;
 		};
 
 		// ── DESCRIPTION DES JETONS (pour un futur NKUIEditor) ──────────────────
 		// Regle du depot : un composant doit pouvoir etre DECRIT, pas seulement
-		// appele — sinon aucun editeur ne peut le composer ni le sauver. Premier
+		// appele : sinon aucun editeur ne peut le composer ni le sauver. Premier
 		// etage de cette description : le theme s'ENUMERE. Un editeur (ou un
 		// serialiseur, ou un selecteur de theme) parcourt la table sans connaitre
 		// un seul nom de champ a la compilation.
@@ -124,7 +124,7 @@ namespace nkentseu {
 		struct NkGuiTokenDesc {
 				const char *name;  ///< nom stable du jeton ("accent", "rounding"…)
 				const char *group; ///< regroupement pour l'interface ("surface", "texte", "etat", "geometrie")
-				NkGuiTokenType type = NkGuiTokenType::NK_GuiTokenType_Color;
+				NkGuiTokenType type = NkGuiTokenType::NK_GuiTokenType_Color; ///< Genre du jeton de thème.
 				uint16 offset = 0; ///< decalage dans NkGuiTheme (offsetof)
 		};
 
@@ -153,25 +153,25 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API float32 *NkGuiThemeScalar(NkGuiTheme &theme, const char *name) noexcept;
 
-		// Theme de COLORATION SYNTAXIQUE (langages) — partage avec l'editeur de code.
+		// Theme de COLORATION SYNTAXIQUE (langages) : partage avec l'editeur de code.
 		// Defauts type VS Code Dark+. Modifiable via Preferences > Langages.
 		/**
 		 * @struct NkGuiSyntax
 		 * @brief Couleurs de la coloration syntaxique, partagées avec l'éditeur de code.
 		 */
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiSyntax {
-				NkColor text = {212, 212, 212, 255};
-				NkColor keyword = {86, 156, 214, 255};
-				NkColor type = {78, 201, 176, 255};
-				NkColor string = {206, 145, 120, 255};
-				NkColor comment = {106, 153, 85, 255};
-				NkColor number = {181, 206, 168, 255};
-				NkColor preproc = {197, 134, 192, 255};
-				NkColor heading = {78, 201, 176, 255};	 // titres Markdown
-				NkColor mdcode = {206, 145, 120, 255};	 // code Markdown
-				NkColor function = {225, 205, 120, 255}; // appels / définitions de fonction (jaune franc)
-				NkColor constant = {79, 193, 255, 255};	 // MAJUSCULES / true / false / null / None…
-				NkColor oper = {200, 200, 200, 255};	 // opérateurs + - * / = < > & | etc.
+				NkColor text = {212, 212, 212, 255}; ///< Couleur du texte ordinaire.
+				NkColor keyword = {86, 156, 214, 255}; ///< Couleur des mots-clés.
+				NkColor type = {78, 201, 176, 255}; ///< Couleur des noms de type.
+				NkColor string = {206, 145, 120, 255}; ///< Couleur des chaînes de caractères.
+				NkColor comment = {106, 153, 85, 255}; ///< Couleur des commentaires.
+				NkColor number = {181, 206, 168, 255}; ///< Couleur des nombres.
+				NkColor preproc = {197, 134, 192, 255}; ///< Couleur des directives du préprocesseur.
+				NkColor heading = {78, 201, 176, 255};	 ///< titres Markdown
+				NkColor mdcode = {206, 145, 120, 255};	 ///< code Markdown
+				NkColor function = {225, 205, 120, 255}; ///< appels / définitions de fonction (jaune franc)
+				NkColor constant = {79, 193, 255, 255};	 ///< MAJUSCULES / true / false / null / None…
+				NkColor oper = {200, 200, 200, 255};	 ///< opérateurs + - * / = < > & | etc.
 		};
 
 		// État de mise en page (curseur immédiat). Chaque widget « auto » prend son
@@ -183,16 +183,16 @@ namespace nkentseu {
 		 * (NkGuiContext::NextItemRect).
 		 */
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiLayout {
-				NkRect region = {0.f, 0.f, 0.f, 0.f};
-				NkVec2 cursor = {0.f, 0.f};
-				float32 lineStartX = 0.f;
-				float32 curLineH = 0.f;
-				NkRect prevItem = {0.f, 0.f, 0.f, 0.f};
+				NkRect region = {0.f, 0.f, 0.f, 0.f}; ///< Zone offerte au placement des widgets.
+				NkVec2 cursor = {0.f, 0.f}; ///< Position du prochain widget.
+				float32 lineStartX = 0.f; ///< Abscisse de début de ligne.
+				float32 curLineH = 0.f; ///< Hauteur de la ligne courante.
+				NkRect prevItem = {0.f, 0.f, 0.f, 0.f}; ///< Rectangle du dernier widget placé.
 				float32 maxX = 0.f; ///< extrémité droite du contenu (scroll horizontal)
 				float32 maxY = 0.f; ///< extrémité basse du contenu (taille des conteneurs)
-				float32 padding = 10.f;
-				float32 itemSpacingX = 8.f;
-				float32 itemSpacingY = 6.f;
+				float32 padding = 10.f; ///< Marge intérieure de la zone, en pixels.
+				float32 itemSpacingX = 8.f; ///< Espacement horizontal entre widgets.
+				float32 itemSpacingY = 6.f; ///< Espacement vertical entre widgets.
 				// ── Flux de mise en page (conteneurs) ──
 				int32 flow = 0;			///< 0=vertical (défaut) · 1=horizontal (HBox) · 2=grille · 3=pile (Stack)
 				int32 gridCols = 0;		///< Grid : nombre de colonnes
@@ -215,8 +215,9 @@ namespace nkentseu {
 		 * @brief État de défilement persistant d'une zone, par id : décalage, bornes et barres de l'image précédente.
 		 */
 		struct NkGuiScrollState {
-				float32 x = 0.f, y = 0.f;
-				float32 maxX = 0.f, maxY = 0.f; // bornes de la frame précédente (anti-overscroll)
+				float32 x = 0.f, y = 0.f; ///< Décalage de défilement horizontal et vertical.
+				float32 maxX = 0.f, maxY = 0.f; ///< bornes de la frame précédente (anti-overscroll)
+				/// @brief Vrai pour chaque barre de défilement affichée (verticale, horizontale).
 				bool barV = false, barH = false;
 		};
 
@@ -227,25 +228,25 @@ namespace nkentseu {
 		 * @brief Une zone défilable empilée (BeginChild, BeginPanel), pour l'imbrication.
 		 */
 		struct NkGuiChildFrame {
-				NkGuiId id = NKGUI_ID_NONE;
-				NkRect area = {0.f, 0.f, 0.f, 0.f}; // zone de contenu (panel: sous l'en-tête)
-				float32 contentTop = 0.f;
-				float32 contentLeft = 0.f;
-				float32 scrollX = 0.f;
-				float32 scrollY = 0.f;
-				bool horizontal = false;
-				/// Cadre défilable SANS barre visible (NkGuiWindowFlags::NK_GuiWindowFlags_No_Scrollbar) :
+				NkGuiId id = NKGUI_ID_NONE; ///< Identifiant de la zone enfant.
+				NkRect area = {0.f, 0.f, 0.f, 0.f}; ///< zone de contenu (panel: sous l'en-tête)
+				float32 contentTop = 0.f; ///< Ordonnée du haut du contenu.
+				float32 contentLeft = 0.f; ///< Abscisse du bord gauche du contenu.
+				float32 scrollX = 0.f; ///< Défilement horizontal appliqué.
+				float32 scrollY = 0.f; ///< Défilement vertical appliqué.
+				bool horizontal = false; ///< Vrai si le défilement horizontal est permis.
+				/// @brief Cadre défilable SANS barre visible (NkGuiWindowFlags::NK_GuiWindowFlags_No_Scrollbar) :
 				/// molette et bornage restent, seuls piste/flèches/pouce ne se
-				/// dessinent pas — pour un panneau qui porte ses propres ascenseurs
+				/// dessinent pas : pour un panneau qui porte ses propres ascenseurs
 				/// et où la grande barre externe faisait doublon (NkUIDesign, 01/09).
 				bool noBar = false;
-				/// Hauteur de la BANDE FIXE en cours de peinture (0 = aucune).
+				/// @brief Hauteur de la BANDE FIXE en cours de peinture (0 = aucune).
 				/// Posée par `NkGuiFixedBandStart`, consommée par sa fin : c'est
 				/// ce qui permet à la fin de savoir de combien rétrécir la zone
-				/// défilable sans que l'appelant redonne le chiffre — un chiffre
+				/// défilable sans que l'appelant redonne le chiffre : un chiffre
 				/// redonné est un chiffre qui peut différer du premier.
 				float32 highBand = 0.f;
-				/// La marge que la disposition avait posée d'elle-même avant le
+				/// @brief La marge que la disposition avait posée d'elle-même avant le
 				/// premier élément, retenue à l'ouverture de la bande et remise
 				/// à sa fermeture.
 				///
@@ -256,11 +257,11 @@ namespace nkentseu {
 				///    aurait fait une seconde vérité, fausse le jour où la
 				///    disposition change de marge.
 				float32 bandMargin = 0.f;
-				NkGuiLayout savedLayout;
+				NkGuiLayout savedLayout; ///< Placement du parent, repris à la fermeture de la zone.
 		};
 
-		// Largeurs de colonnes redimensionnées par l'utilisateur (px ; 0 = non touché
-		// → largeur de TableSetupColumn). Persistant par table.
+		/// @brief Largeurs de colonnes redimensionnées par l'utilisateur (px ; 0 = non touché
+		/// → largeur de TableSetupColumn). Persistant par table.
 		static constexpr int32 NkGuiTableMaxCols = 16;
 
 		/**
@@ -270,14 +271,14 @@ namespace nkentseu {
 		 */
 		struct NkGuiTableW {
 				float32 w[NkGuiTableMaxCols] = {}; ///< largeurs de colonnes (resize interne)
-				float32 total = 0.f;			   ///< largeur globale override (0 = auto-remplir) — ResizableOuter
-				int32 sortCol = -1;				   ///< colonne triée (-1 = aucune) — Sortable
+				float32 total = 0.f;			   ///< largeur globale override (0 = auto-remplir) : ResizableOuter
+				int32 sortCol = -1;				   ///< colonne triée (-1 = aucune) : Sortable
 				bool sortAsc = true;			   ///< sens du tri
 		};
 
 		/**
 		 * @struct NkGuiMenuStyle
-		 * @brief (02/10) LE STYLE DE MENU QU'UN HOTE PEUT DECLARER — NKCode, menu ≡ de la
+		 * @brief (02/10) LE STYLE DE MENU QU'UN HOTE PEUT DECLARER : NKCode, menu ≡ de la
 		 * Synthese (maquette D, variante 2) : entrees de 30 px, colonne d'icones,
 		 * survol doux, et les SOUS-MENUS poses DANS une colonne du panneau au lieu de
 		 * surgir a cote.
@@ -286,8 +287,8 @@ namespace nkentseu {
 		 *    pres. L'hote l'arme autour de son dessin, puis le desarme.
 		 */
 		struct NkGuiMenuStyle {
-				bool active = false;
-				/// Le niveau de popup du panneau de l'hote : le style vaut a ce niveau et
+				bool active = false; ///< Vrai si ce style de menu est en vigueur.
+				/// @brief Le niveau de popup du panneau de l'hote : le style vaut a ce niveau et
 				/// au-dessus ; ses sous-menus sont au niveau suivant.
 				int32 level = 0;
 				float32 height = 30.f;		 ///< hauteur d'une entree
@@ -302,21 +303,21 @@ namespace nkentseu {
 				NkColor muted{0, 0, 0, 0}; ///< raccourcis, chevrons, titre de colonne
 				NkColor tint{0, 0, 0, 0};	 ///< teinte des icones
 				NkColor line{0, 0, 0, 0};	 ///< separateurs
-				/// L'icone d'une entree, d'apres son libelle (0 = pas d'icone, la place
+				/// @brief L'icone d'une entree, d'apres son libelle (0 = pas d'icone, la place
 				/// reste : les libelles restent alignes, comme dans la maquette).
 				/// `teinte` arrive a `teinte` du style : une icone COLOREE (pastille) la
 				/// remet a blanc pour garder ses couleurs.
 				uint32 (*iconOf)(void *user, const char *label, const char *end, NkColor *tint) = nullptr;
-				void *iconUser = nullptr;
-				/// LA COLONNE DES SOUS-MENUS : un sous-menu ouvert depuis le niveau
+				void *iconUser = nullptr; ///< Pointeur libre rendu à la fonction qui dessine l'icône.
+				/// @brief LA COLONNE DES SOUS-MENUS : un sous-menu ouvert depuis le niveau
 				/// `niveau` se pose DANS ce rectangle (sans cadre propre), son titre en
 				/// capitales en tete. w <= 0 : le sous-menu surgit a cote, comme avant.
 				NkRect column{0.f, 0.f, 0.f, 0.f};
 				float32 columnTitle = 30.f; ///< hauteur du titre de la colonne
-				/// Pose par BeginMenu juste avant d'ouvrir le popup de la colonne, lu (et
+				/// @brief Pose par BeginMenu juste avant d'ouvrir le popup de la colonne, lu (et
 				/// remis a faux) par le popup : fond sans cadre, trait a gauche.
 				bool currentColumn = false;
-				/// (05/10) LE CADRE des popups du style (menus deroulants, sous-menus qui
+				/// @brief (05/10) LE CADRE des popups du style (menus deroulants, sous-menus qui
 				/// surgissent, combos) : rayon > 0 = l'ombre, le fond et le contour
 				/// ci-dessous, arrondis ; 0 = le cadre d'avant (theme.panel, theme.border).
 				float32 frameRadius = 0.f;
@@ -331,12 +332,12 @@ namespace nkentseu {
 		 *         permet l'API immédiate terse (nkgui::Button(...) sans passer ctx).
 		 */
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiContext {
-				int32 viewW = 0;
-				int32 viewH = 0;
-				float32 scale = 1.f; ///< facteur d'échelle UI (DPI/HiDPI) — voir SetUiScale/Scaled
-				NkGuiTheme theme;
+				int32 viewW = 0; ///< Largeur de la vue, en pixels.
+				int32 viewH = 0; ///< Hauteur de la vue, en pixels.
+				float32 scale = 1.f; ///< facteur d'échelle UI (DPI/HiDPI) : voir SetUiScale/Scaled
+				NkGuiTheme theme; ///< Thème en vigueur.
 				NkGuiSyntax syntax; ///< couleurs de coloration syntaxique (langages)
-				NkGuiInput input;
+				NkGuiInput input; ///< Entrées de l'image courante.
 				// ── ENTREE REELLE D'UNE MODALE DESSINEE DEPUIS UN PANNEAU (2026-09-24) ──
 				// Quand une modale a reserve la saisie (NkGuiInput::ReserverSaisie), l'hote
 				// (NkEditorShell) vide `input` pendant le passage des PANNEAUX pour qu'aucun
@@ -346,8 +347,8 @@ namespace nkentseu {
 				// 2026-09-24). L'hote depose ici l'entree reelle le temps de ce passage ;
 				// les modales (NkModalDraw, NkModalFrameDraw) la lisent, les panneaux non.
 				// Hors de ce passage : `inputModalValid` est faux et tout lit `input`.
-				NkGuiInput inputModal;
-				bool inputModalValid = false;
+				NkGuiInput inputModal; ///< Copie des entrées gardée pour la couche modale.
+				bool inputModalValid = false; ///< Vrai si la copie modale des entrées est à jour.
 
 				/**
 				 * @fn InputModal
@@ -361,51 +362,53 @@ namespace nkentseu {
 
 				NkGuiDrawList dl;		 ///< couche principale (rendue en 1er)
 				NkGuiDrawList dlOverlay; ///< couche popups/overlay (rendue PAR-DESSUS)
-				/// (09/11) LA COUCHE DES DECORATIONS DE PANNEAUX : au-dessus des fenetres (elle est fusionnee dans `dl`
+				/// @brief (09/11) LA COUCHE DES DECORATIONS DE PANNEAUX : au-dessus des fenetres (elle est fusionnee
+				///        dans `dl`
 				/// APRES elles, a EndFrame), SOUS tout l'overlay (menus, menus contextuels, palettes, modales,
 				/// infobulle). Un contour ou des coins arrondis poses sur les panneaux (les ilots de NKCode) s'y
 				/// peignent. Peints dans `dlOverlay`, ils passaient par-dessus les menus ouverts (Rodolf, 09/11 : « on
 				/// peut voir les traits en arriere non lies au menu ») : l'overlay est peint dans l'ordre ou le code
 				/// passe, et la barre de menus passe en premier.
 				NkGuiDrawList dlOverPanels;
-				NkGuiLayout layout;
+				NkGuiLayout layout; ///< Placement courant.
 
 				// ── PLACEMENT EXPLICITE (2026-08-18) ──────────────────────────────
-				// Mesure : sur 114 fonctions declarees dans NkGuiWidgets.h, **12
-				// acceptent un NkRect et 102 se placent elles-memes** via
-				// NextItemRect. Une interface pilotee par rectangles (NKCraft)
-				// ne pouvait donc appeler que 12 d'entre elles — pas par
-				// indiscipline, faute de moyen. Ces deux champs sont ce moyen : un
-				// rectangle POSE pour le PROCHAIN widget seulement, consomme par
-				// NextItemRect. Voir SetNextItemRect.
+				/// @brief Mesure : sur 114 fonctions declarees dans NkGuiWidgets.h, **12
+				/// acceptent un NkRect et 102 se placent elles-memes** via
+				/// NextItemRect. Une interface pilotee par rectangles (NKCraft)
+				/// ne pouvait donc appeler que 12 d'entre elles : pas par
+				/// indiscipline, faute de moyen. Ces deux champs sont ce moyen : un
+				/// rectangle POSE pour le PROCHAIN widget seulement, consomme par
+				/// NextItemRect. Voir SetNextItemRect.
 				NkRect nextItemRect = {0.f, 0.f, 0.f, 0.f};
-				bool nextItemRectSet = false;
+				bool nextItemRectSet = false; ///< Vrai si le rectangle du prochain widget est imposé.
 				NkGuiFont *font = nullptr;	   ///< police d'interface par défaut (posée par l'app)
 				NkGuiFont *codeFont = nullptr; ///< police monospace pour le code/terminal (optionnelle ; sinon = font)
 
 				// PILE de popups ouverts (chaîne menu → sous-menu → sous-sous-menu…).
 				// `curPopupLevel` = niveau en cours de DESSIN (-1 = couche principale) ;
 				// la liste active est l'overlay dès qu'on dessine un popup.
-				static constexpr int32 PopupMax = 8;
+				static constexpr int32 PopupMax = 8; ///< Nombre maximal de fenêtres surgissantes empilées.
 				NkGuiId popupStack[PopupMax] = {}; ///< id du popup à chaque niveau
 				NkRect popupRects[PopupMax] = {};  ///< zone de chaque niveau
 				NkGuiLayout popupSaved[PopupMax];  ///< layout sauvegardé par niveau
 				int32 popupDepth = 0;			   ///< nb de popups ouverts
-				/// Nombre de dialogues MODAUX deja dessines dans la frame courante.
+				/// @brief Nombre de dialogues MODAUX deja dessines dans la frame courante.
 				/// Sert a n'assombrir le fond QU'UNE FOIS : une modale ouverte
 				/// au-dessus d'une autre doit laisser voir celle du dessous, pas
 				/// l'enfouir sous un second voile (regle de Rihen, 13 aout 2026).
 				/// Remis a zero au debut de chaque frame, comme les draw-lists.
 				int32 modalDepth = 0;
 				int32 curPopupLevel = -1; ///< niveau dessiné (-1 = principale)
-				// (09/11) LES POPUPS AU PREMIER PLAN. Un popup se peint dans `dlOverlay` au moment ou son code passe :
-				// un menu de la barre, au DEBUT de l'image. Tout ce que l'image peignait ensuite dans l'overlay (les
-				// ilots de NKCode, les surcouches de panneau, les sous-fenetres d'extension, le bord de la fenetre)
-				// passait donc PAR-DESSUS le menu ouvert. BeginPopupLevel et EndPopup (niveau 0) notent ici l'etendue,
-				// dans les index de `dlOverlay`, de chaque popup peint ; EndFrame la deplace a la FIN de l'overlay,
-				// avant l'infobulle (seule a rester au-dessus). Le popup garde tout ce qui a ete peint pendant lui
-				// (sous-menus, surlignages). Une image ou une modale est peinte (`modalDepth`) garde l'ordre du code :
-				// la modale reste le dessus.
+				/// @brief (09/11) LES POPUPS AU PREMIER PLAN. Un popup se peint dans `dlOverlay` au moment ou son code
+				///        passe :
+				/// un menu de la barre, au DEBUT de l'image. Tout ce que l'image peignait ensuite dans l'overlay (les
+				/// ilots de NKCode, les surcouches de panneau, les sous-fenetres d'extension, le bord de la fenetre)
+				/// passait donc PAR-DESSUS le menu ouvert. BeginPopupLevel et EndPopup (niveau 0) notent ici l'etendue,
+				/// dans les index de `dlOverlay`, de chaque popup peint ; EndFrame la deplace a la FIN de l'overlay,
+				/// avant l'infobulle (seule a rester au-dessus). Le popup garde tout ce qui a ete peint pendant lui
+				/// (sous-menus, surlignages). Une image ou une modale est peinte (`modalDepth`) garde l'ordre du code :
+				/// la modale reste le dessus.
 				static constexpr int32 PopupPlanMax = 4;
 				uint32 popupPlanStart[PopupPlanMax] = {}; ///< index de `dlOverlay` ou commence chaque popup de l'image
 				uint32 popupPlanEnd[PopupPlanMax] = {};	  ///< et ou il finit
@@ -414,33 +417,36 @@ namespace nkentseu {
 				bool popupsInForeground = true; ///< false : l'ordre d'avant le 09/11 (contre-epreuve des bancs)
 				int32 comboNav = 0;				///< item surligné au clavier dans un combo ouvert
 				bool comboEnter = false;		///< Entrée pressée dans le combo (consommé par l'appelant)
-				// Hook : actions de panneau dessinées sur la BARRE D'ONGLETS du dock (à
-				// droite). Appelé par DockRenderNode après les onglets, avec le rect de
-				// la barre + la fenêtre active. Permet "+ / combo" sur la ligne d'onglets.
+				/// @brief Hook : actions de panneau dessinées sur la BARRE D'ONGLETS du dock (à
+				/// droite). Appelé par DockRenderNode après les onglets, avec le rect de
+				/// la barre + la fenêtre active. Permet "+ / combo" sur la ligne d'onglets.
 				void *dockHeaderUser = nullptr;
+				/// @brief Rappel appelé pour dessiner l'en-tête d'un panneau ancré.
 				void (*dockHeaderFn)(NkGuiContext &, const NkRect &, NkGuiId, void *) = nullptr;
 				NkVec2 popupPos = {0.f, 0.f};			   ///< ancrage (menu contextuel)
 				NkRect popupAnchor = {0.f, 0.f, 0.f, 0.f}; ///< zone déclencheur (ne ferme pas)
 
 				// ── ROUTEUR D'OCCLUSION UNIFIÉ (surfaces flottantes « maison ») ─────
-				// PROBLÈME DE FOND résolu ici : les overlays applicatifs (modals, palettes,
-				// popovers, peek…) faisaient des hit-tests BRUTS (rect + mouseClicked) qui
-				// ignoraient ce qui est dessiné AU-DESSUS d'eux → traversées de clics,
-				// boutons inertes, consommations manuelles fragiles dupliquées partout.
-				// PRINCIPE : chaque surface flottante déclare son rect + sa couche CHAQUE
-				// frame (PushOcclusion) pendant son dessin ; tous les hit-tests passent par
-				// InputHits/ClickIn qui refusent un point recouvert par une couche PLUS
-				// HAUTE que celle en cours de dessin (curInputLayer). Comme hotIdPrev, la
-				// liste lue est celle de la FRAME PRÉCÉDENTE (stable pour toute la frame,
-				// indépendante de l'ordre de dessin des panneaux). Couches conseillées :
-				// 0 fond/panneaux · 50 menus/palettes/popovers · 100 modals · 200 debug.
+				/// @brief PROBLÈME DE FOND résolu ici : les overlays applicatifs (modals, palettes,
+				/// popovers, peek…) faisaient des hit-tests BRUTS (rect + mouseClicked) qui
+				/// ignoraient ce qui est dessiné AU-DESSUS d'eux → traversées de clics,
+				/// boutons inertes, consommations manuelles fragiles dupliquées partout.
+				/// PRINCIPE : chaque surface flottante déclare son rect + sa couche CHAQUE
+				/// frame (PushOcclusion) pendant son dessin ; tous les hit-tests passent par
+				/// InputHits/ClickIn qui refusent un point recouvert par une couche PLUS
+				/// HAUTE que celle en cours de dessin (curInputLayer). Comme hotIdPrev, la
+				/// liste lue est celle de la FRAME PRÉCÉDENTE (stable pour toute la frame,
+				/// indépendante de l'ordre de dessin des panneaux). Couches conseillées :
+				/// 0 fond/panneaux · 50 menus/palettes/popovers · 100 modals · 200 debug.
 				static constexpr int32 OcclMax = 16;
 				NkRect occlRects[OcclMax] = {}; ///< frame PRÉCÉDENTE (lecture, stable)
+				/// @brief Couche d'entrée de chaque rectangle occultant de l'image précédente.
 				int32 occlLayers[OcclMax] = {};
-				int32 occlCount = 0;
+				int32 occlCount = 0; ///< Nombre de rectangles occultants de l'image précédente.
 				NkRect occlRectsNew[OcclMax] = {}; ///< frame COURANTE (écriture)
+				/// @brief Couche d'entrée de chaque rectangle occultant de l'image courante.
 				int32 occlLayersNew[OcclMax] = {};
-				int32 occlCountNew = 0;
+				int32 occlCountNew = 0; ///< Nombre de rectangles occultants de l'image courante.
 				int32 curInputLayer = 0; ///< couche de la surface en cours de dessin
 
 				// Déclare une surface flottante pour CETTE frame (lue à la suivante).
@@ -508,19 +514,23 @@ namespace nkentseu {
 				 * sortie de portée.
 				 */
 				struct NkInputLayerScope {
-						NkGuiContext *c;
-						int32 saved;
+						NkGuiContext *c; ///< Contexte dont la couche d'entrée est changée.
+						int32 saved; ///< Couche d'entrée à rétablir.
 
+						/// @brief Passe sur une couche d'entrée pour la durée de la portée.
+						/// @param ctx Le contexte NKGui.
+						/// @param layer La couche d'entrée à activer.
 						NkInputLayerScope(NkGuiContext &ctx, int32 layer) : c(&ctx), saved(ctx.curInputLayer) {
 							ctx.curInputLayer = layer;
 						}
 
+						/// @brief Rétablit la couche d'entrée précédente.
 						~NkInputLayerScope() {
 							c->curInputLayer = saved;
 						}
 				};
 
-				// ── LE FOCUS DE PANNEAU (2026-10-10) — STRICTEMENT ADDITIF ─────────
+				// ── LE FOCUS DE PANNEAU (2026-10-10) : STRICTEMENT ADDITIF ─────────
 				//  Rodolf : « on doit implementer ce systeme de focus de panneau, c'est
 				//  important ». NKGui savait quel widget est survole (`hotId`) et lequel
 				//  est en interaction (`activeId`), pas QUEL PANNEAU A LE CLAVIER : chaque
@@ -552,28 +562,28 @@ namespace nkentseu {
 				//  Temoin : Applications/NKGuiInteractTest (CasePanelFocus.h), une mutation
 				//  par regle : NK_FOCUS_MUTATION=collant|garde|popup|surcouche|frappe|proprietaire.
 				NkGuiId panelFocus = NKGUI_ID_NONE; ///< le panneau qui a le clavier (persistant ; NONE = aucun)
-				static constexpr int32 PanelStackMax = 8;
+				static constexpr int32 PanelStackMax = 8; ///< Profondeur maximale de la pile des panneaux.
 				NkGuiId panelStack[PanelStackMax] = {};		 ///< panneaux en cours de dessin (imbriques)
 				NkGuiId panelFieldStart[PanelStackMax] = {}; ///< `inputId` a l'ouverture de chacun
-				int32 panelDepth = 0;
+				int32 panelDepth = 0; ///< Profondeur courante de la pile des panneaux.
 				NkGuiId panelClaimed = NKGUI_ID_NONE; ///< le panneau atteint par le clic de CETTE image
 				bool panelClick = false;			  ///< un clic (bouton 0, 1 ou 2) a eu lieu a cette image
 				bool panelNeutralClick = false;		  ///< ... sur une surcouche : il ne deplace pas le focus
-				/// Le champ texte focalise (`inputId`) dont on connait le panneau, et ce
+				/// @brief Le champ texte focalise (`inputId`) dont on connait le panneau, et ce
 				/// panneau : celui dans lequel `inputId` a CHANGE (le plus interieur). Un
 				/// focus pose hors de tout panneau laisse le proprietaire inconnu : le
 				/// champ compte alors comme « ailleurs » pour tous.
 				NkGuiId fieldPanelId = NKGUI_ID_NONE;
-				NkGuiId fieldPanel = NKGUI_ID_NONE;
-				/// LES CHAMPS EN FRAPPE DECLARES (`NoteTyped`), par panneau : ceux dont le
+				NkGuiId fieldPanel = NKGUI_ID_NONE; ///< Panneau qui détient le champ de saisie actif.
+				/// @brief LES CHAMPS EN FRAPPE DECLARES (`NoteTyped`), par panneau : ceux dont le
 				/// focus ne passe pas par `inputId` (le champ d'overlay du kit, dont
 				/// l'application tient le focus). Image PRECEDENTE (lue) et image COURANTE
 				/// (ecrite) : un champ dessine APRES le panneau qui interroge compte aussi.
 				static constexpr int32 TypedMax = 4;
 				NkGuiId typedPanels[TypedMax] = {}; ///< image precedente (NONE = hors panneau)
-				int32 typedCount = 0;
+				int32 typedCount = 0; ///< Nombre de champs de saisie vus à l'image précédente.
 				NkGuiId typedPanelsNew[TypedMax] = {}; ///< image courante
-				int32 typedCountNew = 0;
+				int32 typedCountNew = 0; ///< Nombre de champs de saisie vus à l'image courante.
 
 				/**
 				 * @fn PanelStart
@@ -640,23 +650,30 @@ namespace nkentseu {
 				 * @brief RAII : `PanelStart` a la construction, `PanelEnd` a la destruction.
 				 */
 				struct NkPanelScope {
-						NkGuiContext *c;
+						NkGuiContext *c; ///< Contexte sur lequel le panneau est ouvert.
 
+						/// @brief Ouvre un panneau pour la durée de la portée.
+						/// @param ctx Le contexte NKGui.
+						/// @param id L'identifiant du panneau.
+						/// @param r Le rectangle du panneau.
 						NkPanelScope(NkGuiContext &ctx, NkGuiId id, const NkRect &r) : c(&ctx) {
 							ctx.PanelStart(id, r);
 						}
 
+						/// @brief Ferme le panneau.
 						~NkPanelScope() {
 							c->PanelEnd();
 						}
 
+						/// @brief Copie interdite : la portée ferme son panneau une seule fois.
 						NkPanelScope(const NkPanelScope &) = delete;
+						/// @brief Affectation interdite, pour la même raison.
 						NkPanelScope &operator=(const NkPanelScope &) = delete;
 				};
 
 				// ── Fenêtres flottantes (Begin/End) ───────────────────────────────
-				// Chaque fenêtre dessine dans SA draw-list (pool `winDL`), fusionnées dans
-				// `dl` triées par z-order à EndFrame → recouvrement correct + passage devant.
+				/// @brief Chaque fenêtre dessine dans SA draw-list (pool `winDL`), fusionnées dans
+				/// `dl` triées par z-order à EndFrame → recouvrement correct + passage devant.
 				static constexpr int32 WinMax = 32;
 				NkGuiDrawList winDL[WinMax];			 ///< pool de draw-lists (1 par fenêtre/frame)
 				int32 winMeta[WinMax] = {};				 ///< index meta de la fenêtre frame k
@@ -670,17 +687,17 @@ namespace nkentseu {
 				int32 windowZTop = 0;					 ///< compteur de z-order (passage devant)
 				NkVec2 winDragOff = {0.f, 0.f};			 ///< offset souris→origine pendant le déplacement
 				bool curWindowDocked = false;			 ///< la fenêtre courante est-elle ancrée ?
-				// SetNextWindowPos/Size : appliqués à la CRÉATION de la prochaine fenêtre (FirstUseEver).
+				/// @brief SetNextWindowPos/Size : appliqués à la CRÉATION de la prochaine fenêtre (FirstUseEver).
 				bool hasNextPos = false;
-				bool hasNextSize = false;
-				NkVec2 nextPos = {0.f, 0.f};
-				NkVec2 nextSize = {0.f, 0.f};
+				bool hasNextSize = false; ///< Vrai si la taille de la prochaine fenêtre est imposée.
+				NkVec2 nextPos = {0.f, 0.f}; ///< Position demandée pour la prochaine fenêtre.
+				NkVec2 nextSize = {0.f, 0.f}; ///< Taille demandée pour la prochaine fenêtre.
 
 				// ── Docking (arbre de nœuds) ───────────────────────────────────────
-				NkVector<NkGuiDockNode> dockNodes;
+				NkVector<NkGuiDockNode> dockNodes; ///< Noeuds de l'arbre d'ancrage.
 				int32 dockRoot = -1; ///< racine de l'arbre (-1 = pas de dockspace)
-				NkGuiId dockSpaceId = NKGUI_ID_NONE;
-				NkRect dockSpaceRect = {0.f, 0.f, 0.f, 0.f};
+				NkGuiId dockSpaceId = NKGUI_ID_NONE; ///< Identifiant de l'espace d'ancrage.
+				NkRect dockSpaceRect = {0.f, 0.f, 0.f, 0.f}; ///< Rectangle de l'espace d'ancrage.
 				NkGuiId movingWindowId = NKGUI_ID_NONE; ///< fenêtre flottante dont le titre est draggé (→ dock)
 				bool windowDockingEnabled =
 					false; ///< OPT-IN : droper une fenêtre sur une AUTRE flottante → hôte d'onglets (#3)
@@ -689,7 +706,7 @@ namespace nkentseu {
 				bool dockTabAddButton = false; ///< l'app active le bouton « + » sur les barres d'onglets
 				bool dockHideSingleTab =
 					false; ///< masque la barre d'onglets d'un nœud à 1 seul panneau (façon VSCode/IDE)
-				// ── (2026-10-01) LES ÎLOTS — STRICTEMENT ADDITIF ───────────────────
+				// ── (2026-10-01) LES ÎLOTS : STRICTEMENT ADDITIF ───────────────────
 				// L'apparence « Synthèse » de NKCode pose ses panneaux en îlots
 				// détachés sur un fond : il lui faut un ÉCART entre deux feuilles,
 				// la COULEUR de cet écart et un séparateur invisible au repos. Les
@@ -699,40 +716,42 @@ namespace nkentseu {
 				NkColor dockBackground = {0, 0, 0, 0}; ///< fond des écarts ; alpha 0 = `theme.bgPrimary`
 				bool dockSeparatorVisible = true;	   ///< trait du séparateur au repos (survol : toujours)
 				bool menuBarBottomLine = true; ///< (05/10) le trait sous la barre de menus (faux : les îlots de NKCode)
-				/// Rayon des coins des îlots (px écran) ; 0 = pas d'îlots (l'historique).
+				/// @brief Rayon des coins des îlots (px écran) ; 0 = pas d'îlots (l'historique).
 				/// Les barres de défilement du kit s'en servent pour se COLLER au bord de
 				/// l'îlot et s'arrêter où le coin commence (NkEditorScrollbar.h).
 				float32 dockIslandRadius = 0.f;
 
-				// Modale applicative : l'app (ex. NKCode) leve ce flag tant qu'un dialogue
-				// modal (creation de projet, proprietes...) est ouvert. Le shell masque
-				// alors l'input du corps (panneaux) au profit de l'overlay.
-				// ⚠️ (R17, 14/09) DECLARATION PAR IMAGE : NkEditorShell le remet a faux en
-				//    debut d'image et lit aussi la declaration de l'image precedente. A
-				//    reposer a CHAQUE image tant que le dialogue est ouvert. L'ancien contrat
-				//    (« mis a true a l'ouverture, false a la fermeture -- le shell ne le reset
-				//    pas ») a laisse trois sources de NKUIDesign masquer le corps pour toujours.
-				//    NKGui lui-meme ne lit pas ce drapeau -- (10/10) SAUF le focus de panneau :
-				//    BeginFrame lit la declaration de l'image d'avant, et un clic sous une
-				//    modale declaree ne deplace pas le focus (voir « LE FOCUS DE PANNEAU »).
+				/// @brief Modale applicative : l'app (ex. NKCode) leve ce flag tant qu'un dialogue
+				/// modal (creation de projet, proprietes...) est ouvert. Le shell masque
+				/// alors l'input du corps (panneaux) au profit de l'overlay.
+				/// ⚠️ (R17, 14/09) DECLARATION PAR IMAGE : NkEditorShell le remet a faux en
+				///    debut d'image et lit aussi la declaration de l'image precedente. A
+				///    reposer a CHAQUE image tant que le dialogue est ouvert. L'ancien contrat
+				///    (« mis a true a l'ouverture, false a la fermeture -- le shell ne le reset
+				///    pas ») a laisse trois sources de NKUIDesign masquer le corps pour toujours.
+				///    NKGui lui-meme ne lit pas ce drapeau -- (10/10) SAUF le focus de panneau :
+				///    BeginFrame lit la declaration de l'image d'avant, et un clic sous une
+				///    modale declaree ne deplace pas le focus (voir « LE FOCUS DE PANNEAU »).
 				bool appModal = false;
 
-				// Ecran plein cadre applicatif : quand leve, le shell remplace le corps
-				// (barre d'outils + panneaux) par l'ecran de demarrage de l'app (launcher).
-				// App-gere (true tant que le launcher remplace l'editeur).
+				/// @brief Ecran plein cadre applicatif : quand leve, le shell remplace le corps
+				/// (barre d'outils + panneaux) par l'ecran de demarrage de l'app (launcher).
+				/// App-gere (true tant que le launcher remplace l'editeur).
 				bool appFullScreen = false;
 
-				// Hauteur REELLE de la barre de titre (posee par le shell chaque frame) :
-				// l'ecran de demarrage doit commencer en dessous, sinon il la recouvre.
+				/// @brief Hauteur REELLE de la barre de titre (posee par le shell chaque frame) :
+				/// l'ecran de demarrage doit commencer en dessous, sinon il la recouvre.
 				float32 titleBarH = 0.f;
 
-				// Presse-papiers : cable par l'app (la fenetre OS). Decouple de NKWindow
-				// via void* + NkString. Les widgets appellent GetClipboard/SetClipboard.
+				/// @brief Presse-papiers : cable par l'app (la fenetre OS). Decouple de NKWindow
+				/// via void* + NkString. Les widgets appellent GetClipboard/SetClipboard.
 				void *clipboardUser = nullptr;
+				/// @brief Rappel de l'application qui lit le presse-papiers.
 				void (*clipboardGetFn)(void *, NkString &) = nullptr;
+				/// @brief Rappel de l'application qui écrit le presse-papiers.
 				void (*clipboardSetFn)(void *, const char *) = nullptr;
 
-				/// (Q9) L'IMAGE du presse-papiers (un bitmap copie), fournie par l'hote :
+				/// @brief (Q9) L'IMAGE du presse-papiers (un bitmap copie), fournie par l'hote :
 				/// RGBA 8 bits, ligne par ligne, du haut vers le bas. Faux = pas
 				/// d'image, ou plateforme qui ne sait pas la lire (`motif` le dit).
 				bool (*clipboardImageFn)(void *, NkVector<uint8> &rgba, int32 &w, int32 &h,
@@ -757,11 +776,14 @@ namespace nkentseu {
 					return clipboardImageFn(clipboardUser, rgba, w, h, pattern);
 				}
 
-				/// (05/11) LES FICHIERS du presse-papiers (copies dans l'Explorateur de Windows ou dans NKCode) et le
+				/// @brief (05/11) LES FICHIERS du presse-papiers (copies dans l'Explorateur de Windows ou dans NKCode)
+				///        et le
 				/// glisser vers l'exterieur, fournis par l'hote. UN SEUL presse-papiers : poser du texte remplace les
 				/// fichiers, et inversement.
 				bool (*clipboardFilesGetFn)(void *, NkVector<NkString> &paths, bool &cut) = nullptr;
+				/// @brief Rappel qui place des fichiers dans le presse-papiers, en copie ou en coupe.
 				bool (*clipboardFilesSetFn)(void *, const NkVector<NkString> &paths, bool cut) = nullptr;
+				/// @brief Rappel qui lance un glisser de fichiers et rend l'effet obtenu.
 				bool (*fileDragFn)(void *, const NkVector<NkString> &paths, bool allowMove, int32 &effect) = nullptr;
 
 				/**
@@ -849,7 +871,7 @@ namespace nkentseu {
 														 ///< puis remise a NONE, par l'app)
 				NkGuiId dockOverflowPopup = NKGUI_ID_NONE; ///< popup « onglets cachés » ouvert (overflow)
 				int32 dockOverflowNode = -1;			   ///< feuille dont l'overflow est ouvert
-				NkVec2 dockOverflowPos = {0.f, 0.f};
+				NkVec2 dockOverflowPos = {0.f, 0.f}; ///< Position demandée pour le menu de débordement d'un ancrage.
 
 				/**
 				 * @fn DL
@@ -863,16 +885,16 @@ namespace nkentseu {
 					return curWindow >= 0 ? winDL[curWindow] : dl;
 				}
 
-				// Menus : barre horizontale (curseur x) + auto-dimensionnement des popups
-				// de menu (largeur/hauteur mesurées une frame, appliquées la suivante).
+				/// @brief Menus : barre horizontale (curseur x) + auto-dimensionnement des popups
+				/// de menu (largeur/hauteur mesurées une frame, appliquées la suivante).
 				NkRect menuBarRect = {0.f, 0.f, 0.f, 0.f};
-				float32 menuBarX = 0.f;
-				NkVector<NkGuiId> menuKeys; // id → taille mesurée
-				NkVector<NkVec2> menuSizes;
-				// Mesure du menu en cours, PAR NIVEAU (sous-menus imbriqués).
+				float32 menuBarX = 0.f; ///< Abscisse du prochain titre dans la barre de menus.
+				NkVector<NkGuiId> menuKeys; ///< id → taille mesurée
+				NkVector<NkVec2> menuSizes; ///< Tailles des menus ouverts.
+				/// @brief Mesure du menu en cours, PAR NIVEAU (sous-menus imbriqués).
 				NkGuiId menuMeasureId[PopupMax] = {};
-				float32 menuMeasureW[PopupMax] = {};
-				float32 menuMeasureH[PopupMax] = {};
+				float32 menuMeasureW[PopupMax] = {}; ///< Largeur mesurée du contenu de chaque menu empilé.
+				float32 menuMeasureH[PopupMax] = {}; ///< Hauteur mesurée du contenu de chaque menu empilé.
 
 				// ── LE DÉPASSEMENT DE LA BARRE DE MENUS (2026-09-28) ─────────────
 				//  Rodolf : « si le menu est touffu à partir d'un niveau ou nombre
@@ -881,7 +903,7 @@ namespace nkentseu {
 				//  🔴 CE QUI MANQUAIT N'ÉTAIT PAS LE BOUTON, C'ÉTAIT LA LIMITE.
 				//     `BeginMenu` avançait `menuBarX` sans JAMAIS le comparer à
 				//     quoi que ce soit : une barre de dix menus écrivait donc par
-				//     dessus tout ce qui occupait le centre de la bande — c'est
+				//     dessus tout ce qui occupait le centre de la bande : c'est
 				//     exactement le chevauchement avec le titre du document.
 				//     Un bouton « … » posé sans cette limite n'aurait rien réglé :
 				//     il n'aurait eu aucun moment où se déclencher.
@@ -892,7 +914,7 @@ namespace nkentseu {
 				//     qui précède le titre centré. Deux nombres, deux rôles.
 				//  ⚠️ DEUX RÈGLES, PARCE QUE RODOLF EN A NOMMÉ DEUX : « si le menu
 				//     est touffu à partir d'un NIVEAU **ou** d'un NOMBRE de menus ».
-				//     La largeur seule ne suffit pas — sur un grand écran, quinze
+				//     La largeur seule ne suffit pas : sur un grand écran, quinze
 				//     menus tiennent et restent illisibles. `menuBarMaxTitles` est
 				//     la seconde règle, et elle se DÉCLARE (document ou API).
 				float32 menuBarLimit = 0.f;				   ///< x maximal cédé aux titres
@@ -903,18 +925,19 @@ namespace nkentseu {
 				bool menuBarOverflows = false;			   ///< un menu au moins est tombé dedans
 				bool menuBarOverflowOpen = false;		   ///< le puits « … » est déroulé cette image
 				int32 menuBarOverflowCount = 0;			   ///< combien de menus y sont tombés
-				/// (17/12/2026, W2) LES LARGEURS DES TITRES DE LA BANDE, telles que `BeginMenu` les pose (texte + 20),
+				/// @brief (17/12/2026, W2) LES LARGEURS DES TITRES DE LA BANDE, telles que `BeginMenu` les pose (texte
+				///        + 20),
 				/// TOUS les titres declares, ceux verses dans le « … » compris. Remises a zero par `BeginMenuBar`, donc
 				/// lisibles de `EndMenuBar` au `BeginMenuBar` suivant : l'hote les recopie, et les donne a sa barre
 				/// (NkBarreFenetre) a l'image SUIVANTE. C'est ainsi qu'il decide AVANT le premier titre s'il en tient
 				/// moins de deux (le menu unique « ☰ ») sans que la bande saute d'une image a l'autre.
 				static constexpr int32 kMenuBarMaxWidths = 32;
-				float32 menuBarWidths[kMenuBarMaxWidths] = {};
+				float32 menuBarWidths[kMenuBarMaxWidths] = {}; ///< Largeurs retenues des titres de la barre de menus.
 				int32 menuBarTitleCount = 0; ///< titres declares cette image (au plus kMenuBarMaxWidths notes)
-				/// (02/10) Le style de menu de l'hote (NKCode : le menu ≡ de la Synthese).
+				/// @brief (02/10) Le style de menu de l'hote (NKCode : le menu ≡ de la Synthese).
 				/// Inactif par defaut : rien ne change ailleurs.
 				NkGuiMenuStyle menuStyle;
-				/// (02/10) Le rectangle de la DERNIERE entree de menu posee (grisee ou non) :
+				/// @brief (02/10) Le rectangle de la DERNIERE entree de menu posee (grisee ou non) :
 				/// l'hote y accroche l'info-bulle qui dit POURQUOI une entree est grisee.
 				NkRect menuLastItem{0.f, 0.f, 0.f, 0.f};
 
@@ -922,40 +945,40 @@ namespace nkentseu {
 				NkGuiId hotId = NKGUI_ID_NONE;	   ///< widget survolé (greedy : dernier soumis = au-dessus)
 				NkGuiId hotIdPrev = NKGUI_ID_NONE; ///< hotId de la frame précédente (résout le z-ordre)
 				NkGuiId activeId = NKGUI_ID_NONE;  ///< widget en interaction (persistant)
-				/// LA DERNIERE POSITION DE SOURIS VALIDE, gardee pendant qu'un widget tient le
+				/// @brief LA DERNIERE POSITION DE SOURIS VALIDE, gardee pendant qu'un widget tient le
 				/// pointeur. Cf. la regle « une sentinelle n'est pas une position », BeginFrame.
 				NkVec2 mouseValid{0.f, 0.f};
-				NkGuiInteract interact = NkGuiInteract::NK_GuiInteract_None;
+				NkGuiInteract interact = NkGuiInteract::NK_GuiInteract_None; ///< Interaction en cours à la souris.
 				bool lastItemHovered = false; ///< le DERNIER widget interactif est-il survolé ? (tooltips)
 
-				// ── Glisser-deposer (2026-08-17) — l'etat vit ICI, l'application
+				// ── Glisser-deposer (2026-08-17) : l'etat vit ICI, l'application
 				// DECLARE (meme style que l'occultation par couches). Poses par
 				// ButtonBehavior ; consommes par BeginDragSource/BeginDropTarget
 				// (NkGuiWidgets.h).
 				NkGuiId lastItemId = NKGUI_ID_NONE;		 ///< dernier widget interactif soumis
 				NkRect lastItemRect{0.f, 0.f, 0.f, 0.f}; ///< son rect (cible de drop)
-				// 256 : un chemin relatif d'asset doit tenir ENTIER dans la charge —
-				// une charge tronquee livrerait un mensonge (les chemins du Content
-				// Browser depassent couramment 64 octets).
+				/// @brief 256 : un chemin relatif d'asset doit tenir ENTIER dans la charge
+				/// une charge tronquee livrerait un mensonge (les chemins du Content
+				/// Browser depassent couramment 64 octets).
 				static constexpr int32 DragPayloadMax = 256;
 				NkGuiId dragCandidateId = NKGUI_ID_NONE; ///< presse, pas encore glisse
 				NkVec2 dragCandidatePos{0.f, 0.f};		 ///< position souris a l'armement
 				bool dragActive = false;				 ///< un glisser est en cours
 				bool dragEndPending = false;			 ///< relache : nettoyage au prochain NewFrame
 				bool dragDelivered = false;				 ///< livre (une seule livraison)
-				NkGuiId dragSourceId = NKGUI_ID_NONE;
+				NkGuiId dragSourceId = NKGUI_ID_NONE; ///< Identifiant du widget source du glisser.
 				char dragType[32] = {}; ///< type declare par la source
-				unsigned char dragPayload[DragPayloadMax] = {};
-				int32 dragPayloadSize = 0;
+				unsigned char dragPayload[DragPayloadMax] = {}; ///< Charge transportée par le glisser.
+				int32 dragPayloadSize = 0; ///< Taille en octets de la charge transportée.
 				char dragGhost[64] = {}; ///< libelle du fantome (dessine par la bibliotheque)
 
-				// Pile d'ID (scoping)
+				/// @brief Pile d'ID (scoping)
 				NkGuiId idStack[32] = {};
-				int32 idDepth = 0;
+				int32 idDepth = 0; ///< Profondeur de la pile des identifiants.
 
-				// Pile « désactivé » (BeginDisabled/EndDisabled) — non-interactif + grisé.
+				/// @brief Pile « désactivé » (BeginDisabled/EndDisabled) : non-interactif + grisé.
 				bool disabledStack[16] = {};
-				int32 disabledDepth = 0;
+				int32 disabledDepth = 0; ///< Nombre de blocs désactivés imbriqués.
 
 				// Temps + état de SAISIE (champ focalisé, caret, défilement).
 				float32 time = 0.f;				 ///< temps accumulé (blink du caret)
@@ -965,82 +988,84 @@ namespace nkentseu {
 				bool inputDrag = false;			 ///< glissement souris en cours (étend la sélection)
 				float32 inputScroll = 0.f;		 ///< défilement horizontal du champ focalisé
 				bool inputClickConsumed = false; ///< un champ a-t-il pris le clic cette frame ?
-				/// (29/09) La ZONE DE SAISIE du champ focalise, en pixels : la ou
+				/// @brief (29/09) La ZONE DE SAISIE du champ focalise, en pixels : la ou
 				/// l'IME doit ouvrir sa composition et sa liste de candidats. Posee
 				/// par le champ a chaque image ou il a le focus, remise a faux par
 				/// BeginFrame. L'application la transmet a
 				/// NkWindow::SetTextInputArea ; NKGui ne connait pas la fenetre.
 				bool imeZoneValid = false;
-				NkRect imeZone = {0.f, 0.f, 0.f, 0.f};
+				NkRect imeZone = {0.f, 0.f, 0.f, 0.f}; ///< Zone signalée à la méthode de saisie du système.
 
-				// Renommage inline (F2 / double-clic sur un item) : id de l'item édité
-				// + sauvegarde du libellé pour annuler (Échap).
+				/// @brief Renommage inline (F2 / double-clic sur un item) : id de l'item édité
+				/// + sauvegarde du libellé pour annuler (Échap).
 				NkGuiId renameId = NKGUI_ID_NONE;
-				char renameBackup[128] = {};
+				char renameBackup[128] = {}; ///< Texte d'avant le renommage, rétabli en cas d'annulation.
 
-				// Champ numérique (DragFloat/DragInt) en édition TEXTE (double-clic) :
-				// id du champ + tampon + dernière abscisse souris pour le cliquer-glisser.
+				/// @brief Champ numérique (DragFloat/DragInt) en édition TEXTE (double-clic) :
+				/// id du champ + tampon + dernière abscisse souris pour le cliquer-glisser.
 				NkGuiId dragEditId = NKGUI_ID_NONE;
-				char dragBuf[48] = {};
-				float32 dragLastX = 0.f;
-				float32 dragLastY = 0.f;
+				char dragBuf[48] = {}; ///< Tampon de saisie d'une valeur réglée par glisser.
+				float32 dragLastX = 0.f; ///< Abscisse de la souris au dernier pas du glisser.
+				float32 dragLastY = 0.f; ///< Ordonnée de la souris au dernier pas du glisser.
 
-				// Curseur souhaité cette frame (posé par les widgets, ex. DragFloat → ↔).
-				// L'app le mappe vers NkWindow::SetCursor (OPTIONNEL). Reset chaque frame.
+				/// @brief Curseur souhaité cette frame (posé par les widgets, ex. DragFloat → ↔).
+				/// L'app le mappe vers NkWindow::SetCursor (OPTIONNEL). Reset chaque frame.
 				NkGuiCursor wantCursor = NkGuiCursor::NK_GuiCursor_Arrow;
-				/// (Q8, 21/09) L'INFOBULLE RETENUE, peinte par `EndFrame` au SOMMET de
+				/// @brief (Q8, 21/09) L'INFOBULLE RETENUE, peinte par `EndFrame` au SOMMET de
 				/// l'overlay : aucun panneau, menu ou tiroir peint apres elle ne la
 				/// recouvre plus.
 				bool tooltipRectSet = false;
-				NkRect tooltipRect = {0.f, 0.f, 0.f, 0.f};
+				NkRect tooltipRect = {0.f, 0.f, 0.f, 0.f}; ///< Rectangle du survol qui porte l'infobulle.
+				/// @brief Ligne de base du texte et marge horizontale de l'infobulle.
 				float32 tooltipBase = 0.f, tooltipPadX = 0.f;
-				char tooltipText[256] = {0};
+				char tooltipText[256] = {0}; ///< Texte de l'infobulle.
 
-				// Stockage PERSISTANT (entre frames) : arbres ouverts + onglet
-				// sélectionné par barre d'onglets.
+				/// @brief Stockage PERSISTANT (entre frames) : arbres ouverts + onglet
+				/// sélectionné par barre d'onglets.
 				NkVector<NkGuiId> openNodes;
-				NkVector<NkGuiId> tabBarKeys;
-				NkVector<int32> tabBarSel;
+				NkVector<NkGuiId> tabBarKeys; ///< Identifiants des barres d'onglets connues.
+				NkVector<int32> tabBarSel; ///< Onglet choisi de chaque barre, au même indice que `tabBarKeys`.
 
-				// Liste sélectionnable (multi-select + focus clavier). Stockage par liste.
+				/// @brief Liste sélectionnable (multi-select + focus clavier). Stockage par liste.
 				NkVector<NkGuiId> selKeys;
-				NkVector<int32> selFocusStore;
-				NkVector<int32> selAnchorStore;
-				NkGuiId curSelList = NKGUI_ID_NONE; // liste en cours (entre Begin/End)
-				bool *selMask = nullptr;			// masque de sélection (appartient à l'app)
-				int32 selCount = 0;
-				bool selMulti = false;
-				int32 selIdx = 0;					   // index de l'item courant
-				int32 selFocus = -1;				   // item focalisé (clavier)
-				int32 selAnchor = -1;				   // ancre (Shift+plage)
-				NkGuiId activeSelList = NKGUI_ID_NONE; // liste ayant le focus clavier
+				NkVector<int32> selFocusStore; ///< Élément focalisé mémorisé pour chaque liste à sélection.
+				NkVector<int32> selAnchorStore; ///< Ancre de la sélection étendue mémorisée pour chaque liste.
+				NkGuiId curSelList = NKGUI_ID_NONE; ///< liste en cours (entre Begin/End)
+				bool *selMask = nullptr;			///< masque de sélection (appartient à l'app)
+				int32 selCount = 0; ///< Nombre d'éléments de la liste à sélection courante.
+				bool selMulti = false; ///< Vrai si la liste courante permet plusieurs choix.
+				int32 selIdx = 0;					   ///< index de l'item courant
+				int32 selFocus = -1;				   ///< item focalisé (clavier)
+				int32 selAnchor = -1;				   ///< ancre (Shift+plage)
+				NkGuiId activeSelList = NKGUI_ID_NONE; ///< liste ayant le focus clavier
 
 				// Zones défilables (BeginChild/ListBox/BeginPanel) : état {x,y,barV,barH}
 				// persistant par id + PILE de frames (imbrication supportée).
-				NkVector<NkGuiId> scrollKeys;
+				NkVector<NkGuiId> scrollKeys; ///< Identifiants des zones défilantes connues.
+				/// @brief État de défilement de chaque zone, au même indice que `scrollKeys`.
 				NkVector<NkGuiScrollState> scrollVals;
-				static constexpr int32 ChildMax = 8;
-				NkGuiChildFrame childStack[ChildMax];
-				int32 childDepth = 0;
+				static constexpr int32 ChildMax = 8; ///< Profondeur maximale des zones enfants.
+				NkGuiChildFrame childStack[ChildMax]; ///< Pile des zones enfants ouvertes.
+				int32 childDepth = 0; ///< Nombre de zones enfants ouvertes.
 
-				// Pile de CONTENEURS de layout (VBox/HBox/Grid/Stack/Group) : sauvegarde du
-				// layout parent + origine, pour restaurer et avancer le parent du bloc consommé.
+				/// @brief Pile de CONTENEURS de layout (VBox/HBox/Grid/Stack/Group) : sauvegarde du
+				/// layout parent + origine, pour restaurer et avancer le parent du bloc consommé.
 				static constexpr int32 ContainerMax = 32;
-				NkGuiLayout containerSaved[ContainerMax];
-				NkVec2 containerStart[ContainerMax] = {};
-				int32 containerDepth = 0;
-				// Couche overlay forcée (PushOverlay/PopOverlay → dessin AU-DESSUS du contenu).
+				NkGuiLayout containerSaved[ContainerMax]; ///< Placements sauvegardés des conteneurs ouverts.
+				NkVec2 containerStart[ContainerMax] = {}; ///< Position de départ de chaque conteneur ouvert.
+				int32 containerDepth = 0; ///< Nombre de conteneurs ouverts.
+				/// @brief Couche overlay forcée (PushOverlay/PopOverlay → dessin AU-DESSUS du contenu).
 				int32 overlayDepth = 0;
-				// Modificateur déclenchant le scroll HORIZONTAL via la molette verticale.
-				// CONFIGURABLE par l'app (`ctx.hscrollMod = NkGuiKeyMod::NK_GuiKeyMod_Ctrl;`). Défaut =
-				// Maj (convention navigateurs/éditeurs). None = molette = horizontal direct.
+				/// @brief Modificateur déclenchant le scroll HORIZONTAL via la molette verticale.
+				/// CONFIGURABLE par l'app (`ctx.hscrollMod = NkGuiKeyMod::NK_GuiKeyMod_Ctrl;`). Défaut =
+				/// Maj (convention navigateurs/éditeurs). None = molette = horizontal direct.
 				NkGuiKeyMod hscrollMod = NkGuiKeyMod::NK_GuiKeyMod_Shift;
 
 				// ── Table (BeginTable/EndTable) ───────────────────────────────────
-				// Une seule table active à la fois (pas d'imbrication v1). La table vit
-				// dans le LAYOUT courant → scrolle naturellement dans un panneau/child.
+				/// @brief Une seule table active à la fois (pas d'imbrication v1). La table vit
+				/// dans le LAYOUT courant → scrolle naturellement dans un panneau/child.
 				NkGuiId tblId = NKGUI_ID_NONE;
-				uint32 tblFlags = 0;
+				uint32 tblFlags = 0; ///< Options du tableau courant.
 				int32 tblCols = 0;		 ///< nb de colonnes
 				int32 tblSetup = 0;		 ///< colonnes définies via TableSetupColumn
 				int32 tblCurCol = -1;	 ///< colonne courante (cellule)
@@ -1051,7 +1076,7 @@ namespace nkentseu {
 				float32 tblY = 0.f;		 ///< y haut de la ligne courante (écran)
 				float32 tblRowH = 0.f;	 ///< hauteur de ligne
 				int32 tblSortCol = -1;	 ///< colonne triée courante (Sortable)
-				bool tblSortAsc = true;
+				bool tblSortAsc = true; ///< Vrai si le tri du tableau est croissant.
 				bool tblCellClip = false;					   ///< un clip de cellule est-il actif ?
 				bool tblXComputed = false;					   ///< bornes de colonnes calculées cette frame ?
 				float32 tblSetupW[NkGuiTableMaxCols] = {};	   ///< largeur demandée (px ; <=0 = étirable)
@@ -1060,12 +1085,12 @@ namespace nkentseu {
 				const char *tblColLbl[NkGuiTableMaxCols] = {}; ///< libellés d'en-tête
 				NkGuiLayout tblSavedLayout;					   ///< layout externe sauvegardé
 				NkVector<NkGuiId> tblKeys;					   ///< largeurs persistantes par table (resize)
-				NkVector<NkGuiTableW> tblWidths;
+				NkVector<NkGuiTableW> tblWidths; ///< Largeurs mémorisées des colonnes de tableau.
 
-				// Color picker : HSV mémorisé par id (préserve la teinte quand S ou V → 0,
-				// sinon la teinte « saute » au noir/blanc). (h[0,360], s[0,100], v[0,100], a[0,1]).
+				/// @brief Color picker : HSV mémorisé par id (préserve la teinte quand S ou V → 0,
+				/// sinon la teinte « saute » au noir/blanc). (h[0,360], s[0,100], v[0,100], a[0,1]).
 				NkVector<NkGuiId> pickerKeys;
-				NkVector<NkVec4> pickerHSV;
+				NkVector<NkVec4> pickerHSV; ///< Teinte, saturation et valeur mémorisées des sélecteurs de couleur.
 
 				// Hook de style (override de dessin par widget). Si `styleFn` est défini et
 				// renvoie true pour un élément, l'app l'a dessiné → NKGui saute le défaut.
@@ -1075,19 +1100,19 @@ namespace nkentseu {
 				 * dessiné l'élément lui-même.
 				 */
 				using NkGuiStyleFn = bool (*)(NkGuiContext &, const NkGuiStyleItem &, void *);
-				NkGuiStyleFn styleFn = nullptr;
-				void *styleUser = nullptr;
+				NkGuiStyleFn styleFn = nullptr; ///< Fonction de style de l'application, ou nul.
+				void *styleUser = nullptr; ///< Pointeur libre rendu à la fonction de style.
 
 				// ── INTROSPECTION : ce que cette trame a dessiné ──────────────────
-				// Silencieuse par défaut (`actif = false`) : sans activation, les
-				// widgets se contentent d'un test de booléen et rien n'est écrit.
-				// Le relevé est un ENREGISTREMENT de trame, pas un état persistant —
-				// NKGui ne retient aucun arbre de contrôles (mesure du 2026-08-28).
-				// Vidé au BeginFrame, lisible après EndFrame.
-				// Critère d'acceptation : Kernel/Runtime/NKGui/INTROSPECTION.md
+				/// @brief Silencieuse par défaut (`actif = false`) : sans activation, les
+				/// widgets se contentent d'un test de booléen et rien n'est écrit.
+				/// Le relevé est un ENREGISTREMENT de trame, pas un état persistant
+				/// NKGui ne retient aucun arbre de contrôles (mesure du 2026-08-28).
+				/// Vidé au BeginFrame, lisible après EndFrame.
+				/// Critère d'acceptation : Kernel/Runtime/NKGui/INTROSPECTION.md
 				NkGuiIntrospect introspect;
 
-				// Rafale (repeat) — défauts globaux, surchargeables par bouton.
+				// Rafale (repeat) : défauts globaux, surchargeables par bouton.
 				float32 repeatDelay = 0.25f; ///< délai initial avant rafale (s)
 				float32 repeatRate = 0.05f;	 ///< intervalle entre rafales (s)
 
@@ -1161,7 +1186,7 @@ namespace nkentseu {
 				void BeginLayout(const NkRect &region) noexcept; ///< région de contenu + curseur
 				// Pose le rectangle du PROCHAIN widget auto-place. Vaut pour UN
 				// seul appel : le widget suivant le consomme, et le comportement
-				// automatique reprend aussitot. Additif — sans appel, les 102
+				// automatique reprend aussitot. Additif : sans appel, les 102
 				// fonctions se placent exactement comme avant.
 				//
 				// Le curseur de mise en page NE BOUGE PAS : l'appelant qui pose un

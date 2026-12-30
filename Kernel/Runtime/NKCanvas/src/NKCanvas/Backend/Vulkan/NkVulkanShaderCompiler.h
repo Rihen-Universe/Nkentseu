@@ -39,6 +39,7 @@ namespace nkentseu {
 // ── shaderc ──────────────────────────────────────────────────────────────────
 #include <shaderc/shaderc.hpp>
 
+		/// @brief Compile un nuanceur GLSL en SPIR-V avec shaderc ; rend un tableau vide en cas d'échec.
 		inline NkVector<uint32> NkCompileGLSLToSPIRV(const char *glslSource, shaderc_shader_kind kind,
 													 const char *sourceName = "shader") {
 			shaderc::Compiler compiler;
@@ -60,10 +61,12 @@ namespace nkentseu {
 			return spv;
 		}
 
+		/// @brief Compile un nuanceur de sommets GLSL en SPIR-V.
 		inline NkVector<uint32> NkCompileVertGLSL(const char *src) {
 			return NkCompileGLSLToSPIRV(src, shaderc_glsl_vertex_shader, "nkrenderer2d.vert");
 		}
 
+		/// @brief Compile un nuanceur de fragments GLSL en SPIR-V.
 		inline NkVector<uint32> NkCompileFragGLSL(const char *src) {
 			return NkCompileGLSLToSPIRV(src, shaderc_glsl_fragment_shader, "nkrenderer2d.frag");
 		}
@@ -74,6 +77,7 @@ namespace nkentseu {
 #include <glslang/SPIRV/GlslangToSpv.h>
 #include <glslang/Public/ResourceLimits.h>
 
+		/// @brief Compile un nuanceur GLSL en SPIR-V avec glslang, pour l'étage donné.
 		inline NkVector<uint32> NkCompileGLSLToSPIRV_Impl(const char *glslSource, EShLanguage stage) {
 			static bool sInitialized = false;
 			if (!sInitialized) {
@@ -110,10 +114,12 @@ namespace nkentseu {
 			return spv;
 		}
 
+		/// @brief Compile un nuanceur de sommets GLSL en SPIR-V.
 		inline NkVector<uint32> NkCompileVertGLSL(const char *src) {
 			return NkCompileGLSLToSPIRV_Impl(src, EShLangVertex);
 		}
 
+		/// @brief Compile un nuanceur de fragments GLSL en SPIR-V.
 		inline NkVector<uint32> NkCompileFragGLSL(const char *src) {
 			return NkCompileGLSLToSPIRV_Impl(src, EShLangFragment);
 		}

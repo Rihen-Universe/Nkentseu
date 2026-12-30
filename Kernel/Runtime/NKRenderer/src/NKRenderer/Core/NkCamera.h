@@ -42,7 +42,9 @@ namespace nkentseu {
 		 */
 		class NkCamera {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkCamera() = default;
+				/// @brief Détruit la caméra.
 				virtual ~NkCamera() = default;
 
 				/// @brief Matrices (lazy-rebuild si dirty)
@@ -51,11 +53,15 @@ namespace nkentseu {
 					return mView;
 				}
 
+				/// @brief La matrice de projection.
+				/// @return La matrice.
 				const NkMat4f &GetProj() const noexcept {
 					Rebuild();
 					return mProj;
 				}
 
+				/// @brief La matrice vue-projection.
+				/// @return La matrice.
 				const NkMat4f &GetViewProj() const noexcept {
 					Rebuild();
 					return mViewProj;
@@ -89,23 +95,45 @@ namespace nkentseu {
 		// =====================================================================
 		// NkCamera3D
 		// =====================================================================
+		/// @brief Une caméra 3D, perspective ou orthographique.
 		class NkCamera3D : public NkCamera {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkCamera3D() = default;
+				/// @brief Construit la caméra.
+				/// @param data Description.
 				explicit NkCamera3D(const NkCamera3DData &data);
 
 				/// @brief Setters
 				void SetPosition(NkVec3f pos) noexcept;
+				/// @brief Fixe le point visé.
+				/// @param target Point.
 				void SetTarget(NkVec3f target) noexcept;
+				/// @brief Fixe la direction du haut.
+				/// @param up Direction.
 				void SetUp(NkVec3f up) noexcept;
+				/// @brief Fixe le champ de vision.
+				/// @param fovDeg Champ vertical en degrés.
 				void SetFOV(float32 fovDeg) noexcept;
+				/// @brief Fixe le rapport largeur sur hauteur.
+				/// @param aspect Rapport.
 				void SetAspect(float32 aspect) noexcept;
+				/// @brief Fixe le rapport depuis la taille de la vue.
+				/// @param w Largeur.
+				/// @param h Hauteur.
 				void SetAspect(uint32 w, uint32 h) noexcept;
+				/// @brief Fixe les plans proche et lointain.
+				/// @param near_ Plan proche.
+				/// @param far_ Plan lointain.
 				void SetNearFar(float32 near_, float32 far_) noexcept;
+				/// @brief Choisit la projection orthographique.
+				/// @param ortho Vrai pour l'orthographique.
+				/// @param size Demi-hauteur de la vue.
 				void SetOrtho(bool ortho, float32 size = 10.f) noexcept;
 				/// @brief Frustum décentré XR (radians signés, left/down négatifs)
 				/// remplace fovY+aspect ; SetFOV/SetAspect le désarment.
 				void SetFovAsym(float32 left, float32 right, float32 up, float32 down) noexcept;
+				/// @brief Revient à un champ symétrique.
 				void ClearFovAsym() noexcept;
 
 				/// @brief Getters
@@ -113,39 +141,61 @@ namespace nkentseu {
 					return mData.position;
 				}
 
+				/// @brief Le point visé.
+				/// @return La valeur.
 				NkVec3f GetTarget() const noexcept {
 					return mData.target;
 				}
 
+				/// @brief La direction du regard.
+				/// @return La valeur.
 				NkVec3f GetForward() const noexcept;
+				/// @brief La direction à droite.
+				/// @return La valeur.
 				NkVec3f GetRight() const noexcept;
 
+				/// @brief La direction du haut.
+				/// @return La valeur.
 				NkVec3f GetUp() const noexcept {
 					return mData.up;
 				}
 
+				/// @brief Le champ de vision en degrés.
+				/// @return La valeur.
 				float32 GetFOV() const noexcept {
 					return mData.fovY;
 				}
 
+				/// @brief Le plan proche.
+				/// @return La valeur.
 				float32 GetNear() const noexcept {
 					return mData.nearPlane;
 				}
 
+				/// @brief Le plan lointain.
+				/// @return La valeur.
 				float32 GetFar() const noexcept {
 					return mData.farPlane;
 				}
 
+				/// @brief Le rapport largeur sur hauteur.
+				/// @return La valeur.
 				float32 GetAspect() const noexcept {
 					return mData.aspect;
 				}
 
+				/// @brief Si la projection est orthographique.
+				/// @return La valeur.
 				bool IsOrtho() const noexcept {
 					return mData.ortho;
 				}
 
 				/// @brief Frustum culling (calcule a chaque appel les 6 plans normalises a partir du viewProj)
 				bool IsAABBVisible(const NkAABB &aabb) const noexcept;
+				/// @brief Dit si une sphère est dans le champ.
+				/// @param center Centre.
+				/// @param radius Rayon.
+				/// @return Faux si elle est entièrement dehors.
 				bool IsSphereVisible(NkVec3f center, float32 radius) const noexcept;
 
 				/// @brief UBO override
@@ -156,6 +206,8 @@ namespace nkentseu {
 					return mData;
 				}
 
+				/// @brief Remplace toute la description.
+				/// @param d La description.
 				void SetData(const NkCamera3DData &d) noexcept {
 					mData = d;
 					mDirty = true;
@@ -172,32 +224,55 @@ namespace nkentseu {
 		// =====================================================================
 		// NkCamera2D
 		// =====================================================================
+		/// @brief Une caméra 2D : centre, zoom et rotation.
 		class NkCamera2D : public NkCamera {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkCamera2D() = default;
+				/// @brief Construit la caméra.
+				/// @param data Description.
 				explicit NkCamera2D(const NkCamera2DData &data);
 
+				/// @brief Fixe le centre de la vue.
+				/// @param c Point.
 				void SetCenter(NkVec2f c) noexcept;
+				/// @brief Fixe le zoom.
+				/// @param z Zoom.
 				void SetZoom(float32 z) noexcept;
+				/// @brief Fixe la rotation.
+				/// @param deg Angle en degrés.
 				void SetRotation(float32 deg) noexcept;
+				/// @brief Fixe la taille de la vue.
+				/// @param w Largeur.
+				/// @param h Hauteur.
 				void SetViewport(uint32 w, uint32 h) noexcept;
 
+				/// @brief Le centre.
+				/// @return La valeur.
 				NkVec2f GetCenter() const noexcept {
 					return mData.center;
 				}
 
+				/// @brief Le zoom.
+				/// @return La valeur.
 				float32 GetZoom() const noexcept {
 					return mData.zoom;
 				}
 
+				/// @brief La rotation en degrés.
+				/// @return La valeur.
 				float32 GetRotation() const noexcept {
 					return mData.rotation;
 				}
 
+				/// @brief La largeur.
+				/// @return La valeur.
 				uint32 GetWidth() const noexcept {
 					return mData.width;
 				}
 
+				/// @brief La hauteur.
+				/// @return La valeur.
 				uint32 GetHeight() const noexcept {
 					return mData.height;
 				}
@@ -209,15 +284,22 @@ namespace nkentseu {
 
 				/// @brief Conversion screen <-> world
 				NkVec2f ScreenToWorld(NkVec2f screen) const noexcept;
+				/// @brief Convertit un point du monde en point à l'écran.
+				/// @param world Point.
+				/// @return Le point à l'écran.
 				NkVec2f WorldToScreen(NkVec2f world) const noexcept;
 
 				/// @brief UBO override (vide les champs 3D, remplit ortho)
 				NkCameraUBO BuildUBO(float32 time = 0.f, float32 dt = 0.f) const noexcept override;
 
+				/// @brief La description courante.
+				/// @return La description.
 				const NkCamera2DData &GetData() const noexcept {
 					return mData;
 				}
 
+				/// @brief Remplace la description.
+				/// @param d La description.
 				void SetData(const NkCamera2DData &d) noexcept {
 					mData = d;
 					mDirty = true;

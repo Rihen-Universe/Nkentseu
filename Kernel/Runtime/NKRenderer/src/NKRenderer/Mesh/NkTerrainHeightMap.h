@@ -70,13 +70,16 @@ namespace nkentseu {
 		/// rendrait indiscernable d'une image absente ou d'un canal manquant, et
 		/// l'appelant retomberait sur « ça n'a pas marché ».
 		enum class NkTerrainStatus : uint8 {
-			NK_TerrainStatus_OK = 0,
+			NK_TerrainStatus_OK = 0, ///< Succès.
 			NK_TerrainStatus_Invalid_Image,	  ///< pixels absents, largeur ou hauteur <= 0
 			NK_TerrainStatus_Image_Too_Small, ///< N < 2 ou M < 2 : voir la note ci-dessous
 			NK_TerrainStatus_Missing_Channel, ///< `canal` >= nombre de canaux de l'image
 			NK_TerrainStatus_Unknown_Format,  ///< NkImagePixelFormat non traité
 		};
 
+		/// @brief Le nom lisible d'un statut.
+		/// @param s Statut.
+		/// @return Le nom, texte statique.
 		const char *NkTerrainStatusName(NkTerrainStatus s);
 
 		// ── LE REFUS 1x1 EST UN CHOIX, ET VOICI SA RAISON ───────────────────
@@ -88,10 +91,11 @@ namespace nkentseu {
 		// La règle est donc : N >= 2 ET M >= 2. Une bande Nx1 tombe dessous, et
 		// pour la même raison : elle n'a aucune deuxième rangée à relier.
 
+		/// @brief Les paramètres d'un terrain tiré d'une carte de hauteur.
 		struct NkTerrainParams {
 				/// @brief Pas du quadrillage, en unités du monde, par pixel.
 				float32 pasX = 1.f;
-				float32 pasZ = 1.f;
+				float32 pasZ = 1.f; ///< Pas de la grille en Z.
 
 				// ── LOI DE HAUTEUR ──────────────────────────────────────────
 				/// @brief hauteur = hauteurMin + niveau * heightPerLevel
@@ -107,7 +111,7 @@ namespace nkentseu {
 				/// `FromMinMax` reste là pour l'usage courant, qui pense en
 				/// min/max et se moque du bit.
 				float32 minHeight = 0.f;
-				float32 heightPerLevel = 1.f / 255.f;
+				float32 heightPerLevel = 1.f / 255.f; ///< Hauteur d'un niveau de la carte.
 
 				// ── UN CANAL NOMMÉ, PAS UNE LUMINANCE ───────────────────────
 				/// @brief Une luminance 0.2126R + 0.7152G + 0.0722B rendrait l'attendu
@@ -152,10 +156,18 @@ namespace nkentseu {
 			return N * M;
 		}
 
+		/// @brief Le nombre de quadrilatères d'une grille.
+		/// @param N Cases en X.
+		/// @param M Cases en Z.
+		/// @return Le compte.
 		inline uint32 NkTerrainNbQuads(uint32 N, uint32 M) {
 			return (N < 2u || M < 2u) ? 0u : (N - 1u) * (M - 1u);
 		}
 
+		/// @brief Le nombre de triangles d'une grille.
+		/// @param N Cases en X.
+		/// @param M Cases en Z.
+		/// @return Le compte.
 		inline uint32 NkTerrainNbTriangles(uint32 N, uint32 M) {
 			return 2u * NkTerrainNbQuads(N, M);
 		}
@@ -197,6 +209,13 @@ namespace nkentseu {
 		// Formats entiers -> 0..255. Formats flottants -> la valeur brute, sans
 		// plafond (c'est le seul chemin qui échappe aux 256 paliers du 8 bits ;
 		// NKImage n'a pas de gris 16 bits entier : voir la feuille de route).
+		/// @brief Lit les hauteurs d'une image.
+		/// @param img L'image.
+		/// @param p Paramètres.
+		/// @param outLevels Reçoit les niveaux.
+		/// @param outN Reçoit le nombre de cases en X.
+		/// @param outM Reçoit le nombre de cases en Z.
+		/// @return Le statut.
 		NkTerrainStatus NkTerrainReadLevels(const NkImage &img, const NkTerrainParams &p, NkVector<float32> &outLevels,
 											uint32 &outN, uint32 &outM);
 

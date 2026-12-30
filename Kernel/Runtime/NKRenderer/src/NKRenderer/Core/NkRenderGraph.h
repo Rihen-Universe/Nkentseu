@@ -47,52 +47,58 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/// @brief La fonction qu'une passe exécute.
 		using NkPassCallback = NkFunction<void(NkICommandBuffer *)>;
+		/// @brief Identifiant d'une ressource du graphe.
 		using NkGraphResId = uint32;
-		static constexpr NkGraphResId NK_INVALID_RES_ID = 0;
+		static constexpr NkGraphResId NK_INVALID_RES_ID = 0; ///< Identifiant qui ne désigne aucune ressource.
 
 		// =====================================================================
 		// Types de passe
 		// =====================================================================
+		/// @brief Le genre d'une passe.
 		enum class NkPassType : uint8 {
-			NK_PassType_Shadow,		  ///< depth-only (CSM cascades)
-			NK_PassType_Geometry,	  ///< GBuffer / Forward+ opaque
-			NK_PassType_Transparent,  ///< alpha-blend, back-to-front
-			NK_PassType_Lighting,	  ///< deferred lighting / clustered light cull
-			NK_PassType_Compute,	  ///< pure compute (no render targets)
-			NK_PassType_Post_Process, ///< fullscreen ops on color buffer
-			NK_PassType_UI_Overlay,	  ///< 2D UI on top
-			NK_PassType_Present,	  ///< copy to swapchain
-			NK_PassType_Custom,
+			NK_PassType_Shadow,		  ///< profondeur seule (cascades d'ombre)
+			NK_PassType_Geometry,	  ///< tampon de géométrie ou opaques en rendu direct
+			NK_PassType_Transparent,  ///< mélange alpha, de l'arrière vers l'avant
+			NK_PassType_Lighting,	  ///< éclairage différé et tri des lampes par amas
+			NK_PassType_Compute,	  ///< calcul seul (aucune cible de rendu)
+			NK_PassType_Post_Process, ///< traitements plein écran sur la couleur
+			NK_PassType_UI_Overlay,	  ///< interface 2D par-dessus
+			NK_PassType_Present,	  ///< copie vers la chaîne d'affichage
+			NK_PassType_Custom, ///< Passe propre à l'application.
 		};
 
 		// =====================================================================
 		// Attachment d'une passe (slot color ou depth)
 		// =====================================================================
+		/// @brief Une cible couleur d'une passe.
 		struct NkPassColorAttachment {
-				NkGraphResId resId = NK_INVALID_RES_ID;
-				NkLoadOp loadOp = NkLoadOp::NK_LoadOp_Load;
-				NkStoreOp storeOp = NkStoreOp::NK_StoreOp_Store;
-				NkVec4f clearRGBA = {0.05f, 0.05f, 0.07f, 1.f};
+				NkGraphResId resId = NK_INVALID_RES_ID; ///< La ressource.
+				NkLoadOp loadOp = NkLoadOp::NK_LoadOp_Load; ///< Que faire du contenu à l'entrée.
+				NkStoreOp storeOp = NkStoreOp::NK_StoreOp_Store; ///< Que faire du contenu à la sortie.
+				NkVec4f clearRGBA = {0.05f, 0.05f, 0.07f, 1.f}; ///< Couleur d'effacement.
 		};
 
+		/// @brief La cible de profondeur d'une passe.
 		struct NkPassDepthAttachment {
-				NkGraphResId resId = NK_INVALID_RES_ID;
-				NkLoadOp loadOp = NkLoadOp::NK_LoadOp_Clear;
-				NkStoreOp storeOp = NkStoreOp::NK_StoreOp_Store;
-				NkLoadOp stencilLoad = NkLoadOp::NK_LoadOp_Dont_Care;
-				NkStoreOp stencilStore = NkStoreOp::NK_StoreOp_Dont_Care;
-				float32 clearDepth = 1.f;
-				uint8 clearStencil = 0;
+				NkGraphResId resId = NK_INVALID_RES_ID; ///< La ressource.
+				NkLoadOp loadOp = NkLoadOp::NK_LoadOp_Clear; ///< Que faire de la profondeur à l'entrée.
+				NkStoreOp storeOp = NkStoreOp::NK_StoreOp_Store; ///< Que faire de la profondeur à la sortie.
+				NkLoadOp stencilLoad = NkLoadOp::NK_LoadOp_Dont_Care; ///< Que faire du pochoir à l'entrée.
+				NkStoreOp stencilStore = NkStoreOp::NK_StoreOp_Dont_Care; ///< Que faire du pochoir à la sortie.
+				float32 clearDepth = 1.f; ///< Profondeur d'effacement.
+				uint8 clearStencil = 0; ///< Pochoir d'effacement.
 		};
 
 		// =====================================================================
 		// Builder de passe (fluent API)
 		// =====================================================================
+		/// @brief La déclaration d'une passe : ressources lues et écrites, et ce qu'elle exécute.
 		struct NkPassBuilder {
-				NkString name;
-				NkPassType type = NkPassType::NK_PassType_Custom;
-				NkPassCallback execute;
+				NkString name; ///< Nom de la passe.
+				NkPassType type = NkPassType::NK_PassType_Custom; ///< Genre.
+				NkPassCallback execute; ///< La fonction exécutée.
 
 				/// @brief Reads (inputs : sampled textures, UBOs, SSBOs)
 				NkVector<NkGraphResId> reads;
@@ -108,18 +114,18 @@ namespace nkentseu {
 				/// la passe gardee en vie (elimination) et l'etat ou le rappel laisse la ressource (externalFinal, meme
 				/// indice).
 				NkVector<NkGraphResId> externalWrites;
-				NkVector<NkResourceState> externalFinal;
+				NkVector<NkResourceState> externalFinal; ///< États finaux des ressources importées.
 
 				/// @brief Color attachments (jusqu'a 8 slots : MRT)
 				NkVector<NkPassColorAttachment> colors;
 
 				/// @brief Depth attachment (au plus 1)
 				bool hasDepth = false;
-				NkPassDepthAttachment depth;
+				NkPassDepthAttachment depth; ///< La cible de profondeur.
 
 				/// @brief Flags
 				bool enabled = true;
-				bool asyncCompute = false;
+				bool asyncCompute = false; ///< Vrai pour l'exécuter sur la file de calcul.
 				/// @brief Si true, CullDeadPasses ne tue pas cette passe meme si elle n'a
 				/// aucun attachment ecrit dans le graph. Utile pour les passes
 				/// "callback-only" (ex : Shadow, Compute setup) qui produisent leurs
@@ -128,20 +134,32 @@ namespace nkentseu {
 
 				/// @brief Stats (mises a jour par Execute)
 				float32 gpuTimeMs = 0.f;
-				float32 cpuTimeMs = 0.f;
+				float32 cpuTimeMs = 0.f; ///< Durée mesurée sur le processeur, en millisecondes.
 
 				// ── Inputs ────────────────────────────────────────────────────────
+				/// @brief Déclare des ressources lues.
+				/// @param r Ressource.
+				/// @return La passe, pour chaîner.
 				NkPassBuilder &Reads(NkGraphResId r) {
 					reads.PushBack(r);
 					return *this;
 				}
 
+				/// @brief Déclare des ressources lues.
+				/// @param a Première.
+				/// @param b Deuxième.
+				/// @return La passe, pour chaîner.
 				NkPassBuilder &Reads(NkGraphResId a, NkGraphResId b) {
 					reads.PushBack(a);
 					reads.PushBack(b);
 					return *this;
 				}
 
+				/// @brief Déclare des ressources lues.
+				/// @param a Première.
+				/// @param b Deuxième.
+				/// @param c Troisième.
+				/// @return La passe, pour chaîner.
 				NkPassBuilder &Reads(NkGraphResId a, NkGraphResId b, NkGraphResId c) {
 					reads.PushBack(a);
 					reads.PushBack(b);
@@ -150,6 +168,12 @@ namespace nkentseu {
 				}
 
 				// ── Color attachments ─────────────────────────────────────────────
+				/// @brief Fixe une cible couleur.
+				/// @param slot Rang.
+				/// @param res Ressource.
+				/// @param load Traitement à l'entrée.
+				/// @param clearRGBA Couleur d'effacement.
+				/// @return La passe.
 				NkPassBuilder &SetColor(uint32 slot, NkGraphResId res, NkLoadOp load = NkLoadOp::NK_LoadOp_Load,
 										NkVec4f clearRGBA = {0, 0, 0, 1}) {
 					while (colors.Size() <= slot)
@@ -166,6 +190,11 @@ namespace nkentseu {
 				}
 
 				// ── Depth attachment ──────────────────────────────────────────────
+				/// @brief Fixe la cible de profondeur.
+				/// @param res Ressource.
+				/// @param load Traitement à l'entrée.
+				/// @param clearD Profondeur d'effacement.
+				/// @return La passe.
 				NkPassBuilder &SetDepth(NkGraphResId res, NkLoadOp load = NkLoadOp::NK_LoadOp_Clear,
 										float32 clearD = 1.f) {
 					hasDepth = true;
@@ -176,6 +205,9 @@ namespace nkentseu {
 				}
 
 				// ── Storage write (compute) ───────────────────────────────────────
+				/// @brief Déclare une ressource écrite en stockage.
+				/// @param r Ressource.
+				/// @return La passe.
 				NkPassBuilder &WritesStorage(NkGraphResId r) {
 					storageWrites.PushBack(r);
 					return *this;
@@ -192,18 +224,30 @@ namespace nkentseu {
 				// ── Compatibilite : Writes() est rerouter vers SetColor (slot 0..N)
 				//  pour les passes graphics, ou vers WritesStorage pour les compute.
 				// ───────────────────────────────────────────────────────────────────
+				/// @brief Déclare des ressources écrites.
+				/// @param r Ressource.
+				/// @return La passe.
 				NkPassBuilder &Writes(NkGraphResId r) {
 					if (type == NkPassType::NK_PassType_Compute)
 						return WritesStorage(r);
 					return SetColor((uint32)colors.Size(), r, NkLoadOp::NK_LoadOp_Load);
 				}
 
+				/// @brief Déclare des ressources écrites.
+				/// @param a Première.
+				/// @param b Deuxième.
+				/// @return La passe.
 				NkPassBuilder &Writes(NkGraphResId a, NkGraphResId b) {
 					Writes(a);
 					Writes(b);
 					return *this;
 				}
 
+				/// @brief Déclare des ressources écrites.
+				/// @param a Première.
+				/// @param b Deuxième.
+				/// @param c Troisième.
+				/// @return La passe.
 				NkPassBuilder &Writes(NkGraphResId a, NkGraphResId b, NkGraphResId c) {
 					Writes(a);
 					Writes(b);
@@ -212,22 +256,34 @@ namespace nkentseu {
 				}
 
 				// ── Callback ──────────────────────────────────────────────────────
+				/// @brief Fixe la fonction exécutée.
+				/// @param cb La fonction.
+				/// @return La passe.
 				NkPassBuilder &Execute(NkPassCallback cb) {
 					execute = cb;
 					return *this;
 				}
 
 				// ── Flags ─────────────────────────────────────────────────────────
+				/// @brief Active ou coupe la passe.
+				/// @param v Vrai pour l'activer.
+				/// @return La passe.
 				NkPassBuilder &SetEnabled(bool v) {
 					enabled = v;
 					return *this;
 				}
 
+				/// @brief Choisit la file de calcul.
+				/// @param v Vrai pour l'activer.
+				/// @return La passe.
 				NkPassBuilder &SetAsync(bool v) {
 					asyncCompute = v;
 					return *this;
 				}
 
+				/// @brief Empêche le graphe de retirer la passe.
+				/// @param v Vrai pour l'activer.
+				/// @return La passe.
 				NkPassBuilder &SetAlwaysExecute(bool v) {
 					alwaysExecute = v;
 					return *this;
@@ -235,6 +291,10 @@ namespace nkentseu {
 
 				// ── Compatibilite : ClearWith(color) → premiere color attachment
 				// ───────────────────────────────────────────────────────────────────
+				/// @brief Fixe la couleur d'effacement.
+				/// @param c Couleur.
+				/// @param a Opacité.
+				/// @return La passe.
 				NkPassBuilder &ClearWith(NkVec3f c, float32 a = 1.f) {
 					if (colors.Empty())
 						colors.PushBack({});
@@ -243,6 +303,9 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// @brief Fixe la couleur d'effacement.
+				/// @param rgba Couleur et opacité.
+				/// @return La passe.
 				NkPassBuilder &ClearWith(NkVec4f rgba) {
 					if (colors.Empty())
 						colors.PushBack({});
@@ -251,6 +314,9 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// @brief Fixe la couleur d'effacement.
+				/// @param c Couleur.
+				/// @return La passe.
 				NkPassBuilder &ClearWith(math::NkColorF c) {
 					if (colors.Empty())
 						colors.PushBack({});
@@ -263,12 +329,18 @@ namespace nkentseu {
 		// =====================================================================
 		// NkRenderGraph
 		// =====================================================================
+		/// @brief Le graphe de rendu : il ordonne les passes selon leurs dépendances et gère les transitions.
 		class NkRenderGraph {
 			public:
+				/// @brief Construit un graphe.
+				/// @param device Périphérique.
 				explicit NkRenderGraph(NkIDevice *device);
+				/// @brief Libère les ressources du graphe.
 				~NkRenderGraph();
 
+				/// @brief Pas de copie.
 				NkRenderGraph(const NkRenderGraph &) = delete;
+				/// @brief Pas d'affectation.
 				NkRenderGraph &operator=(const NkRenderGraph &) = delete;
 
 				// ── Declaration des ressources ──────────────────────────────────
@@ -278,8 +350,20 @@ namespace nkentseu {
 				/// pour un import swapchain classique (handle null).
 				NkGraphResId ImportTexture(const NkString &name, NkTextureHandle tex, NkResourceState initialState,
 										   const NkTextureDesc &desc = {});
+				/// @brief Importe un tampon existant.
+				/// @param name Nom.
+				/// @param buf Tampon.
+				/// @param initialState État initial de la ressource.
+				/// @return L'identifiant.
 				NkGraphResId ImportBuffer(const NkString &name, NkBufferHandle buf, NkResourceState initialState);
+				/// @brief Déclare une texture propre au graphe.
+				/// @param name Nom.
+				/// @param desc Description.
+				/// @return L'identifiant.
 				NkGraphResId CreateTransient(const NkString &name, const NkTextureDesc &desc);
+				/// @brief Cherche une ressource par son nom.
+				/// @param name Nom.
+				/// @return L'identifiant, ou zéro.
 				NkGraphResId FindByName(const NkString &name) const;
 
 				/// @brief Resoud un NkGraphResId vers le NkTextureHandle RHI sous-jacent.
@@ -298,17 +382,37 @@ namespace nkentseu {
 				NkRenderPassHandle GetPassRenderPass(const NkString &passName) const;
 
 				// ── Declaration des passes ──────────────────────────────────────
+				/// @brief Ajoute une passe.
+				/// @param name Nom.
+				/// @param type Genre.
+				/// @return La passe à décrire.
 				NkPassBuilder &AddPass(const NkString &name, NkPassType type);
+				/// @brief Ajoute une passe de calcul.
+				/// @param name Nom.
+				/// @return La passe à décrire.
 				NkPassBuilder &AddComputePass(const NkString &name);
+				/// @brief Ajoute une passe de post-traitement.
+				/// @param name Nom.
+				/// @return La passe à décrire.
 				NkPassBuilder &AddPostProcessPass(const NkString &name);
 
 				// ── Compilation & Execution ─────────────────────────────────────
+				/// @brief Ordonne les passes et prépare les ressources.
+				/// @return Le succès, ou l'erreur.
 				NkRResult Compile();
+				/// @brief Exécute les passes.
+				/// @param cmd Liste de commandes.
+				/// @return Le succès, ou l'erreur.
 				NkRResult Execute(NkICommandBuffer *cmd);
+				/// @brief Retire toutes les passes et ressources.
 				void Reset();
 
 				// ── Debug / inspection ──────────────────────────────────────────
+				/// @brief Décrit le graphe au format de dessin de graphes.
+				/// @return Le texte.
 				NkString DumpDOT() const;
+				/// @brief Décrit les durées des passes.
+				/// @return Le texte.
 				NkString DumpTimings() const;
 
 				/// @brief (09/12/2026) LE CHRONO GPU D'UNE PASSE HORS DU GRAPHE (NK_CHRONO_PASSES, la meme table
@@ -318,20 +422,31 @@ namespace nkentseu {
 				/// contre-epreuve) et rend -1. ChronoEndOutside(cmd, -1) ne fait rien. Sans la variable : rien n'est
 				/// ecrit.
 				static int32 ChronoBeginOutside(NkICommandBuffer *cmd, const char *name);
+				/// @brief Termine un chronomètre hors d'une passe.
+				/// @param cmd Liste de commandes.
+				/// @param chrono Numéro du chronomètre.
 				static void ChronoEndOutside(NkICommandBuffer *cmd, int32 chrono);
 
+				/// @brief Dit si le graphe est compilé.
+				/// @return Vrai si oui.
 				bool IsCompiled() const noexcept {
 					return mCompiled;
 				}
 
+				/// @brief Le nombre de passes.
+				/// @return Le compte.
 				uint32 GetPassCount() const noexcept {
 					return (uint32)mPasses.Size();
 				}
 
+				/// @brief Le nombre de passes actives.
+				/// @return Le compte.
 				uint32 GetActivePassCount() const noexcept {
 					return (uint32)mSorted.Size();
 				}
 
+				/// @brief Le nombre de ressources.
+				/// @return Le compte.
 				uint32 GetResourceCount() const noexcept {
 					return (uint32)mResources.Size();
 				}

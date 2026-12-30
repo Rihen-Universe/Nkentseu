@@ -42,6 +42,7 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/// @brief Le cache des textures déjà préparées sur disque.
 		class NkTextureCache {
 			public:
 				/// @brief Racine du cache. Relative au repertoire courant, comme tout le
@@ -64,6 +65,9 @@ namespace nkentseu {
 				/// @brief `Build/Cache/Assets/<16 hex>.nktex`
 				[[nodiscard]] static NkString Path(nk_uint64 fingerprint) noexcept;
 
+				/// @brief Dit si un fichier existe.
+				/// @param path Chemin.
+				/// @return Vrai si oui.
 				[[nodiscard]] static bool Exists(const NkString &path) noexcept;
 
 				/// @brief Ecrit l'actif cuit dans le cache (cree l'arborescence au besoin).
@@ -81,6 +85,10 @@ namespace nkentseu {
 				/// Rien n'est perdu : un actif cuit est un DERIVE. Le prochain
 				/// chargement le refabrique.
 				[[nodiscard]] static nk_uint32 Clear() noexcept; // rend le nombre d'actifs supprimes
+				/// @brief Retire du cache la préparation d'une texture.
+				/// @param sourcePath Fichier source.
+				/// @param settings Réglages de préparation.
+				/// @return Vrai si quelque chose est retiré.
 				static bool Invalider(const char *sourcePath, const NkTexOvenSettings &settings) noexcept;
 
 				// ── Compteurs, pour que la mesure soit possible ───────────────
@@ -88,8 +96,13 @@ namespace nkentseu {
 				/// (porte du 2026-08-19) : sans ces trois compteurs, on ne saurait
 				/// pas distinguer « tout en cache » de « cache jamais consulte ».
 				[[nodiscard]] static nk_uint32 Hits() noexcept;	   // servis par le cache
+				/// @brief Le nombre de textures préparées à la volée.
+				/// @return La valeur.
 				[[nodiscard]] static nk_uint32 Manques() noexcept; // cuits a la volee
+				/// @brief Le nombre de textures qui ne se préparent pas.
+				/// @return La valeur.
 				[[nodiscard]] static nk_uint32 Refusal() noexcept; // non cuisinables
+				/// @brief Remet les compteurs à zéro.
 				static void ResetCounters() noexcept;
 
 				// ── OU PART LE TEMPS, POSTE PAR POSTE ─────────────────────────
@@ -100,12 +113,25 @@ namespace nkentseu {
 				/// DISPARU dans l'application. Sans separer lecture, decodage et
 				/// televersement, on ne pouvait qu'en faire des hypotheses.
 				[[nodiscard]] static float64 MsRead() noexcept;			 // E/S disque
+				/// @brief Le temps de décodage en millisecondes.
+				/// @return La valeur.
 				[[nodiscard]] static float64 MsDecodage() noexcept;		 // codec PNG/JPEG
+				/// @brief Le temps d'envoi à la carte en millisecondes.
+				/// @return La valeur.
 				[[nodiscard]] static float64 MsTeleversement() noexcept; // vers le GPU
+				/// @brief Le nombre d'octets lus.
+				/// @return La valeur.
 				[[nodiscard]] static nk_uint64 BytesRead() noexcept;
 
+				/// @brief Ajoute une lecture aux mesures.
+				/// @param ms Durée.
+				/// @param bytes Octets lus.
 				static void AddReadMs(float64 ms, nk_uint64 bytes) noexcept;
+				/// @brief Ajoute un décodage aux mesures.
+				/// @param ms Durée.
 				static void AddDecodeMs(float64 ms) noexcept;
+				/// @brief Ajoute un envoi aux mesures.
+				/// @param ms Durée.
 				static void AddUploadMs(float64 ms) noexcept;
 
 				/// @brief Incrementes par NkTextureLibrary.
@@ -118,10 +144,15 @@ namespace nkentseu {
 
 				/// @brief Ce que le four a decide pour la derniere texture cuite, en clair.
 				[[nodiscard]] static NkString LastDecision() noexcept;
+				/// @brief Note la dernière décision du cache.
+				/// @param d Texte.
 				static void RecordDecision(const NkString &d) noexcept;
 
+				/// @brief Compte une préparation trouvée.
 				static void CountHit() noexcept;
+				/// @brief Compte une préparation absente.
 				static void CountMissing() noexcept;
+				/// @brief Compte un refus.
 				static void CountRefusal() noexcept;
 		};
 

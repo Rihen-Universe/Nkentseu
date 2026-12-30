@@ -49,7 +49,7 @@ namespace nkentseu {
 		 * aucun.
 		 */
 		using NkGuiId = uint32;
-		static constexpr NkGuiId NKGUI_ID_NONE = 0;
+		static constexpr NkGuiId NKGUI_ID_NONE = 0; ///< Identifiant nul : aucun widget.
 
 		/**
 		 * @fn NkGuiHashStr
@@ -96,11 +96,11 @@ namespace nkentseu {
 		 *       contenu.
 		 */
 		enum class NkGuiInteract : uint8 {
-			NK_GuiInteract_None = 0,
+			NK_GuiInteract_None = 0, ///< Aucune interaction.
 			NK_GuiInteract_Hover_Widget,  ///< survol d'un widget
 			NK_GuiInteract_Edit_Widget,	  ///< édition active (slider/input…)
 			NK_GuiInteract_Move_Window,	  ///< déplacement d'une fenêtre (barre de titre / onglet)
-			NK_GuiInteract_Resize_Window, ///< redimensionnement (bord/coin — cf. edge)
+			NK_GuiInteract_Resize_Window, ///< redimensionnement (bord/coin : cf. edge)
 			NK_GuiInteract_Drag_Splitter, ///< glissement d'un séparateur de dock
 			NK_GuiInteract_Drag_Tab,	  ///< glissement d'un onglet (réordre / détache)
 			NK_GuiInteract_Dock_Target	  ///< visée d'une cible de dock (boussole)
@@ -112,11 +112,11 @@ namespace nkentseu {
 		 * @brief Bords et coins concernés par un redimensionnement de fenêtre, en masque de bits.
 		 */
 		enum class NkGuiEdge : uint8 {
-			NK_GuiEdge_None = 0,
-			NK_GuiEdge_Left = 1 << 0,
-			NK_GuiEdge_Right = 1 << 1,
-			NK_GuiEdge_Top = 1 << 2,
-			NK_GuiEdge_Bottom = 1 << 3
+			NK_GuiEdge_None = 0, ///< Aucun bord.
+			NK_GuiEdge_Left = 1 << 0, ///< Bord gauche.
+			NK_GuiEdge_Right = 1 << 1, ///< Bord droit.
+			NK_GuiEdge_Top = 1 << 2, ///< Bord haut.
+			NK_GuiEdge_Bottom = 1 << 3 ///< Bord bas.
 		};
 
 		/**
@@ -147,67 +147,67 @@ namespace nkentseu {
 		 * @brief Les touches d'édition suivies par NKGui (pour la répétition au maintien et les raccourcis).
 		 */
 		enum class NkGuiKey : uint8 {
-			NK_GuiKey_Left = 0,
-			NK_GuiKey_Right,
-			NK_GuiKey_Up,
-			NK_GuiKey_Down,
-			NK_GuiKey_Home,
-			NK_GuiKey_End,
-			NK_GuiKey_Backspace,
-			NK_GuiKey_Delete,
-			NK_GuiKey_Enter,
-			NK_GuiKey_Escape,
-			// Touches additionnelles pour les raccourcis (Ctrl+lettre, F2/F5, Tab, chiffres).
+			NK_GuiKey_Left = 0, ///< Flèche gauche.
+			NK_GuiKey_Right, ///< Flèche droite.
+			NK_GuiKey_Up, ///< Flèche haut.
+			NK_GuiKey_Down, ///< Flèche bas.
+			NK_GuiKey_Home, ///< Touche Origine.
+			NK_GuiKey_End, ///< Touche Fin.
+			NK_GuiKey_Backspace, ///< Retour arrière.
+			NK_GuiKey_Delete, ///< Touche Suppr.
+			NK_GuiKey_Enter, ///< Touche Entrée.
+			NK_GuiKey_Escape, ///< Touche Échap.
+			/// @brief Touches additionnelles pour les raccourcis (Ctrl+lettre, F2/F5, Tab, chiffres).
 			NK_GuiKey_Tab,
-			NK_GuiKey_F2,
-			NK_GuiKey_F5,
-			NK_GuiKey_C,
-			NK_GuiKey_D,
-			NK_GuiKey_H,
-			NK_GuiKey_L,
-			NK_GuiKey_N,
-			NK_GuiKey_Num_0,
-			NK_GuiKey_Num_1,
-			NK_GuiKey_Num_2,
-			// Raccourcis éditeur (Phase 4) : G, K, /, [, ], Z/Y (undo/redo).
+			NK_GuiKey_F2, ///< Touche F2.
+			NK_GuiKey_F5, ///< Touche F5.
+			NK_GuiKey_C, ///< Lettre C.
+			NK_GuiKey_D, ///< Lettre D.
+			NK_GuiKey_H, ///< Lettre H.
+			NK_GuiKey_L, ///< Lettre L.
+			NK_GuiKey_N, ///< Lettre N.
+			NK_GuiKey_Num_0, ///< Chiffre 0.
+			NK_GuiKey_Num_1, ///< Chiffre 1.
+			NK_GuiKey_Num_2, ///< Chiffre 2.
+			/// @brief Raccourcis éditeur (Phase 4) : G, K, /, [, ], Z/Y (undo/redo).
 			NK_GuiKey_G,
-			NK_GuiKey_K,
-			NK_GuiKey_Slash,
-			NK_GuiKey_L_Bracket,
-			NK_GuiKey_R_Bracket,
-			NK_GuiKey_Z,
-			NK_GuiKey_Y,
-			// Zoom éditeur (Ctrl+-/Ctrl+=) : touches - et =.
+			NK_GuiKey_K, ///< Lettre K.
+			NK_GuiKey_Slash, ///< Barre oblique.
+			NK_GuiKey_L_Bracket, ///< Crochet ouvrant.
+			NK_GuiKey_R_Bracket, ///< Crochet fermant.
+			NK_GuiKey_Z, ///< Lettre Z.
+			NK_GuiKey_Y, ///< Lettre Y.
+			/// @brief Zoom éditeur (Ctrl+-/Ctrl+=) : touches - et =.
 			NK_GuiKey_Minus,
-			NK_GuiKey_Equal,
-			// Recherche/remplacement : F (Ctrl+F). H existe déjà (Ctrl+H).
+			NK_GuiKey_Equal, ///< Signe égal.
+			/// @brief Recherche/remplacement : F (Ctrl+F). H existe déjà (Ctrl+H).
 			NK_GuiKey_F,
-			// Autocompletion manuelle (Ctrl+Espace).
+			/// @brief Autocompletion manuelle (Ctrl+Espace).
 			NK_GuiKey_Space,
-			// QoL editeur : F8 erreurs, F12 references, chords Ctrl+K (J/I/0), onglets (W/T),
-			// Ctrl+Maj+O structure, Ctrl+Maj+\ minimap.
+			/// @brief QoL editeur : F8 erreurs, F12 references, chords Ctrl+K (J/I/0), onglets (W/T),
+			/// Ctrl+Maj+O structure, Ctrl+Maj+\ minimap.
 			NK_GuiKey_F8,
-			NK_GuiKey_F12,
-			NK_GuiKey_J,
-			NK_GuiKey_W,
-			NK_GuiKey_T,
-			// Raccourcis de scene du modeleur : X supprime, P parente.
+			NK_GuiKey_F12, ///< Touche F12.
+			NK_GuiKey_J, ///< Lettre J.
+			NK_GuiKey_W, ///< Lettre W.
+			NK_GuiKey_T, ///< Lettre T.
+			/// @brief Raccourcis de scene du modeleur : X supprime, P parente.
 			NK_GuiKey_X,
-			NK_GuiKey_P,
-			NK_GuiKey_V,
-			NK_GuiKey_I,
-			NK_GuiKey_O,
-			NK_GuiKey_Backslash,
-			NK_GuiKey_Period, // Ctrl+. : quick fix
-			// Navigation du launcher (Ctrl+3..6) et Parametres (Ctrl+,).
-			// Ces touches MANQUAIENT : l'ecran Parametres annoncait pourtant
-			// Ctrl+1..6 et Ctrl+, — des raccourcis qu'aucun code ne pouvait
-			// recevoir, faute de code de touche. Signale en beta (issue #12).
+			NK_GuiKey_P, ///< Lettre P.
+			NK_GuiKey_V, ///< Lettre V.
+			NK_GuiKey_I, ///< Lettre I.
+			NK_GuiKey_O, ///< Lettre O.
+			NK_GuiKey_Backslash, ///< Barre oblique inversée.
+			NK_GuiKey_Period, ///< Ctrl+. : quick fix
+			/// @brief Navigation du launcher (Ctrl+3..6) et Parametres (Ctrl+,).
+			/// Ces touches MANQUAIENT : l'ecran Parametres annoncait pourtant
+			/// Ctrl+1..6 et Ctrl+, : des raccourcis qu'aucun code ne pouvait
+			/// recevoir, faute de code de touche. Signale en beta (issue #12).
 			NK_GuiKey_Num_3,
-			NK_GuiKey_Num_4,
-			NK_GuiKey_Num_5,
-			NK_GuiKey_Num_6,
-			NK_GuiKey_Comma,
+			NK_GuiKey_Num_4, ///< Chiffre 4.
+			NK_GuiKey_Num_5, ///< Chiffre 5.
+			NK_GuiKey_Num_6, ///< Chiffre 6.
+			NK_GuiKey_Comma, ///< Virgule.
 			// ── LE MEME MANQUE, RELEVE UNE SECONDE FOIS (NkUIDesign, 2026-09-01) ──
 			// 📌 A ET R MANQUENT ENCORE, et le symptome est exactement celui
 			//    raconte juste au-dessus : NkUIDesign a branche six raccourcis
@@ -223,64 +223,64 @@ namespace nkentseu {
 			// ═══════════════════════════════════════════════════════════════════
 			// ✅ LA BOUCLE EST REFERMEE (2026-09-02, accord de Rodolf)
 			// ═══════════════════════════════════════════════════════════════════
-			// Les deux signalements ci-dessus DISAIENT le manque sans l'executer.
-			// Le troisieme chantier a buter dessus le FAIT, et l'ecrit ici pour
-			// que personne n'ait a le redecouvrir une quatrieme fois.
-			//
-			// **L'ALPHABET EST DESORMAIS COMPLET** : A..Z sont tous presents. Le
-			// choix est delibere -- poser seulement `A` et `R`, dont NkUIDesign
-			// avait besoin ce jour-la, aurait garanti la quatrieme occurrence a la
-			// premiere application qui voudrait `S`, `E` ou `M`. *Un chantier
-			// groupe qui se rouvre n'a pas ete fait.*
-			//
-			// ⚠️ ADDITIF, EN FIN D'ENUMERATION, ET C'EST UNE REGLE PAS UN STYLE :
-			//    une valeur d'enumeration est un CONTRAT. Inserer au milieu
-			//    decalerait toutes les suivantes, et les tables de raccourcis des
-			//    autres applications changeraient de sens EN SILENCE. Verifie
-			//    avant d'ecrire, pas suppose : `NkGuiKey` n'est **serialisee nulle
-			//    part**, n'est **jamais convertie en un nombre stocke**, et sa
-			//    seule lecture numerique est
-			//    `NkGuiInput::KeyCount = (int32)NkGuiKey::NK_GuiKey_Count`, qui dimensionne
-			//    un tableau EN MEMOIRE. Ajouter avant `Count` ne fait donc que
-			//    l'agrandir.
-			//
-			// 🔴 ET LE VRAI DEFAUT ETAIT AILLEURS : LES DEUX NOTES CI-DESSUS
-			//    ACCUSAIENT LE MAUVAIS COUPABLE. `Num3`..`Num6` et `Comma`
-			//    ETAIENT DEJA DANS CETTE ENUMERATION -- ajoutees justement pour le
-			//    launcher et l'ecran Parametres -- et `Ctrl+1..6` / `Ctrl+,` ne
-			//    marchaient toujours pas. La cause : **`NkEditorShell` ne les
-			//    emettait pas**, son `switch` de traduction s'arretant a
-			//    `NK_NUM2`. *Une valeur d'enumeration que personne n'emet est
-			//    aussi morte qu'une valeur absente -- et elle est PIRE, parce
-			//    qu'elle a l'air presente : on la lit dans l'enum, on conclut que
-			//    le socle sait la recevoir, et on cherche le defaut ailleurs.*
-			//    Corrige dans le meme lot. C'est la que la boucle se referme.
+			/// @brief Les deux signalements ci-dessus DISAIENT le manque sans l'executer.
+			/// Le troisieme chantier a buter dessus le FAIT, et l'ecrit ici pour
+			/// que personne n'ait a le redecouvrir une quatrieme fois.
+			///
+			/// **L'ALPHABET EST DESORMAIS COMPLET** : A..Z sont tous presents. Le
+			/// choix est delibere -- poser seulement `A` et `R`, dont NkUIDesign
+			/// avait besoin ce jour-la, aurait garanti la quatrieme occurrence a la
+			/// premiere application qui voudrait `S`, `E` ou `M`. *Un chantier
+			/// groupe qui se rouvre n'a pas ete fait.*
+			///
+			/// ⚠️ ADDITIF, EN FIN D'ENUMERATION, ET C'EST UNE REGLE PAS UN STYLE :
+			///    une valeur d'enumeration est un CONTRAT. Inserer au milieu
+			///    decalerait toutes les suivantes, et les tables de raccourcis des
+			///    autres applications changeraient de sens EN SILENCE. Verifie
+			///    avant d'ecrire, pas suppose : `NkGuiKey` n'est **serialisee nulle
+			///    part**, n'est **jamais convertie en un nombre stocke**, et sa
+			///    seule lecture numerique est
+			///    `NkGuiInput::KeyCount = (int32)NkGuiKey::NK_GuiKey_Count`, qui dimensionne
+			///    un tableau EN MEMOIRE. Ajouter avant `Count` ne fait donc que
+			///    l'agrandir.
+			///
+			/// 🔴 ET LE VRAI DEFAUT ETAIT AILLEURS : LES DEUX NOTES CI-DESSUS
+			///    ACCUSAIENT LE MAUVAIS COUPABLE. `Num3`..`Num6` et `Comma`
+			///    ETAIENT DEJA DANS CETTE ENUMERATION -- ajoutees justement pour le
+			///    launcher et l'ecran Parametres -- et `Ctrl+1..6` / `Ctrl+,` ne
+			///    marchaient toujours pas. La cause : **`NkEditorShell` ne les
+			///    emettait pas**, son `switch` de traduction s'arretant a
+			///    `NK_NUM2`. *Une valeur d'enumeration que personne n'emet est
+			///    aussi morte qu'une valeur absente -- et elle est PIRE, parce
+			///    qu'elle a l'air presente : on la lit dans l'enum, on conclut que
+			///    le socle sait la recevoir, et on cherche le defaut ailleurs.*
+			///    Corrige dans le meme lot. C'est la que la boucle se referme.
 			NK_GuiKey_A,
-			NK_GuiKey_B,
-			NK_GuiKey_E,
-			NK_GuiKey_M,
-			NK_GuiKey_Q,
-			NK_GuiKey_R,
-			NK_GuiKey_S,
-			NK_GuiKey_U,
-			// (05/10) Le PAVE NUMERIQUE, distinct des chiffres du haut : les vues 3D
-			// de la famille (NKCraft : 1 face, 3 droite, 7 dessus, 5 ortho, . cadrer).
+			NK_GuiKey_B, ///< Lettre B.
+			NK_GuiKey_E, ///< Lettre E.
+			NK_GuiKey_M, ///< Lettre M.
+			NK_GuiKey_Q, ///< Lettre Q.
+			NK_GuiKey_R, ///< Lettre R.
+			NK_GuiKey_S, ///< Lettre S.
+			NK_GuiKey_U, ///< Lettre U.
+			/// @brief (05/10) Le PAVE NUMERIQUE, distinct des chiffres du haut : les vues 3D
+			/// de la famille (NKCraft : 1 face, 3 droite, 7 dessus, 5 ortho, . cadrer).
 			NK_GuiKey_Kp_0,
-			NK_GuiKey_Kp_1,
-			NK_GuiKey_Kp_2,
-			NK_GuiKey_Kp_3,
-			NK_GuiKey_Kp_4,
-			NK_GuiKey_Kp_5,
-			NK_GuiKey_Kp_6,
-			NK_GuiKey_Kp_7,
-			NK_GuiKey_Kp_8,
-			NK_GuiKey_Kp_9,
-			NK_GuiKey_Kp_Point,
-			// (07/10) Page haut / Page bas : une liste longue (l'explorateur de NKCode) s'y
-			// parcourt par pages, comme VS Code. AJOUTEES AVANT `Count` (cf. plus haut).
+			NK_GuiKey_Kp_1, ///< Touche 1 du pavé numérique.
+			NK_GuiKey_Kp_2, ///< Touche 2 du pavé numérique.
+			NK_GuiKey_Kp_3, ///< Touche 3 du pavé numérique.
+			NK_GuiKey_Kp_4, ///< Touche 4 du pavé numérique.
+			NK_GuiKey_Kp_5, ///< Touche 5 du pavé numérique.
+			NK_GuiKey_Kp_6, ///< Touche 6 du pavé numérique.
+			NK_GuiKey_Kp_7, ///< Touche 7 du pavé numérique.
+			NK_GuiKey_Kp_8, ///< Touche 8 du pavé numérique.
+			NK_GuiKey_Kp_9, ///< Touche 9 du pavé numérique.
+			NK_GuiKey_Kp_Point, ///< Point du pavé numérique.
+			/// @brief (07/10) Page haut / Page bas : une liste longue (l'explorateur de NKCode) s'y
+			/// parcourt par pages, comme VS Code. AJOUTEES AVANT `Count` (cf. plus haut).
 			NK_GuiKey_Page_Up,
-			NK_GuiKey_Page_Down,
-			NK_GuiKey_Count
+			NK_GuiKey_Page_Down, ///< Page suivante.
+			NK_GuiKey_Count ///< Nombre de touches.
 		};
 
 		// ── Flags de Table ────────────────────────────────────────────────────
@@ -289,7 +289,7 @@ namespace nkentseu {
 		 * @brief Options d'une table (bordures, zébrures, tri...), en masque de bits.
 		 */
 		enum class NkGuiTableFlags : uint32 {
-			NK_GuiTableFlags_None = 0,
+			NK_GuiTableFlags_None = 0, ///< Aucune option de tableau.
 			NK_GuiTableFlags_Borders = 1 << 0,		   ///< traits entre colonnes/lignes + contour
 			NK_GuiTableFlags_Row_Bg = 1 << 1,		   ///< fond alterné des lignes (zébrures)
 			NK_GuiTableFlags_Resizable = 1 << 2,	   ///< séparateurs INTERNES (redistribue, largeur globale stable)
@@ -326,7 +326,7 @@ namespace nkentseu {
 		 * @brief Options d'édition de couleur (ColorEdit, ColorPicker, ColorButton), en masque de bits.
 		 */
 		enum class NkGuiColorFlags : uint32 {
-			NK_GuiColorFlags_None = 0,
+			NK_GuiColorFlags_None = 0, ///< Aucune option de couleur.
 			NK_GuiColorFlags_No_Alpha = 1 << 0,	 ///< ignore le canal alpha (3 composantes au lieu de 4)
 			NK_GuiColorFlags_Wheel = 1 << 1,	 ///< roue de teinte + triangle SV
 			NK_GuiColorFlags_No_Inputs = 1 << 2, ///< masque les champs numériques HSV/RGB sous le picker
@@ -393,9 +393,9 @@ namespace nkentseu {
 		 */
 		enum class NkGuiKeyMod : uint8 {
 			NK_GuiKeyMod_None = 0, ///< aucune touche requise (toujours actif)
-			NK_GuiKeyMod_Shift = 1,
-			NK_GuiKeyMod_Ctrl = 2,
-			NK_GuiKeyMod_Alt = 3
+			NK_GuiKeyMod_Shift = 1, ///< Touche Maj.
+			NK_GuiKeyMod_Ctrl = 2, ///< Touche Ctrl.
+			NK_GuiKeyMod_Alt = 3 ///< Touche Alt.
 		};
 
 		// ── État d'une case à cocher (tri-état) ───────────────────────────────
@@ -415,7 +415,7 @@ namespace nkentseu {
 		 * @brief Options d'une liste sélectionnable, en masque de bits.
 		 */
 		enum class NkGuiSelectFlags : uint32 {
-			NK_GuiSelectFlags_None = 0,
+			NK_GuiSelectFlags_None = 0, ///< Aucune option de sélection.
 			NK_GuiSelectFlags_Multi_Select = 1 << 0 ///< Ctrl+clic = toggle, Shift+clic = plage
 		};
 
@@ -436,7 +436,7 @@ namespace nkentseu {
 		 * @brief Options d'un champ de saisie (InputText), en masque de bits.
 		 */
 		enum class NkGuiInputFlags : uint32 {
-			NK_GuiInputFlags_None = 0,
+			NK_GuiInputFlags_None = 0, ///< Aucune option de saisie.
 			NK_GuiInputFlags_Password = 1 << 0,		 ///< affiche des points (masque la saisie)
 			NK_GuiInputFlags_Chars_Decimal = 1 << 1, ///< n'accepte que 0-9 . + -
 			NK_GuiInputFlags_Chars_Hex = 1 << 2,	 ///< n'accepte que 0-9 a-f A-F
@@ -473,7 +473,7 @@ namespace nkentseu {
 		 * @brief Options d'un bouton, en masque de bits.
 		 */
 		enum class NkGuiButtonFlags : uint32 {
-			NK_GuiButtonFlags_None = 0,
+			NK_GuiButtonFlags_None = 0, ///< Aucune option de bouton.
 			NK_GuiButtonFlags_Repeat = 1 << 0 ///< rafale : déclenche en continu tant que maintenu
 		};
 
@@ -499,13 +499,13 @@ namespace nkentseu {
 			return (static_cast<uint32>(set) & static_cast<uint32>(f)) != 0;
 		}
 
-		// ── Fenêtres flottantes (Begin/End) — multi-fenêtres dans la fenêtre OS ─
+		// ── Fenêtres flottantes (Begin/End) : multi-fenêtres dans la fenêtre OS ─
 		/**
 		 * @enum NkGuiWindowFlags
 		 * @brief Options d'une fenêtre flottante (Begin/End), en masque de bits.
 		 */
 		enum class NkGuiWindowFlags : uint32 {
-			NK_GuiWindowFlags_None = 0,
+			NK_GuiWindowFlags_None = 0, ///< Aucune option de fenêtre.
 			NK_GuiWindowFlags_No_Resize = 1 << 0,	 ///< pas de redimensionnement
 			NK_GuiWindowFlags_No_Move = 1 << 1,		 ///< pas de déplacement (barre de titre figée)
 			NK_GuiWindowFlags_No_Collapse = 1 << 2,	 ///< pas de bouton repli
@@ -542,11 +542,11 @@ namespace nkentseu {
 		 * @brief État persistant d'une fenêtre flottante (position, taille, repli, ordre, ancrage), gardé par son id.
 		 */
 		struct NkGuiWindowMeta {
-				NkGuiId id = NKGUI_ID_NONE;
-				NkRect rect = {60.f, 60.f, 320.f, 220.f};
-				bool collapsed = false;
+				NkGuiId id = NKGUI_ID_NONE; ///< Identifiant de la fenêtre.
+				NkRect rect = {60.f, 60.f, 320.f, 220.f}; ///< Position et taille de la fenêtre.
+				bool collapsed = false; ///< Vrai si la fenêtre est repliée.
 				bool init = false; ///< rect déjà initialisé (1re apparition)
-				int32 zOrder = 0;
+				int32 zOrder = 0; ///< Rang d'empilement, le plus grand au-dessus.
 				// ── Docking ──
 				int32 dockNode = -1;					///< feuille de dock où la fenêtre est ancrée (-1 = flottante)
 				NkRect dockRect = {0.f, 0.f, 0.f, 0.f}; ///< zone de contenu quand dockée (posée par DockSpace)
@@ -565,7 +565,7 @@ namespace nkentseu {
 					NKGUI_ID_NONE;		   ///< #3 : hôte flottant où cette fenêtre est ancrée (NONE = central/aucun)
 				bool hostRendered = false; ///< #3 : chrome+arbre de l'hôte déjà dessinés cette frame ?
 				int32 frameDL = -1;		   ///< #3 : slot winDL de l'hôte cette frame (-1 = pas encore alloué)
-				int32 dockDL = -1; ///< draw-list où DockRenderNode a peint le FOND de cet onglet (-1 = central/dl) — le
+				int32 dockDL = -1; ///< draw-list où DockRenderNode a peint le FOND de cet onglet (-1 = central/dl) : le
 								   ///< contenu DOIT s'y dessiner
 		};
 
@@ -581,13 +581,13 @@ namespace nkentseu {
 				uint8 kind = 0;		   ///< 0 = vide, 1 = split, 2 = feuille
 				bool vertical = false; ///< split : true = gauche|droite, false = haut|bas
 				float32 ratio = 0.5f;  ///< fraction du 1er enfant
-				int32 child0 = -1;
-				int32 child1 = -1;
-				int32 parent = -1;
+				int32 child0 = -1; ///< Indice du premier noeud fils, -1 si aucun.
+				int32 child1 = -1; ///< Indice du second noeud fils, -1 si aucun.
+				int32 parent = -1; ///< Indice du noeud parent, -1 pour la racine.
 				NkGuiId windows[8] = {}; ///< feuille : fenêtres ancrées (onglets)
-				int32 winCount = 0;
-				int32 activeTab = 0;
-				NkRect rect = {0.f, 0.f, 0.f, 0.f};
+				int32 winCount = 0; ///< Nombre de fenêtres ancrées dans le noeud.
+				int32 activeTab = 0; ///< Indice de l'onglet actif.
+				NkRect rect = {0.f, 0.f, 0.f, 0.f}; ///< Rectangle du noeud.
 		};
 
 		// ── Hook de style : override de DESSIN par widget ─────────────────────
@@ -604,8 +604,8 @@ namespace nkentseu {
 			NK_GuiStyleKind_Check_Mark,	 ///< case à cocher (boîte + coche)
 			NK_GuiStyleKind_Header,		 ///< bandeau (TreeNode, en-tête de panneau)
 			NK_GuiStyleKind_Selectable,	 ///< ligne sélectionnable (liste/arbre)
-			NK_GuiStyleKind_Dock_Target, ///< pastille/ligne de cible d'ancrage (docking) — `value` = direction
-			NK_GuiStyleKind_Count
+			NK_GuiStyleKind_Dock_Target, ///< pastille/ligne de cible d'ancrage (docking) : `value` = direction
+			NK_GuiStyleKind_Count ///< Nombre de genres d'éléments stylables.
 		};
 
 		/**
@@ -615,14 +615,14 @@ namespace nkentseu {
 		 * @note Si le crochet rend vrai, il a dessiné lui-même et le rendu par défaut est sauté.
 		 */
 		struct NkGuiStyleItem {
-				NkGuiStyleKind kind = NkGuiStyleKind::NK_GuiStyleKind_Button;
-				NkRect rect = {0.f, 0.f, 0.f, 0.f};
-				NkGuiId id = NKGUI_ID_NONE;
-				const char *label = nullptr;
-				bool hovered = false;
+				NkGuiStyleKind kind = NkGuiStyleKind::NK_GuiStyleKind_Button; ///< Genre de l'élément à peindre.
+				NkRect rect = {0.f, 0.f, 0.f, 0.f}; ///< Rectangle de l'élément.
+				NkGuiId id = NKGUI_ID_NONE; ///< Identifiant du widget.
+				const char *label = nullptr; ///< Libellé, ou nul.
+				bool hovered = false; ///< Vrai si l'élément est survolé.
 				bool active = false; ///< pressé / en cours d'édition / cible visée
-				bool selected = false;
-				bool disabled = false;
+				bool selected = false; ///< Vrai si l'élément est sélectionné.
+				bool disabled = false; ///< Vrai si l'élément est désactivé.
 				int32 value = 0; ///< donnée par type (DockTarget : 0=onglet,1=G,2=D,3=H,4=B,5=bord)
 		};
 

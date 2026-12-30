@@ -104,10 +104,10 @@ namespace nkentseu {
 				/// @brief Ils couvrent le cas courant et ne bougent pas : tout le code
 				/// existant continue de fonctionner sans une ligne de changement.
 				NkString title = "Application NKCanvas";
-				uint32 width = 960;
-				uint32 height = 540;
-				bool resizable = true;
-				bool centered = true;
+				uint32 width = 960; ///< Largeur de la fenêtre.
+				uint32 height = 540; ///< Hauteur de la fenêtre.
+				bool resizable = true; ///< Vrai si la fenêtre se redimensionne.
+				bool centered = true; ///< Vrai pour centrer la fenêtre à l'écran.
 				bool frame = true; ///< false = sans bordure (barre de titre dessinee par l'app)
 
 				// ── ET LA CONFIGURATION DE FENETRE COMPLETE (25/09/2026) ──────
@@ -180,7 +180,7 @@ namespace nkentseu {
 				 */
 				bool backendFallback = false;
 
-				NkColor2D clearColor = NkColor2D{18, 18, 24, 255};
+				NkColor2D clearColor = NkColor2D{18, 18, 24, 255}; ///< Couleur d'effacement de chaque trame.
 
 				/**
 				 * @brief Plafond du pas de temps. Au retour de veille, l'horloge rend
@@ -214,8 +214,8 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkLayoutInfo {
-				uint32 width = 0;
-				uint32 height = 0;
+				uint32 width = 0; ///< Largeur de la surface.
+				uint32 height = 0; ///< Hauteur de la surface.
 				NkSafeAreaInsets safeArea; ///< encoche, barre de statut, indicateur de geste
 				float32 density = 1.f;	   ///< facteur d'echelle de l'ecran (DPI)
 
@@ -243,10 +243,14 @@ namespace nkentseu {
 		 */
 		class NkCanvasApp {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkCanvasApp() = default;
+				/// @brief Détruit l'application.
 				virtual ~NkCanvasApp() = default;
 
+				/// @brief Copie interdite.
 				NkCanvasApp(const NkCanvasApp &) = delete;
+				/// @brief Affectation interdite.
 				NkCanvasApp &operator=(const NkCanvasApp &) = delete;
 
 				/**

@@ -576,7 +576,7 @@
 					//  Rodolf, 28/09 : « en general les separateurs laissent
 					//  traverser les evenements, pourtant ils ne devraient pas ».
 					//
-					//  `ButtonBehavior` pose bien `activeId` — ce qui suffit aux
+					//  `ButtonBehavior` pose bien `activeId` : ce qui suffit aux
 					//  WIDGETS NKGui, qui le consultent. Mais la TOILE, elle, lit
 					//  l'entree BRUTE (`ctx.input.mouseClicked[0]`) : elle ne sait
 					//  rien d'`activeId`. Tirer un separateur au-dessus d'elle
@@ -585,11 +585,11 @@
 					//  ⚠️ C'EST EXACTEMENT LE GESTE QUE `PoigneesTiroirs` FAIT
 					//     DEJA pour les tiroirs (« l'appui est a la poignee, pas a
 					//     la toile », 21/09). Le separateur du dock, lui, ne l'avait
-					//     jamais fait — deux poignees, deux comportements.
+					//     jamais fait : deux poignees, deux comportements.
 					//
 					//  ⚠️ SURVOL COMPRIS, PAS SEULEMENT PENDANT LE GLISSER : le
 					//     tout PREMIER appui est celui qui arme le glisser. Ne
-					//     consommer que `act` laisserait passer celui-la — c'est-a-
+					//     consommer que `act` laisserait passer celui-la : c'est-a-
 					//     dire precisement le clic qui deselectionne.
 					if (hov || act)
 						ctx.input.mouseClicked[0] = false;
@@ -599,7 +599,7 @@
 							// les deux côtés restent utilisables (combos/onglets lisibles). Sinon un
 							// panneau latéral pouvait être réduit à ~80 px. 380px était TROP genereux
 							// (empêchait de rétrécir l'Explorateur/l'IA à une largeur raisonnable,
-							// retour Rihen) — 220px suffit à garder les combos/onglets lisibles.
+							// retour Rihen) : 220px suffit à garder les combos/onglets lisibles.
 							const float32 minPx = 220.f;
 							float32 minR = node.rect.w > 1.f ? minPx / node.rect.w : 0.08f;
 							if (minR > 0.45f)
@@ -813,7 +813,7 @@
 				}
 			}
 
-			// Boussole + drop sur l'arbre central (centre/4 splits/onglet/bord) — partagé.
+			// Boussole + drop sur l'arbre central (centre/4 splits/onglet/bord) : partagé.
 			DockDragTargets(ctx, &ctx.dockRoot, rect, NKGUI_ID_NONE);
 		}
 

@@ -698,9 +698,9 @@ namespace nkentseu {
 			if (!inst || !texLib)
 				return;
 			if (inst->mDirty && inst->mDescSet.IsValid()) {
-				// Determine which params to upload based on material type.
-				//   NK_MaterialType_Layered     -> NkLayeredParams   (2 PBR + mask).
-				//   NK_MaterialType_Layered_V1  -> NkLayeredV1Params (8 PBRLayer + masks).
+				// Choisit les paramètres à envoyer selon le type de matériau.
+				//   NK_MaterialType_Layered     -> NkLayeredParams   (2 couches physiques + masque).
+				//   NK_MaterialType_Layered_V1  -> NkLayeredV1Params (8 couches physiques + masques).
 				//   NK_MaterialType_Toon / NK_MaterialType_Toon_Ink / NK_MaterialType_Anime -> NkToonParams.
 				//   autres -> NkPBRParams (defaut).
 				if (inst->mUBO.IsValid()) {
@@ -1110,10 +1110,10 @@ namespace nkentseu {
 			// Les transparents generiques, eux, passent par PBR_Blend, qui est
 			// deja en profondeur LECTURE SEULE.
 
-			// Descriptor set layouts (doivent matcher NkRender3D) :
-			//   set 0 = global (camera, lights, shadow, IBL) : fourni par SetSharedContext
-			//   set 1 = per-object (model matrix, bones) : fourni par SetSharedContext
-			//   set 2 = per-instance (PBR UBO + textures) : propre a NkMaterialSystem
+			// Dispositions des jeux de liaisons (doivent correspondre à NkRender3D) :
+			//   set 0 = global (caméra, lampes, ombres, éclairage par image) : fourni par SetSharedContext
+			//   set 1 = par objet (matrice modèle, os) : fourni par SetSharedContext
+			//   set 2 = par instance (bloc de paramètres et textures) : propre à NkMaterialSystem
 			if (mSharedGlobalLayout.IsValid())
 				pd.descriptorSetLayouts.PushBack(mSharedGlobalLayout);
 			if (mSharedObjectLayout.IsValid())

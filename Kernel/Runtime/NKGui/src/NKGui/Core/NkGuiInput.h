@@ -50,20 +50,22 @@ namespace nkentseu {
 		 * @note L'application écrit l'état brut avant NkGuiContext::BeginFrame, qui appelle NkGuiInput::NewFrame.
 		 */
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiInput {
+				/// @brief Nombre de touches suivies.
 				static constexpr int32 KeyCount = static_cast<int32>(NkGuiKey::NK_GuiKey_Count);
 
-				NkVec2 mousePos{0.f, 0.f};
-				/// Le deplacement depuis l'image precedente. DERIVE par `NewFrame`,
-				/// jamais pose par l'application — cf. le bloc qui le calcule.
+				NkVec2 mousePos{0.f, 0.f}; ///< Position de la souris, en pixels.
+				/// @brief Le deplacement depuis l'image precedente. DERIVE par `NewFrame`,
+				/// jamais pose par l'application : cf. le bloc qui le calcule.
 				NkVec2 mouseDelta{0.f, 0.f};
 				NkVec2 mousePosPrev{0.f, 0.f}; ///< la position de l'image d'avant
 				bool prevPosValid = false;	   ///< faux tant qu'il n'y a pas eu d'image
 				bool mouseDown[3] = {};		   ///< 0=gauche 1=droit 2=milieu (brut, posé par l'app)
-				bool mousePrev[3] = {};
-				bool mouseClicked[3] = {};
-				bool mouseReleased[3] = {};
-				bool mouseDoubleClicked[3] = {};
+				bool mousePrev[3] = {}; ///< État des boutons à l'image précédente.
+				bool mouseClicked[3] = {}; ///< Boutons pressés à cette image.
+				bool mouseReleased[3] = {}; ///< Boutons relâchés à cette image.
+				bool mouseDoubleClicked[3] = {}; ///< Boutons double-cliqués à cette image.
 				bool dblClickPending[3] = {}; ///< double-clic OS injecté par l'app (consommé en NewFrame)
+				/// @brief Durée d'appui de chaque bouton, négative s'il est levé.
 				float32 mouseDownDur[3] = {-1.f, -1.f, -1.f};
 
 				// ── LES TRANSITIONS DE BOUTON, EN FILE (12/10/2026) ──────────────
@@ -92,15 +94,15 @@ namespace nkentseu {
 				 * lieu.
 				 */
 				struct NkGuiButtonEv {
-						uint8 button = 0;
-						bool bottom = false;
+						uint8 button = 0; ///< Bouton de l'évènement.
+						bool bottom = false; ///< Vrai si le bouton vient d'être pressé.
 						bool expected = false; ///< elle a deja attendu une image (comptee une fois)
-						NkVec2 pos{0.f, 0.f};
+						NkVec2 pos{0.f, 0.f}; ///< Position de la souris à l'évènement.
 				};
 
-				static constexpr int32 kFileButtons = 24;
-				NkGuiButtonEv fileButtons[kFileButtons] = {};
-				int32 fileButtonsN = 0;
+				static constexpr int32 kFileButtons = 24; ///< Nombre maximal d'évènements de bouton gardés.
+				NkGuiButtonEv fileButtons[kFileButtons] = {}; ///< File des évènements de bouton de l'image.
+				int32 fileButtonsN = 0; ///< Nombre d'évènements dans la file.
 				bool posForced = false;		 ///< `mousePos` porte, cette image, la position d'une transition
 				NkVec2 posForcedA{0.f, 0.f}; ///< ... celle-ci
 				NkVec2 posRaw{0.f, 0.f};	 ///< ... et voici la position reelle, a rendre a l'image suivante
@@ -167,27 +169,27 @@ namespace nkentseu {
 				}
 
 				float32 clickTime[3] = {-1.f, -1.f, -1.f}; ///< temps depuis le dernier clic (détection interne)
-				NkVec2 clickPos[3] = {};				   ///< POSITION du dernier clic — cf. kDblMaxDist
-				/// Écart maximal, en pixels, entre deux clics pour qu'ils forment un
+				NkVec2 clickPos[3] = {};				   ///< POSITION du dernier clic : cf. kDblMaxDist
+				/// @brief Écart maximal, en pixels, entre deux clics pour qu'ils forment un
 				/// DOUBLE-CLIC. Sans ce rayon, la détection interne était purement
 				/// TEMPORELLE : deux clics distants de moins de 0,40 s n'importe où sur
 				/// l'écran passaient pour un double-clic, et chaque consommateur
-				/// l'attribuait à la zone survolée à cet instant — donc à un widget que
+				/// l'attribuait à la zone survolée à cet instant : donc à un widget que
 				/// l'utilisateur n'avait jamais cliqué deux fois.
 				static constexpr float32 kDblMaxDist = 6.f;
-				float32 wheel = 0.f;
-				float32 wheelH = 0.f;
+				float32 wheel = 0.f; ///< Molette verticale de l'image.
+				float32 wheelH = 0.f; ///< Molette horizontale de l'image.
 				float32 wheelPending = 0.f; ///< molette differee (AddWheelDeferred), fusionnee au NewFrame
 				// ── LA MOLETTE RESERVEE (2026-09-05) ──────────────────────────────
-				// Un menu contextuel ou un popup OUVERT possede la molette : quand il
-				// s'est declare (`ReserveWheel`, re-arme a chaque image tant qu'il est
-				// ouvert), NewFrame met la molette DE COTE (`wheelReserve`) et tout ce qui
-				// lit `wheel` voit zero -- la toile derriere ne defile plus « a travers »
-				// le menu, meme quand le pointeur est hors du menu (Lunacy fait pareil).
-				// Le menu / popup lit `wheelReserve`. Une image de retard a l'ouverture.
+				/// @brief Un menu contextuel ou un popup OUVERT possede la molette : quand il
+				/// s'est declare (`ReserveWheel`, re-arme a chaque image tant qu'il est
+				/// ouvert), NewFrame met la molette DE COTE (`wheelReserve`) et tout ce qui
+				/// lit `wheel` voit zero -- la toile derriere ne defile plus « a travers »
+				/// le menu, meme quand le pointeur est hors du menu (Lunacy fait pareil).
+				/// Le menu / popup lit `wheelReserve`. Une image de retard a l'ouverture.
 				bool wheelIsReserved = false;
-				float32 wheelReserve = 0.f;
-				float32 wheelHReserve = 0.f;
+				float32 wheelReserve = 0.f; ///< Molette verticale mise en réserve.
+				float32 wheelHReserve = 0.f; ///< Molette horizontale mise en réserve.
 
 				/**
 				 * @fn ReserveWheel
@@ -228,28 +230,28 @@ namespace nkentseu {
 					inputReserved = true;
 				}
 
-				float32 dt = 0.f;
+				float32 dt = 0.f; ///< Durée de l'image, en secondes.
 
-				// Modificateurs (état enfoncé) — posés par l'app pour clic Ctrl/Shift/Alt.
+				/// @brief Modificateurs (état enfoncé) : posés par l'app pour clic Ctrl/Shift/Alt.
 				bool ctrlDown = false;
-				bool shiftDown = false;
+				bool shiftDown = false; ///< Vrai si la touche Maj est tenue.
 				bool altDown = false; ///< modificateur de cascade (arbre à cases)
 
 				// ── Saisie texte (codepoints tapés cette frame) ───────────────────
-				uint32 chars[32] = {};
-				int32 charCount = 0;
+				uint32 chars[32] = {}; ///< Caractères saisis à cette image, en points de code.
+				int32 charCount = 0; ///< Nombre de caractères saisis.
 
 				// ── Touches d'édition : état ENFONCÉ (posé par l'app) + répétition ──
-				bool keyDown[KeyCount] = {};   ///< enfoncée (down) — posée par l'app
+				bool keyDown[KeyCount] = {};   ///< enfoncée (down) : posée par l'app
 				bool keyPrev[KeyCount] = {};   ///< état frame précédente (interne)
 				bool keyInit[KeyCount] = {};   ///< vient d'être enfoncée cette frame
 				float32 keyDur[KeyCount] = {}; ///< durée d'appui (s ; -1 = relâchée)
 
-				// Raccourcis d'edition demandes cette frame (poses par l'app sur Ctrl+C/X/V/A).
+				/// @brief Raccourcis d'edition demandes cette frame (poses par l'app sur Ctrl+C/X/V/A).
 				bool wantCopy = false;
-				bool wantCut = false;
-				bool wantPaste = false;
-				bool wantSelectAll = false;
+				bool wantCut = false; ///< Vrai si une coupe est demandée.
+				bool wantPaste = false; ///< Vrai si un collage est demandé.
+				bool wantSelectAll = false; ///< Vrai si la sélection de tout est demandée.
 
 				/**
 				 * @fn PushChar
@@ -274,7 +276,7 @@ namespace nkentseu {
 				// Double-clic détecté par l'OS (NKEvent émet un événement dédié) : à
 				// appeler par l'app pendant le pompage d'events. NewFrame le fusionne
 				// avec la détection interne (certaines plateformes n'envoient pas un
-				// 2e mouseDown — d'où l'injection explicite).
+				// 2e mouseDown : d'où l'injection explicite).
 				/**
 				 * @fn SetDoubleClick
 				 * @brief Signale un double-clic venu de la plateforme, en plus de la détection interne.
@@ -286,7 +288,7 @@ namespace nkentseu {
 				}
 
 				// Molette injectée APRÈS les widgets (overlay, sonde pilotée) : la
-				// molette brute est consommée par EndFrame (`wheel = 0`) — une
+				// molette brute est consommée par EndFrame (`wheel = 0`) : une
 				// écriture directe en fin de frame serait donc effacée avant
 				// d'être lue. Même patron que SetDoubleClick : différée, fusionnée
 				// au NewFrame suivant. (Mesuré 2026-08-17 : sonde --dragdrop-test,
@@ -301,13 +303,13 @@ namespace nkentseu {
 				}
 
 				// ── LA COMPOSITION IME EN COURS (29/09) ──────────────────────────
-				// Posee par l'application depuis NkTextCompositionEvent, effacee a
-				// sa FIN. Elle n'est PAS videe a chaque image : l'IME ne la renvoie
-				// que quand elle change. Le champ focalise la dessine SOULIGNEE a
-				// son curseur ; le texte VALIDE, lui, arrive toujours par PushChar.
-				// Vide (le defaut) : aucun effet, comme avant ce jour.
+				/// @brief Posee par l'application depuis NkTextCompositionEvent, effacee a
+				/// sa FIN. Elle n'est PAS videe a chaque image : l'IME ne la renvoie
+				/// que quand elle change. Le champ focalise la dessine SOULIGNEE a
+				/// son curseur ; le texte VALIDE, lui, arrive toujours par PushChar.
+				/// Vide (le defaut) : aucun effet, comme avant ce jour.
 				static constexpr int32 CompositionCapacity = 256;
-				char composition[CompositionCapacity] = {};
+				char composition[CompositionCapacity] = {}; ///< Texte en cours de composition par la méthode de saisie.
 				int32 compositionCursor = 0; ///< en CODE POINTS depuis le debut de la composition
 
 				/**
@@ -483,7 +485,7 @@ namespace nkentseu {
 						// (rapporté par Rodolf le 18/08/2026, NKCraft). La condition
 						// était TEMPORELLE PURE : deux clics à moins de 0,40 s d'écart
 						// formaient un double-clic *où qu'ils soient sur l'écran*. Or
-						// personne ne consomme `mouseDoubleClicked` seul — tous le
+						// personne ne consomme `mouseDoubleClicked` seul : tous le
 						// croisent avec la zone survolée MAINTENANT
 						// (`hov && mouseDoubleClicked[0]`, une vingtaine de sites). Deux
 						// clics rapides sur DEUX widgets voisins produisaient donc un
@@ -493,7 +495,7 @@ namespace nkentseu {
 						// ouvrait un éditeur sous les doigts de l'utilisateur.
 						//
 						// Mesure sur le journal de Rodolf : deux Ctrl+clics sur des
-						// cartes différentes à **388 ms** d'écart — sous le seuil de
+						// cartes différentes à **388 ms** d'écart : sous le seuil de
 						// 400 ms, donc double-clic déclaré.
 						if (mouseClicked[i]) {
 							const float32 ddx = mousePos.x - clickPos[i].x;

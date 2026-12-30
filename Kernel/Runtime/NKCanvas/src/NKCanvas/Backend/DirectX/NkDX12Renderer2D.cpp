@@ -758,7 +758,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			// Helper to build a D3D12_BLEND_DESC for one render target
+			// Aide : construit un D3D12_BLEND_DESC pour une cible de rendu.
 			auto MakeBlendDesc = [](D3D12_BLEND src, D3D12_BLEND dst, D3D12_BLEND srcA, D3D12_BLEND dstA,
 									bool enable) -> D3D12_BLEND_DESC {
 				D3D12_BLEND_DESC bd{};

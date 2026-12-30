@@ -100,12 +100,16 @@ namespace nkentseu {
 
 		/// @brief Un jeu de quatre poids. `w[NK_TERRAIN_*]`, somme = 1.
 		struct NkTerrainWeights {
-				float32 w[4] = {1.f, 0.f, 0.f, 0.f};
+				float32 w[4] = {1.f, 0.f, 0.f, 0.f}; ///< Poids des quatre couches.
 
+				/// @brief La somme des poids.
+				/// @return La somme.
 				float32 Sum() const {
 					return w[0] + w[1] + w[2] + w[3];
 				}
 
+				/// @brief La couche la plus forte.
+				/// @return Son rang.
 				uint8 Dominante() const {
 					uint8 d = 0;
 					for (uint8 k = 1; k < 4; ++k)
@@ -115,6 +119,7 @@ namespace nkentseu {
 				}
 		};
 
+		/// @brief Les paramètres du mélange des couches d'un terrain.
 		struct NkTerrainSplatParams {
 				// ── LES DEUX SEULS SEUILS ABSOLUS, ET C'EST JUSTIFIÉ ────────
 				// Un ANGLE est absolu : il ne dépend d'aucune échelle de

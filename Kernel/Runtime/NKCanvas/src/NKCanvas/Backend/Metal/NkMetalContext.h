@@ -38,13 +38,13 @@ namespace nkentseu {
 			void *depthTexture = nullptr;	 ///< id<MTLTexture>
 			void *library = nullptr;		 ///< id<MTLLibrary> (shaders compilés)
 
-			uint32 width = 0;
-			uint32 height = 0;
-			uint32 sampleCount = 1;
-			const char *renderer = "Metal";
-			const char *vendor = "Apple";
-			const char *version = "Metal";
-			uint32 vramMB = 0;
+			uint32 width = 0; ///< Largeur de la surface.
+			uint32 height = 0; ///< Hauteur de la surface.
+			uint32 sampleCount = 1; ///< Nombre d'échantillons d'anticrénelage.
+			const char *renderer = "Metal"; ///< Nom du moteur de rendu.
+			const char *vendor = "Apple"; ///< Nom du fabricant.
+			const char *version = "Metal"; ///< Version de l'interface graphique.
+			uint32 vramMB = 0; ///< Mémoire vidéo, en mégaoctets.
 	};
 
 	/**
@@ -55,22 +55,38 @@ namespace nkentseu {
 	 */
 	class NkMetalContext final : public NkIGraphicsContext {
 		public:
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkMetalContext() = default;
+			/// @brief Détruit le contexte et libère ses ressources.
 			~NkMetalContext() override;
 
+			/// @brief Initialise le contexte Metal sur la fenêtre `w` ; rend vrai en cas de succès.
 			bool Initialize(const NkWindow &w, const NkContextDesc &d) override;
+			/// @brief Libère les ressources du contexte.
 			void Shutdown() override;
+			/// @brief Dit si le contexte est initialisé et utilisable.
 			bool IsValid() const override;
+			/// @brief Commence une trame ; rend faux si on ne peut pas dessiner.
 			bool BeginFrame() override;
+			/// @brief Termine la trame en cours.
 			void EndFrame() override;
+			/// @brief Présente l'image à l'écran.
 			void Present() override;
+			/// @brief Redimensionne les tampons de rendu ; rend vrai en cas de succès.
 			bool OnResize(uint32 w, uint32 h) override;
+			/// @brief Active ou coupe la synchronisation verticale.
 			void SetVSync(bool enabled) override;
+			/// @brief Dit si la synchronisation verticale est active.
 			bool GetVSync() const override;
+			/// @brief Rend l'interface graphique de ce contexte.
 			NkGraphicsApi GetApi() const override;
+			/// @brief Rend les informations sur le contexte.
 			NkContextInfo GetInfo() const override;
+			/// @brief Rend la description utilisée à l'initialisation.
 			NkContextDesc GetDesc() const override;
+			/// @brief Rend les données natives du contexte (NkMetalContextData).
 			void *GetNativeContextData() override;
+			/// @brief Dit si le calcul est pris en charge.
 			bool SupportsCompute() const override;
 
 			/// @brief Couleur d'effacement de la PROCHAINE image (NkRenderWindow::Clear

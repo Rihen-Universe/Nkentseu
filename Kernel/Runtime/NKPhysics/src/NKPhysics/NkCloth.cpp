@@ -588,7 +588,7 @@ namespace nkentseu {
 
 		// ── Un pas ───────────────────────────────────────────────────────────
 		// =====================================================================
-		// ApplyWetness — ce que la carte fait au tissu, une fois par pas.
+		// ApplyWetness : ce que la carte fait au tissu, une fois par pas.
 		//
 		// La masse du pas se recalcule TOUJOURS depuis `mMassDry`, jamais depuis
 		// `mMass` : un accumulateur qui s'écrit sur sa propre source dérive à chaque

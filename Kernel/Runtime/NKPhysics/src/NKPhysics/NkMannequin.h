@@ -66,27 +66,27 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		enum NkHumanBone : uint8 {
-			NK_HumanBone_Hips = 0,
-			NK_HumanBone_Spine, // premier joint au-dessus des hanches
-			NK_HumanBone_Chest, // le joint d'où partent les bras et le cou
-			NK_HumanBone_Neck,
-			NK_HumanBone_Head,
-			NK_HumanBone_Head_Top, // feuille au-dessus de la tête (si elle existe)
-			NK_HumanBone_L_Shoulder,
-			NK_HumanBone_L_Upper_ARM,
-			NK_HumanBone_L_Forearm,
-			NK_HumanBone_L_Hand,
-			NK_HumanBone_R_Shoulder,
-			NK_HumanBone_R_Upper_ARM,
-			NK_HumanBone_R_Forearm,
-			NK_HumanBone_R_Hand,
-			NK_HumanBone_L_Upper_Leg,
-			NK_HumanBone_L_Lower_Leg,
-			NK_HumanBone_L_Foot,
-			NK_HumanBone_R_Upper_Leg,
-			NK_HumanBone_R_Lower_Leg,
-			NK_HumanBone_R_Foot,
-			NK_HumanBone_Count
+			NK_HumanBone_Hips = 0, ///< Bassin.
+			NK_HumanBone_Spine, ///< premier joint au-dessus des hanches
+			NK_HumanBone_Chest, ///< le joint d'où partent les bras et le cou
+			NK_HumanBone_Neck, ///< Cou.
+			NK_HumanBone_Head, ///< Tête.
+			NK_HumanBone_Head_Top, ///< feuille au-dessus de la tête (si elle existe)
+			NK_HumanBone_L_Shoulder, ///< Épaule gauche.
+			NK_HumanBone_L_Upper_ARM, ///< Bras gauche.
+			NK_HumanBone_L_Forearm, ///< Avant-bras gauche.
+			NK_HumanBone_L_Hand, ///< Main gauche.
+			NK_HumanBone_R_Shoulder, ///< Épaule droite.
+			NK_HumanBone_R_Upper_ARM, ///< Bras droit.
+			NK_HumanBone_R_Forearm, ///< Avant-bras droit.
+			NK_HumanBone_R_Hand, ///< Main droite.
+			NK_HumanBone_L_Upper_Leg, ///< Cuisse gauche.
+			NK_HumanBone_L_Lower_Leg, ///< Jambe gauche.
+			NK_HumanBone_L_Foot, ///< Pied gauche.
+			NK_HumanBone_R_Upper_Leg, ///< Cuisse droite.
+			NK_HumanBone_R_Lower_Leg, ///< Jambe droite.
+			NK_HumanBone_R_Foot, ///< Pied droit.
+			NK_HumanBone_Count ///< Nombre d'os.
 		};
 
 		// Le squelette tel que NKPhysics le lit : tableaux bruts, aucune copie.
@@ -97,10 +97,10 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkSkeletonBind {
-				const int32 *parent = nullptr;		  // parent de chaque joint (-1 = racine), en indice de joint
-				const math::NkMat4f *world = nullptr; // pose de REPOS, monde (bind)
-				const char *const *names = nullptr;	  // noms (nullptr = sans noms)
-				uint32 count = 0;
+				const int32 *parent = nullptr;		  ///< parent de chaque joint (-1 = racine), en indice de joint
+				const math::NkMat4f *world = nullptr; ///< pose de REPOS, monde (bind)
+				const char *const *names = nullptr;	  ///< noms (nullptr = sans noms)
+				uint32 count = 0; ///< Nombre d'articulations du squelette.
 		};
 
 		/**
@@ -109,7 +109,7 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkHumanoidMap {
-				int32 joint[NK_HumanBone_Count];
+				int32 joint[NK_HumanBone_Count]; ///< Pour chaque os humain, l'articulation correspondante du squelette.
 
 				/** @brief Une correspondance vide : chaque os humanoïde vaut -1 (aucune articulation). */
 				NkHumanoidMap() {
@@ -164,9 +164,9 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkSkinSample {
-				NkVec3f pos;
-				int32 bone[4] = {-1, -1, -1, -1};
-				float32 w[4] = {0.f, 0.f, 0.f, 0.f};
+				NkVec3f pos; ///< Position du point de peau.
+				int32 bone[4] = {-1, -1, -1, -1}; ///< Os qui l'influencent (-1 : aucun).
+				float32 w[4] = {0.f, 0.f, 0.f, 0.f}; ///< Poids de chaque os.
 		};
 
 		/**
@@ -175,11 +175,11 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkMannequinParams {
-				float32 quantile = 0.9f;   // fraction des sommets de l'os SOUS le rayon (en-tête)
-				float32 minRadius = 0.01f; // m : rayon plancher (os sans sommet, doigts)
-				float32 margin = 0.f;	   // m : ajouté à chaque rayon (l'aisance se met plutôt sur le vêtement)
-				uint32 minSamples = 6;	   // sous ce nombre de sommets, le rayon est hérité du parent ou plancher
-				bool mergeFingers = true;  // une capsule par main, de la main au bout du plus long doigt
+				float32 quantile = 0.9f;   ///< fraction des sommets de l'os SOUS le rayon (en-tête)
+				float32 minRadius = 0.01f; ///< m : rayon plancher (os sans sommet, doigts)
+				float32 margin = 0.f;	   ///< m : ajouté à chaque rayon (l'aisance se met plutôt sur le vêtement)
+				uint32 minSamples = 6;	   ///< sous ce nombre de sommets, le rayon est hérité du parent ou plancher
+				bool mergeFingers = true;  ///< une capsule par main, de la main au bout du plus long doigt
 		};
 
 		// Une capsule de repos, dans le repère de l'os qui la porte.
@@ -189,11 +189,11 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkMannequinCapsule {
-				int32 owner = -1;		// os dont le repère porte la capsule (parent(j))
-				int32 joint = -1;		// l'extrémité : j
-				NkVec3f localA, localB; // extrémités dans le repère de `owner` (repos)
-				float32 radius = 0.f;	// m
-				uint32 samples = 0;		// sommets qui ont servi au rayon
+				int32 owner = -1;		///< os dont le repère porte la capsule (parent(j))
+				int32 joint = -1;		///< l'extrémité : j
+				NkVec3f localA, localB; ///< extrémités dans le repère de `owner` (repos)
+				float32 radius = 0.f;	///< m
+				uint32 samples = 0;		///< sommets qui ont servi au rayon
 		};
 
 		/**
@@ -203,7 +203,7 @@ namespace nkentseu {
 		 */
 		class NkMannequin {
 			public:
-				NkMannequinParams params;
+				NkMannequinParams params; ///< Réglages du mannequin.
 
 				// Capsules par os depuis la peau au repos (en-tête). `map` (optionnelle) sert à
 				// fusionner les doigts ; sans elle, chaque segment garde sa capsule.

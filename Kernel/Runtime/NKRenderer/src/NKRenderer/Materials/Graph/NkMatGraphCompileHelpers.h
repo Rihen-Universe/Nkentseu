@@ -51,6 +51,9 @@ namespace nkentseu {
 					return *a == 0 && *b == 0;
 				}
 
+				/// @brief Ajoute à un texte l'écriture décimale d'un entier non signé.
+				/// @param out Texte complété.
+				/// @param v Nombre à écrire.
 				inline void PutU(NkString &out, uint32 v) {
 					char b[16];
 					snprintf(b, sizeof(b), "%u", v);
@@ -77,7 +80,9 @@ namespace nkentseu {
 				/// personne est pire qu'un noeud absent : il donne l'illusion que
 				/// la capacite existe.
 				static const uint32 kCompCount = 5;
+				/// @brief Noms des composantes du matériau, dans l'ordre des sorties.
 				static const char *const kComp[5] = {"albedo", "metallic", "roughness", "emission", "normal"};
+				/// @brief Types de shader des composantes, dans le même ordre que leurs noms.
 				static const char *const kCompType[5] = {"vec3", "float", "float", "vec3", "vec3"};
 
 				/// @brief Litteral d'une valeur, adapte au TYPE ATTENDU par la prise. Une
@@ -215,9 +220,12 @@ namespace nkentseu {
 				/// quand il change : jamais par pixel. Confondre les deux
 				/// interdirait la moitie des usages utiles de l'etage (a).
 				struct NkMatContagion {
-						NkVector<NkNodeId> ids;
-						NkVector<uint8> parPixel;
+						NkVector<NkNodeId> ids; ///< Identifiants des nœuds déjà marqués.
+						NkVector<uint8> parPixel; ///< Marque « calculé par pixel » du nœud de même rang.
 
+						/// @brief Lit la marque d'un nœud.
+						/// @param id Identifiant du nœud.
+						/// @return La marque du nœud, faux s'il est inconnu.
 						bool Lit(NkNodeId id) const {
 							for (uint32 i = 0; i < (uint32)ids.Size(); ++i)
 								if (ids[i] == id)
@@ -225,6 +233,9 @@ namespace nkentseu {
 							return false;
 						}
 
+						/// @brief Écrit la marque d'un nœud.
+						/// @param id Identifiant du nœud.
+						/// @param v Nouvelle marque.
 						void Ecris(NkNodeId id, bool v) {
 							ids.PushBack(id);
 							parPixel.PushBack(v ? (uint8)1 : (uint8)0);
@@ -292,9 +303,10 @@ namespace nkentseu {
 				}
 
 				// ── LA VALEUR, SUR LE PROCESSEUR ─────────────────────────────
+				/// @brief Valeur calculée sur le processeur, de une à trois composantes.
 				struct NkMatCPUValue {
 						uint32 n = 0; ///< 1 = reel, 3 = vecteur ou couleur
-						float32 v[3] = {0.f, 0.f, 0.f};
+						float32 v[3] = {0.f, 0.f, 0.f}; ///< Les composantes de la valeur.
 				};
 
 				/// @brief ⚠️ CE QUE CET EVALUATEUR DOIT A LA LETTRE : DONNER LE MEME
@@ -308,11 +320,16 @@ namespace nkentseu {
 				/// reproduit celle du shader, division par zero comprise, qui rend
 				/// 0 et non un NaN.
 				struct NkMatEvalCPU {
-						const NkNodeGraph *g = nullptr;
-						NkMatTypes t;
+						const NkNodeGraph *g = nullptr; ///< Le graphe évalué.
+						NkMatTypes t; ///< Les types de données des prises du graphe.
+						/// @brief Liste qui reçoit les dépendances rencontrées, nul si on ne la demande pas.
 						NkVector<NkString> *dependDe = nullptr;
-						NkString error;
+						NkString error; ///< Message de la première erreur, vide s'il n'y en a pas.
 
+						/// @brief Note l'échec de l'évaluation.
+						/// @param what Ce qui a manqué.
+						/// @param n Nœud en cause.
+						/// @return Toujours faux, pour s'écrire dans un « return ».
 						bool Echoue(const char *what, const NkNode *n) {
 							if (error.Size() == 0) {
 								error = NkString(what);
@@ -333,6 +350,9 @@ namespace nkentseu {
 								out.v[i] = (in.n == 1u) ? in.v[0] : (i < in.n ? in.v[i] : 0.f);
 						}
 
+						/// @brief Enregistre qu'une prise d'un nœud a été consultée.
+						/// @param n Nœud.
+						/// @param socket Nom de la prise.
 						void NoteDependance(const NkNode &n, const char *socket) {
 							if (!dependDe)
 								return;
@@ -352,6 +372,11 @@ namespace nkentseu {
 							}
 						}
 
+						/// @brief Lit une propriété d'un nœud.
+						/// @param n Nœud.
+						/// @param key Nom de la propriété.
+						/// @param out Reçoit la valeur.
+						/// @return Vrai si la propriété existe.
 						bool Prop(const NkNode &n, const char *key, const NkGraphValue **out) const {
 							for (uint32 i = 0; i < (uint32)n.props.Size(); ++i)
 								if (n.props[i].name == NkString(key)) {
@@ -361,7 +386,18 @@ namespace nkentseu {
 							return false;
 						}
 
+						/// @brief Évalue une entrée d'un nœud.
+						/// @param n Nœud.
+						/// @param socket Nom de l'entrée.
+						/// @param comp Nombre de composantes voulu.
+						/// @param out Reçoit la valeur.
+						/// @return Faux si l'évaluation a échoué.
 						bool Entry(const NkNode &n, const char *socket, uint32 comp, NkMatCPUValue &out);
+						/// @brief Évalue une sortie d'un nœud.
+						/// @param id Identifiant du nœud.
+						/// @param socket Rang de la sortie.
+						/// @param out Reçoit la valeur.
+						/// @return Faux si l'évaluation a échoué.
 						bool Output(NkNodeId id, int32 socket, NkMatCPUValue &out);
 				};
 
@@ -400,10 +436,20 @@ namespace nkentseu {
 
 			namespace detail {
 
+				/// @brief Mélange linéaire de deux nombres.
+				/// @param a Valeur à f = 0.
+				/// @param b Valeur à f = 1.
+				/// @param f Poids de b.
+				/// @return La valeur mélangée.
 				inline float32 NkMatMixF(float32 a, float32 b, float32 f) {
 					return a + (b - a) * f;
 				}
 
+				/// @brief Ramène un nombre dans un intervalle.
+				/// @param v Valeur.
+				/// @param a Borne basse.
+				/// @param b Borne haute.
+				/// @return La valeur bornée.
 				inline float32 NkMatClampF(float32 v, float32 a, float32 b) {
 					return v < a ? a : (v > b ? b : v);
 				}

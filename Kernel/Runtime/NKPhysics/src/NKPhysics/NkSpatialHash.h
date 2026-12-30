@@ -5,7 +5,7 @@
  *          (2026-09-05, pour l'auto-collision du tissu ; les cheveux en hériteront).
  *
  *          Référence : Teschner, Heidelberger, Müller, Pomeranets, Gross, « Optimized
- *          Spatial Hashing for Collision Detection of Deformable Objects », VMV 2003 —
+ *          Spatial Hashing for Collision Detection of Deformable Objects », VMV 2003
  *          cellule = floor(p / cellSize), clé = (x·73856093 xor y·19349663 xor
  *          z·83492791) mod H (les trois grands premiers de l'article, §3.2), H ~ 2N.
  *
@@ -15,7 +15,7 @@
  *          noyau (gradW, W) ; NKPhysics ne voit pas NKRenderer, et une nappe n'a pas de
  *          boîte fixe : son AABB change à chaque pas et peut couvrir 1 m x 1 m x 1 m
  *          avec des cellules de 3 mm (256² : 320³ = 32 M de cellules pour une grille
- *          dense — le hachage en garde 2N). Le tri par comptage est repris tel quel
+ *          dense : le hachage en garde 2N). Le tri par comptage est repris tel quel
  *          (même schéma que le SPH : compte par cellule, préfixe, dispersion) ; seule
  *          l'adresse de cellule est hachée. Le jour où le SPH veut une boîte mobile,
  *          c'est cette structure qu'il prend, pas l'inverse.

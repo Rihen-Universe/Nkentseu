@@ -40,6 +40,7 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/// @brief Les paramètres de la simulation d'un liquide par particules.
 		struct NkSPHParams {
 				float32 h = 0.1f; ///< rayon de support (m) = cellule de la grille ; espacement des particules h/2
 				float32 restDensity = 1000.f; ///< rho0 (kg/m3)
@@ -51,9 +52,9 @@ namespace nkentseu {
 				uint32 maxSubSteps = 24;	  ///< plafond des sous-pas par image
 				float32 cfl = 0.4f;			  ///< dt_sous-pas <= cfl * h / vmax mesuré
 				uint32 maxIterDensity = 100;  ///< bornes des solveurs, dites quand atteintes
-				uint32 maxIterDivergence = 100;
+				uint32 maxIterDivergence = 100; ///< Nombre maximal d'itérations pour annuler la divergence.
 				float32 tolDensity = 0.001f; ///< 0,1 % : |rho* - rho0| / rho0 moyen
-				float32 tolDivergence = 0.001f;
+				float32 tolDivergence = 0.001f; ///< Divergence tolérée.
 				/// @brief ── Boutons d'EXPÉRIENCE (04/09 nuit, chasse au front trop rapide) ──
 				/// surfaceMode : 1 = borne dure rho* >= rho0 (défaut DFSPH), 0 = aucune borne
 				/// (kappa négatif autorisé : traction), 2 = borne douce (la moitié de la traction).
@@ -66,8 +67,8 @@ namespace nkentseu {
 				// lieu de 0,04) : la viscosite artificielle explicite injecte du mouvement au repos. Les
 				// deux temoins se paient l'un l'autre : le DEFAUT reste 0 (repos vert, front rouge, dits),
 				// et la suite nommee est une viscosite physique (laminaire) avec sa CFL visqueuse.
-				float32 artViscosity = 0.f;
-				float32 artSoundSpeed = 50.f;
+				float32 artViscosity = 0.f; ///< Viscosité artificielle.
+				float32 artSoundSpeed = 50.f; ///< Vitesse du son artificielle.
 				// VISCOSITÉ PHYSIQUE laminaire (Morris, Fox & Zhu, « Modeling Low Reynolds Number Incompressible
 				// Flows Using SPH », J. Comput. Phys. 136, 214-226, 1997), nu cinématique en m²/s : nulle au repos
 				// par construction (elle ne voit que les différences de vitesse), indépendante de la résolution.
@@ -87,7 +88,7 @@ namespace nkentseu {
 				// 0,02 retenu (le plus petit qui tient la cible). Reynolds du banc : U a / nu = sqrt(2 g a) a / nu ~
 				// 3,96 x 0,8 / 0,02 ~ 160. L'eau (1e-6, Re ~ 3e6) est hors de portée d'un maillage à 16 particules par
 				// largeur.
-				float32 kinematicViscosity = 0.02f;
+				float32 kinematicViscosity = 0.02f; ///< Viscosité cinématique.
 				/// @brief Frottement de paroi : poids du terme XSPH des fantômes (0 = glissement libre,
 				/// 1 = même poids qu'une voisine fluide à vitesse nulle = non-glissement partiel).
 				float32 wallFriction = 1.f;
@@ -100,7 +101,7 @@ namespace nkentseu {
 				// en régime établi (image 60) les deux grands domaines sont à 8 -- la croissance avec N s'arrête là,
 				// pas pendant l'effondrement ; repos et front inchangés. Coût 50 653 : 497-686 ms/image, ROUGE contre
 				// 100 ms (3 sous-pas x 8-15 traversées x 0,35 µs/particule) : le CPU ne suffira pas, dit.
-				bool warmStart = true;
+				bool warmStart = true; ///< Vrai pour repartir de la solution précédente.
 				/// @brief Amortissement de la poussée à chaud : kappa_chaud = warmStartScale x kappa total du pas
 				///        précédent.
 				/// MESURÉ (04/09, 23h30) à 1,0 : le solveur ne sait pas tirer (kappa >= 0, borne de surface, et le
@@ -123,22 +124,27 @@ namespace nkentseu {
 				/// est publié, et c'est au consommateur de seuiller (c'est ce que fait
 				/// NkSplashLaw::speedThreshold). Monter ce chiffre économise la file.
 				float32 contactMinSpeed = 0.f;
-				NkVec3f gravity = {0.f, -9.8f, 0.f};
-				NkVec3f boundsMin = {-1.f, 0.f, -1.f};
-				NkVec3f boundsMax = {1.f, 2.f, 1.f};
+				NkVec3f gravity = {0.f, -9.8f, 0.f}; ///< Gravité.
+				NkVec3f boundsMin = {-1.f, 0.f, -1.f}; ///< Coin minimal de la boîte.
+				NkVec3f boundsMax = {1.f, 2.f, 1.f}; ///< Coin maximal.
 
+				/// @brief La masse d'une particule, calée sur le réseau.
+				/// @return La masse.
 				float32 Mass() const; // calibrée sur le réseau (NkSPHSolver.cpp)
+				/// @brief La vitesse du son employée.
+				/// @return La vitesse.
 				float32 SoundSpeed() const;
 		};
 
 		/// @brief Ce que le dernier pas a mesuré : les témoins lisent ici, pas une impression.
 		struct NkSPHStats {
-				uint32 alive = 0;
-				uint32 subSteps = 0;
+				uint32 alive = 0; ///< Particules vivantes.
+				uint32 subSteps = 0; ///< Sous-pas effectués.
 				uint32 speedClamped = 0; ///< particules bornées par maxSpeed (0 attendu)
+				/// @brief Densité moyenne, minimale et maximale.
 				float32 densityMean = 0.f, densityMin = 0.f, densityMax = 0.f;
-				float32 maxSpeed = 0.f;
-				float32 ms = 0.f;
+				float32 maxSpeed = 0.f; ///< Vitesse maximale.
+				float32 ms = 0.f; ///< Durée du pas, en millisecondes.
 				float32 maxX = 0.f, maxY = 0.f, minY = 0.f; ///< front (rupture de barrage), hauteur (repos)
 				float32 frontDenseX = 0.f;		///< max x des particules a rho >= 0,5 rho0 : le front que l'on FILME,
 												// pas l'eclat isole qui vole devant (mesure du 04/09)
@@ -169,14 +175,15 @@ namespace nkentseu {
 				/// des relectures, à part. Sans ce tableau, aucun levier (mesure du 05/09 : le tri n'était pas le
 				/// coût).
 				bool gpuProfile = false;
-				float32 gpuPassMs[16] = {};
-				uint32 gpuPassN[16] = {};
-				float32 cpuWaitMs = 0.f;
+				float32 gpuPassMs[16] = {}; ///< Durée de chaque passe sur la carte.
+				uint32 gpuPassN[16] = {}; ///< Nombre d'exécutions de chaque passe.
+				float32 cpuWaitMs = 0.f; ///< Attente du processeur, en millisecondes.
 		};
 
+		/// @brief Le solveur de liquide.
 		class NkSPHSolver final : public NkIParticleSolver {
 			public:
-				NkSPHParams params;
+				NkSPHParams params; ///< Paramètres.
 				bool pressureEnabled = true; ///< faux = mutation « projection coupée » (le témoin repos doit rougir)
 				/// @brief La file où le solveur PUBLIE ses contacts (nul = il n'en publie aucun, et
 				/// c'est le comportement d'avant le 06/09 : zéro coût). L'appelant la vide
@@ -186,12 +193,18 @@ namespace nkentseu {
 				/// @brief MUTATION : faux = les contacts ne sont pas publiés (le témoin (a1) rougit).
 				bool publishContacts = true;
 
+				/// @brief Applique le solveur aux particules d'un émetteur.
+				/// @param store Les particules.
+				/// @param desc Description de l'émetteur.
+				/// @param dt Durée du pas.
 				void Apply(NkParticleStoreCPU &store, const NkEmitterDesc &desc, float32 dt) override;
 				/// @brief Le MÊME fluide sur GPU (NkSPHStoreGPU, 2026-09-05) : mêmes paramètres, mêmes statistiques.
 				NkIParticleStore *CreateGPUStore(NkIDevice *device, const NkEmitterDesc &desc) override;
 				/// @brief Les fantômes de paroi : une seule recette pour le CPU et le GPU.
 				static void BuildBoundaryPositions(const NkSPHParams &p, NkVector<NkVec3f> &out);
 
+				/// @brief Les mesures du dernier pas.
+				/// @return Les mesures.
 				const NkSPHStats &Stats() const {
 					return mStats;
 				}

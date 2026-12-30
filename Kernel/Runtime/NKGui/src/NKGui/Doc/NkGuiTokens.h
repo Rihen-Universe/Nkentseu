@@ -41,10 +41,10 @@ namespace nkentseu {
 		struct NkGuiToken {
 				NkString name;		///< `@info.ecrit`, `@` compris
 				NkString direction; ///< la phrase, obligatoire
-				NkColor dark{0, 0, 0, 255};
-				NkColor light{0, 0, 0, 255};
-				bool aDark = false;
-				bool aLight = false;
+				NkColor dark{0, 0, 0, 255}; ///< Couleur du jeton en thème sombre.
+				NkColor light{0, 0, 0, 255}; ///< Couleur du jeton en thème clair.
+				bool aDark = false; ///< Vrai si la couleur sombre est donnée.
+				bool aLight = false; ///< Vrai si la couleur claire est donnée.
 		};
 
 		/**
@@ -86,7 +86,7 @@ namespace nkentseu {
 		 */
 		class NkGuiTokenTable {
 			public:
-				static const uint32 kMax = 128u;
+				static const uint32 kMax = 128u; ///< Nombre maximal de jetons.
 
 				/**
 				 * @fn Clear
@@ -151,7 +151,7 @@ namespace nkentseu {
 				 * @fn Resolve
 				 * @brief Rend la couleur du jeton `nom` (avec son `@`) dans la variante
 				 * courante. Faux = jeton inconnu, ou sans valeur pour CETTE
-				 * variante — deux causes distinctes, jamais confondues avec
+				 * variante : deux causes distinctes, jamais confondues avec
 				 * « noir ».
 				 * @param name Le nom du jeton, avec son `@`.
 				 * @param out Reçoit la couleur.
@@ -212,7 +212,7 @@ namespace nkentseu {
 		void NkGuiSetTokens(NkGuiTokenTable *table) noexcept;
 
 		// =====================================================================
-		//  P12 — LE JEU D'ICÔNES, POSÉ PAR L'HÔTE
+		//  P12 : LE JEU D'ICÔNES, POSÉ PAR L'HÔTE
 		// =====================================================================
 		//  `icon` est au schéma de `Button`, `ToggleButton`, `Tile`,
 		//  `SplitButton`, `MenuItem`… et les spécifications d'interface en
@@ -241,7 +241,7 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkGuiColor
-		 * @brief ⚠️ DÉCLARÉE ICI, DÉFINIE DANS `NkGuiBuilder.h` — et c'est voulu. Lire
+		 * @brief ⚠️ DÉCLARÉE ICI, DÉFINIE DANS `NkGuiBuilder.h` : et c'est voulu. Lire
 		 *    un thème, c'est lire des couleurs : si ce fichier en analysait une
 		 *    lui-même, il y aurait **trois** analyseurs de la même syntaxe là où
 		 *    P1 vient justement d'en ramener deux à un. La déclaration suffit :

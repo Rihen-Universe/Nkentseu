@@ -20,12 +20,12 @@ namespace nkentseu {
 
 		/**
 		 * @enum NkGuiFamily
-		 * @brief La FAMILLE d'un composant — le premier niveau demandé par Rodolf.
+		 * @brief La FAMILLE d'un composant : le premier niveau demandé par Rodolf.
 		 *
 		 * ⚠️ `Greffon` EXISTE POUR CE QUI ARRIVE DU DEHORS SANS SE RANGER. Un
 		 *    greffon peut choisir une famille existante (son bouton va chez les
 		 *    Widgets, c'est sa place) ou la sienne. Forcer les cinq familles du
-		 *    format aurait interdit une catégorie neuve — exactement ce que
+		 *    format aurait interdit une catégorie neuve : exactement ce que
 		 *    Rodolf demande de permettre.
 		 */
 		enum class NkGuiFamily : uint8 {
@@ -35,7 +35,7 @@ namespace nkentseu {
 			NK_GuiFamily_Menu,		 ///< la famille des menus, qui a ses propres règles
 			NK_GuiFamily_Special,	 ///< ni l'un ni l'autre : Host, Canvas…
 			NK_GuiFamily_Plugin,	 ///< une famille apportée : son nom vit dans `familyName`
-			NK_GuiFamily_Count
+			NK_GuiFamily_Count ///< Nombre de familles.
 		};
 
 		/**
@@ -78,7 +78,7 @@ namespace nkentseu {
 				NkString inherited;	 ///< le composant dont il hérite (vide = aucun)
 				NkString origin;	 ///< « système » ou le nom du greffon
 				NkString familyName; ///< rempli quand `famille == Greffon`
-				NkGuiFamily family = NkGuiFamily::NK_GuiFamily_Widget;
+				NkGuiFamily family = NkGuiFamily::NK_GuiFamily_Widget; ///< Famille du rôle.
 				bool builtin = true; ///< true = rôle du format ; false = apporté
 
 				/**
@@ -139,7 +139,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn Add
-				 * @brief Ajoute une entrée. Rend faux — et n'ajoute RIEN — si :
+				 * @brief Ajoute une entrée. Rend faux : et n'ajoute RIEN, si :
 				 *   · le nom est vide ou déjà pris (un doublon rendrait le clic
 				 *     ambigu et l'extrait imprévisible) ;
 				 *   · `herite` désigne un composant que le catalogue ne connaît
@@ -164,7 +164,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn RemoveOrigin
-				 * @brief Retire tout ce qu'un greffon a apporté — à appeler quand il se
+				 * @brief Retire tout ce qu'un greffon a apporté : à appeler quand il se
 				 * décharge. ⚠️ SANS ÇA, UN GREFFON DÉCHARGÉ RESTE AU CATALOGUE :
 				 *    on cliquerait un composant que plus rien ne sait monter.
 				 * @param origin Le nom du greffon ; nul ou vide : rien n'est retiré.
@@ -200,6 +200,13 @@ namespace nkentseu {
 
 		namespace detail {
 
+			/// @brief Construit une fiche de rôle fournie par le système.
+			/// @param name Le nom du rôle.
+			/// @param fam La famille.
+			/// @param category La catégorie d'affichage.
+			/// @param resume Le résumé du rôle.
+			/// @param extract L'extrait d'exemple.
+			/// @return La fiche remplie.
 			inline NkGuiRoleInfo NkGCatEntry(const char *name, NkGuiFamily fam, const char *category,
 											 const char *resume, const char *extract) noexcept {
 				NkGuiRoleInfo e;
@@ -213,10 +220,11 @@ namespace nkentseu {
 				return e;
 			}
 
-			/// Les 54 rôles du format, dans l'ordre où le panneau les montre.
+			/// @brief Les 54 rôles du format, dans l'ordre où le panneau les montre.
 			/// ⚠️ L'ORDRE EST LE GROUPEMENT : le panneau pose un titre quand la
 			///    famille ou la catégorie change. Trier ailleurs donnerait un
 			///    second ordre à tenir d'accord avec celui-ci.
+			/// @param r Registre à remplir.
 			inline void NkGCatFillBuiltins(NkGuiCatalogRegistry &r) noexcept {
 				using F = NkGuiFamily;
 				auto A = [&](const char *n, F f, const char *c, const char *s, const char *x) {
@@ -382,7 +390,7 @@ namespace nkentseu {
 			e.origin = NkString(origin && *origin ? origin : "greffon");
 			e.builtin = false;
 			// La famille : un nom connu s'y range, tout autre nom CRÉE la sienne.
-			// ⚠️ C'est la demande exacte de Rodolf — « ajouter leurs propres
+			// ⚠️ C'est la demande exacte de Rodolf : « ajouter leurs propres
 			//    catégories et sous-catégories ». Forcer les cinq familles du
 			//    format aurait interdit la sienne.
 			const char *f = family ? family : "";
@@ -408,14 +416,14 @@ namespace nkentseu {
 		 * @brief Ce qu'une vérification du catalogue a trouvé.
 		 */
 		struct NkGuiCatalogReport {
-				uint32 entries = 0;
-				uint32 builtin = 0;
-				uint32 brought = 0;
+				uint32 entries = 0; ///< Nombre de fiches du catalogue.
+				uint32 builtin = 0; ///< Nombre de fiches fournies par le système.
+				uint32 brought = 0; ///< Nombre de fiches apportées par le document.
 				uint32 unknownNames = 0;	   ///< INTÉGRÉ, mais le monteur ne le résout pas
 				uint32 rolesWithoutEntry = 0;  ///< rôle du format absent du catalogue
 				uint32 orphanInheritances = 0; ///< `herite` vers un parent absent
-				NkString firstUnknownName;
-				NkString firstRoleWithoutEntry;
+				NkString firstUnknownName; ///< Premier nom inconnu rencontré.
+				NkString firstRoleWithoutEntry; ///< Premier rôle trouvé sans fiche.
 		};
 
 		/**

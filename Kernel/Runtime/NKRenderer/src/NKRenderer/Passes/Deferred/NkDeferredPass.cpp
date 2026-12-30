@@ -124,7 +124,7 @@ namespace nkentseu {
 		void NkDeferredPass::EndGeometry(NkICommandBuffer *cmd) {
 			if (!mReady)
 				return;
-			// Transition G-buffer to shader read for lighting pass
+			// Passe le tampon de géométrie en lecture par les shaders pour l'éclairage
 			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.albedoMetallic),
 								NkResourceState::NK_ResourceState_Render_Target,
 								NkResourceState::NK_ResourceState_Shader_Read);
@@ -224,7 +224,7 @@ namespace nkentseu {
 				memcpy(mapped.ptr, mLights.Data(), mLights.Size() * sizeof(NkLightDesc));
 				mDevice->UnmapBuffer(mLightDataBuf);
 			}
-			// Tiled light grid dispatch would be done here via a compute pipeline
+			// La grille de lampes par tuiles serait lancée ici par un pipeline de calcul
 		}
 
 		NkTextureDesc NkDeferredPass::MakeGBufDesc(uint32 w, uint32 h, NkGPUFormat fmt, bool isDepth) const {

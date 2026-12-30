@@ -33,19 +33,19 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkBodyDef {
-				NkBodyType type = NkBodyType::NK_BodyType_Dynamic;
-				NkVec3f position{};
-				NkQuatf orientation{};
-				NkVec3f linearVelocity{};
-				NkVec3f angularVelocity{};
-				NkPhysicsMaterial material{};
-				uint32 flags = NK_BodyFlags_None;
-				float32 linearDamping = 0.0f;
-				float32 angularDamping = 0.05f;
-				float32 gravityScale = 1.0f;
-				uint32 layer = 0x1u; // transmis à NKCollision
-				uint32 mask = 0xFFFFFFFFu;
-				void *user = nullptr;
+				NkBodyType type = NkBodyType::NK_BodyType_Dynamic; ///< Type de corps.
+				NkVec3f position{}; ///< Position.
+				NkQuatf orientation{}; ///< Orientation.
+				NkVec3f linearVelocity{}; ///< Vitesse linéaire.
+				NkVec3f angularVelocity{}; ///< Vitesse angulaire.
+				NkPhysicsMaterial material{}; ///< Matière physique.
+				uint32 flags = NK_BodyFlags_None; ///< Drapeaux du corps.
+				float32 linearDamping = 0.0f; ///< Amortissement linéaire.
+				float32 angularDamping = 0.05f; ///< Amortissement angulaire.
+				float32 gravityScale = 1.0f; ///< Facteur de la gravité sur ce corps.
+				uint32 layer = 0x1u; ///< transmis à NKCollision
+				uint32 mask = 0xFFFFFFFFu; ///< Masque des catégories avec lesquelles le corps entre en collision.
+				void *user = nullptr; ///< Donnée libre de l'application.
 		};
 
 		// État runtime d'un corps rigide. masse/inertie INVERSES = 0 pour static/kinematic.
@@ -56,32 +56,32 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkRigidBody {
-				NkBodyType type = NkBodyType::NK_BodyType_Dynamic;
-				// pose
+				NkBodyType type = NkBodyType::NK_BodyType_Dynamic; ///< Type de corps.
+				/// @brief pose
 				NkVec3f position{};
-				NkQuatf orientation{};
-				// cinématique
+				NkQuatf orientation{}; ///< Orientation.
+				/// @brief cinématique
 				NkVec3f linearVelocity{};
-				NkVec3f angularVelocity{};
-				// dynamique (inverses pour traiter ∞ proprement)
+				NkVec3f angularVelocity{}; ///< Vitesse angulaire.
+				/// @brief dynamique (inverses pour traiter ∞ proprement)
 				float32 invMass = 1.0f;
-				NkVec3f invInertiaDiag{1.f, 1.f, 1.f}; // inertie inverse (repère local, diag)
-				// forces accumulées sur la frame
+				NkVec3f invInertiaDiag{1.f, 1.f, 1.f}; ///< inertie inverse (repère local, diag)
+				/// @brief forces accumulées sur la frame
 				NkVec3f force{};
-				NkVec3f torque{};
-				// propriétés
+				NkVec3f torque{}; ///< Couple accumulé.
+				/// @brief propriétés
 				NkPhysicsMaterial material{};
-				float32 linearDamping = 0.0f;
-				float32 angularDamping = 0.05f;
-				float32 gravityScale = 1.0f;
-				uint32 flags = NK_BodyFlags_None;
-				uint32 layer = 0x1u; // bitmask d'appartenance (filtre des requêtes COM/moment)
-				float32 sleepTimer = 0.f;
-				// liens
+				float32 linearDamping = 0.0f; ///< Amortissement linéaire.
+				float32 angularDamping = 0.05f; ///< Amortissement angulaire.
+				float32 gravityScale = 1.0f; ///< Facteur de la gravité sur ce corps.
+				uint32 flags = NK_BodyFlags_None; ///< Drapeaux du corps.
+				uint32 layer = 0x1u; ///< bitmask d'appartenance (filtre des requêtes COM/moment)
+				float32 sleepTimer = 0.f; ///< Temps passé presque immobile, pour l'endormissement.
+				/// @brief liens
 				NkBodyId id = NK_INVALID_BODY;
-				uint32 collisionId = 0;		  // id du body NKCollision associé
-				collision::NkShape restShape; // forme en repère LOCAL (transformée par pose -> shape monde)
-				void *user = nullptr;
+				uint32 collisionId = 0;		  ///< id du body NKCollision associé
+				collision::NkShape restShape; ///< forme en repère LOCAL (transformée par pose -> shape monde)
+				void *user = nullptr; ///< Donnée libre de l'application.
 
 				/**
 				 * @brief Indique si le corps est entièrement simulé.

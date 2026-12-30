@@ -58,15 +58,15 @@ namespace nkentseu {
 
 		/// @brief Un point de courbe de tons : l'entree x et la sortie y, dans [0, 1], en valeurs affichees (sRGB).
 		struct NkCurvePoint {
-				float32 x = 0.f;
-				float32 y = 0.f;
+				float32 x = 0.f; ///< Entrée du point de courbe.
+				float32 y = 0.f; ///< Sortie du point de courbe.
 		};
 
 		/// @brief Une courbe de tons de 2 a 8 points (x croissants), interpolee en Hermite monotone (Fritsch-Carlson :
 		/// une courbe qui monte ne redescend jamais entre deux points). n = 0 (le defaut) : l'identite.
 		struct NkToneCurve {
-				uint32 n = 0;
-				NkCurvePoint p[8];
+				uint32 n = 0; ///< Nombre de points.
+				NkCurvePoint p[8]; ///< Les points.
 				/// @brief Vrai si la courbe ne change rien (aucun point, ou tous sur la diagonale).
 				bool IsIdentity() const;
 				/// @brief La sortie de la courbe pour l'entree x (bornee a [0, 1]). Moins de 2 points : x.
@@ -78,8 +78,8 @@ namespace nkentseu {
 		struct NkTableCube {
 				uint32 size = 0;	   ///< 0 : aucune table
 				NkVector<float32> rgb; ///< taille^3 x 3 reels
-				float32 domainMin[3] = {0.f, 0.f, 0.f};
-				float32 domainMax[3] = {1.f, 1.f, 1.f};
+				float32 domainMin[3] = {0.f, 0.f, 0.f}; ///< Entrée minimale de la table.
+				float32 domainMax[3] = {1.f, 1.f, 1.f}; ///< Entrée maximale.
 				/// @brief La couleur de la table pour une entree dans [0, 1] (trilineaire). Sans table : l'entree.
 				void Read(const float32 entry[3], float32 output[3]) const;
 		};
@@ -133,10 +133,12 @@ namespace nkentseu {
 		/// @brief (03/12/2026) LA FINITION AU PIXEL du traceur final (apres la table, avant le sRGB) :
 		/// la vignette, puis le grain (NkGrainFilm, la loi d'avant), puis le cadre. Tout a 0 : rien n'est fait.
 		struct NkColorGradingPixel {
-				float32 grain = 0.f;
-				float32 vignette = 0.f;
-				float32 frame = 0.f;
+				float32 grain = 0.f; ///< Grain.
+				float32 vignette = 0.f; ///< Assombrissement des bords.
+				float32 frame = 0.f; ///< Cadre.
 
+				/// @brief Dit si au moins un effet est actif.
+				/// @return Vrai si oui.
 				bool Active() const {
 					return grain > 0.f || vignette > 0.f || frame > 1.f;
 				}

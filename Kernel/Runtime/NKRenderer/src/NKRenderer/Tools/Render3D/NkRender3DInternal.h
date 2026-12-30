@@ -51,8 +51,18 @@ namespace nkentseu {
 		static constexpr uint32 kPBRCamUBOSize =
 			1040; // (10/11/2026) + probeMin, probeMax ; (20/11) + ssr ; (08/12) + giFlags
 
+		/// @brief Dit si les réflexions en espace écran sont branchées sur le jeu de liaisons global.
+		/// @param api L'interface graphique du périphérique.
+		/// @param requested Vrai si les réflexions sont demandées.
+		/// @return Vrai si le branchement doit se faire avec cette interface.
 		bool NkSsrGlobalBindings(::nkentseu::NkGraphicsApi api, bool requested);
+		/// @brief Boîte englobante d'une boîte vue dans un miroir.
+		/// @param miroir La matrice de réflexion.
+		/// @param b La boîte d'origine.
+		/// @return La boîte alignée sur les axes qui englobe l'image réfléchie.
 		NkAABB AABBInMirror(const NkMat4f &miroir, const NkAABB &b);
+		/// @brief Dit si le rendu en miroir doit désactiver l'élimination des faces arrière.
+		/// @return Vrai si l'élimination est désactivée.
 		bool MirrorWithoutCull();
 		extern uint32 sDrawMirror;
 		extern uint32 sMiroirEcartes;

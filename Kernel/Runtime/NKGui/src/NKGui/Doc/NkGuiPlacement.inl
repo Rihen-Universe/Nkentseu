@@ -220,7 +220,7 @@
 		///    traite les deux longueurs. En reecrire un ici aurait donne deux
 		///    lectures d'une meme couleur, qui finissent par diverger.
 		// ─────────────────────────────────────────────────────────────────────
-		//  LES HACHURES — P11, et la marque d'une zone non servie
+		//  LES HACHURES : P11, et la marque d'une zone non servie
 		// ─────────────────────────────────────────────────────────────────────
 		//  🔴 ELLES ETAIENT ECRITES DANS LE `case Host`, ET P11 EN DEMANDAIT UNE
 		//     SECONDE COPIE. « Une proposition non appliquee doit se voir au
@@ -262,7 +262,7 @@
 		}
 
 		// ─────────────────────────────────────────────────────────────────────
-		//  LA SEULE PORTE QUI LIT UNE COULEUR — hexadécimal OU jeton `@nom`
+		//  LA SEULE PORTE QUI LIT UNE COULEUR : hexadécimal OU jeton `@nom`
 		// ─────────────────────────────────────────────────────────────────────
 		//  🔴 IL Y EN AVAIT DEUX (mesure du 27/09). Celle-ci, et
 		//     `NkGuiColorFromLexeme` dans `NkGuiInteraction.h` : deux
@@ -274,7 +274,7 @@
 		//
 		//  ⚠️ `@nom` EST RÉSOLU ICI, PAS DANS UNE PASSE SUR L'ARCHIVE (P1). Une
 		//     passe aurait remplacé le jeton par sa valeur dans le document, qui
-		//     aurait donc perdu son thème à la première sauvegarde — et changer
+		//     aurait donc perdu son thème à la première sauvegarde : et changer
 		//     de thème aurait exigé de tout relire. Voir l'en-tête de
 		//     `NkGuiTokens.h`.
 		//
@@ -315,10 +315,10 @@
 				float32 radius = -1.f;
 				bool aBackground = false;
 				bool hasInk = false;
-				/// P11 — `appearance { pattern = Hatch }`. « Une proposition non
+				/// P11 : `appearance { pattern = Hatch }`. « Une proposition non
 				/// appliquee doit se voir au premier coup d'oeil, PARTOUT. La
 				/// couleur seule ne suffit pas (daltonisme), et la hachure est
-				/// deja le langage du monteur pour "zone non servie" — ici, pour
+				/// deja le langage du monteur pour "zone non servie" : ici, pour
 				/// "pas encore a vous". » (doc 09 §1 P11)
 				bool aHatches = false;
 				/// Les proprietes ECRITES que ce monteur ne rend pas. Comptees, jamais tues.
@@ -396,8 +396,8 @@
 					const NkArchiveNode *nc = sub.FindNode(NkStringView("color"));
 					// 🔴 UNE COULEUR ILLISIBLE DISPARAISSAIT SANS TRACE (27/09). Ces
 					//    deux lignes rendaient `false` et personne ne comptait : un
-					//    `fill` dont la couleur est mal écrite — ou, depuis P1, un
-					//    jeton `@nom` que le thème ne connaît pas — laissait le
+					//    `fill` dont la couleur est mal écrite : ou, depuis P1, un
+					//    jeton `@nom` que le thème ne connaît pas : laissait le
 					//    widget EXACTEMENT comme s'il n'avait rien demandé. C'est
 					//    la faute que tout ce fichier sert à rendre impossible :
 					//    *un document rendu autrement que demandé n'a pas l'air

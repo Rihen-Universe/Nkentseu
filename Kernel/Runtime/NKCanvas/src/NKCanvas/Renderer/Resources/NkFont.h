@@ -51,7 +51,7 @@ namespace nkentseu {
 				NkRect2i textureRect;  ///< Sub-rect in the atlas texture (pixels)
 				NkRect2f bounds;	   ///< Local bounding box (bearing + size, in units)
 				float32 advance = 0.f; ///< Horizontal advance width
-				bool valid = false;
+				bool valid = false; ///< Vrai si le glyphe existe.
 		};
 
 		// ── Font rendering style flags ───────────────────────────────────────────
@@ -62,11 +62,11 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		enum class NkTextStyle : uint32 {
-			NK_TextStyle_Regular = 0,
-			NK_TextStyle_Bold = 1 << 0,
-			NK_TextStyle_Italic = 1 << 1,
-			NK_TextStyle_Underlined = 1 << 2,
-			NK_TextStyle_Strike_Through = 1 << 3,
+			NK_TextStyle_Regular = 0, ///< Style normal.
+			NK_TextStyle_Bold = 1 << 0, ///< Gras.
+			NK_TextStyle_Italic = 1 << 1, ///< Italique.
+			NK_TextStyle_Underlined = 1 << 2, ///< Souligné.
+			NK_TextStyle_Strike_Through = 1 << 3, ///< Barré.
 		};
 
 		/**
@@ -111,15 +111,20 @@ namespace nkentseu {
 		 */
 		class NkFont {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkFont() = default;
 
+				/// @brief Détruit l'objet et libère ses ressources.
 				~NkFont() {
 					Destroy();
 				}
 
+				/// @brief Copie interdite.
 				NkFont(const NkFont &) = delete;
+				/// @brief Affectation interdite.
 				NkFont &operator=(const NkFont &) = delete;
 
+				/// @brief Déplace la police.
 				NkFont(NkFont &&other) noexcept;
 				/**
 				 * @fn operator=

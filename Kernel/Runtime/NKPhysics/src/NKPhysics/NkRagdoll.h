@@ -37,10 +37,10 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkSkeletonView {
-				const int32 *parent = nullptr;	  // index du parent (-1 = racine)
-				const NkVec3f *restPos = nullptr; // pose de repos MONDE du joint
-				const NkQuatf *restRot = nullptr; // orientation de repos MONDE (nullptr = identite)
-				uint32 count = 0;
+				const int32 *parent = nullptr;	  ///< index du parent (-1 = racine)
+				const NkVec3f *restPos = nullptr; ///< pose de repos MONDE du joint
+				const NkQuatf *restRot = nullptr; ///< orientation de repos MONDE (nullptr = identite)
+				uint32 count = 0; ///< Nombre d'os.
 		};
 
 		// Ce qu'un os a de PHYSIQUE, et rien de topologique.
@@ -52,20 +52,20 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkRagdollBoneAttr {
-				// NK_BodyType_Dynamic par defaut ; NK_BodyType_Static/NK_BodyType_Kinematic pour EPINGLER un os
-				// (une racine tenue). C'est CreateBody qui en deduit la masse inverse : changer le
-				// type apres coup laisse invMass = 1 et le solveur pousse un mur.
+				/// @brief NK_BodyType_Dynamic par defaut ; NK_BodyType_Static/NK_BodyType_Kinematic pour EPINGLER un os
+				/// (une racine tenue). C'est CreateBody qui en deduit la masse inverse : changer le
+				/// type apres coup laisse invMass = 1 et le solveur pousse un mur.
 				NkBodyType type = NkBodyType::NK_BodyType_Dynamic;
-				NkVec3f comOffset{};	  // centre de masse, relatif au joint (repere monde au repos)
-				collision::NkShape shape; // forme de collision (capsule/box…), repere MONDE au repos
-				NkPhysicsMaterial material{};
-				uint32 flags = NK_BodyFlags_None;
-				// Joint reliant cet os a son parent (ignore si racine) :
+				NkVec3f comOffset{};	  ///< centre de masse, relatif au joint (repere monde au repos)
+				collision::NkShape shape; ///< forme de collision (capsule/box…), repere MONDE au repos
+				NkPhysicsMaterial material{}; ///< Matière physique de l'os.
+				uint32 flags = NK_BodyFlags_None; ///< Drapeaux du corps.
+				/// @brief Joint reliant cet os a son parent (ignore si racine) :
 				NkJointType jointType = NkJointType::NK_JointType_Ball;
-				NkVec3f jointPivot{};		// pivot monde (articulation)
-				NkVec3f jointAxis{0, 0, 1}; // NK_JointType_Revolute : axe de charniere
-				bool limitEnabled = false;
-				float32 lowerAngle = 0.f, upperAngle = 0.f;
+				NkVec3f jointPivot{};		///< pivot monde (articulation)
+				NkVec3f jointAxis{0, 0, 1}; ///< NK_JointType_Revolute : axe de charniere
+				bool limitEnabled = false; ///< Active les bornes d'angle.
+				float32 lowerAngle = 0.f, upperAngle = 0.f; ///< Bornes d'angle, en radians.
 		};
 
 		// La table d'attributs PAR DEFAUT derivee de la vue (2026-09-04) : une

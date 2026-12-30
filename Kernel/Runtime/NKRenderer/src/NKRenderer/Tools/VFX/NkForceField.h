@@ -35,21 +35,27 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/// @brief La forme d'un champ de force.
 		enum class NkForceFieldType : uint8 {
-			NK_ForceFieldType_None,
-			NK_ForceFieldType_Uniform,
-			NK_ForceFieldType_Vortex,
-			NK_ForceFieldType_Turbulence,
-			NK_ForceFieldType_Curl
+			NK_ForceFieldType_None, ///< Aucun champ.
+			NK_ForceFieldType_Uniform, ///< Force uniforme.
+			NK_ForceFieldType_Vortex, ///< Tourbillon.
+			NK_ForceFieldType_Turbulence, ///< Turbulence.
+			NK_ForceFieldType_Curl ///< Bruit à rotationnel.
 		};
 
 		struct NkForceField;
+		/// @brief La force d'un champ en un point et un instant.
+		/// @param f Le champ.
+		/// @param pos Point.
+		/// @param t Temps.
+		/// @return La force.
 		inline NkVec3f NkEvalForceField(const NkForceField &f, NkVec3f pos, float32 t);
 
 		/// @brief Le champ EST un math::NkIForceField (2026-09-05) : tissu, cheveux, herbe, particules et SPH lisent la
 		/// MÊME chose -- une force en newtons -- et chacun divise par la masse de sa particule.
 		struct NkForceField : public math::NkIForceField {
-				NkForceFieldType type = NkForceFieldType::NK_ForceFieldType_None;
+				NkForceFieldType type = NkForceFieldType::NK_ForceFieldType_None; ///< Forme du champ.
 				float32 strength = 0.f;				 ///< force (N) pour UNIFORM/VORTEX ; amplitude (N) pour les bruits
 				NkVec3f direction = {1.f, 0.f, 0.f}; ///< UNIFORM : direction ; VORTEX : centre
 				NkVec3f axis = {0.f, 1.f, 0.f};		 ///< VORTEX : axe
@@ -58,6 +64,10 @@ namespace nkentseu {
 				float32 seed = 0.f;					 ///< bruits : graine
 				float32 speed = 0.f;				 ///< bruits : dérive temporelle (le bruit avance de speed · t)
 
+				/// @brief La force en un point.
+				/// @param position Point.
+				/// @param time Temps.
+				/// @return La force.
 				NkVec3f Force(const NkVec3f &position, float32 time) const override {
 					return NkEvalForceField(*this, position, time); // newtons
 				}
@@ -65,10 +75,19 @@ namespace nkentseu {
 
 		// ── Évaluation CPU ────────────────────────────────────────────────────────
 		namespace forcefield {
+			/// @brief La partie décimale.
+			/// @param x Nombre.
+			/// @return La partie décimale.
 			inline float32 Fract(float32 x) {
 				return x - floorf(x);
 			}
 
+			/// @brief Un nombre pseudo-aléatoire d'une position.
+			/// @param x Première coordonnée.
+			/// @param y Deuxième.
+			/// @param z Troisième.
+			/// @param seed Graine.
+			/// @return Le nombre.
 			inline float32 Hash(float32 x, float32 y, float32 z, float32 seed) {
 				const float32 d = x * 127.1f + y * 311.7f + z * 74.7f + seed;
 				return Fract(sinf(d) * 43758.5453f);
@@ -147,6 +166,14 @@ namespace nkentseu {
 		// Les quatre vec4 que les noyaux lisent (même encodage pour les deux stockages GPU) :
 		// f0 = (type, strength, frequency, speed·t) ; f1 = (direction/centre xyz, radius) ; f2 = (axis xyz, seed) ;
 		// f3 = (1/masse de la particule du consommateur, 0, 0, 0) -- le noyau multiplie la force par f3.x.
+		/// @brief Range un champ de force dans la forme lue par le calcul sur carte.
+		/// @param f Le champ.
+		/// @param t Temps.
+		/// @param particleMass Masse d'une particule.
+		/// @param f0 Reçoit le premier vecteur.
+		/// @param f1 Reçoit le deuxième.
+		/// @param f2 Reçoit le troisième.
+		/// @param f3 Reçoit le quatrième.
 		inline void NkPackForceField(const NkForceField &f, float32 t, float32 particleMass, NkVec4f &f0, NkVec4f &f1,
 									 NkVec4f &f2, NkVec4f &f3) {
 			f0 = {(float32)(uint8)f.type, f.strength, f.frequency, f.speed * t};

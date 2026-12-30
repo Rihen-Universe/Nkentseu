@@ -42,29 +42,31 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/// @brief La caméra du traceur.
 		struct NkTcCamera {
-				float32 eye[3] = {0.f, 1.6f, 5.f};
-				float32 target[3] = {0.f, 1.6f, 0.f};
+				float32 eye[3] = {0.f, 1.6f, 5.f}; ///< Position de l'œil.
+				float32 target[3] = {0.f, 1.6f, 0.f}; ///< Point visé.
 				float32 focaleMM = 24.f; ///< capteur VERTICAL de 36 mm (comme NkCameraPoser)
-				int32 L = 1280, H = 800;
+				int32 L = 1280, H = 800; ///< Largeur et hauteur de l'image.
 				/// @brief (13/11/2026) LA PROFONDEUR DE CHAMP (lentille mince) : le nombre d'ouverture f/N (0 :
 				///        stenope, tout
 				/// net -- l'image d'avant) ; le rayon de la lentille vaut focale / (2 N). `miseAuPoint` : la distance
 				/// nette en metres le long de l'axe (0 : celle de la cible).
 				float32 aperture = 0.f;
-				float32 miseAuPoint = 0.f;
+				float32 miseAuPoint = 0.f; ///< Distance de mise au point, nulle sans profondeur de champ.
 		};
 
+		/// @brief Les réglages d'un rendu par traçage de chemins.
 		struct NkTcSettings {
 				int32 spp = 64;			  ///< echantillons par pixel vises
 				float32 maxSeconds = 0.f; ///< 0 : sans limite de temps
-				int32 rebonds = 8;
-				bool debruiter = true;
+				int32 rebonds = 8; ///< Nombre maximal de rebonds.
+				bool debruiter = true; ///< Vrai pour débruiter.
 				bool expoAuto = false;	 ///< sinon l'EV de la scene
 				float32 ecretage = 20.f; ///< borne de luminance d'une contribution indirecte
 				/// @brief contre-epreuves
 				bool withoutSun = false, withoutSky = false, withoutSources = false, unRebond = false;
-				bool withoutMaps = false;
+				bool withoutMaps = false; ///< Vrai pour ignorer les cartes de matière.
 				bool withoutClearcoat = false; ///< (10/11) contre-epreuve : ni vernis ni paillettes (la base seule)
 				/// @brief (10/11) LE MODE ARGILE : toute matiere opaque devient un blanc mat (albedo 0,8, rugosite 0,6,
 				/// ni metal, ni carte, ni vernis, ni lustre) ; le verre reste verre, l'emission reste ; exposition
@@ -76,9 +78,9 @@ namespace nkentseu {
 				/// la lumiere) ; la cle de l'exposition automatique ; une exposition manuelle (EV, < -100 : celle de
 				/// la scene) ; les niveaux de gris.
 				bool worldBalance = false;
-				float32 expoKey = 0.18f;
-				float32 evManuel = -1000.f;
-				bool grey = false;
+				float32 expoKey = 0.18f; ///< Gris visé par l'exposition automatique.
+				float32 evManuel = -1000.f; ///< Exposition imposée, -1000 pour l'automatique.
+				bool grey = false; ///< Vrai pour le mode argile.
 				/// @brief (10/11/2026) LES LUCIOLES des surfaces sombres et brillantes (ecrans, bureaux noirs) :
 				/// le disque solaire et l'emission ne comptent plus par un rebond GGX (la lumiere directe
 				/// les compte deja : double compte et pics geants), la rugosite est regularisee apres le
@@ -89,6 +91,7 @@ namespace nkentseu {
 				/// lumiere de cette temperature (K) ; `balanceX`, `balanceY` >= 0 : la moyenne d'une fenetre
 				/// de (2 balanceR + 1)^2 pixels posee sur une surface blanche devient grise. Rien par defaut.
 				float32 balanceK = 0.f;
+				/// @brief Pixel et rayon de la balance des blancs, -1 pour la désactiver.
 				int32 balanceX = -1, balanceY = -1, balanceR = 8;
 				/// @brief (13/11/2026) LA FINITION (halo, etoiles, aberration, vignette, etalonnage : NkFinitionImage)
 				///        ; a
@@ -99,8 +102,8 @@ namespace nkentseu {
 				/// luminance (plancher : `adaptPlancherRel` x la luminance moyenne de l'image) ne recoit plus rien ;
 				/// on s'arrete quand presque tous ont converge (ou au temps). 0 : l'ancien rendu uniforme.
 				float32 adaptThreshold = 0.f;
-				int32 adaptMin = 32;
-				float32 adaptRelativeFloor = 0.25f;
+				int32 adaptMin = 32; ///< Échantillons minimaux avant l'arrêt adaptatif.
+				float32 adaptRelativeFloor = 0.25f; ///< Plancher de l'erreur relative de l'arrêt adaptatif.
 				float32 adaptFloor = 0.f; ///< pose par le rendu (luminance absolue), pas par l'appelant
 				/// @brief (18/12/2026) LE GRAIN PAR PAQUETS (NkTuningZones.h) : > 0, les echantillons d'un pixel se
 				/// tirent par paquets de cette taille, le grain s'estime par les moyennes des paquets, et le masque des
@@ -123,10 +126,10 @@ namespace nkentseu {
 				/// Henyey-Greenstein `volG` (> 0 : vers l'avant, les rayons de soleil) ; la boite `volBox` (min xyz,
 				/// max xyz) si `volBoiteDonnee`, sinon celle de la scene
 				float32 volDensity = 0.f;
-				float32 volAlbedo = 0.9f;
-				float32 volG = 0.3f;
-				float32 volBox[6] = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f};
-				bool givenBoxVol = false;
+				float32 volAlbedo = 0.9f; ///< Albédo du milieu.
+				float32 volG = 0.3f; ///< Anisotropie du milieu.
+				float32 volBox[6] = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f}; ///< Boîte qui borne le milieu.
+				bool givenBoxVol = false; ///< Vrai si la boîte du milieu est fournie.
 				/// @brief (13/11/2026, plan RTX etape 3) LE LANCER DE RAYONS MATERIEL : NkTcRenderGPU cree un
 				///        dispositif
 				/// Vulkan sans fenetre qui demande les structures d'acceleration (BLAS des triangles dans l'ordre du
@@ -152,15 +155,17 @@ namespace nkentseu {
 				bool keepPreparation = false;
 		};
 
+		/// @brief Les mesures d'un rendu.
 		struct NkTcStats {
+				/// @brief Temps de préparation, de rendu et de débruitage, en millisecondes.
 				float64 msPreparation = 0.0, msRender = 0.0, msDebruitage = 0.0;
-				int32 sppDone = 0;
+				int32 sppDone = 0; ///< Échantillons par pixel effectués.
 				/// @brief (18/12/2026) les echantillons MOYENS par pixel (sppDone sans adaptatif) et les pixels
 				/// arrives au plafond (tous, sans adaptatif)
 				float32 meanSpp = 0.f;
-				int32 pixelsPlafond = 0;
-				int32 fils = 0;
-				uint64 rays = 0;
+				int32 pixelsPlafond = 0; ///< Pixels arrêtés au plafond d'échantillons.
+				int32 fils = 0; ///< Nombre de fils employés.
+				uint64 rays = 0; ///< Nombre de rayons lancés.
 		};
 
 		/// @brief Prepare la scene (BVH, cartes procedurales chargees depuis `mapsFolder`).
@@ -186,13 +191,16 @@ namespace nkentseu {
 		/// et les cartes en RGBA8 -- trois tampons en tout : DX11 n'a que huit vues UAV.
 		struct NkTcPacket {
 				NkVector<float32> scene; ///< vec4 a plat
-				NkVector<uint32> maps;
+				NkVector<uint32> maps; ///< Données des cartes pour la carte graphique.
+				/// @brief Décalages des nœuds, triangles, sommets, matières et lampes dans le tampon.
 				int32 offNodes = 0, offTris = 0, offVertices = 0, offMats = 0, offSources = 0, nSources = 0;
-				float32 totalPower = 0.f;
+				float32 totalPower = 0.f; ///< Puissance totale des lampes.
 				int32 mapOff[16] = {0}, mapW[16] = {0}, mapH[16] = {0}; ///< (10/11) 16 classes au plus (kMatClasses)
+				/// @brief Direction et éclairement du soleil.
 				float32 soleilDir[3] = {0.f, 1.f, 0.f}, soleilE[3] = {0.f, 0.f, 0.f};
+				/// @brief Couleurs du zénith et de l'horizon.
 				float32 zenith[3] = {0.f, 0.f, 0.f}, horizon[3] = {0.f, 0.f, 0.f};
-				float32 cielIntensite = 1.f;
+				float32 cielIntensite = 1.f; ///< Intensité du ciel.
 				/// @brief (03/12/2026) le cosinus du demi-angle du soleil (NkScArchviz::soleilCosDemiAngle : le
 				/// type de ciel) ; 0,2665 deg par defaut, la valeur d'avant
 				float32 cosSoleil = 0.99998918f;
@@ -224,6 +232,9 @@ namespace nkentseu {
 				int32 offGuide = 0, guideCases = 0, guideOffCumuls = 0;
 		};
 
+		/// @brief Prépare la scène sous la forme envoyée à la carte graphique.
+		/// @param p Reçoit le paquet.
+		/// @return Faux en cas d'échec.
 		bool NkTcEmpaqueter(NkTcPacket &p);
 		/// @brief (19/11/2026) LES SEULES LUMIERES : `p.scene` ne tient que les sources (4 vec4 chacune, en
 		/// p.offSources = 0) puis la table du ciel (en p.offCiel = 4 x nSources, s'il y en a une), les memes valeurs
@@ -294,6 +305,16 @@ namespace nkentseu {
 		bool NkTcEclairementDirect(const float32 p[3], const float32 n[3], float32 threshold, float32 rgb[3],
 								   uint64 *rays, bool corner = false);
 
+		/// @brief Termine un rendu à partir des sommes accumulées : moyenne, exposition et écriture.
+		/// @param cam Caméra.
+		/// @param r Réglages.
+		/// @param png Chemin de l'image à écrire.
+		/// @param o4 Sommes accumulées, quatre valeurs par pixel.
+		/// @param spp Échantillons par pixel.
+		/// @param msRender Durée du rendu, en millisecondes.
+		/// @param rays Nombre de rayons.
+		/// @param stats Reçoit les mesures.
+		/// @return Faux en cas d'échec.
 		bool NkTcFinaliserSommes(const NkTcCamera &cam, const NkTcSettings &r, const char *png, const float32 *o4,
 								 int32 spp, float64 msRender, uint64 rays, NkTcStats *stats);
 

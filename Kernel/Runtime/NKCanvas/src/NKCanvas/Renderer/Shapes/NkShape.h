@@ -59,7 +59,9 @@ namespace nkentseu {
 		 */
 		class NkShape : public NkTransformable, public NkDrawable {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkShape() noexcept = default;
+				/// @brief Détruit l'objet et libère ses ressources.
 				~NkShape() noexcept override = default;
 
 				// ── Couleurs / contour ─────────────────────────────────────────
@@ -244,6 +246,7 @@ namespace nkentseu {
 				}
 
 				// ── Draw (impl dans .cpp pour le dispatch target) ──────────────
+				/// @brief Dessine l'objet sur la cible.
 				void Draw(NkRenderTarget &target, const NkRenderStates &states) const override;
 
 			protected:

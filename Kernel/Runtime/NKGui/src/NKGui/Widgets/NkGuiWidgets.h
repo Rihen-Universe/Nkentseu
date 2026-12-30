@@ -22,7 +22,7 @@ namespace nkentseu {
 		// ── Convention `##id` des libelles (2026-08-17) ──────────────────────
 		// Tout ce qui suit `##` dans un libelle sert a l'IDENTITE, jamais a
 		// l'AFFICHAGE : `Rechercher##filtre` s'affiche « Rechercher » et reste
-		// identifie par la chaine complete (GetId hache tout, INCHANGE — deux
+		// identifie par la chaine complete (GetId hache tout, INCHANGE : deux
 		// widgets « OK##a » / « OK##b » restent distincts). Renvoie la borne de
 		// fin de la partie AFFICHEE : premier `##`, ou fin de chaine. Un libelle
 		// entierement `##...` a une partie affichee VIDE (widget sans texte).
@@ -34,7 +34,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API const char *LabelEnd(const char *label) noexcept;
 
-		// ── Glisser-deposer (2026-08-17) — API minimale ──────────────────────
+		// ── Glisser-deposer (2026-08-17) : API minimale ──────────────────────
 		// La bibliotheque porte l'etat, gere le survol, le fantome et la
 		// livraison ; l'application DECLARE (meme conception que l'occultation
 		// par couches). Pas de multi-selection glissee, pas d'annulation
@@ -124,7 +124,7 @@ namespace nkentseu {
 		 *         forme widget, et un relâcher avant ce seuil reste un clic.
 		 */
 		NKENTSEU_NKGUI_API bool BeginDragSource(NkGuiContext &ctx, NkGuiId id, const NkRect &rect) noexcept;
-		// Livraison : non-nul UNE frame — au relachement sur la cible, si le
+		// Livraison : non-nul UNE frame, au relachement sur la cible, si le
 		// type correspond. Un lacher HORS de toute cible ne livre rien.
 		/**
 		 * @fn AcceptDragPayload
@@ -273,7 +273,7 @@ namespace nkentseu {
 		 * @return Vrai à l'image du clic.
 		 */
 		NKENTSEU_NKGUI_API bool CheckboxTristate(NkGuiContext &ctx, const char *label, NkGuiCheck &state) noexcept;
-		// Case TRI-ÉTAT COMPACTE (sans libellé) — à composer dans une ligne d'arbre
+		// Case TRI-ÉTAT COMPACTE (sans libellé) : à composer dans une ligne d'arbre
 		// (CheckBox3 + SameLine + TreeNodeEditable/SelectableEditable). Bascule
 		// Off↔On (Mixed→Off) et retourne true au clic ; l'app applique alors la
 		// cascade via NkGuiTreeCascade si elle le souhaite.
@@ -538,7 +538,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API bool InputText(NkGuiContext &ctx, const char *label, char *buf, int32 bufSize) noexcept;
 		// Variante avec FLAGS (mot de passe, décimal, hexa, majuscules, sans espace,
 		// lecture seule) + limite de CARACTÈRES (`maxChars`, -1 = pas de limite, en
-		// codepoints — distinct de bufSize qui borne les octets).
+		// codepoints : distinct de bufSize qui borne les octets).
 		/**
 		 * @fn InputTextEx
 		 * @brief Champ de saisie d'une ligne avec drapeaux (mot de passe, décimal, hexadécimal, majuscules, sans
@@ -764,7 +764,7 @@ namespace nkentseu {
 		// est elargie a `grabPx` sans que le trait dessine change. 0 = comportement
 		// historique (on attrape exactement ce qu'on voit). Dette recuperee de
 		// `NkUILayout::DrawSplitter`, que l'extinction de NKUI va supprimer : sans
-		// zone elargie, on attrape la barre d'onglets voisine par erreur — et un
+		// zone elargie, on attrape la barre d'onglets voisine par erreur : et un
 		// clic manque devient un desancrage au lieu d'un redimensionnement.
 		/**
 		 * @fn Splitter
@@ -786,7 +786,7 @@ namespace nkentseu {
 										 float32 *value, float32 minV, float32 maxV, float32 grabPx = 0.f) noexcept;
 		// Geometrie PURE d'un separateur : depuis la zone entiere et un RATIO,
 		// rend le rectangle VISUEL et le rectangle de PREHENSION. Extraite pour
-		// etre verifiable sans GPU — les deux formes de Splitter l'utilisent.
+		// etre verifiable sans GPU : les deux formes de Splitter l'utilisent.
 		// `grabPx` <= `thickness` : la prehension vaut le visuel.
 		/**
 		 * @fn SplitterRects
@@ -1046,12 +1046,12 @@ namespace nkentseu {
 		 *    des onglets horizontaux, on doit aussi avoir des onglets
 		 *    verticaux ». Écrire `TabBarVertical` à côté aurait donné deux
 		 *    dessins d'onglet, deux gestions de sélection et deux jeux de
-		 *    couleurs — et le jour où l'onglet actif change d'apparence, une
+		 *    couleurs : et le jour où l'onglet actif change d'apparence, une
 		 *    seule des deux suivrait. *Deux chemins qui peignent le même widget.*
 		 *
 		 * ⚠️ SEULES LA GÉOMÉTRIE ET LA PLACE DU LISERÉ CHANGENT : en colonne, un
 		 *    onglet prend toute la largeur de la région et son liseré passe à
-		 *    GAUCHE — posé en bas, il se lirait comme une séparation entre deux
+		 *    GAUCHE : posé en bas, il se lirait comme une séparation entre deux
 		 *    onglets, pas comme un état.
 		 * @param ctx Le contexte NKGui.
 		 * @param id La chaîne d'identité de la barre.
@@ -1073,7 +1073,7 @@ namespace nkentseu {
 		 *    un ensemble de fenêtres, dont les onglets verticaux ont été
 		 *    remplacés par les pastilles ». Il a raison, et le rail le prouvait
 		 *    à sa manière : il refaisait à la main la géométrie, le survol, la
-		 *    sélection et l'infobulle d'une barre d'onglets — sans jamais rien
+		 *    sélection et l'infobulle d'une barre d'onglets : sans jamais rien
 		 *    noter dans le relevé. **Les pastilles n'étaient mesurables par
 		 *    personne.**
 		 *
@@ -1082,34 +1082,35 @@ namespace nkentseu {
 		 *    ne sont pas des options de confort :
 		 */
 		struct NkGuiTabBarOptions {
-				/// En colonne plutôt qu'en ligne.
+				/// @brief En colonne plutôt qu'en ligne.
 				bool vertical = false;
-				/// ① PASTILLE : l'onglet est un CARRÉ de `cote` px et son contenu
+				/// @brief ① PASTILLE : l'onglet est un CARRÉ de `cote` px et son contenu
 				///    est dessiné par l'appelant (icône vectorielle, badge…) au
 				///    lieu d'un libellé. 0 = onglet ordinaire à libellé.
 				float32 side = 0.f;
+				/// @brief Rappel qui dessine l'icône d'un onglet.
 				void (*icon)(NkGuiContext &ui, const NkRect &r, int32 index, bool active, bool hover,
 							 void *user) = nullptr;
-				void *iconUser = nullptr;
-				/// ② REFERMABLE : cliquer l'onglet ACTIF le désélectionne et la
+				void *iconUser = nullptr; ///< Pointeur libre rendu au rappel d'icône.
+				/// @brief ② REFERMABLE : cliquer l'onglet ACTIF le désélectionne et la
 				///    barre rend −1. Un tiroir se referme par sa propre pastille ;
 				///    une barre d'onglets ordinaire garde toujours une sélection.
 				bool closable = false;
-				/// ③ SÉLECTION DÉTENUE PAR L'APPELANT. La coquille possède déjà
+				/// @brief ③ SÉLECTION DÉTENUE PAR L'APPELANT. La coquille possède déjà
 				///    `mRailOuvert` et le sauvegarde dans l'état d'interface ;
 				///    laisser la barre tenir une SECONDE vérité en aurait fait
 				///    deux qui divergent au premier rechargement.
 				///    −2 = la barre garde la sienne ; sinon la valeur est imposée.
 				int32 forcedSelection = -2;
-				/// Infobulles par onglet (nullptr = le libellé).
+				/// @brief Infobulles par onglet (nullptr = le libellé).
 				const char *const *tooltips = nullptr;
-				/// Écart entre deux onglets, en px (0 = le défaut de l'orientation).
+				/// @brief Écart entre deux onglets, en px (0 = le défaut de l'orientation).
 				float32 gap = 0.f;
 		};
 
 		/**
 		 * @fn TabBarOpt
-		 * @brief La barre d'onglets COMPLÈTE — celle dont `TabBar`, `TabBarEx` et
+		 * @brief La barre d'onglets COMPLÈTE : celle dont `TabBar`, `TabBarEx` et
 		 * `TabBarOriented` ne sont que des portes. Rend l'index sélectionné, ou
 		 * −1 si `refermable` et que l'onglet actif vient d'être refermé.
 		 * @param ctx Le contexte NKGui.
@@ -1173,7 +1174,7 @@ namespace nkentseu {
 		// UNIQUEMENT si Begin retourne true (convention NKGui, comme BeginPanel).
 		//   if (Begin(ctx,"Inspecteur",&open)) { …widgets… EndWindow(ctx); }
 		// (sortie en fenêtre OS séparée = multi-viewport, viendra avec les backends.)
-		// Pos/taille de la PROCHAINE fenêtre, appliquées à sa CRÉATION (FirstUseEver) —
+		// Pos/taille de la PROCHAINE fenêtre, appliquées à sa CRÉATION (FirstUseEver)
 		// l'utilisateur peut ensuite la bouger/redimensionner. Idéal pour le layout par
 		// défaut des panneaux d'un éditeur.
 		/**
@@ -1262,7 +1263,7 @@ namespace nkentseu {
 		 * 🔴 ELLE MANQUAIT, ET C'EST TOUT L'ÉCART ENTRE « DEUX ONGLETS » ET « DEUX
 		 *    PANNEAUX ». Rodolf, 28/09 : « il faut en faire deux panneaux
 		 *    redimensionnables au lieu d'un avec deux sections ». Deux panneaux
-		 *    déclarant le même côté devenaient DEUX ONGLETS — on n'en voit alors
+		 *    déclarant le même côté devenaient DEUX ONGLETS : on n'en voit alors
 		 *    qu'un, et rien ne se redimensionne. Le moteur savait déjà scinder
 		 *    (`DockWindow(..., zone)`) ; seule la porte publique manquait.
 		 *
@@ -1463,7 +1464,7 @@ namespace nkentseu {
 		//
 		// ⚠️ UN SEUL NOMBRE, PARCE QUE DEUX ONT DÉJÀ DIVERGÉ. Le séparateur du
 		//    dock se peignait sur 4 px ; la poignée d'un tiroir ancré, sur 1.
-		//    Même fonction, même geste, deux épaisseurs — Rodolf, 28/09 : « le
+		//    Même fonction, même geste, deux épaisseurs : Rodolf, 28/09 : « le
 		//    séparateur à droite n'est toujours pas correct ». Tout bord
 		//    redimensionnable de l'écosystème lit cette valeur, et aucun ne la
 		//    réécrit. La zone de PRÉHENSION reste plus large que le trait (on
@@ -1478,7 +1479,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API float32 NkGuiSplitterWidth() noexcept;
 		// Réserve une BANDE FIXE en haut de la zone défilable courante : elle ne
 		// défile pas, et le contenu commence dessous. C'est ce qui fait qu'une
-		// fenêtre garde son en-tête — donc sa poignée, donc la possibilité d'être
+		// fenêtre garde son en-tête : donc sa poignée, donc la possibilité d'être
 		// détachée. Un en-tête dessiné avec `NextItemRect` part avec le contenu.
 		//
 		// ⚠️ DEUX APPELS : la bande se peint avec SON découpage, que la fin
@@ -1506,7 +1507,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API void NkGuiFixedBandEnd(NkGuiContext &ctx) noexcept;
 		// L'ordonnée du BAS de la zone défilable courante, en coordonnées de
-		// CONTENU — ce qu'il faut pour qu'un panneau partage sa hauteur (« la
+		// CONTENU : ce qu'il faut pour qu'un panneau partage sa hauteur (« la
 		// liste prend tout ce qui reste ») sans que le fond recule quand on
 		// descend. Le bas ÉCRAN (`area.y + area.h`) ferait une boucle : il
 		// s'éloigne du curseur d'exactement le défilement, donc la borne de
@@ -1736,7 +1737,7 @@ namespace nkentseu {
 		 *    bande raccourcie confondrait les deux et laisserait le fond troué.
 		 *
 		 * ⚠️ La limite est bornée des deux côtés : jamais au-delà de la bande,
-		 *    jamais en deçà de quoi poser le « … » — une limite trop courte
+		 *    jamais en deçà de quoi poser le « … » : une limite trop courte
 		 *    rendrait les menus INATTEIGNABLES, ce qui est pire que serré.
 		 * @param ctx Le contexte NKGui.
 		 * @param rect Le rectangle de la barre, peint en entier.
@@ -1749,7 +1750,7 @@ namespace nkentseu {
 		 * @fn NkGuiMenuBarPolicy
 		 * @brief La politique de dépassement, à poser JUSTE APRÈS `BeginMenuBar`.
 		 *
-		 * `limitTitles` : x absolu, TOUJOURS une position — il n'y a pas de
+		 * `limitTitles` : x absolu, TOUJOURS une position, il n'y a pas de
 		 *                  sentinelle. Qui ne veut pas la changer passe
 		 *                  `ctx.menuBarLimit`. (Un « ≤ 0 = ne change rien »
 		 *                  avalait en silence les limites légitimement
@@ -1784,7 +1785,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API void EndMenuBar(NkGuiContext &ctx) noexcept;
 		// Menu déroulant. Appelé dans une MenuBar (titre) OU dans un autre menu
-		// (SOUS-MENU, flyout à droite) — imbrication à profondeur arbitraire. Si
+		// (SOUS-MENU, flyout à droite) : imbrication à profondeur arbitraire. Si
 		// ouvert, retourne true : l'app dessine MenuItem()/BeginMenu()/Separator()
 		// ou TOUT widget (graphismes custom) à l'intérieur, puis appelle EndMenu.
 		/**
@@ -1808,7 +1809,7 @@ namespace nkentseu {
 		// Retourne true au clic (et ferme la chaîne de menus).
 		// `checked` : l'entrée porte une COCHE à droite (état booléen). ⚠️ Une entrée
 		// qui bascule un état DOIT porter une coche plutôt qu'un libellé qui
-		// s'inverse — « Afficher la grille » devenant « Masquer la grille » oblige à
+		// s'inverse : « Afficher la grille » devenant « Masquer la grille » oblige à
 		// déduire l'état courant du libellé proposé, et on se trompe une fois sur
 		// deux. Ajouté en DERNIER avec une valeur par défaut : aucun appelant
 		// existant ne bouge, et le dessin est inchangé tant que `checked` est faux.

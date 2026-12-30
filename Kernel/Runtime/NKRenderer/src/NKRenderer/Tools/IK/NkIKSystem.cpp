@@ -186,7 +186,7 @@ namespace nkentseu {
 						SolveChainSpline(chain, rig->mBoneMatrices);
 						break;
 					case NkIKMethod::NK_IKMethod_FBIK:
-						// FBIK decomposes into sub-chains; solve each
+						// La résolution du corps entier se découpe en sous-chaînes, résolues une à une
 						SolveChainFABRIK(chain, rig->mBoneMatrices);
 						break;
 				}
@@ -405,7 +405,7 @@ namespace nkentseu {
 			NkVector<NkVec3f> bindPos = pos; // positions BIND pour le write-back (b+)
 
 			for (uint32 iter = 0; iter < iters; ++iter) {
-				// Forward pass : from root to effector
+				// Passe avant : de la racine à l'effecteur
 				pos[n - 1] = target;
 				for (int32 i = (int32)n - 2; i >= 0; --i) {
 					float32 len = chain.desc.bones[i + 1].length;
@@ -418,7 +418,7 @@ namespace nkentseu {
 					}
 					pos[i] = {pos[i + 1].x + dir.x * len, pos[i + 1].y + dir.y * len, pos[i + 1].z + dir.z * len};
 				}
-				// Backward pass : from root back to effector
+				// Passe arrière : retour de la racine vers l'effecteur
 				pos[0] = root;
 				for (uint32 i = 0; i < n - 1; ++i) {
 					float32 len = chain.desc.bones[i + 1].length;

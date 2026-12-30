@@ -17,26 +17,26 @@
  *          mesurée : le puits console de NKLogger ne traverse pas un tuyau dans cet arbre.
  *
  *          LES TÉMOINS, et ce que chacun prouve :
- *            (a) LA FILE  — bornée, et elle DIT ce qu'elle perd.
- *            (b) LA LOI   — seuil, LES DEUX LOIS, direction, déterminisme, plafond.
+ *            (a) LA FILE : bornée, et elle DIT ce qu'elle perd.
+ *            (b) LA LOI : seuil, LES DEUX LOIS, direction, déterminisme, plafond.
  *                           ⚠️ CHANGÉ le 06/09 (nuit) après l'arbitrage de Rodolf : les
  *                           deux lois sont LIVRÉES et sélectionnables (`NkSplashLawKind`),
  *                           donc le témoin ne porte plus sur une loi avec l'autre en
- *                           contrôle positif — il porte sur les DEUX, chacune avec son
+ *                           contrôle positif : il porte sur les DEUX, chacune avec son
  *                           attendu analytique 2^q écrit AVANT la mesure : 2,000 pour la
  *                           linéaire, 4,000 pour l'énergie, 8,000 pour Puissance(3).
  *                           (b5c) mesure que le DÉFAUT livré est bien la linéaire, et
  *                           (b11) mesure qu'`freeExponent` est ignoré sous Lineaire ET
- *                           lu sous Puissance — un paramètre non honoré qu'on mesure au
+ *                           lu sous Puissance : un paramètre non honoré qu'on mesure au
  *                           lieu de le subir. (b12) refait la mesure par l'ÉMETTEUR, la
  *                           porte que le système d'effets appelle réellement.
- *            (c) LA CARTE — dépôt local, séchage exponentiel, MUTATION (séchage coupé),
+ *            (c) LA CARTE : dépôt local, séchage exponentiel, MUTATION (séchage coupé),
  *                           et deux matières dans le bon ORDRE (pas à la bonne valeur).
- *            (d) LA LUMIÈRE — identité à sec (contrôle positif), les constantes de
+ *            (d) LA LUMIÈRE : identité à sec (contrôle positif), les constantes de
  *                           Lagarde au chiffre près, monotonie, et le RETOUR à la couleur.
- *            (e) LE TISSU — masse, absence de dérive, et « pend plus bas », en mm.
+ *            (e) LE TISSU : masse, absence de dérive, et « pend plus bas », en mm.
  *
- *          ⚠️ CE QUE (d) MESURE EXACTEMENT — la population, dite avant le chiffre : ce
+ *          ⚠️ CE QUE (d) MESURE EXACTEMENT : la population, dite avant le chiffre : ce
  *          sont les sorties de `NkApplyWetness`, c'est-à-dire l'albédo et la rugosité que
  *          le nuanceur RECEVRAIT. Ce n'est PAS une lecture de framebuffer. Le brief
  *          demande « mesuré en pixels » ; ce banc mesure la valeur qui produit le pixel.

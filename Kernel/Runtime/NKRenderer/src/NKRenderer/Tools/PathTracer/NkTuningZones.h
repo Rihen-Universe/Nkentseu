@@ -66,6 +66,7 @@ namespace nkentseu {
 				float32 floorValue = 0.f;  ///< luminance absolue sous laquelle le seuil se mesure au plancher
 		};
 
+		/// @brief États d'un pixel de l'échantillonnage adaptatif.
 		enum : int32 { kNkAdActive = 0, kNkAdConverge = 1, kNkAdPlafond = 2 };
 
 		/// @brief actif, converge ou au plafond
@@ -81,13 +82,14 @@ namespace nkentseu {
 		/// @brief Les noms du debruitage (-1 herite, 0 aucun, 1 ancien, 2 svgf, 3 oidn), comme NkTcSettings.debruiteur.
 		const char *NkZrDenoiseName(int32 d);
 
+		/// @brief Une zone de réglage de la scène.
 		struct NkZrZone {
-				char name[64] = {0};
-				float32 center[3] = {0.f, 0.f, 0.f};
+				char name[64] = {0}; ///< Nom de la zone.
+				float32 center[3] = {0.f, 0.f, 0.f}; ///< Centre.
 				float32 half[3] = {1.f, 1.f, 1.f};	   ///< demi-tailles (m)
 				float32 rotation[3] = {0.f, 0.f, 0.f}; ///< degres, R = Rz Ry Rx (NkScRotationEuler)
 				float32 fade = 0.f;					   ///< largeur de la transition autour des faces (m) ; 0 : bord net
-				int32 priorite = 0;
+				int32 priorite = 0; ///< Priorité en cas de recouvrement.
 				float32 quality = -1.f; ///< grain tolere (relatif) ; < 0 herite ; 0 : aucun arret anticipe
 				int32 plafond = 0;		///< echantillons par pixel au plus ; 0 herite
 				float32 ev = -1000.f;	///< exposition (EV100) ; < -100 herite
@@ -106,10 +108,11 @@ namespace nkentseu {
 
 		/// @brief Les reglages d'une image apres les zones. `...Pose` : une zone (poids > 0) a touche ce reglage.
 		struct NkZrEffect {
-				int32 plafond = 0;
-				float32 quality = 0.f;
-				float32 ev = -1000.f;
-				int32 debruitage = 0;
+				int32 plafond = 0; ///< Plafond d'échantillons.
+				float32 quality = 0.f; ///< Qualité demandée.
+				float32 ev = -1000.f; ///< Exposition imposée.
+				int32 debruitage = 0; ///< Débruitage demandé.
+				/// @brief Valeurs fournies par la zone.
 				bool plafondPose = false, setQuality = false, evPose = false, debruitagePose = false;
 				int32 dominante = -1; ///< l'indice de la zone du dessus (la derniere empilee, poids > 0) ; -1 : aucune
 		};

@@ -459,7 +459,7 @@
 								//    pose `cursor = region + layout.padding` : ma marge
 								//    s'AJOUTAIT a celle du theme, et `padding = 20` decalait de
 								//    30. Un conteneur dont le seul metier est de dire une marge
-								//    exacte ne peut pas en rendre une autre — c'est la
+								//    exacte ne peut pas en rendre une autre : c'est la
 								//    definition meme d'un attribut non honore.
 								ctx.layout.cursor = {inside.x, inside.y};
 								ctx.layout.lineStartX = inside.x;
@@ -472,7 +472,7 @@
 							return;
 						}
 						case NkGuiRole::NK_GuiRole_Aspect: {
-							// `ratio = 1.777` — la largeur du flux decide, la hauteur suit.
+							// `ratio = 1.777` : la largeur du flux decide, la hauteur suit.
 							// C'est ce qu'un apercu de camera, une vignette ou une zone de
 							// rendu demandent, et aucun role existant ne sait le dire.
 							const float32 ratio = NkGCount(w, "ratio", 1.f);
@@ -480,7 +480,7 @@
 								// ⚠️ UN RAPPORT NUL OU NEGATIF NE SE CORRIGE PAS EN SILENCE :
 								//    il donnerait une hauteur absurde ou une division par zero.
 								//    On le compte et on monte le contenu EN FLUX, sans imposer
-								//    de rectangle — le document garde ce qu'il a ecrit ailleurs.
+								//    de rectangle : le document garde ce qu'il a ecrit ailleurs.
 								++report.unhonoredAttributes;
 								const NkVec2 cA0 = ctx.layout.cursor;
 								MountBody(ctx, w, state, report, depth + 1u, horizontal, false, hooks);
@@ -506,7 +506,7 @@
 						}
 						case NkGuiRole::NK_GuiRole_Overlay: {
 							// ⚠️ LA BRIQUE EXISTE DEJA : `PushOverlay`/`PopOverlay`. Ce role
-							//    ne fait que l'ouvrir au format — et c'est precisement ce qui
+							//    ne fait que l'ouvrir au format : et c'est precisement ce qui
 							//    manquait, puisque le monteur n'avait aucune facon de dire
 							//    « ceci se peint par-dessus » alors que NKGui le sait faire.
 							//
@@ -528,14 +528,14 @@
 							//    vraie difficulte de ce role, et elle ne se contourne pas
 							//    sans mentir. Deux issues honnetes existaient :
 							//
-							//      (a) mesurer a l'image N et centrer a l'image N+1 — le
+							//      (a) mesurer a l'image N et centrer a l'image N+1 : le
 							//          contenu saute une fois a l'ouverture, et il faut
 							//          garder un etat par widget ;
 							//      (b) centrer ce que le document DECLARE, c'est-a-dire la
 							//          somme des `size` de ses enfants.
 							//
 							//    (b) est retenue : elle est exacte quand le document dit sa
-							//    taille — ce que `size` en flux permet depuis ce matin — et
+							//    taille : ce que `size` en flux permet depuis ce matin, et
 							//    elle ne fabrique rien quand il ne la dit pas.
 							//
 							// ⚠️ UN ENFANT SANS `size` N'EST PAS CENTRE, ET C'EST COMPTE. Le

@@ -36,8 +36,10 @@ namespace nkentseu {
 		 */
 		class NkRectangleShape : public NkShape {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkRectangleShape() noexcept = default;
 
+				/// @brief Construit un rectangle de la taille donnée.
 				explicit NkRectangleShape(NkVec2f size) noexcept : mSize(size) {
 				}
 
@@ -59,10 +61,12 @@ namespace nkentseu {
 					return mSize;
 				}
 
+				/// @brief Rend le nombre de points du contour.
 				uint32 GetPointCount() const override {
 					return 4;
 				}
 
+				/// @brief Rend le point d'indice `index` du contour, en coordonnées locales.
 				NkVec2f GetPoint(uint32 index) const override {
 					switch (index) {
 						case 0:

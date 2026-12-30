@@ -209,7 +209,7 @@ namespace nkentseu {
 
 		void NkGuiDrawList::AddTriangleMultiColor(const NkVec2 &a, const NkVec2 &b, const NkVec2 &c, const NkColor &ca,
 												  const NkColor &cb, const NkColor &cc) noexcept {
-			// Triangle à couleurs de sommet (dégradé barycentrique) — roue de teinte +
+			// Triangle à couleurs de sommet (dégradé barycentrique) : roue de teinte +
 			// triangle SV du color picker circulaire.
 			const NkVec2 uv{0.f, 0.f};
 			const uint32 i0 = Vtx(a, uv, NkGuiPackColor(ca));
@@ -220,7 +220,7 @@ namespace nkentseu {
 
 		void NkGuiDrawList::AddImage(uint32 texId, const NkRect &r, const NkVec2 &uv0, const NkVec2 &uv1,
 									 const NkColor &tint) noexcept {
-			// Quad TEXTURÉ (texId backend) — image/icône. La couleur de sommet `tint`
+			// Quad TEXTURÉ (texId backend) : image/icône. La couleur de sommet `tint`
 			// multiplie l'échantillon (blanc = image telle quelle). Même chemin que le
 			// texte (TexturedTriangles), donc le backend résout déjà `texId`.
 			if (r.w <= 0.f || r.h <= 0.f || texId == 0u)
@@ -236,7 +236,7 @@ namespace nkentseu {
 
 		void NkGuiDrawList::AddImagePolygon(uint32 texId, const NkVec2 *pts, const NkVec2 *uvs, int32 n,
 											const NkColor &tint) noexcept {
-			// Polygone CONVEXE texturé (uv par sommet) — l'image d'un remplissage rognée
+			// Polygone CONVEXE texturé (uv par sommet) : l'image d'un remplissage rognée
 			// par un contour arrondi, ou tournée. Même éventail qu'AddConvexPolyFilled,
 			// même chemin que le texte et AddImage (TexturedTriangles) : le backend
 			// résout déjà `texId`. Un uv (0,0) sur TOUS les sommets serait pris pour
@@ -280,7 +280,7 @@ namespace nkentseu {
 
 		void NkGuiDrawList::AddRectFilledMultiColor(const NkRect &r, const NkColor &tl, const NkColor &tr,
 													const NkColor &br, const NkColor &bl) noexcept {
-			// Quad à couleurs de coin (dégradé bilinéaire) — base du sélecteur de
+			// Quad à couleurs de coin (dégradé bilinéaire) : base du sélecteur de
 			// couleur (carré SV, barre de teinte, barre alpha). uv=(0,0) → couleur unie.
 			if (r.w <= 0.f || r.h <= 0.f)
 				return;
@@ -352,7 +352,7 @@ namespace nkentseu {
 			if (rounding < 0.5f) {
 				// Bordure DROITE = 4 rectangles pleins tracés STRICTEMENT à l'intérieur
 				// du rect. (AddLine centrerait l'épaisseur sur l'arête → la moitié
-				// extérieure sort du rect et est rognée par le clip — scissor exclusif à
+				// extérieure sort du rect et est rognée par le clip : scissor exclusif à
 				// droite/bas → bord droit invisible/aminci.) Chemin HISTORIQUE, inchangé :
 				// chaque bord tient dans [r.x, r.x+r.w] etc.
 				AddRectFilled({r.x, r.y, r.w, t}, col);			  // haut
@@ -364,7 +364,7 @@ namespace nkentseu {
 
 			// Bordure ARRONDIE : anneau entre le contour de `r` (rayon `ro`) et celui
 			// du rect rentre de `t` (rayon `ri`). Meme convention « strictement a
-			// l'interieur » que le cas droit — le bord exterieur EST celui de `r`.
+			// l'interieur » que le cas droit : le bord exterieur EST celui de `r`.
 			const float32 x0 = r.x, y0 = r.y, x1 = r.x + r.w, y1 = r.y + r.h;
 			float32 ro = rounding;
 			const float32 romax = (r.w < r.h ? r.w : r.h) * 0.5f;
@@ -480,7 +480,7 @@ namespace nkentseu {
 										bool closed) noexcept {
 			if (!pts || n < 2)
 				return;
-			// Un quad par segment, sans raccord d'onglet (miter) — meme modele que
+			// Un quad par segment, sans raccord d'onglet (miter) : meme modele que
 			// AddLine, dont c'est la generalisation. Aux angles vifs les deux quads
 			// laissent une encoche ; c'est assume (les emulations remplacees faisaient
 			// deja exactement cela).
@@ -856,7 +856,7 @@ namespace nkentseu {
 					// d'accumuler la valeur exacte, donc la largeur totale de la chaîne
 					// est inchangée et MeasureWidth reste d'accord avec le rendu. Seul
 					// l'espacement entre deux glyphes varie de moins d'un pixel, ce qui
-					// ne se voit pas — alors que le flou, lui, se voyait.
+					// ne se voit pas : alors que le flou, lui, se voyait.
 					//
 					// La LARGEUR est reportée telle quelle : arrondir les deux bords
 					// séparément étirerait le glyphe d'un pixel et le rééchantillonnerait,
@@ -889,10 +889,10 @@ namespace nkentseu {
 										  const NkColor &col, float32 scale, float32 maxWidth) noexcept {
 			// Texte à l'ÉCHELLE (2026-08-31, « le texte doit suivre le zoom ») :
 			// la GÉOMÉTRIE du glyphe scalé vivait déjà dans la couche du dessous
-			// (`NkFontScaleRenderer::GetScaledGlyphQuad`, NKFont) — ici on ne fait
+			// (`NkFontScaleRenderer::GetScaledGlyphQuad`, NKFont) : ici on ne fait
 			// que l'émettre en quads. Les UV ne bougent pas : c'est l'atlas
 			// existant, agrandi/réduit par le filtre GPU. Net en réduction, doux
-			// en agrandissement — le SDF (NkFontSdf, futur) est nommé dans NKFont.
+			// en agrandissement : le SDF (NkFontSdf, futur) est nommé dans NKFont.
 			if (scale <= 0.f)
 				return;
 			// À l'échelle ~1, le chemin historique reste le bon : il a le
@@ -979,7 +979,7 @@ namespace nkentseu {
 					continue;
 				if (g->visible) {
 					// Même alignement que dans AddText : sans lui, ce chemin resterait
-					// flou alors que l'autre serait net — et le défaut serait d'autant
+					// flou alors que l'autre serait net : et le défaut serait d'autant
 					// plus déroutant qu'il ne toucherait qu'une partie du texte.
 					const float32 x0 = NkGuiGlyphX(face, x + g->x0), y0 = NkGuiPixelSnap(y + g->y0);
 					const float32 x1 = x0 + (g->x1 - g->x0), y1 = y0 + (g->y1 - g->y0);

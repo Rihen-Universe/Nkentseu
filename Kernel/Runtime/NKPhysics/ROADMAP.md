@@ -1,5 +1,7 @@
 # NKPhysics — ROADMAP
 
+> Les en-têtes sont entièrement documentés en français (30/12/2026).
+
 > Module de **dynamique du corps rigide 2D + 3D** (Runtime), **zéro-STL**, posé sur
 > **NKCollision** (détection) qu'il consomme pour résoudre les contacts. Namespace
 > `nkentseu::physics`. Conçu comme une **bibliothèque de simulation pure, sans ECS** :

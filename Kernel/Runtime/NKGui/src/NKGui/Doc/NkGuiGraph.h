@@ -29,7 +29,7 @@ namespace nkentseu {
 				uint32 children = 0; ///< liaisons `->` lues
 				uint32 compiled = 0; ///< graphes traduits en script
 				uint32 rejected = 0; ///< graphes NON exécutés
-				/// Chaque refus, avec son nœud et sa cause. ⚠️ Un compte sans nom
+				/// @brief Chaque refus, avec son nœud et sa cause. ⚠️ Un compte sans nom
 				/// envoie chercher dans tout le fichier : c'est la leçon que ce
 				/// dépôt a payée sur les débordements de région.
 				NkVector<NkString> causes;
@@ -49,7 +49,7 @@ namespace nkentseu {
 		 * @brief Compile une section `behavior "nom" graph { … }` en TEXTE DE SCRIPT.
 		 *
 		 * `slice` est la tranche verbatim entière, `behavior` compris. Rend faux
-		 * si ce n'est pas un graphe, ou s'il ne compile pas — et dans le second
+		 * si ce n'est pas un graphe, ou s'il ne compile pas : et dans le second
 		 * cas `rap.causes` dit pourquoi.
 		 *
 		 * ⚠️ LE NOM DU COMPORTEMENT SORT AUSSI, parce que l'appelant en a besoin

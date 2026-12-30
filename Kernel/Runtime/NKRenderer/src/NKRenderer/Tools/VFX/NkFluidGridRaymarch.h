@@ -32,21 +32,22 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/// @brief Les paramètres du rendu d'un fluide par marche de rayon.
 		struct NkFluidRaymarchParams {
-				uint32 width = 480;
-				uint32 height = 360;
+				uint32 width = 480; ///< Largeur de l'image.
+				uint32 height = 360; ///< Hauteur.
 
-				math::NkVec3f cameraPos = {0.f, 0.9f, 2.2f};
-				math::NkVec3f cameraTarget = {0.f, 0.7f, 0.f};
-				math::NkVec3f up = {0.f, 1.f, 0.f};
-				float32 fovDegrees = 40.f;
+				math::NkVec3f cameraPos = {0.f, 0.9f, 2.2f}; ///< Position de la caméra.
+				math::NkVec3f cameraTarget = {0.f, 0.7f, 0.f}; ///< Point visé.
+				math::NkVec3f up = {0.f, 1.f, 0.f}; ///< Direction du haut.
+				float32 fovDegrees = 40.f; ///< Champ vertical, en degrés.
 
 				/// @brief Pas de marche (m). 0 = moitié d'une cellule (critère de Nyquist sur la
 				/// grille : deux échantillons par cellule).
 				float32 stepSize = 0.f;
 				/// @brief Pas de la marche d'OMBRE, en multiples du pas principal.
 				float32 shadowStepFactor = 3.f;
-				bool shadowMarch = true;
+				bool shadowMarch = true; ///< Vrai pour calculer les ombres.
 				/// @brief Longueur MAXIMALE de la marche d'ombre (m). 0 = jusqu'a la sortie de la
 				/// boite. MESURE le 05/09 : sans borne, l'ombre coute 5 fois la marche
 				/// principale (14,6 M echantillons contre 2,9 M a 480x360).
@@ -54,16 +55,16 @@ namespace nkentseu {
 
 				/// @brief Coefficients d'extinction, par unité de densité et par mètre (1/m).
 				float32 absorption = 8.f;
-				float32 scattering = 22.f;
+				float32 scattering = 22.f; ///< Diffusion de la lumière.
 				/// @brief Albédo de la fumée (couleur diffusée).
 				math::NkVec3f albedo = {0.92f, 0.92f, 0.95f};
 
 				/// @brief Lumière directionnelle : direction VERS la lumière.
 				math::NkVec3f lightDir = {-0.5f, 0.8f, 0.35f};
-				math::NkVec3f lightColor = {1.35f, 1.30f, 1.20f};
-				math::NkVec3f ambient = {0.16f, 0.18f, 0.22f};
+				math::NkVec3f lightColor = {1.35f, 1.30f, 1.20f}; ///< Couleur de la lumière.
+				math::NkVec3f ambient = {0.16f, 0.18f, 0.22f}; ///< Lumière ambiante.
 
-				math::NkVec3f background = {0.05f, 0.055f, 0.07f};
+				math::NkVec3f background = {0.05f, 0.055f, 0.07f}; ///< Couleur du fond.
 
 				/// @brief On arrête le rayon quand il ne reste plus rien à voir.
 				float32 transmittanceCutoff = 0.004f;
@@ -79,12 +80,13 @@ namespace nkentseu {
 				bool emissionUsesDensity = false;
 		};
 
+		/// @brief Les mesures du rendu.
 		struct NkFluidRaymarchStats {
-				uint32 rays = 0;
+				uint32 rays = 0; ///< Nombre de rayons.
 				uint32 raysHit = 0;		  ///< rayons qui coupent la boîte du volume
 				uint64 samples = 0;		  ///< échantillons de la marche principale
 				uint64 shadowSamples = 0; ///< échantillons de la marche d'ombre
-				float32 ms = 0.f;
+				float32 ms = 0.f; ///< Durée, en millisecondes.
 		};
 
 		/// @brief Rend dans `rgba` (4 octets par pixel, ligne du haut en premier).
@@ -119,6 +121,9 @@ namespace nkentseu {
 		// CHROMATICITÉ, pas une luminance : la luminance vient de `emissionStrength`.
 		// Le banc vérifie ce chemin contre trois faits INDÉPENDANTS de la table :
 		// la loi de Wien, la monotonie de la teinte, et le blanc de D65.
+		/// @brief La couleur d'un corps noir.
+		/// @param kelvin Température.
+		/// @return La couleur.
 		math::NkVec3f NkBlackBodyColor(float32 kelvin);
 		/// @brief La luminance relative (Stefan-Boltzmann, sigma T^4), normalisée à 1 pour
 		/// `reference` kelvins. Josef STEFAN 1879 / Ludwig BOLTZMANN 1884.

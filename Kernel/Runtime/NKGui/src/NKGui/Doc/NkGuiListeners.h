@@ -40,23 +40,23 @@ namespace nkentseu {
 		struct NkGuiEvtDetail {
 				NkGuiEvent type = NkGuiEvent::NK_GuiEvent_None; ///< LE vocabulaire du 26/09
 				NkString zone; ///< l'identifiant du widget qui expose -- la cle de routage
-				NkVec2 screen{0.f, 0.f};
-				NkVec2 local{0.f, 0.f};
+				NkVec2 screen{0.f, 0.f}; ///< Position de l'évènement à l'écran.
+				NkVec2 local{0.f, 0.f}; ///< Position dans le repère du widget.
 				NkRect rect{0.f, 0.f, 0.f, 0.f}; ///< la zone, telle que le montage l'a posee
-				/// Bouge : le deplacement depuis l'image d'avant.
+				/// @brief Bouge : le deplacement depuis l'image d'avant.
 				/// Wheel : (wheelH, wheel) -- l'horizontale en x, la verticale en y.
 				NkVec2 delta{0.f, 0.f};
 				int32 button = -1;						  ///< 0=gauche 1=droit 2=milieu ; -1 = aucun
 				NkGuiKey key = NkGuiKey::NK_GuiKey_Count; ///< `Count` = aucune
 				uint32 codePoint = 0;					  ///< saisie de texte, pas une touche
-				bool ctrl = false;
-				bool shift = false;
-				bool alt = false;
+				bool ctrl = false; ///< Vrai si Ctrl est tenue.
+				bool shift = false; ///< Vrai si Maj est tenue.
+				bool alt = false; ///< Vrai si Alt est tenue.
 				bool hovered = false; ///< le pointeur est dans la zone a cet instant
 				bool focus = false;	  ///< la zone a le focus clavier
 
 				// ═══════════════════════════════════════════════════════════
-				//  AJOUTE A LA FIN — Rodolf, 27/09 : « le systeme d'evenements
+				//  AJOUTE A LA FIN : Rodolf, 27/09 : « le systeme d'evenements
 				//  doit etre complet et toucher meme les custom event gamepad
 				//  bref tout. »
 				// ═══════════════════════════════════════════════════════════
@@ -73,18 +73,18 @@ namespace nkentseu {
 				 *    teste. `NkPointerEvent.h` existe pour cette raison.
 				 */
 				enum class Device : uint8 { NK_Device_Unknown = 0, NK_Device_Mouse, NK_Device_Touch, NK_Device_Pen };
-				Device pointer = Device::NK_Device_Mouse;
-				/// L'identifiant du contact. ⚠️ INDISPENSABLE AU MULTI-TOUCHE : deux
+				Device pointer = Device::NK_Device_Mouse; ///< Périphérique de pointage.
+				/// @brief L'identifiant du contact. ⚠️ INDISPENSABLE AU MULTI-TOUCHE : deux
 				/// doigts emettent deux suites d'evenements entrelacees, et sans cet
 				/// identifiant elles sont indiscernables -- un pincement ressemblerait
 				/// a un doigt qui teleporte.
 				int32 pointerId = 0;
-				/// Pression du stylet, 0..1. Vaut 1 pour une souris (appui franc) et
+				/// @brief Pression du stylet, 0..1. Vaut 1 pour une souris (appui franc) et
 				/// 0 quand l'appareil n'en rend pas -- jamais « indefini », qui
 				/// obligerait chaque lecteur a inventer sa valeur de repli.
 				float32 pressure = 1.f;
 
-				/// La manette : son indice (0..n), son bouton, son axe et sa valeur.
+				/// @brief La manette : son indice (0..n), son bouton, son axe et sa valeur.
 				/// `manette` vaut -1 hors des evenements de manette.
 				///
 				/// ⚠️ LE BOUTON ET L'AXE RESTENT DES ENTIERS ICI, PAS LES ENUMERATIONS
@@ -93,11 +93,11 @@ namespace nkentseu {
 				///    aurait elargi la coupe du noyau -- la meme lecon que NKImage a
 				///    donnee ce soir. L'hote convertit, et c'est une ligne chez lui.
 				int32 gamepad = -1;
-				int32 gamepadButton = -1;
-				int32 gamepadAxis = -1;
-				float32 axisValue = 0.f;
+				int32 gamepadButton = -1; ///< Bouton de la manette, -1 si aucun.
+				int32 gamepadAxis = -1; ///< Axe de la manette, -1 si aucun.
+				float32 axisValue = 0.f; ///< Valeur de l'axe.
 
-				/// Le nom d'un `Custom`.
+				/// @brief Le nom d'un `Custom`.
 				///
 				/// 🔴 LE FORMAT ROUTE LE FAIT ET LE NOM, PAS LA CHARGE. Ce qu'un
 				///    evenement custom transporte appartient a qui l'a defini :
@@ -108,7 +108,7 @@ namespace nkentseu {
 				///    propre canal ; le format leur dit QUAND et LEQUEL.
 				NkString customName;
 
-				/// `Resize` : la nouvelle taille. `Moved` : la nouvelle position.
+				/// @brief `Resize` : la nouvelle taille. `Moved` : la nouvelle position.
 				NkVec2 size{0.f, 0.f};
 		};
 
@@ -130,7 +130,7 @@ namespace nkentseu {
 		 */
 		class NkGuiListeners {
 			public:
-				static constexpr uint32 kMax = 64;
+				static constexpr uint32 kMax = 64; ///< Nombre maximal d'écoutes.
 
 				/**
 				 * @fn Connect
@@ -279,14 +279,14 @@ namespace nkentseu {
 				}
 
 				// ── LE RELEVE ────────────────────────────────────────────────
-				uint32 branches = 0;
-				uint32 replaced = 0;
-				uint32 rejected = 0;
-				uint32 served = 0;
+				uint32 branches = 0; ///< Nombre d'écoutes branchées.
+				uint32 replaced = 0; ///< Nombre d'écoutes remplacées.
+				uint32 rejected = 0; ///< Nombre d'écoutes refusées.
+				uint32 served = 0; ///< Nombre d'évènements servis.
 				uint32 handled = 0; ///< servis dont l'ecouteur a rendu vrai
-				uint32 noRecipient = 0;
-				NkString lastWithoutRecipient;
-				NkString lastRejected;
+				uint32 noRecipient = 0; ///< Nombre d'évènements restés sans destinataire.
+				NkString lastWithoutRecipient; ///< Dernier évènement resté sans destinataire.
+				NkString lastRejected; ///< Dernier branchement refusé.
 
 			private:
 				struct Entry {

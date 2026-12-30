@@ -51,6 +51,8 @@ namespace nkentseu {
 		/// l'ordre des seaux qui a coute une re-etalonnage de reference en Q73.
 		class NkEmFlatMap {
 			public:
+				/// @brief Construit une table de hachage plate.
+				/// @param hint Borne supérieure du nombre de clés.
 				explicit NkEmFlatMap(uint32 hint) {
 					uint32 cap = 16u;
 					// Charge maximale 1/2 : au-dela, le sondage lineaire s'allonge
@@ -61,6 +63,9 @@ namespace nkentseu {
 					Alloc(cap);
 				}
 
+				/// @brief Cherche une clé.
+				/// @param k La clé.
+				/// @return L'adresse de la valeur, ou nul si la clé est absente.
 				const uint32 *Find(uint64 k) const {
 					uint32 i = Slot(k);
 					while (mSlots[i].used) {
@@ -89,6 +94,8 @@ namespace nkentseu {
 					++mSize;
 				}
 
+				/// @brief Le nombre de clés rangées.
+				/// @return Le compte.
 				uint32 Size() const {
 					return mSize;
 				}
@@ -146,18 +153,62 @@ namespace nkentseu {
 				uint32 mCap = 0, mMask = 0, mSize = 0;
 		};
 
+		/// @brief Une tangente unitaire perpendiculaire à une normale.
+		/// @param n La normale.
+		/// @return La tangente.
 		NkVec3f NkEmOrthoTangent(const NkVec3f &n);
+		/// @brief Produit vectoriel des deux côtés d'un triangle.
+		/// @param p0 Premier sommet.
+		/// @param p1 Deuxième sommet.
+		/// @param p2 Troisième sommet.
+		/// @return La normale non normalisée, de norme double de l'aire.
 		NkVec3f NkEmFaceCross(const NkVec3f &p0, const NkVec3f &p1, const NkVec3f &p2);
+		/// @brief Les attributs d'une face neuve déduits de ses voisines.
+		/// @param mats Matériaux des voisines.
+		/// @param smooths Lissages des voisines.
+		/// @param traits Autres attributs des voisines.
+		/// @param weights Poids (aire) des voisines.
+		/// @param n Nombre de voisines.
+		/// @param outLost Reçoit le nombre de voisines dont le matériau est perdu.
+		/// @return Les attributs retenus.
 		NkEditMesh::FaceAttrib EMAttribFromNeighbours(const uint16 *mats, const uint8 *smooths,
 															  const uint8 *traits, const float32 *weights, uint32 n,
 															  uint32 *outLost);
+		/// @brief Le matériau dominant par le poids.
+		/// @param mats Matériaux.
+		/// @param weights Poids.
+		/// @param n Nombre.
+		/// @return Le matériau retenu.
 		uint16 EMMaterialDominant(const uint16 *mats, const float32 *weights, uint32 n);
+		/// @brief Le lissage d'une face fusionnée.
+		/// @param smooths Lissages des faces.
+		/// @param n Nombre.
+		/// @return Le lissage retenu.
 		uint8 EMSmoothMerged(const uint8 *smooths, uint32 n);
+		/// @brief Compte les faces dont le matériau n'est pas gardé.
+		/// @param mats Matériaux.
+		/// @param n Nombre.
+		/// @param kept Matériau gardé.
+		/// @return Le compte.
 		uint32 EMMaterialLost(const uint16 *mats, uint32 n, uint16 kept);
+		/// @brief Convertit le maillage en polygones à sommets soudés.
+		/// @param m Le maillage.
+		/// @param pv Reçoit les sommets soudés.
+		/// @param fs Reçoit le début de chaque face.
+		/// @param fv Reçoit les sommets des faces.
+		/// @param vsel Reçoit la sélection des sommets.
+		/// @param wmap Reçoit la table ancien sommet vers sommet soudé.
+		/// @param ofm Reçoit les attributs des faces, nul si inutiles.
 		void EMToWeldedPolygons(const NkEditMesh &m, NkVector<NkVertex3D> &pv, NkVector<uint32> &fs,
 										NkVector<uint32> &fv, NkVector<uint8> &vsel, NkVector<uint32> &wmap,
 										NkVector<NkEditMesh::FaceAttrib> *ofm = nullptr);
+		/// @brief La diagonale de la boîte englobante des sommets.
+		/// @param pv Les sommets.
+		/// @return La longueur.
 		float32 EMBBoxDiag(const NkVector<NkVertex3D> &pv);
+		/// @brief Normalise un vecteur.
+		/// @param v Le vecteur.
+		/// @return Le vecteur unitaire.
 		NkVec3f EMNorm(const NkVec3f &v);
 	} // namespace renderer
 } // namespace nkentseu

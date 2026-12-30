@@ -29,7 +29,7 @@ namespace nkentseu {
 			}
 
 			// Masse effective du corps vue le long de `dir`, au point de bras `r`.
-			// La MÊME formule que le solveur de contacts (nMass) — partagée, pas recopiée.
+			// La MÊME formule que le solveur de contacts (nMass) : partagée, pas recopiée.
 			inline float32 EffMass(const NkRigidBody &b, const NkVec3f &r, const NkVec3f &dir) noexcept {
 				const NkVec3f rn = r.Cross(dir);
 				const float32 k = b.invMass + rn.Dot(NkInvInertiaApply(b, rn));
@@ -50,7 +50,7 @@ namespace nkentseu {
 			constexpr uint32 kMaxHeldWheels = 16u; // au-delà, une roue garde la seule première passe
 			constexpr uint32 kHoldPasses = 8u; // passes de Gauss-Seidel sur les roues tenues
 
-			// ── LA CHAUSSÉE SOUS UNE ROUE (16/11/2026) — voir NkRoadSurface.h ──────
+			// ── LA CHAUSSÉE SOUS UNE ROUE (16/11/2026) : voir NkRoadSurface.h ──────
 			// Corrige le contact que le rayon a trouvé sur le sol nu : la carte dit de
 			// combien l'enveloppe du pneu est au-dessus (bosse) ou au-dessous (trou)
 			// de ce sol, ET OÙ l'anneau touche le long de la roue. Rend « la roue
@@ -76,7 +76,7 @@ namespace nkentseu {
 					hit.point = hit.point + up * dT;
 				} else {
 					// l'anneau touche EN AVANT (ou en arrière) de l'axe : la force passe par
-					// le centre de la roue, la normale penche — un rebord freine.
+					// le centre de la roue, la normale penche : un rebord freine.
 					const float32 s = rc.sAlong;
 					const float32 rr = R * R - s * s;
 					const float32 cz = math::NkSqrt(rr > 0.f ? rr : 0.f);
@@ -157,14 +157,14 @@ namespace nkentseu {
 			// Raideur : la voiture s'enfonce d'un TIERS de la course sous son poids.
 			if (mTuning.stiffness <= 0.f)
 				mTuning.stiffness = (mPerWheel * kG) / (mTuning.restLength / 3.f);
-			// Amortissement : 60 % du critique (2*sqrt(k*m)) — souple, sans rebond.
+			// Amortissement : 60 % du critique (2*sqrt(k*m)), souple, sans rebond.
 			if (mTuning.damping <= 0.f)
 				mTuning.damping = 0.6f * 2.f * std::sqrt(mTuning.stiffness * mPerWheel);
 			if (mTuning.engineForce <= 0.f)
 				mTuning.engineForce = 0.8f * kG * mMass / (float32)powered;
 			if (mTuning.brakeForce <= 0.f)
 				mTuning.brakeForce = 1.2f * kG * mMass / (float32)n;
-			// L'amortissement a pu être posé APRÈS `SetChassisBox` — c'est même le
+			// L'amortissement a pu être posé APRÈS `SetChassisBox` : c'est même le
 			// cas normal quand il vient d'un fichier de configuration. On le
 			// repousse donc sur le corps ICI, au premier sous-pas, comme les autres
 			// valeurs dérivées : sinon le réglage existerait sans jamais s'appliquer,
@@ -174,7 +174,7 @@ namespace nkentseu {
 			// ── D'OÙ VIENT `mu` (corrigé le 14/09) ──────────────────────────
 			// Avant : du matériau du CHÂSSIS. Le châssis ne touche pas le sol ; ce
 			// qui tient la route, c'est la gomme. La grandeur était fausse, pas
-			// seulement sa valeur — et le repli à 0,8 le disait déjà tout haut.
+			// seulement sa valeur : et le repli à 0,8 le disait déjà tout haut.
 			// Un `mu` posé explicitement (appel direct ou fichier de configuration)
 			// gagne toujours : c'est le plus explicite qui décide.
 			if (mTuning.mu <= 0.f) {
@@ -188,7 +188,7 @@ namespace nkentseu {
 				if (mTuning.mu <= 0.f)
 					mTuning.mu = 0.8f;
 			}
-			// Empattement et voie, DÉRIVÉS des ancres — l'auteur décrit une voiture
+			// Empattement et voie, DÉRIVÉS des ancres : l'auteur décrit une voiture
 			// (où sont les roues), pas une géométrie de direction. Ackermann s'en sert.
 			{
 				float32 zF = 0.f, zR = 0.f, xF = 0.f;
@@ -216,7 +216,7 @@ namespace nkentseu {
 				return;
 			if (!mTuned)
 				Autotune();
-			// RÉVEIL — mesuré le 2026-09-03 : posée 2 s, la caisse s'endort
+			// RÉVEIL : mesuré le 2026-09-03 : posée 2 s, la caisse s'endort
 			// (UpdateSleep). Mes impulsions montaient alors sa vitesse à 5,9 m/s
 			// pendant que l'intégration de POSITION, gardée par IsAwake(), était
 			// sautée : dz = 0. Le solveur de contacts réveille via WakeContacts ;
@@ -230,7 +230,7 @@ namespace nkentseu {
 			// SOURCE (NkQuat.h, 14/09), où `Right()` rendait `+X` alors que
 			// `Forward() = +Z` et `Up() = +Y` imposent `−X`. Le contournement local
 			// (`Norm(fwd.Cross(up))`) n'a plus lieu d'être, et le véhicule ne porte
-			// plus de compensation : c'était le risque — ce dépôt a déjà payé sept
+			// plus de compensation : c'était le risque, ce dépôt a déjà payé sept
 			// retournements pour une négation à la source et six compensations
 			// par-dessus. Mesure après retrait : mêmes signes, même ordre de grandeur.
 			const NkVec3f right = b->orientation.Right();
@@ -241,7 +241,7 @@ namespace nkentseu {
 
 			// ── TRAÎNÉE AÉRODYNAMIQUE (2026-09-13) ─────────────────────────
 			// F = ½·ρ·Cd·A·v², opposée à la vitesse, appliquée AU CENTRE DE MASSE et
-			// UNE SEULE FOIS par sous-pas — ce n'est pas une force de roue. Elle ne
+			// UNE SEULE FOIS par sous-pas : ce n'est pas une force de roue. Elle ne
 			// passe donc PAS par le cercle de friction (l'air ne pousse pas la gomme)
 			// et elle agit aussi roues en l'air. Sans elle, mesure du 13/09 : plein
 			// gaz 90,7 s → 1 097 km/h, et ça montait encore de 1,64 m/s².
@@ -255,7 +255,7 @@ namespace nkentseu {
 			}
 
 			// BALAYAGE ALTERNÉ : un sous-pas sur deux parcourt les roues à l'envers.
-			// Voir NkVehicle.h — sans cela, la roue traitée en premier laisse un lacet
+			// Voir NkVehicle.h : sans cela, la roue traitée en premier laisse un lacet
 			// résiduel du même signe à chaque pas, et il s'accumule.
 			const bool aUpsideDown = mTuning.alternateSweep && ((mSweep++ & 1u) != 0u);
 			for (uint32 k = 0; k < WheelCount(); ++k) {
@@ -275,7 +275,7 @@ namespace nkentseu {
 					if (mTuning.ackermann > 0.f && mWheelBase > 1e-3f && std::fabs(base) > 1e-4f) {
 						const float32 R = mWheelBase / std::tan(std::fabs(base));
 						// ⚠️ RÉVÉLÉ LE 14/09 par la correction de `NkQuat::Right()`.
-						// Ce test disait `localPos.x * base > 0` — il encodait « positif = vers
+						// Ce test disait `localPos.x * base > 0` : il encodait « positif = vers
 						// +X », vrai tant que `Right()` rendait +X. La contradiction retirée à
 						// sa source, il désignait l'extérieur comme intérieur : l'ANTI-Ackermann,
 						// la roue extérieure braquant PLUS que l'intérieure. Mesuré : 34,19°
@@ -330,7 +330,7 @@ namespace nkentseu {
 
 				const float32 prevComp = w.compression;
 				if (!touching) {
-					// en l'air : AUCUNE force, et on le dit — pas de force fantôme
+					// en l'air : AUCUNE force, et on le dit, pas de force fantôme
 					w.grounded = false;
 					w.compression = 0.f;
 					w.suspForce = 0.f;
@@ -348,7 +348,7 @@ namespace nkentseu {
 
 				// ── b. suspension : ressort + amortisseur, trois gardes ────────
 				w.compression = Clamp((rayLen - hit.t) / mTuning.restLength, 0.f, 1.f);
-				// ⚠️ UNITÉS — mesuré le 2026-09-03 par la sonde du banc : la raideur est
+				// ⚠️ UNITÉS : mesuré le 2026-09-03 par la sonde du banc : la raideur est
 				// en N/m, donc elle multiplie une DISTANCE (m), pas la fraction [0,1].
 				// Avec la fraction, la voiture s'enfonçait de course/9 au lieu de course/3
 				// (Fs juste, x faux d'un facteur restLength). Le banc « hauteur
@@ -433,13 +433,13 @@ namespace nkentseu {
 					Jresist += mTuning.engineBrake * mTuning.engineForce * h;
 				// ── LE FROTTEMENT STATIQUE (2026-09-13) ────────────────────
 				// Mesuré : frein à fond sur 10°, la voiture FLUAIT en arrière à
-				// 3,9 cm/s — 14 cm toutes les quatre secondes, visible à l'œil.
+				// 3,9 cm/s : 14 cm toutes les quatre secondes, visible à l'œil.
 				// La cause n'est pas « rien ne freine » : c'est UN PAS DE RETARD.
 				// `StepFixed` applique les impulsions AVANT que l'intégrateur
 				// n'ajoute la gravité. À l'arrêt vLong vaut 0 au début du sous-pas,
 				// donc le plafond « de quoi l'arrêter » vaut 0 et AUCUNE impulsion
 				// ne part ; la gravité ajoute ensuite g·sinθ·h, que le sous-pas
-				// SUIVANT annule — après que la voiture a avancé. La vitesse fait
+				// SUIVANT annule : après que la voiture a avancé. La vitesse fait
 				// une dent de scie entre 0 et g·sinθ·h, et la voiture descend.
 				// La retenue vise donc la vitesse que la roue AURA à la fin du pas.
 				// Le cercle de friction, lui, borne le tout juste en dessous, PAR
@@ -472,7 +472,7 @@ namespace nkentseu {
 				// AVANT le cercle, puis versée dans Jlong AVANT lui aussi : la traînée
 				// induite est une force de PNEU, elle appartient donc au même budget
 				// d'adhérence. À la limite, la demander revient à en retirer au latéral
-				// — ce qui est vrai d'une vraie voiture.
+				// ce qui est vrai d'une vraie voiture.
 				// Plafonnée par « de quoi l'arrêter, pas plus » : elle ne peut donc ni
 				// inverser la marche, ni fabriquer de l'énergie.
 				if (mTuning.corneringDrag > 0.f && Fs > 1e-3f) {
@@ -486,7 +486,7 @@ namespace nkentseu {
 				} else
 					w.dragLat = 0.f;
 
-				// LE CERCLE DE FRICTION — la borne unique qui donne le survirage
+				// LE CERCLE DE FRICTION : la borne unique qui donne le survirage
 				// × la matière sous CETTE roue (16/11/2026) ; sans carte gripF = 1, exact.
 				float32 muW = mTuning.mu * gripF;
 				// × la sensibilité à la charge (18/11/2026, voir NkVehicle.h). k = 0 : branche
@@ -552,11 +552,11 @@ namespace nkentseu {
 				// sous-pas : divisée par h elle vaut des dizaines de milliers de newtons
 				// (18 000 N pour 0,5 m/s de glissement), ce qui n'est pas une force de
 				// pneu mais une grandeur impulsionnelle. Élevée au carré, elle demandait
-				// **8,36 m/s²** de traînée là où la loi en prédit 0,078 — cent fois trop,
+				// **8,36 m/s²** de traînée là où la loi en prédit 0,078 : cent fois trop,
 				// et seul le plafond « de quoi l'arrêter » empêchait l'absurde.
 				// Le filtre lit donc désormais l'impulsion APRÈS le cercle : celle que la
 				// gomme a vraiment pu passer, bornée par mu·Fs. La traînée de ce sous-pas
-				// sert au suivant — il n'y a donc aucune circularité, et le lissage sur
+				// sert au suivant : il n'y a donc aucune circularité, et le lissage sur
 				// 0,1 s rend ce décalage d'un pas invisible.
 				{
 					const float32 tau = mTuning.corneringDragTau > 1e-4f ? mTuning.corneringDragTau : 1e-4f;

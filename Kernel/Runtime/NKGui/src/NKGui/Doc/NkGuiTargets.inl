@@ -32,7 +32,7 @@ namespace nkentseu {
 			const NkGuiTarget c = NkGMutableTarget();
 			// `Toutes` veut dire « personne n'a rien imposé » : on rend ce que la
 			// compilation dit. Mettre le défaut compilé DANS la variable à
-			// l'initialisation aurait marché aussi — et aurait rendu impossible de
+			// l'initialisation aurait marché aussi : et aurait rendu impossible de
 			// distinguer « l'hôte a demandé Bureau » de « on tourne sur un PC ».
 			if (c == NkGuiTarget::NK_GuiTarget_All)
 				return NkGuiCompiledTarget();

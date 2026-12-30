@@ -134,11 +134,12 @@ namespace nkentseu {
 		// =====================================================================
 		// Paramètres : la résolution vient de cellSize, pas d'un compte de cellules
 		// =====================================================================
+		/// @brief Les paramètres d'une grille de fluide, de fumée et de feu.
 		struct NkFluidGridParams {
 				/// @brief Domaine (m) et taille de cellule (m). nx = ceil((max.x-min.x)/cellSize), etc.
 				math::NkVec3f boundsMin = {-0.5f, 0.f, -0.5f};
-				math::NkVec3f boundsMax = {0.5f, 2.f, 0.5f};
-				float32 cellSize = 0.05f;
+				math::NkVec3f boundsMax = {0.5f, 2.f, 0.5f}; ///< Coin maximal du volume simulé.
+				float32 cellSize = 0.05f; ///< Côté d'une cellule.
 
 				// FLOTTABILITÉ : Fedkiw, Stam & Jensen 2001, eq. (8).
 				// buoyancyBeta <= 0 => BOUSSINESQ : beta = gravity / ambientTemperature,
@@ -146,12 +147,13 @@ namespace nkentseu {
 				// gaz parfait à pression constante. Le témoin (c) compare à CETTE loi.
 				float32 ambientTemperature = 300.f; ///< K
 				float32 gravity = 9.81f;			///< m/s^2
+				/// @brief Flottabilité due à la température, nulle ou moins pour l'approximation de Boussinesq.
 				float32 buoyancyBeta = -1.f;		// <= 0 : Boussinesq (g / T_amb), en m/(s^2 K)
 				float32 buoyancyAlpha = 0.f;		///< poids de la densité (fumée qui pèse), m/s^2 par unité de densité
 
 				/// @brief DISSIPATION (1/s) : d <- d * exp(-diss * dt). 0 = aucune (témoin de masse).
 				float32 densityDissipation = 0.f;
-				float32 temperatureDissipation = 0.f;
+				float32 temperatureDissipation = 0.f; ///< Perte de température par seconde.
 
 				/// @brief PROJECTION : Gauss-Seidel SUR-RELAXÉ (SOR). On sort dès que le résidu max
 				/// passe sous `pressureTolerance * résidu de départ` ; le nombre d'itérations
@@ -339,13 +341,14 @@ namespace nkentseu {
 				/// @brief Refroidissement de la flamme vers l'ambiante (1/s) : Fedkiw 2001 § 5 utilise
 				/// un refroidissement en (T/T_max)^4 ; ici, exponentiel simple, DIT tel quel.
 				float32 coolingRate = 0.f;
-				float32 fuelDissipation = 0.f;
+				float32 fuelDissipation = 0.f; ///< Perte de combustible par seconde.
 		};
 
 		// =====================================================================
 		// Ce que le dernier pas a MESURÉ : les témoins lisent ici, pas une impression.
 		// La population comptée est écrite dans chaque champ.
 		// =====================================================================
+		/// @brief Les mesures d'un pas de simulation.
 		struct NkFluidGridStats {
 				uint32 cellsTotal = 0;	  ///< (nx+2)(ny+2)(nz+2), bords compris
 				uint32 cellsInterior = 0; ///< nx*ny*nz : LA population de tous les témoins
@@ -366,13 +369,15 @@ namespace nkentseu {
 				///    C'est la population sur laquelle la projection agit vraiment, et c'est
 				///    celle que le temoin (b) juge. Les deux chiffres sont publies.
 				float32 divBeforeMean = 0.f, divBeforeMax = 0.f;
+				/// @brief Divergence restante moyenne et maximale après projection.
 				float32 divAfterMean = 0.f, divAfterMax = 0.f;
 				float32 velocityMean = 0.f; ///< |u| moyen sur l'intérieur (m/s)
 				float32 divRatio = 0.f;		///< divAfterMean / velocityMean (sans unité)
 				uint32 cellsStrict = 0;		///< (nx-2)(ny-2)(nz-2)
+				/// @brief Les mêmes, sur les seules cellules intérieures strictes.
 				float32 divAfterMeanStrict = 0.f, divAfterMaxStrict = 0.f;
-				float32 velocityMeanStrict = 0.f;
-				float32 divRatioStrict = 0.f;
+				float32 velocityMeanStrict = 0.f; ///< Vitesse moyenne sur les cellules intérieures strictes.
+				float32 divRatioStrict = 0.f; ///< Rapport de divergence sur les cellules intérieures strictes.
 
 				uint32 pressureIters = 0;		 ///< balayages SOR RÉELLEMENT faits
 				float32 pressureResidual = 0.f;	 ///< résidu max final du Poisson (m/s)
@@ -387,18 +392,18 @@ namespace nkentseu {
 				///   enstrophy      = somme |omega|^2 * h^3   (unite : m^3/s^2)
 				///   vorticityMean  = |omega| moyen           (1/s)
 				float32 enstrophy = 0.f;
-				float32 vorticityMean = 0.f, vorticityMax = 0.f;
+				float32 vorticityMean = 0.f, vorticityMax = 0.f; ///< Vorticité moyenne et maximale.
 				/// @brief Acceleration moyenne REELLEMENT ajoutee par le confinement au dernier pas
 				/// (m/s^2), et par le vent. Un parametre non honore est pire qu'un parametre
 				/// absent : ces deux chiffres disent que la force est PARTIE.
 				float32 confinementAccelMean = 0.f;
-				float32 windAccelMean = 0.f;
+				float32 windAccelMean = 0.f; ///< Accélération moyenne due au vent.
 
-				float32 maxSpeed = 0.f;
-				float32 maxTemperature = 0.f;
+				float32 maxSpeed = 0.f; ///< Vitesse maximale.
+				float32 maxTemperature = 0.f; ///< Température maximale.
 				uint32 speedClamped = 0; ///< cellules bornées par maxSpeed (0 attendu)
 				uint32 nanCount = 0;	 ///< NaN/Inf trouvés (0 attendu)
-				float32 ms = 0.f;
+				float32 ms = 0.f; ///< Durée du pas, en millisecondes.
 
 				// ── (s0) LA VENTILATION DU PAS, par phase, en millisecondes ──────
 				// Ajoutee le 2026-09-13 pour repondre a UNE question : quelle part du
@@ -443,21 +448,30 @@ namespace nkentseu {
 				/// theorie : max des deux faces par axe au lieu de la somme des flux
 				/// sortants, donc SURESTIME. Rupture mesuree entre 1,2433 et 1,2436.
 				float32 advectCFL = 0.f;
-				uint32 advectSubsteps = 0;
+				uint32 advectSubsteps = 0; ///< Nombre de sous-pas d'advection.
 				bool advectSubstepCapHit = false; ///< la borne de securite a mordu
 		};
 
 		// =====================================================================
 		// La grille
 		// =====================================================================
+		/// @brief Un fluide sur grille régulière : vitesse, densité, température et combustible.
 		class NkFluidGrid final {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkFluidGrid() = default;
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				~NkFluidGrid() = default;
 
+				/// @brief Alloue la grille.
+				/// @param p Paramètres.
+				/// @return Faux en cas d'échec.
 				bool Init(const NkFluidGridParams &p);
+				/// @brief Remet les champs à zéro en gardant l'allocation.
 				void Reset(); // remet les champs à zéro, garde l'allocation
 
+				/// @brief Fait avancer le fluide d'un pas.
+				/// @param dt Durée, en secondes.
 				void Step(float32 dt);
 
 				// ── Sources (coordonnées MONDE) ─────────────────────────────────
@@ -468,30 +482,44 @@ namespace nkentseu {
 				void SetUniformVelocity(const math::NkVec3f &v);
 
 				// ── Lecture (témoins et rendu) ──────────────────────────────────
+				/// @brief Nombre de cellules en X.
+				/// @return Le nombre.
 				uint32 Nx() const {
 					return mNx;
 				}
 
+				/// @brief Nombre de cellules en Y.
+				/// @return Le nombre.
 				uint32 Ny() const {
 					return mNy;
 				}
 
+				/// @brief Nombre de cellules en Z.
+				/// @return Le nombre.
 				uint32 Nz() const {
 					return mNz;
 				}
 
+				/// @brief Le côté d'une cellule.
+				/// @return La longueur.
 				float32 CellSize() const {
 					return mParams.cellSize;
 				}
 
+				/// @brief Les paramètres.
+				/// @return Les paramètres.
 				const NkFluidGridParams &Params() const {
 					return mParams;
 				}
 
+				/// @brief Les paramètres, modifiables.
+				/// @return Les paramètres.
 				NkFluidGridParams &Params() {
 					return mParams;
 				}
 
+				/// @brief Les mesures du dernier pas.
+				/// @return Les mesures.
 				const NkFluidGridStats &Stats() const {
 					return mStats;
 				}
@@ -501,34 +529,50 @@ namespace nkentseu {
 					return i + (mNx + 2) * (j + (mNy + 2) * k);
 				}
 
+				/// @brief Le champ de densité.
+				/// @return Son premier élément.
 				const float32 *Density() const {
 					return mDensity.Data();
 				}
 
+				/// @brief Le champ de densité, modifiable.
+				/// @return Son premier élément.
 				float32 *Density() {
 					return mDensity.Data();
 				}
 
+				/// @brief Le champ de température.
+				/// @return Son premier élément.
 				const float32 *Temperature() const {
 					return mTemperature.Data();
 				}
 
+				/// @brief Le champ de température, modifiable.
+				/// @return Son premier élément.
 				float32 *Temperature() {
 					return mTemperature.Data();
 				}
 
+				/// @brief Le champ de combustible.
+				/// @return Son premier élément.
 				const float32 *Fuel() const {
 					return mFuel.Data();
 				}
 
+				/// @brief La vitesse en X.
+				/// @return Le champ.
 				const float32 *VelocityX() const {
 					return mU.Data();
 				}
 
+				/// @brief La vitesse en Y.
+				/// @return Le champ.
 				const float32 *VelocityY() const {
 					return mV.Data();
 				}
 
+				/// @brief La vitesse en Z.
+				/// @return Le champ.
 				const float32 *VelocityZ() const {
 					return mW.Data();
 				}
@@ -555,11 +599,17 @@ namespace nkentseu {
 
 				/// @brief Échantillonnage trilinéaire d'un champ en coordonnées MONDE (rendu).
 				float32 SampleDensityWorld(const math::NkVec3f &p) const;
+				/// @brief La température interpolée en un point du monde.
+				/// @param p Point.
+				/// @return La température.
 				float32 SampleTemperatureWorld(const math::NkVec3f &p) const;
 
 				/// @brief Barycentres pondérés (témoins de transport et de flottabilité), en MONDE.
 				/// Rendent false et ne touchent pas `out` si le poids total est nul.
 				bool DensityCentroid(math::NkVec3f &out) const;
+				/// @brief Le centre de la chaleur, pondéré par l'excès de température.
+				/// @param out Reçoit le point.
+				/// @return Faux s'il n'y a pas de chaleur.
 				bool TemperatureCentroid(math::NkVec3f &out) const; // pondéré par (T - T_amb) positif
 
 				/// @brief Vitesse verticale moyenne pondérée par (T - T_amb) positif (témoin (c)).
@@ -571,7 +621,11 @@ namespace nkentseu {
 				/// C'est le compteur qui dit si un temoin de conservation est encore VALIDE :
 				/// l'advection semi-lagrangienne DETRUIT la masse qui touche une paroi (voir .cpp).
 				float32 WallLayerMass() const;
+				/// @brief La chaleur totale du volume.
+				/// @return La somme.
 				float32 TotalHeat() const;
+				/// @brief Le combustible total.
+				/// @return La somme.
 				float32 TotalFuel() const;
 
 				/// @brief Le beta de flottabilité RÉELLEMENT appliqué (Boussinesq si params <= 0).
@@ -583,6 +637,8 @@ namespace nkentseu {
 					return mStats.enstrophy;
 				}
 
+				/// @brief La vorticité moyenne.
+				/// @return La moyenne.
 				float32 VorticityMean() const {
 					return mStats.vorticityMean;
 				}
@@ -597,14 +653,20 @@ namespace nkentseu {
 					return mOmegaX.Data();
 				}
 
+				/// @brief La composante Y de la vorticité.
+				/// @return Le champ.
 				const float32 *OmegaY() const {
 					return mOmegaY.Data();
 				}
 
+				/// @brief La composante Z de la vorticité.
+				/// @return Le champ.
 				const float32 *OmegaZ() const {
 					return mOmegaZ.Data();
 				}
 
+				/// @brief La norme de la vorticité.
+				/// @return Le champ.
 				const float32 *OmegaMag() const {
 					return mOmegaMag.Data();
 				}

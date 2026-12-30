@@ -46,6 +46,10 @@ namespace nkentseu {
 
 		namespace detail {
 
+			/// @brief Compare un mot à une chaîne.
+			/// @param a Le mot lu.
+			/// @param b La chaîne attendue.
+			/// @return Vrai si les deux sont égaux.
 			inline bool NkGIWordEqual(NkStringView a, const char *b) noexcept {
 				const uint32 n = (uint32)a.Size();
 				uint32 i = 0;
@@ -61,16 +65,20 @@ namespace nkentseu {
 				return i == n && b[i] == '\0';
 			}
 
+			/// @brief Rend le corps d'un bloc en écriture.
+			/// @param block Le bloc.
+			/// @return Le noeud du corps, ou nul.
 			inline NkArchiveNode *NkGIBodyMut(NkArchive &block) noexcept {
 				NkArchiveNode *b = block.FindNode(NkStringView(NkGuiArchive::KeyBody()));
 				return (b && b->IsArray()) ? b : nullptr;
 			}
 
-			/// Le dossier d'un chemin, séparateur compris. Vide s'il n'y en a pas.
+			/// @brief Le dossier d'un chemin, séparateur compris. Vide s'il n'y en a pas.
 			/// ⚠️ LES DEUX SÉPARATEURS SONT ACCEPTÉS. Un document écrit sous Windows
 			///    et lu sous Linux -- ou l'inverse -- porte l'un ou l'autre, et ce
 			///    dépôt a déjà payé un aller-retour masqué par une normalisation
 			///    silencieuse. Ici on ne normalise pas : on coupe au dernier des deux.
+			/// @param path Chemin du fichier.
 			inline NkString NkGIFolderOf(const char *path) noexcept {
 				NkString s(path ? path : "");
 				int32 cut = -1;
@@ -87,8 +95,10 @@ namespace nkentseu {
 				return out;
 			}
 
-			/// Joint un dossier et un chemin relatif. Un chemin déjà absolu
+			/// @brief Joint un dossier et un chemin relatif. Un chemin déjà absolu
 			/// (commençant par `/`, `\` ou `X:`) est rendu tel quel.
+			/// @param folder Dossier de départ.
+			/// @param relative Chemin relatif ou absolu.
 			inline NkString NkGIJoin(const NkString &folder, const NkString &relative) noexcept {
 				const char *r = relative.CStr();
 				const bool absolute = (r[0] == '/' || r[0] == '\\') || (relative.Size() > 1u && r[1] == ':');

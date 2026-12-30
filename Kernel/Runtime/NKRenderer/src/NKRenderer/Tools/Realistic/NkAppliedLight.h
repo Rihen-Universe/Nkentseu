@@ -78,8 +78,8 @@ namespace nkentseu {
 		/// l'application donnera a la carte graphique APRES le placement : les grandes faces y sont coupees, uv2 y est
 		/// ecrit. Les sommets ne doivent pas etre partages entre triangles (NkRrSplitVertices).
 		struct NkRrSurface {
-				NkVector<NkVertex3D> *vertices = nullptr;
-				NkVector<uint32> *indices = nullptr;
+				NkVector<NkVertex3D> *vertices = nullptr; ///< Les sommets.
+				NkVector<uint32> *indices = nullptr; ///< Les indices.
 				float32 mn[3] = {0.f, 0.f, 0.f}, mx[3] = {0.f, 0.f, 0.f}; ///< sa boite (la distance aux yeux)
 				bool excluded =
 					false; ///< verre, emissif, feuillage, terrain : garde les sondes. Le placement peut le poser.
@@ -88,11 +88,12 @@ namespace nkentseu {
 		/// @brief Un sommet par coin de triangle, dans l'ordre des indices (la carte de lumiere l'exige).
 		void NkRrSplitVertices(NkVector<NkVertex3D> &vertices, NkVector<uint32> &indices);
 
+		/// @brief Le compte rendu de la pose de la lumière sur les surfaces.
 		struct NkRrPlacementSummary {
-				bool place = false;
+				bool place = false; ///< Vrai si la lumière a été posée.
 				usize ajoutes = 0; ///< triangles ajoutes par la coupe des grandes faces
-				int32 exclus = 0;
-				float64 ms = 0.0;
+				int32 exclus = 0; ///< Nombre de surfaces écartées.
+				float64 ms = 0.0; ///< Durée, en millisecondes.
 		};
 
 		/// @brief Range les surfaces dans l'atlas (uv2). `r.yeux` : les vues, si `r.parMetre` fait suivre le texel a la
@@ -105,16 +106,18 @@ namespace nkentseu {
 		/// Faux (et `sortie` vide) si le nom manque, si la cle est nulle ou si le chemin ne tient pas.
 		bool NkRrKeyPath(const char *name, uint64 key, const char *suffixe, char *output, usize size);
 
+		/// @brief D'où vient la lumière d'une scène.
 		enum class NkRrOrigin : uint8 {
 			NK_RrOrigin_Nothing = 0,	///< rien a faire (pas d'atlas)
 			NK_RrOrigin_Reread = 1,		///< relue du fichier qui porte la cle
 			NK_RrOrigin_Reread_Old = 2, ///< relue du nom donne, sans cle dans le nom (l'usage d'avant le 09/12)
-			NK_RrOrigin_Baked = 3,
-			NK_RrOrigin_Refused = 4
+			NK_RrOrigin_Baked = 3, ///< Lumière cuite à cette occasion.
+			NK_RrOrigin_Refused = 4 ///< Cuisson refusée.
 		};
 
+		/// @brief Le compte rendu d'une cuisson.
 		struct NkRrBakeSummary {
-				NkRrOrigin origin = NkRrOrigin::NK_RrOrigin_Nothing;
+				NkRrOrigin origin = NkRrOrigin::NK_RrOrigin_Nothing; ///< D'où vient la lumière.
 				bool kept = false;  ///< ecrite dans `fichier`
 				char file[576] = {0}; ///< le fichier relu, ou celui ou elle est gardee (vide : aucun)
 				NkClStats map;		  ///< NkRrBakeLightMap
@@ -137,7 +140,7 @@ namespace nkentseu {
 				NkSdVolume volume;	///< sondes, puis carte, puis reflets ; `volume.grille` est la grille
 				float32 mode = 0.f; ///< NkRrModeDesSondes ; 0 : celui par defaut a l'application
 				NkRrGpuProbes gpu;	///< la texture 3D (NkRrApplyPrecompute)
-				bool appliquee = false;
+				bool appliquee = false; ///< Vrai si la lumière précalculée est appliquée.
 		};
 
 		/// Monte la texture et la lie au rendu 3D. A rappeler quand le volume change (jamais a chaque image).
@@ -150,23 +153,36 @@ namespace nkentseu {
 		/// (au millimetre : deux applications ne passent pas par les memes multiplications).
 		struct NkRrFingerprint {
 				uint64 disposition = 0; ///< 0 : pas de carte (les sondes seules)
-				float32 middle[3] = {0.f, 0.f, 0.f};
+				float32 middle[3] = {0.f, 0.f, 0.f}; ///< Centre de la scène.
 		};
 
+		/// @brief L'empreinte d'un atlas, pour reconnaître sa scène.
+		/// @param a L'atlas.
+		/// @return L'empreinte.
 		NkRrFingerprint NkRrAtlasFingerprint(const NkClAtlas &a);
 
+		/// @brief Le résultat d'une relecture de lumière.
 		enum class NkRrRead : uint8 {
-			NK_RrRead_Done = 0,
+			NK_RrRead_Done = 0, ///< Lecture réussie.
 			NK_RrRead_Missing = 1,	   ///< pas de fichier
 			NK_RrRead_Foreign = 2,	   ///< pas un .nklp, ou une autre version
 			NK_RrRead_Truncated = 3,   ///< la taille ne tombe pas juste
 			NK_RrRead_Other_Scene = 4, ///< l'empreinte ou la grille n'est pas celle des surfaces placees
-			NK_RrRead_No_Reflections =
+			NK_RrRead_No_Reflections = ///< Lumière sans reflets.
 				5 ///< (24/12/2026) le bloc demande des sondes de reflet, le fichier n'en porte aucune
 		};
+		/// @brief Le nom lisible d'un résultat de lecture.
+		/// @param l Le résultat.
+		/// @return Le nom, texte statique.
 		const char *NkRrReadName(NkRrRead l);
 		/// @brief Le .nklp d'un .nkcl (ou de la scene) : la meme base, une autre extension.
 		void NkRrFullLightPath(const char *mapPath, char *dst, usize cap);
+		/// @brief Écrit la lumière précalculée sur disque.
+		/// @param path Chemin.
+		/// @param a L'atlas.
+		/// @param v Le volume.
+		/// @param mode Mode.
+		/// @return Faux en cas d'échec.
 		bool NkRrWriteLight(const char *path, const NkClAtlas &a, const NkSdVolume &v, float32 mode);
 		/// @brief Relit la lumiere entiere pour les surfaces de `a` (vide : les sondes seules) et la grille `g`.
 		NkRrRead NkRrReadBackLight(const char *path, const NkClAtlas &a, const NkSdGrid &g, NkRrPrecomputeApplied &p);
@@ -184,10 +200,10 @@ namespace nkentseu {
 		/// carte placees sur `s` (AVANT la creation des maillages : uv2), le .nklp relu. Rien n'est cuit. Rendu : ce
 		/// qui s'est passe.
 		struct NkRrLoadSummary {
-				bool block = false, active = false, place = false;
-				NkRrRead reading = NkRrRead::NK_RrRead_Missing;
-				char file[576] = {0};
-				NkRrPlacementSummary placement;
+				bool block = false, active = false, place = false; ///< Si le bloc, l'application et la pose ont réussi.
+				NkRrRead reading = NkRrRead::NK_RrRead_Missing; ///< Résultat de la lecture.
+				char file[576] = {0}; ///< Chemin du fichier.
+				NkRrPlacementSummary placement; ///< Compte rendu de la pose.
 		};
 
 		/// @brief `scenePath` : le .nkscene. `bmn`, `bmx` : la boite du batiment. Vrai : `p` est pret pour

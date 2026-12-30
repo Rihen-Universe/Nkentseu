@@ -62,11 +62,13 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkTextureBackend {
+				/// @brief Crée une texture à partir de pixels RGBA et rend son identifiant.
 				uint32 (*Create)(uint32 w, uint32 h, const uint8 *rgba) = nullptr;
+				/// @brief Remplace une zone de la texture.
 				void (*Update)(uint32 id, uint32 x, uint32 y, uint32 w, uint32 h, const uint8 *rgba) = nullptr;
-				void (*Destroy)(uint32 id) = nullptr;
-				void (*SetFilter)(uint32 id, NkTextureFilter f) = nullptr;
-				void (*SetWrap)(uint32 id, NkTextureWrap w) = nullptr;
+				void (*Destroy)(uint32 id) = nullptr; ///< Détruit une texture.
+				void (*SetFilter)(uint32 id, NkTextureFilter f) = nullptr; ///< Choisit le filtrage.
+				void (*SetWrap)(uint32 id, NkTextureWrap w) = nullptr; ///< Choisit le mode de répétition.
 				/**
 				 * @brief OPTIONNEL : cree une texture AVEC ses niveaux reduits. `niveaux[0]` = niveau 0 (w x h),
 				 * `niveaux[n]` = niveau n (taille max(1, d >> n)), RGBA8 droit jointif, calcules par NkBuildMipChain

@@ -92,7 +92,9 @@ namespace nkentseu {
 				 */
 				~NkRenderWindow() noexcept override;
 
+				/// @brief Copie interdite.
 				NkRenderWindow(const NkRenderWindow &) = delete;
+				/// @brief Affectation interdite.
 				NkRenderWindow &operator=(const NkRenderWindow &) = delete;
 
 				// ── Validite ───────────────────────────────────────────────────
@@ -105,22 +107,35 @@ namespace nkentseu {
 
 				// ── NkRenderTarget : implementations virtuelles ────────────────
 
+				/// @brief Efface la cible avec une couleur.
 				void Clear(const NkColor2D &color = NkColor2D::Black) override;
+				/// @brief Présente l'image à l'écran.
 				void Display() override;
 
+				/// @brief Choisit la vue courante.
 				void SetView(const NkView2D &view) override;
+				/// @brief Rend la vue courante.
 				NkView2D GetView() const override;
+				/// @brief Rend la vue par défaut de la cible.
 				NkView2D GetDefaultView() const override;
+				/// @brief Remet la vue par défaut.
 				void ResetView() override;
+				/// @brief Dit si une vue autre que celle par défaut est posée.
 				bool IsViewCustom() const override;
 
+				/// @brief Choisit la zone de la cible où l'on dessine.
 				void SetViewport(NkRect2i viewport) override;
+				/// @brief Rend la zone de la cible où l'on dessine.
 				NkRect2i GetViewport() const override;
 
+				/// @brief Choisit la façon d'adapter le dessin quand la cible change de taille.
 				void SetResizePolicy(NkResizePolicy policy, NkVec2f designSize = NkVec2f{0.f, 0.f}) override;
+				/// @brief Rend la façon d'adapter le dessin au changement de taille.
 				NkResizePolicy GetResizePolicy() const override;
+				/// @brief Rend la taille de conception.
 				NkVec2f GetDesignSize() const override;
 
+				/// @brief Rend la taille.
 				math::NkVec2u GetSize() const override;
 
 				// ── Re-expose les surcharges Draw du parent NkRenderTarget ─────
@@ -128,24 +143,31 @@ namespace nkentseu {
 				// cache les autres signatures heritees ; `using` les ramene).
 				using NkRenderTarget::Draw;
 
+				/// @brief Dessine l'objet sur la cible.
 				void Draw(const NkVertex *vertices, uint32 count, NkPrimitiveType primitive,
 						  const NkRenderStates &states = NkRenderStates::Default()) override;
 
+				/// @brief Convertit un pixel de la fenêtre en point du monde.
 				NkVec2f MapPixelToCoords(NkVec2i pixel) const override;
+				/// @brief Convertit un point du monde en pixel de la fenêtre.
 				NkVec2i MapCoordsToPixel(NkVec2f point) const override;
 
+				/// @brief Rend le moteur de rendu 2D.
 				NkIRenderer2D *GetRenderer() noexcept override {
 					return mRenderer.Get();
 				}
 
+				/// @brief Rend le moteur de rendu 2D en lecture.
 				const NkIRenderer2D *GetRenderer() const noexcept override {
 					return mRenderer.Get();
 				}
 
+				/// @brief Rend le moteur de rendu 2D concret.
 				NkRenderer2D &GetRenderer2D() noexcept override {
 					return mFacade;
 				}
 
+				/// @brief Rend le moteur de rendu 2D concret en lecture.
 				const NkRenderer2D &GetRenderer2D() const noexcept override {
 					return mFacade;
 				}

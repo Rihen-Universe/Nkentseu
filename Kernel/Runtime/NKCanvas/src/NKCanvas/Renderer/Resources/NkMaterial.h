@@ -92,12 +92,15 @@ namespace nkentseu {
 		 */
 		class NkMaterial {
 			public:
+				/// @brief Construit un matériau vide.
 				NkMaterial() noexcept = default;
+				/// @brief Détruit le matériau (le nuanceur et les textures ne lui appartiennent pas).
 				~NkMaterial() noexcept = default;
 
 				/// @brief Copiable (que des handles non-owning et POD). Si necessaire,
 				/// expliciter copy/move plus tard.
 				NkMaterial(const NkMaterial &) = default;
+				/// @brief Déplacement par défaut.
 				NkMaterial(NkMaterial &&) noexcept = default;
 				/**
 				 * @fn operator=

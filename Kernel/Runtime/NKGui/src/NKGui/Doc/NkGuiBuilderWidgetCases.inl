@@ -56,8 +56,8 @@
 							if (e) {
 								// 🔴 ELLE NE LISAIT PAS SON `value` (corrige le 27/09).
 								//    Tous les autres roles editables posent leur valeur
-								//    initiale depuis le document — `Slider`, `TextField`,
-								//    `Switch`, `RadioGroup`, `Expander`, `Splitter`… —
+								//    initiale depuis le document : `Slider`, `TextField`,
+								//    `Switch`, `RadioGroup`, `Expander`, `Splitter`…
 								//    et celui-ci partait TOUJOURS decoche. Un document
 								//    qui ecrit `value = true` obtenait une case vide, et
 								//    rien ne le disait. Trouve par le temoin de `.checked`
@@ -295,7 +295,7 @@
 							break;
 						}
 						case NkGuiRole::NK_GuiRole_Switch: {
-							// « AUCUNE fonction dans NKGui. Du neuf. » — c'est exact,
+							// « AUCUNE fonction dans NKGui. Du neuf. » : c'est exact,
 							// et c'est peu : un interrupteur est une piste arrondie,
 							// un bouton qui glisse, et le comportement d'un bouton.
 							//
@@ -453,7 +453,7 @@
 									//    la taille » : `size` la DIT, il n'etait
 									//    simplement lu par personne en flux. Sans cette
 									//    branche, `BeginStack` restait refuse sur le cas
-									//    le plus naturel — un empilement de taille fixe.
+									//    le plus naturel : un empilement de taille fixe.
 									aRectS = true;
 									++report.containersFlowSize;
 								}
@@ -469,7 +469,7 @@
 									//    PAS `{rS.x, rS.y}`. Mesure du 27/09, temoin
 									//    (b14) : le `Stack` placait son enfant a (0, 0)
 									//    de son rectangle quand `VBox`, `HBox` et `Group`
-									//    le placaient a (10, 10) — la marge du theme, que
+									//    le placaient a (10, 10) : la marge du theme, que
 									//    `BeginLayout` venait de poser et que la ligne
 									//    d'origine jetait en reecrivant le curseur avec le
 									//    coin BRUT. L'intention etait juste, le coin non :
@@ -517,7 +517,7 @@
 							//    tient sa propre mise en page de colonnes et ne prend pas
 							//    de rectangle ; lui en imposer un aurait demande de
 							//    reecrire la brique. On COMPTE la demande au lieu de
-							//    l'ignorer en silence — c'est precisement le defaut que
+							//    l'ignorer en silence : c'est precisement le defaut que
 							//    `Window`/`Panel` portaient jusqu'a ce matin.
 							{
 								float32 sT0 = 0.f, sT1 = 0.f;
@@ -553,7 +553,7 @@
 							//    d'un meme groupe sont EXCLUSIFS. L'exclusivite vit
 							//    dans le magasin, a la cle du groupe : enfoncer l'un
 							//    y ecrit SON identifiant, et chacun se dessine actif
-							//    s'il s'y reconnait. Deux gardes-fous en un — pas
+							//    s'il s'y reconnait. Deux gardes-fous en un : pas
 							//    deux actifs, et l'etat survit au remontage.
 							if (!e) {
 								aDrawn = false;
@@ -599,7 +599,7 @@
 							// P3. « Non interactif, petite pilule. Un `Text` n'a pas
 							// de fond, et `fill` n'est pas peint sur `Text`. »
 							//
-							// ⚠️ `tone` EST UN NOM DE JETON SANS SON `@` — c'est la
+							// ⚠️ `tone` EST UN NOM DE JETON SANS SON `@` : c'est la
 							//    graphie que la specification pose. On le prefixe
 							//    ici : le document ecrit `tone: origine.main`, et le
 							//    theme resout `@origine.main`. Une pilule dont le
@@ -627,7 +627,7 @@
 						case NkGuiRole::NK_GuiRole_Tile: {
 							// P4. Vignette + libelle + legende, cliquable.
 							//
-							// ⚠️ LA VIGNETTE EST COMPTEE, PAS INVENTEE — meme raison
+							// ⚠️ LA VIGNETTE EST COMPTEE, PAS INVENTEE : meme raison
 							//    que `ImageButton` : `image` nomme une ressource que
 							//    le document ne porte pas.
 							// La vignette est PEINTE depuis le 27/09, par la meme porte
@@ -721,7 +721,7 @@
 							// famille. » Deux zones cliquables dans un rectangle.
 							//
 							// ⚠️ LA LISTE NE S'OUVRE PAS ICI. Ouvrir un popup demande
-							//    un `OpenPopupAt` que ce monteur n'a pas a offrir —
+							//    un `OpenPopupAt` que ce monteur n'a pas a offrir
 							//    meme raison que `ContextMenu`. La fleche se dessine,
 							//    se survole, et son clic est COMPTE non servi : le
 							//    jour ou un crochet d'ouverture existera, elle le
@@ -772,7 +772,7 @@
 							//
 							// ⚠️ LE `fps` VIENT DU DOCUMENT ET N'EST PAS DEVINE. Sans
 							//    lui, 0,5 s ne peut pas s'ecrire en images : 12 a 24
-							//    i/s, 15 a 30. Le defaut est 24 — le cinema — et il
+							//    i/s, 15 a 30. Le defaut est 24 : le cinema, et il
 							//    est ECRIT ici plutot que suppose ailleurs.
 							{
 								const float32 fps = NkGCount(w, "fps", 24.f);
@@ -881,7 +881,7 @@
 									(void)TextAt(ctx, {rJ.x + hJ + 4.f, rJ.y}, nameJ.CStr(),
 												 resolved ? ctx.theme.text : ctx.theme.textDisabled);
 								// ⚠️ UN JETON QUI NE SE RESOUT PAS SE COMPTE. Le champ
-								//    reste lisible — son nom s'affiche en grise — mais
+								//    reste lisible : son nom s'affiche en grise, mais
 								//    le document ne doit pas croire qu'il a ete honore.
 								if (!resolved)
 									++report.unhonoredAttributes;

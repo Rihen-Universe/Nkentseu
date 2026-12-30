@@ -695,16 +695,16 @@ namespace nkentseu {
 		void NkBatchRenderer2D::Draw(const NkText &text) {
 			if (!text.GetString() || !*text.GetString())
 				return;
-			// Geometry is built lazily inside NkText::GetVertices()
-			// We just submit it here with the atlas texture.
+			// La géométrie est construite au besoin dans NkText::GetVertices() ;
+			// on la soumet ici avec la texture de l'atlas.
 			const auto &verts = text.GetVertices();
 			if (verts.Empty())
 				return;
 
-			// Resolve atlas texture for this character size
-			// (NkText caches font reference; we pull the atlas from it)
-			// This is a simplified path : a full implementation would call font.GetAtlasTexture()
-			// In practice NkText::Draw() could directly emit into the batch via DrawVertices().
+			// Résolution de la texture d'atlas pour cette taille de caractères
+			// (NkText garde la police ; l'atlas en est tiré).
+			// Chemin simplifié : une version complète appellerait font.GetAtlasTexture() ;
+			// en pratique NkText::Draw() pourrait écrire dans le lot par DrawVertices().
 			text.Draw(*this);
 		}
 

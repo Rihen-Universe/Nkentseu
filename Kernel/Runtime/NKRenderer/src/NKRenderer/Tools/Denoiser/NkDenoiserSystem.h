@@ -44,6 +44,7 @@ namespace nkentseu {
 		// =========================================================================
 		// Backend de débruitage
 		// =========================================================================
+		/// @brief Le moteur de débruitage.
 		enum class NkDenoiserBackend : uint8 {
 			NK_DenoiserBackend_OIDN = 0,	///< Intel OIDN
 			NK_DenoiserBackend_NRD = 1,		///< NVIDIA NRD (ReLAX / ReBLUR)
@@ -55,6 +56,7 @@ namespace nkentseu {
 		// =========================================================================
 		// Mode NRD (si backend = NK_DenoiserBackend_NRD)
 		// =========================================================================
+		/// @brief Le mode du débruiteur sur carte.
 		enum class NkNRDMode : uint8 {
 			NK_NRDMode_Reblur = 0, ///< Diffuse + Specular : path-tracing stochastique
 			NK_NRDMode_Relax = 1,  ///< Spécialisé pour lumières directes/indirectes
@@ -64,13 +66,14 @@ namespace nkentseu {
 		// =========================================================================
 		// Configuration
 		// =========================================================================
+		/// @brief La configuration du débruitage.
 		struct NkDenoiserConfig {
-				NkDenoiserBackend backend = NkDenoiserBackend::NK_DenoiserBackend_Auto;
-				NkNRDMode nrdMode = NkNRDMode::NK_NRDMode_Reblur;
+				NkDenoiserBackend backend = NkDenoiserBackend::NK_DenoiserBackend_Auto; ///< Moteur demandé.
+				NkNRDMode nrdMode = NkNRDMode::NK_NRDMode_Reblur; ///< Mode du débruiteur sur carte.
 				bool temporal = true;		  ///< accumulation temporelle
 				uint32 historyFrames = 8;	  ///< frames à accumuler (TAA/NRD)
 				float32 spatialRadius = 1.5f; ///< rayon filtre bilatéral
-				uint32 spatialPasses = 3;
+				uint32 spatialPasses = 3; ///< Nombre de passes spatiales.
 				float32 blendFactor = 0.1f; ///< 0=full history, 1=no history
 				bool hdr = true;			///< entrée en HDR
 				bool useAlbedo = true;		///< guide albedo (qualité++)
@@ -81,6 +84,7 @@ namespace nkentseu {
 		// =========================================================================
 		// Descripteur d'un appel Denoise()
 		// =========================================================================
+		/// @brief Les textures d'une demande de débruitage.
 		struct NkDenoiseRequest {
 				NkTexHandle colorIn;  ///< image bruitée (HDR RGBA16F)
 				NkTexHandle albedoIn; ///< G-buffer albedo (optionnel)
@@ -88,7 +92,7 @@ namespace nkentseu {
 				NkTexHandle depthIn;  ///< G-buffer depth  (optionnel, pour reprojection)
 				NkTexHandle motionIn; ///< motion vectors  (optionnel, pour TAA)
 				NkTexHandle colorOut; ///< résultat débruité (doit être alloué)
-				float32 exposure = 1.f;
+				float32 exposure = 1.f; ///< Exposition.
 				bool resetHistory = false; ///< forcer reset (cut camera)
 		};
 
@@ -99,14 +103,15 @@ namespace nkentseu {
 		// voit que ces deux structures. Emprunt inscrit dans Tests/agents_14-10/EMPRUNTS_A_REMPLACER.md : le notre
 		// (un petit reseau entraine sur nos rendus, execute par NKInfer) prendra la place du pont.
 		// =========================================================================
+		/// @brief Une image à débruiter en mémoire.
 		struct NkDenoiseImage {
 				const float32 *color =
 					nullptr; ///< L x H x 3 flottants LINEAIRES (radiance HDR si `hdr`), de haut en bas
 				const float32 *albedo = nullptr; ///< optionnel : L x H x 3 dans [0, 1] (premier impact non speculaire)
 				const float32 *normal = nullptr; ///< optionnel, EXIGE l'albedo (regle d'OIDN) : L x H x 3 dans [-1, 1]
 				float32 *output = nullptr;		 ///< L x H x 3 ; peut etre `couleur`
-				int32 width = 0, height = 0;
-				bool hdr = true;
+				int32 width = 0, height = 0; ///< Largeur et hauteur.
+				bool hdr = true; ///< Vrai pour une image à large plage lumineuse.
 				/// @brief les auxiliaires sont DEBRUITES d'abord (un filtre a part pour l'albedo, un pour la normale),
 				///        puis
 				/// annonces propres au filtre de la couleur (cleanAux) : la voie conseillee par Intel pour le rendu
@@ -117,6 +122,7 @@ namespace nkentseu {
 				int32 quality = 0;		 ///< 0 : celle d'OIDN (haute) ; 4 rapide, 5 equilibree, 6 haute
 		};
 
+		/// @brief Le compte rendu d'un débruitage.
 		struct NkDenoiseSummary {
 				bool done = false;	   ///< faux : `sortie` n'a PAS ete ecrite (raison dans `raison`)
 				int32 version = 0;	   ///< celle de la bibliotheque chargee (20501 = 2.5.1)
@@ -131,9 +137,12 @@ namespace nkentseu {
 		// =========================================================================
 		// NkDenoiserSystem
 		// =========================================================================
+		/// @brief Le système de débruitage.
 		class NkDenoiserSystem {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkDenoiserSystem() = default;
+				/// @brief Libère le système.
 				~NkDenoiserSystem();
 
 				// ── (24/11/2026, oidn) Une image en memoire, par OIDN ────────────────
@@ -151,9 +160,15 @@ namespace nkentseu {
 				static void ReleaseOIDN();
 
 				// ── Cycle de vie ──────────────────────────────────────────────────────
+				/// @brief Initialise le système.
+				/// @param device Périphérique.
+				/// @param preferredBackend Moteur souhaité.
+				/// @param cfg Configuration.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *device,
 						  NkDenoiserBackend preferredBackend = NkDenoiserBackend::NK_DenoiserBackend_Auto,
 						  const NkDenoiserConfig &cfg = {});
+				/// @brief Libère les ressources.
 				void Shutdown();
 
 				// ── Débruitage ────────────────────────────────────────────────────────
@@ -169,25 +184,38 @@ namespace nkentseu {
 				void ResetHistory();
 
 				// ── Config ────────────────────────────────────────────────────────────
+				/// @brief Change la configuration.
+				/// @param cfg Configuration.
 				void SetConfig(const NkDenoiserConfig &cfg);
 
+				/// @brief La configuration.
+				/// @return La valeur.
 				const NkDenoiserConfig &GetConfig() const {
 					return mCfg;
 				}
 
 				// ── Capacités ─────────────────────────────────────────────────────────
+				/// @brief Si le débruitage est disponible.
+				/// @return La valeur.
 				bool IsSupported() const {
 					return mSupported;
 				}
 
+				/// @brief Le moteur actif.
+				/// @return La valeur.
 				NkDenoiserBackend GetActiveBackend() const {
 					return mActiveBackend;
 				}
 
+				/// @brief Le nom du moteur.
+				/// @return La valeur.
 				const NkString &GetBackendName() const {
 					return mBackendName;
 				}
 
+				/// @brief Dit si un moteur est disponible.
+				/// @param b Moteur.
+				/// @return Vrai si oui.
 				bool SupportsBackend(NkDenoiserBackend b) const;
 
 			private:

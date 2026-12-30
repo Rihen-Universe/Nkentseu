@@ -60,24 +60,27 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkBodyMeasures {
-				bool valid = false;
-				// repère du corps : haut, droite (de l'épaule gauche vers la droite), avant (up x right)
+				bool valid = false; ///< Vrai si les mesures sont exploitables.
+				/// @brief repère du corps : haut, droite (de l'épaule gauche vers la droite), avant (up x right)
 				NkVec3f up{0.f, 1.f, 0.f}, right{-1.f, 0.f, 0.f}, forward{0.f, 0.f, 1.f};
-				// positions de joints (monde, repos)
+				/// @brief positions de joints (monde, repos)
 				NkVec3f hips, chest, neck, head, headTop;
+				/// @brief Positions des épaules, bras, coudes et mains (gauche, droite).
 				NkVec3f lShoulder, rShoulder, lUpperArm, rUpperArm, lElbow, rElbow, lHand, rHand;
+				/// @brief Positions des cuisses, genoux et pieds (gauche, droite).
 				NkVec3f lUpLeg, rUpLeg, lKnee, rKnee, lFoot, rFoot;
 				// longueurs (m)
-				float32 height = 0.f;		 // sommet du squelette - bas
-				float32 shoulderWidth = 0.f; // |épaule G - épaule D| (bras si pas d'épaule)
-				float32 hipWidth = 0.f;		 // |cuisse G - cuisse D|
-				float32 torsoLength = 0.f;	 // cou - hanches
-				float32 legLength = 0.f;	 // cuisse - pied
-				float32 armLength = 0.f;	 // bras - main
-				// rayons (m), lus sur les capsules du mannequin
+				float32 height = 0.f;		 ///< sommet du squelette - bas
+				float32 shoulderWidth = 0.f; ///< |épaule G - épaule D| (bras si pas d'épaule)
+				float32 hipWidth = 0.f;		 ///< |cuisse G - cuisse D|
+				float32 torsoLength = 0.f;	 ///< cou - hanches
+				float32 legLength = 0.f;	 ///< cuisse - pied
+				float32 armLength = 0.f;	 ///< bras - main
+				/// @brief rayons (m), lus sur les capsules du mannequin
 				float32 waistRadius = 0.f, chestRadius = 0.f, neckRadius = 0.f, headRadius = 0.f;
+				/// @brief Rayons des cuisses, mollets, bras et avant-bras.
 				float32 thighRadius = 0.f, calfRadius = 0.f, upperArmRadius = 0.f, forearmRadius = 0.f;
-				float32 pelvisRadius = 0.f; // capsules hanches -> cuisses : ce que le bassin occupe sous les hanches
+				float32 pelvisRadius = 0.f; ///< capsules hanches -> cuisses : ce que le bassin occupe sous les hanches
 		};
 
 		// Lit les mesures. Faux si la carte ne suffit pas (Resolve faux) ; les rayons manquants
@@ -102,14 +105,14 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		enum NkGarmentKind : uint8 {
-			NK_GarmentKind_Cape = 0,
-			NK_GarmentKind_Scarf,
-			NK_GarmentKind_Skirt,
-			NK_GarmentKind_Tshirt,
-			NK_GarmentKind_Shirt,
-			NK_GarmentKind_Dress,
-			NK_GarmentKind_Trousers,
-			NK_GarmentKind_Count
+			NK_GarmentKind_Cape = 0, ///< Cape.
+			NK_GarmentKind_Scarf, ///< Écharpe.
+			NK_GarmentKind_Skirt, ///< Jupe.
+			NK_GarmentKind_Tshirt, ///< T-shirt.
+			NK_GarmentKind_Shirt, ///< Chemise.
+			NK_GarmentKind_Dress, ///< Robe.
+			NK_GarmentKind_Trousers, ///< Pantalon.
+			NK_GarmentKind_Count ///< Nombre de sortes de vêtements.
 		};
 
 		/**
@@ -144,9 +147,9 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		enum class NkGarmentCollision : uint8 {
-			NK_GarmentCollision_Auto = 0,  // décidé sur le SERRAGE mesuré au repos (voir NkGarmentAutoCollision)
-			NK_GarmentCollision_Field = 1, // champ de distance fin sur la boîte du vêtement
-			NK_GarmentCollision_Exact = 2, // distance exacte au maillage, par particule
+			NK_GarmentCollision_Auto = 0,  ///< décidé sur le SERRAGE mesuré au repos (voir NkGarmentAutoCollision)
+			NK_GarmentCollision_Field = 1, ///< champ de distance fin sur la boîte du vêtement
+			NK_GarmentCollision_Exact = 2, ///< distance exacte au maillage, par particule
 		};
 		/**
 		 * @brief Nom lisible d'une manière de collision.
@@ -182,12 +185,12 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkGarmentParams {
-				float32 spacing = 0.03f;	// m entre particules
-				float32 areaDensity = 0.2f; // kg/m² (coton léger 0,15-0,25)
-				float32 ease = 0.02f;		// m d'aisance entre le corps et le tissu
-				float32 thickness = 0.006f; // rayon d'une particule (NkClothParams::thickness)
-				float32 friction = 0.3f;
-				float32 damping = 1.f;
+				float32 spacing = 0.03f;	///< m entre particules
+				float32 areaDensity = 0.2f; ///< kg/m² (coton léger 0,15-0,25)
+				float32 ease = 0.02f;		///< m d'aisance entre le corps et le tissu
+				float32 thickness = 0.006f; ///< rayon d'une particule (NkClothParams::thickness)
+				float32 friction = 0.3f; ///< Frottement du tissu.
+				float32 damping = 1.f; ///< Amortissement.
 				// 32 x 2 : mesuré (h4) / (h7) -- à 16 x 2 une jupe de 20 rangées pendue à sa ceinture
 				// s'étire de 4,3 % au repos et 7 % en marche (la charge ne se propage pas assez le
 				// long des colonnes, en-tête de NkCloth) ; à 32 x 2 elle passe sous 1 % / 2 %.
@@ -197,17 +200,17 @@ namespace nkentseu {
 				// quatre fois plus de départs (la charge entrée à chaque sous-pas, g h², est seize fois plus petite).
 				// N'est stable qu'avec stiffConvergence (sans les balayages près des épingles, la robe explose à
 				// 128 x 1 : 72 %, essais m_noring). Avant : uint32 substeps = 32, iterations = 4;
-				uint32 substeps = 128, iterations = 1;
-				bool selfCollision = false;
-				// LA CONVERGENCE DES CONTRAINTES RAIDES (25/12/2026). Les six vêtements rouges (h4
-				// chemise, robe, pantalon ; h7 jupe, t-shirt, pantalon) ne l'étaient pas par le contact : aucune
-				// particule rapide n'y touche une forme (DIAG). Le tissu inextensible, résolu par Gauss-Seidel, garde
-				// un reste d'allongement (le poids de la jupe sur la couture de la taille, 1,6 % au repos, immobile)
-				// et ce reste, devenu vitesse, nourrit une vibration transverse. vrai : la résolution ordonnée des
-				// bords vers les épingles, 4 balayages en plus des raides à 6 anneaux ou moins d'une épingle, la
-				// borne raide des paires de flexion, la projection des vitesses et l'amortissement de la flèche
-				// (NkClothParams, « la convergence des contraintes raides » et bendDamping) ; faux = l'ancien
-				// réglage (à utiliser avec 32 x 4).
+				uint32 substeps = 128, iterations = 1; ///< Sous-pas et itérations par image.
+				bool selfCollision = false; ///< Active l'auto-collision.
+				/// @brief LA CONVERGENCE DES CONTRAINTES RAIDES (25/12/2026). Les six vêtements rouges (h4
+				/// chemise, robe, pantalon ; h7 jupe, t-shirt, pantalon) ne l'étaient pas par le contact : aucune
+				/// particule rapide n'y touche une forme (DIAG). Le tissu inextensible, résolu par Gauss-Seidel, garde
+				/// un reste d'allongement (le poids de la jupe sur la couture de la taille, 1,6 % au repos, immobile)
+				/// et ce reste, devenu vitesse, nourrit une vibration transverse. vrai : la résolution ordonnée des
+				/// bords vers les épingles, 4 balayages en plus des raides à 6 anneaux ou moins d'une épingle, la
+				/// borne raide des paires de flexion, la projection des vitesses et l'amortissement de la flèche
+				/// (NkClothParams, « la convergence des contraintes raides » et bendDamping) ; faux = l'ancien
+				/// réglage (à utiliser avec 32 x 4).
 				bool stiffConvergence = true;
 		};
 
@@ -218,9 +221,9 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkGarmentPin {
-				uint32 particle = 0;
-				int32 bone = -1;
-				NkVec3f local;
+				uint32 particle = 0; ///< Particule épinglée.
+				int32 bone = -1; ///< Os qui la porte (-1 : aucun).
+				NkVec3f local; ///< Position dans le repère de l'os.
 		};
 
 		/**
@@ -230,13 +233,13 @@ namespace nkentseu {
 		 */
 		class NkGarment {
 			public:
-				NkGarmentKind kind = NK_GarmentKind_Cape;
-				NkCloth cloth;
-				NkVector<NkGarmentPin> pins;
-				NkGarmentCollision collision = NkGarmentCollision::NK_GarmentCollision_Auto; // comment il voit le corps
-				uint32 seams = 0;	// contraintes de couture (entre panneaux)
-				uint32 pieces = 0;	// panneaux
-				float32 mass = 0.f; // kg
+				NkGarmentKind kind = NK_GarmentKind_Cape; ///< Sorte de vêtement.
+				NkCloth cloth; ///< Le tissu simulé.
+				NkVector<NkGarmentPin> pins; ///< Les épingles au corps.
+				NkGarmentCollision collision = NkGarmentCollision::NK_GarmentCollision_Auto; ///< comment il voit le corps
+				uint32 seams = 0;	///< contraintes de couture (entre panneaux)
+				uint32 pieces = 0;	///< panneaux
+				float32 mass = 0.f; ///< kg
 
 				/** @brief Un vêtement vide : aucun panneau, masse nulle. */
 				NkGarment() = default;
@@ -342,9 +345,9 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkHat {
-				int32 bone = -1;
-				math::NkMat4f local = math::NkMat4f::Identity(); // repère du chapeau dans celui de la tête (repos)
-				float32 radius = 0.f, height = 0.f;
+				int32 bone = -1; ///< Os qui porte le chapeau (-1 : aucun).
+				math::NkMat4f local = math::NkMat4f::Identity(); ///< repère du chapeau dans celui de la tête (repos)
+				float32 radius = 0.f, height = 0.f; ///< Rayon et hauteur.
 				/**
 				 * @brief Place le chapeau : os de la tête (ou du cou à défaut), rayon de la tête plus 2 cm, hauteur 12
 				 *        cm, posé sur le sommet du crâne.

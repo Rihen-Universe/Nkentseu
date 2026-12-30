@@ -9,7 +9,7 @@
 #include "NKGui/Core/NkGuiFont.h"
 #include "NKGui/Core/NkGuiBubbleProbe.h" // (03/12) la sonde des bulles : elements sans infobulle
 #include "NKPlatform/NkEnv.h"			 // NK_GUI_INTROSPECT : activation sans recompiler
-#include <cstddef>						 // offsetof — table de description des jetons
+#include <cstddef>						 // offsetof : table de description des jetons
 #include <cstdlib>						 // getenv : la mutation de banc de la garde des sentinelles
 
 namespace nkentseu {
@@ -138,7 +138,7 @@ namespace nkentseu {
 			//    sur le chantier NKCraft : un instrument qui parle tout le
 			//    temps finit désactivé, donc débranché le jour où il servirait.
 			//    ⚠️ « 0 » ÉTEINT EXPLICITEMENT. Sans ce cas, `NK_GUI_INTROSPECT=0`
-			//       — la façon dont tout le monde écrit « non » — allumerait
+			//       la façon dont tout le monde écrit « non » : allumerait
 			//       l'instrument, parce que la variable est *définie*.
 			if (const char *v = nkentseu::env::GetEnvVar("NK_GUI_INTROSPECT"))
 				introspect.active = (*v != 0 && !(v[0] == '0' && v[1] == 0));
@@ -169,7 +169,7 @@ namespace nkentseu {
 
 			// ── Glisser-deposer : cycle de vie (2026-08-17) ───────────────────
 			// Le relachement laisse `dragActive` vrai PENDANT la frame du
-			// relachement — les cibles lisent input.mouseReleased pour livrer —
+			// relachement : les cibles lisent input.mouseReleased pour livrer
 			// et le nettoyage a lieu au NewFrame suivant. Un lacher hors de
 			// toute cible se nettoie par le meme chemin : pas de livraison.
 			if (dragEndPending) {
@@ -257,7 +257,7 @@ namespace nkentseu {
 			modalDepth = 0; // la pile de modales se recompte a chaque frame
 			// Le relevé d'introspection est un enregistrement DE CETTE TRAME :
 			// il se vide avec les listes de dessin, jamais après coup. `Clear`
-			// garde la capacité — pas de réallocation par trame.
+			// garde la capacité : pas de réallocation par trame.
 			if (introspect.active) {
 				introspect.notes.Clear();
 				introspect.lost = 0;
@@ -413,11 +413,11 @@ namespace nkentseu {
 			// ⚠️ « Haute » = haute depuis une frame COMPLÈTE (mousePrev aussi) : le front
 			// mouseReleased n'est calculé qu'au NewFrame SUIVANT le passage à faux. Si on
 			// libère dès mouseDown=false, une entrée posée APRÈS les widgets (overlay,
-			// sonde pilotée) perd activeId une frame avant le front — et le clic validé
+			// sonde pilotée) perd activeId une frame avant le front : et le clic validé
 			// au relâchement (ButtonBehavior) ne peut JAMAIS aboutir. Pour l'entrée
 			// événementielle réelle, ce resserrement ne change rien : le widget encore
 			// vivant libère activeId lui-même en consommant le front, et un widget
-			// disparu est libéré une frame plus tard — imperceptible. (Mesuré 2026-08-17 :
+			// disparu est libéré une frame plus tard : imperceptible. (Mesuré 2026-08-17 :
 			// sonde --dragdrop-test, clic de dépliage jamais validé, diag hotId=activeId.)
 			if (!input.mouseDown[0] && !input.mousePrev[0] && activeId != NKGUI_ID_NONE) {
 				activeId = NKGUI_ID_NONE;
@@ -495,7 +495,7 @@ namespace nkentseu {
 		NkRect NkGuiContext::NextItemRect(float32 w, float32 h) noexcept {
 			// ── RECTANGLE POSE : il gagne, et il ne vaut qu'une fois ─────────
 			// Consomme AVANT toute logique de flux : un rectangle pose n'est ni
-			// une cellule de grille, ni une case de flex — c'est un ordre.
+			// une cellule de grille, ni une case de flex : c'est un ordre.
 			if (nextItemRectSet) {
 				nextItemRectSet = false;
 				const NkRect rect = nextItemRect;
@@ -823,7 +823,7 @@ namespace nkentseu {
 		bool NkGuiContext::ItemHoverable(const NkRect &r, NkGuiId id) noexcept {
 			// Routeur d'occlusion UNIFIE : un widget n'est jamais survolable si une
 			// surface flottante d'une couche SUPERIEURE (modal, palette, popover
-			// declares via PushOcclusion) recouvre le pointeur — quel que soit
+			// declares via PushOcclusion) recouvre le pointeur : quel que soit
 			// l'ordre de dessin des panneaux.
 			if (!PointReachable(input.mousePos))
 				return false;
@@ -842,7 +842,7 @@ namespace nkentseu {
 			// recouvertes. (hoveredWindowId/curWindowId = NONE pour le fond hors fenêtre.)
 			if (curPopupLevel < 0 && hoveredWindowId != NKGUI_ID_NONE && hoveredWindowId != curWindowId)
 				return false;
-			// Hors du CLIP courant (zone défilable, panneau) : pas d'interaction —
+			// Hors du CLIP courant (zone défilable, panneau) : pas d'interaction
 			// un item scrollé hors-vue ne doit pas capturer le pointeur.
 			if (!NkGuiRectContains(DL().CurrentClip(), input.mousePos))
 				return false;
@@ -860,7 +860,7 @@ namespace nkentseu {
 		}
 
 		// ═══════════════════════════════════════════════════════════════════
-		//  LE FOCUS DE PANNEAU (2026-10-10) — voir NkGuiContext.h
+		//  LE FOCUS DE PANNEAU (2026-10-10) : voir NkGuiContext.h
 		// ═══════════════════════════════════════════════════════════════════
 		void NkGuiContext::PanelStart(NkGuiId id, const NkRect &r) noexcept {
 			if (panelDepth < PanelStackMax) {

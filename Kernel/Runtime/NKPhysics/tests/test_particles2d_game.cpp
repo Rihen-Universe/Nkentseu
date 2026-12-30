@@ -5,10 +5,10 @@
  *          peut etre vert par accident a sa contre-epreuve (n), qui doit rougir s'il ne
  *          mesure rien.
  *
- *          PRE-ENREGISTREMENT — ecrit AVANT d'avoir lu un chiffre :
+ *          PRE-ENREGISTREMENT : ecrit AVANT d'avoir lu un chiffre :
  *            (m1)  marcher par AddVelocity (acceleration bornee vers 2 m/s) : apres
  *                  0,5 s, vx a 5 % pres ET la gravite agit (vy < -3 m/s) ;
- *                  (m1n) ApplyVelocity(2, 0) a chaque pas : vy reste > -0,5 m/s — le
+ *                  (m1n) ApplyVelocity(2, 0) a chaque pas : vy reste > -0,5 m/s, le
  *                  defaut qui justifie la brique
  *            (m2)  pousser ne fige pas la forme : un blob pousse en tombant sur le sol
  *                  voit son rayon de giration varier de plus de 5 % (il s'ecrase) ;

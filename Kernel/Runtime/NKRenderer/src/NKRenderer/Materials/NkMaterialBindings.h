@@ -53,12 +53,12 @@ namespace nkentseu {
 		 *        uniforme du matériau en 8, masques et détails plus loin).
 		 */
 		enum : unsigned int {
-			NK_MATBIND_ALBEDO = 3,
-			NK_MATBIND_NORMAL_OR_MATCAP = 4,
-			NK_MATBIND_ORM = 5,
-			NK_MATBIND_EMISSIVE = 6,
-			NK_MATBIND_HEIGHT = 7,
-			NK_MATBIND_UBO = 8,
+			NK_MATBIND_ALBEDO = 3, ///< Liaison de la couleur.
+			NK_MATBIND_NORMAL_OR_MATCAP = 4, ///< Liaison des normales ou de la capture de matière.
+			NK_MATBIND_ORM = 5, ///< Liaison de la carte d'occlusion, rugosité et métal.
+			NK_MATBIND_EMISSIVE = 6, ///< Liaison de l'émission.
+			NK_MATBIND_HEIGHT = 7, ///< Liaison de la hauteur.
+			NK_MATBIND_UBO = 8, ///< Liaison du bloc de paramètres.
 			/// @brief Carte de masque des couches (LayeredV1). Quatre canaux = quatre
 			/// masques dans une seule texture.
 			/// (15/12/2026) 25 et plus 9 : sous DX11 le registre d'une texture est son binding QUEL
@@ -82,7 +82,7 @@ namespace nkentseu {
 		/// @brief Nom du sampler tel qu'il est ECRIT dans le shader. Le banc le cherche
 		/// par ce nom : renommer d'un cote sans l'autre met le banc au rouge.
 		static const char *const NK_MATBIND_LAYER_MASK_SAMPLER = "tMask";
-		static const char *const NK_MATBIND_DETAIL_SAMPLER = "tDetail";
+		static const char *const NK_MATBIND_DETAIL_SAMPLER = "tDetail"; ///< Nom de l'échantillonneur de détail.
 
 		// ─────────────────────────────────────────────────────────────────────
 		// LES SLOTS DE TEXTURE UTILISABLES PAR UN GRAPHE DE MATERIAU
@@ -161,6 +161,7 @@ namespace nkentseu {
 		/// il ecrit a des DECALAGES : mais un humain qui lit le shader doit
 		/// reconnaitre d'ou viennent ces valeurs.
 		static const char *const NK_MATBIND_GRAPH_PARAMS_BLOCK = "NkGraphParams";
+		/// @brief Nom de la variable des paramètres d'un graphe.
 		static const char *const NK_MATBIND_GRAPH_PARAMS_VAR = "nkParams";
 
 	} // namespace renderer

@@ -38,9 +38,9 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		enum class NkBodyType : uint8 {
-			NK_BodyType_Static = 0, // immobile, masse infinie (sol, murs)
-			NK_BodyType_Kinematic,	// piloté à la main, ignore les forces, pousse les dynamiques
-			NK_BodyType_Dynamic		// simulé entièrement (forces, contacts)
+			NK_BodyType_Static = 0, ///< immobile, masse infinie (sol, murs)
+			NK_BodyType_Kinematic,	///< piloté à la main, ignore les forces, pousse les dynamiques
+			NK_BodyType_Dynamic		///< simulé entièrement (forces, contacts)
 		};
 
 		// Drapeaux d'un corps (bitmask).
@@ -50,12 +50,12 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		enum NkBodyFlags : uint32 {
-			NK_BodyFlags_None = 0u,
-			NK_BodyFlags_Fixed_Rot = 1u << 0,  // bloque la rotation (personnage 2D, etc.)
-			NK_BodyFlags_No_Gravity = 1u << 1, // ignore la gravité du monde
-			NK_BodyFlags_Trigger = 1u << 2,	   // détecte mais ne résout pas (zone)
-			NK_BodyFlags_CCD = 1u << 3,		   // détection continue (corps rapide)
-			NK_BodyFlags_Sleeping = 1u << 4,   // endormi (hors solveur jusqu'au réveil)
+			NK_BodyFlags_None = 0u, ///< Aucun drapeau.
+			NK_BodyFlags_Fixed_Rot = 1u << 0,  ///< bloque la rotation (personnage 2D, etc.)
+			NK_BodyFlags_No_Gravity = 1u << 1, ///< ignore la gravité du monde
+			NK_BodyFlags_Trigger = 1u << 2,	   ///< détecte mais ne résout pas (zone)
+			NK_BodyFlags_CCD = 1u << 3,		   ///< détection continue (corps rapide)
+			NK_BodyFlags_Sleeping = 1u << 4,   ///< endormi (hors solveur jusqu'au réveil)
 		};
 
 		// Comment combiner deux matériaux en contact.
@@ -74,21 +74,21 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkPhysicsConfig {
-				NkVec3f gravity = {0.f, -9.81f, 0.f};
-				int32 velocityIters = 8;		 // itérations du solveur de vitesse
-				int32 positionIters = 3;		 // itérations de correction positionnelle
-				float32 linearSleepTol = 0.01f;	 // seuil de mise en sommeil (vitesse lin.)
-				float32 angularSleepTol = 0.02f; // seuil (vitesse ang.)
-				float32 sleepTime = 0.5f;		 // durée sous seuil avant sommeil (s)
-				float32 baumgarte = 0.2f;		 // facteur de correction positionnelle
-				float32 slop = 0.005f;			 // pénétration tolérée (anti-jitter)
-				// true => simulation contrainte au plan XY. ⚠️ LU depuis le 2026-09-29
-				// seulement (NkPhysicsWorld::ConstrainPlane) : avant, rien ne le lisait,
-				// et un corps pousse hors du plan en sortait (1 m en 1 s a 1 m/s).
+				NkVec3f gravity = {0.f, -9.81f, 0.f}; ///< Gravité du monde.
+				int32 velocityIters = 8;		 ///< itérations du solveur de vitesse
+				int32 positionIters = 3;		 ///< itérations de correction positionnelle
+				float32 linearSleepTol = 0.01f;	 ///< seuil de mise en sommeil (vitesse lin.)
+				float32 angularSleepTol = 0.02f; ///< seuil (vitesse ang.)
+				float32 sleepTime = 0.5f;		 ///< durée sous seuil avant sommeil (s)
+				float32 baumgarte = 0.2f;		 ///< facteur de correction positionnelle
+				float32 slop = 0.005f;			 ///< pénétration tolérée (anti-jitter)
+				/// @brief true => simulation contrainte au plan XY. ⚠️ LU depuis le 2026-09-29
+				/// seulement (NkPhysicsWorld::ConstrainPlane) : avant, rien ne le lisait,
+				/// et un corps pousse hors du plan en sortait (1 m en 1 s a 1 m/s).
 				bool enable2D = false;
-				int32 subSteps = 1;					// sous-pas internes par Step (chaînes de joints raides)
-				float32 fixedTimeStep = 1.f / 60.f; // pas fixe pour Advance() (déterminisme)
-				int32 maxSubSteps = 8;				// garde-fou Advance (anti spirale de la mort)
+				int32 subSteps = 1;					///< sous-pas internes par Step (chaînes de joints raides)
+				float32 fixedTimeStep = 1.f / 60.f; ///< pas fixe pour Advance() (déterminisme)
+				int32 maxSubSteps = 8;				///< garde-fou Advance (anti spirale de la mort)
 		};
 
 	} // namespace physics

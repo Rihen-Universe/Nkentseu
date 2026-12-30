@@ -173,7 +173,7 @@ namespace nkentseu {
 			mGeometryDirty = true;
 		}
 
-		// =============================================================================
+		// Décodage UTF-8 : rend le point de code et avance le pointeur.
 		// UTF-8 decode: returns codepoint and advances the pointer
 		static uint32 Utf8Decode(const char *&it) {
 			uint8 c = (uint8)*it++;
@@ -250,10 +250,10 @@ namespace nkentseu {
 				const float32 right = left + g.bounds.width;
 				const float32 bottom = top + g.bounds.height;
 
-				// Texture atlas UV
-				// (g.textureRect holds pixel coords in the atlas)
-				// We pass these as integer rects; the batch system converts via GetTexCoords
-				// For text we bake UV directly into the vertex
+				// Coordonnées de texture de l'atlas
+				// (g.textureRect les tient en pixels de l'atlas).
+				// On les passe en rectangles entiers ; le lot les convertit par GetTexCoords.
+				// Pour le texte, les coordonnées sont écrites directement dans le sommet.
 				const NkTexture *atlas = mFont->GetAtlasTexture(mCharacterSize);
 				float32 u0 = 0, v0 = 0, u1 = 1, v1 = 1;
 				if (atlas && atlas->IsValid()) {

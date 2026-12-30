@@ -357,18 +357,18 @@
 
 		// ── LE PUITS DE DÉPASSEMENT « … » ───────────────────────────────────
 		//  Rodolf, 28/09 : « si le menu est touffu à partir d'un niveau ou nombre
-		//  de menus on devrait avoir un bouton "…" » — et « ça ne doit jamais se
+		//  de menus on devrait avoir un bouton "…" » : et « ça ne doit jamais se
 		//  chevaucher » avec le titre du document.
 		//
 		//  🔴 LES DEUX DEMANDES N'EN FONT QU'UNE, ET C'EST LA MÊME LIGNE QUI
 		//     MANQUAIT. `BeginMenu` avançait `ctx.menuBarX` sans le comparer à
 		//     quoi que ce soit : le dixième menu s'écrivait donc là où il tombait,
 		//     titre centré compris. Poser un « … » sans borne n'aurait servi à
-		//     rien — il n'aurait eu aucun moment où se déclencher.
+		//     rien : il n'aurait eu aucun moment où se déclencher.
 		//
 		//  ⚠️ ET CE N'EST PAS « CACHER LES MENUS QUI DÉPASSENT ». Un menu qui
 		//     disparaît est une carte qui se déforme sous les pieds (§5bis.1 : une
-		//     entrée qui ne peut rien produire se GRISE, elle ne disparaît pas —
+		//     entrée qui ne peut rien produire se GRISE, elle ne disparaît pas
 		//     la même raison vaut ici). Les menus versés dans le puits restent
 		//     accessibles, avec leurs sous-menus, à une porte près.
 		static constexpr float32 kMenuBarOverflowW = 28.f;
@@ -403,8 +403,8 @@
 			// 🔴 PAS DE SENTINELLE ICI, ET ELLE M'A DEJA COUTE UN CRITERE.
 			//    Ma première version lisait « `limitTitles <= 0` = ne change
 			//    rien ». Mais une limite CALCULÉE peut légitimement être négative
-			//    — `bande.x + bande.w - reserveDroite` l'est dès que la réserve
-			//    dépasse la bande — et elle était alors silencieusement IGNORÉE :
+			//    `bande.x + bande.w - reserveDroite` l'est dès que la réserve
+			//    dépasse la bande : et elle était alors silencieusement IGNORÉE :
 			//    le cas (m6) du banc, réserve 5000 sur une bande de 600, ne
 			//    posait aucun « … ». *Une sentinelle n'est pas une position.*
 			//    Qui ne veut rien changer passe `ctx.menuBarLimit` elle-même.
@@ -442,7 +442,7 @@
 			//
 			// ⚠️ MÊME CLÔTURE QUE `EndMenu`, ET CE N'EST PAS UNE COPIE DÉCORATIVE :
 			//    sans le `MenuSizeSet`, le puits garderait la taille de sa toute
-			//    première image — celle d'avant toute mesure.
+			//    première image : celle d'avant toute mesure.
 			if (ctx.menuBarOverflowOpen) {
 				const int32 L = ctx.curPopupLevel;
 				if (L >= 0 && ctx.menuMeasureId[L] != NKGUI_ID_NONE) {
@@ -465,7 +465,7 @@
 		static bool MenuBarOpenSink(NkGuiContext &ctx) noexcept {
 			ctx.menuBarOverflows = true; // vrai même si le puits reste fermé : à partir
 										 // d'ici, plus aucun titre ne retourne dans la
-										 // bande — sinon un menu étroit sauterait par
+										 // bande : sinon un menu étroit sauterait par
 										 // dessus un large, et l'ordre mentirait.
 			const NkGuiId id = ctx.GetId("##barre-menus-debord");
 			ctx.menuBarOverflowId = id;
@@ -537,7 +537,7 @@
 			return true;
 		}
 
-		// Entrée de menu DÉROULANT — unifiée : dans une MenuBar (curPopupLevel<0 →
+		// Entrée de menu DÉROULANT : unifiée : dans une MenuBar (curPopupLevel<0 →
 		// titre horizontal, popup dessous) OU dans un menu (sous-menu : ligne avec
 		// ▶, flyout à droite). Récursif → sous-sous-menus à profondeur arbitraire.
 		bool BeginMenu(NkGuiContext &ctx, const char *label) noexcept {
@@ -656,7 +656,7 @@
 			//    entrees, et la hierarchie qu'on veut lire disparaitrait.
 			// ⚠️ `ouvert` EST UN ETAT INTERMEDIAIRE, et c'est le critere C4 : un
 			//    menu deroule n'a rien valide. Sans lui, on ne distingue pas
-			//    « rien ne s'est passe » d'« un menu attend un choix » — c'est
+			//    « rien ne s'est passe » d'« un menu attend un choix » : c'est
 			//    exactement ce qui a laisse le sous-menu des backends non prouve
 			//    deux tours de suite.
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Menu, id, label, titleR,
@@ -816,7 +816,7 @@
 			// ⚠️ `enabled` ET `checked` SONT DES PARAMETRES DE L'APPELANT : ils ne
 			//    se deduisent d'aucun etat du contexte, et c'est pour ca qu'ils
 			//    devaient etre releves ICI et nulle part ailleurs. C'est le
-			//    critere C3 — sans eux, le grisage exige par Rodolf sur les menus
+			//    critere C3 : sans eux, le grisage exige par Rodolf sur les menus
 			//    des deux applications reste improuvable.
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Menu_Entry, id, label, r,
 						static_cast<uint16>((enabled ? 0 : NK_GUI_STATE_DISABLED) |
@@ -866,7 +866,7 @@
 			}
 
 			// ⚠️ LA COCHE EST DESSINEE, PAS ECRITE. Un caractère « ✓ » dépendrait de
-			//    la présence du glyphe U+2713 dans l'atlas de la police chargée —
+			//    la présence du glyphe U+2713 dans l'atlas de la police chargée
 			//    absent, il ne rendrait RIEN et l'état serait muet. Deux segments de
 			//    la liste de dessin ne dépendent d'aucune police.
 			// ⚠️ ET ELLE EST A DROITE, PAS A GAUCHE : une gouttière de coche à gauche

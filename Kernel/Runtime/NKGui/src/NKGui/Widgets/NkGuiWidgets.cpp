@@ -25,7 +25,7 @@ namespace nkentseu {
 				return r.y + (r.h - ctx.font->LineHeight()) * 0.5f + ctx.font->Ascent();
 			}
 
-			// Début du codepoint précédent / suivant (UTF-8) — pour le caret.
+			// Début du codepoint précédent / suivant (UTF-8) : pour le caret.
 			int32 PrevCharStart(const char *s, int32 pos) noexcept {
 				if (pos <= 0)
 					return 0;

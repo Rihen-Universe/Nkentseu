@@ -23,17 +23,17 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkContextInfo {
-			NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_None;
-			const char *renderer = "";
-			const char *vendor = "";
-			const char *version = "";
-			uint32 vramMB = 0;
-			bool debugMode = false;
-			bool computeSupported = false;
-			uint32 maxTextureSize = 0;
-			uint32 maxMSAASamples = 1;
-			uint32 windowWidth = 0;
-			uint32 windowHeight = 0;
+			NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_None; ///< Interface graphique du contexte.
+			const char *renderer = ""; ///< Nom du processeur graphique ou du moteur de rendu.
+			const char *vendor = ""; ///< Nom du fabricant.
+			const char *version = ""; ///< Version de l'interface graphique.
+			uint32 vramMB = 0; ///< Mémoire vidéo, en mégaoctets.
+			bool debugMode = false; ///< Vrai si le mode de débogage est actif.
+			bool computeSupported = false; ///< Vrai si le calcul est pris en charge.
+			uint32 maxTextureSize = 0; ///< Taille maximale d'une texture, en pixels.
+			uint32 maxMSAASamples = 1; ///< Nombre maximal d'échantillons d'anticrénelage.
+			uint32 windowWidth = 0; ///< Largeur de la fenêtre.
+			uint32 windowHeight = 0; ///< Hauteur de la fenêtre.
 	};
 
 } // namespace nkentseu

@@ -123,6 +123,8 @@ namespace nkentseu {
 		/// 0,51 / 0,64 / 0,61 ; 1 -> 0,53 / 0,66 / 0,65, trop : elle depasse le natif) : 0,5. Avant : 0 (gardee ici).
 		constexpr float32 kNkUpscaleDefaultSharpness = 0.5f;
 
+		/// @brief La force d'accentuation du suréchantillonnage.
+		/// @return La force.
 		inline float32 NkUpscaleSharpness() {
 			static float32 s = -2.f;
 			if (s < -1.5f) {
@@ -135,6 +137,9 @@ namespace nkentseu {
 			return s;
 		}
 
+		/// @brief Le nombre de phases de gigue d'un facteur de suréchantillonnage.
+		/// @param e Facteur.
+		/// @return Le nombre.
 		inline uint32 NkUpscalePhases(float32 e) {
 			const float32 lu = NkUpscaleReadReal(env::GetEnvVar("NK_AGRANDIR_PHASES"));
 			if (lu >= 1.f)

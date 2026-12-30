@@ -66,59 +66,99 @@ namespace nkentseu {
 			return api == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_OpenGL;
 		}
 
+		/// @brief La description d'une cible hors écran.
 		struct NkOffscreenDesc {
-				uint32 width = 1024, height = 1024;
-				bool hasDepth = true, hasStencil = false;
-				NkGPUFormat colorFmt = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB;
-				NkGPUFormat depthFmt = NkGPUFormat::NK_GPUFormat_D32_Float;
+				uint32 width = 1024, height = 1024; ///< Largeur et hauteur.
+				bool hasDepth = true, hasStencil = false; ///< Profondeur et pochoir.
+				NkGPUFormat colorFmt = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB; ///< Format de couleur.
+				NkGPUFormat depthFmt = NkGPUFormat::NK_GPUFormat_D32_Float; ///< Format de profondeur.
+				/// @brief Large plage, lecture par les shaders et relecture par le processeur.
 				bool hdr = false, readable = true, readback = false;
-				uint32 layers = 1;
-				NkString name;
+				uint32 layers = 1; ///< Nombre de couches.
+				NkString name; ///< Nom.
 		};
 
+		/// @brief Une cible de rendu hors écran.
 		class NkOffscreenTarget {
 			public:
+				/// @brief Crée la cible.
+				/// @param d Périphérique.
+				/// @param t Textures.
+				/// @param desc Description.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *d, NkTextureLibrary *t, const NkOffscreenDesc &desc);
+				/// @brief Détruit la cible.
 				void Shutdown();
 
+				/// @brief Dit si la cible est utilisable.
+				/// @return Vrai si oui.
 				bool IsValid() const {
 					return mValid;
 				}
 
+				/// @brief Commence le rendu dans la cible.
+				/// @param cmd Liste de commandes.
+				/// @param clearColor Vrai pour effacer.
+				/// @param cc Couleur d'effacement.
+				/// @param clearDepth Profondeur d'effacement.
 				void BeginCapture(NkICommandBuffer *cmd, bool clearColor = true, NkVec4f cc = {0, 0, 0, 1},
 								  bool clearDepth = true);
+				/// @brief Termine le rendu dans la cible.
+				/// @param cmd Liste de commandes.
 				void EndCapture(NkICommandBuffer *cmd);
+				/// @brief Relit les pixels.
+				/// @param dst Reçoit les pixels.
+				/// @param rowPitch Octets par ligne.
+				/// @return Faux en cas d'échec.
 				bool ReadbackPixels(uint8 *dst, uint32 rowPitch = 0);
 				/// @brief Capture le rendu offscreen vers un fichier image (format selon
 				/// l'extension via NkImage). Exige readback=true + colorFmt LDR RGBA8.
 				/// Pendant NKRHI de NkRenderTarget::Capture (cf. système de capture).
 				bool Capture(const char *path);
+				/// @brief Change la taille.
+				/// @param w Largeur.
+				/// @param h Hauteur.
+				/// @return Faux en cas d'échec.
 				bool Resize(uint32 w, uint32 h);
 
+				/// @brief La texture de couleur.
+				/// @return La valeur.
 				NkTexHandle GetColorResult() const {
 					return mColor;
 				}
 
+				/// @brief La texture de profondeur.
+				/// @return La valeur.
 				NkTexHandle GetDepthResult() const {
 					return mDepth;
 				}
 
+				/// @brief La passe de rendu.
+				/// @return La valeur.
 				NkRenderPassHandle GetRP() const {
 					return mRP;
 				}
 
+				/// @brief Le tampon d'image.
+				/// @return La valeur.
 				NkFramebufferHandle GetFBO() const {
 					return mFBO;
 				}
 
+				/// @brief La largeur.
+				/// @return La valeur.
 				uint32 GetWidth() const {
 					return mDesc.width;
 				}
 
+				/// @brief La hauteur.
+				/// @return La valeur.
 				uint32 GetHeight() const {
 					return mDesc.height;
 				}
 
+				/// @brief La description.
+				/// @return La valeur.
 				const NkOffscreenDesc &GetDesc() const {
 					return mDesc;
 				}

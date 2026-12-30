@@ -112,7 +112,7 @@ namespace nkentseu {
 				return false;
 			mRenderer = &renderer;
 
-			// If area is given, extract sub-region (recurse sur l'image recadree).
+			// Si une zone est donnée, on extrait la sous-région (rappel sur l'image recadrée).
 			if (area.width > 0 && area.height > 0) {
 				NkImage sub;
 				sub.Create((uint32)area.width, (uint32)area.height);
@@ -261,8 +261,8 @@ namespace nkentseu {
 
 		// =============================================================================
 		NkImage NkTexture::CopyToImage() const {
-			// GPU readback : not implemented in the base layer.
-			// Backends can override this if they need it.
+			// La relecture depuis la carte n'est pas faite dans la couche de base ;
+			// les dorsaux peuvent la redéfinir au besoin.
 			logger.Warnf("[NkTexture] CopyToImage not implemented for this backend");
 			return {};
 		}
@@ -398,9 +398,9 @@ namespace nkentseu {
 
 		// =============================================================================
 		NkTexture *NkTexture::GetWhiteTexture(NkIRenderer2D &renderer) {
-			// The white texture is owned by the backend (NkOpenGLRenderer2D etc.)
-			// and accessed via a static singleton per renderer.
-			// For now return nullptr : the batch renderer substitutes mWhiteTexId directly.
+			// La texture blanche appartient au dorsal (NkOpenGLRenderer2D, etc.),
+			// un singleton statique par moteur de rendu.
+			// Pour l'instant on rend nul : le moteur par lots lui substitue mWhiteTexId.
 			(void)renderer;
 			return nullptr;
 		}

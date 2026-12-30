@@ -137,9 +137,9 @@ namespace nkentseu {
 		uint32 NkCullingSystem::FilterDrawCalls(NkDrawCall3D *dcs, uint32 count) const {
 			uint32 write = 0;
 			for (uint32 i = 0; i < count; ++i) {
-				uint64 id = dcs[i].aabb.Center().x != 0 ? 0 : 0; // placeholder : use mesh handle
-				// In practice, use an id passed via sortKey or external mapping
-				// For now, do frustum test inline
+				uint64 id = dcs[i].aabb.Center().x != 0 ? 0 : 0; // valeur d'attente : utiliser la poignée du maillage
+				// En pratique, utiliser un identifiant passé par sortKey ou une table externe
+				// Pour l'instant, le test du champ de vue se fait sur place
 				if (mFrustum.TestAABB(dcs[i].aabb) && dcs[i].visible) {
 					dcs[write++] = dcs[i];
 				}
@@ -148,7 +148,7 @@ namespace nkentseu {
 		}
 
 		void NkCullingSystem::DrawDebugOctree(NkOverlayRenderer * /*overlay*/) const {
-			// Stub: iterate octree and draw each node bounds via overlay->DrawWireBox
+			// Ébauche : parcourir l'arbre octal et tracer la boîte de chaque nœud avec overlay->DrawWireBox
 		}
 
 		NkCullResult NkCullingSystem::EvaluateOne(const NkCullable &obj) const {

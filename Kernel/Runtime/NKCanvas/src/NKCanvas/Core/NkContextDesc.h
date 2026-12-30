@@ -23,9 +23,9 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	enum class NkGpuPreference : uint8 {
-		NK_GpuPreference_Default = 0,
-		NK_GpuPreference_Low_Power = 1,
-		NK_GpuPreference_High_Performance = 2,
+		NK_GpuPreference_Default = 0, ///< Choix laissé au système.
+		NK_GpuPreference_Low_Power = 1, ///< Préfère le processeur graphique économe.
+		NK_GpuPreference_High_Performance = 2, ///< Préfère le processeur graphique le plus puissant.
 	};
 
 	/**
@@ -35,14 +35,14 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	enum class NkGpuVendor : uint8 {
-		NK_GpuVendor_Any = 0,
-		NK_GpuVendor_Nvidia = 1,
-		NK_GpuVendor_Amd = 2,
-		NK_GpuVendor_Intel = 3,
-		NK_GpuVendor_ARM = 4,
-		NK_GpuVendor_Qualcomm = 5,
-		NK_GpuVendor_Apple = 6,
-		NK_GpuVendor_Microsoft = 7,
+		NK_GpuVendor_Any = 0, ///< N'importe quel fabricant.
+		NK_GpuVendor_Nvidia = 1, ///< NVIDIA.
+		NK_GpuVendor_Amd = 2, ///< AMD.
+		NK_GpuVendor_Intel = 3, ///< Intel.
+		NK_GpuVendor_ARM = 4, ///< ARM.
+		NK_GpuVendor_Qualcomm = 5, ///< Qualcomm.
+		NK_GpuVendor_Apple = 6, ///< Apple.
+		NK_GpuVendor_Microsoft = 7, ///< Microsoft.
 	};
 
 	/**
@@ -52,11 +52,12 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkGpuSelectionDesc {
+			/// @brief Préférence entre économie et puissance.
 			NkGpuPreference preference = NkGpuPreference::NK_GpuPreference_Default;
 			int32 adapterIndex = -1; ///< -1  =  auto
-			NkGpuVendor vendorPreference = NkGpuVendor::NK_GpuVendor_Any;
-			bool allowSoftwareAdapter = true;
-			bool enableOpenGLPlatformHints = true;
+			NkGpuVendor vendorPreference = NkGpuVendor::NK_GpuVendor_Any; ///< Fabricant préféré.
+			bool allowSoftwareAdapter = true; ///< Accepte un adaptateur logiciel en dernier recours.
+			bool enableOpenGLPlatformHints = true; ///< Active les indications de plateforme pour OpenGL.
 	};
 
 	/**
@@ -68,21 +69,22 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkVulkanDesc {
-			const char *appName = "NkApp";
-			const char *engineName = "NkEngine";
-			uint32 appVersion = 1;
+			const char *appName = "NkApp"; ///< Nom de l'application.
+			const char *engineName = "NkEngine"; ///< Nom du moteur.
+			uint32 appVersion = 1; ///< Version de l'application.
 			uint32 apiVersion = 0; ///< 0 = auto VK_API_VERSION_1_3
-			bool validationLayers = false;
-			bool debugMessenger = false;
-			bool vsync = true;
-			uint32 swapchainImages = 3;
-			int32 msaaSamples = 1;
+			bool validationLayers = false; ///< Active les couches de validation.
+			bool debugMessenger = false; ///< Active le messager de débogage.
+			bool vsync = true; ///< Synchronisation verticale.
+			uint32 swapchainImages = 3; ///< Nombre d'images de la chaîne d'affichage.
+			int32 msaaSamples = 1; ///< Nombre d'échantillons d'anticrénelage.
+			/// @brief Indice de l'adaptateur voulu (UINT32_MAX : choix automatique).
 			uint32 preferredAdapterIndex = UINT32_MAX;
-			bool enableComputeQueue = true;
-			const char **extraInstanceExt = nullptr;
-			uint32 extraInstanceExtCount = 0;
-			const char **extraDeviceExt = nullptr;
-			uint32 extraDeviceExtCount = 0;
+			bool enableComputeQueue = true; ///< Demande une file de calcul.
+			const char **extraInstanceExt = nullptr; ///< Extensions d'instance supplémentaires.
+			uint32 extraInstanceExtCount = 0; ///< Nombre d'extensions d'instance supplémentaires.
+			const char **extraDeviceExt = nullptr; ///< Extensions de périphérique supplémentaires.
+			uint32 extraDeviceExtCount = 0; ///< Nombre d'extensions de périphérique supplémentaires.
 	};
 
 	/**
@@ -93,13 +95,13 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkDirectX11Desc {
-			bool debugDevice = false;
-			bool vsync = true;
-			bool allowTearing = false;
+			bool debugDevice = false; ///< Active le périphérique de débogage.
+			bool vsync = true; ///< Synchronisation verticale.
+			bool allowTearing = false; ///< Autorise le déchirement d'image (affichage sans attente).
 			uint32 msaaSamples = 4; ///< MSAA 4x par défaut (AA des formes vectorielles UI) : resolve en flip-model
-			uint32 msaaQuality = 0;
-			uint32 swapchainBuffers = 2;
-			uint32 preferredAdapter = UINT32_MAX;
+			uint32 msaaQuality = 0; ///< Qualité de l'anticrénelage.
+			uint32 swapchainBuffers = 2; ///< Nombre de tampons de la chaîne d'affichage.
+			uint32 preferredAdapter = UINT32_MAX; ///< Indice de l'adaptateur voulu (UINT32_MAX : choix automatique).
 			uint32 minFeatureLevel = 0; ///< 0 = D3D_FEATURE_LEVEL_11_0
 	};
 
@@ -111,17 +113,17 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkDirectX12Desc {
-			bool debugDevice = false;
-			bool gpuValidation = false;
-			bool vsync = true;
-			bool allowTearing = true;
-			uint32 swapchainBuffers = 3;
-			uint32 rtvHeapSize = 256;
-			uint32 dsvHeapSize = 64;
-			uint32 srvHeapSize = 1024;
-			uint32 samplerHeapSize = 64;
-			uint32 preferredAdapter = UINT32_MAX;
-			bool enableComputeQueue = true;
+			bool debugDevice = false; ///< Active le périphérique de débogage.
+			bool gpuValidation = false; ///< Active la validation côté processeur graphique.
+			bool vsync = true; ///< Synchronisation verticale.
+			bool allowTearing = true; ///< Autorise le déchirement d'image (affichage sans attente).
+			uint32 swapchainBuffers = 3; ///< Nombre de tampons de la chaîne d'affichage.
+			uint32 rtvHeapSize = 256; ///< Taille du tas des descripteurs de cibles de rendu.
+			uint32 dsvHeapSize = 64; ///< Taille du tas des descripteurs de profondeur.
+			uint32 srvHeapSize = 1024; ///< Taille du tas des descripteurs de ressources.
+			uint32 samplerHeapSize = 64; ///< Taille du tas des échantillonneurs.
+			uint32 preferredAdapter = UINT32_MAX; ///< Indice de l'adaptateur voulu (UINT32_MAX : choix automatique).
+			bool enableComputeQueue = true; ///< Demande une file de calcul.
 	};
 
 	/**
@@ -131,9 +133,9 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkMetalDesc {
-			bool validation = false;
-			bool vsync = true;
-			uint32 sampleCount = 1;
+			bool validation = false; ///< Active la validation Metal.
+			bool vsync = true; ///< Synchronisation verticale.
+			uint32 sampleCount = 1; ///< Nombre d'échantillons d'anticrénelage.
 			/// @brief UNORM par defaut (2026-09-30), comme la chaine de DX11 et le tampon
 			/// par defaut d'OpenGL : les couleurs 2D de NKCanvas sont ecrites pour
 			/// une surface non sRGB. En sRGB, tout sortait delave sur Metal seul
@@ -147,9 +149,9 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkSoftwareDesc {
-			bool threading = true;
+			bool threading = true; ///< Rendu sur plusieurs fils.
 			uint32 threadCount = 0; ///< 0 = hardware_concurrency
-			bool useSSE = true;
+			bool useSSE = true; ///< Utilise les instructions SSE.
 			uint32 pixelFormat = 0; ///< 0 = RGBA8
 	};
 
@@ -160,13 +162,13 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkComputeActivationDesc {
-			bool enable = false;
-			bool opengl = true;
-			bool vulkan = true;
-			bool directx11 = true;
-			bool directx12 = true;
-			bool metal = true;
-			bool software = true;
+			bool enable = false; ///< Active le calcul.
+			bool opengl = true; ///< Calcul avec OpenGL.
+			bool vulkan = true; ///< Calcul avec Vulkan.
+			bool directx11 = true; ///< Calcul avec DirectX 11.
+			bool directx12 = true; ///< Calcul avec DirectX 12.
+			bool metal = true; ///< Calcul avec Metal.
+			bool software = true; ///< Calcul par le moteur logiciel.
 	};
 
 	/**
@@ -177,15 +179,15 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkContextDesc {
-			NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_None;
-			NkOpenGLDesc opengl;
-			NkVulkanDesc vulkan;
-			NkDirectX11Desc dx11;
-			NkDirectX12Desc dx12;
-			NkMetalDesc metal;
-			NkSoftwareDesc software;
-			NkComputeActivationDesc compute;
-			NkGpuSelectionDesc gpu;
+			NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_None; ///< Interface graphique voulue.
+			NkOpenGLDesc opengl; ///< Réglages OpenGL.
+			NkVulkanDesc vulkan; ///< Réglages Vulkan.
+			NkDirectX11Desc dx11; ///< Réglages DirectX 11.
+			NkDirectX12Desc dx12; ///< Réglages DirectX 12.
+			NkMetalDesc metal; ///< Réglages Metal.
+			NkSoftwareDesc software; ///< Réglages du rendu logiciel.
+			NkComputeActivationDesc compute; ///< Activation du calcul.
+			NkGpuSelectionDesc gpu; ///< Choix du processeur graphique.
 
 			/**
 			 * @fn IsComputeEnabledForApi

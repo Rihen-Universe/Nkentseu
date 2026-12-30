@@ -24,6 +24,11 @@ namespace nkentseu {
 					const char *outputPerPixel = nullptr;
 			};
 
+			/// @brief Compile un graphe de matériau en shader NkSL.
+			/// @param reg Registre des prototypes de nœuds.
+			/// @param g Graphe à compiler.
+			/// @param opt Options de compilation.
+			/// @return Le source produit, les paramètres et les sorties, ou l'erreur.
 			inline NkMatCompileResult NkMatCompileToNkSL(const NkMatProtoRegistry &reg, const NkNodeGraph &g,
 														 const NkMatCompileOptions &opt = NkMatCompileOptions()) {
 				NkMatCompileResult r;

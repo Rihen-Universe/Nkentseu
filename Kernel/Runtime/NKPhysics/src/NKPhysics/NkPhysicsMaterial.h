@@ -24,12 +24,14 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkPhysicsMaterial {
-				float32 density = 1.0f;
-				float32 staticFriction = 0.6f;
-				float32 dynamicFriction = 0.4f;
-				float32 restitution = 0.0f; // 0 = pas de rebond, 1 = rebond parfait
+				float32 density = 1.0f; ///< Masse volumique.
+				float32 staticFriction = 0.6f; ///< Frottement statique.
+				float32 dynamicFriction = 0.4f; ///< Frottement dynamique.
+				float32 restitution = 0.0f; ///< 0 = pas de rebond, 1 = rebond parfait
+				/// @brief Façon de combiner les frottements de deux matières.
 				NkCombine frictionMode =
 					NkCombine::NK_Combine_Multiply; // sqrt(a*b) usuel -> NK_Combine_Multiply puis sqrt
+				/// @brief Façon de combiner les restitutions de deux matières.
 				NkCombine restitutionMode = NkCombine::NK_Combine_Max;
 		};
 

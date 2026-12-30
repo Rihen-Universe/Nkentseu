@@ -46,30 +46,33 @@ namespace nkentseu {
 			 * @brief Un sommet et sa couleur, pour FillTriangleInterpolated.
 			 */
 			struct VertexColor {
-					Vertex position;
-					Color color;
+					Vertex position; ///< Sommet.
+					Color color; ///< Couleur du sommet.
 
+					/// @brief Construit un sommet et une couleur par défaut.
 					VertexColor() : position(), color() {
 					}
 
+					/// @brief Construit à partir d'un sommet et d'une couleur.
 					VertexColor(const Vertex &inPosition, const Color &inColor) : position(inPosition), color(inColor) {
 					}
 
+					/// @brief Construit à partir d'une position et de composantes de couleur de 0 à 255.
 					VertexColor(float32 x, float32 y, float32 z, uint8 r, uint8 g, uint8 b, uint8 a = 255u)
 						: position(x, y, z), color(r, g, b, a) {
 					}
 			};
 
-			NkVector<uint8> pixels;
-			NkVector<float32> depth;
-			uint32 width = 0;
-			uint32 height = 0;
-			uint32 stride = 0;
-			uint32 clipMinX = 0;
-			uint32 clipMinY = 0;
-			uint32 clipMaxX = 0;
-			uint32 clipMaxY = 0;
-			bool depthEnabled = true;
+			NkVector<uint8> pixels; ///< Pixels de l'image de rendu.
+			NkVector<float32> depth; ///< Tampon de profondeur.
+			uint32 width = 0; ///< Largeur en pixels.
+			uint32 height = 0; ///< Hauteur en pixels.
+			uint32 stride = 0; ///< Pas d'une ligne de pixels.
+			uint32 clipMinX = 0; ///< Bord gauche du rectangle de rognage.
+			uint32 clipMinY = 0; ///< Bord haut du rectangle de rognage.
+			uint32 clipMaxX = 0; ///< Bord droit du rectangle de rognage.
+			uint32 clipMaxY = 0; ///< Bord bas du rectangle de rognage.
+			bool depthEnabled = true; ///< Vrai si le test de profondeur est actif.
 
 			/**
 			 * @fn Resize
@@ -651,7 +654,7 @@ namespace nkentseu {
 			}
 
 			static float32 ColorTo255(float32 c) {
-				// Legacy Color stores normalized channels [0..1]. Keep compatibility if [0..255] is passed.
+				// L'ancien type Color garde des composantes normalisées [0..1] ; les valeurs [0..255] passent aussi.
 				if (c >= 0.0f && c <= 1.0f) {
 					return c * 255.0f;
 				}
@@ -723,35 +726,35 @@ namespace nkentseu {
 			void *dibDC = nullptr;	   ///< HDC mémoire
 			void *dibBits = nullptr;   ///< Pointeur pixels DIB
 #elif defined(NKENTSEU_WINDOWING_XLIB)
-			void *display = nullptr;
-			unsigned long window = 0;
+			void *display = nullptr; ///< Connexion à l'affichage X (Display*).
+			unsigned long window = 0; ///< Fenêtre X.
 			void *gc = nullptr;		 ///< GC
 			void *ximage = nullptr;	 ///< XImage
 			void *shmInfo = nullptr; ///< XShmSegmentInfo*
-			bool useSHM = false;
-			int shmid = -1;
+			bool useSHM = false; ///< Vrai si la mémoire partagée (XShm) sert à présenter.
+			int shmid = -1; ///< Identifiant du segment de mémoire partagée.
 #elif defined(NKENTSEU_WINDOWING_XCB)
-			void *connection = nullptr;
-			unsigned long window = 0;
+			void *connection = nullptr; ///< Connexion XCB.
+			unsigned long window = 0; ///< Fenêtre XCB.
 			uint32 gc = 0; ///< xcb_gcontext_t
 #elif defined(NKENTSEU_WINDOWING_WAYLAND)
-			void *wlDisplay = nullptr;
-			void *wlSurface = nullptr;
-			void *wlBuffer = nullptr;
-			void *shmPixels = nullptr;
-			bool waylandConfigured = false;
-			uint32 shmStride = 0;
-			uint64 shmSize = 0;
+			void *wlDisplay = nullptr; ///< Affichage Wayland (wl_display*).
+			void *wlSurface = nullptr; ///< Surface Wayland (wl_surface*).
+			void *wlBuffer = nullptr; ///< Tampon Wayland (wl_buffer*).
+			void *shmPixels = nullptr; ///< Pixels en mémoire partagée.
+			bool waylandConfigured = false; ///< Vrai une fois la surface Wayland configurée.
+			uint32 shmStride = 0; ///< Pas d'une ligne de la mémoire partagée, en octets.
+			uint64 shmSize = 0; ///< Taille de la mémoire partagée, en octets.
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
-			void *nativeWindow = nullptr;
+			void *nativeWindow = nullptr; ///< Fenêtre native Android (ANativeWindow*).
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-			void *nsView = nullptr;
-			void *cgContext = nullptr;
+			void *nsView = nullptr; ///< Vue Cocoa (NSView*).
+			void *cgContext = nullptr; ///< Contexte de dessin Core Graphics.
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-			const char *canvasId = "#canvas";
+			const char *canvasId = "#canvas"; ///< Sélecteur du canvas HTML.
 #endif
-			uint32 width = 0;
-			uint32 height = 0;
+			uint32 width = 0; ///< Largeur de la surface.
+			uint32 height = 0; ///< Hauteur de la surface.
 	};
 
 	// -------------------------------------------------------------------------
@@ -764,22 +767,38 @@ namespace nkentseu {
 	 */
 	class NkSoftwareContext final : public NkIGraphicsContext {
 		public:
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkSoftwareContext() = default;
+			/// @brief Détruit le contexte et libère ses ressources.
 			~NkSoftwareContext() override;
 
+			/// @brief Initialise le contexte logiciel sur la fenêtre `w` ; rend vrai en cas de succès.
 			bool Initialize(const NkWindow &w, const NkContextDesc &d) override;
+			/// @brief Libère les ressources du contexte.
 			void Shutdown() override;
+			/// @brief Dit si le contexte est initialisé et utilisable.
 			bool IsValid() const override;
+			/// @brief Commence une trame ; rend faux si on ne peut pas dessiner.
 			bool BeginFrame() override;
+			/// @brief Termine la trame en cours.
 			void EndFrame() override;
+			/// @brief Présente l'image à l'écran.
 			void Present() override;
+			/// @brief Redimensionne les tampons de rendu ; rend vrai en cas de succès.
 			bool OnResize(uint32 w, uint32 h) override;
+			/// @brief Active ou coupe la synchronisation verticale.
 			void SetVSync(bool enabled) override;
+			/// @brief Dit si la synchronisation verticale est active.
 			bool GetVSync() const override;
+			/// @brief Rend l'interface graphique de ce contexte.
 			NkGraphicsApi GetApi() const override;
+			/// @brief Rend les informations sur le contexte.
 			NkContextInfo GetInfo() const override;
+			/// @brief Rend la description utilisée à l'initialisation.
 			NkContextDesc GetDesc() const override;
+			/// @brief Rend les données natives du contexte (NkSoftwareContextData).
 			void *GetNativeContextData() override;
+			/// @brief Dit si le calcul est pris en charge.
 			bool SupportsCompute() const override;
 
 			/**

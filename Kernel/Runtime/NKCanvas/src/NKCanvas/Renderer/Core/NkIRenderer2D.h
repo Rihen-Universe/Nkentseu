@@ -51,6 +51,7 @@ namespace nkentseu {
 		 */
 		class NkIDrawable2D {
 			public:
+				/// @brief Détruit l'objet dessinable.
 				virtual ~NkIDrawable2D() = default;
 				/**
 				 * @fn Draw
@@ -74,6 +75,7 @@ namespace nkentseu {
 		 */
 		class NkIRenderer2D {
 			public:
+				/// @brief Détruit le moteur de rendu 2D.
 				virtual ~NkIRenderer2D() = default;
 
 				// ── Lifecycle ─────────────────────────────────────────────────────────

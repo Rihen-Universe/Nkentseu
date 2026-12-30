@@ -263,7 +263,7 @@ static void(APIENTRY *nkGlBlendEquation)(GLenum) = nullptr;
 namespace nkentseu {
 	namespace renderer {
 
-		// ── GLSL sources (compatible with GL 3.3 core and GLES 3.0) ─────────────────
+		// ── Sources GLSL (compatibles GL 3.3 cœur et GLES 3.0) ──────────────
 		static const char *kVertSrc =
 #if defined(NKENTSEU_WINDOWING_WAYLAND) || defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 			R"(#version 300 es

@@ -43,24 +43,46 @@ namespace nkentseu {
 				explicit NkSPHStoreGPU(NkSPHSolver *owner) : mOwner(owner) {
 				}
 
+				/// @brief Alloue les particules sur la carte.
+				/// @param device Périphérique.
+				/// @param desc Description.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *device, const NkEmitterDesc &desc) override;
+				/// @brief Libère les ressources.
+				/// @param device Périphérique.
 				void Shutdown(NkIDevice *device) override;
+				/// @brief Ajoute des particules.
+				/// @param births Les naissances.
+				/// @param n Leur nombre.
 				void Spawn(const NkParticleBirth *births, uint32 n) override;
+				/// @brief Fait avancer les particules sur la carte.
+				/// @param cmd Liste de commandes.
+				/// @param desc Description.
+				/// @param dt Durée.
+				/// @param stats Reçoit les mesures.
 				void Step(NkICommandBuffer *cmd, const NkEmitterDesc &desc, float32 dt,
 						  NkParticleStepStats &stats) override;
 
+				/// @brief Le tampon des instances.
+				/// @return Le tampon.
 				NkBufferHandle InstanceBuffer() const override {
 					return mInstances;
 				}
 
+				/// @brief Le nombre d'instances à dessiner.
+				/// @return Le compte.
 				uint32 DrawCount() const override {
 					return mCapacity;
 				}
 
+				/// @brief Le nombre de particules vivantes.
+				/// @return Le compte.
 				uint32 AliveCount() const override {
 					return mAliveCount;
 				}
 
+				/// @brief Dit si le stockage est sur la carte.
+				/// @return Vrai.
 				bool IsGPU() const override {
 					return true;
 				}

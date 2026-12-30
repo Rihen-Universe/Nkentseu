@@ -113,8 +113,8 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		enum class NkShaderStage : uint8 {
-			NK_ShaderStage_Vertex = 0,
-			NK_ShaderStage_Fragment = 1,
+			NK_ShaderStage_Vertex = 0, ///< Étage des sommets.
+			NK_ShaderStage_Fragment = 1, ///< Étage des fragments.
 		};
 
 		/**
@@ -128,14 +128,17 @@ namespace nkentseu {
 		 */
 		class NkShader {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkShader() noexcept = default;
 
+				/// @brief Détruit l'objet et libère ses ressources.
 				~NkShader() {
 					Destroy();
 				}
 
 				/// @brief Non-copyable (GPU resource).
 				NkShader(const NkShader &) = delete;
+				/// @brief Affectation interdite.
 				NkShader &operator=(const NkShader &) = delete;
 
 				/// @brief Movable.

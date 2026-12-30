@@ -7,6 +7,8 @@
 > « contexte graphique GPU » légitime : ce ne sont pas des canvas). Le kind
 > jenga est désormais `canvas` (macro `NKENTSEU_CANVAS`).
 
+> **Documentation des en-têtes (30/12/2026)** : toutes les déclarations publiques portent leur `@brief` en français.
+
 État actuel (mai 2026) : Abstraction GPU multi-backend (OpenGL/GLES/WebGL,
 Vulkan, DX11, DX12, Metal, Software) + chemin compute parallèle +
 Renderer2D backend-agnostic (SFML-like) + ressources GPU (NkTexture, NkSprite,

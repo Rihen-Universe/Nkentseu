@@ -19,6 +19,7 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/// @brief Un programme de shaders compilé.
 		struct NkShaderProgram {
 				// ATTENTION : `NkShaderHandle` ici est resolu selon l'ordre d'include
 				// dans le .cpp consommateur (peut etre soit le RHI, soit le renderer-side
@@ -26,19 +27,28 @@ namespace nkentseu {
 				// qualifies (::nkentseu::NkShaderHandle = RHI) :
 				::nkentseu::NkShaderHandle handle;	  ///< Renderer-side ID (cache lookup, hot-reload key)
 				::nkentseu::NkShaderHandle rhiHandle; ///< RHI shader handle (a passer aux pipelines)
-				NkString name;
-				NkString vertPath, fragPath, geomPath, compPath;
-				NkVector<uint8> vertBytecode, fragBytecode, geomBytecode;
-				uint64 vertMtime = 0, fragMtime = 0, geomMtime = 0;
-				bool valid = false;
+				NkString name; ///< Nom.
+				NkString vertPath, fragPath, geomPath, compPath; ///< Chemins des sources.
+				NkVector<uint8> vertBytecode, fragBytecode, geomBytecode; ///< Codes compilés.
+				uint64 vertMtime = 0, fragMtime = 0, geomMtime = 0; ///< Dates des sources.
+				bool valid = false; ///< Vrai si le programme est utilisable.
 		};
 
+		/// @brief La bibliothèque des shaders : chargement, rechargement à chaud et libération.
 		class NkShaderLibrary {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkShaderLibrary() = default;
+				/// @brief Libère les shaders.
 				~NkShaderLibrary();
 
+				/// @brief Initialise la bibliothèque.
+				/// @param device Périphérique.
+				/// @param api Interface graphique.
+				/// @param useNkSL Vrai pour compiler en NkSL.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *device, NkGraphicsApi api, bool useNkSL = false);
+				/// @brief Libère les ressources.
 				void Shutdown();
 
 				// NB : tous les handles renvoyes/recus sont les handles RHI
@@ -46,10 +56,25 @@ namespace nkentseu {
 				// NkGraphicsPipelineDesc::shader.
 
 				// ── Chargement depuis fichier ────────────────────────────────────────
+				/// @brief Charge un programme de sommets et de fragments.
+				/// @param vertPath Sommets.
+				/// @param fragPath Fragments.
+				/// @param name Nom.
+				/// @return La poignée.
 				::nkentseu::NkShaderHandle LoadVF(const NkString &vertPath, const NkString &fragPath,
 												  const NkString &name = "");
+				/// @brief Charge un programme avec géométrie.
+				/// @param vert Sommets.
+				/// @param geom Géométrie.
+				/// @param frag Fragments.
+				/// @param name Nom.
+				/// @return La poignée.
 				::nkentseu::NkShaderHandle LoadVGF(const NkString &vert, const NkString &geom, const NkString &frag,
 												   const NkString &name = "");
+				/// @brief Charge un programme de calcul.
+				/// @param compPath Chemin.
+				/// @param name Nom.
+				/// @return La poignée.
 				::nkentseu::NkShaderHandle LoadCompute(const NkString &compPath, const NkString &name = "");
 
 				// ── Chargement depuis source ─────────────────────────────────────────
@@ -76,14 +101,23 @@ namespace nkentseu {
 				void SetVariant(const NkString &name, const NkString &variant);
 
 				// ── Hot-reload (polling en développement) ────────────────────────────
+				/// @brief Recharge les programmes dont la source a changé.
 				void PollHotReload();
 
+				/// @brief Dit si des rechargements sont en attente.
+				/// @return Vrai si oui.
 				bool HasPendingReloads() const {
 					return mPendingReload;
 				}
 
 				// ── Accès ────────────────────────────────────────────────────────────
+				/// @brief Cherche un programme par son nom.
+				/// @param name Nom.
+				/// @return La poignée.
 				::nkentseu::NkShaderHandle Find(const NkString &name) const;
+				/// @brief Le programme d'une poignée.
+				/// @param h Poignée.
+				/// @return Le programme, ou nul.
 				const NkShaderProgram *Get(::nkentseu::NkShaderHandle h) const;
 
 				/// @brief Retourne le handle RHI shader stocke par Recompile/CompileVF.
@@ -111,10 +145,15 @@ namespace nkentseu {
 				/// demandés. Un shader qui n'a pas été chargé n'est ni valide ni en
 				/// échec : il est absent des deux nombres.
 				uint32 GetValidProgramCount() const;
+				/// @brief Le nombre de programmes.
+				/// @return Le compte.
 				uint32 GetProgramCount() const;
 
 				// ── Libération ───────────────────────────────────────────────────────
+				/// @brief Libère un programme et remet la poignée à vide.
+				/// @param h Poignée.
 				void Release(::nkentseu::NkShaderHandle &h);
+				/// @brief Libère tous les programmes.
 				void ReleaseAll();
 
 			private:

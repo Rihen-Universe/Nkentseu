@@ -19,7 +19,7 @@
 namespace nkentseu {
 	namespace nkgui {
 
-		/// Les langues de la famille, dans l'ordre des colonnes d'une table.
+		/// @brief Les langues de la famille, dans l'ordre des colonnes d'une table.
 		///
 		/// ⚠️ EN AJOUT SEUL, ET STRICTEMENT. Chaque table declaree par une
 		///    application porte ses colonnes DANS CET ORDRE : inserer une langue au
@@ -61,8 +61,8 @@ namespace nkentseu {
 		 * colonnes.
 		 */
 		struct NkGuiTranslation {
-				const char *key;
-				const char *s[kNkGuiLanguages];
+				const char *key; ///< Clé du texte.
+				const char *s[kNkGuiLanguages]; ///< Texte dans chaque langue.
 		};
 
 		/**
@@ -177,19 +177,19 @@ namespace nkentseu {
 		 * @brief Le releve, pour qu'une sonde puisse juger sans deviner.
 		 */
 		struct NkGuiLanguagesReport {
-				int32 tables = 0;
-				int32 entries = 0;
-				int32 overrides = 0;
-				uint32 requests = 0;
-				uint32 servedByOverride = 0;
-				uint32 servedByTable = 0;
-				uint32 englishFallback = 0;
-				/// 🔴 LE CHIFFRE QUI COMPTE. Une cle qui retombe sur elle-meme est un
+				int32 tables = 0; ///< Nombre de tables lues.
+				int32 entries = 0; ///< Nombre d'entrées lues.
+				int32 overrides = 0; ///< Nombre de surcharges.
+				uint32 requests = 0; ///< Nombre de traductions demandées.
+				uint32 servedByOverride = 0; ///< Demandes servies par une surcharge.
+				uint32 servedByTable = 0; ///< Demandes servies par la table.
+				uint32 englishFallback = 0; ///< Demandes retombées sur l'anglais.
+				/// @brief 🔴 LE CHIFFRE QUI COMPTE. Une cle qui retombe sur elle-meme est un
 				///    libelle qu'on a oublie de traduire ; sans ce compteur, il ne se
 				///    voit qu'a l'ecran, et seulement par quelqu'un qui parle la
 				///    langue.
 				uint32 keyFallback = 0;
-				NkString lastWithoutTranslation;
+				NkString lastWithoutTranslation; ///< Dernière clé restée sans traduction.
 		};
 
 		/**

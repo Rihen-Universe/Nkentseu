@@ -46,12 +46,14 @@ namespace nkentseu {
 		constexpr int32 kSdTexels = 8;			 ///< texels interieurs par cote d'une carte
 		constexpr int32 kSdTile = kSdTexels + 2; ///< avec le bord d'un texel
 
+		/// @brief La grille des sondes d'éclairement.
 		struct NkSdGrid {
 				float32 origin[3] = {0.f, 0.f, 0.f}; ///< position de la sonde (0, 0, 0)
 				float32 pas = 1.f;					  ///< metres entre deux sondes
-				int32 nx = 2, ny = 2, nz = 2;
+				int32 nx = 2, ny = 2, nz = 2; ///< Nombre de sondes par axe.
 		};
 
+		/// @brief Les réglages du calcul des sondes.
 		struct NkSdSettings {
 				int32 rays = 768;			   ///< rayons par sonde
 				float32 backThreshold = 0.25f; ///< au-dela de cette part de rayons « de dos », la sonde est eteinte
@@ -66,8 +68,8 @@ namespace nkentseu {
 				/// 0. Sans reponse en 0,5 s, la cuisson reprend 2 -> 0 (jamais de blocage a la fermeture). Une autre
 				/// valeur (-1) : plus rien.
 				const float32 *prio = nullptr;
-				const NkVector<uint16> *start = nullptr;
-				NkAtomic<int32> *publication = nullptr;
+				const NkVector<uint16> *start = nullptr; ///< Valeurs de départ, nul sans départ.
+				NkAtomic<int32> *publication = nullptr; ///< Compteur publié pendant le calcul.
 				int32 *faites = nullptr; ///< ecrit avant chaque publication : le nombre de sondes deja recuites
 				/// @brief (19/11/2026) ETAPE 5, BRIQUE 3 : les rayons d'un LOT de sondes par un autre traceur
 				/// (la carte : renderer::NkTcSondesGPU) ; la reduction en texels reste celle du processeur. Nul : le
@@ -83,15 +85,17 @@ namespace nkentseu {
 								  bool mutation, const NkTcSettings &r, float32 *texels8, uint64 *rays) = nullptr;
 		};
 
+		/// @brief Les mesures du calcul des sondes.
 		struct NkSdStats {
-				float64 ms = 0.0;
-				uint64 rays = 0;
-				int32 sondes = 0, eteintes = 0;
+				float64 ms = 0.0; ///< Durée, en millisecondes.
+				uint64 rays = 0; ///< Nombre de rayons.
+				int32 sondes = 0, eteintes = 0; ///< Sondes calculées et sondes éteintes.
 		};
 
+		/// @brief Le volume des sondes calculées.
 		struct NkSdVolume {
-				NkSdGrid grid;
-				int32 W = 0, H = 0, D = 0;
+				NkSdGrid grid; ///< La grille.
+				int32 W = 0, H = 0, D = 0; ///< Dimensions du volume.
 				NkVector<uint16> texels; ///< W x H x D x 4 demi-flottants (RGBA16F)
 				/// @brief (09/12/2026) les sondes de REFLET rangees en fin de volume, 2 tranches chacune
 				///        (NkReflectionProbes.h) ;
@@ -117,10 +121,16 @@ namespace nkentseu {
 
 		/// @brief L'octaedre (replie sur Y, plan (x, z)) : direction -> [-1, 1]^2 et retour.
 		void NkSdOctEncoder(const float32 d[3], float32 p[2]);
+		/// @brief Décode une direction rangée sur un octaèdre.
+		/// @param p Les deux coordonnées.
+		/// @param d Reçoit la direction.
 		void NkSdOctDecoder(const float32 p[2], float32 d[3]);
 
 		/// @brief Conversion flottant -> demi-flottant (arrondi au plus proche) et retour.
 		uint16 NkSdToHalf(float32 f);
+		/// @brief Convertit un réel sur 16 bits.
+		/// @param h La valeur.
+		/// @return Le réel.
 		float32 NkSdFromHalf(uint16 h);
 
 		/// @brief Banc sans scene externe (octaedre, demi-flottants, four blanc, mur) ; rend le nombre

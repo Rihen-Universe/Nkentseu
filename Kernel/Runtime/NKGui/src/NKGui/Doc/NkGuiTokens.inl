@@ -13,7 +13,7 @@ namespace nkentseu {
 	namespace nkgui {
 
 		namespace detail {
-			/// ⚠️ UN POINTEUR, PAS UNE COPIE — et c'est la table de l'hôte.
+			/// ⚠️ UN POINTEUR, PAS UNE COPIE : et c'est la table de l'hôte.
 			///    Copier la table ici ferait deux vérités : changer de thème
 			///    n'aurait aucun effet sur le montage, et le défaut serait muet.
 			inline NkGuiTokenTable *&NkGTokenRegistry() noexcept {
@@ -42,8 +42,9 @@ namespace nkentseu {
 			/// ⚠️ IL EN PORTE, ET C'EST LA RAISON DE CETTE FONCTION. `sens` et le
 			///    nom du jeton sont écrits entre guillemets dans le document ;
 			///    les garder ferait un jeton nommé `"@info.ecrit"` que personne
-			///    ne trouverait jamais — un défaut muet, puisque la résolution
+			///    ne trouverait jamais : un défaut muet, puisque la résolution
 			///    échouerait « normalement ».
+			/// @param lex Lexème lu.
 			inline NkString NkGJBareText(NkStringView lex) noexcept {
 				const char *d = lex.Data();
 				usize n = lex.Size();

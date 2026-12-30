@@ -34,24 +34,39 @@ namespace nkentseu {
 			}
 
 			// ── Parsing curseur (zero-STL) ───────────────────────────────────
+			/// @brief Dit si un caractère est un blanc.
+			/// @param c Caractère.
+			/// @return Vrai si oui.
 			inline bool IsWS(char c) {
 				return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 			}
 
+			/// @brief Dit si un caractère est un blanc horizontal.
+			/// @param c Caractère.
+			/// @return Vrai si oui.
 			inline bool IsHSpace(char c) {
 				return c == ' ' || c == '\t' || c == '\r';
 			}
 
+			/// @brief Saute les blancs.
+			/// @param p Curseur, avancé.
+			/// @param end Fin du tampon.
 			inline void SkipWS(const char *&p, const char *end) {
 				while (p < end && IsWS(*p))
 					++p;
 			}
 
+			/// @brief Saute les blancs horizontaux.
+			/// @param p Curseur, avancé.
+			/// @param end Fin du tampon.
 			inline void SkipHSpace(const char *&p, const char *end) {
 				while (p < end && IsHSpace(*p))
 					++p;
 			}
 
+			/// @brief Avance à la fin de la ligne.
+			/// @param p Curseur, avancé.
+			/// @param end Fin du tampon.
 			inline void SkipToEOL(const char *&p, const char *end) {
 				while (p < end && *p != '\n')
 					++p;
@@ -103,10 +118,18 @@ namespace nkentseu {
 				return neg ? -val : val;
 			}
 
+			/// @brief Lit un nombre réel.
+			/// @param p Curseur, avancé.
+			/// @param end Fin du tampon.
+			/// @return La valeur.
 			inline float32 ParseFloat(const char *&p, const char *end) {
 				return (float32)ParseDouble(p, end);
 			}
 
+			/// @brief Lit un entier sur 64 bits.
+			/// @param p Curseur, avancé.
+			/// @param end Fin du tampon.
+			/// @return La valeur.
 			inline int64 ParseInt64(const char *&p, const char *end) {
 				SkipHSpace(p, end);
 				bool neg = false;
@@ -122,6 +145,10 @@ namespace nkentseu {
 				return neg ? -val : val;
 			}
 
+			/// @brief Lit un entier sur 32 bits.
+			/// @param p Curseur, avancé.
+			/// @param end Fin du tampon.
+			/// @return La valeur.
 			inline int32 ParseInt(const char *&p, const char *end) {
 				return (int32)ParseInt64(p, end);
 			}
@@ -134,6 +161,10 @@ namespace nkentseu {
 				return ParseDouble(p, end);
 			}
 
+			/// @brief Lit un entier sur 64 bits après des blancs.
+			/// @param p Curseur, avancé.
+			/// @param end Fin du tampon.
+			/// @return La valeur.
 			inline int64 ParseInt64WS(const char *&p, const char *end) {
 				SkipWS(p, end);
 				return ParseInt64(p, end);
@@ -151,14 +182,23 @@ namespace nkentseu {
 			}
 
 			// ── Lecture binaire little-endian ────────────────────────────────
+			/// @brief Lit un entier non signé de 16 bits en petit-boutiste.
+			/// @param d Les octets.
+			/// @return La valeur.
 			inline uint16 ReadU16LE(const uint8 *d) {
 				return (uint16)(d[0] | (d[1] << 8));
 			}
 
+			/// @brief Lit un entier non signé de 32 bits en petit-boutiste.
+			/// @param d Les octets.
+			/// @return La valeur.
 			inline uint32 ReadU32LE(const uint8 *d) {
 				return (uint32)(d[0] | (d[1] << 8) | (d[2] << 16) | ((uint32)d[3] << 24));
 			}
 
+			/// @brief Lit un réel de 32 bits en petit-boutiste.
+			/// @param d Les octets.
+			/// @return La valeur.
 			inline float32 ReadF32LE(const uint8 *d) {
 				union {
 						uint32 u;
@@ -169,10 +209,16 @@ namespace nkentseu {
 				return c.f;
 			}
 
+			/// @brief Lit un entier non signé de 64 bits en petit-boutiste.
+			/// @param d Les octets.
+			/// @return La valeur.
 			inline uint64 ReadU64LE(const uint8 *d) {
 				return (uint64)ReadU32LE(d) | ((uint64)ReadU32LE(d + 4) << 32);
 			}
 
+			/// @brief Lit un réel de 64 bits en petit-boutiste.
+			/// @param d Les octets.
+			/// @return La valeur.
 			inline float64 ReadF64LE(const uint8 *d) {
 				union {
 						uint64 u;
@@ -184,6 +230,8 @@ namespace nkentseu {
 			}
 
 			// ── Englobant global + par sous-mesh ─────────────────────────────
+			/// @brief Calcule la boîte englobante d'un maillage chargé.
+			/// @param m Le maillage.
 			inline void ComputeBounds(NkGLTFMeshData &m) {
 				if (m.vertices.Empty())
 					return;

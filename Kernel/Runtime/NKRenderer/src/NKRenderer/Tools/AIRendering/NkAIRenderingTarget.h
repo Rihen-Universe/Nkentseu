@@ -46,8 +46,9 @@ namespace nkentseu {
 		// =========================================================================
 		// Canaux de données capturés
 		// =========================================================================
+		/// @brief Les canaux exportés pour l'apprentissage.
 		enum class NkAIChannel : uint32 {
-			NK_AIChannel_None = 0,
+			NK_AIChannel_None = 0, ///< Aucun canal.
 			NK_AIChannel_Color = 1 << 0,	   ///< RGBA rendu
 			NK_AIChannel_Depth = 1 << 1,	   ///< profondeur linéarisée
 			NK_AIChannel_Normal = 1 << 2,	   ///< normales world-space
@@ -57,10 +58,18 @@ namespace nkentseu {
 			NK_AIChannel_Custom = 1 << 6,	   ///< texture user-définie
 		};
 
+		/// @brief Réunit des canaux.
+		/// @param a Premier.
+		/// @param b Second.
+		/// @return La réunion.
 		inline NkAIChannel operator|(NkAIChannel a, NkAIChannel b) {
 			return (NkAIChannel)((uint32)a | (uint32)b);
 		}
 
+		/// @brief Dit si un masque contient un canal.
+		/// @param mask Masque.
+		/// @param flag Canal.
+		/// @return Vrai s'il le contient.
 		inline bool NkAIHas(NkAIChannel mask, NkAIChannel flag) {
 			return ((uint32)mask & (uint32)flag) != 0;
 		}
@@ -68,6 +77,7 @@ namespace nkentseu {
 		// =========================================================================
 		// Format des données CPU après readback
 		// =========================================================================
+		/// @brief Le format des données exportées.
 		enum class NkAIDataFormat : uint8 {
 			NK_AIDataFormat_Uint8 = 0, ///< [0,255] normalisé : inference légère
 			NK_AIDataFormat_FP16 = 1,  ///< float16 : inférence GPU (ONNX, TensorRT)
@@ -77,22 +87,23 @@ namespace nkentseu {
 		// =========================================================================
 		// Frame de données prête pour l'inférence
 		// =========================================================================
+		/// @brief Une image exportée avec ses canaux.
 		struct NkAIFrame {
-				uint64 frameIndex = 0;
-				uint32 width = 0;
-				uint32 height = 0;
-				NkAIChannel channels = NkAIChannel::NK_AIChannel_None;
-				NkAIDataFormat format = NkAIDataFormat::NK_AIDataFormat_FP32;
-				float32 timestamp = 0.f;
+				uint64 frameIndex = 0; ///< Numéro de l'image.
+				uint32 width = 0; ///< Largeur.
+				uint32 height = 0; ///< Hauteur.
+				NkAIChannel channels = NkAIChannel::NK_AIChannel_None; ///< Canaux présents.
+				NkAIDataFormat format = NkAIDataFormat::NK_AIDataFormat_FP32; ///< Format des données.
+				float32 timestamp = 0.f; ///< Instant de capture.
 
 				/// @brief Pointeurs vers les buffers CPU (durée de vie limitée au callback)
 				const void *colorData = nullptr;
-				const void *depthData = nullptr;
-				const void *normalData = nullptr;
-				const void *albedoData = nullptr;
-				const void *motionData = nullptr;
-				const void *instanceIdData = nullptr;
-				const void *customData = nullptr;
+				const void *depthData = nullptr; ///< Profondeur, nul si absente.
+				const void *normalData = nullptr; ///< Normales, nul si absentes.
+				const void *albedoData = nullptr; ///< Albédo, nul si absent.
+				const void *motionData = nullptr; ///< Mouvement, nul si absent.
+				const void *instanceIdData = nullptr; ///< Identifiants d'instance, nul si absents.
+				const void *customData = nullptr; ///< Canal libre, nul si absent.
 
 				uint32 strideBytes = 0; ///< stride par ligne en bytes
 		};
@@ -100,20 +111,22 @@ namespace nkentseu {
 		// =========================================================================
 		// Callback déclenché quand une frame est prête côté CPU
 		// =========================================================================
+		/// @brief Fonction appelée quand une image est prête.
 		using NkAIFrameCallback = NkFunction<void(const NkAIFrame &)>;
 
 		// =========================================================================
 		// Descripteur de création
 		// =========================================================================
+		/// @brief La description d'une cible d'export.
 		struct NkAITargetDesc {
-				uint32 width = 1920;
-				uint32 height = 1080;
-				NkAIChannel channels = NkAIChannel::NK_AIChannel_Color;
-				NkAIDataFormat format = NkAIDataFormat::NK_AIDataFormat_FP32;
+				uint32 width = 1920; ///< Largeur.
+				uint32 height = 1080; ///< Hauteur.
+				NkAIChannel channels = NkAIChannel::NK_AIChannel_Color; ///< Canaux demandés.
+				NkAIDataFormat format = NkAIDataFormat::NK_AIDataFormat_FP32; ///< Format demandé.
 				uint32 ringSize = 3; ///< frames en vol simultanément
 				bool sync = false;	 ///< bloquant (mode debug/offline)
-				NkAIFrameCallback callback;
-				NkString name;
+				NkAIFrameCallback callback; ///< Fonction appelée pour chaque image.
+				NkString name; ///< Nom de la cible.
 				NkTexHandle customTex; ///< si NK_AIChannel_Custom
 		};
 
@@ -122,10 +135,21 @@ namespace nkentseu {
 		 */
 		class NkAIRenderingTarget {
 			public:
+				/// @brief Construit une cible d'export.
+				/// @param desc Description.
 				explicit NkAIRenderingTarget(const NkAITargetDesc &desc);
+				/// @brief Libère la cible.
 				~NkAIRenderingTarget();
 
 				// ── Capture (appelé chaque frame voulue) ─────────────────────────────
+				/// @brief Demande la capture de l'image.
+				/// @param cmd Liste de commandes.
+				/// @param colorTex Couleur.
+				/// @param depthTex Profondeur.
+				/// @param normalTex Normales.
+				/// @param albedoTex Albédo.
+				/// @param motionTex Mouvement.
+				/// @param instanceTex Identifiants d'instance.
 				void Capture(NkICommandBuffer *cmd, NkTexHandle colorTex, NkTexHandle depthTex = NkTexHandle::Null(),
 							 NkTexHandle normalTex = NkTexHandle::Null(), NkTexHandle albedoTex = NkTexHandle::Null(),
 							 NkTexHandle motionTex = NkTexHandle::Null(),
@@ -138,18 +162,28 @@ namespace nkentseu {
 				void WaitAll();
 
 				// ── Config dynamique ──────────────────────────────────────────────────
+				/// @brief Change la fonction appelée.
+				/// @param cb La fonction.
 				void SetCallback(NkAIFrameCallback cb);
+				/// @brief Active ou coupe la cible.
+				/// @param e Vrai pour l'activer.
 				void Enable(bool e);
 
+				/// @brief Dit si la cible est active.
+				/// @return Vrai si oui.
 				bool IsEnabled() const {
 					return mEnabled;
 				}
 
 				// ── Accès ─────────────────────────────────────────────────────────────
+				/// @brief La description de la cible.
+				/// @return La description.
 				const NkAITargetDesc &GetDesc() const {
 					return mDesc;
 				}
 
+				/// @brief Le nombre d'images capturées.
+				/// @return Le compte.
 				uint64 GetFrameCount() const {
 					return mCaptureCount;
 				}
@@ -183,24 +217,40 @@ namespace nkentseu {
 		 */
 		class NkAIRenderingSystem {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkAIRenderingSystem() = default;
+				/// @brief Détruit les cibles.
 				~NkAIRenderingSystem();
 
+				/// @brief Initialise le système d'export.
+				/// @param device Périphérique.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *device);
+				/// @brief Libère le système.
 				void Shutdown();
 
 				// ── Gestion des cibles ────────────────────────────────────────────────
+				/// @brief Crée une cible.
+				/// @param desc Description.
+				/// @return La cible, ou nul.
 				NkAIRenderingTarget *Create(const NkAITargetDesc &desc);
+				/// @brief Détruit une cible et remet le pointeur à nul.
+				/// @param target La cible.
 				void Destroy(NkAIRenderingTarget *&target);
 
 				// ── Flush global (appeler en fin de frame, après Submit) ───────────────
+				/// @brief Traite les relectures terminées.
 				void FlushReadbacks();
 
 				// ── Capacités ─────────────────────────────────────────────────────────
+				/// @brief Dit si la relecture asynchrone est possible.
+				/// @return Vrai si oui.
 				bool IsAsyncReadbackSupported() const {
 					return mAsyncSupported;
 				}
 
+				/// @brief Le nombre de cibles.
+				/// @return Le compte.
 				uint32 GetTargetCount() const {
 					return (uint32)mTargets.Size();
 				}

@@ -66,7 +66,7 @@ namespace nkentseu {
 			/// premier `vec3` : sans erreur, avec une valeur credible.
 			struct NkMatParamExpose {
 					NkString name; ///< le nom PUBLIC, celui qu'emploie le code du jeu
-					NkTypeId type = NK_TYPE_INVALID;
+					NkTypeId type = NK_TYPE_INVALID; ///< Type du paramètre exposé.
 					uint32 offset = 0; ///< en octets, depuis le debut du bloc
 					/// @brief ⚠️ REMPLISSAGE A EMETTRE AVANT CE MEMBRE, en nombre de reels.
 					///
@@ -83,11 +83,12 @@ namespace nkentseu {
 					/// et c'est alors l'editeur qui montre l'une pendant que le
 					/// moteur envoie l'autre.
 					NkGraphValue fallback;
-					bool bornes = false;
+					bool bornes = false; ///< Vrai si le paramètre porte des bornes.
+					/// @brief Bornes basse et haute du paramètre, lues seulement si bornes est vrai.
 					float32 minBound = 0.f, maxBound = 0.f;
 					/// @brief D'ou il vient, pour qu'un message d'erreur puisse le designer.
 					NkNodeId node = NK_NODE_INVALID;
-					NkString socket;
+					NkString socket; ///< Nom de la prise qui porte le paramètre.
 			};
 
 			// ── (a) UNE SORTIE NOMMEE, PAR MATERIAU, COTE PROCESSEUR ─────────
@@ -100,7 +101,7 @@ namespace nkentseu {
 					NkString name;		   ///< le nom PUBLIC, celui qu'emploie le code de jeu
 					NkString etage;		   ///< le MOT choisi par l'auteur, recopie tel quel
 					uint32 components = 0; ///< 1 (un reel) ou 3 (une couleur)
-					float32 value[3] = {0.f, 0.f, 0.f};
+					float32 value[3] = {0.f, 0.f, 0.f}; ///< Valeur de la sortie, sur trois composantes.
 
 					/// @brief ⚠️ LA VALEUR CI-DESSUS N'EXISTE QUE POUR L'ETAGE (a).
 					///
@@ -138,8 +139,9 @@ namespace nkentseu {
 					NkNodeId node = NK_NODE_INVALID; ///< pour qu'un message puisse la designer
 			};
 
+			/// @brief Résultat de la compilation d'un graphe de matériau.
 			struct NkMatCompileResult {
-					bool ok = false;
+					bool ok = false; ///< Vrai si la compilation a réussi.
 					NkString source; ///< le NkSL emis
 					NkString error;	 ///< renseigne SEULEMENT si ok == false
 
@@ -163,7 +165,13 @@ namespace nkentseu {
 					/// declare aucune : le cas de tous les graphes existants.
 					NkVector<NkMatMaterialOutput> outputs;
 
+					/// @brief Cherche un paramètre exposé par son nom.
+					/// @param name Nom du paramètre.
+					/// @return Le paramètre, ou nul s'il n'existe pas.
 					const NkMatParamExpose *FindParam(const char *name) const;
+					/// @brief Cherche une sortie du matériau par son nom.
+					/// @param name Nom de la sortie.
+					/// @return La sortie, ou nul si elle n'existe pas.
 					const NkMatMaterialOutput *FindOutput(const char *name) const;
 			};
 

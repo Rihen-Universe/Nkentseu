@@ -27,7 +27,7 @@
  *          Les freins, les ressorts et la hauteur de caisse sont du MATÉRIEL : ils sont
  *          calculés une fois, à la masse de la fiche (`nominalMassKg`), puis ne bougent
  *          plus. `massKg` est la masse simulée. Une fiche faussée (masse ×2) garde donc
- *          les freins et les ressorts de la vraie voiture — c'est ce que la contre-épreuve
+ *          les freins et les ressorts de la vraie voiture : c'est ce que la contre-épreuve
  *          du banc exige : une erreur de fiche doit se VOIR, pas être compensée.
  * @ingroup PhysicsModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -61,55 +61,55 @@ namespace nkentseu {
 				/** @brief Le nombre maximal de points de la courbe de couple (taille de curveRpm et curveNm). */
 				static constexpr uint32 kMaxCurve = 16;
 				// ── la caisse ──────────────────────────────────────────────────
-				float32 massKg = 0.f;		 // masse SIMULÉE (kg)
-				float32 nominalMassKg = 0.f; // masse de la fiche : freins, ressorts, assiette
-				float32 length = 0.f, width = 0.f, height = 0.f;
-				float32 wheelBase = 0.f;
-				float32 trackFront = 0.f; // 0 avec trois roues : une seule roue avant, au milieu
-				float32 trackRear = 0.f;
-				uint32 wheelCount = 4;		// 4, ou 3 (une roue avant)
-				float32 frontWeight = 0.5f; // part du poids sur l'essieu avant, à l'arrêt
-				float32 cgHeight = 0.5f;	// hauteur du centre de gravité (m)
-				float32 groundClearance = 0.15f;
-				float32 wheelRadiusFront = 0.33f, wheelRadiusRear = 0.33f; // rayon SOUS CHARGE (m)
+				float32 massKg = 0.f;		 ///< masse SIMULÉE (kg)
+				float32 nominalMassKg = 0.f; ///< masse de la fiche : freins, ressorts, assiette
+				float32 length = 0.f, width = 0.f, height = 0.f; ///< Longueur, largeur et hauteur, en mètres.
+				float32 wheelBase = 0.f; ///< Empattement.
+				float32 trackFront = 0.f; ///< 0 avec trois roues : une seule roue avant, au milieu
+				float32 trackRear = 0.f; ///< Voie arrière.
+				uint32 wheelCount = 4;		///< 4, ou 3 (une roue avant)
+				float32 frontWeight = 0.5f; ///< part du poids sur l'essieu avant, à l'arrêt
+				float32 cgHeight = 0.5f;	///< hauteur du centre de gravité (m)
+				float32 groundClearance = 0.15f; ///< Garde au sol.
+				float32 wheelRadiusFront = 0.33f, wheelRadiusRear = 0.33f; ///< rayon SOUS CHARGE (m)
 				// ── suspension, pneus, freins (matériel : calculé à nominalMassKg) ──
-				float32 suspTravel = 0.2f; // course (m)
-				float32 stiffness = 0.f;   // N/m par roue
-				float32 damping = 0.f;	   // N.s/m par roue
-				float32 brakeForceN = 0.f; // N par roue (ABS : c'est l'adhérence qui borne)
-				float32 tyreMu = 0.9f;
-				float32 tyreLoadSensitivity = 0.f; // k de NkVehicleTuning::loadSensitivity (0 = aucune)
-				float32 rollingResistance = 0.012f;
-				float32 corneringDrag = 0.083f;
-				float32 maxSteerDeg = 33.f;
-				float32 dragCd = 0.35f, frontalArea = 2.f;
+				float32 suspTravel = 0.2f; ///< course (m)
+				float32 stiffness = 0.f;   ///< N/m par roue
+				float32 damping = 0.f;	   ///< N.s/m par roue
+				float32 brakeForceN = 0.f; ///< N par roue (ABS : c'est l'adhérence qui borne)
+				float32 tyreMu = 0.9f; ///< Adhérence des pneus.
+				float32 tyreLoadSensitivity = 0.f; ///< k de NkVehicleTuning::loadSensitivity (0 = aucune)
+				float32 rollingResistance = 0.012f; ///< Coefficient de résistance au roulement.
+				float32 corneringDrag = 0.083f; ///< Coefficient de traînée en virage.
+				float32 maxSteerDeg = 33.f; ///< Braquage maximal, en degrés.
+				float32 dragCd = 0.35f, frontalArea = 2.f; ///< Coefficient de traînée et surface frontale.
 				// ── le moteur ──────────────────────────────────────────────────
-				uint32 curveCount = 0;
-				float32 curveRpm[kMaxCurve] = {};
-				float32 curveNm[kMaxCurve] = {};
-				float32 powerW = 0.f, powerRpm = 0.f; // publics : servent au contrôle
-				float32 torqueNm = 0.f, torqueRpm = 0.f;
-				float32 idleRpm = 750.f;
-				float32 launchRpm = 2000.f;		 // départ embrayé (manuelle) ou calage du convertisseur
-				float32 redlineRpm = 6000.f;	 // coupure d'allumage
-				float32 engineBrakeFrac = 0.15f; // couple de frein moteur / couple maxi
+				uint32 curveCount = 0; ///< Nombre de points de la courbe de couple.
+				float32 curveRpm[kMaxCurve] = {}; ///< Régimes de la courbe.
+				float32 curveNm[kMaxCurve] = {}; ///< Couples de la courbe, en N.m.
+				float32 powerW = 0.f, powerRpm = 0.f; ///< publics : servent au contrôle
+				float32 torqueNm = 0.f, torqueRpm = 0.f; ///< Couple maximal et son régime.
+				float32 idleRpm = 750.f; ///< Régime de ralenti.
+				float32 launchRpm = 2000.f;		 ///< départ embrayé (manuelle) ou calage du convertisseur
+				float32 redlineRpm = 6000.f;	 ///< coupure d'allumage
+				float32 engineBrakeFrac = 0.15f; ///< couple de frein moteur / couple maxi
 				// ── la transmission ────────────────────────────────────────────
-				NkDriveLayout layout = NkDriveLayout::NK_DriveLayout_Rear;
-				bool automatic = false;
-				float32 converterStall = 0.f; // multiplication au calage (0 = embrayage sec)
-				uint32 gearCount = 0;
-				float32 gears[kMaxGears] = {};
-				float32 finalDrive = 1.f;
-				float32 efficiency = 0.87f;
-				float32 shiftTime = 0.4f;							// s sans traction pendant un passage
-				float32 rotInertiaA = 0.04f, rotInertiaB = 0.0025f; // 1 + a + b·(rapport total)²
-				float32 speedLimitMs = 0.f;							// limiteur de vitesse (0 = aucun)
+				NkDriveLayout layout = NkDriveLayout::NK_DriveLayout_Rear; ///< Roues motrices.
+				bool automatic = false; ///< Vrai si la boîte est automatique.
+				float32 converterStall = 0.f; ///< multiplication au calage (0 = embrayage sec)
+				uint32 gearCount = 0; ///< Nombre de rapports.
+				float32 gears[kMaxGears] = {}; ///< Les rapports.
+				float32 finalDrive = 1.f; ///< Rapport du pont.
+				float32 efficiency = 0.87f; ///< Rendement de la transmission.
+				float32 shiftTime = 0.4f;							///< s sans traction pendant un passage
+				float32 rotInertiaA = 0.04f, rotInertiaB = 0.0025f; ///< 1 + a + b·(rapport total)²
+				float32 speedLimitMs = 0.f;							///< limiteur de vitesse (0 = aucun)
 				// ── l'échelle (23/12/2026) ─────────────────────────────────────
-				// Plancher de la DEMI-HAUTEUR de la boîte du châssis (m). 0,1 m était
-				// écrit en dur dans NkBuildVehicle : juste pour une voiture, mais un
-				// jouet de 12 cm (cg 2 cm, garde 6 mm) y recevait une caisse de 20 cm
-				// de haut enfoncée de 8 cm dans le sol. Le défaut garde 0,1 : rien ne
-				// bouge pour les fiches existantes (NkBancConduite identique au bit).
+				/// @brief Plancher de la DEMI-HAUTEUR de la boîte du châssis (m). 0,1 m était
+				/// écrit en dur dans NkBuildVehicle : juste pour une voiture, mais un
+				/// jouet de 12 cm (cg 2 cm, garde 6 mm) y recevait une caisse de 20 cm
+				/// de haut enfoncée de 8 cm dans le sol. Le défaut garde 0,1 : rien ne
+				/// bouge pour les fiches existantes (NkBancConduite identique au bit).
 				float32 chassisMinHalfHeight = 0.1f;
 		};
 

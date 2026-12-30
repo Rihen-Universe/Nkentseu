@@ -287,7 +287,7 @@
 			const bool clicked =
 				ctx.ButtonBehavior(id, r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 
-			// Double-clic (ou Maj+Entrée pendant survol) → renommer — sauf si
+			// Double-clic (ou Maj+Entrée pendant survol) → renommer : sauf si
 			// l'appelant refuse le renommage de cet élément (allowRename=false).
 			const bool startRename = (hov && ctx.input.mouseDoubleClicked[0]) ||
 									 (hov && ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Enter) && ctx.input.shiftDown);
@@ -458,7 +458,7 @@
 		//
 		//  🔴 UNE OPTION, PAS UNE SECONDE FONCTION. Écrire `TabBarVertical` à
 		//     côté aurait donné deux dessins d'onglet, deux gestions de sélection
-		//     et deux jeux de couleurs — et le jour où l'onglet actif change
+		//     et deux jeux de couleurs : et le jour où l'onglet actif change
 		//     d'apparence, une seule des deux suivrait. C'est la faute que ce
 		//     dépôt nomme : *deux chemins qui peignent le même widget*.
 		//

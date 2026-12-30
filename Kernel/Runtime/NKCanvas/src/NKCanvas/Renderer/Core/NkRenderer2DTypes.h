@@ -72,9 +72,9 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkTransform2D {
-				NkVec2f position = {0.f, 0.f};
+				NkVec2f position = {0.f, 0.f}; ///< Position.
 				float32 rotation = 0.f; ///< radians
-				NkVec2f scale = {1.f, 1.f};
+				NkVec2f scale = {1.f, 1.f}; ///< Facteurs d'échelle.
 				NkVec2f origin = {0.f, 0.f}; ///< pivot point (local coords)
 
 				// Returns a 4x4 (column-major, but we store as float[16]) matrix
@@ -98,7 +98,7 @@ namespace nkentseu {
 		struct NkView2D {
 				NkVec2f center = {0.f, 0.f};   ///< center of view in world coords
 				NkVec2f size = {800.f, 600.f}; ///< visible area
-				float32 rotation = 0.f;
+				float32 rotation = 0.f; ///< Angle de rotation de la vue.
 
 				/**
 				 * @fn ToProjectionMatrix
@@ -237,12 +237,12 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		enum class NkPrimitiveType : uint8 {
-			NK_PrimitiveType_Points = 0,
-			NK_PrimitiveType_Lines = 1,
-			NK_PrimitiveType_Line_Strip = 2,
-			NK_PrimitiveType_Triangles = 3,
-			NK_PrimitiveType_Triangle_Strip = 4,
-			NK_PrimitiveType_Triangle_Fan = 5,
+			NK_PrimitiveType_Points = 0, ///< Points isolés.
+			NK_PrimitiveType_Lines = 1, ///< Segments deux à deux.
+			NK_PrimitiveType_Line_Strip = 2, ///< Ligne brisée.
+			NK_PrimitiveType_Triangles = 3, ///< Triangles trois à trois.
+			NK_PrimitiveType_Triangle_Strip = 4, ///< Bande de triangles.
+			NK_PrimitiveType_Triangle_Fan = 5, ///< Éventail de triangles.
 		};
 
 		// ── Vertex for 2D rendering ──────────────────────────────────────────────
@@ -275,10 +275,10 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkRenderStats2D {
-				uint32 drawCalls = 0;
-				uint32 vertexCount = 0;
-				uint32 indexCount = 0;
-				uint32 textureSwap = 0;
+				uint32 drawCalls = 0; ///< Nombre d'appels de dessin.
+				uint32 vertexCount = 0; ///< Nombre de sommets.
+				uint32 indexCount = 0; ///< Nombre d'indices.
+				uint32 textureSwap = 0; ///< Nombre de changements de texture.
 				uint32 flushes = 0;	   ///< les ENVOIS au dorsal (un par vidage du lot ; drawCalls compte les groupes)
 				uint32 newBuffers = 0; ///< les tampons NEUFS demandes au pilote pour ces envois (compte par DirectX 11)
 		};

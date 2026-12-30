@@ -43,8 +43,8 @@ namespace nkentseu {
 		/// NkRealisticRender.cpp, AmbianceDansListe, a l'identique).
 		struct NkRrAmbianceEffect {
 				float32 soleil[3] = {0.f, 0.f, 0.f}; ///< azimut, hauteur (0,5 deg au moins), force du temps reel
-				float32 turbidite = 3.f;
-				float32 shownSky = 1.f;
+				float32 turbidite = 3.f; ///< Trouble de l'atmosphère.
+				float32 shownSky = 1.f; ///< Intensité du ciel affiché.
 				const char *ambianceDesc =
 					"jour";				 ///< l'ambiance de la description : « jour » (lampes eteintes) ou « soir »
 				bool descSoleil = false; ///< le soleil de la description (traceur) : faux la nuit
@@ -52,13 +52,16 @@ namespace nkentseu {
 				bool withoutSun = false;							 ///< la nuit : ni soleil...
 				bool withoutSky = false;							 ///< ... ni ciel
 				bool withoutEmission = false;						 ///< le jour : les lampes eteintes
-				bool expoAuto = true;
+				bool expoAuto = true; ///< Vrai pour l'exposition automatique.
 				float32 key = 0.18f; ///< la cle de l'exposition automatique (celle du traceur)
-				float32 contraste = 1.f, saturation = 1.f, chaleur = 0.f;
-				int32 indexAmbiance = -1;
-				int32 tracerMinSpp = 0;
+				float32 contraste = 1.f, saturation = 1.f, chaleur = 0.f; ///< Contraste, saturation et chaleur.
+				int32 indexAmbiance = -1; ///< Indice de l'ambiance, -1 sans ambiance.
+				int32 tracerMinSpp = 0; ///< Échantillons minimaux du traceur.
 		};
 
+		/// @brief Les réglages d'un rendu pour une ambiance donnée.
+		/// @param a L'ambiance.
+		/// @return Les effets de l'ambiance.
 		NkRrAmbianceEffect NkRrAmbientEffect(const NkAmbiance &a);
 
 		/// @brief la transmission de l'air au soleil d'une hauteur donnee (Rayleigh + aerosols de la turbidite), rgb
@@ -69,11 +72,19 @@ namespace nkentseu {
 		/// 1), intensite (la force ; avec `physique`, attenuee par la transmission verte) ; `blanc` : un soleil blanc
 		/// (l'argile en jour neutre)
 		struct NkRrRealtimeSun {
-				float32 dir[3] = {0.f, -1.f, 0.f};
-				float32 color[3] = {1.f, 1.f, 1.f};
-				float32 intensite = 0.f;
+				float32 dir[3] = {0.f, -1.f, 0.f}; ///< Direction du soleil.
+				float32 color[3] = {1.f, 1.f, 1.f}; ///< Couleur du soleil.
+				float32 intensite = 0.f; ///< Intensité.
 		};
 
+		/// @brief Le soleil temps réel d'une position.
+		/// @param azimutDeg Azimut en degrés.
+		/// @param heightDeg Hauteur en degrés.
+		/// @param force Force.
+		/// @param turbidite Trouble de l'atmosphère.
+		/// @param physical Vrai pour le ciel physique.
+		/// @param white Point blanc.
+		/// @return Le soleil.
 		NkRrRealtimeSun NkRrComputeSun(float32 azimutDeg, float32 heightDeg, float32 force, float32 turbidite,
 										   bool physical, bool white);
 
@@ -87,22 +98,31 @@ namespace nkentseu {
 				bool night = false;		///< pas d'IBL du ciel ; ciel procedural presque noir ; vitre en miroir sombre
 				bool nightBackground =
 					false; ///< le fond derriere la vitre (sinon clair, brule en blanc par l'exposition)
-				float32 background[3] = {0.006f, 0.008f, 0.014f};
+				float32 background[3] = {0.006f, 0.008f, 0.014f}; ///< Couleur du fond de nuit.
 				float32 cielProcedural[3] = {0.004f, 0.005f, 0.008f}; ///< haut, horizon et sol du ciel procedural
 				float32 vitreAlbedo[3] = {0.02f, 0.022f, 0.028f};	  ///< la vitre de nuit : PBR opaque...
 				float32 vitreRugosite = 0.05f;						  ///< ... lisse (reste le reflet de la piece)
 		};
 
+		/// @brief Le rendu temps réel de la nuit.
+		/// @param withoutSky Vrai sans ciel.
+		/// @param prereglee Vrai pour la version préréglée.
+		/// @return Le fond de nuit.
 		NkRrRealtimeNight NkRrComputeNight(bool withoutSky, bool prereglee);
 
 		/// @brief L'AMBIANCE (IBL) DU TEMPS REEL : la porte du moteur borne l'intensite a 2, la teinte (blanc x
 		///        facteur) porte
 		/// le reste ; 0 sans IBL ou la nuit
 		struct NkRrRealtimeAmbient {
-				float32 intensite = 0.f;
-				float32 tint[3] = {1.f, 1.f, 1.f};
+				float32 intensite = 0.f; ///< Intensité de l'ambiant.
+				float32 tint[3] = {1.f, 1.f, 1.f}; ///< Teinte de l'ambiant.
 		};
 
+		/// @brief L'ambiant temps réel.
+		/// @param force Force.
+		/// @param withoutIbl Vrai sans éclairage par image.
+		/// @param night Vrai la nuit.
+		/// @return L'ambiant.
 		NkRrRealtimeAmbient NkRrComputeAmbient(float32 force, bool withoutIbl, bool night);
 
 		/// @brief (17/11/2026, temps-reel-realiste) LA PARITE SOLEIL / CIEL AVEC LE TRACEUR. Le soleil d'une ambiance
@@ -129,6 +149,10 @@ namespace nkentseu {
 		/// (03/12/2026) au ciel voile ou couvert (s.cielType) : Hosek melange au ciel couvert de la CIE,
 		/// la couche de nuages du type, a l'eclairement horizontal du type (IES)
 		constexpr int32 kNkRrCielW = 256, kNkRrCielH = 128;
+		/// @brief Calcule le ciel physique d'une scène.
+		/// @param s La scène.
+		/// @param turbidite Trouble de l'atmosphère.
+		/// @return L'intensité obtenue.
 		float32 NkRrPhysicalSky(NkScArchviz &s, float32 turbidite);
 		/// @brief (18/11/2026) LE CIEL DU TEMPS REEL A L'ECHELLE DU TRACEUR. Le temps reel normalise son
 		/// Hosek-Wilkie « zenith de reference = force du soleil » (NkRender3D, NkEnvironmentSystem), le traceur a
@@ -152,14 +176,20 @@ namespace nkentseu {
 
 		/// @brief le volume des sondes sur la carte : sa texture 3D (recreee si la taille change), son echantillonneur
 		struct NkRrGpuProbes {
-				NkTextureHandle tex;
-				NkSamplerHandle samp;
-				int32 W = 0, H = 0, D = 0;
+				NkTextureHandle tex; ///< Texture des sondes.
+				NkSamplerHandle samp; ///< Son échantillonneur.
+				int32 W = 0, H = 0, D = 0; ///< Dimensions de la grille.
 		};
 
 		/// @brief (21/12/2026) la texture et l'echantillonneur a la taille du volume, sans rien ecrire ; puis la
 		/// liaison seule d'une texture deja ecrite (NkRrMountProbes fait les deux et ecrit entre les deux)
 		bool NkRrOpenProbes(NkRenderer *r, const NkSdVolume &v, NkRrGpuProbes &gpu);
+		/// @brief Lie les sondes au moteur de rendu.
+		/// @param r Moteur.
+		/// @param g Grille.
+		/// @param v Volume.
+		/// @param mode Mode.
+		/// @param gpu Sondes sur la carte.
 		void NkRrBindProbes(NkRenderer *r, const NkSdGrid &g, const NkSdVolume &v, float32 mode,
 							const NkRrGpuProbes &gpu);
 		/// @brief la montee du volume dans sa texture et sa liaison au rendu 3D (NkRender3D::SetSondes) ; `mode` : 2

@@ -39,17 +39,17 @@ namespace nkentseu {
 			NK_GuiEvent_Drag_Start,	  ///< reconnu, sans source
 			NK_GuiEvent_Drop,		  ///< reconnu, sans source
 			// ═══════════════════════════════════════════════════════════════
-			//  L'ELARGISSEMENT DU 27/09 — Rodolf : « le système d'événements
+			//  L'ELARGISSEMENT DU 27/09 : Rodolf : « le système d'événements
 			//  doit être complet et toucher même les custom event gamepad bref
 			//  tout. »
 			// ═══════════════════════════════════════════════════════════════
 			//  📌 AUCUN DE CES NOMS N'EST INVENTE : ils ont tous une source
-			//     dans NKEvent, mesurée le 27/09 — `NkPointerEvent.h`,
+			//     dans NKEvent, mesurée le 27/09 : `NkPointerEvent.h`,
 			//     `NkTouchEvent.h`, `NkGamepadEvent.h`, `NkGenericHidEvent.h`,
 			//     `NkCustomEvent.h`, `NkDropEvent.h`, `NkTransferEvent.h`,
 			//     `NkWindowEvent.h`. Ce qui manque n'est donc pas la source :
 			//     c'est que `NkGuiInput` ne la porte pas jusqu'ici. Le travail
-			//     restant est un ACHEMINEMENT, pas une invention — et c'est
+			//     restant est un ACHEMINEMENT, pas une invention : et c'est
 			//     pourquoi ces noms entrent maintenant plutôt qu'au compte-goutte.
 			//
 			//  ⚠️ EN AJOUT SEUL, APRES `Drop` ET AVANT `Inconnu`. Rien ne
@@ -63,29 +63,29 @@ namespace nkentseu {
 			//    était d'écrire `TouchBegin/TouchMove/TouchEnd` à côté des
 			//    événements souris : ça aurait TRIPLE le vocabulaire et forcé
 			//    chaque document à écrire deux comportements pour un seul geste
-			//    — donc à en oublier un sur mobile, où personne ne teste.
+			//    donc à en oublier un sur mobile, où personne ne teste.
 			//    `NkPointerEvent.h` existe précisément pour ça. L'appareil se lit
 			//    dans la charge (`NkGuiEvtDetail::pointeur`), il ne se lit pas
 			//    dans le nom de l'événement.
-			NK_GuiEvent_Pointer_Down,	///< reconnu, sans source — appui (souris, doigt, stylet)
+			NK_GuiEvent_Pointer_Down,	///< reconnu, sans source : appui (souris, doigt, stylet)
 			NK_GuiEvent_Pointer_Up,		///< reconnu, sans source
 			NK_GuiEvent_Pointer_Move,	///< reconnu, sans source
-			NK_GuiEvent_Pointer_Enter,	///< reconnu, sans source — entrée dans la zone
+			NK_GuiEvent_Pointer_Enter,	///< reconnu, sans source : entrée dans la zone
 			NK_GuiEvent_Pointer_Leave,	///< reconnu, sans source
-			NK_GuiEvent_Pointer_Cancel, ///< reconnu, sans source — le geste est ANNULE (appel,
+			NK_GuiEvent_Pointer_Cancel, ///< reconnu, sans source : le geste est ANNULE (appel,
 										///< changement d'application, paume détectée). Sans lui,
 										///< un glisser interrompu reste « en cours » pour toujours.
 
 			// ── CLAVIER ET TEXTE ──────────────────────────────────────────
 			NK_GuiEvent_Key_Up, ///< reconnu, sans source
-			NK_GuiEvent_Char,	///< reconnu, sans source — un CARACTERE, pas une touche : `KeyDown`
+			NK_GuiEvent_Char,	///< reconnu, sans source : un CARACTERE, pas une touche : `KeyDown`
 								///< dit quelle touche, `Char` dit ce qui s'écrit. Les confondre rend
 								///< la saisie fausse dès qu'un clavier n'est pas le nôtre.
 
 			// ── GLISSER-DEPOSER, COMPLETE ─────────────────────────────────
-			NK_GuiEvent_Drag_Over, ///< reconnu, sans source — sans lui, aucun retour visuel pendant
+			NK_GuiEvent_Drag_Over, ///< reconnu, sans source : sans lui, aucun retour visuel pendant
 								   ///< le survol : l'utilisateur ne sait pas où il peut lâcher.
-			NK_GuiEvent_Drag_End,  ///< reconnu, sans source — le glisser finit SANS dépôt
+			NK_GuiEvent_Drag_End,  ///< reconnu, sans source : le glisser finit SANS dépôt
 
 			// ── LA FENETRE ────────────────────────────────────────────────
 			// 📌 CETTE FAMILLE A ETE COMPLETEE SUR UNE REMARQUE DE RODOLF (27/09) :
@@ -100,9 +100,9 @@ namespace nkentseu {
 			//    « minimise », et aucune reutilisable.
 			NK_GuiEvent_Resize,		   ///< reconnu, sans source
 			NK_GuiEvent_Moved,		   ///< reconnu, sans source
-			NK_GuiEvent_Close_Request, ///< reconnu, sans source — DEMANDE de fermeture, refusable
+			NK_GuiEvent_Close_Request, ///< reconnu, sans source : DEMANDE de fermeture, refusable
 									   ///< (« enregistrer avant de quitter ? »)
-			NK_GuiEvent_DPI_Changed,   ///< reconnu, sans source — l'écran change d'échelle
+			NK_GuiEvent_DPI_Changed,   ///< reconnu, sans source : l'écran change d'échelle
 			// ⚠️ `ResizeBegin`/`ResizeEnd` NE SONT PAS DU CONFORT. Pendant un
 			//    redimensionnement tire a la souris, `Resize` arrive a chaque image :
 			//    ce qui coute cher (reagencer, re-rastériser, relire un fichier) doit
@@ -114,9 +114,9 @@ namespace nkentseu {
 			NK_GuiEvent_Move_End,		  ///< reconnu, sans source
 			NK_GuiEvent_Minimized,		  ///< reconnu, sans source
 			NK_GuiEvent_Maximized,		  ///< reconnu, sans source
-			NK_GuiEvent_Restored,		  ///< reconnu, sans source — sortie de minimise/maximise
+			NK_GuiEvent_Restored,		  ///< reconnu, sans source : sortie de minimise/maximise
 			NK_GuiEvent_Fullscreen,		  ///< reconnu, sans source
-			NK_GuiEvent_Windowed,		  ///< reconnu, sans source — retour du plein ecran
+			NK_GuiEvent_Windowed,		  ///< reconnu, sans source : retour du plein ecran
 			NK_GuiEvent_Shown,			  ///< reconnu, sans source
 			NK_GuiEvent_Hidden,			  ///< reconnu, sans source
 			NK_GuiEvent_Window_Created,	  ///< reconnu, sans source
@@ -137,12 +137,12 @@ namespace nkentseu {
 			// persistant, HID génériques. Elle attend l'acheminement, pas l'écriture.
 			NK_GuiEvent_Gamepad_Button_Down,  ///< reconnu, sans source
 			NK_GuiEvent_Gamepad_Button_Up,	  ///< reconnu, sans source
-			NK_GuiEvent_Gamepad_Axis,		  ///< reconnu, sans source — sticks et gâchettes
+			NK_GuiEvent_Gamepad_Axis,		  ///< reconnu, sans source : sticks et gâchettes
 			NK_GuiEvent_Gamepad_Connected,	  ///< reconnu, sans source
-			NK_GuiEvent_Gamepad_Disconnected, ///< reconnu, sans source — une manette qui se
+			NK_GuiEvent_Gamepad_Disconnected, ///< reconnu, sans source : une manette qui se
 											  ///< débranche en pleine partie doit pouvoir METTRE EN
 											  ///< PAUSE, pas laisser le personnage courir.
-			NK_GuiEvent_HID_Input,			  ///< reconnu, sans source — périphérique générique
+			NK_GuiEvent_HID_Input,			  ///< reconnu, sans source : périphérique générique
 
 			// ── PRESSE-PAPIERS ────────────────────────────────────────────
 			NK_GuiEvent_Copy,  ///< reconnu, sans source
@@ -154,9 +154,9 @@ namespace nkentseu {
 			//    l'événement a eu lieu et son nom (`NkGuiEvtDetail::customNom`) ;
 			//    ce qu'il TRANSPORTE appartient à qui l'a défini. Prétendre typer
 			//    une charge inconnue aurait donné un tableau de valeurs
-			//    positionnelles — « un indice n'est pas un nom », la faute que
+			//    positionnelles : « un indice n'est pas un nom », la faute que
 			//    cette structure existe pour éviter.
-			NK_GuiEvent_Custom,
+			NK_GuiEvent_Custom, ///< Évènement propre à l'application.
 
 			NK_GuiEvent_Unknown ///< le mot n'est pas du vocabulaire : REFUSÉ et compté
 		};
@@ -164,7 +164,7 @@ namespace nkentseu {
 		/**
 		 * @fn NkGuiEventHasSources
 		 * @brief Vrai si l'événement a une source aujourd'hui. Les autres sont reconnus,
-		 * comptés, et ne se déclenchent pas — ce n'est pas la même chose qu'un
+		 * comptés, et ne se déclenchent pas : ce n'est pas la même chose qu'un
 		 * mot inconnu, et les deux compteurs sont séparés pour cette raison.
 		 *
 		 * 🔴 CETTE FONCTION EST LE GARDE-FOU « DECLARER N'EST PAS LIVRER » DE CE
@@ -175,7 +175,7 @@ namespace nkentseu {
 		 *    tout le nouveau lot « puisque NKEvent les produit ». Ç'aurait été un
 		 *    mensonge d'un cran : NKEvent les produit, mais `NkGuiInput` ne les
 		 *    porte pas encore jusqu'ici, donc aucun document ne les verrait se
-		 *    déclencher — et le relevé aurait annoncé le contraire.
+		 *    déclencher : et le relevé aurait annoncé le contraire.
 		 *
 		 * 📌 À TENIR : chaque acheminement livré ajoute SON nom ici, et seulement
 		 *    quand un témoin le montre déclenché. Un nom ajouté d'avance rend ce
@@ -189,6 +189,10 @@ namespace nkentseu {
 		}
 
 		namespace detail {
+			/// @brief Compare un mot à une chaîne.
+			/// @param a Le mot lu.
+			/// @param b La chaîne attendue.
+			/// @return Vrai si les deux sont égaux.
 			inline bool NkGEWordEqual(NkStringView a, const char *b) noexcept {
 				const uint32 n = (uint32)a.Size();
 				uint32 i = 0;
@@ -361,7 +365,7 @@ namespace nkentseu {
 				//    `default` est précisément ce qui rend l'oubli silencieux : un
 				//    événement neuf s'afficherait « (inconnu) » dans tous les relevés
 				//    alors qu'il est parfaitement reconnu. C'est arrivé le 27/09 sur
-				//    les 23 noms de l'élargissement — corrigé dans le même souffle.
+				//    les 23 noms de l'élargissement : corrigé dans le même souffle.
 				case NkGuiEvent::NK_GuiEvent_Pointer_Down:
 					return "PointerDown";
 				case NkGuiEvent::NK_GuiEvent_Pointer_Up:
@@ -454,7 +458,7 @@ namespace nkentseu {
 		 * @class NkGuiEventLog
 		 * @brief ⚠️ IL SE VIDE À CHAQUE IMAGE, ET C'EST LE POINT. Un événement est un
 		 *    FAIT DATÉ : le garder d'une image sur l'autre rejouerait le
-		 *    comportement indéfiniment — c'est-à-dire exactement le défaut que
+		 *    comportement indéfiniment : c'est-à-dire exactement le défaut que
 		 *    cette classe existe pour supprimer.
 		 */
 		class NkGuiEventLog {
@@ -464,7 +468,7 @@ namespace nkentseu {
 				 * @brief Un fait de l'image : quel événement, et sur quel widget.
 				 */
 				struct Done {
-						NkGuiEvent what = NkGuiEvent::NK_GuiEvent_None;
+						NkGuiEvent what = NkGuiEvent::NK_GuiEvent_None; ///< Évènement traité.
 						NkString who; ///< l'identifiant du widget
 				};
 
@@ -519,7 +523,7 @@ namespace nkentseu {
 		};
 
 		// =====================================================================
-		//  LA MÉMOIRE DES VALEURS — `Changed` n'a pas d'autre source
+		//  LA MÉMOIRE DES VALEURS : `Changed` n'a pas d'autre source
 		// =====================================================================
 		/**
 		 * @class NkGuiValueMemory
@@ -530,7 +534,7 @@ namespace nkentseu {
 		 * ⚠️ LA PREMIÈRE IMAGE NE DÉCLENCHE RIEN. Une valeur vue pour la première
 		 *    fois n'a pas « changé » : elle est apparue. Traiter l'apparition
 		 *    comme un changement ferait partir tous les comportements au premier
-		 *    tour, ce qui est exactement le comportement d'avant — en pire,
+		 *    tour, ce qui est exactement le comportement d'avant : en pire,
 		 *    parce qu'on croirait avoir un événement.
 		 */
 		class NkGuiValueMemory {
@@ -540,11 +544,11 @@ namespace nkentseu {
 				 * @brief La dernière valeur vue d'un widget, par sa clé : booléen, nombre et texte.
 				 */
 				struct Value {
-						NkString key;
-						bool b = false;
-						float32 f = 0.f;
-						char text[256] = {0};
-						bool view = false;
+						NkString key; ///< Nom de la valeur.
+						bool b = false; ///< Valeur booléenne.
+						float32 f = 0.f; ///< Valeur réelle.
+						char text[256] = {0}; ///< Valeur textuelle.
+						bool view = false; ///< Vrai si la valeur n'est qu'une vue d'une donnée de l'application.
 				};
 
 				/**

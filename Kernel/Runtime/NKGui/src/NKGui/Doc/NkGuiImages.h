@@ -19,7 +19,7 @@
 namespace nkentseu {
 	namespace nkgui {
 
-		/// Le premier numero de texture des images. Voir l'en-tete : cet espace est
+		/// @brief Le premier numero de texture des images. Voir l'en-tete : cet espace est
 		/// partage, et une collision ne CRIE PAS.
 		constexpr uint32 kNkGuiImageTexId0 = 8192u;
 
@@ -64,7 +64,7 @@ namespace nkentseu {
 				uint32 fromCache = 0; ///< servies sans relire le fichier
 				uint32 missing = 0;	  ///< le fichier n'existe pas / ne se decode pas
 				uint32 noLoader = 0;  ///< aucun chargeur pose : rien ne peut monter
-				/// Le premier nom qui a manque. « il manque une image » sans dire
+				/// @brief Le premier nom qui a manque. « il manque une image » sans dire
 				/// LAQUELLE renvoie a chercher dans trente documents.
 				NkString firstMissing;
 		};

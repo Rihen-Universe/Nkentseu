@@ -27,11 +27,11 @@ namespace nkentseu {
 		 * zone qui reste quand les quatre autres ont pris leur part.
 		 */
 		enum class NkGuiSide : uint8 {
-			NK_GuiSide_Center = 0,
-			NK_GuiSide_Left,
-			NK_GuiSide_Right,
-			NK_GuiSide_Top,
-			NK_GuiSide_Bottom
+			NK_GuiSide_Center = 0, ///< Au centre.
+			NK_GuiSide_Left, ///< À gauche.
+			NK_GuiSide_Right, ///< À droite.
+			NK_GuiSide_Top, ///< En haut.
+			NK_GuiSide_Bottom ///< En bas.
 		};
 
 		/**
@@ -40,29 +40,29 @@ namespace nkentseu {
 		 */
 		struct NkGuiDocking {
 				NkString panel; ///< le nom que l'hôte connaît
-				NkGuiSide side = NkGuiSide::NK_GuiSide_Center;
-				/// La fraction de la zone parente, entre 0 et 1. ⚠️ ABSENTE pour
+				NkGuiSide side = NkGuiSide::NK_GuiSide_Center; ///< Côté d'ancrage.
+				/// @brief La fraction de la zone parente, entre 0 et 1. ⚠️ ABSENTE pour
 				/// `center` : le centre prend ce qui reste, il ne se dimensionne
 				/// pas. Lui donner une fraction serait lui faire dire deux choses.
 				float32 fraction = 0.f;
-				bool aFraction = false;
+				bool aFraction = false; ///< Vrai si une fraction est donnée.
 		};
 
 		/**
 		 * @struct NkGuiLayoutRule
-		 * @brief Une disposition nommée — un espace de travail.
+		 * @brief Une disposition nommée : un espace de travail.
 		 */
 		struct NkGuiLayoutRule {
-				NkString name;
-				NkVector<NkGuiDocking> dockings;
-				/// P27 — LA CIBLE DE CETTE DISPOSITION (27/09). `Toutes` = elle vaut
+				NkString name; ///< Nom de la disposition.
+				NkVector<NkGuiDocking> dockings; ///< Ancrages de la disposition.
+				/// @brief P27 : LA CIBLE DE CETTE DISPOSITION (27/09). `Toutes` = elle vaut
 				/// partout, et c'est le défaut.
 				///
 				/// ⚠️ ELLE EST ICI PARCE QUE L'AMARRAGE EST CE QUI CHANGE LE PLUS D'UNE
 				///    PLATEFORME À L'AUTRE. Une colonne d'outils à gauche sur un PC
 				///    devient une barre en bas sur un téléphone : ce n'est pas une
-				///    question de TAILLE — `sizeRel` ne sait pas déplacer un panneau d'un
-				///    bord à l'autre — c'est une question de STRUCTURE. Deux `layout` de
+				///    question de TAILLE : `sizeRel` ne sait pas déplacer un panneau d'un
+				///    bord à l'autre : c'est une question de STRUCTURE. Deux `layout` de
 				///    même nom et de cibles différentes cohabitent donc dans un seul
 				///    document :
 				///
@@ -81,12 +81,12 @@ namespace nkentseu {
 		 *    conception. Les confondre rendrait le diagnostic inutile.
 		 */
 		struct NkGuiLayoutsReport {
-				uint32 layouts = 0;
-				uint32 dockings = 0;
-				uint32 unknownSides = 0;
-				uint32 fractionsOutOfBounds = 0;
-				uint32 multipleCenters = 0;
-				NkVector<NkString> rejected;
+				uint32 layouts = 0; ///< Nombre de dispositions lues.
+				uint32 dockings = 0; ///< Nombre d'ancrages lus.
+				uint32 unknownSides = 0; ///< Nombre de côtés inconnus.
+				uint32 fractionsOutOfBounds = 0; ///< Nombre de fractions hors bornes.
+				uint32 multipleCenters = 0; ///< Nombre de centres en trop.
+				NkVector<NkString> rejected; ///< Éléments refusés.
 
 				/**
 				 * @fn Own
@@ -103,7 +103,7 @@ namespace nkentseu {
 		 * @brief Lit toutes les sections `layout` d'un document.
 		 *
 		 * ⚠️ ELLE N'EFFACE PAS `out`. Un espace de travail peut se composer de
-		 *    plusieurs documents — celui de l'application et un commun. Effacer
+		 *    plusieurs documents : celui de l'application et un commun. Effacer
 		 *    d'office interdirait la composition.
 		 * @param doc Le document, une archive .nkgui lue.
 		 * @param out Reçoit les dispositions lues, ajoutées à la suite (jamais effacé).

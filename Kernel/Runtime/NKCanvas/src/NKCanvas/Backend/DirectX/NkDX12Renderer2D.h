@@ -42,20 +42,26 @@ namespace nkentseu {
 		 */
 		class NkDX12Renderer2D final : public NkBatchRenderer2D {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkDX12Renderer2D() = default;
 
+				/// @brief Détruit le moteur de rendu et libère ses ressources.
 				~NkDX12Renderer2D() override {
 					if (IsValid())
 						Shutdown();
 				}
 
+				/// @brief Initialise le moteur sur le contexte graphique `ctx` ; rend vrai en cas de succès.
 				bool Initialize(NkIGraphicsContext *ctx) override;
+				/// @brief Libère les ressources du moteur.
 				void Shutdown() override;
 
+				/// @brief Dit si le moteur est initialisé.
 				bool IsValid() const override {
 					return mIsValid;
 				}
 
+				/// @brief Efface la cible avec la couleur `col`.
 				void Clear(const NkColor2D &col) override;
 
 			protected:
@@ -134,7 +140,7 @@ namespace nkentseu {
 
 				float32 mProjection[16] = {};
 
-				// Helper: get GPU handle for a SRV slot
+				// Rend les descripteurs (GPU puis CPU) d'un emplacement SRV.
 				D3D12_GPU_DESCRIPTOR_HANDLE GetGPUHandle(uint32 slot) const;
 				D3D12_CPU_DESCRIPTOR_HANDLE GetCPUHandle(uint32 slot) const;
 

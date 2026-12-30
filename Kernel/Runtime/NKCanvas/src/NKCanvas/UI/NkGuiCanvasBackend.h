@@ -53,12 +53,12 @@ namespace nkentseu {
 		 */
 		struct NkGlyphScale {
 				nkentseu::uint32 keyU = 0u; ///< les bits de u0 (la cle, avec cleV)
-				nkentseu::uint32 keyV = 0u;
+				nkentseu::uint32 keyV = 0u; ///< les bits de v0 (la clé, avec keyU)
 				nkentseu::float32 ig =
 					0.f; ///< le haut du glyphe en points, ENTIER (ce qu'AddText ajoute a la ligne de base)
 				nkentseu::float32 y0p = 0.f; ///< le haut du glyphe en pixels physiques (son decalage d'atlas)
 				nkentseu::int32 wp = -1;	 ///< la taille du glyphe en pixels physiques (-1 : case vide)
-				nkentseu::int32 hp = 0;
+				nkentseu::int32 hp = 0; ///< la hauteur du glyphe en pixels physiques
 		};
 
 		/**
@@ -130,12 +130,12 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkScaleTable {
-				nkentseu::uint32 texId = 0u;
-				const ::nkentseu::NkFont *face = nullptr;
+				nkentseu::uint32 texId = 0u; ///< identifiant de la texture de l'atlas
+				const ::nkentseu::NkFont *face = nullptr; ///< la police convertie
 				nkentseu::float32 logicalSize = 0.f; ///< face->fontSize APRES conversion (la marque : deja convertie)
-				nkentseu::float32 k = 1.f;
-				nkentseu::NkVector<NkGlyphScale> cases;
-				nkentseu::uint32 mask = 0u;
+				nkentseu::float32 k = 1.f; ///< facteur de la conversion de la police
+				nkentseu::NkVector<NkGlyphScale> cases; ///< les cases de la table de hachage
+				nkentseu::uint32 mask = 0u; ///< masque de sondage (nombre de cases moins un)
 
 				/**
 				 * @fn Find
@@ -404,6 +404,7 @@ namespace nkentseu {
 					return nullptr;
 				}
 
+				/// @brief Détruit le dorsal et libère ses ressources.
 				~NkGuiCanvasBackend() {
 					auto &alloc = nkentseu::memory::NkGetDefaultAllocator();
 					for (nkentseu::uint32 i = 0; i < mFonts.Size(); ++i)
@@ -624,10 +625,10 @@ namespace nkentseu {
 				 *        moment.
 				 */
 				struct AtlasPrepare {
-						nkentseu::NkVector<nkentseu::uint8> rgba;
-						nkentseu::int32 w = 0, h = 0;
+						nkentseu::NkVector<nkentseu::uint8> rgba; ///< les pixels RGBA de l'atlas
+						nkentseu::int32 w = 0, h = 0; ///< largeur et hauteur de l'atlas
 						nkentseu::int32 line = 0; ///< les lignes deja envoyees
-						bool cut = false;
+						bool cut = false; ///< le réglage de texte coupé du moment
 				};
 
 				// STATIQUE : ne lit AUCUN membre du dorsal ; `coupe` (TextSmoothingOff) est lu par l'appelant
@@ -878,13 +879,14 @@ namespace nkentseu {
 				 *        ressources, appels au dorsal, réallocations, transitions de texture, de mélange et de rognage.
 				 */
 				struct NkSubmitRecord {
-						bool active = false;
+						bool active = false; ///< vrai si le relevé est allumé
 						bool end = false; ///< les chronos PAR COMMANDE (NK_PHASES=2)
-						bool decide = false;
+						bool decide = false; ///< vrai une fois le choix d'allumer le relevé fait
 						nkentseu::float64 loop = 0.0; ///< UN seul chrono autour de toute la boucle
+						/// @brief temps passés : conversion, rebasage, ressources, dorsal
 						nkentseu::float64 conversion = 0.0, rebasing = 0.0, resources = 0.0, driver = 0.0;
-						nkentseu::float64 total = 0.0;
-						nkentseu::int32 calls = 0;
+						nkentseu::float64 total = 0.0; ///< temps total
+						nkentseu::int32 calls = 0; ///< nombre d'appels à Submit mesurés
 						/// @brief ⚠️ DES COMPTES, PAS DES DUREES. Deduire une allocation d'un
 						///    temps long, c'est confirmer ce qu'on croyait deja. On
 						///    compte donc un CHANGEMENT DE CAPACITE -- le seul fait qui
@@ -908,6 +910,7 @@ namespace nkentseu {
 						///       tombera donc pas forcement autant que les rognages -- on
 						///       le lit pour ce qu'il est.
 						nkentseu::int64 setclips = 0, popclips = 0;
+						/// @brief compteurs du dorsal au début : appels de dessin, vidages, tampons créés
 						nkentseu::uint32 drawCallsStart = 0, flushesAtStart = 0, newAtStart = 0;
 						// ── LES TRANSITIONS ENTRE COMMANDES CONSECUTIVES ──────────────
 						/// @brief Le lot de dessin compte les GROUPES qu'il ouvre ; ici on compte
@@ -917,15 +920,19 @@ namespace nkentseu {
 						/// differer vers le HAUT : plusieurs modes NKGui retombent sur le
 						/// meme mode alpha du dorsal.
 						bool prevValid = false;
-						const nkentseu::renderer::NkTexture *prevTex = nullptr;
+						const nkentseu::renderer::NkTexture *prevTex = nullptr; ///< texture de la commande précédente
+						/// @brief mélange de la commande précédente
 						nkentseu::nkgui::NkGuiBlend prevBlend = nkentseu::nkgui::NkGuiBlend::NK_GuiBlend_Alpha;
-						bool prevClip = false;
+						bool prevClip = false; ///< vrai si la commande précédente était rognée
+						/// @brief rectangle de rognage de la commande précédente
 						nkentseu::int32 prevX = 0, prevY = 0, prevW = 0, prevH = 0;
+						/// @brief transitions de texture, de mélange et de rognage, et commandes exécutées
 						nkentseu::int64 transT = 0, transB = 0, transC = 0, cmdsExec = 0;
 						/// @brief ⚠️ LE PIXEL BLANC ne supprime QUE les transitions ou un cote
 						///    n'a AUCUNE texture (aplat). Une transition entre deux vraies
 						///    textures (atlas <-> image, atlas A <-> atlas B) reste.
 						nkentseu::int64 transTZero = 0, cmdsWithoutTexture = 0;
+						/// @brief transitions vers ou depuis un aplat dont le rognage ne change pas
 						nkentseu::int64 transTZeroCropIdentical = 0;
 				};
 

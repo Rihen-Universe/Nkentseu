@@ -33,14 +33,15 @@ namespace nkentseu {
 		 * @brief État d'apparence d'un widget du document : Normal, Hover, Pressed, Focus, FocusVisible, Disabled.
 		 */
 		enum class NkGuiAppState : uint8 {
-			NK_GuiAppState_Normal = 0,
-			NK_GuiAppState_Hover,
-			NK_GuiAppState_Pressed,
-			NK_GuiAppState_Focus,
-			NK_GuiAppState_Focus_Visible,
-			NK_GuiAppState_Disabled,
-			NK_GuiAppState_Count
+			NK_GuiAppState_Normal = 0, ///< État au repos.
+			NK_GuiAppState_Hover, ///< État survolé.
+			NK_GuiAppState_Pressed, ///< État enfoncé.
+			NK_GuiAppState_Focus, ///< État focalisé.
+			NK_GuiAppState_Focus_Visible, ///< Focus à montrer (atteint au clavier).
+			NK_GuiAppState_Disabled, ///< État désactivé.
+			NK_GuiAppState_Count ///< Nombre d'états.
 		};
+		/// @brief Nombre d'états, sous forme d'entier.
 		static constexpr uint32 kNkGuiStateCount = (uint32)NkGuiAppState::NK_GuiAppState_Count;
 
 		/**
@@ -116,7 +117,7 @@ namespace nkentseu {
 		 * NKContainers -- je n'en ecris pas un second.
 		 * 🔴 CETTE FONCTION ÉTAIT UN SECOND ANALYSEUR (corrigé le 27/09). Elle
 		 *    lisait la même syntaxe que `NkGuiColor` du monteur, par un autre
-		 *    chemin — `NkParseHex` et des décalages écrits à la main contre
+		 *    chemin : `NkParseHex` et des décalages écrits à la main contre
 		 *    `NkColorF::FromHex`. Les deux s'accordaient ; **rien ne les y
 		 *    obligeait**, et il a suffi que P1 ajoute `@nom` pour que la question
 		 *    devienne « où faut-il l'ajouter ? ». La réponse n'est jamais
@@ -142,15 +143,15 @@ namespace nkentseu {
 		 */
 		struct NkGuiPaint {
 				bool declared = false; ///< un bloc `appearance` existe pour cet etat
-				bool aBackground = false;
-				NkColor background{0, 0, 0, 255};
-				bool aContour = false;
-				NkColor contour{0, 0, 0, 255};
-				float32 contourWidth = 1.f;
-				bool aRadius = false;
-				float32 radius = 0.f;
+				bool aBackground = false; ///< Vrai si la peinture fixe un fond.
+				NkColor background{0, 0, 0, 255}; ///< Couleur de fond.
+				bool aContour = false; ///< Vrai si la peinture fixe un contour.
+				NkColor contour{0, 0, 0, 255}; ///< Couleur du contour.
+				float32 contourWidth = 1.f; ///< Épaisseur du contour, en pixels.
+				bool aRadius = false; ///< Vrai si la peinture fixe un rayon.
+				float32 radius = 0.f; ///< Rayon des coins, en pixels.
 				// ── L'ENCRE (2026-09-26) ─────────────────────────────────────
-				/// 🔴 CE QUI MANQUAIT, ET CE QUE CA COUTAIT. `text { color }` etait LU
+				/// @brief 🔴 CE QUI MANQUAIT, ET CE QUE CA COUTAIT. `text { color }` etait LU
 				///    par le format et honore par le monteur sur un `Text`
 				///    (`NkGuiRestAppearance::encre`) -- et ce chemin-ci n'en savait
 				///    rien. Or des qu'un widget declare UNE apparence, c'est CE chemin
@@ -163,8 +164,8 @@ namespace nkentseu {
 				///    est clair et le survol sombre a besoin des deux encres, sinon le
 				///    libelle disparait dans l'un des deux etats.
 				bool hasInk = false;
-				NkColor ink{0, 0, 0, 255};
-				/// Les couleurs de cet état que le lecteur n'a pas su lire —
+				NkColor ink{0, 0, 0, 255}; ///< Couleur du texte et des traits.
+				/// @brief Les couleurs de cet état que le lecteur n'a pas su lire
 				/// écriture fautive, ou jeton `@nom` que le thème ne connaît pas.
 				/// ⚠️ Comptées, jamais tues : une couleur illisible rendait ce
 				///    widget exactement comme s'il n'avait rien demandé.
@@ -181,7 +182,7 @@ namespace nkentseu {
 				NkString key;		///< son `bind` s'il en a un, sinon son id (meme regle que le monteur)
 				NkString role;		///< "Button", "TextField"...
 				bool active = true; ///< `enabled = false` le met a faux
-				NkGuiPaint states[kNkGuiStateCount];
+				NkGuiPaint states[kNkGuiStateCount]; ///< Peinture du widget pour chaque état.
 		};
 
 		// =====================================================================
@@ -335,7 +336,7 @@ namespace nkentseu {
 						const NkStringView t = NkGuiArchive::TypeOf(eff);
 						const NkArchiveNode *col = eff.FindNode(NkStringView("color"));
 						// ⚠️ MÊME CORRECTIF QUE CÔTÉ MONTEUR (27/09) : une couleur
-						//    illisible — ou un jeton `@nom` inconnu du thème — se
+						//    illisible : ou un jeton `@nom` inconnu du thème, se
 						//    COMPTE. Sans ce compteur, l'état d'un widget dont la
 						//    couleur est mal écrite se rendrait comme s'il n'avait
 						//    rien déclaré, et rien ne le dirait.
@@ -377,11 +378,11 @@ namespace nkentseu {
 		 * NkGuiResolveState.
 		 */
 		struct NkGuiCondition {
-				bool hovered = false;
-				bool pressed = false;
-				bool focused = false;
+				bool hovered = false; ///< Vrai pour exiger le survol.
+				bool pressed = false; ///< Vrai pour exiger l'appui.
+				bool focused = false; ///< Vrai pour exiger le focus.
 				bool keyboardFocus = false; ///< le focus vient-il du CLAVIER ?
-				bool disabled = false;
+				bool disabled = false; ///< Vrai pour exiger l'état désactivé.
 		};
 
 		/**
@@ -497,10 +498,10 @@ namespace nkentseu {
 				 * @brief Type d'une valeur de l'évaluateur : nombre, booléen ou jeton (texte).
 				 */
 				enum class Type : uint8 { NK_GuiValue_Number = 0, NK_GuiValue_Boolean, NK_GuiValue_Token };
-				Type type = Type::NK_GuiValue_Number;
-				float32 number = 0.f;
-				bool boolean = false;
-				NkString token;
+				Type type = Type::NK_GuiValue_Number; ///< Genre de la valeur.
+				float32 number = 0.f; ///< Valeur numérique.
+				bool boolean = false; ///< Valeur booléenne.
+				NkString token; ///< Valeur textuelle.
 
 				/**
 				 * @fn FromNumber
@@ -573,9 +574,9 @@ namespace nkentseu {
 		struct NkGuiCallCallback {
 				NkString name;	   ///< `Callback "alerte"` -> "alerte"
 				NkString behavior; ///< le `behavior` d'ou il part
-				static constexpr uint32 ArgMax = 4;
-				NkGuiValue args[ArgMax];
-				uint32 nbArgs = 0;
+				static constexpr uint32 ArgMax = 4; ///< Nombre maximal d'arguments d'un appel.
+				NkGuiValue args[ArgMax]; ///< Arguments de l'appel.
+				uint32 nbArgs = 0; ///< Nombre d'arguments remplis.
 		};
 
 		/**
@@ -703,20 +704,20 @@ namespace nkentseu {
 				uint32 ignoredGraph = 0;  ///< sections `behavior ... graph`, refusees en bloc
 				uint32 variables = 0;	  ///< variables locales posees par `set`
 				// ── P25 : LES INSTRUCTIONS D'INTERFACE (27/09) ───────────────
-				/// ⚠️ TROIS COMPTEURS, PARCE QUE TROIS ISSUES DIFFERENTES.
+				/// @brief ⚠️ TROIS COMPTEURS, PARCE QUE TROIS ISSUES DIFFERENTES.
 				///    `recognizedUi` : l'evaluateur a compris l'instruction.
 				///    `servedUi`   : l'hote l'a faite. **La difference entre les
 				///                    deux est exactement ce que l'application ne
-				///                    sait pas encore faire** — et c'est la seule
+				///                    sait pas encore faire** : et c'est la seule
 				///                    facon de le voir sans lancer l'application.
 				///    `uiWithoutHost`  : aucun hote pose. Ce n'est pas un refus de
 				///                    l'hote, c'est son absence : les confondre
 				///                    ferait chercher un defaut la ou il n'y a
 				///                    qu'un cablage manquant.
 				uint32 recognizedUi = 0;
-				uint32 servedUi = 0;
-				uint32 uiWithoutHost = 0;
-				/// Ce que la compilation des graphes a produit et refuse.
+				uint32 servedUi = 0; ///< Nombre de demandes d'interface servies.
+				uint32 uiWithoutHost = 0; ///< Nombre de demandes d'interface restées sans hôte.
+				/// @brief Ce que la compilation des graphes a produit et refuse.
 				/// ⚠️ Il vit DANS le rapport de l'evaluateur parce qu'un graphe
 				///    compile devient du script : ses instructions se comptent avec
 				///    les autres, et c'est ce qui prouve qu'il n'y a qu'un moteur.
@@ -724,7 +725,7 @@ namespace nkentseu {
 		};
 
 		// =====================================================================
-		//  P25 — CE QUE L'INTERFACE **FAIT** EN REPONSE
+		//  P25 : CE QUE L'INTERFACE **FAIT** EN REPONSE
 		// =====================================================================
 		//  « Un comportement sait calculer et appeler l'application ; il ne sait
 		//  pas encore agir sur l'interface. » C'est le chantier O du document 19,
@@ -741,37 +742,37 @@ namespace nkentseu {
 		 */
 		enum class NkGuiInstruction : uint8 {
 			NK_GuiInstruction_Show = 0,		///< `show x`
-			NK_GuiInstruction_Hide,			///< `hide x`
-			NK_GuiInstruction_Toggle,		///< `toggle x`
-			NK_GuiInstruction_Enable,		///< `enable x`
-			NK_GuiInstruction_Disable,		///< `disable x because "raison"`
-			NK_GuiInstruction_Focus,		///< `focus x`
-			NK_GuiInstruction_Set_Property, ///< `set x.prop = expr`
-			NK_GuiInstruction_Open,			///< `open "ecran"` / `as modal`
-			NK_GuiInstruction_Close,		///< `close` / `close "ecran"`
-			NK_GuiInstruction_Return,		///< `back`
-			NK_GuiInstruction_Message,		///< `message titre texte buttons [...]`
-			NK_GuiInstruction_Notify,		///< `toast "texte"`
-			NK_GuiInstruction_Emit,			///< `emit "evenement"(args)`
-			NK_GuiInstruction_Defer,		///< `after ms { ... }`
-			NK_GuiInstruction_Service,		///< `call "service"(args)`
-			NK_GuiInstruction_Theme			///< `theme "Nom"`
+			NK_GuiInstruction_Hide,			///< Instruction `hide x`
+			NK_GuiInstruction_Toggle,		///< Instruction `toggle x`
+			NK_GuiInstruction_Enable,		///< Instruction `enable x`
+			NK_GuiInstruction_Disable,		///< Instruction `disable x because "raison"`
+			NK_GuiInstruction_Focus,		///< Instruction `focus x`
+			NK_GuiInstruction_Set_Property, ///< Instruction `set x.prop = expr`
+			NK_GuiInstruction_Open,			///< Instruction `open "ecran"` ou `as modal`
+			NK_GuiInstruction_Close,		///< Instruction `close` ou `close "ecran"`
+			NK_GuiInstruction_Return,		///< Instruction `back`
+			NK_GuiInstruction_Message,		///< Instruction `message titre texte buttons [...]`
+			NK_GuiInstruction_Notify,		///< Instruction `toast "texte"`
+			NK_GuiInstruction_Emit,			///< Instruction `emit "evenement"(args)`
+			NK_GuiInstruction_Defer,		///< Instruction `after ms { ... }`
+			NK_GuiInstruction_Service,		///< Instruction `call "service"(args)`
+			NK_GuiInstruction_Theme			///< Instruction `theme "Nom"`
 		};
 
 		/**
 		 * @struct NkGuiRequest
 		 * @brief Ce qu'une instruction demande. Les champs inutiles a l'instruction
-		 * restent vides — leur presence ne se devine pas, elle se lit.
+		 * restent vides : leur presence ne se devine pas, elle se lit.
 		 */
 		struct NkGuiRequest {
-				NkGuiInstruction what = NkGuiInstruction::NK_GuiInstruction_Show;
+				NkGuiInstruction what = NkGuiInstruction::NK_GuiInstruction_Show; ///< Instruction demandée.
 				NkString target;	 ///< widget, ecran, service, evenement ou theme
 				NkString property;	 ///< `set x.PROP = ...`
 				NkGuiValue value;	 ///< la valeur de `set`, le texte d'un `toast`…
-				NkString reason;	 ///< `disable ... because` — jamais invente
+				NkString reason;	 ///< `disable ... because` : jamais invente
 				bool modal = false;	 ///< `open ... as modal`
 				float32 delay = 0.f; ///< `after MS { ... }`
-				/// Le corps d'un `after` / `message -> r { }` / `call -> r { }`,
+				/// @brief Le corps d'un `after` / `message -> r { }` / `call -> r { }`,
 				/// en SOURCE VERBATIM. ⚠️ Il n'est pas evalue ici : l'hote decide
 				/// QUAND, et le rejouera par `RunSlice`.
 				NkString body;
@@ -780,7 +781,7 @@ namespace nkentseu {
 
 		/**
 		 * @typedef NkGuiActFn
-		 * @brief L'hote sert l'instruction. Faux = « je ne sais pas faire ceci » — et
+		 * @brief L'hote sert l'instruction. Faux = « je ne sais pas faire ceci » : et
 		 * l'evaluateur le COMPTE au lieu de croire que c'est fait.
 		 */
 		using NkGuiActFn = bool (*)(const NkGuiRequest &d, void *user);
@@ -798,18 +799,18 @@ namespace nkentseu {
 		 */
 		class NkGuiEvaluator {
 			public:
-				NkGuiResolverFn resolver = nullptr;
-				void *resolverUser = nullptr;
-				NkGuiCallbackFn callback = nullptr;
-				void *callbackUser = nullptr;
-				/// P25 — l'hôte qui SERT les instructions d'interface. Absent, elles
+				NkGuiResolverFn resolver = nullptr; ///< Fonction qui résout un nom en valeur.
+				void *resolverUser = nullptr; ///< Pointeur libre rendu au résolveur.
+				NkGuiCallbackFn callback = nullptr; ///< Fonction qui exécute un appel de service.
+				void *callbackUser = nullptr; ///< Pointeur libre rendu à la fonction d'appel.
+				/// @brief P25 : l'hôte qui SERT les instructions d'interface. Absent, elles
 				/// sont reconnues et comptées (`uiWithoutHost`), jamais devinées.
 				NkGuiActFn act = nullptr;
-				void *actUser = nullptr;
+				void *actUser = nullptr; ///< Pointeur libre rendu à la fonction d'action.
 
-				/// Les appels emis pendant la derniere execution (pour les mesurer).
+				/// @brief Les appels emis pendant la derniere execution (pour les mesurer).
 				NkVector<NkGuiCallCallback> calls;
-				NkGuiEvalReport report;
+				NkGuiEvalReport report; ///< Bilan de l'évaluation.
 
 				/**
 				 * @fn Reset
@@ -879,7 +880,7 @@ namespace nkentseu {
 					//    qui reçoit les tranches brutes). Cette garde reste pour la
 					//    forme BLOC : si le lecteur d'archive évoluait au point de
 					//    reconnaître `behavior "x" graph {`, il arriverait ici sans
-					//    être passé par le compilateur — et *un graphe évalué à
+					//    être passé par le compilateur : et *un graphe évalué à
 					//    moitié est pire que pas évalué du tout*.
 					if (sec.FindNode(NkStringView("graph"))) {
 						++report.ignoredGraph;
@@ -1013,7 +1014,7 @@ namespace nkentseu {
 							// ⚠️ `!=` EST ENTRE DANS CETTE LISTE LE 27/09, et son absence
 							//    n'etait pas benigne : `a != b` se lisait `!` puis `=`,
 							//    donc une negation suivie d'une affectation dans une
-							//    EXPRESSION — du charabia que l'evaluateur comptait en
+							//    EXPRESSION : du charabia que l'evaluateur comptait en
 							//    `refusees` sans dire lequel.
 							const bool two =
 								(i + 1 < n) && ((c == '>' && p[i + 1] == '=') || (c == '<' && p[i + 1] == '=') ||
@@ -1124,7 +1125,7 @@ namespace nkentseu {
 					//  ⚠️ ELLES SONT ESSAYEES APRES LES TROIS ANCIENNES, et l'ordre
 					//     n'est pas indifferent : `set` a deux formes désormais
 					//     (`set var = ...` et `set "x".prop = ...`), et c'est
-					//     `Affectation` qui les distingue — une seule porte pour un
+					//     `Affectation` qui les distingue : une seule porte pour un
 					//     seul mot.
 					if (InstructionInterface())
 						return true;
@@ -1134,7 +1135,7 @@ namespace nkentseu {
 				}
 
 				/// Les quinze instructions du §5.4. Rend faux si le mot courant n'en
-				/// est pas une — sans rien consommer.
+				/// est pas une : sans rien consommer.
 				bool InstructionInterface() noexcept {
 					if (J().k != Tk::NK_Tk_Ident)
 						return false;
@@ -1255,7 +1256,7 @@ namespace nkentseu {
 						if (!Sym(J(), "("))
 							return TrueAfterRefusal();
 						++mT;
-						// Les arguments sont EVALUES — leur effet de bord compte —
+						// Les arguments sont EVALUES : leur effet de bord compte
 						// puis le premier sert de valeur portee a l'hote.
 						bool first = true;
 						while (!Sym(J(), ")") && J().k != Tk::NK_Tk_End) {
@@ -1285,7 +1286,7 @@ namespace nkentseu {
 							NkGWordEqual(NkStringView(J().t.Data(), (usize)J().t.Size()), "buttons")) {
 							++mT;
 							// La liste des boutons : `[ "a", "b" ]`. Elle voyage dans
-							// `raison`, faute d'un champ de liste — et c'est ecrit
+							// `raison`, faute d'un champ de liste : et c'est ecrit
 							// plutot que devine.
 							if (Sym(J(), "["))
 								d.reason = ReadTextList();
@@ -1418,7 +1419,7 @@ namespace nkentseu {
 					// ⚠️ `set` A DEUX FORMES, ET UNE SEULE PORTE LES DISTINGUE.
 					//    `set r = ...` pose une VARIABLE locale ; `set "titre".text
 					//    = ...` regle une PROPRIETE d'un autre widget (P25). La
-					//    difference se lit au point qui suit la cible — et elle se
+					//    difference se lit au point qui suit la cible : et elle se
 					//    lit ICI, parce que deux portes pour un meme mot finiraient
 					//    par ne plus s'accorder sur laquelle prend la main.
 					if (J().k != Tk::NK_Tk_Ident && J().k != Tk::NK_Tk_String) {
@@ -1559,7 +1560,7 @@ namespace nkentseu {
 					return a;
 				}
 
-				/// `not expr` et `! expr` — la meme chose, deux graphies.
+				/// `not expr` et `! expr` : la meme chose, deux graphies.
 				///
 				/// ⚠️ IL EST AU-DESSUS DE LA COMPARAISON, PAS AU-DESSOUS. La grammaire
 				///    l'ecrit ainsi (`and_expr := not_expr ("&&" not_expr)*`), et ce
@@ -1593,8 +1594,10 @@ namespace nkentseu {
 
 				/// ⚠️ UNE SEULE REGLE D'EGALITE, PARTAGEE PAR `==` ET `!=`. Deux
 				///    ecritures de la meme comparaison finiraient par ne plus etre
-				///    d'accord — et `a != b` cesserait d'etre l'exact contraire de
+				///    d'accord : et `a != b` cesserait d'etre l'exact contraire de
 				///    `a == b`, ce que personne ne penserait a verifier.
+				/// @param a Première valeur.
+				/// @param b Seconde valeur.
 				static NkGuiValue CompareEquality(const NkGuiValue &a, const NkGuiValue &b) noexcept {
 					// Deux JETONS se comparent par leur texte : `Enum.Haut == Enum.Haut`
 					// est vrai, et le reduire a un nombre l'aurait rendu vrai pour
@@ -1687,7 +1690,7 @@ namespace nkentseu {
 						++mT;
 						// ⚠️ UNE CHAINE SUIVIE D'UN POINT EST UN WIDGET, PAS UN JETON.
 						//    C'est la graphie que la grammaire impose aux identifiants
-						//    qui CONTIENNENT un point — ceux que les composants
+						//    qui CONTIENNENT un point : ceux que les composants
 						//    prefixent : `"transport.lecture".enabled`. Sans ce cas, le
 						//    resolveur couperait au dernier point et chercherait un
 						//    widget nomme `"transport`.
@@ -1709,7 +1712,7 @@ namespace nkentseu {
 						const NkString name = J().t;
 						++mT;
 						// ── LES QUATRE FONCTIONS DE LA GRAMMAIRE ─────────────
-						//  `empty` `length` `matches` `contains` — §3.4.
+						//  `empty` `length` `matches` `contains` : §3.4.
 						//
 						//  ⚠️ ELLES SONT ICI ET NON DANS L'HOTE, parce qu'elles ne
 						//     touchent a RIEN : elles lisent leurs arguments et
@@ -1752,10 +1755,11 @@ namespace nkentseu {
 				}
 
 				/// ⚠️ LE TEXTE D'UNE VALEUR, ET IL N'Y EN A QU'UN. Un jeton porte son
-				///    texte ; un nombre n'en a pas — le convertir ici donnerait une
+				///    texte ; un nombre n'en a pas : le convertir ici donnerait une
 				///    graphie (« 1 » ou « 1.000000 » ?) que personne n'a choisie, et
 				///    `empty(x)` répondrait sur cette graphie plutôt que sur la valeur.
 				///    Un nombre n'est donc jamais « vide », et sa longueur est 0.
+				/// @param v La valeur.
 				static NkStringView TextOf(const NkGuiValue &v) noexcept {
 					if (v.type == NkGuiValue::Type::NK_GuiValue_Token)
 						return NkStringView(v.token.Data(), (usize)v.token.Size());
@@ -1850,17 +1854,17 @@ namespace nkentseu {
 		 */
 		class NkGuiExecution : public NkGuiMountHooks {
 			public:
-				NkGuiInfosDoc infos;
-				NkGuiTemplate templateDoc;
-				NkGuiEvaluator eval;
+				NkGuiInfosDoc infos; ///< Informations de widgets lues dans le document.
+				NkGuiTemplate templateDoc; ///< Gabarit lu dans le document.
+				NkGuiEvaluator eval; ///< Évaluateur des instructions.
 				NkGuiMountState *state = nullptr; ///< pose par l'hote (le magasin du monteur)
 
-				/// Combien de widgets ont ete peints avec l'apparence du DOCUMENT, et
+				/// @brief Combien de widgets ont ete peints avec l'apparence du DOCUMENT, et
 				/// dans quel etat. Le compteur du critere (b1) : il commence a zero et
 				/// ce zero se prouve (aucun widget peint tant qu'on n'a pas monte).
 				uint32 paintedByState[kNkGuiStateCount] = {};
-				uint32 painted = 0;
-				/// Widgets pour lesquels le crochet a ete appele mais dont le document
+				uint32 painted = 0; ///< Nombre de widgets peints.
+				/// @brief Widgets pour lesquels le crochet a ete appele mais dont le document
 				/// ne declare AUCUNE apparence : NKGui garde son defaut, et ca se
 				/// compte au lieu de se deviner.
 				uint32 leftToTheme = 0;
@@ -1946,13 +1950,14 @@ namespace nkentseu {
 				 * ⚠️ IL NE SERT QUE CE QUI TOUCHE AUX WIDGETS, et c'est une limite
 				 *    ÉCRITE, pas un oubli. `open`, `close`, `back`, `message`,
 				 *    `toast`, `emit`, `after`, `call` et `theme` parlent de
-				 *    NAVIGATION, de DIALOGUES et de SERVICES — des choses que cette
+				 *    NAVIGATION, de DIALOGUES et de SERVICES : des choses que cette
 				 *    couche ne possède pas. Elles sont reconnues, comptées
 				 *    (`recognizedUi` sans `servedUi`), et **la différence entre les
 				 *    deux chiffres est exactement ce que l'application ne sait pas
 				 *    encore faire**. C'est visible sans lancer l'application.
 				 */
 				struct HostServices {
+						/// @brief Détruit l'interface des services de l'hôte.
 						virtual ~HostServices() = default;
 
 						/**
@@ -1969,7 +1974,7 @@ namespace nkentseu {
 						}
 				};
 
-				HostServices *services = nullptr;
+				HostServices *services = nullptr; ///< Services fournis par l'hôte, ou nul.
 
 				/**
 				 * @fn Act
@@ -2035,7 +2040,7 @@ namespace nkentseu {
 							e->active = false;
 							e->namedActivity = true;
 							// La raison VOYAGE jusqu'à l'infobulle. Sans elle, un
-							// élément grisé ne dit pas pourquoi — ce que la famille
+							// élément grisé ne dit pas pourquoi : ce que la famille
 							// interdit.
 							const char *r = d.reason.CStr();
 							uint32 k = 0;
@@ -2085,7 +2090,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn SetWidgetProperty
-				 * @brief `set x.prop = expr` — les propriétés qu'un état peut porter.
+				 * @brief `set x.prop = expr` : les propriétés qu'un état peut porter.
 				 * @param e L'entrée d'état du widget.
 				 * @param d La demande `set`.
 				 * @return Faux si la propriété n'est pas connue.
@@ -2175,6 +2180,11 @@ namespace nkentseu {
 				}
 
 				// ── crochet du monteur ───────────────────────────────────────
+				/// @brief Crochet du monteur appelé avant un widget.
+				/// @param ctx Le contexte NKGui.
+				/// @param w Le bloc du widget.
+				/// @param role Le rôle du widget.
+				/// @param e L'entrée de montage du widget, ou nul.
 				void Before(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
 							NkGuiMountState::Entry *e) noexcept override {
 					(void)role;
@@ -2183,7 +2193,7 @@ namespace nkentseu {
 					// ⚠️ DEUX SOURCES, ET L'ORDRE COMPTE : le DOCUMENT pose l'etat de
 					//    depart (`enabled = false`), un COMPORTEMENT le change ensuite
 					//    (`enable` / `disable ... because`). Le second l'emporte, sinon
-					//    l'instruction n'aurait aucun effet visible — et c'est la seule
+					//    l'instruction n'aurait aucun effet visible : et c'est la seule
 					//    lecture, il n'y en a pas une seconde ailleurs.
 					const bool activeCurrent =
 						(e && e->namedActivity) ? e->active : (mCurrent ? mCurrent->active : true);
@@ -2201,6 +2211,11 @@ namespace nkentseu {
 					}
 				}
 
+				/// @brief Crochet du monteur appelé après un widget.
+				/// @param ctx Le contexte NKGui.
+				/// @param w Le bloc du widget.
+				/// @param role Le rôle du widget.
+				/// @param e L'entrée de montage du widget, ou nul.
 				void After(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
 						   NkGuiMountState::Entry *e) noexcept override {
 					// L'anneau de focus d'un champ de saisie : `InputText` n'a AUCUN

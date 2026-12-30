@@ -373,7 +373,7 @@ namespace nkentseu {
 				mDevice->BindTextureSampler(mInputTexSet, 0, ldrIn, samp);
 			}
 			cmd->BindGraphicsPipeline(mPipeFXAA);
-			// FXAA shader uses set=0 binding=0 (cf. pp_fxaa.frag.vk.glsl).
+			// Le shader d'anticrénelage rapide lit set=0 binding=0 (cf. pp_fxaa.frag.vk.glsl).
 			if (mInputTexSet.IsValid())
 				cmd->BindDescriptorSet(mInputTexSet, 0);
 

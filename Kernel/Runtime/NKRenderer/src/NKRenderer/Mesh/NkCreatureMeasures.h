@@ -59,30 +59,30 @@ namespace nkentseu {
 		 * GPU (NkAnima) est une tache de G4.
 		 */
 		enum class NkCreatureSkinning : uint8 {
-			NK_CreatureSkinning_Quaternions_Duaux = 0,
-			NK_CreatureSkinning_Lineaire
+			NK_CreatureSkinning_Quaternions_Duaux = 0, ///< Déformation par quaternions duaux.
+			NK_CreatureSkinning_Lineaire ///< Déformation linéaire.
 		};
 
 		/** @brief Les chiffres du §6 sur une peau. */
 		struct NkCreatureMetrics {
 				// ── faces de la cage ─────────────────────────────────────────
-				uint32 faces = 0u;
-				uint32 quads = 0u;
-				float32 partQuads = 0.f;
+				uint32 faces = 0u; ///< Nombre de faces.
+				uint32 quads = 0u; ///< Nombre de quadrilatères.
+				float32 partQuads = 0.f; ///< Part des quadrilatères.
 				// ── valence, sur la cage subdivisee UNE fois (Catmull-Clark) ────
-				uint32 subdividedVertices = 0u;
-				uint32 valence4 = 0u;
-				float32 partValence4 = 0.f;
+				uint32 subdividedVertices = 0u; ///< Nombre de sommets après subdivision.
+				uint32 valence4 = 0u; ///< Sommets de valence quatre.
+				float32 partValence4 = 0.f; ///< Part des sommets de valence quatre.
 				/** @brief Σ (4 - valence) sur la cage subdivisee. */
 				int32 deviationSum = 0;
 				/** @brief 8 - 8g par composante fermee (§2.1). */
 				int32 expectedSum = 0;
 				// ── variete ──────────────────────────────────────────────────
-				int32 euler = 0;
-				int32 genre = -1;
-				uint32 components = 0u;
-				uint32 aretesNonManifold = 0u;
-				uint32 boundaryEdges = 0u;
+				int32 euler = 0; ///< Caractéristique d'Euler.
+				int32 genre = -1; ///< Genre de la surface, -1 sans valeur.
+				uint32 components = 0u; ///< Nombre de composantes.
+				uint32 aretesNonManifold = 0u; ///< Arêtes non régulières.
+				uint32 boundaryEdges = 0u; ///< Arêtes de bord.
 				/**
 				 * @brief (23/12) Aretes ORIENTEES parcourues deux fois dans le meme sens : 0 sur une
 				 * surface orientee de facon coherente (toutes les faces du meme cote).
@@ -90,34 +90,35 @@ namespace nkentseu {
 				uint32 aretesOrienteesDoubles = 0u;
 				/** @brief Le meme compte par une table de hachage (affiche, pas juge : voir le .cpp). */
 				uint32 aretesOrienteesDoublesTable = 0u;
-				uint32 autoIntersections = 0u;
+				uint32 autoIntersections = 0u; ///< Auto-intersections.
 				/** @brief Les os des deux faces de la premiere auto-intersection trouvee. */
 				char intersectionOs[2][NK_R32_NAME_MAX] = {{0}, {0}};
 				/** @brief Leur adresse : lieu, s0, s1, a0. */
 				uint32 intersectionLieu[2] = {0u, 0u};
+				/// @brief Positions le long des os des deux faces qui s'intersectent.
 				float32 intersectionS[2][2] = {{0.f, 0.f}, {0.f, 0.f}};
-				float32 intersectionA[2] = {0.f, 0.f};
+				float32 intersectionA[2] = {0.f, 0.f}; ///< Positions autour des os.
 				// ── boucles et poles ─────────────────────────────────────────
-				uint32 articulations = 0u;
+				uint32 articulations = 0u; ///< Nombre d'articulations.
 				/**
 				 * @brief Os enfants d'une JONCTION (G2a, 23/12) : leur parent porte plusieurs os.
 				 * Ils ne sont PAS des articulations du §6 (pas de bande de pli : le cube
 				 * de jonction les relie) ; ni leurs boucles ni leur pli ne sont juges ici.
 				 */
 				uint32 junctionChildren = 0u;
-				uint32 loopsMin = 0u;
-				uint32 loopsMax = 0u;
-				uint32 poles = 0u;
+				uint32 loopsMin = 0u; ///< Nombre minimal de boucles par articulation.
+				uint32 loopsMax = 0u; ///< Nombre maximal.
+				uint32 poles = 0u; ///< Nombre de pôles.
 				/** @brief Poles a moins de 2 anneaux d'une bande de pli. */
 				uint32 polesNearFolds = 0u;
-				int32 distancePoleMin = 0;
+				int32 distancePoleMin = 0; ///< Plus petite distance entre un pôle et une bande de pli.
 				/** (23/12, G2a) Poles du cube de jonction, et leur distance EN ARETES a la boucle
 				 *  de pli la plus proche (1 << 20 : aucune a 4 aretes ou moins). Comptes aussi
 				 *  dans polesNearFolds s'ils en sont a moins de 2. */
-				uint32 polesJonction = 0u;
-				int32 distancePoleJonctionMin = 0;
+				uint32 polesJonction = 0u; ///< Pôles aux jonctions.
+				int32 distancePoleJonctionMin = 0; ///< Plus petite distance d'un pôle de jonction à une bande de pli.
 				// ── symetrie (plan x = 0) ────────────────────────────────────
-				float32 symmetryDeviation = 0.f;
+				float32 symmetryDeviation = 0.f; ///< Plus grand écart à la symétrie.
 				/**
 				 * @brief (23/12, lot 3) LA SYMETRIE DES LIAISONS : aretes dont l'image miroir (les miroirs
 				 * de ses deux bouts) n'est PAS une arete. `symmetryDeviation` compare des POSITIONS :
@@ -128,12 +129,12 @@ namespace nkentseu {
 				/** @brief Les os ou commence la premiere arete sans miroir (diagnostic). */
 				char edgeWithoutBoneMirror[2][32] = {{0}, {0}};
 				// ── regularite des quads ─────────────────────────────────────
-				uint32 facesRegulieres = 0u;
-				float32 partReguliere = 0.f;
-				float32 sideRatioMax = 0.f;
+				uint32 facesRegulieres = 0u; ///< Faces régulières.
+				float32 partReguliere = 0.f; ///< Part des faces régulières.
+				float32 sideRatioMax = 0.f; ///< Plus grand rapport entre les côtés d'une face.
 				/** @brief L'os et le lieu (0 tube, 1 debut, 2 fin) du quad le plus allonge. */
 				char rapportOs[NK_R32_NAME_MAX] = {0};
-				uint32 rapportLieu = 0u;
+				uint32 rapportLieu = 0u; ///< Endroit du pire rapport de côtés.
 				// ── banc de pose : chaque articulation pliee a 90 degres ──────
 				/// @brief Les champs sans suffixe sont ceux du skinning JUGE (quaternions
 				/// duaux) ; `...Lineaire` est le skinning actuel du moteur, affiche.
@@ -141,14 +142,14 @@ namespace nkentseu {
 				/// la premiere definition (ecart a une normale melangee) comptait aussi
 				/// des faces seulement plus tournees que prevu (bras : 39 contre 22).
 				uint32 articulationsPliees = 0u;
-				float32 worstLocalVolumeLoss = 0.f;
-				float32 worstTotalVolumeLoss = 0.f;
-				uint32 facesRetournees = 0u;
-				float32 linearLocalVolumeLoss = 0.f;
-				uint32 facesRetourneesLineaire = 0u;
+				float32 worstLocalVolumeLoss = 0.f; ///< Pire perte de volume locale, en part.
+				float32 worstTotalVolumeLoss = 0.f; ///< Pire perte de volume totale.
+				uint32 facesRetournees = 0u; ///< Faces retournées à la pose.
+				float32 linearLocalVolumeLoss = 0.f; ///< Perte de volume locale avec la déformation linéaire.
+				uint32 facesRetourneesLineaire = 0u; ///< Faces retournées avec la déformation linéaire.
 				/** @brief L'articulation (os enfant) qui a le plus de pliures, et combien. */
 				char worstJoint[NK_R32_NAME_MAX] = {0};
-				uint32 worstFolds = 0u;
+				uint32 worstFolds = 0u; ///< Pire nombre de plis.
 				/** @brief L'articulation qui perd le plus de volume (juge). */
 				char jointLoss[NK_R32_NAME_MAX] = {0};
 		};
@@ -171,15 +172,15 @@ namespace nkentseu {
 
 		/** @brief Les seuils du §6, a UN seul endroit. */
 		struct NkCreatureCriteria {
-				float32 partQuads = 1.f;
-				float32 partValence4 = 0.95f;
-				uint32 loopsMin = 2u;
-				uint32 loopsMax = 3u;
-				int32 distancePole = 2;
-				float32 symmetryDeviation = 1e-6f;
-				float32 sideRatio = 3.f;
-				float32 partReguliere = 0.95f;
-				float32 volumeLoss = 0.15f;
+				float32 partQuads = 1.f; ///< Part minimale de quadrilatères.
+				float32 partValence4 = 0.95f; ///< Part minimale de sommets de valence quatre.
+				uint32 loopsMin = 2u; ///< Nombre minimal de boucles par articulation.
+				uint32 loopsMax = 3u; ///< Nombre maximal.
+				int32 distancePole = 2; ///< Distance minimale d'un pôle à une bande de pli.
+				float32 symmetryDeviation = 1e-6f; ///< Écart de symétrie toléré.
+				float32 sideRatio = 3.f; ///< Rapport de côtés toléré.
+				float32 partReguliere = 0.95f; ///< Part minimale de faces régulières.
+				float32 volumeLoss = 0.15f; ///< Perte de volume tolérée.
 		};
 
 	} // namespace renderer

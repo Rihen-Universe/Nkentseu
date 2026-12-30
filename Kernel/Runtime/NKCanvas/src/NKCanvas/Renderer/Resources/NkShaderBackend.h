@@ -48,16 +48,16 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkShaderSources {
-				const char *glslVert = nullptr;
-				const char *glslFrag = nullptr;
-				const char *hlslVert = nullptr;
-				const char *hlslFrag = nullptr;
-				const char *mslVert = nullptr;
-				const char *mslFrag = nullptr;
-				const uint32 *spirvVert = nullptr;
-				usize spirvVertWords = 0;
-				const uint32 *spirvFrag = nullptr;
-				usize spirvFragWords = 0;
+				const char *glslVert = nullptr; ///< Source GLSL des sommets.
+				const char *glslFrag = nullptr; ///< Source GLSL des fragments.
+				const char *hlslVert = nullptr; ///< Source HLSL des sommets.
+				const char *hlslFrag = nullptr; ///< Source HLSL des fragments.
+				const char *mslVert = nullptr; ///< Source MSL des sommets.
+				const char *mslFrag = nullptr; ///< Source MSL des fragments.
+				const uint32 *spirvVert = nullptr; ///< SPIR-V des sommets.
+				usize spirvVertWords = 0; ///< Nombre de mots du SPIR-V des sommets.
+				const uint32 *spirvFrag = nullptr; ///< SPIR-V des fragments.
+				usize spirvFragWords = 0; ///< Nombre de mots du SPIR-V des fragments.
 		};
 
 		/**
@@ -68,14 +68,20 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkShaderBackend {
+				/// @brief Crée un nuanceur à partir de ses sources et rend son identifiant.
 				uint32 (*Create)(const NkShaderSources &sources) = nullptr;
-				void (*Destroy)(uint32 id) = nullptr;
-				void (*Use)(uint32 id) = nullptr;
+				void (*Destroy)(uint32 id) = nullptr; ///< Détruit un nuanceur.
+				void (*Use)(uint32 id) = nullptr; ///< Active un nuanceur.
 
+				/// @brief Pose une variable uniforme réelle.
 				void (*SetFloat)(uint32 id, const char *name, float v) = nullptr;
+				/// @brief Pose une variable uniforme à deux composantes.
 				void (*SetVec2)(uint32 id, const char *name, float x, float y) = nullptr;
+				/// @brief Pose une variable uniforme à trois composantes.
 				void (*SetVec3)(uint32 id, const char *name, float x, float y, float z) = nullptr;
+				/// @brief Pose une variable uniforme à quatre composantes.
 				void (*SetVec4)(uint32 id, const char *name, float x, float y, float z, float w) = nullptr;
+				/// @brief Pose une matrice 4 x 4 uniforme.
 				void (*SetMat4)(uint32 id, const char *name, const float *mat16) = nullptr;
 				/**
 				 * @brief `texGPUId` est l'identifiant retourne par NkTextureBackend::Create.

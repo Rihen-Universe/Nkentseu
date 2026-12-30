@@ -66,9 +66,9 @@ namespace nkentseu {
 		 *        chemin de repli.
 		 */
 		struct NkMaterialTextureRef {
-				NkString slot;
-				NkAssetId assetId;
-				NkString fallbackPath;
+				NkString slot; ///< Nom de la prise de texture.
+				NkAssetId assetId; ///< Identifiant de la ressource.
+				NkString fallbackPath; ///< Chemin de repli si la ressource manque.
 
 				/**
 				 * @brief Écrit la référence dans une archive.
@@ -110,17 +110,17 @@ namespace nkentseu {
 		 */
 		struct NkMaterialAsset : public NkISerializable {
 				// ── Identite ──────────────────────────────────────────────────────
-				NkMaterialType type = NkMaterialType::NK_MaterialType_PBR_Metallic;
-				NkString name;
+				NkMaterialType type = NkMaterialType::NK_MaterialType_PBR_Metallic; ///< Genre du matériau.
+				NkString name; ///< Nom.
 
 				// ── Pipeline state ────────────────────────────────────────────────
-				NkRenderQueue queue = NkRenderQueue::NK_RenderQueue_Opaque;
-				NkBlendMode blendMode = NkBlendMode::NK_BlendMode_Opaque;
-				NkCullMode cullMode = NkCullMode::NK_CullMode_Back;
-				NkFillMode fillMode = NkFillMode::NK_FillMode_Solid;
-				bool depthWrite = true;
-				bool depthTest = true;
-				bool doubleSided = false;
+				NkRenderQueue queue = NkRenderQueue::NK_RenderQueue_Opaque; ///< File de rendu.
+				NkBlendMode blendMode = NkBlendMode::NK_BlendMode_Opaque; ///< Mode de mélange.
+				NkCullMode cullMode = NkCullMode::NK_CullMode_Back; ///< Faces écartées.
+				NkFillMode fillMode = NkFillMode::NK_FillMode_Solid; ///< Remplissage.
+				bool depthWrite = true; ///< Vrai pour écrire la profondeur.
+				bool depthTest = true; ///< Vrai pour tester la profondeur.
+				bool doubleSided = false; ///< Vrai pour afficher les deux faces.
 
 				// ── Parametres UBO selon type ─────────────────────────────────────
 				/// @brief Le type material determine lequel des deux est utilise :
@@ -130,7 +130,7 @@ namespace nkentseu {
 				///     -> NkToonParams (albedoColor, shadowColor, outlineWidth, ...)
 				///   - Unlit/Debug : utilise pbr.albedo seulement.
 				NkPBRParams pbr;
-				NkToonParams toon;
+				NkToonParams toon; ///< Paramètres de dessin animé.
 
 				// ── Textures liees ────────────────────────────────────────────────
 				/// @brief Resolution differee : au Load() on garde les NkAssetId ; au bind
@@ -144,15 +144,20 @@ namespace nkentseu {
 				/// customShaderDir : chemin direct (Resources/Shaders/<dir>/) en
 				///                   fallback. Convention NkShaderLibrary actuelle.
 				NkAssetId customShaderAssetId;
-				NkString customShaderDir;
+				NkString customShaderDir; ///< Dossier des shaders propres au matériau.
 
 				// =================================================================
 				// Serialisation NkArchive (utilise par NkAssetIO::Write/Read)
 				// =================================================================
+				/// @brief Le nom du type de ressource.
+				/// @return Le nom, texte statique.
 				[[nodiscard]] const char *GetTypeName() const noexcept override {
 					return "NkMaterialAsset";
 				}
 
+				/// @brief Écrit le matériau dans une archive.
+				/// @param archive L'archive.
+				/// @return Faux en cas d'échec.
 				[[nodiscard]] nk_bool Serialize(NkArchive &archive) const override {
 					// Identite + type
 					archive.SetUInt32("type", static_cast<nk_uint32>(type));
@@ -241,6 +246,9 @@ namespace nkentseu {
 					return true;
 				}
 
+				/// @brief Relit le matériau d'une archive.
+				/// @param archive L'archive.
+				/// @return Faux si l'archive est invalide.
 				[[nodiscard]] nk_bool Deserialize(const NkArchive &archive) override {
 					// Identite + type
 					nk_uint32 rawType = 0;

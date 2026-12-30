@@ -29,28 +29,45 @@ namespace nkentseu {
 	 */
 	class NkOpenGLContext final : public NkIGraphicsContext {
 		public:
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkOpenGLContext() = default;
+			/// @brief Détruit l'objet et libère ses ressources.
 			~NkOpenGLContext() override;
 
 			/// @brief Interface NkIGraphicsContext
 			bool Initialize(const NkWindow &w, const NkContextDesc &d) override;
+			/// @brief Libère les ressources.
 			void Shutdown() override;
+			/// @brief Dit si l'objet est initialisé et utilisable.
 			bool IsValid() const override;
+			/// @brief Commence une trame ; rend faux si on ne peut pas dessiner.
 			bool BeginFrame() override;
+			/// @brief Termine la trame en cours.
 			void EndFrame() override;
+			/// @brief Présente l'image à l'écran.
 			void Present() override;
+			/// @brief Redimensionne les tampons de rendu ; rend vrai en cas de succès.
 			bool OnResize(uint32 w, uint32 h) override;
+			/// @brief Change le nombre d'échantillons d'anticrénelage et rend le nombre retenu.
 			int32 ChangeSamples(uint32 samples) override; // (03/12/2026)
+			/// @brief Active ou coupe la synchronisation verticale.
 			void SetVSync(bool enabled) override;
+			/// @brief Dit si la synchronisation verticale est active.
 			bool GetVSync() const override;
+			/// @brief Rend l'interface graphique de ce contexte.
 			NkGraphicsApi GetApi() const override;
+			/// @brief Rend les informations sur le contexte.
 			NkContextInfo GetInfo() const override;
+			/// @brief Rend la description utilisée à l'initialisation.
 			NkContextDesc GetDesc() const override;
+			/// @brief Rend les données natives du contexte.
 			void *GetNativeContextData() override;
+			/// @brief Dit si le calcul est pris en charge.
 			bool SupportsCompute() const override;
 
 			/// @brief Multi-contexte : rendre courant pour le thread appelant
 			bool MakeCurrent() override;
+			/// @brief Détache le contexte du fil appelant.
 			void ReleaseCurrent() override;
 
 			/**

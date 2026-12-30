@@ -356,7 +356,7 @@ namespace nkentseu {
 		}
 
 		void NkTextRenderer::FlushPending(NkICommandBuffer *cmd) {
-			// NkRender2D handles its own flush; nothing extra needed here
+			// NkRender2D vide lui-même sa file ; rien à ajouter ici
 		}
 
 	} // namespace renderer

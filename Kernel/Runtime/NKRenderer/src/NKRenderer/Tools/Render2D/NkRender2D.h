@@ -21,15 +21,19 @@ namespace nkentseu {
 
 		class NkShaderLibrary; // forward : pour wirer les shaders compiles
 
+		/// @brief Le moteur de rendu 2D : images, formes, texte d'interface et éclairage 2D, par lots.
 		class NkRender2D {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkRender2D() = default;
+				/// @brief Libère le moteur.
 				~NkRender2D();
 
 				/// @brief shaderLib peut etre nullptr : dans ce cas les pipelines sont crees
 				/// sans programme et le rendu ne produira rien (mode degrade).
 				bool Init(NkIDevice *device, NkTextureLibrary *texLib, NkShaderLibrary *shaderLib = nullptr,
 						  uint32 maxVerts = 65536);
+				/// @brief Détruit les ressources.
 				void Shutdown();
 
 				/// @brief Notification de redimensionnement (propage par NkRendererImpl).
@@ -52,7 +56,10 @@ namespace nkentseu {
 				/// « Ma salle », etapes 3 et 5) gardait une projection NULLE : tous les sommets en (0,0,0,0),
 				/// rien de dessine, et une fenetre « noire » (seule la couleur d'effacement) sur toutes les API.
 				void SetViewSize(uint32 w, uint32 h);
+				/// @brief Termine les tracés 2D de l'image.
 				void End();
+				/// @brief Enregistre les lots en attente.
+				/// @param cmd Liste de commandes.
 				void FlushPending(NkICommandBuffer *cmd);
 
 				// ── Lighting 2D (Phase E) ──────────────────────────────────────────────
@@ -64,6 +71,8 @@ namespace nkentseu {
 					mLitMode = lit;
 				}
 
+				/// @brief Dit si l'éclairage 2D est actif.
+				/// @return Vrai si oui.
 				bool IsLit() const {
 					return mLitMode;
 				}
@@ -76,6 +85,8 @@ namespace nkentseu {
 					mLayerMask = mask & 0xFFu;
 				}
 
+				/// @brief Le masque des calques éclairés.
+				/// @return Le masque.
 				uint32 GetLayerMask() const {
 					return mLayerMask;
 				}
@@ -84,9 +95,13 @@ namespace nkentseu {
 				/// appele entre Begin() et End(), avant tout draw lit. Apres c'est
 				/// l'UBO bindé a chaque flush qui fournit les valeurs au shader.
 				static constexpr uint32 kMaxLights2D = 16;
-				static constexpr uint32 kMaxCookies2D = 8;
-				static constexpr uint32 kMaxOccluders2D = 32;
-				static constexpr uint32 kMaxAABBs2D = 32;
+				static constexpr uint32 kMaxCookies2D = 8; ///< Nombre maximal de gobos 2D.
+				static constexpr uint32 kMaxOccluders2D = 32; ///< Nombre maximal de disques qui projettent une ombre.
+				static constexpr uint32 kMaxAABBs2D = 32; ///< Nombre maximal de rectangles qui projettent une ombre.
+				/// @brief Fixe les lampes 2D de l'image.
+				/// @param lights Les lampes.
+				/// @param count Leur nombre.
+				/// @param ambient Lumière ambiante.
 				void SetLights2D(const NkLight2DDesc *lights, uint32 count, NkVec3f ambient = {0.1f, 0.1f, 0.1f});
 
 				/// @brief Bind une texture comme cookie au slot [0..7]. Le `cookieIdx`
@@ -99,6 +114,8 @@ namespace nkentseu {
 				/// mis et le shader sample tnNormal pour faire un fake N.L 3D.
 				void SetNormalMap(NkTexHandle tex);
 
+				/// @brief Active ou coupe le mode des cartes de normales.
+				/// @param e Vrai pour l'activer.
 				void SetNormalMode(bool e) {
 					mNormalMode = e;
 				}
@@ -123,6 +140,7 @@ namespace nkentseu {
 				///   m10 m11        SetIsoTransform(1, 0, 0, 2);   // undo Y compression
 				void SetIsoTransform(float32 m00, float32 m01, float32 m10, float32 m11);
 
+				/// @brief Remet la transformation isométrique à l'identité.
 				void SetIsoTransformIdentity() {
 					SetIsoTransform(1.f, 0.f, 0.f, 1.f);
 				}
@@ -146,6 +164,11 @@ namespace nkentseu {
 									NkRectF uv = {0, 0, 1, 1});
 
 				// ── Sprites ────────────────────────────────────────────────────────────
+				/// @brief Dessine une image.
+				/// @param dst Rectangle de destination.
+				/// @param tex Texture.
+				/// @param tint Teinte.
+				/// @param uv Coordonnées de texture.
 				void DrawSprite(NkRectF dst, NkTexHandle tex, NkVec4f tint = {1, 1, 1, 1}, NkRectF uv = {0, 0, 1, 1});
 
 				/// @brief DESSINE UNE CIBLE HORS ECRAN, et non une texture ordinaire.
@@ -169,45 +192,146 @@ namespace nkentseu {
 				/// ⚠️ NE PAS L'UTILISER pour une texture chargee d'un fichier : elle
 				/// est deja haut-bas sur tous les dorsaux, et ceci la retournerait.
 				void DrawOffscreen(NkRectF dst, NkTexHandle tex, NkVec4f tint = {1, 1, 1, 1});
+				/// @brief Dessine une image tournée.
+				/// @param dst Rectangle.
+				/// @param tex Texture.
+				/// @param angleDeg Angle en degrés.
+				/// @param pivot Point de pivot.
+				/// @param tint Teinte.
+				/// @param uv Coordonnées de texture.
 				void DrawSpriteRotated(NkRectF dst, NkTexHandle tex, float32 angleDeg, NkVec2f pivot = {0.5f, 0.5f},
 									   NkVec4f tint = {1, 1, 1, 1}, NkRectF uv = {0, 0, 1, 1});
+				/// @brief Dessine une image étirable à neuf parties.
+				/// @param dst Rectangle.
+				/// @param tex Texture.
+				/// @param left Marge gauche.
+				/// @param top Marge haute.
+				/// @param right Marge droite.
+				/// @param bottom Marge basse.
+				/// @param tint Teinte.
 				void DrawNineSlice(NkRectF dst, NkTexHandle tex, float32 left, float32 top, float32 right,
 								   float32 bottom, NkVec4f tint = {1, 1, 1, 1});
 
 				// ── Formes ────────────────────────────────────────────────────────────
+				/// @brief Remplit un rectangle.
+				/// @param r Rectangle.
+				/// @param color Couleur.
 				void FillRect(NkRectF r, NkVec4f color);
+				/// @brief Remplit un rectangle en dégradé horizontal.
+				/// @param r Rectangle.
+				/// @param left Couleur à gauche.
+				/// @param right Couleur à droite.
 				void FillRectGradH(NkRectF r, NkVec4f left, NkVec4f right);
+				/// @brief Remplit un rectangle en dégradé vertical.
+				/// @param r Rectangle.
+				/// @param top Couleur en haut.
+				/// @param bottom Couleur en bas.
 				void FillRectGradV(NkRectF r, NkVec4f top, NkVec4f bottom);
+				/// @brief Remplit un rectangle arrondi.
+				/// @param r Rectangle.
+				/// @param color Couleur.
+				/// @param radius Rayon.
 				void FillRoundRect(NkRectF r, NkVec4f color, float32 radius);
+				/// @brief Remplit un disque.
+				/// @param c Centre.
+				/// @param radius Rayon.
+				/// @param color Couleur.
+				/// @param segs Nombre de segments.
 				void FillCircle(NkVec2f c, float32 radius, NkVec4f color, uint32 segs = 32);
+				/// @brief Remplit un triangle.
+				/// @param a Premier sommet.
+				/// @param b Deuxième.
+				/// @param c Troisième.
+				/// @param color Couleur.
 				void FillTriangle(NkVec2f a, NkVec2f b, NkVec2f c, NkVec4f color);
+				/// @brief Trace le contour d'un rectangle.
+				/// @param r Rectangle.
+				/// @param color Couleur.
+				/// @param thick Épaisseur.
 				void DrawRect(NkRectF r, NkVec4f color, float32 thick = 1.f);
+				/// @brief Trace le contour d'un rectangle arrondi.
+				/// @param r Rectangle.
+				/// @param color Couleur.
+				/// @param radius Rayon.
+				/// @param thick Épaisseur.
 				void DrawRoundRect(NkRectF r, NkVec4f color, float32 radius, float32 thick = 1.f);
+				/// @brief Trace un cercle.
+				/// @param c Centre.
+				/// @param radius Rayon.
+				/// @param color Couleur.
+				/// @param thick Épaisseur.
+				/// @param segs Nombre de segments.
 				void DrawCircle(NkVec2f c, float32 radius, NkVec4f color, float32 thick = 1.f, uint32 segs = 32);
+				/// @brief Trace un segment.
+				/// @param a Départ.
+				/// @param b Arrivée.
+				/// @param color Couleur.
+				/// @param thick Épaisseur.
 				void DrawLine(NkVec2f a, NkVec2f b, NkVec4f color, float32 thick = 1.f);
+				/// @brief Trace un arc.
+				/// @param c Centre.
+				/// @param r Rayon.
+				/// @param a0 Angle de départ.
+				/// @param a1 Angle de fin.
+				/// @param color Couleur.
+				/// @param thick Épaisseur.
 				void DrawArc(NkVec2f c, float32 r, float32 a0, float32 a1, NkVec4f color, float32 thick = 1.f);
+				/// @brief Trace une ligne brisée.
+				/// @param pts Points.
+				/// @param n Nombre.
+				/// @param color Couleur.
+				/// @param thick Épaisseur.
+				/// @param closed Vrai pour fermer la ligne.
 				void DrawPolyline(const NkVec2f *pts, uint32 n, NkVec4f color, float32 thick = 1.f,
 								  bool closed = false);
+				/// @brief Trace une courbe de Bézier.
+				/// @param p0 Départ.
+				/// @param p1 Premier point de contrôle.
+				/// @param p2 Second.
+				/// @param p3 Arrivée.
+				/// @param color Couleur.
+				/// @param thick Épaisseur.
+				/// @param segs Nombre de segments.
 				void DrawBezier(NkVec2f p0, NkVec2f p1, NkVec2f p2, NkVec2f p3, NkVec4f color, float32 thick = 1.f,
 								uint32 segs = 32);
 
 				// ── Image générale ────────────────────────────────────────────────────
+				/// @brief Dessine une texture.
+				/// @param tex Texture.
+				/// @param dst Rectangle.
+				/// @param tint Teinte.
 				void DrawImage(NkTexHandle tex, NkRectF dst, NkVec4f tint = {1, 1, 1, 1});
+				/// @brief Dessine une partie de texture.
+				/// @param tex Texture.
+				/// @param dst Rectangle.
+				/// @param src Partie de la texture.
+				/// @param tint Teinte.
 				void DrawImage(NkTexHandle tex, NkRectF dst, NkRectF src, NkVec4f tint = {1, 1, 1, 1});
 
 				// ── Clip regions ──────────────────────────────────────────────────────
+				/// @brief Empile un rectangle de découpe.
+				/// @param rect Rectangle.
 				void PushClip(NkRectF rect);
+				/// @brief Dépile la découpe.
 				void PopClip();
 
 				// ── Blend / Layer ─────────────────────────────────────────────────────
+				/// @brief Choisit le mélange.
+				/// @param mode Mode.
 				void SetBlendMode(NkBlendMode mode);
+				/// @brief Choisit le calque.
+				/// @param layer Calque.
 				void SetLayer(uint8 layer);
 
 				// ── Stats ─────────────────────────────────────────────────────────────
+				/// @brief Le nombre de lots.
+				/// @return Le compte.
 				uint32 GetBatchCount() const {
 					return mBatchCount;
 				}
 
+				/// @brief Le nombre de sommets.
+				/// @return Le compte.
 				uint32 GetVertexCount() const {
 					return mVertCount;
 				}

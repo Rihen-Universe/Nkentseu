@@ -15,14 +15,14 @@
 			// ═══════════════════════════════════════════════════════════════
 			//  Mesure du 28/09, sur la barre d'outils de NKUIDesign : entre deux
 			//  groupes d'icones, `Separator` peignait une REGLE HORIZONTALE de
-			//  120 px de long — la largeur que `NextItemRect` invente en flux
+			//  120 px de long : la largeur que `NextItemRect` invente en flux
 			//  horizontal quand personne ne lui en donne. Trois icones, un long
 			//  trait couche, trois icones : l'oeil y lit une barre de
 			//  progression, pas une separation.
 			//
 			//  Un separateur separe PERPENDICULAIREMENT a l'axe de lecture : en
 			//  colonne il est couche, en ligne il est debout. Ce n'est pas une
-			//  preference — couche dans une ligne, il ne separe rien.
+			//  preference : couche dans une ligne, il ne separe rien.
 			//
 			//  ⚠️ LE CAS VERTICAL NE BOUGE PAS D'UN PIXEL, et c'est la condition
 			//     pour que ce soit un correctif et non une refonte : tous les
@@ -55,7 +55,7 @@
 			// le releve perdrait le decoupage que l'oeil voit a l'ecran.
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Separator, NKGUI_ID_NONE, "", r, NK_GUI_STATE_NONE);
 			// Dans un menu deroulant auto-dimensionne : contribue a la hauteur
-			// mesuree — sinon chaque separateur « vole » sa hauteur consommee et
+			// mesuree : sinon chaque separateur « vole » sa hauteur consommee et
 			// le DERNIER item du menu sort du popup (partiellement invisible).
 			if (L >= 0 && ctx.menuMeasureId[L] != NKGUI_ID_NONE)
 				ctx.menuMeasureH[L] += sh + ctx.layout.itemSpacingY;
@@ -215,7 +215,7 @@
 
 		// Applique un facteur d'échelle global : multiplie padding/rounding/espacement (depuis
 		// l'échelle COURANTE, donc ré-appelable). À combiner avec une police rechargée par
-		// l'app à `tailleBase * scale` (atlas net) — ItemHeight suit alors la police.
+		// l'app à `tailleBase * scale` (atlas net) : ItemHeight suit alors la police.
 		void SetUiScale(NkGuiContext &ctx, float32 s) noexcept {
 			if (s <= 0.f)
 				return;
@@ -298,7 +298,7 @@
 			bool changed = false;
 			if (active) {
 				// Position ABSOLUE de la souris rapportee a la zone : un ratio suit
-				// le curseur meme si la fenetre a change de taille entre-temps —
+				// le curseur meme si la fenetre a change de taille entre-temps
 				// c'est ce qu'un deplacement cumule en pixels ne sait pas faire.
 				const NkVec2 pg = ctx.PositionGesture(); // une sentinelle n'est pas une position
 				const float32 d = vertical ? (pg.x - area.x) / area.w : (pg.y - area.y) / area.h;

@@ -38,27 +38,31 @@ namespace nkentseu {
 		// =====================================================================
 		// Backend custom (optionnel : remplace NKImage)
 		// =====================================================================
+		/// @brief Les pixels d'une image chargée.
 		struct NkImageData {
 				uint8 *pixels = nullptr; ///< LDR uint8 RGBA
-				uint32 width = 0;
-				uint32 height = 0;
+				uint32 width = 0; ///< Largeur.
+				uint32 height = 0; ///< Hauteur.
 				uint32 channels = 4; ///< sortie attendue : 4 (RGBA)
-				bool isHDR = false;
+				bool isHDR = false; ///< Vrai pour une image à large plage lumineuse.
 				float32 *hdrPixels = nullptr; ///< si isHDR : RGBA float32
 		};
 
+		/// @brief Fonction de chargement d'image fournie par l'application.
 		using NkImageLoaderFn = bool (*)(const char *path, NkImageData *out, void *user);
+		/// @brief Fonction qui libère une image chargée.
 		using NkImageFreeFn = void (*)(NkImageData *data, void *user);
 
 		// =====================================================================
 		// Options de chargement
 		// =====================================================================
+		/// @brief Les options de chargement d'une texture.
 		struct NkLoadOptions {
 				bool srgb = true;			///< input file en sRGB ? (PBR : albedo=true, normal=false)
 				bool genMipmaps = true;		///< generer chaine de mips via Lanczos3
 				bool useAnisotropic = true; ///< utilise le sampler Aniso16 (sinon Linear)
 				bool useClampEdge = false;	///< sinon REPEAT
-				const char *debugName = nullptr;
+				const char *debugName = nullptr; ///< Nom de mise au point.
 
 				// ── COMPRESSION PAR BLOCS, sur DEMANDE ────────────────────────
 				// `NK_TexFormatCode_Unknown` (defaut) = pixels bruts. Le moteur ne
@@ -77,47 +81,69 @@ namespace nkentseu {
 		// =====================================================================
 		// Description de creation manuelle
 		// =====================================================================
+		/// @brief La description d'une texture à créer.
 		struct NkTextureCreateDesc {
-				const void *pixels = nullptr;
-				uint32 width = 0;
-				uint32 height = 0;
-				uint32 depth = 1;
+				const void *pixels = nullptr; ///< Les pixels, nul pour une texture vide.
+				uint32 width = 0; ///< Largeur.
+				uint32 height = 0; ///< Hauteur.
+				uint32 depth = 1; ///< Profondeur.
 				uint32 mipLevels = 1; ///< 1 = pas de mip
-				bool srgb = false;
-				bool genMips = false;
-				bool isHDR = false;
-				bool isCubemap = false;
-				NkGPUFormat format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
-				const char *debugName = nullptr;
+				bool srgb = false; ///< Vrai pour des couleurs en sRGB.
+				bool genMips = false; ///< Vrai pour créer les niveaux réduits.
+				bool isHDR = false; ///< Vrai pour des flottants à large plage.
+				bool isCubemap = false; ///< Vrai pour une carte cubique.
+				NkGPUFormat format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm; ///< Format des pixels.
+				const char *debugName = nullptr; ///< Nom de mise au point.
 		};
 
 		// =====================================================================
 		// NkTextureLibrary
 		// =====================================================================
+		/// @brief La bibliothèque des textures : chargement, création et libération.
 		class NkTextureLibrary {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkTextureLibrary() = default;
+				/// @brief Libère les textures.
 				~NkTextureLibrary();
 
+				/// @brief Pas de copie.
 				NkTextureLibrary(const NkTextureLibrary &) = delete;
+				/// @brief Pas d'affectation.
 				NkTextureLibrary &operator=(const NkTextureLibrary &) = delete;
 
 				/// @brief Init prend NkResources en parametre pour samplers par defaut + textures fallback.
 				/// resources peut etre nullptr (mode degrade : la lib creera ses propres samplers).
 				NkRResult Init(NkIDevice *device, NkResources *resources = nullptr);
+				/// @brief Détruit toutes les textures.
 				void Shutdown();
 
 				// ── Backend custom ────────────────────────────────────────────
+				/// @brief Remplace le chargeur d'images.
+				/// @param load Fonction de chargement.
+				/// @param free Fonction de libération.
+				/// @param user Donnée passée aux fonctions.
 				void SetCustomLoader(NkImageLoaderFn load, NkImageFreeFn free, void *user);
 
 				// ── Chargement ────────────────────────────────────────────────
+				/// @brief Charge une texture.
+				/// @param path Chemin.
+				/// @param opts Options.
+				/// @return La poignée.
 				NkTexHandle Load(const NkString &path, const NkLoadOptions &opts = {});
+				/// @brief Charge une image à large plage lumineuse.
+				/// @param path Chemin.
+				/// @param opts Options.
+				/// @return La poignée.
 				NkTexHandle LoadHDR(const NkString &path, const NkLoadOptions &opts = {});
 
 				/// @brief 6 faces : ordre Vulkan/DX12/GL = +X, -X, +Y, -Y, +Z, -Z
 				NkTexHandle LoadCubemap(const NkString paths[6], const NkLoadOptions &opts = {});
 
 				// ── Creation manuelle ─────────────────────────────────────────
+				/// @brief Crée une texture.
+				/// @param desc Description.
+				/// @return La poignée.
 				NkTexHandle Create(const NkTextureCreateDesc &desc);
 
 				// ── Actif DEJA CUIT : televersement SANS AUCUN DECODAGE ───────
@@ -156,20 +182,47 @@ namespace nkentseu {
 				}
 
 				// ── Render targets ────────────────────────────────────────────
+				/// @brief Crée une cible de rendu.
+				/// @param w Largeur.
+				/// @param h Hauteur.
+				/// @param format Format.
+				/// @param depth Profondeur.
+				/// @param readable Vrai si les shaders la lisent.
+				/// @param name Nom.
+				/// @return La poignée.
 				NkTexHandle CreateRenderTarget(uint32 w, uint32 h, NkGPUFormat format, bool depth = false,
 											   bool readable = true, const NkString &name = "");
 
 				// ── Update runtime ────────────────────────────────────────────
+				/// @brief Remplace le contenu d'une texture.
+				/// @param h Texture.
+				/// @param data Pixels.
+				/// @param rowPitch Octets par ligne.
+				/// @param mipLevel Niveau réduit.
+				/// @param layer Couche.
+				/// @return Faux en cas d'échec.
 				bool Update(NkTexHandle h, const void *data, uint32 rowPitch = 0, uint32 mipLevel = 0,
 							uint32 layer = 0);
 
 				// ── Lifecycle ─────────────────────────────────────────────────
+				/// @brief Libère une texture et remet la poignée à vide.
+				/// @param h Poignée.
 				void Release(NkTexHandle &h);
+				/// @brief Libère toutes les textures.
 				void ReleaseAll();
 
 				// ── Acces RHI ────────────────────────────────────────────────
+				/// @brief La texture de la carte graphique.
+				/// @param h Poignée.
+				/// @return La texture.
 				NkTextureHandle GetRHIHandle(NkTexHandle h) const;
+				/// @brief L'échantillonneur d'une texture.
+				/// @param h Poignée.
+				/// @return L'échantillonneur.
 				NkSamplerHandle GetRHISampler(NkTexHandle h) const;
+				/// @brief Dit si une texture a des niveaux réduits.
+				/// @param h Poignée.
+				/// @return Vrai si oui.
 				bool HasMipmaps(NkTexHandle h) const;
 
 				/// @brief ── Built-ins (delegue NkResources si dispo, fallback sinon) ─
@@ -177,25 +230,37 @@ namespace nkentseu {
 					return mWhite;
 				}
 
+				/// @brief La texture noire d'un pixel.
+				/// @return La poignée.
 				NkTexHandle GetBlack1x1() const {
 					return mBlack;
 				}
 
+				/// @brief La carte de normales neutre d'un pixel.
+				/// @return La poignée.
 				NkTexHandle GetNormal1x1() const {
 					return mNormal;
 				}
 
+				/// @brief La texture d'erreur.
+				/// @return La poignée.
 				NkTexHandle GetError() const {
 					return mError;
 				}
 
+				/// @brief La table de réflectance, calculée à la demande.
+				/// @return La poignée.
 				NkTexHandle GetBRDFLUT(); // calcule a la demande, cache
 
 				// ── Stats ────────────────────────────────────────────────────
+				/// @brief Le nombre de textures.
+				/// @return Le compte.
 				uint32 GetTextureCount() const {
 					return (uint32)mTextures.Size();
 				}
 
+				/// @brief La mémoire vidéo estimée.
+				/// @return Les octets.
 				uint64 GetEstimatedVRAMBytes() const {
 					return mTotalBytes;
 				}

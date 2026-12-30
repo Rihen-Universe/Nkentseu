@@ -38,9 +38,9 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkSWVertex {
-				float32 x, y;
-				float32 r, g, b, a;
-				float32 u, v;
+				float32 x, y; ///< Position en pixels.
+				float32 r, g, b, a; ///< Couleur.
+				float32 u, v; ///< Coordonnées de texture.
 		};
 
 		/**
@@ -49,7 +49,7 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkSWSpan {
-				int32 y = 0;
+				int32 y = 0; ///< Ligne couverte.
 				int32 x0 = 0, x1 = -1; ///< pixels couverts, bornes comprises (x1 < x0 : aucun)
 				float32 r = 0.f, g = 0.f, b = 0.f, a = 0.f, u = 0.f, v = 0.f;		///< au centre du pixel x0
 				float32 dr = 0.f, dg = 0.f, db = 0.f, da = 0.f, du = 0.f, dv = 0.f; ///< par pixel

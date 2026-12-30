@@ -129,13 +129,13 @@ namespace nkentseu {
 		}
 
 		bool NkDenoiserSystem::InitOIDN() {
-			// OIDN requires linking against OpenImageDenoise library
-			// Return false until library is linked
+			// Ce débruiteur sur processeur demande de lier sa bibliothèque externe
+			// Renvoie faux tant que la bibliothèque n'est pas liée
 			return false;
 		}
 
 		bool NkDenoiserSystem::InitNRD() {
-			// NRD requires Vulkan/DX12 and the NRD SDK
+			// Ce débruiteur sur carte demande une interface graphique moderne et son kit de développement
 			return false;
 		}
 

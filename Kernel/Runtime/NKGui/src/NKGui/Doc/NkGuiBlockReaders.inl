@@ -59,7 +59,7 @@
 		 * @brief Le texte d'une propriete. Une CHAINE rend son contenu ; un JETON NU rend
 		 * son lexeme (`Start`, `ui.filtre`) -- c'est ce que le consommateur veut
 		 * dans les deux cas.
-		 * LE LIBELLE D'UN WIDGET : celui du document, ou — a defaut — la traduction
+		 * LE LIBELLE D'UN WIDGET : celui du document, ou, a defaut, la traduction
 		 * de son IDENTIFIANT.
 		 *
 		 * 🔴 LA CLE EST DEJA L'IDENTIFIANT, ET L'ECRIRE DEUX FOIS EST UNE DETTE.

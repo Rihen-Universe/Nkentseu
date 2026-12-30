@@ -37,6 +37,7 @@ using Microsoft::WRL::ComPtr;
 
 namespace nkentseu {
 
+	/// @brief Nombre d'images en vol en Direct3D 12.
 	static constexpr uint32 kNkDX12MaxFrames = 3;
 
 	// =========================================================================
@@ -50,23 +51,23 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkDX11ContextData {
-			ComPtr<ID3D11Device1> device;
-			ComPtr<ID3D11DeviceContext1> context;
-			ComPtr<IDXGISwapChain1> swapchain;
+			ComPtr<ID3D11Device1> device; ///< Appareil Direct3D 11.
+			ComPtr<ID3D11DeviceContext1> context; ///< Contexte immédiat.
+			ComPtr<IDXGISwapChain1> swapchain; ///< Chaîne d'échange.
 			ComPtr<ID3D11RenderTargetView> rtv; ///< RTV de RENDU (= cible MSAA si activé, sinon backbuffer)
-			ComPtr<ID3D11DepthStencilView> dsv;
-			ComPtr<ID3D11Texture2D> depthTex;
+			ComPtr<ID3D11DepthStencilView> dsv; ///< Vue de profondeur.
+			ComPtr<ID3D11Texture2D> depthTex; ///< Texture de profondeur.
 			// MSAA (flip-model : rendu dans une cible multi-échantillon puis ResolveSubresource
 			// vers le backbuffer avant Present). Vides si MSAA désactivé (msaaSamples <= 1).
 			ComPtr<ID3D11Texture2D> msaaTex; ///< cible couleur multi-échantillon
 			ComPtr<ID3D11Texture2D> backTex; ///< buffer du swapchain (cible du resolve)
-			uint32 msaaCount = 1;
-			HWND hwnd = nullptr;
-			uint32 width = 0;
-			uint32 height = 0;
-			const char *renderer = "DirectX 11";
-			const char *vendor = "";
-			uint32 vramMB = 0;
+			uint32 msaaCount = 1; ///< Nombre d'échantillons d'anticrénelage.
+			HWND hwnd = nullptr; ///< Fenêtre Windows.
+			uint32 width = 0; ///< Largeur de la surface.
+			uint32 height = 0; ///< Hauteur de la surface.
+			const char *renderer = "DirectX 11"; ///< Nom du moteur de rendu.
+			const char *vendor = ""; ///< Nom du fabricant.
+			uint32 vramMB = 0; ///< Mémoire vidéo, en mégaoctets.
 
 			// Compute : même device, même context
 			// Utiliser context->Dispatch() après avoir lié les ressources CS
@@ -83,9 +84,9 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkDX12ContextData {
-			ComPtr<IDXGIFactory6> factory;
-			ComPtr<IDXGIAdapter4> adapter;
-			ComPtr<ID3D12Device5> device;
+			ComPtr<IDXGIFactory6> factory; ///< Fabrique DXGI.
+			ComPtr<IDXGIAdapter4> adapter; ///< Adaptateur choisi.
+			ComPtr<ID3D12Device5> device; ///< Appareil Direct3D 12.
 
 			// Queues
 			ComPtr<ID3D12CommandQueue> commandQueue;		///< DIRECT (graphics+copy)
@@ -93,39 +94,39 @@ namespace nkentseu {
 
 			/// @brief Swapchain
 			ComPtr<IDXGISwapChain4> swapchain;
-			uint32 backBufferCount = kNkDX12MaxFrames;
-			uint32 currentBackBuffer = 0;
+			uint32 backBufferCount = kNkDX12MaxFrames; ///< Nombre de tampons arrière.
+			uint32 currentBackBuffer = 0; ///< Indice du tampon arrière courant.
 
 			/// @brief RTV heap
 			ComPtr<ID3D12DescriptorHeap> rtvHeap;
-			uint32 rtvDescSize = 0;
-			D3D12_CPU_DESCRIPTOR_HANDLE rtvHandles[kNkDX12MaxFrames] = {};
-			ComPtr<ID3D12Resource> backBuffers[kNkDX12MaxFrames];
+			uint32 rtvDescSize = 0; ///< Taille d'un descripteur de cible de rendu.
+			D3D12_CPU_DESCRIPTOR_HANDLE rtvHandles[kNkDX12MaxFrames] = {}; ///< Descripteurs des cibles de rendu.
+			ComPtr<ID3D12Resource> backBuffers[kNkDX12MaxFrames]; ///< Tampons arrière.
 
 			/// @brief DSV heap
 			ComPtr<ID3D12DescriptorHeap> dsvHeap;
-			ComPtr<ID3D12Resource> depthBuffer;
-			D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = {};
+			ComPtr<ID3D12Resource> depthBuffer; ///< Tampon de profondeur.
+			D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = {}; ///< Descripteur de profondeur.
 
 			/// @brief SRV heap (CBV/SRV/UAV : pour les ressources shader)
 			ComPtr<ID3D12DescriptorHeap> srvHeap;
-			uint32 srvDescSize = 0;
+			uint32 srvDescSize = 0; ///< Taille d'un descripteur de ressource.
 
 			/// @brief Sampler heap
 			ComPtr<ID3D12DescriptorHeap> samplerHeap;
 
 			/// @brief Command allocators & list
 			ComPtr<ID3D12CommandAllocator> cmdAllocators[kNkDX12MaxFrames];
-			ComPtr<ID3D12GraphicsCommandList4> cmdList;
+			ComPtr<ID3D12GraphicsCommandList4> cmdList; ///< Liste de commandes graphiques.
 
 			/// @brief Compute command list
 			ComPtr<ID3D12CommandAllocator> computeAllocator;
-			ComPtr<ID3D12GraphicsCommandList4> computeCmdList;
+			ComPtr<ID3D12GraphicsCommandList4> computeCmdList; ///< Liste de commandes de calcul.
 
 			/// @brief Synchronisation
 			ComPtr<ID3D12Fence> fence;
-			uint64 fenceValues[kNkDX12MaxFrames] = {};
-			HANDLE fenceEvent = nullptr;
+			uint64 fenceValues[kNkDX12MaxFrames] = {}; ///< Valeur de barrière de chaque image en vol.
+			HANDLE fenceEvent = nullptr; ///< Événement d'attente de la barrière.
 
 			/// @brief ID3D12InfoQueue1::RegisterMessageCallback cookie (pour Unregister
 			/// au Shutdown). 0 si pas branche (Windows < 10 2004 ou debugDevice=false).
@@ -133,17 +134,17 @@ namespace nkentseu {
 
 			/// @brief Infos
 			HWND hwnd = nullptr;
-			uint32 width = 0;
-			uint32 height = 0;
-			const char *renderer = "DirectX 12";
-			const char *vendor = "";
-			uint32 vramMB = 0;
-			bool vsync = true;
-			bool tearingSupported = false;
+			uint32 width = 0; ///< Largeur de la surface.
+			uint32 height = 0; ///< Hauteur de la surface.
+			const char *renderer = "DirectX 12"; ///< Nom du moteur de rendu.
+			const char *vendor = ""; ///< Nom du fabricant.
+			uint32 vramMB = 0; ///< Mémoire vidéo, en mégaoctets.
+			bool vsync = true; ///< Synchronisation verticale.
+			bool tearingSupported = false; ///< Vrai si l'affichage sans attente est pris en charge.
 
-			uint32 lastWidth = 0;
-			uint32 lastHeight = 0;
-			bool viewportDirty = true;
+			uint32 lastWidth = 0; ///< Largeur à la dernière configuration.
+			uint32 lastHeight = 0; ///< Hauteur à la dernière configuration.
+			bool viewportDirty = true; ///< Vrai si la zone d'affichage doit être reposée.
 
 			/// @brief Compteur de fence global strictement monotone
 			/// Toujours utiliser ++globalFenceValue avant chaque Signal()

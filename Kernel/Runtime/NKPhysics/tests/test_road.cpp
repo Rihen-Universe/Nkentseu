@@ -23,7 +23,7 @@
  *              🔴 CHANGÉ APRÈS LA PREMIÈRE MESURE (16/11), ET POURQUOI : mesuré +5,05 /
  *              −6,26 / −8,74 / +9,95 mm et roulis +18,69, A1-A3 ROUGES. Le diagnostic lu
  *              depuis l'autre bout dit : somme des Fs = 11 772,0 N (le poids), moments des
- *              Fs autour du centre de masse 0,00 N.m, |v| = |w| = 0 — les ressorts SEULS
+ *              Fs autour du centre de masse 0,00 N.m, |v| = |w| = 0 : les ressorts SEULS
  *              sont en équilibre, la voiture est arrêtée. C'est la PRÉDICTION qui était
  *              incomplète : elle omettait le terme de PENDULE. Dans ce modèle à rayons, le
  *              point d'appui suit la caisse ; penchée d'un angle φ, la caisse décale son
@@ -250,7 +250,7 @@ namespace {
 		const bool oldA3 = roll >= 0.012f && roll <= 0.018f;
 		Say("  anciennes fourchettes (sans le pendule) : A1 %s, A3 %s", oldA1 ? "dedans" : "dehors",
 			oldA3 ? "dedans" : "dehors");
-		// La prédiction complète, calculée depuis k, m, h et les ancres — rien d'ajusté.
+		// La prédiction complète, calculée depuis k, m, h et les ancres : rien d'ajusté.
 		const float32 d = 0.03f, W = 1200.f * 9.81f, h = ref.cy, a = 0.8f, bb = 1.3f;
 		const float32 Ar = 1.f / (1.f - W * h / (4.f * ref.k * a * a));
 		const float32 At = 1.f / (1.f - W * h / (4.f * ref.k * bb * bb));

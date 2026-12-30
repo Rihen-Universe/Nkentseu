@@ -150,7 +150,7 @@ namespace nkentseu {
 				}
 
 				// =====================================================================
-				//  MONTER UNE RACINE NOMMEE — un document, plusieurs regions
+				//  MONTER UNE RACINE NOMMEE : un document, plusieurs regions
 				// =====================================================================
 				/**
 				 * @fn Mount
@@ -159,7 +159,7 @@ namespace nkentseu {
 				 *
 				 * 🔴 LE MANQUE QUE TROIS APPLICATIONS PAYAIENT DEJA. `Monter` monte
 				 *    TOUTES les sections `widgets` d'un document, dans l'ordre du
-				 *    fichier, au curseur courant — et `MountBody` est privee. Or une
+				 *    fichier, au curseur courant : et `MountBody` est privee. Or une
 				 *    coquille d'editeur pose la barre de menu, la barre d'outils, la
 				 *    barre d'etat et ses panneaux a des INSTANTS et dans des REGIONS
 				 *    differents : un seul document ne pouvait donc pas les servir tous.
@@ -177,7 +177,7 @@ namespace nkentseu {
 				 *    vraies racines : la premiere regroupe plusieurs widgets, la seconde
 				 *    en designe un (avec sa descendance). Chercher le widget d'abord
 				 *    aurait rendu impossible d'avoir une section et un widget du meme
-				 *    nom — et c'est la section qui est le cas general.
+				 *    nom : et c'est la section qui est le cas general.
 				 *
 				 * ⚠️ ET UNE RACINE INTROUVABLE NE SE TAIT PAS. Rendre faux ne suffit
 				 *    pas : un appelant qui ignore le retour monterait une region VIDE,
@@ -531,7 +531,7 @@ namespace nkentseu {
 					NkGuiMountState::Entry *e = state.Get(NkStringView(StateKey(w)));
 
 					// ═════════════════════════════════════════════════════════
-					//  `visible` — ET PERSONNE NE LE LISAIT (27/09)
+					//  `visible` : ET PERSONNE NE LE LISAIT (27/09)
 					// ═════════════════════════════════════════════════════════
 					//  🔴 `visible` EST AU VOCABULAIRE UNIVERSEL DU FORMAT DEPUIS
 					//     TOUJOURS. Mesure du 27/09 : aucune lecture, nulle part.
@@ -547,7 +547,7 @@ namespace nkentseu {
 					//
 					//  ⚠️ ET UN WIDGET CACHE NE SE MONTE PAS DU TOUT. Le dessiner
 					//     transparent le laisserait cliquable ; ne pas l'appeler est
-					//     la seule facon de le rendre absent. Il est COMPTE — un
+					//     la seule facon de le rendre absent. Il est COMPTE : un
 					//     document dont la moitie disparait doit pouvoir se lire dans
 					//     le releve.
 					// ── P27 : LA CIBLE, AVANT TOUT LE RESTE ───────────────────────
@@ -558,7 +558,7 @@ namespace nkentseu {
 					//    ecarte par la plateforme n'est pas « invisible » : il n'existe
 					//    pas sur cette cible. Les confondre aurait melange dans un meme
 					//    compteur « le document cache ceci » et « ceci n'est pas pour
-					//    cette plateforme » — deux causes, deux remedes.
+					//    cette plateforme » : deux causes, deux remedes.
 					//
 					// ⚠️ ET UN ATTRIBUT SUFFIT PARCE QUE LE MONTEUR NE DESCEND PAS DANS CE
 					//    QU'IL NE MONTE PAS. `platform = Mobile` sur une `VBox` ecarte la
@@ -568,7 +568,7 @@ namespace nkentseu {
 						uint32 nC = NkGStringList(w, "platform", targets);
 						// 🔴 UN LECTEUR DE LISTE N'EST PAS UN LECTEUR DE VALEUR, et je
 						//    l'avais suppose. Mesure du 27/09 : `platform = [Mobile, Web]`
-						//    etait lu, `platform = Mobile` rendait ZERO entree — donc
+						//    etait lu, `platform = Mobile` rendait ZERO entree : donc
 						//    aucune cible lue, donc aucun ecart et aucune faute comptee.
 						//    Le cas SIMPLE, celui que tout document ecrira, ne faisait
 						//    rien du tout, et la seule chose qui marchait etait la forme
@@ -592,7 +592,7 @@ namespace nkentseu {
 								//    silence : ce serait un document juste qui perd une
 								//    partie de lui-meme sans qu'aucun chiffre ne le dise.
 								//    C'est la politique INVERSE de celle d'un ROLE inconnu,
-								//    qui fait refuser le document entier — et la difference
+								//    qui fait refuser le document entier : et la difference
 								//    se justifie : un role inconnu rend le document
 								//    inmontable, une cible inconnue laisse un document
 								//    parfaitement montable dont une intention est perdue.
@@ -614,7 +614,7 @@ namespace nkentseu {
 						// ⚠️ LA VISIBILITE EFFECTIVE EST ECRITE DANS L'ETAT, et ce
 						//    n'est pas une commodite : c'est ce que `x.visible` lit
 						//    dans un comportement. Sans cette ligne, un widget cache
-						//    PAR LE DOCUMENT se disait visible — son entree gardait
+						//    PAR LE DOCUMENT se disait visible : son entree gardait
 						//    son defaut, faute d'avoir jamais ete montee. Trouve par
 						//    le temoin, qui lisait `true` sur un widget absent de
 						//    l'image.
@@ -656,7 +656,7 @@ namespace nkentseu {
 					}
 
 					// ═════════════════════════════════════════════════════════
-					//  `fill` PEINT PARTOUT (26/09) — on RESERVE, puis on peint
+					//  `fill` PEINT PARTOUT (26/09) : on RESERVE, puis on peint
 					//  DESSOUS, puis le widget se dessine par-dessus
 					// ═════════════════════════════════════════════════════════
 					//  AVANT : seuls quatre roles avaient « une surface a remplir »
@@ -801,7 +801,7 @@ namespace nkentseu {
 						++report.unpaintedAppearances;
 
 					// ═════════════════════════════════════════════════════════
-					//  L'ENCRE DU DOCUMENT — UNE SEULE PORTE POUR TOUS LES ROLES
+					//  L'ENCRE DU DOCUMENT : UNE SEULE PORTE POUR TOUS LES ROLES
 					// ═════════════════════════════════════════════════════════
 					//  🔴 CE QUI SE PASSAIT AVANT (26/09). `text { color }` etait honore
 					//     par le `case Text` et par PERSONNE D'AUTRE. Un `Button`, une
@@ -910,7 +910,7 @@ namespace nkentseu {
 						++report.mounted;
 
 					// ═════════════════════════════════════════════════════════
-					//  L'INFOBULLE ET LE RACCOURCI — `tooltip`, et P8
+					//  L'INFOBULLE ET LE RACCOURCI : `tooltip`, et P8
 					// ═════════════════════════════════════════════════════════
 					//  🔴 `tooltip` EST UNE PROPRIETE UNIVERSELLE DU FORMAT QUE
 					//     PERSONNE NE LISAIT. Mesure du 27/09 : ZERO occurrence de
@@ -926,7 +926,7 @@ namespace nkentseu {
 					//     DANS l'infobulle -- « Deplacer (W) » -- et ne declare
 					//     aucune touche a personne.
 					// ═════════════════════════════════════════════════════════
-					//  LES HACHURES (P11) — par-dessus le fond, sous l'icône
+					//  LES HACHURES (P11) : par-dessus le fond, sous l'icône
 					// ═════════════════════════════════════════════════════════
 					//  ⚠️ ELLES SE POSENT SUR LE RECTANGLE MONTÉ, pas sur celui que
 					//     le fond a peint : un widget dont le fond est tenu par son
@@ -943,7 +943,7 @@ namespace nkentseu {
 					}
 
 					// ═════════════════════════════════════════════════════════
-					//  L'ICÔNE (P12) — dessinée par le jeu que l'hôte a posé
+					//  L'ICÔNE (P12) : dessinée par le jeu que l'hôte a posé
 					// ═════════════════════════════════════════════════════════
 					//  ⚠️ ELLE SE POSE SUR LE RECTANGLE DÉJÀ MONTÉ, et c'est une
 					//     limite assumée : les primitives de NKGui ne prennent pas
@@ -1089,33 +1089,38 @@ namespace nkentseu {
 				}
 
 				// =====================================================================
-				//  P10 — LES AMARRAGES DU DOCUMENT, APPLIQUES AU `DockSpace`
+				//  P10 : LES AMARRAGES DU DOCUMENT, APPLIQUES AU `DockSpace`
 				// =====================================================================
 				/// Place les zones d'un `DockSpace` d'apres la disposition active du
-				/// document. Rend faux quand AUCUNE zone n'est amarree — l'appelant garde
+				/// document. Rend faux quand AUCUNE zone n'est amarree : l'appelant garde
 				/// alors son partage par fractions horizontales, inchange.
 				///
 				/// ⚠️ STRICTEMENT ADDITIF, ET C'EST CE `return false` QUI LE GARANTIT. Les
-				///    documents sans section `layout` — c'est-a-dire tout le corpus
-				///    d'avant — passent par le meme code qu'hier, au pixel.
+				///    documents sans section `layout` : c'est-a-dire tout le corpus
+				///    d'avant : passent par le meme code qu'hier, au pixel.
 				///
 				/// ⚠️ LA FRACTION SE RAPPORTE A LA ZONE ENTIERE, PAS AU RESTE. Deux
 				///    raisons, et la seconde est la vraie : la disposition de NKCraft
 				///    est deja ecrite ainsi (`NkLayout::Compute(W, H, fLeft = 0.16f,
 				///    fRight = 0.29f)`), et surtout une fraction du RESTE dependrait de
-				///    l'ORDRE d'ecriture des amarrages — `left 0.2` puis `right 0.2` ne
+				///    l'ORDRE d'ecriture des amarrages : `left 0.2` puis `right 0.2` ne
 				///    donneraient pas la meme largeur que l'inverse. Une TAILLE qui depend
 				///    de l'ordre est une taille qu'on ne peut pas relire.
 				///
-				/// ⚠️ LA FORME, ELLE, DEPEND DE L'ORDRE — ET C'EST VRAI DE TOUT DOCK. Le
+				/// ⚠️ LA FORME, ELLE, DEPEND DE L'ORDRE : ET C'EST VRAI DE TOUT DOCK. Le
 				///    premier cote amarre traverse la zone entiere ; les suivants ne
 				///    traversent que ce qui reste. `left` puis `top` donne une colonne
 				///    pleine hauteur et une barre courte ; l'inverse donne une barre pleine
 				///    largeur. Mesure (b15) : `outils` sort en 80 x 300 et `barre` en
 				///    220 x 30. Ce n'est pas une imprecision a corriger, c'est ce que
-				///    l'ordre du document VEUT DIRE — mais il ne faut pas confondre les
+				///    l'ordre du document VEUT DIRE : mais il ne faut pas confondre les
 				///    deux affirmations, et la premiere version de ce commentaire les
 				///    confondait.
+				/// @param state État du montage.
+				/// @param cd Noeud des ancrages, ou nul.
+				/// @param zone Zone à répartir.
+				/// @param out Reçoit le résultat.
+				/// @param report Bilan, mis à jour.
 				static bool PlaceByDocking(const NkGuiMountState &state, const NkArchiveNode *cd, const NkRect &zone,
 										   NkVector<NkRect> &out, NkGuiMountReport &report) noexcept {
 					if (!cd || !state.ActiveLayout())
@@ -1206,7 +1211,7 @@ namespace nkentseu {
 				}
 
 				/// `size` SUR UN CONTENEUR EN FLUX : decoupe son rectangle dans le flux
-				/// du parent. Rend faux quand le document ne dit pas de taille — alors
+				/// du parent. Rend faux quand le document ne dit pas de taille : alors
 				/// le conteneur prend « tout ce qui reste », et l'appelant le COMPTE.
 				///
 				/// ⚠️ UN SEUL SITE POUR CETTE REGLE, ET C'EST TOUT LE POINT. Six roles
@@ -1218,8 +1223,11 @@ namespace nkentseu {
 				///
 				/// ⚠️ ET ELLE PASSE PAR `NextItemRect`, PAS PAR UNE SOUSTRACTION A NOUS.
 				///    C'est elle qui sait avancer le curseur en X dans une `HBox` et en
-				///    Y ailleurs — le seul endroit du fichier qui connaisse l'axe du
+				///    Y ailleurs : le seul endroit du fichier qui connaisse l'axe du
 				///    flux courant.
+				/// @param ctx Le contexte NKGui.
+				/// @param w Le bloc du widget.
+				/// @param out Reçoit le résultat.
 				static bool FlowSize(NkGuiContext &ctx, const NkArchive &w, NkRect &out) noexcept {
 					if (NkGuiFlowSizeIgnored())
 						return false; // mutation de banc : le defaut, a la demande
@@ -1233,7 +1241,7 @@ namespace nkentseu {
 				}
 
 				/// Monte `corps` DANS le rectangle que `size` decoupe, et repose la mise
-				/// en page du parent. Rend faux quand il n'y a pas de taille a honorer —
+				/// en page du parent. Rend faux quand il n'y a pas de taille a honorer
 				/// l'appelant garde alors son chemin d'avant, inchange.
 				///
 				/// ⚠️ `BeginLayout` N'A PAS DE PILE : on sauve `ctx.layout` par valeur et
@@ -1241,6 +1249,12 @@ namespace nkentseu {
 				///    sauvegarde se prend APRES `FlowSize`, donc apres que
 				///    `NextItemRect` a avance le curseur : c'est ce qui fait que le frere
 				///    suivant part SOUS ce conteneur et non par-dessus.
+				/// @param ctx Le contexte NKGui.
+				/// @param w Le bloc du widget.
+				/// @param pl Placement demandé.
+				/// @param report Bilan, mis à jour.
+				/// @param rOut Reçoit le rectangle obtenu.
+				/// @param body Code qui monte le contenu.
 				template <typename F>
 				static bool MountInSize(NkGuiContext &ctx, const NkArchive &w, const NkGuiPlacement &pl,
 										NkGuiMountReport &report, NkRect &rOut, F body) noexcept {
@@ -1266,9 +1280,11 @@ namespace nkentseu {
 				///    `pose` faux que s'il n'y a PAS de `pos` : le `ReadVec2(w, "pos", …)`
 				///    ci-dessous echoue donc a chaque fois. C'est ce qui faisait que
 				///    `size` en flux n'etait lu par personne, et que deux `Panel` freres
-				///    se repeignaient l'un l'autre. On la laisse — la retirer changerait
-				///    le sens d'une fonction que six `case` appellent — mais on ecrit ici
+				///    se repeignaient l'un l'autre. On la laisse : la retirer changerait
+				///    le sens d'une fonction que six `case` appellent : mais on ecrit ici
 				///    qu'elle ne rend, en pratique, QUE la region courante.
+				/// @param ctx Le contexte NKGui.
+				/// @param w Le bloc du widget.
 				static NkRect CurrentRegion(NkGuiContext &ctx, const NkArchive &w) noexcept {
 					NkRect r = ctx.layout.region;
 					float32 x = 0.f, y = 0.f, cw = 0.f, ch = 0.f;

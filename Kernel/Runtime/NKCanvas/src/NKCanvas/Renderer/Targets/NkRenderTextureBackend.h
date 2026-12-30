@@ -39,10 +39,12 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkRenderTextureBackend {
+				/// @brief Crée une cible de rendu et rend son identifiant.
 				uint32 (*Create)(uint32 width, uint32 height) = nullptr;
-				void (*Destroy)(uint32 handle) = nullptr;
-				void (*Bind)(uint32 handle) = nullptr;
-				void (*Unbind)() = nullptr;
+				void (*Destroy)(uint32 handle) = nullptr; ///< Détruit la cible.
+				void (*Bind)(uint32 handle) = nullptr; ///< Dirige le dessin vers la cible.
+				void (*Unbind)() = nullptr; ///< Revient à l'écran.
+				/// @brief Rend l'identifiant de la texture couleur sur la carte.
 				uint32 (*GetColorTextureGPUId)(uint32 handle) = nullptr;
 		};
 

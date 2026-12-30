@@ -29,55 +29,61 @@ namespace nkentseu {
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiFont {
 				NkFontAtlas atlas;			///< possède la texture + les glyphes
 				NkFont *face = nullptr;		///< face produite (détenue par l'atlas)
-				uint32 texId = 0x4E4B4654u; ///< 'NKFT' — id stable pour le backend
+				uint32 texId = 0x4E4B4654u; ///< 'NKFT' : id stable pour le backend
 				uint8 *pixels = nullptr;	///< atlas alpha8 (détenu par l'atlas)
-				int32 atlasW = 0;
-				int32 atlasH = 0;
+				int32 atlasW = 0; ///< Largeur de l'atlas, en pixels.
+				int32 atlasH = 0; ///< Hauteur de l'atlas, en pixels.
 				bool dirty = false; ///< à (ré)uploader côté backend
 
-				// (26/10) LES IDEOGRAMMES A LA DEMANDE : ce que la police a charge (pour se refaire a l'identique,
-				// ideogrammes compris), et l'etat de son repli CJK
+				/// @brief (26/10) LES IDEOGRAMMES A LA DEMANDE : ce que la police a charge (pour se refaire a
+				///        l'identique,
+				/// ideogrammes compris), et l'etat de son repli CJK
 				bool fromFile = false;
-				NkEmbeddedFontId idLoaded = NkEmbeddedFontId::NK_EmbeddedFontId_Inter;
-				char pathLoaded[600] = {};
-				float32 sizeLoaded = 0.f;
-				bool externalFallbacks = false;
+				NkEmbeddedFontId idLoaded = NkEmbeddedFontId::NK_EmbeddedFontId_Inter; ///< Police embarquée chargée.
+				char pathLoaded[600] = {}; ///< Chemin de la police chargée depuis un fichier.
+				float32 sizeLoaded = 0.f; ///< Taille de la police chargée, en pixels.
+				bool externalFallbacks = false; ///< Vrai si les polices de repli externes sont chargées.
 				bool cjkLoaded = false;	 ///< l'atlas porte les ideogrammes
 				bool cjkRequest = false; ///< un texte affiche en a demande (NkGuiFontsReportText)
 
 				// (19/11/2026) CE QUE LE CHARGEMENT APPLIQUE A L'ATLAS : a poser AVANT LoadEmbedded / LoadFromFile ; un
 				// rechargement (ideogrammes a la demande) les garde. Par defaut : l'atlas d'avant, a l'identique.
-				/// Position sous le pixel : 0 = non ; N >= 2 = N positions par pixel (NkFontConfig::subpixelH).
+				/// @brief Position sous le pixel : 0 = non ; N >= 2 = N positions par pixel (NkFontConfig::subpixelH).
 				int32 subPixel = 0;
-				/// Contour par distance, en pixels : la face dessine le glyphe DILATE (NkFontConfig::contourPx).
+				/// @brief Contour par distance, en pixels : la face dessine le glyphe DILATE (NkFontConfig::contourPx).
 				float32 contourPx = 0.f;
-				/// Plages de glyphes (paires debut, fin, terminees par 0) ; nullptr = celles de l'interface.
+				/// @brief Plages de glyphes (paires debut, fin, terminees par 0) ; nullptr = celles de l'interface.
 				const uint32 *ranges = nullptr;
-				/// (27/11/2026, scripts-22, la nettete du texte) Le texte NET : rasterise au pixel (oversampleH = 1 :
+				/// @brief (27/11/2026, scripts-22, la nettete du texte) Le texte NET : rasterise au pixel (oversampleH
+				///        = 1 :
 				/// un texel par pixel, calé par AddText ; avant : deux texels par pixel, que le filtre du GPU melange),
 				/// sans effet avec `subPixel`. Faux (defaut) : l'atlas d'avant, a l'identique.
 				bool sharp = false;
-				/// La courbe de couverture (NkFontConfig::coverageGamma) ; 1 (defaut) : aucune.
+				/// @brief La courbe de couverture (NkFontConfig::coverageGamma) ; 1 (defaut) : aucune.
 				float32 coverageGamma = 1.f;
-				/// (27/11/2026, scripts-23) Le CALAGE VERTICAL sur la grille des pixels (NkFontConfig::verticalSnapping
+				/// @brief (27/11/2026) Le CALAGE VERTICAL sur la grille des pixels (NkFontConfig::verticalSnapping
 				/// : la ligne de base, la hauteur d'x, les capitales sur des rangees entieres). Faux (defaut) : l'atlas
 				/// d'avant, a l'identique.
 				bool verticalAlignment = false;
-				/// (scripts-23) Les HAMPES sur la grille (NkFontConfig::stemSnapping : les fûts verticaux sur des
+				/// @brief Les HAMPES sur la grille (NkFontConfig::stemSnapping : les fûts verticaux sur des
 				/// colonnes entieres) ; ne vaut qu'avec `nette`. Faux (defaut) : l'atlas d'avant, a l'identique.
 				bool stemAlignment = false;
-				/// (scripts-23) Le CONTRASTE de couverture (NkFontConfig::coverageContrast, k dans [0, 1]) ; 0
+				/// @brief Le CONTRASTE de couverture (NkFontConfig::coverageContrast, k dans [0, 1]) ; 0
 				/// (defaut) : aucun.
 				float32 coverageContrast = 0.f;
 
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkGuiFont() = default;
+				/// @brief Libère la police.
 				~NkGuiFont();
+				/// @brief Copie interdite : la police possède ses ressources.
 				NkGuiFont(const NkGuiFont &) = delete;
+				/// @brief Affectation interdite, pour la même raison.
 				NkGuiFont &operator=(const NkGuiFont &) = delete;
 
 				// Charge une police embarquée à la taille donnée + construit l'atlas.
 				// extFallback=false : n'incorpore AUCUN repli externe (broad/CJK/emoji = plusieurs
-				// milliers de glyphes) — pour les polices MONOSPACE (code) : atlas minuscule =>
+				// milliers de glyphes) : pour les polices MONOSPACE (code) : atlas minuscule =>
 				// reconstruction RAPIDE au zoom (l'interface, elle, garde les replis complets).
 				/**
 				 * @fn LoadEmbedded
@@ -171,7 +177,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn MeasureWidth
-				 * @brief Mesure la sous-chaine [s, end) — meme moteur, `CalcTextSizeX`
+				 * @brief Mesure la sous-chaine [s, end) : meme moteur, `CalcTextSizeX`
 				 * accepte deja une borne. Sert a la convention `##id` des
 				 * libelles : on mesure la partie AFFICHEE, jamais l'identifiant.
 				 * @param s Début du texte UTF-8 ; nul rend 0.
@@ -186,7 +192,7 @@ namespace nkentseu {
 		// Polices de REPLI EXTERNES (fichiers .ttf charges au runtime) : tout glyphe
 		// absent des polices principales (Inter/DejaVu) y est cherche. Roles :
 		//   broad : large couverture (latin etendu, grec, cyrillique, hebreu, arabe, symboles)
-		//   cjk   : ideogrammes (中文/日本語/한국어) — volumineux, opt-in
+		//   cjk   : ideogrammes (中文/日本語/한국어), volumineux, opt-in
 		//   emoji : emoji monochrome
 		// A poser par l'APPLICATION (ex. NKCode, depuis son dossier data/fonts) AVANT
 		// de charger les polices. Un chemin nullptr/vide = role desactive.

@@ -739,7 +739,7 @@ namespace nkentseu {
 				if (c.count > 0)
 					cs.PushBack(c);
 			}
-			// M3 : WARM-START — ré-appliquer les impulses accumulées avant d'itérer.
+			// M3 : WARM-START, ré-appliquer les impulses accumulées avant d'itérer.
 			for (uint32 i = 0; i < (uint32)cs.Size(); ++i) {
 				NkSolverContact &c = cs[i];
 				for (int32 k = 0; k < c.count; ++k) {
@@ -831,7 +831,7 @@ namespace nkentseu {
 			}
 		}
 
-		// ── M4 : split-impulse — projection positionnelle (sans énergie) ─────
+		// ── M4 : split-impulse, projection positionnelle (sans énergie) ─────
 		// Pousse les corps en chevauchement le long de la normale, proportionnellement
 		// à leur masse inverse. Agit sur la POSITION (pas la vitesse) -> pas de rebond
 		// parasite. Une passe par frame, facteur < 1 -> la pénétration converge vers slop.
@@ -970,7 +970,7 @@ namespace nkentseu {
 					if (j.type == NkJointType::NK_JointType_Ball || j.type == NkJointType::NK_JointType_Revolute ||
 						j.type == NkJointType::NK_JointType_Weld) {
 						// (1) point-à-point : résolution de BLOC 3x3 exacte (stable même si
-						// l'ancre est loin du centre de masse — cas des membres).
+						// l'ancre est loin du centre de masse : cas des membres).
 						const NkVec3f C = wB - wA;
 						const NkVec3f vrel = (B->linearVelocity + B->angularVelocity.Cross(rB)) -
 											 (A->linearVelocity + A->angularVelocity.Cross(rA));
@@ -1162,7 +1162,7 @@ namespace nkentseu {
 				if (!moved)
 					b.position = b.position + tr;
 			}
-			// 5) correction positionnelle (split-impulse) — n'affecte que les invMass>0
+			// 5) correction positionnelle (split-impulse) : n'affecte que les invMass>0
 			CorrectPositions();
 			if (mConfig.enable2D)
 				for (uint32 i = 0; i < (uint32)mBodies.Size(); ++i)

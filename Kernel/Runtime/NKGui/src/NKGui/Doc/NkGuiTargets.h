@@ -26,9 +26,9 @@ namespace nkentseu {
 		 */
 		enum class NkGuiTarget : uint8 {
 			NK_GuiTarget_All = 0, ///< aucun `platform` écrit : le document vaut partout
-			NK_GuiTarget_Desktop, ///< `NkIsDesktop` — Windows, Linux, macOS, BSD
-			NK_GuiTarget_Mobile,  ///< `NkIsMobile` — Android, iOS
-			NK_GuiTarget_Web,	  ///< `NkIsWeb` — Emscripten
+			NK_GuiTarget_Desktop, ///< `NkIsDesktop` : Windows, Linux, macOS, BSD
+			NK_GuiTarget_Mobile,  ///< `NkIsMobile` : Android, iOS
+			NK_GuiTarget_Web,	  ///< `NkIsWeb` : Emscripten
 			NK_GuiTarget_Console, ///< `NkIsConsole`
 			NK_GuiTarget_Embedded ///< `NkIsEmbedded`
 		};
@@ -63,7 +63,7 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkGuiTargetFromName
-		 * @brief Lit un nom de cible. Rend faux sur un lexème inconnu — et l'appelant le
+		 * @brief Lit un nom de cible. Rend faux sur un lexème inconnu : et l'appelant le
 		 * COMPTE au lieu d'écarter le widget.
 		 *
 		 * ⚠️ DEUX GRAPHIES POUR LE BUREAU (`Bureau` et `Desktop`) ET C'EST DÉLIBÉRÉ.
@@ -145,7 +145,7 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkGuiSetTarget
-		 * @brief Remplace la cible courante — c'est l'aperçu de NKUIDesign. `Toutes` remet
+		 * @brief Remplace la cible courante : c'est l'aperçu de NKUIDesign. `Toutes` remet
 		 * le défaut compilé.
 		 * @param c La cible ; NkGuiTarget::NK_GuiTarget_All remet le défaut compilé.
 		 */

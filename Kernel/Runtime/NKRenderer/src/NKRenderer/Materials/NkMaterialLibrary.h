@@ -60,13 +60,23 @@ namespace nkentseu {
 		 */
 		class NkMaterialLibrary {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkMaterialLibrary() = default;
+				/// @brief Libère la bibliothèque.
 				~NkMaterialLibrary();
 
 				// ── Cycle de vie ──────────────────────────────────────────────
+				/// @brief Initialise la bibliothèque.
+				/// @param device Périphérique.
+				/// @param materialSystem Système de matériaux.
+				/// @param textureLibrary Bibliothèque de textures.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *device, NkMaterialSystem *materialSystem, NkTextureLibrary *textureLibrary);
+				/// @brief Libère les ressources.
 				void Shutdown();
 
+				/// @brief Dit si la bibliothèque est prête.
+				/// @return Vrai si oui.
 				bool IsValid() const noexcept {
 					return mDevice != nullptr;
 				}
@@ -109,10 +119,15 @@ namespace nkentseu {
 				bool Save(const NkMaterialAsset &asset, const NkString &outPath, NkAssetId *outGeneratedId = nullptr);
 
 				// ── Introspection ─────────────────────────────────────────────
+				/// @brief Le nombre de matériaux chargés.
+				/// @return Le compte.
 				uint32 CountLoaded() const noexcept {
 					return (uint32)mLoaded.Size();
 				}
 
+				/// @brief La description d'un matériau chargé.
+				/// @param id Identifiant.
+				/// @return La description, ou nul.
 				const NkMaterialAsset *GetAsset(const NkAssetId &id) const;
 
 			private:

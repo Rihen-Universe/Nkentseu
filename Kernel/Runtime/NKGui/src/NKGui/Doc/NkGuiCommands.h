@@ -26,8 +26,8 @@ namespace nkentseu {
 				NkString id;	   ///< l'identifiant du widget dans le document
 				NkString label;	   ///< le texte affiché, `@t:` déjà résolu
 				NkString shortcut; ///< vide si aucun, ou si le comparateur ne peut le lire
-				NkActionFn fn = nullptr;
-				void *user = nullptr;
+				NkActionFn fn = nullptr; ///< Fonction de la commande.
+				void *user = nullptr; ///< Pointeur libre rendu à la fonction.
 		};
 
 		/**
@@ -36,7 +36,7 @@ namespace nkentseu {
 		 * `Ctrl+Shift+X`, X d'UN caractère. Tout le reste s'affiche et ne part pas.
 		 *
 		 * ⚠️ ELLE LIT LA FORME **APRÈS** NORMALISATION : appelée sur « Ctrl+Maj+G »
-		 *    elle répondrait faux, ce qui est juste — c'est bien ce que le
+		 *    elle répondrait faux, ce qui est juste : c'est bien ce que le
 		 *    comparateur ferait.
 		 * @param s Le raccourci, déjà normalisé (NkGuiNormalizedShortcut).
 		 * @return Vrai pour `Ctrl+X` ou `Ctrl+Shift+X`, X d'un seul caractère ; faux sinon, et pour nul ou vide.
@@ -93,22 +93,30 @@ namespace nkentseu {
 
 		/**
 		 * @struct NkGuiCommandsReport
-		 * @brief Ce que l'énumération a vu — pour qu'un banc puisse juger, et pour qu'un
+		 * @brief Ce que l'énumération a vu : pour qu'un banc puisse juger, et pour qu'un
 		 * rejet ne soit jamais silencieux.
 		 */
 		struct NkGuiCommandsReport {
 				uint32 views = 0u;			   ///< widgets porteurs d'un identifiant servi
 				uint32 kept = 0u;			   ///< commandes produites
-				uint32 greyed = 0u;			   ///< `enabled = false` — rien à lancer
+				uint32 greyed = 0u;			   ///< `enabled = false` : rien à lancer
 				uint32 unserved = 0u;		   ///< aucun nom dans la table d'actions
 				uint32 boundShortcuts = 0u;	   ///< raccourcis réellement posés
 				uint32 rejectedShortcuts = 0u; ///< écrits mais illisibles par le comparateur
-				uint32 unboundShortcuts = 0u;  ///< `lierRaccourci = false` — une autre porte
+				uint32 unboundShortcuts = 0u;  ///< `lierRaccourci = false` : une autre porte
 				NkString firstRejected;		   ///< pour le NOMMER, pas seulement le compter
 		};
 
 		namespace detail {
 
+			/// @brief Parcourt un bloc et relève les commandes nommées.
+			/// @param block Le bloc à parcourir.
+			/// @param actions La table des actions de l'application.
+			/// @param nActions Le nombre d'actions.
+			/// @param out Le tableau des commandes trouvées.
+			/// @param max La capacité de `out`.
+			/// @param n Le nombre de commandes écrites, mis à jour.
+			/// @param report Le bilan, mis à jour.
 			inline void NkGuiWalkCommands(const NkArchive &block, const NkNamedAction *actions, uint32 nActions,
 										  NkGuiNamedCommand *out, uint32 max, uint32 &n,
 										  NkGuiCommandsReport &report) noexcept {
@@ -191,7 +199,7 @@ namespace nkentseu {
 		 * active dont l'identifiant est servi par la table d'actions.
 		 *
 		 * Rend le nombre écrit dans `out` (au plus `max`). `rap` dit ce qui a été
-		 * écarté et pourquoi — un écart sans motif serait un repli muet.
+		 * écarté et pourquoi : un écart sans motif serait un repli muet.
 		 *
 		 * ⚠️ ELLE NE TOUCHE À AUCUNE COQUILLE. NKGui est SOUS NKEditorKit dans le
 		 *    graphe : c'est l'appelant qui transforme chaque ligne en commande de

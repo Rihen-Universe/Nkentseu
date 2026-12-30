@@ -209,7 +209,7 @@
 				 *    CHEZ L'HOTE POUR UNE RAISON. Le monteur monte l'etat au REPOS : il
 				 *    n'a pas de clic droit a offrir, et il ne DOIT pas en inventer un.
 				 *    C'est l'application qui sait quel clic droit, sur quoi, ouvre quel
-				 *    menu — un monteur qui ouvrirait « le menu du widget survole » aurait
+				 *    menu : un monteur qui ouvrirait « le menu du widget survole » aurait
 				 *    decide a sa place, et le document n'aurait plus aucun moyen de dire
 				 *    autre chose.
 				 *
@@ -242,7 +242,7 @@
 				 *    Une courbe est une DONNEE : un fichier d'interface qui la porterait
 				 *    la figerait, et l'etat du monteur ne sait tenir qu'un `float32` par
 				 *    cle. Le format dit la FORME (hauteur, bornes, etiquettes), jamais le
-				 *    contenu — meme partage que pour une zone `Host`.
+				 *    contenu : meme partage que pour une zone `Host`.
 				 * @param bind Le chemin lié.
 				 * @param points Reçoit les points.
 				 * @param maxPoints Capacité de `points`.

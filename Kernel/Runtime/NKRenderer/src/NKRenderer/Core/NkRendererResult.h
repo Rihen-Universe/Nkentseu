@@ -29,6 +29,7 @@ namespace nkentseu {
 		// =====================================================================
 		// Codes de resultat
 		// =====================================================================
+		/// @brief Le résultat d'une opération du moteur.
 		enum class NkRResult : int32 {
 			/// @brief Succes / Info
 			NK_RResult_OK = 0,
@@ -53,13 +54,19 @@ namespace nkentseu {
 			NK_RResult_Err_Device_Lost = -101,		 ///< device reset / driver crash
 			NK_RResult_Err_Device_Removed = -102,	 ///< GPU debranche / desactive
 			NK_RResult_Err_Validation_Failed = -103, ///< validation layer a tue le device
-			NK_RResult_Err_Unknown = -999,
+			NK_RResult_Err_Unknown = -999, ///< Erreur inconnue.
 		};
 
+		/// @brief Dit si un résultat est un succès.
+		/// @param r Résultat.
+		/// @return Vrai si oui.
 		inline constexpr bool NkROk(NkRResult r) noexcept {
 			return static_cast<int32>(r) >= 0;
 		}
 
+		/// @brief Dit si un résultat est fatal.
+		/// @param r Résultat.
+		/// @return Vrai si oui.
 		inline constexpr bool NkRFatal(NkRResult r) noexcept {
 			return static_cast<int32>(r) <= -100;
 		}
@@ -111,9 +118,17 @@ namespace nkentseu {
 		// =====================================================================
 		// Last-error TLS access (set par les fonctions internes via NkRSetLastError)
 		// =====================================================================
+		/// @brief La dernière erreur.
+		/// @return Le code.
 		NkRResult NkRGetLastError() noexcept;
+		/// @brief Le message de la dernière erreur.
+		/// @return Le texte.
 		const char *NkRGetLastErrorMessage() noexcept;
+		/// @brief Enregistre une erreur.
+		/// @param r Code.
+		/// @param msg Message.
 		void NkRSetLastError(NkRResult r, const char *msg = nullptr) noexcept;
+		/// @brief Efface l'erreur.
 		void NkRClearLastError() noexcept;
 
 // =====================================================================

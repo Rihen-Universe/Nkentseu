@@ -52,11 +52,11 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkComputeBufferDesc {
-			uint64 sizeBytes = 0;
+			uint64 sizeBytes = 0; ///< Taille du tampon, en octets.
 			bool cpuReadable = false; ///< Readback GPU→CPU
 			bool cpuWritable = true;  ///< Upload CPU→GPU
 			bool atomics = false;	  ///< Accès atomique (UAV / SSBO)
-			const void *initialData = nullptr;
+			const void *initialData = nullptr; ///< Données de départ, ou nul.
 	};
 
 	// Handles opaques (pas de templates pour rester compatible C linkage)
@@ -67,9 +67,9 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkComputeBuffer {
-			void *handle = nullptr;
-			uint64 sizeBytes = 0;
-			bool valid = false;
+			void *handle = nullptr; ///< Poignée du tampon dans l'interface graphique.
+			uint64 sizeBytes = 0; ///< Taille du tampon, en octets.
+			bool valid = false; ///< Vrai si le tampon a bien été créé.
 	};
 
 	/**
@@ -78,8 +78,8 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkComputeShader {
-			void *handle = nullptr;
-			bool valid = false;
+			void *handle = nullptr; ///< Poignée du nuanceur.
+			bool valid = false; ///< Vrai si le nuanceur a bien été compilé.
 	};
 
 	/**
@@ -88,8 +88,8 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkComputePipeline {
-			void *handle = nullptr;
-			bool valid = false;
+			void *handle = nullptr; ///< Poignée du pipeline.
+			bool valid = false; ///< Vrai si le pipeline a bien été créé.
 	};
 
 	// -----------------------------------------------------------------------
@@ -106,6 +106,7 @@ namespace nkentseu {
 	 */
 	class NkIComputeContext {
 		public:
+			/// @brief Détruit le contexte de calcul.
 			virtual ~NkIComputeContext() = default;
 
 			// Cycle de vie

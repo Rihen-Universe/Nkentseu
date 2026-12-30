@@ -29,15 +29,21 @@ namespace nkentseu {
 
 	namespace renderer {
 
+		/// @brief Les pipelines de calcul des voxels.
 		class NkVoxelPipelines {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkVoxelPipelines() noexcept = default;
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				~NkVoxelPipelines() noexcept = default;
 
 				/// @brief ctx : contexte compute du systeme (proprietaire du cache de pipelines).
 				bool Init(NkComputeContext *ctx) noexcept;
+				/// @brief Libère les pipelines.
 				void Shutdown() noexcept;
 
+				/// @brief Dit si les pipelines sont créés.
+				/// @return Vrai si oui.
 				[[nodiscard]] bool IsValid() const noexcept {
 					return mCtx != nullptr;
 				}

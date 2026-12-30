@@ -57,13 +57,17 @@ namespace nkentseu {
 		 */
 		class NkRenderTexture : public NkRenderTarget {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkRenderTexture() noexcept = default;
 
+				/// @brief Détruit l'objet et libère ses ressources.
 				~NkRenderTexture() noexcept override {
 					Destroy();
 				}
 
+				/// @brief Copie interdite.
 				NkRenderTexture(const NkRenderTexture &) = delete;
+				/// @brief Affectation interdite.
 				NkRenderTexture &operator=(const NkRenderTexture &) = delete;
 
 				/**
@@ -114,16 +118,24 @@ namespace nkentseu {
 				uint32 GetColorTextureGPUId() const noexcept;
 
 				// ── NkRenderTarget : implementations ───────────────────────────
+				/// @brief Efface la cible avec une couleur.
 				void Clear(const NkColor2D &color = NkColor2D::Black) override;
+				/// @brief Termine le rendu dans la texture.
 				void Display() override;
 
+				/// @brief Choisit la vue courante.
 				void SetView(const NkView2D &v) override;
+				/// @brief Rend la vue courante.
 				NkView2D GetView() const override;
+				/// @brief Rend la vue par défaut de la cible.
 				NkView2D GetDefaultView() const override;
 
+				/// @brief Choisit la zone de la cible où l'on dessine.
 				void SetViewport(NkRect2i v) override;
+				/// @brief Rend la zone de la cible où l'on dessine.
 				NkRect2i GetViewport() const override;
 
+				/// @brief Rend la taille.
 				math::NkVec2u GetSize() const override {
 					return {mWidth, mHeight};
 				}
@@ -131,24 +143,31 @@ namespace nkentseu {
 				// Re-expose les surcharges Draw du parent (cf NkRenderWindow.h).
 				using NkRenderTarget::Draw;
 
+				/// @brief Dessine l'objet sur la cible.
 				void Draw(const NkVertex *vertices, uint32 count, NkPrimitiveType primitive,
 						  const NkRenderStates &states = NkRenderStates::Default()) override;
 
+				/// @brief Convertit un pixel de la cible en point du monde.
 				NkVec2f MapPixelToCoords(NkVec2i pixel) const override;
+				/// @brief Convertit un point du monde en pixel de la cible.
 				NkVec2i MapCoordsToPixel(NkVec2f point) const override;
 
+				/// @brief Rend le moteur de rendu 2D.
 				NkIRenderer2D *GetRenderer() noexcept override {
 					return mRenderer;
 				}
 
+				/// @brief Rend le moteur de rendu 2D en lecture.
 				const NkIRenderer2D *GetRenderer() const noexcept override {
 					return mRenderer;
 				}
 
+				/// @brief Rend le moteur de rendu 2D concret.
 				NkRenderer2D &GetRenderer2D() noexcept override {
 					return mFacade;
 				}
 
+				/// @brief Rend le moteur de rendu 2D concret en lecture.
 				const NkRenderer2D &GetRenderer2D() const noexcept override {
 					return mFacade;
 				}

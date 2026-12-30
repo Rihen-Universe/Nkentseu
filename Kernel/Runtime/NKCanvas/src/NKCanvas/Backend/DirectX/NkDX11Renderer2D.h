@@ -38,20 +38,26 @@ namespace nkentseu {
 		 */
 		class NkDX11Renderer2D final : public NkBatchRenderer2D {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkDX11Renderer2D() = default;
 
+				/// @brief Détruit l'objet et libère ses ressources.
 				~NkDX11Renderer2D() override {
 					if (IsValid())
 						Shutdown();
 				}
 
+				/// @brief Initialise l'objet ; rend vrai en cas de succès.
 				bool Initialize(NkIGraphicsContext *ctx) override;
+				/// @brief Libère les ressources.
 				void Shutdown() override;
 
+				/// @brief Dit si l'objet est initialisé et utilisable.
 				bool IsValid() const override {
 					return mIsValid;
 				}
 
+				/// @brief Efface la cible avec une couleur.
 				void Clear(const NkColor2D &col) override;
 
 			protected:

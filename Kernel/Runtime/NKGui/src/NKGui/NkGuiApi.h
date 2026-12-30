@@ -13,7 +13,7 @@
 #define __NKENTSEU_NKGUI_NKGUIAPI_H__
 
 // -------------------------------------------------------------------------
-// SECTION 1 : DÉPENDANCES — macros NKPlatform (réutilisées, pas dupliquées)
+// SECTION 1 : DÉPENDANCES, macros NKPlatform (réutilisées, pas dupliquées)
 // -------------------------------------------------------------------------
 #include "NKPlatform/NkPlatformExport.h"
 #include "NKPlatform/NkPlatformInline.h"

@@ -44,115 +44,188 @@ namespace nkentseu {
 		 */
 		class NkRendererImpl final : public NkRenderer {
 			public:
+				/// @brief Construit le moteur.
+				/// @param device Périphérique.
+				/// @param cfg Configuration.
 				NkRendererImpl(NkIDevice *device, const NkRendererConfig &cfg);
+				/// @brief Détruit le moteur.
 				~NkRendererImpl() override;
 
 				/// @brief NkRenderer interface
 				bool Initialize() override;
+				/// @brief Libère les sous-systèmes.
 				void Shutdown() override;
 
+				/// @brief Dit si le moteur est utilisable.
+				/// @return Vrai si oui.
 				bool IsValid() const override {
 					return mInitialized;
 				}
 
+				/// @brief Ouvre une image.
+				/// @return Faux si aucune image ne peut être dessinée.
 				bool BeginFrame() override;
+				/// @brief Termine l'image.
 				void EndFrame() override;
+				/// @brief Affiche l'image.
 				void Present() override;
 
+				/// @brief Fixe la limite d'images par seconde.
+				/// @param fps La limite, zéro et moins pour la couper.
 				void SetFrameRateCap(float32 fps) override {
 					mFrameCapFps = (fps > 0.f) ? fps : 0.f;
 				}
 
+				/// @brief La limite d'images par seconde.
+				/// @return La limite.
 				float32 GetFrameRateCap() const override {
 					return mFrameCapFps;
 				}
 
+				/// @brief Adapte le moteur à une nouvelle taille.
+				/// @param w Largeur.
+				/// @param h Hauteur.
 				void OnResize(uint32 w, uint32 h) override;
 
+				/// @brief Le graphe de rendu.
+				/// @return Le sous-système ou l'objet.
 				NkRenderGraph *GetRenderGraph() override {
 					return mRenderGraph.Get();
 				}
 
+				/// @brief La bibliothèque de textures.
+				/// @return Le sous-système ou l'objet.
 				NkTextureLibrary *GetTextures() override {
 					return mTextures.Get();
 				}
 
+				/// @brief La bibliothèque de shaders.
+				/// @return Le sous-système ou l'objet.
 				NkShaderLibrary *GetShaders() override {
 					return mShaders.Get();
 				}
 
+				/// @brief Le système de maillages.
+				/// @return Le sous-système ou l'objet.
 				NkMeshSystem *GetMeshSystem() override {
 					return mMeshSystem.Get();
 				}
 
+				/// @brief Le système de matériaux.
+				/// @return Le sous-système ou l'objet.
 				NkMaterialSystem *GetMaterials() override {
 					return mMaterials.Get();
 				}
 
+				/// @brief Le moteur 2D.
+				/// @return Le sous-système ou l'objet.
 				NkRender2D *GetRender2D() override {
 					return mRender2D.Get();
 				}
 
+				/// @brief Le moteur 3D.
+				/// @return Le sous-système ou l'objet.
 				NkRender3D *GetRender3D() override {
 					return mRender3D.Get();
 				}
 
+				/// @brief La collection de paramètres des matériaux.
+				/// @return Le sous-système ou l'objet.
 				class NkMaterialCollection *GetMaterialCollection() override {
 					return mMaterialCollection.Get();
 				}
 
+				/// @brief Le moteur de texte.
+				/// @return Le sous-système ou l'objet.
 				NkTextRenderer *GetTextRenderer() override {
 					return mTextRenderer.Get();
 				}
 
+				/// @brief Les post-traitements.
+				/// @return Le sous-système ou l'objet.
 				NkPostProcessStack *GetPostProcess() override {
 					return mPostProcess.Get();
 				}
 
+				/// @brief Les surimpressions.
+				/// @return Le sous-système ou l'objet.
 				NkOverlayRenderer *GetOverlay() override {
 					return mOverlay.Get();
 				}
 
+				/// @brief Les ombres.
+				/// @return Le sous-système ou l'objet.
 				NkVirtualShadowMaps *GetShadow() override {
 					return mShadow.Get();
 				}
 
+				/// @brief Le système d'environnement.
+				/// @return Le sous-système ou l'objet.
 				NkEnvironmentSystem *GetEnvironment() override {
 					return mEnvironment.Get();
 				}
 
+				/// @brief Les effets visuels.
+				/// @return Le sous-système ou l'objet.
 				NkVFXSystem *GetVFX() override {
 					return mVFX.Get();
 				}
 
+				/// @brief L'animation.
+				/// @return Le sous-système ou l'objet.
 				NkAnimationSystem *GetAnimation() override {
 					return mAnimation.Get();
 				}
 
+				/// @brief Les simulations.
+				/// @return Le sous-système ou l'objet.
 				NkSimulationRenderer *GetSimulation() override {
 					return mSimulation.Get();
 				}
 
+				/// @brief Crée une cible hors écran.
+				/// @param desc Description.
+				/// @return La cible, ou nul.
 				NkOffscreenTarget *CreateOffscreen(const NkOffscreenDesc &desc) override;
+				/// @brief Détruit une cible et remet le pointeur à nul.
+				/// @param t La cible.
 				void DestroyOffscreen(NkOffscreenTarget *&t) override;
+				/// @brief Choisit la cible de l'image finale.
+				/// @param target Texture.
 				void SetFinalColorTarget(NkTextureHandle target) override;
+				/// @brief Choisit la cible finale avec copie vers l'écran.
+				/// @param target Texture.
+				/// @param mirrorToScreen Vrai pour copier à l'écran.
 				void SetFinalColorTargetMirror(NkTextureHandle target, bool mirrorToScreen) override;
+				/// @brief Impose la taille de rendu.
+				/// @param w Largeur.
+				/// @param h Hauteur.
 				void SetRenderSizeOverride(uint32 w, uint32 h) override;
+				/// @brief Fixe la couleur de fond.
+				/// @param rgba Couleur.
 				void SetBackgroundColor(NkVec4f rgba) override;
 
 				/// @brief Callback UI applicatif (NKUI & co) exécuté en fin de passe
 				/// Overlay2D : cf. NkRenderer.h. [AJOUT 2026-07-25]
 				void SetUIOverlayCallback(const NkUIOverlayCallback &cb) override;
 
+				/// @brief Les reflets plans.
+				/// @return Le sous-système ou l'objet.
 				class NkPlanarReflectionSystem *GetPlanarReflection() override {
 					return mPlanarReflection.Get();
 				}
 
+				/// @brief L'occlusion par voxels.
+				/// @return Le sous-système ou l'objet.
 				class NkVoxelAOSystem *GetVoxelAO() override {
 					return mVoxelAO.Get();
 				}
 
+				/// @brief Active ou coupe la synchronisation verticale.
+				/// @param e Vrai pour l'activer.
 				void SetVSync(bool e) override;
+				/// @brief Change la configuration des post-traitements.
+				/// @param pp Configuration.
 				void SetPostConfig(const NkPostConfig &pp) override;
 
 				/// @brief (08/12/2026) l'historique du TAA oublie : meme effet que la reconstruction du graphe
@@ -161,47 +234,74 @@ namespace nkentseu {
 					mTAAHasPrev = false;
 				}
 
+				/// @brief Active ou coupe le fil de fer.
+				/// @param e Vrai pour l'activer.
 				void SetWireframe(bool e) override;
+				/// @brief Reconstruit le graphe si nécessaire.
 				void FlushGraphRebuilds() override;
 
+				/// @brief Dit si les reflets en espace écran sont actifs.
+				/// @return Vrai si oui.
 				bool ScreenReflectionsActive() const override {
 					return mSsrToToggle ? mSsrPlanned : mSsrActive;
 				}
 
 				/// @brief Runtime subsystem toggle
 				bool EnableSubsystem(NkSubsystemFlags flags) override;
+				/// @brief Coupe des sous-systèmes.
+				/// @param flags Lesquels.
 				void DisableSubsystem(NkSubsystemFlags flags) override;
+				/// @brief Dit si des sous-systèmes sont actifs.
+				/// @param flags Lesquels.
+				/// @return Vrai s'ils le sont.
 				bool IsSubsystemActive(NkSubsystemFlags flags) const override;
+				/// @brief Les sous-systèmes actifs.
+				/// @return L'ensemble.
 				NkSubsystemFlags GetActiveSubsystems() const override;
 
+				/// @brief Les statistiques de rendu.
+				/// @return Les compteurs.
 				const NkRendererStats &GetStats() const override {
 					return mStats;
 				}
 
+				/// @brief Remet les statistiques à zéro.
 				void ResetStats() override {
 					mStats.Reset();
 				}
 
+				/// @brief Le périphérique.
+				/// @return Le sous-système ou l'objet.
 				NkIDevice *GetDevice() const override {
 					return mDevice;
 				}
 
+				/// @brief La liste de commandes.
+				/// @return Le sous-système ou l'objet.
 				NkICommandBuffer *GetCmd() const override {
 					return mCmd;
 				}
 
+				/// @brief Le rang de l'image en vol.
+				/// @return La valeur.
 				uint32 GetFrameIndex() const override {
 					return mFrameIndex;
 				}
 
+				/// @brief La largeur.
+				/// @return La valeur.
 				uint32 GetWidth() const override {
 					return mCfg.width;
 				}
 
+				/// @brief La hauteur.
+				/// @return La valeur.
 				uint32 GetHeight() const override {
 					return mCfg.height;
 				}
 
+				/// @brief La configuration du moteur.
+				/// @return La configuration.
 				const NkRendererConfig &GetConfig() const override {
 					return mCfg;
 				}

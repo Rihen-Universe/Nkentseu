@@ -37,8 +37,8 @@ namespace nkentseu {
 		 */
 		struct NkNamedAction {
 				const char *name = nullptr; ///< l'identifiant du bouton dans le document
-				NkActionFn fn = nullptr;
-				void *user = nullptr;
+				NkActionFn fn = nullptr; ///< Fonction de l'action.
+				void *user = nullptr; ///< Pointeur libre rendu à la fonction.
 		};
 
 		/**
@@ -52,16 +52,16 @@ namespace nkentseu {
 		 * @brief Une zone `Host "nom"` du document et la fonction de l'hôte qui la peint.
 		 */
 		struct NkNamedZone {
-				const char *name = nullptr;
-				NkZoneFn fn = nullptr;
-				void *user = nullptr;
+				const char *name = nullptr; ///< Nom de la zone.
+				NkZoneFn fn = nullptr; ///< Fonction qui remplit la zone.
+				void *user = nullptr; ///< Pointeur libre rendu à la fonction.
 		};
 
 		// =====================================================================
 		//  UN COMPOSANT APPELÉ ET REMPLI EN C++ (2026-09-28)
 		// =====================================================================
 		//  Rodolf, 28/09 : « faire un composant qui serait appelé et rempli en
-		//  C++ — notre nkgui doit le permettre ». Et, le même jour, la raison :
+		//  C++ : notre nkgui doit le permettre ». Et, le même jour, la raison :
 		//  « un document est constitué de plusieurs composants, plusieurs
 		//  pages ».
 		//
@@ -74,13 +74,13 @@ namespace nkentseu {
 		//
 		//     Un patron instancié, lui, rend la forme au document : le `.nkgui`
 		//     dit à quoi ressemble UNE entrée, le C++ dit COMBIEN il y en a et
-		//     avec quelles valeurs. C'est le même partage que le MVC déjà posé —
+		//     avec quelles valeurs. C'est le même partage que le MVC déjà posé
 		//     le document est la Vue, l'application le Contrôleur.
 		//
 		//  ⚠️ LE PATRON DOIT AVOIR UNE SEULE RACINE, et c'est refusé sinon. Une
 		//     instance à deux racines n'a pas d'identifiant unique : le nom que
 		//     l'hôte donne irait à l'une des deux, et l'action de l'autre ne
-		//     serait servie par personne — un widget muet, exactement ce que la
+		//     serait servie par personne : un widget muet, exactement ce que la
 		//     sonde de coquille existe pour interdire.
 		//
 		//  ⚠️ L'IDENTIFIANT DE L'INSTANCE EST CELUI QUE L'HÔTE CHOISIT, et c'est
@@ -100,7 +100,7 @@ namespace nkentseu {
 		 *    personne ne lit comme un booléen.
 		 */
 		struct NkGuiPatternValue {
-				const char *key = nullptr;
+				const char *key = nullptr; ///< Clé remplacée dans le patron.
 				const char *text = nullptr;	  ///< non nul : valeur chaîne
 				const char *lexeme = nullptr; ///< sinon : jeton brut
 
@@ -148,7 +148,7 @@ namespace nkentseu {
 		 * @fn NkGuiMountPattern
 		 * @brief Monte UNE instance d'un patron, au curseur courant.
 		 * Rend faux si le patron est inconnu, sans racine unique, ou sans nom
-		 * d'instance — et ne dessine alors RIEN plutôt qu'un widget à moitié
+		 * d'instance : et ne dessine alors RIEN plutôt qu'un widget à moitié
 		 * nommé.
 		 *
 		 * `activeOut` (facultatif) : vrai si CETTE instance vient d'être activée.
@@ -156,7 +156,7 @@ namespace nkentseu {
 		 * 🔴 IL EXISTE PARCE QU'UNE LISTE ENGENDRÉE N'A PAS DE NOM D'ACTION
 		 *    STABLE. La table d'actions d'une application est écrite à la main,
 		 *    une ligne par identifiant ; les instances d'un patron, elles,
-		 *    naissent à l'exécution — « un dorsal par API disponible ». Les
+		 *    naissent à l'exécution : « un dorsal par API disponible ». Les
 		 *    router par la table ferait compter chaque clic dans
 		 *    `unknownActions`.
 		 *    L'hôte qui instancie sait déjà ce que sa ligne `i` désigne : on lui
@@ -196,7 +196,7 @@ namespace nkentseu {
 			// ⚠️ UNE COPIE PAR INSTANCE, ET C'EST ASSUMÉ. Le patron est un modèle
 			//    partagé : le modifier en place ferait que la deuxième instance
 			//    hériterait des valeurs de la première. Les listes visées comptent
-			//    quelques unités (six dorsaux, douze panneaux) — si un jour l'une
+			//    quelques unités (six dorsaux, douze panneaux) : si un jour l'une
 			//    d'elles compte des milliers de lignes, c'est CETTE copie qu'il
 			//    faudra mesurer avant de la remplacer.
 			NkArchive inst = *def;
@@ -216,7 +216,7 @@ namespace nkentseu {
 				const NkGuiPatternValue &v = values[i];
 				if (!v.key || !*v.key)
 					continue;
-				// L'identité ne se surcharge pas — même règle que `NkGCOverride`.
+				// L'identité ne se surcharge pas : même règle que `NkGCOverride`.
 				if (NkGuiArchive::IsReservedKey(NkStringView(v.key)))
 					continue;
 				if (v.text)
@@ -265,36 +265,36 @@ namespace nkentseu {
 				uint32 filledZones = 0;	   ///< zones hôte servies à la dernière image
 
 				// ── les tables que l'application pose ─────────────────────────
-				const NkNamedAction *actions = nullptr;
-				uint32 actionCount = 0;
-				const NkNamedZone *zones = nullptr;
-				uint32 zoneCount = 0;
+				const NkNamedAction *actions = nullptr; ///< Table des actions de l'application.
+				uint32 actionCount = 0; ///< Nombre d'actions.
+				const NkNamedZone *zones = nullptr; ///< Table des zones de l'application.
+				uint32 zoneCount = 0; ///< Nombre de zones.
 
-				/// Ce que le développement des composants a fait, et ce qu'il a
+				/// @brief Ce que le développement des composants a fait, et ce qu'il a
 				/// REFUSÉ de faire. Rempli par `Adopter`, lisible ensuite : un
 				/// composant qu'on ne sait pas développer ne doit pas disparaître
 				/// en silence.
 				NkGuiComponentsReport components;
 
-				/// LES PATRONS, gardes apres developpement (28/09). Ce sont eux que
+				/// @brief LES PATRONS, gardes apres developpement (28/09). Ce sont eux que
 				/// `NkGuiMountPattern` instancie a l'execution : sans cette table, un
 				/// `component` declare dans le document n'existe plus une fois le
 				/// document developpe.
 				NkGuiTemplates templates;
 
-				/// Idem pour les `include` : combien résolus, et chaque refus nommé
+				/// @brief Idem pour les `include` : combien résolus, et chaque refus nommé
 				/// (introuvable, illisible, cycle, sans provenance).
 				NkGuiIncludesReport includes;
 
-				/// Ce qui s'est produit pendant l'image courante. Vidé à chaque
+				/// @brief Ce qui s'est produit pendant l'image courante. Vidé à chaque
 				/// montage : un événement est un fait daté.
 				NkGuiEventLog events;
 
-				/// La valeur de chaque donnée liée à l'image PRÉCÉDENTE. C'est la
+				/// @brief La valeur de chaque donnée liée à l'image PRÉCÉDENTE. C'est la
 				/// seule source possible de `Changed`.
 				NkGuiValueMemory memory;
 
-				/// Combien de comportements ont été déclenchés, combien ignorés
+				/// @brief Combien de comportements ont été déclenchés, combien ignorés
 				/// faute d'événement, et ce que le document a demandé sans qu'on
 				/// sache encore le servir.
 				NkGuiEventsReport evts;
@@ -336,12 +336,12 @@ namespace nkentseu {
 					//
 					//  Un document inclus apporte ses `component`. S'ils arrivaient
 					//  APRÈS le développement, leurs instances auraient déjà été
-					//  comptées comme des rôles inconnus — et le document se
+					//  comptées comme des rôles inconnus : et le document se
 					//  monterait amputé sans qu'on sache pourquoi.
 					//
 					//  ⚠️ LE DOSSIER DE BASE VIENT DE `chemin`, ET IL PEUT ÊTRE VIDE.
-					//     `Adopter` prend un ARBRE : appelé directement — par un
-					//     générateur en mémoire, par un banc — il n'a aucune
+					//     `Adopter` prend un ARBRE : appelé directement, par un
+					//     générateur en mémoire, par un banc : il n'a aucune
 					//     provenance, donc aucun « à côté de moi ». Les `include`
 					//     sont alors COMPTÉS non résolus, jamais cherchés dans le
 					//     dossier courant du processus : le résultat dépendrait d'où
@@ -365,7 +365,7 @@ namespace nkentseu {
 					//
 					//  ⚠️ ET UN REFUS N'EMPÊCHE PAS LE MONTAGE. Un composant à deux
 					//     racines, ou qui s'instancie lui-même, est retiré et COMPTÉ.
-					//     Le document se monte alors incomplet — et `composants`
+					//     Le document se monte alors incomplet : et `composants`
 					//     dit où. Refuser tout le document punirait les neuf autres
 					//     instances qui, elles, sont justes.
 					templates = NkGuiTemplates();
@@ -383,10 +383,10 @@ namespace nkentseu {
 				/**
 				 * @fn LoadFromFile
 				 * @brief UN appelant de `Adopter` : celui qui lit le texte sur le disque.
-				 * Rend faux AVEC un refus nommé — jamais une bande vide.
+				 * Rend faux AVEC un refus nommé : jamais une bande vide.
 				 *
 				 * ⚠️ `ReadAllBytes`, JAMAIS `ReadAllText`. Ce dépôt a payé : `WriteAllText`
-				 *    écrit en CRLF et `ReadAllText` renormalise — l'écart serait masqué des
+				 *    écrit en CRLF et `ReadAllText` renormalise : l'écart serait masqué des
 				 *    deux côtés à la fois. Un document est une suite d'octets.
 				 * @param ch Le chemin du fichier .nkgui, lu en octets.
 				 * @return Faux avec un refus nommé si le fichier manque ou ne s'analyse pas ; sinon le résultat de
@@ -448,11 +448,13 @@ namespace nkentseu {
 				}
 
 			private:
-				/// ⚠️ UN SEUL CORPS POUR LES DEUX PORTES. Tout ce qui entoure le montage —
+				/// ⚠️ UN SEUL CORPS POUR LES DEUX PORTES. Tout ce qui entoure le montage
 				///    les compteurs remis à zéro, le journal d'événements vidé, le
-				///    branchement, les comportements exécutés APRÈS — doit être identique,
+				///    branchement, les comportements exécutés APRÈS : doit être identique,
 				///    sinon une bande à racine nommée ne se comporterait pas comme une
 				///    bande entière. Deux copies auraient divergé au premier ajout.
+				/// @param ctx Le contexte NKGui.
+				/// @param root Nom de la racine à monter.
 				void MountInternal(NkGuiContext &ctx, const char *root) noexcept {
 					if (!isRead) {
 						PaintRefusal(ctx);
@@ -477,7 +479,7 @@ namespace nkentseu {
 					// qu'elle vient de changer. On confronte donc l'état monté à
 					// celui de l'image précédente, APRÈS le montage.
 					evts.done = events.Count();
-					// Les comportements APRÈS le montage — la limite (5) de
+					// Les comportements APRÈS le montage : la limite (5) de
 					// NkGuiInteraction.h : `n1.value` doit être la valeur que le widget
 					// vient d'avoir, pas celle de l'image d'avant.
 					RunFilteredBehaviors(doc);
@@ -489,11 +491,16 @@ namespace nkentseu {
 				//    `nbActions`, `zones` et `nbZones` sont posés DE L'EXTERIEUR
 				//    (`PoserTables`), et `Declencher` est appelé par les hôtes. Laisser
 				//    courir le `private:` de `MountInternal` jusqu'au bas de la classe
-				//    aurait rendu tout cela inaccessible — une erreur de compilation
+				//    aurait rendu tout cela inaccessible : une erreur de compilation
 				//    bruyante chez NkAnimaEditor et Nogee, pour un ajout qui ne les
 				//    concerne pas.
 
 				// ── crochet du monteur : la zone hôte, par NOM ────────────────
+				/// @brief Fait remplir une zone réservée par l'application.
+				/// @param ctx Le contexte NKGui.
+				/// @param name Le nom de la zone.
+				/// @param zone Le rectangle offert.
+				/// @return Vrai si l'application a rempli la zone.
 				bool FillHost(NkGuiContext &ctx, const char *name, const NkRect &zone) noexcept override {
 					for (uint32 i = 0; i < zoneCount; ++i) {
 						if (zones[i].name && zones[i].fn && NkGWordEqual(NkStringView(name), zones[i].name)) {
@@ -508,6 +515,11 @@ namespace nkentseu {
 				}
 
 				// ── crochet du monteur : l'appui, dérivé (voir l'en-tête) ─────
+				/// @brief Crochet du monteur appelé après un widget.
+				/// @param ctx Le contexte NKGui.
+				/// @param w Le bloc du widget.
+				/// @param role Le rôle du widget.
+				/// @param e L'entrée de montage du widget, ou nul.
 				void After(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
 						   NkGuiMountState::Entry *e) noexcept override {
 					// L'exécution garde ses propres devoirs (anneau de focus, donnée
@@ -521,7 +533,7 @@ namespace nkentseu {
 					// ── `Changed` : ICI, parce qu'ICI SEULEMENT les deux noms se
 					//    rencontrent ───────────────────────────────────────────
 					//  Un `behavior "essai"` parle du WIDGET `essai`. Mais sa valeur
-					//  vit dans l'état sous la clé de LIAISON — `essai.valeur`. Les
+					//  vit dans l'état sous la clé de LIAISON : `essai.valeur`. Les
 					//  deux noms ne sont ensemble qu'ici : `w` porte l'identifiant du
 					//  widget, `e` porte sa clé et sa valeur.
 					//
@@ -529,7 +541,7 @@ namespace nkentseu {
 					//     le montage, en parcourant l'état. Elle notait donc le
 					//     changement sous `essai.valeur`, et le `behavior "essai"` ne
 					//     se reconnaissait jamais dedans. Mesuré : image 2,
-					//     `declenches=1` au lieu de 2 — le comportement était ignoré
+					//     `declenches=1` au lieu de 2 : le comportement était ignoré
 					//     en silence, et seul le témoin sans événement partait.
 					//
 					//  ⚠️ ET ON NE « RÉPARE » PAS EN COUPANT LE SUFFIXE. Une liaison
@@ -563,7 +575,7 @@ namespace nkentseu {
 				}
 
 				// ═════════════════════════════════════════════════════════════
-				//  `Changed` — il se DÉDUIT, il ne s'observe pas
+				//  `Changed` : il se DÉDUIT, il ne s'observe pas
 				// ═════════════════════════════════════════════════════════════
 				//  NKGui ne dit jamais « cette valeur vient de changer » : elle dit
 				//  ce qu'elle vaut. On confronte donc l'état monté à celui de
@@ -572,7 +584,7 @@ namespace nkentseu {
 				//  ⚠️ LA PREMIÈRE IMAGE NE DÉCLENCHE RIEN. Une valeur vue pour la
 				//     première fois n'a pas changé : elle est APPARUE. Traiter
 				//     l'apparition comme un changement ferait partir tous les
-				//     comportements au premier tour — c'est-à-dire le comportement
+				//     comportements au premier tour : c'est-à-dire le comportement
 				//     d'avant, en pire, puisqu'on croirait avoir un événement.
 				/**
 				 * @fn NoteChanges
@@ -592,7 +604,7 @@ namespace nkentseu {
 				}
 
 				// ═════════════════════════════════════════════════════════════
-				//  QUAND un `behavior` se déclenche — la limite (5), levée
+				//  QUAND un `behavior` se déclenche : la limite (5), levée
 				// ═════════════════════════════════════════════════════════════
 				//      behavior "boucle"           { ... }   chaque image, comme avant
 				//      behavior "boucle"(Changed)  { ... }   seulement au changement
@@ -604,7 +616,7 @@ namespace nkentseu {
 				//     NkAnimaEditor tournent sans une ligne de changement.
 				//
 				//  ⚠️ ET LE NOM QUI DÉCLENCHE EST CELUI DU `behavior`. C'est déjà la
-				//     convention du format — un `behavior "boucle"` parle de la case
+				//     convention du format : un `behavior "boucle"` parle de la case
 				//     `boucle`. En inventer une seconde (un attribut `cible`) aurait
 				//     créé deux façons de nommer la même chose, et elles auraient
 				//     divergé.
@@ -633,12 +645,12 @@ namespace nkentseu {
 
 						// ⚠️ L'ÉVÉNEMENT EST UNE PROPRIÉTÉ, ET C'EST UNE MESURE, PAS UN
 						//    GOÛT. La première écriture essayée était la parenthèse
-						//    d'état — `behavior "boucle"(Changed) {` — parce que
+						//    d'état : `behavior "boucle"(Changed) {`, parce que
 						//    l'archive la lit déjà pour `appearance(Hover)`. Mesure du
 						//    26/09, les deux formes côte à côte dans un même document :
 						//    la forme SANS identifiant se lit, celle qui combine un
 						//    identifiant CITÉ et une parenthèse **n'est pas reconnue
-						//    comme un bloc** — elle tombe en tranche brute, exactement
+						//    comme un bloc** : elle tombe en tranche brute, exactement
 						//    comme `behavior "x" graph {`. Le comportement disparaissait
 						//    donc en silence, ce qui est le pire des trois échecs.
 						//

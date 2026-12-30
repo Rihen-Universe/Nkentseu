@@ -62,13 +62,17 @@ namespace nkentseu {
 		 */
 		class NkUICanvasBackend {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkUICanvasBackend() = default;
 
+				/// @brief Détruit l'objet et libère ses ressources.
 				~NkUICanvasBackend() {
 					Destroy();
 				}
 
+				/// @brief Copie interdite.
 				NkUICanvasBackend(const NkUICanvasBackend &) = delete;
+				/// @brief Affectation interdite.
 				NkUICanvasBackend &operator=(const NkUICanvasBackend &) = delete;
 
 				// renderer : NkIRenderer2D actif (cf. NkRenderWindow / NkRenderer2D).

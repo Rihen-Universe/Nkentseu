@@ -6,7 +6,7 @@
  *          Consomme les NkManifold3D de NKCollision (multi-points) ; warm-starting via
  *          NkContactPoint::id (matché contre GetPreviousManifold). À implémenter (M1..M4).
  *
- *          ⚠️ LES CONTACTS SONT BEL ET BIEN RÉSOLUS — MAIS PAS ICI.
+ *          ⚠️ LES CONTACTS SONT BEL ET BIEN RÉSOLUS : MAIS PAS ICI.
  *             Cette classe est une COQUILLE : ses quatre méthodes n'ont pas de corps et
  *             le membre `NkPhysicsWorld::mSolver` n'est appelé nulle part. Le solveur
  *             qui tourne est `NkPhysicsWorld::SolveContacts` (NkPhysicsWorld.cpp) :
@@ -43,13 +43,13 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkContactConstraintPoint {
-				NkVec3f rA{}, rB{};		  // bras de levier (contact - centre de masse)
-				float32 normalMass = 0.f; // masse effective le long de la normale
-				float32 tangentMass[2] = {0.f, 0.f};
-				float32 bias = 0.f;			 // biais de restitution / Baumgarte
-				float32 normalImpulse = 0.f; // accumulé (warm-start)
-				float32 tangentImpulse[2] = {0.f, 0.f};
-				uint32 id = 0; // feature-id NKCollision (matching)
+				NkVec3f rA{}, rB{};		  ///< bras de levier (contact - centre de masse)
+				float32 normalMass = 0.f; ///< masse effective le long de la normale
+				float32 tangentMass[2] = {0.f, 0.f}; ///< Masses effectives selon les deux tangentes.
+				float32 bias = 0.f;			 ///< biais de restitution / Baumgarte
+				float32 normalImpulse = 0.f; ///< accumulé (warm-start)
+				float32 tangentImpulse[2] = {0.f, 0.f}; ///< Impulsions de frottement accumulées.
+				uint32 id = 0; ///< feature-id NKCollision (matching)
 		};
 
 		// Contrainte de contact entre deux corps (1 à 4 points).
@@ -60,15 +60,15 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkContactConstraint {
-				NkBodyId a = 0, b = 0;
-				NkVec3f normal{}; // A -> B
-				NkVec3f tangent[2];
-				float32 friction = 0.f, restitution = 0.f;
-				NkContactConstraintPoint points[4];
-				int32 count = 0;
+				NkBodyId a = 0, b = 0; ///< Les deux corps en contact.
+				NkVec3f normal{}; ///< A -> B
+				NkVec3f tangent[2]; ///< Les deux directions tangentes.
+				float32 friction = 0.f, restitution = 0.f; ///< Frottement et restitution du couple.
+				NkContactConstraintPoint points[4]; ///< Points de contact.
+				int32 count = 0; ///< Nombre de points utilisés.
 		};
 
-		// Solveur séquentiel (Box2D-like) — INTERFACE (impl jalons M1..M4) :
+		// Solveur séquentiel (Box2D-like) : INTERFACE (impl jalons M1..M4) :
 		//   Prepare()      : construit les contraintes depuis les manifolds + warm-start
 		//   WarmStart()    : ré-applique les impulses accumulées de la frame précédente
 		//   SolveVelocity(): N itérations (normale puis frottement, cône de Coulomb)
@@ -81,7 +81,7 @@ namespace nkentseu {
 		 */
 		class NkContactSolver {
 			public:
-				// (signatures indicatives — à figer à l'implémentation)
+				// (signatures indicatives : à figer à l'implémentation)
 				/**
 				 * @brief Prévue pour construire les contraintes depuis les paires de NKCollision ; déclarée sans
 				 *        définition, signature provisoire.

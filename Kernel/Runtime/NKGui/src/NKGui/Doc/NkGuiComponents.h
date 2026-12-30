@@ -37,9 +37,9 @@ namespace nkentseu {
 				uint32 rewrittenReferences = 0;	 ///< identifiants réécrits dans les `behavior`
 				uint32 copiedBehaviors = 0;		 ///< blocs `behavior` copiés par instance
 				// ── P9 : LES EMPLACEMENTS (`Slot`) ───────────────────────────
-				/// 🔴 CE QUE LEUR ABSENCE COUTAIT, ET C'ETAIT SILENCIEUX. Le patron
+				/// @brief 🔴 CE QUE LEUR ABSENCE COUTAIT, ET C'ETAIT SILENCIEUX. Le patron
 				///    REMPLACE l'instance : les enfants écrits **sur l'instance**
-				///    n'étaient réinjectés nulle part, donc ils DISPARAISSAIENT —
+				///    n'étaient réinjectés nulle part, donc ils DISPARAISSAIENT
 				///    sans compteur, sans refus, sans trace. Un document qui écrit
 				///    `Categorie "transformation" { LigneVec3 "pos" { … } }` perdait
 				///    sa ligne et ressemblait à un document plus pauvre.
@@ -49,18 +49,18 @@ namespace nkentseu {
 				///
 				/// ⚠️ TROIS COMPTEURS, PARCE QUE TROIS SITUATIONS DIFFERENTES :
 				///    - `filledSlots`    : un `Slot` a reçu les enfants de son
-				///                          instance — le cas nominal ;
+				///                          instance : le cas nominal ;
 				///    - `childrenWithoutSlot` : l'instance a des enfants et le patron
 				///                          n'offre aucune place. **C'est la faute
 				///                          d'hier, désormais nommée** ;
 				///    - `emptySlots`      : le patron offre une place que l'instance
-				///                          ne remplit pas. Le `Slot` est RETIRÉ —
+				///                          ne remplit pas. Le `Slot` est RETIRÉ
 				///                          sinon le monteur y verrait un rôle
-				///                          inconnu et refuserait tout le document —
+				///                          inconnu et refuserait tout le document
 				///                          et ce retrait se compte.
 				uint32 filledSlots = 0;
-				uint32 childrenWithoutSlot = 0;
-				uint32 emptySlots = 0;
+				uint32 childrenWithoutSlot = 0; ///< Nombre d'enfants sans emplacement où aller.
+				uint32 emptySlots = 0; ///< Nombre d'emplacements restés vides.
 				NkVector<NkString> names;	 ///< les composants définis, dans l'ordre
 				NkVector<NkString> rejected; ///< les noms refusés, avec leur raison
 
@@ -74,23 +74,33 @@ namespace nkentseu {
 					// ⚠️ `childrenWithoutSlot` REND LE RAPPORT SALE, et c'est délibéré :
 					//    des enfants écrits par un auteur et jetés par l'outil sont
 					//    une PERTE, pas une information. `emptySlots`, lui, est
-					//    normal — un composant peut offrir une place facultative.
+					//    normal : un composant peut offrir une place facultative.
 					return multipleRoots == 0u && recursions == 0u && childrenWithoutSlot == 0u;
 				}
 		};
 
 		namespace detail {
 
+			/// @brief Rend le corps d'un bloc en lecture.
+			/// @param block Le bloc.
+			/// @return Le noeud du corps, ou nul.
 			inline const NkArchiveNode *NkGCBody(const NkArchive &block) noexcept {
 				const NkArchiveNode *b = block.FindNode(NkStringView(NkGuiArchive::KeyBody()));
 				return (b && b->IsArray()) ? b : nullptr;
 			}
 
+			/// @brief Rend le corps d'un bloc en écriture.
+			/// @param block Le bloc.
+			/// @return Le noeud du corps, ou nul.
 			inline NkArchiveNode *NkGCBodyMut(NkArchive &block) noexcept {
 				NkArchiveNode *b = block.FindNode(NkStringView(NkGuiArchive::KeyBody()));
 				return (b && b->IsArray()) ? b : nullptr;
 			}
 
+			/// @brief Compare un mot à une chaîne.
+			/// @param a Le mot lu.
+			/// @param b La chaîne attendue.
+			/// @return Vrai si les deux sont égaux.
 			inline bool NkGCWordEqual(NkStringView a, const char *b) noexcept {
 				const uint32 n = (uint32)a.Size();
 				uint32 i = 0;
@@ -106,24 +116,26 @@ namespace nkentseu {
 				return i == n && b[i] == '\0';
 			}
 
-			// ⚠️ UN IDENTIFIANT SE POSE COMME UNE CHAÎNE, JAMAIS COMME UN JETON.
-			//    Mesure du 26/09, par l'aller-retour du format : `SetToken` écrit
-			//    la valeur TELLE QUELLE, sans guillemets. Le document réémis portait
-			//    donc `Button anim.pose_enregistrer {` au lieu de
-			//    `Button "anim.pose_enregistrer" {`, et le widget DISPARAISSAIT à la
-			//    relecture — 45 montés à la lecture, 44 après réécriture.
-			//
-			//    Un identifiant de composant contient des points (`anim.jouer`,
-			//    `monInstance.case`) : ce n'est pas un littéral encore valable, donc
-			//    il DOIT être cité. L'en-tête de `NkGuiArchive` le dit dans l'autre
-			//    sens — « un jeton nu dont on change la valeur sans repasser par
-			//    SetToken perd son littéral et repart entre guillemets ». On pose
-			//    donc la valeur directement, sans passer par `SetToken`.
-			//
-			//    ⚠️ ET C'EST L'ALLER-RETOUR QUI L'A TROUVÉ, pas l'œil : à l'écran,
-			//       le bouton s'affichait normalement. Un document qui se monte bien
-			//       et ne survit pas à sa réécriture est exactement le défaut que ce
-			//       banc existe pour attraper.
+			/// @brief ⚠️ UN IDENTIFIANT SE POSE COMME UNE CHAÎNE, JAMAIS COMME UN JETON.
+			///    Mesure du 26/09, par l'aller-retour du format : `SetToken` écrit
+			///    la valeur TELLE QUELLE, sans guillemets. Le document réémis portait
+			///    donc `Button anim.pose_enregistrer {` au lieu de
+			///    `Button "anim.pose_enregistrer" {`, et le widget DISPARAISSAIT à la
+			///    relecture : 45 montés à la lecture, 44 après réécriture.
+			///
+			///    Un identifiant de composant contient des points (`anim.jouer`,
+			///    `monInstance.case`) : ce n'est pas un littéral encore valable, donc
+			///    il DOIT être cité. L'en-tête de `NkGuiArchive` le dit dans l'autre
+			///    sens : « un jeton nu dont on change la valeur sans repasser par
+			///    SetToken perd son littéral et repart entre guillemets ». On pose
+			///    donc la valeur directement, sans passer par `SetToken`.
+			///
+			///    ⚠️ ET C'EST L'ALLER-RETOUR QUI L'A TROUVÉ, pas l'œil : à l'écran,
+			///       le bouton s'affichait normalement. Un document qui se monte bien
+			///       et ne survit pas à sa réécriture est exactement le défaut que ce
+			///       banc existe pour attraper.
+			/// @param block Le bloc.
+			/// @param id Nouvel identifiant.
 			inline void NkGCSetId(NkArchive &block, const NkString &id) noexcept {
 				NkArchiveNode *n = block.FindNode(NkStringView(NkGuiArchive::KeyId()));
 				if (!n) {
@@ -136,28 +148,34 @@ namespace nkentseu {
 					*n = NkArchiveNode(NkArchiveValue::FromString(NkStringView(id.CStr())));
 			}
 
-			/// Une définition de composant : son nom, et son corps tel qu'écrit.
+			/// @brief Une définition de composant : son nom, et son corps tel qu'écrit.
 			struct NkGCDefinition {
-					NkString name;
+					NkString name; ///< Nom de la définition.
 					NkArchive body; ///< le bloc `component` complet (widgets + behavior)
 			};
 
-			/// La correspondance « identifiant dans le composant » -> « identifiant
+			/// @brief La correspondance « identifiant dans le composant » -> « identifiant
 			/// dans le document développé ». Elle sert deux fois : pour renommer les
 			/// blocs, et pour réécrire les références des `behavior`.
 			struct NkGCRename {
-					NkVector<NkString> before;
-					NkVector<NkString> after;
+					NkVector<NkString> before; ///< Noms d'origine.
+					NkVector<NkString> after; ///< Noms de remplacement, au même indice.
 
+					/// @brief Ajoute un couple de renommage.
+					/// @param a Le nom d'origine.
+					/// @param b Le nom de remplacement.
 					void Add(const NkString &a, const NkString &b) {
 						before.PushBack(a);
 						after.PushBack(b);
 					}
 			};
 
-			/// Renomme récursivement les identifiants d'un sous-arbre et note
+			/// @brief Renomme récursivement les identifiants d'un sous-arbre et note
 			/// chaque renommage. La racine a déjà reçu son identifiant : on ne
 			/// descend que dans ses enfants.
+			/// @param node Noeud traité.
+			/// @param prefix Préfixe ajouté aux identifiants.
+			/// @param ren Table des renommages.
 			inline void NkGCPrefixIds(NkArchiveNode &node, const NkString &prefix, NkGCRename &ren) noexcept {
 				if (!node.IsObject() || !node.object)
 					return;
@@ -183,11 +201,13 @@ namespace nkentseu {
 				}
 			}
 
-			/// Remplace, dans une tranche de source, chaque `avant.` par `apres.`.
-			/// ⚠️ ON N'AGIT QUE SUR `identifiant.` — jamais sur un identifiant nu.
+			/// @brief Remplace, dans une tranche de source, chaque `avant.` par `apres.`.
+			/// ⚠️ ON N'AGIT QUE SUR `identifiant.` : jamais sur un identifiant nu.
 			///    Une référence de `behavior` s'écrit `case.checked` : c'est le
 			///    point qui la distingue d'un mot quelconque. Sans cette condition,
 			///    un composant dont un enfant s'appelle `if` réécrirait le mot-clé.
+			/// @param text Texte réécrit sur place.
+			/// @param ren Table des renommages.
 			inline uint32 NkGCRewriteReferences(NkString &text, const NkGCRename &ren) noexcept {
 				uint32 done = 0;
 				for (uint32 k = 0; k < (uint32)ren.before.Size(); ++k) {
@@ -230,7 +250,9 @@ namespace nkentseu {
 				return done;
 			}
 
-			/// Applique la réécriture à toutes les tranches brutes d'un bloc.
+			/// @brief Applique la réécriture à toutes les tranches brutes d'un bloc.
+			/// @param block Le bloc.
+			/// @param ren Table des renommages.
 			inline uint32 NkGCRewriteBody(NkArchive &block, const NkGCRename &ren) noexcept {
 				uint32 done = 0;
 				NkArchiveNode *body = NkGCBodyMut(block);
@@ -254,10 +276,12 @@ namespace nkentseu {
 				return done;
 			}
 
-			/// Copie les attributs SCALAIRES de `source` sur `cible`, la source
+			/// @brief Copie les attributs SCALAIRES de `source` sur `cible`, la source
 			/// l'emportant. Les blocs (dont `appearance`) ne sont pas fusionnés :
 			/// l'instance qui veut un autre design le dit avec son propre
 			/// `appearance`, qui s'ajoute au corps.
+			/// @param target Bloc surchargé.
+			/// @param source Bloc qui apporte les valeurs.
 			inline uint32 NkGCOverride(NkArchive &target, const NkArchive &source) noexcept {
 				uint32 done = 0;
 				const NkVector<NkArchiveEntry> &ents = source.Entries();
@@ -297,11 +321,11 @@ namespace nkentseu {
 		//  LES PATRONS QUI SURVIVENT AU DÉVELOPPEMENT (2026-09-28)
 		// =====================================================================
 		//  Rodolf, 28/09 : « faire un composant qui serait appelé et rempli en
-		//  C++ — notre nkgui doit le permettre ».
+		//  C++ : notre nkgui doit le permettre ».
 		//
 		//  🔴 ET LE FAIT QUI BLOQUAIT SE MESURE : `NkGuiExpandComponents`
 		//     RETIRE les définitions du document développé, et sa propre note le
-		//     revendique — « un `widgets` de définition n'est pas une vue, c'est
+		//     revendique : « un `widgets` de définition n'est pas une vue, c'est
 		//     un patron ». Elle a raison pour le MONTAGE : sans ce retrait, le
 		//     monteur compterait des widgets qui ne sont affichés nulle part.
 		//     Mais, à l'exécution, il ne restait alors plus rien à répéter.
@@ -310,7 +334,7 @@ namespace nkentseu {
 		//  perdues. Le document développé, lui, ne change pas d'un octet.
 		//
 		//  ⚠️ CE N'EST PAS UNE LISTE DE NOMS, C'EST LE CORPS. Garder les noms
-		//     seuls aurait donné un catalogue qu'on ne peut pas instancier —
+		//     seuls aurait donné un catalogue qu'on ne peut pas instancier
 		//     le genre de demi-mesure qui ne se découvre qu'à l'usage.
 		/**
 		 * @struct NkGuiTemplates
@@ -318,7 +342,7 @@ namespace nkentseu {
 		 * complets.
 		 */
 		struct NkGuiTemplates {
-				NkVector<NkString> names;
+				NkVector<NkString> names; ///< Noms des gabarits connus.
 				NkVector<NkArchive> body; ///< le bloc `component` complet
 
 				/**
@@ -333,7 +357,7 @@ namespace nkentseu {
 				/**
 				 * @fn Find
 				 * @brief Le corps d'un patron, ou `nullptr`. C'est le SEUL endroit où un
-				 * nom de patron se résout — même règle que `Find` pour les icônes.
+				 * nom de patron se résout : même règle que `Find` pour les icônes.
 				 * @param name Le nom du patron ; nul ou vide : nul.
 				 * @return Le bloc `component` du patron, possédé par le catalogue, ou nul s'il est inconnu.
 				 */

@@ -35,6 +35,7 @@ namespace nkentseu {
 	 *        NK_INVALID_CALLBACK_HANDLE (0) quand rien n'a été inscrit.
 	 */
 	using NkSwapchainCallbackHandle = uint32;
+	/// @brief Poignée de rappel qui ne désigne rien.
 	static constexpr NkSwapchainCallbackHandle NK_INVALID_CALLBACK_HANDLE = 0;
 	/**
 	 * @typedef NkSwapchainCleanFn
@@ -59,6 +60,7 @@ namespace nkentseu {
 	 */
 	class NkIGraphicsContext {
 		public:
+			/// @brief Détruit l'objet et libère ses ressources.
 			virtual ~NkIGraphicsContext() = default;
 
 			// Cycle de vie

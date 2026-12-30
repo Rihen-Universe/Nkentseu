@@ -46,22 +46,22 @@ namespace nkentseu {
 		/// Les facteurs/couleurs suivent la spec glTF 2.0 (lineaire, sauf
 		/// baseColor qui est sRGB cote texture).
 		struct NkGLTFMaterial {
-				NkVec4f baseColorFactor = {1.f, 1.f, 1.f, 1.f};
-				float32 metallicFactor = 1.f;
-				float32 roughnessFactor = 1.f;
-				NkVec3f emissiveFactor = {0.f, 0.f, 0.f};
+				NkVec4f baseColorFactor = {1.f, 1.f, 1.f, 1.f}; ///< Couleur de base.
+				float32 metallicFactor = 1.f; ///< Métallicité.
+				float32 roughnessFactor = 1.f; ///< Rugosité.
+				NkVec3f emissiveFactor = {0.f, 0.f, 0.f}; ///< Couleur émise.
 				float32 emissiveStrength = 1.f;	 ///< KHR_materials_emissive_strength
 				float32 normalScale = 1.f;		 ///< normalTexture.scale
 				float32 occlusionStrength = 1.f; ///< occlusionTexture.strength
-				float32 alphaCutoff = 0.5f;
+				float32 alphaCutoff = 0.5f; ///< Seuil de découpe par alpha.
 				int32 alphaMode = 0; ///< 0=OPAQUE 1=MASK 2=BLEND
-				bool doubleSided = false;
+				bool doubleSided = false; ///< Vrai pour afficher les deux faces.
 				int32 baseColorImage = -1;		   ///< index dans images[]
 				int32 metallicRoughnessImage = -1; ///< glTF : G=rough, B=metal (ORM-like)
-				int32 normalImage = -1;
-				int32 emissiveImage = -1;
+				int32 normalImage = -1; ///< Image des normales, -1 sans image.
+				int32 emissiveImage = -1; ///< Image d'émission, -1 sans image.
 				int32 occlusionImage = -1; ///< R = AO
-				NkString name;
+				NkString name; ///< Nom du matériau.
 		};
 
 		// ── Image decodee referencee par les materiaux glTF ──────────────────
@@ -78,7 +78,7 @@ namespace nkentseu {
 				NkImage decoded;			///< pixels CPU (RGBA recommande via desiredChannels=4)
 				NkString uri;				///< pour diagnostic (vide si embarque)
 				NkVector<uint8> encodedPng; ///< octets PNG d'origine (embarque seulement), sinon vide
-				bool valid = false;
+				bool valid = false; ///< Vrai si l'image a été décodée.
 		};
 
 		// Resultat CPU d'un chargement glTF : geometrie prete a passer a
@@ -89,17 +89,19 @@ namespace nkentseu {
 		/// @brief Echantillonneur d'un canal : keyframes (input=temps) -> valeurs
 		/// (output : VEC3 translation/scale, VEC4 quaternion rotation).
 		enum class NkGLTFPath : uint8 {
-			NK_GLTFPath_Translation,
-			NK_GLTFPath_Rotation,
-			NK_GLTFPath_Scale,
-			NK_GLTFPath_Weights
+			NK_GLTFPath_Translation, ///< Courbe de translation.
+			NK_GLTFPath_Rotation, ///< Courbe de rotation.
+			NK_GLTFPath_Scale, ///< Courbe d'échelle.
+			NK_GLTFPath_Weights ///< Courbe des poids des formes clés.
 		};
+		/// @brief Façon d'interpoler entre deux clés.
 		enum class NkGLTFInterp : uint8 { NK_GLTFInterp_Linear, NK_GLTFInterp_Step, NK_GLTFInterp_Cubicspline };
 
+		/// @brief Une courbe d'animation d'un nœud.
 		struct NkGLTFAnimChannel {
 				int32 node = -1; ///< node cible
-				NkGLTFPath path = NkGLTFPath::NK_GLTFPath_Translation;
-				NkGLTFInterp interp = NkGLTFInterp::NK_GLTFInterp_Linear;
+				NkGLTFPath path = NkGLTFPath::NK_GLTFPath_Translation; ///< Propriété animée.
+				NkGLTFInterp interp = NkGLTFInterp::NK_GLTFInterp_Linear; ///< Interpolation.
 				NkVector<float32> times;  ///< input (n keyframes)
 				NkVector<NkVec4f> values; ///< output (n) : .xyz (T/S) ou .xyzw (quat)
 				/// @brief WEIGHTS (morph targets) : poids PLATS, n keyframes × nbTargets
@@ -115,10 +117,11 @@ namespace nkentseu {
 				NkVector<float32> weightIn, weightOut;	   ///< WEIGHTS en CUBICSPLINE (n cles x nbTargets)
 		};
 
+		/// @brief Une animation.
 		struct NkGLTFAnimation {
-				NkString name;
-				float32 duration = 0.f;
-				NkVector<NkGLTFAnimChannel> channels;
+				NkString name; ///< Nom.
+				float32 duration = 0.f; ///< Durée, en secondes.
+				NkVector<NkGLTFAnimChannel> channels; ///< Les courbes.
 		};
 
 		/// @brief Transform local d'un node (TRS) + hierarchie. Sert a evaluer la pose
@@ -190,35 +193,36 @@ namespace nkentseu {
 				/// de Rodolf, elle lui est posee. Tant qu'elle n'est pas prise, la limite
 				/// ci-dessus est ce qu'il faut savoir.
 				NkString name;
-				NkVec3f translation = {0, 0, 0};
+				NkVec3f translation = {0, 0, 0}; ///< Translation locale.
 				NkVec4f rotation = {0, 0, 0, 1}; ///< quaternion (x,y,z,w)
-				NkVec3f scale = {1, 1, 1};
-				bool hasMatrix = false;
-				NkMat4f matrix = NkMat4f::Identity();
+				NkVec3f scale = {1, 1, 1}; ///< Échelle locale.
+				bool hasMatrix = false; ///< Vrai si le nœud donne une matrice.
+				NkMat4f matrix = NkMat4f::Identity(); ///< La matrice locale.
 				int32 mesh = -1; ///< index dans meshes[] (-1 = aucun)
-				NkVector<int32> children;
+				NkVector<int32> children; ///< Les enfants.
 				/// @brief (08/12/2026, K4) L'OS DE TORSION (extras.twistSource, extras.twistFraction du
 				/// noeud, ecrits par NkWriteGLB) : vide et 0 si le fichier n'en porte pas. Hors du chemin de rendu.
 				NkString twistSource;
-				float32 twistFraction = 0.f;
+				float32 twistFraction = 0.f; ///< Part de la torsion reportée sur le nœud.
 				/// @brief (08/12/2026) L'OS D'AIDE (extras.swingSource, extras.swingFraction du noeud, ecrits
 				/// par NkWriteGLB seulement si la source n'est pas vide) : vide et 0 sinon. Hors du chemin de rendu.
 				NkString swingSource;
-				float32 swingFraction = 0.f;
+				float32 swingFraction = 0.f; ///< Part du basculement reportée sur le nœud.
 		};
 
+		/// @brief Le maillage et la scène lus d'un fichier glTF.
 		struct NkGLTFMeshData {
-				NkVector<NkVertex3D> vertices;
-				NkVector<uint32> indices;
+				NkVector<NkVertex3D> vertices; ///< Les sommets.
+				NkVector<uint32> indices; ///< Les indices.
 				NkVector<NkSubMesh> subMeshes;		///< un par primitive
 				NkVector<int32> subMeshMaterial;	///< index materiau glTF par submesh (-1 = aucun)
 				NkVector<NkGLTFMaterial> materials; ///< section glTF materials[]
 				NkVector<NkGLTFImage> images;		///< images decodees (CPU)
 				NkAABB bounds;						///< englobant global
-				NkString debugName;
+				NkString debugName; ///< Nom pour la mise au point.
 
 				// ── Skinning (rempli si JOINTS_0/WEIGHTS_0 + skins[] presents) ────
-				bool isSkinned = false;
+				bool isSkinned = false; ///< Vrai si le maillage est lié à un squelette.
 				NkVector<NkVertexSkinned> skinnedVertices; ///< parallele a `vertices`
 				NkVector<int32> skinJoints;				   ///< skins[0].joints[] = node indices
 				NkVector<NkMat4f> inverseBind;			   ///< inverseBindMatrices[] (par joint)
@@ -229,7 +233,7 @@ namespace nkentseu {
 				/// les 4 premieres pour le GPU, comme avant. Le poids brut k (0 a 3) du fichier vaut donc
 				/// boneWeight[k] * (1 - somme des 4 poids d'ici).
 				NkVector<float32> extraJoints;
-				NkVector<float32> extraWeights;
+				NkVector<float32> extraWeights; ///< Poids des os au-delà des quatre premiers.
 
 				// ── Morph targets (rempli si primitives[].targets presents) ──────
 				/// @brief Deltas PAR VERTEX GLOBAL (paralleles a `vertices`, memes offsets
@@ -240,8 +244,8 @@ namespace nkentseu {
 						NkVector<NkVec3f> dNormal; ///< delta NORMAL (taille = vertices, zeros si absent)
 				};
 
-				bool hasMorphs = false;
-				NkVector<NkGLTFMorphTarget> morphTargets;
+				bool hasMorphs = false; ///< Vrai si le maillage porte des formes clés.
+				NkVector<NkGLTFMorphTarget> morphTargets; ///< Les formes clés.
 				NkVector<float32> morphDefaultWeights; ///< mesh.weights (0 si absent)
 				/// @brief (2026-10-02, rig 3D) Les NOMS des cibles : mesh.extras.targetNames, la
 				/// convention de Blender et des exporteurs courants. VIDE si le fichier
@@ -264,8 +268,8 @@ namespace nkentseu {
 				/// : les racines de la scene, dans l'ordre du fichier. VIDES chez un lecteur qui ne les remplit pas :
 				/// l'import de NKCraft garde alors son chemin a plat (NkImportCreate).
 				NkVector<int32> subMeshNode;
-				NkVector<uint8> subMeshBaked;
-				NkVector<int32> sceneRoots;
+				NkVector<uint8> subMeshBaked; ///< Vrai pour chaque sous-maillage dont la pose a été cuite.
+				NkVector<int32> sceneRoots; ///< Les nœuds racines de la scène.
 				/// @brief (etape 2) `subMeshSkinned`, parallele a `subMeshes` : 1 si la tranche est REELLEMENT skinnee
 				///        (ses
 				/// sommets suivent des os) -- distinct de « non cuite » : un objet statique d'un fichier a peau n'est
@@ -279,12 +283,17 @@ namespace nkentseu {
 
 				/// @brief Copie desactivee (NkImage non copiable) : passe par reference.
 				NkGLTFMeshData() = default;
+				/// @brief Pas de copie.
 				NkGLTFMeshData(const NkGLTFMeshData &) = delete;
+				/// @brief Pas d'affectation par copie.
 				NkGLTFMeshData &operator=(const NkGLTFMeshData &) = delete;
 				/// @brief (05/10) Deplacable : la scene de NkAnimaEditor echange ses personnages.
 				NkGLTFMeshData(NkGLTFMeshData &&) = default;
+				/// @brief Affectation par déplacement.
 				NkGLTFMeshData &operator=(NkGLTFMeshData &&) = default;
 
+				/// @brief Dit si le chargement a donné un maillage.
+				/// @return Vrai si oui.
 				bool IsValid() const {
 					return !vertices.Empty();
 				}
@@ -317,6 +326,12 @@ namespace nkentseu {
 		// WEIGHTS : sort morphDefaultWeights (ou des zeros). LINEAR/STEP ;
 		// CUBICSPLINE traite comme LINEAR (valeur centrale). Retourne false si
 		// data sans morph targets.
+		/// @brief Évalue les poids des formes clés d'une animation.
+		/// @param data Le modèle.
+		/// @param animIdx Rang de l'animation.
+		/// @param t Instant, en secondes.
+		/// @param outWeights Reçoit les poids.
+		/// @return Faux si l'animation ne porte pas de poids.
 		bool EvaluateGLTFMorphWeights(const NkGLTFMeshData &data, int32 animIdx, float32 t,
 									  NkVector<float32> &outWeights);
 

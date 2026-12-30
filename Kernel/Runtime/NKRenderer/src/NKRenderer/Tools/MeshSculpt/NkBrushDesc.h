@@ -100,11 +100,11 @@ namespace nkentseu {
 		 */
 		enum class NkSculptFalloffKind : uint8 {
 			NK_SculptFalloffKind_Smooth = 0, ///< smoothstep, module par `durete`.
-			NK_SculptFalloffKind_Linear = 1,
+			NK_SculptFalloffKind_Linear = 1, ///< Décroissance linéaire.
 			NK_SculptFalloffKind_Constant = 2, ///< Plein jusqu'au bord (tampon dur).
-			NK_SculptFalloffKind_Sharp = 3,
+			NK_SculptFalloffKind_Sharp = 3, ///< Décroissance resserrée.
 			NK_SculptFalloffKind_Sphere = 4, ///< Profil hemispherique.
-			NK_SculptFalloffKind_Count
+			NK_SculptFalloffKind_Count ///< Nombre de lois, pas une loi.
 		};
 
 		// ─────────────────────────────────────────────────────────────────────
@@ -129,9 +129,9 @@ namespace nkentseu {
 		 *        allocation, que le registre possède.
 		 */
 		struct NkBrushDesc {
-				static constexpr uint32 kNameCap = 48;
-				static constexpr uint32 kLabelCap = 64;
-				static constexpr uint32 kIconCap = 32;
+				static constexpr uint32 kNameCap = 48; ///< Taille du nom.
+				static constexpr uint32 kLabelCap = 64; ///< Taille du libellé.
+				static constexpr uint32 kIconCap = 32; ///< Taille du nom de l'icône.
 
 				/// @brief IDENTITE STABLE, jamais traduite, jamais affichee. C'est par ce
 				/// nom qu'une donnee, un raccourci ou un fichier de projet designe
@@ -140,9 +140,10 @@ namespace nkentseu {
 				char name[kNameCap] = {};
 				/// @brief CE QUE L'UTILISATEUR LIT. Traduisible sans rien casser.
 				char label[kLabelCap] = {};
-				char icon[kIconCap] = {};
+				char icon[kIconCap] = {}; ///< Nom de l'icône.
 
-				NkSculptOp op = NkSculptOp::NK_SculptOp_Normal;
+				NkSculptOp op = NkSculptOp::NK_SculptOp_Normal; ///< Effet de la brosse.
+				/// @brief Loi de décroissance.
 				NkSculptFalloffKind falloff = NkSculptFalloffKind::NK_SculptFalloffKind_Smooth;
 
 				float32 radius = 0.25f;	 ///< Rayon en UNITES MONDE (pas en pixels).
@@ -159,7 +160,7 @@ namespace nkentseu {
 				/// plage utile -- les coder en dur forcerait toutes les brosses a
 				/// partager les reglages de la premiere ecrite.
 				float32 radiusMin = 0.001f, radiusMax = 10.f;
-				float32 strengthMin = 0.f, strengthMax = 1.f;
+				float32 strengthMin = 0.f, strengthMax = 1.f; ///< Bornes de l'intensité.
 
 				bool valid = false; ///< false tant qu'un parseur ne l'a pas remplie.
 		};
@@ -177,14 +178,14 @@ namespace nkentseu {
 		 * @brief Le résultat de la lecture d'un descripteur : accepté, ou le motif nommé du refus.
 		 */
 		enum class NkBrushParse : uint8 {
-			NK_BrushParse_OK = 0,
+			NK_BrushParse_OK = 0, ///< Lecture réussie.
 			NK_BrushParse_Err_Magic,	  ///< Premiere ligne utile != « nkbrush <version> ».
 			NK_BrushParse_Err_Version,	  ///< Version du format inconnue.
 			NK_BrushParse_Err_No_Name,	  ///< Pas de `nom` : la brosse n'a pas d'identite.
 			NK_BrushParse_Err_Unknown_Op, ///< `operation` nomme une primitive qui n'existe pas.
-			NK_BrushParse_Err_Unknown_Falloff,
+			NK_BrushParse_Err_Unknown_Falloff, ///< La loi de décroissance est inconnue.
 			NK_BrushParse_Err_Bad_Number, ///< Un champ numerique est illisible.
-			NK_BrushParse_Err_Out_Of_Range
+			NK_BrushParse_Err_Out_Of_Range ///< Une valeur est hors limites.
 		};
 
 		// Rend le motif, et ecrit dans `errBuf` la ligne fautive quand il y en a

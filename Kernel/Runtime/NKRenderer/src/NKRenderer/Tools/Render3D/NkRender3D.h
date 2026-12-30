@@ -51,14 +51,29 @@ namespace nkentseu {
 				   api == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_DX12;
 		}
 
+		/// @brief Le moteur de rendu 3D : il reçoit la scène, trie les tracés et enregistre les passes.
 		class NkRender3D {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkRender3D() = default;
+				/// @brief Libère le moteur.
 				~NkRender3D();
 
+				/// @brief Initialise le moteur 3D.
+				/// @param device Périphérique.
+				/// @param mesh Système de maillages.
+				/// @param mat Système de matériaux.
+				/// @param graph Graphe de rendu.
+				/// @param shadow Ombres.
+				/// @param env Système d'environnement.
+				/// @param shaderLib Bibliothèque de shaders.
+				/// @param resources Ressources communes.
+				/// @param framesInFlight Nombre d'images en vol.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *device, NkMeshSystem *mesh, NkMaterialSystem *mat, NkRenderGraph *graph,
 						  NkVirtualShadowMaps *shadow, NkEnvironmentSystem *env, NkShaderLibrary *shaderLib,
 						  NkResources *resources, uint32 framesInFlight = 1);
+				/// @brief Détruit les ressources du moteur.
 				void Shutdown();
 
 				/// @brief Notification de redimensionnement (propage par NkRendererImpl).
@@ -76,7 +91,11 @@ namespace nkentseu {
 				/// BeginScene ne le fait PAS : sinon une 2e passe (ex: passe miroir) reset
 				/// l'index et la 1ere passe relit des UBOs ecrases au moment du Execute().
 				void ResetFrame();
+				/// @brief Ouvre la scène d'une image.
+				/// @param ctx Caméra, lampes et réglages de la scène.
 				void BeginScene(const NkSceneContext &ctx);
+				/// @brief Enregistre les passes des tracés soumis.
+				/// @param cmd Liste de commandes.
 				void Flush(NkICommandBuffer *cmd);
 
 				// ── DEFERRED v1 (cf. NkRendererImpl, branche cfg.deferred) ──────
@@ -112,6 +131,8 @@ namespace nkentseu {
 					mOverlayAfterPost = on;
 				}
 
+				/// @brief Dit si les surimpressions se dessinent après les post-traitements.
+				/// @return Vrai si oui.
 				bool IsOverlayAfterPost() const {
 					return mOverlayAfterPost;
 				}
@@ -183,6 +204,9 @@ namespace nkentseu {
 					return mSsrBindingsCreated;
 				}
 
+				/// @brief Dessine la géométrie nécessaire aux reflets en espace écran.
+				/// @param cmd Liste de commandes.
+				/// @param rp Passe de rendu.
 				void FlushSsrGeo(NkICommandBuffer *cmd, NkRenderPassHandle rp);
 
 				/// @brief Emet les overlays 3D. A appeler UNIQUEMENT depuis la passe dediee.
@@ -266,14 +290,20 @@ namespace nkentseu {
 
 				// (12/11/2026) LE MSAA : les echantillons de la passe Geometry (le graphe le dit a sa construction) ;
 				// 1 : rien ne change.
+				/// @brief Fixe le nombre d'échantillons de la passe de géométrie.
+				/// @param n Nombre.
 				void SetSceneSamples(uint32 n) {
 					mSceneSamples = n < 1 ? 1u : n;
 				}
 
+				/// @brief Le nombre d'échantillons de la passe de géométrie.
+				/// @return Le nombre.
 				uint32 SceneSamples() const {
 					return mSceneSamples;
 				}
 
+				/// @brief Dit si les sondes sont actives.
+				/// @return Vrai si oui.
 				bool ActiveProbes() const {
 					return mActiveProbes;
 				}
@@ -287,6 +317,7 @@ namespace nkentseu {
 				void SetSsr(const NkTextureHandle targets[4], const NkMat4f &prevViewProj, const NkVec4f &params,
 							const NkVec4f &params2);
 
+				/// @brief Coupe les reflets en espace écran.
 				void SsrCut() {
 					mSsrActive = false;
 				}
@@ -372,10 +403,10 @@ namespace nkentseu {
 				/// AVANT le cull). Instancie : cull par batch au Flush (la passe
 				/// shadow itere mInstanced complet ; la passe miroir ne cull pas).
 				struct NkCullStats {
-						uint32 opaqueSubmitted = 0;
-						uint32 opaqueCulled = 0;
-						uint32 instancedBatches = 0;
-						uint32 instancedCulled = 0;
+						uint32 opaqueSubmitted = 0; ///< Objets opaques soumis.
+						uint32 opaqueCulled = 0; ///< Objets opaques écartés hors champ.
+						uint32 instancedBatches = 0; ///< Lots d'objets répétés.
+						uint32 instancedCulled = 0; ///< Lots écartés hors champ.
 						/// @brief SOUMISSIONS DONT L'ETENDUE N'A PAS ETE RENSEIGNEE.
 						/// `NkAABB` naît INVERSEE (min=+1e30, max=-1e30) et `Submit`
 						/// cull dessus : un appelant qui oublie `dc.aabb` voit donc
@@ -393,6 +424,8 @@ namespace nkentseu {
 					return b.min.x > b.max.x || b.min.y > b.max.y || b.min.z > b.max.z;
 				}
 
+				/// @brief Les compteurs d'élimination de la dernière image.
+				/// @return Les compteurs.
 				const NkCullStats &GetCullStats() const noexcept {
 					return mCullStats;
 				}
@@ -414,6 +447,8 @@ namespace nkentseu {
 					mTAAJitter = e;
 				}
 
+				/// @brief Dit si la gigue de l'anticrénelage temporel est active.
+				/// @return Vrai si oui.
 				bool IsTAAJitterEnabled() const noexcept {
 					return mTAAJitter;
 				}
@@ -427,6 +462,8 @@ namespace nkentseu {
 					mTAAJitterIdx = idx;
 				}
 
+				/// @brief La phase courante de la gigue.
+				/// @return La phase.
 				uint32 GetTAAJitterIndex() const noexcept {
 					return mTAAJitterIdx;
 				}
@@ -461,6 +498,8 @@ namespace nkentseu {
 					return mRenderProj;
 				}
 
+				/// @brief L'inverse de la matrice vue-projection employée au rendu.
+				/// @return La matrice.
 				const NkMat4f &GetRenderInvViewProj() const noexcept {
 					return mRenderInvViewProj;
 				}
@@ -491,6 +530,8 @@ namespace nkentseu {
 					mSsrPrevViewProj = mSsrPrevViewProj * t;
 				}
 
+				/// @brief La même inverse sans la gigue.
+				/// @return La matrice.
 				const NkMat4f &GetRenderInvViewProjNoJitter() const noexcept {
 					return mRenderInvViewProjNoJitter;
 				}
@@ -500,21 +541,40 @@ namespace nkentseu {
 					return mFrameSlot;
 				}
 
+				/// @brief Le nombre d'images en vol.
+				/// @return Le nombre.
 				uint32 GetFramesInFlight() const noexcept {
 					return mFramesInFlight;
 				}
 
 				// ── Submit ───────────────────────────────────────────────────────────
+				/// @brief Soumet un tracé.
+				/// @param dc Le tracé.
 				void Submit(const NkDrawCall3D &dc);
+				/// @brief Soumet plusieurs tracés.
+				/// @param dcs Les tracés.
+				/// @param count Leur nombre.
 				void SubmitMany(const NkDrawCall3D *dcs, uint32 count);
+				/// @brief Soumet un tracé répété.
+				/// @param dc Le tracé.
 				void SubmitInstanced(const NkDrawCallInstanced &dc);
+				/// @brief Soumet un tracé déformé par des os.
+				/// @param dc Le tracé.
 				void SubmitSkinned(const NkDrawCallSkinned &dc);
+				/// @brief Soumet un tracé déformé avec une teinte imposée.
+				/// @param dc Le tracé.
+				/// @param tint Teinte.
+				/// @param alpha Opacité.
 				void SubmitSkinnedTinted(const NkDrawCallSkinned &dc, NkVec3f tint, float32 alpha = 1.f);
 
+				/// @brief Active ou coupe l'affichage en fil de fer.
+				/// @param e Vrai pour l'activer.
 				void SetWireframe(bool e) {
 					mWireframe = e;
 				}
 
+				/// @brief Dit si le fil de fer est actif.
+				/// @return Vrai s'il l'est.
 				bool IsWireframe() const {
 					return mWireframe;
 				}
@@ -533,6 +593,8 @@ namespace nkentseu {
 					mNgonWire = e;
 				}
 
+				/// @brief Dit si le fil de fer des polygones est actif.
+				/// @return Vrai s'il l'est.
 				bool IsNgonWireframe() const {
 					return mNgonWire;
 				}
@@ -542,6 +604,7 @@ namespace nkentseu {
 				/// @brief Mise a jour PARTIELLE d'une tranche (un objet qui a bouge) : aucune
 				/// reconstruction du reste du batch.
 				void UpdateNgonWireLines(const float *verts, uint32 firstVertex, uint32 vertexCount);
+				/// @brief Oublie le fil de fer des polygones.
 				void ClearNgonWire();
 
 				/// @brief Mode de shading (indépendant du wireframe) : 0=RENDERED (PBR éclairé),
@@ -551,6 +614,8 @@ namespace nkentseu {
 					mViewMode = m;
 				}
 
+				/// @brief Le mode d'affichage.
+				/// @return Le numéro du mode.
 				int32 ViewMode() const {
 					return mViewMode;
 				}
@@ -562,10 +627,14 @@ namespace nkentseu {
 				// affichable, et GenerateBall() la vignette pour un selecteur d'interface.
 				static const int32 kMatcapCount = 34; ///< 30 Blender + 4 historiques (fin d'atlas)
 
+				/// @brief Choisit la capture de matière.
+				/// @param id Son numéro.
 				void SetMatcap(int32 id) {
 					mMatcapId = ((id % kMatcapCount) + kMatcapCount) % kMatcapCount;
 				}
 
+				/// @brief La capture de matière choisie.
+				/// @return Son numéro.
 				int32 Matcap() const {
 					return mMatcapId;
 				}
@@ -588,6 +657,8 @@ namespace nkentseu {
 					mIBLColor = c;
 				}
 
+				/// @brief La couleur de l'éclairage ambiant.
+				/// @return La couleur.
 				NkVec3f GetIBLColor() const {
 					return mIBLColor;
 				}
@@ -608,6 +679,8 @@ namespace nkentseu {
 						mRebindGlobals();
 				}
 
+				/// @brief Dit si l'éclairage ambiant vient de l'environnement.
+				/// @return Vrai si oui.
 				bool GetIBLUseEnv() const {
 					return mIBLUseEnv;
 				}
@@ -619,6 +692,8 @@ namespace nkentseu {
 					mDrawSkybox = e;
 				}
 
+				/// @brief Dit si le ciel est affiché.
+				/// @return Vrai si oui.
 				bool IsSkyboxEnabled() const {
 					return mDrawSkybox;
 				}
@@ -638,6 +713,8 @@ namespace nkentseu {
 					mSkyIntensity = s;
 				}
 
+				/// @brief L'intensité du ciel.
+				/// @return L'intensité.
 				float32 GetSkyIntensity() const {
 					return mSkyIntensity;
 				}
@@ -658,6 +735,8 @@ namespace nkentseu {
 					mSkyParams = p;
 				}
 
+				/// @brief Les paramètres du ciel.
+				/// @return Les paramètres.
 				const NkSkyParams &GetSkyParams() const {
 					return mSkyParams;
 				}
@@ -673,6 +752,8 @@ namespace nkentseu {
 					mSkyFromCubemap = on;
 				}
 
+				/// @brief Dit si le ciel vient d'une carte cubique.
+				/// @return Vrai si oui.
 				bool IsSkyFromCubemap() const {
 					return mSkyFromCubemap;
 				}
@@ -685,18 +766,26 @@ namespace nkentseu {
 					mDrawGrid = e;
 				}
 
+				/// @brief Dit si la grille infinie est affichée.
+				/// @return Vrai si oui.
 				bool IsInfiniteGridEnabled() const {
 					return mDrawGrid;
 				}
 
+				/// @brief Change les paramètres de la grille infinie.
+				/// @param p Les paramètres.
 				void SetInfiniteGridParams(const NkInfiniteGridParams &p) {
 					mGridParams = p;
 				}
 
+				/// @brief Les paramètres de la grille infinie, modifiables.
+				/// @return Les paramètres.
 				NkInfiniteGridParams &GetInfiniteGridParams() {
 					return mGridParams;
 				}
 
+				/// @brief La force de l'éclairage par image.
+				/// @return La force.
 				float32 GetIBLStrength() const {
 					return mIBLStrength;
 				}
@@ -735,14 +824,16 @@ namespace nkentseu {
 				// wetParams), et le bloc du nuanceur Skin en fait 304 (couches de la
 				// peau, zones de l'atlas). Les DEUX allocations du pool la prennent ;
 				// des static_assert dans NkRender3D.cpp verifient que chaque bloc y tient.
-				static constexpr uint32 kObjectUBOBytes = 304;
+				static constexpr uint32 kObjectUBOBytes = 304; ///< Taille du bloc de paramètres d'un objet, en octets.
 				uint32 mObjectPoolCap = kObjectPoolInitial; ///< capacité courante (dynamique)
-				bool mObjectPoolBloque =
+				bool mObjectPoolBloque = ///< Vrai quand le pool des blocs d'objet ne peut plus grandir.
 					false; // (20/11/2026) un refus d'allocation a plafonne le pool (GrowObjectPool)
 				// les blocs d'objet des projeteurs d'ombre, ecrits UNE fois par image et partages par les
 				// tuiles : le premier indice du pool, par passe (0 : RenderShadowPass, 1 : RenderShadowPassLinear) ;
 				// remis a kShadowNoSlots par ResetFrame
+				/// @brief Valeur d'une place d'ombre non encore réservée.
 				static constexpr uint32 kShadowNoSlots = 0xFFFFFFFFu;
+				/// @brief Premier rang des blocs des projeteurs d'ombre, par passe.
 				uint32 mShadowSlots[2] = {kShadowNoSlots, kShadowNoSlots};
 
 				/// @brief Nombre max de bones par skeleton (taille de l'UBO bones[N],
@@ -752,6 +843,9 @@ namespace nkentseu {
 				/// sous la limite UBO 16 Ko garantie partout (VK/GL/DX).
 				static constexpr uint32 kMaxBonesUBO = 64;
 				static constexpr uint32 kMaxInstancesUBO = 128; ///< instances/draw (cf instanced.nksl)
+				/// @brief Fixe le gobo d'une lampe.
+				/// @param slot Rang de la lampe.
+				/// @param tex Texture.
 				void SetLightCookie3D(uint32 slot, NkTextureHandle tex);
 
 				/// @brief E.6b : bind une cubemap comme cookie pour point lights
@@ -782,15 +876,48 @@ namespace nkentseu {
 				/// vertices sont { pos.x,pos.y,pos.z, r,g,b,a } (7 float, stride 28).
 				/// depthTest=false -> mode X-ray (dessiné au-dessus de tout).
 				void SetEditOverlayLines(const float *verts, uint32 vertexCount);
+				/// @brief Fixe les triangles de la surimpression d'édition.
+				/// @param verts Sommets.
+				/// @param vertexCount Nombre de sommets.
 				void SetEditOverlayTris(const float *verts, uint32 vertexCount);
+				/// @brief Fixe les points de la surimpression d'édition.
+				/// @param verts Sommets.
+				/// @param vertexCount Nombre de sommets.
 				void SetEditOverlayPoints(const float *verts, uint32 vertexCount);
+				/// @brief Choisit si la surimpression d'édition se voit à travers les surfaces.
+				/// @param xray Vrai pour la voir.
 				void SetEditOverlayXray(bool xray);
+				/// @brief Efface la surimpression d'édition.
 				void ClearEditOverlay();
+				/// @brief Trace une sphère de mise au point.
+				/// @param c Centre.
+				/// @param r Rayon.
+				/// @param color Couleur.
 				void DrawDebugSphere(NkVec3f c, float32 r, NkVec4f color);
+				/// @brief Trace un cercle de mise au point.
+				/// @param c Centre.
+				/// @param r Rayon.
+				/// @param normal Normale du cercle.
+				/// @param color Couleur.
 				void DrawDebugCircle(NkVec3f c, float32 r, NkVec3f normal, NkVec4f color);
+				/// @brief Trace une boîte de mise au point.
+				/// @param box La boîte.
+				/// @param color Couleur.
 				void DrawDebugAABB(const NkAABB &box, NkVec4f color);
+				/// @brief Trace les axes d'un repère.
+				/// @param t Matrice du repère.
+				/// @param size Longueur des axes.
 				void DrawDebugAxes(const NkMat4f &t, float32 size = 1.f);
+				/// @brief Trace une grille.
+				/// @param origin Origine.
+				/// @param spacing Pas.
+				/// @param lines Nombre de lignes.
+				/// @param color Couleur.
 				void DrawDebugGrid(NkVec3f origin, float32 spacing, int32 lines, NkVec4f color);
+				/// @brief Trace une flèche.
+				/// @param from Départ.
+				/// @param to Arrivée.
+				/// @param color Couleur.
 				void DrawDebugArrow(NkVec3f from, NkVec3f to, NkVec4f color);
 
 				// ── Sélection « outline silhouette » façon Blender ───────────────────
@@ -810,17 +937,27 @@ namespace nkentseu {
 				// sombres, comme dans Blender. La dérivation se fait côté shader et non
 				// par un second push-constant : au-delà de deux vec4, les push-constants
 				// ne sont pas livrés de façon fiable sur le chemin OpenGL.
+				/// @brief Active le contour de la sélection.
+				/// @param enabled Vrai pour l'afficher.
+				/// @param color Couleur.
+				/// @param thicknessPx Épaisseur en pixels.
 				void SetSelectionOutline(bool enabled, NkVec4f color = {1.f, 0.45f, 0.05f, 1.f},
 										 float32 thicknessPx = 2.5f);
 
+				/// @brief Dit si le contour de sélection est actif.
+				/// @return Vrai s'il l'est.
 				bool IsSelectionOutlineEnabled() const {
 					return mSelOutline;
 				}
 
+				/// @brief La couleur du contour.
+				/// @return La couleur.
 				NkVec4f SelectionOutlineColor() const {
 					return mSelOutlineColor;
 				}
 
+				/// @brief L'épaisseur du contour.
+				/// @return L'épaisseur en pixels.
 				float32 SelectionOutlineThickness() const {
 					return mSelOutlineThickness;
 				}
@@ -832,6 +969,8 @@ namespace nkentseu {
 				/// couleur distincte. Un seul actif à la fois, comme dans Blender.
 				void SubmitSelection(const NkDrawCall3D &dc, bool isActive = false);
 
+				/// @brief Dit si quelque chose est sélectionné.
+				/// @return Vrai si oui.
 				bool HasSelection() const {
 					return !mSelection.Empty();
 				}
@@ -848,6 +987,9 @@ namespace nkentseu {
 				///  - RenderSelectionMask : rend la file de sélection (blanc) dans la cible masque.
 				///  - CompositeSelectionOutline : liseré plein écran sur la cible finale (maskTex lu).
 				void RenderSelectionMask(NkICommandBuffer *cmd);
+				/// @brief Compose le contour de la sélection depuis son masque.
+				/// @param cmd Liste de commandes.
+				/// @param maskTex Masque.
 				void CompositeSelectionOutline(NkICommandBuffer *cmd, NkTextureHandle maskTex);
 
 				/// @brief ── RENDU DESSINE : l'ENCRE D'ECRAN (07/12/2026) ──
@@ -860,6 +1002,8 @@ namespace nkentseu {
 					return mDrawingActive;
 				}
 
+				/// @brief Lit et efface le drapeau qui demande de reconstruire le graphe.
+				/// @return Vrai si une reconstruction est demandée.
 				bool ConsumeDrawGraphDirty() {
 					bool d = mDrawGraphDirty;
 					mDrawGraphDirty = false;
@@ -1085,8 +1229,8 @@ namespace nkentseu {
 				uint32 mFrameSlot = 0;
 				uint32 mObjectDrawIdx = 0;
 
-				// Descriptor sets: set 0 = per-frame (camera+lights+shadow+env+shadowMap),
-				//                  set 1 = per-object (model+bones)
+				// Jeux de liaisons : set 0 = par image (caméra, lampes, ombres, environnement, carte d'ombre),
+				//                  set 1 = par objet (modèle et os)
 				NkDescSetHandle mGlobalLayout;
 				NkVector<NkDescSetHandle> mGlobalSetRing;
 				// Phase Planar Reflection fix : descriptor set mirror dedie,

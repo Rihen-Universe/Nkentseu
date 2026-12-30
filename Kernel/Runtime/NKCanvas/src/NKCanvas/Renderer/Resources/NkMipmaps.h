@@ -64,7 +64,7 @@ namespace nkentseu {
 				NkVector<uint8> pixels; ///< niveaux 1..n-1, RGBA8 jointifs, dans l'ordre
 				uint32 levels = 1;		///< niveau 0 compris
 				uint32 width = 0;		///< taille du niveau 0
-				uint32 height = 0;
+				uint32 height = 0; ///< Hauteur du niveau de base.
 
 				/**
 				 * @fn Level

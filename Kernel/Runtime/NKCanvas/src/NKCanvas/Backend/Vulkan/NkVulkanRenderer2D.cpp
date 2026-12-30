@@ -300,22 +300,22 @@ namespace nkentseu {
 
 		} // namespace
 
-		// ── Inline SPIR-V (minimal passthrough : replace with shaderc output) ────────
-		// These are placeholder word counts; real SPIR-V must be compiled from the
-		// GLSL above using glslangValidator -V or shaderc. At build time, add a
-		// CMake custom_command that runs glslangValidator and embeds the .spv into
-		// NkRenderer2DVkSpv.inl (similar to NkGraphicsDemosVkSpv.inl in the demo).
+		// ── SPIR-V intégré (passage minimal, à remplacer par la sortie de shaderc) ──
+		// Les nombres de mots ci-dessous sont des valeurs d'attente : le vrai SPIR-V doit être compilé
+		// depuis le GLSL ci-dessus avec glslangValidator -V ou shaderc. À la construction, ajouter
+		// une étape qui lance glslangValidator et range le .spv dans
+		// NkRenderer2DVkSpv.inl (comme NkGraphicsDemosVkSpv.inl dans la démo).
 		//
-		// For now we declare external arrays and include the generated header:
+		// Pour l'instant on déclare des tableaux externes et on inclut l'en-tête produit :
 		// #include "NkRenderer2DVkSpv.inl"
 		//
-		// To generate:
+		// Pour le produire :
 		//   glslangValidator -V nkrenderer2d.vert -o nkrenderer2d_vert.spv
 		//   glslangValidator -V nkrenderer2d.frag -o nkrenderer2d_frag.spv
 		//   xxd -i nkrenderer2d_vert.spv >> NkRenderer2DVkSpv.inl (adjust to uint32)
 		//
 		// Minimal valid SPIR-V (identity VS, constant PS) for a zero-footprint build:
-		// #include "NkRenderer2DVkSpv.inl"   // defines kVk2DVertSpv[], kVk2DFragSpv[]
+		// SPIR-V minimal valide (sommets à l'identité, fragments constants) pour construire sans surcoût :
 
 		// =============================================================================
 		// ── NkTextureBackend dispatch : implementations statiques ──────────────────
@@ -1031,7 +1031,7 @@ namespace nkentseu {
 			ivci.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
 			vkCreateImageView(mVkData->device, &ivci, nullptr, &mWhiteView);
 
-			// Descriptor set for white texture
+			// Ensemble de descripteurs de la texture blanche.
 			VkDescriptorSetAllocateInfo dsai{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO};
 			dsai.descriptorPool = mDescPool;
 			dsai.descriptorSetCount = 1;
@@ -1123,8 +1123,8 @@ namespace nkentseu {
 
 		// =============================================================================
 		void NkVulkanRenderer2D::Clear(const NkColor2D & /*col*/) {
-			// BeginFrame already sets the clear color in the render pass descriptor.
-			// Nothing extra needed here : the render pass load op handles it.
+			// BeginFrame pose déjà la couleur d'effacement dans la description de la passe de rendu.
+			// Rien de plus à faire ici : l'opération de chargement de la passe s'en charge.
 		}
 
 		// =============================================================================
@@ -1190,7 +1190,7 @@ namespace nkentseu {
 					return e.set;
 			}
 
-			// Allocate a new descriptor set for this texture
+			// Alloue un nouvel ensemble de descripteurs pour cette texture.
 			VkDescriptorSetAllocateInfo dsai{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO};
 			dsai.descriptorPool = mDescPool;
 			dsai.descriptorSetCount = 1;

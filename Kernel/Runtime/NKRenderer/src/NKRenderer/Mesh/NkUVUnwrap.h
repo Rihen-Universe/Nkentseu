@@ -94,7 +94,7 @@ namespace nkentseu {
 		/// homeomorphe a un DISQUE, donc sa caracteristique d'Euler V - E + F vaut
 		/// 1. Une sphere fermee donne 2, un tore 0, un anneau (deux bords) 0.
 		enum class NkUVRefusal : uint32 {
-			NK_UVRefusal_None = 0,
+			NK_UVRefusal_None = 0, ///< Aucun refus.
 			NK_UVRefusal_Empty_Mesh,		   ///< aucune face vivante
 			NK_UVRefusal_Island_Not_Disk,	   ///< Euler != 1 : voir `eulerRefusal` pour le chiffre trouve
 			NK_UVRefusal_Non_Manifold_Edge,	   ///< plus de deux faces sur une arete : « l'autre cote » n'existe pas
@@ -119,19 +119,23 @@ namespace nkentseu {
 			NK_UVRefusal_Welded_Corners,
 		};
 
+		/// @brief Le nom lisible d'un refus.
+		/// @param r Le refus.
+		/// @return Le nom, texte statique.
 		const char *NkUVRefusalName(NkUVRefusal r) noexcept;
 
+		/// @brief Les mesures d'un îlot d'UV.
 		struct NkUVIslandInfo {
 				uint32 firstFace = 0; ///< offset dans le tableau de faces rendu par NkUVUnwrap
-				uint32 faceCount = 0;
+				uint32 faceCount = 0; ///< Nombre de faces.
 				// Le compte qui decide du refus. Ils sont RAPPORTES meme quand l'ilot
 				// passe : un Euler juste par accident et un Euler juste par construction
 				// s'annoncent pareil si on ne publie que le verdict.
 				uint32 vertCount = 0; ///< sommets APRES decoupe (coins fusionnes par ilot)
-				uint32 edgeCount = 0;
+				uint32 edgeCount = 0; ///< Nombre d'arêtes.
 				int32 euler = 0; ///< vertCount - edgeCount + faceCount
-				NkVec2f uvMin = {0.f, 0.f};
-				NkVec2f uvMax = {0.f, 0.f};
+				NkVec2f uvMin = {0.f, 0.f}; ///< Coin minimal de l'îlot.
+				NkVec2f uvMax = {0.f, 0.f}; ///< Coin maximal de l'îlot.
 		};
 
 		// ── ⚠ UNE DE-SOUDURE SANS ECART EST TOPOLOGIQUEMENT INVISIBLE ──────────
@@ -158,6 +162,7 @@ namespace nkentseu {
 		//                TOPOLOGIE, et ca reste indispensable APRES la decoupe.
 		// Deplier apres une de-soudure sans repasser les coutures rend un ilot ferme, et
 		// le solveur le refuse a juste titre.
+		/// @brief Les paramètres du dépliage.
 		struct NkUVUnwrapParams {
 				/// @brief Aretes-coutures : indices dans `NkEditMesh::edges`. Les coutures sont
 				/// une ENTREE et non un champ de `Edge` : poser un `uint8 seam` dans une
@@ -165,15 +170,15 @@ namespace nkentseu {
 				/// reconstruire. Un appelant qui veut des coutures persistantes les garde
 				/// de son cote : c'est deja ce que fait la selection d'aretes.
 				const NkEmId *seams = nullptr;
-				uint32 seamCount = 0;
+				uint32 seamCount = 0; ///< Nombre de coutures fournies.
 
 				/// @brief 0 => automatique (4 fois le nombre d'inconnues, borne a 4096).
 				uint32 cgIterations = 0;
-				float32 cgTolerance = 1e-12f;
+				float32 cgTolerance = 1e-12f; ///< Tolérance du solveur.
 
 				/// @brief Rangement des ilots cote a cote. NON OPTIMAL : cf. l'en-tete.
 				bool packIslands = true;
-				float32 packMargin = 0.02f;
+				float32 packMargin = 0.02f; ///< Marge entre les îlots dans l'atlas.
 		};
 
 		// ── MESURE DE DISTORSION ────────────────────────────────────────────────
@@ -193,22 +198,25 @@ namespace nkentseu {
 		/// des 3 coins de chaque triangle. Aucune normalisation possible ni
 		/// souhaitable : un angle est deja invariant par similitude.
 		struct NkUVDistortion {
+				/// @brief Distorsion d'aire minimale, moyenne et maximale.
 				float32 areaMin = 0.f, areaMean = 0.f, areaMax = 0.f;
+				/// @brief Distorsion d'angle minimale, moyenne et maximale.
 				float32 angleMin = 0.f, angleMean = 0.f, angleMax = 0.f;
-				uint32 triCount = 0;
+				uint32 triCount = 0; ///< Nombre de triangles mesurés.
 		};
 
+		/// @brief Le compte rendu d'un dépliage.
 		struct NkUVResult {
-				NkUVRefusal refusal = NkUVRefusal::NK_UVRefusal_None;
+				NkUVRefusal refusal = NkUVRefusal::NK_UVRefusal_None; ///< Raison du refus, s'il y en a un.
 				uint32 islandRefusal = 0xFFFFFFFFu; ///< ilot fautif, si refus
 				int32 eulerRefusal = 0;				///< le chiffre trouve, pas seulement « != 1 »
-				uint32 islandCount = 0;
+				uint32 islandCount = 0; ///< Nombre d'îlots.
 				/// @brief Coins qu'une couture separait mais que le partage d'un meme `Vert`
 				/// a forces a se rejoindre. 0 sur un maillage ou un Vert est un coin.
 				uint32 weldedCorners = 0;
-				uint32 cgIterationsUsed = 0;
-				float32 cgResidual = 0.f;
-				NkUVDistortion distortion;
+				uint32 cgIterationsUsed = 0; ///< Itérations du solveur.
+				float32 cgResidual = 0.f; ///< Résidu final du solveur.
+				NkUVDistortion distortion; ///< Distorsion mesurée.
 		};
 
 		// ── LE SOLVEUR ──────────────────────────────────────────────────────────
@@ -251,9 +259,22 @@ namespace nkentseu {
 		// deviennent des coutures -- et chaque triangle se retrouve seul dans son
 		// ilot. Sans ce compte, ce cas se lit comme une mauvaise strategie de
 		// coupe alors que c'est un parcours qui n'avance pas.
+		/// @brief Pose des coutures d'après un arbre couvrant du graphe des faces.
+		/// @param mesh Le maillage.
+		/// @param outSeams Reçoit les arêtes à couper.
+		/// @param dropOne Vrai pour la contre-épreuve : une arête est retirée.
+		/// @param outFacesVisitees Reçoit le nombre de faces atteintes.
+		/// @return Le nombre de coutures.
 		uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &mesh, NkVector<NkEmId> &outSeams, uint32 dropOne = 0u,
 											 uint32 *outFacesVisitees = nullptr) noexcept;
 
+		/// @brief Déplie les UV d'un maillage selon des coutures.
+		/// @param mesh Le maillage, modifié.
+		/// @param params Paramètres.
+		/// @param outResult Compte rendu.
+		/// @param outIslands Reçoit les mesures de chaque îlot.
+		/// @param outIslandFaces Reçoit les faces de chaque îlot.
+		/// @return Faux si le dépliage est refusé.
 		bool NkUVUnwrap(NkEditMesh &mesh, const NkUVUnwrapParams &params, NkUVResult &outResult,
 						NkVector<NkUVIslandInfo> *outIslands = nullptr,
 						NkVector<NkEmId> *outIslandFaces = nullptr) noexcept;
@@ -284,21 +305,35 @@ namespace nkentseu {
 		/// depliage, et il faut pouvoir le distinguer.
 		struct NkUVAutoSummary {
 				uint32 facesVisitees = 0; ///< par le parcours du dual
-				uint32 facesTotal = 0;
-				uint32 coutures = 0;
-				uint32 couturesRetrouvees = 0;
-				uint32 verticesBefore = 0;
-				uint32 verticesAfter = 0;
-				uint32 duplicatedVertices = 0;
-				uint32 pairesRecouvrement = 0;
-				float32 overlapArea = 0.f;
+				uint32 facesTotal = 0; ///< Nombre de faces.
+				uint32 coutures = 0; ///< Nombre de coutures posées.
+				uint32 couturesRetrouvees = 0; ///< Coutures retrouvées.
+				uint32 verticesBefore = 0; ///< Sommets avant le dépliage.
+				uint32 verticesAfter = 0; ///< Sommets après.
+				uint32 duplicatedVertices = 0; ///< Sommets dédoublés.
+				uint32 pairesRecouvrement = 0; ///< Paires de triangles qui se recouvrent.
+				float32 overlapArea = 0.f; ///< Aire de recouvrement.
 		};
 
+		/// @brief Déplie les UV en choisissant les coutures.
+		/// @param mesh Le maillage, modifié.
+		/// @param base Paramètres de départ.
+		/// @param outResult Compte rendu.
+		/// @param outSummary Reçoit le relevé.
+		/// @return Faux si le dépliage est refusé.
 		bool NkUVUnwrapAuto(NkEditMesh &mesh, const NkUVUnwrapParams &base, NkUVResult &outResult,
 							NkUVAutoSummary *outSummary = nullptr) noexcept;
 
+		/// @brief Compte les recouvrements de l'atlas.
+		/// @param mesh Le maillage.
+		/// @param outArea Reçoit l'aire recouverte.
+		/// @return Le nombre de paires.
 		uint32 NkUVCountOverlaps(const NkEditMesh &mesh, float32 *outArea = nullptr) noexcept;
 
+		/// @brief Mesure la distorsion des UV.
+		/// @param mesh Le maillage.
+		/// @param out Reçoit les mesures.
+		/// @return Faux si le maillage n'en permet pas.
 		bool NkUVMeasureDistortion(const NkEditMesh &mesh, NkUVDistortion &out) noexcept;
 
 		// ── SURVIE A L'ENREGISTREMENT ───────────────────────────────────────────

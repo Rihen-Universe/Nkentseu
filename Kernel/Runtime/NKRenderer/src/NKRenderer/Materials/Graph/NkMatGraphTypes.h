@@ -76,9 +76,9 @@ namespace nkentseu {
 			///                             c'est la moitie des erreurs qu'un auteur
 			///                             commet dans l'editeur de Blender.
 			static const char *const NK_MT_REAL = "mat.reel";
-			static const char *const NK_MT_VECTOR = "mat.vecteur";
-			static const char *const NK_MT_COLOR = "mat.couleur";
-			static const char *const NK_MT_SHADER = "mat.shader";
+			static const char *const NK_MT_VECTOR = "mat.vecteur"; ///< Nom du type de prise « vecteur ».
+			static const char *const NK_MT_COLOR = "mat.couleur"; ///< Nom du type de prise « couleur ».
+			static const char *const NK_MT_SHADER = "mat.shader"; ///< Nom du type de prise « shader ».
 			/// @brief ⚠️ UN TYPE DE VALEUR QUI N'EST LE TYPE D'AUCUNE PRISE, et c'est
 			/// legitime. La condition posee sur les proprietes est que leur
 			/// `NkTypeId` vienne DU REGISTRE : pas qu'il soit porte par une prise.
@@ -116,7 +116,7 @@ namespace nkentseu {
 			/// au lieu d etre recopiee : deux lectures d un meme genre de tableau
 			/// finissent par ne plus lire la meme chose.
 			static const uint32 NK_CURVE_FLOATS_PER_POINT = 2;
-			static const uint32 NK_CURVE_POINTS_MAX = 32;
+			static const uint32 NK_CURVE_POINTS_MAX = 32; ///< Nombre maximal de points d'une courbe.
 			/// @brief ⚠️ DEUX POINTS AU MINIMUM, et c est une VRAIE difference avec la
 			/// rampe, pas un alignement par gout. Une courbe a un seul point rend
 			/// sa valeur partout : l auteur a dessine une courbe et obtient une
@@ -125,14 +125,17 @@ namespace nkentseu {
 			/// on voit tout de suite ce qu on a demande.
 			static const uint32 NK_CURVE_POINTS_MIN = 2;
 
+			/// @brief Les identifiants des types de prise, une fois enregistrés dans un graphe.
 			struct NkMatTypes {
-					NkTypeId real = graph::NK_TYPE_INVALID;
-					NkTypeId vector = graph::NK_TYPE_INVALID;
-					NkTypeId color = graph::NK_TYPE_INVALID;
-					NkTypeId shader = graph::NK_TYPE_INVALID;
-					NkTypeId ramp = graph::NK_TYPE_INVALID;
-					NkTypeId curve = graph::NK_TYPE_INVALID;
+					NkTypeId real = graph::NK_TYPE_INVALID; ///< Type « nombre ».
+					NkTypeId vector = graph::NK_TYPE_INVALID; ///< Type « vecteur ».
+					NkTypeId color = graph::NK_TYPE_INVALID; ///< Type « couleur ».
+					NkTypeId shader = graph::NK_TYPE_INVALID; ///< Type « shader ».
+					NkTypeId ramp = graph::NK_TYPE_INVALID; ///< Type « rampe de couleurs ».
+					NkTypeId curve = graph::NK_TYPE_INVALID; ///< Type « courbe ».
 
+					/// @brief Dit si tous les types ont été enregistrés.
+					/// @return Vrai s'ils sont tous valides.
 					bool Valid() const {
 						return real && vector && color && shader && ramp && curve;
 					}
@@ -182,12 +185,12 @@ namespace nkentseu {
 			};
 
 			namespace detail {
-				static const NkMatOperation kOpsMath[] = {
+				static const NkMatOperation kOpsMath[] = { ///< Opérations du nœud de calcul sur les nombres.
 					{"ajouter", "Add"},		{"soustraire", "Subtract"}, {"multiplier", "Multiply"},
 					{"diviser", "Divide"},	{"minimum", "Minimum"},		{"maximum", "Maximum"},
 					{"puissance", "Power"},
 				};
-				static const uint32 kOpsMathCount = 7;
+				static const uint32 kOpsMathCount = 7; ///< Nombre de opérations de calcul.
 
 				/// @brief Types de degrade. Ceux de Blender qui ont un sens sans
 				/// coordonnee d'objet : les autres demanderaient des varyings que
@@ -199,7 +202,7 @@ namespace nkentseu {
 					{"radial", "Radial"},
 					{"spherique", "Spherical"},
 				};
-				static const uint32 kTypesDegradeCount = 4;
+				static const uint32 kTypesDegradeCount = 4; ///< Nombre de types de dégradé.
 
 				/// @brief Types d'onde. `bandes` suit une coordonnee, `anneaux` la
 				/// distance a l'origine : c'est la meme difference qu'entre un
@@ -208,7 +211,7 @@ namespace nkentseu {
 					{"bandes", "Bands"},
 					{"anneaux", "Rings"},
 				};
-				static const uint32 kTypesOndeCount = 2;
+				static const uint32 kTypesOndeCount = 2; ///< Nombre de types d'onde.
 
 				/// @brief Conventions de carte de normales. Des MOTS, une seule table, et
 				/// une convention inconnue est REFUSEE : un repli sur OpenGL
@@ -218,7 +221,7 @@ namespace nkentseu {
 					{"opengl", "OpenGL (+Y vers le haut)"},
 					{"directx", "DirectX (-Y vers le haut)"},
 				};
-				static const uint32 kNormalConvCount = 2;
+				static const uint32 kNormalConvCount = 2; ///< Nombre de conventions de carte de normales.
 
 				/// @brief Interpolations de rampe. Meme discipline que les operations :
 				/// des MOTS, une seule table, et un mode inconnu est REFUSE.
@@ -226,7 +229,7 @@ namespace nkentseu {
 					{"lineaire", "Linear"},
 					{"constante", "Constant"},
 				};
-				static const uint32 kInterpsCount = 2;
+				static const uint32 kInterpsCount = 2; ///< Nombre de interpolations de rampe.
 
 				/// @brief Modes de bornage. `serre` ramene dans la plage de sortie, `libre`
 				/// laisse extrapoler. Le defaut de Blender est SERRE pour `Map Range`
@@ -236,7 +239,7 @@ namespace nkentseu {
 					{"serre", "Clamp"},
 					{"libre", "Unclamped"},
 				};
-				static const uint32 kBornagesCount = 2;
+				static const uint32 kBornagesCount = 2; ///< Nombre de façons de borner.
 
 				/// @brief Operations vectorielles. ⚠️ TROIS D ENTRE ELLES RENDENT UN SCALAIRE
 				/// et non un vecteur -- produit scalaire, longueur, distance. C est
@@ -258,27 +261,35 @@ namespace nkentseu {
 					{"longueur", "Length"},
 					{"distance", "Distance"},
 				};
-				static const uint32 kVectorOpsCount = 12;
+				static const uint32 kVectorOpsCount = 12; ///< Nombre de opérations sur les vecteurs.
 				/// @brief Rang, dans la table ci-dessus, a partir duquel la sortie est SCALAIRE.
 				/// Range ici et non deduit d une liste de noms recopiee ailleurs : deux
 				/// listes de la meme chose divergent des qu on ajoute une operation.
 				static const uint32 kVectorOpsFirstScalar = 9;
 
-				static const NkMatOperation kOpsMix[] = {
+				static const NkMatOperation kOpsMix[] = { ///< Modes de mélange de couleurs.
 					{"melanger", "Mix"},		{"multiplier", "Multiply"}, {"ajouter", "Add"},
 					{"soustraire", "Subtract"}, {"eclaircir", "Lighten"},	{"assombrir", "Darken"},
 				};
-				static const uint32 kOpsMixCount = 6;
+				static const uint32 kOpsMixCount = 6; ///< Nombre de modes de mélange de couleurs.
 			} // namespace detail
 
+			/// @brief Le nombre de façons de borner.
+			/// @return Le compte.
 			inline uint32 NkMatBornageCount() {
 				return detail::kBornagesCount;
 			}
 
+			/// @brief Une entrée de la table des façons de borner.
+			/// @param i Rang.
+			/// @return L'entrée, ou nul hors limites.
 			inline const NkMatOperation *NkMatBornageAt(uint32 i) {
 				return i < detail::kBornagesCount ? &detail::kBornages[i] : nullptr;
 			}
 
+			/// @brief Cherche une clé dans la table des façons de borner.
+			/// @param key La clé.
+			/// @return Son rang, ou -1.
 			inline int32 NkMatFindClamping(const char *key) {
 				if (!key)
 					return -1;
@@ -295,14 +306,22 @@ namespace nkentseu {
 				return -1;
 			}
 
+			/// @brief Le nombre de opérations sur les vecteurs.
+			/// @return Le compte.
 			inline uint32 NkMatVectorOpCount() {
 				return detail::kVectorOpsCount;
 			}
 
+			/// @brief Une entrée de la table des opérations sur les vecteurs.
+			/// @param i Rang.
+			/// @return L'entrée, ou nul hors limites.
 			inline const NkMatOperation *NkMatVectorOpAt(uint32 i) {
 				return i < detail::kVectorOpsCount ? &detail::kVectorOps[i] : nullptr;
 			}
 
+			/// @brief Cherche une clé dans la table des opérations sur les vecteurs.
+			/// @param key La clé.
+			/// @return Son rang, ou -1.
 			inline int32 NkMatFindVectorOp(const char *key) {
 				if (!key)
 					return -1;
@@ -327,14 +346,22 @@ namespace nkentseu {
 				return rank >= detail::kVectorOpsFirstScalar && rank < detail::kVectorOpsCount;
 			}
 
+			/// @brief Le nombre de types d'onde.
+			/// @return Le compte.
 			inline uint32 NkMatTypeOndeCount() {
 				return detail::kTypesOndeCount;
 			}
 
+			/// @brief Une entrée de la table des types d'onde.
+			/// @param i Rang.
+			/// @return L'entrée, ou nul hors limites.
 			inline const NkMatOperation *NkMatTypeOndeAt(uint32 i) {
 				return i < detail::kTypesOndeCount ? &detail::kTypesOnde[i] : nullptr;
 			}
 
+			/// @brief Cherche une clé dans la table des types d'onde.
+			/// @param key La clé.
+			/// @return Son rang, ou -1.
 			inline int32 NkMatFindWaveType(const char *key) {
 				if (!key)
 					return -1;
@@ -351,14 +378,22 @@ namespace nkentseu {
 				return -1;
 			}
 
+			/// @brief Le nombre de types de dégradé.
+			/// @return Le compte.
 			inline uint32 NkMatTypeDegradeCount() {
 				return detail::kTypesDegradeCount;
 			}
 
+			/// @brief Une entrée de la table des types de dégradé.
+			/// @param i Rang.
+			/// @return L'entrée, ou nul hors limites.
 			inline const NkMatOperation *NkMatTypeDegradeAt(uint32 i) {
 				return i < detail::kTypesDegradeCount ? &detail::kTypesDegrade[i] : nullptr;
 			}
 
+			/// @brief Cherche une clé dans la table des types de dégradé.
+			/// @param key La clé.
+			/// @return Son rang, ou -1.
 			inline int32 NkMatFindGradientType(const char *key) {
 				if (!key)
 					return -1;
@@ -375,14 +410,22 @@ namespace nkentseu {
 				return -1;
 			}
 
+			/// @brief Le nombre de conventions de normales.
+			/// @return Le compte.
 			inline uint32 NkMatNormalConvCount() {
 				return detail::kNormalConvCount;
 			}
 
+			/// @brief Une entrée de la table des conventions de normales.
+			/// @param i Rang.
+			/// @return L'entrée, ou nul hors limites.
 			inline const NkMatOperation *NkMatNormalConvAt(uint32 i) {
 				return i < detail::kNormalConvCount ? &detail::kNormalConv[i] : nullptr;
 			}
 
+			/// @brief Cherche une clé dans la table des conventions de normales.
+			/// @param key La clé.
+			/// @return Son rang, ou -1.
 			inline int32 NkMatFindNormalConv(const char *key) {
 				if (!key)
 					return -1;
@@ -399,14 +442,22 @@ namespace nkentseu {
 				return -1;
 			}
 
+			/// @brief Le nombre de interpolations.
+			/// @return Le compte.
 			inline uint32 NkMatInterpCount() {
 				return detail::kInterpsCount;
 			}
 
+			/// @brief Une entrée de la table des interpolations.
+			/// @param i Rang.
+			/// @return L'entrée, ou nul hors limites.
 			inline const NkMatOperation *NkMatInterpAt(uint32 i) {
 				return i < detail::kInterpsCount ? &detail::kInterps[i] : nullptr;
 			}
 
+			/// @brief Cherche une clé dans la table des interpolations.
+			/// @param key La clé.
+			/// @return Son rang, ou -1.
 			inline int32 NkMatFindInterp(const char *key) {
 				if (!key)
 					return -1;
@@ -437,7 +488,7 @@ namespace nkentseu {
 			/// pas de l autre. Le pas, le plancher et le plafond sont donc des
 			/// PARAMETRES, et il n existe qu une lecture.
 			enum class NkMatPointsError : uint8 {
-				NK_MatPointsError_OK = 0,
+				NK_MatPointsError_OK = 0, ///< Les points sont valides.
 				NK_MatPointsError_Missing,			 ///< pas de propriete : cas LEGITIME, valeur par defaut
 				NK_MatPointsError_Malformed,		 ///< le compte de reels n est pas un multiple du pas
 				NK_MatPointsError_Empty,			 ///< zero element
@@ -452,6 +503,13 @@ namespace nkentseu {
 				NK_MatPointsError_Equal_Positions,
 			};
 
+			/// @brief Lit et valide une suite de points triés.
+			/// @param v La valeur à lire.
+			/// @param pas Nombre de flottants par point.
+			/// @param mini Nombre minimal de points.
+			/// @param maxi Nombre maximal de points.
+			/// @param outCount Reçoit le nombre de points.
+			/// @return Le verdict de lecture.
 			inline NkMatPointsError NkMatLisPointsTries(const NkGraphValue *v, uint32 pas, uint32 mini, uint32 maxi,
 														uint32 *outCount) {
 				if (outCount)
@@ -496,6 +554,10 @@ namespace nkentseu {
 										   outStops);
 			}
 
+			/// @brief Lit et valide les points d'une courbe.
+			/// @param v La valeur à lire.
+			/// @param outPoints Reçoit le nombre de points.
+			/// @return Le verdict de lecture.
 			inline NkMatPointsError NkMatReadCurve(const NkGraphValue *v, uint32 *outPoints) {
 				return NkMatLisPointsTries(v, NK_CURVE_FLOATS_PER_POINT, NK_CURVE_POINTS_MIN, NK_CURVE_POINTS_MAX,
 										   outPoints);
@@ -532,6 +594,9 @@ namespace nkentseu {
 				return "?";
 			}
 
+			/// @brief Le nom lisible d'une erreur de points.
+			/// @param e L'erreur.
+			/// @return Le nom, texte statique.
 			inline const char *NkMatCurveErrorName(NkMatPointsError e) {
 				switch (e) {
 					case NkMatPointsError::NK_MatPointsError_OK:
@@ -554,10 +619,17 @@ namespace nkentseu {
 				return "?";
 			}
 
+			/// @brief Le nombre d'opérations proposées.
+			/// @param forColorBlend Vrai pour les mélanges de couleurs, faux pour le calcul.
+			/// @return Le compte.
 			inline uint32 NkMatOperationCount(bool forColorBlend) {
 				return forColorBlend ? detail::kOpsMixCount : detail::kOpsMathCount;
 			}
 
+			/// @brief Une opération par son rang.
+			/// @param forColorBlend Vrai pour les mélanges de couleurs, faux pour le calcul.
+			/// @param i Rang.
+			/// @return L'opération, ou nul hors limites.
 			inline const NkMatOperation *NkMatOperationAt(bool forColorBlend, uint32 i) {
 				const uint32 n = NkMatOperationCount(forColorBlend);
 				if (i >= n)
@@ -593,9 +665,9 @@ namespace nkentseu {
 			/// enregistre, et c'est pour ca que le lien porte un nom et pas un
 			/// numero de colonne.
 			struct NkMatSocketDecl {
-					const char *name;
+					const char *name; ///< Nom de la prise.
 					const char *type; ///< un des NK_MT_*
-					NkSocketDir dir;
+					NkSocketDir dir; ///< Sens de la prise, entrée ou sortie.
 					/// @brief ⚠️ CERTAINES PRISES NE PEUVENT PAS RECEVOIR D'EXPRESSION.
 					/// Un parametre qui alimente l'ETAT DU PIPELINE : mode de
 					/// melange, mode d'ombre : ne peut pas varier par pixel a
@@ -617,11 +689,12 @@ namespace nkentseu {
 					bool constantOnly = false;
 			};
 
+			/// @brief La description d'un type de nœud : sa clé, son libellé et ses prises.
 			struct NkMatNodeProto {
 					const char *key;   ///< ex. « mat.principled »
 					const char *label; ///< libelle par defaut, traduisible
-					const NkMatSocketDecl *sockets;
-					uint32 socketCount;
+					const NkMatSocketDecl *sockets; ///< Les prises du nœud.
+					uint32 socketCount; ///< Nombre de prises.
 
 					/// @brief ⚠️ SOURCE INTRINSEQUEMENT PAR PIXEL.
 					///
@@ -650,10 +723,10 @@ namespace nkentseu {
 			/// qu'on sait deja compiler ou refuser : une bibliotheque de 150
 			/// noeuds dont trois marchent ne rend service a personne.
 			static const char *const NK_MN_PRINCIPLED = "mat.principled";
-			static const char *const NK_MN_DIFFUSE = "mat.diffuse";
-			static const char *const NK_MN_EMISSION = "mat.emission";
-			static const char *const NK_MN_MIX_SHADER = "mat.melange_shader";
-			static const char *const NK_MN_OUTPUT = "mat.sortie";
+			static const char *const NK_MN_DIFFUSE = "mat.diffuse"; ///< Clé du nœud « diffus ».
+			static const char *const NK_MN_EMISSION = "mat.emission"; ///< Clé du nœud « émission ».
+			static const char *const NK_MN_MIX_SHADER = "mat.melange_shader"; ///< Clé du nœud « mélange de shaders ».
+			static const char *const NK_MN_OUTPUT = "mat.sortie"; ///< Clé du nœud « sortie du matériau ».
 			/// @brief Les deux noeuds SOURCES de Blender : `Value` et `RGB`. Ils ne
 			/// prennent aucune entree et produisent une valeur constante, portee
 			/// par une PROPRIETE DE NOEUD. Ce sont eux qui donnent une reponse
@@ -661,17 +734,17 @@ namespace nkentseu {
 			/// et ce sont les premiers noeuds du depot a exercer `NkNode::props`
 			/// jusque dans le shader.
 			static const char *const NK_MN_VALUE = "mat.valeur";
-			static const char *const NK_MN_RGB = "mat.rgb";
+			static const char *const NK_MN_RGB = "mat.rgb"; ///< Clé du nœud « couleur constante ».
 			/// @brief Cles des proprietes qu'ils portent. Ce sont des CLES stables : le
 			/// compilateur les lit par ce nom, l'interface les ecrit par ce nom.
 			static const char *const NK_MPROP_VALUE = "valeur";
-			static const char *const NK_MPROP_COLOR = "couleur";
+			static const char *const NK_MPROP_COLOR = "couleur"; ///< Clé de la propriété « couleur ».
 
 			/// @brief `Math` et `Mix Color` : les deux premiers noeuds dont le CALCUL lui
 			/// meme est choisi par une propriete. Jusqu'ici une propriete portait
 			/// une valeur ; celles-ci portent une DECISION.
 			static const char *const NK_MN_MATH = "mat.math";
-			static const char *const NK_MN_MIX_COLOR = "mat.melange_couleur";
+			static const char *const NK_MN_MIX_COLOR = "mat.melange_couleur"; ///< Clé du nœud « mélange de couleurs ».
 			/// @brief La cle de l'operation, commune aux deux : le consommateur lit un
 			/// mot, jamais un numero. Un numero d'enumeration se decale des qu'on
 			/// insere une valeur au milieu, et les graphes enregistres se mettent
@@ -689,8 +762,8 @@ namespace nkentseu {
 			/// Coordinate` et `Mapping` existent pour que l'auteur puisse dire OU
 			/// echantillonner ; sans eux une texture ne saurait que lire l'UV brut.
 			static const char *const NK_MN_IMAGE_TEXTURE = "mat.texture_image";
-			static const char *const NK_MN_TEX_COORD = "mat.coord_texture";
-			static const char *const NK_MN_MAPPING = "mat.mappage";
+			static const char *const NK_MN_TEX_COORD = "mat.coord_texture"; ///< Clé du nœud « coordonnées de texture ».
+			static const char *const NK_MN_MAPPING = "mat.mappage"; ///< Clé du nœud « placage des coordonnées ».
 			/// @brief Le chemin de l'image : une charge utile VARIABLE elle aussi, mais
 			/// textuelle cette fois. C'est le second usage du sac de proprietes
 			/// apres les arrets de rampe, et il valide l'autre moitie de
@@ -716,6 +789,7 @@ namespace nkentseu {
 			// encore : l'ajouter apres coup obligerait a DEVINER la convention
 			// des textures deja importees : et les deux hypotheses donnent une
 			// image plausible, donc le doute serait indecidable.
+			/// @brief Clé de la propriété qui dit la convention de la carte de normales.
 			static const char *const NK_MPROP_NORMAL_CONV = "convention_normale";
 
 			// ─────────────────────────────────────────────────────────────────
@@ -783,12 +857,20 @@ namespace nkentseu {
 				return 16u; // vecteur et couleur : alignes sur 16 en std140
 			}
 
+			/// @brief La taille d'un type dans un bloc de paramètres.
+			/// @param t Le type.
+			/// @param types Les identifiants des types.
+			/// @return La taille en octets.
 			inline uint32 NkMatStd140Size(NkTypeId t, const NkMatTypes &types) {
 				if (t == types.real)
 					return 4u;
 				return 12u; // vec3 : occupe 12, mais le SUIVANT s'aligne sur 16
 			}
 
+			/// @brief Arrondit un décalage au multiple d'un alignement.
+			/// @param v La valeur.
+			/// @param a L'alignement.
+			/// @return La valeur alignée.
 			inline uint32 NkMatAlignUp(uint32 v, uint32 a) {
 				return (v + a - 1u) / a * a;
 			}
@@ -798,20 +880,20 @@ namespace nkentseu {
 			// vient avec eux parce que sans lui aucun scalaire VARIABLE n'est
 			// disponible pour alimenter une hauteur : un banc ne pourrait alors
 			// mesurer que l'absence d'effet.
-			static const char *const NK_MN_NORMAL_MAP = "mat.carte_normales";
-			static const char *const NK_MN_BUMP = "mat.relief";
-			static const char *const NK_MN_SEPARATE_XYZ = "mat.separer_xyz";
+			static const char *const NK_MN_NORMAL_MAP = "mat.carte_normales"; ///< Clé du nœud « carte de normales ».
+			static const char *const NK_MN_BUMP = "mat.relief"; ///< Clé du nœud « relief ».
+			static const char *const NK_MN_SEPARATE_XYZ = "mat.separer_xyz"; ///< Clé du nœud « séparation XYZ ».
 
 			// ── RANG 2 : LE PROCEDURAL ───────────────────────────────────────
 			/// @brief Des motifs calcules, sans aucune texture : donc sans consommer un
 			/// seul slot du plafond. C'est ce qui les rend precieux : un materiau
 			/// entierement procedural ne coute aucune ressource.
 			static const char *const NK_MN_NOISE = "mat.bruit";
-			static const char *const NK_MN_GRADIENT = "mat.degrade";
-			static const char *const NK_MN_CHECKER = "mat.damier";
-			static const char *const NK_MN_VORONOI = "mat.voronoi";
-			static const char *const NK_MN_WAVE = "mat.onde";
-			static const char *const NK_MN_BRICK = "mat.briques";
+			static const char *const NK_MN_GRADIENT = "mat.degrade"; ///< Clé du nœud « dégradé ».
+			static const char *const NK_MN_CHECKER = "mat.damier"; ///< Clé du nœud « damier ».
+			static const char *const NK_MN_VORONOI = "mat.voronoi"; ///< Clé du nœud « Voronoï ».
+			static const char *const NK_MN_WAVE = "mat.onde"; ///< Clé du nœud « onde ».
+			static const char *const NK_MN_BRICK = "mat.briques"; ///< Clé du nœud « briques ».
 			// ── LES SORTIES NOMMEES : (a) PAR MATERIAU, COTE PROCESSEUR ──────
 			//
 			/// @brief Un graphe ne produit pas qu'une apparence. Il peut aussi repondre a
@@ -862,10 +944,10 @@ namespace nkentseu {
 			/// donnee du maillage. La difference entre les deux familles n'est pas
 			/// cosmetique -- voir la note sur les canaux plus bas.
 			static const char *const NK_MN_FRESNEL = "mat.fresnel";
-			static const char *const NK_MN_LAYER_WEIGHT = "mat.poids_couche";
-			static const char *const NK_MN_GEOMETRY = "mat.geometrie";
-			static const char *const NK_MN_UV_MAP = "mat.carte_uv";
-			static const char *const NK_MN_ATTRIBUTE = "mat.attribut";
+			static const char *const NK_MN_LAYER_WEIGHT = "mat.poids_couche"; ///< Clé du nœud « poids de couche ».
+			static const char *const NK_MN_GEOMETRY = "mat.geometrie"; ///< Clé du nœud « géométrie ».
+			static const char *const NK_MN_UV_MAP = "mat.carte_uv"; ///< Clé du nœud « carte de texture ».
+			static const char *const NK_MN_ATTRIBUTE = "mat.attribut"; ///< Clé du nœud « attribut ».
 			/// @brief Declare pour etre REFUSE en se nommant -- il n'a rien a lire.
 			static const char *const NK_MN_OBJECT_INFO = "mat.info_objet";
 
@@ -918,6 +1000,7 @@ namespace nkentseu {
 			/// l'auteur qui n'en branche qu'une a lire ZERO sur l'autre -- « rien »
 			/// rendu comme « zero », la regle 3, sur un noeud tout neuf.
 			static const char *const NK_MN_SELECT = "mat.selectionner";
+			/// @brief Clé du nœud « sélection de couleur ».
 			static const char *const NK_MN_SELECT_COLOR = "mat.selectionner_couleur";
 
 			/// @brief ⚠️ LE SEUIL EST 0.5, ET CE N'EST PAS ARBITRAIRE. Il n'existe pas de
@@ -928,8 +1011,9 @@ namespace nkentseu {
 			/// valeurs attendues : aucune imprecision de flottant ne le franchit.
 			static const float32 NK_SELECT_THRESHOLD = 0.5f;
 
+			/// @brief Clé de la propriété qui choisit le jeu de coordonnées de texture.
 			static const char *const NK_MPROP_UV_CHANNEL = "canal";
-			static const char *const NK_MPROP_ATTRIBUT = "nom";
+			static const char *const NK_MPROP_ATTRIBUT = "nom"; ///< Clé de la propriété qui porte le nom de l'attribut.
 
 			// ═════════════════════════════════════════════════════════════════
 			/// @brief ⚠️ « RIEN » CONTRE « ZERO », A L'ETAGE DE LA GEOMETRIE
@@ -961,16 +1045,16 @@ namespace nkentseu {
 			/// Le jour ou un second canal traverse, il s'ajoute ICI et nulle part
 			/// ailleurs.
 			struct NkMatChannel {
-					const char *key;
+					const char *key; ///< Clé du choix.
 					const char *varying; ///< l'expression NkSL qui le lit
-					const char *label;
+					const char *label; ///< Libellé affiché.
 			};
 
 			namespace detail {
-				static const NkMatChannel kUVChannels[] = {
+				static const NkMatChannel kUVChannels[] = { ///< Jeux de coordonnées de texture proposés.
 					{"uv", "vUV", "UV du maillage"},
 				};
-				static const uint32 kUVChannelsCount = 1;
+				static const uint32 kUVChannelsCount = 1; ///< Nombre de jeux de coordonnées.
 
 				/// @brief `Attribute` ne rend QU'UNE couleur, et c'est deliberé. Blender
 				/// lui donne aussi un `Fac`, moyenne des composantes -- mais ce
@@ -982,34 +1066,42 @@ namespace nkentseu {
 				static const NkMatChannel kAttributs[] = {
 					{"color", "vColor", "couleur de sommet"},
 				};
-				static const uint32 kAttributsCount = 1;
+				static const uint32 kAttributsCount = 1; ///< Nombre d'attributs.
 
 				/// @brief Un noeud DECLARE mais INDISPONIBLE, avec sa raison. Meme
 				/// dispositif que `NkMatOutputStage::whyNot` : un refus sec
 				/// laisserait croire a un oubli ; ici l'auteur apprend ce qui
 				/// manque et pourquoi.
 				struct NkMatUnavailableNode {
-						const char *key;
-						const char *whyNot;
+						const char *key; ///< Clé du nœud refusé.
+						const char *whyNot; ///< Raison du refus, montrée à l'utilisateur.
 				};
 
-				static const NkMatUnavailableNode kIndisponibles[] = {
+				static const NkMatUnavailableNode kIndisponibles[] = { ///< Nœuds connus mais pas encore disponibles.
 					{"mat.info_objet",
 					 "aucune donnee PAR OBJET n'atteint le fragment : le shader engendre ne dispose que du bloc "
 					 "camera et des parametres exposes -- ni matrice de modele, ni index, ni couleur, ni graine "
 					 "d'objet. Le noeud attend un bloc uniforme par objet ; il n'est pas refuse par principe"},
 				};
-				static const uint32 kIndisponiblesCount = 1;
+				static const uint32 kIndisponiblesCount = 1; ///< Nombre de nœuds indisponibles.
 			} // namespace detail
 
+			/// @brief Le nombre de jeux de coordonnées de texture.
+			/// @return Le compte.
 			inline uint32 NkMatUVChannelCount() {
 				return detail::kUVChannelsCount;
 			}
 
+			/// @brief Un jeu de coordonnées par son rang.
+			/// @param i Rang.
+			/// @return Le jeu, ou nul hors limites.
 			inline const NkMatChannel *NkMatUVChannelAt(uint32 i) {
 				return i < detail::kUVChannelsCount ? &detail::kUVChannels[i] : nullptr;
 			}
 
+			/// @brief Cherche un jeu de coordonnées par sa clé.
+			/// @param key La clé.
+			/// @return Le jeu, ou nul.
 			inline const NkMatChannel *NkMatFindUVChannel(const char *key) {
 				for (uint32 i = 0; i < detail::kUVChannelsCount; ++i)
 					if (NkMatKeyEquals(detail::kUVChannels[i].key, key))
@@ -1017,14 +1109,22 @@ namespace nkentseu {
 				return nullptr;
 			}
 
+			/// @brief Le nombre d'attributs.
+			/// @return Le compte.
 			inline uint32 NkMatAttributCount() {
 				return detail::kAttributsCount;
 			}
 
+			/// @brief Un attribut par son rang.
+			/// @param i Rang.
+			/// @return L'attribut, ou nul hors limites.
 			inline const NkMatChannel *NkMatAttributAt(uint32 i) {
 				return i < detail::kAttributsCount ? &detail::kAttributs[i] : nullptr;
 			}
 
+			/// @brief Cherche un attribut par sa clé.
+			/// @param key La clé.
+			/// @return L'attribut, ou nul.
 			inline const NkMatChannel *NkMatFindAttribute(const char *key) {
 				for (uint32 i = 0; i < detail::kAttributsCount; ++i)
 					if (NkMatKeyEquals(detail::kAttributs[i].key, key))
@@ -1052,14 +1152,15 @@ namespace nkentseu {
 			static const char *const NK_MPROP_OUTPUT_STAGE = "etage";
 
 			namespace detail {
+				/// @brief Un étage de la sortie du matériau.
 				struct NkMatOutputStage {
-						const char *key;
-						const char *label;
-						bool implemente;
+						const char *key; ///< Clé de l'étage.
+						const char *label; ///< Libellé affiché.
+						bool implemente; ///< Vrai si l'étage est pris en charge.
 						const char *whyNot; ///< non nul quand implemente == false
 				};
 
-				static const NkMatOutputStage kEtages[] = {
+				static const NkMatOutputStage kEtages[] = { ///< Les étages de la sortie.
 					{"par_materiau", "par materiau, cote processeur", true, nullptr},
 					// (b1), construit le 2026-08-22. Format signe par Rodolf :
 					// R16G16B16A16_FLOAT, 8 octets/pixel -- RGB porte la valeur,
@@ -1073,17 +1174,25 @@ namespace nkentseu {
 					 "et s afficherait comme « le jeu rame », jamais comme « la relecture est lente ». S il "
 					 "existe un jour ce sera une relecture DIFFEREE de plusieurs images, sur demande explicite"},
 				};
-				static const uint32 kEtagesCount = 3;
+				static const uint32 kEtagesCount = 3; ///< Nombre d'étages.
 			} // namespace detail
 
+			/// @brief Le nombre d'étages de sortie.
+			/// @return Le compte.
 			inline uint32 NkMatOutputStageCount() {
 				return detail::kEtagesCount;
 			}
 
+			/// @brief Un étage de sortie par son rang.
+			/// @param i Rang.
+			/// @return L'étage, ou nul hors limites.
 			inline const detail::NkMatOutputStage *NkMatOutputStageAt(uint32 i) {
 				return i < detail::kEtagesCount ? &detail::kEtages[i] : nullptr;
 			}
 
+			/// @brief Cherche un étage de sortie par sa clé.
+			/// @param key La clé.
+			/// @return L'étage, ou nul.
 			inline const detail::NkMatOutputStage *NkMatFindOutputStage(const char *key) {
 				if (!key)
 					return nullptr;
@@ -1107,8 +1216,9 @@ namespace nkentseu {
 			/// sans eux, la sortie d un bruit ou d une texture arrive telle quelle et
 			/// l auteur n a aucun moyen de la recadrer sans passer par trois `Math`.
 			static const char *const NK_MN_MAP_RANGE = "mat.plage";
-			static const char *const NK_MN_CLAMP = "mat.borner";
-			static const char *const NK_MN_COMBINE_XYZ = "mat.combiner_xyz";
+			static const char *const NK_MN_CLAMP = "mat.borner"; ///< Clé du nœud « bornage ».
+			static const char *const NK_MN_COMBINE_XYZ = "mat.combiner_xyz"; ///< Clé du nœud « assemblage XYZ ».
+			/// @brief Clé du nœud « calcul sur les vecteurs ».
 			static const char *const NK_MN_VECTOR_MATH = "mat.math_vecteur";
 			/// @brief ⚠️ LE SEUL DU RANG A PORTER UNE CHARGE VARIABLE, comme ColorRamp.
 			/// Les quatre autres se reglent avec un mot ou rien ; celui-ci porte N
@@ -1127,7 +1237,9 @@ namespace nkentseu {
 
 			/// @brief Le type de degrade, meme discipline que les operations : un MOT.
 			static const char *const NK_MPROP_TYPE = "type";
+			/// @brief Clé de la propriété qui porte les arrêts d'une rampe.
 			static const char *const NK_MPROP_STOPS = "arrets";
+			/// @brief Clé de la propriété qui choisit l'interpolation.
 			static const char *const NK_MPROP_INTERP = "interpolation";
 
 			namespace detail {
@@ -1147,14 +1259,14 @@ namespace nkentseu {
 					{"bsdf", NK_MT_SHADER, NkSocketDir::NK_SocketDir_Output},
 				};
 
-				static const NkMatSocketDecl kDiffuse[] = {
+				static const NkMatSocketDecl kDiffuse[] = { ///< Prises du nœud « diffus ».
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input},
 					{"roughness", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input},
 					{"normal", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input},
 					{"bsdf", NK_MT_SHADER, NkSocketDir::NK_SocketDir_Output},
 				};
 
-				static const NkMatSocketDecl kEmission[] = {
+				static const NkMatSocketDecl kEmission[] = { ///< Prises du nœud « émission ».
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input},
 					{"strength", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input},
 					{"emission", NK_MT_SHADER, NkSocketDir::NK_SocketDir_Output},
@@ -1184,7 +1296,7 @@ namespace nkentseu {
 				static const NkMatSocketDecl kValue[] = {
 					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
-				static const NkMatSocketDecl kRGB[] = {
+				static const NkMatSocketDecl kRGB[] = { ///< Prises du nœud « couleur constante ».
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
@@ -1310,13 +1422,13 @@ namespace nkentseu {
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				static const NkMatSocketDecl kGradient[] = {
+				static const NkMatSocketDecl kGradient[] = { ///< Prises du nœud « dégradé ».
 					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
 					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				static const NkMatSocketDecl kChecker[] = {
+				static const NkMatSocketDecl kChecker[] = { ///< Prises du nœud « damier ».
 					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
 					{"color1", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
 					{"color2", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
@@ -1334,7 +1446,7 @@ namespace nkentseu {
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				static const NkMatSocketDecl kWave[] = {
+				static const NkMatSocketDecl kWave[] = { ///< Prises du nœud « onde ».
 					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
 					{"scale", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
@@ -1370,7 +1482,7 @@ namespace nkentseu {
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
 				};
 
-				static const NkMatSocketDecl kColorRamp[] = {
+				static const NkMatSocketDecl kColorRamp[] = { ///< Prises du nœud « rampe de couleurs ».
 					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
@@ -1384,14 +1496,14 @@ namespace nkentseu {
 					{"valeur", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				static const NkMatSocketDecl kSelectColor[] = {
+				static const NkMatSocketDecl kSelectColor[] = { ///< Prises du nœud « sélection de couleur ».
 					{"condition", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"si_vrai", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
 					{"si_faux", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
 					{"couleur", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				static const NkMatSocketDecl kMath[] = {
+				static const NkMatSocketDecl kMath[] = { ///< Prises du nœud « calcul ».
 					{"a", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"b", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
@@ -1451,7 +1563,7 @@ namespace nkentseu {
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				static const NkMatNodeProto kProtos[] = {
+				static const NkMatNodeProto kProtos[] = { ///< Les types de nœuds fournis.
 					// Le cinquieme champ est `parPixel` : voir la note longue sur
 					// NkMatNodeProto. Il n'est PAS deductible du nom : `Mapping`
 					// transforme une coordonnee sans en fabriquer une.
@@ -1567,6 +1679,9 @@ namespace nkentseu {
 					dst[i] = 0;
 				}
 
+				/// @brief La longueur d'un texte.
+				/// @param s Le texte, éventuellement nul.
+				/// @return Le nombre de caractères.
 				inline uint32 MatLength(const char *s) {
 					uint32 n = 0;
 					if (s)
@@ -1579,20 +1694,21 @@ namespace nkentseu {
 				/// rien ici ne pointe vers l'exterieur, donc rien ne peut se
 				/// perimer sous lui quand le graphe d'origine est modifie ou detruit.
 				struct NkMatProtoDyn {
-						char key[NK_MAT_NAME_MAX];
-						char label[NK_MAT_NAME_MAX];
-						char names[NK_MAT_GROUP_SOCKETS_MAX][NK_MAT_NAME_MAX];
-						char types[NK_MAT_GROUP_SOCKETS_MAX][NK_MAT_NAME_MAX];
+						char key[NK_MAT_NAME_MAX]; ///< Clé du type de nœud, copiée.
+						char label[NK_MAT_NAME_MAX]; ///< Libellé, copié.
+						char names[NK_MAT_GROUP_SOCKETS_MAX][NK_MAT_NAME_MAX]; ///< Noms des prises, copiés.
+						char types[NK_MAT_GROUP_SOCKETS_MAX][NK_MAT_NAME_MAX]; ///< Types des prises, copiés.
+						/// @brief Prises déclarées, qui pointent sur les copies.
 						NkMatSocketDecl decls[NK_MAT_GROUP_SOCKETS_MAX];
-						NkMatNodeProto proto;
+						NkMatNodeProto proto; ///< La description exposée.
 				};
 
 			} // namespace detail
 
 			/// @brief Les refus se NOMMENT, comme partout ailleurs dans ce module.
 			enum class NkMatRegistryError : uint8 {
-				NK_MatRegistryError_OK = 0,
-				NK_MatRegistryError_Name_Empty,
+				NK_MatRegistryError_OK = 0, ///< L'enregistrement a réussi.
+				NK_MatRegistryError_Name_Empty, ///< Le nom est vide.
 				NK_MatRegistryError_Name_Too_Long,	///< la cle, le libelle ou un nom de prise depasse NK_MAT_NAME_MAX
 				NK_MatRegistryError_Already_Static, ///< la condition de Rodolf : ne JAMAIS eclipser un proto compile
 				NK_MatRegistryError_Already_Registered, ///< deux groupes du meme nom
@@ -1601,6 +1717,9 @@ namespace nkentseu {
 				NK_MatRegistryError_No_Socket,			///< un prototype sans aucune prise ne sert a rien
 			};
 
+			/// @brief Le nom lisible d'une erreur d'enregistrement.
+			/// @param e L'erreur.
+			/// @return Le nom, texte statique.
 			inline const char *NkMatRegistryErrorName(NkMatRegistryError e) {
 				switch (e) {
 					case NkMatRegistryError::NK_MatRegistryError_OK:
@@ -1663,9 +1782,19 @@ namespace nkentseu {
 			/// fixe et pourquoi la collision de noms est refusee ICI.
 			class NkMatProtoRegistry {
 				public:
+					/// @brief Enregistre un type de nœud propre à l'utilisateur, en copiant ses chaînes.
+					/// @param key Clé.
+					/// @param label Libellé.
+					/// @param sockets Prises.
+					/// @param n Nombre de prises.
+					/// @param parPixel Vrai si le nœud se calcule par pixel.
+					/// @return Le verdict.
 					NkMatRegistryError Recorded(const char *key, const char *label, const NkMatSocketDecl *sockets,
 												  uint32 n, bool parPixel);
 
+					/// @brief Cherche un type de nœud enregistré.
+					/// @param key Clé.
+					/// @return La description, ou nul.
 					const NkMatNodeProto *Found(const char *key) const {
 						for (uint32 i = 0; i < mN; ++i)
 							if (NkMatKeyEquals(mEntries[i].key, key))
@@ -1673,10 +1802,15 @@ namespace nkentseu {
 						return nullptr;
 					}
 
+					/// @brief Le nombre de types enregistrés.
+					/// @return Le compte.
 					uint32 Count() const {
 						return mN;
 					}
 
+					/// @brief Un type enregistré par son rang.
+					/// @param i Rang.
+					/// @return La description, ou nul.
 					const NkMatNodeProto *At(uint32 i) const {
 						return i < mN ? &mEntries[i].proto : nullptr;
 					}
@@ -1713,16 +1847,27 @@ namespace nkentseu {
 			// Chaque document en possede un ; deux documents ne voient donc pas
 			// les groupes l'un de l'autre, et le banc l'exige.
 
+			/// @brief Le nombre de types de nœuds, fournis et enregistrés.
+			/// @param reg Le registre.
+			/// @return Le compte.
 			inline uint32 NkMatProtoCount(const NkMatProtoRegistry &reg) {
 				return detail::kProtoCount + reg.Count();
 			}
 
+			/// @brief Un type de nœud par son rang.
+			/// @param reg Le registre.
+			/// @param i Rang.
+			/// @return La description, ou nul hors limites.
 			inline const NkMatNodeProto *NkMatProtoAt(const NkMatProtoRegistry &reg, uint32 i) {
 				if (i < detail::kProtoCount)
 					return &detail::kProtos[i];
 				return reg.At(i - detail::kProtoCount);
 			}
 
+			/// @brief Cherche un type de nœud par sa clé.
+			/// @param reg Le registre.
+			/// @param key Clé.
+			/// @return La description, ou nul.
 			inline const NkMatNodeProto *NkMatFindProto(const NkMatProtoRegistry &reg, const char *key) {
 				if (!key)
 					return nullptr;
@@ -2003,11 +2148,11 @@ namespace nkentseu {
 			/// pose, deux sorties pendant qu'on remplace la premiere. Le refuser a
 			/// la construction rendrait le graphe chargeable mais pas editable.
 			enum class NkMatGraphError : uint8 {
-				NK_MatGraphError_OK = 0,
+				NK_MatGraphError_OK = 0, ///< Le graphe est valide.
 				NK_MatGraphError_No_Output,		  ///< aucun Material Output
 				NK_MatGraphError_Multiple_Output, ///< plusieurs Material Output
 				NK_MatGraphError_Output_Unlinked, ///< la sortie existe mais rien n'y entre
-				NK_MatGraphError_Cycle,
+				NK_MatGraphError_Cycle, ///< Le graphe contient une boucle.
 				/// @brief ⚠️ CORRECTION du 2026-08-22, demandee par Rodolf, et c'est une
 				/// REPARATION et non une fonctionnalite. La validation de domaine
 				/// rendait `ok` sur un graphe portant un type de noeud absent du
@@ -2017,6 +2162,9 @@ namespace nkentseu {
 				NK_MatGraphError_Unknown_Node_Type,
 			};
 
+			/// @brief Le nom lisible d'une erreur de graphe.
+			/// @param e L'erreur.
+			/// @return Le nom, texte statique.
 			inline const char *NkMatGraphErrorName(NkMatGraphError e) {
 				switch (e) {
 					case NkMatGraphError::NK_MatGraphError_OK:

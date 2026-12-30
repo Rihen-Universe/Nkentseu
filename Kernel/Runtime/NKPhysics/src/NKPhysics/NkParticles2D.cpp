@@ -2,7 +2,7 @@
  * @file NkParticles2D.cpp
  * @brief le solveur (voir l'en-tete pour la methode et l'ordre)
  * @details REGLAGES MESURES, PAS DEVINES (banc de Physic2D, 2026-09-29, avant le portage
- *          en metres — les grandeurs sans dimension sont inchangees) :
+ *          en metres : les grandeurs sans dimension sont inchangees) :
  *            fluide    espacement 0,10 m, h = 2,2 s, rho0 calcule sur le reseau ideal ;
  *                      kPressure 0,24 et kNear 0,07 : densite interieure 0,94 rho0
  *                      au repos (kNear 0,14 donnait 0,84 : l'eau "gonflait").

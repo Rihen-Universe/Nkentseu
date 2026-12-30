@@ -53,10 +53,10 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkRenderStates {
-				NkTransform transform;
-				NkBlendMode blendMode = NkBlendMode::NK_BlendMode_Alpha;
-				const NkTexture *texture = nullptr;
-				const NkShader *shader = nullptr;
+				NkTransform transform; ///< Transformation appliquée aux sommets.
+				NkBlendMode blendMode = NkBlendMode::NK_BlendMode_Alpha; ///< Mode de mélange.
+				const NkTexture *texture = nullptr; ///< Texture, ou nul.
+				const NkShader *shader = nullptr; ///< Nuanceur, ou nul.
 
 				/**
 				 * @brief Constructeur par defaut : tout aux valeurs neutres.

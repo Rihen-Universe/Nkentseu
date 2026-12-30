@@ -9,7 +9,7 @@
  */
 
 		// =====================================================================
-		// Glisser-deposer (2026-08-17) — cf. NkGuiWidgets.h pour le contrat.
+		// Glisser-deposer (2026-08-17) : cf. NkGuiWidgets.h pour le contrat.
 		// L'etat vit dans le contexte ; le cycle de vie (fin de glisser,
 		// nettoyage) est gere par NkGuiContext::NewFrame.
 		// =====================================================================
@@ -22,7 +22,7 @@
 			if (ctx.dragActive)
 				return ctx.dragSourceId == id;
 
-			// Armement : appui sur le widget (activeId) — on retient l'ancre.
+			// Armement : appui sur le widget (activeId), on retient l'ancre.
 			if (ctx.activeId == id && ctx.input.mouseDown[0]) {
 				if (ctx.dragCandidateId != id) {
 					ctx.dragCandidateId = id;
@@ -49,7 +49,7 @@
 							const char *ghostLabel) noexcept {
 			if (!ctx.dragActive || !type)
 				return;
-			// Copie de la charge (bornee) — la source peut disparaitre avant la
+			// Copie de la charge (bornee) : la source peut disparaitre avant la
 			// livraison, la bibliotheque garde donc SA copie.
 			int32 i = 0;
 			for (; type[i] && i < (int32)sizeof(ctx.dragType) - 1; ++i)
@@ -68,7 +68,7 @@
 			ctx.dragGhost[i] = '\0';
 
 			// Fantome : dessine par la bibliotheque, couche overlay (au-dessus
-			// de tout), borne par LabelEnd — un fantome n'affiche pas d'##id.
+			// de tout), borne par LabelEnd : un fantome n'affiche pas d'##id.
 			if (ctx.font && ctx.font->Valid() && ctx.dragGhost[0]) {
 				const char *gEnd = LabelEnd(ctx.dragGhost);
 				const float32 tw = ctx.font->MeasureWidth(ctx.dragGhost, gEnd);
@@ -135,7 +135,7 @@
 				return false; // pas de depot sur soi-meme
 			if (!ctx.InputHits(ctx.lastItemRect))
 				return false;
-			// Surlignage de la cible survolee — par la bibliotheque.
+			// Surlignage de la cible survolee : par la bibliotheque.
 			ctx.dlOverlay.AddRect(ctx.lastItemRect, ctx.theme.accent, 2.f);
 			return true;
 		}

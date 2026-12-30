@@ -1156,7 +1156,7 @@ namespace nkentseu {
 				if (hasSSAO && ssaoBlurredTex != NK_INVALID_RES_ID)
 					pp.Reads(ssaoBlurredTex);
 				pp.SetColor(0, postTargetId, NkLoadOp::NK_LoadOp_Clear, {0, 0, 0, 1});
-				NkGraphResId hdrColorId = mainColor; // capture by value
+				NkGraphResId hdrColorId = mainColor; // capturé par valeur
 				NkGraphResId bloomColorId = hasBloom ? bloomMip[0] : NK_INVALID_RES_ID;
 				NkGraphResId ssaoColorId = hasSSAO ? ssaoBlurredTex : NK_INVALID_RES_ID;
 				pp.Execute([this, hdrColorId, bloomColorId, ssaoColorId](NkICommandBuffer *cmd) {

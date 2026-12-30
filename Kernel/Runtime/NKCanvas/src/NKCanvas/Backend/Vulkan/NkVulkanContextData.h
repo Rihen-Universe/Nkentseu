@@ -42,7 +42,9 @@ namespace nkentseu {
 
 #if NKENTSEU_HAS_VULKAN_HEADERS
 
+	/// @brief Nombre d'images en vol en Vulkan.
 	static constexpr uint32 kNkVkMaxFrames = 3;
+	/// @brief Nombre maximal d'images de la chaîne d'échange.
 	static constexpr uint32 kNkVkMaxImages = 8;
 
 	/**
@@ -55,66 +57,67 @@ namespace nkentseu {
 	struct NkVulkanContextData {
 			/// @brief --- Instance & surface ---
 			VkInstance instance = VK_NULL_HANDLE;
-			VkDebugUtilsMessengerEXT debugMessenger = VK_NULL_HANDLE;
-			VkSurfaceKHR surface = VK_NULL_HANDLE;
+			VkDebugUtilsMessengerEXT debugMessenger = VK_NULL_HANDLE; ///< Messager de débogage.
+			VkSurfaceKHR surface = VK_NULL_HANDLE; ///< Surface de la fenêtre.
 
 			/// @brief --- Device ---
 			VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
-			VkDevice device = VK_NULL_HANDLE;
-			VkPhysicalDeviceProperties deviceProps = {};
-			uint32 graphicsFamily = UINT32_MAX;
-			uint32 presentFamily = UINT32_MAX;
-			uint32 computeFamily = UINT32_MAX;
-			VkQueue graphicsQueue = VK_NULL_HANDLE;
-			VkQueue presentQueue = VK_NULL_HANDLE;
-			VkQueue computeQueue = VK_NULL_HANDLE;
+			VkDevice device = VK_NULL_HANDLE; ///< Appareil logique.
+			VkPhysicalDeviceProperties deviceProps = {}; ///< Propriétés de l'appareil physique.
+			uint32 graphicsFamily = UINT32_MAX; ///< Famille de files graphiques.
+			uint32 presentFamily = UINT32_MAX; ///< Famille de files de présentation.
+			uint32 computeFamily = UINT32_MAX; ///< Famille de files de calcul.
+			VkQueue graphicsQueue = VK_NULL_HANDLE; ///< File graphique.
+			VkQueue presentQueue = VK_NULL_HANDLE; ///< File de présentation.
+			VkQueue computeQueue = VK_NULL_HANDLE; ///< File de calcul.
 
 			/// @brief --- Swapchain ---
 			VkSwapchainKHR swapchain = VK_NULL_HANDLE;
-			VkFormat swapFormat = VK_FORMAT_UNDEFINED;
-			VkExtent2D swapExtent = {0, 0};
-			uint32 swapImageCount = 0;
-			VkImage swapImages[kNkVkMaxImages] = {};
-			VkImageView swapViews[kNkVkMaxImages] = {};
+			VkFormat swapFormat = VK_FORMAT_UNDEFINED; ///< Format des images de la chaîne d'échange.
+			VkExtent2D swapExtent = {0, 0}; ///< Taille des images de la chaîne d'échange.
+			uint32 swapImageCount = 0; ///< Nombre d'images de la chaîne d'échange.
+			VkImage swapImages[kNkVkMaxImages] = {}; ///< Images de la chaîne d'échange.
+			VkImageView swapViews[kNkVkMaxImages] = {}; ///< Vues des images.
 
 			/// @brief --- Depth ---
 			VkImage depthImage = VK_NULL_HANDLE;
-			VkDeviceMemory depthMemory = VK_NULL_HANDLE;
-			VkImageView depthView = VK_NULL_HANDLE;
+			VkDeviceMemory depthMemory = VK_NULL_HANDLE; ///< Mémoire du tampon de profondeur.
+			VkImageView depthView = VK_NULL_HANDLE; ///< Vue du tampon de profondeur.
 
 			/// @brief --- RenderPass & framebuffers ---
 			VkRenderPass renderPass = VK_NULL_HANDLE;
-			VkFramebuffer framebuffers[kNkVkMaxImages] = {};
+			VkFramebuffer framebuffers[kNkVkMaxImages] = {}; ///< Tampons d'image.
 
 			/// @brief --- Command pools & buffers ---
 			VkCommandPool commandPool = VK_NULL_HANDLE;
-			VkCommandBuffer commandBuffers[kNkVkMaxFrames] = {};
+			VkCommandBuffer commandBuffers[kNkVkMaxFrames] = {}; ///< Tampons de commandes, un par image en vol.
 
 			/// @brief --- Synchronisation ---
 			VkSemaphore imageAvailSem[kNkVkMaxFrames] = {};
-			VkSemaphore renderDoneSem[kNkVkMaxFrames] = {};
-			VkFence inFlightFences[kNkVkMaxFrames] = {};
-			VkFence imageInFlight[kNkVkMaxImages] = {};
+			VkSemaphore renderDoneSem[kNkVkMaxFrames] = {}; ///< Sémaphores de fin de rendu.
+			VkFence inFlightFences[kNkVkMaxFrames] = {}; ///< Barrières des images en vol.
+			VkFence imageInFlight[kNkVkMaxImages] = {}; ///< Barrière de l'image de la chaîne en cours d'usage.
 
 			/// @brief --- Compute ---
 			VkCommandPool computePool = VK_NULL_HANDLE;
 
 			/// @brief --- État courant ---
 			uint32 currentFrame = 0;
-			uint32 currentImageIndex = 0;
+			uint32 currentImageIndex = 0; ///< Indice de l'image acquise.
 
 			/// @brief --- NOUVEAU : État de la fenêtre ---
 			bool minimized = false;
-			bool isPresent = true;
-			bool isAcquire = false;
+			bool isPresent = true; ///< Vrai quand l'image peut être présentée.
+			bool isAcquire = false; ///< Vrai quand une image est acquise.
 
 			/// @brief --- Infos ---
 			const char *rendererName = "";
-			uint32 vramMB = 0;
+			uint32 vramMB = 0; ///< Mémoire vidéo, en mégaoctets.
 	};
 
 #else
 
+	/// @brief Structure vide quand les en-têtes Vulkan sont absents.
 	struct NkVulkanContextData {};
 
 #endif // NKENTSEU_HAS_VULKAN_HEADERS

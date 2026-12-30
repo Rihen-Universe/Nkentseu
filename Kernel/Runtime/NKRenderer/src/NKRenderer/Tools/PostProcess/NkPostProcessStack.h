@@ -26,21 +26,45 @@ namespace nkentseu {
 		class NkShaderLibrary;
 		class NkResources;
 
+		/// @brief La pile des post-traitements : occlusion, halo, anticrénelage et réduction des hautes lumières.
 		class NkPostProcessStack {
 			public:
+				/// @brief Initialise la pile.
+				/// @param d Périphérique.
+				/// @param t Textures.
+				/// @param m Maillages.
+				/// @param sl Shaders.
+				/// @param res Ressources.
+				/// @param w Largeur.
+				/// @param h Hauteur.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *d, NkTextureLibrary *t, NkMeshSystem *m, NkShaderLibrary *sl, NkResources *res,
 						  uint32 w, uint32 h);
+				/// @brief Libère les ressources.
 				void Shutdown();
+				/// @brief Adapte les cibles à une nouvelle taille.
+				/// @param w Largeur.
+				/// @param h Hauteur.
 				void OnResize(uint32 w, uint32 h);
 
+				/// @brief Change la configuration.
+				/// @param c Configuration.
 				void SetConfig(const NkPostConfig &c) {
 					mCfg = c;
 				}
 
+				/// @brief La configuration, modifiable.
+				/// @return La configuration.
 				NkPostConfig &GetConfig() {
 					return mCfg;
 				}
 
+				/// @brief Applique les post-traitements à une image.
+				/// @param cmd Liste de commandes.
+				/// @param hdrIn Image à large plage lumineuse.
+				/// @param depth Profondeur.
+				/// @param velocity Vecteurs de mouvement.
+				/// @return L'image traitée.
 				NkTexHandle Execute(NkICommandBuffer *cmd, NkTexHandle hdrIn, NkTexHandle depth,
 									NkTexHandle velocity = NkTexHandle::Null());
 
@@ -75,12 +99,12 @@ namespace nkentseu {
 				/// (clipZ01 + jitter compris, cf. NkRender3D::GetRenderInvViewProj) :
 				/// recalculée depuis la caméra, elle divergerait en silence.
 				struct NkSSAOFrame {
-						NkMat4f invViewProj;
-						NkVec3f camPos;
+						NkMat4f invViewProj; ///< Inverse de la matrice vue-projection.
+						NkVec3f camPos; ///< Position de la caméra.
 						float32 focalY = 1.f; ///< P11 du proj (1/tan(fovY/2) ; 1/orthoSize en ortho)
-						NkVec3f camFwd;
-						float32 aspect = 1.f;
-						bool ortho = false;
+						NkVec3f camFwd; ///< Direction de la caméra.
+						float32 aspect = 1.f; ///< Rapport largeur sur hauteur.
+						bool ortho = false; ///< Vrai pour une projection orthographique.
 				};
 
 				/// @brief Phase H.3 : pass SSAO (depth-only). depthSrc = HDR depth
@@ -172,6 +196,19 @@ namespace nkentseu {
 				/// construction du graphe : faux = le nuanceur manque, et le graphe garde le TAA natif (le repli est
 				/// ecrit au journal).
 				bool EnsureTAAUShader();
+				/// @brief Suréchantillonne avec accumulation temporelle dans la passe en cours.
+				/// @param cmd Liste de commandes.
+				/// @param ldrIn Image courante.
+				/// @param histIn Image accumulée.
+				/// @param depth Profondeur.
+				/// @param reproj Matrice de reprojection.
+				/// @param useHistory Vrai pour employer l'historique.
+				/// @param rp Passe de rendu.
+				/// @param motion Vecteurs de mouvement.
+				/// @param renderW Largeur de rendu.
+				/// @param renderH Hauteur de rendu.
+				/// @param gigueNdcX Gigue en X.
+				/// @param gigueNdcY Gigue en Y.
 				void RunTAAUInPass(NkICommandBuffer *cmd, NkTextureHandle ldrIn, NkTextureHandle histIn,
 								   NkTextureHandle depth, const NkMat4f &reproj, bool useHistory, NkRenderPassHandle rp,
 								   NkTextureHandle motion, uint32 renderW, uint32 renderH, float32 gigueNdcX,
@@ -184,6 +221,8 @@ namespace nkentseu {
 				bool RunResolveMSInPass(NkICommandBuffer *cmd, NkTextureHandle colorMS, NkTextureHandle depthMS,
 										uint32 samples, NkRenderPassHandle rp);
 
+				/// @brief Dit si l'anticrénelage temporel est actif.
+				/// @return Vrai s'il l'est.
 				bool IsTAAEnabled() const;
 				/**
 				 * @brief (02/12/2026) Le TAA du feuillage est-il demande pour cette image ? Le bit
@@ -206,9 +245,26 @@ namespace nkentseu {
 				/// mauvais vecteur » de « je lis mal ».
 				void RunMotionDebugInPass(NkICommandBuffer *cmd, NkTextureHandle motion, float32 amplification,
 										  NkRenderPassHandle rp);
+				/// @brief Calcule l'occlusion en espace écran.
+				/// @param cmd Liste de commandes.
+				/// @param depth Profondeur.
+				/// @param normal Normales.
+				/// @return La texture d'occlusion.
 				NkTexHandle RunSSAO(NkICommandBuffer *cmd, NkTexHandle depth, NkTexHandle normal);
+				/// @brief Calcule le halo.
+				/// @param cmd Liste de commandes.
+				/// @param hdr Image.
+				/// @return La texture du halo.
 				NkTexHandle RunBloom(NkICommandBuffer *cmd, NkTexHandle hdr);
+				/// @brief Réduit les hautes lumières.
+				/// @param cmd Liste de commandes.
+				/// @param hdr Image.
+				/// @return L'image réduite.
 				NkTexHandle RunTonemap(NkICommandBuffer *cmd, NkTexHandle hdr);
+				/// @brief Applique l'anticrénelage rapide.
+				/// @param cmd Liste de commandes.
+				/// @param ldr Image.
+				/// @return L'image lissée.
 				NkTexHandle RunFXAA(NkICommandBuffer *cmd, NkTexHandle ldr);
 
 				/// @brief Vrai si au moins un effet est actif dans la config : utilise par
@@ -223,6 +279,8 @@ namespace nkentseu {
 					return mToneTex;
 				}
 
+				/// @brief Dit si l'anticrénelage rapide est actif.
+				/// @return Vrai s'il l'est.
 				bool IsFXAAEnabled() const {
 					return mCfg.fxaa;
 				}
@@ -256,10 +314,15 @@ namespace nkentseu {
 				// FONCTION selon sa destination, donc il choisissait un SIGNE sans
 				// savoir qu'il le faisait. Maintenant il declare une DESTINATION, et
 				// la regle est appliquee au seul endroit qui la connait.
+				/// @brief La destination d'une copie d'image.
 				enum class NkBlitTarget {
-					NK_BlitTarget_Screen,
-					NK_BlitTarget_Target,
+					NK_BlitTarget_Screen, ///< L'écran.
+					NK_BlitTarget_Target, ///< Une cible hors écran.
 				};
+				/// @brief Copie une image vers une destination.
+				/// @param cmd Liste de commandes.
+				/// @param src Image.
+				/// @param target Destination.
 				void ExecuteBlit(NkICommandBuffer *cmd, NkTextureHandle src,
 								 NkBlitTarget target = NkBlitTarget::NK_BlitTarget_Screen);
 
@@ -421,11 +484,18 @@ namespace nkentseu {
 				/// sur toutes les hautes lumieres, la baie ET la tache de soleil (comme Unreal 5). Defaut :
 				/// kLocalExpoDefaultStrength (plan RENDU_TEMPS_REEL_PLAN_17-11.md §12).
 				static constexpr float32 kLocalExpoFullHighlights = 0.15f;
+				/// @brief Part des ombres relevées par l'exposition locale à pleine force.
 				static constexpr float32 kLocalExpoFullShadows = 0.85f;
 				/// @brief 0,5 (serie_y2) : la tache garde son eclat (L* 94,6, traceur 95,9) ; la baie b* -1,8 (traceur
 				///        -1,4)
 				static constexpr float32 kLocalExpoDefaultStrength = 0.5f;
+				/// @brief Convertit une force d'exposition locale en réglages des hautes lumières et des ombres.
+				/// @param force Force.
+				/// @param hautes Reçoit le réglage des hautes lumières.
+				/// @param shadows Reçoit celui des ombres.
 				static void LocalExposureFromStrength(float32 force, float32 *hautes, float32 *shadows);
+				/// @brief Fixe la force de l'exposition locale.
+				/// @param force Force.
 				void SetExpositionLocaleForce(float32 force);
 
 			private:

@@ -53,6 +53,8 @@ namespace nkentseu {
 				uint32 regular = 0;		 ///< valence 4 : le cas nominal d'un quad mesh
 				uint32 boundary = 0;	 ///< sur un bord : la valence n'y signifie pas la meme chose
 
+				/// @brief Le nombre total de pôles.
+				/// @return Le compte.
 				uint32 Total() const {
 					return valence3 + valence5 + valence6plus;
 				}
@@ -63,27 +65,32 @@ namespace nkentseu {
 		/// parfaite n'existe pas sur un maillage importe, et un seuil code en dur
 		/// ici imposerait un jugement a tous les appelants.
 		struct NkMeshSymmetry {
-				float32 x = 0.f, y = 0.f, z = 0.f;
+				float32 x = 0.f, y = 0.f, z = 0.f; ///< Part de symétrie selon chaque axe.
 
+				/// @brief L'axe le plus symétrique.
+				/// @return Son numéro.
 				int32 BestAxis() const {
 					if (x >= y && x >= z)
 						return 0;
 					return (y >= z) ? 1 : 2;
 				}
 
+				/// @brief La meilleure part de symétrie.
+				/// @return La part.
 				float32 BestRatio() const {
 					const int32 a = BestAxis();
 					return (a == 0) ? x : (a == 1 ? y : z);
 				}
 		};
 
+		/// @brief Les mesures d'un maillage.
 		struct NkMeshStats {
 				// ── Comptage, sur identite SOUDEE ────────────────────────────────
 				uint32 verts = 0;	 ///< sommets topologiques (copies coincidentes fusionnees)
 				uint32 rawVerts = 0; ///< sommets bruts (avant soudure) : ecart = duplication par coin
-				uint32 edges = 0;
-				uint32 faces = 0;
-				uint32 tris = 0, quads = 0, ngons = 0;
+				uint32 edges = 0; ///< Nombre d'arêtes.
+				uint32 faces = 0; ///< Nombre de faces.
+				uint32 tris = 0, quads = 0, ngons = 0; ///< Triangles, quadrilatères et polygones.
 
 				// ── Sante topologique ────────────────────────────────────────────
 				uint32 boundaryEdges = 0;	 ///< portees par UNE face : le maillage est ouvert la
@@ -92,13 +99,14 @@ namespace nkentseu {
 				uint32 degenerateFaces = 0;	 ///< aire quasi nulle
 
 				// ── Forme ────────────────────────────────────────────────────────
-				NkMeshPoles poles;
-				NkMeshSymmetry symmetry;
+				NkMeshPoles poles; ///< Les pôles.
+				NkMeshSymmetry symmetry; ///< La symétrie.
 				float32 quadRatio = 0.f; ///< quads / faces : 1 = full quad
+				/// @brief Longueur des arêtes, minimale, maximale et moyenne.
 				float32 edgeMin = 0.f, edgeMax = 0.f, edgeMean = 0.f;
 				float32 edgeDeviation = 0.f; ///< ecart-type / moyenne : 0 = densite parfaitement homogene
-				float32 area = 0.f;
-				NkVec3f bboxMin{}, bboxMax{};
+				float32 area = 0.f; ///< Aire.
+				NkVec3f bboxMin{}, bboxMax{}; ///< Boîte englobante.
 
 				/// @brief CARACTERISTIQUE D'EULER V - E + F. Sur un maillage FERME et
 				/// manifold, elle vaut 2 - 2g ou g est le genre (nombre d'anses) :
@@ -111,15 +119,20 @@ namespace nkentseu {
 				/// calcule sur un maillage ouvert n'a aucun sens.
 				int32 genus = -1;
 
+				/// @brief Dit si le maillage est fermé.
+				/// @return Vrai si oui.
 				bool IsClosed() const {
 					return boundaryEdges == 0;
 				}
 
+				/// @brief Dit si le maillage est régulier partout.
+				/// @return Vrai si oui.
 				bool IsManifold() const {
 					return nonManifoldEdges == 0;
 				}
 		};
 
+		/// @brief Les analyses d'un maillage.
 		class NkMeshAnalysis {
 			public:
 				/// @brief `symEps` : tolerance de la recherche de vis-a-vis miroir, en

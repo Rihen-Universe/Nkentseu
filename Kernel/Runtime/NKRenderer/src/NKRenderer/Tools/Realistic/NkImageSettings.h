@@ -51,28 +51,29 @@ namespace nkentseu {
 				// ── L'AMBIANCE ──
 				bool ibl = false;		///< elle vient du ciel ; faux : une couleur unie
 				float32 iblForce = 0.f; ///< 0 a 2 ; la teinte porte le reste (NkRrComputeAmbient)
-				float32 iblTint[3] = {1.f, 1.f, 1.f};
+				float32 iblTint[3] = {1.f, 1.f, 1.f}; ///< Teinte de l'éclairage par image.
 
 				/// @brief ── LES OMBRES DU SOLEIL ──
 				struct ShadowSettings {
 						float32 biaisNormal = 0.f; ///< en texels
-						float32 biaisPente = 0.f;
-						float32 douceur = 0.005f;
+						float32 biaisPente = 0.f; ///< Décalage selon la pente.
+						float32 douceur = 0.005f; ///< Douceur.
 						int32 quality = 4; ///< NkVSMShadowQuality : 0 dure, 1 PCF3, 2 PCF5, 3 Poisson, 4 PCSS
-						uint32 cascades = 1;
+						uint32 cascades = 1; ///< Nombre de cascades.
 						uint32 tile = 1024;				///< la premiere cascade, en pixels
 						bool fittedToCasters = true; ///< la vue de NKCraft : la cascade couvre les porteurs d'ombre
-						bool tightFit = false;
+						bool tightFit = false; ///< Vrai pour ajuster au plus près.
 						bool bornes = false; ///< la cascade calee sur [mn, mx] (le batiment, pas son paysage)
-						float32 mn[3] = {0.f, 0.f, 0.f}, mx[3] = {0.f, 0.f, 0.f};
+						float32 mn[3] = {0.f, 0.f, 0.f}, mx[3] = {0.f, 0.f, 0.f}; ///< Boîte à couvrir.
 				} shadows;
 
 				/// @brief ── LE BROUILLARD ──
 				struct FogSettings {
-						bool active = false;
-						float32 color[3] = {0.5f, 0.6f, 0.7f};
+						bool active = false; ///< Vrai pour activer le brouillard.
+						float32 color[3] = {0.5f, 0.6f, 0.7f}; ///< Couleur.
 						float32 density = 0.f; ///< 0 : la loi lineaire, de `debut` a `fin`
-						float32 begin = 100.f, end = 500.f;
+						float32 begin = 100.f, end = 500.f; ///< Début et fin.
+						/// @brief Base, épaisseur, souffle et vitesse.
 						float32 base = 0.f, thickness = 0.f, souffle = 0.f, speed = 0.1f;
 				} brume;
 
@@ -82,10 +83,12 @@ namespace nkentseu {
 				NkPostConfig post;
 				/// @brief l'exposition locale : sa force (0 eteinte) ; negative : les deux contrastes bruts ci-dessous
 				float32 expoLocaleForce = 0.f;
+				/// @brief Exposition locale des hautes lumières et des ombres.
 				float32 expoLocaleHautes = 0.f, localExposureShadows = 1.f;
 				// ── LES REFLETS DES MATIERES ──
 				bool reflectionF0 = false;		  ///< le poids F0 x A + B (NkRender3D::SetPoidsRefletF0)
 				bool tracerBrdfTable = false; ///< la table (A, B) que le traceur integre
+				/// @brief Construit les réglages par défaut.
 				NkRrImageSettings();
 		};
 
@@ -97,14 +100,14 @@ namespace nkentseu {
 
 		/// @brief CE QU'ON POSE. Le ciel recuit ses cubes (un calcul au processeur) : jamais a chaque image.
 		enum NkRrImagePart : uint32 {
-			NK_RrImagePart_Post = 1u,
-			NK_RrImagePart_Shadows = 2u,
+			NK_RrImagePart_Post = 1u, ///< Post-traitements.
+			NK_RrImagePart_Shadows = 2u, ///< Ombres.
 			NK_RrImagePart_Ambiance = 4u, ///< l'IBL, le ciel dessine ou non, sa force
-			NK_RrImagePart_Materials = 8u,
-			NK_RrImagePart_Local_Exposure = 16u,
-			NK_RrImagePart_Sky = 32u,
-			NK_RrImagePart_Background = 64u,
-			NK_RrImagePart_All = 127u
+			NK_RrImagePart_Materials = 8u, ///< Matériaux.
+			NK_RrImagePart_Local_Exposure = 16u, ///< Exposition locale.
+			NK_RrImagePart_Sky = 32u, ///< Ciel.
+			NK_RrImagePart_Background = 64u, ///< Fond.
+			NK_RrImagePart_All = 127u ///< Toutes les parties.
 		};
 
 		/// @brief LA fonction qui pose les reglages dans le moteur.
@@ -116,6 +119,10 @@ namespace nkentseu {
 		///        (lunes,
 		/// etoiles, vent).
 		NkSkyParams NkRrImageBakedSky(const NkSkyParams &ciel);
+		/// @brief Cuit le ciel dans le moteur.
+		/// @param r Moteur.
+		/// @param ciel Paramètres.
+		/// @return Faux en cas d'échec.
 		bool NkRrImageBakeSky(NkRenderer *r, const NkSkyParams &ciel);
 
 		/// @brief Le soleil du ciel comme lumiere de la scene ; faux s'il n'eclaire pas.
@@ -125,22 +132,35 @@ namespace nkentseu {
 
 		/// @brief UN NIVEAU de la meme description : 0 complet (rien ne change), 1 moyen, 2 telephone.
 		enum class NkRrImageLevel : uint8 {
-			NK_RrImageLevel_Full = 0,
-			NK_RrImageLevel_Medium = 1,
-			NK_RrImageLevel_Phone = 2
+			NK_RrImageLevel_Full = 0, ///< Niveau complet.
+			NK_RrImageLevel_Medium = 1, ///< Niveau moyen.
+			NK_RrImageLevel_Phone = 2 ///< Niveau téléphone.
 		};
+		/// @brief Applique un niveau de qualité aux réglages.
+		/// @param d Réglages, modifiés.
+		/// @param n Niveau.
 		void NkRrImageApplyLevel(NkRrImageSettings &d, NkRrImageLevel n);
 
 		/// LE FICHIER .nkimage : du texte, une valeur par ligne, corrigeable a la main (« cle valeur [bits] » : les
 		/// bits rendent le nombre exact ; si la valeur a ete changee a la main, c'est elle qui compte).
 		void NkRrImagePath(const char *scenePath, char *dst, usize cap); ///< piece.nkscene -> piece.nkimage
+		/// @brief Écrit les réglages sur disque.
+		/// @param path Chemin.
+		/// @param d Réglages.
+		/// @return Faux en cas d'échec.
 		bool NkRrImageWrite(const char *path, const NkRrImageSettings &d);
 
+		/// @brief Le compte rendu d'une lecture de réglages.
 		struct NkRrImageSummary {
-				bool read = false;
+				bool read = false; ///< Vrai si le fichier a été lu.
 				int32 placedCount = 0, inconnues = 0; ///< des lignes comprises, des lignes dont le nom n'existe pas
 		};
 
+		/// @brief Relit les réglages.
+		/// @param path Chemin.
+		/// @param d Reçoit les réglages.
+		/// @param b Reçoit le compte rendu.
+		/// @return Faux en cas d'échec.
 		bool NkRrImageReadFile(const char *path, NkRrImageSettings &d, NkRrImageSummary *b = nullptr);
 		/// @brief Le nombre de champs differents (au bit) ; `total` : le nombre de champs decrits.
 		int32 NkRrImageDeviations(const NkRrImageSettings &a, const NkRrImageSettings &b, int32 *total = nullptr);

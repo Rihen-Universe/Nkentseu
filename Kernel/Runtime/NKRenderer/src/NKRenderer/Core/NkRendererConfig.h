@@ -29,6 +29,7 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/// @brief L'interface graphique, reprise du module graphique.
 		using NkGraphicsApi = graphics::NkGraphicsApi;
 
 		// =====================================================================
@@ -38,8 +39,9 @@ namespace nkentseu {
 		//   ex. un viewer model 3D : NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow |
 		//   NK_SubsystemFlags_Post_Process ex. tout : NK_SubsystemFlags_All
 		// =====================================================================
+		/// @brief Les sous-systèmes du moteur, à combiner.
 		enum NkSubsystemFlags : uint32 {
-			NK_SubsystemFlags_None = 0,
+			NK_SubsystemFlags_None = 0, ///< Aucun sous-système.
 			NK_SubsystemFlags_Render_2D = 1u << 0,	  ///< batched sprites/shapes/lines
 			NK_SubsystemFlags_Render_3D = 1u << 1,	  ///< mesh draw 3D
 			NK_SubsystemFlags_Text = 1u << 2,		  ///< NKFont bridge (depend de RENDER2D)
@@ -56,20 +58,33 @@ namespace nkentseu {
 
 			/// @brief Bundles courants
 			NK_SubsystemFlags_2D_Essentials = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Text,
-			NK_SubsystemFlags_3D_Base =
+			NK_SubsystemFlags_3D_Base = ///< Le socle du rendu 3D.
 				NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow | NK_SubsystemFlags_Post_Process,
+			/// @brief Les outils de mise au point.
 			NK_SubsystemFlags_Debug = NK_SubsystemFlags_Overlay | NK_SubsystemFlags_Simulation,
-			NK_SubsystemFlags_All = 0xFFFFFFFFu,
+			NK_SubsystemFlags_All = 0xFFFFFFFFu, ///< Tous les sous-systèmes.
 		};
 
+		/// @brief Réunit deux ensembles de sous-systèmes.
+		/// @param a Premier ensemble.
+		/// @param b Second ensemble.
+		/// @return La réunion.
 		inline NkSubsystemFlags operator|(NkSubsystemFlags a, NkSubsystemFlags b) noexcept {
 			return static_cast<NkSubsystemFlags>(static_cast<uint32>(a) | static_cast<uint32>(b));
 		}
 
+		/// @brief Les sous-systèmes communs à deux ensembles.
+		/// @param a Premier ensemble.
+		/// @param b Second ensemble.
+		/// @return L'intersection.
 		inline NkSubsystemFlags operator&(NkSubsystemFlags a, NkSubsystemFlags b) noexcept {
 			return static_cast<NkSubsystemFlags>(static_cast<uint32>(a) & static_cast<uint32>(b));
 		}
 
+		/// @brief Dit si un ensemble contient un sous-système.
+		/// @param set L'ensemble.
+		/// @param f Le sous-système.
+		/// @return Vrai s'il le contient.
 		inline bool NkHasFlag(NkSubsystemFlags set, NkSubsystemFlags f) noexcept {
 			return (static_cast<uint32>(set) & static_cast<uint32>(f)) != 0;
 		}
@@ -77,25 +92,28 @@ namespace nkentseu {
 		// =====================================================================
 		// Quality / Pipeline
 		// =====================================================================
+		/// @brief Le niveau de qualité du rendu.
 		enum class NkRenderQuality : uint8 {
-			NK_RenderQuality_Mobile = 0,
-			NK_RenderQuality_Low = 1,
-			NK_RenderQuality_Medium = 2,
-			NK_RenderQuality_High = 3,
-			NK_RenderQuality_Ultra = 4,
-			NK_RenderQuality_Cinematic = 5,
+			NK_RenderQuality_Mobile = 0, ///< Appareil mobile.
+			NK_RenderQuality_Low = 1, ///< Bas.
+			NK_RenderQuality_Medium = 2, ///< Moyen.
+			NK_RenderQuality_High = 3, ///< Haut.
+			NK_RenderQuality_Ultra = 4, ///< Très haut.
+			NK_RenderQuality_Cinematic = 5, ///< Qualité de film.
 		};
 
+		/// @brief La façon d'organiser le rendu.
 		enum class NkPipelineMode : uint8 {
 			NK_PipelineMode_Forward = 0,	  ///< simple, mobile-friendly
 			NK_PipelineMode_Deferred = 1,	  ///< many lights, no forward MSAA
 			NK_PipelineMode_Forward_Plus = 2, ///< clustered light culling, MSAA-friendly (default desktop)
-			NK_PipelineMode_Tiled_Deferred = 3,
+			NK_PipelineMode_Tiled_Deferred = 3, ///< Différé par tuiles.
 		};
 
 		// =====================================================================
 		// Sub-configs
 		// =====================================================================
+		/// @brief La configuration des ombres.
 		struct NkShadowConfig {
 				/// @brief NB: pour ne PAS allouer le sous-systeme shadow, retirer NK_SubsystemFlags_Shadow
 				/// des subsystems flags. Ce `enabled` est un toggle runtime (active/desactive
@@ -103,15 +121,15 @@ namespace nkentseu {
 				bool enabled = true;
 				uint32 cascadeCount = 4;  ///< CSM split count (UE5 utilise 4)
 				uint32 resolution = 2048; ///< par cascade
-				float32 maxDistance = 200.f;
+				float32 maxDistance = 200.f; ///< Distance au-delà de laquelle il n'y a plus d'ombre.
 				float32 cascadeLambda = 0.85f; ///< 0=lineaire, 1=logarithmique
 				bool softShadows = true;	   ///< PCF 3x3
 				/// @brief PCSS PAR DEFAUT (decision de Rihen, 10 aout) : contact net,
 				/// penombre qui grandit : le comportement d'une vraie source.
 				bool pcss = true;
-				float32 normalBias = 0.005f;
-				float32 depthBias = 1.25f;
-				uint32 poissonSamples = 16;
+				float32 normalBias = 0.005f; ///< Décalage le long de la normale contre les taches d'ombre.
+				float32 depthBias = 1.25f; ///< Décalage de profondeur.
+				uint32 poissonSamples = 16; ///< Nombre d'échantillons de la pénombre.
 				// ── Reglages REELLEMENT transmis aux shadow maps (2026-08) ──────
 				/// @brief Les deux champs de biais ci-dessus datent d'une autre
 				/// implementation et n'atteignaient JAMAIS les shadow maps
@@ -178,9 +196,9 @@ namespace nkentseu {
 		///   PERSONNALISE : la courbe choisie (NkPostConfig::courbe), l'exposition, le contraste et la saturation
 		///                  (appliques meme sans colorGrading) ; halo, SSAO, table, vignette, grain comme configures.
 		enum class NkRenderLook : uint8 {
-			NK_RenderLook_Realistic = 0,
-			NK_RenderLook_Drawn = 1,
-			NK_RenderLook_Custom = 2,
+			NK_RenderLook_Realistic = 0, ///< Rendu réaliste.
+			NK_RenderLook_Drawn = 1, ///< Rendu dessiné.
+			NK_RenderLook_Custom = 2, ///< Réglages personnels.
 		};
 		/// @brief Courbe de tons du style Personnalise (le Realiste garde ACES). AUCUNE borne simplement la couleur a
 		///        [0, 1].
@@ -189,18 +207,19 @@ namespace nkentseu {
 		/// renderer::NkCourbeTons existe deja : la courbe a points de l'etalonnage (Tools/PostProcess/NkColorGrading.h)
 		/// ; tout fichier qui incluait les deux (NKCraft : NkDemo3D.cpp, NkRealisticRender.cpp) ne compilait plus.
 		enum class NkToneOperator : uint8 {
-			NK_ToneOperator_Aces = 0,
-			NK_ToneOperator_Neutral = 1,
-			NK_ToneOperator_Reinhard = 2,
-			NK_ToneOperator_None = 3,
+			NK_ToneOperator_Aces = 0, ///< Courbe filmique de référence.
+			NK_ToneOperator_Neutral = 1, ///< Courbe neutre.
+			NK_ToneOperator_Reinhard = 2, ///< Courbe de Reinhard.
+			NK_ToneOperator_None = 3, ///< Sans courbe.
 		};
 
+		/// @brief La configuration des post-traitements.
 		struct NkPostConfig {
 				/// @brief Tone mapping
 				bool toneMapping = true;
 				bool aces = true; ///< ACES Filmic ; sinon Reinhard
-				float32 exposure = 1.f;
-				float32 gamma = 2.2f;
+				float32 exposure = 1.f; ///< Exposition.
+				float32 gamma = 2.2f; ///< Correction gamma.
 				/// @brief Garde-fou HDR : borne max des valeurs HDR AVANT bloom + tonemap. Protege
 				/// le materiel d'un emballement (valeurs HDR pathologiques -> bloom geant ->
 				/// surcharge GPU -> extinction PC, cf. scenes sur-exposees facon Blender/UE).
@@ -220,22 +239,22 @@ namespace nkentseu {
 				/// de la passe (x kNkAcesWhitePoint / exposition resolue).
 				float32 bloomThreshold = 1.f;
 				float32 bloomStrength = 1.5f; ///< intensite de la halo
-				uint32 bloomPasses = 6;
+				uint32 bloomPasses = 6; ///< Nombre de niveaux du halo.
 				// (09/12/2026) LE HALO DU TRACEUR (NkFinitionImage, Halo) : > 0, la loi du traceur, son
 				// rayon en fraction de la HAUTEUR rendue. Le seuil se lit alors en lumiere EXPOSEE (bloomThreshold /
 				// exposition, sans le blanc d'ACES : le traceur irradie des 1, le temps reel des 7,24) et les six
 				// niveaux de la remontee sont ponderes pour rendre trois gaussiennes r, 2r, 4r (0,5 0,3 0,2) au lieu de
 				// l'eparpillement unique (0,7 : 55 % de l'energie dans les 4 premiers pixels, le traceur 28 % ;
 				// outils\halo_sim.py du chantier). 0 : le halo d'avant, au bit.
-				float32 tracerBloomRadius = 0.f;
+				float32 tracerBloomRadius = 0.f; ///< Rayon du halo du traceur, zéro pour le halo d'avant.
 				/// @brief SSAO (ground-truth ambient occlusion)
 				bool ssao = true;
 				float32 ssaoRadius = 0.5f; ///< en METRES depuis la v1 (rayon monde projete)
-				float32 ssaoBias = 0.025f;
+				float32 ssaoBias = 0.025f; ///< Décalage de l'occlusion en espace écran contre les taches.
 				/// @brief Poids de l'obscurance dans le tonemap. 0 = AO nulle meme si la
 				/// passe tourne : le reglage honnete pour « attenuer sans couper ».
 				float32 ssaoIntensity = 1.f;
-				uint32 ssaoSamples = 32;
+				uint32 ssaoSamples = 32; ///< Nombre d'échantillons de l'occlusion.
 				/// @brief (02/12/2026) Le SSAO lit la profondeur au CENTRE d'un
 				/// texel choisi sans ambiguite (pp_ssao.frag.nksl, NkCentreTexel), lecture ET reconstruction de la
 				/// position. La passe tourne en demi-resolution sur la profondeur pleine : le centre de ses pixels
@@ -270,11 +289,11 @@ namespace nkentseu {
 				bool hbao = false;			   ///< upgrade vers HBAO (qualite > SSAO)
 				/// @brief DOF
 				bool dof = false;
-				float32 dofFocusDist = 10.f;
-				float32 dofAperture = 0.1f;
+				float32 dofFocusDist = 10.f; ///< Distance de mise au point de la profondeur de champ.
+				float32 dofAperture = 0.1f; ///< Ouverture de la profondeur de champ.
 				/// @brief Motion blur
 				bool motionBlur = false;
-				float32 motionBlurShutter = 0.5f;
+				float32 motionBlurShutter = 0.5f; ///< Part du temps d'image pendant laquelle l'obturateur reste ouvert.
 				/// @brief AA
 				bool fxaa = true;
 				bool taa = false; ///< necessite history buffer + jittered proj
@@ -290,9 +309,10 @@ namespace nkentseu {
 				/// AUCUN nuanceur ; le Realiste l'ignore toujours, pour rester au bit). En log autour de 0,18, sur la
 				/// luminance apres la courbe, les rapports des canaux gardes. Borne a [0,01 ; 5].
 				float32 contrast = 1.f;
-				float32 saturation = 1.f;
+				float32 saturation = 1.f; ///< Saturation des couleurs.
 				/// @brief (07/12/2026) Le style de rendu et la courbe du Personnalise (voir NkRenderLook).
 				NkRenderLook renderLook = NkRenderLook::NK_RenderLook_Realistic;
+				/// @brief Courbe de réduction des hautes lumières.
 				NkToneOperator curve = NkToneOperator::NK_ToneOperator_Aces;
 				// Phase L : 3D LUT cinema (16^3 par defaut identity).
 				// Si lutStrength > 0, le tonemap blend la mapped color avec LUT(mapped).
@@ -331,16 +351,16 @@ namespace nkentseu {
 				/// @brief Bornes de la LUMINANCE mesuree : evitent qu'une scene quasi noire
 				/// (luma ~1e-5) fasse exploser l'exposure, ou qu'un flash la tue.
 				float32 autoExposureMinLuma = 0.002f;
-				float32 autoExposureMaxLuma = 8.f;
+				float32 autoExposureMaxLuma = 8.f; ///< Luminance maximale prise par l'exposition automatique.
 				/// @brief Bornes de l'EXPOSURE resultante (key / luma), appliquees dans le tonemap.
 				float32 autoExposureMinExp = 0.05f;
-				float32 autoExposureMaxExp = 40.f;
+				float32 autoExposureMaxExp = 40.f; ///< Exposition automatique maximale.
 				/// @brief (28/11/2026) LA TOLERANCE AVEC HYSTERESIS, en IL : l'exposition ne repart que si la
 				/// cible s'ecarte de plus de autoExposureToleranceIL, puis va jusqu'a moins de autoExposureEvStop
 				/// (PP_AutoExposure). 0 : l'adaptation continue d'avant, a l'identique (NKCraft, le film, PV3DE). Noge
 				/// pose 0,25 / 0,05 (Noge/Rendu/NkRenduNoge.h). Override : NK_AUTOEXP_TOLERANCE=<IL> (0 : coupee).
 				float32 autoExposureToleranceIL = 0.f;
-				float32 autoExposureEvStop = 0.05f;
+				float32 autoExposureEvStop = 0.05f; ///< Pas d'exposition, en indices de lumination.
 				/// @brief SSR
 				bool ssr = false;
 				/// @brief (02/12/2026) Les reflets dans l'ecran BASCULABLES en cours de route : SetPostConfig
@@ -352,7 +372,7 @@ namespace nkentseu {
 				bool ssrBasculable = false;
 				/// @brief Vignette / grain
 				bool vignette = false;
-				float32 vignetteIntensity = 0.4f;
+				float32 vignetteIntensity = 0.4f; ///< Force de l'assombrissement des bords.
 				/// @brief (02/12/2026) LE GRAIN DE FILM, lu par pp_tonemap (avant : par AUCUNE passe) :
 				/// apres la table de couleurs, chaque pixel x (1 + 0,25 force n (1 - luminance)), n un bruit
 				/// triangulaire dans
@@ -368,8 +388,9 @@ namespace nkentseu {
 				float32 sharpness = 0.f;
 		};
 
+		/// @brief La configuration de l'éclairage par image.
 		struct NkIBLConfig {
-				bool enabled = true;
+				bool enabled = true; ///< Vrai pour l'activer.
 				// AMBIANCE : c'est CETTE valeur qui fait foi. Elle est reappliquee
 				// a l'initialisation et ecrasait donc le defaut pose dans
 				// NkRender3D -- l'ambiance restait a 0.3 malgre le changement. A
@@ -387,12 +408,12 @@ namespace nkentseu {
 				///   et l'utilise comme source pour les convolutions IBL CPU.
 				///   Cache disque automatique (cf. NkEnvironmentSystem).
 				bool useHDR = false;
-				NkString hdrPath = "";
+				NkString hdrPath = ""; ///< Chemin de l'image à large plage lumineuse.
 
 				/// @brief Couleurs du gradient procedural (si useHDR=false).
 				math::NkVec3f skyTop = {0.40f, 0.55f, 0.80f};
-				math::NkVec3f horizon = {0.45f, 0.48f, 0.52f};
-				math::NkVec3f ground = {0.10f, 0.08f, 0.06f};
+				math::NkVec3f horizon = {0.45f, 0.48f, 0.52f}; ///< Couleur de l'horizon sans image.
+				math::NkVec3f ground = {0.10f, 0.08f, 0.06f}; ///< Couleur du sol sans image.
 
 				/// @brief Phase N v0.5 : afficher le cubemap d'environnement en arriere-plan
 				/// (skybox). Sinon le fond reste celui du clear color du framebuffer.
@@ -401,11 +422,12 @@ namespace nkentseu {
 				bool drawSkybox = false;
 		};
 
+		/// @brief La configuration des amas de lampes.
 		struct NkClusterConfig {
-				uint32 tilesX = 16;
-				uint32 tilesY = 9;
+				uint32 tilesX = 16; ///< Nombre de tuiles en largeur.
+				uint32 tilesY = 9; ///< Nombre de tuiles en hauteur.
 				uint32 sliceCount = 24; ///< depth slices (logarithmique)
-				uint32 maxLightsPerCluster = 256;
+				uint32 maxLightsPerCluster = 256; ///< Nombre maximal de lampes par amas.
 		};
 
 		/**
@@ -433,7 +455,7 @@ namespace nkentseu {
 		 * intuitif pour les artistes.
 		 */
 		struct NkUnitSystem {
-				float32 metersPerUnit = 1.f;
+				float32 metersPerUnit = 1.f; ///< Longueur d'une unité du monde, en mètres.
 
 				/// @brief m -> units : pratique pour ecrire "MetersToUnits(0.5f)" et que
 				/// ca donne le scale correct quelle que soit l'echelle globale.
@@ -441,6 +463,9 @@ namespace nkentseu {
 					return metersPerUnit > 0.f ? meters / metersPerUnit : meters;
 				}
 
+				/// @brief Convertit des unités du monde en mètres.
+				/// @param units La longueur en unités.
+				/// @return La longueur en mètres.
 				float32 UnitsToMeters(float32 units) const noexcept {
 					return units * metersPerUnit;
 				}
@@ -459,10 +484,14 @@ namespace nkentseu {
 			return sUnits;
 		}
 
+		/// @brief Les unités du monde en vigueur.
+		/// @return Le système d'unités.
 		inline const NkUnitSystem &NkUnits() noexcept {
 			return NkUnitsMutable();
 		}
 
+		/// @brief Fixe les unités du monde.
+		/// @param u Le système d'unités.
 		inline void NkSetUnits(const NkUnitSystem &u) noexcept {
 			NkUnitsMutable() = u;
 		}
@@ -473,23 +502,23 @@ namespace nkentseu {
 		struct NkRendererConfig {
 				/// @brief Backend & resolution
 				NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
-				uint32 width = 1280;
-				uint32 height = 720;
+				uint32 width = 1280; ///< Largeur de la surface, en pixels.
+				uint32 height = 720; ///< Hauteur de la surface, en pixels.
 
 				/// @brief Sous-systemes actifs (opt-in granulaire)
 				NkSubsystemFlags subsystems = NK_SubsystemFlags_All;
 
 				/// @brief Pipeline & qualite
 				NkPipelineMode pipeline = NkPipelineMode::NK_PipelineMode_Forward_Plus;
-				NkRenderQuality quality = NkRenderQuality::NK_RenderQuality_High;
-				bool hdr = true;
-				bool vsync = true;
-				uint32 msaaSamples = 1;
+				NkRenderQuality quality = NkRenderQuality::NK_RenderQuality_High; ///< Niveau de qualité.
+				bool hdr = true; ///< Vrai pour rendre en large plage lumineuse.
+				bool vsync = true; ///< Vrai pour la synchronisation verticale.
+				uint32 msaaSamples = 1; ///< Nombre d'échantillons par pixel.
 
 				/// @brief Limites
 				uint32 maxLights = 256;
-				uint32 maxParticles = 100000;
-				uint32 maxMeshes = 65536;
+				uint32 maxParticles = 100000; ///< Nombre maximal de particules.
+				uint32 maxMeshes = 65536; ///< Nombre maximal de maillages.
 
 				// ─── Frames in flight (ring buffer per-frame UBO) ───────────────
 				/// @brief Combien de copies des UBOs per-frame (camera, lights, object) le
@@ -509,9 +538,9 @@ namespace nkentseu {
 
 				/// @brief Sous-configs (consultees seulement si le sous-systeme est actif)
 				NkShadowConfig shadow;
-				NkPostConfig postProcess;
-				NkIBLConfig ibl;
-				NkClusterConfig cluster;
+				NkPostConfig postProcess; ///< Post-traitements.
+				NkIBLConfig ibl; ///< Éclairage par image.
+				NkClusterConfig cluster; ///< Amas de lampes.
 
 				/// @brief Voxel Ambient Occlusion (occlusion de proximite via voxelisation 3D).
 				/// Cout non negligeable (texture 3D + compute) ; opt-in / desactive par
@@ -528,18 +557,25 @@ namespace nkentseu {
 
 				/// @brief Debug
 				bool debugOverlay = false;
-				bool wireframe = false;
+				bool wireframe = false; ///< Vrai pour l'affichage en fil de fer.
 				bool validation = false; ///< active validation layer (Vulkan)
 
 				// ─── Helpers ────────────────────────────────────────────────────
+				/// @brief Dit si un sous-système est demandé.
+				/// @param f Le sous-système.
+				/// @return Vrai s'il l'est.
 				bool Has(NkSubsystemFlags f) const noexcept {
 					return NkHasFlag(subsystems, f);
 				}
 
+				/// @brief Demande un sous-système.
+				/// @param f Le sous-système.
 				void Enable(NkSubsystemFlags f) noexcept {
 					subsystems = subsystems | f;
 				}
 
+				/// @brief Retire un sous-système.
+				/// @param f Le sous-système.
 				void Disable(NkSubsystemFlags f) noexcept {
 					subsystems =
 						static_cast<NkSubsystemFlags>(static_cast<uint32>(subsystems) & ~static_cast<uint32>(f));
@@ -548,6 +584,11 @@ namespace nkentseu {
 				// =================================================================
 				// Presets
 				// =================================================================
+				/// @brief Configuration pour un jeu.
+				/// @param api Interface graphique.
+				/// @param w Largeur.
+				/// @param h Hauteur.
+				/// @return La configuration.
 				static NkRendererConfig ForGame(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL,
 												uint32 w = 1920, uint32 h = 1080) {
 					NkRendererConfig c;
@@ -574,6 +615,11 @@ namespace nkentseu {
 					return c;
 				}
 
+				/// @brief Configuration pour un film.
+				/// @param api Interface graphique.
+				/// @param w Largeur.
+				/// @param h Hauteur.
+				/// @return La configuration.
 				static NkRendererConfig ForFilm(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_Vulkan,
 												uint32 w = 3840, uint32 h = 2160) {
 					NkRendererConfig c;
@@ -606,6 +652,11 @@ namespace nkentseu {
 					return c;
 				}
 
+				/// @brief Configuration pour la visualisation d'architecture.
+				/// @param api Interface graphique.
+				/// @param w Largeur.
+				/// @param h Hauteur.
+				/// @return La configuration.
 				static NkRendererConfig ForArchviz(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_Vulkan,
 												   uint32 w = 2560, uint32 h = 1440) {
 					NkRendererConfig c;
@@ -634,6 +685,11 @@ namespace nkentseu {
 					return c;
 				}
 
+				/// @brief Configuration pour un appareil mobile.
+				/// @param api Interface graphique.
+				/// @param w Largeur.
+				/// @param h Hauteur.
+				/// @return La configuration.
 				static NkRendererConfig ForMobile(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGLES,
 												  uint32 w = 1280, uint32 h = 720) {
 					NkRendererConfig c;
@@ -656,6 +712,11 @@ namespace nkentseu {
 					return c;
 				}
 
+				/// @brief Configuration pour un rendu 2D.
+				/// @param api Interface graphique.
+				/// @param w Largeur.
+				/// @param h Hauteur.
+				/// @return La configuration.
 				static NkRendererConfig For2D(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL, uint32 w = 1920,
 											  uint32 h = 1080) {
 					NkRendererConfig c;
@@ -676,6 +737,11 @@ namespace nkentseu {
 					return c;
 				}
 
+				/// @brief Configuration pour un éditeur.
+				/// @param api Interface graphique.
+				/// @param w Largeur.
+				/// @param h Hauteur.
+				/// @return La configuration.
 				static NkRendererConfig ForEditor(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL,
 												  uint32 w = 2560, uint32 h = 1440) {
 					NkRendererConfig c;
@@ -719,6 +785,11 @@ namespace nkentseu {
 					return c;
 				}
 
+				/// @brief Configuration pour un rendu hors écran.
+				/// @param api Interface graphique.
+				/// @param w Largeur.
+				/// @param h Hauteur.
+				/// @return La configuration.
 				static NkRendererConfig ForOffscreen(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_Vulkan,
 													 uint32 w = 3840, uint32 h = 2160) {
 					NkRendererConfig c = ForFilm(api, w, h);
@@ -751,6 +822,7 @@ namespace nkentseu {
 				/// normal. On la rend donc NOMMEE et VISIBLE -- jamais confondable avec
 				/// un reglage ordinaire.
 				uint32 qualityOverrideCount = 0;
+				/// @brief Dernier réglage de qualité imposé par surcharge, nul s'il n'y en a pas.
 				const char *qualityOverrideLast = nullptr;
 				bool qualityAuto = false; ///< vrai si le profil vient de ForTarget()
 
@@ -911,6 +983,10 @@ namespace nkentseu {
 				// ⚠️ NkCGXDetect ne sert PAS ici : mesure du 2026-09-02, son .cpp fait
 				// 3 lignes et ne contient aucune fonction -- c'est un fichier de macros,
 				// pas un detecteur.
+				/// @brief Configuration choisie selon la cible de compilation et la machine.
+				/// @param w Largeur, zéro pour la choisir.
+				/// @param h Hauteur, zéro pour la choisir.
+				/// @return La configuration.
 				static NkRendererConfig ForTarget(uint32 w = 0, uint32 h = 0) {
 					NkRendererConfig c;
 

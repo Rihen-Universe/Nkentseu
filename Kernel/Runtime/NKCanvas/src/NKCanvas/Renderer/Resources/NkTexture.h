@@ -51,9 +51,9 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		enum class NkTextureWrap : uint8 {
-			NK_TextureWrap_Clamp,
-			NK_TextureWrap_Repeat,
-			NK_TextureWrap_Mirror_Repeat,
+			NK_TextureWrap_Clamp, ///< Les coordonnées hors de la texture reprennent le texel du bord.
+			NK_TextureWrap_Repeat, ///< La texture se répète.
+			NK_TextureWrap_Mirror_Repeat, ///< La texture se répète en miroir.
 		};
 
 		// =========================================================================
@@ -66,14 +66,17 @@ namespace nkentseu {
 		 */
 		class NkTexture {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkTexture() = default;
 
+				/// @brief Détruit la texture et libère ses ressources.
 				~NkTexture() {
 					Destroy();
 				}
 
 				/// @brief Non-copyable (GPU resource ownership)
 				NkTexture(const NkTexture &) = delete;
+				/// @brief Affectation interdite.
 				NkTexture &operator=(const NkTexture &) = delete;
 
 				/// @brief Movable

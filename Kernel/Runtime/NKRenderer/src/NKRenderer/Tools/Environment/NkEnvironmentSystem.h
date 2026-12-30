@@ -40,6 +40,7 @@ namespace nkentseu {
 			NK_EnvSource_None = 2,		 ///< pas d'auto-load (textures creées mais vides)
 		};
 
+		/// @brief La configuration des cartes d'environnement.
 		struct NkEnvironmentConfig {
 				uint32 irradianceSize = 32; ///< taille du cubemap irradiance (D.2b : 32-64)
 				uint32 prefilterSize = 128; ///< taille du cubemap specular (D.2b : 128-512)
@@ -48,6 +49,7 @@ namespace nkentseu {
 				/// @brief Cache disque : active par defaut, fichiers dans le repertoire courant.
 				/// Mettre cacheDir = "" ou enableCache = false pour desactiver.
 				bool enableCache = true;
+				/// @brief Dossier du cache, vide pour le dossier courant.
 				const char *cacheDir = ""; // "" = repertoire courant
 
 				// Phase N v1 : convolutions irradiance + prefilter sur GPU
@@ -55,7 +57,7 @@ namespace nkentseu {
 				// le backend n'a pas de compute ou si un kernel echoue.
 				// Override runtime : NK_IBL_GPU=0 force le CPU ;
 				// NK_IBL_VERIFY=1 execute AUSSI le CPU et loggue l'ecart max.
-				bool gpuConvolution = true;
+				bool gpuConvolution = true; ///< Vrai pour filtrer sur la carte graphique.
 
 				// ── Source IBL (Phase N v0) ─────────────────────────────────────
 				/// @brief L'app choisit comment Init() initialise l'IBL. Retro-compat :
@@ -64,8 +66,8 @@ namespace nkentseu {
 
 				/// @brief Parametres du gradient sky (utilises si source == PROCEDURAL).
 				NkVec3f skyTop = {0.40f, 0.55f, 0.80f};
-				NkVec3f horizon = {0.45f, 0.48f, 0.52f};
-				NkVec3f ground = {0.10f, 0.08f, 0.06f};
+				NkVec3f horizon = {0.45f, 0.48f, 0.52f}; ///< Couleur de l'horizon.
+				NkVec3f ground = {0.10f, 0.08f, 0.06f}; ///< Couleur du sol.
 
 				/// @brief Chemin du .hdr equirect (utilise si source == HDR_FILE).
 				/// Le fichier doit etre une projection equirectangulaire 360 RGB96F.
@@ -152,13 +154,17 @@ namespace nkentseu {
 		// et a la reference Cycles (la meme table).
 		struct NkSkyParams; // plus bas
 
+		/// @brief Un ciel préparé pour le modèle analytique.
 		struct NkHosekSky {
-				NkHosekSkyCoeffs cur;
-				float32 scale = 1.f, fade = 1.f;
-				NkVec3f towardSun = {0.f, 1.f, 0.f};
-				NkVec3f sol = {0.10f, 0.08f, 0.06f};
+				NkHosekSkyCoeffs cur; ///< Coefficients courants du modèle de ciel.
+				float32 scale = 1.f, fade = 1.f; ///< Échelle et fondu.
+				NkVec3f towardSun = {0.f, 1.f, 0.f}; ///< Direction du soleil.
+				NkVec3f sol = {0.10f, 0.08f, 0.06f}; ///< Couleur du sol.
 		};
 
+		/// @brief Prépare le ciel analytique à partir des paramètres.
+		/// @param P Paramètres.
+		/// @param c Reçoit le ciel préparé.
 		void NkHosekSkyPrepare(const NkSkyParams &P, NkHosekSky &c);
 		/// @brief radiance du ciel dans la direction (dx, dy, dz) unitaire, Y en haut
 		NkVec3f NkHosekCielEval(const NkHosekSky &c, float32 dx, float32 dy, float32 dz);
@@ -177,12 +183,12 @@ namespace nkentseu {
 		/// independante du modele de base : on peut couvrir aussi bien un degrade
 		/// stylise qu'un ciel physique.
 		struct NkSkyParams {
-				NkSkyModel model = NkSkyModel::NK_SkyModel_Gradient;
+				NkSkyModel model = NkSkyModel::NK_SkyModel_Gradient; ///< Le modèle de ciel.
 
 				// ── Degrade (model == GRADIENT) ─────────────────────────────
-				NkVec3f skyTop = {0.40f, 0.55f, 0.80f};
-				NkVec3f horizon = {0.45f, 0.48f, 0.52f};
-				NkVec3f ground = {0.10f, 0.08f, 0.06f};
+				NkVec3f skyTop = {0.40f, 0.55f, 0.80f}; ///< Couleur du zénith.
+				NkVec3f horizon = {0.45f, 0.48f, 0.52f}; ///< Couleur de l'horizon.
+				NkVec3f ground = {0.10f, 0.08f, 0.06f}; ///< Couleur du sol.
 
 				// ── Soleil ──────────────────────────────────────────────────
 				/// @brief DIRECTION DE PROPAGATION, comme pour les lumieres du moteur :
@@ -198,7 +204,7 @@ namespace nkentseu {
 				/// @brief Le DISQUE solaire lui-meme. Sans lui le ciel physique n'a pas
 				/// de source visible, ce qui se remarque immediatement.
 				bool sunDisc = true;
-				float32 sunIntensity = 1.f;
+				float32 sunIntensity = 1.f; ///< Intensité du soleil.
 				/// @brief TEINTE du soleil. Le modele physique deduit deja la couleur du
 				/// ciel de la position du soleil et de la turbidite ; celle-ci
 				/// s'applique au DISQUE, pour un soleil volontairement chaud ou
@@ -206,7 +212,7 @@ namespace nkentseu {
 				NkVec3f sunColor = {1.f, 1.f, 1.f};
 
 				// ── Couche de nuages (optionnelle, par-dessus le modele) ────
-				bool clouds = false;
+				bool clouds = false; ///< Vrai pour dessiner des nuages.
 				/// @brief Couverture : 0 = ciel degage, 1 = entierement couvert. C'est
 				/// un SEUIL sur le bruit, pas une opacite -- d'ou son nom.
 				float32 cloudCoverage = 0.5f;
@@ -214,7 +220,7 @@ namespace nkentseu {
 				float32 cloudDensity = 1.f;
 				/// @brief Echelle : taille des motifs. Petit = gros nuages.
 				float32 cloudScale = 2.f;
-				NkVec3f cloudColor = {1.f, 1.f, 1.f};
+				NkVec3f cloudColor = {1.f, 1.f, 1.f}; ///< Couleur des nuages.
 				/// @brief VITESSE DE DEFILEMENT des nuages, en unites de bruit par seconde.
 				/// Sans effet sur la cuisson CPU (une cubemap est une image fixe) :
 				/// elle n'a de sens que pour le ciel evalue EN TEMPS REEL dans le
@@ -280,14 +286,15 @@ namespace nkentseu {
 				/// a passe la soiree a supprimer.
 				static constexpr int32 kMaxMoons = 2;
 
+				/// @brief Une lune.
 				struct NkSkyMoon {
 						/// @brief Direction VERS la lune (et non de propagation, contrairement
 						/// au soleil) : c'est « ou elle est dans le ciel », qui est la
 						/// facon dont on y pense.
 						NkVec3f direction = {0.4f, 0.5f, -0.75f};
 						float32 angularSize = 0.03f; ///< rayon apparent, en radians
-						NkVec3f color = {1.f, 0.97f, 0.92f};
-						float32 brightness = 1.f;
+						NkVec3f color = {1.f, 0.97f, 0.92f}; ///< Couleur de la lune.
+						float32 brightness = 1.f; ///< Luminosité.
 						/// @brief PHASE FORCEE, en option. Par defaut la phase se DEDUIT du
 						/// soleil : la lune est une sphere qu'il eclaire, le croissant
 						/// sort du calcul et change tout seul. C'est ce qu'on veut
@@ -304,15 +311,23 @@ namespace nkentseu {
 				};
 
 				int32 moonCount = 0; ///< 0 = aucune
-				NkSkyMoon moons[kMaxMoons];
+				NkSkyMoon moons[kMaxMoons]; ///< Les lunes.
 		};
 
+		/// @brief Le système des cartes d'environnement : ciel, filtrage et table de réflectance.
 		class NkEnvironmentSystem {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkEnvironmentSystem() = default;
+				/// @brief Libère le système.
 				~NkEnvironmentSystem();
 
+				/// @brief Initialise le système.
+				/// @param device Périphérique.
+				/// @param cfg Configuration.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *device, const NkEnvironmentConfig &cfg = {});
+				/// @brief Libère les ressources.
 				void Shutdown();
 
 				/// @brief Genere une cubemap procedurale gradient sky -> horizon -> ground
@@ -348,10 +363,14 @@ namespace nkentseu {
 					return mIrradiance;
 				}
 
+				/// @brief La carte préfiltrée.
+				/// @return La poignée.
 				NkTextureHandle GetPrefilterCubemap() const {
 					return mPrefilter;
 				}
 
+				/// @brief La table de réflectance.
+				/// @return La poignée.
 				NkTextureHandle GetBRDFLUT() const {
 					return mBrdfLUT;
 				}
@@ -365,14 +384,20 @@ namespace nkentseu {
 				/// cache disque la distingue.
 				void SetTracerBrdfTable(bool tracer);
 
+				/// @brief Dit si la table de réflectance est celle du traceur.
+				/// @return Vrai si oui.
 				bool GetTracerBrdfTable() const {
 					return mTracerBrdfTable;
 				}
 
+				/// @brief L'échantillonneur de l'environnement.
+				/// @return La poignée.
 				NkSamplerHandle GetEnvSampler() const {
 					return mEnvSampler;
 				}
 
+				/// @brief L'échantillonneur de la table.
+				/// @return La poignée.
 				NkSamplerHandle GetLUTSampler() const {
 					return mLutSampler;
 				}
@@ -398,6 +423,7 @@ namespace nkentseu {
 				// LoadProceduralEx lance le calcul du ciel et de son IBL sur un fil a part (le dernier demande gagne) ;
 				// Pump(), au debut de chaque image, envoie les textures d'un calcul fini et lance le suivant.
 				// NK_IBL_SYNCHRONE=1 : tout sur le fil de l'image, comme avant (contre-epreuve).
+				/// @brief Avance les calculs en attente.
 				void Pump();
 
 			private:

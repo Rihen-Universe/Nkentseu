@@ -10,7 +10,7 @@
 #include "NKGui/Core/NkGuiContext.h"
 #include "NKContainers/String/NkString.h"
 
-#include <cstdio>  // snprintf, fopen, fwrite — PAS de formateur a marqueurs
+#include <cstdio>  // snprintf, fopen, fwrite : PAS de formateur a marqueurs
 #include <cstring> // strcmp
 
 namespace nkentseu {
@@ -28,7 +28,7 @@ namespace nkentseu {
 					//    utilise la convention `Texte##identifiant` : la partie
 					//    apres `##` n'est jamais peinte. Un releve qui la
 					//    montrerait ferait chercher a l'ecran un texte qui n'y
-					//    est pas — exactement le contraire de ce qu'on demande a
+					//    est pas : exactement le contraire de ce qu'on demande a
 					//    cet instrument.
 					for (; i < cap - 1 && src[i]; ++i) {
 						if (src[i] == '#' && src[i + 1] == '#')
@@ -72,7 +72,7 @@ namespace nkentseu {
 				return;
 			}
 
-			// ⚠️ LE MARQUAGE DE L'INVISIBLE — C'EST LE CRITERE C2, ET C'EST ICI
+			// ⚠️ LE MARQUAGE DE L'INVISIBLE : C'EST LE CRITERE C2, ET C'EST ICI
 			//    QU'IL SE JOUE. `UiRects` REFUSAIT de publier ce qui n'etait pas
 			//    visible ; le releve confondait alors « absent » et « invisible »,
 			//    et un controle cable mais jamais peint restait indetectable. On
@@ -82,7 +82,7 @@ namespace nkentseu {
 			//    rectangle entierement dehors n'a aucune chance d'etre vu.
 			// ⚠️ SAUF POUR `Mesure` : quatre nombres qui ne sont pas une
 			//    geometrie ne se jugent pas comme une geometrie. Un zoom de 1 et un
-			//    deplacement nul sortiraient « vide,hors-vue » — une fausse alerte,
+			//    deplacement nul sortiraient « vide,hors-vue » : une fausse alerte,
 			//    et une fausse alerte apprend a ne plus lire l'instrument.
 			uint16 e = states;
 			if (nature != NkGuiNature::NK_GuiNature_Measure) {
@@ -217,7 +217,7 @@ namespace nkentseu {
 			// ⚠️ L'EN-TETE COMPTE, ET C'EST LE CRITERE C1. « 0 controle » doit se
 			//    lire comme un VERDICT, pas comme un fichier qu'on soupconne
 			//    tronque. C'est la difference entre « l'application ne montre
-			//    rien » et « l'application montre autre chose que prevu » —
+			//    rien » et « l'application montre autre chose que prevu »
 			//    personne n'a su la faire pendant trois etapes.
 			snprintf(buffer, sizeof(buffer),
 					 "# NKGui introspection : %d controle(s), %d hors-vue, %d degenere(s), %d perdue(s)\n"
@@ -259,7 +259,7 @@ namespace nkentseu {
 
 			// ⚠️ fwrite, PAS un formateur : cf. l'avertissement de l'en-tete.
 			//    NKGui ne depend pas de NKFileSystem et n'a pas a en dependre
-			//    pour ecrire un releve de diagnostic — ajouter une dependance de
+			//    pour ecrire un releve de diagnostic : ajouter une dependance de
 			//    module pour un fopen serait payer cher une ligne.
 			FILE *f = std::fopen(path, "wb");
 			if (!f)

@@ -59,8 +59,8 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkSheetGrid {
-				int32 columns = 1;
-				int32 lines = 1;
+				int32 columns = 1; ///< Nombre de colonnes de la grille.
+				int32 lines = 1; ///< Nombre de lignes de la grille.
 				int32 marginLeft = 0, marginTop = 0, marginRight = 0, marginBottom = 0; ///< pixels
 				int32 gapX = 0, gapY = 0;												///< pixels entre deux cases
 				/// @brief Zone utile de chaque case, en fractions de la case (0..1).
@@ -73,8 +73,8 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkSheetCell {
-				char name[48] = {0};
-				math::NkRect2i rect;
+				char name[48] = {0}; ///< Nom de la case.
+				math::NkRect2i rect; ///< Rectangle de la case dans la texture.
 		};
 
 		/**

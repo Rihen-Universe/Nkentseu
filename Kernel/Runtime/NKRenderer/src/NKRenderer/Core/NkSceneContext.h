@@ -90,24 +90,26 @@ namespace nkentseu {
 				[[deprecated("champ jamais lu par le moteur -- utiliser "
 							 "NkRender3D::SetIBLStrength()")]]
 				float32 iblIntensity = 1.f;
+				/// @brief Champ déprécié, jamais lu : la force de l'éclairage se règle sur le moteur 3D.
 				[[deprecated("champ jamais lu par le moteur -- utiliser "
 							 "NkRender3D::SetIBLStrength()")]]
 				float32 ambientIntensity = 0.15f;
+				/// @brief Champ déprécié, jamais lu : la couleur de l'éclairage se règle sur le moteur 3D.
 				[[deprecated("champ jamais lu par le moteur -- utiliser "
 							 "NkRender3D::SetIBLColor()")]]
 				NkVec3f ambientColor = {1.f, 1.f, 1.f};
 
 				/// @brief ── Time / Frame
 				float32 time = 0.f;
-				float32 deltaTime = 0.f;
-				uint32 frameIdx = 0;
+				float32 deltaTime = 0.f; ///< Durée de l'image, en secondes.
+				uint32 frameIdx = 0; ///< Numéro de l'image.
 
 				/// @brief ── Fog
 				bool fogEnabled = false;
-				NkVec3f fogColor = {0.5f, 0.6f, 0.7f};
-				float32 fogDensity = 0.f;
-				float32 fogStart = 100.f;
-				float32 fogEnd = 1000.f;
+				NkVec3f fogColor = {0.5f, 0.6f, 0.7f}; ///< Couleur du brouillard.
+				float32 fogDensity = 0.f; ///< Densité du brouillard.
+				float32 fogStart = 100.f; ///< Distance où il commence.
+				float32 fogEnd = 1000.f; ///< Distance où il est complet.
 				// ── BROUILLARD AU SOL (height fog), anime ────────────────────
 				/// @brief fogThickness = 0 : le brouillard ne depend que de la distance,
 				/// exactement comme avant. Au-dela, la nappe est DENSE au niveau
@@ -117,7 +119,7 @@ namespace nkentseu {
 				/// ciel respirent alors ensemble. Le jour ou la physique du vent
 				/// existera, c'est elle qui pilotera fogWindDir/fogWindSpeed.
 				float32 fogHeightBase = 0.f;
-				float32 fogThickness = 0.f;
+				float32 fogThickness = 0.f; ///< Épaisseur du brouillard en hauteur.
 				float32 fogWind = 0.f;		 ///< force du souffle (0 = nappe lisse)
 				float32 fogWindSpeed = 0.1f; ///< derive de la nappe
 

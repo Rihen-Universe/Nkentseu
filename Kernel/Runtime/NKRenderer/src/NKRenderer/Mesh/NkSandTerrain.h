@@ -107,17 +107,21 @@ namespace nkentseu {
 		/// n'est pas initialisé » indiscernable de « tes dimensions ne collent
 		/// pas au maillage », et l'appelant retomberait sur « ça n'a pas marché ».
 		enum class NkSandStatus : uint8 {
-			NK_SandStatus_OK = 0,
+			NK_SandStatus_OK = 0, ///< Succès.
 			NK_SandStatus_Invalid_Field,		   ///< N < 2, M < 2, ou tableaux non alloués
 			NK_SandStatus_Incompatible_Dimensions, ///< le maillage / le tableau n'a pas N*M éléments
 			NK_SandStatus_Parameter_Out_Of_Range,  ///< pas <= 0, angle hors [0,90], aire <= 0…
 		};
 
+		/// @brief Le nom lisible d'un statut.
+		/// @param s Statut.
+		/// @return Le nom, texte statique.
 		const char *NkSandStatusName(NkSandStatus s);
 
 		// ═══════════════════════════════════════════════════════════════════
 		//  LES PARAMÈTRES DU LIT GRANULAIRE
 		// ═══════════════════════════════════════════════════════════════════
+		/// @brief Les paramètres du lit de sable.
 		struct NkTerrainSandParams {
 				// ── PORTANCE ET RAIDEUR : DEUX GRANDEURS, PAS UNE ───────────
 				// Un seul « coefficient d'enfoncement » ne saurait pas dire la
@@ -259,9 +263,10 @@ namespace nkentseu {
 		// ═══════════════════════════════════════════════════════════════════
 		//  LE CHAMP
 		// ═══════════════════════════════════════════════════════════════════
+		/// @brief Le champ de sable sur une grille.
 		struct NkTerrainSand {
 				uint32 N = 0, M = 0; ///< figés après l'init (voir l'en-tête)
-				float32 pasX = 1.f, pasZ = 1.f;
+				float32 pasX = 1.f, pasZ = 1.f; ///< Pas de la grille en X et en Z.
 				float32 x0 = 0.f, z0 = 0.f; ///< coin (i=0, j=0), convention de NkTerrainHeightMap
 
 				NkVector<float32> base;	   ///< hauteur du monde dite par l'image : JAMAIS réécrite
@@ -286,10 +291,14 @@ namespace nkentseu {
 				/// reste mesurable au bit.
 				NkVector<float32> deformabilite;
 
+				/// @brief Le nombre de cases.
+				/// @return N fois M.
 				uint32 Size() const {
 					return N * M;
 				}
 
+				/// @brief Dit si le champ est utilisable.
+				/// @return Vrai s'il est alloué et cohérent.
 				bool Valid() const {
 					return N >= 2u && M >= 2u && base.Size() == (usize)(N * M) && deposit.Size() == (usize)(N * M) &&
 						   combine.Size() == (usize)(N * M) && deformabilite.Size() == (usize)(N * M);

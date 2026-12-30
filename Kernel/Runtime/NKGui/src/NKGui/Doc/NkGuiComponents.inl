@@ -13,8 +13,10 @@ namespace nkentseu {
 		namespace detail {
 
 			/// Cherche une définition par son nom. Rend nullptr si le nom n'est pas
-			/// un composant — ce n'est PAS une faute : c'est probablement un rôle
+			/// un composant : ce n'est PAS une faute : c'est probablement un rôle
 			/// du vocabulaire, ou un rôle inconnu que le monteur comptera.
+			/// @param defs Définitions connues.
+			/// @param name Nom cherché.
 			inline const NkGCDefinition *NkGCFind(const NkVector<NkGCDefinition> &defs, NkStringView name) noexcept {
 				for (uint32 i = 0; i < (uint32)defs.Size(); ++i)
 					if (NkGCWordEqual(name, defs[i].name.CStr()))
@@ -94,10 +96,10 @@ namespace nkentseu {
 									   NkGuiComponentsReport &report) noexcept;
 
 			// ═════════════════════════════════════════════════════════════════
-			//  P9 — REMPLIR LES `Slot` DU PATRON AVEC LES ENFANTS DE L'INSTANCE
+			//  P9 : REMPLIR LES `Slot` DU PATRON AVEC LES ENFANTS DE L'INSTANCE
 			// ═════════════════════════════════════════════════════════════════
 			//  Rend le nombre de `Slot` REMPLIS. Zéro peut vouloir dire deux
-			//  choses — « aucun `Slot` » ou « aucun enfant » — et c'est
+			//  choses : « aucun `Slot` » ou « aucun enfant », et c'est
 			//  l'appelant qui les distingue, parce que lui seul sait si
 			//  l'instance en avait.
 			//
@@ -105,12 +107,12 @@ namespace nkentseu {
 			//     un rôle du monteur : le laisser dans l'arbre ferait compter un
 			//     rôle inconnu, et **un rôle inconnu fait refuser le document
 			//     entier**, ses voisins valides compris. Un emplacement vide doit
-			//     ne rien laisser — et se compter.
+			//     ne rien laisser : et se compter.
 			//
 			//  ⚠️ ET LES ENFANTS NE SE DUPLIQUENT PAS. S'il y a plusieurs `Slot`,
 			//     le PREMIER reçoit les enfants et les suivants sont vides. Les
 			//     recopier partout produirait des identifiants en double, donc
-			//     des `behavior` qui désignent deux widgets — un défaut plus
+			//     des `behavior` qui désignent deux widgets : un défaut plus
 			//     coûteux que la place perdue.
 			inline uint32 NkGCFillSlots(NkArchiveNode &node, NkArchiveNode *children,
 										NkGuiComponentsReport &report) noexcept {
@@ -256,7 +258,7 @@ namespace nkentseu {
 					//     enfants viennent du DOCUMENT, pas du patron : leurs
 					//     identifiants appartiennent déjà à la portée du document.
 					//     Les injecter avant `NkGCPrefixIds` les aurait renommés
-					//     en `<instance>.<leur nom>` — et un `behavior` du document
+					//     en `<instance>.<leur nom>` : et un `behavior` du document
 					//     qui les désigne ne les aurait plus trouvés.
 					{
 						NkArchiveNode *childrenInstance = NkGCBodyMut(block);
@@ -270,7 +272,7 @@ namespace nkentseu {
 						if (nChildren > 0u && placedWidgets == 0u) {
 							// L'auteur a écrit des enfants ; le patron n'offre
 							// aucune place. Avant P9, ils disparaissaient ICI, en
-							// silence — et le document ressemblait à un document
+							// silence : et le document ressemblait à un document
 							// plus pauvre, pas à un document cassé.
 							++report.childrenWithoutSlot;
 							NkString r(type);

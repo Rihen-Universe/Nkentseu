@@ -36,7 +36,7 @@ namespace nkentseu {
 				return;
 
 			RingSlot &slot = mRing[mWriteSlot];
-			// If previous capture in this slot not yet consumed: skip frame
+			// Si la capture précédente de cette case n'est pas consommée, l'image est sautée
 			if (slot.pending)
 				return;
 
@@ -70,7 +70,7 @@ namespace nkentseu {
 					mReadSlot = (mReadSlot + 1) % (uint32)mRing.Size();
 					continue;
 				}
-				// Check if GPU readback is complete (stub: assume ready in sync mode)
+				// Vérifie que la relecture depuis la carte est finie (ébauche : supposée prête en mode synchrone)
 				if (mDesc.sync) {
 					TriggerCallback(slot);
 					slot.pending = false;
@@ -99,10 +99,10 @@ namespace nkentseu {
 
 		void NkAIRenderingTarget::IssueCopy(NkICommandBuffer * /*cmd*/, NkTexHandle /*src*/, RingSlot & /*slot*/,
 											uint32 /*chanIdx*/) {
-			// Issue GPU copy: src texture → slot.stagingBuf
-			// Allocate staging buffer if not already done
-			// Map the buffer and store pointer in slot.ptrs[chanIdx]
-			// (Backend specific : stub)
+			// Lance la copie sur la carte : texture source vers slot.stagingBuf
+			// Alloue le tampon intermédiaire s'il ne l'est pas encore
+			// Projette le tampon et range le pointeur dans slot.ptrs[chanIdx]
+			// (Propre à chaque dorsal : ébauche)
 		}
 
 		void NkAIRenderingTarget::TriggerCallback(const RingSlot &slot) {
@@ -136,8 +136,8 @@ namespace nkentseu {
 
 		bool NkAIRenderingSystem::Init(NkIDevice *device) {
 			mDevice = device;
-			// Check if device supports async readback
-			mAsyncSupported = true; // most modern GPUs do
+			// Vérifie que le périphérique sait relire de façon asynchrone
+			mAsyncSupported = true; // la plupart des cartes récentes le savent
 			mReady = true;
 			return true;
 		}

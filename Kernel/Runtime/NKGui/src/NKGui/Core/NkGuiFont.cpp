@@ -236,9 +236,9 @@ namespace nkentseu {
 					c.oversampleH = templateDoc->oversampleH;
 					c.subpixelH = templateDoc->subpixelH;
 					c.contourPx = templateDoc->contourPx;
-					c.coverageGamma = templateDoc->coverageGamma; // (scripts-22)
+					c.coverageGamma = templateDoc->coverageGamma; // 
 					c.sharp = templateDoc->sharp;
-					c.verticalSnapping = templateDoc->verticalSnapping; // (scripts-23)
+					c.verticalSnapping = templateDoc->verticalSnapping; // 
 					c.stemSnapping = templateDoc->stemSnapping;
 					c.coverageContrast = templateDoc->coverageContrast;
 				}
@@ -300,13 +300,13 @@ namespace nkentseu {
 				cfg.oversampleH = f.subPixel;
 				cfg.subpixelH = true;
 			} else if (f.sharp) {
-				cfg.oversampleH = 1; // (27/11/2026, scripts-22) un texel par pixel
+				cfg.oversampleH = 1; // (27/11/2026) un texel par pixel
 				cfg.sharp = true;	 // (le detecteur de NkFontEmbedded ne le remplace pas)
 			}
 
 			cfg.contourPx = f.contourPx > 0.f ? f.contourPx : 0.f;
 			cfg.coverageGamma = f.coverageGamma > 0.f ? f.coverageGamma : 1.f;
-			cfg.verticalSnapping = f.verticalAlignment; // (27/11/2026, scripts-23)
+			cfg.verticalSnapping = f.verticalAlignment; // (27/11/2026)
 			cfg.stemSnapping = f.stemAlignment;
 			cfg.coverageContrast = f.coverageContrast > 0.f ? f.coverageContrast : 0.f;
 		}

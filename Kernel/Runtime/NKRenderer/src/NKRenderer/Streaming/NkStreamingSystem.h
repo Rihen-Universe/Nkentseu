@@ -55,6 +55,7 @@ namespace nkentseu {
 		// =========================================================================
 		// Configuration du streaming
 		// =========================================================================
+		/// @brief La configuration du chargement progressif.
 		struct NkStreamingConfig {
 				uint64 budgetBytes = 512ULL * 1024 * 1024; ///< 512 MiB VRAM
 				uint32 maxJobsPerFrame = 4;				   ///< uploads GPU par frame
@@ -71,13 +72,14 @@ namespace nkentseu {
 				bool enableMipStreaming = true;
 				uint32 lowResMax = 128;		   ///< grand cote de la version floue
 				float32 refineDistMult = 0.6f; ///< refineDist = streamInDist * mult
-				bool enableMeshStreaming = true;
+				bool enableMeshStreaming = true; ///< Vrai pour charger les maillages progressivement.
 				bool async = true; ///< false = tout synchrone (debug/tests)
 		};
 
 		// =========================================================================
 		// Etat d'une ressource streamee
 		// =========================================================================
+		/// @brief L'état d'une ressource chargée progressivement.
 		enum class NkStreamState : uint8 {
 			NK_StreamState_Unloaded = 0, ///< pas en memoire GPU
 			NK_StreamState_Pending = 1,	 ///< dans la file de chargement
@@ -89,10 +91,11 @@ namespace nkentseu {
 		// =========================================================================
 		// Descripteur d'une ressource streamable
 		// =========================================================================
+		/// @brief Une ressource suivie.
 		struct NkStreamEntry {
-				uint64 id = 0;
+				uint64 id = 0; ///< Identifiant.
 				NkString sourcePath; ///< chemin disque
-				NkStreamState state = NkStreamState::NK_StreamState_Unloaded;
+				NkStreamState state = NkStreamState::NK_StreamState_Unloaded; ///< État.
 				float32 priority = 0.f;	 ///< calcule depuis la distance (Request)
 				float32 dist = 1e9f;	 ///< derniere distance camera connue
 				float32 lastUsed = 0.f;	 ///< age en secondes (LRU)
@@ -124,32 +127,62 @@ namespace nkentseu {
 		// =========================================================================
 		// Callbacks de streaming
 		// =========================================================================
+		/// @brief Fonction appelée quand l'état d'une ressource change.
 		using NkStreamCallback = NkFunction<void(uint64 id, NkStreamState newState)>;
 
 		// =========================================================================
 		// NkStreamingSystem
 		// =========================================================================
+		/// @brief Le système de chargement progressif des textures et des maillages, sous budget.
 		class NkStreamingSystem {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkStreamingSystem() = default;
+				/// @brief Libère le système.
 				~NkStreamingSystem();
 
 				// ── Cycle de vie ──────────────────────────────────────────────────────
+				/// @brief Initialise le système.
+				/// @param device Périphérique.
+				/// @param texLib Textures.
+				/// @param meshSys Système de maillages.
+				/// @param cfg Configuration.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *device, NkTextureLibrary *texLib, NkMeshSystem *meshSys,
 						  const NkStreamingConfig &cfg = {});
+				/// @brief Libère les ressources.
 				void Shutdown();
 
 				// ── Enregistrement ────────────────────────────────────────────────────
+				/// @brief Déclare une texture à charger progressivement.
+				/// @param id Identifiant.
+				/// @param path Chemin.
+				/// @param sizeEstimateBytes Taille estimée, en octets.
 				void RegisterTexture(uint64 id, const NkString &path, uint64 sizeEstimateBytes = 0);
+				/// @brief Déclare un maillage à charger progressivement.
+				/// @param id Identifiant.
+				/// @param path Chemin.
+				/// @param sizeEstimateBytes Taille estimée, en octets.
 				void RegisterMesh(uint64 id, const NkString &path, uint64 sizeEstimateBytes = 0);
+				/// @brief Retire une ressource.
+				/// @param id Identifiant.
 				void Unregister(uint64 id);
 
 				// ── Requetes de visibilite (appele depuis le culling ou la scene) ─────
+				/// @brief Demande une ressource visible.
+				/// @param id Identifiant.
+				/// @param distFromCamera Distance à la caméra.
 				void Request(uint64 id, float32 distFromCamera);
+				/// @brief Signale qu'une ressource n'est plus visible.
+				/// @param id Identifiant.
 				void Release(uint64 id); // signale que l'objet n'est plus visible
 
 				// ── Mise a jour par frame ─────────────────────────────────────────────
+				/// @brief Fixe la position de la caméra.
+				/// @param pos Position.
 				void SetCameraPosition(NkVec3f pos);
+				/// @brief Fait avancer les chargements.
+				/// @param deltaTimeSec Temps écoulé.
 				void Update(float32 deltaTimeSec);
 
 				/// @brief Callbacks
@@ -162,37 +195,62 @@ namespace nkentseu {
 					return mCfg;
 				}
 
+				/// @brief La configuration.
+				/// @return La configuration.
 				const NkStreamingConfig &GetConfig() const {
 					return mCfg;
 				}
 
 				// ── Acces ─────────────────────────────────────────────────────────────
+				/// @brief L'état d'une ressource.
+				/// @param id Identifiant.
+				/// @return L'état.
 				NkStreamState GetState(uint64 id) const;
+				/// @brief Dit si une ressource est en mémoire.
+				/// @param id Identifiant.
+				/// @return Vrai si oui.
 				bool IsResident(uint64 id) const;
 
 				/// @brief Handles REELS (invalides tant que non resident).
 				NkTexHandle GetTexture(uint64 id) const;
+				/// @brief Le maillage d'une ressource.
+				/// @param id Identifiant.
+				/// @return La poignée.
 				NkMeshHandle GetMesh(uint64 id) const;
 
+				/// @brief La mémoire occupée, en octets.
+				/// @return La valeur.
 				uint64 GetUsedBytes() const {
 					return mUsedBytes;
 				}
 
+				/// @brief Le budget, en octets.
+				/// @return La valeur.
 				uint64 GetBudgetBytes() const {
 					return mCfg.budgetBytes;
 				}
 
+				/// @brief La part du budget occupée.
+				/// @return La valeur.
 				float32 GetUsageRatio() const;
 
 				/// @brief Stats
 				uint32 GetPendingCount() const;
+				/// @brief Le nombre de chargements en cours.
+				/// @return La valeur.
 				uint32 GetLoadingCount() const;
+				/// @brief Le nombre de ressources en mémoire.
+				/// @return La valeur.
 				uint32 GetResidentCount() const;
 
+				/// @brief Le nombre de ressources retirées.
+				/// @return La valeur.
 				uint32 GetEvictedCount() const {
 					return mEvictCount;
 				}
 
+				/// @brief Le nombre d'échecs.
+				/// @return La valeur.
 				uint32 GetFailedCount() const {
 					return mFailCount;
 				}

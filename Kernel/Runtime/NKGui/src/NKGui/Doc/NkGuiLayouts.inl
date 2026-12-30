@@ -74,7 +74,7 @@ namespace nkentseu {
 			/// 🔴 IL FAUT UN ANALYSEUR, ET J'AI D'ABORD CRU LE CONTRAIRE. La première
 			///    version lisait `sec.FindNode("platform")`, comme partout ailleurs dans
 			///    le dépôt. Elle ne compilait pas, et l'erreur disait la vraie raison :
-			///    `NkArchiveNode` n'a PAS de clé — il ne porte que `kind`, `value`,
+			///    `NkArchiveNode` n'a PAS de clé : il ne porte que `kind`, `value`,
 			///    `object` et `array`. Le corps d'un `layout` est un TABLEAU de tranches
 			///    brutes (règle T11), pas un objet à clés : `platform = Mobile` y arrive
 			///    comme du texte, exactement comme `dock "outils" left 0.16`.
@@ -83,6 +83,8 @@ namespace nkentseu {
 			///    pour un attribut et un analyseur pour l'autre aurait donné deux
 			///    vérités sur « qu'est-ce qu'il y a dans un `layout` », et la première
 			///    aurait rendu `nullptr` sans rien dire.
+			/// @param lex Lexème lu.
+			/// @param valueOut Reçoit la valeur.
 			inline bool NkGDReadPlatform(NkStringView lex, NkString &valueOut) noexcept {
 				const NkString raw(lex);
 				const char *p = raw.CStr();
@@ -241,7 +243,7 @@ namespace nkentseu {
 				//    Mesure du 27/09 : n'avoir gardé que l'analyseur de tranche donnait
 				//    `Propre = oui`, `dispositions = 2`... et les DEUX dispositions à la
 				//    cible `Toutes`, parce que la ligne `platform` n'était jamais dans le
-				//    tableau. Le design mobile ne servait donc jamais — et rien ne
+				//    tableau. Le design mobile ne servait donc jamais : et rien ne
 				//    rougissait, puisque rien n'était invalide. *Un attribut qu'on lit au
 				//    mauvais endroit ne se plaint pas : il rend le défaut.*
 				{
@@ -275,7 +277,7 @@ namespace nkentseu {
 						//    la disposition aurait été comptée `unknownSides` et déclarée
 						//    NON PROPRE pour avoir déclaré correctement sa cible. Un
 						//    attribut neuf qui fait rougir le lecteur de son voisin, c'est
-						//    la forme la plus coûteuse d'ajout — elle accuse le document.
+						//    la forme la plus coûteuse d'ajout : elle accuse le document.
 						{
 							NkString val;
 							if (detail::NkGDReadPlatform(n.Lexeme(), val)) {
@@ -300,7 +302,7 @@ namespace nkentseu {
 						if (!detail::NkGDReadDock(n.Lexeme(), a)) {
 							// ⚠️ ON NE DEVINE PAS LE CÔTÉ. Une ligne `dock` dont le
 							//    côté est mal orthographié placerait le panneau
-							//    ailleurs que demandé — et personne ne saurait
+							//    ailleurs que demandé : et personne ne saurait
 							//    pourquoi. Elle se compte et se nomme.
 							++report.unknownSides;
 							NkString r(d.name);
@@ -337,8 +339,8 @@ namespace nkentseu {
 				}
 				if (centers > 1u) {
 					// ⚠️ DEUX CENTRES SONT UNE FAUTE DE CONCEPTION, pas d'écriture :
-					//    la zone restante est UNE. On garde la disposition — elle
-					//    reste utilisable — et on le dit.
+					//    la zone restante est UNE. On garde la disposition : elle
+					//    reste utilisable : et on le dit.
 					report.multipleCenters += centers - 1u;
 					NkString r(d.name);
 					r += " : plusieurs panneaux au centre — la zone restante est UNE";

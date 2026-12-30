@@ -3387,3 +3387,9 @@ fente de la bouche (plus fin qu'une case). Quatre remèdes, chacun avec sa contr
 - Rendu par notre moteur (Likwat, `NK_REALISTE`, hors écran) : planches en haut le nôtre, en bas la prise 1, hors
   dépôt. Restent : le rebord des cheveux sur la nuque (fondu de 2 mm au lieu d'un passage long) et le critère
   `mannequin/soustractions-creusees` (13 coupes sur 15, inchangé par ce lot).
+
+## Documentation des en-têtes (30/12/2026)
+
+Toutes les déclarations des en-têtes du module portent leur documentation Doxygen en français (@brief, @param,
+@return), hors fichiers tiers des modèles de ciel. Commentaires seulement : témoin des jetons identique fichier par
+fichier, contre-épreuve « DIFF ». Aucune construction.

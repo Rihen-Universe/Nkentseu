@@ -221,7 +221,7 @@
 				///    dans un document qui en porte cent.
 				uint32 shownShortcuts = 0;
 				uint32 tooltipsSet = 0;
-				/// Les widgets que `visible = false` — ou un `hide` — a retires du
+				/// Les widgets que `visible = false` : ou un `hide`, a retires du
 				/// montage. ⚠️ Compte, parce qu'un document dont la moitie disparait
 				/// doit pouvoir se LIRE dans le releve : sans ce chiffre, un `hide`
 				/// de trop ressemble a un document plus pauvre.
@@ -283,7 +283,7 @@
 				///    CORRIGER. `size` ignore en silence, c'est exactement ce que
 				///    `Window`/`Panel` faisaient jusqu'au 27/09 : le document
 				///    demandait une taille, personne ne la lisait, et rien ne le
-				///    disait. Ici la taille n'est pas honoree non plus — mais elle
+				///    disait. Ici la taille n'est pas honoree non plus : mais elle
 				///    est COMPTEE, donc le document peut savoir qu'il demande
 				///    quelque chose que l'outil ne tient pas.
 				uint32 unhonoredSizes = 0;
@@ -292,7 +292,7 @@
 				///
 				/// 🔴 IL EXISTE PARCE QUE `layout` N'ETAIT LU PAR PERSONNE. Le lecteur
 				///    `NkGuiReadLayouts` etait ecrit, valide et compte depuis le
-				///    27/09 au matin — et son SEUL appelant etait un banc. Le monteur ne
+				///    27/09 au matin : et son SEUL appelant etait un banc. Le monteur ne
 				///    l'appelait jamais. Ce chiffre est ce qui separe « la section est
 				///    analysee » de « la section AGIT » : un lecteur prouve par un banc ne
 				///    prouve pas que le produit s'en sert.
@@ -325,7 +325,7 @@
 				///
 				/// 🔴 LE PREMIER DOIT FIGURER DANS LE VERDICT DES SONDES, A COTE DE
 				///    `invisibles`. Un document qui ecrirait `platform = Mobile` partout
-				///    donne, sur un PC, une fenetre PARFAITEMENT VIDE — et aucun message
+				///    donne, sur un PC, une fenetre PARFAITEMENT VIDE : et aucun message
 				///    d'erreur, parce que rien n'est invalide. C'est le pire des silences :
 				///    un document juste qui n'affiche rien. Sans ce chiffre, « mon
 				///    interface a disparu » se cherche a la main.
@@ -336,7 +336,7 @@
 				uint32 discardedByPlatform = 0;
 				uint32 unknownTargets = 0;
 				/// Le montage par RACINE NOMMEE : celles qu'on a trouvees, et celles
-				/// qu'on a demandees en vain — avec le DERNIER nom demande.
+				/// qu'on a demandees en vain : avec le DERNIER nom demande.
 				///
 				/// 🔴 LE NOM EST GARDE, ET C'EST LE POINT. Un appelant qui ignore le
 				///    retour de `Monter(ctx, doc, "barre", ...)` monterait une region
@@ -356,7 +356,7 @@
 				///    PARFAITEMENT NE RIEN CENTRER. Une interface immediate ne connait
 				///    la taille d'un enfant qu'APRES l'avoir monte ; ce role centre
 				///    donc ce que le document DECLARE. Un enfant sans `size` n'est pas
-				///    centre — et si ces deux chiffres n'en faisaient qu'un, un
+				///    centre : et si ces deux chiffres n'en faisaient qu'un, un
 				///    document entier pourrait etre colle en haut a gauche pendant
 				///    qu'un compteur dirait « centre ».
 				uint32 overlays = 0;
@@ -450,12 +450,12 @@
 				};
 
 				// ── P10 : LES DISPOSITIONS D'AMARRAGE DU DOCUMENT ────────────────
-				// 🔴 ELLES ETAIENT LUES PAR PERSONNE — SAUF UN BANC. `NkGuiReadLayouts`
+				// 🔴 ELLES ETAIENT LUES PAR PERSONNE : SAUF UN BANC. `NkGuiReadLayouts`
 				//    existait depuis le 27/09 au matin et son SEUL appelant etait
 				//    `NKGuiMonteTest` : le monteur ne l'appelait jamais, donc un document
 				//    qui ecrivait `dock "outils" left 0.16` etait analyse, valide,
 				//    compte... et ignore. *Un banc qui prouve son propre lecteur ne prouve
-				//    pas que le produit s'en sert* — c'est la forme exacte de « declarer
+				//    pas que le produit s'en sert* : c'est la forme exacte de « declarer
 				//    n'est pas livrer », et je l'avais annoncee comme livree.
 				//
 				// ⚠️ ELLES VIVENT DANS L'ETAT, PAS DANS LE RAPPORT. Le rapport dit ce
@@ -470,19 +470,19 @@
 				 * @fn ActiveLayout
 				 * @brief La disposition a appliquer : celle que le document nomme `defaut`, ou
 				 * la premiere s'il n'y en a pas. Rend nul quand le document n'en a aucune
-				 * — et alors `DockSpace` garde son partage par fractions, inchange.
+				 * et alors `DockSpace` garde son partage par fractions, inchange.
 				 * ⚠️ P27 : LA CIBLE PASSE AVANT LE NOM, ET L'ORDRE EST LE POINT. Un
 				 *    document qui porte `layout "defaut"` ET `layout "defaut"
 				 *    { platform = Mobile }` doit rendre le SECOND sur un telephone,
 				 *    alors que les deux portent le meme nom. Chercher d'abord « celle
 				 *    qui s'appelle defaut » aurait rendu la premiere ecrite, c'est-a-dire
-				 *    la version bureau, et le design mobile n'aurait jamais servi — un
+				 *    la version bureau, et le design mobile n'aurait jamais servi : un
 				 *    document juste dont une moitie ne s'affiche nulle part.
 				 *
 				 * ⚠️ ET LE REPLI EST EXPLICITE, EN QUATRE TEMPS : (1) ma cible et le nom
 				 *    `defaut`, (2) ma cible, quel que soit son nom, (3) `Toutes` et
 				 *    `defaut`, (4) la premiere. Sans le temps (3), une cible sans
-				 *    disposition propre n'aurait rien — alors que le document en a une
+				 *    disposition propre n'aurait rien : alors que le document en a une
 				 *    qui vaut partout.
 				 * @return La disposition active, possédée par l'état, ou nul si le document n'en déclare aucune.
 				 */

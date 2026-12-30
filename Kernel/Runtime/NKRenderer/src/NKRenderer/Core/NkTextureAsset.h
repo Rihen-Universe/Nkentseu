@@ -66,10 +66,15 @@ namespace nkentseu {
 				int32 alphaMode = 0;
 				float32 alphaCutoff = 0.5f; ///< si alphaMode == 2
 
+				/// @brief Le nom du type de ressource.
+				/// @return Le nom, texte statique.
 				[[nodiscard]] const char *GetTypeName() const noexcept override {
 					return "NkTextureAsset";
 				}
 
+				/// @brief Écrit la ressource dans une archive.
+				/// @param ar L'archive.
+				/// @return Faux en cas d'échec.
 				[[nodiscard]] nk_bool Serialize(NkArchive &ar) const override {
 					ar.SetString("sourceFilePath", sourceFilePath.View());
 					ar.SetUInt32("targetFormat", static_cast<nk_uint32>(targetFormat));
@@ -81,6 +86,9 @@ namespace nkentseu {
 					return true;
 				}
 
+				/// @brief Relit la ressource d'une archive.
+				/// @param ar L'archive.
+				/// @return Faux si l'archive est invalide.
 				[[nodiscard]] nk_bool Deserialize(const NkArchive &ar) override {
 					(void)ar.GetString("sourceFilePath", sourceFilePath);
 					nk_uint32 fmt = 0;

@@ -5,6 +5,22 @@ destinée à remplacer NKUI, deux paradigmes (immédiat et retenu).
 
 ---
 
+# Livré — Noms anglais (2026-12-30)
+
+Les noms restés français passent en anglais : champs publics (`NkGuiPaint::encre` devient `ink`,
+`NkGuiMountReport::poses` devient `placedWidgets`, `NkGuiMenuStyle::discret` devient `muted`...), paramètres `rap`
+devenus `report`, la structure `NkGuiPatrons` devenue `NkGuiTemplates`, `NkGuiExecution::DonnerFocus` devenue
+`GiveFocus`, `NkGuiIntrospectCler` devenue `NkGuiIntrospectKey`. Un membre privé prend le `m` (§ 5.7 de
+`CONVENTIONS_CODE.md`) : `NkGuiTextUndo::currentTime` devient `mCurrentTime`.
+
+Vingt-quatre fichiers changent de nom (`NkGuiBuilder.h` devient `NkGuiBuilder.h`, `NkGuiShell.h` devient
+`NkGuiShell.h`, `NkGuiBubbleProbe.cpp` devient `NkGuiBubbleProbe.cpp`...). Les quinze en-têtes renommés gardent
+un renvoi à leur ancien nom, le temps de la transition. Les tables sont
+`Tools/EnglishNaming/tables/rename_NKGui_refonte.tsv` et `files_NKGui_refonte.tsv` ; le guide de migration du site
+(`guides/migration/nkgui.md`) donne les anciens et les nouveaux noms.
+
+---
+
 # MANDAT — Le socle d'interaction qui manque (2026-08-04)
 
 > Rédigé depuis NK3DModeler, à la demande de Rihen, pour un agent qui n'y
@@ -692,3 +708,8 @@ clic dans la vue) : à décider vue par vue, chacune avec son banc.
 source) : l'explorateur (`mFocus`, publié en `explorerFocus` ; `Panels.h` coupe
 alors **tout** le clavier de l'éditeur, visionneuses comprises), le panneau Git
 (`mFocusMessage`, `mFocusNom`…), la recherche (`mFocus`), l'éditeur de code.
+
+## Documentation des en-têtes (30/12/2026)
+
+Toutes les déclarations des en-têtes de `src/NKGui` portent une description en français ; les commentaires anglais
+des en-têtes sont traduits. Commentaires seulement, aucun jeton de code changé, pas de construction.

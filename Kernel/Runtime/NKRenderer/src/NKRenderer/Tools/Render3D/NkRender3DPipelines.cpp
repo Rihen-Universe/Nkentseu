@@ -342,7 +342,7 @@ namespace nkentseu {
 			pd.blend = NkBlendDesc::Opaque();
 			pd.debugName = "Skybox";
 			pd.renderPass = currentRP;
-			// Set 0 = global set (CameraUBO @0 + tEnvPrefilter @9 reuse-direct).
+			// Set 0 = jeu global (CameraUBO @0 et tEnvPrefilter @9 réutilisés tels quels).
 			pd.descriptorSetLayouts.PushBack(mGlobalLayout);
 			// Pas de vertex layout (gl_VertexIndex only dans le vert shader).
 

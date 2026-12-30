@@ -18,7 +18,7 @@
 
 namespace nkentseu {
 
-	struct NkFont; // NKFont (forward) — AddText émet des glyphes texturés
+	struct NkFont; // NKFont (forward) : AddText émet des glyphes texturés
 
 	namespace nkgui {
 
@@ -29,9 +29,9 @@ namespace nkentseu {
 		 * empaquetée (a<<24|b<<16|g<<8|r).
 		 */
 		struct NkGuiVertex {
-				NkVec2 pos;
+				NkVec2 pos; ///< Position du sommet, en pixels.
 				NkVec2 uv; ///< (0,0) = couleur unie (pas de texture)
-				uint32 col;
+				uint32 col; ///< Couleur du sommet, empaquetée.
 		};
 
 		/**
@@ -52,12 +52,12 @@ namespace nkentseu {
 		 * ne connait pas une valeur peint en alpha.
 		 */
 		enum class NkGuiBlend : uint8 {
-			NK_GuiBlend_Alpha = 0,
-			NK_GuiBlend_Multiply,
-			NK_GuiBlend_Screen,
-			NK_GuiBlend_Darken,
-			NK_GuiBlend_Lighten,
-			NK_GuiBlend_Plus_Lighter
+			NK_GuiBlend_Alpha = 0, ///< Mélange par transparence ordinaire.
+			NK_GuiBlend_Multiply, ///< Mélange multiplié.
+			NK_GuiBlend_Screen, ///< Mélange en écran.
+			NK_GuiBlend_Darken, ///< Garde la couleur la plus sombre.
+			NK_GuiBlend_Lighten, ///< Garde la couleur la plus claire.
+			NK_GuiBlend_Plus_Lighter ///< Addition des couleurs.
 		};
 
 		/**
@@ -66,11 +66,12 @@ namespace nkentseu {
 		 * mélange.
 		 */
 		struct NkGuiDrawCmd {
+				/// @brief Genre de la commande de dessin.
 				NkGuiDrawCmdType type = NkGuiDrawCmdType::NK_GuiDrawCmdType_Triangles;
-				uint32 idxOffset = 0;
-				uint32 idxCount = 0;
-				uint32 texId = 0;
-				NkRect clipRect = {0.f, 0.f, 1.0e9f, 1.0e9f};
+				uint32 idxOffset = 0; ///< Premier indice utilisé.
+				uint32 idxCount = 0; ///< Nombre d'indices.
+				uint32 texId = 0; ///< Texture liée, 0 pour aucune.
+				NkRect clipRect = {0.f, 0.f, 1.0e9f, 1.0e9f}; ///< Rectangle de découpe.
 				NkGuiBlend blend = NkGuiBlend::NK_GuiBlend_Alpha; ///< 2026-09-04 : additif, defaut alpha
 		};
 
@@ -95,15 +96,15 @@ namespace nkentseu {
 		 *       quelle.
 		 */
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiDrawList {
-				NkVector<NkGuiVertex> vtx;
-				NkVector<uint32> idx;
-				NkVector<NkGuiDrawCmd> cmds;
-				NkRect clipStack[32] = {};
-				int32 clipDepth = 0;
+				NkVector<NkGuiVertex> vtx; ///< Sommets.
+				NkVector<uint32> idx; ///< Indices des triangles.
+				NkVector<NkGuiDrawCmd> cmds; ///< Commandes de dessin, dans l'ordre.
+				NkRect clipStack[32] = {}; ///< Pile des rectangles de découpe.
+				int32 clipDepth = 0; ///< Profondeur de la pile de découpe.
 				int32 clipOverflow = 0; ///< Push au-delà du 32e niveau, non empilés : leurs Pop ne dépilent rien
-				// 2026-09-04 : la pile des modes de melange (meme patron que la decoupe)
+				/// @brief 2026-09-04 : la pile des modes de melange (meme patron que la decoupe)
 				NkGuiBlend blendStack[16] = {};
-				int32 blendDepth = 0;
+				int32 blendDepth = 0; ///< Profondeur de la pile des modes de mélange.
 				float32 thickScale = 1.f; ///< échelle DPI des épaisseurs de traits/bordures (préservée par Reset)
 
 				// ── Cycle de frame ────────────────────────────────────────────────
@@ -113,7 +114,7 @@ namespace nkentseu {
 				 * de l'image.
 				 */
 				void Reset() noexcept;
-				// Concatène `other` à la fin (décale les indices) — fusion des draw-lists
+				// Concatène `other` à la fin (décale les indices) : fusion des draw-lists
 				// de fenêtres triées par z-order à EndFrame.
 				/**
 				 * @fn Append
@@ -206,7 +207,7 @@ namespace nkentseu {
 				 */
 				void AddRect(const NkRect &r, const NkColor &col, float32 thickness = 1.f,
 							 float32 rounding = 0.f) noexcept;
-				// Rectangle à DÉGRADÉ (4 couleurs de coin) — carré SV / barres du color picker.
+				// Rectangle à DÉGRADÉ (4 couleurs de coin) : carré SV / barres du color picker.
 				/**
 				 * @fn AddRectFilledMultiColor
 				 * @brief Rectangle plein à dégradé, une couleur par coin (carré saturation-valeur, barres du
@@ -303,7 +304,7 @@ namespace nkentseu {
 				 * @param col La couleur.
 				 */
 				void AddTriangleFilled(const NkVec2 &a, const NkVec2 &b, const NkVec2 &c, const NkColor &col) noexcept;
-				// Triangle à DÉGRADÉ (3 couleurs de sommet) — roue de teinte + triangle SV.
+				// Triangle à DÉGRADÉ (3 couleurs de sommet) : roue de teinte + triangle SV.
 				/**
 				 * @fn AddTriangleMultiColor
 				 * @brief Triangle à dégradé, une couleur par sommet (roue de teinte, triangle saturation-valeur).
@@ -325,7 +326,7 @@ namespace nkentseu {
 				 * @param segs Nombre de segments ; 0 ou moins : automatique (2 r + 8, borné à [12, 128]).
 				 */
 				void AddCircleFilled(const NkVec2 &center, float32 r, const NkColor &col, int32 segs = 0) noexcept;
-				// Ellipse pleine (rx/ry) — même éventail qu'AddCircleFilled, deux rayons.
+				// Ellipse pleine (rx/ry) : même éventail qu'AddCircleFilled, deux rayons.
 				// Ajoutée le 2026-08-30 : l'outil Formes de NkUIDesign trace des
 				// ellipses (Lunacy §7.2) et le cercle seul l'aurait fait mentir.
 				/**
@@ -340,7 +341,7 @@ namespace nkentseu {
 				void AddEllipseFilled(const NkVec2 &center, float32 rx, float32 ry, const NkColor &col,
 									  int32 segs = 0) noexcept;
 				// Contour de cercle (anneau). `r` est le rayon de la LIGNE MEDIANE : le
-				// trait occupe [r - th/2, r + th/2] — meme convention que les emulations
+				// trait occupe [r - th/2, r + th/2] : meme convention que les emulations
 				// qu'il remplace (Mou/Nkoung `CircleOutline`, ConquerorLab `NkcRing`),
 				// donc leur migration est un simple renommage. `segs` <= 0 : meme regle
 				// automatique que AddCircleFilled.
@@ -381,17 +382,17 @@ namespace nkentseu {
 								 bool closed = false) noexcept;
 
 				// ── 2026-10-02 : les TRAITS LISSES (anticrenelage par FRANGE) ───────
-				// Un trait OBLIQUE ou COURBE recoit une frange alpha d'un pixel de
-				// chaque cote : le coeur est plein, puis l'alpha descend a 0 (le geste
-				// des lignes AA d'ImGui). La frange est dans la GEOMETRIE (couleur de
-				// sommet interpolee) : le rasteriseur logiciel des captures, les
-				// dorsaux sans MSAA (OpenGL, Vulkan, logiciel) et DX11 (MSAA 4x)
-				// rendent donc le MEME bord adouci. Avant, seul DX11 adoucissait (par
-				// son MSAA) ; les captures et les autres dorsaux montraient des fils
-				// en ESCALIER. Les traits HORIZONTAUX et VERTICAUX d'AddLine et
-				// d'AddPolyline gardent le quad net d'avant : une frange etalerait un
-				// filet de 1 px pose sur une coordonnee entiere sur deux rangees.
-				// `false` : le chemin d'avant partout (contre-epreuve des bancs).
+				/// @brief Un trait OBLIQUE ou COURBE recoit une frange alpha d'un pixel de
+				/// chaque cote : le coeur est plein, puis l'alpha descend a 0 (le geste
+				/// des lignes AA d'ImGui). La frange est dans la GEOMETRIE (couleur de
+				/// sommet interpolee) : le rasteriseur logiciel des captures, les
+				/// dorsaux sans MSAA (OpenGL, Vulkan, logiciel) et DX11 (MSAA 4x)
+				/// rendent donc le MEME bord adouci. Avant, seul DX11 adoucissait (par
+				/// son MSAA) ; les captures et les autres dorsaux montraient des fils
+				/// en ESCALIER. Les traits HORIZONTAUX et VERTICAUX d'AddLine et
+				/// d'AddPolyline gardent le quad net d'avant : une frange etalerait un
+				/// filet de 1 px pose sur une coordonnee entiere sur deux rangees.
+				/// `false` : le chemin d'avant partout (contre-epreuve des bancs).
 				bool smoothLines = true;
 				/**
 				 * @fn AddPolylineSmooth
@@ -466,7 +467,7 @@ namespace nkentseu {
 				// >= 0 tronque (coupe au glyphe qui déborde).
 				// `skew` > 0 : italique factice (penche les glyphes, décalage horizontal
 				// proportionnel à la hauteur au-dessus de la ligne de base ; 0 = normal).
-				// `textEnd` (optionnel) borne la partie DESSINEE — support de la
+				// `textEnd` (optionnel) borne la partie DESSINEE : support de la
 				// convention `##id` des libelles (cf. LabelEnd, NkGuiWidgets.h) :
 				// nullptr = jusqu'au NUL, comportement historique inchange.
 				/**
@@ -534,7 +535,7 @@ namespace nkentseu {
 										float32 tf, float32 maxWidth = -1.f, float32 skew = 0.f,
 										const char *textEnd = nullptr) noexcept;
 				// Texte à l'ÉCHELLE : quads et avances multipliés par `scale`
-				// (géométrie `NkFontScaleRenderer`, NKFont — la couche du dessous
+				// (géométrie `NkFontScaleRenderer`, NKFont : la couche du dessous
 				// la portait déjà). Sert au texte d'un DOCUMENT zoomé : palier
 				// d'atlas le plus proche + échelle résiduelle, jamais un atlas par
 				// cran de zoom. À ~1, retombe sur AddText (pixel-snap).
@@ -552,11 +553,11 @@ namespace nkentseu {
 				 */
 				void AddTextScaled(const NkFont *face, uint32 texId, const NkVec2 &baseline, const char *text,
 								   const NkColor &col, float32 scale, float32 maxWidth = -1.f) noexcept;
-				// (05/12/2026) Vrai : un glyphe mis a l'echelle garde au moins un pixel de large et de
-				// haut (sinon un glyphe d'un texel, a 0,84, peut tomber entre deux centres de pixel et disparaitre).
-				// Faux seulement pour la contre-epreuve d'un banc (NK_WS_MUTATION=hud-texte-glyphe-etroit).
+				/// @brief (05/12/2026) Vrai : un glyphe mis a l'echelle garde au moins un pixel de large et de
+				/// haut (sinon un glyphe d'un texel, a 0,84, peut tomber entre deux centres de pixel et disparaitre).
+				/// Faux seulement pour la contre-epreuve d'un banc (NK_WS_MUTATION=hud-texte-glyphe-etroit).
 				static bool sTextMinWidth;
-				// Dessine la sous-chaîne [begin, end) (sans troncature) — brique du
+				// Dessine la sous-chaîne [begin, end) (sans troncature) : brique du
 				// retour à la ligne (TextWrapped) qui passe des plages de ligne.
 				/**
 				 * @fn AddTextRange

@@ -38,18 +38,18 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		enum class NkPresetP2D : uint8 {
-			NK_PresetP2D_Balloon = 0,
-			NK_PresetP2D_Blob,
+			NK_PresetP2D_Balloon = 0, ///< Ballon.
+			NK_PresetP2D_Blob, ///< Bulle molle.
 			NK_PresetP2D_Slime, ///< un blob plus mou et plus plastique
-			NK_PresetP2D_Jelly,
-			NK_PresetP2D_Water,
-			NK_PresetP2D_Honey,
-			NK_PresetP2D_Sand,
-			NK_PresetP2D_Crystal,
-			NK_PresetP2D_Fabric,
-			NK_PresetP2D_Rope,
-			NK_PresetP2D_Bridge,
-			NK_PresetP2D_Count
+			NK_PresetP2D_Jelly, ///< Gelée.
+			NK_PresetP2D_Water, ///< Eau.
+			NK_PresetP2D_Honey, ///< Miel.
+			NK_PresetP2D_Sand, ///< Sable.
+			NK_PresetP2D_Crystal, ///< Cristal.
+			NK_PresetP2D_Fabric, ///< Tissu.
+			NK_PresetP2D_Rope, ///< Corde.
+			NK_PresetP2D_Bridge, ///< Pont.
+			NK_PresetP2D_Count ///< Nombre de préréglages.
 		};
 
 		/**

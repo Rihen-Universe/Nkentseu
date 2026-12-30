@@ -58,22 +58,34 @@ namespace nkentseu {
 		 */
 		class NkRenderer {
 			public:
+				/// @brief Destructeur virtuel.
 				virtual ~NkRenderer() = default;
 
 				// ── Fabrique ─────────────────────────────────────────────────────────
 				/// @brief La swapchain est entierement geree par NkIDevice (cf. NkDeviceFactory::Create
 				/// qui prend la surface). Le renderer recupere les dimensions via le device.
 				static NkRenderer *Create(NkIDevice *device, const NkRendererConfig &cfg);
+				/// @brief Détruit un moteur de rendu et remet le pointeur à nul.
+				/// @param renderer Le moteur à détruire.
 				static void Destroy(NkRenderer *&renderer);
 
 				// ── Cycle de vie ──────────────────────────────────────────────────────
+				/// @brief Initialise le moteur et ses sous-systèmes.
+				/// @return Faux si l'initialisation échoue.
 				virtual bool Initialize() = 0;
+				/// @brief Libère les sous-systèmes et les ressources.
 				virtual void Shutdown() = 0;
+				/// @brief Dit si le moteur est utilisable.
+				/// @return Vrai après une initialisation réussie.
 				virtual bool IsValid() const = 0;
 
 				// ── Frame ─────────────────────────────────────────────────────────────
+				/// @brief Ouvre une image.
+				/// @return Faux si aucune image ne peut être dessinée cette fois.
 				virtual bool BeginFrame() = 0;
+				/// @brief Termine l'enregistrement de l'image.
 				virtual void EndFrame() = 0;
+				/// @brief Affiche l'image, en respectant la limite d'images par seconde.
 				virtual void Present() = 0;
 
 				// ── Cap de framerate (pacing haute précision, niveau MOTEUR) ──────────
@@ -82,34 +94,74 @@ namespace nkentseu {
 				/// Défaut au démarrage = variable d'env NK_FPS_CAP (120 si absente, 0=off).
 				/// MODIFIABLE À CHAUD (dynamique) : appeler pendant le run pour changer/couper.
 				virtual void SetFrameRateCap(float32 fps) = 0;
+				/// @brief La limite d'images par seconde.
+				/// @return La limite, ou zéro et moins si elle est coupée.
 				virtual float32 GetFrameRateCap() const = 0;
 
 				// ── Resize (appeler depuis NkGraphicsContextResizeEvent) ──────────────
+				/// @brief Adapte le moteur à une nouvelle taille de fenêtre.
+				/// @param width Largeur en pixels.
+				/// @param height Hauteur en pixels.
 				virtual void OnResize(uint32 width, uint32 height) = 0;
 
 				// ── Sous-systèmes ─────────────────────────────────────────────────────
+				/// @brief Le graphe de rendu.
+				/// @return Le graphe.
 				virtual NkRenderGraph *GetRenderGraph() = 0;
+				/// @brief La bibliothèque de textures.
+				/// @return La bibliothèque.
 				virtual NkTextureLibrary *GetTextures() = 0;
+				/// @brief La bibliothèque de shaders.
+				/// @return La bibliothèque.
 				virtual NkShaderLibrary *GetShaders() = 0;
+				/// @brief Le système de maillages.
+				/// @return Le système.
 				virtual NkMeshSystem *GetMeshSystem() = 0;
+				/// @brief Le système de matériaux.
+				/// @return Le système.
 				virtual NkMaterialSystem *GetMaterials() = 0;
+				/// @brief Le moteur 2D.
+				/// @return Le moteur 2D.
 				virtual NkRender2D *GetRender2D() = 0;
+				/// @brief Le moteur 3D.
+				/// @return Le moteur 3D.
 				virtual NkRender3D *GetRender3D() = 0;
+				/// @brief La collection de paramètres partagés par les matériaux.
+				/// @return La collection.
 				virtual class NkMaterialCollection *GetMaterialCollection() = 0;
+				/// @brief Le moteur de texte.
+				/// @return Le moteur de texte.
 				virtual NkTextRenderer *GetTextRenderer() = 0;
+				/// @brief La pile des post-traitements.
+				/// @return La pile.
 				virtual NkPostProcessStack *GetPostProcess() = 0;
+				/// @brief Le moteur des surimpressions.
+				/// @return Le moteur.
 				virtual NkOverlayRenderer *GetOverlay() = 0;
+				/// @brief Les cartes d'ombre virtuelles.
+				/// @return Le système d'ombres.
 				virtual NkVirtualShadowMaps *GetShadow() = 0;
 				/// @brief L'ENVIRONNEMENT : ce que la scene voit autour d'elle, et donc ce
 				/// qui l'eclaire sans lampe. Ciel procedural (trois couleurs) ou
 				/// image HDRI ; le moteur en tire irradiance et reflets.
 				virtual NkEnvironmentSystem *GetEnvironment() = 0;
+				/// @brief Le système d'effets visuels.
+				/// @return Le système.
 				virtual NkVFXSystem *GetVFX() = 0;
+				/// @brief Le système d'animation.
+				/// @return Le système.
 				virtual NkAnimationSystem *GetAnimation() = 0;
+				/// @brief Le moteur de rendu des simulations.
+				/// @return Le moteur.
 				virtual NkSimulationRenderer *GetSimulation() = 0;
 
 				// ── Targets offscreen ─────────────────────────────────────────────────
+				/// @brief Crée une cible de rendu hors écran.
+				/// @param desc Description de la cible.
+				/// @return La cible, ou nul en cas d'échec.
 				virtual NkOffscreenTarget *CreateOffscreen(const NkOffscreenDesc &desc) = 0;
+				/// @brief Détruit une cible hors écran et remet le pointeur à nul.
+				/// @param t La cible.
 				virtual void DestroyOffscreen(NkOffscreenTarget *&t) = 0;
 
 				/// @brief Redirige la SORTIE FINALE du render graph (normalement la swapchain) vers
@@ -170,7 +222,11 @@ namespace nkentseu {
 				virtual class NkVoxelAOSystem *GetVoxelAO() = 0;
 
 				// ── Configuration dynamique ───────────────────────────────────────────
+				/// @brief Active ou coupe la synchronisation verticale.
+				/// @param enabled Vrai pour l'activer.
 				virtual void SetVSync(bool enabled) = 0;
+				/// @brief Change la configuration des post-traitements.
+				/// @param pp Nouvelle configuration.
 				virtual void SetPostConfig(const NkPostConfig &pp) = 0;
 				/**
 				 * @brief (08/12/2026) Oublie l'historique du TAA : l'image suivante se rend sans melange
@@ -193,6 +249,8 @@ namespace nkentseu {
 					return false;
 				}
 
+				/// @brief Active ou coupe l'affichage en fil de fer.
+				/// @param enabled Vrai pour l'activer.
 				virtual void SetWireframe(bool enabled) = 0;
 
 				// Reconstruit le graphe SI un SetPostConfig a change le jeu de passes
@@ -204,6 +262,7 @@ namespace nkentseu {
 				// (constate par Rihen, 9 aout). A appeler dans le bloc de rejeu,
 				// AVANT la soumission de la scene : jamais pendant l'execution du
 				// graphe.
+				/// @brief Reconstruit le graphe si la configuration a changé le jeu de passes.
 				virtual void FlushGraphRebuilds() {
 				}
 
@@ -226,15 +285,30 @@ namespace nkentseu {
 				virtual NkSubsystemFlags GetActiveSubsystems() const = 0;
 
 				// ── Stats ─────────────────────────────────────────────────────────────
+				/// @brief Les statistiques de rendu.
+				/// @return Les compteurs courants.
 				virtual const NkRendererStats &GetStats() const = 0;
+				/// @brief Remet les statistiques à zéro.
 				virtual void ResetStats() = 0;
 
 				// ── Accès bas niveau ──────────────────────────────────────────────────
+				/// @brief Le périphérique graphique.
+				/// @return Le périphérique.
 				virtual NkIDevice *GetDevice() const = 0;
+				/// @brief La liste de commandes de l'image en cours.
+				/// @return La liste de commandes.
 				virtual NkICommandBuffer *GetCmd() const = 0;
+				/// @brief Le rang de l'image dans la chaîne d'images en vol.
+				/// @return Le rang.
 				virtual uint32 GetFrameIndex() const = 0;
+				/// @brief La largeur de la surface.
+				/// @return La largeur en pixels.
 				virtual uint32 GetWidth() const = 0;
+				/// @brief La hauteur de la surface.
+				/// @return La hauteur en pixels.
 				virtual uint32 GetHeight() const = 0;
+				/// @brief La configuration du moteur.
+				/// @return La configuration.
 				virtual const NkRendererConfig &GetConfig() const = 0;
 
 				/// @brief (28/11/2026) L'ORIGINE FLOTTANTE : l'application vient de recentrer son repere de

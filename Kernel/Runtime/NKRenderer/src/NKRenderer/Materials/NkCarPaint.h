@@ -35,7 +35,7 @@ namespace nkentseu {
 		constexpr float32 kNkCpTilt = 0.6f;
 		/// @brief paillettes par metre a densite 0, et le rapport de densite 0 -> 1
 		constexpr float32 kNkCpDensityMin = 40.f;
-		constexpr float32 kNkCpDensityRatio = 50.f;
+		constexpr float32 kNkCpDensityRatio = 50.f; ///< Rapport des densités employé par la peinture de carrosserie.
 
 		/**
 		 * @brief Le côté d'une paillette pour une densité donnée.

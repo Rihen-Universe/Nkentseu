@@ -29,8 +29,10 @@ namespace nkentseu {
 		 */
 		class NkOpenGLRenderer2D final : public NkBatchRenderer2D {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkOpenGLRenderer2D() = default;
 
+				/// @brief Détruit l'objet et libère ses ressources.
 				~NkOpenGLRenderer2D() override {
 					if (IsValid())
 						Shutdown();
@@ -38,12 +40,15 @@ namespace nkentseu {
 
 				/// @brief NkIRenderer2D
 				bool Initialize(NkIGraphicsContext *ctx) override;
+				/// @brief Libère les ressources.
 				void Shutdown() override;
 
+				/// @brief Dit si l'objet est initialisé et utilisable.
 				bool IsValid() const override {
 					return mIsValid;
 				}
 
+				/// @brief Efface la cible avec une couleur.
 				void Clear(const NkColor2D &col) override;
 
 				// GPU texture ops (called by NkTexture)
@@ -235,7 +240,7 @@ namespace nkentseu {
 				NkIGraphicsContext *mCtx = nullptr;
 				bool mIsValid = false;
 
-				// GL objects (stored as uint32 to avoid GL headers in this header)
+				// Objets GL (gardés en uint32 pour ne pas inclure les en-têtes GL ici).
 				uint32 mProgram = 0;
 				uint32 mVAO = 0;
 				uint32 mVBO = 0;
@@ -246,7 +251,7 @@ namespace nkentseu {
 				uint32 mLastBoundTexId = 0;
 				NkBlendMode mLastBlend = NkBlendMode::NK_BlendMode_None;
 
-				// 1x1 white texture used for untextured geometry
+				// Texture blanche 1x1 pour la géométrie sans texture.
 				uint32 mWhiteTexId = 0;
 		};
 

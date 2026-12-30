@@ -503,7 +503,7 @@
 			//    de VISER un champ de saisie depuis un pilote (le champ « Contenu »
 			//    de l'inspecteur NkUIDesign). Règle du 29/08 appliquée : trois
 			//    lignes, le jour où un chantier en a besoin. `SELECTION` marque le
-			//    champ qui a le focus clavier — un pilote sait alors si sa frappe
+			//    champ qui a le focus clavier : un pilote sait alors si sa frappe
 			//    arrivera, avant de taper.
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Field, id, label, field,
 						static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_STATE_DISABLED : 0) |
@@ -523,7 +523,7 @@
 			return InputTextEx(ctx, label, buf, bufSize, NkGuiInputFlags::NK_GuiInputFlags_None, -1);
 		}
 
-		// ── Helpers de lignes (multi-ligne) — texte = lignes séparées par '\n' ─
+		// ── Helpers de lignes (multi-ligne) : texte = lignes séparées par '\n' ─
 		static int32 MlCountLines(const char *b, int32 len) noexcept {
 			int32 n = 1;
 			for (int32 i = 0; i < len; ++i)

@@ -39,7 +39,7 @@
 			// ⚠️ ON NOTE LE RECTANGLE DU PANNEAU, PAS CELUI DE SON CONTENU.
 			//    C'est lui qui repond a « ce panneau est-il a l'ecran, et ou ».
 			//    Un panneau cache derriere un onglet arrive ici avec un rectangle
-			//    degenere : il est note quand meme, et marque `vide` — la
+			//    degenere : il est note quand meme, et marque `vide`, la
 			//    difference avec « absent du releve » est tout l'interet (C2).
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Panel, id, (title && *title) ? title : "", r, NK_GUI_STATE_NONE);
 			return BeginScrollFrame(ctx, id, content, false);
@@ -125,7 +125,7 @@
 				}
 			}
 
-			// #3 : dessine le CHROME + l'arbre d'un hôte de dock flottant — UNE SEULE FOIS
+			// #3 : dessine le CHROME + l'arbre d'un hôte de dock flottant, UNE SEULE FOIS
 			// par frame (à la 1re des {hôte, ses onglets} rencontrée → ordre-indépendant :
 			// le contenu des onglets se dessine APRÈS, donc au-dessus du fond de l'hôte).
 			// Alloue (ou réutilise) le slot winDL de l'hôte cette frame → l'hôte vit sur
@@ -384,7 +384,7 @@
 			const NkRect wr0 = wr; // ancres figées (préhension)
 			const float32 minW = 140.f, minH = th + 50.f;
 
-			// ── PHASE 1 : INTERACTIONS — mettent à jour `wr` AVANT le dessin (sinon le
+			// ── PHASE 1 : INTERACTIONS, mettent à jour `wr` AVANT le dessin (sinon le
 			//    contenu, dessiné à la nouvelle position, « court après » le chrome). ──
 			bool closeHov = false;
 			if (hasTitle) {

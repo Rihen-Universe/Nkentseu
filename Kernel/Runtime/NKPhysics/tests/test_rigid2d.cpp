@@ -10,10 +10,10 @@
  *            chiffres sont dans le message de commit, pour que la difference entre « lu »
  *            et « mesure » reste visible.
  *
- *          PRE-ENREGISTREMENT — ecrit AVANT d'avoir lu un chiffre :
+ *          PRE-ENREGISTREMENT : ecrit AVANT d'avoir lu un chiffre :
  *            (r1)  enable2D : un corps lance HORS du plan (vz = 1 m/s, wx = 1 rad/s) y
  *                  est ramene : apres 1 s, |z| < 1 mm et wx = wy = 0 ;
- *                  (r1n) sans enable2D, il derive (z > 0,5 m) — le drapeau fait quelque chose
+ *                  (r1n) sans enable2D, il derive (z > 0,5 m) : le drapeau fait quelque chose
  *            (r2)  un POLYGONE 2D dynamique (carre de 0,5 m) lache sur un sol statique s'y
  *                  pose : centre a 0,25 m +/- 3 cm apres 3 s ; et sa forme de collision
  *                  l'a SUIVI (un recouvrement a sa position touche, a sa position de
@@ -23,7 +23,7 @@
  *                  un rayon qui passe dans le coin de sa boite englobante ; touchee de face,
  *                  t et normale justes a 1 mm ; capsule, segment, polygone, triangle :
  *                  t juste a 1 mm ; bodyId rempli ; (r3n) l'ancien chemin
- *                  (Raycast2D) touche le coin — la difference est mesuree
+ *                  (Raycast2D) touche le coin : la difference est mesuree
  *            (r4)  joints dans le plan : distance (pendule, longueur a 5 %), pivot
  *                  (l'ancre tient a 1 cm, le corps tourne), soudure (angle relatif a
  *                  0,02 rad), rotule ; tous restent dans le plan (|z| < 1 mm)

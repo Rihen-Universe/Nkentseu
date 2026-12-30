@@ -47,9 +47,12 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/// @brief L'identifiant d'un volume de fluide.
 		struct NkFluidVolumeId {
-				uint64 id = 0;
+				uint64 id = 0; ///< Valeur, zéro pour aucun.
 
+				/// @brief Dit si l'identifiant désigne un volume.
+				/// @return Vrai si oui.
 				bool IsValid() const {
 					return id != 0;
 				}
@@ -61,13 +64,14 @@ namespace nkentseu {
 		// (« ce feu produit tant de fumée par seconde »), jamais un pas de temps.
 		// C'est la même règle que le véhicule : le jeu déclare une intention.
 		// =====================================================================
+		/// @brief La source qui alimente un volume.
 		struct NkFluidSourceDesc {
 				math::NkVec3f offset = {0.f, 0.f, 0.f}; ///< par rapport au CENTRE du volume (m)
 				float32 radius = 0.05f;					///< m
 				float32 densityRate = 4.f;				///< densité par seconde
 				float32 temperatureRate = 1400.f;		///< K par seconde ajoutés
 				float32 fuelRate = 0.f;					///< carburant par seconde
-				bool enabled = true;
+				bool enabled = true; ///< Vrai si la source est active.
 		};
 
 		// =====================================================================
@@ -75,39 +79,66 @@ namespace nkentseu {
 		// RELATIFS au centre : le registre les recale en monde à chaque
 		// `SetCenter`. Une entité n'a pas à connaître ses coordonnées absolues.
 		// =====================================================================
+		/// @brief La description d'un volume de fluide.
 		struct NkFluidVolumeDesc {
 				NkFluidGridParams grid; ///< bornes RELATIVES au centre
-				NkFluidSourceDesc source;
-				bool enabled = true;
+				NkFluidSourceDesc source; ///< La source.
+				bool enabled = true; ///< Vrai si le volume est simulé.
 		};
 
 		// =====================================================================
 		// Le REGISTRE
 		// =====================================================================
+		/// @brief Le stockage des volumes de fluide.
 		class NkFluidVolumeStore final {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkFluidVolumeStore() = default;
+				/// @brief Libère les volumes.
 				~NkFluidVolumeStore();
 
+				/// @brief Pas de copie.
 				NkFluidVolumeStore(const NkFluidVolumeStore &) = delete;
+				/// @brief Pas d'affectation.
 				NkFluidVolumeStore &operator=(const NkFluidVolumeStore &) = delete;
 
 				/// @brief Rend une poignée invalide si `Init` de la grille échoue : un refus se
 				/// DIT, il ne se déguise pas en poignée qui ne marchera pas.
 				NkFluidVolumeId Create(const NkFluidVolumeDesc &desc, const math::NkVec3f &worldCenter);
+				/// @brief Détruit un volume.
+				/// @param id Identifiant, remis à vide.
 				void Destroy(NkFluidVolumeId &id);
+				/// @brief Détruit tous les volumes.
 				void Clear();
 
+				/// @brief Déplace un volume.
+				/// @param id Identifiant.
+				/// @param worldCenter Centre dans le monde.
 				void SetCenter(NkFluidVolumeId id, const math::NkVec3f &worldCenter);
+				/// @brief Active ou coupe un volume.
+				/// @param id Identifiant.
+				/// @param on Vrai pour l'activer.
 				void SetEnabled(NkFluidVolumeId id, bool on);
 				/// @brief Le VENT. Contrat `math::NkIForceField` : la force est en NEWTONS, et le
 				/// consommateur divise par la masse de SA particule : ici la masse déclarée
 				/// de la cellule. Le champ est EMPRUNTÉ : il doit survivre au registre.
 				void SetField(NkFluidVolumeId id, const math::NkIForceField *field, float32 particleMass);
 
+				/// @brief La grille d'un volume.
+				/// @param id Identifiant.
+				/// @return La grille, ou nul.
 				NkFluidGrid *Grid(NkFluidVolumeId id);
+				/// @brief La grille d'un volume, en lecture seule.
+				/// @param id Identifiant.
+				/// @return La grille, ou nul.
 				const NkFluidGrid *Grid(NkFluidVolumeId id) const;
+				/// @brief Le centre d'un volume.
+				/// @param id Identifiant.
+				/// @return Le centre.
 				math::NkVec3f Center(NkFluidVolumeId id) const;
+				/// @brief La description d'un volume.
+				/// @param id Identifiant.
+				/// @return La description, ou nul.
 				NkFluidVolumeDesc *Desc(NkFluidVolumeId id);
 
 				/// @brief Émet les sources puis fait avancer TOUS les volumes actifs.
@@ -115,6 +146,8 @@ namespace nkentseu {
 				void StepAll(float32 dt);
 
 				// ── Témoins ────────────────────────────────────────────────────
+				/// @brief Le nombre de volumes.
+				/// @return La valeur.
 				uint32 Count() const {
 					return (uint32)mVolumes.Size();
 				}
@@ -136,10 +169,14 @@ namespace nkentseu {
 					return mSteppedLastFrame;
 				}
 
+				/// @brief Le nombre total de pas effectués.
+				/// @return La valeur.
 				uint64 StepsTotal() const {
 					return mStepsTotal;
 				}
 
+				/// @brief La durée du dernier pas en millisecondes.
+				/// @return La valeur.
 				float32 LastStepMs() const {
 					return mLastStepMs;
 				}

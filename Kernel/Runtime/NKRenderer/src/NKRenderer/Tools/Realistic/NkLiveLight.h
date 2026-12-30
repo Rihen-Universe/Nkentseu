@@ -44,11 +44,11 @@ namespace nkentseu {
 		struct NkRrProbesRequest {
 				NkVector<NkLightDesc> grid; ///< les lumières de la scène et les luminaires : l'injection des cônes
 				NkVector<NkLightDesc> sondes; ///< les mêmes, à l'intensité de la grille
-				NkSdGrid place;
-				NkVxSettings settings;
-				NkVxSky ciel;
+				NkSdGrid place; ///< Grille des sondes.
+				NkVxSettings settings; ///< Réglages des voxels.
+				NkVxSky ciel; ///< Ciel pour les voxels.
 				bool cielImage = false; ///< le ciel de l'image, par direction ; sinon la constante
-				NkSkyParams image;
+				NkSkyParams image; ///< Paramètres du ciel.
 				math::NkVec3f tint = {1.f, 1.f, 1.f}; ///< la teinte x la force de l'IBL x l'intensité de la grille
 		};
 
@@ -58,19 +58,20 @@ namespace nkentseu {
 		/// @brief Sur n'importe quel fil : la table du ciel, puis les sondes.
 		bool NkRrProbesBake(const NkVoxelAOSystem &v, NkRrProbesRequest &d, NkSdVolume &volume, NkVxSummary &b);
 
+		/// @brief La lumière vivante : recalcule en arrière-plan quand la scène change, sans bloquer le rendu.
 		class NkRrLiveLight {
 			public:
 				/// @brief Les etapes d'un ParImage, sur le fil de l'image : chacune a son pire cout (l'instrument de la
 				/// saccade).
 				enum class Cost : uint8 {
-					NK_Cost_Compare = 0,
-					NK_Cost_Join = 1,
-					NK_Cost_Grid = 2,
-					NK_Cost_Open = 3,
-					NK_Cost_Probes = 4,
-					NK_Cost_Link = 5,
-					NK_Cost_Launch = 6,
-					NK_Cost_Count = 7
+					NK_Cost_Compare = 0, ///< Coût de la comparaison.
+					NK_Cost_Join = 1, ///< Coût de la jonction.
+					NK_Cost_Grid = 2, ///< Coût de la grille.
+					NK_Cost_Open = 3, ///< Coût de l'ouverture.
+					NK_Cost_Probes = 4, ///< Coût des sondes.
+					NK_Cost_Link = 5, ///< Coût de la liaison.
+					NK_Cost_Launch = 6, ///< Coût du lancement.
+					NK_Cost_Count = 7 ///< Nombre de coûts.
 				};
 				/// @brief Les moments de la derniere cuisson, dans l'ordre : l'heure ou chacun COMMENCE. L'instrument
 				///        de
@@ -79,16 +80,17 @@ namespace nkentseu {
 					NK_Moment_Vu = 0,		 ///< le changement vu, l'attente entre deux cuissons
 					NK_Moment_Lancer = 1,	 ///< la demande, sur le fil de l'image
 					NK_Moment_Injection = 2, ///< la grille des cones, en fond
-					NK_Moment_Ciel = 3,
-					NK_Moment_Faces = 4,
-					NK_Moment_Rebonds = 5,
-					NK_Moment_Sondes = 6,
+					NK_Moment_Ciel = 3, ///< Instant du ciel.
+					NK_Moment_Faces = 4, ///< Instant des faces.
+					NK_Moment_Rebonds = 5, ///< Instant des rebonds.
+					NK_Moment_Sondes = 6, ///< Instant des sondes.
 					NK_Moment_Finie = 7, ///< le calcul attend l'image suivante
-					NK_Moment_Montee = 8,
-					NK_Moment_Montree = 9,
-					NK_Moment_Count = 10
+					NK_Moment_Montee = 8, ///< Instant de la montée.
+					NK_Moment_Montree = 9, ///< Instant de l'affichage.
+					NK_Moment_Count = 10 ///< Nombre d'instants.
 				};
 
+				/// @brief Le relevé des durées.
 				struct Summary {
 						uint32 cuissons = 0;	   ///< lancées depuis Armer
 						uint32 placedCount = 0;		   ///< montées jusqu'au bout
@@ -97,15 +99,19 @@ namespace nkentseu {
 						float32 bakeSeconds = 0.f; ///< dont le calcul en fond
 						float32 worstMs = 0.f;	 ///< le plus long ParImage depuis Armer (le coût sur le fil de l'image)
 						uint32 imagesMontee = 0; ///< les images de la dernière montée
-						float32 worstStep[(usize)Cost::NK_Cost_Count] = {
+						float32 worstStep[(usize)Cost::NK_Cost_Count] = { ///< Pire durée de chaque étape.
 							0.f}; ///< le pire de chaque étape, en ms (Cout)
-						float64 moments[(usize)Moment::NK_Moment_Count] = {
+						float64 moments[(usize)Moment::NK_Moment_Count] = { ///< Instant de chaque moment.
 							0.0}; ///< l'heure de chaque Moment, en ms (NkChrono)
 				};
 
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkRrLiveLight() = default;
+				/// @brief Attend la fin du travail et libère.
 				~NkRrLiveLight();
+				/// @brief Pas de copie.
 				NkRrLiveLight(const NkRrLiveLight &) = delete;
+				/// @brief Pas d'affectation.
 				NkRrLiveLight &operator=(const NkRrLiveLight &) = delete;
 
 				/// @brief Après le chargement : la grille est remplie (NkRrGridFill) avec `lumieres`. `precalcul` : la
@@ -140,8 +146,15 @@ namespace nkentseu {
 				/// moitie, et toujours deux de libres, ceux de l'image), et le moment ou elle part (`sinceS` : depuis
 				/// la derniere lancee).
 				static uint32 BakeThreads(uint32 coeurs);
+				/// @brief Dit s'il faut lancer un nouveau calcul.
+				/// @param juste Vrai si la scène vient de changer.
+				/// @param rest Vrai si la scène est au repos.
+				/// @param sinceS Secondes depuis le dernier changement.
+				/// @return Vrai s'il faut lancer.
 				static bool ShouldLaunch(bool juste, bool rest, float64 sinceS);
 
+				/// @brief Dit si le calcul est armé.
+				/// @return Vrai si oui.
 				bool Armee() const noexcept {
 					return mArmee;
 				}
@@ -151,6 +164,8 @@ namespace nkentseu {
 					return mUpToDate;
 				}
 
+				/// @brief Le relevé des durées.
+				/// @return Le relevé.
 				const Summary &GetSummary() const noexcept {
 					return mSummary;
 				}

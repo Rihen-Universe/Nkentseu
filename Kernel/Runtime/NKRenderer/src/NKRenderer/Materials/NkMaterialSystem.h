@@ -24,45 +24,46 @@ namespace nkentseu {
 		// =========================================================================
 		// Type de matériau
 		// =========================================================================
+		/// @brief Le genre d'un matériau, qui choisit son shader et ses paramètres.
 		enum class NkMaterialType : uint16 {
 			/// @brief Réaliste
 			NK_MaterialType_PBR_Metallic = 0,
-			NK_MaterialType_PBR_Specular,
-			NK_MaterialType_Archiviz,
-			NK_MaterialType_Skin,
-			NK_MaterialType_Hair,
-			NK_MaterialType_Glass,
-			NK_MaterialType_Cloth,
-			NK_MaterialType_Car_Paint,
-			NK_MaterialType_Foliage,
-			NK_MaterialType_Water,
-			NK_MaterialType_Terrain,
-			NK_MaterialType_Emissive,
-			NK_MaterialType_Volume,
+			NK_MaterialType_PBR_Specular, ///< Matériau physique, flux spéculaire.
+			NK_MaterialType_Archiviz, ///< Visualisation d'architecture.
+			NK_MaterialType_Skin, ///< Peau.
+			NK_MaterialType_Hair, ///< Cheveux.
+			NK_MaterialType_Glass, ///< Verre.
+			NK_MaterialType_Cloth, ///< Tissu.
+			NK_MaterialType_Car_Paint, ///< Peinture de carrosserie.
+			NK_MaterialType_Foliage, ///< Feuillage.
+			NK_MaterialType_Water, ///< Eau.
+			NK_MaterialType_Terrain, ///< Terrain.
+			NK_MaterialType_Emissive, ///< Surface qui émet de la lumière.
+			NK_MaterialType_Volume, ///< Volume.
 			NK_MaterialType_Refl_Floor, ///< sol réfléchissant planaire (screen-space RT lookup)
 			/// @brief Stylisé / NPR
 			NK_MaterialType_Toon = 20,
-			NK_MaterialType_Toon_Ink,
-			NK_MaterialType_Anime,
-			NK_MaterialType_Watercolor,
-			NK_MaterialType_Sketch,
-			NK_MaterialType_Pixel_Art,
-			NK_MaterialType_Flat,
-			NK_MaterialType_Upbge_Eevee,
+			NK_MaterialType_Toon_Ink, ///< Dessin encré.
+			NK_MaterialType_Anime, ///< Style d'animation japonaise.
+			NK_MaterialType_Watercolor, ///< Aquarelle.
+			NK_MaterialType_Sketch, ///< Croquis au crayon.
+			NK_MaterialType_Pixel_Art, ///< Pixels apparents.
+			NK_MaterialType_Flat, ///< Aplat sans éclairage.
+			NK_MaterialType_Upbge_Eevee, ///< Matériau du rendu temps réel à la manière d'un moteur de modélisation.
 			/// @brief Debug
 			NK_MaterialType_Unlit = 60,
-			NK_MaterialType_Debug_Normals,
-			NK_MaterialType_Debug_UV,
-			NK_MaterialType_Wireframe_Mat,
-			NK_MaterialType_Debug_Depth,
-			NK_MaterialType_Debug_AO,
+			NK_MaterialType_Debug_Normals, ///< Affiche les normales.
+			NK_MaterialType_Debug_UV, ///< Affiche les coordonnées de texture.
+			NK_MaterialType_Wireframe_Mat, ///< Fil de fer.
+			NK_MaterialType_Debug_Depth, ///< Affiche la profondeur.
+			NK_MaterialType_Debug_AO, ///< Affiche l'occlusion ambiante.
 			/// @brief M.1 Material Layering : N couches PBR superposees avec masques.
 			/// v0 = 2 layers (base + top), masque via vertex color.R.
 			/// v1 = 8 layers (PBR simplifie : albedo+metallic+roughness) avec
 			///      sources de masque variees (vColor.rgba, vUV.xy, constant,
 			///      layer.albedo.a). Voir NkLayeredV1Params.
 			NK_MaterialType_Layered = 80,
-			NK_MaterialType_Layered_V1 = 81,
+			NK_MaterialType_Layered_V1 = 81, ///< Matériau à huit couches.
 			/// @brief Custom
 			NK_MaterialType_Custom = 100,
 			/// @brief Phase E : Materials 2D, meme NkMaterialSystem, vertex layout
@@ -70,7 +71,7 @@ namespace nkentseu {
 			/// NkRender2D::DrawSpriteMat. Pas de CamUBO/ObjectUBO 3D ; au lieu :
 			/// push constant ortho matrix + set=2 material UBO + set=0 tex.
 			NK_MaterialType_Sprite_2D = 120,
-			NK_MaterialType_Glow_2D = 121,
+			NK_MaterialType_Glow_2D = 121, ///< Lueur 2D.
 		};
 
 		/// @brief Helper : type 2D ou 3D ? Determine quel vertex layout / pipeline
@@ -81,7 +82,9 @@ namespace nkentseu {
 
 		// (NkRenderQueue defini dans Core/NkRendererTypes.h)
 
+		/// @brief Faces écartées à l'affichage.
 		enum class NkCullMode : uint8 { NK_CullMode_Back = 0, NK_CullMode_Front, NK_CullMode_None };
+		/// @brief Remplissage plein ou en fil de fer.
 		enum class NkFillMode : uint8 { NK_FillMode_Solid = 0, NK_FillMode_Wireframe };
 
 		// =========================================================================
@@ -114,20 +117,21 @@ namespace nkentseu {
 		// Un champ qui porte deux sens ne se voit jamais dans un test : il se voit
 		// dans un rendu, des mois plus tard, chez quelqu'un qui ne saura pas quoi
 		// en dire.
+		/// @brief Les paramètres d'un matériau physique, tels que le shader les lit.
 		struct alignas(16) NkPBRParams {
-				NkVec4f albedo = {1, 1, 1, 1};
-				NkVec4f emissive = {0, 0, 0, 0};
-				float32 metallic = 0.f;
-				float32 roughness = 0.5f;
-				float32 ao = 1.f;
-				float32 emissiveStrength = 0.f;
-				float32 normalStrength = 1.f;
-				float32 clearcoat = 0.f;
-				float32 clearcoatRough = 0.f;
-				float32 subsurface = 0.f;
-				NkVec4f subsurfaceColor = {1.f, 0.5f, 0.3f, 1.f};
-				float32 anisotropy = 0.f;
-				float32 sheen = 0.f;
+				NkVec4f albedo = {1, 1, 1, 1}; ///< Couleur de base.
+				NkVec4f emissive = {0, 0, 0, 0}; ///< Couleur émise.
+				float32 metallic = 0.f; ///< Métallicité.
+				float32 roughness = 0.5f; ///< Rugosité.
+				float32 ao = 1.f; ///< Occlusion ambiante.
+				float32 emissiveStrength = 0.f; ///< Force de l'émission.
+				float32 normalStrength = 1.f; ///< Force de la carte de normales.
+				float32 clearcoat = 0.f; ///< Force du vernis.
+				float32 clearcoatRough = 0.f; ///< Rugosité du vernis.
+				float32 subsurface = 0.f; ///< Force de la diffusion sous la surface.
+				NkVec4f subsurfaceColor = {1.f, 0.5f, 0.3f, 1.f}; ///< Couleur de la diffusion sous la surface.
+				float32 anisotropy = 0.f; ///< Anisotropie.
+				float32 sheen = 0.f; ///< Force du reflet rasant des tissus.
 				/// @brief Champ specifique au sol miroir (NkPlanarReflectionSystem) :
 				///   0.0 = NK_PlanarFaceMode_Front_Only (face arriere = discard)
 				///   1.0 = NK_PlanarFaceMode_Back_Only  (face avant   = discard)
@@ -154,7 +158,7 @@ namespace nkentseu {
 				/// @brief Source du masque dans vColor : 0=R, 1=G, 2=B, 3=A.
 				/// Roadmap v1 : 4=texture (necessitera un slot tMask supplementaire).
 				int32 maskSource = 0;
-				int32 _pad[3] = {};
+				int32 _pad[3] = {}; ///< Bourrage d'alignement.
 		};
 
 		/// @brief M.1 v1 : 8 layers PBR-simplifies (albedo+metallic+roughness) avec
@@ -163,21 +167,22 @@ namespace nkentseu {
 		/// Layout std140 doit matcher LayeredV1UBO du shader layeredv1.frag.vk.glsl.
 		struct alignas(16) NkPBRLayer {
 				NkVec4f albedo = {1.f, 1.f, 1.f, 1.f}; ///< A : usage masque interne
-				float32 metallic = 0.f;
-				float32 roughness = 0.5f;
-				float32 _pad0 = 0.f;
-				float32 _pad1 = 0.f;
+				float32 metallic = 0.f; ///< Métallicité de la couche.
+				float32 roughness = 0.5f; ///< Rugosité de la couche.
+				float32 _pad0 = 0.f; ///< Bourrage d'alignement.
+				float32 _pad1 = 0.f; ///< Bourrage d'alignement.
 		}; // 32 bytes
 
+		/// @brief D'où vient le masque qui mélange deux couches.
 		enum NkLayerMaskSource : int32 {
-			NK_LayerMaskSource_Vcolor_R = 0,
-			NK_LayerMaskSource_Vcolor_G = 1,
-			NK_LayerMaskSource_Vcolor_B = 2,
-			NK_LayerMaskSource_Vcolor_A = 3,
-			NK_LayerMaskSource_UV_X = 4,
-			NK_LayerMaskSource_UV_Y = 5,
-			NK_LayerMaskSource_Constant = 6,
-			NK_LayerMaskSource_Layer_Alpha = 7,
+			NK_LayerMaskSource_Vcolor_R = 0, ///< Rouge de la couleur des sommets.
+			NK_LayerMaskSource_Vcolor_G = 1, ///< Vert de la couleur des sommets.
+			NK_LayerMaskSource_Vcolor_B = 2, ///< Bleu de la couleur des sommets.
+			NK_LayerMaskSource_Vcolor_A = 3, ///< Alpha de la couleur des sommets.
+			NK_LayerMaskSource_UV_X = 4, ///< Première coordonnée de texture.
+			NK_LayerMaskSource_UV_Y = 5, ///< Seconde coordonnée de texture.
+			NK_LayerMaskSource_Constant = 6, ///< Valeur constante.
+			NK_LayerMaskSource_Layer_Alpha = 7, ///< Alpha de la couche.
 			// ── MASQUE PAR TEXTURE (2026-08-22) ──────────────────────────────
 			/// @brief C'est le cas le PLUS COURANT chez Blender, et il manquait : les
 			/// huit sources ci-dessus sont toutes procedurales ou par sommet.
@@ -195,34 +200,35 @@ namespace nkentseu {
 			/// explicitement reglee sur « masque par texture » sans fournir de
 			/// texture est une erreur d'auteur : mieux vaut qu'elle se VOIE.
 			NK_LayerMaskSource_Tex_R = 8,
-			NK_LayerMaskSource_Tex_G = 9,
-			NK_LayerMaskSource_Tex_B = 10,
-			NK_LayerMaskSource_Tex_A = 11,
+			NK_LayerMaskSource_Tex_G = 9, ///< Vert de la texture de masque.
+			NK_LayerMaskSource_Tex_B = 10, ///< Bleu de la texture de masque.
+			NK_LayerMaskSource_Tex_A = 11, ///< Alpha de la texture de masque.
 		};
 
 		/// @brief Total : 8*32 + 4*16 + 16 = 336 bytes. Bien sous 16 KiB UBO limit.
 		struct alignas(16) NkLayeredV1Params {
-				NkPBRLayer layers[8];
+				NkPBRLayer layers[8]; ///< Les huit couches.
 				// Packed en ivec4/vec4 pour respecter std140 (arrays scalaires
 				// gaspilleraient 12 bytes par element).
 				int32 maskSources0[4] = {0, 0, 0, 0};	  ///< layers 0..3 (0 ignore)
 				int32 maskSources1[4] = {0, 0, 0, 0};	  ///< layers 4..7
 				float32 maskConstants0[4] = {0, 0, 0, 0}; ///< si source==CONSTANT
-				float32 maskConstants1[4] = {0, 0, 0, 0};
-				int32 numLayers = 1;
-				int32 _pad[3] = {};
+				float32 maskConstants1[4] = {0, 0, 0, 0}; ///< Constantes des masques.
+				int32 numLayers = 1; ///< Nombre de couches employées.
+				int32 _pad[3] = {}; ///< Bourrage d'alignement.
 		};
 
+		/// @brief Les paramètres d'un matériau de dessin animé, tels que le shader les lit.
 		struct alignas(16) NkToonParams {
 				NkVec4f albedoColor = {1.f, 1.f, 1.f, 1.f}; ///< couleur de base (SetAlbedo)
-				NkVec4f shadowColor = {0.2f, 0.1f, 0.3f, 1.f};
-				float32 shadowThreshold = 0.3f;
-				float32 shadowSmooth = 0.05f;
-				float32 outlineWidth = 2.f;
-				float32 rimIntensity = 0.5f;
-				NkVec4f outlineColor = {0, 0, 0, 1};
-				NkVec4f rimColor = {1, 1, 1, 1};
-				float32 specHardness = 32.f;
+				NkVec4f shadowColor = {0.2f, 0.1f, 0.3f, 1.f}; ///< Couleur des ombres.
+				float32 shadowThreshold = 0.3f; ///< Seuil entre lumière et ombre.
+				float32 shadowSmooth = 0.05f; ///< Adoucissement de ce seuil.
+				float32 outlineWidth = 2.f; ///< Épaisseur du contour.
+				float32 rimIntensity = 0.5f; ///< Force de la lumière de bord.
+				NkVec4f outlineColor = {0, 0, 0, 1}; ///< Couleur du contour.
+				NkVec4f rimColor = {1, 1, 1, 1}; ///< Couleur de la lumière de bord.
+				float32 specHardness = 32.f; ///< Dureté du reflet.
 				float32 metallic = 0.f;		  ///< teinte spéculaire : 0=blanc, 1=albedo (effet métal cel)
 				float32 matcapStrength = 0.f; ///< 0=aucun, 1=full matcap (binding=4)
 				/// @brief Nombre de TONS de la rampe cel (14/10/2026) : 0 a 2 = deux tons
@@ -241,7 +247,7 @@ namespace nkentseu {
 				//            lu par toon.frag ET par la passe DessinMasque ;
 				// dessin.z = largeur du trait d'ENCRE en pixels (0 = pas d'encre) ;
 				// dessin.w = largeur des traits INTERIEURS en pixels (0 = aucun).
-				NkVec4f drawing = {0.f, 0.f, 0.f, 0.f};
+				NkVec4f drawing = {0.f, 0.f, 0.f, 0.f}; ///< Réglages du dessin.
 				/// @brief rgb = couleur de l'encre (lineaire), a = options (07/12/2026,
 				/// rendu dessine) : 1 = rien, 2 = COULEURS EXACTES (SetExactColors).
 				NkVec4f ink = {0.f, 0.f, 0.f, 1.f};
@@ -264,7 +270,7 @@ namespace nkentseu {
 				// indirect.z = niveau CONSTANT (blanc, en part de la lumiere recue)
 				//              employe quand aucune sonde n'est liee ;
 				// indirect.w = reserve (0).
-				NkVec4f indirect = {0.f, 0.f, 0.f, 0.f};
+				NkVec4f indirect = {0.f, 0.f, 0.f, 0.f}; ///< Réglages de la lumière indirecte.
 		};
 
 		// ═════════════════════════════════════════════════════════════════════
@@ -315,23 +321,25 @@ namespace nkentseu {
 		// =========================================================================
 		// Descripteur template
 		// =========================================================================
+		/// @brief La description d'un modèle de matériau : genre, états de rendu et shaders.
 		struct NkMaterialTemplateDesc {
-				NkMaterialType type = NkMaterialType::NK_MaterialType_PBR_Metallic;
-				NkRenderQueue queue = NkRenderQueue::NK_RenderQueue_Opaque;
-				NkBlendMode blendMode = NkBlendMode::NK_BlendMode_Opaque;
-				NkCullMode cullMode = NkCullMode::NK_CullMode_Back;
-				NkFillMode fillMode = NkFillMode::NK_FillMode_Solid;
-				bool depthWrite = true;
-				bool depthTest = true;
-				bool doubleSided = false;
-				NkString name;
+				NkMaterialType type = NkMaterialType::NK_MaterialType_PBR_Metallic; ///< Genre du matériau.
+				NkRenderQueue queue = NkRenderQueue::NK_RenderQueue_Opaque; ///< File de rendu.
+				NkBlendMode blendMode = NkBlendMode::NK_BlendMode_Opaque; ///< Mode de mélange.
+				NkCullMode cullMode = NkCullMode::NK_CullMode_Back; ///< Faces écartées.
+				NkFillMode fillMode = NkFillMode::NK_FillMode_Solid; ///< Remplissage.
+				bool depthWrite = true; ///< Vrai pour écrire la profondeur.
+				bool depthTest = true; ///< Vrai pour tester la profondeur.
+				bool doubleSided = false; ///< Vrai pour afficher les deux faces.
+				NkString name; ///< Nom du modèle.
 				/// @brief Custom shaders (si type == NK_CUSTOM)
 				NkString vertSrcGL, fragSrcGL;
+				/// @brief Sources des shaders de sommets et de fragments pour la première interface.
 				NkString vertSrcVK, fragSrcVK;
-				NkString vertSrcDX11, fragSrcDX11;
-				NkString vertSrcDX12, fragSrcDX12;
-				NkString vertSrcMSL, fragSrcMSL;
-				NkString nkslSource;
+				NkString vertSrcDX11, fragSrcDX11; ///< Sources pour la deuxième.
+				NkString vertSrcDX12, fragSrcDX12; ///< Sources pour la troisième.
+				NkString vertSrcMSL, fragSrcMSL; ///< Sources pour la quatrième.
+				NkString nkslSource; ///< Source NkSL commune.
 		};
 
 		// =========================================================================
@@ -343,29 +351,30 @@ namespace nkentseu {
 		/// Pour les params nommés (SetFloat/SetVec/SetTexture), on utilise un
 		/// mOverrideParamNames (linear scan, set petit).
 		enum NkPBROverrideBit : uint32 {
-			NK_PBROverrideBit_Albedo = 1u << 0,
-			NK_PBROverrideBit_Emissive = 1u << 1,
-			NK_PBROverrideBit_Metallic = 1u << 2,
-			NK_PBROverrideBit_Roughness = 1u << 3,
-			NK_PBROverrideBit_AO = 1u << 4,
-			NK_PBROverrideBit_Normal_Str = 1u << 5,
-			NK_PBROverrideBit_Clearcoat = 1u << 6,
-			NK_PBROverrideBit_Subsurface = 1u << 7,
-			NK_PBROverrideBit_Anisotropy = 1u << 8,
-			NK_PBROverrideBit_Sheen = 1u << 9,
-			NK_PBROverrideBit_Refl_Floor = 1u << 10,
+			NK_PBROverrideBit_Albedo = 1u << 0, ///< La couleur de base est surchargée.
+			NK_PBROverrideBit_Emissive = 1u << 1, ///< L'émission est surchargée.
+			NK_PBROverrideBit_Metallic = 1u << 2, ///< La métallicité est surchargée.
+			NK_PBROverrideBit_Roughness = 1u << 3, ///< La rugosité est surchargée.
+			NK_PBROverrideBit_AO = 1u << 4, ///< L'occlusion ambiante est surchargée.
+			NK_PBROverrideBit_Normal_Str = 1u << 5, ///< La force des normales est surchargée.
+			NK_PBROverrideBit_Clearcoat = 1u << 6, ///< Le vernis est surchargé.
+			NK_PBROverrideBit_Subsurface = 1u << 7, ///< La diffusion sous la surface est surchargée.
+			NK_PBROverrideBit_Anisotropy = 1u << 8, ///< L'anisotropie est surchargée.
+			NK_PBROverrideBit_Sheen = 1u << 9, ///< Le reflet rasant est surchargé.
+			NK_PBROverrideBit_Refl_Floor = 1u << 10, ///< Le reflet au sol est surchargé.
 		};
 
+		/// @brief Les valeurs de dessin animé surchargées par une instance.
 		enum NkToonOverrideBit : uint32 {
-			NK_ToonOverrideBit_Albedo = 1u << 0,
-			NK_ToonOverrideBit_Shadow_Th = 1u << 1,
-			NK_ToonOverrideBit_Shadow_Smooth = 1u << 2,
-			NK_ToonOverrideBit_Shadow_Color = 1u << 3,
-			NK_ToonOverrideBit_Outline = 1u << 4,
-			NK_ToonOverrideBit_Rim = 1u << 5,
-			NK_ToonOverrideBit_Spec = 1u << 6,
-			NK_ToonOverrideBit_Matcap = 1u << 7,
-			NK_ToonOverrideBit_Bands = 1u << 8,
+			NK_ToonOverrideBit_Albedo = 1u << 0, ///< La couleur de base.
+			NK_ToonOverrideBit_Shadow_Th = 1u << 1, ///< Le seuil d'ombre.
+			NK_ToonOverrideBit_Shadow_Smooth = 1u << 2, ///< L'adoucissement de l'ombre.
+			NK_ToonOverrideBit_Shadow_Color = 1u << 3, ///< La couleur d'ombre.
+			NK_ToonOverrideBit_Outline = 1u << 4, ///< Le contour.
+			NK_ToonOverrideBit_Rim = 1u << 5, ///< La lumière de bord.
+			NK_ToonOverrideBit_Spec = 1u << 6, ///< Le reflet.
+			NK_ToonOverrideBit_Matcap = 1u << 7, ///< La capture de matière.
+			NK_ToonOverrideBit_Bands = 1u << 8, ///< Les bandes de couleur.
 			/// @brief (07/12/2026) palette, encre et decoupe : un seul bit,
 			/// ils se reglent ensemble (le « rendu dessine » d'un materiau).
 			NK_ToonOverrideBit_Dessin = 1u << 9,
@@ -396,14 +405,16 @@ namespace nkentseu {
 		// le test large (toutes les peaux). Posees : seuls les texels proches de CETTE peau
 		// (rayon 0,05) le sont -- le t-shirt orange du garcon Rocketbox (0,55 ; 0,27) passait
 		// le test large, sa peau est a (0,48 ; 0,29).
+		/// @brief Les zones d'une peau qui ne se rendent pas comme le reste.
 		struct NkSkinZones {
-				NkVec4f mucosa = {0.f, 0.f, 0.f, 0.f};
-				NkVec4f eye = {0.f, 0.f, 0.f, 0.f};
-				bool skinByColor = false;
-				float32 skinRefR = 0.f;
-				float32 skinRefG = 0.f;
+				NkVec4f mucosa = {0.f, 0.f, 0.f, 0.f}; ///< Couleur et force des muqueuses.
+				NkVec4f eye = {0.f, 0.f, 0.f, 0.f}; ///< Couleur et force des yeux.
+				bool skinByColor = false; ///< Vrai pour reconnaître la peau par sa couleur.
+				float32 skinRefR = 0.f; ///< Rouge de la couleur de peau de référence.
+				float32 skinRefG = 0.f; ///< Vert de la couleur de peau de référence.
 		};
 
+		/// @brief Une instance d'un modèle de matériau, avec ses propres valeurs.
 		class NkMaterialInstance {
 			public:
 				/// @brief (16/10/2026) Les zones de l'atlas de peau (voir NkSkinZones).
@@ -412,34 +423,108 @@ namespace nkentseu {
 					return this;
 				}
 
+				/// @brief Les zones de peau de l'instance.
+				/// @return Les zones.
 				const NkSkinZones &GetSkinZones() const {
 					return mSkinZones;
 				}
 
+				/// @brief La poignée de l'instance.
+				/// @return La poignée.
 				NkMatInstHandle GetHandle() const {
 					return mHandle;
 				}
 
+				/// @brief Fixe la couleur de base.
+				/// @param c Couleur.
+				/// @param a Opacité.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetAlbedo(NkVec3f c, float32 a = 1.f);
+				/// @brief Fixe la carte de couleur.
+				/// @param t Texture.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetAlbedoMap(NkTexHandle t);
+				/// @brief Fixe la carte de normales.
+				/// @param t Texture.
+				/// @param str Force.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetNormalMap(NkTexHandle t, float32 str = 1.f);
+				/// @brief Fixe la carte d'occlusion, rugosité et métal.
+				/// @param t Texture.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetORMMap(NkTexHandle t);
+				/// @brief Fixe la métallicité.
+				/// @param v Valeur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetMetallic(float32 v);
+				/// @brief Fixe la rugosité.
+				/// @param v Valeur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetRoughness(float32 v);
+				/// @brief Fixe l'émission.
+				/// @param c Couleur.
+				/// @param str Force.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetEmissive(NkVec3f c, float32 str = 1.f);
+				/// @brief Fixe la carte d'émission.
+				/// @param t Texture.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetEmissiveMap(NkTexHandle t);
+				/// @brief Fixe la carte d'occlusion ambiante.
+				/// @param t Texture.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetAOMap(NkTexHandle t);
+				/// @brief Fixe la diffusion sous la surface.
+				/// @param v Force.
+				/// @param color Couleur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetSubsurface(float32 v, NkVec3f color);
+				/// @brief Fixe le vernis.
+				/// @param v Force.
+				/// @param rough Rugosité.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetClearcoat(float32 v, float32 rough);
+				/// @brief Fixe l'anisotropie.
+				/// @param v Valeur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetAnisotropy(float32 v);
+				/// @brief Fixe le reflet rasant.
+				/// @param v Valeur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetSheen(float32 v);
+				/// @brief Fixe le seuil d'ombre du dessin animé.
+				/// @param v Valeur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetToonThreshold(float32 v);
+				/// @brief Fixe l'adoucissement de l'ombre.
+				/// @param v Valeur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetToonSmooth(float32 v);
+				/// @brief Fixe la couleur d'ombre.
+				/// @param c Couleur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetToonShadowColor(NkVec3f c);
+				/// @brief Fixe le contour.
+				/// @param w Épaisseur.
+				/// @param color Couleur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetOutline(float32 w, NkVec3f color);
+				/// @brief Fixe la lumière de bord.
+				/// @param intensity Force.
+				/// @param color Couleur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetRim(float32 intensity, NkVec3f color);
+				/// @brief Fixe la dureté du reflet.
+				/// @param v Valeur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetSpecHardness(float32 v);
+				/// @brief Fixe la carte de capture de matière.
+				/// @param t Texture.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetMatcapMap(NkTexHandle t);
+				/// @brief Fixe la force de la capture de matière.
+				/// @param v Valeur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetMatcapStrength(float32 v);
 				/// @brief Contour par COQUE INVERSEE, pour tout materiau (PBR, peau, tissu,
 				/// Toon) : largeur en unites du contour toon, couleur du trait.
@@ -474,13 +559,45 @@ namespace nkentseu {
 				/// sondes sont liees (NkRender3D::SetSondes), sinon `constantLevel` (blanc, en part de la
 				/// lumiere recue). Mode hors de 0..2 : ramene a 0.
 				NkMaterialInstance *SetToonIndirect(int32 mode, float32 gainSondes, float32 constantLevel);
+				/// @brief Fixe un paramètre nommé de type nombre.
+				/// @param n Nom du paramètre.
+				/// @param v Valeur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetFloat(const NkString &n, float32 v);
+				/// @brief Fixe un paramètre nommé de type vecteur à deux composantes.
+				/// @param n Nom du paramètre.
+				/// @param v Valeur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetVec2(const NkString &n, NkVec2f v);
+				/// @brief Fixe un paramètre nommé de type vecteur à trois composantes.
+				/// @param n Nom du paramètre.
+				/// @param v Valeur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetVec3(const NkString &n, NkVec3f v);
+				/// @brief Fixe un paramètre nommé de type vecteur à quatre composantes.
+				/// @param n Nom du paramètre.
+				/// @param v Valeur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetVec4(const NkString &n, NkVec4f v);
+				/// @brief Fixe un paramètre nommé de type couleur.
+				/// @param n Nom du paramètre.
+				/// @param c Couleur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetColor(const NkString &n, NkVec4f c);
+				/// @brief Fixe un paramètre nommé de type entier.
+				/// @param n Nom du paramètre.
+				/// @param v Valeur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetInt(const NkString &n, int32 v);
+				/// @brief Fixe un paramètre nommé de type booléen.
+				/// @param n Nom du paramètre.
+				/// @param v Valeur.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetBool(const NkString &n, bool v);
+				/// @brief Fixe un paramètre nommé de type texture.
+				/// @param n Nom du paramètre.
+				/// @param t Texture.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetTexture(const NkString &n, NkTexHandle t);
 
 				/// @brief Sol miroir : mode d'affichage des faces (0=FrontOnly, 1=BackOnly,
@@ -494,58 +611,100 @@ namespace nkentseu {
 
 				/// @brief M.1 v0 : Layered material setters
 				NkMaterialInstance *SetLayerBase(const NkPBRParams &p);
+				/// @brief Fixe la couche supérieure d'un matériau en couches.
+				/// @param p Paramètres de la couche.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetLayerTop(const NkPBRParams &p);
+				/// @brief Choisit d'où vient le masque des couches.
+				/// @param src Source du masque.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetLayerMaskSource(int32 src); // 0=R 1=G 2=B 3=A
+				/// @brief Fixe les paramètres du matériau à deux couches.
+				/// @param l Paramètres.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetLayered(const NkLayeredParams &l);
 
 				/// @brief M.1 v1 : Layered N=8 setters
 				NkMaterialInstance *SetLayeredV1(const NkLayeredV1Params &l);
+				/// @brief Fixe une des huit couches.
+				/// @param idx Rang de la couche.
+				/// @param layer Paramètres.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetLayerV1(int32 idx, const NkPBRLayer &layer);
+				/// @brief Fixe le masque d'une des huit couches.
+				/// @param idx Rang de la couche.
+				/// @param src Source du masque.
+				/// @param k Valeur constante.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetLayerV1Mask(int32 idx, NkLayerMaskSource src, float32 k = 0.f);
 				/// @brief Carte de masque partagee par toutes les couches qui choisissent
 				/// une source NK_LAYER_MASK_TEX_*. Un seul slot, quatre canaux.
 				NkMaterialInstance *SetLayerV1MaskMap(NkTexHandle t);
+				/// @brief Fixe le nombre de couches employées.
+				/// @param n Nombre.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetLayerV1Count(int32 n);
 
+				/// @brief Le modèle dont vient l'instance.
+				/// @return La poignée du modèle.
 				NkMatHandle GetTemplate() const {
 					return mTemplate;
 				}
 
+				/// @brief La file de rendu de l'instance.
+				/// @return La file.
 				NkRenderQueue GetQueue() const;
 
+				/// @brief Dit si des valeurs n'ont pas encore été envoyées à la carte.
+				/// @return Vrai si oui.
 				bool IsDirty() const {
 					return mDirty;
 				}
 
+				/// @brief Note que les valeurs ont été envoyées.
 				void MarkClean() {
 					mDirty = false;
 				}
 
+				/// @brief Le jeu de liaisons de l'instance.
+				/// @return La poignée.
 				NkDescSetHandle GetDescSet() const {
 					return mDescSet;
 				}
 
+				/// @brief Les paramètres physiques.
+				/// @return Les paramètres.
 				const NkPBRParams &GetPBR() const {
 					return mPBR;
 				}
 
+				/// @brief Les paramètres de dessin animé.
+				/// @return Les paramètres.
 				const NkToonParams &GetToon() const {
 					return mToon;
 				}
 
+				/// @brief Les paramètres à deux couches.
+				/// @return Les paramètres.
 				const NkLayeredParams &GetLayered() const {
 					return mLayered;
 				}
 
+				/// @brief Les paramètres à huit couches.
+				/// @return Les paramètres.
 				const NkLayeredV1Params &GetLayeredV1() const {
 					return mLayeredV1;
 				}
 
 				// ── M.4 Hierarchical Instances ───────────────────────────────────
+				/// @brief L'instance parente.
+				/// @return L'instance, ou nul.
 				NkMaterialInstance *GetParent() const {
 					return mParent;
 				}
 
+				/// @brief Le nombre d'instances filles.
+				/// @return Le compte.
 				uint32 GetChildCount() const {
 					return (uint32)mChildren.Size();
 				}
@@ -553,6 +712,9 @@ namespace nkentseu {
 				/// @brief Retire l'override sur un champ PBR/Toon (re-link au parent pour
 				/// ce champ). No-op si pas de parent ou si bit non set.
 				NkMaterialInstance *ResetPBROverride(NkPBROverrideBit bit);
+				/// @brief Annule une surcharge de dessin animé et reprend la valeur d'origine.
+				/// @param bit La valeur concernée.
+				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *ResetToonOverride(NkToonOverrideBit bit);
 				/// @brief Retire l'override sur un param nomme (Float/Vec/Tex/etc.). Le param
 				/// est synchronise depuis le parent au prochain BindInstance.
@@ -688,17 +850,36 @@ namespace nkentseu {
 		// =========================================================================
 		// NkMaterialSystem
 		// =========================================================================
+		/// @brief Le système des matériaux : modèles, instances et leurs ressources sur la carte.
 		class NkMaterialSystem {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkMaterialSystem() = default;
+				/// @brief Libère le système.
 				~NkMaterialSystem();
 
+				/// @brief Initialise le système.
+				/// @param device Périphérique.
+				/// @param texLib Bibliothèque de textures.
+				/// @param shaderLib Bibliothèque de shaders.
+				/// @param api Interface graphique.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *device, NkTextureLibrary *texLib, NkShaderLibrary *shaderLib, NkGraphicsApi api);
+				/// @brief Détruit les instances, les modèles et leurs ressources.
 				void Shutdown();
 
+				/// @brief Enregistre un modèle de matériau.
+				/// @param desc Description.
+				/// @return La poignée du modèle.
 				NkMatHandle RegisterTemplate(const NkMaterialTemplateDesc &desc);
+				/// @brief Cherche un modèle par son nom.
+				/// @param name Nom.
+				/// @return La poignée, vide s'il n'existe pas.
 				NkMatHandle FindTemplate(const NkString &name) const;
 
+				/// @brief Crée une instance d'un modèle.
+				/// @param tmpl Modèle.
+				/// @return L'instance, ou nul.
 				NkMaterialInstance *CreateInstance(NkMatHandle tmpl);
 				/// @brief M.4 Hierarchical Instances : cree un enfant heritant du parent.
 				/// L'enfant utilise le meme template + descSet/UBO independants, et
@@ -706,6 +887,8 @@ namespace nkentseu {
 				/// marque l'override sur le champ touche ; tout setter sur le parent
 				/// propage aux enfants dont le champ n'est PAS overridé.
 				NkMaterialInstance *CreateChildInstance(NkMaterialInstance *parent);
+				/// @brief Détruit une instance et remet le pointeur à nul.
+				/// @param inst L'instance.
 				void DestroyInstance(NkMaterialInstance *&inst);
 
 				/// @brief Fournit les layouts partagés de NkRender3D (set 0 + set 1 + vertex layout).
@@ -714,6 +897,8 @@ namespace nkentseu {
 				/// (nécessaire sur Vulkan quand le RP change au resize).
 				void SetSharedContext(NkDescSetHandle globalLayout, NkDescSetHandle objectLayout,
 									  const NkVertexLayout &vertexLayout, NkRenderPassHandle rp = {});
+				/// @brief Change la passe de rendu des pipelines.
+				/// @param rp La passe.
 				void UpdateRenderPass(NkRenderPassHandle rp);
 
 				/// @brief (20/11/2026) la passe Geometry porte une SECONDE cible (les reflets dans l'ecran,
@@ -764,11 +949,18 @@ namespace nkentseu {
 				/// donc lire le champ sans verifier le gabarit entourerait TOUS
 				/// les objets, PBR compris.
 				float32 InstanceOutlineWidth(NkMaterialInstance *inst);
+				/// @brief La couleur de contour d'une instance.
+				/// @param inst L'instance.
+				/// @return La couleur.
 				NkVec3f InstanceOutlineColor(NkMaterialInstance *inst);
 				/// @brief (07/12/2026) Largeur du trait d'ENCRE d'ecran (px) d'une
 				/// instance du gabarit Toon (SetInk) ; 0 pour tout autre gabarit : le masque
 				/// d'encre lie le jeu 2 du Toon (ToonUBO, tAlbedo), il n'accepte que lui.
 				float32 InstanceInkPx(NkMaterialInstance *inst);
+				/// @brief Lie le pipeline et les ressources d'une instance.
+				/// @param cmd Liste de commandes.
+				/// @param inst L'instance.
+				/// @return Faux si elle ne peut pas être liée.
 				bool BindInstance(NkICommandBuffer *cmd, NkMaterialInstance *inst);
 
 				/// @brief Upload UBO + textures de l'instance SI dirty, SANS binder le
@@ -782,6 +974,8 @@ namespace nkentseu {
 					mWireframe = e;
 				}
 
+				/// @brief Dit si le rendu en fil de fer est forcé.
+				/// @return Vrai s'il l'est.
 				bool IsWireframe() const {
 					return mWireframe;
 				}
@@ -793,10 +987,14 @@ namespace nkentseu {
 				/// currentRP : render pass courant (pour Vulkan RP compat).
 				NkPipelineHandle GetPipeline(NkMatHandle tmpl, NkRenderPassHandle currentRP = {});
 
+				/// @brief Compile les shaders en attente.
 				void FlushCompilations();
 
 				/// @brief Accès interne utilisé par NkMaterial
 				const NkString *GetTemplateName(NkMatHandle h) const;
+				/// @brief Le genre d'un modèle.
+				/// @param h Modèle.
+				/// @return Le genre.
 				NkMaterialType GetTemplateType(NkMatHandle h) const;
 
 				/// @brief Templates built-in
@@ -804,42 +1002,62 @@ namespace nkentseu {
 					return mTmplPBR;
 				}
 
+				/// @brief Le modèle de dessin animé fourni.
+				/// @return Sa poignée.
 				NkMatHandle DefaultToon() const {
 					return mTmplToon;
 				}
 
+				/// @brief Le modèle de dessin encré fourni.
+				/// @return Sa poignée.
 				NkMatHandle DefaultToonInk() const {
 					return mTmplToonInk;
 				}
 
+				/// @brief Le modèle émissif fourni.
+				/// @return Sa poignée.
 				NkMatHandle DefaultEmissive() const {
 					return mTmplEmissive;
 				}
 
+				/// @brief Le modèle sans éclairage fourni.
+				/// @return Sa poignée.
 				NkMatHandle DefaultUnlit() const {
 					return mTmplUnlit;
 				}
 
+				/// @brief Le modèle en fil de fer fourni.
+				/// @return Sa poignée.
 				NkMatHandle DefaultWireframe() const {
 					return mTmplWire;
 				}
 
+				/// @brief Le modèle à huit couches fourni.
+				/// @return Sa poignée.
 				NkMatHandle DefaultLayeredV1() const {
 					return mTmplLayeredV1;
 				}
 
+				/// @brief Le modèle de peau fourni.
+				/// @return Sa poignée.
 				NkMatHandle DefaultSkin() const {
 					return mTmplSkin;
 				}
 
+				/// @brief Le modèle de cheveux fourni.
+				/// @return Sa poignée.
 				NkMatHandle DefaultHair() const {
 					return mTmplHair;
 				}
 
+				/// @brief Le modèle d'animation japonaise fourni.
+				/// @return Sa poignée.
 				NkMatHandle DefaultAnime() const {
 					return mTmplAnime;
 				}
 
+				/// @brief Le modèle d'architecture fourni.
+				/// @return Sa poignée.
 				NkMatHandle DefaultArchviz() const {
 					return mTmplArchviz;
 				}
@@ -850,22 +1068,32 @@ namespace nkentseu {
 					return mTmplGlass;
 				}
 
+				/// @brief Le modèle de tissu fourni.
+				/// @return Sa poignée.
 				NkMatHandle DefaultCloth() const {
 					return mTmplCloth;
 				}
 
+				/// @brief Le modèle de peinture de carrosserie fourni.
+				/// @return Sa poignée.
 				NkMatHandle DefaultCarPaint() const {
 					return mTmplCarPaint;
 				}
 
+				/// @brief Le modèle de feuillage fourni.
+				/// @return Sa poignée.
 				NkMatHandle DefaultFoliage() const {
 					return mTmplFoliage;
 				}
 
+				/// @brief Le modèle de sol réfléchissant fourni.
+				/// @return Sa poignée.
 				NkMatHandle DefaultReflFloor() const {
 					return mTmplReflFloor;
 				}
 
+				/// @brief Le modèle à deux couches fourni.
+				/// @return Sa poignée.
 				NkMatHandle DefaultLayered() const {
 					return mTmplLayered;
 				} // M.1
@@ -877,6 +1105,8 @@ namespace nkentseu {
 					return mLibrary;
 				}
 
+				/// @brief Branche la bibliothèque de matériaux.
+				/// @param lib La bibliothèque.
 				void SetLibrary(class NkMaterialLibrary *lib) {
 					mLibrary = lib;
 				}

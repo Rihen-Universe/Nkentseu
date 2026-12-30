@@ -45,14 +45,14 @@ namespace nkentseu {
 		 * des valeurs en fin d'énum + dans les tables de conversion nom<->enum).
 		 */
 		enum class NkEmotion : uint8 {
-			NK_Emotion_Neutral = 0,
-			NK_Emotion_Joy,
-			NK_Emotion_Sadness,
-			NK_Emotion_Anger,
-			NK_Emotion_Fear,
-			NK_Emotion_Surprise,
-			NK_Emotion_Disgust,
-			NK_Emotion_Count
+			NK_Emotion_Neutral = 0, ///< Neutre.
+			NK_Emotion_Joy, ///< Joie.
+			NK_Emotion_Sadness, ///< Tristesse.
+			NK_Emotion_Anger, ///< Colère.
+			NK_Emotion_Fear, ///< Peur.
+			NK_Emotion_Surprise, ///< Surprise.
+			NK_Emotion_Disgust, ///< Dégoût.
+			NK_Emotion_Count ///< Nombre d'émotions, pas une émotion.
 		};
 
 		/// @brief Nom canonique (minuscules, stable dans le JSON) d'une émotion. "?" si
@@ -71,7 +71,7 @@ namespace nkentseu {
 		 * (ex. {"bravoure", 0.8}, {"loyaute", 0.6}).
 		 */
 		struct NkPersonalityTrait {
-				NkString name;
+				NkString name; ///< Nom du trait.
 				float32 value = 0.5f; ///< [0,1]
 		};
 
@@ -81,7 +81,7 @@ namespace nkentseu {
 		 * courante (pas un objectif de vie général : un objectif de BEAT).
 		 */
 		struct NkSceneObjective {
-				NkString description;
+				NkString description; ///< Description de l'objectif.
 				int32 priority = 0;	   ///< 0 = fond, plus haut = plus urgent/prioritaire
 				float32 urgency = 0.f; ///< [0,1] : pression temporelle perçue
 		};
@@ -93,8 +93,8 @@ namespace nkentseu {
 		 * beat courant, pas un journal complet) : voir `NkRoleContext::maxHistory`.
 		 */
 		struct NkHistoryEvent {
-				NkString text;
-				float32 timestamp = 0.f;
+				NkString text; ///< Ce qui s'est passé.
+				float32 timestamp = 0.f; ///< Instant.
 		};
 
 		/**
@@ -104,9 +104,9 @@ namespace nkentseu {
 			public:
 				NkString roleName;					 ///< ex. "Garde du village"
 				NkVector<NkPersonalityTrait> traits; ///< personnalité
-				NkEmotion emotion = NkEmotion::NK_Emotion_Neutral;
+				NkEmotion emotion = NkEmotion::NK_Emotion_Neutral; ///< Émotion courante.
 				float32 emotionIntensity = 0.f; ///< [0,1]
-				NkSceneObjective objective;
+				NkSceneObjective objective; ///< Objectif de la scène.
 				NkVector<NkHistoryEvent> history; ///< historique COURT (borné)
 				uint32 maxHistory = 8;			  ///< taille max de l'historique
 
@@ -117,12 +117,20 @@ namespace nkentseu {
 				// ── Sérialisation (NKSerialization) ─────────────────────────────────
 				/// @brief Archive <-> struct (fidèle, round-trip garanti sur des valeurs valides).
 				NkArchive ToArchive() const;
+				/// @brief Relit le contexte d'une archive.
+				/// @param arc L'archive.
+				/// @param outError Reçoit l'erreur.
+				/// @return Faux si la lecture échoue.
 				bool FromArchive(const NkArchive &arc, NkString *outError = nullptr);
 
 				/// @brief JSON texte <-> struct (passe par ToArchive/FromArchive + NkJSONWriter/
 				/// NkJSONReader). C'est la forme que produirait/consommerait le futur pont
 				/// directeur (NkGPT / API externe, brique 2/5).
 				NkString ToJSON(bool pretty = true) const;
+				/// @brief Relit le contexte d'un texte JSON.
+				/// @param json Le texte.
+				/// @param outError Reçoit l'erreur.
+				/// @return Faux si la lecture échoue.
 				bool FromJSON(const NkString &json, NkString *outError = nullptr);
 
 				/// @brief Auto-test headless (aucun GPU, aucun réseau) : construit un contexte,

@@ -128,7 +128,7 @@
 								// ⚠️ MEME POLITIQUE QU'UNE ZONE `Host` NON SERVIE : on ne
 								//    dessine pas une courbe inventee, on DIT qu'il n'y en a
 								//    pas. Une droite de repli aurait ete indiscernable d'une
-								//    vraie courbe plate — c'est-a-dire un reglage faux qui a
+								//    vraie courbe plate : c'est-a-dire un reglage faux qui a
 								//    l'air juste.
 								++report.curvesWithoutHost;
 								MarkEmptyZone(ctx, frame, link.Size() > 0 ? link.CStr() : id.CStr());
@@ -165,7 +165,7 @@
 							// ── LE GESTE : ON TIRE UN POINT EN Y ────────────────
 							// ⚠️ EN Y SEULEMENT, ET C'EST ECRIT PARCE QUE CA SE VOIT. Tirer
 							//    aussi en X voudrait dire REORDONNER les points, donc decider
-							//    ce que devient une abscisse qui depasse sa voisine — une
+							//    ce que devient une abscisse qui depasse sa voisine : une
 							//    question de conception que le document 09 §P7 ne tranche pas
 							//    (« la vitesse LE LONG d'une trajectoire » : l'abscisse est
 							//    l'avancement, elle ne se deplace pas). Le jour ou elle sera
@@ -245,7 +245,7 @@
 								++report.contextMenusWithoutHost;
 							}
 							// ⚠️ ET ON NE NOTE PAS `prevItem`. Un menu contextuel ne prend
-							//    aucune place dans le flux — le lire donnerait le rectangle
+							//    aucune place dans le flux : le lire donnerait le rectangle
 							//    du widget d'AVANT, c'est-a-dire un releve faux qui a l'air
 							//    juste. Meme piege que `lastItemRect` en 09/14.
 							Note(ctx, report, id, t, NkRect{pos.x, pos.y, 0.f, 0.f}, depth, true, horizontal,

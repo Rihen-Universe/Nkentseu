@@ -60,13 +60,13 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		enum class NkRoadMaterial : uint8 {
-			NK_RoadMaterial_Asphalt = 0,   // bitume sec, la référence (facteurs 1, 1)
-			NK_RoadMaterial_Asphalt_Crack, // faïençage : un peu moins d'adhérence, un peu plus de roulement
-			NK_RoadMaterial_Laterite,	   // la couche de fond mise à nu (sèche)
-			NK_RoadMaterial_Gravel,		   // graviers libres
-			NK_RoadMaterial_Mud,		   // latérite mouillée : la saison des pluies
-			NK_RoadMaterial_Puddle,		   // eau sur la chaussée (le fond peut être un trou)
-			NK_RoadMaterial_Count
+			NK_RoadMaterial_Asphalt = 0,   ///< bitume sec, la référence (facteurs 1, 1)
+			NK_RoadMaterial_Asphalt_Crack, ///< faïençage : un peu moins d'adhérence, un peu plus de roulement
+			NK_RoadMaterial_Laterite,	   ///< la couche de fond mise à nu (sèche)
+			NK_RoadMaterial_Gravel,		   ///< graviers libres
+			NK_RoadMaterial_Mud,		   ///< latérite mouillée : la saison des pluies
+			NK_RoadMaterial_Puddle,		   ///< eau sur la chaussée (le fond peut être un trou)
+			NK_RoadMaterial_Count ///< Nombre de matières.
 		};
 
 		/**
@@ -75,8 +75,8 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkRoadMaterialLaw {
-				float32 grip = 1.f;	   // facteur sur le mu du pneu
-				float32 rolling = 1.f; // facteur sur la résistance au roulement C_rr
+				float32 grip = 1.f;	   ///< facteur sur le mu du pneu
+				float32 rolling = 1.f; ///< facteur sur la résistance au roulement C_rr
 		};
 
 		// La table, une seule fois. Matière inconnue -> bitume (1, 1).
@@ -102,12 +102,12 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkRoadContact {
-				float32 offset = 0.f; // m : hauteur de l'enveloppe au-dessus du sol touché (+ bosse, − trou)
-				float32 sAlong = 0.f; // m : où l'anneau touche, le long de l'avant de la roue (0 = sous l'axe)
-				float32 grip = 1.f;	  // facteurs de la matière sous l'axe
-				float32 rolling = 1.f;
-				float32 water = 0.f; // m d'eau sous l'axe (0 = sec)
-				NkRoadMaterial material = NkRoadMaterial::NK_RoadMaterial_Asphalt;
+				float32 offset = 0.f; ///< m : hauteur de l'enveloppe au-dessus du sol touché (+ bosse, − trou)
+				float32 sAlong = 0.f; ///< m : où l'anneau touche, le long de l'avant de la roue (0 = sous l'axe)
+				float32 grip = 1.f;	  ///< facteurs de la matière sous l'axe
+				float32 rolling = 1.f; ///< Facteur de résistance au roulement sous l'axe.
+				float32 water = 0.f; ///< m d'eau sous l'axe (0 = sec)
+				NkRoadMaterial material = NkRoadMaterial::NK_RoadMaterial_Asphalt; ///< Matière sous l'axe.
 		};
 
 		/**
@@ -370,9 +370,9 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkRoadWear {
-				uint32 seed = 1;
-				float32 wear = 0.f; // 0 = route neuve, 1 = route détruite
-				float32 rain = 0.f; // 0 = sec, 1 = saison des pluies : les trous sont pleins à ras bord
+				uint32 seed = 1; ///< Graine du tirage.
+				float32 wear = 0.f; ///< 0 = route neuve, 1 = route détruite
+				float32 rain = 0.f; ///< 0 = sec, 1 = saison des pluies : les trous sont pleins à ras bord
 		};
 
 		// Remplit toute la carte (la route occupe sa largeur en X, sa longueur en Z).

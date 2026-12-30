@@ -1,5 +1,7 @@
 # NKPhysics : la dynamique des corps rigides 2D et 3D, et ce qui s'y couple
 
+> Les en-têtes sont entièrement documentés en français (30/12/2026).
+
 AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 
 ## En bref

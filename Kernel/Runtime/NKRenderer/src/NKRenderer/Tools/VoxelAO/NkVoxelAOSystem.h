@@ -69,8 +69,8 @@ namespace nkentseu {
 
 		/// @brief AABB occluder en world space. Opacity 0..1 (1 = totalement opaque).
 		struct NkVoxelOccluder {
-				math::NkVec3f minWorld;
-				math::NkVec3f maxWorld;
+				math::NkVec3f minWorld; ///< Coin minimal de l'occultant.
+				math::NkVec3f maxWorld; ///< Coin maximal de l'occultant.
 				float32 opacity; ///< 1.0 = opaque, 0.5 = semi-transparent
 				/// @brief Couleur diffuse de la surface, utilisee par l'injection GI : c'est
 				/// elle qui donne sa teinte a l'eclairage indirect (un mur rouge
@@ -81,7 +81,7 @@ namespace nkentseu {
 				/// boîte, `opacity` au cœur, qui s'éteint sur la part `bordDoux` du rayon (voir OpacityAtPoint). Une
 				/// couronne d'arbre en boîte faisait au sol des taches à angles droits.
 				uint8 shape = 0;
-				float32 softEdge = 0.35f;
+				float32 softEdge = 0.35f; ///< Adoucissement des bords.
 		};
 
 		/// @brief (02/12/2026) la forme d'un NkVoxelOccluder
@@ -90,14 +90,15 @@ namespace nkentseu {
 			NK_VoxelShape_Ellipsoid = 1 ///< l'ellipsoïde inscrit, au bord doux
 		};
 
+		/// @brief La configuration de l'occlusion par voxels.
 		struct NkVoxelAOConfig {
 				/// @brief Bounds world-space couverts par le voxel grid.
 				math::NkVec3f minBounds = {-10.f, -5.f, -10.f};
-				math::NkVec3f maxBounds = {10.f, 5.f, 10.f};
+				math::NkVec3f maxBounds = {10.f, 5.f, 10.f}; ///< Coin maximal du volume.
 				/// @brief Résolution : 64×32×64 = 131072 voxels = 128 KB R8.
 				uint32 resX = 64;
-				uint32 resY = 32;
-				uint32 resZ = 64;
+				uint32 resY = 32; ///< Résolution en Y.
+				uint32 resZ = 64; ///< Résolution en Z.
 
 				// ── GI à un rebond ───────────────────────────────────────────────
 				/// @brief Échelle de quantification de la radiance stockée en RGBA8 : la
@@ -119,14 +120,24 @@ namespace nkentseu {
 				uint32 levels = 0;
 		};
 
+		/// @brief Le système d'occlusion et de lumière indirecte par voxels.
 		class NkVoxelAOSystem {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkVoxelAOSystem() = default;
+				/// @brief Libère le système.
 				~NkVoxelAOSystem();
 
+				/// @brief Initialise le volume.
+				/// @param device Périphérique.
+				/// @param cfg Configuration.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *device, const NkVoxelAOConfig &cfg = {});
+				/// @brief Libère les ressources.
 				void Shutdown();
 
+				/// @brief Dit si le système est prêt.
+				/// @return Vrai si oui.
 				bool IsValid() const {
 					return mVoxelTex.IsValid();
 				}
@@ -171,6 +182,7 @@ namespace nkentseu {
 				static uint32 VoxeliserOccludeur(const NkVoxelOccluder &occ, const NkVoxelAOConfig &cfg, uint8 *opacity,
 												 uint8 *albedoRGB) noexcept;
 
+				/// @brief Oublie les occultants.
 				void Clear() {
 					Wait();
 					mOccluders.Clear();
@@ -193,6 +205,8 @@ namespace nkentseu {
 				/// @brief Retour aux bornes, a la resolution et au trajet d'ombre d'Init.
 				bool ResetBounds();
 
+				/// @brief Dit si des bornes ont été imposées.
+				/// @return Vrai si oui.
 				bool HasCustomBounds() const {
 					return mBoundsCustom;
 				}
@@ -232,6 +246,8 @@ namespace nkentseu {
 									  const math::NkVec3f &albedo, float32 opacity = 1.f, bool bothWays = false,
 									  bool oldCoverage = false);
 
+				/// @brief Le nombre de triangles enregistrés.
+				/// @return Le compte.
 				uint32 GetTriangleCount() const {
 					return (uint32)mTriangles.Size();
 				}
@@ -286,6 +302,8 @@ namespace nkentseu {
 					mRebonds = n;
 				}
 
+				/// @brief Le nombre de rebonds demandé.
+				/// @return Le nombre.
 				uint32 GetRebonds() const {
 					return mRebonds;
 				}
@@ -296,6 +314,8 @@ namespace nkentseu {
 					return mLastRebondsMs;
 				}
 
+				/// @brief Le nombre de voxels du dernier calcul de rebonds.
+				/// @return Le compte.
 				uint32 GetLastRebondsVoxels() const {
 					return mRebondsVoxels;
 				}
@@ -352,7 +372,13 @@ namespace nkentseu {
 				/// InjectLighting et Shutdown appellent d'abord la fonction de SetPending : elle attend la fin du
 				/// calcul.
 				bool InjecterCalcul(const NkVector<NkLightDesc> &lights);
+				/// @brief Envoie à la carte une suite de tranches du volume.
+				/// @param z0 Première tranche.
+				/// @param nb Nombre de tranches.
+				/// @return Faux en cas d'échec.
 				bool UploadSlices(uint32 z0, uint32 nb);
+				/// @brief La taille d'une tranche.
+				/// @return Le nombre d'octets.
 				usize SliceBytes() const noexcept;
 
 				/// @brief Le groupe de fils des boucles ; nul : le groupe global.
@@ -360,6 +386,9 @@ namespace nkentseu {
 					mGroup = g;
 				}
 
+				/// @brief Branche la fonction qui attend la fin du calcul en cours.
+				/// @param f La fonction.
+				/// @param ctx Donnée passée à la fonction.
 				void SetPending(void (*f)(void *), void *ctx) noexcept {
 					mWaiting = f;
 					mWaitingCtx = ctx;
@@ -367,6 +396,10 @@ namespace nkentseu {
 
 				/// @brief Vrai : les memes lumieres pour l'injection (ombres et cookies a part).
 				static bool SameLight(const NkLightDesc &a, const NkLightDesc &b);
+				/// @brief Dit si deux listes de lampes donnent la même lumière.
+				/// @param before Ancienne liste.
+				/// @param lights Nouvelle liste.
+				/// @return Vrai si elles sont équivalentes.
 				static bool SameLights(const NkVector<NkLightDesc> &before, const NkVector<NkLightDesc> &lights);
 
 				/// @brief Intensité de l'indirect appliquée par les shaders (0 = GI éteint,
@@ -376,6 +409,8 @@ namespace nkentseu {
 					mGIIntensity = v < 0.f ? 0.f : v;
 				}
 
+				/// @brief L'intensité de l'indirect.
+				/// @return L'intensité.
 				float32 GetGIIntensity() const {
 					return mGIIntensity;
 				}
@@ -392,6 +427,8 @@ namespace nkentseu {
 					return mLastBuildMs;
 				}
 
+				/// @brief La durée de la dernière injection de lumière.
+				/// @return Les millisecondes.
 				float32 GetLastInjectMs() const {
 					return mLastInjectMs;
 				}
@@ -401,10 +438,14 @@ namespace nkentseu {
 					return mVoxelTex;
 				}
 
+				/// @brief L'échantillonneur du volume.
+				/// @return La poignée.
 				NkSamplerHandle GetVoxelSampler() const {
 					return mVoxelSampler;
 				}
 
+				/// @brief La configuration.
+				/// @return La configuration.
 				const NkVoxelAOConfig &GetConfig() const {
 					return mCfg;
 				}

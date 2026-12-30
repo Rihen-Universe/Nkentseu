@@ -50,11 +50,12 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/// @brief Les paramètres de la décimation.
 		struct NkDecimateParams {
 				/// @brief Cible. `targetFaces` l'emporte s'il est non nul ; sinon on garde
 				/// `targetRatio` des triangles de depart.
 				float32 targetRatio = 0.5f;
-				uint32 targetFaces = 0;
+				uint32 targetFaces = 0; ///< Nombre de faces visé.
 
 				/// @brief Retient les bords ouverts par des plans virtuels. A laisser vrai :
 				/// sans cela, la silhouette d'un maillage ouvert se retracte.
@@ -76,17 +77,18 @@ namespace nkentseu {
 				float32 maxError = 0.f;
 		};
 
+		/// @brief Les mesures d'une décimation.
 		struct NkDecimateStats {
-				uint32 trisBefore = 0;
-				uint32 trisAfter = 0;
-				uint32 vertsBefore = 0;
-				uint32 vertsAfter = 0;
-				uint32 collapses = 0;
+				uint32 trisBefore = 0; ///< Triangles avant.
+				uint32 trisAfter = 0; ///< Triangles après.
+				uint32 vertsBefore = 0; ///< Sommets avant.
+				uint32 vertsAfter = 0; ///< Sommets après.
+				uint32 collapses = 0; ///< Arêtes effondrées.
 				uint32 rejectedLink = 0; ///< refusees par la condition de lien
 				uint32 rejectedFlip = 0; ///< refusees pour retournement de face
 				uint32 rejectedCost = 0; ///< refusees par le plafond d'erreur
 				float32 maxCost = 0.f;	 ///< cout de la contraction la plus chere acceptee
-				bool reachedTarget = false;
+				bool reachedTarget = false; ///< Vrai si l'objectif est atteint.
 
 				// ── CE QUE LA DECIMATION FAIT AU MATERIAU PAR FACE ───────────────
 				// Le materiau est TRANSPORTE : chaque triangle garde celui de la face
@@ -108,6 +110,7 @@ namespace nkentseu {
 												 ///< de BuildFromIndexed, elle n'est pas ecrite en dur)
 		};
 
+		/// @brief La réduction du nombre de faces.
 		class NkMeshDecimate {
 			public:
 				/// @brief Decime `m` EN PLACE. Le maillage est triangule puis reconstruit ; les

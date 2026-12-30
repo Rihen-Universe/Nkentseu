@@ -21,11 +21,11 @@
  *               normale de face s'y trompe). ⚠️ Le signe par PARITÉ a été REFUTÉ le
  *               2026-09-05 : sur XBot et YBot (Mixamo, coques ouvertes qui se recouvrent)
  *               le contrôle positif ne reconnaissait que 47,4 % / 48,8 % des points
- *               pourtant dedans par construction — contre 100 % sur CesiumMan.
+ *               pourtant dedans par construction : contre 100 % sur CesiumMan.
  *            3. PROPAGATION : balayage rapide (8 passes, les 8 sens de parcours) qui
  *               étend |d| hors de la bande, en transportant le signe de la cellule
  *               d'origine. Hors grille : la distance rendue est celle du bord (positive),
- *               donc « dehors » — l'appelant garde ses capsules en secours.
+ *               donc « dehors » : l'appelant garde ses capsules en secours.
  *
  *          LECTURE : `Sample` interpole trilinéairement, `Gradient` dérive par différences
  *          centrées (la normale de contact), `Project` pousse un point à l'isosurface + une
@@ -71,8 +71,8 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		enum class NkSDFSign : uint8 {
-			NK_SDFSign_Pseudonormal = 0, // rapide, exige une surface fermée
-			// ⚠️ 🔴 MESURÉ LE 2026-09-05 : CETTE IMPLÉMENTATION NE MARCHE PAS ENCORE — ne pas l'activer
+			NK_SDFSign_Pseudonormal = 0, ///< rapide, exige une surface fermée
+			// ⚠️ 🔴 MESURÉ LE 2026-09-05 : CETTE IMPLÉMENTATION NE MARCHE PAS ENCORE, ne pas l'activer
 			// sans refaire la mesure. Sur CesiumMan (corps fermé, où la pseudonormale rend 100 %),
 			// le contrôle positif tombe à 60,6 % (grille de signe 12), 49,6 % (16) et 31,5 % (24) :
 			// il EMPIRE quand la résolution monte, ce qui désigne une erreur systématique et non une
@@ -81,7 +81,7 @@ namespace nkentseu {
 			// 0,4 s (CesiumMan, 4 672 triangles) à 4,1 s (XBot, 49 112) par construction, à 16³ de
 			// grille de signe -- O(résolution³ x triangles), sans la hiérarchie de Barnes-Hut que
 			// Jacobson décrit (approximation dipolaire par grappes), qui est le vrai lot.
-			NK_SDFSign_Winding = 1, // Jacobson 2013 — ÉCRIT, MESURÉ, ROUGE : voir ci-dessus
+			NK_SDFSign_Winding = 1, ///< Jacobson 2013 : ÉCRIT, MESURÉ, ROUGE : voir ci-dessus
 		};
 
 		// ── Primitives partagées (le champ ET la requête par particule les utilisent) ────────
@@ -119,29 +119,29 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkBodySDFParams {
-				NkSDFSign sign = NkSDFSign::NK_SDFSign_Pseudonormal;
-				uint32 signResolution = 16;		 // cellules sur le plus grand côté, pour la grille de SIGNE
-				float32 windingThreshold = 0.5f; // w > seuil = dedans (Jacobson : 0,5 sépare les deux)
-				uint32 resolution = 64;			 // cellules sur le PLUS GRAND côté de la boîte (si targetCellSize = 0)
-				// CE QUI COMPTE POUR LE TISSU, c'est la taille de cellule -- pas le nombre de cellules :
-				// une cellule de 26 mm fait « respirer » l'isosurface d'une image à l'autre et étire un
-				// tissu de 6 mm. Quand `targetCellSize` > 0, c'est ELLE qui fixe la grille, et
-				// `maxCells` borne la dépense (au-delà, la cellule est agrandie jusqu'à tenir).
+				NkSDFSign sign = NkSDFSign::NK_SDFSign_Pseudonormal; ///< Méthode de signature du champ de distance.
+				uint32 signResolution = 16;		 ///< cellules sur le plus grand côté, pour la grille de SIGNE
+				float32 windingThreshold = 0.5f; ///< w > seuil = dedans (Jacobson : 0,5 sépare les deux)
+				uint32 resolution = 64;			 ///< cellules sur le PLUS GRAND côté de la boîte (si targetCellSize = 0)
+				/// @brief CE QUI COMPTE POUR LE TISSU, c'est la taille de cellule -- pas le nombre de cellules :
+				/// une cellule de 26 mm fait « respirer » l'isosurface d'une image à l'autre et étire un
+				/// tissu de 6 mm. Quand `targetCellSize` > 0, c'est ELLE qui fixe la grille, et
+				/// `maxCells` borne la dépense (au-delà, la cellule est agrandie jusqu'à tenir).
 				float32 targetCellSize = 0.f;
-				uint32 maxCells = 250000u;
-				float32 margin = 0.08f; // m ajoutés autour du corps (le tissu vit dehors)
-				uint32 band = 2;		// cellules de part et d'autre de chaque triangle (bande exacte)
-				bool sweep = true;		// propager hors de la bande (faux = seule la bande est juste)
-				// BOÎTE IMPOSÉE : quand elle est donnée, la grille couvre CETTE boîte (plus la marge)
-				// au lieu du corps entier, et les triangles qui ne la croisent pas ne sont même pas
-				// rastérisés. C'est le levier des deux problèmes à la fois -- un vêtement n'a besoin
-				// que de sa zone : le foulard du cou, la jupe du bassin et des cuisses. À nombre de
-				// cellules égal, le volume plus petit donne une cellule BIEN plus fine (mesuré au lot
-				// précédent : 26 mm sur le corps entier faisait « respirer » l'isosurface d'une image
-				// à l'autre et étirait le tissu), et la bande coûte moins puisqu'elle voit moins de
-				// triangles.
+				uint32 maxCells = 250000u; ///< Nombre maximal de cellules.
+				float32 margin = 0.08f; ///< m ajoutés autour du corps (le tissu vit dehors)
+				uint32 band = 2;		///< cellules de part et d'autre de chaque triangle (bande exacte)
+				bool sweep = true;		///< propager hors de la bande (faux = seule la bande est juste)
+				/// @brief BOÎTE IMPOSÉE : quand elle est donnée, la grille couvre CETTE boîte (plus la marge)
+				/// au lieu du corps entier, et les triangles qui ne la croisent pas ne sont même pas
+				/// rastérisés. C'est le levier des deux problèmes à la fois -- un vêtement n'a besoin
+				/// que de sa zone : le foulard du cou, la jupe du bassin et des cuisses. À nombre de
+				/// cellules égal, le volume plus petit donne une cellule BIEN plus fine (mesuré au lot
+				/// précédent : 26 mm sur le corps entier faisait « respirer » l'isosurface d'une image
+				/// à l'autre et étirait le tissu), et la bande coûte moins puisqu'elle voit moins de
+				/// triangles.
 				bool useBounds = false;
-				NkVec3f boundsMin{}, boundsMax{};
+				NkVec3f boundsMin{}, boundsMax{}; ///< Coins de la boîte imposée (avec useBounds).
 		};
 
 		// Ce que la construction a mesuré (les témoins lisent ici).
@@ -151,12 +151,12 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkBodySDFStats {
-				uint32 nx = 0, ny = 0, nz = 0, cells = 0;
-				uint32 bandCells = 0; // cellules touchées par la bande exacte
-				float32 cellSize = 0.f;
-				float32 minValue = 0.f, maxValue = 0.f;
-				uint32 negativeCells = 0;	 // cellules dites dedans
-				uint32 skippedTriangles = 0; // triangles hors de la grille, jamais rastérisés (boîte imposée)
+				uint32 nx = 0, ny = 0, nz = 0, cells = 0; ///< Cellules par axe et total.
+				uint32 bandCells = 0; ///< cellules touchées par la bande exacte
+				float32 cellSize = 0.f; ///< Taille d'une cellule.
+				float32 minValue = 0.f, maxValue = 0.f; ///< Plus petite et plus grande distance du champ.
+				uint32 negativeCells = 0;	 ///< cellules dites dedans
+				uint32 skippedTriangles = 0; ///< triangles hors de la grille, jamais rastérisés (boîte imposée)
 		};
 
 		/**
@@ -167,7 +167,7 @@ namespace nkentseu {
 		 */
 		class NkBodySDF {
 			public:
-				NkBodySDFParams params;
+				NkBodySDFParams params; ///< Réglages de construction.
 
 				// Reconstruit le champ pour cette pose. `verts` MONDE, `indices` = 3 par triangle.
 				/**
@@ -384,17 +384,17 @@ namespace nkentseu {
 				 * @return true si un triangle est assez proche ; false sinon, ou si la grille est vide.
 				 */
 				bool Query(const NkVec3f &p, float32 maxDist, float32 &outDist, NkVec3f &outNormal) const noexcept;
-				// LE SIGNE SUR UNE ARÊTE OU UN SOMMET (04/12/2026 ; banc test_cloth_contact.cpp, DIAG 3a
-				// et K'). Quand le point le plus proche est sur une arête ou un sommet, plusieurs triangles se le
-				// partagent ; le côté (dedans / dehors) se lit sur leur PSEUDONORMALE, la somme de leurs normales
-				// pondérées par l'angle au point (Bærentzen & Aanæs 2005 : exacte sur un maillage fermé). Avant, la
-				// requête ne gardait qu'UN triangle (le premier rencontré) et lisait le côté sur SA normale : faux
-				// sur toute arête vive (angle intérieur < 90°, une couture d'oreiller, un bord mince cousu) et, sur
-				// une arête droite, dans le plan d'une des faces (mesuré : 9 010 points faux autour d'une table ; une
-				// particule à 34 mm DEHORS lue à -34 mm, poussée de r vers la table, la poussée rendue au départ,
-				// les contraintes la ramènent : 22,7 m/s). Les triangles se reconnaissent par leur point le plus
-				// proche (à 10 µm près), pas par la topologie : un bord cousu par des sommets doublés compte aussi.
-				// MUTATION : faux = l'ancien (un seul triangle), jamais en production.
+				/// @brief LE SIGNE SUR UNE ARÊTE OU UN SOMMET (04/12/2026 ; banc test_cloth_contact.cpp, DIAG 3a
+				/// et K'). Quand le point le plus proche est sur une arête ou un sommet, plusieurs triangles se le
+				/// partagent ; le côté (dedans / dehors) se lit sur leur PSEUDONORMALE, la somme de leurs normales
+				/// pondérées par l'angle au point (Bærentzen & Aanæs 2005 : exacte sur un maillage fermé). Avant, la
+				/// requête ne gardait qu'UN triangle (le premier rencontré) et lisait le côté sur SA normale : faux
+				/// sur toute arête vive (angle intérieur < 90°, une couture d'oreiller, un bord mince cousu) et, sur
+				/// une arête droite, dans le plan d'une des faces (mesuré : 9 010 points faux autour d'une table ; une
+				/// particule à 34 mm DEHORS lue à -34 mm, poussée de r vers la table, la poussée rendue au départ,
+				/// les contraintes la ramènent : 22,7 m/s). Les triangles se reconnaissent par leur point le plus
+				/// proche (à 10 µm près), pas par la topologie : un bord cousu par des sommets doublés compte aussi.
+				/// MUTATION : faux = l'ancien (un seul triangle), jamais en production.
 				bool pseudoNormal = true;
 
 				/**

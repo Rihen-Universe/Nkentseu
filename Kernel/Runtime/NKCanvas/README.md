@@ -27,6 +27,8 @@ OpenGL (et OpenGL ES, WebGL), Vulkan, Direct3D 11, Direct3D 12, Metal et un rend
 | `src/NKCanvas/UI/` | Le pont qui dessine NKGui par NKCanvas (`NkGuiCanvasBackend`) ; `NkUICanvasBackend` (NKUI) est déprécié. |
 | `tests/` | Les bancs du module (construits par `jenga`, sur ordinateur seulement). |
 
+Les en-têtes sont entièrement documentés en français (30/12/2026).
+
 ## Limites connues (relevées pendant la documentation, non corrigées)
 
 Lues dans le code, pas encore mesurées par un banc ; chacune sera corrigée avec son banc.

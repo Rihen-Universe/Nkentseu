@@ -56,7 +56,7 @@ namespace nkentseu {
 		 * @brief Un point du trait, dans le repère de l'objet : position, normale, rayon et pression.
 		 */
 		struct NkSculptPoint {
-				NkVec3f pos = {0.f, 0.f, 0.f};
+				NkVec3f pos = {0.f, 0.f, 0.f}; ///< Point d'application de la brosse.
 				NkVec3f normal = {0.f, 1.f, 0.f}; ///< de quel cote de la surface on etait
 				float32 radius = 0.25f;			  ///< unites monde ; 0 => celui de la brosse
 				float32 pressure = 1.f;			  ///< [0..1]
@@ -84,9 +84,9 @@ namespace nkentseu {
 		struct NkSculptApply {
 				uint32 groupsInRadius = 0; ///< groupes de sommets sous le rayon
 				uint32 vertsMoved = 0;	   ///< sommets reellement deplaces
-				float32 volumeBefore = 0.f;
-				float32 volumeAfter = 0.f;
-				float32 maxDisplacement = 0.f;
+				float32 volumeBefore = 0.f; ///< Volume avant le coup de brosse.
+				float32 volumeAfter = 0.f; ///< Volume après.
+				float32 maxDisplacement = 0.f; ///< Plus grand déplacement.
 				bool applied = false; ///< false => AUCUN octet du maillage n'a ete ecrit
 		};
 

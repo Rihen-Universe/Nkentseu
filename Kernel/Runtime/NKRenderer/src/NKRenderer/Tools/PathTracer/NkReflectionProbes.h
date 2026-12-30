@@ -77,9 +77,9 @@ namespace nkentseu {
 		 * @brief Le compte rendu d'une cuisson : durée, rayons, candidates, sondes posées, côté, lampes vues.
 		 */
 		struct NkSrStats {
-				float64 ms = 0.0;
-				uint64 rays = 0;
-				int32 candidates = 0, sondes = 0, side = 0;
+				float64 ms = 0.0; ///< Durée, en millisecondes.
+				uint64 rays = 0; ///< Nombre de rayons.
+				int32 candidates = 0, sondes = 0, side = 0; ///< Sondes candidates, retenues et côté de chaque sonde.
 				int32 seenLamps = 0; ///< lampes posees, toutes sondes confondues
 		};
 

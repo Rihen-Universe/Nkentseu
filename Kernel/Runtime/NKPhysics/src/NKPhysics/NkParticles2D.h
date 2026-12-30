@@ -56,7 +56,7 @@
  *          parties nommees, attaches, saisies par pointeur, corps relies. Les zones
  *          (corps rigides NK_BodyFlags_Trigger) se jugent une fois par pas, apres les sous-pas.
  *
- *          UNITES : le metre, la seconde, le kilogramme — comme NkPhysicsWorld. Y vers le
+ *          UNITES : le metre, la seconde, le kilogramme, comme NkPhysicsWorld. Y vers le
  *          HAUT. La raideur est une COMPLIANCE (XPBD) : elle ne depend ni du pas ni du
  *          nombre de sous-pas, et pas davantage de l'unite de longueur.
  *
@@ -101,7 +101,7 @@ namespace nkentseu {
 			NK_MaterialP2D_Atoms,		///< reseau cristallin : liaisons cassables, chaleur
 			NK_MaterialP2D_Fabric,		///< grille de liens, dechirable
 			NK_MaterialP2D_Rope,		///< chaine de liens (corde, pont)
-			NK_MaterialP2D_Count
+			NK_MaterialP2D_Count ///< Nombre de matières.
 		};
 
 		/**
@@ -148,22 +148,22 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkParticle2D {
-				NkVec2f pos;
+				NkVec2f pos; ///< Position.
 				NkVec2f prec; ///< position au debut du sous-pas
-				NkVec2f vel;
+				NkVec2f vel; ///< Vitesse.
 				NkVec2f rest;	///< position de repos LOCALE (appariement de forme)
 				NkVec2f normal; ///< normale du dernier contact
-				float32 mass = 1.f;
-				float32 invMass = 1.f;
-				float32 radius = 0.05f;
-				float32 density = 0.f;
-				float32 nearDensity = 0.f;
+				float32 mass = 1.f; ///< Masse.
+				float32 invMass = 1.f; ///< Inverse de la masse.
+				float32 radius = 0.05f; ///< Rayon.
+				float32 density = 0.f; ///< Densité (fluides).
+				float32 nearDensity = 0.f; ///< Densité proche (fluides).
 				uint32 body = 0; ///< INDEX du corps (change a la compaction ; l'id, lui, reste)
-				uint32 neighbors[NK_P2D_MAX_NEIGHBORS] = {};
-				uint8 nbNeighbors = 0;
-				bool pinned = false;
-				bool contact = false;
-				bool grabbed = false;
+				uint32 neighbors[NK_P2D_MAX_NEIGHBORS] = {}; ///< Indices des voisines.
+				uint8 nbNeighbors = 0; ///< Nombre de voisines.
+				bool pinned = false; ///< Vrai si la particule est épinglée.
+				bool contact = false; ///< Vrai si elle a touché pendant le pas.
+				bool grabbed = false; ///< Vrai si elle est saisie.
 		};
 
 		/**
@@ -185,14 +185,14 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkLink2D {
-				uint32 a = 0;
-				uint32 b = 0;
-				uint32 body = 0;
-				float32 rest = 0.1f;
-				float32 initialRest = 0.1f;
+				uint32 a = 0; ///< Première particule.
+				uint32 b = 0; ///< Seconde particule.
+				uint32 body = 0; ///< Corps auquel appartient la liaison.
+				float32 rest = 0.1f; ///< Longueur au repos.
+				float32 initialRest = 0.1f; ///< Longueur au repos de départ.
 				float32 tension = 0.f; ///< allongement relatif du dernier sous-pas (pour un rendu "Contraintes")
-				NkLinkKind2D kind = NkLinkKind2D::NK_LinkKind2D_Structure;
-				bool broken = false;
+				NkLinkKind2D kind = NkLinkKind2D::NK_LinkKind2D_Structure; ///< Rôle de la liaison.
+				bool broken = false; ///< Vrai si la liaison est rompue.
 		};
 
 		/**
@@ -202,17 +202,17 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkBodyP2D {
-				NkMaterialP2D mat = NkMaterialP2D::NK_MaterialP2D_Balloon;
+				NkMaterialP2D mat = NkMaterialP2D::NK_MaterialP2D_Balloon; ///< Matière du corps.
 				uint32 id = 0;	 ///< identifiant STABLE (l'index bouge a la compaction)
 				uint64 user = 0; ///< donnee de l'appelant (une entite ECS emballee, par ex.)
-				uint32 start = 0;
-				uint32 count = 0;
+				uint32 start = 0; ///< Première particule du corps.
+				uint32 count = 0; ///< Nombre de particules.
 				uint32 linkStart = 0; ///< grilles seulement
-				uint32 linkCount = 0;
+				uint32 linkCount = 0; ///< Nombre de liaisons.
 				int32 nx = 0; ///< colonnes de la grille, ou nombre de points de l'anneau
-				int32 ny = 0;
-				float32 spacing = 0.1f;
-				float32 restArea = 0.f;
+				int32 ny = 0; ///< Nombre de rangées de la grille.
+				float32 spacing = 0.1f; ///< Espacement des particules.
+				float32 restArea = 0.f; ///< Aire au repos.
 
 				// --- Parametres (editables a chaud) --------------------------
 				float32 stiffness = 0.8f;	///< [0,1] 1 = rigide (convertie en compliance XPBD)
@@ -226,7 +226,7 @@ namespace nkentseu {
 				float32 particleMass = 1.f; ///< kg
 				float32 shapeStiffness = 0.f; ///< appariement de forme [0,1] par sous-pas. 0 = desactive
 				/**
-				 * [0,1] amortisseur le long des liens (fraction de la vitesse relative
+				 * @brief [0,1] amortisseur le long des liens (fraction de la vitesse relative
 				 * d'etirement retiree par sous-pas). C'est ce qui empeche un blob de
 				 * REBONDIR comme une balle : la viscosite XSPH lisse le cisaillement
 				 * mais laisse passer le rebond d'ensemble (mesure : 0,99 m -> 0,81 m
@@ -236,7 +236,7 @@ namespace nkentseu {
 				bool autoCollision = true; ///< collisions entre SES propres particules
 				bool rigidCoupling = true; ///< touche les corps de NkPhysicsWorld
 				/**
-				 * (2026-09-30) false : le corps est ETEINT (l'entite « inactive »
+				 * @brief (2026-09-30) false : le corps est ETEINT (l'entite « inactive »
 				 * d'Unkeny). Ses particules restent OU ELLES SONT : ni integrees, ni
 				 * resolues, hors de la grille (donc sans aucun contact, ni entre
 				 * elles, ni avec les rigides, ni avec les autres corps), ni saisies,
@@ -245,12 +245,12 @@ namespace nkentseu {
 				 */
 				bool active = true;
 				/**
-				 * Amortissement de l'air PROPRE a ce corps (1/s), ajoute a `reglages.airDamp`. 0 = le calcul d'avant,
+				 * @brief Amortissement de l'air PROPRE a ce corps (1/s), ajoute a `reglages.airDamp`. 0 = le calcul d'avant,
 				 * au bit pres. Un pont veut se calmer en deux secondes quand l'air du monde ne le freine presque pas.
 				 */
 				float32 airBrake = 0.f;
 				/**
-				 * vrai : ce corps est un APPUI pour les rigides dynamiques qui le touchent (une caisse sur un pont).
+				 * @brief vrai : ce corps est un APPUI pour les rigides dynamiques qui le touchent (une caisse sur un pont).
 				 * Le contact ne les rebondit plus : il est resolu a deux cotes (la particule ET le rigide bougent, en
 				 * position), puis le rigide recoit UNE variation de vitesse par pas (voir SolveSupports). Faux = le
 				 * contact d'avant. Limite : un rigide a rotation bloquee garde l'ancien contact, et tremble encore.
@@ -264,13 +264,13 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkLimits2D {
-				bool active = true;
-				float32 left = -12.f;
-				float32 right = 12.f;
-				float32 bottom = 0.f;
-				float32 top = 14.f;
+				bool active = true; ///< Vrai si les bords du monde arrêtent les particules.
+				float32 left = -12.f; ///< Bord gauche.
+				float32 right = 12.f; ///< Bord droit.
+				float32 bottom = 0.f; ///< Sol.
+				float32 top = 14.f; ///< Bord haut.
 				bool walls = true; ///< false : le sol s'arrete aux bords, ce qui tombe disparait
-				bool ceiling = true;
+				bool ceiling = true; ///< Vrai si le bord haut arrête aussi.
 		};
 
 		/**
@@ -280,15 +280,15 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkSettingsP2D {
-				NkVec2f gravity = NkVec2f(0.f, -9.81f);
-				int32 subStep = 8;
-				float32 timeScale = 1.f;
+				NkVec2f gravity = NkVec2f(0.f, -9.81f); ///< Gravité.
+				int32 subStep = 8; ///< Nombre de sous-pas par pas.
+				float32 timeScale = 1.f; ///< Vitesse d'écoulement du temps.
 				float32 temperature = 0.f; ///< [0,100] agitation thermique (atomes, fluides)
 				float32 wind = 0.f;		   ///< m/s^2, horizontal
 				float32 airDamp = 0.05f;   ///< 1/s
-				bool collisions = true;
+				bool collisions = true; ///< Active les collisions entre particules.
 				bool weld = true; ///< atomes et blobs refont des liaisons
-				NkLimits2D limits;
+				NkLimits2D limits; ///< Bords du monde.
 		};
 
 		/**
@@ -297,10 +297,10 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkStatsP2D {
-				uint32 contacts = 0;
-				uint32 rigidContacts = 0;
+				uint32 contacts = 0; ///< Nombre de contacts entre particules.
+				uint32 rigidContacts = 0; ///< Nombre de contacts avec les corps rigides.
 				uint32 ruptures = 0; ///< liaisons rompues pendant le DERNIER pas
-				uint32 welds = 0;
+				uint32 welds = 0; ///< Nombre de soudures.
 				float32 kineticEnergy = 0.f; ///< J
 				uint32 attachmentRuptures =
 					0; ///< attaches particule <-> rigide rompues pendant le DERNIER pas (2026-09-29)
@@ -338,10 +338,10 @@ namespace nkentseu {
 				NkVec2f normal;		  ///< moyenne unitaire des normales, VERS le corps ((0, 1) = pose sur un sol)
 				uint8 natures = 0;	  ///< OU des NkContactKindP2D rencontrees
 				uint32 staticCount = 0;  ///< particules par nature (une particule peut compter deux fois)
-				uint32 kinematic = 0;
-				uint32 dynamic = 0;
-				uint32 limits = 0;
-				uint32 soft = 0;
+				uint32 kinematic = 0; ///< Particules touchant un corps cinématique.
+				uint32 dynamic = 0; ///< Particules touchant un corps dynamique.
+				uint32 limits = 0; ///< Particules touchant les bords du monde.
+				uint32 soft = 0; ///< Particules touchant un corps souple.
 				NkBodyId rigid = 0;	  ///< le corps rigide le plus touche (0 = aucun)
 				uint32 otherBody = 0; ///< l'id STABLE de l'autre corps mou le plus touche (0 = aucun)
 
@@ -393,8 +393,8 @@ namespace nkentseu {
 		 */
 		struct NkEventP2D {
 				uint32 body = 0; ///< id STABLE du corps mou
-				uint32 other = 0;
-				NkEventKindP2D kind = NkEventKindP2D::NK_EventKindP2D_Rigid;
+				uint32 other = 0; ///< L'autre objet touché.
+				NkEventKindP2D kind = NkEventKindP2D::NK_EventKindP2D_Rigid; ///< Sorte d'événement.
 		};
 
 		/**
@@ -408,9 +408,9 @@ namespace nkentseu {
 		struct NkPartP2D {
 				uint32 id = 0;	 ///< identifiant STABLE de la partie
 				uint32 body = 0; ///< id STABLE du corps
-				char name[24] = {};
+				char name[24] = {}; ///< Nom de la partie.
 				uint32 start = 0; ///< dans NkParticles2D::partParticles
-				uint32 count = 0;
+				uint32 count = 0; ///< Nombre de particules de la partie.
 		};
 
 		/**
@@ -422,13 +422,13 @@ namespace nkentseu {
 		struct NkAttachmentP2D {
 				uint32 body = 0;	 ///< id STABLE du corps mou (verification)
 				uint32 particle = 0; ///< INDEX, remappe a chaque compaction
-				NkBodyId rigid = 0;
+				NkBodyId rigid = 0; ///< Corps rigide d'attache.
 				NkVec2f anchor;			 ///< point dans le REPERE du rigide (position + angle)
 				float32 stiffness = 1.f; ///< [0,1] comme les liens (compliance XPBD)
 				float32 rupture = 0.f;	 ///< m : au-dela de cet ecart, l'attache CASSE. 0 = incassable
 				float32 gap = 0.f;		 ///< ecart particule / ancre qui RESTE apres correction, dernier sous-pas (m)
 				float32 tension = 0.f;	 ///< ecart AVANT correction, dernier sous-pas (m) : ce que la matiere a tire
-				bool broken = false;
+				bool broken = false; ///< Vrai si l'attache est rompue.
 		};
 
 		/**
@@ -441,7 +441,7 @@ namespace nkentseu {
 				float32 h = 0.22f;		  ///< rayon d'interaction (m)
 				float32 rho0 = 1.f;		  ///< densite de repos, calculee sur un reseau hexagonal
 				float32 kPressure = 0.2f; ///< sans dimension : deplacement en fraction de h
-				float32 kNear = 0.12f;
+				float32 kNear = 0.12f; ///< Raideur de la pression proche.
 		};
 
 		// ---------------------------------------------------------------------
@@ -692,7 +692,7 @@ namespace nkentseu {
 				}
 
 				// =============================================================
-				// LE JEU (2026-09-29) — NkParticles2DGame.cpp
+				// LE JEU (2026-09-29) : NkParticles2DGame.cpp
 				// Tout ce qui suit AJOUTE ; rien de ce qui precede ne change de sens.
 				// =============================================================
 
@@ -1011,19 +1011,19 @@ namespace nkentseu {
 				uint32 GrabbedParticles(uint32 pointer) const noexcept;
 
 				// --- Etat ------------------------------------------------------
-				NkVector<NkParticle2D> particles;
-				NkVector<NkLink2D> links;
-				NkVector<NkBodyP2D> bodies;
-				NkSettingsP2D settings;
-				NkStatsP2D stats;
-				uint32 rupturesTotal = 0;
-				uint32 nextId = 1;
-				// Ajoutes le 2026-09-29 (le jeu). Publics comme `liens` : la sauvegarde
-				// et un editeur les lisent tels quels.
+				NkVector<NkParticle2D> particles; ///< Toutes les particules.
+				NkVector<NkLink2D> links; ///< Toutes les liaisons.
+				NkVector<NkBodyP2D> bodies; ///< Tous les corps.
+				NkSettingsP2D settings; ///< Réglages du monde.
+				NkStatsP2D stats; ///< Compteurs du dernier pas.
+				uint32 rupturesTotal = 0; ///< Nombre de liaisons rompues depuis le début.
+				uint32 nextId = 1; ///< Prochain identifiant de corps.
+				/// @brief Ajoutes le 2026-09-29 (le jeu). Publics comme `liens` : la sauvegarde
+				/// et un editeur les lisent tels quels.
 				NkVector<NkPartP2D> parts;
 				NkVector<uint32> partParticles; ///< INDEX de particules, bout a bout
-				uint32 nextPartId = 1;
-				NkVector<NkAttachmentP2D> attachments;
+				uint32 nextPartId = 1; ///< Prochain identifiant de partie.
+				NkVector<NkAttachmentP2D> attachments; ///< Attaches aux corps rigides.
 
 			private:
 				struct Rigid {

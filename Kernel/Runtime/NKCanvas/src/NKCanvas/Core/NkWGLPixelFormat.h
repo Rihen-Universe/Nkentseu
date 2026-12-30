@@ -25,15 +25,16 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	enum class NkPFDFlags : uint32 {
-		NK_PFDFlags_Draw_To_Window = 0x00000004,
-		NK_PFDFlags_Draw_To_Bitmap = 0x00000008,
-		NK_PFDFlags_Support_OpenGL = 0x00000020,
-		NK_PFDFlags_Double_Buffer = 0x00000001,
-		NK_PFDFlags_Stereo = 0x00000002,
-		NK_PFDFlags_Swap_Exchange = 0x00000200,
-		NK_PFDFlags_Swap_Copy = 0x00000400,
+		NK_PFDFlags_Draw_To_Window = 0x00000004, ///< Dessin dans une fenêtre.
+		NK_PFDFlags_Draw_To_Bitmap = 0x00000008, ///< Dessin dans une image en mémoire.
+		NK_PFDFlags_Support_OpenGL = 0x00000020, ///< Prise en charge d'OpenGL.
+		NK_PFDFlags_Double_Buffer = 0x00000001, ///< Double tampon.
+		NK_PFDFlags_Stereo = 0x00000002, ///< Stéréoscopie.
+		NK_PFDFlags_Swap_Exchange = 0x00000200, ///< Échange des tampons par permutation.
+		NK_PFDFlags_Swap_Copy = 0x00000400, ///< Échange des tampons par copie.
+		/// @brief Valeur par défaut : fenêtre, OpenGL, double tampon.
 		NK_PFDFlags_Default = 0x00000004 | 0x00000020 | 0x00000001,
-		NK_PFDFlags_Default_Single = 0x00000004 | 0x00000020,
+		NK_PFDFlags_Default_Single = 0x00000004 | 0x00000020, ///< Valeur par défaut en simple tampon.
 
 		// Alias de compatibilité mis en commentaire au renommage des valeurs (NK_<Type>_<Mots>, 24/12/2026) :
 		// ils valaient la valeur principale, dont ils prennent désormais le nom.
@@ -66,8 +67,8 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	enum class NkPFDPixelType : uint8 {
-		NK_PFDPixelType_RGBA = 0,
-		NK_PFDPixelType_Color_Index = 1,
+		NK_PFDPixelType_RGBA = 0, ///< Pixels RGBA.
+		NK_PFDPixelType_Color_Index = 1, ///< Pixels indexés par palette.
 
 		// Alias de compatibilité mis en commentaire au renommage des valeurs (NK_<Type>_<Mots>, 24/12/2026) :
 		// ils valaient la valeur principale, dont ils prennent désormais le nom.
@@ -84,15 +85,15 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkWGLFallbackPixelFormat {
-			uint8 colorBits = 32;
-			uint8 alphaBits = 8;
-			uint8 depthBits = 24;
-			uint8 stencilBits = 8;
-			uint8 accumBits = 0;
-			uint8 auxBuffers = 0;
-			uint16 version = 1;
-			NkPFDPixelType pixelType = NkPFDPixelType::NK_PFDPixelType_RGBA;
-			NkPFDFlags flags = NkPFDFlags::NK_PFDFlags_Default;
+			uint8 colorBits = 32; ///< Bits de couleur.
+			uint8 alphaBits = 8; ///< Bits d'alpha.
+			uint8 depthBits = 24; ///< Bits de profondeur.
+			uint8 stencilBits = 8; ///< Bits de pochoir.
+			uint8 accumBits = 0; ///< Bits d'accumulation.
+			uint8 auxBuffers = 0; ///< Nombre de tampons auxiliaires.
+			uint16 version = 1; ///< Version de la structure.
+			NkPFDPixelType pixelType = NkPFDPixelType::NK_PFDPixelType_RGBA; ///< Type de pixels.
+			NkPFDFlags flags = NkPFDFlags::NK_PFDFlags_Default; ///< Drapeaux du format.
 
 			/**
 			 * @fn Minimal
@@ -148,18 +149,22 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkWGLFallbackPixelFormat {
+			/// @brief Rend le format minimal.
 			static NkWGLFallbackPixelFormat Minimal() {
 				return {};
 			}
 
+			/// @brief Rend le format courant.
 			static NkWGLFallbackPixelFormat Standard() {
 				return {};
 			}
 
+			/// @brief Rend le format à haute précision.
 			static NkWGLFallbackPixelFormat HighPrecision() {
 				return {};
 			}
 
+			/// @brief Rend le format à simple tampon.
 			static NkWGLFallbackPixelFormat SingleBuffer() {
 				return {};
 			}

@@ -123,7 +123,7 @@ namespace nkentseu {
 		} // namespace
 
 		NkRoadMaterialLaw NkRoadMaterialLawOf(NkRoadMaterial m) noexcept {
-			// {facteur d'adhérence, facteur de roulement} — ordres de grandeur, voir l'en-tête.
+			// {facteur d'adhérence, facteur de roulement} : ordres de grandeur, voir l'en-tête.
 			switch (m) {
 				case NkRoadMaterial::NK_RoadMaterial_Asphalt:
 					return {1.00f, 1.0f};

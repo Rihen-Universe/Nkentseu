@@ -23,10 +23,10 @@ namespace nkentseu {
 		 * @brief Une texture connue du rasteriseur : RGBA8 (4 canaux) ou alpha8 (1 canal).
 		 */
 		struct NkGuiRasterTexture {
-				uint32 id = 0;
-				const uint8 *px = nullptr;
-				int32 w = 0, h = 0;
-				int32 channels = 4;
+				uint32 id = 0; ///< Identifiant de la texture.
+				const uint8 *px = nullptr; ///< Pixels de la texture.
+				int32 w = 0, h = 0; ///< Largeur et hauteur en pixels.
+				int32 channels = 4; ///< Nombre de canaux par pixel.
 		};
 
 		/**

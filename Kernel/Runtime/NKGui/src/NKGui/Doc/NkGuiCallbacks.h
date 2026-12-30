@@ -44,9 +44,9 @@ namespace nkentseu {
 				 */
 				using Callback = NkFunction<void(const NkGuiCallCallback &)>;
 
-				/// Capacité fixe : ce noyau est zero-STL, et une application
+				/// @brief Capacité fixe : ce noyau est zero-STL, et une application
 				/// d'édition déclare quelques dizaines d'actions, pas des milliers.
-				/// Un dépassement se REFUSE et se compte — il ne s'écrase pas.
+				/// Un dépassement se REFUSE et se compte : il ne s'écrase pas.
 				static const uint32 kMax = 96u;
 
 				// ── CE QUE LA TABLE A FAIT, ET CE QU'ELLE N'A PAS SU FAIRE ──────
@@ -54,11 +54,11 @@ namespace nkentseu {
 				uint32 replaced = 0u; ///< noms déjà présents, ré-branchés
 				uint32 rejected = 0u; ///< la table était pleine
 				uint32 served = 0u;	  ///< appels remis à un destinataire
-				/// ⚠️ LE CHIFFRE QUI COMPTE VRAIMENT. Un `Callback` dont personne
+				/// @brief ⚠️ LE CHIFFRE QUI COMPTE VRAIMENT. Un `Callback` dont personne
 				///    n'a pris la charge est le défaut que cette classe existe pour
 				///    rendre visible.
 				uint32 noRecipient = 0u;
-				NkString lastWithoutRecipient;
+				NkString lastWithoutRecipient; ///< Dernier rappel resté sans destinataire.
 
 				/**
 				 * @fn Clear
@@ -100,7 +100,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn Connect
-				 * @brief Branche `f` sur le nom `nom`. Rend faux si la table est pleine —
+				 * @brief Branche `f` sur le nom `nom`. Rend faux si la table est pleine
 				 * et le compte, plutôt que d'écraser un voisin en silence.
 				 * @param name Le nom du rappel ; un nom déjà branché est remplacé.
 				 * @param f Le rappel, déplacé dans la table.
@@ -126,7 +126,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn Disconnect
-				 * @brief Retire le branchement de `nom`. Rend faux s'il n'y en avait pas —
+				 * @brief Retire le branchement de `nom`. Rend faux s'il n'y en avait pas
 				 * « rien à retirer » et « retiré » sont deux réponses distinctes.
 				 * @param name Le nom du rappel.
 				 * @return Faux s'il n'y avait pas de branchement pour ce nom.
@@ -159,7 +159,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn Serve
-				 * @brief Sert un appel. Rend faux quand personne n'a pris la charge — et
+				 * @brief Sert un appel. Rend faux quand personne n'a pris la charge : et
 				 * l'a déjà COMPTÉ et NOMMÉ avant de rendre.
 				 * @param a L'appel, avec le nom du rappel visé.
 				 * @return Vrai si un rappel a pris l'appel ; faux sinon, déjà compté et nommé.
@@ -205,7 +205,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn NameA
-				 * @brief Le nom branché à l'indice `i` — pour un relevé, une sonde, un
+				 * @brief Le nom branché à l'indice `i` : pour un relevé, une sonde, un
 				 * panneau qui liste les actions disponibles.
 				 * @param i L'indice, de 0 à Nombre() - 1 (non vérifié).
 				 * @return Le nom branché à cet indice.

@@ -47,6 +47,7 @@ namespace nkentseu {
 		// =====================================================================
 		// Convention sets (numerotation UE-style)
 		// =====================================================================
+		/// @brief Les jeux de liaisons communs à tous les shaders.
 		enum NkDescSetIndex : uint32 {
 			NK_DescSetIndex_Frame = 0,		 ///< camera, lights, IBL, shadow
 			NK_DescSetIndex_Object = 1,		 ///< model, bones, instance data
@@ -56,30 +57,30 @@ namespace nkentseu {
 
 		/// @brief Bindings dans le set Frame (set=0)
 		enum NkFrameBinding : uint32 {
-			NK_FrameBinding_Camera_UBO = 0,
-			NK_FrameBinding_Lights_UBO = 1,
+			NK_FrameBinding_Camera_UBO = 0, ///< Bloc de la caméra.
+			NK_FrameBinding_Lights_UBO = 1, ///< Bloc des lampes.
 			NK_FrameBinding_Lights_SSBO = 2, ///< forward+ light-list
-			NK_FrameBinding_Clusters_SSBO = 3,
-			NK_FrameBinding_Shadow_Atlas = 4,
-			NK_FrameBinding_IBL_Irradiance = 5,
-			NK_FrameBinding_IBL_Specular = 6,
-			NK_FrameBinding_BRDF_LUT = 7,
+			NK_FrameBinding_Clusters_SSBO = 3, ///< Tampon des amas de lampes.
+			NK_FrameBinding_Shadow_Atlas = 4, ///< Atlas des ombres.
+			NK_FrameBinding_IBL_Irradiance = 5, ///< Irradiance de l'environnement.
+			NK_FrameBinding_IBL_Specular = 6, ///< Reflet préfiltré de l'environnement.
+			NK_FrameBinding_BRDF_LUT = 7, ///< Table de réflectance.
 		};
 
 		/// @brief Bindings dans le set Object (set=1)
 		enum NkObjectBinding : uint32 {
-			NK_ObjectBinding_Object_UBO = 0,
-			NK_ObjectBinding_Bones_SSBO = 1,
-			NK_ObjectBinding_Instance_SSBO = 2,
+			NK_ObjectBinding_Object_UBO = 0, ///< Bloc de l'objet.
+			NK_ObjectBinding_Bones_SSBO = 1, ///< Tampon des os.
+			NK_ObjectBinding_Instance_SSBO = 2, ///< Tampon des instances.
 		};
 
 		/// @brief Bindings dans le set Material (set=2)
 		enum NkMaterialBinding : uint32 {
 			NK_MaterialBinding_PBR_Params = 0, ///< UBO
-			NK_MaterialBinding_Tex_Albedo = 1,
-			NK_MaterialBinding_Tex_Normal = 2,
+			NK_MaterialBinding_Tex_Albedo = 1, ///< Texture de couleur.
+			NK_MaterialBinding_Tex_Normal = 2, ///< Carte de normales.
 			NK_MaterialBinding_Tex_Orm = 3, ///< O=AO, R=Roughness, M=Metallic
-			NK_MaterialBinding_Tex_Emissive = 4,
+			NK_MaterialBinding_Tex_Emissive = 4, ///< Texture d'émission.
 			NK_MaterialBinding_Tex_AO = 5, ///< AO separe (override de l'ORM si fourni)
 		};
 
@@ -123,14 +124,14 @@ namespace nkentseu {
 		/// l'erreur ne sort pas ici, elle sort chez l'includeur. Mesure du 22/08 :
 		/// NkResources.cpp compilait, NkRender3D.cpp non. Tout est qualifie.
 		struct NkStandardBinding {
-				NkDescSetIndex set;
-				uint32 binding;
-				NkDescriptorType type;
+				NkDescSetIndex set; ///< Jeu de liaisons.
+				uint32 binding; ///< Numéro de la liaison.
+				NkDescriptorType type; ///< Genre du descripteur.
 				::nkentseu::NkShaderStage stages; ///< QUALIFIE : voir la note ci-dessous
 				const char *name;				  ///< le nom de la constante, pour les outils et les journaux
 		};
 
-		static constexpr NkStandardBinding kStandardBindings[] = {
+		static constexpr NkStandardBinding kStandardBindings[] = { ///< La table des liaisons standard.
 			// --- set 0 : Frame ---
 			{NK_DescSetIndex_Frame, NK_FrameBinding_Camera_UBO, NkDescriptorType::NK_DescriptorType_Uniform_Buffer,
 			 ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, "NK_BIND_CAMERA_UBO"},
@@ -184,23 +185,34 @@ namespace nkentseu {
 			 "NK_BIND_PP_INPUT"},
 		};
 
-		static constexpr uint32 kStandardBindingCount =
+		static constexpr uint32 kStandardBindingCount = ///< Nombre de liaisons standard.
 			(uint32)(sizeof(kStandardBindings) / sizeof(kStandardBindings[0]));
 
 		// =====================================================================
 		// NkResources
 		// =====================================================================
+		/// @brief Les ressources communes du moteur : textures de repli, échantillonneurs et dispositions.
 		class NkResources {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkResources() = default;
+				/// @brief Libère les ressources.
 				~NkResources();
 
+				/// @brief Pas de copie.
 				NkResources(const NkResources &) = delete;
+				/// @brief Pas d'affectation.
 				NkResources &operator=(const NkResources &) = delete;
 
+				/// @brief Crée les ressources.
+				/// @param device Périphérique.
+				/// @return Le succès, ou l'erreur.
 				NkRResult Init(NkIDevice *device);
+				/// @brief Détruit les ressources.
 				void Shutdown();
 
+				/// @brief Dit si les ressources sont créées.
+				/// @return Vrai si oui.
 				bool IsReady() const noexcept {
 					return mReady;
 				}
@@ -211,68 +223,100 @@ namespace nkentseu {
 					return mTexWhite;
 				}
 
+				/// @brief La texture noire.
+				/// @return La poignée.
 				NkTextureHandle GetBlackTex() const noexcept {
 					return mTexBlack;
 				}
 
+				/// @brief La carte de normales neutre.
+				/// @return La poignée.
 				NkTextureHandle GetNormalTex() const noexcept {
 					return mTexNormal;
 				} // (0.5, 0.5, 1, 1)
 
+				/// @brief La texture magenta d'erreur.
+				/// @return La poignée.
 				NkTextureHandle GetMagentaTex() const noexcept {
 					return mTexMagenta;
 				} // missing-tex marker
 
+				/// @brief La texture grise.
+				/// @return La poignée.
 				NkTextureHandle GetGrayTex() const noexcept {
 					return mTexGray;
 				} // (0.5, 0.5, 0.5, 1)
 
 				// ── Default samplers ──────────────────────────────────────────
+				/// @brief L'échantillonneur linéaire répété.
+				/// @return La poignée.
 				NkSamplerHandle GetSamplerLinearRepeat() const noexcept {
 					return mSamLinearRepeat;
 				}
 
+				/// @brief L'échantillonneur linéaire borné.
+				/// @return La poignée.
 				NkSamplerHandle GetSamplerLinearClamp() const noexcept {
 					return mSamLinearClamp;
 				}
 
+				/// @brief L'échantillonneur linéaire à bordure.
+				/// @return La poignée.
 				NkSamplerHandle GetSamplerLinearBorder() const noexcept {
 					return mSamLinearBorder;
 				}
 
+				/// @brief L'échantillonneur au plus proche répété.
+				/// @return La poignée.
 				NkSamplerHandle GetSamplerNearestRepeat() const noexcept {
 					return mSamNearestRepeat;
 				}
 
+				/// @brief L'échantillonneur au plus proche borné.
+				/// @return La poignée.
 				NkSamplerHandle GetSamplerNearestClamp() const noexcept {
 					return mSamNearestClamp;
 				}
 
+				/// @brief L'échantillonneur anisotrope 16.
+				/// @return La poignée.
 				NkSamplerHandle GetSamplerAnisotropic16() const noexcept {
 					return mSamAniso16;
 				}
 
+				/// @brief L'échantillonneur des ombres.
+				/// @return La poignée.
 				NkSamplerHandle GetSamplerShadow() const noexcept {
 					return mSamShadow;
 				} // PCF compare-sampler
 
+				/// @brief L'échantillonneur des cartes cubiques.
+				/// @return La poignée.
 				NkSamplerHandle GetSamplerCubemap() const noexcept {
 					return mSamCubemap;
 				} // tri-linear, clamp
 
 				// ── Standard descriptor set layouts ───────────────────────────
+				/// @brief La disposition du jeu de l'image.
+				/// @return La poignée.
 				NkDescSetHandle GetFrameLayout() const noexcept {
 					return mFrameLayout;
 				}
 
+				/// @brief La disposition du jeu de l'objet.
+				/// @return La poignée.
 				NkDescSetHandle GetObjectLayout() const noexcept {
 					return mObjectLayout;
 				}
 
+				/// @brief La disposition du jeu du matériau.
+				/// @return La poignée.
 				NkDescSetHandle GetMaterialLayout() const noexcept {
 					return mMaterialLayout;
 				}
 
+				/// @brief La disposition du jeu des post-traitements.
+				/// @return La poignée.
 				NkDescSetHandle GetPostProcessLayout() const noexcept {
 					return mPostProcessLayout;
 				}
@@ -280,9 +324,26 @@ namespace nkentseu {
 				// ── Buffer factories ──────────────────────────────────────────
 				/// @brief Tous renvoient NkBufferHandle::Null si echec.
 				NkBufferHandle CreateUBO(uint64 sizeBytes, const char *debugName = nullptr);
+				/// @brief Crée un tampon de stockage.
+				/// @param sizeBytes Taille en octets.
+				/// @param debugName Nom de mise au point.
+				/// @return Le tampon.
 				NkBufferHandle CreateSSBO(uint64 sizeBytes, const char *debugName = nullptr);
+				/// @brief Crée un tampon de sommets modifiable.
+				/// @param sizeBytes Taille en octets.
+				/// @param debugName Nom de mise au point.
+				/// @return Le tampon.
 				NkBufferHandle CreateVertexDynamic(uint64 sizeBytes, const char *debugName = nullptr);
+				/// @brief Crée un tampon d'indices.
+				/// @param data Les indices.
+				/// @param count Nombre d'indices.
+				/// @param debugName Nom de mise au point.
+				/// @return Le tampon.
 				NkBufferHandle CreateIndexBuffer(const uint32 *data, uint32 count, const char *debugName = nullptr);
+				/// @brief Crée un tampon intermédiaire de transfert.
+				/// @param sizeBytes Taille en octets.
+				/// @param debugName Nom de mise au point.
+				/// @return Le tampon.
 				NkBufferHandle CreateStagingBuffer(uint64 sizeBytes, const char *debugName = nullptr);
 
 			private:
