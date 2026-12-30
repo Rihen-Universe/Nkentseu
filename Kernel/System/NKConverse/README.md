@@ -29,7 +29,8 @@ Le manuel : `Docs/site/fr/nkentseu/manuel/system/nkconverse.md`. Les explication
 | `NkConverseClaude.h` | Le dorsal Claude par le CLI officiel Claude Code : exécutable, comptes, diagnostic. |
 | `NkConverseCliTools.h` | Le pont vers les outils officiels en ligne de commande des fournisseurs, après l'accord de l'utilisateur. |
 | `NkConverseAnt.h` | La console d'Anthropic par son outil officiel « ant ». |
-| `NkConverseProviders.h` | Les fournisseurs : réglages, clés et coffre, liste des modèles, test, conversation en flux avec outils. |
+| `NkConverseCloudTool.h` | Les grands nuages sans clé, par leur outil officiel déjà connecté (« az », « gcloud ») : un jeton court, demandé à chaque envoi, jamais gardé. |
+| `NkConverseProviders.h` | Les fournisseurs : réglages, clés et coffre, liste des modèles, test, conversation en flux avec outils ; un réglage `cloudTool` fait demander le jeton à l'outil du nuage. |
 | `NkConverseTransport.h` | Le transport HTTP des fournisseurs : NKNetwork, ou curl quand HTTPS n'est pas compilé. |
 | `NkConverseModels.h` | Lister et décrire les modèles (Ollama, CLI Claude), traduire l'effort en budget de réponse. |
 | `NkConverseLocalServers.h` | Chercher les serveurs de modèles de la machine (Ollama, LM Studio, llama.cpp, vLLM), sur un geste. |
@@ -43,7 +44,8 @@ Le manuel : `Docs/site/fr/nkentseu/manuel/system/nkconverse.md`. Les explication
 | `NkConverseFakeServer.h` | Un faux serveur local qui parle Ollama, OpenAI et Anthropic, pour les bancs. |
 | `NkConverse.cpp` | Aucune logique : il inclut quelques en-têtes du module (ChatAsync, Claude, ChatFlux, FauxServeur) et rien d'autre, pour prouver par la construction que chacun tire ce qu'il utilise. |
 
-`tests/` : trois suites sans réseau extérieur (`test_converse.cpp`, `test_store.cpp`, `test_service.cpp`).
+`tests/` : des suites sans réseau extérieur (`test_converse.cpp`, `test_store.cpp`, `test_service.cpp`, et, depuis le
+30/12/2026, `test_cloud_tool.cpp` : de faux « az » et « gcloud » et un faux service sur 127.0.0.1).
 `Applications/NKIa/` : la commande de nos modèles (lister, dire où ils sont, servir).
 
 ## Dépendances

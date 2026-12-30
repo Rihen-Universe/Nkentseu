@@ -54,6 +54,7 @@
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEPROVIDERS_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSEPROVIDERS_H__
 
+#include "NKConverse/NkConverseCloudTool.h" // (30/12/2026) les nuages sans clé : le jeton court de « az », « gcloud »
 #include "NKConverse/NkConverseJson.h"
 #include "NKConverse/NkConverseStore.h" // (19/12/2026) le magasin de modeles et son defaut
 #include "NKConverse/NkConverseModels.h"
@@ -251,6 +252,13 @@ namespace nkentseu::converse {
 			 *        en « Authorization: Bearer » ; false (le défaut) pour une clé d'API, envoyée en « x-api-key ».
 			 */
 			bool bearerToken = false;
+			/**
+			 * @brief (30/12/2026) Non vide (« az », « gcloud ») : un grand nuage SANS CLÉ, par son outil officiel déjà
+			 *        connecté par l'utilisateur (NkConverseCloudTool.h). Le transport demande à l'outil un jeton court
+			 *        à chaque envoi et l'envoie en « Authorization: Bearer » ; la clé passée est ignorée. Il ne
+			 *        s'enregistre pas.
+			 */
+			NkString cloudTool;
 
 			/**
 			 * @fn Remote
@@ -2135,6 +2143,29 @@ namespace nkentseu::converse {
 				rq.headers.PushBack(k);
 			}
 		}
+		/**
+		 * @fn CloudToken
+		 * @brief (30/12/2026) Un nuage sans clé (r.cloudTool) : le jeton court de son outil officiel, et les réglages
+		 *        qui l'envoient en « Authorization: Bearer » (sans outil : le transport ne redemande rien).
+		 * @details CONTRE-ÉPREUVE (NK_BANC_NUAGE_MUTATION=jeton-non-demande) : l'outil n'est pas interrogé, la clé
+		 *          passée (vide) part telle quelle : le faux service du banc doit refuser.
+		 * @param r les réglages, dont `cloudTool` n'est pas vide.
+		 * @param sent reçoit les réglages à employer : sans outil, en Bearer.
+		 * @param token reçoit le jeton ; l'appelant l'efface dès qu'il a servi.
+		 * @param why en cas d'échec, la raison (la commande de connexion à taper, ou l'outil à installer).
+		 * @return true si un jeton est là.
+		 */
+		inline bool CloudToken(const NkProviderSettings &r, NkProviderSettings &sent, NkString &token, NkString &why) {
+			sent = r;
+			sent.cloudTool.Clear();
+			sent.bearerToken = true;
+			const char *m = env::GetEnvVar("NK_BANC_NUAGE_MUTATION");
+			if (m != nullptr && NkString(m) == "jeton-non-demande") {
+				token.Clear();
+				return true;
+			}
+			return NkCloudToolToken(r.cloudTool, token, why) == 0u;
+		}
 	} // namespace protocols
 
 	// ═══════════════════════════════════════════════════════════════════════
@@ -2153,6 +2184,16 @@ namespace nkentseu::converse {
 										nkentseu::NkVector<NkConverseModelInfo> &out, NkString &pattern) {
 		out.Clear();
 		pattern = NkString();
+		// (30/12/2026) un nuage sans clé : le jeton court de son outil officiel, puis la liste comme avec une clé
+		if (!r.cloudTool.Empty()) {
+			NkProviderSettings sent;
+			NkString token;
+			if (!protocols::CloudToken(r, sent, token, pattern))
+				return NkAIDiagnosis::NK_AIDiagnosis_No_Key;
+			const NkAIDiagnosis d = NkAIListModels(sent, token, out, pattern);
+			antdetail::Clear(token);
+			return d;
+		}
 		switch (r.kind) {
 			case NkProviderKind::NK_ProviderKind_Ollama: {
 				const NkString base = protocols::BaseSimple(r.address, NkDefaultAddress(r.kind));
@@ -2370,6 +2411,20 @@ namespace nkentseu::converse {
 						 const nkentseu::NkFunction<void(const NkString &)> &onText,
 						 const nkentseu::NkAtomicBool *cancel = nullptr) {
 		resp = NkAIResponse();
+		// (30/12/2026) un nuage sans clé : le jeton court de son outil officiel, demandé à CHAQUE envoi (l'outil le
+		// renouvelle lui-même), envoyé en Bearer puis effacé
+		if (!r.cloudTool.Empty()) {
+			NkProviderSettings sent;
+			NkString token, why;
+			if (!protocols::CloudToken(r, sent, token, why)) {
+				resp.diag = NkAIDiagnosis::NK_AIDiagnosis_No_Key;
+				resp.error = why;
+				return false;
+			}
+			const bool ok = NkAIChat(sent, token, q, resp, onText, cancel);
+			antdetail::Clear(token);
+			return ok;
+		}
 		if (r.model.Empty() && r.kind != NkProviderKind::NK_ProviderKind_Claude_Cli) {
 			resp.diag = NkAIDiagnosis::NK_AIDiagnosis_No_Model;
 			resp.error = NkString("Choisissez un modèle (Réglages > Actualiser la liste) : aucun n'est choisi.");
