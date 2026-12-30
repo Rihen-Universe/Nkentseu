@@ -3227,3 +3227,38 @@ chacun voit le sien=11 et pas celui de l autre=00 | menus : le sien=1 pas l autr
 Deux autres mutations séparent proprement les deux moitiés : quand le **menu**
 cesse de consulter le registre, la partie « trouvable » reste verte et seule la
 partie « menu » tombe.
+
+## ✅ Lot P1 : volumes implicites fondus et tube d'anneaux, maillés en quads (2026-12-30)
+
+Premier lot de la chaîne de personnage (geste 1 : volumes mesurés sur les vues, unis en lisse, maillage
+régulier). Deux fichiers neufs, du calcul pur, sans dorsal :
+
+- `Mesh/NkImplicitVolume.h/.cpp` : une forme est une LISTE de volumes simples (capsule à deux rayons,
+  ellipsoïde orienté) ; chacun s'unit, se soustrait ou s'intersecte à ce qui précède, avec SON rayon de
+  fondu (union lisse polynomiale). Le champ se maille par contour dual (un sommet par case traversée, un
+  quad par arête de grille traversée), les sommets sont reprojetés sur f = 0 par Newton puis détendus dans
+  le plan tangent. Chaque sommet porte la RÉGION du volume qui le domine.
+- `Mesh/NkRingTube.h/.cpp` : un tube d'anneaux en quads directs pour les pièces simples (doigt, membre).
+  Les anneaux viennent d'une table de tranches (station, demi-largeur, demi-profondeur, exposant de
+  superellipse) ; les bouts se ferment par une grille de quads ; le sommet (anneau i, segment j) garde son
+  indice quand la table change, donc poids et régions survivent à une régénération.
+
+Bancs console, sur des données synthétiques (à part, en attendant leur entrée dans `NKEditMeshHarness`) :
+
+| banc | critères | mesures |
+|---|---|---|
+| `NKImplicitVolumeBench` | 34, 0 rouge | sphère R = 1 au pas 0,1 : 1842 quads, variété fermée, Euler 2, plus grand \|f\| 1e-7, écart à la sphère exacte 0 ; col de deux sphères fondues 0,4131 pour une loi de 0,4131 ; orbite soustraite fermée, fond à 0,6000 ; lentille d'intersection 0,1997 pour 0,2000 ; capsule inclinée fermée |
+| `NKRingTubeBench` | 21, 0 rouge | 160 quads, 0 triangle, Euler 2, 0 face retournée en repère direct et indirect ; zone élargie de 10 % : seuls ses 3 anneaux bougent, de 0,02200 |
+
+Contre-épreuves, chacune rouge sur son critère : `NK_IMPLICIT_MUTE=1` (reprojection coupée : écart 0,0805,
+au-delà de h/4 = 0,025) ; `NK_IMPLICIT_MUTE=2` (fondu nul : le col retombe à 0,3152, près de l'arête vive
+0,3000) ; `NK_RINGTUBE_MUTE=1` (128 bandes retournées), `2` (16 faces de coiffe), `3` (0 ligne touchée).
+
+Loi du fondu, à retenir pour régler un raccord : deux sphères de rayon R dont les centres sont distants de
+D, fondues avec un rayon k, ont un col de rayon `sqrt((R + k/4)^2 - D^2/4)`.
+
+**Reste à faire dans ce lot** : le contrôle à l'œil (mannequin gris en capsules, face et profil, tête aux
+orbites creusées) ; l'entrée des deux bancs dans `NKEditMeshHarness` ; la distance de la capsule à deux
+rayons est approchée (rayon interpolé le long du segment), comme celle de l'ellipsoïde hors sphère ; le
+gradient est pris par différences centrées ; une case traversée par deux nappes à la fois (parois plus
+fines que le pas) n'a qu'un sommet : le pas doit rester sous l'épaisseur la plus fine.
