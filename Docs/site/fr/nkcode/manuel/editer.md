@@ -60,6 +60,18 @@ Le menu **Édition** contient tous ces gestes, plus **Couper**, **Copier**, **Co
 
 **Ctrl+Maj+D** ajoute un curseur sur l'occurrence suivante du mot, **Ctrl+Maj+L** sur toutes les occurrences. Une seule frappe les modifie toutes. Le sous-menu **Édition > Multi-curseur** ajoute aussi un curseur au-dessus ou en dessous.
 
+### Deux volets côte à côte (à partir de la version 1.9.4)
+
+**Affichage > Scinder l'éditeur** partage l'éditeur en deux volets. Le second s'ouvre sur le même fichier, au même endroit.
+
+- Le volet où tu tapes porte un filet de couleur en haut. Un clic dans l'autre volet lui donne le clavier.
+- Un clic sur un onglet change le fichier du volet où tu tapes. L'autre volet garde le sien : tu peux lire un fichier à gauche et en écrire un autre à droite.
+- Le même fichier dans les deux volets, c'est un seul texte : ce que tu tapes d'un côté apparaît de l'autre. Chaque volet garde son curseur et son défilement.
+- La barre entre les deux volets se tire à la souris pour élargir l'un ou l'autre.
+- La croix du bandeau, ou **Affichage > Refermer la vue scindée**, revient à un seul volet. Aucun onglet n'est fermé.
+
+Une image, un PDF ou un lecteur intégré ne s'affiche que dans le volet où tu tapes : clique dans l'autre volet pour l'y voir.
+
 ### La gouttière
 
 À gauche du texte, la gouttière montre les numéros de ligne, les flèches pour **replier** un bloc, et la colonne des **points d'arrêt**. Un clic dans cette colonne, ou **F9**, pose un point d'arrêt sur la ligne. Voir [Construire et lancer](@/manuel/construire-et-lancer) pour déboguer.
