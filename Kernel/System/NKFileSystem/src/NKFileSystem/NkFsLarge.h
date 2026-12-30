@@ -1,25 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFsLarge.h
-// =============================================================================
-// Description :
-//   LES CHEMINS UTF-8 VERS LES API LARGES DE WINDOWS (22/10, interne a NKFileSystem).
-//
-// CONTRAT DU MOTEUR : un chemin `const char*` est en UTF-8. Les API « A » de Windows (GetFileAttributesA,
-// CreateDirectoryA, FindFirstFileA, CreateFileA...) lisent leurs octets dans la PAGE DE CODE LOCALE : un dossier
-// « Été 2026 » y est introuvable. Mesure du 22/10 (NKCode, « Ouvrir avec NKCode » sur « ...\Dossier à espaces ») :
-// l'argument arrivait juste, NkDirectory::Exists repondait faux, rien ne s'ouvrait.
-// On convertit donc en UTF-16 et on appelle la variante « W ». Validation STRICTE (MB_ERR_INVALID_CHARS) : des octets
-// qui ne sont pas de l'UTF-8 valide (un appelant qui passerait encore la page de code locale) sont alors convertis
-// par la PAGE DE CODE LOCALE (CP_ACP) -- exactement ce que l'API « A » faisait d'eux : rien de ce qui marchait ne
-// cesse de marcher, sans recopier chaque appel en double.
-// Contre-epreuve des bancs : la variable d'environnement NK_FS_MUTATION=ansi convertit TOUT par la page de code
-// locale (le comportement d'avant : l'API « A » partout).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkFsLarge.h
+ * @brief LES CHEMINS UTF-8 VERS LES API LARGES DE WINDOWS (22/10, interne a NKFileSystem).
+ * @details CONTRAT DU MOTEUR : un chemin `const char*` est en UTF-8. Les API « A » de Windows (GetFileAttributesA,
+ *          CreateDirectoryA, FindFirstFileA, CreateFileA...) lisent leurs octets dans la PAGE DE CODE LOCALE : un dossier
+ *          « Été 2026 » y est introuvable. Mesure du 22/10 (NKCode, « Ouvrir avec NKCode » sur « ...\Dossier à espaces ») :
+ *          l'argument arrivait juste, NkDirectory::Exists repondait faux, rien ne s'ouvrait.
+ *          On convertit donc en UTF-16 et on appelle la variante « W ». Validation STRICTE (MB_ERR_INVALID_CHARS) : des octets
+ *          qui ne sont pas de l'UTF-8 valide (un appelant qui passerait encore la page de code locale) sont alors convertis
+ *          par la PAGE DE CODE LOCALE (CP_ACP) -- exactement ce que l'API « A » faisait d'eux : rien de ce qui marchait ne
+ *          cesse de marcher, sans recopier chaque appel en double.
+ *          Contre-epreuve des bancs : la variable d'environnement NK_FS_MUTATION=ansi convertit TOUT par la page de code
+ *          locale (le comportement d'avant : l'API « A » partout).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -55,9 +49,14 @@ namespace nkentseu {
 	 */
 	struct NkFsLarge {
 			static const int kMax = 4096; ///< NTFS accepte bien plus que MAX_PATH avec les API larges
+			/// @brief Le chemin converti en UTF-16, terminé par un zéro (vide si `ok` est faux).
 			wchar_t w[kMax];
+			/// @brief Vrai si `w` contient le chemin converti ; faux pour un chemin nul ou trop long.
 			bool ok = false;
 
+			/// @brief Convertit `path` : UTF-8 d'abord, sinon la page de code locale. La contre-épreuve des bancs
+			///        (NK_FS_MUTATION=ansi) saute l'essai UTF-8.
+			/// @param path Le chemin UTF-8 ; nul : `ok` reste faux.
 			explicit NkFsLarge(const char *path) noexcept {
 				w[0] = 0;
 				if (!path)

@@ -1,22 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_exclusive_creation.cpp
-// =============================================================================
-// Description :
-//   NkFileCreateExclusive (11/12/2026).
-//
-// Ce que le banc éprouve :
-//   1. un nom libre est créé, son contenu écrit à l'octet près (une fin de ligne LF reste LF, même sous Windows) ;
-//      un nom pris (fichier ou dossier) n'est pas touché ; un dossier parent absent rend un échec et ne laisse rien ;
-//   2. LA COURSE : quatre fils démarrent ensemble sur le même nom, 300 manches : un seul gagne à chaque manche.
-// Contre-épreuve : NK_FS_MUTATION=exclusif-non-atomique (test d'existence, puis écriture) -> la course a des manches
-// à plusieurs gagnants : ROUGE. (L'atomicité entre PROCESSUS est éprouvée par le banc de NKMission, deux processus
-// et 1 000 manches.)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_exclusive_creation.cpp
+ * @brief NkFileCreateExclusive (11/12/2026).
+ * @details Ce que le banc éprouve :
+ *            1. un nom libre est créé, son contenu écrit à l'octet près (une fin de ligne LF reste LF, même sous Windows) ;
+ *               un nom pris (fichier ou dossier) n'est pas touché ; un dossier parent absent rend un échec et ne laisse rien ;
+ *            2. LA COURSE : quatre fils démarrent ensemble sur le même nom, 300 manches : un seul gagne à chaque manche.
+ *          Contre-épreuve : NK_FS_MUTATION=exclusif-non-atomique (test d'existence, puis écriture) -> la course a des manches
+ *          à plusieurs gagnants : ROUGE. (L'atomicité entre PROCESSUS est éprouvée par le banc de NKMission, deux processus
+ *          et 1 000 manches.)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

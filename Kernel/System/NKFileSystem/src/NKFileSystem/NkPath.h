@@ -1,26 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPath.h
-// =============================================================================
-// Description :
-//   Manipulation cross-platform des chemins de fichiers.
-//
-// Caractéristiques :
-//  - Supporte la notation Windows (C:\\path\\file.txt) et Unix (/path/file.txt)
-//  - Séparateur interne préféré toujours '/' pour cohérence multiplateforme
-//  - Aucune dépendance à std::filesystem pour compatibilité embarquée
-//  - Toutes les opérations de jointure, décomposition et normalisation fournies
-//
-// Règles d'application des macros :
-//  - NKENTSEU_FILESYSTEM_CLASS_EXPORT sur la classe uniquement
-//  - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes (l'export de classe suffit)
-//  - PAS de macro sur les fonctions inline définies dans le header
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkPath.h
+ * @brief Manipulation cross-platform des chemins de fichiers.
+ * @details Caractéristiques :
+ *           - Supporte la notation Windows (C:\\path\\file.txt) et Unix (/path/file.txt)
+ *           - Séparateur interne préféré toujours '/' pour cohérence multiplateforme
+ *           - Aucune dépendance à std::filesystem pour compatibilité embarquée
+ *           - Toutes les opérations de jointure, décomposition et normalisation fournies
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_FILESYSTEM_CLASS_EXPORT sur la classe uniquement
+ *           - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes (l'export de classe suffit)
+ *           - PAS de macro sur les fonctions inline définies dans le header
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -852,8 +845,3 @@ namespace nkentseu {
 		};
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

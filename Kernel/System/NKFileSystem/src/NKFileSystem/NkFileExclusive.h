@@ -1,27 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFileExclusive.h
-// =============================================================================
-// Description :
-//   CRÉER UN FICHIER SEULEMENT SI SON NOM EST LIBRE (11/12/2026).
-//
-// La brique des verrous par fichier : prendre une tâche, réserver un nom. De plusieurs processus qui tentent en même
-// temps de créer le même nom, un seul réussit, et le système le garantit en une seule opération :
-//   - Windows : CreateFileW(..., CREATE_NEW, ...) ;
-//   - POSIX (Linux, macOS, Android, HarmonyOS) : open(..., O_CREAT | O_EXCL, ...).
-// Un « test d'existence, puis écriture » ne le garantit PAS : deux processus peuvent voir le nom libre ensemble, et
-// croire tous deux l'avoir pris. C'est exactement la contre-épreuve des bancs : NK_FS_MUTATION=exclusif-non-atomique.
-//
-// Limites, écrites pour ne pas être découvertes : un partage réseau ancien (NFS v2) ne garantit pas O_EXCL ; un
-// dossier synchronisé entre deux machines (OneDrive, git) ne rend pas la création atomique ENTRE ces machines.
-//
-// En-tête à part (et non une méthode de NkFile) : NkFile.h est lu par des centaines de fichiers du moteur ; le
-// toucher forcerait leur recompilation chez tous ceux qui construisent.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkFileExclusive.h
+ * @brief CRÉER UN FICHIER SEULEMENT SI SON NOM EST LIBRE (11/12/2026).
+ * @details La brique des verrous par fichier : prendre une tâche, réserver un nom. De plusieurs processus qui tentent en même
+ *          temps de créer le même nom, un seul réussit, et le système le garantit en une seule opération :
+ *            - Windows : CreateFileW(..., CREATE_NEW, ...) ;
+ *            - POSIX (Linux, macOS, Android, HarmonyOS) : open(..., O_CREAT | O_EXCL, ...).
+ *          Un « test d'existence, puis écriture » ne le garantit PAS : deux processus peuvent voir le nom libre ensemble, et
+ *          croire tous deux l'avoir pris. C'est exactement la contre-épreuve des bancs : NK_FS_MUTATION=exclusif-non-atomique.
+ *
+ *          Limites, écrites pour ne pas être découvertes : un partage réseau ancien (NFS v2) ne garantit pas O_EXCL ; un
+ *          dossier synchronisé entre deux machines (OneDrive, git) ne rend pas la création atomique ENTRE ces machines.
+ *
+ *          En-tête à part (et non une méthode de NkFile) : NkFile.h est lu par des centaines de fichiers du moteur ; le
+ *          toucher forcerait leur recompilation chez tous ceux qui construisent.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_FILESYSTEM_NKFILEEXCLUSIVE_H

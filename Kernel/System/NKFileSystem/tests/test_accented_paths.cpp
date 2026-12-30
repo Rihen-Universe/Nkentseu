@@ -1,22 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_accented_paths.cpp
-// =============================================================================
-// Description :
-//   NKFileSystem sur un chemin ACCENTUE (22/10).
-//
-// Le contrat du moteur : un chemin `const char*` est en UTF-8. Sous Windows, les API « A » (GetFileAttributesA,
-// CreateDirectoryA, FindFirstFileA...) le lisaient dans la page de code locale : un dossier « Été 2026 » etait
-// introuvable (mesure du 22/10 : « Ouvrir avec NKCode » sur un dossier accentue n'ouvrait rien). Elles passent par
-// l'UTF-16 (NkFsLarge.h). Ce banc eprouve, sur un chemin a accents, espaces et ligature : la creation, l'existence,
-// l'ecriture et la lecture, le listage (noms rendus en UTF-8 exact), les attributs et les dates, le chemin absolu,
-// la surveillance (Windows), la suppression.
-// Contre-epreuve : NK_FS_MUTATION=ansi (tout par la page de code locale, le comportement d'avant) -> ROUGE.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_accented_paths.cpp
+ * @brief NKFileSystem sur un chemin ACCENTUE (22/10).
+ * @details Le contrat du moteur : un chemin `const char*` est en UTF-8. Sous Windows, les API « A » (GetFileAttributesA,
+ *          CreateDirectoryA, FindFirstFileA...) le lisaient dans la page de code locale : un dossier « Été 2026 » etait
+ *          introuvable (mesure du 22/10 : « Ouvrir avec NKCode » sur un dossier accentue n'ouvrait rien). Elles passent par
+ *          l'UTF-16 (NkFsLarge.h). Ce banc eprouve, sur un chemin a accents, espaces et ligature : la creation, l'existence,
+ *          l'ecriture et la lecture, le listage (noms rendus en UTF-8 exact), les attributs et les dates, le chemin absolu,
+ *          la surveillance (Windows), la suppression.
+ *          Contre-epreuve : NK_FS_MUTATION=ansi (tout par la page de code locale, le comportement d'avant) -> ROUGE.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

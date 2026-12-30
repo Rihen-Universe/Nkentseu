@@ -1,34 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFileSystemApi.h
-// =============================================================================
-// Description :
-//   Gestion de la visibilité des symboles et de l'API publique du module NKFileSystem.
-//
-// Caractéristiques :
-//  - Réutilisation DIRECTE des macros de NKPlatform et NKCore (ZÉRO duplication)
-//  - Macros spécifiques NKFileSystem uniquement pour la configuration de build
-//  - Indépendance totale des modes de build entre modules
-//  - Compatibilité multiplateforme et multi-compilateur via NKPlatform
-//  - Aucune redéfinition de deprecated, alignement, pragma, etc.
-//
-// Règles d'application des macros :
-//  - NKENTSEU_FILESYSTEM_API sur les fonctions libres et variables globales publiques
-//  - PAS sur les méthodes de classes (l'export de la classe suffit)
-//  - PAS sur les classes/structs/templates (géré par NKENTSEU_FILESYSTEM_CLASS_EXPORT)
-//  - PAS sur les fonctions inline définies dans les headers
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkFileSystemApi.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Gestion de la visibilité des symboles et de l'API publique du module NKFileSystem.
+ * @details Caractéristiques :
+ *           - Réutilisation DIRECTE des macros de NKPlatform et NKCore (ZÉRO duplication)
+ *           - Macros spécifiques NKFileSystem uniquement pour la configuration de build
+ *           - Indépendance totale des modes de build entre modules
+ *           - Compatibilité multiplateforme et multi-compilateur via NKPlatform
+ *           - Aucune redéfinition de deprecated, alignement, pragma, etc.
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_FILESYSTEM_API sur les fonctions libres et variables globales publiques
+ *           - PAS sur les méthodes de classes (l'export de la classe suffit)
+ *           - PAS sur les classes/structs/templates (géré par NKENTSEU_FILESYSTEM_CLASS_EXPORT)
+ *           - PAS sur les fonctions inline définies dans les headers
  * @ingroup NKFileSystem
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -523,8 +510,3 @@
 	} // namespace filesystem
 	} // namespace nkentseu
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

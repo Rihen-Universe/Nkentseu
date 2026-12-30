@@ -1,21 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFileSystem.cpp
-// =============================================================================
-// Description :
-//   Implémentation des utilitaires système de fichiers cross-platform.
-//
-// Caractéristiques :
-//  - Abstraction des APIs natives via guards conditionnels (_WIN32, POSIX)
-//  - Conversion systématique des chemins via NkPath pour cohérence interne
-//  - Timestamps normalisés en epoch Unix pour portabilité des métadonnées
-//  - Gestion défensive : vérifications null, retours silencieux en cas d'erreur
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkFileSystem.cpp
+ * @brief Implémentation des utilitaires système de fichiers cross-platform.
+ * @details Caractéristiques :
+ *          - Abstraction des APIs natives via guards conditionnels (_WIN32, POSIX)
+ *          - Conversion systématique des chemins via NkPath pour cohérence interne
+ *          - Timestamps normalisés en epoch Unix pour portabilité des métadonnées
+ *          - Gestion défensive : vérifications null, retours silencieux en cas d'erreur
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -929,8 +922,3 @@ namespace nkentseu {
 	- Support des symlinks Windows via DeviceIoControl(FSCTL_GET_REPARSE_POINT)
 	- Gestion des ACLs (Access Control Lists) pour attributs de permission avancés
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

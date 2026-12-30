@@ -1,33 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkDirectory.h
-// =============================================================================
-// Description :
-//   Opérations utilitaires sur les répertoires : création, suppression, parcours.
-//
-// Caractéristiques :
-//  - API orientée utilitaire statique : pas d'instanciation requise
-//  - Support des opérations récursives avec contrôle via NkSearchOption
-//  - Filtrage par pattern (glob-style : *, ?) pour l'énumération
-//  - Gestion cross-platform via détection NKPlatform
-//  - Aucune dépendance STL dans l'API publique
-//
-// Règles d'application des macros :
-//  - NKENTSEU_FILESYSTEM_CLASS_EXPORT sur la classe uniquement
-//  - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes statiques
-//  - PAS de macro sur les fonctions inline/constexpr définies dans le header
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkDirectory.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Opérations utilitaires sur les répertoires : création, suppression, parcours.
+ * @details Caractéristiques :
+ *           - API orientée utilitaire statique : pas d'instanciation requise
+ *           - Support des opérations récursives avec contrôle via NkSearchOption
+ *           - Filtrage par pattern (glob-style : *, ?) pour l'énumération
+ *           - Gestion cross-platform via détection NKPlatform
+ *           - Aucune dépendance STL dans l'API publique
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_FILESYSTEM_CLASS_EXPORT sur la classe uniquement
+ *           - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes statiques
+ *           - PAS de macro sur les fonctions inline/constexpr définies dans le header
  * @ingroup NKFileSystem
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -422,13 +409,13 @@ namespace nkentseu {
 			 *        `Count` n'est pas un dossier : c'est le nombre de dossiers de la liste.
 			 */
 			enum class NkUserFolder : nkentseu::uint8 {
-				NK_UserFolder_Desktop = 0,
-				NK_UserFolder_Documents,
-				NK_UserFolder_Downloads,
-				NK_UserFolder_Pictures,
-				NK_UserFolder_Music,
-				NK_UserFolder_Videos,
-				NK_UserFolder_Count
+				NK_UserFolder_Desktop = 0, ///< le Bureau
+				NK_UserFolder_Documents,   ///< les Documents
+				NK_UserFolder_Downloads,   ///< les Téléchargements
+				NK_UserFolder_Pictures,	   ///< les Images
+				NK_UserFolder_Music,	   ///< la Musique
+				NK_UserFolder_Videos,	   ///< les Vidéos
+				NK_UserFolder_Count		   ///< le nombre de dossiers de la liste (pas un dossier)
 			};
 
 			/**
@@ -908,8 +895,3 @@ namespace nkentseu {
 		return true;
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

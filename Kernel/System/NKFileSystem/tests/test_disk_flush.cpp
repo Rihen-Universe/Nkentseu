@@ -1,18 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_disk_flush.cpp
-// =============================================================================
-// Description :
-//   NkFile::Flush rend le résultat de fflush, NkFile::Sync pousse jusqu'au disque
-//   (25/12/2026, pour l'écriture sûre des points de sauvegarde de NKGpt).
-// Avant : Flush était void (un vidage refusé passait inaperçu) et Sync n'existait pas.
-// Panne réelle, sans crochet : sous Windows, une autre poignée verrouille le premier mégaoctet du fichier
-// (LockFileEx) : Write passe dans le tampon, le vidage est refusé ; sous Linux, /dev/full.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_disk_flush.cpp
+ * @brief NkFile::Flush rend le résultat de fflush, NkFile::Sync pousse jusqu'au disque
+ *        (25/12/2026, pour l'écriture sûre des points de sauvegarde de NKGpt).
+ * @details Avant : Flush était void (un vidage refusé passait inaperçu) et Sync n'existait pas.
+ *          Panne réelle, sans crochet : sous Windows, une autre poignée verrouille le premier mégaoctet du fichier
+ *          (LockFileEx) : Write passe dans le tampon, le vidage est refusé ; sous Linux, /dev/full.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 #include "NKFileSystem/NkPath.h"

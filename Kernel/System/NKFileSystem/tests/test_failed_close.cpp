@@ -1,22 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_failed_close.cpp
-// =============================================================================
-// Description :
-//   Une écriture dont la fermeture échoue n'est pas une écriture réussie (25/12/2026).
-// Avant : NkFile::WriteAllBytes (et WriteAllText, AppendAllBytes, AppendAllText) rendait true dès que fwrite avait
-// tout accepté dans son tampon ; le vidage sur le disque se fait à fclose, dont le retour était perdu : une
-// écriture ratée (disque plein, plage verrouillée, erreur d'entrée-sortie) était annoncée réussie.
-// La panne est simulée pour de vrai, sans crochet dans le code :
-//   - Windows : une autre poignée verrouille le premier mégaoctet du fichier (LockFileEx) ; fopen("wb") et fwrite
-//     passent, le vidage de fclose échoue (violation de verrou) ;
-//   - Linux : /dev/full accepte l'ouverture et le tampon, refuse le vidage (ENOSPC).
-// Témoin : sans verrou, la même écriture réussit et se relit à l'octet près.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_failed_close.cpp
+ * @brief Une écriture dont la fermeture échoue n'est pas une écriture réussie (25/12/2026).
+ * @details Avant : NkFile::WriteAllBytes (et WriteAllText, AppendAllBytes, AppendAllText) rendait true dès que fwrite avait
+ *          tout accepté dans son tampon ; le vidage sur le disque se fait à fclose, dont le retour était perdu : une
+ *          écriture ratée (disque plein, plage verrouillée, erreur d'entrée-sortie) était annoncée réussie.
+ *          La panne est simulée pour de vrai, sans crochet dans le code :
+ *            - Windows : une autre poignée verrouille le premier mégaoctet du fichier (LockFileEx) ; fopen("wb") et fwrite
+ *              passent, le vidage de fclose échoue (violation de verrou) ;
+ *            - Linux : /dev/full accepte l'ouverture et le tampon, refuse le vidage (ENOSPC).
+ *          Témoin : sans verrou, la même écriture réussit et se relit à l'octet près.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 #include "NKFileSystem/NkPath.h"

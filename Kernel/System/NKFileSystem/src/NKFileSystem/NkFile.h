@@ -1,33 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFile.h
-// =============================================================================
-// Description :
-//   Opérations de lecture/écriture de fichiers avec RAII.
-//
-// Caractéristiques :
-//  - Le fichier est automatiquement fermé à la destruction de l'objet (RAII)
-//  - Aucune dépendance STL (fstream/string) dans l'API publique
-//  - Gestion des modes d'ouverture via flags bitmask (NkFileMode)
-//  - Support binaire et texte avec conversion automatique des newlines
-//  - Utilitaires statiques pour les opérations courantes (Copy, Delete, etc.)
-//
-// Règles d'application des macros :
-//  - NKENTSEU_FILESYSTEM_CLASS_EXPORT sur la classe uniquement
-//  - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes (l'export de classe suffit)
-//  - PAS de macro sur les fonctions inline définies dans le header
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkFile.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Opérations de lecture/écriture de fichiers avec RAII.
+ * @details Caractéristiques :
+ *           - Le fichier est automatiquement fermé à la destruction de l'objet (RAII)
+ *           - Aucune dépendance STL (fstream/string) dans l'API publique
+ *           - Gestion des modes d'ouverture via flags bitmask (NkFileMode)
+ *           - Support binaire et texte avec conversion automatique des newlines
+ *           - Utilitaires statiques pour les opérations courantes (Copy, Delete, etc.)
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_FILESYSTEM_CLASS_EXPORT sur la classe uniquement
+ *           - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes (l'export de classe suffit)
+ *           - PAS de macro sur les fonctions inline définies dans le header
  * @ingroup NKFileSystem
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -119,8 +106,9 @@ namespace nkentseu {
 		// Combinaisons prédéfinies — Lecture + Ajout
 		// -------------------------------------------------------------
 		NK_FileMode_Read_Append = NK_FileMode_Read | NK_FileMode_Append, ///< Lecture avec ajout en fin : "a+"
+		/// @brief Lecture et ajout en fin, en binaire : "ab+".
 		NK_FileMode_Read_Append_Binary =
-			NK_FileMode_Read | NK_FileMode_Append | NK_FileMode_Binary ///< Lecture/ajout binaire : "ab+"
+			NK_FileMode_Read | NK_FileMode_Append | NK_FileMode_Binary // "ab+"
 	};
 
 	/**
@@ -250,8 +238,9 @@ namespace nkentseu {
 			// Sémantique de mouvement uniquement : pas de copie pour éviter
 			// les doubles fermetures de descripteurs système.
 
-			// Copie désactivée : un fichier ne peut pas être copié (resource unique)
+			/// @brief Copie supprimée : un fichier ne peut pas être copié (ressource unique).
 			NkFile(const NkFile &) = delete;
+			/// @brief Affectation par copie supprimée, pour la même raison.
 			NkFile &operator=(const NkFile &) = delete;
 
 			/**
@@ -924,12 +913,12 @@ namespace nkentseu {
 			outData = NkFile::ReadAllBytes(path);
 
 			if (outData.Empty()) {
-				NK_LOG_ERROR("Failed to load texture: {}", path.ToString().CStr());
+				NK_LOG_ERROR("Échec du chargement de la texture : {}", path.ToString().CStr());
 				return false;
 			}
 
 			NK_LOG_INFO(
-				"Loaded {} bytes from {}",
+				"{} octets chargés depuis {}",
 				outData.Size(),
 				path.ToString().CStr()
 			);
@@ -1145,8 +1134,3 @@ namespace nkentseu {
 
 	} // namespace tools
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

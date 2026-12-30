@@ -1,21 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkDirectory.cpp
-// =============================================================================
-// Description :
-//   Implémentation des opérations sur les répertoires.
-//
-// Caractéristiques :
-//  - Utilisation des APIs système natives pour chaque plateforme
-//  - Gestion récursive via appels internes privés
-//  - Filtrage par pattern glob-style (*, ?) implémenté manuellement
-//  - Aucune dépendance STL dans l'implémentation
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkDirectory.cpp
+ * @brief Implémentation des opérations sur les répertoires.
+ * @details Caractéristiques :
+ *          - Utilisation des APIs système natives pour chaque plateforme
+ *          - Gestion récursive via appels internes privés
+ *          - Filtrage par pattern glob-style (*, ?) implémenté manuellement
+ *          - Aucune dépendance STL dans l'implémentation
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -1088,8 +1081,3 @@ namespace nkentseu {
 	- Filtrage avancé avec expressions régulières au lieu de glob simple
 	- Support des permissions Unix via chmod/chown wrappers
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

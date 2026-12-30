@@ -1,33 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFileWatcher.h
-// =============================================================================
-// Description :
-//   Surveillance cross-platform des changements de fichiers/répertoires.
-//
-// Caractéristiques :
-//  - Abstraction des APIs natives : inotify (Linux), ReadDirectoryChangesW (Windows)
-//  - Fallback silencieux sur Web/EMSCRIPTEN (pas de surveillance active)
-//  - Callback orienté objet via interface NkFileWatcherCallback
-//  - Adaptateur fonctionnel NkSimpleFileWatcher pour C++11+
-//  - Thread de surveillance dédié avec gestion propre du cycle de vie
-//
-// Règles d'application des macros :
-//  - NKENTSEU_FILESYSTEM_CLASS_EXPORT sur la classe uniquement
-//  - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes (l'export de classe suffit)
-//  - PAS de macro sur les fonctions inline définies dans le header
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkFileWatcher.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Surveillance cross-platform des changements de fichiers/répertoires.
+ * @details Caractéristiques :
+ *           - Abstraction des APIs natives : inotify (Linux), ReadDirectoryChangesW (Windows)
+ *           - Fallback silencieux sur Web/EMSCRIPTEN (pas de surveillance active)
+ *           - Callback orienté objet via interface NkFileWatcherCallback
+ *           - Adaptateur fonctionnel NkSimpleFileWatcher pour C++11+
+ *           - Thread de surveillance dédié avec gestion propre du cycle de vie
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_FILESYSTEM_CLASS_EXPORT sur la classe uniquement
+ *           - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes (l'export de classe suffit)
+ *           - PAS de macro sur les fonctions inline définies dans le header
  * @ingroup NKFileSystem
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -831,8 +818,3 @@ namespace nkentseu {
 	- Vérifier les permissions d'accès au répertoire surveillé
 	- Sur Linux, vérifier que le filesystem supporte inotify (ex: pas sur NFS par défaut)
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

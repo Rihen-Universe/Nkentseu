@@ -1,20 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_corrections.cpp
-// =============================================================================
-// Description :
-//   Les défauts de NKFileSystem trouvés à la relecture du 24/12 et corrigés le 25/12
-//   (Tests/agents_14-10/refonte_defauts_trouves.md). Chaque cas est ROUGE avant sa correction, VERT après :
-//   1. NkFile::ReadLine rend une ligne de plus de 4095 octets en un seul morceau ;
-//   2. NkFile::ReadAll garde les octets nuls (le contenu complet, pas jusqu'au premier zéro) ;
-//   3. NkFileSystem::GetRelativePath calcule un vrai chemin relatif ;
-//   4. NkFileSystem::SetFileAttributes (Windows) ne perd pas les attributs qu'il ne gère pas ;
-//   5. NkFileWatcher renseigne OldPath sur l'événement NK_FileChangeType_Renamed du nouveau nom (Windows).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_corrections.cpp
+ * @brief Les défauts de NKFileSystem trouvés à la relecture du 24/12 et corrigés le 25/12
+ * @details (Tests/agents_14-10/refonte_defauts_trouves.md). Chaque cas est ROUGE avant sa correction, VERT après :
+ *          1. NkFile::ReadLine rend une ligne de plus de 4095 octets en un seul morceau ;
+ *          2. NkFile::ReadAll garde les octets nuls (le contenu complet, pas jusqu'au premier zéro) ;
+ *          3. NkFileSystem::GetRelativePath calcule un vrai chemin relatif ;
+ *          4. NkFileSystem::SetFileAttributes (Windows) ne perd pas les attributs qu'il ne gère pas ;
+ *          5. NkFileWatcher renseigne OldPath sur l'événement NK_FileChangeType_Renamed du nouveau nom (Windows).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

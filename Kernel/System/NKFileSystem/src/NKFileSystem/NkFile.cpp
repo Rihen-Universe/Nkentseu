@@ -1,21 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFile.cpp
-// =============================================================================
-// Description :
-//   Implémentation de la classe NkFile.
-//
-// Caractéristiques :
-//  - Utilise l'API C standard de fichier (fopen/fread/fwrite/fseek)
-//  - Gestion RAII : fermeture automatique dans le destructeur
-//  - Support multiplateforme via détection NKPlatform
-//  - Aucune dépendance STL dans l'implémentation
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkFile.cpp
+ * @brief Implémentation de la classe NkFile.
+ * @details Caractéristiques :
+ *          - Utilise l'API C standard de fichier (fopen/fread/fwrite/fseek)
+ *          - Gestion RAII : fermeture automatique dans le destructeur
+ *          - Support multiplateforme via détection NKPlatform
+ *          - Aucune dépendance STL dans l'implémentation
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -1239,8 +1232,3 @@ namespace nkentseu {
 	- Support des encodings UTF-8/UTF-16 avec conversion automatique
 	- Méthode Map() pour memory-mapped files sur les gros fichiers
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

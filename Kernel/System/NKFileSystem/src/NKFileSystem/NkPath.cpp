@@ -1,21 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPath.cpp
-// =============================================================================
-// Description :
-//   Implémentation de la classe NkPath.
-//
-// Caractéristiques :
-//  - Normalisation automatique des séparateurs vers '/' en interne
-//  - Décomposition et transformation sans dépendance STL
-//  - Gestion cross-platform via détection de plateforme NKPlatform
-//  - Validation des chemins : rejet des caractères interdits Windows/Unix
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkPath.cpp
+ * @brief Implémentation de la classe NkPath.
+ * @details Caractéristiques :
+ *          - Normalisation automatique des séparateurs vers '/' en interne
+ *          - Décomposition et transformation sans dépendance STL
+ *          - Gestion cross-platform via détection de plateforme NKPlatform
+ *          - Validation des chemins : rejet des caractères interdits Windows/Unix
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -791,8 +784,3 @@ namespace nkentseu {
 	- Normalisation des ".." et "." dans les chemins
 	- Comparaison insensible à la casse (optionnelle, selon la plateforme)
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

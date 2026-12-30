@@ -1,33 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFileSystem.h
-// =============================================================================
-// Description :
-//   Utilitaires cross-platform pour l'accès aux métadonnées du système de fichiers.
-//
-// Caractéristiques :
-//  - API statique sans état : toutes les méthodes sont des fonctions utilitaires
-//  - Abstraction des APIs natives : Windows API, POSIX statvfs/stat, utime
-//  - Gestion unifiée des chemins via NkPath (normalisation '/' interne)
-//  - Support des liens symboliques avec fallback silencieux sur plateformes limitées
-//  - Timestamps en format Unix epoch (nk_int64) pour cohérence cross-platform
-//
-// Règles d'application des macros :
-//  - NKENTSEU_FILESYSTEM_CLASS_EXPORT sur la classe uniquement
-//  - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes (l'export de classe suffit)
-//  - PAS de macro sur les fonctions inline définies dans le header
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkFileSystem.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Utilitaires cross-platform pour l'accès aux métadonnées du système de fichiers.
+ * @details Caractéristiques :
+ *           - API statique sans état : toutes les méthodes sont des fonctions utilitaires
+ *           - Abstraction des APIs natives : Windows API, POSIX statvfs/stat, utime
+ *           - Gestion unifiée des chemins via NkPath (normalisation '/' interne)
+ *           - Support des liens symboliques avec fallback silencieux sur plateformes limitées
+ *           - Timestamps en format Unix epoch (nk_int64) pour cohérence cross-platform
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_FILESYSTEM_CLASS_EXPORT sur la classe uniquement
+ *           - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes (l'export de classe suffit)
+ *           - PAS de macro sur les fonctions inline définies dans le header
  * @ingroup NKFileSystem
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -902,8 +889,3 @@ namespace nkentseu {
 	- Implémentation de GetSymbolicLinkTarget() sur Windows via DeviceIoControl
 	- Détection de la sensibilité à la casse réelle (Windows Subsystem for Linux, APFS case-fold, etc.)
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================
