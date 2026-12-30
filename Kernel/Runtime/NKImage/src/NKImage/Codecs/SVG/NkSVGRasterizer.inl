@@ -12,7 +12,7 @@
 		// SECTION 9 — Rasterizer scanline AA (supersample 2x)
 		// ─────────────────────────────────────────────────────────────────────────────
 
-		struct ScanEdge {
+		struct NkScanEdge {
 				float32 x;
 				int32 dir;
 		};
@@ -32,10 +32,10 @@
 		// dans les DEUX modes d'unites, une ellipse est une ellipse, et le foyer
 		// (fx/fy) se pose sans cas particulier.
 		// ─────────────────────────────────────────────────────────────────────────────
-		struct GradPaint {
-				GradKind kind = GradKind::NK_GradKind_Linear;
-				GradSpread spread = GradSpread::NK_GradSpread_Pad;
-				const GradStop *stops = nullptr;
+		struct NkGradPaint {
+				NkGradKind kind = NkGradKind::NK_GradKind_Linear;
+				NkGradSpread spread = NkGradSpread::NK_GradSpread_Pad;
+				const NkGradStop *stops = nullptr;
 				int32 nStops = 0;
 				NkSVGTransform inv;						///< pixel -> espace du degrade
 				float32 x1 = 0, y1 = 0, x2 = 1, y2 = 0; // linear, dans SON espace
@@ -45,7 +45,7 @@
 
 		/// Peinture par MOTIF : une tuile deja rasterisee, plus la matrice qui ramene
 		/// un pixel dans l'espace du motif. Le carrelage est un simple modulo.
-		struct PatternPaint {
+		struct NkPatternPaint {
 				const NkImage *tile = nullptr;
 				NkSVGTransform inv;	   ///< pixel -> espace du motif
 				float32 periodX = 1.f; ///< la periode, en pixels de la tuile
@@ -68,13 +68,13 @@
 		}
 
 		/// Evalue la couleur du gradient au pixel (px,py).
-		NkSVGColor EvalGrad(const GradPaint &gp, float32 px, float32 py) noexcept {
+		NkSVGColor EvalGrad(const NkGradPaint &gp, float32 px, float32 py) noexcept {
 			if (gp.nStops <= 0)
 				return NkSVGColor::Transparent();
 			// le pixel, ramene dans l'espace ou le degrade est decrit
 			gp.inv.Apply(px, py);
 			float32 t;
-			if (gp.kind == GradKind::NK_GradKind_Linear) {
+			if (gp.kind == NkGradKind::NK_GradKind_Linear) {
 				const float32 dx = gp.x2 - gp.x1, dy = gp.y2 - gp.y1;
 				const float32 l2 = dx * dx + dy * dy;
 				t = (l2 > 1e-9f) ? ((px - gp.x1) * dx + (py - gp.y1) * dy) / l2 : 0.f;
@@ -102,12 +102,12 @@
 				}
 			}
 			// spreadMethod.
-			if (gp.spread == GradSpread::NK_GradSpread_Pad) {
+			if (gp.spread == NkGradSpread::NK_GradSpread_Pad) {
 				if (t < 0.f)
 					t = 0.f;
 				if (t > 1.f)
 					t = 1.f;
-			} else if (gp.spread == GradSpread::NK_GradSpread_Repeat) {
+			} else if (gp.spread == NkGradSpread::NK_GradSpread_Repeat) {
 				t = t - math::NkFloor(t);
 			} else { // Reflect
 				float32 u = math::NkFabs(t);
@@ -192,7 +192,7 @@
 		// Les bords sont anticreneles par 2x2 sous-echantillons -- le seul endroit ou
 		// une image posee de biais se juge.
 		// ─────────────────────────────────────────────────────────────────────────────
-		void RasterizeImage(NkImage &dst, const Shape &sh, const NkImage &src, const NkSVGTransform &total) noexcept {
+		void RasterizeImage(NkImage &dst, const NkShape &sh, const NkImage &src, const NkSVGTransform &total) noexcept {
 			if (!src.IsValid() || !sh.style.visible)
 				return;
 			NkSVGTransform inv;
@@ -233,21 +233,21 @@
 				return;
 			// preserveAspectRatio : l'echelle image -> boite, et le centrage.
 			float32 scale = 1.f, offx = 0.f, offy = 0.f, scaleY = 1.f;
-			if (sh.fit == FitKind::NK_FitKind_None) {
+			if (sh.fit == NkFitKind::NK_FitKind_None) {
 				scale = sh.iw / nw;
 				scaleY = sh.ih / nh;
 			} else {
 				const float32 sx = sh.iw / nw, sy = sh.ih / nh;
-				scale = (sh.fit == FitKind::NK_FitKind_Meet) ? (sx < sy ? sx : sy) : (sx > sy ? sx : sy);
+				scale = (sh.fit == NkFitKind::NK_FitKind_Meet) ? (sx < sy ? sx : sy) : (sx > sy ? sx : sy);
 				scaleY = scale;
 				// LES NEUF ALIGNEMENTS : Min cale au bord, Max a l'autre, Mid centre.
 				const float32 remainingX = sh.iw - nw * scale, remainingY = sh.ih - nh * scaleY;
-				offx = (sh.alignX == Align::NK_Align_Min)
+				offx = (sh.alignX == NkAlign::NK_Align_Min)
 						   ? 0.f
-						   : ((sh.alignX == Align::NK_Align_Max) ? remainingX : remainingX * 0.5f);
-				offy = (sh.alignY == Align::NK_Align_Min)
+						   : ((sh.alignX == NkAlign::NK_Align_Max) ? remainingX : remainingX * 0.5f);
+				offy = (sh.alignY == NkAlign::NK_Align_Min)
 						   ? 0.f
-						   : ((sh.alignY == Align::NK_Align_Max) ? remainingY : remainingY * 0.5f);
+						   : ((sh.alignY == NkAlign::NK_Align_Max) ? remainingY : remainingY * 0.5f);
 			}
 
 			uint8 *pixels = dst.Pixels();
@@ -302,8 +302,8 @@
 		///             La couverture de chaque pixel est MULTIPLIEE par lui : c'est
 		///             tout ce qu'est un decoupage, et c'est pour ca qu'il n'a pas
 		///             besoin de calque.
-		void RasterizeShape(NkImage &img, const Shape &sh, const GradPaint *paint = nullptr,
-							const uint8 *clip = nullptr, const PatternPaint *pattern = nullptr) noexcept {
+		void RasterizeShape(NkImage &img, const NkShape &sh, const NkGradPaint *paint = nullptr,
+							const uint8 *clip = nullptr, const NkPatternPaint *pattern = nullptr) noexcept {
 			if (sh.contourStart.IsEmpty())
 				return;
 			const NkSVGColor &fill = sh.style.fill;
@@ -354,7 +354,7 @@
 			const bool evenOdd = sh.style.fillEvenOdd;
 
 			constexpr int32 kMaxEdges = 4096;
-			ScanEdge edges[kMaxEdges];
+			NkScanEdge edges[kMaxEdges];
 
 			for (int32 py = y0; py < y1; ++py) {
 				// std::memset(covRow, 0, (usize)W); // avant le 25/12/2026 (lot 1)
@@ -391,7 +391,7 @@
 						continue;
 					// Tri par x croissant (insertion sort, nEdges typiquement petit).
 					for (int32 i = 1; i < nEdges; ++i) {
-						ScanEdge tmp = edges[i];
+						NkScanEdge tmp = edges[i];
 						int32 j = i - 1;
 						while (j >= 0 && edges[j].x > tmp.x) {
 							edges[j + 1] = edges[j];

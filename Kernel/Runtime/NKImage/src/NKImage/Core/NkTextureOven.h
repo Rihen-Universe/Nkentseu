@@ -200,7 +200,7 @@ namespace nkentseu {
 					return false;
 
 				const int32 step = (img.Width() * img.Height() > 4096) ? int32(img.Width() / 64 + 1) : 1;
-				nk_uint64 n = 0, highBlue = 0, rgCentre = 0;
+				nk_uint64 n = 0, highBlue = 0, radialCenter = 0;
 				for (int32 y = 0; y < img.Height(); y += step) {
 					const uint8 *r = img.RowPtr(y);
 					for (int32 x = 0; x < img.Width(); x += step) {
@@ -208,7 +208,7 @@ namespace nkentseu {
 						if (p[2] >= 200u)
 							++highBlue;
 						if (p[0] >= 78u && p[0] <= 178u && p[1] >= 78u && p[1] <= 178u)
-							++rgCentre;
+							++radialCenter;
 						++n;
 					}
 				}
@@ -217,7 +217,7 @@ namespace nkentseu {
 				// Les deux conditions ENSEMBLE : un ciel bleu a du bleu haut mais pas
 				// de R,G centres ; une photo grise a des R,G centres mais pas de bleu
 				// haut. Il faut les deux pour etre une normale.
-				return (highBlue * 100u / n) >= 70u && (rgCentre * 100u / n) >= 70u;
+				return (highBlue * 100u / n) >= 70u && (radialCenter * 100u / n) >= 70u;
 			}
 
 			/**

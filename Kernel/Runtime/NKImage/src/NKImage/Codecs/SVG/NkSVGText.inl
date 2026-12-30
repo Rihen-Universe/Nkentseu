@@ -43,12 +43,12 @@
 		// navigateur d'abord -- et le temoin croise NOMME l'ecart avec le peintre.
 		// ═════════════════════════════════════════════════════════════════════════════
 
-		/// Recoit les contours d'un glyphe et les pousse dans une Shape. Les courbes
+		/// Recoit les contours d'un glyphe et les pousse dans une NkShape. Les courbes
 		/// sont aplaties ICI, avec la tolerance du rasteriseur qui va les remplir --
 		/// c'est pour ca que la source rend des courbes et non des points.
-		class GlyphSink final : public NkIGlyphSink {
+		class NkGlyphSink final : public NkIGlyphSink {
 			public:
-				explicit GlyphSink(PathBuilder &pb) noexcept : mPb(pb) {
+				explicit NkGlyphSink(NkPathBuilder &pb) noexcept : mPb(pb) {
 				}
 
 				void GlyphMoveTo(float32 x, float32 y) noexcept override {
@@ -88,13 +88,13 @@
 				}
 
 			private:
-				PathBuilder &mPb;
+				NkPathBuilder &mPb;
 				float32 mX = 0.f, mY = 0.f;
 				bool mOpen = false;
 		};
 
 		/// Un morceau de texte : le contenu direct d'un <text>, ou celui d'un <tspan>.
-		struct TextFragment {
+		struct NkTextFragment {
 				char txt[512] = {0};
 				float32 fontSize = 16.f;
 				char family[64] = {0};
@@ -110,23 +110,23 @@
 		/// qu'a la fermeture. Poser les glyphes au fil de l'eau aurait interdit
 		/// « middle » et « end », ou impose une seconde passe.
 		/// Ou poser la ligne de base par rapport a `y` (dominant-baseline).
-		enum class Baseline : uint8 {
+		enum class NkBaseline : uint8 {
 			NK_Baseline_Alphabetic = 0, ///< le defaut : y EST la ligne de base
 			NK_Baseline_Middle,			///< middle / central : le milieu de la hauteur d'x
 			NK_Baseline_Hanging,		///< hanging / text-before-edge : y est le HAUT
 			NK_Baseline_Bottom			///< text-after-edge : y est le BAS
 		};
 
-		struct TextState {
+		struct NkTextState {
 				bool active = false;
 				float32 x = 0.f, y = 0.f;
 				int32 anchor = 0; ///< 0 start, 1 middle, 2 end
 				bool preserve = false;
-				Baseline line = Baseline::NK_Baseline_Alphabetic;
+				NkBaseline line = NkBaseline::NK_Baseline_Alphabetic;
 				float32 wantedLength = 0.f; ///< textLength ; 0 = libre
 				bool adjustGlyphs = false;	///< lengthAdjust="spacingAndGlyphs"
 				char pathRef[64] = {0};		///< <textPath href="#id">
-				NkVector<TextFragment> frags;
+				NkVector<NkTextFragment> frags;
 				NkSVGTransform xform = NkSVGTransform::Identity();
 		};
 
@@ -194,7 +194,7 @@
 		}
 
 		/// Choisit la fonte du fragment et DIT le repli, une fois par famille.
-		void ChooseFont(NkIGlyphSource &src, const TextFragment &fr, SkipList &skips) noexcept {
+		void ChooseFont(NkIGlyphSource &src, const NkTextFragment &fr, NkSkipList &skips) noexcept {
 			// « Inter, sans-serif » -> « Inter » : guillemets et espaces retires.
 			char fam[64];
 			fam[0] = 0;
@@ -221,7 +221,7 @@
 		}
 
 		/// Le chemin d'un <textPath>, aplati en polyligne, avec ses longueurs cumulees.
-		struct TextPath {
+		struct NkTextPath {
 				NkVector<float32> xs, ys, cumulative;
 				float32 total = 0.f;
 
@@ -248,7 +248,7 @@
 		/// La largeur d'un fragment, en unites utilisateur (somme des avances).
 		/// Le CRENAGE n'est PAS applique : le peintre de NKGui ne l'applique pas non
 		/// plus (`x += g->advanceX`), et le temoin croise compare les deux.
-		float32 FragmentWidth(NkIGlyphSource &src, const TextFragment &fr) noexcept {
+		float32 FragmentWidth(NkIGlyphSource &src, const NkTextFragment &fr) noexcept {
 			const char *p = fr.txt;
 			const char *end = p + SvgStrLen(p);
 			float32 w = 0.f;
@@ -262,10 +262,10 @@
 		}
 
 		/// Pose les contours d'un fragment dans @p sh, a partir de (penX, penY).
-		void ContoursDuFragment(Shape &sh, NkIGlyphSource &src, const TextFragment &fr, float32 &penX, float32 penY,
+		void ContoursDuFragment(NkShape &sh, NkIGlyphSource &src, const NkTextFragment &fr, float32 &penX, float32 penY,
 								float32 extraSpace = 0.f) noexcept {
-			PathBuilder pb(sh);
-			GlyphSink sink(pb);
+			NkPathBuilder pb(sh);
+			NkGlyphSink sink(pb);
 			const char *p = fr.txt;
 			const char *end = p + SvgStrLen(p);
 			while (p < end) {
@@ -285,7 +285,7 @@
 		// lettres autour d'un point excentre et les ferait « glisser » dans les
 		// virages -- le milieu est ce qui donne un texte lisible en courbe.
 		// ─────────────────────────────────────────────────────────────────────────────
-		void ContoursOnPath(Shape &sh, NkIGlyphSource &src, const TextFragment &fr, const TextPath &path,
+		void ContoursOnPath(NkShape &sh, NkIGlyphSource &src, const NkTextFragment &fr, const NkTextPath &path,
 							float32 &distance, float32 extraSpace = 0.f) noexcept {
 			const char *p = fr.txt;
 			const char *end = p + SvgStrLen(p);
@@ -300,8 +300,8 @@
 					// la source ne sait poser qu'un glyphe droit, et c'est tres bien --
 					// une affine par glyphe suffit, et elle vit ici.
 					const uint32 before = sh.xs.Size();
-					PathBuilder pb(sh);
-					GlyphSink sink(pb);
+					NkPathBuilder pb(sh);
+					NkGlyphSink sink(pb);
 					src.Outline(cp, fr.fontSize, -av * 0.5f, 0.f, sink);
 					for (uint32 k = before; k < sh.xs.Size(); ++k) {
 						const float32 gx = sh.xs[k], gy = sh.ys[k];
@@ -314,8 +314,8 @@
 		}
 
 		/// Ferme un <text> : c'est ICI qu'on connait la largeur totale, donc l'ancrage.
-		void FinishText(NkVector<Shape> &shapes, TextState &ts, NkIGlyphSource *source, SkipList &skips,
-						const TextPath *path = nullptr) noexcept {
+		void FinishText(NkVector<NkShape> &shapes, NkTextState &ts, NkIGlyphSource *source, NkSkipList &skips,
+						const NkTextPath *path = nullptr) noexcept {
 			if (!ts.active)
 				return;
 			ts.active = false;
@@ -362,14 +362,14 @@
 				penX -= width;
 			// ── dominant-baseline : `y` ne designe pas toujours la ligne de base ──
 			float32 penY = ts.y;
-			if (ts.line != Baseline::NK_Baseline_Alphabetic && source) {
+			if (ts.line != NkBaseline::NK_Baseline_Alphabetic && source) {
 				float32 asc = 0.f, desc = 0.f;
 				if (source->Metrics(ts.frags[0].fontSize, asc, desc)) {
-					if (ts.line == Baseline::NK_Baseline_Middle)
+					if (ts.line == NkBaseline::NK_Baseline_Middle)
 						penY += (asc - desc) * 0.5f;
-					else if (ts.line == Baseline::NK_Baseline_Hanging)
+					else if (ts.line == NkBaseline::NK_Baseline_Hanging)
 						penY += asc;
-					else if (ts.line == Baseline::NK_Baseline_Bottom)
+					else if (ts.line == NkBaseline::NK_Baseline_Bottom)
 						penY -= desc;
 				} else if (skips.Record("dominant-baseline-metriques")) {
 					logger.Warn("[SVG] dominant-baseline demande, mais la source de glyphes ne fournit pas de "
@@ -377,7 +377,7 @@
 				}
 			}
 
-			Shape sh;
+			NkShape sh;
 			sh.style = ts.frags[0].style;
 			// LES GLYPHES SE REMPLISSENT EN NONZERO. Un `fill-rule="evenodd"` herite
 			// d'un ancetre creverait les contre-formes (le O deviendrait plein, le e
@@ -387,13 +387,13 @@
 
 			bool simulatedBold = false;
 			for (uint32 i = 0; i < ts.frags.Size(); ++i) {
-				TextFragment &fr = ts.frags[i];
+				NkTextFragment &fr = ts.frags[i];
 				ChooseFont(*source, fr, skips);
 				if (fr.posX)
 					penX = fr.x;
 				if (fr.posY)
 					penY = fr.y;
-				TextFragment adjust = fr;
+				NkTextFragment adjust = fr;
 				if (scaleGlyphs != 1.f)
 					adjust.fontSize = fr.fontSize * scaleGlyphs;
 				if (path)

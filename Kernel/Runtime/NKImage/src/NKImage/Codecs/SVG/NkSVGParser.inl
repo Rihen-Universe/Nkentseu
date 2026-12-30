@@ -1,7 +1,7 @@
 /**
  * @file NkSVGParser.inl
  * @brief L'analyseur du codec SVG (SECTION 8) : le XML lu en flux, la pile des <g>, les définitions (dégradés,
- *        motifs, chemins de découpe, filtres) et la construction des Shape.
+ *        motifs, chemins de découpe, filtres) et la construction des NkShape.
  * @note Morceau de NkSVGCodec.cpp, inclus DANS son espace de noms anonyme, après NkSVGUse.inl : il ne se
  *       compile pas seul et ne s'inclut nulle part ailleurs.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -14,7 +14,7 @@
 
 		/// Parse les attributs d'une balise jusqu'a '>'. Les noms et valeurs sont
 		/// stockes dans des buffers fournis par le caller (nameBuf + attrPool partage).
-		int32 ParseTagAttrs(const char *&p, const char *end, AttrPair *attrs, char *nameBuf, usize &nameOff,
+		int32 ParseTagAttrs(const char *&p, const char *end, NkAttrPair *attrs, char *nameBuf, usize &nameOff,
 							usize nameBufSize, char *attrPool, usize &poolOff, usize attrPoolSize) noexcept {
 			int32 num = 0;
 			while (p < end && *p != '>' && *p != '/') {
@@ -62,7 +62,7 @@
 
 		/// Lit le prochain tag dans le flux XML.
 		/// @return 0 = fin, 1 = balise ouvrante, 2 = balise self-close, 3 = balise fermante.
-		int32 ReadNextTag(const char *&p, const char *end, char *tagBuf, usize tagBufSize, AttrPair *attrs,
+		int32 ReadNextTag(const char *&p, const char *end, char *tagBuf, usize tagBufSize, NkAttrPair *attrs,
 						  int32 &outNumAttrs, char *nameBuf, usize &nameOff, usize nameBufSize, char *attrPool,
 						  usize &poolOff, usize attrPoolSize) noexcept {
 			while (p < end) {
@@ -130,11 +130,11 @@
 		/// @param useCtx    index des id + buffers partages (instanciation par <use>)
 		/// @param initialState  nullptr a la racine ; sinon l'etat herite du <use> qui
 		///                  instancie ce fragment (sa matrice, son style).
-		void ParseSVGDocument(const char *xml, usize xmlLen, NkVector<Shape> &shapes, NkVector<Gradient> &gradients,
-							  NkVector<Filter> &filters, NkVector<ClipPath> &clips, NkVector<Pattern> &patterns,
+		void ParseSVGDocument(const char *xml, usize xmlLen, NkVector<NkShape> &shapes, NkVector<NkGradient> &gradients,
+							  NkVector<NkFilter> &filters, NkVector<NkClipPath> &clips, NkVector<NkPattern> &patterns,
 							  float32 &vbX, float32 &vbY, float32 &vbW, float32 &vbH, float32 &svgW, float32 &svgH,
-							  SkipList &skips, const char *baseDir, NkIGlyphSource *glyphs, UseCtx &useCtx,
-							  const ParseState *initialState = nullptr) noexcept {
+							  NkSkipList &skips, const char *baseDir, NkIGlyphSource *glyphs, NkUseCtx &useCtx,
+							  const NkParseState *initialState = nullptr) noexcept {
 			const bool root = (initialState == nullptr);
 			if (root) {
 				vbX = vbY = 0.f;
@@ -179,31 +179,31 @@
 			usize nameOff = 0, poolOff = 0;
 
 			char tagBuf[64];
-			AttrPair attrs[64];
+			NkAttrPair attrs[64];
 
 			// Stack <g> avec depth max raisonnable.
 			constexpr int32 kMaxDepth = 64;
-			ParseState stack[kMaxDepth];
+			NkParseState stack[kMaxDepth];
 			int32 depth = 0;
-			stack[0] = initialState ? *initialState : ParseState{};
+			stack[0] = initialState ? *initialState : NkParseState{};
 
 			int32 numAttrs = 0;
 			bool gotSvg = false;
-			TextState text;
-			Filter curFilter;
+			NkTextState text;
+			NkFilter curFilter;
 			bool inFilter = false;
-			ClipPath curClip;
+			NkClipPath curClip;
 			bool inClip = false;
 			int32 defsBeforeClip = 0;
 			uint32 shapesBeforeClip = 0;
-			Pattern curPattern;
+			NkPattern curPattern;
 			bool inPattern = false;
 			int32 defsBeforePattern = 0;
 			uint32 shapesBeforePattern = 0;
 			int32 nextInstance = 0;
 			int32 defsDepth = 0; // > 0 = on est dans <defs> : shapes non rendues
 			bool buildingGrad = false;
-			Gradient curGrad; // gradient en cours de construction (stops)
+			NkGradient curGrad; // gradient en cours de construction (stops)
 			// BUG FIX : end est calcule UNE seule fois. xml est passe par reference et
 			// est avance par le parser ; si on recalcule "xml + xmlLen" a chaque tour,
 			// end se decale avec xml et finit par sortir du buffer (SEGV sur memoire
@@ -221,11 +221,11 @@
 					if (SvgStrCmp(tagBuf, "text") == 0) {
 						// LE CHEMIN D'UN <textPath> est relu ICI, depuis l'element
 						// reference : on a l'index des id, et le `d` d'un <path> se
-						// reparse avec le meme PathBuilder que partout ailleurs.
-						TextPath path;
+						// reparse avec le meme NkPathBuilder que partout ailleurs.
+						NkTextPath path;
 						bool hasPath = false;
 						if (text.pathRef[0]) {
-							const IdRange *target = FindId(useCtx, text.pathRef);
+							const NkIdRange *target = FindId(useCtx, text.pathRef);
 							if (target) {
 								char dbuf[4096];
 								dbuf[0] = 0;
@@ -249,8 +249,8 @@
 									}
 								}
 								if (dbuf[0]) {
-									Shape tmpSh;
-									PathBuilder pbc(tmpSh);
+									NkShape tmpSh;
+									NkPathBuilder pbc(tmpSh);
 									ParsePathD(dbuf, pbc);
 									for (uint32 c0 = 0; c0 < tmpSh.contourStart.Size(); ++c0) {
 										const int32 st0 = tmpSh.contourStart[c0];
@@ -323,13 +323,13 @@
 					} else if ((SvgStrCmp(tagBuf, "linearGradient") == 0 || SvgStrCmp(tagBuf, "radialGradient") == 0) &&
 							   buildingGrad) {
 						gradients.PushBack(traits::NkMove(curGrad));
-						curGrad = Gradient();
+						curGrad = NkGradient();
 						buildingGrad = false;
 					}
 					continue;
 				}
 
-				ParseState &cur = stack[depth];
+				NkParseState &cur = stack[depth];
 
 				if (SvgStrCmp(tagBuf, "svg") == 0 && !gotSvg) {
 					const char *vb = FindAttr(attrs, numAttrs, "viewBox");
@@ -364,7 +364,7 @@
 					// BUG FIX : on ne pop QU'A la fermeture </g>, pas a la sortie du
 					// tag courant. Les <path> enfants heritent ainsi du transform/style.
 					if (kind == 1 && depth + 1 < kMaxDepth) {
-						ParseState next = cur;
+						NkParseState next = cur;
 						next.style = MergeStyle(cur.style, attrs, numAttrs, &useCtx.rules, "g");
 						UpdateRefs(next.fillRef, next.strokeRef, attrs, numAttrs);
 						const char *tr = FindAttr(attrs, numAttrs, "transform");
@@ -505,9 +505,9 @@
 					// derniere feMerge ouverte.
 					if (SvgStrCmp(tagBuf, "feMergeNode") == 0) {
 						if (!curFilter.prims.IsEmpty()) {
-							Primitive &p = curFilter.prims[curFilter.prims.Size() - 1];
+							NkPrimitive &p = curFilter.prims[curFilter.prims.Size() - 1];
 							const char *mi = FindAttr(attrs, numAttrs, "in");
-							if (p.type == PrimType::NK_PrimType_Merge && p.nMerges < 8) {
+							if (p.type == NkPrimType::NK_PrimType_Merge && p.nMerges < 8) {
 								if (mi) {
 									SvgStrNCpy(p.merges[p.nMerges], mi, 31);
 									p.merges[p.nMerges][31] = 0;
@@ -519,23 +519,23 @@
 						}
 						continue;
 					}
-					Primitive p;
+					NkPrimitive p;
 					if (SvgStrCmp(tagBuf, "feGaussianBlur") == 0)
-						p.type = PrimType::NK_PrimType_Blur;
+						p.type = NkPrimType::NK_PrimType_Blur;
 					else if (SvgStrCmp(tagBuf, "feOffset") == 0)
-						p.type = PrimType::NK_PrimType_Offset;
+						p.type = NkPrimType::NK_PrimType_Offset;
 					else if (SvgStrCmp(tagBuf, "feFlood") == 0)
-						p.type = PrimType::NK_PrimType_Flood;
+						p.type = NkPrimType::NK_PrimType_Flood;
 					else if (SvgStrCmp(tagBuf, "feComposite") == 0)
-						p.type = PrimType::NK_PrimType_Composite;
+						p.type = NkPrimType::NK_PrimType_Composite;
 					else if (SvgStrCmp(tagBuf, "feColorMatrix") == 0)
-						p.type = PrimType::NK_PrimType_Color_Matrix;
+						p.type = NkPrimType::NK_PrimType_Color_Matrix;
 					else if (SvgStrCmp(tagBuf, "feBlend") == 0)
-						p.type = PrimType::NK_PrimType_Blend;
+						p.type = NkPrimType::NK_PrimType_Blend;
 					else if (SvgStrCmp(tagBuf, "feMerge") == 0)
-						p.type = PrimType::NK_PrimType_Merge;
+						p.type = NkPrimType::NK_PrimType_Merge;
 					else if (SvgStrCmp(tagBuf, "feDropShadow") == 0)
-						p.type = PrimType::NK_PrimType_Drop_Shadow;
+						p.type = NkPrimType::NK_PrimType_Drop_Shadow;
 					else {
 						if (skips.Record(tagBuf))
 							logger.Warn("[SVG] primitive de filtre non geree, sautee : <{0}> -- le graphe "
@@ -543,7 +543,7 @@
 										tagBuf);
 						// on l'ajoute quand meme en « inconnue » : elle laisse passer
 						// son entree, ce qui garde le CHAINAGE des `result` intact.
-						p.type = PrimType::NK_PrimType_Unknown;
+						p.type = NkPrimType::NK_PrimType_Unknown;
 					}
 					const char *ai = FindAttr(attrs, numAttrs, "in");
 					if (ai) {
@@ -567,7 +567,7 @@
 						p.gapX = ParseFloat(pp, &pp);
 						pp = SkipWSComma(pp);
 						p.gapY = (*pp) ? ParseFloat(pp, &pp) : p.gapX;
-					} else if (p.type == PrimType::NK_PrimType_Drop_Shadow) {
+					} else if (p.type == NkPrimType::NK_PrimType_Drop_Shadow) {
 						p.gapX = p.gapY = 2.f;
 					}
 					p.dx = ParseFloat(FindAttr(attrs, numAttrs, "dx"));
@@ -587,33 +587,33 @@
 					const char *op = FindAttr(attrs, numAttrs, "operator");
 					if (op) {
 						if (SvgStrCmp(op, "in") == 0)
-							p.op = OpComposite::NK_OpComposite_In;
+							p.op = NkOpComposite::NK_OpComposite_In;
 						else if (SvgStrCmp(op, "out") == 0)
-							p.op = OpComposite::NK_OpComposite_Out;
+							p.op = NkOpComposite::NK_OpComposite_Out;
 						else if (SvgStrCmp(op, "atop") == 0)
-							p.op = OpComposite::NK_OpComposite_Atop;
+							p.op = NkOpComposite::NK_OpComposite_Atop;
 						else if (SvgStrCmp(op, "xor") == 0)
-							p.op = OpComposite::NK_OpComposite_Xor;
+							p.op = NkOpComposite::NK_OpComposite_Xor;
 						else if (SvgStrCmp(op, "arithmetic") == 0)
-							p.op = OpComposite::NK_OpComposite_Arithmetic;
+							p.op = NkOpComposite::NK_OpComposite_Arithmetic;
 					}
 					const char *mo = FindAttr(attrs, numAttrs, "mode");
 					if (mo) {
 						if (SvgStrCmp(mo, "multiply") == 0)
-							p.fusion = OpBlend::NK_OpBlend_Multiply;
+							p.fusion = NkOpBlend::NK_OpBlend_Multiply;
 						else if (SvgStrCmp(mo, "screen") == 0)
-							p.fusion = OpBlend::NK_OpBlend_Screen;
+							p.fusion = NkOpBlend::NK_OpBlend_Screen;
 						else if (SvgStrCmp(mo, "darken") == 0)
-							p.fusion = OpBlend::NK_OpBlend_Darken;
+							p.fusion = NkOpBlend::NK_OpBlend_Darken;
 						else if (SvgStrCmp(mo, "lighten") == 0)
-							p.fusion = OpBlend::NK_OpBlend_Lighten;
+							p.fusion = NkOpBlend::NK_OpBlend_Lighten;
 					}
 					p.k1 = ParseFloat(FindAttr(attrs, numAttrs, "k1"));
 					p.k2 = ParseFloat(FindAttr(attrs, numAttrs, "k2"));
 					p.k3 = ParseFloat(FindAttr(attrs, numAttrs, "k3"));
 					p.k4 = ParseFloat(FindAttr(attrs, numAttrs, "k4"));
 					// feColorMatrix : type matrix / saturate / hueRotate / luminanceToAlpha
-					if (p.type == PrimType::NK_PrimType_Color_Matrix) {
+					if (p.type == NkPrimType::NK_PrimType_Color_Matrix) {
 						const char *ty = FindAttr(attrs, numAttrs, "type");
 						const char *va = FindAttr(attrs, numAttrs, "values");
 						for (int32 i = 0; i < 20; ++i)
@@ -676,8 +676,8 @@
 
 				// Gradients : <linearGradient> / <radialGradient> (+ <stop> enfants).
 				if (SvgStrCmp(tagBuf, "linearGradient") == 0 || SvgStrCmp(tagBuf, "radialGradient") == 0) {
-					curGrad = Gradient();
-					curGrad.kind = (tagBuf[0] == 'l') ? GradKind::NK_GradKind_Linear : GradKind::NK_GradKind_Radial;
+					curGrad = NkGradient();
+					curGrad.kind = (tagBuf[0] == 'l') ? NkGradKind::NK_GradKind_Linear : NkGradKind::NK_GradKind_Radial;
 					const char *id = FindAttr(attrs, numAttrs, "id");
 					if (id) {
 						SvgStrNCpy(curGrad.id, id, 63);
@@ -703,11 +703,11 @@
 					curGrad.hasSpread = (sp != nullptr);
 					if (sp) {
 						if (SvgStrCmp(sp, "reflect") == 0)
-							curGrad.spread = GradSpread::NK_GradSpread_Reflect;
+							curGrad.spread = NkGradSpread::NK_GradSpread_Reflect;
 						else if (SvgStrCmp(sp, "repeat") == 0)
-							curGrad.spread = GradSpread::NK_GradSpread_Repeat;
+							curGrad.spread = NkGradSpread::NK_GradSpread_Repeat;
 					}
-					if (curGrad.kind == GradKind::NK_GradKind_Linear) {
+					if (curGrad.kind == NkGradKind::NK_GradKind_Linear) {
 						const char *a1 = FindAttr(attrs, numAttrs, "x1");
 						const char *b1 = FindAttr(attrs, numAttrs, "y1");
 						const char *a2 = FindAttr(attrs, numAttrs, "x2");
@@ -741,7 +741,7 @@
 					buildingGrad = true;
 					if (kind == 2) { // self-close (ex. gradient referencant un href, sans stops)
 						gradients.PushBack(traits::NkMove(curGrad));
-						curGrad = Gradient();
+						curGrad = NkGradient();
 						buildingGrad = false;
 					}
 					continue;
@@ -809,7 +809,7 @@
 					const float32 uw = wAttr ? ParseFloat(wAttr) : 0.f;
 					const float32 uh = hAttr ? ParseFloat(hAttr) : 0.f;
 
-					ParseState inst = cur;
+					NkParseState inst = cur;
 					inst.style = MergeStyle(cur.style, attrs, numAttrs, &useCtx.rules, "use");
 					UpdateRefs(inst.fillRef, inst.strokeRef, attrs, numAttrs);
 					const char *trU = FindAttr(attrs, numAttrs, "transform");
@@ -820,7 +820,7 @@
 					if (ux != 0.f || uy != 0.f)
 						inst.xform = inst.xform * NkSVGTransform::Translate(ux, uy);
 
-					const IdRange *target = FindId(useCtx, href);
+					const NkIdRange *target = FindId(useCtx, href);
 					if (!target) {
 						if (skips.Record("use-cible-absente"))
 							logger.Warn("[SVG] <use href=\"{0}\"> : cible introuvable -- rien n'est instancie.", href);
@@ -899,7 +899,7 @@
 							text.pathRef[63] = 0;
 						}
 					}
-					ParseState loc = cur;
+					NkParseState loc = cur;
 					loc.style = MergeStyle(cur.style, attrs, numAttrs, &useCtx.rules, tagBuf);
 					UpdateRefs(loc.fillRef, loc.strokeRef, attrs, numAttrs);
 					const char *tr2 = FindAttr(attrs, numAttrs, "transform");
@@ -908,7 +908,7 @@
 
 					if (isText) {
 						FinishText(shapes, text, glyphs, skips); // un <text> non ferme
-						text = TextState();
+						text = NkTextState();
 						text.active = true;
 						text.x = ParseFloat(FindAttr(attrs, numAttrs, "x"));
 						text.y = ParseFloat(FindAttr(attrs, numAttrs, "y"));
@@ -923,11 +923,11 @@
 						const char *db = FindAttr(attrs, numAttrs, "dominant-baseline");
 						if (db) {
 							if (SvgStrCmp(db, "middle") == 0 || SvgStrCmp(db, "central") == 0)
-								text.line = Baseline::NK_Baseline_Middle;
+								text.line = NkBaseline::NK_Baseline_Middle;
 							else if (SvgStrCmp(db, "hanging") == 0 || SvgStrCmp(db, "text-before-edge") == 0)
-								text.line = Baseline::NK_Baseline_Hanging;
+								text.line = NkBaseline::NK_Baseline_Hanging;
 							else if (SvgStrCmp(db, "text-after-edge") == 0 || SvgStrCmp(db, "ideographic") == 0)
-								text.line = Baseline::NK_Baseline_Bottom;
+								text.line = NkBaseline::NK_Baseline_Bottom;
 							else if (SvgStrCmp(db, "auto") != 0 && SvgStrCmp(db, "alphabetic") != 0 &&
 									 skips.Record("dominant-baseline-valeur"))
 								logger.Warn("[SVG] dominant-baseline=\"{0}\" inconnu -- `y` reste la ligne de "
@@ -945,7 +945,7 @@
 						continue;
 					}
 
-					TextFragment fr;
+					NkTextFragment fr;
 					fr.style = loc.style;
 					SvgStrNCpy(fr.fillRef, loc.fillRef, 63);
 					const char *fs = FindAttr(attrs, numAttrs, "font-size");
@@ -997,7 +997,7 @@
 				}
 
 				// Element shape : compose le state local = cur + attrs propres.
-				ParseState local = cur;
+				NkParseState local = cur;
 				local.style = MergeStyle(cur.style, attrs, numAttrs, &useCtx.rules, tagBuf);
 				UpdateRefs(local.fillRef, local.strokeRef, attrs, numAttrs);
 				const char *tr = FindAttr(attrs, numAttrs, "transform");

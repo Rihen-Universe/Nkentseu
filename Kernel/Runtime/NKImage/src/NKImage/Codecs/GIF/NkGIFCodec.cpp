@@ -27,7 +27,7 @@ namespace nkentseu {
 	//  LZW décodeur GIF (variable-length codes, 2-12 bits)
 	// ─────────────────────────────────────────────────────────────────────────────
 
-	struct LZWDecoder {
+	struct NkLZWDecoder {
 			// Table : jusqu'à 4096 entrées
 			// Chaque entrée : chaîne d'indices, stockée par liens (prefix+suffix)
 			static constexpr int32 MAX_CODE = 4096;
@@ -138,7 +138,7 @@ namespace nkentseu {
 	//  GIF Frame info
 	// ─────────────────────────────────────────────────────────────────────────────
 
-	struct GIFFrame {
+	struct NkGIFDecodeFrame {
 			int32 left, top, width, height;
 			bool hasLCT;
 			uint8 lct[256 * 3];
@@ -196,7 +196,7 @@ namespace nkentseu {
 	//  Décode une frame GIF → pixels RGBA32
 	// ─────────────────────────────────────────────────────────────────────────────
 
-	static bool DecodeFrame(NkImageStream &s, const GIFFrame &frame, const uint8 *gct, int32 gctSize, NkImage &canvas,
+	static bool DecodeFrame(NkImageStream &s, const NkGIFDecodeFrame &frame, const uint8 *gct, int32 gctSize, NkImage &canvas,
 							const NkImage *prevCanvas) noexcept {
 		const uint8 *ct = frame.hasLCT ? frame.lct : gct;
 		const int32 ctSize = frame.hasLCT ? frame.lctSize : gctSize;
@@ -213,7 +213,7 @@ namespace nkentseu {
 			return false;
 
 		// Initialise le décodeur LZW
-		LZWDecoder dec;
+		NkLZWDecoder dec;
 		dec.Init(minCS);
 		dec.subBlockData = lzwBuf;
 		dec.subBlockLen = lzwLen;
@@ -368,7 +368,7 @@ namespace nkentseu {
 			NkSet(canvas.Pixels(), 0, canvas.TotalBytes());
 		}
 
-		GIFFrame frame = {};
+		NkGIFDecodeFrame frame = {};
 		frame.hasGCE = false;
 
 		bool foundFirstFrame = false;
@@ -519,7 +519,7 @@ namespace nkentseu {
 		uint16 loopCount = 0; // 0 = infini (defaut NETSCAPE)
 
 		// Etat courant du Graphic Control Extension (s'applique a la prochaine frame).
-		GIFFrame currentFrame = {};
+		NkGIFDecodeFrame currentFrame = {};
 		currentFrame.hasGCE = false;
 
 		// Backup pour disposal=3 (restore previous). Reste invalide tant qu'on n'a
@@ -734,7 +734,7 @@ namespace nkentseu {
 	//  Quantification médiane coupure (median cut) production-ready
 	// ─────────────────────────────────────────────────────────────────────────────
 
-	struct MCBox {
+	struct NkMCBox {
 			int32 rMin, rMax, gMin, gMax, bMin, bMax;
 			uint32 pixelStart; // index dans le tableau de pixels trié
 			int32 count;
@@ -758,7 +758,7 @@ namespace nkentseu {
 
 	static void MedianCut(uint32 *pixels, int32 total, uint8 *palR, uint8 *palG, uint8 *palB,
 						  int32 &palCount) noexcept {
-		MCBox boxes[256];
+		NkMCBox boxes[256];
 		int32 numBoxes = 0;
 
 		// Boîte initiale
@@ -792,7 +792,7 @@ namespace nkentseu {
 			if (best < 0)
 				break;
 
-			MCBox &b = boxes[best];
+			NkMCBox &b = boxes[best];
 			uint32 *subPixels = pixels + b.pixelStart;
 			const int32 cnt = b.count;
 
@@ -807,13 +807,13 @@ namespace nkentseu {
 
 			// Coupe au milieu
 			const int32 mid = cnt / 2;
-			MCBox &b2 = boxes[numBoxes++];
+			NkMCBox &b2 = boxes[numBoxes++];
 			b2.pixelStart = b.pixelStart + mid;
 			b2.count = cnt - mid;
 			b.count = mid;
 
 			// Recalcule les ranges
-			auto calcRange = [&](MCBox &box) {
+			auto calcRange = [&](NkMCBox &box) {
 				box.rMin = 255;
 				box.rMax = 0;
 				box.gMin = 255;
@@ -883,7 +883,7 @@ namespace nkentseu {
 	//  Encodeur LZW GIF production-ready (variable 2-12 bits)
 	// ─────────────────────────────────────────────────────────────────────────────
 
-	struct LZWEncoder {
+	struct NkLZWEncoder {
 			// Table de hachage pour chercher (prefix, suffix) rapidement
 			// Clé = prefix*256 + suffix, valeur = code
 			static constexpr int32 TABLE_SIZE = 5003; // premier nombre premier > 4096
@@ -980,7 +980,7 @@ namespace nkentseu {
 						prev = found;
 					} else {
 						EmitCode(prev);
-						if (nextCode < LZWEncoder::TABLE_SIZE && nextCode < 4096) {
+						if (nextCode < NkLZWEncoder::TABLE_SIZE && nextCode < 4096) {
 							HashInsert(prev, cur, nextCode);
 							++nextCode;
 							if (nextCode > (1 << codeSize) && codeSize < 12)
@@ -1120,7 +1120,7 @@ namespace nkentseu {
 		s.WriteU8(minCS);
 
 		// Données LZW
-		LZWEncoder enc;
+		NkLZWEncoder enc;
 		enc.Init(minCS, &s);
 		enc.Encode(indexBuf, total);
 

@@ -25,7 +25,7 @@ namespace nkentseu {
 			constexpr uint64 kPixelsMax = 268435456ull; // 16384 x 16384
 
 			/// Lecteur de bits, poids faible d'abord.
-			struct BitReader {
+			struct NkBitReader {
 					const uint8 *data = nullptr;
 					usize size = 0;
 					usize position = 0;
@@ -76,7 +76,7 @@ namespace nkentseu {
 
 			/// Un code préfixe. Les codes courts se lisent dans une table ; les autres, de
 			/// la façon canonique, un bit à la fois.
-			struct CodePrefix {
+			struct NkCodePrefix {
 					NkVector<uint16> table;	  // (symbole << 4) | longueur ; 0 = code plus long
 					NkVector<uint16> symbols; // rangés par longueur puis par valeur
 					uint16 count[kLengthMax + 1] = {};
@@ -141,7 +141,7 @@ namespace nkentseu {
 						return true;
 					}
 
-					inline int32 Read(BitReader &lb) const {
+					inline int32 Read(NkBitReader &lb) const {
 						if (single >= 0)
 							return single;
 						if (lb.nbBits < kLengthMax)
@@ -172,8 +172,8 @@ namespace nkentseu {
 			};
 
 			/// Les cinq codes d'un groupe : vert et longueurs, rouge, bleu, alpha, distance.
-			struct Group {
-					CodePrefix codes[5];
+			struct NkGroup {
+					NkCodePrefix codes[5];
 			};
 
 			const uint8 kCodeLengthOrder[19] = {17, 18, 0, 1, 2, 3, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
@@ -197,7 +197,7 @@ namespace nkentseu {
 			}
 
 			/// Longueur d'un renvoi, ou distance : un symbole puis des bits bruts.
-			inline int32 ReadExtended(BitReader &lb, int32 symbol) {
+			inline int32 ReadExtended(NkBitReader &lb, int32 symbol) {
 				if (symbol < 4)
 					return symbol + 1;
 				const int32 extra = (symbol - 2) >> 1;
@@ -212,7 +212,7 @@ namespace nkentseu {
 				return d < 1 ? 1 : d;
 			}
 
-			bool ReadCode(BitReader &lb, int32 alphabet, CodePrefix &code) {
+			bool ReadCode(NkBitReader &lb, int32 alphabet, NkCodePrefix &code) {
 				NkVector<uint8> lengths;
 				lengths.Resize((uint64)alphabet);
 				for (int32 i = 0; i < alphabet; ++i)
@@ -235,7 +235,7 @@ namespace nkentseu {
 					const int32 n = (int32)lb.Read(4) + 4;
 					for (int32 i = 0; i < n; ++i)
 						lg[kCodeLengthOrder[i]] = (uint8)lb.Read(3);
-					CodePrefix cl;
+					NkCodePrefix cl;
 					if (!cl.Build(lg, 19))
 						return false;
 					int32 remaining = alphabet;
@@ -274,17 +274,17 @@ namespace nkentseu {
 
 			enum : int32 { kPredict = 0, kCrossColor = 1, kSubtractGreen = 2, kPalette = 3 };
 
-			struct Transformation {
+			struct NkTransformation {
 					int32 type = 0;
 					int32 bits = 0;
 					int32 width = 0; // celle de l'image AU MOMENT où la transformation est lue
 					NkVector<uint32> data;
 			};
 
-			bool ReadImage(BitReader &lb, int32 w, int32 h, bool main, NkVector<uint32> &output);
+			bool ReadImage(NkBitReader &lb, int32 w, int32 h, bool main, NkVector<uint32> &output);
 
 			/// Les pixels, une fois les codes connus.
-			bool ReadPixels(BitReader &lb, int32 w, int32 h, const NkVector<Group> &groups, const NkVector<uint32> &map,
+			bool ReadPixels(NkBitReader &lb, int32 w, int32 h, const NkVector<NkGroup> &groups, const NkVector<uint32> &map,
 							int32 mapBits, int32 bitsCache, NkVector<uint32> &output) {
 				const int32 total = w * h;
 				output.Resize((uint64)total);
@@ -298,7 +298,7 @@ namespace nkentseu {
 				uint32 *ca = cache.Data();
 
 				int32 pos = 0, x = 0, y = 0;
-				const Group *g = groups.Data();
+				const NkGroup *g = groups.Data();
 				const int32 mask = mapBits > 0 ? (1 << mapBits) - 1 : ~0;
 				while (pos < total) {
 					if (mapBits > 0 && (x & mask) == 0)
@@ -352,7 +352,7 @@ namespace nkentseu {
 			}
 
 			/// Le cache, les groupes de codes, puis les pixels d'une image ou d'une sous-image.
-			bool ReadImage(BitReader &lb, int32 w, int32 h, bool main, NkVector<uint32> &output) {
+			bool ReadImage(NkBitReader &lb, int32 w, int32 h, bool main, NkVector<uint32> &output) {
 				int32 bitsCache = 0;
 				if (lb.Read(1)) {
 					bitsCache = (int32)lb.Read(4);
@@ -374,7 +374,7 @@ namespace nkentseu {
 				if (lb.finished)
 					return false;
 				const int32 alphabets[5] = {280 + (bitsCache > 0 ? (1 << bitsCache) : 0), 256, 256, 256, 40};
-				NkVector<Group> groups;
+				NkVector<NkGroup> groups;
 				groups.Resize((uint64)nbGroups);
 				for (int32 i = 0; i < nbGroups; ++i)
 					for (int32 k = 0; k < 5; ++k)
@@ -435,7 +435,7 @@ namespace nkentseu {
 				return r;
 			}
 
-			void UndoPrediction(const Transformation &t, int32 h, NkVector<uint32> &image) {
+			void UndoPrediction(const NkTransformation &t, int32 h, NkVector<uint32> &image) {
 				const int32 w = t.width;
 				const int32 tiles = PartsDe(w, t.bits);
 				uint32 *px = image.Data();
@@ -509,7 +509,7 @@ namespace nkentseu {
 				return ((int32)(int8)(uint8)factor * (int32)(int8)(uint8)color) >> 5;
 			}
 
-			void UndoCrossColor(const Transformation &t, int32 h, NkVector<uint32> &image) {
+			void UndoCrossColor(const NkTransformation &t, int32 h, NkVector<uint32> &image) {
 				const int32 w = t.width;
 				const int32 tiles = PartsDe(w, t.bits);
 				uint32 *px = image.Data();
@@ -536,7 +536,7 @@ namespace nkentseu {
 				}
 			}
 
-			void UndoPalette(const Transformation &t, int32 h, NkVector<uint32> &image) {
+			void UndoPalette(const NkTransformation &t, int32 h, NkVector<uint32> &image) {
 				const int32 w = t.width;
 				const int32 packedWidth = PartsDe(w, t.bits);
 				const int32 bitsPerPixel = 8 >> t.bits;
@@ -557,8 +557,8 @@ namespace nkentseu {
 
 			/// Un flux sans perte complet, à partir de ses transformations (l'en-tête de
 			/// cinq octets est déjà lu, ou n'existe pas pour la transparence).
-			bool ReadStream(BitReader &lb, int32 w, int32 h, NkVector<uint32> &image) {
-				NkVector<Transformation> transformations;
+			bool ReadStream(NkBitReader &lb, int32 w, int32 h, NkVector<uint32> &image) {
+				NkVector<NkTransformation> transformations;
 				uint32 views = 0;
 				int32 width = w;
 				while (lb.Read(1)) {
@@ -566,7 +566,7 @@ namespace nkentseu {
 					if (views & (1u << type)) // chacune sert une fois au plus
 						return false;
 					views |= 1u << type;
-					Transformation t;
+					NkTransformation t;
 					t.type = type;
 					t.width = width;
 					if (type == kPredict || type == kCrossColor) {
@@ -589,7 +589,7 @@ namespace nkentseu {
 				if (!ReadImage(lb, width, h, true, image))
 					return false;
 				for (uint64 i = transformations.Size(); i > 0; --i) {
-					const Transformation &t = transformations[i - 1];
+					const NkTransformation &t = transformations[i - 1];
 					switch (t.type) {
 						case kPredict:
 							UndoPrediction(t, h, image);
@@ -611,7 +611,7 @@ namespace nkentseu {
 			NkImage ReadLossless(const uint8 *d, usize n) {
 				if (n < 5 || d[0] != 0x2F)
 					return NkImage();
-				BitReader lb;
+				NkBitReader lb;
 				lb.Open(d + 1, n - 1);
 				const int32 w = (int32)lb.Read(14) + 1;
 				const int32 h = (int32)lb.Read(14) + 1;
@@ -660,7 +660,7 @@ namespace nkentseu {
 					for (uint64 i = 0; i < total; ++i)
 						plan[i] = d[1 + i];
 				} else {
-					BitReader lb;
+					NkBitReader lb;
 					lb.Open(d + 1, n - 1);
 					NkVector<uint32> argb;
 					if (!ReadStream(lb, w, h, argb))

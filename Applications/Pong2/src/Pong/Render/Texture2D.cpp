@@ -78,7 +78,7 @@ namespace nkentseu {
 			NkImage *img = NkImage::Load(path, /*desiredChannels=*/4);
 			if (img == nullptr || !img->IsValid()) {
 				logger.Error("[Texture2D] DecodeFromFile failed: {0}", path);
-				// Free libere les pixels + wrapper (alloue nkMalloc+placement
+				// Free libere les pixels + wrapper (alloue NkImageAlloc+placement
 				// new). JAMAIS `delete img` — double-free.
 				if (img != nullptr)
 					img->Free();

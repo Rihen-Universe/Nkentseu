@@ -31,12 +31,12 @@ using namespace nkentseu;
 
 namespace {
 
-	int g_failures = 0;
+	int gFailures = 0;
 
 	void Verdict(const char *name, bool ok, const char *detail) {
 		std::printf("[%s] %-46s %s\n", ok ? "VERT " : "ROUGE", name, detail);
 		if (!ok)
-			++g_failures;
+			++gFailures;
 	}
 
 	// Taille d'un fichier sur disque, sans dependre de NKFileSystem.
@@ -106,12 +106,12 @@ namespace {
 	// =========================================================================
 	// ETAPE 0 — le cout actuel
 	// =========================================================================
-	struct Batch {
+	struct NkBatch {
 			const char *name;
 			const char *files[8];
 	};
 
-	struct Summary {
+	struct NkSummary {
 			long long bytesOnDisk = 0;
 			float64 ms = 0.0;
 			long long bytesRam = 0;
@@ -120,8 +120,8 @@ namespace {
 
 	// Un jeu de textures est mesure ENTIER : c'est ainsi qu'un materiau se
 	// charge (albedo + normale + metallique + rugosite + occlusion).
-	Summary MeasureBatch(const Batch &batch) {
-		Summary b;
+	NkSummary MeasureBatch(const NkBatch &batch) {
+		NkSummary b;
 		long long bytesWithMips = 0;
 		int nbMissing = 0;
 
@@ -491,7 +491,7 @@ namespace {
 	// TEMOIN 5 — LE GAIN, CHIFFRE. Sur les MEMES fichiers que l'etape 0 :
 	// decodage PNG/JPEG d'un cote, lecture de l'actif cuit de l'autre.
 	// =========================================================================
-	void CheckGain(const Batch &batch, const Summary &before) {
+	void CheckGain(const NkBatch &batch, const NkSummary &before) {
 		if (before.fileCount == 0) {
 			Verdict("gain / lot mesurable", false, "aucun fichier lu a l'etape 0");
 			return;
@@ -579,26 +579,26 @@ int main() {
 	PositiveTimingControl();
 
 	// Le seul PNG que charge reellement `renderdemo --demo=2` aujourd'hui.
-	static const Batch batchDemo2 = {"renderdemo --demo=2 (scene reelle d'aujourd'hui)",
+	static const NkBatch batchDemo2 = {"renderdemo --demo=2 (scene reelle d'aujourd'hui)",
 									 {"Resources/NKRenderer/Textures/Defaults/test_pattern.png", nullptr}};
 
 	// Un materiau PBR complet du depot — ce que charge une scene du moteur des
 	// qu'elle porte un vrai materiau (et ce que NKCraft importe).
-	static const Batch batchPBR = {
+	static const NkBatch batchPBR = {
 		"materiau PBR rusted_iron (5 cartes)",
 		{"Resources/Textures/PBR/rusted_iron/albedo.png", "Resources/Textures/PBR/rusted_iron/normal.png",
 		 "Resources/Textures/PBR/rusted_iron/metallic.png", "Resources/Textures/PBR/rusted_iron/roughness.png",
 		 "Resources/Textures/PBR/rusted_iron/ao.png", nullptr}};
 
 	// Un modele importe complet, PNG + JPEG melanges.
-	static const Batch templateBatch = {
+	static const NkBatch templateBatch = {
 		"modele backpack (5 cartes, PNG + JPEG)",
 		{"Resources/Models/backpack/diffuse.jpg", "Resources/Models/backpack/normal.png",
 		 "Resources/Models/backpack/specular.jpg", "Resources/Models/backpack/roughness.jpg",
 		 "Resources/Models/backpack/ao.jpg", nullptr}};
 
 	MeasureBatch(batchDemo2);
-	const Summary beforePBR = MeasureBatch(batchPBR);
+	const NkSummary beforePBR = MeasureBatch(batchPBR);
 	MeasureBatch(templateBatch);
 
 	std::printf("\n=============================================================\n");
@@ -612,7 +612,7 @@ int main() {
 	CheckGain(batchPBR, beforePBR);
 
 	std::printf("\n=============================================================\n");
-	std::printf(" %s\n", g_failures == 0 ? "TOUT VERT." : "ROUGE — voir les lignes ci-dessus.");
+	std::printf(" %s\n", gFailures == 0 ? "TOUT VERT." : "ROUGE — voir les lignes ci-dessus.");
 	std::printf("=============================================================\n");
-	return g_failures == 0 ? 0 : 1;
+	return gFailures == 0 ? 0 : 1;
 }

@@ -1,0 +1,77 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKImage : noms, table préparée hors de l'arbre (29/12/2026)
+NKImage	struct	(anonymous)::Batch	NkBatch	Kernel/Runtime/NKImage/tests/test_texture_bake.cpp	
+NKImage	struct	(anonymous)::CardinalGap	NkCardinalGap	Kernel/Runtime/NKImage/tests/TestSVG.cpp	
+NKImage	struct	(anonymous)::Summary	NkSummary	Kernel/Runtime/NKImage/tests/test_texture_bake.cpp	
+NKImage	variable	(anonymous)::g_failures	gFailures	Kernel/Runtime/NKImage/tests/test_texture_bake.cpp	
+NKImage	struct	Ink	NkInk	Kernel/Runtime/NKImage/tests/TestSVG.cpp	
+NKImage	function	TestEXR_Run	TestEXRRun		
+NKImage	local	TestGradients()::auCentre	atCenter	Kernel/Runtime/NKImage/tests/TestSVG.cpp	
+NKImage	local	TestImage()::aCentre	hasCenter	Kernel/Runtime/NKImage/tests/TestSVG.cpp	
+NKImage	function	TestLanczos_Run	TestLanczosRun		
+NKImage	local	TestMask()::eCentre	centerT	Kernel/Runtime/NKImage/tests/TestSVG.cpp	
+NKImage	local	TestMask()::kLum	kLuminance	Kernel/Runtime/NKImage/tests/TestSVG.cpp	
+NKImage	function	TestSVG_Run	TestSVGRun		
+NKImage	enum	nkentseu::(anonymous)::Align	NkAlign	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::AttrPair	NkAttrPair	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enum	nkentseu::(anonymous)::Baseline	NkBaseline	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::ClipPath	NkClipPath	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::CssRule	NkCssRule	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::Filter	NkFilter	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::FilterResult	NkFilterResult	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enum	nkentseu::(anonymous)::FitKind	NkFitKind	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	class	nkentseu::(anonymous)::GlyphSink	NkGlyphSink	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enum	nkentseu::(anonymous)::GradKind	NkGradKind	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::GradPaint	NkGradPaint	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enum	nkentseu::(anonymous)::GradSpread	NkGradSpread	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::GradStop	NkGradStop	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::Gradient	NkGradient	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::IdRange	NkIdRange	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::NamedColor	NkNamedColor	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enum	nkentseu::(anonymous)::OpBlend	NkOpBlend	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enum	nkentseu::(anonymous)::OpComposite	NkOpComposite	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::ParseState	NkParseState	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::PathBuilder	NkPathBuilder	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::Pattern	NkPattern	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::PatternPaint	NkPatternPaint	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enum	nkentseu::(anonymous)::PrimType	NkPrimType	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::Primitive	NkPrimitive	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::Rgba	NkRgba	Kernel/Runtime/NKImage/src/NKImage/Core/NkImagePalette.cpp	
+NKImage	struct	nkentseu::(anonymous)::SVGImageImpl	NkSVGImageImpl	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::ScanEdge	NkScanEdge	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::Shape	NkShape	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::SkipList	NkSkipList	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::TextFragment	NkTextFragment	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::TextPath	NkTextPath	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::TextState	NkTextState	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::(anonymous)::UseCtx	NkUseCtx	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	struct	nkentseu::ChannelMap	NkChannelMap		
+NKImage	struct	nkentseu::EXRChannel	NkEXRChannel		
+NKImage	enum	nkentseu::EXRCompression	NkEXRCompression		
+NKImage	struct	nkentseu::GIFFrame	NkGIFDecodeFrame		
+NKImage	struct	nkentseu::LZWDecoder	NkLZWDecoder		
+NKImage	struct	nkentseu::LZWEncoder	NkLZWEncoder		
+NKImage	struct	nkentseu::MCBox	NkMCBox		
+NKImage	local	nkentseu::NkSVGImage::Rasterize()::(lambda)::operator()()::placer	imageShape	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	local	nkentseu::NkTextureOven::LooksLikeNormalMap()::rgCentre	radialCenter	Kernel/Runtime/NKImage/src/NKImage/Core/NkTextureOven.h	
+NKImage	struct	nkentseu::PizBitReader	NkPizBitReader		
+NKImage	function	nkentseu::nkCalloc	NkImageAllocZero		nom complet propre au module (NkFree et NkRealloc sont déjà ceux de NKMemory)
+NKImage	function	nkentseu::nkEq	NkImageEqualsNoCase		nom complet propre au module (NkFree et NkRealloc sont déjà ceux de NKMemory)
+NKImage	function	nkentseu::nkExt	NkImageFileExtension		nom complet propre au module (NkFree et NkRealloc sont déjà ceux de NKMemory)
+NKImage	function	nkentseu::nkFree	NkImageFree		nom complet propre au module (NkFree et NkRealloc sont déjà ceux de NKMemory)
+NKImage	function	nkentseu::nkMalloc	NkImageAlloc		nom complet propre au module (NkFree et NkRealloc sont déjà ceux de NKMemory)
+NKImage	function	nkentseu::nkMemcpy	NkImageCopyBytes		nom complet propre au module (NkFree et NkRealloc sont déjà ceux de NKMemory)
+NKImage	function	nkentseu::nkMemset	NkImageSetBytes		nom complet propre au module (NkFree et NkRealloc sont déjà ceux de NKMemory)
+NKImage	function	nkentseu::nkRealloc	NkImageRealloc		nom complet propre au module (NkFree et NkRealloc sont déjà ceux de NKMemory)
+NKImage	function	nkentseu::nkWF	NkImageWriteFile		nom complet propre au module (NkFree et NkRealloc sont déjà ceux de NKMemory)
+NKImage	function	nkentseu::nkY	NkImageLuma		nom complet propre au module (NkFree et NkRealloc sont déjà ceux de NKMemory)
+NKImage	function	nkentseu::qCp	QoiCopyBytes		nom complet propre au module (NkFree et NkRealloc sont déjà ceux de NKMemory)
+NKImage	function	nkentseu::qF	QoiFree		nom complet propre au module (NkFree et NkRealloc sont déjà ceux de NKMemory)
+NKImage	function	nkentseu::qHash	QoiHash		nom complet propre au module (NkFree et NkRealloc sont déjà ceux de NKMemory)
+NKImage	function	nkentseu::qM	QoiAlloc		nom complet propre au module (NkFree et NkRealloc sont déjà ceux de NKMemory)
+NKImage	function	nkentseu::qSt	QoiSetBytes		nom complet propre au module (NkFree et NkRealloc sont déjà ceux de NKMemory)
+NKImage	struct	nkentseu::webp::(anonymous)::BitReader	NkBitReader	Kernel/Runtime/NKImage/src/NKImage/Codecs/WEBP/NkWebPDecoder.cpp	
+NKImage	struct	nkentseu::webp::(anonymous)::CodePrefix	NkCodePrefix	Kernel/Runtime/NKImage/src/NKImage/Codecs/WEBP/NkWebPDecoder.cpp	
+NKImage	struct	nkentseu::webp::(anonymous)::Group	NkGroup	Kernel/Runtime/NKImage/src/NKImage/Codecs/WEBP/NkWebPDecoder.cpp	
+NKImage	struct	nkentseu::webp::(anonymous)::Transformation	NkTransformation	Kernel/Runtime/NKImage/src/NKImage/Codecs/WEBP/NkWebPDecoder.cpp	

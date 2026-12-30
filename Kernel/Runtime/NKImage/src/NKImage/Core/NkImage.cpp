@@ -3,7 +3,7 @@
  * @brief NkImage — le conteneur d'image CPU : cycle de vie, fabriques, détection du format, codecs,
  *        sauvegarde, encodage, conversions, copies et manipulation en place.
  *        Découpé le 30/12/2026 (aucun fichier au-delà de 3 000 lignes) ; les autres morceaux :
- *          - NkImageMemory.h     : les enveloppes mémoire internes (nkMalloc, nkFree...)
+ *          - NkImageMemory.h     : les enveloppes mémoire internes (NkImageAlloc, NkImageFree...)
  *          - NkImageStream.cpp   : buffer de lecture/écriture binaire pour les codecs
  *          - NkDeflate.cpp       : inflate RFC 1951/1950 (adapté stb_image v2.16,
  *                                  public domain, Sean Barrett) + deflate stored-blocks
@@ -37,7 +37,7 @@
 //  Inclusions
 // ─────────────────────────────────────────────────────────────────────────────
 #include "NKImage/Core/NkImage.h"
-#include "NKImage/Core/NkImageMemory.h" // §1 : les enveloppes mémoire internes (nkMalloc, nkFree...)
+#include "NKImage/Core/NkImageMemory.h" // §1 : les enveloppes mémoire internes (NkImageAlloc, NkImageFree...)
 
 // Système de fichiers cross-platform (fallback AAssetManager sur Android)
 #include "NKFileSystem/NkFile.h"
@@ -85,7 +85,7 @@ namespace nkentseu {
 	 * Calcule la luminance perceptuelle (ITU-R BT.601) d'un triplet RGB 8 bits.
 	 * Formule : Y = (77*R + 150*G + 29*B) / 256   (entière, sans flottant).
 	 */
-	static uint8 nkY(uint8 r, uint8 g, uint8 b) noexcept {
+	static uint8 NkImageLuma(uint8 r, uint8 g, uint8 b) noexcept {
 		return uint8((uint32(r) * 77u + uint32(g) * 150u + uint32(b) * 29u) >> 8);
 	}
 
@@ -113,7 +113,7 @@ namespace nkentseu {
 
 		// Stride aligne sur 4 octets
 		const int32 stride = (w * bpp + 3) & ~3;
-		uint8 *pixels = static_cast<uint8 *>(nkCalloc(usize(stride) * h, 1));
+		uint8 *pixels = static_cast<uint8 *>(NkImageAllocZero(usize(stride) * h, 1));
 		if (!pixels)
 			return img; // OOM : image invalide, rien a defaire
 
@@ -174,7 +174,7 @@ namespace nkentseu {
 	 */
 	NkImage::~NkImage() noexcept {
 		if (mOwning && mPixels)
-			nkFree(mPixels);
+			NkImageFree(mPixels);
 		// mPixels intentionnellement non remis à nullptr : le destructeur n'est
 		// appelé qu'une seule fois et l'objet n'est plus accessible après.
 	}
@@ -205,7 +205,7 @@ namespace nkentseu {
 
 		// Libère l'ancien buffer
 		if (mOwning && mPixels)
-			nkFree(mPixels);
+			NkImageFree(mPixels);
 
 		// Transfert
 		mPixels = other.mPixels;
@@ -230,7 +230,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkImage::Unload() noexcept {
 		if (mOwning && mPixels)
-			nkFree(mPixels);
+			NkImageFree(mPixels);
 		mPixels = nullptr;
 		mWidth = 0;
 		mHeight = 0;
@@ -249,7 +249,7 @@ namespace nkentseu {
 		if (size == 0)
 			return false;
 
-		uint8 *buf = static_cast<uint8 *>(nkMalloc(size));
+		uint8 *buf = static_cast<uint8 *>(NkImageAlloc(size));
 		if (!buf)
 			return false;
 
@@ -257,13 +257,13 @@ namespace nkentseu {
 		const usize read = stream.ReadRaw(buf, size);
 		const bool ok = (read >= 4) && LoadFromMemory(buf, read, 0);
 
-		nkFree(buf);
+		NkImageFree(buf);
 		return ok;
 	}
 
 	// -------------------------------------------------------------------------
 	// [NkIResource] SaveToStream — encode en PNG (lossless universel) et écrit
-	// le résultat dans le flux. Le buffer PNG (NkAlloc) est libéré via nkFree.
+	// le résultat dans le flux. Le buffer PNG (NkAlloc) est libéré via NkImageFree.
 	// -------------------------------------------------------------------------
 	bool NkImage::SaveToStream(NkStream &stream) const {
 		if (!IsValid())
@@ -275,7 +275,7 @@ namespace nkentseu {
 			return false;
 
 		const usize written = stream.WriteRaw(png, size);
-		nkFree(png); // EncodePNG alloue via NkAlloc → libération NKMemory
+		NkImageFree(png); // EncodePNG alloue via NkAlloc → libération NKMemory
 		return written == size;
 	}
 
@@ -524,7 +524,7 @@ namespace nkentseu {
 		if (sz <= 0)
 			return false;
 
-		uint8 *buf = static_cast<uint8 *>(nkMalloc(usize(sz)));
+		uint8 *buf = static_cast<uint8 *>(NkImageAlloc(usize(sz)));
 		if (!buf)
 			return false;
 
@@ -533,7 +533,7 @@ namespace nkentseu {
 		if (rd == usize(sz)) {
 			ok = LoadFromMemoryImpl(buf, rd, desiredChannels);
 		}
-		nkFree(buf);
+		NkImageFree(buf);
 		return ok;
 	}
 
@@ -623,11 +623,11 @@ namespace nkentseu {
 				switch (fmt) {
 					case NkImagePixelFormat::NK_ImagePixelFormat_Gray_8:
 						// Luminance perceptuelle (pas de canal alpha)
-						p[0] = nkY(cr, cg, cb);
+						p[0] = NkImageLuma(cr, cg, cb);
 						break;
 
 					case NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16:
-						p[0] = nkY(cr, cg, cb);
+						p[0] = NkImageLuma(cr, cg, cb);
 						p[1] = ca;
 						break;
 
@@ -710,7 +710,7 @@ namespace nkentseu {
 	 * @param size  Taille du buffer.
 	 * @return true si tous les octets ont été écrits.
 	 */
-	static bool nkWF(const char *path, const uint8 *data, usize size) noexcept {
+	static bool NkImageWriteFile(const char *path, const uint8 *data, usize size) noexcept {
 		FILE *f = ::fopen(path, "wb");
 		if (!f)
 			return false;
@@ -725,7 +725,7 @@ namespace nkentseu {
 	 * ou vers la fin de la chaîne si aucun "." n'est trouvé.
 	 * Exemple : "photo.jpg" → "jpg"
 	 */
-	static const char *nkExt(const char *path) noexcept {
+	static const char *NkImageFileExtension(const char *path) noexcept {
 		const char *ext = nullptr;
 		for (const char *p = path; *p; ++p) {
 			if (*p == '.')
@@ -738,7 +738,7 @@ namespace nkentseu {
 	 * Comparaison insensible à la casse de deux chaînes ASCII.
 	 * Utilise (c | 32) pour normaliser les majuscules en minuscules.
 	 */
-	static bool nkEq(const char *a, const char *b) noexcept {
+	static bool NkImageEqualsNoCase(const char *a, const char *b) noexcept {
 		while (*a && *b) {
 			if (((*a) | 32) != ((*b) | 32))
 				return false;
@@ -755,26 +755,26 @@ namespace nkentseu {
 	 * @param quality  Qualité JPEG [1–100], ignoré pour les autres formats.
 	 */
 	bool NkImage::Save(const char *path, int32 quality) const noexcept {
-		const char *ext = nkExt(path);
-		if (nkEq(ext, "png"))
+		const char *ext = NkImageFileExtension(path);
+		if (NkImageEqualsNoCase(ext, "png"))
 			return SavePNG(path);
-		if (nkEq(ext, "jpg") || nkEq(ext, "jpeg"))
+		if (NkImageEqualsNoCase(ext, "jpg") || NkImageEqualsNoCase(ext, "jpeg"))
 			return SaveJPEG(path, quality);
-		if (nkEq(ext, "bmp"))
+		if (NkImageEqualsNoCase(ext, "bmp"))
 			return SaveBMP(path);
-		if (nkEq(ext, "tga"))
+		if (NkImageEqualsNoCase(ext, "tga"))
 			return SaveTGA(path);
-		if (nkEq(ext, "ppm") || nkEq(ext, "pgm"))
+		if (NkImageEqualsNoCase(ext, "ppm") || NkImageEqualsNoCase(ext, "pgm"))
 			return SavePPM(path);
-		if (nkEq(ext, "hdr"))
+		if (NkImageEqualsNoCase(ext, "hdr"))
 			return SaveHDR(path);
-		if (nkEq(ext, "exr"))
+		if (NkImageEqualsNoCase(ext, "exr"))
 			return SaveEXR(path);
-		if (nkEq(ext, "qoi"))
+		if (NkImageEqualsNoCase(ext, "qoi"))
 			return SaveQOI(path);
-		if (nkEq(ext, "gif"))
+		if (NkImageEqualsNoCase(ext, "gif"))
 			return SaveGIF(path);
-		if (nkEq(ext, "webp"))
+		if (NkImageEqualsNoCase(ext, "webp"))
 			return SaveWebP(path, true, quality);
 		return false; // extension non reconnue
 	}
@@ -785,8 +785,8 @@ namespace nkentseu {
 		usize size = 0;
 		if (!EncodePNG(data, size))
 			return false;
-		bool ok = nkWF(path, data, size);
-		nkFree(data);
+		bool ok = NkImageWriteFile(path, data, size);
+		NkImageFree(data);
 		return ok;
 	}
 
@@ -796,8 +796,8 @@ namespace nkentseu {
 		usize size = 0;
 		if (!EncodeJPEG(data, size, quality))
 			return false;
-		bool ok = nkWF(path, data, size);
-		nkFree(data);
+		bool ok = NkImageWriteFile(path, data, size);
+		NkImageFree(data);
 		return ok;
 	}
 
@@ -807,8 +807,8 @@ namespace nkentseu {
 		usize size = 0;
 		if (!EncodeBMP(data, size))
 			return false;
-		bool ok = nkWF(path, data, size);
-		nkFree(data);
+		bool ok = NkImageWriteFile(path, data, size);
+		NkImageFree(data);
 		return ok;
 	}
 
@@ -818,8 +818,8 @@ namespace nkentseu {
 		usize size = 0;
 		if (!EncodeTGA(data, size))
 			return false;
-		bool ok = nkWF(path, data, size);
-		nkFree(data);
+		bool ok = NkImageWriteFile(path, data, size);
+		NkImageFree(data);
 		return ok;
 	}
 
@@ -839,8 +839,8 @@ namespace nkentseu {
 		usize size = 0;
 		if (!NkEXRCodec::Encode(*this, data, size))
 			return false;
-		bool ok = nkWF(path, data, size);
-		nkFree(data);
+		bool ok = NkImageWriteFile(path, data, size);
+		NkImageFree(data);
 		return ok;
 	}
 
@@ -850,8 +850,8 @@ namespace nkentseu {
 		usize size = 0;
 		if (!EncodeQOI(data, size))
 			return false;
-		bool ok = nkWF(path, data, size);
-		nkFree(data);
+		bool ok = NkImageWriteFile(path, data, size);
+		NkImageFree(data);
 		return ok;
 	}
 
@@ -861,8 +861,8 @@ namespace nkentseu {
 		usize size = 0;
 		if (!NkGIFCodec::Encode(*this, data, size))
 			return false;
-		bool ok = nkWF(path, data, size);
-		nkFree(data);
+		bool ok = NkImageWriteFile(path, data, size);
+		NkImageFree(data);
 		return ok;
 	}
 
@@ -875,8 +875,8 @@ namespace nkentseu {
 		usize size = 0;
 		if (!NkWebPCodec::Encode(*this, data, size, lossless, quality))
 			return false;
-		bool ok = nkWF(path, data, size);
-		nkFree(data);
+		bool ok = NkImageWriteFile(path, data, size);
+		NkImageFree(data);
 		return ok;
 	}
 
@@ -926,7 +926,7 @@ namespace nkentseu {
 	/**
 	 * Conversion bas niveau de canaux pour des données pixel brutes 8 bits.
 	 *
-	 * Gère toutes les combinaisons via la luminance perceptuelle nkY() :
+	 * Gère toutes les combinaisons via la luminance perceptuelle NkImageLuma() :
 	 *   - 1→1 : identité
 	 *   - 1→2 : Y + alpha=255
 	 *   - 1→3 : Y,Y,Y (gris → RGB)
@@ -945,7 +945,7 @@ namespace nkentseu {
 	 * @param srcCh     Nombre de canaux sources.
 	 * @param dstCh     Nombre de canaux cibles.
 	 * @param srcStride Stride du buffer source en octets.
-	 * @return Buffer destination alloué via nkCalloc, ou nullptr si OOM.
+	 * @return Buffer destination alloué via NkImageAllocZero, ou nullptr si OOM.
 	 *
 	 * @note Uniquement pour les formats LDR 8 bits/canal.
 	 *       Les conversions HDR sont gérées dans Convert().
@@ -953,7 +953,7 @@ namespace nkentseu {
 	uint8 *NkImage::ConvertChannels(const uint8 *src, int32 w, int32 h, int32 srcCh, int32 dstCh,
 									int32 srcStride) noexcept {
 		const int32 dstStride = (w * dstCh + 3) & ~3;
-		uint8 *dst = static_cast<uint8 *>(nkCalloc(usize(dstStride) * h, 1));
+		uint8 *dst = static_cast<uint8 *>(NkImageAllocZero(usize(dstStride) * h, 1));
 		if (!dst)
 			return nullptr;
 
@@ -978,10 +978,10 @@ namespace nkentseu {
 				// Remplissage destination
 				switch (dstCh) {
 					case 1:
-						dp[0] = nkY(r, g, b);
+						dp[0] = NkImageLuma(r, g, b);
 						break;
 					case 2:
-						dp[0] = nkY(r, g, b);
+						dp[0] = NkImageLuma(r, g, b);
 						dp[1] = a;
 						break;
 					case 3:
@@ -1034,7 +1034,7 @@ namespace nkentseu {
 		if (nf == mFormat) {
 			out = Alloc(mWidth, mHeight, mFormat);
 			if (out.IsValid()) {
-				nkMemcpy(out.mPixels, mPixels, TotalBytes());
+				NkImageCopyBytes(out.mPixels, mPixels, TotalBytes());
 				out.mSrcFmt = mSrcFmt;
 			}
 			return out;
@@ -1085,7 +1085,7 @@ namespace nkentseu {
 						}
 						uint8 *dp = dstRow + usize(x) * usize(dstCh);
 						if (dstCh <= 2) {
-							dp[0] = nkY(o[0], o[1], o[2]);
+							dp[0] = NkImageLuma(o[0], o[1], o[2]);
 							if (dstCh == 2)
 								dp[1] = o[3];
 						} else {
@@ -1138,7 +1138,7 @@ namespace nkentseu {
 		// Copie ligne par ligne : on copie mWidth*bpp octets utiles (pas le padding).
 		const int32 rowBytes = mWidth * BytesPP();
 		for (int32 y = 0; y < mHeight; ++y) {
-			nkMemcpy(dst.RowPtr(y), RowPtr(y), rowBytes);
+			NkImageCopyBytes(dst.RowPtr(y), RowPtr(y), rowBytes);
 		}
 		dst.mSrcFmt = mSrcFmt;
 		return dst;
@@ -1160,7 +1160,7 @@ namespace nkentseu {
 
 		const int32 rowBytes = mWidth * BytesPP();
 		for (int32 y = 0; y < mHeight; ++y) {
-			nkMemcpy(dst.RowPtr(y), RowPtr(y), rowBytes);
+			NkImageCopyBytes(dst.RowPtr(y), RowPtr(y), rowBytes);
 		}
 		dst.mSrcFmt = mSrcFmt;
 		return true;
@@ -1277,7 +1277,7 @@ namespace nkentseu {
 		for (int32 row = 0; row < srcH; ++row) {
 			const uint8 *srcPtr = src.RowPtr(srcY + row) + srcX * bpp;
 			uint8 *dstPtr = RowPtr(dstY + row) + dstX * bpp;
-			nkMemcpy(dstPtr, srcPtr, rowBytes);
+			NkImageCopyBytes(dstPtr, srcPtr, rowBytes);
 		}
 		return true;
 	}
@@ -1296,17 +1296,17 @@ namespace nkentseu {
 		if (!IsValid())
 			return;
 
-		uint8 *tmp = static_cast<uint8 *>(nkMalloc(mStride));
+		uint8 *tmp = static_cast<uint8 *>(NkImageAlloc(mStride));
 		if (!tmp)
 			return; // OOM : on ne peut pas flip sans buffer temporaire
 
 		for (int32 y = 0; y < mHeight / 2; ++y) {
 			// Échange la ligne y avec la ligne symétrique
-			nkMemcpy(tmp, RowPtr(y), mStride);
-			nkMemcpy(RowPtr(y), RowPtr(mHeight - 1 - y), mStride);
-			nkMemcpy(RowPtr(mHeight - 1 - y), tmp, mStride);
+			NkImageCopyBytes(tmp, RowPtr(y), mStride);
+			NkImageCopyBytes(RowPtr(y), RowPtr(mHeight - 1 - y), mStride);
+			NkImageCopyBytes(RowPtr(mHeight - 1 - y), tmp, mStride);
 		}
-		nkFree(tmp);
+		NkImageFree(tmp);
 	}
 
 	/**
@@ -1406,7 +1406,7 @@ namespace nkentseu {
 		const int32 rowBytes = w * bpp;
 
 		for (int32 row = 0; row < h; ++row) {
-			nkMemcpy(RowPtr(dstY + row) + dstX * bpp, src.RowPtr(srcY + row) + srcX * bpp, rowBytes);
+			NkImageCopyBytes(RowPtr(dstY + row) + dstX * bpp, src.RowPtr(srcY + row) + srcX * bpp, rowBytes);
 		}
 	}
 

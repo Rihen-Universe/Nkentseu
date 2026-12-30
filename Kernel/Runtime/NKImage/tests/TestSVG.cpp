@@ -290,12 +290,12 @@ static void TestImage() {
 	NkImage rot = Decoder(svgRot);
 	// tournee de 45 deg autour du centre, la boite devient un losange : le centre
 	// reste couvert, mais le COIN de la boite droite (22,22) sort du losange.
-	const int32 aCentre = AlphaDe(rot, 40, 40), aCorner = AlphaDe(rot, 22, 22);
-	const bool rotated = rot.IsValid() && aCentre > 100 && aCentre < 160 && aCorner < 40;
+	const int32 hasCenter = AlphaDe(rot, 40, 40), aCorner = AlphaDe(rot, 22, 22);
+	const bool rotated = rot.IsValid() && hasCenter > 100 && hasCenter < 160 && aCorner < 40;
 	std::snprintf(det, sizeof(det),
 				  "alpha au centre=%d (opacity 0.5 -> ~128, pas 255) ; alpha au coin de la boite DROITE (22,22)=%d "
 				  "(hors du losange)",
-				  aCentre, aCorner);
+				  hasCenter, aCorner);
 	Check("2e. l'<image> suit le transform du groupe parent (rotation : sa boite devient un losange) et son "
 		  "`opacity` (alpha ~128, pas 255)",
 		  rotated, det);
@@ -313,13 +313,13 @@ static void TestImage() {
 /// L'ENCRE d'une zone : combien de pixels sombres, et ou. C'est la mesure juste
 /// pour du texte -- exiger un pixel PRECIS sur un glyphe reviendrait a figer le
 /// dessin d'une police, qui n'est pas notre contrat.
-struct Ink {
+struct NkInk {
 		int32 dark = 0;
 		int32 xmin = 1 << 20, xmax = -1, ymin = 1 << 20, ymax = -1;
 };
 
-static Ink InkOf(const NkImage &im, int32 x0, int32 y0, int32 x1, int32 y1) {
-	Ink e;
+static NkInk InkOf(const NkImage &im, int32 x0, int32 y0, int32 x1, int32 y1) {
+	NkInk e;
 	for (int32 y = y0; y < y1; ++y)
 		for (int32 x = x0; x < x1; ++x) {
 			if (Gray(im, x, y) < 128 && AlphaDe(im, x, y) > 128) {
@@ -356,7 +356,7 @@ static void TestText() {
 	PageText(svg, sizeof(svg),
 			 "<text x=\"20\" y=\"60\" font-family=\"Inter\" font-size=\"40\" fill=\"#000000\">H</text>");
 	NkImage a = Decoder(svg);
-	Ink ea = a.IsValid() ? InkOf(a, 0, 0, 200, 80) : Ink();
+	NkInk ea = a.IsValid() ? InkOf(a, 0, 0, 200, 80) : NkInk();
 	const bool above = ea.dark > 60 && ea.ymax <= 61 && ea.ymin > 20 && ea.xmin >= 19;
 	std::snprintf(det, sizeof(det),
 				  "encre=%d px ; boite x[%d..%d] y[%d..%d] ; la ligne de base est y=60 -> rien sous 61=%d", ea.dark,
@@ -370,7 +370,7 @@ static void TestText() {
 	PageText(svg, sizeof(svg),
 			 "<text x=\"20\" y=\"60\" font-family=\"Inter\" font-size=\"20\" fill=\"#000000\">H</text>");
 	NkImage b = Decoder(svg);
-	Ink eb = b.IsValid() ? InkOf(b, 0, 0, 200, 80) : Ink();
+	NkInk eb = b.IsValid() ? InkOf(b, 0, 0, 200, 80) : NkInk();
 	const int32 h40 = ea.ymax - ea.ymin + 1, h20 = eb.ymax - eb.ymin + 1;
 	const bool proportional = eb.dark > 10 && h20 > 0 && h40 >= 2 * h20 - 3 && h40 <= 2 * h20 + 3 &&
 							  ea.dark > (eb.dark * 5) / 2 && ea.dark < eb.dark * 6;
@@ -384,15 +384,15 @@ static void TestText() {
 	PageText(svg, sizeof(svg),
 			 "<text x=\"100\" y=\"60\" font-family=\"Inter\" font-size=\"30\" fill=\"#000000\" "
 			 "text-anchor=\"start\">Ab</text>");
-	Ink s0 = InkOf(Decoder(svg), 0, 0, 200, 80);
+	NkInk s0 = InkOf(Decoder(svg), 0, 0, 200, 80);
 	PageText(svg, sizeof(svg),
 			 "<text x=\"100\" y=\"60\" font-family=\"Inter\" font-size=\"30\" fill=\"#000000\" "
 			 "text-anchor=\"middle\">Ab</text>");
-	Ink s1 = InkOf(Decoder(svg), 0, 0, 200, 80);
+	NkInk s1 = InkOf(Decoder(svg), 0, 0, 200, 80);
 	PageText(svg, sizeof(svg),
 			 "<text x=\"100\" y=\"60\" font-family=\"Inter\" font-size=\"30\" fill=\"#000000\" "
 			 "text-anchor=\"end\">Ab</text>");
-	Ink s2 = InkOf(Decoder(svg), 0, 0, 200, 80);
+	NkInk s2 = InkOf(Decoder(svg), 0, 0, 200, 80);
 	const int32 width = s0.xmax - s0.xmin;
 	const bool anchor = s0.dark > 40 && s1.dark > 40 && s2.dark > 40 && s0.xmin >= 99 && s2.xmax <= 101 &&
 						s1.xmin < s0.xmin && s1.xmin > s2.xmin &&
@@ -420,8 +420,8 @@ static void TestText() {
 			 "<text x=\"20\" y=\"40\" font-family=\"Inter\" font-size=\"20\" fill=\"#000000\">"
 			 "H<tspan x=\"120\" y=\"70\">H</tspan></text>");
 	NkImage e = Decoder(svg);
-	Ink top = InkOf(e, 0, 0, 200, 50);
-	Ink bottom = InkOf(e, 0, 50, 200, 80);
+	NkInk top = InkOf(e, 0, 0, 200, 50);
+	NkInk bottom = InkOf(e, 0, 50, 200, 80);
 	const bool tspan =
 		top.dark > 10 && bottom.dark > 10 && top.xmin >= 19 && top.xmin < 40 && bottom.xmin >= 119 && bottom.xmin < 145;
 	std::snprintf(det, sizeof(det), "premier H : x[%d..%d] y[%d..%d] ; le <tspan x=120 y=70> : x[%d..%d] y[%d..%d]",
@@ -459,7 +459,7 @@ static void TestText() {
 		"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"80\" viewBox=\"0 0 200 80\">"
 		"<rect x=\"0\" y=\"0\" width=\"200\" height=\"80\" fill=\"#ffffff\"/>"
 		"<text x=\"20\" y=\"60\" font-family=\"Inter\" font-size=\"30\" fill=\"#000000\">\n      H\n   </text></svg>";
-	Ink whites = InkOf(Decoder(kWhites), 0, 0, 200, 80);
+	NkInk whites = InkOf(Decoder(kWhites), 0, 0, 200, 80);
 	const bool clipped = whites.dark > 20 && whites.xmin >= 19 && whites.xmin < 32;
 	std::snprintf(det, sizeof(det), "le H indente commence a x=%d (x demande : 20 -- les blancs de tete sont rognes)",
 				  whites.xmin);
@@ -507,10 +507,10 @@ static void TestText() {
 	//     celle d'un seul glyphe, et l'encre serait a peine plus dense.
 	PageText(svg, sizeof(svg),
 			 "<text x=\"20\" y=\"60\" font-family=\"Inter\" font-size=\"30\" fill=\"#000000\">H</text>");
-	Ink un = InkOf(Decoder(svg), 0, 0, 200, 80);
+	NkInk un = InkOf(Decoder(svg), 0, 0, 200, 80);
 	PageText(svg, sizeof(svg),
 			 "<text x=\"20\" y=\"60\" font-family=\"Inter\" font-size=\"30\" fill=\"#000000\">HHH</text>");
-	Ink three = InkOf(Decoder(svg), 0, 0, 200, 80);
+	NkInk three = InkOf(Decoder(svg), 0, 0, 200, 80);
 	const int32 l1 = un.xmax - un.xmin + 1, l3 = three.xmax - three.xmin + 1;
 	const bool advance = un.dark > 20 && l1 > 0 && l3 >= 2 * l1 && three.dark >= 2 * un.dark && three.ymin == un.ymin &&
 						 three.ymax == un.ymax;
@@ -569,10 +569,10 @@ static void TestGradients() {
 				 "</radialGradient>",
 				 "url(#r)");
 	NkImage b = Decoder(svg);
-	const int32 atFocal = Gray(b, 20, 20), auCentre = Gray(b, 50, 50), opposite = Gray(b, 80, 80);
-	const bool focal = b.IsValid() && atFocal > auCentre + 20 && auCentre > opposite;
+	const int32 atFocal = Gray(b, 20, 20), atCenter = Gray(b, 50, 50), opposite = Gray(b, 80, 80);
+	const bool focal = b.IsValid() && atFocal > atCenter + 20 && atCenter > opposite;
 	std::snprintf(det, sizeof(det), "gris au foyer (20,20)=%d ; au centre (50,50)=%d ; a l'oppose (80,80)=%d", atFocal,
-				  auCentre, opposite);
+				  atCenter, opposite);
 	Check("4b. <radialGradient fx fy> : le point le plus clair est LE FOYER, pas le centre du cercle", focal, det);
 
 	// (c) sans fx/fy le foyer EST le centre : le degrade est concentrique.
@@ -902,8 +902,8 @@ static void TestCrossCheck() {
 
 	// ── (3) LE TEXTE : de l'encre au meme endroit ─────────────────────────
 	//     Le document pose « Ab » a 14 px sur un fond blanc, boite (10,60)-(70,90).
-	Ink ep = InkOf(png, 8, 58, 72, 92);
-	Ink es = InkOf(svg, 8, 58, 72, 92);
+	NkInk ep = InkOf(png, 8, 58, 72, 92);
+	NkInk es = InkOf(svg, 8, 58, 72, 92);
 	const bool inkPresent = es.dark > 20;
 	// la ligne de base est la MEME : le bas de l'encre doit coincider a 2 px pres
 	const bool sameBase = inkPresent && std::abs(es.ymax - ep.ymax) <= 2;
@@ -1255,13 +1255,13 @@ static void TestMask() {
 	// (b) LUMINANCE, pas simple presence : un carre NOIR opaque dans un masque
 	//     CACHE, alors qu'un carre BLANC opaque montre. Un masque lu comme un clip
 	//     (couverture) montrerait les deux.
-	static const char *kLum =
+	static const char *kLuminance =
 		"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"50\" viewBox=\"0 0 100 50\">"
 		"<defs><mask id=\"m\">"
 		"<rect x=\"0\" y=\"0\" width=\"50\" height=\"50\" fill=\"#ffffff\"/>"
 		"<rect x=\"50\" y=\"0\" width=\"50\" height=\"50\" fill=\"#000000\"/></mask></defs>"
 		"<rect x=\"0\" y=\"0\" width=\"100\" height=\"50\" fill=\"#0000ff\" mask=\"url(#m)\"/></svg>";
-	NkImage b = Decoder(kLum);
+	NkImage b = Decoder(kLuminance);
 	const bool luminance = b.IsValid() && IsNear(b, 25, 25, 0, 0, 255, 4) && AlphaDe(b, 75, 25) < 20;
 	std::snprintf(det, sizeof(det),
 				  "sous le blanc du masque : bleu opaque=%d ; sous le NOIR du masque : alpha=%d "
@@ -1316,12 +1316,12 @@ static void TestMask() {
 		"<rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"#ff0000\" mask=\"url(#m)\"/></svg>";
 	NkImage e = Decoder(kStroke);
 	const int32 eTop = AlphaDe(e, 50, 10), eLeft = AlphaDe(e, 10, 50), eBottom = AlphaDe(e, 50, 90);
-	const int32 eCentre = AlphaDe(e, 50, 50), eCorner = AlphaDe(e, 3, 3);
-	const bool stroke = e.IsValid() && eTop > 200 && eLeft > 200 && eBottom > 200 && eCentre < 20 && eCorner < 20;
+	const int32 centerT = AlphaDe(e, 50, 50), eCorner = AlphaDe(e, 3, 3);
+	const bool stroke = e.IsValid() && eTop > 200 && eLeft > 200 && eBottom > 200 && centerT < 20 && eCorner < 20;
 	const NkString detStroke =
 		NkString::Format("alpha sur l'anneau (haut, gauche, bas) : %d / %d / %d ; au centre : %d ; "
 						 "au coin : %d",
-						 eTop, eLeft, eBottom, eCentre, eCorner);
+						 eTop, eLeft, eBottom, centerT, eCorner);
 	Check("M5. le TRAIT d'une forme de <mask> est peint (un anneau au trait laisse passer le dessin)", stroke,
 		  detStroke.CStr());
 }
@@ -1738,15 +1738,15 @@ static void TestTextAdvance() {
 	//     centre verticalement se retrouve trop bas.
 	PageText(svg, sizeof(svg),
 			 "<text x=\"20\" y=\"40\" font-family=\"Inter\" font-size=\"30\" fill=\"#000000\">H</text>");
-	Ink base = InkOf(Decoder(svg), 0, 0, 200, 80);
+	NkInk base = InkOf(Decoder(svg), 0, 0, 200, 80);
 	PageText(svg, sizeof(svg),
 			 "<text x=\"20\" y=\"40\" font-family=\"Inter\" font-size=\"30\" fill=\"#000000\" "
 			 "dominant-baseline=\"hanging\">H</text>");
-	Ink susp = InkOf(Decoder(svg), 0, 0, 200, 80);
+	NkInk susp = InkOf(Decoder(svg), 0, 0, 200, 80);
 	PageText(svg, sizeof(svg),
 			 "<text x=\"20\" y=\"40\" font-family=\"Inter\" font-size=\"30\" fill=\"#000000\" "
 			 "dominant-baseline=\"middle\">H</text>");
-	Ink mid = InkOf(Decoder(svg), 0, 0, 200, 80);
+	NkInk mid = InkOf(Decoder(svg), 0, 0, 200, 80);
 	// alphabetic : l'encre est AU-DESSUS de y=40. hanging : elle passe EN DESSOUS.
 	// middle : entre les deux.
 	const bool baseline = base.dark > 20 && susp.dark > 20 && mid.dark > 20 && base.ymax <= 41 && susp.ymin >= 39 &&
@@ -1763,11 +1763,11 @@ static void TestTextAdvance() {
 	//     defaut (« spacing »), c'est l'ESPACEMENT qui change, pas les glyphes.
 	PageText(svg, sizeof(svg),
 			 "<text x=\"10\" y=\"50\" font-family=\"Inter\" font-size=\"20\" fill=\"#000000\">HHH</text>");
-	Ink free = InkOf(Decoder(svg), 0, 0, 200, 80);
+	NkInk free = InkOf(Decoder(svg), 0, 0, 200, 80);
 	PageText(svg, sizeof(svg),
 			 "<text x=\"10\" y=\"50\" font-family=\"Inter\" font-size=\"20\" fill=\"#000000\" "
 			 "textLength=\"150\">HHH</text>");
-	Ink tight = InkOf(Decoder(svg), 0, 0, 200, 80);
+	NkInk tight = InkOf(Decoder(svg), 0, 0, 200, 80);
 	const int32 lFree = free.xmax - free.xmin + 1, lTight = tight.xmax - tight.xmin + 1;
 	// l'encre TOTALE ne change pas (memes glyphes), mais la boite s'elargit
 	const bool stretched =
@@ -1785,7 +1785,7 @@ static void TestTextAdvance() {
 	PageText(svg, sizeof(svg),
 			 "<text x=\"10\" y=\"50\" font-family=\"Inter\" font-size=\"20\" fill=\"#000000\" "
 			 "textLength=\"150\" lengthAdjust=\"spacingAndGlyphs\">HHH</text>");
-	Ink big = InkOf(Decoder(svg), 0, 0, 200, 80);
+	NkInk big = InkOf(Decoder(svg), 0, 0, 200, 80);
 	const bool glyphs = big.dark > free.dark + free.dark / 2;
 	std::snprintf(det, sizeof(det),
 				  "spacing : %d d'encre ; spacingAndGlyphs : %d d'encre (les glyphes sont "
@@ -1804,14 +1804,14 @@ static void TestTextAdvance() {
 		"<text font-family=\"Inter\" font-size=\"20\" fill=\"#000000\">"
 		"<textPath href=\"#arc\">HHHHHH</textPath></text></svg>";
 	NkImage d = Decoder(kPath);
-	Ink curve = d.IsValid() ? InkOf(d, 0, 0, 200, 120) : Ink();
+	NkInk curve = d.IsValid() ? InkOf(d, 0, 0, 200, 120) : NkInk();
 	// LE MEME TEXTE EN LIGNE DROITE, pour comparer : c'est la seule reference qui
 	// ne depend pas de la forme du chemin choisi.
 	static const char *kRight =
 		"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"120\" viewBox=\"0 0 200 120\">"
 		"<rect x=\"0\" y=\"0\" width=\"200\" height=\"120\" fill=\"#ffffff\"/>"
 		"<text x=\"20\" y=\"100\" font-family=\"Inter\" font-size=\"20\" fill=\"#000000\">HHHHHH</text></svg>";
-	Ink right = InkOf(Decoder(kRight), 0, 0, 200, 120);
+	NkInk right = InkOf(Decoder(kRight), 0, 0, 200, 120);
 	const int32 hCurve = curve.ymax - curve.ymin + 1, hRight = right.ymax - right.ymin + 1;
 	// sur un demi-cercle, le DEBUT de l'arc est presque vertical : les lettres
 	// MONTENT. La hauteur d'encre explose (le vrai marqueur d'un texte tourne),
@@ -1938,11 +1938,11 @@ static void TestWeight() {
 	// glyphe) et le DIT. Avec une vraie coupe, il la prend.
 	PageText(svg, sizeof(svg),
 			 "<text x=\"20\" y=\"50\" font-family=\"Inter\" font-size=\"30\" fill=\"#000000\">HH</text>");
-	Ink normal = InkOf(Decoder(svg), 0, 0, 200, 80);
+	NkInk normal = InkOf(Decoder(svg), 0, 0, 200, 80);
 	PageText(svg, sizeof(svg),
 			 "<text x=\"20\" y=\"50\" font-family=\"Inter\" font-size=\"30\" fill=\"#000000\" "
 			 "font-weight=\"700\">HH</text>");
-	Ink simulated = InkOf(Decoder(svg), 0, 0, 200, 80);
+	NkInk simulated = InkOf(Decoder(svg), 0, 0, 200, 80);
 	const bool moreInk = normal.dark > 20 && simulated.dark > normal.dark;
 	std::snprintf(det, sizeof(det),
 				  "regulier : %d px d'encre ; font-weight=700 SIMULE : %d px (plus d'encre, "
@@ -2025,7 +2025,7 @@ namespace {
 		return (inside * 255 + 128) / 256;
 	}
 
-	struct CardinalGap {
+	struct NkCardinalGap {
 			int32 worst = -1; ///< le plus grand |codec - exact| (0..255) ; -1 : aucun pixel juge
 			int32 x = 0, y = 0, codec = 0, exact = 0;
 			int32 pixels = 0; ///< pixels juges
@@ -2038,8 +2038,8 @@ namespace {
 
 	/// Aux QUATRE points cardinaux : les pixels de la bande du bord (de re vers l'interieur, 3 pixels au plus) sur les
 	/// colonnes (ou rangees) qui encadrent l'axe ; le plus grand ecart au codec.
-	CardinalGap GapAtCardinals(const NkImage &im, float32 cx, float32 cy, float32 ri, float32 re) {
-		CardinalGap e;
+	NkCardinalGap GapAtCardinals(const NkImage &im, float32 cx, float32 cy, float32 ri, float32 re) {
+		NkCardinalGap e;
 		const float32 band = (re - ri) < 3.f ? (re - ri) : 3.f;
 		auto judge = [&](int32 x, int32 y) {
 			const int32 a = AlphaDe(im, x, y);
@@ -2074,7 +2074,7 @@ namespace {
 
 	void JudgeCardinals(const char *name, const char *svg, int32 side, float32 cx, float32 cy, float32 ri, float32 re) {
 		NkImage im = Decoder(svg, side, side);
-		const CardinalGap e = im.IsValid() ? GapAtCardinals(im, cx, cy, ri, re) : CardinalGap{};
+		const NkCardinalGap e = im.IsValid() ? GapAtCardinals(im, cx, cy, ri, re) : NkCardinalGap{};
 		const NkString det =
 			NkString::Format("%d pixels juges ; pire ecart %d (sur 255) au pixel (%d,%d) : codec %d, exact %d",
 							 e.pixels, e.worst, e.x, e.y, e.codec, e.exact);
@@ -2182,7 +2182,7 @@ static void TestUnsupported() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-int TestSVG_Run() {
+int TestSVGRun() {
 	gPass = 0;
 	gTotal = 0;
 	std::printf("\n===== BANC DU CODEC SVG (NkSVGCodec) =====\n");

@@ -17,25 +17,25 @@
 namespace nkentseu {
 	using namespace nkentseu::memory;
 
-	static inline void *qM(usize n) noexcept {
+	static inline void *QoiAlloc(usize n) noexcept {
 		return NkAlloc(n);
 	}
 
-	static inline void qF(void *p) noexcept {
+	static inline void QoiFree(void *p) noexcept {
 		if (p)
 			NkFree(p);
 	}
 
-	static inline void qCp(void *d, const void *s, usize n) noexcept {
+	static inline void QoiCopyBytes(void *d, const void *s, usize n) noexcept {
 		NkCopy(static_cast<uint8 *>(d), static_cast<const uint8 *>(s), n);
 	}
 
-	static inline void qSt(void *d, int v, usize n) noexcept {
+	static inline void QoiSetBytes(void *d, int v, usize n) noexcept {
 		NkSet(static_cast<uint8 *>(d), uint8(v), n);
 	}
 
 	// Hash QOI : (r*3 + g*5 + b*7 + a*11) % 64
-	static NKIMG_INLINE int32 qHash(uint8 r, uint8 g, uint8 b, uint8 a) noexcept {
+	static NKIMG_INLINE int32 QoiHash(uint8 r, uint8 g, uint8 b, uint8 a) noexcept {
 		return (int32(r) * 3 + int32(g) * 5 + int32(b) * 7 + int32(a) * 11) % 64;
 	}
 
@@ -66,7 +66,7 @@ namespace nkentseu {
 
 		// Table d'index couleurs (64 entrees RGBA)
 		uint8 table[64 * 4];
-		qSt(table, 0, sizeof(table));
+		QoiSetBytes(table, 0, sizeof(table));
 
 		uint8 r = 0, g = 0, b = 0, a = 255; // pixel courant
 		int32 run = 0;
@@ -121,7 +121,7 @@ namespace nkentseu {
 						}
 					}
 					// Met a jour la table d'index
-					const int32 idx = qHash(r, g, b, a) * 4;
+					const int32 idx = QoiHash(r, g, b, a) * 4;
 					table[idx] = r;
 					table[idx + 1] = g;
 					table[idx + 2] = b;
@@ -178,7 +178,7 @@ namespace nkentseu {
 
 		// Pire cas : chaque pixel prend 5 octets (RGBA) + header(14) + end(8)
 		const usize maxSz = 14 + usize(w) * h * 5 + 8;
-		uint8 *buf = static_cast<uint8 *>(qM(maxSz));
+		uint8 *buf = static_cast<uint8 *>(QoiAlloc(maxSz));
 		if (!buf) {
 			return false;
 		}
@@ -201,7 +201,7 @@ namespace nkentseu {
 		usize pos = 14;
 
 		uint8 table[64 * 4];
-		qSt(table, 0, sizeof(table));
+		QoiSetBytes(table, 0, sizeof(table));
 		uint8 pr = 0, pg = 0, pb = 0, pa = 255; // pixel precedent
 		int32 run = 0;
 
@@ -227,7 +227,7 @@ namespace nkentseu {
 				} else {
 					flushRun();
 					// Essaie QOI_OP_INDEX
-					const int32 hi = qHash(r, g, b, a) * 4;
+					const int32 hi = QoiHash(r, g, b, a) * 4;
 					if (table[hi] == r && table[hi + 1] == g && table[hi + 2] == b && table[hi + 3] == a) {
 						buf[pos++] = uint8(hi / 4); // tag 00 + index 6 bits
 					} else {
@@ -272,7 +272,7 @@ namespace nkentseu {
 		}
 		flushRun();
 		// End marker
-		qCp(buf + pos, kEnd, 8);
+		QoiCopyBytes(buf + pos, kEnd, 8);
 		pos += 8;
 
 		out = buf;

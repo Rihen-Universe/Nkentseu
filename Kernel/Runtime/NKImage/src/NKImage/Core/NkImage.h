@@ -1237,7 +1237,7 @@ namespace nkentseu {
 			 * @param srcCh     Nombre de canaux sources.
 			 * @param dstCh     Nombre de canaux cibles.
 			 * @param srcStride Stride source en octets.
-			 * @return Buffer destination alloué via nkCalloc, ou nullptr en cas d'échec.
+			 * @return Buffer destination alloué via NkImageAllocZero, ou nullptr en cas d'échec.
 			 */
 			static uint8 *ConvertChannels(const uint8 *src, int32 w, int32 h, int32 srcCh, int32 dstCh,
 										  int32 srcStride) noexcept;
@@ -1304,7 +1304,7 @@ namespace nkentseu {
 	 *
 	 * MODE ÉCRITURE :
 	 *   Construit sans arguments, expose Write*.
-	 *   Croît dynamiquement via nkRealloc (doublage de capacité).
+	 *   Croît dynamiquement via NkImageRealloc (doublage de capacité).
 	 *   Appeler TakeBuffer() pour récupérer le buffer final.
 	 *
 	 * ENDIANNESS :

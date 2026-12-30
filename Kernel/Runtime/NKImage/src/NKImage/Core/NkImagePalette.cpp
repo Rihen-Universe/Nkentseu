@@ -13,15 +13,15 @@ namespace nkentseu {
 
 	namespace {
 
-		struct Rgba {
+		struct NkRgba {
 				int32 r, g, b, a;
 		};
 
 		// Lit le pixel (x, y) d'une image 8 bits en RGBA (alpha 255 s'il n'y en a pas).
-		inline Rgba Read(const NkImage &im, int32 x, int32 y) {
+		inline NkRgba Read(const NkImage &im, int32 x, int32 y) {
 			const int32 ch = im.Channels();
 			const uint8 *p = im.RowPtr(y) + x * ch;
-			Rgba v;
+			NkRgba v;
 			if (ch >= 3) {
 				v.r = p[0];
 				v.g = p[1];
@@ -38,7 +38,7 @@ namespace nkentseu {
 			return v < 0 ? -v : v;
 		}
 
-		inline bool IsNear(const Rgba &p, const math::NkColor &f, int32 tol) {
+		inline bool IsNear(const NkRgba &p, const math::NkColor &f, int32 tol) {
 			return Abs(p.r - f.r) <= tol && Abs(p.g - f.g) <= tol && Abs(p.b - f.b) <= tol;
 		}
 
@@ -46,7 +46,7 @@ namespace nkentseu {
 			return im.IsValid() && !im.IsHDR() && im.Channels() >= 1;
 		}
 
-		inline int32 Dist2(const Rgba &p, const Rgba &c) {
+		inline int32 Dist2(const NkRgba &p, const NkRgba &c) {
 			const int32 dr = p.r - c.r, dg = p.g - c.g, db = p.b - c.b;
 			return dr * dr + dg * dg + db * db;
 		}
@@ -67,10 +67,10 @@ namespace nkentseu {
 		while ((w / step) * (h / step) > 65536) {
 			++step;
 		}
-		NkVector<Rgba> samples;
+		NkVector<NkRgba> samples;
 		for (int32 y = 0; y < h; y += step) {
 			for (int32 x = 0; x < w; x += step) {
-				const Rgba p = Read(source, x, y);
+				const NkRgba p = Read(source, x, y);
 				if (p.a >= 128) {
 					samples.PushBack(p);
 				}
@@ -83,7 +83,7 @@ namespace nkentseu {
 		// Initialisation « maximin » : premier centre au hasard (rejouable), puis le
 		// pixel dont la distance au centre le plus proche est la plus grande.
 		math::NkLcg32 random(seed);
-		Rgba centre[64];
+		NkRgba centre[64];
 		int32 nc = 1;
 		centre[0] = samples[random.NextUInt32(static_cast<uint32>(samples.Size()))];
 		NkVector<int32> dmin;
@@ -164,7 +164,7 @@ namespace nkentseu {
 		for (int32 y = 0; y < h; ++y) {
 			uint8 *row = output.RowPtr(y);
 			for (int32 x = 0; x < w; ++x) {
-				const Rgba p = Read(source, x, y);
+				const NkRgba p = Read(source, x, y);
 				if (p.a < 128) {
 					continue;
 				}
@@ -205,7 +205,7 @@ namespace nkentseu {
 		const int32 h = image.Height();
 		NkVector<int32> rr, gg, bb;
 		auto add = [&](int32 x, int32 y) {
-			const Rgba p = Read(image, x, y);
+			const NkRgba p = Read(image, x, y);
 			rr.PushBack(p.r);
 			gg.PushBack(p.g);
 			bb.PushBack(p.b);
@@ -318,7 +318,7 @@ namespace nkentseu {
 		for (int32 a = a0; a < a1; ++a) {
 			bool occupied = false;
 			for (int32 b = b0; b < b1 && !occupied; ++b) {
-				const Rgba p = lines ? Read(image, b, a) : Read(image, a, b);
+				const NkRgba p = lines ? Read(image, b, a) : Read(image, a, b);
 				occupied = (p.a >= 128) && !IsNear(p, background, tolerance);
 			}
 			if (occupied) {

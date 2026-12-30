@@ -173,15 +173,15 @@
 		// ═════════════════════════════════════════════════════════════════════════════
 		// L'EVALUATION DU GRAPHE — chaque primitive lit des images nommees, en produit une
 		// ═════════════════════════════════════════════════════════════════════════════
-		struct FilterResult {
+		struct NkFilterResult {
 				char name[32] = {0};
 				NkImage img;
 
-				FilterResult() = default;
-				FilterResult(FilterResult &&) noexcept = default;
-				FilterResult &operator=(FilterResult &&) noexcept = default;
-				FilterResult(const FilterResult &) = delete;
-				FilterResult &operator=(const FilterResult &) = delete;
+				NkFilterResult() = default;
+				NkFilterResult(NkFilterResult &&) noexcept = default;
+				NkFilterResult &operator=(NkFilterResult &&) noexcept = default;
+				NkFilterResult(const NkFilterResult &) = delete;
+				NkFilterResult &operator=(const NkFilterResult &) = delete;
 		};
 
 		/// Copie profonde d'une image RGBA (les primitives ne modifient jamais leur
@@ -212,7 +212,7 @@
 		}
 
 		/// Compose `a` SUR `b` selon un operateur de Porter-Duff, dans `sortie`.
-		void Compose(const NkImage &a, const NkImage &b, OpComposite op, float32 k1, float32 k2, float32 k3, float32 k4,
+		void Compose(const NkImage &a, const NkImage &b, NkOpComposite op, float32 k1, float32 k2, float32 k3, float32 k4,
 					 NkImage &output) noexcept {
 			const int32 W = output.Width(), H = output.Height();
 			uint8 *d = output.Pixels();
@@ -234,23 +234,23 @@
 				}
 				float32 O[4];
 				switch (op) {
-					case OpComposite::NK_OpComposite_In:
+					case NkOpComposite::NK_OpComposite_In:
 						for (int32 k = 0; k < 4; ++k)
 							O[k] = A[k] * B[3];
 						break;
-					case OpComposite::NK_OpComposite_Out:
+					case NkOpComposite::NK_OpComposite_Out:
 						for (int32 k = 0; k < 4; ++k)
 							O[k] = A[k] * (1.f - B[3]);
 						break;
-					case OpComposite::NK_OpComposite_Atop:
+					case NkOpComposite::NK_OpComposite_Atop:
 						for (int32 k = 0; k < 4; ++k)
 							O[k] = A[k] * B[3] + B[k] * (1.f - A[3]);
 						break;
-					case OpComposite::NK_OpComposite_Xor:
+					case NkOpComposite::NK_OpComposite_Xor:
 						for (int32 k = 0; k < 4; ++k)
 							O[k] = A[k] * (1.f - B[3]) + B[k] * (1.f - A[3]);
 						break;
-					case OpComposite::NK_OpComposite_Arithmetic:
+					case NkOpComposite::NK_OpComposite_Arithmetic:
 						for (int32 k = 0; k < 4; ++k)
 							O[k] = k1 * A[k] * B[k] + k2 * A[k] + k3 * B[k] + k4;
 						break;
@@ -277,7 +277,7 @@
 		}
 
 		/// feBlend : `a` sur `b` avec un mode de fusion.
-		void Merge(const NkImage &a, const NkImage &b, OpBlend mode, NkImage &output) noexcept {
+		void Merge(const NkImage &a, const NkImage &b, NkOpBlend mode, NkImage &output) noexcept {
 			const usize n = (usize)output.Width() * (usize)output.Height();
 			uint8 *d = output.Pixels();
 			const uint8 *pa = a.Pixels();
@@ -293,16 +293,16 @@
 					const float32 cb = (float32)pb[i * 4u + (usize)k] / 255.f;
 					float32 B = cs;
 					switch (mode) {
-						case OpBlend::NK_OpBlend_Multiply:
+						case NkOpBlend::NK_OpBlend_Multiply:
 							B = cs * cb;
 							break;
-						case OpBlend::NK_OpBlend_Screen:
+						case NkOpBlend::NK_OpBlend_Screen:
 							B = cs + cb - cs * cb;
 							break;
-						case OpBlend::NK_OpBlend_Darken:
+						case NkOpBlend::NK_OpBlend_Darken:
 							B = cs < cb ? cs : cb;
 							break;
-						case OpBlend::NK_OpBlend_Lighten:
+						case NkOpBlend::NK_OpBlend_Lighten:
 							B = cs > cb ? cs : cb;
 							break;
 						default:
@@ -322,9 +322,9 @@
 
 		/// Evalue le graphe d'un filtre. @p source = le groupe deja peint.
 		/// @return l'image filtree (invalide si rien a faire).
-		NkImage EvaluateFilter(const Filter &f, const NkImage &source, float32 scaleX, float32 scaleY) noexcept {
+		NkImage EvaluateFilter(const NkFilter &f, const NkImage &source, float32 scaleX, float32 scaleY) noexcept {
 			const int32 W = source.Width(), H = source.Height();
-			NkVector<FilterResult> named;
+			NkVector<NkFilterResult> named;
 			NkImage previous = CopyImage(source);
 			if (!previous.IsValid())
 				return NkImage();
@@ -342,7 +342,7 @@
 
 			NkImage sourceAlpha; // fabriquee a la demande : la plupart des filtres l'utilisent
 			for (uint32 ip = 0; ip < f.prims.Size(); ++ip) {
-				const Primitive &p = f.prims[ip];
+				const NkPrimitive &p = f.prims[ip];
 				// ── l'entree : nommee, ou la sortie de la primitive precedente ──
 				NkImage input;
 				const NkImage *ref = find(p.in);
@@ -357,12 +357,12 @@
 
 				NkImage output;
 				switch (p.type) {
-					case PrimType::NK_PrimType_Blur: {
+					case NkPrimType::NK_PrimType_Blur: {
 						output = traits::NkMove(input);
 						BlurRGBA(output, p.gapX * scaleX, p.gapY * scaleY);
 						break;
 					}
-					case PrimType::NK_PrimType_Offset: {
+					case NkPrimType::NK_PrimType_Offset: {
 						output = NkImage::Alloc(W, H, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 						if (!output.IsValid())
 							break;
@@ -381,7 +381,7 @@
 							}
 						break;
 					}
-					case PrimType::NK_PrimType_Flood: {
+					case NkPrimType::NK_PrimType_Flood: {
 						output = NkImage::Alloc(W, H, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 						if (!output.IsValid())
 							break;
@@ -395,7 +395,7 @@
 						}
 						break;
 					}
-					case PrimType::NK_PrimType_Color_Matrix: {
+					case NkPrimType::NK_PrimType_Color_Matrix: {
 						output = traits::NkMove(input);
 						uint8 *d = output.Pixels();
 						const usize n = (usize)W * (usize)H;
@@ -416,8 +416,8 @@
 						}
 						break;
 					}
-					case PrimType::NK_PrimType_Composite:
-					case PrimType::NK_PrimType_Blend: {
+					case NkPrimType::NK_PrimType_Composite:
+					case NkPrimType::NK_PrimType_Blend: {
 						const NkImage *b2 = find(p.in2);
 						NkImage two;
 						if (!b2 && p.in2[0] && SvgStrCmp(p.in2, "SourceAlpha") == 0) {
@@ -430,13 +430,13 @@
 						output = NkImage::Alloc(W, H, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 						if (!output.IsValid())
 							break;
-						if (p.type == PrimType::NK_PrimType_Composite)
+						if (p.type == NkPrimType::NK_PrimType_Composite)
 							Compose(input, *b2, p.op, p.k1, p.k2, p.k3, p.k4, output);
 						else
 							Merge(input, *b2, p.fusion, output);
 						break;
 					}
-					case PrimType::NK_PrimType_Merge: {
+					case NkPrimType::NK_PrimType_Merge: {
 						output = NkImage::Alloc(W, H, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 						if (!output.IsValid())
 							break;
@@ -454,7 +454,7 @@
 						}
 						break;
 					}
-					case PrimType::NK_PrimType_Drop_Shadow: {
+					case NkPrimType::NK_PrimType_Drop_Shadow: {
 						// LE RACCOURCI, exprime avec les memes briques : l'alpha de
 						// l'entree, floute, decale, teinte, puis l'entree PAR-DESSUS.
 						NkImage shadow = AlphaOnly(input);
@@ -495,7 +495,7 @@
 				if (!output.IsValid())
 					continue;
 				if (p.result[0] && named.Size() < 16u) {
-					FilterResult r;
+					NkFilterResult r;
 					SvgStrNCpy(r.name, p.result, sizeof(r.name) - 1);
 					r.img = CopyImage(output);
 					named.PushBack(traits::NkMove(r));

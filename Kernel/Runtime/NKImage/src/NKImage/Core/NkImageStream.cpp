@@ -7,7 +7,7 @@
  */
 
 #include "NKImage/Core/NkImage.h"
-#include "NKImage/Core/NkImageMemory.h" // nkFree, nkMemcpy, nkRealloc
+#include "NKImage/Core/NkImageMemory.h" // NkImageFree, NkImageCopyBytes, NkImageRealloc
 
 namespace nkentseu {
 	using namespace nkentseu::memory;
@@ -28,7 +28,7 @@ namespace nkentseu {
 	 * 25/12/2026 : avant, le destructeur ne faisait rien et ce tampon fuyait.
 	 */
 	NkImageStream::~NkImageStream() noexcept {
-		nkFree(mWrBuf);
+		NkImageFree(mWrBuf);
 		mWrBuf = nullptr;
 		mWrSize = 0;
 		mWrCap = 0;
@@ -57,7 +57,7 @@ namespace nkentseu {
 			nc *= 2;
 
 		// Réallocation via l'allocateur NKMemory
-		uint8 *nb = static_cast<uint8 *>(nkRealloc(mWrBuf, mWrCap, nc));
+		uint8 *nb = static_cast<uint8 *>(NkImageRealloc(mWrBuf, mWrCap, nc));
 		if (!nb)
 			return false; // échec d'allocation
 
@@ -173,7 +173,7 @@ namespace nkentseu {
 			n = mRdSize - mRdPos; // tronqué à ce qui reste
 		}
 		if (dst)
-			nkMemcpy(dst, mRdData + mRdPos, n);
+			NkImageCopyBytes(dst, mRdData + mRdPos, n);
 		mRdPos += n;
 		return n;
 	}
@@ -270,7 +270,7 @@ namespace nkentseu {
 	bool NkImageStream::WriteBytes(const uint8 *src, usize n) noexcept {
 		if (!Grow(n))
 			return false;
-		nkMemcpy(mWrBuf + mWrSize, src, n);
+		NkImageCopyBytes(mWrBuf + mWrSize, src, n);
 		mWrSize += n;
 		return true;
 	}

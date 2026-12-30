@@ -228,12 +228,12 @@
 		// SECTION 2 — Table des noms de couleurs CSS (148 noms standards)
 		// ─────────────────────────────────────────────────────────────────────────────
 
-		struct NamedColor {
+		struct NkNamedColor {
 				const char *name;
 				uint8 r, g, b;
 		};
 
-		const NamedColor kNamedColors[] = {
+		const NkNamedColor kNamedColors[] = {
 			{"aliceblue", 240, 248, 255},
 			{"antiquewhite", 250, 235, 215},
 			{"aqua", 0, 255, 255},

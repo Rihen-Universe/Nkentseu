@@ -66,7 +66,7 @@ namespace {
 	}
 } // namespace
 
-int TestLanczos_Run() {
+int TestLanczosRun() {
 	NkPrintln("\n== LANCZOS-3 (NkImage::Resize, NK_LANCZOS3) ==");
 
 	// 1. l'unie reste unie

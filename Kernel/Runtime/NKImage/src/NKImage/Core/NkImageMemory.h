@@ -1,6 +1,6 @@
 /**
  * @file NkImageMemory.h
- * @brief Les enveloppes mémoire internes de NKImage (nkMalloc, nkCalloc, nkFree, nkRealloc, nkMemcpy, nkMemset) :
+ * @brief Les enveloppes mémoire internes de NKImage (NkImageAlloc, NkImageAllocZero, NkImageFree, NkImageRealloc, NkImageCopyBytes, NkImageSetBytes) :
  *        toutes les allocations des fichiers de NKImage/Core passent par l'allocateur de NKMemory.
  * @note En-tête INTERNE : il n'est inclus que par NkImage.cpp, NkImageStream.cpp, NkDeflate.cpp et
  *       NkImageResample.cpp, qui ouvrent tous nkentseu avec la même directive using namespace nkentseu::memory.
@@ -31,7 +31,7 @@ namespace nkentseu {
 	 * Alloue `n` octets (non initialisés).
 	 * Équivalent de malloc() mais via l'allocateur NKMemory.
 	 */
-	static inline void *nkMalloc(usize n) noexcept {
+	static inline void *NkImageAlloc(usize n) noexcept {
 		return NkAlloc(n);
 	}
 
@@ -39,15 +39,15 @@ namespace nkentseu {
 	 * Alloue `n * s` octets mis à zéro.
 	 * Équivalent de calloc() mais via NKMemory.
 	 */
-	static inline void *nkCalloc(usize n, usize s) noexcept {
+	static inline void *NkImageAllocZero(usize n, usize s) noexcept {
 		return NkAllocZero(n, s);
 	}
 
 	/**
-	 * Libère un pointeur alloué via nkMalloc/nkCalloc/nkRealloc.
+	 * Libère un pointeur alloué via NkImageAlloc/NkImageAllocZero/NkImageRealloc.
 	 * Ne fait rien si p == nullptr.
 	 */
-	static inline void nkFree(void *p) noexcept {
+	static inline void NkImageFree(void *p) noexcept {
 		if (p)
 			NkFree(p);
 	}
@@ -58,21 +58,21 @@ namespace nkentseu {
 	 * @param o  Ancienne taille (nécessaire pour certains allocateurs custom).
 	 * @param n  Nouvelle taille souhaitée.
 	 */
-	static inline void *nkRealloc(void *p, usize o, usize n) noexcept {
+	static inline void *NkImageRealloc(void *p, usize o, usize n) noexcept {
 		return NkRealloc(p, o, n);
 	}
 
 	/**
 	 * Copie mémoire interne — évite d'inclure <cstring> directement.
 	 */
-	static inline void nkMemcpy(void *d, const void *s, usize n) noexcept {
+	static inline void NkImageCopyBytes(void *d, const void *s, usize n) noexcept {
 		NkCopy(static_cast<uint8 *>(d), static_cast<const uint8 *>(s), n);
 	}
 
 	/**
 	 * Remplit une zone mémoire avec la valeur `v`.
 	 */
-	static inline void nkMemset(void *d, int v, usize n) noexcept {
+	static inline void NkImageSetBytes(void *d, int v, usize n) noexcept {
 		NkSet(static_cast<uint8 *>(d), static_cast<uint8>(v), n);
 	}
 

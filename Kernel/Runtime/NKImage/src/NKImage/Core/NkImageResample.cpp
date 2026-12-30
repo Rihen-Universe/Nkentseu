@@ -7,7 +7,7 @@
  */
 
 #include "NKImage/Core/NkImage.h"
-#include "NKImage/Core/NkImageMemory.h" // nkFree, nkMalloc, nkMemcpy
+#include "NKImage/Core/NkImageMemory.h" // NkImageFree, NkImageAlloc, NkImageCopyBytes
 
 namespace nkentseu {
 	using namespace nkentseu::memory;
@@ -26,7 +26,7 @@ namespace nkentseu {
 		const int32 bpp = BytesPP();
 		const int32 rowBytes = sw * bpp;
 		for (int32 row = 0; row < sh; ++row) {
-			nkMemcpy(RowPtr(dy + row) + dx * bpp, src.RowPtr(sy + row) + sx * bpp, rowBytes);
+			NkImageCopyBytes(RowPtr(dy + row) + dx * bpp, src.RowPtr(sy + row) + sx * bpp, rowBytes);
 		}
 	}
 
@@ -273,7 +273,7 @@ namespace nkentseu {
 		if (sW == dW && sH == dH) {
 			const int32 rowBytes = sW * bpp;
 			for (int32 row = 0; row < sH; ++row) {
-				nkMemcpy(RowPtr(dY + row) + dX * bpp, src.RowPtr(sY + row) + sX * bpp, rowBytes);
+				NkImageCopyBytes(RowPtr(dY + row) + dX * bpp, src.RowPtr(sY + row) + sX * bpp, rowBytes);
 			}
 			return true;
 		}
@@ -414,9 +414,9 @@ namespace nkentseu {
 				const float64 filterScale = scale > 1.0 ? scale : 1.0;
 				const float64 support = 3.0 * filterScale;
 				a.kernelWidth = int32(support * 2.0) + 3;
-				a.first = static_cast<int32 *>(nkMalloc(usize(sizeDst) * sizeof(int32)));
-				a.count = static_cast<int32 *>(nkMalloc(usize(sizeDst) * sizeof(int32)));
-				a.weight = static_cast<float64 *>(nkMalloc(usize(sizeDst) * usize(a.kernelWidth) * sizeof(float64)));
+				a.first = static_cast<int32 *>(NkImageAlloc(usize(sizeDst) * sizeof(int32)));
+				a.count = static_cast<int32 *>(NkImageAlloc(usize(sizeDst) * sizeof(int32)));
+				a.weight = static_cast<float64 *>(NkImageAlloc(usize(sizeDst) * usize(a.kernelWidth) * sizeof(float64)));
 				if (a.first == nullptr || a.count == nullptr || a.weight == nullptr) {
 					return false;
 				}
@@ -451,9 +451,9 @@ namespace nkentseu {
 				return true;
 			};
 			const auto freeAxis = [](Axis &a) {
-				nkFree(a.first);
-				nkFree(a.count);
-				nkFree(a.weight);
+				NkImageFree(a.first);
+				NkImageFree(a.count);
+				NkImageFree(a.weight);
 			};
 			// Chaque passe rend des OCTETS (arrondis, bornes a 0..255), comme Pillow : ses lobes negatifs ne
 			// depassent pas d'une passe a l'autre. Mesure (tn25/lanczos_essai.py, 16x8 -> 7x5) : sans cette
@@ -465,7 +465,7 @@ namespace nkentseu {
 			bool ok = buildAxis(sX, sW, dW, src.mWidth, ax) && buildAxis(sY, sH, dH, src.mHeight, ay);
 			// la passe horizontale : sH lignes de dW pixels, premultipliees, en flottants
 			float64 *pass =
-				ok ? static_cast<float64 *>(nkMalloc(usize(sH) * usize(dW) * usize(ch) * sizeof(float64))) : nullptr;
+				ok ? static_cast<float64 *>(NkImageAlloc(usize(sH) * usize(dW) * usize(ch) * sizeof(float64))) : nullptr;
 			ok = ok && pass != nullptr;
 			if (ok) {
 				for (int32 y = 0; y < sH; ++y) {
@@ -518,7 +518,7 @@ namespace nkentseu {
 					}
 				}
 			}
-			nkFree(pass);
+			NkImageFree(pass);
 			freeAxis(ax);
 			freeAxis(ay);
 			return ok;
@@ -537,7 +537,7 @@ namespace nkentseu {
 				for (int32 dx = 0; dx < dW; ++dx) {
 					const int32 sx2 = sX + int32((dx + 0.5f) * scaleX);
 					const int32 sxC = (sx2 < 0) ? 0 : (sx2 >= src.mWidth ? src.mWidth - 1 : sx2);
-					nkMemcpy(dstRow + dx * bpp, srcRow + sxC * bpp, bpp);
+					NkImageCopyBytes(dstRow + dx * bpp, srcRow + sxC * bpp, bpp);
 				}
 			}
 
@@ -635,7 +635,7 @@ namespace nkentseu {
 		const int32 bpp = BytesPP();
 		const int32 rowBytes = w * bpp;
 		for (int32 row = 0; row < h; ++row) {
-			nkMemcpy(dst.RowPtr(row), RowPtr(y + row) + x * bpp, rowBytes);
+			NkImageCopyBytes(dst.RowPtr(row), RowPtr(y + row) + x * bpp, rowBytes);
 		}
 		dst.mSrcFmt = mSrcFmt;
 		return dst;

@@ -9,13 +9,13 @@
  */
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// Pousse un polygone dans la Shape destination en FORCANT l'orientation CCW puis
+		// Pousse un polygone dans la NkShape destination en FORCANT l'orientation CCW puis
 		// en fermant le contour. Indispensable : le stroke est rasterise en union de
 		// multiples sous-polygones (quads de segment + disques/triangles de jointure) ;
 		// si certains etaient CW et d'autres CCW, la regle nonzero les annulerait
 		// (winding +1/-1 = 0 -> trous). Tout CCW -> winding >= 1 partout -> union pleine.
 		// ─────────────────────────────────────────────────────────────────────────────
-		void PushPolyCCW(Shape &dst, const float32 *px, const float32 *py, int32 n) noexcept {
+		void PushPolyCCW(NkShape &dst, const float32 *px, const float32 *py, int32 n) noexcept {
 			if (n < 3)
 				return;
 			float32 area = 0.f;
@@ -44,7 +44,7 @@
 		}
 
 		/// Pousse un disque approxime (20 cotes) — pour cap/join "round".
-		void PushDisc(Shape &dst, float32 cx, float32 cy, float32 r) noexcept {
+		void PushDisc(NkShape &dst, float32 cx, float32 cy, float32 r) noexcept {
 			if (r <= 0.f)
 				return;
 			constexpr int32 N = 20;
@@ -77,7 +77,7 @@
 		// Un motif de longueur IMPAIRE est repete deux fois (norme SVG 1.1) : « 5 »
 		// veut dire « 5 pleins, 5 vides », pas « 5 pleins » puis rien.
 		// ─────────────────────────────────────────────────────────────────────────────
-		void SplitIntoDashes(const Shape &src, const NkSVGStyle &st, float32 scale, Shape &dst) noexcept {
+		void SplitIntoDashes(const NkShape &src, const NkSVGStyle &st, float32 scale, NkShape &dst) noexcept {
 			// le motif, en pixels de destination, double s'il est impair
 			float32 pattern[NkSVGStyle::kMaxDashes * 2];
 			int32 nm = 0;
@@ -175,8 +175,8 @@
 			}
 		}
 
-		void BuildStrokeShape(const Shape &src, float32 hwPx, NkSVGLineCap cap, NkSVGLineJoin join, float32 miterLimit,
-							  Shape &dst) noexcept {
+		void BuildStrokeShape(const NkShape &src, float32 hwPx, NkSVGLineCap cap, NkSVGLineJoin join, float32 miterLimit,
+							  NkShape &dst) noexcept {
 			if (hwPx <= 0.f)
 				return;
 			if (miterLimit < 1.f)

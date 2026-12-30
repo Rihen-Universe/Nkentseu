@@ -1,7 +1,7 @@
 /**
  * @file NkSVGTypes.inl
- * @brief Les structures internes du codec SVG (SECTION 4) : dégradés, motifs, filtres, Shape, PathBuilder et
- *        ParseState.
+ * @brief Les structures internes du codec SVG (SECTION 4) : dégradés, motifs, filtres, NkShape, NkPathBuilder et
+ *        NkParseState.
  * @note Morceau de NkSVGCodec.cpp, inclus DANS son espace de noms anonyme, après NkSVGParsingHelpers.inl : il ne
  *       se compile pas seul et ne s'inclut nulle part ailleurs.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -9,19 +9,19 @@
  */
 
 		// ── Gradients (linear / radial) ───────────────────────────────────────────────
-		enum class GradKind : uint8 { NK_GradKind_Linear = 0, NK_GradKind_Radial };
-		enum class GradSpread : uint8 { NK_GradSpread_Pad = 0, NK_GradSpread_Reflect, NK_GradSpread_Repeat };
+		enum class NkGradKind : uint8 { NK_GradKind_Linear = 0, NK_GradKind_Radial };
+		enum class NkGradSpread : uint8 { NK_GradSpread_Pad = 0, NK_GradSpread_Reflect, NK_GradSpread_Repeat };
 
-		struct GradStop {
+		struct NkGradStop {
 				float32 offset = 0.f; // 0..1
 				NkSVGColor color;	  // color.a inclut deja stop-opacity
 		};
 
-		struct Gradient {
+		struct NkGradient {
 				char id[64] = {0};
 				char href[64] = {0}; // gradient reference (stops herites)
-				GradKind kind = GradKind::NK_GradKind_Linear;
-				GradSpread spread = GradSpread::NK_GradSpread_Pad;
+				NkGradKind kind = NkGradKind::NK_GradKind_Linear;
+				NkGradSpread spread = NkGradSpread::NK_GradSpread_Pad;
 				bool userSpace = false;							   // false = objectBoundingBox (defaut)
 				NkSVGTransform xform = NkSVGTransform::Identity(); // gradientTransform
 				float32 x1 = 0.f, y1 = 0.f, x2 = 1.f, y2 = 0.f;	   // linear (defaut bbox 0..1)
@@ -35,17 +35,17 @@
 				bool hasX1 = false, hasY1 = false, hasX2 = false, hasY2 = false;
 				bool hasCx = false, hasCy = false, hasR = false;
 				bool hasUnits = false, hasSpread = false, hasXform = false;
-				NkVector<GradStop> stops;
+				NkVector<NkGradStop> stops;
 
-				Gradient() = default;
-				Gradient(Gradient &&) noexcept = default;
-				Gradient &operator=(Gradient &&) noexcept = default;
-				Gradient(const Gradient &) = delete;
-				Gradient &operator=(const Gradient &) = delete;
+				NkGradient() = default;
+				NkGradient(NkGradient &&) noexcept = default;
+				NkGradient &operator=(NkGradient &&) noexcept = default;
+				NkGradient(const NkGradient &) = delete;
+				NkGradient &operator=(const NkGradient &) = delete;
 		};
 
 		// ── L'AJUSTEMENT D'UNE IMAGE DANS SA BOITE (preserveAspectRatio) ──────
-		enum class FitKind : uint8 {
+		enum class NkFitKind : uint8 {
 			NK_FitKind_Meet = 0, ///< tient EN ENTIER dans la boite, des bandes vides restent
 			NK_FitKind_Slice,	 ///< COUVRE la boite, ce qui depasse est coupe
 			NK_FitKind_None		 ///< etire aux deux dimensions, le rapport est perdu
@@ -55,7 +55,7 @@
 		/// combinaisons, et elles comptent -- une icone calee en haut a gauche et la
 		/// meme centree ne sont pas au meme endroit. Ne gerer que « Mid » revenait a
 		/// recentrer silencieusement ce que le fichier voulait caler dans un coin.
-		enum class Align : uint8 { NK_Align_Min = 0, NK_Align_Mid, NK_Align_Max };
+		enum class NkAlign : uint8 { NK_Align_Min = 0, NK_Align_Mid, NK_Align_Max };
 
 		// ═════════════════════════════════════════════════════════════════════════════
 		// <filter> — UN GRAPHE, PAS UNE LISTE DE CAS PARTICULIERS
@@ -71,7 +71,7 @@
 		// toujours -- et le jour ou deux primitives se suivent, elle n'a rien a dire.
 		// Avec le graphe, chaque primitive ajoutee vaut pour toutes les combinaisons.
 		// ═════════════════════════════════════════════════════════════════════════════
-		enum class PrimType : uint8 {
+		enum class NkPrimType : uint8 {
 			NK_PrimType_Unknown = 0,
 			NK_PrimType_Blur,		  ///< feGaussianBlur
 			NK_PrimType_Offset,		  ///< feOffset
@@ -84,7 +84,7 @@
 		};
 
 		/// L'operateur de feComposite (Porter-Duff) ou de feBlend.
-		enum class OpComposite : uint8 {
+		enum class NkOpComposite : uint8 {
 			NK_OpComposite_Over = 0,
 			NK_OpComposite_In,
 			NK_OpComposite_Out,
@@ -92,7 +92,7 @@
 			NK_OpComposite_Xor,
 			NK_OpComposite_Arithmetic
 		};
-		enum class OpBlend : uint8 {
+		enum class NkOpBlend : uint8 {
 			NK_OpBlend_Normal = 0,
 			NK_OpBlend_Multiply,
 			NK_OpBlend_Screen,
@@ -100,16 +100,16 @@
 			NK_OpBlend_Lighten
 		};
 
-		struct Primitive {
-				PrimType type = PrimType::NK_PrimType_Unknown;
+		struct NkPrimitive {
+				NkPrimType type = NkPrimType::NK_PrimType_Unknown;
 				char in[32] = {0}; ///< vide = la sortie de la primitive precedente
 				char in2[32] = {0};
 				char result[32] = {0}; ///< vide = anonyme (seule la suivante la lit)
 				float32 gapX = 0.f, gapY = 0.f;
 				float32 dx = 0.f, dy = 0.f;
 				NkSVGColor color = NkSVGColor::Black();
-				OpComposite op = OpComposite::NK_OpComposite_Over;
-				OpBlend fusion = OpBlend::NK_OpBlend_Normal;
+				NkOpComposite op = NkOpComposite::NK_OpComposite_Over;
+				NkOpBlend fusion = NkOpBlend::NK_OpBlend_Normal;
 				float32 k1 = 0.f, k2 = 0.f, k3 = 0.f, k4 = 0.f;
 				float32 mat[20] = {};
 				bool hasMatrix = false;
@@ -117,15 +117,15 @@
 				int32 nMerges = 0;
 		};
 
-		struct Filter {
+		struct NkFilter {
 				char id[64] = {0};
-				NkVector<Primitive> prims;
+				NkVector<NkPrimitive> prims;
 
-				Filter() = default;
-				Filter(Filter &&) noexcept = default;
-				Filter &operator=(Filter &&) noexcept = default;
-				Filter(const Filter &) = delete;
-				Filter &operator=(const Filter &) = delete;
+				NkFilter() = default;
+				NkFilter(NkFilter &&) noexcept = default;
+				NkFilter &operator=(NkFilter &&) noexcept = default;
+				NkFilter(const NkFilter &) = delete;
+				NkFilter &operator=(const NkFilter &) = delete;
 
 				void Clear() noexcept {
 					id[0] = 0;
@@ -134,13 +134,13 @@
 				}
 		};
 
-		/// Shape interne = un path flatten en polyligne(s), + style cumule + CTM applique.
+		/// NkShape interne = un path flatten en polyligne(s), + style cumule + CTM applique.
 		/// Les xs/ys sont en COORDONNEES DESTINATION (apres ctm + view->out scaling).
 		/// Une shape peut aussi porter une IMAGE (<image>) : ses quatre coins sont
 		/// alors le contour, et `img` les pixels a poser dedans. Les deux vivent dans
 		/// LE MEME vecteur, dans l'ordre du document -- c'est ce qui garde l'ordre de
 		/// peinture entre formes et images (deux listes l'auraient perdu).
-		struct Shape {
+		struct NkShape {
 				NkSVGStyle style;
 				NkVector<float32> xs;
 				NkVector<float32> ys;
@@ -153,8 +153,8 @@
 				// ── <image> ──────────────────────────────────────────────────
 				NkImage img;							///< pixels decodes ; invalide = ce n'est pas une image
 				float32 ix = 0, iy = 0, iw = 0, ih = 0; ///< la boite, en espace UTILISATEUR (avant ctm)
-				FitKind fit = FitKind::NK_FitKind_Meet;
-				Align alignX = Align::NK_Align_Mid, alignY = Align::NK_Align_Mid;
+				NkFitKind fit = NkFitKind::NK_FitKind_Meet;
+				NkAlign alignX = NkAlign::NK_Align_Mid, alignY = NkAlign::NK_Align_Mid;
 
 				// ── le filtre du groupe qui porte cette forme ────────────────
 				char filterRef[64] = {0};
@@ -171,12 +171,12 @@
 					return img.IsValid();
 				}
 
-				Shape() = default;
+				NkShape() = default;
 				// Move uniquement (les NkVector peuvent etre couteux a copier).
-				Shape(Shape &&) noexcept = default;
-				Shape &operator=(Shape &&) noexcept = default;
-				Shape(const Shape &) = delete;
-				Shape &operator=(const Shape &) = delete;
+				NkShape(NkShape &&) noexcept = default;
+				NkShape &operator=(NkShape &&) noexcept = default;
+				NkShape(const NkShape &) = delete;
+				NkShape &operator=(const NkShape &) = delete;
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
@@ -198,7 +198,7 @@
 		// rasterisee, quelle que soit la surface a couvrir -- carreler en repetant le
 		// rendu des formes couterait le nombre de repetitions.
 		// ─────────────────────────────────────────────────────────────────────────────
-		struct Pattern {
+		struct NkPattern {
 				char id[64] = {0};
 				char href[64] = {0}; ///< un pattern peut heriter d'un autre
 				float32 x = 0.f, y = 0.f, w = 0.f, h = 0.f;
@@ -207,13 +207,13 @@
 				bool aViewBox = false;
 				float32 vbX = 0.f, vbY = 0.f, vbW = 0.f, vbH = 0.f;
 				NkSVGTransform xform = NkSVGTransform::Identity(); ///< patternTransform
-				NkVector<Shape> shapes;
+				NkVector<NkShape> shapes;
 
-				Pattern() = default;
-				Pattern(Pattern &&) noexcept = default;
-				Pattern &operator=(Pattern &&) noexcept = default;
-				Pattern(const Pattern &) = delete;
-				Pattern &operator=(const Pattern &) = delete;
+				NkPattern() = default;
+				NkPattern(NkPattern &&) noexcept = default;
+				NkPattern &operator=(NkPattern &&) noexcept = default;
+				NkPattern(const NkPattern &) = delete;
+				NkPattern &operator=(const NkPattern &) = delete;
 
 				void Clear() noexcept {
 					id[0] = 0;
@@ -234,20 +234,20 @@
 		// alpha (mask-type="alpha"). Un degrade du noir au blanc dans un <mask> fait
 		// donc un fondu, ce qu'un <clipPath> ne peut pas exprimer. Les deux se
 		// multiplient de la meme facon, et se cumulent : une seule liste les porte.
-		struct ClipPath {
+		struct NkClipPath {
 				char id[64] = {0};
 				bool userSpace = true;	///< clipPathUnits ; objectBoundingBox = false
 				bool mask = false;		///< <mask> plutot que <clipPath>
 				bool typeAlpha = false; ///< mask-type="alpha" (defaut : luminance)
-				NkVector<Shape> shapes;
+				NkVector<NkShape> shapes;
 
-				ClipPath() = default;
-				ClipPath(ClipPath &&) noexcept = default;
-				ClipPath &operator=(ClipPath &&) noexcept = default;
-				ClipPath(const ClipPath &) = delete;
-				ClipPath &operator=(const ClipPath &) = delete;
+				NkClipPath() = default;
+				NkClipPath(NkClipPath &&) noexcept = default;
+				NkClipPath &operator=(NkClipPath &&) noexcept = default;
+				NkClipPath(const NkClipPath &) = delete;
+				NkClipPath &operator=(const NkClipPath &) = delete;
 
-				/// Remise a zero SANS affectation par deplacement : `NkVector<Shape>`
+				/// Remise a zero SANS affectation par deplacement : `NkVector<NkShape>`
 				/// porte des elements move-only et n'expose pas `operator=(&&)`.
 				void Clear() noexcept {
 					id[0] = 0;
@@ -265,7 +265,7 @@
 		// Le nom est garde ici (relisible par NkSVGImage::SkippedAt) ET journalise :
 		// le test lit la liste, l'humain lit le journal.
 		// ─────────────────────────────────────────────────────────────────────────────
-		struct SkipList {
+		struct NkSkipList {
 				static constexpr int32 kMax = 32;
 				char names[kMax][40] = {};
 				int32 nb = 0;
@@ -291,7 +291,7 @@
 		};
 
 		/// State courant pendant le parsing (push/pop sur <g>).
-		struct ParseState {
+		struct NkParseState {
 				NkSVGStyle style = {};
 				NkSVGTransform xform = NkSVGTransform::Identity();
 				char fillRef[64] = {0}; // herite via cascade <g>
@@ -306,13 +306,13 @@
 		};
 
 		/// Paire (nom, valeur) d'attribut XML. value pointe dans le pool partage.
-		struct AttrPair {
+		struct NkAttrPair {
 				const char *name;
 				const char *value;
 		};
 
 		/// Trouve l'attribut par nom dans la liste (case sensitive).
-		const char *FindAttr(const AttrPair *attrs, int32 n, const char *name) noexcept {
+		const char *FindAttr(const NkAttrPair *attrs, int32 n, const char *name) noexcept {
 			for (int32 i = 0; i < n; ++i) {
 				if (SvgStrCmp(attrs[i].name, name) == 0)
 					return attrs[i].value;

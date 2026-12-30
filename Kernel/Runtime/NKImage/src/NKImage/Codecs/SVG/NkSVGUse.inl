@@ -33,7 +33,7 @@
 		// ═════════════════════════════════════════════════════════════════════════════
 
 		/// Un element referencable : son id, et OU il vit dans le buffer.
-		struct IdRange {
+		struct NkIdRange {
 				char id[64] = {0};
 				char tag[32] = {0};
 				const char *fullStart = nullptr; ///< le '<' du tag ouvrant
@@ -43,9 +43,9 @@
 		};
 
 		/// Contexte d'instanciation, partage par tous les niveaux de <use>.
-		struct UseCtx {
-				NkVector<IdRange> index;
-				NkVector<CssRule> rules;  ///< les regles de tous les <style> du document
+		struct NkUseCtx {
+				NkVector<NkIdRange> index;
+				NkVector<NkCssRule> rules;  ///< les regles de tous les <style> du document
 				char *nameBuf = nullptr;  ///< buffers PARTAGES : reallouer 1 Mo par <use>
 				char *attrPool = nullptr; ///< couterait plus cher que tout le reste
 				int32 depth = 0;
@@ -55,7 +55,7 @@
 		constexpr int32 kMaxUseDepth = 12;
 
 		/// Construit l'index des id. Une passe, une pile : O(n).
-		void IndexIds(const char *start, const char *end, NkVector<IdRange> &out) noexcept {
+		void IndexIds(const char *start, const char *end, NkVector<NkIdRange> &out) noexcept {
 			struct Open {
 					int32 idx;	  ///< entree dans `out`, ou -1 si l'element n'a pas d'id
 					char tag[32]; ///< pour apparier la fermeture
@@ -151,7 +151,7 @@
 
 				int32 idx = -1;
 				if (id[0] && out.Size() < 4096u) {
-					IdRange r;
+					NkIdRange r;
 					SvgStrNCpy(r.id, id, sizeof(r.id) - 1);
 					SvgStrNCpy(r.tag, name, sizeof(r.tag) - 1);
 					r.fullStart = tagStart;
@@ -187,7 +187,7 @@
 		}
 
 		/// Retrouve un element par son id (« #id » ou « id »).
-		const IdRange *FindId(const UseCtx &ctx, const char *href) noexcept {
+		const NkIdRange *FindId(const NkUseCtx &ctx, const char *href) noexcept {
 			if (!href)
 				return nullptr;
 			const char *id = (*href == '#') ? href + 1 : href;

@@ -4,7 +4,7 @@
  *        Mikko Mononen (sans inclure la lib). Single-file rasterizer SVG -> NkImage RGBA.
  * @details Architecture :
  *            1. Parser XML stream-based avec stack pour <g> (push/pop style + transform).
- *            2. Chaque shape produit une Shape interne (path polyligne apres flatten,
+ *            2. Chaque shape produit une NkShape interne (path polyligne apres flatten,
  *               style cumule, CTM cumule deja applique aux points).
  *            3. Rasterizer scanline avec supersample 2x AA, fill-rule nonzero/evenodd,
  *               alpha blending sur l'image RGBA32 destination.
@@ -61,7 +61,7 @@
 //                    // memset et memcpy par NKMemory
 #include "NKCore/NkTraits.h" // 25/12/2026 (lot 3) : traits::NkMove et traits::NkSwap (avant : std::move, std::swap)
 #include "NKCore/Text/NkSnprintf.h" // 25/12/2026 (lot 3) : NkSnprintf (avant : std::snprintf)
-#include "NKContainers/NkCompat.h" // 25/12/2026 (lot 3) : le new de placement (new (impl) SVGImageImpl()), par Foundation
+#include "NKContainers/NkCompat.h" // 25/12/2026 (lot 3) : le new de placement (new (impl) NkSVGImageImpl()), par Foundation
 
 // #include <cstdlib> // 25/12/2026 (lot 3) : rien n'en était employé
 // #include <utility> // 25/12/2026 (lot 3) : remplacé par NKCore/NkTraits.h
@@ -255,15 +255,15 @@ namespace nkentseu {
 	}
 
 	// ═════════════════════════════════════════════════════════════════════════════
-	// SECTION 4 — Structures internes : Shape + PathBuilder + ParseState
+	// SECTION 4 — Structures internes : NkShape + NkPathBuilder + NkParseState
 	// ═════════════════════════════════════════════════════════════════════════════
 
 	namespace {
 
-#include "NKImage/Codecs/SVG/NkSVGTypes.inl"       // SECTION 4 : Shape, PathBuilder, ParseState, dégradés, filtres
+#include "NKImage/Codecs/SVG/NkSVGTypes.inl"       // SECTION 4 : NkShape, NkPathBuilder, NkParseState, dégradés, filtres
 #include "NKImage/Codecs/SVG/NkSVGPath.inl"        // SECTION 5 : construction des chemins, Bézier, arcs
 #include "NKImage/Codecs/SVG/NkSVGStyle.inl"       // SECTION 6 : style, attributs CSS et individuels
-#include "NKImage/Codecs/SVG/NkSVGElements.inl"    // SECTION 7 : une Shape par élément SVG
+#include "NKImage/Codecs/SVG/NkSVGElements.inl"    // SECTION 7 : une NkShape par élément SVG
 #include "NKImage/Codecs/SVG/NkSVGText.inl"        // SECTION 7bis : <text>, contours des glyphes
 #include "NKImage/Codecs/SVG/NkSVGUse.inl"         // SECTION 7ter : <use> et <symbol>
 #include "NKImage/Codecs/SVG/NkSVGParser.inl"      // SECTION 8 : analyseur XML en flux, pile des <g>
@@ -273,19 +273,19 @@ namespace nkentseu {
 
 		/// Donnees opaques d'un NkSVGImage : shapes vectorielles + dimensions natives.
 		/// Pointe par NkSVGImage::mImpl (PIMPL).
-		struct SVGImageImpl {
-				NkVector<Shape> shapes;
-				NkVector<Gradient> gradients;
-				NkVector<Filter> filters;
-				NkVector<ClipPath> clips;
-				NkVector<Pattern> patterns;
+		struct NkSVGImageImpl {
+				NkVector<NkShape> shapes;
+				NkVector<NkGradient> gradients;
+				NkVector<NkFilter> filters;
+				NkVector<NkClipPath> clips;
+				NkVector<NkPattern> patterns;
 				float32 vbX = 0, vbY = 0, vbW = 0, vbH = 0;
 				float32 svgW = 0, svgH = 0;
-				SkipList skips; ///< ce que le decodage a saute (dit une fois par nom)
+				NkSkipList skips; ///< ce que le decodage a saute (dit une fois par nom)
 		};
 
 		/// Trouve un motif par id.
-		const Pattern *FindPattern(const SVGImageImpl *impl, const char *id) noexcept {
+		const NkPattern *FindPattern(const NkSVGImageImpl *impl, const char *id) noexcept {
 			if (!impl || !id || !id[0])
 				return nullptr;
 			for (uint32 i = 0; i < impl->patterns.Size(); ++i)
@@ -295,7 +295,7 @@ namespace nkentseu {
 		}
 
 		/// Trouve un clipPath par id.
-		const ClipPath *FindClip(const SVGImageImpl *impl, const char *id) noexcept {
+		const NkClipPath *FindClip(const NkSVGImageImpl *impl, const char *id) noexcept {
 			if (!impl || !id || !id[0])
 				return nullptr;
 			for (uint32 i = 0; i < impl->clips.Size(); ++i)
@@ -305,7 +305,7 @@ namespace nkentseu {
 		}
 
 		/// Trouve un filtre par id. nullptr si absent (ou sans feDropShadow).
-		const Filter *FindFilter(const SVGImageImpl *impl, const char *id) noexcept {
+		const NkFilter *FindFilter(const NkSVGImageImpl *impl, const char *id) noexcept {
 			if (!impl || !id || !id[0])
 				return nullptr;
 			for (uint32 i = 0; i < impl->filters.Size(); ++i)
@@ -315,7 +315,7 @@ namespace nkentseu {
 		}
 
 		/// Trouve un gradient par id (recherche lineaire). nullptr si absent.
-		const Gradient *FindGradient(const SVGImageImpl *impl, const char *id) noexcept {
+		const NkGradient *FindGradient(const NkSVGImageImpl *impl, const char *id) noexcept {
 			if (!impl || !id || !id[0])
 				return nullptr;
 			for (uint32 i = 0; i < impl->gradients.Size(); ++i) {
@@ -325,13 +325,13 @@ namespace nkentseu {
 			return nullptr;
 		}
 
-		/// Construit une GradPaint (geometrie en pixels destination) pour un ref donne.
+		/// Construit une NkGradPaint (geometrie en pixels destination) pour un ref donne.
 		/// @p localPts = shape deja transformee (pour le bbox objectBoundingBox).
 		/// @p ctm/@p mView = transforms pour le mode userSpaceOnUse.
 		/// @return false si le gradient/les stops sont introuvables.
-		bool BuildGradPaint(const SVGImageImpl *impl, const char *ref, const Shape &localPts, const NkSVGTransform &ctm,
-							const NkSVGTransform &mView, GradPaint &gp) noexcept {
-			const Gradient *g = FindGradient(impl, ref);
+		bool BuildGradPaint(const NkSVGImageImpl *impl, const char *ref, const NkShape &localPts, const NkSVGTransform &ctm,
+							const NkSVGTransform &mView, NkGradPaint &gp) noexcept {
+			const NkGradient *g = FindGradient(impl, ref);
 			if (!g)
 				return false;
 
@@ -341,8 +341,8 @@ namespace nkentseu {
 			// et son etalement. N'heriter que les arrets (ce qu'on faisait) donne des
 			// degrades geometriquement FAUX des qu'un fichier factorise ses
 			// definitions -- une pratique courante des exporteurs.
-			const Gradient *base = g->href[0] ? FindGradient(impl, g->href) : nullptr;
-			const Gradient *sg = g;
+			const NkGradient *base = g->href[0] ? FindGradient(impl, g->href) : nullptr;
+			const NkGradient *sg = g;
 			if (g->stops.IsEmpty() && base)
 				sg = base;
 			if (sg->stops.IsEmpty())
@@ -535,59 +535,59 @@ namespace nkentseu {
 	// ═════════════════════════════════════════════════════════════════════════════
 
 	int32 NkSVGShapeView::ContourCount() const noexcept {
-		const Shape *sh = (const Shape *)mShapePtr;
+		const NkShape *sh = (const NkShape *)mShapePtr;
 		return sh ? (int32)sh->contourStart.Size() : 0;
 	}
 
 	int32 NkSVGShapeView::ContourPointCount(int32 ci) const noexcept {
-		const Shape *sh = (const Shape *)mShapePtr;
+		const NkShape *sh = (const NkShape *)mShapePtr;
 		if (!sh || ci < 0 || (uint32)ci >= sh->contourLen.Size())
 			return 0;
 		return sh->contourLen[(uint32)ci];
 	}
 
 	const float32 *NkSVGShapeView::ContourXs(int32 ci) const noexcept {
-		const Shape *sh = (const Shape *)mShapePtr;
+		const NkShape *sh = (const NkShape *)mShapePtr;
 		if (!sh || ci < 0 || (uint32)ci >= sh->contourStart.Size())
 			return nullptr;
 		return &sh->xs[(uint32)sh->contourStart[(uint32)ci]];
 	}
 
 	const float32 *NkSVGShapeView::ContourYs(int32 ci) const noexcept {
-		const Shape *sh = (const Shape *)mShapePtr;
+		const NkShape *sh = (const NkShape *)mShapePtr;
 		if (!sh || ci < 0 || (uint32)ci >= sh->contourStart.Size())
 			return nullptr;
 		return &sh->ys[(uint32)sh->contourStart[(uint32)ci]];
 	}
 
 	NkSVGColor NkSVGShapeView::FillColor() const noexcept {
-		const Shape *sh = (const Shape *)mShapePtr;
+		const NkShape *sh = (const NkShape *)mShapePtr;
 		return sh ? sh->style.fill : NkSVGColor::Black();
 	}
 
 	NkSVGColor NkSVGShapeView::StrokeColor() const noexcept {
-		const Shape *sh = (const Shape *)mShapePtr;
+		const NkShape *sh = (const NkShape *)mShapePtr;
 		return sh ? sh->style.stroke : NkSVGColor::None();
 	}
 
 	float32 NkSVGShapeView::StrokeWidth() const noexcept {
-		const Shape *sh = (const Shape *)mShapePtr;
+		const NkShape *sh = (const NkShape *)mShapePtr;
 		return sh ? sh->style.strokeWidth : 1.f;
 	}
 
 	float32 NkSVGShapeView::Opacity() const noexcept {
-		const Shape *sh = (const Shape *)mShapePtr;
+		const NkShape *sh = (const NkShape *)mShapePtr;
 		return sh ? sh->style.opacity : 1.f;
 	}
 
 	bool NkSVGShapeView::FillEvenOdd() const noexcept {
-		const Shape *sh = (const Shape *)mShapePtr;
+		const NkShape *sh = (const NkShape *)mShapePtr;
 		return sh && sh->style.fillEvenOdd;
 	}
 
 	int32 NkSVGShapeView::Triangulate(NkVector<float32> &outXs, NkVector<float32> &outYs, NkVector<uint32> &outIndices,
 									  uint32 baseIndex) const noexcept {
-		const Shape *sh = (const Shape *)mShapePtr;
+		const NkShape *sh = (const NkShape *)mShapePtr;
 		if (!sh)
 			return 0;
 
@@ -645,18 +645,18 @@ namespace nkentseu {
 		const char *xml = reinterpret_cast<const char *>(data);
 
 		// Alloc impl + parse.
-		SVGImageImpl *impl = (SVGImageImpl *)NkAlloc(sizeof(SVGImageImpl));
+		NkSVGImageImpl *impl = (NkSVGImageImpl *)NkAlloc(sizeof(NkSVGImageImpl));
 		if (!impl)
 			return nullptr;
-		new (impl) SVGImageImpl();
-		UseCtx useCtx; // l'index des id vit le temps du decodage, pas au-dela
+		new (impl) NkSVGImageImpl();
+		NkUseCtx useCtx; // l'index des id vit le temps du decodage, pas au-dela
 		ParseSVGDocument(xml, size, impl->shapes, impl->gradients, impl->filters, impl->clips, impl->patterns,
 						 impl->vbX, impl->vbY, impl->vbW, impl->vbH, impl->svgW, impl->svgH, impl->skips, baseDir,
 						 glyphs, useCtx);
 
 		// Si parsing a echoue (aucun shape ET aucune viewBox), on libere.
 		if (impl->shapes.IsEmpty() && impl->vbW <= 0.f && impl->svgW <= 0.f) {
-			impl->~SVGImageImpl();
+			impl->~NkSVGImageImpl();
 			NkFree(impl);
 			return nullptr;
 		}
@@ -674,7 +674,7 @@ namespace nkentseu {
 		// Alloc l'image vectorielle (objet + impl).
 		NkSVGImage *svg = (NkSVGImage *)NkAlloc(sizeof(NkSVGImage));
 		if (!svg) {
-			impl->~SVGImageImpl();
+			impl->~NkSVGImageImpl();
 			NkFree(impl);
 			return nullptr;
 		}
@@ -718,7 +718,7 @@ namespace nkentseu {
 	}
 
 	NkImage NkSVGImage::Rasterize(int32 outW, int32 outH) const noexcept {
-		const SVGImageImpl *impl = (const SVGImageImpl *)mImpl;
+		const NkSVGImageImpl *impl = (const NkSVGImageImpl *)mImpl;
 		if (!impl)
 			return NkImage();
 
@@ -762,10 +762,10 @@ namespace nkentseu {
 		//    Le bloc vivait dans `peindre` (plus bas) ; il est DEPLACE ici, mot pour mot
 		//    (seul mView devient `vers`), pour servir aussi au contenu d'un <mask>, qui
 		//    ne peignait que les remplissages : voir maskOf.
-		auto paintStroke = [&](NkImage &target, const Shape &src, const Shape &local, const NkSVGTransform &to,
+		auto paintStroke = [&](NkImage &target, const NkShape &src, const NkShape &local, const NkSVGTransform &to,
 							   const uint8 *mask) {
 			// ── Rasterise le stroke si present ─────────────────────────────────
-			// On construit une nouvelle Shape "ruban" autour des contours et on
+			// On construit une nouvelle NkShape "ruban" autour des contours et on
 			// la rasterise comme un fill avec la couleur stroke. strokeWidth est
 			// en unites SVG (avant view->out scale) : on le convertit en pixels
 			// via la moyenne des facteurs du mView (mView est diagonal en pratique).
@@ -775,7 +775,7 @@ namespace nkentseu {
 				const float32 sy = math::NkSqrt(to.c * to.c + to.d * to.d);
 				const float32 swPx = src.style.strokeWidth * ((sx + sy) * 0.5f);
 				if (swPx >= 0.1f) {
-					Shape strokeShape;
+					NkShape strokeShape;
 					strokeShape.style = src.style;
 					// RasterizeShape regarde "fill" -> on copie stroke dedans.
 					strokeShape.style.fill = src.style.stroke;
@@ -784,8 +784,8 @@ namespace nkentseu {
 					// LES TIRETS D'ABORD : on coupe le chemin, puis on epaissit chaque
 					// morceau -- l'inverse (effacer des bouts du ruban) ne saurait pas
 					// donner ses terminaisons a chaque tiret.
-					Shape dashes;
-					const Shape *toThicken = &local;
+					NkShape dashes;
+					const NkShape *toThicken = &local;
 					if (src.style.nDashes > 0) {
 						const float32 scaleDash = (sx + sy) * 0.5f;
 						SplitIntoDashes(local, src.style, scaleDash, dashes);
@@ -793,7 +793,7 @@ namespace nkentseu {
 					}
 					BuildStrokeShape(*toThicken, swPx * 0.5f, src.style.strokeLineCap, src.style.strokeLineJoin,
 									 src.style.strokeMiterLimit, strokeShape);
-					GradPaint strokeGP;
+					NkGradPaint strokeGP;
 					bool hasStrokeGP = false;
 					if (src.strokeRef[0])
 						hasStrokeGP = BuildGradPaint(impl, src.strokeRef, strokeShape, src.ctm, to, strokeGP);
@@ -805,10 +805,10 @@ namespace nkentseu {
 			}
 		};
 
-		auto maskOf = [&](const char *ref, const Shape &forShape) -> const uint8 * {
+		auto maskOf = [&](const char *ref, const NkShape &forShape) -> const uint8 * {
 			if (!ref || !ref[0])
 				return nullptr;
-			const ClipPath *cp = FindClip(impl, ref);
+			const NkClipPath *cp = FindClip(impl, ref);
 			if (!cp || cp->shapes.IsEmpty())
 				return nullptr;
 			// objectBoundingBox : le clip est decrit dans le carre unite de la boite
@@ -847,8 +847,8 @@ namespace nkentseu {
 			if (!buffer.IsValid())
 				return nullptr;
 			for (uint32 f = 0; f < cp->shapes.Size(); ++f) {
-				const Shape &src = cp->shapes[f];
-				Shape loc;
+				const NkShape &src = cp->shapes[f];
+				NkShape loc;
 				loc.style = src.style;
 				if (!cp->mask) {
 					// UN DECOUPAGE NE CONNAIT QUE DEDANS / DEHORS : la couleur des
@@ -877,7 +877,7 @@ namespace nkentseu {
 				// `fill="url(#g)"` n'est pas une couleur lisible et retombe sur du
 				// NOIR -- or un masque noir cache tout : le fondu, qui est l'usage
 				// principal d'un <mask>, rendait une image entierement vide.
-				GradPaint gp;
+				NkGradPaint gp;
 				bool aGrad = false;
 				if (cp->mask && src.fillRef[0])
 					aGrad = BuildGradPaint(impl, src.fillRef, loc, src.ctm, toDest, gp);
@@ -919,7 +919,7 @@ namespace nkentseu {
 		/// L'INTERSECTION des masques herites. Un seul clip : on rend le sien, sans
 		/// copie. Plusieurs : on multiplie -- ne garder que ce que TOUS gardent.
 		NkVector<uint8> clipComposed;
-		auto clipDe = [&](const Shape &src) -> const uint8 * {
+		auto clipDe = [&](const NkShape &src) -> const uint8 * {
 			if (src.nClips <= 0)
 				return nullptr;
 			if (src.nClips == 1)
@@ -953,15 +953,15 @@ namespace nkentseu {
 		/// @return false si le motif est inconnu ou vide (l'appelant ne peint alors
 		///         RIEN plutot qu'un aplat noir : une reference morte n'est pas une
 		///         couleur).
-		auto patternFor = [&](const char *ref, const Shape &forShape, PatternPaint &mp) -> bool {
-			const Pattern *m = FindPattern(impl, ref);
+		auto patternFor = [&](const char *ref, const NkShape &forShape, NkPatternPaint &mp) -> bool {
+			const NkPattern *m = FindPattern(impl, ref);
 			if (!m)
 				return false;
 			// un pattern peut heriter le CONTENU d'un autre (href) : c'est ainsi que
 			// les exporteurs declinent un motif en plusieurs couleurs.
-			const Pattern *content = m;
+			const NkPattern *content = m;
 			if (m->shapes.IsEmpty() && m->href[0]) {
-				const Pattern *h = FindPattern(impl, m->href);
+				const NkPattern *h = FindPattern(impl, m->href);
 				if (h)
 					content = h;
 			}
@@ -1042,8 +1042,8 @@ namespace nkentseu {
 				else
 					toTile = NkSVGTransform::Scale((float32)tw, (float32)th);
 				for (uint32 f = 0; f < content->shapes.Size(); ++f) {
-					const Shape &sf = content->shapes[f];
-					Shape loc;
+					const NkShape &sf = content->shapes[f];
+					NkShape loc;
 					loc.style = sf.style;
 					loc.style.visible = true;
 					for (uint32 k = 0; k < sf.xs.Size(); ++k) {
@@ -1056,7 +1056,7 @@ namespace nkentseu {
 						loc.contourStart.PushBack(sf.contourStart[k]);
 						loc.contourLen.PushBack(sf.contourLen[k]);
 					}
-					GradPaint gp;
+					NkGradPaint gp;
 					bool aGrad = false;
 					if (sf.fillRef[0])
 						aGrad = BuildGradPaint(impl, sf.fillRef, loc, sf.ctm, toTile, gp);
@@ -1078,31 +1078,31 @@ namespace nkentseu {
 			return true;
 		};
 
-		auto paint = [&](NkImage &target, const Shape &src) {
+		auto paint = [&](NkImage &target, const NkShape &src) {
 			// ── UNE IMAGE SE POSE (pas de remplissage, pas de trait) ───────────
 			if (src.IsImage()) {
-				Shape placer;
-				placer.style = src.style;
-				placer.ix = src.ix;
-				placer.iy = src.iy;
-				placer.iw = src.iw;
-				placer.ih = src.ih;
-				placer.fit = src.fit;
-				placer.alignX = src.alignX;
-				placer.alignY = src.alignY;
+				NkShape imageShape;
+				imageShape.style = src.style;
+				imageShape.ix = src.ix;
+				imageShape.iy = src.iy;
+				imageShape.iw = src.iw;
+				imageShape.ih = src.ih;
+				imageShape.fit = src.fit;
+				imageShape.alignX = src.alignX;
+				imageShape.alignY = src.alignY;
 				for (uint32 k = 0; k < src.xs.Size(); ++k) {
 					float32 x = src.xs[k], y = src.ys[k];
 					mView.Apply(x, y);
-					placer.xs.PushBack(x);
-					placer.ys.PushBack(y);
+					imageShape.xs.PushBack(x);
+					imageShape.ys.PushBack(y);
 				}
 				// les pixels sont REFERENCES, jamais copies ni deplaces : Rasterize()
 				// reste const et rejouable a plusieurs tailles, comme son contrat le dit.
-				RasterizeImage(target, placer, src.img, mView * src.ctm);
+				RasterizeImage(target, imageShape, src.img, mView * src.ctm);
 				return;
 			}
-			// Construit un Shape transforme localement (sans toucher la source).
-			Shape local;
+			// Construit un NkShape transforme localement (sans toucher la source).
+			NkShape local;
 			local.style = src.style;
 			local.xs.Reserve(src.xs.Size());
 			local.ys.Reserve(src.ys.Size());
@@ -1117,8 +1117,8 @@ namespace nkentseu {
 				local.contourLen.PushBack(src.contourLen[k]);
 			}
 			// ── Rasterise le fill (couleur unie OU gradient) ───────────────────
-			GradPaint fillGP;
-			PatternPaint fillMP;
+			NkGradPaint fillGP;
+			NkPatternPaint fillMP;
 			bool hasFillGP = false, hasFillMP = false;
 			if (src.fillRef[0]) {
 				hasFillGP = BuildGradPaint(impl, src.fillRef, local, src.ctm, mView, fillGP);
@@ -1154,7 +1154,7 @@ namespace nkentseu {
 			uint32 j = i;
 			while (j < impl->shapes.Size() && impl->shapes[j].filterInst == inst)
 				++j;
-			const Filter *fl = FindFilter(impl, impl->shapes[i].filterRef);
+			const NkFilter *fl = FindFilter(impl, impl->shapes[i].filterRef);
 			NkImage layer;
 			if (fl)
 				layer = NkImage::Alloc(outW, outH, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
@@ -1179,35 +1179,35 @@ namespace nkentseu {
 	}
 
 	int32 NkSVGImage::NaturalWidth() const noexcept {
-		const SVGImageImpl *impl = (const SVGImageImpl *)mImpl;
+		const NkSVGImageImpl *impl = (const NkSVGImageImpl *)mImpl;
 		return impl ? (int32)impl->svgW : 0;
 	}
 
 	int32 NkSVGImage::NaturalHeight() const noexcept {
-		const SVGImageImpl *impl = (const SVGImageImpl *)mImpl;
+		const NkSVGImageImpl *impl = (const NkSVGImageImpl *)mImpl;
 		return impl ? (int32)impl->svgH : 0;
 	}
 
 	int32 NkSVGImage::SkippedCount() const noexcept {
-		const SVGImageImpl *impl = (const SVGImageImpl *)mImpl;
+		const NkSVGImageImpl *impl = (const NkSVGImageImpl *)mImpl;
 		return impl ? impl->skips.nb : 0;
 	}
 
 	const char *NkSVGImage::SkippedAt(int32 idx) const noexcept {
-		const SVGImageImpl *impl = (const SVGImageImpl *)mImpl;
+		const NkSVGImageImpl *impl = (const NkSVGImageImpl *)mImpl;
 		if (!impl || idx < 0 || idx >= impl->skips.nb)
 			return nullptr;
 		return impl->skips.names[idx];
 	}
 
 	int32 NkSVGImage::ShapeCount() const noexcept {
-		const SVGImageImpl *impl = (const SVGImageImpl *)mImpl;
+		const NkSVGImageImpl *impl = (const NkSVGImageImpl *)mImpl;
 		return impl ? (int32)impl->shapes.Size() : 0;
 	}
 
 	NkSVGShapeView NkSVGImage::GetShape(int32 idx) const noexcept {
 		NkSVGShapeView v;
-		const SVGImageImpl *impl = (const SVGImageImpl *)mImpl;
+		const NkSVGImageImpl *impl = (const NkSVGImageImpl *)mImpl;
 		if (!impl || idx < 0 || (uint32)idx >= impl->shapes.Size())
 			return v;
 		v.mShapePtr = &impl->shapes[(uint32)idx];
@@ -1216,7 +1216,7 @@ namespace nkentseu {
 
 	bool NkSVGImage::TriangulateAll(NkVector<float32> &outXs, NkVector<float32> &outYs, NkVector<uint32> &outIndices,
 									NkVector<uint32> &outTriColors) const noexcept {
-		const SVGImageImpl *impl = (const SVGImageImpl *)mImpl;
+		const NkSVGImageImpl *impl = (const NkSVGImageImpl *)mImpl;
 		if (!impl)
 			return false;
 		outXs.Clear();
@@ -1224,7 +1224,7 @@ namespace nkentseu {
 		outIndices.Clear();
 		outTriColors.Clear();
 		for (uint32 i = 0; i < impl->shapes.Size(); ++i) {
-			const Shape &sh = impl->shapes[i];
+			const NkShape &sh = impl->shapes[i];
 			if (sh.style.fill.none)
 				continue;
 			// Triangulate cette shape : chaque triangle produit hérite la couleur fill.
@@ -1245,9 +1245,9 @@ namespace nkentseu {
 	}
 
 	void NkSVGImage::Free() noexcept {
-		SVGImageImpl *impl = (SVGImageImpl *)mImpl;
+		NkSVGImageImpl *impl = (NkSVGImageImpl *)mImpl;
 		if (impl) {
-			impl->~SVGImageImpl();
+			impl->~NkSVGImageImpl();
 			NkFree(impl);
 			mImpl = nullptr;
 		}

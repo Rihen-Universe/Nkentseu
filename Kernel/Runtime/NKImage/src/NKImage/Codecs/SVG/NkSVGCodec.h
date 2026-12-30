@@ -391,7 +391,7 @@ namespace nkentseu {
 
 		private:
 			friend class NkSVGImage;
-			const void *mShapePtr = nullptr; // pointe sur Shape interne
+			const void *mShapePtr = nullptr; // pointe sur NkShape interne
 	};
 
 	/**
@@ -548,8 +548,8 @@ namespace nkentseu {
 			~NkSVGImage() noexcept = default;
 			NkSVGImage(const NkSVGImage &) = delete;
 			NkSVGImage &operator=(const NkSVGImage &) = delete;
-			// PIMPL : la structure interne (NkVector<Shape> + viewBox) est dans le
-			// .cpp pour eviter d'exposer Shape dans l'API publique.
+			// PIMPL : la structure interne (NkVector<NkShape> + viewBox) est dans le
+			// .cpp pour eviter d'exposer NkShape dans l'API publique.
 			void *mImpl = nullptr;
 	};
 

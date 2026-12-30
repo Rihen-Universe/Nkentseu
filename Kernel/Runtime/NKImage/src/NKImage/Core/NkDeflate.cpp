@@ -10,7 +10,7 @@
  */
 
 #include "NKImage/Core/NkImage.h"
-#include "NKImage/Core/NkImageMemory.h" // nkMemcpy, nkMemset
+#include "NKImage/Core/NkImageMemory.h" // NkImageCopyBytes, NkImageSetBytes
 
 namespace nkentseu {
 	using namespace nkentseu::memory;
@@ -206,8 +206,8 @@ namespace nkentseu {
 		int32 sizes[17]; // nombre de codes pour chaque longueur 0..16
 
 		// Zéro-init des structures de sortie
-		nkMemset(sizes, 0, sizeof(sizes));
-		nkMemset(h.fast, 0, sizeof(h.fast));
+		NkImageSetBytes(sizes, 0, sizeof(sizes));
+		NkImageSetBytes(h.fast, 0, sizeof(h.fast));
 
 		// Passe 1 : compte les symboles par longueur de code
 		for (i = 0; i < num; ++i) {
@@ -219,7 +219,7 @@ namespace nkentseu {
 		// Validation : on ne peut pas avoir plus de 2^l codes de longueur l
 		for (i = 1; i < 16; ++i) {
 			if (sizes[i] > (1 << i)) {
-				nkMemset(&h, 0, sizeof(h));
+				NkImageSetBytes(&h, 0, sizeof(h));
 				return false;
 			}
 		}
@@ -234,7 +234,7 @@ namespace nkentseu {
 			code += sizes[i];
 			if (sizes[i] && code - 1 >= (1 << i)) {
 				// Dépassement de capacité : liste invalide
-				nkMemset(&h, 0, sizeof(h));
+				NkImageSetBytes(&h, 0, sizeof(h));
 				return false;
 			}
 			// maxcode[i] pré-shifté de (16-i) bits pour le slow path :
@@ -462,7 +462,7 @@ namespace nkentseu {
 		}
 
 		// Copie verbatim des données non compressées
-		nkMemcpy(z.out + z.outPos, z.data + z.pos, len);
+		NkImageCopyBytes(z.out + z.outPos, z.data + z.pos, len);
 		z.pos += len;
 		z.outPos += len;
 		return true;

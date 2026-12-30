@@ -178,7 +178,7 @@
 		// est IGNORE ET NOMME plutot qu'apparie de travers -- appliquer une regle au
 		// mauvais element est pire que ne pas l'appliquer.
 		// ═════════════════════════════════════════════════════════════════════════════
-		struct CssRule {
+		struct NkCssRule {
 				char type[32] = {0}; ///< « rect » ; vide = `*`
 				char cls[64] = {0};	 ///< « st0 » sans le point ; vide = aucune
 				char id[64] = {0};	 ///< sans le dièse ; vide = aucun
@@ -189,7 +189,7 @@
 
 		/// Decompose UN selecteur simple (« rect.st0#a ») en ses trois parties.
 		/// @return false si on y voit autre chose (combinateur, pseudo-classe...).
-		bool ReadSelector(const char *start, const char *end, CssRule &r) noexcept {
+		bool ReadSelector(const char *start, const char *end, NkCssRule &r) noexcept {
 			int32 n = 0;
 			char current = 't'; // t=type, c=classe, i=id
 			char *target = r.type;
@@ -230,7 +230,7 @@
 		/// Collecte toutes les regles de tous les blocs <style> du document. Une
 		/// PRE-PASSE, comme l'index des id : une regle peut etre ecrite APRES les
 		/// elements qu'elle habille.
-		void CollectCSS(const char *start, const char *end, NkVector<CssRule> &out, SkipList &skips) noexcept {
+		void CollectCSS(const char *start, const char *end, NkVector<NkCssRule> &out, NkSkipList &skips) noexcept {
 			int32 order = 0;
 			const char *p = start;
 			while (p < end) {
@@ -305,7 +305,7 @@
 						while (end2 > start2 && IsSpace(end2[-1]))
 							--end2;
 						if (start2 < end2 && out.Size() < 512u) {
-							CssRule r;
+							NkCssRule r;
 							if (ReadSelector(start2, end2, r)) {
 								usize k = 0;
 								for (const char *d = declStart; d < declEnd && k + 1 < sizeof(r.decl); ++d)
@@ -326,7 +326,7 @@
 		}
 
 		/// La regle s'applique-t-elle a cet element ?
-		bool CorrespondCSS(const CssRule &r, const char *tag, const char *classes, const char *id) noexcept {
+		bool CorrespondCSS(const NkCssRule &r, const char *tag, const char *classes, const char *id) noexcept {
 			if (r.type[0] && (!tag || SvgStrCmp(r.type, tag) != 0))
 				return false;
 			if (r.id[0] && (!id || SvgStrCmp(r.id, id) != 0))
@@ -358,8 +358,8 @@
 		/// Le codec appliquait `style=""` AVANT les attributs, donc un `fill="red"`
 		/// ecrase par un `style="fill:blue"` gagnait quand meme. Corrige ici.
 		/// @param regles  les regles du document, ou nullptr (aucun <style>)
-		NkSVGStyle MergeStyle(const NkSVGStyle &parent, const AttrPair *attrs, int32 n,
-							  const NkVector<CssRule> *rules = nullptr, const char *tag = nullptr) noexcept {
+		NkSVGStyle MergeStyle(const NkSVGStyle &parent, const NkAttrPair *attrs, int32 n,
+							  const NkVector<NkCssRule> *rules = nullptr, const char *tag = nullptr) noexcept {
 			NkSVGStyle s = parent;
 			const char *css = FindAttr(attrs, n, "style");
 
@@ -380,9 +380,9 @@
 					// regle applicable de rang immediatement superieur au precedent.
 					int32 lastSpec = -1, lastOrder = -1;
 					for (;;) {
-						const CssRule *chosen = nullptr;
+						const NkCssRule *chosen = nullptr;
 						for (uint32 i = 0; i < rules->Size(); ++i) {
-							const CssRule &r = (*rules)[i];
+							const NkCssRule &r = (*rules)[i];
 							const int32 rank = r.spec;
 							if (rank < lastSpec || (rank == lastSpec && r.order <= lastOrder))
 								continue;
@@ -488,7 +488,7 @@
 		}
 
 		/// Met a jour fillRef/strokeRef (deja herites) selon style="" puis attrs individuels.
-		void UpdateRefs(char *fillRef, char *strokeRef, const AttrPair *attrs, int32 n) noexcept {
+		void UpdateRefs(char *fillRef, char *strokeRef, const NkAttrPair *attrs, int32 n) noexcept {
 			const char *css = FindAttr(attrs, n, "style");
 			if (css) {
 				char buf[80];
@@ -520,9 +520,9 @@
 			return v;
 		}
 
-		/// Lit un <stop> -> GradStop (offset + stop-color * stop-opacity).
-		GradStop ReadStop(const AttrPair *a, int32 n) noexcept {
-			GradStop st;
+		/// Lit un <stop> -> NkGradStop (offset + stop-color * stop-opacity).
+		NkGradStop ReadStop(const NkAttrPair *a, int32 n) noexcept {
+			NkGradStop st;
 			const char *css = FindAttr(a, n, "style");
 			char cbuf[80], obuf[32];
 
@@ -552,8 +552,8 @@
 			return st;
 		}
 
-		/// Applique une matrice a tous les points d'une Shape (in-place).
-		void ApplyTransform(Shape &sh, const NkSVGTransform &m) noexcept {
+		/// Applique une matrice a tous les points d'une NkShape (in-place).
+		void ApplyTransform(NkShape &sh, const NkSVGTransform &m) noexcept {
 			for (uint32 i = 0; i < sh.xs.Size(); ++i) {
 				float32 x = sh.xs[i], y = sh.ys[i];
 				m.Apply(x, y);

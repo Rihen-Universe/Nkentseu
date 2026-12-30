@@ -1,6 +1,6 @@
 /**
  * @file NkSVGPath.inl
- * @brief La construction des chemins du codec SVG (SECTION 5) : PathBuilder, l'aplatissement des courbes de
+ * @brief La construction des chemins du codec SVG (SECTION 5) : NkPathBuilder, l'aplatissement des courbes de
  *        Bézier et les arcs, la lecture de l'attribut d.
  * @note Morceau de NkSVGCodec.cpp, inclus DANS son espace de noms anonyme, après NkSVGTypes.inl : il ne se
  *       compile pas seul et ne s'inclut nulle part ailleurs.
@@ -9,18 +9,18 @@
  */
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// SECTION 5 — Construction des paths : PathBuilder + Bezier flatten + Arc
+		// SECTION 5 — Construction des paths : NkPathBuilder + Bezier flatten + Arc
 		// ─────────────────────────────────────────────────────────────────────────────
 
-		/// Helper qui pousse des segments dans une Shape. Gere les contours (M ouvre,
+		/// Helper qui pousse des segments dans une NkShape. Gere les contours (M ouvre,
 		/// Z ferme) + curseur courant + reflexion ctrl points (S/T).
-		struct PathBuilder {
-				Shape &sh;
+		struct NkPathBuilder {
+				NkShape &sh;
 				float32 curX = 0, curY = 0;		// position du curseur
 				float32 startX = 0, startY = 0; // debut du contour courant
 				bool inContour = false;
 
-				explicit PathBuilder(Shape &s) noexcept : sh(s) {
+				explicit NkPathBuilder(NkShape &s) noexcept : sh(s) {
 				}
 
 				void StartContour(float32 x, float32 y) noexcept {
@@ -72,7 +72,7 @@
 		/// servent (kQuarterTurnDepth) : la tolerance est en unites du DESSIN, avant la mise a l'echelle de la sortie ;
 		/// un cercle de rayon 20 sortait en segments de 11 degres, et pres d'un point cardinal la corde rentrait
 		/// jusqu'a 0,07 px dans le pixel qui touche l'axe (couvert a 94 % au lieu de 100 %, temoin K3 de TestSVG.cpp).
-		void FlattenCubic(PathBuilder &pb, float32 x0, float32 y0, float32 x1, float32 y1, float32 x2, float32 y2,
+		void FlattenCubic(NkPathBuilder &pb, float32 x0, float32 y0, float32 x1, float32 y1, float32 x2, float32 y2,
 						  float32 x3, float32 y3, int32 depth = 0, int32 minDepth = 0) noexcept {
 			constexpr float32 kTol2 = 0.25f; // (0.5 px)^2
 			constexpr int32 kMaxDepth = 12;
@@ -109,7 +109,7 @@
 		constexpr float32 kArcStep = 0.04908738521234052f;
 
 		/// Flatten quadratique Bezier (eleve en cubique : c1 = p0+2/3(p1-p0), c2 = p2+2/3(p1-p2)).
-		void FlattenQuad(PathBuilder &pb, float32 x0, float32 y0, float32 x1, float32 y1, float32 x2,
+		void FlattenQuad(NkPathBuilder &pb, float32 x0, float32 y0, float32 x1, float32 y1, float32 x2,
 						 float32 y2) noexcept {
 			const float32 cx1 = x0 + (2.f / 3.f) * (x1 - x0);
 			const float32 cy1 = y0 + (2.f / 3.f) * (y1 - y0);
@@ -120,7 +120,7 @@
 
 		/// Convertit un arc elliptique en sequence de Beziers cubiques (W3C SVG 1.1).
 		/// @p x1,y1 = position depart, @p x2,y2 = position arrivee.
-		void FlattenArc(PathBuilder &pb, float32 x1, float32 y1, float32 rx, float32 ry, float32 angleDeg,
+		void FlattenArc(NkPathBuilder &pb, float32 x1, float32 y1, float32 rx, float32 ry, float32 angleDeg,
 						bool largeArc, bool sweep, float32 x2, float32 y2) noexcept {
 			if (rx == 0.f || ry == 0.f) {
 				pb.LineTo(x2, y2);
@@ -209,7 +209,7 @@
 		/// Parser de l'attribut d="..." pour <path>.
 		/// Decode toutes les commandes SVG, applique relative/absolue, gere les
 		/// repetitions implicites (M suivi de coords = ML, M etc.).
-		void ParsePathD(const char *d, PathBuilder &pb) noexcept {
+		void ParsePathD(const char *d, NkPathBuilder &pb) noexcept {
 			if (!d)
 				return;
 			const char *p = d;

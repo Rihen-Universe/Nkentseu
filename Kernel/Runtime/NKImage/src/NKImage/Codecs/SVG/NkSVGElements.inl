@@ -1,6 +1,6 @@
 /**
  * @file NkSVGElements.inl
- * @brief Les constructeurs de Shape du codec SVG (SECTION 7), un par élément : rect, circle, ellipse, line,
+ * @brief Les constructeurs de NkShape du codec SVG (SECTION 7), un par élément : rect, circle, ellipse, line,
  *        polyline, polygon, path et image.
  * @note Morceau de NkSVGCodec.cpp, inclus DANS son espace de noms anonyme, après NkSVGStyle.inl : il ne se
  *       compile pas seul et ne s'inclut nulle part ailleurs.
@@ -9,10 +9,10 @@
  */
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// SECTION 7 — Constructeurs de Shape par tag SVG
+		// SECTION 7 — Constructeurs de NkShape par tag SVG
 		// ─────────────────────────────────────────────────────────────────────────────
 
-		void ShapeFromRect(NkVector<Shape> &shapes, const AttrPair *a, int32 n, const ParseState &st) noexcept {
+		void ShapeFromRect(NkVector<NkShape> &shapes, const NkAttrPair *a, int32 n, const NkParseState &st) noexcept {
 			const char *sw = FindAttr(a, n, "width");
 			const char *sh = FindAttr(a, n, "height");
 			if (!sw || !sh)
@@ -50,9 +50,9 @@
 			if (ry > h * 0.5f)
 				ry = h * 0.5f;
 
-			Shape s2;
+			NkShape s2;
 			s2.style = st.style;
-			PathBuilder pb(s2);
+			NkPathBuilder pb(s2);
 			if (rx > 0.f && ry > 0.f) {
 				constexpr float32 k = 0.5522847498307933f;
 				const float32 cx = rx * k, cy = ry * k;
@@ -78,7 +78,7 @@
 		}
 
 		/// Cercle : approxime par 4 Beziers cubiques (k = (4/3)*tan(pi/8) ≈ 0.5523).
-		void ShapeFromCircle(NkVector<Shape> &shapes, const AttrPair *a, int32 n, const ParseState &st) noexcept {
+		void ShapeFromCircle(NkVector<NkShape> &shapes, const NkAttrPair *a, int32 n, const NkParseState &st) noexcept {
 			const char *sr = FindAttr(a, n, "r");
 			if (!sr)
 				return;
@@ -87,9 +87,9 @@
 			const float32 r = ParseFloat(sr);
 			if (r <= 0)
 				return;
-			Shape s2;
+			NkShape s2;
 			s2.style = st.style;
-			PathBuilder pb(s2);
+			NkPathBuilder pb(s2);
 			const float32 k = 0.5522847498307933f;
 			// (19/12/2026) chaque quart coupe au moins a kQuarterTurnDepth (32 segments).
 			constexpr int32 p = kQuarterTurnDepth;
@@ -103,7 +103,7 @@
 			shapes.PushBack(traits::NkMove(s2));
 		}
 
-		void ShapeFromEllipse(NkVector<Shape> &shapes, const AttrPair *a, int32 n, const ParseState &st) noexcept {
+		void ShapeFromEllipse(NkVector<NkShape> &shapes, const NkAttrPair *a, int32 n, const NkParseState &st) noexcept {
 			const char *srx = FindAttr(a, n, "rx");
 			const char *sry = FindAttr(a, n, "ry");
 			if (!srx || !sry)
@@ -113,9 +113,9 @@
 			const float32 rx = ParseFloat(srx), ry = ParseFloat(sry);
 			if (rx <= 0 || ry <= 0)
 				return;
-			Shape s2;
+			NkShape s2;
 			s2.style = st.style;
-			PathBuilder pb(s2);
+			NkPathBuilder pb(s2);
 			const float32 k = 0.5522847498307933f;
 			// (19/12/2026) chaque quart coupe au moins a kQuarterTurnDepth (32 segments).
 			constexpr int32 p = kQuarterTurnDepth;
@@ -129,24 +129,24 @@
 			shapes.PushBack(traits::NkMove(s2));
 		}
 
-		void ShapeFromLine(NkVector<Shape> &shapes, const AttrPair *a, int32 n, const ParseState &st) noexcept {
-			Shape s2;
+		void ShapeFromLine(NkVector<NkShape> &shapes, const NkAttrPair *a, int32 n, const NkParseState &st) noexcept {
+			NkShape s2;
 			s2.style = st.style;
-			PathBuilder pb(s2);
+			NkPathBuilder pb(s2);
 			pb.StartContour(ParseFloat(FindAttr(a, n, "x1")), ParseFloat(FindAttr(a, n, "y1")));
 			pb.LineTo(ParseFloat(FindAttr(a, n, "x2")), ParseFloat(FindAttr(a, n, "y2")));
 			ApplyTransform(s2, st.xform);
 			shapes.PushBack(traits::NkMove(s2));
 		}
 
-		void ShapeFromPolygon(NkVector<Shape> &shapes, const AttrPair *a, int32 n, const ParseState &st,
+		void ShapeFromPolygon(NkVector<NkShape> &shapes, const NkAttrPair *a, int32 n, const NkParseState &st,
 							  bool closed) noexcept {
 			const char *pts = FindAttr(a, n, "points");
 			if (!pts)
 				return;
-			Shape s2;
+			NkShape s2;
 			s2.style = st.style;
-			PathBuilder pb(s2);
+			NkPathBuilder pb(s2);
 			const char *p = pts;
 			bool first = true;
 			while (*p) {
@@ -258,19 +258,19 @@
 
 		/// Lit « <align> [meet|slice] » en entier : l'ajustement ET les deux
 		/// alignements. Le defaut de la norme est `xMidYMid meet`.
-		void ReadPreserveAspectRatio(const char *par, FitKind &fit, Align &ax, Align &ay) noexcept {
-			fit = FitKind::NK_FitKind_Meet;
-			ax = ay = Align::NK_Align_Mid;
+		void ReadPreserveAspectRatio(const char *par, NkFitKind &fit, NkAlign &ax, NkAlign &ay) noexcept {
+			fit = NkFitKind::NK_FitKind_Meet;
+			ax = ay = NkAlign::NK_Align_Mid;
 			if (!par)
 				return;
 			const char *p = SkipWS(par);
 			if (SvgStrNCmp(p, "none", 4) == 0) {
-				fit = FitKind::NK_FitKind_None;
+				fit = NkFitKind::NK_FitKind_None;
 				return;
 			}
 			for (const char *q = p; *q; ++q)
 				if (SvgStrNCmp(q, "slice", 5) == 0) {
-					fit = FitKind::NK_FitKind_Slice;
+					fit = NkFitKind::NK_FitKind_Slice;
 					break;
 				}
 			// ⚠️ LE JETON, PAS LA SOUS-CHAINE. « xMaxYMid » contient DEUX `x` : celui
@@ -281,22 +281,22 @@
 			//   « x » + Min|Mid|Max + « Y » + Min|Mid|Max
 			if (p[0] == 'x' && p[1] && p[2] && p[3] && p[4] == 'Y' && p[5] && p[6] && p[7]) {
 				if (SvgStrNCmp(p + 1, "Min", 3) == 0)
-					ax = Align::NK_Align_Min;
+					ax = NkAlign::NK_Align_Min;
 				else if (SvgStrNCmp(p + 1, "Max", 3) == 0)
-					ax = Align::NK_Align_Max;
+					ax = NkAlign::NK_Align_Max;
 				else
-					ax = Align::NK_Align_Mid;
+					ax = NkAlign::NK_Align_Mid;
 				if (SvgStrNCmp(p + 5, "Min", 3) == 0)
-					ay = Align::NK_Align_Min;
+					ay = NkAlign::NK_Align_Min;
 				else if (SvgStrNCmp(p + 5, "Max", 3) == 0)
-					ay = Align::NK_Align_Max;
+					ay = NkAlign::NK_Align_Max;
 				else
-					ay = Align::NK_Align_Mid;
+					ay = NkAlign::NK_Align_Mid;
 			}
 		}
 
-		void ShapeFromImage(NkVector<Shape> &shapes, const AttrPair *a, int32 n, const ParseState &st,
-							const char *baseDir, SkipList &skips) noexcept {
+		void ShapeFromImage(NkVector<NkShape> &shapes, const NkAttrPair *a, int32 n, const NkParseState &st,
+							const char *baseDir, NkSkipList &skips) noexcept {
 			const char *href = FindAttr(a, n, "href");
 			if (!href)
 				href = FindAttr(a, n, "xlink:href");
@@ -332,7 +332,7 @@
 
 			const char *par = FindAttr(a, n, "preserveAspectRatio");
 
-			Shape s2;
+			NkShape s2;
 			s2.style = st.style;
 			s2.img = traits::NkMove(im);
 			s2.ix = x;
@@ -342,7 +342,7 @@
 			ReadPreserveAspectRatio(par, s2.fit, s2.alignX, s2.alignY);
 			// les quatre coins de la boite, comme pour toute shape : ils donnent la
 			// bbox de balayage, et ils suivent le transform du groupe parent.
-			PathBuilder pb(s2);
+			NkPathBuilder pb(s2);
 			pb.StartContour(x, y);
 			pb.LineTo(x + w, y);
 			pb.LineTo(x + w, y + h);
@@ -352,13 +352,13 @@
 			shapes.PushBack(traits::NkMove(s2));
 		}
 
-		void ShapeFromPath(NkVector<Shape> &shapes, const AttrPair *a, int32 n, const ParseState &st) noexcept {
+		void ShapeFromPath(NkVector<NkShape> &shapes, const NkAttrPair *a, int32 n, const NkParseState &st) noexcept {
 			const char *d = FindAttr(a, n, "d");
 			if (!d)
 				return;
-			Shape s2;
+			NkShape s2;
 			s2.style = st.style;
-			PathBuilder pb(s2);
+			NkPathBuilder pb(s2);
 			ParsePathD(d, pb);
 			ApplyTransform(s2, st.xform);
 			shapes.PushBack(traits::NkMove(s2));

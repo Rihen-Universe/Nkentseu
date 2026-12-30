@@ -15,7 +15,7 @@
 
 using namespace nkentseu;
 
-int TestEXR_Run() {
+int TestEXRRun() {
 	const char *path = "Resources/Textures/HDR/piazza_bologni_1k.exr";
 
 	std::printf("[TestEXR] Chargement %s ...\n", path);
