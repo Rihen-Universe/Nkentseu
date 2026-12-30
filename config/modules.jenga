@@ -114,7 +114,10 @@ _REGISTRY: dict = {
 
     # ---- Runtime -------------------------------------------------------------
     "NKEvent"        : _m("NKENTSEU_EVENT",        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath"]),
-    "NKWindow"       : _m("NKENTSEU_WINDOW",       ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKEvent"]),
+    # NKWindow (30/12/2026) : + NKTime (NkChrono, dans NkSystemPump et NkWESystem) et NKFileSystem (NkFile, NkDirectory,
+    # NkPath, dans NkWindowPlace depuis le 21/12), comme NKWindow.jenga les déclare ; sans eux, un consommateur de
+    # nkentseudependson(["NKWindow"]) seul ne se lie pas. Pas de cycle (ni NKTime ni NKFileSystem ne dépendent de NKWindow).
+    "NKWindow"       : _m("NKENTSEU_WINDOW",       ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKEvent", "NKTime", "NKFileSystem"]),
     "NKCanvas"       : _m("NKENTSEU_CANVAS",       ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKEvent", "NKWindow", "NKFileSystem"]),
     # NKSL : langage de shaders (compilateur NkSL + ShaderConvert SPIR-V). Pur CPU.
     "NKSL"           : _m("NKENTSEU_NKSL",         ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKThreading", "NKFileSystem"]),
