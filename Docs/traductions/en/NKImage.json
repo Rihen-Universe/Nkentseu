@@ -169,7 +169,7 @@
   "nkentseu::NkPNGCodec::Decode(const uint8 *, usize)|bd7d96a5f9": "Decodes a PNG buffer in memory.",
   "nkentseu::NkPNGCodec::Encode(const NkImage &, uint8 *&, usize &)|f77f6ed131": "Encodes an NkImage as PNG into a memory buffer.",
   "nkentseu::NkPNGCodec|2e65722c82": "PNG codec (RFC 2083): reading and writing in memory.",
-  "nkentseu::NkPPMCodec::Decode(const uint8 *, usize)|17331d65c6": "Decodes a Netpbm file (PBM, PGM or PPM, variants P1 to P6) in memory. P1/P4: black and white bitmap → NK_ImagePixelFormat_Gray_8 P2/P5: grayscale → NK_ImagePixelFormat_Gray_8 P3/P6: RGB color → NK_ImagePixelFormat_RGB24",
+  "nkentseu::NkPPMCodec::Decode(const uint8 *, usize)|4444058551": "Decodes a Netpbm file (PBM, PGM or PPM, variants P1 to P6) in memory. P1/P4: black and white bitmap → NK_ImagePixelFormat_Gray8 P2/P5: grayscale → NK_ImagePixelFormat_Gray8 P3/P6: RGB color → NK_ImagePixelFormat_RGB24",
   "nkentseu::NkPPMCodec::Encode(const NkImage &, const char *)|d481d37cf6": "Writes an image as binary Netpbm to a file: PGM (P5) for a gray image, PPM (P6) otherwise.",
   "nkentseu::NkPPMCodec|1d3030cfe8": "Netpbm codec (PBM, PGM, PPM): reads variants P1 to P6 from memory, writes binary P5 or P6 to a file.",
   "nkentseu::NkQOICodec::Decode(const uint8 *, usize)|a82db6cb18": "Decodes a QOI image. Returns the image BY VALUE; INVALID image on failure.",

@@ -18,7 +18,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `xr::NkArAnchorMode::NK_AR_ANCHOR_PERSISTENT` | `xr::NkArAnchorMode::NK_ArAnchorMode_Persistent` | enum value |
 | `xr::NkArAnchorMode::NK_AR_ANCHOR_TRACKED` | `xr::NkArAnchorMode::NK_ArAnchorMode_Tracked` | enum value |
 | `xr::NkArImageFormat::NK_AR_BGRA8` | `xr::NkArImageFormat::NK_ArImageFormat_BGRA8` | enum value |
-| `xr::NkArImageFormat::NK_AR_GRAY8` | `xr::NkArImageFormat::NK_ArImageFormat_Gray_8` | enum value |
+| `xr::NkArImageFormat::NK_AR_GRAY8` | `xr::NkArImageFormat::NK_ArImageFormat_Gray8` | enum value |
 | `xr::NkArImageFormat::NK_AR_RGBA8` | `xr::NkArImageFormat::NK_ArImageFormat_RGBA8` | enum value |
 | `xr::NkXrActionType::NK_XR_ACTION_BOOL` | `xr::NkXrActionType::NK_XrActionType_Bool` | enum value |
 | `xr::NkXrActionType::NK_XR_ACTION_FLOAT` | `xr::NkXrActionType::NK_XrActionType_Float` | enum value |
@@ -56,3 +56,5 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `xr::NkXrSpaceType::NK_XR_SPACE_LOCAL` | `xr::NkXrSpaceType::NK_XrSpaceType_Local` | enum value |
 | `xr::NkXrSpaceType::NK_XR_SPACE_STAGE` | `xr::NkXrSpaceType::NK_XrSpaceType_Stage` | enum value |
 | `xr::NkXrSpaceType::NK_XR_SPACE_VIEW` | `xr::NkXrSpaceType::NK_XrSpaceType_View` | enum value |
+| `g_fail` | `gFail` | variable |
+| `g_pass` | `gPass` | variable |

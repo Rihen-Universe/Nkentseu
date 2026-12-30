@@ -126,7 +126,7 @@ namespace nkentseu {
 			 */
 			[[nodiscard]] static nk_uint32 CodeFormat(NkImagePixelFormat f, bool srgb) noexcept {
 				switch (f) {
-					case NkImagePixelFormat::NK_ImagePixelFormat_Gray_8:
+					case NkImagePixelFormat::NK_ImagePixelFormat_Gray8:
 						return NK_TexFormatCode_R8_Unorm;
 					case NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16:
 						return NK_TexFormatCode_RG8_Unorm;
@@ -244,7 +244,7 @@ namespace nkentseu {
 						"elles, il n'est pas livre";
 				} else if (img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGB24 &&
 						   img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 &&
-						   img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_Gray_8 &&
+						   img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_Gray8 &&
 						   img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16) {
 					r = "format non 8 bits par canal (HDR) : BC1 ne s'y applique pas";
 				} else {

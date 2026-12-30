@@ -18,7 +18,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `xr::NkArAnchorMode::NK_AR_ANCHOR_PERSISTENT` | `xr::NkArAnchorMode::NK_ArAnchorMode_Persistent` | valeur d'énumération |
 | `xr::NkArAnchorMode::NK_AR_ANCHOR_TRACKED` | `xr::NkArAnchorMode::NK_ArAnchorMode_Tracked` | valeur d'énumération |
 | `xr::NkArImageFormat::NK_AR_BGRA8` | `xr::NkArImageFormat::NK_ArImageFormat_BGRA8` | valeur d'énumération |
-| `xr::NkArImageFormat::NK_AR_GRAY8` | `xr::NkArImageFormat::NK_ArImageFormat_Gray_8` | valeur d'énumération |
+| `xr::NkArImageFormat::NK_AR_GRAY8` | `xr::NkArImageFormat::NK_ArImageFormat_Gray8` | valeur d'énumération |
 | `xr::NkArImageFormat::NK_AR_RGBA8` | `xr::NkArImageFormat::NK_ArImageFormat_RGBA8` | valeur d'énumération |
 | `xr::NkXrActionType::NK_XR_ACTION_BOOL` | `xr::NkXrActionType::NK_XrActionType_Bool` | valeur d'énumération |
 | `xr::NkXrActionType::NK_XR_ACTION_FLOAT` | `xr::NkXrActionType::NK_XrActionType_Float` | valeur d'énumération |
@@ -56,3 +56,5 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `xr::NkXrSpaceType::NK_XR_SPACE_LOCAL` | `xr::NkXrSpaceType::NK_XrSpaceType_Local` | valeur d'énumération |
 | `xr::NkXrSpaceType::NK_XR_SPACE_STAGE` | `xr::NkXrSpaceType::NK_XrSpaceType_Stage` | valeur d'énumération |
 | `xr::NkXrSpaceType::NK_XR_SPACE_VIEW` | `xr::NkXrSpaceType::NK_XrSpaceType_View` | valeur d'énumération |
+| `g_fail` | `gFail` | variable |
+| `g_pass` | `gPass` | variable |

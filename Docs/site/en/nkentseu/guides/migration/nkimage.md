@@ -15,18 +15,26 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | Former name | New name | Kind |
 |---|---|---|
 | `NkTexCacheNommage` | `NkTexCacheNaming` | class |
-| `Encre` | `Ink` | struct |
+| `ChannelMap` | `NkChannelMap` | struct |
+| `Encre` | `NkInk` | struct |
+| `EXRChannel` | `NkEXRChannel` | struct |
+| `GIFFrame` | `NkGIFDecodeFrame` | struct |
+| `LZWDecoder` | `NkLZWDecoder` | struct |
+| `LZWEncoder` | `NkLZWEncoder` | struct |
+| `MCBox` | `NkMCBox` | struct |
 | `NkTexOvenReglages` | `NkTexOvenSettings` | struct |
-| `EXRCompression::B44` | `EXRCompression::NK_EXRCompression_B44` | enum value |
-| `EXRCompression::B44A` | `EXRCompression::NK_EXRCompression_B44A` | enum value |
-| `EXRCompression::DWAA` | `EXRCompression::NK_EXRCompression_DWAA` | enum value |
-| `EXRCompression::DWAB` | `EXRCompression::NK_EXRCompression_DWAB` | enum value |
-| `EXRCompression::NONE` | `EXRCompression::NK_EXRCompression_None` | enum value |
-| `EXRCompression::PIZ` | `EXRCompression::NK_EXRCompression_PIZ` | enum value |
-| `EXRCompression::PXR24` | `EXRCompression::NK_EXRCompression_PXR24` | enum value |
-| `EXRCompression::RLE` | `EXRCompression::NK_EXRCompression_RLE` | enum value |
-| `EXRCompression::ZIP` | `EXRCompression::NK_EXRCompression_ZIP` | enum value |
-| `EXRCompression::ZIPS` | `EXRCompression::NK_EXRCompression_ZIPS` | enum value |
+| `PizBitReader` | `NkPizBitReader` | struct |
+| `EXRCompression` | `NkEXRCompression` | enum |
+| `EXRCompression::B44` | `NkEXRCompression::NK_EXRCompression_B44` | enum value |
+| `EXRCompression::B44A` | `NkEXRCompression::NK_EXRCompression_B44A` | enum value |
+| `EXRCompression::DWAA` | `NkEXRCompression::NK_EXRCompression_DWAA` | enum value |
+| `EXRCompression::DWAB` | `NkEXRCompression::NK_EXRCompression_DWAB` | enum value |
+| `EXRCompression::NONE` | `NkEXRCompression::NK_EXRCompression_None` | enum value |
+| `EXRCompression::PIZ` | `NkEXRCompression::NK_EXRCompression_PIZ` | enum value |
+| `EXRCompression::PXR24` | `NkEXRCompression::NK_EXRCompression_PXR24` | enum value |
+| `EXRCompression::RLE` | `NkEXRCompression::NK_EXRCompression_RLE` | enum value |
+| `EXRCompression::ZIP` | `NkEXRCompression::NK_EXRCompression_ZIP` | enum value |
+| `EXRCompression::ZIPS` | `NkEXRCompression::NK_EXRCompression_ZIPS` | enum value |
 | `NkImageAxis::NK_COLUMNS` | `NkImageAxis::NK_ImageAxis_Columns` | enum value |
 | `NkImageAxis::NK_ROWS` | `NkImageAxis::NK_ImageAxis_Rows` | enum value |
 | `NkImageFormat::NK_BMP` | `NkImageFormat::NK_ImageFormat_BMP` | enum value |
@@ -44,7 +52,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkImageFormat::NK_TGA` | `NkImageFormat::NK_ImageFormat_TGA` | enum value |
 | `NkImageFormat::NK_UNKNOWN` | `NkImageFormat::NK_ImageFormat_Unknown` | enum value |
 | `NkImageFormat::NK_WEBP` | `NkImageFormat::NK_ImageFormat_WebP` | enum value |
-| `NkImagePixelFormat::NK_GRAY8` | `NkImagePixelFormat::NK_ImagePixelFormat_Gray_8` | enum value |
+| `NkImagePixelFormat::NK_GRAY8` | `NkImagePixelFormat::NK_ImagePixelFormat_Gray8` | enum value |
 | `NkImagePixelFormat::NK_GRAY_A16` | `NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16` | enum value |
 | `NkImagePixelFormat::NK_RGB24` | `NkImagePixelFormat::NK_ImagePixelFormat_RGB24` | enum value |
 | `NkImagePixelFormat::NK_RGB96F` | `NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F` | enum value |
@@ -78,17 +86,35 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `jMarqueDeFin` | `jEndMarker` | function |
 | `jRedresser` | `jApplyOrientation` | function |
 | `jVerifierCadre` | `jCheckFrame` | function |
+| `nkCalloc` | `NkImageAllocZero` | function |
+| `nkEq` | `NkImageEqualsNoCase` | function |
+| `nkExt` | `NkImageFileExtension` | function |
+| `nkFree` | `NkImageFree` | function |
+| `nkMalloc` | `NkImageAlloc` | function |
+| `nkMemcpy` | `NkImageCopyBytes` | function |
+| `nkMemset` | `NkImageSetBytes` | function |
+| `nkRealloc` | `NkImageRealloc` | function |
+| `nkWF` | `NkImageWriteFile` | function |
+| `nkY` | `NkImageLuma` | function |
 | `PageDegrade` | `GradientPage` | function |
 | `PageTexte` | `PageText` | function |
 | `PixelsDifferents` | `DifferentPixels` | function |
+| `qCp` | `QoiCopyBytes` | function |
+| `qF` | `QoiFree` | function |
+| `qHash` | `QoiHash` | function |
+| `qM` | `QoiAlloc` | function |
+| `qSt` | `QoiSetBytes` | function |
 | `TestAlignements` | `TestAlignments` | function |
 | `TestCerclesCardinaux` | `TestCardinalCircles` | function |
 | `TestDegrades` | `TestGradients` | function |
+| `TestEXR_Run` | `TestEXRRun` | function |
 | `TestGraisse` | `TestWeight` | function |
 | `TestGrapheFiltres` | `TestFilterGraph` | function |
+| `TestLanczos_Run` | `TestLanczosRun` | function |
 | `TestNonGere` | `TestUnsupported` | function |
 | `TestOmbre` | `TestShadow` | function |
 | `TestOpacites` | `TestOpacities` | function |
+| `TestSVG_Run` | `TestSVGRun` | function |
 | `TestTemoinCroise` | `TestCrossCheck` | function |
 | `TestTexte` | `TestText` | function |
 | `TestTexteAvance` | `TestTextAdvance` | function |

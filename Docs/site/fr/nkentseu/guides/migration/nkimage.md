@@ -15,18 +15,26 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | Ancien nom | Nouveau nom | Genre |
 |---|---|---|
 | `NkTexCacheNommage` | `NkTexCacheNaming` | classe |
-| `Encre` | `Ink` | structure |
+| `ChannelMap` | `NkChannelMap` | structure |
+| `Encre` | `NkInk` | structure |
+| `EXRChannel` | `NkEXRChannel` | structure |
+| `GIFFrame` | `NkGIFDecodeFrame` | structure |
+| `LZWDecoder` | `NkLZWDecoder` | structure |
+| `LZWEncoder` | `NkLZWEncoder` | structure |
+| `MCBox` | `NkMCBox` | structure |
 | `NkTexOvenReglages` | `NkTexOvenSettings` | structure |
-| `EXRCompression::B44` | `EXRCompression::NK_EXRCompression_B44` | valeur d'énumération |
-| `EXRCompression::B44A` | `EXRCompression::NK_EXRCompression_B44A` | valeur d'énumération |
-| `EXRCompression::DWAA` | `EXRCompression::NK_EXRCompression_DWAA` | valeur d'énumération |
-| `EXRCompression::DWAB` | `EXRCompression::NK_EXRCompression_DWAB` | valeur d'énumération |
-| `EXRCompression::NONE` | `EXRCompression::NK_EXRCompression_None` | valeur d'énumération |
-| `EXRCompression::PIZ` | `EXRCompression::NK_EXRCompression_PIZ` | valeur d'énumération |
-| `EXRCompression::PXR24` | `EXRCompression::NK_EXRCompression_PXR24` | valeur d'énumération |
-| `EXRCompression::RLE` | `EXRCompression::NK_EXRCompression_RLE` | valeur d'énumération |
-| `EXRCompression::ZIP` | `EXRCompression::NK_EXRCompression_ZIP` | valeur d'énumération |
-| `EXRCompression::ZIPS` | `EXRCompression::NK_EXRCompression_ZIPS` | valeur d'énumération |
+| `PizBitReader` | `NkPizBitReader` | structure |
+| `EXRCompression` | `NkEXRCompression` | énumération |
+| `EXRCompression::B44` | `NkEXRCompression::NK_EXRCompression_B44` | valeur d'énumération |
+| `EXRCompression::B44A` | `NkEXRCompression::NK_EXRCompression_B44A` | valeur d'énumération |
+| `EXRCompression::DWAA` | `NkEXRCompression::NK_EXRCompression_DWAA` | valeur d'énumération |
+| `EXRCompression::DWAB` | `NkEXRCompression::NK_EXRCompression_DWAB` | valeur d'énumération |
+| `EXRCompression::NONE` | `NkEXRCompression::NK_EXRCompression_None` | valeur d'énumération |
+| `EXRCompression::PIZ` | `NkEXRCompression::NK_EXRCompression_PIZ` | valeur d'énumération |
+| `EXRCompression::PXR24` | `NkEXRCompression::NK_EXRCompression_PXR24` | valeur d'énumération |
+| `EXRCompression::RLE` | `NkEXRCompression::NK_EXRCompression_RLE` | valeur d'énumération |
+| `EXRCompression::ZIP` | `NkEXRCompression::NK_EXRCompression_ZIP` | valeur d'énumération |
+| `EXRCompression::ZIPS` | `NkEXRCompression::NK_EXRCompression_ZIPS` | valeur d'énumération |
 | `NkImageAxis::NK_COLUMNS` | `NkImageAxis::NK_ImageAxis_Columns` | valeur d'énumération |
 | `NkImageAxis::NK_ROWS` | `NkImageAxis::NK_ImageAxis_Rows` | valeur d'énumération |
 | `NkImageFormat::NK_BMP` | `NkImageFormat::NK_ImageFormat_BMP` | valeur d'énumération |
@@ -44,7 +52,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `NkImageFormat::NK_TGA` | `NkImageFormat::NK_ImageFormat_TGA` | valeur d'énumération |
 | `NkImageFormat::NK_UNKNOWN` | `NkImageFormat::NK_ImageFormat_Unknown` | valeur d'énumération |
 | `NkImageFormat::NK_WEBP` | `NkImageFormat::NK_ImageFormat_WebP` | valeur d'énumération |
-| `NkImagePixelFormat::NK_GRAY8` | `NkImagePixelFormat::NK_ImagePixelFormat_Gray_8` | valeur d'énumération |
+| `NkImagePixelFormat::NK_GRAY8` | `NkImagePixelFormat::NK_ImagePixelFormat_Gray8` | valeur d'énumération |
 | `NkImagePixelFormat::NK_GRAY_A16` | `NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16` | valeur d'énumération |
 | `NkImagePixelFormat::NK_RGB24` | `NkImagePixelFormat::NK_ImagePixelFormat_RGB24` | valeur d'énumération |
 | `NkImagePixelFormat::NK_RGB96F` | `NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F` | valeur d'énumération |
@@ -78,17 +86,35 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `jMarqueDeFin` | `jEndMarker` | fonction |
 | `jRedresser` | `jApplyOrientation` | fonction |
 | `jVerifierCadre` | `jCheckFrame` | fonction |
+| `nkCalloc` | `NkImageAllocZero` | fonction |
+| `nkEq` | `NkImageEqualsNoCase` | fonction |
+| `nkExt` | `NkImageFileExtension` | fonction |
+| `nkFree` | `NkImageFree` | fonction |
+| `nkMalloc` | `NkImageAlloc` | fonction |
+| `nkMemcpy` | `NkImageCopyBytes` | fonction |
+| `nkMemset` | `NkImageSetBytes` | fonction |
+| `nkRealloc` | `NkImageRealloc` | fonction |
+| `nkWF` | `NkImageWriteFile` | fonction |
+| `nkY` | `NkImageLuma` | fonction |
 | `PageDegrade` | `GradientPage` | fonction |
 | `PageTexte` | `PageText` | fonction |
 | `PixelsDifferents` | `DifferentPixels` | fonction |
+| `qCp` | `QoiCopyBytes` | fonction |
+| `qF` | `QoiFree` | fonction |
+| `qHash` | `QoiHash` | fonction |
+| `qM` | `QoiAlloc` | fonction |
+| `qSt` | `QoiSetBytes` | fonction |
 | `TestAlignements` | `TestAlignments` | fonction |
 | `TestCerclesCardinaux` | `TestCardinalCircles` | fonction |
 | `TestDegrades` | `TestGradients` | fonction |
+| `TestEXR_Run` | `TestEXRRun` | fonction |
 | `TestGraisse` | `TestWeight` | fonction |
 | `TestGrapheFiltres` | `TestFilterGraph` | fonction |
+| `TestLanczos_Run` | `TestLanczosRun` | fonction |
 | `TestNonGere` | `TestUnsupported` | fonction |
 | `TestOmbre` | `TestShadow` | fonction |
 | `TestOpacites` | `TestOpacities` | fonction |
+| `TestSVG_Run` | `TestSVGRun` | fonction |
 | `TestTemoinCroise` | `TestCrossCheck` | fonction |
 | `TestTexte` | `TestText` | fonction |
 | `TestTexteAvance` | `TestTextAdvance` | fonction |

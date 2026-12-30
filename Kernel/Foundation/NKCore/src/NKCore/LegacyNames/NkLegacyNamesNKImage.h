@@ -26,11 +26,11 @@
 #define NK_GRAY_A16 NK_ImagePixelFormat_Gray_A16
 #define NK_HDR NK_ImageFormat_HDR
 #define NK_ICO NK_ImageFormat_ICO
-#define NK_ImagePixelFormat_Gray8 NK_ImagePixelFormat_Gray_8
+#define NK_ImagePixelFormat_Gray_8 NK_ImagePixelFormat_Gray8
 #define NK_ImagePixelFormat_RGB96F NK_ImagePixelFormat_RGB96_F
 #define NK_ImagePixelFormat_RGBA128F NK_ImagePixelFormat_RGBA128_F
 #define NK_JPEG NK_ImageFormat_JPEG
-#define NK_LANCZOS3 NK_ResizeFilter_Lanczos3
+#define NK_LANCZOS3 NK_ResizeFilter_Lanczos_3
 #define NK_PBM NK_ImageFormat_PBM
 #define NK_PGM NK_ImageFormat_PGM
 #define NK_PNG NK_ImageFormat_PNG
@@ -39,8 +39,8 @@
 #define NK_PrimType_DropShadow NK_PrimType_Drop_Shadow
 #define NK_QOI NK_ImageFormat_QOI
 #define NK_RGB24 NK_ImagePixelFormat_RGB24
-#define NK_RGB96F NK_ImagePixelFormat_RGB96F
-#define NK_RGBA128F NK_ImagePixelFormat_RGBA128F
+#define NK_RGB96F NK_ImagePixelFormat_RGB96_F
+#define NK_RGBA128F NK_ImagePixelFormat_RGBA128_F
 #define NK_RGBA32 NK_ImagePixelFormat_RGBA32
 #define NK_ROWS NK_ImageAxis_Rows
 #define NK_ResizeFilter_Lanczos3 NK_ResizeFilter_Lanczos_3
@@ -51,6 +51,16 @@
 #define NkTexCacheNommage NkTexCacheNaming
 #define NkTexOvenReglages NkTexOvenSettings
 #define NkWebPLire NkWebPRead
+#define nkCalloc NkImageAllocZero
+#define nkEq NkImageEqualsNoCase
+#define nkExt NkImageFileExtension
+#define nkFree NkImageFree
+#define nkMalloc NkImageAlloc
+#define nkMemcpy NkImageCopyBytes
+#define nkMemset NkImageSetBytes
+#define nkRealloc NkImageRealloc
+#define nkWF NkImageWriteFile
+#define nkY NkImageLuma
 
 #if defined(__clang__)
 #pragma clang deprecated(NK_BICUBIC, "ancien nom : NK_ResizeFilter_Bicubic")
@@ -67,11 +77,11 @@
 #pragma clang deprecated(NK_GRAY_A16, "ancien nom : NK_ImagePixelFormat_Gray_A16")
 #pragma clang deprecated(NK_HDR, "ancien nom : NK_ImageFormat_HDR")
 #pragma clang deprecated(NK_ICO, "ancien nom : NK_ImageFormat_ICO")
-#pragma clang deprecated(NK_ImagePixelFormat_Gray8, "ancien nom : NK_ImagePixelFormat_Gray_8")
+#pragma clang deprecated(NK_ImagePixelFormat_Gray_8, "ancien nom : NK_ImagePixelFormat_Gray8")
 #pragma clang deprecated(NK_ImagePixelFormat_RGB96F, "ancien nom : NK_ImagePixelFormat_RGB96_F")
 #pragma clang deprecated(NK_ImagePixelFormat_RGBA128F, "ancien nom : NK_ImagePixelFormat_RGBA128_F")
 #pragma clang deprecated(NK_JPEG, "ancien nom : NK_ImageFormat_JPEG")
-#pragma clang deprecated(NK_LANCZOS3, "ancien nom : NK_ResizeFilter_Lanczos3")
+#pragma clang deprecated(NK_LANCZOS3, "ancien nom : NK_ResizeFilter_Lanczos_3")
 #pragma clang deprecated(NK_PBM, "ancien nom : NK_ImageFormat_PBM")
 #pragma clang deprecated(NK_PGM, "ancien nom : NK_ImageFormat_PGM")
 #pragma clang deprecated(NK_PNG, "ancien nom : NK_ImageFormat_PNG")
@@ -80,8 +90,8 @@
 #pragma clang deprecated(NK_PrimType_DropShadow, "ancien nom : NK_PrimType_Drop_Shadow")
 #pragma clang deprecated(NK_QOI, "ancien nom : NK_ImageFormat_QOI")
 #pragma clang deprecated(NK_RGB24, "ancien nom : NK_ImagePixelFormat_RGB24")
-#pragma clang deprecated(NK_RGB96F, "ancien nom : NK_ImagePixelFormat_RGB96F")
-#pragma clang deprecated(NK_RGBA128F, "ancien nom : NK_ImagePixelFormat_RGBA128F")
+#pragma clang deprecated(NK_RGB96F, "ancien nom : NK_ImagePixelFormat_RGB96_F")
+#pragma clang deprecated(NK_RGBA128F, "ancien nom : NK_ImagePixelFormat_RGBA128_F")
 #pragma clang deprecated(NK_RGBA32, "ancien nom : NK_ImagePixelFormat_RGBA32")
 #pragma clang deprecated(NK_ROWS, "ancien nom : NK_ImageAxis_Rows")
 #pragma clang deprecated(NK_ResizeFilter_Lanczos3, "ancien nom : NK_ResizeFilter_Lanczos_3")
@@ -92,6 +102,16 @@
 #pragma clang deprecated(NkTexCacheNommage, "ancien nom : NkTexCacheNaming")
 #pragma clang deprecated(NkTexOvenReglages, "ancien nom : NkTexOvenSettings")
 #pragma clang deprecated(NkWebPLire, "ancien nom : NkWebPRead")
+#pragma clang deprecated(nkCalloc, "ancien nom : NkImageAllocZero")
+#pragma clang deprecated(nkEq, "ancien nom : NkImageEqualsNoCase")
+#pragma clang deprecated(nkExt, "ancien nom : NkImageFileExtension")
+#pragma clang deprecated(nkFree, "ancien nom : NkImageFree")
+#pragma clang deprecated(nkMalloc, "ancien nom : NkImageAlloc")
+#pragma clang deprecated(nkMemcpy, "ancien nom : NkImageCopyBytes")
+#pragma clang deprecated(nkMemset, "ancien nom : NkImageSetBytes")
+#pragma clang deprecated(nkRealloc, "ancien nom : NkImageRealloc")
+#pragma clang deprecated(nkWF, "ancien nom : NkImageWriteFile")
+#pragma clang deprecated(nkY, "ancien nom : NkImageLuma")
 #endif
 
 #endif // __NKENTSEU_NKCORE_NKLEGACYNAMESNKIMAGE_H__

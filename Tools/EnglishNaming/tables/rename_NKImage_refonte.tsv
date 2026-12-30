@@ -75,3 +75,5 @@ NKImage	struct	nkentseu::webp::(anonymous)::BitReader	NkBitReader	Kernel/Runtime
 NKImage	struct	nkentseu::webp::(anonymous)::CodePrefix	NkCodePrefix	Kernel/Runtime/NKImage/src/NKImage/Codecs/WEBP/NkWebPDecoder.cpp	
 NKImage	struct	nkentseu::webp::(anonymous)::Group	NkGroup	Kernel/Runtime/NKImage/src/NKImage/Codecs/WEBP/NkWebPDecoder.cpp	
 NKImage	struct	nkentseu::webp::(anonymous)::Transformation	NkTransformation	Kernel/Runtime/NKImage/src/NKImage/Codecs/WEBP/NkWebPDecoder.cpp	
+# NKImage : Gray_8 -> Gray8 (30/12/2026), règle des chiffres collés, comme NK_ImagePixelFormat_RGBA32 et NK_ArImageFormat_Gray8 ; tous les appelants.
+NKImage	enumerator	nkentseu::NkImagePixelFormat::NK_ImagePixelFormat_Gray_8	NK_ImagePixelFormat_Gray8		chiffre collé, comme NK_ImagePixelFormat_RGBA32

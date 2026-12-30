@@ -48,7 +48,7 @@ namespace nkentseu {
 			const NkImagePixelFormat fmt = img.Format();
 			const bool floating = (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F ||
 								   fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F);
-			const bool entier = (fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray_8 ||
+			const bool entier = (fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray8 ||
 								 fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16 ||
 								 fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB24 ||
 								 fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);

@@ -98,6 +98,10 @@ CONFORMITY = [
     ("NkPropertyKind", "NK_PropertyKind_Vec_2", False),
     ("NkSLBaseType", "NK_SLBaseType_Mat2_X3", False),
     ("NkSLBaseType", "NK_SLBaseType_Mat2x3", True),
+    # (30/12/2026) Le canal gris garde sa taille collée, comme RGBA8 : Gray8 conforme, Gray_8 ne l'est plus.
+    ("NkImagePixelFormat", "NK_ImagePixelFormat_Gray8", True),
+    ("NkImagePixelFormat", "NK_ImagePixelFormat_Gray_8", False),
+    ("NkImagePixelFormat", "NK_ImagePixelFormat_Gray_A16", True),
     ("NkSLOp", "NK_SLOp_Op_LE", False),
     ("NkSLOp", "NK_SLOp_Op_Le", True),
     ("NkGamepadButton", "NK_GamepadButton_LT", True),

@@ -98,7 +98,7 @@ namespace nkentseu {
 
 		const int32 ch = (isGray || isBitmap) ? 1 : 3;
 		const NkImagePixelFormat fmt =
-			(ch == 1) ? NkImagePixelFormat::NK_ImagePixelFormat_Gray_8 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
+			(ch == 1) ? NkImagePixelFormat::NK_ImagePixelFormat_Gray8 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
 
 		NkImage img = NkImage::Alloc(static_cast<int32>(w), static_cast<int32>(h), fmt);
 		if (!img.IsValid())

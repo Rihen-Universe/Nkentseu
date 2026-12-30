@@ -474,7 +474,7 @@ namespace nkentseu {
 
 		// Conversion de canaux si demandee et differente du decodage natif
 		if (desired > 0 && desired != img.Channels()) {
-			NkImagePixelFormat tgt = desired == 1	? NkImagePixelFormat::NK_ImagePixelFormat_Gray_8
+			NkImagePixelFormat tgt = desired == 1	? NkImagePixelFormat::NK_ImagePixelFormat_Gray8
 									 : desired == 2 ? NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16
 									 : desired == 3 ? NkImagePixelFormat::NK_ImagePixelFormat_RGB24
 													: NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
@@ -621,7 +621,7 @@ namespace nkentseu {
 			for (int32 x = 0; x < img.mWidth; ++x) {
 				uint8 *p = row + x * bpp;
 				switch (fmt) {
-					case NkImagePixelFormat::NK_ImagePixelFormat_Gray_8:
+					case NkImagePixelFormat::NK_ImagePixelFormat_Gray8:
 						// Luminance perceptuelle (pas de canal alpha)
 						p[0] = NkImageLuma(cr, cg, cb);
 						break;
@@ -678,7 +678,7 @@ namespace nkentseu {
 		NkImagePixelFormat fmt;
 		switch (desiredChannels) {
 			case 1:
-				fmt = NkImagePixelFormat::NK_ImagePixelFormat_Gray_8;
+				fmt = NkImagePixelFormat::NK_ImagePixelFormat_Gray8;
 				break;
 			case 2:
 				fmt = NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16;

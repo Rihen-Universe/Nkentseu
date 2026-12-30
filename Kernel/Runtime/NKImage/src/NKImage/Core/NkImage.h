@@ -34,7 +34,7 @@ namespace nkentseu {
 	 * @brief Format d'un pixel en mémoire CPU : nombre de canaux, type et taille de chaque canal.
 	 *
 	 * LDR (Low Dynamic Range, entiers 8 bits par canal) :
-	 *   NK_ImagePixelFormat_Gray_8 : 1 octet/pixel  : luminance
+	 *   NK_ImagePixelFormat_Gray8 : 1 octet/pixel  : luminance
 	 *   NK_ImagePixelFormat_Gray_A16 : 2 octets/pixel : luminance + alpha
 	 *   NK_ImagePixelFormat_RGB24 : 3 octets/pixel : rouge, vert, bleu
 	 *   NK_ImagePixelFormat_RGBA32 : 4 octets/pixel : rouge, vert, bleu, alpha
@@ -45,7 +45,7 @@ namespace nkentseu {
 	 */
 	enum class NkImagePixelFormat : uint8 {
 		NK_ImagePixelFormat_Unknown = 0, ///< Format inconnu ou image vide
-		NK_ImagePixelFormat_Gray_8 = 1, ///< Gris, 1 octet par pixel
+		NK_ImagePixelFormat_Gray8 = 1, ///< Gris, 1 octet par pixel
 		NK_ImagePixelFormat_Gray_A16 = 2, ///< Gris et alpha, 2 octets par pixel
 		NK_ImagePixelFormat_RGB24 = 3, ///< Rouge, vert, bleu, 3 octets par pixel
 		NK_ImagePixelFormat_RGBA32 = 4, ///< Rouge, vert, bleu, alpha, 4 octets par pixel
@@ -62,7 +62,7 @@ namespace nkentseu {
 	 */
 	NKIMG_INLINE constexpr int32 ChannelsOf(NkImagePixelFormat f) noexcept {
 		switch (f) {
-			case NkImagePixelFormat::NK_ImagePixelFormat_Gray_8:
+			case NkImagePixelFormat::NK_ImagePixelFormat_Gray8:
 				return 1;
 			case NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16:
 				return 2;
@@ -89,7 +89,7 @@ namespace nkentseu {
 	 */
 	NKIMG_INLINE constexpr int32 BytesPerPixelOf(NkImagePixelFormat f) noexcept {
 		switch (f) {
-			case NkImagePixelFormat::NK_ImagePixelFormat_Gray_8:
+			case NkImagePixelFormat::NK_ImagePixelFormat_Gray8:
 				return 1;
 			case NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16:
 				return 2;
