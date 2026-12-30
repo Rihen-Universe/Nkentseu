@@ -30,7 +30,7 @@
 #define NK_ImagePixelFormat_RGB96F NK_ImagePixelFormat_RGB96_F
 #define NK_ImagePixelFormat_RGBA128F NK_ImagePixelFormat_RGBA128_F
 #define NK_JPEG NK_ImageFormat_JPEG
-#define NK_LANCZOS3 NK_ResizeFilter_Lanczos_3
+#define NK_LANCZOS3 NK_ResizeFilter_Lanczos3
 #define NK_PBM NK_ImageFormat_PBM
 #define NK_PGM NK_ImageFormat_PGM
 #define NK_PNG NK_ImageFormat_PNG
@@ -43,7 +43,7 @@
 #define NK_RGBA128F NK_ImagePixelFormat_RGBA128_F
 #define NK_RGBA32 NK_ImagePixelFormat_RGBA32
 #define NK_ROWS NK_ImageAxis_Rows
-#define NK_ResizeFilter_Lanczos3 NK_ResizeFilter_Lanczos_3
+#define NK_ResizeFilter_Lanczos_3 NK_ResizeFilter_Lanczos3
 #define NK_SVG NK_ImageFormat_SVG
 #define NK_TEXT NK_XMLNodeType_Text
 #define NK_TGA NK_ImageFormat_TGA
@@ -81,7 +81,7 @@
 #pragma clang deprecated(NK_ImagePixelFormat_RGB96F, "ancien nom : NK_ImagePixelFormat_RGB96_F")
 #pragma clang deprecated(NK_ImagePixelFormat_RGBA128F, "ancien nom : NK_ImagePixelFormat_RGBA128_F")
 #pragma clang deprecated(NK_JPEG, "ancien nom : NK_ImageFormat_JPEG")
-#pragma clang deprecated(NK_LANCZOS3, "ancien nom : NK_ResizeFilter_Lanczos_3")
+#pragma clang deprecated(NK_LANCZOS3, "ancien nom : NK_ResizeFilter_Lanczos3")
 #pragma clang deprecated(NK_PBM, "ancien nom : NK_ImageFormat_PBM")
 #pragma clang deprecated(NK_PGM, "ancien nom : NK_ImageFormat_PGM")
 #pragma clang deprecated(NK_PNG, "ancien nom : NK_ImageFormat_PNG")
@@ -94,7 +94,7 @@
 #pragma clang deprecated(NK_RGBA128F, "ancien nom : NK_ImagePixelFormat_RGBA128_F")
 #pragma clang deprecated(NK_RGBA32, "ancien nom : NK_ImagePixelFormat_RGBA32")
 #pragma clang deprecated(NK_ROWS, "ancien nom : NK_ImageAxis_Rows")
-#pragma clang deprecated(NK_ResizeFilter_Lanczos3, "ancien nom : NK_ResizeFilter_Lanczos_3")
+#pragma clang deprecated(NK_ResizeFilter_Lanczos_3, "ancien nom : NK_ResizeFilter_Lanczos3")
 #pragma clang deprecated(NK_SVG, "ancien nom : NK_ImageFormat_SVG")
 #pragma clang deprecated(NK_TEXT, "ancien nom : NK_XMLNodeType_Text")
 #pragma clang deprecated(NK_TGA, "ancien nom : NK_ImageFormat_TGA")

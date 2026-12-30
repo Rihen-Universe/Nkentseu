@@ -1,7 +1,7 @@
 /**
  * @file TestLanczos.cpp
  * @brief (27/11/2026) Le banc du VRAI Lanczos-3 de NkImage::Resize
- *        (NK_ResizeFilter_Lanczos_3 tombait sur le bilineaire). Zero std::.
+ *        (NK_ResizeFilter_Lanczos3 tombait sur le bilineaire). Zero std::.
  * @details Les temoins :
  *           1. une image unie reste unie, a l'octet pres (les poids sont normalises) ;
  *           2. un damier de 1 pixel reduit de 128 a 60 devient un gris uniforme (le
@@ -73,7 +73,7 @@ int TestLanczosRun() {
 	{
 		NkImage u;
 		const bool create = u.Create(200u, 120u, math::NkColor(10, 200, 30, 255), 4);
-		const NkImage r = u.Resize(93, 56, NkResizeFilter::NK_ResizeFilter_Lanczos_3);
+		const NkImage r = u.Resize(93, 56, NkResizeFilter::NK_ResizeFilter_Lanczos3);
 		int32 worst = 999;
 		if (create && r.Width() == 93 && r.Height() == 56) {
 			worst = 0;
@@ -98,7 +98,7 @@ int TestLanczosRun() {
 				p[3] = 255;
 			}
 		}
-		const NkImage l = d.Resize(60, 60, NkResizeFilter::NK_ResizeFilter_Lanczos_3);
+		const NkImage l = d.Resize(60, 60, NkResizeFilter::NK_ResizeFilter_Lanczos3);
 		const NkImage b = d.Resize(60, 60, NkResizeFilter::NK_ResizeFilter_Bilinear);
 		int32 minL = 255, maxL = 0, minB = 255, maxB = 0;
 		if (create && l.Width() == 60 && b.Width() == 60) {
@@ -137,7 +137,7 @@ int TestLanczosRun() {
 				p[3] = opaque ? 255 : 0;
 			}
 		}
-		const NkImage r = t.Resize(17, 5, NkResizeFilter::NK_ResizeFilter_Lanczos_3);
+		const NkImage r = t.Resize(17, 5, NkResizeFilter::NK_ResizeFilter_Lanczos3);
 		int32 redMax = 0;
 		if (create && r.Width() == 17) {
 			for (int32 i = 0; i < 17 * 5; ++i) {
@@ -157,7 +157,7 @@ int TestLanczosRun() {
 	{
 		NkImage s;
 		const bool create = Source16x8(s);
-		const NkImage r = s.Resize(7, 5, NkResizeFilter::NK_ResizeFilter_Lanczos_3);
+		const NkImage r = s.Resize(7, 5, NkResizeFilter::NK_ResizeFilter_Lanczos3);
 		int32 worstColor = 999, worstAlpha = 999;
 		if (create && r.Width() == 7 && r.Height() == 5) {
 			worstColor = worstAlpha = 0;

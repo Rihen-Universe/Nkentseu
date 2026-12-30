@@ -102,6 +102,9 @@ CONFORMITY = [
     ("NkImagePixelFormat", "NK_ImagePixelFormat_Gray8", True),
     ("NkImagePixelFormat", "NK_ImagePixelFormat_Gray_8", False),
     ("NkImagePixelFormat", "NK_ImagePixelFormat_Gray_A16", True),
+    # (30/12/2026) Le nombre de lobes reste collé au filtre : Lanczos3 conforme, Lanczos_3 ne l'est plus.
+    ("NkResizeFilter", "NK_ResizeFilter_Lanczos3", True),
+    ("NkResizeFilter", "NK_ResizeFilter_Lanczos_3", False),
     ("NkSLOp", "NK_SLOp_Op_LE", False),
     ("NkSLOp", "NK_SLOp_Op_Le", True),
     ("NkGamepadButton", "NK_GamepadButton_LT", True),

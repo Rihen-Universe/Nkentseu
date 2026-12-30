@@ -62,7 +62,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkResizeFilter::NK_AREA` | `NkResizeFilter::NK_ResizeFilter_Area` | enum value |
 | `NkResizeFilter::NK_BICUBIC` | `NkResizeFilter::NK_ResizeFilter_Bicubic` | enum value |
 | `NkResizeFilter::NK_BILINEAR` | `NkResizeFilter::NK_ResizeFilter_Bilinear` | enum value |
-| `NkResizeFilter::NK_LANCZOS3` | `NkResizeFilter::NK_ResizeFilter_Lanczos_3` | enum value |
+| `NkResizeFilter::NK_LANCZOS3` | `NkResizeFilter::NK_ResizeFilter_Lanczos3` | enum value |
 | `NkResizeFilter::NK_NEAREST` | `NkResizeFilter::NK_ResizeFilter_Nearest` | enum value |
 | `NkSVGBlend::Multiply` | `NkSVGBlend::NK_SVGBlend_Multiply` | enum value |
 | `NkSVGBlend::Normal` | `NkSVGBlend::NK_SVGBlend_Normal` | enum value |

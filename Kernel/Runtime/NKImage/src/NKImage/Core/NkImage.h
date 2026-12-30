@@ -146,7 +146,7 @@ namespace nkentseu {
 	 *   NK_ResizeFilter_Nearest : plus proche voisin (rapide, effet pixelisé)
 	 *   NK_ResizeFilter_Bilinear : bilinéaire (bon compromis qualité/vitesse, défaut)
 	 *   NK_ResizeFilter_Bicubic : bicubique (meilleure qualité, plus lent)
-	 *   NK_ResizeFilter_Lanczos_3 : Lanczos-3 (qualité maximale, lent)
+	 *   NK_ResizeFilter_Lanczos3 : Lanczos-3 (qualité maximale, lent)
 	 *   NK_ResizeFilter_Area : moyenne par cellule, pondérée par l'alpha (réduction sans crénelage,
 	 *                  sans halo de la couleur du fond sur les bords transparents)
 	 */
@@ -154,7 +154,7 @@ namespace nkentseu {
 		NK_ResizeFilter_Nearest, ///< Plus proche voisin
 		NK_ResizeFilter_Bilinear, ///< Bilinéaire
 		NK_ResizeFilter_Bicubic, ///< Bicubique
-		NK_ResizeFilter_Lanczos_3, ///< Lanczos à 3 lobes
+		NK_ResizeFilter_Lanczos3, ///< Lanczos à 3 lobes
 		NK_ResizeFilter_Area, ///< Moyenne par cellule
 	};
 
@@ -662,7 +662,7 @@ namespace nkentseu {
 			 * l'échelle.
 			 *
 			 * Filtres honorés : NK_ResizeFilter_Nearest ; NK_ResizeFilter_Area (images 8 bits, moyenne pondérée par
-			 * l'alpha) ; NK_ResizeFilter_Lanczos_3 (images 8 bits) ; tout autre cas, Bicubic compris, en bilinéaire.
+			 * l'alpha) ; NK_ResizeFilter_Lanczos3 (images 8 bits) ; tout autre cas, Bicubic compris, en bilinéaire.
 			 *
 			 * @param src       Image source, de même format de pixel que *this.
 			 * @param srcRegion Région à lire dans src ; largeur ou hauteur nulle = toute l'image src.

@@ -62,7 +62,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `NkResizeFilter::NK_AREA` | `NkResizeFilter::NK_ResizeFilter_Area` | valeur d'énumération |
 | `NkResizeFilter::NK_BICUBIC` | `NkResizeFilter::NK_ResizeFilter_Bicubic` | valeur d'énumération |
 | `NkResizeFilter::NK_BILINEAR` | `NkResizeFilter::NK_ResizeFilter_Bilinear` | valeur d'énumération |
-| `NkResizeFilter::NK_LANCZOS3` | `NkResizeFilter::NK_ResizeFilter_Lanczos_3` | valeur d'énumération |
+| `NkResizeFilter::NK_LANCZOS3` | `NkResizeFilter::NK_ResizeFilter_Lanczos3` | valeur d'énumération |
 | `NkResizeFilter::NK_NEAREST` | `NkResizeFilter::NK_ResizeFilter_Nearest` | valeur d'énumération |
 | `NkSVGBlend::Multiply` | `NkSVGBlend::NK_SVGBlend_Multiply` | valeur d'énumération |
 | `NkSVGBlend::Normal` | `NkSVGBlend::NK_SVGBlend_Normal` | valeur d'énumération |

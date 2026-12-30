@@ -82,12 +82,15 @@ _DIGIT_WORDS = {"Vec", "Mat", "Quat", "Int", "Uint", "Float", "Double", "Half", 
                 "Ivec", "Uvec", "Dvec", "Bvec", "Dmat", "Exp", "Log",
                 # (30/12/2026) Canal d'un format de pixels : Gray8, comme RGBA8 (NK_ImagePixelFormat_Gray8,
                 # NK_ArImageFormat_Gray8 ; règle des chiffres collés décidée pour Gray_8).
-                "Gray"}
+                "Gray",
+                # (30/12/2026) Le nombre de lobes fait le nom du filtre : Lanczos3 (CONVENTIONS_CODE.md § 5.1).
+                "Lanczos"}
 # Matrices non carrées : mat2x3, dmat4x2 s'écrivent Mat2x3, Dmat4x2 (pas Mat2_X3).
 _MATRIX_WORDS = {"Mat", "Dmat"}
 # Vecteurs et matrices : leur taille ne se sépare jamais d'eux, même écrite après un « _ ».
 _VECTOR_WORDS = {"Vec", "Ivec", "Uvec", "Dvec", "Bvec", "Mat", "Dmat", "Quat",
-                 "Gray"}  # (30/12/2026) la taille du canal gris non plus : Gray_8 -> Gray8
+                 "Gray",     # (30/12/2026) la taille du canal gris non plus : Gray_8 -> Gray8
+                 "Lanczos"}  # (30/12/2026) ni le nombre de lobes du filtre : Lanczos_3 -> Lanczos3
 # Comparaisons : après Op ou Cmp, LT, LE, GT, GE, EQ, NE sont des mots (Op_Le, Op_Ge), pas les sigles
 # des gâchettes de manette (LT) ou de l'ordre des octets (LE).
 _COMPARISONS = {"LT", "LE", "GT", "GE", "EQ", "NE"}

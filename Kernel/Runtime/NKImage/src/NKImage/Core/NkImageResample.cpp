@@ -362,10 +362,10 @@ namespace nkentseu {
 			return true;
 		}
 
-		if (filter == NkResizeFilter::NK_ResizeFilter_Lanczos_3 && !IsHDR() && bpp == Channels() && bpp <= 4) {
+		if (filter == NkResizeFilter::NK_ResizeFilter_Lanczos3 && !IsHDR() && bpp == Channels() && bpp <= 4) {
 			// ── Lanczos-3, separable (27/11/2026, pour NKORA) ─────────────
 			//
-			// Avant : NK_ResizeFilter_Lanczos_3 tombait sur le bilineaire (4 voisins, « pas encore
+			// Avant : NK_ResizeFilter_Lanczos3 tombait sur le bilineaire (4 voisins, « pas encore
 			// implemente ») : en reduction au-dela de 2 il saute des pixels (crenelage),
 			// et NKORA, qui met les boutons de sa direction artistique a la taille de
 			// l'ecran, en sortait des bords qui s'ecartaient de la source.
@@ -542,10 +542,10 @@ namespace nkentseu {
 			}
 
 		} else {
-			// ── Bilinéaire (défaut pour NK_ResizeFilter_Bilinear, NK_ResizeFilter_Bicubic, NK_ResizeFilter_Lanczos_3)
+			// ── Bilinéaire (défaut pour NK_ResizeFilter_Bilinear, NK_ResizeFilter_Bicubic, NK_ResizeFilter_Lanczos3)
 			// ─────
 			//
-			// Note : NK_ResizeFilter_Bicubic et NK_ResizeFilter_Lanczos_3 ne sont pas encore implémentés ici.
+			// Note : NK_ResizeFilter_Bicubic et NK_ResizeFilter_Lanczos3 ne sont pas encore implémentés ici.
 			// Ils tombent en fallback bilinéaire, ce qui est correct et safe.
 			// L'implémentation bicubique/lanczos peut être ajoutée sans changer
 			// l'interface : il suffit d'un switch sur `filter` ici.
@@ -652,7 +652,7 @@ namespace nkentseu {
 	 * Implémentation :
 	 *   NK_ResizeFilter_Nearest  : accès direct au pixel le plus proche (O(nw*nh)).
 	 *   NK_ResizeFilter_Bilinear : interpolation sur 4 voisins avec pondération bilinéaire.
-	 *   NK_ResizeFilter_Bicubic, NK_ResizeFilter_Lanczos_3 : fallback bilinéaire (non encore implémentés).
+	 *   NK_ResizeFilter_Bicubic, NK_ResizeFilter_Lanczos3 : fallback bilinéaire (non encore implémentés).
 	 *   NK_ResizeFilter_Area : moyenne par cellule pondérée par l'alpha (formats 8 bits).
 	 *
 	 * Les coordonnées sources fractionnaires sont centrées sur les pixels
