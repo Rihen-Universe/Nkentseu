@@ -71,7 +71,7 @@ SEUIL_PLANEITE = 0.08
 TMP = "logs_genia3d/crea/q17"
 
 # Les parametres CONTINUS de chaque famille, avec leurs bornes. Les bornes sont
-# celles que le constructeur applique deja (`Borne(...)` dans NkMeshFamilles.cpp)
+# celles que le constructeur applique deja (`Borne(...)` dans NkMeshFamilies.cpp)
 # -- les recopier plus larges ferait chercher dans un domaine que le code ramene
 # silencieusement, et l'optimiseur croirait avoir trouve.
 # ⚠️ CE SONT LES BORNES DE VRAISEMBLANCE, PAS CELLES DE CONSTRUCTION, ET LA

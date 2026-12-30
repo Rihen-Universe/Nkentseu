@@ -6,7 +6,7 @@
  */
 
 #include "NkEditMesh.h"
-#include "NKRenderer/Mesh/NkMeshNettoyage.h" // (18/11/2026) commandes de nettoyage
+#include "NKRenderer/Mesh/NkMeshCleanup.h" // (18/11/2026) commandes de nettoyage
 #include "NKRenderer/Tools/MeshSculpt/NkMeshSculpt.h"
 #include "NKContainers/Associative/NkHashMap.h"
 #include "NKTime/NkChrono.h" // sonde de phases de l'entonnoir (NK_BFP_PHASES)

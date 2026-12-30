@@ -7,9 +7,9 @@
 
 #include "NKRenderer/Tools/PathTracer/NkPathTracerCore.h"
 #include "NKRenderer/Tools/PathTracer/NkEnergyTables.h" // (28/12/2026) l'albedo directionnel des lobes
-#include "NKRenderer/Tools/PathTracer/NkZonesReglage.h" // (18/12/2026) le grain par paquets
-#include "NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h"
-#include "NKRenderer/Materials/NkPeintureCarrosserie.h"
+#include "NKRenderer/Tools/PathTracer/NkTuningZones.h" // (18/12/2026) le grain par paquets
+#include "NKRenderer/Tools/PathTracer/NkProceduralMaterials.h"
+#include "NKRenderer/Materials/NkCarPaint.h"
 #include "NKImage/Core/NkImage.h"
 #include "NKThreading/NkThreadPool.h"
 #include "NKThreading/NkThread.h" // (24/11/2026, film-final-maison) la fin d'image en tache de fond
@@ -23,7 +23,7 @@
 #include "NKMemory/NkUtils.h"				 // (19/11/2026) NkMemCompare (NkTcSetLights)
 #include "NKFileSystem/NkFile.h"			 // (23/11/2026) la BVH en cache disque
 #include "NKRenderer/Tools/Denoiser/NkDenoiserSystem.h" // (24/11/2026, oidn) le debruiteur 3 : Intel OIDN derriere son pont
-#include "NKRenderer/Tools/PostProcess/NkEtalonnage.h" // (02/12/2026) l'etalonnage de l'image finale (WritePng)
+#include "NKRenderer/Tools/PostProcess/NkColorGrading.h" // (02/12/2026) l'etalonnage de l'image finale (WritePng)
 #include "NkPathTracerInternal.h"
 
 namespace nkentseu {
@@ -500,7 +500,7 @@ namespace nkentseu {
 			NkTcSettings ra = r;
 			ra.adaptFloor = 0.f;
 			const usize npx = (usize)cam.L * (usize)cam.H;
-			// (18/12/2026) LE GRAIN PAR PAQUETS (NkZonesReglage.h) : des paquets de `adaptPacket`
+			// (18/12/2026) LE GRAIN PAR PAQUETS (NkTuningZones.h) : des paquets de `adaptPacket`
 			// echantillons, l'etat de chaque pixel, et le masque des pixels actifs pose entre deux paquets ; sinon le
 			// chemin d'avant (paquets de 4, critere par echantillon)
 			const bool byPackets = r.adaptThreshold > 0.f && r.adaptPacket > 0;
@@ -852,7 +852,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  (10/11) LES RAYONS D'UNE SONDE (NkSondesIrradiance.cpp)
+		//  (10/11) LES RAYONS D'UNE SONDE (NkIrradianceProbes.cpp)
 		// =====================================================================
 		bool NkTcProbeRays(const float32 o[3], const float32 *dirs, int32 n, uint64 seed, float32 dmax,
 						   const NkTcSettings &r, float32 *rad3, float32 *dist, uint8 *dos, uint64 *rays) {
@@ -920,7 +920,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		// (09/12/2026) les lampes de la scene preparee (les sondes de reflet, NkSondesReflet.cpp) ; nul sans scene
+		// (09/12/2026) les lampes de la scene preparee (les sondes de reflet, NkReflectionProbes.cpp) ; nul sans scene
 		const NkScSource *NkTcSources(usize &n) {
 			NkTracerScene &g = G();
 			n = g.isReady ? g.s.sources.Size() : 0u;

@@ -54,7 +54,7 @@
 #include "NKRHI/Core/NkIDevice.h"
 
 #include "NKRenderer/Core/NkTextureLibrary.h"
-#include "NKRenderer/Mesh/NkTerrainSable.h"
+#include "NKRenderer/Mesh/NkSandTerrain.h"
 #include "NKRenderer/Shader/NkShaderLibrary.h"
 #include "NKRenderer/Tools/Offscreen/NkOffscreenTarget.h"
 

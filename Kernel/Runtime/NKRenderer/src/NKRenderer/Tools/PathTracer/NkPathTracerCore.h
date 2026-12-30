@@ -37,7 +37,7 @@
 
 #include "NKCore/NkTypes.h"
 #include "NKRenderer/Tools/PathTracer/NkSceneArchviz.h"
-#include "NKRenderer/Tools/PathTracer/NkFinitionImage.h" // (13/11) la finition de l'image
+#include "NKRenderer/Tools/PathTracer/NkImageFinishing.h" // (13/11) la finition de l'image
 
 namespace nkentseu {
 	namespace renderer {
@@ -100,7 +100,7 @@ namespace nkentseu {
 				int32 adaptMin = 32;
 				float32 adaptRelativeFloor = 0.25f;
 				float32 adaptFloor = 0.f; ///< pose par le rendu (luminance absolue), pas par l'appelant
-				/// (18/12/2026) LE GRAIN PAR PAQUETS (NkZonesReglage.h) : > 0, les echantillons d'un pixel se
+				/// (18/12/2026) LE GRAIN PAR PAQUETS (NkTuningZones.h) : > 0, les echantillons d'un pixel se
 				/// tirent par paquets de cette taille, le grain s'estime par les moyennes des paquets, et le masque des
 				/// pixels actifs (etendu a leurs 8 voisins) se pose entre deux paquets ; 0 : l'estimateur par
 				/// echantillon du 13/11 (l'image d'avant). Traceur du processeur ; la carte garde l'estimateur par

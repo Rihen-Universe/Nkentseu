@@ -27,7 +27,7 @@ anneaux espaces comme le pas autour de l'os (`densite 0`, quads proches du carre
 chaque bout de chaine un capuchon en GRILLE n x m (100 % quads, 4 sommets de valence 3,
 Σ(4 - val) = 8 par chaine) ; le miroir `*_g -> *_d`.
 
-**L'ARC DE CONGE** (`NkCreaturePeau.cpp`, « 1b ») : a chaque joint la ligne centrale
+**L'ARC DE CONGE** (`NkCreatureSkin.cpp`, « 1b ») : a chaque joint la ligne centrale
 quitte le parent a t avant le joint, tourne sur un arc de rayon R tangent aux deux os, et
 rejoint l'enfant a t apres, t = R tan(theta/2) ; les anneaux de l'arc sont
 PERPENDICULAIRES a la ligne centrale. t = max(bande de pose, arc) : bande = `bande_pli`
@@ -77,7 +77,7 @@ Symetrie : 1,38e-07 (bras), 2,38e-07 (patte). Empreintes de la base R32 sous Win
 ⚠️ **CE QUI RESTE A ETABLIR** : les chiffres Linux detailles ne sont pas consignes, donc
 **le determinisme au bit ENTRE Linux et Windows n'est pas verifie** (il faut comparer les
 empreintes ci-dessus a celles d'un build Linux) ; la perte en quaternions duaux monte a
-6,2 % sur la patte (la note de `NkCreatureMesures.h` dit « 2 a 5 % », mesuree avant la
+6,2 % sur la patte (la note de `NkCreatureMeasures.h` dit « 2 a 5 % », mesuree avant la
 patte) -- sous le seuil de 15 %, mais a ne pas citer comme « 2 a 5 % » ; MSVC n'a pas ete
 essaye (le Windows du depot compile en `clang-mingw`) ; Release non essaye ; macOS, iOS,
 Android, Web, HarmonyOS : NON MESURES. Le moteur ne fait que du skinning LINEAIRE : porter

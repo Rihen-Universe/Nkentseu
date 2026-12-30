@@ -7,9 +7,9 @@
 
 #include "NKRenderer/Tools/PathTracer/NkPathTracerCore.h"
 #include "NKRenderer/Tools/PathTracer/NkEnergyTables.h" // (28/12/2026) l'albedo directionnel des lobes
-#include "NKRenderer/Tools/PathTracer/NkZonesReglage.h" // (18/12/2026) le grain par paquets
-#include "NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h"
-#include "NKRenderer/Materials/NkPeintureCarrosserie.h"
+#include "NKRenderer/Tools/PathTracer/NkTuningZones.h" // (18/12/2026) le grain par paquets
+#include "NKRenderer/Tools/PathTracer/NkProceduralMaterials.h"
+#include "NKRenderer/Materials/NkCarPaint.h"
 #include "NKImage/Core/NkImage.h"
 #include "NKThreading/NkThreadPool.h"
 #include "NKThreading/NkThread.h" // (24/11/2026, film-final-maison) la fin d'image en tache de fond
@@ -23,7 +23,7 @@
 #include "NKMemory/NkUtils.h"				 // (19/11/2026) NkMemCompare (NkTcSetLights)
 #include "NKFileSystem/NkFile.h"			 // (23/11/2026) la BVH en cache disque
 #include "NKRenderer/Tools/Denoiser/NkDenoiserSystem.h" // (24/11/2026, oidn) le debruiteur 3 : Intel OIDN derriere son pont
-#include "NKRenderer/Tools/PostProcess/NkEtalonnage.h" // (02/12/2026) l'etalonnage de l'image finale (WritePng)
+#include "NKRenderer/Tools/PostProcess/NkColorGrading.h" // (02/12/2026) l'etalonnage de l'image finale (WritePng)
 #include "NkPathTracerInternal.h"
 
 namespace nkentseu {
@@ -85,7 +85,7 @@ namespace nkentseu {
 						// (13/11) L'ECHANTILLONNAGE ADAPTATIF : un pixel CONVERGE ne recoit plus d'echantillons (le
 						// meme critere que le nuanceur : PixelConverge)
 						// (18/12/2026) PAR PAQUETS : le masque pose ENTRE deux paquets (NkAdMask,
-						// NkZonesReglage.h) decide ; sans lui, le critere par echantillon d'avant
+						// NkTuningZones.h) decide ; sans lui, le critere par echantillon d'avant
 						if (packets ? tb.active[p] == 0
 									: (r.adaptThreshold > 0.f &&
 									   PixelConverge(tb.sum.Data() + p * 3, tb.luminance2[p], tb.nb[p], r)))

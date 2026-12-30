@@ -6,9 +6,9 @@
  */
 
 #include "NKRenderer/Tools/PathTracer/NkSceneArchviz.h"
-#include "NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h"
+#include "NKRenderer/Tools/PathTracer/NkProceduralMaterials.h"
 #include "NKRenderer/Tools/Environment/NkEnvironmentSystem.h" // (13/11) NkSkyNuages : la couche de nuages du temps reel
-#include "NKRenderer/Materials/NkPeintureCarrosserie.h"
+#include "NKRenderer/Materials/NkCarPaint.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKPlatform/NkEnv.h"
 #include "NKFileSystem/NkFile.h"
@@ -638,7 +638,7 @@ namespace nkentseu {
 				m.translucide = (float32)jm.Num(jm.Get(v, "translucide"), (float64)m.translucide);
 				// (10/11) la peinture de carrosserie (agent vehicules : « vernis », « paillettes » ; la
 				// rugosite du vernis, la densite ou la taille des paillettes s'il les ecrit) : les
-				// parametres du type NK_MaterialType_Car_Paint (NkPeintureCarrosserie.h). Densite par defaut 1 : les
+				// parametres du type NK_MaterialType_Car_Paint (NkCarPaint.h). Densite par defaut 1 : les
 				// paillettes les plus fines (0,5 mm).
 				m.vernis = (float32)jm.Num(jm.Get(v, "vernis"), 0.0);
 				m.vernisRug = (float32)jm.Num(jm.Get(v, "vernis_rugosite"), 0.03);

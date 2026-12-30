@@ -28,7 +28,7 @@
 #pragma once
 
 #include "NkMeshSystem.h"		   // NkVertex3D + NkVector + NkVec3f/NkVec2f (transitif)
-#include "NkMeshNettoyageParams.h" // (18/11/2026) reglages des trois commandes de nettoyage
+#include "NkMeshCleanupParams.h" // (18/11/2026) reglages des trois commandes de nettoyage
 
 namespace nkentseu {
 	namespace renderer {
@@ -1797,7 +1797,7 @@ namespace nkentseu {
 			// consommateur du masque, et la raison pour laquelle il existe.
 			NK_MeshEditOp_Sculpt_Transform,
 			// AJOUTEES EN FIN (18/11/2026, serialisees en uint8) : LE NETTOYAGE
-			// (NkMeshNettoyage.h). Commandes, donc annulables et rejouables, sur la
+			// (NkMeshCleanup.h). Commandes, donc annulables et rejouables, sur la
 			// SELECTION et l'identite soudee.
 			NK_MeshEditOp_Clean_Isolated,  // points isoles (SOR) : les sommets aberrants sont supprimes
 			NK_MeshEditOp_Lisser_Aretes,   // filtrage bilateral des normales, aretes gardees

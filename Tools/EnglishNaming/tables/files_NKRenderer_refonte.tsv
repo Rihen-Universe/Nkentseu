@@ -1,0 +1,55 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Materials/NkPeintureCarrosserie.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Materials/NkCarPaint.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkCreatureMesures.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkCreatureMeasures.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkCreatureMesures.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkCreatureMeasures.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkCreaturePeau.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkCreatureSkin.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkCreaturePeau.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkCreatureSkin.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshFamilles.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshFamilies.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshFamilles.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshFamilies.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshNettoyage.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshCleanup.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshNettoyage.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshCleanup.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshNettoyageParams.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshCleanupParams.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkTerrainSable.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkSandTerrain.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkTerrainSable.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkSandTerrain.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Denoiser/NkPontOIDN.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Denoiser/NkOIDNBridge.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Denoiser/NkPontOIDN.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Denoiser/NkOIDNBridge.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Environment/NkBrumeHorizon.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Environment/NkHorizonHaze.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Environment/NkBrumeHorizon.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Environment/NkHorizonHaze.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkFinitionImage.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkImageFinishing.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkFinitionImage.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkImageFinishing.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresPhoto.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkPhotoMaterials.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresPhoto.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkPhotoMaterials.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresProcedurales.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkProceduralMaterials.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkProceduralMaterials.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkSondesIrradiance.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkIrradianceProbes.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkSondesIrradiance.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkIrradianceProbes.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkSondesReflet.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkReflectionProbes.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkSondesReflet.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkReflectionProbes.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkZonesReglage.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkTuningZones.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkZonesReglage.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkTuningZones.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PostProcess/NkEtalonnage.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PostProcess/NkColorGrading.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PostProcess/NkEtalonnage.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PostProcess/NkColorGrading.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkAmbiances.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkAmbiences.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkAmbiances.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkAmbiences.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkAppliedLight.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkAppliedLight.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkAppliedLight.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkAppliedLight.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkClaySettings.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkClaySettings.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkClaySettings.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkClaySettings.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkImageSettings.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkImageSettings.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkImageSettings.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkImageSettings.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkLiveLight.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkLiveLight.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkLiveLight.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkLiveLight.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkPrecomputedLight.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkPrecomputedLight.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkPrecomputedLight.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkPrecomputedLight.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkProgressiveView.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkProgressiveView.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkProgressiveView.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkProgressiveView.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkRealisticRenderBench.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkRealisticRenderBench.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkRealisticRenderEngine.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkRealisticRenderEngine.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkRealisticRenderEngine.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkRealisticRenderEngine.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkSceneRealiste.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkRealisticScene.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkSceneRealiste.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realistic/NkRealisticScene.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/VoxelAO/NkVoxelSondes.cpp	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/VoxelAO/NkVoxelProbes.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/VoxelAO/NkVoxelSondes.h	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/VoxelAO/NkVoxelProbes.h	garder	Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/tests/test_ocean_grille.cpp	Kernel/Runtime/NKRenderer/tests/test_ocean_grid.cpp		Kernel/Runtime/NKRenderer	
+NKRenderer	Kernel/Runtime/NKRenderer/tests/test_ubo_mouillage.cpp	Kernel/Runtime/NKRenderer/tests/test_ubo_wetness.cpp		Kernel/Runtime/NKRenderer	

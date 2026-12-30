@@ -94,7 +94,7 @@ namespace nkentseu {
 
 		// =========================================================================
 		// (24/11/2026, oidn) LE DEBRUITAGE D'UNE IMAGE EN MEMOIRE : celui du TRACEUR DE CHEMINS (NkTraceurChemins,
-		// NkTcSettings.debruiteur = 3). Intel Open Image Denoise (Apache 2.0) derriere un PONT (NkPontOIDN.cpp,
+		// NkTcSettings.debruiteur = 3). Intel Open Image Denoise (Apache 2.0) derriere un PONT (NkOIDNBridge.cpp,
 		// chargement dynamique : aucun en-tete ni aucune bibliotheque OIDN a la construction) ; le reste du moteur ne
 		// voit que ces deux structures. Emprunt inscrit dans Tests/agents_14-10/EMPRUNTS_A_REMPLACER.md : le notre
 		// (un petit reseau entraine sur nos rendus, execute par NKInfer) prendra la place du pont.

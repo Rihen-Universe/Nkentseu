@@ -48,7 +48,7 @@ Pour migrer ton projet, remplace chaque ancien nom par le nouveau. Cherche une v
 | [NKPlan](@/guides/migration/nkplan) | 321 | 5 |
 | [NKPlatform](@/guides/migration/nkplatform) | 42 | 0 |
 | [NKReflection](@/guides/migration/nkreflection) | 73 | 0 |
-| [NKRenderer](@/guides/migration/nkrenderer) | 1469 | 17 |
+| [NKRenderer](@/guides/migration/nkrenderer) | 1469 | 43 |
 | [NKRHI](@/guides/migration/nkrhi) | 415 | 4 |
 | [NKScripting](@/guides/migration/nkscripting) | 39 | 6 |
 | [NKSerialization](@/guides/migration/nkserialization) | 24 | 0 |

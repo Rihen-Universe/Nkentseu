@@ -242,7 +242,7 @@ namespace nkentseu {
 				// voir NkSondes.glsli). Texture invalide : eteintes. Sans appel, RIEN ne change.
 				// (09/12/2026) `cardSlices` : les tranches de la CARTE DE LUMIERE rangees apres les sondes dans la meme
 				// texture (NkLightMap.h) ; 0 : aucune, rien ne change.
-				// `reflets` : les sondes de REFLET rangees apres la carte, 2 tranches chacune (NkSondesReflet.h) ; 0 :
+				// `reflets` : les sondes de REFLET rangees apres la carte, 2 tranches chacune (NkReflectionProbes.h) ; 0 :
 				// aucune.
 				void SetSondes(NkTextureHandle tex, NkSamplerHandle samp, const NkVec4f &first,
 							   const NkVec4f &lastOne, float32 cardSlices = 0.f, float32 reflets = 0.f);

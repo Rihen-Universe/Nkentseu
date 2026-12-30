@@ -146,7 +146,7 @@
  *          d'être ajoutée. Ce n'est pas de la superstition — `y + 0.0f` vaut `+0.0f`
  *          quand `y` vaut `-0.0f`, donc « ajouter zéro » n'est PAS l'identité en
  *          flottant. Les appelants d'avant ce jour (le producteur, `NkWaterSystem`, la
- *          sonde océan, `test_ocean_grille.cpp`) rendent EXACTEMENT ce qu'ils rendaient.
+ *          sonde océan, `test_ocean_grid.cpp`) rendent EXACTEMENT ce qu'ils rendaient.
  *          C'est la précaution que `NkWaterFoam(..., jacobian = 1.f)` et
  *          `NkWaterMeshParams::shade = false` ont déjà prise dans ces mêmes fichiers.
  *

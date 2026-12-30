@@ -1,7 +1,7 @@
 /**
  * @file NkTexGraph.cpp
  * @brief LE CALCUL du graphe de texture (voir NkTexGraph.h). Les bruits sont ceux de
- *        NkMatieresProcedurales.cpp (meme hachage, memes formules) : une matiere refaite en
+ *        NkProceduralMaterials.cpp (meme hachage, memes formules) : une matiere refaite en
  *        graphe retrouve la matiere d'origine. Aucune bibliotheque standard.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.

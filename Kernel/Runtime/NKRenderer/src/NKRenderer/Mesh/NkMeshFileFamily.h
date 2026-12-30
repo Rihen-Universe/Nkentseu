@@ -53,7 +53,7 @@
 
 #ifndef __NKENTSEU_NKRENDERER_NKMESHFILEFAMILY_H__
 #define __NKENTSEU_NKRENDERER_NKMESHFILEFAMILY_H__
-#include "NKRenderer/Mesh/NkMeshFamilles.h"
+#include "NKRenderer/Mesh/NkMeshFamilies.h"
 
 namespace nkentseu {
 	namespace renderer {

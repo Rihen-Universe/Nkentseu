@@ -31,7 +31,7 @@
 
 // Header correspondant (TOUJOURS EN PREMIER)
 #include "NKRenderer/Mesh/NkMeshR32.h"
-#include "NKRenderer/Mesh/NkCreaturePeau.h"
+#include "NKRenderer/Mesh/NkCreatureSkin.h"
 
 // Standard library
 #include <cmath>

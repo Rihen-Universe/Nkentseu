@@ -13,7 +13,7 @@ what archviz studio tools hold: exposure, white balance (temperature, tint, and 
 saturation and vibrance, lift, gamma and gain, a tone curve and one curve per channel, then a `.cube` colour table (the
 Adobe and Resolve format).
 
-Everything lives in `NKRenderer/Tools/PostProcess/NkEtalonnage.h`: the settings (`NkEtalonnage`), the law
+Everything lives in `NKRenderer/Tools/PostProcess/NkColorGrading.h`: the settings (`NkEtalonnage`), the law
 (`NkEtalonnerCouleur`), `.cube` reading (`NkTableCubeLire`), three named presets (`neutre`, `archviz_chaude`,
 `crepuscule`) and baking into a table (`NkEtalonnageCuire`).
 

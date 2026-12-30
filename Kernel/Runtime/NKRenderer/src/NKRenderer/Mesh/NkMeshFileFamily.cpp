@@ -3,7 +3,7 @@
  * @brief L'INTERPRETE DES FAMILLES (Q16). Voir l'en-tete pour le format et pourquoi.
  * @details ⚠️ IL N'A PAS SA PROPRE GEOMETRIE. Chaque operation appelle la MEME primitive
  *             que le C++ appelait (`NkFamOpPave`, `NkFamOpChamfer`, `NkFamOpTournee`,
- *             `NkFamOpEmettre`, exposees par NkMeshFamilles.cpp). C'est ce qui rend
+ *             `NkFamOpEmettre`, exposees par NkMeshFamilies.cpp). C'est ce qui rend
  *             l'identite au bit possible : si l'interprete refaisait les cubes lui-meme,
  *             « identique » ne voudrait rien dire -- on comparerait deux geometries qui
  *             n'ont aucune raison de coincider.
@@ -18,7 +18,7 @@
 
 #include "NKFileSystem/NkDirectory.h"
 #include "NKFileSystem/NkFile.h"
-#include "NKRenderer/Mesh/NkMeshFamilles.h"
+#include "NKRenderer/Mesh/NkMeshFamilies.h"
 
 #include <cmath>
 #include <cstdio>
@@ -28,7 +28,7 @@
 namespace nkentseu {
 	namespace renderer {
 
-		// Les primitives, exposees par NkMeshFamilles.cpp (elles y vivent deja).
+		// Les primitives, exposees par NkMeshFamilies.cpp (elles y vivent deja).
 		void *NkFamOpNewSoup();
 		void NkFamOpReleaseSoup(void *s);
 		void NkFamOpPave(void *s, float32 x0, float32 y0, float32 z0, float32 x1, float32 y1, float32 z1);

@@ -21,7 +21,7 @@
 
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"
-#include "NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h"
+#include "NKRenderer/Tools/PathTracer/NkProceduralMaterials.h"
 #include "NKTexture/NkTexAgent.h"
 #include "NKTexture/NkTexWorkshop.h"
 #include "NKTexture/NkTexStack.h"

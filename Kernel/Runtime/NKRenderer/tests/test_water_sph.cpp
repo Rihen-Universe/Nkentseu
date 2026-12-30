@@ -404,12 +404,12 @@ namespace {
 
 } // namespace
 
-// Définie dans test_ubo_mouillage.cpp : la sonde du bloc uniforme partagé
+// Définie dans test_ubo_wetness.cpp : la sonde du bloc uniforme partagé
 // (ObjectUBO, sept copies C++ et six langages) et le témoin de la formule de
 // mouillage. Elle rend son nombre d'échecs, et ce nombre entre dans le code de
 // sortie de la suite — une sonde rouge ne doit jamais sortir 0.
 int NkWetnessUboProbe();
-// Définie dans test_ocean_grille.cpp : les témoins de la grille projetée
+// Définie dans test_ocean_grid.cpp : les témoins de la grille projetée
 // (Johanson 2004). Même contrat — elle rend ses échecs, ils entrent dans le
 // code de sortie.
 int NkOceanGridProbe();

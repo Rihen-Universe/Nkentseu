@@ -19,9 +19,9 @@
 #include "NKRenderer/Tools/PostProcess/NkReadReal.h"   // (02/12/2026) RunTAAUInPass sans atof ni atoi
 #include "NKRenderer/Tools/PostProcess/NkPostChoice.h" // (02/12/2026) D1 et D2 : configuration contre variable
 #include "NKMemory/NkUtils.h" // (02/12/2026) memory::NkMemCopy (RunTAAUInPass, sans memcpy)
-#include "NKRenderer/Tools/PostProcess/NkEtalonnage.h"		// (15/12/2026, A1-bis) kNkOutputGammaSrgb
+#include "NKRenderer/Tools/PostProcess/NkColorGrading.h"		// (15/12/2026, A1-bis) kNkOutputGammaSrgb
 #include "NKRenderer/Tools/PostProcess/NkRenderFilm.h"		// (19/11/2026) l'exposition automatique du mode film
-#include "NKRenderer/Tools/PathTracer/NkSondesIrradiance.h" // NkSdToHalf : la table de l'etalonnage en RGBA16F
+#include "NKRenderer/Tools/PathTracer/NkIrradianceProbes.h" // NkSdToHalf : la table de l'etalonnage en RGBA16F
 #include "NKPlatform/NkEnv.h"
 
 #include "NKLogger/NkLog.h"

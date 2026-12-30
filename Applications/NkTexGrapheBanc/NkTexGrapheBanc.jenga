@@ -27,7 +27,7 @@ with project("NkTexGrapheBanc"):
         # Les sources du moteur de textures, compilees ICI : le banc ne lie pas NKRenderer.
         "%{wks.location}/Kernel/Runtime/NKGraph/src/NKTexture/NkTex*.cpp",
         # Les matieres du lanceur de rayons, au processeur elles aussi : `--references`.
-        "%{wks.location}/Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresProcedurales.cpp",
+        "%{wks.location}/Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkProceduralMaterials.cpp",
     ])
 
     cxxflags(["-Werror=format", "-Werror=format-insufficient-args", "-Werror=format-extra-args"])

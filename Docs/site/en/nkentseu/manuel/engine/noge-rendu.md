@@ -64,7 +64,7 @@ is, the more it takes the colour of the horizon of the displayed sky, and the di
 
 - The law: squared exponential, `f = 1 - exp(-(d k)²)`, the one of the PBR shader. `NK_NOGE_BRUME_DISTANCE` is the
   distance where the haze covers half of the view (1000 m by default), hence `k = sqrt(ln 2) / D`.
-- The colour: `NkBrumeCouleurHorizon` (NKRenderer, `Tools/Environment/NkBrumeHorizon.h`), the mean radiance of the sky
+- The colour: `NkBrumeCouleurHorizon` (NKRenderer, `Tools/Environment/NkHorizonHaze.h`), the mean radiance of the sky
   3 degrees above the horizon, over 16 directions, with the same baking as the drawn sky. It is recomputed when the sky
   is rebaked (the sun turns by one degree).
 - Foliage receives it too (the FoliageNoge variant of its shader).

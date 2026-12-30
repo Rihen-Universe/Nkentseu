@@ -4,7 +4,7 @@
  *        de test). Premier banc du module NKVFX.
  * @details POURQUOI (22/10/2026) : l'epreuve des kits du 21/10 (un programme qui inclut l'en-tete) l'a trouve non
  *          autonome : NK_FORCE_INLINE est defini par NKMath/NkFunctions.h, qu'il n'incluait pas. Les deux seuls
- *          fichiers du depot qui l'emploient (test_ocean_grille.cpp, NkEauEcsProbe) incluaient d'autres en-tetes avant.
+ *          fichiers du depot qui l'emploient (test_ocean_grid.cpp, NkEauEcsProbe) incluaient d'autres en-tetes avant.
  *
  *          PRE-ENREGISTREMENT :
  *            (l1) detail::NkMedian : impair, pair, vide ;

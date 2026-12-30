@@ -1,7 +1,7 @@
 /**
  * @file NkLightMap.h
  * @brief La carte de lumière cuite par le traceur : l'éclairement direct de chaque surface, rangé en texels.
- * @details Les sondes d'irradiance (NkSondesIrradiance.h) ne portent que la lumiere qui REVIENT des surfaces : un rayon ne
+ * @details Les sondes d'irradiance (NkIrradianceProbes.h) ne portent que la lumiere qui REVIENT des surfaces : un rayon ne
  *          touche jamais une source ponctuelle. Dans un interieur a centaines de petites lampes (gorges, rubans, lustre,
  *          spots), la lumiere DIRECTE manquait donc au temps reel, qui ne sait poser que 32 lumieres.
  *          Ici, chaque surface recoit un rectangle de texels ; chaque texel garde l'eclairement E de son point :
@@ -27,7 +27,7 @@
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKRenderer/Core/NkRendererTypes.h"
-#include "NKRenderer/Tools/PathTracer/NkSondesIrradiance.h"
+#include "NKRenderer/Tools/PathTracer/NkIrradianceProbes.h"
 
 namespace nkentseu {
 	namespace renderer {

@@ -13,7 +13,7 @@ règle ce que règlent les outils des studios d'archviz : l'exposition, la balan
 gains par canal), le contraste, la saturation et la vibrance, le relevé, le gamma et le gain (lift, gamma, gain), une
 courbe de tons et une courbe par canal, puis une table de couleurs `.cube` (le format d'Adobe et de Resolve).
 
-Tout vit dans `NKRenderer/Tools/PostProcess/NkEtalonnage.h` : les réglages (`NkEtalonnage`), la loi
+Tout vit dans `NKRenderer/Tools/PostProcess/NkColorGrading.h` : les réglages (`NkEtalonnage`), la loi
 (`NkEtalonnerCouleur`), la lecture des fichiers `.cube` (`NkTableCubeLire`), trois préréglages nommés (`neutre`,
 `archviz_chaude`, `crepuscule`) et la cuisson en table (`NkEtalonnageCuire`).
 

@@ -8,7 +8,7 @@
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NKRenderer/Tools/PostProcess/NkEtalonnage.h"
+#include "NKRenderer/Tools/PostProcess/NkColorGrading.h"
 #include "NKContainers/String/NkPrint.h"
 
 namespace {

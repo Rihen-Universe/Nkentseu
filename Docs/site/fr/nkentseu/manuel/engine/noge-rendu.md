@@ -67,7 +67,7 @@ le borde.
 
 - La loi : exponentielle au carré, `f = 1 - exp(-(d k)²)`, celle du nuanceur PBR. `NK_NOGE_BRUME_DISTANCE` est la
   distance où la brume couvre la moitié de la vue (1000 m par défaut), d'où `k = sqrt(ln 2) / D`.
-- La couleur : `NkBrumeCouleurHorizon` (NKRenderer, `Tools/Environment/NkBrumeHorizon.h`), la radiance moyenne du ciel
+- La couleur : `NkBrumeCouleurHorizon` (NKRenderer, `Tools/Environment/NkHorizonHaze.h`), la radiance moyenne du ciel
   à 3 degrés au-dessus de l'horizon, sur 16 directions, avec la même cuisson que le ciel dessiné. Elle se recalcule
   quand le ciel se recuit (le soleil tourne d'un degré).
 - Le feuillage la reçoit aussi (la variante FoliageNoge de son nuanceur).

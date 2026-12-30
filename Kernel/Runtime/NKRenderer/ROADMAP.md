@@ -18,6 +18,13 @@ voir « Multi-backend » plus bas). Metal + Software restent à valider.
 
 ---
 
+## Noms anglais : les fichiers (fait le 30/12/2026)
+
+53 fichiers renommés (dont le dossier `Tools/Realiste` devenu `Tools/Realistic`) ; les 26 en-têtes gardent leur
+ancien chemin sous forme de renvoi, à retirer quand plus aucun fichier ne l'inclura. Table :
+`Tools/EnglishNaming/tables/files_NKRenderer_refonte.tsv`. Restent à passer en anglais : quelques commentaires qui
+citent un ancien nom sans son extension.
+
 ## 📊 COUVERTURE PAR LES BANCS CONSOLE — la « colonne trois » (mesuré le 2026-08-22)
 
 L'inventaire d'écart du mandat demandait trois colonnes : ce que la sandbox
@@ -1072,7 +1079,7 @@ câblé). C'est ce qui tourne sur les 11 démos et les 4 backends GPU.
   **PixolSculpt** : partiels/stubs, orphelins.
   - (24/11/2026, agent oidn) **OIDN BRANCHÉ pour une image en mémoire** : `NkDenoiserSystem::DebruiterImage`
     (couleur HDR + albédo + normale, filtre RT, préfiltre des auxiliaires en option) derrière le PONT
-    `Tools/Denoiser/NkPontOIDN.cpp` (OIDN 2.5.1 chargé à l'exécution, aucun en-tête ni bibliothèque à la
+    `Tools/Denoiser/NkOIDNBridge.cpp` (OIDN 2.5.1 chargé à l'exécution, aucun en-tête ni bibliothèque à la
     construction ; Windows d'abord). Le traceur de chemins s'en sert (`NkTcReglages.debruiteur = 3`, NKCraft :
     `traceur_debruiteur oidn` ou `NK_TRACEUR_DEBRUITEUR=oidn`). Absent : l'image reste non débruitée et le journal
     le dit. Le chemin des TEXTURES (`Denoise`, `InitOIDN`) reste un bouchon. Banc : `Tests/oidn` (critere_oidn).

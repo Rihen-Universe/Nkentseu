@@ -45,7 +45,7 @@
  */
 
 #include "NKRenderer/Mesh/NkEditMesh.h"
-#include "NKRenderer/Mesh/NkMeshFamilles.h"
+#include "NKRenderer/Mesh/NkMeshFamilies.h"
 #include "NKRenderer/Mesh/NkMeshFileFamily.h"
 #include "NKGraph/NkGraphDocument.h"
 #include "NKGraph/NkNodeGraph.h"
