@@ -1,0 +1,11 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+NKUI	Kernel/Runtime/NKUI/tests/NkUIBanc.h	Kernel/Runtime/NKUI/tests/NkUIBench.h		Kernel/Runtime/NKUI	
+NKUI	Kernel/Runtime/NKUI/tests/NkUIBancs.cpp	Kernel/Runtime/NKUI/tests/NkUIBenches.cpp		Kernel/Runtime/NKUI	
+NKUI	Kernel/Runtime/NKUI/tests/TestComboDefile.cpp	Kernel/Runtime/NKUI/tests/TestScrollingCombo.cpp		Kernel/Runtime/NKUI	
+NKUI	Kernel/Runtime/NKUI/tests/TestImageArrondie.cpp	Kernel/Runtime/NKUI/tests/TestRoundedImage.cpp		Kernel/Runtime/NKUI	
+NKUI	Kernel/Runtime/NKUI/tests/TestPartageDeux.cpp	Kernel/Runtime/NKUI/tests/TestSplitPaneTwo.cpp		Kernel/Runtime/NKUI	
+NKUI	Kernel/Runtime/NKUI/tests/TestPileDecoupe.cpp	Kernel/Runtime/NKUI/tests/TestClipStack.cpp		Kernel/Runtime/NKUI	
+NKUI	Kernel/Runtime/NKUI/tests/TestTexteRenvoye.cpp	Kernel/Runtime/NKUI/tests/TestWrappedText.cpp		Kernel/Runtime/NKUI	
+NKUI	Kernel/Runtime/NKUI/tests/TestSliderFloat2Rangee.cpp	Kernel/Runtime/NKUI/tests/TestSliderFloat2Row.cpp		Kernel/Runtime/NKUI	
+NKUI	Kernel/Runtime/NKUI/tests/TestLoadFolderPile.cpp	Kernel/Runtime/NKUI/tests/TestLoadFolderStack.cpp		Kernel/Runtime/NKUI	

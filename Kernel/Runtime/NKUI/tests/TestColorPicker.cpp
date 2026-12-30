@@ -16,7 +16,7 @@
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NkUIBanc.h"
+#include "NkUIBench.h"
 
 #include "NKUI/NkUIContext.h"
 #include "NKUI/NkUIDrawList.h"
@@ -28,54 +28,54 @@ using namespace nkentseu::nkui;
 
 namespace {
 	// Un clic en (x, y) sur un ColorPicker neuf parti du rouge pur ; rend ce que rend ColorPicker.
-	bool UnClic(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &police, nkentseu::float32 x,
-				nkentseu::float32 y, NkColor &couleur) {
-		NkUIInputState entree{};
-		entree.mousePos = NkVec2{x, y};
-		entree.mouseDown[0] = true;
-		entree.mouseClicked[0] = true;
+	bool OneClick(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font, nkentseu::float32 x,
+				  nkentseu::float32 y, NkColor &color) {
+		NkUIInputState input{};
+		input.mousePos = NkVec2{x, y};
+		input.mouseDown[0] = true;
+		input.mouseClicked[0] = true;
 		ctx.ClearActive();
-		ctx.BeginFrame(entree, 0.016f);
+		ctx.BeginFrame(input, 0.016f);
 		dl.Reset();
 		ctx.dl = &dl;
 		ls.depth = 0;
-		couleur = NkColor{255, 0, 0, 255};
-		return NkUI::ColorPicker(ctx, ls, dl, police, "Couleur", couleur);
+		color = NkColor{255, 0, 0, 255};
+		return NkUI::ColorPicker(ctx, ls, dl, font, "Couleur", color);
 	}
 } // namespace
 
-NKUI_BANC(ColorPicker) {
-	int fautes = 0;
+NKUI_BENCH(ColorPicker) {
+	int failures = 0;
 	static NkUIContext ctx; // gros objets : hors de la pile
 	static NkUIDrawList dl;
-	static NkUIFont police;
+	static NkUIFont font;
 	static NkUILayoutStack ls;
 	if (!dl.vtx && !dl.Init()) {
-		NKUI_VERIFIE(fautes, false, "NkUIDrawList::Init");
-		return fautes;
+		NKUI_CHECK(failures, false, "NkUIDrawList::Init");
+		return failures;
 	}
 	const nkentseu::float32 sz = ctx.theme.metrics.colorPickerW;
 	const nkentseu::float32 c = sz * 0.5f;
 	NkColor col{};
 
-	bool change = UnClic(ctx, ls, dl, police, c, c, col);
+	bool change = OneClick(ctx, ls, dl, font, c, c, col);
 	::printf("    centre : rendu %d, couleur (%u, %u, %u)\n", change ? 1 : 0, static_cast<unsigned>(col.r),
 			 static_cast<unsigned>(col.g), static_cast<unsigned>(col.b));
-	NKUI_VERIFIE(fautes, change, "un clic au centre change la couleur (rend vrai)");
-	NKUI_VERIFIE(fautes, col.r >= 250 && col.g >= 250 && col.b >= 250, "au centre, la couleur est blanche");
+	NKUI_CHECK(failures, change, "un clic au centre change la couleur (rend vrai)");
+	NKUI_CHECK(failures, col.r >= 250 && col.g >= 250 && col.b >= 250, "au centre, la couleur est blanche");
 
-	UnClic(ctx, ls, dl, police, c - c * 0.99f, c, col);
+	OneClick(ctx, ls, dl, font, c - c * 0.99f, c, col);
 	::printf("    bord gauche : couleur (%u, %u, %u)\n", static_cast<unsigned>(col.r), static_cast<unsigned>(col.g),
 			 static_cast<unsigned>(col.b));
-	NKUI_VERIFIE(fautes, col.r <= 10 && col.g >= 250 && col.b >= 250, "au bord gauche, la couleur est cyan");
+	NKUI_CHECK(failures, col.r <= 10 && col.g >= 250 && col.b >= 250, "au bord gauche, la couleur est cyan");
 
-	UnClic(ctx, ls, dl, police, 1.f, sz + 16.f, col);
+	OneClick(ctx, ls, dl, font, 1.f, sz + 16.f, col);
 	::printf("    barre, bout gauche : couleur (%u, %u, %u)\n", static_cast<unsigned>(col.r),
 			 static_cast<unsigned>(col.g), static_cast<unsigned>(col.b));
-	NKUI_VERIFIE(fautes, col.r <= 5 && col.g <= 5 && col.b <= 5, "au bout gauche de la barre, la couleur est noire");
+	NKUI_CHECK(failures, col.r <= 5 && col.g <= 5 && col.b <= 5, "au bout gauche de la barre, la couleur est noire");
 
-	change = UnClic(ctx, ls, dl, police, 2.f, 2.f, col);
-	NKUI_VERIFIE(fautes, !change && col.r == 255 && col.g == 0 && col.b == 0,
-				 "un clic dans le coin, hors du disque, ne change rien");
-	return fautes;
+	change = OneClick(ctx, ls, dl, font, 2.f, 2.f, col);
+	NKUI_CHECK(failures, !change && col.r == 255 && col.g == 0 && col.b == 0,
+			   "un clic dans le coin, hors du disque, ne change rien");
+	return failures;
 }

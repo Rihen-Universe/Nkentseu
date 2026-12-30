@@ -1,5 +1,5 @@
 /**
- * @file TestPileDecoupe.cpp
+ * @file TestClipStack.cpp
  * @brief La pile de découpe de NkUIDrawList reste appariée au-delà de ses 32 niveaux.
  * @details LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : PushClipRect au-delà du 32e niveau n'empile rien, mais chaque
  *          PopClipRect dépile : le Pop qui répond à un Push ignoré retire un VRAI niveau, et tout ce qui suit est dessiné
@@ -13,18 +13,18 @@
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NkUIBanc.h"
+#include "NkUIBench.h"
 
 #include "NKUI/NkUIDrawList.h"
 
 using namespace nkentseu::nkui;
 
-NKUI_BANC(PileDecoupe) {
-	int fautes = 0;
+NKUI_BENCH(ClipStack) {
+	int failures = 0;
 	NkUIDrawList dl;
 	if (!dl.Init()) {
-		NKUI_VERIFIE(fautes, false, "NkUIDrawList::Init");
-		return fautes;
+		NKUI_CHECK(failures, false, "NkUIDrawList::Init");
+		return failures;
 	}
 	dl.Reset();
 	for (int i = 0; i < 34; ++i) {
@@ -32,22 +32,22 @@ NKUI_BANC(PileDecoupe) {
 		dl.PushClipRect(NkRect{f, f, 1000.f - 2.f * f, 1000.f - 2.f * f}, false);
 	}
 	::printf("    après 34 Push : x = %.0f\n", dl.GetClipRect().x);
-	NKUI_VERIFIE(fautes, dl.GetClipRect().x == 31.f, "34 Push : la découpe est celle du 32e niveau (x = 31)");
+	NKUI_CHECK(failures, dl.GetClipRect().x == 31.f, "34 Push : la découpe est celle du 32e niveau (x = 31)");
 	dl.PopClipRect();
 	::printf("    1er Pop : x = %.0f\n", dl.GetClipRect().x);
-	NKUI_VERIFIE(fautes, dl.GetClipRect().x == 31.f, "1er Pop (Push ignoré) : toujours le 32e niveau");
+	NKUI_CHECK(failures, dl.GetClipRect().x == 31.f, "1er Pop (Push ignoré) : toujours le 32e niveau");
 	dl.PopClipRect();
 	::printf("    2e Pop : x = %.0f\n", dl.GetClipRect().x);
-	NKUI_VERIFIE(fautes, dl.GetClipRect().x == 31.f, "2e Pop (Push ignoré) : toujours le 32e niveau");
+	NKUI_CHECK(failures, dl.GetClipRect().x == 31.f, "2e Pop (Push ignoré) : toujours le 32e niveau");
 	dl.PopClipRect();
 	::printf("    3e Pop : x = %.0f\n", dl.GetClipRect().x);
-	NKUI_VERIFIE(fautes, dl.GetClipRect().x == 30.f, "3e Pop : le 31e niveau (x = 30)");
+	NKUI_CHECK(failures, dl.GetClipRect().x == 30.f, "3e Pop : le 31e niveau (x = 30)");
 	for (int i = 0; i < 40; ++i)
 		dl.PopClipRect();
-	const NkRect vide = dl.GetClipRect();
-	NKUI_VERIFIE(fautes, vide.x == 0.f && vide.w >= 1e9f, "Pop de trop sur une pile vide : découpe infinie");
+	const NkRect empty = dl.GetClipRect();
+	NKUI_CHECK(failures, empty.x == 0.f && empty.w >= 1e9f, "Pop de trop sur une pile vide : découpe infinie");
 	dl.PushClipRect(NkRect{5.f, 6.f, 7.f, 8.f}, false);
-	NKUI_VERIFIE(fautes, dl.GetClipRect().x == 5.f, "après les Pop de trop, un Push reprend au premier niveau");
+	NKUI_CHECK(failures, dl.GetClipRect().x == 5.f, "après les Pop de trop, un Push reprend au premier niveau");
 	dl.Destroy();
-	return fautes;
+	return failures;
 }

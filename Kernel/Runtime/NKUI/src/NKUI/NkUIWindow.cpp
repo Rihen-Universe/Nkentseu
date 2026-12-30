@@ -33,12 +33,12 @@ namespace nkentseu {
 		// Variables statiques de NkUIWindow
 		// ============================================================
 
-		NkUIWindow::Current NkUIWindow::sStack[8] = {};
-		int32 NkUIWindow::sDepth = 0;
-		NkVec2 NkUIWindow::sNextPos = {};
-		NkVec2 NkUIWindow::sNextSize = {};
-		bool NkUIWindow::sHasNextPos = false;
-		bool NkUIWindow::sHasNextSize = false;
+		NkUIWindow::Current NkUIWindow::mStack[8] = {};
+		int32 NkUIWindow::mDepth = 0;
+		NkVec2 NkUIWindow::mNextPos = {};
+		NkVec2 NkUIWindow::mNextSize = {};
+		bool NkUIWindow::mHasNextPos = false;
+		bool NkUIWindow::mHasNextSize = false;
 
 		// ============================================================
 		// Helper : vérifie si une fenêtre peut capturer le pointeur
@@ -592,21 +592,21 @@ namespace nkentseu {
 
 		bool NkUIWindow::Begin(NkUIContext &ctx, NkUIWindowManager &wm, NkUIDrawList &dl, NkUIFont &font,
 							   NkUILayoutStack &ls, const char *name, bool *pOpen, NkUIWindowFlags flags) noexcept {
-			if (sDepth >= 8)
+			if (mDepth >= 8)
 				return false;
 			ctx.wm = &wm;
 
-			NkVec2 defPos = {100.f + sDepth * 30.f, 100.f + sDepth * 20.f};
+			NkVec2 defPos = {100.f + mDepth * 30.f, 100.f + mDepth * 20.f};
 			NkVec2 defSz = {400.f, 300.f};
-			bool hadNextPos = sHasNextPos;
-			bool hadNextSize = sHasNextSize;
-			if (sHasNextPos) {
-				defPos = sNextPos;
-				sHasNextPos = false;
+			bool hadNextPos = mHasNextPos;
+			bool hadNextSize = mHasNextSize;
+			if (mHasNextPos) {
+				defPos = mNextPos;
+				mHasNextPos = false;
 			}
-			if (sHasNextSize) {
-				defSz = sNextSize;
-				sHasNextSize = false;
+			if (mHasNextSize) {
+				defSz = mNextSize;
+				mHasNextSize = false;
 			}
 
 			NkUIWindowState *ws = wm.FindOrCreate(name, defPos, defSz, flags);
@@ -668,7 +668,7 @@ namespace nkentseu {
 				ctx.SetCursor(contentStart);
 				ctx.cursorStart = contentStart;
 				ws->contentSize = {};
-				sStack[sDepth++] = {ws, &wm, contentStart, {}, ctx.dl, savedDepth, &ls, prevWindowId};
+				mStack[mDepth++] = {ws, &wm, contentStart, {}, ctx.dl, savedDepth, &ls, prevWindowId};
 				return true;
 			}
 
@@ -756,7 +756,7 @@ namespace nkentseu {
 			ctx.cursorStart = contentStart;
 			ws->contentSize = {};
 
-			sStack[sDepth++] = {ws, &wm, contentStart, {}, ctx.dl, savedDepth, &ls, prevWindowId};
+			mStack[mDepth++] = {ws, &wm, contentStart, {}, ctx.dl, savedDepth, &ls, prevWindowId};
 			return true;
 		}
 
@@ -765,9 +765,9 @@ namespace nkentseu {
 		// ============================================================
 
 		void NkUIWindow::End(NkUIContext &ctx, NkUIWindowManager &wm, NkUIDrawList &dl, NkUILayoutStack &ls) noexcept {
-			if (sDepth <= 0)
+			if (mDepth <= 0)
 				return;
-			Current &cur = sStack[--sDepth];
+			Current &cur = mStack[--mDepth];
 			NkUIWindowState *ws = cur.ws;
 
 			if (cur.savedDL)
@@ -875,13 +875,13 @@ namespace nkentseu {
 		// ============================================================
 
 		void NkUIWindow::SetNextWindowPos(NkVec2 pos) noexcept {
-			sNextPos = pos;
-			sHasNextPos = true;
+			mNextPos = pos;
+			mHasNextPos = true;
 		}
 
 		void NkUIWindow::SetNextWindowSize(NkVec2 size) noexcept {
-			sNextSize = size;
-			sHasNextSize = true;
+			mNextSize = size;
+			mHasNextSize = true;
 		}
 
 		NkVec2 NkUIWindow::GetWindowPos(NkUIWindowManager &wm, const char *name) noexcept {

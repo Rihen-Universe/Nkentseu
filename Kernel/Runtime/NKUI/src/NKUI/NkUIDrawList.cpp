@@ -55,7 +55,7 @@ namespace nkentseu {
 			cmdCount = 0;
 			clipDepth = 0;
 			clipOverflow = 0;
-			pathCount = 0;
+			mPathCount = 0;
 			opaqueCount = 0;
 			fillColor = NkColor::White;
 			strokeColor = NkColor::Black;
@@ -148,7 +148,7 @@ namespace nkentseu {
 			if (clipDepth > 0 && intersect)
 				r = NkRectIntersect(clipStack[clipDepth - 1], r);
 			// (25/12/2026) Un Push au-delà du 32e niveau n'empilait rien, mais son Pop dépilait un VRAI niveau : on le
-			// compte désormais, et PopClipRect le défait sans dépiler (banc tests/TestPileDecoupe.cpp). Ancien code :
+			// compte désormais, et PopClipRect le défait sans dépiler (banc tests/TestClipStack.cpp). Ancien code :
 			//     if (clipDepth < 32)
 			//         clipStack[clipDepth++] = r;
 			if (clipDepth < 32)
@@ -467,7 +467,7 @@ namespace nkentseu {
 		}
 
 		void NkUIDrawList::AddArcFilled(NkVec2 c, float32 r, float32 a0, float32 a1, NkColor col, int32 segs) noexcept {
-			pathCount = 0;
+			mPathCount = 0;
 			PathLineTo(c);
 			PathArcTo(c, r, a0, a1, segs);
 			PathFill(col);
@@ -567,14 +567,14 @@ namespace nkentseu {
 		}
 
 		void NkUIDrawList::AddImageRounded(uint32 texId, NkRect dst, float32 radius, NkColor tint) noexcept {
-			// (25/12/2026) L'ancienne version ignorait radius (banc tests/TestImageArrondie.cpp) :
+			// (25/12/2026) L'ancienne version ignorait radius (banc tests/TestRoundedImage.cpp) :
 			//     // Clip avec un masque arrondi — implémentation simplifiée
 			//     (void)radius;
 			//     AddImage(texId, dst, {0, 0}, {1, 1}, tint);
 			// Elle trace maintenant le rectangle arrondi (PathRect) en éventail texturé depuis le centre, chaque
 			// sommet prenant la coordonnée de texture de sa position dans l'image.
-			const float32 demi = (dst.w < dst.h ? dst.w : dst.h) * 0.5f;
-			const float32 r = radius < demi ? radius : demi;
+			const float32 half = (dst.w < dst.h ? dst.w : dst.h) * 0.5f;
+			const float32 r = radius < half ? radius : half;
 			if (r <= 0.5f) {
 				AddImage(texId, dst, {0, 0}, {1, 1}, tint);
 				return;
@@ -609,26 +609,26 @@ namespace nkentseu {
 
 			PathClear();
 			PathRect(dst, r);
-			const int32 n = pathCount;
+			const int32 n = mPathCount;
 			if (n < 3) {
-				pathCount = 0;
+				mPathCount = 0;
 				return;
 			}
 			ReserveVtx(static_cast<uint32>(n) + 1);
 			ReserveIdx(static_cast<uint32>(n) * 3);
 			const float32 invW = 1.f / dst.w;
 			const float32 invH = 1.f / dst.h;
-			const uint32 centre = VtxWrite({dst.x + dst.w * 0.5f, dst.y + dst.h * 0.5f}, {0.5f, 0.5f}, tint);
+			const uint32 centerIndex = VtxWrite({dst.x + dst.w * 0.5f, dst.y + dst.h * 0.5f}, {0.5f, 0.5f}, tint);
 			for (int32 i = 0; i < n; ++i) {
-				const NkVec2 p = pathPts[i];
+				const NkVec2 p = mPathPts[i];
 				VtxWrite(p, {(p.x - dst.x) * invW, (p.y - dst.y) * invH}, tint);
 			}
 			for (int32 i = 0; i < n; ++i) {
-				const uint32 a = centre + 1 + static_cast<uint32>(i);
-				const uint32 b = centre + 1 + static_cast<uint32>((i + 1) % n);
-				IdxWrite(centre, a, b);
+				const uint32 a = centerIndex + 1 + static_cast<uint32>(i);
+				const uint32 b = centerIndex + 1 + static_cast<uint32>((i + 1) % n);
+				IdxWrite(centerIndex, a, b);
 			}
-			pathCount = 0;
+			mPathCount = 0;
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────
@@ -644,27 +644,27 @@ namespace nkentseu {
 
 		// La police d'AddText : fontId s'il est donné, sinon, avec une taille, la police chargée de taille la plus
 		// proche, sinon la police par défaut. nullptr sans gestionnaire ou sans police chargée.
-		static const NkUIFont *PoliceDuTexte(NkUIFontManager *fonts, float32 size, uint32 fId) noexcept {
+		static const NkUIFont *TextFont(NkUIFontManager *fonts, float32 size, uint32 fId) noexcept {
 			if (!fonts || fonts->numFonts <= 0)
 				return nullptr;
 			if (fId != 0)
 				return fonts->Get(fId);
 			if (size <= 0.f)
 				return fonts->Default();
-			const NkUIFont *meilleure = &fonts->fonts[0];
-			float32 ecart = ::fabsf(meilleure->size - size);
+			const NkUIFont *best = &fonts->fonts[0];
+			float32 gap = ::fabsf(best->size - size);
 			for (int32 i = 1; i < fonts->numFonts; ++i) {
 				const float32 e = ::fabsf(fonts->fonts[i].size - size);
-				if (e < ecart) {
-					ecart = e;
-					meilleure = &fonts->fonts[i];
+				if (e < gap) {
+					gap = e;
+					best = &fonts->fonts[i];
 				}
 			}
-			return meilleure;
+			return best;
 		}
 
 		void NkUIDrawList::AddText(NkVec2 pos, const char *text, NkColor col, float32 size, uint32 fId) noexcept {
-			const NkUIFont *f = PoliceDuTexte(fonts, size, fId);
+			const NkUIFont *f = TextFont(fonts, size, fId);
 			if (!f || !text || !text[0])
 				return;
 			// pos est le coin haut gauche ; RenderText attend la ligne de base, un ascendant plus bas.
@@ -674,7 +674,7 @@ namespace nkentseu {
 
 		void NkUIDrawList::AddTextWrapped(NkRect bounds, const char *text, NkColor col, float32 size,
 										  uint32 fId) noexcept {
-			const NkUIFont *f = PoliceDuTexte(fonts, size, fId);
+			const NkUIFont *f = TextFont(fonts, size, fId);
 			if (!f || !text || !text[0])
 				return;
 			f->RenderTextWrapped(*this, bounds, text, col);
@@ -685,57 +685,57 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		void NkUIDrawList::PathClear() noexcept {
-			pathCount = 0;
+			mPathCount = 0;
 		}
 
 		void NkUIDrawList::PathMoveTo(NkVec2 p) noexcept {
-			pathCount = 0;
-			if (pathCount < 4096) {
-				pathPts[pathCount++] = p;
+			mPathCount = 0;
+			if (mPathCount < 4096) {
+				mPathPts[mPathCount++] = p;
 			}
 		}
 
 		void NkUIDrawList::PathLineTo(NkVec2 p) noexcept {
-			if (pathCount < 4096)
-				pathPts[pathCount++] = p;
+			if (mPathCount < 4096)
+				mPathPts[mPathCount++] = p;
 		}
 
 		void NkUIDrawList::PathArcTo(NkVec2 c, float32 r, float32 a0, float32 a1, int32 segs) noexcept {
 			if (segs <= 0)
 				segs = CalcCircleSegs(r);
 			const int32 steps = segs + 1;
-			for (int32 i = 0; i < steps && pathCount < 4096; ++i) {
+			for (int32 i = 0; i < steps && mPathCount < 4096; ++i) {
 				const float32 a = a0 + (a1 - a0) * i / (steps - 1);
-				pathPts[pathCount++] = {c.x + ::cosf(a) * r, c.y + ::sinf(a) * r};
+				mPathPts[mPathCount++] = {c.x + ::cosf(a) * r, c.y + ::sinf(a) * r};
 			}
 		}
 
 		void NkUIDrawList::PathBezierCubicTo(NkVec2 p1, NkVec2 p2, NkVec2 p3, int32 segs) noexcept {
-			if (pathCount == 0)
+			if (mPathCount == 0)
 				return;
 			if (segs <= 0)
 				segs = 32;
-			const NkVec2 p0 = pathPts[pathCount - 1];
-			for (int32 i = 1; i <= segs && pathCount < 4096; ++i) {
+			const NkVec2 p0 = mPathPts[mPathCount - 1];
+			for (int32 i = 1; i <= segs && mPathCount < 4096; ++i) {
 				const float32 t = static_cast<float32>(i) / segs;
 				const float32 u = 1 - t;
-				pathPts[pathCount++] = {
+				mPathPts[mPathCount++] = {
 					u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
 					u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y};
 			}
 		}
 
 		void NkUIDrawList::PathBezierQuadTo(NkVec2 p1, NkVec2 p2, int32 segs) noexcept {
-			if (pathCount == 0)
+			if (mPathCount == 0)
 				return;
 			if (segs <= 0)
 				segs = 24;
-			const NkVec2 p0 = pathPts[pathCount - 1];
-			for (int32 i = 1; i <= segs && pathCount < 4096; ++i) {
+			const NkVec2 p0 = mPathPts[mPathCount - 1];
+			for (int32 i = 1; i <= segs && mPathCount < 4096; ++i) {
 				const float32 t = static_cast<float32>(i) / segs;
 				const float32 u = 1 - t;
-				pathPts[pathCount++] = {u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x,
-										u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y};
+				mPathPts[mPathCount++] = {u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x,
+										  u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y};
 			}
 		}
 
@@ -757,13 +757,13 @@ namespace nkentseu {
 		}
 
 		void NkUIDrawList::PathFill(NkColor col) noexcept {
-			AddConvexPolyFilled(pathPts, pathCount, col);
-			pathCount = 0;
+			AddConvexPolyFilled(mPathPts, mPathCount, col);
+			mPathCount = 0;
 		}
 
 		void NkUIDrawList::PathStroke(NkColor col, float32 thickness, bool closed) noexcept {
-			AddPolyline(pathPts, pathCount, col, thickness, closed);
-			pathCount = 0;
+			AddPolyline(mPathPts, mPathCount, col, thickness, closed);
+			mPathCount = 0;
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────

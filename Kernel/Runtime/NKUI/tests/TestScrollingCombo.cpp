@@ -1,5 +1,5 @@
 /**
- * @file TestComboDefile.cpp
+ * @file TestScrollingCombo.cpp
  * @brief La liste ouverte de NkUI::Combo défile à la molette, et ses éléments cachés ne se cliquent plus.
  * @details LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : la liste ouverte de Combo montre 8 éléments au plus et ne
  *          défile pas : les éléments 9 et suivants restaient inaccessibles. Pire, ils étaient seulement masqués par la
@@ -16,7 +16,7 @@
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NkUIBanc.h"
+#include "NkUIBench.h"
 
 #include "NKUI/NkUIContext.h"
 #include "NKUI/NkUIDrawList.h"
@@ -31,48 +31,48 @@ namespace {
 									   "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19"};
 
 	// Une image : entrée neuve (position, clic, molette), puis le Combo en (0, 0).
-	void UneImage(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &police, nkentseu::float32 x,
-				  nkentseu::float32 y, bool clic, nkentseu::float32 molette, nkentseu::int32 &choisi) {
-		NkUIInputState entree{};
-		entree.mousePos = NkVec2{x, y};
-		entree.mouseDown[0] = clic;
-		entree.mouseClicked[0] = clic;
-		entree.mouseWheel = molette;
-		ctx.BeginFrame(entree, 0.016f);
+	void OneFrame(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font, nkentseu::float32 x,
+				  nkentseu::float32 y, bool click, nkentseu::float32 wheel, nkentseu::int32 &chosen) {
+		NkUIInputState input{};
+		input.mousePos = NkVec2{x, y};
+		input.mouseDown[0] = click;
+		input.mouseClicked[0] = click;
+		input.mouseWheel = wheel;
+		ctx.BeginFrame(input, 0.016f);
 		dl.Reset();
 		ctx.dl = &dl;
 		ls.depth = 0;
-		NkUI::Combo(ctx, ls, dl, police, "C", choisi, kElements, 20, 160.f);
+		NkUI::Combo(ctx, ls, dl, font, "C", chosen, kElements, 20, 160.f);
 		ctx.EndFrame();
 	}
 } // namespace
 
-NKUI_BANC(ComboDefile) {
-	int fautes = 0;
+NKUI_BENCH(ScrollingCombo) {
+	int failures = 0;
 	static NkUIContext ctx; // gros objets : hors de la pile
 	static NkUIDrawList dl;
-	static NkUIFont police;
+	static NkUIFont font;
 	static NkUILayoutStack ls;
-	NkUIDrawList &calquePopups = ctx.layers[NkUIContext::LAYER_POPUPS];
-	if ((!dl.vtx && !dl.Init()) || (!calquePopups.vtx && !calquePopups.Init())) {
-		NKUI_VERIFIE(fautes, false, "NkUIDrawList::Init");
-		return fautes;
+	NkUIDrawList &popupLayer = ctx.layers[NkUIContext::LAYER_POPUPS];
+	if ((!dl.vtx && !dl.Init()) || (!popupLayer.vtx && !popupLayer.Init())) {
+		NKUI_CHECK(failures, false, "NkUIDrawList::Init");
+		return failures;
 	}
 	const nkentseu::float32 h = ctx.GetItemHeight();
 	// La liste commence sous le Combo (y = h) ; sa première ligne en y = h + 2.
-	const nkentseu::float32 premiereLigne = h + 2.f + h * 0.5f;
+	const nkentseu::float32 firstRow = h + 2.f + h * 0.5f;
 
-	nkentseu::int32 choisi = 0;
-	UneImage(ctx, ls, dl, police, 10.f, h * 0.5f, true, 0.f, choisi);		 // ouvre
-	UneImage(ctx, ls, dl, police, 40.f, premiereLigne, false, -3.f, choisi); // 3 crans vers le bas
-	UneImage(ctx, ls, dl, police, 40.f, premiereLigne, true, 0.f, choisi);	 // clic sur la première ligne visible
-	::printf("    après 3 crans, clic sur la première ligne : élément %d\n", static_cast<int>(choisi));
-	NKUI_VERIFIE(fautes, choisi == 3, "la molette fait défiler la liste (l'élément 3 est en haut)");
+	nkentseu::int32 chosen = 0;
+	OneFrame(ctx, ls, dl, font, 10.f, h * 0.5f, true, 0.f, chosen);	  // ouvre
+	OneFrame(ctx, ls, dl, font, 40.f, firstRow, false, -3.f, chosen); // 3 crans vers le bas
+	OneFrame(ctx, ls, dl, font, 40.f, firstRow, true, 0.f, chosen);	  // clic sur la première ligne visible
+	::printf("    après 3 crans, clic sur la première ligne : élément %d\n", static_cast<int>(chosen));
+	NKUI_CHECK(failures, chosen == 3, "la molette fait défiler la liste (l'élément 3 est en haut)");
 
-	UneImage(ctx, ls, dl, police, 10.f, h * 0.5f, true, 0.f, choisi); // rouvre
-	const nkentseu::int32 avant = choisi;
-	UneImage(ctx, ls, dl, police, 40.f, h + 2.f + h * 10.5f, true, 0.f, choisi); // sous le cadre (8 lignes)
-	::printf("    clic sous la liste : élément %d (avant : %d)\n", static_cast<int>(choisi), static_cast<int>(avant));
-	NKUI_VERIFIE(fautes, choisi == avant, "un clic sous la liste ne choisit pas un élément caché");
-	return fautes;
+	OneFrame(ctx, ls, dl, font, 10.f, h * 0.5f, true, 0.f, chosen); // rouvre
+	const nkentseu::int32 before = chosen;
+	OneFrame(ctx, ls, dl, font, 40.f, h + 2.f + h * 10.5f, true, 0.f, chosen); // sous le cadre (8 lignes)
+	::printf("    clic sous la liste : élément %d (avant : %d)\n", static_cast<int>(chosen), static_cast<int>(before));
+	NKUI_CHECK(failures, chosen == before, "un clic sous la liste ne choisit pas un élément caché");
+	return failures;
 }

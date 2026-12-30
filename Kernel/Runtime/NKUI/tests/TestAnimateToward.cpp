@@ -11,7 +11,7 @@
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NkUIBanc.h"
+#include "NkUIBench.h"
 
 #include "NKUI/NkUIContext.h"
 
@@ -19,8 +19,8 @@
 
 using namespace nkentseu::nkui;
 
-NKUI_BANC(AnimateToward) {
-	int fautes = 0;
+NKUI_BENCH(AnimateToward) {
+	int failures = 0;
 	static NkUIContext ctx; // gros objet : hors de la pile
 	ctx.theme.anim.enabled = true;
 	ctx.numAnims = 0;
@@ -29,17 +29,16 @@ NKUI_BANC(AnimateToward) {
 	(void)ctx.Animate(id, 0.f, 5.f); // création à 0, vitesse 5
 	ctx.AnimateToward(id, 1.f);
 	ctx.StepAnimations();
-	const float attendu = 1.f - ::expf(-5.f * 0.1f);
-	::printf("    valeur après un pas : %.5f (attendu %.5f), vitesse %.1f\n", ctx.anims[0].value, attendu,
+	const float expected = 1.f - ::expf(-5.f * 0.1f);
+	::printf("    valeur après un pas : %.5f (attendu %.5f), vitesse %.1f\n", ctx.anims[0].value, expected,
 			 ctx.anims[0].speed);
-	NKUI_VERIFIE(fautes, ctx.numAnims == 1, "une seule animation");
-	NKUI_VERIFIE(fautes, ctx.anims[0].target == 1.f, "la cible est 1");
-	NKUI_VERIFIE(fautes, ::fabsf(ctx.anims[0].value - attendu) < 1e-5f, "la valeur avance selon la loi du pas");
-	NKUI_VERIFIE(fautes, ctx.anims[0].speed == 5.f, "la vitesse n'a pas changé");
+	NKUI_CHECK(failures, ctx.numAnims == 1, "une seule animation");
+	NKUI_CHECK(failures, ctx.anims[0].target == 1.f, "la cible est 1");
+	NKUI_CHECK(failures, ::fabsf(ctx.anims[0].value - expected) < 1e-5f, "la valeur avance selon la loi du pas");
+	NKUI_CHECK(failures, ctx.anims[0].speed == 5.f, "la vitesse n'a pas changé");
 	ctx.AnimateToward(7777u, 0.5f);
-	NKUI_VERIFIE(fautes,
-				 ctx.numAnims == 2 && ctx.anims[1].id == 7777u && ctx.anims[1].value == 0.5f &&
-					 ctx.anims[1].speed == 8.f,
-				 "identifiant inconnu : créée comme Animate (valeur = cible, vitesse 8)");
-	return fautes;
+	NKUI_CHECK(failures,
+			   ctx.numAnims == 2 && ctx.anims[1].id == 7777u && ctx.anims[1].value == 0.5f && ctx.anims[1].speed == 8.f,
+			   "identifiant inconnu : créée comme Animate (valeur = cible, vitesse 8)");
+	return failures;
 }

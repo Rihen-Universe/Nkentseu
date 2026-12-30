@@ -21,15 +21,15 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  Statics
 		// ─────────────────────────────────────────────────────────────────────────────
-		NkUIMenuState NkUIMenu::sMenus[MAX_MENUS] = {};
-		NkUIMenuState *NkUIMenu::sMenuStack[MAX_MENUS] = {};
-		int32 NkUIMenu::sMenuDepth = 0;
-		NkUIID NkUIMenu::sOpenTopLevelMenuId = NKUI_ID_NONE;
-		NkRect NkUIMenu::sMenuBarRect = {};
-		float32 NkUIMenu::sMenuBarCursorX = 0.f;
-		bool NkUIMenu::sInMenuBar = false;
-		NkUIMenu::PopupEntry NkUIMenu::sPopups[MAX_POPUPS] = {};
-		int32 NkUIMenu::sPopupDepth = 0;
+		NkUIMenuState NkUIMenu::mMenus[MAX_MENUS] = {};
+		NkUIMenuState *NkUIMenu::mMenuStack[MAX_MENUS] = {};
+		int32 NkUIMenu::mMenuDepth = 0;
+		NkUIID NkUIMenu::mOpenTopLevelMenuId = NKUI_ID_NONE;
+		NkRect NkUIMenu::mMenuBarRect = {};
+		float32 NkUIMenu::mMenuBarCursorX = 0.f;
+		bool NkUIMenu::mInMenuBar = false;
+		NkUIMenu::PopupEntry NkUIMenu::mPopups[MAX_POPUPS] = {};
+		int32 NkUIMenu::mPopupDepth = 0;
 
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  Helpers
@@ -46,22 +46,22 @@ namespace nkentseu {
 
 		void NkUIMenu::CloseAllMenus(NkUIContext &ctx) noexcept {
 			// Ferme proprement les clips des menus actuellement empilés.
-			while (sMenuDepth > 0) {
+			while (mMenuDepth > 0) {
 				ctx.layers[NkUIContext::LAYER_POPUPS].PopClipRect();
-				sMenuStack[sMenuDepth - 1] = nullptr;
-				--sMenuDepth;
+				mMenuStack[mMenuDepth - 1] = nullptr;
+				--mMenuDepth;
 			}
-			sOpenTopLevelMenuId = NKUI_ID_NONE;
+			mOpenTopLevelMenuId = NKUI_ID_NONE;
 			for (int32 i = 0; i < MAX_MENUS; ++i) {
-				sMenus[i].open = false;
-				sMenus[i].itemCount = 0;
-				sMenuStack[i] = nullptr;
+				mMenus[i].open = false;
+				mMenus[i].itemCount = 0;
+				mMenuStack[i] = nullptr;
 			}
 		}
 
 		bool NkUIMenu::IsAnyMenuOpen(NkUIContext &) noexcept {
 			for (int32 i = 0; i < MAX_MENUS; ++i) {
-				if (sMenus[i].open)
+				if (mMenus[i].open)
 					return true;
 			}
 			return false;
@@ -110,13 +110,13 @@ namespace nkentseu {
 
 		bool NkUIMenu::BeginMenuBar(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkRect rect) noexcept {
 			// Runtime stack strictement frame-local pour éviter les états "fantômes".
-			sMenuDepth = 0;
+			mMenuDepth = 0;
 			for (int32 i = 0; i < MAX_MENUS; ++i) {
-				sMenuStack[i] = nullptr;
+				mMenuStack[i] = nullptr;
 			}
-			sMenuBarRect = rect;
-			sMenuBarCursorX = rect.x + 8.f;
-			sInMenuBar = true;
+			mMenuBarRect = rect;
+			mMenuBarCursorX = rect.x + 8.f;
+			mInMenuBar = true;
 			const auto &t = ctx.theme;
 			dl.AddRectFilled(rect, t.colors.bgHeader);
 			dl.AddLine({rect.x, rect.y + rect.h}, {rect.x + rect.w, rect.y + rect.h}, t.colors.border, 1.f);
@@ -128,7 +128,7 @@ namespace nkentseu {
 			if (ctx.IsMouseClicked(0) && !NkRectContains(rect, ctx.input.mousePos)) {
 				bool inPanel = false;
 				for (int32 i = 0; i < MAX_MENUS; ++i) {
-					if (sMenus[i].open && NkRectContains(sMenus[i].panelRect, ctx.input.mousePos)) {
+					if (mMenus[i].open && NkRectContains(mMenus[i].panelRect, ctx.input.mousePos)) {
 						inPanel = true;
 						break;
 					}
@@ -141,7 +141,7 @@ namespace nkentseu {
 		}
 
 		void NkUIMenu::EndMenuBar(NkUIContext &ctx) noexcept {
-			sInMenuBar = false;
+			mInMenuBar = false;
 			(void)ctx;
 		}
 
@@ -152,7 +152,7 @@ namespace nkentseu {
 		bool NkUIMenu::BeginMenu(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const char *label,
 								 bool enabled) noexcept {
 			NkUIID id = ctx.GetID(label);
-			if (sInMenuBar) {
+			if (mInMenuBar) {
 				// Les IDs de menubar doivent être isolés des widgets "normaux".
 				id = NkHash(label, 0x7f4a5d3bu);
 			}
@@ -160,36 +160,36 @@ namespace nkentseu {
 			NkRect btnR;
 			int32 depth = 0;
 
-			if (sInMenuBar) {
-				btnR = {sMenuBarCursorX, sMenuBarRect.y, lw, sMenuBarRect.h};
-				sMenuBarCursorX += lw + 4;
+			if (mInMenuBar) {
+				btnR = {mMenuBarCursorX, mMenuBarRect.y, lw, mMenuBarRect.h};
+				mMenuBarCursorX += lw + 4;
 				depth = 0;
 			} else {
 				// Sous-menu : item dans un panel existant
-				if (sMenuDepth <= 0)
+				if (mMenuDepth <= 0)
 					return false;
-				NkUIMenuState *parent = sMenuStack[sMenuDepth - 1];
+				NkUIMenuState *parent = mMenuStack[mMenuDepth - 1];
 				if (!parent)
 					return false;
 				const NkRect &pr = parent->panelRect;
 				const float32 iy = pr.y + 8 + static_cast<float32>(parent->itemCount) * ITEM_H;
 				btnR = {pr.x + 4, iy, pr.w - 8, ITEM_H};
 				parent->itemCount += 1;
-				depth = sMenuDepth;
+				depth = mMenuDepth;
 			}
 
 			// Trouve ou crée l'entrée
 			NkUIMenuState *ms = nullptr;
 			for (int32 i = 0; i < MAX_MENUS; ++i) {
-				if (sMenus[i].id == id) {
-					ms = &sMenus[i];
+				if (mMenus[i].id == id) {
+					ms = &mMenus[i];
 					break;
 				}
 			}
 			if (!ms) {
 				for (int32 i = 0; i < MAX_MENUS; ++i) {
-					if (!sMenus[i].id) {
-						ms = &sMenus[i];
+					if (!mMenus[i].id) {
+						ms = &mMenus[i];
 						ms->id = id;
 						break;
 					}
@@ -201,39 +201,39 @@ namespace nkentseu {
 			ms->rect = btnR;
 			ms->depth = depth;
 
-			if (sInMenuBar) {
-				ms->open = (sOpenTopLevelMenuId == id);
+			if (mInMenuBar) {
+				ms->open = (mOpenTopLevelMenuId == id);
 			}
 
-			NkUIDrawList &menuDL = sInMenuBar ? dl : ctx.layers[NkUIContext::LAYER_POPUPS];
+			NkUIDrawList &menuDL = mInMenuBar ? dl : ctx.layers[NkUIContext::LAYER_POPUPS];
 			const bool hov = DrawMenuButton(ctx, menuDL, font, label, btnR, ms->open, enabled);
 
 			// Flèche pour indiquer sous-menu si pas dans menubar
-			if (!sInMenuBar) {
+			if (!mInMenuBar) {
 				menuDL.AddArrow({btnR.x + btnR.w - 14, btnR.y + btnR.h * 0.5f}, 6.f, 0, ctx.theme.colors.textSecondary);
 			}
 
 			// Toggle à l'hover en menubar (ou clic en sous-menu)
-			if (sInMenuBar) {
+			if (mInMenuBar) {
 				// En menubar:
 				// - clic sur menu fermé   -> ouvre ce menu uniquement
 				// - clic sur menu ouvert  -> ferme tous les menus
 				// - hover pendant qu'un menu est ouvert -> bascule sur ce menu
-				const bool anyOpen = (sOpenTopLevelMenuId != NKUI_ID_NONE);
-				if (!enabled && sOpenTopLevelMenuId == id) {
+				const bool anyOpen = (mOpenTopLevelMenuId != NKUI_ID_NONE);
+				if (!enabled && mOpenTopLevelMenuId == id) {
 					CloseAllMenus(ctx);
 				} else if (enabled && hov && ctx.ConsumeMouseClick(0)) {
-					if (sOpenTopLevelMenuId == id) {
+					if (mOpenTopLevelMenuId == id) {
 						CloseAllMenus(ctx);
 					} else {
 						CloseAllMenus(ctx);
-						sOpenTopLevelMenuId = id;
+						mOpenTopLevelMenuId = id;
 					}
-				} else if (enabled && hov && anyOpen && sOpenTopLevelMenuId != id) {
+				} else if (enabled && hov && anyOpen && mOpenTopLevelMenuId != id) {
 					CloseAllMenus(ctx);
-					sOpenTopLevelMenuId = id;
+					mOpenTopLevelMenuId = id;
 				}
-				ms->open = enabled && (sOpenTopLevelMenuId == id);
+				ms->open = enabled && (mOpenTopLevelMenuId == id);
 			} else {
 				if (hov && enabled)
 					ms->open = true;
@@ -249,22 +249,22 @@ namespace nkentseu {
 			DrawMenuPanel(ctx, dl, *ms);
 
 			// Empile
-			if (sMenuDepth < MAX_MENUS) {
-				sMenuStack[sMenuDepth] = ms;
+			if (mMenuDepth < MAX_MENUS) {
+				mMenuStack[mMenuDepth] = ms;
 				ms->itemCount = 0;
-				++sMenuDepth;
+				++mMenuDepth;
 			}
 			return true;
 		}
 
 		void NkUIMenu::EndMenu(NkUIContext &ctx) noexcept {
-			if (sMenuDepth > 0) {
-				NkUIMenuState *ms = sMenuStack[sMenuDepth - 1];
+			if (mMenuDepth > 0) {
+				NkUIMenuState *ms = mMenuStack[mMenuDepth - 1];
 				if (ms)
 					ms->itemCount = 0;
 				ctx.layers[NkUIContext::LAYER_POPUPS].PopClipRect();
-				sMenuStack[sMenuDepth - 1] = nullptr;
-				--sMenuDepth;
+				mMenuStack[mMenuDepth - 1] = nullptr;
+				--mMenuDepth;
 			}
 		}
 
@@ -274,9 +274,9 @@ namespace nkentseu {
 
 		bool NkUIMenu::MenuItem(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const char *label,
 								const char *shortcut, bool *selected, bool enabled) noexcept {
-			if (sMenuDepth <= 0)
+			if (mMenuDepth <= 0)
 				return false;
-			NkUIMenuState *msPtr = sMenuStack[sMenuDepth - 1];
+			NkUIMenuState *msPtr = mMenuStack[mMenuDepth - 1];
 			if (!msPtr)
 				return false;
 			NkUIMenuState &ms = *msPtr;
@@ -330,11 +330,11 @@ namespace nkentseu {
 		}
 
 		void NkUIMenu::Separator(NkUIContext &ctx, NkUIDrawList &dl) noexcept {
-			if (sMenuDepth <= 0) {
+			if (mMenuDepth <= 0) {
 				(void)dl;
 				return;
 			}
-			NkUIMenuState *msPtr = sMenuStack[sMenuDepth - 1];
+			NkUIMenuState *msPtr = mMenuStack[mMenuDepth - 1];
 			if (!msPtr) {
 				(void)dl;
 				return;
@@ -377,7 +377,7 @@ namespace nkentseu {
 				}
 			}
 			// Crée un faux menu state pour réutiliser MenuItem
-			NkUIMenuState &ms = sMenus[0];
+			NkUIMenuState &ms = mMenus[0];
 			ms.id = sContextMenuId;
 			ms.depth = 0;
 			ms.open = true;
@@ -388,18 +388,18 @@ namespace nkentseu {
 			pdl.AddRectFilled(ms.panelRect, ctx.theme.colors.bgPopup, ctx.theme.metrics.cornerRadius);
 			pdl.AddRect(ms.panelRect, ctx.theme.colors.border, 1.f, ctx.theme.metrics.cornerRadius);
 			pdl.PushClipRect(ms.panelRect);
-			sMenuDepth = 1;
-			sMenuStack[0] = &ms;
+			mMenuDepth = 1;
+			mMenuStack[0] = &ms;
 			(void)dl;
 			(void)font;
 			return true;
 		}
 
 		void NkUIMenu::EndContextMenu(NkUIContext &ctx) noexcept {
-			if (sMenuDepth > 0) {
+			if (mMenuDepth > 0) {
 				ctx.layers[NkUIContext::LAYER_POPUPS].PopClipRect();
-				sMenuStack[0] = nullptr;
-				sMenuDepth = 0;
+				mMenuStack[0] = nullptr;
+				mMenuDepth = 0;
 			}
 		}
 
@@ -410,23 +410,23 @@ namespace nkentseu {
 		void NkUIMenu::OpenPopup(NkUIContext &ctx, const char *id) noexcept {
 			const NkUIID pid = ctx.GetID(id);
 			for (int32 i = 0; i < MAX_POPUPS; ++i) {
-				if (sPopups[i].id == pid) {
-					sPopups[i].open = true;
+				if (mPopups[i].id == pid) {
+					mPopups[i].open = true;
 					return;
 				}
-				if (!sPopups[i].id) {
-					sPopups[i].id = pid;
-					sPopups[i].open = true;
-					sPopups[i].pos = ctx.input.mousePos;
+				if (!mPopups[i].id) {
+					mPopups[i].id = pid;
+					mPopups[i].open = true;
+					mPopups[i].pos = ctx.input.mousePos;
 					return;
 				}
 			}
 		}
 
 		void NkUIMenu::ClosePopup(NkUIContext &ctx) noexcept {
-			if (sPopupDepth > 0) {
-				sPopups[sPopupDepth - 1].open = false;
-				--sPopupDepth;
+			if (mPopupDepth > 0) {
+				mPopups[mPopupDepth - 1].open = false;
+				--mPopupDepth;
 			}
 			(void)ctx;
 		}
@@ -436,8 +436,8 @@ namespace nkentseu {
 			const NkUIID pid = ctx.GetID(id);
 			PopupEntry *pe = nullptr;
 			for (int32 i = 0; i < MAX_POPUPS; ++i)
-				if (sPopups[i].id == pid) {
-					pe = &sPopups[i];
+				if (mPopups[i].id == pid) {
+					pe = &mPopups[i];
 					break;
 				}
 			if (!pe || !pe->open)
@@ -472,8 +472,8 @@ namespace nkentseu {
 				return false;
 			}
 
-			if (sPopupDepth < MAX_POPUPS)
-				++sPopupDepth;
+			if (mPopupDepth < MAX_POPUPS)
+				++mPopupDepth;
 			ctx.dl = &pdl; // redirige les widgets vers le layer popup
 			ctx.SetCursor({pr.x + ctx.theme.metrics.windowPadX, pr.y + ctx.theme.metrics.windowPadY});
 			(void)dl;
@@ -483,8 +483,8 @@ namespace nkentseu {
 
 		void NkUIMenu::EndPopup(NkUIContext &ctx, NkUIDrawList &dl) noexcept {
 			ctx.layers[NkUIContext::LAYER_POPUPS].PopClipRect();
-			if (sPopupDepth > 0)
-				--sPopupDepth;
+			if (mPopupDepth > 0)
+				--mPopupDepth;
 			ctx.dl = &ctx.layers[NkUIContext::LAYER_WINDOWS]; // restore
 			(void)dl;
 		}

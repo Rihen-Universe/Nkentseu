@@ -1732,7 +1732,7 @@ namespace nkentseu {
 				if (cp != ' ') {
 					// (25/12/2026) y est le HAUT de la ligne (les tests « y + size <= yMax » le mesurent ainsi),
 					// mais RenderChar attend la ligne de base : la première ligne sortait au-dessus de bounds, d'un
-					// ascendant (banc tests/TestTexteRenvoye.cpp). Ancien code :
+					// ascendant (banc tests/TestWrappedText.cpp). Ancien code :
 					//     RenderChar(dl, {x, y}, cp, col);
 					RenderChar(dl, {x, y + asc}, cp, col);
 				}

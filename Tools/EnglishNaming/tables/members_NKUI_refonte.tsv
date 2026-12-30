@@ -1,0 +1,38 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKUI : membres de données, § 5.7 (visibilité -> préfixe m), membres.py, 29/12/2026 ; reprise du 30/12 : portées bornées à NKUI, jetons pour le code OpenGL sous #ifdef.
+NKUI	field	nkentseu::nkui::NkUIDrawList::pathPts	mPathPts	Kernel/Runtime/NKUI	
+NKUI	field	nkentseu::nkui::NkUIDrawList::pathCount	mPathCount	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIWindow::sStack	mStack	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIWindow::sDepth	mDepth	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIWindow::sNextPos	mNextPos	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIWindow::sNextSize	mNextSize	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIWindow::sHasNextPos	mHasNextPos	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIWindow::sHasNextSize	mHasNextSize	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIColorPickerFull::sStates	mStates	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIColorPickerFull::sNumStates	mNumStates	Kernel/Runtime/NKUI	
+NKUI	field	nkentseu::nkui::NkUIOpenGLRenderer::mVAO	VAO	Kernel/Runtime/NKUI	
+NKUI	field	nkentseu::nkui::NkUIOpenGLRenderer::mVBO	VBO	Kernel/Runtime/NKUI	
+NKUI	field	nkentseu::nkui::NkUIOpenGLRenderer::mEBO	EBO	Kernel/Runtime/NKUI	
+NKUI	field	nkentseu::nkui::NkUIOpenGLRenderer::mShader	Shader	Kernel/Runtime/NKUI	
+NKUI	field	nkentseu::nkui::NkUIOpenGLRenderer::mFontTex	FontTex	Kernel/Runtime/NKUI	
+NKUI	field	nkentseu::nkui::NkUIOpenGLRenderer::mW	W	Kernel/Runtime/NKUI	
+NKUI	field	nkentseu::nkui::NkUIOpenGLRenderer::mH	H	Kernel/Runtime/NKUI	
+NKUI	field	nkentseu::nkui::NkUIOpenGLRenderer::mInitialized	Initialized	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIMenu::sMenus	mMenus	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIMenu::sMenuStack	mMenuStack	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIMenu::sMenuDepth	mMenuDepth	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIMenu::sOpenTopLevelMenuId	mOpenTopLevelMenuId	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIMenu::sMenuBarRect	mMenuBarRect	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIMenu::sMenuBarCursorX	mMenuBarCursorX	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIMenu::sInMenuBar	mInMenuBar	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIMenu::sPopups	mPopups	Kernel/Runtime/NKUI	
+NKUI	variable	nkentseu::nkui::NkUIMenu::sPopupDepth	mPopupDepth	Kernel/Runtime/NKUI	
+NKUI	token	mVAO	VAO	Kernel/Runtime/NKUI/src/NKUI/NkUILayout2.cpp	code sous #ifdef NKUI_WITH_OPENGL, hors de la vue du compilateur
+NKUI	token	mVBO	VBO	Kernel/Runtime/NKUI/src/NKUI/NkUILayout2.cpp	code sous #ifdef NKUI_WITH_OPENGL, hors de la vue du compilateur
+NKUI	token	mEBO	EBO	Kernel/Runtime/NKUI/src/NKUI/NkUILayout2.cpp	code sous #ifdef NKUI_WITH_OPENGL, hors de la vue du compilateur
+NKUI	token	mShader	Shader	Kernel/Runtime/NKUI/src/NKUI/NkUILayout2.cpp	code sous #ifdef NKUI_WITH_OPENGL, hors de la vue du compilateur
+NKUI	token	mFontTex	FontTex	Kernel/Runtime/NKUI/src/NKUI/NkUILayout2.cpp	code sous #ifdef NKUI_WITH_OPENGL, hors de la vue du compilateur
+NKUI	token	mW	W	Kernel/Runtime/NKUI/src/NKUI/NkUILayout2.cpp	code sous #ifdef NKUI_WITH_OPENGL, hors de la vue du compilateur
+NKUI	token	mH	H	Kernel/Runtime/NKUI/src/NKUI/NkUILayout2.cpp	code sous #ifdef NKUI_WITH_OPENGL, hors de la vue du compilateur
+NKUI	token	mInitialized	Initialized	Kernel/Runtime/NKUI/src/NKUI/NkUILayout2.cpp	code sous #ifdef NKUI_WITH_OPENGL, hors de la vue du compilateur

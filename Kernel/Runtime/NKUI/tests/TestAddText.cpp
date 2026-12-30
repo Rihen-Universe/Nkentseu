@@ -15,7 +15,7 @@
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NkUIBanc.h"
+#include "NkUIBench.h"
 
 #include "NKUI/NkUIContext.h"
 #include "NKUI/NkUIDrawList.h"
@@ -25,12 +25,12 @@ using namespace nkentseu::nkui;
 
 namespace {
 	// Le rectangle englobant des sommets [debut, fin) de la liste.
-	void Englobant(const NkUIDrawList &dl, nkentseu::uint32 debut, nkentseu::uint32 fin, nkentseu::float32 &xMin,
-				   nkentseu::float32 &yMin, nkentseu::float32 &yMax) {
+	void Bounds(const NkUIDrawList &dl, nkentseu::uint32 start, nkentseu::uint32 end, nkentseu::float32 &xMin,
+				nkentseu::float32 &yMin, nkentseu::float32 &yMax) {
 		xMin = 1e9f;
 		yMin = 1e9f;
 		yMax = -1e9f;
-		for (nkentseu::uint32 i = debut; i < fin; ++i) {
+		for (nkentseu::uint32 i = start; i < end; ++i) {
 			const NkVec2 p = dl.vtx[i].pos;
 			if (p.x < xMin)
 				xMin = p.x;
@@ -42,46 +42,46 @@ namespace {
 	}
 } // namespace
 
-NKUI_BANC(AddText) {
-	int fautes = 0;
+NKUI_BENCH(AddText) {
+	int failures = 0;
 	static NkUIContext ctx; // gros objet : hors de la pile
 	if (!ctx.Init(800, 600)) {
-		NKUI_VERIFIE(fautes, false, "NkUIContext::Init");
-		return fautes;
+		NKUI_CHECK(failures, false, "NkUIContext::Init");
+		return failures;
 	}
-	const NkUIFont *police = ctx.fontManager.Default();
-	NKUI_VERIFIE(fautes, police != nullptr, "le contexte a une police par défaut");
-	if (!police)
-		return fautes;
-	const nkentseu::float32 taille = police->size;
+	const NkUIFont *font = ctx.fontManager.Default();
+	NKUI_CHECK(failures, font != nullptr, "le contexte a une police par défaut");
+	if (!font)
+		return failures;
+	const nkentseu::float32 size = font->size;
 
-	NkUIDrawList &calque = ctx.layers[NkUIContext::LAYER_OVERLAY];
-	calque.Reset();
-	calque.AddText(NkVec2{10.f, 20.f}, "Gizmo X", NkColor::White, 12.f);
-	const nkentseu::uint32 apresTexte = calque.vtxCount;
-	::printf("    AddText : %u sommets\n", static_cast<unsigned>(apresTexte));
-	NKUI_VERIFIE(fautes, apresTexte > 0, "AddText ajoute des sommets");
-	if (apresTexte > 0) {
+	NkUIDrawList &layer = ctx.layers[NkUIContext::LAYER_OVERLAY];
+	layer.Reset();
+	layer.AddText(NkVec2{10.f, 20.f}, "Gizmo X", NkColor::White, 12.f);
+	const nkentseu::uint32 afterText = layer.vtxCount;
+	::printf("    AddText : %u sommets\n", static_cast<unsigned>(afterText));
+	NKUI_CHECK(failures, afterText > 0, "AddText ajoute des sommets");
+	if (afterText > 0) {
 		nkentseu::float32 xMin = 0.f, yMin = 0.f, yMax = 0.f;
-		Englobant(calque, 0, apresTexte, xMin, yMin, yMax);
+		Bounds(layer, 0, afterText, xMin, yMin, yMax);
 		::printf("    texte : x >= %.2f, y de %.2f à %.2f (taille %.1f)\n", xMin, yMin, yMax,
-				 static_cast<double>(taille));
-		NKUI_VERIFIE(fautes, xMin >= 10.f - 0.01f && xMin < 10.f + taille, "le texte commence à x = 10");
-		NKUI_VERIFIE(fautes, yMin >= 20.f - 0.01f && yMin <= 20.f + taille * 0.25f,
-					 "le haut du texte est à la position donnée (pas au-dessus, pas une ligne plus bas)");
+				 static_cast<double>(size));
+		NKUI_CHECK(failures, xMin >= 10.f - 0.01f && xMin < 10.f + size, "le texte commence à x = 10");
+		NKUI_CHECK(failures, yMin >= 20.f - 0.01f && yMin <= 20.f + size * 0.25f,
+				   "le haut du texte est à la position donnée (pas au-dessus, pas une ligne plus bas)");
 	}
 
-	calque.AddTextWrapped(NkRect{10.f, 60.f, 60.f, 100.f}, "un texte assez long pour aller a la ligne", NkColor::White);
-	::printf("    AddTextWrapped : %u sommets\n", static_cast<unsigned>(calque.vtxCount - apresTexte));
-	NKUI_VERIFIE(fautes, calque.vtxCount > apresTexte, "AddTextWrapped ajoute des sommets");
+	layer.AddTextWrapped(NkRect{10.f, 60.f, 60.f, 100.f}, "un texte assez long pour aller a la ligne", NkColor::White);
+	::printf("    AddTextWrapped : %u sommets\n", static_cast<unsigned>(layer.vtxCount - afterText));
+	NKUI_CHECK(failures, layer.vtxCount > afterText, "AddTextWrapped ajoute des sommets");
 
-	static NkUIDrawList seule;
-	if (!seule.vtx && !seule.Init()) {
-		NKUI_VERIFIE(fautes, false, "NkUIDrawList::Init");
-		return fautes;
+	static NkUIDrawList alone;
+	if (!alone.vtx && !alone.Init()) {
+		NKUI_CHECK(failures, false, "NkUIDrawList::Init");
+		return failures;
 	}
-	seule.Reset();
-	seule.AddText(NkVec2{10.f, 20.f}, "Gizmo X", NkColor::White);
-	NKUI_VERIFIE(fautes, seule.vtxCount == 0, "sans gestionnaire de polices, AddText ne dessine rien");
-	return fautes;
+	alone.Reset();
+	alone.AddText(NkVec2{10.f, 20.f}, "Gizmo X", NkColor::White);
+	NKUI_CHECK(failures, alone.vtxCount == 0, "sans gestionnaire de polices, AddText ne dessine rien");
+	return failures;
 }

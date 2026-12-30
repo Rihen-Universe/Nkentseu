@@ -257,16 +257,16 @@ namespace nkentseu {
 				static constexpr float32 ITEM_H = 26.f;
 				static constexpr float32 PANEL_W = 200.f;
 
-				static NkUIMenuState sMenus[MAX_MENUS];
+				static NkUIMenuState mMenus[MAX_MENUS];
 				// Pile runtime des menus actuellement "BeginMenu ouverts" cette frame.
-				// Séparée de sMenus (état persistant par ID) pour éviter la corruption d'état.
-				static NkUIMenuState *sMenuStack[MAX_MENUS];
-				static int32 sMenuDepth;
+				// Séparée de mMenus (état persistant par ID) pour éviter la corruption d'état.
+				static NkUIMenuState *mMenuStack[MAX_MENUS];
+				static int32 mMenuDepth;
 				// Un seul menu top-level (menubar) peut être ouvert à la fois.
-				static NkUIID sOpenTopLevelMenuId;
-				static NkRect sMenuBarRect;
-				static float32 sMenuBarCursorX;
-				static bool sInMenuBar;
+				static NkUIID mOpenTopLevelMenuId;
+				static NkRect mMenuBarRect;
+				static float32 mMenuBarCursorX;
+				static bool mInMenuBar;
 
 				// Stack des popups ouverts
 				struct PopupEntry {
@@ -276,8 +276,8 @@ namespace nkentseu {
 						bool open;
 				};
 
-				static PopupEntry sPopups[MAX_POPUPS];
-				static int32 sPopupDepth;
+				static PopupEntry mPopups[MAX_POPUPS];
+				static int32 mPopupDepth;
 
 				static NkRect DrawMenuPanel(NkUIContext &ctx, NkUIDrawList &dl, const NkUIMenuState &ms) noexcept;
 				static bool DrawMenuButton(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const char *label,

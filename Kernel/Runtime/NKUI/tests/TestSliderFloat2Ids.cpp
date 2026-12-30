@@ -12,7 +12,7 @@
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NkUIBanc.h"
+#include "NkUIBench.h"
 
 #include "NKUI/NkUIContext.h"
 #include "NKUI/NkUIDrawList.h"
@@ -22,15 +22,15 @@
 
 using namespace nkentseu::nkui;
 
-NKUI_BANC(SliderFloat2Ids) {
-	int fautes = 0;
+NKUI_BENCH(SliderFloat2Ids) {
+	int failures = 0;
 	static NkUIContext ctx; // gros objets : hors de la pile
 	static NkUIDrawList dl;
-	static NkUIFont police;
+	static NkUIFont font;
 	static NkUILayoutStack ls;
 	if (!dl.vtx && !dl.Init()) {
-		NKUI_VERIFIE(fautes, false, "NkUIDrawList::Init");
-		return fautes;
+		NKUI_CHECK(failures, false, "NkUIDrawList::Init");
+		return failures;
 	}
 	dl.Reset();
 	ctx.dl = &dl;
@@ -45,13 +45,13 @@ NKUI_BANC(SliderFloat2Ids) {
 	float a[2] = {0.5f, 0.5f};
 	float b[2] = {0.5f, 0.5f};
 	ctx.cursor = NkVec2{0.f, 0.f};
-	NkUI::SliderFloat2(ctx, ls, dl, police, "A", a, 0.f, 1.f, 300.f);
+	NkUI::SliderFloat2(ctx, ls, dl, font, "A", a, 0.f, 1.f, 300.f);
 	ctx.cursor = NkVec2{0.f, 300.f};
-	NkUI::SliderFloat2(ctx, ls, dl, police, "B", b, 0.f, 1.f, 300.f);
+	NkUI::SliderFloat2(ctx, ls, dl, font, "B", b, 0.f, 1.f, 300.f);
 	::printf("    A = {%.3f, %.3f} ; B = {%.3f, %.3f}\n", a[0], a[1], b[0], b[1]);
-	NKUI_VERIFIE(fautes, a[0] < 0.5f, "le clic sur le premier curseur de A le tire (le banc agit)");
-	NKUI_VERIFIE(fautes, a[1] == 0.5f, "le second curseur de A ne bouge pas");
-	NKUI_VERIFIE(fautes, b[0] == 0.5f, "le premier curseur de B ne bouge pas (identifiant propre)");
-	NKUI_VERIFIE(fautes, b[1] == 0.5f, "le second curseur de B ne bouge pas");
-	return fautes;
+	NKUI_CHECK(failures, a[0] < 0.5f, "le clic sur le premier curseur de A le tire (le banc agit)");
+	NKUI_CHECK(failures, a[1] == 0.5f, "le second curseur de A ne bouge pas");
+	NKUI_CHECK(failures, b[0] == 0.5f, "le premier curseur de B ne bouge pas (identifiant propre)");
+	NKUI_CHECK(failures, b[1] == 0.5f, "le second curseur de B ne bouge pas");
+	return failures;
 }

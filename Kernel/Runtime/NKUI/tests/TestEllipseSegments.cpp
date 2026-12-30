@@ -12,32 +12,32 @@
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NkUIBanc.h"
+#include "NkUIBench.h"
 
 #include "NKUI/NkUIDrawList.h"
 
 using namespace nkentseu::nkui;
 
-NKUI_BANC(EllipseSegments) {
-	int fautes = 0;
+NKUI_BENCH(EllipseSegments) {
+	int failures = 0;
 	NkUIDrawList dl;
 	if (!dl.Init()) {
-		NKUI_VERIFIE(fautes, false, "NkUIDrawList::Init");
-		return fautes;
+		NKUI_CHECK(failures, false, "NkUIDrawList::Init");
+		return failures;
 	}
-	auto sommets = [&dl](nkentseu::int32 segs) -> nkentseu::uint32 {
+	auto vertices = [&dl](nkentseu::int32 segs) -> nkentseu::uint32 {
 		dl.Reset();
 		dl.AddEllipse(NkVec2{400.f, 300.f}, 200.f, 120.f, NkColor::White, 1.f, segs);
 		return dl.vtxCount;
 	};
-	const nkentseu::uint32 v64 = sommets(64);
-	const nkentseu::uint32 v255 = sommets(255);
-	const nkentseu::uint32 v256 = sommets(256);
-	const nkentseu::uint32 v300 = sommets(300);
+	const nkentseu::uint32 v64 = vertices(64);
+	const nkentseu::uint32 v255 = vertices(255);
+	const nkentseu::uint32 v256 = vertices(256);
+	const nkentseu::uint32 v300 = vertices(300);
 	::printf("    sommets : 64 seg -> %u ; 255 -> %u ; 256 -> %u ; 300 -> %u\n", v64, v255, v256, v300);
-	NKUI_VERIFIE(fautes, v64 > 0 && v255 > v64, "la courbe se dessine, et plus fine avec plus de segments");
-	NKUI_VERIFIE(fautes, v256 == v255, "256 segments : bornés à 255 (256 points, la taille du tableau)");
-	NKUI_VERIFIE(fautes, v300 == v255, "300 segments : bornés à 255 aussi");
+	NKUI_CHECK(failures, v64 > 0 && v255 > v64, "la courbe se dessine, et plus fine avec plus de segments");
+	NKUI_CHECK(failures, v256 == v255, "256 segments : bornés à 255 (256 points, la taille du tableau)");
+	NKUI_CHECK(failures, v300 == v255, "300 segments : bornés à 255 aussi");
 	dl.Destroy();
-	return fautes;
+	return failures;
 }

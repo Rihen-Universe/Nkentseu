@@ -549,8 +549,8 @@ namespace nkentseu {
 
 			private:
 				// Path buffer
-				NkVec2 pathPts[4096];
-				int32 pathCount = 0;
+				NkVec2 mPathPts[4096];
+				int32 mPathCount = 0;
 
 				// Helpers internes
 				void ReserveVtx(uint32 n) noexcept;

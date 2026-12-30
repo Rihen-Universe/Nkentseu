@@ -150,8 +150,8 @@ namespace nkentseu {
 						bool hexDirty = false;
 				};
 
-				static State sStates[16];
-				static int32 sNumStates;
+				static State mStates[16];
+				static int32 mNumStates;
 				static State *FindOrCreate(NkUIID id) noexcept;
 
 				static void DrawSVSquare(NkUIContext &ctx, NkUIDrawList &dl, NkRect r, float32 h, float32 &s,
@@ -247,11 +247,11 @@ namespace nkentseu {
 				static const char *kFragSrc;
 
 				// ── État OpenGL ───────────────────────────────────────────────────────────
-				uint32 mVAO = 0, mVBO = 0, mEBO = 0;
-				uint32 mShader = 0;
-				uint32 mFontTex = 0;
-				int32 mW = 0, mH = 0;
-				bool mInitialized = false;
+				uint32 VAO = 0, VBO = 0, EBO = 0;
+				uint32 Shader = 0;
+				uint32 FontTex = 0;
+				int32 W = 0, H = 0;
+				bool Initialized = false;
 
 				/**
 				 * @fn Init

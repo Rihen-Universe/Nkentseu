@@ -366,12 +366,12 @@ namespace nkentseu {
 						NkUIID savedWindowId;  // Ancien ID de fenêtre
 				};
 
-				static Current sStack[8]; // Pile d'états
-				static int32 sDepth;	  // Profondeur de pile
-				static NkVec2 sNextPos;	  // Position forcée pour la prochaine fenêtre
-				static NkVec2 sNextSize;  // Taille forcée pour la prochaine fenêtre
-				static bool sHasNextPos;  // true si sNextPos est valide
-				static bool sHasNextSize; // true si sNextSize est valide
+				static Current mStack[8]; // Pile d'états
+				static int32 mDepth;	  // Profondeur de pile
+				static NkVec2 mNextPos;	  // Position forcée pour la prochaine fenêtre
+				static NkVec2 mNextSize;  // Taille forcée pour la prochaine fenêtre
+				static bool mHasNextPos;  // true si mNextPos est valide
+				static bool mHasNextSize; // true si mNextSize est valide
 
 				static void DrawShadow(NkUIDrawList &dl, const NkUIWindowState &ws, bool focused) noexcept;
 				static void DrawTitleBar(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font,

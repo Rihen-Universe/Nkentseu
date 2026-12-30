@@ -34,22 +34,22 @@ ses commandes ; sa sortie attendue est `liste_de_dessin.attendu`.
 - `NkUIDrawList::AddEllipse` débordait son tableau local à partir de 256 segments ; borné à 255
   (`tests/TestEllipseSegments.cpp`) ;
 - `NkUIDrawList::PopClipRect` dépilait un vrai niveau pour un `PushClipRect` au-delà du 32e (qui n'empile rien) ;
-  ces Push sont maintenant comptés et leurs Pop ne dépilent rien (`tests/TestPileDecoupe.cpp`) ;
+  ces Push sont maintenant comptés et leurs Pop ne dépilent rien (`tests/TestClipStack.cpp`) ;
 - `NkUIDrawList::AddImageRounded` ignorait son rayon ; elle arrondit maintenant les coins
-  (`tests/TestImageArrondie.cpp`) ;
+  (`tests/TestRoundedImage.cpp`) ;
 - `NkUIContentBrowser::LoadFolder` posait environ 1,6 Mo sur la pile ; le tableau est pris sur le tas
-  (`tests/TestLoadFolderPile.cpp`) ;
+  (`tests/TestLoadFolderStack.cpp`) ;
 - `NkUI::BeginSplitPane2` calculait mal la largeur du second panneau et ne le plaçait pas en partage horizontal ;
-  il part maintenant du rectangle total gardé par `BeginSplit` (`tests/TestPartageDeux.cpp`) ;
+  il part maintenant du rectangle total gardé par `BeginSplit` (`tests/TestSplitPaneTwo.cpp`) ;
 - `NkUI::SliderFloat2` donnait au premier curseur l'identifiant « 0 », partagé par tous les SliderFloat2 d'une
   fenêtre ; il devient `<label>0` (`tests/TestSliderFloat2Ids.cpp`) ;
 - `NkUICPURenderer::SavePNG` écrivait un fichier PPM ; elle écrit un vrai PNG au chemin donné, l'ancien écrivain
   est gardé sous `SavePPM` (`tests/TestSavePng.cpp`) ;
 - `NkUI::SliderFloat2` posait son second curseur avec `SameLine`, qui dans un nœud ne fait que décaler de
   4 pixels depuis le début de la ligne : il recouvrait le premier (l'ancienne note parlait à tort d'une largeur
-  nulle) ; les deux curseurs vont dans une rangée et se partagent la largeur (`tests/TestSliderFloat2Rangee.cpp`) ;
+  nulle) ; les deux curseurs vont dans une rangée et se partagent la largeur (`tests/TestSliderFloat2Row.cpp`) ;
 - `NkUI::Combo` ne défilait pas au-delà de 8 éléments, et les éléments masqués se cliquaient sous la liste ; elle
-  défile à la molette, avec une barre, et seul ce qui est dans le cadre se survole (`tests/TestComboDefile.cpp`) ;
+  défile à la molette, avec une barre, et seul ce qui est dans le cadre se survole (`tests/TestScrollingCombo.cpp`) ;
 - `NkUIDrawList::AddText` et `AddTextWrapped` ne dessinaient rien (les étiquettes de `NkUIGizmo` et de
   `NkUIViewport3D` manquaient) ; ils dessinent avec une police du gestionnaire `fonts`, que `NkUIContext::Init`
   pose sur ses calques (`tests/TestAddText.cpp`) ;
@@ -57,7 +57,7 @@ ses commandes ; sa sortie attendue est `liste_de_dessin.attendu`.
   sélecteur (roue : teinte par l'angle, saturation par la distance ; barre de valeur dessous)
   (`tests/TestColorPicker.cpp`) ;
 - `NkUIFont::RenderTextWrapped` posait la ligne de base de la première ligne sur le haut du rectangle : le texte
-  de `NkUI::TextWrapped` et d'`AddTextWrapped` sortait au-dessus, d'un ascendant (`tests/TestTexteRenvoye.cpp`).
+  de `NkUI::TextWrapped` et d'`AddTextWrapped` sortait au-dessus, d'un ascendant (`tests/TestWrappedText.cpp`).
 
 **Défauts connus**, décrits dans les en-têtes et pas encore corrigés :
 - `NkUIFontNKFont` est un bouchon (ses trois fonctions rendent faux) : charger par `NkUIFontManager`.

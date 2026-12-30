@@ -688,7 +688,7 @@ namespace nkentseu {
 			constexpr float32 kMinTabW = 40.f;
 
 			float32 natW[NkUIDockNode::MAX_WINDOWS] = {};
-			float32 finW[NkUIDockNode::MAX_WINDOWS] = {};
+			float32 finalW[NkUIDockNode::MAX_WINDOWS] = {};
 			float32 totalNat = 0.f;
 
 			for (int32 t = 0; t < node.numWindows; ++t) {
@@ -701,16 +701,16 @@ namespace nkentseu {
 			const float32 avail = (tabsAvailW > 1.f) ? tabsAvailW : 1.f;
 			if (totalNat <= avail) {
 				for (int32 t = 0; t < node.numWindows; ++t)
-					finW[t] = natW[t];
+					finalW[t] = natW[t];
 			} else {
 				const float32 ratio = avail / totalNat;
 				for (int32 t = 0; t < node.numWindows; ++t)
-					finW[t] = (natW[t] * ratio < kMinTabW) ? kMinTabW : natW[t] * ratio;
+					finalW[t] = (natW[t] * ratio < kMinTabW) ? kMinTabW : natW[t] * ratio;
 			}
 
-			float32 totalFin = 0.f;
+			float32 finalTotal = 0.f;
 			for (int32 t = 0; t < node.numWindows; ++t)
-				totalFin += finW[t];
+				finalTotal += finalW[t];
 
 			// =========================================================================
 			// DÉTECTION DROP SUR BARRE D'ONGLETS
@@ -738,17 +738,17 @@ namespace nkentseu {
 				tabDropActive = true;
 				float32 tx = r.x;
 				for (int32 t = 0; t < node.numWindows; ++t) {
-					const float32 mid = tx + finW[t] * 0.5f;
+					const float32 mid = tx + finalW[t] * 0.5f;
 					if (mp.x < mid) {
 						insertBefore = t;
 						break;
 					}
 					// Si on dépasse la moitié → insertion après cet onglet
-					if (mp.x >= mid && mp.x < tx + finW[t]) {
+					if (mp.x >= mid && mp.x < tx + finalW[t]) {
 						insertBefore = t + 1;
 						break;
 					}
-					tx += finW[t];
+					tx += finalW[t];
 				}
 			}
 
@@ -759,7 +759,7 @@ namespace nkentseu {
 			if (!tabDropActive) {
 				float32 tx = r.x;
 				for (int32 t = 0; t < node.numWindows; ++t) {
-					const float32 tw = finW[t];
+					const float32 tw = finalW[t];
 					const NkRect tabR = {tx, r.y, tw, tabH};
 					const NkRect clR = {tx + tw - kCloseW, r.y + (tabH - 14.f) * 0.5f, 14.f, 14.f};
 
@@ -808,7 +808,7 @@ namespace nkentseu {
 			{
 				float32 tx = r.x;
 				for (int32 t = 0; t < node.numWindows; ++t) {
-					const float32 tw = finW[t];
+					const float32 tw = finalW[t];
 					const NkRect tabR = {tx, r.y, tw, tabH};
 					const bool act = (t == node.activeTab);
 					const bool hov = !tabDropActive && NkRectContains(tabR, mp);
@@ -875,8 +875,8 @@ namespace nkentseu {
 				}
 
 				// Ligne basse sur l'espace vide
-				if (totalFin < avail)
-					dl.AddLine({r.x + totalFin, r.y + tabH - 1.f}, {r.x + avail, r.y + tabH - 1.f}, sep, 1.f);
+				if (finalTotal < avail)
+					dl.AddLine({r.x + finalTotal, r.y + tabH - 1.f}, {r.x + avail, r.y + tabH - 1.f}, sep, 1.f);
 			}
 
 			// ── DROP EFFECTIF SUR BARRE D'ONGLETS ─────────────────────────────────────
@@ -1024,7 +1024,7 @@ namespace nkentseu {
 			// ZONE VIDE = DRAG DE L'ONGLET ACTIF (undock)
 			// =========================================================================
 			{
-				const NkRect emptyR = {r.x + totalFin, r.y, avail - totalFin, tabH};
+				const NkRect emptyR = {r.x + finalTotal, r.y, avail - finalTotal, tabH};
 				if (emptyR.w > 8.f && NkRectContains(emptyR, mp) && ctx.input.IsMouseDown(0) &&
 					wm.movingId == NKUI_ID_NONE && node.activeTab < node.numWindows) {
 					const float32 dx = ctx.input.mouseDelta.x;

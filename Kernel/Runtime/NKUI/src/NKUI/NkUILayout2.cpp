@@ -300,16 +300,16 @@ namespace nkentseu {
 		//  NkUIColorPickerFull
 		// ─────────────────────────────────────────────────────────────────────────────
 
-		NkUIColorPickerFull::State NkUIColorPickerFull::sStates[16] = {};
-		int32 NkUIColorPickerFull::sNumStates = 0;
+		NkUIColorPickerFull::State NkUIColorPickerFull::mStates[16] = {};
+		int32 NkUIColorPickerFull::mNumStates = 0;
 
 		NkUIColorPickerFull::State *NkUIColorPickerFull::FindOrCreate(NkUIID id) noexcept {
-			for (int32 i = 0; i < sNumStates; ++i)
-				if (sStates[i].id == id)
-					return &sStates[i];
-			if (sNumStates >= 16)
-				return &sStates[0];
-			State &s = sStates[sNumStates++];
+			for (int32 i = 0; i < mNumStates; ++i)
+				if (mStates[i].id == id)
+					return &mStates[i];
+			if (mNumStates >= 16)
+				return &mStates[0];
+			State &s = mStates[mNumStates++];
 			s.id = id;
 			s.h = 0;
 			s.s = 1;
@@ -639,23 +639,23 @@ namespace nkentseu {
 		}
 
 		bool NkUIOpenGLRenderer::Init(int32 w, int32 h) noexcept {
-			mW = w;
-			mH = h;
+			W = w;
+			H = h;
 			const uint32 v = CompileShader(GL_VERTEX_SHADER, kVertSrc);
 			const uint32 f = CompileShader(GL_FRAGMENT_SHADER, kFragSrc);
 			if (!v || !f)
 				return false;
-			mShader = LinkProgram(v, f);
+			Shader = LinkProgram(v, f);
 			glDeleteShader(v);
 			glDeleteShader(f);
-			if (!mShader)
+			if (!Shader)
 				return false;
 
-			glGenVertexArrays(1, &mVAO);
-			glGenBuffers(1, &mVBO);
-			glGenBuffers(1, &mEBO);
-			glBindVertexArray(mVAO);
-			glBindBuffer(GL_ARRAY_BUFFER, mVBO);
+			glGenVertexArrays(1, &VAO);
+			glGenBuffers(1, &VBO);
+			glGenBuffers(1, &EBO);
+			glBindVertexArray(VAO);
+			glBindBuffer(GL_ARRAY_BUFFER, VBO);
 			glEnableVertexAttribArray(0);
 			glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(NkUIVertex), (void *)offsetof(NkUIVertex, pos));
 			glEnableVertexAttribArray(1);
@@ -666,44 +666,44 @@ namespace nkentseu {
 			glBindVertexArray(0);
 
 			// Texture blanche 1x1 par défaut
-			glGenTextures(1, &mFontTex);
-			glBindTexture(GL_TEXTURE_2D, mFontTex);
+			glGenTextures(1, &FontTex);
+			glBindTexture(GL_TEXTURE_2D, FontTex);
 			const uint8 white[4] = {255, 255, 255, 255};
 			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, white);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-			mInitialized = true;
+			Initialized = true;
 			return true;
 		}
 
 		void NkUIOpenGLRenderer::Destroy() noexcept {
-			if (mVAO) {
-				glDeleteVertexArrays(1, &mVAO);
-				mVAO = 0;
+			if (VAO) {
+				glDeleteVertexArrays(1, &VAO);
+				VAO = 0;
 			}
-			if (mVBO) {
-				glDeleteBuffers(1, &mVBO);
-				mVBO = 0;
+			if (VBO) {
+				glDeleteBuffers(1, &VBO);
+				VBO = 0;
 			}
-			if (mEBO) {
-				glDeleteBuffers(1, &mEBO);
-				mEBO = 0;
+			if (EBO) {
+				glDeleteBuffers(1, &EBO);
+				EBO = 0;
 			}
-			if (mShader) {
-				glDeleteProgram(mShader);
-				mShader = 0;
+			if (Shader) {
+				glDeleteProgram(Shader);
+				Shader = 0;
 			}
-			if (mFontTex) {
-				glDeleteTextures(1, &mFontTex);
-				mFontTex = 0;
+			if (FontTex) {
+				glDeleteTextures(1, &FontTex);
+				FontTex = 0;
 			}
-			mInitialized = false;
+			Initialized = false;
 		}
 
 		void NkUIOpenGLRenderer::BeginFrame(int32 w, int32 h) noexcept {
-			mW = w;
-			mH = h;
+			W = w;
+			H = h;
 			glViewport(0, 0, w, h);
 			glClearColor(0, 0, 0, 0);
 			glClear(GL_COLOR_BUFFER_BIT);
@@ -718,16 +718,16 @@ namespace nkentseu {
 		void NkUIOpenGLRenderer::SubmitDrawList(const NkUIDrawList &dl, int32 fbW, int32 fbH) noexcept {
 			if (!dl.vtx || !dl.idx || dl.cmdCount == 0)
 				return;
-			glBindVertexArray(mVAO);
-			glBindBuffer(GL_ARRAY_BUFFER, mVBO);
+			glBindVertexArray(VAO);
+			glBindBuffer(GL_ARRAY_BUFFER, VBO);
 			glBufferData(GL_ARRAY_BUFFER, dl.vtxCount * sizeof(NkUIVertex), dl.vtx, GL_STREAM_DRAW);
-			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mEBO);
+			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
 			glBufferData(GL_ELEMENT_ARRAY_BUFFER, dl.idxCount * sizeof(uint32), dl.idx, GL_STREAM_DRAW);
 
-			glUseProgram(mShader);
-			glUniform2f(glGetUniformLocation(mShader, "uViewport"), static_cast<float32>(fbW),
+			glUseProgram(Shader);
+			glUniform2f(glGetUniformLocation(Shader, "uViewport"), static_cast<float32>(fbW),
 						static_cast<float32>(fbH));
-			glUniform1i(glGetUniformLocation(mShader, "uTex"), 0);
+			glUniform1i(glGetUniformLocation(Shader, "uTex"), 0);
 			glActiveTexture(GL_TEXTURE0);
 
 			for (uint32 ci = 0; ci < dl.cmdCount; ++ci) {
@@ -738,7 +738,7 @@ namespace nkentseu {
 							  static_cast<int32>(cr.h));
 					continue;
 				}
-				glBindTexture(GL_TEXTURE_2D, cmd.texId > 0 ? cmd.texId : mFontTex);
+				glBindTexture(GL_TEXTURE_2D, cmd.texId > 0 ? cmd.texId : FontTex);
 				glDrawElementsBaseVertex(GL_TRIANGLES, cmd.idxCount, GL_UNSIGNED_INT,
 										 reinterpret_cast<void *>(cmd.idxOffset * sizeof(uint32)), 0);
 			}
@@ -747,7 +747,7 @@ namespace nkentseu {
 
 		void NkUIOpenGLRenderer::Submit(const NkUIContext &ctx) noexcept {
 			for (int32 i = 0; i < NkUIContext::LAYER_COUNT; ++i)
-				SubmitDrawList(ctx.layers[i], mW, mH);
+				SubmitDrawList(ctx.layers[i], W, H);
 		}
 
 		void NkUIOpenGLRenderer::EndFrame() noexcept {

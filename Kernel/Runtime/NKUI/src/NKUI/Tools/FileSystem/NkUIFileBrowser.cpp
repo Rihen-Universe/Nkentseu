@@ -2419,13 +2419,13 @@ namespace nkentseu {
 			::strncpy(state.currentPath, path, 511);
 			// (25/12/2026) Le tableau de MAX_ASSETS entrées (2048 x 800 octets, environ 1,6 Mo) était posé sur la
 			// pile : avec la pile de 1 Mo de Windows, l'appel débordait. Il est pris sur le tas, le temps de l'appel
-			// (banc tests/TestLoadFolderPile.cpp). Ancien code :
+			// (banc tests/TestLoadFolderStack.cpp). Ancien code :
 			//     NkUIFileEntry entries[NkUIContentBrowserState::MAX_ASSETS];
-			const usize octets = sizeof(NkUIFileEntry) * static_cast<usize>(NkUIContentBrowserState::MAX_ASSETS);
-			NkUIFileEntry *entries = static_cast<NkUIFileEntry *>(memory::NkAlloc(octets));
+			const usize bytes = sizeof(NkUIFileEntry) * static_cast<usize>(NkUIContentBrowserState::MAX_ASSETS);
+			NkUIFileEntry *entries = static_cast<NkUIFileEntry *>(memory::NkAlloc(bytes));
 			if (!entries)
 				return;
-			::memset(entries, 0, octets); // les valeurs par défaut de NkUIFileEntry sont toutes nulles
+			::memset(entries, 0, bytes); // les valeurs par défaut de NkUIFileEntry sont toutes nulles
 			const int32 n = prov.list(path, entries, NkUIContentBrowserState::MAX_ASSETS, prov.userData);
 			state.numAssets = 0;
 			for (int32 i = 0; i < n && state.numAssets < NkUIContentBrowserState::MAX_ASSETS; ++i) {

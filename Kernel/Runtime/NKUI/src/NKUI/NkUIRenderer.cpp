@@ -289,7 +289,7 @@ namespace nkentseu {
 
 		namespace {
 
-			void NkPngMettre32(uint8 *d, uint32 v) noexcept {
+			void NkPngPut32(uint8 *d, uint32 v) noexcept {
 				d[0] = static_cast<uint8>(v >> 24);
 				d[1] = static_cast<uint8>(v >> 16);
 				d[2] = static_cast<uint8>(v >> 8);
@@ -297,12 +297,12 @@ namespace nkentseu {
 			}
 
 			// Écrit dans le fichier en tenant le CRC-32 du morceau PNG en cours (polynôme 0xEDB88320).
-			struct NkPngFlux {
+			struct NkPngStream {
 					FILE *f = nullptr;
 					uint32 crc = 0xFFFFFFFFu;
 					bool ok = true;
 
-					void Ecrire(const uint8 *d, usize n) noexcept {
+					void Write(const uint8 *d, usize n) noexcept {
 						if (n == 0)
 							return;
 						ok = ok && ::fwrite(d, 1, n, f) == n;
@@ -314,18 +314,18 @@ namespace nkentseu {
 					}
 
 					// Ouvre un morceau : sa longueur (hors CRC) puis son type (dans le CRC).
-					void Ouvrir(const char *type, uint32 longueur) noexcept {
+					void Open(const char *type, uint32 length) noexcept {
 						uint8 l[4];
-						NkPngMettre32(l, longueur);
+						NkPngPut32(l, length);
 						ok = ok && ::fwrite(l, 1, 4, f) == 4;
 						crc = 0xFFFFFFFFu;
-						Ecrire(reinterpret_cast<const uint8 *>(type), 4);
+						Write(reinterpret_cast<const uint8 *>(type), 4);
 					}
 
 					// Ferme le morceau : son CRC.
-					void Fermer() noexcept {
+					void Close() noexcept {
 						uint8 c[4];
-						NkPngMettre32(c, crc ^ 0xFFFFFFFFu);
+						NkPngPut32(c, crc ^ 0xFFFFFFFFu);
 						ok = ok && ::fwrite(c, 1, 4, f) == 4;
 					}
 			};
@@ -337,73 +337,73 @@ namespace nkentseu {
 				return false;
 			}
 			// Les lignes brutes : un octet de filtre (0, aucun) puis les pixels RVBA.
-			const usize ligne = 1 + static_cast<usize>(mW) * 4;
-			const usize brut = ligne * static_cast<usize>(mH);
-			uint8 *donnees = static_cast<uint8 *>(memory::NkAlloc(brut));
-			if (!donnees) {
+			const usize row = 1 + static_cast<usize>(mW) * 4;
+			const usize raw = row * static_cast<usize>(mH);
+			uint8 *data = static_cast<uint8 *>(memory::NkAlloc(raw));
+			if (!data) {
 				return false;
 			}
 			for (int32 y = 0; y < mH; ++y) {
-				uint8 *l = donnees + static_cast<usize>(y) * ligne;
+				uint8 *l = data + static_cast<usize>(y) * row;
 				l[0] = 0;
 				::memcpy(l + 1, mPixels + static_cast<usize>(y) * static_cast<usize>(mW) * 4,
 						 static_cast<usize>(mW) * 4);
 			}
 			uint32 a = 1, b = 0; // Adler-32 des données brutes, pour la fin du flux zlib
-			for (usize i = 0; i < brut; ++i) {
-				a = (a + donnees[i]) % 65521u;
+			for (usize i = 0; i < raw; ++i) {
+				a = (a + data[i]) % 65521u;
 				b = (b + a) % 65521u;
 			}
-			const usize blocs = (brut + 65534) / 65535; // blocs stockés de 65 535 octets au plus
-			const usize idat = 2 + brut + 5 * blocs + 4;
+			const usize blocks = (raw + 65534) / 65535; // blocs stockés de 65 535 octets au plus
+			const usize idat = 2 + raw + 5 * blocks + 4;
 
-			NkPngFlux flux;
-			flux.f = ::fopen(path, "wb");
-			if (!flux.f) {
-				memory::NkFree(donnees);
+			NkPngStream stream;
+			stream.f = ::fopen(path, "wb");
+			if (!stream.f) {
+				memory::NkFree(data);
 				return false;
 			}
 			static const uint8 kSignature[8] = {0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
-			flux.ok = ::fwrite(kSignature, 1, 8, flux.f) == 8;
+			stream.ok = ::fwrite(kSignature, 1, 8, stream.f) == 8;
 
 			uint8 ihdr[13];
-			NkPngMettre32(ihdr, static_cast<uint32>(mW));
-			NkPngMettre32(ihdr + 4, static_cast<uint32>(mH));
+			NkPngPut32(ihdr, static_cast<uint32>(mW));
+			NkPngPut32(ihdr + 4, static_cast<uint32>(mH));
 			ihdr[8] = 8;  // 8 bits par canal
 			ihdr[9] = 6;  // RVBA
 			ihdr[10] = 0; // compression : deflate
 			ihdr[11] = 0; // filtrage : adaptatif (ici toujours 0)
 			ihdr[12] = 0; // sans entrelacement
-			flux.Ouvrir("IHDR", 13);
-			flux.Ecrire(ihdr, 13);
-			flux.Fermer();
+			stream.Open("IHDR", 13);
+			stream.Write(ihdr, 13);
+			stream.Close();
 
-			flux.Ouvrir("IDAT", static_cast<uint32>(idat));
+			stream.Open("IDAT", static_cast<uint32>(idat));
 			// En-tête zlib : deflate, fenêtre de 32 Kio, sans dictionnaire ; 0x7801 est bien un multiple de 31.
 			const uint8 zlib[2] = {0x78, 0x01};
-			flux.Ecrire(zlib, 2);
-			for (usize pos = 0; pos < brut;) {
-				const usize n = (brut - pos < 65535) ? (brut - pos) : 65535;
+			stream.Write(zlib, 2);
+			for (usize pos = 0; pos < raw;) {
+				const usize n = (raw - pos < 65535) ? (raw - pos) : 65535;
 				const uint32 len = static_cast<uint32>(n);
 				const uint32 nlen = len ^ 0xFFFFu;
-				const uint8 entete[5] = {static_cast<uint8>((pos + n == brut) ? 1 : 0), static_cast<uint8>(len),
+				const uint8 header[5] = {static_cast<uint8>((pos + n == raw) ? 1 : 0), static_cast<uint8>(len),
 										 static_cast<uint8>(len >> 8), static_cast<uint8>(nlen),
 										 static_cast<uint8>(nlen >> 8)};
-				flux.Ecrire(entete, 5);
-				flux.Ecrire(donnees + pos, n);
+				stream.Write(header, 5);
+				stream.Write(data + pos, n);
 				pos += n;
 			}
 			uint8 adler[4];
-			NkPngMettre32(adler, (b << 16) | a);
-			flux.Ecrire(adler, 4);
-			flux.Fermer();
+			NkPngPut32(adler, (b << 16) | a);
+			stream.Write(adler, 4);
+			stream.Close();
 
-			flux.Ouvrir("IEND", 0);
-			flux.Fermer();
+			stream.Open("IEND", 0);
+			stream.Close();
 
-			const bool ferme = ::fclose(flux.f) == 0;
-			memory::NkFree(donnees);
-			return flux.ok && ferme;
+			const bool closed = ::fclose(stream.f) == 0;
+			memory::NkFree(data);
+			return stream.ok && closed;
 		}
 
 		// ============================================================

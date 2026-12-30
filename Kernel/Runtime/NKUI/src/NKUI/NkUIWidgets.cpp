@@ -994,7 +994,7 @@ namespace nkentseu {
 			node->splitSecondPane = true;
 			// (25/12/2026) L'ancien calcul partait de bounds, qui ne contient plus que le PREMIER panneau : la largeur
 			// du second était fausse (w1 x (1 - r) - 2), et le partage horizontal ne déplaçait rien (banc
-			// tests/TestPartageDeux.cpp). Ancien code :
+			// tests/TestSplitPaneTwo.cpp). Ancien code :
 			//     const NkRect &full = node->bounds;
 			//     const float32 r = node->splitRatio;
 			//     if (node->splitVertical) {
@@ -1486,7 +1486,7 @@ namespace nkentseu {
 			// (25/12/2026) Le second curseur était posé par SameLine, qui dans un nœud ne fait que décaler le curseur
 			// de 4 pixels depuis le début de la ligne (Free et Column n'avancent qu'en y) : il recouvrait le premier,
 			// et en Column SetNextWidth n'agit pas, si bien que le premier prenait toute la largeur (banc
-			// tests/TestSliderFloat2Rangee.cpp). Ancien code :
+			// tests/TestSliderFloat2Row.cpp). Ancien code :
 			//     SetNextWidth(ctx, ls, width > 0 ? width * 0.5f : 0);
 			//     changed |= SliderFloat(ctx, ls, dl, font, buf, values[0], vmin, vmax, "%.2f",
 			//                            width > 0 ? width * 0.5f : 0, valueOpts);
@@ -1498,17 +1498,17 @@ namespace nkentseu {
 			// Les deux curseurs vont maintenant dans une rangée (BeginRow, comme LabelValue), qui avance en x quel que
 			// soit le nœud parent. Chacun reçoit la moitié de la largeur donnée, ou, avec 0, la moitié de la place qui
 			// reste à droite du curseur, moins l'espacement entre les deux.
-			const int32 profondeur = ls.depth;
+			const int32 depth = ls.depth;
 			BeginRow(ctx, ls);
-			NkUILayoutNode *rangee = (ls.depth > profondeur) ? ls.Top() : nullptr;
-			const float32 total = width > 0 ? width : (rangee ? rangee->bounds.w : 0.f);
-			float32 moitie = (total - ctx.theme.metrics.itemSpacing) * 0.5f;
-			if (moitie < 0.f)
-				moitie = 0.f; // pas de place connue : SliderFloat prend sa largeur par défaut
-			changed |= SliderFloat(ctx, ls, dl, font, buf, values[0], vmin, vmax, "%.2f", moitie, valueOpts);
+			NkUILayoutNode *row = (ls.depth > depth) ? ls.Top() : nullptr;
+			const float32 total = width > 0 ? width : (row ? row->bounds.w : 0.f);
+			float32 half = (total - ctx.theme.metrics.itemSpacing) * 0.5f;
+			if (half < 0.f)
+				half = 0.f; // pas de place connue : SliderFloat prend sa largeur par défaut
+			changed |= SliderFloat(ctx, ls, dl, font, buf, values[0], vmin, vmax, "%.2f", half, valueOpts);
 			nkentseu::NkSnprintf(buf, sizeof(buf), "##%s1", label);
-			changed |= SliderFloat(ctx, ls, dl, font, buf, values[1], vmin, vmax, "%.2f", moitie, valueOpts);
-			if (rangee)
+			changed |= SliderFloat(ctx, ls, dl, font, buf, values[1], vmin, vmax, "%.2f", half, valueOpts);
+			if (row)
 				EndRow(ctx, ls); // seulement si BeginRow a bien empilé (pile pleine : on ne dépile pas le parent)
 			return changed;
 		}
@@ -2095,7 +2095,7 @@ namespace nkentseu {
 						 int32 &selected, const char *const *items, int32 numItems, float32 width) noexcept {
 			static NkUIID sOpenComboId = NKUI_ID_NONE;
 			// (25/12/2026) Défilement de la liste ouverte, en pixels : un seul Combo est ouvert à la fois, un seul
-			// défilement suffit ; il est remis à l'ouverture (banc tests/TestComboDefile.cpp).
+			// défilement suffit ; il est remis à l'ouverture (banc tests/TestScrollingCombo.cpp).
 			static float32 sComboScrollY = 0.f;
 
 			const NkUILabelParts lp = NkParseLabel(label);
@@ -2148,8 +2148,8 @@ namespace nkentseu {
 				ctx.dl->AddRectFilled(popup, ctx.theme.colors.bgPopup, ctx.theme.metrics.cornerRadius);
 				ctx.dl->AddRect(popup, ctx.theme.colors.border, 1.f, ctx.theme.metrics.cornerRadius);
 				// (25/12/2026) La liste montrait 8 éléments au plus sans défiler, et les suivants, seulement masqués
-				// par la découpe, restaient survolables et cliquables SOUS le cadre (banc tests/TestComboDefile.cpp).
-				// Ancien code :
+				// par la découpe, restaient survolables et cliquables SOUS le cadre (banc
+				// tests/TestScrollingCombo.cpp). Ancien code :
 				//     for (int32 i = 0; i < numItems; ++i) {
 				//         const NkRect item = {popup.x + 2, popup.y + 2 + i * ctx.GetItemHeight(), popup.w - 4,
 				//                              ctx.GetItemHeight()};
@@ -2168,14 +2168,14 @@ namespace nkentseu {
 				if (sComboScrollY < 0.f)
 					sComboScrollY = 0.f;
 				const float32 sbW = (contentH > popH) ? ctx.theme.metrics.scrollbarWidth : 0.f;
-				const bool dansLeCadre = ctx.IsHovered(popup);
+				const bool insideFrame = ctx.IsHovered(popup);
 				ctx.dl->PushClipRect(popup);
 				for (int32 i = 0; i < numItems; ++i) {
 					const NkRect item = {popup.x + 2, popup.y + 2 + i * itemH - sComboScrollY, popup.w - 4 - sbW,
 										 itemH};
 					if (item.y + item.h < popup.y || item.y > popup.y + popup.h)
 						continue; // hors du cadre : ni dessiné ni survolable
-					const bool hov = popupCanInteract && dansLeCadre && ctx.IsHovered(item);
+					const bool hov = popupCanInteract && insideFrame && ctx.IsHovered(item);
 					if (hov)
 						ctx.dl->AddRectFilled(item, ctx.theme.colors.accent, ctx.theme.metrics.cornerRadiusSm);
 					font.RenderText(*ctx.dl, {item.x + ctx.GetPaddingX(), TextBaselineY(item, font)}, items[i],
@@ -2473,21 +2473,21 @@ namespace nkentseu {
 		// ---------------------------------------------------------------------
 
 		// ── ColorPicker : teinte, saturation et valeur (TSV), toutes trois de 0 à 1 ──────────────────────────────
-		static uint8 NkPickerOctet(float32 x) noexcept {
+		static uint8 NkPickerByte(float32 x) noexcept {
 			const float32 c = x < 0.f ? 0.f : (x > 1.f ? 1.f : x);
 			return static_cast<uint8>(c * 255.f + 0.5f);
 		}
 
-		static NkColor NkPickerTsvVersCouleur(float32 h, float32 s, float32 v, uint8 alpha) noexcept {
+		static NkColor NkPickerHsvToColor(float32 h, float32 s, float32 v, uint8 alpha) noexcept {
 			h -= ::floorf(h); // teinte ramenée dans [0, 1)
 			const float32 h6 = h * 6.f;
-			const int32 secteur = static_cast<int32>(h6) % 6;
+			const int32 sector = static_cast<int32>(h6) % 6;
 			const float32 f = h6 - ::floorf(h6);
 			const float32 p = v * (1.f - s);
 			const float32 q = v * (1.f - s * f);
 			const float32 t = v * (1.f - s * (1.f - f));
 			float32 r = v, g = t, b = p;
-			switch (secteur) {
+			switch (sector) {
 				case 0:
 					r = v;
 					g = t;
@@ -2519,10 +2519,10 @@ namespace nkentseu {
 					b = q;
 					break;
 			}
-			return NkColor(NkPickerOctet(r), NkPickerOctet(g), NkPickerOctet(b), alpha);
+			return NkColor(NkPickerByte(r), NkPickerByte(g), NkPickerByte(b), alpha);
 		}
 
-		static void NkPickerCouleurVersTsv(const NkColor &c, float32 &h, float32 &s, float32 &v) noexcept {
+		static void NkPickerColorToHsv(const NkColor &c, float32 &h, float32 &s, float32 &v) noexcept {
 			const float32 r = c.r / 255.f, g = c.g / 255.f, b = c.b / 255.f;
 			const float32 mx = ::fmaxf(r, ::fmaxf(g, b));
 			const float32 d = mx - ::fminf(r, ::fminf(g, b));
@@ -2563,18 +2563,18 @@ namespace nkentseu {
 			// de valeur ; un clic dans l'une ou l'autre puis un glisser règlent la couleur, dont l'alpha est gardé.
 			const NkUILabelParts lp = NkParseLabel(label);
 			const NkUIID id = ResolveLabelID(ctx, ls, lp);
-			const NkUIID idBarre = NkHashInt(1, id);
+			const NkUIID barId = NkHashInt(1, id);
 			const bool canInteract = WindowAllowsInputForWidget(ctx, ctx.currentWindowId, id);
 
-			const float32 cote = r.w < sz ? r.w : sz;
-			const NkVec2 c = {r.x + cote * 0.5f, r.y + cote * 0.5f};
-			const float32 rayon = cote * 0.5f;
-			const NkRect barre = {r.x, r.y + cote + 8.f, cote, 16.f};
+			const float32 side = r.w < sz ? r.w : sz;
+			const NkVec2 c = {r.x + side * 0.5f, r.y + side * 0.5f};
+			const float32 radius = side * 0.5f;
+			const NkRect barRect = {r.x, r.y + side + 8.f, side, 16.f};
 
 			static NkWidgetStateStore<NkPickerTsv, 256> sTsvStore;
 			NkPickerTsv &memo = AccessWidgetState(sTsvStore, id, NkPickerTsv{});
 			float32 h = 0.f, s = 0.f, v = 0.f;
-			NkPickerCouleurVersTsv(col, h, s, v);
+			NkPickerColorToHsv(col, h, s, v);
 			if (s <= 0.f || v <= 0.f)
 				h = memo.h;
 			if (v <= 0.f)
@@ -2585,12 +2585,12 @@ namespace nkentseu {
 			const float32 dx = m.x - c.x, dy = m.y - c.y;
 			const float32 dist = ::sqrtf(dx * dx + dy * dy);
 			if (canInteract && ctx.activeId == NKUI_ID_NONE && ctx.IsMouseClicked(0)) {
-				if (dist <= rayon) {
+				if (dist <= radius) {
 					ctx.ConsumeMouseClick(0);
 					ctx.SetActive(id);
-				} else if (ctx.IsHovered(barre)) {
+				} else if (ctx.IsHovered(barRect)) {
 					ctx.ConsumeMouseClick(0);
-					ctx.SetActive(idBarre);
+					ctx.SetActive(barId);
 				}
 			}
 			if (ctx.IsActive(id)) {
@@ -2601,14 +2601,14 @@ namespace nkentseu {
 							a += 1.f;
 						h = a;
 					}
-					s = ::fminf(1.f, dist / rayon);
+					s = ::fminf(1.f, dist / radius);
 					changed = true;
 				} else {
 					ctx.ClearActive();
 				}
-			} else if (ctx.IsActive(idBarre)) {
+			} else if (ctx.IsActive(barId)) {
 				if (ctx.input.mouseDown[0]) {
-					v = ::fmaxf(0.f, ::fminf(1.f, (m.x - barre.x) / barre.w));
+					v = ::fmaxf(0.f, ::fminf(1.f, (m.x - barRect.x) / barRect.w));
 					changed = true;
 				} else {
 					ctx.ClearActive();
@@ -2617,34 +2617,34 @@ namespace nkentseu {
 			memo.h = h;
 			memo.s = s;
 			if (changed) {
-				const NkColor neuve = NkPickerTsvVersCouleur(h, s, v, col.a);
-				changed = (neuve.r != col.r || neuve.g != col.g || neuve.b != col.b);
-				col = neuve;
+				const NkColor updated = NkPickerHsvToColor(h, s, v, col.a);
+				changed = (updated.r != col.r || updated.g != col.g || updated.b != col.b);
+				col = updated;
 			}
 
 			// Roue : 8 anneaux (saturation croissante vers le bord) de 36 secteurs de teinte, à la valeur v ; chaque
 			// disque, du plus grand au plus petit, recouvre le centre du précédent.
-			const int32 anneaux = 8;
-			const int32 secteurs = 36;
-			for (int32 k = anneaux; k >= 1; --k) {
-				const float32 sk = static_cast<float32>(k) / anneaux;
-				for (int32 i = 0; i < secteurs; ++i) {
-					const float32 a0 = static_cast<float32>(i) / secteurs * 2.f * NKUI_PI;
-					const float32 a1 = static_cast<float32>(i + 1) / secteurs * 2.f * NKUI_PI;
-					const float32 hi = (static_cast<float32>(i) + 0.5f) / secteurs;
-					dl.AddArcFilled(c, rayon * sk, a0, a1, NkPickerTsvVersCouleur(hi, sk, v, 255));
+			const int32 ringCount = 8;
+			const int32 sectorCount = 36;
+			for (int32 k = ringCount; k >= 1; --k) {
+				const float32 sk = static_cast<float32>(k) / ringCount;
+				for (int32 i = 0; i < sectorCount; ++i) {
+					const float32 a0 = static_cast<float32>(i) / sectorCount * 2.f * NKUI_PI;
+					const float32 a1 = static_cast<float32>(i + 1) / sectorCount * 2.f * NKUI_PI;
+					const float32 hi = (static_cast<float32>(i) + 0.5f) / sectorCount;
+					dl.AddArcFilled(c, radius * sk, a0, a1, NkPickerHsvToColor(hi, sk, v, 255));
 				}
 			}
 			const float32 ang = h * 2.f * NKUI_PI;
-			const NkVec2 repere = {c.x + ::cosf(ang) * s * rayon, c.y + ::sinf(ang) * s * rayon};
-			dl.AddCircle(repere, 5.f, v > 0.5f ? NkColor::Black : NkColor::White, 2.f);
+			const NkVec2 marker = {c.x + ::cosf(ang) * s * radius, c.y + ::sinf(ang) * s * radius};
+			dl.AddCircle(marker, 5.f, v > 0.5f ? NkColor::Black : NkColor::White, 2.f);
 
 			// Barre de valeur : du noir à la couleur pleine (v = 1), avec un repère à v.
-			const NkColor pleine = NkPickerTsvVersCouleur(h, s, 1.f, 255);
-			dl.AddRectFilledMultiColor(barre, NkColor::Black, pleine, pleine, NkColor::Black);
-			dl.AddRect(barre, ctx.theme.colors.border, 1.f);
-			const float32 xv = barre.x + v * barre.w;
-			dl.AddRectFilled({xv - 1.5f, barre.y - 2.f, 3.f, barre.h + 4.f}, ctx.theme.colors.textPrimary);
+			const NkColor fullColor = NkPickerHsvToColor(h, s, 1.f, 255);
+			dl.AddRectFilledMultiColor(barRect, NkColor::Black, fullColor, fullColor, NkColor::Black);
+			dl.AddRect(barRect, ctx.theme.colors.border, 1.f);
+			const float32 xv = barRect.x + v * barRect.w;
+			dl.AddRectFilled({xv - 1.5f, barRect.y - 2.f, 3.f, barRect.h + 4.f}, ctx.theme.colors.textPrimary);
 
 			NkUILayout::AdvanceItem(ctx, ls, r);
 			return changed;
