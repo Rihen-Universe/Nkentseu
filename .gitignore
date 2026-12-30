@@ -791,6 +791,7 @@ nkwebmwriter_selftest.webm
 # Le corpus, lui, EST une source et se versionne (c est le travail humain).
 *.nkla
 *.nkgp
+*.nkia
 *.gguf
 
 # Sortie de mise en scene Android : les .so natifs stages par jenga.
