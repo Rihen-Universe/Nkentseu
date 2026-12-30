@@ -60,17 +60,18 @@ Le menu **Édition** contient tous ces gestes, plus **Couper**, **Copier**, **Co
 
 **Ctrl+Maj+D** ajoute un curseur sur l'occurrence suivante du mot, **Ctrl+Maj+L** sur toutes les occurrences. Une seule frappe les modifie toutes. Le sous-menu **Édition > Multi-curseur** ajoute aussi un curseur au-dessus ou en dessous.
 
-### Deux volets côte à côte (à partir de la version 1.9.4)
+### Deux groupes d'onglets côte à côte (à partir de la version 1.9.4)
 
-**Affichage > Scinder l'éditeur** partage l'éditeur en deux volets. Le second s'ouvre sur le même fichier, au même endroit.
+**Affichage > Scinder l'éditeur** partage l'éditeur en deux groupes d'onglets. Le second s'ouvre avec une copie de l'onglet que tu regardais, au même endroit.
 
-- Le volet où tu tapes porte un filet de couleur en haut. Un clic dans l'autre volet lui donne le clavier.
-- Un clic sur un onglet change le fichier du volet où tu tapes. L'autre volet garde le sien : tu peux lire un fichier à gauche et en écrire un autre à droite.
-- Le même fichier dans les deux volets, c'est un seul texte : ce que tu tapes d'un côté apparaît de l'autre. Chaque volet garde son curseur et son défilement.
-- La barre entre les deux volets se tire à la souris pour élargir l'un ou l'autre.
-- La croix du bandeau, ou **Affichage > Refermer la vue scindée**, revient à un seul volet. Aucun onglet n'est fermé.
-
-Une image, un PDF ou un lecteur intégré ne s'affiche que dans le volet où tu tapes : clique dans l'autre volet pour l'y voir.
+- Chaque groupe a sa propre barre d'onglets et autant d'onglets que tu veux. L'Accueil, les images, les PDF, les aperçus et les lecteurs intégrés s'ouvrent dans l'un comme dans l'autre.
+- Le groupe où tu tapes porte un filet de couleur au-dessus de sa barre. Un clic dans l'autre groupe lui donne le clavier.
+- Un fichier que tu ouvres (explorateur, recherche, aller à la définition) entre dans le groupe où tu tapes.
+- Pour changer un onglet de groupe, tire-le sur l'autre groupe, ou fais un clic droit sur lui et choisis **Déplacer vers l'autre groupe**. Sans vue scindée, la même entrée s'appelle **Déplacer dans un nouveau groupe** : elle ouvre la vue scindée avec cet onglet à droite.
+- Le même fichier dans les deux groupes, c'est un seul texte : ce que tu tapes d'un côté apparaît de l'autre. Chaque groupe garde son curseur et son défilement. Sa croix ne le ferme que dans son groupe.
+- Fermer le dernier onglet d'un groupe ferme le groupe. **Affichage > Refermer la vue scindée** revient à un seul groupe, qui garde tous les onglets.
+- La barre entre les deux groupes se tire à la souris pour élargir l'un ou l'autre.
+- La disposition (les onglets de chaque groupe, celui où tu tapes) revient à la prochaine ouverture du dossier.
 
 ### La gouttière
 
