@@ -229,7 +229,7 @@ namespace nkentseu {
 	X(int, monovm_initialize, (int, const char **, const char **))                                                     \
 	X(void, mono_jit_set_aot_mode, (int))
 
-			struct MonoFunctions {
+			struct NkMonoFunctions {
 #define NK_MONO_FIELD(r, n, a) r(*n) a = nullptr;
 					NK_MONO_FUNCTIONS(NK_MONO_FIELD)
 #if defined(__ANDROID__)
@@ -238,7 +238,7 @@ namespace nkentseu {
 #undef NK_MONO_FIELD
 			};
 
-			MonoFunctions gM;
+			NkMonoFunctions gM;
 			bool gMonoTried = false;
 			MonoDomain *gDomain = nullptr;
 			char gMonoError[NkScriptMachine::kErrorSize] = {};

@@ -1,0 +1,24 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKNavigation : refonte, phase 1 (les noms), 30/12/2026 (reprise de la table du 29/12, portées étendues à TOUS les utilisateurs).
+NKNavigation	struct	nkentseu::nav::(anonymous)::EdgeRef	NkEdgeRef	Kernel/Runtime/NKNavigation/src/NKNavigation/NkNavMesh.cpp	type d espace anonyme
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::Success	NK_PathStatus_Success	Kernel/Runtime/NKNavigation	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::Success	NK_PathStatus_Success	Applications/NkNavCoreDemo	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::Success	NK_PathStatus_Success	Applications/Nogee/src/Nogee/Editeur	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::Success	NK_PathStatus_Success	Docs/exemples/Runtime/NKNavigation	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::EmptyMesh	NK_PathStatus_Empty_Mesh	Kernel/Runtime/NKNavigation	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::EmptyMesh	NK_PathStatus_Empty_Mesh	Applications/NkNavCoreDemo	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::EmptyMesh	NK_PathStatus_Empty_Mesh	Applications/Nogee/src/Nogee/Editeur	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::EmptyMesh	NK_PathStatus_Empty_Mesh	Docs/exemples/Runtime/NKNavigation	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::StartOutOfMesh	NK_PathStatus_Start_Out_Of_Mesh	Kernel/Runtime/NKNavigation	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::StartOutOfMesh	NK_PathStatus_Start_Out_Of_Mesh	Applications/NkNavCoreDemo	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::StartOutOfMesh	NK_PathStatus_Start_Out_Of_Mesh	Applications/Nogee/src/Nogee/Editeur	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::StartOutOfMesh	NK_PathStatus_Start_Out_Of_Mesh	Docs/exemples/Runtime/NKNavigation	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::GoalOutOfMesh	NK_PathStatus_Goal_Out_Of_Mesh	Kernel/Runtime/NKNavigation	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::GoalOutOfMesh	NK_PathStatus_Goal_Out_Of_Mesh	Applications/NkNavCoreDemo	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::GoalOutOfMesh	NK_PathStatus_Goal_Out_Of_Mesh	Applications/Nogee/src/Nogee/Editeur	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::GoalOutOfMesh	NK_PathStatus_Goal_Out_Of_Mesh	Docs/exemples/Runtime/NKNavigation	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::Unreachable	NK_PathStatus_Unreachable	Kernel/Runtime/NKNavigation	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::Unreachable	NK_PathStatus_Unreachable	Applications/NkNavCoreDemo	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::Unreachable	NK_PathStatus_Unreachable	Applications/Nogee/src/Nogee/Editeur	
+NKNavigation	enumerator	nkentseu::nav::NkPathStatus::Unreachable	NK_PathStatus_Unreachable	Docs/exemples/Runtime/NKNavigation	

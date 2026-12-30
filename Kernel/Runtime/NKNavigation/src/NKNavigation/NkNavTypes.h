@@ -66,22 +66,22 @@ namespace nkentseu {
 		 */
 		enum class NkPathStatus : uint8 {
 			/** @brief Chemin trouvé : les points de passage sont remplis. */
-			Success = 0,
+			NK_PathStatus_Success = 0,
 			/** @brief NavMesh vide : Build() n'a pas été appelé, ou n'a produit aucun triangle praticable. */
-			EmptyMesh,
+			NK_PathStatus_Empty_Mesh,
 			/**
 			 * @brief Aucun triangle pour le point de départ.
 			 * @note Réservé : FindTriangle() se replie sur le triangle le plus proche, donc FindPath() ne rend pas
 			 *       cette valeur aujourd'hui.
 			 */
-			StartOutOfMesh,
+			NK_PathStatus_Start_Out_Of_Mesh,
 			/**
 			 * @brief Aucun triangle pour le point d'arrivée.
-			 * @note Réservé, pour la même raison que StartOutOfMesh.
+			 * @note Réservé, pour la même raison que NK_PathStatus_Start_Out_Of_Mesh.
 			 */
-			GoalOutOfMesh,
+			NK_PathStatus_Goal_Out_Of_Mesh,
 			/** @brief Départ et arrivée existent, mais aucun chemin ne les relie (îlots séparés par des obstacles). */
-			Unreachable
+			NK_PathStatus_Unreachable
 		};
 
 	} // namespace nav

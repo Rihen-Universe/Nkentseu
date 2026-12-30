@@ -94,7 +94,7 @@ namespace nkentseu {
 			}
 
 			// Les chaînes littérales du script : une NkString par constante, allouée par NKMemory.
-			class StringFactory final : public asIStringFactory {
+			class NkStringFactory final : public asIStringFactory {
 				public:
 					const void *GetStringConstant(const char *data, asUINT length) override {
 						return memory::NkGetDefaultAllocator().New<NkString>(data, static_cast<usize>(length));
@@ -124,7 +124,7 @@ namespace nkentseu {
 					}
 			};
 
-			StringFactory gStringFactory;
+			NkStringFactory gStringFactory;
 
 			// Les mots réservés d'AngelScript (repris de NkHoteAngelScript.cpp l. 942-960) : un nom refusé rend TOUTE
 			// la configuration invalide (asCScriptEngine::ConfigError), donc une native ainsi nommée est sautée avant.
@@ -268,7 +268,7 @@ namespace nkentseu {
 
 			/// `Unkeny::Valeur` : ce qu'une native rend au script. Elle POSSÈDE son texte (NkValue ne le garde que le
 			/// temps d'un appel ; un script, lui, garde sa valeur).
-			struct AsValue {
+			struct NkAsValue {
 					float64 x = 0.0;
 					float64 y = 0.0;
 					uint64 entity = 0u;
@@ -276,8 +276,8 @@ namespace nkentseu {
 					NkString text;
 			};
 
-			AsValue ToAs(const NkValue &v) noexcept {
-				AsValue a;
+			NkAsValue ToAs(const NkValue &v) noexcept {
+				NkAsValue a;
 				a.kind = static_cast<uint32>(v.kind);
 				a.x = v.x;
 				a.y = v.y;
@@ -288,9 +288,9 @@ namespace nkentseu {
 				return a;
 			}
 
-			NkValue ToNk(const AsValue &a) noexcept {
+			NkValue ToNk(const NkAsValue &a) noexcept {
 				NkValue v;
-				v.kind = a.kind <= static_cast<uint32>(NkValueKind::NK_ValueKind_Vec_2)
+				v.kind = a.kind <= static_cast<uint32>(NkValueKind::NK_ValueKind_Vec2)
 							 ? static_cast<NkValueKind>(static_cast<uint8>(a.kind))
 							 : NkValueKind::NK_ValueKind_None;
 				v.x = a.x;
@@ -310,26 +310,26 @@ namespace nkentseu {
 				return static_cast<uint32>(static_cast<const uint8 *>(member) - static_cast<const uint8 *>(base));
 			}
 
-			const AsValue &Self(asIScriptGeneric *g) noexcept {
-				return *static_cast<const AsValue *>(g->GetObject());
+			const NkAsValue &Self(asIScriptGeneric *g) noexcept {
+				return *static_cast<const NkAsValue *>(g->GetObject());
 			}
 
 			void ValueConstruct(asIScriptGeneric *g) {
-				memory::NkConstruct<AsValue>(static_cast<AsValue *>(g->GetObject()));
+				memory::NkConstruct<NkAsValue>(static_cast<NkAsValue *>(g->GetObject()));
 			}
 
 			void ValueCopy(asIScriptGeneric *g) {
-				memory::NkConstruct<AsValue>(static_cast<AsValue *>(g->GetObject()),
-											 *static_cast<const AsValue *>(g->GetArgAddress(0)));
+				memory::NkConstruct<NkAsValue>(static_cast<NkAsValue *>(g->GetObject()),
+											   *static_cast<const NkAsValue *>(g->GetArgAddress(0)));
 			}
 
 			void ValueDestroy(asIScriptGeneric *g) {
-				static_cast<AsValue *>(g->GetObject())->~AsValue();
+				static_cast<NkAsValue *>(g->GetObject())->~NkAsValue();
 			}
 
 			void ValueAssign(asIScriptGeneric *g) {
-				AsValue *v = static_cast<AsValue *>(g->GetObject());
-				*v = *static_cast<const AsValue *>(g->GetArgAddress(0));
+				NkAsValue *v = static_cast<NkAsValue *>(g->GetObject());
+				*v = *static_cast<const NkAsValue *>(g->GetArgAddress(0));
 				g->SetReturnAddress(v);
 			}
 
@@ -386,8 +386,8 @@ namespace nkentseu {
 			/// acceptent. Les nombres se calculent en double (comme opImplConv double) ; l'égalité compare deux entités
 			/// par leur identifiant, deux textes par leur contenu, le reste par x et y. && et || ne se surchargent pas
 			/// en AngelScript : voir l'indice de LogMessage. Contre-épreuve : NK_WS_MUTATION=as_valeur_sans_operateurs.
-			const AsValue &Other(asIScriptGeneric *g) noexcept {
-				return *static_cast<const AsValue *>(g->GetArgAddress(0));
+			const NkAsValue &Other(asIScriptGeneric *g) noexcept {
+				return *static_cast<const NkAsValue *>(g->GetArgAddress(0));
 			}
 
 			void ValuePlus(asIScriptGeneric *g) {
@@ -407,8 +407,8 @@ namespace nkentseu {
 			}
 
 			void ValueEquals(asIScriptGeneric *g) {
-				const AsValue &a = Self(g);
-				const AsValue &b = Other(g);
+				const NkAsValue &a = Self(g);
+				const NkAsValue &b = Other(g);
 				const uint32 entity = static_cast<uint32>(NkValueKind::NK_ValueKind_Entity);
 				const uint32 text = static_cast<uint32>(NkValueKind::NK_ValueKind_Text);
 				bool equal = false;
@@ -855,7 +855,7 @@ namespace nkentseu {
 						}
 						o->AddRef(); // vivant pendant l'appel, même si le script se fait libérer
 						NkString strings[kMaxParams];
-						AsValue values[kMaxParams];
+						NkAsValue values[kMaxParams];
 						uint64 prims[kMaxParams] = {};
 						bool ok = mContext->SetObject(o) >= 0;
 						asUINT wrong = 0u;
@@ -916,7 +916,7 @@ namespace nkentseu {
 							}
 							return;
 						}
-						AsValue v = ToAs(r);
+						NkAsValue v = ToAs(r);
 						(void)g->SetReturnObject(&v);
 					}
 
@@ -1110,13 +1110,13 @@ namespace nkentseu {
 							return NkValue::Text(static_cast<const NkString *>(p)->CStr());
 						}
 						if (tid == mValueTypeId) {
-							return ToNk(*static_cast<const AsValue *>(p));
+							return ToNk(*static_cast<const NkAsValue *>(p));
 						}
 						return NkValue(); // handles, objets de script, énumérations : rien
 					}
 
 					/// Le paramètre `i` de `f`, converti à son type (par valeur ou par référence).
-					bool SetArg(asIScriptFunction *f, asUINT i, const NkValue &v, NkString &string, AsValue &value,
+					bool SetArg(asIScriptFunction *f, asUINT i, const NkValue &v, NkString &string, NkAsValue &value,
 								uint64 &prim) noexcept {
 						int tid = 0;
 						asDWORD flags = 0u;
@@ -1197,7 +1197,7 @@ namespace nkentseu {
 							}
 						};
 						asIScriptEngine *m = mEngine;
-						r(m->RegisterObjectType("Valeur", static_cast<int>(sizeof(AsValue)),
+						r(m->RegisterObjectType("Valeur", static_cast<int>(sizeof(NkAsValue)),
 												asOBJ_VALUE | asOBJ_APP_CLASS_CDAK));
 						r(m->RegisterObjectBehaviour("Valeur", asBEHAVE_CONSTRUCT, "void f()",
 													 asFUNCTION(ValueConstruct), asCALL_GENERIC));
@@ -1207,7 +1207,7 @@ namespace nkentseu {
 													 asCALL_GENERIC));
 						r(m->RegisterObjectMethod("Valeur", "Valeur &opAssign(const Valeur &in)",
 												  asFUNCTION(ValueAssign), asCALL_GENERIC));
-						const AsValue model;
+						const NkAsValue model;
 						r(m->RegisterObjectProperty("Valeur", "double x", static_cast<int>(Offset(&model, &model.x))));
 						r(m->RegisterObjectProperty("Valeur", "double y", static_cast<int>(Offset(&model, &model.y))));
 						// (06/12/2026) le genre (0 rien, 1 réel, 2 entier, 3 booléen, 4 texte, 5 entité,

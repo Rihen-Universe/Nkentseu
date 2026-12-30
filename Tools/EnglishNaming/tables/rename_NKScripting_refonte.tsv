@@ -1,0 +1,13 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKScripting : refonte, phase 1 (les noms), 29/12/2026. Appliquée par nk_rename.py --table.
+NKScripting	class	nkentseu::scripting::(anonymous)::AsArray	NkAsArray	Kernel/Runtime/NKScripting/src/NKScripting/AngelScript/NkAsContainers.cpp	
+NKScripting	struct	nkentseu::scripting::(anonymous)::AsValue	NkAsValue	Kernel/Runtime/NKScripting/src/NKScripting/AngelScript/NkAngelScriptMachine.cpp	
+NKScripting	struct	nkentseu::scripting::(anonymous)::MonoFunctions	NkMonoFunctions	Kernel/Runtime/NKScripting/src/NKScripting/CSharp/NkMonoMachine.cpp	
+NKScripting	class	nkentseu::scripting::(anonymous)::PyNativeTable	NkPyNativeTable	Kernel/Runtime/NKScripting/src/NKScripting/Python/NkPocketPyMachine.cpp	
+NKScripting	struct	nkentseu::scripting::(anonymous)::PyNativeTable	NkPyNativeTable	Kernel/Runtime/NKScripting/src/NKScripting/Python/NkPocketPyMachine.cpp	
+NKScripting	struct	nkentseu::scripting::(anonymous)::PySlot	NkPySlot	Kernel/Runtime/NKScripting/src/NKScripting/Python/NkPocketPyMachine.cpp	
+NKScripting	class	nkentseu::scripting::(anonymous)::StringFactory	NkStringFactory	Kernel/Runtime/NKScripting/src/NKScripting/AngelScript/NkAngelScriptMachine.cpp	
+NKScripting	struct	nkentseu::scripting::(anonymous)::VmGuard	NkVmGuard	Kernel/Runtime/NKScripting/src/NKScripting/Python/NkPocketPyMachine.cpp	
+NKScripting	enumerator	nkentseu::scripting::NkValueKind::NK_ValueKind_Vec_2	NK_ValueKind_Vec2	Kernel/Runtime/NKScripting	
+NKScripting	enumerator	nkentseu::scripting::NkValueKind::NK_ValueKind_Vec_2	NK_ValueKind_Vec2	Engine/Unkeny/src/Unkeny/Script/NkUnkenyScriptsText.cpp	

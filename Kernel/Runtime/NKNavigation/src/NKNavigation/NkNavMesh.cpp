@@ -32,7 +32,7 @@ namespace nkentseu {
 
 			// Propriétaire courant d'une arête pendant la construction du graphe
 			// d'adjacence. triIndex < 0 = arête déjà consommée par 2 triangles.
-			struct EdgeRef {
+			struct NkEdgeRef {
 					int32 triIndex = -1;
 					int32 slot = -1; // 0/1/2 : arête (v0,v1) / (v1,v2) / (v2,v0)
 			};
@@ -190,7 +190,7 @@ namespace nkentseu {
 
 			// ── 3. Graphe d'adjacence (arêtes partagées) : table de hachage générale, ──
 			// valable pour n'importe quelle triangulation (pas seulement la grille) ─────
-			NkHashMap<uint64, EdgeRef> edgeOwner;
+			NkHashMap<uint64, NkEdgeRef> edgeOwner;
 			const uint32 triCount = TriangleCount();
 			for (uint32 t = 0; t < triCount; ++t) {
 				NkNavTriangle &tri = mTriangles[t];
@@ -199,9 +199,9 @@ namespace nkentseu {
 					const uint32 a = vs[static_cast<uint32>(slot)];
 					const uint32 b = vs[static_cast<uint32>((slot + 1) % 3)];
 					const uint64 key = MakeEdgeKey(a, b);
-					EdgeRef *existing = edgeOwner.Find(key);
+					NkEdgeRef *existing = edgeOwner.Find(key);
 					if (!existing) {
-						EdgeRef ref;
+						NkEdgeRef ref;
 						ref.triIndex = static_cast<int32>(t);
 						ref.slot = slot;
 						edgeOwner.Insert(key, ref);
@@ -286,19 +286,19 @@ namespace nkentseu {
 										 NkVector<NkVec3f> &outWaypoints) const noexcept {
 			outWaypoints.Clear();
 			if (mTriangles.IsEmpty())
-				return NkPathStatus::EmptyMesh;
+				return NkPathStatus::NK_PathStatus_Empty_Mesh;
 
 			const int32 startTri = FindTriangle(start);
 			const int32 goalTri = FindTriangle(goal);
 			if (startTri < 0)
-				return NkPathStatus::StartOutOfMesh;
+				return NkPathStatus::NK_PathStatus_Start_Out_Of_Mesh;
 			if (goalTri < 0)
-				return NkPathStatus::GoalOutOfMesh;
+				return NkPathStatus::NK_PathStatus_Goal_Out_Of_Mesh;
 
 			if (startTri == goalTri) {
 				outWaypoints.PushBack(start);
 				outWaypoints.PushBack(goal);
-				return NkPathStatus::Success;
+				return NkPathStatus::NK_PathStatus_Success;
 			}
 
 			const uint32 n = TriangleCount();
@@ -362,7 +362,7 @@ namespace nkentseu {
 						outWaypoints.PushBack(PortalMidpoint(a, static_cast<int32>(b)));
 					}
 					outWaypoints.PushBack(goal);
-					return NkPathStatus::Success;
+					return NkPathStatus::NK_PathStatus_Success;
 				}
 
 				// Swap-pop : retire `current` de la liste ouverte (ordre non significatif).
@@ -391,7 +391,7 @@ namespace nkentseu {
 				}
 			}
 
-			return NkPathStatus::Unreachable;
+			return NkPathStatus::NK_PathStatus_Unreachable;
 		}
 
 	} // namespace nav

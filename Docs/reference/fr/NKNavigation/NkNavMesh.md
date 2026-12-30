@@ -43,7 +43,8 @@ exact, le milieu de chaque arête franchie (le « portail » entre deux triangle
 - **Obstacles posés au sol.** Seule l'empreinte au sol d'un obstacle compte, pas sa hauteur : on ne passe pas sous un
   pont ou une arche.
 - **Point hors du NavMesh.** `FindTriangle()` se replie sur le triangle dont le centre est le plus proche : un point
-  très loin du NavMesh est accepté, et `FindPath()` ne rend jamais `StartOutOfMesh` ni `GoalOutOfMesh` aujourd'hui.
+  très loin du NavMesh est accepté, et `FindPath()` ne rend jamais `NK_PathStatus_Start_Out_Of_Mesh` ni `NK_PathStatus_Goal_Out_Of_Mesh`
+  aujourd'hui.
   Vérifie toi-même la distance si elle compte.
 - **Liste ouverte linéaire.** A* cherche le meilleur triangle par un balayage ; une file de priorité serait
   l'optimisation naturelle pour un très grand NavMesh.
@@ -63,5 +64,5 @@ plus proche en x et z ; -1 seulement si le NavMesh est vide.
 
 ### `FindPath`
 
-Rend `Success`, `EmptyMesh` ou `Unreachable`. Si le départ et l'arrivée sont dans le même triangle, le chemin ne
-contient qu'eux deux.
+Rend `NK_PathStatus_Success`, `NK_PathStatus_Empty_Mesh` ou `NK_PathStatus_Unreachable`. Si le départ et
+l'arrivée sont dans le même triangle, le chemin ne contient qu'eux deux.

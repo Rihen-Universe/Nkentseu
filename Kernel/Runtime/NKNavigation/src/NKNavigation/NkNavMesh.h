@@ -146,7 +146,8 @@ namespace nkentseu {
 				 * @param goal Point d'arrivée, en coordonnées du monde.
 				 * @param outWaypoints Vidé, puis rempli en cas de succès : start, le milieu de chaque arête
 				 *        franchie, puis goal.
-				 * @return NkPathStatus::Success, ou la raison de l'échec (EmptyMesh, Unreachable).
+				 * @return NkPathStatus::NK_PathStatus_Success, ou la raison de l'échec (NK_PathStatus_Empty_Mesh,
+				 *         NK_PathStatus_Unreachable).
 				 * @note Le chemin n'est pas lissé : il passe par le milieu des arêtes et peut zigzaguer dans un
 				 *       couloir large. Si start et goal sont dans le même triangle, il ne contient qu'eux deux.
 				 */

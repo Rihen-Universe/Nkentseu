@@ -54,7 +54,7 @@ namespace nkentseu {
 			NK_ValueKind_Boolean,
 			NK_ValueKind_Text,
 			NK_ValueKind_Entity,
-			NK_ValueKind_Vec_2
+			NK_ValueKind_Vec2
 		};
 
 		/**
@@ -118,7 +118,7 @@ namespace nkentseu {
 				 * @brief Fabrique un vec2.
 				 * @param vx La composante x.
 				 * @param vy La composante y.
-				 * @return Une valeur de genre NK_ValueKind_Vec_2, `x` = vx et `y` = vy.
+				 * @return Une valeur de genre NK_ValueKind_Vec2, `x` = vx et `y` = vy.
 				 */
 				static NkValue Vec2(float64 vx, float64 vy) noexcept;
 
@@ -184,7 +184,7 @@ namespace nkentseu {
 				/// @note (14/12/2026) 160 -> 192 : la table d'Unkeny en compte 156 avec les mineures 31 et 32 de l'ABI
 				/// (données du joueur, préchargement), et la 33 arrive. Coût : 32 places de NkNative (24 octets) par
 				/// machine Lua, AngelScript, C# et Python, et 32 relais de plus dans la table de PocketPy
-				/// (PyNativeTable).
+				/// (NkPyNativeTable).
 				static constexpr uint32 kMaxNatives = 192u;
 
 				/// @brief Détruit la machine ; NkDestroyMachine passe par lui.

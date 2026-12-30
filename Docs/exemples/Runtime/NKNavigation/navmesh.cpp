@@ -12,15 +12,15 @@ using namespace nkentseu::nav;
 // Le nom d'un statut, pour l'affichage.
 static const char *NomDuStatut(NkPathStatus statut) {
 	switch (statut) {
-		case NkPathStatus::Success:
+		case NkPathStatus::NK_PathStatus_Success:
 			return "Success";
-		case NkPathStatus::EmptyMesh:
+		case NkPathStatus::NK_PathStatus_Empty_Mesh:
 			return "EmptyMesh";
-		case NkPathStatus::StartOutOfMesh:
+		case NkPathStatus::NK_PathStatus_Start_Out_Of_Mesh:
 			return "StartOutOfMesh";
-		case NkPathStatus::GoalOutOfMesh:
+		case NkPathStatus::NK_PathStatus_Goal_Out_Of_Mesh:
 			return "GoalOutOfMesh";
-		case NkPathStatus::Unreachable:
+		case NkPathStatus::NK_PathStatus_Unreachable:
 			return "Unreachable";
 	}
 	return "?";
@@ -66,7 +66,7 @@ int main() {
 		zMax = points[i].z > zMax ? points[i].z : zMax;
 	}
 	NkPrintln("chemin : {}, {} points de passage", NomDuStatut(statut), points.Size());
-	if (statut == NkPathStatus::Success) {
+	if (statut == NkPathStatus::NK_PathStatus_Success) {
 		const NkVec3f &premier = points[0];
 		const NkVec3f &dernier = points[points.Size() - 1];
 		NkPrintln("premier point : ({:.1f}, {:.1f}, {:.1f})", premier.x, premier.y, premier.z);

@@ -19,7 +19,7 @@ juste après. Les recherches sont `const` : plusieurs fils peuvent chercher en m
 le NavMesh ou la grille.
 
 **À savoir.** Un point hors du NavMesh est ramené au triangle le plus proche : `FindPath()` ne rend jamais
-`StartOutOfMesh` ni `GoalOutOfMesh` aujourd'hui. Un obstacle ne compte que par son empreinte au sol.
+`NK_PathStatus_Start_Out_Of_Mesh` ni `NK_PathStatus_Goal_Out_Of_Mesh` aujourd'hui. Un obstacle ne compte que par son empreinte au sol.
 
 **Dépendances.** `NKCollision` (le test rayon-triangle), `NKMath`, `NKContainers`, `NKLogger`, et par eux `NKCore`,
 `NKMemory`, `NKPlatform`. Aucune bibliothèque standard.
@@ -67,7 +67,7 @@ int main() {
 	NkNavMesh navmesh;
 	NkVector<NkVec3f> points;
 	const bool navOk = navmesh.Build(desc) &&
-					   navmesh.FindPath({-5.f, 0.f, 0.f}, {5.f, 0.f, 0.f}, points) == NkPathStatus::Success &&
+					   navmesh.FindPath({-5.f, 0.f, 0.f}, {5.f, 0.f, 0.f}, points) == NkPathStatus::NK_PathStatus_Success &&
 					   points.Size() > 2u;
 
 	return (grilleOk && navOk) ? 0 : 1;

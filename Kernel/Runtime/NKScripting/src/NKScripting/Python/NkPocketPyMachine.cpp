@@ -19,13 +19,13 @@ namespace nkentseu {
 
 		// ── Les places, déplacées de NkHotePocketPy.cpp (Noge, scripts-2 : gInitialise, gHotes[16]) ────────────────
 		namespace {
-			struct PySlot {
+			struct NkPySlot {
 					void *owner = nullptr;
 					uint32 kind = 0u;
 			};
 
 			bool gPyInitialized = false;
-			PySlot gPySlots[kPySlots] = {};
+			NkPySlot gPySlots[kPySlots] = {};
 
 			/// (02/12/2026) Contre-épreuve NK_WS_MUTATION=sc8_py_place, lue une fois : une place est
 			/// notée au genre de la machine commune, quel que soit le demandeur (un hôte de Noge ne se retrouve plus).
@@ -112,7 +112,7 @@ namespace nkentseu {
 					case NkValueKind::NK_ValueKind_Entity:
 						py_newint(out, static_cast<py_i64>(v.entity));
 						break;
-					case NkValueKind::NK_ValueKind_Vec_2: {
+					case NkValueKind::NK_ValueKind_Vec2: {
 						c11_vec2 p;
 						p.x = static_cast<float>(v.x);
 						p.y = static_cast<float>(v.y);
@@ -169,20 +169,20 @@ namespace nkentseu {
 
 			/// La machine courante de PocketPy, rendue à la sortie d'un appel : une native de la machine A qui appelle
 			/// la machine B (réentrance entre deux machines) retrouve A en revenant, et le script de A continue sur A.
-			struct VmGuard {
+			struct NkVmGuard {
 					int before = 0;
 
-					VmGuard() noexcept : before(py_currentvm()) {
+					NkVmGuard() noexcept : before(py_currentvm()) {
 					}
 
-					~VmGuard() noexcept {
+					~NkVmGuard() noexcept {
 						if (MutationPy() != 2 && py_currentvm() != before) {
 							py_switchvm(before);
 						}
 					}
 
-					VmGuard(const VmGuard &) = delete;
-					VmGuard &operator=(const VmGuard &) = delete;
+					NkVmGuard(const NkVmGuard &) = delete;
+					NkVmGuard &operator=(const NkVmGuard &) = delete;
 			};
 
 			/// __new__(cls, ...) de la classe de base `Script` : un objet à dictionnaire du type
@@ -204,14 +204,14 @@ namespace nkentseu {
 				return CallNative(K, argc, argv);
 			}
 
-			template <uint32 N> struct PyNativeTable {
+			template <uint32 N> struct NkPyNativeTable {
 					static void Fill(py_CFunction *t) noexcept {
 						t[N - 1u] = &NativePy<N - 1u>;
-						PyNativeTable<N - 1u>::Fill(t);
+						NkPyNativeTable<N - 1u>::Fill(t);
 					}
 			};
 
-			template <> struct PyNativeTable<0u> {
+			template <> struct NkPyNativeTable<0u> {
 					static void Fill(py_CFunction *) noexcept {
 					}
 			};
@@ -224,7 +224,7 @@ namespace nkentseu {
 							SetError("plus de machine PocketPy libre (15 au plus par processus)");
 							return;
 						}
-						VmGuard guard; // la machine courante de l'appelant, rendue
+						NkVmGuard guard; // la machine courante de l'appelant, rendue
 						py_switchvm(mSlot);
 						py_GlobalRef m = py_newmodule("_nkmachine");
 						py_TValue alive;
@@ -262,14 +262,14 @@ namespace nkentseu {
 						if (!AcceptNatives(module, natives, count, mNativeCount)) {
 							return false; // (07/12/2026) le plafond, nomme (LastError)
 						}
-						VmGuard guard;
+						NkVmGuard guard;
 						Enable();
 						py_GlobalRef m = py_getmodule(module);
 						if (m == nullptr) {
 							m = py_newmodule(module);
 						}
 						py_CFunction table[kMaxNatives] = {};
-						PyNativeTable<kMaxNatives>::Fill(table);
+						NkPyNativeTable<kMaxNatives>::Fill(table);
 						for (uint32 i = 0u; i < count && mNativeCount < kMaxNatives; ++i) {
 							if (natives[i].name == nullptr || natives[i].function == nullptr) {
 								continue;
@@ -293,7 +293,7 @@ namespace nkentseu {
 							SetError("machine PocketPy absente ou source nulle");
 							return false;
 						}
-						VmGuard guard;
+						NkVmGuard guard;
 						Enable();
 						py_StackRef p0 = py_peek(0);
 						if (!py_exec(source, nameSection != nullptr ? nameSection : "script", EXEC_MODE, nullptr)) {
@@ -308,7 +308,7 @@ namespace nkentseu {
 						if (mSlot <= 0 || className == nullptr) {
 							return false;
 						}
-						VmGuard guard;
+						NkVmGuard guard;
 						Enable();
 						py_ItemRef x = py_getglobal(py_name(className));
 						return x != nullptr && py_istype(x, tp_type);
@@ -318,7 +318,7 @@ namespace nkentseu {
 						if (mSlot <= 0 || className == nullptr) {
 							return nullptr;
 						}
-						VmGuard guard;
+						NkVmGuard guard;
 						Enable();
 						py_ItemRef x = py_getglobal(py_name(className));
 						if (x == nullptr || !py_istype(x, tp_type)) {
@@ -348,7 +348,7 @@ namespace nkentseu {
 						if (mSlot <= 0 || instance == nullptr) {
 							return;
 						}
-						VmGuard guard;
+						NkVmGuard guard;
 						Enable();
 						py_StackRef p0 = py_peek(0);
 						if (py_dict_delitem_by_int(Alive(), static_cast<py_i64>(reinterpret_cast<uintptr>(instance))) <
@@ -376,7 +376,7 @@ namespace nkentseu {
 						if (mSlot <= 0 || instance == nullptr || method == nullptr) {
 							return NkCallResult::NK_CallResult_Missing;
 						}
-						VmGuard guard;
+						NkVmGuard guard;
 						Enable();
 						py_StackRef p0 = py_peek(0);
 						py_StackRef o = py_pushtmp();
@@ -451,7 +451,7 @@ namespace nkentseu {
 						if (mSlot <= 0 || mBase == nullptr) {
 							return -1;
 						}
-						VmGuard guard;
+						NkVmGuard guard;
 						Enable();
 						return static_cast<int64>(py_peek(0) - mBase);
 					}

@@ -125,7 +125,7 @@ int main() {
 		NkVector<NkVec3f> path;
 		const NkPathStatus status = mesh.FindPath(start, goal, path);
 		logger.Infof("   FindPath : statut=%d, %u waypoints\n", (int)status, (uint32)path.Size());
-		Check(status == NkPathStatus::Success, "S1: A* trouve un chemin (NkPathStatus::Success)");
+		Check(status == NkPathStatus::NK_PathStatus_Success, "S1: A* trouve un chemin (NK_PathStatus_Success)");
 		Check(path.Size() >= 2, "S1: le chemin contient au moins 2 waypoints");
 
 		bool pathClear = true;
@@ -174,7 +174,7 @@ int main() {
 		Check((pos - goal).Len() <= kArriveRadius + 0.05f, "S1: position finale a portee du but");
 	}
 
-	// ── Scénario 2 (négatif) : mur SOLIDE sans ouverture -> Unreachable attendu ──
+	// ── Scénario 2 (négatif) : mur SOLIDE sans ouverture -> NK_PathStatus_Unreachable attendu ──
 	{
 		logger.Infof("-- Scenario 2 (negatif) : mur solide sans ouverture -> chemin impossible --\n");
 
@@ -209,7 +209,7 @@ int main() {
 		NkVector<NkVec3f> path;
 		const NkPathStatus status = mesh.FindPath(start, goal, path);
 		logger.Infof("   FindPath a travers le mur solide : statut=%d\n", (int)status);
-		Check(status == NkPathStatus::Unreachable,
+		Check(status == NkPathStatus::NK_PathStatus_Unreachable,
 			  "S2: A* detecte correctement qu'aucun chemin n'existe (ilots deconnectes par le mur)");
 	}
 

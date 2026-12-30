@@ -36,9 +36,9 @@ namespace nkentseu {
 			const char *const kOutOfBounds = "Index out of range";
 
 			// ── Le tableau ────────────────────────────────────────────────────────────────────────────────────────
-			class AsArray final {
+			class NkAsArray final {
 				public:
-					explicit AsArray(asITypeInfo *type) noexcept : mType(type), mSubTypeId(type->GetSubTypeId()) {
+					explicit NkAsArray(asITypeInfo *type) noexcept : mType(type), mSubTypeId(type->GetSubTypeId()) {
 						mType->AddRef();
 						asIScriptEngine *m = mType->GetEngine();
 						const bool object = (mSubTypeId & asTYPEID_MASK_OBJECT) != 0;
@@ -50,16 +50,16 @@ namespace nkentseu {
 						}
 					}
 
-					~AsArray() noexcept {
+					~NkAsArray() noexcept {
 						Resize(0u);
 						mType->Release();
 					}
 
-					AsArray(const AsArray &) = delete;
-					AsArray &operator=(const AsArray &) = delete;
+					NkAsArray(const NkAsArray &) = delete;
+					NkAsArray &operator=(const NkAsArray &) = delete;
 
-					static AsArray *Create(asITypeInfo *type, asUINT n) noexcept {
-						AsArray *t = memory::NkGetDefaultAllocator().New<AsArray>(type);
+					static NkAsArray *Create(asITypeInfo *type, asUINT n) noexcept {
+						NkAsArray *t = memory::NkGetDefaultAllocator().New<NkAsArray>(type);
 						if (t == nullptr) {
 							Raise("plus de memoire pour un tableau");
 							return nullptr;
@@ -190,7 +190,7 @@ namespace nkentseu {
 						mData.Resize(static_cast<usize>(n - 1u) * mSize);
 					}
 
-					void Copy(AsArray &other) noexcept {
+					void Copy(NkAsArray &other) noexcept {
 						if (&other == this) {
 							return;
 						}
@@ -285,8 +285,8 @@ namespace nkentseu {
 					bool mGc = false;
 			};
 
-			AsArray *SelfT(asIScriptGeneric *g) noexcept {
-				return static_cast<AsArray *>(g->GetObject());
+			NkAsArray *SelfT(asIScriptGeneric *g) noexcept {
+				return static_cast<NkAsArray *>(g->GetObject());
 			}
 
 			asITypeInfo *TemplateType(asIScriptGeneric *g) noexcept {
@@ -351,30 +351,30 @@ namespace nkentseu {
 			}
 
 			void ArrayFactory(asIScriptGeneric *g) {
-				*static_cast<AsArray **>(g->GetAddressOfReturnLocation()) = AsArray::Create(TemplateType(g), 0u);
+				*static_cast<NkAsArray **>(g->GetAddressOfReturnLocation()) = NkAsArray::Create(TemplateType(g), 0u);
 			}
 
 			void ArrayFactoryN(asIScriptGeneric *g) {
-				*static_cast<AsArray **>(g->GetAddressOfReturnLocation()) =
-					AsArray::Create(TemplateType(g), static_cast<asUINT>(g->GetArgDWord(1)));
+				*static_cast<NkAsArray **>(g->GetAddressOfReturnLocation()) =
+					NkAsArray::Create(TemplateType(g), static_cast<asUINT>(g->GetArgDWord(1)));
 			}
 
 			void ArrayFactoryNValue(asIScriptGeneric *g) {
 				const asUINT n = static_cast<asUINT>(g->GetArgDWord(1));
-				AsArray *t = AsArray::Create(TemplateType(g), n);
+				NkAsArray *t = NkAsArray::Create(TemplateType(g), n);
 				const void *value = g->GetArgAddress(2);
 				for (asUINT i = 0u; t != nullptr && i < n; ++i) {
 					t->Set(i, value);
 				}
-				*static_cast<AsArray **>(g->GetAddressOfReturnLocation()) = t;
+				*static_cast<NkAsArray **>(g->GetAddressOfReturnLocation()) = t;
 			}
 
 			void ArrayFactoryList(asIScriptGeneric *g) {
-				AsArray *t = AsArray::Create(TemplateType(g), 0u);
+				NkAsArray *t = NkAsArray::Create(TemplateType(g), 0u);
 				if (t != nullptr) {
 					t->Fill(g->GetArgAddress(1));
 				}
-				*static_cast<AsArray **>(g->GetAddressOfReturnLocation()) = t;
+				*static_cast<NkAsArray **>(g->GetAddressOfReturnLocation()) = t;
 			}
 
 			void ArrayAddRef(asIScriptGeneric *g) {
@@ -410,8 +410,8 @@ namespace nkentseu {
 			}
 
 			void ArrayAssign(asIScriptGeneric *g) {
-				AsArray *t = SelfT(g);
-				AsArray *other = static_cast<AsArray *>(g->GetArgObject(0));
+				NkAsArray *t = SelfT(g);
+				NkAsArray *other = static_cast<NkAsArray *>(g->GetArgObject(0));
 				if (other != nullptr) {
 					t->Copy(*other);
 				}
@@ -431,7 +431,7 @@ namespace nkentseu {
 			}
 
 			void ArrayInsertEnd(asIScriptGeneric *g) {
-				AsArray *t = SelfT(g);
+				NkAsArray *t = SelfT(g);
 				t->Insert(t->Length(), g->GetArgAddress(0));
 			}
 
@@ -440,7 +440,7 @@ namespace nkentseu {
 			}
 
 			void ArrayRemoveEnd(asIScriptGeneric *g) {
-				AsArray *t = SelfT(g);
+				NkAsArray *t = SelfT(g);
 				if (t->Length() == 0u) {
 					Raise(kOutOfBounds);
 					return;
