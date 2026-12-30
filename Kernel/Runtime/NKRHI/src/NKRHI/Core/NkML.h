@@ -8,14 +8,14 @@
  *          peut aussi entraîner des réseaux de neurones, sans quitter NkEngine.
  *
  *          Opérations disponibles :
- *            • MatMul (GEMM)           — matrix multiply A×B → C
- *            • MatMulAdd (GEMM+bias)   — A×B + bias → C
- *            • Conv2D                  — convolution 2D forward
- *            • ReLU, GELU, Sigmoid, Tanh, Softmax — activations
- *            • LayerNorm, BatchNorm    — normalisations
- *            • Attention (Scaled Dot Product) — pour les Transformers
- *            • AdamW Optimizer step    — mise à jour des poids
- *            • MSE Loss, CrossEntropy  — fonctions de perte
+ *            • MatMul (GEMM) : matrix multiply A×B → C
+ *            • MatMulAdd (GEMM+bias) : A×B + bias → C
+ *            • Conv2D : convolution 2D forward
+ *            • ReLU, GELU, Sigmoid, Tanh, Softmax : activations
+ *            • LayerNorm, BatchNorm : normalisations
+ *            • Attention (Scaled Dot Product) : pour les Transformers
+ *            • AdamW Optimizer step : mise à jour des poids
+ *            • MSE Loss, CrossEntropy : fonctions de perte
  *
  *          Tout tourne en GLSL compute shaders sur le device RHI existant.
  *          Pas de dépendance externe (pas de CUDA, pas de cuDNN).
@@ -50,14 +50,14 @@
 namespace nkentseu {
 
 	// =============================================================================
-	// TensorShape — dimensions d'un tenseur
+	// TensorShape : dimensions d'un tenseur
 	// =============================================================================
 	/**
 	 * @struct NkTensorShape
 	 * @brief Dimensions d'un tenseur, de la plus lente à la plus rapide (par exemple [N, C, H, W]).
 	 */
 	struct NkTensorShape {
-			NkVector<uint32> dims; // [N, C, H, W] ou [batch, seq, d_model] etc.
+			NkVector<uint32> dims; ///< [N, C, H, W] ou [batch, seq, d_model] etc.
 
 			/** @brief Forme vide (rang 0, aucun élément). */
 			NkTensorShape() = default;
@@ -155,7 +155,7 @@ namespace nkentseu {
 	};
 
 	// =============================================================================
-	// NkTensor — tenseur GPU (wrapper autour d'un NkBufferHandle)
+	// NkTensor : tenseur GPU (wrapper autour d'un NkBufferHandle)
 	// =============================================================================
 	/**
 	 * @struct NkTensor
@@ -164,11 +164,11 @@ namespace nkentseu {
 	 * @note Une simple valeur : la copier ne copie pas le tampon. NkMLContext::DestroyTensor le libère.
 	 */
 	struct NkTensor {
-			NkBufferHandle buffer;
-			NkTensorShape shape;
-			bool requiresGrad = false;
-			NkBufferHandle grad; // buffer du gradient (si requiresGrad)
-			NkString name;
+			NkBufferHandle buffer; ///< tampon de stockage qui porte les valeurs
+			NkTensorShape shape; ///< forme du tenseur
+			bool requiresGrad = false; ///< vrai si le tenseur garde un gradient
+			NkBufferHandle grad; ///< buffer du gradient (si requiresGrad)
+			NkString name; ///< nom, pour le débogage
 
 			/**
 			 * @fn IsValid
@@ -227,7 +227,7 @@ namespace nkentseu {
 	};
 
 	// =============================================================================
-	// NkMLContext — contexte ML/compute construit sur NkIDevice
+	// NkMLContext : contexte ML/compute construit sur NkIDevice
 	// =============================================================================
 	/**
 	 * @class NkMLContext
@@ -433,10 +433,10 @@ namespace nkentseu {
 			 * @brief Réglages de Conv2D : pas, marges, dilatation et groupes, sur la hauteur et la largeur.
 			 */
 			struct Conv2DParams {
-					uint32 strideH = 1, strideW = 1;
-					uint32 padH = 0, padW = 0;
-					uint32 dilationH = 1, dilationW = 1;
-					uint32 groups = 1;
+					uint32 strideH = 1, strideW = 1; ///< pas de la convolution, en hauteur et en largeur
+					uint32 padH = 0, padW = 0; ///< marge ajoutée, en hauteur et en largeur
+					uint32 dilationH = 1, dilationW = 1; ///< dilatation du noyau, en hauteur et en largeur
+					uint32 groups = 1; ///< nombre de groupes de canaux
 
 					/** @brief Pas 1, aucune marge, dilatation 1, un groupe. */
 					Conv2DParams() : strideH(1), strideW(1), padH(0), padW(0), dilationH(1), dilationW(1), groups(1) {
@@ -763,11 +763,11 @@ namespace nkentseu {
 			 * @brief Réglages d'AdamW : pas d'apprentissage, beta1, beta2, epsilon, décroissance des poids.
 			 */
 			struct AdamConfig {
-					float32 lr = 1e-3f;
-					float32 beta1 = 0.9f;
-					float32 beta2 = 0.999f;
-					float32 eps = 1e-8f;
-					float32 weightDecay = 0.01f; // AdamW weight decay
+					float32 lr = 1e-3f; ///< pas d'apprentissage
+					float32 beta1 = 0.9f; ///< décroissance de la moyenne des gradients
+					float32 beta2 = 0.999f; ///< décroissance de la moyenne des carrés des gradients
+					float32 eps = 1e-8f; ///< terme ajouté au dénominateur, pour la stabilité
+					float32 weightDecay = 0.01f; ///< AdamW weight decay
 			};
 
 			/**
@@ -775,9 +775,9 @@ namespace nkentseu {
 			 * @brief État d'AdamW pour un paramètre : premier et second moments, et le numéro du pas.
 			 */
 			struct AdamState {
-					NkTensor m;	  // premier moment (momentum)
-					NkTensor v;	  // deuxième moment (variance)
-					uint32 t = 0; // pas de temps (pour la correction du biais)
+					NkTensor m;	  ///< premier moment (momentum)
+					NkTensor v;	  ///< deuxième moment (variance)
+					uint32 t = 0; ///< pas de temps (pour la correction du biais)
 			};
 
 			/**
@@ -810,6 +810,7 @@ namespace nkentseu {
 			 * @brief Réglages de la descente de gradient : pas, inertie, décroissance des poids.
 			 */
 			struct SGDConfig {
+					/// @brief pas d'apprentissage, inertie et décroissance des poids
 					float32 lr = 0.01f, momentum = 0.9f, weightDecay = 0.f;
 			};
 
@@ -818,7 +819,7 @@ namespace nkentseu {
 			 * @brief État de la descente de gradient : la vitesse d'un paramètre.
 			 */
 			struct SGDState {
-					NkTensor velocity;
+					NkTensor velocity; ///< vitesse du paramètre
 			};
 
 			/**
@@ -854,7 +855,7 @@ namespace nkentseu {
 			 * @brief Statistiques d'un tenseur : minimum, maximum, moyenne et écart type (de population).
 			 */
 			struct TensorStats {
-					float32 min, max, mean, std;
+					float32 min, max, mean, std; ///< minimum, maximum, moyenne et écart type
 			};
 
 			/**

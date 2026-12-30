@@ -34,13 +34,14 @@
 
 namespace nkentseu {
 
-	/// Vrai si `src` commence (après blancs et commentaires) par une ligne « #version » SANS le profil « es ».
+	/// @brief Vrai si `src` commence (après blancs et commentaires) par une ligne « #version » SANS le profil « es ».
 	bool NkGlslIsDesktop(const char *src);
 
-	/// La version GLSL ES à viser pour un contexte GL ES <majeur>.<mineur> : 320 dès 3.2, 310 sinon.
+	/// @brief La version GLSL ES à viser pour un contexte GL ES <majeur>.<mineur> : 320 dès 3.2, 310 sinon.
 	int NkGlslEsVersionForContext(int major, int minor);
 
-	/// Réécrit un GLSL de bureau pour GL ES : la ligne « #version ... » devient « #version <versionEs> es » suivie des
+	/// @brief Réécrit un GLSL de bureau pour GL ES : la ligne « #version ... » devient « #version <versionEs> es »
+	///        suivie des
 	/// précisions par défaut. Rend le texte inchangé s'il n'est pas de bureau (NkGlslIsDesktop faux).
 	/// `versionEs` : 310 ou 320 (une autre valeur est ramenée à 310).
 	NkString NkGlslDesktopToEs(const char *src, int versionEs);
@@ -52,10 +53,10 @@ namespace nkentseu {
 	// fragment, acceptés en 310 par glslangValidator). S'il emploie du 3.2, le pilote le refuse par son nom, comme
 	// avant.
 
-	/// Vrai si `src` est un GLSL ES dont la version (« #version 320 es ») dépasse `versionEs`.
+	/// @brief Vrai si `src` est un GLSL ES dont la version (« #version 320 es ») dépasse `versionEs`.
 	bool NkGlslEsExceedsContext(const char *src, int versionEs);
 
-	/// Ramène la ligne « #version NNN es » à « #version <versionEs> es ». Rend le texte inchangé si
+	/// @brief Ramène la ligne « #version NNN es » à « #version <versionEs> es ». Rend le texte inchangé si
 	/// NkGlslEsExceedsContext est faux.
 	NkString NkGlslEsClampToContext(const char *src, int versionEs);
 

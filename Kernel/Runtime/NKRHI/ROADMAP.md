@@ -1,4 +1,9 @@
-# NKRHI — Roadmap
+# NKRHI : Roadmap
+
+Documentation du code (30/12/2026) : chaque déclaration publique des en-têtes
+porte son bloc Doxygen ; le relevé du module rend 0 déclaration sans `@brief`.
+Les noms de chantier ont été retirés des commentaires (la date reste) ; accents abîmés réparés dans un fichier.
+Reste à faire : remettre les accents dans les commentaires écrits sans accents.
 
 État actuel (mai 2026) : NKRHI expose une interface `NkIDevice`
 ([src/NKRHI/Core/NkIDevice.h](src/NKRHI/Core/NkIDevice.h)) couvrant 6 backends
@@ -17,7 +22,7 @@ DX12 (1638 l.) sont désormais validés par démo (rendu + ombres corrects).
 Metal (798 l.) compile mais non testable sur Windows. Software
 ([src/NKRHI/Software/NkSoftwareDevice.cpp](src/NKRHI/Software/NkSoftwareDevice.cpp),
 1419 l.) est un rasterizer CPU complet avec pixel shaders émulés via lambdas
-(`NkSWShaderBridge`) — validé (Phong + ombres) mais via un `fragFn` C++ écrit
+(`NkSWShaderBridge`) : validé (Phong + ombres) mais via un `fragFn` C++ écrit
 à la main dans la démo (pas encore branché sur NkSL→C++ ni sur le compute). Compute cross-API VK+GL opérationnel
 (`NkComputeContext` + `NkMLContext` MatMul/Conv2D/Attention/AdamW). Pipeline
 shader complet : NkSL → glslang → SPIR-V → SPIRV-Cross →
@@ -31,27 +36,27 @@ binaire disque (.nksc, FNV-1a 64-bit).
 
 | Backend / Feature                       | Statut    | Effort | Priorité |
 |-----------------------------------------|-----------|--------|----------|
-| Backend Vulkan 1.2+                     | Livré     | —      | —        |
-| Backend OpenGL 4.3+ (DSA, compute)      | Livré     | —      | —        |
-| Backend Software (rasterizer CPU)       | Livré     | —      | —        |
-| Backend DirectX 11.1                    | Livré     | —      | —        |
-| Backend DirectX 12                      | Livré     | —      | —        |
+| Backend Vulkan 1.2+                     | Livré     | -      | -        |
+| Backend OpenGL 4.3+ (DSA, compute)      | Livré     | -      | -        |
+| Backend Software (rasterizer CPU)       | Livré     | -      | -        |
+| Backend DirectX 11.1                    | Livré     | -      | -        |
+| Backend DirectX 12                      | Livré     | -      | -        |
 | Backend Metal (macOS/iOS)               | Partiel   | L      | P2       |
 | Backend WebGL / WebGPU                  | TODO      | XL     | P3       |
-| `NkIDevice` (handles, frame, submit)    | Livré     | —      | —        |
-| `NkICommandBuffer` (graphics+compute)   | Livré     | —      | —        |
+| `NkIDevice` (handles, frame, submit)    | Livré     | -      | -        |
+| `NkICommandBuffer` (graphics+compute)   | Livré     | -      | -        |
 | Swapchain multi-fenêtre (`NkISwapchain`)| Partiel   | S      | P2       |
-| `NkComputeContext` (cache pipelines)    | Livré     | —      | —        |
-| `NkMLContext` (MatMul, Attention, Adam) | Livré     | —      | —        |
-| `NkGpuPolicy` (sélection vendor)        | Livré     | —      | —        |
-| Compute cross-API VK+GL                 | Livré     | —      | —        |
+| `NkComputeContext` (cache pipelines)    | Livré     | -      | -        |
+| `NkMLContext` (MatMul, Attention, Adam) | Livré     | -      | -        |
+| `NkGpuPolicy` (sélection vendor)        | Livré     | -      | -        |
+| Compute cross-API VK+GL                 | Livré     | -      | -        |
 | Compute DX11/DX12/Metal                 | Partiel   | M      | P1       |
 | Async compute (queue dédiée)            | Partiel   | M      | P2       |
 | `DispatchIndirect`                      | Partiel   | S      | P2       |
-| NkSL → SPIRV via glslang                | Livré     | —      | —        |
-| SPIRV → GLSL / HLSL / MSL (SPIRV-Cross) | Livré     | —      | —        |
-| NkSL → C++ lambdas (Software)           | Livré     | —      | —        |
-| `NkShaderCache` (.nksc binaire)         | Livré     | —      | —        |
+| NkSL → SPIRV via glslang                | Livré     | -      | -        |
+| SPIRV → GLSL / HLSL / MSL (SPIRV-Cross) | Livré     | -      | -        |
+| NkSL → C++ lambdas (Software)           | Livré     | -      | -        |
+| `NkShaderCache` (.nksc binaire)         | Livré     | -      | -        |
 | Bindless descriptor heap                | TODO      | L      | P1       |
 | `ClearRect` API (caching VSM per-tile)  | TODO      | S      | P1       |
 | Dynamic UBO offsets (10k+ draws)        | TODO      | M      | P1       |
@@ -60,7 +65,7 @@ binaire disque (.nksc, FNV-1a 64-bit).
 | Raytracing hardware (DXR / VK KHR)      | TODO      | XL     | P3       |
 | Pipeline cache disque (`Save/Load`)     | Partiel   | S      | P2       |
 | Timestamp queries                       | Partiel   | S      | P2       |
-| `NkGrid3D` / `NkGizmo3D` tools          | Livré     | —      | —        |
+| `NkGrid3D` / `NkGizmo3D` tools          | Livré     | -      | -        |
 
 Légende : Livré · Partiel · En cours · TODO · Abandonné
 Effort : S (≤1j) · M (2-5j) · L (1-2 sem) · XL (>2 sem)
@@ -109,7 +114,7 @@ Effort : S (≤1j) · M (2-5j) · L (1-2 sem) · XL (>2 sem)
   - Barrières UAV buffer + texture, transitions de layout
   - `SubmitAsync` sur queue compute dédiée (VK/DX12) ou principale (GL/DX11)
   - `NkComputeBuilder` API fluide pour chaîner Bind/Push/Dispatch
-- `NkMLContext` ([NkML.h](src/NKRHI/Core/NkML.h)) — couche ML/DL :
+- `NkMLContext` ([NkML.h](src/NKRHI/Core/NkML.h)) : couche ML/DL :
   - GEMM (`MatMul`, `MatMulAdd`, `BatchMatMul`) avec tuiles 16×16 partagées
   - `Conv2D` (im2col GPU), `MaxPool2D`, `AvgPool2D`, `GlobalAvgPool`
   - Activations : ReLU, LeakyReLU, GELU exact, Sigmoid, Tanh, Softmax,
@@ -126,8 +131,8 @@ Effort : S (≤1j) · M (2-5j) · L (1-2 sem) · XL (>2 sem)
 
 ### Shader cross-compile (NkShaderConverter + NkSL)
 - [NkShaderConvert.h](src/NKRHI/ShaderConvert/NkShaderConvert.h) :
-  - `GlslToSpirv` (glslang) — requiert `NK_RHI_GLSLANG_ENABLED`
-  - `SpirvToGlsl` / `SpirvToHlsl` / `SpirvToMsl` (SPIRV-Cross) —
+  - `GlslToSpirv` (glslang) : requiert `NK_RHI_GLSLANG_ENABLED`
+  - `SpirvToGlsl` / `SpirvToHlsl` / `SpirvToMsl` (SPIRV-Cross)
     requiert `NK_RHI_SPIRVCROSS_ENABLED`
   - `LoadFile` / `LoadAsSpirv` avec auto-détection extension
     (.glsl/.spirv/.spv/.hlsl/.msl)
@@ -138,7 +143,7 @@ Effort : S (≤1j) · M (2-5j) · L (1-2 sem) · XL (>2 sem)
   - Clé FNV-1a 64-bit sur (source + stage + format-cible)
   - `PurgeUnused` / `PurgeUnusedThisSession` / `PurgeOlderThan` pour GC
   - Évite recompilation au prochain lancement
-- `NkSL` (Nken Shading Language) — DSL textuel cross-target :
+- `NkSL` (Nken Shading Language) : DSL textuel cross-target :
   - 8 cibles : `NK_GLSL`, `NK_GLSL_VULKAN`, `NK_SPIRV`, `NK_HLSL_DX11`,
     `NK_HLSL_DX12`, `NK_MSL`, `NK_MSL_SPIRV_CROSS`, `NK_CPLUSPLUS`
   - Lexer/Parser/Semantic/Reflector/CodeGen séparés
@@ -162,47 +167,47 @@ Effort : S (≤1j) · M (2-5j) · L (1-2 sem) · XL (>2 sem)
   - `MatchesVendorPciId` pour filtrage DXGI/Vulkan adapter
 
 ### Outils intégrés
-- `NkGrid3D` ([Tools/Grid3D/](src/NKRHI/Tools/Grid3D/)) — grille
+- `NkGrid3D` ([Tools/Grid3D/](src/NKRHI/Tools/Grid3D/)) : grille
   3D world-space avec subdivisions, fade, axes XZ colorés
-- `NkGizmo3D` ([Tools/NkGizmo/](src/NKRHI/Tools/NkGizmo/)) — gizmos
+- `NkGizmo3D` ([Tools/NkGizmo/](src/NKRHI/Tools/NkGizmo/)) : gizmos
   translate/rotate/scale réutilisables depuis l'éditeur Noge
 
 ---
 
 ## En cours / TODO immédiat
 
-### Backend DirectX 11 — validé par démo (2026-05-31)
+### Backend DirectX 11 : validé par démo (2026-05-31)
 - `NkDirectX11Device` ([src/NKRHI/DirectX11/](src/NKRHI/DirectX11/)) rend
   `NkRHIDemoFull` (`-bdx11`) : géométrie + Phong + shadow map OK.
 - Reste : cross-check pixel-parfait vs VK/GL sur Demo1..Demo10 NKRenderer ;
   **acné d'auto-ombrage** résiduelle sur le cube (bias HLSL à monter) ;
   brancher DX11 sur NKRenderer (cf. NKRenderer ROADMAP).
-- Compute DX11 limité (cf. NkRenderer ROADMAP) — vérifier
+- Compute DX11 limité (cf. NkRenderer ROADMAP) : vérifier
   `DispatchCompute`, SRV/UAV slots, `ID3D11DeviceContext::CSSetShader`
 - HLSL fxc SM5 vs DXC SM5 : choisir un chemin officiel
 
-### Backend DirectX 12 — validé par démo (2026-05-31)
+### Backend DirectX 12 : validé par démo (2026-05-31)
 - `NkDirectX12Device` ([src/NKRHI/DirectX12/](src/NKRHI/DirectX12/)) avec
   `NkDX12DescHeap` CPU+GPU rend `NkRHIDemoFull` (`-bdx12`) : rendu + ombres OK
   (mêmes résultats que DX11, acné d'auto-ombrage identique).
 - Reste : root signature auto-générée depuis `NkDescriptorSetLayoutDesc` ;
   validation des barrières `D3D12_RESOURCE_STATES` vs `NkResourceState` ;
   brancher DX12 sur NKRenderer.
-- Async compute queue théorique — pas validé bout en bout
+- Async compute queue théorique : pas validé bout en bout
 - DXC SM6+ : intégrer dans `NkShaderConverter::GlslToHlsl(sm=60)`
 - Pipeline cache disque : implémenter `ID3D12PipelineLibrary`
 
-### Backend Metal — validation
+### Backend Metal : validation
 - `NkMetalDevice` ([Metal/NkMetalDevice.mm](src/NKRHI/Metal/NkMetalDevice.mm),
   798 l.) compile en .mm mais runtime macOS pas testé
 - Manque : test sur macOS Sonoma / iPadOS via Demo3D minimal
-- Metal n'a pas d'objet RasterizerState — stocker manuellement
+- Metal n'a pas d'objet RasterizerState : stocker manuellement
   (cf. `NkMetalPipeline.frontFaceCCW/cullMode/depthBias…`)
-- Argument buffers pour bindless — à implémenter
+- Argument buffers pour bindless : à implémenter
 - MSL via `NkShaderConverter::SpirvToMsl` (SPIRV-Cross) validé pour la
   conversion mais pas pour le run-time Metal
 
-### Backend Software — optimisation perf (futur)
+### Backend Software : optimisation perf (futur)
 Le rasteriseur CPU (`NkSoftwareDevice` / `NkSWRasterizer`) est **scalaire mono-thread**.
 Comparaison porteuse : **lavapipe** (Vulkan software Mesa) est 10-100× plus rapide grâce à
 JIT LLVM + SIMD AVX + multi-thread par tuiles. Pistes, par gain décroissant :
@@ -219,7 +224,7 @@ JIT LLVM + SIMD AVX + multi-thread par tuiles. Pistes, par gain décroissant :
 - `SubmitOnQueue(NK_COMPUTE, info)` à valider avec un cas réel :
   NkML running en parallèle du rendu graphics
 - Sémaphores GPU-GPU (`NkSemaphoreHandle`) : binaires (VK_SEMAPHORE_TYPE_BINARY).
-  Timeline semaphores (VK 1.2 timeline / DX12 fences) — TODO
+  Timeline semaphores (VK 1.2 timeline / DX12 fences) : TODO
 
 ### `ClearRect` API (demandée par NkVirtualShadowMaps v2)
 - Actuellement clear plein écran via `BeginRenderPass` avec
@@ -236,7 +241,7 @@ JIT LLVM + SIMD AVX + multi-thread par tuiles. Pistes, par gain décroissant :
 - GL : `glBindBufferRange(GL_UNIFORM_BUFFER, ...)` per-draw
 - DX12 : root CBV avec offset GPU-VA per-draw
 - API existante esquissée : `NkICommandBuffer::BindDescriptorSet(set, idx, dynOff[], count)`
-  ([NkComputeContext.h:181-183](src/NKRHI/Core/NkComputeContext.h)) — à
+  ([NkComputeContext.h:181-183](src/NKRHI/Core/NkComputeContext.h)) : à
   généraliser pour graphics
 
 ### Pipeline cache disque
@@ -251,7 +256,7 @@ JIT LLVM + SIMD AVX + multi-thread par tuiles. Pistes, par gain décroissant :
 
 ## À venir (futur proche)
 
-### 🥽 NOTE DE COORDINATION — chantier NKXR, étape 2b (agent XR, 2026-08-10)
+### 🥽 NOTE DE COORDINATION : chantier NKXR, étape 2b (agent XR, 2026-08-10)
 Le backend OpenXR de `Kernel/Runtime/NKXR` (étape 2a livrée : négociation +
 instance + système, loader chargé dynamiquement) aura besoin, pour ouvrir une
 SESSION de casque, que le device Vulkan soit créé avec les extensions
@@ -259,7 +264,7 @@ qu'exige le runtime (`xrGetVulkanGraphicsRequirements*`, familles de queues et
 `VkPhysicalDevice` imposés). Concrètement : un point d'injection dans
 `NkVulkanDesc` (listes d'extensions instance/device supplémentaires + choix du
 physical device imposé de l'extérieur), AVANT `NkVulkanDevice::Initialize`.
-Rien ne sera écrit dans NKRHI sans accord — interlocuteur : agent NKXR
+Rien ne sera écrit dans NKRHI sans accord : interlocuteur : agent NKXR
 (worktree `Nkentseu-xr`, `Kernel/Runtime/NKXR/ROADMAP.md` étape 2b). Le
 chantier « Web / écran noir » tient `NKRHI/Opengl/**` : non concerné, la 2b ne
 touche que le backend Vulkan.
@@ -267,7 +272,7 @@ touche que le backend Vulkan.
 ### Bindless descriptor heap
 - API esquissée : `CreateBindlessHeap` / `WriteBindlessTexture` /
   `WriteBindlessBuffer` / `BindBindlessHeap`
-  ([NkIDevice.h:423-442](src/NKRHI/Core/NkIDevice.h)) — retournent
+  ([NkIDevice.h:423-442](src/NKRHI/Core/NkIDevice.h)) : retournent
   `{}` par défaut, non implémentées
 - Requis pour : indirect rendering, megatexture, NKRenderer Phase S
 - VK : `VK_EXT_descriptor_indexing` + `VkDescriptorBindingFlags` runtime array
@@ -329,18 +334,18 @@ touche que le backend Vulkan.
 - `WriteTexture` doit accepter des blocs compressés (alignement 4×4 / N×N)
 - Requis par NKRenderer Phase H texture pipeline
 
-### NkSL — extensions de langage
+### NkSL : extensions de langage
 - Lié à NKRenderer Phase G material system
 - Manque : geometry shaders end-to-end (déclaré dans caps mais non testé NkSL)
-- Manque : ray tracing stages (RGEN/MISS/CHIT) — pipeline complet à concevoir
+- Manque : ray tracing stages (RGEN/MISS/CHIT), pipeline complet à concevoir
 
-### Software backend — extensions
-- Multi-threading rasterizer (tile-based parallel — `std::thread` déjà inclus)
+### Software backend : extensions
+- Multi-threading rasterizer (tile-based parallel `std::thread` déjà inclus)
 - MSAA software (4x ordered grid minimum)
 - Compute software (single-threaded ou tile-based) pour tester `NkComputeContext`
   sans GPU
 
-### Conformité NKMemory — retirer les allocations brutes (À VÉRIFIER / À FAIRE)
+### Conformité NKMemory : retirer les allocations brutes (À VÉRIFIER / À FAIRE)
 > Audit 2026-06-04. La convention projet (CLAUDE.md §1) impose les allocateurs
 > NKMemory (`nkentseu::memory::NkAlloc` / `NkFree`, ou `nkMalloc`/`nkFree`) et
 > **interdit** `new`/`delete`/`malloc`/`free` bruts (risque heap corruption
@@ -368,7 +373,7 @@ touche que le backend Vulkan.
   Les systèmes ne doivent pas en dépendre obligatoirement
   ([NkIDevice.h:235](src/NKRHI/Core/NkIDevice.h)).
 - **Software : pas de compute**. `CreateComputePipeline` / `Dispatch`
-  ne sont pas opérationnels — toute la couche `NkComputeContext` /
+  ne sont pas opérationnels : toute la couche `NkComputeContext` /
   `NkMLContext` ne fonctionne pas dessus.
 - **OpenGL : `BeginRenderPass` ne clear pas tout seul** en usage RHI direct
   (sans RenderGraph). `GLBeginRenderPass` ne clear que si `SetClearColor`/
@@ -381,7 +386,7 @@ touche que le backend Vulkan.
   délavé/pâle vs OpenGL/DX (UNORM). Mettre `srgbSwapchain=false` pour un rendu
   identique cross-backend sans gestion gamma ; un vrai renderer (ACES) garde sRGB.
 - **Vulkan : validation OFF par défaut** (`validationLayers=false` depuis
-  2026-05-31) — l'activer peut crasher `vkCreateInstance` si un `msvcp140.dll`
+  2026-05-31) : l'activer peut crasher `vkCreateInstance` si un `msvcp140.dll`
   incompatible est sur le PATH (ex. Huawei DevEco Studio). Opt-in explicite.
 - **Shadow mapping cross-backend** : la convention d'échantillonnage de la
   shadow map diffère par API (DX flip Y dans le HLSL `-y*0.5+0.5` ; GL/VK pas de
@@ -390,15 +395,15 @@ touche que le backend Vulkan.
 - **Vulkan : FPS chute en mode Debug** (500→100 fps en ~2s observé
   2026-05-16, validation layers + UBO writes + descriptor updates intensifs).
   À retester en Release. Cf. NkRenderer ROADMAP.
-- **DX12 : `ComPtr` partout** — risque de cycles si refs croisées dans
+- **DX12 : `ComPtr` partout**, risque de cycles si refs croisées dans
   `NkDX12Buffer/Texture/Pipeline`. Auditer le `Shutdown`.
 - **Metal : warning macro `CreateGpuSemaphore`** dans certains SDK Apple →
   workaround `#ifdef CreateGpuSemaphore #undef ... #endif` présent
   ([NkIDevice.h:376-378](src/NKRHI/Core/NkIDevice.h)).
 - **NkSL → C++ lambdas** : `NkSWShaderBridge` v5 utilise convention de
-  layout par location (POSITION=0, UV/COLOR=1, NORMAL=3) — limite la
+  layout par location (POSITION=0, UV/COLOR=1, NORMAL=3) : limite la
   flexibilité, pas d'introspection runtime des noms.
-- **Pipeline cache disque** non opérationnel — boot froid recompile tous
+- **Pipeline cache disque** non opérationnel : boot froid recompile tous
   les shaders à chaque session (mitigé par `NkShaderCache` côté
   conversion, mais pas côté driver).
 
@@ -407,29 +412,29 @@ touche que le backend Vulkan.
 ## Dépendances
 
 - **Couches en dessous (utilisées)** :
-  - `NKCore` — types primitifs (`uint32`, `float32`, …), `NkAtomic`, `NkTraits`
-  - `NKMath` — `NkVec*`, `NkMat4`, `NkColor` (rasterizer software + tools)
-  - `NKContainers` — `NkVector`, `NkUnorderedMap`, `NkString`, `NkFunction`
-  - `NKThreading` — `NkMutex`, `NkScopedLockMutex` (thread-safety device)
-  - `NKLogger` — `logger_src.Infof` (factory + tous backends)
-  - `NKPlatform` — `NKENTSEU_PLATFORM_*` macros, détection OS
-  - `NKContext` — `NkIGraphicsContext` (couche 0 qui crée le device natif)
+  - `NKCore` types primitifs (`uint32`, `float32`, …), `NkAtomic`, `NkTraits`
+  - `NKMath` `NkVec*`, `NkMat4`, `NkColor` (rasterizer software + tools)
+  - `NKContainers` `NkVector`, `NkUnorderedMap`, `NkString`, `NkFunction`
+  - `NKThreading` `NkMutex`, `NkScopedLockMutex` (thread-safety device)
+  - `NKLogger` `logger_src.Infof` (factory + tous backends)
+  - `NKPlatform` `NKENTSEU_PLATFORM_*` macros, détection OS
+  - `NKContext` `NkIGraphicsContext` (couche 0 qui crée le device natif)
   - Externes embarqués : `glslang` (sous-module), `SPIRV-Cross` (sous-module),
     `glad2` (loader OpenGL)
   - Externes système (conditionnels) : Vulkan SDK, D3D11/12 SDK Windows,
     Metal SDK macOS/iOS
 
 - **Modules au-dessus qui en dépendent** :
-  - `NKRenderer` — consommateur principal, 10 démos cross-API
-  - `NKUI` — rendu widgets (utilise `NkICommandBuffer` + `NkIDevice`)
-  - `NKAnima` — morph targets en compute (utilise `NkComputeContext`)
-  - `NKImage` ↔ NKRHI — pipeline texture (loaders → upload GPU)
-  - `Engine` / `Noge` (PV3DE, Noge éditeur) — consommateurs indirects
+  - `NKRenderer` consommateur principal, 10 démos cross-API
+  - `NKUI` rendu widgets (utilise `NkICommandBuffer` + `NkIDevice`)
+  - `NKAnima` morph targets en compute (utilise `NkComputeContext`)
+  - `NKImage` ↔ NKRHI : pipeline texture (loaders → upload GPU)
+  - `Engine` / `Noge` (PV3DE, Noge éditeur) : consommateurs indirects
     via NKRenderer
 
 ---
 
-## Chantier — tampon d'attente persistant pour les relectures GPU->CPU
+## Chantier : tampon d'attente persistant pour les relectures GPU->CPU
 
 **Le defaut du `Map` non verifie a ete CORRIGE le 15 aout** sur les quatre
 dorsales (DX11 x2, DX12, Vulkan, OpenGL x3 variantes) : un echec rend desormais
@@ -440,7 +445,7 @@ DESARME : poser `D3D11_MAP_FLAG_DO_NOT_WAIT` ne livre plus un plantage.
 ### Ce qui reste, et c'est une CONCEPTION, pas une correction
 
 `NkDirectX11Device.cpp` (`ReadBuffer`) et son equivalent Vulkan creent et
-detruisent un tampon d'attente **a chaque appel** — une ressource D3D11 creee et
+detruisent un tampon d'attente **a chaque appel** : une ressource D3D11 creee et
 detruite **par image pour lire 4 octets**. Ce cout ne s'affiche dans aucun profil
 sous l'etiquette « lent » : c'est du travail cote pilote.
 
@@ -449,7 +454,7 @@ possede, comment il est dimensionne, quand il est libere, et ce qui arrive si
 deux appelants lisent des tailles differentes. D'ou le chantier plutot que le
 correctif en passant.
 
-### Note — `mPendingReadbacks` n'est PAS un anneau asynchrone
+### Note `mPendingReadbacks` n'est PAS un anneau asynchrone
 
 `NkDirectX11CommandBuffer.h` accumule les copies texture->tampon et les vide a
 `Execute()`. Ce report existe parce qu'un contexte differe DX11 ne peut pas
@@ -458,5 +463,5 @@ report de commande n'est pas de l'asynchronisme.
 
 Qui veut un relevé non bloquant tient son propre anneau **au-dessus** du RHI
 (c'est ce que fait le post-traitement pour l'auto-exposition) et ne change pas la
-semantique de `MapBuffer` — d'autres appelants comptent sur son caractere
+semantique de `MapBuffer` d'autres appelants comptent sur son caractere
 bloquant sans le dire.

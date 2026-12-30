@@ -149,7 +149,7 @@
 				glFlush();
 			}
 #endif
-		// (02/12/2026, demande de noyaux-vitesse) LA PERTE DU CONTEXTE, lue apres la presentation : un contexte
+		// (02/12/2026) LA PERTE DU CONTEXTE, lue apres la presentation : un contexte
 		// reinitialise par le pilote (GL_GUILTY / INNOCENT / UNKNOWN_CONTEXT_RESET) devient l'erreur nommee de
 		// NkIDevice (GetDeviceError, « peripherique perdu »), la premiere, journalisee une fois. LIMITE : sans contexte
 		// robuste (strategie LOSE_CONTEXT_ON_RESET), le pilote peut ne jamais la signaler (GL_NO_ERROR) ; l'appel reste
@@ -180,7 +180,7 @@
 	// (NkOpenGLContext::SurfaceRecreated) : release current -> destroy surface ->
 	// create sur la nouvelle fenetre (meme config) -> re-make-current. Le contexte
 	// GL (et donc TOUTES les ressources : textures, buffers, programmes, VAOs)
-	// survit — seul le point de presentation change.
+	// survit : seul le point de presentation change.
 	bool NkOpenGLDevice::RecreateSurface(const NkSurfaceDesc &surf) {
 		if (!mIsValid || !mEglDisplay || !mEglContext || !mEglConfig)
 			return false;

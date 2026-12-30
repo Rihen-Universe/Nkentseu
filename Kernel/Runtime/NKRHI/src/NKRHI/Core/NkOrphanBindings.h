@@ -41,7 +41,7 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkRhiSubmitMutation
-	 * @brief (demande de noyaux-vitesse) La contre-epreuve du banc des erreurs du peripherique :
+	 * @brief La contre-epreuve du banc des erreurs du peripherique :
 	 *        NK_RHI_SOUMISSION_MUTATION=1 fait IGNORER le retour des soumissions (le comportement d'avant le 02/12) ;
 	 *        le banc NkRhiErrorBench doit alors rougir. Aucune application ne doit la poser.
 	 * @return vrai si la variable est posee (lue une fois par processus).
@@ -53,7 +53,7 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkRhiReadbackLogging
-	 * @brief (02/12/2026, demande de noyaux-vitesse) Le RELEVE DES RETOURS LUS : avec NK_RHI_RETOURS_LUS=1, un
+	 * @brief (02/12/2026) Le RELEVE DES RETOURS LUS : avec NK_RHI_RETOURS_LUS=1, un
 	 *        dispositif note le nom de chaque appel dont il a lu le retour (Vulkan : CheckResult ; OpenGL :
 	 *        glGetGraphicsResetStatus apres la presentation) et le journalise a l'extinction.
 	 * @return vrai si la variable est posee (lue une fois par processus).

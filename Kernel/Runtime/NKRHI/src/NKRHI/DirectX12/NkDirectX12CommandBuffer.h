@@ -30,17 +30,31 @@ namespace nkentseu {
 	 */
 	class NkDirectX12CommandBuffer final : public NkICommandBuffer {
 		public:
+			/// @brief Construit un tampon de commandes (dorsal DirectX12).
+			/// @param dev Device propriétaire ; doit vivre plus longtemps que le tampon.
+			/// @param type Sorte de file visée.
 			NkDirectX12CommandBuffer(NkDirectX12Device *dev, NkCommandBufferType type);
+			/// @brief Libère le tampon de commandes (dorsal DirectX12).
 			~NkDirectX12CommandBuffer() override;
 
+			/// @brief Ouvre l'enregistrement (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::Begin
 			bool Begin() override;
+			/// @brief Ferme l'enregistrement ; le tampon peut alors être soumis (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::End
 			void End() override;
+			/// @brief Vide le tampon pour un nouvel enregistrement (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::Reset
 			void Reset() override;
 
+			/// @brief Dit si le tampon est utilisable (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::IsValid
 			bool IsValid() const override {
 				return mCmdList != nullptr;
 			}
 
+			/// @brief Donne la sorte du tampon (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::GetType
 			NkCommandBufferType GetType() const override {
 				return mType;
 			}
@@ -54,19 +68,31 @@ namespace nkentseu {
 				return mCmdList.Get();
 			}
 
+			/// @brief Ouvre une passe de rendu sur un framebuffer (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::BeginRenderPass
 			bool BeginRenderPass(NkRenderPassHandle rp, NkFramebufferHandle fb, const NkRect2D &area) override;
+			/// @brief Ferme la passe de rendu ouverte (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::EndRenderPass
 			void EndRenderPass() override;
 
+			/// @brief Fixe la fenêtre de projection (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::SetViewport
 			void SetViewport(const NkViewport &vp) override;
+			/// @brief Fixe plusieurs fenêtres de projection (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::SetViewports
 			void SetViewports(const NkViewport *vps, uint32 n) override;
+			/// @brief Fixe le rectangle de découpe (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::SetScissor
 			void SetScissor(const NkRect2D &r) override;
+			/// @brief Fixe plusieurs rectangles de découpe (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::SetScissors
 			void SetScissors(const NkRect2D *r, uint32 n) override;
 
-			// SetClearColor/SetClearDepth = SIGNAL « cette passe doit clear » (loadOp CLEAR).
-			// Le render graph ne les appelle QUE pour les passes loadOp=NK_CLEAR (cf.
-			// NkRenderGraph.cpp). BeginRenderPass clear UNIQUEMENT si le flag pending est armé,
-			// puis le désarme — exactement comme le backend DX11. Sinon une passe LOAD
-			// (Overlay2D sur le swapchain) efface l'image déjà composée → écran noir 3D.
+			/// @brief SetClearColor/SetClearDepth = SIGNAL « cette passe doit clear » (loadOp CLEAR).
+			/// Le render graph ne les appelle QUE pour les passes loadOp=NK_CLEAR (cf.
+			/// NkRenderGraph.cpp). BeginRenderPass clear UNIQUEMENT si le flag pending est armé,
+			/// puis le désarme : exactement comme le backend DX11. Sinon une passe LOAD
+			/// (Overlay2D sur le swapchain) efface l'image déjà composée → écran noir 3D.
 			void SetClearColor(float r, float g, float b, float a = 1.f) override {
 				mClearColor[0] = r;
 				mClearColor[1] = g;
@@ -75,50 +101,105 @@ namespace nkentseu {
 				mPendingClearColor = true;
 			}
 
+			/// @brief Remplace les valeurs d'effacement de profondeur et de gabarit ; à appeler avant BeginRenderPass
+			///        (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::SetClearDepth
 			void SetClearDepth(float depth = 1.f, uint32 stencil = 0) override {
 				mClearDepth = depth;
 				mClearStencil = stencil;
 				mPendingClearDepth = true;
 			}
 
+			/// @brief Lie un pipeline graphique pour les dessins qui suivent (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::BindGraphicsPipeline
 			void BindGraphicsPipeline(NkPipelineHandle p) override;
+			/// @brief Lie un pipeline de calcul pour les dispatchs qui suivent (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::BindComputePipeline
 			void BindComputePipeline(NkPipelineHandle p) override;
+			/// @brief Lie un jeu de descripteurs (uniformes, textures, tampons de stockage) (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::BindDescriptorSet
 			void BindDescriptorSet(NkDescSetHandle set, uint32 idx, uint32 *off, uint32 cnt) override;
+			/// @brief Pousse quelques octets de constantes directement dans le tampon de commandes (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::PushConstants
 			void PushConstants(NkShaderStage stages, uint32 offset, uint32 size, const void *data) override;
 
+			/// @brief Programme l'écriture d'octets dans un tampon, dans l'ordre des commandes enregistrées (dorsal
+			///        DirectX12).
+			/// @copydetails NkICommandBuffer::UpdateBuffer
 			void UpdateBuffer(NkBufferHandle, uint64, uint64, const void *) override {
 			} // TODO: staging + CopyBufferRegion
 
+			/// @brief Lie un tampon de sommets à un flux (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::BindVertexBuffer
 			void BindVertexBuffer(uint32 binding, NkBufferHandle buf, uint64 offset) override;
+			/// @brief Lie plusieurs tampons de sommets à des flux consécutifs (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::BindVertexBuffers
 			void BindVertexBuffers(uint32 first, const NkBufferHandle *bufs, const uint64 *offs, uint32 n) override;
+			/// @brief Lie le tampon d'indices (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::BindIndexBuffer
 			void BindIndexBuffer(NkBufferHandle buf, NkIndexFormat fmt, uint64 offset) override;
 
-			// *Impl : les publiques comptent dans NkICommandBuffer (patron NVI).
+			/// @brief *Impl : les publiques comptent dans NkICommandBuffer (patron NVI).
 			void DrawImpl(uint32 v, uint32 i, uint32 fv, uint32 fi) override;
+			/// @brief Dessine des sommets indexés : le travail de DrawIndexed, sans les compteurs (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::DrawIndexed
 			void DrawIndexedImpl(uint32 idx, uint32 inst, uint32 fi, int32 vo, uint32 fInst) override;
+			/// @brief Dessine d'après des arguments lus dans un tampon : le travail de DrawIndirect (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::DrawIndirect
 			void DrawIndirectImpl(NkBufferHandle buf, uint64 off, uint32 cnt, uint32 stride) override;
+			/// @brief Dessine des sommets indexés d'après des arguments lus dans un tampon : le travail de
+			///        DrawIndexedIndirect (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::DrawIndexedIndirect
 			void DrawIndexedIndirectImpl(NkBufferHandle buf, uint64 off, uint32 cnt, uint32 stride) override;
 
+			/// @brief Lance le pipeline de calcul lié sur une grille de groupes (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::Dispatch
 			void Dispatch(uint32 gx, uint32 gy, uint32 gz) override;
+			/// @brief Lance le calcul avec un nombre de groupes lu par le GPU (NkDispatchIndirectArgs) (dorsal
+			///        DirectX12).
+			/// @copydetails NkICommandBuffer::DispatchIndirect
 			void DispatchIndirect(NkBufferHandle buf, uint64 off) override;
 
+			/// @brief Copie une plage d'un tampon dans un autre (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::CopyBuffer
 			void CopyBuffer(NkBufferHandle s, NkBufferHandle d, const NkBufferCopyRegion &r) override;
-			// (02/12/2026) un VRAI remplissage sur DX12 (ClearUnorderedAccessViewUint sur une vue RAW de la
-			// plage, puis une barriere UAV) ; un refus (tampon introuvable, sans UAV, plage non multiple de 4, plus de
-			// place pour les descripteurs) est ecrit dans le journal et rien n'est efface : jamais un succes menteur.
+			/// @brief (02/12/2026) un VRAI remplissage sur DX12 (ClearUnorderedAccessViewUint sur une vue RAW de la
+			/// plage, puis une barriere UAV) ; un refus (tampon introuvable, sans UAV, plage non multiple de 4, plus de
+			/// place pour les descripteurs) est ecrit dans le journal et rien n'est efface : jamais un succes menteur.
 			void ClearBuffer(NkBufferHandle buffer, uint32 value, uint64 offset, uint64 size) override;
+			/// @brief Copie des pixels d'un tampon dans une texture (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::CopyBufferToTexture
 			void CopyBufferToTexture(NkBufferHandle s, NkTextureHandle d, const NkBufferTextureCopyRegion &r) override;
+			/// @brief Copie des pixels d'une texture dans un tampon (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::CopyTextureToBuffer
 			void CopyTextureToBuffer(NkTextureHandle s, NkBufferHandle d, const NkBufferTextureCopyRegion &r) override;
+			/// @brief Copie une boîte d'une texture dans une autre, sans filtrage (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::CopyTexture
 			void CopyTexture(NkTextureHandle s, NkTextureHandle d, const NkTextureCopyRegion &r) override;
+			/// @brief Copie une boîte d'une texture dans une autre avec filtrage (changement de taille, mips) (dorsal
+			///        DirectX12).
+			/// @copydetails NkICommandBuffer::BlitTexture
 			void BlitTexture(NkTextureHandle s, NkTextureHandle d, const NkTextureCopyRegion &r, NkFilter f) override;
 
+			/// @brief Pose des barrières : fait passer tampons et textures d'un état à l'autre (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::Barrier
 			void Barrier(const NkBufferBarrier *bb, uint32 bc, const NkTextureBarrier *tb, uint32 tc) override;
 
+			/// @brief Enregistre le calcul des mips d'une texture à partir du niveau 0 (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::GenerateMipmaps
 			void GenerateMipmaps(NkTextureHandle, NkFilter) override {
 			}
 
+			/// @brief Ouvre un groupe nommé et coloré, visible dans les outils de capture (sans effet par défaut)
+			///        (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::BeginDebugGroup
 			void BeginDebugGroup(const char *name, float r, float g, float b) override;
+			/// @brief Ferme le groupe ouvert par BeginDebugGroup (sans effet par défaut) (dorsal DirectX12).
+			/// @copydetails NkICommandBuffer::EndDebugGroup
 			void EndDebugGroup() override;
+			/// @brief Pose une étiquette ponctuelle dans les outils de capture (sans effet par défaut) (dorsal
+			///        DirectX12).
+			/// @copydetails NkICommandBuffer::InsertDebugLabel
 			void InsertDebugLabel(const char *name) override;
 			void WriteTimestamp(
 				uint32 idx) override; ///< (15/12/2026, A3) le chrono GPU (NkDirectX12Device::Dx12ChronoEcrire)

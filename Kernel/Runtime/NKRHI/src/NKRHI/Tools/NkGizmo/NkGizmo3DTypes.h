@@ -24,10 +24,10 @@ namespace nkentseu {
 	 *        face (déplacement).
 	 */
 	enum class NkGizmoSpace : uint8 {
-		NK_GizmoSpace_Local,  // axes locaux de l'objet
-		NK_GizmoSpace_World,  // axes mondiaux
-		NK_GizmoSpace_Gimbal, // axes d'Euler (rotation uniquement)
-		NK_GizmoSpace_Normal  // perpendiculaire à la face (pour translate)
+		NK_GizmoSpace_Local,  ///< axes locaux de l'objet
+		NK_GizmoSpace_World,  ///< axes mondiaux
+		NK_GizmoSpace_Gimbal, ///< axes d'Euler (rotation uniquement)
+		NK_GizmoSpace_Normal  ///< perpendiculaire à la face (pour translate)
 	};
 
 	// Mode de transformation
@@ -43,14 +43,14 @@ namespace nkentseu {
 	 * @brief Un axe ou une combinaison d'axes, en drapeaux (X = 1, Y = 2, Z = 4).
 	 */
 	enum class NkGizmoAxis : uint8 {
-		NK_GizmoAxis_None = 0,
-		NK_GizmoAxis_X = 1 << 0,
-		NK_GizmoAxis_Y = 1 << 1,
-		NK_GizmoAxis_Z = 1 << 2,
-		NK_GizmoAxis_XY = NK_GizmoAxis_X | NK_GizmoAxis_Y,
-		NK_GizmoAxis_XZ = NK_GizmoAxis_X | NK_GizmoAxis_Z,
-		NK_GizmoAxis_YZ = NK_GizmoAxis_Y | NK_GizmoAxis_Z,
-		NK_GizmoAxis_XYZ = NK_GizmoAxis_X | NK_GizmoAxis_Y | NK_GizmoAxis_Z
+		NK_GizmoAxis_None = 0, ///< aucun axe
+		NK_GizmoAxis_X = 1 << 0, ///< l'axe X
+		NK_GizmoAxis_Y = 1 << 1, ///< l'axe Y
+		NK_GizmoAxis_Z = 1 << 2, ///< l'axe Z
+		NK_GizmoAxis_XY = NK_GizmoAxis_X | NK_GizmoAxis_Y, ///< le plan XY
+		NK_GizmoAxis_XZ = NK_GizmoAxis_X | NK_GizmoAxis_Z, ///< le plan XZ
+		NK_GizmoAxis_YZ = NK_GizmoAxis_Y | NK_GizmoAxis_Z, ///< le plan YZ
+		NK_GizmoAxis_XYZ = NK_GizmoAxis_X | NK_GizmoAxis_Y | NK_GizmoAxis_Z ///< les trois axes ensemble
 	};
 
 	/**
@@ -82,11 +82,11 @@ namespace nkentseu {
 	 *        l'axe saisi.
 	 */
 	struct NkGizmo3DResult {
-			bool changed = false;
-			math::NkVec3 deltaPosition = {0, 0, 0};
-			math::NkVec3 deltaRotation = {0, 0, 0}; // degrés (Euler)
-			math::NkVec3 deltaScale = {0, 0, 0};
-			NkGizmoAxis activeAxis = NkGizmoAxis::NK_GizmoAxis_None;
+			bool changed = false; ///< vrai si la manipulation a changé quelque chose cette image
+			math::NkVec3 deltaPosition = {0, 0, 0}; ///< déplacement de cette image
+			math::NkVec3 deltaRotation = {0, 0, 0}; ///< degrés (Euler)
+			math::NkVec3 deltaScale = {0, 0, 0}; ///< changement d'échelle de cette image
+			NkGizmoAxis activeAxis = NkGizmoAxis::NK_GizmoAxis_None; ///< axe ou plan saisi
 	};
 
 	// Configuration
@@ -96,29 +96,29 @@ namespace nkentseu {
 	 *        (pas de déplacement, d'angle en degrés, d'échelle) et couleurs (RGBA de 0 à 255).
 	 */
 	struct NkGizmo3DConfig {
-			NkGizmoMode mode = NkGizmoMode::NK_GizmoMode_Translate;
-			NkGizmoSpace space = NkGizmoSpace::NK_GizmoSpace_World;
-			NkGizmoAxis visibleAxes = NkGizmoAxis::NK_GizmoAxis_XYZ; // axes affichés
-			float axisLength = 1.2f;
-			float arrowHeadSize = 0.1f;
-			float lineWidth = 3.0f;
-			float planeOpacity = 0.25f;
-			float rotationCircleRadius = 1.1f;
-			float scaleHandleOffset = 1.1f;
-			bool showCenter = true;
-			bool showAxisLabels = true;
-			bool snapEnabled = false;
-			float snapTranslate = 0.25f;
-			float snapRotate = 15.0f; // degrés
-			float snapScale = 0.1f;
+			NkGizmoMode mode = NkGizmoMode::NK_GizmoMode_Translate; ///< mode : déplacement, rotation ou échelle
+			NkGizmoSpace space = NkGizmoSpace::NK_GizmoSpace_World; ///< repère : monde ou local
+			NkGizmoAxis visibleAxes = NkGizmoAxis::NK_GizmoAxis_XYZ; ///< axes affichés
+			float axisLength = 1.2f; ///< longueur d'un axe
+			float arrowHeadSize = 0.1f; ///< taille de la pointe d'une flèche
+			float lineWidth = 3.0f; ///< épaisseur des lignes
+			float planeOpacity = 0.25f; ///< opacité des plans
+			float rotationCircleRadius = 1.1f; ///< rayon des cercles de rotation
+			float scaleHandleOffset = 1.1f; ///< distance des poignées d'échelle
+			bool showCenter = true; ///< vrai : dessine la poignée du centre
+			bool showAxisLabels = true; ///< vrai : dessine le nom des axes
+			bool snapEnabled = false; ///< vrai : l'aimantation est active
+			float snapTranslate = 0.25f; ///< pas de l'aimantation du déplacement
+			float snapRotate = 15.0f; ///< degrés
+			float snapScale = 0.1f; ///< pas de l'aimantation de l'échelle
 
-			// Couleurs
+			/// @brief Couleurs
 			math::NkColor colorX = {230, 80, 80, 255};
-			math::NkColor colorY = {80, 230, 80, 255};
-			math::NkColor colorZ = {80, 80, 230, 255};
-			math::NkColor colorSelected = {255, 200, 0, 255};
-			math::NkColor colorPlane = {128, 128, 128, 64};
-			math::NkColor colorCenter = {200, 200, 200, 255};
+			math::NkColor colorY = {80, 230, 80, 255}; ///< couleur de l'axe Y
+			math::NkColor colorZ = {80, 80, 230, 255}; ///< couleur de l'axe Z
+			math::NkColor colorSelected = {255, 200, 0, 255}; ///< couleur de l'élément saisi
+			math::NkColor colorPlane = {128, 128, 128, 64}; ///< couleur des plans
+			math::NkColor colorCenter = {200, 200, 200, 255}; ///< couleur du centre
 	};
 
 } // namespace nkentseu

@@ -27,22 +27,22 @@ namespace nkentseu {
 	 *        lignes et couleurs (RGBA de 0 à 255).
 	 */
 	struct NkGrid3DConfig {
-			float baseUnit = 1.0f;
-			int subDivisions = 4;
-			float extent = 50.0f;
-			bool infinite = true;
-			float fadeStart = 30.0f;
-			float fadeEnd = 80.0f;
-			float lineWidthMajor = 0.02f;
-			float lineWidthMinor = 0.008f;
-			bool showAxes = true;
-			bool showSolidFloor = false;
+			float baseUnit = 1.0f; ///< taille d'une case principale, en unités du monde
+			int subDivisions = 4; ///< nombre de subdivisions d'une case principale
+			float extent = 50.0f; ///< étendue de la grille, en unités du monde
+			bool infinite = true; ///< vrai : grille sans bord
+			float fadeStart = 30.0f; ///< distance où le fondu commence
+			float fadeEnd = 80.0f; ///< distance où la grille a disparu
+			float lineWidthMajor = 0.02f; ///< épaisseur des lignes principales
+			float lineWidthMinor = 0.008f; ///< épaisseur des lignes secondaires
+			bool showAxes = true; ///< vrai : dessine les axes X et Z
+			bool showSolidFloor = false; ///< vrai : dessine un sol plein sous la grille
 
-			math::NkColor majorColor = {55, 60, 75, 200};
-			math::NkColor minorColor = {40, 45, 55, 120};
-			math::NkColor axisXColor = {220, 60, 60, 220};
-			math::NkColor axisZColor = {60, 120, 220, 220};
-			math::NkColor solidColor = {25, 28, 35, 100};
+			math::NkColor majorColor = {55, 60, 75, 200}; ///< couleur des lignes principales
+			math::NkColor minorColor = {40, 45, 55, 120}; ///< couleur des lignes secondaires
+			math::NkColor axisXColor = {220, 60, 60, 220}; ///< couleur de l'axe X
+			math::NkColor axisZColor = {60, 120, 220, 220}; ///< couleur de l'axe Z
+			math::NkColor solidColor = {25, 28, 35, 100}; ///< couleur du sol plein
 	};
 
 	/**
@@ -53,7 +53,9 @@ namespace nkentseu {
 	 */
 	class NkGrid3D {
 		public:
+			/// @brief Construit la grille.
 			NkGrid3D();
+			/// @brief Libère la grille.
 			~NkGrid3D();
 
 			/**

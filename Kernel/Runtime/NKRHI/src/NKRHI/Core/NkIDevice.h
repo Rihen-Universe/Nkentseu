@@ -1,7 +1,7 @@
 /**
  * @file NkIDevice.h
  * @brief Interface abstraite du périphérique RHI (NkIDevice), la porte d'entrée de toutes les opérations GPU.
- * @details Interface abstraite du device RHI — le coeur de la couche 1.
+ * @details Interface abstraite du device RHI : le coeur de la couche 1.
  *
  *          Le NkIDevice est LA porte d'entrée de toutes les opérations GPU :
  *            - Création/destruction de toutes les ressources
@@ -15,7 +15,7 @@
  *
  *          Un NkIDevice est créé depuis un NkIGraphicsContext existant.
  *          Il partage le même device natif (VkDevice, ID3D12Device, etc.)
- *          sans en créer un nouveau — zéro overhead de création.
+ *          sans en créer un nouveau : zéro overhead de création.
  *
  *          Thread safety :
  *            - CreateXxx / DestroyXxx : thread-safe (mutex interne par défaut)
@@ -51,85 +51,88 @@ namespace nkentseu {
 	 * @brief Capacités du périphérique : limites, fonctions prises en charge, échantillons MSAA, mémoire vidéo.
 	 */
 	struct NkDeviceCaps {
-			// Limites
+			/// @brief Limites
 			uint32 maxTextureDim2D = 0;
-			uint32 maxTextureDim3D = 0;
-			uint32 maxTextureCubeSize = 0;
-			uint32 maxTextureArrayLayers = 0;
-			uint32 maxColorAttachments = 8;
-			uint32 maxUniformBufferRange = 65536;
-			uint32 maxStorageBufferRange = 0;
-			uint32 maxPushConstantBytes = 128;
-			uint32 maxVertexAttributes = 16;
-			uint32 maxVertexBindings = 16;
-			uint32 maxComputeGroupSizeX = 1024;
-			uint32 maxComputeGroupSizeY = 1024;
-			uint32 maxComputeGroupSizeZ = 64;
-			uint32 maxComputeSharedMemory = 32768;
-			/// (02/12/2026, demande de noyaux-vitesse) le nombre MAXIMAL de groupes d'un Dispatch, par axe
+			uint32 maxTextureDim3D = 0; ///< côté maximal d'une texture 3D, en texels
+			uint32 maxTextureCubeSize = 0; ///< côté maximal d'une face de texture cube
+			uint32 maxTextureArrayLayers = 0; ///< nombre maximal de couches d'un tableau de textures
+			uint32 maxColorAttachments = 8; ///< nombre maximal de cibles de couleur d'une passe
+			uint32 maxUniformBufferRange = 65536; ///< taille maximale liée d'un tampon d'uniformes, en octets
+			uint32 maxStorageBufferRange = 0; ///< taille maximale liée d'un tampon de stockage, en octets
+			uint32 maxPushConstantBytes = 128; ///< taille maximale des constantes poussées, en octets
+			uint32 maxVertexAttributes = 16; ///< nombre maximal d'attributs de sommet
+			uint32 maxVertexBindings = 16; ///< nombre maximal de flux de sommets
+			uint32 maxComputeGroupSizeX = 1024; ///< taille maximale d'un groupe de calcul, en X
+			uint32 maxComputeGroupSizeY = 1024; ///< taille maximale d'un groupe de calcul, en Y
+			uint32 maxComputeGroupSizeZ = 64; ///< taille maximale d'un groupe de calcul, en Z
+			uint32 maxComputeSharedMemory = 32768; ///< mémoire partagée maximale d'un nuanceur de calcul, en octets
+			/// @brief (02/12/2026) le nombre MAXIMAL de groupes d'un Dispatch, par axe
 			/// (Vulkan : maxComputeWorkGroupCount ; DX11 et DX12 : 65535 par axe, D3D11_CS_DISPATCH_MAX_THREAD_GROUPS_
 			/// PER_DIMENSION ; OpenGL : GL_MAX_COMPUTE_WORK_GROUP_COUNT ; Metal et logiciel : la valeur par defaut).
 			uint32 maxComputeWorkGroupCountX = 65535;
-			uint32 maxComputeWorkGroupCountY = 65535;
-			uint32 maxComputeWorkGroupCountZ = 65535;
-			uint32 maxDescriptorSets = 4;
-			uint32 maxSamplerAnisotropy = 16;
-			// Combien d'echantillonneurs l'etage FRAGMENT peut adresser.
-			// AJOUTE LE 2026-09-02, et c'est le champ qui manquait : cette
-			// structure portait 16 limites, aucune n'etait celle-ci -- donc le
-			// moteur ne POUVAIT PAS s'adapter a la seule limite qui ait casse une
-			// cible (PBR : 17 demandes, WebGL2 en accorde 16, ecran vide).
-			// Une capacite qu'on n'interroge pas ne peut porter aucune doublure.
-			// Defaut = 16 : ce n'est pas un zero par defaut, c'est une valeur
-			// DECIDEE -- le minimum garanti par WebGL2/GLES 3.0. Un backend qui
-			// echoue a repondre laisse donc la valeur la plus CONTRAIGNANTE, pas
-			// la plus optimiste.
+			uint32 maxComputeWorkGroupCountY = 65535; ///< nombre maximal de groupes d'un Dispatch, en Y
+			uint32 maxComputeWorkGroupCountZ = 65535; ///< nombre maximal de groupes d'un Dispatch, en Z
+			uint32 maxDescriptorSets = 4; ///< nombre maximal de jeux de descripteurs liés
+			uint32 maxSamplerAnisotropy = 16; ///< anisotropie maximale d'un échantillonneur
+			/// @brief Combien d'echantillonneurs l'etage FRAGMENT peut adresser.
+			/// AJOUTE LE 2026-09-02, et c'est le champ qui manquait : cette
+			/// structure portait 16 limites, aucune n'etait celle-ci -- donc le
+			/// moteur ne POUVAIT PAS s'adapter a la seule limite qui ait casse une
+			/// cible (PBR : 17 demandes, WebGL2 en accorde 16, ecran vide).
+			/// Une capacite qu'on n'interroge pas ne peut porter aucune doublure.
+			/// Defaut = 16 : ce n'est pas un zero par defaut, c'est une valeur
+			/// DECIDEE -- le minimum garanti par WebGL2/GLES 3.0. Un backend qui
+			/// echoue a repondre laisse donc la valeur la plus CONTRAIGNANTE, pas
+			/// la plus optimiste.
 			uint32 maxFragmentTextureUnits = 16;
+			/// @brief alignement minimal d'un décalage dans un tampon d'uniformes, en octets
 			uint32 minUniformBufferAlign = 256;
+			/// @brief alignement minimal d'un décalage dans un tampon de stockage, en octets
 			uint32 minStorageBufferAlign = 16;
-			uint64 vramBytes = 0;
+			uint64 vramBytes = 0; ///< mémoire vidéo dédiée, en octets ; 0 si inconnue
 
-			// Fonctionnalités
+			/// @brief Fonctionnalités
 			bool tessellationShaders = false;
-			bool geometryShaders = false;
-			bool meshShaders = false; // DX12/VK 1.2+/Metal 3
-			bool computeShaders = false;
-			bool drawIndirect = false;
-			bool drawIndirectCount = false; // DX12/VK 1.2+
-			bool multiDrawIndirect = false;
-			bool indirectDispatch = false; // compute DispatchIndirect
-			bool bindlessTextures = false; // DX12/VK descriptor indexing
-			bool rayTracing = false;	   // DX12 DXR / VK KHR_ray_tracing
-			// (13/11/2026, plan RTX etape 1) les structures d'acceleration (BLAS, TLAS) se construisent et un nuanceur
-			// de calcul les traverse par rayQuery. Rempli par Vulkan quand NkVulkanDesc.rayTracing est demande et que
-			// la carte a VK_KHR_acceleration_structure + VK_KHR_ray_query ; faux partout ailleurs. rayTracing le suit.
+			bool geometryShaders = false; ///< nuanceurs de géométrie
+			bool meshShaders = false; ///< DX12/VK 1.2+/Metal 3
+			bool computeShaders = false; ///< nuanceurs de calcul
+			bool drawIndirect = false; ///< dessin indirect
+			bool drawIndirectCount = false; ///< DX12/VK 1.2+
+			bool multiDrawIndirect = false; ///< dessin indirect multiple
+			bool indirectDispatch = false; ///< compute DispatchIndirect
+			bool bindlessTextures = false; ///< DX12/VK descriptor indexing
+			bool rayTracing = false;	   ///< DX12 DXR / VK KHR_ray_tracing
+			/// @brief (13/11/2026, plan RTX etape 1) les structures d'acceleration (BLAS, TLAS) se construisent et un
+			///        nuanceur
+			/// de calcul les traverse par rayQuery. Rempli par Vulkan quand NkVulkanDesc.rayTracing est demande et que
+			/// la carte a VK_KHR_acceleration_structure + VK_KHR_ray_query ; faux partout ailleurs. rayTracing le suit.
 			bool rayQuery = false;
-			bool variableRateShading = false;
-			bool conservativeRasterization = false;
-			bool depthClipControl = false;
-			bool shaderFloat16 = false;
-			bool shaderInt16 = false;
-			bool shaderAtomicInt64 = false;
-			bool shaderAtomicFloat = false;
-			bool timestampQueries = false;
-			bool pipelineStats = false;
-			bool multiViewport = false;
-			bool independentBlend = false;
-			bool logicOp = false;
-			bool textureCompressionBC = false;
-			bool textureCompressionETC2 = false;
-			bool textureCompressionASTC = false;
-			bool nonPowerOfTwoTextures = true;
-			bool mipGenInShader = true;
+			bool variableRateShading = false; ///< taux d'ombrage variable
+			bool conservativeRasterization = false; ///< rastérisation conservative
+			bool depthClipControl = false; ///< contrôle de la plage de profondeur du découpage
+			bool shaderFloat16 = false; ///< flottants 16 bits dans les nuanceurs
+			bool shaderInt16 = false; ///< entiers 16 bits dans les nuanceurs
+			bool shaderAtomicInt64 = false; ///< opérations atomiques sur entiers 64 bits dans les nuanceurs
+			bool shaderAtomicFloat = false; ///< opérations atomiques sur flottants dans les nuanceurs
+			bool timestampQueries = false; ///< requêtes d'horodatage
+			bool pipelineStats = false; ///< statistiques de pipeline
+			bool multiViewport = false; ///< plusieurs zones d'affichage
+			bool independentBlend = false; ///< mélange indépendant par cible de couleur
+			bool logicOp = false; ///< opérations logiques sur la couleur
+			bool textureCompressionBC = false; ///< compression de textures BC
+			bool textureCompressionETC2 = false; ///< compression de textures ETC2
+			bool textureCompressionASTC = false; ///< compression de textures ASTC
+			bool nonPowerOfTwoTextures = true; ///< textures dont les côtés ne sont pas des puissances de deux
+			bool mipGenInShader = true; ///< génération des niveaux de détail par nuanceur
 
-			// MSAA supportés
+			/// @brief MSAA supportés
 			bool msaa2x = false;
-			bool msaa4x = false;
-			bool msaa8x = false;
-			bool msaa16x = false;
+			bool msaa4x = false; ///< anticrénelage à 4 échantillons
+			bool msaa8x = false; ///< anticrénelage à 8 échantillons
+			bool msaa16x = false; ///< anticrénelage à 16 échantillons
 
 			// =====================================================================
-			// LE CONTRAT D'ECHANTILLONNAGE — deux questions, et elles sont DISTINCTES
+			// LE CONTRAT D'ECHANTILLONNAGE : deux questions, et elles sont DISTINCTES
 			// =====================================================================
 			// EXPRIMABLE : la valeur existe dans l'enum NkSampleCount.
 			// HONORABLE  : ce peripherique sait reellement la rendre.
@@ -138,8 +141,8 @@ namespace nkentseu {
 			//   - NkSampleCount declare NK_SampleCount_S32 et NK_SampleCount_S64. Ils sont EXPRIMABLES.
 			//     AUCUN backend ne les honore.
 			//   - NkVulkanDevice::ToVkSamples() est un switch dont le default: rend
-			//     VK_SAMPLE_COUNT_1_BIT. Demander 32, 64 — ou 3 par un cast depuis un
-			//     entier de configuration, ce que permet NkRendererConfig::msaaSamples —
+			//     VK_SAMPLE_COUNT_1_BIT. Demander 32, 64 : ou 3 par un cast depuis un
+			//     entier de configuration, ce que permet NkRendererConfig::msaaSamples
 			//     donne donc UN echantillon : sans erreur, sans journal, sans retour.
 			//     L'appelant croit avoir du MSAA et n'en a pas. C'est exactement
 			//     « un repli qui preserve success n'est pas un repli, c'est un mensonge ».
@@ -148,7 +151,7 @@ namespace nkentseu {
 			//     carte au lieu de les fabriquer (banc NkMsaaVulkanCheck : 9 OK / 0 FAIL).
 			//
 			// Cette fonction rend la question DICIBLE avant quelle atteigne un backend.
-			// Elle ne corrige pas ToVkSamples — elle permet de ne jamais l'appeler avec
+			// Elle ne corrige pas ToVkSamples : elle permet de ne jamais l'appeler avec
 			// une valeur quil va trahir en silence.
 			//
 			// ⚠️ C'est une REGLE, pas une liste : « puissance de deux » et « le drapeau
@@ -167,7 +170,7 @@ namespace nkentseu {
 				// « n est-il une puissance de deux ? ». Elle etait REDONDANTE : le
 				// default: ci-dessous refuse deja 0, 3, 5, 6, 7, 32, 64, 100...
 				// MESURE : retirer cette garde ne faisait tomber AUCUN cas du banc
-				// NkMsaaContractCheck — ni en build incremental, ni en table rase.
+				// NkMsaaContractCheck : ni en build incremental, ni en table rase.
 				// Deux protections pour le meme cas rendent le banc incapable de dire
 				// LAQUELLE tient, et laissent une des deux etre du code que rien ne
 				// peut prouver juste.
@@ -217,10 +220,10 @@ namespace nkentseu {
 	 * @brief Mémoire d'un tampon projetée côté CPU : adresse, taille, et pas des rangées et des tranches.
 	 */
 	struct NkMappedMemory {
-			void *ptr = nullptr;
-			uint64 size = 0;
-			uint32 rowPitch = 0;
-			uint32 depthPitch = 0;
+			void *ptr = nullptr; ///< adresse de la mémoire projetée ; nullptr si la projection a échoué
+			uint64 size = 0; ///< taille projetée, en octets
+			uint32 rowPitch = 0; ///< octets par rangée (textures)
+			uint32 depthPitch = 0; ///< octets par tranche (textures 3D)
 
 			/**
 			 * @fn IsValid
@@ -240,18 +243,18 @@ namespace nkentseu {
 	 * @brief Contexte d'une image en vol : son indice dans l'anneau, son numéro global et sa barrière de fin.
 	 */
 	struct NkFrameContext {
-			uint32 frameIndex = 0;	  // 0..maxFramesInFlight-1
-			uint64 frameNumber = 0;	  // compteur global croissant
-			NkFenceHandle frameFence; // signalé quand le GPU a fini ce frame
+			uint32 frameIndex = 0;	  ///< 0..maxFramesInFlight-1
+			uint64 frameNumber = 0;	  ///< compteur global croissant
+			NkFenceHandle frameFence; ///< signalé quand le GPU a fini ce frame
 	};
 
-	// NkISwapchain — esquissée dans NkISwapchain.h (interface multi-fenêtre optionnelle), rangé le 25/12/2026 dans
+	// NkISwapchain : esquissée dans NkISwapchain.h (interface multi-fenêtre optionnelle), rangé le 25/12/2026 dans
 	// NKRHI/hors_service/ : il ne compilait pas et personne ne l'incluait (voir son LISEZMOI.md).
 	// Pour le cas standard mono-fenêtre, le device gère son swapchain en interne
 	// via BeginFrame / SubmitAndPresent / EndFrame / OnResize.
 
 	// =============================================================================
-	// NkIDevice — interface abstraite complète
+	// NkIDevice : interface abstraite complète
 	// =============================================================================
 	/**
 	 * @class NkIDevice
@@ -262,6 +265,7 @@ namespace nkentseu {
 	 */
 	class NkIDevice {
 		public:
+			/// @brief Destructeur virtuel : un device se détruit par son interface.
 			virtual ~NkIDevice() = default;
 
 			// ── Cycle de vie ─────────────────────────────────────────────────────────
@@ -563,7 +567,7 @@ namespace nkentseu {
 			 */
 			virtual void DestroyPipeline(NkPipelineHandle &handle) = 0;
 
-			// Pipeline cache — sérialise/désérialise le cache compilé sur disque
+			// Pipeline cache : sérialise/désérialise le cache compilé sur disque
 			// Permet de sauter la recompilation au prochain lancement
 			/**
 			 * @fn SavePipelineCache
@@ -634,7 +638,7 @@ namespace nkentseu {
 				return {};
 			}
 
-			// DEPRECATED — utiliser NkISwapchain::GetCurrentFramebuffer() / Resize() etc.
+			// DEPRECATED : utiliser NkISwapchain::GetCurrentFramebuffer() / Resize() etc.
 			// Conservé pour compatibilité arrière des backends existants.
 
 			// Framebuffer du swapchain (fenêtre principale) pour le frame courant
@@ -679,7 +683,7 @@ namespace nkentseu {
 			// =========================================================================
 			// Descriptor Sets
 			// =========================================================================
-			// Layout (schéma de binding — partagé entre plusieurs sets)
+			// Layout (schéma de binding : partagé entre plusieurs sets)
 			/**
 			 * @fn CreateDescriptorSetLayout
 			 * @brief Crée une disposition de jeu de descripteurs, partageable entre plusieurs jeux.
@@ -832,7 +836,7 @@ namespace nkentseu {
 			 */
 			virtual void ResetFence(NkFenceHandle fence) = 0;
 
-			// Attendre que TOUT le GPU soit idle (flush complet — utiliser avec parcimonie)
+			// Attendre que TOUT le GPU soit idle (flush complet : utiliser avec parcimonie)
 			/**
 			 * @fn WaitIdle
 			 * @brief Attend que le GPU ait fini tout le travail soumis ; coûteux, à réserver aux fermetures et
@@ -1044,12 +1048,13 @@ namespace nkentseu {
 			 * @brief Statistiques d'une image : appels de dessin et de calcul, primitives, changements d'état, temps.
 			 */
 			struct FrameStats {
-					uint32 drawCalls = 0, dispatchCalls = 0;
-					uint32 triangles = 0, vertices = 0;
+					uint32 drawCalls = 0, dispatchCalls = 0; ///< appels de dessin et de calcul de l'image
+					uint32 triangles = 0, vertices = 0; ///< triangles et sommets envoyés
+					/// @brief changements de pipeline et de jeu de descripteurs
 					uint32 pipelineChanges = 0, descriptorSetChanges = 0;
-					uint64 gpuMemoryUsedBytes = 0;
-					float32 gpuTimeMs = 0.f;
-					float32 cpuSubmitTimeMs = 0.f;
+					uint64 gpuMemoryUsedBytes = 0; ///< mémoire de la carte utilisée, en octets
+					float32 gpuTimeMs = 0.f; ///< temps de la carte pour l'image, en millisecondes
+					float32 cpuSubmitTimeMs = 0.f; ///< temps de soumission côté processeur, en millisecondes
 			};
 
 			/**
@@ -1070,7 +1075,7 @@ namespace nkentseu {
 			}
 
 			// =========================================================================
-			// (02/12/2026, demande de noyaux-vitesse) LES ERREURS DU PERIPHERIQUE, jamais un silence : le retour
+			// (02/12/2026) LES ERREURS DU PERIPHERIQUE, jamais un silence : le retour
 			// d'une soumission (vkQueueSubmit, la presentation, l'attente d'une barriere, le retrait DX11/DX12) est lu
 			// ; la PREMIERE erreur est gardee, nommee, et journalisee au niveau erreur (une fois). Un appareil perdu le
 			// reste : l'application le lit ici au lieu de deviner.
@@ -1190,10 +1195,10 @@ namespace nkentseu {
 			}
 
 			// =========================================================================
-			// Swapchain — surface de présentation (cycle de vie séparé du device)
+			// Swapchain : surface de présentation (cycle de vie séparé du device)
 			// =========================================================================
 			// Créer un swapchain lié à ce device et à la surface fournie.
-			// Le device ne possède pas de swapchain interne — l'application en crée
+			// Le device ne possède pas de swapchain interne : l'application en crée
 			// autant qu'elle veut (ex: multi-fenêtre).
 			/**
 			 * @fn CreateSwapchain
@@ -1219,7 +1224,7 @@ namespace nkentseu {
 			}
 
 			// =========================================================================
-			// Semaphores — synchronisation GPU-GPU (sans retour CPU)
+			// Semaphores : synchronisation GPU-GPU (sans retour CPU)
 			// =========================================================================
 #ifdef CreateGpuSemaphore
 #undef CreateGpuSemaphore
@@ -1302,7 +1307,7 @@ namespace nkentseu {
 			// =========================================================================
 			// Crée un heap de descripteurs massif pour le bindless rendering.
 			// Le bindless permet d'indexer les textures/buffers directement dans le
-			// shader sans binding explicite — élimine les state changes.
+			// shader sans binding explicite : élimine les state changes.
 			/**
 			 * @fn CreateBindlessHeap
 			 * @brief Crée un grand tas de descripteurs que les nuanceurs indexent directement (rendu sans liaison).
@@ -1365,8 +1370,8 @@ namespace nkentseu {
 			}
 
 			// ── AJOUTS EN FIN DE CLASSE (2026-09-05) : une virtuelle inseree au milieu decale toutes les
-			// entrees de vtable suivantes, et un objet compile contre l'ancien en-tete (build concurrent
-			// d'un autre agent dans le meme Build/) appelle alors un pointeur nul -- mesure : SIGSEGV en #0 0x0.
+			// entrees de vtable suivantes, et un objet compile contre l'ancien en-tete (construction concurrente
+			// dans le meme Build/) appelle alors un pointeur nul -- mesure : SIGSEGV en #0 0x0.
 			// Un chrono PAR INDEX (profil du SPH par passe) : rend le plus ancien resultat disponible de ce
 			// chrono et le consomme ; faux s'il n'y en a pas (ne bloque jamais).
 			/**

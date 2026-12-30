@@ -40,28 +40,39 @@ namespace nkentseu {
 			explicit NkOpenGLCommandBuffer(NkOpenGLDevice *dev, NkCommandBufferType type) : mDev(dev), mType(type) {
 			}
 
+			/// @brief Libère le tampon de commandes (dorsal OpenGL).
 			~NkOpenGLCommandBuffer() override = default;
 
 			// ── Cycle de vie ─────────────────────────────────────────────────────────
+			/// @brief Ouvre l'enregistrement (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::Begin
 			bool Begin() override {
 				mCmds.Clear();
 				mRecording = true;
 				return true;
 			}
 
+			/// @brief Ferme l'enregistrement ; le tampon peut alors être soumis (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::End
 			void End() override {
 				mRecording = false;
 			}
 
+			/// @brief Vide le tampon pour un nouvel enregistrement (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::Reset
 			void Reset() override {
 				mCmds.Clear();
 				mRecording = false;
 			}
 
+			/// @brief Dit si le tampon est utilisable (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::IsValid
 			bool IsValid() const override {
 				return mDev != nullptr;
 			}
 
+			/// @brief Donne la sorte du tampon (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::GetType
 			NkCommandBufferType GetType() const override {
 				return mType;
 			}
@@ -77,8 +88,10 @@ namespace nkentseu {
 			// =========================================================================
 			// Render Pass
 			// =========================================================================
+			/// @brief Ouvre une passe de rendu sur un framebuffer (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::BeginRenderPass
 			bool BeginRenderPass(NkRenderPassHandle rp, NkFramebufferHandle fb, const NkRect2D &area) override {
-				// NB : fb.IsValid()==false (id=0) est ACCEPTE — sur OpenGL ca correspond
+				// NB : fb.IsValid()==false (id=0) est ACCEPTE, sur OpenGL ca correspond
 				// au default framebuffer (FBO 0 = swapchain). De meme pour rp.id=0 :
 				// pas de NkRenderPassHandle explicite => clear via mClearR/G/B/A.
 				if (!mRecording || area.width <= 0 || area.height <= 0)
@@ -90,13 +103,17 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Ferme la passe de rendu ouverte (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::EndRenderPass
 			void EndRenderPass() override {
-				Push([] { /* GL : rien à faire — FBO reste actif jusqu'au prochain bind */ });
+				Push([] { /* GL : rien à faire, FBO reste actif jusqu'au prochain bind */ });
 			}
 
 			// =========================================================================
 			// Viewport & Scissor
 			// =========================================================================
+			/// @brief Fixe la fenêtre de projection (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::SetViewport
 			void SetViewport(const NkViewport &vp) override {
 				Push([vp] {
 					glViewport((GLint)vp.x, (GLint)vp.y, (GLsizei)vp.width, (GLsizei)vp.height);
@@ -104,6 +121,8 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Fixe plusieurs fenêtres de projection (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::SetViewports
 			void SetViewports(const NkViewport *vps, uint32 n) override {
 				NkVector<NkViewport> v = CopyArray(vps, n);
 				Push([v = traits::NkMove(v)] {
@@ -121,6 +140,8 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Fixe le rectangle de découpe (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::SetScissor
 			void SetScissor(const NkRect2D &r) override {
 				Push([r] {
 					glScissor(r.x, r.y, (GLsizei)r.width, (GLsizei)r.height);
@@ -128,6 +149,8 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Fixe plusieurs rectangles de découpe (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::SetScissors
 			void SetScissors(const NkRect2D *rects, uint32 n) override {
 				NkVector<NkRect2D> v = CopyArray(rects, n);
 				Push([v = traits::NkMove(v)] {
@@ -142,11 +165,11 @@ namespace nkentseu {
 				});
 			}
 
-			// Clear dynamique — stocké comme état du CB, lu dans GLBeginRenderPass.
-			// Ces appels marquent aussi qu'un clear est demande pour le prochain
-			// BeginRenderPass (mClearColorPending / mClearDepthPending). RenderGraph
-			// les appelle uniquement si loadOp==CLEAR, donc l'absence d'appel signifie
-			// "preserver l'attachment" (LOAD) et BeginRenderPass ne clear pas.
+			/// @brief Clear dynamique : stocké comme état du CB, lu dans GLBeginRenderPass.
+			/// Ces appels marquent aussi qu'un clear est demande pour le prochain
+			/// BeginRenderPass (mClearColorPending / mClearDepthPending). RenderGraph
+			/// les appelle uniquement si loadOp==CLEAR, donc l'absence d'appel signifie
+			/// "preserver l'attachment" (LOAD) et BeginRenderPass ne clear pas.
 			void SetClearColor(float r, float g, float b, float a = 1.f) override {
 				Push([this, r, g, b, a] {
 					mClearR = r;
@@ -157,6 +180,9 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Remplace les valeurs d'effacement de profondeur et de gabarit ; à appeler avant BeginRenderPass
+			///        (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::SetClearDepth
 			void SetClearDepth(float depth = 1.f, uint32 stencil = 0) override {
 				Push([this, depth, stencil] {
 					mClearDepth = depth;
@@ -168,6 +194,8 @@ namespace nkentseu {
 			// =========================================================================
 			// Pipeline
 			// =========================================================================
+			/// @brief Lie un pipeline graphique pour les dessins qui suivent (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::BindGraphicsPipeline
 			void BindGraphicsPipeline(NkPipelineHandle p) override {
 				mBoundPipeline = p;
 				Push([this, p] {
@@ -176,6 +204,8 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Lie un pipeline de calcul pour les dispatchs qui suivent (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::BindComputePipeline
 			void BindComputePipeline(NkPipelineHandle p) override {
 				mBoundPipeline = p;
 				Push([this, p] {
@@ -184,6 +214,8 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Lie un jeu de descripteurs (uniformes, textures, tampons de stockage) (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::BindDescriptorSet
 			void BindDescriptorSet(NkDescSetHandle set, uint32 idx, uint32 *dynOff, uint32 dynCount) override {
 				NkVector<uint32> offs = CopyArray(dynOff, dynCount);
 				Push([this, set, idx, offs = traits::NkMove(offs)] {
@@ -192,6 +224,8 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Pousse quelques octets de constantes directement dans le tampon de commandes (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::PushConstants
 			void PushConstants(NkShaderStage stages, uint32 offset, uint32 size, const void *data) override {
 				NkVector<uint8> buf = CopyBytes(data, size);
 				Push([this, stages, offset, size, buf = traits::NkMove(buf)] {
@@ -226,6 +260,8 @@ namespace nkentseu {
 			// =========================================================================
 			// Vertex / Index Buffers
 			// =========================================================================
+			/// @brief Lie un tampon de sommets à un flux (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::BindVertexBuffer
 			void BindVertexBuffer(uint32 binding, NkBufferHandle buf, uint64 offset) override {
 				Push([this, binding, buf, offset] {
 					// Rejouée à la soumission de la liste.
@@ -233,8 +269,13 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Programme l'écriture d'octets dans un tampon, dans l'ordre des commandes enregistrées (dorsal
+			///        OpenGL).
+			/// @copydetails NkICommandBuffer::UpdateBuffer
 			void UpdateBuffer(NkBufferHandle buf, uint64 dstOffset, uint64 size, const void *data) override;
 
+			/// @brief Lie plusieurs tampons de sommets à des flux consécutifs (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::BindVertexBuffers
 			void BindVertexBuffers(uint32 first, const NkBufferHandle *bufs, const uint64 *offs,
 								   uint32 count) override {
 				NkVector<NkBufferHandle> bv = CopyArray(bufs, count);
@@ -245,6 +286,8 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Lie le tampon d'indices (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::BindIndexBuffer
 			void BindIndexBuffer(NkBufferHandle buf, NkIndexFormat fmt, uint64 offset) override {
 				Push([this, buf, fmt, offset] {
 					// Rejouée à la soumission de la liste.
@@ -253,8 +296,10 @@ namespace nkentseu {
 			}
 
 			// =========================================================================
-			// Draw — *Impl : les publiques comptent dans NkICommandBuffer (NVI).
+			// Draw : *Impl : les publiques comptent dans NkICommandBuffer (NVI).
 			// =========================================================================
+			/// @brief Dessine des sommets : le travail de Draw, sans les compteurs (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::Draw
 			void DrawImpl(uint32 vertCnt, uint32 instCnt, uint32 firstVert, uint32 firstInst) override {
 				Push([this, vertCnt, instCnt, firstVert, firstInst] {
 					if (instCnt > 1) {
@@ -269,6 +314,8 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Dessine des sommets indexés : le travail de DrawIndexed, sans les compteurs (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::DrawIndexed
 			void DrawIndexedImpl(uint32 idxCnt, uint32 instCnt, uint32 firstIdx, int32 vtxOff,
 								 uint32 firstInst) override {
 				Push([this, idxCnt, instCnt, firstIdx, vtxOff, firstInst] {
@@ -322,7 +369,7 @@ namespace nkentseu {
 					} else {
 #if defined(NK_OPENGL_ES)
 						// glDrawElementsBaseVertex n'existe QUE depuis GLES 3.2 core (ou
-						// extension EXT/OES_draw_elements_base_vertex) — absent sur
+						// extension EXT/OES_draw_elements_base_vertex) : absent sur
 						// nombre de drivers ES 3.0/3.1 (dont certains émulateurs). Le
 						// binaire y résout ce symbole a NULL -> crash au premier appel.
 						// NkRender2D (et la plupart des dessinateurs 2D) appellent
@@ -347,7 +394,7 @@ namespace nkentseu {
 						logger.Errorf("[NkRHI_GL][ES] DrawIndexed idxCnt=%u vtxOff=%d error=0x%X\n", idxCnt, vtxOff,
 									  ndErr);
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-					// NKTEMP-DIAG : a retirer (instrumentation draw WebGL2) — etat
+					// NKTEMP-DIAG : a retirer (instrumentation draw WebGL2), etat
 					// complet du 1er draw en echec, une seule fois.
 					if (ndErr != GL_NO_ERROR) {
 						static bool sOnce = false;
@@ -375,6 +422,8 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Dessine d'après des arguments lus dans un tampon : le travail de DrawIndirect (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::DrawIndirect
 			void DrawIndirectImpl(NkBufferHandle buf, uint64 off, uint32 cnt, uint32 stride) override {
 				Push([this, buf, off, cnt, stride] {
 					GLBindForIndirect(buf);
@@ -391,6 +440,9 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Dessine des sommets indexés d'après des arguments lus dans un tampon : le travail de
+			///        DrawIndexedIndirect (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::DrawIndexedIndirect
 			void DrawIndexedIndirectImpl(NkBufferHandle buf, uint64 off, uint32 cnt, uint32 stride) override {
 				Push([this, buf, off, cnt, stride] {
 					GLBindForIndirect(buf);
@@ -412,6 +464,8 @@ namespace nkentseu {
 			// =========================================================================
 			// Compute
 			// =========================================================================
+			/// @brief Lance le pipeline de calcul lié sur une grille de groupes (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::Dispatch
 			void Dispatch(uint32 gx, uint32 gy, uint32 gz) override {
 				Push([gx, gy, gz] {
 					// Rejouée à la soumission de la liste.
@@ -419,6 +473,8 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Lance le calcul avec un nombre de groupes lu par le GPU (NkDispatchIndirectArgs) (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::DispatchIndirect
 			void DispatchIndirect(NkBufferHandle buf, uint64 off) override {
 				Push([this, buf, off] {
 					GLBindForIndirect(buf);
@@ -429,6 +485,8 @@ namespace nkentseu {
 			// =========================================================================
 			// Copies
 			// =========================================================================
+			/// @brief Copie une plage d'un tampon dans un autre (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::CopyBuffer
 			void CopyBuffer(NkBufferHandle src, NkBufferHandle dst, const NkBufferCopyRegion &r) override {
 				Push([this, src, dst, r] {
 					// Rejouée à la soumission de la liste.
@@ -436,6 +494,8 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Copie des pixels d'un tampon dans une texture (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::CopyBufferToTexture
 			void CopyBufferToTexture(NkBufferHandle src, NkTextureHandle dst,
 									 const NkBufferTextureCopyRegion &r) override {
 				Push([this, src, dst, r] {
@@ -444,6 +504,8 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Copie des pixels d'une texture dans un tampon (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::CopyTextureToBuffer
 			void CopyTextureToBuffer(NkTextureHandle src, NkBufferHandle dst,
 									 const NkBufferTextureCopyRegion &r) override {
 				Push([this, src, dst, r] {
@@ -452,6 +514,8 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Copie une boîte d'une texture dans une autre, sans filtrage (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::CopyTexture
 			void CopyTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &r) override {
 				Push([this, src, dst, r] {
 					// Rejouée à la soumission de la liste.
@@ -459,6 +523,9 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Copie une boîte d'une texture dans une autre avec filtrage (changement de taille, mips) (dorsal
+			///        OpenGL).
+			/// @copydetails NkICommandBuffer::BlitTexture
 			void BlitTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &r,
 							 NkFilter filter) override {
 				Push([this, src, dst, r, filter] {
@@ -470,6 +537,8 @@ namespace nkentseu {
 			// =========================================================================
 			// Barriers (GL : glMemoryBarrier)
 			// =========================================================================
+			/// @brief Pose des barrières : fait passer tampons et textures d'un état à l'autre (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::Barrier
 			void Barrier(const NkBufferBarrier *bb, uint32 bc, const NkTextureBarrier *tb, uint32 tc) override {
 				GLbitfield bits = 0;
 				for (uint32 i = 0; i < bc; i++) {
@@ -515,6 +584,8 @@ namespace nkentseu {
 			// =========================================================================
 			// Mip generation
 			// =========================================================================
+			/// @brief Enregistre le calcul des mips d'une texture à partir du niveau 0 (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::GenerateMipmaps
 			void GenerateMipmaps(NkTextureHandle tex, NkFilter) override {
 				Push([this, tex] {
 					// Rejouée à la soumission de la liste.
@@ -525,6 +596,9 @@ namespace nkentseu {
 			// =========================================================================
 			// Debug markers
 			// =========================================================================
+			/// @brief Ouvre un groupe nommé et coloré, visible dans les outils de capture (sans effet par défaut)
+			///        (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::BeginDebugGroup
 			void BeginDebugGroup(const char *name, float r, float g, float b) override {
 				(void)r;
 				(void)g;
@@ -536,6 +610,8 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Ferme le groupe ouvert par BeginDebugGroup (sans effet par défaut) (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::EndDebugGroup
 			void EndDebugGroup() override {
 				Push([] {
 					// Rejouée à la soumission de la liste.
@@ -543,6 +619,8 @@ namespace nkentseu {
 				});
 			}
 
+			/// @brief Pose une étiquette ponctuelle dans les outils de capture (sans effet par défaut) (dorsal OpenGL).
+			/// @copydetails NkICommandBuffer::InsertDebugLabel
 			void InsertDebugLabel(const char *name) override {
 				NkVector<char> n = CopyCString(name);
 				Push([n = traits::NkMove(n)] {
@@ -555,11 +633,11 @@ namespace nkentseu {
 			// =========================================================================
 			// Timestamp
 			// =========================================================================
-			// Marqueur d'horodatage ENREGISTRE dans le tampon (2026-09-04) : il part avec les
-			// commandes, la ou le dessin a lieu -- un appel direct au device tombe AVANT la
-			// relecture du tampon et ne mesure rien. Convention : idx pair = DEBUT du chrono
-			// idx/2, idx impair = FIN (0/1 = la frame, 2/3 = la passe VFX). AVANT : ce corps
-			// appelait glQueryCounter(idx, ...) avec idx comme NOM d'objet GL jamais alloue.
+			/// @brief Marqueur d'horodatage ENREGISTRE dans le tampon (2026-09-04) : il part avec les
+			/// commandes, la ou le dessin a lieu -- un appel direct au device tombe AVANT la
+			/// relecture du tampon et ne mesure rien. Convention : idx pair = DEBUT du chrono
+			/// idx/2, idx impair = FIN (0/1 = la frame, 2/3 = la passe VFX). AVANT : ce corps
+			/// appelait glQueryCounter(idx, ...) avec idx comme NOM d'objet GL jamais alloue.
 			void WriteTimestamp(uint32 idx) override {
 #if defined(NK_OPENGL_ES)
 				(void)idx;

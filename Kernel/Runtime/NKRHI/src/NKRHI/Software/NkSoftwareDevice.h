@@ -13,7 +13,7 @@
  * @note Exemple compilé : Docs/exemples/Runtime/NKRHI/premier_rendu_logiciel.cpp
  */
 // =============================================================================
-// NkRHI_Device_SW.h — Backend Software Rasterizer (CPU)
+// NkRHI_Device_SW.h : Backend Software Rasterizer (CPU)
 // Rasterisation CPU complète : triangle setup, interpolation barycentrique,
 // z-buffer, pixel shaders émulés via NkFunction, MSAA optionnel.
 // =============================================================================
@@ -60,8 +60,8 @@
 #include <android/native_window.h>
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
 // HarmonyOS : présentation via OHNativeWindow (identique à ANativeWindow côté ABI)
-// Le XComponent héberge la surface native — OH_NativeXComponent fournit le handle.
-// Format RGBA8888 — pas de swap de canaux (NK_SW_PIXEL_BGRA = 0).
+// Le XComponent héberge la surface native : OH_NativeXComponent fournit le handle.
+// Format RGBA8888 : pas de swap de canaux (NK_SW_PIXEL_BGRA = 0).
 #include <native_window/external_window.h> // OHNativeWindow
 // Note : l'include exact dépend de la version du NDK OHOS.
 // Si external_window.h n'est pas disponible, utiliser le handle vide et
@@ -105,9 +105,9 @@ namespace nkentseu {
 	 * @brief Tampon du dorsal logiciel : ses octets en mémoire du CPU, sa description, son état de projection.
 	 */
 	struct NkSWBuffer {
-			NkVector<uint8> data;
-			NkBufferDesc desc;
-			bool mapped = false;
+			NkVector<uint8> data; ///< les octets du tampon
+			NkBufferDesc desc; ///< description donnée à la création
+			bool mapped = false; ///< vrai pendant que le tampon est projeté
 	};
 
 	/**
@@ -115,7 +115,7 @@ namespace nkentseu {
 	 * @brief Échantillonneur du dorsal logiciel : sa description.
 	 */
 	struct NkSWSampler {
-			NkSamplerDesc desc;
+			NkSamplerDesc desc; ///< description donnée à la création
 			/**
 			 * @fn Sample
 			 * @brief Échantillonne une image.
@@ -137,10 +137,10 @@ namespace nkentseu {
 	 * @brief Texture du dorsal logiciel : un tableau d'octets par niveau de mip, sa description, son échantillonneur.
 	 */
 	struct NkSWTexture {
-			NkVector<NkVector<uint8>> mips; // mip[0] = niveau 0
-			NkTextureDesc desc;
-			bool isRenderTarget = false;
-			NkSWSampler defaultSampler;
+			NkVector<NkVector<uint8>> mips; ///< mip[0] = niveau 0
+			NkTextureDesc desc; ///< description donnée à la création
+			bool isRenderTarget = false; ///< vrai : la texture sert de cible de rendu
+			NkSWSampler defaultSampler; ///< échantillonneur utilisé quand aucun n'est lié
 
 			/**
 			 * @fn Width
@@ -206,26 +206,26 @@ namespace nkentseu {
 	 *        et programmes bytecode NkSL possédés (libérés par DestroyShader).
 	 */
 	struct NkSWShader {
-			NkVertexShaderSoftware vertFn;
-			NkPixelShaderSoftware fragFn;
-			bool isCompute = false;
-			// v4 Phase 5 : passe plein-écran générée (gl_VertexID, pipeline stride 0). Le vertFn
-			// synthétise le triangle depuis l'index et TOLÈRE vdata==nullptr. Sans ce flag, un
-			// pipeline stride-0 n'active PAS le chemin vertexless (évite un deref null dans les
-			// vertFn 3D qui lisent vdata+idx*stride).
+			NkVertexShaderSoftware vertFn; ///< fonction de sommets
+			NkPixelShaderSoftware fragFn; ///< fonction de fragments
+			bool isCompute = false; ///< vrai : pipeline (ou nuanceur) de calcul
+			/// @brief v4 Phase 5 : passe plein-écran générée (gl_VertexID, pipeline stride 0). Le vertFn
+			/// synthétise le triangle depuis l'index et TOLÈRE vdata==nullptr. Sans ce flag, un
+			/// pipeline stride-0 n'active PAS le chemin vertexless (évite un deref null dans les
+			/// vertFn 3D qui lisent vdata+idx*stride).
 			bool genVertsFromID = false;
-			// Le fragment calcule SA PROPRE profondeur (ex. grille sol : depth du point d'intersection).
-			// Le rasterizer reporte alors le depth-test APRÈS le fragFn, avec swraster::tl_fragDepth.
+			/// @brief Le fragment calcule SA PROPRE profondeur (ex. grille sol : depth du point d'intersection).
+			/// Le rasterizer reporte alors le depth-test APRÈS le fragFn, avec swraster::tl_fragDepth.
 			bool fragDepth = false;
-			// Le vertFn dépend de l'index d'instance (gl_InstanceID via SwCurInstance) : ex. shadow
-			// instancié qui indexe l'InstanceUBO. ExecuteDraw*Fast RE-GÉNÈRE alors les sommets par
-			// instance (au lieu de les calculer une fois et réutiliser). false => draw non instancié.
+			/// @brief Le vertFn dépend de l'index d'instance (gl_InstanceID via SwCurInstance) : ex. shadow
+			/// instancié qui indexe l'InstanceUBO. ExecuteDraw*Fast RE-GÉNÈRE alors les sommets par
+			/// instance (au lieu de les calculer une fois et réutiliser). false => draw non instancié.
 			bool usesInstancing = false;
-			NkComputeShaderSoftware computeFn;
-			// v5 Phase A (VM NkSL) : programmes bytecode (heap, adresse stable), libérés au DestroyShader.
+			NkComputeShaderSoftware computeFn; ///< fonction de calcul
+			/// @brief v5 Phase A (VM NkSL) : programmes bytecode (heap, adresse stable), libérés au DestroyShader.
 			NkSLByteProgram *vmVert = nullptr;
-			NkSLByteProgram *vmFrag = nullptr;
-			NkSLByteProgram *vmCompute = nullptr;
+			NkSLByteProgram *vmFrag = nullptr; ///< programme de fragments pour la machine virtuelle ; nullptr : aucun
+			NkSLByteProgram *vmCompute = nullptr; ///< programme de calcul pour la machine virtuelle ; nullptr : aucun
 	};
 
 	/**
@@ -233,18 +233,20 @@ namespace nkentseu {
 	 * @brief Pipeline du dorsal logiciel : nuanceur, profondeur, mélange, faces écartées, topologie, pas des sommets.
 	 */
 	struct NkSWPipeline {
-			uint64 shaderId = 0;
-			bool isCompute = false;
-			bool depthTest = true;
-			bool depthWrite = true;
-			bool blendEnable = false;
-			NkCompareOp depthOp = NkCompareOp::NK_CompareOp_Less;
-			NkCullMode cullMode = NkCullMode::NK_CullMode_Back;
-			NkFrontFace frontFace = NkFrontFace::NK_FrontFace_CCW;
-			NkBlendFactor srcColor = NkBlendFactor::NK_BlendFactor_Src_Alpha;
+			uint64 shaderId = 0; ///< identifiant du nuanceur
+			bool isCompute = false; ///< vrai : pipeline (ou nuanceur) de calcul
+			bool depthTest = true; ///< vrai : test de profondeur actif
+			bool depthWrite = true; ///< vrai : écriture de la profondeur active
+			bool blendEnable = false; ///< vrai : mélange actif
+			NkCompareOp depthOp = NkCompareOp::NK_CompareOp_Less; ///< comparaison du test de profondeur
+			NkCullMode cullMode = NkCullMode::NK_CullMode_Back; ///< faces éliminées
+			NkFrontFace frontFace = NkFrontFace::NK_FrontFace_CCW; ///< sens des faces avant
+			NkBlendFactor srcColor = NkBlendFactor::NK_BlendFactor_Src_Alpha; ///< facteur de la couleur source
+			/// @brief facteur de la couleur de destination
 			NkBlendFactor dstColor = NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha;
+			/// @brief sorte de primitive
 			NkPrimitiveTopology topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
-			uint32 vertexStride = 0;
+			uint32 vertexStride = 0; ///< octets d'un sommet à l'autre
 	};
 
 	/**
@@ -252,7 +254,7 @@ namespace nkentseu {
 	 * @brief Passe de rendu du dorsal logiciel : sa description (lue pour le choix effacer ou garder).
 	 */
 	struct NkSWRenderPass {
-			NkRenderPassDesc desc;
+			NkRenderPassDesc desc; ///< description donnée à la création
 	};
 
 	/**
@@ -260,9 +262,9 @@ namespace nkentseu {
 	 * @brief Framebuffer du dorsal logiciel : la texture de couleur, celle de profondeur, et la taille.
 	 */
 	struct NkSWFramebuffer {
-			uint64 colorId = 0;
-			uint64 depthId = 0;
-			uint32 w = 0, h = 0;
+			uint64 colorId = 0; ///< identifiant de la texture de couleur
+			uint64 depthId = 0; ///< identifiant de la texture de profondeur ; 0 : aucune
+			uint32 w = 0, h = 0; ///< taille, en pixels
 	};
 
 	/**
@@ -270,7 +272,7 @@ namespace nkentseu {
 	 * @brief Disposition de jeu de descripteurs du dorsal logiciel : sa description.
 	 */
 	struct NkSWDescSetLayout {
-			NkDescriptorSetLayoutDesc desc;
+			NkDescriptorSetLayoutDesc desc; ///< description donnée à la création
 	};
 
 	/**
@@ -283,14 +285,14 @@ namespace nkentseu {
 			 * @brief Une liaison : emplacement, sorte, et identifiants du tampon, de la texture, de l'échantillonneur.
 			 */
 			struct Binding {
-					uint32 slot = 0;
-					NkDescriptorType type{};
-					uint64 bufId = 0;
-					uint64 texId = 0;
-					uint64 sampId = 0;
+					uint32 slot = 0; ///< numéro de la liaison
+					NkDescriptorType type{}; ///< sorte de descripteur
+					uint64 bufId = 0; ///< identifiant du tampon lié ; 0 : aucun
+					uint64 texId = 0; ///< identifiant de la texture liée ; 0 : aucune
+					uint64 sampId = 0; ///< identifiant de l'échantillonneur lié ; 0 : aucun
 			};
 
-			NkVector<Binding> bindings;
+			NkVector<Binding> bindings; ///< les liaisons écrites dans le jeu
 	};
 
 	/**
@@ -298,13 +300,15 @@ namespace nkentseu {
 	 * @brief Barrière du dorsal logiciel : signalée dès la soumission, le rendu étant synchrone.
 	 */
 	struct NkSWFence {
-			bool signaled = false;
+			bool signaled = false; ///< vrai une fois la barrière signalée
 	};
 
 	// =============================================================================
 	// Batch de textures pour le fragment shader (jusqu'à 8 textures)
 	// =============================================================================
+	/// @brief Nombre maximal de textures liées à un dessin.
 	static constexpr uint32 kMaxTextures = 8;
+	/// @brief Nombre maximal de tampons d'uniformes liés à un dessin.
 	static constexpr uint32 kMaxUBOs = 8;
 
 	/**
@@ -312,8 +316,8 @@ namespace nkentseu {
 	 * @brief Jusqu'à kMaxTextures textures passées au nuanceur de fragments.
 	 */
 	struct NkSWTextureBatch {
-			const NkSWTexture *tex[kMaxTextures] = {};
-			uint32 count = 0;
+			const NkSWTexture *tex[kMaxTextures] = {}; ///< les textures liées, par emplacement
+			uint32 count = 0; ///< nombre de textures liées
 
 			/**
 			 * @fn operator[]
@@ -331,9 +335,9 @@ namespace nkentseu {
 	 * @brief Jusqu'à kMaxUBOs tampons uniformes (adresse et taille) passés aux nuanceurs.
 	 */
 	struct NkSWUniformBatch {
-			const void *ubo[kMaxUBOs] = {};
-			uint32 sizes[kMaxUBOs] = {};
-			uint32 count = 0;
+			const void *ubo[kMaxUBOs] = {}; ///< les tampons d'uniformes liés, par emplacement
+			uint32 sizes[kMaxUBOs] = {}; ///< taille de chaque tampon, en octets
+			uint32 count = 0; ///< nombre de tampons liés
 
 			/**
 			 * @fn operator[]
@@ -354,15 +358,15 @@ namespace nkentseu {
 	 * @brief État d'un tracé du rastériseur : cibles, pipeline, nuanceur, données de sommets et d'uniformes.
 	 */
 	struct NkSWRasterState {
-			NkSWTexture *colorTarget = nullptr;
-			NkSWTexture *depthTarget = nullptr;
-			NkSWPipeline *pipeline = nullptr;
-			NkSWShader *shader = nullptr;
-			const void *uniformData = nullptr;
-			const void *texSampler = nullptr;
-			const void *vertexData = nullptr;
-			uint32 vertexStride = 0;
-			bool wireframe = false;
+			NkSWTexture *colorTarget = nullptr; ///< cible de couleur
+			NkSWTexture *depthTarget = nullptr; ///< cible de profondeur ; nullptr : aucune
+			NkSWPipeline *pipeline = nullptr; ///< pipeline courant
+			NkSWShader *shader = nullptr; ///< nuanceur courant
+			const void *uniformData = nullptr; ///< données d'uniformes passées au nuanceur
+			const void *texSampler = nullptr; ///< texture ou lot de textures passé au nuanceur
+			const void *vertexData = nullptr; ///< sommets du dessin
+			uint32 vertexStride = 0; ///< octets d'un sommet à l'autre
+			bool wireframe = false; ///< vrai : dessin en fil de fer
 	};
 
 	/**
@@ -426,8 +430,8 @@ namespace nkentseu {
 			 * @brief Sommet 2D coloré.
 			 */
 			struct VertexColor {
-					Vertex position;
-					Color color;
+					Vertex position; ///< position du sommet
+					Color color; ///< couleur du sommet
 
 					/** @brief Sommet à l'origine, couleur par défaut. */
 					VertexColor() : position(), color() {
@@ -456,16 +460,16 @@ namespace nkentseu {
 					}
 			};
 
-			NkVector<uint8> pixels;
-			NkVector<float32> depth;
-			uint32 width = 0;
-			uint32 height = 0;
-			uint32 stride = 0;
-			uint32 clipMinX = 0;
-			uint32 clipMinY = 0;
-			uint32 clipMaxX = 0;
-			uint32 clipMaxY = 0;
-			bool depthEnabled = true;
+			NkVector<uint8> pixels; ///< pixels de la cible
+			NkVector<float32> depth; ///< profondeur par pixel
+			uint32 width = 0; ///< largeur, en pixels
+			uint32 height = 0; ///< hauteur, en pixels
+			uint32 stride = 0; ///< octets par rangée
+			uint32 clipMinX = 0; ///< borne du rectangle de découpage, en pixels
+			uint32 clipMinY = 0; ///< borne du rectangle de découpage, en pixels
+			uint32 clipMaxX = 0; ///< borne du rectangle de découpage, en pixels
+			uint32 clipMaxY = 0; ///< borne du rectangle de découpage, en pixels
+			bool depthEnabled = true; ///< vrai : test de profondeur actif
 
 			/**
 			 * @fn Resize
@@ -1023,7 +1027,7 @@ namespace nkentseu {
 			}
 
 			static float32 ColorTo255(float32 c) {
-				// Legacy Color stores normalized channels [0..1]. Keep compatibility if [0..255] is passed.
+				// L'ancien Color range ses canaux normalisés dans [0..1]. On reste compatible si [0..255] est passé.
 				if (c >= 0.0f && c <= 1.0f) {
 					return c * 255.0f;
 				}
@@ -1087,33 +1091,33 @@ namespace nkentseu {
 	 */
 	struct NkSoftwareContextData {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			void *hwnd = nullptr;	   // HWND
-			void *hdc = nullptr;	   // HDC
-			void *dibBitmap = nullptr; // HBITMAP DIBSection
-			void *dibDC = nullptr;	   // HDC mémoire
-			void *dibBits = nullptr;   // Pointeur pixels DIB
+			void *hwnd = nullptr;	   ///< HWND
+			void *hdc = nullptr;	   ///< HDC
+			void *dibBitmap = nullptr; ///< HBITMAP DIBSection
+			void *dibDC = nullptr;	   ///< HDC mémoire
+			void *dibBits = nullptr;   ///< Pointeur pixels DIB
 #elif defined(NKENTSEU_WINDOWING_XLIB)
-			void *display = nullptr;
-			unsigned long window = 0;
-			void *gc = nullptr;		 // GC
-			void *ximage = nullptr;	 // XImage
-			void *shmInfo = nullptr; // XShmSegmentInfo*
-			bool useSHM = false;
-			int shmid = -1;
+			void *display = nullptr; ///< connexion au serveur X (Xlib), opaque ici
+			unsigned long window = 0; ///< identifiant de la fenêtre X
+			void *gc = nullptr;		 ///< GC
+			void *ximage = nullptr;	 ///< XImage
+			void *shmInfo = nullptr; ///< XShmSegmentInfo*
+			bool useSHM = false; ///< vrai : l'image passe par la mémoire partagée
+			int shmid = -1; ///< identifiant du segment de mémoire partagée ; -1 : aucun
 #elif defined(NKENTSEU_WINDOWING_XCB)
-			void *connection = nullptr;
-			unsigned long window = 0;
-			uint32 gc = 0; // xcb_gcontext_t
+			void *connection = nullptr; ///< connexion au serveur X (XCB), opaque ici
+			unsigned long window = 0; ///< identifiant de la fenêtre X
+			uint32 gc = 0; ///< xcb_gcontext_t
 #elif defined(NKENTSEU_WINDOWING_WAYLAND)
-			void *wlDisplay = nullptr;
-			void *wlSurface = nullptr;
-			void *wlBuffer = nullptr;
-			void *shmPixels = nullptr;
-			bool waylandConfigured = false;
-			uint32 shmStride = 0;
-			uint64 shmSize = 0;
+			void *wlDisplay = nullptr; ///< connexion au compositeur Wayland, opaque ici
+			void *wlSurface = nullptr; ///< surface Wayland de la fenêtre
+			void *wlBuffer = nullptr; ///< tampon Wayland présenté
+			void *shmPixels = nullptr; ///< pixels du tampon partagé, projetés en mémoire
+			bool waylandConfigured = false; ///< vrai une fois la surface configurée
+			uint32 shmStride = 0; ///< octets par rangée du tampon partagé
+			uint64 shmSize = 0; ///< taille du tampon partagé, en octets
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
-			void *nativeWindow = nullptr;
+			void *nativeWindow = nullptr; ///< fenêtre native, opaque ici
 
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
 			// HarmonyOS : le backend software présente via OHNativeWindow
@@ -1129,21 +1133,21 @@ namespace nkentseu {
 			//
 			// Pour Nkentseu, le backend Software sur HarmonyOS est un fallback.
 			// Le backend Vulkan ou OpenGL ES est préférable en production.
-			void *ohNativeWindow = nullptr; // OHNativeWindow* (handle XComponent)
-			void *eglDisplay = nullptr;		// EGLDisplay (optionnel, pour blit EGL)
-			void *eglSurface = nullptr;		// EGLSurface
-			void *eglContext = nullptr;		// EGLContext
-			// Callback de présentation ArkTS (bridge) — utilisé si EGL non dispo
-			// Signature : void(*)(const uint8* pixels, uint32 w, uint32 h)
+			void *ohNativeWindow = nullptr; ///< OHNativeWindow* (handle XComponent)
+			void *eglDisplay = nullptr;		///< EGLDisplay (optionnel, pour blit EGL)
+			void *eglSurface = nullptr;		///< EGLSurface
+			void *eglContext = nullptr;		///< EGLContext
+			/// @brief Callback de présentation ArkTS (bridge) : utilisé si EGL non dispo
+			/// Signature : void(*)(const uint8* pixels, uint32 w, uint32 h)
 			void *presentCallback = nullptr;
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-			void *nsView = nullptr;
-			void *cgContext = nullptr;
+			void *nsView = nullptr; ///< vue native, opaque ici
+			void *cgContext = nullptr; ///< contexte de dessin natif, opaque ici
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-			const char *canvasId = "#canvas";
+			const char *canvasId = "#canvas"; ///< sélecteur du canevas
 #endif
-			uint32 width = 0;
-			uint32 height = 0;
+			uint32 width = 0; ///< largeur de la surface, en pixels
+			uint32 height = 0; ///< hauteur de la surface, en pixels
 	};
 
 	// =============================================================================
@@ -1161,118 +1165,245 @@ namespace nkentseu {
 		public:
 			/** @brief Périphérique non initialisé. */
 			NkSoftwareDevice() = default;
+			/// @brief Détruit le device (dorsal logiciel).
 			~NkSoftwareDevice() override;
 
+			/// @brief Initialise le périphérique à partir d'un bloc d'initialisation commun à tous les dorsaux (dorsal
+			///        logiciel).
+			/// @copydetails NkIDevice::Initialize
 			bool Initialize(const NkDeviceInitInfo &init) override;
+			/// @brief Libère toutes les ressources du périphérique ; il n'est plus utilisable ensuite (dorsal
+			///        logiciel).
+			/// @copydetails NkIDevice::Shutdown
 			void Shutdown() override;
 
+			/// @brief Dit si le périphérique est initialisé et utilisable (dorsal logiciel).
+			/// @copydetails NkIDevice::IsValid
 			bool IsValid() const override {
 				return mIsValid;
 			}
 
+			/// @brief Donne l'API graphique du dorsal (dorsal logiciel).
+			/// @copydetails NkIDevice::GetApi
 			NkGraphicsApi GetApi() const override {
 				return NkGraphicsApi::NK_GraphicsApi_Software;
 			}
 
+			/// @brief Donne les capacités du périphérique (dorsal logiciel).
+			/// @copydetails NkIDevice::GetCaps
 			const NkDeviceCaps &GetCaps() const override {
 				return mCaps;
 			}
 
+			/// @brief Crée un tampon GPU (dorsal logiciel).
+			/// @copydetails NkIDevice::CreateBuffer
 			NkBufferHandle CreateBuffer(const NkBufferDesc &d) override;
+			/// @brief Détruit un tampon (dorsal logiciel).
+			/// @copydetails NkIDevice::DestroyBuffer
 			void DestroyBuffer(NkBufferHandle &h) override;
+			/// @brief Copie des octets du CPU dans un tampon et attend la fin de la copie (dorsal logiciel).
+			/// @copydetails NkIDevice::WriteBuffer
 			bool WriteBuffer(NkBufferHandle, const void *, uint64, uint64) override;
+			/// @brief Copie des octets du CPU dans un tampon par un tampon de transit, sans attendre (dorsal logiciel).
+			/// @copydetails NkIDevice::WriteBufferAsync
 			bool WriteBufferAsync(NkBufferHandle, const void *, uint64, uint64) override;
+			/// @brief Relit le contenu d'un tampon vers le CPU, en attendant le GPU (dorsal logiciel).
+			/// @copydetails NkIDevice::ReadBuffer
 			bool ReadBuffer(NkBufferHandle, void *, uint64, uint64) override;
+			/// @brief Projette une partie d'un tampon dans la mémoire du CPU (tampons d'envoi ou de relecture) (dorsal
+			///        logiciel).
+			/// @copydetails NkIDevice::MapBuffer
 			NkMappedMemory MapBuffer(NkBufferHandle, uint64, uint64) override;
+			/// @brief Termine la projection ouverte par MapBuffer (dorsal logiciel).
+			/// @copydetails NkIDevice::UnmapBuffer
 			void UnmapBuffer(NkBufferHandle) override;
 
+			/// @brief Crée une texture (dorsal logiciel).
+			/// @copydetails NkIDevice::CreateTexture
 			NkTextureHandle CreateTexture(const NkTextureDesc &d) override;
+			/// @brief Détruit une texture (dorsal logiciel).
+			/// @copydetails NkIDevice::DestroyTexture
 			void DestroyTexture(NkTextureHandle &h) override;
+			/// @brief Remplit le mip 0, couche 0, d'une texture 2D entière et attend la fin de la copie (dorsal
+			///        logiciel).
+			/// @copydetails NkIDevice::WriteTexture
 			bool WriteTexture(NkTextureHandle, const void *, uint32) override;
+			/// @brief Remplit une boîte d'un mip et d'une couche d'une texture, et attend la fin de la copie (dorsal
+			///        logiciel).
+			/// @copydetails NkIDevice::WriteTextureRegion
 			bool WriteTextureRegion(NkTextureHandle, const void *, uint32, uint32, uint32, uint32, uint32, uint32,
 									uint32, uint32, uint32) override;
+			/// @brief Calcule tous les niveaux de mip d'une texture à partir du niveau 0, en attendant la fin (dorsal
+			///        logiciel).
+			/// @copydetails NkIDevice::GenerateMipmaps
 			bool GenerateMipmaps(NkTextureHandle, NkFilter) override;
 
+			/// @brief Crée un échantillonneur (dorsal logiciel).
+			/// @copydetails NkIDevice::CreateSampler
 			NkSamplerHandle CreateSampler(const NkSamplerDesc &d) override;
+			/// @brief Détruit un échantillonneur (dorsal logiciel).
+			/// @copydetails NkIDevice::DestroySampler
 			void DestroySampler(NkSamplerHandle &h) override;
 
+			/// @brief Crée un nuanceur à partir de ses étapes (le dorsal lit la source ou le binaire qui le concerne)
+			///        (dorsal logiciel).
+			/// @copydetails NkIDevice::CreateShader
 			NkShaderHandle CreateShader(const NkShaderDesc &d) override;
+			/// @brief Détruit un nuanceur (dorsal logiciel).
+			/// @copydetails NkIDevice::DestroyShader
 			void DestroyShader(NkShaderHandle &h) override;
 
+			/// @brief Crée un pipeline graphique (dorsal logiciel).
+			/// @copydetails NkIDevice::CreateGraphicsPipeline
 			NkPipelineHandle CreateGraphicsPipeline(const NkGraphicsPipelineDesc &d) override;
+			/// @brief Crée un pipeline de calcul (dorsal logiciel).
+			/// @copydetails NkIDevice::CreateComputePipeline
 			NkPipelineHandle CreateComputePipeline(const NkComputePipelineDesc &d) override;
+			/// @brief Détruit un pipeline, graphique ou de calcul (dorsal logiciel).
+			/// @copydetails NkIDevice::DestroyPipeline
 			void DestroyPipeline(NkPipelineHandle &h) override;
 
+			/// @brief Crée une passe de rendu (dorsal logiciel).
+			/// @copydetails NkIDevice::CreateRenderPass
 			NkRenderPassHandle CreateRenderPass(const NkRenderPassDesc &d) override;
+			/// @brief Détruit une passe de rendu (dorsal logiciel).
+			/// @copydetails NkIDevice::DestroyRenderPass
 			void DestroyRenderPass(NkRenderPassHandle &h) override;
+			/// @brief Crée un framebuffer qui relie une passe à des textures réelles (dorsal logiciel).
+			/// @copydetails NkIDevice::CreateFramebuffer
 			NkFramebufferHandle CreateFramebuffer(const NkFramebufferDesc &d) override;
+			/// @brief Détruit un framebuffer (dorsal logiciel).
+			/// @copydetails NkIDevice::DestroyFramebuffer
 			void DestroyFramebuffer(NkFramebufferHandle &h) override;
 
+			/// @brief Donne le framebuffer de la chaîne d'échange pour l'image courante (fenêtre principale) (dorsal
+			///        logiciel).
+			/// @copydetails NkIDevice::GetSwapchainFramebuffer
 			NkFramebufferHandle GetSwapchainFramebuffer() const override {
 				return mSwapchainFB;
 			}
 
+			/// @brief Donne la passe de rendu de la chaîne d'échange (dorsal logiciel).
+			/// @copydetails NkIDevice::GetSwapchainRenderPass
 			NkRenderPassHandle GetSwapchainRenderPass() const override {
 				return mSwapchainRP;
 			}
 
+			/// @brief Donne le format couleur de la chaîne d'échange (dorsal logiciel).
+			/// @copydetails NkIDevice::GetSwapchainFormat
 			NkGPUFormat GetSwapchainFormat() const override {
 				return NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 			}
 
+			/// @brief Donne le format de profondeur de la chaîne d'échange (dorsal logiciel).
+			/// @copydetails NkIDevice::GetSwapchainDepthFormat
 			NkGPUFormat GetSwapchainDepthFormat() const override {
 				return NkGPUFormat::NK_GPUFormat_D32_Float;
 			}
 
+			/// @brief Donne la largeur de la chaîne d'échange (dorsal logiciel).
+			/// @copydetails NkIDevice::GetSwapchainWidth
 			uint32 GetSwapchainWidth() const override {
 				return mWidth;
 			}
 
+			/// @brief Donne la hauteur de la chaîne d'échange (dorsal logiciel).
+			/// @copydetails NkIDevice::GetSwapchainHeight
 			uint32 GetSwapchainHeight() const override {
 				return mHeight;
 			}
 
+			/// @brief Crée une disposition de jeu de descripteurs, partageable entre plusieurs jeux (dorsal logiciel).
+			/// @copydetails NkIDevice::CreateDescriptorSetLayout
 			NkDescSetHandle CreateDescriptorSetLayout(const NkDescriptorSetLayoutDesc &d) override;
+			/// @brief Détruit une disposition de jeu de descripteurs (dorsal logiciel).
+			/// @copydetails NkIDevice::DestroyDescriptorSetLayout
 			void DestroyDescriptorSetLayout(NkDescSetHandle &h) override;
+			/// @brief Alloue un jeu de descripteurs d'après une disposition (dorsal logiciel).
+			/// @copydetails NkIDevice::AllocateDescriptorSet
 			NkDescSetHandle AllocateDescriptorSet(NkDescSetHandle layoutHandle) override;
+			/// @brief Libère un jeu de descripteurs (dorsal logiciel).
+			/// @copydetails NkIDevice::FreeDescriptorSet
 			void FreeDescriptorSet(NkDescSetHandle &h) override;
+			/// @brief Écrit des ressources dans des jeux de descripteurs (dorsal logiciel).
+			/// @copydetails NkIDevice::UpdateDescriptorSets
 			void UpdateDescriptorSets(const NkDescriptorWrite *w, uint32 n) override;
 
+			/// @brief Crée un tampon de commandes (dorsal logiciel).
+			/// @copydetails NkIDevice::CreateCommandBuffer
 			NkICommandBuffer *CreateCommandBuffer(NkCommandBufferType t) override;
+			/// @brief Détruit un tampon de commandes (dorsal logiciel).
+			/// @copydetails NkIDevice::DestroyCommandBuffer
 			void DestroyCommandBuffer(NkICommandBuffer *&cb) override;
 
+			/// @brief Soumet des tampons de commandes à la file graphique (dorsal logiciel).
+			/// @copydetails NkIDevice::Submit
 			void Submit(NkICommandBuffer *const *cbs, uint32 n, NkFenceHandle fence) override;
+			/// @brief Soumet un tampon de commandes puis présente l'image de la chaîne d'échange (le cas courant)
+			///        (dorsal logiciel).
+			/// @copydetails NkIDevice::SubmitAndPresent
 			void SubmitAndPresent(NkICommandBuffer *cb) override;
+			/// @brief Crée une barrière que le CPU peut attendre (dorsal logiciel).
+			/// @copydetails NkIDevice::CreateFence
 			NkFenceHandle CreateFence(bool signaled) override;
+			/// @brief Détruit une barrière (dorsal logiciel).
+			/// @copydetails NkIDevice::DestroyFence
 			void DestroyFence(NkFenceHandle &h) override;
+			/// @brief Attend qu'une barrière soit signalée (dorsal logiciel).
+			/// @copydetails NkIDevice::WaitFence
 			bool WaitFence(NkFenceHandle f, uint64 to) override;
+			/// @brief Dit, sans attendre, si une barrière est signalée (dorsal logiciel).
+			/// @copydetails NkIDevice::IsFenceSignaled
 			bool IsFenceSignaled(NkFenceHandle f) override;
+			/// @brief Remet une barrière à l'état non signalé (dorsal logiciel).
+			/// @copydetails NkIDevice::ResetFence
 			void ResetFence(NkFenceHandle f) override;
 
+			/// @brief Attend que le GPU ait fini tout le travail soumis ; coûteux, à réserver aux fermetures et
+			///        rechargements (dorsal logiciel).
+			/// @copydetails NkIDevice::WaitIdle
 			void WaitIdle() override {
 			}
 
+			/// @brief Commence une image : attend que son emplacement dans l'anneau soit libre et acquiert l'image de
+			///        la chaîne d'échange (dorsal logiciel).
+			/// @copydetails NkIDevice::BeginFrame
 			bool BeginFrame(NkFrameContext &frame) override;
+			/// @brief Termine l'image ouverte par BeginFrame et passe à l'emplacement suivant (dorsal logiciel).
+			/// @copydetails NkIDevice::EndFrame
 			void EndFrame(NkFrameContext &frame) override;
 
+			/// @brief Donne l'indice de l'image courante dans l'anneau des images en vol (dorsal logiciel).
+			/// @copydetails NkIDevice::GetFrameIndex
 			uint32 GetFrameIndex() const override {
 				return mFrameIndex;
 			}
 
+			/// @brief Donne le nombre d'images que le CPU peut préparer d'avance (dorsal logiciel).
+			/// @copydetails NkIDevice::GetMaxFramesInFlight
 			uint32 GetMaxFramesInFlight() const override {
 				return 1;
 			}
 
+			/// @brief Donne le numéro global de l'image courante (dorsal logiciel).
+			/// @copydetails NkIDevice::GetFrameNumber
 			uint64 GetFrameNumber() const override {
 				return mFrameNumber;
 			}
 
+			/// @brief Adapte la chaîne d'échange à une nouvelle taille de fenêtre (dorsal logiciel).
+			/// @copydetails NkIDevice::OnResize
 			void OnResize(uint32 w, uint32 h) override;
 
+			/// @brief Donne l'objet natif du périphérique (VkDevice, ID3D12Device*...), pour l'interopérabilité (dorsal
+			///        logiciel).
+			/// @copydetails NkIDevice::GetNativeDevice
 			void *GetNativeDevice() const override {
 				return nullptr;
 			}
 
+			/// @brief Donne la file de commandes native (VkQueue, ID3D12CommandQueue*...) (dorsal logiciel).
+			/// @copydetails NkIDevice::GetNativeCommandQueue
 			void *GetNativeCommandQueue() const override {
 				return nullptr;
 			}
@@ -1409,7 +1540,7 @@ namespace nkentseu {
 			 */
 			void RtAddTriangle(const NkVertexSoftware &a, const NkVertexSoftware &b, const NkVertexSoftware &c);
 
-			// Multi-descriptor-set : sets courants pendant le replay (NKRenderer bind set 0/1/2).
+			/// @brief Multi-descriptor-set : sets courants pendant le replay (NKRenderer bind set 0/1/2).
 			static constexpr uint32 kMaxCurSets = 4;
 
 			/**
@@ -1608,7 +1739,7 @@ namespace nkentseu {
 			// vers mResolveBuf (taille fenêtre) au Present → chemins de présentation inchangés.
 			uint32 mSSAA = 1;
 			NkVector<uint8> mResolveBuf;
-			// v4 Phase 4 : mode ray-tracing BPR live (NK_SW_RT=1) — chaque Present ray-trace.
+			// v4 Phase 4 : mode ray-tracing BPR live (NK_SW_RT=1), chaque Present ray-trace.
 			bool mRtMode = false;
 			uint32 mRtScale = 4;	   // rendu RT à 1/scale de la résolution, puis upscale
 			NkVector<uint8> mRtLowBuf; // buffer basse résolution du ray-tracer

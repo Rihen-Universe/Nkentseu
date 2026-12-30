@@ -46,7 +46,7 @@
 			}
 		}
 
-		// ── v5 Phase A : VM bytecode NkSL (opt-in NK_SW_VM) — exécute le VRAI shader ──
+		// ── v5 Phase A : VM bytecode NkSL (opt-in NK_SW_VM), exécute le VRAI shader ──
 		// Compile swSource → NK_SLTarget_Bytecode → NkSLVM. STOPGAP mono-UBO (env.uniforms = set0,b0) ;
 		// le multi-UBO (Camera/Object/Lights) = Phase B. Si la VM installe vertFn/fragFn, le
 		// fixed-function ci-dessous est court-circuité (garde !sh.vertFn).
@@ -555,7 +555,7 @@
 			// ── DebugLine / DebugLineOverlay : géométrie de debug (axes, gizmo) au format LIGNE
 			// (pos vec3 @0 + couleur vec4 @12, stride 28). Le rasterizer software ne gère pas la
 			// topologie LINE : il remplissait les « lignes » en gros triangles pleins (les axes
-			// X rouge / Z bleu devenaient d'énormes bandes occultant la scène — d'abord magenta
+			// X rouge / Z bleu devenaient d'énormes bandes occultant la scène : d'abord magenta
 			// via le fixed-function 3D). En attendant une vraie rasterisation de lignes, on NE
 			// dessine PAS le debug en software (sommet clippé). La scène reste dégagée.
 			// ── Passe SHADOW (rendu depth des casters dans le shadow atlas VSM). Maintenant que le
@@ -905,7 +905,7 @@
 					//    angles[32]@1536 {cosInner,cosOuter,shadow,cookie}, count@2048.
 					//    directionnelle(type0) L=-dir ; point(1)/spot(2) L=pos-worldPos + atténuation.
 					// Ambiant HÉMISPHÉRIQUE (approx IBL) : ciel (normale vers le haut) légèrement
-					// bleuté, sol (vers le bas) sombre et chaud — plus naturel que le plat 0.20.
+					// bleuté, sol (vers le bas) sombre et chaud : plus naturel que le plat 0.20.
 					const float up = ny * 0.5f + 0.5f; // world normal.y -> [0,1]
 					const float ambR = 0.10f + (0.30f - 0.10f) * up;
 					const float ambG = 0.10f + (0.34f - 0.10f) * up;
@@ -949,7 +949,7 @@
 						// dans NkShadowAtlas.glsli) : converti en unités monde PAR SLOT,
 						// via la taille réelle du texel. L'ancienne constante monde était
 						// juste pour la cascade lointaine et 10-100x trop grande pour la
-						// proche — l'ombre ne touchait plus le pied des objets.
+						// proche : l'ombre ne touchait plus le pied des objets.
 						const float nBiasTexels = (biasP[1] > 0.f) ? biasP[1] : 0.f;
 						const uint32 aw = atlas->Width(0), ah = atlas->Height(0);
 						const float *ad = (const float *)atlas->mips[0].Data();
@@ -1082,7 +1082,7 @@
 							inten = 1.f;
 						// Ombre portée : atténue la contribution DIRECTE (diffus+spéc), pas l'ambiant.
 						// PERF : n'échantillonne l'atlas (PCF) que pour les fragments FACE à la lumière
-						// (ndl>0) — sinon la contribution directe est nulle et l'ombre n'a aucun effet.
+						// (ndl>0) : sinon la contribution directe est nulle et l'ombre n'a aucun effet.
 						// Diag : NK_SW_SHADOW_NODIR=1 coupe l'ombre de la directionnelle (isole point/spot).
 						static const bool s_noDirSh = []() {
 							const char *e = std::getenv("NK_SW_SHADOW_NODIR");

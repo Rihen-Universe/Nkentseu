@@ -448,7 +448,7 @@
 			// chargées avec mip chain complète) échantillonnaient du garbage à LOD>0 →
 			// cube/sol BLANC ou bruité sur DX12 alors que DX11/VK/GL affichaient la texture.
 			// On génère donc les mips sur CPU (downsample box 2x2) pour les formats 4 o/texel
-			// (RGBA8 UNORM/SRGB — le cas des textures de matériau) et on upload chaque mip.
+			// (RGBA8 UNORM/SRGB : le cas des textures de matériau) et on upload chaque mip.
 			const uint32 realMips = (uint32)rd.MipLevels;
 			if (realMips > 1 && bpp == 4 && desc.arrayLayers <= 1 && !is3D) {
 				// Copie du mip 0 source (sans padding) pour démarrer la chaîne.
@@ -525,7 +525,7 @@
 		if (!it)
 			return;
 		// Release différé (même hazard que DestroyPipeline). Exception : les
-		// images swapchain — DXGI exige que TOUTES les références backbuffer
+		// images swapchain : DXGI exige que TOUTES les références backbuffer
 		// soient relâchées avant la recréation (resize), et DestroySwapchain
 		// fait déjà un WaitIdle avant.
 		if (!it->isSwapchain)
@@ -540,7 +540,7 @@
 			return false;
 		auto &desc = it->desc;
 		// Profondeur REELLE : passer 1 en dur n'uploadait que la premiere tranche
-		// d'une texture 3D (grille de voxels du GI/AO) — les autres gardaient un
+		// d'une texture 3D (grille de voxels du GI/AO) : les autres gardaient un
 		// contenu indetermine, d'ou un rendu qui variait d'une frame a l'autre.
 		return WriteTextureRegion(t, p, 0, 0, 0, desc.width, desc.height, desc.depth, 0, 0, rp);
 	}
@@ -591,7 +591,7 @@
 		//     and top & bottom must be a multiple of 4. left is 0, right is 2, top is
 		//     0, and bottom is 2. »
 		// `CreateFromBaked` televerse TOUS les niveaux : il arrive fatalement aux 2x2
-		// et 1x1. Les suites — command list non fermee, RemoveDevice, Signal — n'en
+		// et 1x1. Les suites : command list non fermee, RemoveDevice, Signal, n'en
 		// sont que les consequences.
 		//
 		// ⚠️ CE N'EST PAS LA MEME FAUTE QUE LE COMPTE DE RANGEES ci-dessus, et les
@@ -609,7 +609,7 @@
 		const uint32 kPitchAlign = 256u;
 		uint32 alignedRowPitch = (rp + (kPitchAlign - 1)) & ~(kPitchAlign - 1);
 		// Textures 3D : le staging porte les d tranches a la suite. Pour un placed
-		// footprint, D3D12 deduit le slice pitch de RowPitch x Height — les tranches
+		// footprint, D3D12 deduit le slice pitch de RowPitch x Height : les tranches
 		// doivent donc etre contigues a ce pas, pas au pas source.
 		const uint32 depthCount = d2 > 0 ? d2 : 1;
 		const uint64 alignedSlicePitch = (uint64)alignedRowPitch * rowCount;
@@ -650,7 +650,7 @@
 			src.PlacedFootprint.Footprint = {it->format, wAlign, hAlign, depthCount, alignedRowPitch};
 			// Le staging ne contient que la région w×h×d (0-based) ; le décalage
 			// destination (x,y,z) est passé à CopyTextureRegion. Pour un format par
-			// blocs, `wAlign`/`hAlign` arrondissent au bloc supérieur — sans quoi un
+			// blocs, `wAlign`/`hAlign` arrondissent au bloc supérieur : sans quoi un
 			// mip plus petit qu'un bloc décrit une région que le format interdit.
 			D3D12_BOX box{0, 0, 0, wAlign, hAlign, depthCount};
 			cmd->CopyTextureRegion(&dst, x, y, z, &src, &box);
@@ -661,7 +661,7 @@
 	}
 
 	bool NkDirectX12Device::GenerateMipmaps(NkTextureHandle, NkFilter) {
-		// DX12 n'a pas de GenerateMips natif — nécessite un compute shader séparé
+		// DX12 n'a pas de GenerateMips natif : nécessite un compute shader séparé
 		// Pour l'instant on retourne true (les mips sont générés à la création si mipLevels>1)
 		return true;
 	}

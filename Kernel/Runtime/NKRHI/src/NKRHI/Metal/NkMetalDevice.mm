@@ -2,7 +2,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
-// NkRHI_Device_Metal.mm — Backend Apple Metal
+// NkRHI_Device_Metal.mm : Backend Apple Metal
 // Compilé en Objective-C++ (.mm)
 // =============================================================================
 #ifdef NK_RHI_METAL_ENABLED

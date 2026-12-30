@@ -380,7 +380,7 @@ namespace nkentseu {
 				logger_src.Infof("[NkDeviceFactory] CreateAutoDetect: API selectionnee = %s\n", NkGraphicsApiName(api));
 				return dev;
 			}
-			// Ce device n'a pas fonctionné — on le détruit proprement avant d'essayer le suivant
+			// Ce device n'a pas fonctionné : on le détruit proprement avant d'essayer le suivant
 #if defined(NKENTSEU_PLATFORM_MACOS)
 			logger_src.Infof("[NkDeviceFactory] %s ecarte : initialisation refusee (pas de pilote utilisable)\n",
 							 NkGraphicsApiName(api));

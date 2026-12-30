@@ -40,7 +40,7 @@
 			if (it)
 				vkFence = it->fence;
 		}
-		// (02/12/2026, demande de noyaux-vitesse) le retour LU (avant : ignore) : CheckResult
+		// (02/12/2026) le retour LU (avant : ignore) : CheckResult
 		CheckResult("vkQueueSubmit (Submit)", vkQueueSubmit(mGraphicsQueue, 1, &si, vkFence));
 	}
 

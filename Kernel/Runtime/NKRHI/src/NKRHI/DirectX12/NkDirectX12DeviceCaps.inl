@@ -152,7 +152,7 @@
 		return true;
 	}
 
-	// (02/12/2026, demande de noyaux-vitesse) le retour lu, jamais ignore (voir NkIDevice::NkDeviceError)
+	// (02/12/2026) le retour lu, jamais ignore (voir NkIDevice::NkDeviceError)
 	void NkDirectX12Device::CheckRemoval(const char *ou, HRESULT hr) {
 		if (mDeviceError != NkDeviceError::NK_DeviceError_None || NkRhiSubmitMutation())
 			return;

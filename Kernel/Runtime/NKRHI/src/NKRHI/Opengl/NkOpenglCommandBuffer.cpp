@@ -105,7 +105,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// 🔴 UN PIPELINE INTROUVABLE NE SE LIE PAS — meme geste que du cote Vulkan, et
+	// 🔴 UN PIPELINE INTROUVABLE NE SE LIE PAS : meme geste que du cote Vulkan, et
 	// pour la meme raison. Sans cette garde, `NkOpenglGetProgramID` rend 0 sur un
 	// handle inconnu et l'on executait `glUseProgram(0)` : le programme courant
 	// etait DEBINDE, et tout ce qui suivait dessinait sans programme. C'est

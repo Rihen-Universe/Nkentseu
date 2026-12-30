@@ -411,7 +411,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Push Constants — via setVertexBytes / setFragmentBytes
+	// Push Constants : via setVertexBytes / setFragmentBytes
 	// =============================================================================
 	void NkMetalCommandBuffer::PushConstants(NkShaderStage stages, uint32 /*offset*/, uint32 size, const void *data) {
 		uint32 slot = kNkMslPushConstantBuffer; // buffer(30), cf. NkMslConventions.h (UINT = type Windows)

@@ -14,7 +14,7 @@
 #ifndef __NKENTSEU_NKRHI_NKDIRECTX11DEVICE_H__
 #define __NKENTSEU_NKRHI_NKDIRECTX11DEVICE_H__
 // =============================================================================
-// NkRHI_Device_DX11.h — Backend DirectX 11.1
+// NkRHI_Device_DX11.h : Backend DirectX 11.1
 // =============================================================================
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
@@ -45,20 +45,21 @@ namespace nkentseu {
 	 * puis tout le tampon est renvoyé en WRITE_DISCARD, pour garder le reste comme les autres dorsaux.
 	 */
 	struct NkDX11Buffer {
-			ID3D11Buffer *buf = nullptr;
-			// Vues pour les storage buffers (skinning/instancing) : SRV ByteAddress
-			// (lecture en graphics) + UAV (compute). Null pour les uniform buffers.
+			ID3D11Buffer *buf = nullptr; ///< tampon natif
+			/// @brief Vues pour les storage buffers (skinning/instancing) : SRV ByteAddress
+			/// (lecture en graphics) + UAV (compute). Null pour les uniform buffers.
 			ID3D11ShaderResourceView *srv = nullptr;
+			/// @brief vue d'accès en lecture et en écriture ; nullptr si l'usage ne la demande pas
 			ID3D11UnorderedAccessView *uav = nullptr;
-			NkBufferDesc desc;
-			// Miroir CPU des buffers NK_ResourceUsage_Upload (D3D11_USAGE_DYNAMIC).
-			// RAISON : sur DX11 une ecriture partielle passe par Map(WRITE_DISCARD),
-			// qui JETTE la TOTALITE du contenu precedent (renommage de ressource) et
-			// ne reecrit que [off, off+sz) -> tout le reste devient indefini. Les
-			// autres backends (VK/DX12/GL) ecrivent dans un mapping persistant et
-			// PRESERVENT le reste. Le miroir retablit cette semantique : on patche
-			// la tranche cote CPU puis on reuploade le buffer COMPLET en DISCARD
-			// (on garde ainsi la garantie de renommage, seule barriere GPU de DX11).
+			NkBufferDesc desc; ///< description donnée à la création
+			/// @brief Miroir CPU des buffers NK_ResourceUsage_Upload (D3D11_USAGE_DYNAMIC).
+			/// RAISON : sur DX11 une ecriture partielle passe par Map(WRITE_DISCARD),
+			/// qui JETTE la TOTALITE du contenu precedent (renommage de ressource) et
+			/// ne reecrit que [off, off+sz) -> tout le reste devient indefini. Les
+			/// autres backends (VK/DX12/GL) ecrivent dans un mapping persistant et
+			/// PRESERVENT le reste. Le miroir retablit cette semantique : on patche
+			/// la tranche cote CPU puis on reuploade le buffer COMPLET en DISCARD
+			/// (on garde ainsi la garantie de renommage, seule barriere GPU de DX11).
 			NkVector<uint8> shadow;
 	};
 
@@ -67,14 +68,15 @@ namespace nkentseu {
 	 * @brief Une texture D3D11 (2D ou volumique) tenue par le périphérique, avec ses vues.
 	 */
 	struct NkDX11Texture {
-			ID3D11Texture2D *tex = nullptr;
-			ID3D11Texture3D *tex3d = nullptr; // textures volumétriques (VoxelAO, LUT 3D…)
-			ID3D11ShaderResourceView *srv = nullptr;
-			ID3D11RenderTargetView *rtv = nullptr;
-			ID3D11DepthStencilView *dsv = nullptr;
+			ID3D11Texture2D *tex = nullptr; ///< texture native
+			ID3D11Texture3D *tex3d = nullptr; ///< textures volumétriques (VoxelAO, LUT 3D…)
+			ID3D11ShaderResourceView *srv = nullptr; ///< vue de lecture par un nuanceur
+			ID3D11RenderTargetView *rtv = nullptr; ///< vue de cible de couleur
+			ID3D11DepthStencilView *dsv = nullptr; ///< vue de profondeur et de pochoir
+			/// @brief vue d'accès en lecture et en écriture ; nullptr si l'usage ne la demande pas
 			ID3D11UnorderedAccessView *uav = nullptr;
-			NkTextureDesc desc;
-			bool isSwapchain = false;
+			NkTextureDesc desc; ///< description donnée à la création
+			bool isSwapchain = false; ///< vrai : image de la chaîne de présentation, que le device ne détruit pas
 
 			// Ressource de base (2D ou 3D) pour les vues / UpdateSubresource.
 			/**
@@ -92,7 +94,7 @@ namespace nkentseu {
 	 * @brief Un échantillonneur D3D11 tenu par le périphérique.
 	 */
 	struct NkDX11Sampler {
-			ID3D11SamplerState *ss = nullptr;
+			ID3D11SamplerState *ss = nullptr; ///< échantillonneur natif
 	};
 
 	/**
@@ -100,11 +102,11 @@ namespace nkentseu {
 	 * @brief Un nuanceur D3D11 : un objet par étage, et le code du nuanceur de sommets pour la disposition d'entrée.
 	 */
 	struct NkDX11Shader {
-			ID3D11VertexShader *vs = nullptr;
-			ID3D11PixelShader *ps = nullptr;
-			ID3D11ComputeShader *cs = nullptr;
-			ID3D11GeometryShader *gs = nullptr;
-			ID3DBlob *vsBlob = nullptr; // pour créer InputLayout
+			ID3D11VertexShader *vs = nullptr; ///< nuanceur de sommets
+			ID3D11PixelShader *ps = nullptr; ///< nuanceur de pixels
+			ID3D11ComputeShader *cs = nullptr; ///< nuanceur de calcul
+			ID3D11GeometryShader *gs = nullptr; ///< nuanceur de géométrie
+			ID3DBlob *vsBlob = nullptr; ///< pour créer InputLayout
 	};
 
 	/**
@@ -112,16 +114,17 @@ namespace nkentseu {
 	 * @brief Un pipeline D3D11 : nuanceurs, disposition d'entrée et états fixes (pixellisation, profondeur, mélange).
 	 */
 	struct NkDX11Pipeline {
-			ID3D11VertexShader *vs = nullptr;
-			ID3D11PixelShader *ps = nullptr;
-			ID3D11ComputeShader *cs = nullptr;
-			ID3D11InputLayout *il = nullptr;
-			ID3D11RasterizerState1 *rs = nullptr;
-			ID3D11DepthStencilState *dss = nullptr;
-			ID3D11BlendState1 *bs = nullptr;
+			ID3D11VertexShader *vs = nullptr; ///< nuanceur de sommets
+			ID3D11PixelShader *ps = nullptr; ///< nuanceur de pixels
+			ID3D11ComputeShader *cs = nullptr; ///< nuanceur de calcul
+			ID3D11InputLayout *il = nullptr; ///< disposition des sommets
+			ID3D11RasterizerState1 *rs = nullptr; ///< état de la rastérisation
+			ID3D11DepthStencilState *dss = nullptr; ///< état de la profondeur et du pochoir
+			ID3D11BlendState1 *bs = nullptr; ///< état du mélange
+			/// @brief octets d'un sommet à l'autre, par flux
 			uint32 vertexStrides[D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT] = {};
-			D3D11_PRIMITIVE_TOPOLOGY topology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
-			bool isCompute = false;
+			D3D11_PRIMITIVE_TOPOLOGY topology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST; ///< sorte de primitive
+			bool isCompute = false; ///< vrai : pipeline (ou nuanceur) de calcul
 	};
 
 	/**
@@ -129,7 +132,7 @@ namespace nkentseu {
 	 * @brief Une passe de rendu D3D11 : D3D11 n'a pas d'objet passe, seule la description est gardée.
 	 */
 	struct NkDX11RenderPass {
-			NkRenderPassDesc desc;
+			NkRenderPassDesc desc; ///< description donnée à la création
 	};
 
 	/**
@@ -138,15 +141,15 @@ namespace nkentseu {
 	 * @note Une cible détruite voit sa vue retirée à la vérification suivante (NkOrphanBindings.h).
 	 */
 	struct NkDX11Framebuffer {
-			ID3D11RenderTargetView *rtvs[8] = {};
-			uint32 rtvCount = 0;
-			ID3D11DepthStencilView *dsv = nullptr;
-			uint32 w = 0, h = 0;
-			// (02/12/2026) les textures des vues ci-dessus (rtvs[i] <- colorTexIds[i], dsv <- depthTexId) et la
-			// generation de leur derniere verification (NkOrphanBindings.h) : une cible detruite est retiree.
+			ID3D11RenderTargetView *rtvs[8] = {}; ///< vues des cibles de couleur
+			uint32 rtvCount = 0; ///< nombre de cibles de couleur
+			ID3D11DepthStencilView *dsv = nullptr; ///< vue de profondeur et de pochoir
+			uint32 w = 0, h = 0; ///< taille, en pixels
+			/// @brief (02/12/2026) les textures des vues ci-dessus (rtvs[i] <- colorTexIds[i], dsv <- depthTexId) et la
+			/// generation de leur derniere verification (NkOrphanBindings.h) : une cible detruite est retiree.
 			uint64 colorTexIds[8] = {};
-			uint64 depthTexId = 0;
-			uint64 generation = 0;
+			uint64 depthTexId = 0; ///< identifiant de la texture de profondeur ; 0 : aucune
+			uint64 generation = 0; ///< génération du device à la dernière vérification des ressources liées
 	};
 
 	/**
@@ -154,7 +157,7 @@ namespace nkentseu {
 	 * @brief Une disposition de jeu de descripteurs D3D11 : seule la description est gardée.
 	 */
 	struct NkDX11DescSetLayout {
-			NkDescriptorSetLayoutDesc desc;
+			NkDescriptorSetLayoutDesc desc; ///< description donnée à la création
 	};
 
 	/**
@@ -174,34 +177,35 @@ namespace nkentseu {
 					 * @brief Ce que la liaison porte.
 					 */
 					enum Kind {
-						NK_Slot_None,
-						NK_Slot_Buffer,
-						NK_Slot_Texture,
-						NK_Slot_Sampler,
-						NK_Slot_Texture_And_Sampler
+						NK_Slot_None, ///< emplacement vide
+						NK_Slot_Buffer, ///< un tampon
+						NK_Slot_Texture, ///< une texture
+						NK_Slot_Sampler, ///< un échantillonneur
+						NK_Slot_Texture_And_Sampler ///< une texture et son échantillonneur
 					} kind = NK_Slot_None;
 
-					ID3D11Buffer *buf = nullptr;
-					ID3D11ShaderResourceView *srv = nullptr;
+					ID3D11Buffer *buf = nullptr; ///< tampon natif
+					ID3D11ShaderResourceView *srv = nullptr; ///< vue de lecture par un nuanceur
+					/// @brief vue d'accès en lecture et en écriture ; nullptr si l'usage ne la demande pas
 					ID3D11UnorderedAccessView *uav = nullptr;
-					ID3D11SamplerState *ss = nullptr;
-					uint32 slot = 0;
-					NkDescriptorType type{};
-					// (02/12/2026) les objets dont viennent les pointeurs bruts ci-dessus : a la verification,
-					// un objet detruit voit ses vues RETIREES (jamais relues). 0 = rien.
+					ID3D11SamplerState *ss = nullptr; ///< échantillonneur natif
+					uint32 slot = 0; ///< numéro de la liaison
+					NkDescriptorType type{}; ///< sorte de descripteur
+					/// @brief (02/12/2026) les objets dont viennent les pointeurs bruts ci-dessus : a la verification,
+					/// un objet detruit voit ses vues RETIREES (jamais relues). 0 = rien.
 					uint64 texId = 0;
-					uint64 bufId = 0;
-					uint64 sampId = 0;
+					uint64 bufId = 0; ///< identifiant du tampon lié ; 0 : aucun
+					uint64 sampId = 0; ///< identifiant de l'échantillonneur lié ; 0 : aucun
 			};
 
-			uint64 generation = 0; // la generation de la derniere verification
+			uint64 generation = 0; ///< la generation de la derniere verification
 
-			// (01/12/2026) 32 -> 40 : le jeu global de NkRender3D compte 31 entrees, 35 avec les reflets dans
-			// l'ecran (bindings 32 a 35). Au-dela : ignore (UpdateDescriptorSets). Avant : `Slot slots[32];`
+			/// @brief (01/12/2026) 32 -> 40 : le jeu global de NkRender3D compte 31 entrees, 35 avec les reflets dans
+			/// l'ecran (bindings 32 a 35). Au-dela : ignore (UpdateDescriptorSets). Avant : `Slot slots[32];`
 			static constexpr uint32 kMaxSlots = 40;
-			Slot slots[kMaxSlots];
-			uint32 count = 0;
-			uint64 layoutId = 0;
+			Slot slots[kMaxSlots]; ///< les emplacements du jeu
+			uint32 count = 0; ///< nombre d'emplacements utilisés
+			uint64 layoutId = 0; ///< identifiant de la disposition du jeu
 	};
 
 	/**
@@ -210,8 +214,8 @@ namespace nkentseu {
 	 *        rend seulement cet état.
 	 */
 	struct NkDX11FenceObj {
-			uint64 cpuValue = 0;
-			bool signaled = false;
+			uint64 cpuValue = 0; ///< valeur de la barrière ; aucun code de NKRHI ne la lit aujourd'hui
+			bool signaled = false; ///< vrai une fois la barrière signalée
 	};
 
 	// =============================================================================
@@ -223,122 +227,245 @@ namespace nkentseu {
 	 */
 	class NkDirectX11Device final : public NkIDevice {
 		public:
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkDirectX11Device() = default;
+			/// @brief Détruit le device (dorsal DirectX11).
 			~NkDirectX11Device() override;
 
+			/// @brief Initialise le périphérique à partir d'un bloc d'initialisation commun à tous les dorsaux (dorsal
+			///        DirectX11).
+			/// @copydetails NkIDevice::Initialize
 			bool Initialize(const NkDeviceInitInfo &init) override;
+			/// @brief Libère toutes les ressources du périphérique ; il n'est plus utilisable ensuite (dorsal
+			///        DirectX11).
+			/// @copydetails NkIDevice::Shutdown
 			void Shutdown() override;
 
+			/// @brief Dit si le périphérique est initialisé et utilisable (dorsal DirectX11).
+			/// @copydetails NkIDevice::IsValid
 			bool IsValid() const override {
 				return mIsValid;
 			}
 
+			/// @brief Donne l'API graphique du dorsal (dorsal DirectX11).
+			/// @copydetails NkIDevice::GetApi
 			NkGraphicsApi GetApi() const override {
 				return NkGraphicsApi::NK_GraphicsApi_DX11;
 			}
 
+			/// @brief Donne les capacités du périphérique (dorsal DirectX11).
+			/// @copydetails NkIDevice::GetCaps
 			const NkDeviceCaps &GetCaps() const override {
 				return mCaps;
 			}
 
+			/// @brief Crée un tampon GPU (dorsal DirectX11).
+			/// @copydetails NkIDevice::CreateBuffer
 			NkBufferHandle CreateBuffer(const NkBufferDesc &d) override;
+			/// @brief Détruit un tampon (dorsal DirectX11).
+			/// @copydetails NkIDevice::DestroyBuffer
 			void DestroyBuffer(NkBufferHandle &h) override;
+			/// @brief Copie des octets du CPU dans un tampon et attend la fin de la copie (dorsal DirectX11).
+			/// @copydetails NkIDevice::WriteBuffer
 			bool WriteBuffer(NkBufferHandle, const void *, uint64, uint64) override;
+			/// @brief Copie des octets du CPU dans un tampon par un tampon de transit, sans attendre (dorsal
+			///        DirectX11).
+			/// @copydetails NkIDevice::WriteBufferAsync
 			bool WriteBufferAsync(NkBufferHandle, const void *, uint64, uint64) override;
+			/// @brief Relit le contenu d'un tampon vers le CPU, en attendant le GPU (dorsal DirectX11).
+			/// @copydetails NkIDevice::ReadBuffer
 			bool ReadBuffer(NkBufferHandle, void *, uint64, uint64) override;
+			/// @brief Projette une partie d'un tampon dans la mémoire du CPU (tampons d'envoi ou de relecture) (dorsal
+			///        DirectX11).
+			/// @copydetails NkIDevice::MapBuffer
 			NkMappedMemory MapBuffer(NkBufferHandle, uint64, uint64) override;
+			/// @brief Termine la projection ouverte par MapBuffer (dorsal DirectX11).
+			/// @copydetails NkIDevice::UnmapBuffer
 			void UnmapBuffer(NkBufferHandle) override;
 
+			/// @brief Crée une texture (dorsal DirectX11).
+			/// @copydetails NkIDevice::CreateTexture
 			NkTextureHandle CreateTexture(const NkTextureDesc &d) override;
+			/// @brief Détruit une texture (dorsal DirectX11).
+			/// @copydetails NkIDevice::DestroyTexture
 			void DestroyTexture(NkTextureHandle &h) override;
+			/// @brief Remplit le mip 0, couche 0, d'une texture 2D entière et attend la fin de la copie (dorsal
+			///        DirectX11).
+			/// @copydetails NkIDevice::WriteTexture
 			bool WriteTexture(NkTextureHandle, const void *, uint32) override;
+			/// @brief Remplit une boîte d'un mip et d'une couche d'une texture, et attend la fin de la copie (dorsal
+			///        DirectX11).
+			/// @copydetails NkIDevice::WriteTextureRegion
 			bool WriteTextureRegion(NkTextureHandle, const void *, uint32, uint32, uint32, uint32, uint32, uint32,
 									uint32, uint32, uint32) override;
+			/// @brief Calcule tous les niveaux de mip d'une texture à partir du niveau 0, en attendant la fin (dorsal
+			///        DirectX11).
+			/// @copydetails NkIDevice::GenerateMipmaps
 			bool GenerateMipmaps(NkTextureHandle, NkFilter) override;
 
+			/// @brief Crée un échantillonneur (dorsal DirectX11).
+			/// @copydetails NkIDevice::CreateSampler
 			NkSamplerHandle CreateSampler(const NkSamplerDesc &d) override;
+			/// @brief Détruit un échantillonneur (dorsal DirectX11).
+			/// @copydetails NkIDevice::DestroySampler
 			void DestroySampler(NkSamplerHandle &h) override;
 
+			/// @brief Crée un nuanceur à partir de ses étapes (le dorsal lit la source ou le binaire qui le concerne)
+			///        (dorsal DirectX11).
+			/// @copydetails NkIDevice::CreateShader
 			NkShaderHandle CreateShader(const NkShaderDesc &d) override;
+			/// @brief Détruit un nuanceur (dorsal DirectX11).
+			/// @copydetails NkIDevice::DestroyShader
 			void DestroyShader(NkShaderHandle &h) override;
 
+			/// @brief Crée un pipeline graphique (dorsal DirectX11).
+			/// @copydetails NkIDevice::CreateGraphicsPipeline
 			NkPipelineHandle CreateGraphicsPipeline(const NkGraphicsPipelineDesc &d) override;
+			/// @brief Crée un pipeline de calcul (dorsal DirectX11).
+			/// @copydetails NkIDevice::CreateComputePipeline
 			NkPipelineHandle CreateComputePipeline(const NkComputePipelineDesc &d) override;
+			/// @brief Détruit un pipeline, graphique ou de calcul (dorsal DirectX11).
+			/// @copydetails NkIDevice::DestroyPipeline
 			void DestroyPipeline(NkPipelineHandle &h) override;
 
+			/// @brief Crée une passe de rendu (dorsal DirectX11).
+			/// @copydetails NkIDevice::CreateRenderPass
 			NkRenderPassHandle CreateRenderPass(const NkRenderPassDesc &d) override;
+			/// @brief Détruit une passe de rendu (dorsal DirectX11).
+			/// @copydetails NkIDevice::DestroyRenderPass
 			void DestroyRenderPass(NkRenderPassHandle &h) override;
+			/// @brief Crée un framebuffer qui relie une passe à des textures réelles (dorsal DirectX11).
+			/// @copydetails NkIDevice::CreateFramebuffer
 			NkFramebufferHandle CreateFramebuffer(const NkFramebufferDesc &d) override;
+			/// @brief Détruit un framebuffer (dorsal DirectX11).
+			/// @copydetails NkIDevice::DestroyFramebuffer
 			void DestroyFramebuffer(NkFramebufferHandle &h) override;
 
+			/// @brief Donne le framebuffer de la chaîne d'échange pour l'image courante (fenêtre principale) (dorsal
+			///        DirectX11).
+			/// @copydetails NkIDevice::GetSwapchainFramebuffer
 			NkFramebufferHandle GetSwapchainFramebuffer() const override {
 				return mSwapchainFB;
 			}
 
+			/// @brief Donne la passe de rendu de la chaîne d'échange (dorsal DirectX11).
+			/// @copydetails NkIDevice::GetSwapchainRenderPass
 			NkRenderPassHandle GetSwapchainRenderPass() const override {
 				return mSwapchainRP;
 			}
 
-			/// Le format REEL de la chaine d'echange (CreateSwapchain : B8G8R8A8_UNORM, vue de rendu sans description),
+			/// @brief Le format REEL de la chaine d'echange (CreateSwapchain : B8G8R8A8_UNORM, vue de rendu sans
+			///        description),
 			/// comme DirectX 12. (16/12/2026) Il disait NK_GPUFormat_BGRA8_SRGB : une cible creee « comme l'ecran » (la
 			/// capture de NkEditorRHIRenderer) encodait une seconde fois, et la photo sortait delavee. L'ecran, lui,
 			/// n'a jamais lu ce mot.
 			NkGPUFormat GetSwapchainFormat() const override;
 
+			/// @brief Donne le format de profondeur de la chaîne d'échange (dorsal DirectX11).
+			/// @copydetails NkIDevice::GetSwapchainDepthFormat
 			NkGPUFormat GetSwapchainDepthFormat() const override {
 				return NkGPUFormat::NK_GPUFormat_D32_Float;
 			}
 
+			/// @brief Donne la largeur de la chaîne d'échange (dorsal DirectX11).
+			/// @copydetails NkIDevice::GetSwapchainWidth
 			uint32 GetSwapchainWidth() const override {
 				return mWidth;
 			}
 
+			/// @brief Donne la hauteur de la chaîne d'échange (dorsal DirectX11).
+			/// @copydetails NkIDevice::GetSwapchainHeight
 			uint32 GetSwapchainHeight() const override {
 				return mHeight;
 			}
 
+			/// @brief Crée une disposition de jeu de descripteurs, partageable entre plusieurs jeux (dorsal DirectX11).
+			/// @copydetails NkIDevice::CreateDescriptorSetLayout
 			NkDescSetHandle CreateDescriptorSetLayout(const NkDescriptorSetLayoutDesc &d) override;
+			/// @brief Détruit une disposition de jeu de descripteurs (dorsal DirectX11).
+			/// @copydetails NkIDevice::DestroyDescriptorSetLayout
 			void DestroyDescriptorSetLayout(NkDescSetHandle &h) override;
+			/// @brief Alloue un jeu de descripteurs d'après une disposition (dorsal DirectX11).
+			/// @copydetails NkIDevice::AllocateDescriptorSet
 			NkDescSetHandle AllocateDescriptorSet(NkDescSetHandle layoutHandle) override;
+			/// @brief Libère un jeu de descripteurs (dorsal DirectX11).
+			/// @copydetails NkIDevice::FreeDescriptorSet
 			void FreeDescriptorSet(NkDescSetHandle &h) override;
+			/// @brief Écrit des ressources dans des jeux de descripteurs (dorsal DirectX11).
+			/// @copydetails NkIDevice::UpdateDescriptorSets
 			void UpdateDescriptorSets(const NkDescriptorWrite *w, uint32 n) override;
 
+			/// @brief Crée un tampon de commandes (dorsal DirectX11).
+			/// @copydetails NkIDevice::CreateCommandBuffer
 			NkICommandBuffer *CreateCommandBuffer(NkCommandBufferType t) override;
+			/// @brief Détruit un tampon de commandes (dorsal DirectX11).
+			/// @copydetails NkIDevice::DestroyCommandBuffer
 			void DestroyCommandBuffer(NkICommandBuffer *&cb) override;
 
+			/// @brief Soumet des tampons de commandes à la file graphique (dorsal DirectX11).
+			/// @copydetails NkIDevice::Submit
 			void Submit(NkICommandBuffer *const *cbs, uint32 n, NkFenceHandle fence) override;
+			/// @brief Soumet un tampon de commandes puis présente l'image de la chaîne d'échange (le cas courant)
+			///        (dorsal DirectX11).
+			/// @copydetails NkIDevice::SubmitAndPresent
 			void SubmitAndPresent(NkICommandBuffer *cb) override;
+			/// @brief Crée une barrière que le CPU peut attendre (dorsal DirectX11).
+			/// @copydetails NkIDevice::CreateFence
 			NkFenceHandle CreateFence(bool signaled) override;
+			/// @brief Détruit une barrière (dorsal DirectX11).
+			/// @copydetails NkIDevice::DestroyFence
 			void DestroyFence(NkFenceHandle &h) override;
+			/// @brief Attend qu'une barrière soit signalée (dorsal DirectX11).
+			/// @copydetails NkIDevice::WaitFence
 			bool WaitFence(NkFenceHandle f, uint64 to) override;
+			/// @brief Dit, sans attendre, si une barrière est signalée (dorsal DirectX11).
+			/// @copydetails NkIDevice::IsFenceSignaled
 			bool IsFenceSignaled(NkFenceHandle f) override;
+			/// @brief Remet une barrière à l'état non signalé (dorsal DirectX11).
+			/// @copydetails NkIDevice::ResetFence
 			void ResetFence(NkFenceHandle f) override;
+			/// @brief Attend que le GPU ait fini tout le travail soumis ; coûteux, à réserver aux fermetures et
+			///        rechargements (dorsal DirectX11).
+			/// @copydetails NkIDevice::WaitIdle
 			void WaitIdle() override;
 
+			/// @brief Commence une image : attend que son emplacement dans l'anneau soit libre et acquiert l'image de
+			///        la chaîne d'échange (dorsal DirectX11).
+			/// @copydetails NkIDevice::BeginFrame
 			bool BeginFrame(NkFrameContext &frame) override;
+			/// @brief Termine l'image ouverte par BeginFrame et passe à l'emplacement suivant (dorsal DirectX11).
+			/// @copydetails NkIDevice::EndFrame
 			void EndFrame(NkFrameContext &frame) override;
 
+			/// @brief Donne l'indice de l'image courante dans l'anneau des images en vol (dorsal DirectX11).
+			/// @copydetails NkIDevice::GetFrameIndex
 			uint32 GetFrameIndex() const override {
 				return mFrameIndex;
 			}
 
+			/// @brief Donne le nombre d'images que le CPU peut préparer d'avance (dorsal DirectX11).
+			/// @copydetails NkIDevice::GetMaxFramesInFlight
 			uint32 GetMaxFramesInFlight() const override {
 				return MAX_FRAMES;
 			}
 
+			/// @brief Donne le numéro global de l'image courante (dorsal DirectX11).
+			/// @copydetails NkIDevice::GetFrameNumber
 			uint64 GetFrameNumber() const override {
 				return mFrameNumber;
 			}
 
-			// (15/12/2026, A3) LE CHRONO GPU DX11, le contrat de NkVulkanDevice : le tampon de commandes
-			// ecrit WriteTimestamp(2k) puis (2k + 1) ; GetTimestampResult(k) rend, en NANOSECONDES, le plus ancien
-			// resultat disponible du chrono k et le consomme. Requetes D3D11_QUERY_TIMESTAMP fermees sur le contexte
-			// DIFFERE (elles partent avec la liste de commandes), encadrees par une D3D11_QUERY_TIMESTAMP_DISJOINT par
-			// image sur le contexte IMMEDIAT (BeginFrame / EndFrame : la frequence, et l'image a jeter si l'horloge a
-			// saute). Rien n'est cree tant que personne ne mesure ; la mesure commence a l'image qui suit la premiere
-			// demande. Avant : aucun horodatage.
+			/// @brief (15/12/2026, A3) LE CHRONO GPU DX11, le contrat de NkVulkanDevice : le tampon de commandes
+			/// ecrit WriteTimestamp(2k) puis (2k + 1) ; GetTimestampResult(k) rend, en NANOSECONDES, le plus ancien
+			/// resultat disponible du chrono k et le consomme. Requetes D3D11_QUERY_TIMESTAMP fermees sur le contexte
+			/// DIFFERE (elles partent avec la liste de commandes), encadrees par une D3D11_QUERY_TIMESTAMP_DISJOINT par
+			/// image sur le contexte IMMEDIAT (BeginFrame / EndFrame : la frequence, et l'image a jeter si l'horloge a
+			/// saute). Rien n'est cree tant que personne ne mesure ; la mesure commence a l'image qui suit la premiere
+			/// demande. Avant : aucun horodatage.
 			bool GetTimestampResult(uint32 index, uint64 &t0, uint64 &t1) override;
 
+			/// @brief Donne la durée d'un tic d'horodatage GPU (dorsal DirectX11).
+			/// @copydetails NkIDevice::GetTimestampPeriodNs
 			float32 GetTimestampPeriodNs() override {
 				return 1.f; // les resultats sont deja convertis en nanosecondes (frequence de la requete disjointe)
 			}
@@ -353,12 +480,19 @@ namespace nkentseu {
 			 */
 			void Dx11ChronoWrite(ID3D11DeviceContext *ctx, uint32 idx);
 
+			/// @brief Adapte la chaîne d'échange à une nouvelle taille de fenêtre (dorsal DirectX11).
+			/// @copydetails NkIDevice::OnResize
 			void OnResize(uint32 w, uint32 h) override;
 
+			/// @brief Donne l'objet natif du périphérique (VkDevice, ID3D12Device*...), pour l'interopérabilité (dorsal
+			///        DirectX11).
+			/// @copydetails NkIDevice::GetNativeDevice
 			void *GetNativeDevice() const override {
 				return mDevice;
 			}
 
+			/// @brief Donne la file de commandes native (VkQueue, ID3D12CommandQueue*...) (dorsal DirectX11).
+			/// @copydetails NkIDevice::GetNativeCommandQueue
 			void *GetNativeCommandQueue() const override {
 				return mContext;
 			}
@@ -438,8 +572,8 @@ namespace nkentseu {
 			 * @brief Diagnostic : vide les messages de la couche de validation D3D11 vers NkLog (rien sans elle).
 			 */
 			void DrainInfoQueue(); // DIAG : vide les messages de la couche de validation vers NkLog
-			static constexpr uint32 kPushConstantReg = 13;	  // b13 (doit matcher le générateur HLSL)
-			static constexpr uint32 kPushConstantBytes = 256; // multiple de 16, couvre maxPushConstantBytes=128
+			static constexpr uint32 kPushConstantReg = 13;	  ///< b13 (doit matcher le générateur HLSL)
+			static constexpr uint32 kPushConstantBytes = 256; ///< multiple de 16, couvre maxPushConstantBytes=128
 			/**
 			 * @fn GetPipeline
 			 * @brief L'état interne d'un pipeline.

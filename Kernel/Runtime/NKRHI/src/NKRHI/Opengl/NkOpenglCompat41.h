@@ -6,7 +6,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
-// NkOpenglCompat41.h — DOUBLURES 4.2-4.5 POUR UN CONTEXTE OPENGL 4.1 CORE
+// NkOpenglCompat41.h : DOUBLURES 4.2-4.5 POUR UN CONTEXTE OPENGL 4.1 CORE
 //
 // POURQUOI (2026-10-01) : macOS plafonne a OpenGL 4.1 core, et NkOpenGLDevice
 // est ecrit en Direct State Access (GL 4.5) avec quelques appels 4.2/4.3

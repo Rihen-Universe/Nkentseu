@@ -6,7 +6,7 @@
 #ifndef __NKENTSEU_NKRHI_NKDIRECTX12DEVICE_H__
 #define __NKENTSEU_NKRHI_NKDIRECTX12DEVICE_H__
 // =============================================================================
-// NkRHI_Device_DX12.h — Backend DirectX 12
+// NkRHI_Device_DX12.h : Backend DirectX 12
 // D3D12 avec descriptor heaps, command allocators par frame,
 // resource barriers explicites et pipeline state objects.
 // =============================================================================
@@ -56,12 +56,12 @@ namespace nkentseu {
 	 *       périphérique le protège.
 	 */
 	struct NkDX12DescHeap {
-			ComPtr<ID3D12DescriptorHeap> heap;
-			D3D12_CPU_DESCRIPTOR_HANDLE cpuBase{};
-			D3D12_GPU_DESCRIPTOR_HANDLE gpuBase{};
-			UINT incrementSize = 0;
-			UINT capacity = 0;
-			UINT allocated = 0;
+			ComPtr<ID3D12DescriptorHeap> heap; ///< tas natif
+			D3D12_CPU_DESCRIPTOR_HANDLE cpuBase{}; ///< première poignée côté processeur
+			D3D12_GPU_DESCRIPTOR_HANDLE gpuBase{}; ///< première poignée côté carte
+			UINT incrementSize = 0; ///< écart entre deux descripteurs
+			UINT capacity = 0; ///< nombre de descripteurs du tas
+			UINT allocated = 0; ///< nombre de descripteurs déjà pris
 
 			bool overflowed = false; ///< passé à true dès qu'AllocCPU dépasse capacity.
 
@@ -140,37 +140,39 @@ namespace nkentseu {
 	// région contiguë d'un RING shader-visible, puis on binde la table. Root sig 1.1 + flag
 	// DESCRIPTORS_VOLATILE : seuls les descripteurs réellement accédés doivent être valides.
 	namespace NkDX12RootLayout {
-		constexpr uint32 ROOT_CONSTANTS = 0; // b0 space1 (PushConstants)
-		// 32 DWORDs = 128 o : aligné sur la garantie minimale Vulkan
-		// (maxPushConstantsSize >= 128) pour que tout PC légal VK passe sur DX12.
-		// 16 (64 o) était TROP PETIT : la grille infinie (GridPC 96 o) et Glow2D
-		// (96 o) débordaient → SetGraphicsRoot32BitConstants hors bornes →
-		// root arguments corrompus (table de descripteurs) → DEVICE REMOVED
-		// 0x887A0001 aléatoire (cause racine du hang DX12, diag debug layer
-		// 2026-07-22). Coût root sig : 32 + 2 tables = 34/64 DWORDs, OK.
+		constexpr uint32 ROOT_CONSTANTS = 0; ///< b0 space1 (PushConstants)
+		/// @brief 32 DWORDs = 128 o : aligné sur la garantie minimale Vulkan
+		/// (maxPushConstantsSize >= 128) pour que tout PC légal VK passe sur DX12.
+		/// 16 (64 o) était TROP PETIT : la grille infinie (GridPC 96 o) et Glow2D
+		/// (96 o) débordaient → SetGraphicsRoot32BitConstants hors bornes →
+		/// root arguments corrompus (table de descripteurs) → DEVICE REMOVED
+		/// 0x887A0001 aléatoire (cause racine du hang DX12, diag debug layer
+		/// 2026-07-22). Coût root sig : 32 + 2 tables = 34/64 DWORDs, OK.
 		constexpr uint32 NUM_ROOT_CONSTANT_DWORDS = 32;
-		constexpr uint32 TABLE_CBV_SRV_UAV = 1; // table : CBV b0-31, SRV t0-31, UAV u0-7 (space0)
-		constexpr uint32 TABLE_SAMPLER = 2;		// table : SAMPLER s0-31 (space0)
+		constexpr uint32 TABLE_CBV_SRV_UAV = 1; ///< table : CBV b0-31, SRV t0-31, UAV u0-7 (space0)
+		constexpr uint32 TABLE_SAMPLER = 2;		///< table : SAMPLER s0-31 (space0)
+		/// @brief Nombre de paramètres de la signature racine.
 		constexpr uint32 NUM_PARAMS = 3;
 
-		// Plages couvertes + disposition dans le bloc contigu du ring CBV/SRV/UAV.
-		// NUM_CBV élargi 16→32 (2026-06-23) : le générateur NkSL émet le Material Parameter
-		// Collection (MPC_UBO) en register(b25) — au-delà de b15. Mapping DIRECT par numéro de
-		// binding (cohérent avec SRV t16..t27 qui marche déjà). Tables de descripteurs → la
-		// limite Tier 1 des 14 CBV en root descriptor NE s'applique PAS (OK tout GPU Tier 2+).
+		/// @brief Plages couvertes + disposition dans le bloc contigu du ring CBV/SRV/UAV.
+		/// NUM_CBV élargi 16→32 (2026-06-23) : le générateur NkSL émet le Material Parameter
+		/// Collection (MPC_UBO) en register(b25) : au-delà de b15. Mapping DIRECT par numéro de
+		/// binding (cohérent avec SRV t16..t27 qui marche déjà). Tables de descripteurs → la
+		/// limite Tier 1 des 14 CBV en root descriptor NE s'applique PAS (OK tout GPU Tier 2+).
 		constexpr uint32 NUM_CBV = 32;
-		constexpr uint32 OFF_CBV = 0; // b0..b31 → bloc[0..31]
-		// (01/12/2026) NUM_SRV et NUM_SAMP 32 -> 40 : les reflets dans l'ecran lisent t32-t35 / s32-s35 (jeu
-		// global de NkRender3D) ; hors de la signature racine, le pipeline les refusait. Bloc par dessin 72 -> 80
-		// (anneau agrandi d'autant : NkDirectX12Device.cpp). Avant : NUM_SRV = 32, NUM_SAMP = 32.
+		constexpr uint32 OFF_CBV = 0; ///< b0..b31 → bloc[0..31]
+		/// @brief (01/12/2026) NUM_SRV et NUM_SAMP 32 -> 40 : les reflets dans l'ecran lisent t32-t35 / s32-s35 (jeu
+		/// global de NkRender3D) ; hors de la signature racine, le pipeline les refusait. Bloc par dessin 72 -> 80
+		/// (anneau agrandi d'autant : NkDirectX12Device.cpp). Avant : NUM_SRV = 32, NUM_SAMP = 32.
 		constexpr uint32 NUM_SRV = 40;
-		constexpr uint32 OFF_SRV = OFF_CBV + NUM_CBV; // t0..t39 → bloc[32..71]
+		constexpr uint32 OFF_SRV = OFF_CBV + NUM_CBV; ///< t0..t39 → bloc[32..71]
+		/// @brief Nombre d'emplacements d'accès en lecture et en écriture.
 		constexpr uint32 NUM_UAV = 8;
-		constexpr uint32 OFF_UAV = OFF_SRV + NUM_SRV;			// u0..u7  → bloc[64..71]
-		constexpr uint32 BLOCK_CBV_SRV_UAV = OFF_UAV + NUM_UAV; // 72 descripteurs / draw
+		constexpr uint32 OFF_UAV = OFF_SRV + NUM_SRV;			///< u0..u7  → bloc[64..71]
+		constexpr uint32 BLOCK_CBV_SRV_UAV = OFF_UAV + NUM_UAV; ///< 72 descripteurs / draw
 		// Les samplers combinés suivent le numéro de leur texture (tN/sN) → couvrir s0..s31.
-		constexpr uint32 NUM_SAMP = 40;			   // 32 -> 40
-		constexpr uint32 BLOCK_SAMPLER = NUM_SAMP; // 32 samplers / draw
+		constexpr uint32 NUM_SAMP = 40;			   ///< 32 -> 40
+		constexpr uint32 BLOCK_SAMPLER = NUM_SAMP; ///< 32 samplers / draw
 	} // namespace NkDX12RootLayout
 
 	// =============================================================================
@@ -183,14 +185,14 @@ namespace nkentseu {
 	 *       Les indices de vues valent UINT_MAX tant que la vue n'existe pas.
 	 */
 	struct NkDX12Buffer {
-			ComPtr<ID3D12Resource> resource;
-			D3D12_GPU_VIRTUAL_ADDRESS gpuAddr = 0;
-			void *mapped = nullptr; // persistently mapped si upload/readback
-			NkBufferDesc desc;
-			D3D12_RESOURCE_STATES state = D3D12_RESOURCE_STATE_COMMON;
-			UINT cbvIdx = UINT_MAX; // index dans le descriptor heap CBV/SRV/UAV
-			UINT srvIdx = UINT_MAX;
-			UINT uavIdx = UINT_MAX;
+			ComPtr<ID3D12Resource> resource; ///< ressource native
+			D3D12_GPU_VIRTUAL_ADDRESS gpuAddr = 0; ///< adresse du tampon côté carte
+			void *mapped = nullptr; ///< persistently mapped si upload/readback
+			NkBufferDesc desc; ///< description donnée à la création
+			D3D12_RESOURCE_STATES state = D3D12_RESOURCE_STATE_COMMON; ///< état courant de la ressource
+			UINT cbvIdx = UINT_MAX; ///< index dans le descriptor heap CBV/SRV/UAV
+			UINT srvIdx = UINT_MAX; ///< indice de la vue de lecture dans son tas ; UINT_MAX : aucune
+			UINT uavIdx = UINT_MAX; ///< indice de la vue de lecture et d'écriture dans son tas ; UINT_MAX : aucune
 	};
 
 	/**
@@ -201,15 +203,15 @@ namespace nkentseu {
 	 *       (DXGI l'exige avant un redimensionnement).
 	 */
 	struct NkDX12Texture {
-			ComPtr<ID3D12Resource> resource;
-			NkTextureDesc desc;
-			UINT rtvIdx = UINT_MAX;
-			UINT dsvIdx = UINT_MAX;
-			UINT srvIdx = UINT_MAX;
-			UINT uavIdx = UINT_MAX;
-			D3D12_RESOURCE_STATES state = D3D12_RESOURCE_STATE_COMMON;
-			bool isSwapchain = false;
-			DXGI_FORMAT format = DXGI_FORMAT_R8G8B8A8_UNORM;
+			ComPtr<ID3D12Resource> resource; ///< ressource native
+			NkTextureDesc desc; ///< description donnée à la création
+			UINT rtvIdx = UINT_MAX; ///< indice de la vue de cible de couleur dans son tas ; UINT_MAX : aucune
+			UINT dsvIdx = UINT_MAX; ///< indice de la vue de profondeur dans son tas ; UINT_MAX : aucune
+			UINT srvIdx = UINT_MAX; ///< indice de la vue de lecture dans son tas ; UINT_MAX : aucune
+			UINT uavIdx = UINT_MAX; ///< indice de la vue de lecture et d'écriture dans son tas ; UINT_MAX : aucune
+			D3D12_RESOURCE_STATES state = D3D12_RESOURCE_STATE_COMMON; ///< état courant de la ressource
+			bool isSwapchain = false; ///< vrai : image de la chaîne de présentation, que le device ne détruit pas
+			DXGI_FORMAT format = DXGI_FORMAT_R8G8B8A8_UNORM; ///< format natif
 	};
 
 	/**
@@ -217,7 +219,7 @@ namespace nkentseu {
 	 * @brief Un échantillonneur D3D12 : son indice dans le tas STAGING des échantillonneurs (UINT_MAX : aucun).
 	 */
 	struct NkDX12Sampler {
-			UINT heapIdx = UINT_MAX;
+			UINT heapIdx = UINT_MAX; ///< indice de l'échantillonneur dans son tas ; UINT_MAX : aucun
 	};
 
 	/**
@@ -225,7 +227,7 @@ namespace nkentseu {
 	 * @brief Le code compilé d'un étage de nuanceur (DXBC ou DXIL) ; vide si l'étage est absent.
 	 */
 	struct NkDX12ShaderStage {
-			NkVector<uint8> bytecode; // DXBC ou DXIL
+			NkVector<uint8> bytecode; ///< DXBC ou DXIL
 
 			/**
 			 * @fn bc
@@ -242,8 +244,9 @@ namespace nkentseu {
 	 * @brief Un nuanceur D3D12 : un étage par type (sommets, pixels, calcul, géométrie, coque, domaine).
 	 */
 	struct NkDX12Shader {
+			/// @brief le code de chaque étage : sommets, pixels, calcul, géométrie, coque, domaine
 			NkDX12ShaderStage vs, ps, cs, gs, hs, ds;
-			ComPtr<ID3DBlob> vsBlob; // pour InputLayout
+			ComPtr<ID3DBlob> vsBlob; ///< pour InputLayout
 	};
 
 	/**
@@ -253,10 +256,11 @@ namespace nkentseu {
 	 *       formats reçoit une variante, construite au premier usage (ResolvePipelineForRenderPass).
 	 */
 	struct NkDX12Pipeline {
-			ComPtr<ID3D12PipelineState> pso;
-			ComPtr<ID3D12RootSignature> rootSig;
-			bool isCompute = false;
-			D3D12_PRIMITIVE_TOPOLOGY topology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+			ComPtr<ID3D12PipelineState> pso; ///< état de pipeline natif
+			ComPtr<ID3D12RootSignature> rootSig; ///< signature racine
+			bool isCompute = false; ///< vrai : pipeline (ou nuanceur) de calcul
+			D3D12_PRIMITIVE_TOPOLOGY topology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST; ///< sorte de primitive
+			/// @brief octets d'un sommet à l'autre, par flux
 			uint32 vertexStrides[D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT] = {};
 
 			// ── Fix #613 (RENDER_TARGET_FORMAT_MISMATCH) : variantes PSO par formats de RP ──
@@ -265,12 +269,12 @@ namespace nkentseu {
 			// DIFFÉRENTS selon la config (HDR R16F vs swapchain BGRA vs LDR RGBA8). On garde
 			// donc le desc d'origine + une table {signature formats → PSO} pour reconstruire/
 			// cacher la bonne variante au 1er bind dans une passe (cf. ResolvePipelineForRenderPass).
-			NkGraphicsPipelineDesc desc; // desc d'origine (graphics only)
-			uint64 baseFmtSig = 0;		 // signature du PSO de base (.pso)
+			NkGraphicsPipelineDesc desc; ///< desc d'origine (graphics only)
+			uint64 baseFmtSig = 0;		 ///< signature du PSO de base (.pso)
 
 			// Variantes additionnelles : signature formats -> PSO. Le PSO de base (baseFmtSig)
 			// reste dans .pso ; on ne stocke ici que les formats DIFFÉRENTS rencontrés au bind.
-			// NkVector volontairement (2-4 variantes max, scan linéaire) — l'ancien
+			// NkVector volontairement (2-4 variantes max, scan linéaire) : l'ancien
 			// NkUnorderedMap<uint64, ComPtr> PERDAIT la valeur stockée
 			// (variants[sig]=pso puis Find(sig) → ComPtr NULL, diag 2026-07-22) →
 			// la variante était reconstruite CHAQUE frame et l'ancienne relâchée en
@@ -281,11 +285,11 @@ namespace nkentseu {
 			 * @brief Une variante du PSO : la signature des formats de passe et le PSO construit pour eux.
 			 */
 			struct NkPsoVariant {
-					uint64 sig = 0;
-					ComPtr<ID3D12PipelineState> pso;
+					uint64 sig = 0; ///< signature des formats de la passe
+					ComPtr<ID3D12PipelineState> pso; ///< état de pipeline natif
 			};
 
-			NkVector<NkPsoVariant> variants;
+			NkVector<NkPsoVariant> variants; ///< variantes du pipeline, par formats de passe
 	};
 
 	/**
@@ -293,7 +297,7 @@ namespace nkentseu {
 	 * @brief Une passe de rendu D3D12 : D3D12 n'a pas d'objet passe, seule la description est gardée.
 	 */
 	struct NkDX12RenderPass {
-			NkRenderPassDesc desc;
+			NkRenderPassDesc desc; ///< description donnée à la création
 	};
 
 	/**
@@ -303,16 +307,16 @@ namespace nkentseu {
 	 *       pour que les PSO créés contre ce framebuffer aient les bons formats.
 	 */
 	struct NkDX12Framebuffer {
-			UINT rtvIdxs[8] = {};
-			uint64 colorTexIds[8] = {};
-			UINT rtvCount = 0;
-			UINT dsvIdx = UINT_MAX;
-			uint64 depthTexId = 0;
-			uint32 w = 0, h = 0;
-			// RP synthetise depuis les formats des attachments (cause A ecran noir DX12) :
-			// permet a GetFramebufferRenderPass() de renvoyer un RP dont les formats RTV/DSV
-			// correspondent au FB. Sinon le renderer cree ses PSO sans format => fallback
-			// swapchain B8G8R8A8 => RENDER_TARGET_FORMAT_MISMATCH_PIPELINE_STATE (#613).
+			UINT rtvIdxs[8] = {}; ///< indices des vues de cible de couleur
+			uint64 colorTexIds[8] = {}; ///< identifiants des textures de couleur
+			UINT rtvCount = 0; ///< nombre de cibles de couleur
+			UINT dsvIdx = UINT_MAX; ///< indice de la vue de profondeur dans son tas ; UINT_MAX : aucune
+			uint64 depthTexId = 0; ///< identifiant de la texture de profondeur ; 0 : aucune
+			uint32 w = 0, h = 0; ///< taille, en pixels
+			/// @brief RP synthetise depuis les formats des attachments (cause A ecran noir DX12) :
+			/// permet a GetFramebufferRenderPass() de renvoyer un RP dont les formats RTV/DSV
+			/// correspondent au FB. Sinon le renderer cree ses PSO sans format => fallback
+			/// swapchain B8G8R8A8 => RENDER_TARGET_FORMAT_MISMATCH_PIPELINE_STATE (#613).
 			NkRenderPassHandle renderPassHandle{};
 	};
 
@@ -321,7 +325,7 @@ namespace nkentseu {
 	 * @brief Une disposition de jeu de descripteurs D3D12 : seule la description est gardée.
 	 */
 	struct NkDX12DescSetLayout {
-			NkDescriptorSetLayoutDesc desc;
+			NkDescriptorSetLayoutDesc desc; ///< description donnée à la création
 	};
 
 	/**
@@ -337,15 +341,15 @@ namespace nkentseu {
 			 * l'échantillonneur.
 			 */
 			struct Binding {
-					uint32 slot = 0;
-					NkDescriptorType type{};
-					uint64 bufId = 0;
-					uint64 texId = 0;
-					uint64 sampId = 0;
+					uint32 slot = 0; ///< numéro de la liaison
+					NkDescriptorType type{}; ///< sorte de descripteur
+					uint64 bufId = 0; ///< identifiant du tampon lié ; 0 : aucun
+					uint64 texId = 0; ///< identifiant de la texture liée ; 0 : aucune
+					uint64 sampId = 0; ///< identifiant de l'échantillonneur lié ; 0 : aucun
 			};
 
-			NkVector<Binding> bindings;
-			uint64 layoutId = 0;
+			NkVector<Binding> bindings; ///< les liaisons écrites dans le jeu
+			uint64 layoutId = 0; ///< identifiant de la disposition du jeu
 	};
 
 	// =============================================================================
@@ -356,10 +360,10 @@ namespace nkentseu {
 	 * @brief Ce qui appartient à une image en vol : son allocateur de commandes, sa barrière et la valeur attendue.
 	 */
 	struct NkDX12FrameData {
-			ComPtr<ID3D12CommandAllocator> allocator;
-			ComPtr<ID3D12Fence> fence;
-			UINT64 fenceValue = 0;
-			HANDLE fenceEvent = nullptr;
+			ComPtr<ID3D12CommandAllocator> allocator; ///< allocateur de commandes de l'image
+			ComPtr<ID3D12Fence> fence; ///< barrière de l'image
+			UINT64 fenceValue = 0; ///< valeur attendue de la barrière
+			HANDLE fenceEvent = nullptr; ///< événement du système signalé par la barrière
 
 			/**
 			 * @fn WaitAndReset
@@ -400,127 +404,249 @@ namespace nkentseu {
 	 */
 	class NkDirectX12Device final : public NkIDevice {
 		public:
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkDirectX12Device() = default;
+			/// @brief Détruit le device (dorsal DirectX12).
 			~NkDirectX12Device() override;
 
+			/// @brief Initialise le périphérique à partir d'un bloc d'initialisation commun à tous les dorsaux (dorsal
+			///        DirectX12).
+			/// @copydetails NkIDevice::Initialize
 			bool Initialize(const NkDeviceInitInfo &init) override;
+			/// @brief Libère toutes les ressources du périphérique ; il n'est plus utilisable ensuite (dorsal
+			///        DirectX12).
+			/// @copydetails NkIDevice::Shutdown
 			void Shutdown() override;
 
+			/// @brief Dit si le périphérique est initialisé et utilisable (dorsal DirectX12).
+			/// @copydetails NkIDevice::IsValid
 			bool IsValid() const override {
 				return mIsValid;
 			}
 
+			/// @brief Donne l'API graphique du dorsal (dorsal DirectX12).
+			/// @copydetails NkIDevice::GetApi
 			NkGraphicsApi GetApi() const override {
 				return NkGraphicsApi::NK_GraphicsApi_DX12;
 			}
 
+			/// @brief Donne les capacités du périphérique (dorsal DirectX12).
+			/// @copydetails NkIDevice::GetCaps
 			const NkDeviceCaps &GetCaps() const override {
 				return mCaps;
 			}
 
+			/// @brief Crée un tampon GPU (dorsal DirectX12).
+			/// @copydetails NkIDevice::CreateBuffer
 			NkBufferHandle CreateBuffer(const NkBufferDesc &d) override;
+			/// @brief Détruit un tampon (dorsal DirectX12).
+			/// @copydetails NkIDevice::DestroyBuffer
 			void DestroyBuffer(NkBufferHandle &h) override;
+			/// @brief Copie des octets du CPU dans un tampon et attend la fin de la copie (dorsal DirectX12).
+			/// @copydetails NkIDevice::WriteBuffer
 			bool WriteBuffer(NkBufferHandle, const void *, uint64, uint64) override;
+			/// @brief Copie des octets du CPU dans un tampon par un tampon de transit, sans attendre (dorsal
+			///        DirectX12).
+			/// @copydetails NkIDevice::WriteBufferAsync
 			bool WriteBufferAsync(NkBufferHandle, const void *, uint64, uint64) override;
+			/// @brief Relit le contenu d'un tampon vers le CPU, en attendant le GPU (dorsal DirectX12).
+			/// @copydetails NkIDevice::ReadBuffer
 			bool ReadBuffer(NkBufferHandle, void *, uint64, uint64) override;
+			/// @brief Projette une partie d'un tampon dans la mémoire du CPU (tampons d'envoi ou de relecture) (dorsal
+			///        DirectX12).
+			/// @copydetails NkIDevice::MapBuffer
 			NkMappedMemory MapBuffer(NkBufferHandle, uint64, uint64) override;
+			/// @brief Termine la projection ouverte par MapBuffer (dorsal DirectX12).
+			/// @copydetails NkIDevice::UnmapBuffer
 			void UnmapBuffer(NkBufferHandle) override;
 
+			/// @brief Crée une texture (dorsal DirectX12).
+			/// @copydetails NkIDevice::CreateTexture
 			NkTextureHandle CreateTexture(const NkTextureDesc &d) override;
+			/// @brief Détruit une texture (dorsal DirectX12).
+			/// @copydetails NkIDevice::DestroyTexture
 			void DestroyTexture(NkTextureHandle &h) override;
+			/// @brief Remplit le mip 0, couche 0, d'une texture 2D entière et attend la fin de la copie (dorsal
+			///        DirectX12).
+			/// @copydetails NkIDevice::WriteTexture
 			bool WriteTexture(NkTextureHandle, const void *, uint32) override;
+			/// @brief Remplit une boîte d'un mip et d'une couche d'une texture, et attend la fin de la copie (dorsal
+			///        DirectX12).
+			/// @copydetails NkIDevice::WriteTextureRegion
 			bool WriteTextureRegion(NkTextureHandle, const void *, uint32, uint32, uint32, uint32, uint32, uint32,
 									uint32, uint32, uint32) override;
+			/// @brief Calcule tous les niveaux de mip d'une texture à partir du niveau 0, en attendant la fin (dorsal
+			///        DirectX12).
+			/// @copydetails NkIDevice::GenerateMipmaps
 			bool GenerateMipmaps(NkTextureHandle, NkFilter) override;
 
+			/// @brief Crée un échantillonneur (dorsal DirectX12).
+			/// @copydetails NkIDevice::CreateSampler
 			NkSamplerHandle CreateSampler(const NkSamplerDesc &d) override;
+			/// @brief Détruit un échantillonneur (dorsal DirectX12).
+			/// @copydetails NkIDevice::DestroySampler
 			void DestroySampler(NkSamplerHandle &h) override;
 
+			/// @brief Crée un nuanceur à partir de ses étapes (le dorsal lit la source ou le binaire qui le concerne)
+			///        (dorsal DirectX12).
+			/// @copydetails NkIDevice::CreateShader
 			NkShaderHandle CreateShader(const NkShaderDesc &d) override;
+			/// @brief Détruit un nuanceur (dorsal DirectX12).
+			/// @copydetails NkIDevice::DestroyShader
 			void DestroyShader(NkShaderHandle &h) override;
 
+			/// @brief Crée un pipeline graphique (dorsal DirectX12).
+			/// @copydetails NkIDevice::CreateGraphicsPipeline
 			NkPipelineHandle CreateGraphicsPipeline(const NkGraphicsPipelineDesc &d) override;
+			/// @brief Crée un pipeline de calcul (dorsal DirectX12).
+			/// @copydetails NkIDevice::CreateComputePipeline
 			NkPipelineHandle CreateComputePipeline(const NkComputePipelineDesc &d) override;
+			/// @brief Détruit un pipeline, graphique ou de calcul (dorsal DirectX12).
+			/// @copydetails NkIDevice::DestroyPipeline
 			void DestroyPipeline(NkPipelineHandle &h) override;
 
+			/// @brief Crée une passe de rendu (dorsal DirectX12).
+			/// @copydetails NkIDevice::CreateRenderPass
 			NkRenderPassHandle CreateRenderPass(const NkRenderPassDesc &d) override;
+			/// @brief Détruit une passe de rendu (dorsal DirectX12).
+			/// @copydetails NkIDevice::DestroyRenderPass
 			void DestroyRenderPass(NkRenderPassHandle &h) override;
+			/// @brief Crée un framebuffer qui relie une passe à des textures réelles (dorsal DirectX12).
+			/// @copydetails NkIDevice::CreateFramebuffer
 			NkFramebufferHandle CreateFramebuffer(const NkFramebufferDesc &d) override;
+			/// @brief Détruit un framebuffer (dorsal DirectX12).
+			/// @copydetails NkIDevice::DestroyFramebuffer
 			void DestroyFramebuffer(NkFramebufferHandle &h) override;
 
+			/// @brief Donne le framebuffer de la chaîne d'échange pour l'image courante (fenêtre principale) (dorsal
+			///        DirectX12).
+			/// @copydetails NkIDevice::GetSwapchainFramebuffer
 			NkFramebufferHandle GetSwapchainFramebuffer() const override {
 				return mSwapchainFBs[mBackBufferIdx];
 			}
 
+			/// @brief Donne la passe de rendu de la chaîne d'échange (dorsal DirectX12).
+			/// @copydetails NkIDevice::GetSwapchainRenderPass
 			NkRenderPassHandle GetSwapchainRenderPass() const override {
 				return mSwapchainRP;
 			}
 
-			// Cause A : renvoie le RP synthetise au CreateFramebuffer (formats RTV/DSV reels
-			// du FB) pour que les PSO offscreen ne tombent pas sur le fallback swapchain.
+			/// @brief Cause A : renvoie le RP synthetise au CreateFramebuffer (formats RTV/DSV reels
+			/// du FB) pour que les PSO offscreen ne tombent pas sur le fallback swapchain.
 			NkRenderPassHandle GetFramebufferRenderPass(NkFramebufferHandle fb) const override;
 
-			// Format REEL du backbuffer (cf. CreateSwapchain : B8G8R8A8_UNORM + RTV sans desc).
-			// Doit matcher, sinon les PSO des passes qui ecrivent le swapchain sont bakes en
-			// SRGB et D3D12 rejette le draw (#613 format mismatch).
+			/// @brief Format REEL du backbuffer (cf. CreateSwapchain : B8G8R8A8_UNORM + RTV sans desc).
+			/// Doit matcher, sinon les PSO des passes qui ecrivent le swapchain sont bakes en
+			/// SRGB et D3D12 rejette le draw (#613 format mismatch).
 			NkGPUFormat GetSwapchainFormat() const override {
 				return NkGPUFormat::NK_GPUFormat_BGRA8_Unorm;
 			}
 
+			/// @brief Donne le format de profondeur de la chaîne d'échange (dorsal DirectX12).
+			/// @copydetails NkIDevice::GetSwapchainDepthFormat
 			NkGPUFormat GetSwapchainDepthFormat() const override {
 				return NkGPUFormat::NK_GPUFormat_D32_Float;
 			}
 
+			/// @brief Donne la largeur de la chaîne d'échange (dorsal DirectX12).
+			/// @copydetails NkIDevice::GetSwapchainWidth
 			uint32 GetSwapchainWidth() const override {
 				return mWidth;
 			}
 
+			/// @brief Donne la hauteur de la chaîne d'échange (dorsal DirectX12).
+			/// @copydetails NkIDevice::GetSwapchainHeight
 			uint32 GetSwapchainHeight() const override {
 				return mHeight;
 			}
 
+			/// @brief Crée une disposition de jeu de descripteurs, partageable entre plusieurs jeux (dorsal DirectX12).
+			/// @copydetails NkIDevice::CreateDescriptorSetLayout
 			NkDescSetHandle CreateDescriptorSetLayout(const NkDescriptorSetLayoutDesc &d) override;
+			/// @brief Détruit une disposition de jeu de descripteurs (dorsal DirectX12).
+			/// @copydetails NkIDevice::DestroyDescriptorSetLayout
 			void DestroyDescriptorSetLayout(NkDescSetHandle &h) override;
+			/// @brief Alloue un jeu de descripteurs d'après une disposition (dorsal DirectX12).
+			/// @copydetails NkIDevice::AllocateDescriptorSet
 			NkDescSetHandle AllocateDescriptorSet(NkDescSetHandle layoutHandle) override;
+			/// @brief Libère un jeu de descripteurs (dorsal DirectX12).
+			/// @copydetails NkIDevice::FreeDescriptorSet
 			void FreeDescriptorSet(NkDescSetHandle &h) override;
+			/// @brief Écrit des ressources dans des jeux de descripteurs (dorsal DirectX12).
+			/// @copydetails NkIDevice::UpdateDescriptorSets
 			void UpdateDescriptorSets(const NkDescriptorWrite *w, uint32 n) override;
 
+			/// @brief Crée un tampon de commandes (dorsal DirectX12).
+			/// @copydetails NkIDevice::CreateCommandBuffer
 			NkICommandBuffer *CreateCommandBuffer(NkCommandBufferType t) override;
+			/// @brief Détruit un tampon de commandes (dorsal DirectX12).
+			/// @copydetails NkIDevice::DestroyCommandBuffer
 			void DestroyCommandBuffer(NkICommandBuffer *&cb) override;
 
+			/// @brief Soumet des tampons de commandes à la file graphique (dorsal DirectX12).
+			/// @copydetails NkIDevice::Submit
 			void Submit(NkICommandBuffer *const *cbs, uint32 n, NkFenceHandle fence) override;
+			/// @brief Soumet un tampon de commandes puis présente l'image de la chaîne d'échange (le cas courant)
+			///        (dorsal DirectX12).
+			/// @copydetails NkIDevice::SubmitAndPresent
 			void SubmitAndPresent(NkICommandBuffer *cb) override;
+			/// @brief Crée une barrière que le CPU peut attendre (dorsal DirectX12).
+			/// @copydetails NkIDevice::CreateFence
 			NkFenceHandle CreateFence(bool signaled) override;
+			/// @brief Détruit une barrière (dorsal DirectX12).
+			/// @copydetails NkIDevice::DestroyFence
 			void DestroyFence(NkFenceHandle &h) override;
+			/// @brief Attend qu'une barrière soit signalée (dorsal DirectX12).
+			/// @copydetails NkIDevice::WaitFence
 			bool WaitFence(NkFenceHandle f, uint64 to) override;
+			/// @brief Dit, sans attendre, si une barrière est signalée (dorsal DirectX12).
+			/// @copydetails NkIDevice::IsFenceSignaled
 			bool IsFenceSignaled(NkFenceHandle f) override;
+			/// @brief Remet une barrière à l'état non signalé (dorsal DirectX12).
+			/// @copydetails NkIDevice::ResetFence
 			void ResetFence(NkFenceHandle f) override;
+			/// @brief Attend que le GPU ait fini tout le travail soumis ; coûteux, à réserver aux fermetures et
+			///        rechargements (dorsal DirectX12).
+			/// @copydetails NkIDevice::WaitIdle
 			void WaitIdle() override;
 
+			/// @brief Commence une image : attend que son emplacement dans l'anneau soit libre et acquiert l'image de
+			///        la chaîne d'échange (dorsal DirectX12).
+			/// @copydetails NkIDevice::BeginFrame
 			bool BeginFrame(NkFrameContext &frame) override;
+			/// @brief Termine l'image ouverte par BeginFrame et passe à l'emplacement suivant (dorsal DirectX12).
+			/// @copydetails NkIDevice::EndFrame
 			void EndFrame(NkFrameContext &frame) override;
 
+			/// @brief Donne l'indice de l'image courante dans l'anneau des images en vol (dorsal DirectX12).
+			/// @copydetails NkIDevice::GetFrameIndex
 			uint32 GetFrameIndex() const override {
 				return mFrameIndex;
 			}
 
+			/// @brief Donne le nombre d'images que le CPU peut préparer d'avance (dorsal DirectX12).
+			/// @copydetails NkIDevice::GetMaxFramesInFlight
 			uint32 GetMaxFramesInFlight() const override {
 				return MAX_FRAMES;
 			}
 
+			/// @brief Donne le numéro global de l'image courante (dorsal DirectX12).
+			/// @copydetails NkIDevice::GetFrameNumber
 			uint64 GetFrameNumber() const override {
 				return mFrameNumber;
 			}
 
-			// (15/12/2026, A3) LE CHRONO GPU DX12, le contrat de NkVulkanDevice : le tampon de commandes
-			// ecrit WriteTimestamp(2k) puis (2k + 1) ; GetTimestampResult(k) rend, en NANOSECONDES, le plus ancien
-			// resultat disponible du chrono k et le consomme. Un tas de requetes TIMESTAMP (une tranche par image en
-			// vol) ; chaque tampon de commandes RESOUT ses propres requetes a sa fermeture (ResolveQueryData vers un
-			// tampon de relecture) ; la tranche est lue dans BeginFrame, apres l'attente de la barriere de l'image
-			// (frequence de la file graphique). Rien n'est cree tant que personne ne mesure. Avant : aucun horodatage
-			// sous DX12.
+			/// @brief (15/12/2026, A3) LE CHRONO GPU DX12, le contrat de NkVulkanDevice : le tampon de commandes
+			/// ecrit WriteTimestamp(2k) puis (2k + 1) ; GetTimestampResult(k) rend, en NANOSECONDES, le plus ancien
+			/// resultat disponible du chrono k et le consomme. Un tas de requetes TIMESTAMP (une tranche par image en
+			/// vol) ; chaque tampon de commandes RESOUT ses propres requetes a sa fermeture (ResolveQueryData vers un
+			/// tampon de relecture) ; la tranche est lue dans BeginFrame, apres l'attente de la barriere de l'image
+			/// (frequence de la file graphique). Rien n'est cree tant que personne ne mesure. Avant : aucun horodatage
+			/// sous DX12.
 			bool GetTimestampResult(uint32 index, uint64 &t0, uint64 &t1) override;
 
+			/// @brief Donne la durée d'un tic d'horodatage GPU (dorsal DirectX12).
+			/// @copydetails NkIDevice::GetTimestampPeriodNs
 			float32 GetTimestampPeriodNs() override {
 				return 1.f; // les resultats sont deja convertis en nanosecondes (GetTimestampFrequency)
 			}
@@ -546,12 +672,19 @@ namespace nkentseu {
 			 */
 			void Dx12ChronoResolve(ID3D12GraphicsCommandList *cl, uint32 slice, const uint64 mask[2]);
 
+			/// @brief Adapte la chaîne d'échange à une nouvelle taille de fenêtre (dorsal DirectX12).
+			/// @copydetails NkIDevice::OnResize
 			void OnResize(uint32 w, uint32 h) override;
 
+			/// @brief Donne l'objet natif du périphérique (VkDevice, ID3D12Device*...), pour l'interopérabilité (dorsal
+			///        DirectX12).
+			/// @copydetails NkIDevice::GetNativeDevice
 			void *GetNativeDevice() const override {
 				return mDevice.Get();
 			}
 
+			/// @brief Donne la file de commandes native (VkQueue, ID3D12CommandQueue*...) (dorsal DirectX12).
+			/// @copydetails NkIDevice::GetNativeCommandQueue
 			void *GetNativeCommandQueue() const override {
 				return mGraphicsQueue.Get();
 			}
@@ -794,7 +927,7 @@ namespace nkentseu {
 			// ── Fix #613 : résolution PSO ↔ render pass actif (par formats RTV/DSV) ──────
 			// Appelé par NkDirectX12CommandBuffer::BindGraphicsPipeline avec le RP de la passe
 			// courante (le renderPassHandle du framebuffer lié). Retourne le PSO de CE pipeline
-			// dont les formats RTV/DSV matchent ce RP — en réutilisant le PSO de base s'il
+			// dont les formats RTV/DSV matchent ce RP : en réutilisant le PSO de base s'il
 			// correspond déjà, sinon en construisant/cachant une variante. Ne touche PAS la
 			// root sig / topology / strides (identiques pour toutes les variantes).
 			// Retourne nullptr si le pipeline est invalide ou compute.
@@ -835,7 +968,7 @@ namespace nkentseu {
 			 */
 			NkDX12DescHeap &CbvSrvUavHeap() {
 				return mCbvSrvUavHeap;
-			} // STAGING (CPU) — source des copies
+			} // STAGING (CPU) : source des copies
 
 			/**
 			 * @fn SamplerHeap
@@ -853,7 +986,7 @@ namespace nkentseu {
 			 */
 			NkDX12DescHeap &CbvSrvUavRing() {
 				return mCbvSrvUavRing;
-			} // shader-visible — destination/draw
+			} // shader-visible : destination/draw
 
 			/**
 			 * @fn SamplerRing
@@ -1155,7 +1288,7 @@ namespace nkentseu {
 
 			// Mutex RÉCURSIF : certaines méthodes verrouillées appellent d'autres méthodes
 			// verrouillées sur le même thread (ex. CreateTexture → CreateBuffer pour le
-			// staging) — un mutex non-récursif provoquerait un auto-deadlock.
+			// staging) : un mutex non-récursif provoquerait un auto-deadlock.
 			mutable threading::NkRecursiveMutex mMutex;
 			NkDeviceInitInfo mInit{};
 			NkDeviceCaps mCaps{};

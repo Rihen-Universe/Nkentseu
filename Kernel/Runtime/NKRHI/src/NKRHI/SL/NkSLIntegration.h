@@ -6,7 +6,7 @@
 #ifndef __NKENTSEU_NKRHI_NKSLINTEGRATION_H__
 #define __NKENTSEU_NKRHI_NKSLINTEGRATION_H__
 // =============================================================================
-// NkSLIntegration.h  — v4.0
+// NkSLIntegration.h : v4.0
 //
 // CORRECTIONS :
 //   - GetCompiler() : singleton protégé par std::call_once (thread-safe)
@@ -58,19 +58,19 @@ namespace nkentseu {
 		// =============================================================================
 		// Conversion NkGraphicsApi → NkSLTarget
 		//
-		// ApiToTarget() — comportement par défaut (SPIR-V pour Vulkan, HLSL SM5 pour DX)
+		// ApiToTarget() : comportement par défaut (SPIR-V pour Vulkan, HLSL SM5 pour DX)
 		//   NK_GraphicsApi_OpenGL    → NK_SLTarget_GLSL
-		//   NK_GraphicsApi_Vulkan    → NK_SLTarget_SPIRV     (SPIR-V binaire — chemin recommandé)
+		//   NK_GraphicsApi_Vulkan    → NK_SLTarget_SPIRV     (SPIR-V binaire : chemin recommandé)
 		//   NK_GraphicsApi_DX11 → NK_SLTarget_HLSL_DX11 (SM5, fxc)
 		//   NK_GraphicsApi_DX12 → NK_SLTarget_HLSL_DX12 (SM6, dxc)
 		//   NK_GraphicsApi_Metal     → NK_SLTarget_MSL        (SPIRV-Cross auto si dispo)
 		//   NK_GraphicsApi_Software  → NK_SLTarget_Cplusplus
 		//
-		// ApiToGLSLTarget() — retourne toujours du GLSL texte (pas de SPIR-V)
+		// ApiToGLSLTarget() : retourne toujours du GLSL texte (pas de SPIR-V)
 		//   NK_GraphicsApi_Vulkan    → NK_SLTarget_GLSL_Vulkan (GLSL 4.50 avec set/binding Vulkan)
 		//   NK_GraphicsApi_OpenGL    → NK_SLTarget_GLSL
 		//
-		// ApiToHLSLTarget() — retourne le HLSL approprié selon la version DX
+		// ApiToHLSLTarget() : retourne le HLSL approprié selon la version DX
 		//   NK_GraphicsApi_DX12 → NK_SLTarget_HLSL_DX12
 		//   NK_GraphicsApi_DX11 → NK_SLTarget_HLSL_DX11
 		// =============================================================================
@@ -150,9 +150,9 @@ namespace nkentseu {
 		 * @brief Un nuanceur créé, la réflexion de son premier étage, et la réussite.
 		 */
 		struct NkShaderWithReflection {
-				NkShaderHandle handle;
-				NkSLReflection reflection;
-				bool success = false;
+				NkShaderHandle handle; ///< poignée du nuanceur créé ; invalide en cas d'échec
+				NkSLReflection reflection; ///< réflexion du nuanceur compilé
+				bool success = false; ///< vrai si la compilation et la création ont réussi
 		};
 
 		/**
@@ -262,7 +262,7 @@ namespace nkentseu {
 		NkVector<NkSLCompileError> Validate(const NkString &source, const NkString &filename = "shader");
 
 		// =============================================================================
-		// Debug — code généré
+		// Debug : code généré
 		// =============================================================================
 		/**
 		 * @fn GetGeneratedSource

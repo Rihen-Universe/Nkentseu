@@ -341,7 +341,7 @@ namespace nkentseu {
 
 		NkFenceHandle fence = mDevice->CreateFence(false);
 
-		// NkSubmitInfo uses raw pointer arrays — build local arrays on the stack.
+		// NkSubmitInfo uses raw pointer arrays : build local arrays on the stack.
 		NkICommandBuffer *cbs[] = {cmd};
 		static const NkPipelineStage kComputeStage = NkPipelineStage::NK_PipelineStage_Compute_Shader;
 

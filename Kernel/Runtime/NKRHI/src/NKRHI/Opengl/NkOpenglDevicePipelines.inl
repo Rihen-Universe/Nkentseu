@@ -113,7 +113,7 @@
 					break;
 			}
 				// IMPORTANT (ES) : glVertexAttribPointer/IPointer classiques exigent un
-				// buffer DEJA lie sur GL_ARRAY_BUFFER au moment de l'appel — hors, ici,
+				// buffer DEJA lie sur GL_ARRAY_BUFFER au moment de l'appel : hors, ici,
 				// à la création du pipeline, AUCUN vertex buffer n'est encore lié (il ne
 				// l'est que plus tard, par tirage, via glBindVertexBuffer). Les appeler
 				// ici capturait `offset` comme un POINTEUR CPU brut invalide dans le VAO
@@ -126,7 +126,7 @@
 				// du chemin desktop (glVertexArrayAttribFormat/Binding) juste en-dessous.
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 			// WebGL2 = ES 3.0 : le modele "vertex attrib binding" (glVertexAttribFormat/
-			// Binding/BindingDivisor, ES 3.1+) N'EXISTE PAS — les pointeurs glad sont
+			// Binding/BindingDivisor, ES 3.1+) N'EXISTE PAS : les pointeurs glad sont
 			// NULS ("GLAD: ERROR glVertexAttribFormat is NULL!" puis RuntimeError:
 			// null function, constate sous Chrome headless). Sur Web, le format des
 			// attributs est donc applique AU MOMENT DU BIND du vertex buffer, via
@@ -553,7 +553,7 @@
 						// 25 : glBindBufferRange leve alors INVALID_VALUE ("index out
 						// of range", constate 200+ fois/run, gl=30 range=1024) SANS
 						// etablir le binding. Aucun shader de la scene 3D ne lit ce
-						// bloc — on SAUTE le bind hors limite au lieu de spammer la
+						// bloc : on SAUTE le bind hors limite au lieu de spammer la
 						// console (un remap complet programme+range serait requis le
 						// jour ou un shader Web lira un bloc au-dela de la limite).
 						{
@@ -580,7 +580,7 @@
 				case NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler:
 					if (b.textureId) {
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-						// Unite remappee sous MAX_TEXTURE_IMAGE_UNITS=16 — MEME table
+						// Unite remappee sous MAX_TEXTURE_IMAGE_UNITS=16 : MEME table
 						// que le glUniform1i du link (NkWebRemapTexUnit), sinon la
 						// texture serait liee sur une unite que le shader ne lit pas.
 						glActiveTexture(GL_TEXTURE0 + NkWebRemapTexUnit(lb.binding));
@@ -599,7 +599,7 @@
 						// MEmu, cf. repli Android ci-dessous). Ils sont meme
 						// INDISPENSABLES ici : ANGLE valide au draw que toute texture
 						// depth lue par un sampler2DShadow a COMPARE_MODE actif
-						// (INVALID_OPERATION NATIF sinon, sans message console — le
+						// (INVALID_OPERATION NATIF sinon, sans message console : le
 						// draw PBR echouait ainsi en boucle, prog PBR + fbo offscreen,
 						// isole au post-callback glad). Le repli glTexParameteri ne
 						// peut pas exprimer "compare ON via tShadowAtlas et OFF via
@@ -609,7 +609,7 @@
 						glBindSampler(NkWebRemapTexUnit(lb.binding), b.samplerId);
 #elif defined(NK_OPENGL_ES)
 						// PAS de glBindSampler sur OpenGL ES : sur les pilotes GLES emules
-						// (MEmu/goldfish), lier un objet sampler corrompt la presentation —
+						// (MEmu/goldfish), lier un objet sampler corrompt la presentation
 						// le rendu continue sans la moindre erreur GL, eglSwapBuffers renvoie
 						// ok=1, mais le compositeur n'affiche plus que du NOIR (cause isolee
 						// par bisection de commandes, cf. rapport). On applique donc l'etat

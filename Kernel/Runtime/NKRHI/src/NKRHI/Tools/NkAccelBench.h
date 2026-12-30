@@ -2,7 +2,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
-// NkAccelBench.h — (13/11/2026, plan RTX etape 1) le banc des structures d'acceleration du RHI.
+// NkAccelBench.h : (13/11/2026, plan RTX etape 1) le banc des structures d'acceleration du RHI.
 // =============================================================================
 /**
  * @file NkAccelBench.h

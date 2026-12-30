@@ -3,7 +3,7 @@ classe: NkDeviceFactory
 ---
 # NkDeviceFactory
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 
 ## Résumé
 

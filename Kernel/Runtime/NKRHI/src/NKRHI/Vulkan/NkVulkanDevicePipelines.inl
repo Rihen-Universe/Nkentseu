@@ -175,7 +175,7 @@
 		VkPipelineRasterizationStateCreateInfo rsci{VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO};
 		rsci.polygonMode = ToVkPolygonMode(d.rasterizer.fillMode);
 		rsci.cullMode = ToVkCullMode(d.rasterizer.cullMode);
-		// COMPENSATION Y VULKAN — coherence viewport / winding.
+		// COMPENSATION Y VULKAN : coherence viewport / winding.
 		// Le moteur inverse Y sur Vulkan via un viewport a HAUTEUR NEGATIVE
 		// (NkViewport::flipY, cf. NkVulkanCommandBuffer::SetViewport). Vulkan
 		// determine le sens d'enroulement (winding) en coordonnees de FRAMEBUFFER,
@@ -751,7 +751,7 @@
 		VkDescriptorPoolCreateInfo dpci{VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO};
 		// UPDATE_AFTER_BIND_BIT : permet de updater un descriptor set tant qu'il
 		// est bindé à un cmd buffer (sans ce flag, vkUpdateDescriptorSets sur
-		// un set bindé invalide le cmd buffer entier — VUID-...commandBuffer-
+		// un set bindé invalide le cmd buffer entier : VUID-...commandBuffer-
 		// recording). Pattern Vulkan 1.2+ standard pour les renderers qui
 		// re-bindent textures/samplers entre draws (cas Render2D atlas, etc).
 		dpci.flags =

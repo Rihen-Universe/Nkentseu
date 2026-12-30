@@ -28,6 +28,7 @@ namespace nkentseu {
 		// ----------------------------------------------------------------------------
 		// 1. OpenGL (GLSL 4.30)
 		// ----------------------------------------------------------------------------
+		/// @brief Nuanceur de sommets de la grille, en GLSL pour OpenGL.
 		static const char *kVertexGL_GLSL = R"(
         #version 430 core
         layout(location = 0) in vec3 a_pos;
@@ -40,6 +41,7 @@ namespace nkentseu {
         }
         )";
 
+		/// @brief Nuanceur de fragments de la grille, en GLSL pour OpenGL.
 		static const char *kFragmentGL_GLSL = R"(
         #version 430 core
         in vec3 v_color;
@@ -52,6 +54,7 @@ namespace nkentseu {
 		// ----------------------------------------------------------------------------
 		// 2. Vulkan (GLSL 4.50 avec push constants)
 		// ----------------------------------------------------------------------------
+		/// @brief Nuanceur de sommets de la grille, en GLSL pour Vulkan.
 		static const char *kVertexVK_GLSL = R"(
         #version 450 core
         layout(location = 0) in vec3 a_pos;
@@ -66,6 +69,7 @@ namespace nkentseu {
         }
         )";
 
+		/// @brief Nuanceur de fragments de la grille, en GLSL pour Vulkan.
 		static const char *kFragmentVK_GLSL = R"(
         #version 450 core
         layout(location = 0) in vec3 v_color;
@@ -78,6 +82,7 @@ namespace nkentseu {
 		// ----------------------------------------------------------------------------
 		// 3. DirectX 11 (HLSL)
 		// ----------------------------------------------------------------------------
+		/// @brief Nuanceur de sommets de la grille, en HLSL pour DirectX 11.
 		static const char *kVertexDX11_HLSL = R"(
         cbuffer MVP : register(b0) {
             float4x4 u_mvp;
@@ -98,6 +103,7 @@ namespace nkentseu {
         }
         )";
 
+		/// @brief Nuanceur de fragments de la grille, en HLSL pour DirectX 11.
 		static const char *kFragmentDX11_HLSL = R"(
         struct PSInput {
             float4 pos : SV_POSITION;
@@ -111,6 +117,7 @@ namespace nkentseu {
 		// ----------------------------------------------------------------------------
 		// 4. DirectX 12 (HLSL avec root signature implicite)
 		// ----------------------------------------------------------------------------
+		/// @brief Nuanceur de sommets de la grille, en HLSL pour DirectX 12.
 		static const char *kVertexDX12_HLSL = R"(
         struct VSInput {
             float3 pos : POSITION;
@@ -129,6 +136,7 @@ namespace nkentseu {
         }
         )";
 
+		/// @brief Nuanceur de fragments de la grille, en HLSL pour DirectX 12.
 		static const char *kFragmentDX12_HLSL = R"(
         struct PSInput {
             float4 pos : SV_POSITION;

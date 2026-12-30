@@ -2,7 +2,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
-// NkRHI_Device_DX11.cpp — Backend DirectX 11.1
+// NkRHI_Device_DX11.cpp : Backend DirectX 11.1
 //
 // LEVIER NK_DX11_WARP (22/12/2026) : NK_DX11_WARP=1 (exactement) cree le peripherique en WARP, le
 // rasteriseur logiciel de Windows (le PROCESSEUR seul, aucun adaptateur materiel enumere ni ouvert) : pour mesurer
@@ -153,7 +153,7 @@ namespace nkentseu {
 #endif
 		// Headless / compute-only : pas de HWND -> device SANS swapchain (offscreen
 		// + compute). Le device DX11 lui-même n'exige pas de fenêtre ; seul le
-		// swapchain en a besoin. On ne rejette donc plus l'absence de HWND — c'est
+		// swapchain en a besoin. On ne rejette donc plus l'absence de HWND : c'est
 		// ce qui permet à NKAI (NKTensor) d'utiliser le GPU sans ouvrir de fenêtre.
 		const bool headless = (mHwnd == nullptr);
 		if (headless) {
@@ -351,7 +351,7 @@ namespace nkentseu {
 			CreateSwapchain(mWidth, mHeight);
 		QueryCaps();
 
-		// Pool de samplers partagés (s12..s15) — modèle static samplers pour les
+		// Pool de samplers partagés (s12..s15) : modèle static samplers pour les
 		// shaders NkSL→HLSL (cf. NkSLCodeGenHLSL kNkSLSamplerPoolBase). DX11 plafonne
 		// à 16 samplers : on mutualise un petit pool fixe au lieu d'un sampler par
 		// texture (PBR a ~24 textures). Les 4 significations correspondent aux slots
@@ -521,7 +521,7 @@ namespace nkentseu {
 		if (mContext) {
 			mContext->ClearState();
 		}
-		// Relâcher les ressources dépendantes de la taille — MAIS garder mSwapchain.
+		// Relâcher les ressources dépendantes de la taille : MAIS garder mSwapchain.
 		DestroyFramebuffer(mSwapchainFB);
 		DestroyRenderPass(mSwapchainRP);
 		{
@@ -542,7 +542,7 @@ namespace nkentseu {
 		HRESULT hr = mSwapchain->ResizeBuffers(mSwapchainBufferCount, w, h, DXGI_FORMAT_B8G8R8A8_UNORM,
 											   mAllowTearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0);
 		if (FAILED(hr)) {
-			// Repli dur : recréer intégralement (rare — device removed, etc.).
+			// Repli dur : recréer intégralement (rare, device removed, etc.).
 			NK_DX11_CHECK(hr, "ResizeBuffers");
 			NK_DX11_SAFE(mSwapchain);
 			CreateSwapchain(w, h);
@@ -1103,7 +1103,7 @@ namespace nkentseu {
 										pitch * NkFormatRowCount(desc.format, desc.height));
 			// ⚠️ `GenerateMips` ne fonctionne PAS sur un format par blocs : le
 			// materiel ne sait pas filtrer des blocs compresses. Un actif cuit
-			// porte ses mips, il ne passe donc jamais par ici — et si un appelant
+			// porte ses mips, il ne passe donc jamais par ici : et si un appelant
 			// le demandait quand meme, il faut qu'il le sache.
 			if (NkFormatIsBlockCompressed(desc.format))
 				logger.Warnf("[NkRHI_DX11] GenerateMips sur un format par blocs : ignore (les mips d'un "
@@ -1296,8 +1296,8 @@ namespace nkentseu {
 					//
 					// Ce que ca a produit, mesure le 2026-09-07 : `shadowalpha.frag`
 					// refuse par le pilote (`error X3004: undeclared identifier
-					// 'gl_fragcoord'`), donc l'ombre proportionnelle MORTE sur DX11 —
-					// un objet a 12 % d'opacite y projetait une ombre pleine — et
+					// 'gl_fragcoord'`), donc l'ombre proportionnelle MORTE sur DX11
+					// un objet a 12 % d'opacite y projetait une ombre pleine : et
 					// Rodolf reglait un parametre inerte sans que rien ne l'en avertisse.
 					// Le defaut de generation s'est corrige en cinquante lignes ; ce
 					// `continue` est la raison pour laquelle personne ne l'avait vu.
@@ -2190,7 +2190,7 @@ namespace nkentseu {
 		fb.generation = mGenerationDestructions;
 	}
 
-	// (02/12/2026, demande de noyaux-vitesse) le retour lu, jamais ignore : un HRESULT d'echec, ou un retrait du
+	// (02/12/2026) le retour lu, jamais ignore : un HRESULT d'echec, ou un retrait du
 	// peripherique, devient l'erreur nommee de NkIDevice (la premiere, journalisee une fois).
 	void NkDirectX11Device::CheckRemoval(const char *ou, HRESULT hr) {
 		if (mDeviceError != NkDeviceError::NK_DeviceError_None || NkRhiSubmitMutation())
@@ -2254,13 +2254,13 @@ namespace nkentseu {
 				return DXGI_FORMAT_D24_UNORM_S8_UINT;
 			// 🔴 LES HUIT FORMATS PAR BLOCS, PAS QUATRE. Le RHI en declare HUIT
 			// (`NkTypes.h:131-138`) ; ce commutateur n'en mappait que quatre, et
-			// les quatre variantes SRGB/SNORM tombaient au `default:` — c'est-a-dire
+			// les quatre variantes SRGB/SNORM tombaient au `default:` : c'est-a-dire
 			// sur `DXGI_FORMAT_R8G8B8A8_UNORM`, un format NON COMPRESSE de 4 octets
 			// par pixel.
 			//
 			// CE QUE CA PRODUISAIT, mesure le 2026-09-07 : une carte BC1 sRGB de
 			// 4096 etait creee comme RGBA8, puis `UpdateSubresource` recevait ses
-			// 8 Mo de blocs avec un pas de 8192 — le pilote lisait alors
+			// 8 Mo de blocs avec un pas de 8192 : le pilote lisait alors
 			// 8192 x 4096 = 33 Mo dans un tampon de 8 Mo. SIGSEGV dans
 			// `nvwgf2umx.dll`, a chaque relecture d'un actif cuit
 			// (`--demo=TexturesPBR`, tous les lancements apres le premier).
@@ -2270,7 +2270,7 @@ namespace nkentseu {
 			// produisait 25 erreurs GL. **Le trou existait dans les DEUX dorsaux ;
 			// seul celui d'OpenGL avait ete vu.** Quand un defaut de correspondance
 			// de formats est trouve dans un dorsal, il se cherche dans tous les
-			// autres le jour meme — c'est ce que je n'avais pas fait.
+			// autres le jour meme : c'est ce que je n'avais pas fait.
 			case NkGPUFormat::NK_GPUFormat_BC1_RGB_Unorm:
 				return DXGI_FORMAT_BC1_UNORM;
 			case NkGPUFormat::NK_GPUFormat_BC1_RGB_SRGB:

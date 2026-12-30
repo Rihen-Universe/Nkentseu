@@ -3,7 +3,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
-// NkRHI_Device_GL.h — Implémentation OpenGL du NkIDevice
+// NkRHI_Device_GL.h : Implémentation OpenGL du NkIDevice
 // Supporte OpenGL 4.3+ (compute, SSBO, DSA)
 // =============================================================================
 /**
@@ -140,7 +140,7 @@ namespace nkentseu {
 	 */
 	void NkOpenglApplyDescSet(NkOpenGLDevice *dev, uint64 setId, const NkVector<uint32> &dynOff);
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-	// WebGL2 (ES 3.0) : pas de modele attrib-binding (ES 3.1) — le vertex layout
+	// WebGL2 (ES 3.0) : pas de modele attrib-binding (ES 3.1), le vertex layout
 	// est applique au bind du buffer via glVertexAttrib(I)Pointer + divisor
 	// (cf. NkOpenglDevice.cpp, appele par GLBindVertexBuffer).
 	/**
@@ -165,154 +165,297 @@ namespace nkentseu {
 	 */
 	class NkOpenGLDevice final : public NkIDevice {
 		public:
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkOpenGLDevice() = default;
+			/// @brief Détruit le device (dorsal OpenGL).
 			~NkOpenGLDevice() override;
 
+			/// @brief Initialise le périphérique à partir d'un bloc d'initialisation commun à tous les dorsaux (dorsal
+			///        OpenGL).
+			/// @copydetails NkIDevice::Initialize
 			bool Initialize(const NkDeviceInitInfo &init) override;
+			/// @brief Libère toutes les ressources du périphérique ; il n'est plus utilisable ensuite (dorsal OpenGL).
+			/// @copydetails NkIDevice::Shutdown
 			void Shutdown() override;
 
+			/// @brief Dit si le périphérique est initialisé et utilisable (dorsal OpenGL).
+			/// @copydetails NkIDevice::IsValid
 			bool IsValid() const override {
 				return mIsValid;
 			}
 
+			/// @brief Donne l'API graphique du dorsal (dorsal OpenGL).
+			/// @copydetails NkIDevice::GetApi
 			NkGraphicsApi GetApi() const override {
 				return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 			}
 
+			/// @brief Dit si la chaîne d'échange encode elle-même le gamma sRGB à la présentation (dorsal OpenGL).
+			/// @copydetails NkIDevice::IsSwapchainSrgb
 			bool IsSwapchainSrgb() const override {
 				return NkSwapchainFormatIsSrgb(mInit.context.swapchainFormat);
 			}
 
+			/// @brief Donne les capacités du périphérique (dorsal OpenGL).
+			/// @copydetails NkIDevice::GetCaps
 			const NkDeviceCaps &GetCaps() const override {
 				return mCaps;
 			}
 
 			// ── Buffers ───────────────────────────────────────────────────────────────
+			/// @brief Crée un tampon GPU (dorsal OpenGL).
+			/// @copydetails NkIDevice::CreateBuffer
 			NkBufferHandle CreateBuffer(const NkBufferDesc &d) override;
+			/// @brief Détruit un tampon (dorsal OpenGL).
+			/// @copydetails NkIDevice::DestroyBuffer
 			void DestroyBuffer(NkBufferHandle &h) override;
+			/// @brief Copie des octets du CPU dans un tampon et attend la fin de la copie (dorsal OpenGL).
+			/// @copydetails NkIDevice::WriteBuffer
 			bool WriteBuffer(NkBufferHandle buf, const void *data, uint64 sz, uint64 off) override;
+			/// @brief Copie des octets du CPU dans un tampon par un tampon de transit, sans attendre (dorsal OpenGL).
+			/// @copydetails NkIDevice::WriteBufferAsync
 			bool WriteBufferAsync(NkBufferHandle buf, const void *data, uint64 sz, uint64 off) override;
+			/// @brief Relit le contenu d'un tampon vers le CPU, en attendant le GPU (dorsal OpenGL).
+			/// @copydetails NkIDevice::ReadBuffer
 			bool ReadBuffer(NkBufferHandle buf, void *out, uint64 sz, uint64 off) override;
+			/// @brief Projette une partie d'un tampon dans la mémoire du CPU (tampons d'envoi ou de relecture) (dorsal
+			///        OpenGL).
+			/// @copydetails NkIDevice::MapBuffer
 			NkMappedMemory MapBuffer(NkBufferHandle buf, uint64 off, uint64 sz) override;
+			/// @brief Termine la projection ouverte par MapBuffer (dorsal OpenGL).
+			/// @copydetails NkIDevice::UnmapBuffer
 			void UnmapBuffer(NkBufferHandle buf) override;
 
 			// ── Textures ──────────────────────────────────────────────────────────────
+			/// @brief Crée une texture (dorsal OpenGL).
+			/// @copydetails NkIDevice::CreateTexture
 			NkTextureHandle CreateTexture(const NkTextureDesc &d) override;
+			/// @brief Détruit une texture (dorsal OpenGL).
+			/// @copydetails NkIDevice::DestroyTexture
 			void DestroyTexture(NkTextureHandle &h) override;
+			/// @brief Remplit le mip 0, couche 0, d'une texture 2D entière et attend la fin de la copie (dorsal
+			///        OpenGL).
+			/// @copydetails NkIDevice::WriteTexture
 			bool WriteTexture(NkTextureHandle t, const void *p, uint32 rp) override;
+			/// @brief Remplit une boîte d'un mip et d'une couche d'une texture, et attend la fin de la copie (dorsal
+			///        OpenGL).
+			/// @copydetails NkIDevice::WriteTextureRegion
 			bool WriteTextureRegion(NkTextureHandle t, const void *p, uint32 x, uint32 y, uint32 z, uint32 w, uint32 h,
 									uint32 d2, uint32 mip, uint32 layer, uint32 rp) override;
+			/// @brief Calcule tous les niveaux de mip d'une texture à partir du niveau 0, en attendant la fin (dorsal
+			///        OpenGL).
+			/// @copydetails NkIDevice::GenerateMipmaps
 			bool GenerateMipmaps(NkTextureHandle t, NkFilter f) override;
 
 			// ── Samplers ──────────────────────────────────────────────────────────────
+			/// @brief Crée un échantillonneur (dorsal OpenGL).
+			/// @copydetails NkIDevice::CreateSampler
 			NkSamplerHandle CreateSampler(const NkSamplerDesc &d) override;
+			/// @brief Détruit un échantillonneur (dorsal OpenGL).
+			/// @copydetails NkIDevice::DestroySampler
 			void DestroySampler(NkSamplerHandle &h) override;
 
 			// ── Shaders ───────────────────────────────────────────────────────────────
+			/// @brief Crée un nuanceur à partir de ses étapes (le dorsal lit la source ou le binaire qui le concerne)
+			///        (dorsal OpenGL).
+			/// @copydetails NkIDevice::CreateShader
 			NkShaderHandle CreateShader(const NkShaderDesc &d) override;
+			/// @brief Détruit un nuanceur (dorsal OpenGL).
+			/// @copydetails NkIDevice::DestroyShader
 			void DestroyShader(NkShaderHandle &h) override;
 
 			// ── Pipelines ─────────────────────────────────────────────────────────────
+			/// @brief Crée un pipeline graphique (dorsal OpenGL).
+			/// @copydetails NkIDevice::CreateGraphicsPipeline
 			NkPipelineHandle CreateGraphicsPipeline(const NkGraphicsPipelineDesc &d) override;
+			/// @brief Crée un pipeline de calcul (dorsal OpenGL).
+			/// @copydetails NkIDevice::CreateComputePipeline
 			NkPipelineHandle CreateComputePipeline(const NkComputePipelineDesc &d) override;
+			/// @brief Détruit un pipeline, graphique ou de calcul (dorsal OpenGL).
+			/// @copydetails NkIDevice::DestroyPipeline
 			void DestroyPipeline(NkPipelineHandle &h) override;
 
 			// ── Render Passes & Framebuffers ──────────────────────────────────────────
+			/// @brief Crée une passe de rendu (dorsal OpenGL).
+			/// @copydetails NkIDevice::CreateRenderPass
 			NkRenderPassHandle CreateRenderPass(const NkRenderPassDesc &d) override;
+			/// @brief Détruit une passe de rendu (dorsal OpenGL).
+			/// @copydetails NkIDevice::DestroyRenderPass
 			void DestroyRenderPass(NkRenderPassHandle &h) override;
+			/// @brief Crée un framebuffer qui relie une passe à des textures réelles (dorsal OpenGL).
+			/// @copydetails NkIDevice::CreateFramebuffer
 			NkFramebufferHandle CreateFramebuffer(const NkFramebufferDesc &d) override;
+			/// @brief Détruit un framebuffer (dorsal OpenGL).
+			/// @copydetails NkIDevice::DestroyFramebuffer
 			void DestroyFramebuffer(NkFramebufferHandle &h) override;
 
+			/// @brief Donne le framebuffer de la chaîne d'échange pour l'image courante (fenêtre principale) (dorsal
+			///        OpenGL).
+			/// @copydetails NkIDevice::GetSwapchainFramebuffer
 			NkFramebufferHandle GetSwapchainFramebuffer() const override {
 				return mSwapchainFB;
 			}
 
+			/// @brief Donne la passe de rendu de la chaîne d'échange (dorsal OpenGL).
+			/// @copydetails NkIDevice::GetSwapchainRenderPass
 			NkRenderPassHandle GetSwapchainRenderPass() const override {
 				return mSwapchainRP;
 			}
 
+			/// @brief Donne le format couleur de la chaîne d'échange (dorsal OpenGL).
+			/// @copydetails NkIDevice::GetSwapchainFormat
 			NkGPUFormat GetSwapchainFormat() const override {
 				return mSwapchainFormat;
 			}
 
+			/// @brief Donne le format de profondeur de la chaîne d'échange (dorsal OpenGL).
+			/// @copydetails NkIDevice::GetSwapchainDepthFormat
 			NkGPUFormat GetSwapchainDepthFormat() const override {
 				return NkGPUFormat::NK_GPUFormat_D32_Float;
 			}
 
+			/// @brief Donne la largeur de la chaîne d'échange (dorsal OpenGL).
+			/// @copydetails NkIDevice::GetSwapchainWidth
 			uint32 GetSwapchainWidth() const override {
 				return mWidth;
 			}
 
+			/// @brief Donne la hauteur de la chaîne d'échange (dorsal OpenGL).
+			/// @copydetails NkIDevice::GetSwapchainHeight
 			uint32 GetSwapchainHeight() const override {
 				return mHeight;
 			}
 
 			// ── Descriptor Sets ───────────────────────────────────────────────────────
+			/// @brief Crée une disposition de jeu de descripteurs, partageable entre plusieurs jeux (dorsal OpenGL).
+			/// @copydetails NkIDevice::CreateDescriptorSetLayout
 			NkDescSetHandle CreateDescriptorSetLayout(const NkDescriptorSetLayoutDesc &d) override;
+			/// @brief Détruit une disposition de jeu de descripteurs (dorsal OpenGL).
+			/// @copydetails NkIDevice::DestroyDescriptorSetLayout
 			void DestroyDescriptorSetLayout(NkDescSetHandle &h) override;
+			/// @brief Alloue un jeu de descripteurs d'après une disposition (dorsal OpenGL).
+			/// @copydetails NkIDevice::AllocateDescriptorSet
 			NkDescSetHandle AllocateDescriptorSet(NkDescSetHandle layoutHandle) override;
+			/// @brief Libère un jeu de descripteurs (dorsal OpenGL).
+			/// @copydetails NkIDevice::FreeDescriptorSet
 			void FreeDescriptorSet(NkDescSetHandle &h) override;
+			/// @brief Écrit des ressources dans des jeux de descripteurs (dorsal OpenGL).
+			/// @copydetails NkIDevice::UpdateDescriptorSets
 			void UpdateDescriptorSets(const NkDescriptorWrite *writes, uint32 n) override;
 
 			// ── Command Buffers ───────────────────────────────────────────────────────
+			/// @brief Crée un tampon de commandes (dorsal OpenGL).
+			/// @copydetails NkIDevice::CreateCommandBuffer
 			NkICommandBuffer *CreateCommandBuffer(NkCommandBufferType t) override;
+			/// @brief Détruit un tampon de commandes (dorsal OpenGL).
+			/// @copydetails NkIDevice::DestroyCommandBuffer
 			void DestroyCommandBuffer(NkICommandBuffer *&cb) override;
 
 			// ── Submit & Sync ─────────────────────────────────────────────────────────
+			/// @brief Soumet des tampons de commandes à la file graphique (dorsal OpenGL).
+			/// @copydetails NkIDevice::Submit
 			void Submit(NkICommandBuffer *const *cbs, uint32 n, NkFenceHandle fence) override;
+			/// @brief Soumet un tampon de commandes puis présente l'image de la chaîne d'échange (le cas courant)
+			///        (dorsal OpenGL).
+			/// @copydetails NkIDevice::SubmitAndPresent
 			void SubmitAndPresent(NkICommandBuffer *cb) override;
+			/// @brief Crée une barrière que le CPU peut attendre (dorsal OpenGL).
+			/// @copydetails NkIDevice::CreateFence
 			NkFenceHandle CreateFence(bool signaled) override;
+			/// @brief Détruit une barrière (dorsal OpenGL).
+			/// @copydetails NkIDevice::DestroyFence
 			void DestroyFence(NkFenceHandle &h) override;
+			/// @brief Attend qu'une barrière soit signalée (dorsal OpenGL).
+			/// @copydetails NkIDevice::WaitFence
 			bool WaitFence(NkFenceHandle f, uint64 timeoutNs) override;
+			/// @brief Dit, sans attendre, si une barrière est signalée (dorsal OpenGL).
+			/// @copydetails NkIDevice::IsFenceSignaled
 			bool IsFenceSignaled(NkFenceHandle f) override;
+			/// @brief Remet une barrière à l'état non signalé (dorsal OpenGL).
+			/// @copydetails NkIDevice::ResetFence
 			void ResetFence(NkFenceHandle f) override;
+			/// @brief Attend que le GPU ait fini tout le travail soumis ; coûteux, à réserver aux fermetures et
+			///        rechargements (dorsal OpenGL).
+			/// @copydetails NkIDevice::WaitIdle
 			void WaitIdle() override;
 
 			// ── Frame management ──────────────────────────────────────────────────────
+			/// @brief Commence une image : attend que son emplacement dans l'anneau soit libre et acquiert l'image de
+			///        la chaîne d'échange (dorsal OpenGL).
+			/// @copydetails NkIDevice::BeginFrame
 			bool BeginFrame(NkFrameContext &frame) override;
+			/// @brief Termine l'image ouverte par BeginFrame et passe à l'emplacement suivant (dorsal OpenGL).
+			/// @copydetails NkIDevice::EndFrame
 			void EndFrame(NkFrameContext &frame) override;
 
 			// ── Chrono GPU (2026-09-04) : glQueryCounter(GL_TIMESTAMP), anneau de 4 frames ──
 			// GetTimestampResults rend la frame la plus ancienne DISPONIBLE sans bloquer ;
 			// sans glQueryCounter (WebGL2 / GLES), il rend faux et le dit une fois.
+			/// @brief Pose un horodatage GPU de début (sans effet par défaut) (dorsal OpenGL).
+			/// @copydetails NkIDevice::BeginTimestampQuery
 			void BeginTimestampQuery(uint32 index) override;
+			/// @brief Pose un horodatage GPU de fin (sans effet par défaut) (dorsal OpenGL).
+			/// @copydetails NkIDevice::EndTimestampQuery
 			void EndTimestampQuery(uint32 index) override;
+			/// @brief Relit des horodatages GPU (dorsal OpenGL).
+			/// @copydetails NkIDevice::GetTimestampResults
 			bool GetTimestampResults(uint64 *outNs, uint32 count) override;
+			/// @brief Rend et consomme le plus ancien résultat disponible d'un chrono GPU, sans jamais bloquer (dorsal
+			///        OpenGL).
+			/// @copydetails NkIDevice::GetTimestampResult
 			bool GetTimestampResult(uint32 index, uint64 &t0, uint64 &t1) override;
 
+			/// @brief Donne la durée d'un tic d'horodatage GPU (dorsal OpenGL).
+			/// @copydetails NkIDevice::GetTimestampPeriodNs
 			float32 GetTimestampPeriodNs() override {
 				return 1.f; // GL_TIMESTAMP est deja en nanosecondes
 			}
 
+			/// @brief Donne l'indice de l'image courante dans l'anneau des images en vol (dorsal OpenGL).
+			/// @copydetails NkIDevice::GetFrameIndex
 			uint32 GetFrameIndex() const override {
 				return mFrameIndex;
 			}
 
+			/// @brief Donne le nombre d'images que le CPU peut préparer d'avance (dorsal OpenGL).
+			/// @copydetails NkIDevice::GetMaxFramesInFlight
 			uint32 GetMaxFramesInFlight() const override {
 				return MAX_FRAMES;
 			}
 
+			/// @brief Donne le numéro global de l'image courante (dorsal OpenGL).
+			/// @copydetails NkIDevice::GetFrameNumber
 			uint64 GetFrameNumber() const override {
 				return mFrameNumber;
 			}
 
+			/// @brief Adapte la chaîne d'échange à une nouvelle taille de fenêtre (dorsal OpenGL).
+			/// @copydetails NkIDevice::OnResize
 			void OnResize(uint32 w, uint32 h) override;
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_HARMONYOS)
+			/// @brief Rattache la surface de présentation à la fenêtre native courante, que le système mobile a pu
+			///        détruire et recréer (dorsal OpenGL).
+			/// @copydetails NkIDevice::RecreateSurface
 			bool RecreateSurface(const NkSurfaceDesc &surf) override;
 #endif
 
+			/// @brief Donne l'objet natif du périphérique (VkDevice, ID3D12Device*...), pour l'interopérabilité (dorsal
+			///        OpenGL).
+			/// @copydetails NkIDevice::GetNativeDevice
 			void *GetNativeDevice() const override {
 				return nullptr;
 			}
 
-			// Combien de televersements COMPRESSES le pilote a refuses depuis le
-			// debut. Existe pour qu'un banc puisse EXIGER zero : le 2026-09-05, 25
-			// refus sont passes inaperçus parce que rien ne les comptait.
-			// Compte les erreurs vues par le post-callback de GLAD sur un appel
-			// dont le nom contient « Compressed ». Defini dans le .cpp : le
-			// compteur est global (le callback de GLAD n'a pas de contexte).
+			/// @brief Combien de televersements COMPRESSES le pilote a refuses depuis le
+			/// debut. Existe pour qu'un banc puisse EXIGER zero : le 2026-09-05, 25
+			/// refus sont passes inaperçus parce que rien ne les comptait.
+			/// Compte les erreurs vues par le post-callback de GLAD sur un appel
+			/// dont le nom contient « Compressed ». Defini dans le .cpp : le
+			/// compteur est global (le callback de GLAD n'a pas de contexte).
 			[[nodiscard]] uint32 GetCompressedUploadErrors() const override;
 
+			/// @brief Donne la file de commandes native (VkQueue, ID3D12CommandQueue*...) (dorsal OpenGL).
+			/// @copydetails NkIDevice::GetNativeCommandQueue
 			void *GetNativeCommandQueue() const override {
 				return nullptr;
 			}
@@ -383,7 +526,7 @@ namespace nkentseu {
 					GLuint id = 0;
 					// Etat du sampler conserve : sur OpenGL ES on N'UTILISE PAS les objets
 					// sampler (glBindSampler casse la presentation sur les pilotes GLES
-					// emules, cf. NkOpenglDevice.cpp) — on applique ces parametres
+					// emules, cf. NkOpenglDevice.cpp) : on applique ces parametres
 					// directement sur la texture liee via glTexParameteri.
 					GLint magFilter = 0;
 					GLint minFilter = 0;
@@ -415,7 +558,7 @@ namespace nkentseu {
 					uint32 w = 0, h = 0;
 			};
 
-			// GL n'a pas de descriptor sets natifs — on les émule via un slot binding table
+			// GL n'a pas de descriptor sets natifs : on les émule via un slot binding table
 			struct GLDescSetLayout {
 					NkDescriptorSetLayoutDesc desc;
 			};
@@ -503,7 +646,7 @@ namespace nkentseu {
 			void *mEglSurface = nullptr; // EGLSurface
 			void *mEglContext = nullptr; // EGLContext
 			void *mEglConfig = nullptr;	 // EGLConfig
-			// ANativeWindow*/OHNativeWindow* sur lequel mEglSurface a ete creee —
+			// ANativeWindow*/OHNativeWindow* sur lequel mEglSurface a ete creee
 			// compare au NkSurfaceDesc courant dans RecreateSurface() pour detecter
 			// une fenetre native recreee par l'OS (cf. NkIDevice::RecreateSurface).
 			void *mEglNativeWindow = nullptr;
@@ -519,7 +662,7 @@ namespace nkentseu {
 			void *mNsglFormat = nullptr;   // NSOpenGLPixelFormat*
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 			// Contexte WebGL (Emscripten). Handle opaque (long) pour NE PAS tirer
-			// <emscripten/html5.h> dans ce header — meme logique que GLX/EGL ci-dessus.
+			// <emscripten/html5.h> dans ce header : meme logique que GLX/EGL ci-dessus.
 			long mWebGLContext = 0; // EMSCRIPTEN_WEBGL_CONTEXT_HANDLE
 #endif
 

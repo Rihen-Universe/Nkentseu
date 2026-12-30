@@ -83,7 +83,7 @@
 
 		// Upload initial : si memoire mappee on copie direct, sinon on signale a
 		// l'appelant (qui doit relacher le lock avant WriteBuffer pour eviter le
-		// deadlock — WriteBuffer alloue un staging via la version publique avec lock).
+		// deadlock : WriteBuffer alloue un staging via la version publique avec lock).
 		if (desc.initialData) {
 			if (alloc.mapped) {
 				memcpy(alloc.mapped, desc.initialData, (size_t)desc.sizeBytes);
@@ -176,7 +176,7 @@
 		auto cmd = BeginOneShot();
 		// Barrière : rendre VISIBLES au transfer les écritures antérieures (dont les
 		// stores d'un compute shader). Sans ça, la copie de readback peut lire des
-		// données périmées (ex. 0) — Vulkan exige la barrière explicite (contrairement
+		// données périmées (ex. 0) : Vulkan exige la barrière explicite (contrairement
 		// à DX11 où le contexte immédiat sérialise). cf compute NkTensor -> readback.
 		VkMemoryBarrier mb{VK_STRUCTURE_TYPE_MEMORY_BARRIER};
 		mb.srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
@@ -278,14 +278,14 @@
 		VkImageView view = VK_NULL_HANDLE;
 		NK_VK_CHECK(vkCreateImageView(mDevice, &ivci, nullptr, &view));
 
-		// Upload données initiales — utilise les helpers Unlocked car mMutex est
+		// Upload données initiales : utilise les helpers Unlocked car mMutex est
 		// deja pris (NkMutex non recursif : appeler CreateBuffer/DestroyBuffer
 		// publics ici causerait un deadlock).
 		if (desc.initialData) {
 			// Arithmetique de BLOCS : `width * octets-par-pixel` rendait 0 sur
 			// tout format compresse (2026-09-05). `NkFormatRowPitch` compte des
 			// rangees de blocs quand il le faut, et `NkFormatRowCount` dit
-			// combien il y en a — une texture 4x4 en BC1 fait UNE rangee, pas
+			// combien il y en a : une texture 4x4 en BC1 fait UNE rangee, pas
 			// quatre.
 			uint32 rowPitch = desc.rowPitch > 0 ? desc.rowPitch : NkFormatRowPitch(desc.format, desc.width);
 			uint64 imgSz = (uint64)rowPitch * NkFormatRowCount(desc.format, desc.height);
@@ -352,7 +352,7 @@
 
 		// Cache du layout final apres transitions ci-dessus. Pour les textures
 		// sans initialData mais avec un bindFlag exploitable, on a deja transit
-		// toutes les sous-ressources vers le layout cible — il faut que
+		// toutes les sous-ressources vers le layout cible : il faut que
 		// it->layout reflete la realite, sinon le 1er WriteTextureRegion sur la
 		// face 0 va emettre une transition src=UNDEFINED -> TRANSFER_DST
 		// (correct), mais le layout cache reste UNDEFINED meme apres l'init,

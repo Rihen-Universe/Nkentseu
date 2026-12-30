@@ -195,7 +195,7 @@ namespace nkentseu {
 			}
 			// Relâcher le command list DÈS l'exécution (au lieu d'attendre le Reset de la
 			// frame suivante). Sinon il garde des références sur les ressources qu'il
-			// référence — dont le RTV du back-buffer (via BeginRenderPass) — jusqu'à la
+			// référence : dont le RTV du back-buffer (via BeginRenderPass), jusqu'à la
 			// frame d'après. Or un resize (OnResize) survient AVANT ce Reset : la référence
 			// traînante fait échouer IDXGISwapChain::ResizeBuffers en DXGI_ERROR_INVALID_CALL
 			// -> fallback recreate -> swapchain occlus -> ÉCRAN FIGÉ après maximize DX11.
@@ -383,7 +383,7 @@ namespace nkentseu {
 							mDeferred->PSSetShaderResources(0, 1, &srvBones);
 						}
 					} else {
-						// UAV (compute) — descripteur explicitement typé UAV.
+						// UAV (compute) : descripteur explicitement typé UAV.
 						if (s.uav)
 							mDeferred->CSSetUnorderedAccessViews(slot, 1, &s.uav, nullptr);
 					}
@@ -421,7 +421,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Push Constants — émulés par un cbuffer dynamique à b13 (DX11 n'en a pas).
+	// Push Constants : émulés par un cbuffer dynamique à b13 (DX11 n'en a pas).
 	// Le générateur HLSL émet les blocs push_constant en `register(b13)`. On
 	// accumule dans un shadow CPU (gère les writes partiels par offset) puis on
 	// uploade tout le cbuffer et on le binde à b13 (VS+PS+CS).
@@ -556,7 +556,7 @@ namespace nkentseu {
 
 	void NkDirectX11CommandBuffer::CopyTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &r) {
 		// On accède aux textures via les buffers (les textures DX11 sont dans mTextures)
-		// Passage par les internals du device — approche simplifiée
+		// Passage par les internals du device : approche simplifiée
 		// Pour une vraie implémentation : enregistrer dans le deferred context via
 		// CopySubresourceRegion sur les ID3D11Texture2D
 		(void)src;

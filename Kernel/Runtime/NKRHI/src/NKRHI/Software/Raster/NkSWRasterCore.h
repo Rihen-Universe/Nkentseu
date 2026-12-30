@@ -6,13 +6,13 @@
 #ifndef __NKENTSEU_NKRHI_NKSWRASTERCORE_H__
 #define __NKENTSEU_NKRHI_NKSWRASTERCORE_H__
 // =============================================================================
-// NkSWRasterCore.h — Cœur de rasterisation logiciel (réécriture v4)
+// NkSWRasterCore.h : Cœur de rasterisation logiciel (réécriture v4)
 //
 // Remplace le scanline affine de NkSWFastPath (swfast::DrawTriangleFast) par un
 // rasterizer edge-function / barycentrique :
 //   1. Clipping near-plane en clip-space (Sutherland–Hodgman) AVANT la division
-//      perspective — corrige l'effondrement des sommets w<=0 à l'origine.
-//   2. Interpolation PERSPECTIVE-CORRECTE des varyings (1/w) — corrige la
+//      perspective : corrige l'effondrement des sommets w<=0 à l'origine.
+//   2. Interpolation PERSPECTIVE-CORRECTE des varyings (1/w) : corrige la
 //      déformation des UV/couleurs en perspective.
 //   3. Respect de l'état pipeline : depthOp configurable, blend factors, culling.
 //
@@ -56,20 +56,21 @@ namespace nkentseu {
 		 *       la cible est en BGRA8.
 		 */
 		struct NkSWRenderState {
-				bool depthTest = true;
-				bool depthWrite = true;
-				NkCompareOp depthOp = NkCompareOp::NK_CompareOp_Less;
-				NkCullMode cullMode =
+				bool depthTest = true; ///< vrai : test de profondeur actif
+				bool depthWrite = true; ///< vrai : écriture de la profondeur active
+				NkCompareOp depthOp = NkCompareOp::NK_CompareOp_Less; ///< comparaison du test de profondeur
+				NkCullMode cullMode = ///< faces éliminées
 					NkCullMode::NK_CullMode_None; // NK_CullMode_None tant que le pipeline force NK_CullMode_None
-				NkFrontFace frontFace = NkFrontFace::NK_FrontFace_CCW;
-				bool blendEnable = false;
-				NkBlendFactor srcColor = NkBlendFactor::NK_BlendFactor_Src_Alpha;
+				NkFrontFace frontFace = NkFrontFace::NK_FrontFace_CCW; ///< sens des faces avant
+				bool blendEnable = false; ///< vrai : mélange actif
+				NkBlendFactor srcColor = NkBlendFactor::NK_BlendFactor_Src_Alpha; ///< facteur de la couleur source
+				/// @brief facteur de la couleur de destination
 				NkBlendFactor dstColor = NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha;
-				// Render target couleur FLOAT (HDR RGBA32F, 16 o/px, ordre RGBA) : le fragment écrit
-				// ses valeurs linéaires SANS clamp [0,1] → le tonemap lit le vrai HDR. Défaut = false
-				// (chemin 8-bit BGRA historique, SIMD, strictement inchangé).
+				/// @brief Render target couleur FLOAT (HDR RGBA32F, 16 o/px, ordre RGBA) : le fragment écrit
+				/// ses valeurs linéaires SANS clamp [0,1] → le tonemap lit le vrai HDR. Défaut = false
+				/// (chemin 8-bit BGRA historique, SIMD, strictement inchangé).
 				bool colorFloat = false;
-				uint32 colorBpp = 4u; // octets/pixel du color buffer (4=RGBA8, 16=RGBA32F)
+				uint32 colorBpp = 4u; ///< octets/pixel du color buffer (4=RGBA8, 16=RGBA32F)
 		};
 
 		// Batch de textures (aligné sur swfast::NkSWTextureBatch : tex[]+count)
@@ -78,8 +79,8 @@ namespace nkentseu {
 		 * @brief Les textures liées à un dessin : jusqu'à 8 pointeurs non possédés, et leur nombre.
 		 */
 		struct NkSWTexBatch {
-				const NkSWTexture *tex[8] = {};
-				uint32 count = 0;
+				const NkSWTexture *tex[8] = {}; ///< les textures liées, par emplacement
+				uint32 count = 0; ///< nombre de textures liées
 		};
 
 		// =============================================================================
@@ -90,12 +91,12 @@ namespace nkentseu {
 		 * @brief Un sommet en espace de découpe (avant la division par w) avec toutes ses variables interpolées.
 		 */
 		struct NkClipVert {
-				math::NkVec4 pos; // clip-space (x,y,z,w) — AVANT division
-				math::NkVec4 color;
-				math::NkVec2 uv;
-				math::NkVec3 normal;
-				float32 attrs[16] = {};
-				uint32 attrCount = 0;
+				math::NkVec4 pos; ///< clip-space (x,y,z,w) : AVANT division
+				math::NkVec4 color; ///< couleur
+				math::NkVec2 uv; ///< coordonnées de texture
+				math::NkVec3 normal; ///< normale
+				float32 attrs[16] = {}; ///< variables libres
+				uint32 attrCount = 0; ///< nombre de variables libres utilisées
 
 				/**
 				 * @fn From
@@ -423,13 +424,13 @@ namespace nkentseu {
 		 * @note Champs non initialisés : passer par Project.
 		 */
 		struct NkScreenVert {
-				float32 sx, sy, sz; // screen x,y ; z ∈ [0,1] (depth buffer)
-				float32 invW;		// 1/w (pour interpolation perspective-correcte)
-				math::NkVec4 color;
-				math::NkVec2 uv;
-				math::NkVec3 normal;
-				float32 attrs[16];
-				uint32 attrCount;
+				float32 sx, sy, sz; ///< screen x,y ; z ∈ [0,1] (depth buffer)
+				float32 invW;		///< 1/w (pour interpolation perspective-correcte)
+				math::NkVec4 color; ///< couleur
+				math::NkVec2 uv; ///< coordonnées de texture
+				math::NkVec3 normal; ///< normale
+				float32 attrs[16]; ///< variables libres
+				uint32 attrCount; ///< nombre de variables libres utilisées
 		};
 
 		// Viewport optionnel (w==0 => plein RT). Sous-rect = slots du shadow atlas.
@@ -439,8 +440,8 @@ namespace nkentseu {
 		 * @note Sert aux sous-rectangles (emplacements de l'atlas d'ombres). flipY : y NDC vers le haut.
 		 */
 		struct NkSWViewport {
-				float32 x = 0, y = 0, w = 0, h = 0;
-				bool flipY = true;
+				float32 x = 0, y = 0, w = 0, h = 0; ///< rectangle de la vue, en pixels
+				bool flipY = true; ///< vrai : l'axe Y est retourné
 		};
 
 		/**
@@ -813,7 +814,7 @@ namespace nkentseu {
 		 * @brief Un triangle prêt à pixelliser (découpé et projeté), rangeable pour le découpage en tuiles.
 		 */
 		struct NkReadyTri {
-				NkScreenVert s[3];
+				NkScreenVert s[3]; ///< les trois sommets projetés
 		};
 
 		// Clip near-plane + projection d'un triangle clip-space → 0..2 NkReadyTri (fan).

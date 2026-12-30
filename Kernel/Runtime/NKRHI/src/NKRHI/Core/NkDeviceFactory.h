@@ -5,8 +5,8 @@
  *          Point d'entree unique pour toute la couche RHI.
  *
  *          Distinction compile-time vs runtime :
- *            - IsApiSupported()    : compile-time — l'API est-elle compilée dans le binaire ?
- *            - CreateAutoDetect()  : runtime      — teste chaque API sur le matériel courant.
+ *            - IsApiSupported()    : compile-time, l'API est-elle compilée dans le binaire ?
+ *            - CreateAutoDetect()  : runtime, teste chaque API sur le matériel courant.
  *              La priorité par plateforme est : Windows → Vulkan > DX12 > DX11 > OpenGL > Software
  *                                               macOS/iOS → Metal > OpenGL > Software
  *                                               Linux/Android → Vulkan > OpenGL > Software
@@ -53,7 +53,7 @@ namespace nkentseu {
 
 			// Raccourci Apple : cree un device Metal a partir d'une CAMetalLayer opaque
 			// (typiquement window->GetSurfaceDesc().metalLayer). Le device ne cree PAS la
-			// surface, il la recoit — c'est la glue fenetre -> RHI. preferredDevice est
+			// surface, il la recoit : c'est la glue fenetre -> RHI. preferredDevice est
 			// optionnel (id<MTLDevice> ; sinon device systeme par defaut).
 			// Retourne nullptr si Metal n'est pas compile (NK_RHI_METAL_ENABLED).
 			/**

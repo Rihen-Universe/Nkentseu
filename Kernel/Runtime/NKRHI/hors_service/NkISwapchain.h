@@ -3,7 +3,7 @@
  * @brief Interface facultative d'une chaîne d'échange par fenêtre (éditeurs, vues secondaires).
  * @details Interface multi-fenêtre optionnelle pour les backends RHI.
  *
- *          Usage normal (mono-fenêtre) : ne pas utiliser — le device gère son swapchain
+ *          Usage normal (mono-fenêtre) : ne pas utiliser, le device gère son swapchain
  *          interne via BeginFrame() / SubmitAndPresent() / EndFrame() / OnResize().
  *
  *          Usage multi-fenêtre (éditeur, secondary viewports) :
@@ -29,7 +29,7 @@
 #include "NkTypes.h"
 
 namespace nkentseu {
-	// Forward declarations — évite les dépendances circulaires avec NKCanvas
+	// Forward declarations : évite les dépendances circulaires avec NKCanvas
 	class NkIGraphicsContext;
 
 	/**
@@ -37,14 +37,14 @@ namespace nkentseu {
 	 * @brief Description d'une chaîne d'échange (version de cet en-tête : 2 images, RGBA8 sRGB par défaut).
 	 */
 	struct NkSwapchainDesc {
-			uint32 width = 0;
-			uint32 height = 0;
-			bool vsync = true;
-			uint32 imageCount = 2;
-			NkGPUFormat colorFormat = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB;
-			NkGPUFormat depthFormat = NkGPUFormat::NK_GPUFormat_D32_Float;
-			bool hdr = false;
-			const char *debugName = nullptr;
+			uint32 width = 0; ///< largeur, en pixels
+			uint32 height = 0; ///< hauteur, en pixels
+			bool vsync = true; ///< vrai : présentation synchronisée avec l'écran
+			uint32 imageCount = 2; ///< nombre d'images de la chaîne
+			NkGPUFormat colorFormat = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB; ///< format de la couleur
+			NkGPUFormat depthFormat = NkGPUFormat::NK_GPUFormat_D32_Float; ///< format de la profondeur
+			bool hdr = false; ///< vrai : sortie à grande plage dynamique
+			const char *debugName = nullptr; ///< nom pour le débogage ; nullptr : aucun
 	};
 
 	/**
@@ -54,6 +54,7 @@ namespace nkentseu {
 	 */
 	class NkISwapchain {
 		public:
+			/// @brief Destructeur virtuel : une chaîne se détruit par son interface.
 			virtual ~NkISwapchain() = default;
 
 			/**

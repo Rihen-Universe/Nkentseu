@@ -247,7 +247,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Viewport / Scissor — stockés dans l'état, pas d'effet direct sur SW
+	// Viewport / Scissor : stockés dans l'état, pas d'effet direct sur SW
 	// =============================================================================
 	void NkSoftwareCommandBuffer::SetViewport(const NkViewport &vp) {
 		NkViewport v = vp;
@@ -333,7 +333,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Draw — cœur du rasteriseur
+	// Draw : cœur du rasteriseur
 	// =============================================================================
 	static void UnpackRGBA8(uint32 packed, NkSWVec4 &outColor) {
 		outColor.r = static_cast<float32>((packed >> 0) & 0xFFu) / 255.f;

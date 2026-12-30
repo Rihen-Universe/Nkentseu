@@ -157,7 +157,7 @@
 				mCaps.maxComputeGroupSizeZ = (uint32)v;
 			if (NkGLQueryCap(GL_MAX_COMPUTE_SHARED_MEMORY_SIZE, v))
 				mCaps.maxComputeSharedMemory = (uint32)v;
-			// (02/12/2026, demande de noyaux-vitesse) le nombre maximal de groupes d'un Dispatch, par axe
+			// (02/12/2026) le nombre maximal de groupes d'un Dispatch, par axe
 			if (NkGLQueryCapIndexed(GL_MAX_COMPUTE_WORK_GROUP_COUNT, 0, v))
 				mCaps.maxComputeWorkGroupCountX = (uint32)v;
 			if (NkGLQueryCapIndexed(GL_MAX_COMPUTE_WORK_GROUP_COUNT, 1, v))
@@ -218,13 +218,13 @@
 		// CONSOMME l'erreur dans son post-callback. Deux consequences payees le
 		// 2026-09-05 : les 25 refus de televersement compresse n'ont atteint aucun
 		// journal, et un `glGetError()` place apres GLAD rendait toujours
-		// `GL_NO_ERROR` — un compteur qui ne pouvait pas voir. On prend donc la
+		// `GL_NO_ERROR` : un compteur qui ne pouvait pas voir. On prend donc la
 		// place du callback.
 		gladSetGLPostCallback(&NkGladPostCallback);
 
 		// 🔴 ON LA LIT, ON NE LA SUPPOSE PAS. `true` en dur etait une promesse
 		// faite au code : le moteur choisit BC1, et le televersement le refuse.
-		// S3TC est presque partout sur bureau — « presque » n'est pas « toujours »,
+		// S3TC est presque partout sur bureau : « presque » n'est pas « toujours »,
 		// et le jour ou ce n'est pas la, il vaut mieux cuire en brut que remplir
 		// l'ecran d'erreurs. Meme regle que pour le dorsal logiciel.
 		{

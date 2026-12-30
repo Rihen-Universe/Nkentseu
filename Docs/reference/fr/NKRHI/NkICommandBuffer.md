@@ -3,7 +3,7 @@ classe: NkICommandBuffer
 ---
 # NkICommandBuffer
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 
 ## Résumé
 

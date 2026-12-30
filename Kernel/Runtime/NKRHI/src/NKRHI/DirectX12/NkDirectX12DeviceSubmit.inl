@@ -238,7 +238,7 @@
 
 	// DIAGNOSTIC readback : lire le pixel central du backbuffer courant et le loguer.
 	// Gate stricte sur la variable d'env NK_DX12_READBACK. Le staging est un ID3D12Resource
-	// COM (Release auto via ComPtr) — PAS du heap NKMemory, donc aucune règle Alloc/Free
+	// COM (Release auto via ComPtr) : PAS du heap NKMemory, donc aucune règle Alloc/Free
 	// NKMemory n'est violée ici.
 	void NkDirectX12Device::ReadbackBackbufferCenterDiag() {
 		static int sEnabled = -1;
@@ -524,7 +524,7 @@
 								continue;
 							if (ht.desc.width < mWidth || ht.desc.height < mHeight)
 								continue;
-							// lire 16 texels en diagonale via une copie pleine ligne — simplifié :
+							// lire 16 texels en diagonale via une copie pleine ligne : simplifié :
 							// copier 1 ligne centrale et prendre le max.
 							uint32 hw = (uint32)ht.desc.width, hh = (uint32)ht.desc.height;
 							uint32 hbpp = 8;
@@ -792,7 +792,7 @@
 
 	void NkDirectX12Device::WaitIdle() {
 		// Null-safe : si le device a été retiré (DEVICE_REMOVED), CreateFence échoue et
-		// renvoie un fence null — déréférencer fence->SetEventOnCompletion crasherait.
+		// renvoie un fence null : déréférencer fence->SetEventOnCompletion crasherait.
 		// Ce chemin est notamment emprunté par le cleanup après un échec d'init.
 		if (!mDevice || !mGraphicsQueue)
 			return;

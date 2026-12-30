@@ -2,7 +2,7 @@
  * @file NkComputeContext.h
  * @brief Couche de calcul (compute) au-dessus du RHI : cache de pipelines, liaisons différées, répartitions 1D, 2D
  *        et 3D, barrières, soumission sur la file de calcul.
- * @details Couche compute RHI de haut niveau — calculs massifs, IA, simulations.
+ * @details Couche compute RHI de haut niveau : calculs massifs, IA, simulations.
  *
  *          NkComputeContext est la pièce manquante entre le RHI bas-niveau (Dispatch,
  *          BindComputePipeline) et les systèmes utilisateurs (NkMLContext, particules,
@@ -69,7 +69,7 @@
 namespace nkentseu {
 
 	// =========================================================================
-	// NkComputePassStats — statistiques collectées pour une passe compute
+	// NkComputePassStats : statistiques collectées pour une passe compute
 	// =========================================================================
 	/**
 	 * @struct NkComputePassStats
@@ -77,40 +77,40 @@ namespace nkentseu {
 	 * @note gpuMilliseconds n'est jamais rempli aujourd'hui : aucun code n'y écrit.
 	 */
 	struct NkComputePassStats {
-			uint32 dispatchCount = 0; // nombre de Dispatch() émis dans la passe
-			uint64 totalGroupsX = 0;  // somme des groupsX sur tous les dispatches
-			uint64 totalGroupsY = 0;
-			uint64 totalGroupsZ = 0;
-			float64 gpuMilliseconds = 0.0; // temps GPU mesuré (si enableTimestamp=true)
+			uint32 dispatchCount = 0; ///< nombre de Dispatch() émis dans la passe
+			uint64 totalGroupsX = 0;  ///< somme des groupsX sur tous les dispatches
+			uint64 totalGroupsY = 0; ///< somme des groupes en Y sur toutes les répartitions
+			uint64 totalGroupsZ = 0; ///< somme des groupes en Z sur toutes les répartitions
+			float64 gpuMilliseconds = 0.0; ///< temps GPU mesuré (si enableTimestamp=true)
 	};
 
 	// =========================================================================
-	// NkComputePipelineCacheEntry — entrée interne du cache de pipelines
+	// NkComputePipelineCacheEntry : entrée interne du cache de pipelines
 	// =========================================================================
 	/**
 	 * @struct NkComputePipelineCacheEntry
 	 * @brief Entrée du cache de pipelines de NkComputeContext : le nuanceur et le pipeline créé à partir de lui.
 	 */
 	struct NkComputePipelineCacheEntry {
-			NkShaderHandle shader;
-			NkPipelineHandle pipeline;
+			NkShaderHandle shader; ///< nuanceur de calcul compilé
+			NkPipelineHandle pipeline; ///< pipeline de calcul bâti sur ce nuanceur
 	};
 
 	// =========================================================================
-	// NkBoundResource — binding en attente (flush avant le prochain Dispatch)
+	// NkBoundResource : binding en attente (flush avant le prochain Dispatch)
 	// =========================================================================
 	/**
 	 * @struct NkBoundResource
 	 * @brief Liaison en attente (tampon, texture ou échantillonneur), appliquée juste avant la prochaine répartition.
 	 */
 	struct NkBoundResource {
-			uint32 binding = 0;
-			NkDescriptorType type = NkDescriptorType::NK_DescriptorType_Storage_Buffer;
-			NkBufferHandle buffer;
-			NkTextureHandle texture;
-			NkSamplerHandle sampler;
-			uint64 bufOffset = 0;
-			uint64 bufRange = 0; // 0 = taille entière du buffer
+			uint32 binding = 0; ///< numéro de la liaison
+			NkDescriptorType type = NkDescriptorType::NK_DescriptorType_Storage_Buffer; ///< sorte de descripteur
+			NkBufferHandle buffer; ///< tampon lié, si la liaison est un tampon
+			NkTextureHandle texture; ///< texture liée, si la liaison est une texture
+			NkSamplerHandle sampler; ///< échantillonneur lié, si la liaison en demande un
+			uint64 bufOffset = 0; ///< décalage dans le tampon, en octets
+			uint64 bufRange = 0; ///< 0 = taille entière du buffer
 	};
 
 	// =========================================================================
@@ -134,8 +134,9 @@ namespace nkentseu {
 					Shutdown();
 			}
 
-			// Non copiable — ressource unique (pipeline cache, descriptor sets).
+			/// @brief Non copiable : ressource unique (pipeline cache, descriptor sets).
 			NkComputeContext(const NkComputeContext &) = delete;
+			/// @brief Affectation par copie interdite.
 			NkComputeContext &operator=(const NkComputeContext &) = delete;
 
 			// ── Cycle de vie ──────────────────────────────────────────────────
@@ -162,7 +163,7 @@ namespace nkentseu {
 			}
 
 			// ═════════════════════════════════════════════════════════════════
-			// PASSE COMPUTE — délimite une région de travail
+			// PASSE COMPUTE : délimite une région de travail
 			// ═════════════════════════════════════════════════════════════════
 
 			/**
@@ -248,7 +249,7 @@ namespace nkentseu {
 			void SetPipeline(NkPipelineHandle pipeline);
 
 			// ═════════════════════════════════════════════════════════════════
-			// DESCRIPTORS — BINDING DE RESSOURCES
+			// DESCRIPTORS : BINDING DE RESSOURCES
 			// ═════════════════════════════════════════════════════════════════
 			// Ces méthodes accumulent les bindings et les appliquent juste avant
 			// le prochain Dispatch (lazy flush). Elles couvrent les cas usuels.
@@ -581,7 +582,7 @@ namespace nkentseu {
 	};
 
 	// =========================================================================
-	// Helpers statiques — calcul des dimensions de dispatch
+	// Helpers statiques : calcul des dimensions de dispatch
 	// =========================================================================
 	/**
 	 * @fn NkComputeGroups
@@ -607,7 +608,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// NkComputeBuilder — API fluide pour construire un dispatch en une expression
+	// NkComputeBuilder : API fluide pour construire un dispatch en une expression
 	// =========================================================================
 	// Usage :
 	//   NkComputeBuilder(ctx)
@@ -709,7 +710,7 @@ namespace nkentseu {
 				return *this;
 			}
 
-			// Terminateurs — émettent le Dispatch et retournent le builder pour
+			// Terminateurs : émettent le Dispatch et retournent le builder pour
 			// éventuellement chaîner un second dispatch (avec UAVBarrier entre).
 			/**
 			 * @fn Dispatch

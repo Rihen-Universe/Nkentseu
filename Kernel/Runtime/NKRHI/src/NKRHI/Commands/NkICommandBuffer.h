@@ -14,9 +14,9 @@
  *            Reset() → Begin() → ...
  *
  *          Types :
- *            Graphics   — draw calls, render passes, copy
- *            Compute    — dispatch compute, copy, barriers
- *            Transfer   — copy uniquement (DMA engine dédié sur certains GPU)
+ *            Graphics : draw calls, render passes, copy
+ *            Compute : dispatch compute, copy, barriers
+ *            Transfer : copy uniquement (DMA engine dédié sur certains GPU)
  * @ingroup RHIModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -36,9 +36,9 @@ namespace nkentseu {
 	 * @brief Sorte de tampon de commandes : graphique (fait aussi calcul et copie), calcul et copie, ou copie seule.
 	 */
 	enum class NkCommandBufferType : uint32 {
-		NK_CommandBufferType_Graphics, // peut aussi faire compute et copy
-		NK_CommandBufferType_Compute,  // compute + copy uniquement (queue dédiée)
-		NK_CommandBufferType_Transfer, // copy uniquement (DMA engine)
+		NK_CommandBufferType_Graphics, ///< peut aussi faire compute et copy
+		NK_CommandBufferType_Compute,  ///< compute + copy uniquement (queue dédiée)
+		NK_CommandBufferType_Transfer, ///< copy uniquement (DMA engine)
 	};
 
 	/**
@@ -50,6 +50,7 @@ namespace nkentseu {
 	 */
 	class NkICommandBuffer {
 		public:
+			/// @brief Destructeur virtuel : un tampon se détruit par son interface.
 			virtual ~NkICommandBuffer() = default;
 
 			// ── Cycle de vie ─────────────────────────────────────────────────────────
@@ -106,7 +107,7 @@ namespace nkentseu {
 			 * @brief Passe à la sous-passe suivante (Vulkan, Metal) ; sans effet par défaut, sous DirectX et OpenGL.
 			 */
 			virtual void NextSubpass() {
-			} // optionnel — no-op sur DX/GL
+			} // optionnel : no-op sur DX/GL
 
 			// =========================================================================
 			// Compute Pass
@@ -238,7 +239,7 @@ namespace nkentseu {
 			 */
 			virtual void BindComputePipeline(NkPipelineHandle pipeline) = 0;
 
-			// Descriptor sets — binding uniforms, textures, storage buffers
+			// Descriptor sets : binding uniforms, textures, storage buffers
 			// set     : numéro de set (0=par frame, 1=par pass, 2=par material, 3=par objet)
 			// offsets : pour les descriptors dynamiques (UniformBufferDynamic)
 			/**
@@ -252,7 +253,7 @@ namespace nkentseu {
 			virtual void BindDescriptorSet(NkDescSetHandle set, uint32 setIndex, uint32 *dynamicOffsets = nullptr,
 										   uint32 dynamicOffsetCount = 0) = 0;
 
-			// Push constants — données petites passées directement dans le command buffer
+			// Push constants : données petites passées directement dans le command buffer
 			// Plus rapide que les uniform buffers pour les données qui changent par draw call
 			/**
 			 * @fn PushConstants
@@ -264,7 +265,7 @@ namespace nkentseu {
 			 */
 			virtual void PushConstants(NkShaderStage stages, uint32 offset, uint32 size, const void *data) = 0;
 
-			// Update buffer enqueued — copie 'data' (de taille size) dans 'buf' a l'offset
+			// Update buffer enqueued : copie 'data' (de taille size) dans 'buf' a l'offset
 			// 'dstOffset', mais l'ecriture est differee jusqu'a Execute() du command buffer.
 			// Utile pour les UBOs per-draw : on capture la valeur courante par copie, et le
 			// WriteBuffer s'execute dans l'ordre avec les BindDescriptorSet/Draw qui suivent
@@ -357,7 +358,7 @@ namespace nkentseu {
 				DrawIndexedImpl(indexCount, instanceCount, firstIndex, vertexOffset, firstInstance);
 			}
 
-			// Indirect — args dans un buffer GPU (occlusion culling, etc.).
+			// Indirect : args dans un buffer GPU (occlusion culling, etc.).
 			// Les arguments vivent sur le GPU : le CPU ne connait ni les
 			// sommets ni les triangles, on ne compte que les appels.
 			/**
@@ -397,9 +398,9 @@ namespace nkentseu {
 			 * @brief Compteurs de l'image en cours d'enregistrement : appels de dessin, triangles, sommets.
 			 */
 			struct NkCbStats {
-					uint32 drawCalls = 0;
-					uint32 triangles = 0;
-					uint32 vertices = 0;
+					uint32 drawCalls = 0; ///< appels de dessin enregistrés
+					uint32 triangles = 0; ///< triangles envoyés
+					uint32 vertices = 0; ///< sommets envoyés
 
 					/**
 					 * @fn Reset
@@ -599,11 +600,11 @@ namespace nkentseu {
 			}
 
 			// =========================================================================
-			// Clear explicite (hors render pass — pour les textures storage)
+			// Clear explicite (hors render pass : pour les textures storage)
 			// =========================================================================
 			// ⚠️ MEME MALADIE QUE `ClearBuffer`, DESAMORCEE AVANT SA PREMIERE VICTIME
-			// (2026-08-16). Corps VIDE, **0 surcharge sur les six backends**, et — a la
-			// difference de `ClearBuffer` — **0 appelant a ce jour** : c'etait un piege
+			// (2026-08-16). Corps VIDE, **0 surcharge sur les six backends**, et : a la
+			// difference de `ClearBuffer` : **0 appelant a ce jour** : c'etait un piege
 			// arme, pas encore un defaut actif. Mesure faite avant correction :
 			// `ClearTexture` n'apparaissait qu'UNE fois dans tout le depot, ici meme.
 			//
@@ -630,7 +631,7 @@ namespace nkentseu {
 			// ⚠️ CORPS DE BASE NON SILENCIEUX (2026-08-16). Ce virtuel avait un corps
 			// VIDE, et AUCUN des six backends ne le surchargeait : tout appel etait
 			// un no-op *silencieux*, sur toutes les plateformes. `Core/NkML.cpp:77`
-			// (commentaire « Init gradient a zero ») et `:106` comptaient dessus —
+			// (commentaire « Init gradient a zero ») et `:106` comptaient dessus
 			// ces tampons n'etaient mis a zero nulle part. Un virtuel a corps vide ne
 			// se distingue pas d'un virtuel implemente, ni au point d'appel ni a la
 			// lecture ; la seule protection est qu'il PARLE. Le corps par defaut est
@@ -638,7 +639,7 @@ namespace nkentseu {
 			// implemente sur ce backend » au lieu de ne rien faire.
 			//
 			// Surcharge existante a ce jour : **Vulkan seul** (vkCmdFillBuffer).
-			// DX11, DX12, OpenGL, Metal, Software tombent sur l'avertissement — c'est
+			// DX11, DX12, OpenGL, Metal, Software tombent sur l'avertissement : c'est
 			// le comportement voulu : bruyamment incomplet plutot que silencieusement
 			// faux. Un appelant qui a besoin de la garantie doit VERIFIER (temoin
 			// ecriture/relecture), pas se fier a la presence de la signature.

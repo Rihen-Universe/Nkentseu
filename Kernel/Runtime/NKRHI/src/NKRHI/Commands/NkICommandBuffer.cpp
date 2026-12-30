@@ -5,7 +5,7 @@
  *          `NkICommandBuffer::ClearBuffer` etait declare avec un corps VIDE et AUCUN des
  *          six backends (Vulkan, DirectX11, DirectX12, OpenGL, Metal, Software) ne le
  *          surchargeait. Tout appel etait donc un no-op *silencieux*, sur toutes les
- *          plateformes. Deux appelants comptaient dessus — `NKRHI/Core/NkML.cpp:77`, qui
+ *          plateformes. Deux appelants comptaient dessus : `NKRHI/Core/NkML.cpp:77`, qui
  *          porte meme le commentaire « Init gradient a zero », et `:106` : ces tampons
  *          n'etaient mis a zero nulle part.
  *
@@ -60,7 +60,7 @@ namespace nkentseu {
 	//
 	// La difference tient a un accident de calendrier, pas de conception : on l'a
 	// trouve avant que quelqu'un s'en serve. C'est le seul cas ou reparer est
-	// gratuit — il n'y a aucune mesure a refaire derriere.
+	// gratuit : il n'y a aucune mesure a refaire derriere.
 	// =========================================================================
 	void NkICommandBuffer::ClearTexture(NkTextureHandle texture, const NkClearValue &value, uint32 baseMip,
 										uint32 mipCount, uint32 baseLayer, uint32 layerCount) {

@@ -15,7 +15,7 @@
  * @ingroup RHIModule
  */
 // =============================================================================
-// NkSWShaderBridge.h  — v5.0  FINAL
+// NkSWShaderBridge.h : v5.0  FINAL
 //
 // PROBLÈMES RÉSOLUS v5 :
 //   1. Noms arbitraires : on n'utilise PLUS le nom pour deviner la sémantique.
@@ -84,13 +84,13 @@ namespace nkentseu {
 		 * @brief Ce que représente un attribut de sommet ; AUTO laisse le pont le deviner par type et emplacement.
 		 */
 		enum class NkAttrSemantic : uint8 {
-			NK_AttrSemantic_Position = 0, // vec2/vec3/vec4 — coordonnées spatiales
-			NK_AttrSemantic_Color,		  // vec3/vec4/uvec4 — couleur RGBA ou RGB
-			NK_AttrSemantic_UV,			  // vec2 — coordonnées de texture
-			NK_AttrSemantic_Normal,		  // vec3 — normale
-			NK_AttrSemantic_Tangent,	  // vec3 — tangente
-			NK_AttrSemantic_Generic,	  // Tout autre attribut → stocké dans NkVertexSoftware::attrs[]
-			NK_AttrSemantic_Auto,		  // Déduire automatiquement (comportement par défaut)
+			NK_AttrSemantic_Position = 0, ///< vec2/vec3/vec4 : coordonnées spatiales
+			NK_AttrSemantic_Color,		  ///< vec3/vec4/uvec4 : couleur RGBA ou RGB
+			NK_AttrSemantic_UV,			  ///< vec2 : coordonnées de texture
+			NK_AttrSemantic_Normal,		  ///< vec3 : normale
+			NK_AttrSemantic_Tangent,	  ///< vec3 : tangente
+			NK_AttrSemantic_Generic,	  ///< Tout autre attribut → stocké dans NkVertexSoftware::attrs[]
+			NK_AttrSemantic_Auto,		  ///< Déduire automatiquement (comportement par défaut)
 		};
 
 		// =============================================================================
@@ -102,11 +102,13 @@ namespace nkentseu {
 		 * @brief La sémantique imposée à chaque emplacement de sommet (16 au plus), pour remplacer la déduction.
 		 */
 		struct NkSWVertexMapping {
+				/// @brief Nombre maximal d'emplacements de sommet.
 				static constexpr uint32 kMaxLocations = 16;
 
-				NkAttrSemantic semantics[kMaxLocations];
-				bool isSet[kMaxLocations];
+				NkAttrSemantic semantics[kMaxLocations]; ///< sémantique imposée à chaque emplacement
+				bool isSet[kMaxLocations]; ///< vrai si l'emplacement a été imposé
 
+				/// @brief Met chaque emplacement à la déduction automatique.
 				NkSWVertexMapping() {
 					for (uint32 i = 0; i < kMaxLocations; ++i) {
 						semantics[i] = NkAttrSemantic::NK_AttrSemantic_Auto;
@@ -148,12 +150,12 @@ namespace nkentseu {
 		 * @brief Un attribut résolu : emplacement, décalage en octets, type, taille, sémantique, case générique.
 		 */
 		struct NkAttrDesc {
-				uint32 location = 0;
-				uint32 offset = 0;
-				NkSLBaseType type = NkSLBaseType::NK_SLBaseType_Float;
-				uint32 bytes = 4;
-				NkAttrSemantic semantic = NkAttrSemantic::NK_AttrSemantic_Generic;
-				uint32 genericSlot = 0; // index dans attrs[] pour GENERIC
+				uint32 location = 0; ///< emplacement de l'attribut dans le nuanceur
+				uint32 offset = 0; ///< décalage dans le sommet, en octets
+				NkSLBaseType type = NkSLBaseType::NK_SLBaseType_Float; ///< type de base de l'attribut
+				uint32 bytes = 4; ///< taille de l'attribut, en octets
+				NkAttrSemantic semantic = NkAttrSemantic::NK_AttrSemantic_Generic; ///< sémantique de l'attribut
+				uint32 genericSlot = 0; ///< index dans attrs[] pour GENERIC
 		};
 
 		// =============================================================================
@@ -466,15 +468,15 @@ namespace nkentseu {
 		 * @note `error` décrit l'échec quand `success` est faux.
 		 */
 		struct NkSWBridgeResult {
-				bool success = false;
-				NkString error;
-				NkVertexShaderSoftware vertFn;
-				NkPixelShaderSoftware fragFn;
-				NkSLReflection vertRefl;
-				NkSLReflection fragRefl;
-				uint32 stride = 0;
-				uint32 texCount = 0; // nombre de samplers déclarés
-				uint32 uboCount = 0; // nombre d'UBOs déclarés
+				bool success = false; ///< vrai si le pont a réussi
+				NkString error; ///< message d'erreur, si le pont a échoué
+				NkVertexShaderSoftware vertFn; ///< fonction de sommets produite
+				NkPixelShaderSoftware fragFn; ///< fonction de fragments produite
+				NkSLReflection vertRefl; ///< réflexion du nuanceur de sommets
+				NkSLReflection fragRefl; ///< réflexion du nuanceur de fragments
+				uint32 stride = 0; ///< octets d'un sommet à l'autre
+				uint32 texCount = 0; ///< nombre de samplers déclarés
+				uint32 uboCount = 0; ///< nombre d'UBOs déclarés
 		};
 
 		// =============================================================================
@@ -566,7 +568,7 @@ namespace nkentseu {
 							tz = z;
 							break;
 						case NkAttrSemantic::NK_AttrSemantic_Generic: {
-							// Stocker dans attrs[] — max 16 floats
+							// Stocker dans attrs[] : max 16 floats
 							uint32 slot = attrs[i].genericSlot * 4;
 							if (slot + 3 < 16) {
 								out.attrs[slot + 0] = x;
@@ -607,7 +609,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// Fabriquer la lambda fragment — supporte plusieurs textures et UBOs
+		// Fabriquer la lambda fragment : supporte plusieurs textures et UBOs
 		//
 		// La lambda reçoit :
 		//   uniformData → pointeur vers NkSWUniformBatch* (UBOs multiples)
@@ -627,7 +629,7 @@ namespace nkentseu {
 		 */
 		static NkPixelShaderSoftware MakeFragmentFn(uint32 texCount) {
 			if (texCount == 0) {
-				// Pas de texture — passthrough couleur pure
+				// Pas de texture : passthrough couleur pure
 				return [](const NkVertexSoftware &f, const void *, const void *) -> math::NkVec4 {
 					return {f.color.r, f.color.g, f.color.b, f.color.a};
 				};
@@ -651,7 +653,7 @@ namespace nkentseu {
 				};
 			}
 
-			// Textures multiples — la lambda échantillonne la texture 0 par défaut
+			// Textures multiples : la lambda échantillonne la texture 0 par défaut
 			// et multiplie par la couleur. Pour des shaders plus complexes (ex: normal map),
 			// l'utilisateur devra utiliser le système de fragment shader custom.
 			return [texCount](const NkVertexSoftware &f, const void *, const void *tp) -> math::NkVec4 {
@@ -678,7 +680,7 @@ namespace nkentseu {
 		 * @return Faux si le fichier est absent ou vide.
 		 */
 		static bool LoadFile(const char *path, NkString &out) {
-			// Chargement via NKFileSystem (couche System) — pas de fopen CRT dans NKRHI.
+			// Chargement via NKFileSystem (couche System) : pas de fopen CRT dans NKRHI.
 			if (!NkFile::Exists(path))
 				return false;
 			out = NkFile::ReadAllText(path);

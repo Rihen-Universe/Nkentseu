@@ -3,7 +3,7 @@
 //            Tous droits réservés.
 #pragma once
 // =============================================================================
-// NkSWFastPath.h  — v3.0
+// NkSWFastPath.h : v3.0
 //
 // CORRECTIONS v3 :
 //   1. Pool vertex sur HEAP (new/delete) au lieu de stack TLS (évite stack overflow)
@@ -54,10 +54,12 @@ namespace nkentseu {
 		 *       destruction.
 		 */
 		struct NkSWVertexPool {
+				/// @brief Nombre maximal de sommets de la réserve.
 				static constexpr uint32 kMaxVerts = 65536;
-				NkVertexSoftware *verts = nullptr;
-				uint32 capacity = 0;
+				NkVertexSoftware *verts = nullptr; ///< les sommets ; nullptr tant que la réserve n'est pas allouée
+				uint32 capacity = 0; ///< nombre de sommets alloués
 
+				/// @brief Rend la mémoire à l'allocateur par défaut.
 				~NkSWVertexPool() {
 					nkentseu::memory::NkGetDefaultAllocator().DeleteArray(verts);
 				}
@@ -86,7 +88,7 @@ namespace nkentseu {
 		// =============================================================================
 		// SIMD
 		// =============================================================================
-#if 0 // [mort v4] FillSpanFast inutilise — SIMD span gere par swraster / NkSWPixel
+#if 0 // [mort v4] FillSpanFast inutilise : SIMD span gere par swraster / NkSWPixel
         static inline void FillSpanFast(uint8* dst, int32 x0, int32 x1, uint8 r, uint8 g, uint8 b) {
             const uint32 px = sw_detail::PackNative(r, g, b, 255u);
             uint8* p = dst + x0*4; int32 n = x1-x0;
@@ -176,20 +178,26 @@ namespace nkentseu {
 #endif
 		}
 
-#if 0 // [mort v4] rasterizer scanline (SWVert/Edge/HStep) — remplace par Raster/NkSWRasterCore.h
+#if 0 // [mort v4] rasterizer scanline (SWVert/Edge/HStep) : remplace par Raster/NkSWRasterCore.h
 	  // =============================================================================
 	  // Varying complet : toutes les varyings d'un vertex projeté en screen space
 	  // On sépare clairement screen coords (sx,sy,sz) des varyings NkVertexSoftware
 	  // =============================================================================
+        /// @brief (Code mort, gardé.) Un sommet projeté à l'écran avec toutes ses variables interpolées.
         struct SWVert {
-            float sx, sy, sz;                // screen x, y, z∈[0,1]
-            float r,g,b,a;                   // color
-            float u,v;                       // uv
-            float nx,ny,nz;                  // normal
-            float attrs[16];                 // varyings génériques (worldPos, shadowCoord…)
-            uint32 attrCount;                // nb d'attrs réellement utilisés
+            float sx, sy, sz;                ///< screen x, y, z∈[0,1]
+            float r,g,b,a;                   ///< color
+            float u,v;                       ///< uv
+            float nx,ny,nz;                  ///< normal
+            float attrs[16];                 ///< varyings génériques (worldPos, shadowCoord…)
+            uint32 attrCount;                ///< nb d'attrs réellement utilisés
         };
         
+        /// @brief (Code mort, gardé.) Projette un sommet à l'écran.
+        /// @param vtx Sommet en espace de découpe.
+        /// @param W Largeur de la cible.
+        /// @param H Hauteur de la cible.
+        /// @return Le sommet projeté.
         static SWVert ToSWVert(const NkVertexSoftware& vtx, float W, float H) {
             SWVert s;
             const float invW = (vtx.position.w > 1e-7f) ? 1.f/vtx.position.w : 0.f;
@@ -206,19 +214,25 @@ namespace nkentseu {
         }
         
         // =============================================================================
-        // Edge interpolator — travaille UNIQUEMENT en screen space
+        // Edge interpolator : travaille UNIQUEMENT en screen space
         // Tous les deltas sont exprimés par ligne (dy en pixels)
         // =============================================================================
+        /// @brief (Code mort, gardé.) Interpolateur le long d'une arête, ligne après ligne.
         struct Edge {
-            float x, z;
-            float r,g,b,a, u,v, nx,ny,nz;
-            float attrs[16];
-            uint32 attrCount;
+            float x, z; ///< abscisse et profondeur courantes
+            float r,g,b,a, u,v, nx,ny,nz; ///< couleur, coordonnées de texture et normale courantes
+            float attrs[16]; ///< variables libres courantes
+            uint32 attrCount; ///< nombre de variables libres
         
-            float dx,dz;
+            float dx,dz; ///< pas de l'abscisse et de la profondeur, par ligne
+            /// @brief pas de la couleur, des coordonnées de texture et de la normale, par ligne
             float dr,dg,db,da, du,dv, dnx,dny,dnz;
-            float dattrs[16];
+            float dattrs[16]; ///< pas des variables libres, par ligne
         
+            /// @brief (Code mort, gardé.) Prépare l'arête de A à B.
+            /// @param A Sommet du haut.
+            /// @param B Sommet du bas.
+            /// @param startY Première ligne pixellisée.
             void Init(const SWVert& A, const SWVert& B, float startY) {
                 attrCount = A.attrCount < B.attrCount ? B.attrCount : A.attrCount;
                 const float dy = B.sy - A.sy;
@@ -251,6 +265,7 @@ namespace nkentseu {
                 for (uint32 i=0;i<attrCount;++i) attrs[i]=A.attrs[i]+dattrs[i]*t;
             }
         
+            /// @brief (Code mort, gardé.) Avance d'une ligne.
             void Step() {
                 x+=dx; z+=dz;
                 r+=dr; g+=dg; b+=db; a+=da;
@@ -260,16 +275,21 @@ namespace nkentseu {
             }
         };
         
-        // Interpolation horizontale optimisée
-        // Au lieu d'une structure HSpan complète, on interpole inline avec SIMD sur attrs
+        /// @brief Interpolation horizontale optimisée
+        /// Au lieu d'une structure HSpan complète, on interpole inline avec SIMD sur attrs
         struct HStep {
-            float z,r,g,b,a,u,v,nx,ny,nz;
-            float attrs[16];
-            uint32 attrCount;
+            float z,r,g,b,a,u,v,nx,ny,nz; ///< profondeur, couleur, coordonnées de texture et normale courantes
+            float attrs[16]; ///< variables libres courantes
+            uint32 attrCount; ///< nombre de variables libres
         
-            float dz,dr,dg,db,da,du,dv,dnx,dny,dnz;
-            float dattrs[16];
+            float dz,dr,dg,db,da,du,dv,dnx,dny,dnz; ///< pas de chaque grandeur, par pixel
+            float dattrs[16]; ///< pas des variables libres, par pixel
         
+            /// @brief (Code mort, gardé.) Prépare l'interpolation entre deux arêtes.
+            /// @param L Arête de gauche.
+            /// @param R Arête de droite.
+            /// @param spanW Largeur du segment, en pixels.
+            /// @param offX Décalage du premier pixel depuis l'arête de gauche.
             void Init(const Edge& L, const Edge& R, float spanW, float offX) {
                 attrCount = L.attrCount;
                 const float inv = spanW > 1e-6f ? 1.f/spanW : 0.f;
@@ -304,6 +324,7 @@ namespace nkentseu {
 #endif
             }
         
+            /// @brief (Code mort, gardé.) Avance d'un pixel.
             void Step() {
                 z+=dz; r+=dr; g+=dg; b+=db; a+=da;
                 u+=du; v+=dv; nx+=dnx; ny+=dny; nz+=dnz;
@@ -320,6 +341,10 @@ namespace nkentseu {
 #endif
             }
         
+            /// @brief (Code mort, gardé.) Rend le fragment courant.
+            /// @param fx Abscisse du pixel.
+            /// @param fy Ordonnée du pixel.
+            /// @return Le fragment, prêt pour le nuanceur.
             NkVertexSoftware ToFrag(float fx, float fy) const {
                 NkVertexSoftware f{};
                 f.position = {fx, fy, z, 1.f};
@@ -338,6 +363,7 @@ namespace nkentseu {
 	   // =============================================================================
 #ifndef NK_SW_TEXTURE_BATCH_DEFINED
 #define NK_SW_TEXTURE_BATCH_DEFINED
+		/// @brief Nombre maximal de textures liées à un dessin.
 		static constexpr uint32 kMaxTextures = 8;
 
 		/**
@@ -345,15 +371,15 @@ namespace nkentseu {
 		 * @brief Les textures liées d'un tracé (8 au plus), dans l'ordre des liaisons du jeu de descripteurs.
 		 */
 		struct NkSWTextureBatch {
-				const NkSWTexture *tex[kMaxTextures] = {};
-				uint32 count = 0;
+				const NkSWTexture *tex[kMaxTextures] = {}; ///< les textures liées, par emplacement
+				uint32 count = 0; ///< nombre de textures liées
 		};
 #endif
 
-#if 0 // [mort v4] ancien scanline — remplace par swraster::DrawTriangle (perspective-correct + clip)
-	  // =============================================================================
-	  // DrawTriangleFast — version corrigée et optimisée
-	  // =============================================================================
+#if 0 // [mort v4] ancien scanline : remplace par swraster::DrawTriangle (perspective-correct + clip)
+        /**
+         * @brief version corrigée et optimisée
+         */
         static void DrawTriangleFast(
             const NkVertexSoftware& v0,
             const NkVertexSoftware& v1,
@@ -373,7 +399,7 @@ namespace nkentseu {
         
             const float fW=(float)W, fH=(float)H;
         
-            // Convertir en screen space — coords explicites, pas dans position.x/y
+            // Convertir en screen space : coords explicites, pas dans position.x/y
             SWVert s0=ToSWVert(v0,fW,fH);
             SWVert s1=ToSWVert(v1,fW,fH);
             SWVert s2=ToSWVert(v2,fW,fH);
@@ -524,31 +550,33 @@ namespace nkentseu {
 		 *       destruction de ressource. valid vaut faux si le tracé ne peut pas se faire.
 		 */
 		struct NkSWResolvedResources {
-				uint8 *colorBuf = nullptr;
-				float32 *depthBuf = nullptr;
-				uint32 W = 0, H = 0;
-				const NkSWShader *shader = nullptr;
-				const void *uniforms = nullptr;
-				NkSWTextureBatch texBatch;
-				bool depthTest = false, depthWrite = false;
-				// v4 : état pipeline complet (perspective-correct core)
+				uint8 *colorBuf = nullptr; ///< pixels de la cible de couleur
+				float32 *depthBuf = nullptr; ///< profondeur par pixel ; nullptr : pas de cible de profondeur
+				uint32 W = 0, H = 0; ///< taille de la cible, en pixels
+				const NkSWShader *shader = nullptr; ///< nuanceur du tracé
+				const void *uniforms = nullptr; ///< constantes passées au nuanceur
+				NkSWTextureBatch texBatch; ///< textures liées
+				bool depthTest = false, depthWrite = false; ///< test et écriture de la profondeur
+				/// @brief v4 : état pipeline complet (perspective-correct core)
 				NkCompareOp depthOp = NkCompareOp::NK_CompareOp_Less;
-				NkCullMode cullMode = NkCullMode::NK_CullMode_None;
-				NkFrontFace frontFace = NkFrontFace::NK_FrontFace_CCW;
-				bool blendEnable = false;
-				NkBlendFactor srcColor = NkBlendFactor::NK_BlendFactor_Src_Alpha;
+				NkCullMode cullMode = NkCullMode::NK_CullMode_None; ///< faces éliminées
+				NkFrontFace frontFace = NkFrontFace::NK_FrontFace_CCW; ///< sens des faces avant
+				bool blendEnable = false; ///< vrai : mélange actif
+				NkBlendFactor srcColor = NkBlendFactor::NK_BlendFactor_Src_Alpha; ///< facteur de la couleur source
+				/// @brief facteur de la couleur de destination
 				NkBlendFactor dstColor = NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha;
+				/// @brief sorte de primitive
 				NkPrimitiveTopology topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
-				uint32 stride = 0;
-				const uint8 *vdata = nullptr;
-				uint64 vbCap = 0;
-				bool valid = false;
-				bool vertexless = false; // draw plein-écran gl_VertexID (pas de VBO) : le vertFn synthétise les sommets
-				bool colorFloat = false; // RT couleur HDR RGBA32F (float, sans clamp) — sinon RGBA8/BGRA
-				uint32 colorBpp = 4u;	 // octets/pixel du color buffer (4 ou 16)
-				// Viewport SOUS-RECT (slots du shadow atlas). vpW==0 => plein RT (mapping historique).
+				uint32 stride = 0; ///< octets d'un sommet à l'autre
+				const uint8 *vdata = nullptr; ///< octets du tampon de sommets
+				uint64 vbCap = 0; ///< taille du tampon de sommets, en octets
+				bool valid = false; ///< faux si le tracé ne peut pas se faire
+				bool vertexless = false; ///< draw plein-écran gl_VertexID (pas de VBO) : le vertFn synthétise les sommets
+				bool colorFloat = false; ///< RT couleur HDR RGBA32F (float, sans clamp) : sinon RGBA8/BGRA
+				uint32 colorBpp = 4u;	 ///< octets/pixel du color buffer (4 ou 16)
+				/// @brief Viewport SOUS-RECT (slots du shadow atlas). vpW==0 => plein RT (mapping historique).
 				float32 vpX = 0, vpY = 0, vpW = 0, vpH = 0;
-				bool vpFlipY = true;
+				bool vpFlipY = true; ///< vrai : l'axe Y de la vue est retourné
 		};
 
 		/**
@@ -1036,7 +1064,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// ExecuteDrawIndirectFast — version indirecte de Draw
+		// ExecuteDrawIndirectFast : version indirecte de Draw
 		// Lit les arguments depuis un buffer et appelle ExecuteDrawFast
 		// =============================================================================
 		/**
@@ -1090,7 +1118,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// ExecuteDrawIndexedIndirectFast — version indirecte de DrawIndexed
+		// ExecuteDrawIndexedIndirectFast : version indirecte de DrawIndexed
 		// Lit les arguments depuis un buffer et appelle ExecuteDrawIndexedFast
 		// =============================================================================
 		/**

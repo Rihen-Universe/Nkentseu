@@ -1,6 +1,6 @@
 /**
  * @file NkSoftwareDevice.cpp
- * @brief NkRHI_Device_SW.cpp — Software Rasterizer
+ * @brief NkRHI_Device_SW.cpp : Software Rasterizer
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -73,7 +73,7 @@ namespace nkentseu {
 			mSSAA = s < 1u ? 1u : (s > 4u ? 4u : s);
 		}
 
-		// v4 Phase 4 : mode BPR ray-tracing live (NK_SW_RT=1) — chaque Present ray-trace.
+		// v4 Phase 4 : mode BPR ray-tracing live (NK_SW_RT=1), chaque Present ray-trace.
 		{
 			const char *e = std::getenv("NK_SW_RT");
 			mRtMode = (e && e[0] == '1');

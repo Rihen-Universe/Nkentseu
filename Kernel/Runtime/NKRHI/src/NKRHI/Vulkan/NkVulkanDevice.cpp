@@ -1,6 +1,6 @@
 /**
  * @file NkVulkanDevice.cpp
- * @brief NkRHI_Device_VK.cpp — Backend Vulkan du NkIDevice
+ * @brief NkRHI_Device_VK.cpp : Backend Vulkan du NkIDevice
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -535,7 +535,7 @@ namespace nkentseu {
 			NK_VK_CHECK(vkCreateSemaphore(mDevice, &si, nullptr, &mFrames[i].renderFinished));
 		}
 
-		// ── Swapchain (uniquement si on a une surface — pas en headless) ───────────
+		// ── Swapchain (uniquement si on a une surface : pas en headless) ───────────
 		if (mSurface != VK_NULL_HANDLE)
 			CreateSwapchain(mWidth, mHeight);
 		QueryCaps();
@@ -611,7 +611,7 @@ namespace nkentseu {
 		// Vulkan 1.2 features : descriptor indexing UPDATE_AFTER_BIND. Permet
 		// a vkUpdateDescriptorSets d'etre appele sur un set deja bindé a un
 		// cmd buffer (sans cette feature, l'update invalide tout le cmd buffer
-		// et fait planter les frames suivantes — VUID-...commandBuffer-recording).
+		// et fait planter les frames suivantes : VUID-...commandBuffer-recording).
 		// On query d'abord pour ne pas activer si non supporté.
 		VkPhysicalDeviceVulkan12Features feats12{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES};
 		VkPhysicalDeviceFeatures2 feats2{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
@@ -783,7 +783,7 @@ namespace nkentseu {
 			mDebugMessenger = VK_NULL_HANDLE;
 		}
 		// mSurface n'était JAMAIS détruit ici : sur Android, la connexion du
-		// producer natif (native_window_api_connect, API_EGL — le WSI Vulkan
+		// producer natif (native_window_api_connect, API_EGL : le WSI Vulkan
 		// Android réutilise cet identifiant pour compat historique) restait
 		// active à vie sur l'ANativeWindow. Résultat : si l'auto-détection
 		// (Vulkan → OpenGL → Software) essayait Vulkan EN PREMIER et qu'il
@@ -1064,7 +1064,7 @@ namespace nkentseu {
 		VkSubmitInfo si{VK_STRUCTURE_TYPE_SUBMIT_INFO};
 		si.commandBufferCount = 1;
 		si.pCommandBuffers = &cmd;
-		// (02/12/2026, demande de noyaux-vitesse) les retours LUS (l'erreur nommee de NkIDevice) ; avant :
+		// (02/12/2026) les retours LUS (l'erreur nommee de NkIDevice) ; avant :
 		//   vkQueueSubmit(mGraphicsQueue, 1, &si, VK_NULL_HANDLE);
 		//   vkQueueWaitIdle(mGraphicsQueue);
 		CheckResult("vkQueueSubmit (EndOneShot)", vkQueueSubmit(mGraphicsQueue, 1, &si, VK_NULL_HANDLE));

@@ -2,7 +2,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
-// NkAccelBench.cpp — (13/11/2026, plan RTX etapes 1 et 2) le banc des structures d'acceleration du RHI et de rayQuery
+// NkAccelBench.cpp : (13/11/2026, plan RTX etapes 1 et 2) le banc des structures d'acceleration du RHI et de rayQuery
 // dans NkSL (voir l'en-tete). Aucune fenetre : les dispositifs sont crees sans surface. Le seul travail sur la carte
 // est une construction de quelques triangles et deux envois de 4 608 rayons (quelques millisecondes).
 // =============================================================================

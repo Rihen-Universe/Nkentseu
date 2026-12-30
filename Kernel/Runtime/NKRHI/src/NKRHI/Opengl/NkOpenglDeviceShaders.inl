@@ -18,10 +18,10 @@
 	//   - layout(binding = N) est INTERDIT partout (samplers ET blocs UBO :
 	//     "invalid layout qualifier: not supported") ;
 	//   - layout(location = N) n'est legal QUE sur les entrees du VS et les
-	//     sorties du FS (pas sur les varyings) — le matching varying se fait
+	//     sorties du FS (pas sur les varyings) : le matching varying se fait
 	//     alors PAR NOM (identiques cote VS/FS dans nos generateurs).
 	// Or nos generateurs (NkSL codegen GLSL "#version 430 core" et SPIRV-Cross
-	// ES "#version 320 es") produisent tous des bindings explicites — c'est le
+	// ES "#version 320 es") produisent tous des bindings explicites : c'est le
 	// contrat du backend GL (il ne fait AUCUN cablage par nom). Ce shim adapte
 	// donc le GLSL a la volee au moment de CreateShader :
 	//   1. en-tete remplace par "#version 300 es" + precisions par defaut
@@ -29,7 +29,7 @@
 	//   2. qualifiers binding retires du texte, MAIS collectes (nom -> binding) ;
 	//   3. qualifiers location retires des varyings (gardes sur VS in / FS out) ;
 	//   4. apres glLinkProgram : les bindings collectes sont re-appliques par nom
-	//      (glUniformBlockBinding pour les UBO, glUniform1i pour les samplers) —
+	//      (glUniformBlockBinding pour les UBO, glUniform1i pour les samplers)
 	//      le reste du backend (unites de texture, points UBO) est inchange.
 	// Zero impact hors Web : tout est sous NKENTSEU_PLATFORM_EMSCRIPTEN.
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
@@ -262,8 +262,8 @@
 		// glLinkProgram echoue ("texture image units count exceeds...") et la
 		// scene 3D ne peut pas s'initialiser. En GLSL seuls les samplers
 		// REELLEMENT echantillonnes comptent : on redirige donc les USAGES des
-		// cookies 1..7 (2D) et 1..3 (cube) vers le slot 0 — memes longueurs
-		// d'identifiant, remplacement in-place — ce qui rend les samplers 1..N
+		// cookies 1..7 (2D) et 1..3 (cube) vers le slot 0 : memes longueurs
+		// d'identifiant, remplacement in-place : ce qui rend les samplers 1..N
 		// inactifs (elimines par le compilateur) : 24 -> 14 unites. Cout visuel :
 		// toutes les lumieres a cookie partagent la texture du slot 0 (aucune
 		// dans les demos). Les declarations restent : leurs webFixes retombent
@@ -273,7 +273,7 @@
 		// Or nos conventions NkSL placent des samplers aux bindings 21/26/27/28
 		// (cube cookie 0, sky, voxel AO, matcap) : glUniform1i(loc, 26) est LEGAL
 		// a l'appel, mais TOUT draw d'un programme dont un sampler actif pointe
-		// une unite >= 16 leve GL_INVALID_OPERATION NATIF (sans message console —
+		// une unite >= 16 leve GL_INVALID_OPERATION NATIF (sans message console
 		// la validation JS de WebGL passe, c'est le driver qui refuse). C'etait
 		// la cause des "GLAD: ERROR 1282 in glDrawElements" en boucle : AUCUN
 		// draw indexe 3D ne partait, ecran noir.
@@ -285,7 +285,7 @@
 		//   Layered       : actifs {11,12} + 27               -> 2 libre
 		//   Skybox        : actif  {} + 26                    -> 15 libre
 		// Appliquee des DEUX cotes : glUniform1i au link (ci-dessous) ET
-		// glActiveTexture dans ApplyDescriptors (meme .cpp) — toujours coherents.
+		// glActiveTexture dans ApplyDescriptors (meme .cpp) : toujours coherents.
 		inline uint32 NkWebRemapTexUnit(uint32 b) {
 			switch (b) {
 				case 21:
@@ -642,7 +642,7 @@
 	namespace {
 
 		// =========================================================================
-		// BUDGET D'UNITES DE TEXTURE — ET CE N'EST PAS UN CORRECTIF « WEB »
+		// BUDGET D'UNITES DE TEXTURE : ET CE N'EST PAS UN CORRECTIF « WEB »
 		// =========================================================================
 		// Mesure du 2026-09-02, sur une VRAIE carte : `PBR` declare 17
 		// echantillonneurs au fragment (apres la fusion des cookies), WebGL2 en
@@ -954,7 +954,7 @@
 					src = mergedCookies.CStr();
 				}
 			}
-			// BUDGET D'UNITES DE TEXTURE — aucune plateforme n'est interrogee.
+			// BUDGET D'UNITES DE TEXTURE : aucune plateforme n'est interrogee.
 			// On compare ce que le shader DEMANDE a ce que le pilote ACCORDE.
 			// Sur bureau (32 unites accordees pour 17 demandees) la condition est
 			// fausse et `src` n'est pas touche : le chemin bureau est identique
@@ -1028,7 +1028,7 @@
 				} else {
 					const GLint loc = glGetUniformLocation(prog, f.name);
 					// Unite remappee sous MAX_TEXTURE_IMAGE_UNITS (cf.
-					// NkWebRemapTexUnit) — un sampler actif pointant une unite
+					// NkWebRemapTexUnit) : un sampler actif pointant une unite
 					// >= 16 rendrait TOUS les draws du programme invalides.
 					if (loc >= 0)
 						glUniform1i(loc, (GLint)NkWebRemapTexUnit((uint32)f.binding));

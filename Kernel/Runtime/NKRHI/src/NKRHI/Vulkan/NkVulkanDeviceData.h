@@ -57,7 +57,9 @@ namespace nkentseu {
 
 #if NKENTSEU_HAS_VULKAN_HEADERS
 
+	/// @brief Nombre d'images préparées en parallèle.
 	static constexpr uint32 kNkVkMaxFrames = 3;
+	/// @brief Nombre maximal d'images de la chaîne de présentation.
 	static constexpr uint32 kNkVkMaxImages = 8;
 
 	// =============================================================================
@@ -68,9 +70,10 @@ namespace nkentseu {
 	 * @brief Ancienne copie de NkVkAllocation (voir NkVulkanDevice.h) : un bloc de mémoire Vulkan et sa projection.
 	 */
 	struct NkVkAllocation {
-			VkDeviceMemory memory = VK_NULL_HANDLE;
-			VkDeviceSize offset = 0;
-			VkDeviceSize size = 0;
+			VkDeviceMemory memory = VK_NULL_HANDLE; ///< bloc de mémoire de la carte
+			VkDeviceSize offset = 0; ///< décalage dans le bloc, en octets
+			VkDeviceSize size = 0; ///< taille allouée, en octets
+			/// @brief adresse si la mémoire reste projetée ; nullptr sinon
 			void *mapped = nullptr; // != nullptr si persistently mapped
 	};
 
@@ -82,10 +85,10 @@ namespace nkentseu {
 	 * @brief Ancienne copie de NkVkBuffer (voir NkVulkanDevice.h).
 	 */
 	struct NkVkBuffer {
-			VkBuffer buffer = VK_NULL_HANDLE;
-			NkVkAllocation alloc;
-			NkBufferDesc desc;
-			NkResourceState state = NkResourceState::NK_ResourceState_Common;
+			VkBuffer buffer = VK_NULL_HANDLE; ///< tampon natif
+			NkVkAllocation alloc; ///< mémoire de l'objet
+			NkBufferDesc desc; ///< description donnée à la création
+			NkResourceState state = NkResourceState::NK_ResourceState_Common; ///< état courant de la ressource
 	};
 
 	/**
@@ -93,12 +96,12 @@ namespace nkentseu {
 	 * @brief Ancienne copie de NkVkTexture (voir NkVulkanDevice.h).
 	 */
 	struct NkVkTexture {
-			VkImage image = VK_NULL_HANDLE;
-			VkImageView view = VK_NULL_HANDLE;
-			NkVkAllocation alloc;
-			NkTextureDesc desc;
-			VkImageLayout layout = VK_IMAGE_LAYOUT_UNDEFINED;
-			bool isSwapchain = false;
+			VkImage image = VK_NULL_HANDLE; ///< image native
+			VkImageView view = VK_NULL_HANDLE; ///< vue de l'image
+			NkVkAllocation alloc; ///< mémoire de l'objet
+			NkTextureDesc desc; ///< description donnée à la création
+			VkImageLayout layout = VK_IMAGE_LAYOUT_UNDEFINED; ///< disposition courante de l'image
+			bool isSwapchain = false; ///< vrai : image de la chaîne de présentation, que le device ne détruit pas
 	};
 
 	/**
@@ -106,7 +109,7 @@ namespace nkentseu {
 	 * @brief Ancienne copie de NkVkSampler (voir NkVulkanDevice.h).
 	 */
 	struct NkVkSampler {
-			VkSampler sampler = VK_NULL_HANDLE;
+			VkSampler sampler = VK_NULL_HANDLE; ///< échantillonneur natif
 	};
 
 	/**
@@ -119,12 +122,12 @@ namespace nkentseu {
 			 * @brief Un étage : son module, son type, et le nom de son point d'entrée.
 			 */
 			struct Stage {
-					VkShaderModule module = VK_NULL_HANDLE;
-					VkShaderStageFlagBits stage{};
-					NkString entryPoint = "main";
+					VkShaderModule module = VK_NULL_HANDLE; ///< module du nuanceur
+					VkShaderStageFlagBits stage{}; ///< étage du module
+					NkString entryPoint = "main"; ///< nom du point d'entrée
 			};
 
-			NkVector<Stage> stages;
+			NkVector<Stage> stages; ///< les étages du nuanceur
 	};
 
 	/**
@@ -132,10 +135,10 @@ namespace nkentseu {
 	 * @brief Ancienne copie de NkVkPipeline, sans les variantes MSAA (voir NkVulkanDevice.h).
 	 */
 	struct NkVkPipeline {
-			VkPipeline pipeline = VK_NULL_HANDLE;
-			VkPipelineLayout layout = VK_NULL_HANDLE;
-			VkDescriptorSetLayout descLayout = VK_NULL_HANDLE;
-			bool isCompute = false;
+			VkPipeline pipeline = VK_NULL_HANDLE; ///< pipeline natif
+			VkPipelineLayout layout = VK_NULL_HANDLE; ///< disposition du pipeline
+			VkDescriptorSetLayout descLayout = VK_NULL_HANDLE; ///< disposition des descripteurs du pipeline
+			bool isCompute = false; ///< vrai : pipeline (ou nuanceur) de calcul
 	};
 
 	/**
@@ -143,8 +146,8 @@ namespace nkentseu {
 	 * @brief Ancienne copie de NkVkRenderPass (voir NkVulkanDevice.h).
 	 */
 	struct NkVkRenderPass {
-			VkRenderPass renderPass = VK_NULL_HANDLE;
-			NkRenderPassDesc desc;
+			VkRenderPass renderPass = VK_NULL_HANDLE; ///< passe de rendu native
+			NkRenderPassDesc desc; ///< description donnée à la création
 	};
 
 	/**
@@ -152,8 +155,8 @@ namespace nkentseu {
 	 * @brief Ancienne copie de NkVkFramebuffer, sans le suivi des cibles (voir NkVulkanDevice.h).
 	 */
 	struct NkVkFramebuffer {
-			VkFramebuffer framebuffer = VK_NULL_HANDLE;
-			uint32 w = 0, h = 0;
+			VkFramebuffer framebuffer = VK_NULL_HANDLE; ///< cible de rendu native
+			uint32 w = 0, h = 0; ///< taille, en pixels
 	};
 
 	/**
@@ -161,8 +164,8 @@ namespace nkentseu {
 	 * @brief Ancienne copie de NkVkDescSetLayout (voir NkVulkanDevice.h).
 	 */
 	struct NkVkDescSetLayout {
-			VkDescriptorSetLayout layout = VK_NULL_HANDLE;
-			NkDescriptorSetLayoutDesc desc;
+			VkDescriptorSetLayout layout = VK_NULL_HANDLE; ///< disposition native
+			NkDescriptorSetLayoutDesc desc; ///< description donnée à la création
 	};
 
 	/**
@@ -170,8 +173,8 @@ namespace nkentseu {
 	 * @brief Ancienne copie de NkVkDescSet, sans le suivi des liaisons (voir NkVulkanDevice.h).
 	 */
 	struct NkVkDescSet {
-			VkDescriptorSet set = VK_NULL_HANDLE;
-			uint64 layoutId = 0;
+			VkDescriptorSet set = VK_NULL_HANDLE; ///< jeu de descripteurs natif
+			uint64 layoutId = 0; ///< identifiant de la disposition du jeu
 	};
 
 	/**
@@ -179,7 +182,7 @@ namespace nkentseu {
 	 * @brief Ancienne copie de NkVkFenceObj (voir NkVulkanDevice.h).
 	 */
 	struct NkVkFenceObj {
-			VkFence fence = VK_NULL_HANDLE;
+			VkFence fence = VK_NULL_HANDLE; ///< barrière native
 	};
 
 	// =============================================================================
@@ -190,12 +193,13 @@ namespace nkentseu {
 	 * @brief Ancienne copie de NkVkFrameData (voir NkVulkanDevice.h) : ce qui appartient à une image en vol.
 	 */
 	struct NkVkFrameData {
-			VkCommandPool cmdPool = VK_NULL_HANDLE;
-			VkCommandBuffer cmdBuffer = VK_NULL_HANDLE;
-			VkFence inFlightFence = VK_NULL_HANDLE;
+			VkCommandPool cmdPool = VK_NULL_HANDLE; ///< réserve de commandes de l'image
+			VkCommandBuffer cmdBuffer = VK_NULL_HANDLE; ///< tampon de commandes de l'image
+			VkFence inFlightFence = VK_NULL_HANDLE; ///< barrière signalée quand la carte a fini l'image
+			/// @brief sémaphore signalé quand l'image de présentation est acquise
 			VkSemaphore imageAvailable = VK_NULL_HANDLE;
-			VkSemaphore renderFinished = VK_NULL_HANDLE;
-			bool inUse = false;
+			VkSemaphore renderFinished = VK_NULL_HANDLE; ///< sémaphore signalé quand le rendu est fini
+			bool inUse = false; ///< vrai pendant que l'image est en cours
 	};
 
 	// =============================================================================
@@ -207,72 +211,79 @@ namespace nkentseu {
 	 * @note Utilisé par aucun fichier : NkVulkanDevice garde cet état dans ses propres membres.
 	 */
 	struct NkVulkanDeviceData {
-			// --- Instance & surface ---
+			/// @brief --- Instance & surface ---
 			VkInstance instance = VK_NULL_HANDLE;
+			/// @brief messager de débogage ; nul si la validation est éteinte
 			VkDebugUtilsMessengerEXT debugMessenger = VK_NULL_HANDLE;
-			VkSurfaceKHR surface = VK_NULL_HANDLE;
+			VkSurfaceKHR surface = VK_NULL_HANDLE; ///< surface de la fenêtre
 
-			// --- Device ---
+			/// @brief --- Device ---
 			VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
-			VkDevice device = VK_NULL_HANDLE;
-			VkPhysicalDeviceProperties deviceProps = {};
-			uint32 graphicsFamily = UINT32_MAX;
-			uint32 presentFamily = UINT32_MAX;
-			uint32 computeFamily = UINT32_MAX;
-			uint32 transferFamily = UINT32_MAX;
-			VkQueue graphicsQueue = VK_NULL_HANDLE;
-			VkQueue presentQueue = VK_NULL_HANDLE;
-			VkQueue computeQueue = VK_NULL_HANDLE;
-			VkQueue transferQueue = VK_NULL_HANDLE;
+			VkDevice device = VK_NULL_HANDLE; ///< device logique
+			VkPhysicalDeviceProperties deviceProps = {}; ///< propriétés de la carte choisie
+			uint32 graphicsFamily = UINT32_MAX; ///< indice de la famille de files ; UINT32_MAX : absente
+			uint32 presentFamily = UINT32_MAX; ///< indice de la famille de files ; UINT32_MAX : absente
+			uint32 computeFamily = UINT32_MAX; ///< indice de la famille de files ; UINT32_MAX : absente
+			uint32 transferFamily = UINT32_MAX; ///< indice de la famille de files ; UINT32_MAX : absente
+			VkQueue graphicsQueue = VK_NULL_HANDLE; ///< file graphique
+			VkQueue presentQueue = VK_NULL_HANDLE; ///< file de présentation
+			VkQueue computeQueue = VK_NULL_HANDLE; ///< file de calcul
+			VkQueue transferQueue = VK_NULL_HANDLE; ///< file de copie
 
-			// --- Swapchain ---
+			/// @brief --- Swapchain ---
 			VkSwapchainKHR swapchain = VK_NULL_HANDLE;
-			VkFormat swapFormat = VK_FORMAT_UNDEFINED;
+			VkFormat swapFormat = VK_FORMAT_UNDEFINED; ///< format des images de présentation
+			/// @brief espace de couleur de la présentation
 			VkColorSpaceKHR swapColorSpace = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
-			VkExtent2D swapExtent = {0, 0};
-			uint32 swapImageCount = 0;
-			NkVector<VkImage> swapImages;
-			NkVector<VkImageView> swapViews;
+			VkExtent2D swapExtent = {0, 0}; ///< taille des images de présentation
+			uint32 swapImageCount = 0; ///< nombre d'images de présentation
+			NkVector<VkImage> swapImages; ///< images de présentation
+			NkVector<VkImageView> swapViews; ///< vues des images de présentation
 
-			// --- Depth ---
+			/// @brief --- Depth ---
 			VkImage depthImage = VK_NULL_HANDLE;
-			VkDeviceMemory depthMemory = VK_NULL_HANDLE;
-			VkImageView depthView = VK_NULL_HANDLE;
+			VkDeviceMemory depthMemory = VK_NULL_HANDLE; ///< mémoire de l'image de profondeur
+			VkImageView depthView = VK_NULL_HANDLE; ///< vue de l'image de profondeur
 
-			// --- Command pools & buffers ---
+			/// @brief --- Command pools & buffers ---
 			VkCommandPool commandPool = VK_NULL_HANDLE;
-			VkCommandPool computePool = VK_NULL_HANDLE;
-			VkCommandPool oneShotPool = VK_NULL_HANDLE;
+			VkCommandPool computePool = VK_NULL_HANDLE; ///< réserve de commandes de calcul
+			VkCommandPool oneShotPool = VK_NULL_HANDLE; ///< réserve des commandes à usage unique
+			/// @brief Nombre d'images préparées en parallèle.
 			VkCommandBuffer commandBuffers[kNkVkMaxFrames] = {};
 
-			// --- Frame data ---
+			/// @brief --- Frame data ---
 			NkVkFrameData frames[kNkVkMaxFrames];
 
-			// --- Synchronisation ---
+			/// @brief --- Synchronisation ---
 			VkSemaphore imageAvailSem[kNkVkMaxFrames] = {};
+			/// @brief Nombre d'images préparées en parallèle.
 			VkSemaphore renderDoneSem[kNkVkMaxFrames] = {};
+			/// @brief Nombre d'images préparées en parallèle.
 			VkFence inFlightFences[kNkVkMaxFrames] = {};
+			/// @brief Nombre maximal d'images de la chaîne de présentation.
 			VkFence imageInFlight[kNkVkMaxImages] = {};
 
-			// --- Descriptor pool ---
+			/// @brief --- Descriptor pool ---
 			VkDescriptorPool descPool = VK_NULL_HANDLE;
 
-			// --- État courant ---
+			/// @brief --- État courant ---
 			uint32 currentFrame = 0;
-			uint32 currentImageIndex = 0;
-			bool minimized = false;
-			bool isPresent = true;
-			bool isAcquire = false;
+			uint32 currentImageIndex = 0; ///< indice de l'image de présentation acquise
+			bool minimized = false; ///< vrai si la fenêtre est réduite
+			bool isPresent = true; ///< état de présentation ; aucun code de NKRHI ne le lit aujourd'hui
+			bool isAcquire = false; ///< état d'acquisition ; aucun code de NKRHI ne le lit aujourd'hui
 
-			// --- Infos ---
+			/// @brief --- Infos ---
 			const char *rendererName = "";
-			uint32 vramMB = 0;
+			uint32 vramMB = 0; ///< mémoire vidéo, en mégaoctets
 	};
 
 #else
 
-	// Stubs quand Vulkan n'est pas disponible
+	/// @brief Stubs quand Vulkan n'est pas disponible
 	static constexpr uint32 kNkVkMaxFrames = 3;
+	/// @brief Nombre maximal d'images de la chaîne de présentation.
 	static constexpr uint32 kNkVkMaxImages = 8;
 
 	/** @brief Remplaçant vide, sans en-têtes Vulkan. */

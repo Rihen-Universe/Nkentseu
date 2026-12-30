@@ -83,7 +83,7 @@ using PFNWGLSWAPINTERVALEXTPROC = BOOL(WINAPI *)(int);
 #include <X11/Xlib-xcb.h>
 // Retire les macros X11 qui collisionnent avec du C++ ordinaire (None,
 // Bool, Status...). Sans ca, toute enumeration ayant un membre « None »
-// — il y en a plusieurs dans NKGui — devient incompilable.
+// il y en a plusieurs dans NKGui : devient incompilable.
 #include "NKPlatform/NkX11Clean.h"
 #ifndef NK_NO_GLAD2
 #include <glad/glx.h>
@@ -103,13 +103,15 @@ using PFNWGLSWAPINTERVALEXTPROC = BOOL(WINAPI *)(int);
 #ifdef __OBJC__
 #import <AppKit/AppKit.h>
 #else
-// Aligné sur NkSurface.h et NkCocoaWindow.h (using = objc_object), comme la
-// branche iOS ci-dessous et NKCanvas/NkOpenGLContextData.h : `struct NSView;`
-// entrait en conflit « struct vs type alias » dans toute unité .cpp non-ObjC
-// qui incluait aussi NkSurface.h — c'est-à-dire tout NKRHI (CI macOS du
-// 2026-09-30 : NkSoftwareDevice.cpp, NkGrid3D.cpp, …).
+/// @brief Aligné sur NkSurface.h et NkCocoaWindow.h (using = objc_object), comme la
+/// branche iOS ci-dessous et NKCanvas/NkOpenGLContextData.h : `struct NSView;`
+/// entrait en conflit « struct vs type alias » dans toute unité .cpp non-ObjC
+/// qui incluait aussi NkSurface.h : c'est-à-dire tout NKRHI (CI macOS du
+/// 2026-09-30 : NkSoftwareDevice.cpp, NkGrid3D.cpp, …).
 using NSOpenGLContext = struct objc_object;
+/// @brief Type opaque du format de pixel OpenGL de macOS, hors Objective-C.
 using NSOpenGLPixelFormat = struct objc_object;
+/// @brief Type opaque de la vue de macOS, hors Objective-C.
 using NSView = struct objc_object;
 #endif
 
@@ -122,6 +124,7 @@ using NSView = struct objc_object;
 // moteur (NkSurface.h, NkUIKitWindow.h) : « struct UIView; » créerait une
 // redéclaration « kind différent » si les deux en-têtes se croisent.
 struct EAGLContext;
+/// @brief Type opaque de la vue d'iOS, hors Objective-C.
 using UIView = struct objc_object;
 #endif
 
@@ -155,16 +158,17 @@ namespace nkentseu {
 	 *       NkDeviceInitApi, NkDeviceInitWidth et NkDeviceInitHeight plutôt que les champs.
 	 */
 	struct NkDeviceInitInfo {
+			/// @brief API demandée ; l'emporte sur context.api quand elle est posée
 			NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_None;
-			NkContextDesc context{};
-			NkSurfaceDesc surface{};
+			NkContextDesc context{}; ///< description du contexte graphique
+			NkSurfaceDesc surface{}; ///< surface native de la fenêtre
 
-			uint32 width = 0;
-			uint32 height = 0;
-			bool minimized = false;
+			uint32 width = 0; ///< largeur ; l'emporte sur surface.width quand elle est posée
+			uint32 height = 0; ///< hauteur ; l'emporte sur surface.height quand elle est posée
+			bool minimized = false; ///< vrai si la fenêtre est réduite à la création
 
-			NkPresentCallback presentCallback{};
-			NkResizeCallback resizeCallback{};
+			NkPresentCallback presentCallback{}; ///< rappel de présentation
+			NkResizeCallback resizeCallback{}; ///< rappel de redimensionnement
 	};
 
 	/**

@@ -20,9 +20,9 @@ namespace nkentseu {
 	 * @brief Préférence de carte graphique : celle du système, la plus économe, ou la plus puissante.
 	 */
 	enum class NkGpuPreference : uint8 {
-		NK_GpuPreference_Default = 0,
-		NK_GpuPreference_Low_Power = 1,
-		NK_GpuPreference_High_Performance = 2,
+		NK_GpuPreference_Default = 0, ///< le choix du système
+		NK_GpuPreference_Low_Power = 1, ///< la carte économe (intégrée)
+		NK_GpuPreference_High_Performance = 2, ///< la carte la plus rapide (dédiée)
 	};
 
 	// Format/espace colorimétrique du swapchain (présentation). Réglage GLOBAL
@@ -37,20 +37,20 @@ namespace nkentseu {
 	 */
 	enum class NkSwapchainFormat : uint8 {
 		// ── 8-bit, universels [U] ────────────────────────────────────────────────
-		NK_SwapchainFormat_BGRA8_Unorm = 0, // [U] défaut : couleur affichée telle quelle (pas de
+		NK_SwapchainFormat_BGRA8_Unorm = 0, ///< [U] défaut : couleur affichée telle quelle (pas de
 											//     ré-encodage gamma). Comportement GL/DX historique.
-		NK_SwapchainFormat_BGRA8_SRGB,		// [U] encode gamma auto à la présentation (shader linéaire).
-		NK_SwapchainFormat_RGBA8_Unorm,		// [U] idem UNORM, ordre canaux RGBA.
-		NK_SwapchainFormat_RGBA8_SRGB,		// [U] idem sRGB, ordre canaux RGBA.
+		NK_SwapchainFormat_BGRA8_SRGB,		///< [U] encode gamma auto à la présentation (shader linéaire).
+		NK_SwapchainFormat_RGBA8_Unorm,		///< [U] idem UNORM, ordre canaux RGBA.
+		NK_SwapchainFormat_RGBA8_SRGB,		///< [U] idem sRGB, ordre canaux RGBA.
 		// ── HDR / wide-gamut, GPU uniquement [G] (pas Software) ───────────────────
-		NK_SwapchainFormat_RGB10_A2_Unorm, // [G] HDR10 / wide-gamut 10-bit.
-		NK_SwapchainFormat_RGBA16_F,	   // [G] scRGB HDR float16.
+		NK_SwapchainFormat_RGB10_A2_Unorm, ///< [G] HDR10 / wide-gamut 10-bit.
+		NK_SwapchainFormat_RGBA16_F,	   ///< [G] scRGB HDR float16.
 		// État de câblage actuel : BGRA8_UNORM/SRGB pleinement câblés (VK+GL ; DX=UNORM).
 		// Les autres tombent en fallback BGRA8_UNORM tant que les RTV/format hardcodés
 		// (ex. DX12 RTVFormats=B8G8R8A8) + le setup HDR du swapchain ne sont pas alignés.
 	};
 
-	// sRGB ? (encode gamma à la présentation) — centralise le test pour les devices.
+	// sRGB ? (encode gamma à la présentation) : centralise le test pour les devices.
 	/**
 	 * @fn NkSwapchainFormatIsSrgb
 	 * @brief Dit si un format de chaîne d'échange encode le gamma sRGB à la présentation.
@@ -67,14 +67,14 @@ namespace nkentseu {
 	 * @brief Fabricant de carte graphique voulu (NK_GpuVendor_Any : peu importe).
 	 */
 	enum class NkGpuVendor : uint8 {
-		NK_GpuVendor_Any = 0,
-		NK_GpuVendor_Nvidia = 1,
-		NK_GpuVendor_Amd = 2,
-		NK_GpuVendor_Intel = 3,
-		NK_GpuVendor_ARM = 4,
-		NK_GpuVendor_Qualcomm = 5,
-		NK_GpuVendor_Apple = 6,
-		NK_GpuVendor_Microsoft = 7,
+		NK_GpuVendor_Any = 0, ///< n'importe quel fabricant
+		NK_GpuVendor_Nvidia = 1, ///< le fabricant que la valeur nomme
+		NK_GpuVendor_Amd = 2, ///< le fabricant que la valeur nomme
+		NK_GpuVendor_Intel = 3, ///< le fabricant que la valeur nomme
+		NK_GpuVendor_ARM = 4, ///< le fabricant que la valeur nomme
+		NK_GpuVendor_Qualcomm = 5, ///< le fabricant que la valeur nomme
+		NK_GpuVendor_Apple = 6, ///< le fabricant que la valeur nomme
+		NK_GpuVendor_Microsoft = 7, ///< le fabricant que la valeur nomme (son adaptateur logiciel compris)
 	};
 
 	/**
@@ -82,10 +82,12 @@ namespace nkentseu {
 	 * @brief Choix de la carte : préférence, indice d'adaptateur (-1 : automatique), fabricant, adaptateur logiciel.
 	 */
 	struct NkGpuSelectionDesc {
+			/// @brief préférence entre carte économe et carte rapide
 			NkGpuPreference preference = NkGpuPreference::NK_GpuPreference_Default;
-			int32 adapterIndex = -1; // -1 = auto
-			NkGpuVendor vendorPreference = NkGpuVendor::NK_GpuVendor_Any;
-			bool allowSoftwareAdapter = true;
+			int32 adapterIndex = -1; ///< -1 = auto
+			NkGpuVendor vendorPreference = NkGpuVendor::NK_GpuVendor_Any; ///< fabricant préféré
+			bool allowSoftwareAdapter = true; ///< vrai : un adaptateur logiciel est accepté si rien d'autre ne convient
+			/// @brief vrai : pose les indices de plateforme qui orientent OpenGL vers la carte dédiée
 			bool enableOpenGLPlatformHints = true;
 	};
 
@@ -97,47 +99,47 @@ namespace nkentseu {
 	 *       les a.
 	 */
 	struct NkVulkanDesc {
-			const char *appName = "NkApp";
-			const char *engineName = "Noge";
-			uint32 appVersion = 1;
-			uint32 apiVersion = 0; // 0 = auto
-			// Validation OFF par défaut (opt-in debug). La couche VK_LAYER_KHRONOS_validation
-			// est un outil de dev : l'activer par défaut peut crasher selon l'environnement
-			// (ex. un msvcp140.dll incompatible chargé depuis le PATH — Huawei DevEco Studio —
-			// provoque un SIGSEGV dans vkCreateInstance). Les apps qui veulent la validation
-			// mettent explicitement validationLayers/debugMessenger = true.
+			const char *appName = "NkApp"; ///< nom de l'application, donné au pilote
+			const char *engineName = "Noge"; ///< nom du moteur, donné au pilote
+			uint32 appVersion = 1; ///< version de l'application, donnée au pilote
+			uint32 apiVersion = 0; ///< 0 = auto
+			/// @brief Validation OFF par défaut (opt-in debug). La couche VK_LAYER_KHRONOS_validation
+			/// est un outil de dev : l'activer par défaut peut crasher selon l'environnement
+			/// (ex. un msvcp140.dll incompatible chargé depuis le PATH : Huawei DevEco Studio
+			/// provoque un SIGSEGV dans vkCreateInstance). Les apps qui veulent la validation
+			/// mettent explicitement validationLayers/debugMessenger = true.
 			bool validationLayers = false;
-			bool debugMessenger = false;
-			bool vsync = true;
-			// true  : swapchain sRGB (le shader écrit du linéaire, encode auto → gestion gamma correcte,
-			//         usage normal pour un renderer faisant son tonemapping comme NKRenderer).
-			// false : swapchain UNORM (le shader écrit directement la couleur affichée, comme OpenGL/DX
-			//         qui n'utilisent pas de framebuffer sRGB par défaut). À mettre false pour les démos
-			//         sans gestion gamma qui veulent un rendu identique cross-backend.
+			bool debugMessenger = false; ///< vrai : installe le messager de débogage
+			bool vsync = true; ///< vrai : présentation synchronisée avec l'écran
+			/// @brief true  : swapchain sRGB (le shader écrit du linéaire, encode auto → gestion gamma correcte,
+			///         usage normal pour un renderer faisant son tonemapping comme NKRenderer).
+			/// false : swapchain UNORM (le shader écrit directement la couleur affichée, comme OpenGL/DX
+			///         qui n'utilisent pas de framebuffer sRGB par défaut). À mettre false pour les démos
+			///         sans gestion gamma qui veulent un rendu identique cross-backend.
 			bool srgbSwapchain = true;
-			uint32 swapchainImages = 3;
-			int32 msaaSamples = 1;
-			uint32 preferredAdapterIndex = UINT32_MAX;
-			bool enableComputeQueue = true;
+			uint32 swapchainImages = 3; ///< nombre d'images de la chaîne de présentation
+			int32 msaaSamples = 1; ///< échantillons d'anticrénelage
+			uint32 preferredAdapterIndex = UINT32_MAX; ///< indice de la carte voulue ; UINT32_MAX : choix automatique
+			bool enableComputeQueue = true; ///< vrai : demande une file de calcul
 			// (13/11/2026, plan RTX etape 1) DEMANDE les structures d'acceleration et rayQuery
 			// (VK_KHR_acceleration_structure, VK_KHR_ray_query, VK_KHR_deferred_host_operations, bufferDeviceAddress ;
 			// Vulkan 1.2 si apiVersion vaut 0). Faux par defaut : sans la demande, le dispositif est cree exactement
 			// comme avant. Si la carte ne les a pas, caps.rayQuery reste faux et CreateBottomLevelAS rend une poignee
 			// nulle.
-			bool rayTracing = false;
-			const char **extraInstanceExt = nullptr;
-			uint32 extraInstanceExtCount = 0;
-			const char **extraDeviceExt = nullptr;
-			uint32 extraDeviceExtCount = 0;
+			bool rayTracing = false; ///< vrai : demande les extensions de lancer de rayons
+			const char **extraInstanceExt = nullptr; ///< extensions d'instance en plus
+			uint32 extraInstanceExtCount = 0; ///< nombre d'extensions d'instance en plus
+			const char **extraDeviceExt = nullptr; ///< extensions de device en plus
+			uint32 extraDeviceExtCount = 0; ///< nombre d'extensions de device en plus
 			// ── XR (note de coordination NKXR, ROADMAP) ──────────────────────
-			// Un runtime OpenXR IMPOSE le VkPhysicalDevice à utiliser pour une
-			// VkInstance donnée (xrGetVulkanGraphicsDeviceKHR) : ce crochet est
-			// appelé après la création de l'instance, avant la sélection — s'il
-			// rend un handle non nul, la sélection est restreinte à CE GPU
-			// (les vérifications de queues/extensions s'appliquent toujours).
-			// void* et non VkPhysicalDevice : ce header est public et agnostique.
+			/// @brief Un runtime OpenXR IMPOSE le VkPhysicalDevice à utiliser pour une
+			/// VkInstance donnée (xrGetVulkanGraphicsDeviceKHR) : ce crochet est
+			/// appelé après la création de l'instance, avant la sélection : s'il
+			/// rend un handle non nul, la sélection est restreinte à CE GPU
+			/// (les vérifications de queues/extensions s'appliquent toujours).
+			/// void* et non VkPhysicalDevice : ce header est public et agnostique.
 			void *(*pickPhysicalDevice)(void *vkInstance, void *user) = nullptr;
-			void *pickPhysicalDeviceUser = nullptr;
+			void *pickPhysicalDeviceUser = nullptr; ///< donnée passée telle quelle au rappel de choix de la carte
 	};
 
 	/**
@@ -145,14 +147,14 @@ namespace nkentseu {
 	 * @brief Options du dorsal DirectX 11 : débogage, vsync, déchirement, MSAA, tampons, adaptateur, niveau minimal.
 	 */
 	struct NkDirectX11Desc {
-			bool debugDevice = false;
-			bool vsync = true;
-			bool allowTearing = false;
-			uint32 msaaSamples = 1;
-			uint32 msaaQuality = 0;
-			uint32 swapchainBuffers = 2;
-			uint32 preferredAdapter = UINT32_MAX;
-			uint32 minFeatureLevel = 0; // 0 = D3D_FEATURE_LEVEL_11_0
+			bool debugDevice = false; ///< vrai : device de débogage
+			bool vsync = true; ///< vrai : présentation synchronisée avec l'écran
+			bool allowTearing = false; ///< vrai : autorise le déchirement (présentation immédiate)
+			uint32 msaaSamples = 1; ///< échantillons d'anticrénelage
+			uint32 msaaQuality = 0; ///< qualité de l'anticrénelage
+			uint32 swapchainBuffers = 2; ///< nombre de tampons de la chaîne de présentation
+			uint32 preferredAdapter = UINT32_MAX; ///< indice de la carte voulue ; UINT32_MAX : choix automatique
+			uint32 minFeatureLevel = 0; ///< 0 = D3D_FEATURE_LEVEL_11_0
 	};
 
 	/**
@@ -161,21 +163,21 @@ namespace nkentseu {
 	 * @note Le tas CBV/SRV/UAV est grand (65 536) parce que son allocateur ne libère pas les cases.
 	 */
 	struct NkDirectX12Desc {
-			bool debugDevice = false;
-			bool gpuValidation = false;
-			bool vsync = true;
-			bool allowTearing = true;
-			uint32 swapchainBuffers = 3;
-			uint32 rtvHeapSize = 1024;
-			uint32 dsvHeapSize = 256;
-			// CBV/SRV/UAV : NKRenderer alloue beaucoup de descripteurs (UBO par draw,
-			// textures bindless, IBL, shadow…) et l'allocateur de heap actuel ne libère
-			// pas les slots (allocated ne fait que croître). Heap large pour éviter le
-			// débordement (handle hors-limites = "Removing Device"). À terme : free-list.
+			bool debugDevice = false; ///< vrai : device de débogage
+			bool gpuValidation = false; ///< vrai : validation côté carte (lente)
+			bool vsync = true; ///< vrai : présentation synchronisée avec l'écran
+			bool allowTearing = true; ///< vrai : autorise le déchirement (présentation immédiate)
+			uint32 swapchainBuffers = 3; ///< nombre de tampons de la chaîne de présentation
+			uint32 rtvHeapSize = 1024; ///< taille du tas des vues de cible de couleur
+			uint32 dsvHeapSize = 256; ///< taille du tas des vues de profondeur
+			/// @brief CBV/SRV/UAV : NKRenderer alloue beaucoup de descripteurs (UBO par draw,
+			/// textures bindless, IBL, shadow…) et l'allocateur de heap actuel ne libère
+			/// pas les slots (allocated ne fait que croître). Heap large pour éviter le
+			/// débordement (handle hors-limites = "Removing Device"). À terme : free-list.
 			uint32 srvHeapSize = 65536;
-			uint32 samplerHeapSize = 256;
-			uint32 preferredAdapter = UINT32_MAX;
-			bool enableComputeQueue = true;
+			uint32 samplerHeapSize = 256; ///< taille du tas des échantillonneurs
+			uint32 preferredAdapter = UINT32_MAX; ///< indice de la carte voulue ; UINT32_MAX : choix automatique
+			bool enableComputeQueue = true; ///< vrai : crée une file de calcul
 	};
 
 	/**
@@ -183,15 +185,15 @@ namespace nkentseu {
 	 * @brief Options du dorsal Metal : validation, vsync, échantillons, sRGB, et la couche CAMetalLayer reçue.
 	 */
 	struct NkMetalDesc {
-			bool validation = false;
-			bool vsync = true;
-			uint32 sampleCount = 1;
-			bool srgb = true;
+			bool validation = false; ///< vrai : couche de validation active
+			bool vsync = true; ///< vrai : présentation synchronisée avec l'écran
+			uint32 sampleCount = 1; ///< échantillons d'anticrénelage
+			bool srgb = true; ///< vrai : la surface est codée en sRGB
 			// Handles natifs fournis par l'appelant (fenetre/canvas). Le device RHI ne
 			// cree PAS la surface : il la recoit. Opaques (void*) pour rester hors ObjC
 			// et garder NKRHI ignorant de la couche fenetrage / de NKCanvas.
-			void *metalLayer = nullptr;		 // CAMetalLayer*
-			void *preferredDevice = nullptr; // id<MTLDevice> (optionnel; sinon defaut systeme)
+			void *metalLayer = nullptr;		 ///< CAMetalLayer*
+			void *preferredDevice = nullptr; ///< id<MTLDevice> (optionnel; sinon defaut systeme)
 	};
 
 	/**
@@ -199,10 +201,10 @@ namespace nkentseu {
 	 * @brief Options du dorsal logiciel : fils de rendu (0 : autant que de cœurs), SSE, format de pixel.
 	 */
 	struct NkSoftwareDesc {
-			bool threading = true;
-			uint32 threadCount = 0; // 0 = hardware_concurrency
-			bool useSSE = true;
-			uint32 pixelFormat = 0; // 0 = RGBA8
+			bool threading = true; ///< vrai : le rendu logiciel se répartit sur plusieurs fils
+			uint32 threadCount = 0; ///< 0 = hardware_concurrency
+			bool useSSE = true; ///< vrai : utilise les instructions vectorielles du processeur
+			uint32 pixelFormat = 0; ///< 0 = RGBA8
 	};
 
 	/**
@@ -212,13 +214,14 @@ namespace nkentseu {
 	 *       (voir NkDeviceInitComputeEnabledForApi). Mettre enable à vrai pour que les interrupteurs par API comptent.
 	 */
 	struct NkComputeActivationDesc {
+			/// @brief vrai : les interrupteurs par API comptent ; faux : non réglé, le calcul reste actif
 			bool enable = false;
-			bool opengl = true;
-			bool vulkan = true;
-			bool directx11 = true;
-			bool directx12 = true;
-			bool metal = true;
-			bool software = true;
+			bool opengl = true; ///< calcul permis avec OpenGL
+			bool vulkan = true; ///< calcul permis avec Vulkan
+			bool directx11 = true; ///< calcul permis avec DirectX 11
+			bool directx12 = true; ///< calcul permis avec DirectX 12
+			bool metal = true; ///< calcul permis avec Metal
+			bool software = true; ///< calcul permis avec le rendu logiciel
 	};
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
@@ -228,15 +231,15 @@ namespace nkentseu {
 	 * @brief Drapeaux PIXELFORMATDESCRIPTOR de Windows, pour le format de secours de WGL.
 	 */
 	enum class NkPFDFlags : uint32 {
-		NK_PFDFlags_Draw_To_Window = 0x00000004,
-		NK_PFDFlags_Draw_To_Bitmap = 0x00000008,
-		NK_PFDFlags_Support_OpenGL = 0x00000020,
-		NK_PFDFlags_Double_Buffer = 0x00000001,
-		NK_PFDFlags_Stereo = 0x00000002,
-		NK_PFDFlags_Swap_Exchange = 0x00000200,
-		NK_PFDFlags_Swap_Copy = 0x00000400,
-		NK_PFDFlags_Default = 0x00000004 | 0x00000020 | 0x00000001,
-		NK_PFDFlags_Default_Single = 0x00000004 | 0x00000020
+		NK_PFDFlags_Draw_To_Window = 0x00000004, ///< le format peut dessiner dans une fenêtre
+		NK_PFDFlags_Draw_To_Bitmap = 0x00000008, ///< le format peut dessiner dans une image en mémoire
+		NK_PFDFlags_Support_OpenGL = 0x00000020, ///< le format accepte OpenGL
+		NK_PFDFlags_Double_Buffer = 0x00000001, ///< double tampon
+		NK_PFDFlags_Stereo = 0x00000002, ///< rendu stéréoscopique
+		NK_PFDFlags_Swap_Exchange = 0x00000200, ///< l'échange de tampons les permute
+		NK_PFDFlags_Swap_Copy = 0x00000400, ///< l'échange de tampons copie
+		NK_PFDFlags_Default = 0x00000004 | 0x00000020 | 0x00000001, ///< fenêtre, OpenGL et double tampon
+		NK_PFDFlags_Default_Single = 0x00000004 | 0x00000020 ///< fenêtre et OpenGL, simple tampon
 	};
 
 	/**
@@ -262,15 +265,15 @@ namespace nkentseu {
 	 *        fenêtre n'a encore aucun format de pixel.
 	 */
 	struct NkWGLFallbackPixelFormat {
-			uint8 colorBits = 32;
-			uint8 alphaBits = 8;
-			uint8 depthBits = 24;
-			uint8 stencilBits = 8;
-			uint8 accumBits = 0;
-			uint8 auxBuffers = 0;
-			uint16 version = 1;
-			NkPFDPixelType pixelType = NkPFDPixelType::NK_PFDPixelType_RGBA;
-			NkPFDFlags flags = NkPFDFlags::NK_PFDFlags_Default;
+			uint8 colorBits = 32; ///< bits de couleur
+			uint8 alphaBits = 8; ///< bits d'alpha
+			uint8 depthBits = 24; ///< bits de profondeur
+			uint8 stencilBits = 8; ///< bits de pochoir
+			uint8 accumBits = 0; ///< bits d'accumulation
+			uint8 auxBuffers = 0; ///< nombre de tampons auxiliaires
+			uint16 version = 1; ///< version de la structure du système
+			NkPFDPixelType pixelType = NkPFDPixelType::NK_PFDPixelType_RGBA; ///< sorte de pixel
+			NkPFDFlags flags = NkPFDFlags::NK_PFDFlags_Default; ///< drapeaux du format
 
 			/**
 			 * @fn Minimal
@@ -369,11 +372,11 @@ namespace nkentseu {
 	 * @brief Drapeaux combinables du contexte OpenGL : débogage, compatibilité avant, accès robuste, sans erreur.
 	 */
 	enum class NkGLContextFlags : uint32 {
-		NK_GLContextFlags_None = 0,
-		NK_GLContextFlags_Debug = 1 << 0,
-		NK_GLContextFlags_Forward_Compat = 1 << 1,
-		NK_GLContextFlags_Robust_Access = 1 << 2,
-		NK_GLContextFlags_No_Error = 1 << 3
+		NK_GLContextFlags_None = 0, ///< aucun drapeau
+		NK_GLContextFlags_Debug = 1 << 0, ///< contexte de débogage
+		NK_GLContextFlags_Forward_Compat = 1 << 1, ///< contexte compatible vers l'avant (sans fonctions dépréciées)
+		NK_GLContextFlags_Robust_Access = 1 << 2, ///< accès robuste aux tampons
+		NK_GLContextFlags_No_Error = 1 << 3 ///< contexte sans rapport d'erreur
 	};
 
 	/**
@@ -403,9 +406,9 @@ namespace nkentseu {
 	 * @brief Intervalle de présentation OpenGL : immédiat, synchronisé, ou synchronisé adaptatif (-1).
 	 */
 	enum class NkGLSwapInterval : int32 {
-		NK_GLSwapInterval_Immediate = 0,
-		NK_GLSwapInterval_VSync = 1,
-		NK_GLSwapInterval_Adaptive_VSync = -1
+		NK_GLSwapInterval_Immediate = 0, ///< présentation immédiate
+		NK_GLSwapInterval_VSync = 1, ///< synchronisée avec l'écran
+		NK_GLSwapInterval_Adaptive_VSync = -1 ///< synchronisée, sauf si l'image est en retard
 	};
 
 	/**
@@ -413,15 +416,15 @@ namespace nkentseu {
 	 * @brief Indications pour GLX (Linux X11) : stéréo, tampon flottant, fenêtre transparente, bits par canal.
 	 */
 	struct NkGLXHints {
-			bool stereoRendering = false;
-			bool floatingPointFB = false;
-			bool transparentWindow = false;
-			bool allowPixmap = false;
-			bool allowPbuffer = false;
-			int32 redBits = 8;
-			int32 greenBits = 8;
-			int32 blueBits = 8;
-			int32 alphaBits = 8;
+			bool stereoRendering = false; ///< rendu stéréoscopique
+			bool floatingPointFB = false; ///< tampon d'image en flottants
+			bool transparentWindow = false; ///< fenêtre à fond transparent
+			bool allowPixmap = false; ///< autorise le rendu dans une image du serveur
+			bool allowPbuffer = false; ///< autorise le rendu dans un tampon hors écran
+			int32 redBits = 8; ///< bits de rouge
+			int32 greenBits = 8; ///< bits de vert
+			int32 blueBits = 8; ///< bits de bleu
+			int32 alphaBits = 8; ///< bits d'alpha
 	};
 
 	/**
@@ -429,13 +432,13 @@ namespace nkentseu {
 	 * @brief Indications pour EGL (Android, Wayland) : bits par canal, pbuffer, conformité OpenGL.
 	 */
 	struct NkEGLHints {
-			int32 redBits = 8;
-			int32 greenBits = 8;
-			int32 blueBits = 8;
-			int32 alphaBits = 8;
-			bool bindToTextureRGBA = false;
-			bool pbufferSurface = false;
-			bool openGLConformant = false;
+			int32 redBits = 8; ///< bits de rouge
+			int32 greenBits = 8; ///< bits de vert
+			int32 blueBits = 8; ///< bits de bleu
+			int32 alphaBits = 8; ///< bits d'alpha
+			bool bindToTextureRGBA = false; ///< la surface peut se lier comme texture à quatre canaux
+			bool pbufferSurface = false; ///< surface hors écran
+			bool openGLConformant = false; ///< exige une configuration conforme à OpenGL
 	};
 
 	/**
@@ -443,10 +446,10 @@ namespace nkentseu {
 	 * @brief Options d'exécution d'OpenGL : chargement des fonctions, vérification de version, rappel de débogage.
 	 */
 	struct NkOpenGLRuntimeOptions {
-			bool autoLoadEntryPoints = false;
-			bool validateVersion = true;
-			bool installDebugCallback = true;
-			uint32 debugSeverityLevel = 2;
+			bool autoLoadEntryPoints = false; ///< vrai : charge les points d'entrée d'OpenGL à la création
+			bool validateVersion = true; ///< vrai : vérifie que la version obtenue est celle demandée
+			bool installDebugCallback = true; ///< vrai : installe le rappel de débogage
+			uint32 debugSeverityLevel = 2; ///< niveau de gravité des messages de débogage rapportés
 	};
 
 	/**
@@ -454,29 +457,32 @@ namespace nkentseu {
 	 * @brief Options du dorsal OpenGL : version, profil, drapeaux, format du framebuffer, intervalle, indications.
 	 */
 	struct NkOpenGLDesc {
-			int32 majorVersion = 4;
-			int32 minorVersion = 6;
-			NkGLProfile profile = NkGLProfile::NK_GLProfile_Core;
+			int32 majorVersion = 4; ///< version majeure demandée
+			int32 minorVersion = 6; ///< version mineure demandée
+			NkGLProfile profile = NkGLProfile::NK_GLProfile_Core; ///< profil du contexte
+			/// @brief drapeaux du contexte
 			NkGLContextFlags contextFlags = NkGLContextFlags::NK_GLContextFlags_Forward_Compat;
 
-			int32 colorBits = 32;
-			int32 redBits = 8;
-			int32 greenBits = 8;
-			int32 blueBits = 8;
-			int32 alphaBits = 8;
-			int32 depthBits = 24;
-			int32 stencilBits = 8;
-			int32 msaaSamples = 0;
-			bool srgbFramebuffer = true;
-			bool doubleBuffer = true;
-			bool accumBuffer = false;
+			int32 colorBits = 32; ///< bits de couleur au total
+			int32 redBits = 8; ///< bits de rouge
+			int32 greenBits = 8; ///< bits de vert
+			int32 blueBits = 8; ///< bits de bleu
+			int32 alphaBits = 8; ///< bits d'alpha
+			int32 depthBits = 24; ///< bits de profondeur
+			int32 stencilBits = 8; ///< bits de pochoir
+			int32 msaaSamples = 0; ///< échantillons d'anticrénelage ; 0 : aucun
+			bool srgbFramebuffer = true; ///< vrai : tampon d'image codé en sRGB
+			bool doubleBuffer = true; ///< vrai : double tampon
+			bool accumBuffer = false; ///< vrai : tampon d'accumulation
 
+			/// @brief intervalle d'échange des tampons
 			NkGLSwapInterval swapInterval = NkGLSwapInterval::NK_GLSwapInterval_VSync;
-			NkOpenGLRuntimeOptions runtime;
+			NkOpenGLRuntimeOptions runtime; ///< options d'exécution
 
+			/// @brief format de pixel de repli sous Windows
 			NkWGLFallbackPixelFormat wglFallback = NkWGLFallbackPixelFormat::Standard();
-			NkGLXHints glxHints;
-			NkEGLHints eglHints;
+			NkGLXHints glxHints; ///< indices propres à GLX
+			NkEGLHints eglHints; ///< indices propres à EGL
 
 			/**
 			 * @fn Desktop46
@@ -538,21 +544,21 @@ namespace nkentseu {
 	 *       metal.srgb), que les périphériques ne lisent plus.
 	 */
 	struct NkContextDesc {
-			NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_None;
-			NkOpenGLDesc opengl;
-			NkVulkanDesc vulkan;
-			NkDirectX11Desc dx11;
-			NkDirectX12Desc dx12;
-			NkMetalDesc metal;
-			NkSoftwareDesc software;
-			NkComputeActivationDesc compute;
-			NkGpuSelectionDesc gpu;
+			NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_None; ///< API graphique demandée
+			NkOpenGLDesc opengl; ///< réglages d'OpenGL
+			NkVulkanDesc vulkan; ///< réglages de Vulkan
+			NkDirectX11Desc dx11; ///< réglages de DirectX 11
+			NkDirectX12Desc dx12; ///< réglages de DirectX 12
+			NkMetalDesc metal; ///< réglages de Metal
+			NkSoftwareDesc software; ///< réglages du rendu logiciel
+			NkComputeActivationDesc compute; ///< activation du calcul par dorsal
+			NkGpuSelectionDesc gpu; ///< choix de la carte
 
 			// ── Format/espace colorimétrique GLOBAL du swapchain (cross-API) ─────────
-			// Une seule source de vérité, honorée par TOUS les backends (GL/VK/DX11/DX12)
-			// pour un rendu identique cross-backend. Enum (extensible HDR/10-bit) plutôt
-			// que bool. Remplace les anciens champs par-API (vulkan.srgbSwapchain /
-			// opengl.srgbFramebuffer / metal.srgb) qui ne sont plus lus par les devices.
+			/// @brief Une seule source de vérité, honorée par TOUS les backends (GL/VK/DX11/DX12)
+			/// pour un rendu identique cross-backend. Enum (extensible HDR/10-bit) plutôt
+			/// que bool. Remplace les anciens champs par-API (vulkan.srgbSwapchain /
+			/// opengl.srgbFramebuffer / metal.srgb) qui ne sont plus lus par les devices.
 			NkSwapchainFormat swapchainFormat = NkSwapchainFormat::NK_SwapchainFormat_BGRA8_Unorm;
 
 			/**

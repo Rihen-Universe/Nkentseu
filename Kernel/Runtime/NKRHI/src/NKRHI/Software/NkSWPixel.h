@@ -14,7 +14,7 @@
  *            NkVertex2D.r/g/b/a → on stocke r→[2], g→[1], b→[0], a→[3]
  *
  *          Sur HarmonyOS (OH_NativeWindow / EGL) :
- *            mémoire → [R][G][B][A]   (RGBA — identique Android/Linux)
+ *            mémoire → [R][G][B][A]   (RGBA : identique Android/Linux)
  *            Le XComponent natif expose une surface RGBA8888.
  *            Aucune conversion nécessaire à la présentation.
  *
@@ -64,9 +64,9 @@
 // Sur les autres plateformes on stocke RGBA.
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-#define NK_SW_PIXEL_BGRA 1 // ordre mémoire: [B][G][R][A]  — GDI DIBSection
+#define NK_SW_PIXEL_BGRA 1 // ordre mémoire: [B][G][R][A] : GDI DIBSection
 #else
-#define NK_SW_PIXEL_BGRA 0 // ordre mémoire: [R][G][B][A]  — Android, HarmonyOS, Linux, macOS...
+#define NK_SW_PIXEL_BGRA 0 // ordre mémoire: [R][G][B][A] : Android, HarmonyOS, Linux, macOS...
 #endif
 
 namespace nkentseu {
@@ -360,7 +360,7 @@ namespace nkentseu {
 #else
 				const uint8_t src4[4] = {r, g, b, 255u};
 #endif
-				uint8x8_t vSrc = vld1_u8(src4); // [r,g,b,a, r,g,b,a] — dupliquer
+				uint8x8_t vSrc = vld1_u8(src4); // [r,g,b,a, r,g,b,a] : dupliquer
 				uint8x8_t vDst = vld1_u8(p);
 
 				uint16x8_t vBlend =

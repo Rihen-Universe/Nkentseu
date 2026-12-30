@@ -20,17 +20,17 @@ namespace nkentseu {
 	 * @brief Résumé d'un contexte : API, carte, mémoire vidéo, calcul, limites et taille de fenêtre.
 	 */
 	struct NkContextInfo {
-			NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_None;
-			const char *renderer = "";
-			const char *vendor = "";
-			const char *version = "";
-			uint32 vramMB = 0;
-			bool debugMode = false;
-			bool computeSupported = false;
-			uint32 maxTextureSize = 0;
-			uint32 maxMSAASamples = 1;
-			uint32 windowWidth = 0;
-			uint32 windowHeight = 0;
+			NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_None; ///< API graphique du contexte
+			const char *renderer = ""; ///< nom de la carte, tel que le pilote le donne
+			const char *vendor = ""; ///< nom du fabricant, tel que le pilote le donne
+			const char *version = ""; ///< version de l'API ou du pilote
+			uint32 vramMB = 0; ///< mémoire vidéo, en mégaoctets ; 0 si inconnue
+			bool debugMode = false; ///< vrai si le contexte est en mode de débogage
+			bool computeSupported = false; ///< vrai si les nuanceurs de calcul sont disponibles
+			uint32 maxTextureSize = 0; ///< côté maximal d'une texture, en texels
+			uint32 maxMSAASamples = 1; ///< nombre maximal d'échantillons d'anticrénelage
+			uint32 windowWidth = 0; ///< largeur de la fenêtre, en pixels
+			uint32 windowHeight = 0; ///< hauteur de la fenêtre, en pixels
 	};
 
 } // namespace nkentseu

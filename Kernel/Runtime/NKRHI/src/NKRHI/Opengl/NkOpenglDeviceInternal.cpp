@@ -13,7 +13,7 @@
 namespace nkentseu {
 
 	// =============================================================================
-	// Accès aux objets GL — appelés depuis NkOpenGLCommandBuffer
+	// Accès aux objets GL : appelés depuis NkOpenGLCommandBuffer
 	// =============================================================================
 
 	GLuint NkOpenglGetBufferID(NkOpenGLDevice *dev, uint64 id) {

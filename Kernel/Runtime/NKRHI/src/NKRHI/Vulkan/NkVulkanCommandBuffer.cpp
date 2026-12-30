@@ -189,7 +189,7 @@ namespace nkentseu {
 	// fonctions passaient le resultat de `GetVkPipeline(p.id)` a
 	// `vkCmdBindPipeline` SANS LE REGARDER : sur un handle inconnu, la valeur est
 	// `VK_NULL_HANDLE`, et lier un pipeline nul est un COMPORTEMENT INDEFINI en
-	// Vulkan. Ce n'etait pas theorique — `NkVFXSystem::RenderDecals` lie
+	// Vulkan. Ce n'etait pas theorique : `NkVFXSystem::RenderDecals` lie
 	// `mPipeDecal`, qui nait invalide (aucun shader ne lui est assigne), et il le
 	// fait AVANT meme de verifier qu'il y a un decal a dessiner.
 	//
@@ -199,7 +199,7 @@ namespace nkentseu {
 	// tient deja, pas une invention.
 	//
 	// ⚠️ LE REFUS SE DIT UNE FOIS, PAS A CHAQUE IMAGE. Ces fonctions sont dans le
-	// chemin le plus chaud du moteur — une ligne de journal par tirage coute des
+	// chemin le plus chaud du moteur : une ligne de journal par tirage coute des
 	// centaines de fois un `printf` et noierait le journal qu'on essaie de rendre
 	// lisible. Un temoin qui se declenche une fois nomme le defaut ; repete
 	// soixante fois par seconde, il l'enterre.
@@ -370,7 +370,7 @@ namespace nkentseu {
 	//   - hors render pass (nos appelants enregistrent sur un command buffer
 	//     compute ou transfert) ;
 	//   - `offset` multiple de 4 ; `size` multiple de 4, ou VK_WHOLE_SIZE ;
-	//   - le tampon doit porter TRANSFER_DST — c'est le cas de TOUS les tampons
+	//   - le tampon doit porter TRANSFER_DST : c'est le cas de TOUS les tampons
 	//     NKRHI (NkVulkanDevice.cpp:1067 pose TRANSFER_SRC | TRANSFER_DST sans
 	//     condition), donc aucun appelant n'a a le demander.
 	// VK_WHOLE_SIZE vaut ~0ULL, soit exactement le defaut UINT64_MAX de l'interface.
@@ -384,7 +384,7 @@ namespace nkentseu {
 		// Un alignement non respecte est un comportement indefini cote Vulkan. On
 		// refuse plutot que de remplir « presque » la bonne plage : un clear partiel
 		// silencieux serait exactement le defaut qu'on vient de corriger. Et on le
-		// DIT — un refus muet vaut le no-op qu'on remplace.
+		// DIT : un refus muet vaut le no-op qu'on remplace.
 		if ((offset % 4) != 0 || (size != UINT64_MAX && (size % 4) != 0)) {
 			logger.Warnf("[NkRHI_VK] ClearBuffer REFUSE : offset=%llu et size=%llu doivent etre multiples de 4 "
 						 "(vkCmdFillBuffer). RIEN n'a ete mis a zero.",

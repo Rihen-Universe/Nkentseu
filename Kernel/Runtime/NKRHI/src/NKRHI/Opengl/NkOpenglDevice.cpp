@@ -2,7 +2,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
-// NkRHI_Device_GL.cpp — Implémentation OpenGL 4.3+ du NkIDevice
+// NkRHI_Device_GL.cpp : Implémentation OpenGL 4.3+ du NkIDevice
 // Utilise Direct State Access (GL 4.5+) avec fallback OpenGL ES sur Android
 // =============================================================================
 #include "NkOpenglDevice.h"
@@ -57,7 +57,7 @@
 // conflit avec glad/gl.h (déjà inclus par NkOpenglDevice.h, utilisé partout
 // dans ce fichier via le define NK_OPENGL_ES) et déclenche un #error "already
 // included". Les DEUX headers glad déclarent pourtant les MÊMES symboles
-// globaux (glad_glGetIntegerv, etc. — même convention de nommage, indépendante
+// globaux (glad_glGetIntegerv, etc. : même convention de nommage, indépendante
 // du dialecte) : seule l'implémentation change selon qui est linké (gl.c sur
 // desktop, gles2.c sur mobile/web). Il suffit donc de déclarer localement le
 // point d'entrée du LOADER ES (gladLoadGLES2, défini dans gles2.c, qui remplit
@@ -80,14 +80,14 @@ extern "C" int gladLoaderLoadGLES2(void);
 
 // ── Contexte WebGL (Emscripten/WASM) ────────────────────────────────────────
 // Meme contrainte de header que le bloc EGL ci-dessus : glad/gles2.h est
-// inconciliable avec glad/gl.h deja inclus — on declare donc localement le
+// inconciliable avec glad/gl.h deja inclus : on declare donc localement le
 // loader ES (defini dans gles2.c, seul glad compile sur Web). Le contexte est
 // cree via l'API HTML5 Emscripten (motif identique a NKWindow/Core/
 // NkContext.cpp, branche NKENTSEU_PLATFORM_EMSCRIPTEN).
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 #include <emscripten/html5.h>
 extern "C" int gladLoadGLES2(GLADloadfunc load);
-// NKTEMP-DIAG : a retirer — declare le setter de post-callback de gles2.c
+// NKTEMP-DIAG : a retirer, declare le setter de post-callback de gles2.c
 // (gl.h ne declare que la variante GL desktop, jamais linkee sur Web).
 extern "C" void gladSetGLES2PostCallback(GLADpostcallback cb);
 
@@ -170,7 +170,7 @@ namespace nkentseu {
 	// ── COMPTEURS D'ERREURS OPENGL ──────────────────────────────────────────
 	// Globaux parce que le callback de GLAD est une fonction C sans contexte.
 	// `gTotales` compte tout ; `gCompressees` ne compte que les televersements de
-	// texture compressee — c'est celui qu'un banc exige a zero.
+	// texture compressee : c'est celui qu'un banc exige a zero.
 	static uint32 gNkGlTotalErrors = 0;
 	static uint32 gNkGlCompressedErrors = 0;
 
@@ -330,7 +330,7 @@ namespace nkentseu {
 			gGLDebugMinSeverity = minSeverity;
 			glEnable(GL_DEBUG_OUTPUT);
 			// GL_DEBUG_OUTPUT_SYNCHRONOUS force le driver a vider sa pipeline avant
-			// chaque callback — la stack du call fautif est preservee pour breakpoint
+			// chaque callback : la stack du call fautif est preservee pour breakpoint
 			// mais le FPS chute (2-3x). Active uniquement en build debug.
 #if defined(NKENTSEU_DEBUG)
 			glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
@@ -518,7 +518,7 @@ namespace nkentseu {
 			}
 		}
 
-		// Etape 1 — Dummy context pour charger wglCreateContextAttribsARB.
+		// Etape 1 : Dummy context pour charger wglCreateContextAttribsARB.
 		// wglCreateContext seul produit un contexte Compatibility legacy non capturable
 		// par RenderDoc. On a besoin d'un Core profile + Debug bit explicite, qui
 		// n'est accessible que via wglCreateContextAttribsARB (extension ARB).
@@ -532,7 +532,7 @@ namespace nkentseu {
 			return false;
 		}
 
-		// Etape 2 — Resolve wglCreateContextAttribsARB depuis le dummy.
+		// Etape 2 : Resolve wglCreateContextAttribsARB depuis le dummy.
 		typedef HGLRC(WINAPI * PFNWGLCREATECONTEXTATTRIBSARBPROC)(HDC, HGLRC, const int *);
 		PFNWGLCREATECONTEXTATTRIBSARBPROC wglCreateContextAttribsARB_ =
 			(PFNWGLCREATECONTEXTATTRIBSARBPROC)wglGetProcAddress("wglCreateContextAttribsARB");
@@ -546,7 +546,7 @@ namespace nkentseu {
 			return false;
 		}
 
-		// Etape 3 — Vrai contexte avec attribs Core 4.6 + Debug + ForwardCompat.
+		// Etape 3 : Vrai contexte avec attribs Core 4.6 + Debug + ForwardCompat.
 		// Ces constantes ARB ne sont pas dans <gl/GL.h> standard ; on les définit
 		// localement (mêmes valeurs que NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp).
 		constexpr int NK_WGL_CONTEXT_MAJOR_VERSION_ARB = 0x2091;
@@ -625,7 +625,7 @@ namespace nkentseu {
 		const int screen = init.surface.screen;
 
 		// WSLg (et certains Mesa) rapportent GL 4.2 PAR DÉFAUT alors que le driver réel
-		// (ex. D3D12/RTX) supporte 4.6 — or le moteur exige 4.3 (compute). On force le
+		// (ex. D3D12/RTX) supporte 4.6 : or le moteur exige 4.3 (compute). On force le
 		// niveau rapporté AVANT toute création de contexte, SANS écraser une valeur déjà
 		// posée par l'utilisateur (overwrite=0). N'affecte QUE les drivers Mesa (ignoré
 		// par NVIDIA/AMD propriétaires, où 4.6 est déjà natif). Désactivable en exportant
@@ -633,7 +633,7 @@ namespace nkentseu {
 		setenv("MESA_GL_VERSION_OVERRIDE", "4.6", 0);
 		setenv("MESA_GLSL_VERSION_OVERRIDE", "460", 0);
 
-		// Charge les fonctions GLX de glad via son loader dlopen(libGL) — nécessaire
+		// Charge les fonctions GLX de glad via son loader dlopen(libGL) : nécessaire
 		// AVANT tout appel glXxxx (les wrappers glad sont NULL sinon -> segfault).
 		if (!gladLoaderLoadGLX(dpy, screen)) {
 			NK_GL_ERR("gladLoaderLoadGLX failed (libGL introuvable ?)\n");
@@ -808,7 +808,7 @@ namespace nkentseu {
 		gladLoaderLoadEGL(eglDisplay);
 
 		// Config : ES3 d'abord, repli ES2 (drivers/émulateurs EGL 1.4 qui n'exposent
-		// pas EGL_OPENGL_ES3_BIT), puis énumération complète en dernier recours —
+		// pas EGL_OPENGL_ES3_BIT), puis énumération complète en dernier recours
 		// même cascade que NKCanvas (NkOpenGLContext::InitEGL, éprouvée en prod).
 		EGLConfig eglConfig = nullptr;
 		EGLint numCfg = 0;
@@ -1054,7 +1054,7 @@ namespace nkentseu {
 		}
 #endif
 		NK_GL_LOG("WebGL2 context OK (canvas '%s')\n", canvasSelector);
-		// NKTEMP-DIAG : a retirer (post-callback glad custom — sur erreur GL,
+		// NKTEMP-DIAG : a retirer (post-callback glad custom, sur erreur GL,
 		// log le nom de la fonction + programme/VAO courants via les pointeurs
 		// BRUTS glad_* pour ne pas re-passer par le wrapper debug).
 		gladSetGLES2PostCallback(&NkWebGladPostCallback);
@@ -1147,7 +1147,7 @@ namespace nkentseu {
 		// Aligner la plage de profondeur sur Vulkan ([0,1] au lieu du [-1,1] OpenGL par défaut).
 		// Le Y est corrigé par flip_vert_y dans SPIRV-Cross pour les vertex shaders géométrie.
 		// Desktop seulement : glClipControl n'existe pas en GLES et son symbole glad
-		// (glad_debug_glClipControl, défini dans gl.c) n'est pas linké sur mobile/web —
+		// (glad_debug_glClipControl, défini dans gl.c) n'est pas linké sur mobile/web
 		// le null-check runtime ne suffit pas, il faut aussi garder le site au link.
 #if defined(NK_GL_41)
 		// macOS 4.1 : pas de glClipControl. Avec glad en mode debug, `glClipControl`
@@ -1167,7 +1167,7 @@ namespace nkentseu {
 			NkRenderPassDesc rpd;
 			rpd.AddColor(NkAttachmentDesc::Color(mSwapchainFormat)).SetDepth(NkAttachmentDesc::Depth());
 			mSwapchainRP = CreateRenderPass(rpd);
-			// FBO 0 = back buffer GL — on crée un handle factice
+			// FBO 0 = back buffer GL : on crée un handle factice
 			uint64 fbId = NextId();
 			mFramebuffers[fbId] = {0, mWidth, mHeight}; // GL FBO 0
 			mSwapchainFB.id = fbId;
@@ -1178,7 +1178,7 @@ namespace nkentseu {
 #if defined(NK_OPENGL_ES)
 		// Diagnostic temporaire (enquete ecran noir Tuto02Renderer Android) :
 		// glDrawElementsBaseVertex n'est core qu'a partir de GLES 3.2 (extension
-		// EXT/OES_draw_elements_base_vertex sinon) — si le driver ne negocie que
+		// EXT/OES_draw_elements_base_vertex sinon) : si le driver ne negocie que
 		// 3.0/3.1 et n'expose pas l'extension, tout DrawIndexed avec vtxOff!=0
 		// appelait un symbole absent. On journalise ici de quoi trancher.
 		const char *glslv = (const char *)glGetString(GL_SHADING_LANGUAGE_VERSION);

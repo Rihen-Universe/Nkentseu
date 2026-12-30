@@ -45,13 +45,13 @@
 	}
 
 	// =============================================================================
-	//  InitNativePresenter â€” par plateforme
+	//  InitNativePresenter : par plateforme
 	// =============================================================================
 	bool NkSoftwareDevice::InitNativePresenter(const NkSurfaceDesc &surf) {
 		uint32 w = surf.width, h = surf.height;
 
-// â”€â”€ Windows â€” GDI DIBSection
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Windows : GDI DIBSection
+// ─────────────────────────────────────────────────
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 		mData.hwnd = surf.hwnd;
 		HWND hwnd = static_cast<HWND>(surf.hwnd);
@@ -77,21 +77,21 @@
 		SelectObject(static_cast<HDC>(mData.dibDC), static_cast<HBITMAP>(mData.dibBitmap));
 		return true;
 
-// â”€â”€ Linux XLib â€” XShm (shared memory)
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Linux XLib : XShm (shared memory)
+// ────────────────────────────────────────
 #elif defined(NKENTSEU_WINDOWING_XLIB)
 		Display *display = static_cast<Display *>(surf.display);
 		::Window xwin = (::Window)surf.window;
 		mData.display = display;
 		mData.window = xwin;
 
-		// CrÃ©er un GC
+		// Créer un GC
 		GC gc = XCreateGC(display, xwin, 0, nullptr);
 		mData.gc = (void *)gc;
 		mData.shmInfo = nullptr;
 
-		// Essayer XShm (shared memory â€” plus rapide)
-		// NB: int explicite (PAS `Bool`) â€” ici `Bool` se rÃ©sout en nkentseu::Bool
+		// Essayer XShm (shared memory : plus rapide)
+		// NB: int explicite (PAS `Bool`) : ici `Bool` se résout en nkentseu::Bool
 		// (alias bool) qui masque le Bool X11 (= int) attendu par XShmQueryVersion.
 		int shmMajor, shmMinor;
 		int pixmaps = 0;
@@ -159,8 +159,8 @@
 		return img != nullptr;
 	}
 
-// â”€â”€ Linux XCB
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Linux XCB
+// ────────────────────────────────────────────────────────────────
 #elif defined(NKENTSEU_WINDOWING_XCB)
 		xcb_connection_t *conn = static_cast<xcb_connection_t *>(surf.connection);
 		mData.connection = conn;
@@ -175,8 +175,8 @@
 		xcb_flush(conn);
 		return true;
 
-// â”€â”€ Wayland â€” wl_shm
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Wayland : wl_shm
+// ─────────────────────────────────────────────────────────
 #elif defined(NKENTSEU_WINDOWING_WAYLAND)
 		mData.wlDisplay = surf.display;
 		mData.wlSurface = surf.surface;
@@ -188,8 +188,8 @@
 		return (surf.display != nullptr && surf.surface != nullptr && surf.shmBuffer != nullptr &&
 				surf.shmPixels != nullptr);
 
-// â”€â”€ Android â€” ANativeWindow
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Android : ANativeWindow
+// ───────────────────────────────────────────────────
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
 		mData.nativeWindow = surf.nativeWindow;
 		ANativeWindow_setBuffersGeometry(static_cast<ANativeWindow *>(surf.nativeWindow), (int32_t)w, (int32_t)h,
@@ -197,7 +197,7 @@
 		return surf.nativeWindow != nullptr;
 
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
-		// HarmonyOS Software Backend — Stratégie de présentation
+		// HarmonyOS Software Backend : Stratégie de présentation
 		//
 		// HarmonyOS tourne sur ARM64 (Kirin) → NEON disponible, OpenGL ES 3.2+,
 		// Vulkan 1.0+. Le backend Software est donc un fallback de dernier recours.
@@ -216,21 +216,21 @@
 		if (!mData.ohNativeWindow && !mData.presentCallback) {
 			NK_SW_LOG("[HarmonyOS] Aucun handle natif fourni. "
 					  "Appeler SetHarmonyNativeWindow() après OnSurfaceCreated.\n");
-			// Pas une erreur fatale — le handle peut arriver plus tard
+			// Pas une erreur fatale : le handle peut arriver plus tard
 			return true;
 		}
 
 		NK_SW_LOG("[HarmonyOS] Software presenter OK (%ux%u)\n", w, h);
 		return true;
-// â”€â”€ macOS â€” CGContext
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── macOS : CGContext
+// ─────────────────────────────────────────────────────────
 #elif defined(NKENTSEU_PLATFORM_MACOS)
 		mData.nsView = surf.view;
-		// CGContext est recrÃ©Ã© Ã  chaque Present depuis drawRect: â€” pas de state ici
+		// CGContext est recréé à chaque Present depuis drawRect: : pas de state ici
 		return surf.view != nullptr;
 
-// â”€â”€ WebAssembly
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── WebAssembly
+// ───────────────────────────────────────────────────────────────
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 		mData.canvasId = surf.canvasId;
 		return surf.canvasId != nullptr;
@@ -259,7 +259,7 @@
 		}
 
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
-		// Libérer EGL si utilisé (méthode 3 — rare pour le backend software)
+		// Libérer EGL si utilisé (méthode 3 : rare pour le backend software)
 		if (mData.eglSurface || mData.eglContext) {
 			// eglMakeCurrent(EGL_NO_DISPLAY, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
 			// eglDestroySurface(mData.eglDisplay, mData.eglSurface);
@@ -312,7 +312,7 @@
 		}
 
 #elif defined(NKENTSEU_WINDOWING_WAYLAND)
-		// Wayland : mÃ©moire gÃ©rÃ©e par wl_shm â€” pas de libÃ©ration ici
+		// Wayland : mémoire gérée par wl_shm : pas de libération ici
 		mData.wlDisplay = nullptr;
 		mData.shmPixels = nullptr;
 		mData.wlSurface = nullptr;

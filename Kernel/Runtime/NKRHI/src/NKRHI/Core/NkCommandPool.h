@@ -1,7 +1,7 @@
 /**
  * @file NkCommandPool.h
  * @brief Réserve de tampons de commandes réutilisés d'une image à l'autre, sans new ni delete.
- * @details Pool de command buffers — évite les new/delete à chaque frame.
+ * @details Pool de command buffers : évite les new/delete à chaque frame.
  *
  *          Principe : Acquire() retourne un CB libre (ou en crée un nouveau),
  *          Release() le remet dans le pool libre, Reset() détruit tout.
@@ -41,21 +41,29 @@ namespace nkentseu {
 	class NkCommandPool {
 		public:
 			// ── Construction ──────────────────────────────────────────────────────────
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkCommandPool() = default;
 
+			/// @brief Construit une réserve vide pour un device et un type de tampon de commandes.
+			/// @param device Device qui crée et détruit les tampons ; doit vivre plus longtemps que la réserve.
+			/// @param type Type des tampons servis.
 			explicit NkCommandPool(NkIDevice *device,
 								   NkCommandBufferType type = NkCommandBufferType::NK_CommandBufferType_Graphics)
 				: mDevice(device), mType(type) {
 			}
 
+			/// @brief Rend tous les tampons au device (Reset).
 			~NkCommandPool() {
 				Reset();
 			}
 
-			// Non-copiable, déplaçable
+			/// @brief Non-copiable, déplaçable
 			NkCommandPool(const NkCommandPool &) = delete;
+			/// @brief Affectation par copie interdite.
 			NkCommandPool &operator=(const NkCommandPool &) = delete;
 
+			/// @brief Déplace une réserve : l'autre perd son device et ses tampons.
+			/// @param o Réserve vidée.
 			NkCommandPool(NkCommandPool &&o) noexcept
 				: mDevice(o.mDevice), mType(o.mType), mFree(traits::NkMove(o.mFree)),
 				  mInFlight(traits::NkMove(o.mInFlight)) {
@@ -75,7 +83,7 @@ namespace nkentseu {
 				mType = type;
 			}
 
-			// ── Acquire — obtenir un CB prêt à l'emploi (Reset() appelé dessus) ───
+			// ── Acquire : obtenir un CB prêt à l'emploi (Reset() appelé dessus) ───
 			/**
 			 * @fn Acquire
 			 * @brief Donne un tampon prêt à enregistrer : un libre remis à zéro, sinon un neuf.
@@ -95,7 +103,7 @@ namespace nkentseu {
 				return cb;
 			}
 
-			// ── Release — remettre un CB terminé dans le pool libre ───────────────
+			// ── Release : remettre un CB terminé dans le pool libre ───────────────
 			/**
 			 * @fn Release
 			 * @brief Rend un tampon à la réserve, une fois que le GPU l'a exécuté (après WaitFence).
@@ -112,7 +120,7 @@ namespace nkentseu {
 				}
 			}
 
-			// ── ReleaseAll — libérer tous les CBs en vol (après WaitIdle) ─────────
+			// ── ReleaseAll : libérer tous les CBs en vol (après WaitIdle) ─────────
 			/**
 			 * @fn ReleaseAll
 			 * @brief Rend à la réserve tous les tampons en vol (après un WaitIdle).
@@ -124,7 +132,7 @@ namespace nkentseu {
 				mInFlight.Clear();
 			}
 
-			// ── Reset — détruire tous les CBs (à l'arrêt du device) ──────────────
+			// ── Reset : détruire tous les CBs (à l'arrêt du device) ──────────────
 			/**
 			 * @fn Reset
 			 * @brief Détruit tous les tampons, libres et en vol (à l'arrêt du périphérique) ; appelé par le

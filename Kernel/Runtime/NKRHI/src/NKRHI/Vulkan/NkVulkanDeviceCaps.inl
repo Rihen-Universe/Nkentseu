@@ -34,7 +34,7 @@
 		mCaps.maxComputeGroupSizeX = props.limits.maxComputeWorkGroupSize[0];
 		mCaps.maxComputeGroupSizeY = props.limits.maxComputeWorkGroupSize[1];
 		mCaps.maxComputeGroupSizeZ = props.limits.maxComputeWorkGroupSize[2];
-		// (02/12/2026, demande de noyaux-vitesse) le nombre maximal de groupes d'un Dispatch, par axe
+		// (02/12/2026) le nombre maximal de groupes d'un Dispatch, par axe
 		mCaps.maxComputeWorkGroupCountX = props.limits.maxComputeWorkGroupCount[0];
 		mCaps.maxComputeWorkGroupCountY = props.limits.maxComputeWorkGroupCount[1];
 		mCaps.maxComputeWorkGroupCountZ = props.limits.maxComputeWorkGroupCount[2];
@@ -210,7 +210,7 @@
 		return false;
 	}
 
-	// (02/12/2026, demande de noyaux-vitesse) LE RETOUR LU, jamais ignore : un appareil perdu devient l'erreur
+	// (02/12/2026) LE RETOUR LU, jamais ignore : un appareil perdu devient l'erreur
 	// nommee de NkIDevice (la premiere ; journalisee avec le nom Vulkan, que le garde-fou des courses reconnait).
 	VkResult NkVulkanDevice::CheckResult(const char *ou, VkResult r) {
 		// avant : la mutation etait testee avec les succes, dans le meme if ; elle passe en tete pour que la

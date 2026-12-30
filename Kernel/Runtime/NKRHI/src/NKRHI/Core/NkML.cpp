@@ -1,6 +1,6 @@
 /**
  * @file NkML.cpp
- * @brief NkRHI_ML.cpp — Implémentation NkMLContext
+ * @brief NkRHI_ML.cpp : Implémentation NkMLContext
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -493,7 +493,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)y[i]=x[i]>0?x[i]:alpha*x[i];}
 	}
 
 	// =============================================================================
-	// Backward — SoftmaxCrossEntropy
+	// Backward : SoftmaxCrossEntropy
 	// =============================================================================
 	void NkMLContext::SoftmaxCrossEntropyBackward(const NkTensor &logits, const NkTensor &labels,
 												  NkTensor &gradLogits) {
@@ -587,7 +587,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)y[i]=x[i]>0?x[i]:alpha*x[i];}
 		assert(t.shape.NumElements() == newShape.NumElements());
 		NkTensor r = t;
 		r.shape = newShape;
-		// Même buffer — pas de copie
+		// Même buffer : pas de copie
 		return r;
 	}
 

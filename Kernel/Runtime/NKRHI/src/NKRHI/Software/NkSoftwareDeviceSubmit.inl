@@ -33,7 +33,7 @@
 		Present();
 	}
 
-	// v4 Phase 4 — BPR : l'app fournit sa caméra (view/proj). On en déduit l'inverse view-proj
+	// v4 Phase 4 : BPR : l'app fournit sa caméra (view/proj). On en déduit l'inverse view-proj
 	// pour reconstruire la géométrie monde à partir du clip-space des draws.
 	void NkSoftwareDevice::SetRtCamera(const math::NkMat4f &view, const math::NkMat4f &proj) {
 		mRtView = view;
@@ -164,7 +164,7 @@
 			return;
 		}
 
-		// v4 Phase 4 : mode BPR — ray-trace la scène dans le backbuffer (ordre natif) avant présentation.
+		// v4 Phase 4 : mode BPR, ray-trace la scène dans le backbuffer (ordre natif) avant présentation.
 		if (mRtMode) {
 			auto *fbit = mFramebuffers.Find(mSwapchainFB.id);
 			auto *tit = fbit ? mTextures.Find(fbit->colorId) : nullptr;
@@ -223,17 +223,17 @@
 		if (!img)
 			return;
 
-		// Copier pixels (RGBA â†’ BGRA si nÃ©cessaire selon le visual)
+		// Copier pixels (RGBA → BGRA si nécessaire selon le visual)
 		if (img->byte_order == LSBFirst) {
-			// Convertir RGBA8 â†’ BGRA8 pour X11
+			// Convertir RGBA8 → BGRA8 pour X11
 			uint32 count = mWidth * mHeight;
 			uint32 *src = (uint32 *)pixels;
 			uint32 *dst = (uint32 *)img->data;
 			for (uint32 i = 0; i < count; ++i) {
 				uint32 p = src[i];
-				dst[i] = ((p & 0x000000FF) << 16) | // Râ†’B
+				dst[i] = ((p & 0x000000FF) << 16) | // R→B
 						 (p & 0x0000FF00) |			// G
-						 ((p & 0x00FF0000) >> 16) | // Bâ†’R
+						 ((p & 0x00FF0000) >> 16) | // B→R
 						 (p & 0xFF000000);			// A
 			}
 		} else {
@@ -314,7 +314,7 @@
 
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
 		// Le framebuffer est en RGBA8888 (NK_SW_PIXEL_BGRA = 0 sur HarmonyOS).
-		// OHNativeWindow attend du RGBA_8888 — pas de swap de canaux.
+		// OHNativeWindow attend du RGBA_8888 : pas de swap de canaux.
 		//
 		// Méthode 1 : OHNativeWindow direct (NDK API 9+)
 		if (mData.ohNativeWindow) {
@@ -330,7 +330,7 @@
 			int32_t ret = OH_NativeWindow_NativeWindowRequestBuffer(win, &buffer, &fenceFd);
 			if (ret == 0 && buffer) {
 				// Signature SDK : BufferHandle *OH_NativeWindow_GetBufferHandleFromNative(buffer)
-				// (1 argument, retourne le handle — PAS d'out-param). Les pixels ne sont
+				// (1 argument, retourne le handle : PAS d'out-param). Les pixels ne sont
 				// accessibles qu'après mmap du fd du handle (cf. sample NDK drawing).
 				BufferHandle *handle = OH_NativeWindow_GetBufferHandleFromNative(buffer);
 				if (handle) {
@@ -363,7 +363,7 @@
 			return;
 		}
 
-		// Pas de handle — frame silencieusement ignorée
+		// Pas de handle : frame silencieusement ignorée
 		// (normal pendant la phase d'initialisation avant OnSurfaceCreated)
 
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
@@ -439,7 +439,7 @@
 	}
 
 	// =============================================================================
-	// v4 Phase 2 : résolution SSAA — box downsample hi-res → mResolveBuf (fenêtre)
+	// v4 Phase 2 : résolution SSAA, box downsample hi-res → mResolveBuf (fenêtre)
 	// Moyenne mSSAA×mSSAA sous-échantillons par pixel de sortie. Ordre d'octets natif
 	// préservé (moyenne par position d'octet, indépendante de BGRA/RGBA).
 	// =============================================================================

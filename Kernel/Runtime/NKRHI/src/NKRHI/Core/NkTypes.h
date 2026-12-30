@@ -22,7 +22,7 @@
 namespace nkentseu {
 
 	// =============================================================================
-	// Handle opaque — identifiant GPU (64-bit, 0 = invalide)
+	// Handle opaque : identifiant GPU (64-bit, 0 = invalide)
 	// Chaque ressource GPU est identifiée par un NkRhiHandle<Tag> typé.
 	// =============================================================================
 	/**
@@ -32,7 +32,7 @@ namespace nkentseu {
 	 * @ingroup RHIModule
 	 */
 	template <typename Tag> struct NkRhiHandle {
-			uint64 id = 0;
+			uint64 id = 0; ///< identifiant ; 0 : aucune ressource
 
 			/**
 			 * @fn IsValid
@@ -218,72 +218,72 @@ namespace nkentseu {
 	 * @note NK_GPUFormat_Count n'est pas un format : il compte les valeurs.
 	 */
 	enum class NkGPUFormat : uint32 {
-		NK_GPUFormat_Undefined = 0,
+		NK_GPUFormat_Undefined = 0, ///< aucun format
 
-		// ── Couleur 8 bits par canal ──
+		/// @brief ── Couleur 8 bits par canal ──
 		NK_GPUFormat_R8_Unorm,
-		NK_GPUFormat_R8_Snorm,
-		NK_GPUFormat_R8_Uint,
-		NK_GPUFormat_R8_Sint,
-		NK_GPUFormat_RG8_Unorm,
-		NK_GPUFormat_RG8_Snorm,
-		NK_GPUFormat_RGBA8_Unorm,
-		NK_GPUFormat_RGB8_Unorm,
-		NK_GPUFormat_RGBA8_Snorm,
-		NK_GPUFormat_RGBA8_Uint,
-		NK_GPUFormat_RGBA8_Sint,
-		NK_GPUFormat_RGBA8_SRGB,
-		NK_GPUFormat_BGRA8_Unorm,
-		NK_GPUFormat_BGRA8_SRGB,
+		NK_GPUFormat_R8_Snorm, ///< un canal de 8 bits, entier normalisé signé
+		NK_GPUFormat_R8_Uint, ///< un canal de 8 bits, entier non signé
+		NK_GPUFormat_R8_Sint, ///< un canal de 8 bits, entier signé
+		NK_GPUFormat_RG8_Unorm, ///< deux canaux de 8 bits, entier normalisé non signé
+		NK_GPUFormat_RG8_Snorm, ///< deux canaux de 8 bits, entier normalisé signé
+		NK_GPUFormat_RGBA8_Unorm, ///< quatre canaux de 8 bits, entier normalisé non signé
+		NK_GPUFormat_RGB8_Unorm, ///< trois canaux de 8 bits, entier normalisé non signé
+		NK_GPUFormat_RGBA8_Snorm, ///< quatre canaux de 8 bits, entier normalisé signé
+		NK_GPUFormat_RGBA8_Uint, ///< quatre canaux de 8 bits, entier non signé
+		NK_GPUFormat_RGBA8_Sint, ///< quatre canaux de 8 bits, entier signé
+		NK_GPUFormat_RGBA8_SRGB, ///< quatre canaux de 8 bits, entier normalisé non signé, codé en sRGB
+		NK_GPUFormat_BGRA8_Unorm, ///< quatre canaux, bleu d'abord de 8 bits, entier normalisé non signé
+		NK_GPUFormat_BGRA8_SRGB, ///< quatre canaux, bleu d'abord de 8 bits, entier normalisé non signé, codé en sRGB
 
-		// ── Couleur 16 bits ──
+		/// @brief ── Couleur 16 bits ──
 		NK_GPUFormat_R16_Float,
-		NK_GPUFormat_RG16_Float,
-		NK_GPUFormat_RGBA16_Float,
-		NK_GPUFormat_R16_Uint,
-		NK_GPUFormat_R16_Sint,
-		NK_GPUFormat_RG16_Uint,
-		NK_GPUFormat_RGBA16_Uint,
+		NK_GPUFormat_RG16_Float, ///< deux canaux de 16 bits, flottant
+		NK_GPUFormat_RGBA16_Float, ///< quatre canaux de 16 bits, flottant
+		NK_GPUFormat_R16_Uint, ///< un canal de 16 bits, entier non signé
+		NK_GPUFormat_R16_Sint, ///< un canal de 16 bits, entier signé
+		NK_GPUFormat_RG16_Uint, ///< deux canaux de 16 bits, entier non signé
+		NK_GPUFormat_RGBA16_Uint, ///< quatre canaux de 16 bits, entier non signé
 
-		// ── Couleur 32 bits ──
+		/// @brief ── Couleur 32 bits ──
 		NK_GPUFormat_R32_Float,
-		NK_GPUFormat_RG32_Float,
-		NK_GPUFormat_RGB32_Float,
-		NK_GPUFormat_RGBA32_Float,
-		NK_GPUFormat_R32_Uint,
-		NK_GPUFormat_RG32_Uint,
-		NK_GPUFormat_RGB32_Uint,
-		NK_GPUFormat_RGBA32_Uint,
-		NK_GPUFormat_R32_Sint,
-		NK_GPUFormat_RG32_Sint,
-		NK_GPUFormat_RGBA32_Sint,
+		NK_GPUFormat_RG32_Float, ///< deux canaux de 32 bits, flottant
+		NK_GPUFormat_RGB32_Float, ///< trois canaux de 32 bits, flottant
+		NK_GPUFormat_RGBA32_Float, ///< quatre canaux de 32 bits, flottant
+		NK_GPUFormat_R32_Uint, ///< un canal de 32 bits, entier non signé
+		NK_GPUFormat_RG32_Uint, ///< deux canaux de 32 bits, entier non signé
+		NK_GPUFormat_RGB32_Uint, ///< trois canaux de 32 bits, entier non signé
+		NK_GPUFormat_RGBA32_Uint, ///< quatre canaux de 32 bits, entier non signé
+		NK_GPUFormat_R32_Sint, ///< un canal de 32 bits, entier signé
+		NK_GPUFormat_RG32_Sint, ///< deux canaux de 32 bits, entier signé
+		NK_GPUFormat_RGBA32_Sint, ///< quatre canaux de 32 bits, entier signé
 
 		// ── Formats vertex spéciaux ──
-		NK_GPUFormat_R8G8B8A8_Unorm_Packed, // vertex color compact
-		NK_GPUFormat_A2B10G10R10_Unorm,		// normal packed
-		NK_GPUFormat_R11G11B10_Float,		// HDR color compact
+		NK_GPUFormat_R8G8B8A8_Unorm_Packed, ///< vertex color compact
+		NK_GPUFormat_A2B10G10R10_Unorm,		///< normal packed
+		NK_GPUFormat_R11G11B10_Float,		///< HDR color compact
 
-		// ── Depth / Stencil ──
+		/// @brief ── Depth / Stencil ──
 		NK_GPUFormat_D16_Unorm,
-		NK_GPUFormat_D24_Unorm_S8_Uint,
-		NK_GPUFormat_D32_Float,
-		NK_GPUFormat_D32_Float_S8_Uint,
+		NK_GPUFormat_D24_Unorm_S8_Uint, ///< profondeur 24 bits normalisée et pochoir 8 bits
+		NK_GPUFormat_D32_Float, ///< profondeur 32 bits flottante
+		NK_GPUFormat_D32_Float_S8_Uint, ///< profondeur 32 bits flottante et pochoir 8 bits
 
-		// ── Formats compressés (textures) ──
+		/// @brief ── Formats compressés (textures) ──
 		NK_GPUFormat_BC1_RGB_Unorm,
-		NK_GPUFormat_BC1_RGB_SRGB,
-		NK_GPUFormat_BC3_Unorm,
-		NK_GPUFormat_BC3_SRGB,
-		NK_GPUFormat_BC5_Unorm,
-		NK_GPUFormat_BC5_Snorm,
-		NK_GPUFormat_BC7_Unorm,
-		NK_GPUFormat_BC7_SRGB,
-		NK_GPUFormat_ETC2_RGB_Unorm,
-		NK_GPUFormat_ETC2_RGBA_Unorm, // mobile
-		NK_GPUFormat_ASTC_4_X4_Unorm,
-		NK_GPUFormat_ASTC_4_X4_SRGB, // mobile
+		NK_GPUFormat_BC1_RGB_SRGB, ///< compression BC1, trois canaux, codée en sRGB
+		NK_GPUFormat_BC3_Unorm, ///< compression BC3, quatre canaux
+		NK_GPUFormat_BC3_SRGB, ///< compression BC3, quatre canaux, codée en sRGB
+		NK_GPUFormat_BC5_Unorm, ///< compression BC5, deux canaux non signés
+		NK_GPUFormat_BC5_Snorm, ///< compression BC5, deux canaux signés
+		NK_GPUFormat_BC7_Unorm, ///< compression BC7, quatre canaux
+		NK_GPUFormat_BC7_SRGB, ///< compression BC7, quatre canaux, codée en sRGB
+		NK_GPUFormat_ETC2_RGB_Unorm, ///< compression ETC2, trois canaux
+		NK_GPUFormat_ETC2_RGBA_Unorm, ///< mobile
+		NK_GPUFormat_ASTC_4_X4_Unorm, ///< compression ASTC par blocs de 4 x 4
+		NK_GPUFormat_ASTC_4_X4_SRGB, ///< mobile
 
-		NK_GPUFormat_Count
+		NK_GPUFormat_Count ///< nombre de formats
 	};
 
 	// Utilitaires format
@@ -323,20 +323,20 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// ARITHMETIQUE DES FORMATS — blocs compris
+	// ARITHMETIQUE DES FORMATS : blocs compris
 	//
 	// 🔴 LE DEFAUT QUE CES FONCTIONS REPARENT, mesure le 2026-09-05.
-	// `NkFormatBytesPerPixel` rendait 0 pour BC1, BC3, BC5, BC7, ETC2 et ASTC —
+	// `NkFormatBytesPerPixel` rendait 0 pour BC1, BC3, BC5, BC7, ETC2 et ASTC
 	// ils tombaient dans son `default`. Or les quatre dorsaux s'en servaient pour
 	// calculer le pas de ligne : `rowPitch = width * NkFormatBytesPerPixel(fmt)`
 	// (NkVulkanDevice.cpp:1317 et ses freres). Un BC7 donnait donc
 	// `rowPitch = 0`, puis `imgSz = 0` : un televersement de zero octet, sans
 	// erreur. Trois capacites (`textureCompressionBC/ETC2/ASTC`) etaient
-	// annoncees `true` et personne ne les lisait — declare, pas livre.
+	// annoncees `true` et personne ne les lisait : declare, pas livre.
 	//
 	// ⚠️ ET VOICI POURQUOI `NkFormatBytesPerPixel` REND ENCORE 0 SUR CES FORMATS,
 	// DELIBEREMENT : **un octet-par-pixel ne peut pas exister pour un format par
-	// blocs.** BC1 code 16 pixels dans 8 octets — ça fait un demi-octet par
+	// blocs.** BC1 code 16 pixels dans 8 octets : ça fait un demi-octet par
 	// pixel, qui n'est pas representable en entier. Lui faire rendre 1 « pour
 	// arrondir » recreerait le meme defaut en pire (une taille trop grande, donc
 	// une lecture hors des donnees). La fonction REFUSE, et les deux fonctions
@@ -347,7 +347,7 @@ namespace nkentseu {
 	//
 	// Les deux traitent les formats lineaires ET les formats par blocs. Un
 	// appelant qui multiplie encore par `NkFormatBytesPerPixel` se trahit sur un
-	// format compresse en rendant 0 — bruyamment, puisque plus rien n'est
+	// format compresse en rendant 0 : bruyamment, puisque plus rien n'est
 	// televerse.
 	// =============================================================================
 
@@ -497,8 +497,8 @@ namespace nkentseu {
 		return height;
 	}
 
-	// ⚠️ REND 0 POUR TOUT FORMAT PAR BLOCS, ET C'EST VOULU — voir le pave
-	// ci-dessus. Utiliser `NkFormatRowPitch` / `NkFormatImageSize`.
+	/// @brief ⚠️ REND 0 POUR TOUT FORMAT PAR BLOCS, ET C'EST VOULU : voir le pave
+	/// ci-dessus. Utiliser `NkFormatRowPitch` / `NkFormatImageSize`.
 	inline uint32 NkFormatBytesPerPixel(NkGPUFormat f) {
 		switch (f) {
 			case NkGPUFormat::NK_GPUFormat_R8_Unorm:
@@ -528,7 +528,7 @@ namespace nkentseu {
 
 	// =============================================================================
 	// Vertex format pour VertexAttribute
-	// Défini par l'utilisateur via NkGPUFormat — le RHI ne préjuge pas de la structure
+	// Défini par l'utilisateur via NkGPUFormat : le RHI ne préjuge pas de la structure
 	// des vertices. Utiliser NkGPUFormat pour décrire chaque attribut.
 	// =============================================================================
 	/**
@@ -565,10 +565,10 @@ namespace nkentseu {
 	 * @brief Qui lit et qui écrit une ressource (GPU seul, CPU vers GPU, GPU vers CPU, ou fixée à la création).
 	 */
 	enum class NkResourceUsage : uint32 {
-		NK_ResourceUsage_Default = 0,	// GPU read/write, pas d'accès CPU direct
-		NK_ResourceUsage_Upload = 1,	// CPU write → GPU read (staging, uniforms dynamiques)
-		NK_ResourceUsage_Readback = 2,	// GPU write → CPU read (screenshots, readbacks)
-		NK_ResourceUsage_Immutable = 3, // Init une fois, jamais modifié (géométrie statique)
+		NK_ResourceUsage_Default = 0,	///< GPU read/write, pas d'accès CPU direct
+		NK_ResourceUsage_Upload = 1,	///< CPU write → GPU read (staging, uniforms dynamiques)
+		NK_ResourceUsage_Readback = 2,	///< GPU write → CPU read (screenshots, readbacks)
+		NK_ResourceUsage_Immutable = 3, ///< Init une fois, jamais modifié (géométrie statique)
 	};
 
 	// =============================================================================
@@ -579,18 +579,18 @@ namespace nkentseu {
 	 * @brief Drapeaux combinables : les usages d'une ressource dans le pipeline (sommets, uniformes, cible...).
 	 */
 	enum class NkBindFlags : uint32 {
-		NK_BindFlags_None = 0,
-		NK_BindFlags_Vertex_Buffer = 1 << 0,
-		NK_BindFlags_Index_Buffer = 1 << 1,
-		NK_BindFlags_Uniform_Buffer = 1 << 2,	// Constant Buffer
-		NK_BindFlags_Storage_Buffer = 1 << 3,	// SSBO / UAV Buffer
-		NK_BindFlags_Shader_Resource = 1 << 4,	// Texture SRV / Buffer SRV
-		NK_BindFlags_Unordered_Access = 1 << 5, // UAV / Storage Image
-		NK_BindFlags_Render_Target = 1 << 6,
-		NK_BindFlags_Depth_Stencil = 1 << 7,
-		NK_BindFlags_Indirect_Args = 1 << 8, // Draw/Dispatch indirect
-		NK_BindFlags_Transfer_Src = 1 << 9,
-		NK_BindFlags_Transfer_Dst = 1 << 10,
+		NK_BindFlags_None = 0, ///< aucun usage
+		NK_BindFlags_Vertex_Buffer = 1 << 0, ///< tampon de sommets
+		NK_BindFlags_Index_Buffer = 1 << 1, ///< tampon d'indices
+		NK_BindFlags_Uniform_Buffer = 1 << 2,	///< Constant Buffer
+		NK_BindFlags_Storage_Buffer = 1 << 3,	///< SSBO / UAV Buffer
+		NK_BindFlags_Shader_Resource = 1 << 4,	///< Texture SRV / Buffer SRV
+		NK_BindFlags_Unordered_Access = 1 << 5, ///< UAV / Storage Image
+		NK_BindFlags_Render_Target = 1 << 6, ///< cible de couleur
+		NK_BindFlags_Depth_Stencil = 1 << 7, ///< cible de profondeur et de pochoir
+		NK_BindFlags_Indirect_Args = 1 << 8, ///< Draw/Dispatch indirect
+		NK_BindFlags_Transfer_Src = 1 << 9, ///< source d'une copie
+		NK_BindFlags_Transfer_Dst = 1 << 10, ///< destination d'une copie
 	};
 
 	/**
@@ -648,12 +648,12 @@ namespace nkentseu {
 	 * @brief Rôle principal d'un tampon : sommets, indices, uniformes, stockage, arguments indirects ou transit.
 	 */
 	enum class NkBufferType : uint32 {
-		NK_BufferType_Vertex,
-		NK_BufferType_Index,
-		NK_BufferType_Uniform,
-		NK_BufferType_Storage,
-		NK_BufferType_Indirect,
-		NK_BufferType_Staging
+		NK_BufferType_Vertex, ///< tampon de sommets
+		NK_BufferType_Index, ///< tampon d'indices
+		NK_BufferType_Uniform, ///< tampon d'uniformes
+		NK_BufferType_Storage, ///< tampon de stockage
+		NK_BufferType_Indirect, ///< arguments d'un dessin ou d'un calcul indirect
+		NK_BufferType_Staging ///< tampon de transit entre le processeur et la carte
 	};
 
 	// =============================================================================
@@ -664,12 +664,12 @@ namespace nkentseu {
 	 * @brief Forme d'une texture : 1D, 2D, 3D, cube, tableau 2D ou tableau de cubes.
 	 */
 	enum class NkTextureType : uint32 {
-		NK_TextureType_Tex_1D,
-		NK_TextureType_Tex_2D,
-		NK_TextureType_Tex_3D,
-		NK_TextureType_Cube,
-		NK_TextureType_Tex_2D_Array,
-		NK_TextureType_Cube_Array
+		NK_TextureType_Tex_1D, ///< texture à une dimension
+		NK_TextureType_Tex_2D, ///< texture à deux dimensions
+		NK_TextureType_Tex_3D, ///< texture à trois dimensions
+		NK_TextureType_Cube, ///< texture cube (six faces)
+		NK_TextureType_Tex_2D_Array, ///< tableau de textures à deux dimensions
+		NK_TextureType_Cube_Array ///< tableau de textures cubes
 	};
 
 	// =============================================================================
@@ -680,13 +680,13 @@ namespace nkentseu {
 	 * @brief Nombre d'échantillons par pixel (multi-échantillonnage, MSAA) ; la valeur est le nombre lui-même.
 	 */
 	enum class NkSampleCount : uint32 {
-		NK_SampleCount_S1 = 1,
-		NK_SampleCount_S2 = 2,
-		NK_SampleCount_S4 = 4,
-		NK_SampleCount_S8 = 8,
-		NK_SampleCount_S16 = 16,
-		NK_SampleCount_S32 = 32,
-		NK_SampleCount_S64 = 64
+		NK_SampleCount_S1 = 1, ///< 1 échantillon par pixel
+		NK_SampleCount_S2 = 2, ///< 2 échantillons par pixel
+		NK_SampleCount_S4 = 4, ///< 4 échantillons par pixel
+		NK_SampleCount_S8 = 8, ///< 8 échantillons par pixel
+		NK_SampleCount_S16 = 16, ///< 16 échantillons par pixel
+		NK_SampleCount_S32 = 32, ///< 32 échantillons par pixel
+		NK_SampleCount_S64 = 64 ///< 64 échantillons par pixel
 	};
 
 	// =============================================================================
@@ -710,9 +710,9 @@ namespace nkentseu {
 	 * @brief Plage de constantes poussées : les étapes qui la voient, son décalage et sa taille en octets.
 	 */
 	struct NkPushConstantRange {
-			NkShaderStage stages = NkShaderStage::NK_SLStage_All_Graphics;
-			uint32 offset = 0;
-			uint32 size = 0;
+			NkShaderStage stages = NkShaderStage::NK_SLStage_All_Graphics; ///< étages qui lisent la plage
+			uint32 offset = 0; ///< décalage de la plage, en octets
+			uint32 size = 0; ///< taille de la plage, en octets
 	};
 
 	// =============================================================================
@@ -723,13 +723,13 @@ namespace nkentseu {
 	 * @brief Manière d'assembler les sommets en primitives (triangles, lignes, points, patchs de tessellation).
 	 */
 	enum class NkPrimitiveTopology : uint32 {
-		NK_PrimitiveTopology_Triangle_List,
-		NK_PrimitiveTopology_Triangle_Strip,
-		NK_PrimitiveTopology_Triangle_Fan,
-		NK_PrimitiveTopology_Line_List,
-		NK_PrimitiveTopology_Line_Strip,
-		NK_PrimitiveTopology_Point_List,
-		NK_PrimitiveTopology_Patch_List
+		NK_PrimitiveTopology_Triangle_List, ///< triangles indépendants
+		NK_PrimitiveTopology_Triangle_Strip, ///< bande de triangles
+		NK_PrimitiveTopology_Triangle_Fan, ///< éventail de triangles
+		NK_PrimitiveTopology_Line_List, ///< segments indépendants
+		NK_PrimitiveTopology_Line_Strip, ///< ligne brisée
+		NK_PrimitiveTopology_Point_List, ///< points
+		NK_PrimitiveTopology_Patch_List ///< carreaux de tessellation
 	};
 
 	// =============================================================================
@@ -759,14 +759,14 @@ namespace nkentseu {
 	 * @brief Comparaison des tests de profondeur, de gabarit et des échantillonneurs de comparaison.
 	 */
 	enum class NkCompareOp : uint32 {
-		NK_CompareOp_Never,
-		NK_CompareOp_Less,
-		NK_CompareOp_Equal,
-		NK_CompareOp_Less_Equal,
-		NK_CompareOp_Greater,
-		NK_CompareOp_Not_Equal,
-		NK_CompareOp_Greater_Equal,
-		NK_CompareOp_Always
+		NK_CompareOp_Never, ///< ne passe jamais
+		NK_CompareOp_Less, ///< passe si la valeur est plus petite
+		NK_CompareOp_Equal, ///< passe si la valeur est égale
+		NK_CompareOp_Less_Equal, ///< passe si la valeur est plus petite ou égale
+		NK_CompareOp_Greater, ///< passe si la valeur est plus grande
+		NK_CompareOp_Not_Equal, ///< passe si la valeur est différente
+		NK_CompareOp_Greater_Equal, ///< passe si la valeur est plus grande ou égale
+		NK_CompareOp_Always ///< passe toujours
 	};
 
 	/**
@@ -774,14 +774,14 @@ namespace nkentseu {
 	 * @brief Action sur la valeur de gabarit après un test (garder, zéro, remplacer, incrémenter...).
 	 */
 	enum class NkStencilOp : uint32 {
-		NK_StencilOp_Keep,
-		NK_StencilOp_Zero,
-		NK_StencilOp_Replace,
-		NK_StencilOp_Incr_Clamp,
-		NK_StencilOp_Decr_Clamp,
-		NK_StencilOp_Invert,
-		NK_StencilOp_Incr_Wrap,
-		NK_StencilOp_Decr_Wrap
+		NK_StencilOp_Keep, ///< garde la valeur
+		NK_StencilOp_Zero, ///< met zéro
+		NK_StencilOp_Replace, ///< met la valeur de référence
+		NK_StencilOp_Incr_Clamp, ///< ajoute un, borné au maximum
+		NK_StencilOp_Decr_Clamp, ///< retire un, borné à zéro
+		NK_StencilOp_Invert, ///< inverse les bits
+		NK_StencilOp_Incr_Wrap, ///< ajoute un, avec retour à zéro
+		NK_StencilOp_Decr_Wrap ///< retire un, avec retour au maximum
 	};
 
 	// =============================================================================
@@ -792,19 +792,19 @@ namespace nkentseu {
 	 * @brief Facteur qui multiplie la source ou la destination dans le mélange des couleurs.
 	 */
 	enum class NkBlendFactor : uint32 {
-		NK_BlendFactor_Zero,
-		NK_BlendFactor_One,
-		NK_BlendFactor_Src_Color,
-		NK_BlendFactor_One_Minus_Src_Color,
-		NK_BlendFactor_Dst_Color,
-		NK_BlendFactor_One_Minus_Dst_Color,
-		NK_BlendFactor_Src_Alpha,
-		NK_BlendFactor_One_Minus_Src_Alpha,
-		NK_BlendFactor_Dst_Alpha,
-		NK_BlendFactor_One_Minus_Dst_Alpha,
-		NK_BlendFactor_Constant_Color,
-		NK_BlendFactor_One_Minus_Constant_Color,
-		NK_BlendFactor_Src_Alpha_Saturate
+		NK_BlendFactor_Zero, ///< zéro
+		NK_BlendFactor_One, ///< un
+		NK_BlendFactor_Src_Color, ///< la couleur source
+		NK_BlendFactor_One_Minus_Src_Color, ///< un moins la couleur source
+		NK_BlendFactor_Dst_Color, ///< la couleur de destination
+		NK_BlendFactor_One_Minus_Dst_Color, ///< un moins la couleur de destination
+		NK_BlendFactor_Src_Alpha, ///< l'alpha source
+		NK_BlendFactor_One_Minus_Src_Alpha, ///< un moins l'alpha source
+		NK_BlendFactor_Dst_Alpha, ///< l'alpha de destination
+		NK_BlendFactor_One_Minus_Dst_Alpha, ///< un moins l'alpha de destination
+		NK_BlendFactor_Constant_Color, ///< la couleur constante du mélange
+		NK_BlendFactor_One_Minus_Constant_Color, ///< un moins la couleur constante du mélange
+		NK_BlendFactor_Src_Alpha_Saturate ///< le plus petit de l'alpha source et de un moins l'alpha de destination
 	};
 
 	/**
@@ -812,11 +812,11 @@ namespace nkentseu {
 	 * @brief Opération qui combine source et destination pondérées : somme, différences, minimum ou maximum.
 	 */
 	enum class NkBlendOp : uint32 {
-		NK_BlendOp_Add,
-		NK_BlendOp_Sub,
-		NK_BlendOp_Rev_Sub,
-		NK_BlendOp_Min,
-		NK_BlendOp_Max
+		NK_BlendOp_Add, ///< source plus destination
+		NK_BlendOp_Sub, ///< source moins destination
+		NK_BlendOp_Rev_Sub, ///< destination moins source
+		NK_BlendOp_Min, ///< le plus petit des deux
+		NK_BlendOp_Max ///< le plus grand des deux
 	};
 
 	// =============================================================================
@@ -839,11 +839,11 @@ namespace nkentseu {
 	 * @brief Traitement des coordonnées de texture hors de [0, 1] : répéter, miroir, coller au bord ou à la bordure.
 	 */
 	enum class NkAddressMode : uint32 {
-		NK_AddressMode_Repeat,
-		NK_AddressMode_Mirrored_Repeat,
-		NK_AddressMode_Clamp_To_Edge,
-		NK_AddressMode_Clamp_To_Border,
-		NK_AddressMode_Mirror_Clamp_To_Edge
+		NK_AddressMode_Repeat, ///< la texture se répète
+		NK_AddressMode_Mirrored_Repeat, ///< la texture se répète en miroir
+		NK_AddressMode_Clamp_To_Edge, ///< le bord se prolonge
+		NK_AddressMode_Clamp_To_Border, ///< la couleur de bordure au-delà du bord
+		NK_AddressMode_Mirror_Clamp_To_Edge ///< un miroir, puis le bord se prolonge
 	};
 
 	/**
@@ -852,9 +852,9 @@ namespace nkentseu {
 	 * opaques.
 	 */
 	enum class NkBorderColor : uint32 {
-		NK_BorderColor_Transparent_Black,
-		NK_BorderColor_Opaque_Black,
-		NK_BorderColor_Opaque_White
+		NK_BorderColor_Transparent_Black, ///< noir transparent
+		NK_BorderColor_Opaque_Black, ///< noir opaque
+		NK_BorderColor_Opaque_White ///< blanc opaque
 	};
 
 	// =============================================================================
@@ -879,19 +879,19 @@ namespace nkentseu {
 	 * @brief Étapes du pipeline, combinables, qui bornent une barrière (ce qui doit finir, ce qui doit attendre).
 	 */
 	enum class NkPipelineStage : uint32 {
-		NK_PipelineStage_None = 0,
-		NK_PipelineStage_Top_Of_Pipe = 1 << 0,
-		NK_PipelineStage_Vertex_Input = 1 << 1,
-		NK_PipelineStage_Vertex_Shader = 1 << 2,
-		NK_PipelineStage_Fragment_Shader = 1 << 3,
-		NK_PipelineStage_Early_Fragment = 1 << 4,
-		NK_PipelineStage_Late_Fragment = 1 << 5,
-		NK_PipelineStage_Color_Attachment = 1 << 6,
-		NK_PipelineStage_Compute_Shader = 1 << 7,
-		NK_PipelineStage_Transfer = 1 << 8,
-		NK_PipelineStage_Bottom_Of_Pipe = 1 << 9,
-		NK_PipelineStage_All_Graphics = 1 << 10,
-		NK_PipelineStage_All_Commands = 1 << 11
+		NK_PipelineStage_None = 0, ///< aucun étage
+		NK_PipelineStage_Top_Of_Pipe = 1 << 0, ///< le début du pipeline
+		NK_PipelineStage_Vertex_Input = 1 << 1, ///< la lecture des sommets
+		NK_PipelineStage_Vertex_Shader = 1 << 2, ///< le nuanceur de sommets
+		NK_PipelineStage_Fragment_Shader = 1 << 3, ///< le nuanceur de fragments
+		NK_PipelineStage_Early_Fragment = 1 << 4, ///< les tests de profondeur avant le nuanceur de fragments
+		NK_PipelineStage_Late_Fragment = 1 << 5, ///< les tests de profondeur après le nuanceur de fragments
+		NK_PipelineStage_Color_Attachment = 1 << 6, ///< l'écriture des cibles de couleur
+		NK_PipelineStage_Compute_Shader = 1 << 7, ///< le nuanceur de calcul
+		NK_PipelineStage_Transfer = 1 << 8, ///< les copies
+		NK_PipelineStage_Bottom_Of_Pipe = 1 << 9, ///< la fin du pipeline
+		NK_PipelineStage_All_Graphics = 1 << 10, ///< tous les étages graphiques
+		NK_PipelineStage_All_Commands = 1 << 11 ///< toutes les commandes
 	};
 
 	/**
@@ -913,35 +913,35 @@ namespace nkentseu {
 	 * @brief État d'utilisation courant d'une ressource, qu'une barrière fait passer d'un usage à l'autre.
 	 */
 	enum class NkResourceState : uint32 {
-		NK_ResourceState_Undefined,
-		NK_ResourceState_Common,
-		NK_ResourceState_Vertex_Buffer,
-		NK_ResourceState_Index_Buffer,
-		NK_ResourceState_Uniform_Buffer,
-		NK_ResourceState_Shader_Read,
-		NK_ResourceState_Shader_Write,
-		NK_ResourceState_Render_Target,
-		NK_ResourceState_Depth_Read,
-		NK_ResourceState_Depth_Write,
-		NK_ResourceState_Present,
-		NK_ResourceState_Transfer_Src,
-		NK_ResourceState_Transfer_Dst,
-		NK_ResourceState_Unordered_Access,
-		NK_ResourceState_Indirect_Arg
+		NK_ResourceState_Undefined, ///< contenu indéfini
+		NK_ResourceState_Common, ///< état commun, sans usage particulier
+		NK_ResourceState_Vertex_Buffer, ///< lue comme tampon de sommets
+		NK_ResourceState_Index_Buffer, ///< lue comme tampon d'indices
+		NK_ResourceState_Uniform_Buffer, ///< lue comme tampon d'uniformes
+		NK_ResourceState_Shader_Read, ///< lue par un nuanceur
+		NK_ResourceState_Shader_Write, ///< écrite par un nuanceur
+		NK_ResourceState_Render_Target, ///< cible de couleur
+		NK_ResourceState_Depth_Read, ///< profondeur en lecture seule
+		NK_ResourceState_Depth_Write, ///< profondeur en écriture
+		NK_ResourceState_Present, ///< prête à être présentée
+		NK_ResourceState_Transfer_Src, ///< source d'une copie
+		NK_ResourceState_Transfer_Dst, ///< destination d'une copie
+		NK_ResourceState_Unordered_Access, ///< accès en lecture et en écriture sans ordre
+		NK_ResourceState_Indirect_Arg ///< arguments d'un dessin ou d'un calcul indirect
 	};
 
 	// =============================================================================
-	// Queue type — pour le multi-queue submit
+	// Queue type : pour le multi-queue submit
 	// =============================================================================
 	/**
 	 * @enum NkQueueType
 	 * @brief File de soumission : graphique (principale), calcul asynchrone, copie, ou présentation.
 	 */
 	enum class NkQueueType : uint32 {
-		NK_QueueType_Graphics = 0, // graphics + compute + copy (queue principale)
-		NK_QueueType_Compute = 1,  // compute + copy (async compute queue)
-		NK_QueueType_Transfer = 2, // copy uniquement (DMA engine dédié)
-		NK_QueueType_Present = 3   // présentation (peut être identique à NK_QueueType_Graphics)
+		NK_QueueType_Graphics = 0, ///< graphics + compute + copy (queue principale)
+		NK_QueueType_Compute = 1,  ///< compute + copy (async compute queue)
+		NK_QueueType_Transfer = 2, ///< copy uniquement (DMA engine dédié)
+		NK_QueueType_Present = 3   ///< présentation (peut être identique à NK_QueueType_Graphics)
 	};
 
 	// =============================================================================
@@ -954,13 +954,22 @@ namespace nkentseu {
 	 *       une passe d'ombre le met à faux.
 	 */
 	struct NkViewport {
-			float32 x = 0, y = 0;
-			float32 width = 0, height = 0;
-			float32 minDepth = 0.f, maxDepth = 1.f;
+			float32 x = 0, y = 0; ///< coin de la zone, en pixels
+			float32 width = 0, height = 0; ///< taille de la zone, en pixels
+			float32 minDepth = 0.f, maxDepth = 1.f; ///< plage de profondeur
 			bool flipY = true; ///< Vulkan : inverse Y pour passer en convention OpenGL. Mettre false pour shadow pass.
 
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkViewport() = default;
 
+			/// @brief Construit une zone d'affichage.
+			/// @param x Abscisse du coin, en pixels.
+			/// @param y Ordonnée du coin, en pixels.
+			/// @param w Largeur, en pixels.
+			/// @param h Hauteur, en pixels.
+			/// @param minD Profondeur minimale.
+			/// @param maxD Profondeur maximale.
+			/// @param flipY Voir le champ flipY.
 			NkViewport(float32 x, float32 y, float32 w, float32 h, float32 minD = 0.f, float32 maxD = 1.f,
 					   bool flipY = true)
 				: x(x), y(y), width(w), height(h), minDepth(minD), maxDepth(maxD), flipY(flipY) {
@@ -993,8 +1002,8 @@ namespace nkentseu {
 	 * @brief Valeurs d'effacement d'une attache de profondeur : profondeur (1 par défaut) et gabarit (0).
 	 */
 	struct NkClearDepth {
-			float32 depth = 1.f;
-			uint32 stencil = 0;
+			float32 depth = 1.f; ///< profondeur d'effacement
+			uint32 stencil = 0; ///< pochoir d'effacement
 	};
 
 	/**
@@ -1002,9 +1011,10 @@ namespace nkentseu {
 	 * @brief Valeur d'effacement d'une attache : une couleur ou une profondeur-gabarit ; noir opaque par défaut.
 	 */
 	union NkClearValue {
-			NkClearColor color;
-			NkClearDepth depthStencil;
+			NkClearColor color; ///< couleur d'effacement
+			NkClearDepth depthStencil; ///< profondeur et pochoir d'effacement
 
+			/// @brief Construit une valeur d'effacement : noir opaque, profondeur 1, pochoir 0.
 			NkClearValue() : color{0, 0, 0, 1} {
 			}
 	};
@@ -1017,14 +1027,14 @@ namespace nkentseu {
 	 * @brief Résultat d'une opération du RHI : NK_OK ou la cause de l'échec.
 	 */
 	enum class NkRHIResult : uint32 {
-		NK_RHIResult_OK = 0,
-		NK_RHIResult_Out_Of_Memory,
-		NK_RHIResult_Device_Lost,
-		NK_RHIResult_Invalid_Param,
-		NK_RHIResult_Not_Supported,
-		NK_RHIResult_Already_Exists,
-		NK_RHIResult_Timeout,
-		NK_RHIResult_Unknown,
+		NK_RHIResult_OK = 0, ///< réussite
+		NK_RHIResult_Out_Of_Memory, ///< mémoire épuisée
+		NK_RHIResult_Device_Lost, ///< device perdu
+		NK_RHIResult_Invalid_Param, ///< paramètre invalide
+		NK_RHIResult_Not_Supported, ///< non pris en charge par ce dorsal
+		NK_RHIResult_Already_Exists, ///< existe déjà
+		NK_RHIResult_Timeout, ///< délai dépassé
+		NK_RHIResult_Unknown, ///< erreur inconnue
 	};
 
 	/**

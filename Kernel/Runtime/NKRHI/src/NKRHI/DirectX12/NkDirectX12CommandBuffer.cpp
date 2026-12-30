@@ -230,7 +230,7 @@ namespace nkentseu {
 		mIsCompute = false;
 		// Fix #613 : résout le PSO dont les formats RTV/DSV matchent la passe COURANTE
 		// (le PSO de base est baké pour 1 seul format ; un même pipeline est dessiné dans
-		// des passes de formats différents — HDR R16F vs swapchain BGRA vs LDR RGBA8).
+		// des passes de formats différents : HDR R16F vs swapchain BGRA vs LDR RGBA8).
 		// ResolvePipelineForRenderPass réutilise le PSO de base si compatible, sinon
 		// construit/cache une variante. Fallback PSO de base si résolution échoue.
 		ID3D12PipelineState *pso = mDev->ResolvePipelineForRenderPass(p.id, mActiveRP);
@@ -314,13 +314,13 @@ namespace nkentseu {
 					//  • COMPUTE : le converter NkSL->HLSL emet les storage buffers
 					//    read-write comme des RWByteAddressBuffer (UAV) au register
 					//    u<binding> (register=binding, cf fix SPIRV-Cross cls 6). On
-					//    les binde donc en UAV a mMergedUav[b.slot] — exact miroir du
+					//    les binde donc en UAV a mMergedUav[b.slot] : exact miroir du
 					//    fix DX11 (CSSetUnorderedAccessViews). Sans ca -> u# nul ->
 					//    dispatch lit/ecrit rien -> resultat 0 (bug compute DX12).
 					//  • GRAPHICS : SPIRV-Cross emet le storage buffer read-only
 					//    (skinning) comme une SRV ByteAddressBuffer TOUJOURS assignee
 					//    au register t0 (compteur SRV propre aux raw buffers). On la
-					//    binde a mMergedSrv[0] — pas a t<binding>. Les router vers UAV
+					//    binde a mMergedSrv[0] : pas a t<binding>. Les router vers UAV
 					//    laissait la SRV nulle -> bones=0 -> skin invisible sur DX12.
 					if (b.bufId != 0) {
 						if (mIsCompute) {
@@ -811,7 +811,7 @@ namespace nkentseu {
 
 	void NkDirectX12CommandBuffer::BlitTexture(NkTextureHandle /*src*/, NkTextureHandle /*dst*/,
 											   const NkTextureCopyRegion & /*r*/, NkFilter /*f*/) {
-		// DX12 n'a pas de blit natif — nécessite un compute ou graphics pass de fullscreen
+		// DX12 n'a pas de blit natif : nécessite un compute ou graphics pass de fullscreen
 		// Laissé pour implémentation future dans un BlitHelper
 	}
 

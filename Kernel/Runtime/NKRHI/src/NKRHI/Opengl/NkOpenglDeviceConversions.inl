@@ -80,7 +80,7 @@
 				return GL_R11F_G11F_B10F;
 			default:
 				// 🔴 LA GARDE. Le defaut `GL_RGBA8` est raisonnable pour un format
-				// lineaire inconnu — il l'est CATASTROPHIQUEMENT pour un format par
+				// lineaire inconnu : il l'est CATASTROPHIQUEMENT pour un format par
 				// blocs : la texture s'alloue non compressee et chaque
 				// televersement compresse rend GL_INVALID_ENUM, en silence a
 				// l'ecran. C'est ce qui est arrive le 2026-09-05. Le prochain

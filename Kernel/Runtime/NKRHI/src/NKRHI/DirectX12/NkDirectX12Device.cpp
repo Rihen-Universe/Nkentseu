@@ -1,6 +1,6 @@
 /**
  * @file NkDirectX12Device.cpp
- * @brief NkRHI_Device_DX12.cpp — Backend DirectX 12
+ * @brief NkRHI_Device_DX12.cpp : Backend DirectX 12
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -178,7 +178,7 @@ namespace nkentseu {
 		UINT factoryFlags = 0;
 #ifdef _DEBUG
 		// Build Debug : debug layer DX12 actif par defaut (no-op si la feature Windows
-		// « Graphics Tools » est absente — D3D12GetDebugInterface echoue gracieusement).
+		// « Graphics Tools » est absente : D3D12GetDebugInterface echoue gracieusement).
 		const bool wantDebug = true;
 #else
 		const bool wantDebug = dxCfg.debugDevice || getenv("NK_DX12_DEBUG") != nullptr;
@@ -189,7 +189,7 @@ namespace nkentseu {
 				debug->EnableDebugLayer();
 				factoryFlags |= DXGI_CREATE_FACTORY_DEBUG;
 				// GPU-Based Validation : config OU override par env NK_DX12_GBV (diag hazards de
-				// barrier en LIVE — détecte les lectures de ressource dans un mauvais état que la
+				// barrier en LIVE : détecte les lectures de ressource dans un mauvais état que la
 				// sérialisation de RenderDoc masque). Désactivé par défaut (coût GPU important).
 				const bool wantGBV = dxCfg.gpuValidation || (getenv("NK_DX12_GBV") != nullptr);
 				if (wantGBV) {
@@ -723,7 +723,7 @@ namespace nkentseu {
 	// =============================================================================
 	ComPtr<ID3D12RootSignature> NkDirectX12Device::CreateDefaultRootSignature(bool compute) {
 		// Root signature 1.1 (TABLES LARGES) :
-		//   param 0 -> Root constants (b0, space1) — PushConstants (NUM_ROOT_CONSTANT_DWORDS = 128 o)
+		//   param 0 -> Root constants (b0, space1) : PushConstants (NUM_ROOT_CONSTANT_DWORDS = 128 o)
 		//   param 1 -> table CBV b0-31 + SRV t0-31 + UAV u0-7 (space0)
 		//   param 2 -> table SAMPLER s0-31 (space0)
 		// Flag DESCRIPTORS_VOLATILE : seuls les descripteurs accédés par le shader doivent

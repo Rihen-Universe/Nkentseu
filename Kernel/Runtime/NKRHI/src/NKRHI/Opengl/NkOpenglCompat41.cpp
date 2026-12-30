@@ -2,7 +2,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
-// NkOpenglCompat41.cpp — DOUBLURES 4.2-4.5 POUR UN CONTEXTE OPENGL 4.1 CORE
+// NkOpenglCompat41.cpp : DOUBLURES 4.2-4.5 POUR UN CONTEXTE OPENGL 4.1 CORE
 // (voir NkOpenglCompat41.h pour le pourquoi)
 //
 // REGLE DE CHAQUE DOUBLURE : elle laisse l'etat GL comme elle l'a trouve. Une

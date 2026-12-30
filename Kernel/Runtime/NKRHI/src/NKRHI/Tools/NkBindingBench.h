@@ -31,7 +31,7 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkRhiErrorBench
-	 * @brief (demande de noyaux-vitesse) Le banc des ERREURS DU PÉRIPHÉRIQUE et de
+	 * @brief Le banc des ERREURS DU PÉRIPHÉRIQUE et de
 	 *        maxComputeWorkGroupCount, sur DX11, DX12 et Vulkan sans fenêtre : (1) les trois limites du Dispatch
 	 *        lues (Vulkan : au moins 65535, le minimum de la norme) ; (2) un dispositif neuf et une vraie soumission
 	 *        vide : aucune erreur (pas de fausse alarme) ; puis un retour d'échec (VK_ERROR_DEVICE_LOST,

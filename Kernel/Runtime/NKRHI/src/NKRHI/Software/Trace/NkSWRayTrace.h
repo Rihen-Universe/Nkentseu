@@ -6,7 +6,7 @@
 #ifndef __NKENTSEU_NKRHI_NKSWRAYTRACE_H__
 #define __NKENTSEU_NKRHI_NKSWRAYTRACE_H__
 // =============================================================================
-// NkSWRayTrace.h — Ray-tracing CPU (Phase 4 BPR, fondation)
+// NkSWRayTrace.h : Ray-tracing CPU (Phase 4 BPR, fondation)
 //
 // Chemin de rendu ALTERNATIF au rasterizer, orienté qualité (« Best Preview
 // Render » façon ZBrush) : rayons caméra → intersection Möller-Trumbore →
@@ -47,11 +47,16 @@ namespace nkentseu {
 		 * @brief Un vecteur 3D de flottants, local au lancer de rayons (nul par défaut).
 		 */
 		struct NkV3 {
-				float x = 0, y = 0, z = 0;
+				float x = 0, y = 0, z = 0; ///< les trois composantes
 
+				/// @brief Construit le vecteur nul.
 				NkV3() {
 				}
 
+				/// @brief Construit un vecteur à partir de ses composantes.
+				/// @param X Composante en x.
+				/// @param Y Composante en y.
+				/// @param Z Composante en z.
 				NkV3(float X, float Y, float Z) : x(X), y(Y), z(Z) {
 				}
 		};
@@ -127,7 +132,7 @@ namespace nkentseu {
 		 * @brief Un rayon : son origine `o` et sa direction `d` (unitaire).
 		 */
 		struct NkRay {
-				NkV3 o, d;
+				NkV3 o, d; ///< origine et direction du rayon
 		}; // origine, direction (normalisée)
 
 		/**
@@ -135,9 +140,9 @@ namespace nkentseu {
 		 * @brief Un triangle de la scène : trois sommets, une couleur (0 à 1) et une réflectivité (0 à 1).
 		 */
 		struct NkTri {
-				NkV3 v0, v1, v2;
-				NkV3 color;
-				float reflect = 0.f;
+				NkV3 v0, v1, v2; ///< les trois sommets
+				NkV3 color; ///< couleur du triangle
+				float reflect = 0.f; ///< réflectivité, de 0 à 1
 		}; // + réflectivité [0..1]
 
 		// ── Intersection Möller-Trumbore ─────────────────────────────────────────
@@ -192,8 +197,8 @@ namespace nkentseu {
 		 * @brief Une boîte alignée sur les axes, vide au départ (lo à +1e30, hi à -1e30).
 		 */
 		struct NkAABB {
-				NkV3 lo{1e30f, 1e30f, 1e30f};
-				NkV3 hi{-1e30f, -1e30f, -1e30f};
+				NkV3 lo{1e30f, 1e30f, 1e30f}; ///< coin minimal ; très grand tant que la boîte est vide
+				NkV3 hi{-1e30f, -1e30f, -1e30f}; ///< coin maximal ; très petit tant que la boîte est vide
 
 				/**
 				 * @fn Grow
@@ -243,7 +248,8 @@ namespace nkentseu {
 		 * @note Une feuille a left == right == -1 et count > 0 ; un nœud interne a count == 0.
 		 */
 		struct NkBVHNode {
-				NkV3 lo, hi;
+				NkV3 lo, hi; ///< coins minimal et maximal de la boîte
+				/// @brief plage dans NkBVH::idx (start, count) et enfants (left, right ; -1 pour une feuille)
 				int start, count, left, right;
 		};
 
@@ -254,10 +260,10 @@ namespace nkentseu {
 		 *       Any) est sûre depuis plusieurs fils ; Build ne l'est pas.
 		 */
 		struct NkBVH {
-				const NkTri *triangles = nullptr;
-				int n = 0;
-				NkVector<int> idx;
-				NkVector<NkBVHNode> nodes;
+				const NkTri *triangles = nullptr; ///< les triangles, non possédés
+				int n = 0; ///< nombre de triangles
+				NkVector<int> idx; ///< indices des triangles, rangés par nœud
+				NkVector<NkBVHNode> nodes; ///< les nœuds ; la racine est le premier
 
 				/**
 				 * @fn Centroid
@@ -466,11 +472,11 @@ namespace nkentseu {
 		 * @note Les valeurs par défaut sont celles de Full().
 		 */
 		struct NkQuality {
-				int shadow = 32;	   // rayons d'ombre douce (Monte-Carlo)
-				float coneTan = 0.09f; // rayon angulaire de la lumière (largeur de pénombre)
-				int ao = 16;		   // rayons d'ambient occlusion
-				float aoRadius = 1.6f; // portée de l'AO
-				int maxDepth = 2;	   // rebonds de réflexion
+				int shadow = 32;	   ///< rayons d'ombre douce (Monte-Carlo)
+				float coneTan = 0.09f; ///< rayon angulaire de la lumière (largeur de pénombre)
+				int ao = 16;		   ///< rayons d'ambient occlusion
+				float aoRadius = 1.6f; ///< portée de l'AO
+				int maxDepth = 2;	   ///< rebonds de réflexion
 
 				/**
 				 * @fn Full
@@ -794,7 +800,7 @@ namespace nkentseu {
 			const NkV3 lightDir = Normalize(NkV3(-0.6f, -1.0f, -0.4f)); // descendante, vers -x/-z
 			RenderScene(buf, W, H, view, proj, triangles, n, lightDir, NkV3(0.55f, 0.75f, 0.95f), NkQuality::Full(), false);
 
-			// Écriture PPM (P6) — format trivial, test uniquement
+			// Écriture PPM (P6) : format trivial, test uniquement
 			FILE *f = fopen(ppmPath, "wb");
 			if (!f)
 				return;

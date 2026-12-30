@@ -25,7 +25,7 @@
 		// WebGL2 : le PREMIER bind non-COPY fige la "classe" du buffer (index vs
 		// autre) et tout bind ulterieur d'une autre classe est un INVALID_OPERATION
 		// ("buffers bound to non ELEMENT_ARRAY_BUFFER targets can not be bound...",
-		// constate — nos descs ont souvent type=NK_BufferType_Index mais bindFlags=NONE).
+		// constate : nos descs ont souvent type=NK_BufferType_Index mais bindFlags=NONE).
 		// COPY_READ/COPY_WRITE sont EXEMPTES : upload initial via COPY_WRITE, la
 		// classe sera fixee par le premier bind reel (ARRAY / ELEMENT_ARRAY / UBO).
 		glGenBuffers(1, &id);
@@ -42,7 +42,7 @@
 			// alors rejetes (scene invisible). En le liant une fois sur
 			// ELEMENT_ARRAY_BUFFER a la creation, la classe est correcte et tout
 			// bind fautif ulterieur devient bruyant au lieu de casser les draws.
-			// PRECAUTION VAO : ELEMENT_ARRAY_BUFFER est un etat DU VAO courant —
+			// PRECAUTION VAO : ELEMENT_ARRAY_BUFFER est un etat DU VAO courant
 			// on passe par le VAO 0 (defaut, jamais utilise par nos pipelines)
 			// pour ne pas ecraser l'IBO d'un pipeline deja cree.
 			GLint prevVAO = 0;
@@ -79,7 +79,7 @@
 		// Purement diagnostique (RenderDoc/débogueur) : sans impact voulu sur le
 		// rendu. GL_KHR_debug est core en ES 3.2, mais certains pilotes ES émulés
 		// (observé : goldfish/Adreno virtualisé) ne l'implémentent pas vraiment et
-		// répondent "called unimplemented OpenGL ES API" — désactivé sur mobile/ES
+		// répondent "called unimplemented OpenGL ES API" : désactivé sur mobile/ES
 		// par précaution (même choix que NKCanvas, qui n'utilise pas cette API).
 		if (desc.debugName) {
 			glObjectLabel(GL_BUFFER, id, -1, desc.debugName);
@@ -137,7 +137,7 @@
 		if (!buffer || !data)
 			return false;
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-		// WebGL2 : cible neutre + pas de vrai map (emulation Emscripten) — un
+		// WebGL2 : cible neutre + pas de vrai map (emulation Emscripten), un
 		// simple glBufferSubData est equivalent et evite la classe de cible.
 		glBindBuffer(GL_COPY_WRITE_BUFFER, buffer->id);
 		glBufferSubData(GL_COPY_WRITE_BUFFER, (GLintptr)offset, (GLsizeiptr)size, data);
@@ -373,7 +373,7 @@
 #endif
 			// 🔴 LU, PAS SUPPOSE. Un televersement compresse qui echoue ne rend
 			// rien : la texture reste noire et le chiffre de chargement, lui,
-			// s'ameliore. C'est exactement ce qui est arrive le 2026-09-05 —
+			// s'ameliore. C'est exactement ce qui est arrive le 2026-09-05
 			// 25 erreurs a l'ecran de Rodolf, aucune dans le journal.
 			// Le verdict est compte par le post-callback de GLAD (voir
 			// `NkGladPostCallback`) : un `glGetError()` ici rendrait toujours
@@ -545,7 +545,7 @@
 	// Le filtrage anisotrope n'appartient PAS au coeur d'OpenGL ES ni de WebGL2 :
 	// c'est une extension (GL_TEXTURE_MAX_ANISOTROPY = 0x84FE). Emettre son enum
 	// quand elle est absente leve GL_INVALID_ENUM et laisse l'objet sampler (ou la
-	// texture) partiellement configure cote pilote — exactement le meme piege que
+	// texture) partiellement configure cote pilote : exactement le meme piege que
 	// GL_TEXTURE_LOD_BIAS deja neutralise en ES.
 	//   - desktop / GLES natif : presente partout (core depuis GL 4.6) -> true,
 	//     aucun changement de comportement.

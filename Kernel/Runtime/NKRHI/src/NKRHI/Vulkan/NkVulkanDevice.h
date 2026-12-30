@@ -6,7 +6,7 @@
 #ifndef __NKENTSEU_NKRHI_NKVULKANDEVICE_H__
 #define __NKENTSEU_NKRHI_NKVULKANDEVICE_H__
 // =============================================================================
-// NkRHI_Device_VK.h — Backend Vulkan du NkIDevice
+// NkRHI_Device_VK.h : Backend Vulkan du NkIDevice
 // Vulkan 1.2+ avec KHR_dynamic_rendering optionnel
 // =============================================================================
 /**
@@ -64,10 +64,10 @@ namespace nkentseu {
 	 * @brief Une allocation de mémoire Vulkan : le bloc, le décalage, la taille, et l'adresse projetée s'il y en a une.
 	 */
 	struct NkVkAllocation {
-			VkDeviceMemory memory = VK_NULL_HANDLE;
-			VkDeviceSize offset = 0;
-			VkDeviceSize size = 0;
-			void *mapped = nullptr;
+			VkDeviceMemory memory = VK_NULL_HANDLE; ///< bloc de mémoire de la carte
+			VkDeviceSize offset = 0; ///< décalage dans le bloc, en octets
+			VkDeviceSize size = 0; ///< taille allouée, en octets
+			void *mapped = nullptr; ///< adresse si la mémoire reste projetée ; nullptr sinon
 	};
 
 	/**
@@ -75,10 +75,10 @@ namespace nkentseu {
 	 * @brief Un tampon Vulkan tenu par le périphérique (derrière un NkBufferHandle), avec son état suivi.
 	 */
 	struct NkVkBuffer {
-			VkBuffer buffer = VK_NULL_HANDLE;
-			NkVkAllocation alloc;
-			NkBufferDesc desc;
-			NkResourceState state = NkResourceState::NK_ResourceState_Common;
+			VkBuffer buffer = VK_NULL_HANDLE; ///< tampon natif
+			NkVkAllocation alloc; ///< mémoire de l'objet
+			NkBufferDesc desc; ///< description donnée à la création
+			NkResourceState state = NkResourceState::NK_ResourceState_Common; ///< état courant de la ressource
 	};
 
 	/**
@@ -87,12 +87,12 @@ namespace nkentseu {
 	 * @note `isSwapchain` marque les images de la chaîne de présentation, dont la mémoire appartient à la chaîne.
 	 */
 	struct NkVkTexture {
-			VkImage image = VK_NULL_HANDLE;
-			VkImageView view = VK_NULL_HANDLE;
-			NkVkAllocation alloc;
-			NkTextureDesc desc;
-			VkImageLayout layout = VK_IMAGE_LAYOUT_UNDEFINED;
-			bool isSwapchain = false;
+			VkImage image = VK_NULL_HANDLE; ///< image native
+			VkImageView view = VK_NULL_HANDLE; ///< vue de l'image
+			NkVkAllocation alloc; ///< mémoire de l'objet
+			NkTextureDesc desc; ///< description donnée à la création
+			VkImageLayout layout = VK_IMAGE_LAYOUT_UNDEFINED; ///< disposition courante de l'image
+			bool isSwapchain = false; ///< vrai : image de la chaîne de présentation, que le device ne détruit pas
 	};
 
 	/**
@@ -100,7 +100,7 @@ namespace nkentseu {
 	 * @brief Un échantillonneur Vulkan tenu par le périphérique.
 	 */
 	struct NkVkSampler {
-			VkSampler sampler = VK_NULL_HANDLE;
+			VkSampler sampler = VK_NULL_HANDLE; ///< échantillonneur natif
 	};
 
 	/**
@@ -113,12 +113,12 @@ namespace nkentseu {
 			 * @brief Un étage : son module, son type, et le nom de son point d'entrée (« main » par défaut).
 			 */
 			struct Stage {
-					VkShaderModule module = VK_NULL_HANDLE;
-					VkShaderStageFlagBits stage{};
-					std::string entryPoint = "main";
+					VkShaderModule module = VK_NULL_HANDLE; ///< module du nuanceur
+					VkShaderStageFlagBits stage{}; ///< étage du module
+					std::string entryPoint = "main"; ///< nom du point d'entrée
 			};
 
-			NkVector<Stage> stages;
+			NkVector<Stage> stages; ///< les étages du nuanceur
 	};
 
 	/**
@@ -127,16 +127,17 @@ namespace nkentseu {
 	 * @note Les variantes MSAA sont créées à la demande (PipelineSampleVariant) et rangées dans `variantes`.
 	 */
 	struct NkVkPipeline {
-			VkPipeline pipeline = VK_NULL_HANDLE;
-			VkPipelineLayout layout = VK_NULL_HANDLE;
-			VkDescriptorSetLayout descLayout = VK_NULL_HANDLE;
-			bool isCompute = false;
+			VkPipeline pipeline = VK_NULL_HANDLE; ///< pipeline natif
+			VkPipelineLayout layout = VK_NULL_HANDLE; ///< disposition du pipeline
+			VkDescriptorSetLayout descLayout = VK_NULL_HANDLE; ///< disposition des descripteurs du pipeline
+			bool isCompute = false; ///< vrai : pipeline (ou nuanceur) de calcul
 			// (12/11/2026, MSAA) le nombre d'echantillons du pipeline et sa description : lie dans une passe
 			// d'un autre nombre d'echantillons (la passe Geometry en MSAA), le dorsal en cree une VARIANTE a ce
 			// nombre et a cette passe (le nombre d'echantillons fait partie de la compatibilite Vulkan) ;
 			// variantes[0..2] : 2, 4, 8 echantillons ; [3] : 1 (un pipeline MS lie dans une passe 1x)
-			uint32 samples = 1;
-			NkGraphicsPipelineDesc desc;
+			uint32 samples = 1; ///< échantillons par pixel du pipeline de base
+			NkGraphicsPipelineDesc desc; ///< description donnée à la création, gardée pour bâtir les variantes
+			/// @brief identifiants des variantes : [0..2] pour 2, 4 et 8 échantillons, [3] pour 1
 			uint64 variants[4] = {0, 0, 0, 0};
 	};
 
@@ -145,8 +146,8 @@ namespace nkentseu {
 	 * @brief Une passe de rendu Vulkan et la description qui l'a créée.
 	 */
 	struct NkVkRenderPass {
-			VkRenderPass renderPass = VK_NULL_HANDLE;
-			NkRenderPassDesc desc;
+			VkRenderPass renderPass = VK_NULL_HANDLE; ///< passe de rendu native
+			NkRenderPassDesc desc; ///< description donnée à la création
 	};
 
 	/**
@@ -155,18 +156,18 @@ namespace nkentseu {
 	 * @note Une cible détruite le rend ORPHELIN : la passe est alors refusée (NkOrphanBindings.h).
 	 */
 	struct NkVkFramebuffer {
-			VkFramebuffer framebuffer = VK_NULL_HANDLE;
-			uint32 w = 0, h = 0;
-			VkRenderPass renderPass = VK_NULL_HANDLE; // RP utilise pour creer ce fb (fallback BeginRenderPass)
-			NkRenderPassHandle renderPassHandle{};	  // Handle public du meme RP (pour GetFramebufferRenderPass)
-			uint32 colorCount = 0;					  // # color attachments du RP associe
-			bool hasDepth = false;					  // RP a-t-il un depth attachment
-			// (02/12/2026) les textures des vues du VkFramebuffer, et la verification (NkOrphanBindings.h) :
-			// une cible detruite rend le framebuffer ORPHELIN, et la passe est refusee.
+			VkFramebuffer framebuffer = VK_NULL_HANDLE; ///< cible de rendu native
+			uint32 w = 0, h = 0; ///< taille, en pixels
+			VkRenderPass renderPass = VK_NULL_HANDLE; ///< RP utilise pour creer ce fb (fallback BeginRenderPass)
+			NkRenderPassHandle renderPassHandle{};	  ///< Handle public du meme RP (pour GetFramebufferRenderPass)
+			uint32 colorCount = 0;					  ///< # color attachments du RP associe
+			bool hasDepth = false;					  ///< RP a-t-il un depth attachment
+			/// @brief (02/12/2026) les textures des vues du VkFramebuffer, et la verification (NkOrphanBindings.h) :
+			/// une cible detruite rend le framebuffer ORPHELIN, et la passe est refusee.
 			uint64 texIds[9] = {};
-			uint32 nTex = 0;
-			uint64 generation = 0;
-			bool orphan = false;
+			uint32 nTex = 0; ///< nombre de textures que la cible référence
+			uint64 generation = 0; ///< génération du device à la dernière vérification des ressources liées
+			bool orphan = false; ///< vrai : une ressource liée a été détruite, l'objet est refusé
 	};
 
 	/**
@@ -174,8 +175,8 @@ namespace nkentseu {
 	 * @brief Une disposition de jeu de descripteurs Vulkan et sa description.
 	 */
 	struct NkVkDescSetLayout {
-			VkDescriptorSetLayout layout = VK_NULL_HANDLE;
-			NkDescriptorSetLayoutDesc desc;
+			VkDescriptorSetLayout layout = VK_NULL_HANDLE; ///< disposition native
+			NkDescriptorSetLayoutDesc desc; ///< description donnée à la création
 	};
 
 	/**
@@ -184,9 +185,9 @@ namespace nkentseu {
 	 * @note Au-delà de kMaxLinks éléments liés, les suivants ne sont pas suivis : limite connue.
 	 */
 	struct NkVkDescSet {
-			VkDescriptorSet set = VK_NULL_HANDLE;
-			uint64 layoutId = 0;
-			VkDescriptorPool pool = VK_NULL_HANDLE; // (21/12/2026) le pool qui l'a donne : c'est a lui qu'on le rend
+			VkDescriptorSet set = VK_NULL_HANDLE; ///< jeu de descripteurs natif
+			uint64 layoutId = 0; ///< identifiant de la disposition du jeu
+			VkDescriptorPool pool = VK_NULL_HANDLE; ///< (21/12/2026) le pool qui l'a donne : c'est a lui qu'on le rend
 
 			// (02/12/2026) ce que le jeu lie, par identifiant (cle = liaison | element << 16) : quand une
 			// texture, un tampon ou un echantillonneur est detruit, la generation du dispositif monte, et le jeu est
@@ -197,17 +198,19 @@ namespace nkentseu {
 			 * @brief Une liaison suivie : la clé (liaison | élément << 16) et l'identifiant de la ressource liée.
 			 */
 			struct Link {
-					uint32 key = 0;
-					uint64 texId = 0;
-					uint64 bufId = 0;
-					uint64 sampId = 0;
+					uint32 key = 0; ///< clé du lien : liaison | élément << 16
+					uint64 texId = 0; ///< identifiant de la texture liée ; 0 : aucune
+					uint64 bufId = 0; ///< identifiant du tampon lié ; 0 : aucun
+					uint64 sampId = 0; ///< identifiant de l'échantillonneur lié ; 0 : aucun
 			};
 
+			/// @brief Nombre maximal de liens suivis par jeu.
 			static constexpr uint32 kMaxLinks = 48;
+			/// @brief Nombre maximal de liens suivis par jeu.
 			Link links[kMaxLinks];
-			uint32 nLinks = 0;
-			uint64 generation = 0;
-			bool orphan = false;
+			uint32 nLinks = 0; ///< nombre de liens utilisés
+			uint64 generation = 0; ///< génération du device à la dernière vérification des ressources liées
+			bool orphan = false; ///< vrai : une ressource liée a été détruite, l'objet est refusé
 	};
 
 	/**
@@ -215,7 +218,7 @@ namespace nkentseu {
 	 * @brief Une barrière Vulkan derrière un NkFenceHandle.
 	 */
 	struct NkVkFenceObj {
-			VkFence fence = VK_NULL_HANDLE;
+			VkFence fence = VK_NULL_HANDLE; ///< barrière native
 	};
 
 	/**
@@ -223,12 +226,13 @@ namespace nkentseu {
 	 * @brief Ce qui appartient à une image en vol : réserve et tampon de commandes, barrière, deux sémaphores.
 	 */
 	struct NkVkFrameData {
-			VkCommandPool cmdPool = VK_NULL_HANDLE;
-			VkCommandBuffer cmdBuffer = VK_NULL_HANDLE;
-			VkFence inFlightFence = VK_NULL_HANDLE;
+			VkCommandPool cmdPool = VK_NULL_HANDLE; ///< réserve de commandes de l'image
+			VkCommandBuffer cmdBuffer = VK_NULL_HANDLE; ///< tampon de commandes de l'image
+			VkFence inFlightFence = VK_NULL_HANDLE; ///< barrière signalée quand la carte a fini l'image
+			/// @brief sémaphore signalé quand l'image de présentation est acquise
 			VkSemaphore imageAvailable = VK_NULL_HANDLE;
-			VkSemaphore renderFinished = VK_NULL_HANDLE;
-			bool inUse = false;
+			VkSemaphore renderFinished = VK_NULL_HANDLE; ///< sémaphore signalé quand le rendu est fini
+			bool inUse = false; ///< vrai pendant que l'image est en cours
 	};
 
 	/**
@@ -239,62 +243,137 @@ namespace nkentseu {
 	 */
 	class NkVulkanDevice final : public NkIDevice {
 		public:
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkVulkanDevice() = default;
+			/// @brief Détruit le device (dorsal Vulkan).
 			~NkVulkanDevice() override;
 
+			/// @brief Initialise le périphérique à partir d'un bloc d'initialisation commun à tous les dorsaux (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::Initialize
 			bool Initialize(const NkDeviceInitInfo &init) override;
+			/// @brief Libère toutes les ressources du périphérique ; il n'est plus utilisable ensuite (dorsal Vulkan).
+			/// @copydetails NkIDevice::Shutdown
 			void Shutdown() override;
 
+			/// @brief Dit si le périphérique est initialisé et utilisable (dorsal Vulkan).
+			/// @copydetails NkIDevice::IsValid
 			bool IsValid() const override {
 				return mIsValid;
 			}
 
+			/// @brief Donne l'API graphique du dorsal (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetApi
 			NkGraphicsApi GetApi() const override {
 				return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 			}
 
+			/// @brief Dit si la chaîne d'échange encode elle-même le gamma sRGB à la présentation (dorsal Vulkan).
+			/// @copydetails NkIDevice::IsSwapchainSrgb
 			bool IsSwapchainSrgb() const override {
 				return NkSwapchainFormatIsSrgb(mInit.context.swapchainFormat);
 			}
 
+			/// @brief Donne les capacités du périphérique (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetCaps
 			const NkDeviceCaps &GetCaps() const override {
 				return mCaps;
 			}
 
+			/// @brief Crée un tampon GPU (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateBuffer
 			NkBufferHandle CreateBuffer(const NkBufferDesc &d) override;
+			/// @brief Détruit un tampon (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyBuffer
 			void DestroyBuffer(NkBufferHandle &h) override;
+			/// @brief Copie des octets du CPU dans un tampon et attend la fin de la copie (dorsal Vulkan).
+			/// @copydetails NkIDevice::WriteBuffer
 			bool WriteBuffer(NkBufferHandle buf, const void *data, uint64 sz, uint64 off) override;
+			/// @brief Copie des octets du CPU dans un tampon par un tampon de transit, sans attendre (dorsal Vulkan).
+			/// @copydetails NkIDevice::WriteBufferAsync
 			bool WriteBufferAsync(NkBufferHandle buf, const void *data, uint64 sz, uint64 off) override;
+			/// @brief Relit le contenu d'un tampon vers le CPU, en attendant le GPU (dorsal Vulkan).
+			/// @copydetails NkIDevice::ReadBuffer
 			bool ReadBuffer(NkBufferHandle buf, void *out, uint64 sz, uint64 off) override;
+			/// @brief Projette une partie d'un tampon dans la mémoire du CPU (tampons d'envoi ou de relecture) (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::MapBuffer
 			NkMappedMemory MapBuffer(NkBufferHandle buf, uint64 off, uint64 sz) override;
+			/// @brief Termine la projection ouverte par MapBuffer (dorsal Vulkan).
+			/// @copydetails NkIDevice::UnmapBuffer
 			void UnmapBuffer(NkBufferHandle buf) override;
 
+			/// @brief Crée une texture (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateTexture
 			NkTextureHandle CreateTexture(const NkTextureDesc &d) override;
+			/// @brief Détruit une texture (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyTexture
 			void DestroyTexture(NkTextureHandle &h) override;
+			/// @brief Remplit le mip 0, couche 0, d'une texture 2D entière et attend la fin de la copie (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::WriteTexture
 			bool WriteTexture(NkTextureHandle t, const void *p, uint32 rp) override;
+			/// @brief Remplit une boîte d'un mip et d'une couche d'une texture, et attend la fin de la copie (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::WriteTextureRegion
 			bool WriteTextureRegion(NkTextureHandle t, const void *p, uint32 x, uint32 y, uint32 z, uint32 w, uint32 h,
 									uint32 d2, uint32 mip, uint32 layer, uint32 rp) override;
+			/// @brief Comme WriteTextureRegion, sans attendre la carte : les pixels sont recopiés avant le retour, et
+			///        ce qui est soumis ensuite voit l'écriture (dorsal Vulkan).
+			/// @copydetails NkIDevice::WriteTextureRegionAsync
 			bool WriteTextureRegionAsync(NkTextureHandle t, const void *p, uint32 x, uint32 y, uint32 z, uint32 w,
 										 uint32 h, uint32 d2, uint32 mip, uint32 layer,
 										 uint32 rp) override; // (19/11)
+			/// @brief Calcule tous les niveaux de mip d'une texture à partir du niveau 0, en attendant la fin (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::GenerateMipmaps
 			bool GenerateMipmaps(NkTextureHandle t, NkFilter f) override;
 
+			/// @brief Crée un échantillonneur (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateSampler
 			NkSamplerHandle CreateSampler(const NkSamplerDesc &d) override;
+			/// @brief Détruit un échantillonneur (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroySampler
 			void DestroySampler(NkSamplerHandle &h) override;
 
+			/// @brief Crée un nuanceur à partir de ses étapes (le dorsal lit la source ou le binaire qui le concerne)
+			///        (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateShader
 			NkShaderHandle CreateShader(const NkShaderDesc &d) override;
+			/// @brief Détruit un nuanceur (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyShader
 			void DestroyShader(NkShaderHandle &h) override;
 
+			/// @brief Crée un pipeline graphique (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateGraphicsPipeline
 			NkPipelineHandle CreateGraphicsPipeline(const NkGraphicsPipelineDesc &d) override;
+			/// @brief Crée un pipeline de calcul (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateComputePipeline
 			NkPipelineHandle CreateComputePipeline(const NkComputePipelineDesc &d) override;
+			/// @brief Détruit un pipeline, graphique ou de calcul (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyPipeline
 			void DestroyPipeline(NkPipelineHandle &h) override;
 
+			/// @brief Crée une passe de rendu (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateRenderPass
 			NkRenderPassHandle CreateRenderPass(const NkRenderPassDesc &d) override;
+			/// @brief Détruit une passe de rendu (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyRenderPass
 			void DestroyRenderPass(NkRenderPassHandle &h) override;
+			/// @brief Crée un framebuffer qui relie une passe à des textures réelles (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateFramebuffer
 			NkFramebufferHandle CreateFramebuffer(const NkFramebufferDesc &d) override;
+			/// @brief Détruit un framebuffer (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyFramebuffer
 			void DestroyFramebuffer(NkFramebufferHandle &h) override;
+			/// @brief Donne la passe de rendu associée à un framebuffer (celle que Vulkan a fournie ou créée pour lui)
+			///        (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetFramebufferRenderPass
 			NkRenderPassHandle GetFramebufferRenderPass(NkFramebufferHandle fb) const override;
 
+			/// @brief Donne le framebuffer de la chaîne d'échange pour l'image courante (fenêtre principale) (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::GetSwapchainFramebuffer
 			NkFramebufferHandle GetSwapchainFramebuffer() const override {
 				if (mSwapchainFBs.Empty())
 					return {};
@@ -303,65 +382,122 @@ namespace nkentseu {
 				return mSwapchainFBs[mCurrentImageIdx];
 			}
 
+			/// @brief Donne la passe de rendu de la chaîne d'échange (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetSwapchainRenderPass
 			NkRenderPassHandle GetSwapchainRenderPass() const override {
 				return mSwapchainRP;
 			}
 
+			/// @brief Donne le format couleur de la chaîne d'échange (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetSwapchainFormat
 			NkGPUFormat GetSwapchainFormat() const override;
 
+			/// @brief Donne le format de profondeur de la chaîne d'échange (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetSwapchainDepthFormat
 			NkGPUFormat GetSwapchainDepthFormat() const override {
 				return NkGPUFormat::NK_GPUFormat_D32_Float;
 			}
 
+			/// @brief Donne la largeur de la chaîne d'échange (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetSwapchainWidth
 			uint32 GetSwapchainWidth() const override {
 				return mWidth;
 			}
 
+			/// @brief Donne la hauteur de la chaîne d'échange (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetSwapchainHeight
 			uint32 GetSwapchainHeight() const override {
 				return mHeight;
 			}
 
+			/// @brief Crée une disposition de jeu de descripteurs, partageable entre plusieurs jeux (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateDescriptorSetLayout
 			NkDescSetHandle CreateDescriptorSetLayout(const NkDescriptorSetLayoutDesc &d) override;
+			/// @brief Détruit une disposition de jeu de descripteurs (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyDescriptorSetLayout
 			void DestroyDescriptorSetLayout(NkDescSetHandle &h) override;
+			/// @brief Alloue un jeu de descripteurs d'après une disposition (dorsal Vulkan).
+			/// @copydetails NkIDevice::AllocateDescriptorSet
 			NkDescSetHandle AllocateDescriptorSet(NkDescSetHandle layoutHandle) override;
+			/// @brief Libère un jeu de descripteurs (dorsal Vulkan).
+			/// @copydetails NkIDevice::FreeDescriptorSet
 			void FreeDescriptorSet(NkDescSetHandle &h) override;
+			/// @brief Écrit des ressources dans des jeux de descripteurs (dorsal Vulkan).
+			/// @copydetails NkIDevice::UpdateDescriptorSets
 			void UpdateDescriptorSets(const NkDescriptorWrite *w, uint32 n) override;
 
+			/// @brief Crée un tampon de commandes (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateCommandBuffer
 			NkICommandBuffer *CreateCommandBuffer(NkCommandBufferType t) override;
+			/// @brief Détruit un tampon de commandes (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyCommandBuffer
 			void DestroyCommandBuffer(NkICommandBuffer *&cb) override;
 
+			/// @brief Soumet des tampons de commandes à la file graphique (dorsal Vulkan).
+			/// @copydetails NkIDevice::Submit
 			void Submit(NkICommandBuffer *const *cbs, uint32 n, NkFenceHandle fence) override;
+			/// @brief Soumet un tampon de commandes puis présente l'image de la chaîne d'échange (le cas courant)
+			///        (dorsal Vulkan).
+			/// @copydetails NkIDevice::SubmitAndPresent
 			void SubmitAndPresent(NkICommandBuffer *cb) override;
+			/// @brief Crée une barrière que le CPU peut attendre (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateFence
 			NkFenceHandle CreateFence(bool signaled) override;
+			/// @brief Détruit une barrière (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyFence
 			void DestroyFence(NkFenceHandle &h) override;
+			/// @brief Attend qu'une barrière soit signalée (dorsal Vulkan).
+			/// @copydetails NkIDevice::WaitFence
 			bool WaitFence(NkFenceHandle f, uint64 timeoutNs) override;
+			/// @brief Dit, sans attendre, si une barrière est signalée (dorsal Vulkan).
+			/// @copydetails NkIDevice::IsFenceSignaled
 			bool IsFenceSignaled(NkFenceHandle f) override;
+			/// @brief Remet une barrière à l'état non signalé (dorsal Vulkan).
+			/// @copydetails NkIDevice::ResetFence
 			void ResetFence(NkFenceHandle f) override;
+			/// @brief Attend que le GPU ait fini tout le travail soumis ; coûteux, à réserver aux fermetures et
+			///        rechargements (dorsal Vulkan).
+			/// @copydetails NkIDevice::WaitIdle
 			void WaitIdle() override;
 
+			/// @brief Commence une image : attend que son emplacement dans l'anneau soit libre et acquiert l'image de
+			///        la chaîne d'échange (dorsal Vulkan).
+			/// @copydetails NkIDevice::BeginFrame
 			bool BeginFrame(NkFrameContext &frame) override;
+			/// @brief Termine l'image ouverte par BeginFrame et passe à l'emplacement suivant (dorsal Vulkan).
+			/// @copydetails NkIDevice::EndFrame
 			void EndFrame(NkFrameContext &frame) override;
 
+			/// @brief Donne l'indice de l'image courante dans l'anneau des images en vol (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetFrameIndex
 			uint32 GetFrameIndex() const override {
 				return mFrameIndex;
 			}
 
+			/// @brief Donne le nombre d'images que le CPU peut préparer d'avance (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetMaxFramesInFlight
 			uint32 GetMaxFramesInFlight() const override {
 				return MAX_FRAMES;
 			}
 
+			/// @brief Donne le numéro global de l'image courante (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetFrameNumber
 			uint64 GetFrameNumber() const override {
 				return mFrameNumber;
 			}
 
+			/// @brief Adapte la chaîne d'échange à une nouvelle taille de fenêtre (dorsal Vulkan).
+			/// @copydetails NkIDevice::OnResize
 			void OnResize(uint32 w, uint32 h) override;
 
-			// (18/11/2026) LE CHRONO GPU VULKAN, le contrat de NkOpenglTimestamp.cpp : le tampon de
-			// commandes ecrit WriteTimestamp(2k) puis (2k + 1) ; GetTimestampResult(k) rend, en NANOSECONDES, le plus
-			// ancien resultat disponible du chrono k et le consomme, sans jamais bloquer. Avant : aucun horodatage en
-			// Vulkan (plan du 17/11, « instrument manquant »). Rien n'est cree tant que personne ne mesure.
+			/// @brief (18/11/2026) LE CHRONO GPU VULKAN, le contrat de NkOpenglTimestamp.cpp : le tampon de
+			/// commandes ecrit WriteTimestamp(2k) puis (2k + 1) ; GetTimestampResult(k) rend, en NANOSECONDES, le plus
+			/// ancien resultat disponible du chrono k et le consomme, sans jamais bloquer. Avant : aucun horodatage en
+			/// Vulkan (plan du 17/11, « instrument manquant »). Rien n'est cree tant que personne ne mesure.
 			bool GetTimestampResult(uint32 index, uint64 &t0, uint64 &t1) override;
 
+			/// @brief Donne la durée d'un tic d'horodatage GPU (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetTimestampPeriodNs
 			float32 GetTimestampPeriodNs() override {
 				return 1.f; // les resultats sont deja convertis en nanosecondes (limits.timestampPeriod)
 			}
@@ -384,14 +520,21 @@ namespace nkentseu {
 			 */
 			void VkTimerBeginCommands(VkCommandBuffer cb);
 
+			/// @brief Donne l'objet natif du périphérique (VkDevice, ID3D12Device*...), pour l'interopérabilité (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::GetNativeDevice
 			void *GetNativeDevice() const override {
 				return mDevice;
 			}
 
+			/// @brief Donne la file de commandes native (VkQueue, ID3D12CommandQueue*...) (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetNativeCommandQueue
 			void *GetNativeCommandQueue() const override {
 				return mGraphicsQueue;
 			}
 
+			/// @brief Donne la carte physique native (VkPhysicalDevice, adaptateur DXGI...) (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetNativePhysicalDevice
 			void *GetNativePhysicalDevice() const override {
 				return mPhysicalDevice;
 			}
@@ -406,7 +549,7 @@ namespace nkentseu {
 			}
 
 			// XR : la liaison de session OpenXR (XrGraphicsBindingVulkanKHR)
-			// exige l'instance en plus du device — exposée comme les autres.
+			// exige l'instance en plus du device : exposée comme les autres.
 			/**
 			 * @fn GetVkInstance
 			 * @brief La VkInstance native, exigée par la liaison de session OpenXR.
@@ -613,7 +756,7 @@ namespace nkentseu {
 
 			/**
 			 * @fn CheckResult
-			 * @brief (demande de noyaux-vitesse) Le retour d'un appel Vulkan LU : un échec devient l'erreur
+			 * @brief Le retour d'un appel Vulkan LU : un échec devient l'erreur
 			 *        nommée de NkIDevice (la première est gardée et journalisée).
 			 * @param ou Le nom de l'appel vérifié (texte journalisé, relevé par ReadbackRead).
 			 * @param r Le retour ; VK_SUCCESS, VK_TIMEOUT, VK_NOT_READY et VK_SUBOPTIMAL_KHR ne sont pas des erreurs.
@@ -633,7 +776,7 @@ namespace nkentseu {
 
 			/**
 			 * @fn ReadbackRead
-			 * @brief (demande de noyaux-vitesse) Dit si le retour de l'appel nommé `ou` a été lu par
+			 * @brief Dit si le retour de l'appel nommé `ou` a été lu par
 			 *        CheckResult depuis la création du périphérique.
 			 * @param ou Le nom de l'appel, comparé au texte (« vkQueueSubmit (EndOneShot) »...).
 			 * @return Vrai s'il a été lu. Le relevé n'est tenu qu'avec NK_RHI_RETOURS_LUS=1 (NkRhiReadbackLogging) :
@@ -677,13 +820,24 @@ namespace nkentseu {
 			 */
 			void EndOneShot(VkCommandBuffer cmd);
 
-			// (13/11/2026, plan RTX etape 1) LES STRUCTURES D'ACCELERATION (NkVulkanAccel.cpp) : actives seulement avec
-			// NkVulkanDesc.rayTracing et une carte qui les a ; sinon le comportement « non pris en charge » de
-			// NkIDevice
+			/// @brief (13/11/2026, plan RTX etape 1) LES STRUCTURES D'ACCELERATION (NkVulkanAccel.cpp) : actives
+			///        seulement avec
+			/// NkVulkanDesc.rayTracing et une carte qui les a ; sinon le comportement « non pris en charge » de
+			/// NkIDevice
 			NkAccelStructHandle CreateBottomLevelAS(const NkBlasDesc &desc) override;
+			/// @brief Construit une TLAS à partir d'instances de BLAS, et attend la fin de la construction (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::CreateTopLevelAS
 			NkAccelStructHandle CreateTopLevelAS(const NkTlasDesc &desc) override;
+			/// @brief Détruit une structure d'accélération (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyAccelStruct
 			void DestroyAccelStruct(NkAccelStructHandle &handle) override;
+			/// @brief Donne la taille d'une structure d'accélération dans la mémoire de la carte (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetAccelStructSize
 			uint64 GetAccelStructSize(NkAccelStructHandle handle) const override;
+			/// @brief Donne l'adresse d'une structure sur la carte (ce qu'une instance de TLAS désigne) (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::GetAccelStructDeviceAddress
 			uint64 GetAccelStructDeviceAddress(NkAccelStructHandle handle) const override;
 
 		private:
@@ -883,216 +1037,344 @@ namespace nkentseu {
 	 */
 	class NkVulkanDevice final : public NkIDevice {
 		public:
+			/// @brief Initialise le périphérique à partir d'un bloc d'initialisation commun à tous les dorsaux (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::Initialize
 			bool Initialize(const NkDeviceInitInfo &) override {
 				return false;
 			}
 
+			/// @brief Libère toutes les ressources du périphérique ; il n'est plus utilisable ensuite (dorsal Vulkan).
+			/// @copydetails NkIDevice::Shutdown
 			void Shutdown() override {
 			}
 
+			/// @brief Dit si le périphérique est initialisé et utilisable (dorsal Vulkan).
+			/// @copydetails NkIDevice::IsValid
 			bool IsValid() const override {
 				return false;
 			}
 
+			/// @brief Donne l'API graphique du dorsal (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetApi
 			NkGraphicsApi GetApi() const override {
 				return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 			}
 
+			/// @brief Donne les capacités du périphérique (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetCaps
 			const NkDeviceCaps &GetCaps() const override {
 				static NkDeviceCaps c;
 				return c;
 			}
 
+			/// @brief Crée un tampon GPU (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateBuffer
 			NkBufferHandle CreateBuffer(const NkBufferDesc &) override {
 				return {};
 			}
 
+			/// @brief Détruit un tampon (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyBuffer
 			void DestroyBuffer(NkBufferHandle &) override {
 			}
 
+			/// @brief Copie des octets du CPU dans un tampon et attend la fin de la copie (dorsal Vulkan).
+			/// @copydetails NkIDevice::WriteBuffer
 			bool WriteBuffer(NkBufferHandle, const void *, uint64, uint64) override {
 				return false;
 			}
 
+			/// @brief Copie des octets du CPU dans un tampon par un tampon de transit, sans attendre (dorsal Vulkan).
+			/// @copydetails NkIDevice::WriteBufferAsync
 			bool WriteBufferAsync(NkBufferHandle, const void *, uint64, uint64) override {
 				return false;
 			}
 
+			/// @brief Relit le contenu d'un tampon vers le CPU, en attendant le GPU (dorsal Vulkan).
+			/// @copydetails NkIDevice::ReadBuffer
 			bool ReadBuffer(NkBufferHandle, void *, uint64, uint64) override {
 				return false;
 			}
 
+			/// @brief Projette une partie d'un tampon dans la mémoire du CPU (tampons d'envoi ou de relecture) (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::MapBuffer
 			NkMappedMemory MapBuffer(NkBufferHandle, uint64, uint64) override {
 				return {};
 			}
 
+			/// @brief Termine la projection ouverte par MapBuffer (dorsal Vulkan).
+			/// @copydetails NkIDevice::UnmapBuffer
 			void UnmapBuffer(NkBufferHandle) override {
 			}
 
+			/// @brief Crée une texture (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateTexture
 			NkTextureHandle CreateTexture(const NkTextureDesc &) override {
 				return {};
 			}
 
+			/// @brief Détruit une texture (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyTexture
 			void DestroyTexture(NkTextureHandle &) override {
 			}
 
+			/// @brief Remplit le mip 0, couche 0, d'une texture 2D entière et attend la fin de la copie (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::WriteTexture
 			bool WriteTexture(NkTextureHandle, const void *, uint32) override {
 				return false;
 			}
 
+			/// @brief Remplit une boîte d'un mip et d'une couche d'une texture, et attend la fin de la copie (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::WriteTextureRegion
 			bool WriteTextureRegion(NkTextureHandle, const void *, uint32, uint32, uint32, uint32, uint32, uint32,
 									uint32, uint32, uint32) override {
 				return false;
 			}
 
+			/// @brief Calcule tous les niveaux de mip d'une texture à partir du niveau 0, en attendant la fin (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::GenerateMipmaps
 			bool GenerateMipmaps(NkTextureHandle, NkFilter) override {
 				return false;
 			}
 
+			/// @brief Crée un échantillonneur (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateSampler
 			NkSamplerHandle CreateSampler(const NkSamplerDesc &) override {
 				return {};
 			}
 
+			/// @brief Détruit un échantillonneur (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroySampler
 			void DestroySampler(NkSamplerHandle &) override {
 			}
 
+			/// @brief Crée un nuanceur à partir de ses étapes (le dorsal lit la source ou le binaire qui le concerne)
+			///        (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateShader
 			NkShaderHandle CreateShader(const NkShaderDesc &) override {
 				return {};
 			}
 
+			/// @brief Détruit un nuanceur (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyShader
 			void DestroyShader(NkShaderHandle &) override {
 			}
 
+			/// @brief Crée un pipeline graphique (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateGraphicsPipeline
 			NkPipelineHandle CreateGraphicsPipeline(const NkGraphicsPipelineDesc &) override {
 				return {};
 			}
 
+			/// @brief Crée un pipeline de calcul (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateComputePipeline
 			NkPipelineHandle CreateComputePipeline(const NkComputePipelineDesc &) override {
 				return {};
 			}
 
+			/// @brief Détruit un pipeline, graphique ou de calcul (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyPipeline
 			void DestroyPipeline(NkPipelineHandle &) override {
 			}
 
+			/// @brief Crée une passe de rendu (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateRenderPass
 			NkRenderPassHandle CreateRenderPass(const NkRenderPassDesc &) override {
 				return {};
 			}
 
+			/// @brief Détruit une passe de rendu (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyRenderPass
 			void DestroyRenderPass(NkRenderPassHandle &) override {
 			}
 
+			/// @brief Crée un framebuffer qui relie une passe à des textures réelles (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateFramebuffer
 			NkFramebufferHandle CreateFramebuffer(const NkFramebufferDesc &) override {
 				return {};
 			}
 
+			/// @brief Détruit un framebuffer (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyFramebuffer
 			void DestroyFramebuffer(NkFramebufferHandle &) override {
 			}
 
+			/// @brief Donne la passe de rendu associée à un framebuffer (celle que Vulkan a fournie ou créée pour lui)
+			///        (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetFramebufferRenderPass
 			NkRenderPassHandle GetFramebufferRenderPass(NkFramebufferHandle) const override {
 				return {};
 			}
 
+			/// @brief Donne le framebuffer de la chaîne d'échange pour l'image courante (fenêtre principale) (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::GetSwapchainFramebuffer
 			NkFramebufferHandle GetSwapchainFramebuffer() const override {
 				return {};
 			}
 
+			/// @brief Donne la passe de rendu de la chaîne d'échange (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetSwapchainRenderPass
 			NkRenderPassHandle GetSwapchainRenderPass() const override {
 				return {};
 			}
 
+			/// @brief Donne le format couleur de la chaîne d'échange (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetSwapchainFormat
 			NkGPUFormat GetSwapchainFormat() const override {
 				return NkGPUFormat::NK_GPUFormat_BGRA8_SRGB;
 			}
 
+			/// @brief Donne le format de profondeur de la chaîne d'échange (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetSwapchainDepthFormat
 			NkGPUFormat GetSwapchainDepthFormat() const override {
 				return NkGPUFormat::NK_GPUFormat_D32_Float;
 			}
 
+			/// @brief Donne la largeur de la chaîne d'échange (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetSwapchainWidth
 			uint32 GetSwapchainWidth() const override {
 				return 0;
 			}
 
+			/// @brief Donne la hauteur de la chaîne d'échange (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetSwapchainHeight
 			uint32 GetSwapchainHeight() const override {
 				return 0;
 			}
 
+			/// @brief Crée une disposition de jeu de descripteurs, partageable entre plusieurs jeux (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateDescriptorSetLayout
 			NkDescSetHandle CreateDescriptorSetLayout(const NkDescriptorSetLayoutDesc &) override {
 				return {};
 			}
 
+			/// @brief Détruit une disposition de jeu de descripteurs (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyDescriptorSetLayout
 			void DestroyDescriptorSetLayout(NkDescSetHandle &) override {
 			}
 
+			/// @brief Alloue un jeu de descripteurs d'après une disposition (dorsal Vulkan).
+			/// @copydetails NkIDevice::AllocateDescriptorSet
 			NkDescSetHandle AllocateDescriptorSet(NkDescSetHandle) override {
 				return {};
 			}
 
+			/// @brief Libère un jeu de descripteurs (dorsal Vulkan).
+			/// @copydetails NkIDevice::FreeDescriptorSet
 			void FreeDescriptorSet(NkDescSetHandle &) override {
 			}
 
+			/// @brief Écrit des ressources dans des jeux de descripteurs (dorsal Vulkan).
+			/// @copydetails NkIDevice::UpdateDescriptorSets
 			void UpdateDescriptorSets(const NkDescriptorWrite *, uint32) override {
 			}
 
+			/// @brief Crée un tampon de commandes (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateCommandBuffer
 			NkICommandBuffer *CreateCommandBuffer(NkCommandBufferType) override {
 				return nullptr;
 			}
 
+			/// @brief Détruit un tampon de commandes (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyCommandBuffer
 			void DestroyCommandBuffer(NkICommandBuffer *&) override {
 			}
 
+			/// @brief Soumet des tampons de commandes à la file graphique (dorsal Vulkan).
+			/// @copydetails NkIDevice::Submit
 			void Submit(NkICommandBuffer *const *, uint32, NkFenceHandle) override {
 			}
 
+			/// @brief Soumet un tampon de commandes puis présente l'image de la chaîne d'échange (le cas courant)
+			///        (dorsal Vulkan).
+			/// @copydetails NkIDevice::SubmitAndPresent
 			void SubmitAndPresent(NkICommandBuffer *) override {
 			}
 
+			/// @brief Crée une barrière que le CPU peut attendre (dorsal Vulkan).
+			/// @copydetails NkIDevice::CreateFence
 			NkFenceHandle CreateFence(bool) override {
 				return {};
 			}
 
+			/// @brief Détruit une barrière (dorsal Vulkan).
+			/// @copydetails NkIDevice::DestroyFence
 			void DestroyFence(NkFenceHandle &) override {
 			}
 
+			/// @brief Attend qu'une barrière soit signalée (dorsal Vulkan).
+			/// @copydetails NkIDevice::WaitFence
 			bool WaitFence(NkFenceHandle, uint64) override {
 				return false;
 			}
 
+			/// @brief Dit, sans attendre, si une barrière est signalée (dorsal Vulkan).
+			/// @copydetails NkIDevice::IsFenceSignaled
 			bool IsFenceSignaled(NkFenceHandle) override {
 				return false;
 			}
 
+			/// @brief Remet une barrière à l'état non signalé (dorsal Vulkan).
+			/// @copydetails NkIDevice::ResetFence
 			void ResetFence(NkFenceHandle) override {
 			}
 
+			/// @brief Attend que le GPU ait fini tout le travail soumis ; coûteux, à réserver aux fermetures et
+			///        rechargements (dorsal Vulkan).
+			/// @copydetails NkIDevice::WaitIdle
 			void WaitIdle() override {
 			}
 
+			/// @brief Commence une image : attend que son emplacement dans l'anneau soit libre et acquiert l'image de
+			///        la chaîne d'échange (dorsal Vulkan).
+			/// @copydetails NkIDevice::BeginFrame
 			bool BeginFrame(NkFrameContext &) override {
 				return false;
 			}
 
+			/// @brief Termine l'image ouverte par BeginFrame et passe à l'emplacement suivant (dorsal Vulkan).
+			/// @copydetails NkIDevice::EndFrame
 			void EndFrame(NkFrameContext &) override {
 			}
 
+			/// @brief Donne l'indice de l'image courante dans l'anneau des images en vol (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetFrameIndex
 			uint32 GetFrameIndex() const override {
 				return 0;
 			}
 
+			/// @brief Donne le nombre d'images que le CPU peut préparer d'avance (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetMaxFramesInFlight
 			uint32 GetMaxFramesInFlight() const override {
 				return 1;
 			}
 
+			/// @brief Donne le numéro global de l'image courante (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetFrameNumber
 			uint64 GetFrameNumber() const override {
 				return 0;
 			}
 
+			/// @brief Adapte la chaîne d'échange à une nouvelle taille de fenêtre (dorsal Vulkan).
+			/// @copydetails NkIDevice::OnResize
 			void OnResize(uint32, uint32) override {
 			}
 
+			/// @brief Donne l'objet natif du périphérique (VkDevice, ID3D12Device*...), pour l'interopérabilité (dorsal
+			///        Vulkan).
+			/// @copydetails NkIDevice::GetNativeDevice
 			void *GetNativeDevice() const override {
 				return nullptr;
 			}
 
+			/// @brief Donne la file de commandes native (VkQueue, ID3D12CommandQueue*...) (dorsal Vulkan).
+			/// @copydetails NkIDevice::GetNativeCommandQueue
 			void *GetNativeCommandQueue() const override {
 				return nullptr;
 			}

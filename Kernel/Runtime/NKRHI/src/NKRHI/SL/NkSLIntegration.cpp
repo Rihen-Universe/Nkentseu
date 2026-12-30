@@ -2,7 +2,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
-// NkSLIntegration.cpp  — v4.0
+// NkSLIntegration.cpp : v4.0
 //
 // CORRECTIONS :
 //   - GetCompiler() : std::call_once → thread-safe, plus de data race
@@ -23,7 +23,7 @@ namespace nkentseu {
 	namespace nksl {
 
 		// =============================================================================
-		// Singleton — CORRECTION : std::call_once (thread-safe)
+		// Singleton : CORRECTION : std::call_once (thread-safe)
 		// L'ancien pattern "if (!gCompiler) gCompiler = new NkSLCompiler();" crée une
 		// data race si deux threads appellent GetCompiler() simultanément avant init.
 		// std::call_once garantit que l'initialisation est atomique.
@@ -62,7 +62,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// CreateShaderWithReflection — recommandé
+		// CreateShaderWithReflection : recommandé
 		// =============================================================================
 		NkShaderWithReflection CreateShaderWithReflection(NkIDevice *device, const NkString &source,
 														const NkVector<NkSLStage> &stages, const NkString &name,
@@ -190,7 +190,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// BuildShaderDesc — compatible tous les targets v4.0
+		// BuildShaderDesc : compatible tous les targets v4.0
 		// =============================================================================
 		bool BuildShaderDesc(NkGraphicsApi api, const NkString &source, const NkVector<NkSLStage> &stages,
 							 NkShaderDesc &outDesc, const NkString &name, const NkSLCompileOptions &opts) {
@@ -261,7 +261,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// GetGeneratedSource — debug : retourne le code généré pour une cible/stage
+		// GetGeneratedSource : debug : retourne le code généré pour une cible/stage
 		// =============================================================================
 		NkString GetGeneratedSource(NkGraphicsApi api, const NkString &source, NkSLStage stage,
 									const NkSLCompileOptions &opts) {
