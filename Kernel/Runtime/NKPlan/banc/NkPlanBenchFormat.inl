@@ -57,7 +57,7 @@
 	// ---------------------------------------------------------------------------------------------------------------
 	// 2. Les fichiers abîmés sont refusés, avec une phrase claire et la bonne ligne
 	// ---------------------------------------------------------------------------------------------------------------
-	struct Damaged {
+	struct NkDamaged {
 			const char *name, *text;
 			nk_int32 line;
 			const char *sentence;
@@ -66,7 +66,7 @@
 	const char *kStart = "nkplan 1\nbatiment b \"B\"\nniveau n \"N\" court \"N\" z 0 h 3\n";
 
 	void BenchRejections() {
-		const Damaged testCase[] = {
+		const NkDamaged testCase[] = {
 			{"vide", "", 0, "le fichier est vide"},
 			{"sans_entete", "plan 1\n", 1, "l'en-tête « nkplan 1 » manque"},
 			// (lot 4) la version 2 existe désormais : le cas d'avant, « nkplan 2 », est devenu « nkplan 3 »
@@ -140,7 +140,7 @@
 			{"acrotere_negatif", "nkplan 3\nacrotere -1\n", 2, "ne peut pas être négative"},
 			{"acrotere_double", "nkplan 3\nacrotere 1\nacrotere 0.5\n", 3, "est écrit deux fois"},
 		};
-		for (const Damaged &c : testCase) {
+		for (const NkDamaged &c : testCase) {
 			NkString text;
 			if (c.text[0] == '@') {
 				text = NkString(kStart);
@@ -176,7 +176,7 @@
 		}
 		int exact = 0, total = 0;
 		NkString bad;
-		for (const Expected &a : kExpected) {
+		for (const NkExpected &a : kExpected) {
 			++total;
 			const NkPlanLevel *n = Level(d, a.level);
 			if (!n)

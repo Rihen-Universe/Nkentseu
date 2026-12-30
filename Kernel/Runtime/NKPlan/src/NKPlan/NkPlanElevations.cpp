@@ -29,7 +29,7 @@ namespace nkentseu {
 			static constexpr nk_int64 kGroundOverhang = 30000; // le sol déborde de 1,50 m de chaque côté (demi-unités)
 
 			/// L'étendue des boîtes d'un bâtiment (demi-unités).
-			struct Extent {
+			struct NkExtent {
 					nk_int64 x0 = 0, y0 = 0, z0 = 0, x1 = 0, y1 = 0, z1 = 0;
 					bool empty = true;
 
@@ -67,7 +67,7 @@ namespace nkentseu {
 
 			/// Les boîtes du bâtiment et leur étendue ; (version 3) ses solides aussi, dans « idxS », et leurs sommets
 			/// dans l'étendue (une coupole dépasse le toit).
-			void BoxesOf(const NkPlanDocument &doc, const NkPlanModel &m, nk_size ib, NkVector<nk_size> &idx, Extent &e,
+			void BoxesOf(const NkPlanDocument &doc, const NkPlanModel &m, nk_size ib, NkVector<nk_size> &idx, NkExtent &e,
 						 NkVector<nk_size> &idxS) {
 				const nk_int32 r0 = FirstRank(doc, ib),
 							   r1 = r0 + static_cast<nk_int32>(doc.buildings[ib].levels.Size());
@@ -87,15 +87,15 @@ namespace nkentseu {
 			}
 
 			// ---------------- (version 3) les solides vus et coupés
-			struct P2 {
+			struct NkP2 {
 					nk_int64 u = 0, z = 0;
 			};
 
 			/// L'enveloppe convexe (chaîne monotone d'Andrew), dans le sens trigonométrique du plan (u, z).
-			void ConvexHull(NkVector<P2> p, NkVector<P2> &h) {
+			void ConvexHull(NkVector<NkP2> p, NkVector<NkP2> &h) {
 				h.Clear();
 				for (nk_size i = 1; i < p.Size(); ++i) {
-					const P2 x = p[i];
+					const NkP2 x = p[i];
 					nk_size j = i;
 					while (j > 0 && (p[j - 1].u > x.u || (p[j - 1].u == x.u && p[j - 1].z > x.z))) {
 						p[j] = p[j - 1];
@@ -112,7 +112,7 @@ namespace nkentseu {
 					h = p;
 					return;
 				}
-				auto turns = [](const P2 &o, const P2 &a, const P2 &b) {
+				auto turns = [](const NkP2 &o, const NkP2 &a, const NkP2 &b) {
 					return static_cast<double>(a.u - o.u) * static_cast<double>(b.z - o.z) -
 						   static_cast<double>(a.z - o.z) * static_cast<double>(b.u - o.u);
 				};
@@ -130,24 +130,24 @@ namespace nkentseu {
 				h.Resize(h.Size() - 1); // le premier point revient à la fin
 			}
 
-			void Project(int face, const Extent &e, nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1, nk_int64 &u0,
+			void Project(int face, const NkExtent &e, nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1, nk_int64 &u0,
 						 nk_int64 &u1, nk_int64 &nearDepth, nk_int64 &farDepth); // plus bas
 
 			/// Un sommet de solide dans la vue « face » : sa place u et sa profondeur (le Projeter des boîtes, sur une
 			/// boîte réduite au point : une seule règle pour les deux, mutation de face comprise).
-			void ProjectPoint(int face, const Extent &e, const NkPlanVertex3 &s, nk_int64 &u, nk_int64 &p) {
+			void ProjectPoint(int face, const NkExtent &e, const NkPlanVertex3 &s, nk_int64 &u, nk_int64 &p) {
 				nk_int64 u1, p1;
 				Project(face, e, s.x, s.y, s.x, s.y, u, u1, p, p1);
 			}
 
 			/// Le contour d'un solide vu de face (l'enveloppe de ses sommets projetés : il est convexe) et sa
 			/// profondeur.
-			void ProjectSolid(int face, const Extent &e, const NkPlanSolid &s, NkVector<P2> &h, nk_int64 &p0,
+			void ProjectSolid(int face, const NkExtent &e, const NkPlanSolid &s, NkVector<NkP2> &h, nk_int64 &p0,
 							  nk_int64 &p1) {
-				NkVector<P2> pts;
+				NkVector<NkP2> pts;
 				p0 = p1 = 0;
 				for (nk_size k = 0; k < s.vertices.Size(); ++k) {
-					P2 q;
+					NkP2 q;
 					nk_int64 p;
 					ProjectPoint(face, e, s.vertices[k], q.u, p);
 					q.z = s.vertices[k].z;
@@ -159,8 +159,8 @@ namespace nkentseu {
 			}
 
 			/// La section d'un solide par le plan de profondeur P : l'enveloppe des points où ses arêtes le traversent.
-			void SolidSection(int face, const Extent &e, const NkPlanSolid &s, nk_int64 P, NkVector<P2> &h) {
-				NkVector<P2> pts;
+			void SolidSection(int face, const NkExtent &e, const NkPlanSolid &s, nk_int64 P, NkVector<NkP2> &h) {
+				NkVector<NkP2> pts;
 				for (nk_size f = 0; f < s.faces.Size(); f += static_cast<nk_size>(s.faces[f]) + 1) {
 					const nk_size n = static_cast<nk_size>(s.faces[f]);
 					for (nk_size i = 0; i < n; ++i) {
@@ -170,11 +170,11 @@ namespace nkentseu {
 						ProjectPoint(face, e, a, ua, pa);
 						ProjectPoint(face, e, b, ub, pb);
 						if (pa == P)
-							pts.PushBack(P2{ua, a.z});
+							pts.PushBack(NkP2{ua, a.z});
 						if ((pa < P && P < pb) || (pb < P && P < pa)) {
 							const double t = static_cast<double>(P - pa) / static_cast<double>(pb - pa);
 							pts.PushBack(
-								P2{NkPlanRound(static_cast<double>(ua) + t * static_cast<double>(ub - ua)),
+								NkP2{NkPlanRound(static_cast<double>(ua) + t * static_cast<double>(ub - ua)),
 								   NkPlanRound(static_cast<double>(a.z) + t * static_cast<double>(b.z - a.z))});
 						}
 					}
@@ -201,7 +201,7 @@ namespace nkentseu {
 
 			/// Projette le rectangle de plan [x0, x1] x [y0, y1] (demi-unités) sur la vue « face » : [u0, u1] le long
 			/// de la vue, « pres » et « loin » ses profondeurs (plus petit : plus proche de qui regarde).
-			void Project(int face, const Extent &e, nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1, nk_int64 &u0,
+			void Project(int face, const NkExtent &e, nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1, nk_int64 &u0,
 						 nk_int64 &u1, nk_int64 &nearDepth, nk_int64 &farDepth) {
 				// la mutation NK_PlanMutation_Elevation_Inverted_Face : les vues depuis +y et -x ne sont pas retournées
 				// (la gauche de qui regarde devient sa droite)
@@ -224,7 +224,7 @@ namespace nkentseu {
 				}
 			}
 
-			nk_int64 ViewLength(int face, const Extent &e) {
+			nk_int64 ViewLength(int face, const NkExtent &e) {
 				return face < 2 ? e.x1 - e.x0 : e.y1 - e.y0;
 			}
 
@@ -238,7 +238,7 @@ namespace nkentseu {
 			}
 
 			/// Le repère d'une vue sur la feuille : « ox » le x de U = 0, « oy » le y du sol fini (Z = 0).
-			struct Frame {
+			struct NkFrame {
 					nk_int64 ox = 0, oy = 0, scale = 100;
 
 					nk_int64 X(nk_int64 ud) const {
@@ -251,7 +251,7 @@ namespace nkentseu {
 			};
 
 			/// Un rectangle de vue [u0, u1] x [z0, z1] (demi-unités), rien s'il fait moins de 0,01 mm.
-			void ViewRect(Sheet &f, const Frame &r, nk_int64 u0, nk_int64 u1, nk_int64 z0, nk_int64 z1,
+			void ViewRect(NkSheet &f, const NkFrame &r, nk_int64 u0, nk_int64 u1, nk_int64 z0, nk_int64 z1,
 						  const char *background, const NkString &extra) {
 				const nk_int64 xa = r.X(u0), xb = r.X(u1), ya = r.Z(z1), yb = r.Z(z0);
 				if (xb <= xa || yb <= ya)
@@ -260,7 +260,7 @@ namespace nkentseu {
 			}
 
 			/// (version 3) Un polygone de vue (u, z en demi-unités), rien s'il a moins de trois sommets.
-			void ViewPoly(Sheet &f, const Frame &r, const NkVector<P2> &h, const char *background,
+			void ViewPoly(NkSheet &f, const NkFrame &r, const NkVector<NkP2> &h, const char *background,
 						  const NkString &extra) {
 				if (h.Size() < 3)
 					return;
@@ -282,11 +282,11 @@ namespace nkentseu {
 			}
 
 			/// (version 3) Un point (pu, pz) est-il strictement dans un polygone convexe trigonométrique ?
-			bool InPoly(const NkVector<P2> &h, nk_int64 pu, nk_int64 pz) {
+			bool InPoly(const NkVector<NkP2> &h, nk_int64 pu, nk_int64 pz) {
 				if (h.Size() < 3)
 					return false;
 				for (nk_size i = 0; i < h.Size(); ++i) {
-					const P2 &a = h[i], &b = h[(i + 1) % h.Size()];
+					const NkP2 &a = h[i], &b = h[(i + 1) % h.Size()];
 					if (static_cast<double>(b.u - a.u) * static_cast<double>(pz - a.z) -
 							static_cast<double>(b.z - a.z) * static_cast<double>(pu - a.u) <=
 						0.0)
@@ -405,7 +405,7 @@ namespace nkentseu {
 			}
 
 			/// Une ouverture d'une façade : entre une pièce fermée et l'extérieur (dehors ou une pièce ouverte).
-			struct ViewOpening {
+			struct NkViewOpening {
 					NkString id;			 ///< « <niveau>/<nom> », le nom de la maquette (porte_baie_2, fenetre_3)
 					int face = 0;			 ///< le côté d'où on la voit
 					nk_int64 x0, y0, x1, y1; ///< son empreinte sur la ligne du mur (demi-unités ; une dimension nulle)
@@ -413,7 +413,7 @@ namespace nkentseu {
 					nk_size level = 0;
 			};
 
-			void FacadeOpenings(const NkPlanDocument &doc, const NkPlanBuilding &b, NkVector<ViewOpening> &O) {
+			void FacadeOpenings(const NkPlanDocument &doc, const NkPlanBuilding &b, NkVector<NkViewOpening> &O) {
 				O.Clear();
 				for (nk_size in = 0; in < b.levels.Size(); ++in) {
 					const NkPlanLevel &n = b.levels[in];
@@ -423,7 +423,7 @@ namespace nkentseu {
 						const int side = RoomSide(n, closed, s, pos, center);
 						if (side == 0 || top <= bottom)
 							return;
-						ViewOpening o;
+						NkViewOpening o;
 						o.id = n.id + "/" + name;
 						o.face = s == NkPlanOrientation::NK_PlanOrientation_H ? (side < 0 ? 1 : 0) : (side < 0 ? 2 : 3);
 						if (s == NkPlanOrientation::NK_PlanOrientation_H)
@@ -458,8 +458,8 @@ namespace nkentseu {
 			/// on voit cette fenêtre-là). (Première version : les boîtes opaques seules ; deux fenêtres alignées se
 			/// voyaient l'une à travers l'autre.) La mutation NK_PlanMutation_Elevation_Without_Occlusion ne cache
 			/// rien.
-			bool Hidden(const NkPlanDocument &doc, const NkPlanModel &m, const NkVector<nk_size> &idx, const Extent &e,
-						const ViewOpening &o, const NkVector<nk_size> &idxS) {
+			bool Hidden(const NkPlanDocument &doc, const NkPlanModel &m, const NkVector<nk_size> &idx, const NkExtent &e,
+						const NkViewOpening &o, const NkVector<nk_size> &idxS) {
 				if (NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Elevation_Without_Occlusion)
 					return false;
 				nk_int64 u0, u1, nearDepth, farDepth;
@@ -468,9 +468,9 @@ namespace nkentseu {
 					nearDepth - doc.exteriorWall; // le nu extérieur (demi-épaisseur ext, en demi-unités)
 				// (version 3) les solides posés devant cachent aussi (une colonne, une tour) : leur contour vu, s'ils
 				// sont entièrement devant le nu
-				NkVector<NkVector<P2>> outlines;
+				NkVector<NkVector<NkP2>> outlines;
 				for (nk_size k = 0; k < idxS.Size(); ++k) {
-					NkVector<P2> h;
+					NkVector<NkP2> h;
 					nk_int64 p0, p1;
 					ProjectSolid(o.face, e, m.solids[idxS[k]], h, p0, p1);
 					if (p1 <= threshold) {
@@ -499,11 +499,11 @@ namespace nkentseu {
 			}
 
 			/// L'en-tête d'une feuille de vues.
-			void Header(NkString &o, const char *quoi, const NkString &id, nk_int64 scale) {
+			void Header(NkString &o, const char *what, const NkString &id, nk_int64 scale) {
 				o += NkString("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"420mm\" height=\"297mm\" viewBox=\"0 "
 							  "0 420 297\" "
 							  "font-family=\"Segoe UI, Arial, sans-serif\" ") +
-					 quoi + "=\"" + id + "\" data-echelle=\"" + IntText(scale) + "\">\n";
+					 what + "=\"" + id + "\" data-echelle=\"" + IntText(scale) + "\">\n";
 				o += "<rect width=\"100%\" height=\"100%\" fill=\"#fff\"/>\n";
 			}
 
@@ -518,13 +518,13 @@ namespace nkentseu {
 			}
 
 			/// La terre sous le sol fini, et sa ligne.
-			void Floor(Sheet &f, const Frame &r, nk_int64 length, nk_int64 zBottom) {
+			void Floor(NkSheet &f, const NkFrame &r, nk_int64 length, nk_int64 zBottom) {
 				ViewRect(f, r, -kGroundOverhang, length + kGroundOverhang, zBottom, 0, "#EFE6D6", NkString());
 				f.LineF(r.X(-kGroundOverhang), r.Z(0), r.X(length + kGroundOverhang), r.Z(0), "#5A4A32", "0.5");
 			}
 
 			/// Les cotes de niveau à gauche : chaque niveau (data-hauteur, son altitude en mètres) et le sommet.
-			void LevelDimensions(Sheet &f, const Frame &r, const NkPlanBuilding &b, nk_int64 vertexD, bool heights) {
+			void LevelDimensions(NkSheet &f, const NkFrame &r, const NkPlanBuilding &b, nk_int64 vertexD, bool heights) {
 				for (nk_size in = 0; in < b.levels.Size(); ++in) {
 					const NkPlanLevel &n = b.levels[in];
 					const nk_int64 z = LevelZ(b, in), y = r.Z(2 * z);
@@ -543,8 +543,8 @@ namespace nkentseu {
 			}
 
 			/// Une façade dans sa case (cx, cy) de cw x ch.
-			void Facade(Sheet &f, const NkPlanDocument &doc, const NkPlanBuilding &b, const NkPlanModel &m,
-						const NkVector<nk_size> &idx, const Extent &e, const NkVector<ViewOpening> &O, int face,
+			void Facade(NkSheet &f, const NkPlanDocument &doc, const NkPlanBuilding &b, const NkPlanModel &m,
+						const NkVector<nk_size> &idx, const NkExtent &e, const NkVector<NkViewOpening> &O, int face,
 						nk_int64 cx, nk_int64 cy, nk_int64 cw, nk_int32 r0, const NkVector<nk_size> &idxS) {
 				NkString &o = f.o;
 				const nk_int64 length = ViewLength(face, e);
@@ -553,17 +553,17 @@ namespace nkentseu {
 				const bool withoutSolids =
 					NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Shape_Facade_Ignored;
 				const nk_size count = m.boxes.Size();
-				NkVector<NkVector<P2>> outlineS;
+				NkVector<NkVector<NkP2>> outlineS;
 				NkVector<nk_int64> solidNearDepths;
 				for (nk_size k = 0; k < idxS.Size(); ++k) {
-					NkVector<P2> h;
+					NkVector<NkP2> h;
 					nk_int64 p0 = 0, p1 = 0;
 					if (!withoutSolids)
 						ProjectSolid(face, e, m.solids[idxS[k]], h, p0, p1);
 					outlineS.PushBack(h);
 					solidNearDepths.PushBack(p0);
 				}
-				Frame r;
+				NkFrame r;
 				r.scale = f.scale;
 				r.ox = cx + kMarginG + (cw - kMarginG - kMarginD - DivRound(length * 10, 2 * f.scale)) / 2;
 				r.oy = cy + kMarginH + DivRound(e.z1 * 10, 2 * f.scale);
@@ -673,7 +673,7 @@ namespace nkentseu {
 				// 4. les ouvertures de ce côté, avec leur place exacte (pour le banc) ; une ouverture cachée l'est
 				// aussi sur le dessin, puisque ce qui est devant est peint après
 				for (nk_size k = 0; k < O.Size(); ++k) {
-					const ViewOpening &w = O[k];
+					const NkViewOpening &w = O[k];
 					if (w.face != face)
 						continue;
 					nk_int64 u0, u1, p0, p1;
@@ -693,7 +693,7 @@ namespace nkentseu {
 
 			/// (version 3) La corde d'une salle sur le plan de coupe : là où le plan traverse son sol (nu intérieur),
 			/// en u de la vue. Faux si le plan ne la traverse pas.
-			bool HallChord(const NkPlanDocument &doc, const NkPlanShape &s, int face, const Extent &e, bool sectionA,
+			bool HallChord(const NkPlanDocument &doc, const NkPlanShape &s, int face, const NkExtent &e, bool sectionA,
 						   nk_int64 plan, nk_int64 &u0, nk_int64 &u1) {
 				NkVector<NkPlanPoint> c;
 				NkPlanShapeFloor(doc, s, c);
@@ -732,7 +732,7 @@ namespace nkentseu {
 			}
 
 			/// L'escalier d'une pièce, marche par marche, s'il monte dans le plan de la coupe.
-			void Stair(Sheet &f, const Frame &r, const NkPlanLevel &n, const NkPlanRoom &q, nk_int64 ua, nk_int64 ub,
+			void Stair(NkSheet &f, const NkFrame &r, const NkPlanLevel &n, const NkPlanRoom &q, nk_int64 ua, nk_int64 ub,
 					   nk_int64 zb, bool sectionA) {
 				const bool rises = sectionA ? (q.riseDirection == "+y" || q.riseDirection == "-y")
 											: (q.riseDirection == "+x" || q.riseDirection == "-x");
@@ -761,15 +761,15 @@ namespace nkentseu {
 
 			/// Une coupe dans sa case : A (sectionA : le plan x = « plan », vue vers -x) ou B (y = « plan », vue vers
 			/// +y).
-			void Section(Sheet &f, const NkPlanDocument &doc, const NkPlanBuilding &b, const NkPlanModel &m,
-						 const NkVector<nk_size> &idx, const Extent &e, bool sectionA, nk_int64 plan, nk_int64 cx,
+			void Section(NkSheet &f, const NkPlanDocument &doc, const NkPlanBuilding &b, const NkPlanModel &m,
+						 const NkVector<nk_size> &idx, const NkExtent &e, bool sectionA, nk_int64 plan, nk_int64 cx,
 						 nk_int64 cy, nk_int64 cw, const NkVector<nk_size> &idxS) {
 				NkString &o = f.o;
 				const nk_size count = m.boxes.Size();
 				const int face = sectionA ? 2 : 0; // même projection que la façade vue depuis +x, ou depuis -y
 				const nk_int64 length = ViewLength(face, e);
 				const nk_int64 P = sectionA ? -2 * plan : 2 * plan; // le plan, en profondeur de la vue
-				Frame r;
+				NkFrame r;
 				r.scale = f.scale;
 				r.ox = cx + kMarginG + (cw - kMarginG - kMarginD - DivRound(length * 10, 2 * f.scale)) / 2;
 				r.oy = cy + kMarginH + DivRound(e.z1 * 10, 2 * f.scale);
@@ -800,10 +800,10 @@ namespace nkentseu {
 				}
 				// (version 3) les solides : enlevés, coupés ou au-delà, comme les boîtes ; la contre-épreuve
 				// « forme_coupe_ignoree » ne les coupe pas (ils restent en élévation)
-				NkVector<NkVector<P2>> outlineS;
+				NkVector<NkVector<NkP2>> outlineS;
 				NkVector<nk_size> cutS;
 				for (nk_size k = 0; k < idxS.Size(); ++k) {
-					NkVector<P2> h;
+					NkVector<NkP2> h;
 					nk_int64 p0, p1;
 					ProjectSolid(face, e, m.solids[idxS[k]], h, p0, p1);
 					outlineS.PushBack(h);
@@ -884,7 +884,7 @@ namespace nkentseu {
 				// l'OBJ)
 				for (nk_size k = 0; k < cutS.Size(); ++k) {
 					const NkPlanSolid &s = m.solids[idxS[cutS[k]]];
-					NkVector<P2> h;
+					NkVector<NkP2> h;
 					SolidSection(face, e, s, P, h);
 					const char *background = CutColor(s.kind);
 					ViewPoly(f, r, h, background,
@@ -924,7 +924,7 @@ namespace nkentseu {
 								 nk_int64 &yB) {
 			const NkPlanBuilding &b = doc.buildings[ib];
 			NkVector<nk_size> idx;
-			Extent e;
+			NkExtent e;
 			NkVector<nk_size> idxS; // (version 3) les solides du bâtiment
 			BoxesOf(doc, m, ib, idx, e, idxS);
 			// la cible : le milieu de l'escalier le plus grand ; sans escalier, celui de la plus grande pièce fermée.
@@ -1033,16 +1033,16 @@ namespace nkentseu {
 								  nk_int32 total) {
 			const NkPlanBuilding &b = doc.buildings[ib];
 			NkVector<nk_size> idx;
-			Extent e;
+			NkExtent e;
 			NkVector<nk_size> idxS; // (version 3) les solides du bâtiment
 			BoxesOf(doc, m, ib, idx, e, idxS);
 			static constexpr nk_int64 cw = 19700, ch = 11500; // quatre cases, deux par deux
-			Sheet f;
+			NkSheet f;
 			const nk_int64 lmax = (e.x1 - e.x0 > e.y1 - e.y0 ? e.x1 - e.x0 : e.y1 - e.y0) + 2 * kGroundOverhang;
 			f.scale = ViewsScale(lmax, e.z1 - (e.z0 < 0 ? e.z0 : 0) + kGroundDepth, cw, ch);
 			Header(f.o, "data-facades", b.id, f.scale);
 			if (!e.empty) {
-				NkVector<ViewOpening> O;
+				NkVector<NkViewOpening> O;
 				FacadeOpenings(doc, b, O);
 				static const char *const kOrder[4] = {"sud", "nord", "est", "ouest"};
 				for (int k = 0; k < 4; ++k)
@@ -1061,11 +1061,11 @@ namespace nkentseu {
 								   nk_int32 total) {
 			const NkPlanBuilding &b = doc.buildings[ib];
 			NkVector<nk_size> idx;
-			Extent e;
+			NkExtent e;
 			NkVector<nk_size> idxS; // (version 3) les solides du bâtiment
 			BoxesOf(doc, m, ib, idx, e, idxS);
 			static constexpr nk_int64 cw = 39400, ch = 11500; // deux cases, l'une sous l'autre
-			Sheet f;
+			NkSheet f;
 			const nk_int64 lmax = (e.x1 - e.x0 > e.y1 - e.y0 ? e.x1 - e.x0 : e.y1 - e.y0) + 2 * kGroundOverhang;
 			f.scale = ViewsScale(lmax, e.z1 - (e.z0 < 0 ? e.z0 : 0) + kGroundDepth, cw, ch);
 			Header(f.o, "data-coupes", b.id, f.scale);

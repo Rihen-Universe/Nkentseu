@@ -48,7 +48,7 @@ namespace nkentseu {
 			}
 
 			/// Un mot de la ligne : nu (un mot-clé, un identifiant, un nombre) ou cité (un texte entre guillemets).
-			struct Token {
+			struct NkToken {
 					NkString text;
 					bool cites = false;
 			};
@@ -59,7 +59,7 @@ namespace nkentseu {
 
 			/// Coupe une ligne en jetons. Faux (et la phrase) si un guillemet n'est pas fermé ou un échappement
 			/// inconnu.
-			bool Split(const char *l, nk_size n, NkVector<Token> &output, NkString &sentence) {
+			bool Split(const char *l, nk_size n, NkVector<NkToken> &output, NkString &sentence) {
 				output.Clear();
 				nk_size i = 0;
 				while (i < n) {
@@ -67,7 +67,7 @@ namespace nkentseu {
 						++i;
 					if (i >= n)
 						break;
-					Token j;
+					NkToken j;
 					if (l[i] == '"') {
 						j.cites = true;
 						++i;
@@ -139,8 +139,8 @@ namespace nkentseu {
 			}
 
 			/// Le curseur sur les jetons d'une ligne : chaque lecture qui échoue écrit une phrase claire.
-			struct Cursor {
-					const NkVector<Token> &t;
+			struct NkCursor {
+					const NkVector<NkToken> &t;
 					nk_size i;
 					nk_int32 line;
 					NkPlanError &err;
@@ -155,8 +155,8 @@ namespace nkentseu {
 						return false;
 					}
 
-					bool Missing(const char *quoi) {
-						return Failure(NkString("il manque ") + quoi + " après « " + t[0].text + " »");
+					bool Missing(const char *what) {
+						return Failure(NkString("il manque ") + what + " après « " + t[0].text + " »");
 					}
 
 					/// Le mot-clé attendu, nu.
@@ -178,32 +178,32 @@ namespace nkentseu {
 						return false;
 					}
 
-					bool Ident(NkString &output, const char *quoi) {
+					bool Ident(NkString &output, const char *what) {
 						if (Finished())
-							return Missing(quoi);
+							return Missing(what);
 						if (t[i].cites || !IsIdent(t[i].text))
 							return Failure(NkString("« ") + t[i].text + " » n'est pas un identifiant valide pour " +
-										   quoi + " (lettres sans accent, chiffres, _ et -)");
+										   what + " (lettres sans accent, chiffres, _ et -)");
 						output = t[i].text;
 						++i;
 						return true;
 					}
 
-					bool Text(NkString &output, const char *quoi) {
+					bool Text(NkString &output, const char *what) {
 						if (Finished())
-							return Missing(quoi);
+							return Missing(what);
 						if (!t[i].cites)
-							return Failure(NkString(quoi) + " s'écrit entre guillemets (lu « " + t[i].text + " »)");
+							return Failure(NkString(what) + " s'écrit entre guillemets (lu « " + t[i].text + " »)");
 						output = t[i].text;
 						++i;
 						return true;
 					}
 
-					bool Number(nk_int64 &output, const char *quoi) {
+					bool Number(nk_int64 &output, const char *what) {
 						if (Finished())
-							return Missing(quoi);
+							return Missing(what);
 						if (t[i].cites || !NkPlanParseNumber(t[i].text.CStr(), output))
-							return Failure(NkString("« ") + t[i].text + " » n'est pas un nombre pour " + quoi +
+							return Failure(NkString("« ") + t[i].text + " » n'est pas un nombre pour " + what +
 										   " (point décimal, quatre décimales au plus)");
 						++i;
 						return true;
@@ -223,11 +223,11 @@ namespace nkentseu {
 						return true;
 					}
 
-					bool Rect(NkPlanRect &r, const char *quoi) {
-						if (!Number(r.x0, quoi) || !Number(r.y0, quoi) || !Number(r.x1, quoi) || !Number(r.y1, quoi))
+					bool Rect(NkPlanRect &r, const char *what) {
+						if (!Number(r.x0, what) || !Number(r.y0, what) || !Number(r.x1, what) || !Number(r.y1, what))
 							return false;
 						if (r.x0 >= r.x1 || r.y0 >= r.y1)
-							return Failure(NkString(quoi) + " est vide ou retourné (il faut x0 < x1 et y0 < y1)");
+							return Failure(NkString(what) + " est vide ou retourné (il faut x0 < x1 et y0 < y1)");
 						return true;
 					}
 
@@ -266,7 +266,7 @@ namespace nkentseu {
 
 			// ---------------- (version 3) les formes
 			/// Le prochain jeton est-il un nombre (sans le consommer) ?
-			bool NumberFollows(const Cursor &c) {
+			bool NumberFollows(const NkCursor &c) {
 				nk_int64 v = 0;
 				return !c.Finished() && !c.t[c.i].cites && NkPlanParseNumber(c.t[c.i].text.CStr(), v);
 			}
@@ -299,7 +299,7 @@ namespace nkentseu {
 			}
 
 			/// Lit la suite d'une ligne « forme » (après le mot « forme »). Le niveau sert aux vérifications de nom.
-			bool ReadShape(Cursor &c, const NkPlanLevel &nv, NkPlanShape &f) {
+			bool ReadShape(NkCursor &c, const NkPlanLevel &nv, NkPlanShape &f) {
 				if (!c.Ident(f.id, "la forme"))
 					return false;
 				if (f.id == "dehors")
@@ -470,7 +470,7 @@ namespace nkentseu {
 			}
 
 			/// Lit la suite d'une ligne « ouverture » (après le mot « ouverture »).
-			bool ReadCurvedOpening(Cursor &c, NkPlanCurvedOpening &o) {
+			bool ReadCurvedOpening(NkCursor &c, NkPlanCurvedOpening &o) {
 				if (c.Si("porte")) {
 					o.door = true;
 					if (!c.Ident(o.type, "le type de porte"))
@@ -885,7 +885,7 @@ namespace nkentseu {
 			nk_int32 number = 0;
 			bool header = false;
 			nk_int32 bldg = -1, level = -1; // le bâtiment et le niveau en cours (indices)
-			NkVector<Token> t;
+			NkVector<NkToken> t;
 			while (pos < length) {
 				nk_size end = pos;
 				while (end < length && text[end] != '\n')
@@ -907,7 +907,7 @@ namespace nkentseu {
 					err.message = Line(number) + sentence;
 					return false;
 				}
-				Cursor c{t, 1, number, err};
+				NkCursor c{t, 1, number, err};
 				if (t[0].cites)
 					return c.Failure(NkString("une ligne commence par un mot-clé, pas par un texte entre guillemets"));
 				const NkString &word = t[0].text;
@@ -1152,10 +1152,10 @@ namespace nkentseu {
 						NkPlanWallHeight m;
 						m.line = number;
 						if (!c.Direction(m.orientation) || !c.Number(m.pos, "la position") ||
-							!c.Number(m.de, "le début") || !c.Number(m.a, "la fin") || !c.Number(m.h, "la hauteur") ||
+							!c.Number(m.from, "le début") || !c.Number(m.to, "la fin") || !c.Number(m.h, "la hauteur") ||
 							!c.End())
 							return false;
-						if (m.a <= m.de || m.h <= 0)
+						if (m.to <= m.from || m.h <= 0)
 							return c.Failure("« hauteur_mur » : une étendue et une hauteur positives");
 						nv.wallHeights.PushBack(m);
 					} else if (word == "plein") {
@@ -1375,7 +1375,7 @@ namespace nkentseu {
 					for (nk_size i = 0; i < n.wallHeights.Size(); ++i) {
 						const NkPlanWallHeight &m = n.wallHeights[i];
 						o += NkString("    hauteur_mur ") + DirectionText(m.orientation) + " " + N(m.pos) + " " +
-							 N(m.de) + " " + N(m.a) + " " + N(m.h) + "\n";
+							 N(m.from) + " " + N(m.to) + " " + N(m.h) + "\n";
 					}
 					for (nk_size i = 0; i < n.doors.Size(); ++i) {
 						const NkPlanDoor &d = n.doors[i];
@@ -1674,7 +1674,7 @@ namespace nkentseu {
 					bool heights = n.wallHeights.Size() == m.wallHeights.Size();
 					for (nk_size i = 0; i < n.wallHeights.Size() && heights; ++i) {
 						const NkPlanWallHeight &p = n.wallHeights[i], &q = m.wallHeights[i];
-						heights = p.orientation == q.orientation && p.pos == q.pos && p.de == q.de && p.a == q.a &&
+						heights = p.orientation == q.orientation && p.pos == q.pos && p.from == q.from && p.to == q.to &&
 								  p.h == q.h;
 					}
 					if (!heights) {

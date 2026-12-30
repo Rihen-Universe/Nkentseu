@@ -1,0 +1,4 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+NKPlan	Kernel/Runtime/NKPlan/banc/contre_epreuves.sh	Kernel/Runtime/NKPlan/banc/counter_tests.sh
+NKPlan	Kernel/Runtime/NKPlan/banc/dessin_pdf.sh	Kernel/Runtime/NKPlan/banc/pdf_drawing.sh

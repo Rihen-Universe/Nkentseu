@@ -236,7 +236,7 @@ namespace nkentseu {
 		/// (version 4) La hauteur particulière d'un tronçon de mur, au-dessus du sol du niveau.
 		struct NkPlanWallHeight {
 				NkPlanOrientation orientation = NkPlanOrientation::NK_PlanOrientation_V;
-				nk_int64 pos = 0, de = 0, a = 0, h = 0; ///< sa ligne, son étendue, sa hauteur (unités)
+				nk_int64 pos = 0, from = 0, to = 0, h = 0; ///< sa ligne, son étendue, sa hauteur (unités)
 				nk_int32 line = 0;
 		};
 

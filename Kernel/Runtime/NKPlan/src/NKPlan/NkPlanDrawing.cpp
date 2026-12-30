@@ -59,7 +59,7 @@ namespace nkentseu {
 			}
 
 			/// Un secteur de couronne (demi-unités) : l'arc extérieur de t0 à t1, puis l'intérieur en revenant.
-			void SecteurD(NkVector<NkPlanPoint> &p, double cx2, double cy2, double r0, double r1, double t0,
+			void SectorD(NkVector<NkPlanPoint> &p, double cx2, double cy2, double r0, double r1, double t0,
 						  double t1) {
 				p.Clear();
 				ArcD(p, cx2, cy2, r1, t0, t1);
@@ -73,7 +73,7 @@ namespace nkentseu {
 			}
 
 			/// Une polyligne réelle (demi-unités).
-			void PolylineD(Sheet &f, const NkVector<NkPlanPoint> &p, const char *stroke, const char *thickness,
+			void PolylineD(NkSheet &f, const NkVector<NkPlanPoint> &p, const char *stroke, const char *thickness,
 						   const NkString &extra) {
 				NkString &o = f.o;
 				o += "<polyline points=\"";
@@ -90,7 +90,7 @@ namespace nkentseu {
 			/// Les ouvertures d'un mur courbe : le mur blanchi sur leur largeur, puis le verre (une fenêtre) ou le
 			/// seuil (une porte) sur l'axe. `data-ouverture-courbe` : « forme/rang » ; le banc relit leurs angles sur
 			/// la feuille.
-			void CurvedOpenings(Sheet &f, const NkPlanLevel &n, const NkPlanShape &fo, double rAxis, double e) {
+			void CurvedOpenings(NkSheet &f, const NkPlanLevel &n, const NkPlanShape &fo, double rAxis, double e) {
 				const double cx2 = static_cast<double>(2 * fo.cx), cy2 = static_cast<double>(2 * fo.cy);
 				nk_int32 rankO = 0;
 				for (nk_size i = 0; i < n.curvedOpenings.Size(); ++i) {
@@ -124,7 +124,7 @@ namespace nkentseu {
 					double t0, t1;
 					NkPlanOpeningBounds(fo, q, t0, t1);
 					NkVector<NkPlanPoint> p;
-					SecteurD(p, cx2, cy2, rAxis - e - 20.0, rAxis + e + 20.0, t0, t1);
+					SectorD(p, cx2, cy2, rAxis - e - 20.0, rAxis + e + 20.0, t0, t1);
 					f.PolyHalfUnits(p, "#FFFFFF");
 					NkVector<NkPlanPoint> axis;
 					ArcD(axis, cx2, cy2, rAxis, t0, t1);
@@ -136,7 +136,7 @@ namespace nkentseu {
 
 			/// Les formes d'un niveau, chacune dans un groupe `data-forme` ; la mesure de chacune (`data-mesure`) est
 			/// le polygone que le banc relit contre le plan.
-			void DrawShapes(Sheet &f, const NkPlanDocument &doc, const NkPlanLevel &n) {
+			void DrawShapes(NkSheet &f, const NkPlanDocument &doc, const NkPlanLevel &n) {
 				if (NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Shape_Plan_Ignored)
 					return;
 				NkString &o = f.o;
@@ -158,7 +158,7 @@ namespace nkentseu {
 							f.PolyHalfUnits(p, black, " data-mesure=\"nu-exterieur\"");
 							NkVector<NkPlanPoint> floor;
 							NkPlanShapeFloor(doc, fo, floor);
-							const Usage &u = UsageOf(fo.type);
+							const NkSheetUsage &u = UsageOf(fo.type);
 							f.PolyHalfUnits(floor, u.background, " data-mesure=\"sol\"");
 							if (u.pattern)
 								f.PolyHalfUnits(floor, (NkString("url(#") + u.pattern + ")").CStr());
@@ -171,7 +171,7 @@ namespace nkentseu {
 						case NkPlanShapeKind::NK_PlanShapeKind_Arc_Wall: {
 							const double rAxis = static_cast<double>(2 * fo.r),
 										 e = static_cast<double>(NkPlanShapeThickness(doc, fo));
-							SecteurD(p, cx2, cy2, rAxis - e, rAxis + e, NkPlanRadians(fo.a0), NkPlanRadians(fo.a1));
+							SectorD(p, cx2, cy2, rAxis - e, rAxis + e, NkPlanRadians(fo.a0), NkPlanRadians(fo.a1));
 							f.PolyHalfUnits(p, black, " data-mesure=\"mur\"");
 							CurvedOpenings(f, n, fo, rAxis, e);
 							break;
@@ -270,7 +270,7 @@ namespace nkentseu {
 								const double u = start + sweep * static_cast<double>(k) / static_cast<double>(fo.steps);
 								const double v =
 									start + sweep * static_cast<double>(k + 1) / static_cast<double>(fo.steps);
-								SecteurD(p, cx2, cy2, r0, r1, u < v ? u : v, u < v ? v : u);
+								SectorD(p, cx2, cy2, r0, r1, u < v ? u : v, u < v ? v : u);
 								f.PolyHalfUnits(p, "#E9DCC0",
 												(NkString(" stroke=\"#4A4A4A\" stroke-width=\"0.15\" data-marche=\"") +
 												 IntText(k + 1) + "\"")
@@ -316,7 +316,7 @@ namespace nkentseu {
 			const NkPlanBuilding &b = doc.buildings[ib];
 			const NkPlanLevel &n = b.levels[in];
 			const bool raw = NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Drawing_Gross_Area;
-			Sheet f;
+			NkSheet f;
 			f.scale = NkPlanLevelScale(n);
 			NkPlanRect bb;
 			if (!Box(n, bb))
@@ -335,7 +335,7 @@ namespace nkentseu {
 			// 1. les sols, colorés par usage, et leur motif
 			for (nk_size i = 0; i < n.rooms.Size(); ++i) {
 				const NkPlanRoom &q = n.rooms[i];
-				const Usage &u = UsageOf(q.type);
+				const NkSheetUsage &u = UsageOf(q.type);
 				for (nk_size k = 0; k < q.rects.Size(); ++k) {
 					f.Rect(q.rects[k], u.background);
 					if (u.pattern)
@@ -815,7 +815,7 @@ namespace nkentseu {
 				if (already)
 					continue;
 				seen.PushBack(ty);
-				const Usage &u = UsageOf(ty);
+				const NkSheetUsage &u = UsageOf(ty);
 				const nk_int64 x = kColumn + col * 5600;
 				f.RectF(x, y - 300, 600, 380, u.background, " stroke=\"#6E6E6E\" stroke-width=\"0.12\"");
 				if (u.pattern)
@@ -1088,7 +1088,7 @@ namespace nkentseu {
 			// l'étendue dessinée (unités) : le terrain et sa rue
 			const nk_int64 ex0 = side == "ouest" ? -t.street : 0, ex1 = side == "est" ? t.width + t.street : t.width;
 			const nk_int64 ey0 = side == "sud" ? -t.street : 0, ey1 = side == "nord" ? t.depth + t.street : t.depth;
-			Sheet f;
+			NkSheet f;
 			f.scale = kScales[sizeof(kScales) / sizeof(kScales[0]) - 1];
 			for (nk_int64 e : kScales)
 				if (DivRound((ex1 - ex0) * 10, e) <= kZx1 - kZx0 - 3000 &&

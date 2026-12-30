@@ -1,0 +1,36 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKPlan : refonte, phase 1 (les noms), 29/12/2026. Appliquée par nk_rename.py --table.
+NKPlan	parameter	(anonymous)::BenchShapes()::(lambda)::operator()()::quoi	what	Kernel/Runtime/NKPlan/banc	
+NKPlan	local	(anonymous)::CheckDrawing()::quoi	what	Kernel/Runtime/NKPlan/banc	
+NKPlan	struct	(anonymous)::Damaged	NkDamaged	Kernel/Runtime/NKPlan/banc	
+NKPlan	parameter	(anonymous)::DistinctMaterials()::(lambda)::operator()()::quoi	what	Kernel/Runtime/NKPlan/banc	
+NKPlan	struct	(anonymous)::Expected	NkExpected	Kernel/Runtime/NKPlan/banc	
+NKPlan	struct	(anonymous)::ExpectedOpening	NkExpectedOpening	Kernel/Runtime/NKPlan/banc	
+NKPlan	struct	(anonymous)::ObjExtent	NkObjExtent	Kernel/Runtime/NKPlan/banc	
+NKPlan	struct	(anonymous)::ObjMeasure	NkObjMeasure	Kernel/Runtime/NKPlan/banc	
+NKPlan	struct	(anonymous)::ReadObj	NkReadObj	Kernel/Runtime/NKPlan/banc	
+NKPlan	struct	nkentseu::plan::(anonymous)::Cursor	NkCursor	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::Cursor::Ident()::quoi	what	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::Cursor::Missing()::quoi	what	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::Cursor::Number()::quoi	what	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::Cursor::Rect()::quoi	what	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::Cursor::Text()::quoi	what	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	struct	nkentseu::plan::(anonymous)::CurvedOpening	NkCurvedOpening	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanModel.cpp	
+NKPlan	struct	nkentseu::plan::(anonymous)::Extent	NkExtent	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	struct	nkentseu::plan::(anonymous)::Frame	NkFrame	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	struct	nkentseu::plan::(anonymous)::FreeEdge	NkFreeEdge	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanModel.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::Header()::quoi	what	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	struct	nkentseu::plan::(anonymous)::MtlMaterial	NkMtlMaterial	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanModel.cpp	
+NKPlan	struct	nkentseu::plan::(anonymous)::Opening	NkOpening	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanModel.cpp	
+NKPlan	struct	nkentseu::plan::(anonymous)::P2	NkP2	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	function	nkentseu::plan::(anonymous)::SecteurD	SectorD	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDrawing.cpp	
+NKPlan	struct	nkentseu::plan::(anonymous)::Token	NkToken	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	struct	nkentseu::plan::(anonymous)::ViewOpening	NkViewOpening	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	field	nkentseu::plan::NkPlanWallHeight::a	to	Kernel/Runtime/NKPlan	
+NKPlan	field	nkentseu::plan::NkPlanWallHeight::de	from	Kernel/Runtime/NKPlan	
+NKPlan	struct	nkentseu::plan::sheet::Sheet	NkSheet	Kernel/Runtime/NKPlan	
+NKPlan	struct	nkentseu::plan::sheet::Usage	NkSheetUsage	Kernel/Runtime/NKPlan	
+NKPlan	token	reste	remaining	Kernel/Runtime/NKPlan/banc	branche POSIX
+NKPlan	field	nkentseu::plan::NkPlanWallHeight::a	to	Applications/NKPlan	
+NKPlan	field	nkentseu::plan::NkPlanWallHeight::de	from	Applications/NKPlan	

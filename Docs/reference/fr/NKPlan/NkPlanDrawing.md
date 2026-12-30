@@ -31,7 +31,7 @@ prototype Python) : le banc relit la feuille et compare chaque surface écrite �
 `NkPlanHtmlDrawingSet` assemble toutes les feuilles : un niveau par page, puis, pour chaque bâtiment, ses quatre
 façades et ses deux coupes (`NkPlanElevations.h`), et le plan de masse s'il y a un terrain (`NkPlanSvgSitePlan` :
 le terrain, la rue, l'emprise au sol de chaque bâtiment, ses reculs aux quatre limites et le coefficient d'emprise au
-sol). La page est prête à imprimer en A3 paysage ; `Kernel/Runtime/NKPlan/banc/dessin_pdf.sh` l'imprime en PDF avec
+sol). La page est prête à imprimer en A3 paysage ; `Kernel/Runtime/NKPlan/banc/pdf_drawing.sh` l'imprime en PDF avec
 Chrome sans fenêtre.
 
 ## La table des usages

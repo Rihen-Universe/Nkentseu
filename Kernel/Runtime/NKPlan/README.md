@@ -88,7 +88,7 @@ la table met aussi à jour l'application `Applications/NKPlan`.
 ```bash
 jenga build --target NKPlanBanc --config Debug
 Build/Bin/Debug-Windows/NKPlan/NKPlanBanc.exe          # 75 contrôles, tous OK
-bash Kernel/Runtime/NKPlan/banc/contre_epreuves.sh Debug   # chaque mutation doit rendre le banc rouge
+bash Kernel/Runtime/NKPlan/banc/counter_tests.sh Debug   # chaque mutation doit rendre le banc rouge
 ```
 
 Le 25/12 : 75 OK, 0 ROUGE (dont `regle_trou_par_bloc`) ; `contre_epreuves.sh` : les 57 mutations rouges, le banc

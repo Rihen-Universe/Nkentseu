@@ -607,7 +607,7 @@ namespace nkentseu {
 				for (nk_size i = 0; i < n->wallHeights.Size(); ++i) {
 					const plan::NkPlanWallHeight &h = n->wallHeights[i];
 					const bool vh = h.orientation == plan::NkPlanOrientation::NK_PlanOrientation_V;
-					const double ph = 2.0 * static_cast<double>(h.pos), mh = static_cast<double>(h.de + h.a);
+					const double ph = 2.0 * static_cast<double>(h.pos), mh = static_cast<double>(h.from + h.to);
 					const NkVec2 c = vh ? P(ph, mh) : P(mh, ph);
 					const NkString s = NkString("h ") + NkPlanAppMeters(h.h);
 					const float32 lt = p.Width(s.CStr());
@@ -2349,7 +2349,7 @@ namespace nkentseu {
 					for (nk_size i = 0; nm && i < nm->wallHeights.Size(); ++i) {
 						const plan::NkPlanWallHeight &h = nm->wallHeights[i];
 						for (nk_int32 k = 1; k < 10; ++k) {
-							const float32 le = static_cast<float32>(h.de + (h.a - h.de) * k / 10) / 10000.f, tr = static_cast<float32>(h.pos) / 10000.f;
+							const float32 le = static_cast<float32>(h.from + (h.to - h.from) * k / 10) / 10000.f, tr = static_cast<float32>(h.pos) / 10000.f;
 							const bool vert = h.orientation == plan::NkPlanOrientation::NK_PlanOrientation_V;
 							derriere = false;
 							const NkVec2 q = projeter(vert ? tr : le, vert ? le : tr, static_cast<float32>(nm->z + h.h) / 10000.f);

@@ -46,13 +46,13 @@ namespace {
 		WriteFile(h, t.CStr(), static_cast<DWORD>(t.Length()), &written, nullptr);
 #else
 		const char *p = t.CStr();
-		nk_size reste = t.Length();
-		while (reste > 0) {
-			const ssize_t n = write(1, p, reste);
+		nk_size remaining = t.Length();
+		while (remaining > 0) {
+			const ssize_t n = write(1, p, remaining);
 			if (n <= 0)
 				return;
 			p += n;
-			reste -= static_cast<nk_size>(n);
+			remaining -= static_cast<nk_size>(n);
 		}
 #endif
 	}
@@ -180,7 +180,7 @@ namespace {
 		"    fenetre b_sej mur v pos 15 centre 9 largeur 1.2 allege 0.9 hauteur 1.3 vers dehors\n";
 
 	/// Une surface attendue, CALCULÉE À LA MAIN (voir le détail de chaque ligne), en dix-millièmes de mètre par côté.
-	struct Expected {
+	struct NkExpected {
 			const char *level, *room;
 			nk_int64 width, depth; ///< le rectangle net, en dix-millièmes de mètre
 	};
@@ -197,7 +197,7 @@ namespace {
 	//  bal2 [10,15]x[13,14]: muret à gauche (0,10), mur en bas, ouvert ailleurs              -> 4,90 x 0,90
 	//  a_sej et b_sej (logements A et B) : entre eux un MUR (0,10 de chaque côté), pas une cloison -> 4,80 x 7,80
 	//  gal [5,15]x[13,14] : « galerie » déclarée ouverte ; seul le mur côté logements la mord      -> 10,00 x 0,90
-	const Expected kExpected[] = {
+	const NkExpected kExpected[] = {
 		{"rdc", "sejour", 58400, 78000}, {"rdc", "ch", 38400, 38400},	{"rdc", "sdb", 18800, 38400},
 		{"rdc", "wc", 18400, 18800},	 {"rdc", "deg", 18400, 18400},	{"rdc", "ter", 100000, 19000},
 		{"r1", "bur", 49000, 78000},	 {"r1", "salon", 49000, 78000}, {"r1", "bal1", 48000, 9000},

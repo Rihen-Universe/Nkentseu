@@ -3,7 +3,7 @@
 # Le dossier PDF d'un plan : imprime le HTML écrit par NKPlan (NkPlanHtmlDrawingSet, A3 paysage, une page par niveau)
 # avec Chrome SANS FENÊTRE (--headless=new), dans un profil JETABLE (un dossier neuf, effacé ensuite : un profil
 # partagé peut être verrouillé par un autre Chrome). Puis, si pdftoppm est là, une image PNG par page pour la regarder.
-#   bash Kernel/Runtime/NKPlan/banc/dessin_pdf.sh <dossier.html> <sortie.pdf> [<base des png> [<dpi>]]
+#   bash Kernel/Runtime/NKPlan/banc/pdf_drawing.sh <dossier.html> <sortie.pdf> [<base des png> [<dpi>]]
 # Code 0 si le PDF est écrit (et plus récent que le lancement).
 set -u
 HTML="${1:?dossier.html}"; PDF="${2:?sortie.pdf}"; PNG="${3:-}"; DPI="${4:-60}"

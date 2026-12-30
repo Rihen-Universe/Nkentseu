@@ -50,7 +50,7 @@
 		NkPlanModel m;
 		NkPlanBuildModel(d, m);
 		const NkString objText = NkPlanModelObj(d, m);
-		ReadObj o;
+		NkReadObj o;
 		NkString err;
 		if (!ReadObjText(objText, o, err)) {
 			Verdict(false, "formes_maquette_fermee", NkString("OBJ illisible : ") + err);
@@ -76,16 +76,16 @@
 
 		enum { HALL_ROUND, HALL_POLY, ARC_OPENINGS, COLUMN, DOME, ROOF, STAIR_STRAIGHT, STAIR_WINDING };
 
-		auto gap = [&](int quoi, const NkString &who, const char *measure, double read, double expected, double tol) {
-			++seen[quoi];
+		auto gap = [&](int what, const NkString &who, const char *measure, double read, double expected, double tol) {
+			++seen[what];
 			if (!Near(read, expected, tol))
-				bad[quoi] +=
+				bad[what] +=
 					NkString(" ") + who + " " + measure + " " + Dec(read, 4) + " au lieu de " + Dec(expected, 4) + " ;";
 		};
-		auto required = [&](int quoi, bool ok, const NkString &sentence) {
-			++seen[quoi];
+		auto required = [&](int what, bool ok, const NkString &sentence) {
+			++seen[what];
 			if (!ok)
-				bad[quoi] += NkString(" ") + sentence + " ;";
+				bad[what] += NkString(" ") + sentence + " ;";
 		};
 		// (FORMES-2) les côtés d'une salle polygonale, écrite dans un sens puis dans l'autre : un carré de 4 m, mur de
 		// demi-épaisseur 0,05 m (1000 demi-unités) ; le côté 1 va du 1er sommet au 2e, quel que soit le sens
@@ -140,7 +140,7 @@
 				for (nk_size i = 0; i < n.shapes.Size(); ++i) {
 					const NkPlanShape &f = n.shapes[i];
 					const NkString who = n.id + "/" + f.id;
-					const ObjMeasure mf = Measure(o, pre + "forme_" + f.id);
+					const NkObjMeasure mf = Measure(o, pre + "forme_" + f.id);
 					const double r = Meter(f.r), dE = HalfThickness(d, f);
 					// les ouvertures de cette forme : leur trou (largeur x hauteur x épaisseur), leur menuiserie à sa
 					// place
@@ -158,7 +158,7 @@
 						const bool leaf = q.door && !(q.type == "baie") && !(q.type == "coulissante");
 						const NkString nameM = pre + (leaf ? "courbe_vantail_" : "courbe_vitrage_") + f.id +
 											   (q.door ? "_porte_" : "_fenetre_") + Integer(rank);
-						const ObjMeasure mm = Measure(o, nameM);
+						const NkObjMeasure mm = Measure(o, nameM);
 						const nk_int64 t = 2 * NK_PLAN_FRAME;
 						// (FORMES-2) une salle sphérique : la tranche de coque de l'ouverture ; la menuiserie, sur la
 						// sphère, monte à (haut - t) × (rayon + demi-épaisseur du verre ou du vantail) / rayon (le
@@ -265,7 +265,7 @@
 									stairwell = sweeps / 2.0 * rt * rt;
 								}
 							}
-							const ObjMeasure ms = Measure(o, pre + "sol_" + f.id);
+							const NkObjMeasure ms = Measure(o, pre + "sol_" + f.id);
 							gap(HALL_ROUND, who, "aire du sol", ms.topArea, kPiB * rs * rs - stairwell, 0.01);
 							if (stairwell == 0.0)
 								gap(HALL_ROUND, who, "périmètre du sol", ms.verticalArea / Meter(NK_PLAN_SLAB),
@@ -275,7 +275,7 @@
 						case NkPlanShapeKind::NK_PlanShapeKind_Polygon_Hall: {
 							double area, perimeter, areaAxis, perimeterAxis;
 							InsetPolygon(f.points, dE, area, perimeter, areaAxis, perimeterAxis);
-							const ObjMeasure ms = Measure(o, pre + "sol_" + f.id);
+							const NkObjMeasure ms = Measure(o, pre + "sol_" + f.id);
 							gap(HALL_POLY, who, "aire du sol", ms.topArea, area, 0.002);
 							gap(HALL_POLY, who, "périmètre du sol", ms.verticalArea / Meter(NK_PLAN_SLAB), perimeter,
 								0.002);
@@ -342,7 +342,7 @@
 							const bool ridge = ExtentA(o, pre + "forme_" + f.id, mf.zMax, fx0, fx1, fy0, fy1);
 							gap(ROOF, who, "longueur du faîtage", ridge ? (alongX ? fx1 - fx0 : fy1 - fy0) : -1.0,
 								four ? length - span : length, 0.002);
-							const ObjMeasure pg = Measure(o, pre + "pignon_" + f.id);
+							const NkObjMeasure pg = Measure(o, pre + "pignon_" + f.id);
 							if (four)
 								required(ROOF, !pg.present, who + " : un toit à quatre pans n'a pas de pignon");
 							else {
@@ -396,7 +396,7 @@
 							const bool springing = ExtentA(o, pre + "forme_" + f.id, mf.zMin, vx0, vx1, vy0, vy1);
 							gap(ROOF, who, "emprise de la voûte", springing ? (vx1 - vx0) * (vy1 - vy0) : -1.0,
 								span * length, 0.002);
-							const ObjMeasure pg = Measure(o, pre + "pignon_" + f.id);
+							const NkObjMeasure pg = Measure(o, pre + "pignon_" + f.id);
 							gap(ROOF, who, "volume des tympans", pg.volume, 2.0 * k * ri * ri * (2.0 * eM), 0.002);
 							NkString mp, mm;
 							for (nk_size j = 0; j < m.objects.Size(); ++j) {
@@ -429,7 +429,7 @@
 										 who + " : la marche " + Integer(k + 1) + " n'est pas à " +
 											 Dec(a * 180.0 / kPiB, 1) + " degrés");
 							}
-							const ObjMeasure newel = Measure(o, pre + "noyau_" + f.id);
+							const NkObjMeasure newel = Measure(o, pre + "noyau_" + f.id);
 							gap(STAIR_WINDING, who, "volume du noyau", newel.volume, kPiB * r * r * h, 0.01);
 							break;
 						}
@@ -443,7 +443,7 @@
 					nk_int64 nm = (n.h + 1799) / 1800; // 18 cm au plus par marche
 					if (nm < 8)
 						nm = 8;
-					const ObjMeasure ma = Measure(o, pre + "marches_" + q.id);
+					const NkObjMeasure ma = Measure(o, pre + "marches_" + q.id);
 					required(
 						STAIR_STRAIGHT,
 						ma.present && DistinctHeights(o, pre + "marches_" + q.id) == static_cast<nk_size>(nm + 1) &&
@@ -855,7 +855,7 @@
 										free += u / 10000.0;
 								}
 							}
-						const ObjMeasure g = Measure(o, pre + "garde_corps_" + q.id),
+						const NkObjMeasure g = Measure(o, pre + "garde_corps_" + q.id),
 										 a = Measure(o, pre + "acrotere_" + q.id);
 						const NkString who = b.id + "/" + n.id + "/" + q.id;
 						if (guard && free > 0.0) {
@@ -1280,11 +1280,11 @@
 		{
 			NkString falseR;
 			nk_int32 streets = 0;
-			auto checkStreet = [&](const NkPlanDocument &doc, const NkString &back, const char *quoi) {
+			auto checkStreet = [&](const NkPlanDocument &doc, const NkString &back, const char *what) {
 				nk_size q0, q1;
 				double eh;
 				if (!Page(back, "data-masse=\"1\"", q0, q1, eh)) {
-					falseR += NkString(" ") + quoi + " : pas de plan de masse ;";
+					falseR += NkString(" ") + what + " : pas de plan de masse ;";
 					return;
 				}
 				const NkPlanTerrain &t = doc.terrain;
@@ -1302,7 +1302,7 @@
 							  jr = Find(back, (NkString("data-rue=\"") + side + "\"").CStr(), q0);
 				if (jt >= q1 || jr >= q1 || !PointsOf(AttributeOf(back, jt, "points"), txy) ||
 					!PointsOf(AttributeOf(back, jr, "points"), rxy)) {
-					falseR += NkString(" ") + quoi + " : pas de rue « " + side + " » sur le plan de masse ;";
+					falseR += NkString(" ") + what + " : pas de rue « " + side + " » sur le plan de masse ;";
 					return;
 				}
 				++streets;
@@ -1317,7 +1317,7 @@
 					return (u > v ? u - v : v - u) > tol;
 				};
 				if (isFar(x0, ax) || isFar(x1, bx) || isFar(y0, ay) || isFar(y1, by))
-					falseR += NkString(" ") + quoi + " : rue de (" + Dec(x0, 2) + ", " + Dec(y0, 2) + ") à (" +
+					falseR += NkString(" ") + what + " : rue de (" + Dec(x0, 2) + ", " + Dec(y0, 2) + ") à (" +
 							  Dec(x1, 2) + ", " + Dec(y1, 2) + ") au lieu de (" + Dec(ax, 2) + ", " + Dec(ay, 2) +
 							  ") à (" + Dec(bx, 2) + ", " + Dec(by, 2) + ") ;";
 			};
@@ -1370,13 +1370,13 @@
 					falseA += NkString(" « ") + namesL[k] + " » n'est pas réécrit à l'identique ;";
 				NkPlanModel ma;
 				NkPlanBuildModel(da, ma);
-				ReadObj oa;
+				NkReadObj oa;
 				NkString erra;
 				if (!ReadObjText(NkPlanModelObj(da, ma), oa, erra)) {
 					falseA += NkString(" OBJ illisible ;");
 					continue;
 				}
-				const ObjMeasure ac = Measure(oa, "b_n0_acrotere_p");
+				const NkObjMeasure ac = Measure(oa, "b_n0_acrotere_p");
 				readValues[k] = ac.present ? ac.volume : 0.0;
 				const bool good = expectedValues[k] == 0.0
 									  ? !ac.present

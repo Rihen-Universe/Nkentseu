@@ -52,13 +52,13 @@
 	}
 
 	/// L'étendue des sommets de l'OBJ dont l'objet commence par « prefixe » : x, y du plan et hauteur (demi-unités).
-	struct ObjExtent {
+	struct NkObjExtent {
 			nk_int64 x0 = 0, x1 = 0, y0 = 0, y1 = 0, z0 = 0, z1 = 0;
 			bool empty = true;
 	};
 
-	ObjExtent ExtentInObj(const ReadObj &o, const NkString &prefix) {
-		ObjExtent e;
+	NkObjExtent ExtentInObj(const NkReadObj &o, const NkString &prefix) {
+		NkObjExtent e;
 		for (nk_size t = 0; t < o.objectFace.Size(); ++t) {
 			if (o.objectFace[t] < 0 || Find(o.names[static_cast<nk_size>(o.objectFace[t])], prefix.CStr(), 0) != 0)
 				continue;
@@ -90,7 +90,7 @@
 
 	/// Vrai si un triangle de l'OBJ posé tout entier devant « seuil » (la profondeur de la vue depuis « face ») couvre
 	/// le point (pu, pz) de la vue. Les triangles vus par la tranche (aire projetée nulle) ne couvrent rien.
-	bool CoveredInObj(const ReadObj &o, const ObjExtent &e, const NkString &face, nk_int64 threshold, nk_int64 pu,
+	bool CoveredInObj(const NkReadObj &o, const NkObjExtent &e, const NkString &face, nk_int64 threshold, nk_int64 pu,
 					  nk_int64 pz) {
 		const int f = face == "-y" ? 0 : face == "+y" ? 1 : face == "+x" ? 2 : 3;
 		for (nk_size t = 0; t < o.objectFace.Size(); ++t) {
@@ -121,7 +121,7 @@
 	}
 
 	/// Une ouverture attendue sur une façade, d'après le plan seul.
-	struct ExpectedOpening {
+	struct NkExpectedOpening {
 			NkString id, face;
 			nk_int64 u0 = 0, u1 = 0, z0 = 0, z1 = 0;
 			bool hidden =
@@ -131,8 +131,8 @@
 			bool view = false; ///< retrouvée sur la feuille
 	};
 
-	void ExpectedOpenings(const NkPlanDocument &d, const NkPlanBuilding &b, const ReadObj &obj, const ObjExtent &e,
-						  NkVector<ExpectedOpening> &A) {
+	void ExpectedOpenings(const NkPlanDocument &d, const NkPlanBuilding &b, const NkReadObj &obj, const NkObjExtent &e,
+						  NkVector<NkExpectedOpening> &A) {
 		A.Clear();
 		for (nk_size in = 0; in < b.levels.Size(); ++in) {
 			const NkPlanLevel &n = b.levels[in];
@@ -149,7 +149,7 @@
 				if (exterior(before) == exterior(after))
 					return;
 				const bool outsideBefore = exterior(before); // on regarde depuis le côté extérieur
-				ExpectedOpening a;
+				NkExpectedOpening a;
 				a.id = n.id + "/" + name;
 				a.face = s == NkPlanOrientation::NK_PlanOrientation_H ? (outsideBefore ? "-y" : "+y")
 																	  : (outsideBefore ? "-x" : "+x");
@@ -203,7 +203,7 @@
 	}
 
 	/// Les cotes de niveau d'une vue (entre « deb » et « fin ») : chaque altitude écrite = le plan, à sa place.
-	void CheckDimensions(const NkString &s, nk_size start, nk_size end, const NkPlanBuilding &b, const ObjExtent &e,
+	void CheckDimensions(const NkString &s, nk_size start, nk_size end, const NkPlanBuilding &b, const NkObjExtent &e,
 						 nk_int64 scale, nk_int64 oy, const NkString &view, NkString &detail, bool &ok) {
 		nk_size views = 0;
 		for (nk_size i = Find(s, "data-hauteur=\"", start); i < end; i = Find(s, "data-hauteur=\"", i + 1)) {
@@ -242,7 +242,7 @@
 	/// Relit les façades et les coupes de chaque bâtiment ; « releve » : ce qui a été vu.
 	bool CheckViews(const NkPlanDocument &d, const NkPlanModel &m, const NkString &obj, NkString &detail,
 					NkString &survey) {
-		ReadObj o;
+		NkReadObj o;
 		NkString err;
 		detail = survey = NkString();
 		if (!ReadObjText(obj, o, err)) {
@@ -253,11 +253,11 @@
 		nk_int64 views = 0, hiddenCount = 0, rooms = 0, stairs = 0, outsideProto = 0;
 		for (nk_size ib = 0; ib < d.buildings.Size(); ++ib) {
 			const NkPlanBuilding &b = d.buildings[ib];
-			const ObjExtent e = ExtentInObj(o, b.id + "_");
+			const NkObjExtent e = ExtentInObj(o, b.id + "_");
 			// --- les façades
 			const NkString f = NkPlanSvgFacades(d, m, ib, 1, 1);
 			const nk_int64 scale = ReadInteger(AttributeOf(f, Find(f, "data-echelle=\"", 0), "data-echelle"));
-			NkVector<ExpectedOpening> A;
+			NkVector<NkExpectedOpening> A;
 			ExpectedOpenings(d, b, o, e, A);
 			nk_int32 faces = 0;
 			for (nk_size g = Find(f, "<g data-face=\"", 0); g < f.Length(); g = Find(f, "<g data-face=\"", g + 1)) {
@@ -315,7 +315,7 @@
 					const bool hidden = !AttributeOf(f, i, "data-cachee").Empty();
 					const nk_int64 x = ReadHundredths(AttributeOf(f, i, "x")),
 								   y = ReadHundredths(AttributeOf(f, i, "y"));
-					ExpectedOpening *a = nullptr;
+					NkExpectedOpening *a = nullptr;
 					for (nk_size k = 0; k < A.Size() && !a; ++k)
 						if (A[k].id == id && A[k].face == face && !A[k].view)
 							a = &A[k];

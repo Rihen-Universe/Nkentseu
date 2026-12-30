@@ -123,4 +123,4 @@ refusées. L'écrivain ne passe à 2 que si une pièce porte `monte`, et à 3 qu
 La variable d'environnement `NK_PLAN_MUTATION` allume un défaut volontaire, pour prouver qu'un banc le voit
 (`NkPlanActiveMutation`, lue une fois par processus). Ses valeurs restent en français (par exemple
 `forme_cercle_diametre`) ; chacune correspond à une valeur de `NkPlanMutation`, décrite au-dessus d'elle dans
-l'en-tête. Le script `Kernel/Runtime/NKPlan/banc/contre_epreuves.sh` les rejoue toutes.
+l'en-tête. Le script `Kernel/Runtime/NKPlan/banc/counter_tests.sh` les rejoue toutes.

@@ -188,10 +188,10 @@ namespace nkentseu {
 			// Les usages : le nom affiché, la couleur du sol et son motif, par type de pièce.
 
 			/**
-			 * @struct Usage
+			 * @struct NkSheetUsage
 			 * @brief L'usage d'un type de pièce sur la feuille (chaînes statiques, jamais libérées).
 			 */
-			struct Usage {
+			struct NkSheetUsage {
 					const char *type;		///< le type de pièce, tel qu'il s'écrit dans le plan
 					const char *name;		///< le nom de l'usage dans la légende
 					const char *background; ///< la couleur du sol (« #RRGGBB »)
@@ -200,7 +200,7 @@ namespace nkentseu {
 
 			/** @brief La table des usages connus, un par type de pièce (la légende suit l'ordre des pièces, pas
 			 * celui-ci). */
-			inline constexpr Usage kUses[] = {
+			inline constexpr NkSheetUsage kUses[] = {
 				{"chambre", "Chambre", "#E8D3A9", "lames"},
 				{"sejour", "Séjour", "#F2E4C9", "carreaux"},
 				{"cuisine", "Cuisine", "#E9B996", "carreaux"},
@@ -229,7 +229,7 @@ namespace nkentseu {
 				{"vide", "Vide", "#FFFFFF", "hachures"},
 			};
 			/** @brief L'usage d'un type de pièce inconnu : gris, sans nom, sans motif. */
-			inline constexpr Usage kOther = {"", "", "#ECECEC", nullptr};
+			inline constexpr NkSheetUsage kOther = {"", "", "#ECECEC", nullptr};
 
 			/**
 			 * @fn UsageOf
@@ -237,8 +237,8 @@ namespace nkentseu {
 			 * @param type Le type, tel qu'il s'écrit dans le plan.
 			 * @return Son usage dans kUses ; kOther (gris, sans nom) pour un type inconnu.
 			 */
-			inline const Usage &UsageOf(const NkString &type) {
-				for (const Usage &u : kUses)
+			inline const NkSheetUsage &UsageOf(const NkString &type) {
+				for (const NkSheetUsage &u : kUses)
 					if (type == u.type)
 						return u;
 				return kOther;
@@ -247,11 +247,11 @@ namespace nkentseu {
 			// La feuille et son repère.
 
 			/**
-			 * @struct Sheet
+			 * @struct NkSheet
 			 * @brief Une feuille SVG en cours d'écriture, et son repère : un point réel (unités du plan, y vers le
 			 * nord) devient un point de la feuille (centièmes de millimètre, y vers le bas) à l'échelle 1:scale.
 			 */
-			struct Sheet {
+			struct NkSheet {
 					NkString o; ///< le texte SVG écrit jusqu'ici
 					nk_int64 scale = 100, ox = 0,
 							 oy = 0; ///< le dénominateur de l'échelle ; l'origine réelle sur la feuille
@@ -574,7 +574,7 @@ namespace nkentseu {
 			 * @param number       Le numéro de la page dans le dossier.
 			 * @param total        Le nombre de pages du dossier.
 			 */
-			inline void FrameAndTitleBlock(Sheet &f, const NkPlanDocument &doc, const NkString &buildingName,
+			inline void FrameAndTitleBlock(NkSheet &f, const NkPlanDocument &doc, const NkString &buildingName,
 										   const NkString &subtitle, nk_int32 number, nk_int32 total) {
 				NkString &o = f.o;
 				o += "<rect x=\"7\" y=\"7\" width=\"406\" height=\"283\" fill=\"none\" stroke=\"#1E1E1E\" "

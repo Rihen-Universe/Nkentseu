@@ -171,7 +171,7 @@ namespace nkentseu {
 				for (nk_size k = 0; k < q.rects.Size(); ++k) {
 					const plan::NkPlanRect &r = q.rects[k];
 					const nk_int64 l0 = vert ? r.x0 : r.y0, l1 = vert ? r.x1 : r.y1, d = vert ? r.y0 : r.x0, a = vert ? r.y1 : r.x1;
-					if ((p.pos == l0 || p.pos == l1) && p.de < a && d < p.a)
+					if ((p.pos == l0 || p.pos == l1) && p.from < a && d < p.to)
 						return true;
 				}
 				return false;
@@ -256,11 +256,11 @@ namespace nkentseu {
 			for (nk_size i = 0; i < n.wallHeights.Size(); ++i) {
 				plan::NkPlanWallHeight &p = n.wallHeights[i];
 				if (p.orientation == m.orientation) {
-					if (p.pos == m.pos && p.de < m.a && m.de < p.a)
+					if (p.pos == m.pos && p.from < m.a && m.de < p.to)
 						p.pos += delta;
 				} else if (p.pos >= m.de && p.pos <= m.a) {
-					p.de += p.de == m.pos ? delta : 0;
-					p.a += p.a == m.pos ? delta : 0;
+					p.from += p.from == m.pos ? delta : 0;
+					p.to += p.to == m.pos ? delta : 0;
 				}
 			}
 			for (nk_size i = 0; i < n.dimensions.Size(); ++i) {
@@ -397,8 +397,8 @@ namespace nkentseu {
 						continue;
 					const bool vert = p.orientation == plan::NkPlanOrientation::NK_PlanOrientation_V;
 					p.pos += vert ? dx : dy;
-					p.de += vert ? dy : dx;
-					p.a += vert ? dy : dx;
+					p.from += vert ? dy : dx;
+					p.to += vert ? dy : dx;
 				}
 			}
 			const NkString name = q.name;
@@ -857,7 +857,7 @@ namespace nkentseu {
 			const nk_int64 middle = (m.de + m.a) / 2;
 			for (nk_size i = 0; n && i < n->wallHeights.Size(); ++i) {
 				const plan::NkPlanWallHeight &p = n->wallHeights[i];
-				if (p.orientation == m.orientation && p.pos == m.pos && p.de <= middle && middle <= p.a)
+				if (p.orientation == m.orientation && p.pos == m.pos && p.from <= middle && middle <= p.to)
 					return p.h;
 			}
 			return 0;
@@ -875,18 +875,18 @@ namespace nkentseu {
 			NkVector<plan::NkPlanWallHeight> kept;
 			for (nk_size i = 0; i < n.wallHeights.Size(); ++i) {
 				const plan::NkPlanWallHeight &p = n.wallHeights[i];
-				if (p.orientation != m.orientation || p.pos != m.pos || p.a <= m.de || p.de >= m.a) {
+				if (p.orientation != m.orientation || p.pos != m.pos || p.to <= m.de || p.from >= m.a) {
 					kept.PushBack(p);
 					continue;
 				}
 				plan::NkPlanWallHeight bout = p;
-				if (p.de < m.de) {
-					bout.a = m.de;
+				if (p.from < m.de) {
+					bout.to = m.de;
 					kept.PushBack(bout);
 				}
-				if (p.a > m.a) {
+				if (p.to > m.a) {
 					bout = p;
-					bout.de = m.a;
+					bout.from = m.a;
 					kept.PushBack(bout);
 				}
 			}
@@ -895,8 +895,8 @@ namespace nkentseu {
 				plan::NkPlanWallHeight p;
 				p.orientation = m.orientation;
 				p.pos = m.pos;
-				p.de = m.de;
-				p.a = m.a;
+				p.from = m.de;
+				p.to = m.a;
 				p.h = h;
 				kept.PushBack(p);
 			}
@@ -1078,8 +1078,8 @@ namespace nkentseu {
 					plan::NkPlanWallHeight &m = n.wallHeights[i];
 					const bool v = m.orientation == plan::NkPlanOrientation::NK_PlanOrientation_V;
 					m.pos += v ? dx : dy;
-					m.de += v ? dy : dx;
-					m.a += v ? dy : dx;
+					m.from += v ? dy : dx;
+					m.to += v ? dy : dx;
 				}
 				// contre-épreuve « translation_incomplete » : les formes restent où elles étaient (le banc doit rougir)
 				if (MutationApp("translation_incomplete"))
@@ -1544,13 +1544,13 @@ namespace nkentseu {
 					const plan::NkPlanWallHeight &p = n->wallHeights[i];
 					const bool vert = p.orientation == plan::NkPlanOrientation::NK_PlanOrientation_V;
 					const nk_int64 travers = vert ? (bx0 + bx1) / 2 : (by0 + by1) / 2, long_ = vert ? (by0 + by1) / 2 : (bx0 + bx1) / 2;
-					if (bz1 - n->z == p.h && travers > p.pos - 3000 && travers < p.pos + 3000 && long_ >= p.de && long_ <= p.a) {
+					if (bz1 - n->z == p.h && travers > p.pos - 3000 && travers < p.pos + 3000 && long_ >= p.from && long_ <= p.to) {
 						f.kind = NkPlanAppFaceKind::NK_PlanAppFace_WallTop;
 						f.wall.found = true;
 						f.wall.orientation = p.orientation;
 						f.wall.pos = p.pos;
-						f.wall.de = p.de;
-						f.wall.a = p.a;
+						f.wall.de = p.from;
+						f.wall.a = p.to;
 						return f;
 					}
 				}

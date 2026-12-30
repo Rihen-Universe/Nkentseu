@@ -240,7 +240,7 @@
 	/// Les mesures d'un objet de l'OBJ relu (en mètres) : son volume (flux de la hauteur), l'aire vue de dessus des
 	/// faces tournées vers le haut et leur aire vraie (les pentes), l'aire des faces verticales, ses hauteurs extrêmes
 	/// (demi-unités) et le centre de ses sommets (plan, mètres).
-	struct ObjMeasure {
+	struct NkObjMeasure {
 			bool present = false;
 			double volume = 0.0, topArea = 0.0, trueTopArea = 0.0, verticalArea = 0.0, cx = 0.0, cy = 0.0;
 			nk_int64 zMin = 0, zMax = 0;
@@ -250,15 +250,15 @@
 			double gx = 0.0, gy = 0.0;
 	};
 
-	nk_int32 NamedObject(const ReadObj &o, const NkString &name) {
+	nk_int32 NamedObject(const NkReadObj &o, const NkString &name) {
 		for (nk_size i = 0; i < o.names.Size(); ++i)
 			if (o.names[i] == name)
 				return static_cast<nk_int32>(i);
 		return -1;
 	}
 
-	ObjMeasure Measure(const ReadObj &o, const NkString &name) {
-		ObjMeasure r;
+	NkObjMeasure Measure(const NkReadObj &o, const NkString &name) {
+		NkObjMeasure r;
 		const nk_int32 ob = NamedObject(o, name);
 		if (ob < 0)
 			return r;
@@ -324,7 +324,7 @@
 
 	/// Le centre (plan, mètres) des faces d'un objet tournées vers le haut et posées à la hauteur « z » (demi-unités),
 	/// pondéré par l'aire : le dessus d'une marche.
-	bool TopCenter(const ReadObj &o, const NkString &name, nk_int64 z, double &x, double &y) {
+	bool TopCenter(const NkReadObj &o, const NkString &name, nk_int64 z, double &x, double &y) {
 		const nk_int32 ob = NamedObject(o, name);
 		double s = 0.0, sx = 0.0, sy = 0.0;
 		for (nk_size t = 0; ob >= 0 && t < o.objectFace.Size(); ++t) {
@@ -351,7 +351,7 @@
 
 	/// (FORMES-2) L'étendue en plan (mètres) des sommets d'un objet posés à la hauteur « z » (demi-unités) : le
 	/// faîtage.
-	bool ExtentA(const ReadObj &o, const NkString &name, nk_int64 z, double &x0, double &x1, double &y0, double &y1) {
+	bool ExtentA(const NkReadObj &o, const NkString &name, nk_int64 z, double &x0, double &x1, double &y0, double &y1) {
 		const nk_int32 ob = NamedObject(o, name);
 		bool seen = false;
 		x0 = x1 = y0 = y1 = 0.0;
@@ -378,7 +378,7 @@
 	}
 
 	/// Le nombre de hauteurs distinctes des sommets d'un objet (une marche : son dessous et son dessus).
-	nk_size DistinctHeights(const ReadObj &o, const NkString &name) {
+	nk_size DistinctHeights(const NkReadObj &o, const NkString &name) {
 		const nk_int32 ob = NamedObject(o, name);
 		NkVector<nk_uint64> z;
 		for (nk_size t = 0; ob >= 0 && t < o.objectFace.Size(); ++t)

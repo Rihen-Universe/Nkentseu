@@ -821,7 +821,7 @@ namespace {
 		for (nk_size i = 0; i < s.wallHeights.Size(); ++i) {
 			const plan::NkPlanWallHeight &m = s.wallHeights[i], &w = c.wallHeights[i];
 			const bool v = m.orientation == plan::NkPlanOrientation::NK_PlanOrientation_V;
-			if (w.h != m.h || w.pos != m.pos + (v ? dx : dy) || w.de != m.de + (v ? dy : dx) || w.a != m.a + (v ? dy : dx))
+			if (w.h != m.h || w.pos != m.pos + (v ? dx : dy) || w.from != m.from + (v ? dy : dx) || w.to != m.to + (v ? dy : dx))
 				return "hauteurs";
 		}
 		return NkString();
@@ -1675,7 +1675,7 @@ namespace {
 			const NkString t = plan::NkPlanWrite(e.doc);
 			Journal(a, NkString::Format("HAUTEUR_MUR image=%d nombre=%d h=%lld long=%lld v4=%d annulations=%d message=", static_cast<int>(i),
 										n ? static_cast<int>(n->wallHeights.Size()) : -1, a_ ? static_cast<long long>(n->wallHeights[0].h) : 0LL,
-										a_ ? static_cast<long long>(n->wallHeights[0].a - n->wallHeights[0].de) : 0LL,
+										a_ ? static_cast<long long>(n->wallHeights[0].to - n->wallHeights[0].from) : 0LL,
 										t.Length() > 9 && t.SubStr(0, 9) == "nkplan 4\n" ? 1 : 0, static_cast<int>(e.annulations.Size())) +
 					   e.message);
 			if (i == 578)

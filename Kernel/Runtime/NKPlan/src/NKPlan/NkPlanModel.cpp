@@ -214,7 +214,7 @@ namespace nkentseu {
 			// ---------------- les matières (23/12) : un nom que le lecteur de NKCraft classe (NkRenduRealiste, Classer
 			// : platre_ -> enduit, pierre_, bois_, beton_, ceramique_), sa couleur (Kd) et sa rugosité (Pr), en
 			// millièmes
-			struct MtlMaterial {
+			struct NkMtlMaterial {
 					const char *name;
 					int r, g, b, pr;
 					int d; ///< l'opacité (« d » du .mtl), en millièmes
@@ -239,7 +239,7 @@ namespace nkentseu {
 				kMatStep
 			};
 
-			const MtlMaterial kMaterials[] = {
+			const NkMtlMaterial kMaterials[] = {
 				{"platre_facade", 720, 660, 560, 900, 1000},   {"pierre_muret", 580, 540, 470, 850, 1000},
 				{"beton_toiture", 380, 380, 370, 900, 1000},   {"bois_parquet", 500, 340, 200, 600, 1000},
 				{"pierre_dallage", 630, 590, 530, 800, 1000},  {"ceramique_carrelage", 820, 800, 760, 300, 1000},
@@ -299,7 +299,7 @@ namespace nkentseu {
 				return s;
 			}
 
-			struct Opening {
+			struct NkOpening {
 					NkPlanRect r; ///< son empreinte au sol (demi-unités)
 					nk_int64 bottom = 0, top = 0;
 					NkString name;
@@ -482,7 +482,7 @@ namespace nkentseu {
 
 			/// Une ouverture courbe, prête à percer : ses bornes (radians, ramenées dans l'étendue du mur), son bas et
 			/// son haut (demi-unités au-dessus du sol du niveau), sa sorte (comme Ouverture).
-			struct CurvedOpening {
+			struct NkCurvedOpening {
 					double t0 = 0.0, t1 = 0.0;
 					nk_int64 bottom = 0, top = 0;
 					int kind = 0;
@@ -498,13 +498,13 @@ namespace nkentseu {
 							double end, nk_int32 objectWall, nk_int32 rank) {
 				const double cx2 = static_cast<double>(2 * f.cx), cy2 = static_cast<double>(2 * f.cy);
 				const bool circle = f.kind == NkPlanShapeKind::NK_PlanShapeKind_Round_Hall;
-				NkVector<CurvedOpening> O;
+				NkVector<NkCurvedOpening> O;
 				if (NkPlanActiveMutation() != NkPlanMutation::NK_PlanMutation_Shape_Arc_Without_Opening)
 					for (nk_size i = 0; i < n.curvedOpenings.Size(); ++i) {
 						const NkPlanCurvedOpening &q = n.curvedOpenings[i];
 						if (!(q.shape == f.id))
 							continue;
-						CurvedOpening o;
+						NkCurvedOpening o;
 						NkPlanOpeningBounds(f, q, o.t0, o.t1);
 						const double l = o.t1 - o.t0;
 						while (o.t0 < start - 1e-12)
@@ -565,7 +565,7 @@ namespace nkentseu {
 							 NkPlanBoxKind::NK_PlanBoxKind_Wall, objectWall, rank);
 						continue;
 					}
-					const CurvedOpening &o = O[io];
+					const NkCurvedOpening &o = O[io];
 					// l'allège et le linteau : des morceaux du mur
 					Cell(m, cx2, cy2, rAxis - e, rAxis + e, a, b, zb, zb + o.bottom,
 						 NkPlanBoxKind::NK_PlanBoxKind_Around_Opening, objectWall, rank);
@@ -616,7 +616,7 @@ namespace nkentseu {
 			void PolyWall(NkPlanModel &m, const NkPlanLevel &n, const NkPlanShape &f, const NkString &prefix,
 						  nk_int64 zb, nk_int64 height, nk_int64 e, nk_int32 objectWall, nk_int32 rank) {
 				struct PolyOpening {
-						CurvedOpening
+						NkCurvedOpening
 							o; // t0, t1 : les bornes sur l'axe du côté, en demi-unités depuis son premier sommet
 						nk_int32 side = 0;
 				};
@@ -720,7 +720,7 @@ namespace nkentseu {
 							piece(a, b, -ed, ed, zb, zb + height, NkPlanBoxKind::NK_PlanBoxKind_Wall, objectWall);
 							continue;
 						}
-						const CurvedOpening &o = O[io].o;
+						const NkCurvedOpening &o = O[io].o;
 						// l'allège et le linteau : des morceaux du mur
 						piece(a, b, -ed, ed, zb, zb + o.bottom, NkPlanBoxKind::NK_PlanBoxKind_Around_Opening,
 							  objectWall);
@@ -776,12 +776,12 @@ namespace nkentseu {
 						NkPlanOpeningBounds(f, n.curvedOpenings[k], start, t1);
 						break;
 					}
-				NkVector<CurvedOpening> O;
+				NkVector<NkCurvedOpening> O;
 				for (nk_size i = 0; i < n.curvedOpenings.Size(); ++i) {
 					const NkPlanCurvedOpening &q = n.curvedOpenings[i];
 					if (!(q.shape == f.id))
 						continue;
-					CurvedOpening o;
+					NkCurvedOpening o;
 					NkPlanOpeningBounds(f, q, o.t0, o.t1);
 					const double l = o.t1 - o.t0;
 					while (o.t0 < start - 1e-12)
@@ -880,7 +880,7 @@ namespace nkentseu {
 							cell(rAxis - e, rAxis + e, ta, tb, pa, pb, NkPlanBoxKind::NK_PlanBoxKind_Wall, objectWall);
 							continue;
 						}
-						const CurvedOpening &o = O[io];
+						const NkCurvedOpening &o = O[io];
 						if (mz < static_cast<double>(o.bottom) ||
 							mz > static_cast<double>(o.top)) { // l'allège, le linteau
 							cell(rAxis - e, rAxis + e, ta, tb, pa, pb, NkPlanBoxKind::NK_PlanBoxKind_Around_Opening,
@@ -918,7 +918,7 @@ namespace nkentseu {
 			/// (FORMES-2) UN BORD LIBRE : un morceau de côté d'une pièce qui donne sur « dehors » à son niveau (aucune
 			/// pièce du niveau de l'autre côté). Demi-unités : la ligne (le y d'un côté parallèle à x, sinon le x) et
 			/// le morceau [a, b] le long du côté ; la pièce (son rang dans le niveau).
-			struct FreeEdge {
+			struct NkFreeEdge {
 					bool alongX = true;
 					nk_int64 line = 0, a = 0, b = 0;
 					nk_int32 room = -1;
@@ -929,7 +929,7 @@ namespace nkentseu {
 			/// demi-unités en dedans n'est dans aucun des rectangles « couverts » (demi-unités), dont les bords
 			/// découpent aussi les côtés.
 			void FreeEdges(const NkPlanLevel &n, nk_size ip, const NkVector<NkPlanRect> &coveredRects, nk_int64 inset,
-						   NkVector<FreeEdge> &output) {
+						   NkVector<NkFreeEdge> &output) {
 				const NkPlanRoom &q = n.rooms[ip];
 				auto inOneRoom = [&n](nk_int64 x2, nk_int64 y2) {
 					for (nk_size i = 0; i < n.rooms.Size(); ++i)
@@ -974,7 +974,7 @@ namespace nkentseu {
 						}
 						SortUnique(C);
 						bool open = false;
-						FreeEdge current;
+						NkFreeEdge current;
 						for (nk_size i = 0; i + 1 < C.Size(); ++i) {
 							const nk_int64 mi = (C[i] + C[i + 1]) / 2;
 							const nk_int64 dx = line + step, di = line - step * (inset + 1);
@@ -1011,7 +1011,7 @@ namespace nkentseu {
 			/// × saillants + t × rentrants) × t × hauteur. (Premier essai : les garde-corps sur l'axe du bord, comme
 			/// les acrotères ; sur une terrasse sans mur dessous ils dépassaient la dalle de 2,5 cm, que le contrôle
 			/// des façades d'un plan réel a relevés.)
-			void PlaceEdges(NkPlanModel &m, const NkVector<FreeEdge> &B, nk_int64 g, nk_int64 z0, nk_int64 z1,
+			void PlaceEdges(NkPlanModel &m, const NkVector<NkFreeEdge> &B, nk_int64 g, nk_int64 z0, nk_int64 z1,
 							NkPlanBoxKind kind, const NkVector<nk_int32> &objectOf, nk_int32 rank,
 							bool inside = false) {
 				if (inside) {
@@ -1029,7 +1029,7 @@ namespace nkentseu {
 						return -1;
 					};
 					for (nk_size i = 0; i < B.Size(); ++i) {
-						const FreeEdge &l = B[i];
+						const NkFreeEdge &l = B[i];
 						const nk_int32 ob = objectOf[static_cast<nk_size>(l.room)];
 						if (ob < 0)
 							continue;
@@ -1071,7 +1071,7 @@ namespace nkentseu {
 					return false;
 				};
 				for (nk_size i = 0; i < B.Size(); ++i) {
-					const FreeEdge &l = B[i];
+					const NkFreeEdge &l = B[i];
 					const nk_int32 ob = objectOf[static_cast<nk_size>(l.room)];
 					if (ob < 0)
 						continue;
@@ -1679,7 +1679,7 @@ namespace nkentseu {
 					NkPlanWalls(doc, n, M);
 
 					// 1. les ouvertures : leur empreinte au travers du mur plein qu'elles percent
-					NkVector<Opening> O;
+					NkVector<NkOpening> O;
 					auto add = [&](NkPlanOrientation s, nk_int64 pos, nk_int64 center, nk_int64 width, nk_int64 bottom,
 								   nk_int64 top, const NkString &name, int kind) {
 						if (NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Model_Storeys_Without_Openings &&
@@ -1690,7 +1690,7 @@ namespace nkentseu {
 							m.unplacedOpenings.PushBack(n.id + "/" + name);
 							return;
 						}
-						Opening o;
+						NkOpening o;
 						if (s == NkPlanOrientation::NK_PlanOrientation_V)
 							o.r = NkPlanRect{2 * pos - e, 2 * center - width, 2 * pos + e, 2 * center + width};
 						else
@@ -1746,8 +1746,8 @@ namespace nkentseu {
 					for (nk_size i = 0; i < n.wallHeights.Size(); ++i) {
 						const NkPlanWallHeight &p = n.wallHeights[i];
 						NkVector<nk_int64> &V = p.orientation == NkPlanOrientation::NK_PlanOrientation_V ? Y : X;
-						V.PushBack(2 * p.de);
-						V.PushBack(2 * p.a);
+						V.PushBack(2 * p.from);
+						V.PushBack(2 * p.to);
 					}
 					SortUnique(X);
 					SortUnique(Y);
@@ -1769,7 +1769,7 @@ namespace nkentseu {
 						if (category >= 2 && op < 0)
 							Box(m, x0, y0, zb, x1, y1, zb + top, NkPlanBoxKind::NK_PlanBoxKind_Wall, objWalls, rank);
 						else if (category >= 2) {
-							Opening &o = O[static_cast<nk_size>(op)];
+							NkOpening &o = O[static_cast<nk_size>(op)];
 							o.pierced = true;
 							if (o.object < 0 && (o.bottom > 0 || o.top < top))
 								o.object = Object(m, prefix + "ouverture_" + o.name, MaterialOf(kMatWall));
@@ -1833,7 +1833,7 @@ namespace nkentseu {
 										 ++k) {
 										const NkPlanWallHeight &p = n.wallHeights[k];
 										if (p.orientation == M[w].orientation && p.pos == M[w].pos &&
-											le >= 2 * p.de - M[w].thickness && le <= 2 * p.a + M[w].thickness)
+											le >= 2 * p.from - M[w].thickness && le <= 2 * p.to + M[w].thickness)
 											h = 2 * p.h;
 									}
 									top = h > top ? h : top;
@@ -1872,7 +1872,7 @@ namespace nkentseu {
 					// sur le premier rendu.)
 					if (NkPlanActiveMutation() != NkPlanMutation::NK_PlanMutation_Model_Without_Glazing)
 						for (nk_size k = 0; k < O.Size(); ++k) {
-							const Opening &o = O[k];
+							const NkOpening &o = O[k];
 							if (!o.pierced || o.kind == 3)
 								continue;
 							const bool v = o.orientation == NkPlanOrientation::NK_PlanOrientation_V;
@@ -2030,7 +2030,7 @@ namespace nkentseu {
 										const NkPlanRect &a = bldg.levels[j].rooms[k].rects[r];
 										high.PushBack(NkPlanRect{2 * a.x0, 2 * a.y0, 2 * a.x1, 2 * a.y1});
 									}
-						NkVector<FreeEdge> G, A;
+						NkVector<NkFreeEdge> G, A;
 						NkVector<nk_int32> objG, objA;
 						for (nk_size k = 0; k < n.rooms.Size(); ++k) {
 							const NkPlanRoom &q = n.rooms[k];
@@ -2100,7 +2100,7 @@ namespace nkentseu {
 		NkString NkPlanModelMtl(const NkPlanModel &m) {
 			NkString o("# NKPlan : les matières de la maquette (Kd : couleur ; Pr : rugosité), lues par NKCraft à côté "
 					   "du .obj\n");
-			for (const MtlMaterial &x : kMaterials) {
+			for (const NkMtlMaterial &x : kMaterials) {
 				bool used = false;
 				for (nk_size ob = 0; ob < m.materials.Size() && !used; ++ob)
 					used = m.materials[ob] == x.name;

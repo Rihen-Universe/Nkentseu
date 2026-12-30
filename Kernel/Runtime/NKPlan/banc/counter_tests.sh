@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # Les contre-épreuves du banc de NKPlan : chaque mutation volontaire (NK_PLAN_MUTATION) doit rendre le banc ROUGE.
-# À lancer depuis la racine Nkentseu : bash Kernel/Runtime/NKPlan/banc/contre_epreuves.sh [Release|Debug]
+# À lancer depuis la racine Nkentseu : bash Kernel/Runtime/NKPlan/banc/counter_tests.sh [Release|Debug]
 # Code 0 si le banc est VERT sans mutation ET ROUGE sous chacune ; 1 sinon.
 CFG="${1:-Release}"
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) SYS=Windows; EXT=.exe ;; Darwin) SYS=macOS; EXT= ;; *) SYS=Linux; EXT= ;; esac

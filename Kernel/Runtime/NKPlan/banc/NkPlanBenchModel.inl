@@ -10,7 +10,7 @@
 	// ---------------------------------------------------------------------------------------------------------------
 	// La maquette 3D : l'OBJ écrit est RELU ici (pas la structure en mémoire), puis mesuré
 	// ---------------------------------------------------------------------------------------------------------------
-	struct ReadObj {
+	struct NkReadObj {
 			NkVector<NkString> names;	   ///< les objets « o »
 			NkVector<nk_int64> v;		   ///< x, y, z de chaque sommet, en demi-unités (0,05 mm)
 			NkVector<nk_int64> f;		   ///< a, b, c de chaque triangle (indices à partir de 0)
@@ -21,7 +21,7 @@
 
 	/// Les triangles dont la normale « main droite » ne suit pas leurs `vn` (ou sans `vn`) : le lecteur de NKCraft
 	/// lit l'ordre sur `vn` (NkRenduRealiste::LireObj) ; un triangle sans `vn` ou à contresens y serait vu de dos.
-	nk_size BadlyTurned(const ReadObj &o) {
+	nk_size BadlyTurned(const NkReadObj &o) {
 		nk_size n = 0;
 		for (nk_size t = 0; t * 3 < o.f.Size(); ++t) {
 			const nk_int64 *p0 = &o.v[static_cast<nk_size>(o.f[3 * t]) * 3],
@@ -87,7 +87,7 @@
 		return true;
 	}
 
-	bool ReadObjText(const NkString &t, ReadObj &o, NkString &err) {
+	bool ReadObjText(const NkString &t, NkReadObj &o, NkString &err) {
 		const char *c = t.CStr();
 		nk_int64 line = 0;
 		while (*c) {
@@ -154,7 +154,7 @@
 
 	/// Six fois le volume (demi-unités cubes) des triangles des objets dont le nom commence par `prefixe` et dont la
 	/// suite commence par l'un des `genres` (flux de la hauteur Y à travers chaque face : exact sur un maillage fermé).
-	nk_int64 Volume6(const ReadObj &o, const NkString &prefix, const char *const *kinds, int nKinds) {
+	nk_int64 Volume6(const NkReadObj &o, const NkString &prefix, const char *const *kinds, int nKinds) {
 		nk_int64 s = 0;
 		for (nk_size t = 0; t < o.objectFace.Size(); ++t) {
 			const nk_int32 ob = o.objectFace[t];
@@ -208,7 +208,7 @@
 	}
 
 	/// Arêtes sans leur arête inverse (bords), arêtes doublées, triangles dégénérés.
-	void Closure(const ReadObj &o, nk_size &edges, nk_size &doubles, nk_size &degenerate) {
+	void Closure(const NkReadObj &o, nk_size &edges, nk_size &doubles, nk_size &degenerate) {
 		edges = doubles = degenerate = 0;
 		NkVector<nk_uint64> A;
 		for (nk_size t = 0; t * 3 < o.f.Size(); ++t) {
@@ -449,17 +449,17 @@
 		bool ok = !walls.Empty() && !floors.Empty() && !roofs.Empty();
 		NkVector<NkString> kd;
 		auto check = [&](const NkVector<NkString> &v, const NkVector<NkString> &a, const NkVector<NkString> &b,
-						 const char *quoi) {
+						 const char *what) {
 			for (nk_size i = 0; i < v.Size(); ++i) {
 				for (nk_size j = 0; j < a.Size(); ++j)
 					if (a[j] == v[i]) {
 						ok = false;
-						detail += NkString(" ") + quoi + " partage « " + v[i] + " » ;";
+						detail += NkString(" ") + what + " partage « " + v[i] + " » ;";
 					}
 				for (nk_size j = 0; j < b.Size(); ++j)
 					if (b[j] == v[i]) {
 						ok = false;
-						detail += NkString(" ") + quoi + " partage « " + v[i] + " » ;";
+						detail += NkString(" ") + what + " partage « " + v[i] + " » ;";
 					}
 				const nk_size p = Find(mtl, (NkString("newmtl ") + v[i] + "\nKd ").CStr(), 0);
 				if (p >= mtl.Length()) {
@@ -490,7 +490,7 @@
 	}
 
 	/// Le nombre d'objets de l'OBJ dont le nom commence par `prefixe` et qui ont au moins une face.
-	nk_int32 ObjectsWithPrefix(const ReadObj &o, const NkString &prefix) {
+	nk_int32 ObjectsWithPrefix(const NkReadObj &o, const NkString &prefix) {
 		NkVector<nk_int32> seen;
 		seen.Resize(o.names.Size());
 		for (nk_size i = 0; i < seen.Size(); ++i)
@@ -510,7 +510,7 @@
 	/// Vérifie la maquette d'un document : faux (et le détail) au premier écart.
 	bool CheckModel(const NkPlanDocument &d, const NkPlanModel &m, const NkString &obj, NkString &detail,
 					nk_int64 &total6) {
-		ReadObj o;
+		NkReadObj o;
 		NkString err;
 		detail = NkString();
 		total6 = 0;
@@ -707,8 +707,8 @@
 		NkPlanWallHeight h;
 		h.orientation = NkPlanOrientation::NK_PlanOrientation_H;
 		h.pos = 0;
-		h.de = 0;
-		h.a = 40000;
+		h.from = 0;
+		h.to = 40000;
 		h.h = 10000;
 		d.buildings[0].levels[0].wallHeights.PushBack(h);
 		const NkString t = NkPlanWrite(d);
@@ -820,7 +820,7 @@
 		NkPlanModel mp;
 		NkPlanBuildModel(p, mp);
 		const NkString objP = NkPlanModelObj(p, mp);
-		ReadObj op;
+		NkReadObj op;
 		NkString err;
 		const bool read = ReadObjText(objP, op, err);
 		static const char *const kWalls[3] = {"murs", "murets", "ouverture_"};

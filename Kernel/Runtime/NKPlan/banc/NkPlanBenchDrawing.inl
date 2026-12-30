@@ -178,7 +178,7 @@
 					nk_size c2 = Find(svg, kSymbols[gk], 0);
 					while (c2 < svg.Length()) {
 						nk_size next = 0;
-						const NkString quoi = After(svg, c2, kSymbols[gk], "\"", next);
+						const NkString what = After(svg, c2, kSymbols[gk], "\"", next);
 						const NkString bt = After(svg, c2, "data-boite=\"", "\"", next);
 						nk_int64 v4[4] = {0, 0, 0, 0};
 						const char *p = bt.CStr();
@@ -198,13 +198,13 @@
 						}
 						if (readCount != 4) {
 							ok = false;
-							detail += NkString(" ") + n.id + " : boîte illisible pour " + quoi + " ;";
+							detail += NkString(" ") + n.id + " : boîte illisible pour " + what + " ;";
 						}
 						for (nk_size w = 0; w < M.Size(); ++w)
 							if (2 * v4[0] < M[w].r2.x1 && M[w].r2.x0 < 2 * v4[2] && 2 * v4[1] < M[w].r2.y1 &&
 								M[w].r2.y0 < 2 * v4[3]) {
 								ok = false;
-								detail += NkString(" ") + n.id + " : " + quoi + " sur un mur ;";
+								detail += NkString(" ") + n.id + " : " + what + " sur un mur ;";
 								break;
 							}
 						for (nk_size k = 0; k < n.doors.Size(); ++k) {
@@ -215,7 +215,7 @@
 													 : NkPlanRect{a, po.pos - po.width, z, po.pos + po.width};
 							if (v4[0] < Z.x1 && Z.x0 < v4[2] && v4[1] < Z.y1 && Z.y0 < v4[3]) {
 								ok = false;
-								detail += NkString(" ") + n.id + " : " + quoi + " dans la zone d'une porte ;";
+								detail += NkString(" ") + n.id + " : " + what + " dans la zone d'une porte ;";
 								break;
 							}
 						}
