@@ -1,13 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkCsRaster.h -- le tramage logiciel de NkCaptureSprite (08/12/2026, capture-sprite-1).
-//
-// Un personnage 3D (sommets deja habilles par la peau et les formes) devient DEUX cartes de
-// meme taille et de meme couverture : la couleur SANS aucun eclairage et les normales
-// (R droite, G HAUT, B vers l'oeil : la convention de NkUnkenyNormales2D, octet = (n+1) x 127,5).
-// Camera orthographique, pas de lissage des bords (alpha 0 ou 255), aucune lumiere : la meme
-// image, au bit, a chaque lancement. Les cases ne debordent jamais : bord de 2 px transparent.
-// =============================================================================
+/**
+ * @file NkCsRaster.h
+ * @brief NkCsRaster.h -- le tramage logiciel de NkCaptureSprite (08/12/2026).
+ * @details Un personnage 3D (sommets deja habilles par la peau et les formes) devient DEUX cartes de
+ *          meme taille et de meme couverture : la couleur SANS aucun eclairage et les normales
+ *          (R droite, G HAUT, B vers l'oeil : la convention de NkUnkenyNormales2D, octet = (n+1) x 127,5).
+ *          Camera orthographique, pas de lissage des bords (alpha 0 ou 255), aucune lumiere : la meme
+ *          image, au bit, a chaque lancement. Les cases ne debordent jamais : bord de 2 px transparent.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKContainers/Sequential/NkVector.h"
@@ -20,21 +22,21 @@ namespace nkentseu {
 		// Contre-epreuves du banc (NK_CS_MUTATION) : jamais actives en production.
 		enum NkCsMutation : int32 {
 			NK_CS_MUT_AUCUNE = 0,
-			NK_CS_MUT_G_INVERSE,	// G lu vers le BAS : la sphere doit rougir
-			NK_CS_MUT_LUMIERE,		// une lumiere laissee allumee dans la couleur : elle doit rougir
-			NK_CS_MUT_SANS_BORD		// le bord de 2 px n'est plus respecte : les cases debordent
+			NK_CS_MUT_G_INVERSE, // G lu vers le BAS : la sphere doit rougir
+			NK_CS_MUT_LUMIERE,	 // une lumiere laissee allumee dans la couleur : elle doit rougir
+			NK_CS_MUT_SANS_BORD	 // le bord de 2 px n'est plus respecte : les cases debordent
 		};
 
 		struct NkCsVert {
-				float32 p[3];	  // position monde (m), Y en haut, la face regarde +Z
-				float32 n[3];	  // normale monde
+				float32 p[3]; // position monde (m), Y en haut, la face regarde +Z
+				float32 n[3]; // normale monde
 				float32 uv[2];
 		};
 
 		struct NkCsMat {
-				int32 image = -1; // index dans les textures, -1 : aucune
+				int32 image = -1;					   // index dans les textures, -1 : aucune
 				float32 fac[4] = {1.f, 1.f, 1.f, 1.f}; // facteur de couleur (sRGB, 0..1)
-				float32 coupe = 0.f;					// > 0 : alpha de la texture sous ce seuil = trou
+				float32 coupe = 0.f;				   // > 0 : alpha de la texture sous ce seuil = trou
 		};
 
 		struct NkCsTex {
@@ -51,11 +53,11 @@ namespace nkentseu {
 		};
 
 		struct NkCsCamera {
-				float32 yaw = 0.f;		// degres autour de Y : 0 = de face
-				float32 pitch = 0.f;	// degres, positif = vue d'au-dessus
-				float32 ppm = 240.f;	// pixels par metre
-				int32 w = 384, h = 512; // la case
-				int32 bord = 2;			// bord transparent
+				float32 yaw = 0.f;					  // degres autour de Y : 0 = de face
+				float32 pitch = 0.f;				  // degres, positif = vue d'au-dessus
+				float32 ppm = 240.f;				  // pixels par metre
+				int32 w = 384, h = 512;				  // la case
+				int32 bord = 2;						  // bord transparent
 				float32 lumiere[3] = {0.f, 0.f, 1.f}; // lue seulement par la mutation NK_CS_MUT_LUMIERE
 				int32 mutation = NK_CS_MUT_AUCUNE;
 		};
@@ -158,10 +160,14 @@ namespace nkentseu {
 				mxy = mxy > c[1] ? mxy : c[1];
 				int32 x0 = (int32)math::NkFloor(mnx - 0.5f), x1 = (int32)math::NkFloor(mxx + 0.5f) + 1;
 				int32 y0 = (int32)math::NkFloor(mny - 0.5f), y1 = (int32)math::NkFloor(mxy + 0.5f) + 1;
-				if (x0 < b) x0 = b;
-				if (y0 < b) y0 = b;
-				if (x1 > W - b) x1 = W - b;
-				if (y1 > H - b) y1 = H - b;
+				if (x0 < b)
+					x0 = b;
+				if (y0 < b)
+					y0 = b;
+				if (x1 > W - b)
+					x1 = W - b;
+				if (y1 > H - b)
+					y1 = H - b;
 				const NkCsMat &mt = s.mats[s.triMat[t]];
 				for (int32 y = y0; y < y1; ++y)
 					for (int32 x = x0; x < x1; ++x) {

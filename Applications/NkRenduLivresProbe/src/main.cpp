@@ -1,46 +1,48 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkRenduLivresProbe -- les correctifs de ETUDE_LIVRES/RENDU_2026-10-10.md,
-// prouves A L'IMAGE, sans fenetre.
-//
-// Chaine : peripherique SANS SURFACE, NkRenderer complet, sortie redirigee vers
-// une cible hors ecran (SetFinalColorTarget), relue par ReadbackPixels. Sur
-// OpenGL seulement, NKRHI cree lui-meme une fenetre CACHEE de 1x1 pour son
-// contexte ; ce banc n'en ouvre aucune.
-//
-// Variables :
-//   NK_RL_API     = dx11 | dx12 | gl | vk     (defaut dx11)
-//   NK_RL_SCENE   = reflet | source | peau | tissu | rampe | planche | tout    (defaut tout)
-//                   | ssao  (a part : exige NK_RL_SSAO=1, qui allume la SSAO)
-//   NK_RL_CAPTURE = <prefixe>  -> <prefixe>_<scene>.png pour chaque image mesuree
-//
-// Post-traitement : bloom, SSAO, FXAA, TAA et exposition automatique ETEINTS.
-// Chacun deplacerait les nombres pour une raison etrangere au constat mesure
-// (le bloom etale un reflet, la SSAO multiplie tout -- constat T4).
-//
-// ── SCENE « reflet » (T3) ────────────────────────────────────────────────────
-// Deux spheres grises (albedo 0,5, dielectriques), rugosite 0,1 a gauche et 0,5
-// a droite, sous la meme directionnelle venue de l'axe de la camera. Le pic du
-// reflet de la sphere LISSE doit depasser celui de la sphere RUGUEUSE : la NDF
-// GGX a un pic 1/(PI alpha^2), 595 fois plus haut a r = 0,1 qu'a r = 0,5. Avec
-// `a2/(PI*d*d + 1e-4)` (code du 10/10), le pic lisse valait D = 1,0 contre 5,05
-// pour le rugueux : la relation etait INVERSEE (calcul sur la ligne lue).
-//   critere : PIC_LISSE - PIC_RUGUEUX > 20 niveaux de luminance (ce qui se voit,
-//   pas « different » : different-ne-veut-pas-dire-visible).
-//   temoin  : la luminance MOYENNE de la sphere rugueuse est imprimee ; le lobe
-//   exact ne doit presque pas la bouger (a comparer d'une course a l'autre).
-//
-// ── SCENE « source » (T31) ───────────────────────────────────────────────────
-// Une sphere miroir (metal, rugosite 0 -> plancher), une ponctuelle sur l'axe de
-// la camera. DEUX rendus, ampoule de rayon 0,02 m puis 0,25 m, tout le reste
-// identique. Le reflet d'une lampe a la taille de la lampe : la tache saturee
-// doit GRANDIR avec le rayon. Attendu derive (miroir convexe de rayon 0,9,
-// lampe a 2,1 m de la surface, grandissement f/(f-d) = 0,176) : image de
-// l'ampoule de 0,044 m de rayon a 4,1 m de la camera, ~4,7 px -> ~70 px de
-// tache pour 0,25 m, moins de 4 px pour 0,02 m.
-//   critere : TACHE(0,25) >= 4 x max(TACHE(0,02), 1) ET les deux images different.
-//   Sans lecture de la taille de la source, les deux rendus sont IDENTIQUES.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkRenduLivresProbe -- les correctifs de ETUDE_LIVRES/RENDU_2026-10-10.md,
+ *        prouves A L'IMAGE, sans fenetre.
+ * @details Chaine : peripherique SANS SURFACE, NkRenderer complet, sortie redirigee vers
+ *          une cible hors ecran (SetFinalColorTarget), relue par ReadbackPixels. Sur
+ *          OpenGL seulement, NKRHI cree lui-meme une fenetre CACHEE de 1x1 pour son
+ *          contexte ; ce banc n'en ouvre aucune.
+ *
+ *          Variables :
+ *            NK_RL_API     = dx11 | dx12 | gl | vk     (defaut dx11)
+ *            NK_RL_SCENE   = reflet | source | peau | tissu | rampe | planche | tout    (defaut tout)
+ *                            | ssao  (a part : exige NK_RL_SSAO=1, qui allume la SSAO)
+ *            NK_RL_CAPTURE = <prefixe>  -> <prefixe>_<scene>.png pour chaque image mesuree
+ *
+ *          Post-traitement : bloom, SSAO, FXAA, TAA et exposition automatique ETEINTS.
+ *          Chacun deplacerait les nombres pour une raison etrangere au constat mesure
+ *          (le bloom etale un reflet, la SSAO multiplie tout -- constat T4).
+ *
+ *          ── SCENE « reflet » (T3) ────────────────────────────────────────────────────
+ *          Deux spheres grises (albedo 0,5, dielectriques), rugosite 0,1 a gauche et 0,5
+ *          a droite, sous la meme directionnelle venue de l'axe de la camera. Le pic du
+ *          reflet de la sphere LISSE doit depasser celui de la sphere RUGUEUSE : la NDF
+ *          GGX a un pic 1/(PI alpha^2), 595 fois plus haut a r = 0,1 qu'a r = 0,5. Avec
+ *          `a2/(PI*d*d + 1e-4)` (code du 10/10), le pic lisse valait D = 1,0 contre 5,05
+ *          pour le rugueux : la relation etait INVERSEE (calcul sur la ligne lue).
+ *            critere : PIC_LISSE - PIC_RUGUEUX > 20 niveaux de luminance (ce qui se voit,
+ *            pas « different » : different-ne-veut-pas-dire-visible).
+ *            temoin  : la luminance MOYENNE de la sphere rugueuse est imprimee ; le lobe
+ *            exact ne doit presque pas la bouger (a comparer d'une course a l'autre).
+ *
+ *          ── SCENE « source » (T31) ───────────────────────────────────────────────────
+ *          Une sphere miroir (metal, rugosite 0 -> plancher), une ponctuelle sur l'axe de
+ *          la camera. DEUX rendus, ampoule de rayon 0,02 m puis 0,25 m, tout le reste
+ *          identique. Le reflet d'une lampe a la taille de la lampe : la tache saturee
+ *          doit GRANDIR avec le rayon. Attendu derive (miroir convexe de rayon 0,9,
+ *          lampe a 2,1 m de la surface, grandissement f/(f-d) = 0,176) : image de
+ *          l'ampoule de 0,044 m de rayon a 4,1 m de la camera, ~4,7 px -> ~70 px de
+ *          tache pour 0,25 m, moins de 4 px pour 0,02 m.
+ *            critere : TACHE(0,25) >= 4 x max(TACHE(0,02), 1) ET les deux images different.
+ *            Sans lecture de la taille de la source, les deux rendus sont IDENTIQUES.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkDeviceInitInfo.h"
 #include "NKRHI/Core/NkGraphicsApi.h"
@@ -631,8 +633,9 @@ namespace {
 			}
 		const double mC = nC ? sC / nC : 0.0, mL = nL ? sL / nL : 0.0;
 		const double rapport = mL > 0.0 ? mC / mL : 0.0;
-		printf("rayon silhouette %d px ; mur : couronne %.2f (%u px), loin %.2f (%u px), rapport %.3f (critere > 0,97)\n",
-			   rS, mC, nC, mL, nL, rapport);
+		printf(
+			"rayon silhouette %d px ; mur : couronne %.2f (%u px), loin %.2f (%u px), rapport %.3f (critere > 0,97)\n",
+			rS, mC, nC, mL, nL, rapport);
 		if (mL < 30.0) {
 			printf("[ECHEC] temoin : le mur n'est pas eclaire\n");
 			return 1;
@@ -906,7 +909,8 @@ namespace {
 		const int rDisque = (int)(sqrt((double)nr / 3.14159) * 0.8);
 		const double plat[3] = {PartDeuxClasses(imgs[0], cx, cy, rDisque), PartDeuxClasses(imgs[1], cx, cy, rDisque),
 								PartDeuxClasses(imgs[2], cx, cy, rDisque)};
-		printf("plastique (centre %d,%d, disque %d px) : part des 2 classes majeures realiste %.2f | cartoon %.2f | rihen %.2f\n",
+		printf("plastique (centre %d,%d, disque %d px) : part des 2 classes majeures realiste %.2f | cartoon %.2f | "
+			   "rihen %.2f\n",
 			   cx, cy, rDisque, plat[0], plat[1], plat[2]);
 		// Couronne hors silhouette realiste : pixels NON rouges dont un voisin a
 		// 1..4 px est rouge.

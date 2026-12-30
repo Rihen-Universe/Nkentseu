@@ -1,55 +1,57 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// wiring.cpp — BRANCHER la grille (palier ⑤, 2026-09-06).
-//
-// LE MANQUE, dit tel quel le 05/09 dans mon propre rapport : « la grille n'est
-// branchée sur RIEN : ni ECS, ni NkVFXSystem, ni le vent. C'est un solveur et son
-// banc, pas une fonctionnalité du moteur. » Ce fichier éprouve DEUX des trois
-// branchements sans device ; le troisième (ECS) est éprouvé par `NkFluidEcsProbe`,
-// qui a besoin de NKECS.
-//
-// PRÉ-ENREGISTREMENT — écrit AVANT d'avoir lu le moindre chiffre.
-//
-// ⑤A LE VENT. Contrat `math::NkIForceField` (NKMath) : Force(position, temps)
-//    rend des NEWTONS sur une particule ponctuelle, et CHAQUE CONSOMMATEUR
-//    DIVISE PAR LA MASSE DE SA PARTICULE. On suit la convention, on ne la
-//    réinvente pas. Ce qu'on lira :
-//      (w1) une force uniforme F sur une masse m, partant du repos, déplace la
-//           fumée de a t^2 / 2 avec a = F/m — écart < 1 cellule ;
-//      (w2) DOUBLER LA MASSE DIVISE L'ACCÉLÉRATION PAR DEUX : rapport des
-//           déplacements = 2,00 ± 2 %. C'est CE témoin qui prouve que la masse
-//           est HONORÉE — un paramètre déclaré et non honoré est pire qu'un
-//           paramètre absent, et il ne se voit nulle part ailleurs ;
-//      (w3) le vrai objet vent du dépôt (`renderer::NkForceField`, UNIFORM) passe
-//           par le MÊME contrat et donne le MÊME déplacement à 1 % près ;
-//      (w4) contrôle NÉGATIF : aucun champ -> déplacement nul ;
-//      (w5) MUTATION : le champ est là mais `fieldEnabled = false` -> (w1) rougit.
-//
-// ⑤B LE REGISTRE (`renderer::NkFluidVolumeStore`), que `NkVFXSystem` possède et
-//    fait avancer dans son Update. Le banc appelle `StepAll`, EXACTEMENT la
-//    fonction que l'Update appelle. Ce qu'on lira :
-//      (r1) créer rend une poignée valide et recale les bornes en monde ;
-//      (r2) `StepAll` fait AVANCER : le compteur `SteppedLastFrame` et la masse ;
-//      (r3) la source est un DÉBIT : doubler dt double la masse injectée ;
-//      (r4) déplacer le centre translate la boîte ET son contenu (sémantique
-//           documentée : le volume est solidaire de son entité) ;
-//      (r5) le vent passe par le registre (`SetField`) et fait dériver la fumée
-//           — projection COUPÉE, voir (r5b) pour pourquoi ;
-//      (r5b) PHYSIQUE, ajouté le 07/09 avant la course : avec la PROJECTION, le
-//           MÊME vent uniforme dans la MÊME boîte close ne doit RIEN déplacer —
-//           le gradient de pression équilibre exactement une force de volume
-//           uniforme. Les deux ensemble ne peuvent pas être satisfaits par un
-//           solveur cassé : une projection morte rendrait (r5) plus vert et
-//           (r5b) rouge ;
-//      (r6) contrôle NÉGATIF : volume éteint -> rien n'avance ;
-//      (r7) MUTATION : ne jamais appeler `StepAll` -> rien n'avance ;
-//      (r8) un refus se DIT : une grille impossible rend une poignée INVALIDE ;
-//      (r9) détruire invalide la poignée de l'appelant et la grille disparaît.
-//
-// CE QUE CE FICHIER NE PROUVE PAS : que `NkVFXSystem::Update` tourne (il exige un
-// device et une fenêtre — non éprouvé cette nuit, et c'est dit), ni que quoi que
-// ce soit s'AFFICHE.
-// =============================================================================
+/**
+ * @file wiring.cpp
+ * @brief BRANCHER la grille (palier ⑤, 2026-09-06).
+ * @details LE MANQUE, dit tel quel le 05/09 dans mon propre rapport : « la grille n'est
+ *          branchée sur RIEN : ni ECS, ni NkVFXSystem, ni le vent. C'est un solveur et son
+ *          banc, pas une fonctionnalité du moteur. » Ce fichier éprouve DEUX des trois
+ *          branchements sans device ; le troisième (ECS) est éprouvé par `NkFluidEcsProbe`,
+ *          qui a besoin de NKECS.
+ *
+ *          PRÉ-ENREGISTREMENT — écrit AVANT d'avoir lu le moindre chiffre.
+ *
+ *          ⑤A LE VENT. Contrat `math::NkIForceField` (NKMath) : Force(position, temps)
+ *             rend des NEWTONS sur une particule ponctuelle, et CHAQUE CONSOMMATEUR
+ *             DIVISE PAR LA MASSE DE SA PARTICULE. On suit la convention, on ne la
+ *             réinvente pas. Ce qu'on lira :
+ *               (w1) une force uniforme F sur une masse m, partant du repos, déplace la
+ *                    fumée de a t^2 / 2 avec a = F/m — écart < 1 cellule ;
+ *               (w2) DOUBLER LA MASSE DIVISE L'ACCÉLÉRATION PAR DEUX : rapport des
+ *                    déplacements = 2,00 ± 2 %. C'est CE témoin qui prouve que la masse
+ *                    est HONORÉE — un paramètre déclaré et non honoré est pire qu'un
+ *                    paramètre absent, et il ne se voit nulle part ailleurs ;
+ *               (w3) le vrai objet vent du dépôt (`renderer::NkForceField`, UNIFORM) passe
+ *                    par le MÊME contrat et donne le MÊME déplacement à 1 % près ;
+ *               (w4) contrôle NÉGATIF : aucun champ -> déplacement nul ;
+ *               (w5) MUTATION : le champ est là mais `fieldEnabled = false` -> (w1) rougit.
+ *
+ *          ⑤B LE REGISTRE (`renderer::NkFluidVolumeStore`), que `NkVFXSystem` possède et
+ *             fait avancer dans son Update. Le banc appelle `StepAll`, EXACTEMENT la
+ *             fonction que l'Update appelle. Ce qu'on lira :
+ *               (r1) créer rend une poignée valide et recale les bornes en monde ;
+ *               (r2) `StepAll` fait AVANCER : le compteur `SteppedLastFrame` et la masse ;
+ *               (r3) la source est un DÉBIT : doubler dt double la masse injectée ;
+ *               (r4) déplacer le centre translate la boîte ET son contenu (sémantique
+ *                    documentée : le volume est solidaire de son entité) ;
+ *               (r5) le vent passe par le registre (`SetField`) et fait dériver la fumée
+ *                    — projection COUPÉE, voir (r5b) pour pourquoi ;
+ *               (r5b) PHYSIQUE, ajouté le 07/09 avant la course : avec la PROJECTION, le
+ *                    MÊME vent uniforme dans la MÊME boîte close ne doit RIEN déplacer —
+ *                    le gradient de pression équilibre exactement une force de volume
+ *                    uniforme. Les deux ensemble ne peuvent pas être satisfaits par un
+ *                    solveur cassé : une projection morte rendrait (r5) plus vert et
+ *                    (r5b) rouge ;
+ *               (r6) contrôle NÉGATIF : volume éteint -> rien n'avance ;
+ *               (r7) MUTATION : ne jamais appeler `StepAll` -> rien n'avance ;
+ *               (r8) un refus se DIT : une grille impossible rend une poignée INVALIDE ;
+ *               (r9) détruire invalide la poignée de l'appelant et la grille disparaît.
+ *
+ *          CE QUE CE FICHIER NE PROUVE PAS : que `NkVFXSystem::Update` tourne (il exige un
+ *          device et une fenêtre — non éprouvé cette nuit, et c'est dit), ni que quoi que
+ *          ce soit s'AFFICHE.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Tools/VFX/NkFluidVolumeStore.h"
 #include "NKRenderer/Tools/VFX/NkForceField.h"
 
@@ -68,8 +70,8 @@ float32 ProbeAbs(float32 v);
 // Une course commune : boîte longue, pas de flottabilité, pas de projection (une
 // force uniforme est déjà à divergence nulle ; la projection la ferait combattre
 // la condition de paroi, et on mesurerait la paroi, pas le vent).
-static float32 DownwindDisplacement(const NkIForceField *field, float32 masse, bool activeField, uint32 pas,
-								   float32 dt, float32 &meanAccelOut) {
+static float32 DownwindDisplacement(const NkIForceField *field, float32 masse, bool activeField, uint32 pas, float32 dt,
+									float32 &meanAccelOut) {
 	NkFluidGridParams p;
 	p.boundsMin = {0.f, 0.f, 0.f};
 	p.boundsMax = {1.5f, 0.5f, 0.5f};
@@ -146,8 +148,9 @@ static void StageWind() {
 	vent.strength = F;
 	float32 acc3 = 0.f;
 	const float32 d3 = DownwindDisplacement(&vent, 1.f, true, pas, dt, acc3);
-	snprintf(buf, sizeof(buf), "renderer::NkForceField (UNIFORM, %.2f N) : %.5f m contre %.5f m pour le champ de test "
-							   "(écart %.4f %%) — même contrat, même résultat",
+	snprintf(buf, sizeof(buf),
+			 "renderer::NkForceField (UNIFORM, %.2f N) : %.5f m contre %.5f m pour le champ de test "
+			 "(écart %.4f %%) — même contrat, même résultat",
 			 (double)F, (double)d3, (double)d1, (double)(ProbeAbs(d3 - d1) / d1 * 100.f));
 	ProbeCheck(ProbeAbs(d3 - d1) < 0.01f * d1, "(w3) le vrai NkForceField du dépôt est lu pareil", buf);
 
@@ -161,11 +164,12 @@ static void StageWind() {
 	// (w5) MUTATION : le champ est là, l'interrupteur est coupé
 	float32 acc5 = 0.f;
 	const float32 d5 = DownwindDisplacement(&field, 1.f, false, pas, dt, acc5);
-	snprintf(buf, sizeof(buf), "champ présent, fieldEnabled = false : déplacement %.6f m au lieu de %.5f m — le témoin "
-							   "(w1) rougirait bien",
+	snprintf(buf, sizeof(buf),
+			 "champ présent, fieldEnabled = false : déplacement %.6f m au lieu de %.5f m — le témoin "
+			 "(w1) rougirait bien",
 			 (double)d5, (double)a1);
-	ProbeCheck(ProbeAbs(d5 - a1) >= 0.025f && ProbeAbs(d5) < 0.1f * 0.025f,
-			   "MUTATION (w5) : vent coupé -> (w1) rougit", buf);
+	ProbeCheck(ProbeAbs(d5 - a1) >= 0.025f && ProbeAbs(d5) < 0.1f * 0.025f, "MUTATION (w5) : vent coupé -> (w1) rougit",
+			   buf);
 }
 
 // =============================================================================
@@ -198,14 +202,15 @@ static void StageRegistry() {
 		const NkFluidVolumeDesc d = TestDescription();
 		const NkFluidVolumeId id = store.Create(d, centre);
 		const NkFluidGrid *g = store.Grid(id);
-		const bool boundsOk =
-			(g != nullptr) && ProbeAbs(g->Params().boundsMin.x - (d.grid.boundsMin.x + centre.x)) < 1.0e-6f &&
-			ProbeAbs(g->Params().boundsMax.y - (d.grid.boundsMax.y + centre.y)) < 1.0e-6f;
-		snprintf(buf, sizeof(buf), "poignée %llu, %u volume(s) ; bornes relatives (%.2f..%.2f en y) recalées en monde "
-								   "(%.2f..%.2f) pour un centre y = %.2f ; grille %u x %u x %u",
+		const bool boundsOk = (g != nullptr) &&
+							  ProbeAbs(g->Params().boundsMin.x - (d.grid.boundsMin.x + centre.x)) < 1.0e-6f &&
+							  ProbeAbs(g->Params().boundsMax.y - (d.grid.boundsMax.y + centre.y)) < 1.0e-6f;
+		snprintf(buf, sizeof(buf),
+				 "poignée %llu, %u volume(s) ; bornes relatives (%.2f..%.2f en y) recalées en monde "
+				 "(%.2f..%.2f) pour un centre y = %.2f ; grille %u x %u x %u",
 				 (unsigned long long)id.id, store.Count(), (double)d.grid.boundsMin.y, (double)d.grid.boundsMax.y,
-				 g ? (double)g->Params().boundsMin.y : 0.0, g ? (double)g->Params().boundsMax.y : 0.0,
-				 (double)centre.y, g ? g->Nx() : 0u, g ? g->Ny() : 0u, g ? g->Nz() : 0u);
+				 g ? (double)g->Params().boundsMin.y : 0.0, g ? (double)g->Params().boundsMax.y : 0.0, (double)centre.y,
+				 g ? g->Nx() : 0u, g ? g->Ny() : 0u, g ? g->Nz() : 0u);
 		ProbeCheck(id.IsValid() && store.Count() == 1 && g != nullptr && boundsOk,
 				   "(r1) créer rend une poignée et recale les bornes en MONDE", buf);
 	}
@@ -221,8 +226,9 @@ static void StageRegistry() {
 		const float32 m1 = g ? g->TotalMass() : 0.f;
 		NkVec3f c;
 		const bool hasBarycenter = g && g->DensityCentroid(c);
-		snprintf(buf, sizeof(buf), "30 appels : SteppedLastFrame = %u, StepsTotal = %llu, masse %.9f -> %.9f, "
-								   "barycentre (%.3f, %.3f, %.3f) près du centre (%.2f, %.2f, %.2f), %.2f ms/pas",
+		snprintf(buf, sizeof(buf),
+				 "30 appels : SteppedLastFrame = %u, StepsTotal = %llu, masse %.9f -> %.9f, "
+				 "barycentre (%.3f, %.3f, %.3f) près du centre (%.2f, %.2f, %.2f), %.2f ms/pas",
 				 store.SteppedLastFrame(), (unsigned long long)store.StepsTotal(), (double)m0, (double)m1,
 				 hasBarycenter ? (double)c.x : 0.0, hasBarycenter ? (double)c.y : 0.0,
 				 hasBarycenter ? (double)c.z : 0.0, (double)centre.x, (double)centre.y, (double)centre.z,
@@ -242,8 +248,9 @@ static void StageRegistry() {
 		const float32 ma = a.Grid(ia)->TotalMass();
 		const float32 mb = b.Grid(ib)->TotalMass();
 		const float32 r = (ma > 0.f) ? (mb / ma) : 0.f;
-		snprintf(buf, sizeof(buf), "un pas à dt = %.5f s -> %.9f ; un pas à 2 dt -> %.9f ; rapport %.4f (attendu "
-								   "2,0000 : l'entité déclare un débit, le registre multiplie par dt)",
+		snprintf(buf, sizeof(buf),
+				 "un pas à dt = %.5f s -> %.9f ; un pas à 2 dt -> %.9f ; rapport %.4f (attendu "
+				 "2,0000 : l'entité déclare un débit, le registre multiplie par dt)",
 				 (double)dt, (double)ma, (double)mb, (double)r);
 		ProbeCheck(ProbeAbs(r - 2.f) < 0.02f, "(r3) la source est un DÉBIT par seconde, pas une quantité", buf);
 	}
@@ -263,8 +270,9 @@ static void StageRegistry() {
 		store.Grid(id)->DensityCentroid(after);
 		const float32 ex = ProbeAbs((after.x - before.x) - delta.x);
 		const float32 ez = ProbeAbs((after.z - before.z) - delta.z);
-		snprintf(buf, sizeof(buf), "centre + (%.2f, %.2f, %.2f) : barycentre (%.3f, %.3f) -> (%.3f, %.3f) ; écart au "
-								   "déplacement demandé %.2e et %.2e m (le contenu est SOLIDAIRE de l'entité)",
+		snprintf(buf, sizeof(buf),
+				 "centre + (%.2f, %.2f, %.2f) : barycentre (%.3f, %.3f) -> (%.3f, %.3f) ; écart au "
+				 "déplacement demandé %.2e et %.2e m (le contenu est SOLIDAIRE de l'entité)",
 				 (double)delta.x, (double)delta.y, (double)delta.z, (double)before.x, (double)before.z, (double)after.x,
 				 (double)after.z, (double)ex, (double)ez);
 		ProbeCheck(ex < 1.0e-4f && ez < 1.0e-4f, "(r4) déplacer le centre emporte la boîte ET la fumée", buf);
@@ -300,8 +308,9 @@ static void StageRegistry() {
 		NkVec3f cs, ca;
 		const bool ok = without.Grid(is)->DensityCentroid(cs) && with.Grid(ia)->DensityCentroid(ca);
 		const float32 drift = ca.z - cs.z;
-		snprintf(buf, sizeof(buf), "60 pas : z du barycentre %.4f sans vent, %.4f avec 1,2 N sur +z — dérive %+.4f m "
-								   "(%.2f cellules) ; accélération moyenne du vent %.4f m/s^2",
+		snprintf(buf, sizeof(buf),
+				 "60 pas : z du barycentre %.4f sans vent, %.4f avec 1,2 N sur +z — dérive %+.4f m "
+				 "(%.2f cellules) ; accélération moyenne du vent %.4f m/s^2",
 				 (double)cs.z, (double)ca.z, (double)drift, (double)(drift / d.grid.cellSize),
 				 (double)with.Grid(ia)->Stats().windAccelMean);
 		ProbeCheck(ok && drift > d.grid.cellSize, "(r5) le VENT passe par SetField et fait dériver la fumée", buf);
@@ -330,8 +339,9 @@ static void StageRegistry() {
 		NkVec3f c1;
 		store.Grid(id)->DensityCentroid(c1);
 		const float32 drift = c1.z - c0.z;
-		snprintf(buf, sizeof(buf), "60 pas, projection ACTIVE, 1,2 N uniformes sur +z : le barycentre bouge de %+.5f "
-								   "m (%.3f cellule) — le gradient de pression équilibre la force de volume",
+		snprintf(buf, sizeof(buf),
+				 "60 pas, projection ACTIVE, 1,2 N uniformes sur +z : le barycentre bouge de %+.5f "
+				 "m (%.3f cellule) — le gradient de pression équilibre la force de volume",
 				 (double)drift, (double)(drift / d.grid.cellSize));
 		ProbeCheck(ProbeAbs(drift) < 0.25f * d.grid.cellSize,
 				   "(r5b) PHYSIQUE : un vent UNIFORME ne souffle pas une boîte CLOSE", buf);
@@ -347,8 +357,9 @@ static void StageRegistry() {
 		for (uint32 s = 0; s < 30; ++s)
 			store.StepAll(dt);
 		const float32 m1 = store.Grid(id)->TotalMass();
-		snprintf(buf, sizeof(buf), "30 appels sur un volume éteint : SteppedLastFrame = %u, StepsTotal = %llu, masse "
-								   "%.9f -> %.9f",
+		snprintf(buf, sizeof(buf),
+				 "30 appels sur un volume éteint : SteppedLastFrame = %u, StepsTotal = %llu, masse "
+				 "%.9f -> %.9f",
 				 store.SteppedLastFrame(), (unsigned long long)store.StepsTotal(), (double)m0, (double)m1);
 		ProbeCheck(store.SteppedLastFrame() == 0 && store.StepsTotal() == 0 && m1 == m0,
 				   "contrôle NÉGATIF (r6) : un volume éteint n'avance pas", buf);
@@ -361,8 +372,9 @@ static void StageRegistry() {
 		const float32 m0 = store.Grid(id)->TotalMass();
 		// (rien)
 		const float32 m1 = store.Grid(id)->TotalMass();
-		snprintf(buf, sizeof(buf), "aucun appel : SteppedLastFrame = %u, StepsTotal = %llu, masse %.9f (inchangée) — "
-								   "le témoin (r2) rougirait bien",
+		snprintf(buf, sizeof(buf),
+				 "aucun appel : SteppedLastFrame = %u, StepsTotal = %llu, masse %.9f (inchangée) — "
+				 "le témoin (r2) rougirait bien",
 				 store.SteppedLastFrame(), (unsigned long long)store.StepsTotal(), (double)m1);
 		ProbeCheck(store.SteppedLastFrame() == 0 && store.StepsTotal() == 0 && m1 == m0,
 				   "MUTATION (r7) : sans StepAll, rien n'avance", buf);
@@ -388,8 +400,9 @@ static void StageRegistry() {
 		store.Destroy(id);
 		NkFluidVolumeId returning;
 		returning.id = ancienne;
-		snprintf(buf, sizeof(buf), "après Destroy : la poignée de l'appelant vaut %llu (0 attendu), %u volume(s), "
-								   "Grid(ancienne poignée) = %s",
+		snprintf(buf, sizeof(buf),
+				 "après Destroy : la poignée de l'appelant vaut %llu (0 attendu), %u volume(s), "
+				 "Grid(ancienne poignée) = %s",
 				 (unsigned long long)id.id, store.Count(), store.Grid(returning) == nullptr ? "nullptr" : "NON NUL");
 		ProbeCheck(id.id == 0 && store.Count() == 0 && store.Grid(returning) == nullptr,
 				   "(r9) détruire invalide la poignée et la grille disparaît", buf);

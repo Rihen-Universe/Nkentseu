@@ -1,11 +1,11 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Gemcrush/NkGemLevels.cpp
-// DESCRIPTION: Génération déterministe des niveaux et sauvegarde de la
-//              progression.
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-27
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGemLevels.cpp
+ * @brief FICHIER: Gemcrush/NkGemLevels.cpp
+ *        Génération déterministe des niveaux et sauvegarde de la
+ *        progression.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "Gemcrush/NkGemLevels.h"
 #include "NKMath/NKMath.h"
@@ -249,7 +249,7 @@ namespace nkentseu {
 		// Volontairement trivial : ce fichier doit se lire à l'œil quand une
 		// progression semble fausse, et un format qu'on ne peut pas lire à
 		// l'œil demande un outil pour être diagnostiqué.
-        // ---------------------------------------------------------------------
+		// ---------------------------------------------------------------------
 		bool NkGemProgress::Load() {
 			const NkPath path = SaveFilePath();
 			if (!NkFile::Exists(path)) {

@@ -1,10 +1,10 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Gemcrush/NkGem.cpp
-// DESCRIPTION: Implémentation de NkGem (v3 — sans rendu, voir NkGem.h).
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-26 (v3 : 2026-08-27)
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGem.cpp
+ * @brief FICHIER: Gemcrush/NkGem.cpp
+ *        Implémentation de NkGem (v3 — sans rendu, voir NkGem.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkGem.h"
 

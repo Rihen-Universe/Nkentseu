@@ -1,8 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkLudoBanc.h — le banc des regles et de la geometrie
-// =============================================================================
+/**
+ * @file NkLudoBanc.h
+ * @brief le banc des regles et de la geometrie
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
+
+#ifndef __NKENTSEU_NKLUDO_NKLUDOBANC_H__
+#define __NKENTSEU_NKLUDO_NKLUDOBANC_H__
 
 #include "NKCore/NkTypes.h"
 
@@ -16,3 +22,5 @@ namespace nkentseu {
 		} // namespace ludo
 	} // namespace jeux
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKLUDO_NKLUDOBANC_H__

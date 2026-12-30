@@ -1,12 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// FullscreenBlit.cpp
-// -----------------------------------------------------------------------------
-// Implementation : programme GL minimaliste (1 attribut pos, 1 attribut uv),
-// uniform uRect en NDC, triangle strip 4 vertices. Le V est deja inverse
-// directement dans le VBO (vec uv = (u, 1 - row)) pour que le row 0 du
-// upload glTexSubImage2D apparaisse en haut a l'ecran.
-// =============================================================================
+/**
+ * @file FullscreenBlit.cpp
+ * @brief Implementation : programme GL minimaliste (1 attribut pos, 1 attribut uv),
+ *        uniform uRect en NDC, triangle strip 4 vertices. Le V est deja inverse
+ *        directement dans le VBO (vec uv = (u, 1 - row)) pour que le row 0 du
+ *        upload glTexSubImage2D apparaisse en haut a l'ecran.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

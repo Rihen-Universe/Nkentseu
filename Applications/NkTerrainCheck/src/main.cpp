@@ -1,51 +1,53 @@
-// =============================================================================
-// NkTerrainCheck — UNE IMAGE DE HAUTEURS DEVIENT-ELLE UN TERRAIN DONT CHAQUE
-//                  SOMMET EST A LA HAUTEUR QUE L'IMAGE DIT ?
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis - Rihen
-// =============================================================================
-// Quatre criteres, quatre negatifs, quatre mutations.
-//
-//   (t0) LA CONDITION D'ESSAI ELLE-MEME. Les images sont FABRIQUEES, ecrites sur
-//        disque, RELUES depuis le disque, et confrontees a la loi analytique qui
-//        les a produites -- AVANT de servir a quoi que ce soit. Un banc a mesure
-//        une pente de 10 degres sur un sol parfaitement plat, hier, avec des
-//        chiffres parfaitement coherents entre eux. Si le codec PNG ne rend pas
-//        au bit ce qu'on lui a donne, TOUT le reste du banc mesure autre chose
-//        que ce qu'il annonce.
-//
-//   (t1) l'image se lit, le maillage se construit, les nombres sont ceux des
-//        formules -- ecrites AVANT, dans NkTerrainHeightMap.h.
-//        NEGATIF : image 1x1 -> REFUS NOMME (NK_TerrainStatus_Image_Too_Small).
-//
-//   (t2) LA HAUTEUR EST CELLE DE L'IMAGE. Le critere central. Sommet par sommet,
-//        ecart maximal ecrit.
-//        NEGATIF : image noire -> terrain PLAT, ecart 0 AU BIT.
-//
-//   (t3) les normales suivent la pente. Sur le plan incline exact, la normale
-//        attendue est calculee a la main dans le canal, AVANT la mesure.
-//        NEGATIF : terrain plat -> toutes les normales exactement (0,1,0).
-//
-//   (t4) ca se voit. Rendu hors-ecran, comptage des pixels non-fond.
-//        ⚠️ LE COMPTEUR PROUVE SON ZERO AVANT TOUT LE RESTE : meme cible, meme
-//        effacement, AUCUN trace -> 0 EXACT. Une sonde a rendu 40 pixels sans
-//        aucune cible, hier.
-//        FOND MAGENTA, jamais noir. CIBLE UNORM, jamais sRGB (le defaut du
-//        struct NkOffscreenDesc est sRGB : il est contre nous, on l'ecrit).
-//
-// SANS FENETRE. Device headless : `NkDeviceInitInfo` sans surface, width=0,
-// height=0. Motif lu dans NkMsaaDeviceCheck::Ouvrir et NkMatGraphDemo::Monter.
-// Ce banc n'ouvre AUCUNE fenetre -- il n'y a donc aucune fenetre a journaliser,
-// et rien a fermer.
-//
-// APPLICATION et non `tests/` : la politique du workspace desactive l'execution
-// des tests unitaires depuis le 12/03. Un banc qui doit prouver quelque chose
-// est une application console.
-//
-// LE JOURNAL EST POSITIONNEL (`NkFormat("{0}")`), jamais variadique. Un printf
-// reclamant sept %u pour six arguments affiche un septieme nombre PLAUSIBLE, lu
-// sur la pile -- et un nombre plausible se recopie dans un rapport, puis dans
-// une decision. La forme positionnelle rend le trou VISIBLE.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkTerrainCheck — UNE IMAGE DE HAUTEURS DEVIENT-ELLE UN TERRAIN DONT CHAQUE
+ *        SOMMET EST A LA HAUTEUR QUE L'IMAGE DIT ?
+ * @details Quatre criteres, quatre negatifs, quatre mutations.
+ *
+ *            (t0) LA CONDITION D'ESSAI ELLE-MEME. Les images sont FABRIQUEES, ecrites sur
+ *                 disque, RELUES depuis le disque, et confrontees a la loi analytique qui
+ *                 les a produites -- AVANT de servir a quoi que ce soit. Un banc a mesure
+ *                 une pente de 10 degres sur un sol parfaitement plat, hier, avec des
+ *                 chiffres parfaitement coherents entre eux. Si le codec PNG ne rend pas
+ *                 au bit ce qu'on lui a donne, TOUT le reste du banc mesure autre chose
+ *                 que ce qu'il annonce.
+ *
+ *            (t1) l'image se lit, le maillage se construit, les nombres sont ceux des
+ *                 formules -- ecrites AVANT, dans NkTerrainHeightMap.h.
+ *                 NEGATIF : image 1x1 -> REFUS NOMME (NK_TerrainStatus_Image_Too_Small).
+ *
+ *            (t2) LA HAUTEUR EST CELLE DE L'IMAGE. Le critere central. Sommet par sommet,
+ *                 ecart maximal ecrit.
+ *                 NEGATIF : image noire -> terrain PLAT, ecart 0 AU BIT.
+ *
+ *            (t3) les normales suivent la pente. Sur le plan incline exact, la normale
+ *                 attendue est calculee a la main dans le canal, AVANT la mesure.
+ *                 NEGATIF : terrain plat -> toutes les normales exactement (0,1,0).
+ *
+ *            (t4) ca se voit. Rendu hors-ecran, comptage des pixels non-fond.
+ *                 ⚠️ LE COMPTEUR PROUVE SON ZERO AVANT TOUT LE RESTE : meme cible, meme
+ *                 effacement, AUCUN trace -> 0 EXACT. Une sonde a rendu 40 pixels sans
+ *                 aucune cible, hier.
+ *                 FOND MAGENTA, jamais noir. CIBLE UNORM, jamais sRGB (le defaut du
+ *                 struct NkOffscreenDesc est sRGB : il est contre nous, on l'ecrit).
+ *
+ *          SANS FENETRE. Device headless : `NkDeviceInitInfo` sans surface, width=0,
+ *          height=0. Motif lu dans NkMsaaDeviceCheck::Ouvrir et NkMatGraphDemo::Monter.
+ *          Ce banc n'ouvre AUCUNE fenetre -- il n'y a donc aucune fenetre a journaliser,
+ *          et rien a fermer.
+ *
+ *          APPLICATION et non `tests/` : la politique du workspace desactive l'execution
+ *          des tests unitaires depuis le 12/03. Un banc qui doit prouver quelque chose
+ *          est une application console.
+ *
+ *          LE JOURNAL EST POSITIONNEL (`NkFormat("{0}")`), jamais variadique. Un printf
+ *          reclamant sept %u pour six arguments affiche un septieme nombre PLAUSIBLE, lu
+ *          sur la pile -- et un nombre plausible se recopie dans un rapport, puis dans
+ *          une decision. La forme positionnelle rend le trou VISIBLE.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkIDevice.h"
@@ -106,8 +108,7 @@ static uint32 gIgnores = 0;
 //  Le journal reste ecrit : `logs/app.log` garde la trace, la console porte le
 //  verdict. Les deux disent la meme chose, formee une seule fois.
 // ─────────────────────────────────────────────────────────────────────────────
-template <typename... Args>
-static void Dire(const char *format, Args... args) {
+template <typename... Args> static void Dire(const char *format, Args... args) {
 	const NkString ligne = NkFormat(format, args...);
 	const char *c = ligne.CStr();
 	logger.Info("{0}", ligne);
@@ -138,11 +139,11 @@ static void Ignore(const char *nom, const NkString &raison) {
 // ─────────────────────────────────────────────────────────────────────────────
 enum class Mutation : uint8 {
 	AUCUNE = 0,
-	HAUTEUR_PLUS_UN, ///< +1 partout   -> t2 ROUGE, t3 VERT (translation uniforme)
-	APLATI,			 ///< y = min      -> t2 ROUGE (sauf D), t3 ROUGE
-	TRANSPOSE,		 ///< (i,j)<-(j,i) -> grille CARREE seulement (donc A, pas B ni C)
+	HAUTEUR_PLUS_UN,  ///< +1 partout   -> t2 ROUGE, t3 VERT (translation uniforme)
+	APLATI,			  ///< y = min      -> t2 ROUGE (sauf D), t3 ROUGE
+	TRANSPOSE,		  ///< (i,j)<-(j,i) -> grille CARREE seulement (donc A, pas B ni C)
 	LIGNES_INVERSEES, ///< j <- M-1-j  -> le retournement de lignes, LE risque de convention
-	VIDE,			 ///< rien soumis  -> t4 doit rendre 0
+	VIDE,			  ///< rien soumis  -> t4 doit rendre 0
 	// ── mutations du lot SPLATMAP, appliquees aux POIDS et non au maillage ──
 	POIDS_DESEQUILIBRES, ///< wRoche x 1.5 -> (p1) DOIT rougir, et l'oeil ne verrait rien
 	SPLAT_COUCHE0,		 ///< tout sur la couche 0 -> (p2) et (p3) rougissent, (p1) reste VERT
@@ -287,16 +288,19 @@ static uint8 LoiPenteX(uint32 i, uint32 j, uint32 N, uint32 M) {
 	(void)M;
 	return (uint8)(i * 16u); // 0,16,...,128 pour N = 9
 }
+
 static uint8 LoiMarche(uint32 i, uint32 j, uint32 N, uint32 M) {
 	(void)i;
 	(void)N;
 	(void)M;
 	return (uint8)(j < 4u ? 0u : 255u);
 }
+
 static uint8 LoiTousDifferents(uint32 i, uint32 j, uint32 N, uint32 M) {
 	(void)M;
 	return (uint8)(j * N + i); // 0..59 pour 6x10 : tous distincts
 }
+
 static uint8 LoiNoire(uint32 i, uint32 j, uint32 N, uint32 M) {
 	(void)i;
 	(void)j;
@@ -329,8 +333,7 @@ static bool PoserImage(const char *chemin, uint32 N, uint32 M, LoiNiveau loi, Nk
 		return false;
 	}
 	if (out.Width() != (int32)N || out.Height() != (int32)M) {
-		Cas(chemin, false,
-			NkFormat("relu {0}x{1}, ecrit {2}x{3}", out.Width(), out.Height(), (int32)N, (int32)M));
+		Cas(chemin, false, NkFormat("relu {0}x{1}, ecrit {2}x{3}", out.Width(), out.Height(), (int32)N, (int32)M));
 		return false;
 	}
 	// Confrontation AU BIT avec la loi analytique.
@@ -366,8 +369,7 @@ struct ResultatTerrain {
 		NkVector<float32> niveaux;
 };
 
-static bool ConstruireEtVerifier(const char *nom, const NkImage &img, const NkTerrainParams &p,
-								 ResultatTerrain &r) {
+static bool ConstruireEtVerifier(const char *nom, const NkImage &img, const NkTerrainParams &p, ResultatTerrain &r) {
 	uint32 N = 0, M = 0;
 	NkTerrainStatus st = NkTerrainReadLevels(img, p, r.niveaux, N, M);
 	if (st != NkTerrainStatus::NK_TerrainStatus_OK) {
@@ -403,8 +405,8 @@ static bool ConstruireEtVerifier(const char *nom, const NkImage &img, const NkTe
 
 	Cas(NkFormat("{0} / t1 nombres", NkString(nom)).CStr(),
 		nbSommets == attSommets && nbFaces == attQuads && nbTriangles == attTriangles && nbAretes == attAretes,
-		NkFormat("sommets {0}/{1} . quads {2}/{3} . triangles {4}/{5} . aretes {6}/{7}", nbSommets, attSommets,
-				 nbFaces, attQuads, nbTriangles, attTriangles, nbAretes, attAretes));
+		NkFormat("sommets {0}/{1} . quads {2}/{3} . triangles {4}/{5} . aretes {6}/{7}", nbSommets, attSommets, nbFaces,
+				 attQuads, nbTriangles, attTriangles, nbAretes, attAretes));
 
 	// Le CONTRAT 1:1 de Triangulate, verifie plutot que cru : c'est lui qui
 	// rend le critere central lisible sommet par sommet.
@@ -416,8 +418,7 @@ static bool ConstruireEtVerifier(const char *nom, const NkImage &img, const NkTe
 
 // LE critere. Renvoie l'ecart maximal ; `bitExact` dit si tous les ecarts sont
 // nuls AU BIT.
-static void VerifierHauteurs(const char *nom, const ResultatTerrain &r, const NkTerrainParams &p,
-							 bool exigerBitExact) {
+static void VerifierHauteurs(const char *nom, const ResultatTerrain &r, const NkTerrainParams &p, bool exigerBitExact) {
 	double ecartMax = 0.0;
 	uint32 divergentsBit = 0;
 	uint32 pireI = 0, pireJ = 0;
@@ -500,8 +501,7 @@ static void VerifierNormales(const char *nom, const ResultatTerrain &r, float32 
 		const NkVec3f n = r.mesh.verts[k].normal;
 		if (n.x != nx || n.y != ny || n.z != nz)
 			++divergentsBit;
-		const double len =
-			sqrt((double)n.x * (double)n.x + (double)n.y * (double)n.y + (double)n.z * (double)n.z);
+		const double len = sqrt((double)n.x * (double)n.x + (double)n.y * (double)n.y + (double)n.z * (double)n.z);
 		if (len < lenMin)
 			lenMin = len;
 		if (len > lenMax)
@@ -525,8 +525,8 @@ static void VerifierNormales(const char *nom, const ResultatTerrain &r, float32 
 	Cas(NkFormat("{0} / t3 NORMALES direction", NkString(nom)).CStr(), okDir,
 		NkFormat("attendue=({0},{1},{2}) . ecart angulaire max (APRES normalisation)={3} deg au sommet "
 				 "#{4} = pixel ({5},{6}), n=({7},{8},{9}) . differant AU BIT={10}/{11} . exigence={12}",
-				 nx, ny, nz, (float32)pireAngleDeg, pireK, pireK % r.N, pireK / r.N, pireN.x, pireN.y,
-				 pireN.z, divergentsBit, nv, NkString(exigerBitExact ? "0 au bit" : "< 0.01 deg")));
+				 nx, ny, nz, (float32)pireAngleDeg, pireK, pireK % r.N, pireK / r.N, pireN.x, pireN.y, pireN.z,
+				 divergentsBit, nv, NkString(exigerBitExact ? "0 au bit" : "< 0.01 deg")));
 	// La longueur est un critere A PART : `NkEditMesh::Vert::normal` est cense
 	// etre unitaire. S'il ne l'est pas, ce n'est pas une tolerance a elargir,
 	// c'est un fait a nommer.
@@ -724,15 +724,14 @@ struct Scene {
 		void Demonter();
 		// (p3) : meme cible, meme fond, meme zero deja prouve ; seuls le layout
 		// de sommet et le nuanceur changent.
-		bool RendreSplat(const SommetSplat *sommets, uint32 nbSommets, const uint32 *indices,
-						 uint32 nbIndices, uint32 &outNonFond, uint32 &outCouleurs, const char *capture);
+		bool RendreSplat(const SommetSplat *sommets, uint32 nbSommets, const uint32 *indices, uint32 nbIndices,
+						 uint32 &outNonFond, uint32 &outCouleurs, const char *capture);
 		// `sommets == nullptr` => AUCUN trace. C'est la preuve du zero.
 		// `outNuances`, quand il est fourni, recoit le nombre de VALEURS DE VERT
 		// DISTINCTES parmi les pixels non-fond. C'est ce qui distingue « le
 		// terrain est peint » de « les normales arrivent au nuanceur ».
-		bool RendreEtCompter(const SommetRendu *sommets, uint32 nbSommets, const uint32 *indices,
-							 uint32 nbIndices, uint32 &outNonFond, const char *capture,
-							 uint32 *outNuances = nullptr);
+		bool RendreEtCompter(const SommetRendu *sommets, uint32 nbSommets, const uint32 *indices, uint32 nbIndices,
+							 uint32 &outNonFond, const char *capture, uint32 *outNuances = nullptr);
 };
 
 bool Scene::Monter() {
@@ -829,8 +828,8 @@ bool Scene::Monter() {
 	return pipeSplat.IsValid();
 }
 
-bool Scene::RendreSplat(const SommetSplat *sommets, uint32 nbSommets, const uint32 *indices,
-						uint32 nbIndices, uint32 &outNonFond, uint32 &outCouleurs, const char *capture) {
+bool Scene::RendreSplat(const SommetSplat *sommets, uint32 nbSommets, const uint32 *indices, uint32 nbIndices,
+						uint32 &outNonFond, uint32 &outCouleurs, const char *capture) {
 	outNonFond = 0;
 	outCouleurs = 0;
 	if (sommets == nullptr || nbSommets == 0u || indices == nullptr || nbIndices == 0u)
@@ -897,8 +896,8 @@ void Scene::Demonter() {
 	device = nullptr;
 }
 
-bool Scene::RendreEtCompter(const SommetRendu *sommets, uint32 nbSommets, const uint32 *indices,
-							uint32 nbIndices, uint32 &outNonFond, const char *capture, uint32 *outNuances) {
+bool Scene::RendreEtCompter(const SommetRendu *sommets, uint32 nbSommets, const uint32 *indices, uint32 nbIndices,
+							uint32 &outNonFond, const char *capture, uint32 *outNuances) {
 	outNonFond = 0;
 	if (outNuances)
 		*outNuances = 0;
@@ -989,6 +988,7 @@ static void Normaliser(float32 v[3]) {
 		v[2] /= l;
 	}
 }
+
 static void Croix(const float32 a[3], const float32 b[3], float32 o[3]) {
 	o[0] = a[1] * b[2] - a[2] * b[1];
 	o[1] = a[2] * b[0] - a[0] * b[2];
@@ -1237,8 +1237,8 @@ int main(int argc, char **argv) {
 			// Predit colonne par colonne dans le canal : 2 colonnes terre,
 			// 5 herbe, 2 neige, 0 roche -> 18 / 45 / 18 / 0 sommets.
 			Cas("A / p2 dominantes predites", dom[0] == 45u && dom[1] == 18u && dom[2] == 0u && dom[3] == 18u,
-				NkFormat("herbe={0} (attendu 45) . terre={1} (18) . roche={2} (0) . neige={3} (18)", dom[0],
-						 dom[1], dom[2], dom[3]));
+				NkFormat("herbe={0} (attendu 45) . terre={1} (18) . roche={2} (0) . neige={3} (18)", dom[0], dom[1],
+						 dom[2], dom[3]));
 		}
 	}
 
@@ -1260,8 +1260,8 @@ int main(int argc, char **argv) {
 				if (poidsD[k].w[NK_TerrainLayer_Dirt] == 1.f && poidsD[k].w[NK_TerrainLayer_Grass] == 0.f &&
 					poidsD[k].w[NK_TerrainLayer_Rock] == 0.f && poidsD[k].w[NK_TerrainLayer_Snow] == 0.f)
 					++exacts;
-			Cas("D / p2 NEGATIF une seule couche", domD[NK_TerrainLayer_Dirt] == (uint32)poidsD.Size() &&
-													  exacts == (uint32)poidsD.Size(),
+			Cas("D / p2 NEGATIF une seule couche",
+				domD[NK_TerrainLayer_Dirt] == (uint32)poidsD.Size() && exacts == (uint32)poidsD.Size(),
 				NkFormat("dominantes herbe={0} terre={1} roche={2} neige={3} . sommets a (0,1,0,0) AU BIT "
 						 "= {4}/{5}",
 						 domD[0], domD[1], domD[2], domD[3], exacts, (uint32)poidsD.Size()));
@@ -1273,8 +1273,7 @@ int main(int argc, char **argv) {
 	if (!poidsA.Empty()) {
 		NkImage splat;
 		uint32 pire255 = 0;
-		const NkTerrainStatus st =
-			NkTerrainSplatmapFromWeights(poidsA.Data(), rA.N, rA.M, splat, &pire255);
+		const NkTerrainStatus st = NkTerrainSplatmapFromWeights(poidsA.Data(), rA.N, rA.M, splat, &pire255);
 		const bool ok = (st == NkTerrainStatus::NK_TerrainStatus_OK) && splat.IsValid() && splat.Width() == (int32)rA.N;
 		// Meme regle que les captures : la splatmap d'une execution mutee ne
 		// porte pas le nom de la vraie. Elle passe par `SavePNG` et non par
@@ -1300,9 +1299,8 @@ int main(int argc, char **argv) {
 	Dire("-- (t4) ca se voit : rendu hors-ecran, comptage des pixels non-fond --");
 	Scene sc;
 	if (!sc.Monter()) {
-		Ignore("(t4) montage hors-ecran",
-			   NkString("aucun peripherique DX11 headless, ou nuanceur/pipeline refuse. "
-						"AUCUN pixel n'a ete mesure : ce n'est NI un succes NI un echec."));
+		Ignore("(t4) montage hors-ecran", NkString("aucun peripherique DX11 headless, ou nuanceur/pipeline refuse. "
+												   "AUCUN pixel n'a ete mesure : ce n'est NI un succes NI un echec."));
 		sc.Demonter();
 	} else {
 		// ⚠️ LE ZERO, AVANT TOUT LE RESTE. Meme cible, meme effacement, AUCUN
@@ -1339,16 +1337,15 @@ int main(int argc, char **argv) {
 			const bool muteVide = (gMutation == Mutation::VIDE);
 			uint32 vus = 0xFFFFFFFFu;
 			const bool lu = muteVide ? sc.RendreEtCompter(nullptr, 0, nullptr, 0, vus, nullptr)
-									 : sc.RendreEtCompter(sr.Data(), (uint32)sr.Size(), ti.Data(),
-														  (uint32)ti.Size(), vus, "nkterrain_vue_dessus.png");
+									 : sc.RendreEtCompter(sr.Data(), (uint32)sr.Size(), ti.Data(), (uint32)ti.Size(),
+														  vus, "nkterrain_vue_dessus.png");
 			const uint32 cote = (uint32)(dessus.k * (float32)sc.largeur + 0.5f);
 			const uint32 attendu = cote * cote;
 			const uint32 ecart = vus > attendu ? vus - attendu : attendu - vus;
 			const uint32 tolerance = attendu / 100u; // 1 %
 			if (muteVide) {
 				Cas("(t4) mutation vide -> 0", lu && vus == 0u,
-					NkFormat("pixels non-fond = {0} (attendu 0) . relecture={1}", vus,
-							 NkString(lu ? "ok" : "KO")));
+					NkFormat("pixels non-fond = {0} (attendu 0) . relecture={1}", vus, NkString(lu ? "ok" : "KO")));
 			} else {
 				Cas("(t4) vue de dessus", lu && ecart <= tolerance,
 					NkFormat("pixels non-fond = {0} . attendu {1} = ({2} px)^2 derive de k={3} et "
@@ -1371,9 +1368,8 @@ int main(int argc, char **argv) {
 				NkVector<SommetRendu> so;
 				Projeter(tv, oblique, so);
 				uint32 vus2 = 0, nuances2 = 0;
-				const bool lu2 =
-					sc.RendreEtCompter(so.Data(), (uint32)so.Size(), ti.Data(), (uint32)ti.Size(), vus2,
-									   "nkterrain_A_oblique.png", &nuances2);
+				const bool lu2 = sc.RendreEtCompter(so.Data(), (uint32)so.Size(), ti.Data(), (uint32)ti.Size(), vus2,
+													"nkterrain_A_oblique.png", &nuances2);
 				// ⚠️ CE QUE CETTE IMAGE NE PROUVE PAS, ET IL FAUT LE DIRE.
 				// A est un plan EXACT : toutes ses normales sont identiques, donc
 				// sa capture est UNIFORMEMENT verte -- c'est correct, et c'est
@@ -1401,9 +1397,8 @@ int main(int argc, char **argv) {
 					NkVector<SommetRendu> soB;
 					Projeter(tvB, oblique, soB);
 					uint32 vusB = 0, nuancesB = 0;
-					const bool luB =
-						sc.RendreEtCompter(soB.Data(), (uint32)soB.Size(), tiB.Data(), (uint32)tiB.Size(),
-										   vusB, "nkterrain_B_marche_oblique.png", &nuancesB);
+					const bool luB = sc.RendreEtCompter(soB.Data(), (uint32)soB.Size(), tiB.Data(), (uint32)tiB.Size(),
+														vusB, "nkterrain_B_marche_oblique.png", &nuancesB);
 					Cas("(t4) B oblique : le RELIEF se voit", luB && vusB > 0u && nuancesB >= 2u,
 						NkFormat("pixels non-fond = {0} . nuances de vert = {1} (attendu >= 2 : la marche a "
 								 "deux plateaux et une falaise, donc des normales differentes)",
@@ -1454,9 +1449,8 @@ int main(int argc, char **argv) {
 							ss[k].w[c] = poidsA[k].w[c];
 					}
 					uint32 vusS = 0, couleursS = 0;
-					const bool luS = sc.RendreSplat(ss.Data(), (uint32)ss.Size(), ti.Data(),
-													(uint32)ti.Size(), vusS, couleursS,
-													"nkterrain_A_splat_oblique.png");
+					const bool luS = sc.RendreSplat(ss.Data(), (uint32)ss.Size(), ti.Data(), (uint32)ti.Size(), vusS,
+													couleursS, "nkterrain_A_splat_oblique.png");
 					// ⚠️ ATTENDU >= 3, ET IL EST DERIVE, PAS REGLE. Sur le plan
 					// incline l'eclairage est CONSTANT (une seule normale) :
 					// toute variation de couleur vient donc de la splatmap
@@ -1493,9 +1487,8 @@ int main(int argc, char **argv) {
 							ssD[k].w[c] = poidsD[k].w[c];
 					}
 					uint32 vusD = 0, couleursD = 0;
-					const bool luD = sc.RendreSplat(ssD.Data(), (uint32)ssD.Size(), tiD.Data(),
-													(uint32)tiD.Size(), vusD, couleursD,
-													"nkterrain_D_splat_plat.png");
+					const bool luD = sc.RendreSplat(ssD.Data(), (uint32)ssD.Size(), tiD.Data(), (uint32)tiD.Size(),
+													vusD, couleursD, "nkterrain_D_splat_plat.png");
 					// NEGATIF de (p3) : une seule couche, une seule normale ->
 					// EXACTEMENT une couleur. Si ce cas rendait plus d'une
 					// couleur, le melange inventerait quelque chose.
@@ -1513,7 +1506,7 @@ int main(int argc, char **argv) {
 
 	Dire("");
 	Dire("== {0} cas executes, {1} ROUGES, {2} ignores . mutation={3} ==", gCas, gEchecs, gIgnores,
-				NkString(NomMutation(gMutation)));
+		 NkString(NomMutation(gMutation)));
 	if (gIgnores > 0u)
 		// ASCII pur : le puits console ne transporte pas l'UTF-8 (mesure -- les
 		// tirets cadratins sortaient « - » et les guillemets « ? »). Mieux vaut

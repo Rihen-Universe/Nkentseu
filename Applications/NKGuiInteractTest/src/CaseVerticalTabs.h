@@ -1,9 +1,16 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUIINTERACTTEST_CASEVERTICALTABS_H__
+#define __NKENTSEU_NKGUIINTERACTTEST_CASEVERTICALTABS_H__
+
 // -----------------------------------------------------------------------------
 // @File    CaseVerticalTabs.h
 // @Brief   (b19) Les onglets savent-ils se mettre en COLONNE, et le défaut
 //          reste-t-il la ligne ?
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // =============================================================================
@@ -47,6 +54,7 @@ static void CaseVerticalTabs() {
 			uint32 n = 0u;
 			NkRect r[8];
 	};
+
 	auto read = [](Scene &s) {
 		Releve v;
 		int32 n = 0;
@@ -60,8 +68,7 @@ static void CaseVerticalTabs() {
 	Releve h, v;
 	{
 		Scene s;
-		Check(s.Charger(kHoriz, (uint32)(sizeof(kHoriz) - 1u), 400, 300),
-			  "(v1) le document SANS la cle se charge");
+		Check(s.Charger(kHoriz, (uint32)(sizeof(kHoriz) - 1u), 400, 300), "(v1) le document SANS la cle se charge");
 		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
 		h = read(s);
@@ -79,12 +86,10 @@ static void CaseVerticalTabs() {
 
 	printf("        horizontal : %u onglet(s)", h.n);
 	for (uint32 i = 0; i < h.n; ++i)
-		printf("  (%.0f,%.0f %.0fx%.0f)", (double)h.r[i].x, (double)h.r[i].y, (double)h.r[i].w,
-			   (double)h.r[i].h);
+		printf("  (%.0f,%.0f %.0fx%.0f)", (double)h.r[i].x, (double)h.r[i].y, (double)h.r[i].w, (double)h.r[i].h);
 	printf("\n        vertical   : %u onglet(s)", v.n);
 	for (uint32 i = 0; i < v.n; ++i)
-		printf("  (%.0f,%.0f %.0fx%.0f)", (double)v.r[i].x, (double)v.r[i].y, (double)v.r[i].w,
-			   (double)v.r[i].h);
+		printf("  (%.0f,%.0f %.0fx%.0f)", (double)v.r[i].x, (double)v.r[i].y, (double)v.r[i].w, (double)v.r[i].h);
 	printf("\n");
 
 	// ── (v1) LE NEGATIF : une LIGNE ────────────────────────────────────
@@ -105,19 +110,20 @@ static void CaseVerticalTabs() {
 	if (v.n >= 3u) {
 		const float32 d01 = v.r[1].w - v.r[0].w, d12 = v.r[2].w - v.r[1].w;
 		const float32 a01 = d01 < 0.f ? -d01 : d01, a12 = d12 < 0.f ? -d12 : d12;
-		Check(a01 <= 0.5f && a12 <= 0.5f,
-			  "(v3) EN COLONNE TOUS ONT LA MEME LARGEUR — sinon c'est un escalier");
+		Check(a01 <= 0.5f && a12 <= 0.5f, "(v3) EN COLONNE TOUS ONT LA MEME LARGEUR — sinon c'est un escalier");
 	}
 	// Et la contre-epreuve : en LIGNE, les largeurs DIFFERENT (elles suivent le
 	// libelle). Sans ce critere, une version qui mettrait tout le monde a la
 	// meme largeur dans les deux sens passerait (v3) sans rien prouver.
 	if (h.n >= 2u) {
 		const float32 d = h.r[1].w - h.r[0].w;
-		Check((d < -0.5f || d > 0.5f),
-			  "(v3) EN LIGNE elles different — la largeur suit le libelle");
+		Check((d < -0.5f || d > 0.5f), "(v3) EN LIGNE elles different — la largeur suit le libelle");
 	}
 }
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
+
+#endif // __NKENTSEU_NKGUIINTERACTTEST_CASEVERTICALTABS_H__

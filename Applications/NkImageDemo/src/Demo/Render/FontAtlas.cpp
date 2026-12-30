@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// FontAtlas.cpp
-// -----------------------------------------------------------------------------
-// Implementation : wrap NkFontAtlas + upload de l'atlas alpha-mask dans une
-// texture GL_R8 utilisable par le shader textured du GLRenderer2D.
-// =============================================================================
+/**
+ * @file FontAtlas.cpp
+ * @brief Implementation : wrap NkFontAtlas + upload de l'atlas alpha-mask dans une
+ *        texture GL_R8 utilisable par le shader textured du GLRenderer2D.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

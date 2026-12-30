@@ -1,8 +1,14 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUIINTERACTTEST_CASEMENUBAR_H__
+#define __NKENTSEU_NKGUIINTERACTTEST_CASEMENUBAR_H__
 // -----------------------------------------------------------------------------
 // @File    CaseMenuBar.h
 // @Brief   (b18) La barre de menus qui CONNAIT SA LIMITE, et le puits « … ».
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // =============================================================================
@@ -50,16 +56,16 @@
 // assez peu pour tenir dans une large. Le corps est le meme dans les six cas :
 // ce qui change d'un cas a l'autre est la BANDE et les deux cles, jamais le
 // contenu. Comparer deux documents differents n'aurait rien prouve.
-#define NKCBM_TEN_MENUS                                                                            \
-	"  Menu \"m1\" { label = \"Fichier\"\n    MenuItem \"i1\" { label = \"Nouveau\" }\n  }\n"       \
-	"  Menu \"m2\" { label = \"Edition\"\n    MenuItem \"i2\" { label = \"Annuler\" }\n  }\n"       \
-	"  Menu \"m3\" { label = \"Affichage\"\n    MenuItem \"i3\" { label = \"Zoom\" }\n  }\n"        \
-	"  Menu \"m4\" { label = \"Objet\"\n    MenuItem \"i4\" { label = \"Grouper\" }\n  }\n"         \
-	"  Menu \"m5\" { label = \"Cible\"\n    MenuItem \"i5\" { label = \"Classe\" }\n  }\n"          \
-	"  Menu \"m6\" { label = \"Comportement\"\n    MenuItem \"i6\" { label = \"Simuler\" }\n  }\n"  \
-	"  Menu \"m7\" { label = \"IA\"\n    MenuItem \"i7\" { label = \"Generer\" }\n  }\n"            \
-	"  Menu \"m8\" { label = \"Fenetre\"\n    MenuItem \"i8\" { label = \"Disposition\" }\n  }\n"   \
-	"  Menu \"m9\" { label = \"Aide\"\n    MenuItem \"i9\" { label = \"A propos\" }\n  }\n"         \
+#define NKCBM_TEN_MENUS                                                                                                \
+	"  Menu \"m1\" { label = \"Fichier\"\n    MenuItem \"i1\" { label = \"Nouveau\" }\n  }\n"                          \
+	"  Menu \"m2\" { label = \"Edition\"\n    MenuItem \"i2\" { label = \"Annuler\" }\n  }\n"                          \
+	"  Menu \"m3\" { label = \"Affichage\"\n    MenuItem \"i3\" { label = \"Zoom\" }\n  }\n"                           \
+	"  Menu \"m4\" { label = \"Objet\"\n    MenuItem \"i4\" { label = \"Grouper\" }\n  }\n"                            \
+	"  Menu \"m5\" { label = \"Cible\"\n    MenuItem \"i5\" { label = \"Classe\" }\n  }\n"                             \
+	"  Menu \"m6\" { label = \"Comportement\"\n    MenuItem \"i6\" { label = \"Simuler\" }\n  }\n"                     \
+	"  Menu \"m7\" { label = \"IA\"\n    MenuItem \"i7\" { label = \"Generer\" }\n  }\n"                               \
+	"  Menu \"m8\" { label = \"Fenetre\"\n    MenuItem \"i8\" { label = \"Disposition\" }\n  }\n"                      \
+	"  Menu \"m9\" { label = \"Aide\"\n    MenuItem \"i9\" { label = \"A propos\" }\n  }\n"                            \
 	"  Menu \"m10\" { label = \"Vues\"\n    MenuItem \"i10\" { label = \"Hierarchie\" }\n  }\n"
 
 static const char *const kNkcbmWell = "\xE2\x80\xA6"; // « … » tel que le widget l'ecrit
@@ -71,8 +77,8 @@ static const char *const kNkcbmWell = "\xE2\x80\xA6"; // « … » tel que le wi
 /// ⚠️ ON EXCLUT LE PUITS LUI-MEME DU BORD MESURE, et c'est motive : il a le droit
 ///    de se serrer contre la limite (c'est meme sa fonction). Le melanger aux
 ///    titres rendrait (m2) vert par construction.
-static void NkcbmMeasureBand(const NkGuiContext &ctx, float32 &maxEdge, uint32 &titles,
-							  bool &wellPresent, NkRect &wellRect) {
+static void NkcbmMeasureBand(const NkGuiContext &ctx, float32 &maxEdge, uint32 &titles, bool &wellPresent,
+							 NkRect &wellRect) {
 	maxEdge = 0.f;
 	titles = 0u;
 	wellPresent = false;
@@ -88,10 +94,9 @@ static void NkcbmMeasureBand(const NkGuiContext &ctx, float32 &maxEdge, uint32 &
 		// maquette validee. C'est le cas de (m6) (reserve absurde : aucun titre ne tient) ; le puits y existe toujours
 		// et reste atteignable, c'est ce que (m6) mesure -- son nom seul a change.
 		// ANCIEN : isWell = libelle == « … » seulement.
-		const bool isDots = (notes[i].label[0] == '\xE2' && notes[i].label[1] == '\x80'
-								&& notes[i].label[2] == '\xA6');
-		const bool isSingleMenu = (notes[i].label[0] == '\xE2' && notes[i].label[1] == '\x98'
-									&& notes[i].label[2] == '\xB0');
+		const bool isDots = (notes[i].label[0] == '\xE2' && notes[i].label[1] == '\x80' && notes[i].label[2] == '\xA6');
+		const bool isSingleMenu =
+			(notes[i].label[0] == '\xE2' && notes[i].label[1] == '\x98' && notes[i].label[2] == '\xB0');
 		const bool isWell = isDots || isSingleMenu;
 		if (isWell) {
 			wellPresent = true;
@@ -134,8 +139,7 @@ static void CaseMenuBar() {
 								   "  MenuBar \"barre\" {\n" NKCBM_TEN_MENUS "  }\n"
 								   "}\n";
 		Scene s;
-		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 1400, 120),
-			  "(m1) le document a dix menus se charge");
+		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 1400, 120), "(m1) le document a dix menus se charge");
 		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
 		float32 edge = 0.f;
@@ -159,8 +163,7 @@ static void CaseMenuBar() {
 								   "  MenuBar \"barre\" {\n" NKCBM_TEN_MENUS "  }\n"
 								   "}\n";
 		Scene s;
-		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 300, 120),
-			  "(m2) le meme document, dans une bande ETROITE");
+		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 300, 120), "(m2) le meme document, dans une bande ETROITE");
 		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
 		float32 edge = 0.f;
@@ -171,10 +174,8 @@ static void CaseMenuBar() {
 		const float32 limit = s.ctx.menuBarLimit;
 		printf("        [etroit] titres = %u, bord droit = %.1f, limite = %.1f, puits en x = "
 			   "%.1f (l = %.1f), verses = %d\n",
-			   titles, (double)edge, (double)limit, (double)rp.x, (double)rp.w,
-			   s.ctx.menuBarOverflowCount);
-		Check(titles > 0u && titles < 10u,
-			  "(m2) une PARTIE des titres tient — ni tout, ni rien");
+			   titles, (double)edge, (double)limit, (double)rp.x, (double)rp.w, s.ctx.menuBarOverflowCount);
+		Check(titles > 0u && titles < 10u, "(m2) une PARTIE des titres tient — ni tout, ni rien");
 		Check(well, "(m2) ET LE « … » EST APPARU");
 		// 🔴 LE CRITERE DE RODOLF, MOT POUR MOT : « ca ne doit jamais se
 		//    chevaucher ». Il se lit sur les RECTANGLES du releve, parce qu'un
@@ -215,10 +216,9 @@ static void CaseMenuBar() {
 		//    attendu s'ecrit avec SA condition*, et la condition manquait ici :
 		//    une reserve qui force VRAIMENT le depassement.
 		const float32 expected = 300.f;
-		printf("        [reserve 1100 sur 1400] titres = %u, bord droit = %.1f, limite = %.1f\n",
-			   titles, (double)edge, (double)s.ctx.menuBarLimit);
-		CheckEqF(s.ctx.menuBarLimit, expected, 0.5f,
-				 "(m3) LA CLE DU DOCUMENT A ETE LUE — la limite est a 1400 - 1100");
+		printf("        [reserve 1100 sur 1400] titres = %u, bord droit = %.1f, limite = %.1f\n", titles, (double)edge,
+			   (double)s.ctx.menuBarLimit);
+		CheckEqF(s.ctx.menuBarLimit, expected, 0.5f, "(m3) LA CLE DU DOCUMENT A ETE LUE — la limite est a 1400 - 1100");
 		Check(edge <= expected, "(m3) et aucun titre n'ecrit dans la reserve");
 		Check(well, "(m3) le « … » a pris le relais");
 		s.exe.Disconnect(s.ctx);
@@ -247,8 +247,8 @@ static void CaseMenuBar() {
 		bool well = false;
 		NkRect rp{};
 		NkcbmMeasureBand(s.ctx, edge, titles, well, rp);
-		printf("        [maxMenus 3, bande large] titres = %u, puits = %s, verses = %d\n", titles,
-			   well ? "OUI" : "non", s.ctx.menuBarOverflowCount);
+		printf("        [maxMenus 3, bande large] titres = %u, puits = %s, verses = %d\n", titles, well ? "OUI" : "non",
+			   s.ctx.menuBarOverflowCount);
 		CheckEqU(titles, 3u, "(m4) EXACTEMENT TROIS TITRES — c'est le NOMBRE qui a tranche");
 		Check(well, "(m4) et le « … » porte les sept autres");
 		CheckEqU((uint32)s.ctx.menuBarOverflowCount, 7u, "(m4) sept menus verses, aucun perdu");
@@ -267,8 +267,7 @@ static void CaseMenuBar() {
 								   "    maxMenus = 3\n" NKCBM_TEN_MENUS "  }\n"
 								   "}\n";
 		Scene s;
-		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 1400, 120),
-			  "(m5) le meme document a plafond trois");
+		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 1400, 120), "(m5) le meme document a plafond trois");
 		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
 		float32 edge = 0.f;
@@ -296,8 +295,7 @@ static void CaseMenuBar() {
 		s.Image();
 		const uint32 inWell = NkcbmCountInWell(s.ctx);
 		printf("        [puits ouvert] menus au niveau 0 = %u\n", inWell);
-		CheckEqU(inWell, 7u,
-				 "(m5) LES SEPT MENUS VERSES SONT ATTEIGNABLES — rien n'a ete masque");
+		CheckEqU(inWell, 7u, "(m5) LES SEPT MENUS VERSES SONT ATTEIGNABLES — rien n'a ete masque");
 		s.exe.Disconnect(s.ctx);
 	}
 
@@ -324,8 +322,7 @@ static void CaseMenuBar() {
 		NkcbmMeasureBand(s.ctx, edge, titles, well, rp);
 		printf("        [reserve absurde] titres = %u, puits en x = %.1f (l = %.1f), bande x = "
 			   "%.1f (l = %.1f)\n",
-			   titles, (double)rp.x, (double)rp.w, (double)s.ctx.menuBarRect.x,
-			   (double)s.ctx.menuBarRect.w);
+			   titles, (double)rp.x, (double)rp.w, (double)s.ctx.menuBarRect.x, (double)s.ctx.menuBarRect.w);
 		Check(well, "(m6) LE « … » EXISTE QUAND MEME");
 		// ⚠️ `puits &&` N'EST PAS UNE REDONDANCE : C'EST CE QUI REND LE CRITERE
 		//    CAPABLE D'ECHOUER. Sans lui, un puits ABSENT laisse un rectangle nul
@@ -333,13 +330,16 @@ static void CaseMenuBar() {
 		//    au vert exactement dans le cas ou il devait accuser, et c'est ce qui
 		//    est arrive au premier passage de ce banc : le puits manquait, et
 		//    seule la ligne d'au-dessus l'a dit.
-		Check(well && rp.w > 0.f && rp.x >= s.ctx.menuBarRect.x
-				  && rp.x + rp.w <= s.ctx.menuBarRect.x + s.ctx.menuBarRect.w,
+		Check(well && rp.w > 0.f && rp.x >= s.ctx.menuBarRect.x &&
+				  rp.x + rp.w <= s.ctx.menuBarRect.x + s.ctx.menuBarRect.w,
 			  "(m6) et il est DANS la bande — les menus restent atteignables");
 		s.exe.Disconnect(s.ctx);
 	}
 }
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
+
+#endif // __NKENTSEU_NKGUIINTERACTTEST_CASEMENUBAR_H__

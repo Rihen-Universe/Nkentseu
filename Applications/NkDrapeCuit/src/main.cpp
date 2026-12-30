@@ -1,61 +1,64 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkDrapeCuit — le DRAPÉ CUIT (03/12/2026, § T de Tests/agents_14-10/MANDATS_01-12.md :
-// « les tissus dans le moteur » ; Rodolf, 02/12 : « oui, c'est absolument ce que je veux »).
-//
-// Un tissu (NkCloth, XPBD, NKPhysics) tombe UNE fois sur les objets d'une scène fixe, puis
-// sa forme de repos est écrite en .obj : la scène la rend comme n'importe quel maillage, le
-// rendu ne coûte rien de plus. C'est la couette et le plaid du lit de la maison, puis les
-// coussins et les vêtements sur cintres.
-//
-//   NkDrapeCuit.exe <patron.txt> [--mutation sans_maillage|sans_auto|energie]
-//
-// LE PATRON (texte, une directive par ligne, # = commentaire) :
-//   nom <groupe>                       nom du groupe écrit dans le .obj
-//   duree <s>  pas <dt>  sous_pas <n>  iterations <n>  gravite <x y z>
-//   compliance <structurelle> <cisaillement> <flexion>    (m/N, XPBD : 0 = rigide)
-//   amortissement <1/s>  frottement <mu>  epaisseur <m>  auto_collision <0|1>
-//   grille <nx> <ny> <ox oy oz> <dux duy duz> <dvx dvy dvz> <masse>   nappe plane
-//   grille_obj <fichier> <nx> <ny> <masse>   positions de REPOS lues (lignes « v »,
-//                                            particule (i, j) = v n° j nx + i) : un plaid plié
-//   tassement <fraction> <amplitude m> <longueur m> <graine>   le tissu posé plus serré que
-//                                            sa taille (en travers de son plan) : il a du mou
-//   froissage <amplitude m> <longueur m> <graine>   relief initial le long de la normale
-//   maillage <fichier.obj> <préfixe> [<préfixe>...]  les groupes dont le nom commence par
-//                                            un préfixe deviennent le maillage de collision
-//                                            (NkBodyProximity : distance EXACTE, signée)
-//   plan <px py pz> <nx ny nz>   boite <cx cy cz> <hx hy hz>   sphere <cx cy cz> <r>
-//   sortie <fichier.obj>  journal <fichier.txt>  journal_pas <s>
-//
-// LA PRÉCISION : la scène est en coordonnées du document (x ~ 13 m, z ~ -15 m). En float32,
-// un ulp y vaut 2e-6 m, et la chute d'un sous-pas (g h², h = 1/960 s) 1e-5 m : cinq ulps. Le
-// tissu est donc simulé dans un repère LOCAL centré sur la nappe (tout est translaté à la
-// lecture, et rendu à l'écriture).
-//
-// LE JOURNAL (lu par le banc, Tissus_03-12\outils\tx_banc.py) : énergie cinétique et
-// potentielle toutes les `journal_pas` secondes, puis l'AUDIT de la forme finale, calculé ici
-// et non pas déduit des statistiques du solveur :
-//   dmin_maillage    distance signée minimale des particules libres au maillage de collision
-//   dedans_maillage  particules dont le centre est SOUS la surface (distance < 0)
-//   penet_formes     pénétration maximale des centres dans les plans et les boîtes
-//   inter_auto       arêtes du tissu qui traversent un triangle du tissu (sans sommet commun)
-//   inter_maillage   arêtes du tissu qui traversent un triangle du maillage de collision
-// Les mutations (contre-épreuves) : sans_maillage (le maillage n'est pas branché : le tissu
-// traverse le lit), sans_auto (l'auto-collision coupée : les couches d'un plaid plié se
-// confondent), energie (amortissement négatif : l'énergie doit monter), sans_orientation (les
-// groupes tournés vers l'intérieur ne sont pas retournés : voir OrientGroup), ancien_contact
-// (03/12/2026 : le contact d'avant, frottement à la profondeur r et projection qui injecte de la vitesse).
-// (03/12/2026) Le COUSSIN : « coussin <bombe> » coud deux panneaux de la grille par leur bord, et
-// « pression <cible m³> <compliance> [rampe s] » le gonfle (contrainte de volume de NkCloth ; la rampe
-// mène la cible du volume cousu à la cible en <rampe> s ; mutation sans_rampe = la cible dès le départ).
-// (04/12/2026) « pregonflage <s> » : le coussin gonflé sans gravité puis lâché au repos ; mutations
-// ancien_signe (le côté lu sur un seul triangle, NkBodySDF.h), frottement_passe (NkCloth.h, frictionSubstepDepth),
-// sans_pregonflage, sans_amort_flexion (« amort_flexion <beta> », XPBD éq. 26 sur la flexion) ; l'audit compte aussi dedans_enroulement (le nombre d'enroulement, sans code commun avec la requête).
-//
-// (04/12/2026) « pregonflage <s> pose » : le prégonflage garde la gravité (le coussin s'affaisse
-// pendant le gonflage amorti, il part au repos déjà posé) ; mutation preg_sans_pesanteur.
-// Zéro STL : NkVector, NkFile ; le C (stdio) pour formater, comme les sondes du dépôt.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkDrapeCuit — le DRAPÉ CUIT (03/12/2026, § T de Tests/agents_14-10/MANDATS_01-12.md :
+ *        « les tissus dans le moteur » ; Rodolf, 02/12 : « oui, c'est absolument ce que je veux »).
+ * @details Un tissu (NkCloth, XPBD, NKPhysics) tombe UNE fois sur les objets d'une scène fixe, puis
+ *          sa forme de repos est écrite en .obj : la scène la rend comme n'importe quel maillage, le
+ *          rendu ne coûte rien de plus. C'est la couette et le plaid du lit de la maison, puis les
+ *          coussins et les vêtements sur cintres.
+ *
+ *            NkDrapeCuit.exe <patron.txt> [--mutation sans_maillage|sans_auto|energie]
+ *
+ *          LE PATRON (texte, une directive par ligne, # = commentaire) :
+ *            nom <groupe>                       nom du groupe écrit dans le .obj
+ *            duree <s>  pas <dt>  sous_pas <n>  iterations <n>  gravite <x y z>
+ *            compliance <structurelle> <cisaillement> <flexion>    (m/N, XPBD : 0 = rigide)
+ *            amortissement <1/s>  frottement <mu>  epaisseur <m>  auto_collision <0|1>
+ *            grille <nx> <ny> <ox oy oz> <dux duy duz> <dvx dvy dvz> <masse>   nappe plane
+ *            grille_obj <fichier> <nx> <ny> <masse>   positions de REPOS lues (lignes « v »,
+ *                                                     particule (i, j) = v n° j nx + i) : un plaid plié
+ *            tassement <fraction> <amplitude m> <longueur m> <graine>   le tissu posé plus serré que
+ *                                                     sa taille (en travers de son plan) : il a du mou
+ *            froissage <amplitude m> <longueur m> <graine>   relief initial le long de la normale
+ *            maillage <fichier.obj> <préfixe> [<préfixe>...]  les groupes dont le nom commence par
+ *                                                     un préfixe deviennent le maillage de collision
+ *                                                     (NkBodyProximity : distance EXACTE, signée)
+ *            plan <px py pz> <nx ny nz>   boite <cx cy cz> <hx hy hz>   sphere <cx cy cz> <r>
+ *            sortie <fichier.obj>  journal <fichier.txt>  journal_pas <s>
+ *
+ *          LA PRÉCISION : la scène est en coordonnées du document (x ~ 13 m, z ~ -15 m). En float32,
+ *          un ulp y vaut 2e-6 m, et la chute d'un sous-pas (g h², h = 1/960 s) 1e-5 m : cinq ulps. Le
+ *          tissu est donc simulé dans un repère LOCAL centré sur la nappe (tout est translaté à la
+ *          lecture, et rendu à l'écriture).
+ *
+ *          LE JOURNAL (lu par le banc, Tissus_03-12\outils\tx_banc.py) : énergie cinétique et
+ *          potentielle toutes les `journal_pas` secondes, puis l'AUDIT de la forme finale, calculé ici
+ *          et non pas déduit des statistiques du solveur :
+ *            dmin_maillage    distance signée minimale des particules libres au maillage de collision
+ *            dedans_maillage  particules dont le centre est SOUS la surface (distance < 0)
+ *            penet_formes     pénétration maximale des centres dans les plans et les boîtes
+ *            inter_auto       arêtes du tissu qui traversent un triangle du tissu (sans sommet commun)
+ *            inter_maillage   arêtes du tissu qui traversent un triangle du maillage de collision
+ *          Les mutations (contre-épreuves) : sans_maillage (le maillage n'est pas branché : le tissu
+ *          traverse le lit), sans_auto (l'auto-collision coupée : les couches d'un plaid plié se
+ *          confondent), energie (amortissement négatif : l'énergie doit monter), sans_orientation (les
+ *          groupes tournés vers l'intérieur ne sont pas retournés : voir OrientGroup), ancien_contact
+ *          (03/12/2026 : le contact d'avant, frottement à la profondeur r et projection qui injecte de la vitesse).
+ *          (03/12/2026) Le COUSSIN : « coussin <bombe> » coud deux panneaux de la grille par leur bord, et
+ *          « pression <cible m³> <compliance> [rampe s] » le gonfle (contrainte de volume de NkCloth ; la rampe
+ *          mène la cible du volume cousu à la cible en <rampe> s ; mutation sans_rampe = la cible dès le départ).
+ *          (04/12/2026) « pregonflage <s> » : le coussin gonflé sans gravité puis lâché au repos ; mutations
+ *          ancien_signe (le côté lu sur un seul triangle, NkBodySDF.h), frottement_passe (NkCloth.h, frictionSubstepDepth),
+ *          sans_pregonflage, sans_amort_flexion (« amort_flexion <beta> », XPBD éq. 26 sur la flexion) ; l'audit compte aussi
+ *          dedans_enroulement (le nombre d'enroulement, sans code commun avec la requête).
+ *
+ *          (04/12/2026) « pregonflage <s> pose » : le prégonflage garde la gravité (le coussin s'affaisse
+ *          pendant le gonflage amorti, il part au repos déjà posé) ; mutation preg_sans_pesanteur.
+ *          Zéro STL : NkVector, NkFile ; le C (stdio) pour formater, comme les sondes du dépôt.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NkCloth.h"
 #include "NKPhysics/NkBodySDF.h"
 #include "NKFileSystem/NkFile.h"
@@ -73,6 +76,7 @@ namespace {
 	// ── texte ──────────────────────────────────────────────────────────────────
 	struct Text {
 			NkVector<char> c;
+
 			void Fmt(const char *fmt, ...) {
 				char buf[1024];
 				va_list ap;
@@ -82,6 +86,7 @@ namespace {
 				for (int k = 0; k < n && k < (int)sizeof(buf) - 1; ++k)
 					c.PushBack(buf[k]);
 			}
+
 			bool Write(const char *path) {
 				c.PushBack('\0');
 				const bool ok = NkFile::WriteAllText(path, c.Data());
@@ -97,6 +102,7 @@ namespace {
 		}
 		return *a == *b;
 	}
+
 	bool CommencePar(const char *s, const char *p) {
 		while (*p) {
 			if (*s != *p)
@@ -106,6 +112,7 @@ namespace {
 		}
 		return true;
 	}
+
 	void Copy(char *dst, uint32 cap, const char *src) {
 		uint32 k = 0;
 		while (src[k] && k + 1 < cap) {
@@ -164,9 +171,11 @@ namespace {
 			ok = false;
 		return sgn * v;
 	}
+
 	float32 Count(const char *s, bool &ok) {
 		return (float32)SimpleNumber(s, ok);
 	}
+
 	int32 Entier(const char *s, bool &ok) {
 		int32 sgn = 1, v = 0;
 		if (*s == '-') {
@@ -187,6 +196,7 @@ namespace {
 			NkVector<char> buf;
 			NkVector<uint32> start, count; // par ligne : premier mot, nombre de mots
 			NkVector<const char *> mots;
+
 			bool Read(const char *path) {
 				NkVector<nk_uint8> b = NkFile::ReadAllBytes(path);
 				if (b.Size() == 0)
@@ -223,12 +233,15 @@ namespace {
 				}
 				return true;
 			}
+
 			uint32 Count() const {
 				return (uint32)start.Size();
 			}
+
 			uint32 N(uint32 l) const {
 				return count[l];
 			}
+
 			const char *M(uint32 l, uint32 m) const {
 				return mots[start[l] + m];
 			}
@@ -242,10 +255,12 @@ namespace {
 		h ^= h >> 15;
 		return (float32)(h & 0xFFFFFFu) / (float32)0xFFFFFF * 2.f - 1.f;
 	}
+
 	int32 Floor(float32 x) {
 		const int32 i = (int32)x;
 		return (x < (float32)i) ? i - 1 : i;
 	}
+
 	float32 ValueNoise(float32 x, float32 y, uint32 seed) {
 		const int32 ix = Floor(x), iy = Floor(y);
 		float32 fx = x - (float32)ix, fy = y - (float32)iy;
@@ -255,6 +270,7 @@ namespace {
 		const float32 c = Hache(ix, iy + 1, seed), d = Hache(ix + 1, iy + 1, seed);
 		return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fy;
 	}
+
 	// trois octaves (L, L/2, L/4), poids 1, 1/2, 1/4, normalisées : |bruit| <= 1
 	float32 Bruit(float32 u, float32 v, float32 L, uint32 seed) {
 		float32 s = 0.f, w = 1.f, tot = 0.f, f = 1.f / L;
@@ -280,6 +296,7 @@ namespace {
 		}
 		return sgn > 0 ? v - 1 : nv - v;
 	}
+
 	// L'ORIENTATION d'un groupe : NkBodyProximity signe la distance par la normale du triangle le
 	// plus proche, donc un groupe tourné vers l'intérieur fait passer le DEHORS pour le dedans, et la
 	// projection pousse le tissu DANS l'objet. Mesuré le 03/12 sur le lit de la suite : le matelas, le
@@ -287,6 +304,7 @@ namespace {
 	// la couette y explosait (étirement 257 % à 0,3 s, 1 522 traversées). Un groupe de volume signé
 	// négatif est donc retourné (indices 1 et 2 échangés) ; un groupe ouvert (volume ~ 0) est gardé.
 	bool gNoOrientation = false; // la mutation « sans_orientation » (contre-épreuve) : rien n'est retourné
+
 	uint32 OrientGroup(const NkVector<NkVec3f> &V, NkVector<uint32> &I, uint32 t0) {
 		if (gNoOrientation)
 			return 0;
@@ -316,8 +334,8 @@ namespace {
 
 	// Ajoute à (V, I) les triangles des groupes dont le nom commence par un des préfixes, chaque groupe
 	// orienté vers le dehors (OrientGroup) ; `nFlipped` compte les groupes retournés.
-	bool ReadMesh(const char *path, const char *const *pref, uint32 npref, NkVector<NkVec3f> &V,
-					  NkVector<uint32> &I, uint32 &nFaces, uint32 &nFlipped) {
+	bool ReadMesh(const char *path, const char *const *pref, uint32 npref, NkVector<NkVec3f> &V, NkVector<uint32> &I,
+				  uint32 &nFaces, uint32 &nFlipped) {
 		Lines L;
 		if (!L.Read(path))
 			return false;
@@ -373,18 +391,22 @@ namespace {
 
 	// ── l'audit des traversées : arête contre triangle (Möller et Trumbore 1997) ────────
 	// (04/12/2026) Le calcul passe en DOUBLE (positions float32 converties, sans perte) et le seuil du
-	// déterminant devient RELATIF : det^2 <= 1e-18 * |d|^2 * |e1|^2 * |e2|^2 (|det| <= 1e-9 * |d||e1||e2|, sans racine).
-	// Cause : deux revers v10 comptaient 1 auto-traversée fausse (une diagonale et le triangle du carreau voisin, sans
-	// sommet commun, dans un pan plat) : en float32 det = 2,8e-14, du bruit ; en double v = -0,998, hors du triangle.
-	// L'ancien code (float32, seuil absolu 1e-14f) est gardé en commentaire à la suite (« ne supprime pas »).
+	// déterminant devient RELATIF : det^2 <= 1e-18 * |d|^2 * |e1|^2 * |e2|^2 (|det| <= 1e-9 * |d||e1||e2|, sans
+	// racine). Cause : deux revers v10 comptaient 1 auto-traversée fausse (une diagonale et le triangle du carreau
+	// voisin, sans sommet commun, dans un pan plat) : en float32 det = 2,8e-14, du bruit ; en double v = -0,998, hors
+	// du triangle. L'ancien code (float32, seuil absolu 1e-14f) est gardé en commentaire à la suite (« ne supprime pas
+	// »).
 	bool SegmentTriangle(const NkVec3f &p, const NkVec3f &q, const NkVec3f &a, const NkVec3f &b, const NkVec3f &c) {
 		const float64 px = (float64)p.x, py = (float64)p.y, pz = (float64)p.z;
 		const float64 dx = (float64)q.x - px, dy = (float64)q.y - py, dz = (float64)q.z - pz;
-		const float64 e1x = (float64)b.x - (float64)a.x, e1y = (float64)b.y - (float64)a.y, e1z = (float64)b.z - (float64)a.z;
-		const float64 e2x = (float64)c.x - (float64)a.x, e2y = (float64)c.y - (float64)a.y, e2z = (float64)c.z - (float64)a.z;
+		const float64 e1x = (float64)b.x - (float64)a.x, e1y = (float64)b.y - (float64)a.y,
+					  e1z = (float64)b.z - (float64)a.z;
+		const float64 e2x = (float64)c.x - (float64)a.x, e2y = (float64)c.y - (float64)a.y,
+					  e2z = (float64)c.z - (float64)a.z;
 		const float64 hx = dy * e2z - dz * e2y, hy = dz * e2x - dx * e2z, hz = dx * e2y - dy * e2x; // d x e2
 		const float64 det = e1x * hx + e1y * hy + e1z * hz;
-		const float64 nd = dx * dx + dy * dy + dz * dz, n1 = e1x * e1x + e1y * e1y + e1z * e1z, n2 = e2x * e2x + e2y * e2y + e2z * e2z;
+		const float64 nd = dx * dx + dy * dy + dz * dz, n1 = e1x * e1x + e1y * e1y + e1z * e1z,
+					  n2 = e2x * e2x + e2y * e2y + e2z * e2z;
 		if (det * det <= 1e-18 * nd * n1 * n2)
 			return false;
 		const float64 f = 1.0 / det;
@@ -399,6 +421,7 @@ namespace {
 		const float64 t = f * (e2x * qx + e2y * qy + e2z * qz);
 		return t >= 0.0 && t <= 1.0;
 	}
+
 	// ANCIEN (avant le 04/12/2026) :
 	// bool SegmentTriangle(const NkVec3f &p, const NkVec3f &q, const NkVec3f &a, const NkVec3f &b, const NkVec3f &c) {
 	//	const NkVec3f d = q - p, e1 = b - a, e2 = c - a;
@@ -424,9 +447,11 @@ namespace {
 			float32 cell = 0.02f, inv = 50.f;
 			static constexpr uint32 kTable = 1u << 20;
 			NkVector<uint32> start, sort;
+
 			static uint32 H(int32 i, int32 j, int32 k) {
 				return ((uint32)i * 73856093u ^ (uint32)j * 19349663u ^ (uint32)k * 83492791u) & (kTable - 1u);
 			}
+
 			void Build(const NkVec3f *V, const uint32 *I, uint32 nt, float32 c) {
 				cell = c;
 				inv = 1.f / c;
@@ -480,7 +505,8 @@ namespace {
 	// (04/12/2026) `quoi` (facultatif) : les 8 premières traversées (arête, triangle), pour les dire
 	// au journal (ligne TRAVERSEE) ; le compte est inchangé.
 	uint32 CountCrossings(const NkVec3f *EV, const uint32 *EA, const uint32 *EB, uint32 ne, const NkVec3f *TV,
-							 const uint32 *TI, uint32 nt, const TriangleGrid &G, bool same, NkVector<uint32> *quoi = nullptr) {
+						  const uint32 *TI, uint32 nt, const TriangleGrid &G, bool same,
+						  NkVector<uint32> *quoi = nullptr) {
 		NkVector<uint32> vu;
 		vu.Resize(nt);
 		for (uint32 t = 0; t < nt; ++t)
@@ -501,7 +527,8 @@ namespace {
 								continue;
 							vu[t] = e;
 							const uint32 a = TI[t * 3], b = TI[t * 3 + 1], c = TI[t * 3 + 2];
-							if (same && (a == EA[e] || a == EB[e] || b == EA[e] || b == EB[e] || c == EA[e] || c == EB[e]))
+							if (same &&
+								(a == EA[e] || a == EB[e] || b == EA[e] || b == EB[e] || c == EA[e] || c == EB[e]))
 								continue;
 							if (SegmentTriangle(p, q, TV[a], TV[b], TV[c])) {
 								touche = true;
@@ -561,10 +588,10 @@ namespace {
 			float32 preInflation = 0.f;
 			// (04/12/2026) « pregonflage <durée> pose » : le prégonflage GARDE la gravité (le coussin est
 			// gonflé là où il est posé, sous l'amortissement fort). Mesuré le 04/12 (T\diag_or) : gonflé sans gravité,
-			// le grand oreiller part dans une forme sans affaissement ; posé, il s'affaisse d'un coup et le volume, quasi
-			// incompressible, chasse les coutures de côté (pic 2,35 m/s à 0,117 s ; compliance du volume x100 : 0,75).
-			// Posé pendant le prégonflage, il part déjà affaissé, au repos. Sans le mot « pose » : l'ancien chemin ;
-			// mutation preg_sans_pesanteur = l'ancien chemin malgré le mot.
+			// le grand oreiller part dans une forme sans affaissement ; posé, il s'affaisse d'un coup et le volume,
+			// quasi incompressible, chasse les coutures de côté (pic 2,35 m/s à 0,117 s ; compliance du volume x100 :
+			// 0,75). Posé pendant le prégonflage, il part déjà affaissé, au repos. Sans le mot « pose » : l'ancien
+			// chemin ; mutation preg_sans_pesanteur = l'ancien chemin malgré le mot.
 			bool prePose = false;
 			// (04/12/2026) « amort_flexion <zeta, 1 = critique> » : l'amortissement propre des contraintes de
 			// flexion (NkClothParams::bendDamping, XPBD éq. 26) ; 0 = l'ancien chemin ; mutation sans_amort_flexion.
@@ -576,9 +603,9 @@ namespace {
 			// silence). Mutation defaut_commun : la directive est lue puis ignorée (la contre-épreuve du témoin).
 			int32 frictionMode = -1;
 			// (04/12/2026) LE VÊTEMENT PENDU (la chemise sur cintre) : « anneau 1 » coud la colonne 0 de la
-			// grille à la dernière (un tube : structurelles, diagonales, flexion à travers la couture, longueurs de repos
-			// lues sur la grille de départ) ; « epingle_rangee <j> » épingle la rangée j (la ligne d'épaule tenue par le
-			// cintre), après le tassement et le froissage. Absents : rien ne change.
+			// grille à la dernière (un tube : structurelles, diagonales, flexion à travers la couture, longueurs de
+			// repos lues sur la grille de départ) ; « epingle_rangee <j> » épingle la rangée j (la ligne d'épaule tenue
+			// par le cintre), après le tassement et le froissage. Absents : rien ne change.
 			bool ring = false;
 			int32 pinnedRow = -1;
 			// (04/12/2026) LA TRACE d'une particule de la grille : « trace <i> <j> » ; NkCloth note,
@@ -681,8 +708,7 @@ namespace {
 			} else if (Equal(d, "pregonflage") && n >= 2) {
 				P.preInflation = Count(L.M(l, 1), ok);
 				P.prePose = n >= 3 && Equal(L.M(l, 2), "pose"); // (04/12/2026)
-			}
-			else if (Equal(d, "amort_flexion") && n >= 2)
+			} else if (Equal(d, "amort_flexion") && n >= 2)
 				P.bendDamping = Count(L.M(l, 1), ok);
 			else if (Equal(d, "frottement_mode") && n >= 2) { // (04/12/2026)
 				const char *m = L.M(l, 1);
@@ -723,13 +749,16 @@ namespace {
 	// commun (la couture). Longueurs de repos prises à plat ; triangles orientés DEHORS (dessus selon
 	// u x v, dessous à l'opposé) pour la contrainte de volume ; puis l'intérieur bombé de +/- bombe.
 	void BuildCushion(NkCloth &c, uint32 nx, uint32 ny, const NkVec3f *rows, float32 masse, float32 bombe,
-						   const NkVec3f &en) {
+					  const NkVec3f &en) {
 		const uint32 np = nx * ny, nint = (nx - 2) * (ny - 2);
 		const float32 m = masse / (float32)(np + nint);
 		NkVector<uint32> T, B;
 		for (uint32 k = 0; k < np; ++k)
 			T.PushBack(c.AddParticle(rows[k], m));
-		auto edge = [&](uint32 i, uint32 j) { return i == 0 || j == 0 || i == nx - 1 || j == ny - 1; };
+		auto edge = [&](uint32 i, uint32 j) {
+			// Vrai sur les quatre côtés de la grille.
+			return i == 0 || j == 0 || i == nx - 1 || j == ny - 1;
+		};
 		for (uint32 j = 0; j < ny; ++j)
 			for (uint32 i = 0; i < nx; ++i)
 				B.PushBack(edge(i, j) ? T[j * nx + i] : c.AddParticle(rows[j * nx + i], m));
@@ -778,7 +807,10 @@ namespace {
 
 int main(int argc, char **argv) {
 	if (argc < 2) {
-		fprintf(stderr, "usage : NkDrapeCuit <patron.txt> [--mutation sans_maillage|sans_auto|energie|sans_orientation|ancien_contact|ancienne_profondeur|injection|sans_rampe|ancien_signe|frottement_passe|cinetique_passe|sans_pregonflage|preg_sans_pesanteur|sans_amort_flexion|defaut_commun|vitesse_decalee]\n");
+		fprintf(stderr, "usage : NkDrapeCuit <patron.txt> [--mutation "
+						"sans_maillage|sans_auto|energie|sans_orientation|ancien_contact|ancienne_profondeur|injection|"
+						"sans_rampe|ancien_signe|frottement_passe|cinetique_passe|sans_pregonflage|preg_sans_pesanteur|"
+						"sans_amort_flexion|defaut_commun|vitesse_decalee]\n");
 		return 2;
 	}
 	const char *mutation = "";
@@ -826,7 +858,8 @@ int main(int argc, char **argv) {
 		P.mv[k] -= centre;
 	for (uint32 k = 0; k < (uint32)P.shapes.Size(); ++k) {
 		collision::NkShape &s = P.shapes[k];
-		if (s.type == collision::NkShapeType::NK_ShapeType_Plane_3D || s.type == collision::NkShapeType::NK_ShapeType_Box_3D ||
+		if (s.type == collision::NkShapeType::NK_ShapeType_Plane_3D ||
+			s.type == collision::NkShapeType::NK_ShapeType_Box_3D ||
 			s.type == collision::NkShapeType::NK_ShapeType_Sphere)
 			s.p0 -= centre;
 	}
@@ -845,7 +878,10 @@ int main(int argc, char **argv) {
 		cloth.AppendPanel(nx, ny, repos.Data(), P.masse, false);
 	// (04/12/2026) le tube (Patron::anneau) : la colonne nx-1 cousue à la colonne 0, rangée par rangée
 	if (P.ring && !cushion && nx >= 3) {
-		auto id = [&](uint32 i, uint32 j) { return j * nx + i; };
+		auto id = [&](uint32 i, uint32 j) {
+			// Indice du sommet (i, j) dans la grille.
+			return j * nx + i;
+		};
 		for (uint32 j = 0; j < ny; ++j) {
 			cloth.AddDistance(id(nx - 1, j), id(0, j), NkCloth::NK_Cloth_Structural);
 			if (j + 1 < ny) {
@@ -878,8 +914,8 @@ int main(int argc, char **argv) {
 		q.contactNoInjection = false;
 	// (04/12/2026) la vitesse normale vers le contact GARDÉE après le décalage du départ (NkCloth.h,
 	// contactNoInjectionVelocity = faux : l'ancien chemin, la vitesse fictive du coussin long)
-	// (15:20) le moteur la laisse à faux par défaut (NkGarment inchangé) : NkDrapeCuit la met à vrai pour tous ses tissus.
-	// Avant : if (Egal(mutation, "vitesse_decalee")) q.contactNoInjectionVelocity = false;
+	// (15:20) le moteur la laisse à faux par défaut (NkGarment inchangé) : NkDrapeCuit la met à vrai pour tous ses
+	// tissus. Avant : if (Egal(mutation, "vitesse_decalee")) q.contactNoInjectionVelocity = false;
 	q.contactNoInjectionVelocity = !Equal(mutation, "vitesse_decalee");
 	// (04/12/2026) le frottement jugé sur la poussée du SEUL passage (NkCloth.h, frictionSubstepDepth = faux)
 	if (Equal(mutation, "frottement_passe"))
@@ -917,7 +953,8 @@ int main(int argc, char **argv) {
 				const float32 dn = p.Dot(en);
 				const NkVec3f in = p - en * dn;
 				p = in * (1.f - P.packF) + en * dn;
-				p += eu * (P.packA * Bruit(u, v, P.packL, P.packG)) + ev * (P.packA * Bruit(u, v, P.packL, P.packG + 7u));
+				p += eu * (P.packA * Bruit(u, v, P.packL, P.packG)) +
+					 ev * (P.packA * Bruit(u, v, P.packL, P.packG + 7u));
 			}
 			if (P.froA != 0.f)
 				p += en * (P.froA * Bruit(u, v, P.froL, P.froG));
@@ -934,13 +971,15 @@ int main(int argc, char **argv) {
 	if (nmt > 0) {
 		prox.Build(P.mv.Data(), (uint32)P.mv.Size(), P.mi.Data(), nmt);
 		// (04/12/2026) mutation « ancien_signe » : le côté lu sur UN triangle (NkBodySDF.h, pseudoNormal = faux).
-		// Elle vaut aussi pour l'AUDIT ci-dessous (même requête) : l'audit de l'ancien signe compte ses faux « dedans ».
+		// Elle vaut aussi pour l'AUDIT ci-dessous (même requête) : l'audit de l'ancien signe compte ses faux « dedans
+		// ».
 		prox.pseudoNormal = !Equal(mutation, "ancien_signe");
 		if (!Equal(mutation, "sans_maillage"))
 			cloth.bodyProx = &prox;
 	}
 	if (cloth.colliders.Size() == 0 && nmt > 0)
-		fprintf(stderr, "[NkDrapeCuit] ATTENTION : aucune forme ; NkCloth ne lit le maillage qu'avec au moins une forme\n");
+		fprintf(stderr,
+				"[NkDrapeCuit] ATTENTION : aucune forme ; NkCloth ne lit le maillage qu'avec au moins une forme\n");
 
 	// ── la chute ──
 	Text J;
@@ -1012,10 +1051,9 @@ int main(int argc, char **argv) {
 		}
 		if (s % (all ? all : 1u) == 0 || s == nPas)
 			J.Fmt("%.4f %.6e %.6e %.6e %.5f %.5f %u %u %u %.5f %.5f %.5f\n", (double)((float32)s * P.dt),
-				  (double)st.kineticEnergy, (double)st.potentialEnergy,
-				  (double)(st.kineticEnergy + st.potentialEnergy), (double)st.maxSpeed, (double)st.maxStretch,
-				  st.contacts, st.selfContacts, st.sdfContacts, (double)st.maxPenetration,
-				  (double)st.maxSdfPenetration, (double)st.minSelfDistance);
+				  (double)st.kineticEnergy, (double)st.potentialEnergy, (double)(st.kineticEnergy + st.potentialEnergy),
+				  (double)st.maxSpeed, (double)st.maxStretch, st.contacts, st.selfContacts, st.sdfContacts,
+				  (double)st.maxPenetration, (double)st.maxSdfPenetration, (double)st.minSelfDistance);
 	}
 	const NkVec3f *X = cloth.Positions();
 	const uint32 nPoints = cloth.ParticleCount(); // = np pour une nappe ; + l'intérieur du dessous pour un coussin
@@ -1104,22 +1142,22 @@ int main(int argc, char **argv) {
 	G.Build(X, TI.Data(), (uint32)TI.Size() / 3, cell);
 	NkVector<uint32> autoTarget; // (04/12/2026) les traversées du tissu contre lui-même, pour le journal
 	const uint32 interAuto = CountCrossings(X, EA.Data(), EB.Data(), (uint32)EA.Size(), X, TI.Data(),
-											   (uint32)TI.Size() / 3, G, true, &autoTarget);
+											(uint32)TI.Size() / 3, G, true, &autoTarget);
 	uint32 interMaillage = 0;
 	if (nmt > 0) {
 		TriangleGrid GM;
 		GM.Build(P.mv.Data(), P.mi.Data(), nmt, cell);
-		interMaillage = CountCrossings(X, EA.Data(), EB.Data(), (uint32)EA.Size(), P.mv.Data(), P.mi.Data(), nmt,
-										  GM, false);
+		interMaillage =
+			CountCrossings(X, EA.Data(), EB.Data(), (uint32)EA.Size(), P.mv.Data(), P.mi.Data(), nmt, GM, false);
 	}
 	const NkClothStats &st = cloth.Stats();
 	J.Fmt("AUDIT groupes_retournes=%u dedans_enroulement=%u ", P.retournes, insideRec);
 	J.Fmt("particules=%u triangles_maillage=%u epaisseur=%.5f dmin_maillage=%.5f dedans_maillage=%u "
 		  "penet_formes=%.5f inter_auto=%u inter_maillage=%u etirement_max=%.5f K_final=%.6e vmax_final=%.5f "
 		  "fini=%d volume=%.6f pression=%.3f coussin=%d\n",
-		  nPoints, nmt, (double)P.ep, (double)(nmt > 0 ? dmin : 0.f), inside, (double)shapePenetration, interAuto, interMaillage,
-		  (double)st.maxStretch, (double)st.kineticEnergy, (double)st.maxSpeed, finished ? 1 : 0, (double)st.volume,
-		  (double)st.pressure, cushion ? 1 : 0);
+		  nPoints, nmt, (double)P.ep, (double)(nmt > 0 ? dmin : 0.f), inside, (double)shapePenetration, interAuto,
+		  interMaillage, (double)st.maxStretch, (double)st.kineticEnergy, (double)st.maxSpeed, finished ? 1 : 0,
+		  (double)st.volume, (double)st.pressure, cushion ? 1 : 0);
 	// (04/12/2026) le frottement que le solveur a FAIT (lu sur le tissu à la fin, et compté pendant la
 	// chute), à côté de ce que le patron demandait : un réglage d'objet écrasé par un défaut commun se lit ici
 	J.Fmt("FROTTEMENT patron=%d cumul=%d cinetique_passe=%d kin_passe=%llu\n", P.frictionMode,
@@ -1154,13 +1192,14 @@ int main(int argc, char **argv) {
 		const double Q[3] = {S[1] * E1[2] - S[2] * E1[1], S[2] * E1[0] - S[0] * E1[2], S[0] * E1[1] - S[1] * E1[0]};
 		const double dd = E1[0] * H[0] + E1[1] * H[1] + E1[2] * H[2];
 		const double fd = dd != 0.0 ? 1.0 / dd : 0.0;
-		const double ud = fd * (S[0] * H[0] + S[1] * H[1] + S[2] * H[2]), vd = fd * (D[0] * Q[0] + D[1] * Q[1] + D[2] * Q[2]);
+		const double ud = fd * (S[0] * H[0] + S[1] * H[1] + S[2] * H[2]),
+					 vd = fd * (D[0] * Q[0] + D[1] * Q[1] + D[2] * Q[2]);
 		const double td = fd * (E2[0] * Q[0] + E2[1] * Q[1] + E2[2] * Q[2]);
 		const NkVec3f pt = X[ia] + d * tt + centre;
 		J.Fmt("TRAVERSEE arete %u %u triangle %u %u %u en %.6f %.6f %.6f float32 det %.3e u %.4f v %.4f t %.4f "
 			  "double det %.3e u %.4f v %.4f t %.4f longueur %.5f\n",
-			  ia, ib, ta, tb, tc, (double)pt.x, (double)pt.y, (double)pt.z, (double)det, (double)u, (double)v, (double)tt,
-			  dd, ud, vd, td, (double)d.Len());
+			  ia, ib, ta, tb, tc, (double)pt.x, (double)pt.y, (double)pt.z, (double)det, (double)u, (double)v,
+			  (double)tt, dd, ud, vd, td, (double)d.Len());
 	}
 	// (04/12) les cinq particules les plus rapides à la fin, dans le repère de la scène : le plaid de la
 	// couette piquée restait à 0,18 m/s pour une énergie de 2,7e-4 J (quelques particules qui vibrent, pas un drap qui
@@ -1209,11 +1248,12 @@ int main(int argc, char **argv) {
 				  (double)(1e3f * s.col.Len()), (double)(1e3f * s.col.y), (double)(1e3f * s.prevShift.Len()),
 				  (double)(1e3f * s.prevShift.y), (double)s.vel.Len(), (double)s.vel.x, (double)s.vel.y,
 				  (double)s.vel.z, s.contactPasses, s.bodyPasses);
-			// le premier passage du corps (maillage) : la distance signée lue, la poussée, la part rendue au départ (mm)
+			// le premier passage du corps (maillage) : la distance signée lue, la poussée, la part rendue au départ
+			// (mm)
 			if (s.bodyPasses > 0)
-				J.Fmt("TRACE_CORPS %u d %.3f poussee %.3f exces %.3f n (%.3f %.3f %.3f)\n", m, (double)(1e3f * s.bodyD[0]),
-					  (double)(1e3f * s.bodyPush[0]), (double)(1e3f * s.bodyExcess[0]), (double)s.bodyN[0].x,
-					  (double)s.bodyN[0].y, (double)s.bodyN[0].z);
+				J.Fmt("TRACE_CORPS %u d %.3f poussee %.3f exces %.3f n (%.3f %.3f %.3f)\n", m,
+					  (double)(1e3f * s.bodyD[0]), (double)(1e3f * s.bodyPush[0]), (double)(1e3f * s.bodyExcess[0]),
+					  (double)s.bodyN[0].x, (double)s.bodyN[0].y, (double)s.bodyN[0].z);
 		}
 	}
 
@@ -1246,8 +1286,7 @@ int main(int argc, char **argv) {
 		fprintf(stderr, "[NkDrapeCuit] journal impossible : %s\n", P.log);
 		return 3;
 	}
-	fprintf(stderr, "[NkDrapeCuit] %s : dmin %.4f, dedans %u, inter_auto %u, inter_maillage %u, K %.3e -> %s\n",
-			P.name, (double)(nmt > 0 ? dmin : 0.f), inside, interAuto, interMaillage, (double)st.kineticEnergy,
-			P.output);
+	fprintf(stderr, "[NkDrapeCuit] %s : dmin %.4f, dedans %u, inter_auto %u, inter_maillage %u, K %.3e -> %s\n", P.name,
+			(double)(nmt > 0 ? dmin : 0.f), inside, interAuto, interMaillage, (double)st.kineticEnergy, P.output);
 	return finished ? 0 : 4;
 }

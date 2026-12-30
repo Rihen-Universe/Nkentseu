@@ -1,18 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkRefView.h
+ * @brief la caméra 2D du canevas infini, PURE (aucune dépendance rendu).
+ * @details C'est la pièce qu'on GARDE : main.cpp n'est que la glue fenêtre/boucle.
+ *          Les crochets d'agent (NK_AGENT_PAN/ZOOM) appellent LES MÊMES méthodes que la
+ *          souris — il n'existe jamais un second chemin de test.
+ *
+ *          Convention : `zoom` = pixels par unité monde (1 = 1:1, 2 = zoom avant ×2).
+ *            pixel = (world - center) * zoom + viewport/2
+ *            world = center + (pixel - viewport/2) / zoom
+ *          Le viewport est passé en paramètre (jamais stocké) : la fenêtre peut être
+ *          redimensionnée à tout moment, la vue n'a pas à le savoir.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// ============================================================================
-// NkRefView.h — la caméra 2D du canevas infini, PURE (aucune dépendance rendu).
-// ----------------------------------------------------------------------------
-// C'est la pièce qu'on GARDE : main.cpp n'est que la glue fenêtre/boucle.
-// Les crochets d'agent (NK_AGENT_PAN/ZOOM) appellent LES MÊMES méthodes que la
-// souris — il n'existe jamais un second chemin de test.
-//
-// Convention : `zoom` = pixels par unité monde (1 = 1:1, 2 = zoom avant ×2).
-//   pixel = (world - center) * zoom + viewport/2
-//   world = center + (pixel - viewport/2) / zoom
-// Le viewport est passé en paramètre (jamais stocké) : la fenêtre peut être
-// redimensionnée à tout moment, la vue n'a pas à le savoir.
-// ============================================================================
+
+#ifndef __NKENTSEU_NKREF_NKREFVIEW_H__
+#define __NKENTSEU_NKREF_NKREFVIEW_H__
 
 #include "NKMath/NKMath.h"
 
@@ -85,3 +90,5 @@ namespace nkref {
 	};
 
 } // namespace nkref
+
+#endif // __NKENTSEU_NKREF_NKREFVIEW_H__

@@ -1,22 +1,22 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Game\NkMatchFinder.h
-// DESCRIPTION: Classe NkMatchFinder — détection des alignements (>=3) sur un
-//              NkGemBoard, ET classification en gemmes spéciales selon la
-//              forme du match (recherche Candy Crush) :
-//                - run de 3          -> match normal, aucune spéciale
-//                - run de 4          -> Rayée (orientation = celle du run)
-//                - run de 5+         -> Bombe Couleur
-//                - run H + run V qui se croisent (forme en L/T) -> Enveloppée
-//              Pure logique, aucune dépendance de rendu.
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-26
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkMatchFinder.h
+ * @brief FICHIER: Game\NkMatchFinder.h
+ *        Classe NkMatchFinder — détection des alignements (>=3) sur un
+ *        NkGemBoard, ET classification en gemmes spéciales selon la
+ * @details forme du match (recherche Candy Crush) :
+ *            - run de 3          -> match normal, aucune spéciale
+ *            - run de 4          -> Rayée (orientation = celle du run)
+ *            - run de 5+         -> Bombe Couleur
+ *            - run H + run V qui se croisent (forme en L/T) -> Enveloppée
+ *          Pure logique, aucune dépendance de rendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
-#ifndef NKENTSEU_GAME_NKMATCHFINDER_H
-#define NKENTSEU_GAME_NKMATCHFINDER_H
+#ifndef __NKENTSEU_GEMCRUSH_NKMATCHFINDER_H__
+#define __NKENTSEU_GEMCRUSH_NKMATCHFINDER_H__
 
 #include "NkGemBoard.h"
 
@@ -75,4 +75,4 @@ namespace nkentseu {
 	} // namespace game
 } // namespace nkentseu
 
-#endif // NKENTSEU_GAME_NKMATCHFINDER_H
+#endif // __NKENTSEU_GEMCRUSH_NKMATCHFINDER_H__

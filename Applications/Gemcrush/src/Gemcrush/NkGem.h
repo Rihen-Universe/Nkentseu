@@ -1,33 +1,32 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Gemcrush/NkGem.h
-// DESCRIPTION: Classe NkGem — une gemme du plateau (style Candy Crush).
-//              Couleur logique, forme, état, position de grille et animation
-//              légère (échange, chute, apparition, disparition).
-//
-//              v2 : NkGem NE CONNAÎT PAS NkEvent. Elle ne fait pas son propre
-//              test de survol — c'est NkGemBoard qui résout la case concernée
-//              en O(1) via WorldToCell() et appelle les hooks ci-dessous.
-//
-//              v3 (2026-08-27) : NkGem NE DESSINE PLUS. Elle portait trois
-//              NkShape (cercle, rectangle, polygone) plus quatre formes
-//              d'overlay, soit sept objets de rendu par gemme, et le dessin
-//              plat qui en sortait ressemblait à un prototype. Le dessin est
-//              passé à Ui/NkGemArt, qui lit l'état d'une gemme sans rien
-//              savoir de ses entrailles.
-//
-//              CE QUE ÇA CHANGE, ET C'EST LE POINT : il n'existe plus qu'UN
-//              SEUL chemin de dessin. Deux chemins auraient divergé au premier
-//              changement de thème, et rien ne l'aurait signalé.
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-26 (v3 : 2026-08-27)
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGem.h
+ * @brief FICHIER: Gemcrush/NkGem.h
+ *        Classe NkGem — une gemme du plateau (style Candy Crush).
+ * @details Couleur logique, forme, état, position de grille et animation
+ *          légère (échange, chute, apparition, disparition).
+ *
+ *          v2 : NkGem NE CONNAÎT PAS NkEvent. Elle ne fait pas son propre
+ *          test de survol — c'est NkGemBoard qui résout la case concernée
+ *          en O(1) via WorldToCell() et appelle les hooks ci-dessous.
+ *
+ *          v3 (2026-08-27) : NkGem NE DESSINE PLUS. Elle portait trois
+ *          NkShape (cercle, rectangle, polygone) plus quatre formes
+ *          d'overlay, soit sept objets de rendu par gemme, et le dessin
+ *          plat qui en sortait ressemblait à un prototype. Le dessin est
+ *          passé à Ui/NkGemArt, qui lit l'état d'une gemme sans rien
+ *          savoir de ses entrailles.
+ *
+ *          CE QUE ÇA CHANGE, ET C'EST LE POINT : il n'existe plus qu'UN
+ *          SEUL chemin de dessin. Deux chemins auraient divergé au premier
+ *          changement de thème, et rien ne l'aurait signalé.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
-#ifndef NKENTSEU_GAME_NKGEM_H
-#define NKENTSEU_GAME_NKGEM_H
+#ifndef __NKENTSEU_GEMCRUSH_NKGEM_H__
+#define __NKENTSEU_GEMCRUSH_NKGEM_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"
@@ -267,4 +266,4 @@ namespace nkentseu {
 	} // namespace game
 } // namespace nkentseu
 
-#endif // NKENTSEU_GAME_NKGEM_H
+#endif // __NKENTSEU_GEMCRUSH_NKGEM_H__

@@ -1,22 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file GLRenderer2D.h
+ * @brief Renderer 2D OpenGL portable (GL 3.3 Core / GLES 3.0)
+ * @details Primitives :
+ *            - DrawQuad(x, y, w, h, color)              — rectangle plein color
+ *            - DrawQuadOutline(x, y, w, h, color, thick)— rectangle contour
+ *            - DrawLine(x1, y1, x2, y2, color, thick)   — ligne
+ *            - DrawCircle(cx, cy, r, color, segs)       — disque plein
+ *            - DrawCircleOutline(cx, cy, r, color, thick, segs)
+ *            - DrawTexturedQuad(x, y, w, h, tex, uv0, uv1, color, modulate)
+ *                                                       — quad textured (glyphes, sprites)
+ *
+ *          Batching : tous les draws s'accumulent dans un vertex buffer dynamique,
+ *          Flush automatique au changement de shader/texture ou à End().
+ *
+ *          Coordonnees ecran : (0,0) top-left, +X droite, +Y bas.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// GLRenderer2D.h — Renderer 2D OpenGL portable (GL 3.3 Core / GLES 3.0)
-//
-// Primitives :
-//   - DrawQuad(x, y, w, h, color)              — rectangle plein color
-//   - DrawQuadOutline(x, y, w, h, color, thick)— rectangle contour
-//   - DrawLine(x1, y1, x2, y2, color, thick)   — ligne
-//   - DrawCircle(cx, cy, r, color, segs)       — disque plein
-//   - DrawCircleOutline(cx, cy, r, color, thick, segs)
-//   - DrawTexturedQuad(x, y, w, h, tex, uv0, uv1, color, modulate)
-//                                              — quad textured (glyphes, sprites)
-//
-// Batching : tous les draws s'accumulent dans un vertex buffer dynamique,
-// Flush automatique au changement de shader/texture ou à End().
-//
-// Coordonnees ecran : (0,0) top-left, +X droite, +Y bas.
-// =============================================================================
+
+#ifndef __NKENTSEU_NKIMAGEDEMO_GLRENDERER2D_H__
+#define __NKENTSEU_NKIMAGEDEMO_GLRENDERER2D_H__
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKCore/NkTypes.h"
@@ -115,3 +120,5 @@ namespace nkentseu {
 
 	} // namespace demo
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKIMAGEDEMO_GLRENDERER2D_H__

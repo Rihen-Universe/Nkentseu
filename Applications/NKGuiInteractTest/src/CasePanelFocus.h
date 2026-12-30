@@ -1,38 +1,40 @@
+/**
+ * @file CasePanelFocus.h
+ * @brief @File    CasePanelFocus.h
+ *        @Brief   (b24) LE FOCUS DE PANNEAU : qui a le clavier, et ce qui le deplace.
+ * @details CE QUE ÇA MESURE
+ *
+ *          Rodolf, 10/10 : « on doit implementer ce systeme de focus de panneau, c'est
+ *          important ». NKGui ne savait pas quel panneau a le clavier ; le tableau blanc
+ *          de NKCode le devinait au survol, et un J tape dans le chat faisait une union.
+ *
+ *          Deux panneaux A et B cote a cote, une barre de menus au-dessus. Le pointeur
+ *          est POSE dans `ctx.input` (comme le reste de ce banc) ; aucune fenetre.
+ *
+ *           (f1) clic dans A, puis dans B : B a le focus, A ne l'a plus ;
+ *           (f2) un clic dans le vide (entre les panneaux) le retire a tous ;
+ *           (f3) clic droit dans A : il le donne aussi ;
+ *           (f4) 🔴 UN MENU AU-DESSUS DE A : le clic sur son titre, puis sur son entree
+ *                posee SUR A, ne donne pas le focus a A et ne le retire pas a B ;
+ *                et tant que le menu est ouvert, B n'a pas le clavier ;
+ *           (f5) une surface declaree a la couche 50 sur A, une modale (`appModal`), la
+ *                barre de titre de l'hote (`titleBarH`) : meme regle ;
+ *           (f6) 🔴 LA FRAPPE : un champ de NKGui focalise hors de tout panneau, un champ
+ *                du kit en frappe dans B, un champ en frappe hors panneau -> A a le focus
+ *                mais PAS le clavier ; un champ en frappe DANS A -> A garde le clavier.
+ *
+ *          CONTRE-EPREUVES, une par regle, DANS LE MEME PROCESSUS (NK_FOCUS_MUTATION est
+ *          relue a chaque clic) : chaque mutation doit faire rougir SON critere --
+ *          collant (f1), garde (f2), popup (f4), surcouche (f4, f5), frappe (f6),
+ *          proprietaire (f6).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// @File    CasePanelFocus.h
-// @Brief   (b24) LE FOCUS DE PANNEAU : qui a le clavier, et ce qui le deplace.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  CE QUE ÇA MESURE
-// =============================================================================
-//  Rodolf, 10/10 : « on doit implementer ce systeme de focus de panneau, c'est
-//  important ». NKGui ne savait pas quel panneau a le clavier ; le tableau blanc
-//  de NKCode le devinait au survol, et un J tape dans le chat faisait une union.
-//
-//  Deux panneaux A et B cote a cote, une barre de menus au-dessus. Le pointeur
-//  est POSE dans `ctx.input` (comme le reste de ce banc) ; aucune fenetre.
-//
-//   (f1) clic dans A, puis dans B : B a le focus, A ne l'a plus ;
-//   (f2) un clic dans le vide (entre les panneaux) le retire a tous ;
-//   (f3) clic droit dans A : il le donne aussi ;
-//   (f4) 🔴 UN MENU AU-DESSUS DE A : le clic sur son titre, puis sur son entree
-//        posee SUR A, ne donne pas le focus a A et ne le retire pas a B ;
-//        et tant que le menu est ouvert, B n'a pas le clavier ;
-//   (f5) une surface declaree a la couche 50 sur A, une modale (`appModal`), la
-//        barre de titre de l'hote (`titleBarH`) : meme regle ;
-//   (f6) 🔴 LA FRAPPE : un champ de NKGui focalise hors de tout panneau, un champ
-//        du kit en frappe dans B, un champ en frappe hors panneau -> A a le focus
-//        mais PAS le clavier ; un champ en frappe DANS A -> A garde le clavier.
-//
-//  CONTRE-EPREUVES, une par regle, DANS LE MEME PROCESSUS (NK_FOCUS_MUTATION est
-//  relue a chaque clic) : chaque mutation doit faire rougir SON critere --
-//  collant (f1), garde (f2), popup (f4), surcouche (f4, f5), frappe (f6),
-//  proprietaire (f6).
-// -----------------------------------------------------------------------------
+
+#ifndef __NKENTSEU_NKGUIINTERACTTEST_CASEPANELFOCUS_H__
+#define __NKENTSEU_NKGUIINTERACTTEST_CASEPANELFOCUS_H__
 
 /// Deux panneaux, une barre de menus, des champs : une interface minimale vivante.
 /// ⚠️ ALLOUEE SUR LE TAS : un `NkGuiContext` pese des dizaines de Ko, et ce banc a
@@ -42,13 +44,13 @@ struct SceneFocus {
 		NkGuiId idA = NKGUI_ID_NONE, idB = NKGUI_ID_NONE;
 		NkRect rA{0.f, 30.f, 190.f, 270.f};
 		NkRect rB{210.f, 30.f, 190.f, 270.f};
-		bool barre = true;			 ///< dessiner la barre de menus
-		bool fieldInA = false;	 ///< un champ NKGui (InputText) dans A
-		bool kitTypingA = false;	 ///< un champ du kit en frappe dans A (NoteTyped)
-		bool kitTypingB = false;	 ///< ... dans B
-		bool kitTypingOutside = false;	 ///< ... hors de tout panneau (une palette)
-		bool appModalDeclare = false; ///< une modale declaree par l'hote a cette image
-		bool surface50 = false;		 ///< une surface de couche 50 declaree sur A
+		bool barre = true;			   ///< dessiner la barre de menus
+		bool fieldInA = false;		   ///< un champ NKGui (InputText) dans A
+		bool kitTypingA = false;	   ///< un champ du kit en frappe dans A (NoteTyped)
+		bool kitTypingB = false;	   ///< ... dans B
+		bool kitTypingOutside = false; ///< ... hors de tout panneau (une palette)
+		bool appModalDeclare = false;  ///< une modale declaree par l'hote a cette image
+		bool surface50 = false;		   ///< une surface de couche 50 declaree sur A
 		NkRect rSurface{20.f, 200.f, 120.f, 60.f};
 		char fieldA[64] = {};
 		// Ce que les panneaux ont lu PENDANT leur dessin (la question, la ou
@@ -114,22 +116,27 @@ struct SceneFocus {
 			ctx.input.mouseDown[bouton] = false;
 			Image();
 		}
+
 		/// Seulement l'appui (pour lire le focus a la fin de cette image-la).
 		void Appui(float32 x, float32 y) {
 			ctx.input.mousePos = {x, y};
 			ctx.input.mouseDown[0] = true;
 			Image();
 		}
+
 		void Relache() {
 			ctx.input.mouseDown[0] = false;
 			Image();
 		}
+
 		float32 cxA() const {
 			return rA.x + rA.w * 0.5f;
 		}
+
 		float32 cxB() const {
 			return rB.x + rB.w * 0.5f;
 		}
+
 		float32 cy() const {
 			return rA.y + rA.h * 0.5f;
 		}
@@ -139,6 +146,7 @@ struct SceneFocus {
 /// criteres positifs tournent avec elle, et le banc entier doit alors ROUGIR. Les
 /// contre-epreuves internes l'ecrasent le temps de leur scene, puis la remettent.
 static char g_externalFocus[32] = {};
+
 static void ArmFocus(const char *mutation) {
 	NkDefineVariable("NK_FOCUS_MUTATION", mutation ? mutation : (g_externalFocus[0] ? g_externalFocus : nullptr));
 }
@@ -152,6 +160,7 @@ struct ObsAB {
 		NkGuiId afterA = NKGUI_ID_NONE, afterB = NKGUI_ID_NONE;
 		bool keyboardAAfterA = false, keyboardBAfterA = false, keyboardAAfterB = false, keyboardBAfterB = false;
 };
+
 static ObsAB FocusObsAB() {
 	ObsAB o;
 	SceneFocus *s = new SceneFocus();
@@ -201,6 +210,7 @@ struct ObsMenu {
 		bool open = false, itemOverA = false, keyboardBMenuOpen = true, keyboardBMenuClosed = false;
 		NkRect item{0.f, 0.f, 0.f, 0.f};
 };
+
 static ObsMenu FocusObsMenu() {
 	ObsMenu o;
 	SceneFocus *s = new SceneFocus();
@@ -242,12 +252,13 @@ static NkGuiId FocusAfterSurface50() {
 	s->Image();
 	s->Clic(s->cxB(), s->cy());
 	s->surface50 = true;
-	s->Image(); // la surface est lue a l'image SUIVANTE (comme l'occultation)
+	s->Image();											 // la surface est lue a l'image SUIVANTE (comme l'occultation)
 	s->Clic(s->rSurface.x + 30.f, s->rSurface.y + 30.f); // dans la surface, SUR A
 	const NkGuiId f = s->ctx.panelFocus;
 	delete s;
 	return f;
 }
+
 static NkGuiId FocusAfterClickUnderModal() {
 	SceneFocus *s = new SceneFocus();
 	s->Init();
@@ -260,6 +271,7 @@ static NkGuiId FocusAfterClickUnderModal() {
 	delete s;
 	return f;
 }
+
 static NkGuiId FocusAfterTitleBarClick() {
 	SceneFocus *s = new SceneFocus();
 	s->Init();
@@ -281,6 +293,7 @@ struct ObsTyping {
 		bool fieldInAFocus = false, fieldInAKeyboardA = false, fieldInAKeyboardB = true;
 		bool kitAKeyboardA = false;
 };
+
 static ObsTyping FocusObsTyping() {
 	ObsTyping o;
 	{ // un champ de NKGui focalise HORS de tout panneau (le raccourci d'une palette)
@@ -384,9 +397,8 @@ static void CasePanelFocus() {
 	const ObsMenu me = FocusObsMenu();
 	printf("        menu ouvert=%d, entree (%.0f,%.0f %.0fx%.0f) sur A=%d ; focus apres le titre %s, apres "
 		   "l'entree %s, apres le relache %s\n",
-		   (int)me.open, (double)me.item.x, (double)me.item.y, (double)me.item.w, (double)me.item.h,
-		   (int)me.itemOverA, FocusName(names, me.afterTitle), FocusName(names, me.afterItem),
-		   FocusName(names, me.afterRelease));
+		   (int)me.open, (double)me.item.x, (double)me.item.y, (double)me.item.w, (double)me.item.h, (int)me.itemOverA,
+		   FocusName(names, me.afterTitle), FocusName(names, me.afterItem), FocusName(names, me.afterRelease));
 	Check(me.open && me.itemOverA, "(f4) le menu est ouvert, et son entree est bien SUR A (sinon rien n'est prouve)");
 	Check(me.afterTitle == names.idB, "(f4) le clic sur le TITRE du menu ne retire pas le focus a B");
 	Check(me.afterItem == names.idB, "(f4) LE CLIC SUR L'ENTREE, AU-DESSUS DE A : ni A ne le prend, ni B ne le perd");
@@ -451,8 +463,8 @@ static void CasePanelFocus() {
 		ArmFocus(nullptr);
 		printf("        [surcouche] titre -> %s, entree -> %s ; surface 50 -> %s ; modale -> %s ; barre de titre "
 			   "-> %s\n",
-			   FocusName(names, m.afterTitle), FocusName(names, m.afterItem), FocusName(names, m50), FocusName(names, mMod),
-			   FocusName(names, mTit));
+			   FocusName(names, m.afterTitle), FocusName(names, m.afterItem), FocusName(names, m50),
+			   FocusName(names, mMod), FocusName(names, mTit));
 		Check(m.afterTitle != names.idB && m.afterItem != names.idB,
 			  "(f4) [contre-epreuve surcouche] le clic dans le menu RETIRE le focus : (f4) rougit");
 		Check(m50 != names.idB && mMod != names.idA && mTit != names.idA,
@@ -481,5 +493,8 @@ static void CasePanelFocus() {
 }
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
+
+#endif // __NKENTSEU_NKGUIINTERACTTEST_CASEPANELFOCUS_H__

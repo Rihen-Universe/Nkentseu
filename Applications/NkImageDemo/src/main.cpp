@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkImageDemo/main.cpp — Point d'entree.
-// -----------------------------------------------------------------------------
-// Cree une fenetre + ViewerApp + boucle main avec gestion lifecycle Windows.
-// Boucle 60 fps cappee, dispatch des events vers ViewerApp::OnEvent.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief Point d'entree.
+ * @details Cree une fenetre + ViewerApp + boucle main avec gestion lifecycle Windows.
+ *          Boucle 60 fps cappee, dispatch des events vers ViewerApp::OnEvent.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/NKMain.h"

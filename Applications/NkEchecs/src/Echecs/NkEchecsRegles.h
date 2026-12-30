@@ -1,43 +1,48 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkEchecsRegles.h — regles completes du jeu d'echecs
-//
-// A QUOI SERT CE FICHIER
-//   Toute la regle, et RIEN d'autre : ni dessin, ni fenetre, ni evenement. Il
-//   se compile sans NKCanvas et sans NKGui, ce qui rend le banc lancable sur
-//   une machine sans ecran ni GPU.
-//
-// CE QUI EST COUVERT — la liste compte, parce que les echecs sont le jeu ou
-// l'on croit toujours avoir fini alors qu'il reste trois regles :
-//   deplacements des six pieces ;
-//   ROQUE, petit et grand, avec ses quatre conditions (droits intacts, cases
-//     libres, roi pas en echec, et le roi ne TRAVERSE pas une case attaquee) ;
-//   PRISE EN PASSANT, valable un seul coup ;
-//   PROMOTION en dame, tour, fou ou cavalier ;
-//   ECHEC, ECHEC ET MAT, PAT ;
-//   nulle par materiel insuffisant et par la regle des 50 coups.
-//
-// ⚠️ CE QUI N'EST PAS COUVERT, ET QUI EST DIT PLUTOT QUE TU : la nulle par
-//   REPETITION DE POSITION. Elle demande de retenir toutes les positions de la
-//   partie ; ce n'est pas fait. Une partie peut donc tourner en rond sans etre
-//   declaree nulle. C'est une absence connue, pas un oubli — la declarer ici
-//   coute une ligne, la decouvrir en jouant coute une partie.
-//
-// COMMENT ON SAIT QUE C'EST JUSTE — et c'est le point important
-//   Le banc ne se compare pas a MES attentes : il se compare aux valeurs
-//   PERFT publiees, qui comptent les positions atteignables a N coups depuis
-//   la position de depart (20, 400, 8902, 197281). Ce sont des nombres
-//   verifies par la communaute des echecs depuis des decennies, sur des
-//   moteurs qui n'ont rien a voir avec celui-ci.
-//   ⚠️ Un banc qui compare un code a l'attente de son auteur valide surtout son
-//   auteur. Perft est un oracle EXTERIEUR : il ne peut pas etre d'accord avec
-//   une erreur que j'aurais commise en le concevant.
-//
-// OU AJOUTER LA PROCHAINE CHOSE
-//   - une regle              -> ici, avec son cas de banc ecrit AVANT
-//   - une intelligence forte -> NkEchecsIA, a cote ; les regles ignorent qui joue
-// =============================================================================
+/**
+ * @file NkEchecsRegles.h
+ * @brief regles completes du jeu d'echecs
+ * @details A QUOI SERT CE FICHIER
+ *            Toute la regle, et RIEN d'autre : ni dessin, ni fenetre, ni evenement. Il
+ *            se compile sans NKCanvas et sans NKGui, ce qui rend le banc lancable sur
+ *            une machine sans ecran ni GPU.
+ *
+ *          CE QUI EST COUVERT — la liste compte, parce que les echecs sont le jeu ou
+ *          l'on croit toujours avoir fini alors qu'il reste trois regles :
+ *            deplacements des six pieces ;
+ *            ROQUE, petit et grand, avec ses quatre conditions (droits intacts, cases
+ *              libres, roi pas en echec, et le roi ne TRAVERSE pas une case attaquee) ;
+ *            PRISE EN PASSANT, valable un seul coup ;
+ *            PROMOTION en dame, tour, fou ou cavalier ;
+ *            ECHEC, ECHEC ET MAT, PAT ;
+ *            nulle par materiel insuffisant et par la regle des 50 coups.
+ *
+ *          ⚠️ CE QUI N'EST PAS COUVERT, ET QUI EST DIT PLUTOT QUE TU : la nulle par
+ *            REPETITION DE POSITION. Elle demande de retenir toutes les positions de la
+ *            partie ; ce n'est pas fait. Une partie peut donc tourner en rond sans etre
+ *            declaree nulle. C'est une absence connue, pas un oubli — la declarer ici
+ *            coute une ligne, la decouvrir en jouant coute une partie.
+ *
+ *          COMMENT ON SAIT QUE C'EST JUSTE — et c'est le point important
+ *            Le banc ne se compare pas a MES attentes : il se compare aux valeurs
+ *            PERFT publiees, qui comptent les positions atteignables a N coups depuis
+ *            la position de depart (20, 400, 8902, 197281). Ce sont des nombres
+ *            verifies par la communaute des echecs depuis des decennies, sur des
+ *            moteurs qui n'ont rien a voir avec celui-ci.
+ *            ⚠️ Un banc qui compare un code a l'attente de son auteur valide surtout son
+ *            auteur. Perft est un oracle EXTERIEUR : il ne peut pas etre d'accord avec
+ *            une erreur que j'aurais commise en le concevant.
+ *
+ *          OU AJOUTER LA PROCHAINE CHOSE
+ *            - une regle              -> ici, avec son cas de banc ecrit AVANT
+ *            - une intelligence forte -> NkEchecsIA, a cote ; les regles ignorent qui joue
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
+
+#ifndef __NKENTSEU_NKECHECS_NKECHECSREGLES_H__
+#define __NKENTSEU_NKECHECS_NKECHECSREGLES_H__
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKCore/NkTypes.h"
@@ -63,19 +68,32 @@ namespace nkentseu {
 
 		enum class NkEchecsPiece : uint8 {
 			NK_VIDE = 0,
-			NK_PION_B, NK_CAVALIER_B, NK_FOU_B, NK_TOUR_B, NK_DAME_B, NK_ROI_B,
-			NK_PION_N, NK_CAVALIER_N, NK_FOU_N, NK_TOUR_N, NK_DAME_N, NK_ROI_N
+			NK_PION_B,
+			NK_CAVALIER_B,
+			NK_FOU_B,
+			NK_TOUR_B,
+			NK_DAME_B,
+			NK_ROI_B,
+			NK_PION_N,
+			NK_CAVALIER_N,
+			NK_FOU_N,
+			NK_TOUR_N,
+			NK_DAME_N,
+			NK_ROI_N
 		};
 
 		inline bool NkEchecsEstBlanc(NkEchecsPiece p) noexcept {
 			return p >= NkEchecsPiece::NK_PION_B && p <= NkEchecsPiece::NK_ROI_B;
 		}
+
 		inline bool NkEchecsEstNoir(NkEchecsPiece p) noexcept {
 			return p >= NkEchecsPiece::NK_PION_N;
 		}
+
 		inline bool NkEchecsAppartient(NkEchecsPiece p, NkEchecsCamp c) noexcept {
 			return c == NkEchecsCamp::NK_BLANC ? NkEchecsEstBlanc(p) : NkEchecsEstNoir(p);
 		}
+
 		/// Le type sans la couleur : 1=pion, 2=cavalier, 3=fou, 4=tour, 5=dame, 6=roi.
 		inline uint8 NkEchecsType(NkEchecsPiece p) noexcept {
 			if (p == NkEchecsPiece::NK_VIDE) {
@@ -127,6 +145,7 @@ namespace nkentseu {
 				NkEchecsPiece Case(int32 r, int32 c) const noexcept {
 					return DansDamier(r, c) ? mCases[r][c] : NkEchecsPiece::NK_VIDE;
 				}
+
 				void PoserCase(int32 r, int32 c, NkEchecsPiece p) noexcept {
 					if (DansDamier(r, c)) {
 						mCases[r][c] = p;
@@ -136,9 +155,11 @@ namespace nkentseu {
 				NkEchecsCamp Trait() const noexcept {
 					return mTrait;
 				}
+
 				void PoserTrait(NkEchecsCamp c) noexcept {
 					mTrait = c;
 				}
+
 				void PoserDroitsRoque(bool bPetit, bool bGrand, bool nPetit, bool nGrand) noexcept {
 					mRoqueBlancPetit = bPetit;
 					mRoqueBlancGrand = bGrand;
@@ -192,11 +213,12 @@ namespace nkentseu {
 		/// deterministe. Ce n'est pas un moteur d'echecs et il ne pretend pas
 		/// l'etre — il joue des coups legaux et prend ce qui est en prise.
 		const NkEchecsCoup *NkEchecsChoisirCoup(const NkEchecsPartie &partie, const NkVector<NkEchecsCoup> &coups,
-												uint32 &graine,
-											  NkNiveauIA niveau = NkNiveauIA::NK_MOYEN) noexcept;
+												uint32 &graine, NkNiveauIA niveau = NkNiveauIA::NK_MOYEN) noexcept;
 
 		/// Valeur usuelle d'une piece, en centiemes de pion.
 		int32 NkEchecsValeur(NkEchecsPiece p) noexcept;
 
 	} // namespace jeux
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKECHECS_NKECHECSREGLES_H__

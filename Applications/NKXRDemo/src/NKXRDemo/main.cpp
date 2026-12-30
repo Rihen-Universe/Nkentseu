@@ -1,34 +1,36 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKXRDemo — Étage 0 : une scène NKRenderer rendue en STÉRÉO SIMULÉE via NKXR.
-//
-// Ce que cette démo prouve (et rien de plus — étage 0 assumé) :
-//   - le cycle de vie XR complet (événements READY→FOCUSED, STOPPING→End) ;
-//   - la boucle de frame OpenXR-style (WaitFrame → BeginFrame → LocateViews
-//     au predictedDisplayTime → rendu par œil → EndFrame avec couche) ;
-//   - deux yeux séparés d'un IPD réel, souris = tête, ZQSD/WASD = déplacement ;
-//   - les entrées par ACTIONS (clic gauche = « sélectionner » teinte le cube).
-//
-// Architecture rendu (patron éprouvé NKCraft/NkAnimaEditor — AUCUNE passe
-// de NKRenderer modifiée, c'est la contrainte de l'étage 0) :
-//   rMain (For2D)   : possède la frame — BeginFrame/Present/EndFrame, compose
-//                     les deux yeux côte à côte via Render2D::DrawImage ;
-//   rEye[2] (ForGame): un renderer par œil, MÊME device, rendu offscreen en
-//                     mode partagé — jamais BeginFrame, on rejoue à la main
-//                     FlushGraphRebuilds + ResetFrame + Upload (piège n°8 du
-//                     modeleur), puis graph->Execute(cmd) AVANT le Present du
-//                     compositeur (passes imbriquées interdites sous Vulkan).
-//   Un renderer par œil parce que SetFinalColorTarget/SetRenderSizeOverride
-//   RECONSTRUISENT le render graph : basculer une cible par frame est banni.
-//
-// Crochets d'agent (captures déterministes, cf. boucle du modeleur) :
-//   NK_XR_SIM_POSE="yaw,pitch,x,y,z"  fige la tête (module NKXR)
-//   NK_XR_SHOT=<frame>                capture les deux yeux en PNG à la frame
-//   NK_XR_SHOT_PREFIX=<prefixe>       défaut "nkxr" -> nkxr_L.png / nkxr_R.png
-//   NK_XR_EXIT=<frame>                sortie propre (par RequestExit → End)
-//   L'animation est cadencée sur l'INDEX de frame, pas l'horloge murale :
-//   même frame => même image, le diff pixel a un sens.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NKXRDemo — Étage 0 : une scène NKRenderer rendue en STÉRÉO SIMULÉE via NKXR.
+ * @details Ce que cette démo prouve (et rien de plus — étage 0 assumé) :
+ *            - le cycle de vie XR complet (événements READY→FOCUSED, STOPPING→End) ;
+ *            - la boucle de frame OpenXR-style (WaitFrame → BeginFrame → LocateViews
+ *              au predictedDisplayTime → rendu par œil → EndFrame avec couche) ;
+ *            - deux yeux séparés d'un IPD réel, souris = tête, ZQSD/WASD = déplacement ;
+ *            - les entrées par ACTIONS (clic gauche = « sélectionner » teinte le cube).
+ *
+ *          Architecture rendu (patron éprouvé NKCraft/NkAnimaEditor — AUCUNE passe
+ *          de NKRenderer modifiée, c'est la contrainte de l'étage 0) :
+ *            rMain (For2D)   : possède la frame — BeginFrame/Present/EndFrame, compose
+ *                              les deux yeux côte à côte via Render2D::DrawImage ;
+ *            rEye[2] (ForGame): un renderer par œil, MÊME device, rendu offscreen en
+ *                              mode partagé — jamais BeginFrame, on rejoue à la main
+ *                              FlushGraphRebuilds + ResetFrame + Upload (piège n°8 du
+ *                              modeleur), puis graph->Execute(cmd) AVANT le Present du
+ *                              compositeur (passes imbriquées interdites sous Vulkan).
+ *            Un renderer par œil parce que SetFinalColorTarget/SetRenderSizeOverride
+ *            RECONSTRUISENT le render graph : basculer une cible par frame est banni.
+ *
+ *          Crochets d'agent (captures déterministes, cf. boucle du modeleur) :
+ *            NK_XR_SIM_POSE="yaw,pitch,x,y,z"  fige la tête (module NKXR)
+ *            NK_XR_SHOT=<frame>                capture les deux yeux en PNG à la frame
+ *            NK_XR_SHOT_PREFIX=<prefixe>       défaut "nkxr" -> nkxr_L.png / nkxr_R.png
+ *            NK_XR_EXIT=<frame>                sortie propre (par RequestExit → End)
+ *            L'animation est cadencée sur l'INDEX de frame, pas l'horloge murale :
+ *            même frame => même image, le diff pixel a un sens.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/NKMain.h"
 #include "NKWindow/Core/NkWindow.h"
@@ -80,10 +82,10 @@ namespace {
 		{ // sol
 			NkDrawCall3D dc;
 			dc.mesh = meshes->GetPlane();
-			dc.transform = NkMat4f::Scale({ 12.f, 1.f, 12.f });
-			dc.aabb = { { -12.f, 0.f, -12.f }, { 12.f, 0.f, 12.f } };
+			dc.transform = NkMat4f::Scale({12.f, 1.f, 12.f});
+			dc.aabb = {{-12.f, 0.f, -12.f}, {12.f, 0.f, 12.f}};
 			dc.castShadow = false;
-			dc.tint = { 0.14f, 0.14f, 0.16f };
+			dc.tint = {0.14f, 0.14f, 0.16f};
 			dc.metallic = 1.f;
 			dc.roughness = 1.f;
 			r3d->Submit(dc);
@@ -91,11 +93,10 @@ namespace {
 		{ // cube pivot, à 2 m devant la position de départ (STAGE : y=0 au sol)
 			NkDrawCall3D dc;
 			dc.mesh = meshes->GetCube();
-			dc.transform = NkMat4f::Translate({ 0.f, 1.f, -2.f }) *
-						   NkMat4f::RotationY(NkAngle::FromRad(animTime * 0.8f)) *
-						   NkMat4f::Scale({ 0.5f, 0.5f, 0.5f });
-			dc.aabb = { { -0.8f, 0.2f, -2.8f }, { 0.8f, 1.8f, -1.2f } };
-			dc.tint = selectHeld ? NkVec3f{ 1.f, 0.25f, 0.2f } : NkVec3f{ 1.f, 0.8f, 0.3f };
+			dc.transform = NkMat4f::Translate({0.f, 1.f, -2.f}) *
+						   NkMat4f::RotationY(NkAngle::FromRad(animTime * 0.8f)) * NkMat4f::Scale({0.5f, 0.5f, 0.5f});
+			dc.aabb = {{-0.8f, 0.2f, -2.8f}, {0.8f, 1.8f, -1.2f}};
+			dc.tint = selectHeld ? NkVec3f{1.f, 0.25f, 0.2f} : NkVec3f{1.f, 0.8f, 0.3f};
 			dc.metallic = 1.f;
 			dc.roughness = 0.2f;
 			r3d->Submit(dc);
@@ -105,24 +106,24 @@ namespace {
 			dc.mesh = meshes->GetSphere();
 			// Cube/sphère unitaires du MeshSystem = demi-étendue 0,5 : une
 			// échelle S donne un diamètre S — poser au sol = translater de S/2.
-			dc.transform = NkMat4f::Translate({ 1.2f, 0.35f, -1.2f }) * NkMat4f::Scale({ 0.7f, 0.7f, 0.7f });
-			dc.aabb = { { 0.8f, 0.f, -1.6f }, { 1.6f, 0.8f, -0.8f } };
-			dc.tint = { 0.9f, 0.9f, 0.95f };
+			dc.transform = NkMat4f::Translate({1.2f, 0.35f, -1.2f}) * NkMat4f::Scale({0.7f, 0.7f, 0.7f});
+			dc.aabb = {{0.8f, 0.f, -1.6f}, {1.6f, 0.8f, -0.8f}};
+			dc.tint = {0.9f, 0.9f, 0.95f};
 			dc.metallic = 0.f;
 			dc.roughness = 1.f;
 			r3d->Submit(dc);
 		}
 		// Quatre piliers : des repères verticaux à des profondeurs étagées —
 		// c'est sur eux que l'œil juge la parallaxe en tournant la tête.
-		const NkVec3f pillars[4] = { { -3.f, 0.f, -4.f }, { 3.f, 0.f, -4.f }, { -3.f, 0.f, 2.f }, { 3.f, 0.f, 2.f } };
-		const NkVec3f colors[4] = { { 0.8f, 0.3f, 0.3f }, { 0.3f, 0.8f, 0.3f }, { 0.3f, 0.4f, 0.9f }, { 0.9f, 0.8f, 0.2f } };
+		const NkVec3f pillars[4] = {{-3.f, 0.f, -4.f}, {3.f, 0.f, -4.f}, {-3.f, 0.f, 2.f}, {3.f, 0.f, 2.f}};
+		const NkVec3f colors[4] = {{0.8f, 0.3f, 0.3f}, {0.3f, 0.8f, 0.3f}, {0.3f, 0.4f, 0.9f}, {0.9f, 0.8f, 0.2f}};
 		for (int i = 0; i < 4; ++i) {
 			NkDrawCall3D dc;
 			dc.mesh = meshes->GetCube();
-			dc.transform = NkMat4f::Translate({ pillars[i].x, 1.25f, pillars[i].z }) *
-						   NkMat4f::Scale({ 0.25f, 2.5f, 0.25f });
-			dc.aabb = { { pillars[i].x - 0.3f, 0.f, pillars[i].z - 0.3f },
-						{ pillars[i].x + 0.3f, 2.6f, pillars[i].z + 0.3f } };
+			dc.transform =
+				NkMat4f::Translate({pillars[i].x, 1.25f, pillars[i].z}) * NkMat4f::Scale({0.25f, 2.5f, 0.25f});
+			dc.aabb = {{pillars[i].x - 0.3f, 0.f, pillars[i].z - 0.3f},
+					   {pillars[i].x + 0.3f, 2.6f, pillars[i].z + 0.3f}};
 			dc.tint = colors[i];
 			dc.metallic = 0.f;
 			dc.roughness = 0.7f;
@@ -238,8 +239,8 @@ int nkmain(const NkEntryState &state) {
 	// est explicite, et une application de production peut ne pas le faire.
 	nkxr::NkXrSessionDesc xrDesc;
 	xrDesc.window = &window;
-	xrDesc.renderScale = 0.85f;   // mesuré : 1768x1781/œil à 66-70 i/s avec TAA
-	xrDesc.halfRate = false;      // le moteur tient ~70 i/s : pas de verrou
+	xrDesc.renderScale = 0.85f; // mesuré : 1768x1781/œil à 66-70 i/s avec TAA
+	xrDesc.halfRate = false;	// le moteur tient ~70 i/s : pas de verrou
 	xrDesc.submitDepthLayer = true;
 	nkxr::NkXrApplyEnvOverrides(xrDesc);
 	const bool wantOpenXR = (xrDesc.backend == nkxr::NkXrBackendType::NK_XrBackendType_OpenXR);
@@ -250,9 +251,9 @@ int nkmain(const NkEntryState &state) {
 	// 16/08/2026, casque branché et runtime actif — la démo n'avait simplement
 	// jamais tenté OpenXR.
 	if (wantOpenXR) {
-		logger.Info("[NKXRDemo] Backend demandé : OPENXR (NK_XR_BACKEND=openxr). Tout repli sur le simulateur sera journalisé.");
-	}
-	else {
+		logger.Info("[NKXRDemo] Backend demandé : OPENXR (NK_XR_BACKEND=openxr). Tout repli sur le simulateur sera "
+					"journalisé.");
+	} else {
 		logger.Info("[NKXRDemo] Backend demandé : SIMULATEUR (valeur par défaut, AUCUN casque ne sera ouvert). "
 					"NK_XR_BACKEND=openxr pour tenter un vrai casque.");
 	}
@@ -294,8 +295,7 @@ int nkmain(const NkEntryState &state) {
 			if (!xrBound) {
 				logger.Warn("[NKXRDemo] Liaison Vulkan/OpenXR échouée — repli sur le SIMULATEUR.");
 			}
-		}
-		else {
+		} else {
 			logger.Warn("[NKXRDemo] Runtime sans XR_KHR_vulkan_enable — sonde seule, repli SIMULATEUR.");
 		}
 		if (!xrBound) {
@@ -389,9 +389,9 @@ int nkmain(const NkEntryState &state) {
 			logger.Warn("[NKXRDemo] Swapchains casque KO : session réelle mais AUCUNE image ne partira au casque.");
 		}
 	}
-	logger.Infof("[NKXRDemo] Système : %s (%s) — recommandé %ux%u par œil, rendu %ux%u.\n",
-				 xrInfo.systemName, xrBound ? "SESSION CASQUE RÉELLE" : "simulateur",
-				 xrInfo.views[0].recommendedWidth, xrInfo.views[0].recommendedHeight, eyeW, eyeH);
+	logger.Infof("[NKXRDemo] Système : %s (%s) — recommandé %ux%u par œil, rendu %ux%u.\n", xrInfo.systemName,
+				 xrBound ? "SESSION CASQUE RÉELLE" : "simulateur", xrInfo.views[0].recommendedWidth,
+				 xrInfo.views[0].recommendedHeight, eyeW, eyeH);
 
 	if (xrBound) {
 		// Cadence : la CHOISIR plutôt que la subir. NK_XR_HZ=0 laisse le
@@ -427,17 +427,16 @@ int nkmain(const NkEntryState &state) {
 			if (xrSession->GetVisibilityMask(nkxr::NkXrEye(e), mask)) {
 				logger.Infof("[NKXRDemo] Masque de visibilité œil %u : %u sommets, %u triangles cachés.\n", e,
 							 uint32(mask.vertices.Size()), uint32(mask.indices.Size() / 3u));
-			}
-			else {
+			} else {
 				logger.Infof("[NKXRDemo] Masque de visibilité œil %u : non fourni par ce runtime.\n", e);
 			}
 		}
 	}
 
 	// Cibles d'œil + un renderer 3D complet par œil (mode partagé).
-	NkOffscreenTarget *eyeTargets[nkxr::NK_XR_EYE_COUNT] = { nullptr, nullptr };
-	NkRenderer *rEye[nkxr::NK_XR_EYE_COUNT] = { nullptr, nullptr };
-	nkxr::NkXrSwapchain *eyeSwapchains[nkxr::NK_XR_EYE_COUNT] = { nullptr, nullptr };
+	NkOffscreenTarget *eyeTargets[nkxr::NK_XR_EYE_COUNT] = {nullptr, nullptr};
+	NkRenderer *rEye[nkxr::NK_XR_EYE_COUNT] = {nullptr, nullptr};
+	nkxr::NkXrSwapchain *eyeSwapchains[nkxr::NK_XR_EYE_COUNT] = {nullptr, nullptr};
 	for (uint32 e = 0; e < nkxr::NK_XR_EYE_COUNT; ++e) {
 		NkOffscreenDesc od;
 		od.width = eyeW;
@@ -497,7 +496,7 @@ int nkmain(const NkEntryState &state) {
 		// rendrait à la taille de la FENÊTRE dans une cible de demi-fenêtre.
 		rEye[e]->SetRenderSizeOverride(eyeW, eyeH);
 		rEye[e]->SetFinalColorTarget(rMain->GetTextures()->GetRHIHandle(eyeTargets[e]->GetColorResult()));
-		rEye[e]->SetBackgroundColor({ 0.05f, 0.06f, 0.09f, 1.f });
+		rEye[e]->SetBackgroundColor({0.05f, 0.06f, 0.09f, 1.f});
 		// Cascades d'ombres ancrées au MONDE (auto-fit aux casters) : sans ça,
 		// la cascade se recale sur la caméra à chaque frame et les surfaces
 		// clignotent clair/foncé dès que la tête bouge (le « swimming » déjà
@@ -513,19 +512,20 @@ int nkmain(const NkEntryState &state) {
 		scDesc.eye = nkxr::NkXrEye(e);
 		scDesc.name = eyeName;
 		eyeSwapchains[e] = xrSession->CreateSwapchain(scDesc);
-		eyeSwapchains[e]->SetImageNative(0, uint64(rMain->GetTextures()->GetRHIHandle(eyeTargets[e]->GetColorResult()).id));
+		eyeSwapchains[e]->SetImageNative(
+			0, uint64(rMain->GetTextures()->GetRHIHandle(eyeTargets[e]->GetColorResult()).id));
 	}
 
 	// ── 4) Actions ────────────────────────────────────────────────────────────
 	nkxr::NkXrActionSet actions;
 	const nkxr::NkXrActionHandle actSelect = actions.CreateAction(
-		{ "selectionner", nkxr::NkXrActionType::NK_XrActionType_Bool, nkxr::NkXrActionUsage::NK_XrActionUsage_Select });
+		{"selectionner", nkxr::NkXrActionType::NK_XrActionType_Bool, nkxr::NkXrActionUsage::NK_XrActionUsage_Select});
 	const nkxr::NkXrActionHandle actAim = actions.CreateAction(
-		{ "viser", nkxr::NkXrActionType::NK_XrActionType_Pose, nkxr::NkXrActionUsage::NK_XrActionUsage_Aim_Pose });
+		{"viser", nkxr::NkXrActionType::NK_XrActionType_Pose, nkxr::NkXrActionUsage::NK_XrActionUsage_Aim_Pose});
 	const nkxr::NkXrActionHandle actMove = actions.CreateAction(
-		{ "deplacer", nkxr::NkXrActionType::NK_XrActionType_Vec2, nkxr::NkXrActionUsage::NK_XrActionUsage_Move });
+		{"deplacer", nkxr::NkXrActionType::NK_XrActionType_Vec2, nkxr::NkXrActionUsage::NK_XrActionUsage_Move});
 	const nkxr::NkXrActionHandle actHaptic = actions.CreateAction(
-		{ "vibrer", nkxr::NkXrActionType::NK_XrActionType_Haptic, nkxr::NkXrActionUsage::NK_XrActionUsage_Haptic });
+		{"vibrer", nkxr::NkXrActionType::NK_XrActionType_Haptic, nkxr::NkXrActionUsage::NK_XrActionUsage_Haptic});
 	xrSession->AttachActionSet(actions);
 
 	// ── 5) Événements fenêtre ─────────────────────────────────────────────────
@@ -652,7 +652,8 @@ int nkmain(const NkEntryState &state) {
 				scDesc.imageCount = 1;
 				scDesc.eye = nkxr::NkXrEye(e);
 				eyeSwapchains[e] = xrSession->CreateSwapchain(scDesc);
-				eyeSwapchains[e]->SetImageNative(0, uint64(rMain->GetTextures()->GetRHIHandle(eyeTargets[e]->GetColorResult()).id));
+				eyeSwapchains[e]->SetImageNative(
+					0, uint64(rMain->GetTextures()->GetRHIHandle(eyeTargets[e]->GetColorResult()).id));
 			}
 		}
 
@@ -692,12 +693,11 @@ int nkmain(const NkEntryState &state) {
 				for (uint32 e = 0; e < nkxr::NK_XR_EYE_COUNT; ++e) {
 					logger.Infof("[NKXRDemo] Oeil %u : fov gauche %.2f droite %.2f "
 								 "haut %.2f bas %.2f (degres) | position %.4f %.4f %.4f\n",
-								 e,
-								 views[e].fov.angleLeft * 180.f / math::NK_PI_F,
+								 e, views[e].fov.angleLeft * 180.f / math::NK_PI_F,
 								 views[e].fov.angleRight * 180.f / math::NK_PI_F,
 								 views[e].fov.angleUp * 180.f / math::NK_PI_F,
-								 views[e].fov.angleDown * 180.f / math::NK_PI_F,
-								 views[e].position.x, views[e].position.y, views[e].position.z);
+								 views[e].fov.angleDown * 180.f / math::NK_PI_F, views[e].position.x,
+								 views[e].position.y, views[e].position.z);
 				}
 				const math::NkVec3f d = views[1].position - views[0].position;
 				logger.Infof("[NKXRDemo] Ecart entre les deux yeux : %.1f mm\n",
@@ -733,10 +733,10 @@ int nkmain(const NkEntryState &state) {
 		// casque les voit. Les deux systèmes coexistent — poser les manettes
 		// suffit à passer de l'un à l'autre, aucun mode à basculer.
 		nkxr::NkXrHand hands[2];
-		bool haveHandJoints[2] = { false, false };
+		bool haveHandJoints[2] = {false, false};
 		for (uint32 h = 0; h < 2u; ++h) {
-			haveHandJoints[h] = xrSession->LocateHand(nkxr::NkXrHandSide(h), stageSpace,
-													  frameState.predictedDisplayTime, hands[h]);
+			haveHandJoints[h] =
+				xrSession->LocateHand(nkxr::NkXrHandSide(h), stageSpace, frameState.predictedDisplayTime, hands[h]);
 		}
 
 		// Cadence d'animation sur l'index de frame : le déterminisme des
@@ -769,8 +769,8 @@ int nkmain(const NkEntryState &state) {
 				// sctx.ambientIntensity = 0.15f;
 				NkLightDesc sun;
 				sun.type = NkLightType::NK_LightType_Directional;
-				sun.direction = { -0.4f, -1.f, -0.3f };
-				sun.color = { 1.f, 0.95f, 0.85f };
+				sun.direction = {-0.4f, -1.f, -0.3f};
+				sun.color = {1.f, 0.95f, 0.85f};
 				sun.intensity = 3.f;
 				sun.castShadow = xrShadowOn;
 				sun.shadowStatic = false;
@@ -785,10 +785,10 @@ int nkmain(const NkEntryState &state) {
 					dc.mesh = r->GetMeshSystem()->GetCube();
 					const NkVec3f handPos = aimPose.position + worldOffset;
 					dc.transform = NkMat4f::Translate(handPos) * aimPose.orientation.ToMat4() *
-								   NkMat4f::Scale({ 0.05f, 0.05f, 0.16f });
-					dc.aabb = { { handPos.x - 0.2f, handPos.y - 0.2f, handPos.z - 0.2f },
-								{ handPos.x + 0.2f, handPos.y + 0.2f, handPos.z + 0.2f } };
-					dc.tint = selectState.current ? NkVec3f{ 1.f, 0.3f, 0.2f } : NkVec3f{ 0.2f, 0.9f, 1.f };
+								   NkMat4f::Scale({0.05f, 0.05f, 0.16f});
+					dc.aabb = {{handPos.x - 0.2f, handPos.y - 0.2f, handPos.z - 0.2f},
+							   {handPos.x + 0.2f, handPos.y + 0.2f, handPos.z + 0.2f}};
+					dc.tint = selectState.current ? NkVec3f{1.f, 0.3f, 0.2f} : NkVec3f{0.2f, 0.9f, 1.f};
 					dc.metallic = 0.f;
 					dc.roughness = 0.4f;
 					dc.castShadow = false;
@@ -811,11 +811,11 @@ int nkmain(const NkEntryState &state) {
 						const float32 radius = (joint.radius > 0.f) ? joint.radius : 0.008f;
 						NkDrawCall3D dc;
 						dc.mesh = r->GetMeshSystem()->GetSphere();
-						dc.transform = NkMat4f::Translate(jointPos) *
-									   NkMat4f::Scale({ radius * 2.f, radius * 2.f, radius * 2.f });
-						dc.aabb = { { jointPos.x - 0.05f, jointPos.y - 0.05f, jointPos.z - 0.05f },
-									{ jointPos.x + 0.05f, jointPos.y + 0.05f, jointPos.z + 0.05f } };
-						dc.tint = (h == 0) ? NkVec3f{ 0.3f, 1.f, 0.5f } : NkVec3f{ 1.f, 0.8f, 0.3f };
+						dc.transform =
+							NkMat4f::Translate(jointPos) * NkMat4f::Scale({radius * 2.f, radius * 2.f, radius * 2.f});
+						dc.aabb = {{jointPos.x - 0.05f, jointPos.y - 0.05f, jointPos.z - 0.05f},
+								   {jointPos.x + 0.05f, jointPos.y + 0.05f, jointPos.z + 0.05f}};
+						dc.tint = (h == 0) ? NkVec3f{0.3f, 1.f, 0.5f} : NkVec3f{1.f, 0.8f, 0.3f};
 						dc.metallic = 0.f;
 						dc.roughness = 0.5f;
 						dc.castShadow = false;
@@ -844,29 +844,29 @@ int nkmain(const NkEntryState &state) {
 					// mise au point, il montre la stéréo elle-même.)
 					const float32 srcAspect = float32(eyeW) / float32(eyeH > 0u ? eyeH : 1u);
 					const float32 dstAspect = float32(W) / float32(H > 0u ? H : 1u);
-					NkRectF dst{ 0.f, 0.f, float32(W), float32(H) };
+					NkRectF dst{0.f, 0.f, float32(W), float32(H)};
 					// Respecter les proportions du casque : des barres plutôt
 					// qu'un visage étiré — un formateur juge une posture.
 					if (srcAspect > dstAspect) {
 						dst.height = float32(W) / srcAspect;
 						dst.y = (float32(H) - dst.height) * 0.5f;
-					}
-					else {
+					} else {
 						dst.width = float32(H) * srcAspect;
 						dst.x = (float32(W) - dst.width) * 0.5f;
 					}
 					r2d->DrawImage(eyeTargets[0]->GetColorResult(), dst);
-				}
-				else {
-					r2d->DrawImage(eyeTargets[0]->GetColorResult(), { 0.f, 0.f, float32(W) * 0.5f, float32(H) });
+				} else {
+					r2d->DrawImage(eyeTargets[0]->GetColorResult(), {0.f, 0.f, float32(W) * 0.5f, float32(H)});
 					r2d->DrawImage(eyeTargets[1]->GetColorResult(),
-								   { float32(W) * 0.5f, 0.f, float32(W) * 0.5f, float32(H) });
+								   {float32(W) * 0.5f, 0.f, float32(W) * 0.5f, float32(H)});
 					// Séparateur central : sans lui, l'œil cherche la couture.
-					r2d->FillRect({ float32(W) * 0.5f - 1.f, 0.f, 2.f, float32(H) }, { 0.f, 0.f, 0.f, 1.f });
+					r2d->FillRect({float32(W) * 0.5f - 1.f, 0.f, 2.f, float32(H)}, {0.f, 0.f, 0.f, 1.f});
 				}
-				overlay->DrawText({ 12.f, 20.f }, "NKXRDemo — étage 0 : stéréo SIMULÉE (NKXR Simulator)");
-				overlay->DrawText({ 12.f, 40.f }, "souris = tête | ZQSD/WASD | Espace/C = monter/descendre | Maj = sprint");
-				overlay->DrawText({ 12.f, 60.f }, "clic gauche = action « sélectionner » (le cube rougit) | Échap = quitter");
+				overlay->DrawText({12.f, 20.f}, "NKXRDemo — étage 0 : stéréo SIMULÉE (NKXR Simulator)");
+				overlay->DrawText({12.f, 40.f},
+								  "souris = tête | ZQSD/WASD | Espace/C = monter/descendre | Maj = sprint");
+				overlay->DrawText({12.f, 60.f},
+								  "clic gauche = action « sélectionner » (le cube rougit) | Échap = quitter");
 				overlay->EndOverlay();
 			}
 
@@ -944,8 +944,7 @@ int nkmain(const NkEntryState &state) {
 							 fps, 1000.0 / (fps > 1e-6 ? fps : 1.0), metrics.appCpuMs, metrics.appGpuMs,
 							 metrics.compositorCpuMs, metrics.compositorGpuMs, metrics.staleFrames,
 							 metrics.appMotionToPhotonMs);
-			}
-			else {
+			} else {
 				logger.Infof("[NKXRDemo] Cadence casque : %.1f i/s (%.1f ms/frame).\n", fps,
 							 1000.0 / (fps > 1e-6 ? fps : 1.0));
 			}
@@ -960,8 +959,8 @@ int nkmain(const NkEntryState &state) {
 			const bool okL = eyeTargets[0]->Capture(path);
 			snprintf(path, sizeof(path), "%s_R.png", shotPrefix);
 			const bool okR = eyeTargets[1]->Capture(path);
-			logger.Infof("[NKXRDemo] NK_XR_SHOT frame %llu -> %s_{L,R}.png (%s/%s)\n",
-						 (unsigned long long)frameIdx, shotPrefix, okL ? "ok" : "ECHEC", okR ? "ok" : "ECHEC");
+			logger.Infof("[NKXRDemo] NK_XR_SHOT frame %llu -> %s_{L,R}.png (%s/%s)\n", (unsigned long long)frameIdx,
+						 shotPrefix, okL ? "ok" : "ECHEC", okR ? "ok" : "ECHEC");
 		}
 		if (exitFrame != 0 && frameIdx == exitFrame) {
 			xrSession->RequestExit();

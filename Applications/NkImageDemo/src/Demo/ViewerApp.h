@@ -1,13 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file ViewerApp.h
+ * @brief Application principale NkImageDemo : viewer minimaliste de fichiers image
+ *        charges via NkImage::Load(). Affiche une image plein ecran (ratio preserve)
+ *        avec un HUD bas affichant nom + format + dimensions + nb canaux.
+ * @details Navigation : fleches GAUCHE / DROITE entre fichiers, ECHAP pour quitter.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// ViewerApp.h
-// -----------------------------------------------------------------------------
-// Application principale NkImageDemo : viewer minimaliste de fichiers image
-// charges via NkImage::Load(). Affiche une image plein ecran (ratio preserve)
-// avec un HUD bas affichant nom + format + dimensions + nb canaux.
-// Navigation : fleches GAUCHE / DROITE entre fichiers, ECHAP pour quitter.
-// =============================================================================
+
+#ifndef __NKENTSEU_NKIMAGEDEMO_VIEWERAPP_H__
+#define __NKENTSEU_NKIMAGEDEMO_VIEWERAPP_H__
 
 #include "Demo/Render/GLContext.h"
 #include "Demo/Render/GLRenderer2D.h"
@@ -120,3 +124,5 @@ namespace nkentseu {
 
 	} // namespace demo
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKIMAGEDEMO_VIEWERAPP_H__

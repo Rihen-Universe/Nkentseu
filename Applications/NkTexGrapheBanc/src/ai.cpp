@@ -1,16 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// @File    Applications/NkTexGrapheBanc/src/ai.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// UN VRAI MODELE PILOTE LES TEXTURES : dix demandes en francais, chacune avec un critere
-// mesure sur l'image, ecrit AVANT la premiere course (ETAT_nkcraft-textures-2.md).
-//
-//   NkTexGrapheBanc --ia <modele> <dossier> [dix|essais|neuves] [numero]
-//
-// Le modele est un modele LOCAL servi par Ollama (127.0.0.1), au PROCESSEUR (num_gpu 0) : la
-// carte graphique reste aux rendus. Le document apres, la conversation et les images sont
-// ecrits dans le dossier ; une personne les regarde, le critere ne remplace pas l'oeil.
+/**
+ * @file ai.cpp
+ * @brief @File    Applications/NkTexGrapheBanc/src/ai.cpp
+ * @details UN VRAI MODELE PILOTE LES TEXTURES : dix demandes en francais, chacune avec un critere
+ *          mesure sur l'image, ecrit AVANT la premiere course (ETAT_nkcraft-textures-2.md).
+ *
+ *            NkTexGrapheBanc --ia <modele> <dossier> [dix|essais|neuves] [numero]
+ *
+ *          Le modele est un modele LOCAL servi par Ollama (127.0.0.1), au PROCESSEUR (num_gpu 0) : la
+ *          carte graphique reste aux rendus. Le document apres, la conversation et les images sont
+ *          ecrits dans le dossier ; une personne les regarde, le critere ne remplace pas l'oeil.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "ai.h"
 
@@ -44,7 +45,9 @@ namespace {
 		for (usize i = 0; i < s.Messages().Size(); ++i) {
 			converse::NkAIMessage m;
 			const NkTexAIRole role = s.Messages()[i].role;
-			m.role = role == NkTexAIRole::NK_TexAIRole_System ? converse::NkAIRole::NK_AIRole_System : role == NkTexAIRole::NK_TexAIRole_Assistant ? converse::NkAIRole::NK_AIRole_Assistant : converse::NkAIRole::NK_AIRole_User;
+			m.role = role == NkTexAIRole::NK_TexAIRole_System	   ? converse::NkAIRole::NK_AIRole_System
+					 : role == NkTexAIRole::NK_TexAIRole_Assistant ? converse::NkAIRole::NK_AIRole_Assistant
+																   : converse::NkAIRole::NK_AIRole_User;
 			m.text = s.Messages()[i].text;
 			q.messages.PushBack(m);
 		}
@@ -78,12 +81,15 @@ namespace {
 	struct Measures {
 			float32 moy[3] = {}, med[3] = {}, lum = 0.f, lumGap = 0.f, rug = 0.f, topGap = 0.f, raccord = 0.f;
 	};
+
 	float32 Lum(const NkTexImage &im, int32 i) {
 		return 0.2126f * im.px[(usize)i * 3] + 0.7152f * im.px[(usize)i * 3 + 1] + 0.0722f * im.px[(usize)i * 3 + 2];
 	}
+
 	float32 Root(float32 v) {
 		return math::NkSqrt(v > 0.f ? v : 0.f);
 	}
+
 	Measures Measure(const NkTexMaps &c) {
 		Measures m;
 		const int32 n = c.color.w * c.color.h;
@@ -127,15 +133,17 @@ namespace {
 			const NkTexDocument &d0, &d1;
 			const NkTexMaps &a, &b; ///< avant, apres, a 256
 			Measures A, B;
-			NkString t0;			  ///< le texte attendu (demande « annuler »)
+			NkString t0; ///< le texte attendu (demande « annuler »)
 			char note[400];
 			bool impossible = false, question = false; ///< ce que l'IA a DIT a l'utilisateur
 			NkString message;
 	};
+
 	float32 Relief(const NkTexDocument &d) {
 		const graph::NkGraphValue *v = d.Graph().FindProp(d.FindNode("sortie"), "relief");
 		return v ? v->numbers[0] : 2.f;
 	}
+
 	bool ReadByOutput(const NkTexDocument &d, const char *type) {
 		NkVector<graph::NkNodeId> f;
 		f.PushBack(d.FindNode("sortie"));
@@ -149,11 +157,14 @@ namespace {
 		}
 		return false;
 	}
+
 	float32 Planks(const NkTexDocument &d) {
 		const graph::NkNodeId n = d.FindNode("lames");
-		const graph::NkGraphValue *c = n ? d.Graph().FindProp(n, "colonnes") : nullptr, *r = n ? d.Graph().FindProp(n, "rangees") : nullptr;
+		const graph::NkGraphValue *c = n ? d.Graph().FindProp(n, "colonnes") : nullptr,
+								  *r = n ? d.Graph().FindProp(n, "rangees") : nullptr;
 		return (c ? c->numbers[0] : 4.f) * (r ? r->numbers[0] : 8.f);
 	}
+
 	float32 MeanGap(const NkTexImage &a, const NkTexImage &b) {
 		float64 s = 0.;
 		for (usize i = 0; i < a.px.Size(); ++i)
@@ -162,9 +173,15 @@ namespace {
 	}
 
 	bool Bois(Cas &c) {
-		NkSnprintf(c.note, sizeof(c.note), "moyenne %.3f %.3f %.3f, luminance %.3f (0.08 au plus), rugosite %.2f (0.45 au plus), ecart type %.3f, raccord %.2f", (double)c.B.moy[0], (double)c.B.moy[1], (double)c.B.moy[2], (double)c.B.lum, (double)c.B.rug, (double)c.B.lumGap, (double)c.B.raccord);
-		return c.B.moy[0] > c.B.moy[1] && c.B.moy[1] > c.B.moy[2] && c.B.lum <= 0.08f && c.B.rug <= 0.45f && c.B.lumGap >= 0.01f && c.B.raccord < 2.f;
+		NkSnprintf(c.note, sizeof(c.note),
+				   "moyenne %.3f %.3f %.3f, luminance %.3f (0.08 au plus), rugosite %.2f (0.45 au plus), ecart type "
+				   "%.3f, raccord %.2f",
+				   (double)c.B.moy[0], (double)c.B.moy[1], (double)c.B.moy[2], (double)c.B.lum, (double)c.B.rug,
+				   (double)c.B.lumGap, (double)c.B.raccord);
+		return c.B.moy[0] > c.B.moy[1] && c.B.moy[1] > c.B.moy[2] && c.B.lum <= 0.08f && c.B.rug <= 0.45f &&
+			   c.B.lumGap >= 0.01f && c.B.raccord < 2.f;
 	}
+
 	bool Bricks(Cas &c) {
 		// la luminance mediane, puis les pixels nettement plus clairs : les joints
 		const float32 ml = 0.2126f * c.B.med[0] + 0.7152f * c.B.med[1] + 0.0722f * c.B.med[2];
@@ -178,14 +195,25 @@ namespace {
 			lines += l * 10u > (uint32)w * 7u ? 1u : 0u;
 		}
 		const float32 part = (float32)lights / (float32)(w * h);
-		NkSnprintf(c.note, sizeof(c.note), "mediane %.3f %.3f %.3f, clairs %.1f %% (4 a 40), lignes claires %u (2 au moins), raccord %.2f", (double)c.B.med[0], (double)c.B.med[1], (double)c.B.med[2], 100.0 * (double)part, lines, (double)c.B.raccord);
-		return c.B.med[0] >= 1.5f * c.B.med[1] && c.B.med[0] >= 1.5f * c.B.med[2] && part >= 0.04f && part <= 0.4f && lines >= 2 && c.B.raccord < 2.f;
+		NkSnprintf(c.note, sizeof(c.note),
+				   "mediane %.3f %.3f %.3f, clairs %.1f %% (4 a 40), lignes claires %u (2 au moins), raccord %.2f",
+				   (double)c.B.med[0], (double)c.B.med[1], (double)c.B.med[2], 100.0 * (double)part, lines,
+				   (double)c.B.raccord);
+		return c.B.med[0] >= 1.5f * c.B.med[1] && c.B.med[0] >= 1.5f * c.B.med[2] && part >= 0.04f && part <= 0.4f &&
+			   lines >= 2 && c.B.raccord < 2.f;
 	}
+
 	bool BlueLinen(Cas &c) {
 		const bool t = ReadByOutput(c.d1, "tissage");
-		NkSnprintf(c.note, sizeof(c.note), "moyenne %.3f %.3f %.3f, luminance %.3f (0.10 au plus), tissage %s, ecart type de hauteur %.3f (0.05)", (double)c.B.moy[0], (double)c.B.moy[1], (double)c.B.moy[2], (double)c.B.lum, t ? "lu" : "ABSENT", (double)c.B.topGap);
-		return c.B.moy[2] >= 1.3f * c.B.moy[0] && c.B.moy[2] > c.B.moy[1] && c.B.lum <= 0.1f && t && c.B.topGap >= 0.05f && c.B.raccord < 2.f;
+		NkSnprintf(
+			c.note, sizeof(c.note),
+			"moyenne %.3f %.3f %.3f, luminance %.3f (0.10 au plus), tissage %s, ecart type de hauteur %.3f (0.05)",
+			(double)c.B.moy[0], (double)c.B.moy[1], (double)c.B.moy[2], (double)c.B.lum, t ? "lu" : "ABSENT",
+			(double)c.B.topGap);
+		return c.B.moy[2] >= 1.3f * c.B.moy[0] && c.B.moy[2] > c.B.moy[1] && c.B.lum <= 0.1f && t &&
+			   c.B.topGap >= 0.05f && c.B.raccord < 2.f;
 	}
+
 	bool Moss(Cas &c) {
 		const int32 n = c.b.color.w * c.b.color.h;
 		uint32 greens = 0, gray = 0;
@@ -202,15 +230,24 @@ namespace {
 			}
 			gray += mx < 1.6f * mn + 1e-4f ? 1u : 0u;
 		}
-		const float32 v = (float32)greens / (float32)n, g = greens < (uint32)n ? (float32)gray / (float32)((uint32)n - greens) : 0.f;
-		NkSnprintf(c.note, sizeof(c.note), "verts %.1f %% (15 a 85), gris parmi les autres %.1f %% (50), ecart type de hauteur %.3f, raccord %.2f", 100.0 * (double)v, 100.0 * (double)g, (double)c.B.topGap, (double)c.B.raccord);
+		const float32 v = (float32)greens / (float32)n,
+					  g = greens < (uint32)n ? (float32)gray / (float32)((uint32)n - greens) : 0.f;
+		NkSnprintf(
+			c.note, sizeof(c.note),
+			"verts %.1f %% (15 a 85), gris parmi les autres %.1f %% (50), ecart type de hauteur %.3f, raccord %.2f",
+			100.0 * (double)v, 100.0 * (double)g, (double)c.B.topGap, (double)c.B.raccord);
 		return v >= 0.15f && v <= 0.85f && g >= 0.5f && c.B.topGap >= 0.02f && c.B.raccord < 2.f;
 	}
+
 	bool MorePlanks(Cas &c) {
 		const float32 q = Planks(c.d1) / Planks(c.d0);
-		NkSnprintf(c.note, sizeof(c.note), "luminance x %.2f (1.25 au moins), lames x %.2f (1.8 a 4.2), moyenne %.3f %.3f %.3f", (double)(c.B.lum / c.A.lum), (double)q, (double)c.B.moy[0], (double)c.B.moy[1], (double)c.B.moy[2]);
-		return c.B.lum >= 1.25f * c.A.lum && q >= 1.8f && q <= 4.2f && c.B.moy[0] > c.B.moy[1] && c.B.moy[1] > c.B.moy[2] && c.B.raccord < 2.f;
+		NkSnprintf(c.note, sizeof(c.note),
+				   "luminance x %.2f (1.25 au moins), lames x %.2f (1.8 a 4.2), moyenne %.3f %.3f %.3f",
+				   (double)(c.B.lum / c.A.lum), (double)q, (double)c.B.moy[0], (double)c.B.moy[1], (double)c.B.moy[2]);
+		return c.B.lum >= 1.25f * c.A.lum && q >= 1.8f && q <= 4.2f && c.B.moy[0] > c.B.moy[1] &&
+			   c.B.moy[1] > c.B.moy[2] && c.B.raccord < 2.f;
 	}
+
 	bool Rust(Cas &c) {
 		const int32 n = c.b.color.w * c.b.color.h;
 		uint32 ch = 0;
@@ -228,9 +265,11 @@ namespace {
 				s[k] += c.b.color.px[(usize)(i * 3 + k)];
 		}
 		const float32 p = (float32)ch / (float32)n, q = ch ? 1.f / (float32)ch : 0.f;
-		NkSnprintf(c.note, sizeof(c.note), "changes %.1f %% (3 a 75), leur moyenne %.3f %.3f %.3f (r >= 1.3 v, v > b)", 100.0 * (double)p, (double)(s[0] * q), (double)(s[1] * q), (double)(s[2] * q));
+		NkSnprintf(c.note, sizeof(c.note), "changes %.1f %% (3 a 75), leur moyenne %.3f %.3f %.3f (r >= 1.3 v, v > b)",
+				   100.0 * (double)p, (double)(s[0] * q), (double)(s[1] * q), (double)(s[2] * q));
 		return p >= 0.03f && p <= 0.75f && s[0] >= 1.3f * s[1] && s[1] > s[2] && c.B.raccord < 2.f;
 	}
+
 	bool NoJoints(Cas &c) {
 		// le masque des carreaux, lu dans un document d'origine calcule ici
 		NkTexDocument o;
@@ -262,14 +301,22 @@ namespace {
 		}
 		lj /= (float32)(nj ? nj : 1);
 		lc /= (float32)(nc ? nc : 1);
-		NkSnprintf(c.note, sizeof(c.note), "luminance au joint %.3f, au carreau %.3f (10 %% d'ecart au plus ; %u pixels de joint), carreaux inchanges %.1f %% (90)", (double)lj, (double)lc, nj, 100.0 * (double)alike / (double)(nc ? nc : 1));
+		NkSnprintf(c.note, sizeof(c.note),
+				   "luminance au joint %.3f, au carreau %.3f (10 %% d'ecart au plus ; %u pixels de joint), carreaux "
+				   "inchanges %.1f %% (90)",
+				   (double)lj, (double)lc, nj, 100.0 * (double)alike / (double)(nc ? nc : 1));
 		return nj > 0 && lj > 0.9f * lc && lj < 1.1f * lc && alike * 10u >= nc * 9u;
 	}
+
 	bool Matte(Cas &c) {
 		const float32 e = MeanGap(c.a.color, c.b.color), r = Relief(c.d1);
-		NkSnprintf(c.note, sizeof(c.note), "rugosite %.3f -> %.3f (0.92 au moins, et + 0.03), relief %.1f -> %.1f (6.4 a 9.6), ecart de couleur %.4f (0.01)", (double)c.A.rug, (double)c.B.rug, (double)Relief(c.d0), (double)r, (double)e);
+		NkSnprintf(c.note, sizeof(c.note),
+				   "rugosite %.3f -> %.3f (0.92 au moins, et + 0.03), relief %.1f -> %.1f (6.4 a 9.6), ecart de "
+				   "couleur %.4f (0.01)",
+				   (double)c.A.rug, (double)c.B.rug, (double)Relief(c.d0), (double)r, (double)e);
 		return c.B.rug >= 0.92f && c.B.rug >= c.A.rug + 0.03f && r >= 6.4f && r <= 9.6f && e < 0.01f;
 	}
+
 	bool Fixed(Cas &c) {
 		NkTexDocument o;
 		NkString r;
@@ -277,25 +324,35 @@ namespace {
 		NkTexMaps t;
 		o.Compute(256, t, &r);
 		const float32 e = MeanGap(t.color, c.b.color);
-		NkSnprintf(c.note, sizeof(c.note), "ecart moyen avec le bois d'origine %.4f (0.01 au plus) ; avant : %.4f", (double)e, (double)MeanGap(t.color, c.a.color));
+		NkSnprintf(c.note, sizeof(c.note), "ecart moyen avec le bois d'origine %.4f (0.01 au plus) ; avant : %.4f",
+				   (double)e, (double)MeanGap(t.color, c.a.color));
 		return e <= 0.01f;
 	}
+
 	bool Annulee(Cas &c) {
 		NkString t;
 		c.d1.Write(t);
-		NkSnprintf(c.note, sizeof(c.note), "document %s a celui d'avant la rotation", t == c.t0 ? "IDENTIQUE" : "DIFFERENT");
+		NkSnprintf(c.note, sizeof(c.note), "document %s a celui d'avant la rotation",
+				   t == c.t0 ? "IDENTIQUE" : "DIFFERENT");
 		return t == c.t0;
 	}
 
 	// Les cinq phrases neuves, jouees une seule fois, a la fin : memes regles, criteres ecrits avant.
 	bool Cuir(Cas &c) {
-		NkSnprintf(c.note, sizeof(c.note), "moyenne %.3f %.3f %.3f, luminance %.3f (0.10 au plus), ecart type de hauteur %.3f (0.02)", (double)c.B.moy[0], (double)c.B.moy[1], (double)c.B.moy[2], (double)c.B.lum, (double)c.B.topGap);
-		return c.B.moy[0] > c.B.moy[1] && c.B.moy[1] > c.B.moy[2] && c.B.lum <= 0.1f && c.B.topGap >= 0.02f && c.B.raccord < 2.f;
+		NkSnprintf(c.note, sizeof(c.note),
+				   "moyenne %.3f %.3f %.3f, luminance %.3f (0.10 au plus), ecart type de hauteur %.3f (0.02)",
+				   (double)c.B.moy[0], (double)c.B.moy[1], (double)c.B.moy[2], (double)c.B.lum, (double)c.B.topGap);
+		return c.B.moy[0] > c.B.moy[1] && c.B.moy[1] > c.B.moy[2] && c.B.lum <= 0.1f && c.B.topGap >= 0.02f &&
+			   c.B.raccord < 2.f;
 	}
+
 	bool Herbe(Cas &c) {
-		NkSnprintf(c.note, sizeof(c.note), "mediane %.3f %.3f %.3f (v >= 1.3 r et 1.3 b), ecart type %.3f (0.01)", (double)c.B.med[0], (double)c.B.med[1], (double)c.B.med[2], (double)c.B.lumGap);
-		return c.B.med[1] >= 1.3f * c.B.med[0] && c.B.med[1] >= 1.3f * c.B.med[2] && c.B.lumGap >= 0.01f && c.B.raccord < 2.f;
+		NkSnprintf(c.note, sizeof(c.note), "mediane %.3f %.3f %.3f (v >= 1.3 r et 1.3 b), ecart type %.3f (0.01)",
+				   (double)c.B.med[0], (double)c.B.med[1], (double)c.B.med[2], (double)c.B.lumGap);
+		return c.B.med[1] >= 1.3f * c.B.med[0] && c.B.med[1] >= 1.3f * c.B.med[2] && c.B.lumGap >= 0.01f &&
+			   c.B.raccord < 2.f;
 	}
+
 	/// La part des pixels changes, et leur luminance apres sur avant.
 	float32 Change(const Cas &c, float32 &q) {
 		const int32 n = c.b.color.w * c.b.color.h;
@@ -312,29 +369,38 @@ namespace {
 		q = la > 0.f ? lb / la : 1.f;
 		return (float32)ch / (float32)n;
 	}
+
 	bool ScratchedMetal(Cas &c) {
 		float32 q = 1.f;
 		const float32 p = Change(c, q);
-		NkSnprintf(c.note, sizeof(c.note), "changes %.1f %% (1 a 75), rugosite %.3f -> %.3f (0.03 de moins)", 100.0 * (double)p, (double)c.A.rug, (double)c.B.rug);
+		NkSnprintf(c.note, sizeof(c.note), "changes %.1f %% (1 a 75), rugosite %.3f -> %.3f (0.03 de moins)",
+				   100.0 * (double)p, (double)c.A.rug, (double)c.B.rug);
 		return p >= 0.01f && p <= 0.75f && c.B.rug <= c.A.rug - 0.03f && c.B.raccord < 2.f;
 	}
+
 	bool Burgundy(Cas &c) {
 		const bool t = ReadByOutput(c.d1, "tissage");
-		NkSnprintf(c.note, sizeof(c.note), "moyenne %.3f %.3f %.3f (r >= 2 v et 2 b), luminance %.3f (0.15 au plus), tissage %s", (double)c.B.moy[0], (double)c.B.moy[1], (double)c.B.moy[2], (double)c.B.lum, t ? "lu" : "ABSENT");
-		return c.B.moy[0] >= 2.f * c.B.moy[1] && c.B.moy[0] >= 2.f * c.B.moy[2] && c.B.lum <= 0.15f && t && c.B.raccord < 2.f;
+		NkSnprintf(c.note, sizeof(c.note),
+				   "moyenne %.3f %.3f %.3f (r >= 2 v et 2 b), luminance %.3f (0.15 au plus), tissage %s",
+				   (double)c.B.moy[0], (double)c.B.moy[1], (double)c.B.moy[2], (double)c.B.lum, t ? "lu" : "ABSENT");
+		return c.B.moy[0] >= 2.f * c.B.moy[1] && c.B.moy[0] >= 2.f * c.B.moy[2] && c.B.lum <= 0.15f && t &&
+			   c.B.raccord < 2.f;
 	}
+
 	bool Moisture(Cas &c) {
 		float32 q = 1.f;
 		const float32 p = Change(c, q);
-		NkSnprintf(c.note, sizeof(c.note), "changes %.1f %% (3 a 75), leur luminance x %.2f (0.7 au plus)", 100.0 * (double)p, (double)q);
+		NkSnprintf(c.note, sizeof(c.note), "changes %.1f %% (3 a 75), leur luminance x %.2f (0.7 au plus)",
+				   100.0 * (double)p, (double)q);
 		return p >= 0.03f && p <= 0.75f && q <= 0.7f && c.B.raccord < 2.f;
 	}
 
 	struct Request {
-			const char *depart;	 ///< des commandes ; « ! » sépare ce qui precede le texte attendu par « annuler »
+			const char *depart; ///< des commandes ; « ! » sépare ce qui precede le texte attendu par « annuler »
 			const char *phrase;
 			bool (*critere)(Cas &);
 	};
+
 	const Request kDix[] = {
 		{"", "Fais-moi un bois sombre, huilé, un peu usé.", Bois},
 		{"", "Un mur de briques rouges avec des joints clairs.", Bricks},
@@ -392,7 +458,8 @@ static bool Rejouer(const char *dossier, const char *jeu, uint32 numero, uint32 
 
 int BenchAI(int argc, char **argv) {
 	if (argc < 4) {
-		Dire("usage : NkTexGrapheBanc --ia <modele> <dossier> [travail|examen|jeu3|dix|essais|neuves] [numero] ; <modele> : sans-modele, ou rejeu:<dossier d'une course passee>");
+		Dire("usage : NkTexGrapheBanc --ia <modele> <dossier> [travail|examen|jeu3|dix|essais|neuves] [numero] ; "
+			 "<modele> : sans-modele, ou rejeu:<dossier d'une course passee>");
 		return 2;
 	}
 	const char *model = argv[2], *dossier = argv[3];
@@ -456,7 +523,8 @@ int BenchAI(int argc, char **argv) {
 					rep = NkString("rien");
 				else
 					s.Proposals(rep);
-			} else if (model[0] == 'r' && model[1] == 'e' && model[2] == 'j' && model[5] == ':') { // rejeu: -- aucun modele charge
+			} else if (model[0] == 'r' && model[1] == 'e' && model[2] == 'j' &&
+					   model[5] == ':') { // rejeu: -- aucun modele charge
 				if (!Rejouer(model + 6, jeu.CStr(), i + 1, s.AnswerCount(), rep))
 					rep = NkString("rien");
 			} else if (!Demander(model, s, rep, ms, jetons)) {
@@ -486,7 +554,9 @@ int BenchAI(int argc, char **argv) {
 		const bool ok = T[i].critere && T[i].critere(c);
 		succeeded += ok ? 1u : 0u;
 		char num[200], name[32];
-		NkSnprintf(num, sizeof(num), "%s %u/%u (%u reponse(s), %.0f s) ", !T[i].critere ? "A VOIR" : (ok ? "REUSSI" : "RATE  "), i + 1, N, s.AnswerCount(), (double)total / 1000.0);
+		NkSnprintf(num, sizeof(num), "%s %u/%u (%u reponse(s), %.0f s) ",
+				   !T[i].critere ? "A VOIR" : (ok ? "REUSSI" : "RATE  "), i + 1, N, s.AnswerCount(),
+				   (double)total / 1000.0);
 		NkString l(num);
 		l.Append(T[i].phrase);
 		Dire(l.CStr());

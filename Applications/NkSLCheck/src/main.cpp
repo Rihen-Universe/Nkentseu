@@ -1,15 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkSLCheck — valide que les shaders instanciés NkSL se convertissent vers chaque
-// backend. Compile VS + FS via le VRAI NkSLCompiler vers GL / Vulkan-GLSL /
-// HLSL-DX11 / HLSL-DX12 et imprime succès + code généré complet. Pas de GPU requis.
-// Sert à diagnostiquer : (A) éclairage FS cassé GL/DX, (B) instancing DX11.
-//
-// VERDICT (2026-08-22) : ce banc RENDAIT 0 inconditionnellement alors que sa
-// propre sortie portait « success=0 » deux fois. Un banc qui échoue en rendant
-// « tout va bien » est pire qu'absent : il éteint l'alarme au lieu de la poser.
-// Il compte désormais ses échecs et rend 1 dès qu'il y en a un.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkSLCheck — valide que les shaders instanciés NkSL se convertissent vers chaque
+ *        backend. Compile VS + FS via le VRAI NkSLCompiler vers GL / Vulkan-GLSL /
+ *        HLSL-DX11 / HLSL-DX12 et imprime succès + code généré complet. Pas de GPU requis.
+ * @details Sert à diagnostiquer : (A) éclairage FS cassé GL/DX, (B) instancing DX11.
+ *
+ *          VERDICT (2026-08-22) : ce banc RENDAIT 0 inconditionnellement alors que sa
+ *          propre sortie portait « success=0 » deux fois. Un banc qui échoue en rendant
+ *          « tout va bien » est pire qu'absent : il éteint l'alarme au lieu de la poser.
+ *          Il compte désormais ses échecs et rend 1 dès qu'il y en a un.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/Compiler/NkSLCompiler.h"
 #include "NKSL/Core/NkSLTypes.h"
 #include "NKFileSystem/NkFile.h"
@@ -86,7 +89,7 @@ void main() {
 // Nombre de contrôles tombés. Toute sortie « success=0 », toute source générée
 // vide et tout fichier d'entrée manquant l'incrémentent. C'est LUI qui fait le
 // code de sortie : aucun chemin de ce main ne rend 0 en ayant compté un échec.
-static int gFail  = 0;
+static int gFail = 0;
 static int gTotal = 0;
 
 // Un seul endroit décide qu'un résultat de compilation est bon, pour que le
@@ -135,11 +138,11 @@ static NkString ReadAll(const char *path) {
 }
 
 // (15/12/2026) L'INDICE SUR UNE MATRICE EN HLSL DX11. En GLSL, M[i] est la COLONNE i ; le HLSL
-// genere (column_major, M * v -> mul(M, v)) lisait la LIGNE i : le plan du reflet (normalMatrix[3]) etait faux sous DX11.
-// Le generateur emet desormais transpose(M)[i]. Ce cas LIT le HLSL genere : chaque indice sur une matrice seule y passe
-// par transpose(...), le tableau de matrices models[k] n'est PAS transpose (seul son element l'est), et un indice suivi
-// d'un produit (view[0] * s) reste un produit membre a membre (jamais mul). Contre-epreuve : NK_MUTATION_INDICE_LIGNE=1
-// (l'ancienne traduction) le rend ROUGE.
+// genere (column_major, M * v -> mul(M, v)) lisait la LIGNE i : le plan du reflet (normalMatrix[3]) etait faux sous
+// DX11. Le generateur emet desormais transpose(M)[i]. Ce cas LIT le HLSL genere : chaque indice sur une matrice seule y
+// passe par transpose(...), le tableau de matrices models[k] n'est PAS transpose (seul son element l'est), et un indice
+// suivi d'un produit (view[0] * s) reste un produit membre a membre (jamais mul). Contre-epreuve :
+// NK_MUTATION_INDICE_LIGNE=1 (l'ancienne traduction) le rend ROUGE.
 static const char *kMatrixIndexVS = R"NKSL(
 @binding(set=0, binding=0)
 uniform CamIdx {
@@ -170,10 +173,11 @@ static void CaseMatrixIndex(NkSLCompiler &c, NkSLTarget target, const char *name
 	if (!Judge(r, titre))
 		return;
 	const char *s = r.source.CStr();
+
 	struct Expected {
-		const char *text;
-		bool present;
-		const char *sens;
+			const char *text;
+			bool present;
+			const char *sens;
 	} kAttendus[] = {
 		{"view)[3]", true, "cam.view[3] : la colonne 3 par transpose(view)"},
 		{"view)[0].xyz", true, "mat3(view[0].xyz, ...) : les colonnes par transpose(view)"},
@@ -184,6 +188,7 @@ static void CaseMatrixIndex(NkSLCompiler &c, NkSLTarget target, const char *name
 		{"models)[", false, "le TABLEAU models n'est jamais transpose"},
 		{"mul(transpose(", false, "view[0] * s reste un produit membre a membre (pas mul)"},
 	};
+
 	int ok = 0, n = 0;
 	for (const auto &a : kAttendus) {
 		++n;
@@ -191,7 +196,8 @@ static void CaseMatrixIndex(NkSLCompiler &c, NkSLTarget target, const char *name
 		if (vu == a.present)
 			++ok;
 		else
-			printf("  [FAIL] indice-matrice %s : « %s » %s (%s)\n", name, a.text, a.present ? "ABSENT" : "PRESENT", a.sens);
+			printf("  [FAIL] indice-matrice %s : « %s » %s (%s)\n", name, a.text, a.present ? "ABSENT" : "PRESENT",
+				   a.sens);
 	}
 	++gTotal;
 	if (ok != n) {
@@ -203,7 +209,8 @@ static void CaseMatrixIndex(NkSLCompiler &c, NkSLTarget target, const char *name
 
 // (15/12/2026) atan A UN ET A DEUX ARGUMENTS EN HLSL : atan(x) reste atan, atan(y, x) devient atan2. Le
 // generateur DX12 traduisait les deux en atan2 : le PBR ne compilait pas sous DX12. Ce cas lit le HLSL genere : un seul
-// atan2, et atan(...) present. Contre-epreuve : NK_MUTATION_ATAN2=1 (l'ancienne traduction DX12) le rend ROUGE sous DX12.
+// atan2, et atan(...) present. Contre-epreuve : NK_MUTATION_ATAN2=1 (l'ancienne traduction DX12) le rend ROUGE sous
+// DX12.
 static const char *kAtanFS = R"NKSL(
 @location(0) in vec2 vUV;
 @location(0) out vec4 oCol;
@@ -232,7 +239,8 @@ static void CaseAtan(NkSLCompiler &c, NkSLTarget target, const char *name) {
 	++gTotal;
 	if (two != 1 || !un) {
 		++gFail;
-		printf("  [FAIL] atan %s : %d atan2 (1 attendu), atan a un argument %s\n", name, two, un ? "present" : "ABSENT");
+		printf("  [FAIL] atan %s : %d atan2 (1 attendu), atan a un argument %s\n", name, two,
+			   un ? "present" : "ABSENT");
 	} else
 		printf("  [OK] atan %s : atan(x) reste atan, atan(y, x) devient atan2\n", name);
 }
@@ -258,21 +266,30 @@ void main() {
 
 static void CaseSampler(NkSLCompiler &c) {
 	printf("\n\n=== NkSL -> HLSL-DX11 : l'echantillonneur du descripteur ===\n");
-	NkSLCompileResult r = c.Compile(NkString(kSamplerFS), NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_HLSL_DX11);
+	NkSLCompileResult r =
+		c.Compile(NkString(kSamplerFS), NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_HLSL_DX11);
 	if (!Judge(r, "echantillonneur DX11"))
 		return;
 	const char *s = r.source.CStr();
+
 	struct {
 			const char *text;
 			bool expected;
 	} cas[] = {
-		{"SamplerState talbedo_smp : register(s3);", true},	  {"talbedo_tex.Sample(talbedo_smp", true},
-		{"talbedo_tex.SampleLevel(talbedo_smp", true},		  {"tloin_smp", false},
-		{"tloin_tex.Sample(nksl_smp_wrap", true},			  {"thdr_tex.Sample(nksl_smp_clamp", true},
-		{"tcube_tex.SampleLevel(nksl_smp_clamp", true},		  {"nmap, SamplerState nmap_smp", true},
-		{"nmap.Sample(nmap_smp", true},						  {"nmap.SampleLevel(nmap_smp", true},
-		{"DeuxPrises(talbedo_tex, talbedo_smp, ", true},	  {"DeuxPrises(tloin_tex, nksl_smp_wrap, ", true},
+		{"SamplerState talbedo_smp : register(s3);", true},
+		{"talbedo_tex.Sample(talbedo_smp", true},
+		{"talbedo_tex.SampleLevel(talbedo_smp", true},
+		{"tloin_smp", false},
+		{"tloin_tex.Sample(nksl_smp_wrap", true},
+		{"thdr_tex.Sample(nksl_smp_clamp", true},
+		{"tcube_tex.SampleLevel(nksl_smp_clamp", true},
+		{"nmap, SamplerState nmap_smp", true},
+		{"nmap.Sample(nmap_smp", true},
+		{"nmap.SampleLevel(nmap_smp", true},
+		{"DeuxPrises(talbedo_tex, talbedo_smp, ", true},
+		{"DeuxPrises(tloin_tex, nksl_smp_wrap, ", true},
 	};
+
 	for (const auto &k : cas) {
 		const bool vu = strstr(s, k.text) != nullptr;
 		++gTotal;
@@ -309,7 +326,8 @@ static void CaseMsLoad(NkSLCompiler &c, NkSLTarget target, const char *name) {
 	++gTotal;
 	if (!ms || !simple) {
 		++gFail;
-		printf("  [FAIL] texelFetch %s : multi-echantillons %s, simple %s\n", name, ms ? "juste" : "FAUX", simple ? "juste" : "FAUX");
+		printf("  [FAIL] texelFetch %s : multi-echantillons %s, simple %s\n", name, ms ? "juste" : "FAUX",
+			   simple ? "juste" : "FAUX");
 	} else
 		printf("  [OK] texelFetch %s : Load(int2, echantillon) et Load(int3)\n", name);
 }
@@ -336,8 +354,8 @@ static NkString BlockBody(const NkString &src, const char *name) {
 
 static NkString ReadShader(NkSLCompiler &c, const NkString &path) {
 	NkString s = ReadAll(path.CStr());
-	// un alias (ou une variante : des #define puis l'inclusion) nomme un autre nuanceur par son chemin depuis la racine :
-	// son texte prend la place de la ligne, et ses propres « Include/... » se resolvent alors comme les siens
+	// un alias (ou une variante : des #define puis l'inclusion) nomme un autre nuanceur par son chemin depuis la racine
+	// : son texte prend la place de la ligne, et ses propres « Include/... » se resolvent alors comme les siens
 	const char *kInc = "#include \"Resources/";
 	const NkString::SizeType at = s.Find(kInc);
 	if (at != NkString::npos) {
@@ -370,8 +388,10 @@ static void CaseInterStageBlocks(NkSLCompiler &c) {
 		const NkString fv = base + ".vert.nksl", ff = base + ".frag.nksl";
 		if (!NkFile::Exists(fv.CStr()) || !NkFile::Exists(ff.CStr()))
 			continue;
-		const NkSLCompileResult v = c.Compile(ReadShader(c, fv), NkSLStage::NK_SLStage_Vertex, NkSLTarget::NK_SLTarget_GLSL);
-		const NkSLCompileResult f = c.Compile(ReadShader(c, ff), NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_GLSL);
+		const NkSLCompileResult v =
+			c.Compile(ReadShader(c, fv), NkSLStage::NK_SLStage_Vertex, NkSLTarget::NK_SLTarget_GLSL);
+		const NkSLCompileResult f =
+			c.Compile(ReadShader(c, ff), NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_GLSL);
 		if (!v.success || !f.success) {
 			++gTotal;
 			++gFail;
@@ -412,7 +432,8 @@ static void CaseInterStageBlocks(NkSLCompiler &c) {
 		++gFail;
 		printf("  [FAIL] seulement %d couples et %d blocs compares\n", pairs, blocks);
 	} else
-		printf("  %s %d couples, %d blocs communs compares, %d differents\n", wrong ? "[..]" : "[OK]", pairs, blocks, wrong);
+		printf("  %s %d couples, %d blocs communs compares, %d differents\n", wrong ? "[..]" : "[OK]", pairs, blocks,
+			   wrong);
 }
 
 int main() {
@@ -444,7 +465,8 @@ int main() {
 			}
 
 			NkSLCompileResult gl = c.Compile(pbrSrc, NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_GLSL);
-			NkSLCompileResult vk = c.Compile(pbrSrc, NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
+			NkSLCompileResult vk =
+				c.Compile(pbrSrc, NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
 			printf("\n----- PBR FS GLSL-OpenGL (success=%d, %u octets) -----\n%s\n", gl.success ? 1 : 0,
 				   (unsigned)gl.source.Size(), gl.source.CStr());
 			printf("\n----- PBR FS GLSL-Vulkan (success=%d, %u octets) -----\n%s\n", vk.success ? 1 : 0,
@@ -468,7 +490,7 @@ int main() {
 
 	CaseMatrixIndex(c, NkSLTarget::NK_SLTarget_HLSL_DX11, "DX11");
 	CaseMatrixIndex(c, NkSLTarget::NK_SLTarget_HLSL_DX12, "DX12"); // (15/12/2026)
-	CaseAtan(c, NkSLTarget::NK_SLTarget_HLSL_DX11, "DX11"); // (15/12/2026)
+	CaseAtan(c, NkSLTarget::NK_SLTarget_HLSL_DX11, "DX11");		   // (15/12/2026)
 	CaseAtan(c, NkSLTarget::NK_SLTarget_HLSL_DX12, "DX12");
 	CaseSampler(c); // (15/12/2026)
 	CaseMsLoad(c, NkSLTarget::NK_SLTarget_HLSL_DX11, "DX11");

@@ -1,10 +1,11 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Ludo/NkLudoEcran.cpp
-// DESCRIPTION: Geometrie d'ecran et dessin. Ne decide rien, ne modifie rien.
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkLudoEcran.cpp
+ * @brief FICHIER: Ludo/NkLudoEcran.cpp
+ *        Geometrie d'ecran et dessin. Ne decide rien, ne modifie rien.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "Ludo/NkLudoEcran.h"
 #include "NKCanvas/App/NkCanvasText.h"
 #include "NKContainers/String/NkString.h"
@@ -23,10 +24,12 @@ namespace nkentseu {
 				float32 MesurerW(NkGuiFont *f, const char *s) noexcept {
 					return renderer::NkTextWidth(f, s);
 				}
+
 				void Texte(NkGuiDrawList &dl, NkGuiFont *f, float32 x, float32 topY, const char *s, const NkColor &c,
 						   float32 maxWidth = -1.f) {
 					renderer::NkDrawText(dl, f, x, topY, s, c, maxWidth);
 				}
+
 				void TexteDansBoite(NkGuiDrawList &dl, NkGuiFont *f, const NkRect &box, const char *s,
 									const NkColor &c) {
 					renderer::NkTextInBox(dl, f, box, s, c);
@@ -48,7 +51,10 @@ namespace nkentseu {
 					const float32 c = box.y + box.h * 0.5f;
 					const float32 b = box.y + box.h * 0.73f;
 					const NkColor pt(40, 38, 36);
-					auto point = [&](float32 x, float32 y) { dl.AddCircleFilled(NkVec2f(x, y), r, pt); };
+					auto point = [&](float32 x, float32 y) {
+						// Un point du dé, à la position demandée.
+						dl.AddCircleFilled(NkVec2f(x, y), r, pt);
+					};
 					if (valeur == 1 || valeur == 3 || valeur == 5) {
 						point(m, c);
 					}
@@ -350,8 +356,8 @@ namespace nkentseu {
 				const float32 hTitre = hBandeau * 1.1f;
 				const float32 hSousTitre = hBandeau * 0.66f;
 				const float32 ecartTitre = hBandeau * 0.30f;
-				const float32 hBloc = hTitre + hSousTitre + ecartTitre +
-									  pas * static_cast<float32>(NK_LUDO_NB_LIGNES_MENU - 1) + hChoix;
+				const float32 hBloc =
+					hTitre + hSousTitre + ecartTitre + pas * static_cast<float32>(NK_LUDO_NB_LIGNES_MENU - 1) + hChoix;
 
 				const float32 hautZone = hautSur;
 				const float32 basZone = H - basSur;
@@ -431,8 +437,7 @@ namespace nkentseu {
 				const NkRect &b = geo.choix[NK_LUDO_LIGNE_COMMENCER];
 				dl.AddRectFilled(b, peutCommencer ? kPanneauActif : kPanneau, b.h * 0.26f);
 				dl.AddRect(b, peutCommencer ? kOr : kTexteFaible, peutCommencer ? 2.f : 1.f, b.h * 0.26f);
-				TexteDansBoite(dl, f.corps, b,
-							   peutCommencer ? "Commencer" : "Il faut au moins deux sieges utilisables",
+				TexteDansBoite(dl, f.corps, b, peutCommencer ? "Commencer" : "Il faut au moins deux sieges utilisables",
 							   peutCommencer ? kTexte : kTexteFaible);
 			}
 
@@ -442,8 +447,7 @@ namespace nkentseu {
 				dl.AddRectFilled(geo.bandeau, kPanneau, geo.bandeau.h * 0.22f);
 				const float32 pad = geo.bandeau.h * 0.22f;
 				TexteDansBoite(dl, f.titre,
-							   NkRect{geo.bandeau.x + pad, geo.bandeau.y, geo.bandeau.w * 0.40f,
-									  geo.bandeau.h * 0.55f},
+							   NkRect{geo.bandeau.x + pad, geo.bandeau.y, geo.bandeau.w * 0.40f, geo.bandeau.h * 0.55f},
 							   "Ludo", kTexte);
 
 				const int32 j = vue.partie->Joueur();
@@ -463,9 +467,10 @@ namespace nkentseu {
 				if (vue.deAnim != nullptr && vue.deAnim->actif) {
 					faceAffichee = vue.deAnim->faceMontree;
 				}
-				DessinerDe(dl, NkRect{geo.retour.x - cote - pad * 0.5f, geo.bandeau.y + (geo.bandeau.h - cote) * 0.5f,
-									  cote, cote},
-						   faceAffichee);
+				DessinerDe(
+					dl,
+					NkRect{geo.retour.x - cote - pad * 0.5f, geo.bandeau.y + (geo.bandeau.h - cote) * 0.5f, cote, cote},
+					faceAffichee);
 
 				// Retour au menu : trois barres dessinees, pas un glyphe — un
 				// glyphe demanderait un atlas d'icones que ce jeu n'a pas.
@@ -657,10 +662,9 @@ namespace nkentseu {
 				const bool aJouer = (!vue.finie && vue.controleur[courant] == NkControleur::NK_HUMAIN);
 				const char *libelle = "Au tour de l'ordinateur";
 				if (aJouer) {
-					libelle = !vue.deLance
-								  ? "Lancer le de"
-								  : ((vue.coups == nullptr || vue.coups->Size() == 0) ? "Aucun coup — passer"
-																					 : "Choisissez un pion");
+					libelle = !vue.deLance ? "Lancer le de"
+										   : ((vue.coups == nullptr || vue.coups->Size() == 0) ? "Aucun coup — passer"
+																							   : "Choisissez un pion");
 				}
 				dl.AddRectFilled(geo.bouton, aJouer ? kJoueur[courant] : kPanneau, geo.bouton.h * 0.3f);
 				dl.AddRect(geo.bouton, kBord, 1.5f, geo.bouton.h * 0.3f);

@@ -1,26 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkDamesEcran.h — geometrie et dessin, SANS etat de jeu
-//
-// A QUOI SERT CE FICHIER
-//   Il calcule ou vont les choses (NkDamesGeometrie) et il les dessine
-//   (les fonctions Dessiner*). Il ne DECIDE rien : il ne sait ni de qui c'est
-//   le tour, ni si un coup est legal. Tout ce dont il a besoin lui est donne
-//   dans NkDamesVue.
-//
-// POURQUOI CETTE SEPARATION
-//   Parce qu'elle rend chaque fichier lisible seul. Le dessin ne peut pas
-//   modifier la partie par megarde, et une regle ne peut pas dependre d'un
-//   pixel. C'est aussi ce qui permettra, plus tard, de rendre une position sans
-//   ouvrir de fenetre — pour une illustration ou un banc d'image.
-//
-// OU AJOUTER LA PROCHAINE CHOSE
-//   - un element visuel     -> une fonction Dessiner* ici
-//   - une zone cliquable    -> un NkRect dans NkDamesGeometrie, calcule dans
-//                              Calculer() ; le test du clic reste chez le jeu
-//   - une couleur           -> NkDamesTheme.h, jamais ici
-// =============================================================================
+/**
+ * @file NkDamesEcran.h
+ * @brief geometrie et dessin, SANS etat de jeu
+ * @details A QUOI SERT CE FICHIER
+ *            Il calcule ou vont les choses (NkDamesGeometrie) et il les dessine
+ *            (les fonctions Dessiner*). Il ne DECIDE rien : il ne sait ni de qui c'est
+ *            le tour, ni si un coup est legal. Tout ce dont il a besoin lui est donne
+ *            dans NkDamesVue.
+ *
+ *          POURQUOI CETTE SEPARATION
+ *            Parce qu'elle rend chaque fichier lisible seul. Le dessin ne peut pas
+ *            modifier la partie par megarde, et une regle ne peut pas dependre d'un
+ *            pixel. C'est aussi ce qui permettra, plus tard, de rendre une position sans
+ *            ouvrir de fenetre — pour une illustration ou un banc d'image.
+ *
+ *          OU AJOUTER LA PROCHAINE CHOSE
+ *            - un element visuel     -> une fonction Dessiner* ici
+ *            - une zone cliquable    -> un NkRect dans NkDamesGeometrie, calcule dans
+ *                                       Calculer() ; le test du clic reste chez le jeu
+ *            - une couleur           -> NkDamesTheme.h, jamais ici
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
+
+#ifndef __NKENTSEU_NKDAMES_NKDAMESECRAN_H__
+#define __NKENTSEU_NKDAMES_NKDAMESECRAN_H__
 
 #include "Dames/NkDamesRegles.h"
 #include "NKCanvas/App/NkCanvasApp.h"
@@ -50,8 +55,8 @@ namespace nkentseu {
 			/// Une droite du depart a l'arrivee le ferait traverser le damier.
 			struct NkDamesAnim {
 					bool actif = false;
-					float32 t = 0.f;	  ///< 0..1 sur la duree totale
-					float32 duree = 0.f;  ///< secondes
+					float32 t = 0.f;	 ///< 0..1 sur la duree totale
+					float32 duree = 0.f; ///< secondes
 					NkDamesPiece piece = NkDamesPiece::NK_VIDE;
 					int8 depR = 0, depC = 0;
 					uint8 nbEtapes = 0;
@@ -96,7 +101,6 @@ namespace nkentseu {
 			/// pourrait contredire les bascules du pied de page.
 			enum class NkMode : uint8 { NK_CONTRE_ORDI = 0, NK_A_DEUX, NK_IA_CONTRE_IA };
 
-
 			// =====================================================================
 			// Geometrie — tout ce qui se calcule a partir de la taille de l'ecran
 			// =====================================================================
@@ -105,7 +109,7 @@ namespace nkentseu {
 					NkRect bandeau{0.f, 0.f, 0.f, 0.f}; ///< l'entete
 					NkRect siege[2]{{0.f, 0.f, 0.f, 0.f}, {0.f, 0.f, 0.f, 0.f}};
 					NkRect rejouer{0.f, 0.f, 0.f, 0.f};
-					NkRect retour{0.f, 0.f, 0.f, 0.f};	 ///< retour au menu, dans le bandeau
+					NkRect retour{0.f, 0.f, 0.f, 0.f}; ///< retour au menu, dans le bandeau
 					NkRect choix[3]{{0.f, 0.f, 0.f, 0.f}, {0.f, 0.f, 0.f, 0.f}, {0.f, 0.f, 0.f, 0.f}};
 					NkRect menuTitre{0.f, 0.f, 0.f, 0.f};
 					NkRect menuSousTitre{0.f, 0.f, 0.f, 0.f};
@@ -119,10 +123,12 @@ namespace nkentseu {
 						return NkVec2f(plateau.x + (static_cast<float32>(c) + 0.5f) * cellule,
 									   plateau.y + (static_cast<float32>(r) + 0.5f) * cellule);
 					}
+
 					NkRect CaseRect(int32 r, int32 c) const noexcept {
 						return NkRect{plateau.x + static_cast<float32>(c) * cellule,
 									  plateau.y + static_cast<float32>(r) * cellule, cellule, cellule};
 					}
+
 					/// Rend false quand le point tombe HORS du damier : un clic
 					/// dans le bandeau ne doit pas se traduire par une case valide.
 					bool CaseSous(const NkVec2f &p, int32 &r, int32 &c) const noexcept;
@@ -166,3 +172,5 @@ namespace nkentseu {
 		} // namespace dames
 	} // namespace jeux
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKDAMES_NKDAMESECRAN_H__

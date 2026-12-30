@@ -1,85 +1,85 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Applications/NkMsaaVulkanCheck/src/main.cpp
-// =============================================================================
-// LE DERNIER MORCEAU DU MENSONGE : ToVkSamples() EXERCE, PAS DEDUIT
-// -----------------------------------------------------------------------------
-// Toute l'affaire du contrat d'echantillonnage part d'UNE ligne, lue et jamais
-// exercee :
-//
-//     NkVulkanDevice.cpp:2787  ToVkSamples(NkSampleCount s)
-//         case NK_SampleCount_S2/S4/S8/S16 -> le bit correspondant
-//         default:                      -> VK_SAMPLE_COUNT_1_BIT
-//
-//     NkVulkanDevice.cpp:1271  ici.samples = ToVkSamples(desc.samples);
-//         C'est le SEUL traitement du nombre d'echantillons dans CreateTexture.
-//         Aucun plafonnement, aucun refus, aucun journal avant ni apres.
-//
-// Deux bancs existaient, et ni l'un ni l'autre n'a jamais fait tourner ce code :
-//   NkMsaaContractCheck  mesure le CONTRAT (CPU pur, aucun peripherique). Il
-//     prouve que la question est REFUSABLE avant d'atteindre un backend. Il rend
-//     le mensonge EVITABLE ; il ne le supprime pas.
-//   NkMsaaDeviceCheck    mesure une VRAIE carte -- mais sa liste de backends est
-//     une CHAINE DE REPLI, pas un balayage : DX11, puis DX12, puis OpenGL, et il
-//     s'arrete au premier qui s'ouvre (break). Sur la machine de mesure DX11
-//     s'ouvre. Vulkan n'a jamais ete parcouru. Le 23/08 il a trouve un defaut
-//     REEL -- mais dans NkDirectX11Device.cpp, pas ici.
-//
-// CE BANC-CI N'A PAS DE CHAINE DE REPLI, ET C'EST DELIBERE
-// -----------------------------------------------------------------------------
-// Il ouvre Vulkan ou il rend IGNORE. Se replier sur un autre backend
-// reproduirait trait pour trait le defaut qui a empeche la mesure pendant deux
-// jours : on croirait avoir mesure Vulkan en ayant mesure DX11. Un banc qui
-// mesure autre chose que ce qu'il annonce est pire qu'un banc absent.
-//
-// CE QU'IL MESURE, ET CE QU'IL NE MESURE PAS -- LA DISTINCTION EST LE TRAVAIL
-// -----------------------------------------------------------------------------
-// MESURE (observable, reproductible, sans supposition) :
-//   pour chaque nombre d'echantillons n, sur un peripherique VULKAN,
-//     attendu = caps.SupportsSamples(n)     (le contrat)
-//     obtenu  = CreateTexture(samples=n).IsValid()   (la carte, via ToVkSamples)
-//   L'exigence est obtenu == attendu. Un `obtenu=OUI` pour 3, 7, 32 ou 64 est LA
-//   FORME OBSERVABLE DU MENSONGE : l'appelant recoit une ressource valide, sans
-//   erreur, sans journal, et rien ne lui dit combien d'echantillons elle porte.
-//
-// NON MESURE, ET DIT PLUTOT QUE TU :
-//   ce banc ne LIT PAS le VkImage cree. Il ne peut donc pas affirmer par la
-//   mesure « la texture porte 1 echantillon au lieu de 32 ». Que ce soit le
-//   `default:` de ToVkSamples qui l'ait ramenee a 1 est une LECTURE DU CODE
-//   (une seule ligne, citee ci-dessus), pas une mesure de ce banc.
-//   « Une supposition consignee comme mesure se propage avec l'autorite d'une
-//   mesure » -- elle est donc consignee comme lecture, et etiquetee [LECTURE].
-//
-// LE DISCRIMINANT, ET POURQUOI IL EST UNE INFORMATION ET NON UN VERDICT
-// -----------------------------------------------------------------------------
-// Si la carte REFUSE une valeur que ToVkSamples HONORE (2, 4, 8 ou 16 : le
-// switch a un `case` pour chacune, le nombre atteint le pilote tel quel) et
-// ACCEPTE 32 et 64, la comparaison des deux est parlante : le pilote sait dire
-// non a une demande d'echantillonnage, et il n'a pas dit non a 32.
-// ⚠️ Elle n'est PAS une preuve. Vulkan ne garantit pas que le masque
-// framebufferColorSampleCounts soit monotone : rien dans la specification
-// n'interdit formellement a un pilote de refuser 16 et d'accepter 32. Aucun
-// pilote reel ne fait ca -- mais « aucun pilote reel » est une croyance, pas une
-// mesure. Le discriminant est donc IMPRIME COMME INFORMATION, avec sa supposition
-// NOMMEE, et il ne compte ni en OK ni en FAIL. C'est le meme dessin que D3 dans
-// verif_capacites.sh : ca ne prouve rien, ca montre ou regarder.
-//
-// IGNORE EST UN TROISIEME ETAT (code 77)
-// -----------------------------------------------------------------------------
-//   0  le contrat dit la verite sur cette carte Vulkan
-//   1  le contrat MENT -- voir les lignes [FAIL]
-//   77 IGNORE : rien n'a pu etre mesure. NI succes, NI echec.
-// Deux causes distinctes d'IGNORE, et elles sont NOMMEES separement :
-//   (1) aucun peripherique Vulkan headless n'a pu etre cree ;
-//   (2) le TEMOIN a 1 echantillon a ete refuse.
-// Le temoin passe AVANT toute accusation, et pour la raison que ce chantier a
-// payee : si une texture 64x64 RGBA8 render-target a UN echantillon ne peut pas
-// etre creee, alors aucune ne le peut, les huit autres valeurs vont toutes
-// rendre « le contrat PROMET, la carte REFUSE », et le banc produirait huit
-// accusations pour zero mesure. « Un defaut injecte qui n'en est pas un fait
-// croire que le controle est aveugle » -- le symetrique mord plus fort : avant
-// de conclure que le contrat ment, prouver que la question POUVAIT etre posee.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief LE DERNIER MORCEAU DU MENSONGE : ToVkSamples() EXERCE, PAS DEDUIT
+ * @details Toute l'affaire du contrat d'echantillonnage part d'UNE ligne, lue et jamais
+ *          exercee :
+ *
+ *              NkVulkanDevice.cpp:2787  ToVkSamples(NkSampleCount s)
+ *                  case NK_SampleCount_S2/S4/S8/S16 -> le bit correspondant
+ *                  default:                      -> VK_SAMPLE_COUNT_1_BIT
+ *
+ *              NkVulkanDevice.cpp:1271  ici.samples = ToVkSamples(desc.samples);
+ *                  C'est le SEUL traitement du nombre d'echantillons dans CreateTexture.
+ *                  Aucun plafonnement, aucun refus, aucun journal avant ni apres.
+ *
+ *          Deux bancs existaient, et ni l'un ni l'autre n'a jamais fait tourner ce code :
+ *            NkMsaaContractCheck  mesure le CONTRAT (CPU pur, aucun peripherique). Il
+ *              prouve que la question est REFUSABLE avant d'atteindre un backend. Il rend
+ *              le mensonge EVITABLE ; il ne le supprime pas.
+ *            NkMsaaDeviceCheck    mesure une VRAIE carte -- mais sa liste de backends est
+ *              une CHAINE DE REPLI, pas un balayage : DX11, puis DX12, puis OpenGL, et il
+ *              s'arrete au premier qui s'ouvre (break). Sur la machine de mesure DX11
+ *              s'ouvre. Vulkan n'a jamais ete parcouru. Le 23/08 il a trouve un defaut
+ *              REEL -- mais dans NkDirectX11Device.cpp, pas ici.
+ *
+ *          CE BANC-CI N'A PAS DE CHAINE DE REPLI, ET C'EST DELIBERE
+ *
+ *          Il ouvre Vulkan ou il rend IGNORE. Se replier sur un autre backend
+ *          reproduirait trait pour trait le defaut qui a empeche la mesure pendant deux
+ *          jours : on croirait avoir mesure Vulkan en ayant mesure DX11. Un banc qui
+ *          mesure autre chose que ce qu'il annonce est pire qu'un banc absent.
+ *
+ *          CE QU'IL MESURE, ET CE QU'IL NE MESURE PAS -- LA DISTINCTION EST LE TRAVAIL
+ *
+ *          MESURE (observable, reproductible, sans supposition) :
+ *            pour chaque nombre d'echantillons n, sur un peripherique VULKAN,
+ *              attendu = caps.SupportsSamples(n)     (le contrat)
+ *              obtenu  = CreateTexture(samples=n).IsValid()   (la carte, via ToVkSamples)
+ *            L'exigence est obtenu == attendu. Un `obtenu=OUI` pour 3, 7, 32 ou 64 est LA
+ *            FORME OBSERVABLE DU MENSONGE : l'appelant recoit une ressource valide, sans
+ *            erreur, sans journal, et rien ne lui dit combien d'echantillons elle porte.
+ *
+ *          NON MESURE, ET DIT PLUTOT QUE TU :
+ *            ce banc ne LIT PAS le VkImage cree. Il ne peut donc pas affirmer par la
+ *            mesure « la texture porte 1 echantillon au lieu de 32 ». Que ce soit le
+ *            `default:` de ToVkSamples qui l'ait ramenee a 1 est une LECTURE DU CODE
+ *            (une seule ligne, citee ci-dessus), pas une mesure de ce banc.
+ *            « Une supposition consignee comme mesure se propage avec l'autorite d'une
+ *            mesure » -- elle est donc consignee comme lecture, et etiquetee [LECTURE].
+ *
+ *          LE DISCRIMINANT, ET POURQUOI IL EST UNE INFORMATION ET NON UN VERDICT
+ *
+ *          Si la carte REFUSE une valeur que ToVkSamples HONORE (2, 4, 8 ou 16 : le
+ *          switch a un `case` pour chacune, le nombre atteint le pilote tel quel) et
+ *          ACCEPTE 32 et 64, la comparaison des deux est parlante : le pilote sait dire
+ *          non a une demande d'echantillonnage, et il n'a pas dit non a 32.
+ *          ⚠️ Elle n'est PAS une preuve. Vulkan ne garantit pas que le masque
+ *          framebufferColorSampleCounts soit monotone : rien dans la specification
+ *          n'interdit formellement a un pilote de refuser 16 et d'accepter 32. Aucun
+ *          pilote reel ne fait ca -- mais « aucun pilote reel » est une croyance, pas une
+ *          mesure. Le discriminant est donc IMPRIME COMME INFORMATION, avec sa supposition
+ *          NOMMEE, et il ne compte ni en OK ni en FAIL. C'est le meme dessin que D3 dans
+ *          verif_capacites.sh : ca ne prouve rien, ca montre ou regarder.
+ *
+ *          IGNORE EST UN TROISIEME ETAT (code 77)
+ *
+ *            0  le contrat dit la verite sur cette carte Vulkan
+ *            1  le contrat MENT -- voir les lignes [FAIL]
+ *            77 IGNORE : rien n'a pu etre mesure. NI succes, NI echec.
+ *          Deux causes distinctes d'IGNORE, et elles sont NOMMEES separement :
+ *            (1) aucun peripherique Vulkan headless n'a pu etre cree ;
+ *            (2) le TEMOIN a 1 echantillon a ete refuse.
+ *          Le temoin passe AVANT toute accusation, et pour la raison que ce chantier a
+ *          payee : si une texture 64x64 RGBA8 render-target a UN echantillon ne peut pas
+ *          etre creee, alors aucune ne le peut, les huit autres valeurs vont toutes
+ *          rendre « le contrat PROMET, la carte REFUSE », et le banc produirait huit
+ *          accusations pour zero mesure. « Un defaut injecte qui n'en est pas un fait
+ *          croire que le controle est aveugle » -- le symetrique mord plus fort : avant
+ *          de conclure que le contrat ment, prouver que la question POUVAIT etre posee.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkGraphicsApi.h"
 #include "NKRHI/Core/NkIDevice.h"

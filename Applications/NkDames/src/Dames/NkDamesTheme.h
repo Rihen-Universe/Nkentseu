@@ -1,18 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkDamesTheme.h — LA source des couleurs et des proportions
-//
-// A QUOI SERT CE FICHIER
-//   Un seul endroit ou vivent les couleurs. Une valeur ecrite en dur dans le
-//   dessin est une valeur qu'on ne retrouvera pas le jour ou le theme change —
-//   et il en reste toujours une.
-//
-// OU AJOUTER LA PROCHAINE CHOSE
-//   - une couleur           -> ici
-//   - une proportion PARTAGEE par plusieurs dessins (rayon, epaisseur) -> ici
-//   - une proportion propre a UN dessin -> a cote de ce dessin, dans NkDamesEcran
-// =============================================================================
+/**
+ * @file NkDamesTheme.h
+ * @brief LA source des couleurs et des proportions
+ * @details A QUOI SERT CE FICHIER
+ *            Un seul endroit ou vivent les couleurs. Une valeur ecrite en dur dans le
+ *            dessin est une valeur qu'on ne retrouvera pas le jour ou le theme change —
+ *            et il en reste toujours une.
+ *
+ *          OU AJOUTER LA PROCHAINE CHOSE
+ *            - une couleur           -> ici
+ *            - une proportion PARTAGEE par plusieurs dessins (rayon, epaisseur) -> ici
+ *            - une proportion propre a UN dessin -> a cote de ce dessin, dans NkDamesEcran
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
+
+#ifndef __NKENTSEU_NKDAMES_NKDAMESTHEME_H__
+#define __NKENTSEU_NKDAMES_NKDAMESTHEME_H__
 
 #include "NKGui/Core/NkGuiTypes.h"
 
@@ -62,3 +67,5 @@ namespace nkentseu {
 		} // namespace dames
 	} // namespace jeux
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKDAMES_NKDAMESTHEME_H__

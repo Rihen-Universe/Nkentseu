@@ -1,21 +1,19 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Gemcrush/Ui/NkGemAudio.cpp
-// DESCRIPTION: Synthèse des bruitages et de la boucle d'ambiance.
-//
-//              TOUT EST CALCULÉ, RIEN N'EST LU. Chaque son est une somme
-//              d'oscillateurs sous enveloppe. La recette de chacun est écrite
-//              en toutes lettres dans BuildSample() : c'est ce qui permet de
-//              le retoucher sans rouvrir un éditeur audio.
-//
-//              GAMME : tous les sons tonals se placent sur une PENTATONIQUE
-//              (do ré mi sol la). C'est une contrainte, pas une décoration —
-//              deux sons pris au hasard sur cette gamme ne peuvent pas sonner
-//              faux ensemble, et un match-3 en superpose beaucoup.
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-27
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGemAudio.cpp
+ * @brief FICHIER: Gemcrush/Ui/NkGemAudio.cpp
+ *        Synthèse des bruitages et de la boucle d'ambiance.
+ * @details TOUT EST CALCULÉ, RIEN N'EST LU. Chaque son est une somme
+ *          d'oscillateurs sous enveloppe. La recette de chacun est écrite
+ *          en toutes lettres dans BuildSample() : c'est ce qui permet de
+ *          le retoucher sans rouvrir un éditeur audio.
+ *
+ *          GAMME : tous les sons tonals se placent sur une PENTATONIQUE
+ *          (do ré mi sol la). C'est une contrainte, pas une décoration —
+ *          deux sons pris au hasard sur cette gamme ne peuvent pas sonner
+ *          faux ensemble, et un match-3 en superpose beaucoup.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "Gemcrush/Ui/NkGemAudio.h"
 #include "NKMemory/NkAllocator.h"
@@ -194,7 +192,8 @@ namespace nkentseu {
 							if (local < 0.f) {
 								continue;
 							}
-							const float32 phase = kTau * 196.f * (static_cast<float32>(i) / static_cast<float32>(kSampleRate));
+							const float32 phase =
+								kTau * 196.f * (static_cast<float32>(i) / static_cast<float32>(kSampleRate));
 							sample.data[i] = SoftClip(math::NkSin(phase) * Envelope(local, 0.05f, 6.f) * 0.45f);
 						}
 						break;
@@ -233,7 +232,8 @@ namespace nkentseu {
 							const float32 freq = 330.f + 900.f * t * t;
 							phase += kTau * freq / static_cast<float32>(kSampleRate);
 							const float32 sparkle =
-								math::NkSin(kTau * 2400.f * (static_cast<float32>(i) / static_cast<float32>(kSampleRate))) *
+								math::NkSin(kTau * 2400.f *
+											(static_cast<float32>(i) / static_cast<float32>(kSampleRate))) *
 								0.18f * Envelope(t, 0.02f, 9.f);
 							sample.data[i] = SoftClip((math::NkSin(phase) * 0.5f + sparkle) * Envelope(t, 0.02f, 3.2f));
 						}
@@ -267,8 +267,8 @@ namespace nkentseu {
 						for (usize i = 0; i < frames; ++i) {
 							const float32 t = static_cast<float32>(i) / static_cast<float32>(frames);
 							const float32 s = static_cast<float32>(i) / static_cast<float32>(kSampleRate);
-							sample.data[i] = SoftClip(
-								(math::NkSin(kTau * 880.f * s) * 0.6f + noise.Next() * 0.25f) * Envelope(t, 0.02f, 9.f) * 0.5f);
+							sample.data[i] = SoftClip((math::NkSin(kTau * 880.f * s) * 0.6f + noise.Next() * 0.25f) *
+													  Envelope(t, 0.02f, 9.f) * 0.5f);
 						}
 						break;
 					}
@@ -283,9 +283,8 @@ namespace nkentseu {
 							const float32 t = static_cast<float32>(i) / static_cast<float32>(frames);
 							const float32 freq = 392.f - 200.f * t;
 							phase += kTau * freq / static_cast<float32>(kSampleRate);
-							sample.data[i] =
-								SoftClip((math::NkSin(phase) * 0.5f + math::NkSin(phase * 0.5f) * 0.25f) *
-										 Envelope(t, 0.05f, 2.6f) * 0.7f);
+							sample.data[i] = SoftClip((math::NkSin(phase) * 0.5f + math::NkSin(phase * 0.5f) * 0.25f) *
+													  Envelope(t, 0.05f, 2.6f) * 0.7f);
 						}
 						break;
 					}
@@ -320,7 +319,8 @@ namespace nkentseu {
 						for (usize i = 0; i < frames; ++i) {
 							const float32 t = static_cast<float32>(i) / static_cast<float32>(frames);
 							const float32 s = static_cast<float32>(i) / static_cast<float32>(kSampleRate);
-							sample.data[i] = SoftClip(math::NkSin(kTau * 1320.f * s) * Envelope(t, 0.01f, 11.f) * 0.55f);
+							sample.data[i] =
+								SoftClip(math::NkSin(kTau * 1320.f * s) * Envelope(t, 0.01f, 11.f) * 0.55f);
 						}
 						break;
 					}
@@ -362,8 +362,9 @@ namespace nkentseu {
 
 					// Nappe : deux basses très lentes, une quinte d'écart. Elles
 					// donnent le fond sans jamais attirer l'attention.
-					const float32 pad = (math::NkSin(kTau * 65.41f * s) * 0.20f + math::NkSin(kTau * 98.f * s) * 0.13f) *
-										(0.55f + 0.45f * math::NkSin(kTau * s / duration));
+					const float32 pad =
+						(math::NkSin(kTau * 65.41f * s) * 0.20f + math::NkSin(kTau * 98.f * s) * 0.13f) *
+						(0.55f + 0.45f * math::NkSin(kTau * s / duration));
 
 					mMusicSample.data[i] = SoftClip((melody * 0.55f + pad) * 0.55f);
 				}

@@ -1,40 +1,39 @@
-// =============================================================================
-// @File    Applications/NkDemoDeltaSouris/src/main.cpp
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @Brief   LES DEUX DELTAS CÔTE À CÔTE : bougez la souris, puis ARRÊTEZ-LA.
-//          L'un retombe à zéro, l'autre garde sa dernière valeur.
-//
-// POURQUOI ELLE EXISTE (26/09/2026)
-//   Un utilisateur cherchait un getter de position de souris dans `NKWindow` — il
-//   n'y en a pas, la lecture est dans **NKEvent** (`NkInput.MouseX/MouseY`). Il a
-//   cherché la LECTURE là où est l'ÉCRITURE, ce qui est le réflexe normal.
-//   Troisième utilisateur en deux jours à buter sur un silence de documentation.
-//
-//   Et le dépôt documentait déjà un piège : `MouseDeltaX/Y()` **ne se remet pas à
-//   zéro** quand la souris s'arrête — `NkDemo3D.cpp:8887` note que le modeleur
-//   calcule son delta lui-même « contrairement à NkInput.MouseDelta*() périmé ».
-//
-// ⚠️ CE QUE CETTE DÉMO MONTRE, ET QU'AUCUN BANC NE POURRAIT MONTRER
-//    La différence entre les deux ne se voit que si **une main arrête de bouger**.
-//    Nous n'injectons aucune entrée et nos fenêtres de sonde sont invisibles :
-//    seul un humain peut faire ce geste. C'est la même raison que pour la forme du
-//    curseur.
-//
-// CE QU'ON DOIT VOIR
-//    - en bougeant : les deux colonnes affichent des nombres qui varient ;
-//    - ⚠️ **en s'arrêtant : « DE CETTE IMAGE » tombe à 0, « DERNIER ÉVÉNEMENT »
-//      garde sa valeur.** C'est tout le sujet.
-//    - un compteur d'images immobiles, pour prouver que ce n'est pas un hasard de
-//      timing : après 60 images sans bouger, l'une est toujours à 0 et l'autre
-//      toujours pas.
-//
-// ⚠️ AUCUNE DES DEUX N'EST « LA MAUVAISE ». L'écran dit quand chacune est la
-//    bonne : le delta persistant sert à garder la dernière DIRECTION connue même
-//    à l'arrêt ; celui de l'image sert à tout ce qui doit s'arrêter quand la main
-//    s'arrête.
-//
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief @File    Applications/NkDemoDeltaSouris/src/main.cpp
+ *        @Brief   LES DEUX DELTAS CÔTE À CÔTE : bougez la souris, puis ARRÊTEZ-LA.
+ *        L'un retombe à zéro, l'autre garde sa dernière valeur.
+ * @details POURQUOI ELLE EXISTE (26/09/2026)
+ *            Un utilisateur cherchait un getter de position de souris dans `NKWindow` — il
+ *            n'y en a pas, la lecture est dans **NKEvent** (`NkInput.MouseX/MouseY`). Il a
+ *            cherché la LECTURE là où est l'ÉCRITURE, ce qui est le réflexe normal.
+ *            Troisième utilisateur en deux jours à buter sur un silence de documentation.
+ *
+ *            Et le dépôt documentait déjà un piège : `MouseDeltaX/Y()` **ne se remet pas à
+ *            zéro** quand la souris s'arrête — `NkDemo3D.cpp:8887` note que le modeleur
+ *            calcule son delta lui-même « contrairement à NkInput.MouseDelta*() périmé ».
+ *
+ *          ⚠️ CE QUE CETTE DÉMO MONTRE, ET QU'AUCUN BANC NE POURRAIT MONTRER
+ *             La différence entre les deux ne se voit que si **une main arrête de bouger**.
+ *             Nous n'injectons aucune entrée et nos fenêtres de sonde sont invisibles :
+ *             seul un humain peut faire ce geste. C'est la même raison que pour la forme du
+ *             curseur.
+ *
+ *          CE QU'ON DOIT VOIR
+ *             - en bougeant : les deux colonnes affichent des nombres qui varient ;
+ *             - ⚠️ **en s'arrêtant : « DE CETTE IMAGE » tombe à 0, « DERNIER ÉVÉNEMENT »
+ *               garde sa valeur.** C'est tout le sujet.
+ *             - un compteur d'images immobiles, pour prouver que ce n'est pas un hasard de
+ *               timing : après 60 images sans bouger, l'une est toujours à 0 et l'autre
+ *               toujours pas.
+ *
+ *          ⚠️ AUCUNE DES DEUX N'EST « LA MAUVAISE ». L'écran dit quand chacune est la
+ *             bonne : le delta persistant sert à garder la dernière DIRECTION connue même
+ *             à l'arrêt ; celui de l'image sert à tout ce qui doit s'arrêter quand la main
+ *             s'arrête.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/NKMain.h"
 #include "NKWindow/Core/NkWindow.h"
@@ -92,9 +91,9 @@ namespace {
 		const int32 evX = NkInput.MouseDeltaX(), evY = NkInput.MouseDeltaY();
 		const int32 frX = NkInput.MouseDeltaThisFrameX(), frY = NkInput.MouseDeltaThisFrameY();
 		std::printf("  la souris bouge de (10,5) :\n"
-				"      MouseDelta          = (%+d,%+d)\n"
-				"      MouseDeltaThisFrame = (%+d,%+d)\n",
-				evX, evY, frX, frY);
+					"      MouseDelta          = (%+d,%+d)\n"
+					"      MouseDeltaThisFrame = (%+d,%+d)\n",
+					evX, evY, frX, frY);
 		const bool bougent = evX == 10 && evY == 5 && frX == 10 && frY == 5;
 		std::printf("  [%s] les DEUX voient le mouvement\n", bougent ? "OK" : "ECHEC");
 		if (!bougent)
@@ -110,15 +109,14 @@ namespace {
 				++evPerdu;
 		}
 		std::printf("  60 images immobiles :\n"
-				"      ThisFrame non nul sur %d images (exige 0)\n"
-				"      MouseDelta a perdu (10,5) sur %d images (exige 0)\n",
-				frNonNul, evPerdu);
-		std::printf("  [%s] LE DELTA D'IMAGE RETOMBE A ZERO, a chaque image\n",
-				frNonNul == 0 ? "OK" : "ECHEC");
+					"      ThisFrame non nul sur %d images (exige 0)\n"
+					"      MouseDelta a perdu (10,5) sur %d images (exige 0)\n",
+					frNonNul, evPerdu);
+		std::printf("  [%s] LE DELTA D'IMAGE RETOMBE A ZERO, a chaque image\n", frNonNul == 0 ? "OK" : "ECHEC");
 		if (frNonNul != 0)
 			++echecs;
 		std::printf("  [%s] LE DELTA D'EVENEMENT GARDE SA VALEUR -- c'est son contrat\n",
-				evPerdu == 0 ? "OK" : "ECHEC");
+					evPerdu == 0 ? "OK" : "ECHEC");
 		if (evPerdu != 0)
 			++echecs;
 
@@ -127,14 +125,12 @@ namespace {
 		//    noms qui ne disent pas ce qui les separe est precisement le
 		//    danger que le coordinateur a nomme.
 		const bool different = (NkInput.MouseDeltaX() != NkInput.MouseDeltaThisFrameX());
-		std::printf("  [%s] NEGATIF : a l'arret, les deux DIFFERENT (%+d contre %+d)\n",
-				different ? "OK" : "ECHEC", NkInput.MouseDeltaX(),
-				NkInput.MouseDeltaThisFrameX());
+		std::printf("  [%s] NEGATIF : a l'arret, les deux DIFFERENT (%+d contre %+d)\n", different ? "OK" : "ECHEC",
+					NkInput.MouseDeltaX(), NkInput.MouseDeltaThisFrameX());
 		if (!different)
 			++echecs;
 
-		std::printf("\nStatus: %s (%d echec(s))\n",
-				echecs == 0 ? "VERT" : "ROUGE", echecs);
+		std::printf("\nStatus: %s (%d echec(s))\n", echecs == 0 ? "VERT" : "ROUGE", echecs);
 		return echecs == 0 ? 0 : 1;
 	}
 
@@ -146,8 +142,7 @@ int nkmain(const NkEntryState &state) {
 	//    manque, on l'ÉCRIT plutôt que d'afficher un « ? ».
 	char ident[512];
 	{
-		const char *exe =
-			state.args.IsEmpty() ? "(chemin non transmis par l'entree)" : state.args[0].CStr();
+		const char *exe = state.args.IsEmpty() ? "(chemin non transmis par l'entree)" : state.args[0].CStr();
 		std::snprintf(ident, sizeof(ident), "compile le %s a %s  |  %s", __DATE__, __TIME__, exe);
 	}
 
@@ -188,10 +183,10 @@ int nkmain(const NkEntryState &state) {
 	//    appelé, et le delta d'image rend 0 EN PERMANENCE — avec une ligne de
 	//    journal, une seule fois. C'est le comportement voulu : un armement
 	//    oublié ne doit pas rendre une valeur périmée en silence.
-	Case caseFrame{20.f, 470.f, 20.f, 20.f, true,
-				   "Appeler NkInput.NewFrame() (decochez : le delta d'image rend 0 et le dit)"};
-	Case casePlacer{20.f, 498.f, 20.f, 20.f, false,
-					"Replacer la souris au centre au prochain clic (NkPlaceMouseInWindow)"};
+	Case caseFrame{20.f, 470.f, 20.f,
+				   20.f, true,	"Appeler NkInput.NewFrame() (decochez : le delta d'image rend 0 et le dit)"};
+	Case casePlacer{20.f, 498.f, 20.f,
+					20.f, false, "Replacer la souris au centre au prochain clic (NkPlaceMouseInWindow)"};
 
 	auto &events = NkEvents();
 	int32 immobiles = 0;
@@ -225,8 +220,7 @@ int nkmain(const NkEntryState &state) {
 						//    un clic EXPLICITE : on ne déplace pas la souris de
 						//    Rodolf sans qu'il l'ait demandé.
 						const math::NkVec2u t = target.GetSize();
-						NkPlaceMouseInWindow(window, static_cast<int32>(t.x) / 2,
-											 static_cast<int32>(t.y) / 2);
+						NkPlaceMouseInWindow(window, static_cast<int32>(t.x) / 2, static_cast<int32>(t.y) / 2);
 					}
 				}
 			}
@@ -279,14 +273,12 @@ int nkmain(const NkEntryState &state) {
 						  "retombe a 0",
 						  dFr, dFrY);
 			NkText t2(font, l2, 20u);
-			t2.SetFillColor((dFr == 0 && dFrY == 0) ? NkColor2D{120, 210, 140, 255}
-													: NkColor2D{110, 190, 240, 255});
+			t2.SetFillColor((dFr == 0 && dFrY == 0) ? NkColor2D{120, 210, 140, 255} : NkColor2D{110, 190, 240, 255});
 			t2.SetPosition({20.f, 140.f});
 			target.Draw(static_cast<NkDrawable &>(t2));
 
 			char l3[240];
-			std::snprintf(l3, sizeof(l3),
-						  "images sans mouvement : %d      position lue : %d , %d", immobiles,
+			std::snprintf(l3, sizeof(l3), "images sans mouvement : %d      position lue : %d , %d", immobiles,
 						  NkInput.MouseX(), NkInput.MouseY());
 			NkText t3(font, l3, 16u);
 			t3.SetFillColor(NkColor2D{175, 180, 188, 255});
@@ -303,8 +295,7 @@ int nkmain(const NkEntryState &state) {
 							  dFr, dFrY, dernierX, dernierY);
 				NkText t4(font, l4, 17u);
 				const bool attendu = (dFr == 0 && dFrY == 0);
-				t4.SetFillColor(attendu ? NkColor2D{120, 210, 140, 255}
-										: NkColor2D{235, 120, 100, 255});
+				t4.SetFillColor(attendu ? NkColor2D{120, 210, 140, 255} : NkColor2D{235, 120, 100, 255});
 				t4.SetPosition({20.f, 212.f});
 				target.Draw(static_cast<NkDrawable &>(t4));
 			}
@@ -338,8 +329,7 @@ int nkmain(const NkEntryState &state) {
 		for (int32 i = 0; i < 2; ++i) {
 			NkRectangleShape b({cases[i]->w, cases[i]->h});
 			b.SetPosition({cases[i]->x, cases[i]->y});
-			b.SetFillColor(cases[i]->cochee ? NkColor2D{235, 180, 60, 255}
-											: NkColor2D{40, 44, 50, 255});
+			b.SetFillColor(cases[i]->cochee ? NkColor2D{235, 180, 60, 255} : NkColor2D{40, 44, 50, 255});
 			b.SetOutlineColor(NkColor2D{120, 128, 136, 255});
 			b.SetOutlineThickness(1.f);
 			target.Draw(b);

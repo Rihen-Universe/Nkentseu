@@ -1,8 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// RihenDefi — Portage Nkentseu du script Pygame « Défi Multi-plateforme »
-// Équivalent de : ordre de mission/semaine2/script.py
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief RihenDefi — Portage Nkentseu du script Pygame « Défi Multi-plateforme »
+ *        Équivalent de : ordre de mission/semaine2/script.py
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"
 #include "NKWindow/Core/NkWindowConfig.h"
@@ -136,7 +139,10 @@ int nkmain(const NkEntryState &state) {
 	// ── Étape 6 : boucle principale ───────────────────────────────────────────
 	bool running = true;
 	auto &events = NkEvents();
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Fermeture demandée : la boucle s'arrête.
+		running = false;
+	});
 
 	NkClock clock;
 	uint32 lastW = 0, lastH = 0;

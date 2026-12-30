@@ -1,40 +1,41 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// main.cpp — Application « Triangle »
-// Démo pédagogique : rendu d'un triangle coloré multi-backend (RHI Nkentseu).
-//
-// OBJECTIF DE L'EXERCICE
-// ──────────────────────
-// Ce fichier est le point de départ de votre TP. Il dessine un triangle en
-// NDC (Normalized Device Coordinates) avec 3 couleurs différentes par sommet.
-//
-// ARCHITECTURE RHI (Rendering Hardware Interface)
-// ───────────────────────────────────────────────
-// La RHI est une couche d'abstraction au-dessus des APIs graphiques (OpenGL,
-// Vulkan, DirectX). Elle expose toujours les mêmes objets :
-//
-//   NkIDevice         → le GPU logique (crée toutes les ressources)
-//   NkShaderHandle    → programme de shader compilé
-//   NkBufferHandle    → tampon de données GPU (vertices, indices, uniforms…)
-//   NkPipelineHandle  → état fixe du pipeline (shader + layout + topologie…)
-//   NkICommandBuffer  → liste d'opérations à envoyer au GPU
-//
-// PIPELINE D'INITIALISATION
-// ─────────────────────────
-//   1. Fenêtre (NkWindow)
-//   2. Device GPU  (NkDeviceFactory::Create)
-//   3. Render pass (device->GetSwapchainRenderPass)
-//   4. Shaders     (device->CreateShader)
-//   5. Vertex buffer (device->CreateBuffer)
-//   6. Pipeline graphique (device->CreateGraphicsPipeline)
-//   7. Boucle de rendu
-//
-// USAGE (ligne de commande)
-//   --backend=opengl  (défaut)
-//   --backend=vulkan
-//   --backend=dx11
-//   --backend=dx12
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief Application « Triangle »
+ *        Démo pédagogique : rendu d'un triangle coloré multi-backend (RHI Nkentseu).
+ * @details OBJECTIF DE L'EXERCICE
+ *
+ *          Ce fichier est le point de départ de votre TP. Il dessine un triangle en
+ *          NDC (Normalized Device Coordinates) avec 3 couleurs différentes par sommet.
+ *
+ *          ARCHITECTURE RHI (Rendering Hardware Interface)
+ *
+ *          La RHI est une couche d'abstraction au-dessus des APIs graphiques (OpenGL,
+ *          Vulkan, DirectX). Elle expose toujours les mêmes objets :
+ *
+ *            NkIDevice         → le GPU logique (crée toutes les ressources)
+ *            NkShaderHandle    → programme de shader compilé
+ *            NkBufferHandle    → tampon de données GPU (vertices, indices, uniforms…)
+ *            NkPipelineHandle  → état fixe du pipeline (shader + layout + topologie…)
+ *            NkICommandBuffer  → liste d'opérations à envoyer au GPU
+ *
+ *          PIPELINE D'INITIALISATION
+ *
+ *            1. Fenêtre (NkWindow)
+ *            2. Device GPU  (NkDeviceFactory::Create)
+ *            3. Render pass (device->GetSwapchainRenderPass)
+ *            4. Shaders     (device->CreateShader)
+ *            5. Vertex buffer (device->CreateBuffer)
+ *            6. Pipeline graphique (device->CreateGraphicsPipeline)
+ *            7. Boucle de rendu
+ *
+ *          USAGE (ligne de commande)
+ *            --backend=opengl  (défaut)
+ *            --backend=vulkan
+ *            --backend=dx11
+ *            --backend=dx12
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // ── En-têtes NKEngine ─────────────────────────────────────────────────────────
 #include "NKWindow/NKWindow.h"	   // Fenêtre native multi-plateforme
@@ -61,8 +62,8 @@ using namespace nkentseu::math;
 // TODO (étudiant) : vous pouvez ajouter ici d'autres variables partagées
 //                   (ex. couleur de fond, position du triangle, angle de rotation)
 struct AppState {
-		bool running = true;								  // Flag de la boucle principale
-		NkVec2i size = {1280, 720};							  // Dimensions initiales de la fenêtre
+		bool running = true;									  // Flag de la boucle principale
+		NkVec2i size = {1280, 720};								  // Dimensions initiales de la fenêtre
 		NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL; // Backend choisi au démarrage
 } appState;
 
@@ -619,9 +620,11 @@ int nkmain(const NkEntryState &state) {
 	//    Pour OpenGL/Vulkan, ils sont ignorés mais ne causent pas d'erreur.
 	NkVertexLayout vertexLayout;
 	vertexLayout
-		.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, offsetof(Vertex, position), "POSITION", 0) // position (vec2)
-		.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, offsetof(Vertex, color), "COLOR", 0)	   // couleur  (vec3)
-		.AddBinding(0, sizeof(Vertex));															   // stride = 20 octets
+		.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, offsetof(Vertex, position), "POSITION",
+					  0) // position (vec2)
+		.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, offsetof(Vertex, color), "COLOR",
+					  0)				// couleur  (vec3)
+		.AddBinding(0, sizeof(Vertex)); // stride = 20 octets
 
 	// =========================================================================
 	// ÉTAPE 8 : Création du pipeline graphique
@@ -645,10 +648,10 @@ int nkmain(const NkEntryState &state) {
 	pipelineDesc.shader = gpuShader;
 	pipelineDesc.vertexLayout = vertexLayout;
 	pipelineDesc.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List; // 3 vertices = 1 triangle
-	pipelineDesc.rasterizer = NkRasterizerDesc::NoCull();		   // pas de culling → triangle toujours visible
-	pipelineDesc.depthStencil = NkDepthStencilDesc::NoDepth();	   // pas de test de profondeur
-	pipelineDesc.blend = NkBlendDesc::Opaque();					   // pas de transparence
-	pipelineDesc.renderPass = renderPass;						   // render pass cible
+	pipelineDesc.rasterizer = NkRasterizerDesc::NoCull();	   // pas de culling → triangle toujours visible
+	pipelineDesc.depthStencil = NkDepthStencilDesc::NoDepth(); // pas de test de profondeur
+	pipelineDesc.blend = NkBlendDesc::Opaque();				   // pas de transparence
+	pipelineDesc.renderPass = renderPass;					   // render pass cible
 	pipelineDesc.debugName = "TrianglePipeline";
 
 	NkPipelineHandle graphicsPipeline = device->CreateGraphicsPipeline(pipelineDesc);

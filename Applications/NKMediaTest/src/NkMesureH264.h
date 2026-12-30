@@ -1,28 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkMesureH264.h
+ * @brief LE COUT PAR IMAGE DE L'ENCODEUR H.264, SUR UNE SOURCE QUI CHANGE EN ENTIER (23/10).
+ * @details Le coordinateur, avant les cameras du direct : « Une camera change TOUTE l'image a chaque trame. Mesure
+ *          d'abord le cout par image de l'encodeur, sur une source de synthese qui change en entier a 15 i/s en 720p.
+ *          Trouve ou part le temps, puis fais-lui tenir le temps reel, sans perdre en qualite de facon mesurable. »
+ *
+ *            NKMediaTest --mesure-h264 <dossier> [images=45] [qp=26] [sorties=0|1]
+ *
+ *          La source imite une camera : une scene texturee (degrades, motifs fins, aretes nettes) qui defile de
+ *          3 px x 2 px par image, un disque qui traverse plus vite, un scintillement de luminosite et un bruit de
+ *          capteur de +-3 sur chaque pixel : AUCUN macrobloc n'est identique d'une image a l'autre. 1280x720, RGBA
+ *          (ce que le direct pousse), 15 i/s, QP 26 et une IDR toutes les 30 images (les reglages du direct).
+ *          Elle est encodee DEUX fois avec la meme source : la recherche de mouvement du direct (rapide), puis la
+ *          recherche EXHAUSTIVE +-16 d'avant le 23/10, gardee comme reference de qualite. Le script
+ *          (tools/banc_h264_vitesse.sh) juge la qualite par un decodeur qui n'est pas le notre (ffmpeg).
+ *          sorties=1 : <dossier>/source.rgba, <dossier>/rapide.h264 + rapide_recon.yuv, <dossier>/exhaustive.h264.
+ *          Contre-epreuves (NK_NKMEDIA_MUTATION) : h264-recherche-exhaustive (le direct reprend la recherche d'avant, en
+ *          tranches : la taille et le temps montent), h264-une-tranche (une seule tranche, pas de parallele : le temps reel
+ *          tombe), h264-recherche-zero (la recherche rapide n'essaie que le vecteur nul : la taille explose), h264-plans-arrondi
+ *          (un plan demi-pel faux : la reconstruction de l'encodeur quitte celle du decodeur).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// NkMesureH264.h — LE COUT PAR IMAGE DE L'ENCODEUR H.264, SUR UNE SOURCE QUI CHANGE EN ENTIER (23/10).
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-//
-// Le coordinateur, avant les cameras du direct : « Une camera change TOUTE l'image a chaque trame. Mesure
-// d'abord le cout par image de l'encodeur, sur une source de synthese qui change en entier a 15 i/s en 720p.
-// Trouve ou part le temps, puis fais-lui tenir le temps reel, sans perdre en qualite de facon mesurable. »
-//
-//   NKMediaTest --mesure-h264 <dossier> [images=45] [qp=26] [sorties=0|1]
-//
-// La source imite une camera : une scene texturee (degrades, motifs fins, aretes nettes) qui defile de
-// 3 px x 2 px par image, un disque qui traverse plus vite, un scintillement de luminosite et un bruit de
-// capteur de +-3 sur chaque pixel : AUCUN macrobloc n'est identique d'une image a l'autre. 1280x720, RGBA
-// (ce que le direct pousse), 15 i/s, QP 26 et une IDR toutes les 30 images (les reglages du direct).
-// Elle est encodee DEUX fois avec la meme source : la recherche de mouvement du direct (rapide), puis la
-// recherche EXHAUSTIVE +-16 d'avant le 23/10, gardee comme reference de qualite. Le script
-// (tools/banc_h264_vitesse.sh) juge la qualite par un decodeur qui n'est pas le notre (ffmpeg).
-// sorties=1 : <dossier>/source.rgba, <dossier>/rapide.h264 + rapide_recon.yuv, <dossier>/exhaustive.h264.
-// Contre-epreuves (NK_NKMEDIA_MUTATION) : h264-recherche-exhaustive (le direct reprend la recherche d'avant, en
-// tranches : la taille et le temps montent), h264-une-tranche (une seule tranche, pas de parallele : le temps reel
-// tombe), h264-recherche-zero (la recherche rapide n'essaie que le vecteur nul : la taille explose), h264-plans-arrondi
-// (un plan demi-pel faux : la reconstruction de l'encodeur quitte celle du decodeur).
-// =============================================================================
+
+#ifndef __NKENTSEU_NKMEDIATEST_NKMESUREH264_H__
+#define __NKENTSEU_NKMEDIATEST_NKMESUREH264_H__
 #include "NKMedia/Codecs/Video/H264/NkH264Encoder.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -249,3 +253,5 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMEDIATEST_NKMESUREH264_H__

@@ -1,28 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkLudoEcran.h — theme, geometrie et dessin. SANS etat de jeu.
-//
-// A QUOI SERT CE FICHIER
-//   Il place et il dessine. Il ne DECIDE rien : tout lui arrive par NkLudoVue.
-//
-// ⚠️ IL NE REDEFINIT PAS LA GEOMETRIE DU PLATEAU. Les tables de piste, de
-//   maison et d'ecurie vivent dans NkLudoRegles, parce que la REGLE et le
-//   DESSIN doivent lire les memes. Deux tables auraient fini par diverger, et
-//   un pion se serait affiche ailleurs qu'il n'est — defaut qu'on chercherait
-//   dans la regle alors qu'il serait dans l'affichage.
-//   Ce fichier ne fait que convertir (ligne, colonne) en pixels.
-//
-// QUATRE JOUEURS, DONC QUATRE SIEGES
-//   Chaque siege est tenu par un humain ou une IA. Cela couvre tout : un joueur
-//   contre trois IA, deux amis contre deux IA, quatre humains, ou quatre IA qui
-//   se disputent la partie.
-//
-// OU AJOUTER LA PROCHAINE CHOSE
-//   - une couleur         -> la palette ci-dessous
-//   - un element visuel   -> une fonction Dessiner*
-//   - une case du plateau -> NkLudoRegles, jamais ici
-// =============================================================================
+/**
+ * @file NkLudoEcran.h
+ * @brief theme, geometrie et dessin. SANS etat de jeu.
+ * @details A QUOI SERT CE FICHIER
+ *            Il place et il dessine. Il ne DECIDE rien : tout lui arrive par NkLudoVue.
+ *
+ *          ⚠️ IL NE REDEFINIT PAS LA GEOMETRIE DU PLATEAU. Les tables de piste, de
+ *            maison et d'ecurie vivent dans NkLudoRegles, parce que la REGLE et le
+ *            DESSIN doivent lire les memes. Deux tables auraient fini par diverger, et
+ *            un pion se serait affiche ailleurs qu'il n'est — defaut qu'on chercherait
+ *            dans la regle alors qu'il serait dans l'affichage.
+ *            Ce fichier ne fait que convertir (ligne, colonne) en pixels.
+ *
+ *          QUATRE JOUEURS, DONC QUATRE SIEGES
+ *            Chaque siege est tenu par un humain ou une IA. Cela couvre tout : un joueur
+ *            contre trois IA, deux amis contre deux IA, quatre humains, ou quatre IA qui
+ *            se disputent la partie.
+ *
+ *          OU AJOUTER LA PROCHAINE CHOSE
+ *            - une couleur         -> la palette ci-dessous
+ *            - un element visuel   -> une fonction Dessiner*
+ *            - une case du plateau -> NkLudoRegles, jamais ici
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
+
+#ifndef __NKENTSEU_NKLUDO_NKLUDOECRAN_H__
+#define __NKENTSEU_NKLUDO_NKLUDOECRAN_H__
 
 #include "Ludo/NkLudoRegles.h"
 #include "NKCanvas/App/NkCanvasApp.h"
@@ -70,8 +75,7 @@ namespace nkentseu {
 
 			/// Le libelle d'un etat de siege, pour l'affichage et les journaux.
 			inline const char *NkNomControleur(NkControleur c) noexcept {
-				return (c == NkControleur::NK_HUMAIN) ? "Humain"
-													  : ((c == NkControleur::NK_IA) ? "IA" : "Desactive");
+				return (c == NkControleur::NK_HUMAIN) ? "Humain" : ((c == NkControleur::NK_IA) ? "IA" : "Desactive");
 			}
 
 			/// L'etat suivant dans le cycle : Humain -> IA -> Desactive -> Humain.
@@ -121,7 +125,7 @@ namespace nkentseu {
 					float32 duree = 0.f;
 					int8 joueur = -1;
 					int8 pion = -1;
-					uint8 nbCases = 0;			 ///< cases traversees, depart compris
+					uint8 nbCases = 0; ///< cases traversees, depart compris
 					int8 ligne[NK_LUDO_ANIM_MAX] = {};
 					int8 colonne[NK_LUDO_ANIM_MAX] = {};
 
@@ -141,8 +145,8 @@ namespace nkentseu {
 			struct NkLudoGeometrie {
 					NkRect plateau{0.f, 0.f, 0.f, 0.f}; ///< carre, 15x15 cases
 					NkRect bandeau{0.f, 0.f, 0.f, 0.f};
-					NkRect bouton{0.f, 0.f, 0.f, 0.f};	///< lancer le de / passer
-					NkRect retour{0.f, 0.f, 0.f, 0.f};	///< retour au menu
+					NkRect bouton{0.f, 0.f, 0.f, 0.f}; ///< lancer le de / passer
+					NkRect retour{0.f, 0.f, 0.f, 0.f}; ///< retour au menu
 					NkRect siege[NK_LUDO_JOUEURS]{};
 					NkRect choix[NK_LUDO_NB_MODES]{};
 					NkRect menuTitre{0.f, 0.f, 0.f, 0.f};
@@ -155,6 +159,7 @@ namespace nkentseu {
 						return NkRect{plateau.x + static_cast<float32>(colonne) * cellule,
 									  plateau.y + static_cast<float32>(ligne) * cellule, cellule, cellule};
 					}
+
 					NkVec2f CentreCase(int32 ligne, int32 colonne) const noexcept {
 						return NkVec2f(plateau.x + (static_cast<float32>(colonne) + 0.5f) * cellule,
 									   plateau.y + (static_cast<float32>(ligne) + 0.5f) * cellule);
@@ -205,3 +210,5 @@ namespace nkentseu {
 		} // namespace ludo
 	} // namespace jeux
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKLUDO_NKLUDOECRAN_H__

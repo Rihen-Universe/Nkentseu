@@ -1,139 +1,138 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkTemporelProbe — LE TAA S'EXECUTE-T-IL, ET QU'EST-CE QUI BOUGE QUAND IL TOURNE ?
-// -----------------------------------------------------------------------------
-// POURQUOI CE BANC EXISTE.
-//
-// Le dépôt contient un TAA complet : décalage sous-pixel de Halton dans la
-// projection (`NkRender3D.cpp:2490`), matrice de vue-projection de l'image
-// précédente (`NkRendererImpl.h:261`), reprojection par la profondeur, clamp de
-// voisinage 3x3, trois passes à cibles fixes. TOUT CELA EST LU. Un appel qui
-// existe n'est pas un appel qui s'exécute, et la seule trace que le moteur en
-// donne est une ligne de journal one-shot — qui prouve qu'on est passé par là,
-// pas que les pixels ont changé.
-//
-// Ce banc rend SANS AUCUNE FENETRE (périphérique DX11 headless : `NkDeviceInitInfo`
-// sans surface), redirige la sortie complète du graphe vers une cible hors écran
-// (`SetFinalColorTarget`, le même chemin que le viewport du modeleur), et RELIT
-// les pixels. Il compare des IMAGES, pas des intentions.
-//
-// -----------------------------------------------------------------------------
-// LES ATTENDUS, ECRITS AVANT LA PREMIERE MESURE, ET DERIVES.
-//
-// La scène est FIXE et la caméra est FIXE. Rien, dans la scène, ne peut faire
-// différer deux images consécutives — sauf le décalage sous-pixel du TAA.
-//
-//  (t0) LE ZERO, D'ABORD.  NK_TAA=0.
-//       Deux images consécutives doivent être identiques : `diff == 0` pixel.
-//       Si ce n'est pas zéro, ce banc ne mesure PAS le TAA mais une source de
-//       variation que je n'ai pas identifiée, et TOUT ce qui suit est nul.
-//
-//  (t1) LE DECALAGE SOUS-PIXEL S'EXECUTE.  NK_TAA=1 NK_TAA_BLEND=0.
-//       Blend nul = le nuanceur retourne `current` sans toucher à l'historique
-//       (`if (blendHistory < 0.001)`), donc AUCUNE accumulation. Mais le jitter,
-//       lui, est armé par le même booléen `taaOn` que la passe
-//       (`NkRendererImpl.cpp:1166`). Deux images consécutives doivent donc
-//       différer : `diff > 0`.
-//       ORDRE DE GRANDEUR DERIVE : le décalage vaut au plus un demi-pixel dans
-//       chaque sens. Un pixel ne change que là où l'image varie SPATIALEMENT —
-//       les CONTOURS. L'intérieur du cube est un dégradé doux, le fond est un
-//       aplat que le nuanceur sort d'ailleurs par la porte « ciel ». On attend
-//       donc un nombre de pixels de l'ordre du PERIMETRE de la silhouette, pas
-//       de sa SURFACE. Le banc imprime les deux pour que l'écart se juge.
-//
-//  (t2) L'ACCUMULATION S'EXECUTE.  NK_TAA=1 NK_TAA_BLEND=0.9.
-//       `mix(current, history, 0.9)` remplace chaque pixel accumulé par
-//       0.1*current + 0.9*history. L'écart entre deux images consécutives est
-//       donc multiplié par (1 - 0.9) = 0.1 sur les pixels qui accumulent.
-//       ATTENDU DERIVE : somme|delta|(t2) / somme|delta|(t1) ~ 0.1.
-//       TOLERANCE LARGE, ET ELLE EST JUSTIFIEE : les pixels sortis par une des
-//       quatre portes anticipées (ciel, derrière la caméra, hors écran, premier
-//       passage) n'accumulent pas et gardent l'écart plein. Le rapport mesuré
-//       est donc une MOYENNE entre 0.1 et 1. Je déclare le critère vert entre
-//       0.02 et 0.60, et ROUGE à 1.00 +/- 0.05 — une valeur à 1 dirait que le
-//       mélange n'a lieu nulle part, ce qui est exactement ce qu'il faut détecter.
-//
-//  (t3) L'INSTRUMENT SAIT DISTINGUER.  Le rapport (t2)/(t1) doit être
-//       STRICTEMENT inférieur à 1 : si les deux courses rendaient la même chose,
-//       (t1) et (t2) ne mesureraient pas deux états différents du moteur.
-//
-// LE NEGATIF EST DANS LE MEME BINAIRE : les trois courses sont trois exécutions
-// du MEME exécutable, et seules deux variables d'environnement changent. Aucune
-// reconstruction n'est intercalée, donc aucune autre différence ne peut s'y glisser.
-//
-// LA MUTATION QUI DOIT FAIRE ROUGIR (t1) : annuler le décalage dans
-// `NkRender3D.cpp` (mettre jx = jy = 0). Elle se passe hors de ce fichier, et le
-// rapport doit alors tomber à diff == 0 sous NK_TAA=1 NK_TAA_BLEND=0. Une
-// mutation qui survit dirait que (t1) ne teste rien.
-//
-// LE SECOND INSTRUMENT, SANS CODE COMMUN avec le comptage de pixels : la trace
-// one-shot du moteur `[TAA] useHistory=... | ids ldr=... hist=... depth=...`
-// (`NkPostProcessStack.cpp:1805`). Elle vient du moteur, pas de ce banc, et elle
-// dit en plus que les trois entrées ne pointent pas sur la même cible.
-//
-// -----------------------------------------------------------------------------
-// CE QUE LA MESURE A DIT, LE 17/09/2026, SUR DX11 HORS ECRAN, 320x240, 32 IMAGES.
-// Les attendus ci-dessus ne sont PAS réécrits : un attendu corrigé après coup ne
-// peut plus contredire personne. Ce qui suit s'ajoute, et dit où je me suis trompé.
-//
-//   (t0) VERT.    NK_TAA=0 -> 0 pixel de différence, sur 5965 pixels de géométrie.
-//   (t1) VERT.    NK_TAA=1 BLEND=0 -> 560 pixels, pour un périmètre dérivé à ~308
-//                 et une surface de 6005. L'ordre de grandeur est celui du CONTOUR,
-//                 pas de la surface : le décalage sous-pixel s'exécute.
-//   (t2) ROUGE.   somme|delta| : 33273 (blend 0.9) contre 36363 (blend 0), soit un
-//                 rapport de 0,915 là où la récurrence D(n) = 0,1*E(n) + 0,9*D(n-1)
-//                 prédit entre 0,05 et 0,14 selon la fréquence. L'accumulation A
-//                 LIEU (la sonde NK_TAA_DEBUG=1 montre un historique FLOU, donc
-//                 accumulé) mais elle ne calme PAS l'image. Cause non établie.
-//   (t4) RETIRE.  Mon attendu « montée depuis un historique vierge » était faux :
-//                 voir le commentaire au point d'impression.
-//
-// ⚠️ ET UN DEFAUT TROUVE EN CHEMIN, QUI N'ETAIT PAS LE SUJET : sur DX11, le chemin
-// TAA rend l'image RETOURNEE verticalement. Mesuré en A/B avec NK_TAA_YFLIP : à la
-// valeur du code (+1 sur DX, NkPostProcessStack.cpp:1771) l'image est retournée,
-// à -1 elle est droite. Le nuanceur de sommets écrit d'ailleurs, en commentaire,
-// l'inverse de ce que le C++ pose : « yFlipUV = -1 sur VK et DX, +1 sur GL ».
-// ⚠️ Le comptage de ce banc NE PEUT PAS voir ce défaut : il compare deux images
-// consécutives, une grandeur invariante par retournement. Ce sont les CAPTURES
-// qui l'ont trouvé — les images trouvent ce que les nombres validaient.
-//
-// ⚠️ AUCUNE FENETRE N'EST OUVERTE. Périphérique DX11 sans surface.
-//
-// -----------------------------------------------------------------------------
-// LA SUITE, LE MEME JOUR : (t2) N'EST PLUS ROUGE, ET LA CAUSE ETAIT ECRITE DANS
-// LE NUANCEUR DEPUIS LE DEBUT.
-//
-// Deux hypotheses ont ete mises a l'epreuve, attendus ecrits avant chaque course.
-//
-//   H1, le retournement decorrelerait l'historique -> REFUTEE. Avec
-//   NK_TAA_YFLIP=-1 (image droite), le rapport passe de 0,915 a 0,9219 : il ne
-//   descend pas, il monte. Le nuanceur de sommets calcule vUV UNE fois et les
-//   TROIS echantillonnages s'en servent, donc le retournement est COHERENT et ne
-//   casse pas la correspondance courant/historique. Le retournement reste un vrai
-//   defaut, mais ce n'est pas celui-ci.
-//
-//   H2, les matrices de reprojection portent le JITTER -> CONFIRMEE. Le nuanceur
-//   ecrit en tete : « les deux matrices sont DE-JITTREES : le jitter ne doit pas
-//   entrer dans la correspondance geometrique ». Le C++ lui envoyait les matrices
-//   jittees. La sonde NK_TAA_DEBUG=3, qui mesure |prevUV - vUV| x 20 sur une scene
-//   et une camera IMMOBILES, rendait 6,33 la ou l'identite aurait rendu 0 --
-//   l'attendu derive avant la course etait « 0 si de-jitte, 5 a 11 si jitte ».
-//
-// LE CORRECTIF ET CE QU'IL DEPLACE (meme binaire, un seul levier) :
-//   sonde 3 (|prevUV - vUV|) :        6,33  ->  0,00
-//   somme des ecarts, blend 0,9 :    33273  ->  4589
-//   rapport a l'image non accumulee : 0,915 ->  0,1262
-// L'attendu, derive AVANT par D(n) = 0,1 E(n) + 0,9 D(n-1), valait 0,136 pour la
-// frequence dominante du cycle de Halton a 8 phases. Le correctif tombe dessus.
-//
-// CAMERA MOBILE (NK_TEMPOREL_ROT=1.5), parce qu'un correctif de reprojection
-// valide sur une camera immobile serait valide hors de son cas d'usage : aucune
-// trainee introduite -- 6307 pixels de silhouette apres correctif, 6307 avant,
-// 6317 sans TAA du tout. Les deux captures sont visuellement identiques.
-//
-// NK_TAA_DEJITTER=0 restitue l'ancien comportement sans recompiler : ce correctif
-// reste refutable.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkTemporelProbe — LE TAA S'EXECUTE-T-IL, ET QU'EST-CE QUI BOUGE QUAND IL TOURNE ?
+ * @details POURQUOI CE BANC EXISTE.
+ *
+ *          Le dépôt contient un TAA complet : décalage sous-pixel de Halton dans la
+ *          projection (`NkRender3D.cpp:2490`), matrice de vue-projection de l'image
+ *          précédente (`NkRendererImpl.h:261`), reprojection par la profondeur, clamp de
+ *          voisinage 3x3, trois passes à cibles fixes. TOUT CELA EST LU. Un appel qui
+ *          existe n'est pas un appel qui s'exécute, et la seule trace que le moteur en
+ *          donne est une ligne de journal one-shot — qui prouve qu'on est passé par là,
+ *          pas que les pixels ont changé.
+ *
+ *          Ce banc rend SANS AUCUNE FENETRE (périphérique DX11 headless : `NkDeviceInitInfo`
+ *          sans surface), redirige la sortie complète du graphe vers une cible hors écran
+ *          (`SetFinalColorTarget`, le même chemin que le viewport du modeleur), et RELIT
+ *          les pixels. Il compare des IMAGES, pas des intentions.
+ *
+ *          LES ATTENDUS, ECRITS AVANT LA PREMIERE MESURE, ET DERIVES.
+ *
+ *          La scène est FIXE et la caméra est FIXE. Rien, dans la scène, ne peut faire
+ *          différer deux images consécutives — sauf le décalage sous-pixel du TAA.
+ *
+ *           (t0) LE ZERO, D'ABORD.  NK_TAA=0.
+ *                Deux images consécutives doivent être identiques : `diff == 0` pixel.
+ *                Si ce n'est pas zéro, ce banc ne mesure PAS le TAA mais une source de
+ *                variation que je n'ai pas identifiée, et TOUT ce qui suit est nul.
+ *
+ *           (t1) LE DECALAGE SOUS-PIXEL S'EXECUTE.  NK_TAA=1 NK_TAA_BLEND=0.
+ *                Blend nul = le nuanceur retourne `current` sans toucher à l'historique
+ *                (`if (blendHistory < 0.001)`), donc AUCUNE accumulation. Mais le jitter,
+ *                lui, est armé par le même booléen `taaOn` que la passe
+ *                (`NkRendererImpl.cpp:1166`). Deux images consécutives doivent donc
+ *                différer : `diff > 0`.
+ *                ORDRE DE GRANDEUR DERIVE : le décalage vaut au plus un demi-pixel dans
+ *                chaque sens. Un pixel ne change que là où l'image varie SPATIALEMENT —
+ *                les CONTOURS. L'intérieur du cube est un dégradé doux, le fond est un
+ *                aplat que le nuanceur sort d'ailleurs par la porte « ciel ». On attend
+ *                donc un nombre de pixels de l'ordre du PERIMETRE de la silhouette, pas
+ *                de sa SURFACE. Le banc imprime les deux pour que l'écart se juge.
+ *
+ *           (t2) L'ACCUMULATION S'EXECUTE.  NK_TAA=1 NK_TAA_BLEND=0.9.
+ *                `mix(current, history, 0.9)` remplace chaque pixel accumulé par
+ *                0.1*current + 0.9*history. L'écart entre deux images consécutives est
+ *                donc multiplié par (1 - 0.9) = 0.1 sur les pixels qui accumulent.
+ *                ATTENDU DERIVE : somme|delta|(t2) / somme|delta|(t1) ~ 0.1.
+ *                TOLERANCE LARGE, ET ELLE EST JUSTIFIEE : les pixels sortis par une des
+ *                quatre portes anticipées (ciel, derrière la caméra, hors écran, premier
+ *                passage) n'accumulent pas et gardent l'écart plein. Le rapport mesuré
+ *                est donc une MOYENNE entre 0.1 et 1. Je déclare le critère vert entre
+ *                0.02 et 0.60, et ROUGE à 1.00 +/- 0.05 — une valeur à 1 dirait que le
+ *                mélange n'a lieu nulle part, ce qui est exactement ce qu'il faut détecter.
+ *
+ *           (t3) L'INSTRUMENT SAIT DISTINGUER.  Le rapport (t2)/(t1) doit être
+ *                STRICTEMENT inférieur à 1 : si les deux courses rendaient la même chose,
+ *                (t1) et (t2) ne mesureraient pas deux états différents du moteur.
+ *
+ *          LE NEGATIF EST DANS LE MEME BINAIRE : les trois courses sont trois exécutions
+ *          du MEME exécutable, et seules deux variables d'environnement changent. Aucune
+ *          reconstruction n'est intercalée, donc aucune autre différence ne peut s'y glisser.
+ *
+ *          LA MUTATION QUI DOIT FAIRE ROUGIR (t1) : annuler le décalage dans
+ *          `NkRender3D.cpp` (mettre jx = jy = 0). Elle se passe hors de ce fichier, et le
+ *          rapport doit alors tomber à diff == 0 sous NK_TAA=1 NK_TAA_BLEND=0. Une
+ *          mutation qui survit dirait que (t1) ne teste rien.
+ *
+ *          LE SECOND INSTRUMENT, SANS CODE COMMUN avec le comptage de pixels : la trace
+ *          one-shot du moteur `[TAA] useHistory=... | ids ldr=... hist=... depth=...`
+ *          (`NkPostProcessStack.cpp:1805`). Elle vient du moteur, pas de ce banc, et elle
+ *          dit en plus que les trois entrées ne pointent pas sur la même cible.
+ *
+ *          CE QUE LA MESURE A DIT, LE 17/09/2026, SUR DX11 HORS ECRAN, 320x240, 32 IMAGES.
+ *          Les attendus ci-dessus ne sont PAS réécrits : un attendu corrigé après coup ne
+ *          peut plus contredire personne. Ce qui suit s'ajoute, et dit où je me suis trompé.
+ *
+ *            (t0) VERT.    NK_TAA=0 -> 0 pixel de différence, sur 5965 pixels de géométrie.
+ *            (t1) VERT.    NK_TAA=1 BLEND=0 -> 560 pixels, pour un périmètre dérivé à ~308
+ *                          et une surface de 6005. L'ordre de grandeur est celui du CONTOUR,
+ *                          pas de la surface : le décalage sous-pixel s'exécute.
+ *            (t2) ROUGE.   somme|delta| : 33273 (blend 0.9) contre 36363 (blend 0), soit un
+ *                          rapport de 0,915 là où la récurrence D(n) = 0,1*E(n) + 0,9*D(n-1)
+ *                          prédit entre 0,05 et 0,14 selon la fréquence. L'accumulation A
+ *                          LIEU (la sonde NK_TAA_DEBUG=1 montre un historique FLOU, donc
+ *                          accumulé) mais elle ne calme PAS l'image. Cause non établie.
+ *            (t4) RETIRE.  Mon attendu « montée depuis un historique vierge » était faux :
+ *                          voir le commentaire au point d'impression.
+ *
+ *          ⚠️ ET UN DEFAUT TROUVE EN CHEMIN, QUI N'ETAIT PAS LE SUJET : sur DX11, le chemin
+ *          TAA rend l'image RETOURNEE verticalement. Mesuré en A/B avec NK_TAA_YFLIP : à la
+ *          valeur du code (+1 sur DX, NkPostProcessStack.cpp:1771) l'image est retournée,
+ *          à -1 elle est droite. Le nuanceur de sommets écrit d'ailleurs, en commentaire,
+ *          l'inverse de ce que le C++ pose : « yFlipUV = -1 sur VK et DX, +1 sur GL ».
+ *          ⚠️ Le comptage de ce banc NE PEUT PAS voir ce défaut : il compare deux images
+ *          consécutives, une grandeur invariante par retournement. Ce sont les CAPTURES
+ *          qui l'ont trouvé — les images trouvent ce que les nombres validaient.
+ *
+ *          ⚠️ AUCUNE FENETRE N'EST OUVERTE. Périphérique DX11 sans surface.
+ *
+ *          LA SUITE, LE MEME JOUR : (t2) N'EST PLUS ROUGE, ET LA CAUSE ETAIT ECRITE DANS
+ *          LE NUANCEUR DEPUIS LE DEBUT.
+ *
+ *          Deux hypotheses ont ete mises a l'epreuve, attendus ecrits avant chaque course.
+ *
+ *            H1, le retournement decorrelerait l'historique -> REFUTEE. Avec
+ *            NK_TAA_YFLIP=-1 (image droite), le rapport passe de 0,915 a 0,9219 : il ne
+ *            descend pas, il monte. Le nuanceur de sommets calcule vUV UNE fois et les
+ *            TROIS echantillonnages s'en servent, donc le retournement est COHERENT et ne
+ *            casse pas la correspondance courant/historique. Le retournement reste un vrai
+ *            defaut, mais ce n'est pas celui-ci.
+ *
+ *            H2, les matrices de reprojection portent le JITTER -> CONFIRMEE. Le nuanceur
+ *            ecrit en tete : « les deux matrices sont DE-JITTREES : le jitter ne doit pas
+ *            entrer dans la correspondance geometrique ». Le C++ lui envoyait les matrices
+ *            jittees. La sonde NK_TAA_DEBUG=3, qui mesure |prevUV - vUV| x 20 sur une scene
+ *            et une camera IMMOBILES, rendait 6,33 la ou l'identite aurait rendu 0 --
+ *            l'attendu derive avant la course etait « 0 si de-jitte, 5 a 11 si jitte ».
+ *
+ *          LE CORRECTIF ET CE QU'IL DEPLACE (meme binaire, un seul levier) :
+ *            sonde 3 (|prevUV - vUV|) :        6,33  ->  0,00
+ *            somme des ecarts, blend 0,9 :    33273  ->  4589
+ *            rapport a l'image non accumulee : 0,915 ->  0,1262
+ *          L'attendu, derive AVANT par D(n) = 0,1 E(n) + 0,9 D(n-1), valait 0,136 pour la
+ *          frequence dominante du cycle de Halton a 8 phases. Le correctif tombe dessus.
+ *
+ *          CAMERA MOBILE (NK_TEMPOREL_ROT=1.5), parce qu'un correctif de reprojection
+ *          valide sur une camera immobile serait valide hors de son cas d'usage : aucune
+ *          trainee introduite -- 6307 pixels de silhouette apres correctif, 6307 avant,
+ *          6317 sans TAA du tout. Les deux captures sont visuellement identiques.
+ *
+ *          NK_TAA_DEJITTER=0 restitue l'ancien comportement sans recompiler : ce correctif
+ *          reste refutable.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkDeviceInitInfo.h"
 #include "NKRHI/Core/NkGraphicsApi.h"
@@ -169,8 +168,8 @@ namespace {
 	const uint32 kBoiteX0 = 140, kBoiteX1 = 190, kBoiteY0 = 100, kBoiteY1 = 150;
 
 	struct Course {
-			uint32 diffPixels = 0;	  // pixels dont au moins un canal change
-			uint64 sommeDeltas = 0;	  // somme des |delta| sur les 3 canaux
+			uint32 diffPixels = 0;		// pixels dont au moins un canal change
+			uint64 sommeDeltas = 0;		// somme des |delta| sur les 3 canaux
 			uint32 pixelsGeometrie = 0; // pixels non-fond de la dernière image
 			bool ok = false;
 	};
@@ -286,8 +285,8 @@ int main(int argc, char **argv) {
 	// ecrit dans une cible hors ecran.
 	const char *envProfil = getenv("NK_TEMPOREL_PROFIL");
 	const bool profilEditeur = (envProfil && envProfil[0] == 'e');
-	NkRendererConfig cfg = profilEditeur ? NkRendererConfig::ForEditor(apiVoulue, kW, kH)
-										 : NkRendererConfig::ForGame(apiVoulue, kW, kH);
+	NkRendererConfig cfg =
+		profilEditeur ? NkRendererConfig::ForEditor(apiVoulue, kW, kH) : NkRendererConfig::ForGame(apiVoulue, kW, kH);
 	printf("    profil : %s\n", profilEditeur ? "ForEditor" : "ForGame");
 	cfg.postProcess.taa = true;
 	// NK_TEMPOREL_FXAA=1 : FXAA au lieu du TAA. C'est le candidat C1 du chantier
@@ -480,7 +479,7 @@ int main(int argc, char **argv) {
 	// celui obtenu SANS TAA sur la MEME trajectoire.
 	const char *envRot = getenv("NK_TEMPOREL_ROT");
 	const float32 rotParImage = (envRot && envRot[0]) ? (float32)atof(envRot) : 0.f;
-	const float32 rayonCam = 4.28f;  // |(2.6, 3.4)| dans le plan XZ
+	const float32 rayonCam = 4.28f;	   // |(2.6, 3.4)| dans le plan XZ
 	const float32 azimutDep = 0.6529f; // atan2(2.6, 3.4), l'azimut de depart
 
 	for (uint32 i = 0; i < kImages; ++i) {
@@ -489,8 +488,7 @@ int main(int argc, char **argv) {
 			continue;
 		if (rotParImage != 0.f) {
 			const float32 a = azimutDep + (float32)i * rotParImage * 3.14159265f / 180.f;
-			ctx.camera.SetPosition({rayonCam * (float32)::sin((double)a), 2.0f,
-									rayonCam * (float32)::cos((double)a)});
+			ctx.camera.SetPosition({rayonCam * (float32)::sin((double)a), 2.0f, rayonCam * (float32)::cos((double)a)});
 			ctx.camera.SetTarget({0.f, 0.f, 0.f});
 		}
 		// ── L'OBJET QUI TRAVERSE A VITESSE CONNUE (critere m1) ───────────────
@@ -732,7 +730,8 @@ int main(int argc, char **argv) {
 					if (deplacementParImage != 0.f) {
 						const double aspect = (double)kW / (double)kH;
 						const double tanHalf = 0.41421356; // tan(45/2 degres)
-						const double attendu = 0.5 * (double)deplacementParImage / (aspect * tanHalf * (double)kDistCam);
+						const double attendu =
+							0.5 * (double)deplacementParImage / (aspect * tanHalf * (double)kDistCam);
 						const double ecart = (attendu != 0.0) ? (double)medx / attendu : 0.0;
 						printf("     ATTENDU derive         : %.6f   (rapport mesure/attendu : %.4f)\n", attendu,
 							   ecart);
@@ -801,8 +800,7 @@ int main(int argc, char **argv) {
 					printf("---- (v1) ERREUR CONTRE LA REFERENCE ----\n");
 					printf("     ERR_OBJET              : %llu   sur %u pixels\n", (unsigned long long)errObjet,
 						   nObjet);
-					printf("     ERR_FOND               : %llu   sur %u pixels\n", (unsigned long long)errFond,
-						   nFond);
+					printf("     ERR_FOND               : %llu   sur %u pixels\n", (unsigned long long)errFond, nFond);
 				}
 			}
 		}

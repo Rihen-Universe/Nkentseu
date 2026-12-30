@@ -1,9 +1,14 @@
+/**
+ * @file ai.h
+ * @brief @File    Applications/NkTexGrapheBanc/src/ai.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// @File    Applications/NkTexGrapheBanc/src/ai.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+
+#ifndef __NKENTSEU_NKTEXGRAPHEBANC_AI_H__
+#define __NKENTSEU_NKTEXGRAPHEBANC_AI_H__
 
 /// Les demandes jouees par un vrai modele local (ai.cpp). Rend 0 si la course est allee au bout :
 /// le compte reussi est une MESURE, il se lit dans la sortie.
@@ -31,3 +36,5 @@ int BenchSubstances(int argc, char **argv);
 int BenchAgentModel(int argc, char **argv);
 /// Un faux Ollama aux tours ecrits d'avance, pour regarder NKCraft sans charger de modele (agent_set.cpp).
 int BenchFake(int argc, char **argv);
+
+#endif // __NKENTSEU_NKTEXGRAPHEBANC_AI_H__

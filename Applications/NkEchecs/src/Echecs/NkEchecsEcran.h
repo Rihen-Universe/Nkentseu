@@ -1,28 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkEchecsEcran.h — theme, geometrie et dessin. SANS etat de jeu.
-//
-// A QUOI SERT CE FICHIER
-//   Il calcule ou vont les choses et il les dessine. Il ne DECIDE rien : il ne
-//   sait ni de qui c'est le tour, ni si un coup est legal. Tout lui arrive par
-//   NkEchecsVue.
-//
-// LES PIECES SONT DESSINEES, PAS ECRITES
-//   Pas de police d'echecs, pas d'atlas : chaque piece est une construction
-//   geometrique. C'est ce qui permet au jeu de demarrer a l'identique sur les
-//   sept plateformes sans embarquer un seul fichier — et une piece dessinee
-//   reste nette a toutes les tailles, ce qu'un glyphe rastere ne fait pas.
-//   ⚠️ Le critere de dessin n'est pas la beaute, c'est la SILHOUETTE a petite
-//   taille : un fou et un pion qui se confondent a 30 px rendent le jeu
-//   inutilisable sur telephone.
-//
-// OU AJOUTER LA PROCHAINE CHOSE
-//   - une couleur        -> la palette ci-dessous
-//   - un element visuel  -> une fonction Dessiner*
-//   - une zone cliquable -> un NkRect dans la geometrie ; le test du clic
-//                           reste chez le jeu
-// =============================================================================
+/**
+ * @file NkEchecsEcran.h
+ * @brief theme, geometrie et dessin. SANS etat de jeu.
+ * @details A QUOI SERT CE FICHIER
+ *            Il calcule ou vont les choses et il les dessine. Il ne DECIDE rien : il ne
+ *            sait ni de qui c'est le tour, ni si un coup est legal. Tout lui arrive par
+ *            NkEchecsVue.
+ *
+ *          LES PIECES SONT DESSINEES, PAS ECRITES
+ *            Pas de police d'echecs, pas d'atlas : chaque piece est une construction
+ *            geometrique. C'est ce qui permet au jeu de demarrer a l'identique sur les
+ *            sept plateformes sans embarquer un seul fichier — et une piece dessinee
+ *            reste nette a toutes les tailles, ce qu'un glyphe rastere ne fait pas.
+ *            ⚠️ Le critere de dessin n'est pas la beaute, c'est la SILHOUETTE a petite
+ *            taille : un fou et un pion qui se confondent a 30 px rendent le jeu
+ *            inutilisable sur telephone.
+ *
+ *          OU AJOUTER LA PROCHAINE CHOSE
+ *            - une couleur        -> la palette ci-dessous
+ *            - un element visuel  -> une fonction Dessiner*
+ *            - une zone cliquable -> un NkRect dans la geometrie ; le test du clic
+ *                                    reste chez le jeu
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
+
+#ifndef __NKENTSEU_NKECHECS_NKECHECSECRAN_H__
+#define __NKENTSEU_NKECHECS_NKECHECSECRAN_H__
 
 #include "Echecs/NkEchecsRegles.h"
 #include "NKCanvas/App/NkCanvasApp.h"
@@ -86,6 +91,7 @@ namespace nkentseu {
 							NkEchecsPiece piece = NkEchecsPiece::NK_VIDE;
 							int8 depR = 0, depC = 0, arrR = 0, arrC = 0;
 					};
+
 					bool actif = false;
 					float32 t = 0.f;
 					float32 duree = 0.22f;
@@ -133,10 +139,12 @@ namespace nkentseu {
 						return NkVec2f(plateau.x + (static_cast<float32>(c) + 0.5f) * cellule,
 									   plateau.y + (static_cast<float32>(r) + 0.5f) * cellule);
 					}
+
 					NkRect CaseRect(int32 r, int32 c) const noexcept {
 						return NkRect{plateau.x + static_cast<float32>(c) * cellule,
 									  plateau.y + static_cast<float32>(r) * cellule, cellule, cellule};
 					}
+
 					bool CaseSous(const NkVec2f &p, int32 &r, int32 &c) const noexcept;
 			};
 
@@ -175,3 +183,5 @@ namespace nkentseu {
 		} // namespace echecs
 	} // namespace jeux
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKECHECS_NKECHECSECRAN_H__

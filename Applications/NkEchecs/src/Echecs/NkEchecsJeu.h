@@ -1,28 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkEchecsJeu.h — la classe application
-//
-// A QUOI SERT CE FICHIER
-//   Il fait le lien : il tient la partie (NkEchecsRegles), calcule la geometrie
-//   et appelle le dessin (NkEchecsEcran), et recoit les entrees. C'est le SEUL
-//   fichier du jeu qui a le droit de modifier l'etat.
-//
-// CE QU'IL NE FAIT PAS : ni fenetre, ni boucle, ni pointeur souris/doigt, ni
-//   zone sure, ni rotation, ni cycle de vie mobile. Tout cela vient de
-//   NkCanvasGuiApp.
-//
-// LES MODES : chaque siege a un CONTROLEUR, humain ou IA.
-//   humain / IA      le defaut
-//   humain / humain  a deux sur le meme ecran   (--mode=duo)
-//   IA / IA          simulation                 (--mode=ia)
-//
-// OU AJOUTER LA PROCHAINE CHOSE
-//   - une regle du jeu   -> NkEchecsRegles
-//   - un element visuel  -> NkEchecsEcran
-//   - un cas de banc     -> NkEchecsBanc
-//   - un enchainement    -> ici
-// =============================================================================
+/**
+ * @file NkEchecsJeu.h
+ * @brief la classe application
+ * @details A QUOI SERT CE FICHIER
+ *            Il fait le lien : il tient la partie (NkEchecsRegles), calcule la geometrie
+ *            et appelle le dessin (NkEchecsEcran), et recoit les entrees. C'est le SEUL
+ *            fichier du jeu qui a le droit de modifier l'etat.
+ *
+ *          CE QU'IL NE FAIT PAS : ni fenetre, ni boucle, ni pointeur souris/doigt, ni
+ *            zone sure, ni rotation, ni cycle de vie mobile. Tout cela vient de
+ *            NkCanvasGuiApp.
+ *
+ *          LES MODES : chaque siege a un CONTROLEUR, humain ou IA.
+ *            humain / IA      le defaut
+ *            humain / humain  a deux sur le meme ecran   (--mode=duo)
+ *            IA / IA          simulation                 (--mode=ia)
+ *
+ *          OU AJOUTER LA PROCHAINE CHOSE
+ *            - une regle du jeu   -> NkEchecsRegles
+ *            - un element visuel  -> NkEchecsEcran
+ *            - un cas de banc     -> NkEchecsBanc
+ *            - un enchainement    -> ici
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
+
+#ifndef __NKENTSEU_NKECHECS_NKECHECSJEU_H__
+#define __NKENTSEU_NKECHECS_NKECHECSJEU_H__
 
 #include "Echecs/NkEchecsEcran.h"
 #include "Echecs/NkEchecsRegles.h"
@@ -71,6 +76,7 @@ namespace nkentseu {
 					int32 TraitIndex() const noexcept {
 						return mPartie.Trait() == NkEchecsCamp::NK_BLANC ? 0 : 1;
 					}
+
 					bool EstHumain(int32 siege) const noexcept {
 						return mControleur[siege] == NkControleur::NK_HUMAIN;
 					}
@@ -104,3 +110,5 @@ namespace nkentseu {
 		} // namespace echecs
 	} // namespace jeux
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKECHECS_NKECHECSJEU_H__

@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Texture2D.cpp
-// -----------------------------------------------------------------------------
-// Implementation : charge un fichier image via NkImage::Load(), convertit en
-// RGBA32 si necessaire, puis upload en texture GL_RGBA8 avec mipmaps.
-// =============================================================================
+/**
+ * @file Texture2D.cpp
+ * @brief Implementation : charge un fichier image via NkImage::Load(), convertit en
+ *        RGBA32 si necessaire, puis upload en texture GL_RGBA8 avec mipmaps.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

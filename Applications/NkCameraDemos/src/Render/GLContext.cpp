@@ -1,11 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// GLContext.cpp
-// -----------------------------------------------------------------------------
-// Implementation : utilise NkContextFactory pour creer un NkOpenGLContext
-// adapte a la plateforme, puis charge glad pour acceder a OpenGL/GLES.
-// Copie litterale du pattern Pong/Render/GLContext.cpp (namespace pong -> cameradem).
-// =============================================================================
+/**
+ * @file GLContext.cpp
+ * @brief Implementation : utilise NkContextFactory pour creer un NkOpenGLContext
+ *        adapte a la plateforme, puis charge glad pour acceder a OpenGL/GLES.
+ *        Copie litterale du pattern Pong/Render/GLContext.cpp (namespace pong -> cameradem).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

@@ -1,49 +1,51 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// swirls.cpp — LA TAILLE DES TOURBILLONS, EN CELLULES (2026-09-12).
-//
-// LA QUESTION : le 07/09, les deux images du confinement montraient un panache
-// « plus large et STRUCTURÉ, mais sans grosses volutes qui s'enroulent (boîte de
-// 0,5 m, caméra proche : les tourbillons entretenus restent de la taille de
-// quelques cellules) ». Cette parenthèse est une PRÉDICTION MESURABLE. Est-ce la
-// BOÎTE (résolution : la source fait 3 cellules de rayon, rien de plus gros ne
-// peut s'enrouler autour) ou le SCHÉMA (la dissipation numérique et le
-// confinement en epsilon·h accrochent les structures à la grille, quel que soit h) ?
-//
-// PRÉ-ENREGISTREMENT COMPLET : PLAN_VOLUTES.md, à côté du solveur, commité AVANT
-// ce fichier. Ce qui doit être lu ICI, parce que c'est ce qui décide :
-//
-//  (n1) L'INSTRUMENT. Sur l'intérieur STRICT, avec omega TEL QUE LE SOLVEUR LE
-//       CALCULE (accesseurs en lecture seule, aucune physique touchée) :
-//          R(r) = somme omega(i)·omega(i+r) / somme omega(i)·omega(i)
-//       produit SCALAIRE signé (deux tourbillons contra-rotatifs sont ANTI-
-//       corrélés : c'est ce qui sépare « un tourbillon » d'« une nappe »).
-//       L = intégrale de R jusqu'au PREMIER ZÉRO (trapèzes, zéro interpolé).
-//       Pas de zéro -> l'instrument REND FALSE, il ne fabrique pas un chiffre.
-//       DIAMÈTRE CALIBRÉ : sur un tube de rotation solide de rayon R,
-//       L = 8R/(3 pi) analytiquement, donc D = 2R = (3 pi / 4) · L.
-//       Le facteur est DÉRIVÉ, pas ajusté ; deux rayons différents le vérifient.
-//       Contrôles : POSITIF R = 6 (D = 12 ± 12 %), POSITIF R = 3 (D = 6 ± 20 %,
-//       rapport dans [1,8 ; 2,2]), NÉGATIFS : bruit blanc (D < 2), rotation
-//       uniforme (false), grille vide (false).
-//  (n2) BOÎTE OU SCHÉMA. (n2a) boîte ÷ 2 à cellules constantes (littéral, parois
-//       plus proches : confondant DIT). (n2b) même boîte, h : 2 -> 1 cm, seule
-//       chose qui change. RÈGLE, sur (n2b) scène B, écrite avant :
-//          r = D_cellules(1 cm) / D_cellules(2 cm)
-//          r >= 1,6 -> C'EST LA BOÎTE (la taille est fixée par la physique, en
-//                      mètres ; la grille était trop grosse). ON S'ARRÊTE.
-//          r <= 1,3 -> C'EST LE SCHÉMA (la taille est accrochée à la grille).
-//          entre    -> indéterminé, dit tel quel.
-//  (n3) CONTRÔLES NÉGATIFS : déterminisme (identique au dernier chiffre),
-//       translation de la boîte et de la source (1e-4 relatif), fidélité de la
-//       copie contre BuildPlume de render.cpp appelée TELLE QUELLE
-//       (identique au dernier chiffre). La caméra n'entre pas : aucun pixel n'est
-//       lu — dit, pas éprouvé (un témoin qui ne peut pas rougir ne témoigne pas).
-//
-// CE QUE CE FICHIER NE FAIT PAS : aucune ligne du solveur ne change ; aucun
-// verdict sur « ça tournoie à l'œil » (l'image à 1 cm est rendue avec la MÊME
-// caméra que celles du 07/09, comme aide à l'œil, pas comme preuve) ; aucun GPU.
-// =============================================================================
+/**
+ * @file swirls.cpp
+ * @brief LA TAILLE DES TOURBILLONS, EN CELLULES (2026-09-12).
+ * @details LA QUESTION : le 07/09, les deux images du confinement montraient un panache
+ *          « plus large et STRUCTURÉ, mais sans grosses volutes qui s'enroulent (boîte de
+ *          0,5 m, caméra proche : les tourbillons entretenus restent de la taille de
+ *          quelques cellules) ». Cette parenthèse est une PRÉDICTION MESURABLE. Est-ce la
+ *          BOÎTE (résolution : la source fait 3 cellules de rayon, rien de plus gros ne
+ *          peut s'enrouler autour) ou le SCHÉMA (la dissipation numérique et le
+ *          confinement en epsilon·h accrochent les structures à la grille, quel que soit h) ?
+ *
+ *          PRÉ-ENREGISTREMENT COMPLET : PLAN_VOLUTES.md, à côté du solveur, commité AVANT
+ *          ce fichier. Ce qui doit être lu ICI, parce que c'est ce qui décide :
+ *
+ *           (n1) L'INSTRUMENT. Sur l'intérieur STRICT, avec omega TEL QUE LE SOLVEUR LE
+ *                CALCULE (accesseurs en lecture seule, aucune physique touchée) :
+ *                   R(r) = somme omega(i)·omega(i+r) / somme omega(i)·omega(i)
+ *                produit SCALAIRE signé (deux tourbillons contra-rotatifs sont ANTI-
+ *                corrélés : c'est ce qui sépare « un tourbillon » d'« une nappe »).
+ *                L = intégrale de R jusqu'au PREMIER ZÉRO (trapèzes, zéro interpolé).
+ *                Pas de zéro -> l'instrument REND FALSE, il ne fabrique pas un chiffre.
+ *                DIAMÈTRE CALIBRÉ : sur un tube de rotation solide de rayon R,
+ *                L = 8R/(3 pi) analytiquement, donc D = 2R = (3 pi / 4) · L.
+ *                Le facteur est DÉRIVÉ, pas ajusté ; deux rayons différents le vérifient.
+ *                Contrôles : POSITIF R = 6 (D = 12 ± 12 %), POSITIF R = 3 (D = 6 ± 20 %,
+ *                rapport dans [1,8 ; 2,2]), NÉGATIFS : bruit blanc (D < 2), rotation
+ *                uniforme (false), grille vide (false).
+ *           (n2) BOÎTE OU SCHÉMA. (n2a) boîte ÷ 2 à cellules constantes (littéral, parois
+ *                plus proches : confondant DIT). (n2b) même boîte, h : 2 -> 1 cm, seule
+ *                chose qui change. RÈGLE, sur (n2b) scène B, écrite avant :
+ *                   r = D_cellules(1 cm) / D_cellules(2 cm)
+ *                   r >= 1,6 -> C'EST LA BOÎTE (la taille est fixée par la physique, en
+ *                               mètres ; la grille était trop grosse). ON S'ARRÊTE.
+ *                   r <= 1,3 -> C'EST LE SCHÉMA (la taille est accrochée à la grille).
+ *                   entre    -> indéterminé, dit tel quel.
+ *           (n3) CONTRÔLES NÉGATIFS : déterminisme (identique au dernier chiffre),
+ *                translation de la boîte et de la source (1e-4 relatif), fidélité de la
+ *                copie contre BuildPlume de render.cpp appelée TELLE QUELLE
+ *                (identique au dernier chiffre). La caméra n'entre pas : aucun pixel n'est
+ *                lu — dit, pas éprouvé (un témoin qui ne peut pas rougir ne témoigne pas).
+ *
+ *          CE QUE CE FICHIER NE FAIT PAS : aucune ligne du solveur ne change ; aucun
+ *          verdict sur « ça tournoie à l'œil » (l'image à 1 cm est rendue avec la MÊME
+ *          caméra que celles du 07/09, comme aide à l'œil, pas comme preuve) ; aucun GPU.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Tools/VFX/NkFluidGrid.h"
 #include "NKRenderer/Tools/VFX/NkFluidGridRaymarch.h"
 
@@ -68,9 +70,9 @@ static const uint32 kFenetre = 60; // les 60 DERNIERS pas, moyennés
 // L'INSTRUMENT
 // =============================================================================
 struct SwirlScale {
-		float32 Lx = 0.f, Lz = 0.f; // échelles intégrales, en cellules
-		float32 L = 0.f;			// (Lx + Lz) / 2
-		float32 D = 0.f;			// diamètre calibré, en cellules
+		float32 Lx = 0.f, Lz = 0.f;	  // échelles intégrales, en cellules
+		float32 L = 0.f;			  // (Lx + Lz) / 2
+		float32 D = 0.f;			  // diamètre calibré, en cellules
 		float32 r0x = 0.f, r0z = 0.f; // premier zéro (interpolé), en cellules
 		bool valid = false;
 };
@@ -165,9 +167,9 @@ static SwirlScale MeasureScale(const NkFluidGrid &g) {
 // =============================================================================
 struct ScaleQ {
 		float32 dWeightedValue = 0.f; // moyenne des d, pondérée par l'enstrophie des composantes
-		float32 dHeavy = 0.f;	// d de la composante la plus lourde
+		float32 dHeavy = 0.f;		  // d de la composante la plus lourde
 		uint32 components = 0;
-		uint32 cellsQ = 0;		 // cellules retenues (Q >= 0,01 Qmax)
+		uint32 cellsQ = 0;				 // cellules retenues (Q >= 0,01 Qmax)
 		float32 enstrophyFraction = 0.f; // part de l'enstrophie stricte dans Q > 0
 		float32 qMax = 0.f;
 		bool toucheSol = false, hitsCeiling = false;
@@ -185,9 +187,18 @@ static ScaleQ MeasureQ(const NkFluidGrid &g) {
 	const float32 *om = g.OmegaMag();
 	const float32 inv2h = 1.f / (2.f * g.CellSize());
 	// vitesses AU CENTRE (moyenne des deux faces), le pochoir de ComputeVorticity
-	auto uc = [&](uint32 a, uint32 b, uint32 c) { return 0.5f * (U[g.Idx(a, b, c)] + U[g.Idx(a + 1, b, c)]); };
-	auto vc = [&](uint32 a, uint32 b, uint32 c) { return 0.5f * (V[g.Idx(a, b, c)] + V[g.Idx(a, b + 1, c)]); };
-	auto wc = [&](uint32 a, uint32 b, uint32 c) { return 0.5f * (W[g.Idx(a, b, c)] + W[g.Idx(a, b, c + 1)]); };
+	auto uc = [&](uint32 a, uint32 b, uint32 c) {
+		// Moyenne des deux faces opposées, au centre de la cellule.
+		return 0.5f * (U[g.Idx(a, b, c)] + U[g.Idx(a + 1, b, c)]);
+	};
+	auto vc = [&](uint32 a, uint32 b, uint32 c) {
+		// Moyenne des deux faces opposées, au centre de la cellule.
+		return 0.5f * (V[g.Idx(a, b, c)] + V[g.Idx(a, b + 1, c)]);
+	};
+	auto wc = [&](uint32 a, uint32 b, uint32 c) {
+		// Moyenne des deux faces opposées, au centre de la cellule.
+		return 0.5f * (W[g.Idx(a, b, c)] + W[g.Idx(a, b, c + 1)]);
+	};
 	const uint32 total = (nx + 2) * (ny + 2) * (nz + 2);
 	NkVector<float32> Q;
 	Q.Resize(total, 0.f);
@@ -252,15 +263,21 @@ static ScaleQ MeasureQ(const NkFluidGrid &g) {
 					++vol;
 					ens += (float64)om[id] * om[id];
 					const uint32 ci = id % sx, cj = (id / sx) % (ny + 2), ck = id / sxy;
-					if (cj < jmin) jmin = cj;
-					if (cj > jmax) jmax = cj;
-					if (ci == 2 || ci == nx - 1 || ck == 2 || ck == nz - 1) sideways = true;
-					if (cj == 2) sol = true;
-					if (cj == ny - 1) plafond = true;
+					if (cj < jmin)
+						jmin = cj;
+					if (cj > jmax)
+						jmax = cj;
+					if (ci == 2 || ci == nx - 1 || ck == 2 || ck == nz - 1)
+						sideways = true;
+					if (cj == 2)
+						sol = true;
+					if (cj == ny - 1)
+						plafond = true;
 					const uint32 neighbors[6] = {id - 1, id + 1, id - sx, id + sx, id - sxy, id + sxy};
 					const bool ok[6] = {ci > 2, ci < nx - 1, cj > 2, cj < ny - 1, ck > 2, ck < nz - 1};
 					for (int n = 0; n < 6; ++n) {
-						if (!ok[n]) continue;
+						if (!ok[n])
+							continue;
 						const uint32 v = neighbors[n];
 						if (Q[v] >= threshold && label[v] < 0) {
 							label[v] = c;
@@ -370,16 +387,19 @@ static void InstrumentChecks() {
 	SetTube(g, 6.f, 2.f);
 	g.Step(1.0e-5f); // pas inerte : seul ComputeVorticity travaille
 	const SwirlScale e6 = MeasureScale(g);
-	snprintf(buf, sizeof(buf), "Rankine R = 6 : Lx %.4f, Lz %.4f (zéros à r = %.2f / %.2f) -> D = %.4f cellules, attendu 12 (± 12 %%)",
+	snprintf(buf, sizeof(buf),
+			 "Rankine R = 6 : Lx %.4f, Lz %.4f (zéros à r = %.2f / %.2f) -> D = %.4f cellules, attendu 12 (± 12 %%)",
 			 (double)e6.Lx, (double)e6.Lz, (double)e6.r0x, (double)e6.r0z, (double)e6.D);
-	ProbeCheck(e6.valid && ProbeAbs(e6.D - 12.f) <= 0.12f * 12.f, "contrôle POSITIF 1 de l'échelle (Rankine R = 6)", buf);
+	ProbeCheck(e6.valid && ProbeAbs(e6.D - 12.f) <= 0.12f * 12.f, "contrôle POSITIF 1 de l'échelle (Rankine R = 6)",
+			   buf);
 	snprintf(buf, sizeof(buf), "Lx / Lz = %.4f (les deux axes horizontaux doivent s'accorder à 5 %%)",
 			 (double)(e6.Lz > 0.f ? e6.Lx / e6.Lz : 0.f));
 	ProbeCheck(e6.valid && e6.Lz > 0.f && ProbeAbs(e6.Lx / e6.Lz - 1.f) <= 0.05f,
 			   "contrôle POSITIF 1bis : isotropie x / z", buf);
 	const ScaleQ q6 = MeasureQ(g);
-	snprintf(buf, sizeof(buf), "Rankine R = 6 : %u composante(s) de Q >= 0,01 Qmax (%u cellules), d pondéré %.4f, d lourde %.4f "
-							   "(attendu 12 ± 10 %%, UNE composante ; sol %d plafond %d)",
+	snprintf(buf, sizeof(buf),
+			 "Rankine R = 6 : %u composante(s) de Q >= 0,01 Qmax (%u cellules), d pondéré %.4f, d lourde %.4f "
+			 "(attendu 12 ± 10 %%, UNE composante ; sol %d plafond %d)",
 			 q6.components, q6.cellsQ, (double)q6.dWeightedValue, (double)q6.dHeavy, (int)q6.toucheSol,
 			 (int)q6.hitsCeiling);
 	ProbeCheck(q6.valid && q6.components == 1 && ProbeAbs(q6.dWeightedValue - 12.f) <= 0.10f * 12.f,
@@ -390,12 +410,14 @@ static void InstrumentChecks() {
 	SetTube(g, 3.f, 2.f);
 	g.Step(1.0e-5f);
 	const SwirlScale e3 = MeasureScale(g);
-	snprintf(buf, sizeof(buf), "Rankine R = 3 : Lx %.4f, Lz %.4f (zéros à r = %.2f / %.2f) -> D = %.4f cellules, attendu 6 (± 20 %%)",
+	snprintf(buf, sizeof(buf),
+			 "Rankine R = 3 : Lx %.4f, Lz %.4f (zéros à r = %.2f / %.2f) -> D = %.4f cellules, attendu 6 (± 20 %%)",
 			 (double)e3.Lx, (double)e3.Lz, (double)e3.r0x, (double)e3.r0z, (double)e3.D);
 	ProbeCheck(e3.valid && ProbeAbs(e3.D - 6.f) <= 0.20f * 6.f, "contrôle POSITIF 2 de l'échelle (Rankine R = 3)", buf);
 	const float32 report = (e3.D > 0.f) ? e6.D / e3.D : 0.f;
-	snprintf(buf, sizeof(buf), "D(R=6) / D(R=3) = %.4f (attendu 2, tolérance [1,8 ; 2,2]) — c'est CE contrôle qui prouve "
-							   "que l'instrument mesure une TAILLE",
+	snprintf(buf, sizeof(buf),
+			 "D(R=6) / D(R=3) = %.4f (attendu 2, tolérance [1,8 ; 2,2]) — c'est CE contrôle qui prouve "
+			 "que l'instrument mesure une TAILLE",
 			 (double)report);
 	ProbeCheck(e3.valid && e6.valid && report >= 1.8f && report <= 2.2f,
 			   "contrôle POSITIF 2bis : l'échelle suit le rayon", buf);
@@ -433,8 +455,9 @@ static void InstrumentChecks() {
 			 (double)eb.Lx, (double)eb.Lz, (double)eb.D);
 	ProbeCheck(eb.valid && eb.D < 2.f, "contrôle NÉGATIF 1 de l'échelle (bruit blanc)", buf);
 	const ScaleQ qb = MeasureQ(g);
-	snprintf(buf, sizeof(buf), "bruit blanc : valide %s, %u composantes, d pondéré %.4f, d lourde %.4f — attendu : false "
-							   "(amas percolant jusqu'aux parois) OU d < 2 ; ROUGE si un d >= 2 valide sort du bruit",
+	snprintf(buf, sizeof(buf),
+			 "bruit blanc : valide %s, %u composantes, d pondéré %.4f, d lourde %.4f — attendu : false "
+			 "(amas percolant jusqu'aux parois) OU d < 2 ; ROUGE si un d >= 2 valide sort du bruit",
 			 qb.valid ? "true" : "false", qb.components, (double)qb.dWeightedValue, (double)qb.dHeavy);
 	ProbeCheck(!qb.valid || qb.dWeightedValue < 2.f, "(n1') contrôle NÉGATIF 1 du critère Q (bruit blanc)", buf);
 
@@ -443,13 +466,17 @@ static void InstrumentChecks() {
 	SetTube(g, 0.f, 2.f);
 	g.Step(1.0e-5f);
 	const SwirlScale eu = MeasureScale(g);
-	snprintf(buf, sizeof(buf), "omega uniforme : valide = %s, D = %.4f (l'instrument doit REFUSER : R(r) ne passe jamais par zéro)",
+	snprintf(buf, sizeof(buf),
+			 "omega uniforme : valide = %s, D = %.4f (l'instrument doit REFUSER : R(r) ne passe jamais par zéro)",
 			 eu.valid ? "true" : "false", (double)eu.D);
 	ProbeCheck(!eu.valid, "contrôle NÉGATIF 2 de l'échelle (rotation uniforme -> false)", buf);
 	const ScaleQ qu = MeasureQ(g);
-	snprintf(buf, sizeof(buf), "rotation uniforme : valide %s, %u composante(s), d lourde %.2f (doit toucher les parois latérales -> false)",
-			 qu.valid ? "true" : "false", qu.components, (double)qu.dHeavy);
-	ProbeCheck(!qu.valid && qu.components >= 1, "(n1') contrôle NÉGATIF 2 du critère Q (rotation uniforme -> false)", buf);
+	snprintf(
+		buf, sizeof(buf),
+		"rotation uniforme : valide %s, %u composante(s), d lourde %.2f (doit toucher les parois latérales -> false)",
+		qu.valid ? "true" : "false", qu.components, (double)qu.dHeavy);
+	ProbeCheck(!qu.valid && qu.components >= 1, "(n1') contrôle NÉGATIF 2 du critère Q (rotation uniforme -> false)",
+			   buf);
 
 	// --- NÉGATIF 3 : grille vide -> dénominateur nul -> false ---------------
 	g.Reset();
@@ -477,8 +504,9 @@ static void InstrumentChecks() {
 	g.Step(1.0e-5f);
 	const ScaleQ qs = MeasureQ(g);
 	const SwirlScale es = MeasureScale(g);
-	snprintf(buf, sizeof(buf), "u = a z : Qmax = %.3e, %u cellule(s) retenue(s), valide %s — et (n1) y voit une « échelle » : "
-							   "valide %s, D = %.2f (c'est ce que (n1) ne sépare pas)",
+	snprintf(buf, sizeof(buf),
+			 "u = a z : Qmax = %.3e, %u cellule(s) retenue(s), valide %s — et (n1) y voit une « échelle » : "
+			 "valide %s, D = %.2f (c'est ce que (n1) ne sépare pas)",
 			 (double)qs.qMax, qs.cellsQ, qs.valid ? "true" : "false", es.valid ? "true" : "false", (double)es.D);
 	ProbeCheck(!qs.valid && qs.cellsQ == 0, "(n1') contrôle NÉGATIF 4 du critère Q (cisaillement pur -> false)", buf);
 }
@@ -506,7 +534,7 @@ struct SwirlResult {
 		uint32 invalides = 0; // pas où l'instrument a rendu false
 		// (n1') le critère Q, sur la même fenêtre
 		float32 dQavg = 0.f, dQmin = 0.f, dQmax = 0.f; // d pondéré par l'enstrophie
-		float32 dQHeavyAvg = 0.f;						 // d de la composante la plus lourde
+		float32 dQHeavyAvg = 0.f;					   // d de la composante la plus lourde
 		float32 meanComponents = 0.f, meanQFraction = 0.f;
 		float32 dQfinal = 0.f;
 		uint32 invalidQ = 0, solQ = 0, ceilingQ = 0;
@@ -677,8 +705,8 @@ void StageSwirls(bool full) {
 	const SwirlResult B = Trial(sB, nullptr);
 	Line("A  jet, epsilon = 0", A, sourceDiam);
 	Line("B  panache, epsilon = 8", B, sourceDiam);
-	snprintf(buf, sizeof(buf), "A : D = %.3f cellules ; B : D = %.3f cellules (%u + %u refus sur %u pas)", (double)A.Davg,
-			 (double)B.Davg, A.invalides, B.invalides, kFenetre);
+	snprintf(buf, sizeof(buf), "A : D = %.3f cellules ; B : D = %.3f cellules (%u + %u refus sur %u pas)",
+			 (double)A.Davg, (double)B.Davg, A.invalides, B.invalides, kFenetre);
 	ProbeCheck(A.ok && B.ok && A.invalides == 0 && B.invalides == 0, "(n1) l'échelle est MESURÉE sur les deux scènes",
 			   buf);
 	printf("    [note] prédiction inscrite « quelques cellules » (2 à 8) : B rend %.3f -> %s\n", (double)B.Davg,
@@ -701,8 +729,9 @@ void StageSwirls(bool full) {
 	sT.source = {sB.source.x + T.x, sB.source.y + T.y, sB.source.z + T.z};
 	const SwirlResult BT = Trial(sT, nullptr);
 	const float32 deltaT = (B.Davg > 0.f) ? ProbeAbs(BT.Davg - B.Davg) / B.Davg : 1.f;
-	snprintf(buf, sizeof(buf), "boîte et source déplacées de (+1,3 ; +0,2 ; -0,7) m : D = %.6f contre %.6f, écart %.2e "
-							   "relatif (seuil 1e-4) — un instrument qui lirait le MONDE rougirait ici",
+	snprintf(buf, sizeof(buf),
+			 "boîte et source déplacées de (+1,3 ; +0,2 ; -0,7) m : D = %.6f contre %.6f, écart %.2e "
+			 "relatif (seuil 1e-4) — un instrument qui lirait le MONDE rougirait ici",
 			 (double)BT.Davg, (double)B.Davg, (double)deltaT);
 	ProbeCheck(BT.ok && deltaT <= 1.0e-4f, "(n3b) INVARIANCE PAR TRANSLATION", buf);
 	{
@@ -725,9 +754,10 @@ void StageSwirls(bool full) {
 		for (uint32 i = 0; i < n; ++i)
 			if (dB[i] != dT[i])
 				++differentes;
-		snprintf(buf, sizeof(buf), "après UNE émission : %u cellule(s) de densité différente entre les deux repères, masse %.9f "
-								   "contre %.9f — si non nul, les deux courses ne sont pas le même problème discret et l'écart de "
-								   "(n3b) mesure la SENSIBILITÉ de l'écoulement, pas l'instrument",
+		snprintf(buf, sizeof(buf),
+				 "après UNE émission : %u cellule(s) de densité différente entre les deux repères, masse %.9f "
+				 "contre %.9f — si non nul, les deux courses ne sont pas le même problème discret et l'écart de "
+				 "(n3b) mesure la SENSIBILITÉ de l'écoulement, pas l'instrument",
 				 differentes, (double)gB.TotalMass(), (double)gT.TotalMass());
 		ProbeCheck(differentes != 0, "(n3b') la cause du rouge de (n3b) est dans la SOURCE discrétisée", buf);
 	}
@@ -742,8 +772,9 @@ void StageSwirls(bool full) {
 		// course 2, ce témoin a rougi sur SON PROPRE câblage — D identique au dernier
 		// chiffre des deux côtés, mais un 0 filtré comparé à une valeur non filtrée.)
 		const float32 qFinalOrig = qo.valid ? qo.dWeightedValue : 0.f;
-		snprintf(buf, sizeof(buf), "ConstruirePanache (render.cpp) au pas 255 : D = %.6f, d(Q) = %.6f (valide %d) ; ma copie au "
-								   "pas 255 : D = %.6f, d(Q) = %.6f",
+		snprintf(buf, sizeof(buf),
+				 "ConstruirePanache (render.cpp) au pas 255 : D = %.6f, d(Q) = %.6f (valide %d) ; ma copie au "
+				 "pas 255 : D = %.6f, d(Q) = %.6f",
 				 (double)eo.D, (double)qFinalOrig, (int)qo.valid, (double)B.Dfinal, (double)B.dQfinal);
 		ProbeCheck(eo.valid && eo.D == B.Dfinal && qFinalOrig == B.dQfinal,
 				   "(n3c) FIDÉLITÉ DE LA COPIE : identique au dernier chiffre", buf);

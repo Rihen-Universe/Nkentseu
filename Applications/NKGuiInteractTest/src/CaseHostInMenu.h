@@ -1,8 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUIINTERACTTEST_CASEHOSTINMENU_H__
+#define __NKENTSEU_NKGUIINTERACTTEST_CASEHOSTINMENU_H__
+
 // -----------------------------------------------------------------------------
 // @File    CaseHostInMenu.h
 // @Brief   (b20) Une zone `Host` dans un MENU ne doit RIEN réserver.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // =============================================================================
@@ -43,6 +50,7 @@ static bool SameWord(const char *a, const char *b) {
 static void CaseHostInMenu() {
 	// =====================================================================
 	printf("\n-- (b20) une zone `Host` dans un MENU ne reserve rien\n");
+
 	// =====================================================================
 
 	/// L'hôte d'épreuve : il dessine UNE entrée, et retient le rectangle qu'on
@@ -51,6 +59,7 @@ static void CaseHostInMenu() {
 			uint32 calls = 0u;
 			NkRect receivedZone{0.f, 0.f, 0.f, 0.f};
 			NkRect itemDessine{0.f, 0.f, 0.f, 0.f};
+
 			bool FillHost(NkGuiContext &ctx, const char *name, const NkRect &zone) noexcept override {
 				(void)name;
 				++calls;
@@ -93,14 +102,13 @@ static void CaseHostInMenu() {
 			int32 n = 0;
 			const NkGuiNote *notes = NkGuiIntrospectNotes(s.ctx, n);
 			for (int32 i = 0; i < n; ++i)
-				if (notes[i].nature == NkGuiNature::NK_GuiNature_Menu_Entry && notes[i].key[0]
-					&& SameWord(notes[i].key, "avant"))
+				if (notes[i].nature == NkGuiNature::NK_GuiNature_Menu_Entry && notes[i].key[0] &&
+					SameWord(notes[i].key, "avant"))
 					before = notes[i].rect;
 		}
 		printf("        appels = %u ; « Avant » y=%.0f h=%.0f ; entree de l'hote y=%.0f ; zone "
 			   "recue h=%.0f\n",
-			   h.calls, (double)before.y, (double)before.h, (double)h.itemDessine.y,
-			   (double)h.receivedZone.h);
+			   h.calls, (double)before.y, (double)before.h, (double)h.itemDessine.y, (double)h.receivedZone.h);
 		Check(h.calls > 0u, "(h1) l'hote EST appele dans le menu");
 		Check(h.itemDessine.h > 0.f, "(h1) et il a dessine quelque chose");
 		if (before.h > 0.f && h.itemDessine.h > 0.f) {
@@ -109,14 +117,12 @@ static void CaseHostInMenu() {
 			printf("        ecart entre « Avant » et l'entree de l'hote = %.1f px (une rangee "
 				   "vaut %.0f)\n",
 				   (double)gap, (double)before.h);
-			Check(gap < before.h,
-				  "(h2) L'ENTREE DE L'HOTE SUIT LA PRECEDENTE — pas quatre rangees plus bas");
+			Check(gap < before.h, "(h2) L'ENTREE DE L'HOTE SUIT LA PRECEDENTE — pas quatre rangees plus bas");
 		}
 		// ⚠️ ET LA ZONE RECUE EST DE HAUTEUR NULLE DANS UN MENU : c'est ce qui
 		//    dit qu'on n'a rien reserve. Une zone de 4 rangees ici signifierait
 		//    que le trou est revenu, meme si l'ecart mesure etait bon par hasard.
-		Check(h.receivedZone.h <= 0.5f,
-			  "(h2) la zone rendue a l'hote ne RESERVE rien (hauteur nulle)");
+		Check(h.receivedZone.h <= 0.5f, "(h2) la zone rendue a l'hote ne RESERVE rien (hauteur nulle)");
 		s.exe.Disconnect(s.ctx);
 	}
 
@@ -127,19 +133,20 @@ static void CaseHostInMenu() {
 								   "  Host \"ma.zone\" { hint: \"l'hote\" }\n"
 								   "}\n";
 		Scene s;
-		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 400, 300),
-			  "(h3) le meme `Host`, hors de tout menu");
+		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 400, 300), "(h3) le meme `Host`, hors de tout menu");
 		TrialHost h;
 		s.Image(&h);
-		printf("        [hors menu] appels = %u, zone recue %.0fx%.0f\n", h.calls,
-			   (double)h.receivedZone.w, (double)h.receivedZone.h);
+		printf("        [hors menu] appels = %u, zone recue %.0fx%.0f\n", h.calls, (double)h.receivedZone.w,
+			   (double)h.receivedZone.h);
 		Check(h.calls > 0u, "(h3) l'hote est appele hors menu aussi");
-		Check(h.receivedZone.h > 1.f,
-			  "(h3) ET LA ZONE RESERVE TOUJOURS — un `Host` de panneau EST une surface");
+		Check(h.receivedZone.h > 1.f, "(h3) ET LA ZONE RESERVE TOUJOURS — un `Host` de panneau EST une surface");
 		s.exe.Disconnect(s.ctx);
 	}
 }
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
+
+#endif // __NKENTSEU_NKGUIINTERACTTEST_CASEHOSTINMENU_H__

@@ -1,36 +1,32 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Game\NkGemBoard.h
-// DESCRIPTION: Classe NkGemBoard — plateau / grille de jeu (style Candy Crush).
-//
-//              NkGemBoard est LA SEULE classe qui connaît NkEvent. Elle
-//              résout la case concernée par un événement moteur en O(1) via
-//              WorldToCell() (pas de boucle sur toutes les gemmes) et
-//              n'appelle que les hooks de la ou des gemmes réellement
-//              concernées — les voisins ne sont impliqués que quand la
-//              logique de jeu l'exige (résolution d'un alignement complet).
-//
-//              NkGemBoard pilote aussi une petite machine à états
-//              (NkGemBoardPhase) qui orchestre échange -> vérification ->
-//              (retour si invalide | suppression animée -> chute animée ->
-//              re-vérification), permettant les réactions en chaîne tout en
-//              gardant NkGem totalement ignorante de cette logique.
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-26
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// DÉPENDANCES:
-//   - Game/NkGem.h                          : NkGem, NkGemColor, NkGemState
-//   - NKContainers/Sequential/NkVector.h     : NkVector (conteneur zero-STL)
-//   - NKWindow/Core/NkEvent.h                : NkEvent + événements concrets
-//
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGemBoard.h
+ * @brief FICHIER: Game\NkGemBoard.h
+ *        Classe NkGemBoard — plateau / grille de jeu (style Candy Crush).
+ * @details NkGemBoard est LA SEULE classe qui connaît NkEvent. Elle
+ *                       résout la case concernée par un événement moteur en O(1) via
+ *                       WorldToCell() (pas de boucle sur toutes les gemmes) et
+ *                       n'appelle que les hooks de la ou des gemmes réellement
+ *                       concernées — les voisins ne sont impliqués que quand la
+ *                       logique de jeu l'exige (résolution d'un alignement complet).
+ *
+ *                       NkGemBoard pilote aussi une petite machine à états
+ *                       (NkGemBoardPhase) qui orchestre échange -> vérification ->
+ *                       (retour si invalide | suppression animée -> chute animée ->
+ *                       re-vérification), permettant les réactions en chaîne tout en
+ *                       gardant NkGem totalement ignorante de cette logique.
+ *
+ *          DÉPENDANCES:
+ *            - Game/NkGem.h                          : NkGem, NkGemColor, NkGemState
+ *            - NKContainers/Sequential/NkVector.h     : NkVector (conteneur zero-STL)
+ *            - NKWindow/Core/NkEvent.h                : NkEvent + événements concrets
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
-#ifndef NKENTSEU_GAME_NKGEMBOARD_H
-#define NKENTSEU_GAME_NKGEMBOARD_H
+#ifndef __NKENTSEU_GEMCRUSH_NKGEMBOARD_H__
+#define __NKENTSEU_GEMCRUSH_NKGEMBOARD_H__
 
 #include "NkGem.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -46,11 +42,11 @@ namespace nkentseu {
 
 		/// @brief Phase courante de résolution du plateau
 		enum class NkGemBoardPhase : uint8 {
-			NK_BOARD_PHASE_IDLE,		   ///< Prêt à recevoir une entrée
-			NK_BOARD_PHASE_SWAPPING,	   ///< Deux gemmes s'échangent (animation)
-			NK_BOARD_PHASE_REVERTING,	   ///< L'échange n'a rien aligné -> retour animé
+			NK_BOARD_PHASE_IDLE,			///< Prêt à recevoir une entrée
+			NK_BOARD_PHASE_SWAPPING,		///< Deux gemmes s'échangent (animation)
+			NK_BOARD_PHASE_REVERTING,		///< L'échange n'a rien aligné -> retour animé
 			NK_BOARD_PHASE_RESOLVING_MATCH, ///< Gemmes alignées en train de disparaître
-			NK_BOARD_PHASE_FALLING		   ///< Gemmes qui chutent / nouvelles gemmes qui apparaissent
+			NK_BOARD_PHASE_FALLING			///< Gemmes qui chutent / nouvelles gemmes qui apparaissent
 		};
 
 		// =================================================================
@@ -242,6 +238,7 @@ namespace nkentseu {
 						NkGemSpecialKind kind = NkGemSpecialKind::NK_GEM_SPECIAL_NONE;
 						NkGemColor color = NkGemColor::NK_GEM_COLOR_NONE;
 				};
+
 				NkVector<NkPendingSpecialSpawn> mPendingSpecialSpawns;
 
 				// ── Survol / sélection (souris + tactile + clavier unifiés) ──────
@@ -251,8 +248,8 @@ namespace nkentseu {
 				math::NkVec2i mSelectedCell{0, 0};
 
 				// ── Glissé en cours ─────────────────────────────────────────────
-				bool mPointerDown = false;	  ///< bouton/doigt baissé
-				bool mDragCommitted = false;   ///< l'échange a déjà été lancé par le glissé
+				bool mPointerDown = false;	 ///< bouton/doigt baissé
+				bool mDragCommitted = false; ///< l'échange a déjà été lancé par le glissé
 				math::NkVec2f mPointerDownPos{0.f, 0.f};
 				math::NkVec2f mPointerPos{0.f, 0.f};
 				math::NkVec2i mDragOriginCell{-1, -1};
@@ -317,8 +314,9 @@ namespace nkentseu {
 				///        (row, column). colorBombOverride permet de forcer la couleur
 				///        ciblée par une Bombe Couleur (règle : "échangée avec N'IMPORTE
 				///        quelle gemme -> efface la couleur de CETTE gemme").
-				NkVector<math::NkVec2i> ComputeSpecialEffectCells(const NkGem *gem, int32 row, int32 column,
-																	NkGemColor colorBombOverride = NkGemColor::NK_GEM_COLOR_NONE) const;
+				NkVector<math::NkVec2i>
+				ComputeSpecialEffectCells(const NkGem *gem, int32 row, int32 column,
+										  NkGemColor colorBombOverride = NkGemColor::NK_GEM_COLOR_NONE) const;
 				NkVector<math::NkVec2i> ComputeColorCells(NkGemColor color) const;
 
 				/// @brief Couleur la moins présente actuellement sur le plateau
@@ -338,4 +336,4 @@ namespace nkentseu {
 	} // namespace game
 } // namespace nkentseu
 
-#endif // NKENTSEU_GAME_NKGEMBOARD_H
+#endif // __NKENTSEU_GEMCRUSH_NKGEMBOARD_H__

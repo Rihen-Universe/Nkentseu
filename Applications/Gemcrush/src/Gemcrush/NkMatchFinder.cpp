@@ -1,10 +1,10 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Game\NkMatchFinder.cpp
-// DESCRIPTION: Implémentation de NkMatchFinder.
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-26
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkMatchFinder.cpp
+ * @brief FICHIER: Game\NkMatchFinder.cpp
+ *        Implémentation de NkMatchFinder.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkMatchFinder.h"
 
@@ -190,7 +190,8 @@ namespace nkentseu {
 					if (topLeft == nullptr || topLeft->GetColor() == NkGemColor::NK_GEM_COLOR_NONE) {
 						continue;
 					}
-					if (SameColor(mBoard.GetGem(row, column + 1), topLeft) && SameColor(mBoard.GetGem(row + 1, column), topLeft) &&
+					if (SameColor(mBoard.GetGem(row, column + 1), topLeft) &&
+						SameColor(mBoard.GetGem(row + 1, column), topLeft) &&
 						SameColor(mBoard.GetGem(row + 1, column + 1), topLeft)) {
 						NkRunInfo run;
 						run.color = topLeft->GetColor();
@@ -280,7 +281,7 @@ namespace nkentseu {
 				NkGemMatch match;
 				match.cells = clusterCells;
 				match.color = clusterCells.Size() > 0 ? mBoard.GetGem(clusterCells[0].x, clusterCells[0].y)->GetColor()
-													   : NkGemColor::NK_GEM_COLOR_NONE;
+													  : NkGemColor::NK_GEM_COLOR_NONE;
 
 				const math::NkVec2i fallbackSpawn =
 					clusterCells.Size() > 0 ? clusterCells[clusterCells.Size() / 2] : math::NkVec2i(-1, -1);
@@ -298,8 +299,8 @@ namespace nkentseu {
 							if (Find(static_cast<int32>(b)) != root || runs[b].kind != NkRunKind::Vertical) {
 								continue;
 							}
-							for (typename NkVector<math::NkVec2i>::SizeType ca = 0; ca < runs[a].cells.Size() && !hasIntersection;
-								 ++ca) {
+							for (typename NkVector<math::NkVec2i>::SizeType ca = 0;
+								 ca < runs[a].cells.Size() && !hasIntersection; ++ca) {
 								if (CellListContains(runs[b].cells, runs[a].cells[ca].x, runs[a].cells[ca].y)) {
 									intersectionCell = runs[a].cells[ca];
 									hasIntersection = true;
@@ -317,13 +318,14 @@ namespace nkentseu {
 				} else {
 					const int32 length = static_cast<int32>(clusterCells.Size());
 					const bool isHorizontalRun =
-						runs[static_cast<typename NkVector<NkRunInfo>::SizeType>(lastLineRunIndex)].kind == NkRunKind::Horizontal;
+						runs[static_cast<typename NkVector<NkRunInfo>::SizeType>(lastLineRunIndex)].kind ==
+						NkRunKind::Horizontal;
 					if (length >= 5) {
 						match.specialToCreate = NkGemSpecialKind::NK_GEM_SPECIAL_COLOR_BOMB;
 						match.spawnCell = fallbackSpawn;
 					} else if (length == 4) {
 						match.specialToCreate = isHorizontalRun ? NkGemSpecialKind::NK_GEM_SPECIAL_STRIPED_HORIZONTAL
-																 : NkGemSpecialKind::NK_GEM_SPECIAL_STRIPED_VERTICAL;
+																: NkGemSpecialKind::NK_GEM_SPECIAL_STRIPED_VERTICAL;
 						match.spawnCell = fallbackSpawn;
 					} else {
 						match.specialToCreate = NkGemSpecialKind::NK_GEM_SPECIAL_NONE;

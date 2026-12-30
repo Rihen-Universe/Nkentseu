@@ -1,13 +1,13 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Echecs/NkEchecsEcran.cpp
-// DESCRIPTION: Geometrie et dessin. Ne decide rien, ne modifie rien.
-//
-// LA REGLE DE CE FICHIER : aucune decision de jeu. Le jour ou une fonction d ici
-// veut appeler CoupsLegaux, c est qu elle est au mauvais endroit.
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkEchecsEcran.cpp
+ * @brief FICHIER: Echecs/NkEchecsEcran.cpp
+ *        Geometrie et dessin. Ne decide rien, ne modifie rien.
+ * @details LA REGLE DE CE FICHIER : aucune decision de jeu. Le jour ou une fonction d ici
+ *          veut appeler CoupsLegaux, c est qu elle est au mauvais endroit.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "Echecs/NkEchecsEcran.h"
 #include "NKCanvas/App/NkCanvasText.h"
 #include "NKContainers/String/NkString.h"
@@ -26,11 +26,14 @@ namespace nkentseu {
 				float32 MesurerW(NkGuiFont *f, const char *s) noexcept {
 					return renderer::NkTextWidth(f, s);
 				}
+
 				void Texte(NkGuiDrawList &dl, NkGuiFont *f, float32 x, float32 topY, const char *s, const NkColor &c,
 						   float32 maxWidth = -1.f) {
 					renderer::NkDrawText(dl, f, x, topY, s, c, maxWidth);
 				}
-				void TexteDansBoite(NkGuiDrawList &dl, NkGuiFont *f, const NkRect &box, const char *s, const NkColor &c) {
+
+				void TexteDansBoite(NkGuiDrawList &dl, NkGuiFont *f, const NkRect &box, const char *s,
+									const NkColor &c) {
 					renderer::NkTextInBox(dl, f, box, s, c);
 				}
 			} // namespace
@@ -234,7 +237,7 @@ namespace nkentseu {
 				// qui ne bouge pas d'un ecran a l'autre.
 				const float32 cRetour = bandeau.h * 0.56f;
 				retour = NkRect{bandeau.x + bandeau.w - cRetour - bandeau.h * 0.22f,
-				                bandeau.y + (bandeau.h - cRetour) * 0.5f, cRetour, cRetour};
+								bandeau.y + (bandeau.h - cRetour) * 0.5f, cRetour, cRetour};
 
 				// ⚠️ Les boutons du menu s'ancrent SOUS le titre, ils ne se centrent
 				// pas a l'aveugle : sur NkDames, la version centree les faisait
@@ -248,14 +251,14 @@ namespace nkentseu {
 				const float32 y0 = menuSousTitre.y + menuSousTitre.h + hBandeau * 0.5f;
 				for (int32 i = 0; i < 3; ++i) {
 					choix[i] = NkRect{plateau.x + (plateau.w - lChoix) * 0.5f, y0 + static_cast<float32>(i) * pasChoix,
-					                  lChoix, hChoix};
+									  lChoix, hChoix};
 				}
 			}
 
 			// =====================================================================
 			void DessinerFond(NkGuiDrawList &dl, const renderer::NkLayoutInfo &info) {
 				dl.AddRectFilled(NkRect{0.f, 0.f, static_cast<float32>(info.width), static_cast<float32>(info.height)},
-									 kFond);
+								 kFond);
 			}
 
 			// =====================================================================
@@ -276,19 +279,19 @@ namespace nkentseu {
 						NkVec2f(geo.choix[i].x + geo.choix[i].h * 0.5f, geo.choix[i].y + geo.choix[i].h * 0.5f),
 						geo.choix[i].h * 0.16f, teintes[i]);
 					TexteDansBoite(dl, f.corps,
-						               NkRect{geo.choix[i].x + geo.choix[i].h * 0.9f, geo.choix[i].y,
-						                      geo.choix[i].w - geo.choix[i].h * 1.2f, geo.choix[i].h},
-						               libelles[i], kTexte);
+								   NkRect{geo.choix[i].x + geo.choix[i].h * 0.9f, geo.choix[i].y,
+										  geo.choix[i].w - geo.choix[i].h * 1.2f, geo.choix[i].h},
+								   libelles[i], kTexte);
 				}
 			}
 
 			void DessinerBandeau(NkGuiDrawList &dl, const NkEchecsGeometrie &geo, const NkEchecsPolices &f,
-									 const NkEchecsVue &vue) {
+								 const NkEchecsVue &vue) {
 				dl.AddRectFilled(geo.bandeau, kPanneau, geo.bandeau.h * 0.22f);
 				const float32 pad = geo.bandeau.h * 0.22f;
 				TexteDansBoite(dl, f.titre,
-								   NkRect{geo.bandeau.x + pad, geo.bandeau.y, geo.bandeau.w * 0.5f, geo.bandeau.h * 0.55f},
-								   "Echecs", kTexte);
+							   NkRect{geo.bandeau.x + pad, geo.bandeau.y, geo.bandeau.w * 0.5f, geo.bandeau.h * 0.55f},
+							   "Echecs", kTexte);
 
 				const int32 trait = (vue.partie->Trait() == NkEchecsCamp::NK_BLANC) ? 0 : 1;
 				const bool humainAuTrait = vue.controleur[trait] == NkControleur::NK_HUMAIN;
@@ -307,7 +310,7 @@ namespace nkentseu {
 					ligne = (trait == 0) ? "Aux blancs de jouer" : "Aux noirs de jouer";
 				}
 				Texte(dl, f.petite, geo.bandeau.x + pad, geo.bandeau.y + geo.bandeau.h * 0.56f, ligne,
-						  vue.etat == NkEchecsEtat::NK_ECHEC ? kAlerte : kTexteFaible, geo.bandeau.w * 0.62f);
+					  vue.etat == NkEchecsEtat::NK_ECHEC ? kAlerte : kTexteFaible, geo.bandeau.w * 0.62f);
 
 				// Retour au menu : trois barres, dessinees plutot qu'ecrites — un
 				// glyphe demanderait un atlas d'icones que ce jeu n'a pas.
@@ -325,8 +328,8 @@ namespace nkentseu {
 			void DessinerDamier(NkGuiDrawList &dl, const NkEchecsGeometrie &geo, const NkEchecsVue &vue) {
 				const float32 bord = geo.cellule * 0.16f;
 				dl.AddRectFilled(NkRect{geo.plateau.x - bord, geo.plateau.y - bord, geo.plateau.w + bord * 2.f,
-												geo.plateau.h + bord * 2.f},
-									 kCadre, bord);
+										geo.plateau.h + bord * 2.f},
+								 kCadre, bord);
 
 				for (int32 r = 0; r < NkEchecsPartie::NK_TAILLE; ++r) {
 					for (int32 c = 0; c < NkEchecsPartie::NK_TAILLE; ++c) {
@@ -338,7 +341,7 @@ namespace nkentseu {
 				// coups proposes sont si peu nombreux.
 				if (vue.etat == NkEchecsEtat::NK_ECHEC || vue.etat == NkEchecsEtat::NK_ECHEC_ET_MAT) {
 					const NkEchecsPiece roi = vue.partie->Trait() == NkEchecsCamp::NK_BLANC ? NkEchecsPiece::NK_ROI_B
-																								   : NkEchecsPiece::NK_ROI_N;
+																							: NkEchecsPiece::NK_ROI_N;
 					for (int32 r = 0; r < 8; ++r) {
 						for (int32 c = 0; c < 8; ++c) {
 							if (vue.partie->Case(r, c) == roi) {
@@ -360,7 +363,7 @@ namespace nkentseu {
 							dl.AddCircle(centre, geo.cellule * 0.42f, kDestination, geo.cellule * 0.07f);
 						} else {
 							dl.AddCircleFilled(centre, geo.cellule * 0.16f,
-														   NkColor(kDestination.r, kDestination.g, kDestination.b, 190));
+											   NkColor(kDestination.r, kDestination.g, kDestination.b, 190));
 						}
 					}
 				}
@@ -420,113 +423,113 @@ namespace nkentseu {
 					}
 				}
 			}
-		void DessinerPiece(NkGuiDrawList &dl, const NkVec2f &centre, float32 cell, uint8 type, bool blanc) {
-			const NkColor corps = blanc ? kBlanc : kNoir;
-			const NkColor trait = blanc ? kBlancTrait : kNoirTrait;
-			const float32 u = cell * 0.5f; // demi-cellule : l'unite de dessin
-			const float32 epais = cell * 0.045f;
 
-			// Ombre portee commune : elle decolle la piece de la case.
-			dl.AddCircleFilled(NkVec2f(centre.x, centre.y + u * 0.62f), u * 0.42f, NkColor(0, 0, 0, 70));
+			void DessinerPiece(NkGuiDrawList &dl, const NkVec2f &centre, float32 cell, uint8 type, bool blanc) {
+				const NkColor corps = blanc ? kBlanc : kNoir;
+				const NkColor trait = blanc ? kBlancTrait : kNoirTrait;
+				const float32 u = cell * 0.5f; // demi-cellule : l'unite de dessin
+				const float32 epais = cell * 0.045f;
 
-			// Socle commun a toutes les pieces.
-			// ⚠️ MESURE DU 2026-09-01 : le socle faisait u*0.22 de haut, soit
-			// ~5,7 px pour une cellule de 52 px, avec un contour de ~2,3 px de
-			// CHAQUE cote. Le contour mangeait donc presque tout le socle et les
-			// pieces NOIRES avaient une base GRIS CLAIR — l'inverse de leur
-			// couleur. Un contour ne se dimensionne pas independamment de ce
-			// qu'il entoure.
-			// CORRECTION 2 du meme jour : agrandir le socle n'a pas suffi. La
-			// cause n'etait pas la taille mais la COULEUR — `trait` est CLAIR
-			// pour les pieces noires (c'est un liseré de contraste, voulu sur le
-			// corps). Cerner une bande de 8 px d'un liseré clair fait lire toute
-			// la bande comme claire. Un socle porte la MEME matiere que son
-			// corps ; son epaisseur se rend par une ombre, pas par un contour.
-			const NkColor ombreSocle = blanc ? kBlancTrait : NkColor(22, 20, 26);
-			const NkRect socle{centre.x - u * 0.46f, centre.y + u * 0.34f, u * 0.92f, u * 0.32f};
-			dl.AddRectFilled(socle, corps, u * 0.08f);
-			dl.AddRectFilled(NkRect{socle.x, socle.y + socle.h * 0.58f, socle.w, socle.h * 0.42f}, ombreSocle,
-							 u * 0.07f);
+				// Ombre portee commune : elle decolle la piece de la case.
+				dl.AddCircleFilled(NkVec2f(centre.x, centre.y + u * 0.62f), u * 0.42f, NkColor(0, 0, 0, 70));
 
-			switch (type) {
-				case 1: { // PION — une boule sur un col
-					dl.AddRectFilled(NkRect{centre.x - u * 0.16f, centre.y - u * 0.05f, u * 0.32f, u * 0.48f},
-									 corps, u * 0.08f);
-					dl.AddCircleFilled(NkVec2f(centre.x, centre.y - u * 0.22f), u * 0.26f, corps);
-					dl.AddCircle(NkVec2f(centre.x, centre.y - u * 0.22f), u * 0.26f, trait, epais);
-					break;
-				}
-				case 2: { // CAVALIER — une tete tournee, silhouette unique
-					const NkVec2f pts[6] = {
-						NkVec2f(centre.x - u * 0.30f, centre.y + u * 0.40f),
-						NkVec2f(centre.x - u * 0.24f, centre.y - u * 0.10f),
-						NkVec2f(centre.x - u * 0.42f, centre.y - u * 0.30f),
-						NkVec2f(centre.x - u * 0.02f, centre.y - u * 0.62f),
-						NkVec2f(centre.x + u * 0.36f, centre.y - u * 0.24f),
-						NkVec2f(centre.x + u * 0.28f, centre.y + u * 0.40f)};
-					dl.AddConvexPolyFilled(pts, 6, corps);
-					dl.AddPolyline(pts, 6, trait, epais, true);
-					dl.AddCircleFilled(NkVec2f(centre.x + u * 0.10f, centre.y - u * 0.34f), u * 0.06f, trait);
-					break;
-				}
-				case 3: { // FOU — une mitre pointue, fendue
-					const NkVec2f pts[5] = {NkVec2f(centre.x - u * 0.26f, centre.y + u * 0.40f),
-											NkVec2f(centre.x - u * 0.22f, centre.y - u * 0.10f),
-											NkVec2f(centre.x, centre.y - u * 0.66f),
-											NkVec2f(centre.x + u * 0.22f, centre.y - u * 0.10f),
-											NkVec2f(centre.x + u * 0.26f, centre.y + u * 0.40f)};
-					dl.AddConvexPolyFilled(pts, 5, corps);
-					dl.AddPolyline(pts, 5, trait, epais, true);
-					dl.AddLine(NkVec2f(centre.x - u * 0.10f, centre.y - u * 0.34f),
-							   NkVec2f(centre.x + u * 0.12f, centre.y - u * 0.14f), trait, epais);
-					break;
-				}
-				case 4: { // TOUR — carree, avec ses creneaux
-					dl.AddRectFilled(NkRect{centre.x - u * 0.32f, centre.y - u * 0.28f, u * 0.64f, u * 0.70f},
-									 corps, u * 0.05f);
-					dl.AddRect(NkRect{centre.x - u * 0.32f, centre.y - u * 0.28f, u * 0.64f, u * 0.70f}, trait,
-							   epais, u * 0.05f);
-					for (int32 i = 0; i < 3; ++i) {
-						const float32 x = centre.x - u * 0.34f + static_cast<float32>(i) * u * 0.24f;
-						const NkRect cr{x, centre.y - u * 0.52f, u * 0.20f, u * 0.26f};
-						dl.AddRectFilled(cr, corps);
-						dl.AddRect(cr, trait, epais);
+				// Socle commun a toutes les pieces.
+				// ⚠️ MESURE DU 2026-09-01 : le socle faisait u*0.22 de haut, soit
+				// ~5,7 px pour une cellule de 52 px, avec un contour de ~2,3 px de
+				// CHAQUE cote. Le contour mangeait donc presque tout le socle et les
+				// pieces NOIRES avaient une base GRIS CLAIR — l'inverse de leur
+				// couleur. Un contour ne se dimensionne pas independamment de ce
+				// qu'il entoure.
+				// CORRECTION 2 du meme jour : agrandir le socle n'a pas suffi. La
+				// cause n'etait pas la taille mais la COULEUR — `trait` est CLAIR
+				// pour les pieces noires (c'est un liseré de contraste, voulu sur le
+				// corps). Cerner une bande de 8 px d'un liseré clair fait lire toute
+				// la bande comme claire. Un socle porte la MEME matiere que son
+				// corps ; son epaisseur se rend par une ombre, pas par un contour.
+				const NkColor ombreSocle = blanc ? kBlancTrait : NkColor(22, 20, 26);
+				const NkRect socle{centre.x - u * 0.46f, centre.y + u * 0.34f, u * 0.92f, u * 0.32f};
+				dl.AddRectFilled(socle, corps, u * 0.08f);
+				dl.AddRectFilled(NkRect{socle.x, socle.y + socle.h * 0.58f, socle.w, socle.h * 0.42f}, ombreSocle,
+								 u * 0.07f);
+
+				switch (type) {
+					case 1: { // PION — une boule sur un col
+						dl.AddRectFilled(NkRect{centre.x - u * 0.16f, centre.y - u * 0.05f, u * 0.32f, u * 0.48f},
+										 corps, u * 0.08f);
+						dl.AddCircleFilled(NkVec2f(centre.x, centre.y - u * 0.22f), u * 0.26f, corps);
+						dl.AddCircle(NkVec2f(centre.x, centre.y - u * 0.22f), u * 0.26f, trait, epais);
+						break;
 					}
-					break;
-				}
-				case 5: { // DAME — couronne a cinq pointes
-					dl.AddRectFilled(NkRect{centre.x - u * 0.28f, centre.y - u * 0.06f, u * 0.56f, u * 0.48f},
-									 corps, u * 0.06f);
-					const NkVec2f pts[7] = {NkVec2f(centre.x - u * 0.36f, centre.y - u * 0.04f),
-											NkVec2f(centre.x - u * 0.30f, centre.y - u * 0.52f),
-											NkVec2f(centre.x - u * 0.15f, centre.y - u * 0.22f),
-											NkVec2f(centre.x, centre.y - u * 0.62f),
-											NkVec2f(centre.x + u * 0.15f, centre.y - u * 0.22f),
-											NkVec2f(centre.x + u * 0.30f, centre.y - u * 0.52f),
-											NkVec2f(centre.x + u * 0.36f, centre.y - u * 0.04f)};
-					// ⚠️ Une couronne est CONCAVE : AddConvexPolyFilled la
-					// rendrait fausse. On la remplit en eventail depuis le bas.
-					for (int32 i = 0; i < 6; ++i) {
-						dl.AddTriangleFilled(NkVec2f(centre.x, centre.y - u * 0.02f), pts[i], pts[i + 1], corps);
+					case 2: { // CAVALIER — une tete tournee, silhouette unique
+						const NkVec2f pts[6] = {NkVec2f(centre.x - u * 0.30f, centre.y + u * 0.40f),
+												NkVec2f(centre.x - u * 0.24f, centre.y - u * 0.10f),
+												NkVec2f(centre.x - u * 0.42f, centre.y - u * 0.30f),
+												NkVec2f(centre.x - u * 0.02f, centre.y - u * 0.62f),
+												NkVec2f(centre.x + u * 0.36f, centre.y - u * 0.24f),
+												NkVec2f(centre.x + u * 0.28f, centre.y + u * 0.40f)};
+						dl.AddConvexPolyFilled(pts, 6, corps);
+						dl.AddPolyline(pts, 6, trait, epais, true);
+						dl.AddCircleFilled(NkVec2f(centre.x + u * 0.10f, centre.y - u * 0.34f), u * 0.06f, trait);
+						break;
 					}
-					dl.AddPolyline(pts, 7, trait, epais, false);
-					break;
-				}
-				default: { // ROI — la croix, reconnaissable entre toutes
-					dl.AddRectFilled(NkRect{centre.x - u * 0.28f, centre.y - u * 0.10f, u * 0.56f, u * 0.52f},
-									 corps, u * 0.06f);
-					dl.AddRect(NkRect{centre.x - u * 0.28f, centre.y - u * 0.10f, u * 0.56f, u * 0.52f}, trait,
-							   epais, u * 0.06f);
-					dl.AddRectFilled(NkRect{centre.x - u * 0.07f, centre.y - u * 0.68f, u * 0.14f, u * 0.44f},
-									 corps);
-					dl.AddRectFilled(NkRect{centre.x - u * 0.22f, centre.y - u * 0.54f, u * 0.44f, u * 0.14f},
-									 corps);
-					dl.AddRect(NkRect{centre.x - u * 0.07f, centre.y - u * 0.68f, u * 0.14f, u * 0.44f}, trait,
-							   epais * 0.8f);
-					break;
+					case 3: { // FOU — une mitre pointue, fendue
+						const NkVec2f pts[5] = {NkVec2f(centre.x - u * 0.26f, centre.y + u * 0.40f),
+												NkVec2f(centre.x - u * 0.22f, centre.y - u * 0.10f),
+												NkVec2f(centre.x, centre.y - u * 0.66f),
+												NkVec2f(centre.x + u * 0.22f, centre.y - u * 0.10f),
+												NkVec2f(centre.x + u * 0.26f, centre.y + u * 0.40f)};
+						dl.AddConvexPolyFilled(pts, 5, corps);
+						dl.AddPolyline(pts, 5, trait, epais, true);
+						dl.AddLine(NkVec2f(centre.x - u * 0.10f, centre.y - u * 0.34f),
+								   NkVec2f(centre.x + u * 0.12f, centre.y - u * 0.14f), trait, epais);
+						break;
+					}
+					case 4: { // TOUR — carree, avec ses creneaux
+						dl.AddRectFilled(NkRect{centre.x - u * 0.32f, centre.y - u * 0.28f, u * 0.64f, u * 0.70f},
+										 corps, u * 0.05f);
+						dl.AddRect(NkRect{centre.x - u * 0.32f, centre.y - u * 0.28f, u * 0.64f, u * 0.70f}, trait,
+								   epais, u * 0.05f);
+						for (int32 i = 0; i < 3; ++i) {
+							const float32 x = centre.x - u * 0.34f + static_cast<float32>(i) * u * 0.24f;
+							const NkRect cr{x, centre.y - u * 0.52f, u * 0.20f, u * 0.26f};
+							dl.AddRectFilled(cr, corps);
+							dl.AddRect(cr, trait, epais);
+						}
+						break;
+					}
+					case 5: { // DAME — couronne a cinq pointes
+						dl.AddRectFilled(NkRect{centre.x - u * 0.28f, centre.y - u * 0.06f, u * 0.56f, u * 0.48f},
+										 corps, u * 0.06f);
+						const NkVec2f pts[7] = {NkVec2f(centre.x - u * 0.36f, centre.y - u * 0.04f),
+												NkVec2f(centre.x - u * 0.30f, centre.y - u * 0.52f),
+												NkVec2f(centre.x - u * 0.15f, centre.y - u * 0.22f),
+												NkVec2f(centre.x, centre.y - u * 0.62f),
+												NkVec2f(centre.x + u * 0.15f, centre.y - u * 0.22f),
+												NkVec2f(centre.x + u * 0.30f, centre.y - u * 0.52f),
+												NkVec2f(centre.x + u * 0.36f, centre.y - u * 0.04f)};
+						// ⚠️ Une couronne est CONCAVE : AddConvexPolyFilled la
+						// rendrait fausse. On la remplit en eventail depuis le bas.
+						for (int32 i = 0; i < 6; ++i) {
+							dl.AddTriangleFilled(NkVec2f(centre.x, centre.y - u * 0.02f), pts[i], pts[i + 1], corps);
+						}
+						dl.AddPolyline(pts, 7, trait, epais, false);
+						break;
+					}
+					default: { // ROI — la croix, reconnaissable entre toutes
+						dl.AddRectFilled(NkRect{centre.x - u * 0.28f, centre.y - u * 0.10f, u * 0.56f, u * 0.52f},
+										 corps, u * 0.06f);
+						dl.AddRect(NkRect{centre.x - u * 0.28f, centre.y - u * 0.10f, u * 0.56f, u * 0.52f}, trait,
+								   epais, u * 0.06f);
+						dl.AddRectFilled(NkRect{centre.x - u * 0.07f, centre.y - u * 0.68f, u * 0.14f, u * 0.44f},
+										 corps);
+						dl.AddRectFilled(NkRect{centre.x - u * 0.22f, centre.y - u * 0.54f, u * 0.44f, u * 0.14f},
+										 corps);
+						dl.AddRect(NkRect{centre.x - u * 0.07f, centre.y - u * 0.68f, u * 0.14f, u * 0.44f}, trait,
+								   epais * 0.8f);
+						break;
+					}
 				}
 			}
-		}
 
 			// =====================================================================
 			namespace {
@@ -546,21 +549,22 @@ namespace nkentseu {
 					// l'IA, « vous » dit enfin quelque chose -- et le tiret rend
 					// lisible ce que l'espace seule ne separait pas.
 					const NkString libelle = ia ? NkString::Format("%s — IA", nom)
-											 : (seulHumain ? NkString::Format("%s — vous", nom) : NkString(nom));
+												: (seulHumain ? NkString::Format("%s — vous", nom) : NkString(nom));
 					TexteDansBoite(dl, petite, NkRect{box.x + box.h * 0.66f, box.y, box.w - box.h * 0.72f, box.h},
-									   libelle.Data(), ia ? kTexteFaible : kTexte);
+								   libelle.Data(), ia ? kTexteFaible : kTexte);
 				}
 			} // namespace
 
 			void DessinerPiedDePage(NkGuiDrawList &dl, const NkEchecsGeometrie &geo, const NkEchecsPolices &f,
-										const NkEchecsVue &vue) {
+									const NkEchecsVue &vue) {
 				const int32 trait = (vue.partie->Trait() == NkEchecsCamp::NK_BLANC) ? 0 : 1;
 				// « seul humain » = l'autre siege est tenu par l'IA.
 				const bool ia0 = vue.controleur[0] == NkControleur::NK_IA;
 				const bool ia1 = vue.controleur[1] == NkControleur::NK_IA;
-				DessinerSiege(dl, geo.siege[0], f.petite, "Blancs", vue.controleur[0], !vue.finie && trait == 0, ia1, kBlanc);
+				DessinerSiege(dl, geo.siege[0], f.petite, "Blancs", vue.controleur[0], !vue.finie && trait == 0, ia1,
+							  kBlanc);
 				DessinerSiege(dl, geo.siege[1], f.petite, "Noirs", vue.controleur[1], !vue.finie && trait == 1, ia0,
-								  NkColor(120, 124, 140));
+							  NkColor(120, 124, 140));
 
 				dl.AddRectFilled(geo.rejouer, kPanneau, geo.rejouer.h * 0.28f);
 				dl.AddRect(geo.rejouer, kBord, 1.5f, geo.rejouer.h * 0.28f);
@@ -569,7 +573,7 @@ namespace nkentseu {
 
 			// =====================================================================
 			void DessinerFin(NkGuiDrawList &dl, const renderer::NkLayoutInfo &info, const NkEchecsPolices &f,
-									 const NkEchecsVue &vue) {
+							 const NkEchecsVue &vue) {
 				const float32 W = static_cast<float32>(info.width);
 				const float32 H = static_cast<float32>(info.height);
 				dl.AddRectFilled(NkRect{0.f, 0.f, W, H}, kVoile);
@@ -602,8 +606,8 @@ namespace nkentseu {
 				}
 				TexteDansBoite(dl, f.corps, NkRect{panneau.x, panneau.y, panneau.w, panneau.h * 0.62f}, titre, kTexte);
 				TexteDansBoite(dl, f.petite,
-								   NkRect{panneau.x, panneau.y + panneau.h * 0.58f, panneau.w, panneau.h * 0.4f},
-								   "Touchez pour rejouer", kTexteFaible);
+							   NkRect{panneau.x, panneau.y + panneau.h * 0.58f, panneau.w, panneau.h * 0.4f},
+							   "Touchez pour rejouer", kTexteFaible);
 			}
 
 		} // namespace echecs

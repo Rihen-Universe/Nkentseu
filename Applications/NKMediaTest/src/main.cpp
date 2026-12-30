@@ -1,9 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKMediaTest — self-test du probe NKMedia + probe d'un fichier réel (optionnel).
-//   NKMediaTest.exe            → self-test (détection conteneurs, vint EBML)
-//   NKMediaTest.exe <fichier>  → démux d'en-tête : conteneur + pistes + codecs
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NKMediaTest — self-test du probe NKMedia + probe d'un fichier réel (optionnel).
+ *        NKMediaTest.exe            → self-test (détection conteneurs, vint EBML)
+ *        NKMediaTest.exe <fichier>  → démux d'en-tête : conteneur + pistes + codecs
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/NkMediaProbe.h"
 #include "NKMedia/NkMediaDemux.h"
 #include "NKMedia/Codecs/Opus/NkOpusPacket.h"
@@ -86,7 +89,8 @@ int main(int argc, char **argv) {
 	// pour qu'un script de rendu (Publications/.../motion_nkcode.py) n'ait besoin d'aucun outil tiers.
 	// GOP d'une seconde ; le code de sortie dit si l'encodeur a tout accepte et ferme le fichier.
 	if (argc >= 7 && NkString(argv[1]) == NkString("--encoder-mp4")) {
-		const int32 w = (int32)atoi(argv[2]), h = (int32)atoi(argv[3]), ips = (int32)atoi(argv[4]), qp = (int32)atoi(argv[5]);
+		const int32 w = (int32)atoi(argv[2]), h = (int32)atoi(argv[3]), ips = (int32)atoi(argv[4]),
+					qp = (int32)atoi(argv[5]);
 		if (w <= 0 || h <= 0 || ips <= 0 || qp < 0 || qp > 51 || (w & 1) || (h & 1)) {
 			printf("[ERREUR] parametres : largeur et hauteur paires, ips > 0, qp 0..51\n");
 			return 2;
@@ -132,8 +136,8 @@ int main(int argc, char **argv) {
 		}
 		free(image);
 		const bool ferme = enc.Close();
-		printf("[encoder-mp4] %d image(s), %dx%d a %d ips, qp %d -> %s : %s\n", (int)n, (int)w, (int)h, (int)ips, (int)qp, argv[6],
-			   ok && ferme && n > 0 ? "OK" : "ECHEC");
+		printf("[encoder-mp4] %d image(s), %dx%d a %d ips, qp %d -> %s : %s\n", (int)n, (int)w, (int)h, (int)ips,
+			   (int)qp, argv[6], ok && ferme && n > 0 ? "OK" : "ECHEC");
 		return ok && ferme && n > 0 ? 0 : 1;
 	}
 	// Mode validation SILK : --silk <flux.webm> <sortie.pcm> (PCM s16le débit interne).
@@ -296,7 +300,7 @@ int main(int argc, char **argv) {
 					r = g = b = v;
 				} else if (y < 540) { // barres de couleur saturées (test chroma/fringes)
 					const int bar = x * 8 / W;
-					const nk_uint8 C[8][3] = {{255, 0, 0},   {0, 255, 0},	{0, 0, 255},   {255, 255, 0},
+					const nk_uint8 C[8][3] = {{255, 0, 0},	 {0, 255, 0},	{0, 0, 255},	 {255, 255, 0},
 											  {0, 255, 255}, {255, 0, 255}, {255, 255, 255}, {0, 0, 0}};
 					r = C[bar][0];
 					g = C[bar][1];
@@ -332,7 +336,8 @@ int main(int argc, char **argv) {
 		// MJPEG via NkVideoRecorder (codec=MJPEG dans Begin) — teste le NOUVEAU chemin recorder.
 		{
 			media::NkVideoRecorder rec;
-			if (rec.Begin("nkq_recmjpeg.mp4", W, H, FR, 1, 20, 32, media::NkRecorderCodec::NK_RecorderCodec_MJPEG, 92)) {
+			if (rec.Begin("nkq_recmjpeg.mp4", W, H, FR, 1, 20, 32, media::NkRecorderCodec::NK_RecorderCodec_MJPEG,
+						  92)) {
 				for (int i = 0; i < FR; ++i)
 					rec.PushVideo(px, media::NkVideoInputFormat::NK_VideoInputFormat_RGBA32, false);
 				rec.End();
@@ -355,7 +360,8 @@ int main(int argc, char **argv) {
 			}
 		}
 		printf("[VIDQUALITY] ecrit nkq_ref.rgba (%dx%d rgba), nkq_h264.mp4, nkq_mjpeg.mov (%d trames)\n", W, H, FR);
-		printf("             PSNR : ffmpeg -f rawvideo -pix_fmt rgba -s %dx%d -i nkq_ref.rgba -i <sortie> -lavfi psnr -f null -\n",
+		printf("             PSNR : ffmpeg -f rawvideo -pix_fmt rgba -s %dx%d -i nkq_ref.rgba -i <sortie> -lavfi psnr "
+			   "-f null -\n",
 			   W, H);
 		return 0;
 	}
@@ -375,8 +381,8 @@ int main(int argc, char **argv) {
 			fwrite(pcm.Data(), sizeof(nk_int16), pcm.Size(), f);
 			fclose(f);
 		}
-		printf("[OGGOPUS] %s -> %d echantillons @ %d Hz (%d canal) -> %s\n", argv[2], (int)pcm.Size(), rate,
-			   channels, argv[3]);
+		printf("[OGGOPUS] %s -> %d echantillons @ %d Hz (%d canal) -> %s\n", argv[2], (int)pcm.Size(), rate, channels,
+			   argv[3]);
 		return 0;
 	}
 	// Dump des paquets Opus bruts : --dumppkts <flux.webm> <out.pkts> ([u32 len][octets]*).
@@ -424,8 +430,8 @@ int main(int argc, char **argv) {
 				total += packets[i].size;
 			printf("Paquets audio : %d (total %d octets)\n", (int)packets.Size(), (int)total);
 			if (packets.Size() > 0) {
-				printf("  1er paquet  : offset=%d size=%d ts=%lldms\n", (int)packets[0].offset,
-					   (int)packets[0].size, (long long)packets[0].timestampMs);
+				printf("  1er paquet  : offset=%d size=%d ts=%lldms\n", (int)packets[0].offset, (int)packets[0].size,
+					   (long long)packets[0].timestampMs);
 				const media::NkMediaPacket &last = packets[packets.Size() - 1];
 				printf("  dernier     : ts=%lldms\n", (long long)last.timestampMs);
 			}
@@ -435,7 +441,8 @@ int main(int argc, char **argv) {
 				media::NkOpusPacketInfo op;
 				if (media::NkOpusPacket::Parse(bytes.Data() + packets[0].offset, packets[0].size, op)) {
 					const char *modeName = op.mode == media::NkOpusMode::NK_OpusMode_Silk_Only ? "SILK"
-										   : op.mode == media::NkOpusMode::NK_OpusMode_Hybrid ? "Hybrid" : "CELT";
+										   : op.mode == media::NkOpusMode::NK_OpusMode_Hybrid  ? "Hybrid"
+																							   : "CELT";
 					printf("  Opus TOC    : config=%d mode=%s %.1fms %s frames=%d\n", op.config, modeName,
 						   op.frameSizeMs, op.stereo ? "stereo" : "mono", op.frameCount);
 				}
@@ -500,8 +507,9 @@ int main(int argc, char **argv) {
 	{
 		++nbTotal;
 		const bool ok = media::NkCeltEnergy::SelfTest();
-		printf("[ %s ] NkCeltEnergy : energie grossiere (Laplace) + fine (bits bruts) aller-retour, LM 0-3 intra/inter\n",
-			   ok ? "OK " : "FAIL");
+		printf(
+			"[ %s ] NkCeltEnergy : energie grossiere (Laplace) + fine (bits bruts) aller-retour, LM 0-3 intra/inter\n",
+			ok ? "OK " : "FAIL");
 		if (ok)
 			++nbOk;
 	}
@@ -524,8 +532,9 @@ int main(int argc, char **argv) {
 	{
 		++nbTotal;
 		const bool ok = media::NkCeltAlloc::SelfTest();
-		printf("[ %s ] NkCeltAlloc : band_allocation + bissection qualite + interp fine (bits/bande, budget monotone)\n",
-			   ok ? "OK " : "FAIL");
+		printf(
+			"[ %s ] NkCeltAlloc : band_allocation + bissection qualite + interp fine (bits/bande, budget monotone)\n",
+			ok ? "OK " : "FAIL");
 		if (ok)
 			++nbOk;
 	}
@@ -564,8 +573,9 @@ int main(int argc, char **argv) {
 	{
 		++nbTotal;
 		const bool ok = media::NkCeltAntiCollapse::SelfTest();
-		printf("[ %s ] NkCeltAntiCollapse : LCG + renormalise + bande effondree->bruit calibre, non-effondree intacte\n",
-			   ok ? "OK " : "FAIL");
+		printf(
+			"[ %s ] NkCeltAntiCollapse : LCG + renormalise + bande effondree->bruit calibre, non-effondree intacte\n",
+			ok ? "OK " : "FAIL");
 		if (ok)
 			++nbOk;
 	}
@@ -592,8 +602,9 @@ int main(int argc, char **argv) {
 			if ((int32)(tf >> 3) < tell - 1 || (int32)(tf >> 3) > tell + 1)
 				ok = false;
 		}
-		printf("[ %s ] NkCeltSplit : haar1 (orthonormale+involutive) + compute_qn + TellFrac (prereq quant_all_bands)\n",
-			   ok ? "OK " : "FAIL");
+		printf(
+			"[ %s ] NkCeltSplit : haar1 (orthonormale+involutive) + compute_qn + TellFrac (prereq quant_all_bands)\n",
+			ok ? "OK " : "FAIL");
 		if (ok)
 			++nbOk;
 	}
@@ -624,8 +635,9 @@ int main(int argc, char **argv) {
 	{
 		++nbTotal;
 		const bool ok = media::NkSilkNlsf::SelfTest();
-		printf("[ %s ] NkSilkNlsf : codebook NB/MB+WB (index aller-retour) + reconstruction NLSF ordonnee -> LPC stable\n",
-			   ok ? "OK " : "FAIL");
+		printf(
+			"[ %s ] NkSilkNlsf : codebook NB/MB+WB (index aller-retour) + reconstruction NLSF ordonnee -> LPC stable\n",
+			ok ? "OK " : "FAIL");
 		if (ok)
 			++nbOk;
 	}
@@ -840,9 +852,9 @@ int main(int argc, char **argv) {
 		// Conteneur MP4 : vidéo H.264 + 2 pistes AUDIO (langues fr/en, bips distincts) + sous-titres.
 		media::NkH264Encoder encMp4;
 		if (encMp4.Open("h264_test.mp4", 128, 96, 25, 1, 26)) {
-			const int32 rate = 44100, aPerFrame = rate / 25; // 1764 trames audio / trame vidéo
-			const int32 aFr = encMp4.AddAudioTrack(rate, 1, "fre");	 // piste FR : bip 440 Hz
-			const int32 aEn = encMp4.AddAudioTrack(rate, 1, "eng");	 // piste EN : bip 660 Hz
+			const int32 rate = 44100, aPerFrame = rate / 25;		// 1764 trames audio / trame vidéo
+			const int32 aFr = encMp4.AddAudioTrack(rate, 1, "fre"); // piste FR : bip 440 Hz
+			const int32 aEn = encMp4.AddAudioTrack(rate, 1, "eng"); // piste EN : bip 660 Hz
 			// sous-titres : n'importe quelle langue, sans restriction (fr, en, ghomala' bbj, bassa bas)
 			const int32 sFr = encMp4.AddSubtitleTrack("fre");
 			const int32 sEn = encMp4.AddSubtitleTrack("eng");

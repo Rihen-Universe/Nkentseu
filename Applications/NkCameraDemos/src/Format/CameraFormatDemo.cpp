@@ -1,18 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// CameraFormatDemo.cpp -- Verification cross-format de ConvertToRGBA8.
-//
-// Refonte OpenGL pur (glad) : utilise GLContext + CameraGLTexture +
-// FullscreenBlit. Aucune dependance NkTexture / NkSprite / NkIRenderer2D.
-//
-// Genere quatre NkCameraFrame synthetiques (YUYV / NV12 / YUV420 I420 /
-// MJPEG via NkJPEGCodec::Encode) puis :
-//   1. Appelle NkCameraSystem::ConvertToRGBA8 sur chacune.
-//   2. Sauvegarde le resultat en PNG via NkCameraSystem::SaveFrameToFile.
-//   3. Upload les pixels dans une CameraGLTexture et les affiche en grille 2x2.
-//
-// Tres utile pour valider les decodeurs sans webcam physique.
-// =============================================================================
+/**
+ * @file CameraFormatDemo.cpp
+ * @brief CameraFormatDemo.cpp -- Verification cross-format de ConvertToRGBA8.
+ * @details Refonte OpenGL pur (glad) : utilise GLContext + CameraGLTexture +
+ *          FullscreenBlit. Aucune dependance NkTexture / NkSprite / NkIRenderer2D.
+ *
+ *          Genere quatre NkCameraFrame synthetiques (YUYV / NV12 / YUV420 I420 /
+ *          MJPEG via NkJPEGCodec::Encode) puis :
+ *            1. Appelle NkCameraSystem::ConvertToRGBA8 sur chacune.
+ *            2. Sauvegarde le resultat en PNG via NkCameraSystem::SaveFrameToFile.
+ *            3. Upload les pixels dans une CameraGLTexture et les affiche en grille 2x2.
+ *
+ *          Tres utile pour valider les decodeurs sans webcam physique.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "Format/CameraFormatDemo.h"
 
@@ -182,7 +183,8 @@ namespace nkentseu {
 			// Qualification ::nkentseu::NkImage obligatoire pour expliciter
 			// qu'on utilise le NkImage de NKImage (pas un eventuel namespace
 			// renderer::NkImage).
-			::nkentseu::NkImage img = ::nkentseu::NkImage::Alloc((int32)w, (int32)h, NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
+			::nkentseu::NkImage img =
+				::nkentseu::NkImage::Alloc((int32)w, (int32)h, NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
 			if (!img.IsValid())
 				return f;
 			const int32 stride = img.Stride();

@@ -1,10 +1,10 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Game\NkGemBoard.cpp
-// DESCRIPTION: Implémentation de NkGemBoard (v2).
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-26
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGemBoard.cpp
+ * @brief FICHIER: Game\NkGemBoard.cpp
+ *        Implémentation de NkGemBoard (v2).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkGemBoard.h"
 #include "NkMatchFinder.h"
@@ -64,7 +64,7 @@ namespace nkentseu {
 
 		math::NkVec2f NkGemBoard::CellToWorld(int32 row, int32 column) const noexcept {
 			return math::NkVec2f(mOrigin.x + static_cast<float32>(column) * mCellSize + mCellSize * 0.5f,
-								  mOrigin.y + static_cast<float32>(row) * mCellSize + mCellSize * 0.5f);
+								 mOrigin.y + static_cast<float32>(row) * mCellSize + mCellSize * 0.5f);
 		}
 
 		void NkGemBoard::SetCellSize(float32 cellSize) noexcept {
@@ -83,7 +83,8 @@ namespace nkentseu {
 			}
 		}
 
-		bool NkGemBoard::WorldToCell(const math::NkVec2f &worldPosition, int32 &outRow, int32 &outColumn) const noexcept {
+		bool NkGemBoard::WorldToCell(const math::NkVec2f &worldPosition, int32 &outRow,
+									 int32 &outColumn) const noexcept {
 			const float32 localX = worldPosition.x - mOrigin.x;
 			const float32 localY = worldPosition.y - mOrigin.y;
 			if (localX < 0.f || localY < 0.f || mCellSize <= 0.f) {
@@ -164,7 +165,8 @@ namespace nkentseu {
 		}
 
 		bool NkGemBoard::TrySwap(int32 rowA, int32 columnA, int32 rowB, int32 columnB) {
-			if (!IsValidCell(rowA, columnA) || !IsValidCell(rowB, columnB) || !AreAdjacent(rowA, columnA, rowB, columnB)) {
+			if (!IsValidCell(rowA, columnA) || !IsValidCell(rowB, columnB) ||
+				!AreAdjacent(rowA, columnA, rowB, columnB)) {
 				return false;
 			}
 			NkGem *&slotA = SlotAt(rowA, columnA);
@@ -296,8 +298,8 @@ namespace nkentseu {
 			}
 
 			const math::NkVec2f delta = ComputeDragDelta();
-			const float32 length = (delta.x != 0.f) ? ((delta.x < 0.f) ? -delta.x : delta.x)
-													: ((delta.y < 0.f) ? -delta.y : delta.y);
+			const float32 length =
+				(delta.x != 0.f) ? ((delta.x < 0.f) ? -delta.x : delta.x) : ((delta.y < 0.f) ? -delta.y : delta.y);
 			const float32 threshold = mCellSize * NK_GEM_DRAG_THRESHOLD_RATIO;
 
 			// Case visee : la voisine dans le sens du glisse, des qu'on a depasse
@@ -503,8 +505,8 @@ namespace nkentseu {
 				if (mouseRelease->GetButton() != NkMouseButton::NK_MouseButton_Left) {
 					return false;
 				}
-				return HandlePointerUp(
-					math::NkVec2f(static_cast<float32>(mouseRelease->GetX()), static_cast<float32>(mouseRelease->GetY())));
+				return HandlePointerUp(math::NkVec2f(static_cast<float32>(mouseRelease->GetX()),
+													 static_cast<float32>(mouseRelease->GetY())));
 			}
 			if (const auto *touchBegin = event.As<NkTouchBeginEvent>()) {
 				if (touchBegin->GetNumTouches() == 0) {
@@ -602,7 +604,8 @@ namespace nkentseu {
 						mPendingMatchedCells.PushBack(cell);
 					}
 				}
-				if (match.specialToCreate != NkGemSpecialKind::NK_GEM_SPECIAL_NONE && IsValidCell(match.spawnCell.x, match.spawnCell.y)) {
+				if (match.specialToCreate != NkGemSpecialKind::NK_GEM_SPECIAL_NONE &&
+					IsValidCell(match.spawnCell.x, match.spawnCell.y)) {
 					NkPendingSpecialSpawn spawn;
 					spawn.cell = match.spawnCell;
 					spawn.kind = match.specialToCreate;
@@ -667,7 +670,7 @@ namespace nkentseu {
 		}
 
 		NkVector<math::NkVec2i> NkGemBoard::ComputeSpecialEffectCells(const NkGem *gem, int32 row, int32 column,
-																		NkGemColor colorBombOverride) const {
+																	  NkGemColor colorBombOverride) const {
 			NkVector<math::NkVec2i> cells;
 			if (gem == nullptr) {
 				return cells;
@@ -693,7 +696,8 @@ namespace nkentseu {
 					}
 					break;
 				case NkGemSpecialKind::NK_GEM_SPECIAL_COLOR_BOMB: {
-					const NkGemColor target = (colorBombOverride != NkGemColor::NK_GEM_COLOR_NONE) ? colorBombOverride : gem->GetColor();
+					const NkGemColor target =
+						(colorBombOverride != NkGemColor::NK_GEM_COLOR_NONE) ? colorBombOverride : gem->GetColor();
 					cells = ComputeColorCells(target);
 					break;
 				}
@@ -739,7 +743,8 @@ namespace nkentseu {
 					}
 					const NkVector<math::NkVec2i> effect = ComputeSpecialEffectCells(gem, cells[i].x, cells[i].y);
 					for (typename NkVector<math::NkVec2i>::SizeType e = 0; e < effect.Size(); ++e) {
-						if (!ContainsCell(cells, effect[e].x, effect[e].y) && !ContainsCell(toAdd, effect[e].x, effect[e].y)) {
+						if (!ContainsCell(cells, effect[e].x, effect[e].y) &&
+							!ContainsCell(toAdd, effect[e].x, effect[e].y)) {
 							toAdd.PushBack(effect[e]);
 						}
 					}
@@ -764,12 +769,14 @@ namespace nkentseu {
 
 			// Règle officielle : Bombe Couleur échangée avec une gemme NORMALE ->
 			// cible la couleur de CETTE gemme (pas la couleur "mémorisée" par la bombe).
-			if (aSpecial && gemA->GetSpecialKind() == NkGemSpecialKind::NK_GEM_SPECIAL_COLOR_BOMB && !bSpecial && gemB != nullptr) {
+			if (aSpecial && gemA->GetSpecialKind() == NkGemSpecialKind::NK_GEM_SPECIAL_COLOR_BOMB && !bSpecial &&
+				gemB != nullptr) {
 				cellsToClear = ComputeColorCells(gemB->GetColor());
 				if (!ContainsCell(cellsToClear, rowA, columnA)) {
 					cellsToClear.PushBack(math::NkVec2i(rowA, columnA));
 				}
-			} else if (bSpecial && gemB->GetSpecialKind() == NkGemSpecialKind::NK_GEM_SPECIAL_COLOR_BOMB && !aSpecial && gemA != nullptr) {
+			} else if (bSpecial && gemB->GetSpecialKind() == NkGemSpecialKind::NK_GEM_SPECIAL_COLOR_BOMB && !aSpecial &&
+					   gemA != nullptr) {
 				cellsToClear = ComputeColorCells(gemA->GetColor());
 				if (!ContainsCell(cellsToClear, rowB, columnB)) {
 					cellsToClear.PushBack(math::NkVec2i(rowB, columnB));
@@ -873,12 +880,14 @@ namespace nkentseu {
 					break;
 
 				case NkGemBoardPhase::NK_BOARD_PHASE_SWAPPING: {
-					if (IsCellAnimating(mPendingSwapA.x, mPendingSwapA.y) || IsCellAnimating(mPendingSwapB.x, mPendingSwapB.y)) {
+					if (IsCellAnimating(mPendingSwapA.x, mPendingSwapA.y) ||
+						IsCellAnimating(mPendingSwapB.x, mPendingSwapB.y)) {
 						break; // l'échange visuel n'est pas terminé
 					}
 					NkGem *gemAtA = GetGem(mPendingSwapA.x, mPendingSwapA.y);
 					NkGem *gemAtB = GetGem(mPendingSwapB.x, mPendingSwapB.y);
-					const bool eitherSpecial = (gemAtA != nullptr && gemAtA->IsSpecial()) || (gemAtB != nullptr && gemAtB->IsSpecial());
+					const bool eitherSpecial =
+						(gemAtA != nullptr && gemAtA->IsSpecial()) || (gemAtB != nullptr && gemAtB->IsSpecial());
 
 					if (eitherSpecial) {
 						// Règle Candy Crush : échanger une gemme spéciale (avec n'importe
@@ -904,7 +913,8 @@ namespace nkentseu {
 				}
 
 				case NkGemBoardPhase::NK_BOARD_PHASE_REVERTING: {
-					if (!IsCellAnimating(mPendingSwapA.x, mPendingSwapA.y) && !IsCellAnimating(mPendingSwapB.x, mPendingSwapB.y)) {
+					if (!IsCellAnimating(mPendingSwapA.x, mPendingSwapA.y) &&
+						!IsCellAnimating(mPendingSwapB.x, mPendingSwapB.y)) {
 						mPhase = NkGemBoardPhase::NK_BOARD_PHASE_IDLE;
 					}
 					break;
@@ -924,7 +934,8 @@ namespace nkentseu {
 
 					// Fait apparaître les gemmes spéciales méritées par ce coup, à leur
 					// case dédiée (elles ne "tombent" pas : elles apparaissent en place).
-					for (typename NkVector<NkPendingSpecialSpawn>::SizeType i = 0; i < mPendingSpecialSpawns.Size(); ++i) {
+					for (typename NkVector<NkPendingSpecialSpawn>::SizeType i = 0; i < mPendingSpecialSpawns.Size();
+						 ++i) {
 						const NkPendingSpecialSpawn &spawn = mPendingSpecialSpawns[i];
 						NkGem *specialGem = CreateGem(spawn.color, mDefaultGemShape);
 						specialGem->SetSpecialKind(spawn.kind);
@@ -1029,8 +1040,7 @@ namespace nkentseu {
 						}
 						// Une speciale se joue toujours : c'est un coup valide meme
 						// sans alignement, donc le plateau n'est pas bloque.
-						if (gem->IsSpecial() || other->IsSpecial() ||
-							finder.WouldSwapCreateMatch(row, column, r, c)) {
+						if (gem->IsSpecial() || other->IsSpecial() || finder.WouldSwapCreateMatch(row, column, r, c)) {
 							outCellA = math::NkVec2i(row, column);
 							outCellB = math::NkVec2i(r, c);
 							return true;

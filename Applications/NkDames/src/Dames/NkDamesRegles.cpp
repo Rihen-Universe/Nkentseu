@@ -1,19 +1,19 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Dames/NkDamesRegles.cpp
-// DESCRIPTION: Regles du jeu de dames international. Aucun dessin, aucune
-//              fenetre : ce fichier doit rester compilable seul.
-//
-// LE POINT DELICAT, ET IL N'Y EN A QU'UN : la rafle.
-//   Une rafle est une SUITE de prises faite dans le meme coup. On l'explore en
-//   profondeur, et la piece prise est marquee "deja prise" pendant l'exploration
-//   sans etre retiree du damier : elle continue de BLOQUER le passage. C'est la
-//   regle du jeu, et c'est aussi ce qui evite de compter deux fois la meme
-//   piece. Retirer la piece pendant l'exploration produirait des rafles qui
-//   n'existent pas — l'erreur classique, et elle est silencieuse.
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkDamesRegles.cpp
+ * @brief FICHIER: Dames/NkDamesRegles.cpp
+ *        Regles du jeu de dames international. Aucun dessin, aucune
+ *        fenetre : ce fichier doit rester compilable seul.
+ * @details LE POINT DELICAT, ET IL N'Y EN A QU'UN : la rafle.
+ *          Une rafle est une SUITE de prises faite dans le meme coup. On l'explore en
+ *          profondeur, et la piece prise est marquee "deja prise" pendant l'exploration
+ *          sans etre retiree du damier : elle continue de BLOQUER le passage. C'est la
+ *          regle du jeu, et c'est aussi ce qui evite de compter deux fois la meme
+ *          piece. Retirer la piece pendant l'exploration produirait des rafles qui
+ *          n'existent pas — l'erreur classique, et elle est silencieuse.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "Dames/NkDamesRegles.h"
 
 namespace nkentseu {
@@ -110,7 +110,6 @@ namespace nkentseu {
 				int32 ar = vr + kDirR[d];
 				int32 ac = vc + kDirC[d];
 				while (DansDamier(ar, ac) && Case(ar, ac) == NkDamesPiece::NK_VIDE) {
-
 					// On descend d'un cran dans la rafle.
 					prisesFaites[vr][vc] = true;
 					const uint8 nP = courant.nbPrises;

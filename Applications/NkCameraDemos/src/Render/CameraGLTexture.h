@@ -1,11 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file CameraGLTexture.h
+ * @brief Texture GPU dynamique pour flux camera. Allocation immutable en GL_RGBA8,
+ *        upload par frame via glTexSubImage2D. Pas de mipmaps (live texture).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// CameraGLTexture.h
-// -----------------------------------------------------------------------------
-// Texture GPU dynamique pour flux camera. Allocation immutable en GL_RGBA8,
-// upload par frame via glTexSubImage2D. Pas de mipmaps (live texture).
-// =============================================================================
+
+#ifndef __NKENTSEU_NKCAMERADEMOS_CAMERAGLTEXTURE_H__
+#define __NKENTSEU_NKCAMERADEMOS_CAMERAGLTEXTURE_H__
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKCore/NkTypes.h"
@@ -59,3 +63,5 @@ namespace nkentseu {
 
 	} // namespace cameradem
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERADEMOS_CAMERAGLTEXTURE_H__

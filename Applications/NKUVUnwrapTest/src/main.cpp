@@ -1,25 +1,25 @@
-// -----------------------------------------------------------------------------
-// @File    main.cpp  (NKUVUnwrapTest)
-// @Brief   Banc du DEPLIAGE UV. Chaque critere a un attendu ECRIT AVANT la mesure
-//          et un NEGATIF qui doit echouer ; les tests sont nommes et comptes.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// POURQUOI UNE CIBLE A PART, ET PAS UNE BATTERIE DANS NKEditMeshHarness
-//   Ce harnais-la compare sa sortie a `editmesh_baseline.txt`, un fichier
-//   VERSIONNE ET PARTAGE. Y ajouter des lignes obligerait a le regenerer, donc a
-//   entrer en conflit avec tout agent qui touche NkEditMesh en meme temps. La
-//   cible separee ne coute qu'un fichier de construction et ne bloque personne.
-//
-// MODES
-//   (aucun)            u1, u2, u3 et leurs negatifs
-//   --u4-ecrire <f>    deplie le cube, ECRIT <f>, imprime l'empreinte des UV
-//   --u4-relire <f>    PROCESSUS NEUF : maillage reconstruit, charge <f>,
-//                      imprime l'empreinte des UV relues + reecrit <f>.rt
-//   Les deux invocations sont deux EXECUTIONS DISTINCTES du binaire : c'est ce
-//   qui fait le « processus neuf », mieux qu'un fork interne qui partagerait le
-//   tas et les pages deja chaudes.
-// -----------------------------------------------------------------------------
+/**
+ * @file main.cpp
+ * @brief @File    main.cpp  (NKUVUnwrapTest)
+ *        @Brief   Banc du DEPLIAGE UV. Chaque critere a un attendu ECRIT AVANT la mesure
+ *        et un NEGATIF qui doit echouer ; les tests sont nommes et comptes.
+ * @details POURQUOI UNE CIBLE A PART, ET PAS UNE BATTERIE DANS NKEditMeshHarness
+ *            Ce harnais-la compare sa sortie a `editmesh_baseline.txt`, un fichier
+ *            VERSIONNE ET PARTAGE. Y ajouter des lignes obligerait a le regenerer, donc a
+ *            entrer en conflit avec tout agent qui touche NkEditMesh en meme temps. La
+ *            cible separee ne coute qu'un fichier de construction et ne bloque personne.
+ *
+ *          MODES
+ *            (aucun)            u1, u2, u3 et leurs negatifs
+ *            --u4-ecrire <f>    deplie le cube, ECRIT <f>, imprime l'empreinte des UV
+ *            --u4-relire <f>    PROCESSUS NEUF : maillage reconstruit, charge <f>,
+ *                               imprime l'empreinte des UV relues + reecrit <f>.rt
+ *            Les deux invocations sont deux EXECUTIONS DISTINCTES du binaire : c'est ce
+ *            qui fait le « processus neuf », mieux qu'un fork interne qui partagerait le
+ *            tas et les pages deja chaudes.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Mesh/NkEditMesh.h"
 #include "NKRenderer/Mesh/NkUVUnwrap.h"
@@ -40,7 +40,8 @@ static uint32 gFail = 0u;
 
 static void Check(const char *nom, bool ok, const char *detail) {
 	++gTests;
-	if (!ok) ++gFail;
+	if (!ok)
+		++gFail;
 	printf("%-28s %s   %s\n", nom, ok ? "[ OK ]" : "[FAIL]", detail ? detail : "");
 	fflush(stdout);
 }
@@ -50,7 +51,7 @@ static void MakeCube(NkVector<NkVertex3D> &v, NkVector<uint32> &idx) {
 	v.Clear();
 	idx.Clear();
 	const NkVec3f n[6] = {{0, 0, 1}, {0, 0, -1}, {-1, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
-	const NkVec3f p[8] = {{-0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, 0.5f},  {0.5f, 0.5f, 0.5f},  {-0.5f, 0.5f, 0.5f},
+	const NkVec3f p[8] = {{-0.5f, -0.5f, 0.5f},	 {0.5f, -0.5f, 0.5f},  {0.5f, 0.5f, 0.5f},	{-0.5f, 0.5f, 0.5f},
 						  {-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, -0.5f}, {-0.5f, 0.5f, -0.5f}};
 	const int32 fi[6][4] = {{1, 0, 3, 2}, {4, 5, 6, 7}, {0, 4, 7, 3}, {5, 1, 2, 6}, {3, 7, 6, 2}, {0, 1, 5, 4}};
 	for (int32 f = 0; f < 6; f++) {
@@ -104,8 +105,7 @@ static void MakeTwoQuads(NkVector<NkVertex3D> &v, NkVector<uint32> &idx) {
 	idx.Clear();
 	const float32 ox[2] = {0.f, 10.f};
 	for (int32 q = 0; q < 2; ++q) {
-		const NkVec3f p[4] = {{ox[q], 0.f, 0.f}, {ox[q] + 1.f, 0.f, 0.f},
-							  {ox[q] + 1.f, 1.f, 0.f}, {ox[q], 1.f, 0.f}};
+		const NkVec3f p[4] = {{ox[q], 0.f, 0.f}, {ox[q] + 1.f, 0.f, 0.f}, {ox[q] + 1.f, 1.f, 0.f}, {ox[q], 1.f, 0.f}};
 		for (int32 k = 0; k < 4; ++k) {
 			NkVertex3D vt{};
 			vt.pos = p[k];
@@ -136,8 +136,7 @@ static void MakeTwoQuads(NkVector<NkVertex3D> &v, NkVector<uint32> &idx) {
 //                    C'est la forme sur laquelle un depliage a un sens.
 // La premiere version de ce banc n'offrait que la forme soudee et croyait mesurer
 // une distorsion : elle mesurait un refus.
-static void MakeSphere(uint32 stacks, uint32 slices, bool soude, NkVector<NkVertex3D> &v,
-					   NkVector<uint32> &idx) {
+static void MakeSphere(uint32 stacks, uint32 slices, bool soude, NkVector<NkVertex3D> &v, NkVector<uint32> &idx) {
 	v.Clear();
 	idx.Clear();
 	const uint32 rings = stacks - 1u;
@@ -157,7 +156,8 @@ static void MakeSphere(uint32 stacks, uint32 slices, bool soude, NkVector<NkVert
 
 	if (soude) {
 		for (uint32 i = 0; i < rings; ++i)
-			for (uint32 j = 0; j < slices; ++j) Push(PosAt(i, j));
+			for (uint32 j = 0; j < slices; ++j)
+				Push(PosAt(i, j));
 		for (uint32 i = 0; i + 1u < rings; ++i) {
 			for (uint32 j = 0; j < slices; ++j) {
 				const uint32 j2 = (j + 1u) % slices;
@@ -225,8 +225,7 @@ static void Build(NkEditMesh &m, NkVector<NkVertex3D> &v, NkVector<uint32> &idx,
 // ce banc continuent de l'appeler par le meme nom, aux memes endroits, avec les
 // memes attendus derives (coutures = E - (F - 1), ilots = 1, Euler = 1). Si le
 // transport avait change quoi que ce soit au comportement, ils rougiraient ici.
-static uint32 SeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outSeams,
-										uint32 dropOne) {
+static uint32 SeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outSeams, uint32 dropOne) {
 	return nkentseu::renderer::NkUVSeamsFromDualSpanningTree(m, outSeams, dropOne);
 }
 
@@ -315,11 +314,13 @@ int main(int argc, char **argv) {
 		Build(m, v, idx, true);
 		uint32 liveF = 0u, liveE = 0u;
 		for (uint32 f = 0; f < (uint32)m.faces.Size(); ++f)
-			if (m.faces[f].alive) ++liveF;
+			if (m.faces[f].alive)
+				++liveF;
 		for (uint32 e = 0; e < (uint32)m.edges.Size(); ++e)
-			if (m.edges[e].alive) ++liveE;
-		snprintf(buf, sizeof(buf), "V=%u (attendu 24)  F=%u (attendu 6)  E=%u (attendu 12)",
-				 (uint32)m.verts.Size(), liveF, liveE);
+			if (m.edges[e].alive)
+				++liveE;
+		snprintf(buf, sizeof(buf), "V=%u (attendu 24)  F=%u (attendu 6)  E=%u (attendu 12)", (uint32)m.verts.Size(),
+				 liveF, liveE);
 		Check("cond/cube-24-coins", (uint32)m.verts.Size() == 24u && liveF == 6u && liveE == 12u, buf);
 	}
 
@@ -337,11 +338,13 @@ int main(int argc, char **argv) {
 		const bool ok = NkUVUnwrap(m, pr, res);
 		bool uvIntactes = true;
 		for (uint32 i = 0; i < (uint32)m.verts.Size(); ++i)
-			if (m.verts[i].uv.x != 0.f || m.verts[i].uv.y != 0.f) uvIntactes = false;
-		snprintf(buf, sizeof(buf), "refus=%s euler=%d (attendu 2)  UV non touchees=%s",
-				 NkUVRefusalName(res.refusal), res.eulerRefusal, uvIntactes ? "oui" : "NON");
+			if (m.verts[i].uv.x != 0.f || m.verts[i].uv.y != 0.f)
+				uvIntactes = false;
+		snprintf(buf, sizeof(buf), "refus=%s euler=%d (attendu 2)  UV non touchees=%s", NkUVRefusalName(res.refusal),
+				 res.eulerRefusal, uvIntactes ? "oui" : "NON");
 		Check("u1/A1-ferme-refuse",
-			  !ok && res.refusal == NkUVRefusal::NK_UVRefusal_Island_Not_Disk && res.eulerRefusal == 2 && uvIntactes, buf);
+			  !ok && res.refusal == NkUVRefusal::NK_UVRefusal_Island_Not_Disk && res.eulerRefusal == 2 && uvIntactes,
+			  buf);
 	}
 
 	// A2 — coutures = complementaire d'un arbre couvrant du dual.
@@ -353,9 +356,11 @@ int main(int argc, char **argv) {
 		Build(m, v, idx, true);
 		uint32 liveF = 0u, liveE = 0u;
 		for (uint32 f = 0; f < (uint32)m.faces.Size(); ++f)
-			if (m.faces[f].alive) ++liveF;
+			if (m.faces[f].alive)
+				++liveF;
 		for (uint32 e = 0; e < (uint32)m.edges.Size(); ++e)
-			if (m.edges[e].alive) ++liveE;
+			if (m.edges[e].alive)
+				++liveE;
 		const uint32 nSeamsAttendu = liveE - (liveF - 1u);
 		const uint32 n = SeamsFromDualSpanningTree(m, seams, 0u);
 
@@ -368,8 +373,8 @@ int main(int argc, char **argv) {
 		const int32 euler = (isl.Size() > 0u) ? isl[0].euler : -999;
 		const uint32 vC = (isl.Size() > 0u) ? isl[0].vertCount : 0u;
 		const uint32 eC = (isl.Size() > 0u) ? isl[0].edgeCount : 0u;
-		snprintf(buf, sizeof(buf), "coutures=%u (derive %u)  ilots=%u (attendu 1)  V=%u/14 E=%u/19 euler=%d/1",
-				 n, nSeamsAttendu, res.islandCount, vC, eC, euler);
+		snprintf(buf, sizeof(buf), "coutures=%u (derive %u)  ilots=%u (attendu 1)  V=%u/14 E=%u/19 euler=%d/1", n,
+				 nSeamsAttendu, res.islandCount, vC, eC, euler);
 		Check("u1/A2-croix-1-ilot",
 			  ok && n == nSeamsAttendu && res.islandCount == 1u && euler == 1 && vC == 14u && eC == 19u, buf);
 	}
@@ -381,7 +386,8 @@ int main(int argc, char **argv) {
 		Build(m, v, idx, true);
 		seams.Clear();
 		for (uint32 e = 0; e < (uint32)m.edges.Size(); ++e)
-			if (m.edges[e].alive) seams.PushBack((NkEmId)e);
+			if (m.edges[e].alive)
+				seams.PushBack((NkEmId)e);
 		NkUVUnwrapParams pr;
 		pr.seams = seams.Data();
 		pr.seamCount = (uint32)seams.Size();
@@ -390,7 +396,8 @@ int main(int argc, char **argv) {
 		const bool ok = NkUVUnwrap(m, pr, res, &isl);
 		bool tousDisques = (isl.Size() == 6u);
 		for (uint32 i = 0; i < (uint32)isl.Size(); ++i)
-			if (isl[i].euler != 1 || isl[i].vertCount != 4u || isl[i].edgeCount != 4u) tousDisques = false;
+			if (isl[i].euler != 1 || isl[i].vertCount != 4u || isl[i].edgeCount != 4u)
+				tousDisques = false;
 		snprintf(buf, sizeof(buf), "coutures=%u ilots=%u (attendu 6)  chaque ilot V=4 E=4 euler=1 : %s",
 				 (uint32)seams.Size(), res.islandCount, tousDisques ? "oui" : "NON");
 		Check("u1/A3-12-coutures-6-ilots", ok && res.islandCount == 6u && tousDisques, buf);
@@ -406,7 +413,8 @@ int main(int argc, char **argv) {
 		seams.Clear();
 		bool sauteUne = false;
 		for (uint32 e = 0; e < (uint32)m.edges.Size(); ++e) {
-			if (!m.edges[e].alive) continue;
+			if (!m.edges[e].alive)
+				continue;
 			if (!sauteUne) {
 				sauteUne = true;
 				continue;
@@ -470,7 +478,8 @@ int main(int argc, char **argv) {
 		Build(m, v, idx, true);
 		seams.Clear();
 		for (uint32 e = 0; e < (uint32)m.edges.Size(); ++e)
-			if (m.edges[e].alive) seams.PushBack((NkEmId)e);
+			if (m.edges[e].alive)
+				seams.PushBack((NkEmId)e);
 		NkUVUnwrapParams pr;
 		pr.seams = seams.Data();
 		pr.seamCount = (uint32)seams.Size();
@@ -479,8 +488,7 @@ int main(int argc, char **argv) {
 		const bool ok = NkUVUnwrap(m, pr, res);
 		float32 aire = -1.f;
 		const uint32 pairs = NkUVCountOverlaps(m, &aire);
-		snprintf(buf, sizeof(buf), "ilots=%u paires=%u (attendu 0) aire=%.9f", res.islandCount, pairs,
-				 (double)aire);
+		snprintf(buf, sizeof(buf), "ilots=%u paires=%u (attendu 0) aire=%.9f", res.islandCount, pairs, (double)aire);
 		Check("u2/B2-6-ilots-ranges", ok && pairs == 0u, buf);
 	}
 
@@ -498,7 +506,8 @@ int main(int argc, char **argv) {
 		Build(m, v, idx, true);
 		seams.Clear();
 		for (uint32 e = 0; e < (uint32)m.edges.Size(); ++e)
-			if (m.edges[e].alive) seams.PushBack((NkEmId)e);
+			if (m.edges[e].alive)
+				seams.PushBack((NkEmId)e);
 		NkUVUnwrapParams pr;
 		pr.seams = seams.Data();
 		pr.seamCount = (uint32)seams.Size();
@@ -511,8 +520,8 @@ int main(int argc, char **argv) {
 			// lire hors du tableau et d'imprimer un chiffre qui aurait l'air d'un
 			// resultat. Un banc qui ne peut pas monter son essai doit rougir pour
 			// cette raison-la, pas pour celle qu'il croyait mesurer.
-			snprintf(buf, sizeof(buf), "montage impossible : deplie=%s ilots=%u (il en faut 2)",
-					 okN2 ? "oui" : "non", (uint32)isl.Size());
+			snprintf(buf, sizeof(buf), "montage impossible : deplie=%s ilots=%u (il en faut 2)", okN2 ? "oui" : "non",
+					 (uint32)isl.Size());
 			Check("u2/N2-negatif-superpose", false, buf);
 		} else {
 			// Translation de l'ilot 1 sur l'ilot 0 : on deplace les coins de SES faces.
@@ -548,8 +557,8 @@ int main(int argc, char **argv) {
 			const float32 aireAttendue = 1.f; // aire d'une face du cube unite
 			const float32 ecart = (aire > aireAttendue) ? (aire - aireAttendue) : (aireAttendue - aire);
 			snprintf(buf, sizeof(buf),
-					 "aire=%.6f (ATTENDU %.1f = une face)  paires=%u (>=2 ; pas un invariant, cf. code)",
-					 (double)aire, (double)aireAttendue, pairs);
+					 "aire=%.6f (ATTENDU %.1f = une face)  paires=%u (>=2 ; pas un invariant, cf. code)", (double)aire,
+					 (double)aireAttendue, pairs);
 			Check("u2/N2-negatif-superpose", ecart < 1e-4f && pairs >= 2u, buf);
 		}
 	}
@@ -594,8 +603,8 @@ int main(int argc, char **argv) {
 		NkUVDistortion d;
 		const bool ok = NkUVMeasureDistortion(m, d);
 		const float32 ecartAire = (d.areaMax - 1.f > 1.f - d.areaMin) ? (d.areaMax - 1.f) : (1.f - d.areaMin);
-		snprintf(buf, sizeof(buf), "aire[%.9f..%.9f] ecart=%.3e  angle max=%.3e deg  tris=%u",
-				 (double)d.areaMin, (double)d.areaMax, (double)ecartAire, (double)d.angleMax, d.triCount);
+		snprintf(buf, sizeof(buf), "aire[%.9f..%.9f] ecart=%.3e  angle max=%.3e deg  tris=%u", (double)d.areaMin,
+				 (double)d.areaMax, (double)ecartAire, (double)d.angleMax, d.triCount);
 		Check("u3/C2-mesure-sur-isometrie", ok && ecartAire < kSeuil && d.angleMax < kSeuil, buf);
 	}
 
@@ -612,10 +621,9 @@ int main(int argc, char **argv) {
 		const bool ok = NkUVUnwrap(m, pr, res);
 		const NkUVDistortion &d = res.distortion;
 		const float32 ecartAire = (d.areaMax - 1.f > 1.f - d.areaMin) ? (d.areaMax - 1.f) : (1.f - d.areaMin);
-		snprintf(buf, sizeof(buf),
-				 "aire[%.9f..%.9f] ecart=%.3e  angle max=%.3e deg  residu CG=%.3e  it=%u",
-				 (double)d.areaMin, (double)d.areaMax, (double)ecartAire, (double)d.angleMax,
-				 (double)res.cgResidual, res.cgIterationsUsed);
+		snprintf(buf, sizeof(buf), "aire[%.9f..%.9f] ecart=%.3e  angle max=%.3e deg  residu CG=%.3e  it=%u",
+				 (double)d.areaMin, (double)d.areaMax, (double)ecartAire, (double)d.angleMax, (double)res.cgResidual,
+				 res.cgIterationsUsed);
 		Check("u3/C1-quad-plan-zero", ok && ecartAire < kSeuil && d.angleMax < kSeuil, buf);
 	}
 
@@ -642,9 +650,11 @@ int main(int argc, char **argv) {
 		// alors la planeite d'un quad en croyant mesurer la courbure d'une sphere.
 		uint32 liveF = 0u, liveE = 0u;
 		for (uint32 f = 0; f < (uint32)m.faces.Size(); ++f)
-			if (m.faces[f].alive) ++liveF;
+			if (m.faces[f].alive)
+				++liveF;
 		for (uint32 e = 0; e < (uint32)m.edges.Size(); ++e)
-			if (m.edges[e].alive) ++liveE;
+			if (m.edges[e].alive)
+				++liveE;
 		snprintf(buf, sizeof(buf),
 				 "%s F=%u E=%u coutures=%u ILOTS=%u (ATTENDU 1) tris=%u | aire max=%.4f (>1.5)  angle "
 				 "max=%.3f deg (>5)",
@@ -673,8 +683,8 @@ int main(int argc, char **argv) {
 		const bool ok = NkUVUnwrap(m, pr, res);
 		snprintf(buf, sizeof(buf), "refus=%s (ATTENDU NK_UV_COINS_SOUDES)  coins soudes=%u (ATTENDU >0)",
 				 NkUVRefusalName(res.refusal), res.weldedCorners);
-		Check("u1/N5-coins-soudes-nomme", !ok && res.refusal == NkUVRefusal::NK_UVRefusal_Welded_Corners && res.weldedCorners > 0u,
-			  buf);
+		Check("u1/N5-coins-soudes-nomme",
+			  !ok && res.refusal == NkUVRefusal::NK_UVRefusal_Welded_Corners && res.weldedCorners > 0u, buf);
 	}
 
 	// N5b — et le compteur de coins soudes est prouve SUR ZERO : le cube du depot
@@ -690,8 +700,7 @@ int main(int argc, char **argv) {
 		pr.seamCount = n;
 		NkUVResult res;
 		const bool ok = NkUVUnwrap(m, pr, res);
-		snprintf(buf, sizeof(buf), "coins soudes=%u (ATTENDU 0)  deplie=%s", res.weldedCorners,
-				 ok ? "oui" : "non");
+		snprintf(buf, sizeof(buf), "coins soudes=%u (ATTENDU 0)  deplie=%s", res.weldedCorners, ok ? "oui" : "non");
 		Check("u1/N5b-soudes-sur-zero", ok && res.weldedCorners == 0u, buf);
 	}
 
@@ -707,6 +716,7 @@ int main(int argc, char **argv) {
 	// passer exactement ce qu'on veut interdire : un solveur qui deplace les
 	// sommets « un peu » est deja un solveur qui ment.
 	auto MemePosition = [](const NkVec3f &a, const NkVec3f &b) -> bool {
+		// Même position, comparée octet par octet.
 		return memcmp(&a, &b, sizeof(NkVec3f)) == 0;
 	};
 
@@ -723,7 +733,8 @@ int main(int argc, char **argv) {
 		uint32 F = 0u, sides = 0u;
 		NkVector<NkEmId> fvv;
 		for (uint32 f = 0; f < (uint32)m.faces.Size(); ++f) {
-			if (!m.faces[f].alive) continue;
+			if (!m.faces[f].alive)
+				continue;
 			++F;
 			fvv.Clear();
 			m.GetFaceVerts((NkEmId)f, fvv);
@@ -736,7 +747,8 @@ int main(int argc, char **argv) {
 		const uint32 dupAttendu = vAttendu - V0;
 
 		NkVector<NkVec3f> posAvant;
-		for (uint32 i = 0; i < V0; ++i) posAvant.PushBack(m.verts[i].pos);
+		for (uint32 i = 0; i < V0; ++i)
+			posAvant.PushBack(m.verts[i].pos);
 
 		const uint32 n = SeamsFromDualSpanningTree(m, seams, 0u);
 
@@ -765,13 +777,14 @@ int main(int argc, char **argv) {
 		NkVector<NkEmId> seams2;
 		for (uint32 k = 0; k < (uint32)seamA.Size(); ++k) {
 			for (uint32 e = 0; e < (uint32)m.edges.Size(); ++e) {
-				if (!m.edges[e].alive) continue;
+				if (!m.edges[e].alive)
+					continue;
 				const NkVec3f &p0 = m.verts[m.edges[e].v0].pos;
 				const NkVec3f &p1 = m.verts[m.edges[e].v1].pos;
-				const bool direct = (memcmp(&p0, &seamA[k], sizeof(NkVec3f)) == 0) &&
-									(memcmp(&p1, &seamB[k], sizeof(NkVec3f)) == 0);
-				const bool inverse = (memcmp(&p0, &seamB[k], sizeof(NkVec3f)) == 0) &&
-									 (memcmp(&p1, &seamA[k], sizeof(NkVec3f)) == 0);
+				const bool direct =
+					(memcmp(&p0, &seamA[k], sizeof(NkVec3f)) == 0) && (memcmp(&p1, &seamB[k], sizeof(NkVec3f)) == 0);
+				const bool inverse =
+					(memcmp(&p0, &seamB[k], sizeof(NkVec3f)) == 0) && (memcmp(&p1, &seamA[k], sizeof(NkVec3f)) == 0);
 				if (direct || inverse) {
 					seams2.PushBack((NkEmId)e);
 					break;
@@ -792,12 +805,11 @@ int main(int argc, char **argv) {
 				 "V %u->%u (att %u)  dup=%u (att %u)  coutures %u->%u  E=%u/%u euler=%d/1 ilots=%u "
 				 "soudes=%u aire max=%.3f",
 				 V0, (uint32)m.verts.Size(), vAttendu, dup, dupAttendu, n, (uint32)seams2.Size(),
-				 (isl.Size() > 0u) ? isl[0].edgeCount : 0u, eAttendu, euler, res.islandCount,
-				 res.weldedCorners, (double)res.distortion.areaMax);
+				 (isl.Size() > 0u) ? isl[0].edgeCount : 0u, eAttendu, euler, res.islandCount, res.weldedCorners,
+				 (double)res.distortion.areaMax);
 		Check("c1/sphere-soudee-se-deplie",
-			  split && (uint32)m.verts.Size() == vAttendu && dup == dupAttendu &&
-				  (uint32)seams2.Size() == n && ok && res.islandCount == 1u && euler == 1 &&
-				  res.weldedCorners == 0u && res.distortion.areaMax > 1.f,
+			  split && (uint32)m.verts.Size() == vAttendu && dup == dupAttendu && (uint32)seams2.Size() == n && ok &&
+				  res.islandCount == 1u && euler == 1 && res.weldedCorners == 0u && res.distortion.areaMax > 1.f,
 			  buf);
 
 		// c2 — LA DE-SOUDURE N'A DEPLACE AUCUNE POSITION, AU BIT.
@@ -807,11 +819,12 @@ int main(int argc, char **argv) {
 		for (uint32 i = 0; i < (uint32)m.verts.Size(); ++i) {
 			bool trouve = false;
 			for (uint32 j = 0; j < (uint32)posAvant.Size() && !trouve; ++j)
-				if (MemePosition(m.verts[i].pos, posAvant[j])) trouve = true;
-			if (!trouve) ++inconnues;
+				if (MemePosition(m.verts[i].pos, posAvant[j]))
+					trouve = true;
+			if (!trouve)
+				++inconnues;
 		}
-		snprintf(buf, sizeof(buf), "positions inconnues apres de-soudure : %u (ATTENDU 0, memcmp exact)",
-				 inconnues);
+		snprintf(buf, sizeof(buf), "positions inconnues apres de-soudure : %u (ATTENDU 0, memcmp exact)", inconnues);
 		Check("c2/de-soudure-ne-bouge-rien", inconnues == 0u, buf);
 	}
 
@@ -825,16 +838,18 @@ int main(int argc, char **argv) {
 		Build(m, v, idx, true);
 		const uint32 V0 = (uint32)m.verts.Size();
 		NkVector<NkVec3f> posAvant;
-		for (uint32 i = 0; i < V0; ++i) posAvant.PushBack(m.verts[i].pos);
+		for (uint32 i = 0; i < V0; ++i)
+			posAvant.PushBack(m.verts[i].pos);
 
 		uint32 dup = 123456u; // sentinelle : l'appel DOIT la remettre a zero
 		const bool r = m.SplitEdges(seams.Data(), 0u, true, &dup);
 
 		bool identique = ((uint32)m.verts.Size() == V0);
 		for (uint32 i = 0; i < V0 && identique; ++i)
-			if (!MemePosition(m.verts[i].pos, posAvant[i])) identique = false;
-		snprintf(buf, sizeof(buf), "rend %s  dup=%u (ATTENDU 0)  V=%u/%u  identique au bit : %s",
-				 r ? "true" : "false", dup, (uint32)m.verts.Size(), V0, identique ? "oui" : "NON");
+			if (!MemePosition(m.verts[i].pos, posAvant[i]))
+				identique = false;
+		snprintf(buf, sizeof(buf), "rend %s  dup=%u (ATTENDU 0)  V=%u/%u  identique au bit : %s", r ? "true" : "false",
+				 dup, (uint32)m.verts.Size(), V0, identique ? "oui" : "NON");
 		Check("c1/N-aucune-couture", !r && dup == 0u && identique, buf);
 	}
 
@@ -849,7 +864,8 @@ int main(int argc, char **argv) {
 		MakeCube(v, idx);
 		Build(m, v, idx, true);
 		NkVector<NkVec3f> posAvant;
-		for (uint32 i = 0; i < (uint32)m.verts.Size(); ++i) posAvant.PushBack(m.verts[i].pos);
+		for (uint32 i = 0; i < (uint32)m.verts.Size(); ++i)
+			posAvant.PushBack(m.verts[i].pos);
 		m.SelectAll();
 		const bool r = m.SplitSelectedEdges();
 		m.RebuildEdges();
@@ -857,11 +873,12 @@ int main(int argc, char **argv) {
 		for (uint32 i = 0; i < (uint32)m.verts.Size(); ++i) {
 			bool trouve = false;
 			for (uint32 j = 0; j < (uint32)posAvant.Size() && !trouve; ++j)
-				if (MemePosition(m.verts[i].pos, posAvant[j])) trouve = true;
-			if (!trouve) ++bouges;
+				if (MemePosition(m.verts[i].pos, posAvant[j]))
+					trouve = true;
+			if (!trouve)
+				++bouges;
 		}
-		snprintf(buf, sizeof(buf),
-				 "rend %s  V=%u  sommets ECARTES=%u (ATTENDU >0 : ecarter est son contrat)",
+		snprintf(buf, sizeof(buf), "rend %s  V=%u  sommets ECARTES=%u (ATTENDU >0 : ecarter est son contrat)",
 				 r ? "true" : "false", (uint32)m.verts.Size(), bouges);
 		Check("c3/ancien-chemin-ecarte", r && bouges > 0u, buf);
 	}

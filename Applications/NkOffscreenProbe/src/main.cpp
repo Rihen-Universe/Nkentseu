@@ -1,47 +1,49 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkOffscreenProbe — un périphérique RHI se crée-t-il SANS FENÊTRE, et sait-il
-// rendre ? Quatre mesures, quatre dorsaux, un négatif qui compte plus que tout.
-// -----------------------------------------------------------------------------
-// POURQUOI CETTE SONDE EXISTE.
-//
-// `NkSequenceCheck` a prouvé le pilote temporel : des clés produisent 48 PNG
-// numérotés dont deux diffèrent. Mais ses pixels sont peints par le processeur.
-// Pour que les images viennent du VRAI rendu, il faut d'abord répondre à une
-// question qu'aucune lecture ne tranche :
-//
-//   `NkOffscreenTarget` et le mode « headless » de NKRHI tournent aujourd'hui —
-//   mais dans des applications QUI ONT UNE FENÊTRE (NKCraft, Sandbox).
-//   Qu'un appel existe ne dit pas qu'il s'exécute ; qu'il s'exécute AVEC une
-//   fenêtre ne dit pas qu'il s'exécute SANS.
-//
-// LES QUATRE MESURES, chacune avec son attendu écrit avant :
-//
-//   m1  un NkIDevice se crée-t-il sans surface ?        dev != null && IsValid()
-//   m2  une cible hors écran s'initialise-t-elle ?      Init() && IsValid()
-//   m3  une passe s'exécute-t-elle, et se relit-elle ?  ReadbackPixels() == true
-//   m4  LA COULEUR RELUE EST-ELLE CELLE QU'ON A DEMANDEE ?
-//
-// ⚠️ m4 EST LE SEUL QUI COMPTE VRAIMENT, et voici pourquoi.
-//
-// Une image non noire ne prouve pas qu'on a rendu : `NkOffscreenTarget::Init`
-// efface déjà la cible à la création (l.78-90 de son .cpp, et pour une bonne
-// raison — une cible neuve contient de la mémoire GPU recyclée, on y a déjà vu
-// des morceaux d'autres applications). Une relecture « qui marche » peut donc
-// n'être que cet effacement-là, ou un tampon jamais écrit.
-//
-// Le seul test qui distingue « la passe s'est exécutée » de « la relecture me
-// raconte n'importe quoi » est de demander DEUX EFFACEMENTS DIFFÉRENTS et
-// d'exiger DEUX RELECTURES DIFFÉRENTES. Si deux couleurs opposées ramènent la
-// même chose, ce n'est pas le dorsal qui échoue, c'est l'instrument qui ment —
-// et tout ce qu'on bâtirait dessus serait faux.
-//
-// ⚠️ AUCUNE FENÊTRE VISIBLE N'EST OUVERTE PAR CETTE SONDE. Sur OpenGL seulement,
-// NKRHI crée lui-même une fenêtre CACHÉE de 1×1 (`NkOpenglDevice.cpp:388-399`,
-// WS_POPUP, détruite au Shutdown) parce que GL exige une surface pour son
-// contexte. Ce n'est pas moi qui l'ouvre et je ne la ferme pas à la main — mais
-// je ne prétendrai pas que zéro fenêtre a été créée. C'est écrit dans la sortie.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkOffscreenProbe — un périphérique RHI se crée-t-il SANS FENÊTRE, et sait-il
+ *        rendre ? Quatre mesures, quatre dorsaux, un négatif qui compte plus que tout.
+ * @details POURQUOI CETTE SONDE EXISTE.
+ *
+ *          `NkSequenceCheck` a prouvé le pilote temporel : des clés produisent 48 PNG
+ *          numérotés dont deux diffèrent. Mais ses pixels sont peints par le processeur.
+ *          Pour que les images viennent du VRAI rendu, il faut d'abord répondre à une
+ *          question qu'aucune lecture ne tranche :
+ *
+ *            `NkOffscreenTarget` et le mode « headless » de NKRHI tournent aujourd'hui —
+ *            mais dans des applications QUI ONT UNE FENÊTRE (NKCraft, Sandbox).
+ *            Qu'un appel existe ne dit pas qu'il s'exécute ; qu'il s'exécute AVEC une
+ *            fenêtre ne dit pas qu'il s'exécute SANS.
+ *
+ *          LES QUATRE MESURES, chacune avec son attendu écrit avant :
+ *
+ *            m1  un NkIDevice se crée-t-il sans surface ?        dev != null && IsValid()
+ *            m2  une cible hors écran s'initialise-t-elle ?      Init() && IsValid()
+ *            m3  une passe s'exécute-t-elle, et se relit-elle ?  ReadbackPixels() == true
+ *            m4  LA COULEUR RELUE EST-ELLE CELLE QU'ON A DEMANDEE ?
+ *
+ *          ⚠️ m4 EST LE SEUL QUI COMPTE VRAIMENT, et voici pourquoi.
+ *
+ *          Une image non noire ne prouve pas qu'on a rendu : `NkOffscreenTarget::Init`
+ *          efface déjà la cible à la création (l.78-90 de son .cpp, et pour une bonne
+ *          raison — une cible neuve contient de la mémoire GPU recyclée, on y a déjà vu
+ *          des morceaux d'autres applications). Une relecture « qui marche » peut donc
+ *          n'être que cet effacement-là, ou un tampon jamais écrit.
+ *
+ *          Le seul test qui distingue « la passe s'est exécutée » de « la relecture me
+ *          raconte n'importe quoi » est de demander DEUX EFFACEMENTS DIFFÉRENTS et
+ *          d'exiger DEUX RELECTURES DIFFÉRENTES. Si deux couleurs opposées ramènent la
+ *          même chose, ce n'est pas le dorsal qui échoue, c'est l'instrument qui ment —
+ *          et tout ce qu'on bâtirait dessus serait faux.
+ *
+ *          ⚠️ AUCUNE FENÊTRE VISIBLE N'EST OUVERTE PAR CETTE SONDE. Sur OpenGL seulement,
+ *          NKRHI crée lui-même une fenêtre CACHÉE de 1×1 (`NkOpenglDevice.cpp:388-399`,
+ *          WS_POPUP, détruite au Shutdown) parce que GL exige une surface pour son
+ *          contexte. Ce n'est pas moi qui l'ouvre et je ne la ferme pas à la main — mais
+ *          je ne prétendrai pas que zéro fenêtre a été créée. C'est écrit dans la sortie.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkDeviceInitInfo.h"
 #include "NKRHI/Core/NkGraphicsApi.h"
@@ -52,7 +54,7 @@
 #include <cstdio>
 
 #if defined(_WIN32)
-#	include <windows.h>
+#include <windows.h>
 #endif
 
 using namespace nkentseu;
@@ -125,9 +127,10 @@ namespace {
 		NkIDevice *dev = NkDeviceFactory::Create(di);
 
 		const bool m1 = (dev != nullptr) && dev->IsValid();
-		std::snprintf(d, sizeof(d), "%s", dev == nullptr ? "Create a rendu nullptr"
-									 : dev->IsValid()	 ? "cree et valide, sans surface"
-														 : "cree mais IsValid() faux");
+		std::snprintf(d, sizeof(d), "%s",
+					  dev == nullptr   ? "Create a rendu nullptr"
+					  : dev->IsValid() ? "cree et valide, sans surface"
+									   : "cree mais IsValid() faux");
 		Verdict(nom, "m1 device sans fenetre", m1, d);
 		if (!m1) {
 			if (dev)
@@ -247,8 +250,7 @@ int main() {
 		SonderUnDorsal(ordre[i]);
 
 	std::printf("\n-----------------------------------------------------------------------------\n");
-	std::printf(" BILAN : %d verts, %d rouges — %d dorsal(aux) sur 4 rendent SANS FENETRE\n", gPass, gFail,
-				gDorsauxOk);
+	std::printf(" BILAN : %d verts, %d rouges — %d dorsal(aux) sur 4 rendent SANS FENETRE\n", gPass, gFail, gDorsauxOk);
 	std::printf(" Status: %s\n", (gDorsauxOk > 0) ? "SUCCESS" : "FAILURE");
 	if (gDorsauxOk == 0)
 		std::printf(" -> AUCUN dorsal ne rend sans fenetre. Ce n'est pas un chantier du\n"

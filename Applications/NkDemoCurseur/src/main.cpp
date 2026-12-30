@@ -1,30 +1,29 @@
-// =============================================================================
-// @File    Applications/NkDemoCurseur/src/main.cpp
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @Brief   LA DEMO DU CURSEUR : quatre zones, quatre formes, et une case pour
-//          confiner la souris a la fenetre.
-//
-// POURQUOI ELLE EXISTE (utilisateur reel, 26/09/2026)
-//   « les methodes pour curseur dans NKWindow ne fonctionnent pas »
-//
-//   Le banc `NkWindowSonde` a pu mesurer le confinement, la capture et
-//   l'affichage — en INTERROGEANT Windows — mais il ne peut PAS mesurer la
-//   FORME du curseur : elle ne s'applique que si une souris SURVOLE la fenetre,
-//   et les fenetres du banc sont invisibles, sans aucune entree injectee.
-//
-//   ⚠️ SEUL UN HUMAIN QUI SURVOLE PEUT LE JUGER. C'est la raison d'etre de cette
-//      demo, et c'est aussi, exactement, la raison pour laquelle l'utilisateur
-//      a cru que « ca ne marche pas » : la forme est PERSISTANTE.
-//
-// CE QU'ELLE MONTRE, ET QUI EST LE COEUR DU SUJET
-//   `SetCursor` est rappele A CHAQUE IMAGE avec la forme de la zone survolee.
-//   Appele une seule fois, Windows remet la fleche au premier mouvement de
-//   souris (il envoie WM_SETCURSOR a chaque deplacement). La case « rappeler
-//   chaque image » permet de le VOIR : decochez-la, bougez la souris, la forme
-//   retombe a la fleche. C'est le defaut de l'utilisateur, reproduit a volonte.
-//
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief @File    Applications/NkDemoCurseur/src/main.cpp
+ *        @Brief   LA DEMO DU CURSEUR : quatre zones, quatre formes, et une case pour
+ *        confiner la souris a la fenetre.
+ * @details POURQUOI ELLE EXISTE (utilisateur reel, 26/09/2026)
+ *            « les methodes pour curseur dans NKWindow ne fonctionnent pas »
+ *
+ *            Le banc `NkWindowSonde` a pu mesurer le confinement, la capture et
+ *            l'affichage — en INTERROGEANT Windows — mais il ne peut PAS mesurer la
+ *            FORME du curseur : elle ne s'applique que si une souris SURVOLE la fenetre,
+ *            et les fenetres du banc sont invisibles, sans aucune entree injectee.
+ *
+ *            ⚠️ SEUL UN HUMAIN QUI SURVOLE PEUT LE JUGER. C'est la raison d'etre de cette
+ *               demo, et c'est aussi, exactement, la raison pour laquelle l'utilisateur
+ *               a cru que « ca ne marche pas » : la forme est PERSISTANTE.
+ *
+ *          CE QU'ELLE MONTRE, ET QUI EST LE COEUR DU SUJET
+ *            `SetCursor` est rappele A CHAQUE IMAGE avec la forme de la zone survolee.
+ *            Appele une seule fois, Windows remet la fleche au premier mouvement de
+ *            souris (il envoie WM_SETCURSOR a chaque deplacement). La case « rappeler
+ *            chaque image » permet de le VOIR : decochez-la, bougez la souris, la forme
+ *            retombe a la fleche. C'est le defaut de l'utilisateur, reproduit a volonte.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/NKMain.h"
 #include "NKWindow/Core/NkWindow.h"
@@ -115,8 +114,7 @@ int nkmain(const NkEntryState &state) {
 		//    NkVector<NkString>, et le depot a deja paye « 21 sites sautent
 		//    argv[0], zero ligne ne le dit ». On prend donc le premier argument
 		//    s'il existe, et on le DIT quand il manque plutot que d'ecrire "?".
-		const char *exe = state.args.IsEmpty() ? "(chemin non transmis par l'entree)"
-											   : state.args[0].CStr();
+		const char *exe = state.args.IsEmpty() ? "(chemin non transmis par l'entree)" : state.args[0].CStr();
 		std::snprintf(ident, sizeof(ident), "compile le %s a %s  |  %s", __DATE__, __TIME__, exe);
 		logger.Info("[NkDemoCurseur] identite de construction : {0}", ident);
 	}
@@ -183,8 +181,7 @@ int nkmain(const NkEntryState &state) {
 			NkRectangleShape r({largeurZone - 6.f, basZone - hautZone - 6.f});
 			r.SetPosition({i * largeurZone + 3.f, hautZone + 3.f});
 			r.SetFillColor(kZones[i].fond);
-			r.SetOutlineColor(i == zoneSurvolee ? NkColor2D{235, 180, 60, 255}
-												: NkColor2D{70, 76, 84, 255});
+			r.SetOutlineColor(i == zoneSurvolee ? NkColor2D{235, 180, 60, 255} : NkColor2D{70, 76, 84, 255});
 			r.SetOutlineThickness(i == zoneSurvolee ? 3.f : 1.f);
 			target.Draw(r);
 			if (aPolice) {
@@ -219,8 +216,7 @@ int nkmain(const NkEntryState &state) {
 
 			char attendu[192];
 			std::snprintf(attendu, sizeof(attendu), "Sous le pointeur, la forme ATTENDUE est : %s",
-						  zoneSurvolee >= 0 ? kZones[zoneSurvolee].libelle
-											: "FLECHE (hors des zones)");
+						  zoneSurvolee >= 0 ? kZones[zoneSurvolee].libelle : "FLECHE (hors des zones)");
 			NkText a(font, attendu, 20u);
 			a.SetFillColor(NkColor2D{235, 180, 60, 255});
 			a.SetPosition({20.f, 60.f});

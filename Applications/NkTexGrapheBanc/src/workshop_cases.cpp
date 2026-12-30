@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// @File    Applications/NkTexGrapheBanc/src/workshop_cases.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// L'ATELIER SANS SON ECRAN (NkTexWorkshop) : ce que les boutons, les curseurs, le canevas, le
-// fichier et la phrase font a la matiere, et les images calculees sur l'autre fil.
+/**
+ * @file workshop_cases.cpp
+ * @brief @File    Applications/NkTexGrapheBanc/src/workshop_cases.cpp
+ * @details L'ATELIER SANS SON ECRAN (NkTexWorkshop) : ce que les boutons, les curseurs, le canevas, le
+ *          fichier et la phrase font a la matiere, et les images calculees sur l'autre fil.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "ai.h"
 
@@ -28,11 +29,13 @@ namespace {
 		for (const char *x : t)
 			NkFputs(x, NkStdStream::NK_StdStream_Output);
 	}
+
 	NkString Text(const NkTexWorkshop &a) {
 		NkString t;
 		a.doc.Write(t);
 		return t;
 	}
+
 	/// Attend le prochain rendu de la fabrique (30 s au plus : le banc rougit, il ne pend pas).
 	bool Attendre(NkTexRenderWorker &f, NkTexRenderResult &r) {
 		NkChrono t;
@@ -43,6 +46,7 @@ namespace {
 		}
 		return false;
 	}
+
 	bool Pareils(const NkTexPixels &a, const NkTexPixels &b) {
 		bool ok = a.w == b.w && a.h == b.h && a.px.Size() == b.px.Size() && a.px.Size() > 0;
 		for (usize i = 0; ok && i < a.px.Size(); ++i)
@@ -65,17 +69,20 @@ unsigned BenchWorkshop(unsigned *cas) {
 		const NkString before = Text(a);
 		Verified(n == 0 || a.SetColor(n - 1, red), "poser une couleur", a.message.CStr());
 		a.Colors(c);
-		Verified(n == 0 || (c.Size() == n && c[n - 1].c[0] > 0.78f && c[n - 1].c[1] < 0.03f), "la couleur posee est celle qu'on relit", key);
+		Verified(n == 0 || (c.Size() == n && c[n - 1].c[0] > 0.78f && c[n - 1].c[1] < 0.03f),
+				 "la couleur posee est celle qu'on relit", key);
 		Verified(a.NeedsSave(), "une couleur changee est a enregistrer", key);
 		a.Undo();
 		Verified(Text(a) == before, "annuler rend la couleur", key);
 	}
 	{
 		NkTexWorkshop a;
-		Verified(!a.ChoosePreset("zorglub") && !a.open && a.refusal && !a.message.Empty(), "un modele inconnu est refuse et dit");
+		Verified(!a.ChoosePreset("zorglub") && !a.open && a.refusal && !a.message.Empty(),
+				 "un modele inconnu est refuse et dit");
 		a.NewBlank();
 		NkVector<NkTexRampStop> c;
-		Verified(a.open && a.Colors(c) == 1 && a.canvas.NodeCount() == 2, "la matiere vierge : une couleur et la sortie");
+		Verified(a.open && a.Colors(c) == 1 && a.canvas.NodeCount() == 2,
+				 "la matiere vierge : une couleur et la sortie");
 	}
 
 	// ── 2. Un curseur glisse : UN cran ───────────────────────────────────────
@@ -109,7 +116,8 @@ unsigned BenchWorkshop(unsigned *cas) {
 			if (const graph::NkNode *q = a.canvas.RawNodeAt(i); q && q->alive)
 				n = q->id;
 		a.canvas.Find(n)->x += 55.f;
-		Verified(a.ApplyCanvas() && a.doc.Graph().Find(n)->x == a.canvas.Find(n)->x, "un noeud bouge sur la toile bouge dans le document", a.message.CStr());
+		Verified(a.ApplyCanvas() && a.doc.Graph().Find(n)->x == a.canvas.Find(n)->x,
+				 "un noeud bouge sur la toile bouge dans le document", a.message.CStr());
 		graph::NkGraphValue v;
 		v.type = a.canvas.Find(n)->sockets[0].type;
 		v.text = NkString("pas_une_valeur");
@@ -118,7 +126,9 @@ unsigned BenchWorkshop(unsigned *cas) {
 		const NkString before = Text(a);
 		const bool ok = a.ApplyCanvas();
 		const graph::NkGraphValue *w = a.canvas.FindProp(n, nat->settings[0].name);
-		Verified(!ok && a.refusal && !a.message.Empty() && Text(a) == before && (!w || !(w->text == NkString("pas_une_valeur"))), "un geste refuse est dit, et la toile redevient le document", a.message.CStr());
+		Verified(!ok && a.refusal && !a.message.Empty() && Text(a) == before &&
+					 (!w || !(w->text == NkString("pas_une_valeur"))),
+				 "un geste refuse est dit, et la toile redevient le document", a.message.CStr());
 	}
 
 	// ── 4. Le fichier ────────────────────────────────────────────────────────
@@ -129,8 +139,10 @@ unsigned BenchWorkshop(unsigned *cas) {
 		a.Apply("variante taille=0.5");
 		Verified(a.NeedsSave(), "modifiee : a enregistrer");
 		Verified(a.Save(F) && !a.NeedsSave(), "enregistree", a.message.CStr());
-		Verified(o.Open(F) && Text(o) == Text(a) && o.open && !o.NeedsSave(), "rouverte a l'identique", o.message.CStr());
-		Verified(!o.Open("Build/nexiste_pas.nktexg") && o.refusal && Text(o) == Text(a), "un fichier absent est dit, la matiere reste");
+		Verified(o.Open(F) && Text(o) == Text(a) && o.open && !o.NeedsSave(), "rouverte a l'identique",
+				 o.message.CStr());
+		Verified(!o.Open("Build/nexiste_pas.nktexg") && o.refusal && Text(o) == Text(a),
+				 "un fichier absent est dit, la matiere reste");
 		Verified(!a.Save("Z:/nulle/part/x.nktexg") && a.refusal, "un chemin impossible est dit");
 	}
 
@@ -139,13 +151,15 @@ unsigned BenchWorkshop(unsigned *cas) {
 		NkTexWorkshop a;
 		a.Ask("un sol en marbre blanc");
 		Verified(a.IsWaiting() && a.Session().Messages().Size() >= 2, "la demande attend une reponse");
-		Verified(a.SolveWithoutModel() && a.open && !a.IsWaiting() && !a.message.Empty() && a.canvas.NodeCount() > 2, "marbre blanc, sans modele", a.message.CStr());
+		Verified(a.SolveWithoutModel() && a.open && !a.IsWaiting() && !a.message.Empty() && a.canvas.NodeCount() > 2,
+				 "marbre blanc, sans modele", a.message.CStr());
 		const uint32 crans = a.doc.UndoCount();
 		a.Ask("plus sombre et un peu de mousse");
 		Verified(a.SolveWithoutModel() && a.doc.UndoCount() == crans + 1, "une retouche est un cran", a.message.CStr());
 		const NkString before = Text(a);
 		a.Ask("zblorg krafuti");
-		Verified(!a.SolveWithoutModel() && a.refusal && !a.message.Empty() && Text(a) == before, "rien compris : c'est dit, et rien ne bouge", a.message.CStr());
+		Verified(!a.SolveWithoutModel() && a.refusal && !a.message.Empty() && Text(a) == before,
+				 "rien compris : c'est dit, et rien ne bouge", a.message.CStr());
 	}
 
 	// ── 6. La fabrique ───────────────────────────────────────────────────────
@@ -156,7 +170,8 @@ unsigned BenchWorkshop(unsigned *cas) {
 		f.sizeFine = 128;
 		f.Request(a.doc);
 		NkTexRenderResult r;
-		Verified(Attendre(f, r) && r.sketch && r.version == a.doc.Version() && r.error.Empty(), "l'esquisse d'abord", r.error.CStr());
+		Verified(Attendre(f, r) && r.sketch && r.version == a.doc.Version() && r.error.Empty(), "l'esquisse d'abord",
+				 r.error.CStr());
 		NkSnprintf(b, sizeof(b), "%u vignettes, %u noeuds", (uint32)r.thumbnails.Size(), a.canvas.NodeCount());
 		Verified(r.thumbnails.Size() == a.canvas.NodeCount(), "une vignette par noeud", b);
 		Verified(Attendre(f, r) && !r.sketch && r.version == a.doc.Version(), "le rendu fin ensuite");
@@ -178,7 +193,8 @@ unsigned BenchWorkshop(unsigned *cas) {
 				break;
 		}
 		NkSnprintf(b, sizeof(b), "%u rendus, version %u sur %u", recus, r.version, a.doc.Version());
-		Verified(r.version == a.doc.Version() && !r.sketch && recus <= 20, "le dernier rendu est la derniere version", b);
+		Verified(r.version == a.doc.Version() && !r.sketch && recus <= 20, "le dernier rendu est la derniere version",
+				 b);
 		// la bibliotheque
 		f.LibraryThumbnails(48);
 		uint32 recu = 0, full = 0, i = 0;

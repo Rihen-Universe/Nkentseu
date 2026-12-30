@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// @File    Applications/NkTexGrapheBanc/src/gap_cases.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LA COPIE DU CANEVAS ET LE DOCUMENT (NkTexDiff) : ce qu'une souris fait a la copie doit arriver
-// au document, en commandes et en UN cran d'annulation. La comparaison ne se sert pas du code
-// eprouve : chaque graphe est reduit a une SIGNATURE (nature, place, reglages, fils) triee.
+/**
+ * @file gap_cases.cpp
+ * @brief @File    Applications/NkTexGrapheBanc/src/gap_cases.cpp
+ * @details LA COPIE DU CANEVAS ET LE DOCUMENT (NkTexDiff) : ce qu'une souris fait a la copie doit arriver
+ *          au document, en commandes et en UN cran d'annulation. La comparaison ne se sert pas du code
+ *          eprouve : chaque graphe est reduit a une SIGNATURE (nature, place, reglages, fils) triee.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "ai.h"
 
@@ -28,6 +29,7 @@ namespace {
 		for (const char *x : t)
 			NkFputs(x, NkStdStream::NK_StdStream_Output);
 	}
+
 	bool Before(const NkString &a, const NkString &b) {
 		const usize n = a.Length() < b.Length() ? a.Length() : b.Length();
 		for (usize i = 0; i < n; ++i)
@@ -35,11 +37,13 @@ namespace {
 				return (uint8)a[i] < (uint8)b[i];
 		return a.Length() < b.Length();
 	}
+
 	NkString Repere(const graph::NkNode &n) {
 		char b[160];
 		NkSnprintf(b, sizeof(b), "%s@%.1f,%.1f", n.type.CStr(), (double)n.x, (double)n.y);
 		return NkString(b);
 	}
+
 	NkString Said(const graph::NkGraphValue *v) {
 		NkString o;
 		if (!v || !v->IsSet())
@@ -52,6 +56,7 @@ namespace {
 		o.Append(v->numbers.Size() ? "" : v->text.CStr());
 		return o;
 	}
+
 	/// Le graphe, sans aucun nom ni identite.
 	NkString Signature(const graph::NkNodeGraph &g) {
 		NkVector<NkString> l;
@@ -72,7 +77,8 @@ namespace {
 					s.Append(" ");
 					s.Append(n->sockets[k].name);
 					s.Append(":");
-					s.Append(Said(g.SocketDefault(n->id, n->sockets[k].name.CStr(), graph::NkSocketDir::NK_SocketDir_Input)));
+					s.Append(Said(
+						g.SocketDefault(n->id, n->sockets[k].name.CStr(), graph::NkSocketDir::NK_SocketDir_Input)));
 					if (const graph::NkLink *f = g.IncomingOf(n->id, (int32)k))
 						if (const graph::NkNode *d = g.Find(f->fromNode)) {
 							s.Append("<-");
@@ -96,27 +102,32 @@ namespace {
 		}
 		return o;
 	}
+
 	NkString Text(const NkTexDocument &d) {
 		NkString t;
 		d.Write(t, true);
 		return t;
 	}
+
 	/// Joue la copie, et veut : le document EST la copie, en un cran, et « annuler » rend l'avant.
 	void Played(NkTexDocument &d, const graph::NkNodeGraph &copy, const char *name) {
 		const NkString before = Text(d);
 		const uint32 crans = d.UndoCount();
 		NkString r;
 		const bool ok = NkTexApplyDiff(d, copy, r);
-		Verified(ok && Signature(d.Graph()) == Signature(copy), name, r.Empty() ? "le document n'est pas la copie" : r.CStr());
+		Verified(ok && Signature(d.Graph()) == Signature(copy), name,
+				 r.Empty() ? "le document n'est pas la copie" : r.CStr());
 		Verified(d.UndoCount() == crans + 1, "un seul cran d'annulation", name);
 		d.Undo();
 		Verified(Text(d) == before, "annuler rend le document d'avant", name);
 		d.Redo();
 		Verified(Signature(d.Graph()) == Signature(copy), "retablir rend la copie", name);
 	}
+
 	graph::NkNodeId Premier(const graph::NkNodeGraph &g, uint32 rank) {
 		for (uint32 i = 0; i < g.RawNodeCount(); ++i)
-			if (const graph::NkNode *n = g.RawNodeAt(i); n && n->alive && !(n->type == NkString("sortie")) && rank-- == 0)
+			if (const graph::NkNode *n = g.RawNodeAt(i);
+				n && n->alive && !(n->type == NkString("sortie")) && rank-- == 0)
 				return n->id;
 		return graph::NK_NODE_INVALID;
 	}
@@ -132,7 +143,8 @@ unsigned BenchGap(unsigned *cas) {
 		graph::NkNodeGraph c = d.Graph();
 		NkVector<NkString> l;
 		NkTexDiff(d, c, l);
-		Verified(l.Size() == 0 && !NkTexApplyDiff(d, c, r) && r.Empty(), "une copie intacte n'ecrit rien", l.Size() ? l[0].CStr() : key);
+		Verified(l.Size() == 0 && !NkTexApplyDiff(d, c, r) && r.Empty(), "une copie intacte n'ecrit rien",
+				 l.Size() ? l[0].CStr() : key);
 		uint32 vivants = c.NodeCount();
 		// bouger, regler une constante, couper un fil
 		const graph::NkNodeId a = Premier(c, 0);
@@ -151,10 +163,13 @@ unsigned BenchGap(unsigned *cas) {
 	{
 		NkTexDocument d, v;
 		NkString r;
-		const char *base = "ajouter bruit veines\najouter rampe teinte\nrelier veines -> teinte\nrelier teinte -> sortie.couleur\nplacer veines 0 0\nplacer teinte 300 0\nplacer sortie 700 0";
+		const char *base = "ajouter bruit veines\najouter rampe teinte\nrelier veines -> teinte\nrelier teinte -> "
+						   "sortie.couleur\nplacer veines 0 0\nplacer teinte 300 0\nplacer sortie 700 0";
 		Verified(d.ExecuteText(base, r, true) == 0, "document de depart", r.CStr());
 		v.ExecuteText(base, r, true);
-		v.ExecuteText("ajouter melange neuf\nplacer neuf 500 40\nregler neuf dessus=#204060\nrelier teinte -> neuf.fond\nrelier neuf -> sortie.couleur", r, true);
+		v.ExecuteText("ajouter melange neuf\nplacer neuf 500 40\nregler neuf dessus=#204060\nrelier teinte -> "
+					  "neuf.fond\nrelier neuf -> sortie.couleur",
+					  r, true);
 		Verified(v.FindNode("neuf") != graph::NK_NODE_INVALID, "le document temoin", r.CStr());
 		// la meme chose a la souris : la copie recoit un noeud cree comme le document les cree
 		graph::NkNodeGraph c = v.Graph();
@@ -201,7 +216,8 @@ unsigned BenchGap(unsigned *cas) {
 		c.SetProp(Premier(c, 0), NkTexFindKind("bruit")->settings[0].name, v);
 		c.Find(Premier(c, 0))->x += 10.f;
 		const NkString before = Text(d);
-		Verified(!NkTexApplyDiff(d, c, r) && !r.Empty() && Text(d) == before, "une valeur refusee laisse le document intact", r.CStr());
+		Verified(!NkTexApplyDiff(d, c, r) && !r.Empty() && Text(d) == before,
+				 "une valeur refusee laisse le document intact", r.CStr());
 	}
 	if (cas)
 		*cas = sCase;

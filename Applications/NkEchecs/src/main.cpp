@@ -1,14 +1,14 @@
-// =============================================================================
-// NkEchecs — point d'entree, et RIEN D'AUTRE
-//
-//   Echecs/NkEchecsRegles.{h,cpp}   les regles       — sans dessin ni fenetre
-//   Echecs/NkEchecsEcran.{h,cpp}    palette+dessin   — ne decide rien
-//   Echecs/NkEchecsJeu.{h,cpp}      l'application    — le seul a modifier l'etat
-//   Echecs/NkEchecsBanc.{h,cpp}     le banc          — adosse aux valeurs perft
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkEchecs — point d'entree, et RIEN D'AUTRE
+ * @details Echecs/NkEchecsRegles.{h,cpp}   les regles       — sans dessin ni fenetre
+ *          Echecs/NkEchecsEcran.{h,cpp}    palette+dessin   — ne decide rien
+ *          Echecs/NkEchecsJeu.{h,cpp}      l'application    — le seul a modifier l'etat
+ *          Echecs/NkEchecsBanc.{h,cpp}     le banc          — adosse aux valeurs perft
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "Echecs/NkEchecsJeu.h"
 
 // NKMain.h fournit le point d'entree NATIF de chaque plateforme. Sans lui, tout

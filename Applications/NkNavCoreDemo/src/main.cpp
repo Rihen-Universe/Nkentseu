@@ -1,30 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Applications/NkNavCoreDemo/src/main.cpp
-// =============================================================================
-// Preuve d'exécution réelle du CŒUR du système de navigation
-// (Kernel/Runtime/NKNavigation/NkNavMesh.h/.cpp) — génération de NavMesh +
-// pathfinding A* — DÉCOUPLÉE de Noge/ECS (zéro dépendance à `Noge`, à
-// `NkNavAgentComponent`/`NkNavigationSystem`).
-//
-// Raison d'être de cette démo SÉPARÉE de `Engine/Noge/Applications/NkNavDemo`
-// (l'intégration ECS complète) : au moment de ce chantier, la lib `Noge`
-// dans son ensemble ne compile pas — 3 fichiers SANS RAPPORT avec la
-// navigation (`Noge/Doc/NkVectorDocument.cpp`, `Noge/IO/NkSVGIO.cpp` —
-// ambiguïté `NkColor` dans `Noge/Color/NkColorManager.h` — et
-// `Noge/ECS/Replication/NkNetWorld.cpp`, chantier NKNetwork d'un AUTRE agent
-// en cours d'écriture en parallèle) cassent le lien de tout exécutable qui
-// dépend de `Noge`, y compris `NkNavDemo`. Cette démo prouve que le CŒUR du
-// système de navigation (module 1+2 du jalon : NavMesh + A*) fonctionne
-// réellement, indépendamment de ce blocage externe. Voir
-// Engine/Noge/ROADMAP.md (pilier "Navigation IA") pour le détail complet,
-// y compris le statut de `NkNavDemo` (intégration ECS, code écrit et compile
-// individuellement, exécution bloquée tant que `Noge` ne compile pas).
-//
-// Contourne le blocage de `jenga test` (politique de workspace), même schéma
-// que les autres démos console de ce dépôt — application console avec
-// assertions manuelles, pas une TestSuite.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief Preuve d'exécution réelle du CŒUR du système de navigation
+ *        (Kernel/Runtime/NKNavigation/NkNavMesh.h/.cpp) — génération de NavMesh +
+ *        pathfinding A* — DÉCOUPLÉE de Noge/ECS (zéro dépendance à `Noge`, à
+ *        `NkNavAgentComponent`/`NkNavigationSystem`).
+ * @details Raison d'être de cette démo SÉPARÉE de `Engine/Noge/Applications/NkNavDemo`
+ *          (l'intégration ECS complète) : au moment de ce chantier, la lib `Noge`
+ *          dans son ensemble ne compile pas — 3 fichiers SANS RAPPORT avec la
+ *          navigation (`Noge/Doc/NkVectorDocument.cpp`, `Noge/IO/NkSVGIO.cpp` —
+ *          ambiguïté `NkColor` dans `Noge/Color/NkColorManager.h` — et
+ *          `Noge/ECS/Replication/NkNetWorld.cpp`, chantier NKNetwork d'un AUTRE agent
+ *          en cours d'écriture en parallèle) cassent le lien de tout exécutable qui
+ *          dépend de `Noge`, y compris `NkNavDemo`. Cette démo prouve que le CŒUR du
+ *          système de navigation (module 1+2 du jalon : NavMesh + A*) fonctionne
+ *          réellement, indépendamment de ce blocage externe. Voir
+ *          Engine/Noge/ROADMAP.md (pilier "Navigation IA") pour le détail complet,
+ *          y compris le statut de `NkNavDemo` (intégration ECS, code écrit et compile
+ *          individuellement, exécution bloquée tant que `Noge` ne compile pas).
+ *
+ *          Contourne le blocage de `jenga test` (politique de workspace), même schéma
+ *          que les autres démos console de ce dépôt — application console avec
+ *          assertions manuelles, pas une TestSuite.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKNavigation/NKNavigation.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKLogger/NkLog.h"
@@ -69,7 +69,7 @@ namespace {
 	}
 
 	bool SegmentAvoidsObstacles(const NkVec3f &a, const NkVec3f &b, const NkNavObstacle *obstacles,
-								 uint32 count) noexcept {
+								uint32 count) noexcept {
 		constexpr uint32 kSamples = 24;
 		for (uint32 s = 0; s <= kSamples; ++s) {
 			const float32 t = (float32)s / (float32)kSamples;
@@ -117,7 +117,8 @@ int main() {
 		// La ligne droite depart->but passe EXACTEMENT par le centre des 3 obstacles :
 		// preuve que le filtrage a bien retire les triangles recouverts.
 		const NkVec3f straightMid = {0.f, 0.f, 0.f};
-		Check(mesh.FindTriangle(straightMid) >= 0, "S1: FindTriangle repond meme au centre de la zone obstruee (repli robuste)");
+		Check(mesh.FindTriangle(straightMid) >= 0,
+			  "S1: FindTriangle repond meme au centre de la zone obstruee (repli robuste)");
 
 		const NkVec3f start{-8.f, 0.f, -8.f};
 		const NkVec3f goal{8.f, 0.f, 8.f};
@@ -168,7 +169,8 @@ int main() {
 		logger.Infof("   Simulation manuelle : arrivee en %u frames (%.2f s), position finale = (%.3f, %.3f, %.3f)\n",
 					 frame, (double)frame * kDt, pos.x, pos.y, pos.z);
 		Check(wpIdx >= path.Size(), "S1: la simulation manuelle atteint le dernier waypoint avant la limite de frames");
-		Check(!everInsideObstacle, "S1: le deplacement REEL (position echantillonnee a chaque frame) n'entre jamais dans un obstacle");
+		Check(!everInsideObstacle,
+			  "S1: le deplacement REEL (position echantillonnee a chaque frame) n'entre jamais dans un obstacle");
 		Check((pos - goal).Len() <= kArriveRadius + 0.05f, "S1: position finale a portee du but");
 	}
 
@@ -199,7 +201,8 @@ int main() {
 		desc.probeHeight = 10.f;
 
 		const bool built = mesh.Build(desc);
-		Check(built && mesh.TriangleCount() > 0, "S2: NavMesh genere (le mur ne vide pas tout le mesh, juste une bande)");
+		Check(built && mesh.TriangleCount() > 0,
+			  "S2: NavMesh genere (le mur ne vide pas tout le mesh, juste une bande)");
 
 		const NkVec3f start{-8.f, 0.f, 0.f};
 		const NkVec3f goal{8.f, 0.f, 0.f};

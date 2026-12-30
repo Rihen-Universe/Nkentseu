@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// CameraGLTexture.cpp
-// -----------------------------------------------------------------------------
-// Implementation : glGenTextures + glTexImage2D(GL_RGBA8) en Create,
-// glTexSubImage2D en Update. Linear + clamp-to-edge.
-// =============================================================================
+/**
+ * @file CameraGLTexture.cpp
+ * @brief Implementation : glGenTextures + glTexImage2D(GL_RGBA8) en Create,
+ *        glTexSubImage2D en Update. Linear + clamp-to-edge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

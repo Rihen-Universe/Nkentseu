@@ -1,18 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// CameraViewerDemo.cpp -- Visualiseur plein ecran d'une camera physique.
-//
-// Refonte OpenGL pur (glad) : aucune dependance sur NkTexture / NkSprite /
-// NkIRenderer2D (cf bug NkTextureSetBackend non appele par les backends 2D
-// dans NKCanvas, qui logge "No backend registered" a chaque LoadFromImage).
-//
-// Pipeline : GLContext + CameraGLTexture + FullscreenBlit, modele Pong.
-//
-// Raccourcis :
-//   P     : prise de photo PNG (NkCameraSystem::SaveFrameToFile)
-//   R     : demarre / arrete un enregistrement NK_Mode_Image_Sequence_Only
-//   Echap : quitte la demo
-// =============================================================================
+/**
+ * @file CameraViewerDemo.cpp
+ * @brief CameraViewerDemo.cpp -- Visualiseur plein ecran d'une camera physique.
+ * @details Refonte OpenGL pur (glad) : aucune dependance sur NkTexture / NkSprite /
+ *          NkIRenderer2D (cf bug NkTextureSetBackend non appele par les backends 2D
+ *          dans NKCanvas, qui logge "No backend registered" a chaque LoadFromImage).
+ *
+ *          Pipeline : GLContext + CameraGLTexture + FullscreenBlit, modele Pong.
+ *
+ *          Raccourcis :
+ *            P     : prise de photo PNG (NkCameraSystem::SaveFrameToFile)
+ *            R     : demarre / arrete un enregistrement NK_Mode_Image_Sequence_Only
+ *            Echap : quitte la demo
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "Viewer/CameraViewerDemo.h"
 
@@ -144,9 +145,9 @@ namespace nkentseu {
 				if (state.args[i] == "--brut" || state.args[i] == "--raw")
 					camCfg.flipHorizontal = false;
 			}
-			logger.Infof("[Viewer] Image %s.",
-						 camCfg.flipHorizontal ? "MIROITEE (defaut ; --brut pour l'image du capteur)"
-											   : "BRUTE, telle que livree par le capteur");
+			logger.Infof("[Viewer] Image %s.", camCfg.flipHorizontal
+												   ? "MIROITEE (defaut ; --brut pour l'image du capteur)"
+												   : "BRUTE, telle que livree par le capteur");
 			if (!cam.StartStreaming(camCfg)) {
 				logger.Warnf("[Viewer] StartStreaming a echoue : %s", cam.GetLastError().CStr());
 			}
@@ -174,8 +175,8 @@ namespace nkentseu {
 				// ESSAI D'INTERVENTION (2026-08-15) : `--timer` force la
 				// resolution de minuterie a 1 ms. Sert a tester si la variance
 				// de debit (35-55 img/s) vient de la quantification du sommeil.
-				if (a[0] == '-' && a[1] == '-' && a[2] == 't' && a[3] == 'i' && a[4] == 'm' &&
-					a[5] == 'e' && a[6] == 'r' && a[7] == '\0') {
+				if (a[0] == '-' && a[1] == '-' && a[2] == 't' && a[3] == 'i' && a[4] == 'm' && a[5] == 'e' &&
+					a[6] == 'r' && a[7] == '\0') {
 					timerFin = true;
 					continue;
 				}

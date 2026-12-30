@@ -1,61 +1,61 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Applications/NkMsaaDeviceCheck/src/main.cpp
-// =============================================================================
-// LE CONTRAT DIT-IL LA VERITE SUR UNE VRAIE CARTE ? (mode complet)
-// -----------------------------------------------------------------------------
-// NkMsaaContractCheck mesure le CONTRAT sans peripherique : il prouve que
-// demander 3 echantillons est REFUSABLE. Il ne prouve pas que le refus
-// correspond a ce que la carte fait vraiment.
-//
-// Ce banc-ci ferme la moitie manquante. Pour chaque nombre d'echantillons :
-//   attendu = caps.SupportsSamples(s)
-//   obtenu  = CreateTexture(desc avec samples = s).IsValid()
-//   exigence : obtenu == attendu
-//
-// LES DEUX DIRECTIONS D'ERREUR N'ONT PAS LE MEME SENS
-// -----------------------------------------------------------------------------
-//   attendu=NON, obtenu=OUI  -> LE MENSONGE VISE. La carte a accepte une valeur
-//     que le contrat refuse : elle a tres probablement degrade en silence, et
-//     l'appelant croit avoir du MSAA. C'est le defaut des neuf capacites.
-//   attendu=OUI, obtenu=NON  -> le contrat est trop optimiste : il promet ce que
-//     la carte refuse. Moins dangereux, faux quand meme.
-// Les deux sont des echecs. Ils sont NOMMES separement.
-//
-// IGNORE N'EST PAS VERT, ET C'EST LA RAISON D'ETRE DU CODE 77
-// -----------------------------------------------------------------------------
-// Un banc qui exige un GPU sera saute sur une machine qui n'en a pas, ou dont le
-// pilote refuse. UN BANC IGNORE QUI RAPPORTE VERT EST EXACTEMENT LE MENSONGE QUE
-// CE CHANTIER TRAQUE : on croit avoir mesure.
-//   0  le contrat dit la verite sur cette carte
-//   1  le contrat MENT -- voir les lignes [FAIL]
-//   77 IGNORE : rien n'a pu etre mesure. NI succes, NI echec. Le verificateur le
-//      compte a part et le NOMME sur sa ligne de verdict.
-//
-// Et un precedent a ne pas suivre : NkGpuProbe rend 1 quand aucun device n'est
-// disponible -- il confond " pas de carte " avec " la carte est cassee ". C'est
-// le symetrique du meme defaut : un faux ECHEC au lieu d'un faux vert.
-//
-// LE TEMOIN, ET POURQUOI IL PASSE AVANT TOUTE ACCUSATION
-// -----------------------------------------------------------------------------
-// " Un defaut injecte qui n'en est pas un fait croire que le controle est
-// aveugle. Avant de conclure qu'un controle ne voit rien, prouver que ce qu'on
-// lui a montre etait visible. " Le symetrique s'applique ici, et il mord plus
-// fort : avant de conclure que le contrat MENT, prouver que la question POUVAIT
-// etre posee.
-//
-// Si une texture 64x64 RGBA8 render-target a UN SEUL echantillon ne peut pas
-// etre creee sur ce peripherique, alors AUCUNE ne le peut, et les huit autres
-// valeurs vont toutes rendre " le contrat PROMET, la carte REFUSE " -- huit
-// accusations, zero mesure. Ce banc dirait " le contrat ment " alors qu'il n'a
-// rien mesure du contrat. C'est " une supposition consignee comme mesure se
-// propage avec l'autorite d'une mesure ", en huit exemplaires.
-//
-// Donc : le temoin a 1 echantillon tourne EN PREMIER, et son echec est un
-// IGNORE, jamais un ECHEC. Un peripherique qui refuse la texture la plus banale
-// qui soit ne permet pas de conclure sur le MSAA ; le banc le DIT et se tait sur
-// le reste. Sa ligne [IGNORE] porte la raison, distincte de " aucune carte ".
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief LE CONTRAT DIT-IL LA VERITE SUR UNE VRAIE CARTE ? (mode complet)
+ * @details NkMsaaContractCheck mesure le CONTRAT sans peripherique : il prouve que
+ *          demander 3 echantillons est REFUSABLE. Il ne prouve pas que le refus
+ *          correspond a ce que la carte fait vraiment.
+ *
+ *          Ce banc-ci ferme la moitie manquante. Pour chaque nombre d'echantillons :
+ *            attendu = caps.SupportsSamples(s)
+ *            obtenu  = CreateTexture(desc avec samples = s).IsValid()
+ *            exigence : obtenu == attendu
+ *
+ *          LES DEUX DIRECTIONS D'ERREUR N'ONT PAS LE MEME SENS
+ *
+ *            attendu=NON, obtenu=OUI  -> LE MENSONGE VISE. La carte a accepte une valeur
+ *              que le contrat refuse : elle a tres probablement degrade en silence, et
+ *              l'appelant croit avoir du MSAA. C'est le defaut des neuf capacites.
+ *            attendu=OUI, obtenu=NON  -> le contrat est trop optimiste : il promet ce que
+ *              la carte refuse. Moins dangereux, faux quand meme.
+ *          Les deux sont des echecs. Ils sont NOMMES separement.
+ *
+ *          IGNORE N'EST PAS VERT, ET C'EST LA RAISON D'ETRE DU CODE 77
+ *
+ *          Un banc qui exige un GPU sera saute sur une machine qui n'en a pas, ou dont le
+ *          pilote refuse. UN BANC IGNORE QUI RAPPORTE VERT EST EXACTEMENT LE MENSONGE QUE
+ *          CE CHANTIER TRAQUE : on croit avoir mesure.
+ *            0  le contrat dit la verite sur cette carte
+ *            1  le contrat MENT -- voir les lignes [FAIL]
+ *            77 IGNORE : rien n'a pu etre mesure. NI succes, NI echec. Le verificateur le
+ *               compte a part et le NOMME sur sa ligne de verdict.
+ *
+ *          Et un precedent a ne pas suivre : NkGpuProbe rend 1 quand aucun device n'est
+ *          disponible -- il confond " pas de carte " avec " la carte est cassee ". C'est
+ *          le symetrique du meme defaut : un faux ECHEC au lieu d'un faux vert.
+ *
+ *          LE TEMOIN, ET POURQUOI IL PASSE AVANT TOUTE ACCUSATION
+ *
+ *          " Un defaut injecte qui n'en est pas un fait croire que le controle est
+ *          aveugle. Avant de conclure qu'un controle ne voit rien, prouver que ce qu'on
+ *          lui a montre etait visible. " Le symetrique s'applique ici, et il mord plus
+ *          fort : avant de conclure que le contrat MENT, prouver que la question POUVAIT
+ *          etre posee.
+ *
+ *          Si une texture 64x64 RGBA8 render-target a UN SEUL echantillon ne peut pas
+ *          etre creee sur ce peripherique, alors AUCUNE ne le peut, et les huit autres
+ *          valeurs vont toutes rendre " le contrat PROMET, la carte REFUSE " -- huit
+ *          accusations, zero mesure. Ce banc dirait " le contrat ment " alors qu'il n'a
+ *          rien mesure du contrat. C'est " une supposition consignee comme mesure se
+ *          propage avec l'autorite d'une mesure ", en huit exemplaires.
+ *
+ *          Donc : le temoin a 1 echantillon tourne EN PREMIER, et son echec est un
+ *          IGNORE, jamais un ECHEC. Un peripherique qui refuse la texture la plus banale
+ *          qui soit ne permet pas de conclure sur le MSAA ; le banc le DIT et se tait sur
+ *          le reste. Sa ligne [IGNORE] porte la raison, distincte de " aucune carte ".
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkGraphicsApi.h"
 #include "NKRHI/Core/NkIDevice.h"
@@ -186,7 +186,8 @@ int main() {
 	// facile a ne pas voir. La valeur LUE fait foi dans tout le rapport.
 	const NkGraphicsApi obtenue = dev->GetApi();
 	if (obtenue != retenue) {
-		printf("\n[IGNORE] j ai retenu %s et le device dit %s.\n", NkGraphicsApiName(retenue), NkGraphicsApiName(obtenue));
+		printf("\n[IGNORE] j ai retenu %s et le device dit %s.\n", NkGraphicsApiName(retenue),
+			   NkGraphicsApiName(obtenue));
 		printf("         Un banc qui mesure autre chose que ce qu il annonce est pire\n");
 		printf("         qu un banc absent. Il se tait. Code %d, IGNORE.\n", kIgnore);
 		NkDeviceFactory::Destroy(dev);

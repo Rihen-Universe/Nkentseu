@@ -1,16 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// @File    Applications/NkTexGrapheBanc/src/agent_set.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// UN VRAI MODELE MENE L'ASSISTANT LIBRE : le jeu 4, vingt conversations ecrites avant tout reglage, ou
-// une conversation a soi. C'est exactement l'assistant de NKCraft, sans la fenetre.
-//
-//   NkTexGrapheBanc --agent <modele> <dossier> [numero | "une phrase || une autre"] [carte] [adresse=http://...]
-//
-// Le modele est servi par Ollama (127.0.0.1), au PROCESSEUR sauf si l'on ecrit « carte ». Pour chaque
-// conversation, le dossier recoit une planche (avant en haut, apres en bas ; a plat, puis sur une boule)
-// et un journal. PERSONNE N'EST JUGE ICI : une conversation est reussie quand on l'a regardee.
+/**
+ * @file agent_set.cpp
+ * @brief @File    Applications/NkTexGrapheBanc/src/agent_set.cpp
+ * @details UN VRAI MODELE MENE L'ASSISTANT LIBRE : le jeu 4, vingt conversations ecrites avant tout reglage, ou
+ *          une conversation a soi. C'est exactement l'assistant de NKCraft, sans la fenetre.
+ *
+ *            NkTexGrapheBanc --agent <modele> <dossier> [numero | "une phrase || une autre"] [carte] [adresse=http://...]
+ *
+ *          Le modele est servi par Ollama (127.0.0.1), au PROCESSEUR sauf si l'on ecrit « carte ». Pour chaque
+ *          conversation, le dossier recoit une planche (avant en haut, apres en bas ; a plat, puis sur une boule)
+ *          et un journal. PERSONNE N'EST JUGE ICI : une conversation est reussie quand on l'a regardee.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKNetwork/HTTP/NkHTTPClient.h" // winsock avant windows.h
 
@@ -35,6 +36,7 @@ namespace {
 		NkFputs("\n", NkStdStream::NK_StdStream_Output);
 		NkFflush(NkStdStream::NK_StdStream_Output);
 	}
+
 	void Planche(NkTexDocument &before, NkTexDocument &after, const char *path) {
 		NkTexMaps a, b;
 		NkTexImage im;
@@ -46,7 +48,8 @@ namespace {
 
 // UN FAUX OLLAMA POUR REGARDER NKCRAFT : des tours ecrits d'avance, au rythme d'un modele qui ecrit. Rien n'est
 // charge, rien ne sort de la machine. NKCraft le trouve par NK_IA_DOSSIER (voir captures_agent.sh).
-//   NkTexGrapheBanc --faux <port> <secondes> [premier tour : 0 creation, 9 variantes, 11 question, 12 poser et exporter]
+//   NkTexGrapheBanc --faux <port> <secondes> [premier tour : 0 creation, 9 variantes, 11 question, 12 poser et
+//   exporter]
 int BenchFake(int argc, char **argv) {
 	uint32 v[3] = {39701u, 120u, 0u};
 	for (int i = 2; i < argc && i < 5; ++i) {
@@ -54,29 +57,44 @@ int BenchFake(int argc, char **argv) {
 		for (const char *p = argv[i]; *p >= '0' && *p <= '9'; ++p)
 			v[i - 2] = v[i - 2] * 10u + (uint32)(*p - '0');
 	}
+
 	const struct {
 			const char *text, *outil, *arguments;
 	} T[] = {
 		// « une pierre de lave encore chaude »
-		{"Je pars de rien : un bruit pour la roche, puis ses couleurs.", "creer_noeud", "{\"type\":\"bruit\",\"nom\":\"roche\",\"reglages\":{\"echelle_x\":5,\"echelle_y\":5,\"octaves\":5}}"},
-		{"", "creer_noeud", "{\"type\":\"rampe\",\"nom\":\"teinte\",\"reglages\":{\"arrets\":[\"#140f0d\",\"#2e211b\",\"#54382a\"]},\"entrees\":{\"entree\":\"roche.valeur\"},\"vers\":[\"sortie.couleur\"]}"},
+		{"Je pars de rien : un bruit pour la roche, puis ses couleurs.", "creer_noeud",
+		 "{\"type\":\"bruit\",\"nom\":\"roche\",\"reglages\":{\"echelle_x\":5,\"echelle_y\":5,\"octaves\":5}}"},
+		{"", "creer_noeud",
+		 "{\"type\":\"rampe\",\"nom\":\"teinte\",\"reglages\":{\"arrets\":[\"#140f0d\",\"#2e211b\",\"#54382a\"]},"
+		 "\"entrees\":{\"entree\":\"roche.valeur\"},\"vers\":[\"sortie.couleur\"]}"},
 		{"", "relier", "{\"de\":\"roche.valeur\",\"vers\":\"sortie.hauteur\"}"},
 		{"", "regler", "{\"noeud\":\"sortie\",\"reglages\":{\"rugosite\":0.85,\"relief\":10,\"brillance\":2}}"},
 		{"", "regler", "{\"noeud\":\"sortie\",\"reglages\":{\"rugosite\":0.85,\"relief\":10}}"},
-		{"", "poser_couche", "{\"nom\":\"fissures\",\"motif\":\"craquelures\",\"couleur\":\"#f06a18\",\"quantite\":0.12}"},
+		{"", "poser_couche",
+		 "{\"nom\":\"fissures\",\"motif\":\"craquelures\",\"couleur\":\"#f06a18\",\"quantite\":0.12}"},
 		{"", "nommer", "{\"titre\":\"Lave\"}"},
 		{"", "regarder", "{}"},
-		{"Voilà une roche volcanique presque noire, rugueuse, traversée de fissures orange. Je n'ai pas pu la faire briller dans le noir : ce graphe n'a pas de lumière propre.", nullptr, nullptr},
+		{"Voilà une roche volcanique presque noire, rugueuse, traversée de fissures orange. Je n'ai pas pu la faire "
+		 "briller dans le noir : ce graphe n'a pas de lumière propre.",
+		 nullptr, nullptr},
 		// « propose-moi d'autres ambiances »
-		{"", "proposer_variantes", "{\"variantes\":[{\"titre\":\"refroidie\",\"commandes\":\"variante lumiere=0.6 saturation=0.4\"},{\"titre\":\"braise\",\"commandes\":\"variante chaleur=0.8 lumiere=1.4\"},{\"titre\":\"cendre\",\"commandes\":\"couche cendre motif=taches couleur=#8d8a86 quantite=0.4\"}]}"},
-		{"Trois ambiances : refroidie, braise, ou couverte de cendre. Clique sur celle qui te plaît, ou dis-la-moi.", nullptr, nullptr},
+		{"", "proposer_variantes",
+		 "{\"variantes\":[{\"titre\":\"refroidie\",\"commandes\":\"variante lumiere=0.6 "
+		 "saturation=0.4\"},{\"titre\":\"braise\",\"commandes\":\"variante chaleur=0.8 "
+		 "lumiere=1.4\"},{\"titre\":\"cendre\",\"commandes\":\"couche cendre motif=taches couleur=#8d8a86 "
+		 "quantite=0.4\"}]}"},
+		{"Trois ambiances : refroidie, braise, ou couverte de cendre. Clique sur celle qui te plaît, ou dis-la-moi.",
+		 nullptr, nullptr},
 		// « pourquoi elle est si sombre ? »
-		{"Parce que ses couleurs vont du noir au brun foncé. Si tu la veux plus claire, dis-le-moi, ou tire le réglage « lumière » à droite.", nullptr, nullptr},
+		{"Parce que ses couleurs vont du noir au brun foncé. Si tu la veux plus claire, dis-le-moi, ou tire le réglage "
+		 "« lumière » à droite.",
+		 nullptr, nullptr},
 		// « mets-la sur l'objet et donne-moi les images »
 		{"", "poser_sur_objet", "{}"},
 		{"", "exporter", "{\"taille\":1024}"},
 		{"La matière est sur l'objet choisi, et ses images sont dans le projet.", nullptr, nullptr},
 	};
+
 	converse::NkFakeAIServer s;
 	converse::NkFakeAIServer::Model m;
 	m.name = NkString("modele-de-banc:7b");
@@ -116,7 +134,8 @@ int BenchFake(int argc, char **argv) {
 
 int BenchAgentModel(int argc, char **argv) {
 	if (argc < 4) {
-		Dire(NkString("usage : NkTexGrapheBanc --agent <modele> <dossier> [numero | \"une phrase || une autre\"] [carte] [adresse=http://127.0.0.1:11434]"));
+		Dire(NkString("usage : NkTexGrapheBanc --agent <modele> <dossier> [numero | \"une phrase || une autre\"] "
+					  "[carte] [adresse=http://127.0.0.1:11434]"));
 		return 2;
 	}
 	const NkString dossier(argv[3]);
@@ -160,7 +179,10 @@ int BenchAgentModel(int argc, char **argv) {
 		return 3;
 	}
 	const uint32 n = free.Empty() ? (uint32)(sizeof(kJeu4) / sizeof(kJeu4[0])) : 1u;
-	NkString stats(("modèle " + reg.model + (vision ? ", qui lit les images" : "") + (outils == 0 ? ", sans appels d'outils" : "") + (little ? ", petit (outils essentiels)" : "") + "\n").CStr());
+	NkString stats(("modèle " + reg.model + (vision ? ", qui lit les images" : "") +
+					(outils == 0 ? ", sans appels d'outils" : "") + (little ? ", petit (outils essentiels)" : "") +
+					"\n")
+					   .CStr());
 	char b[400];
 	for (uint32 k = 0; k < n; ++k) {
 		if (single && single != k + 1u)
@@ -195,11 +217,13 @@ int BenchAgentModel(int argc, char **argv) {
 				for (; views < f.agent.Steps().Size(); ++views) {
 					const NkTexStep &e = f.agent.Steps()[views];
 					Dire(NkString("    ") + e.line);
-					log = log + NkString("    ") + e.line + NkString("\n        ") + e.tool + NkString(" ") + e.arguments + NkString("\n        => ") + e.result + NkString("\n");
+					log = log + NkString("    ") + e.line + NkString("\n        ") + e.tool + NkString(" ") +
+						  e.arguments + NkString("\n        => ") + e.result + NkString("\n");
 				}
 			}
 			Dire(f.agent.Answer());
-			NkSnprintf(b, sizeof(b), "(%u tours, %u changements, %u refus, %u cran)\n\n", f.agent.Turns(), f.agent.Changes(), f.agent.Refusal(), a.doc.UndoCount() - crans);
+			NkSnprintf(b, sizeof(b), "(%u tours, %u changements, %u refus, %u cran)\n\n", f.agent.Turns(),
+					   f.agent.Changes(), f.agent.Refusal(), a.doc.UndoCount() - crans);
 			log = log + f.agent.Answer() + NkString("\n") + NkString(b);
 		}
 		NkString doc;
@@ -207,11 +231,17 @@ int BenchAgentModel(int argc, char **argv) {
 		NkSnprintf(b, sizeof(b), "/jeu4_%02u", k + 1u);
 		const NkString base = dossier + NkString(b);
 		Planche(before, a.doc, (base + NkString(".png")).CStr());
-		NkFile::WriteAllText((base + NkString(".txt")).CStr(), (log + NkString("── À L'ŒIL : ") + NkString(c.oeil) + NkString("\n── DOCUMENT\n") + doc).CStr());
-		NkSnprintf(b, sizeof(b), "%02u  %.0f s, %llu jetons lus, %llu écrits%s  ", k + 1u, t.Elapsed().ToSeconds(), (unsigned long long)f.tokensInput, (unsigned long long)f.tokensOutput, f.Native() ? "" : ", outils en texte");
-		stats = stats + NkString(b) + NkString(c.phrases) + NkString("\n      à l'œil : ") + NkString(c.oeil) + NkString("\n      il dit : ") + f.agent.Answer() + NkString("\n");
+		NkFile::WriteAllText(
+			(base + NkString(".txt")).CStr(),
+			(log + NkString("── À L'ŒIL : ") + NkString(c.oeil) + NkString("\n── DOCUMENT\n") + doc).CStr());
+		NkSnprintf(b, sizeof(b), "%02u  %.0f s, %llu jetons lus, %llu écrits%s  ", k + 1u, t.Elapsed().ToSeconds(),
+				   (unsigned long long)f.tokensInput, (unsigned long long)f.tokensOutput,
+				   f.Native() ? "" : ", outils en texte");
+		stats = stats + NkString(b) + NkString(c.phrases) + NkString("\n      à l'œil : ") + NkString(c.oeil) +
+				NkString("\n      il dit : ") + f.agent.Answer() + NkString("\n");
 		Dire(NkString(b));
-		NkFile::WriteAllText((dossier + NkString("/bilan.txt")).CStr(), stats.CStr()); // a chaque conversation : une coupure ne perd rien
+		NkFile::WriteAllText((dossier + NkString("/bilan.txt")).CStr(),
+							 stats.CStr()); // a chaque conversation : une coupure ne perd rien
 	}
 	return 0;
 }

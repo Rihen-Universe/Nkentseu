@@ -1,14 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Apps.cpp -- Point d'entree de NkCameraDemos.
-//
-// Parse --demo=<name> dans state.args et delegue a la demo correspondante.
-//   --demo=viewer  : flux camera 0 plein ecran (defaut)
-//   --demo=multi   : grille 2x2 de cameras
-//   --demo=format  : test cross-format ConvertToRGBA8 (frames synthetiques)
-//
-// Le pattern reproduit Renderer2dExample : nkmain unique, NKENTSEU_DEFINE_APP_DATA.
-// =============================================================================
+/**
+ * @file Apps.cpp
+ * @brief Apps.cpp -- Point d'entree de NkCameraDemos.
+ * @details Parse --demo=<name> dans state.args et delegue a la demo correspondante.
+ *            --demo=viewer  : flux camera 0 plein ecran (defaut)
+ *            --demo=multi   : grille 2x2 de cameras
+ *            --demo=format  : test cross-format ConvertToRGBA8 (frames synthetiques)
+ *
+ *          Le pattern reproduit Renderer2dExample : nkmain unique, NKENTSEU_DEFINE_APP_DATA.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkEntry.h"
 #include "NKWindow/Core/NkMain.h"

@@ -1,30 +1,28 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Gemcrush/Ui/NkGemScreens.h
-// DESCRIPTION: Écrans hors partie — barre de titre personnalisée, menu
-//              principal, carte d'aventure.
-//
-//              LA BARRE DE TITRE EST UNE ZONE SÛRE COMME UNE AUTRE. Elle n'a
-//              pas d'API à part : l'application ajoute sa hauteur à l'inset
-//              HAUT, et toute la mise en page l'évite déjà. Un mécanisme de
-//              plus aurait été un mécanisme de plus à tenir d'accord avec
-//              l'encoche des téléphones.
-//
-//              LA CARTE PARTAGE SA GÉOMÉTRIE ENTRE LE DESSIN ET LE CLIC.
-//              NkGemMapGeometry calcule la position d'un nœud ; DrawAdventureMap
-//              dessine à partir d'elle et HitTest désigne à partir d'elle. Deux
-//              copies auraient divergé au premier ajustement, et le symptôme
-//              aurait été « le clic tombe à côté », qu'on aurait cherché dans
-//              l'entrée.
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-27
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGemScreens.h
+ * @brief FICHIER: Gemcrush/Ui/NkGemScreens.h
+ *        Écrans hors partie — barre de titre personnalisée, menu
+ *        principal, carte d'aventure.
+ * @details LA BARRE DE TITRE EST UNE ZONE SÛRE COMME UNE AUTRE. Elle n'a
+ *          pas d'API à part : l'application ajoute sa hauteur à l'inset
+ *          HAUT, et toute la mise en page l'évite déjà. Un mécanisme de
+ *          plus aurait été un mécanisme de plus à tenir d'accord avec
+ *          l'encoche des téléphones.
+ *
+ *          LA CARTE PARTAGE SA GÉOMÉTRIE ENTRE LE DESSIN ET LE CLIC.
+ *          NkGemMapGeometry calcule la position d'un nœud ; DrawAdventureMap
+ *          dessine à partir d'elle et HitTest désigne à partir d'elle. Deux
+ *          copies auraient divergé au premier ajustement, et le symptôme
+ *          aurait été « le clic tombe à côté », qu'on aurait cherché dans
+ *          l'entrée.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
-#ifndef NKENTSEU_GAME_UI_NKGEMSCREENS_H
-#define NKENTSEU_GAME_UI_NKGEMSCREENS_H
+#ifndef __NKENTSEU_GEMCRUSH_NKGEMSCREENS_H__
+#define __NKENTSEU_GEMCRUSH_NKGEMSCREENS_H__
 
 #include "Gemcrush/Ui/NkGemHud.h"
 #include "Gemcrush/NkGemLevels.h"
@@ -61,10 +59,10 @@ namespace nkentseu {
 			// Menu principal
 			// =============================================================
 			struct NkGemMenuButtons {
-					NkRect play{0.f, 0.f, 0.f, 0.f};	 ///< aventure (reprend au niveau courant)
+					NkRect play{0.f, 0.f, 0.f, 0.f};	  ///< aventure (reprend au niveau courant)
 					NkRect quickPlay{0.f, 0.f, 0.f, 0.f}; ///< partie libre en mode chrono
-					NkRect sound{0.f, 0.f, 0.f, 0.f};	 ///< bascule son
-					NkRect reset{0.f, 0.f, 0.f, 0.f};	 ///< efface la progression
+					NkRect sound{0.f, 0.f, 0.f, 0.f};	  ///< bascule son
+					NkRect reset{0.f, 0.f, 0.f, 0.f};	  ///< efface la progression
 			};
 
 			NkGemMenuButtons NkGemDrawMainMenu(nkgui::NkGuiDrawList &dl, const NkGemFonts &fonts,
@@ -76,8 +74,8 @@ namespace nkentseu {
 			// =============================================================
 			struct NkGemMapGeometry {
 					NkRect viewport{0.f, 0.f, 0.f, 0.f};
-					float32 scroll = 0.f;	  ///< défilement courant (pixels)
-					float32 spacing = 96.f;	  ///< distance verticale entre deux nœuds
+					float32 scroll = 0.f;	///< défilement courant (pixels)
+					float32 spacing = 96.f; ///< distance verticale entre deux nœuds
 					float32 nodeRadius = 26.f;
 					float32 amplitude = 70.f; ///< largeur du serpentin
 					int32 levelCount = NK_GEM_LEVEL_COUNT;
@@ -110,4 +108,4 @@ namespace nkentseu {
 	} // namespace game
 } // namespace nkentseu
 
-#endif // NKENTSEU_GAME_UI_NKGEMSCREENS_H
+#endif // __NKENTSEU_GEMCRUSH_NKGEMSCREENS_H__

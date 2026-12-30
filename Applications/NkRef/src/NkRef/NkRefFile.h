@@ -1,29 +1,34 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkRefFile.h
+ * @brief le fichier .nkref : la planche ENTIÈRE dans un seul fichier.
+ * @details Règle de la mission : les images sont EMBARQUÉES (les octets du fichier
+ *          source, tels quels — PNG/JPEG intacts), jamais des chemins qui meurent au
+ *          premier déplacement de dossier. Une planche doit se rouvrir sur une autre
+ *          machine. Corollaire heureux : le plafond d'affichage 4096 px ne perd RIEN,
+ *          les octets d'origine restent dans le fichier.
+ *
+ *          Format binaire NKRF v1, little-endian, ordre d'écriture FIXE : deux
+ *          enregistrements successifs de la même planche produisent des OCTETS
+ *          IDENTIQUES (le test de round-trip qui a validé les scènes du modeleur).
+ *
+ *            'N''K''R''F'  u32 version=1
+ *            f32 view.cx, view.cy, view.zoom   u8 themeSombre  u8 pad[3]
+ *            u32 nItems
+ *              par item : f32 posX posY scale rotationDeg opacity
+ *                         u8 mirrorX mirrorY pad pad
+ *                         u32 texW texH        (taille AFFICHÉE, post-réduction)
+ *                         u32 srcLen + octets  (le fichier image D'ORIGINE, intact ;
+ *                                               collage presse-papiers = PNG encodé)
+ *            u32 nStrokes
+ *              par trait : u8 r g b a   f32 widthWorld   u32 nPoints + f32 x,y…
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// ============================================================================
-// NkRefFile.h — le fichier .nkref : la planche ENTIÈRE dans un seul fichier.
-// ----------------------------------------------------------------------------
-// Règle de la mission : les images sont EMBARQUÉES (les octets du fichier
-// source, tels quels — PNG/JPEG intacts), jamais des chemins qui meurent au
-// premier déplacement de dossier. Une planche doit se rouvrir sur une autre
-// machine. Corollaire heureux : le plafond d'affichage 4096 px ne perd RIEN,
-// les octets d'origine restent dans le fichier.
-//
-// Format binaire NKRF v1, little-endian, ordre d'écriture FIXE : deux
-// enregistrements successifs de la même planche produisent des OCTETS
-// IDENTIQUES (le test de round-trip qui a validé les scènes du modeleur).
-//
-//   'N''K''R''F'  u32 version=1
-//   f32 view.cx, view.cy, view.zoom   u8 themeSombre  u8 pad[3]
-//   u32 nItems
-//     par item : f32 posX posY scale rotationDeg opacity
-//                u8 mirrorX mirrorY pad pad
-//                u32 texW texH        (taille AFFICHÉE, post-réduction)
-//                u32 srcLen + octets  (le fichier image D'ORIGINE, intact ;
-//                                      collage presse-papiers = PNG encodé)
-//   u32 nStrokes
-//     par trait : u8 r g b a   f32 widthWorld   u32 nPoints + f32 x,y…
-// ============================================================================
+
+#ifndef __NKENTSEU_NKREF_NKREFFILE_H__
+#define __NKENTSEU_NKREF_NKREFFILE_H__
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NkRef/NkRefBoard.h"
@@ -48,12 +53,15 @@ namespace nkref {
 			for (usize i = 0; i < n; ++i)
 				out.PushBack(b[i]);
 		}
+
 		inline void PutU32(NkVector<uint8> &out, uint32 v) {
 			PutBytes(out, &v, 4);
 		}
+
 		inline void PutF32(NkVector<uint8> &out, float32 v) {
 			PutBytes(out, &v, 4);
 		}
+
 		inline void PutU8(NkVector<uint8> &out, uint8 v) {
 			out.PushBack(v);
 		}
@@ -74,16 +82,19 @@ namespace nkref {
 					at += len;
 					return true;
 				}
+
 				uint32 U32() {
 					uint32 v = 0;
 					Get(&v, 4);
 					return v;
 				}
+
 				float32 F32() {
 					float32 v = 0;
 					Get(&v, 4);
 					return v;
 				}
+
 				uint8 U8() {
 					uint8 v = 0;
 					Get(&v, 1);
@@ -223,3 +234,5 @@ namespace nkref {
 	}
 
 } // namespace nkref
+
+#endif // __NKENTSEU_NKREF_NKREFFILE_H__

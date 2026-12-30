@@ -1,9 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUIINTERACTTEST_CASEFIXEDBAND_H__
+#define __NKENTSEU_NKGUIINTERACTTEST_CASEFIXEDBAND_H__
 // -----------------------------------------------------------------------------
 // @File    CaseFixedBand.h
 // @Brief   (b23) Une bande fixe en haut d'une zone défilable : elle NE DÉFILE
 //          PAS, et le contenu commence dessous.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // =============================================================================
@@ -51,8 +57,8 @@ static void CaseFixedBand() {
 
 	/// Une image : bande (ou non), puis douze lignes de contenu.
 	/// Rend le rectangle de la bande et celui de la PREMIERE ligne de contenu.
-	auto image = [&](NkGuiContext &ctx, bool withBand, float32 bandHeight, float32 wheel,
-					 NkRect &bandOut, NkRect &firstOut, bool &placedOut) {
+	auto image = [&](NkGuiContext &ctx, bool withBand, float32 bandHeight, float32 wheel, NkRect &bandOut,
+					 NkRect &firstOut, bool &placedOut) {
 		ctx.input.mousePos = {kZone.x + kZone.w * 0.5f, kZone.y + kZone.h * 0.5f};
 		ctx.input.wheel = wheel;
 		ctx.BeginFrame(1.f / 60.f);
@@ -91,17 +97,15 @@ static void CaseFixedBand() {
 		bool posee = false;
 		image(ctx, true, kBand, 0.f, band0, first0, posee);
 		image(ctx, true, kBand, 0.f, band0, first0, posee);
-		printf("        bande = %.0f,%.0f %.0fx%.0f ; premiere ligne y = %.0f\n", (double)band0.x,
-			   (double)band0.y, (double)band0.w, (double)band0.h, (double)first0.y);
+		printf("        bande = %.0f,%.0f %.0fx%.0f ; premiere ligne y = %.0f\n", (double)band0.x, (double)band0.y,
+			   (double)band0.w, (double)band0.h, (double)first0.y);
 		Check(posee, "(e1) la bande est acceptee");
 		Check(band0.y <= kZone.y + 0.5f, "(e1) elle est en HAUT de la zone");
-		Check(band0.h > kBand - 0.5f && band0.h < kBand + 0.5f,
-			  "(e1) a la hauteur demandee");
+		Check(band0.h > kBand - 0.5f && band0.h < kBand + 0.5f, "(e1) a la hauteur demandee");
 		Check(band0.w > kZone.w - 0.5f, "(e1) et sur toute la largeur");
 
 		// ── (e3) LE CONTENU COMMENCE SOUS LA BANDE ──────────────────
-		Check(first0.y >= band0.y + band0.h - 0.5f,
-			  "(e3) la premiere ligne commence SOUS la bande");
+		Check(first0.y >= band0.y + band0.h - 0.5f, "(e3) la premiere ligne commence SOUS la bande");
 
 		// ── (e2) 🔴 ELLE NE BOUGE PAS QUAND ON DEFILE ───────────────
 		NkRect bandN{0.f, 0.f, 0.f, 0.f}, firstN{0.f, 0.f, 0.f, 0.f};
@@ -113,8 +117,7 @@ static void CaseFixedBand() {
 		const float32 drift = (bandN.y > band0.y ? bandN.y - band0.y : band0.y - bandN.y);
 		Check(drift <= 0.5f, "(e2) LA BANDE EST AU MEME PIXEL -- elle ne defile pas");
 		// ── (e4) ET LE CONTENU, LUI, A DEFILE ───────────────────────
-		Check(firstN.y < first0.y - 1.f,
-			  "(e4) ET LE CONTENU A DEFILE -- la bande n'a pas fige le panneau");
+		Check(firstN.y < first0.y - 1.f, "(e4) ET LE CONTENU A DEFILE -- la bande n'a pas fige le panneau");
 	}
 
 	// ── (e5) NEGATIF : sans bande, rien ne change ──────────────────────
@@ -136,8 +139,7 @@ static void CaseFixedBand() {
 		//    pose d'elle-meme une marge de 10 px avant le premier element. Le
 		//    critere echouait donc sur un code juste. On retient ce que le cadre
 		//    SANS bande produit, et on y compare les autres cas.
-		Check(pr.y < kZone.y + kBand - 0.5f,
-			  "(e5) NEGATIF : sans bande, le contenu n'est PAS repousse d'un en-tete");
+		Check(pr.y < kZone.y + kBand - 0.5f, "(e5) NEGATIF : sans bande, le contenu n'est PAS repousse d'un en-tete");
 	}
 
 	// ── (e6) NEGATIF : une bande plus haute que la zone est REFUSEE ────
@@ -156,11 +158,13 @@ static void CaseFixedBand() {
 			   (double)(kZone.h + 10.f), (double)kZone.h, posee ? "OUI" : "non", (double)pr.y);
 		Check(!posee, "(e6) NEGATIF : une bande qui mange toute la zone est REFUSEE");
 		const float32 refDelta = (pr.y > gRefWithoutBand ? pr.y - gRefWithoutBand : gRefWithoutBand - pr.y);
-		Check(refDelta <= 0.5f,
-			  "(e6) et la zone est INTACTE -- au pixel pres de la reference sans bande");
+		Check(refDelta <= 0.5f, "(e6) et la zone est INTACTE -- au pixel pres de la reference sans bande");
 	}
 }
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
+
+#endif // __NKENTSEU_NKGUIINTERACTTEST_CASEFIXEDBAND_H__

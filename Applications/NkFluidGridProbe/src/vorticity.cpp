@@ -1,81 +1,83 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// vorticity.cpp — les témoins du CONFINEMENT DE VORTICITÉ (palier ④, 2026-09-06).
-//
-// LA QUESTION, et elle vient de Rodolf : les deux images du 05/09 montrent un JET
-// FIN ET DROIT. La poussée d'Archimède à 1 700 K vaut ~46 m/s^2 et RIEN ne fait
-// tournoyer le panache — parce que l'advection semi-lagrangienne DISSIPE la
-// vorticité (c'est le prix de sa stabilité inconditionnelle). Le remède est écrit
-// depuis vingt-cinq ans : Ronald FEDKIW, Jos STAM, Henrik Wann JENSEN, « Visual
-// Simulation of Smoke », SIGGRAPH 2001, § 4, eq. (9)-(11) — le CONFINEMENT DE
-// VORTICITÉ, qui réinjecte la vorticité là où elle est déjà.
-//
-// PRÉ-ENREGISTREMENT — écrit AVANT d'avoir lu le moindre chiffre.
-//
-//  0. CONTRÔLES D'INSTRUMENT. Deux instruments neufs, donc deux calibrations
-//     avant de croire un chiffre, chacune contre une réponse ANALYTIQUE :
-//     - ENSTROPHIE : sur une rotation solide u = Omega x r, rot(u) = 2*Omega
-//       EXACTEMENT, et les différences centrées sont exactes sur un champ
-//       linéaire. Contrôle NÉGATIF : champ uniforme -> |omega| = 0.
-//     - RAYON DE GIRATION : sur une gaussienne 2D d'écart-type sigma, la racine
-//       de la moyenne des carrés des distances au barycentre vaut sigma*rac(2).
-//       Contrôle NÉGATIF : une cellule seule -> rayon nul ; tranche vide ->
-//       l'instrument REND FALSE au lieu de fabriquer un point.
-//
-//  1. LE TÉMOIN. Trois courses sur LA MÊME scène (le solveur est déterministe :
-//     aucun aléa, donc seul epsilon change) :
-//        A : epsilon = 0        (le jet d'aujourd'hui)
-//        B : epsilon = EPSILON  (le confinement armé)
-//        C : epsilon = -EPSILON (la MUTATION : la force INVERSÉE)
-//     Ce qu'on lira, et les seuils sont fixés ICI, avant la mesure :
-//        (v1) enstrophie moyenne B / A         >= 2,0
-//        (v2) rayon du panache à 0,60 m  B / A >= 1,15
-//        (v3) la masse n'EMPIRE pas   : dérive(B) <= dérive(A) + 5 points
-//        (v4) la divergence n'EMPIRE pas : divStrict(B) <= 1,5 x divStrict(A)
-//        (v5) MUTATION : enstrophie C / A < 1,0
-//     La MASSE DE LA TRANCHE est publiée à côté de chaque rayon : comparer deux
-//     rayons sans comparer les masses comparerait deux populations différentes.
-//
-//  2. LE TÉMOIN (v6), ÉCRIT ET DATÉ LE 2026-09-07 À 01h, APRÈS QUE (v1) A ROUGI
-//     ET AVANT LA COURSE QUI LE JUGERA. Ce n'est pas un seuil déplacé : (v1) reste
-//     écrit tel quel et reste ROUGE ; (v6) est une AUTRE question, née de ce que
-//     (v1) a appris.
-//     Ce que (v1) a appris, et c'est le fait : au bout de 3 s, la course A et la
-//     course B ne sont plus le MÊME ÉCOULEMENT — B monte deux fois moins haut.
-//     Comparer leurs enstrophies TOTALES, c'est comparer deux sujets, pas deux
-//     réglages (« un écart entre deux mesures n'est un fait que si les deux
-//     mesurent la même chose »). Le balayage le montre en une ligne : sur les 60
-//     PREMIERS pas — avant que les écoulements ne divergent — l'enstrophie MONTE
-//     avec epsilon ; sur toute la course, elle descend.
-//     La grandeur qui, elle, ne dépend pas de l'échelle de l'écoulement est la
-//     CONCENTRATION de la vorticité :
-//         P = racine( enstrophie / V ) / |omega| moyen     (sans dimension)
-//     c'est-à-dire le rapport de la moyenne quadratique de |omega| à sa moyenne
-//     arithmétique, sur la même population (l'intérieur STRICT). P = 1 si |omega|
-//     est UNIFORME ; P grandit quand la vorticité se rassemble en filaments.
-//     « Confiner » veut dire exactement ça, et rien d'autre.
-//        (v6) P(B) >= 1,05 x P(A)   — le confinement CONCENTRE
-//        (v6b) MUTATION : P(C) <= 0,70 x P(A) — la force inversée ÉTALE
-//
-//  ⚠️ CE QUE (v2) NE PEUT PAS FAIRE, MESURÉ LE 07/09 ET ÉCRIT ICI POUR QUE
-//  PERSONNE NE S'Y FIE SEUL : le rayon du panache NE DÉPARTAGE PAS LE SIGNE de la
-//  force. À epsilon = -8 — la force INVERSÉE, donc la faute qu'on chasse — le
-//  panache est encore PLUS large qu'avec le confinement : 0,137 m contre 0,071 m,
-//  soit x 3,59 sur A au lieu de x 1,85. C'est logique une fois vu : étaler la
-//  vorticité étale aussi la fumée. **(v2) seul serait donc passé au vert sur un
-//  signe faux.** Seule la CONCENTRATION (v6) sépare les deux, et c'est pour ça
-//  qu'elle existe.
-//
-//  CE QUE LA MUTATION (v5) SERT, ET POURQUOI ELLE N'EST PAS DÉCORATIVE : sans
-//  elle, « l'enstrophie augmente » ne prouverait que « du code tourne ». Le
-//  signe du produit vectoriel N x omega est l'erreur la plus probable de cette
-//  formule, et un signe faux LISSE la vorticité au lieu de la confiner. epsilon
-//  négatif fabrique exactement cette faute, et le témoin doit la voir.
-//
-//  CE QUE CE BANC NE PROUVE PAS : rien sur le rendu (le panache tournoie-t-il À
-//  L'ŒIL ? c'est l'image qui répond, pas ce fichier), rien sur le GPU, rien sur
-//  le coût temps réel.
-// =============================================================================
+/**
+ * @file vorticity.cpp
+ * @brief les témoins du CONFINEMENT DE VORTICITÉ (palier ④, 2026-09-06).
+ * @details LA QUESTION, et elle vient de Rodolf : les deux images du 05/09 montrent un JET
+ *          FIN ET DROIT. La poussée d'Archimède à 1 700 K vaut ~46 m/s^2 et RIEN ne fait
+ *          tournoyer le panache — parce que l'advection semi-lagrangienne DISSIPE la
+ *          vorticité (c'est le prix de sa stabilité inconditionnelle). Le remède est écrit
+ *          depuis vingt-cinq ans : Ronald FEDKIW, Jos STAM, Henrik Wann JENSEN, « Visual
+ *          Simulation of Smoke », SIGGRAPH 2001, § 4, eq. (9)-(11) — le CONFINEMENT DE
+ *          VORTICITÉ, qui réinjecte la vorticité là où elle est déjà.
+ *
+ *          PRÉ-ENREGISTREMENT — écrit AVANT d'avoir lu le moindre chiffre.
+ *
+ *           0. CONTRÔLES D'INSTRUMENT. Deux instruments neufs, donc deux calibrations
+ *              avant de croire un chiffre, chacune contre une réponse ANALYTIQUE :
+ *              - ENSTROPHIE : sur une rotation solide u = Omega x r, rot(u) = 2*Omega
+ *                EXACTEMENT, et les différences centrées sont exactes sur un champ
+ *                linéaire. Contrôle NÉGATIF : champ uniforme -> |omega| = 0.
+ *              - RAYON DE GIRATION : sur une gaussienne 2D d'écart-type sigma, la racine
+ *                de la moyenne des carrés des distances au barycentre vaut sigma*rac(2).
+ *                Contrôle NÉGATIF : une cellule seule -> rayon nul ; tranche vide ->
+ *                l'instrument REND FALSE au lieu de fabriquer un point.
+ *
+ *           1. LE TÉMOIN. Trois courses sur LA MÊME scène (le solveur est déterministe :
+ *              aucun aléa, donc seul epsilon change) :
+ *                 A : epsilon = 0        (le jet d'aujourd'hui)
+ *                 B : epsilon = EPSILON  (le confinement armé)
+ *                 C : epsilon = -EPSILON (la MUTATION : la force INVERSÉE)
+ *              Ce qu'on lira, et les seuils sont fixés ICI, avant la mesure :
+ *                 (v1) enstrophie moyenne B / A         >= 2,0
+ *                 (v2) rayon du panache à 0,60 m  B / A >= 1,15
+ *                 (v3) la masse n'EMPIRE pas   : dérive(B) <= dérive(A) + 5 points
+ *                 (v4) la divergence n'EMPIRE pas : divStrict(B) <= 1,5 x divStrict(A)
+ *                 (v5) MUTATION : enstrophie C / A < 1,0
+ *              La MASSE DE LA TRANCHE est publiée à côté de chaque rayon : comparer deux
+ *              rayons sans comparer les masses comparerait deux populations différentes.
+ *
+ *           2. LE TÉMOIN (v6), ÉCRIT ET DATÉ LE 2026-09-07 À 01h, APRÈS QUE (v1) A ROUGI
+ *              ET AVANT LA COURSE QUI LE JUGERA. Ce n'est pas un seuil déplacé : (v1) reste
+ *              écrit tel quel et reste ROUGE ; (v6) est une AUTRE question, née de ce que
+ *              (v1) a appris.
+ *              Ce que (v1) a appris, et c'est le fait : au bout de 3 s, la course A et la
+ *              course B ne sont plus le MÊME ÉCOULEMENT — B monte deux fois moins haut.
+ *              Comparer leurs enstrophies TOTALES, c'est comparer deux sujets, pas deux
+ *              réglages (« un écart entre deux mesures n'est un fait que si les deux
+ *              mesurent la même chose »). Le balayage le montre en une ligne : sur les 60
+ *              PREMIERS pas — avant que les écoulements ne divergent — l'enstrophie MONTE
+ *              avec epsilon ; sur toute la course, elle descend.
+ *              La grandeur qui, elle, ne dépend pas de l'échelle de l'écoulement est la
+ *              CONCENTRATION de la vorticité :
+ *                  P = racine( enstrophie / V ) / |omega| moyen     (sans dimension)
+ *              c'est-à-dire le rapport de la moyenne quadratique de |omega| à sa moyenne
+ *              arithmétique, sur la même population (l'intérieur STRICT). P = 1 si |omega|
+ *              est UNIFORME ; P grandit quand la vorticité se rassemble en filaments.
+ *              « Confiner » veut dire exactement ça, et rien d'autre.
+ *                 (v6) P(B) >= 1,05 x P(A)   — le confinement CONCENTRE
+ *                 (v6b) MUTATION : P(C) <= 0,70 x P(A) — la force inversée ÉTALE
+ *
+ *           ⚠️ CE QUE (v2) NE PEUT PAS FAIRE, MESURÉ LE 07/09 ET ÉCRIT ICI POUR QUE
+ *           PERSONNE NE S'Y FIE SEUL : le rayon du panache NE DÉPARTAGE PAS LE SIGNE de la
+ *           force. À epsilon = -8 — la force INVERSÉE, donc la faute qu'on chasse — le
+ *           panache est encore PLUS large qu'avec le confinement : 0,137 m contre 0,071 m,
+ *           soit x 3,59 sur A au lieu de x 1,85. C'est logique une fois vu : étaler la
+ *           vorticité étale aussi la fumée. **(v2) seul serait donc passé au vert sur un
+ *           signe faux.** Seule la CONCENTRATION (v6) sépare les deux, et c'est pour ça
+ *           qu'elle existe.
+ *
+ *           CE QUE LA MUTATION (v5) SERT, ET POURQUOI ELLE N'EST PAS DÉCORATIVE : sans
+ *           elle, « l'enstrophie augmente » ne prouverait que « du code tourne ». Le
+ *           signe du produit vectoriel N x omega est l'erreur la plus probable de cette
+ *           formule, et un signe faux LISSE la vorticité au lieu de la confiner. epsilon
+ *           négatif fabrique exactement cette faute, et le témoin doit la voir.
+ *
+ *           CE QUE CE BANC NE PROUVE PAS : rien sur le rendu (le panache tournoie-t-il À
+ *           L'ŒIL ? c'est l'image qui répond, pas ce fichier), rien sur le GPU, rien sur
+ *           le coût temps réel.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Tools/VFX/NkFluidGrid.h"
 
 #include <cstdio>
@@ -283,8 +285,9 @@ static void VorticityChecks() {
 	uint32 row = 0;
 	const bool ok = g.PlumeRadius(yTest, radius, masse, row);
 	const float32 expectedRadius = sigma * 1.41421356f;
-	snprintf(buf, sizeof(buf), "sigma = %.3f m : rayon mesuré %.5f m, attendu sigma*rac(2) = %.5f m (écart %.2f %%), "
-							   "rangée lue %u (attendue %u), masse de tranche %.6f",
+	snprintf(buf, sizeof(buf),
+			 "sigma = %.3f m : rayon mesuré %.5f m, attendu sigma*rac(2) = %.5f m (écart %.2f %%), "
+			 "rangée lue %u (attendue %u), masse de tranche %.6f",
 			 (double)sigma, (double)radius, (double)expectedRadius,
 			 (double)(ProbeAbs(radius - expectedRadius) / expectedRadius * 100.f), row, jTest, (double)masse);
 	ProbeCheck(ok && row == jTest && ProbeAbs(radius - expectedRadius) <= 0.05f * expectedRadius,
@@ -321,7 +324,8 @@ void ProbeConfinement() {
 	printf("    Ce tableau dit seulement à quel epsilon le confinement agit SANS que la\n");
 	printf("    divergence ni la masse s'effondrent. Deux colonnes d'enstrophie : les 60\n");
 	printf("    PREMIERS pas (avant que les deux écoulements ne divergent) et toute la course.\n");
-	printf("    eps    ens 60 pas   xA     ens totale   xA     rayon      xA     m tranche   div strict   dérive m   y bary   ms/pas\n");
+	printf("    eps    ens 60 pas   xA     ens totale   xA     rayon      xA     m tranche   div strict   dérive m   y "
+		   "bary   ms/pas\n");
 	const float32 eps[8] = {0.f, 0.25f, 0.5f, 1.f, 2.f, 4.f, 8.f, 16.f};
 	const uint32 pas = 240;
 	PlumeResult ref;
@@ -365,11 +369,9 @@ void StageVorticity() {
 	printf("    A epsilon =  0      %12.6f   %9.4f    %8.5f m   %11.6f   %5.1f\n", (double)A.enstrophyAvg,
 		   (double)A.meanVorticity, (double)A.radius, (double)A.sliceMass, (double)A.msParPas);
 	printf("    B epsilon = %+.0f     %12.6f   %9.4f    %8.5f m   %11.6f   %5.1f\n", (double)kEpsilon,
-		   (double)B.enstrophyAvg, (double)B.meanVorticity, (double)B.radius, (double)B.sliceMass,
-		   (double)B.msParPas);
+		   (double)B.enstrophyAvg, (double)B.meanVorticity, (double)B.radius, (double)B.sliceMass, (double)B.msParPas);
 	printf("    C epsilon = %+.0f     %12.6f   %9.4f    %8.5f m   %11.6f   %5.1f   (MUTATION)\n", (double)-kEpsilon,
-		   (double)C.enstrophyAvg, (double)C.meanVorticity, (double)C.radius, (double)C.sliceMass,
-		   (double)C.msParPas);
+		   (double)C.enstrophyAvg, (double)C.meanVorticity, (double)C.radius, (double)C.sliceMass, (double)C.msParPas);
 	printf("    accélération moyenne réellement ajoutée par le confinement : A %.4f, B %.4f, C %.4f m/s^2\n",
 		   (double)A.confinementAccel, (double)B.confinementAccel, (double)C.confinementAccel);
 	printf("    barycentre de fumée : A y = %.4f m, B y = %.4f m, C y = %.4f m\n", (double)A.barycenterHeight,
@@ -380,10 +382,11 @@ void StageVorticity() {
 
 	// (v1) enstrophie
 	const float32 kEns = (A.enstrophyAvg > 0.f) ? (B.enstrophyAvg / A.enstrophyAvg) : 0.f;
-	snprintf(buf, sizeof(buf), "%.6f -> %.6f m^3/s^2, soit x %.2f (seuil x %.2f) — population : les %u cellules "
-							   "STRICTES, moyenne sur %u pas",
-			 (double)A.enstrophyAvg, (double)B.enstrophyAvg, (double)kEns, (double)kEnstrophyThreshold,
-			 A.strictCells, pas);
+	snprintf(buf, sizeof(buf),
+			 "%.6f -> %.6f m^3/s^2, soit x %.2f (seuil x %.2f) — population : les %u cellules "
+			 "STRICTES, moyenne sur %u pas",
+			 (double)A.enstrophyAvg, (double)B.enstrophyAvg, (double)kEns, (double)kEnstrophyThreshold, A.strictCells,
+			 pas);
 	ProbeCheck(kEns >= kEnstrophyThreshold, "(v1) l'enstrophie AUGMENTE d'un facteur nommé", buf);
 
 	// (v2) rayon
@@ -394,15 +397,16 @@ void StageVorticity() {
 			 "(%.6f -> %.6f) — les deux populations sont dites",
 			 (double)kMeasureHeight, B.row, (double)A.radius, (double)B.radius, (double)kRay, (double)kRadiusThreshold,
 			 (double)kMass, (double)A.sliceMass, (double)B.sliceMass);
-	ProbeCheck(A.validRadius && B.validRadius && kRay >= kRadiusThreshold,
-			   "(v2) le PANACHE S'ÉLARGIT à hauteur fixée", buf);
+	ProbeCheck(A.validRadius && B.validRadius && kRay >= kRadiusThreshold, "(v2) le PANACHE S'ÉLARGIT à hauteur fixée",
+			   buf);
 
 	// (v3) et (v4) : n'empire pas
 	float32 divA = 0.f, divB = 0.f;
 	const float32 mA = MassDriftWithoutSource(0.f, pas, divA);
 	const float32 mB = MassDriftWithoutSource(kEpsilon, pas, divB);
-	snprintf(buf, sizeof(buf), "sans source, %u pas : dérive A %+.3f %%, dérive B %+.3f %% (B ne doit pas dépasser A "
-							   "de plus de %.0f points)",
+	snprintf(buf, sizeof(buf),
+			 "sans source, %u pas : dérive A %+.3f %%, dérive B %+.3f %% (B ne doit pas dépasser A "
+			 "de plus de %.0f points)",
 			 pas, (double)(mA * 100.f), (double)(mB * 100.f), (double)(kMassMargin * 100.f));
 	ProbeCheck(ProbeAbs(mB) <= ProbeAbs(mA) + kMassMargin, "(v3) la MASSE n'empire pas", buf);
 
@@ -412,8 +416,9 @@ void StageVorticity() {
 
 	// (v5) mutation : la force inversée doit DÉTRUIRE la vorticité
 	const float32 kMut = (A.enstrophyAvg > 0.f) ? (C.enstrophyAvg / A.enstrophyAvg) : 1.f;
-	snprintf(buf, sizeof(buf), "epsilon = %+.0f : enstrophie %.6f contre %.6f, soit x %.3f (doit être < 1,00 — c'est "
-							   "le SIGNE de N x omega qui est éprouvé ici)",
+	snprintf(buf, sizeof(buf),
+			 "epsilon = %+.0f : enstrophie %.6f contre %.6f, soit x %.3f (doit être < 1,00 — c'est "
+			 "le SIGNE de N x omega qui est éprouvé ici)",
 			 (double)-kEpsilon, (double)C.enstrophyAvg, (double)A.enstrophyAvg, (double)kMut);
 	ProbeCheck(kMut < 1.f, "MUTATION (v5) : la force INVERSÉE fait chuter l'enstrophie", buf);
 
@@ -434,8 +439,9 @@ void StageVorticity() {
 			 (double)(pA > 0.f ? pC / pA : 0.f));
 	ProbeCheck(pA > 0.f && pB >= 1.05f * pA, "(v6) le confinement CONCENTRE la vorticité", buf);
 
-	snprintf(buf, sizeof(buf), "P : A %.3f -> C %.3f, soit x %.3f (doit être <= 0,700 : la force inversée ÉTALE la "
-							   "vorticité au lieu de la rassembler)",
+	snprintf(buf, sizeof(buf),
+			 "P : A %.3f -> C %.3f, soit x %.3f (doit être <= 0,700 : la force inversée ÉTALE la "
+			 "vorticité au lieu de la rassembler)",
 			 (double)pA, (double)pC, (double)(pA > 0.f ? pC / pA : 0.f));
 	ProbeCheck(pA > 0.f && pC <= 0.70f * pA, "MUTATION (v6b) : la force inversée ÉTALE la vorticité", buf);
 

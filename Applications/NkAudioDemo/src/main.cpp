@@ -1,11 +1,12 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkAudioDemo — main.cpp
-// -----------------------------------------------------------------------------
-// Console app : valide que NKAudio peut charger un WAV et le jouer via le
-// backend natif (WASAPI Windows / CoreAudio mac / ALSA Linux / Oboe Android).
-// Si on entend le son, le pipeline complet fonctionne.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkAudioDemo — main.cpp
+ * @details Console app : valide que NKAudio peut charger un WAV et le jouer via le
+ *          backend natif (WASAPI Windows / CoreAudio mac / ALSA Linux / Oboe Android).
+ *          Si on entend le son, le pipeline complet fonctionne.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKAudio/NkAudio.h"
 #include "NKAudio/NkAudioBackends.h"

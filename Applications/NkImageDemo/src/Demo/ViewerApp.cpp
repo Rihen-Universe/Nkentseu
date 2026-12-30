@@ -1,13 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// ViewerApp.cpp
-// -----------------------------------------------------------------------------
-// Implementation : scan d'un dossier d'images au demarrage, chargement via
-// NkImage::Load (qui dispatche automatiquement vers le bon codec selon
-// l'extension : NkPNGCodec, NkJPEGCodec, NkSVGCodec, NkGIFCodec, etc.),
-// upload GL via Texture2D, render plein ecran avec ratio preserve, HUD
-// bas affichant les metadonnees.
-// =============================================================================
+/**
+ * @file ViewerApp.cpp
+ * @brief Implementation : scan d'un dossier d'images au demarrage, chargement via
+ *        NkImage::Load (qui dispatche automatiquement vers le bon codec selon
+ *        l'extension : NkPNGCodec, NkJPEGCodec, NkSVGCodec, NkGIFCodec, etc.),
+ *        upload GL via Texture2D, render plein ecran avec ratio preserve, HUD
+ *        bas affichant les metadonnees.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "ViewerApp.h"
 #include "Demo/UI/UIScale.h"

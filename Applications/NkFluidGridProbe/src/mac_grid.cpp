@@ -1,66 +1,68 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// mac_grid.cpp — (m1) et (m2) : LES DEUX CONTRÔLES QUI NAISSENT AVEC LA
-// BASCULE vers la GRILLE DÉCALÉE (MAC) de Francis H. HARLOW & J. Eddie WELCH,
-// « Numerical Calculation of Time-Dependent Viscous Incompressible Flow of Fluid
-// with Free Surface », Physics of Fluids 8 (1965), p. 2182-2189.
-//
-// ⚠️ CES DEUX CONTRÔLES ONT ÉTÉ ÉCRITS AVANT LA BASCULE, ET ILS ÉTAIENT ROUGES.
-// C'EST LEUR RAISON D'ÊTRE, et c'est ce qui leur donne aujourd'hui leur valeur.
-// Mesure du 12/09, à code d'essai IDENTIQUE À L'OCTET PRÈS — seuls le SENS du
-// tableau et le stencil de divergence ont changé :
-//     (m1) positif  1,250e-01  ->  1,192e-07   (exigé <= 1,0e-06)
-//     (m1) négatif  9,375e-02  ->  4,773e-08   (l'erreur vaut bien h^2/8 * f'')
-//     (m2) damier   0,000000   ->  2,000000 m/s (attendu 2,000000)
-// Le plan (PLAN_GRILLE_MAC.md, § 4) fixe
-// l'ordre : les deux contrôles neufs d'abord, SEULS, avant que la moindre
-// équation ne bouge. Un témoin qui naîtrait VERT le jour de la bascule ne
-// prouverait rien — on ne saurait pas s'il juge la bascule ou s'il juge que
-// « ça compile ». Ils se vérifient sur des champs ANALYTIQUES et ne dépendent
-// d'AUCUN solveur : ni projection, ni advection, ni flottabilité.
-//
-// ── LA CONVENTION DE FACE, écrite ici parce que c'est elle qui décide de tout ─
-// Elle ne change PAS l'allocation : les trois tableaux gardent leurs
-// (nx+2)(ny+2)(nz+2) cases et leur `Idx(i,j,k)`. C'est leur SENS qui change.
-//   AUJOURD'HUI (colocalisée)  : mU[Idx(i,j,k)] = u au CENTRE de la cellule.
-//   APRÈS LA BASCULE (décalée) : mU[Idx(i,j,k)] = u sur la face GAUCHE de la
-//                                cellule (i,j,k), à x = boundsMin.x + (i-1)*h.
-// Le centre de la cellule (i,j,k) reste à x = boundsMin.x + (i-0.5)*h. La face
-// DROITE de la cellule i est donc la face GAUCHE de la cellule i+1 : une seule
-// case pour une seule face, jamais deux — c'est exactement ce qui rend la
-// divergence COMPACTE et l'adjonction exacte avec le Laplacien de pression.
-// Idem pour v (faces y, indice j) et w (faces z, indice k).
-//
-// ── CE QUE (m1) ET (m2) PROUVENT, ET DANS QUEL SENS ──────────────────────────
-// (m1) L'INTERPOLATION FACE -> CENTRE, le chemin neuf le plus dangereux : tout
-//      ce qui lit la vitesse au centre d'une cellule (flottabilité, vorticité,
-//      statistiques, rendu, vent) passera désormais par une moyenne de DEUX
-//      faces. Deux volets, et le second n'est pas décoratif :
-//        - LINÉAIRE : la moyenne des deux faces vaut EXACTEMENT la valeur au
-//          centre (u(x) = a*x : (a*x_g + a*x_d)/2 = a*(x_g+x_d)/2 = a*x_c).
-//        - QUADRATIQUE : l'erreur doit être NON NULLE et valoir h^2/8 * f''.
-//          En effet (f(x_c - h/2) + f(x_c + h/2))/2 = f(x_c) + (h/2)^2/2 * f''.
-//          Sans ce second volet, le premier ne prouverait que « ça compile » :
-//          une fonction qui rendrait bêtement la valeur d'UNE face passerait le
-//          volet linéaire dès que la face coïncide avec le centre.
-//
-// (m2) LE DAMIER — LE SEUL QUI PROUVE QUE LA BASCULE A SERVI À QUELQUE CHOSE.
-//      Un champ +1/-1 alterné d'une face à l'autre a une divergence ÉNORME et
-//      parfaitement connue : div*h = u[i+1] - u[i] = -/+ 2 m/s dans CHAQUE
-//      cellule. La divergence CENTRÉE d'aujourd'hui lit u[i+1] - u[i-1], deux
-//      cases de MÊME parité, donc deux valeurs ÉGALES : elle rend ZÉRO. Elle est
-//      AVEUGLE au mode damier, et c'est précisément cet aveuglement qu'on
-//      supprime — c'est lui qui découple la grille en sous-réseaux pair/impair
-//      et qui pose le plancher de discrétisation du témoin (b).
-//      Donc : ROUGE avant la bascule (mesure 0 au lieu de 2), VERT après.
-//
-// ⚠️ CE QUE CES DEUX CONTRÔLES NE PROUVENT PAS, et il faut le dire avant de les
-// lire : RIEN sur la divergence résiduelle après projection, rien sur le critère
-// décisif du § 1 du plan, rien sur la MASSE (l'advection reste
-// semi-lagrangienne, et sa perte de 45,9 % est SPATIALE — la bascule n'est pas
-// censée la corriger). Ils ne jugent que DEUX opérateurs, sur des champs dont la
-// réponse est écrite à la main.
-// =============================================================================
+/**
+ * @file mac_grid.cpp
+ * @brief (m1) et (m2) : LES DEUX CONTRÔLES QUI NAISSENT AVEC LA
+ *        BASCULE vers la GRILLE DÉCALÉE (MAC) de Francis H. HARLOW & J. Eddie WELCH,
+ *        « Numerical Calculation of Time-Dependent Viscous Incompressible Flow of Fluid
+ *        with Free Surface », Physics of Fluids 8 (1965), p. 2182-2189.
+ * @details ⚠️ CES DEUX CONTRÔLES ONT ÉTÉ ÉCRITS AVANT LA BASCULE, ET ILS ÉTAIENT ROUGES.
+ *          C'EST LEUR RAISON D'ÊTRE, et c'est ce qui leur donne aujourd'hui leur valeur.
+ *          Mesure du 12/09, à code d'essai IDENTIQUE À L'OCTET PRÈS — seuls le SENS du
+ *          tableau et le stencil de divergence ont changé :
+ *              (m1) positif  1,250e-01  ->  1,192e-07   (exigé <= 1,0e-06)
+ *              (m1) négatif  9,375e-02  ->  4,773e-08   (l'erreur vaut bien h^2/8 * f'')
+ *              (m2) damier   0,000000   ->  2,000000 m/s (attendu 2,000000)
+ *          Le plan (PLAN_GRILLE_MAC.md, § 4) fixe
+ *          l'ordre : les deux contrôles neufs d'abord, SEULS, avant que la moindre
+ *          équation ne bouge. Un témoin qui naîtrait VERT le jour de la bascule ne
+ *          prouverait rien — on ne saurait pas s'il juge la bascule ou s'il juge que
+ *          « ça compile ». Ils se vérifient sur des champs ANALYTIQUES et ne dépendent
+ *          d'AUCUN solveur : ni projection, ni advection, ni flottabilité.
+ *
+ *          ── LA CONVENTION DE FACE, écrite ici parce que c'est elle qui décide de tout ─
+ *          Elle ne change PAS l'allocation : les trois tableaux gardent leurs
+ *          (nx+2)(ny+2)(nz+2) cases et leur `Idx(i,j,k)`. C'est leur SENS qui change.
+ *            AUJOURD'HUI (colocalisée)  : mU[Idx(i,j,k)] = u au CENTRE de la cellule.
+ *            APRÈS LA BASCULE (décalée) : mU[Idx(i,j,k)] = u sur la face GAUCHE de la
+ *                                         cellule (i,j,k), à x = boundsMin.x + (i-1)*h.
+ *          Le centre de la cellule (i,j,k) reste à x = boundsMin.x + (i-0.5)*h. La face
+ *          DROITE de la cellule i est donc la face GAUCHE de la cellule i+1 : une seule
+ *          case pour une seule face, jamais deux — c'est exactement ce qui rend la
+ *          divergence COMPACTE et l'adjonction exacte avec le Laplacien de pression.
+ *          Idem pour v (faces y, indice j) et w (faces z, indice k).
+ *
+ *          ── CE QUE (m1) ET (m2) PROUVENT, ET DANS QUEL SENS ──────────────────────────
+ *          (m1) L'INTERPOLATION FACE -> CENTRE, le chemin neuf le plus dangereux : tout
+ *               ce qui lit la vitesse au centre d'une cellule (flottabilité, vorticité,
+ *               statistiques, rendu, vent) passera désormais par une moyenne de DEUX
+ *               faces. Deux volets, et le second n'est pas décoratif :
+ *                 - LINÉAIRE : la moyenne des deux faces vaut EXACTEMENT la valeur au
+ *                   centre (u(x) = a*x : (a*x_g + a*x_d)/2 = a*(x_g+x_d)/2 = a*x_c).
+ *                 - QUADRATIQUE : l'erreur doit être NON NULLE et valoir h^2/8 * f''.
+ *                   En effet (f(x_c - h/2) + f(x_c + h/2))/2 = f(x_c) + (h/2)^2/2 * f''.
+ *                   Sans ce second volet, le premier ne prouverait que « ça compile » :
+ *                   une fonction qui rendrait bêtement la valeur d'UNE face passerait le
+ *                   volet linéaire dès que la face coïncide avec le centre.
+ *
+ *          (m2) LE DAMIER — LE SEUL QUI PROUVE QUE LA BASCULE A SERVI À QUELQUE CHOSE.
+ *               Un champ +1/-1 alterné d'une face à l'autre a une divergence ÉNORME et
+ *               parfaitement connue : div*h = u[i+1] - u[i] = -/+ 2 m/s dans CHAQUE
+ *               cellule. La divergence CENTRÉE d'aujourd'hui lit u[i+1] - u[i-1], deux
+ *               cases de MÊME parité, donc deux valeurs ÉGALES : elle rend ZÉRO. Elle est
+ *               AVEUGLE au mode damier, et c'est précisément cet aveuglement qu'on
+ *               supprime — c'est lui qui découple la grille en sous-réseaux pair/impair
+ *               et qui pose le plancher de discrétisation du témoin (b).
+ *               Donc : ROUGE avant la bascule (mesure 0 au lieu de 2), VERT après.
+ *
+ *          ⚠️ CE QUE CES DEUX CONTRÔLES NE PROUVENT PAS, et il faut le dire avant de les
+ *          lire : RIEN sur la divergence résiduelle après projection, rien sur le critère
+ *          décisif du § 1 du plan, rien sur la MASSE (l'advection reste
+ *          semi-lagrangienne, et sa perte de 45,9 % est SPATIALE — la bascule n'est pas
+ *          censée la corriger). Ils ne jugent que DEUX opérateurs, sur des champs dont la
+ *          réponse est écrite à la main.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Tools/VFX/NkFluidGrid.h"
 #include "NKRenderer/Tools/VFX/NkForceField.h" // NkUniformForceField (enquête (w2))
 
@@ -109,13 +111,31 @@ static void FaceCenterInterpolationCheck() {
 	float32 *w = const_cast<float32 *>(g.VelocityZ());
 
 	// La position de la FACE d'indice i/j/k, dans la convention ci-dessus.
-	auto faceX = [&](uint32 i) { return p.boundsMin.x + ((float32)i - 1.f) * h; };
-	auto faceY = [&](uint32 j) { return p.boundsMin.y + ((float32)j - 1.f) * h; };
-	auto faceZ = [&](uint32 k) { return p.boundsMin.z + ((float32)k - 1.f) * h; };
+	auto faceX = [&](uint32 i) {
+		// Coordonnée de la face, à la position demandée.
+		return p.boundsMin.x + ((float32)i - 1.f) * h;
+	};
+	auto faceY = [&](uint32 j) {
+		// Coordonnée de la face, à la position demandée.
+		return p.boundsMin.y + ((float32)j - 1.f) * h;
+	};
+	auto faceZ = [&](uint32 k) {
+		// Coordonnée de la face, à la position demandée.
+		return p.boundsMin.z + ((float32)k - 1.f) * h;
+	};
 	// La position du CENTRE de la cellule i/j/k — elle, ne change pas.
-	auto centerX = [&](uint32 i) { return p.boundsMin.x + ((float32)i - 0.5f) * h; };
-	auto centerY = [&](uint32 j) { return p.boundsMin.y + ((float32)j - 0.5f) * h; };
-	auto centerZ = [&](uint32 k) { return p.boundsMin.z + ((float32)k - 0.5f) * h; };
+	auto centerX = [&](uint32 i) {
+		// Coordonnée du centre de la cellule.
+		return p.boundsMin.x + ((float32)i - 0.5f) * h;
+	};
+	auto centerY = [&](uint32 j) {
+		// Coordonnée du centre de la cellule.
+		return p.boundsMin.y + ((float32)j - 0.5f) * h;
+	};
+	auto centerZ = [&](uint32 k) {
+		// Coordonnée du centre de la cellule.
+		return p.boundsMin.z + ((float32)k - 0.5f) * h;
+	};
 
 	// ── VOLET POSITIF : champ LINÉAIRE, l'erreur doit être NULLE ─────────────
 	for (uint32 k = 0; k <= g.Nz() + 1; ++k)
@@ -247,8 +267,9 @@ static void CheckerboardCheck() {
 	g.Reset();
 	g.SetUniformVelocity({1.f, -1.f, 1.f});
 	g.Step(1.0e-4f);
-	snprintf(buf, sizeof(buf), "champ uniforme (1, -1, 1) : |div|*h STRICT = %.3e m/s (exigé <= 1,0e-05) — le même "
-							   "opérateur qui doit VOIR le damier doit rester AVEUGLE à un champ uniforme",
+	snprintf(buf, sizeof(buf),
+			 "champ uniforme (1, -1, 1) : |div|*h STRICT = %.3e m/s (exigé <= 1,0e-05) — le même "
+			 "opérateur qui doit VOIR le damier doit rester AVEUGLE à un champ uniforme",
 			 (double)g.Stats().divAfterMeanStrict);
 	ProbeCheck(g.Stats().divAfterMeanStrict <= 1.0e-5f, "contrôle NÉGATIF de (m2) : champ uniforme -> divergence nulle",
 			   buf);

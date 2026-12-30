@@ -1,23 +1,23 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Echecs/NkEchecsRegles.cpp
-// DESCRIPTION: Regles completes du jeu d'echecs. Aucun dessin, aucune fenetre.
-//
-// LES TROIS ENDROITS OU L'ON SE TROMPE, ET POURQUOI
-//   1. LA LEGALITE. Generer les deplacements ne suffit pas : un coup qui laisse
-//      son propre roi en echec est ILLEGAL, meme s'il est geometriquement
-//      correct. On genere donc des pseudo-legaux, on joue chacun sur une copie,
-//      et on garde ceux qui ne laissent pas le roi attaque. C'est couteux, et
-//      c'est la seule facon simple d'etre juste.
-//   2. LE ROQUE traverse. Il ne suffit pas que le roi n'arrive pas sur une case
-//      attaquee : il ne doit pas non plus la TRAVERSER, ni partir d'un echec.
-//      Trois cases a verifier, pas une.
-//   3. LA PRISE EN PASSANT ne vaut qu'UN coup. La case cible se remet a -1 a
-//      chaque coup joue ; l'oublier autorise une prise en passant trois coups
-//      plus tard, et rien ne le signale.
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkEchecsRegles.cpp
+ * @brief FICHIER: Echecs/NkEchecsRegles.cpp
+ *        Regles completes du jeu d'echecs. Aucun dessin, aucune fenetre.
+ * @details LES TROIS ENDROITS OU L'ON SE TROMPE, ET POURQUOI
+ *          1. LA LEGALITE. Generer les deplacements ne suffit pas : un coup qui laisse
+ *             son propre roi en echec est ILLEGAL, meme s'il est geometriquement
+ *             correct. On genere donc des pseudo-legaux, on joue chacun sur une copie,
+ *             et on garde ceux qui ne laissent pas le roi attaque. C'est couteux, et
+ *             c'est la seule facon simple d'etre juste.
+ *          2. LE ROQUE traverse. Il ne suffit pas que le roi n'arrive pas sur une case
+ *             attaquee : il ne doit pas non plus la TRAVERSER, ni partir d'un echec.
+ *             Trois cases a verifier, pas une.
+ *          3. LA PRISE EN PASSANT ne vaut qu'UN coup. La case cible se remet a -1 a
+ *             chaque coup joue ; l'oublier autorise une prise en passant trois coups
+ *             plus tard, et rien ne le signale.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "Echecs/NkEchecsRegles.h"
 
 namespace nkentseu {
@@ -36,13 +36,20 @@ namespace nkentseu {
 
 		int32 NkEchecsValeur(NkEchecsPiece p) noexcept {
 			switch (NkEchecsType(p)) {
-				case 1: return 100;
-				case 2: return 320;
-				case 3: return 330;
-				case 4: return 500;
-				case 5: return 900;
-				case 6: return 20000;
-				default: return 0;
+				case 1:
+					return 100;
+				case 2:
+					return 320;
+				case 3:
+					return 330;
+				case 4:
+					return 500;
+				case 5:
+					return 900;
+				case 6:
+					return 20000;
+				default:
+					return 0;
 			}
 		}
 
@@ -66,13 +73,13 @@ namespace nkentseu {
 
 		void NkEchecsPartie::Initialiser() noexcept {
 			Vider();
-			const NkEchecsPiece rangN[8] = {NkEchecsPiece::NK_TOUR_N,	 NkEchecsPiece::NK_CAVALIER_N,
-											NkEchecsPiece::NK_FOU_N,	 NkEchecsPiece::NK_DAME_N,
-											NkEchecsPiece::NK_ROI_N,	 NkEchecsPiece::NK_FOU_N,
+			const NkEchecsPiece rangN[8] = {NkEchecsPiece::NK_TOUR_N,	  NkEchecsPiece::NK_CAVALIER_N,
+											NkEchecsPiece::NK_FOU_N,	  NkEchecsPiece::NK_DAME_N,
+											NkEchecsPiece::NK_ROI_N,	  NkEchecsPiece::NK_FOU_N,
 											NkEchecsPiece::NK_CAVALIER_N, NkEchecsPiece::NK_TOUR_N};
-			const NkEchecsPiece rangB[8] = {NkEchecsPiece::NK_TOUR_B,	 NkEchecsPiece::NK_CAVALIER_B,
-											NkEchecsPiece::NK_FOU_B,	 NkEchecsPiece::NK_DAME_B,
-											NkEchecsPiece::NK_ROI_B,	 NkEchecsPiece::NK_FOU_B,
+			const NkEchecsPiece rangB[8] = {NkEchecsPiece::NK_TOUR_B,	  NkEchecsPiece::NK_CAVALIER_B,
+											NkEchecsPiece::NK_FOU_B,	  NkEchecsPiece::NK_DAME_B,
+											NkEchecsPiece::NK_ROI_B,	  NkEchecsPiece::NK_FOU_B,
 											NkEchecsPiece::NK_CAVALIER_B, NkEchecsPiece::NK_TOUR_B};
 			for (int32 c = 0; c < NK_TAILLE; ++c) {
 				mCases[0][c] = rangN[c];
@@ -174,8 +181,8 @@ namespace nkentseu {
 			for (int32 r = 0; r < NK_TAILLE; ++r) {
 				for (int32 c = 0; c < NK_TAILLE; ++c) {
 					if (mCases[r][c] == roi) {
-						return CaseAttaquee(r, c, camp == NkEchecsCamp::NK_BLANC ? NkEchecsCamp::NK_NOIR
-																				 : NkEchecsCamp::NK_BLANC);
+						return CaseAttaquee(
+							r, c, camp == NkEchecsCamp::NK_BLANC ? NkEchecsCamp::NK_NOIR : NkEchecsCamp::NK_BLANC);
 					}
 				}
 			}
@@ -200,11 +207,10 @@ namespace nkentseu {
 			if (nr == rangPromo) {
 				// QUATRE coups distincts, pas un. La sous-promotion en cavalier
 				// est parfois le seul coup qui gagne, et perft la compte.
-				const NkEchecsPiece choix[4] = {
-					blanc ? NkEchecsPiece::NK_DAME_B : NkEchecsPiece::NK_DAME_N,
-					blanc ? NkEchecsPiece::NK_TOUR_B : NkEchecsPiece::NK_TOUR_N,
-					blanc ? NkEchecsPiece::NK_FOU_B : NkEchecsPiece::NK_FOU_N,
-					blanc ? NkEchecsPiece::NK_CAVALIER_B : NkEchecsPiece::NK_CAVALIER_N};
+				const NkEchecsPiece choix[4] = {blanc ? NkEchecsPiece::NK_DAME_B : NkEchecsPiece::NK_DAME_N,
+												blanc ? NkEchecsPiece::NK_TOUR_B : NkEchecsPiece::NK_TOUR_N,
+												blanc ? NkEchecsPiece::NK_FOU_B : NkEchecsPiece::NK_FOU_N,
+												blanc ? NkEchecsPiece::NK_CAVALIER_B : NkEchecsPiece::NK_CAVALIER_N};
 				for (int32 i = 0; i < 4; ++i) {
 					coup.promotion = choix[i];
 					sortie.PushBack(coup);

@@ -1,34 +1,36 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkEauEcsProbe — le PONT ECS -> producteur d'eau, éprouvé SANS DEVICE, et son
-// CONTRÔLE DE VIE.
-//
-// POURQUOI CE BANC EXISTE. `NkWaterSystem` prend un `renderer::NkMeshSystem*`
-// — la dépendance la plus étroite, idiome de `NkFluidVolumeSystem` — et son
-// étage CPU tourne SANS lui. On éprouve donc le chemin COMPLET sans fenêtre : un
-// monde ECS réel, le VRAI `NkTransformSystem` pour la position monde (le banc ne
-// l'écrit PAS lui-même), le VRAI ordonnanceur de NKECS qui appelle `Execute`, et
-// le VRAI producteur de NKVFX.
-//
-// PRÉ-ENREGISTREMENT — écrit AVANT d'avoir lu le moindre chiffre :
-//   (e1) une entité (NkWaterComponent + NkMeshComponent + NkTransform) devant une
-//        caméra produit (cols+1)(rows+1) sommets — compte calculé À LA MAIN —,
-//        aucun manquant, aucune poignée INVENTÉE sans registre ;
-//   (e2) le plan SUIT l'entité : à houle nulle, les sommets locaux ont y = 0 AU
-//        BIT, et l'empreinte au sol change quand l'entité monte ;
-//   (e3) éteindre le composant éteint la surface (invisible, rien produit) ;
-//   (e4) sans caméra active, rien n'est produit et le système le COMPTE ;
-//   (e5) contrôle NÉGATIF : une entité sans NkMeshComponent est ignorée ;
-//   (p3) CONTRÔLE DE VIE : le temps d'une image de l'ORDONNANCEUR bouge quand on
-//        double la résolution — rapport ≥ 2 pour ×4 de sommets ;
-//   (p3b) VOLET NÉGATIF : le système enregistré mais DÉBRANCHÉ (SetEnabled false)
-//        rend un rapport plat — (p3) rougirait.
-//
-// CE QUE CE BANC NE PROUVE PAS : qu'un maillage est créé ni téléversé (il faut un
-// device), ni que quoi que ce soit s'affiche. Et il n'y a aujourd'hui AUCUN hôte
-// fenêtré de Noge qui dessine la scène ECS — Nogee nettoie son FBO et s'arrête
-// (ViewportLayer::RenderScene est un TODO). C'est mesuré, pas supposé.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkEauEcsProbe — le PONT ECS -> producteur d'eau, éprouvé SANS DEVICE, et son
+ *        CONTRÔLE DE VIE.
+ * @details POURQUOI CE BANC EXISTE. `NkWaterSystem` prend un `renderer::NkMeshSystem*`
+ *          — la dépendance la plus étroite, idiome de `NkFluidVolumeSystem` — et son
+ *          étage CPU tourne SANS lui. On éprouve donc le chemin COMPLET sans fenêtre : un
+ *          monde ECS réel, le VRAI `NkTransformSystem` pour la position monde (le banc ne
+ *          l'écrit PAS lui-même), le VRAI ordonnanceur de NKECS qui appelle `Execute`, et
+ *          le VRAI producteur de NKVFX.
+ *
+ *          PRÉ-ENREGISTREMENT — écrit AVANT d'avoir lu le moindre chiffre :
+ *            (e1) une entité (NkWaterComponent + NkMeshComponent + NkTransform) devant une
+ *                 caméra produit (cols+1)(rows+1) sommets — compte calculé À LA MAIN —,
+ *                 aucun manquant, aucune poignée INVENTÉE sans registre ;
+ *            (e2) le plan SUIT l'entité : à houle nulle, les sommets locaux ont y = 0 AU
+ *                 BIT, et l'empreinte au sol change quand l'entité monte ;
+ *            (e3) éteindre le composant éteint la surface (invisible, rien produit) ;
+ *            (e4) sans caméra active, rien n'est produit et le système le COMPTE ;
+ *            (e5) contrôle NÉGATIF : une entité sans NkMeshComponent est ignorée ;
+ *            (p3) CONTRÔLE DE VIE : le temps d'une image de l'ORDONNANCEUR bouge quand on
+ *                 double la résolution — rapport ≥ 2 pour ×4 de sommets ;
+ *            (p3b) VOLET NÉGATIF : le système enregistré mais DÉBRANCHÉ (SetEnabled false)
+ *                 rend un rapport plat — (p3) rougirait.
+ *
+ *          CE QUE CE BANC NE PROUVE PAS : qu'un maillage est créé ni téléversé (il faut un
+ *          device), ni que quoi que ce soit s'affiche. Et il n'y a aujourd'hui AUCUN hôte
+ *          fenêtré de Noge qui dessine la scène ECS — Nogee nettoie son FBO et s'arrête
+ *          (ViewportLayer::RenderScene est un TODO). C'est mesuré, pas supposé.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKECS/World/NkWorld.h"
 #include "NKECS/System/NkScheduler.h"
 #include "Noge/ECS/Components/Core/NkTransform.h"
@@ -163,11 +165,11 @@ int main() {
 				 "%u sommets produits (attendu %u), manquants %u | systeme : construits %u, televerses %u, "
 				 "crees %u, caches %u, images sans camera %u | poignee %llu (0 attendu sans registre)",
 				 w ? w->lastVertexCount : 0u, expected, w ? w->lastMissing : 0u, waters.BuiltLastFrame(),
-				 waters.UploadedLastFrame(), waters.CreatedTotal(), waters.HiddenLastFrame(), waters.FramesWithoutCamera(),
-				 (unsigned long long)(m ? m->meshHandle : 0ull));
+				 waters.UploadedLastFrame(), waters.CreatedTotal(), waters.HiddenLastFrame(),
+				 waters.FramesWithoutCamera(), (unsigned long long)(m ? m->meshHandle : 0ull));
 		Check(w != nullptr && m != nullptr && w->lastVertexCount == expected && w->lastMissing == 0u &&
-				  waters.BuiltLastFrame() == expected && waters.UploadedLastFrame() == 0u && waters.CreatedTotal() == 0u &&
-				  waters.FramesWithoutCamera() == 0u && m->meshHandle == 0ull,
+				  waters.BuiltLastFrame() == expected && waters.UploadedLastFrame() == 0u &&
+				  waters.CreatedTotal() == 0u && waters.FramesWithoutCamera() == 0u && m->meshHandle == 0ull,
 			  "(e1) une entite devant une camera produit la grille PLEINE, sans poignee inventee", buf);
 	}
 
@@ -215,8 +217,8 @@ int main() {
 		w->enabled = false;
 		sched.Run(world, dt);
 		const NkMeshComponent *m = world.Get<NkMeshComponent>(water);
-		snprintf(buf, sizeof(buf), "enabled = false : construits %u, caches %u, visible = %d",
-				 waters.BuiltLastFrame(), waters.HiddenLastFrame(), m->visible ? 1 : 0);
+		snprintf(buf, sizeof(buf), "enabled = false : construits %u, caches %u, visible = %d", waters.BuiltLastFrame(),
+				 waters.HiddenLastFrame(), m->visible ? 1 : 0);
 		Check(waters.BuiltLastFrame() == 0u && waters.HiddenLastFrame() == 1u && !m->visible,
 			  "(e3) eteindre le composant eteint la surface", buf);
 		w->enabled = true;
@@ -260,7 +262,8 @@ int main() {
 		sched.Run(world, dt);
 		const uint32 expected = (res + 1u) * (res + 1u); // seule l'entité complète compte
 		const NkWaterComponent *wo = world.Get<NkWaterComponent>(orphan);
-		snprintf(buf, sizeof(buf), "orpheline (sans NkMeshComponent) : ses sommets %u (0 attendu) ; total construit %u (%u attendu)",
+		snprintf(buf, sizeof(buf),
+				 "orpheline (sans NkMeshComponent) : ses sommets %u (0 attendu) ; total construit %u (%u attendu)",
 				 wo ? wo->lastVertexCount : 0u, waters.BuiltLastFrame(), expected);
 		Check(wo != nullptr && wo->lastVertexCount == 0u && waters.BuiltLastFrame() == expected,
 			  "controle NEGATIF (e5) : sans NkMeshComponent, l'entite est ignoree", buf);

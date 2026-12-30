@@ -1,11 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkSLComputeCheck — vérifie que le COMPUTE NkSL se convertit vers TOUS les
-// backends (GLSL-OpenGL, GLSL-Vulkan, SPIR-V, HLSL-DX11, HLSL-DX12, MSL Metal,
-// MSL via SPIRV-Cross). Sans GPU : on compile et on inspecte le code généré.
-//
-// Répond à : « NkSL fait-il déjà la conversion du compute, y compris vers Metal ? »
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkSLComputeCheck — vérifie que le COMPUTE NkSL se convertit vers TOUS les
+ *        backends (GLSL-OpenGL, GLSL-Vulkan, SPIR-V, HLSL-DX11, HLSL-DX12, MSL Metal,
+ *        MSL via SPIRV-Cross). Sans GPU : on compile et on inspecte le code généré.
+ * @details Répond à : « NkSL fait-il déjà la conversion du compute, y compris vers Metal ? »
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/Compiler/NkSLCompiler.h"
 #include "NKSL/Frontend/NkSLLexer.h"
 
@@ -232,10 +234,12 @@ void main() {
     }
 }
 )NKSL";
+
 static void CheckAtomics(NkSLCompiler &c) {
 	printf("\n[ATOMIQUES] atomicAdd / atomicMax / atomicExchange sur un membre de bloc de stockage\n");
-	const NkSLTarget targets6[] = {NkSLTarget::NK_SLTarget_GLSL, NkSLTarget::NK_SLTarget_GLSL_Vulkan, NkSLTarget::NK_SLTarget_SPIRV,
-								   NkSLTarget::NK_SLTarget_HLSL_DX11, NkSLTarget::NK_SLTarget_HLSL_DX12, NkSLTarget::NK_SLTarget_MSL};
+	const NkSLTarget targets6[] = {NkSLTarget::NK_SLTarget_GLSL,	  NkSLTarget::NK_SLTarget_GLSL_Vulkan,
+								   NkSLTarget::NK_SLTarget_SPIRV,	  NkSLTarget::NK_SLTarget_HLSL_DX11,
+								   NkSLTarget::NK_SLTarget_HLSL_DX12, NkSLTarget::NK_SLTarget_MSL};
 	for (NkSLTarget t : targets6) {
 		const char *tn = NkSLTargetName(t);
 		printf("  ... %-16s : ", tn);
@@ -248,20 +252,26 @@ static void CheckAtomics(NkSLCompiler &c) {
 			continue;
 		}
 		if (t == NkSLTarget::NK_SLTarget_SPIRV)
-			printf("OK, %u mots SPIR-V (VALIDE par glslang : atomicAdd/Max/Exchange reellement compilables)\n", (unsigned)(r.bytecode.Size() / 4));
+			printf("OK, %u mots SPIR-V (VALIDE par glslang : atomicAdd/Max/Exchange reellement compilables)\n",
+				   (unsigned)(r.bytecode.Size() / 4));
 		else if (t == NkSLTarget::NK_SLTarget_GLSL || t == NkSLTarget::NK_SLTarget_GLSL_Vulkan)
-			printf("OK, %u octets (TEXTE : atomicAdd present=%s)\n", (unsigned)r.source.Size(), r.source.Contains("atomicAdd(") ? "oui" : "NON");
+			printf("OK, %u octets (TEXTE : atomicAdd present=%s)\n", (unsigned)r.source.Size(),
+				   r.source.Contains("atomicAdd(") ? "oui" : "NON");
 		else if (t == NkSLTarget::NK_SLTarget_MSL)
-			printf("OK, %u octets (TEXTE SEUL : atomic_fetch_add_explicit present=%s)\n", (unsigned)r.source.Size(), r.source.Contains("atomic_fetch_add_explicit") ? "oui" : "NON");
+			printf("OK, %u octets (TEXTE SEUL : atomic_fetch_add_explicit present=%s)\n", (unsigned)r.source.Size(),
+				   r.source.Contains("atomic_fetch_add_explicit") ? "oui" : "NON");
 		else
-			printf("OK, %u octets (TEXTE SEUL : InterlockedAdd present=%s ; la valeur de retour d'atomicExchange n'est PAS honoree par ce generateur natif, dit)\n", (unsigned)r.source.Size(), r.source.Contains("InterlockedAdd") ? "oui" : "NON");
+			printf("OK, %u octets (TEXTE SEUL : InterlockedAdd present=%s ; la valeur de retour d'atomicExchange n'est "
+				   "PAS honoree par ce generateur natif, dit)\n",
+				   (unsigned)r.source.Size(), r.source.Contains("InterlockedAdd") ? "oui" : "NON");
 	}
 }
 
 static void CheckNativeHalf(NkSLCompiler &c, const char *kernelName, const char *src) {
 	printf("\n[FP16-NATIF] %s\n", kernelName);
-	const NkSLTarget targets3[] = {NkSLTarget::NK_SLTarget_GLSL, NkSLTarget::NK_SLTarget_GLSL_Vulkan, NkSLTarget::NK_SLTarget_SPIRV,
-									NkSLTarget::NK_SLTarget_HLSL_DX11, NkSLTarget::NK_SLTarget_HLSL_DX12, NkSLTarget::NK_SLTarget_MSL};
+	const NkSLTarget targets3[] = {NkSLTarget::NK_SLTarget_GLSL,	  NkSLTarget::NK_SLTarget_GLSL_Vulkan,
+								   NkSLTarget::NK_SLTarget_SPIRV,	  NkSLTarget::NK_SLTarget_HLSL_DX11,
+								   NkSLTarget::NK_SLTarget_HLSL_DX12, NkSLTarget::NK_SLTarget_MSL};
 	for (NkSLTarget t : targets3) {
 		const char *tn = NkSLTargetName(t);
 		printf("  ... %-16s : ", tn);
@@ -280,8 +290,8 @@ static void CheckNativeHalf(NkSLCompiler &c, const char *kernelName, const char 
 		} else if (t == NkSLTarget::NK_SLTarget_GLSL || t == NkSLTarget::NK_SLTarget_GLSL_Vulkan) {
 			bool hasType = r.source.Contains("float16_t");
 			bool hasExt = r.source.Contains("GL_EXT_shader_explicit_arithmetic_types_float16");
-			printf("OK, %u octets (TEXTE : float16_t present=%s, #extension presente=%s)\n",
-				   (unsigned)r.source.Size(), hasType ? "oui" : "NON", hasExt ? "oui" : "NON");
+			printf("OK, %u octets (TEXTE : float16_t present=%s, #extension presente=%s)\n", (unsigned)r.source.Size(),
+				   hasType ? "oui" : "NON", hasExt ? "oui" : "NON");
 		} else {
 			bool hasHalf = r.source.Contains("half ha") || r.source.Contains("half hb") || r.source.Contains("half hc");
 			bool residualF16 = r.source.Contains("float16_t");
@@ -294,16 +304,18 @@ static void CheckNativeHalf(NkSLCompiler &c, const char *kernelName, const char 
 
 static void CheckFp16(NkSLCompiler &c, const char *kernelName, const char *src) {
 	printf("\n[FP16-PACKED] %s\n", kernelName);
-	const NkSLTarget targets2[] = {
-		NkSLTarget::NK_SLTarget_GLSL, NkSLTarget::NK_SLTarget_GLSL_Vulkan, NkSLTarget::NK_SLTarget_SPIRV, NkSLTarget::NK_SLTarget_HLSL_DX11,
-		NkSLTarget::NK_SLTarget_HLSL_DX12, NkSLTarget::NK_SLTarget_MSL, NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross};
+	const NkSLTarget targets2[] = {NkSLTarget::NK_SLTarget_GLSL,		   NkSLTarget::NK_SLTarget_GLSL_Vulkan,
+								   NkSLTarget::NK_SLTarget_SPIRV,		   NkSLTarget::NK_SLTarget_HLSL_DX11,
+								   NkSLTarget::NK_SLTarget_HLSL_DX12,	   NkSLTarget::NK_SLTarget_MSL,
+								   NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross};
 	for (NkSLTarget t : targets2) {
 		const char *tn = NkSLTargetName(t);
 		printf("  ... %-16s : ", tn);
 		fflush(stdout);
 		NkSLCompileResult r = c.Compile(NkString(src), NkSLStage::NK_SLStage_Compute, t);
-		const bool realNative = (t == NkSLTarget::NK_SLTarget_GLSL || t == NkSLTarget::NK_SLTarget_GLSL_Vulkan ||
-								 t == NkSLTarget::NK_SLTarget_SPIRV); // packHalf2x16/unpackHalf2x16 EXISTENT vraiment ici
+		const bool realNative =
+			(t == NkSLTarget::NK_SLTarget_GLSL || t == NkSLTarget::NK_SLTarget_GLSL_Vulkan ||
+			 t == NkSLTarget::NK_SLTarget_SPIRV); // packHalf2x16/unpackHalf2x16 EXISTENT vraiment ici
 		if (r.success) {
 			if (t == NkSLTarget::NK_SLTarget_SPIRV)
 				printf("OK, %u mots SPIR-V (VALIDÉ par glslang -> half packing réellement compilable)\n",
@@ -412,12 +424,14 @@ void main() {
 // --- 1. Valeurs rendues par le lexer -----------------------------------------
 static void CheckLiteralValues() {
 	printf("\n[LITTÉRAUX] valeurs rendues par le lexer\n");
+
 	struct Cas {
 			const char *src;
 			bool isUint;
 			uint64 value;
 			const char *what;
 	};
+
 	const Cas cas[] = {
 		{"0xFF", false, 255ull, "0xFF == 255"},
 		{"0x0F", false, 15ull, "0x0F == 15"},
@@ -436,7 +450,8 @@ static void CheckLiteralValues() {
 	for (const Cas &k : cas) {
 		NkSLLexer lex(NkString(k.src));
 		NkSLToken t = lex.Next();
-		const bool kindOk = k.isUint ? (t.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Uint) : (t.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Int);
+		const bool kindOk = k.isUint ? (t.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Uint)
+									 : (t.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Int);
 		const uint64 got = (t.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Uint) ? t.uintVal : (uint64)t.intVal;
 		const bool ok = kindOk && got == k.value && lex.GetErrors().Empty();
 		if (!ok)
@@ -448,7 +463,8 @@ static void CheckLiteralValues() {
 	// Le décalage doit rester un opérateur, pas être avalé par le littéral.
 	NkSLLexer lex(NkString("0xF0u >> 4u"));
 	NkSLToken a = lex.Next(), op = lex.Next(), b = lex.Next();
-	Chk(a.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Uint && a.uintVal == 240ull && op.kind == NkSLTokenKind::NK_SLTokenKind_Op_Right_Shift &&
+	Chk(a.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Uint && a.uintVal == 240ull &&
+			op.kind == NkSLTokenKind::NK_SLTokenKind_Op_Right_Shift &&
 			b.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Uint && b.uintVal == 4ull,
 		"« 0xF0u >> 4u » se découpe en 240u, >>, 4u");
 }
@@ -485,10 +501,12 @@ static void CheckHexEquivalence(NkSLCompiler &c, const NkSLTarget *targets, int 
 // --- 3. Un littéral fautif doit dire QUOI et OÙ -------------------------------
 static void CheckLiteralDiagnostics(NkSLCompiler &c) {
 	printf("\n[LITTÉRAUX] messages d'erreur : quoi, et où (ligne/colonne)\n");
+
 	struct Mauvais {
 			const char *src;
 			const char *what;
 	};
+
 	const Mauvais mauvais[] = {
 		{"0x", "0x sans chiffre"},
 		{"0b", "0b sans chiffre"},
@@ -640,12 +658,12 @@ static void Convert(NkSLCompiler &c, const char *shaderName, const char *src, Nk
 
 int main(int argc, char **argv) {
 	const NkSLTarget targets[] = {
-		NkSLTarget::NK_SLTarget_GLSL,		   // 0 OpenGL compute
-		NkSLTarget::NK_SLTarget_GLSL_Vulkan,	   // 1 Vulkan compute (GLSL)
-		NkSLTarget::NK_SLTarget_SPIRV,		   // 2 Vulkan compute (SPIR-V binaire)
-		NkSLTarget::NK_SLTarget_HLSL_DX11,	   // 3 DX11 compute (CS 5.0)
-		NkSLTarget::NK_SLTarget_HLSL_DX12,	   // 4 DX12 compute (SM6+)
-		NkSLTarget::NK_SLTarget_MSL,			   // 5 Metal compute (kernel, natif)
+		NkSLTarget::NK_SLTarget_GLSL,			// 0 OpenGL compute
+		NkSLTarget::NK_SLTarget_GLSL_Vulkan,	// 1 Vulkan compute (GLSL)
+		NkSLTarget::NK_SLTarget_SPIRV,			// 2 Vulkan compute (SPIR-V binaire)
+		NkSLTarget::NK_SLTarget_HLSL_DX11,		// 3 DX11 compute (CS 5.0)
+		NkSLTarget::NK_SLTarget_HLSL_DX12,		// 4 DX12 compute (SM6+)
+		NkSLTarget::NK_SLTarget_MSL,			// 5 Metal compute (kernel, natif)
 		NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross // 6 Metal compute (via SPIRV-Cross)
 	};
 	const int NT = (int)(sizeof(targets) / sizeof(targets[0]));

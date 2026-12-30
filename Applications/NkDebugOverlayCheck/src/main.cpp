@@ -1,42 +1,42 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Applications/NkDebugOverlayCheck/src/main.cpp
-// =============================================================================
-// C1 : `cfg.debugOverlay` A-T-IL UN EFFET ? (et non : laisse-t-il une trace ?)
-// -----------------------------------------------------------------------------
-// Le champ etait declare, documente, et n avait AUCUNE lecture dans le depot.
-// Rodolf a tranche le 27/08, lecture (A) sur trois proposees : debugOverlay
-// IMPLIQUE le sous-systeme d overlay.
-//
-// ⚠️ POURQUOI CE BANC MESURE UN AVANT/APRES ET PAS UNE LIGNE DE JOURNAL
-// -----------------------------------------------------------------------------
-// En cablant C1, j ai failli ecrire un simple avertissement :
-//     logger.Warn("debugOverlay demande sans NK_SubsystemFlags_Overlay : sans effet");
-// C etait raisonnable, et c aurait ete un piege. Le critere du detecteur D2 est
-// « ce champ est-il LU ? », et journaliser EST une lecture. Le champ serait sorti
-// de la liste des candidats, la dette aurait disparu du compteur, ET LE DRAPEAU
-// N AURAIT TOUJOURS RIEN FAIT.
-//
-//   « Le drapeau doit avoir un EFFET, pas une trace. »
-//
-// Ce banc ne regarde donc aucun message. Il regarde ce que le renderer ALLOUE.
-//
-// CE QU IL MESURE
-// -----------------------------------------------------------------------------
-// Dans les deux cas, NK_SubsystemFlags_Overlay est ABSENT des sous-systemes demandes :
-//     debugOverlay = false  ->  GetOverlay() == nullptr    LE TEMOIN
-//     debugOverlay = true   ->  GetOverlay() != nullptr    LA MESURE
-//
-// LE TEMOIN PASSE AVANT, ET IL EST INDISPENSABLE ICI
-// -----------------------------------------------------------------------------
-// Si l overlay etait alloue DE TOUTE FACON -- par une dependance interne, par un
-// autre sous-systeme -- le second cas rendrait « non nul » sans que le drapeau y
-// soit pour rien, et ce banc crierait victoire sur un montage qui ne prouve rien.
-// Le temoin etablit que SANS le drapeau, il n y a PAS d overlay. Sans lui, la
-// mesure ne mesure rien. Temoin en echec -> IGNORE, jamais OK, jamais ECHEC.
-//
-// IGNORE EST UN TROISIEME ETAT (code 77) : ce banc exige un peripherique GPU.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief C1 : `cfg.debugOverlay` A-T-IL UN EFFET ? (et non : laisse-t-il une trace ?)
+ * @details Le champ etait declare, documente, et n avait AUCUNE lecture dans le depot.
+ *          Rodolf a tranche le 27/08, lecture (A) sur trois proposees : debugOverlay
+ *          IMPLIQUE le sous-systeme d overlay.
+ *
+ *          ⚠️ POURQUOI CE BANC MESURE UN AVANT/APRES ET PAS UNE LIGNE DE JOURNAL
+ *
+ *          En cablant C1, j ai failli ecrire un simple avertissement :
+ *              logger.Warn("debugOverlay demande sans NK_SubsystemFlags_Overlay : sans effet");
+ *          C etait raisonnable, et c aurait ete un piege. Le critere du detecteur D2 est
+ *          « ce champ est-il LU ? », et journaliser EST une lecture. Le champ serait sorti
+ *          de la liste des candidats, la dette aurait disparu du compteur, ET LE DRAPEAU
+ *          N AURAIT TOUJOURS RIEN FAIT.
+ *
+ *            « Le drapeau doit avoir un EFFET, pas une trace. »
+ *
+ *          Ce banc ne regarde donc aucun message. Il regarde ce que le renderer ALLOUE.
+ *
+ *          CE QU IL MESURE
+ *
+ *          Dans les deux cas, NK_SubsystemFlags_Overlay est ABSENT des sous-systemes demandes :
+ *              debugOverlay = false  ->  GetOverlay() == nullptr    LE TEMOIN
+ *              debugOverlay = true   ->  GetOverlay() != nullptr    LA MESURE
+ *
+ *          LE TEMOIN PASSE AVANT, ET IL EST INDISPENSABLE ICI
+ *
+ *          Si l overlay etait alloue DE TOUTE FACON -- par une dependance interne, par un
+ *          autre sous-systeme -- le second cas rendrait « non nul » sans que le drapeau y
+ *          soit pour rien, et ce banc crierait victoire sur un montage qui ne prouve rien.
+ *          Le temoin etablit que SANS le drapeau, il n y a PAS d overlay. Sans lui, la
+ *          mesure ne mesure rien. Temoin en echec -> IGNORE, jamais OK, jamais ECHEC.
+ *
+ *          IGNORE EST UN TROISIEME ETAT (code 77) : ce banc exige un peripherique GPU.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkGraphicsApi.h"
 #include "NKRHI/Core/NkIDevice.h"
@@ -88,7 +88,8 @@ namespace {
 		c.api = dev->GetApi();
 		c.width = 256;
 		c.height = 256;
-		c.subsystems = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Text; // de quoi construire un overlay, sans le demander
+		c.subsystems =
+			NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Text; // de quoi construire un overlay, sans le demander
 		c.debugOverlay = overlayDemande;
 		return c;
 	}

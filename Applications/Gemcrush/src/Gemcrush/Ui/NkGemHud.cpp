@@ -1,21 +1,19 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Gemcrush/Ui/NkGemHud.cpp
-// DESCRIPTION: Implémentation de la mise en page et de l'interface.
-//
-//              ⚠️ DETTE ASSUMÉE, ET ELLE A UN PROPRIÉTAIRE : les six aides de
-//              texte ci-dessous (Text / TextCentered / TextRight / MeasureW)
-//              sont la TROISIÈME copie du même code dans le dépôt, après
-//              Labo/Mou/src/Mou/UI/MouDraw.h et Nkoung. Leur vraie
-//              place est NKGui, à côté de NkGuiDrawList::AddText, qui ne sait
-//              écrire qu'à la LIGNE DE BASE — c'est ce manque qui fait que
-//              chaque application les réécrit. À promouvoir dans NKGui sous le
-//              nom NkGuiDrawText.h ; tant que ce n'est pas fait, toute nouvelle
-//              application paiera la même copie.
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-27
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGemHud.cpp
+ * @brief FICHIER: Gemcrush/Ui/NkGemHud.cpp
+ *        Implémentation de la mise en page et de l'interface.
+ * @details ⚠️ DETTE ASSUMÉE, ET ELLE A UN PROPRIÉTAIRE : les six aides de
+ *          texte ci-dessous (Text / TextCentered / TextRight / MeasureW)
+ *          sont la TROISIÈME copie du même code dans le dépôt, après
+ *          Labo/Mou/src/Mou/UI/MouDraw.h et Nkoung. Leur vraie
+ *          place est NKGui, à côté de NkGuiDrawList::AddText, qui ne sait
+ *          écrire qu'à la LIGNE DE BASE — c'est ce manque qui fait que
+ *          chaque application les réécrit. À promouvoir dans NKGui sous le
+ *          nom NkGuiDrawText.h ; tant que ce n'est pas fait, toute nouvelle
+ *          application paiera la même copie.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "Gemcrush/Ui/NkGemHud.h"
 #include "NKContainers/String/NkString.h"
@@ -118,8 +116,8 @@ namespace nkentseu {
 					const NkColor base = NkLerpColor(faceColor, NkColor(0, 0, 0, faceColor.a), 0.42f);
 					dl.AddRectFilled(NkRect{r.x, r.y + depth, r.w, r.h - depth}, NkWithAlpha(base, opacity * 0.95f),
 									 th.radiusChip);
-					const NkColor top = hot && enabled ? NkLerpColor(faceColor, NkColor(255, 255, 255, faceColor.a), 0.18f)
-													  : faceColor;
+					const NkColor top =
+						hot && enabled ? NkLerpColor(faceColor, NkColor(255, 255, 255, faceColor.a), 0.18f) : faceColor;
 					dl.AddRectFilled(NkRect{r.x, r.y, r.w, r.h - depth}, NkWithAlpha(top, opacity), th.radiusChip);
 					dl.AddRectFilled(NkRect{r.x + th.radiusChip * 0.5f, r.y + 2.f, r.w - th.radiusChip, 2.f},
 									 NkColor(255, 255, 255, static_cast<uint8>(70.f * opacity)), 1.f);
@@ -175,8 +173,8 @@ namespace nkentseu {
 						return;
 					}
 					if (fill < 0.999f) {
-						dl.PushClipRect(NkRect{center.x - radius * 1.2f, center.y - radius * 1.2f,
-											   radius * 2.4f * fill, radius * 2.4f},
+						dl.PushClipRect(NkRect{center.x - radius * 1.2f, center.y - radius * 1.2f, radius * 2.4f * fill,
+											   radius * 2.4f},
 										true);
 					}
 					ProgressStar(dl, center, radius, true, th);
@@ -196,11 +194,10 @@ namespace nkentseu {
 					return (state.timeTotal > 0.f) ? math::NkClamp(1.f - state.timeLeft / state.timeTotal, 0.f, 1.f)
 												   : 0.f;
 				}
-				return (state.movesTotal > 0)
-						   ? math::NkClamp(
-								 1.f - static_cast<float32>(state.movesLeft) / static_cast<float32>(state.movesTotal),
-								 0.f, 1.f)
-						   : 0.f;
+				return (state.movesTotal > 0) ? math::NkClamp(1.f - static_cast<float32>(state.movesLeft) /
+																		static_cast<float32>(state.movesTotal),
+															  0.f, 1.f)
+											  : 0.f;
 			}
 
 			bool NkGemObjectivesComplete(const NkGemHudState &state) noexcept {
@@ -259,7 +256,8 @@ namespace nkentseu {
 				// Sur PC les quatre marges valent 0 et tout se comporte comme
 				// si cette étape n'existait pas.
 				const float32 pad = 12.f * l.scale;
-				l.safe = NkRect{insets.left + pad, insets.top + pad, math::NkMax(0.f, width - insets.left - insets.right - pad * 2.f),
+				l.safe = NkRect{insets.left + pad, insets.top + pad,
+								math::NkMax(0.f, width - insets.left - insets.right - pad * 2.f),
 								math::NkMax(0.f, height - insets.top - insets.bottom - pad * 2.f)};
 
 				const float32 gap = 10.f * l.scale;
@@ -276,7 +274,8 @@ namespace nkentseu {
 					// Un panneau doit garantir la place de ce qu'il contient ;
 					// s'il ne le peut pas, c'est le contenu qui doit céder, pas
 					// la frontière.
-					const float32 needed = (14.f + 30.f + 10.f + 14.f + 34.f + 8.f + 10.f + 12.f + 30.f + 14.f) * l.scale;
+					const float32 needed =
+						(14.f + 30.f + 10.f + 14.f + 34.f + 8.f + 10.f + 12.f + 30.f + 14.f) * l.scale;
 					const float32 topH = math::NkMin(needed, l.safe.h * 0.42f);
 					l.topBar = NkRect{l.safe.x, l.safe.y, l.safe.w, topH};
 					l.bottomBar = NkRect{l.safe.x, l.safe.y + l.safe.h - buttonH, l.safe.w, buttonH};
@@ -290,20 +289,19 @@ namespace nkentseu {
 					// mesure a l ecran le 2026-08-27, un panneau bien plus haut que
 					// ce qu il porte se lit comme un defaut de mise en page, pas
 					// comme de l espace.
-					const float32 columnH =
-						math::NkMin(math::NkMax(0.f, l.safe.h - buttonH - gap), 330.f * l.scale);
+					const float32 columnH = math::NkMin(math::NkMax(0.f, l.safe.h - buttonH - gap), 330.f * l.scale);
 					l.topBar = NkRect{l.safe.x, l.safe.y, colW, columnH};
 					l.bottomBar = NkRect{l.safe.x, l.safe.y + l.safe.h - buttonH, colW, buttonH};
-					l.boardPanel = NkRect{l.safe.x + colW + gap, l.safe.y, math::NkMax(0.f, l.safe.w - colW - gap),
-										  l.safe.h};
+					l.boardPanel =
+						NkRect{l.safe.x + colW + gap, l.safe.y, math::NkMax(0.f, l.safe.w - colW - gap), l.safe.h};
 				}
 
 				// -- Plateau : carré, centré dans son panneau ---------------
 				const float32 inner = 14.f * l.scale;
 				const float32 availW = math::NkMax(0.f, l.boardPanel.w - inner * 2.f);
 				const float32 availH = math::NkMax(0.f, l.boardPanel.h - inner * 2.f);
-				const float32 cell = math::NkMax(
-					16.f, math::NkMin(availW / static_cast<float32>(columnCount), availH / static_cast<float32>(rowCount)));
+				const float32 cell = math::NkMax(16.f, math::NkMin(availW / static_cast<float32>(columnCount),
+																   availH / static_cast<float32>(rowCount)));
 				l.cellSize = cell;
 
 				const float32 boardW = cell * static_cast<float32>(columnCount);
@@ -315,8 +313,8 @@ namespace nkentseu {
 				// Le cadre décoratif épouse le plateau au lieu de remplir toute
 				// la zone : un panneau bien plus grand que son contenu se lit
 				// comme un défaut de mise en page.
-				l.boardPanel = NkRect{l.boardArea.x - inner, l.boardArea.y - inner, boardW + inner * 2.f,
-									  boardH + inner * 2.f};
+				l.boardPanel =
+					NkRect{l.boardArea.x - inner, l.boardArea.y - inner, boardW + inner * 2.f, boardH + inner * 2.f};
 				return l;
 			}
 
@@ -382,8 +380,8 @@ namespace nkentseu {
 									   cell - inset * 2.f, cell - inset * 2.f};
 						dl.AddRectFilled(r, ((row + col) % 2 == 0) ? th.cellEven : th.cellOdd, th.radiusCell);
 
-						const bool isHint = (hintCellA.x == row && hintCellA.y == col) ||
-											(hintCellB.x == row && hintCellB.y == col);
+						const bool isHint =
+							(hintCellA.x == row && hintCellA.y == col) || (hintCellB.x == row && hintCellB.y == col);
 						if (isHint) {
 							// Pulsation : l'indice doit attirer l'œil sans
 							// masquer la gemme qu'il désigne.
@@ -471,9 +469,9 @@ namespace nkentseu {
 					if (low) {
 						const float32 pulse = 0.5f + 0.5f * math::NkSin(time * 6.f);
 						const float32 w = MeasureW(fonts.title, movesText.CStr());
-						dl.AddRectFilled(NkRect{right - w - 8.f * s, y + labelH * 0.9f - 4.f * s, w + 16.f * s,
-												titleH + 8.f * s},
-										 NkWithAlpha(th.danger, 0.10f + 0.10f * pulse), 10.f * s);
+						dl.AddRectFilled(
+							NkRect{right - w - 8.f * s, y + labelH * 0.9f - 4.f * s, w + 16.f * s, titleH + 8.f * s},
+							NkWithAlpha(th.danger, 0.10f + 0.10f * pulse), 10.f * s);
 					}
 					y += labelH * 0.9f + titleH + 8.f * s;
 				}
@@ -496,8 +494,9 @@ namespace nkentseu {
 						goal += state.objectives[i].goal;
 					}
 					const float32 ratio =
-						(goal > 0) ? math::NkClamp(static_cast<float32>(collected) / static_cast<float32>(goal), 0.f, 1.f)
-								   : 0.f;
+						(goal > 0)
+							? math::NkClamp(static_cast<float32>(collected) / static_cast<float32>(goal), 0.f, 1.f)
+							: 0.f;
 					if (ratio > 0.f) {
 						const NkRect fill{track.x, track.y, math::NkMax(barH, track.w * ratio), barH};
 						dl.AddRectFilled(fill, th.accentDeep, barH * 0.5f);
@@ -522,10 +521,9 @@ namespace nkentseu {
 						const float32 ratioTime = math::NkClamp(state.timeLeft / state.timeTotal, 0.f, 1.f);
 						if (ratioTime > 0.f) {
 							const NkColor colour = (state.timeLeft <= 10.f) ? th.danger : th.accentCool;
-							dl.AddRectFilled(
-								NkRect{timeTrack.x, timeTrack.y, math::NkMax(timeTrack.h, timeTrack.w * ratioTime),
-									   timeTrack.h},
-								colour, timeTrack.h * 0.5f);
+							dl.AddRectFilled(NkRect{timeTrack.x, timeTrack.y,
+													math::NkMax(timeTrack.h, timeTrack.w * ratioTime), timeTrack.h},
+											 colour, timeTrack.h * 0.5f);
 						}
 						y += timeTrack.h + 5.f * s;
 					}
@@ -587,9 +585,8 @@ namespace nkentseu {
 							// Dernier recours : ni en ligne, ni empilé. On garde
 							// une répartition égale — et là, seulement là, le
 							// texte peut être borné.
-							const float32 w =
-								(innerW - gapX * static_cast<float32>(state.objectiveCount - 1)) /
-								static_cast<float32>(state.objectiveCount);
+							const float32 w = (innerW - gapX * static_cast<float32>(state.objectiveCount - 1)) /
+											  static_cast<float32>(state.objectiveCount);
 							chip = NkRect{innerX + static_cast<float32>(i) * (w + gapX), y, w, chipH};
 						}
 
@@ -675,11 +672,11 @@ namespace nkentseu {
 								 w, h};
 				Panel(dl, box, th.radiusPanel, th);
 
-				const char *title = state.paused
-										? "PAUSE"
-										: (state.victory ? "NIVEAU REUSSI"
-														 : (state.mode == NkGemMode::NK_MODE_TIMED ? "TEMPS ECOULE"
-																								   : "PLUS DE COUPS"));
+				const char *title =
+					state.paused
+						? "PAUSE"
+						: (state.victory ? "NIVEAU REUSSI"
+										 : (state.mode == NkGemMode::NK_MODE_TIMED ? "TEMPS ECOULE" : "PLUS DE COUPS"));
 				float32 y = box.y + 26.f * s;
 				TextCentered(dl, fonts.title, box, y, title, state.victory ? th.accent : th.textPrimary);
 				y += LineH(fonts.title, 30.f * s) + 14.f * s;
@@ -706,8 +703,8 @@ namespace nkentseu {
 					// Un panneau de pause vide n'aide personne : on y remet ce que
 					// le joueur vient de quitter, puisque le HUD est masqué derrière.
 					y += 10.f * s;
-					const NkString resume = NkString::Fmt("SCORE {0}   —   {1} COUPS RESTANTS", state.score,
-														 state.movesLeft);
+					const NkString resume =
+						NkString::Fmt("SCORE {0}   —   {1} COUPS RESTANTS", state.score, state.movesLeft);
 					TextCentered(dl, fonts.body, box, y, resume.CStr(), th.textSecondary);
 					y += LineH(fonts.body, 18.f * s) + 10.f * s;
 					for (int32 i = 0; i < state.objectiveCount; ++i) {

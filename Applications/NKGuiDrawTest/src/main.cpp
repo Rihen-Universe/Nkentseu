@@ -1,18 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKGuiDrawTest — banc TEMOIN NON VISUEL des primitives de dessin NKGui.
-//
-// Ce qu'il fait : appelle les primitives de NkGuiDrawList et VERIFIE LA SORTIE
-// (nombre de sommets, d'indices, de commandes, et des proprietes GEOMETRIQUES
-// re-calculees depuis les triangles emis). Aucune fenetre, aucun device, aucun
-// GPU — donc exercable pendant qu'une campagne d'entrainement occupe la carte.
-//
-// Ce qu'il NE fait PAS : il ne prouve pas qu'un backend dessine correctement ce
-// flux a l'ecran. Il prouve que le flux EST celui qu'on croit. Le rendu reel
-// reste a confirmer par un temoin visuel, differe et nomme (voir ROADMAP).
-//
-// Sortie : `n/n` + code de sortie (0 = tout passe, 1 = au moins un echec).
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NKGuiDrawTest — banc TEMOIN NON VISUEL des primitives de dessin NKGui.
+ * @details Ce qu'il fait : appelle les primitives de NkGuiDrawList et VERIFIE LA SORTIE
+ *          (nombre de sommets, d'indices, de commandes, et des proprietes GEOMETRIQUES
+ *          re-calculees depuis les triangles emis). Aucune fenetre, aucun device, aucun
+ *          GPU — donc exercable pendant qu'une campagne d'entrainement occupe la carte.
+ *
+ *          Ce qu'il NE fait PAS : il ne prouve pas qu'un backend dessine correctement ce
+ *          flux a l'ecran. Il prouve que le flux EST celui qu'on croit. Le rendu reel
+ *          reste a confirmer par un temoin visuel, differe et nomme (voir ROADMAP).
+ *
+ *          Sortie : `n/n` + code de sortie (0 = tout passe, 1 = au moins un echec).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKGui/Core/NkGuiContext.h"
 #include "NKGui/Core/NkGuiDrawList.h"
 #include "NKGui/Core/NkGuiIcons.h"
@@ -241,7 +243,8 @@ int main() {
 		Check(Abs(dl.CurrentClip().x - 30.f) < 0.001f, "3e Pop : la decoupe redevient celle du 31e niveau (x = 30)");
 		for (int32 i = 0; i < 40; ++i)
 			dl.PopClipRect();
-		Check(Abs(dl.CurrentClip().x) < 0.001f && dl.CurrentClip().w > 0.9e9f, "Pop de trop sur pile vide : decoupe infinie");
+		Check(Abs(dl.CurrentClip().x) < 0.001f && dl.CurrentClip().w > 0.9e9f,
+			  "Pop de trop sur pile vide : decoupe infinie");
 		dl.PushClipRect(NkRect{7.f, 7.f, 10.f, 10.f}, false);
 		Check(Abs(dl.CurrentClip().x - 7.f) < 0.001f, "controle positif : un Push apres les Pop de trop s'applique");
 
@@ -287,8 +290,9 @@ int main() {
 		// Chaque jeton decrit doit etre atteignable par son nom.
 		bool reach = true;
 		for (int32 i = 0; i < n; ++i) {
-			const bool ok = (t[i].type == NkGuiTokenType::NK_GuiTokenType_Color) ? (NkGuiThemeColor(th, t[i].name) != nullptr)
-																 : (NkGuiThemeScalar(th, t[i].name) != nullptr);
+			const bool ok = (t[i].type == NkGuiTokenType::NK_GuiTokenType_Color)
+								? (NkGuiThemeColor(th, t[i].name) != nullptr)
+								: (NkGuiThemeScalar(th, t[i].name) != nullptr);
 			if (!ok)
 				reach = false;
 		}
@@ -311,7 +315,6 @@ int main() {
 		Check(NkGuiThemeScalar(th, "accent") == nullptr, "mauvais type (couleur lue en scalaire) -> nullptr");
 		Check(NkGuiThemeColor(th, "onAccent") != nullptr, "le jeton le plus attendu (onAccent) existe");
 	}
-
 
 	// ── 8. Jeu d'icones : atlas rasterise (source 1) ────────────────────────
 	printf("\n-- Icones, source BITMAP : la geometrie echantillonne-t-elle la bonne region ?\n");
@@ -347,8 +350,8 @@ int main() {
 					v1 = uv.y;
 			}
 			// region (0,0,16,16) dans 128x64 -> u [0, 0.125], v [0, 0.25]
-			uvOk = Abs(u0 - 0.f) < 1e-5f && Abs(v0 - 0.f) < 1e-5f && Abs(u1 - 0.125f) < 1e-5f &&
-				   Abs(v1 - 0.25f) < 1e-5f;
+			uvOk =
+				Abs(u0 - 0.f) < 1e-5f && Abs(v0 - 0.f) < 1e-5f && Abs(u1 - 0.125f) < 1e-5f && Abs(v1 - 0.25f) < 1e-5f;
 		}
 		Check(uvOk, "UV = EXACTEMENT la region declaree (0,0,16,16) / atlas 128x64");
 
@@ -489,7 +492,8 @@ int main() {
 		// Zeros, chacun double d'un controle positif.
 		const NkGuiIconHandle vide = set.AddPath("vide");
 		NkGuiDrawList dv;
-		Check(AddIcon(dv, set, vide, dst, col) == NkGuiIconDraw::NK_GuiIconDraw_None, "glyphe vectoriel SANS contour -> None");
+		Check(AddIcon(dv, set, vide, dst, col) == NkGuiIconDraw::NK_GuiIconDraw_None,
+			  "glyphe vectoriel SANS contour -> None");
 		Check(!set.AddContour(tri, pts, 3, true), "contour sur un glyphe qui n'est plus ouvert -> refuse");
 		Check(set.AddContour(vide, pts, 3, true), "controle positif : sur le glyphe ouvert -> accepte");
 		Check(!set.AddContour(vide, pts, 2, true), "remplissage a 2 points -> refuse");
@@ -500,7 +504,6 @@ int main() {
 		Check(set.GlyphAt(0) != nullptr && set.GlyphAt(99) == nullptr, "enumeration bornee");
 		Check(set.PointCount() > 0, "les points des contours sont lisibles (editables)");
 	}
-
 
 	// ── 11. PLACEMENT EXPLICITE — le manque qui debloquait 102 fonctions ────
 	printf("\n-- SetNextItemRect : un rectangle POSE l'emporte sur le placement automatique\n");
@@ -568,7 +571,6 @@ int main() {
 			  "le curseur de mise en page ne bouge pas apres un rect pose");
 	}
 
-
 	// ── 12. SEPARATEUR : dette recuperee de NKUI avant son extinction ───────
 	printf("\n-- Splitter : ratio + zone de prehension elargie (reprises de NkUILayout::DrawSplitter)\n");
 	{
@@ -576,7 +578,8 @@ int main() {
 		NkRect vis{}, grab{};
 
 		SplitterRects(area, true, 0.5f, 4.f, 12.f, &vis, &grab);
-		Check(Abs(vis.x - 98.f) < 0.001f && Abs(vis.w - 4.f) < 0.001f, "vertical, ratio 0.5 : trait fin centre en x=100");
+		Check(Abs(vis.x - 98.f) < 0.001f && Abs(vis.w - 4.f) < 0.001f,
+			  "vertical, ratio 0.5 : trait fin centre en x=100");
 		Check(Abs(grab.x - 94.f) < 0.001f && Abs(grab.w - 12.f) < 0.001f, "prehension elargie a 12 px, meme centre");
 		Check(grab.w > vis.w, "on dessine FIN, on attrape LARGE");
 		Check(Abs((grab.x + grab.w * 0.5f) - (vis.x + vis.w * 0.5f)) < 0.001f,

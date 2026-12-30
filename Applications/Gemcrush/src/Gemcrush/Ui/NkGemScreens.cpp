@@ -1,10 +1,10 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Gemcrush/Ui/NkGemScreens.cpp
-// DESCRIPTION: Barre de titre, menu principal et carte d'aventure.
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-27
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGemScreens.cpp
+ * @brief FICHIER: Gemcrush/Ui/NkGemScreens.cpp
+ *        Barre de titre, menu principal et carte d'aventure.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "Gemcrush/Ui/NkGemScreens.h"
 #include "NKContainers/String/NkString.h"
@@ -204,8 +204,7 @@ namespace nkentseu {
 				// revenir.
 				{
 					const float32 chipH = 34.f * s;
-					const NkString stars =
-						NkString::Fmt("{0} / {1}", progress.GetTotalStars(), NK_GEM_LEVEL_COUNT * 3);
+					const NkString stars = NkString::Fmt("{0} / {1}", progress.GetTotalStars(), NK_GEM_LEVEL_COUNT * 3);
 					const float32 w = MeasureW(fonts.body, stars.CStr()) + 54.f * s;
 					const NkRect chip{safe.x + (safe.w - w) * 0.5f, y, w, chipH};
 					dl.AddRectFilled(chip, NkColor(255, 255, 255, 22), chip.h * 0.5f);
@@ -382,13 +381,12 @@ namespace nkentseu {
 
 					// Pastille : socle + face, comme les boutons — un nœud est
 					// un bouton, il doit s'annoncer comme tel.
-					const NkColor face = !unlocked	? NkColor(52, 46, 92, 255)
-										 : (stars > 0 ? th.accent : th.accentCool);
+					const NkColor face = !unlocked ? NkColor(52, 46, 92, 255) : (stars > 0 ? th.accent : th.accentCool);
 					const NkColor base = NkLerpColor(face, NkColor(0, 0, 0, 255), 0.45f);
-					const bool hot = NkGemHudButtons::Contains(
-						NkRect{c.x - geometry.nodeRadius, c.y - geometry.nodeRadius, geometry.nodeRadius * 2.f,
-							   geometry.nodeRadius * 2.f},
-						pointer);
+					const bool hot =
+						NkGemHudButtons::Contains(NkRect{c.x - geometry.nodeRadius, c.y - geometry.nodeRadius,
+														 geometry.nodeRadius * 2.f, geometry.nodeRadius * 2.f},
+												  pointer);
 					dl.AddCircleFilled(NkVec2f(c.x, c.y + geometry.nodeRadius * 0.16f), geometry.nodeRadius, base);
 					dl.AddCircleFilled(c, geometry.nodeRadius,
 									   hot && unlocked ? NkLerpColor(face, NkColor(255, 255, 255, 255), 0.18f) : face);
@@ -399,15 +397,16 @@ namespace nkentseu {
 						const NkString number = NkString::Fmt("{0}", level);
 						const NkRect box{c.x - geometry.nodeRadius, c.y - geometry.nodeRadius,
 										 geometry.nodeRadius * 2.f, geometry.nodeRadius * 2.f};
-						TextCentered(dl, fonts.body, box,
-									 c.y - LineH(fonts.body, 18.f * s) * 0.5f, number.CStr(), th.textOnAccent);
+						TextCentered(dl, fonts.body, box, c.y - LineH(fonts.body, 18.f * s) * 0.5f, number.CStr(),
+									 th.textOnAccent);
 
 						// Trois étoiles au-dessus, seulement si le niveau est fini.
 						if (stars > 0) {
 							const float32 sr = geometry.nodeRadius * 0.30f;
 							for (int32 k = 0; k < 3; ++k) {
-								Star(dl, NkVec2f(c.x + (static_cast<float32>(k) - 1.f) * sr * 2.3f,
-												 c.y - geometry.nodeRadius - sr * 1.1f),
+								Star(dl,
+									 NkVec2f(c.x + (static_cast<float32>(k) - 1.f) * sr * 2.3f,
+											 c.y - geometry.nodeRadius - sr * 1.1f),
 									 sr, k < stars);
 							}
 						}
@@ -419,9 +418,10 @@ namespace nkentseu {
 							const float32 h = LineH(fonts.small, 13.f * s) + 6.f * s;
 							const NkRect tag{c.x - w * 0.5f, c.y + geometry.nodeRadius + 4.f * s, w, h};
 							dl.AddRectFilled(tag, NkColor(20, 16, 44, 220), h * 0.5f);
-							dl.AddRect(tag, NkWithAlpha(def.mode == NkGemMode::NK_MODE_TIMED ? th.danger : th.accentCool,
-														0.9f),
-									   1.f, h * 0.5f);
+							dl.AddRect(
+								tag,
+								NkWithAlpha(def.mode == NkGemMode::NK_MODE_TIMED ? th.danger : th.accentCool, 0.9f),
+								1.f, h * 0.5f);
 							TextCentered(dl, fonts.small, tag, tag.y + 3.f * s, label,
 										 def.mode == NkGemMode::NK_MODE_TIMED ? th.danger : th.accentCool);
 						}
@@ -434,13 +434,15 @@ namespace nkentseu {
 				dl.AddRectFilled(NkRect{header.x - 6.f, header.y - 6.f, header.w + 12.f, header.h + 12.f},
 								 NkColor(16, 13, 38, 205), th.radiusPanel);
 				buttons.back = NkRect{header.x, header.y, headerH, headerH};
-				dl.AddRectFilled(buttons.back, NkColor(255, 255, 255, NkGemHudButtons::Contains(buttons.back, pointer) ? 46u : 26u),
+				dl.AddRectFilled(buttons.back,
+								 NkColor(255, 255, 255, NkGemHudButtons::Contains(buttons.back, pointer) ? 46u : 26u),
 								 th.radiusChip);
 				// Flèche retour, dessinée (aucun glyphe fléché dans l'atlas).
 				{
 					const float32 g = headerH * 0.22f;
 					const NkVec2f centre(buttons.back.x + headerH * 0.5f, buttons.back.y + headerH * 0.5f);
-					const NkVec2f arrow[3] = {NkVec2f(centre.x - g, centre.y), NkVec2f(centre.x + g * 0.5f, centre.y - g),
+					const NkVec2f arrow[3] = {NkVec2f(centre.x - g, centre.y),
+											  NkVec2f(centre.x + g * 0.5f, centre.y - g),
 											  NkVec2f(centre.x + g * 0.5f, centre.y + g)};
 					dl.AddConvexPolyFilled(arrow, 3, th.textPrimary);
 				}

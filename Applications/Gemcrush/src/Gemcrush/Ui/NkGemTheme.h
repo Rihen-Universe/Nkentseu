@@ -1,27 +1,25 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Gemcrush/Ui/NkGemTheme.h
-// DESCRIPTION: Jetons de design de GemCrush — LA source unique des couleurs,
-//              rayons, épaisseurs et cibles tactiles de l'interface.
-//
-//              POURQUOI CE FICHIER EXISTE : aucune couleur ni aucun rayon ne
-//              doit être écrit en dur ailleurs. Changer l'ambiance du jeu
-//              (thème, événement saisonnier, mode daltonien) se fait ICI et
-//              nulle part ailleurs.
-//
-//              POINT D'EXTENSION : pour ajouter une 7e gemme, ajouter sa valeur
-//              à NkGemColor (NkGem.h) puis SA LIGNE dans NkGemPalette() et
-//              NkGemShapeForColor() ci-dessous. Rien d'autre à toucher :
-//              l'art et le HUD lisent tout depuis ces deux fonctions.
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-27
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGemTheme.h
+ * @brief FICHIER: Gemcrush/Ui/NkGemTheme.h
+ *        Jetons de design de GemCrush — LA source unique des couleurs,
+ *        rayons, épaisseurs et cibles tactiles de l'interface.
+ * @details POURQUOI CE FICHIER EXISTE : aucune couleur ni aucun rayon ne
+ *          doit être écrit en dur ailleurs. Changer l'ambiance du jeu
+ *          (thème, événement saisonnier, mode daltonien) se fait ICI et
+ *          nulle part ailleurs.
+ *
+ *          POINT D'EXTENSION : pour ajouter une 7e gemme, ajouter sa valeur
+ *          à NkGemColor (NkGem.h) puis SA LIGNE dans NkGemPalette() et
+ *          NkGemShapeForColor() ci-dessous. Rien d'autre à toucher :
+ *          l'art et le HUD lisent tout depuis ces deux fonctions.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
-#ifndef NKENTSEU_GAME_UI_NKGEMTHEME_H
-#define NKENTSEU_GAME_UI_NKGEMTHEME_H
+#ifndef __NKENTSEU_GEMCRUSH_NKGEMTHEME_H__
+#define __NKENTSEU_GEMCRUSH_NKGEMTHEME_H__
 
 #include "NKMath/NKMath.h"
 #include "NKMath/NkColor.h"
@@ -137,11 +135,11 @@ namespace nkentseu {
 					NkColor danger{255, 92, 108, 255};	   ///< rouge : derniers coups
 
 					// -- Géométrie ----------------------------------------
-					float32 radiusPanel = 22.f;	 ///< rayon des grands panneaux
-					float32 radiusChip = 14.f;	 ///< rayon des pastilles / boutons
-					float32 radiusCell = 8.f;	 ///< rayon des cases du damier
-					float32 borderWidth = 2.f;	 ///< épaisseur de liseré
-					float32 gemInset = 0.86f;	 ///< part de la case occupée par la gemme
+					float32 radiusPanel = 22.f; ///< rayon des grands panneaux
+					float32 radiusChip = 14.f;	///< rayon des pastilles / boutons
+					float32 radiusCell = 8.f;	///< rayon des cases du damier
+					float32 borderWidth = 2.f;	///< épaisseur de liseré
+					float32 gemInset = 0.86f;	///< part de la case occupée par la gemme
 
 					// -- Cible tactile minimale ---------------------------
 					// 44 points : plancher recommandé par les guides iOS ET
@@ -166,10 +164,14 @@ namespace nkentseu {
 
 			inline NkColor NkLerpColor(const NkColor &a, const NkColor &b, float32 t) noexcept {
 				const float32 k = math::NkClamp(t, 0.f, 1.f);
-				const float32 r = static_cast<float32>(a.r) + (static_cast<float32>(b.r) - static_cast<float32>(a.r)) * k;
-				const float32 g = static_cast<float32>(a.g) + (static_cast<float32>(b.g) - static_cast<float32>(a.g)) * k;
-				const float32 b2 = static_cast<float32>(a.b) + (static_cast<float32>(b.b) - static_cast<float32>(a.b)) * k;
-				const float32 al = static_cast<float32>(a.a) + (static_cast<float32>(b.a) - static_cast<float32>(a.a)) * k;
+				const float32 r =
+					static_cast<float32>(a.r) + (static_cast<float32>(b.r) - static_cast<float32>(a.r)) * k;
+				const float32 g =
+					static_cast<float32>(a.g) + (static_cast<float32>(b.g) - static_cast<float32>(a.g)) * k;
+				const float32 b2 =
+					static_cast<float32>(a.b) + (static_cast<float32>(b.b) - static_cast<float32>(a.b)) * k;
+				const float32 al =
+					static_cast<float32>(a.a) + (static_cast<float32>(b.a) - static_cast<float32>(a.a)) * k;
 				return NkColor(static_cast<uint8>(r), static_cast<uint8>(g), static_cast<uint8>(b2),
 							   static_cast<uint8>(al));
 			}
@@ -178,4 +180,4 @@ namespace nkentseu {
 	} // namespace game
 } // namespace nkentseu
 
-#endif // NKENTSEU_GAME_UI_NKGEMTHEME_H
+#endif // __NKENTSEU_GEMCRUSH_NKGEMTHEME_H__

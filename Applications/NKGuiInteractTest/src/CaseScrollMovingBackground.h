@@ -1,9 +1,16 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUIINTERACTTEST_CASESCROLLMOVINGBACKGROUND_H__
+#define __NKENTSEU_NKGUIINTERACTTEST_CASESCROLLMOVINGBACKGROUND_H__
+
 // -----------------------------------------------------------------------------
 // @File    CaseScrollMovingBackground.h
 // @Brief   (b21) Un contenu qui « remplit jusqu'en bas » dans une zone
 //          défilable : sa limite de défilement doit rester FIXE.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // =============================================================================
@@ -91,8 +98,7 @@ static void CaseScrollMovingBackground() {
 	// sinon    : le contenu a une hauteur FIXE de `hFixe` (le negatif).
 	// `apres`  : hauteur d'un item dessine APRES la zone qui remplit. C'est lui
 	//            qui donne l'amorce -- voir (d4).
-	auto runWithFollowUp = [&](NkGuiContext &ctx, bool fills, float32 hFixe, float32 wheel,
-								float32 after) {
+	auto runWithFollowUp = [&](NkGuiContext &ctx, bool fills, float32 hFixe, float32 wheel, float32 after) {
 		ctx.input.mousePos = {kZone.x + kZone.w * 0.5f, kZone.y + kZone.h * 0.5f};
 		ctx.input.wheel = wheel;
 		ctx.BeginFrame(1.f / 60.f);
@@ -173,13 +179,12 @@ static void CaseScrollMovingBackground() {
 		}
 		const float32 mEnd = bound(ctx, "panneau");
 		const float32 sEnd = position(ctx, "panneau");
-		printf("        [12 crans] maxY = %.1f  (pire vue : %.1f) ; defilement = %.1f\n",
-			   (double)mEnd, (double)worst, (double)sEnd);
+		printf("        [12 crans] maxY = %.1f  (pire vue : %.1f) ; defilement = %.1f\n", (double)mEnd, (double)worst,
+			   (double)sEnd);
 		// ⚠️ LA BORNE, PAS LA POSITION. Avec la boucle, `scrollY` est borne a
 		//    chaque image -- par une borne qui vient de monter. Seul `maxY`
 		//    trahit le fond qui recule.
-		Check(worst <= 0.5f,
-			  "(d2) LA LIMITE NE SUIT PAS LE DEFILEMENT -- le fond ne recule pas");
+		Check(worst <= 0.5f, "(d2) LA LIMITE NE SUIT PAS LE DEFILEMENT -- le fond ne recule pas");
 	}
 
 	// ── (d3) NEGATIF : un vrai debordement defile, et sa borne est STABLE ──
@@ -249,12 +254,14 @@ static void CaseScrollMovingBackground() {
 		//    le contenu » que Rodolf decrit.
 		const float32 drift = (m1 > m0 ? m1 - m0 : 0.f);
 		printf("        derive de la borne : %.1f px\n", (double)drift);
-		Check(drift <= 1.f,
-			  "(d4) LA BORNE NE DERIVE PAS -- le fond ne recule pas quand on descend");
+		Check(drift <= 1.f, "(d4) LA BORNE NE DERIVE PAS -- le fond ne recule pas quand on descend");
 		Check(s1 <= m1 + 1.f, "(d4) et le defilement reste dans sa borne");
 	}
 }
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
+
+#endif // __NKENTSEU_NKGUIINTERACTTEST_CASESCROLLMOVINGBACKGROUND_H__

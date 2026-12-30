@@ -1,10 +1,11 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Echecs/NkEchecsJeu.cpp
-// DESCRIPTION: L'enchainement du jeu. Le SEUL fichier qui modifie l'etat.
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkEchecsJeu.cpp
+ * @brief FICHIER: Echecs/NkEchecsJeu.cpp
+ *        L'enchainement du jeu. Le SEUL fichier qui modifie l'etat.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "Echecs/NkEchecsJeu.h"
 #include "Echecs/NkEchecsBanc.h"
 #include "NKAudio/NkAudio.h" // volume maitre : les touches de volume agissent dessus
@@ -303,10 +304,10 @@ namespace nkentseu {
 				// perdu a chaque trame -- et sur un telephone, ce travail se paie
 				// en batterie des le premier ecran.
 				if (!mSplash.Finished()) {
-					mSplash.Draw(dl, f.titre, f.corps, f.petite,
-									 nkgui::NkRect{0.f, 0.f, static_cast<float32>(info.width),
-												   static_cast<float32>(info.height)},
-									 LogoRihenTexId(), FullRihenLogoTexId());
+					mSplash.Draw(
+						dl, f.titre, f.corps, f.petite,
+						nkgui::NkRect{0.f, 0.f, static_cast<float32>(info.width), static_cast<float32>(info.height)},
+						LogoRihenTexId(), FullRihenLogoTexId());
 					return;
 				}
 				const NkEchecsVue vue = Vue();
@@ -343,7 +344,6 @@ namespace nkentseu {
 						  mEtat == NkEchecsEtat::NK_NULLE_MATERIEL || mEtat == NkEchecsEtat::NK_NULLE_50_COUPS);
 			}
 
-
 			// =====================================================================
 			// ⚠️ SANS CETTE METHODE, LA TOUCHE RETOUR D'ANDROID NE FAISAIT RIEN.
 			//
@@ -368,8 +368,7 @@ namespace nkentseu {
 				// ⚠️ Le pas est multiplicatif, pas additif : l'oreille entend
 				// des RAPPORTS. Un pas fixe de 0,1 est enorme en bas de
 				// l'echelle et imperceptible en haut.
-				if (e.GetKey() == NkKey::NK_Key_Media_Volume_Up ||
-					e.GetKey() == NkKey::NK_Key_Media_Volume_Down ||
+				if (e.GetKey() == NkKey::NK_Key_Media_Volume_Up || e.GetKey() == NkKey::NK_Key_Media_Volume_Down ||
 					e.GetKey() == NkKey::NK_Key_Media_Mute) {
 					auto &moteur = audio::NkAudioEngine::Instance();
 					const float32 courant = moteur.GetMasterVolume();

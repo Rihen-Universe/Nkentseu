@@ -1,10 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkVideoReadTest — valide la LECTURE vidéo NKMedia (NkVideoReader).
-//   Sans argument : self-test (écrit un AVI MJPEG puis le relit et vérifie).
-//   Avec un chemin : ouvre le fichier, affiche les infos et décode toutes les images
-//   (mesure une somme de contrôle par image pour prouver le décodage frame par frame).
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkVideoReadTest — valide la LECTURE vidéo NKMedia (NkVideoReader).
+ * @details Sans argument : self-test (écrit un AVI MJPEG puis le relit et vérifie).
+ *          Avec un chemin : ouvre le fichier, affiche les infos et décode toutes les images
+ *          (mesure une somme de contrôle par image pour prouver le décodage frame par frame).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Video/NkVideoReader.h"
 #include "NKMedia/Codecs/Video/H264/NkH264Decoder.h"
 #include "NKMedia/Codecs/Video/H264/NkH264Cavlc.h"
@@ -55,6 +58,7 @@ namespace {
 			bool key;
 			int64 track; // numéro de piste d'origine
 	};
+
 	struct WebmDump {
 			// Piste vidéo.
 			int64 videoNum = -1;
@@ -91,6 +95,7 @@ namespace {
 		value = v;
 		return len;
 	}
+
 	uint64 EbmlUint(const uint8 *p, usize len) {
 		uint64 v = 0;
 		for (usize i = 0; i < len && i < 8; ++i)
@@ -99,8 +104,7 @@ namespace {
 	}
 
 	// Passe 1 : piste vidéo (num, codec, dimensions).
-	void WebmWalkTracks(const uint8 *base, usize start, usize end, WebmDump *out, WebmDump *cur,
-						int32 depth) {
+	void WebmWalkTracks(const uint8 *base, usize start, usize end, WebmDump *out, WebmDump *cur, int32 depth) {
 		if (depth > 12 || (out && out->videoNum >= 0 && out->audioNum >= 0))
 			return;
 		usize pos = start;
@@ -164,6 +168,7 @@ namespace {
 								double dd;
 								uint64 uu;
 						} cv;
+
 						cv.uu = EbmlUint(base + ds, 8);
 						cur->audioRate = (int32)cv.dd;
 					} else if (l == 4) {
@@ -171,6 +176,7 @@ namespace {
 								float ff;
 								uint32 uu;
 						} cv;
+
 						cv.uu = (uint32)EbmlUint(base + ds, 4);
 						cur->audioRate = (int32)cv.ff;
 					}
@@ -182,8 +188,8 @@ namespace {
 
 	// Passe 2 : SimpleBlock/Block des pistes vidéo ET audio (payload + ts + flag),
 	// dans l'ordre du fichier.
-	void WebmWalkBlocks(const uint8 *base, usize start, usize end, int64 videoNum, int64 audioNum,
-						uint64 clusterTs, WebmDump *out, int32 depth) {
+	void WebmWalkBlocks(const uint8 *base, usize start, usize end, int64 videoNum, int64 audioNum, uint64 clusterTs,
+						WebmDump *out, int32 depth) {
 		if (depth > 12)
 			return;
 		usize pos = start;
@@ -272,20 +278,21 @@ int main(int argc, char **argv) {
 		printf("  [ %s ] NkWavWriter::SelfTest (RIFF/WAVE round-trip)\n", okWav ? "OK " : "KO");
 		bool okWebm = NkWebmWriter::SelfTest();
 		printf("  [ %s ] NkWebmWriter::SelfTest (EBML/WebM VP9 round-trip)\n", okWebm ? "OK " : "KO");
-		// (10/12/2026, unkeny-film-2) Aller-retour H.264 a PLUSIEURS tranches et pleine plage : NkH264Encoder
+		// (10/12/2026) Aller-retour H.264 a PLUSIEURS tranches et pleine plage : NkH264Encoder
 		// -> mp4 -> NkVideoReader (le rouge d'un film d'Unkeny disparaissait au relu). Mp4 dans le dossier courant.
 		NkString rapportH264;
 		const int32 echecsH264 = NkVideoReader::SelfTestH264(nullptr, rapportH264);
 		printf("%s", rapportH264.CStr());
 		printf("  [ %s ] NkVideoReader::SelfTestH264 (encodeur maison -> mp4 -> lecteur, %d echec(s))\n",
 			   echecsH264 == 0 ? "OK " : "KO", (int)echecsH264);
-		bool all = ok && okH264 && okCavlc && okVp9 && okAv1 && okHevc && okHevcCabac && okWav && okWebm && echecsH264 == 0;
+		bool all =
+			ok && okH264 && okCavlc && okVp9 && okAv1 && okHevc && okHevcCabac && okWav && okWebm && echecsH264 == 0;
 		printf("=== %s ===\n", all ? "LECTURE VIDEO OPERATIONNELLE" : "ECHEC");
 		return all ? 0 : 1;
 	}
 
 	// =========================================================================
-	// (10/12/2026, unkeny-film-2) Mode --h264-aller-retour <dossier> [mutation] : le meme banc que le
+	// (10/12/2026) Mode --h264-aller-retour <dossier> [mutation] : le meme banc que le
 	// self-test (NkVideoReader::SelfTestH264), mp4 gardes dans <dossier> pour un temoin externe (Chrome).
 	// Contre-epreuves dans CE binaire : h264-premiere-tranche (seule la 1re tranche decodee, l'ancien
 	// defaut) et h264-plage-limitee (pleine plage ignoree) ; chacune doit rendre le banc ROUGE (code 1).
@@ -336,7 +343,7 @@ int main(int argc, char **argv) {
 		return echecs == 0 ? 0 : 1;
 	}
 
-	// (10/12/2026, unkeny-film-2) Mode --pixels <video> "<i1,i2,...>" "<fx:fy,...>" : decode TOUTES les images
+	// (10/12/2026) Mode --pixels <video> "<i1,i2,...>" "<fx:fy,...>" : decode TOUTES les images
 	// et ecrit, pour les indices demandes, la couleur aux points (fractions de largeur et hauteur, comme le
 	// temoin Chrome temoin.py, pour comparer point a point) ; puis l'EMPREINTE FNV-1a de tous les pixels
 	// decodes (non-regression d'un lecteur a l'autre sur un meme fichier).
@@ -452,7 +459,8 @@ int main(int argc, char **argv) {
 				continue;
 			char chemin[1024];
 			snprintf(chemin, sizeof(chemin), "%s/i_%06d.qoi", argv[4], (int)n);
-			const NkImage im = NkImage::Wrap(&fr.rgba[0], fr.width, fr.height, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
+			const NkImage im =
+				NkImage::Wrap(&fr.rgba[0], fr.width, fr.height, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (im.SaveQOI(chemin))
 				++ecrites;
 			else
@@ -476,15 +484,19 @@ int main(int argc, char **argv) {
 		const int32 W = 160, H = 120, FPS = 30, FRAMES = 60; // 2.0 s
 		NkVector<uint8> rgb;
 		rgb.Resize((uint64)W * H * 3);
+
 		struct AvJob {
 				const char *name;
 				NkVideoContainer container;
 				NkVideoCodec codec;
 				int32 rate, ch;
 		};
+
 		const AvJob jobs[] = {
-			{"avmux_avi_mjpeg_m48.avi", NkVideoContainer::NK_VideoContainer_AVI, NkVideoCodec::NK_VideoCodec_MJPEG, 48000, 1},
-			{"avmux_avi_raw_s44.avi", NkVideoContainer::NK_VideoContainer_AVI, NkVideoCodec::NK_VideoCodec_Raw_BGR, 44100, 2},
+			{"avmux_avi_mjpeg_m48.avi", NkVideoContainer::NK_VideoContainer_AVI, NkVideoCodec::NK_VideoCodec_MJPEG,
+			 48000, 1},
+			{"avmux_avi_raw_s44.avi", NkVideoContainer::NK_VideoContainer_AVI, NkVideoCodec::NK_VideoCodec_Raw_BGR,
+			 44100, 2},
 			{"avmux_mov_m48.mov", NkVideoContainer::NK_VideoContainer_MOV, NkVideoCodec::NK_VideoCodec_MJPEG, 48000, 1},
 			{"avmux_mov_s44.mov", NkVideoContainer::NK_VideoContainer_MOV, NkVideoCodec::NK_VideoCodec_MJPEG, 44100, 2},
 			{"avmux_mute.avi", NkVideoContainer::NK_VideoContainer_AVI, NkVideoCodec::NK_VideoCodec_MJPEG, 0, 0},
@@ -554,8 +566,8 @@ int main(int argc, char **argv) {
 			if (ref)
 				fclose(ref);
 			const bool okClose = wr.Close();
-			printf("  [ %s ] %s (%d trames video, audio %d Hz x%d)\n", (ok && okClose) ? "OK " : "KO",
-				   path, FRAMES, jb.rate, jb.ch);
+			printf("  [ %s ] %s (%d trames video, audio %d Hz x%d)\n", (ok && okClose) ? "OK " : "KO", path, FRAMES,
+				   jb.rate, jb.ch);
 			allOk = allOk && ok && okClose;
 		}
 		printf("=== AVMUX %s ===\n", allOk ? "OK" : "ECHEC");
@@ -669,8 +681,8 @@ int main(int argc, char **argv) {
 				maxdiff = d;
 		}
 		const float64 corr = (sxx > 0.0 && syy > 0.0) ? sxy / (math::NkSqrt(sxx) * math::NkSqrt(syy)) : 0.0;
-		printf("  [AMR] n=%d corr=%.6f rmsRef=%.1f rmsErr=%.1f maxdiff=%d (tailles: nous=%d ref=%d)\n", (int)n,
-			   corr, math::NkSqrt(sr2 / (float64)(n ? n : 1)), math::NkSqrt(sd2 / (float64)(n ? n : 1)), maxdiff,
+		printf("  [AMR] n=%d corr=%.6f rmsRef=%.1f rmsErr=%.1f maxdiff=%d (tailles: nous=%d ref=%d)\n", (int)n, corr,
+			   math::NkSqrt(sr2 / (float64)(n ? n : 1)), math::NkSqrt(sd2 / (float64)(n ? n : 1)), maxdiff,
 			   (int)pcm.Size(), (int)ref.Size());
 		const bool pass = corr >= 0.95;
 		printf("=== %s ===\n", pass ? "AMR OK" : "AMR ECART");
@@ -714,8 +726,8 @@ int main(int argc, char **argv) {
 			fclose(rf);
 			return 1;
 		}
-		printf("  Theora ouvert : %dx%d MB, picture %dx%d, PF=%d\n", dec.FrameWidthMBs(),
-			   dec.FrameHeightMBs(), dec.PictureWidth(), dec.PictureHeight(), dec.PixelFormat());
+		printf("  Theora ouvert : %dx%d MB, picture %dx%d, PF=%d\n", dec.FrameWidthMBs(), dec.FrameHeightMBs(),
+			   dec.PictureWidth(), dec.PictureHeight(), dec.PixelFormat());
 
 		int32 shownIdx = 0, badFrames = 0;
 		int64 grandDiff = 0, grandMax = 0;
@@ -772,8 +784,8 @@ int main(int argc, char **argv) {
 			if (nDiff == 0)
 				printf("  image %3d (%s) : BIT-EXACT\n", shownIdx, fr.isKeyFrame ? "CLE  " : "inter");
 			else {
-				printf("  image %3d (%s) : %lld px diff (max %lld)\n", shownIdx,
-					   fr.isKeyFrame ? "CLE  " : "inter", (long long)nDiff, (long long)maxD);
+				printf("  image %3d (%s) : %lld px diff (max %lld)\n", shownIdx, fr.isKeyFrame ? "CLE  " : "inter",
+					   (long long)nDiff, (long long)maxD);
 				++badFrames;
 			}
 			++shownIdx;
@@ -808,12 +820,11 @@ int main(int argc, char **argv) {
 			printf("  [KO] codec entree non VP8/VP9 : %s\n", in.codecId.CStr());
 			return 1;
 		}
-		const bool hasOpus = in.audioNum >= 0 && in.audioCodecId.Contains("OPUS") &&
-							 in.audioPriv.Size() >= 8;
+		const bool hasOpus = in.audioNum >= 0 && in.audioCodecId.Contains("OPUS") && in.audioPriv.Size() >= 8;
 		printf("  entree : video=%s %dx%d", in.codecId.CStr(), in.width, in.height);
 		if (hasOpus)
-			printf("  audio=%s %d Hz %d ch (OpusHead %llu o)", in.audioCodecId.CStr(), in.audioRate,
-				   in.audioCh, (unsigned long long)in.audioPriv.Size());
+			printf("  audio=%s %d Hz %d ch (OpusHead %llu o)", in.audioCodecId.CStr(), in.audioRate, in.audioCh,
+				   (unsigned long long)in.audioPriv.Size());
 		printf("  paquets=%llu\n", (unsigned long long)in.pkts.Size());
 
 		NkWebmConfig cfg;
@@ -842,8 +853,7 @@ int main(int argc, char **argv) {
 			else if (hasOpus && p.track == in.audioNum)
 				okAdd = wr.AddAudioFrame(p.data, p.size, p.ts);
 			if (!okAdd) {
-				printf("  [KO] Add(track=%lld) paquet %llu\n", (long long)p.track,
-					   (unsigned long long)i);
+				printf("  [KO] Add(track=%lld) paquet %llu\n", (long long)p.track, (unsigned long long)i);
 				return 1;
 			}
 		}
@@ -851,8 +861,7 @@ int main(int argc, char **argv) {
 			printf("  [KO] Finalize\n");
 			return 1;
 		}
-		printf("  sortie ecrite : %s  (video=%d, audio=%d)\n", argv[3], wr.VideoFrameCount(),
-			   wr.AudioFrameCount());
+		printf("  sortie ecrite : %s  (video=%d, audio=%d)\n", argv[3], wr.VideoFrameCount(), wr.AudioFrameCount());
 
 		// --- Round-trip : re-demux de la SORTIE et comparaison octet-a-octet, par piste. ---
 		NkVector<uint8> outBytes = NkFile::ReadAllBytes(argv[3]);
@@ -862,8 +871,8 @@ int main(int argc, char **argv) {
 			return 1;
 		}
 		// Compare piste par piste (les numéros de piste 1/2 sont conservés par le writer).
-		bool ok = (rt.width == in.width) && (rt.height == in.height) &&
-				  rt.codecId.Contains(isVp8 ? "VP8" : "VP9") && (rt.pkts.Size() == in.pkts.Size());
+		bool ok = (rt.width == in.width) && (rt.height == in.height) && rt.codecId.Contains(isVp8 ? "VP8" : "VP9") &&
+				  (rt.pkts.Size() == in.pkts.Size());
 		int32 vIn = 0, vOut = 0, aIn = 0, aOut = 0, keyIn = 0, keyOut = 0;
 		for (uint64 i = 0; i < in.pkts.Size(); ++i) {
 			if (in.pkts[i].track == in.videoNum) {
@@ -889,9 +898,8 @@ int main(int argc, char **argv) {
 					++aOut;
 				if (a.size != b.size) {
 					ok = false;
-					printf("  [KO] taille paquet %llu differe (%llu vs %llu)\n",
-						   (unsigned long long)i, (unsigned long long)a.size,
-						   (unsigned long long)b.size);
+					printf("  [KO] taille paquet %llu differe (%llu vs %llu)\n", (unsigned long long)i,
+						   (unsigned long long)a.size, (unsigned long long)b.size);
 					break;
 				}
 				for (usize k = 0; k < a.size; ++k) {
@@ -904,8 +912,8 @@ int main(int argc, char **argv) {
 				}
 			}
 		}
-		printf("  round-trip : %dx%d  video in/out=%d/%d  audio in/out=%d/%d  keyframes in/out=%d/%d\n",
-			   rt.width, rt.height, vIn, vOut, aIn, aOut, keyIn, keyOut);
+		printf("  round-trip : %dx%d  video in/out=%d/%d  audio in/out=%d/%d  keyframes in/out=%d/%d\n", rt.width,
+			   rt.height, vIn, vOut, aIn, aOut, keyIn, keyOut);
 		if (ok && vIn == vOut && aIn == aOut && keyIn == keyOut) {
 			printf("=== WEBM MUX OK (round-trip bit-exact) ===\n");
 			return 0;
@@ -945,8 +953,8 @@ int main(int argc, char **argv) {
 			uint8 frameHdr[12];
 			if (fread(frameHdr, 1, 12, f) != 12)
 				break;
-			const uint32 frameSize = (uint32)frameHdr[0] | ((uint32)frameHdr[1] << 8) |
-									  ((uint32)frameHdr[2] << 16) | ((uint32)frameHdr[3] << 24);
+			const uint32 frameSize = (uint32)frameHdr[0] | ((uint32)frameHdr[1] << 8) | ((uint32)frameHdr[2] << 16) |
+									 ((uint32)frameHdr[3] << 24);
 			NkVector<uint8> frame;
 			frame.Resize(frameSize);
 			if (fread(frame.Data(), 1, frameSize, f) != frameSize) {
@@ -958,8 +966,7 @@ int main(int argc, char **argv) {
 			NkVp8FrameTag tag;
 			const bool tagOk = NkVp8ParseFrameTag(frame.Data(), (usize)frame.Size(), tag);
 			if (!NkVp8DecodeFrame(st, frame.Data(), (usize)frame.Size(), img)) {
-				printf("  [KO] NkVp8DecodeFrame a echoue sur la frame %d (decodage #%d)\n",
-					   frameIdx, frameIdx);
+				printf("  [KO] NkVp8DecodeFrame a echoue sur la frame %d (decodage #%d)\n", frameIdx, frameIdx);
 				fclose(f);
 				fclose(rf);
 				return 1;
@@ -1014,20 +1021,18 @@ int main(int argc, char **argv) {
 			if (maxD > grandMax)
 				grandMax = maxD;
 			if (nDiff == 0) {
-				printf("  image %3d (%s) : BIT-EXACT\n", shownIdx,
-					   (tagOk && tag.keyFrame) ? "CLE  " : "inter");
+				printf("  image %3d (%s) : BIT-EXACT\n", shownIdx, (tagOk && tag.keyFrame) ? "CLE  " : "inter");
 			} else {
 				printf("  image %3d (%s) : %lld pixels differents (max %lld)\n", shownIdx,
-					   (tagOk && tag.keyFrame) ? "CLE  " : "inter", (long long)nDiff,
-					   (long long)maxD);
+					   (tagOk && tag.keyFrame) ? "CLE  " : "inter", (long long)nDiff, (long long)maxD);
 				++badFrames;
 			}
 			++shownIdx;
 		}
 		fclose(f);
 		fclose(rf);
-		printf("  TOTAL : %d images affichees, %d avec ecarts, %lld pixels differents (max %lld)\n",
-			   shownIdx, badFrames, (long long)grandDiff, (long long)grandMax);
+		printf("  TOTAL : %d images affichees, %d avec ecarts, %lld pixels differents (max %lld)\n", shownIdx,
+			   badFrames, (long long)grandDiff, (long long)grandMax);
 		printf("  [ %s ] sequence VP8 %s\n", badFrames == 0 ? "OK " : "KO",
 			   badFrames == 0 ? "BIT-EXACTE vs ffmpeg" : "avec ecarts");
 		return badFrames == 0 ? 0 : 1;
@@ -1055,8 +1060,8 @@ int main(int argc, char **argv) {
 			fclose(f);
 			return 1;
 		}
-		const uint32 frameSize = (uint32)frameHdr[0] | ((uint32)frameHdr[1] << 8) |
-								  ((uint32)frameHdr[2] << 16) | ((uint32)frameHdr[3] << 24);
+		const uint32 frameSize = (uint32)frameHdr[0] | ((uint32)frameHdr[1] << 8) | ((uint32)frameHdr[2] << 16) |
+								 ((uint32)frameHdr[3] << 24);
 		NkVector<uint8> frame;
 		frame.Resize(frameSize);
 		if (fread(frame.Data(), 1, frameSize, f) != frameSize) {
@@ -1092,8 +1097,8 @@ int main(int argc, char **argv) {
 			printf("  [KO] NkVp8ReconstructKeyFrame a echoue\n");
 			return 1;
 		}
-		printf("  reconstruit : %dx%d (filterLevel=%d filterType=%d sharpness=%d)\n", tag.width,
-			   tag.height, hdr.filterLevel, hdr.filterType, hdr.sharpnessLevel);
+		printf("  reconstruit : %dx%d (filterLevel=%d filterType=%d sharpness=%d)\n", tag.width, tag.height,
+			   hdr.filterLevel, hdr.filterType, hdr.sharpnessLevel);
 
 		// Reference I420 : Y (w*h) puis U puis V (chacun w/2 * h/2, arrondi au superieur).
 		FILE *rf = fopen(argv[3], "rb");
@@ -1124,12 +1129,10 @@ int main(int argc, char **argv) {
 					if (d > maxDiff)
 						maxDiff = d;
 					if (shown < 24) {
-						const NkVp8MbModeInfo &dmi =
-							mbInfo[(uint64)(y / 16 + 1) * (mbCols + 1) + (x / 16 + 1)];
+						const NkVp8MbModeInfo &dmi = mbInfo[(uint64)(y / 16 + 1) * (mbCols + 1) + (x / 16 + 1)];
 						printf("    diff Y (%3d,%3d) nous=%3d ref=%3d | MB(%d,%d) yMode=%d "
 							   "bMode[%d]=%d skip=%d\n",
-							   x, y, a, b, x / 16, y / 16, dmi.yMode,
-							   ((y % 16) / 4) * 4 + (x % 16) / 4,
+							   x, y, a, b, x / 16, y / 16, dmi.yMode, ((y % 16) / 4) * 4 + (x % 16) / 4,
 							   dmi.bModes[((y % 16) / 4) * 4 + (x % 16) / 4], dmi.skipCoeff);
 						++shown;
 					}
@@ -1158,8 +1161,8 @@ int main(int argc, char **argv) {
 		const int64 totalDiff = diffY + diffU + diffV;
 		printf("  vs reference ffmpeg : %lld / %lld pixels differents (Y=%lld U=%lld V=%lld), "
 			   "ecart max=%lld\n",
-			   (long long)totalDiff, (long long)totalPix, (long long)diffY, (long long)diffU,
-			   (long long)diffV, (long long)maxDiff);
+			   (long long)totalDiff, (long long)totalPix, (long long)diffY, (long long)diffU, (long long)diffV,
+			   (long long)maxDiff);
 		if (totalDiff == 0) {
 			printf("  [ OK  ] RECONSTRUCTION BIT-EXACTE vs ffmpeg\n");
 			return 0;
@@ -1208,8 +1211,7 @@ int main(int argc, char **argv) {
 		NkVp9EntropyState entropy;
 		NkVp9Image keyImg;
 		NkVp9Decoder::NkTileParseStats ts0;
-		if (!NkVp9Decoder::DecodeKeyFrame(payloads[0].Data(), (usize)payloads[0].Size(), keyImg, entropy, &ts0,
-										  true)) {
+		if (!NkVp9Decoder::DecodeKeyFrame(payloads[0].Data(), (usize)payloads[0].Size(), keyImg, entropy, &ts0, true)) {
 			printf("  [KO] DecodeKeyFrame (trame 0) a echoue\n");
 			return 1;
 		}
@@ -1378,8 +1380,8 @@ int main(int argc, char **argv) {
 			uint8 frameHdr[12];
 			if (fread(frameHdr, 1, 12, f) != 12)
 				break;
-			const uint32 payloadSize = (uint32)frameHdr[0] | ((uint32)frameHdr[1] << 8) |
-									   ((uint32)frameHdr[2] << 16) | ((uint32)frameHdr[3] << 24);
+			const uint32 payloadSize = (uint32)frameHdr[0] | ((uint32)frameHdr[1] << 8) | ((uint32)frameHdr[2] << 16) |
+									   ((uint32)frameHdr[3] << 24);
 			NkVector<uint8> payload;
 			payload.Resize(payloadSize);
 			if (fread(payload.Data(), 1, payloadSize, f) != payloadSize) {
@@ -1439,8 +1441,8 @@ int main(int argc, char **argv) {
 						allOk = false;
 						break;
 					}
-					const bool eligible = prevEligibleBase && !hdr.errorResilient && hdr.width == prevWidth &&
-										  hdr.height == prevHeight;
+					const bool eligible =
+						prevEligibleBase && !hdr.errorResilient && hdr.width == prevWidth && hdr.height == prevHeight;
 					ok = NkVp9Decoder::DecodeInterFrame(fdata, fsize, refs, img, entropy, &stats, true, eligible,
 														eligible ? mvGrid.Data() : nullptr, &nextMvGrid);
 					if (ok)
@@ -1502,8 +1504,8 @@ int main(int argc, char **argv) {
 			fclose(f);
 			return 1;
 		}
-		const uint32 payloadSize = (uint32)frameHdr[0] | ((uint32)frameHdr[1] << 8) |
-								   ((uint32)frameHdr[2] << 16) | ((uint32)frameHdr[3] << 24);
+		const uint32 payloadSize = (uint32)frameHdr[0] | ((uint32)frameHdr[1] << 8) | ((uint32)frameHdr[2] << 16) |
+								   ((uint32)frameHdr[3] << 24);
 		NkVector<uint8> payload;
 		payload.Resize(payloadSize);
 		if (fread(payload.Data(), 1, payloadSize, f) != payloadSize) {
@@ -1517,13 +1519,12 @@ int main(int argc, char **argv) {
 		NkVp9Image img;
 		NkVp9EntropyState entropy;
 		NkVp9Decoder::NkTileParseStats ts;
-		if (!NkVp9Decoder::DecodeKeyFrame(payload.Data() + sf.offsets[0], sf.sizes[0], img, entropy, &ts,
-										  !noLf)) {
+		if (!NkVp9Decoder::DecodeKeyFrame(payload.Data() + sf.offsets[0], sf.sizes[0], img, entropy, &ts, !noLf)) {
 			printf("  [KO] DecodeKeyFrame a echoue (tiles=%d blocs=%d)\n", ts.tiles, ts.blocks);
 			return 1;
 		}
-		printf("  decode : %dx%d (uv %dx%d), %d blocs, eob=%lld\n", img.width, img.height,
-			   img.uvWidth, img.uvHeight, ts.blocks, (long long)ts.eobTotal);
+		printf("  decode : %dx%d (uv %dx%d), %d blocs, eob=%lld\n", img.width, img.height, img.uvWidth, img.uvHeight,
+			   ts.blocks, (long long)ts.eobTotal);
 
 		FILE *rf = fopen(argv[3], "rb");
 		if (!rf) {
@@ -1570,8 +1571,8 @@ int main(int argc, char **argv) {
 			printf("  [ OK  ] image cle VP9 BIT-EXACTE vs ffmpeg (%dx%d)\n", img.width, img.height);
 			return 0;
 		}
-		printf("  [ KO ] %lld pixels differents (maxdiff=%d, premier plan=%d @ %d,%d)\n",
-			   (long long)diffs, maxDiff, firstPlane, firstX, firstY);
+		printf("  [ KO ] %lld pixels differents (maxdiff=%d, premier plan=%d @ %d,%d)\n", (long long)diffs, maxDiff,
+			   firstPlane, firstX, firstY);
 		// Dump de notre image pour cartographier les écarts (vp9recon_out.yuv).
 		FILE *of = fopen("vp9recon_out.yuv", "wb");
 		if (of) {
@@ -1612,7 +1613,7 @@ int main(int argc, char **argv) {
 		if (strcmp(fourcc, "AV01") != 0)
 			printf("  [!!] fourcc != AV01\n");
 
-		NkAv1SequenceHeader seq;   // persistant sur le flux
+		NkAv1SequenceHeader seq; // persistant sur le flux
 		NkAv1FrameHeader frame;
 		int32 tu = 0, tuOk = 0, seqSeen = 0, framesSeen = 0;
 		bool printedSeq = false, printedFrame = false;
@@ -1631,16 +1632,15 @@ int main(int argc, char **argv) {
 			uint8 fhdr[12];
 			if (fread(fhdr, 1, 12, f) != 12)
 				break;
-			const uint32 payloadSize = (uint32)fhdr[0] | ((uint32)fhdr[1] << 8) |
-									   ((uint32)fhdr[2] << 16) | ((uint32)fhdr[3] << 24);
+			const uint32 payloadSize =
+				(uint32)fhdr[0] | ((uint32)fhdr[1] << 8) | ((uint32)fhdr[2] << 16) | ((uint32)fhdr[3] << 24);
 			NkVector<uint8> payload;
 			payload.Resize(payloadSize);
 			if (payloadSize && fread(payload.Data(), 1, payloadSize, f) != payloadSize)
 				break;
 			++tu;
 			NkAv1ParseStats st;
-			const bool consumed = NkAv1Decoder::ParseTemporalUnit(payload.Data(), (usize)payloadSize, seq,
-																  frame, st);
+			const bool consumed = NkAv1Decoder::ParseTemporalUnit(payload.Data(), (usize)payloadSize, seq, frame, st);
 			if (consumed && !st.overran)
 				++tuOk;
 			// Decodage de FLUX complet (intra + inter) : chaque TU peut sortir
@@ -1674,22 +1674,33 @@ int main(int argc, char **argv) {
 							const int32 a = img.y[(usize)y * (usize)img.yStride + (usize)x];
 							const int32 b = refY[(usize)y * (usize)img.width + (usize)x];
 							const int32 d = a > b ? a - b : b - a;
-							if (d > dY) { dY = d; if (fbx < 0) { fbx = x; fby = y; } }
+							if (d > dY) {
+								dY = d;
+								if (fbx < 0) {
+									fbx = x;
+									fby = y;
+								}
+							}
 						}
 					for (int32 y = 0; y < img.uvHeight; ++y)
 						for (int32 x = 0; x < img.uvWidth; ++x) {
 							const int32 au = img.u[(usize)y * (usize)img.uvStride + (usize)x];
 							const int32 bu = refU[(usize)y * (usize)img.uvWidth + (usize)x];
 							const int32 du = au > bu ? au - bu : bu - au;
-							if (du > dU) dU = du;
+							if (du > dU)
+								dU = du;
 							const int32 av = img.v[(usize)y * (usize)img.uvStride + (usize)x];
 							const int32 bv = refV[(usize)y * (usize)img.uvWidth + (usize)x];
 							const int32 dv = av > bv ? av - bv : bv - av;
-							if (dv > dV) dV = dv;
+							if (dv > dV)
+								dV = dv;
 						}
-					if (dY > maxDiffY) maxDiffY = dY;
-					if (dU > maxDiffU) maxDiffU = dU;
-					if (dV > maxDiffV) maxDiffV = dV;
+					if (dY > maxDiffY)
+						maxDiffY = dY;
+					if (dU > maxDiffU)
+						maxDiffU = dU;
+					if (dV > maxDiffV)
+						maxDiffV = dV;
 					if (dY == 0 && dU == 0 && dV == 0) {
 						++framesBitExact;
 					} else {
@@ -1735,25 +1746,24 @@ int main(int argc, char **argv) {
 					   frame.frameType, (int)frame.showFrame, (int)frame.allowIntrabc, frame.frameWidth,
 					   frame.frameHeight, frame.upscaledWidth, frame.miCols, frame.miRows, frame.quant.baseQIdx,
 					   (int)frame.codedLossless, frame.txMode, frame.tiles.tileCols, frame.tiles.tileRows,
-					   frame.cdef.bits, frame.lr.frameRestorationType[0], frame.headerEndByte,
-					   frame.lf.level[0], frame.lf.level[1], frame.lf.level[2], frame.lf.level[3],
-					   frame.allowScreenContentTools);
+					   frame.cdef.bits, frame.lr.frameRestorationType[0], frame.headerEndByte, frame.lf.level[0],
+					   frame.lf.level[1], frame.lf.level[2], frame.lf.level[3], frame.allowScreenContentTools);
 			}
 			if (tu <= 3 || (tu % 10) == 0)
-				printf("    TU %3d : %u octets, OBU=%d (td=%d seq=%d fhdr=%d frame=%d tg=%d) tiles=%d consume=%s\n",
-					   tu, payloadSize, st.obuCount, st.tdCount, st.seqHdrCount, st.frameHdrCount,
-					   st.frameObuCount, st.tileGroupCount, st.tilesParsed,
-					   (consumed && !st.overran) ? "exact" : "PARTIEL");
+				printf("    TU %3d : %u octets, OBU=%d (td=%d seq=%d fhdr=%d frame=%d tg=%d) tiles=%d consume=%s\n", tu,
+					   payloadSize, st.obuCount, st.tdCount, st.seqHdrCount, st.frameHdrCount, st.frameObuCount,
+					   st.tileGroupCount, st.tilesParsed, (consumed && !st.overran) ? "exact" : "PARTIEL");
 		}
 		fclose(f);
-		if (refFile) fclose(refFile);
-		printf("  bilan : %d temporal units, %d parses exacts, seq vues=%d, frame headers=%d\n", tu, tuOk,
-			   seqSeen, framesSeen);
+		if (refFile)
+			fclose(refFile);
+		printf("  bilan : %d temporal units, %d parses exacts, seq vues=%d, frame headers=%d\n", tu, tuOk, seqSeen,
+			   framesSeen);
 		if (reconTried)
 			printf("  reconstruction pixel : %d trames affichees, %d BIT-EXACT, maxdiff Y=%d U=%d V=%d%s%s\n",
-				   framesDecoded, framesBitExact,
-				   maxDiffY < 0 ? 0 : maxDiffY, maxDiffU < 0 ? 0 : maxDiffU, maxDiffV < 0 ? 0 : maxDiffV,
-				   streamFailed ? " [FLUX INTERROMPU]" : "", refExhausted ? " [REF EPUISEE]" : "");
+				   framesDecoded, framesBitExact, maxDiffY < 0 ? 0 : maxDiffY, maxDiffU < 0 ? 0 : maxDiffU,
+				   maxDiffV < 0 ? 0 : maxDiffV, streamFailed ? " [FLUX INTERROMPU]" : "",
+				   refExhausted ? " [REF EPUISEE]" : "");
 		printf("=== %s ===\n", (tu > 0 && tuOk == tu) ? "AV1 OBU + HEADERS OK (structurel)" : "AV1 PARSE INCOMPLET");
 		bool pixOk = !reconTried || (reconOk && !streamFailed && framesDecoded > 0 && framesBitExact == framesDecoded);
 		return (tu > 0 && tuOk == tu && pixOk) ? 0 : 1;
@@ -1792,8 +1802,8 @@ int main(int argc, char **argv) {
 			uint8 frameHdr[12];
 			if (fread(frameHdr, 1, 12, f) != 12)
 				break;
-			const uint32 payloadSize = (uint32)frameHdr[0] | ((uint32)frameHdr[1] << 8) |
-									   ((uint32)frameHdr[2] << 16) | ((uint32)frameHdr[3] << 24);
+			const uint32 payloadSize = (uint32)frameHdr[0] | ((uint32)frameHdr[1] << 8) | ((uint32)frameHdr[2] << 16) |
+									   ((uint32)frameHdr[3] << 24);
 			NkVector<uint8> payload;
 			payload.Resize(payloadSize);
 			if (fread(payload.Data(), 1, payloadSize, f) != payloadSize) {
@@ -1811,9 +1821,8 @@ int main(int argc, char **argv) {
 				++nSuperframes;
 			for (int32 fr = 0; fr < sf.count; ++fr) {
 				NkVp9FrameHeader h;
-				if (!NkVp9Decoder::ParseUncompressedHeader(payload.Data() + sf.offsets[fr],
-														   sf.sizes[fr], h, (int32)ivfW,
-														   (int32)ivfH)) {
+				if (!NkVp9Decoder::ParseUncompressedHeader(payload.Data() + sf.offsets[fr], sf.sizes[fr], h,
+														   (int32)ivfW, (int32)ivfH)) {
 					printf("  [KO] header invalide (charge %d, sous-trame %d)\n", nPayloads, fr);
 					allOk = false;
 					continue;
@@ -1832,11 +1841,9 @@ int main(int argc, char **argv) {
 					if (!h.showFrame)
 						++nAltref;
 				}
-				if (!h.showExistingFrame &&
-					(usize)h.uncompressedBytes + (usize)h.headerSizeBytes > sf.sizes[fr]) {
-					printf("  [KO] headerSize hors bornes (charge %d, sous-trame %d : %d+%d > %u)\n",
-						   nPayloads, fr, h.uncompressedBytes, h.headerSizeBytes,
-						   (unsigned)sf.sizes[fr]);
+				if (!h.showExistingFrame && (usize)h.uncompressedBytes + (usize)h.headerSizeBytes > sf.sizes[fr]) {
+					printf("  [KO] headerSize hors bornes (charge %d, sous-trame %d : %d+%d > %u)\n", nPayloads, fr,
+						   h.uncompressedBytes, h.headerSizeBytes, (unsigned)sf.sizes[fr]);
 					allOk = false;
 				} else if (!h.showExistingFrame && h.headerSizeBytes > 0) {
 					// Brique 2 : en-tête COMPRESSÉ (bool decoder + updates de probas).
@@ -1850,8 +1857,7 @@ int main(int argc, char **argv) {
 						++nCompOk;
 					} else {
 						if (nCompTotal - nCompOk <= 4)
-							printf("  [KO] en-tete compresse invalide (charge %d, sous-trame %d)\n",
-								   nPayloads, fr);
+							printf("  [KO] en-tete compresse invalide (charge %d, sous-trame %d)\n", nPayloads, fr);
 						allOk = false;
 					}
 					// Brique 3 : CONTENU des trames clés/intra (partitions + modes + tokens),
@@ -1860,9 +1866,8 @@ int main(int argc, char **argv) {
 						++nContentTotal;
 						const usize hdrBytes = (usize)h.uncompressedBytes + (usize)h.headerSizeBytes;
 						NkVp9Decoder::NkTileParseStats ts;
-						if (NkVp9Decoder::ParseKeyFrameContent(
-								payload.Data() + sf.offsets[fr] + hdrBytes, sf.sizes[fr] - hdrBytes,
-								h, fc, ch, ts)) {
+						if (NkVp9Decoder::ParseKeyFrameContent(payload.Data() + sf.offsets[fr] + hdrBytes,
+															   sf.sizes[fr] - hdrBytes, h, fc, ch, ts)) {
 							++nContentOk;
 							nContentBlocks += ts.blocks;
 							nContentEob += ts.eobTotal;
@@ -1881,9 +1886,8 @@ int main(int argc, char **argv) {
 						   nFrames - 1,
 						   h.showExistingFrame ? "SHOW_EXISTING"
 											   : (h.frameType == NK_Vp9FrameType_Key_Frame ? "CLE" : "INTER"),
-						   h.showFrame ? 1 : 0, h.width, h.height, h.profile, h.colorSpace,
-						   h.baseQIdx, h.lfLevel, 1 << h.tileColsLog2, 1 << h.tileRowsLog2,
-						   h.uncompressedBytes, h.headerSizeBytes);
+						   h.showFrame ? 1 : 0, h.width, h.height, h.profile, h.colorSpace, h.baseQIdx, h.lfLevel,
+						   1 << h.tileColsLog2, 1 << h.tileRowsLog2, h.uncompressedBytes, h.headerSizeBytes);
 			}
 			++nPayloads;
 		}
@@ -1891,8 +1895,7 @@ int main(int argc, char **argv) {
 		printf("  charges=%d (superframes=%d) trames=%d : cles=%d inter=%d (altref invisibles=%d) "
 			   "show_existing=%d\n",
 			   nPayloads, nSuperframes, nFrames, nKey, nInter, nAltref, nShowExisting);
-		printf("  en-tetes compresses : %d/%d parses sans erreur (bit marqueur + bornes bool)\n",
-			   nCompOk, nCompTotal);
+		printf("  en-tetes compresses : %d/%d parses sans erreur (bit marqueur + bornes bool)\n", nCompOk, nCompTotal);
 		printf("  contenu cles/intra : %d/%d trames (tiles consommees EXACTEMENT), %d blocs, "
 			   "eob total=%lld\n",
 			   nContentOk, nContentTotal, nContentBlocks, nContentEob);
@@ -1947,8 +1950,7 @@ int main(int argc, char **argv) {
 			if (!NkHevcDecoder::ParseSliceHeader(nd, nal.size, sps, pps, sh))
 				continue;
 			const bool isIdr = nal.type == NK_HevcNalType_Idr_W_Radl || nal.type == NK_HevcNalType_Idr_N_Lp;
-			const int32 poc =
-				NkHevcDecoder::ComputePoc(sh.picOrderCntLsb, sps.log2MaxPocLsb, isIdr, prevPocTid0);
+			const int32 poc = NkHevcDecoder::ComputePoc(sh.picOrderCntLsb, sps.log2MaxPocLsb, isIdr, prevPocTid0);
 			prevPocTid0 = poc;
 			if (poc != targetPoc || sh.sliceType != NK_HevcSliceType_P)
 				continue;
@@ -2017,13 +2019,12 @@ int main(int argc, char **argv) {
 					printf("  SPS id=%d %dx%d profil=%d niveau=%d.%d chroma=%d profondeur=%d/%d "
 						   "fenetre_conformance=%d (l=%d r=%d h=%d b=%d) minCb=%d ctb=%d amp=%d "
 						   "minTb=%d maxTb=%d maxTrafoIntra=%d maxTrafoInter=%d\n",
-						   sps.spsId, sps.width, sps.height, sps.ptl.generalProfileIdc,
-						   sps.ptl.generalLevelIdc / 30, (sps.ptl.generalLevelIdc % 30) / 3,
-						   sps.chromaFormatIdc, sps.bitDepthLuma, sps.bitDepthChroma, sps.conformanceWindow,
-						   sps.confWinLeft, sps.confWinRight, sps.confWinTop, sps.confWinBottom,
-						   1 << sps.log2MinCbSizeY, 1 << (sps.log2MinCbSizeY + sps.log2DiffMaxMinCbSizeY),
-						   sps.ampEnabled ? 1 : 0, 1 << sps.log2MinTbSizeY,
-						   1 << (sps.log2MinTbSizeY + sps.log2DiffMaxMinTbSizeY),
+						   sps.spsId, sps.width, sps.height, sps.ptl.generalProfileIdc, sps.ptl.generalLevelIdc / 30,
+						   (sps.ptl.generalLevelIdc % 30) / 3, sps.chromaFormatIdc, sps.bitDepthLuma,
+						   sps.bitDepthChroma, sps.conformanceWindow, sps.confWinLeft, sps.confWinRight, sps.confWinTop,
+						   sps.confWinBottom, 1 << sps.log2MinCbSizeY,
+						   1 << (sps.log2MinCbSizeY + sps.log2DiffMaxMinCbSizeY), sps.ampEnabled ? 1 : 0,
+						   1 << sps.log2MinTbSizeY, 1 << (sps.log2MinTbSizeY + sps.log2DiffMaxMinTbSizeY),
 						   sps.maxTransformHierarchyDepthIntra, sps.maxTransformHierarchyDepthInter);
 				} else {
 					printf("  [KO] SPS %llu : parsing echoue\n", (unsigned long long)i);
@@ -2036,9 +2037,8 @@ int main(int argc, char **argv) {
 						   "diffQgDepth=%d signHide=%d tSkip=%d tqBypass=%d mergeLvl=%d wp=%d\n",
 						   pps.ppsId, pps.spsId, pps.tilesEnabled, pps.numTileColumnsMinus1 + 1,
 						   pps.numTileRowsMinus1 + 1, pps.entropyCodingSyncEnabled, pps.cuQpDeltaEnabled,
-						   pps.diffCuQpDeltaDepth, pps.signDataHiding ? 1 : 0,
-						   pps.transformSkipEnabled ? 1 : 0, pps.transquantBypassEnabled ? 1 : 0,
-						   pps.log2ParallelMergeLevel, pps.weightedPred ? 1 : 0);
+						   pps.diffCuQpDeltaDepth, pps.signDataHiding ? 1 : 0, pps.transformSkipEnabled ? 1 : 0,
+						   pps.transquantBypassEnabled ? 1 : 0, pps.log2ParallelMergeLevel, pps.weightedPred ? 1 : 0);
 				} else {
 					printf("  [KO] PPS %llu : parsing echoue\n", (unsigned long long)i);
 				}
@@ -2058,8 +2058,7 @@ int main(int argc, char **argv) {
 				if (NkHevcDecoder::ParseSliceHeader(nd, nal.size, sps, pps, sh)) {
 					++sliceHeaderCount;
 					static const char *kTypeNames[3] = {"B", "P", "I"};
-					const char *typeName =
-						(sh.sliceType >= 0 && sh.sliceType <= 2) ? kTypeNames[sh.sliceType] : "?";
+					const char *typeName = (sh.sliceType >= 0 && sh.sliceType <= 2) ? kTypeNames[sh.sliceType] : "?";
 					// Init CABAC réelle (brique 4) : contextes (§9.3.2.2) + moteur au début
 					// de slice_data() dans le RBSP dé-émulé. Un flux valide exige
 					// codIOffset < codIRange après l'init 9 bits (§9.3.1.2).
@@ -2070,32 +2069,31 @@ int main(int argc, char **argv) {
 					cst.Init(sh.sliceQp, initType);
 					NkCabacEngine eng;
 					eng.InitEngine(rbsp.Data(), (usize)rbsp.Size(), sh.dataByteOffset);
-					const bool cabacOk =
-						sh.dataByteOffset < (usize)rbsp.Size() && eng.codIOffset < eng.codIRange;
+					const bool cabacOk = sh.dataByteOffset < (usize)rbsp.Size() && eng.codIOffset < eng.codIRange;
 					if (!cabacOk)
 						++sliceParseFailures;
 					// Brique 9 : POC reel (pas juste picOrderCntLsb) + RefPicList0/1 en POC
 					// (pas encore resolus en images -> brique DPB/NkVideoReader a venir).
-					const int32 poc = NkHevcDecoder::ComputePoc(sh.picOrderCntLsb, sps.log2MaxPocLsb,
-																 sh.isIdr, prevPocTid0);
+					const int32 poc =
+						NkHevcDecoder::ComputePoc(sh.picOrderCntLsb, sps.log2MaxPocLsb, sh.isIdr, prevPocTid0);
 					NkHevcRefPicLists refLists;
 					NkHevcDecoder::BuildRefPicLists(sh.rps, poc, sh.numRefIdxL0Active, sh.numRefIdxL1Active,
 													sh.sliceType == NK_HevcSliceType_B, refLists);
 					char l0Buf[128] = "", l1Buf[128] = "";
 					for (int32 k = 0; k < refLists.numL0; ++k)
-						snprintf(l0Buf + strlen(l0Buf), sizeof(l0Buf) - strlen(l0Buf), "%s%d",
-								 k ? "," : "", refLists.l0[k]);
+						snprintf(l0Buf + strlen(l0Buf), sizeof(l0Buf) - strlen(l0Buf), "%s%d", k ? "," : "",
+								 refLists.l0[k]);
 					for (int32 k = 0; k < refLists.numL1; ++k)
-						snprintf(l1Buf + strlen(l1Buf), sizeof(l1Buf) - strlen(l1Buf), "%s%d",
-								 k ? "," : "", refLists.l1[k]);
+						snprintf(l1Buf + strlen(l1Buf), sizeof(l1Buf) - strlen(l1Buf), "%s%d", k ? "," : "",
+								 refLists.l1[k]);
 					printf("  slice %2d : nal=%2d type=%s poc=%3d rps(neg=%d pos=%d) "
 						   "tmvp=%d sao(y=%d c=%d) refs(l0=%d l1=%d) L0=[%s] L1=[%s] merge=%d qp=%d "
 						   "entrees=%d data_off=%u cabac(init_type=%d offset9=%u %s)\n",
-						   sliceHeaderCount, sh.nalType, typeName, poc, sh.rps.numNegativePics,
-						   sh.rps.numPositivePics, sh.sliceTemporalMvpEnabled, sh.saoLuma, sh.saoChroma,
-						   sh.numRefIdxL0Active, sh.numRefIdxL1Active, l0Buf, l1Buf, sh.maxNumMergeCand,
-						   sh.sliceQp, sh.numEntryPointOffsets, (unsigned)sh.dataByteOffset, initType,
-						   (unsigned)eng.codIOffset, cabacOk ? "ok" : "INVALIDE");
+						   sliceHeaderCount, sh.nalType, typeName, poc, sh.rps.numNegativePics, sh.rps.numPositivePics,
+						   sh.sliceTemporalMvpEnabled, sh.saoLuma, sh.saoChroma, sh.numRefIdxL0Active,
+						   sh.numRefIdxL1Active, l0Buf, l1Buf, sh.maxNumMergeCand, sh.sliceQp, sh.numEntryPointOffsets,
+						   (unsigned)sh.dataByteOffset, initType, (unsigned)eng.codIOffset,
+						   cabacOk ? "ok" : "INVALIDE");
 					prevPocTid0 = poc;
 					// Brique 5 (I) + brique 8 (P/B) : decode STRUCTUREL complet du
 					// slice_data (sao + quadtree + intra OU inter skip/merge/AMVP + residus
@@ -2110,21 +2108,17 @@ int main(int argc, char **argv) {
 								   (long long)ds.nonZeroCoeffs, ds.qpDeltaCount, ds.maxSubsetDeviation);
 						} else {
 							++sliceParseFailures;
-							printf("    [KO] slice_data %s : decode CTU echoue (desynchronisation)\n",
-								   typeName);
+							printf("    [KO] slice_data %s : decode CTU echoue (desynchronisation)\n", typeName);
 						}
 					}
 				} else {
 					++sliceParseFailures;
-					printf("  [KO] slice NAL %llu (type=%d) : parsing echoue\n", (unsigned long long)i,
-						   nal.type);
+					printf("  [KO] slice NAL %llu (type=%d) : parsing echoue\n", (unsigned long long)i, nal.type);
 				}
 			}
 		}
-		printf("  VPS=%d SPS=%d PPS=%d IDR=%d CRA=%d TRAIL/autres_slices=%d\n", nVps, nSps, nPps, nIdr, nCra,
-			   nTrail);
-		const bool ok =
-			haveSps && sps.width > 0 && sps.height > 0 && sliceHeaderCount > 0 && sliceParseFailures == 0;
+		printf("  VPS=%d SPS=%d PPS=%d IDR=%d CRA=%d TRAIL/autres_slices=%d\n", nVps, nSps, nPps, nIdr, nCra, nTrail);
+		const bool ok = haveSps && sps.width > 0 && sps.height > 0 && sliceHeaderCount > 0 && sliceParseFailures == 0;
 		printf("  slices parsees : %d (echecs=%d)\n", sliceHeaderCount, sliceParseFailures);
 		printf("  [ %s ] parsing HEVC (briques 1-5+8 : NAL + VPS/SPS/PPS + slice header + "
 			   "slice_data I/P/B complet : CTU/intra/inter skip-merge-AMVP/residus/WPP)\n",
@@ -2209,8 +2203,8 @@ int main(int argc, char **argv) {
 		}
 		fclose(fr);
 		const bool allOk = frames.Size() > 0 && framesOk == (int32)frames.Size();
-		printf("  images decodees : %llu, bit-exactes : %d/%llu (pire ecart=%d)\n",
-			   (unsigned long long)frames.Size(), framesOk, (unsigned long long)frames.Size(), worstDiff);
+		printf("  images decodees : %llu, bit-exactes : %d/%llu (pire ecart=%d)\n", (unsigned long long)frames.Size(),
+			   framesOk, (unsigned long long)frames.Size(), worstDiff);
 		printf("  [ %s ] decode MPEG-2 vs ffmpeg\n", allOk ? "OK " : "KO");
 		return allOk ? 0 : 1;
 	}
@@ -2258,8 +2252,7 @@ int main(int argc, char **argv) {
 				havePps = NkHevcDecoder::ParsePps(nd, nal.size, pps);
 			} else if (nal.type <= 31 && haveSps && havePps) {
 				NkHevcSliceHeader sh;
-				if (!NkHevcDecoder::ParseSliceHeader(nd, nal.size, sps, pps, sh) ||
-					sh.sliceType != NK_HevcSliceType_I)
+				if (!NkHevcDecoder::ParseSliceHeader(nd, nal.size, sps, pps, sh) || sh.sliceType != NK_HevcSliceType_I)
 					continue;
 				NkHevcFrame frame;
 				NkHevcSliceDataStats ds;
@@ -2280,15 +2273,13 @@ int main(int argc, char **argv) {
 					break;
 				}
 				int32 maxDiff = 0;
-				auto cmpPlane = [&](const nk_uint16 *plane, int32 stride, int32 w, int32 h,
-									const uint8 *rp) {
+				auto cmpPlane = [&](const nk_uint16 *plane, int32 stride, int32 w, int32 h, const uint8 *rp) {
 					for (int32 y = 0; y < h; ++y)
 						for (int32 x = 0; x < w; ++x) {
 							const int32 ours = (int32)plane[y * stride + x];
 							int32 theirs;
 							if (bytesPerSample == 2)
-								theirs = (int32)rp[(y * w + x) * 2] |
-										 ((int32)rp[(y * w + x) * 2 + 1] << 8);
+								theirs = (int32)rp[(y * w + x) * 2] | ((int32)rp[(y * w + x) * 2 + 1] << 8);
 							else
 								theirs = (int32)rp[y * w + x];
 							const int32 d = ours > theirs ? ours - theirs : theirs - ours;
@@ -2306,15 +2297,13 @@ int main(int argc, char **argv) {
 					worstDiff = maxDiff;
 				if (maxDiff == 0)
 					++framesOk;
-				printf("  trame %2d : %dx%d %d-bit CTU=%d coeffs=%lld maxdiff=%d %s\n", frames, cw, ch,
-					   frame.bitDepth, ds.ctusParsed, (long long)ds.nonZeroCoeffs, maxDiff,
-					   maxDiff == 0 ? "BIT-EXACT" : "[KO]");
+				printf("  trame %2d : %dx%d %d-bit CTU=%d coeffs=%lld maxdiff=%d %s\n", frames, cw, ch, frame.bitDepth,
+					   ds.ctusParsed, (long long)ds.nonZeroCoeffs, maxDiff, maxDiff == 0 ? "BIT-EXACT" : "[KO]");
 			}
 		}
 		fclose(fr);
 		const bool ok = frames > 0 && framesOk == frames;
-		printf("  trames I decodees : %d, bit-exactes : %d/%d (pire ecart=%d)\n", frames, framesOk,
-			   frames, worstDiff);
+		printf("  trames I decodees : %d, bit-exactes : %d/%d (pire ecart=%d)\n", frames, framesOk, frames, worstDiff);
 		printf("  [ %s ] decode HEVC intra vs ffmpeg (briques 6-7 : reconstruction + deblocage + SAO)\n",
 			   ok ? "OK " : "KO");
 		return ok ? 0 : 1;
@@ -2362,7 +2351,10 @@ int main(int argc, char **argv) {
 			return (double)c / (double)freq;
 		};
 #else
-		auto nowSec = []() -> double { return (double)clock() / (double)CLOCKS_PER_SEC; };
+		auto nowSec = []() -> double {
+			// Temps processeur écoulé, en secondes.
+			return (double)clock() / (double)CLOCKS_PER_SEC;
+		};
 #endif
 		// FNV-1a 64 sur unites 16 bits (plans codes complets, ordre de decodage).
 		auto hashPlane = [](nk_uint64 &h, const NkVector<nk_uint16> &plane) {
@@ -2375,6 +2367,7 @@ int main(int argc, char **argv) {
 		};
 
 		enum { kRing = 32 }; // DPB glissant (les refs HEVC restent tres proches)
+
 		static NkHevcFrame ring[kRing]; // static : gros objets, reutilises entre reps
 		bool ringUsed[kRing];
 		double repFps[64];
@@ -2417,8 +2410,7 @@ int main(int argc, char **argv) {
 				if (!NkHevcDecoder::ParseSliceHeader(nd, nal.size, sps, pps, sh))
 					continue;
 				const bool isIdr = nal.type == NK_HevcNalType_Idr_W_Radl || nal.type == NK_HevcNalType_Idr_N_Lp;
-				const int32 poc = NkHevcDecoder::ComputePoc(sh.picOrderCntLsb, sps.log2MaxPocLsb,
-															isIdr, prevPocTid0);
+				const int32 poc = NkHevcDecoder::ComputePoc(sh.picOrderCntLsb, sps.log2MaxPocLsb, isIdr, prevPocTid0);
 				NkHevcFrame &frame = ring[ringNext];
 				frame.poc = poc;
 				NkHevcSliceDataStats ds;
@@ -2430,12 +2422,10 @@ int main(int argc, char **argv) {
 				} else if (sh.sliceType == NK_HevcSliceType_P || sh.sliceType == NK_HevcSliceType_B) {
 					const bool isB = (sh.sliceType == NK_HevcSliceType_B);
 					NkHevcRefPicLists rpl;
-					NkHevcDecoder::BuildRefPicLists(sh.rps, poc, sh.numRefIdxL0Active,
-													sh.numRefIdxL1Active, isB, rpl);
+					NkHevcDecoder::BuildRefPicLists(sh.rps, poc, sh.numRefIdxL0Active, sh.numRefIdxL1Active, isB, rpl);
 					const NkHevcFrame *refsL0[16];
 					const NkHevcFrame *refsL1[16];
-					bool resolveOk = rpl.numL0 >= sh.numRefIdxL0Active &&
-									 (!isB || rpl.numL1 >= sh.numRefIdxL1Active);
+					bool resolveOk = rpl.numL0 >= sh.numRefIdxL0Active && (!isB || rpl.numL1 >= sh.numRefIdxL1Active);
 					for (int32 r = 0; resolveOk && r < sh.numRefIdxL0Active; ++r) {
 						refsL0[r] = findByPoc(rpl.l0[r]);
 						if (!refsL0[r])
@@ -2453,11 +2443,10 @@ int main(int argc, char **argv) {
 						break;
 					}
 					const double t0 = nowSec();
-					decOk = isB ? NkHevcDecoder::DecodeSliceB(nd, nal.size, sps, pps, sh, refsL0,
-															  sh.numRefIdxL0Active, refsL1,
-															  sh.numRefIdxL1Active, frame, ds)
-								: NkHevcDecoder::DecodeSliceP(nd, nal.size, sps, pps, sh, refsL0,
-															  sh.numRefIdxL0Active, frame, ds);
+					decOk = isB ? NkHevcDecoder::DecodeSliceB(nd, nal.size, sps, pps, sh, refsL0, sh.numRefIdxL0Active,
+															  refsL1, sh.numRefIdxL1Active, frame, ds)
+								: NkHevcDecoder::DecodeSliceP(nd, nal.size, sps, pps, sh, refsL0, sh.numRefIdxL0Active,
+															  frame, ds);
 					decSec += nowSec() - t0;
 				} else {
 					continue;
@@ -2473,9 +2462,9 @@ int main(int argc, char **argv) {
 				// prevPocTid0 : cf. --hevcinter (images TemporalId==0 non RASL/RADL/N).
 				{
 					const int32 nt = nal.type;
-					const bool subNonRef = (nt == NK_HevcNalType_Trail_N || nt == NK_HevcNalType_Tsa_N ||
-											nt == NK_HevcNalType_Stsa_N || nt == NK_HevcNalType_Radl_N ||
-											nt == NK_HevcNalType_Rasl_N);
+					const bool subNonRef =
+						(nt == NK_HevcNalType_Trail_N || nt == NK_HevcNalType_Tsa_N || nt == NK_HevcNalType_Stsa_N ||
+						 nt == NK_HevcNalType_Radl_N || nt == NK_HevcNalType_Rasl_N);
 					const bool raslRadl = (nt == NK_HevcNalType_Radl_N || nt == NK_HevcNalType_Radl_R ||
 										   nt == NK_HevcNalType_Rasl_N || nt == NK_HevcNalType_Rasl_R);
 					if (nal.temporalId == 0 && !subNonRef && !raslRadl)
@@ -2492,8 +2481,8 @@ int main(int argc, char **argv) {
 			repFrames = frames;
 			repFps[rep] = (decSec > 0.0) ? (double)frames / decSec : 0.0;
 			repHash[rep] = hash;
-			printf("  run %d : %d trames en %.3f s -> %.2f fps  checksum=%016llx\n", rep + 1,
-				   frames, decSec, repFps[rep], (unsigned long long)hash);
+			printf("  run %d : %d trames en %.3f s -> %.2f fps  checksum=%016llx\n", rep + 1, frames, decSec,
+				   repFps[rep], (unsigned long long)hash);
 		}
 		if (!allOk) {
 			printf("  [ KO  ] perf HEVC : echec de decodage\n");
@@ -2516,10 +2505,8 @@ int main(int argc, char **argv) {
 			if (repHash[r] != repHash[0])
 				deterministic = false;
 		printf("  threads=%d  trames=%d  fps(mediane de %d runs)=%.2f  checksum=%016llx\n",
-			   NkHevcDecoder::GetThreadCount(), repFrames, nreps, median,
-			   (unsigned long long)repHash[0]);
-		printf("  [ %s ] determinisme (checksums identiques sur %d runs)\n",
-			   deterministic ? "OK " : "KO", nreps);
+			   NkHevcDecoder::GetThreadCount(), repFrames, nreps, median, (unsigned long long)repHash[0]);
+		printf("  [ %s ] determinisme (checksums identiques sur %d runs)\n", deterministic ? "OK " : "KO", nreps);
 		return deterministic ? 0 : 1;
 	}
 
@@ -2586,8 +2573,7 @@ int main(int argc, char **argv) {
 			if (!NkHevcDecoder::ParseSliceHeader(nd, nal.size, sps, pps, sh))
 				continue;
 			const bool isIdr = nal.type == NK_HevcNalType_Idr_W_Radl || nal.type == NK_HevcNalType_Idr_N_Lp;
-			const int32 poc =
-				NkHevcDecoder::ComputePoc(sh.picOrderCntLsb, sps.log2MaxPocLsb, isIdr, prevPocTid0);
+			const int32 poc = NkHevcDecoder::ComputePoc(sh.picOrderCntLsb, sps.log2MaxPocLsb, isIdr, prevPocTid0);
 			if (sh.sliceType == NK_HevcSliceType_I) {
 				NkHevcFrame frame;
 				frame.poc = poc;
@@ -2597,8 +2583,8 @@ int main(int argc, char **argv) {
 					hardFail = true;
 					break;
 				}
-				printf("  trame I : poc=%d crop=%dx%d coded=%dx%d ctus=%d\n", poc, frame.cropW,
-					   frame.cropH, frame.lumaW, frame.lumaH, ds.ctusParsed);
+				printf("  trame I : poc=%d crop=%dx%d coded=%dx%d ctus=%d\n", poc, frame.cropW, frame.cropH,
+					   frame.lumaW, frame.lumaH, ds.ctusParsed);
 				prevPocTid0 = poc;
 				dpb.PushBack(frame);
 				continue;
@@ -2607,8 +2593,7 @@ int main(int argc, char **argv) {
 				continue;
 			const bool isB = (sh.sliceType == NK_HevcSliceType_B);
 			NkHevcRefPicLists rpl;
-			NkHevcDecoder::BuildRefPicLists(sh.rps, poc, sh.numRefIdxL0Active, sh.numRefIdxL1Active, isB,
-											rpl);
+			NkHevcDecoder::BuildRefPicLists(sh.rps, poc, sh.numRefIdxL0Active, sh.numRefIdxL1Active, isB, rpl);
 			if (rpl.numL0 < sh.numRefIdxL0Active || (isB && rpl.numL1 < sh.numRefIdxL1Active)) {
 				printf("  [KO] RefPicList incomplete (poc=%d)\n", poc);
 				hardFail = true;
@@ -2637,11 +2622,9 @@ int main(int argc, char **argv) {
 			frame.poc = poc; // lu PAR DecodeSliceP/B (curPoc AMVP) : DOIT etre pose avant l'appel
 			NkHevcSliceDataStats ds;
 			const bool decOk =
-				isB ? NkHevcDecoder::DecodeSliceB(nd, nal.size, sps, pps, sh, refsL0,
-												  sh.numRefIdxL0Active, refsL1, sh.numRefIdxL1Active,
-												  frame, ds)
-					: NkHevcDecoder::DecodeSliceP(nd, nal.size, sps, pps, sh, refsL0,
-												  sh.numRefIdxL0Active, frame, ds);
+				isB ? NkHevcDecoder::DecodeSliceB(nd, nal.size, sps, pps, sh, refsL0, sh.numRefIdxL0Active, refsL1,
+												  sh.numRefIdxL1Active, frame, ds)
+					: NkHevcDecoder::DecodeSliceP(nd, nal.size, sps, pps, sh, refsL0, sh.numRefIdxL0Active, frame, ds);
 			if (!decOk) {
 				printf("  [KO] decode trame %c echoue (poc=%d)\n", isB ? 'B' : 'P', poc);
 				hardFail = true;
@@ -2652,9 +2635,9 @@ int main(int argc, char **argv) {
 			// (TemporalId>0) fausseraient la dérivation MSB des images suivantes.
 			{
 				const int32 nt = nal.type;
-				const bool subNonRef = (nt == NK_HevcNalType_Trail_N || nt == NK_HevcNalType_Tsa_N ||
-										nt == NK_HevcNalType_Stsa_N || nt == NK_HevcNalType_Radl_N ||
-										nt == NK_HevcNalType_Rasl_N);
+				const bool subNonRef =
+					(nt == NK_HevcNalType_Trail_N || nt == NK_HevcNalType_Tsa_N || nt == NK_HevcNalType_Stsa_N ||
+					 nt == NK_HevcNalType_Radl_N || nt == NK_HevcNalType_Rasl_N);
 				const bool raslRadl = (nt == NK_HevcNalType_Radl_N || nt == NK_HevcNalType_Radl_R ||
 									   nt == NK_HevcNalType_Rasl_N || nt == NK_HevcNalType_Rasl_R);
 				if (nal.temporalId == 0 && !subNonRef && !raslRadl)
@@ -2678,15 +2661,13 @@ int main(int argc, char **argv) {
 					printf("  [KO] reference trop courte (poc=%d)\n", poc);
 				} else {
 					maxDiff = 0;
-					auto cmpPlane = [&](const nk_uint16 *plane, int32 stride, int32 w, int32 h,
-										const uint8 *rp) {
+					auto cmpPlane = [&](const nk_uint16 *plane, int32 stride, int32 w, int32 h, const uint8 *rp) {
 						for (int32 y = 0; y < h; ++y)
 							for (int32 x = 0; x < w; ++x) {
 								const int32 ours = (int32)plane[y * stride + x];
 								int32 theirs;
 								if (bps == 2)
-									theirs = (int32)rp[(y * w + x) * 2] |
-											 ((int32)rp[(y * w + x) * 2 + 1] << 8);
+									theirs = (int32)rp[(y * w + x) * 2] | ((int32)rp[(y * w + x) * 2 + 1] << 8);
 								else
 									theirs = (int32)rp[y * w + x];
 								const int32 d = ours > theirs ? ours - theirs : theirs - ours;
@@ -2706,16 +2687,15 @@ int main(int argc, char **argv) {
 				worstDiff = maxDiff;
 			if (maxDiff == 0)
 				++pFramesOk;
-			printf("  trame %c : poc=%d refs=L0:%d/L1:%d ctus=%d coeffs=%lld maxdiff=%d %s\n",
-				   isB ? 'B' : 'P', poc, sh.numRefIdxL0Active, isB ? sh.numRefIdxL1Active : 0,
-				   ds.ctusParsed, (long long)ds.nonZeroCoeffs, maxDiff,
-				   maxDiff == 0 ? "BIT-EXACT" : "[KO]");
+			printf("  trame %c : poc=%d refs=L0:%d/L1:%d ctus=%d coeffs=%lld maxdiff=%d %s\n", isB ? 'B' : 'P', poc,
+				   sh.numRefIdxL0Active, isB ? sh.numRefIdxL1Active : 0, ds.ctusParsed, (long long)ds.nonZeroCoeffs,
+				   maxDiff, maxDiff == 0 ? "BIT-EXACT" : "[KO]");
 			dpb.PushBack(frame);
 		}
 		fclose(fr);
 		const bool ok = !hardFail && pFrames > 0 && pFramesOk == pFrames;
-		printf("  trames inter (P/B) decodees : %d, bit-exactes : %d/%d (pire ecart=%d)\n", pFrames,
-			   pFramesOk, pFrames, worstDiff);
+		printf("  trames inter (P/B) decodees : %d, bit-exactes : %d/%d (pire ecart=%d)\n", pFrames, pFramesOk, pFrames,
+			   worstDiff);
 		printf("  [ %s ] decode HEVC P/B vs ffmpeg (MV merge/AMVP/temporel + bi-prediction, sans filtres en boucle)\n",
 			   ok ? "OK " : "KO");
 		return ok ? 0 : 1;
@@ -2751,7 +2731,7 @@ int main(int argc, char **argv) {
 			return 1;
 		}
 		const uint32 frameSize = (uint32)frameHdr[0] | ((uint32)frameHdr[1] << 8) | ((uint32)frameHdr[2] << 16) |
-								  ((uint32)frameHdr[3] << 24);
+								 ((uint32)frameHdr[3] << 24);
 		NkVector<uint8> frame;
 		frame.Resize(frameSize);
 		if (fread(frame.Data(), 1, frameSize, f) != frameSize) {
@@ -2768,12 +2748,12 @@ int main(int argc, char **argv) {
 		}
 		printf("  frame tag : keyFrame=%d version=%d showFrame=%d firstPartSize=%u dims=%dx%d "
 			   "hscale=%d vscale=%d headerSize=%llu\n",
-			   tag.keyFrame ? 1 : 0, tag.version, tag.showFrame ? 1 : 0, tag.firstPartSize, tag.width,
-			   tag.height, tag.horizScale, tag.vertScale, (unsigned long long)tag.headerSize);
+			   tag.keyFrame ? 1 : 0, tag.version, tag.showFrame ? 1 : 0, tag.firstPartSize, tag.width, tag.height,
+			   tag.horizScale, tag.vertScale, (unsigned long long)tag.headerSize);
 
 		const bool dimsOk = (tag.width == ivfW && tag.height == ivfH);
-		printf("  [ %s ] dimensions frame tag == entete IVF (%dx%d vs %ux%u)\n", dimsOk ? "OK " : "KO",
-			   tag.width, tag.height, ivfW, ivfH);
+		printf("  [ %s ] dimensions frame tag == entete IVF (%dx%d vs %ux%u)\n", dimsOk ? "OK " : "KO", tag.width,
+			   tag.height, ivfW, ivfH);
 
 		bool headerOk = true;
 		if (tag.keyFrame && tag.headerSize + tag.firstPartSize <= (usize)frame.Size()) {
@@ -2787,23 +2767,22 @@ int main(int argc, char **argv) {
 				   "filterLevel=%d sharpness=%d lfDeltaEnabled=%d log2Partitions=%d baseQ=%d "
 				   "y1dcDQ=%d y2dcDQ=%d y2acDQ=%d uvdcDQ=%d uvacDQ=%d refreshEntropy=%d "
 				   "refreshLast=%d mbNoSkip=%d probSkipFalse=%d\n",
-				   hdr.colorSpace, hdr.clampingType, hdr.segmentationEnabled ? 1 : 0, hdr.filterType,
-				   hdr.filterLevel, hdr.sharpnessLevel, hdr.lfDeltaEnabled ? 1 : 0,
-				   hdr.log2NbrOfDctPartitions, hdr.baseQIndex, hdr.y1dcDeltaQ, hdr.y2dcDeltaQ,
-				   hdr.y2acDeltaQ, hdr.uvdcDeltaQ, hdr.uvacDeltaQ, hdr.refreshEntropyProbs ? 1 : 0,
-				   hdr.refreshLastFrame ? 1 : 0, hdr.mbNoSkipCoeff ? 1 : 0, hdr.probSkipFalse);
+				   hdr.colorSpace, hdr.clampingType, hdr.segmentationEnabled ? 1 : 0, hdr.filterType, hdr.filterLevel,
+				   hdr.sharpnessLevel, hdr.lfDeltaEnabled ? 1 : 0, hdr.log2NbrOfDctPartitions, hdr.baseQIndex,
+				   hdr.y1dcDeltaQ, hdr.y2dcDeltaQ, hdr.y2acDeltaQ, hdr.uvdcDeltaQ, hdr.uvacDeltaQ,
+				   hdr.refreshEntropyProbs ? 1 : 0, hdr.refreshLastFrame ? 1 : 0, hdr.mbNoSkipCoeff ? 1 : 0,
+				   hdr.probSkipFalse);
 			// Sanity structurelle (pas encore de decodage complet a comparer bit-a-bit) :
 			// plages valides + position finale du decodeur booleen a l'interieur (pas au-dela)
 			// de la 1ere partition, avec une marge pour le pre-chargement 2 octets a l'init.
 			const bool rangesOk = hdr.log2NbrOfDctPartitions >= 0 && hdr.log2NbrOfDctPartitions <= 3 &&
-								   hdr.baseQIndex >= 0 && hdr.baseQIndex <= 127 && hdr.filterLevel >= 0 &&
-								   hdr.filterLevel <= 63 && hdr.sharpnessLevel >= 0 && hdr.sharpnessLevel <= 7;
+								  hdr.baseQIndex >= 0 && hdr.baseQIndex <= 127 && hdr.filterLevel >= 0 &&
+								  hdr.filterLevel <= 63 && hdr.sharpnessLevel >= 0 && hdr.sharpnessLevel <= 7;
 			const bool posOk = bd.pos <= (usize)tag.firstPartSize + 2;
 			headerOk = rangesOk && posOk;
-			printf("  [ %s ] plages valides (log2Partitions/baseQ/filterLevel/sharpness)\n",
-				   rangesOk ? "OK " : "KO");
-			printf("  [ %s ] position decodeur booleen (%llu) <= firstPartSize (%u) + marge\n",
-				   posOk ? "OK " : "KO", (unsigned long long)bd.pos, tag.firstPartSize);
+			printf("  [ %s ] plages valides (log2Partitions/baseQ/filterLevel/sharpness)\n", rangesOk ? "OK " : "KO");
+			printf("  [ %s ] position decodeur booleen (%llu) <= firstPartSize (%u) + marge\n", posOk ? "OK " : "KO",
+				   (unsigned long long)bd.pos, tag.firstPartSize);
 
 			// ── Brique 4 : modes de tous les macroblocs (image cle) ──────────────────
 			const int32 mbCols = (tag.width + 15) / 16;
@@ -2839,15 +2818,13 @@ int main(int argc, char **argv) {
 				}
 				printf("  modes MB (%dx%d = %d MB) : yMode DC=%d V=%d H=%d TM=%d B_PRED=%d | "
 					   "uvMode DC=%d V=%d H=%d TM=%d | skip=%d\n",
-					   mbCols, mbRows, mbCols * mbRows, yModeCount[0], yModeCount[1], yModeCount[2],
-					   yModeCount[3], yModeCount[4], uvModeCount[0], uvModeCount[1], uvModeCount[2],
-					   uvModeCount[3], nSkip);
+					   mbCols, mbRows, mbCols * mbRows, yModeCount[0], yModeCount[1], yModeCount[2], yModeCount[3],
+					   yModeCount[4], uvModeCount[0], uvModeCount[1], uvModeCount[2], uvModeCount[3], nSkip);
 				if (nBpred > 0) {
 					printf("  sous-modes 4x4 (%d MB en B_PRED) : DC=%d TM=%d VE=%d HE=%d LD=%d "
 						   "RD=%d VR=%d VL=%d HD=%d HU=%d\n",
-						   nBpred, bModeCount[0], bModeCount[1], bModeCount[2], bModeCount[3],
-						   bModeCount[4], bModeCount[5], bModeCount[6], bModeCount[7], bModeCount[8],
-						   bModeCount[9]);
+						   nBpred, bModeCount[0], bModeCount[1], bModeCount[2], bModeCount[3], bModeCount[4],
+						   bModeCount[5], bModeCount[6], bModeCount[7], bModeCount[8], bModeCount[9]);
 				}
 				// CONTROLE LE PLUS FORT disponible a ce stade (pas encore de pixels a comparer
 				// a une reference) : le decodage de l'en-tete + des 99 MB doit consommer la 1ere
@@ -2859,12 +2836,12 @@ int main(int argc, char **argv) {
 				const bool modesValidOk = (nBad == 0);
 				const bool fullyConsumed = (bd.pos == (usize)tag.firstPartSize);
 				const bool noWildOverread = (bd.overreadBytes <= 2);
-				printf("  [ %s ] tous les modes dans des plages valides (%d invalides)\n",
-					   modesValidOk ? "OK " : "KO", nBad);
+				printf("  [ %s ] tous les modes dans des plages valides (%d invalides)\n", modesValidOk ? "OK " : "KO",
+					   nBad);
 				printf("  [ %s ] 1ere partition consommee EXACTEMENT : %llu / %u octets "
 					   "(depassement=%d, <=2 normal)\n",
-					   (fullyConsumed && noWildOverread) ? "OK " : "KO", (unsigned long long)bd.pos,
-					   tag.firstPartSize, bd.overreadBytes);
+					   (fullyConsumed && noWildOverread) ? "OK " : "KO", (unsigned long long)bd.pos, tag.firstPartSize,
+					   bd.overreadBytes);
 				headerOk = headerOk && modesValidOk && fullyConsumed && noWildOverread;
 
 				// ── Brique 5 : residus (2eme partition) ──────────────────────────────
@@ -2881,19 +2858,17 @@ int main(int argc, char **argv) {
 						if (NkVp8DecodeKeyFrameResiduals(tbd, fc, mbInfo, mbCols, mbRows, st)) {
 							printf("  residus : MB decodes=%d sautes=%d | coeffs non nuls=%lld "
 								   "eobTotal=%lld | plage coeff [%d..%d]\n",
-								   st.decodedMbs, st.skippedMbs, (long long)st.nonZeroCoeffs,
-								   (long long)st.eobTotal, st.minCoeff, st.maxCoeff);
+								   st.decodedMbs, st.skippedMbs, (long long)st.nonZeroCoeffs, (long long)st.eobTotal,
+								   st.minCoeff, st.maxCoeff);
 							const bool mbCountOk = (st.decodedMbs + st.skippedMbs) == mbCols * mbRows;
 							const bool tokConsumed = (tbd.pos == tokSize);
 							const bool tokNoOverread = (tbd.overreadBytes <= 2);
-							printf("  [ %s ] tous les MB traites (%d + %d = %d)\n",
-								   mbCountOk ? "OK " : "KO", st.decodedMbs, st.skippedMbs,
-								   mbCols * mbRows);
+							printf("  [ %s ] tous les MB traites (%d + %d = %d)\n", mbCountOk ? "OK " : "KO",
+								   st.decodedMbs, st.skippedMbs, mbCols * mbRows);
 							printf("  [ %s ] partition de tokens consommee EXACTEMENT : %llu / %llu "
 								   "octets (depassement=%d, <=2 normal)\n",
-								   (tokConsumed && tokNoOverread) ? "OK " : "KO",
-								   (unsigned long long)tbd.pos, (unsigned long long)tokSize,
-								   tbd.overreadBytes);
+								   (tokConsumed && tokNoOverread) ? "OK " : "KO", (unsigned long long)tbd.pos,
+								   (unsigned long long)tokSize, tbd.overreadBytes);
 							headerOk = headerOk && mbCountOk && tokConsumed && tokNoOverread;
 						} else {
 							printf("  [KO] NkVp8DecodeKeyFrameResiduals a echoue\n");
@@ -3000,13 +2975,16 @@ int main(int argc, char **argv) {
 		(void)rd2;
 		// Split en NALs (start codes). Collecte SPS/PPS + les slices (type 1/5) dans l'ordre.
 		NkVector<nk_uint8> sps, pps;
+
 		struct Slice {
 				usize off, len;
 		};
+
 		NkVector<Slice> slices;
 		{
 			usize i = 0, prev = (usize)-1;
 			auto isSC = [&](usize p) {
+				// Vrai si un préfixe de départ 00 00 01 commence ici.
 				return p + 2 < (usize)n && buf[p] == 0 && buf[p + 1] == 0 && buf[p + 2] == 1;
 			};
 			while (i + 2 < (usize)n) {
@@ -3138,8 +3116,8 @@ int main(int argc, char **argv) {
 							for (int32 x = 0; x < cw && shown < 8; ++x) {
 								const int32 a = dec[(usize)y * cur.chromaW + x], b = rf[(usize)y * cw + x];
 								if (a != b) {
-									printf("    chroma%s (%d,%d) mb(%d,%d) nous=%d ref=%d\n", comp ? "Cr" : "Cb",
-										   x, y, x / 8, y / 8, a, b);
+									printf("    chroma%s (%d,%d) mb(%d,%d) nous=%d ref=%d\n", comp ? "Cr" : "Cb", x, y,
+										   x / 8, y / 8, a, b);
 									++shown;
 								}
 							}
@@ -3206,8 +3184,8 @@ int main(int argc, char **argv) {
 					   diffs == 0 ? "(BIT-EXACT)" : "");
 				totalDiffs += diffs;
 			} else {
-				printf("  dec#%d (POC=%d%s) : decode OK %dx%d\n", (int)si, cur.poc,
-					   cur.isReference ? "" : ", non-ref", cur.cropW, cur.cropH);
+				printf("  dec#%d (POC=%d%s) : decode OK %dx%d\n", (int)si, cur.poc, cur.isReference ? "" : ", non-ref",
+					   cur.cropW, cur.cropH);
 			}
 			// La frame courante entre en TÊTE de la liste de références (plus récente d'abord).
 			// ⚠️ SEULES les images de référence entrent dans le DPB : une B non-référencée ne doit
@@ -3279,8 +3257,8 @@ int main(int argc, char **argv) {
 	}
 	if (refRgba) {
 		fclose(refRgba);
-		printf("  validation ordre : maxPixDiff=%llu, frames mal ordonnees=%llu/%d\n",
-			   (unsigned long long)maxPixDiff, (unsigned long long)totBadFrames, count);
+		printf("  validation ordre : maxPixDiff=%llu, frames mal ordonnees=%llu/%d\n", (unsigned long long)maxPixDiff,
+			   (unsigned long long)totBadFrames, count);
 	}
 	printf("  %d images decodees (somme globale=%llu)\n", count, (unsigned long long)globalSum);
 	printf("=== %s ===\n", count > 0 ? "LECTURE OK" : "AUCUNE IMAGE");

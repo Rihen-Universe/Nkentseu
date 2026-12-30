@@ -1,12 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file FullscreenBlit.h
+ * @brief Shader + VAO/VBO d'un quad unitaire repositionne en NDC via l'uniform uRect
+ *        (x, y, w, h). Sert a "blitter" une CameraGLTexture en plein ecran ou en
+ *        quadrant 2x2.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// FullscreenBlit.h
-// -----------------------------------------------------------------------------
-// Shader + VAO/VBO d'un quad unitaire repositionne en NDC via l'uniform uRect
-// (x, y, w, h). Sert a "blitter" une CameraGLTexture en plein ecran ou en
-// quadrant 2x2.
-// =============================================================================
+
+#ifndef __NKENTSEU_NKCAMERADEMOS_FULLSCREENBLIT_H__
+#define __NKENTSEU_NKCAMERADEMOS_FULLSCREENBLIT_H__
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKCore/NkTypes.h"
@@ -52,3 +56,5 @@ namespace nkentseu {
 
 	} // namespace cameradem
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERADEMOS_FULLSCREENBLIT_H__

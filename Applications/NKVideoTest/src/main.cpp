@@ -1,11 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKVideoTest — création vidéo from-scratch (SANS ffmpeg).
-// Génère des trames animées (dégradé + disque qui rebondit) et écrit :
-//   - un .avi MJPEG (compressé, universel)
-//   - un .avi RAW BGR (non compressé)
-// Vérifie ensuite que les fichiers sont bien formés (RIFF/AVI + trames).
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NKVideoTest — création vidéo from-scratch (SANS ffmpeg).
+ * @details Génère des trames animées (dégradé + disque qui rebondit) et écrit :
+ *            - un .avi MJPEG (compressé, universel)
+ *            - un .avi RAW BGR (non compressé)
+ *          Vérifie ensuite que les fichiers sont bien formés (RIFF/AVI + trames).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Video/NkVideoWriter.h"
 #include "NKMedia/Video/NkImageSequenceWriter.h"
 #include "NKMedia/Codecs/Video/Mpeg1/NkMpeg1Encoder.h"
@@ -130,7 +133,8 @@ int main(int argc, char **argv) {
 	// --- AVI MJPEG ---
 	{
 		++nbTotal;
-		const bool made = MakeVideo(pathMjpeg, media::NkVideoCodec::NK_VideoCodec_MJPEG, media::NkVideoContainer::NK_VideoContainer_AVI, W, H, FPS, N);
+		const bool made = MakeVideo(pathMjpeg, media::NkVideoCodec::NK_VideoCodec_MJPEG,
+									media::NkVideoContainer::NK_VideoContainer_AVI, W, H, FPS, N);
 		int32 frames = 0;
 		const bool verified = made && VerifyAvi(pathMjpeg, frames);
 		::printf("[ %s ] AVI MJPEG -> %s  (%d trames)\n", verified && frames == N ? "OK " : "FAIL", pathMjpeg, frames);
@@ -140,7 +144,8 @@ int main(int argc, char **argv) {
 	// --- AVI RAW BGR ---
 	{
 		++nbTotal;
-		const bool made = MakeVideo(pathRaw, media::NkVideoCodec::NK_VideoCodec_Raw_BGR, media::NkVideoContainer::NK_VideoContainer_AVI, W, H, FPS, N);
+		const bool made = MakeVideo(pathRaw, media::NkVideoCodec::NK_VideoCodec_Raw_BGR,
+									media::NkVideoContainer::NK_VideoContainer_AVI, W, H, FPS, N);
 		int32 frames = 0;
 		const bool verified = made && VerifyAvi(pathRaw, frames);
 		::printf("[ %s ] AVI RAW   -> %s  (%d trames)\n", verified && frames == N ? "OK " : "FAIL", pathRaw, frames);
@@ -150,7 +155,8 @@ int main(int argc, char **argv) {
 	// --- MOV/MP4 MJPEG ---
 	{
 		++nbTotal;
-		const bool made = MakeVideo(pathMov, media::NkVideoCodec::NK_VideoCodec_MJPEG, media::NkVideoContainer::NK_VideoContainer_MOV, W, H, FPS, N);
+		const bool made = MakeVideo(pathMov, media::NkVideoCodec::NK_VideoCodec_MJPEG,
+									media::NkVideoContainer::NK_VideoContainer_MOV, W, H, FPS, N);
 		// Vérif conteneur ISOBMFF : contient 'ftyp' + 'moov' + 'mdat'.
 		bool ok = made;
 		if (ok) {

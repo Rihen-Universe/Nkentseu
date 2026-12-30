@@ -1,22 +1,20 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Gemcrush/Ui/NkGemArt.cpp
-// DESCRIPTION: Implémentation du dessin d'une gemme.
-//
-//              L'ORDRE DES COUCHES EST LA MOITIÉ DU RÉSULTAT — le voici, et il
-//              ne doit pas être réordonné à la légère :
-//                1. ombre portée      -> pose la gemme sur le plateau
-//                2. halo              -> signale sélection / survol
-//                3. corps dégradé     -> donne le VOLUME (c'est l'étape clé)
-//                4. facette de table  -> suggère la taille du joyau
-//                5. arêtes de taille  -> lit la gemme comme un objet facetté
-//                6. reflet spéculaire -> donne la matière (verre, pas plastique)
-//                7. liseré            -> détache la gemme du fond
-//                8. marqueur spécial  -> dit ce que la gemme FAIT
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-27
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGemArt.cpp
+ * @brief FICHIER: Gemcrush/Ui/NkGemArt.cpp
+ *        Implémentation du dessin d'une gemme.
+ * @details L'ORDRE DES COUCHES EST LA MOITIÉ DU RÉSULTAT — le voici, et il
+ *          ne doit pas être réordonné à la légère :
+ *            1. ombre portée      -> pose la gemme sur le plateau
+ *            2. halo              -> signale sélection / survol
+ *            3. corps dégradé     -> donne le VOLUME (c'est l'étape clé)
+ *            4. facette de table  -> suggère la taille du joyau
+ *            5. arêtes de taille  -> lit la gemme comme un objet facetté
+ *            6. reflet spéculaire -> donne la matière (verre, pas plastique)
+ *            7. liseré            -> détache la gemme du fond
+ *            8. marqueur spécial  -> dit ce que la gemme FAIT
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "Gemcrush/Ui/NkGemArt.h"
 
@@ -70,14 +68,18 @@ namespace nkentseu {
 				void ArcRing(NkGuiDrawList &dl, const NkVec2f &center, float32 innerRadius, float32 outerRadius,
 							 float32 fromAngle, float32 toAngle, const NkColor &color, int32 segments = 6) {
 					for (int32 i = 0; i < segments; ++i) {
-						const float32 a0 =
-							fromAngle + (toAngle - fromAngle) * (static_cast<float32>(i) / static_cast<float32>(segments));
-						const float32 a1 =
-							fromAngle + (toAngle - fromAngle) * (static_cast<float32>(i + 1) / static_cast<float32>(segments));
-						const NkVec2f o0(center.x + math::NkCos(a0) * outerRadius, center.y + math::NkSin(a0) * outerRadius);
-						const NkVec2f o1(center.x + math::NkCos(a1) * outerRadius, center.y + math::NkSin(a1) * outerRadius);
-						const NkVec2f i0(center.x + math::NkCos(a0) * innerRadius, center.y + math::NkSin(a0) * innerRadius);
-						const NkVec2f i1(center.x + math::NkCos(a1) * innerRadius, center.y + math::NkSin(a1) * innerRadius);
+						const float32 a0 = fromAngle + (toAngle - fromAngle) *
+														   (static_cast<float32>(i) / static_cast<float32>(segments));
+						const float32 a1 = fromAngle + (toAngle - fromAngle) * (static_cast<float32>(i + 1) /
+																				static_cast<float32>(segments));
+						const NkVec2f o0(center.x + math::NkCos(a0) * outerRadius,
+										 center.y + math::NkSin(a0) * outerRadius);
+						const NkVec2f o1(center.x + math::NkCos(a1) * outerRadius,
+										 center.y + math::NkSin(a1) * outerRadius);
+						const NkVec2f i0(center.x + math::NkCos(a0) * innerRadius,
+										 center.y + math::NkSin(a0) * innerRadius);
+						const NkVec2f i1(center.x + math::NkCos(a1) * innerRadius,
+										 center.y + math::NkSin(a1) * innerRadius);
 						dl.AddTriangleFilled(o0, o1, i1, color);
 						dl.AddTriangleFilled(o0, i1, i0, color);
 					}
@@ -106,7 +108,8 @@ namespace nkentseu {
 					case NkGemShape::NK_GEM_SHAPE_HEXAGON: {
 						for (int32 i = 0; i < 6; ++i) {
 							const float32 a = -math::NK_PI_F * 0.5f + kTau * static_cast<float32>(i) / 6.f;
-							outPoints[i] = NkVec2f(center.x + math::NkCos(a) * radius, center.y + math::NkSin(a) * radius);
+							outPoints[i] =
+								NkVec2f(center.x + math::NkCos(a) * radius, center.y + math::NkSin(a) * radius);
 						}
 						return 6;
 					}
@@ -135,7 +138,8 @@ namespace nkentseu {
 							for (int32 k = -1; k <= 1; ++k) {
 								const float32 aa = a + spread * static_cast<float32>(k);
 								const float32 rr = (k == 0) ? radius : radius * 0.97f;
-								outPoints[n++] = NkVec2f(center.x + math::NkCos(aa) * rr, center.y + math::NkSin(aa) * rr);
+								outPoints[n++] =
+									NkVec2f(center.x + math::NkCos(aa) * rr, center.y + math::NkSin(aa) * rr);
 							}
 						}
 						return n;
@@ -158,7 +162,8 @@ namespace nkentseu {
 						const int32 segments = 20;
 						for (int32 i = 0; i < segments; ++i) {
 							const float32 a = kTau * static_cast<float32>(i) / static_cast<float32>(segments);
-							outPoints[i] = NkVec2f(center.x + math::NkCos(a) * radius, center.y + math::NkSin(a) * radius);
+							outPoints[i] =
+								NkVec2f(center.x + math::NkCos(a) * radius, center.y + math::NkSin(a) * radius);
 						}
 						return segments;
 					}
@@ -265,7 +270,8 @@ namespace nkentseu {
 				// -- 6. Reflet spéculaire : la matière ---------------------
 				{
 					const NkVec2f spec(center.x + kLightX * radius * 0.42f, center.y + kLightY * radius * 0.42f);
-					EllipseFilled(dl, spec, radius * 0.26f, radius * 0.17f, NkColor(255, 255, 255, static_cast<uint8>(190.f * alpha)));
+					EllipseFilled(dl, spec, radius * 0.26f, radius * 0.17f,
+								  NkColor(255, 255, 255, static_cast<uint8>(190.f * alpha)));
 					// Le petit point secondaire : sans lui le reflet a l'air peint.
 					EllipseFilled(dl, NkVec2f(center.x - kLightX * radius * 0.30f, center.y - kLightY * radius * 0.10f),
 								  radius * 0.11f, radius * 0.08f,
@@ -393,8 +399,8 @@ namespace nkentseu {
 						for (int32 k = 0; k < 4; ++k) {
 							const float32 a = math::NK_PI_F * 0.25f + kTau * static_cast<float32>(k) / 4.f;
 							const float32 d = radius * (0.78f + pulse * 0.10f);
-							DrawSparkle(dl, NkVec2f(c.x + math::NkCos(a) * d, c.y + math::NkSin(a) * d),
-										radius * 0.20f, NkWithAlpha(white, 0.55f + 0.45f * pulse), a);
+							DrawSparkle(dl, NkVec2f(c.x + math::NkCos(a) * d, c.y + math::NkSin(a) * d), radius * 0.20f,
+										NkWithAlpha(white, 0.55f + 0.45f * pulse), a);
 						}
 						break;
 					}
@@ -405,9 +411,9 @@ namespace nkentseu {
 					// sa case, ce qui la rend repérable de loin.
 					// ---------------------------------------------------------
 					case NkGemSpecialKind::NK_GEM_SPECIAL_COLOR_BOMB: {
-						const NkGemColor wheel[6] = {NkGemColor::NK_GEM_COLOR_RED,	 NkGemColor::NK_GEM_COLOR_ORANGE,
+						const NkGemColor wheel[6] = {NkGemColor::NK_GEM_COLOR_RED,	  NkGemColor::NK_GEM_COLOR_ORANGE,
 													 NkGemColor::NK_GEM_COLOR_YELLOW, NkGemColor::NK_GEM_COLOR_GREEN,
-													 NkGemColor::NK_GEM_COLOR_BLUE,	 NkGemColor::NK_GEM_COLOR_PURPLE};
+													 NkGemColor::NK_GEM_COLOR_BLUE,	  NkGemColor::NK_GEM_COLOR_PURPLE};
 						const float32 spin = v.time * 0.75f; // la couronne tourne : l'oeil y va
 						for (int32 i = 0; i < 6; ++i) {
 							const float32 a0 = spin + kTau * static_cast<float32>(i) / 6.f;
@@ -415,7 +421,8 @@ namespace nkentseu {
 							const NkGemPaletteEntry seg = NkGemPalette(wheel[i]);
 							// Deux anneaux concentriques : le clair à l'extérieur,
 							// le saturé à l'intérieur — la couronne prend du volume.
-							ArcRing(dl, c, radius * 0.78f, radius * 1.00f, a0, a1 - 0.06f, NkWithAlpha(seg.core, alpha));
+							ArcRing(dl, c, radius * 0.78f, radius * 1.00f, a0, a1 - 0.06f,
+									NkWithAlpha(seg.core, alpha));
 							ArcRing(dl, c, radius * 0.62f, radius * 0.78f, a0, a1 - 0.06f, NkWithAlpha(seg.mid, alpha));
 						}
 						// Sphère noire par-dessus le centre de la couronne.
@@ -463,7 +470,8 @@ namespace nkentseu {
 						// Oeil + son reflet : c'est ce détail qui rend l'animal vivant.
 						const NkVec2f eye(c.x + radius * 0.42f, c.y - radius * 0.08f + wobble * 0.6f);
 						dl.AddCircleFilled(eye, radius * 0.11f, NkColor(16, 14, 34, static_cast<uint8>(240.f * alpha)));
-						dl.AddCircleFilled(NkVec2f(eye.x - radius * 0.03f, eye.y - radius * 0.03f), radius * 0.04f, white);
+						dl.AddCircleFilled(NkVec2f(eye.x - radius * 0.03f, eye.y - radius * 0.03f), radius * 0.04f,
+										   white);
 						break;
 					}
 					default:

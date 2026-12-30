@@ -1,35 +1,37 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkFluidGridProbe — les témoins de la GRILLE de fumée (NkFluidGrid, Stam 1999).
-//
-// PRÉ-ENREGISTREMENT (écrit AVANT de lire le moindre chiffre) :
-//   0. CONTRÔLES POSITIFS DES INSTRUMENTS — un instrument neuf se calibre avant
-//      qu'on croie son chiffre. On soumet à chaque compteur un cas dont la
-//      réponse est connue analytiquement, ET un cas dont la réponse doit être
-//      ZÉRO. La POPULATION comptée est dite : nx*ny*nz cellules INTÉRIEURES,
-//      jamais la couche de bord.
-//   a. MASSE : boîte close, aucune source, dissipation nulle, 500 pas.
-//      Critère : |masse(500) - masse(0)| / masse(0) < 1 %.
-//   b. DIVERGENCE APRÈS PROJECTION : moyenne de |div|*h rapportée à |u| moyen.
-//      Critère : < 0,1 % (0,001). Itérations et résidu DITS.
-//   c. FLOTTABILITÉ : accélération verticale mesurée contre BOUSSINESQ /
-//      Archimède a = g (T - T_amb) / T_amb (Fedkiw, Stam & Jensen 2001, eq. 8).
-//      Critère c1 (loi seule, projection et advection coupées) : écart < 1 %.
-//      Critère c2 (solveur complet) : le barycentre de température MONTE
-//      (> 1 cellule en 1 s) ; contrôle négatif : ΔT = 0 -> il ne bouge pas.
-//   d. TRANSPORT : vitesse uniforme imposée, blob de densité, N pas.
-//      Critère : |déplacement mesuré - u*t| < 1 cellule.
-//   e. 10 s (600 pas à 1/60) avec source continue : 0 NaN, vitesse bornée.
-//   MUTATIONS : projection coupée -> (b) DOIT rougir ; advection coupée ->
-//      (d) DOIT rougir. Une mutation qui ne rougit pas invalide le témoin.
-//
-// CE QUE CE BANC NE PROUVE PAS : rien sur le rendu (palier ②), rien sur le GPU,
-// rien sur la couleur (palier ③). Il ne juge que le solveur, sur CPU.
-//
-// `printf` est utilisé ici comme dans `Applications/NkGpuProbe/src/main.cpp` :
-// c'est la sortie d'un banc console. Le solveur lui-même, `NkFluidGrid.cpp`,
-// n'a aucun `std::` ni aucune fonction C.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkFluidGridProbe — les témoins de la GRILLE de fumée (NkFluidGrid, Stam 1999).
+ * @details PRÉ-ENREGISTREMENT (écrit AVANT de lire le moindre chiffre) :
+ *            0. CONTRÔLES POSITIFS DES INSTRUMENTS — un instrument neuf se calibre avant
+ *               qu'on croie son chiffre. On soumet à chaque compteur un cas dont la
+ *               réponse est connue analytiquement, ET un cas dont la réponse doit être
+ *               ZÉRO. La POPULATION comptée est dite : nx*ny*nz cellules INTÉRIEURES,
+ *               jamais la couche de bord.
+ *            a. MASSE : boîte close, aucune source, dissipation nulle, 500 pas.
+ *               Critère : |masse(500) - masse(0)| / masse(0) < 1 %.
+ *            b. DIVERGENCE APRÈS PROJECTION : moyenne de |div|*h rapportée à |u| moyen.
+ *               Critère : < 0,1 % (0,001). Itérations et résidu DITS.
+ *            c. FLOTTABILITÉ : accélération verticale mesurée contre BOUSSINESQ /
+ *               Archimède a = g (T - T_amb) / T_amb (Fedkiw, Stam & Jensen 2001, eq. 8).
+ *               Critère c1 (loi seule, projection et advection coupées) : écart < 1 %.
+ *               Critère c2 (solveur complet) : le barycentre de température MONTE
+ *               (> 1 cellule en 1 s) ; contrôle négatif : ΔT = 0 -> il ne bouge pas.
+ *            d. TRANSPORT : vitesse uniforme imposée, blob de densité, N pas.
+ *               Critère : |déplacement mesuré - u*t| < 1 cellule.
+ *            e. 10 s (600 pas à 1/60) avec source continue : 0 NaN, vitesse bornée.
+ *            MUTATIONS : projection coupée -> (b) DOIT rougir ; advection coupée ->
+ *               (d) DOIT rougir. Une mutation qui ne rougit pas invalide le témoin.
+ *
+ *          CE QUE CE BANC NE PROUVE PAS : rien sur le rendu (palier ②), rien sur le GPU,
+ *          rien sur la couleur (palier ③). Il ne juge que le solveur, sur CPU.
+ *
+ *          `printf` est utilisé ici comme dans `Applications/NkGpuProbe/src/main.cpp` :
+ *          c'est la sortie d'un banc console. Le solveur lui-même, `NkFluidGrid.cpp`,
+ *          n'a aucun `std::` ni aucune fonction C.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Tools/VFX/NkFluidGrid.h"
 #include "NKPlatform/NkEnv.h"
 
@@ -50,22 +52,22 @@ void StageFire();
 void StageVorticity();
 void ProbeConfinement();
 void StageWiring();
-void StageMacGrid(); // (m1) et (m2) — les deux contrôles de la bascule MAC
-void ProbeToggle();	  // les deux ENQUÊTES de la bascule (NK_FLUID_MAC=3)
-void StageFluxAdvection(); // (f1) le contrôle négatif de l'advection en flux
-void ProbeThePrice();		// (f2) LE PRIX du donor-cell (NK_FLUID_MAC=4)
-void ProbeStability();	// (f3) LA STABILITÉ, filet coupé (NK_FLUID_MAC=5)
-void ProbeFineBreak();	// (g1) la rupture ENCADRÉE par dichotomie (NK_FLUID_MAC=6)
+void StageMacGrid();		  // (m1) et (m2) — les deux contrôles de la bascule MAC
+void ProbeToggle();			  // les deux ENQUÊTES de la bascule (NK_FLUID_MAC=3)
+void StageFluxAdvection();	  // (f1) le contrôle négatif de l'advection en flux
+void ProbeThePrice();		  // (f2) LE PRIX du donor-cell (NK_FLUID_MAC=4)
+void ProbeStability();		  // (f3) LA STABILITÉ, filet coupé (NK_FLUID_MAC=5)
+void ProbeFineBreak();		  // (g1) la rupture ENCADRÉE par dichotomie (NK_FLUID_MAC=6)
 void ProbeSubcyclingTarget(); // (g2)+(g3) la courbe, la cible, le NOUVEAU prix (NK_FLUID_MAC=7)
-void ProbeHigherOrder();	// (h1)+(h3) l'ORDRE SUPÉRIEUR : le prix repayé ? (NK_FLUID_MAC=8)
-void HigherOrderCheck();	// (h2) les trois contrôles de la course complète
+void ProbeHigherOrder();	  // (h1)+(h3) l'ORDRE SUPÉRIEUR : le prix repayé ? (NK_FLUID_MAC=8)
+void HigherOrderCheck();	  // (h2) les trois contrôles de la course complète
 void ProbeHeavySmoke();		  // (i) l'ENQUÊTE, AUCUN verdict (NK_FLUID_MAC=9)
-void ProbeAnalyticCount(); // (j1) le comptage À LA MAIN (NK_FLUID_MAC=a)
-void ProbeHeatCount();	  // (k1) le MÊME comptage, sur la CHALEUR (NK_FLUID_MAC=b)
+void ProbeAnalyticCount();	  // (j1) le comptage À LA MAIN (NK_FLUID_MAC=a)
+void ProbeHeatCount();		  // (k1) le MÊME comptage, sur la CHALEUR (NK_FLUID_MAC=b)
 void ProbeFlowScale();		  // (p2) l'échelle de débit, re-réglage de (e) (NK_FLUID_MAC=c)
 void ProbeDisplayCost();	  // (r) marche avec/sans ombres + le transfert (NK_FLUID_MAC=d)
 void ProbeStepBreakdown();	  // (s0) la ventilation du pas par phase (NK_FLUID_MAC=e)
-void StageSwirls(bool full); // (n1)(n3)(n2a) toujours ; (n2b) sous NK_FLUID_VOLUTES=1 (PLAN_VOLUTES.md)
+void StageSwirls(bool full);  // (n1)(n3)(n2a) toujours ; (n2b) sous NK_FLUID_VOLUTES=1 (PLAN_VOLUTES.md)
 void ConfinementImages(float32 epsilon);
 float32 ConfinementEpsilon();
 // LA FUMEE SANS LE FEU (smoke.cpp) -- (f1) la masse, (f2) la montee, (f3) rien
@@ -124,7 +126,8 @@ static void PositiveControls() {
 				d[g.Idx(i, j, k)] = 1.f;
 	const float32 expected = 512.f * vol;
 	const float32 mesure = g.TotalMass();
-	snprintf(buf, sizeof(buf), "mesuré %.9f, attendu %.9f (512 x %g m^3)", (double)mesure, (double)expected, (double)vol);
+	snprintf(buf, sizeof(buf), "mesuré %.9f, attendu %.9f (512 x %g m^3)", (double)mesure, (double)expected,
+			 (double)vol);
 	Check(Absf(mesure - expected) <= 1.0e-6f * expected, "contrôle POSITIF du compteur de masse", buf);
 
 	// --- contrôle NÉGATIF : la couche de bord ne doit PAS être comptée -------
@@ -215,8 +218,8 @@ static void LossOrder() {
 				const uint32 pas = (uint32)(duree / dts[id] + 0.5f);
 				for (uint32 s2 = 0; s2 < pas; ++s2)
 					g.Step(dts[id]);
-				printf("    %-12s  %.3f   1/%-4.0f s  %5u   %+9.3f %%       (%.1e)\n", names[sch],
-					   (double)hs[ih], (double)(1.f / dts[id]), pas, (double)((g.TotalMass() - m0) / m0 * 100.f),
+				printf("    %-12s  %.3f   1/%-4.0f s  %5u   %+9.3f %%       (%.1e)\n", names[sch], (double)hs[ih],
+					   (double)(1.f / dts[id]), pas, (double)((g.TotalMass() - m0) / m0 * 100.f),
 					   (double)g.WallLayerMass());
 				fflush(stdout);
 			}
@@ -238,9 +241,8 @@ static void LossOrder() {
 // de rendre un vert ou un rouge qui ne parlerait pas du solveur.
 // =============================================================================
 static void MassAndDivergence(bool mutationProjectionOff) {
-	printf("\n=== %s ===\n",
-		   mutationProjectionOff ? "MUTATION 1 : PROJECTION COUPEE (le temoin (b) DOIT rougir)"
-									: "(a) MASSE CONSERVEE  +  (b) DIVERGENCE NULLE APRES PROJECTION");
+	printf("\n=== %s ===\n", mutationProjectionOff ? "MUTATION 1 : PROJECTION COUPEE (le temoin (b) DOIT rougir)"
+												   : "(a) MASSE CONSERVEE  +  (b) DIVERGENCE NULLE APRES PROJECTION");
 
 	NkFluidGridParams p;
 	// Boite HAUTE : le panache doit pouvoir monter 500 pas sans toucher le plafond,
@@ -351,8 +353,7 @@ static void MassAndDivergence(bool mutationProjectionOff) {
 					 "(a) et non ici). Schema en FLUX : aucune face de paroi n'est parcourue, une paroi ne peut "
 					 "ni prendre ni fabriquer ; ce qui affaiblirait (a) serait de ne JAMAIS l'atteindre",
 					 (double)maxWall, (double)wallThreshold, firstContact, pas, (double)(drift * 100.f));
-			Check(firstContact != 0, "GARDE de (a) : la fumee ATTEINT la paroi -- le cas difficile est exerce",
-				  buf);
+			Check(firstContact != 0, "GARDE de (a) : la fumee ATTEINT la paroi -- le cas difficile est exerce", buf);
 		}
 	}
 
@@ -367,9 +368,9 @@ static void MassAndDivergence(bool mutationProjectionOff) {
 	snprintf(buf, sizeof(buf),
 			 "STRICT %.6f %% sur %u cellules ; TOUT L'INTERIEUR %.6f %% sur %u (max %.4f %%) ; %.1f balayages SOR/pas "
 			 "(omega %.4f), residu %.3e -> %.3e m/s, %u fois la borne",
-			 (double)(ratioStrict * 100.f), g.Stats().cellsStrict, (double)(meanRatio * 100.f),
-			 g.Stats().cellsInterior, (double)(ratioMax * 100.f), (double)(iterSum / (float64)pas),
-			 (double)g.Stats().pressureOmega, (double)g.Stats().pressureResidual0, (double)maxResidual, capHits);
+			 (double)(ratioStrict * 100.f), g.Stats().cellsStrict, (double)(meanRatio * 100.f), g.Stats().cellsInterior,
+			 (double)(ratioMax * 100.f), (double)(iterSum / (float64)pas), (double)g.Stats().pressureOmega,
+			 (double)g.Stats().pressureResidual0, (double)maxResidual, capHits);
 	if (!mutationProjectionOff)
 		Check(ratioStrict < 0.001f, "(b) |div|*h / |u| < 0,1 % sur l'interieur STRICT", buf);
 	else
@@ -397,6 +398,7 @@ static void MassDiagnostic() {
 			bool buoyancy;
 			bool projection;
 	};
+
 	const Cas cas[6] = {
 		{"Z : vitesse NULLE (advection identite)", true, false, false, false},
 		{"T : vitesse UNIFORME 0,02 m/s, LOIN des parois", false, true, false, false},
@@ -420,8 +422,8 @@ static void MassDiagnostic() {
 		p.pressureTolerance = 1.0e-4f;
 		NkFluidGrid g;
 		g.Init(p);
-		g.EmitSphere({0.f, (c == 1) ? 0.25f : 0.15f, 0.f}, (c == 5) ? 0.07f : 0.06f, 1.f,
-					 cas[c].buoyancy ? 150.f : 0.f, 0.f);
+		g.EmitSphere({0.f, (c == 1) ? 0.25f : 0.15f, 0.f}, (c == 5) ? 0.07f : 0.06f, 1.f, cas[c].buoyancy ? 150.f : 0.f,
+					 0.f);
 		const float32 m0 = g.TotalMass();
 		for (uint32 s = 0; s < pas; ++s) {
 			if (cas[c].uniform)
@@ -430,8 +432,7 @@ static void MassDiagnostic() {
 		}
 		const float32 m1 = g.TotalMass();
 		printf("    %-44s masse %.9f -> %.9f, derive %+8.4f %%  (paroi %.2e, |div|*h %.2e)\n", cas[c].name, (double)m0,
-			   (double)m1, (double)((m1 - m0) / m0 * 100.f), (double)g.WallLayerMass(),
-			   (double)g.Stats().divAfterMean);
+			   (double)m1, (double)((m1 - m0) / m0 * 100.f), (double)g.WallLayerMass(), (double)g.Stats().divAfterMean);
 		fflush(stdout);
 	}
 }
@@ -512,7 +513,8 @@ static void Buoyancy() {
 	const float32 mesure = g.HotVerticalVelocity();
 	const float32 gap = Absf(mesure - expected) / expected;
 	char buf[320];
-	snprintf(buf, sizeof(buf), "v mesurée %.6f m/s, attendue g*ΔT/T_amb*t = %.6f m/s (ΔT = %g K, t = %g s) — écart %.4f %%",
+	snprintf(buf, sizeof(buf),
+			 "v mesurée %.6f m/s, attendue g*ΔT/T_amb*t = %.6f m/s (ΔT = %g K, t = %g s) — écart %.4f %%",
 			 (double)mesure, (double)expected, (double)dT, (double)t, (double)(gap * 100.f));
 	Check(gap < 0.01f, "(c1) accélération = Archimède/Boussinesq (< 1 %)", buf);
 
@@ -555,12 +557,12 @@ static void Buoyancy() {
 // =============================================================================
 static void Transport(bool mutationAdvectionOff) {
 	printf("\n=== %s ===\n", mutationAdvectionOff ? "MUTATION 2 : ADVECTION COUPÉE (le témoin (d) DOIT rougir)"
-													 : "(d) TRANSPORT SEMI-LAGRANGIEN");
+												  : "(d) TRANSPORT SEMI-LAGRANGIEN");
 
 	NkFluidGridParams p;
 	p.boundsMin = {0.f, 0.f, 0.f};
 	p.boundsMax = {1.f, 0.5f, 0.5f};
-	p.cellSize = 0.02f; // 50 x 25 x 25
+	p.cellSize = 0.02f;			 // 50 x 25 x 25
 	p.projectionEnabled = false; // la vitesse uniforme est déjà à divergence nulle
 	p.buoyancyEnabled = false;
 	p.advectionEnabled = !mutationAdvectionOff;
@@ -632,8 +634,8 @@ static void TenSeconds() {
 		msSum += (float64)g.Stats().ms;
 	}
 	char buf[320];
-	snprintf(buf, sizeof(buf), "%u NaN/Inf, vmax %.3f m/s, Tmax %.1f K, %u bornées, %u fois la borne d'itérations",
-			 nan, (double)vmax, (double)tmax, clamped, caps);
+	snprintf(buf, sizeof(buf), "%u NaN/Inf, vmax %.3f m/s, Tmax %.1f K, %u bornées, %u fois la borne d'itérations", nan,
+			 (double)vmax, (double)tmax, clamped, caps);
 	Check(nan == 0 && clamped == 0 && vmax < 50.f, "(e) 600 pas (10 s) : ni NaN ni explosion", buf);
 	printf("    coût : %.2f ms/pas sur %u cellules intérieures (CPU, un seul fil)\n", (double)(msSum / (float64)pas),
 		   g.Stats().cellsInterior);
@@ -660,8 +662,7 @@ int main(int argc, char **argv) {
 	if (smoke != nullptr && smoke[0] == '1') {
 		StageSmoke();
 		printf("\n=============================================================\n");
-		printf("BILAN (mode NK_FUMEE=1, LA FUMEE SANS LE FEU) : %d controles, %d ROUGES\n", gChecks,
-			   gFailures);
+		printf("BILAN (mode NK_FUMEE=1, LA FUMEE SANS LE FEU) : %d controles, %d ROUGES\n", gChecks, gFailures);
 		printf("=============================================================\n");
 		return gFailures == 0 ? 0 : 1;
 	}
@@ -742,8 +743,7 @@ int main(int argc, char **argv) {
 	if (mac != nullptr && mac[0] == '6') {
 		ProbeFineBreak();
 		printf("\n=============================================================\n");
-		printf("BILAN (mode NK_FLUID_MAC=6, (g1) LA RUPTURE ENCADREE) : %d controles, %d ROUGES\n", gChecks,
-			   gFailures);
+		printf("BILAN (mode NK_FLUID_MAC=6, (g1) LA RUPTURE ENCADREE) : %d controles, %d ROUGES\n", gChecks, gFailures);
 		printf("=============================================================\n");
 		return gFailures == 0 ? 0 : 1;
 	}
@@ -770,8 +770,7 @@ int main(int argc, char **argv) {
 	if (mac != nullptr && mac[0] == '8') {
 		ProbeHigherOrder();
 		printf("\n=============================================================\n");
-		printf("BILAN (mode NK_FLUID_MAC=8, (h) L'ORDRE SUPERIEUR) : %d controles, %d ROUGES\n", gChecks,
-			   gFailures);
+		printf("BILAN (mode NK_FLUID_MAC=8, (h) L'ORDRE SUPERIEUR) : %d controles, %d ROUGES\n", gChecks, gFailures);
 		printf("=============================================================\n");
 		return gFailures == 0 ? 0 : 1;
 	}
@@ -828,16 +827,14 @@ int main(int argc, char **argv) {
 	if (mac != nullptr && mac[0] == 'd') {
 		ProbeDisplayCost();
 		printf("\n=============================================================\n");
-		printf("BILAN (mode NK_FLUID_MAC=d, (r) LE COUT D AFFICHAGE) : %d controles, %d ROUGES\n", gChecks,
-			   gFailures);
+		printf("BILAN (mode NK_FLUID_MAC=d, (r) LE COUT D AFFICHAGE) : %d controles, %d ROUGES\n", gChecks, gFailures);
 		printf("=============================================================\n");
 		return gFailures == 0 ? 0 : 1;
 	}
 	if (mac != nullptr && mac[0] == 'c') {
 		ProbeFlowScale();
 		printf("\n=============================================================\n");
-		printf("BILAN (mode NK_FLUID_MAC=c, (p2) L ECHELLE DE DEBIT) : %d controles, %d ROUGES\n", gChecks,
-			   gFailures);
+		printf("BILAN (mode NK_FLUID_MAC=c, (p2) L ECHELLE DE DEBIT) : %d controles, %d ROUGES\n", gChecks, gFailures);
 		printf("=============================================================\n");
 		return gFailures == 0 ? 0 : 1;
 	}

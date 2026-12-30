@@ -1,38 +1,36 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Gemcrush/NkGemLevels.h
-// DESCRIPTION: Modes de jeu, définition des niveaux et progression sauvegardée.
-//
-//              TOUTE PARTIE A UN OBJECTIF, et c'est LUI qui décide de la
-//              victoire — jamais le score. Le mode ne change pas le but, il
-//              change la RESSOURCE qu'on dépense pour l'atteindre :
-//                COUPS      : un nombre d'échanges
-//                CHRONO     : un temps
-//                OBJECTIFS  : des coups, mais des buts plus lourds
-//              Le mode est porté par le NIVEAU, pas par un réglage global :
-//              c'est ce qui permet d'alterner sur la carte d'aventure.
-//
-//              LES ÉTOILES MESURENT L'EFFICACITÉ, PAS LE SCORE. On démarre à
-//              trois et elles fondent proportionnellement à la ressource
-//              consommée. Finir vite ou en peu de coups vaut trois étoiles ;
-//              finir de justesse en vaut une. Un score seul ne dirait pas
-//              cela — on peut marquer beaucoup en jouant mal longtemps.
-//
-//              LES NIVEAUX SONT GÉNÉRÉS, PAS ÉCRITS — mais DÉTERMINISTES :
-//              `NkMakeLevel(7)` rend toujours exactement le même niveau 7.
-//              Un niveau qui changerait d'une partie à l'autre rendrait les
-//              étoiles gagnées incomparables, donc la progression vide de sens.
-//              Le jour où des niveaux dessinés à la main arrivent, ils
-//              remplacent NkMakeLevel() sans toucher au reste.
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-27
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGemLevels.h
+ * @brief FICHIER: Gemcrush/NkGemLevels.h
+ *        Modes de jeu, définition des niveaux et progression sauvegardée.
+ * @details TOUTE PARTIE A UN OBJECTIF, et c'est LUI qui décide de la
+ *          victoire — jamais le score. Le mode ne change pas le but, il
+ *          change la RESSOURCE qu'on dépense pour l'atteindre :
+ *            COUPS      : un nombre d'échanges
+ *            CHRONO     : un temps
+ *            OBJECTIFS  : des coups, mais des buts plus lourds
+ *          Le mode est porté par le NIVEAU, pas par un réglage global :
+ *          c'est ce qui permet d'alterner sur la carte d'aventure.
+ *
+ *          LES ÉTOILES MESURENT L'EFFICACITÉ, PAS LE SCORE. On démarre à
+ *          trois et elles fondent proportionnellement à la ressource
+ *          consommée. Finir vite ou en peu de coups vaut trois étoiles ;
+ *          finir de justesse en vaut une. Un score seul ne dirait pas
+ *          cela — on peut marquer beaucoup en jouant mal longtemps.
+ *
+ *          LES NIVEAUX SONT GÉNÉRÉS, PAS ÉCRITS — mais DÉTERMINISTES :
+ *          `NkMakeLevel(7)` rend toujours exactement le même niveau 7.
+ *          Un niveau qui changerait d'une partie à l'autre rendrait les
+ *          étoiles gagnées incomparables, donc la progression vide de sens.
+ *          Le jour où des niveaux dessinés à la main arrivent, ils
+ *          remplacent NkMakeLevel() sans toucher au reste.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
-#ifndef NKENTSEU_GAME_NKGEMLEVELS_H
-#define NKENTSEU_GAME_NKGEMLEVELS_H
+#ifndef __NKENTSEU_GEMCRUSH_NKGEMLEVELS_H__
+#define __NKENTSEU_GEMCRUSH_NKGEMLEVELS_H__
 
 #include "NKCore/NkTypes.h"
 #include "Gemcrush/NkGem.h"
@@ -59,8 +57,8 @@ namespace nkentseu {
 				int32 index = 1;
 				NkGemMode mode = NkGemMode::NK_MODE_MOVES;
 
-				int32 moves = 25;		 ///< mode COUPS et OBJECTIFS
-				float32 seconds = 60.f;	 ///< mode CHRONO
+				int32 moves = 25;		  ///< mode COUPS et OBJECTIFS
+				float32 seconds = 60.f;	  ///< mode CHRONO
 				int32 targetScore = 2000; ///< repère de score affiché (n'ouvre PLUS les étoiles)
 
 				NkGemObjectiveDef objectives[3];
@@ -156,4 +154,4 @@ namespace nkentseu {
 	} // namespace game
 } // namespace nkentseu
 
-#endif // NKENTSEU_GAME_NKGEMLEVELS_H
+#endif // __NKENTSEU_GEMCRUSH_NKGEMLEVELS_H__

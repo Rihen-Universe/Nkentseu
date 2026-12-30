@@ -1,25 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkCaptureSprite (08/12/2026) : un personnage 3D (.glb) devient une FEUILLE de
-// sprites pour un jeu 2,5D, en deux cartes que les lampes du jeu eclairent :
-//   <nom>_non_eclaire.png : la couleur, SANS aucun eclairage, fond transparent ;
-//   <nom>_normale.png     : R droite, G HAUT, B vers l'oeil (octet = (n + 1) x 127,5, comme Unkeny) ;
-//   <nom>.txt             : la case, les clips, le pivot aux pieds, la main a chaque image.
-// Outil generique : aucun nom de jeu ni de personnage. Sans fenetre, sans carte graphique : un tramage
-// logiciel (NkCsRaster.h) sur le maillage que lit NkGLTFLoader (peau, formes du visage, clips du .glb).
-//
-// Usage : NkCaptureSprite <fichier.glb> --sortie <dossier> --nom <nom> [options]
-//   --case <w> <h>          taille d'une case (defaut 384 512)    --colonnes <n> (defaut 10)
-//   --ppm <px par metre>    (defaut 240)    --angle <yaw degres> (0 = de face)   --pente <pitch degres>
-//   --clip <nom> <anim|-1> <images> <cadence>   (repetable ; -1 = pose fixe ou os tourne)
-//   --os <noeud> <x|y|z> <degres>   fait osciller un os (si le .glb n'a pas de clip)
-//   --poids <forme>=<valeur>,...    les poids du visage (noms des formes du .glb, ou leur indice)
-//   --main <noeud>          l'os dont on note la position (defaut : main_d)
-//   --selftest              le banc : sphere temoin, barre a deux os, six criteres
-// Les VETEMENTS sont des maillages du .glb : une couleur peinte sur la peau ne cache rien dans la carte de
-// normales, l'outil n'en propose donc pas.
-// Variable : NK_CS_MUTATION = g_inverse | lumiere | sans_bord | os_fige (contre-epreuves du banc).
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkCaptureSprite (08/12/2026) : un personnage 3D (.glb) devient une FEUILLE de
+ * @details sprites pour un jeu 2,5D, en deux cartes que les lampes du jeu eclairent :
+ *            <nom>_non_eclaire.png : la couleur, SANS aucun eclairage, fond transparent ;
+ *            <nom>_normale.png     : R droite, G HAUT, B vers l'oeil (octet = (n + 1) x 127,5, comme Unkeny) ;
+ *            <nom>.txt             : la case, les clips, le pivot aux pieds, la main a chaque image.
+ *          Outil generique : aucun nom de jeu ni de personnage. Sans fenetre, sans carte graphique : un tramage
+ *          logiciel (NkCsRaster.h) sur le maillage que lit NkGLTFLoader (peau, formes du visage, clips du .glb).
+ *
+ *          Usage : NkCaptureSprite <fichier.glb> --sortie <dossier> --nom <nom> [options]
+ *            --case <w> <h>          taille d'une case (defaut 384 512)    --colonnes <n> (defaut 10)
+ *            --ppm <px par metre>    (defaut 240)    --angle <yaw degres> (0 = de face)   --pente <pitch degres>
+ *            --clip <nom> <anim|-1> <images> <cadence>   (repetable ; -1 = pose fixe ou os tourne)
+ *            --os <noeud> <x|y|z> <degres>   fait osciller un os (si le .glb n'a pas de clip)
+ *            --poids <forme>=<valeur>,...    les poids du visage (noms des formes du .glb, ou leur indice)
+ *            --main <noeud>          l'os dont on note la position (defaut : main_d)
+ *            --selftest              le banc : sphere temoin, barre a deux os, six criteres
+ *          Les VETEMENTS sont des maillages du .glb : une couleur peinte sur la peau ne cache rien dans la carte de
+ *          normales, l'outil n'en propose donc pas.
+ *          Variable : NK_CS_MUTATION = g_inverse | lumiere | sans_bord | os_fige (contre-epreuves du banc).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -42,6 +44,7 @@ namespace {
 	void Dire(const char *s) {
 		NkPrintln("{}", NkString(s));
 	}
+
 	bool Egal(const char *a, const char *b) {
 		while (*a && *a == *b) {
 			++a;
@@ -49,6 +52,7 @@ namespace {
 		}
 		return *a == *b;
 	}
+
 	float32 Nombre(const char *s) {
 		float64 v = 0, f = 0.1;
 		bool neg = false, apres = false;
@@ -103,6 +107,7 @@ namespace {
 			q[1] = s;
 		q[3] = math::NkCos(a);
 	}
+
 	void QuatMul(const float32 a[4], const float32 b[4], float32 o[4]) {
 		o[0] = a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1];
 		o[1] = a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0];
@@ -267,7 +272,8 @@ namespace {
 	}
 
 	// Les sommets (position, normale) a l'image `t` : formes, puis peau. Rend la main (monde) du noeud demande.
-	bool PoserModele(Modele &m, const Reglages &R, const Clip &c, int32 k, const NkVector<float32> &poids, float32 main[3]) {
+	bool PoserModele(Modele &m, const Reglages &R, const Clip &c, int32 k, const NkVector<float32> &poids,
+					 float32 main[3]) {
 		NkGLTFMeshData &d = m.d;
 		const float32 t = c.cadence > 0.f ? (float32)k / c.cadence : 0.f;
 		NkVector<NkMat4f> os, monde;
@@ -325,7 +331,8 @@ namespace {
 						  : ApplyGLTFMorphCPU(d, poids.Data(), (uint32)poids.Size(), morphF);
 		}
 		for (uint32 i = 0; i < nV; ++i) {
-			const NkVertex3D &v0 = morphe ? (peau ? (const NkVertex3D &)morphS[i] : morphF[i]) : (peau ? (const NkVertex3D &)d.skinnedVertices[i] : d.vertices[i]);
+			const NkVertex3D &v0 = morphe ? (peau ? (const NkVertex3D &)morphS[i] : morphF[i])
+										  : (peau ? (const NkVertex3D &)d.skinnedVertices[i] : d.vertices[i]);
 			float32 p[3] = {v0.pos.x, v0.pos.y, v0.pos.z}, n[3] = {v0.normal.x, v0.normal.y, v0.normal.z};
 			if (peau) {
 				const NkVertexSkinned &sv = d.skinnedVertices[i];
@@ -357,7 +364,8 @@ namespace {
 		main[0] = main[1] = main[2] = 0.f;
 		for (uint32 j = 0; j < (uint32)d.skinJoints.Size() && j < (uint32)monde.Size(); ++j) {
 			const int32 nd = d.skinJoints[j];
-			if (nd >= 0 && (uint32)nd < (uint32)d.nodes.Size() && Egal(d.nodes[(uint32)nd].name.CStr(), R.main.CStr())) {
+			if (nd >= 0 && (uint32)nd < (uint32)d.nodes.Size() &&
+				Egal(d.nodes[(uint32)nd].name.CStr(), R.main.CStr())) {
 				main[0] = M(monde[j], 0, 3);
 				main[1] = M(monde[j], 1, 3);
 				main[2] = M(monde[j], 2, 3);
@@ -414,11 +422,15 @@ namespace {
 		CsPivot(cam, pvx, pvy);
 		NkString txt;
 		char l[320];
-		NkSnprintf(l, sizeof(l), "feuille %d %d\ncase %d %d\ncolonnes %d\nimages %d\npixels_par_metre %.3f\nangle %.2f\npente %.2f\npivot %.1f %.1f\n",
-				   FW, FH, R.w, R.h, R.colonnes, total, (float64)R.ppm, (float64)R.yaw, (float64)R.pitch, (float64)pvx, (float64)pvy);
+		NkSnprintf(l, sizeof(l),
+				   "feuille %d %d\ncase %d %d\ncolonnes %d\nimages %d\npixels_par_metre %.3f\nangle %.2f\npente "
+				   "%.2f\npivot %.1f %.1f\n",
+				   FW, FH, R.w, R.h, R.colonnes, total, (float64)R.ppm, (float64)R.yaw, (float64)R.pitch, (float64)pvx,
+				   (float64)pvy);
 		txt += NkString(l);
 		for (uint32 i = 0; i < (uint32)R.clips.Size(); ++i) {
-			NkSnprintf(l, sizeof(l), "clip %s %d %d %.2f\n", R.clips[i].nom.CStr(), R.clips[i].premiere, R.clips[i].images, (float64)R.clips[i].cadence);
+			NkSnprintf(l, sizeof(l), "clip %s %d %d %.2f\n", R.clips[i].nom.CStr(), R.clips[i].premiere,
+					   R.clips[i].images, (float64)R.clips[i].cadence);
 			txt += NkString(l);
 		}
 		int32 k = 0;
@@ -434,14 +446,16 @@ namespace {
 				PoserCase(fn, FW, cn.Data(), R, k);
 				float32 mv[3];
 				CsVue(cam, main, mv);
-				NkSnprintf(l, sizeof(l), "main %d %.2f %.2f\n", k, (float64)(pvx + mv[0] * R.ppm), (float64)(pvy - mv[1] * R.ppm));
+				NkSnprintf(l, sizeof(l), "main %d %.2f %.2f\n", k, (float64)(pvx + mv[0] * R.ppm),
+						   (float64)(pvy - mv[1] * R.ppm));
 				txt += NkString(l);
 			}
 		const NkString base = R.sortie + NkString("/") + R.nom;
 		const bool a = EcrirePng(fc, FW, FH, base + NkString("_non_eclaire.png"));
 		const bool b = EcrirePng(fn, FW, FH, base + NkString("_normale.png"));
 		const bool c = NkFile::WriteAllText((base + NkString(".txt")).CStr(), txt.CStr());
-		NkSnprintf(l, sizeof(l), "%s : %d images, feuille %d x %d", a && b && c ? "ecrit" : "[ECHEC] ecriture", total, FW, FH);
+		NkSnprintf(l, sizeof(l), "%s : %d images, feuille %d x %d", a && b && c ? "ecrit" : "[ECHEC] ecriture", total,
+				   FW, FH);
 		Dire(l);
 		return a && b && c ? 0 : 1;
 	}
@@ -498,7 +512,8 @@ namespace {
 		{
 			const NkMat4f T = NkMat4f::Translate({1.f, 2.f, 3.f});
 			const bool bon = M(T, 0, 3) == 1.f && M(T, 1, 3) == 2.f && M(T, 2, 3) == 3.f;
-			Dire(bon ? "[VERT] M0 convention de matrice : translation en m[3][0..2]" : "[ROUGE] M0 convention de matrice");
+			Dire(bon ? "[VERT] M0 convention de matrice : translation en m[3][0..2]"
+					 : "[ROUGE] M0 convention de matrice");
 			rouge |= bon ? 0 : 1;
 		}
 		NkCsCamera cam;
@@ -542,7 +557,8 @@ namespace {
 						continue;
 					}
 					const float32 ex = dx / R, ey = dy / R, ez = math::NkSqrt(1.f - ex * ex - ey * ey);
-					float32 gx = (float32)n1[k] / 127.5f - 1.f, gy = (float32)n1[k + 1] / 127.5f - 1.f, gz = (float32)n1[k + 2] / 127.5f - 1.f;
+					float32 gx = (float32)n1[k] / 127.5f - 1.f, gy = (float32)n1[k + 1] / 127.5f - 1.f,
+							gz = (float32)n1[k + 2] / 127.5f - 1.f;
 					const float32 gl = math::NkSqrt(gx * gx + gy * gy + gz * gz);
 					float32 d = (gx * ex + gy * ey + gz * ez) / (gl > 0.f ? gl : 1.f);
 					d = d > 1.f ? 1.f : (d < -1.f ? -1.f : d);
@@ -551,7 +567,8 @@ namespace {
 						pire = deg;
 					++compte;
 				}
-			NkSnprintf(l, sizeof(l), "%s S1 normale de la sphere : pire ecart %.3f deg sur %u pixels (<= 3)", pire <= 3.0 ? "[VERT]" : "[ROUGE]", pire, compte);
+			NkSnprintf(l, sizeof(l), "%s S1 normale de la sphere : pire ecart %.3f deg sur %u pixels (<= 3)",
+					   pire <= 3.0 ? "[VERT]" : "[ROUGE]", pire, compte);
 			Dire(l);
 			rouge |= pire <= 3.0 ? 0 : 1;
 		}
@@ -561,28 +578,33 @@ namespace {
 			const bool a = EcrirePng(c1, cam.w, cam.h, dos + NkString("/banc_sphere_non_eclaire.png"));
 			const bool b = EcrirePng(n1, cam.w, cam.h, dos + NkString("/banc_sphere_normale.png"));
 			NkImage ic, in;
-			bool ok = a && b && ic.Load((dos + NkString("/banc_sphere_non_eclaire.png")).CStr(), 4) && in.Load((dos + NkString("/banc_sphere_normale.png")).CStr(), 4);
+			bool ok = a && b && ic.Load((dos + NkString("/banc_sphere_non_eclaire.png")).CStr(), 4) &&
+					  in.Load((dos + NkString("/banc_sphere_normale.png")).CStr(), 4);
 			uint32 diff = 0, couvert = 0;
 			if (ok)
 				for (uint32 i = 0; i < (uint32)cam.w * (uint32)cam.h; ++i) {
 					diff += ic.Pixels()[i * 4u + 3u] != in.Pixels()[i * 4u + 3u];
 					couvert += ic.Pixels()[i * 4u + 3u] != 0;
 				}
-			NkSnprintf(l, sizeof(l), "%s S2 alpha identique entre les deux cartes (PNG relus) : %u differents sur %u couverts", ok && diff == 0 && couvert > 1000 ? "[VERT]" : "[ROUGE]", diff, couvert);
+			NkSnprintf(l, sizeof(l),
+					   "%s S2 alpha identique entre les deux cartes (PNG relus) : %u differents sur %u couverts",
+					   ok && diff == 0 && couvert > 1000 ? "[VERT]" : "[ROUGE]", diff, couvert);
 			Dire(l);
 			rouge |= ok && diff == 0 && couvert > 1000 ? 0 : 1;
 		}
 		// S3 : couleur inchangee quand la lumiere tourne
 		{
 			const bool ok = MemesOctets(c1, c3);
-			NkSnprintf(l, sizeof(l), "%s S3 couleur inchangee au bit quand la lumiere tourne", ok ? "[VERT]" : "[ROUGE]");
+			NkSnprintf(l, sizeof(l), "%s S3 couleur inchangee au bit quand la lumiere tourne",
+					   ok ? "[VERT]" : "[ROUGE]");
 			Dire(l);
 			rouge |= ok ? 0 : 1;
 		}
 		// S4 : deux captures identiques au bit
 		{
 			const bool ok = MemesOctets(c1, c2) && MemesOctets(n1, n2);
-			NkSnprintf(l, sizeof(l), "%s S4 deux captures identiques au bit (couleur et normales)", ok ? "[VERT]" : "[ROUGE]");
+			NkSnprintf(l, sizeof(l), "%s S4 deux captures identiques au bit (couleur et normales)",
+					   ok ? "[VERT]" : "[ROUGE]");
 			Dire(l);
 			rouge |= ok ? 0 : 1;
 		}
@@ -602,7 +624,10 @@ namespace {
 					if (bord && (c1[k + 3] != 0 || n1[k + 3] != 0))
 						++sale;
 				}
-			NkSnprintf(l, sizeof(l), "%s S5 aucune case ne deborde : %u pixels dans le bord de 2 px, %u couverts (la sphere sature la case)", sale == 0 && couvert > 20000 ? "[VERT]" : "[ROUGE]", sale, couvert);
+			NkSnprintf(
+				l, sizeof(l),
+				"%s S5 aucune case ne deborde : %u pixels dans le bord de 2 px, %u couverts (la sphere sature la case)",
+				sale == 0 && couvert > 20000 ? "[VERT]" : "[ROUGE]", sale, couvert);
 			Dire(l);
 			rouge |= sale == 0 && couvert > 20000 ? 0 : 1;
 		}
@@ -655,9 +680,11 @@ namespace {
 			const float32 ex = -math::NkSin(0.6981317f), ey = 1.f + math::NkCos(0.6981317f);
 			const float32 dx = mo->s.v[1].p[0] - ex, dy = mo->s.v[1].p[1] - ey, dz = mo->s.v[1].p[2];
 			const float32 ecart = math::NkSqrt(dx * dx + dy * dy + dz * dz) * 240.f;
-			NkSnprintf(l, sizeof(l), "%s S6 un os qui tourne de 40 deg : bout en (%.4f %.4f %.4f) m, attendu (%.4f %.4f 0), ecart %.3f px (<= 1)",
-					   pose && ecart <= 1.f ? "[VERT]" : "[ROUGE]", (float64)mo->s.v[1].p[0], (float64)mo->s.v[1].p[1], (float64)mo->s.v[1].p[2],
-					   (float64)ex, (float64)ey, (float64)ecart);
+			NkSnprintf(l, sizeof(l),
+					   "%s S6 un os qui tourne de 40 deg : bout en (%.4f %.4f %.4f) m, attendu (%.4f %.4f 0), ecart "
+					   "%.3f px (<= 1)",
+					   pose && ecart <= 1.f ? "[VERT]" : "[ROUGE]", (float64)mo->s.v[1].p[0], (float64)mo->s.v[1].p[1],
+					   (float64)mo->s.v[1].p[2], (float64)ex, (float64)ey, (float64)ecart);
 			Dire(l);
 			rouge |= pose && ecart <= 1.f ? 0 : 1;
 			delete mo;
@@ -671,7 +698,8 @@ namespace {
 	// Avec un second png (la meme photo sans le personnage), le corps est ce qui en differe.
 	int Moyennes(const char *chemin, const char *fond) {
 		NkImage im, fd;
-		if (!im.Load(chemin, 4) || (fond != nullptr && (!fd.Load(fond, 4) || fd.Width() != im.Width() || fd.Height() != im.Height()))) {
+		if (!im.Load(chemin, 4) ||
+			(fond != nullptr && (!fd.Load(fond, 4) || fd.Width() != im.Width() || fd.Height() != im.Height()))) {
 			Dire("[ECHEC] png illisible");
 			return 1;
 		}
@@ -693,14 +721,17 @@ namespace {
 			}
 		char l[200];
 		const float64 g = n[0] ? somme[0] / n[0] : 0.0, dr = n[1] ? somme[1] / n[1] : 0.0;
-		NkSnprintf(l, sizeof(l), "gauche %.3f (%u px) droite %.3f (%u px) gauche-droite %.3f", g, n[0], dr, n[1], g - dr);
+		NkSnprintf(l, sizeof(l), "gauche %.3f (%u px) droite %.3f (%u px) gauche-droite %.3f", g, n[0], dr, n[1],
+				   g - dr);
 		Dire(l);
 		return 0;
 	}
 
 	int Usage() {
-		Dire("usage : NkCaptureSprite <fichier.glb> --sortie <dossier> --nom <nom> [--case w h] [--colonnes n] [--ppm p] [--angle a] [--pente a]");
-		Dire("        [--clip nom anim images cadence]... [--os noeud axe degres] [--poids forme=v,...] [--main noeud]");
+		Dire("usage : NkCaptureSprite <fichier.glb> --sortie <dossier> --nom <nom> [--case w h] [--colonnes n] [--ppm "
+			 "p] [--angle a] [--pente a]");
+		Dire(
+			"        [--clip nom anim images cadence]... [--os noeud axe degres] [--poids forme=v,...] [--main noeud]");
 		Dire("        NkCaptureSprite --selftest [--sortie <dossier>]");
 		return 2;
 	}
@@ -716,8 +747,8 @@ int main(int argc, char **argv) {
 		gMutation = NK_CS_MUT_LUMIERE;
 	else if (mu && Egal(mu, "sans_bord"))
 		gMutation = NK_CS_MUT_SANS_BORD;
-		else if (mu && Egal(mu, "os_fige"))
-			gOsFige = true;
+	else if (mu && Egal(mu, "os_fige"))
+		gOsFige = true;
 	R.sortie = NkString(".");
 	for (int a = 1; a < argc; ++a) {
 		const char *o = argv[a];

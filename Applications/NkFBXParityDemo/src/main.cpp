@@ -1,21 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Applications/NkFBXParityDemo/src/main.cpp
-// =============================================================================
-// Banc de parite FBX / glTF — chantier « FBX operationnel » (2026-08-17).
-// Voir NkFBXParityDemo.jenga pour le contexte et la provenance des chiffres
-// de reference. Lancer depuis la RACINE du worktree.
-//
-// Deux roles :
-//   1. TEMOIN ADDITIF : le chemin glTF (CesiumMan.glb) ne doit pas bouger —
-//      ses invariants (19 joints, skinne, animations) sont verifies a chaque
-//      course de ce banc.
-//   2. PREUVE FBX par etape : (a) squelette + noms (nodes, hierarchie, TRS
-//      contre l'inspecteur independant) ; (b) skinning ; (c) animations.
-//   3. MIXAMO NATIF (2026-08-17 soir, Q30 nkanim) : « X Bot.fbx » et « Y Bot.fbx »
-//      contre leurs .glb (fichiers hors depot, section sautee s'ils manquent) —
-//      PreRotation, 2 Skin, feuilles sans Cluster, stack vide « Take 001 ».
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief Banc de parite FBX / glTF — chantier « FBX operationnel » (2026-08-17).
+ *        Voir NkFBXParityDemo.jenga pour le contexte et la provenance des chiffres
+ *        de reference. Lancer depuis la RACINE du worktree.
+ * @details Deux roles :
+ *          1. TEMOIN ADDITIF : le chemin glTF (CesiumMan.glb) ne doit pas bouger —
+ *             ses invariants (19 joints, skinne, animations) sont verifies a chaque
+ *             course de ce banc.
+ *          2. PREUVE FBX par etape : (a) squelette + noms (nodes, hierarchie, TRS
+ *             contre l'inspecteur independant) ; (b) skinning ; (c) animations.
+ *          3. MIXAMO NATIF (2026-08-17 soir, Q30 nkanim) : « X Bot.fbx » et « Y Bot.fbx »
+ *             contre leurs .glb (fichiers hors depot, section sautee s'ils manquent) —
+ *             PreRotation, 2 Skin, feuilles sans Cluster, stack vide « Take 001 ».
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKRenderer/Mesh/NkFBXLoader.h"
 #include "NKLogger/NkLog.h"
@@ -103,10 +103,11 @@ namespace {
 		math::NkMat4f m = math::NkMat4f::Identity();
 		for (int32 n = node; n >= 0; n = parent[(uint32)n]) {
 			const renderer::NkGLTFNode &g = d.nodes[(uint32)n];
-			math::NkMat4f local = g.hasMatrix ? g.matrix
-											 : math::NkMat4f::TRS(g.translation,
-																  math::NkQuatf(g.rotation.x, g.rotation.y, g.rotation.z, g.rotation.w),
-																  g.scale);
+			math::NkMat4f local =
+				g.hasMatrix ? g.matrix
+							: math::NkMat4f::TRS(g.translation,
+												 math::NkQuatf(g.rotation.x, g.rotation.y, g.rotation.z, g.rotation.w),
+												 g.scale);
 			m = local * m;
 		}
 		return {m.data[12], m.data[13], m.data[14]};
@@ -136,12 +137,10 @@ namespace {
 		Check(gltf.skinJoints.Size() == 19, "glTF : 19 joints (skins[0].joints)");
 		Check(gltf.inverseBind.Size() == 19, "glTF : 19 inverseBind");
 		Check(gltf.animations.Size() == 1, "glTF : 1 animation");
-		Check(gltf.skinnedVertices.Size() == gltf.vertices.Size(),
-			  "glTF : skinnedVertices parallele a vertices");
+		Check(gltf.skinnedVertices.Size() == gltf.vertices.Size(), "glTF : skinnedVertices parallele a vertices");
 		logger.Infof("     glTF : %u verts, %u nodes, %u joints, %u animations, duree %.3fs\n",
 					 (uint32)gltf.vertices.Size(), (uint32)gltf.nodes.Size(), (uint32)gltf.skinJoints.Size(),
-					 (uint32)gltf.animations.Size(),
-					 gltf.animations.Empty() ? 0.f : gltf.animations[0].duration);
+					 (uint32)gltf.animations.Size(), gltf.animations.Empty() ? 0.f : gltf.animations[0].duration);
 	}
 
 	// ── Etape (a) : squelette + noms depuis le FBX ─────────────────────────
@@ -228,8 +227,7 @@ namespace {
 		// comparaison a un sens.
 		Check(fbx.skinJoints.Size() == 19, "FBX : 19 joints (19 Cluster — inspecteur independant)");
 		Check(fbx.inverseBind.Size() == fbx.skinJoints.Size(), "FBX : inverseBind parallele a skinJoints");
-		Check(fbx.skinnedVertices.Size() == fbx.vertices.Size(),
-			  "FBX : skinnedVertices parallele a vertices");
+		Check(fbx.skinnedVertices.Size() == fbx.vertices.Size(), "FBX : skinnedVertices parallele a vertices");
 		if (!fbx.isSkinned || fbx.skinJoints.Empty())
 			return;
 
@@ -262,8 +260,9 @@ namespace {
 			// (mesure : graphe (-2.0, 64.4, 0.0) contre TransformLink (0.5, 67.9,
 			// 0.0) — ecart 4 cm sur une hauteur de 68). Chez Mixamo bind == scene.
 			const math::NkVec3f w = WorldPos(fbx, fbx.skinJoints[(uint32)torso]);
-			logger.Infof("     FBX torso_joint_1 : monde du graphe (%.2f %.2f %.2f) cm, TransformLink (%.2f %.2f %.2f) cm\n",
-						 w.x, w.y, w.z, b.x, b.y, b.z);
+			logger.Infof(
+				"     FBX torso_joint_1 : monde du graphe (%.2f %.2f %.2f) cm, TransformLink (%.2f %.2f %.2f) cm\n",
+				w.x, w.y, w.z, b.x, b.y, b.z);
 			Check(std::fabs(w.x - b.x) < 10.f && std::fabs(w.y - b.y) < 10.f && std::fabs(w.z - b.z) < 10.f,
 				  "FBX : monde(torso_joint_1) du graphe dans le meme espace que TransformLink (< 10 cm, pose frame 0)");
 			// Les sommets skinnes sont dans l'espace du squelette : hauteur du
@@ -299,8 +298,8 @@ namespace {
 		Check(idxOk, "FBX : boneIdx borne par le nombre de joints");
 		Check(multi * 2 >= (uint32)fbx.skinnedVertices.Size(),
 			  "FBX : >= 50 % des sommets ont >= 2 influences (couverture reelle)");
-		logger.Infof("     FBX skin : %u joints, %u/%u sommets multi-influences\n",
-					 (uint32)fbx.skinJoints.Size(), multi, (uint32)fbx.skinnedVertices.Size());
+		logger.Infof("     FBX skin : %u joints, %u/%u sommets multi-influences\n", (uint32)fbx.skinJoints.Size(),
+					 multi, (uint32)fbx.skinnedVertices.Size());
 	}
 
 	// ── Etape (c) : animations depuis le FBX ───────────────────────────────
@@ -386,8 +385,8 @@ namespace {
 		}
 		Check(t0Ok, "FBX : canal T de torso_joint_1, cle 0 == courbes de l'inspecteur (1e-4)");
 		Check(r0Ok, "FBX : canal R de torso_joint_1, cle 0 == euler XYZ -> quat de l'inspecteur");
-		logger.Infof("     FBX anim : '%s', %u canaux, duree %.6fs\n", a.name.CStr(),
-					 (uint32)a.channels.Size(), a.duration);
+		logger.Infof("     FBX anim : '%s', %u canaux, duree %.6fs\n", a.name.CStr(), (uint32)a.channels.Size(),
+					 a.duration);
 	}
 
 	// ── Mixamo natif : « X Bot.fbx » contre « XBot.glb » (Q30 nkanim) ─────
@@ -409,7 +408,6 @@ namespace {
 	// dit (8.208, 8.729, -2.743) : les deux fichiers different de 1-2 cm dans
 	// la jambe (donnee, pas loader) ; la reference du pied est donc le
 	// TransformLink du fichier, pas le glb.
-
 
 	void TestMixamo() noexcept {
 		logger.Infof("-- Mixamo natif : X Bot.fbx contre XBot.glb (Q30 nkanim) --\n");
@@ -436,9 +434,10 @@ namespace {
 		if (hips >= 0 && lhand >= 0 && lfoot >= 0 && rfoot >= 0) {
 			const math::NkVec3f pH = WorldPos(fbx, hips), pLH = WorldPos(fbx, lhand), pLF = WorldPos(fbx, lfoot),
 								pRF = WorldPos(fbx, rfoot);
-			logger.Infof("     FBX monde (cm) : Hips (%.2f %.2f %.2f) LeftHand (%.2f %.2f %.2f) LeftFoot (%.2f %.2f %.2f) "
-						 "RightFoot (%.2f %.2f %.2f)\n",
-						 pH.x, pH.y, pH.z, pLH.x, pLH.y, pLH.z, pLF.x, pLF.y, pLF.z, pRF.x, pRF.y, pRF.z);
+			logger.Infof(
+				"     FBX monde (cm) : Hips (%.2f %.2f %.2f) LeftHand (%.2f %.2f %.2f) LeftFoot (%.2f %.2f %.2f) "
+				"RightFoot (%.2f %.2f %.2f)\n",
+				pH.x, pH.y, pH.z, pLH.x, pLH.y, pLH.z, pLF.x, pLF.y, pLF.z, pRF.x, pRF.y, pRF.z);
 			Check(Near(pH, 0.f, 104.27f, 1.55f, 0.5f), "Mixamo : Hips monde == glb x100 (0, 104.27, 1.55) cm");
 			Check(Near(pLH, 71.33f, 144.06f, -5.55f, 1.0f),
 				  "Mixamo : LeftHand monde == glb x100 (71.33, 144.06, -5.55) cm — PreRotation composee");
@@ -460,9 +459,10 @@ namespace {
 			const math::NkVec4f bH = fbx.inverseBind[(uint32)jH].Inverse().position;
 			const math::NkVec4f bLF = fbx.inverseBind[(uint32)jLF].Inverse().position;
 			const math::NkVec4f bRF = fbx.inverseBind[(uint32)jRF].Inverse().position;
-			logger.Infof("     FBX bind (inverseBind^-1, cm) : Hips (%.2f %.2f %.2f) LeftFoot (%.2f %.2f %.2f) RightFoot "
-						 "(%.2f %.2f %.2f)\n",
-						 bH.x, bH.y, bH.z, bLF.x, bLF.y, bLF.z, bRF.x, bRF.y, bRF.z);
+			logger.Infof(
+				"     FBX bind (inverseBind^-1, cm) : Hips (%.2f %.2f %.2f) LeftFoot (%.2f %.2f %.2f) RightFoot "
+				"(%.2f %.2f %.2f)\n",
+				bH.x, bH.y, bH.z, bLF.x, bLF.y, bLF.z, bRF.x, bRF.y, bRF.z);
 			Check(Near({bH.x, bH.y, bH.z}, 0.f, 104.27f, 1.55f, 0.5f),
 				  "Mixamo : bind(Hips) == glb x100 (0, 104.27, 1.55) cm — pas 2x");
 			Check(Near({bLF.x, bLF.y, bLF.z}, 8.208f, 8.729f, -2.743f, 0.05f),
@@ -511,8 +511,8 @@ namespace {
 				}
 			}
 			logger.Infof("     FBX anim : '%s', %u canaux (%u rotation), duree %.3fs ; glb '%s' duree %.3fs\n",
-						 a.name.CStr(), (uint32)a.channels.Size(), rot, a.duration,
-						 glb.animations[0].name.CStr(), glb.animations[0].duration);
+						 a.name.CStr(), (uint32)a.channels.Size(), rot, a.duration, glb.animations[0].name.CStr(),
+						 glb.animations[0].duration);
 			// 65 CurveNode « Lcl Rotation » dans le fichier, mais 13 d'entre eux
 			// pointent des AnimationCurve ABSENTES du fichier (IDs orphelins,
 			// inspecteur : 39 connexions vers des objets inexistants) : sans
@@ -555,7 +555,8 @@ namespace {
 			const math::NkVec4f bT = fbx.inverseBind[(uint32)jTop].Inverse().position;
 			const math::NkVec4f bH = fbx.inverseBind[(uint32)jHead].Inverse().position;
 			const math::NkVec3f wT = WorldPos(fbx, fbx.skinJoints[(uint32)jTop]);
-			logger.Infof("     YBot bind : Head (%.2f %.2f %.2f) HeadTop_End (%.2f %.2f %.2f) ; graphe HeadTop_End (%.2f %.2f %.2f)\n",
+			logger.Infof("     YBot bind : Head (%.2f %.2f %.2f) HeadTop_End (%.2f %.2f %.2f) ; graphe HeadTop_End "
+						 "(%.2f %.2f %.2f)\n",
 						 bH.x, bH.y, bH.z, bT.x, bT.y, bT.z, wT.x, wT.y, wT.z);
 			Check(Near({bT.x, bT.y, bT.z}, wT.x, wT.y, wT.z, 0.05f),
 				  "YBot : bind(HeadTop_End) == bind(Head) * local == monde du graphe");
@@ -625,8 +626,7 @@ int main(int argc, char **argv) {
 		// Etape (c) : une animation chacun. PAS de parite de duree : l'export
 		// Blender a etale la timeline (10.42 s contre 2.0 s) — donnee changee
 		// par l'exporteur, pas par le loader.
-		Check(fbx.animations.Size() == gltf.animations.Size(),
-			  "parite : autant d'animations FBX que glTF (1 chacun)");
+		Check(fbx.animations.Size() == gltf.animations.Size(), "parite : autant d'animations FBX que glTF (1 chacun)");
 	}
 
 	// Le verdict distingue les TROIS etats. Le code de sortie ne depend QUE des
@@ -634,7 +634,6 @@ int main(int argc, char **argv) {
 	// redevient donc un signal au lieu d'un bruit de fond.
 	logger.Infof("=== Resultat : %d OK, %d echec(s), %d saute(s) ===\n", gPassCount, gFailCount, gSkipCount);
 	if (gSkipCount > 0)
-		logger.Warnf("     %d section(s) sautee(s) faute de fichiers HORS DEPOT - ce n'est PAS un echec\n",
-				 gSkipCount);
+		logger.Warnf("     %d section(s) sautee(s) faute de fichiers HORS DEPOT - ce n'est PAS un echec\n", gSkipCount);
 	return gFailCount == 0 ? 0 : 1;
 }

@@ -1,32 +1,30 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Gemcrush/Ui/NkGemHud.h
-// DESCRIPTION: Mise en page RESPONSIVE et interface de jeu de GemCrush —
-//              fond, cadre du plateau, barre de score, objectifs, boosters,
-//              écrans de pause et de fin de partie.
-//
-//              DEUX ORIENTATIONS, UN SEUL CODE : NkGemLayout::Compute() décide
-//              seule où vont les zones, à partir de la taille réelle de la
-//              surface ET de la ZONE SÛRE demandée à la plateforme. Le reste
-//              du jeu ne connaît que des rectangles déjà calculés.
-//
-//              CE QUI VA JUSQU'AU BORD ET CE QUI N'Y VA PAS :
-//                - le FOND traverse l'écran entier (encoche comprise) ;
-//                - tout ce qui se LIT ou se TOUCHE reste dans la zone sûre.
-//              C'est la règle mobile du dépôt, appliquée ici littéralement.
-//
-//              UN BOUTON DESSINÉ EST UN BOUTON QUI RÉPOND : chaque bouton rend
-//              son rectangle dans NkGemHudButtons, et l'application le teste.
-//              Aucun bouton décoratif n'est dessiné.
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-27
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGemHud.h
+ * @brief FICHIER: Gemcrush/Ui/NkGemHud.h
+ *        Mise en page RESPONSIVE et interface de jeu de GemCrush —
+ *        fond, cadre du plateau, barre de score, objectifs, boosters,
+ *        écrans de pause et de fin de partie.
+ * @details DEUX ORIENTATIONS, UN SEUL CODE : NkGemLayout::Compute() décide
+ *          seule où vont les zones, à partir de la taille réelle de la
+ *          surface ET de la ZONE SÛRE demandée à la plateforme. Le reste
+ *          du jeu ne connaît que des rectangles déjà calculés.
+ *
+ *          CE QUI VA JUSQU'AU BORD ET CE QUI N'Y VA PAS :
+ *            - le FOND traverse l'écran entier (encoche comprise) ;
+ *            - tout ce qui se LIT ou se TOUCHE reste dans la zone sûre.
+ *          C'est la règle mobile du dépôt, appliquée ici littéralement.
+ *
+ *          UN BOUTON DESSINÉ EST UN BOUTON QUI RÉPOND : chaque bouton rend
+ *          son rectangle dans NkGemHudButtons, et l'application le teste.
+ *          Aucun bouton décoratif n'est dessiné.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
-#ifndef NKENTSEU_GAME_UI_NKGEMHUD_H
-#define NKENTSEU_GAME_UI_NKGEMHUD_H
+#ifndef __NKENTSEU_GEMCRUSH_NKGEMHUD_H__
+#define __NKENTSEU_GEMCRUSH_NKGEMHUD_H__
 
 #include "NKGui/Core/NkGuiDrawList.h"
 #include "NKGui/Core/NkGuiFont.h"
@@ -64,8 +62,8 @@ namespace nkentseu {
 					float32 scale = 1.f;  ///< échelle d'interface (densité d'écran)
 					bool landscape = false;
 
-					NkRect safe{0.f, 0.f, 0.f, 0.f};	  ///< zone sûre (hors encoche / barres)
-					NkRect topBar{0.f, 0.f, 0.f, 0.f};	  ///< score + objectifs (colonne en paysage)
+					NkRect safe{0.f, 0.f, 0.f, 0.f};	   ///< zone sûre (hors encoche / barres)
+					NkRect topBar{0.f, 0.f, 0.f, 0.f};	   ///< score + objectifs (colonne en paysage)
 					NkRect boardPanel{0.f, 0.f, 0.f, 0.f}; ///< cadre décoratif du plateau
 					NkRect boardArea{0.f, 0.f, 0.f, 0.f};  ///< intérieur strict du plateau
 					NkRect bottomBar{0.f, 0.f, 0.f, 0.f};  ///< boosters
@@ -110,7 +108,7 @@ namespace nkentseu {
 					// saurait pas quelle FRACTION il reste, seulement combien.
 					float32 timeLeft = 0.f;
 					float32 timeTotal = 0.f;
-					int32 score = 0;		 ///< score réel
+					int32 score = 0;		  ///< score réel
 					int32 displayedScore = 0; ///< score affiché (rattrape le réel : ça donne du poids au gain)
 					int32 targetScore = 2000; ///< seuil de la 3e étoile
 					int32 movesLeft = 25;
@@ -119,7 +117,7 @@ namespace nkentseu {
 					NkGemObjective objectives[3];
 					int32 objectiveCount = 0;
 
-					int32 comboCount = 0;	 ///< cascades enchaînées
+					int32 comboCount = 0;	  ///< cascades enchaînées
 					float32 comboTimer = 0.f; ///< > 0 : la bannière de combo est visible
 
 					bool paused = false;
@@ -164,9 +162,9 @@ namespace nkentseu {
 					NkRect shuffle{0.f, 0.f, 0.f, 0.f};
 					NkRect resume{0.f, 0.f, 0.f, 0.f};
 					NkRect restart{0.f, 0.f, 0.f, 0.f};
-					NkRect quit{0.f, 0.f, 0.f, 0.f};  ///< retour a la carte
-					NkRect home{0.f, 0.f, 0.f, 0.f};  ///< retour a l'accueil
-					NkRect next{0.f, 0.f, 0.f, 0.f};  ///< niveau suivant (victoire seulement)
+					NkRect quit{0.f, 0.f, 0.f, 0.f}; ///< retour a la carte
+					NkRect home{0.f, 0.f, 0.f, 0.f}; ///< retour a l'accueil
+					NkRect next{0.f, 0.f, 0.f, 0.f}; ///< niveau suivant (victoire seulement)
 
 					static bool Contains(const NkRect &r, const math::NkVec2f &p) noexcept {
 						return r.w > 0.f && r.h > 0.f && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y &&
@@ -194,8 +192,8 @@ namespace nkentseu {
 					/// @brief Barre de score, objectifs, coups restants, boosters.
 					/// @return les rectangles cliquables réellement dessinés.
 					static NkGemHudButtons DrawHud(nkgui::NkGuiDrawList &dl, const NkGemFonts &fonts,
-												   const NkGemLayout &layout, const NkGemHudState &state,
-												   float32 time, const math::NkVec2f &pointer);
+												   const NkGemLayout &layout, const NkGemHudState &state, float32 time,
+												   const math::NkVec2f &pointer);
 
 					/// @brief Écran de pause / fin de partie (couche par-dessus).
 					/// @return rectangles des boutons de l'écran affiché.
@@ -212,4 +210,4 @@ namespace nkentseu {
 	} // namespace game
 } // namespace nkentseu
 
-#endif // NKENTSEU_GAME_UI_NKGEMHUD_H
+#endif // __NKENTSEU_GEMCRUSH_NKGEMHUD_H__

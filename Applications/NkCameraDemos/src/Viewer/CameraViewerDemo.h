@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCAMERADEMOS_CAMERAVIEWERDEMO_H__
+#define __NKENTSEU_NKCAMERADEMOS_CAMERAVIEWERDEMO_H__
 // =============================================================================
 // CameraViewerDemo.h -- Demo 1 : visualiseur plein ecran d'une camera physique.
 //
@@ -21,3 +26,5 @@ namespace nkentseu {
 
 	} // namespace cameradem
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERADEMOS_CAMERAVIEWERDEMO_H__

@@ -1,25 +1,24 @@
-// =============================================================================
-// NKGuiMonteTest — LE BANC QUI FAIT MONTER LE FORMAT `.nkgui`.
-//
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// Quatre criteres, chacun avec son NEGATIF, sur le corpus ecrit a la main de
-// `Applications/NKUIDesign/exemples/` :
-//
-//   (m0) LE ZERO DU COMPTEUR DE PIXELS, prouve AVANT tout le reste.
-//   (m1) l'analyseur lit les huit sections -- attendus ecrits avant la mesure.
-//   (m2) les onze fautifs sont refuses, ET LA FAMILLE COMPTE.
-//   (m3) ca dessine -- rendu hors ecran, pixels comptes.
-//   (m4) l'agencement est celui du fichier, pas un hasard.
-//
-// ⚠️ AUCUNE FENETRE N'EST OUVERTE. Le rendu passe par `NkGuiDrawListRaster`, le
-//    rasteriseur logiciel de NKGui : ni fenetre, ni device, ni GPU. La garde
-//    « aucune capture de l'ecran, aucune injection d'entree » est donc tenue par
-//    CONSTRUCTION, pas par discipline -- il n'y a rien a ouvrir ni a cliquer.
-//
-// Sortie : `n/n` + code de sortie (0 = tout passe, 1 = au moins un echec).
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NKGuiMonteTest — LE BANC QUI FAIT MONTER LE FORMAT `.nkgui`.
+ * @details Quatre criteres, chacun avec son NEGATIF, sur le corpus ecrit a la main de
+ *          `Applications/NKUIDesign/exemples/` :
+ *
+ *            (m0) LE ZERO DU COMPTEUR DE PIXELS, prouve AVANT tout le reste.
+ *            (m1) l'analyseur lit les huit sections -- attendus ecrits avant la mesure.
+ *            (m2) les onze fautifs sont refuses, ET LA FAMILLE COMPTE.
+ *            (m3) ca dessine -- rendu hors ecran, pixels comptes.
+ *            (m4) l'agencement est celui du fichier, pas un hasard.
+ *
+ *          ⚠️ AUCUNE FENETRE N'EST OUVERTE. Le rendu passe par `NkGuiDrawListRaster`, le
+ *             rasteriseur logiciel de NKGui : ni fenetre, ni device, ni GPU. La garde
+ *             « aucune capture de l'ecran, aucune injection d'entree » est donc tenue par
+ *             CONSTRUCTION, pas par discipline -- il n'y a rien a ouvrir ni a cliquer.
+ *
+ *          Sortie : `n/n` + code de sortie (0 = tout passe, 1 = au moins un echec).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKGui/Core/NkGuiContext.h"
 #include "NKGui/Core/NkGuiDrawListRaster.h"
@@ -171,8 +170,8 @@ static uint32 CountContentPixels(const NkGuiDrawListRaster &r, uint32 background
 // Le centre de gravite en X des pixels d'une bande horizontale qui ne sont ni
 // le fond ni l'aplat -- sert a LOCALISER en pixels la poignee d'un curseur.
 // Rend -1 quand la bande est vide.
-static float32 BandCenterX(const NkGuiDrawListRaster &r, int32 y0, int32 y1, int32 x0, int32 x1,
-							uint32 background, uint32 flat) {
+static float32 BandCenterX(const NkGuiDrawListRaster &r, int32 y0, int32 y1, int32 x0, int32 x1, uint32 background,
+						   uint32 flat) {
 	float64 sum = 0.0;
 	uint32 n = 0;
 	for (int32 y = y0; y < y1; ++y)
@@ -212,8 +211,8 @@ static float32 Luminance(uint32 rgba) {
 // La luminance MAXIMALE parmi les pixels qui ne sont ni le fond ni l'aplat. Le
 // coeur d'un glyphe atteint la couleur pleine du texte : ce maximum est donc la
 // couleur avec laquelle le texte a ete PEINT, antialiasing mis de cote.
-static float32 MaxContentLuminance(const NkGuiDrawListRaster &r, uint32 background, uint32 flat,
-								   int32 x0 = 0, int32 x1 = 0) {
+static float32 MaxContentLuminance(const NkGuiDrawListRaster &r, uint32 background, uint32 flat, int32 x0 = 0,
+								   int32 x1 = 0) {
 	float32 best = -1.f;
 	if (x1 <= x0) {
 		x0 = 0;
@@ -321,15 +320,15 @@ struct Edit {
 		bool lu = false;
 		NkGuiDiag err;
 		NkGuiMountReport rap;
-		uint32 pixels = 0;	   ///< pixels differents du fond de la cible
-		uint32 content = 0;	   ///< pixels qui ne sont NI le fond NI l'aplat de panneau
+		uint32 pixels = 0;	///< pixels differents du fond de la cible
+		uint32 content = 0; ///< pixels qui ne sont NI le fond NI l'aplat de panneau
 		uint32 fingerprint = 0;
-		uint32 unknownTextures = 0; ///< commandes texturees dont la texture manquait
-		float32 bandCenterX = -1.f; ///< centre en X des pixels d'une bande (option)
-		float32 handleX = -1.f;	 ///< centre en X des pixels de la couleur ciblee
-		uint32 handleN = 0;		 ///< combien de pixels portaient cette couleur
+		uint32 unknownTextures = 0;	  ///< commandes texturees dont la texture manquait
+		float32 bandCenterX = -1.f;	  ///< centre en X des pixels d'une bande (option)
+		float32 handleX = -1.f;		  ///< centre en X des pixels de la couleur ciblee
+		uint32 handleN = 0;			  ///< combien de pixels portaient cette couleur
 		float32 maxContentLum = -1.f; ///< luminance du texte reellement peint
-		uint32 bandTextPixels = 0; ///< pixels de dessin dans la bande demandee
+		uint32 bandTextPixels = 0;	  ///< pixels de dessin dans la bande demandee
 		/// Ce que le DEVELOPPEMENT DES COMPOSANTS a fait, et ce qu'il a refuse.
 		/// ⚠️ Il vit a cote du rapport de montage et non dedans : ce sont deux
 		///    passes distinctes, et les confondre ferait croire que le monteur
@@ -371,6 +370,7 @@ struct HostFiller : nkentseu::nkgui::NkGuiMountHooks {
 		const char *target = nullptr; ///< le seul nom que cet hote sait remplir
 		NkRect last{};
 		uint32 remplis = 0;
+
 		bool FillHost(NkGuiContext &ctx, const char *name, const NkRect &zone) noexcept override {
 			// UN HOTE QUI NE CONNAIT PAS LE NOM REPOND NON. C'est le contrat : repondre
 			// oui sans peindre ferait disparaitre la zone en silence.
@@ -382,6 +382,7 @@ struct HostFiller : nkentseu::nkgui::NkGuiMountHooks {
 			return true;
 		}
 };
+
 /// Pose juste avant un montage, comme les autres options de ce banc.
 static nkentseu::nkgui::NkGuiMountHooks *g_hooks = nullptr;
 
@@ -396,6 +397,7 @@ struct HostWitness : nkentseu::nkgui::NkGuiMountHooks {
 		const char *target = nullptr;
 		NkRect zone{};
 		bool vu = false;
+
 		bool FillHost(NkGuiContext &ctx, const char *name, const NkRect &r) noexcept override {
 			(void)ctx;
 			if (NameEquals(name, target)) {
@@ -423,8 +425,8 @@ static uint32 CountPixelsInRect(const NkVector<uint8> &px, int32 W, int32 H, con
 			const usize i = ((usize)y * (usize)W + (usize)x) * 4u;
 			if (i + 3u >= px.Size())
 				continue;
-			const uint32 c = ((uint32)px[(uint32)i] << 24) | ((uint32)px[(uint32)i + 1u] << 16)
-							 | ((uint32)px[(uint32)i + 2u] << 8) | (uint32)px[(uint32)i + 3u];
+			const uint32 c = ((uint32)px[(uint32)i] << 24) | ((uint32)px[(uint32)i + 1u] << 16) |
+							 ((uint32)px[(uint32)i + 2u] << 8) | (uint32)px[(uint32)i + 3u];
 			uint32 k = 0;
 			for (; k < n; ++k)
 				if (colors[k] == c) {
@@ -449,8 +451,8 @@ static uint32 CountPixelsInRect(const NkVector<uint8> &px, int32 W, int32 H, con
 			const usize i = ((usize)y * (usize)W + (usize)x) * 4u;
 			if (i + 3u >= px.Size())
 				continue;
-			const uint32 c = ((uint32)px[(uint32)i] << 24) | ((uint32)px[(uint32)i + 1u] << 16)
-							 | ((uint32)px[(uint32)i + 2u] << 8) | (uint32)px[(uint32)i + 3u];
+			const uint32 c = ((uint32)px[(uint32)i] << 24) | ((uint32)px[(uint32)i + 1u] << 16) |
+							 ((uint32)px[(uint32)i + 2u] << 8) | (uint32)px[(uint32)i + 3u];
 			// ⚠️ « DIFFERENT » NE VEUT PAS DIRE « VISIBLE ». La premiere version comptait
 			//    toute couleur autre que la dominante : le marqueur trace en `theme.border`
 			//    rendait 3 778 pixels, le critere passait au vert, et l'image ne montrait
@@ -515,8 +517,7 @@ static bool WritePng(const NkGuiDrawListRaster &r, const char *path) {
 ///    C'est ce qui permet a ce compteur de rendre ZERO quand elle n'y est pas --
 ///    un seuil de proximite rendrait « presque » sur du gris voisin.
 static uint32 CountColorPixels(const Edit &m, uint32 rgba) {
-	const uint8 r = (uint8)((rgba >> 24) & 0xFFu), v = (uint8)((rgba >> 16) & 0xFFu),
-				b = (uint8)((rgba >> 8) & 0xFFu);
+	const uint8 r = (uint8)((rgba >> 24) & 0xFFu), v = (uint8)((rgba >> 16) & 0xFFu), b = (uint8)((rgba >> 8) & 0xFFu);
 	uint32 n = 0;
 	for (uint32 i = 0; i + 3u < (uint32)m.px.Size(); i += 4u)
 		if (m.px[i] == r && m.px[i + 1u] == v && m.px[i + 2u] == b)
@@ -532,14 +533,13 @@ static uint32 DifferingPixels(const Edit &a, const Edit &b) {
 		return 0xFFFFFFFFu; // tailles incomparables : ce n'est pas « aucune difference »
 	uint32 n = 0;
 	for (uint32 i = 0; i + 3u < (uint32)a.px.Size(); i += 4u)
-		if (a.px[i] != b.px[i] || a.px[i + 1u] != b.px[i + 1u] || a.px[i + 2u] != b.px[i + 2u]
-			|| a.px[i + 3u] != b.px[i + 3u])
+		if (a.px[i] != b.px[i] || a.px[i + 1u] != b.px[i + 1u] || a.px[i + 2u] != b.px[i + 2u] ||
+			a.px[i + 3u] != b.px[i + 3u])
 			++n;
 	return n;
 }
 
-static Edit MountText(const char *src, uint32 len, int32 w, int32 h,
-						   const char *pngName = nullptr) {
+static Edit MountText(const char *src, uint32 len, int32 w, int32 h, const char *pngName = nullptr) {
 	Edit m;
 	NkArchive doc;
 	if (!NkGuiArchive::Read(src, len, doc, m.err))
@@ -575,8 +575,7 @@ static Edit MountText(const char *src, uint32 len, int32 w, int32 h,
 		m.content = CountContentPixels(ras, kBackground, DominantColor(ras));
 		m.fingerprint = Fingerprint(ras);
 		if (g_bandMeasure) {
-			m.bandCenterX = BandCenterX(ras, g_bandY0, g_bandY1, g_bandX0, g_bandX1, kBackground,
-										  DominantColor(ras));
+			m.bandCenterX = BandCenterX(ras, g_bandY0, g_bandY1, g_bandX0, g_bandX1, kBackground, DominantColor(ras));
 		}
 		if (g_targetColor != 0u)
 			m.handleX = ColorCenterX(ras, g_targetColor, &m.handleN);
@@ -605,8 +604,7 @@ static Edit MountText(const char *src, uint32 len, int32 w, int32 h,
 	return m;
 }
 
-static Edit MountFile(const char *path, int32 w, int32 h,
-							 const char *pngName = nullptr) {
+static Edit MountFile(const char *path, int32 w, int32 h, const char *pngName = nullptr) {
 	File f = Read(path);
 	if (!f.ok) {
 		Edit m;
@@ -623,7 +621,7 @@ struct Expected {
 		uint32 widgets;
 		uint32 behaviors;
 		uint32 animations;
-		uint32 appearances;	///< blocs `appearance`, toutes graphies confondues
+		uint32 appearances;	  ///< blocs `appearance`, toutes graphies confondues
 		uint32 nonRestStates; ///< ceux qui ne sont ni `appearance` nu ni `(Normal)`
 };
 
@@ -644,14 +642,14 @@ static const Expected kValid[] = {
 static const uint32 kValidCount = 10u;
 
 static const char *kReadRefused[] = {
-	"r1_echappement_inconnu.nkgui", "r2_accolade_jamais_fermee.nkgui", "r4_entete_nkgui_manquant.nkgui",
+	"r1_echappement_inconnu.nkgui",		 "r2_accolade_jamais_fermee.nkgui", "r4_entete_nkgui_manquant.nkgui",
 	"r5_commentaire_jamais_ferme.nkgui", "r7_valeur_manquante.nkgui",
 };
 static const uint32 kReadRefusedCount = 5u;
 
 static const char *kValidationFlagged[] = {
-	"v1_couleur_cinq_chiffres.nkgui", "v2_virgule_finale_dans_liste.nkgui",
-	"v3_cle_de_dictionnaire_invalide.nkgui", "v4_section_inconnue.nkgui",
+	"v1_couleur_cinq_chiffres.nkgui",			"v2_virgule_finale_dans_liste.nkgui",
+	"v3_cle_de_dictionnaire_invalide.nkgui",	"v4_section_inconnue.nkgui",
 	"v5_valeur_bien_formee_mauvais_type.nkgui", "v6_role_inconnu.nkgui",
 };
 static const uint32 kValidationFlaggedCount = 6u;
@@ -680,8 +678,7 @@ static int MountOneFile(const char *path) {
 		printf("  [ REFUS ] l'analyseur refuse le fichier\n");
 		return 1;
 	}
-	const nkuidesign::guifmt::NkGValidateResult v =
-		nkuidesign::guifmt::NkGValidate(doc, diags);
+	const nkuidesign::guifmt::NkGValidateResult v = nkuidesign::guifmt::NkGValidate(doc, diags);
 	printf("  validation : %u erreur(s), %u avertissement(s)\n", v.errors, v.warnings);
 	for (uint32 i = 0; i < (uint32)diags.Size() && i < 8u; ++i)
 		printf("      %s\n", diags[i].message.CStr());
@@ -694,8 +691,7 @@ static int MountOneFile(const char *path) {
 	const Edit m = MountText(f.data, f.size, 1000, 700, g_pngDir ? "monte.png" : nullptr);
 	printf("  montage    : %u monte(s), %u role(s) inconnu(s), %u hote(s) non rempli(s), "
 		   "%u zone(s) sans panneau, %u liste(s) liee(s) non remplie(s)\n",
-		   m.rap.mounted, m.rap.unknownRoles, m.rap.unfilledHosts, m.rap.zonesWithoutPanel,
-		   m.rap.unfilledLists);
+		   m.rap.mounted, m.rap.unknownRoles, m.rap.unfilledHosts, m.rap.zonesWithoutPanel, m.rap.unfilledLists);
 	// ⚠️ LE RECENSEMENT DES ROLES, ET IL N'EST PAS DECORATIF. Un document fait de
 	//    `Group` vides passe TOUS les compteurs ci-dessus : il se lit, il se
 	//    valide, il monte, et il ne montre RIEN. C'est le meme piege que la bande
@@ -724,10 +720,9 @@ static int MountOneFile(const char *path) {
 		//
 		//    `MenuItem` N'EST PAS dans la liste, et c'est voulu : une entree de menu
 		//    MONTRE quelque chose, elle n'est pas un simple conteneur.
-		if (r.Compare("Group") != 0 && r.Compare("VBox") != 0 && r.Compare("HBox") != 0
-			&& r.Compare("Panel") != 0 && r.Compare("Window") != 0 && r.Compare("Scroll") != 0
-			&& r.Compare("Row") != 0 && r.Compare("Column") != 0 && r.Compare("Flow") != 0
-			&& r.Compare("Grid") != 0 && r.Compare("MenuBar") != 0 && r.Compare("Menu") != 0)
+		if (r.Compare("Group") != 0 && r.Compare("VBox") != 0 && r.Compare("HBox") != 0 && r.Compare("Panel") != 0 &&
+			r.Compare("Window") != 0 && r.Compare("Scroll") != 0 && r.Compare("Row") != 0 && r.Compare("Column") != 0 &&
+			r.Compare("Flow") != 0 && r.Compare("Grid") != 0 && r.Compare("MenuBar") != 0 && r.Compare("Menu") != 0)
 			++ungrouped;
 	}
 	printf("  roles utiles: %u widget(s) qui ne sont pas un simple conteneur\n", ungrouped);
@@ -745,17 +740,15 @@ static int MountOneFile(const char *path) {
 	//    que le temoin SANS `Spacer` rendait deja.
 	for (uint32 i = 0, vus = 0; i < (uint32)m.rap.items.Size() && vus < 4u; ++i)
 		if (m.rap.items[i].overflows) {
-			printf("      deborde : %s \"%s\" rect (%.0f,%.0f %.0fx%.0f)\n",
-				   m.rap.items[i].role.CStr(), m.rap.items[i].id.CStr(),
-				   m.rap.items[i].rect.x, m.rap.items[i].rect.y,
-				   m.rap.items[i].rect.w, m.rap.items[i].rect.h);
+			printf("      deborde : %s \"%s\" rect (%.0f,%.0f %.0fx%.0f)\n", m.rap.items[i].role.CStr(),
+				   m.rap.items[i].id.CStr(), m.rap.items[i].rect.x, m.rap.items[i].rect.y, m.rap.items[i].rect.w,
+				   m.rap.items[i].rect.h);
 			++vus;
 		}
-	printf("  apparence  : %u lue(s), %u peinte(s), %u NON peinte(s)\n",
-		   m.rap.readAppearances, m.rap.paintedAppearances, m.rap.unpaintedAppearances);
-	const bool ok = m.lu && v.errors == 0u && m.rap.unknownRoles == 0u
-					&& m.rap.unfilledHosts == 0u && m.rap.zonesWithoutPanel == 0u
-					&& m.rap.mounted > 0u;
+	printf("  apparence  : %u lue(s), %u peinte(s), %u NON peinte(s)\n", m.rap.readAppearances,
+		   m.rap.paintedAppearances, m.rap.unpaintedAppearances);
+	const bool ok = m.lu && v.errors == 0u && m.rap.unknownRoles == 0u && m.rap.unfilledHosts == 0u &&
+					m.rap.zonesWithoutPanel == 0u && m.rap.mounted > 0u;
 	// ⚠️ UN HOTE NON REMPLI N'EST PAS UNE FAUTE DU DOCUMENT quand l'hote est ce
 	//    banc, qui n'en remplit aucun : c'est pourquoi le verdict le compte a part
 	//    et que la ligne ci-dessus le dit. Pour le jeu d'epreuve de l'IA, les
@@ -774,16 +767,15 @@ int main(int argc, char **argv) {
 	//    moins visible du « declarer n'est pas livrer ».
 	for (int32 a = 1; a < (int32)argc; ++a) {
 		// `--png=<dossier>` : ecrire une image par fichier monte. OPT-IN.
-		if (argv[a][0] == '-' && argv[a][1] == '-' && argv[a][2] == 'p' && argv[a][3] == 'n'
-			&& argv[a][4] == 'g' && argv[a][5] == '=')
+		if (argv[a][0] == '-' && argv[a][1] == '-' && argv[a][2] == 'p' && argv[a][3] == 'n' && argv[a][4] == 'g' &&
+			argv[a][5] == '=')
 			g_pngDir = argv[a] + 6;
 		else if (argv[a][0] != '-')
 			root = argv[a];
 	}
 	for (int32 a = 1; a < (int32)argc; ++a) {
-		if (argv[a][0] == '-' && argv[a][1] == '-' && argv[a][2] == 'm' && argv[a][3] == 'o'
-			&& argv[a][4] == 'n' && argv[a][5] == 't' && argv[a][6] == 'e' && argv[a][7] == 'r'
-			&& argv[a][8] == '=')
+		if (argv[a][0] == '-' && argv[a][1] == '-' && argv[a][2] == 'm' && argv[a][3] == 'o' && argv[a][4] == 'n' &&
+			argv[a][5] == 't' && argv[a][6] == 'e' && argv[a][7] == 'r' && argv[a][8] == '=')
 			return MountOneFile(argv[a] + 9);
 	}
 	printf("=== NKGuiMonteTest : le format .nkgui MONTE et DESSINE (sans fenetre, sans GPU) ===\n");
@@ -797,14 +789,12 @@ int main(int argc, char **argv) {
 	// =====================================================================
 	// La police, chargee AVANT toute mesure.
 	g_fontOk = g_font.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, 15.f, false);
-	printf("    police embarquee : %s (atlas %dx%d)\n", g_fontOk ? "chargee" : "ABSENTE",
-		   g_font.atlasW, g_font.atlasH);
+	printf("    police embarquee : %s (atlas %dx%d)\n", g_fontOk ? "chargee" : "ABSENTE", g_font.atlasW, g_font.atlasH);
 
 	printf("\n-- (m0) le compteur de pixels prouve son ZERO, puis son ECHELLE\n");
 	{
 		NkGuiDrawListRaster ras;
-		Check(g_fontOk && g_font.Valid(),
-			  "la police embarquee est chargee (sans elle, un Text ne peint rien)");
+		Check(g_fontOk && g_font.Valid(), "la police embarquee est chargee (sans elle, un Text ne peint rien)");
 		Check(ras.Init(64, 64), "la cible hors ecran s'alloue (64x64)");
 		ras.Erase(kBackground);
 
@@ -849,8 +839,7 @@ int main(int argc, char **argv) {
 		CheckEq(m.rap.behaviors, kValid[i].behaviors, "   behaviors");
 		CheckEq(m.rap.animations, kValid[i].animations, "   animations");
 		CheckEq(m.rap.readAppearances, kValid[i].appearances, "   blocs d'apparence");
-		CheckEq(m.rap.unappliedStates, kValid[i].nonRestStates,
-				"   etats hors repos (lus, comptes, JAMAIS peints)");
+		CheckEq(m.rap.unappliedStates, kValid[i].nonRestStates, "   etats hors repos (lus, comptes, JAMAIS peints)");
 		// ⚠️ CE CONTROLE-CI EXISTE PARCE QU'UNE MUTATION A SURVECU. Faire compter
 		//    les blocs `appearance` comme des widgets ne faisait rougir personne :
 		//    ils tombaient dans `unknownRoles`, un compteur que le banc ne lisait
@@ -904,8 +893,7 @@ int main(int argc, char **argv) {
 		Check(!lu, "   REFUSE a la lecture");
 		Check(namedReason, "   la raison est nommee");
 		if (namedReason) {
-			printf("        %s ligne %u colonne %u : %s\n", err.code.CStr(), err.line, err.column,
-				   err.message.CStr());
+			printf("        %s ligne %u colonne %u : %s\n", err.code.CStr(), err.line, err.column, err.message.CStr());
 			++refusedOk;
 		}
 		Release(f);
@@ -934,8 +922,7 @@ int main(int argc, char **argv) {
 			Check(r.errors > 0u, "   et la validation le SIGNALE");
 			if (r.errors > 0u) {
 				for (uint32 k = 0; k < (uint32)diags.Size(); ++k)
-					printf("        %s ligne %u : %s\n", diags[k].code.CStr(), diags[k].line,
-						   diags[k].message.CStr());
+					printf("        %s ligne %u : %s\n", diags[k].code.CStr(), diags[k].line, diags[k].message.CStr());
 				++flaggedOk;
 			}
 		}
@@ -958,8 +945,7 @@ int main(int argc, char **argv) {
 			NkGuiDiag err;
 			if (NkGuiArchive::Read(f.data, f.size, doc, err)) {
 				NkVector<NkGuiDiag> diags;
-				const nkuidesign::guifmt::NkGValidateResult r =
-					nkuidesign::guifmt::NkGValidate(doc, diags);
+				const nkuidesign::guifmt::NkGValidateResult r = nkuidesign::guifmt::NkGValidate(doc, diags);
 				if (r.errors > 0u) {
 					printf("      %s : %u erreur(s)\n", kValid[i].name, r.errors);
 					for (uint32 k = 0; k < (uint32)diags.Size(); ++k)
@@ -988,8 +974,8 @@ int main(int argc, char **argv) {
 		Check(m01.lu, "   01_panneau_reglages se lit");
 		CheckEq(m01.rap.mounted, 11u, "   les 11 widgets ont TOUS appele une fonction NKGui");
 		Check(m01.pixels > 0u, "   il peint des pixels");
-		printf("        pixels peints : %u sur %u ;  dont CONTENU (hors aplat) : %u\n",
-			   m01.pixels, 400u * 600u, m01.content);
+		printf("        pixels peints : %u sur %u ;  dont CONTENU (hors aplat) : %u\n", m01.pixels, 400u * 600u,
+			   m01.content);
 		// Le compte brut ne dit presque rien ici : le `Panel` couvre toute la region,
 		// donc 239980 px sur 240000 resteraient verts meme si AUCUN widget ne
 		// dessinait. C'est le CONTENU -- ce qui n'est ni le fond de la cible ni
@@ -1011,8 +997,8 @@ int main(int argc, char **argv) {
 			if (m.lu && m.content > 0u)
 				++draw_ok;
 			missingTextures += m.unknownTextures;
-			printf("      %-36s %7u px  contenu %6u  %2u/%2u montes\n", kValid[i].name,
-				   m.pixels, m.content, m.rap.mounted, m.rap.widgets);
+			printf("      %-36s %7u px  contenu %6u  %2u/%2u montes\n", kValid[i].name, m.pixels, m.content,
+				   m.rap.mounted, m.rap.widgets);
 		}
 		CheckEq(draw_ok, kValidCount, "   les 10 peignent du CONTENU");
 		CheckEq(missingTextures, 0u, "   et aucune n'a peint une texture absente");
@@ -1041,14 +1027,11 @@ int main(int argc, char **argv) {
 		CheckEq(m.rap.widgets, 1u, "   un seul widget");
 		Check(m.pixels > 0u, "   l'aplat du panneau EST peint");
 		const uint32 perimetre = 2u * (400u + 600u);
-		printf("        contenu d'un panneau vide : %u px (perimetre attendu ~%u)\n",
-			   m.content, perimetre);
-		Check(m.content > 0u && m.content <= perimetre,
-			  "   le contenu d'un panneau VIDE ne depasse pas son CONTOUR");
+		printf("        contenu d'un panneau vide : %u px (perimetre attendu ~%u)\n", m.content, perimetre);
+		Check(m.content > 0u && m.content <= perimetre, "   le contenu d'un panneau VIDE ne depasse pas son CONTOUR");
 		// Et la moitie qui compte : le document complet en peint bien davantage.
 		// Sans elle, un compteur bloque sur une petite valeur passerait aussi.
-		Check(m01.content > 5u * m.content,
-			  "   le document COMPLET peint 5x plus de contenu qu'un panneau vide");
+		Check(m01.content > 5u * m.content, "   le document COMPLET peint 5x plus de contenu qu'un panneau vide");
 	}
 
 	printf("\n-- (m4) l'agencement vient du fichier : la VBox `colonne` a gap = 8\n");
@@ -1134,8 +1117,8 @@ int main(int argc, char **argv) {
 					if (Abs(gap - 8.f) < 0.01f)
 						++conforming;
 					else
-						printf("        rangee '%s' : ecart %.2f (attendu 8.00 = le gap du fichier)\n",
-							   it.id.CStr(), (double)gap);
+						printf("        rangee '%s' : ecart %.2f (attendu 8.00 = le gap du fichier)\n", it.id.CStr(),
+							   (double)gap);
 				}
 				prec = &it;
 			}
@@ -1159,10 +1142,8 @@ int main(int argc, char **argv) {
 				}
 			}
 			Check(found, "   le Spacer du fichier est bien monte");
-			printf("        Spacer 'vide' : hauteur %.2f (le fichier ecrit size = 12)\n",
-				   (double)height);
-			Check(found && Abs(height - 12.f) < 0.01f,
-				  "   et il prend EXACTEMENT les 12 px ecrits dans le fichier");
+			printf("        Spacer 'vide' : hauteur %.2f (le fichier ecrit size = 12)\n", (double)height);
+			Check(found && Abs(height - 12.f) < 0.01f, "   et il prend EXACTEMENT les 12 px ecrits dans le fichier");
 		}
 
 		// LA MUTATION DEMANDEE : une seule valeur change dans le fichier
@@ -1173,9 +1154,8 @@ int main(int argc, char **argv) {
 		if (f2.ok) {
 			// substitution du seul `gap = 8` du document
 			for (uint32 i = 0; i + 8u < f2.size; ++i) {
-				if (f2.data[i] == 'g' && f2.data[i + 1] == 'a' && f2.data[i + 2] == 'p'
-					&& f2.data[i + 3] == ' ' && f2.data[i + 4] == '=' && f2.data[i + 5] == ' '
-					&& f2.data[i + 6] == '8') {
+				if (f2.data[i] == 'g' && f2.data[i + 1] == 'a' && f2.data[i + 2] == 'p' && f2.data[i + 3] == ' ' &&
+					f2.data[i + 4] == '=' && f2.data[i + 5] == ' ' && f2.data[i + 6] == '8') {
 					f2.data[i + 6] = '0';
 					break;
 				}
@@ -1205,8 +1185,8 @@ int main(int argc, char **argv) {
 					gap1 = it.rect.y - prec;
 				prec = it.rect.y;
 			}
-			printf("        ecart entre rangees : gap=8 -> %.2f ;  gap=0 -> %.2f ;  delta %.2f\n",
-				   (double)gap0, (double)gap1, (double)(gap0 - gap1));
+			printf("        ecart entre rangees : gap=8 -> %.2f ;  gap=0 -> %.2f ;  delta %.2f\n", (double)gap0,
+				   (double)gap1, (double)(gap0 - gap1));
 			Check(gap0 > 0.f && gap1 > 0.f && Abs((gap0 - gap1) - 8.f) < 0.01f,
 				  "   l'ecart a diminue d'EXACTEMENT 8 px, la quantite ecrite dans le fichier");
 			Release(f2);
@@ -1262,13 +1242,12 @@ int main(int argc, char **argv) {
 				Release(f);
 			}
 		}
-		printf("        bornes LUES dans le fichier : [%.2f, %.2f] ; valeur montee : %.2f\n",
-			   (double)vmin, (double)vmax, (double)view);
+		printf("        bornes LUES dans le fichier : [%.2f, %.2f] ; valeur montee : %.2f\n", (double)vmin,
+			   (double)vmax, (double)view);
 		Check(vmin >= 0.f && vmax > vmin, "   les bornes se lisent dans le fichier");
 		Check(found && view >= vmin - 0.001f && view <= vmax + 0.001f,
 			  "   la valeur montee est DANS les bornes ecrites");
-		Check(found && Abs(view - vmin) < 0.001f,
-			  "   sans `value`, elle vaut EXACTEMENT la borne basse du fichier");
+		Check(found && Abs(view - vmin) < 0.001f, "   sans `value`, elle vaut EXACTEMENT la borne basse du fichier");
 
 		// ⚠️ ET LA MESURE EN PIXELS, QUI NE SUFFIT PAS -- c'est dit, pas cache.
 		//    `SliderFloat` borne t = (v - min)/(max - min) a [0,1] : 0.0 et 0.5
@@ -1276,13 +1255,13 @@ int main(int argc, char **argv) {
 		//    poignee sur CE fichier rend le meme pixel avant et apres le
 		//    correctif. Elle est donc faite sur un document ou elle SEPARE.
 		{
-			const char *doc1 =
-				"nkgui 0.3\nwidgets {\n  Slider \"s\" { min = 0, max = 10, value = 5 }\n}\n";
-			const char *doc2 =
-				"nkgui 0.3\nwidgets {\n  Slider \"s\" { min = 0, max = 10, value = 2.5 }\n}\n";
+			const char *doc1 = "nkgui 0.3\nwidgets {\n  Slider \"s\" { min = 0, max = 10, value = 5 }\n}\n";
+			const char *doc2 = "nkgui 0.3\nwidgets {\n  Slider \"s\" { min = 0, max = 10, value = 2.5 }\n}\n";
 			uint32 n1 = 0, n2 = 0;
-			while (doc1[n1]) ++n1;
-			while (doc2[n2]) ++n2;
+			while (doc1[n1])
+				++n1;
+			while (doc2[n2])
+				++n2;
 
 			// ⚠️ LA POIGNEE SE REPERE PAR SA COULEUR, PAS PAR SA ZONE. Un premier
 			//    releve prenait le centre de gravite de toute la bande -- rail,
@@ -1293,17 +1272,15 @@ int main(int argc, char **argv) {
 			//    theme, on ne la recopie pas.
 			NkGuiContext ref;
 			const NkColor cp = ref.theme.buttonHover;
-			g_targetColor = ((uint32)cp.r << 24) | ((uint32)cp.g << 16) | ((uint32)cp.b << 8)
-							 | (uint32)cp.a;
+			g_targetColor = ((uint32)cp.r << 24) | ((uint32)cp.g << 16) | ((uint32)cp.b << 8) | (uint32)cp.a;
 			const Edit a = MountText(doc1, n1, 400, 200);
 			const Edit b = MountText(doc2, n2, 400, 200);
 			g_targetColor = 0u;
 
-			printf("        poignee : value=5 -> X %.2f (%u px) ;  value=2.5 -> X %.2f (%u px)\n",
-				   (double)a.handleX, a.handleN, (double)b.handleX, b.handleN);
+			printf("        poignee : value=5 -> X %.2f (%u px) ;  value=2.5 -> X %.2f (%u px)\n", (double)a.handleX,
+				   a.handleN, (double)b.handleX, b.handleN);
 			Check(a.lu && b.lu, "   les deux documents de mesure se lisent");
-			Check(a.handleN > 0u && b.handleN > 0u,
-				  "   la poignee est localisable par sa couleur dans les deux");
+			Check(a.handleN > 0u && b.handleN > 0u, "   la poignee est localisable par sa couleur dans les deux");
 
 			// L'ECART ATTENDU EST DERIVE, pas recopie : la course vaut
 			// `track.w = max(largeur * 0.55, 40)` et les deux documents ecrivent
@@ -1312,8 +1289,8 @@ int main(int argc, char **argv) {
 			const float32 trackW = (itemWidth * 0.55f > 40.f) ? itemWidth * 0.55f : 40.f;
 			const float32 expected = trackW * 0.25f;
 			const float32 mesure = a.handleX - b.handleX;
-			printf("        ecart mesure %.2f px, attendu ~%.2f (quart de course sur %.1f)\n",
-				   (double)mesure, (double)expected, (double)trackW);
+			printf("        ecart mesure %.2f px, attendu ~%.2f (quart de course sur %.1f)\n", (double)mesure,
+				   (double)expected, (double)trackW);
 			Check(mesure > 0.f, "   NEGATIF : une valeur plus basse met la poignee A GAUCHE");
 			Check(Abs(mesure - expected) < 6.f,
 				  "   et elle se deplace de la FRACTION DE COURSE attendue, pas d'un pixel");
@@ -1324,13 +1301,13 @@ int main(int argc, char **argv) {
 	{
 		// Le plus trompeur des trois : rien ne distinguait une invite d'une
 		// valeur reelle. Le critere compare les COULEURS peintes.
-		const char *invite =
-			"nkgui 0.3\nwidgets {\n  TextField \"t\" { placeholder = \"Filtrer...\" }\n}\n";
-		const char *saisie =
-			"nkgui 0.3\nwidgets {\n  TextField \"t\" { value = \"Filtrer...\" }\n}\n";
+		const char *invite = "nkgui 0.3\nwidgets {\n  TextField \"t\" { placeholder = \"Filtrer...\" }\n}\n";
+		const char *saisie = "nkgui 0.3\nwidgets {\n  TextField \"t\" { value = \"Filtrer...\" }\n}\n";
 		uint32 n1 = 0, n2 = 0;
-		while (invite[n1]) ++n1;
-		while (saisie[n2]) ++n2;
+		while (invite[n1])
+			++n1;
+		while (saisie[n2])
+			++n2;
 		// La bande du CHAMP : le texte commence a `field.x + 6`, c'est-a-dire au
 		// padding de la region plus le padding interne du champ. On s'arrete bien
 		// avant le libelle, qui est peint APRES la fin du champ.
@@ -1340,8 +1317,8 @@ int main(int argc, char **argv) {
 		g_keepPixels = true;
 		const Edit a = MountText(invite, n1, 400, 120);
 		const Edit b = MountText(saisie, n2, 400, 120);
-		printf("        bande de mesure : x de %d a %d (le champ, PAS son libelle)\n",
-			   (int32)refZ.layout.padding, (int32)refZ.layout.padding + 140);
+		printf("        bande de mesure : x de %d a %d (le champ, PAS son libelle)\n", (int32)refZ.layout.padding,
+			   (int32)refZ.layout.padding + 140);
 		Check(a.lu && b.lu, "   les deux documents se lisent");
 
 		// ⚠️ LE TIERS TEMOIN, ET IL MANQUAIT. « contenu > 0 » etait satisfait par le
@@ -1350,10 +1327,10 @@ int main(int argc, char **argv) {
 		//    defaut (mutation i2b). La reference est un champ SANS placeholder ni
 		//    valeur : c'est la seule chose qui dise si l'invite a ete peinte.
 		//    Meme forme que le negatif de (i3), ou `title = ""` sert de reference.
-		const char *nu =
-			"nkgui 0.3\nwidgets {\n  TextField \"t\" { }\n}\n";
+		const char *nu = "nkgui 0.3\nwidgets {\n  TextField \"t\" { }\n}\n";
 		uint32 n3 = 0;
-		while (nu[n3]) ++n3;
+		while (nu[n3])
+			++n3;
 		g_lumX0 = (int32)refZ.layout.padding;
 		g_lumX1 = g_lumX0 + 140;
 		const Edit z = MountText(nu, n3, 400, 120);
@@ -1370,8 +1347,7 @@ int main(int argc, char **argv) {
 		CheckEq(DifferingPixels(z, z2), 0u, "   ZERO : deux montages du champ nu ne different pas");
 		const uint32 dPrompt = DifferingPixels(z, a);
 		const uint32 dInput = DifferingPixels(z, b);
-		printf("        pixels changes par rapport au champ nu : invite %u | saisie %u\n",
-			   dPrompt, dInput);
+		printf("        pixels changes par rapport au champ nu : invite %u | saisie %u\n", dPrompt, dInput);
 		// ⚠️ POURQUOI UNE COMPARAISON D'IMAGES ET PAS UN COMPTE. Deux mesures ont
 		//    echoue avant celle-ci, et pour la MEME raison structurelle : elles
 		//    comptaient les pixels differant d'une couleur de reference dans une
@@ -1384,8 +1360,7 @@ int main(int argc, char **argv) {
 		Check(dInput > 0u, "   une saisie aussi (contre-epreuve)");
 		// MEME texte, MEMES pixels de fond : si les deux images sont identiques,
 		// c'est que l'invite est peinte comme une saisie -- le defaut d'origine.
-		Check(a.fingerprint != b.fingerprint,
-			  "   et elle ne se peint PAS comme une saisie (images differentes)");
+		Check(a.fingerprint != b.fingerprint, "   et elle ne se peint PAS comme une saisie (images differentes)");
 		// ⚠️ « IMAGES DIFFERENTES » NE DIT PAS POURQUOI. Le releve le montre
 		//    crument : l'invite et la saisie peignent EXACTEMENT le meme nombre
 		//    de pixels, au meme endroit. **Seule la couleur change**, et c'est
@@ -1393,19 +1368,16 @@ int main(int argc, char **argv) {
 		//    valoir celle de `textDisabled` pour l'invite, celle de `theme.text`
 		//    pour la saisie -- les deux prises AU THEME.
 		NkGuiContext ref2;
-		const float32 grayLum = Luminance(((uint32)ref2.theme.textDisabled.r << 24)
-										   | ((uint32)ref2.theme.textDisabled.g << 16)
-										   | ((uint32)ref2.theme.textDisabled.b << 8) | 255u);
-		const float32 normalLum = Luminance(((uint32)ref2.theme.text.r << 24)
-											 | ((uint32)ref2.theme.text.g << 16)
-											 | ((uint32)ref2.theme.text.b << 8) | 255u);
-		printf("        invite : %u px, luminance %.1f  |  saisie : %u px, luminance %.1f\n",
-			   a.content, (double)a.maxContentLum, b.content, (double)b.maxContentLum);
-		printf("        theme : textDisabled %.1f, text %.1f\n", (double)grayLum,
-			   (double)normalLum);
+		const float32 grayLum =
+			Luminance(((uint32)ref2.theme.textDisabled.r << 24) | ((uint32)ref2.theme.textDisabled.g << 16) |
+					  ((uint32)ref2.theme.textDisabled.b << 8) | 255u);
+		const float32 normalLum = Luminance(((uint32)ref2.theme.text.r << 24) | ((uint32)ref2.theme.text.g << 16) |
+											((uint32)ref2.theme.text.b << 8) | 255u);
+		printf("        invite : %u px, luminance %.1f  |  saisie : %u px, luminance %.1f\n", a.content,
+			   (double)a.maxContentLum, b.content, (double)b.maxContentLum);
+		printf("        theme : textDisabled %.1f, text %.1f\n", (double)grayLum, (double)normalLum);
 		Check(normalLum > grayLum, "   le theme distingue bien les deux couleurs");
-		Check(a.maxContentLum < b.maxContentLum,
-			  "   l'invite est peinte PLUS SOMBRE que la saisie");
+		Check(a.maxContentLum < b.maxContentLum, "   l'invite est peinte PLUS SOMBRE que la saisie");
 		Check(Abs(a.maxContentLum - grayLum) < Abs(a.maxContentLum - normalLum),
 			  "   et sa couleur est celle du texte GRISE, pas celle d'une saisie");
 		Check(Abs(b.maxContentLum - normalLum) < Abs(b.maxContentLum - grayLum),
@@ -1426,18 +1398,17 @@ int main(int argc, char **argv) {
 	{
 		// Attendu : le titre ajoute des pixels. Negatif : `title` vide -> retour
 		// au compte d'avant, AU BIT.
-		const char *with =
-			"nkgui 0.3\nwidgets {\n  Panel \"p\" { title = \"Reglages\" }\n}\n";
-		const char *without =
-			"nkgui 0.3\nwidgets {\n  Panel \"p\" { title = \"\" }\n}\n";
+		const char *with = "nkgui 0.3\nwidgets {\n  Panel \"p\" { title = \"Reglages\" }\n}\n";
+		const char *without = "nkgui 0.3\nwidgets {\n  Panel \"p\" { title = \"\" }\n}\n";
 		uint32 n1 = 0, n2 = 0;
-		while (with[n1]) ++n1;
-		while (without[n2]) ++n2;
+		while (with[n1])
+			++n1;
+		while (without[n2])
+			++n2;
 		const Edit a = MountText(with, n1, 400, 200);
 		const Edit b = MountText(without, n2, 400, 200);
 		Check(a.lu && b.lu, "   les deux documents se lisent");
-		printf("        contenu : avec titre %u px ;  sans titre %u px\n", a.content,
-			   b.content);
+		printf("        contenu : avec titre %u px ;  sans titre %u px\n", a.content, b.content);
 		Check(a.content > b.content, "   le titre AJOUTE des pixels de texte");
 		Check(a.fingerprint != b.fingerprint, "   et l'image change");
 		// NEGATIF au bit : un `title` vide rend EXACTEMENT l'image d'un Panel sans
@@ -1445,10 +1416,10 @@ int main(int argc, char **argv) {
 		// rougirait ici.
 		const char *none = "nkgui 0.3\nwidgets {\n  Panel \"p\" { }\n}\n";
 		uint32 n3 = 0;
-		while (none[n3]) ++n3;
+		while (none[n3])
+			++n3;
 		const Edit c = MountText(none, n3, 400, 200);
-		CheckEq(b.fingerprint, c.fingerprint,
-				"   NEGATIF : `title` vide == pas de `title`, AU BIT");
+		CheckEq(b.fingerprint, c.fingerprint, "   NEGATIF : `title` vide == pas de `title`, AU BIT");
 	}
 
 	printf("\n-- (m5) LA ZONE HOTE : l'application remplit, et ce que personne ne remplit SE VOIT\n");
@@ -1479,8 +1450,7 @@ int main(int argc, char **argv) {
 		// surface est celle du rectangle -- pas « des pixels quelque part ».
 		const uint32 aire = (uint32)(hote.last.w * hote.last.h + 0.5f);
 		printf("        zone rendue a l'hote : %.0fx%.0f a (%.0f, %.0f) -> %u px attendus ; %u peints\n",
-			   (double)hote.last.w, (double)hote.last.h, (double)hote.last.x,
-			   (double)hote.last.y, aire, r.handleN);
+			   (double)hote.last.w, (double)hote.last.h, (double)hote.last.x, (double)hote.last.y, aire, r.handleN);
 		Check(hote.last.w > 1.f && hote.last.h > 1.f, "   la zone rendue a une surface");
 		Check(r.handleN > 0u, "   la signature de l'hote EST dans l'image");
 		// Tolerance : le rasteriseur peut perdre une bordure de pixels sur les bords,
@@ -1514,9 +1484,8 @@ int main(int argc, char **argv) {
 		g_keepPixels = false;
 		Check(probe.vu, "   le temoin a bien vu passer la zone non remplie");
 		const uint32 marker = CountPixelsInRect(t.px, 400, 600, probe.zone);
-		printf("        zone non remplie : %.0fx%.0f a (%.0f, %.0f) -> %u px de marqueur\n",
-			   (double)probe.zone.w, (double)probe.zone.h, (double)probe.zone.x,
-			   (double)probe.zone.y, marker);
+		printf("        zone non remplie : %.0fx%.0f a (%.0f, %.0f) -> %u px de marqueur\n", (double)probe.zone.w,
+			   (double)probe.zone.h, (double)probe.zone.x, (double)probe.zone.y, marker);
 		// ⚠️ CE CRITERE EST CELUI QUE LA MUTATION DOIT FAIRE ROUGIR.
 		//    `NK_HOTE_MUTATION=sansmarqueur` retire le trace du marqueur : ce compte
 		//    doit alors tomber a zero, et cette ligne doit ECHOUER. Une mutation qui
@@ -1544,16 +1513,20 @@ int main(int argc, char **argv) {
 		float32 gG = -1.f, dG = -1.f, gP = -1.f, dP = -1.f;
 		for (uint32 i = 0; i < (uint32)grand.rap.items.Size(); ++i) {
 			const NkGuiMountItem &it = grand.rap.items[i];
-			if (it.id.Compare("gauche") == 0) gG = it.rect.w;
-			if (it.id.Compare("droite") == 0) dG = it.rect.w;
+			if (it.id.Compare("gauche") == 0)
+				gG = it.rect.w;
+			if (it.id.Compare("droite") == 0)
+				dG = it.rect.w;
 		}
 		for (uint32 i = 0; i < (uint32)little.rap.items.Size(); ++i) {
 			const NkGuiMountItem &it = little.rap.items[i];
-			if (it.id.Compare("gauche") == 0) gP = it.rect.w;
-			if (it.id.Compare("droite") == 0) dP = it.rect.w;
+			if (it.id.Compare("gauche") == 0)
+				gP = it.rect.w;
+			if (it.id.Compare("droite") == 0)
+				dP = it.rect.w;
 		}
-		printf("        1200x800 : gauche %.0f px (attendu 192)   droite %.0f px (attendu 348)\n",
-			   (double)gG, (double)dG);
+		printf("        1200x800 : gauche %.0f px (attendu 192)   droite %.0f px (attendu 348)\n", (double)gG,
+			   (double)dG);
 		printf("         800x600 : gauche %.0f px (attendu 180, le PLANCHER mord)   droite %.0f px (attendu 232)\n",
 			   (double)gP, (double)dP);
 		Check(gG > 191.f && gG < 193.f, "   1200 : la colonne gauche fait 16 % (192 px)");
@@ -1564,18 +1537,20 @@ int main(int argc, char **argv) {
 		Check(gG != gP || dG != dP, "   les deux fenetres donnent deux dispositions differentes");
 
 		// ── LE NEGATIF DE L'ABSOLU : `pos`+`size` ne suit PAS la fenetre ──
-		const char *abs =
-			"nkgui 0.3\nwidgets {\n  Panel \"racine\" { placement = absolute\n"
-			"    Panel \"fixe\" { pos = (10, 10), size = (200, 100) }\n  }\n}\n";
+		const char *abs = "nkgui 0.3\nwidgets {\n  Panel \"racine\" { placement = absolute\n"
+						  "    Panel \"fixe\" { pos = (10, 10), size = (200, 100) }\n  }\n}\n";
 		uint32 na = 0;
-		while (abs[na]) ++na;
+		while (abs[na])
+			++na;
 		const Edit a1 = MountText(abs, na, 1200, 800);
 		const Edit a2 = MountText(abs, na, 800, 600);
 		float32 f1 = -1.f, f2 = -1.f;
 		for (uint32 i = 0; i < (uint32)a1.rap.items.Size(); ++i)
-			if (a1.rap.items[i].id.Compare("fixe") == 0) f1 = a1.rap.items[i].rect.w;
+			if (a1.rap.items[i].id.Compare("fixe") == 0)
+				f1 = a1.rap.items[i].rect.w;
 		for (uint32 i = 0; i < (uint32)a2.rap.items.Size(); ++i)
-			if (a2.rap.items[i].id.Compare("fixe") == 0) f2 = a2.rap.items[i].rect.w;
+			if (a2.rap.items[i].id.Compare("fixe") == 0)
+				f2 = a2.rap.items[i].rect.w;
 		printf("        NEGATIF absolu : %.0f px dans les deux fenetres\n", (double)f1);
 		Check(f1 > 199.f && f1 < 201.f, "   NEGATIF : un `size` absolu vaut 200 px");
 		Check(f1 == f2, "   NEGATIF : et il vaut le MEME dans une autre fenetre");
@@ -1599,15 +1574,16 @@ int main(int argc, char **argv) {
 		for (uint32 i = 0; i < (uint32)t3.rap.items.Size(); ++i)
 			if (t3.rap.items[i].id.Compare("onglets") == 0)
 				width = t3.rap.items[i].rect.w;
-		printf("        bande montee : largeur %.0f px ; pixels d'accent %u ; texte %u px\n",
-			   (double)width, t3.handleN, t3.content);
+		printf("        bande montee : largeur %.0f px ; pixels d'accent %u ; texte %u px\n", (double)width, t3.handleN,
+			   t3.content);
 		Check(width > 0.f, "   la bande est MONTEE (un rectangle non vide au releve)");
 		Check(t3.handleN > 100u, "   l'onglet actif est SOULIGNE (accent peint)");
 
 		// ── (c) TROIS onglets et non un : moins de texte avec un seul
 		const char *un = "nkgui 0.3\nwidgets {\n  Panel \"f\" {\n    TabBar \"onglets\" { tabs = [Scene] }\n  }\n}\n";
 		uint32 nu = 0;
-		while (un[nu]) ++nu;
+		while (un[nu])
+			++nu;
 		g_targetColor = kAccent;
 		const Edit t1 = MountText(un, nu, 400, 300);
 		g_targetColor = 0u;
@@ -1619,7 +1595,8 @@ int main(int argc, char **argv) {
 		// ── (d) NEGATIF : une liste VIDE ne souligne rien
 		const char *empty = "nkgui 0.3\nwidgets {\n  Panel \"f\" {\n    TabBar \"onglets\" { tabs = [] }\n  }\n}\n";
 		uint32 nv = 0;
-		while (empty[nv]) ++nv;
+		while (empty[nv])
+			++nv;
 		g_targetColor = kAccent;
 		const Edit t0 = MountText(empty, nv, 400, 300);
 		g_targetColor = 0u;
@@ -1641,27 +1618,31 @@ int main(int argc, char **argv) {
 		bool openBlock = false, closedBlock = false, visibleChild = false, hiddenChild = false;
 		for (uint32 i = 0; i < (uint32)m.rap.items.Size(); ++i) {
 			const NkGuiMountItem &it = m.rap.items[i];
-			if (it.id.Compare("transformation") == 0) openBlock = true;
-			if (it.id.Compare("materiau") == 0) closedBlock = true;
-			if (it.id.Compare("position_visible") == 0) visibleChild = true;
-			if (it.id.Compare("couleur_cachee") == 0) hiddenChild = true;
+			if (it.id.Compare("transformation") == 0)
+				openBlock = true;
+			if (it.id.Compare("materiau") == 0)
+				closedBlock = true;
+			if (it.id.Compare("position_visible") == 0)
+				visibleChild = true;
+			if (it.id.Compare("couleur_cachee") == 0)
+				hiddenChild = true;
 		}
 		printf("        releve : bloc ouvert %s ; bloc ferme %s ; enfant du ouvert %s ; enfant du ferme %s\n",
-			   openBlock ? "oui" : "NON", closedBlock ? "oui" : "NON",
-			   visibleChild ? "oui" : "NON", hiddenChild ? "OUI" : "non");
+			   openBlock ? "oui" : "NON", closedBlock ? "oui" : "NON", visibleChild ? "oui" : "NON",
+			   hiddenChild ? "OUI" : "non");
 		Check(openBlock && closedBlock, "   les DEUX blocs sont montes");
 		Check(visibleChild, "   l'enfant du bloc OUVERT est monte");
 		Check(!hiddenChild, "   NEGATIF : l'enfant du bloc FERME n'est PAS monte (mutation : toujours)");
 
 		// ── (d) L'IMAGE : deux blocs fermes peignent MOINS que un ouvert + un ferme
-		const char *bothClosed =
-			"nkgui 0.3\nwidgets {\n  Panel \"inspecteur\" { title = \"Proprietes\"\n"
-			"    Expander \"transformation\" { label = \"Transformation\", expanded = false\n"
-			"      Text \"position_visible\" { text = \"Position X Y Z\" }\n    }\n"
-			"    Expander \"materiau\" { label = \"Materiau\", expanded = false\n"
-			"      Text \"couleur_cachee\" { text = \"Couleur de base\" }\n    }\n  }\n}\n";
+		const char *bothClosed = "nkgui 0.3\nwidgets {\n  Panel \"inspecteur\" { title = \"Proprietes\"\n"
+								 "    Expander \"transformation\" { label = \"Transformation\", expanded = false\n"
+								 "      Text \"position_visible\" { text = \"Position X Y Z\" }\n    }\n"
+								 "    Expander \"materiau\" { label = \"Materiau\", expanded = false\n"
+								 "      Text \"couleur_cachee\" { text = \"Couleur de base\" }\n    }\n  }\n}\n";
 		uint32 nd = 0;
-		while (bothClosed[nd]) ++nd;
+		while (bothClosed[nd])
+			++nd;
 		const Edit f = MountText(bothClosed, nd, 400, 300);
 		printf("        contenu peint : un ouvert %u px ; deux fermes %u px\n", m.content, f.content);
 		Check(f.content < m.content, "   deux blocs fermes peignent MOINS de contenu");
@@ -1704,16 +1685,18 @@ int main(int argc, char **argv) {
 				ctx.EndFrame();
 				float32 g1 = -1.f, d1 = -1.f;
 				for (uint32 i = 0; i < (uint32)r1.items.Size(); ++i) {
-					if (r1.items[i].id.Compare("gauche") == 0) g1 = r1.items[i].rect.w;
-					if (r1.items[i].id.Compare("droite") == 0) d1 = r1.items[i].rect.w;
+					if (r1.items[i].id.Compare("gauche") == 0)
+						g1 = r1.items[i].rect.w;
+					if (r1.items[i].id.Compare("droite") == 0)
+						d1 = r1.items[i].rect.w;
 				}
 				// ⚠️ MON ATTENDU ETAIT FAUX, ET LE CODE AVAIT RAISON. J'avais predit 160 et 836 ;
 				//    `SplitterRects` CENTRE la poignee sur le point de coupe : le trait de 4 px va
 				//    de 158 a 162, donc le voisin gauche fait 158 et le droit 838. La coupe est bien
 				//    a 0,16 x 1000 = 160 -- c'est la CONDITION que ma prediction supposait (poignee
 				//    posee APRES la coupe) qui etait fausse, pas la valeur.
-				printf("        AU REPOS  : gauche %.0f px (attendu 158)   droite %.0f px (attendu 838)\n",
-					   (double)g1, (double)d1);
+				printf("        AU REPOS  : gauche %.0f px (attendu 158)   droite %.0f px (attendu 838)\n", (double)g1,
+					   (double)d1);
 				Check(g1 > 157.f && g1 < 159.f, "   le defaut du DOCUMENT est applique (coupe a 160, poignee centree)");
 				Check(d1 > 837.f && d1 < 839.f, "   et le voisin prend le reste (1000 - 158 - 4)");
 
@@ -1759,8 +1742,10 @@ int main(int argc, char **argv) {
 				ctx.EndFrame();
 				float32 g2 = -1.f, d2 = -1.f;
 				for (uint32 i = 0; i < (uint32)r2.items.Size(); ++i) {
-					if (r2.items[i].id.Compare("gauche") == 0) g2 = r2.items[i].rect.w;
-					if (r2.items[i].id.Compare("droite") == 0) d2 = r2.items[i].rect.w;
+					if (r2.items[i].id.Compare("gauche") == 0)
+						g2 = r2.items[i].rect.w;
+					if (r2.items[i].id.Compare("droite") == 0)
+						d2 = r2.items[i].rect.w;
 				}
 				printf("        APRES LE GESTE : gauche %.0f px   droite %.0f px   (somme %.0f, etait %.0f)\n",
 					   (double)g2, (double)d2, (double)(g2 + d2), (double)(g1 + d1));
@@ -1780,7 +1765,8 @@ int main(int argc, char **argv) {
 				ctx.EndFrame();
 				float32 g3 = -1.f;
 				for (uint32 i = 0; i < (uint32)r3.items.Size(); ++i)
-					if (r3.items[i].id.Compare("gauche") == 0) g3 = r3.items[i].rect.w;
+					if (r3.items[i].id.Compare("gauche") == 0)
+						g3 = r3.items[i].rect.w;
 				printf("        MONTAGE SUIVANT, sans geste : gauche %.0f px\n", (double)g3);
 				Check(g3 > g2 - 1.f && g3 < g2 + 1.f,
 					  "   le geste SURVIT au montage suivant (le document ne le reecrit pas)");
@@ -1875,15 +1861,22 @@ int main(int argc, char **argv) {
 		NkRect boundRect{};
 		for (uint32 i = 0; i < (uint32)h.rap.items.Size(); ++i) {
 			const NkGuiMountItem &it = h.rap.items[i];
-			if (it.id.Compare("ecrite") == 0) writtenList = true;
-			if (it.id.Compare("liee") == 0) { boundList = true; boundRect = it.rect; }
-			if (it.id.Compare("racine") == 0) arbre = true;
-			if (it.id.Compare("cube") == 0) cube = true;
-			if (it.id.Compare("lumiere") == 0) lumiere = true;
+			if (it.id.Compare("ecrite") == 0)
+				writtenList = true;
+			if (it.id.Compare("liee") == 0) {
+				boundList = true;
+				boundRect = it.rect;
+			}
+			if (it.id.Compare("racine") == 0)
+				arbre = true;
+			if (it.id.Compare("cube") == 0)
+				cube = true;
+			if (it.id.Compare("lumiere") == 0)
+				lumiere = true;
 		}
 		printf("        releve : liste ecrite %s ; arbre %s ; cube %s ; lumiere %s ; liste liee %s\n",
-			   writtenList ? "oui" : "NON", arbre ? "oui" : "NON", cube ? "oui" : "NON",
-			   lumiere ? "oui" : "NON", boundList ? "oui" : "NON");
+			   writtenList ? "oui" : "NON", arbre ? "oui" : "NON", cube ? "oui" : "NON", lumiere ? "oui" : "NON",
+			   boundList ? "oui" : "NON");
 		Check(writtenList && boundList, "   les DEUX listes sont montees");
 		Check(arbre && cube && lumiere, "   la liste ECRITE monte son arbre et ses deux elements");
 		printf("        listes liees et jamais remplies : %u (attendu 1)\n", h.rap.unfilledLists);
@@ -1894,8 +1887,8 @@ int main(int argc, char **argv) {
 		const Edit h2 = MountFile(path, 400, 500);
 		g_keepPixels = false;
 		const uint32 markL = CountPixelsInRect(h2.px, 400, 500, boundRect);
-		printf("        zone de la liste liee : %.0fx%.0f a (%.0f,%.0f) -> %u px de marqueur\n",
-			   (double)boundRect.w, (double)boundRect.h, (double)boundRect.x, (double)boundRect.y, markL);
+		printf("        zone de la liste liee : %.0fx%.0f a (%.0f,%.0f) -> %u px de marqueur\n", (double)boundRect.w,
+			   (double)boundRect.h, (double)boundRect.x, (double)boundRect.y, markL);
 		// 🔴 LE SEUIL EST DERIVE DU TRACE, ET PAS « PLUS DE ZERO ». Premiere version :
 		//    `marque > 0`. La MUTATION A SURVECU -- elle rendait 12 pixels (le cadre de la
 		//    `ListBox` elle-meme) au lieu de 4 249, et le critere passait quand meme. Un
@@ -1908,15 +1901,14 @@ int main(int argc, char **argv) {
 		Check(markL > hatchThreshold, "   le marqueur de la liste liee est VISIBLE (mutation : muette)");
 
 		// ── (d) NEGATIF : une liste ECRITE ne compte pas comme non remplie
-		const char *ecrite =
-			"nkgui 0.3\nwidgets {\n  Panel \"f\" {\n    ListBox \"l\" { bind = ui.scene\n"
-			"      Item \"a\" { label = \"A\" }\n    }\n  }\n}\n";
+		const char *ecrite = "nkgui 0.3\nwidgets {\n  Panel \"f\" {\n    ListBox \"l\" { bind = ui.scene\n"
+							 "      Item \"a\" { label = \"A\" }\n    }\n  }\n}\n";
 		uint32 ne = 0;
-		while (ecrite[ne]) ++ne;
+		while (ecrite[ne])
+			++ne;
 		const Edit he = MountText(ecrite, ne, 400, 500);
 		printf("        liste LIEE mais REMPLIE : %u non remplie(s)\n", he.rap.unfilledLists);
-		CheckEq(he.rap.unfilledLists, 0u,
-				"   NEGATIF : une liste liee ET remplie n'est PAS signalee");
+		CheckEq(he.rap.unfilledLists, 0u, "   NEGATIF : une liste liee ET remplie n'est PAS signalee");
 	}
 	printf("\n-- (m12) L'ANCRAGE : le document dit QUELLES ZONES, et une zone que personne ne fournit SE SIGNALE\n");
 	{
@@ -1932,6 +1924,7 @@ int main(int argc, char **argv) {
 				// que le document ne nomme nulle part. C'est le cas INVERSE.
 				uint32 requestCount = 0;
 				bool consoleRequested = false;
+
 				bool AnchoredZone(const char *name, const NkRect &zone) noexcept override {
 					++requestCount;
 					if (NameEquals(name, "console"))
@@ -1944,6 +1937,7 @@ int main(int argc, char **argv) {
 					return false; // « zone_absente » : cet hote ne la fournit pas
 				}
 		};
+
 		Join(dossier, sizeof(dossier), root, "/valides/");
 		Join(path, sizeof(path), dossier, "18_ancrage.nkgui");
 		DockingHost hote;
@@ -1963,17 +1957,23 @@ int main(int argc, char **argv) {
 		NkRect rectAbsente{};
 		for (uint32 i = 0; i < (uint32)d1.rap.items.Size(); ++i) {
 			const NkGuiMountItem &it = d1.rap.items[i];
-			if (it.id.Compare("hierarchie") == 0) hierarchyWidth = it.rect.w;
-			if (it.id.Compare("zone_absente") == 0) { rectAbsente = it.rect; rectAbsenteW = it.rect.w; }
+			if (it.id.Compare("hierarchie") == 0)
+				hierarchyWidth = it.rect.w;
+			if (it.id.Compare("zone_absente") == 0) {
+				rectAbsente = it.rect;
+				rectAbsenteW = it.rect.w;
+			}
 		}
-		printf("        zone « hierarchie » : %.0f px (attendu 180 : le plancher mord)   zone absente : %.0f px (attendu 290)\n",
+		printf("        zone « hierarchie » : %.0f px (attendu 180 : le plancher mord)   zone absente : %.0f px "
+			   "(attendu 290)\n",
 			   (double)hierarchyWidth, (double)rectAbsenteW);
 		// ⚠️ 180 ET NON 160, ET C'EST MON ATTENDU QUI AVAIT TORT -- pour la troisieme fois
 		//    cette semaine, j'avais ecrit la VALEUR sans la CONDITION qu'elle suppose. Le
 		//    document declare `sizeRel = (0.16, 0)` ET `minSize = (180, 0)` : 0,16 x 1000
 		//    fait 160, le plancher de 180 MORD, et 180 est le bon resultat. Le zero de ce
 		//    critere est ailleurs : une zone SANS plancher, qui doit rendre sa fraction nue.
-		Check(hierarchyWidth > 179.f && hierarchyWidth < 181.f, "   la proportion vient du DOCUMENT (16 %, plancher 180 px)");
+		Check(hierarchyWidth > 179.f && hierarchyWidth < 181.f,
+			  "   la proportion vient du DOCUMENT (16 %, plancher 180 px)");
 		// LE ZERO DE LA FRACTION : la troisieme zone declare 0,29 SANS plancher -> 290 px nus.
 		Check(rectAbsenteW > 289.f && rectAbsenteW < 291.f, "   une zone SANS plancher rend sa fraction nue (29 %)");
 
@@ -1992,8 +1992,8 @@ int main(int argc, char **argv) {
 			if (it.rect.x + it.rect.w > maxRight)
 				maxRight = it.rect.x + it.rect.w;
 		}
-		printf("        largeur couverte par les zones : %.0f px sur 1000 ; bord droit : %.0f\n",
-			   (double)zoneSum, (double)maxRight);
+		printf("        largeur couverte par les zones : %.0f px sur 1000 ; bord droit : %.0f\n", (double)zoneSum,
+			   (double)maxRight);
 		Check(maxRight > 999.f, "   LES ZONES COUVRENT TOUT LE DOCK -- aucune bande orpheline");
 
 		// LE MARQUEUR de la zone non fournie, mesure DANS son rectangle, avec le seuil
@@ -2024,8 +2024,11 @@ int main(int argc, char **argv) {
 
 		// ── NEGATIF : un hote qui sert TOUT ne doit rien signaler
 		struct FullHost : nkentseu::nkgui::NkGuiMountHooks {
-				bool AnchoredZone(const char *, const NkRect &) noexcept override { return true; }
+				bool AnchoredZone(const char *, const NkRect &) noexcept override {
+					return true;
+				}
 		};
+
 		FullHost full;
 		g_hooks = &full;
 		const Edit d2 = MountFile(path, 1000, 600);
@@ -2058,22 +2061,20 @@ int main(int argc, char **argv) {
 	//     bon sens : l'encre demandee est SOMBRE, celle du theme est CLAIRE, donc
 	//     la luminance du contenu doit BAISSER.
 	{
-		static const char kWithInk[] =
-			"nkgui 0.3\n"
-			"widgets {\n"
-			"  Button \"ecrire\" {\n"
-			"    label = \"Enregistrer\"\n"
-			"    appearance { fill { color = #F79A28 }, text { color = #10222B } }\n"
-			"  }\n"
-			"}\n";
-		static const char kNoInk[] =
-			"nkgui 0.3\n"
-			"widgets {\n"
-			"  Button \"ecrire\" {\n"
-			"    label = \"Enregistrer\"\n"
-			"    appearance { fill { color = #F79A28 } }\n"
-			"  }\n"
-			"}\n";
+		static const char kWithInk[] = "nkgui 0.3\n"
+									   "widgets {\n"
+									   "  Button \"ecrire\" {\n"
+									   "    label = \"Enregistrer\"\n"
+									   "    appearance { fill { color = #F79A28 }, text { color = #10222B } }\n"
+									   "  }\n"
+									   "}\n";
+		static const char kNoInk[] = "nkgui 0.3\n"
+									 "widgets {\n"
+									 "  Button \"ecrire\" {\n"
+									 "    label = \"Enregistrer\"\n"
+									 "    appearance { fill { color = #F79A28 } }\n"
+									 "  }\n"
+									 "}\n";
 		g_keepPixels = true;
 		const Edit with = MountText(kWithInk, (uint32)(sizeof(kWithInk) - 1u), 300, 80);
 		const Edit without = MountText(kNoInk, (uint32)(sizeof(kNoInk) - 1u), 300, 80);
@@ -2082,8 +2083,8 @@ int main(int argc, char **argv) {
 		Check(with.rap.mounted == 1u && without.rap.mounted == 1u, "   un bouton monte de chaque cote");
 		// L'apparence supplementaire est COMPTEE : le bloc `text` en plus doit se
 		// voir dans le rapport, sinon le monteur l'a ignore avant meme de peindre.
-		printf("        apparences peintes : avec encre %u, sans encre %u\n",
-			   with.rap.paintedAppearances, without.rap.paintedAppearances);
+		printf("        apparences peintes : avec encre %u, sans encre %u\n", with.rap.paintedAppearances,
+			   without.rap.paintedAppearances);
 		CheckEq(with.rap.paintedAppearances, without.rap.paintedAppearances + 1u,
 				"   le bloc `text` compte pour UNE apparence peinte de plus");
 		const uint32 diff = DifferingPixels(with, without);
@@ -2096,23 +2097,22 @@ int main(int argc, char **argv) {
 		float32 sumWith = 0.f, sumWithout = 0.f;
 		uint32 nWith = 0u, nWithout = 0u;
 		for (uint32 i = 0; i + 3u < (uint32)with.px.Size(); i += 4u) {
-			if (with.px[i] != without.px[i] || with.px[i + 1u] != without.px[i + 1u]
-				|| with.px[i + 2u] != without.px[i + 2u]) {
-				sumWith += 0.2126f * (float32)with.px[i] + 0.7152f * (float32)with.px[i + 1u]
-							 + 0.0722f * (float32)with.px[i + 2u];
-				sumWithout += 0.2126f * (float32)without.px[i] + 0.7152f * (float32)without.px[i + 1u]
-							 + 0.0722f * (float32)without.px[i + 2u];
+			if (with.px[i] != without.px[i] || with.px[i + 1u] != without.px[i + 1u] ||
+				with.px[i + 2u] != without.px[i + 2u]) {
+				sumWith += 0.2126f * (float32)with.px[i] + 0.7152f * (float32)with.px[i + 1u] +
+						   0.0722f * (float32)with.px[i + 2u];
+				sumWithout += 0.2126f * (float32)without.px[i] + 0.7152f * (float32)without.px[i + 1u] +
+							  0.0722f * (float32)without.px[i + 2u];
 				++nWith;
 				++nWithout;
 			}
 		}
 		const float32 lumWith = nWith ? sumWith / (float32)nWith : 0.f;
 		const float32 lumWithout = nWithout ? sumWithout / (float32)nWithout : 0.f;
-		printf("        luminance moyenne des pixels qui changent : avec %.1f, sans %.1f\n",
-			   (double)lumWith, (double)lumWithout);
-		Check(lumWith < lumWithout,
-			  "   et elle va dans le BON SENS : l'encre demandee est plus sombre que celle du "
-			  "theme");
+		printf("        luminance moyenne des pixels qui changent : avec %.1f, sans %.1f\n", (double)lumWith,
+			   (double)lumWithout);
+		Check(lumWith < lumWithout, "   et elle va dans le BON SENS : l'encre demandee est plus sombre que celle du "
+									"theme");
 	}
 
 	// =========================================================================
@@ -2128,18 +2128,17 @@ int main(int argc, char **argv) {
 	//     L'ORANGE SOIT DANS LES PIXELS. Une table bien remplie dont personne ne
 	//     lirait la valeur passerait un controle qui s'arreterait a la table.
 	{
-		static const char kTheme[] =
-			"nkgui 0.3\n"
-			"theme \"UE5 Rihen\" {\n"
-			"  jeton \"@info.ecrit\" {\n"
-			"    sombre = #F79A28\n"
-			"    clair  = #C97A08\n"
-			"    sens   = \"ce bouton ecrit une cle\"\n"
-			"  }\n"
-			"  jeton \"@sans.phrase\" {\n"
-			"    sombre = #112233\n"
-			"  }\n"
-			"}\n";
+		static const char kTheme[] = "nkgui 0.3\n"
+									 "theme \"UE5 Rihen\" {\n"
+									 "  jeton \"@info.ecrit\" {\n"
+									 "    sombre = #F79A28\n"
+									 "    clair  = #C97A08\n"
+									 "    sens   = \"ce bouton ecrit une cle\"\n"
+									 "  }\n"
+									 "  jeton \"@sans.phrase\" {\n"
+									 "    sombre = #112233\n"
+									 "  }\n"
+									 "}\n";
 		nkentseu::NkArchive arcTheme;
 		NkGuiDiag errTheme;
 		Check(NkGuiArchive::Read(kTheme, (uint32)(sizeof(kTheme) - 1u), arcTheme, errTheme),
@@ -2151,8 +2150,7 @@ int main(int argc, char **argv) {
 		Check(luTheme, "   la section `theme` est trouvee");
 		printf("        theme « %s » : %u jeton(s) retenu(s), %u sans phrase, %u sans valeur\n",
 			   themeRatio.themeName.CStr(), themeRatio.tokens, themeRatio.noDirection, themeRatio.noValue);
-		Check(themeRatio.themeName.Compare(NkString("UE5 Rihen")) == 0,
-			  "   il porte son nom, guillemets retires");
+		Check(themeRatio.themeName.Compare(NkString("UE5 Rihen")) == 0, "   il porte son nom, guillemets retires");
 		CheckEq(themeRatio.tokens, 1u, "   UN seul jeton retenu");
 		// ⚠️ LE REFUS EST LA MOITIE QUI COMPTE. « Un jeton sans phrase ne
 		//    s'enregistre pas » : sans ce controle, la regle resterait une
@@ -2163,14 +2161,13 @@ int main(int argc, char **argv) {
 		if (themeRatio.rejected.Size() == 1u)
 			printf("        refus : %s\n", themeRatio.rejected[0].CStr());
 
-		static const char kDocJ[] =
-			"nkgui 0.3\n"
-			"widgets {\n"
-			"  Button \"ecrire\" {\n"
-			"    label = \"Enregistrer\"\n"
-			"    appearance { fill { color = @info.ecrit } }\n"
-			"  }\n"
-			"}\n";
+		static const char kDocJ[] = "nkgui 0.3\n"
+									"widgets {\n"
+									"  Button \"ecrire\" {\n"
+									"    label = \"Enregistrer\"\n"
+									"    appearance { fill { color = @info.ecrit } }\n"
+									"  }\n"
+									"}\n";
 
 		// ── (1) SANS TABLE POSEE : le jeton ne se resout pas ──────────────
 		//  C'est le zero de ce lot, et il se prouve. Sans lui, « l'orange est
@@ -2180,11 +2177,10 @@ int main(int argc, char **argv) {
 		g_keepPixels = true;
 		const Edit noTable = MountText(kDocJ, (uint32)(sizeof(kDocJ) - 1u), 300, 80);
 		const uint32 orangeWithoutTable = CountColorPixels(noTable, 0xF79A28FFu);
-		printf("        sans table posee : %u px d'orange, apparencesNonPeintes=%u\n",
-			   orangeWithoutTable, noTable.rap.unpaintedAppearances);
+		printf("        sans table posee : %u px d'orange, apparencesNonPeintes=%u\n", orangeWithoutTable,
+			   noTable.rap.unpaintedAppearances);
 		CheckEq(orangeWithoutTable, 0u, "   NEGATIF : aucun jeton resolu, aucun orange");
-		Check(noTable.rap.unpaintedAppearances > 0u,
-			  "   NEGATIF : l'apparence non resolue est COMPTEE, pas tue");
+		Check(noTable.rap.unpaintedAppearances > 0u, "   NEGATIF : l'apparence non resolue est COMPTEE, pas tue");
 
 		// ── (2) TABLE POSEE, VARIANTE SOMBRE ──────────────────────────────
 		NkGuiSetTokens(&table);
@@ -2204,32 +2200,27 @@ int main(int argc, char **argv) {
 		g_keepPixels = false;
 		const uint32 lightOrange = CountColorPixels(clair, 0xC97A08FFu);
 		const uint32 darkOnLight = CountColorPixels(clair, 0xF79A28FFu);
-		printf("        variante Claire  : %u px de #C97A08, %u px de #F79A28\n", lightOrange,
-			   darkOnLight);
+		printf("        variante Claire  : %u px de #C97A08, %u px de #F79A28\n", lightOrange, darkOnLight);
 		Check(lightOrange > 0u, "   LA VARIANTE CLAIRE PEINT SA PROPRE VALEUR");
-		CheckEq(darkOnLight, 0u,
-				"   NEGATIF : et la valeur Sombre a DISPARU — ce n'est pas un ajout");
+		CheckEq(darkOnLight, 0u, "   NEGATIF : et la valeur Sombre a DISPARU — ce n'est pas un ajout");
 		Check(clair.fingerprint != sombre.fingerprint, "   les deux images different");
 		table.SetVariant(NkGuiThemeVariant::NK_GuiThemeVariant_Dark);
 
 		// ── (4) UN JETON INCONNU NE DEVIENT PAS NOIR ──────────────────────
-		static const char kUnknown[] =
-			"nkgui 0.3\n"
-			"widgets {\n"
-			"  Button \"ecrire\" {\n"
-			"    label = \"Enregistrer\"\n"
-			"    appearance { fill { color = @jeton.qui.nexiste.pas } }\n"
-			"  }\n"
-			"}\n";
+		static const char kUnknown[] = "nkgui 0.3\n"
+									   "widgets {\n"
+									   "  Button \"ecrire\" {\n"
+									   "    label = \"Enregistrer\"\n"
+									   "    appearance { fill { color = @jeton.qui.nexiste.pas } }\n"
+									   "  }\n"
+									   "}\n";
 		g_keepPixels = true;
 		const Edit unknown = MountText(kUnknown, (uint32)(sizeof(kUnknown) - 1u), 300, 80);
 		g_keepPixels = false;
-		printf("        jeton inconnu : apparencesNonPeintes = %u\n",
-			   unknown.rap.unpaintedAppearances);
+		printf("        jeton inconnu : apparencesNonPeintes = %u\n", unknown.rap.unpaintedAppearances);
 		Check(unknown.rap.unpaintedAppearances > 0u,
 			  "   un jeton inconnu est COMPTE non peint — il ne devient pas noir");
-		CheckEq(CountColorPixels(unknown, 0x000000FFu), 0u,
-				"   NEGATIF : et aucun aplat noir n'a ete invente");
+		CheckEq(CountColorPixels(unknown, 0x000000FFu), 0u, "   NEGATIF : et aucun aplat noir n'a ete invente");
 
 		// ⚠️ « LE REGISTRE GARDE UN POINTEUR » : la table meurt avec ce bloc.
 		//    Laisser son adresse derriere soi est la forme exacte du defaut que
@@ -2254,32 +2245,30 @@ int main(int argc, char **argv) {
 	//     exactement l'etat d'avant. `montes` ne monte que si une fonction de
 	//     NKGui a ete appelee.
 	{
-		static const char kEight[] =
-			"nkgui 0.3\n"
-			"widgets {\n"
-			"  VBox \"colonne\" {\n"
-			"    gap = 4\n"
-			"    NumberField \"nb\"   { bind = essai.nb, min = 0, max = 10, step = 1 }\n"
-			"    Drag \"gliss\"       { bind = essai.gliss, speed = 0.1, min = 0, max = 1 }\n"
-			"    ColorField \"coul\"  { bind = essai.coul, value = \"#F79A28FF\" }\n"
-			"    Switch \"inter\"     { bind = essai.inter, label = \"Simulation\" }\n"
-			"    RadioGroup \"choix\" { bind = essai.choix, options = [\"Solide\", \"Rendu\", "
-			"\"Filaire\"] }\n"
-			"    ImageButton \"img\"  { image = icone_play }\n"
-			"    Table \"tab\"        { columns = [\"Nom\", \"Valeur\"] }\n"
-			"    Stack \"pile\"       { sizeRel = (0.5, 0.2), anchor = Center\n"
-			"      Text \"dessous\"   { text = \"dessous\" }\n"
-			"      Text \"dessus\"    { text = \"dessus\" }\n"
-			"    }\n"
-			"  }\n"
-			"}\n";
+		static const char kEight[] = "nkgui 0.3\n"
+									 "widgets {\n"
+									 "  VBox \"colonne\" {\n"
+									 "    gap = 4\n"
+									 "    NumberField \"nb\"   { bind = essai.nb, min = 0, max = 10, step = 1 }\n"
+									 "    Drag \"gliss\"       { bind = essai.gliss, speed = 0.1, min = 0, max = 1 }\n"
+									 "    ColorField \"coul\"  { bind = essai.coul, value = \"#F79A28FF\" }\n"
+									 "    Switch \"inter\"     { bind = essai.inter, label = \"Simulation\" }\n"
+									 "    RadioGroup \"choix\" { bind = essai.choix, options = [\"Solide\", \"Rendu\", "
+									 "\"Filaire\"] }\n"
+									 "    ImageButton \"img\"  { image = icone_play }\n"
+									 "    Table \"tab\"        { columns = [\"Nom\", \"Valeur\"] }\n"
+									 "    Stack \"pile\"       { sizeRel = (0.5, 0.2), anchor = Center\n"
+									 "      Text \"dessous\"   { text = \"dessous\" }\n"
+									 "      Text \"dessus\"    { text = \"dessus\" }\n"
+									 "    }\n"
+									 "  }\n"
+									 "}\n";
 		g_keepPixels = true;
 		const Edit eight = MountText(kEight, (uint32)(sizeof(kEight) - 1u), 420, 420);
 		g_keepPixels = false;
 		Check(eight.lu, "   le document des huit roles se lit");
-		printf("        widgets=%u montes=%u inconnus=%u attrNonHonores=%u flagsNonAppl=%u\n",
-			   eight.rap.widgets, eight.rap.mounted, eight.rap.unknownRoles,
-			   eight.rap.unhonoredAttributes, eight.rap.unappliedFlags);
+		printf("        widgets=%u montes=%u inconnus=%u attrNonHonores=%u flagsNonAppl=%u\n", eight.rap.widgets,
+			   eight.rap.mounted, eight.rap.unknownRoles, eight.rap.unhonoredAttributes, eight.rap.unappliedFlags);
 		CheckEq(eight.rap.unknownRoles, 0u,
 				"   AUCUN role inconnu — le monteur connait enfin ce que le format accepte");
 		// 1 VBox + 8 roles + 2 Text dans la pile = 11 montages.
@@ -2287,24 +2276,21 @@ int main(int argc, char **argv) {
 		// ⚠️ ET CE QUI N'A PAS D'EQUIVALENT SE COMPTE. `ImageButton.image` nomme
 		//    une ressource que le document ne porte pas ; `Table.flags` n'a pas
 		//    de traduction. Les taire ferait croire qu'ils ont ete honores.
-		Check(eight.rap.unhonoredAttributes > 0u,
-			  "   les attributs sans equivalent sont COMPTES (image)");
+		Check(eight.rap.unhonoredAttributes > 0u, "   les attributs sans equivalent sont COMPTES (image)");
 		Check(eight.pixels > 0u, "   et l'ensemble PEINT");
 
 		// ⚠️ LE ROLE INCONNU RESTE INCONNU — le zero de ce lot se prouve.
 		//    Sans ce cas, « unknownRoles = 0 » pourrait venir d'un compteur
 		//    casse plutot que de huit roles montes.
-		static const char kWrong[] =
-			"nkgui 0.3\n"
-			"widgets {\n"
-			"  VBox \"colonne\" {\n"
-			"    RoleQuiNexistePas \"x\" { }\n"
-			"  }\n"
-			"}\n";
+		static const char kWrong[] = "nkgui 0.3\n"
+									 "widgets {\n"
+									 "  VBox \"colonne\" {\n"
+									 "    RoleQuiNexistePas \"x\" { }\n"
+									 "  }\n"
+									 "}\n";
 		const Edit wrong = MountText(kWrong, (uint32)(sizeof(kWrong) - 1u), 200, 100);
 		printf("        role invente : rolesInconnus = %u\n", wrong.rap.unknownRoles);
-		CheckEq(wrong.rap.unknownRoles, 1u,
-				"   NEGATIF : un role qui n'existe VRAIMENT pas est toujours compte");
+		CheckEq(wrong.rap.unknownRoles, 1u, "   NEGATIF : un role qui n'existe VRAIMENT pas est toujours compte");
 	}
 
 	// =========================================================================
@@ -2317,15 +2303,14 @@ int main(int argc, char **argv) {
 		// Le theme est POSE : `Badge.tone` et le lisere d'axe de `VectorField`
 		// sont des JETONS. Sans table, ils se compteraient non honores -- et le
 		// critere de l'axe ci-dessous le prouve dans les deux sens.
-		static const char kThemeP[] =
-			"nkgui 0.3\n"
-			"theme \"UE5 Rihen\" {\n"
-			"  jeton \"@origine.main\" { sombre = #D8D8D8, sens = \"cle posee a la main\" }\n"
-			"  jeton \"@axe.x\" { sombre = #D2362E, sens = \"l'axe X\" }\n"
-			"  jeton \"@axe.y\" { sombre = #5BA829, sens = \"l'axe Y\" }\n"
-			"  jeton \"@axe.z\" { sombre = #2F7FE0, sens = \"l'axe Z\" }\n"
-			"  jeton \"@accent\" { sombre = #1177D1, sens = \"etat de l'interface\" }\n"
-			"}\n";
+		static const char kThemeP[] = "nkgui 0.3\n"
+									  "theme \"UE5 Rihen\" {\n"
+									  "  jeton \"@origine.main\" { sombre = #D8D8D8, sens = \"cle posee a la main\" }\n"
+									  "  jeton \"@axe.x\" { sombre = #D2362E, sens = \"l'axe X\" }\n"
+									  "  jeton \"@axe.y\" { sombre = #5BA829, sens = \"l'axe Y\" }\n"
+									  "  jeton \"@axe.z\" { sombre = #2F7FE0, sens = \"l'axe Z\" }\n"
+									  "  jeton \"@accent\" { sombre = #1177D1, sens = \"etat de l'interface\" }\n"
+									  "}\n";
 		nkentseu::NkArchive arcP;
 		NkGuiDiag errP;
 		Check(NkGuiArchive::Read(kThemeP, (uint32)(sizeof(kThemeP) - 1u), arcP, errP),
@@ -2336,30 +2321,29 @@ int main(int argc, char **argv) {
 		CheckEq(ratioP.tokens, 5u, "   cinq jetons retenus");
 		NkGuiSetTokens(&tableP);
 
-		static const char kProp[] =
-			"nkgui 0.3\n"
-			"widgets {\n"
-			"  VBox \"colonne\" {\n"
-			"    gap = 4\n"
-			"    ToggleButton \"outil.deplacer\" { label = \"Deplacer\", group = outils_vue }\n"
-			"    ToggleButton \"outil.tourner\"  { label = \"Tourner\",  group = outils_vue, "
-			"value = true }\n"
-			"    Badge \"origine\"        { text = \"M\", tone = origine.main }\n"
-			"    Tile \"facile.marcher\"  { label = \"Marcher\", caption = \"4 pas\" }\n"
-			"    KeyDiamond \"cle\"       { bind = os.bras_g.rotation }\n"
-			"    SplitButton \"outil.famille\" { label = \"Plume\", items = [\"Plume\", "
-			"\"Crayon\"] }\n"
-			"    TimecodeField \"temps\"  { bind = anim.curseur, fps = 24 }\n"
-			"    VectorField \"pos\"      { bind = os.bras_g.position, components = 3 }\n"
-			"    TokenField \"jeton\"     { bind = insp.couleur, value = \"@accent\" }\n"
-			"  }\n"
-			"}\n";
+		static const char kProp[] = "nkgui 0.3\n"
+									"widgets {\n"
+									"  VBox \"colonne\" {\n"
+									"    gap = 4\n"
+									"    ToggleButton \"outil.deplacer\" { label = \"Deplacer\", group = outils_vue }\n"
+									"    ToggleButton \"outil.tourner\"  { label = \"Tourner\",  group = outils_vue, "
+									"value = true }\n"
+									"    Badge \"origine\"        { text = \"M\", tone = origine.main }\n"
+									"    Tile \"facile.marcher\"  { label = \"Marcher\", caption = \"4 pas\" }\n"
+									"    KeyDiamond \"cle\"       { bind = os.bras_g.rotation }\n"
+									"    SplitButton \"outil.famille\" { label = \"Plume\", items = [\"Plume\", "
+									"\"Crayon\"] }\n"
+									"    TimecodeField \"temps\"  { bind = anim.curseur, fps = 24 }\n"
+									"    VectorField \"pos\"      { bind = os.bras_g.position, components = 3 }\n"
+									"    TokenField \"jeton\"     { bind = insp.couleur, value = \"@accent\" }\n"
+									"  }\n"
+									"}\n";
 		g_keepPixels = true;
 		const Edit prop = MountText(kProp, (uint32)(sizeof(kProp) - 1u), 420, 480);
 		g_keepPixels = false;
 		Check(prop.lu, "   le document des roles proposes se lit");
-		printf("        widgets=%u montes=%u inconnus=%u attrNonHonores=%u\n", prop.rap.widgets,
-			   prop.rap.mounted, prop.rap.unknownRoles, prop.rap.unhonoredAttributes);
+		printf("        widgets=%u montes=%u inconnus=%u attrNonHonores=%u\n", prop.rap.widgets, prop.rap.mounted,
+			   prop.rap.unknownRoles, prop.rap.unhonoredAttributes);
 		CheckEq(prop.rap.unknownRoles, 0u, "   AUCUN role inconnu");
 		Check(prop.rap.mounted >= 10u, "   les neuf roles se MONTENT");
 
@@ -2371,8 +2355,7 @@ int main(int argc, char **argv) {
 		const uint32 axeY = CountColorPixels(prop, 0x5BA829FFu);
 		const uint32 zAxis = CountColorPixels(prop, 0x2F7FE0FFu);
 		printf("        liseres d'axe : X=%u px  Y=%u px  Z=%u px\n", axeX, axeY, zAxis);
-		Check(axeX > 0u && axeY > 0u && zAxis > 0u,
-			  "   LES TROIS LISERES D'AXE sont peints, chacun de SA couleur");
+		Check(axeX > 0u && axeY > 0u && zAxis > 0u, "   LES TROIS LISERES D'AXE sont peints, chacun de SA couleur");
 
 		// ── LA PILULE PORTE SON TON ──────────────────────────────────────
 		const uint32 pastille = CountColorPixels(prop, 0xD8D8D8FFu);
@@ -2386,9 +2369,8 @@ int main(int argc, char **argv) {
 		//     Un seul accent pour deux boutons d'un meme groupe.
 		{
 			NkGuiContext ref;
-			const uint32 accent = (((uint32)ref.theme.accent.r) << 24)
-								  | (((uint32)ref.theme.accent.g) << 16)
-								  | (((uint32)ref.theme.accent.b) << 8) | 255u;
+			const uint32 accent = (((uint32)ref.theme.accent.r) << 24) | (((uint32)ref.theme.accent.g) << 16) |
+								  (((uint32)ref.theme.accent.b) << 8) | 255u;
 			const uint32 nAccent = CountColorPixels(prop, accent);
 			printf("        accent du theme : %u px (un seul actif attendu)\n", nAccent);
 			Check(nAccent > 0u, "   l'actif du groupe est peint avec l'accent");
@@ -2402,8 +2384,7 @@ int main(int argc, char **argv) {
 		const Edit noTheme = MountText(kProp, (uint32)(sizeof(kProp) - 1u), 420, 480);
 		g_keepPixels = false;
 		printf("        sans theme : X=%u px, attrNonHonores=%u (contre %u avec)\n",
-			   CountColorPixels(noTheme, 0xD2362EFFu), noTheme.rap.unhonoredAttributes,
-			   prop.rap.unhonoredAttributes);
+			   CountColorPixels(noTheme, 0xD2362EFFu), noTheme.rap.unhonoredAttributes, prop.rap.unhonoredAttributes);
 		CheckEq(CountColorPixels(noTheme, 0xD2362EFFu), 0u,
 				"   NEGATIF : sans theme, AUCUN lisere rouge — ils viennent bien des jetons");
 		Check(noTheme.rap.unhonoredAttributes > prop.rap.unhonoredAttributes,
@@ -2450,13 +2431,11 @@ int main(int argc, char **argv) {
 			"}\n";
 		g_keepPixels = true;
 		const Edit tr = MountText(kTrans, (uint32)(sizeof(kTrans) - 1u), 320, 260);
-		const Edit noPattern =
-			MountText(kNoPattern, (uint32)(sizeof(kNoPattern) - 1u), 320, 260);
+		const Edit noPattern = MountText(kNoPattern, (uint32)(sizeof(kNoPattern) - 1u), 320, 260);
 		g_keepPixels = false;
 		Check(tr.lu && noPattern.lu, "   les deux documents se lisent");
-		printf("        raccourcis=%u infobulles=%u icones=%u manquantes=%u\n",
-			   tr.rap.shownShortcuts, tr.rap.tooltipsSet, tr.rap.requestedIcons,
-			   tr.rap.missingIcons);
+		printf("        raccourcis=%u infobulles=%u icones=%u manquantes=%u\n", tr.rap.shownShortcuts,
+			   tr.rap.tooltipsSet, tr.rap.requestedIcons, tr.rap.missingIcons);
 
 		// ── P8 : le raccourci se DECLARE sans souris ─────────────────────
 		//  ⚠️ DEUX COMPTEURS, ET ILS NE DISENT PAS LA MEME CHOSE.
@@ -2464,13 +2443,11 @@ int main(int argc, char **argv) {
 		//     juge sans souris. `tooltipsSet` exige un survol, et vaut donc
 		//     ZERO ici -- ce zero est un fait, pas un manque.
 		CheckEq(tr.rap.shownShortcuts, 1u, "   P8 : le `shortcut` declare est COMPTE");
-		CheckEq(tr.rap.tooltipsSet, 0u,
-				"   et aucune infobulle posee au repos — elle demande un survol");
+		CheckEq(tr.rap.tooltipsSet, 0u, "   et aucune infobulle posee au repos — elle demande un survol");
 
 		// ── P12 : sans jeu d'icones, on ne peint pas un carre muet ───────
 		CheckEq(tr.rap.requestedIcons, 1u, "   P12 : l'icone demandee est comptee");
-		CheckEq(tr.rap.missingIcons, 1u,
-				"   et SANS jeu pose elle est comptee MANQUANTE — pas de carre muet");
+		CheckEq(tr.rap.missingIcons, 1u, "   et SANS jeu pose elle est comptee MANQUANTE — pas de carre muet");
 
 		// ── P11 : les hachures se VOIENT ─────────────────────────────────
 		//  🔴 ET LES PANNEAUX SONT POSES POUR UNE RAISON MESUREE. Premiere
@@ -2500,19 +2477,15 @@ int main(int argc, char **argv) {
 		// ── LE NEGATIF DU MOTIF INCONNU ──────────────────────────────────
 		//  Un `pattern` que le monteur ne connait pas ne peint pas des hachures
 		//  « par defaut » : il se compte. Peindre un autre motif dirait faux.
-		static const char kUnknownPattern[] =
-			"nkgui 0.3\n"
-			"widgets {\n"
-			"  Panel \"propo\" { size = (200, 60)\n"
-			"    appearance { fill { color = #2A2035 }, pattern = Pointilles }\n"
-			"  }\n"
-			"}\n";
-		const Edit inc =
-			MountText(kUnknownPattern, (uint32)(sizeof(kUnknownPattern) - 1u), 320, 120);
-		printf("        motif inconnu : apparencesNonPeintes = %u\n",
-			   inc.rap.unpaintedAppearances);
-		Check(inc.rap.unpaintedAppearances > 0u,
-			  "   NEGATIF : un motif inconnu est COMPTE, pas remplace par un autre");
+		static const char kUnknownPattern[] = "nkgui 0.3\n"
+											  "widgets {\n"
+											  "  Panel \"propo\" { size = (200, 60)\n"
+											  "    appearance { fill { color = #2A2035 }, pattern = Pointilles }\n"
+											  "  }\n"
+											  "}\n";
+		const Edit inc = MountText(kUnknownPattern, (uint32)(sizeof(kUnknownPattern) - 1u), 320, 120);
+		printf("        motif inconnu : apparencesNonPeintes = %u\n", inc.rap.unpaintedAppearances);
+		Check(inc.rap.unpaintedAppearances > 0u, "   NEGATIF : un motif inconnu est COMPTE, pas remplace par un autre");
 	}
 
 	// =========================================================================
@@ -2527,60 +2500,55 @@ int main(int argc, char **argv) {
 	{
 		// `Categorie` est le composant EXACT du §3.5 de la specification de
 		// NkAnimaEditor : un `Expander` dont le corps accueille des lignes.
-		static const char kSlot[] =
-			"nkgui 0.3\n"
-			"component \"Categorie\" {\n"
-			"  widgets {\n"
-			"    Expander \"categorie\" {\n"
-			"      label = \"?\"\n"
-			"      expanded = true\n"
-			"      Slot \"corps\" { }\n"
-			"    }\n"
-			"  }\n"
-			"}\n"
-			"widgets {\n"
-			"  VBox \"colonne\" {\n"
-			"    Categorie \"transformation\" {\n"
-			"      label = \"Transformation\"\n"
-			"      Button \"anim.inserer\" { label = \"Inserer\" }\n"
-			"      Button \"anim.supprimer\" { label = \"Supprimer\" }\n"
-			"    }\n"
-			"  }\n"
-			"}\n";
+		static const char kSlot[] = "nkgui 0.3\n"
+									"component \"Categorie\" {\n"
+									"  widgets {\n"
+									"    Expander \"categorie\" {\n"
+									"      label = \"?\"\n"
+									"      expanded = true\n"
+									"      Slot \"corps\" { }\n"
+									"    }\n"
+									"  }\n"
+									"}\n"
+									"widgets {\n"
+									"  VBox \"colonne\" {\n"
+									"    Categorie \"transformation\" {\n"
+									"      label = \"Transformation\"\n"
+									"      Button \"anim.inserer\" { label = \"Inserer\" }\n"
+									"      Button \"anim.supprimer\" { label = \"Supprimer\" }\n"
+									"    }\n"
+									"  }\n"
+									"}\n";
 		const Edit av = MountText(kSlot, (uint32)(sizeof(kSlot) - 1u), 320, 220);
 		Check(av.lu, "   le document a `Slot` se lit");
-		printf("        remplis=%u vides=%u sansSlot=%u inconnus=%u montes=%u\n",
-			   av.composants.filledSlots, av.composants.emptySlots,
-			   av.composants.childrenWithoutSlot, av.rap.unknownRoles, av.rap.mounted);
+		printf("        remplis=%u vides=%u sansSlot=%u inconnus=%u montes=%u\n", av.composants.filledSlots,
+			   av.composants.emptySlots, av.composants.childrenWithoutSlot, av.rap.unknownRoles, av.rap.mounted);
 		CheckEq(av.composants.filledSlots, 1u, "   P9 : UN `Slot` rempli");
 		CheckEq(av.composants.childrenWithoutSlot, 0u, "   et aucun enfant perdu");
 		// ⚠️ LE CRITERE QUI COMPTE EST `montes`, PAS LE COMPTEUR DE `Slot`. Les
 		//    deux boutons doivent EXISTER dans l'arbre monte : VBox + Expander +
 		//    2 boutons = 4. Avant P9 il y en avait 2 — et rien ne le disait.
-		Check(av.rap.mounted >= 4u,
-			  "   LES DEUX ENFANTS SONT MONTES — l'accordeon porte ses lignes");
-		CheckEq(av.rap.unknownRoles, 0u,
-				"   et `Slot` n'a pas survecu dans l'arbre (il ferait refuser le document)");
+		Check(av.rap.mounted >= 4u, "   LES DEUX ENFANTS SONT MONTES — l'accordeon porte ses lignes");
+		CheckEq(av.rap.unknownRoles, 0u, "   et `Slot` n'a pas survecu dans l'arbre (il ferait refuser le document)");
 
 		// ── LE NEGATIF : UN PATRON SANS `Slot` NE JETTE PLUS EN SILENCE ──
-		static const char kNoSlot[] =
-			"nkgui 0.3\n"
-			"component \"Categorie\" {\n"
-			"  widgets {\n"
-			"    Expander \"categorie\" { label = \"?\", expanded = true }\n"
-			"  }\n"
-			"}\n"
-			"widgets {\n"
-			"  VBox \"colonne\" {\n"
-			"    Categorie \"transformation\" {\n"
-			"      label = \"Transformation\"\n"
-			"      Button \"anim.inserer\" { label = \"Inserer\" }\n"
-			"    }\n"
-			"  }\n"
-			"}\n";
+		static const char kNoSlot[] = "nkgui 0.3\n"
+									  "component \"Categorie\" {\n"
+									  "  widgets {\n"
+									  "    Expander \"categorie\" { label = \"?\", expanded = true }\n"
+									  "  }\n"
+									  "}\n"
+									  "widgets {\n"
+									  "  VBox \"colonne\" {\n"
+									  "    Categorie \"transformation\" {\n"
+									  "      label = \"Transformation\"\n"
+									  "      Button \"anim.inserer\" { label = \"Inserer\" }\n"
+									  "    }\n"
+									  "  }\n"
+									  "}\n";
 		const Edit without = MountText(kNoSlot, (uint32)(sizeof(kNoSlot) - 1u), 320, 220);
-		printf("        sans `Slot` : sansSlot=%u montes=%u\n",
-			   without.composants.childrenWithoutSlot, without.rap.mounted);
+		printf("        sans `Slot` : sansSlot=%u montes=%u\n", without.composants.childrenWithoutSlot,
+			   without.rap.mounted);
 		CheckEq(without.composants.childrenWithoutSlot, 1u,
 				"   NEGATIF : des enfants sans place sont COMPTES — la faute d'hier, nommee");
 		Check(!without.composants.Own(),
@@ -2590,28 +2558,25 @@ int main(int argc, char **argv) {
 			printf("        refus : %s\n", without.composants.rejected[0].CStr());
 
 		// ── UN `Slot` QUE PERSONNE NE REMPLIT DISPARAIT, ET SE COMPTE ────
-		static const char kEmpty[] =
-			"nkgui 0.3\n"
-			"component \"Categorie\" {\n"
-			"  widgets {\n"
-			"    Expander \"categorie\" { label = \"?\", expanded = true\n"
-			"      Slot \"corps\" { }\n"
-			"    }\n"
-			"  }\n"
-			"}\n"
-			"widgets {\n"
-			"  VBox \"colonne\" {\n"
-			"    Categorie \"vide\" { label = \"Vide\" }\n"
-			"  }\n"
-			"}\n";
+		static const char kEmpty[] = "nkgui 0.3\n"
+									 "component \"Categorie\" {\n"
+									 "  widgets {\n"
+									 "    Expander \"categorie\" { label = \"?\", expanded = true\n"
+									 "      Slot \"corps\" { }\n"
+									 "    }\n"
+									 "  }\n"
+									 "}\n"
+									 "widgets {\n"
+									 "  VBox \"colonne\" {\n"
+									 "    Categorie \"vide\" { label = \"Vide\" }\n"
+									 "  }\n"
+									 "}\n";
 		const Edit empty = MountText(kEmpty, (uint32)(sizeof(kEmpty) - 1u), 320, 160);
-		printf("        `Slot` non rempli : vides=%u inconnus=%u\n",
-			   empty.composants.emptySlots, empty.rap.unknownRoles);
+		printf("        `Slot` non rempli : vides=%u inconnus=%u\n", empty.composants.emptySlots,
+			   empty.rap.unknownRoles);
 		CheckEq(empty.composants.emptySlots, 1u, "   un `Slot` non rempli est COMPTE");
-		CheckEq(empty.rap.unknownRoles, 0u,
-				"   et RETIRE — sinon un role inconnu ferait refuser tout le document");
-		Check(empty.composants.Own(),
-			  "   mais le rapport reste PROPRE : une place facultative n'est pas une faute");
+		CheckEq(empty.rap.unknownRoles, 0u, "   et RETIRE — sinon un role inconnu ferait refuser tout le document");
+		Check(empty.composants.Own(), "   mais le rapport reste PROPRE : une place facultative n'est pas une faute");
 	}
 
 	// =========================================================================
@@ -2626,17 +2591,16 @@ int main(int argc, char **argv) {
 	//     pas. Ce qui est mesurable ici, c'est que la section est LUE, EXPOSEE, et
 	//     que ses fautes sont NOMMEES. L'hote applique.
 	{
-		static const char kLayout[] =
-			"nkgui 0.3\n"
-			"layout \"animation\" {\n"
-			"  dock \"vue\"         center\n"
-			"  dock \"scene\"       left   0.16\n"
-			"  dock \"details\"     right  0.22\n"
-			"  dock \"sequenceur\"  bottom 0.30\n"
-			"}\n"
-			"widgets {\n"
-			"  Text \"titre\" { text = \"Atelier\" }\n"
-			"}\n";
+		static const char kLayout[] = "nkgui 0.3\n"
+									  "layout \"animation\" {\n"
+									  "  dock \"vue\"         center\n"
+									  "  dock \"scene\"       left   0.16\n"
+									  "  dock \"details\"     right  0.22\n"
+									  "  dock \"sequenceur\"  bottom 0.30\n"
+									  "}\n"
+									  "widgets {\n"
+									  "  Text \"titre\" { text = \"Atelier\" }\n"
+									  "}\n";
 		nkentseu::NkArchive arcL;
 		NkGuiDiag errL;
 		Check(NkGuiArchive::Read(kLayout, (uint32)(sizeof(kLayout) - 1u), arcL, errL),
@@ -2645,9 +2609,8 @@ int main(int argc, char **argv) {
 		NkGuiLayoutsReport ratioL;
 		const bool luL = NkGuiReadLayouts(arcL, disp, ratioL);
 		Check(luL, "   la section `layout` est trouvee");
-		printf("        dispositions=%u amarrages=%u cotesInconnus=%u horsBornes=%u centres=%u\n",
-			   ratioL.layouts, ratioL.dockings, ratioL.unknownSides, ratioL.fractionsOutOfBounds,
-			   ratioL.multipleCenters);
+		printf("        dispositions=%u amarrages=%u cotesInconnus=%u horsBornes=%u centres=%u\n", ratioL.layouts,
+			   ratioL.dockings, ratioL.unknownSides, ratioL.fractionsOutOfBounds, ratioL.multipleCenters);
 		CheckEq(ratioL.layouts, 1u, "   UNE disposition");
 		CheckEq(ratioL.dockings, 4u, "   QUATRE amarrages — les quatre lignes `dock`");
 		Check(ratioL.Own(), "   et le rapport est propre");
@@ -2656,28 +2619,25 @@ int main(int argc, char **argv) {
 				  "   la disposition porte son nom, guillemets retires");
 			for (uint32 k = 0; k < 4u; ++k)
 				printf("        %-12s %-7s %.2f\n", disp[0].dockings[k].panel.CStr(),
-					   NkGuiSideName(disp[0].dockings[k].side),
-					   (double)disp[0].dockings[k].fraction);
+					   NkGuiSideName(disp[0].dockings[k].side), (double)disp[0].dockings[k].fraction);
 			Check(disp[0].dockings[0].side == NkGuiSide::NK_GuiSide_Center, "   `vue` au centre");
 			// ⚠️ LE CENTRE N'A PAS DE FRACTION, et c'est un critere : il prend ce
 			//    qui reste. Lui en donner une lui ferait dire deux choses.
 			Check(!disp[0].dockings[0].aFraction, "   et le centre n'a PAS de fraction");
-			Check(disp[0].dockings[1].side == NkGuiSide::NK_GuiSide_Left
-					  && disp[0].dockings[1].fraction > 0.15f
-					  && disp[0].dockings[1].fraction < 0.17f,
+			Check(disp[0].dockings[1].side == NkGuiSide::NK_GuiSide_Left && disp[0].dockings[1].fraction > 0.15f &&
+					  disp[0].dockings[1].fraction < 0.17f,
 				  "   `scene` a gauche a 0,16 — le POINT decimal est lu, pas la virgule");
 			Check(disp[0].dockings[3].side == NkGuiSide::NK_GuiSide_Bottom, "   `sequenceur` en bas");
 		}
 
 		// ── LES TROIS REFUS, ET ILS NE SE CONFONDENT PAS ─────────────────
-		static const char kMistakes[] =
-			"nkgui 0.3\n"
-			"layout \"casse\" {\n"
-			"  dock \"vue\"     center\n"
-			"  dock \"autre\"   center\n"
-			"  dock \"scene\"   gauche_haut 0.16\n"
-			"  dock \"details\" right 1.4\n"
-			"}\n";
+		static const char kMistakes[] = "nkgui 0.3\n"
+										"layout \"casse\" {\n"
+										"  dock \"vue\"     center\n"
+										"  dock \"autre\"   center\n"
+										"  dock \"scene\"   gauche_haut 0.16\n"
+										"  dock \"details\" right 1.4\n"
+										"}\n";
 		nkentseu::NkArchive arcF;
 		NkGuiDiag errF;
 		Check(NkGuiArchive::Read(kMistakes, (uint32)(sizeof(kMistakes) - 1u), arcF, errF),
@@ -2685,13 +2645,12 @@ int main(int argc, char **argv) {
 		NkVector<NkGuiLayoutRule> dispF;
 		NkGuiLayoutsReport ratioF;
 		(void)NkGuiReadLayouts(arcF, dispF, ratioF);
-		printf("        fautes : cotesInconnus=%u horsBornes=%u centresMultiples=%u\n",
-			   ratioF.unknownSides, ratioF.fractionsOutOfBounds, ratioF.multipleCenters);
+		printf("        fautes : cotesInconnus=%u horsBornes=%u centresMultiples=%u\n", ratioF.unknownSides,
+			   ratioF.fractionsOutOfBounds, ratioF.multipleCenters);
 		CheckEq(ratioF.unknownSides, 1u, "   NEGATIF : un cote inconnu est COMPTE, pas devine");
 		CheckEq(ratioF.fractionsOutOfBounds, 1u,
 				"   NEGATIF : une fraction hors ]0,1[ est COMPTEE, pas ramenee dans les bornes");
-		CheckEq(ratioF.multipleCenters, 1u,
-				"   NEGATIF : deux centres sont COMPTES — la zone restante est UNE");
+		CheckEq(ratioF.multipleCenters, 1u, "   NEGATIF : deux centres sont COMPTES — la zone restante est UNE");
 		Check(!ratioF.Own(), "   et le rapport n'est PAS propre");
 		Check(ratioF.rejected.Size() == 3u, "   les trois refus sont NOMMES, un par cause");
 		for (uint32 k = 0; k < (uint32)ratioF.rejected.Size(); ++k)
@@ -2705,5 +2664,6 @@ int main(int argc, char **argv) {
 }
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================

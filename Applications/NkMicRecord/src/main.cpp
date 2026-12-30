@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkMicRecord — outil d'enregistrement micro → WAV (test réel de NkAudioCapture).
 // -----------------------------------------------------------------------------
@@ -8,7 +11,7 @@
 //   NkMicRecord.exe [secondes] [sortie.wav]
 //   ex : NkMicRecord.exe 5 ma_voix.wav
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech (licence : fichier LICENSE à la racine du dépôt)
 // =============================================================================
 #include "NKAudio/NkAudioCapture.h"
 #include "NKAudio/NkDenoiser.h"
@@ -40,7 +43,8 @@ namespace {
 
 	// Encode des frames Float32 interleaved en WAV PCM 16-bit et écrit le fichier.
 	bool WriteWav16(const char *path, const NkVector<float32> &samples, int32 sampleRate, int32 channels) {
-		const nk_uint32 frameCount = channels > 0 ? static_cast<nk_uint32>(samples.Size()) / static_cast<nk_uint32>(channels) : 0;
+		const nk_uint32 frameCount =
+			channels > 0 ? static_cast<nk_uint32>(samples.Size()) / static_cast<nk_uint32>(channels) : 0;
 		const nk_uint32 dataBytes = frameCount * static_cast<nk_uint32>(channels) * 2u; // 16-bit
 		const nk_uint32 byteRate = static_cast<nk_uint32>(sampleRate) * static_cast<nk_uint32>(channels) * 2u;
 
@@ -49,8 +53,8 @@ namespace {
 		PushLE(out, 36u + dataBytes, 4);
 		PushTag(out, "WAVE");
 		PushTag(out, "fmt ");
-		PushLE(out, 16u, 4);								   // taille du chunk fmt
-		PushLE(out, 1u, 2);									   // format = PCM
+		PushLE(out, 16u, 4); // taille du chunk fmt
+		PushLE(out, 1u, 2);	 // format = PCM
 		PushLE(out, static_cast<nk_uint32>(channels), 2);
 		PushLE(out, static_cast<nk_uint32>(sampleRate), 4);
 		PushLE(out, byteRate, 4);

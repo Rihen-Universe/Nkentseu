@@ -1,14 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// CameraMultiDemo.cpp -- Grille 2x2 de cameras simultanees via NkMultiCamera.
-//
-// Refonte OpenGL pur (glad) : utilise GLContext + CameraGLTexture +
-// FullscreenBlit. Aucune dependance NkTexture / NkSprite / NkIRenderer2D.
-//
-// Ouvre jusqu'a 4 cameras via NkMultiCamera et les affiche dans une grille
-// 2x2 (chaque quadrant = un flux). Les quadrants sans camera laissent le
-// fond de clear visible. Echap = quitter.
-// =============================================================================
+/**
+ * @file CameraMultiDemo.cpp
+ * @brief CameraMultiDemo.cpp -- Grille 2x2 de cameras simultanees via NkMultiCamera.
+ * @details Refonte OpenGL pur (glad) : utilise GLContext + CameraGLTexture +
+ *          FullscreenBlit. Aucune dependance NkTexture / NkSprite / NkIRenderer2D.
+ *
+ *          Ouvre jusqu'a 4 cameras via NkMultiCamera et les affiche dans une grille
+ *          2x2 (chaque quadrant = un flux). Les quadrants sans camera laissent le
+ *          fond de clear visible. Echap = quitter.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "Multi/CameraMultiDemo.h"
 

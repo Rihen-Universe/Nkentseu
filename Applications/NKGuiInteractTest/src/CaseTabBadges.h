@@ -1,9 +1,16 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUIINTERACTTEST_CASETABBADGES_H__
+#define __NKENTSEU_NKGUIINTERACTTEST_CASETABBADGES_H__
+
 // -----------------------------------------------------------------------------
 // @File    CaseTabBadges.h
 // @Brief   (b22) Une barre d'onglets sait-elle être un rail de pastilles —
 //          carrée, refermable, et sans tenir la sélection ?
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // =============================================================================
@@ -54,8 +61,7 @@ static void CaseTabBadges() {
 			int32 activeSeen = -1;
 	};
 
-	auto hook = [](NkGuiContext &, const NkRect &r, int32 index, bool active, bool,
-					  void *u) {
+	auto hook = [](NkGuiContext &, const NkRect &r, int32 index, bool active, bool, void *u) {
 		auto *v = static_cast<Vu *>(u);
 		++v->calls;
 		v->last = r;
@@ -72,8 +78,7 @@ static void CaseTabBadges() {
 	const NkRect kCol{0.f, 0.f, 28.f, 300.f};
 
 	/// Une image complete sur une colonne de 28 px, comme le rail.
-	auto image = [&](NkGuiContext &ctx, const NkGuiTabBarOptions &opt, NkVec2 souris,
-					 bool bouton) -> int32 {
+	auto image = [&](NkGuiContext &ctx, const NkGuiTabBarOptions &opt, NkVec2 souris, bool bouton) -> int32 {
 		ctx.input.mousePos = souris;
 		ctx.input.mouseDown[0] = bouton;
 		ctx.BeginFrame(1.f / 60.f);
@@ -103,11 +108,10 @@ static void CaseTabBadges() {
 		opt.icon = hook;
 		opt.iconUser = &vu;
 		(void)image(ctx, opt, {-500.f, -500.f}, false);
-		printf("        appels du crochet = %u ; cote min = %.1f, max = %.1f\n", vu.calls,
-			   (double)vu.minSide, (double)vu.maxSide);
+		printf("        appels du crochet = %u ; cote min = %.1f, max = %.1f\n", vu.calls, (double)vu.minSide,
+			   (double)vu.maxSide);
 		Check(vu.calls == 3u, "(p1) le crochet est appele UNE fois par pastille");
-		Check(vu.minSide > 27.f && vu.maxSide < 29.f,
-			  "(p1) et le rectangle est CARRE, au cote demande");
+		Check(vu.minSide > 27.f && vu.maxSide < 29.f, "(p1) et le rectangle est CARRE, au cote demande");
 
 		// ── (p4) LES PASTILLES SONT DANS LE RELEVE ────────────────────
 		int32 nTabs = 0;
@@ -119,8 +123,7 @@ static void CaseTabBadges() {
 					++nTabs;
 		}
 		printf("        notes de nature `Onglet` = %d\n", nTabs);
-		Check(nTabs == 3,
-			  "(p4) LES PASTILLES ENTRENT DANS LE RELEVE -- elles n'y etaient pas");
+		Check(nTabs == 3, "(p4) LES PASTILLES ENTRENT DANS LE RELEVE -- elles n'y etaient pas");
 	}
 
 	// ── (p2) REFERMABLE : cliquer l'actif rend -1 ──────────────────────
@@ -153,8 +156,7 @@ static void CaseTabBadges() {
 		(void)image(ctx, opt, outOfTwo, true);
 		const int32 afterSecond = image(ctx, opt, outOfTwo, false);
 		printf("        apres un second clic au meme endroit : %d (attendu -1)\n", afterSecond);
-		Check(afterSecond == -1,
-			  "(p2) REFERMABLE : recliquer la pastille ACTIVE la deselectionne");
+		Check(afterSecond == -1, "(p2) REFERMABLE : recliquer la pastille ACTIVE la deselectionne");
 	}
 
 	// ── (p2b) LE NEGATIF : sans `refermable`, l'onglet RESTE ───────────
@@ -172,8 +174,7 @@ static void CaseTabBadges() {
 		const int32 un = image(ctx, opt, outOfTwo, false);
 		(void)image(ctx, opt, outOfTwo, true);
 		const int32 two = image(ctx, opt, outOfTwo, false);
-		printf("        [sans refermable] premier clic : %d, second : %d (attendu le meme)\n", un,
-			   two);
+		printf("        [sans refermable] premier clic : %d, second : %d (attendu le meme)\n", un, two);
 		Check(two >= 0, "(p2b) NEGATIF : sans `refermable`, un onglet ne se deselectionne PAS");
 		Check(two == un, "(p2b) et il reste le MEME onglet");
 	}
@@ -223,5 +224,8 @@ static void CaseTabBadges() {
 }
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
+
+#endif // __NKENTSEU_NKGUIINTERACTTEST_CASETABBADGES_H__

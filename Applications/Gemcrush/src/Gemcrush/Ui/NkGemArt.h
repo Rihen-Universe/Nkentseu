@@ -1,32 +1,30 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Gemcrush/Ui/NkGemArt.h
-// DESCRIPTION: Dessin d'UNE gemme, style « jeu vidéo » — volume, facettes,
-//              reflet spéculaire, ombre portée, halo de sélection et marqueurs
-//              de gemme spéciale.
-//
-//              POURQUOI UNE COUCHE SÉPARÉE : NkGem porte la LOGIQUE (couleur,
-//              état, animation) ; NkGemArt porte l'APPARENCE. Redessiner le
-//              jeu (thème, saison, mode daltonien) ne touche donc jamais aux
-//              règles, et tester les règles ne demande aucun pixel.
-//
-//              Tout passe par NkGuiDrawList (NKGui) : c'est la liste de dessin
-//              du moteur, déjà rendue par NkGuiCanvasBackend sur les 5 dorsales
-//              (OpenGL, Vulkan, DX11, DX12, logiciel) et donc sur PC comme sur
-//              Android / iOS / HarmonyOS. Aucune primitive n'est réécrite ici.
-//
-//              POINT D'EXTENSION : une nouvelle silhouette s'ajoute dans
-//              BuildOutline() (NkGemArt.cpp) ; un nouveau marqueur de gemme
-//              spéciale dans DrawSpecialOverlay().
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-08-27
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGemArt.h
+ * @brief FICHIER: Gemcrush/Ui/NkGemArt.h
+ *        Dessin d'UNE gemme, style « jeu vidéo » — volume, facettes,
+ *        reflet spéculaire, ombre portée, halo de sélection et marqueurs
+ *        de gemme spéciale.
+ * @details POURQUOI UNE COUCHE SÉPARÉE : NkGem porte la LOGIQUE (couleur,
+ *          état, animation) ; NkGemArt porte l'APPARENCE. Redessiner le
+ *          jeu (thème, saison, mode daltonien) ne touche donc jamais aux
+ *          règles, et tester les règles ne demande aucun pixel.
+ *
+ *          Tout passe par NkGuiDrawList (NKGui) : c'est la liste de dessin
+ *          du moteur, déjà rendue par NkGuiCanvasBackend sur les 5 dorsales
+ *          (OpenGL, Vulkan, DX11, DX12, logiciel) et donc sur PC comme sur
+ *          Android / iOS / HarmonyOS. Aucune primitive n'est réécrite ici.
+ *
+ *          POINT D'EXTENSION : une nouvelle silhouette s'ajoute dans
+ *          BuildOutline() (NkGemArt.cpp) ; un nouveau marqueur de gemme
+ *          spéciale dans DrawSpecialOverlay().
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
-#ifndef NKENTSEU_GAME_UI_NKGEMART_H
-#define NKENTSEU_GAME_UI_NKGEMART_H
+#ifndef __NKENTSEU_GEMCRUSH_NKGEMART_H__
+#define __NKENTSEU_GEMCRUSH_NKGEMART_H__
 
 #include "NKGui/Core/NkGuiDrawList.h"
 #include "Gemcrush/NkGem.h"
@@ -48,7 +46,7 @@ namespace nkentseu {
 
 					float32 scale = 1.f; ///< animation (apparition / disparition)
 					float32 alpha = 1.f; ///< fondu
-					float32 lift = 0.f;  ///< 0..1 : gemme « soulevée » (sélectionnée / glissée)
+					float32 lift = 0.f;	 ///< 0..1 : gemme « soulevée » (sélectionnée / glissée)
 
 					bool selected = false;
 					bool hovered = false;
@@ -97,4 +95,4 @@ namespace nkentseu {
 	} // namespace game
 } // namespace nkentseu
 
-#endif // NKENTSEU_GAME_UI_NKGEMART_H
+#endif // __NKENTSEU_GEMCRUSH_NKGEMART_H__

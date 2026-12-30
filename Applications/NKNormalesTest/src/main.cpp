@@ -1,43 +1,43 @@
-// =============================================================================
-// Applications/NKNormalesTest/src/main.cpp
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// POURQUOI CE PROGRAMME EXISTE
-// -----------------------------------------------------------------------------
-// `RecomputeNormals` est l'une des vingt-et-une fonctions qui dependent de la
-// SOUDURE des sommets coincidents : elle moyenne les normales des faces
-// incidentes a l'identite SOUDEE. Si la soudure disparait, chaque coin se
-// retrouve seul, la moyenne porte sur une seule face, et TOUT OMBRAGE LISSE
-// DISPARAIT -- une sphere devient un tas de facettes.
-//
-// Or cette fonction n'avait AUCUN banc. Sa regression se verrait a l'œil, sur
-// une sphere, et personne ne regarde une sphere a chaque commit. C'est donc la
-// dependance dont la casse serait la plus visible pour l'utilisateur et la moins
-// signalee par l'outillage -- exactement le pire des deux.
-//
-// LE CRITERE NE DEPEND D'AUCUNE VALEUR ENREGISTREE
-// -----------------------------------------------------------------------------
-// Pas d'empreinte de reference a maintenir, pas de fichier a regenerer : sur une
-// sphere CENTREE A L'ORIGINE, la normale lissee d'un sommet doit etre COLINEAIRE
-// a sa position normalisee. C'est une propriete geometrique, vraie quelle que
-// soit la finesse du maillage, et qu'aucune valeur en dur ne peut perimer.
-// Un attendu en dur se perime sans prevenir ; une propriete, non.
-//
-// ET LE NEGATIF EST DANS LA MEME MESURE
-// -----------------------------------------------------------------------------
-// Sur un CUBE, cette colinearite est FAUSSE par construction (les normales
-// lissees d'un coin pointent vers la diagonale, pas vers le coin). Le banc exige
-// donc que la sphere passe ET que le cube echoue : un critere qui serait vert
-// sur les deux ne mesurerait pas la colinearite, il mesurerait qu'il existe des
-// normales.
-//
-// CE QU'IL NE MESURE PAS
-// -----------------------------------------------------------------------------
-//   * l'ombrage a l'ecran : il n'y a ni GPU ni image ici, seulement les normales
-//     calculees sur le maillage editable ;
-//   * l'ombrage FLAT (Shade Flat), qui dedouble les coins a l'affichage et suit
-//     un autre chemin.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief POURQUOI CE PROGRAMME EXISTE
+ * @details `RecomputeNormals` est l'une des vingt-et-une fonctions qui dependent de la
+ *          SOUDURE des sommets coincidents : elle moyenne les normales des faces
+ *          incidentes a l'identite SOUDEE. Si la soudure disparait, chaque coin se
+ *          retrouve seul, la moyenne porte sur une seule face, et TOUT OMBRAGE LISSE
+ *          DISPARAIT -- une sphere devient un tas de facettes.
+ *
+ *          Or cette fonction n'avait AUCUN banc. Sa regression se verrait a l'œil, sur
+ *          une sphere, et personne ne regarde une sphere a chaque commit. C'est donc la
+ *          dependance dont la casse serait la plus visible pour l'utilisateur et la moins
+ *          signalee par l'outillage -- exactement le pire des deux.
+ *
+ *          LE CRITERE NE DEPEND D'AUCUNE VALEUR ENREGISTREE
+ *
+ *          Pas d'empreinte de reference a maintenir, pas de fichier a regenerer : sur une
+ *          sphere CENTREE A L'ORIGINE, la normale lissee d'un sommet doit etre COLINEAIRE
+ *          a sa position normalisee. C'est une propriete geometrique, vraie quelle que
+ *          soit la finesse du maillage, et qu'aucune valeur en dur ne peut perimer.
+ *          Un attendu en dur se perime sans prevenir ; une propriete, non.
+ *
+ *          ET LE NEGATIF EST DANS LA MEME MESURE
+ *
+ *          Sur un CUBE, cette colinearite est FAUSSE par construction (les normales
+ *          lissees d'un coin pointent vers la diagonale, pas vers le coin). Le banc exige
+ *          donc que la sphere passe ET que le cube echoue : un critere qui serait vert
+ *          sur les deux ne mesurerait pas la colinearite, il mesurerait qu'il existe des
+ *          normales.
+ *
+ *          CE QU'IL NE MESURE PAS
+ *
+ *            * l'ombrage a l'ecran : il n'y a ni GPU ni image ici, seulement les normales
+ *              calculees sur le maillage editable ;
+ *            * l'ombrage FLAT (Shade Flat), qui dedouble les coins a l'affichage et suit
+ *              un autre chemin.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Mesh/NkEditMesh.h"
 
 #include <stdio.h>
@@ -64,8 +64,7 @@ namespace {
 	// `static` dans son propre main.cpp, donc hors d'atteinte : celui-ci est
 	// minimal et n'a qu'un seul devoir -- produire une sphere dont chaque sommet
 	// est a distance 1 de l'origine, ce que le banc VERIFIE avant de s'en servir.
-	void MakeSphere(uint32 stacks, uint32 slices, NkVector<NkVertex3D> &v,
-					NkVector<uint32> &idx) {
+	void MakeSphere(uint32 stacks, uint32 slices, NkVector<NkVertex3D> &v, NkVector<uint32> &idx) {
 		v.Clear();
 		idx.Clear();
 		const float32 kPi = 3.14159265358979f;
@@ -83,18 +82,22 @@ namespace {
 		for (uint32 i = 0; i < stacks; ++i)
 			for (uint32 j = 0; j < slices; ++j) {
 				const uint32 a = i * (slices + 1) + j, b = a + slices + 1;
-				idx.PushBack(a); idx.PushBack(b); idx.PushBack(a + 1);
-				idx.PushBack(a + 1); idx.PushBack(b); idx.PushBack(b + 1);
+				idx.PushBack(a);
+				idx.PushBack(b);
+				idx.PushBack(a + 1);
+				idx.PushBack(a + 1);
+				idx.PushBack(b);
+				idx.PushBack(b + 1);
 			}
 	}
 
 	void MakeCube(NkVector<NkVertex3D> &v, NkVector<uint32> &idx) {
 		v.Clear();
 		idx.Clear();
-		static const float32 P[8][3] = {{-1,-1,-1},{1,-1,-1},{1,1,-1},{-1,1,-1},
-										{-1,-1,1},{1,-1,1},{1,1,1},{-1,1,1}};
-		static const uint32 F[12][3] = {{0,2,1},{0,3,2},{4,5,6},{4,6,7},{0,1,5},{0,5,4},
-										{2,3,7},{2,7,6},{1,2,6},{1,6,5},{0,4,7},{0,7,3}};
+		static const float32 P[8][3] = {{-1, -1, -1}, {1, -1, -1}, {1, 1, -1}, {-1, 1, -1},
+										{-1, -1, 1},  {1, -1, 1},  {1, 1, 1},  {-1, 1, 1}};
+		static const uint32 F[12][3] = {{0, 2, 1}, {0, 3, 2}, {4, 5, 6}, {4, 6, 7}, {0, 1, 5}, {0, 5, 4},
+										{2, 3, 7}, {2, 7, 6}, {1, 2, 6}, {1, 6, 5}, {0, 4, 7}, {0, 7, 3}};
 		for (int32 i = 0; i < 8; ++i) {
 			NkVertex3D vt;
 			vt.pos = {P[i][0], P[i][1], P[i][2]};
@@ -159,8 +162,7 @@ int main() {
 				pireR = e;
 		}
 		char q[128];
-		snprintf(q, sizeof(q), "Z1 tous les sommets a distance 1 de l'origine (pire ecart %.6f)",
-				 (double)pireR);
+		snprintf(q, sizeof(q), "Z1 tous les sommets a distance 1 de l'origine (pire ecart %.6f)", (double)pireR);
 		Cas(pireR < 1e-5f, q);
 	}
 
@@ -172,9 +174,7 @@ int main() {
 	{
 		const float32 pire = PireColinearite(sphere);
 		char q[160];
-		snprintf(q, sizeof(q),
-				 "P1 la PIRE colinearite vaut %.6f (attendu > 0,999 ; 1 = parfait)",
-				 (double)pire);
+		snprintf(q, sizeof(q), "P1 la PIRE colinearite vaut %.6f (attendu > 0,999 ; 1 = parfait)", (double)pire);
 		// 0,999 n'est pas un seuil de confort : sur une sphere a 24x24, l'ecart
 		// theorique du au maillage est de l'ordre de 1e-3 au pole. Un seuil plus
 		// serre rougirait sur un maillage correct -- un attendu en dur se perime,
@@ -197,9 +197,7 @@ int main() {
 	{
 		const float32 pire = PireColinearite(cube);
 		char q[180];
-		snprintf(q, sizeof(q),
-				 "N1 la pire colinearite du cube vaut %.6f : elle DOIT etre loin de 1",
-				 (double)pire);
+		snprintf(q, sizeof(q), "N1 la pire colinearite du cube vaut %.6f : elle DOIT etre loin de 1", (double)pire);
 		// Si ce critere passait aussi sur le cube, P1 ne mesurerait pas la
 		// colinearite -- il mesurerait qu'il existe des normales.
 		Cas(pire < 0.99f, q);
@@ -207,8 +205,7 @@ int main() {
 	{
 		const float32 e = PireEcartUnite(cube);
 		char q[150];
-		snprintf(q, sizeof(q),
-				 "N2 mais les normales du cube restent unitaires (pire ecart %.6f)", (double)e);
+		snprintf(q, sizeof(q), "N2 mais les normales du cube restent unitaires (pire ecart %.6f)", (double)e);
 		Cas(e < 1e-4f, q);
 	}
 
@@ -235,9 +232,8 @@ int main() {
 					++divergentes;
 			}
 		char q[190];
-		snprintf(q, sizeof(q),
-				 "S1 %u paires de sommets coincidents, %u portent des normales DIFFERENTES",
-				 paires, divergentes);
+		snprintf(q, sizeof(q), "S1 %u paires de sommets coincidents, %u portent des normales DIFFERENTES", paires,
+				 divergentes);
 		// `paires > 0` fait partie du critere : une sphere UV referme sa derniere
 		// tranche sur la premiere, il y EN A. Si ce compte tombait a zero, le
 		// critere serait vert sans rien avoir teste.

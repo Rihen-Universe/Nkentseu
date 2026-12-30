@@ -1,57 +1,59 @@
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NkDemoDepliageUV/src/main.cpp
-// -----------------------------------------------------------------------------
-// NkDemoDepliageUV — LE DEPLIAGE UV, A L'ECRAN.
-//
-// CE QU'ELLE MONTRE : une sphere couverte d'un DAMIER. Le damier est le seul
-// juge honnete d'un depliage : ses carreaux sont carres et de meme taille dans
-// l'atlas, donc tout ce qu'on voit d'etire, d'ecrase ou de hache vient du
-// depliage, pas du dessin.
-//    [BRUT]    les UV spheriques naturelles -- la reference ;
-//    [DEPLIE]  les UV calculees par `NkUVUnwrapAuto` (coutures automatiques,
-//              de-soudure, LSCM).
-// ESPACE bascule. La difference doit se VOIR.
-//
-// -- POURQUOI UNE SPHERE CONSTRUITE EN CODE, ET PAS UN OBJET GENERE ------------
-// TRANCHE LE 26/09 : la demo FABRIQUE son sujet, elle ne le charge pas. La
-// version precedente cherchait `logs_genia3d/crea/...`, un dossier NON VERSIONNE
-// qui n'existe que dans l'arbre ou il a ete produit. Chez Rodolf elle ne trouvait
-// rien. C'est le troisieme defaut de cette forme en une journee -- `NkRihenLogo.h`
-// cassait trois applications chez tout le monde sauf son auteur.
-// UNE DEMO DONT L'ACTIF N'EST PAS DANS LE DEPOT N'EST PAS LIVRABLE.
-// Et la sphere n'est pas un pis-aller : c'est une surface FERMEE, de genre 0,
-// aux sommets SOUDES -- exactement ce qu'un maillage importe presente au
-// deplieur. Elle exerce la chaine entiere, et elle est identique partout.
-//
-// -- TROIS CHEMINS DANS UNE SEULE FENETRE, TROIS TEMOINS -----------------------
-// Cette fenetre melange trois piles qui ne se ressemblent pas :
-//    (1) rectangles `NkRender2D`   -- enregistres en direct dans le tampon ;
-//    (2) texte                     -- par `NkOverlayRenderer`, dans sa passe ;
-//    (3) geometrie 3D              -- par le GRAPHE de rendu, passe `Geometry`.
-// J'ai deja paye deux fois de les confondre : « le bandeau est peint donc le
-// dorsal marche » ne dit rien de (2) ni de (3). Chaque chemin a donc son temoin,
-// et chaque temoin se mute seul. Un temoin qui couvre deux chemins ne dira
-// jamais lequel a lache.
-//
-// -- CE QUI PROUVERAIT QUE C'EST CASSE (a chercher, pas a admirer) -------------
-//   * le carre MAGENTA en bas a gauche manque      -> chemin (1) mort ;
-//   * le texte manque alors que le carre est la    -> chemin (2) mort ;
-//   * la sphere GRISE de gauche manque             -> chemin (3) mort, et le
-//     defaut n'est pas dans mon maillage : cette sphere-la est construite par le
-//     MOTEUR, sans materiau de moi ;
-//   * ma sphere damier manque alors que la grise est la -> le defaut est dans
-//     MON maillage ou MON materiau, pas dans la scene ;
-//   * [BRUT] et [DEPLIE] donnent la meme image     -> les UV calculees
-//     n'arrivent pas jusqu'au GPU ;
-//   * le damier est un confetti de carreaux sans continuite -> le depliage a
-//     eclate le maillage en un ilot par triangle. C'est l'ETAT MESURE
-//     aujourd'hui, c'est attendu, et c'est ce que la strategie de coupe doit
-//     corriger.
-//
-// Le journal `logs/app.log` (lignes `[demo-uv]`) dit ce que la demo CROIT
-// dessiner. Lancer depuis la RACINE de l'arbre.
-// -----------------------------------------------------------------------------
+/**
+ * @file main.cpp
+ * @brief @File    Applications/NkDemoDepliageUV/src/main.cpp
+ * @details NkDemoDepliageUV — LE DEPLIAGE UV, A L'ECRAN.
+ *
+ *          CE QU'ELLE MONTRE : une sphere couverte d'un DAMIER. Le damier est le seul
+ *          juge honnete d'un depliage : ses carreaux sont carres et de meme taille dans
+ *          l'atlas, donc tout ce qu'on voit d'etire, d'ecrase ou de hache vient du
+ *          depliage, pas du dessin.
+ *             [BRUT]    les UV spheriques naturelles -- la reference ;
+ *             [DEPLIE]  les UV calculees par `NkUVUnwrapAuto` (coutures automatiques,
+ *                       de-soudure, LSCM).
+ *          ESPACE bascule. La difference doit se VOIR.
+ *
+ *          -- POURQUOI UNE SPHERE CONSTRUITE EN CODE, ET PAS UN OBJET GENERE ------------
+ *          TRANCHE LE 26/09 : la demo FABRIQUE son sujet, elle ne le charge pas. La
+ *          version precedente cherchait `logs_genia3d/crea/...`, un dossier NON VERSIONNE
+ *          qui n'existe que dans l'arbre ou il a ete produit. Chez Rodolf elle ne trouvait
+ *          rien. C'est le troisieme defaut de cette forme en une journee -- `NkRihenLogo.h`
+ *          cassait trois applications chez tout le monde sauf son auteur.
+ *          UNE DEMO DONT L'ACTIF N'EST PAS DANS LE DEPOT N'EST PAS LIVRABLE.
+ *          Et la sphere n'est pas un pis-aller : c'est une surface FERMEE, de genre 0,
+ *          aux sommets SOUDES -- exactement ce qu'un maillage importe presente au
+ *          deplieur. Elle exerce la chaine entiere, et elle est identique partout.
+ *
+ *          -- TROIS CHEMINS DANS UNE SEULE FENETRE, TROIS TEMOINS -----------------------
+ *          Cette fenetre melange trois piles qui ne se ressemblent pas :
+ *             (1) rectangles `NkRender2D`   -- enregistres en direct dans le tampon ;
+ *             (2) texte                     -- par `NkOverlayRenderer`, dans sa passe ;
+ *             (3) geometrie 3D              -- par le GRAPHE de rendu, passe `Geometry`.
+ *          J'ai deja paye deux fois de les confondre : « le bandeau est peint donc le
+ *          dorsal marche » ne dit rien de (2) ni de (3). Chaque chemin a donc son temoin,
+ *          et chaque temoin se mute seul. Un temoin qui couvre deux chemins ne dira
+ *          jamais lequel a lache.
+ *
+ *          -- CE QUI PROUVERAIT QUE C'EST CASSE (a chercher, pas a admirer) -------------
+ *            * le carre MAGENTA en bas a gauche manque      -> chemin (1) mort ;
+ *            * le texte manque alors que le carre est la    -> chemin (2) mort ;
+ *            * la sphere GRISE de gauche manque             -> chemin (3) mort, et le
+ *              defaut n'est pas dans mon maillage : cette sphere-la est construite par le
+ *              MOTEUR, sans materiau de moi ;
+ *            * ma sphere damier manque alors que la grise est la -> le defaut est dans
+ *              MON maillage ou MON materiau, pas dans la scene ;
+ *            * [BRUT] et [DEPLIE] donnent la meme image     -> les UV calculees
+ *              n'arrivent pas jusqu'au GPU ;
+ *            * le damier est un confetti de carreaux sans continuite -> le depliage a
+ *              eclate le maillage en un ilot par triangle. C'est l'ETAT MESURE
+ *              aujourd'hui, c'est attendu, et c'est ce que la strategie de coupe doit
+ *              corriger.
+ *
+ *          Le journal `logs/app.log` (lignes `[demo-uv]`) dit ce que la demo CROIT
+ *          dessiner. Lancer depuis la RACINE de l'arbre.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <NKWindow/Core/NkMain.h>
 #include <NKWindow/Core/NkWindow.h>
 #include <NKEvent/NkEventDispatcher.h>
@@ -133,8 +135,8 @@ static void FabriquerDamier(uint8 *px, uint32 n, uint32 carreaux) {
 // -- LA SPHERE, CONSTRUITE EN CODE ---------------------------------------------
 // Sommets SOUDES le long des paralleles, comme un import : c'est justement la
 // condition que le deplieur doit affronter (coins soudes, surface fermee).
-static void FabriquerSphere(NkVector<NkVertex3D> &v, NkVector<uint32> &idx, uint32 piles,
-							uint32 tranches, float32 rayon) {
+static void FabriquerSphere(NkVector<NkVertex3D> &v, NkVector<uint32> &idx, uint32 piles, uint32 tranches,
+							float32 rayon) {
 	v.Clear();
 	idx.Clear();
 	for (uint32 i = 0; i <= piles; ++i) {
@@ -241,8 +243,8 @@ int nkmain(const NkEntryState &state) {
 		const double ms = chrono.Elapsed().ToMilliseconds();
 		if (!ok) {
 			snprintf(ligne1, sizeof(ligne1), "DEPLIAGE REFUSE : %s", NkUVRefusalName(res.refusal));
-			snprintf(ligne2, sizeof(ligne2), "euler trouve = %d   coins soudes = %u   (%.0f ms)",
-					 res.eulerRefusal, res.weldedCorners, ms);
+			snprintf(ligne2, sizeof(ligne2), "euler trouve = %d   coins soudes = %u   (%.0f ms)", res.eulerRefusal,
+					 res.weldedCorners, ms);
 			snprintf(ligne3, sizeof(ligne3), "ce n'est pas une panne : le module refuse et dit pourquoi");
 		} else {
 			NkVector<NkVertex3D> ov;
@@ -256,13 +258,12 @@ int nkmain(const NkEntryState &state) {
 			md.indices = oi.Data();
 			md.indexCount = (uint32)oi.Size();
 			mDeplie = meshes->Create(md);
-			const float32 tpi =
-				res.islandCount ? (float32)res.distortion.triCount / (float32)res.islandCount : 0.f;
+			const float32 tpi = res.islandCount ? (float32)res.distortion.triCount / (float32)res.islandCount : 0.f;
 			snprintf(ligne1, sizeof(ligne1), "DEPLIE en %.0f ms   ilots = %u   %.1f triangle(s)/ilot", ms,
 					 res.islandCount, (double)tpi);
 			snprintf(ligne2, sizeof(ligne2), "aire moy %.3f max %.1f   angle moy %.1f max %.1f deg",
-					 (double)res.distortion.areaMean, (double)res.distortion.areaMax,
-					 (double)res.distortion.angleMean, (double)res.distortion.angleMax);
+					 (double)res.distortion.areaMean, (double)res.distortion.areaMax, (double)res.distortion.angleMean,
+					 (double)res.distortion.angleMax);
 			snprintf(ligne3, sizeof(ligne3), "recouvrement %u paire(s)   coutures %u/%u retrouvees",
 					 bilan.pairesRecouvrement, bilan.couturesRetrouvees, bilan.coutures);
 		}
@@ -335,12 +336,12 @@ int nkmain(const NkEntryState &state) {
 		if (GetModuleFileNameW(nullptr, w, 1024) > 0)
 			WideCharToMultiByte(CP_UTF8, 0, w, -1, chemin, (int)sizeof(chemin), nullptr, nullptr);
 #endif
-		logger.Info("[demo-uv] IDENTITE : commit {0} · compile le {1} a {2} · {3}\n",
-					NK_DEMO_COMMIT, __DATE__, __TIME__, chemin);
+		logger.Info("[demo-uv] IDENTITE : commit {0} · compile le {1} a {2} · {3}\n", NK_DEMO_COMMIT, __DATE__,
+					__TIME__, chemin);
 	}
 	logger.Info("[demo-uv] --- ce que la demo croit dessiner ---\n");
-	logger.Info("[demo-uv] sujet        : sphere construite en code, {0} sommets {1} indices\n",
-				(uint32)sv.Size(), (uint32)si.Size());
+	logger.Info("[demo-uv] sujet        : sphere construite en code, {0} sommets {1} indices\n", (uint32)sv.Size(),
+				(uint32)si.Size());
 	logger.Info("[demo-uv] police       : {0}\n", police.IsValid() ? "VALIDE" : "INVALIDE");
 	logger.Info("[demo-uv] surcouche    : {0}\n", overlay ? "presente" : "NULLE -- aucun texte possible");
 	logger.Info("[demo-uv] damier       : {0}\n", texDamier.IsValid() ? "VALIDE" : "INVALIDE");
@@ -549,9 +550,8 @@ int nkmain(const NkEntryState &state) {
 			if ((++sIm % 30u) == 0u || anormal) {
 				logger.Info("[demo-uv] angle={0} deg  cam=({1} {2} {3})  soumis={4} ecartes={5}{6}\n",
 							(int32)(angle * 57.2957795f) % 360, sctx.camera.GetPosition().x,
-							sctx.camera.GetPosition().y, sctx.camera.GetPosition().z,
-							cs2.opaqueSubmitted, cs2.opaqueCulled,
-							anormal ? "   <-- ECARTE : la geometrie disparait a cet angle" : "");
+							sctx.camera.GetPosition().y, sctx.camera.GetPosition().z, cs2.opaqueSubmitted,
+							cs2.opaqueCulled, anormal ? "   <-- ECARTE : la geometrie disparait a cet angle" : "");
 			}
 		}
 
@@ -559,15 +559,14 @@ int nkmain(const NkEntryState &state) {
 			// APRES COUP, et par chemin. « je vais dessiner » ne prouve rien.
 			logger.Info("[demo-uv] image {0} : 3D scene_ouverte={1} maillage={2} materiau={3} | "
 						"2D rectangles emis | texte par surcouche={4} | vue {5}x{6}\n",
-						tracees, r3d->IsInScene() ? "oui" : "NON",
-						courant.IsValid() ? "valide" : "INVALIDE",
+						tracees, r3d->IsInScene() ? "oui" : "NON", courant.IsValid() ? "valide" : "INVALIDE",
 						dc.material.IsValid() ? "valide" : "INVALIDE", overlay ? "oui" : "NON", W, H);
 			// LE CHIFFRE QUI AURAIT TOUT DIT EN UNE LIGNE, et que je n'avais pas
 			// demande : combien de soumissions ont SURVECU au culling. « soumis 2,
 			// ecartes 2 » nomme le defaut sans rien d'autre.
 			const NkRender3D::NkCullStats &cs = r3d->GetCullStats();
-			logger.Info("[demo-uv] image {0} : culling -> soumis={1} ecartes={2}\n", tracees,
-						cs.opaqueSubmitted, cs.opaqueCulled);
+			logger.Info("[demo-uv] image {0} : culling -> soumis={1} ecartes={2}\n", tracees, cs.opaqueSubmitted,
+						cs.opaqueCulled);
 			++tracees;
 		}
 

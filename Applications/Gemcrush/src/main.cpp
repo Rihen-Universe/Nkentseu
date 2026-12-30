@@ -1,30 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// FICHIER: src/main.cpp
-// DESCRIPTION: GemCrush — jeu style Candy Crush construit sur Nkentseu.
-//              Un seul fichier compilé pour TOUTES les plateformes (le point
-//              d'entrée natif est abstrait par NKWindow/NkMain.h) :
-//                PC     : Windows, Linux, macOS
-//                Mobile : Android, iOS, HarmonyOS
-//                Web    : Emscripten
-//
-//              CE QUE FAIT CE FICHIER, ET RIEN D'AUTRE :
-//                - monte fenêtre, rendu, interface NKGui et audio ;
-//                - tient la MACHINE À ÉTATS des écrans (menu / carte / partie) ;
-//                - tient les RÈGLES DE NIVEAU (coups, chrono, objectifs) ;
-//                - route les entrées : barre de titre, puis HUD, puis plateau ;
-//                - dessine dans l'ordre : fond -> cadre -> gemmes -> HUD.
-//              L'art des gemmes est dans Ui/NkGemArt, la mise en page dans
-//              Ui/NkGemHud, les écrans dans Ui/NkGemScreens, les règles du
-//              plateau dans NkGemBoard, la définition des niveaux dans
-//              NkGemLevels.
-//
-//   GemCrush.exe --backend=dx11   (vk / dx11 / dx12 / sw / opengl)
-//   GemCrush.exe --selftest       (banc du geste, sans fenêtre)
-//   GemCrush.exe --capture=x.png [--capture-frame=n] [--screen=menu|map|game]
-//   GemCrush.exe --size=LxH       (éprouver le paysage sur PC)
-//   GemCrush.exe --showcase       (vitrine des gemmes spéciales)
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief FICHIER: src/main.cpp
+ *        GemCrush — jeu style Candy Crush construit sur Nkentseu.
+ *        Un seul fichier compilé pour TOUTES les plateformes (le point
+ * @details d'entrée natif est abstrait par NKWindow/NkMain.h) :
+ *                       PC     : Windows, Linux, macOS
+ *                       Mobile : Android, iOS, HarmonyOS
+ *                       Web    : Emscripten
+ *
+ *                     CE QUE FAIT CE FICHIER, ET RIEN D'AUTRE :
+ *                       - monte fenêtre, rendu, interface NKGui et audio ;
+ *                       - tient la MACHINE À ÉTATS des écrans (menu / carte / partie) ;
+ *                       - tient les RÈGLES DE NIVEAU (coups, chrono, objectifs) ;
+ *                       - route les entrées : barre de titre, puis HUD, puis plateau ;
+ *                       - dessine dans l'ordre : fond -> cadre -> gemmes -> HUD.
+ *                     L'art des gemmes est dans Ui/NkGemArt, la mise en page dans
+ *                     Ui/NkGemHud, les écrans dans Ui/NkGemScreens, les règles du
+ *                     plateau dans NkGemBoard, la définition des niveaux dans
+ *                     NkGemLevels.
+ *
+ *          GemCrush.exe --backend=dx11   (vk / dx11 / dx12 / sw / opengl)
+ *          GemCrush.exe --selftest       (banc du geste, sans fenêtre)
+ *          GemCrush.exe --capture=x.png [--capture-frame=n] [--screen=menu|map|game]
+ *          GemCrush.exe --size=LxH       (éprouver le paysage sur PC)
+ *          GemCrush.exe --showcase       (vitrine des gemmes spéciales)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"
@@ -78,9 +80,9 @@ NKENTSEU_DEFINE_APP_DATA(([]() {
 // plateforme qui n'a pas de barre n'a pas non plus à en porter le code.
 // -----------------------------------------------------------------------------
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(NKENTSEU_PLATFORM_LINUX) || defined(NKENTSEU_PLATFORM_MACOS)
-#	define GEMCRUSH_CUSTOM_TITLEBAR 1
+#define GEMCRUSH_CUSTOM_TITLEBAR 1
 #else
-#	define GEMCRUSH_CUSTOM_TITLEBAR 0
+#define GEMCRUSH_CUSTOM_TITLEBAR 0
 #endif
 
 namespace {
@@ -204,14 +206,15 @@ namespace {
 			if (column >= 2) {
 				const NkGem *left1 = board.GetGem(row, column - 1);
 				const NkGem *left2 = board.GetGem(row, column - 2);
-				horizontalRun = left1 != nullptr && left2 != nullptr && left1->GetColor() == color &&
-								left2->GetColor() == color;
+				horizontalRun =
+					left1 != nullptr && left2 != nullptr && left1->GetColor() == color && left2->GetColor() == color;
 			}
 			bool verticalRun = false;
 			if (row >= 2) {
 				const NkGem *top1 = board.GetGem(row - 1, column);
 				const NkGem *top2 = board.GetGem(row - 2, column);
-				verticalRun = top1 != nullptr && top2 != nullptr && top1->GetColor() == color && top2->GetColor() == color;
+				verticalRun =
+					top1 != nullptr && top2 != nullptr && top1->GetColor() == color && top2->GetColor() == color;
 			}
 			if (!horizontalRun && !verticalRun) {
 				break;
@@ -305,7 +308,10 @@ namespace {
 		const int32 rows = 8, columns = 8;
 
 		auto makeBoard = [&](NkGemBoard &board) {
-			board.Fill([&board](int32 row, int32 column) { return PickInitialColor(board, row, column, 6); });
+			board.Fill([&board](int32 row, int32 column) {
+				// Couleur initiale de la case, sans alignement tout fait.
+				return PickInitialColor(board, row, column, 6);
+			});
 			board.SetCellSize(cell);
 			board.SetOrigin(math::NkVec2f(0.f, 0.f));
 			board.GetGem(4, 4)->SetColor(NkGemColor::NK_GEM_COLOR_RED);
@@ -314,7 +320,8 @@ namespace {
 		const math::NkVec2f centre(4.f * cell + cell * 0.5f, 4.f * cell + cell * 0.5f);
 
 		auto press = [](NkGemBoard &board, const math::NkVec2f &p) {
-			NkMouseButtonPressEvent e(NkMouseButton::NK_MouseButton_Left, static_cast<int32>(p.x), static_cast<int32>(p.y));
+			NkMouseButtonPressEvent e(NkMouseButton::NK_MouseButton_Left, static_cast<int32>(p.x),
+									  static_cast<int32>(p.y));
 			board.OnEvent(e);
 		};
 		auto move = [](NkGemBoard &board, const math::NkVec2f &p) {
@@ -322,7 +329,8 @@ namespace {
 			board.OnEvent(e);
 		};
 		auto release = [](NkGemBoard &board, const math::NkVec2f &p) {
-			NkMouseButtonReleaseEvent e(NkMouseButton::NK_MouseButton_Left, static_cast<int32>(p.x), static_cast<int32>(p.y));
+			NkMouseButtonReleaseEvent e(NkMouseButton::NK_MouseButton_Left, static_cast<int32>(p.x),
+										static_cast<int32>(p.y));
 			board.OnEvent(e);
 		};
 
@@ -565,8 +573,8 @@ namespace {
 			runCascade(playing);
 			const int32 starsPenalised = NkStarsFromSpend(true, NkGemSpentFraction(playing));
 
-			const bool ok = frozen && running && starsAtWin == 3 && starsAfter == starsAtWin &&
-							starsBefore == 3 && starsPenalised < starsBefore;
+			const bool ok = frozen && running && starsAtWin == 3 && starsAfter == starsAtWin && starsBefore == 3 &&
+							starsPenalised < starsBefore;
 			if (ok) {
 				logger.Info("[selftest] CAS 8 ressource gelee a la victoire ({0} etoiles conservees), "
 							"et consommee sinon ({1} -> {2}) : OK",
@@ -647,8 +655,8 @@ int nkmain(const NkEntryState &state) {
 
 	nkgui::NkGuiFont fontBody, fontTitle, fontSmall;
 	math::NkVec2u size = target.GetSize();
-	float32 loadedFontPx =
-		NkGemLayout::SuggestedBodyFontPx(static_cast<float32>(size.x), static_cast<float32>(size.y), window.GetDpiScale());
+	float32 loadedFontPx = NkGemLayout::SuggestedBodyFontPx(static_cast<float32>(size.x), static_cast<float32>(size.y),
+															window.GetDpiScale());
 	if (!LoadFonts(&fontBody, &fontTitle, &fontSmall, &guiBackend, loadedFontPx)) {
 		logger.Warn("[gemcrush] aucune police chargee — les textes ne s'afficheront pas");
 	}
@@ -713,7 +721,10 @@ int nkmain(const NkEntryState &state) {
 		}
 		board = allocator.New<NkGemBoard>(levelDef.rowCount, levelDef.columnCount, 64.f);
 		const int32 colours = levelDef.colorCount;
-		board->Fill([board, colours](int32 row, int32 column) { return PickInitialColor(*board, row, column, colours); });
+		board->Fill([board, colours](int32 row, int32 column) {
+			// Couleur initiale de la case, sans alignement tout fait.
+			return PickInitialColor(*board, row, column, colours);
+		});
 
 		hud = NkGemHudState{};
 		hud.level = levelDef.index;
@@ -799,8 +810,8 @@ int nkmain(const NkEntryState &state) {
 		const int32 rows = (board != nullptr) ? board->GetRowCount() : levelDef.rowCount;
 		const int32 columns = (board != nullptr) ? board->GetColumnCount() : levelDef.columnCount;
 		// Densité réelle de l écran, demandée à la plateforme — jamais devinée.
-		layout = NkGemLayout::Compute(static_cast<float32>(size.x), static_cast<float32>(size.y), insets, rows,
-									  columns, window.GetDpiScale());
+		layout = NkGemLayout::Compute(static_cast<float32>(size.x), static_cast<float32>(size.y), insets, rows, columns,
+									  window.GetDpiScale());
 		if (board != nullptr) {
 			board->SetCellSize(layout.cellSize);
 			board->SetOrigin(layout.boardOrigin);
@@ -812,7 +823,10 @@ int nkmain(const NkEntryState &state) {
 	// -- 7. Fermeture propre --------------------------------------------
 	bool running = true;
 	auto &events = NkEvents();
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Fermeture demandée : la boucle s'arrête.
+		running = false;
+	});
 
 	// -- 8. Écran de départ demandé en ligne de commande (captures) -----
 	{
@@ -854,8 +868,8 @@ int nkmain(const NkEntryState &state) {
 			lastHeight = size.y;
 			applyLayout();
 
-			const float32 wanted =
-				NkGemLayout::SuggestedBodyFontPx(static_cast<float32>(size.x), static_cast<float32>(size.y), window.GetDpiScale());
+			const float32 wanted = NkGemLayout::SuggestedBodyFontPx(static_cast<float32>(size.x),
+																	static_cast<float32>(size.y), window.GetDpiScale());
 			const float32 drift = (wanted > loadedFontPx) ? (wanted / loadedFontPx) : (loadedFontPx / wanted);
 			if (drift > 1.15f) { // recharger les atlas coûte cher : seulement si ça bouge vraiment
 				LoadFonts(&fontBody, &fontTitle, &fontSmall, &guiBackend, wanted);
@@ -969,7 +983,8 @@ int nkmain(const NkEntryState &state) {
 						hud.paused = false;
 					} else if (NkGemHudButtons::Contains(overlayButtons.restart, position)) {
 						audio.PlaySfx(NkGemSfx::Button);
-						startLevel(levelDef.index, levelDef.mode == NkGemMode::NK_MODE_TIMED && levelDef.seconds == 90.f);
+						startLevel(levelDef.index,
+								   levelDef.mode == NkGemMode::NK_MODE_TIMED && levelDef.seconds == 90.f);
 					} else if (NkGemHudButtons::Contains(overlayButtons.next, position)) {
 						audio.PlaySfx(NkGemSfx::Button);
 						startLevel(math::NkMin(levelDef.index + 1, NK_GEM_LEVEL_COUNT), false);

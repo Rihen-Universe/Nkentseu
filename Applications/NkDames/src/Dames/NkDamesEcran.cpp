@@ -1,14 +1,14 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Dames/NkDamesEcran.cpp
-// DESCRIPTION: Geometrie et dessin. Ne decide rien, ne modifie rien.
-//
-// LA REGLE DE CE FICHIER : il ne prend AUCUNE decision de jeu. S'il a besoin de
-// savoir quelque chose, ce quelque chose arrive par NkDamesVue. Le jour ou une
-// fonction d'ici veut appeler CoupsLegaux, c'est qu'elle est au mauvais endroit.
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkDamesEcran.cpp
+ * @brief FICHIER: Dames/NkDamesEcran.cpp
+ *        Geometrie et dessin. Ne decide rien, ne modifie rien.
+ * @details LA REGLE DE CE FICHIER : il ne prend AUCUNE decision de jeu. S'il a besoin de
+ *          savoir quelque chose, ce quelque chose arrive par NkDamesVue. Le jour ou une
+ *          fonction d'ici veut appeler CoupsLegaux, c'est qu'elle est au mauvais endroit.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "Dames/NkDamesEcran.h"
 #include "Dames/NkDamesTheme.h"
 #include "NKCanvas/App/NkCanvasText.h"
@@ -30,14 +30,17 @@ namespace nkentseu {
 				float32 MesurerW(NkGuiFont *f, const char *s) noexcept {
 					return renderer::NkTextWidth(f, s);
 				}
+
 				void Texte(NkGuiDrawList &dl, NkGuiFont *f, float32 x, float32 topY, const char *s, const NkColor &c,
 						   float32 maxWidth = -1.f) {
 					renderer::NkDrawText(dl, f, x, topY, s, c, maxWidth);
 				}
+
 				void TexteDansBoite(NkGuiDrawList &dl, NkGuiFont *f, const NkRect &box, const char *s,
 									const NkColor &c) {
 					renderer::NkTextInBox(dl, f, box, s, c);
 				}
+
 				void TexteADroite(NkGuiDrawList &dl, NkGuiFont *f, float32 droite, float32 topY, const char *s,
 								  const NkColor &c) {
 					renderer::NkTextRightAligned(dl, f, droite, topY, s, c);
@@ -308,8 +311,8 @@ namespace nkentseu {
 				const float32 pas = hChoix * 1.3f;
 				const float32 y0 = menuSousTitre.y + menuSousTitre.h + hBandeau * 0.5f;
 				for (int32 i = 0; i < 3; ++i) {
-					choix[i] = NkRect{plateau.x + (plateau.w - lChoix) * 0.5f, y0 + static_cast<float32>(i) * pas, lChoix,
-									  hChoix};
+					choix[i] = NkRect{plateau.x + (plateau.w - lChoix) * 0.5f, y0 + static_cast<float32>(i) * pas,
+									  lChoix, hChoix};
 				}
 			}
 
@@ -374,9 +377,8 @@ namespace nkentseu {
 				Texte(dl, f.petite, geo.bandeau.x + pad, geo.bandeau.y + geo.bandeau.h * 0.56f, ligne, kTexteFaible,
 					  geo.bandeau.w * 0.55f);
 
-				const NkString compte =
-					NkString::Format("%d  -  %d", vue.partie->CompterPieces(NkDamesCamp::NK_BLANC),
-									 vue.partie->CompterPieces(NkDamesCamp::NK_NOIR));
+				const NkString compte = NkString::Format("%d  -  %d", vue.partie->CompterPieces(NkDamesCamp::NK_BLANC),
+														 vue.partie->CompterPieces(NkDamesCamp::NK_NOIR));
 				TexteADroite(dl, f.corps, geo.retour.x - pad * 0.6f,
 							 geo.bandeau.y + (geo.bandeau.h - (f.corps ? f.corps->LineHeight() : 16.f)) * 0.5f,
 							 compte.Data(), kTexte);
@@ -387,9 +389,9 @@ namespace nkentseu {
 				dl.AddRect(geo.retour, kBord, 1.5f, geo.retour.h * 0.26f);
 				for (int32 i = 0; i < 3; ++i) {
 					const float32 y = geo.retour.y + geo.retour.h * (0.32f + static_cast<float32>(i) * 0.18f);
-					dl.AddRectFilled(NkRect{geo.retour.x + geo.retour.w * 0.26f, y, geo.retour.w * 0.48f,
-											geo.retour.h * 0.07f},
-									 kTexte, geo.retour.h * 0.035f);
+					dl.AddRectFilled(
+						NkRect{geo.retour.x + geo.retour.w * 0.26f, y, geo.retour.w * 0.48f, geo.retour.h * 0.07f},
+						kTexte, geo.retour.h * 0.035f);
 				}
 			}
 
@@ -513,8 +515,8 @@ namespace nkentseu {
 					// Elle se souleve puis se repose : une cloche sur la duree.
 					const float32 t = vue.anim->t;
 					const float32 cloche = 4.f * t * (1.f - t);
-					DessinerUnPion(dl, NkVec2f(centre.x, centre.y - geo.cellule * 0.10f * cloche), rayon * (1.f + 0.06f * cloche),
-								   vue.anim->piece, cloche);
+					DessinerUnPion(dl, NkVec2f(centre.x, centre.y - geo.cellule * 0.10f * cloche),
+								   rayon * (1.f + 0.06f * cloche), vue.anim->piece, cloche);
 				}
 			}
 
@@ -539,7 +541,7 @@ namespace nkentseu {
 					// l'IA, « vous » dit enfin quelque chose -- et le tiret rend
 					// lisible ce que l'espace seule ne separait pas.
 					const NkString libelle = ia ? NkString::Format("%s — IA", nom)
-											 : (seulHumain ? NkString::Format("%s — vous", nom) : NkString(nom));
+												: (seulHumain ? NkString::Format("%s — vous", nom) : NkString(nom));
 					TexteDansBoite(dl, petite, NkRect{box.x + box.h * 0.66f, box.y, box.w - box.h * 0.72f, box.h},
 								   libelle.Data(), ia ? kTexteFaible : kTexte);
 				}

@@ -1,20 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file SafeArea.h
+ * @brief Petit wrapper sur NkWindow::GetSafeAreaInsets() pour exposer une zone sure
+ *        d'affichage cross-plateforme. Sur Android, les insets incluent la status
+ *        bar, la navigation bar, l'encoche / Dynamic Island.
+ * @details Sur desktop, tous les insets sont a 0.
+ *
+ *          Usage type :
+ *            SafeArea sa = SafeArea::From(window, viewportW, viewportH);
+ *            float topY    = sa.TopY();            // y du premier pixel safe
+ *            float bottomY = sa.BottomY();         // y juste apres le dernier pixel safe
+ *            float leftX   = sa.LeftX();
+ *            float rightX  = sa.RightX();
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// SafeArea.h
-// -----------------------------------------------------------------------------
-// Petit wrapper sur NkWindow::GetSafeAreaInsets() pour exposer une zone sure
-// d'affichage cross-plateforme. Sur Android, les insets incluent la status
-// bar, la navigation bar, l'encoche / Dynamic Island.
-// Sur desktop, tous les insets sont a 0.
-//
-// Usage type :
-//   SafeArea sa = SafeArea::From(window, viewportW, viewportH);
-//   float topY    = sa.TopY();            // y du premier pixel safe
-//   float bottomY = sa.BottomY();         // y juste apres le dernier pixel safe
-//   float leftX   = sa.LeftX();
-//   float rightX  = sa.RightX();
-// =============================================================================
+
+#ifndef __NKENTSEU_NKIMAGEDEMO_SAFEAREA_H__
+#define __NKENTSEU_NKIMAGEDEMO_SAFEAREA_H__
 
 #include "NKEvent/NkSafeArea.h"
 #include "NKCore/NkTypes.h"
@@ -95,3 +99,5 @@ namespace nkentseu {
 
 	} // namespace demo
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKIMAGEDEMO_SAFEAREA_H__

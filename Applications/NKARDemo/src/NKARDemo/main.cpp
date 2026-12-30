@@ -1,25 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKARDemo — Étage 3 : la réalité augmentée, de la caméra à l'objet ancré.
-//
-// Ce que cette démo prouve (et rien de plus) :
-//   - la caméra du poste alimente la chaîne AR de NKXR (NKCamera → NkArSession) ;
-//   - un marqueur imprimé est détecté, identifié et SUIVI dans l'image ;
-//   - un objet 3D est ancré sur lui : il tient sa place quand la feuille bouge,
-//     et il est rendu par NKRenderer par-dessus la vidéo plein écran.
-//
-// TOUT SE RÈGLE PAR LE CODE (principe moteur n°4, docs/IDEES_ARCHITECTURE.md) :
-// la structure NkArSessionConfig porte les réglages, et l'environnement n'est
-// qu'une couche facultative appliquée explicitement plus bas.
-//
-// Sans caméra branchée, la démo ne ment pas : elle le DIT et bascule sur une
-// image de synthèse animée — on peut donc la lancer partout, et la chaîne
-// reste exercée de bout en bout.
-//
-// Imprimer le marqueur : la démo écrit « nkar_marqueur.png » au démarrage.
-// L'imprimer sur A4, mesurer le côté du carré noir, et le donner dans
-// NkArSessionConfig::markerSizeMeters — c'est lui qui donne l'ÉCHELLE.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NKARDemo — Étage 3 : la réalité augmentée, de la caméra à l'objet ancré.
+ * @details Ce que cette démo prouve (et rien de plus) :
+ *            - la caméra du poste alimente la chaîne AR de NKXR (NKCamera → NkArSession) ;
+ *            - un marqueur imprimé est détecté, identifié et SUIVI dans l'image ;
+ *            - un objet 3D est ancré sur lui : il tient sa place quand la feuille bouge,
+ *              et il est rendu par NKRenderer par-dessus la vidéo plein écran.
+ *
+ *          TOUT SE RÈGLE PAR LE CODE (principe moteur n°4, docs/IDEES_ARCHITECTURE.md) :
+ *          la structure NkArSessionConfig porte les réglages, et l'environnement n'est
+ *          qu'une couche facultative appliquée explicitement plus bas.
+ *
+ *          Sans caméra branchée, la démo ne ment pas : elle le DIT et bascule sur une
+ *          image de synthèse animée — on peut donc la lancer partout, et la chaîne
+ *          reste exercée de bout en bout.
+ *
+ *          Imprimer le marqueur : la démo écrit « nkar_marqueur.png » au démarrage.
+ *          L'imprimer sur A4, mesurer le côté du carré noir, et le donner dans
+ *          NkArSessionConfig::markerSizeMeters — c'est lui qui donne l'ÉCHELLE.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/NKMain.h"
 #include "NKWindow/Core/NkWindow.h"
@@ -33,9 +35,10 @@
 #include "NKCamera/NkCameraSystem.h"
 
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__)
-	#include "NKFileSystem/NkFile.h"
-	#include <android_native_app_glue.h>
-	#include <jni.h>
+#include "NKFileSystem/NkFile.h"
+#include <android_native_app_glue.h>
+#include <jni.h>
+
 namespace nkentseu {
 	extern android_app *nk_android_global_app;
 }
@@ -66,7 +69,7 @@ using namespace nkentseu::renderer;
 namespace nkxr = nkentseu::xr;
 
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__)
-	#include <sys/system_properties.h>
+#include <sys/system_properties.h>
 #endif
 
 // ── Lire un réglage, quelle que soit la plateforme ───────────────────────────
@@ -207,8 +210,7 @@ namespace {
 
 	// Image de repli quand aucune caméra n'est branchée : le marqueur y
 	// dérive lentement, ce qui exerce le SUIVI (et pas seulement la détection).
-	void SynthesizeFallback(uint8 *rgba, uint32 w, uint32 h, const uint8 *pattern, uint32 patternSize,
-							float32 time) {
+	void SynthesizeFallback(uint8 *rgba, uint32 w, uint32 h, const uint8 *pattern, uint32 patternSize, float32 time) {
 		for (uint32 i = 0; i < w * h; ++i) {
 			rgba[i * 4u + 0u] = 190;
 			rgba[i * 4u + 1u] = 195;
@@ -279,8 +281,7 @@ namespace {
 			jmethodID requestPermissions =
 				env->GetMethodID(activityClass, "requestPermissions", "([Ljava/lang/String;I)V");
 			if (requestPermissions != nullptr) {
-				jobjectArray array =
-					env->NewObjectArray(1, env->FindClass("java/lang/String"), env->NewStringUTF(""));
+				jobjectArray array = env->NewObjectArray(1, env->FindClass("java/lang/String"), env->NewStringUTF(""));
 				env->SetObjectArrayElement(array, 0, permission);
 				env->CallVoidMethod(app->activity->clazz, requestPermissions, array, 1);
 				env->DeleteLocalRef(array);
@@ -322,8 +323,8 @@ namespace {
 		float32 t1 = 1.f;
 		const float32 dx = b.x - a.x;
 		const float32 dy = b.y - a.y;
-		const float32 p[4] = { -dx, dx, -dy, dy };
-		const float32 q[4] = { a.x - r.x, (r.x + r.width) - a.x, a.y - r.y, (r.y + r.height) - a.y };
+		const float32 p[4] = {-dx, dx, -dy, dy};
+		const float32 q[4] = {a.x - r.x, (r.x + r.width) - a.x, a.y - r.y, (r.y + r.height) - a.y};
 		for (uint32 i = 0; i < 4u; ++i) {
 			if (p[i] > -1e-6f && p[i] < 1e-6f) {
 				if (q[i] < 0.f) {
@@ -339,8 +340,7 @@ namespace {
 				if (t > t0) {
 					t0 = t;
 				}
-			}
-			else {
+			} else {
 				if (t < t0) {
 					return false;
 				}
@@ -349,8 +349,8 @@ namespace {
 				}
 			}
 		}
-		const NkVec2f start{ a.x + dx * t0, a.y + dy * t0 };
-		const NkVec2f end{ a.x + dx * t1, a.y + dy * t1 };
+		const NkVec2f start{a.x + dx * t0, a.y + dy * t0};
+		const NkVec2f end{a.x + dx * t1, a.y + dy * t1};
 		a = start;
 		b = end;
 		return true;
@@ -377,8 +377,7 @@ namespace {
 			const math::NkVec3f cut = p0 + (p1 - p0) * t;
 			if (d0 <= kNear) {
 				p0 = cut;
-			}
-			else {
+			} else {
 				p1 = cut;
 			}
 		}
@@ -559,8 +558,8 @@ int nkmain(const NkEntryState &state) {
 		// a été ouvert évite d'accuser la détection quand c'est l'objectif qui
 		// regarde ailleurs.
 		for (nk_size i = 0; i < devices.Size(); ++i) {
-			logger.Infof("[NKARDemo] Camera %u : \"%s\" facade=%u\n", uint32(devices[i].index),
-						 devices[i].name.CStr(), uint32(devices[i].facing));
+			logger.Infof("[NKARDemo] Camera %u : \"%s\" facade=%u\n", uint32(devices[i].index), devices[i].name.CStr(),
+						 uint32(devices[i].facing));
 		}
 		if (devices.Size() > 0) {
 			cameraOk = camera.StartStreaming(camCfg);
@@ -577,8 +576,8 @@ int nkmain(const NkEntryState &state) {
 
 	// ── 4) Session AR — TOUT PAR LE CODE ──────────────────────────────────────
 	nkxr::NkArSessionConfig arCfg;
-	arCfg.markerSizeMeters = 0.10f;      // côté du carré noir imprimé
-	arCfg.fallbackFovXDegrees = 60.f;    // webcam typique, non calibrée
+	arCfg.markerSizeMeters = 0.10f;	  // côté du carré noir imprimé
+	arCfg.fallbackFovXDegrees = 60.f; // webcam typique, non calibrée
 	arCfg.lostToleranceFrames = 8;
 	arCfg.smoothing = 0.35f;
 	arCfg.detector.minEdgePixels = 40;
@@ -637,8 +636,8 @@ int nkmain(const NkEntryState &state) {
 	// toute une session de terminal, et un réglage hérité d'un essai précédent
 	// explique bien des « ça ne marche plus » — vécu ici même, l'adaptatif
 	// resté armé rendait le masque bruité et le code illisible.
-	logger.Infof("[NKARDemo] Marqueur attendu : %.1f cm de côté | seuillage : %s.\n",
-				 arCfg.markerSizeMeters * 100.f, arCfg.detector.adaptive ? "ADAPTATIF" : "Otsu global");
+	logger.Infof("[NKARDemo] Marqueur attendu : %.1f cm de côté | seuillage : %s.\n", arCfg.markerSizeMeters * 100.f,
+				 arCfg.detector.adaptive ? "ADAPTATIF" : "Otsu global");
 
 	// Texture vidéo : mise à jour à chaque image (pas recréée — recréer une
 	// texture par frame ferait tousser l'allocateur GPU en quelques secondes).
@@ -657,7 +656,10 @@ int nkmain(const NkEntryState &state) {
 	// ── 5) Boucle ─────────────────────────────────────────────────────────────
 	bool running = true;
 	NkEventSystem &events = NkEvents();
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Fermeture demandée : la boucle s'arrête.
+		running = false;
+	});
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		if (e->GetKey() == NkKey::NK_Key_Escape) {
 			running = false;
@@ -676,8 +678,7 @@ int nkmain(const NkEntryState &state) {
 			if (handle != 0u) {
 				logger.Infof("[NKARDemo] Objet %u posé dans le monde (%u au total).\n", handle,
 							 uint32(arWorld.GetAnchors().Size()));
-			}
-			else {
+			} else {
 				logger.Warn("[NKARDemo] Impossible de poser : aucun marqueur n'a encore défini le monde.");
 			}
 		}
@@ -709,8 +710,14 @@ int nkmain(const NkEntryState &state) {
 	// planter. On se fie donc à la SURFACE elle-même, dont la taille tombe à
 	// zéro quand elle disparaît vraiment ; l'événement ne fait que déclencher
 	// la vérification.
-	events.AddEventCallback<NkWindowHiddenEvent>([&](NkWindowHiddenEvent *) { surfaceCheckPending = true; });
-	events.AddEventCallback<NkWindowShownEvent>([&](NkWindowShownEvent *) { surfaceCheckPending = true; });
+	events.AddEventCallback<NkWindowHiddenEvent>([&](NkWindowHiddenEvent *) {
+		// Fenêtre masquée : la surface sera revérifiée.
+		surfaceCheckPending = true;
+	});
+	events.AddEventCallback<NkWindowShownEvent>([&](NkWindowShownEvent *) {
+		// Fenêtre réaffichée : la surface sera revérifiée.
+		surfaceCheckPending = true;
+	});
 
 	// Redressement de l'image caméra, en degrés (0, 90, 180, 270).
 	// La valeur vient du PILOTE, pas d'une supposition : NkCameraDevice porte
@@ -827,8 +834,7 @@ int nkmain(const NkEntryState &state) {
 				// décisif. Le filtrer avec le bavardage ordinaire, c'est se
 				// priver du seul indice qui distingue « en attente » de « figée ».
 				logger.Warnf("[NKARDemo] Surface revenue : %ux%u — chaine d'echange refaite.\n", W, H);
-			}
-			else if (!alive && surfaceReady) {
+			} else if (!alive && surfaceReady) {
 				logger.Warn("[NKARDemo] Surface disparue — on cesse de dessiner.\n");
 			}
 			surfaceReady = alive;
@@ -901,12 +907,10 @@ int nkmain(const NkEntryState &state) {
 							k.fy = k0.fx;
 							k.cx = float32(frame.height) - 1.f - k0.cy;
 							k.cy = k0.cx;
-						}
-						else if (kCameraRotation == 180u) {
+						} else if (kCameraRotation == 180u) {
 							k.cx = float32(frame.width) - 1.f - k0.cx;
 							k.cy = float32(frame.height) - 1.f - k0.cy;
-						}
-						else if (kCameraRotation == 270u) {
+						} else if (kCameraRotation == 270u) {
 							k.fx = k0.fy;
 							k.fy = k0.fx;
 							k.cx = k0.cy;
@@ -945,8 +949,7 @@ int nkmain(const NkEntryState &state) {
 								dst[x] = src[x];
 							}
 						}
-					}
-					else {
+					} else {
 						// Rotation par recopie pixel à pixel. Coûteuse en apparence,
 						// mais elle a le mérite d'être vraie une fois pour toutes :
 						// tout ce qui suit — détection, pose, projection, HUD —
@@ -959,12 +962,10 @@ int nkmain(const NkEntryState &state) {
 								if (kCameraRotation == 90u) {
 									dx = frame.height - 1u - y;
 									dy = x;
-								}
-								else if (kCameraRotation == 180u) {
+								} else if (kCameraRotation == 180u) {
 									dx = frame.width - 1u - x;
 									dy = frame.height - 1u - y;
-								}
-								else { // 270
+								} else { // 270
 									dx = y;
 									dy = frame.width - 1u - x;
 								}
@@ -1072,13 +1073,11 @@ int nkmain(const NkEntryState &state) {
 							arWorld.Reset();
 							logger.Warn("[NKARDemo] Calibration APPLIQUEE — la session repart avec la vraie "
 										"geometrie de l'objectif.\n");
-						}
-						else {
+						} else {
 							logger.Warn("[NKARDemo] Calibration REFUSEE : erreur de reprojection trop grande. "
 										"Recommencer en variant davantage les angles.\n");
 						}
-					}
-					else {
+					} else {
 						logger.Warn("[NKARDemo] Calibration ECHOUEE : le systeme n'a pas de solution physique. "
 									"Les vues se ressemblent probablement trop.\n");
 					}
@@ -1108,9 +1107,9 @@ int nkmain(const NkEntryState &state) {
 		// l'objectif — sinon l'objet ne se superposerait pas à l'image.
 		const nkxr::NkArCameraIntrinsics &K = arSession.GetIntrinsics();
 		NkCamera3DData camData;
-		camData.position = { 0.f, 0.f, 0.f };
-		camData.target = { 0.f, 0.f, -1.f };
-		camData.up = { 0.f, 1.f, 0.f };
+		camData.position = {0.f, 0.f, 0.f};
+		camData.target = {0.f, 0.f, -1.f};
+		camData.up = {0.f, 1.f, 0.f};
 		camData.nearPlane = 0.01f;
 		camData.farPlane = 50.f;
 		camData.useFovAsym = true;
@@ -1129,8 +1128,8 @@ int nkmain(const NkEntryState &state) {
 		// sctx.ambientIntensity = 0.45f;
 		NkLightDesc key;
 		key.type = NkLightType::NK_LightType_Directional;
-		key.direction = { -0.3f, -0.7f, -0.6f };
-		key.color = { 1.f, 0.97f, 0.92f };
+		key.direction = {-0.3f, -0.7f, -0.6f};
+		key.color = {1.f, 0.97f, 0.92f};
 		key.intensity = 2.5f;
 		key.castShadow = false; // pas d'ombre : le sol réel n'est pas modélisé
 		sctx.lights.PushBack(key);
@@ -1157,12 +1156,11 @@ int nkmain(const NkEntryState &state) {
 			// Proportions de l'image respectées : une vidéo étirée fausserait
 			// la lecture de ce que voit la caméra.
 			const float32 srcAspect = float32(arWidth) / float32(arHeight);
-			NkRectF dst{ 0.f, 0.f, float32(W), float32(H) };
+			NkRectF dst{0.f, 0.f, float32(W), float32(H)};
 			if (srcAspect > float32(W) / float32(H)) {
 				dst.height = float32(W) / srcAspect;
 				dst.y = (float32(H) - dst.height) * 0.5f;
-			}
-			else {
+			} else {
 				dst.width = float32(H) * srcAspect;
 				dst.x = (float32(W) - dst.width) * 0.5f;
 			}
@@ -1199,8 +1197,8 @@ int nkmain(const NkEntryState &state) {
 				// Un cube POSÉ sur le marqueur : le marqueur est le sol de
 				// l'objet (plan z=0 du marqueur), pas son centre.
 				const math::NkVec3f local[8] = {
-					{ -half, -half, 0.f },   { half, -half, 0.f },   { half, half, 0.f },   { -half, half, 0.f },
-					{ -half, -half, side },  { half, -half, side },  { half, half, side },  { -half, half, side },
+					{-half, -half, 0.f},  {half, -half, 0.f},  {half, half, 0.f},  {-half, half, 0.f},
+					{-half, -half, side}, {half, -half, side}, {half, half, side}, {-half, half, side},
 				};
 				// Les sommets restent dans le repère CAMÉRA : le découpage se
 				// fait arête par arête, sur le plan rapproché PUIS sur le bord de
@@ -1226,36 +1224,35 @@ int nkmain(const NkEntryState &state) {
 				// moins où tu es ».
 				const float32 alpha = arWorld.GetPoseConfidence();
 				NkVec4f color = marker.visibleThisFrame
-									? NkVec4f{ 1.f, 0.75f, 0.2f, 1.f }
+									? NkVec4f{1.f, 0.75f, 0.2f, 1.f}
 									: (arWorld.IsLocalizedNow()
-										   ? NkVec4f{ 0.35f, 0.6f, 1.f, 1.f }
-										   : (arWorld.IsTrackingByImage() ? NkVec4f{ 0.95f, 0.9f, 0.25f, 1.f }
-																		  : NkVec4f{ 0.65f, 0.65f, 0.65f, 1.f }));
+										   ? NkVec4f{0.35f, 0.6f, 1.f, 1.f}
+										   : (arWorld.IsTrackingByImage() ? NkVec4f{0.95f, 0.9f, 0.25f, 1.f}
+																		  : NkVec4f{0.65f, 0.65f, 0.65f, 1.f}));
 				color.w = alpha;
-				const uint32 edges[12][2] = { { 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 0 },
-											  { 4, 5 }, { 5, 6 }, { 6, 7 }, { 7, 4 },
-											  { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 } };
+				const uint32 edges[12][2] = {{0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6},
+											 {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
 				for (uint32 e = 0; e < 12u; ++e) {
 					DrawEdge3D(r2d, corners[edges[e][0]], corners[edges[e][1]], K, arWidth, arHeight, dst, color, 3.f);
 				}
 				// Les axes du marqueur : rouge = X, vert = Y, bleu = Z (la
 				// normale). Ils rendent l'ORIENTATION lisible d'un coup d'œil.
-				const math::NkVec3f axisOrigin = marker.pose.Transform({ 0.f, 0.f, 0.f });
-				DrawEdge3D(r2d, axisOrigin, marker.pose.Transform({ half, 0.f, 0.f }), K, arWidth, arHeight, dst,
-						   { 1.f, 0.2f, 0.2f, alpha }, 4.f);
-				DrawEdge3D(r2d, axisOrigin, marker.pose.Transform({ 0.f, half, 0.f }), K, arWidth, arHeight, dst,
-						   { 0.2f, 1.f, 0.2f, alpha }, 4.f);
-				DrawEdge3D(r2d, axisOrigin, marker.pose.Transform({ 0.f, 0.f, half }), K, arWidth, arHeight, dst,
-						   { 0.3f, 0.5f, 1.f, alpha }, 4.f);
+				const math::NkVec3f axisOrigin = marker.pose.Transform({0.f, 0.f, 0.f});
+				DrawEdge3D(r2d, axisOrigin, marker.pose.Transform({half, 0.f, 0.f}), K, arWidth, arHeight, dst,
+						   {1.f, 0.2f, 0.2f, alpha}, 4.f);
+				DrawEdge3D(r2d, axisOrigin, marker.pose.Transform({0.f, half, 0.f}), K, arWidth, arHeight, dst,
+						   {0.2f, 1.f, 0.2f, alpha}, 4.f);
+				DrawEdge3D(r2d, axisOrigin, marker.pose.Transform({0.f, 0.f, half}), K, arWidth, arHeight, dst,
+						   {0.3f, 0.5f, 1.f, alpha}, 4.f);
 			}
 
 			// Dire la source RÉELLEMENT affichée, pas celle qu'on espérait :
 			// avec NK_AR_SYNTH la caméra est ouverte mais son image n'est PAS
 			// utilisée — annoncer « camera » ferait chercher un marqueur dans
 			// la pièce alors que celui de l'image de synthèse est à l'écran.
-			const char *sourceName = haveFrame ? "CAMERA"
-											   : (forceSynthetic ? "SYNTHESE (forcee par NK_AR_SYNTH)"
-																 : "SYNTHESE (aucune image camera)");
+			const char *sourceName =
+				haveFrame ? "CAMERA"
+						  : (forceSynthetic ? "SYNTHESE (forcee par NK_AR_SYNTH)" : "SYNTHESE (aucune image camera)");
 			// ── Les objets POSÉS DANS LE MONDE ──────────────────────────────
 			// Ils ne suivent pas le marqueur : ils occupent une place dans la
 			// pièce. Bouger la caméra les fait bouger DANS L'IMAGE — c'est le
@@ -1270,8 +1267,8 @@ int nkmain(const NkEntryState &state) {
 				const float32 side = 0.10f;
 				const float32 half = side * 0.5f;
 				const math::NkVec3f local[8] = {
-					{ -half, -half, -half }, { half, -half, -half }, { half, half, -half }, { -half, half, -half },
-					{ -half, -half, half },  { half, -half, half },  { half, half, half },  { -half, half, half },
+					{-half, -half, -half}, {half, -half, -half}, {half, half, -half}, {-half, half, -half},
+					{-half, -half, half},  {half, -half, half},	 {half, half, half},  {-half, half, half},
 				};
 				math::NkVec3f corners[8];
 				for (uint32 c = 0; c < 8u; ++c) {
@@ -1280,29 +1277,30 @@ int nkmain(const NkEntryState &state) {
 				// Vert quand la caméra est localisée maintenant, gris quand la
 				// position affichée repose sur une localisation qui vieillit :
 				// l'utilisateur doit pouvoir douter au bon moment.
-				NkVec4f color = arWorld.IsLocalizedNow() ? NkVec4f{ 0.3f, 1.f, 0.45f, 1.f }
-														 : NkVec4f{ 0.6f, 0.6f, 0.6f, 1.f };
+				NkVec4f color =
+					arWorld.IsLocalizedNow() ? NkVec4f{0.3f, 1.f, 0.45f, 1.f} : NkVec4f{0.6f, 0.6f, 0.6f, 1.f};
 				color.w = arWorld.GetPoseConfidence();
-				const uint32 edges[12][2] = { { 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 0 }, { 4, 5 }, { 5, 6 },
-											  { 6, 7 }, { 7, 4 }, { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 } };
+				const uint32 edges[12][2] = {{0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6},
+											 {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
 				for (uint32 e = 0; e < 12u; ++e) {
 					DrawEdge3D(r2d, corners[edges[e][0]], corners[edges[e][1]], K, arWidth, arHeight, dst, color, 2.5f);
 				}
 			}
 
-			overlay->DrawText({ 12.f, 20.f }, "NKARDemo — source : %s | marqueurs vus : %u / suivis : %u",
-							  sourceName, visible, uint32(tracked.Size()));
-			overlay->DrawText({ 12.f, 40.f }, "ESPACE = poser un objet dans le monde | R = tout retirer | "
-											  "monde : %s, %u marqueur(s) en carte, %u objet(s)",
-							  arWorld.IsLocalizedNow()
-								  ? "LOCALISE (marqueur)"
-								  : (arWorld.IsTrackingByImage()
-										 ? "suivi par l'IMAGE (rotation seule)"
-										 : (!arWorld.IsPoseUsable()
-												? "PERDU — objets caches"
-												: (arWorld.HasEverLocalized() ? "localisation qui vieillit"
-																			  : "pas encore d'origine"))),
-							  uint32(arWorld.GetMap().Size()), uint32(worldAnchors.Size()));
+			overlay->DrawText({12.f, 20.f}, "NKARDemo — source : %s | marqueurs vus : %u / suivis : %u", sourceName,
+							  visible, uint32(tracked.Size()));
+			overlay->DrawText(
+				{12.f, 40.f},
+				"ESPACE = poser un objet dans le monde | R = tout retirer | "
+				"monde : %s, %u marqueur(s) en carte, %u objet(s)",
+				arWorld.IsLocalizedNow()
+					? "LOCALISE (marqueur)"
+					: (arWorld.IsTrackingByImage()
+						   ? "suivi par l'IMAGE (rotation seule)"
+						   : (!arWorld.IsPoseUsable() ? "PERDU — objets caches"
+													  : (arWorld.HasEverLocalized() ? "localisation qui vieillit"
+																					: "pas encore d'origine"))),
+				uint32(arWorld.GetMap().Size()), uint32(worldAnchors.Size()));
 			// Ce que le suivi par l'image mesure RÉELLEMENT, chiffres à l'appui :
 			// sans cela, impossible de distinguer « la caméra ne bouge pas » de
 			// « le suivi ne voit rien » — les deux donnent la même image figée.
@@ -1312,7 +1310,7 @@ int nkmain(const NkEntryState &state) {
 				// « attend » n'est PAS une panne : le suivi compare à une image de
 				// référence et ne conclut qu'une fois le glissement sorti du
 				// bruit. Le dire évite de croire à un blocage.
-				overlay->DrawText({ 12.f, 60.f },
+				overlay->DrawText({12.f, 60.f},
 								  "  image : %s | %u trouves, %u ambigus, %u retenus | glissement %.2f px | CUMUL "
 								  "%.1f deg (tangage %.1f) | residu %.2f px",
 								  arWorld.IsTrackingBySensors()
@@ -1330,14 +1328,14 @@ int nkmain(const NkEntryState &state) {
 				}
 				const nkxr::NkArTrackedMarker *live = arSession.Find(mapEntries[i].id);
 				const bool seenNow = (live != nullptr && live->visibleThisFrame);
-				overlay->DrawText({ 12.f, 80.f + 20.f * float32(i) }, "  id %d : %.2f m devant — %s",
-								  mapEntries[i].id, -posed.position.z,
-								  seenNow ? "VU (cube orange)"
-										  : (arWorld.IsLocalizedNow()
-												 ? "cache, mais la camera se repere ailleurs (cube bleu)"
-												 : (arWorld.IsTrackingByImage()
-														? "cache : rotation suivie sur l'image (cube jaune)"
-														: "cache : derniere place connue (cube gris)")));
+				overlay->DrawText(
+					{12.f, 80.f + 20.f * float32(i)}, "  id %d : %.2f m devant — %s", mapEntries[i].id,
+					-posed.position.z,
+					seenNow ? "VU (cube orange)"
+							: (arWorld.IsLocalizedNow()
+								   ? "cache, mais la camera se repere ailleurs (cube bleu)"
+								   : (arWorld.IsTrackingByImage() ? "cache : rotation suivie sur l'image (cube jaune)"
+																  : "cache : derniere place connue (cube gris)")));
 			}
 			overlay->EndOverlay();
 		}

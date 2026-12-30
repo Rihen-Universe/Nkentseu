@@ -1,38 +1,43 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkLudoRegles.h — regles du ludo a quatre joueurs
-//
-// A QUOI SERT CE FICHIER
-//   Toute la regle, sans dessin ni fenetre. Compilable seul, donc testable sans
-//   ecran ni GPU.
-//
-// LES REGLES RETENUES — il existe des dizaines de variantes locales, alors on
-// ecrit celle-ci noir sur blanc plutot que de laisser deviner :
-//   quatre joueurs, quatre pions chacun, piste commune de 52 cases ;
-//   il faut un SIX pour sortir un pion de l'ecurie ;
-//   un six REJOUE (au plus trois fois de suite, sinon on rend la main) ;
-//   on capture en tombant sur un pion adverse SEUL et hors case sure ;
-//   huit CASES SURES : les quatre entrees et les quatre cases a +8 ;
-//   apres 51 pas de piste, on entre dans la COLONNE DE MAISON (6 cases) ;
-//   il faut le compte EXACT pour rentrer : un de trop et le coup est refuse ;
-//   le premier a rentrer ses quatre pions gagne.
-//
-// ⚠️ CE QUI N'EST PAS RETENU, ET C'EST DIT : le blocage par paire (deux pions
-//   du meme camp sur une case interdisant le passage). Cette variante est
-//   courante mais pas universelle, et elle change profondement la tactique.
-//   L'absence est un CHOIX ecrit ici, pas un oubli.
-//
-// LA GEOMETRIE EST DANS LES REGLES, ET C'EST VOULU
-//   La piste, les entrees et les colonnes de maison sont des donnees du JEU,
-//   pas du dessin : c'est la meme table qui decide ou un pion va et ou on le
-//   dessine. Deux tables — une pour la regle, une pour l'affichage — finiraient
-//   par diverger, et un pion s'afficherait ailleurs qu'il n'est.
-//
-// OU AJOUTER LA PROCHAINE CHOSE
-//   - une variante de regle -> un champ de configuration, pas un second fichier
-//   - le dessin             -> main.cpp, qui LIT cette geometrie
-// =============================================================================
+/**
+ * @file NkLudoRegles.h
+ * @brief regles du ludo a quatre joueurs
+ * @details A QUOI SERT CE FICHIER
+ *            Toute la regle, sans dessin ni fenetre. Compilable seul, donc testable sans
+ *            ecran ni GPU.
+ *
+ *          LES REGLES RETENUES — il existe des dizaines de variantes locales, alors on
+ *          ecrit celle-ci noir sur blanc plutot que de laisser deviner :
+ *            quatre joueurs, quatre pions chacun, piste commune de 52 cases ;
+ *            il faut un SIX pour sortir un pion de l'ecurie ;
+ *            un six REJOUE (au plus trois fois de suite, sinon on rend la main) ;
+ *            on capture en tombant sur un pion adverse SEUL et hors case sure ;
+ *            huit CASES SURES : les quatre entrees et les quatre cases a +8 ;
+ *            apres 51 pas de piste, on entre dans la COLONNE DE MAISON (6 cases) ;
+ *            il faut le compte EXACT pour rentrer : un de trop et le coup est refuse ;
+ *            le premier a rentrer ses quatre pions gagne.
+ *
+ *          ⚠️ CE QUI N'EST PAS RETENU, ET C'EST DIT : le blocage par paire (deux pions
+ *            du meme camp sur une case interdisant le passage). Cette variante est
+ *            courante mais pas universelle, et elle change profondement la tactique.
+ *            L'absence est un CHOIX ecrit ici, pas un oubli.
+ *
+ *          LA GEOMETRIE EST DANS LES REGLES, ET C'EST VOULU
+ *            La piste, les entrees et les colonnes de maison sont des donnees du JEU,
+ *            pas du dessin : c'est la meme table qui decide ou un pion va et ou on le
+ *            dessine. Deux tables — une pour la regle, une pour l'affichage — finiraient
+ *            par diverger, et un pion s'afficherait ailleurs qu'il n'est.
+ *
+ *          OU AJOUTER LA PROCHAINE CHOSE
+ *            - une variante de regle -> un champ de configuration, pas un second fichier
+ *            - le dessin             -> main.cpp, qui LIT cette geometrie
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
+
+#ifndef __NKENTSEU_NKLUDO_NKLUDOREGLES_H__
+#define __NKENTSEU_NKLUDO_NKLUDOREGLES_H__
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKCore/NkTypes.h"
@@ -42,9 +47,9 @@ namespace nkentseu {
 
 		static const int32 NK_LUDO_JOUEURS = 4;
 		static const int32 NK_LUDO_PIONS = 4;
-		static const int32 NK_LUDO_PISTE = 52;	  ///< cases de la piste commune
-		static const int32 NK_LUDO_MAISON = 6;	  ///< cases de la colonne de maison
-		static const int32 NK_LUDO_GRILLE = 15;	  ///< le plateau fait 15x15 cases
+		static const int32 NK_LUDO_PISTE = 52;	///< cases de la piste commune
+		static const int32 NK_LUDO_MAISON = 6;	///< cases de la colonne de maison
+		static const int32 NK_LUDO_GRILLE = 15; ///< le plateau fait 15x15 cases
 
 		/// Avancement d'un pion :
 		///   -1        a l'ecurie
@@ -101,7 +106,7 @@ namespace nkentseu {
 		void NkLudoGeometrieEcurie(int32 joueur, int32 index, int32 &ligne, int32 &colonne) noexcept;
 
 		struct NkLudoCoup {
-				int8 pion = -1;			///< index du pion deplace (0..3)
+				int8 pion = -1; ///< index du pion deplace (0..3)
 				int8 avancementApres = 0;
 				bool sortieEcurie = false;
 				bool capture = false;
@@ -121,6 +126,7 @@ namespace nkentseu {
 				int32 Avancement(int32 joueur, int32 pion) const noexcept {
 					return Valide(joueur, pion) ? mAvancement[joueur][pion] : NK_LUDO_ECURIE;
 				}
+
 				void PoserAvancement(int32 joueur, int32 pion, int32 v) noexcept {
 					if (Valide(joueur, pion)) {
 						mAvancement[joueur][pion] = static_cast<int8>(v);
@@ -130,6 +136,7 @@ namespace nkentseu {
 				int32 Joueur() const noexcept {
 					return mJoueur;
 				}
+
 				void PoserJoueur(int32 j) noexcept {
 					mJoueur = j % NK_LUDO_JOUEURS;
 				}
@@ -188,9 +195,11 @@ namespace nkentseu {
 				int32 De() const noexcept {
 					return mDe;
 				}
+
 				void PoserDe(int32 v) noexcept {
 					mDe = v;
 				}
+
 				/// Lance le de. Deterministe a graine egale : un banc peut rejouer
 				/// une partie entiere et obtenir exactement la meme.
 				int32 LancerDe(uint32 &graine) noexcept;
@@ -225,8 +234,9 @@ namespace nkentseu {
 		/// `niveau` par DEFAUT au palier moyen : les appelants existants -- le
 		/// banc, une reprise -- gardent le comportement qu'ils mesuraient.
 		const NkLudoCoup *NkLudoChoisirCoup(const NkLudoPartie &partie, const NkVector<NkLudoCoup> &coups,
-											uint32 &graine,
-											NkNiveauIA niveau = NkNiveauIA::NK_MOYEN) noexcept;
+											uint32 &graine, NkNiveauIA niveau = NkNiveauIA::NK_MOYEN) noexcept;
 
 	} // namespace jeux
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKLUDO_NKLUDOREGLES_H__

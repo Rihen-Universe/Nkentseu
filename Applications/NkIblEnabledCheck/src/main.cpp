@@ -1,44 +1,44 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Applications/NkIblEnabledCheck/src/main.cpp
-// =============================================================================
-// B4 : LE DRAPEAU QUE PERSONNE NE LISAIT, ET LE BANC SANS LEQUEL ON NE SAURAIT PAS
-// -----------------------------------------------------------------------------
-// NkIBLConfig::enabled etait declare, documente, et n avait AUCUNE lecture dans
-// tout le depot. Les ONZE autres champs de NkIBLConfig sont lus par
-// NkRendererImpl::InitEnvironment() ; lui seul ne l etait pas. Regler
-// cfg.ibl.enabled = false ne faisait RIEN.
-//
-// POURQUOI CE BANC EXISTE, ET POURQUOI IL EST NE EN MEME TEMPS QUE LE CORRECTIF
-// -----------------------------------------------------------------------------
-// Le correctif est UN `if`. Mais la mesure du 27/08 disait aussi : ZERO ecriture
-// de `ibl.enabled` dans tout l arbre. Personne ne le met a false aujourd hui.
-//
-//   « Implementer une capacite que rien n exerce, c est ajouter un chemin mort
-//     en croyant regler une dette. »
-//
-// Un `if` que personne n emprunte est du code dont on ne sait pas s il est juste
-// -- et il aurait rejoint la liste des chemins jamais parcourus que ce chantier
-// passe son temps a debusquer. LE `if` SANS LE BANC SERAIT UNE REGRESSION
-// DEGUISEE EN PROGRES. Les deux, ou aucun.
-//
-// CE QU IL MESURE
-// -----------------------------------------------------------------------------
-//   enabled = true   -> GetEnvironment() != nullptr     (le TEMOIN)
-//   enabled = false  -> GetEnvironment() == nullptr     (LA MESURE)
-//
-// LE TEMOIN PASSE AVANT LA MESURE, ET C EST LA REGLE DE CE CHANTIER
-// -----------------------------------------------------------------------------
-// Si l IBL ne se construit pas MEME quand on le demande, alors le second cas
-// rendra nullptr pour une raison qui n a rien a voir avec le drapeau, et le banc
-// crierait victoire sur un montage casse. « Avant de conclure que le controle
-// voit, prouver que ce qu on lui a montre etait visible. » Temoin en echec ->
-// IGNORE, jamais OK, jamais ECHEC.
-//
-// IGNORE EST UN TROISIEME ETAT (code 77) : ce banc exige un peripherique GPU.
-// Sur une machine sans carte il n a RIEN mesure, et le compter vert ferait croire
-// la question reglee.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief B4 : LE DRAPEAU QUE PERSONNE NE LISAIT, ET LE BANC SANS LEQUEL ON NE SAURAIT PAS
+ * @details NkIBLConfig::enabled etait declare, documente, et n avait AUCUNE lecture dans
+ *          tout le depot. Les ONZE autres champs de NkIBLConfig sont lus par
+ *          NkRendererImpl::InitEnvironment() ; lui seul ne l etait pas. Regler
+ *          cfg.ibl.enabled = false ne faisait RIEN.
+ *
+ *          POURQUOI CE BANC EXISTE, ET POURQUOI IL EST NE EN MEME TEMPS QUE LE CORRECTIF
+ *
+ *          Le correctif est UN `if`. Mais la mesure du 27/08 disait aussi : ZERO ecriture
+ *          de `ibl.enabled` dans tout l arbre. Personne ne le met a false aujourd hui.
+ *
+ *            « Implementer une capacite que rien n exerce, c est ajouter un chemin mort
+ *              en croyant regler une dette. »
+ *
+ *          Un `if` que personne n emprunte est du code dont on ne sait pas s il est juste
+ *          -- et il aurait rejoint la liste des chemins jamais parcourus que ce chantier
+ *          passe son temps a debusquer. LE `if` SANS LE BANC SERAIT UNE REGRESSION
+ *          DEGUISEE EN PROGRES. Les deux, ou aucun.
+ *
+ *          CE QU IL MESURE
+ *
+ *            enabled = true   -> GetEnvironment() != nullptr     (le TEMOIN)
+ *            enabled = false  -> GetEnvironment() == nullptr     (LA MESURE)
+ *
+ *          LE TEMOIN PASSE AVANT LA MESURE, ET C EST LA REGLE DE CE CHANTIER
+ *
+ *          Si l IBL ne se construit pas MEME quand on le demande, alors le second cas
+ *          rendra nullptr pour une raison qui n a rien a voir avec le drapeau, et le banc
+ *          crierait victoire sur un montage casse. « Avant de conclure que le controle
+ *          voit, prouver que ce qu on lui a montre etait visible. » Temoin en echec ->
+ *          IGNORE, jamais OK, jamais ECHEC.
+ *
+ *          IGNORE EST UN TROISIEME ETAT (code 77) : ce banc exige un peripherique GPU.
+ *          Sur une machine sans carte il n a RIEN mesure, et le compter vert ferait croire
+ *          la question reglee.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkGraphicsApi.h"
 #include "NKRHI/Core/NkIDevice.h"

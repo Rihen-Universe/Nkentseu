@@ -1,10 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkComputeNkSL — preuve de bout en bout : un kernel COMPUTE écrit en NkSL,
-// compilé vers le backend du device (HLSL/SPIRV/MSL) via nksl::CreateShaderFromSource,
-// exécuté sur GPU HEADLESS, résultat relu et vérifié. C'est la fondation du
-// backend GPU de NKTensor (on contourne NkML qui est GLSL-only).
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkComputeNkSL — preuve de bout en bout : un kernel COMPUTE écrit en NkSL,
+ *        compilé vers le backend du device (HLSL/SPIRV/MSL) via nksl::CreateShaderFromSource,
+ *        exécuté sur GPU HEADLESS, résultat relu et vérifié. C'est la fondation du
+ *        backend GPU de NKTensor (on contourne NkML qui est GLSL-only).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Core/NkGraphicsApi.h"
@@ -64,7 +67,8 @@ static bool RunOn(NkGraphicsApi api) {
 	//    (chemin robuste et prouvé). On contourne ainsi le codegen NkSL->HLSL direct
 	//    (bogué pour le compute SSBO : identifiants minusculisés, type d'élément).
 	NkSLCompiler slc;
-	NkSLCompileResult gl = slc.Compile(NkString(kVecAdd), NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
+	NkSLCompileResult gl =
+		slc.Compile(NkString(kVecAdd), NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
 	if (!gl.success) {
 		printf("  NkSL->GLSL KO\n");
 		NkDeviceFactory::Destroy(dev);
@@ -222,17 +226,21 @@ static bool RunOn(NkGraphicsApi api) {
 int main(int argc, char **argv) {
 	if (argc > 1 && std::strcmp(argv[1], "hlsl") == 0) {
 		NkSLCompiler c;
-		NkSLCompileResult gv = c.Compile(NkString(kVecAdd), NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
-		NkShaderConvertResult hl = NkShaderConverter::GlslToHlsl(gv.source, NkSLStage::NK_SLStage_Compute, 50, "vecadd");
+		NkSLCompileResult gv =
+			c.Compile(NkString(kVecAdd), NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
+		NkShaderConvertResult hl =
+			NkShaderConverter::GlslToHlsl(gv.source, NkSLStage::NK_SLStage_Compute, 50, "vecadd");
 		printf("%s\n", hl.success ? hl.source.CStr() : hl.errors.CStr());
 		return 0;
 	}
 	if (argc > 1 && std::strcmp(argv[1], "dump") == 0) {
 		NkSLCompiler c;
-		NkSLCompileResult gv = c.Compile(NkString(kVecAdd), NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
+		NkSLCompileResult gv =
+			c.Compile(NkString(kVecAdd), NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
 		printf("\n===== NkSL -> GLSL-Vulkan (success=%d) =====\n%s\n", gv.success, gv.source.CStr());
 		if (gv.success) {
-			NkShaderConvertResult hl = NkShaderConverter::GlslToHlsl(gv.source, NkSLStage::NK_SLStage_Compute, 50, "vecadd");
+			NkShaderConvertResult hl =
+				NkShaderConverter::GlslToHlsl(gv.source, NkSLStage::NK_SLStage_Compute, 50, "vecadd");
 			printf("\n===== GLSL-Vulkan -> HLSL (SPIRV-Cross) (success=%d) =====\n%s\nERR: %s\n", hl.success,
 				   hl.success ? hl.source.CStr() : "(echec)", hl.errors.CStr());
 		}

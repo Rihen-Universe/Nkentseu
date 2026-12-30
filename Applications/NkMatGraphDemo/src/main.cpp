@@ -1,51 +1,53 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkMatGraphDemo — le graphe de materiaux REND VRAIMENT, et on le prouve par des
-//                  valeurs calculables, pas par une image.
-// =============================================================================
-// POURQUOI CE BANC EXISTE, alors que NkMatGraphCheck compile deja sur quatre
-// backends : compiler n'est pas rendre. Un shader peut traverser GL, Vulkan,
-// DX11 et DX12 sans qu'aucune des valeurs declarees dans le graphe n'arrive au
-// pixel — un defaut de prise perdu, un canal permute, un facteur de melange
-// ignore. Rien de tout cela n'empeche la compilation.
-//
-// ⚠️ ET CE BANC NE JUGE PAS PAR L'IMAGE. C'est la lecon la plus chere de la
-// nuit du 21 au 22/08 : en verifiant qu'un temoin par signature d'image saurait
-// attraper une erreur de binding, on a ecrit VOLONTAIREMENT un descripteur sur
-// un binding absent du layout. Resultat : aucune erreur, aucun journal, et les
-// cinq signatures d'image IDENTIQUES. **Une ressource qui n'arrive pas ne change
-// pas l'image tant que personne ne la lit.** Un temoin par capture est donc
-// structurellement aveugle a toute une classe de defauts.
-//
-// CE QU'ON MESURE A LA PLACE : la DIFFERENCE ENTRE CANAUX d'un meme pixel, et
-// la difference entre deux rendus. Les deux sont calculables A PARTIR DU GRAPHE,
-// sans rien savoir du modele d'eclairage — et c'est tout l'interet.
-//
-//   Le shader engendre finit par :
-//       fragColor = diffuse + specular + emission
-//   Avec un noeud Emission, le graphe impose albedo = 0 et metallic = 0. Donc :
-//       diffuse   = albedo * (...)              = 0
-//       specColor = mix(vec3(1), albedo, 0)     = vec3(1)
-//       specular  = vec3(1) * spec * 0.3        = ACHROMATIQUE
-//   **Tout ce qui n'est pas l'emission est donc gris.** Quel que soit
-//   l'eclairage, quelle que soit la normale, quel que soit `spec` :
-//       pixel = (S, S, S) + emission,  S inconnu mais IDENTIQUE aux trois canaux
-//   La soustraction de deux canaux ELIMINE S. Ce qui reste est exactement ce que
-//   le graphe a declare, et rien d'autre.
-//
-// On rend donc en RGBA8 **UNORM** (lineaire, pas sRGB) : une emission de
-// 128/255 dans le graphe doit rendre un ecart de canal de **128, exactement**.
-// C'est une valeur attendue calculable, pas une ressemblance.
-//
-// SANS FENETRE : device DX11 headless (« Mode headless (pas de HWND) », motif
-// deja prouve par NkGpuProbe) + `Tools/Offscreen`, REUTILISE tel quel. Aucune
-// ligne de NkOffscreenTarget n'est modifiee : on se sert de `ReadbackPixels`,
-// jamais de `Capture(path)` — un PNG serait precisement le temoin aveugle.
-//
-// APPLICATION et non `tests/` : la politique du workspace desactive l'execution
-// des tests unitaires ; un banc qui doit prouver quelque chose est une
-// application console.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkMatGraphDemo — le graphe de materiaux REND VRAIMENT, et on le prouve par des
+ *        valeurs calculables, pas par une image.
+ * @details POURQUOI CE BANC EXISTE, alors que NkMatGraphCheck compile deja sur quatre
+ *          backends : compiler n'est pas rendre. Un shader peut traverser GL, Vulkan,
+ *          DX11 et DX12 sans qu'aucune des valeurs declarees dans le graphe n'arrive au
+ *          pixel — un defaut de prise perdu, un canal permute, un facteur de melange
+ *          ignore. Rien de tout cela n'empeche la compilation.
+ *
+ *          ⚠️ ET CE BANC NE JUGE PAS PAR L'IMAGE. C'est la lecon la plus chere de la
+ *          nuit du 21 au 22/08 : en verifiant qu'un temoin par signature d'image saurait
+ *          attraper une erreur de binding, on a ecrit VOLONTAIREMENT un descripteur sur
+ *          un binding absent du layout. Resultat : aucune erreur, aucun journal, et les
+ *          cinq signatures d'image IDENTIQUES. **Une ressource qui n'arrive pas ne change
+ *          pas l'image tant que personne ne la lit.** Un temoin par capture est donc
+ *          structurellement aveugle a toute une classe de defauts.
+ *
+ *          CE QU'ON MESURE A LA PLACE : la DIFFERENCE ENTRE CANAUX d'un meme pixel, et
+ *          la difference entre deux rendus. Les deux sont calculables A PARTIR DU GRAPHE,
+ *          sans rien savoir du modele d'eclairage — et c'est tout l'interet.
+ *
+ *            Le shader engendre finit par :
+ *                fragColor = diffuse + specular + emission
+ *            Avec un noeud Emission, le graphe impose albedo = 0 et metallic = 0. Donc :
+ *                diffuse   = albedo * (...)              = 0
+ *                specColor = mix(vec3(1), albedo, 0)     = vec3(1)
+ *                specular  = vec3(1) * spec * 0.3        = ACHROMATIQUE
+ *            **Tout ce qui n'est pas l'emission est donc gris.** Quel que soit
+ *            l'eclairage, quelle que soit la normale, quel que soit `spec` :
+ *                pixel = (S, S, S) + emission,  S inconnu mais IDENTIQUE aux trois canaux
+ *            La soustraction de deux canaux ELIMINE S. Ce qui reste est exactement ce que
+ *            le graphe a declare, et rien d'autre.
+ *
+ *          On rend donc en RGBA8 **UNORM** (lineaire, pas sRGB) : une emission de
+ *          128/255 dans le graphe doit rendre un ecart de canal de **128, exactement**.
+ *          C'est une valeur attendue calculable, pas une ressemblance.
+ *
+ *          SANS FENETRE : device DX11 headless (« Mode headless (pas de HWND) », motif
+ *          deja prouve par NkGpuProbe) + `Tools/Offscreen`, REUTILISE tel quel. Aucune
+ *          ligne de NkOffscreenTarget n'est modifiee : on se sert de `ReadbackPixels`,
+ *          jamais de `Capture(path)` — un PNG serait precisement le temoin aveugle.
+ *
+ *          APPLICATION et non `tests/` : la politique du workspace desactive l'execution
+ *          des tests unitaires ; un banc qui doit prouver quelque chose est une
+ *          application console.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkIDevice.h"
@@ -443,7 +445,6 @@ static bool RampGraph(const float32 *stops, uint32 floatCount, float32 fac, NkSt
 	return r.ok;
 }
 
-
 // Le graphe qui prouve que la SECONDE charge variable atteint le GPU, et que la
 // valeur remodelee traverse bien un noeud du rang 3 avant d'arriver au pixel :
 //     Value(x) --> Float Curve --> Combine XYZ (canal VERT) --> Emission
@@ -604,11 +605,11 @@ struct NkTrialBlock {
 
 static const uint8 kExpectedA = 128; // premier bloc  : 128/255
 static const uint8 kExpectedB = 192; // second bloc   : 192/255
-static const uint8 kExpectedM = 64;  // marqueur bleu : 64/255
+static const uint8 kExpectedM = 64;	 // marqueur bleu : 64/255
 
 struct NkMatrixRow {
 		const char *name;
-		uint32 blockCount;			 ///< 1 ou 2 blocs declares dans le shader
+		uint32 blockCount;		 ///< 1 ou 2 blocs declares dans le shader
 		uint32 setA, bindA;		 ///< set/binding du premier, tels que le SHADER les declare
 		uint32 setB, bindB;		 ///< idem second
 		uint32 cppSetCount;		 ///< 1 = les deux descripteurs dans le MEME set
@@ -669,7 +670,9 @@ static NkString MatrixFragment(const NkMatrixRow &l) {
 		if (l.firstBlockWide)
 			// Membres RECOPIES a l'identique de ce qu'emet NkMatCompileToNkSL pour
 			// CameraUBO : c'est la taille ET la forme du bloc d'origine.
-			s.Append(")\nuniform BlocA {\n    mat4  view;\n    mat4  proj;\n                     mat4  viewProj;\n    mat4  invViewProj;\n    vec4  camPos;\n                     vec4  camDir;\n    vec2  viewport;\n    float time;\n                     float deltaTime;\n    float iblStrength;\n} uA;\n\n");
+			s.Append(")\nuniform BlocA {\n    mat4  view;\n    mat4  proj;\n                     mat4  viewProj;\n    "
+					 "mat4  invViewProj;\n    vec4  camPos;\n                     vec4  camDir;\n    vec2  viewport;\n "
+					 "   float time;\n                     float deltaTime;\n    float iblStrength;\n} uA;\n\n");
 		else
 			s.Append(")\nuniform BlocA {\n    vec4 va;\n} uA;\n\n");
 	}
@@ -890,12 +893,11 @@ static void TwoBlockMatrix(NkDemoContext &ctx) {
 		const bool arrivesB = (rows[i].blockCount == 2) && (c[1] >= kExpectedB - 1 && c[1] <= kExpectedB + 1);
 		logger.Info("@@LIGNE {0} | pixel=({1},{2},{3}) | shader a tourne={4} | PREMIER bloc arrive={5} | "
 					"SECOND bloc arrive={6} | isole : {7}",
-					NkString(rows[i].name), (uint32)c[0], (uint32)c[1], (uint32)c[2], runs ? 1 : 0,
-					arrivesA ? 1 : 0, rows[i].blockCount == 2 ? (arrivesB ? 1 : 0) : 9, NkString(rows[i].isolated));
+					NkString(rows[i].name), (uint32)c[0], (uint32)c[1], (uint32)c[2], runs ? 1 : 0, arrivesA ? 1 : 0,
+					rows[i].blockCount == 2 ? (arrivesB ? 1 : 0) : 9, NkString(rows[i].isolated));
 	}
 	logger.Info("");
 }
-
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  LES PARAMETRES EXPOSES, CABLES JUSQU'AU PIXEL
@@ -964,8 +966,8 @@ static bool ExposedEmissionGraph(NkMatCompileResult &r, bool withFloatInFront) {
 // fois : c'est le regime reel, celui ou du code de jeu ecrit un parametre
 // entre deux images.
 static bool RenderParamsTwoValues(NkDemoContext &ctx, const NkMatCompileResult &r, const char *name,
-									const char *paramName, const float32 valA[3], const float32 valB[3],
-									uint8 rgbaA[4], uint8 rgbaB[4], NkString &whyNot) {
+								  const char *paramName, const float32 valA[3], const float32 valB[3], uint8 rgbaA[4],
+								  uint8 rgbaB[4], NkString &whyNot) {
 	const NkMatParamExpose *p = r.FindParam(paramName);
 	if (!p) {
 		whyNot = NkString("parametre absent du resultat de compilation");
@@ -1002,7 +1004,8 @@ static bool RenderParamsTwoValues(NkDemoContext &ctx, const NkMatCompileResult &
 	}
 	{
 		NkDescriptorSetLayoutDesc d;
-		d.Add(NK_MATBIND_GRAPH_PARAMS, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, RHIStage::NK_SLStage_All_Graphics);
+		d.Add(NK_MATBIND_GRAPH_PARAMS, NkDescriptorType::NK_DescriptorType_Uniform_Buffer,
+			  RHIStage::NK_SLStage_All_Graphics);
 		lPar = ctx.device->CreateDescriptorSetLayout(d);
 	}
 	if (!lCam.IsValid() || !lEmpty.IsValid() || !lPar.IsValid()) {
@@ -1149,7 +1152,8 @@ int main() {
 		// donnerait 0, un canal permute mettrait l'ecart ailleurs.
 		const int32 deviation = (int32)red[0] - (int32)red[1];
 		NkString d;
-		d = NkFormat("pixel=({0},{1},{2}) | V==B : {3} | ecart R-V={4} (attendu {5}, sans tolerance)", red[0], red[1], red[2], red[1] == red[2] ? "oui" : "NON", deviation, kExpectedDeviation);
+		d = NkFormat("pixel=({0},{1},{2}) | V==B : {3} | ecart R-V={4} (attendu {5}, sans tolerance)", red[0], red[1],
+					 red[2], red[1] == red[2] ? "oui" : "NON", deviation, kExpectedDeviation);
 		Case("rendu/emission-rouge", ok && red[1] == red[2] && deviation == kExpectedDeviation, d);
 	}
 
@@ -1160,7 +1164,8 @@ int main() {
 		// dans le rouge passerait le cas precedent.
 		const int32 deviation = (int32)green[1] - (int32)green[0];
 		NkString d;
-		d = NkFormat("pixel=({0},{1},{2}) | R==B : {3} | ecart V-R={4} (attendu {5})", green[0], green[1], green[2], green[0] == green[2] ? "oui" : "NON", deviation, kExpectedDeviation);
+		d = NkFormat("pixel=({0},{1},{2}) | R==B : {3} | ecart V-R={4} (attendu {5})", green[0], green[1], green[2],
+					 green[0] == green[2] ? "oui" : "NON", deviation, kExpectedDeviation);
 		Case("rendu/emission-verte", ok && green[0] == green[2] && deviation == kExpectedDeviation, d);
 	}
 
@@ -1184,7 +1189,8 @@ int main() {
 		// passer.
 		const bool identical = mix0[0] == red[0] && mix0[1] == red[1] && mix0[2] == red[2];
 		NkString d;
-		d = NkFormat("pixel=({0},{1},{2}) | identique au rendu rouge seul : {3}", mix0[0], mix0[1], mix0[2], identical ? "oui" : "NON");
+		d = NkFormat("pixel=({0},{1},{2}) | identique au rendu rouge seul : {3}", mix0[0], mix0[1], mix0[2],
+					 identical ? "oui" : "NON");
 		Case("rendu/melange-fac-0-donne-le-premier", ok && identical, d);
 	}
 
@@ -1192,7 +1198,8 @@ int main() {
 	{
 		const bool identical = mix1[0] == green[0] && mix1[1] == green[1] && mix1[2] == green[2];
 		NkString d;
-		d = NkFormat("pixel=({0},{1},{2}) | identique au rendu vert seul : {3}", mix1[0], mix1[1], mix1[2], identical ? "oui" : "NON");
+		d = NkFormat("pixel=({0},{1},{2}) | identique au rendu vert seul : {3}", mix1[0], mix1[1], mix1[2],
+					 identical ? "oui" : "NON");
 		Case("rendu/melange-fac-1-donne-le-second", ok && identical, d);
 	}
 
@@ -1210,11 +1217,13 @@ int main() {
 		const int32 deviationG = (int32)mixHalf[1] - (int32)mixHalf[2];
 		const bool floorLevel = mixHalf[2] == red[2];
 		NkString d;
-		d = NkFormat("pixel=({0},{1},{2}) | R==V : {3} | ecarts R-B={4} V-B={5} (attendu {6}) | plancher intact : {7}", mixHalf[0], mixHalf[1], mixHalf[2], mixHalf[0] == mixHalf[1] ? "oui" : "NON", deviationR, deviationG, kExpectedDeviation / 2, floorLevel ? "oui" : "NON");
+		d = NkFormat("pixel=({0},{1},{2}) | R==V : {3} | ecarts R-B={4} V-B={5} (attendu {6}) | plancher intact : {7}",
+					 mixHalf[0], mixHalf[1], mixHalf[2], mixHalf[0] == mixHalf[1] ? "oui" : "NON", deviationR,
+					 deviationG, kExpectedDeviation / 2, floorLevel ? "oui" : "NON");
 		Case("rendu/melange-a-mi-chemin",
-			ok && mixHalf[0] == mixHalf[1] && deviationR == kExpectedDeviation / 2 && deviationG == kExpectedDeviation / 2 &&
-				floorLevel,
-			d);
+			 ok && mixHalf[0] == mixHalf[1] && deviationR == kExpectedDeviation / 2 &&
+				 deviationG == kExpectedDeviation / 2 && floorLevel,
+			 d);
 	}
 
 	// ── 6. Mix Color : l'OPERATION choisie change le pixel, d'un facteur
@@ -1227,10 +1236,9 @@ int main() {
 		const int32 dR = (int32)blend[0] - (int32)blend[2];
 		const int32 dV = (int32)blend[1] - (int32)blend[2];
 		Case("rendu/mixcolor-melanger",
-			ok && blend[0] == blend[1] && dR == kExpectedDeviation / 2 && dV == kExpectedDeviation / 2,
-			NkFormat("pixel=({0},{1},{2}) | R==V : {3} | ecarts R-B={4} V-B={5} (attendu {6})", blend[0],
-					 blend[1], blend[2], NkString(blend[0] == blend[1] ? "oui" : "NON"), dR, dV,
-					 kExpectedDeviation / 2));
+			 ok && blend[0] == blend[1] && dR == kExpectedDeviation / 2 && dV == kExpectedDeviation / 2,
+			 NkFormat("pixel=({0},{1},{2}) | R==V : {3} | ecarts R-B={4} V-B={5} (attendu {6})", blend[0], blend[1],
+					  blend[2], NkString(blend[0] == blend[1] ? "oui" : "NON"), dR, dV, kExpectedDeviation / 2));
 	}
 
 	ok = ColorMixGraph("eclaircir", 1.f, src) && ctx.RenderAndRead(src, "matgraph_mixeclair", lightened);
@@ -1245,11 +1253,12 @@ int main() {
 		const int32 dV = (int32)lightened[1] - (int32)lightened[2];
 		const int32 dRefR = (int32)blend[0] - (int32)blend[2];
 		Case("rendu/mixcolor-eclaircir-double-melanger",
-			ok && lightened[0] == lightened[1] && dR == kExpectedDeviation && dV == kExpectedDeviation && dR == 2 * dRefR,
-			NkFormat("pixel=({0},{1},{2}) | R==V : {3} | ecarts={4}/{5} (attendu {6}) | vaut le DOUBLE de "
-					 "melanger : {7}",
-					 lightened[0], lightened[1], lightened[2], NkString(lightened[0] == lightened[1] ? "oui" : "NON"),
-					 dR, dV, kExpectedDeviation, NkString(dR == 2 * dRefR ? "oui" : "NON")));
+			 ok && lightened[0] == lightened[1] && dR == kExpectedDeviation && dV == kExpectedDeviation &&
+				 dR == 2 * dRefR,
+			 NkFormat("pixel=({0},{1},{2}) | R==V : {3} | ecarts={4}/{5} (attendu {6}) | vaut le DOUBLE de "
+					  "melanger : {7}",
+					  lightened[0], lightened[1], lightened[2], NkString(lightened[0] == lightened[1] ? "oui" : "NON"),
+					  dR, dV, kExpectedDeviation, NkString(dR == 2 * dRefR ? "oui" : "NON")));
 	}
 
 	// ── 7. ColorRamp : la charge VARIABLE atteint le GPU ─────────────────
@@ -1264,9 +1273,8 @@ int main() {
 							(a1[1] - a1[2] == kExpectedDeviation) && a1[0] == a1[2];
 		const bool middle = am[0] == am[1] && (am[0] - am[2]) == kExpectedDeviation / 2;
 		Case("rendu/rampe-deux-arrets", c0 && c1 && cm && bounds && middle,
-			NkFormat("fac=0 ({0},{1},{2}) | fac=1 ({3},{4},{5}) | fac=0,5 ({6},{7},{8}) | bornes={9} milieu={10}",
-					 a0[0], a0[1], a0[2], a1[0], a1[1], a1[2], am[0], am[1], am[2], bounds ? 1 : 0,
-					 middle ? 1 : 0));
+			 NkFormat("fac=0 ({0},{1},{2}) | fac=1 ({3},{4},{5}) | fac=0,5 ({6},{7},{8}) | bornes={9} milieu={10}",
+					  a0[0], a0[1], a0[2], a1[0], a1[1], a1[2], am[0], am[1], am[2], bounds ? 1 : 0, middle ? 1 : 0));
 	}
 	{
 		// ⚠️ LE CAS QUI PROUVE LA CHARGE VARIABLE, ET LUI SEUL.
@@ -1284,11 +1292,10 @@ int main() {
 		const int32 dV = (int32)px[1] - (int32)px[2];
 		const bool middleStopHonored = px[0] == px[2] && dV == kExpectedDeviation;
 		Case("rendu/rampe-arret-du-milieu-honore", c && middleStopHonored,
-			NkFormat("pixel=({0},{1},{2}) | R==B : {3} | ecart V-B={4} (attendu {5} : l'arret du milieu, pas une "
-					 "interpolation des bords)",
-					 px[0], px[1], px[2], NkString(px[0] == px[2] ? "oui" : "NON"), dV, kExpectedDeviation));
+			 NkFormat("pixel=({0},{1},{2}) | R==B : {3} | ecart V-B={4} (attendu {5} : l'arret du milieu, pas une "
+					  "interpolation des bords)",
+					  px[0], px[1], px[2], NkString(px[0] == px[2] ? "oui" : "NON"), dV, kExpectedDeviation));
 	}
-
 
 	// ── 7bis. Float Curve : la SECONDE charge variable atteint le GPU ─────
 	{
@@ -1313,9 +1320,9 @@ int main() {
 		const bool middleHonored = pm[0] == pm[2] && dV == kExpectedDeviation;
 		const bool blackWitness = p0[0] == p0[2] && dV0 == 0;
 		Case("rendu/courbe-point-du-milieu-honore", cm && c0 && middleHonored && blackWitness,
-			NkFormat("x=0,5 ({0},{1},{2}) ecart V-B={3} (attendu {4} : le point du milieu, pas une "
-					 "interpolation des bords) | TEMOIN x=0 ({5},{6},{7}) ecart={8} (attendu 0)",
-					 pm[0], pm[1], pm[2], dV, kExpectedDeviation, p0[0], p0[1], p0[2], dV0));
+			 NkFormat("x=0,5 ({0},{1},{2}) ecart V-B={3} (attendu {4} : le point du milieu, pas une "
+					  "interpolation des bords) | TEMOIN x=0 ({5},{6},{7}) ecart={8} (attendu 0)",
+					  pm[0], pm[1], pm[2], dV, kExpectedDeviation, p0[0], p0[1], p0[2], dV0));
 	}
 
 	// ── 8. le relief : la carte plate, puis le SENS de la bosse ─────────
@@ -1331,8 +1338,8 @@ int main() {
 		const bool b = ForcedNormalGraph(0.f, 0.f, 1.f, src) && ctx.RenderAndRead(src, "matgraph_geo", geo);
 		const bool equal = flat[0] == geo[0] && flat[1] == geo[1] && flat[2] == geo[2];
 		Case("rendu/carte-plate-rend-la-normale-geometrique", a && b && equal,
-			NkFormat("carte plate ({0},{1},{2}) | normale geometrique imposee ({3},{4},{5}) | identiques={6}",
-					 flat[0], flat[1], flat[2], geo[0], geo[1], geo[2], equal ? 1 : 0));
+			 NkFormat("carte plate ({0},{1},{2}) | normale geometrique imposee ({3},{4},{5}) | identiques={6}", flat[0],
+					  flat[1], flat[2], geo[0], geo[1], geo[2], equal ? 1 : 0));
 	}
 	{
 		// ⚠️ LE CONTROLE QUI ATTRAPE L'INVERSION, et il ne reimplante rien.
@@ -1346,14 +1353,15 @@ int main() {
 		// ignore), et chacun tombe sur l'UN des deux etalons — donc le relief
 		// incline la surface du bon cote, et l'inverser inverse l'eclairage.
 		uint8 towardMinusX[4] = {}, towardPlusX[4] = {}, bPlus[4] = {}, bMinus[4] = {};
-		const bool e1 = ForcedNormalGraph(-0.5f, 0.f, 1.f, src) &&
-						ctx.RenderAndRead(src, "matgraph_etal_mx", towardMinusX);
-		const bool e2 = ForcedNormalGraph(0.5f, 0.f, 1.f, src) &&
-						ctx.RenderAndRead(src, "matgraph_etal_px", towardPlusX);
+		const bool e1 =
+			ForcedNormalGraph(-0.5f, 0.f, 1.f, src) && ctx.RenderAndRead(src, "matgraph_etal_mx", towardMinusX);
+		const bool e2 =
+			ForcedNormalGraph(0.5f, 0.f, 1.f, src) && ctx.RenderAndRead(src, "matgraph_etal_px", towardPlusX);
 		const bool r1 = BumpGraph(1.f, src) && ctx.RenderAndRead(src, "matgraph_bump_p", bPlus);
 		const bool r2 = BumpGraph(-1.f, src) && ctx.RenderAndRead(src, "matgraph_bump_m", bMinus);
 
 		auto samePixel = [](const uint8 *a, const uint8 *b) {
+			// Deux pixels égaux sur les trois composantes.
 			return a[0] == b[0] && a[1] == b[1] && a[2] == b[2];
 		};
 		const bool referencesDiffer = !samePixel(towardMinusX, towardPlusX);
@@ -1370,13 +1378,12 @@ int main() {
 		// (N = geomN - force x distance x gradient). Une force POSITIVE doit donc
 		// rendre l'etalon incline vers **-x**, et une force negative l'autre.
 		const bool pairing = samePixel(bPlus, towardMinusX) && samePixel(bMinus, towardPlusX);
-		Case("rendu/relief-incline-du-bon-cote",
-			e1 && e2 && r1 && r2 && referencesDiffer && bumpsDiffer && pairing,
-			NkFormat("etalons -x({0},{1},{2}) +x({3},{4},{5}) differents={6} | relief +1({7},{8},{9}) "
-					 "-1({10},{11},{12}) differents={13} | force +1 tombe sur l etalon -x et -1 sur +x={14}",
-					 towardMinusX[0], towardMinusX[1], towardMinusX[2], towardPlusX[0], towardPlusX[1], towardPlusX[2],
-					 referencesDiffer ? 1 : 0, bPlus[0], bPlus[1], bPlus[2], bMinus[0], bMinus[1], bMinus[2],
-					 bumpsDiffer ? 1 : 0, pairing ? 1 : 0));
+		Case("rendu/relief-incline-du-bon-cote", e1 && e2 && r1 && r2 && referencesDiffer && bumpsDiffer && pairing,
+			 NkFormat("etalons -x({0},{1},{2}) +x({3},{4},{5}) differents={6} | relief +1({7},{8},{9}) "
+					  "-1({10},{11},{12}) differents={13} | force +1 tombe sur l etalon -x et -1 sur +x={14}",
+					  towardMinusX[0], towardMinusX[1], towardMinusX[2], towardPlusX[0], towardPlusX[1], towardPlusX[2],
+					  referencesDiffer ? 1 : 0, bPlus[0], bPlus[1], bPlus[2], bMinus[0], bMinus[1], bMinus[2],
+					  bumpsDiffer ? 1 : 0, pairing ? 1 : 0));
 	}
 
 	{
@@ -1391,20 +1398,18 @@ int main() {
 		// +x, puisque l'UV croit avec x. Elle doit tomber du cote de l'etalon +x,
 		// donc etre PLUS SOMBRE que la carte plate.
 		uint8 tilted[4] = {}, flatAgain[4] = {}, referencePlusX[4] = {};
-		const bool a = NormalMapGraph(0.75f, 0.5f, 1.f, src) &&
-					   ctx.RenderAndRead(src, "matgraph_nm_penchee", tilted);
-		const bool b = NormalMapGraph(0.5f, 0.5f, 1.f, src) &&
-					   ctx.RenderAndRead(src, "matgraph_nm_plate", flatAgain);
-		const bool c = ForcedNormalGraph(0.5f, 0.f, 1.f, src) &&
-					   ctx.RenderAndRead(src, "matgraph_nm_etal", referencePlusX);
+		const bool a = NormalMapGraph(0.75f, 0.5f, 1.f, src) && ctx.RenderAndRead(src, "matgraph_nm_penchee", tilted);
+		const bool b = NormalMapGraph(0.5f, 0.5f, 1.f, src) && ctx.RenderAndRead(src, "matgraph_nm_plate", flatAgain);
+		const bool c =
+			ForcedNormalGraph(0.5f, 0.f, 1.f, src) && ctx.RenderAndRead(src, "matgraph_nm_etal", referencePlusX);
 		// La base tangente agit : la carte penchee differe de la plate.
 		const bool acts = a && b && (tilted[0] != flatAgain[0]);
 		// Et elle penche du BON cote : vers +x, donc du cote sombre.
 		const bool rightSide = a && b && c && tilted[0] < flatAgain[0] && tilted[0] >= referencePlusX[0];
 		Case("rendu/carte-penchee-suit-la-base-tangente", acts && rightSide,
-			NkFormat("penchee({0}) | plate({1}) | etalon +x({2}) | la base tangente agit={3} | penche du cote +x, "
-					 "donc plus sombre que plate et pas au-dela de l etalon={4}",
-					 tilted[0], flatAgain[0], referencePlusX[0], acts ? 1 : 0, rightSide ? 1 : 0));
+			 NkFormat("penchee({0}) | plate({1}) | etalon +x({2}) | la base tangente agit={3} | penche du cote +x, "
+					  "donc plus sombre que plate et pas au-dela de l etalon={4}",
+					  tilted[0], flatAgain[0], referencePlusX[0], acts ? 1 : 0, rightSide ? 1 : 0));
 	}
 
 	// ── 9. LE PROCEDURAL : un damier dont on predit la case ─────────────
@@ -1421,10 +1426,9 @@ int main() {
 		// Case IMPAIRE -> color1 (rouge) : l'ecart tombe sur le ROUGE.
 		const bool oddCell = odd[1] == odd[2] && (odd[0] - odd[2]) == kExpectedDeviation;
 		Case("rendu/damier-la-bonne-case", a && b && evenCell && oddCell,
-			NkFormat("sans decalage ({0},{1},{2}) : case paire -> vert attendu={3} | decale de 0,2 ({4},{5},{6}) : "
-					 "case impaire -> rouge attendu={7}",
-					 even[0], even[1], even[2], evenCell ? 1 : 0, odd[0], odd[1], odd[2],
-					 oddCell ? 1 : 0));
+			 NkFormat("sans decalage ({0},{1},{2}) : case paire -> vert attendu={3} | decale de 0,2 ({4},{5},{6}) : "
+					  "case impaire -> rouge attendu={7}",
+					  even[0], even[1], even[2], evenCell ? 1 : 0, odd[0], odd[1], odd[2], oddCell ? 1 : 0));
 	}
 
 	// ── 10. le fond de repli n'a jamais ete lu ───────────────────────────
@@ -1435,7 +1439,8 @@ int main() {
 		// 255), sa presence signerait un rendu qui n'a pas eu lieu.
 		const bool magenta = red[0] == 255 && red[1] == 0 && red[2] == 255;
 		NkString d;
-		d = NkFormat("premier pixel=({0},{1},{2}) | magenta d'effacement lu : {3}", red[0], red[1], red[2], magenta ? "OUI -- le trace n'a pas eu lieu" : "non");
+		d = NkFormat("premier pixel=({0},{1},{2}) | magenta d'effacement lu : {3}", red[0], red[1], red[2],
+					 magenta ? "OUI -- le trace n'a pas eu lieu" : "non");
 		Case("rendu/le-trace-a-bien-eu-lieu", !magenta, d);
 	}
 
@@ -1480,15 +1485,17 @@ int main() {
 				// pas le NkSL. Les regles de rangement d un cbuffer HLSL ne sont
 				// PAS celles de std140.
 				NkSLCompiler cc;
-				NkSLCompileResult hr = cc.Compile(rp.source, NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_HLSL_DX11);
+				NkSLCompileResult hr =
+					cc.Compile(rp.source, NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_HLSL_DX11);
 				FILE *fh = fopen(withFloat ? "mesures_matgraph/params_2.hlsl" : "mesures_matgraph/params_1.hlsl", "wb");
 				if (fh) {
 					fwrite(hr.source.CStr(), 1, (size_t)hr.source.Size(), fh);
 					fclose(fh);
 				}
 			}
-			const bool rendered = compile && RenderParamsTwoValues(ctx, rp, withFloat ? "matgraph_params2" : "matgraph_params1",
-																  "teinte", valA, valB, pa, pb, why);
+			const bool rendered =
+				compile && RenderParamsTwoValues(ctx, rp, withFloat ? "matgraph_params2" : "matgraph_params1", "teinte",
+												 valA, valB, pa, pb, why);
 			const int32 deviationA = (int32)pa[0] - (int32)pa[1];
 			const int32 deviationB = (int32)pb[1] - (int32)pb[0];
 			const bool goodA = rendered && pa[1] == pa[2] && deviationA == kExpectedDeviation;
@@ -1501,9 +1508,9 @@ int main() {
 			const NkMatParamExpose *pt = rp.ok ? rp.FindParam("teinte") : nullptr;
 			detail.Append(NkFormat("[{0} param(s), bloc {1}o, teinte au decalage {2} : tir1=({3},{4},{5}) "
 								   "ecart={6} | tir2=({7},{8},{9}) ecart={10} | different={11} -> {12}] ",
-								   (uint32)rp.params.Size(), rp.sizeParams, pt ? pt->offset : 9999u,
-								   pa[0], pa[1], pa[2], deviationA, pb[0], pb[1], pb[2], deviationB,
-								   haveChanged ? 1 : 0, NkString(ok ? "OK" : "ECHEC")));
+								   (uint32)rp.params.Size(), rp.sizeParams, pt ? pt->offset : 9999u, pa[0], pa[1],
+								   pa[2], deviationA, pb[0], pb[1], pb[2], deviationB, haveChanged ? 1 : 0,
+								   NkString(ok ? "OK" : "ECHEC")));
 		}
 		Case("rendu/parametre-expose-pilote-le-pixel", allGreen, detail);
 	}

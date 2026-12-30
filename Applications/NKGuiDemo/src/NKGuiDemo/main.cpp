@@ -1,10 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKGuiDemo — validation Phase 2 du Cœur NKGui.
-// Prouve le pipeline complet : input (NKEvent) -> NkGuiContext -> NkGuiDrawList
-// -> backend NKCanvas -> écran, avec interaction (boutons hot/active/click) et
-// l'état MoveWindow (boîte déplaçable). Pas encore de texte (Phase 3 = NKFont).
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NKGuiDemo — validation Phase 2 du Cœur NKGui.
+ * @details Prouve le pipeline complet : input (NKEvent) -> NkGuiContext -> NkGuiDrawList
+ *          -> backend NKCanvas -> écran, avec interaction (boutons hot/active/click) et
+ *          l'état MoveWindow (boîte déplaçable). Pas encore de texte (Phase 3 = NKFont).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"
 #include "NKEvent/NkWindowEvent.h"
@@ -327,7 +330,10 @@ int nkmain(const NkEntryState &state) {
 	// ── Glue d'entrée (souris) ───────────────────────────────────────────────
 	auto &events = NkEvents();
 	bool running = true;
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Fermeture demandée : la boucle s'arrête.
+		running = false;
+	});
 	events.AddEventCallback<NkMouseMoveEvent>([&](NkMouseMoveEvent *e) {
 		ctx.input.mousePos = {static_cast<float32>(e->GetX()), static_cast<float32>(e->GetY())};
 	});
@@ -365,7 +371,10 @@ int nkmain(const NkEntryState &state) {
 	});
 	// Saisie texte + touches d'édition (pour InputText). On pose l'état ENFONCÉ
 	// (press/release) pour permettre la répétition au maintien.
-	events.AddEventCallback<NkTextInputEvent>([&](NkTextInputEvent *e) { ctx.input.PushChar(e->GetCodepoint()); });
+	events.AddEventCallback<NkTextInputEvent>([&](NkTextInputEvent *e) {
+		// Caractère saisi, transmis à NKGui.
+		ctx.input.PushChar(e->GetCodepoint());
+	});
 	auto setKey = [&](NkKey k, bool down) {
 		switch (k) {
 			case NkKey::NK_Key_Left:
@@ -555,7 +564,9 @@ int nkmain(const NkEntryState &state) {
 			Text(ctx, "Options :");
 			// Case TRI-ÉTAT « tout sélectionner » : Mixed quand 1 ou 2/3 cochées.
 			const int32 onCount = (cbVisible ? 1 : 0) + (cbLock ? 1 : 0) + (cbShadow ? 1 : 0);
-			NkGuiCheck all = (onCount == 0) ? NkGuiCheck::NK_GuiCheck_Off : (onCount == 3) ? NkGuiCheck::NK_GuiCheck_On : NkGuiCheck::NK_GuiCheck_Mixed;
+			NkGuiCheck all = (onCount == 0)	  ? NkGuiCheck::NK_GuiCheck_Off
+							 : (onCount == 3) ? NkGuiCheck::NK_GuiCheck_On
+											  : NkGuiCheck::NK_GuiCheck_Mixed;
 			if (CheckboxTristate(ctx, "Tout selectionner", all)) {
 				const bool v = (all == NkGuiCheck::NK_GuiCheck_On);
 				cbVisible = cbLock = cbShadow = v;
@@ -586,7 +597,8 @@ int nkmain(const NkEntryState &state) {
 			static char numBuf[16] = "";
 			InputTextEx(ctx, "Numerique", numBuf, 16, NkGuiInputFlags::NK_GuiInputFlags_Chars_Decimal);
 			static char codeBuf[32] = "AB12";
-			InputTextEx(ctx, "Code MAJ (max 6)", codeBuf, 32, NkGuiInputFlags::NK_GuiInputFlags_Uppercase | NkGuiInputFlags::NK_GuiInputFlags_No_Blank, 6);
+			InputTextEx(ctx, "Code MAJ (max 6)", codeBuf, 32,
+						NkGuiInputFlags::NK_GuiInputFlags_Uppercase | NkGuiInputFlags::NK_GuiInputFlags_No_Blank, 6);
 			static char roBuf[32] = "Lecture seule";
 			InputTextEx(ctx, "Read-only", roBuf, 32, NkGuiInputFlags::NK_GuiInputFlags_Read_Only);
 
@@ -700,8 +712,9 @@ int nkmain(const NkEntryState &state) {
 			Text(ctx, "Arbre a cases (Alt+clic = cascade recursive) :");
 			// Etat initial : wood.png coche, rock.png decoche -> Textures et Assets
 			// s'affichent en MIXTE (tiret) des le demarrage (preuve tri-etat).
-			static NkGuiCheck cs[6] = {NkGuiCheck::NK_GuiCheck_Off, NkGuiCheck::NK_GuiCheck_Off, NkGuiCheck::NK_GuiCheck_On,
-									   NkGuiCheck::NK_GuiCheck_Off, NkGuiCheck::NK_GuiCheck_Off, NkGuiCheck::NK_GuiCheck_Off};
+			static NkGuiCheck cs[6] = {NkGuiCheck::NK_GuiCheck_Off, NkGuiCheck::NK_GuiCheck_Off,
+									   NkGuiCheck::NK_GuiCheck_On,	NkGuiCheck::NK_GuiCheck_Off,
+									   NkGuiCheck::NK_GuiCheck_Off, NkGuiCheck::NK_GuiCheck_Off};
 			static const int32 par[6] = {-1, 0, 1, 1, 0, 4}; // hierarchie
 			static char nAssets[32] = "Assets", nTex[32] = "Textures", nWood[32] = "wood.png", nRock[32] = "rock.png",
 						nSnd[32] = "Sounds", nBeep[32] = "beep.wav";
@@ -744,8 +757,10 @@ int nkmain(const NkEntryState &state) {
 			static const int32 tSizes[6] = {1240, 18650, 920, 4096, 65536, 312};
 			static const char *nameIds[6] = {"n0", "n1", "n2", "n3", "n4", "n5"};
 			if (BeginTable(ctx, "files", 3,
-						   NkGuiTableFlags::NK_GuiTableFlags_Borders | NkGuiTableFlags::NK_GuiTableFlags_Row_Bg | NkGuiTableFlags::NK_GuiTableFlags_Resizable |
-							   NkGuiTableFlags::NK_GuiTableFlags_Resizable_Outer | NkGuiTableFlags::NK_GuiTableFlags_Sortable)) {
+						   NkGuiTableFlags::NK_GuiTableFlags_Borders | NkGuiTableFlags::NK_GuiTableFlags_Row_Bg |
+							   NkGuiTableFlags::NK_GuiTableFlags_Resizable |
+							   NkGuiTableFlags::NK_GuiTableFlags_Resizable_Outer |
+							   NkGuiTableFlags::NK_GuiTableFlags_Sortable)) {
 				TableSetupColumn(ctx, "Nom", 0.f); // 0 = colonne etirable
 				TableSetupColumn(ctx, "Type", 80.f);
 				TableSetupColumn(ctx, "Taille", 70.f);

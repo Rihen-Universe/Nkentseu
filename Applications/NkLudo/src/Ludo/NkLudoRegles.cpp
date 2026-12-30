@@ -1,24 +1,24 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Ludo/NkLudoRegles.cpp
-// DESCRIPTION: Regles du ludo. Aucun dessin, aucune fenetre.
-//
-// LA GEOMETRIE, ET POURQUOI ELLE EST ECRITE UNE SEULE FOIS
-//   Le plateau est une croix inscrite dans une grille 15x15. La piste fait le
-//   tour en 52 cases ; les quatre bras portent chacun une colonne de maison.
-//   Cette table sert A LA FOIS a la regle (ou va un pion) et au dessin (ou on
-//   le montre). Deux tables auraient fini par diverger, et un pion se serait
-//   affiche ailleurs qu'il n'est — un defaut qu'on cherche dans la regle alors
-//   qu'il est dans l'affichage.
-//
-// ⚠️ LA COHERENCE N'EST PAS UNE COINCIDENCE, ELLE EST VERIFIEE PAR LE BANC :
-//   la derniere case de piste d'un joueur doit toucher la premiere case de sa
-//   colonne de maison. Pour le joueur 0 : case 50 = (7,0), maison 0 = (7,1).
-//   Si un jour quelqu'un modifie la piste sans toucher aux maisons, le banc
-//   rougit au lieu de laisser les pions sauter par-dessus le vide.
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkLudoRegles.cpp
+ * @brief FICHIER: Ludo/NkLudoRegles.cpp
+ *        Regles du ludo. Aucun dessin, aucune fenetre.
+ * @details LA GEOMETRIE, ET POURQUOI ELLE EST ECRITE UNE SEULE FOIS
+ *            Le plateau est une croix inscrite dans une grille 15x15. La piste fait le
+ *            tour en 52 cases ; les quatre bras portent chacun une colonne de maison.
+ *            Cette table sert A LA FOIS a la regle (ou va un pion) et au dessin (ou on
+ *            le montre). Deux tables auraient fini par diverger, et un pion se serait
+ *            affiche ailleurs qu'il n'est — un defaut qu'on cherche dans la regle alors
+ *            qu'il est dans l'affichage.
+ *
+ *          ⚠️ LA COHERENCE N'EST PAS UNE COINCIDENCE, ELLE EST VERIFIEE PAR LE BANC :
+ *            la derniere case de piste d'un joueur doit toucher la premiere case de sa
+ *            colonne de maison. Pour le joueur 0 : case 50 = (7,0), maison 0 = (7,1).
+ *            Si un jour quelqu'un modifie la piste sans toucher aux maisons, le banc
+ *            rougit au lieu de laisser les pions sauter par-dessus le vide.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "Ludo/NkLudoRegles.h"
 
 namespace nkentseu {
@@ -30,42 +30,82 @@ namespace nkentseu {
 			struct Case15 {
 					int8 l, c;
 			};
+
 			const Case15 kPiste[NK_LUDO_PISTE] = {
 				// bras GAUCHE, on part vers la droite (entree du joueur 0)
-				{6, 1},	 {6, 2},  {6, 3},  {6, 4},	{6, 5},
+				{6, 1},
+				{6, 2},
+				{6, 3},
+				{6, 4},
+				{6, 5},
 				// on monte la colonne 6
-				{5, 6},	 {4, 6},  {3, 6},  {2, 6},	{1, 6},	 {0, 6},
+				{5, 6},
+				{4, 6},
+				{3, 6},
+				{2, 6},
+				{1, 6},
+				{0, 6},
 				{0, 7},
 				// on redescend la colonne 8 (entree du joueur 1 en 13)
-				{0, 8},	 {1, 8},  {2, 8},  {3, 8},	{4, 8},	 {5, 8},
+				{0, 8},
+				{1, 8},
+				{2, 8},
+				{3, 8},
+				{4, 8},
+				{5, 8},
 				// bras DROIT, vers la droite
-				{6, 9},	 {6, 10}, {6, 11}, {6, 12}, {6, 13}, {6, 14},
+				{6, 9},
+				{6, 10},
+				{6, 11},
+				{6, 12},
+				{6, 13},
+				{6, 14},
 				{7, 14},
 				// retour vers la gauche par la ligne 8 (entree du joueur 2 en 26)
-				{8, 14}, {8, 13}, {8, 12}, {8, 11}, {8, 10}, {8, 9},
+				{8, 14},
+				{8, 13},
+				{8, 12},
+				{8, 11},
+				{8, 10},
+				{8, 9},
 				// on descend la colonne 8
-				{9, 8},	 {10, 8}, {11, 8}, {12, 8}, {13, 8}, {14, 8},
+				{9, 8},
+				{10, 8},
+				{11, 8},
+				{12, 8},
+				{13, 8},
+				{14, 8},
 				{14, 7},
 				// on remonte la colonne 6 (entree du joueur 3 en 39)
-				{14, 6}, {13, 6}, {12, 6}, {11, 6}, {10, 6}, {9, 6},
+				{14, 6},
+				{13, 6},
+				{12, 6},
+				{11, 6},
+				{10, 6},
+				{9, 6},
 				// bras GAUCHE, retour par la ligne 8
-				{8, 5},	 {8, 4},  {8, 3},  {8, 2},	{8, 1},	 {8, 0},
+				{8, 5},
+				{8, 4},
+				{8, 3},
+				{8, 2},
+				{8, 1},
+				{8, 0},
 				{7, 0},
 				{6, 0}};
 
 			// Colonnes de maison : six cases par joueur, vers le centre.
 			const Case15 kMaison[NK_LUDO_JOUEURS][NK_LUDO_MAISON] = {
-				{{7, 1}, {7, 2}, {7, 3}, {7, 4}, {7, 5}, {7, 6}},		// joueur 0, depuis la gauche
-				{{1, 7}, {2, 7}, {3, 7}, {4, 7}, {5, 7}, {6, 7}},		// joueur 1, depuis le haut
-				{{7, 13}, {7, 12}, {7, 11}, {7, 10}, {7, 9}, {7, 8}},	// joueur 2, depuis la droite
-				{{13, 7}, {12, 7}, {11, 7}, {10, 7}, {9, 7}, {8, 7}}};	// joueur 3, depuis le bas
+				{{7, 1}, {7, 2}, {7, 3}, {7, 4}, {7, 5}, {7, 6}},	   // joueur 0, depuis la gauche
+				{{1, 7}, {2, 7}, {3, 7}, {4, 7}, {5, 7}, {6, 7}},	   // joueur 1, depuis le haut
+				{{7, 13}, {7, 12}, {7, 11}, {7, 10}, {7, 9}, {7, 8}},  // joueur 2, depuis la droite
+				{{13, 7}, {12, 7}, {11, 7}, {10, 7}, {9, 7}, {8, 7}}}; // joueur 3, depuis le bas
 
 			// Ecuries : quatre emplacements dans chaque bloc d'angle 6x6.
 			const Case15 kEcurie[NK_LUDO_JOUEURS][NK_LUDO_PIONS] = {
-				{{1, 1}, {1, 4}, {4, 1}, {4, 4}},		// haut-gauche
-				{{1, 10}, {1, 13}, {4, 10}, {4, 13}},	// haut-droite
+				{{1, 1}, {1, 4}, {4, 1}, {4, 4}},		  // haut-gauche
+				{{1, 10}, {1, 13}, {4, 10}, {4, 13}},	  // haut-droite
 				{{10, 10}, {10, 13}, {13, 10}, {13, 13}}, // bas-droite
-				{{10, 1}, {10, 4}, {13, 1}, {13, 4}}};	// bas-gauche
+				{{10, 1}, {10, 4}, {13, 1}, {13, 4}}};	  // bas-gauche
 		} // namespace
 
 		void NkLudoGeometriePiste(int32 casePiste, int32 &ligne, int32 &colonne) noexcept {
@@ -251,9 +291,8 @@ namespace nkentseu {
 			}
 
 			mAvancement[mJoueur][coup.pion] = static_cast<int8>(apres);
-			if (coup.capture && coup.pionCaptureJoueur >= 0 &&
-				coup.pionCaptureJoueur < NK_LUDO_JOUEURS && coup.pionCaptureIndex >= 0 &&
-				coup.pionCaptureIndex < NK_LUDO_PIONS) {
+			if (coup.capture && coup.pionCaptureJoueur >= 0 && coup.pionCaptureJoueur < NK_LUDO_JOUEURS &&
+				coup.pionCaptureIndex >= 0 && coup.pionCaptureIndex < NK_LUDO_PIONS) {
 				mAvancement[coup.pionCaptureJoueur][coup.pionCaptureIndex] = static_cast<int8>(NK_LUDO_ECURIE);
 			}
 			return true;

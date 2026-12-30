@@ -1,39 +1,40 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkRenduDessineProbe -- le RENDU DESSINE 3D (07/12/2026),
-// prouve A L'IMAGE, sans fenetre, contre le sprite de la bibliotheque.
-//
-// Demande de Rodolf (07/12, « oui ») : ajouter au moteur le rendu dessine pour la
-// 3D (aplats, encre, feuilles decoupees), eprouve sur l'arbre et le pin. Regle du
-// meme jour : dans une scene, c'est la lumiere de la scene qui eclaire ; rien
-// n'est cuit d'avance.
-//
-// Chaine : celle de NkRenduLivresProbe (peripherique SANS SURFACE, NkRenderer
-// complet, sortie redirigee vers une cible hors ecran, relue par ReadbackPixels).
-//
-// Variables :
-//   NK_RD_API      = dx11 | dx12 | gl | vk   (defaut dx11)
-//   NK_RD_SORTIE   = <dossier> des images (defaut E:/Rihen_Rendus/rendu_dessine/banc)
-//   NK_RD_MUTATION = sans_palette | sans_encre | decalage | lumiere_figee | sans_decoupe | ombre_pleine
-//                    (07/12) | sans_exacte | lumiere_ignoree |
-//                    albedo_par_instance | sans_plaques ; et NK_RD2_MUTATION (lue par le
-//                    moteur) = courbe_ignoree | contraste_ignore. Criteres D, M, P, L : ETAT_rendu-dessine-2.md.
-//   NK_RD_GLB, NK_RD_SPRITE, NK_RD_METRES, NK_RD_PIVOT_U, NK_RD_PIVOT_V : l'element (defaut : arbre_cartoon)
-//
-// CRITERES (ecrits AVANT ce code, ETAT_rendu-dessine-1.md, jamais relaches) :
-//   C1 aplats : par materiau, hors encre, teintes significatives (>= 0,5 % de la
-//      region, a 6 niveaux pres) entre 2 et N (ecorce 3, feuillage 4), et les N
-//      premieres couvrent >= 97 % de la region.
-//   C2 encre fermee : pixels couverts a <= 2 px du fond, part de luminance < 0,2 >= 0,98.
-//   C2b traits interieurs : part d'encre des pixels a plus de 6 px du fond dans [0,01 ; 0,10]
-//      (contre-epreuve sans_interieur : Ri = 0).
-//   C3 silhouette : IoU(couvert, sprite alpha > 0,5) >= 0,80 et >= IoU(glb avant) - 0,01.
-//   C4 rien de cuit : soleil tourne (x oppose) -> part des pixels de feuillage hors
-//      encre qui changent de teinte >= 0,20 ; IoU des deux silhouettes >= 0,99.
-//   C5 feuilles decoupees (plaque de test, feuille ovale d'aire 0,5) : couverture
-//      dans [0,4 ; 0,6], encre fermee >= 0,98 sur le bord decoupe, ombre / ombre
-//      sans decoupe dans [0,4 ; 0,7].
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkRenduDessineProbe -- le RENDU DESSINE 3D (07/12/2026),
+ *        prouve A L'IMAGE, sans fenetre, contre le sprite de la bibliotheque.
+ * @details Demande de Rodolf (07/12, « oui ») : ajouter au moteur le rendu dessine pour la
+ *          3D (aplats, encre, feuilles decoupees), eprouve sur l'arbre et le pin. Regle du
+ *          meme jour : dans une scene, c'est la lumiere de la scene qui eclaire ; rien
+ *          n'est cuit d'avance.
+ *
+ *          Chaine : celle de NkRenduLivresProbe (peripherique SANS SURFACE, NkRenderer
+ *          complet, sortie redirigee vers une cible hors ecran, relue par ReadbackPixels).
+ *
+ *          Variables :
+ *            NK_RD_API      = dx11 | dx12 | gl | vk   (defaut dx11)
+ *            NK_RD_SORTIE   = <dossier> des images (defaut E:/Rihen_Rendus/rendu_dessine/banc)
+ *            NK_RD_MUTATION = sans_palette | sans_encre | decalage | lumiere_figee | sans_decoupe | ombre_pleine
+ *                             (07/12) | sans_exacte | lumiere_ignoree |
+ *                             albedo_par_instance | sans_plaques ; et NK_RD2_MUTATION (lue par le
+ *                             moteur) = courbe_ignoree | contraste_ignore. Criteres D, M, P, L : ETAT_rendu-dessine-2.md.
+ *            NK_RD_GLB, NK_RD_SPRITE, NK_RD_METRES, NK_RD_PIVOT_U, NK_RD_PIVOT_V : l'element (defaut : arbre_cartoon)
+ *
+ *          CRITERES (ecrits AVANT ce code, ETAT_rendu-dessine-1.md, jamais relaches) :
+ *            C1 aplats : par materiau, hors encre, teintes significatives (>= 0,5 % de la
+ *               region, a 6 niveaux pres) entre 2 et N (ecorce 3, feuillage 4), et les N
+ *               premieres couvrent >= 97 % de la region.
+ *            C2 encre fermee : pixels couverts a <= 2 px du fond, part de luminance < 0,2 >= 0,98.
+ *            C2b traits interieurs : part d'encre des pixels a plus de 6 px du fond dans [0,01 ; 0,10]
+ *               (contre-epreuve sans_interieur : Ri = 0).
+ *            C3 silhouette : IoU(couvert, sprite alpha > 0,5) >= 0,80 et >= IoU(glb avant) - 0,01.
+ *            C4 rien de cuit : soleil tourne (x oppose) -> part des pixels de feuillage hors
+ *               encre qui changent de teinte >= 0,20 ; IoU des deux silhouettes >= 0,99.
+ *            C5 feuilles decoupees (plaque de test, feuille ovale d'aire 0,5) : couverture
+ *               dans [0,4 ; 0,6], encre fermee >= 0,98 sur le bord decoupe, ombre / ombre
+ *               sans decoupe dans [0,4 ; 0,7].
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkDeviceInitInfo.h"
@@ -69,6 +70,7 @@ namespace {
 	const uint32 kImages = 6;
 
 	const char *gMutation = "";
+
 	bool Mut(const char *m) {
 		return strcmp(gMutation, m) == 0;
 	}
@@ -268,6 +270,7 @@ namespace {
 			uint32 cnt[64] = {};
 			uint32 debord = 0;
 			uint32 total = 0;
+
 			void Ajouter(const uint8 *p) {
 				total++;
 				for (int k = 0; k < n; ++k)
@@ -284,6 +287,7 @@ namespace {
 				} else
 					debord++;
 			}
+
 			// Nombre de teintes significatives et part des N plus peuplees.
 			void Juger(int N, int &nSig, double &partN) const {
 				nSig = 0;
@@ -375,6 +379,7 @@ namespace {
 			uint32 cnt[256] = {};
 			uint32 total = 0;
 			uint32 debord = 0;
+
 			void Ajouter(const uint8 *p) {
 				total++;
 				for (int k = 0; k < n; ++k)
@@ -418,7 +423,8 @@ namespace {
 			else
 				hors++;
 			printf("    %s : (%3d %3d %3d) %5.1f %% -> palette %d (%3d %3d %3d) ecart %d\n", nom, h.c[i][0], h.c[i][1],
-				   h.c[i][2], 100.0 * h.cnt[i] / (h.total ? h.total : 1), kb, pal[kb][0], pal[kb][1], pal[kb][2], meilleur);
+				   h.c[i][2], 100.0 * h.cnt[i] / (h.total ? h.total : 1), kb, pal[kb][0], pal[kb][1], pal[kb][2],
+				   meilleur);
 		}
 		int nAtt = 0;
 		for (int k = 0; k < 8; ++k)
@@ -459,9 +465,11 @@ namespace {
 	// ── SCENE ARBRE ──────────────────────────────────────────────────────────
 	int SceneArbre(Banc &b) {
 		printf("\n--- scene arbre : glb de la bibliotheque, de cote, contre le sprite ---\n");
-		const char *glb = EnvS("NK_RD_GLB", "D:/Rihen/Assets/Bibliotheque_Rihen/Vegetation/arbre_cartoon/3d/arbre_cartoon.glb");
+		const char *glb =
+			EnvS("NK_RD_GLB", "D:/Rihen/Assets/Bibliotheque_Rihen/Vegetation/arbre_cartoon/3d/arbre_cartoon.glb");
 		const char *sprite =
-			EnvS("NK_RD_SPRITE", "D:/Rihen/Assets/Bibliotheque_Rihen/Vegetation/arbre_cartoon/2d/arbre_cartoon_cote_512.png");
+			EnvS("NK_RD_SPRITE",
+				 "D:/Rihen/Assets/Bibliotheque_Rihen/Vegetation/arbre_cartoon/2d/arbre_cartoon_cote_512.png");
 		// mesures.json de l'arbre : sprite_cote_metres 8,0 ; sprite_cote_pivot (0,5019 ; 0,913).
 		const float32 metres = EnvF("NK_RD_METRES", 8.0f);
 		const float32 pu = EnvF("NK_RD_PIVOT_U", 0.5019f), pv = EnvF("NK_RD_PIVOT_V", 0.913f);
@@ -471,7 +479,8 @@ namespace {
 			printf("[ECHEC] glb illisible : %s\n", glb);
 			return 1;
 		}
-		printf("glb : %u sommets, %u indices, %u tranches, %u materiaux, %u images ; boite (%.2f %.2f %.2f)-(%.2f %.2f %.2f)\n",
+		printf("glb : %u sommets, %u indices, %u tranches, %u materiaux, %u images ; boite (%.2f %.2f %.2f)-(%.2f %.2f "
+			   "%.2f)\n",
 			   (uint32)data.vertices.Size(), (uint32)data.indices.Size(), (uint32)data.subMeshes.Size(),
 			   (uint32)data.materials.Size(), (uint32)data.images.Size(), data.bounds.min.x, data.bounds.min.y,
 			   data.bounds.min.z, data.bounds.max.x, data.bounds.max.y, data.bounds.max.z);
@@ -746,7 +755,8 @@ namespace {
 		uint32 nInterieur = 0;
 		const double partInt = PartEncreInterieure(D, D0, nInterieur);
 		const bool c2b = nInterieur > 1000 && partInt >= 0.01 && partInt <= 0.10;
-		printf("C2b traits interieurs : %u px interieurs (a plus de 6 px du fond), part d'encre %.4f (dans [0,01 ; 0,10])\n"
+		printf("C2b traits interieurs : %u px interieurs (a plus de 6 px du fond), part d'encre %.4f (dans [0,01 ; "
+			   "0,10])\n"
 			   "%s C2b traits interieurs\n",
 			   nInterieur, partInt, c2b ? "[ ok ]" : "[ROUGE]");
 		if (!c2b)
@@ -1059,9 +1069,10 @@ namespace {
 				}
 			const double rapport = aF ? (double)aS / aF : 0.0;
 			const bool ok = aF > 2000 && rapport >= 0.4 && rapport <= 0.7;
-			printf("C5b ombre : plaque %u px ; ombre decoupee %u px, ombre pleine %u px, rapport %.4f (dans [0,4 ; 0,7])\n"
-				   "%s C5b ombre du bord decoupe\n",
-				   plaque, aS, aF, rapport, ok ? "[ ok ]" : "[ROUGE]");
+			printf(
+				"C5b ombre : plaque %u px ; ombre decoupee %u px, ombre pleine %u px, rapport %.4f (dans [0,4 ; 0,7])\n"
+				"%s C5b ombre du bord decoupe\n",
+				plaque, aS, aF, rapport, ok ? "[ ok ]" : "[ROUGE]");
 			if (!ok)
 				rouge = 2;
 		}
@@ -1072,8 +1083,8 @@ namespace {
 
 namespace {
 	// ── SCENE STYLES (07/12/2026) : P (courbes et reglages du Personnalise) et L (lumieres) ──────
-	// Six plaques cote a cote. P : aplats toon d'une couleur sous une lumiere de face de couleur (2, 2, 2) : la HDR vaut
-	// 2 x couleur (le toon a palette n'a ni intensite ni ambiance) ; chaque sortie est comparee a la formule du
+	// Six plaques cote a cote. P : aplats toon d'une couleur sous une lumiere de face de couleur (2, 2, 2) : la HDR
+	// vaut 2 x couleur (le toon a palette n'a ni intensite ni ambiance) ; chaque sortie est comparee a la formule du
 	// nuanceur, recalculee ici. L : plaques PBR, courbe aucune, sortie decodee en lineaire.
 	const int kPlaques = 6;
 	const float32 kHdrP[kPlaques][3] = {{0.04f, 0.04f, 0.04f}, {0.18f, 0.18f, 0.18f}, {0.5f, 0.5f, 0.5f},
@@ -1082,6 +1093,7 @@ namespace {
 	float32 Borne01(float32 v) {
 		return v < 0.f ? 0.f : (v > 1.f ? 1.f : v);
 	}
+
 	void CourbeCpu(int code, const float32 in[3], float32 out[3]) {
 		if (code == 1) { // neutre (Khronos), la loi de pp_tonemap
 			const float32 pl = in[0] < in[1] ? (in[0] < in[2] ? in[0] : in[2]) : (in[1] < in[2] ? in[1] : in[2]);
@@ -1109,12 +1121,14 @@ namespace {
 				out[c] = Borne01(x);
 		}
 	}
+
 	float32 SrgbCpu(float32 v) {
 		return v <= 0.0031308f ? 12.92f * v : 1.055f * math::NkPow(v, 1.f / 2.4f) - 0.055f;
 	}
 
 	// La sortie attendue d'une plaque : code (0..3 courbe, 4 Dessine), exposition, contraste, saturation, gamma.
-	void AttenduCpu(const float32 hdr[3], int code, float32 expo, float32 ct, float32 sat, float32 gamma, float32 o[3]) {
+	void AttenduCpu(const float32 hdr[3], int code, float32 expo, float32 ct, float32 sat, float32 gamma,
+					float32 o[3]) {
 		if (code == 4) {
 			for (int c = 0; c < 3; ++c)
 				o[c] = gamma > 1.01f ? SrgbCpu(Borne01(hdr[c])) : Borne01(hdr[c]);
@@ -1197,17 +1211,22 @@ namespace {
 			l.color = {2.f, 2.f, 2.f};
 			l.intensity = 3.f;
 			c.lights.PushBack(l);
+
 			struct Cas {
 					const char *nom;
 					NkRenderLook style;
 					int code;
 					float32 expo, ct, sat;
 			};
+
 			const NkRenderLook R = NkRenderLook::NK_RenderLook_Realistic, P = NkRenderLook::NK_RenderLook_Custom,
 							   D = NkRenderLook::NK_RenderLook_Drawn;
-			const Cas cas[10] = {{"Realiste (ACES)", R, 0, 1.f, 1.f, 1.f},	{"Perso ACES", P, 0, 1.f, 1.f, 1.f},
-								 {"Perso neutre", P, 1, 1.f, 1.f, 1.f},		{"Perso Reinhard", P, 2, 1.f, 1.f, 1.f},
-								 {"Perso aucune", P, 3, 1.f, 1.f, 1.f},		{"Perso aucune expo 2", P, 3, 2.f, 1.f, 1.f},
+			const Cas cas[10] = {{"Realiste (ACES)", R, 0, 1.f, 1.f, 1.f},
+								 {"Perso ACES", P, 0, 1.f, 1.f, 1.f},
+								 {"Perso neutre", P, 1, 1.f, 1.f, 1.f},
+								 {"Perso Reinhard", P, 2, 1.f, 1.f, 1.f},
+								 {"Perso aucune", P, 3, 1.f, 1.f, 1.f},
+								 {"Perso aucune expo 2", P, 3, 2.f, 1.f, 1.f},
 								 {"Perso aucune contraste 1,5", P, 3, 1.f, 1.5f, 1.f},
 								 {"Perso aucune saturation 0", P, 3, 1.f, 1.f, 0.f},
 								 {"Perso aucune saturation 1,5", P, 3, 1.f, 1.f, 1.5f},
@@ -1242,11 +1261,12 @@ namespace {
 							lin2[k][ch] = gamma > 1.01f ? math::NkPow(mes[ch] / 255.f, gamma) : mes[ch] / 255.f;
 					}
 					if (k == 5 || k == 1)
-						printf("    plaque %d : mesure (%.1f %.1f %.1f) attendu (%.1f %.1f %.1f)\n", k, mes[0], mes[1], mes[2],
-							   att[0] * 255.f, att[1] * 255.f, att[2] * 255.f);
+						printf("    plaque %d : mesure (%.1f %.1f %.1f) attendu (%.1f %.1f %.1f)\n", k, mes[0], mes[1],
+							   mes[2], att[0] * 255.f, att[1] * 255.f, att[2] * 255.f);
 				}
 				const bool ok = pire <= 2.f;
-				printf("%s P %s : pire ecart a la formule %.2f / 255 (<= 2)\n", ok ? "[ ok ]" : "[ROUGE]", cas[i].nom, pire);
+				printf("%s P %s : pire ecart a la formule %.2f / 255 (<= 2)\n", ok ? "[ ok ]" : "[ROUGE]", cas[i].nom,
+					   pire);
 				if (!ok)
 					rouge |= 2;
 			}
@@ -1259,7 +1279,8 @@ namespace {
 					pireR = e;
 				printf("    plaque %d : lineaire %.4f -> %.4f, rapport %.4f\n", k, lin1[k][1], lin2[k][1], r);
 			}
-			printf("%s P exposition x 2 -> lineaire x 2 (ecart %.4f, <= 0,02)\n", pireR <= 0.02f ? "[ ok ]" : "[ROUGE]", pireR);
+			printf("%s P exposition x 2 -> lineaire x 2 (ecart %.4f, <= 0,02)\n", pireR <= 0.02f ? "[ ok ]" : "[ROUGE]",
+				   pireR);
 			if (pireR > 0.02f)
 				rouge |= 2;
 		}
@@ -1282,8 +1303,7 @@ namespace {
 			clair->SetRoughness(1.f);
 			sombre->SetRoughness(1.f);
 			NkVector<NkDrawCall3D> dcs;
-			for (int k = 0; k < kPlaques; ++k)
-			{
+			for (int k = 0; k < kPlaques; ++k) {
 				// Des PAVES plats (le cube du moteur, son enroulement), pas la plaque du banc : sous le PBR, la plaque
 				// rendait 0 en lumiere directe et la bonne valeur en ambiance (sa face est vue comme une face arriere :
 				// normale retournee, N.L < 0 ; l'ambiance uniforme ne depend pas de N). Mesure du 07/12, essai1.
@@ -1291,12 +1311,12 @@ namespace {
 				dcs[dcs.Size() - 1].mesh = b.meshes->GetCube();
 				dcs[dcs.Size() - 1].transform[2][2] = 0.05f;
 				// (07/12) L'ALBEDO DU PBR EN RASTER VIENT DU DRAW CALL, pas de l'instance. Mesure (essai2
-				// de -2) : 0,8 et 0,3 donnaient tous deux 0,1113 = albedo 1 (0,4 x 0,866 / pi). Code : pbr.frag.nksl lit
-				// albedo = texture x vColor, vColor = couleur de sommet x uObj.tint (= dc.tint) ; uMat.albedo n'y est lu
-				// nulle part (choix ecrit dans pbr.frag.nksl, « albedo, metallic et roughness RESTENT sur uObj » :
-				// NKCraft pose les deux, les multiplier mettrait l'albedo au carre). SetAlbedo / SetRoughness ci-dessus
-				// ne servent qu'au traceur. Le banc pose donc l'albedo et la rugosite par le canal que le raster lit.
-				// Mutation albedo_par_instance : l'ancien banc (instance seule) ; L4 doit rougir.
+				// de -2) : 0,8 et 0,3 donnaient tous deux 0,1113 = albedo 1 (0,4 x 0,866 / pi). Code : pbr.frag.nksl
+				// lit albedo = texture x vColor, vColor = couleur de sommet x uObj.tint (= dc.tint) ; uMat.albedo n'y
+				// est lu nulle part (choix ecrit dans pbr.frag.nksl, « albedo, metallic et roughness RESTENT sur uObj »
+				// : NKCraft pose les deux, les multiplier mettrait l'albedo au carre). SetAlbedo / SetRoughness
+				// ci-dessus ne servent qu'au traceur. Le banc pose donc l'albedo et la rugosite par le canal que le
+				// raster lit. Mutation albedo_par_instance : l'ancien banc (instance seule) ; L4 doit rougir.
 				if (!Mut("albedo_par_instance")) {
 					const float32 alb = k < 3 ? 0.8f : 0.3f;
 					dcs[dcs.Size() - 1].tint = {alb, alb, alb};
@@ -1323,7 +1343,8 @@ namespace {
 			Image iBlanc, iCoul, iDouble, iAmb, iNoir;
 			const NkVec3f coulSoleil = Mut("lumiere_ignoree") ? NkVec3f{1.f, 1.f, 1.f} : NkVec3f{1.f, 0.5f, 0.25f};
 			bool ok = Rendre(b, Soleil({1.f, 1.f, 1.f}, 0.4f), dcs, iBlanc) &&
-					  Rendre(b, Soleil(coulSoleil, 0.4f), dcs, iCoul) && Rendre(b, Soleil({1.f, 1.f, 1.f}, 0.8f), dcs, iDouble);
+					  Rendre(b, Soleil(coulSoleil, 0.4f), dcs, iCoul) &&
+					  Rendre(b, Soleil({1.f, 1.f, 1.f}, 0.8f), dcs, iDouble);
 			// Ambiance seule (aucune lumiere) : SetIBLColor / SetIBLStrength, sans monde charge (ambiance uniforme).
 			b.r3d->SetIBLStrength(0.3f);
 			b.r3d->SetIBLColor({0.3f, 0.6f, 1.f});
@@ -1347,24 +1368,26 @@ namespace {
 			Lin(iBlanc, 4, s);
 			const float32 gR = cc[1] / cc[0], bR = cc[2] / cc[0];
 			const bool l1 = gR > 0.49f && gR < 0.51f && bR > 0.245f && bR < 0.255f && w[0] < 0.9f;
-			printf("L1 soleil (1 ; 0,5 ; 0,25) : lineaire (%.4f %.4f %.4f), G/R %.4f, B/R %.4f (0,5 et 0,25 a 2 %%)\n%s L1 "
+			printf("L1 soleil (1 ; 0,5 ; 0,25) : lineaire (%.4f %.4f %.4f), G/R %.4f, B/R %.4f (0,5 et 0,25 a 2 "
+				   "%%)\n%s L1 "
 				   "couleur du soleil\n",
 				   cc[0], cc[1], cc[2], gR, bR, l1 ? "[ ok ]" : "[ROUGE]");
 			const float32 aG = a[1] / (a[2] > 1e-6f ? a[2] : 1e-6f), aR = a[0] / (a[2] > 1e-6f ? a[2] : 1e-6f);
 			const bool l2 = a[2] > 0.01f && aG > 0.582f && aG < 0.618f && aR > 0.291f && aR < 0.309f;
-			printf("L2 ambiance (0,3 ; 0,6 ; 1) : lineaire (%.4f %.4f %.4f), R/B %.4f, G/B %.4f (0,3 et 0,6 a 3 %%)\n%s L2 "
+			printf("L2 ambiance (0,3 ; 0,6 ; 1) : lineaire (%.4f %.4f %.4f), R/B %.4f, G/B %.4f (0,3 et 0,6 a 3 "
+				   "%%)\n%s L2 "
 				   "couleur de l'ambiance\n",
 				   a[0], a[1], a[2], aR, aG, l2 ? "[ ok ]" : "[ROUGE]");
 			const float32 r2 = d2[1] / (w[1] > 1e-6f ? w[1] : 1e-6f);
 			const bool l3 = r2 > 1.9f && r2 < 2.1f && d2[1] < 0.95f;
-			printf("L3 puissance x 2 : lineaire %.4f -> %.4f, rapport %.4f (2 a 5 %%)\n%s L3 puissance x 2\n", w[1], d2[1], r2,
-				   l3 ? "[ ok ]" : "[ROUGE]");
+			printf("L3 puissance x 2 : lineaire %.4f -> %.4f, rapport %.4f (2 a 5 %%)\n%s L3 puissance x 2\n", w[1],
+				   d2[1], r2, l3 ? "[ ok ]" : "[ROUGE]");
 			const bool l4 = w[1] > s[1] * 1.5f;
-			printf("L4 murs clairs : albedo 0,8 -> %.4f ; albedo 0,3 -> %.4f\n%s L4 murs clairs, piece plus claire\n", w[1],
-				   s[1], l4 ? "[ ok ]" : "[ROUGE]");
+			printf("L4 murs clairs : albedo 0,8 -> %.4f ; albedo 0,3 -> %.4f\n%s L4 murs clairs, piece plus claire\n",
+				   w[1], s[1], l4 ? "[ ok ]" : "[ROUGE]");
 			const bool l5 = n[0] < 1.f / 255.f && n[1] < 1.f / 255.f && n[2] < 1.f / 255.f;
-			printf("L5 sans lumiere ni ambiance : lineaire (%.5f %.5f %.5f)\n%s L5 sans lampe, noir\n", n[0], n[1], n[2],
-				   l5 ? "[ ok ]" : "[ROUGE]");
+			printf("L5 sans lumiere ni ambiance : lineaire (%.5f %.5f %.5f)\n%s L5 sans lampe, noir\n", n[0], n[1],
+				   n[2], l5 ? "[ ok ]" : "[ROUGE]");
 			if (!l1 || !l2 || !l3 || !l4 || !l5)
 				rouge |= 2;
 		}

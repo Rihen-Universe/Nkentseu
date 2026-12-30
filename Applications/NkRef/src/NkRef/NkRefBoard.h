@@ -1,21 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkRefBoard.h
+ * @brief le MODÈLE de la planche de références, PUR (aucune dépendance
+ *        rendu). C'est lui que l'Étape 2 sérialisera dans le .nkref.
+ * @details Conventions :
+ *          - un item = une image posée : centre monde, échelle UNIFORME (comme
+ *            PureRef — pas d'étirement anisotrope, le recadrage viendra à l'Étape 3),
+ *            rotation en DEGRÉS (l'unité de NkSprite::SetRotation), miroirs X/Y.
+ *          - l'ORDRE du tableau EST la profondeur : dernier = dessus. Le survol/clic
+ *            parcourt donc du dernier au premier.
+ *          - le miroir ne change PAS la géométrie (coins, hit test) : c'est un
+ *            retournement de la texture à l'intérieur du même rectangle.
+ *          - la glue (main.cpp) tient un tableau de textures ALIGNÉ SUR LES INDEX :
+ *            toute opération qui change l'ordre passe par les méthodes d'ici et la
+ *            glue applique le même mouvement à son tableau (Swap/RemoveAt renvoyés).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// ============================================================================
-// NkRefBoard.h — le MODÈLE de la planche de références, PUR (aucune dépendance
-// rendu). C'est lui que l'Étape 2 sérialisera dans le .nkref.
-// ----------------------------------------------------------------------------
-// Conventions :
-//  - un item = une image posée : centre monde, échelle UNIFORME (comme
-//    PureRef — pas d'étirement anisotrope, le recadrage viendra à l'Étape 3),
-//    rotation en DEGRÉS (l'unité de NkSprite::SetRotation), miroirs X/Y.
-//  - l'ORDRE du tableau EST la profondeur : dernier = dessus. Le survol/clic
-//    parcourt donc du dernier au premier.
-//  - le miroir ne change PAS la géométrie (coins, hit test) : c'est un
-//    retournement de la texture à l'intérieur du même rectangle.
-//  - la glue (main.cpp) tient un tableau de textures ALIGNÉ SUR LES INDEX :
-//    toute opération qui change l'ordre passe par les méthodes d'ici et la
-//    glue applique le même mouvement à son tableau (Swap/RemoveAt renvoyés).
-// ============================================================================
+
+#ifndef __NKENTSEU_NKREF_NKREFBOARD_H__
+#define __NKENTSEU_NKREF_NKREFBOARD_H__
 
 #include "NKMath/NKMath.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -57,7 +62,7 @@ namespace nkref {
 
 	class NkRefBoard {
 		public:
-			NkVector<NkRefItem> items; ///< ordre = profondeur (dernier = dessus)
+			NkVector<NkRefItem> items;	   ///< ordre = profondeur (dernier = dessus)
 			NkVector<NkRefStroke> strokes; ///< annotations crayon, par-dessus les images
 
 			/// L'item ACTIF = celui qui porte les poignées (dernier sélectionné).
@@ -101,8 +106,7 @@ namespace nkref {
 				const NkVec2f h = HalfSize(it);
 				const NkVec2f local[4] = {{-h.x, -h.y}, {h.x, -h.y}, {h.x, h.y}, {-h.x, h.y}};
 				for (int32 i = 0; i < 4; ++i) {
-					out[i] = {it.pos.x + local[i].x * c - local[i].y * s,
-							  it.pos.y + local[i].x * s + local[i].y * c};
+					out[i] = {it.pos.x + local[i].x * c - local[i].y * s, it.pos.y + local[i].x * s + local[i].y * c};
 				}
 			}
 
@@ -370,3 +374,5 @@ namespace nkref {
 	};
 
 } // namespace nkref
+
+#endif // __NKENTSEU_NKREF_NKREFBOARD_H__

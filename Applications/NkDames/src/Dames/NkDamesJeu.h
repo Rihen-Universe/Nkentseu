@@ -1,31 +1,36 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkDamesJeu.h — la classe application
-//
-// A QUOI SERT CE FICHIER
-//   Il fait le lien entre les trois autres : il tient la partie (NkDamesRegles),
-//   il calcule la geometrie et appelle le dessin (NkDamesEcran), et il recoit
-//   les entrees. C'est le SEUL fichier du jeu qui a le droit de modifier l'etat.
-//
-// CE QU'IL NE FAIT PAS, ET C'EST TOUT L'INTERET
-//   Ni fenetre, ni boucle, ni pointeur souris/doigt, ni zone sure, ni rotation,
-//   ni cycle de vie mobile. Tout cela vient de NkCanvasGuiApp.
-//
-// LES MODES DE JEU
-//   Chaque siege a un CONTROLEUR : humain ou IA. Trois modes en decoulent, sans
-//   qu'aucun ne soit un cas particulier du code :
-//     humain / IA      le defaut
-//     humain / humain  a deux sur le meme ecran   (--mode=duo)
-//     IA / IA          simulation                 (--mode=ia)
-//   Les deux boutons de siege les basculent en cours de partie.
-//
-// OU AJOUTER LA PROCHAINE CHOSE
-//   - une regle du jeu   -> NkDamesRegles
-//   - un element visuel  -> NkDamesEcran
-//   - un cas de banc     -> NkDamesBanc
-//   - un enchainement    -> ici
-// =============================================================================
+/**
+ * @file NkDamesJeu.h
+ * @brief la classe application
+ * @details A QUOI SERT CE FICHIER
+ *            Il fait le lien entre les trois autres : il tient la partie (NkDamesRegles),
+ *            il calcule la geometrie et appelle le dessin (NkDamesEcran), et il recoit
+ *            les entrees. C'est le SEUL fichier du jeu qui a le droit de modifier l'etat.
+ *
+ *          CE QU'IL NE FAIT PAS, ET C'EST TOUT L'INTERET
+ *            Ni fenetre, ni boucle, ni pointeur souris/doigt, ni zone sure, ni rotation,
+ *            ni cycle de vie mobile. Tout cela vient de NkCanvasGuiApp.
+ *
+ *          LES MODES DE JEU
+ *            Chaque siege a un CONTROLEUR : humain ou IA. Trois modes en decoulent, sans
+ *            qu'aucun ne soit un cas particulier du code :
+ *              humain / IA      le defaut
+ *              humain / humain  a deux sur le meme ecran   (--mode=duo)
+ *              IA / IA          simulation                 (--mode=ia)
+ *            Les deux boutons de siege les basculent en cours de partie.
+ *
+ *          OU AJOUTER LA PROCHAINE CHOSE
+ *            - une regle du jeu   -> NkDamesRegles
+ *            - un element visuel  -> NkDamesEcran
+ *            - un cas de banc     -> NkDamesBanc
+ *            - un enchainement    -> ici
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
+
+#ifndef __NKENTSEU_NKDAMES_NKDAMESJEU_H__
+#define __NKENTSEU_NKDAMES_NKDAMESJEU_H__
 
 #include "Dames/NkDamesEcran.h"
 #include "Dames/NkDamesRegles.h"
@@ -69,13 +74,13 @@ namespace nkentseu {
 					/// `piece` ET `prises` sont lues AVANT que le coup soit joue :
 					/// apres, la case de depart est vide et les pieces prises ont
 					/// disparu du damier.
-					void ArmerAnimation(const NkDamesCoup &coup, NkDamesPiece piece,
-										const NkDamesPiece *prises);
+					void ArmerAnimation(const NkDamesCoup &coup, NkDamesPiece piece, const NkDamesPiece *prises);
 					NkDamesVue Vue() const;
 
 					int32 TraitIndex() const noexcept {
 						return mPartie.Trait() == NkDamesCamp::NK_BLANC ? 0 : 1;
 					}
+
 					bool EstHumain(int32 siege) const noexcept {
 						return mControleur[siege] == NkControleur::NK_HUMAIN;
 					}
@@ -110,3 +115,5 @@ namespace nkentseu {
 		} // namespace dames
 	} // namespace jeux
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKDAMES_NKDAMESJEU_H__

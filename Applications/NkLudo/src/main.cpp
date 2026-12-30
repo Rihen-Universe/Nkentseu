@@ -1,14 +1,14 @@
-// =============================================================================
-// NkLudo — point d'entree, et RIEN D'AUTRE
-//
-//   Ludo/NkLudoRegles.{h,cpp}   regles ET geometrie du plateau — sans dessin
-//   Ludo/NkLudoEcran.{h,cpp}    palette + dessin — ne decide rien
-//   Ludo/NkLudoJeu.{h,cpp}      l'application    — le seul a modifier l'etat
-//   Ludo/NkLudoBanc.{h,cpp}     le banc          — regles ET geometrie
-//
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkLudo — point d'entree, et RIEN D'AUTRE
+ * @details Ludo/NkLudoRegles.{h,cpp}   regles ET geometrie du plateau — sans dessin
+ *          Ludo/NkLudoEcran.{h,cpp}    palette + dessin — ne decide rien
+ *          Ludo/NkLudoJeu.{h,cpp}      l'application    — le seul a modifier l'etat
+ *          Ludo/NkLudoBanc.{h,cpp}     le banc          — regles ET geometrie
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "Ludo/NkLudoJeu.h"
 
 // NKMain.h fournit le point d'entree NATIF de chaque plateforme. Sans lui, tout

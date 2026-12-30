@@ -1,30 +1,35 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkLudoJeu.h — la classe application
-//
-// A QUOI SERT CE FICHIER
-//   Il tient la partie (NkLudoRegles), calcule la geometrie et appelle le dessin
-//   (NkLudoEcran), recoit les entrees. Le SEUL fichier qui modifie l'etat.
-//
-// LE TOUR DE LUDO N'EST PAS UN TOUR D'ECHECS
-//   Il se joue en DEUX temps : on lance le de, PUIS on choisit un pion. Entre
-//   les deux, l'etat `mDeLance` dit ou l'on en est — et le bouton change de
-//   libelle en consequence. Confondre les deux temps est le defaut classique :
-//   on relance le de en croyant jouer.
-//
-// LES MODES : quatre sieges, chacun humain ou IA.
-//   1 joueur + 3 IA    le defaut          (--mode=solo)
-//   2 joueurs + 2 IA                      (--mode=duo)
-//   4 joueurs                             (--mode=quatre)
-//   4 IA                simulation        (--mode=ia)
-//
-// OU AJOUTER LA PROCHAINE CHOSE
-//   - une regle du jeu   -> NkLudoRegles
-//   - un element visuel  -> NkLudoEcran
-//   - un cas de banc     -> NkLudoBanc
-//   - un enchainement    -> ici
-// =============================================================================
+/**
+ * @file NkLudoJeu.h
+ * @brief la classe application
+ * @details A QUOI SERT CE FICHIER
+ *            Il tient la partie (NkLudoRegles), calcule la geometrie et appelle le dessin
+ *            (NkLudoEcran), recoit les entrees. Le SEUL fichier qui modifie l'etat.
+ *
+ *          LE TOUR DE LUDO N'EST PAS UN TOUR D'ECHECS
+ *            Il se joue en DEUX temps : on lance le de, PUIS on choisit un pion. Entre
+ *            les deux, l'etat `mDeLance` dit ou l'on en est — et le bouton change de
+ *            libelle en consequence. Confondre les deux temps est le defaut classique :
+ *            on relance le de en croyant jouer.
+ *
+ *          LES MODES : quatre sieges, chacun humain ou IA.
+ *            1 joueur + 3 IA    le defaut          (--mode=solo)
+ *            2 joueurs + 2 IA                      (--mode=duo)
+ *            4 joueurs                             (--mode=quatre)
+ *            4 IA                simulation        (--mode=ia)
+ *
+ *          OU AJOUTER LA PROCHAINE CHOSE
+ *            - une regle du jeu   -> NkLudoRegles
+ *            - un element visuel  -> NkLudoEcran
+ *            - un cas de banc     -> NkLudoBanc
+ *            - un enchainement    -> ici
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
+
+#ifndef __NKENTSEU_NKLUDO_NKLUDOJEU_H__
+#define __NKENTSEU_NKLUDO_NKLUDOJEU_H__
 
 #include "Ludo/NkLudoEcran.h"
 #include "Ludo/NkLudoRegles.h"
@@ -108,7 +113,7 @@ namespace nkentseu {
 
 					/// Par defaut : vous etes le rouge, les trois autres sont l'IA.
 					NkControleur mControleur[NK_LUDO_JOUEURS] = {NkControleur::NK_HUMAIN, NkControleur::NK_IA,
-																NkControleur::NK_IA, NkControleur::NK_IA};
+																 NkControleur::NK_IA, NkControleur::NK_IA};
 
 					bool mDeLance = false;
 					int32 mDernierDe = 0;
@@ -131,10 +136,12 @@ namespace nkentseu {
 					// Le de a donc sa graine, que RIEN d'autre ne touche ; la
 					// strategie a la sienne. La suite des des est desormais la
 					// meme quelle que soit la composition des sieges.
-					uint32 mGraineDe = 20260901u; ///< le de, et rien que le de
+					uint32 mGraineDe = 20260901u;  ///< le de, et rien que le de
 					uint32 mGraineIA = 987654321u; ///< departage les ex aequo de l'IA
 			};
 
 		} // namespace ludo
 	} // namespace jeux
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKLUDO_NKLUDOJEU_H__

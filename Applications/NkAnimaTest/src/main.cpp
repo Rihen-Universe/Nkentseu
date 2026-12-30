@@ -1,9 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkAnimPhysTest — tests headless de la couche physique d'animation (NkAnima M3).
-// AUCUN device GPU : pur CPU, sûr à lancer même pendant un entraînement GPU.
-// Sortie via printf (sortie directe console, comme NKMeshAITest).
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkAnimPhysTest — tests headless de la couche physique d'animation (NkAnima M3).
+ *        AUCUN device GPU : pur CPU, sûr à lancer même pendant un entraînement GPU.
+ *        Sortie via printf (sortie directe console, comme NKMeshAITest).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Physics/NkPoseMass.h"
 #include "NKAnima/Physics/NkBalance.h"
 #include "NKAnima/Physics/NkContactDetector.h"
@@ -61,8 +64,8 @@ namespace {
 		const math::NkVec3f com = mass.ComputeCOMFromPositions(pos, n);
 		printf("         COM mesure  = %.6f %.6f %.6f\n", (double)com.x, (double)com.y, (double)com.z);
 		printf("         COM attendu = %.6f %.6f %.6f\n", (double)expected.x, (double)expected.y, (double)expected.z);
-		const bool exact = (fabsf(com.x - expected.x) < eps) && (fabsf(com.y - expected.y) < eps) &&
-						   (fabsf(com.z - expected.z) < eps);
+		const bool exact =
+			(fabsf(com.x - expected.x) < eps) && (fabsf(com.y - expected.y) < eps) && (fabsf(com.z - expected.z) < eps);
 
 		// CONTRE-ÉPREUVE : le témoin doit DISCRIMINER. On permute les axes
 		// (x,y,z) -> (y,z,x) : le COM DOIT changer. S'il ne changeait pas, ce
@@ -133,8 +136,7 @@ namespace {
 		for (uint32 j = 0; j < jc; ++j)
 			if (!clip.jointNames[j].Empty())
 				++nonEmpty;
-		printf("         noms non vides : %u/%u — ex: '%s'\n", nonEmpty, jc,
-			   jc > 0 ? clip.jointNames[0].CStr() : "");
+		printf("         noms non vides : %u/%u — ex: '%s'\n", nonEmpty, jc, jc > 0 ? clip.jointNames[0].CStr() : "");
 		if (nonEmpty == 0) {
 			printf("         ECHEC : aucun nom n a traverse la chaine\n");
 			return false;
@@ -347,12 +349,12 @@ int main() {
 	int nbTotal = 0;
 
 	// M3.1 — distribution de masse + centre de masse (COM).
-	Report("M3.1 NkPoseMass", "barycentre, pondere, monotonie, anthropometrie, gardes",
-		   anim::NkPoseMass::SelfTest(), nbOk, nbTotal);
+	Report("M3.1 NkPoseMass", "barycentre, pondere, monotonie, anthropometrie, gardes", anim::NkPoseMass::SelfTest(),
+		   nbOk, nbTotal);
 
 	// M3.2 — solveur d'équilibre (polygone de support + COM dedans ? + marge).
-	Report("M3.2 NkBalance", "dedans/dehors/bord, 2 pieds segment, direction de bascule",
-		   anim::NkBalance::SelfTest(), nbOk, nbTotal);
+	Report("M3.2 NkBalance", "dedans/dehors/bord, 2 pieds segment, direction de bascule", anim::NkBalance::SelfTest(),
+		   nbOk, nbTotal);
 
 	// M3.3 — solveur de contacts (+ intégration M3.1+M3.2+M3.3 : debout=équilibré, penché=non).
 	Report("M3.3 NkContactDetector", "contact sol, points de support, INTEGRATION debout/penche",
@@ -371,7 +373,8 @@ int main() {
 		   anim::NkMotionCurve::SelfTest(), nbOk, nbTotal);
 
 	// M3.6 — pont vers l'anim existante : correction physique non destructive d'un clip + lissage.
-	Report("M3.6 NkClipBalancePass", "clip qui bascule -> corrige frame par frame (equilibre), pieds fixes, lissage borne",
+	Report("M3.6 NkClipBalancePass",
+		   "clip qui bascule -> corrige frame par frame (equilibre), pieds fixes, lissage borne",
 		   anim::NkClipBalancePass::SelfTest(), nbOk, nbTotal);
 
 	// M4bis.1 — contexte de role (personnage/personnalite/emotion/objectif/historique),
@@ -380,8 +383,8 @@ int main() {
 		   renderer::NkRoleContext::SelfTest(), nbOk, nbTotal);
 
 	// NKAudio — enregistrement : ring buffer SPSC de la capture (headless, sans micro).
-	Report("NKAudio NkAudioCapture", "ring buffer SPSC : write/read/wrap/overflow",
-		   audio::NkAudioCapture::SelfTest(), nbOk, nbTotal);
+	Report("NKAudio NkAudioCapture", "ring buffer SPSC : write/read/wrap/overflow", audio::NkAudioCapture::SelfTest(),
+		   nbOk, nbTotal);
 
 	// NKAudio — débruitage + normalisation (soustraction spectrale + gate + auto-gain).
 	Report("NKAudio NkDenoiser", "soustraction spectrale (plancher bruit chute), sinus survit, normalisation",

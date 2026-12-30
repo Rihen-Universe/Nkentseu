@@ -1,10 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKViewportDemo — demo AUTONOME du viewport 3D (rendu LOGICIEL via NKGui).
-//   Fenetre minimale plein ecran : grille au sol + cube ombre + gizmo d'axes,
-//   camera ORBITALE (glisser = orbite, molette = zoom). Projection PINHOLE faite
-//   main (zero dependance au renderer 3D GPU). Bac a sable 3D isole, hors NKCode.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NKViewportDemo — demo AUTONOME du viewport 3D (rendu LOGICIEL via NKGui).
+ * @details Fenetre minimale plein ecran : grille au sol + cube ombre + gizmo d'axes,
+ *          camera ORBITALE (glisser = orbite, molette = zoom). Projection PINHOLE faite
+ *          main (zero dependance au renderer 3D GPU). Bac a sable 3D isole, hors NKCode.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"
 #include "NKEvent/NkWindowEvent.h"
@@ -17,9 +20,9 @@
 #include "NKMemory/NkUniquePtr.h"
 #include "NKGui/NKGui.h"
 #include "NKMath/NKMath.h"
-#include "NKMath/NkFunctions.h"				 // NkSin (tonalité audio de démo)
-#include "NKImage/Core/NkImage.h"			 // capture mémoire
-#include "NKMedia/Video/NkVideoRecorder.h"	 // enregistrement A/V
+#include "NKMath/NkFunctions.h"			   // NkSin (tonalité audio de démo)
+#include "NKImage/Core/NkImage.h"		   // capture mémoire
+#include "NKMedia/Video/NkVideoRecorder.h" // enregistrement A/V
 #include "NKContainers/Sequential/NkVector.h"
 #include <cstdlib> // getenv (mode enregistrement opt-in)
 #include <cstdio>  // progression de l'enregistrement
@@ -236,7 +239,10 @@ int nkmain(const NkEntryState &state) {
 
 	auto &events = NkEvents();
 	bool running = true;
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Fermeture demandée : la boucle s'arrête.
+		running = false;
+	});
 	events.AddEventCallback<NkMouseMoveEvent>([&](NkMouseMoveEvent *e) {
 		ctx.input.mousePos = {static_cast<float32>(e->GetX()), static_cast<float32>(e->GetY())};
 	});
@@ -248,8 +254,10 @@ int nkmain(const NkEntryState &state) {
 		if (e->GetButton() == NkMouseButton::NK_MouseButton_Left)
 			ctx.input.mouseDown[0] = false;
 	});
-	events.AddEventCallback<NkMouseWheelVerticalEvent>(
-		[&](NkMouseWheelVerticalEvent *e) { ctx.input.wheel += static_cast<float32>(e->GetDeltaY()); });
+	events.AddEventCallback<NkMouseWheelVerticalEvent>([&](NkMouseWheelVerticalEvent *e) {
+		// La molette s'accumule jusqu'à la prochaine image.
+		ctx.input.wheel += static_cast<float32>(e->GetDeltaY());
+	});
 
 	// ── État ENREGISTREMENT (le flag `record` est lu plus haut, avant la création fenêtre) ───────
 	media::NkVideoRecorder rec;
@@ -334,8 +342,8 @@ int nkmain(const NkEntryState &state) {
 					recAudio = rec.AddAudio(kRate, 1, "fre");
 					const int32 st = rec.AddSubtitleTrack("fre");
 					rec.AddSubtitle(st, "Capture live NKCanvas (DX11) - Nkentseu", 0, 4000);
-					printf("[REC] Enregistrement %dx%d, %d trames (encodage H.264 CPU, patiente)...\n",
-						   capImg.Width(), capImg.Height(), kRecTotal);
+					printf("[REC] Enregistrement %dx%d, %d trames (encodage H.264 CPU, patiente)...\n", capImg.Width(),
+						   capImg.Height(), kRecTotal);
 				}
 			}
 			if (rec.IsRecording()) {

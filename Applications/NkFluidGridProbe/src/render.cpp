@@ -1,48 +1,50 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkFluidGridProbe — paliers ② (RENDU DE VOLUME) et ③ (FEU) : les témoins.
-//
-// PRÉ-ENREGISTREMENT (écrit AVANT de lire le moindre chiffre) :
-//
-// PALIER ② — le rendu, jugé EN PIXELS, jamais « ça a l'air bien » :
-//   ②.0 CONTRÔLE NÉGATIF de l'instrument : une grille de densité NULLE doit
-//       rendre un écran EXACTEMENT égal au fond. Critère : 0 pixel différent.
-//   ②.1 Une colonne de fumée est PLUS DENSE AU CENTRE : sur la bande de lignes
-//       qui traverse le panache, l'opacité moyenne de la fenêtre CENTRALE doit
-//       dépasser celle des deux fenêtres latérales de même taille.
-//       Critère : centre > 1,5 x max(gauche, droite).
-//   ②.2 Elle S'ATTÉNUE EN S'ÉLEVANT : opacité moyenne d'une bande BASSE
-//       strictement supérieure à celle d'une bande HAUTE. Critère : basse > haute.
-//   ②.3 COÛT : ms de rendu pour trois définitions, avec le nombre
-//       d'échantillons de la marche principale et de la marche d'ombre.
-//   « Opacité » d'un pixel = distance de Manhattan de sa couleur au fond, sur
-//   0-765. La population est dite pour chaque fenêtre (en pixels).
-//
-// PALIER ③ — le feu :
-//   ③.0 CONTRÔLES du chemin colorimétrique, chacun INDÉPENDANT de la couleur
-//       qu'on veut prouver :
-//         - un spectre d'ÉNERGIE ÉGALE doit tomber sur le point blanc E
-//           (x = y = 1/3) : contrôle des fonctions colorimétriques SEULES ;
-//         - le maximum de Planck TROUVÉ PAR BALAYAGE doit tomber sur la loi de
-//           WIEN (b/T) : contrôle de Planck SEUL ;
-//         - la chromaticité d'un corps noir à 6504 K doit tomber sur D65
-//           (x = 0,3127 ; y = 0,3290 — valeurs de la norme sRGB IEC 61966-2-1) :
-//           contrôle des DEUX ENSEMBLE.
-//   ③.1 COULEUR à 1 000 / 2 000 / 3 000 K : rouge sombre -> orange -> jaune-blanc.
-//       Exprimé en critères MESURABLES : R > G > B aux trois ; G/R et B/R
-//       STRICTEMENT croissants avec T ; bandes chiffrées dites ci-dessous.
-//   ③.2 MUTATION : la table du corps noir remplacée par une RAMPE LINÉAIRE
-//       rouge -> blanc. Les contrôles ③.0 et le critère ③.1 doivent la REFUSER.
-//   ③.3 Sans source, la TEMPÉRATURE DÉCROÎT (courbe mesurée, monotone).
-//   ③.4 Le CARBURANT s'épuise et la flamme s'éteint (retour à l'ambiante).
-//
-// CE QUE CES TÉMOINS NE PROUVENT PAS : rien sur le GPU. Le rendu est celui de
-// RÉFÉRENCE, sur CPU ; le portage NKRHI/NkSL (texture 3D + compute) n'est pas
-// fait. La variante « billboards » n'est PAS mesurée ici et ne peut pas l'être
-// honnêtement : elle passe par le chemin GPU des particules (NkVFXSystem), et
-// comparer une marche CPU à un dessin GPU ne comparerait pas deux méthodes mais
-// deux machines. C'est dit, pas sous-entendu.
-// =============================================================================
+/**
+ * @file render.cpp
+ * @brief NkFluidGridProbe — paliers ② (RENDU DE VOLUME) et ③ (FEU) : les témoins.
+ * @details PRÉ-ENREGISTREMENT (écrit AVANT de lire le moindre chiffre) :
+ *
+ *          PALIER ② — le rendu, jugé EN PIXELS, jamais « ça a l'air bien » :
+ *            ②.0 CONTRÔLE NÉGATIF de l'instrument : une grille de densité NULLE doit
+ *                rendre un écran EXACTEMENT égal au fond. Critère : 0 pixel différent.
+ *            ②.1 Une colonne de fumée est PLUS DENSE AU CENTRE : sur la bande de lignes
+ *                qui traverse le panache, l'opacité moyenne de la fenêtre CENTRALE doit
+ *                dépasser celle des deux fenêtres latérales de même taille.
+ *                Critère : centre > 1,5 x max(gauche, droite).
+ *            ②.2 Elle S'ATTÉNUE EN S'ÉLEVANT : opacité moyenne d'une bande BASSE
+ *                strictement supérieure à celle d'une bande HAUTE. Critère : basse > haute.
+ *            ②.3 COÛT : ms de rendu pour trois définitions, avec le nombre
+ *                d'échantillons de la marche principale et de la marche d'ombre.
+ *            « Opacité » d'un pixel = distance de Manhattan de sa couleur au fond, sur
+ *            0-765. La population est dite pour chaque fenêtre (en pixels).
+ *
+ *          PALIER ③ — le feu :
+ *            ③.0 CONTRÔLES du chemin colorimétrique, chacun INDÉPENDANT de la couleur
+ *                qu'on veut prouver :
+ *                  - un spectre d'ÉNERGIE ÉGALE doit tomber sur le point blanc E
+ *                    (x = y = 1/3) : contrôle des fonctions colorimétriques SEULES ;
+ *                  - le maximum de Planck TROUVÉ PAR BALAYAGE doit tomber sur la loi de
+ *                    WIEN (b/T) : contrôle de Planck SEUL ;
+ *                  - la chromaticité d'un corps noir à 6504 K doit tomber sur D65
+ *                    (x = 0,3127 ; y = 0,3290 — valeurs de la norme sRGB IEC 61966-2-1) :
+ *                    contrôle des DEUX ENSEMBLE.
+ *            ③.1 COULEUR à 1 000 / 2 000 / 3 000 K : rouge sombre -> orange -> jaune-blanc.
+ *                Exprimé en critères MESURABLES : R > G > B aux trois ; G/R et B/R
+ *                STRICTEMENT croissants avec T ; bandes chiffrées dites ci-dessous.
+ *            ③.2 MUTATION : la table du corps noir remplacée par une RAMPE LINÉAIRE
+ *                rouge -> blanc. Les contrôles ③.0 et le critère ③.1 doivent la REFUSER.
+ *            ③.3 Sans source, la TEMPÉRATURE DÉCROÎT (courbe mesurée, monotone).
+ *            ③.4 Le CARBURANT s'épuise et la flamme s'éteint (retour à l'ambiante).
+ *
+ *          CE QUE CES TÉMOINS NE PROUVENT PAS : rien sur le GPU. Le rendu est celui de
+ *          RÉFÉRENCE, sur CPU ; le portage NKRHI/NkSL (texture 3D + compute) n'est pas
+ *          fait. La variante « billboards » n'est PAS mesurée ici et ne peut pas l'être
+ *          honnêtement : elle passe par le chemin GPU des particules (NkVFXSystem), et
+ *          comparer une marche CPU à un dessin GPU ne comparerait pas deux méthodes mais
+ *          deux machines. C'est dit, pas sous-entendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Tools/VFX/NkFluidGridRaymarch.h"
 #include "NKImage/Core/NkImage.h"
 #include "NKTime/NkChrono.h" // (r3) : chronometrer la recopie du tampon
@@ -66,7 +68,7 @@ static uint32 Opacity(const NkVector<uint8> &rgba, uint32 W, uint32 x, uint32 y,
 }
 
 static float32 MeanOpacity(const NkVector<uint8> &rgba, uint32 W, uint32 x0, uint32 x1, uint32 y0, uint32 y1,
-							  const uint8 bg[3], uint32 &population) {
+						   const uint8 bg[3], uint32 &population) {
 	float64 s = 0.0;
 	population = 0;
 	for (uint32 y = y0; y < y1; ++y)
@@ -104,10 +106,14 @@ static BoiteImage PlumeBox(const NkVector<uint8> &rgba, uint32 W, uint32 H, cons
 	for (uint32 y = 0; y < H; ++y)
 		for (uint32 x = 0; x < W; ++x)
 			if (Opacity(rgba, W, x, y, bg) > threshold) {
-				if (x < b.x0) b.x0 = x;
-				if (x + 1 > b.x1) b.x1 = x + 1;
-				if (y < b.y0) b.y0 = y;
-				if (y + 1 > b.y1) b.y1 = y + 1;
+				if (x < b.x0)
+					b.x0 = x;
+				if (x + 1 > b.x1)
+					b.x1 = x + 1;
+				if (y < b.y0)
+					b.y0 = y;
+				if (y + 1 > b.y1)
+					b.y1 = y + 1;
 				b.valid = true;
 			}
 	return b;
@@ -179,7 +185,7 @@ void BuildPlume(NkFluidGrid &g, bool withFire, uint32 pas, float32 epsilon = 0.f
 // s'elargit », applique a un second instrument.
 // =============================================================================
 static bool WidthInPixels(const NkVector<uint8> &rgba, uint32 W, uint32 y, const uint8 bg[3], uint32 threshold,
-							float32 &radiusOut, float32 &opacityOut, uint32 &pixelsOut) {
+						  float32 &radiusOut, float32 &opacityOut, uint32 &pixelsOut) {
 	float64 w = 0.0, sx = 0.0;
 	pixelsOut = 0;
 	for (uint32 x = 0; x < W; ++x) {
@@ -233,8 +239,8 @@ void ConfinementImages(float32 epsilon) {
 
 	const BoiteImage bA = PlumeBox(imgA, rp.width, rp.height, bg, 8);
 	const BoiteImage bB = PlumeBox(imgB, rp.width, rp.height, bg, 8);
-	printf("    boite du panache dans l'image : SANS x [%u, %u[ (%u px de large) ; AVEC x [%u, %u[ (%u px)\n",
-		   bA.x0, bA.x1, bA.x1 - bA.x0, bB.x0, bB.x1, bB.x1 - bB.x0);
+	printf("    boite du panache dans l'image : SANS x [%u, %u[ (%u px de large) ; AVEC x [%u, %u[ (%u px)\n", bA.x0,
+		   bA.x1, bA.x1 - bA.x0, bB.x0, bB.x1, bB.x1 - bB.x0);
 
 	// La ligne mesuree : le TIERS SUPERIEUR de la boite du panache SANS
 	// confinement -- c'est la, loin de la source, que le jet et le panache se
@@ -340,7 +346,8 @@ void StageRender() {
 		else
 			snprintf(rap, sizeof(rap), "SATURE (bords a 0,00 : rapport infini)");
 		snprintf(buf, sizeof(buf),
-				 "centre %.2f (%u px) contre bord gauche %.2f (%u px) et bord droit %.2f (%u px) — rapport %s (critere > 1,5)",
+				 "centre %.2f (%u px) contre bord gauche %.2f (%u px) et bord droit %.2f (%u px) — rapport %s (critere "
+				 "> 1,5)",
 				 (double)c, nC, (double)gch, nG, (double)dr, nD, rap);
 		ProbeCheck(c > 1.5f * side, "(2.1) la colonne est PLUS DENSE AU CENTRE", buf);
 	}
@@ -361,8 +368,8 @@ void StageRender() {
 			snprintf(ratio2, sizeof(ratio2), "%.2f", (double)(low / high));
 		else
 			snprintf(ratio2, sizeof(ratio2), "SATURE (bande haute a 0,00)");
-		snprintf(buf, sizeof(buf), "bande basse %.2f (%u px) contre bande haute %.2f (%u px) — rapport %s",
-				 (double)low, nB, (double)high, nH, ratio2);
+		snprintf(buf, sizeof(buf), "bande basse %.2f (%u px) contre bande haute %.2f (%u px) — rapport %s", (double)low,
+				 nB, (double)high, nH, ratio2);
 		ProbeCheck(low > high, "(2.2) elle S'ATTENUE EN S'ELEVANT", buf);
 	}
 
@@ -491,8 +498,7 @@ void ProbeStepBreakdown() {
 	printf("    AMDAHL sur le chiffre MESURE : un facteur 10 sur la projection SEULE donnerait\n");
 	printf("    1 / (%.4f + %.4f/10) = %.2f fois sur le PAS COMPLET.\n", rest, partProj / 100.0,
 		   1.0 / (rest + partProj / 1000.0));
-	printf("    ⚠️ La part de l'INSTRUMENTATION (%.2f %%) se lit A PART : un moteur qui n'a pas\n",
-		   (sMes / n) * pc);
+	printf("    ⚠️ La part de l'INSTRUMENTATION (%.2f %%) se lit A PART : un moteur qui n'a pas\n", (sMes / n) * pc);
 	printf("    besoin de ces temoins ne la paierait pas.\n");
 }
 
@@ -583,9 +589,8 @@ void ProbeDisplayCost() {
 		const int64 t1 = NkChrono::Now().nanoseconds;
 		copy[i] = (float32)((float64)(t1 - t0) / 20.0 / 1.0e6);
 
-		printf("      %4u x %4u   %9.1f ms   %9.1f ms    %5.3f   %9.3f ms   %8u\n", q.width, q.height,
-			   (double)with[i], (double)without[i], (with[i] > 0.f) ? (double)(without[i] / with[i]) : 0.0,
-			   (double)copy[i], n);
+		printf("      %4u x %4u   %9.1f ms   %9.1f ms    %5.3f   %9.3f ms   %8u\n", q.width, q.height, (double)with[i],
+			   (double)without[i], (with[i] > 0.f) ? (double)(without[i] / with[i]) : 0.0, (double)copy[i], n);
 		fflush(stdout);
 	}
 
@@ -604,8 +609,8 @@ void ProbeDisplayCost() {
 			sum += (float64)g.Stats().ms;
 		}
 		const float64 msSim = sum / 30.0;
-		printf("\n      SIMULATION sur la MÊME grille, panache ÉTABLI (%u x %u x %u = %u cellules) :\n",
-			   g.Nx(), g.Ny(), g.Nz(), g.Nx() * g.Ny() * g.Nz());
+		printf("\n      SIMULATION sur la MÊME grille, panache ÉTABLI (%u x %u x %u = %u cellules) :\n", g.Nx(), g.Ny(),
+			   g.Nz(), g.Nx() * g.Ny() * g.Nz());
 		printf("      %.1f ms par pas, moyenne sur 30 pas\n", msSim);
 
 		// ── LE TABLEAU QUI DÉCIDE : le temps d'image du chemin ① ──────────
@@ -613,9 +618,8 @@ void ProbeDisplayCost() {
 		for (uint32 i = 0; i < 4; ++i)
 			printf("        %4u x %4u : %8.1f ms  =  %6.1f (sim) + %6.1f (marche) + %.3f (recopie)"
 				   "   -> %5.2f images/s\n",
-				   defs[i][0], defs[i][1], msSim + (float64)without[i] + (float64)copy[i], msSim,
-				   (double)without[i], (double)copy[i],
-				   1000.0 / (msSim + (float64)without[i] + (float64)copy[i]));
+				   defs[i][0], defs[i][1], msSim + (float64)without[i] + (float64)copy[i], msSim, (double)without[i],
+				   (double)copy[i], 1000.0 / (msSim + (float64)without[i] + (float64)copy[i]));
 
 		// ⚠️ LE VERDICT DE CE LOT EST UN RAPPORT, PAS UN SEUIL EN MILLISECONDES.
 		// La question n'est pas « est-ce rapide » (ça dépend de la machine) mais
@@ -714,9 +718,9 @@ void StageFire() {
 						   c[2].x >= c[2].y && c[2].y > c[2].z;
 		const bool montee = (c[0].y / c[0].x) < (c[1].y / c[1].x) && (c[1].y / c[1].x) < (c[2].y / c[2].x) &&
 							(c[0].z / c[0].x) < (c[1].z / c[1].x) && (c[1].z / c[1].x) < (c[2].z / c[2].x);
-		snprintf(buf, sizeof(buf), "G/R : %.3f -> %.3f -> %.3f ; B/R : %.3f -> %.3f -> %.3f",
-				 (double)(c[0].y / c[0].x), (double)(c[1].y / c[1].x), (double)(c[2].y / c[2].x),
-				 (double)(c[0].z / c[0].x), (double)(c[1].z / c[1].x), (double)(c[2].z / c[2].x));
+		snprintf(buf, sizeof(buf), "G/R : %.3f -> %.3f -> %.3f ; B/R : %.3f -> %.3f -> %.3f", (double)(c[0].y / c[0].x),
+				 (double)(c[1].y / c[1].x), (double)(c[2].y / c[2].x), (double)(c[0].z / c[0].x),
+				 (double)(c[1].z / c[1].x), (double)(c[2].z / c[2].x));
 		ProbeCheck(order && montee, "(3.1) rouge sombre -> orange -> jaune-blanc (R>G>B, teinte monotone)", buf);
 
 		// ③.2 MUTATION : la rampe lineaire doit ECHOUER le meme critere.
@@ -878,8 +882,10 @@ void StageFire() {
 			const int32 dR = (int32)img[o + 0] - (int32)withoutFire[o + 0];
 			if (dR > 20) {
 				++nEmis;
-				if (tpix[i] < tmin) tmin = tpix[i];
-				if (tpix[i] > tmax) tmax = tpix[i];
+				if (tpix[i] < tmin)
+					tmin = tpix[i];
+				if (tpix[i] > tmax)
+					tmax = tpix[i];
 			}
 		}
 		if (nEmis < 200 || tmax <= tmin + 50.f) {
@@ -913,8 +919,7 @@ void StageFire() {
 			snprintf(b2, sizeof(b2),
 					 "%u px emissifs (%u satures en R), rayons de %.0f a %.0f K : G/R emis du tiers FROID (<= %.0f K) "
 					 "%.3f (%u px) contre tiers CHAUD (>= %.0f K) %.3f (%u px)",
-					 nEmis, sat, (double)tmin, (double)tmax, (double)s1, (double)cold, nF, (double)s2, (double)hot,
-					 nC);
+					 nEmis, sat, (double)tmin, (double)tmax, (double)s1, (double)cold, nF, (double)s2, (double)hot, nC);
 			ProbeCheck(nF > 50 && nC > 50 && hot > cold,
 					   "(3.5) a l'ecran, plus le rayon est CHAUD plus la couleur EMISE est jaune", b2);
 		}

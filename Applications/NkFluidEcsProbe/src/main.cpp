@@ -1,35 +1,37 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkFluidEcsProbe — le PONT ECS -> volumes de fluide, éprouvé SANS DEVICE.
-//
-// POURQUOI CE BANC EXISTE. `NkParticleSystem`, le pont ECS des particules, prend
-// un `renderer::NkRenderer*` : aucun banc ne peut donc l'exercer sans device, et
-// personne ne l'a jamais fait tourner sans fenêtre. Le pont des fluides prend le
-// REGISTRE, qui est CPU pur — c'est ce qui rend ce fichier possible.
-//
-// CE QU'ON ÉPROUVE ICI, ET C'EST LE CHEMIN COMPLET : un monde ECS réel, le VRAI
-// `NkTransformSystem` de Noge pour calculer la position monde (le banc ne l'écrit
-// PAS lui-même : une position monde posée à la main éprouverait le banc, pas le
-// moteur), puis `NkFluidVolumeSystem::Execute`.
-//
-// PRÉ-ENREGISTREMENT — écrit AVANT d'avoir lu le moindre chiffre :
-//   (e1) une entité (NkFluidVolume + NkTransform) fait NAÎTRE un volume dans le
-//        registre, à la position MONDE calculée par NkTransformSystem ;
-//   (e2) déplacer l'entité déplace le volume, du même vecteur ;
-//   (e3) le registre AVANCE (`StepAll`) et la fumée apparaît — c'est la fonction
-//        que `NkVFXSystem::Update` appelle, la même ;
-//   (e4) éteindre le composant éteint le volume ;
-//   (e5) DÉTRUIRE l'entité RAMASSE le volume : sans ça, un volume survivrait à
-//        son entité et serait simulé pour personne ;
-//   (e6) le pont ne ramasse QUE ce qu'il a créé : un volume posé directement dans
-//        le registre par un autre producteur SURVIT ;
-//   (e7) contrôle NÉGATIF : sans registre (Init jamais appelé), rien n'est créé
-//        et rien ne plante ;
-//   (e8) MUTATION : le système n'est pas exécuté -> (e1) rougirait.
-//
-// CE QUE CE BANC NE PROUVE PAS : que `NkVFXSystem::Update` tourne (il exige un
-// device), ni que quoi que ce soit s'affiche.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkFluidEcsProbe — le PONT ECS -> volumes de fluide, éprouvé SANS DEVICE.
+ * @details POURQUOI CE BANC EXISTE. `NkParticleSystem`, le pont ECS des particules, prend
+ *          un `renderer::NkRenderer*` : aucun banc ne peut donc l'exercer sans device, et
+ *          personne ne l'a jamais fait tourner sans fenêtre. Le pont des fluides prend le
+ *          REGISTRE, qui est CPU pur — c'est ce qui rend ce fichier possible.
+ *
+ *          CE QU'ON ÉPROUVE ICI, ET C'EST LE CHEMIN COMPLET : un monde ECS réel, le VRAI
+ *          `NkTransformSystem` de Noge pour calculer la position monde (le banc ne l'écrit
+ *          PAS lui-même : une position monde posée à la main éprouverait le banc, pas le
+ *          moteur), puis `NkFluidVolumeSystem::Execute`.
+ *
+ *          PRÉ-ENREGISTREMENT — écrit AVANT d'avoir lu le moindre chiffre :
+ *            (e1) une entité (NkFluidVolume + NkTransform) fait NAÎTRE un volume dans le
+ *                 registre, à la position MONDE calculée par NkTransformSystem ;
+ *            (e2) déplacer l'entité déplace le volume, du même vecteur ;
+ *            (e3) le registre AVANCE (`StepAll`) et la fumée apparaît — c'est la fonction
+ *                 que `NkVFXSystem::Update` appelle, la même ;
+ *            (e4) éteindre le composant éteint le volume ;
+ *            (e5) DÉTRUIRE l'entité RAMASSE le volume : sans ça, un volume survivrait à
+ *                 son entité et serait simulé pour personne ;
+ *            (e6) le pont ne ramasse QUE ce qu'il a créé : un volume posé directement dans
+ *                 le registre par un autre producteur SURVIT ;
+ *            (e7) contrôle NÉGATIF : sans registre (Init jamais appelé), rien n'est créé
+ *                 et rien ne plante ;
+ *            (e8) MUTATION : le système n'est pas exécuté -> (e1) rougirait.
+ *
+ *          CE QUE CE BANC NE PROUVE PAS : que `NkVFXSystem::Update` tourne (il exige un
+ *          device), ni que quoi que ce soit s'affiche.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKECS/World/NkWorld.h"
 #include "Noge/ECS/Components/Core/NkTransform.h"
 #include "Noge/ECS/Components/Rendering/NkFluidVolume.h"
@@ -119,12 +121,13 @@ int main() {
 		const NkFluidVolume *fv = world.Get<NkFluidVolume>(e);
 		const NkFluidVolumeId id{fv ? fv->volumeId : 0ull};
 		const NkVec3f c = registre.Center(id);
-		snprintf(buf, sizeof(buf), "%u volume(s), poignee %llu, centre (%.2f, %.2f, %.2f) pour une entite posee en "
-								   "(%.2f, %.2f, %.2f) ; crees au total : %u",
+		snprintf(buf, sizeof(buf),
+				 "%u volume(s), poignee %llu, centre (%.2f, %.2f, %.2f) pour une entite posee en "
+				 "(%.2f, %.2f, %.2f) ; crees au total : %u",
 				 registre.Count(), (unsigned long long)(fv ? fv->volumeId : 0ull), (double)c.x, (double)c.y,
 				 (double)c.z, (double)pos0.x, (double)pos0.y, (double)pos0.z, fluides.CreatedTotal());
-		Check(registre.Count() == 1 && id.IsValid() && Absf(c.x - pos0.x) < 1.0e-5f &&
-				  Absf(c.y - pos0.y) < 1.0e-5f && Absf(c.z - pos0.z) < 1.0e-5f && fluides.CreatedTotal() == 1,
+		Check(registre.Count() == 1 && id.IsValid() && Absf(c.x - pos0.x) < 1.0e-5f && Absf(c.y - pos0.y) < 1.0e-5f &&
+				  Absf(c.z - pos0.z) < 1.0e-5f && fluides.CreatedTotal() == 1,
 			  "(e1) une entite fait NAITRE un volume a sa position MONDE", buf);
 	}
 
@@ -137,12 +140,13 @@ int main() {
 		fluides.Execute(world, dt);
 		const NkFluidVolume *fv = world.Get<NkFluidVolume>(e);
 		const NkVec3f c = registre.Center(NkFluidVolumeId{fv->volumeId});
-		const float32 err = Absf(c.x - (pos0.x + delta.x)) + Absf(c.y - (pos0.y + delta.y)) +
-							Absf(c.z - (pos0.z + delta.z));
-		snprintf(buf, sizeof(buf), "entite deplacee de (%.2f, %.2f, %.2f) : centre du volume (%.3f, %.3f, %.3f), "
-								   "erreur cumulee %.2e m ; suivis cette image : %u",
-				 (double)delta.x, (double)delta.y, (double)delta.z, (double)c.x, (double)c.y, (double)c.z,
-				 (double)err, fluides.FollowedLastFrame());
+		const float32 err =
+			Absf(c.x - (pos0.x + delta.x)) + Absf(c.y - (pos0.y + delta.y)) + Absf(c.z - (pos0.z + delta.z));
+		snprintf(buf, sizeof(buf),
+				 "entite deplacee de (%.2f, %.2f, %.2f) : centre du volume (%.3f, %.3f, %.3f), "
+				 "erreur cumulee %.2e m ; suivis cette image : %u",
+				 (double)delta.x, (double)delta.y, (double)delta.z, (double)c.x, (double)c.y, (double)c.z, (double)err,
+				 fluides.FollowedLastFrame());
 		Check(err < 1.0e-5f && fluides.FollowedLastFrame() == 1, "(e2) le volume SUIT le transform", buf);
 	}
 
@@ -157,8 +161,9 @@ int main() {
 			registre.StepAll(dt); // <- ce que fait NkVFXSystem::Update, une fois par image
 		}
 		const float32 m1 = registre.Grid(id)->TotalMass();
-		snprintf(buf, sizeof(buf), "20 images : SteppedLastFrame = %u, StepsTotal = %llu, masse %.9f -> %.9f, %.2f "
-								   "ms/pas",
+		snprintf(buf, sizeof(buf),
+				 "20 images : SteppedLastFrame = %u, StepsTotal = %llu, masse %.9f -> %.9f, %.2f "
+				 "ms/pas",
 				 registre.SteppedLastFrame(), (unsigned long long)registre.StepsTotal(), (double)m0, (double)m1,
 				 (double)registre.LastStepMs());
 		Check(registre.SteppedLastFrame() == 1 && registre.StepsTotal() == 20 && m1 > m0,
@@ -200,8 +205,9 @@ int main() {
 		fluides.Execute(world, dt);
 		NkFluidVolumeId revenante;
 		revenante.id = ancienne;
-		snprintf(buf, sizeof(buf), "entite detruite : %u -> %u volume(s), Grid(ancienne poignee) = %s, ramasses au "
-								   "total : %u",
+		snprintf(buf, sizeof(buf),
+				 "entite detruite : %u -> %u volume(s), Grid(ancienne poignee) = %s, ramasses au "
+				 "total : %u",
 				 avant, registre.Count(), registre.Grid(revenante) == nullptr ? "nullptr" : "NON NUL",
 				 fluides.ReapedTotal());
 		Check(registre.Grid(revenante) == nullptr && fluides.ReapedTotal() == 1,

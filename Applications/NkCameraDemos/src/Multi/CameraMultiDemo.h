@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCAMERADEMOS_CAMERAMULTIDEMO_H__
+#define __NKENTSEU_NKCAMERADEMOS_CAMERAMULTIDEMO_H__
 // =============================================================================
 // CameraMultiDemo.h -- Demo 2 : grille 2x2 de cameras simultanees.
 //
@@ -17,3 +22,5 @@ namespace nkentseu {
 
 	} // namespace cameradem
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERADEMOS_CAMERAMULTIDEMO_H__

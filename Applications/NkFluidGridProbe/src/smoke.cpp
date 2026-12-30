@@ -1,101 +1,103 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// smoke.cpp — LA FUMÉE SANS LE FEU.
-//
-// CE QUE CE FICHIER N'EST PAS : un solveur. Il n'y a pas une ligne de physique
-// ici. Tout ce qui suit APPELLE `NkFluidGrid` telle qu'elle est sur `transit`, et
-// le rendu de référence `NkFluidGridRaymarch` tel qu'il est. La mesure du 14/09
-// qui a décidé de ce fichier tient en une phrase : **il n'y avait rien à
-// éteindre**. Les cinq paramètres de la combustion naissent à zéro
-// (NkFluidGrid.h:230, 232, 234, 237, 238), `Combust` rend la main avant de
-// toucher quoi que ce soit quand `burnRate <= 0` (NkFluidGrid.cpp:1053-1054), et
-// l'émission du rendu est fausse par défaut (NkFluidGridRaymarch.h : `emission`).
-// Ce palier est donc un RÉGLAGE ET UNE PREUVE, pas un chantier — dit d'avance.
-//
-// ── LA CONTRADICTION QU'IL A FALLU TRANCHER, et pourquoi c'est ce choix ──────
-// La scène de fumée qui existait déjà (render.cpp:119, `BuildPlume` avec
-// `withFire = false`) ne brûle pas — carburant identiquement nul — mais elle fait
-// monter son panache PAR LA CHALEUR : elle injecte 400 K/s au-dessus de
-// l'ambiante (render.cpp:154), et la poussée vaut `beta (T - T_amb) - alpha d`
-// (NkFluidGrid.cpp:754). Sa température N'EST donc PAS au repos. Or le critère
-// (f3) demande qu'elle le soit, et le critère (f2) demande que le panache monte :
-// sur cette scène-là, les deux se contredisent.
-//
-// La scène d'ici lève la contradiction sans une ligne nouvelle : `buoyancyAlpha`
-// (NkFluidGrid.h:104) entre dans la poussée en `- alpha d`, donc un alpha NÉGATIF
-// est une poussée proportionnelle à la DENSITÉ — une fumée plus légère que l'air
-// — qui ne touche JAMAIS la température. (f3) devient alors un critère qu'on peut
-// juger AU BIT : la température ne bouge pas du tout, et son négatif — rallumer
-// la combustion — la fait bondir de plusieurs centaines de kelvins. Sur une fumée
-// déjà à +800 K, ce négatif se serait noyé dans le bruit de sa propre source.
-//
-// ⚠️ CE QUE CE CHOIX COÛTE, et il est écrit dans la sortie du programme, pas
-// seulement ici : `alpha < 0` est un coefficient DÉCLARÉ — « cette fumée est plus
-// légère que l'air » — et non la conséquence d'une température. Sa VALEUR, elle,
-// n'est pas choisie à l'œil : elle est DÉRIVÉE de la scène chaude de référence,
-// pour que les deux panaches subissent la MÊME poussée à l'équilibre.
-//
-// ── PRÉ-ENREGISTREMENT — écrit AVANT d'avoir lu le moindre chiffre ───────────
-//   (f1) LA MASSE SE CONSERVE quand rien ne la produit ni ne la détruit.
-//        Montage : la scène d'ici, dissipation COUPÉE, source tirée UNE SEULE
-//        fois, parois closes, advection conservative en flux.
-//        Attendu : dérive relative < 1,0e-05 — le seuil n'est pas inventé, c'est
-//        `kSeuilDerive` du témoin (f1) déjà en place (flux_advection.cpp).
-//        GARDE : la masse doit avoir BOUGÉ (variation L1 > 5 % de la masse), sans
-//        quoi « elle se conserve » serait vrai d'un champ qui ne transporte rien.
-//        NÉGATIF : la même course avec la source ACTIVE à chaque pas -> la masse
-//        AUGMENTE, et de ce que la source injecte, mesuré séparément.
-//
-//   (f2) LE PANACHE MONTE. Mesure : le barycentre de DENSITÉ (et pas celui de
-//        température : sur une fumée froide il ne mesurerait rien).
-//        Attendu : montée > 10 cellules. Borne volontairement BASSE — on juge un
-//        SIGNE et un ordre de grandeur, pas une trajectoire : même une vitesse
-//        terminale aussi faible que 0,05 m/s ferait 0,21 m en 4,25 s, soit 10 h.
-//        NÉGATIF : `buoyancyEnabled = false` (NkFluidGrid.h:226) -> il ne monte
-//        pas (montée < 1 cellule).
-//
-//   (f3) ÇA NE BRÛLE PAS. Mesure, à CHAQUE pas : l'écart maximal de température à
-//        l'ambiante, la chaleur totale, le carburant total.
-//        Attendu (f3a) : carburant identiquement NUL, au bit.
-//        Attendu (f3b) : l'écart de température reste sous son majorant.
-//        ⚠️ LE PREMIER MAJORANT ÉCRIT ÉTAIT LE MAUVAIS, et le dire vaut mieux que
-//        le corriger en douce. J'avais écrit N * eps_f32 * T_amb = 9,1e-03 K —
-//        l'arrondi. Il ne vaut que pour le SEMI-LAGRANGIEN, qui INTERPOLE et rend
-//        un champ uniforme exact. Le schéma en FLUX, lui, transporte la
-//        température comme une quantité CONSERVÉE : il ajoute -T dt div(u), donc
-//        il dérive du RÉSIDU DE PROJECTION, qui n'est pas nul — la projection
-//        s'arrête à une tolérance. Le majorant juste est donc
-//        T_amb * dt * N * (|div|h)_max / h, dérivé de la divergence MESURÉE dans
-//        la course. Les deux sont publiés côte à côte : sur la mesure du 14/09,
-//        l'écart vaut 4,977e-02 K, le majorant par l'arrondi 9,120e-03 K (il
-//        aurait crié ROUGE sur un montage correct) et celui par la divergence
-//        2,160e-01 K. Un attendu dérivé du mauvais mécanisme est un faux rouge en
-//        attente.
-//        NÉGATIF : la MÊME scène, combustion rallumée (le réglage chiffré de
-//        render.cpp:140-147) -> la température monte de plusieurs centaines de K.
-//        Le verdict publié est le RAPPORT des deux : il doit valoir >= 1 000.
-//
-//   (f4) ÇA SE VOIT. Une suite d'images hors-écran, et LE COMPTEUR DE PIXELS
-//        PROUVE SON ZÉRO D'ABORD : grille vide -> exactement 0 pixel différent du
-//        fond sur les 480 x 360, sur une image dont les rayons COUPENT la boîte
-//        (un zéro de caméra qui regarde ailleurs n'est pas un zéro). Ensuite
-//        seulement on compte.
-//        Attendu : le nombre de pixels de fumée croît, et la rangée BARYCENTRE du
-//        panache monte. C'est (f2) reprouvé par un instrument qui ne sait rien de
-//        la grille.
-//        ⚠️ CE N'EST PAS LA RANGÉE LA PLUS HAUTE QUI JUGE, et c'est la mesure qui
-//        l'a imposé : dès la 2e image, le panache touche le bord supérieur du
-//        cadre, cette rangée vaut 0 et ne peut plus décroître. « Elle décroît »
-//        serait alors vrai par SATURATION. Le nombre d'images saturées est publié.
-//        NÉGATIF : le zéro ci-dessus, plus l'image de la course sans poussée, où
-//        la rangée barycentre ne doit PAS monter.
-//
-// LE PRIX est mesuré et ÉCRIT DANS LA SORTIE : millisecondes de simulation et de
-// marche de rayon par image, pour cette fumée ET pour le feu de la même grille —
-// le feu étant chronométré ici même, en appelant `BuildPlume(g, true, N)`,
-// et non recopié. Une copie de scène qui dérive est le piège que (n3c) surveille
-// déjà dans ce banc ; on ne le tend pas une seconde fois.
-// =============================================================================
+/**
+ * @file smoke.cpp
+ * @brief LA FUMÉE SANS LE FEU.
+ * @details CE QUE CE FICHIER N'EST PAS : un solveur. Il n'y a pas une ligne de physique
+ *          ici. Tout ce qui suit APPELLE `NkFluidGrid` telle qu'elle est sur `transit`, et
+ *          le rendu de référence `NkFluidGridRaymarch` tel qu'il est. La mesure du 14/09
+ *          qui a décidé de ce fichier tient en une phrase : **il n'y avait rien à
+ *          éteindre**. Les cinq paramètres de la combustion naissent à zéro
+ *          (NkFluidGrid.h:230, 232, 234, 237, 238), `Combust` rend la main avant de
+ *          toucher quoi que ce soit quand `burnRate <= 0` (NkFluidGrid.cpp:1053-1054), et
+ *          l'émission du rendu est fausse par défaut (NkFluidGridRaymarch.h : `emission`).
+ *          Ce palier est donc un RÉGLAGE ET UNE PREUVE, pas un chantier — dit d'avance.
+ *
+ *          ── LA CONTRADICTION QU'IL A FALLU TRANCHER, et pourquoi c'est ce choix ──────
+ *          La scène de fumée qui existait déjà (render.cpp:119, `BuildPlume` avec
+ *          `withFire = false`) ne brûle pas — carburant identiquement nul — mais elle fait
+ *          monter son panache PAR LA CHALEUR : elle injecte 400 K/s au-dessus de
+ *          l'ambiante (render.cpp:154), et la poussée vaut `beta (T - T_amb) - alpha d`
+ *          (NkFluidGrid.cpp:754). Sa température N'EST donc PAS au repos. Or le critère
+ *          (f3) demande qu'elle le soit, et le critère (f2) demande que le panache monte :
+ *          sur cette scène-là, les deux se contredisent.
+ *
+ *          La scène d'ici lève la contradiction sans une ligne nouvelle : `buoyancyAlpha`
+ *          (NkFluidGrid.h:104) entre dans la poussée en `- alpha d`, donc un alpha NÉGATIF
+ *          est une poussée proportionnelle à la DENSITÉ — une fumée plus légère que l'air
+ *          — qui ne touche JAMAIS la température. (f3) devient alors un critère qu'on peut
+ *          juger AU BIT : la température ne bouge pas du tout, et son négatif — rallumer
+ *          la combustion — la fait bondir de plusieurs centaines de kelvins. Sur une fumée
+ *          déjà à +800 K, ce négatif se serait noyé dans le bruit de sa propre source.
+ *
+ *          ⚠️ CE QUE CE CHOIX COÛTE, et il est écrit dans la sortie du programme, pas
+ *          seulement ici : `alpha < 0` est un coefficient DÉCLARÉ — « cette fumée est plus
+ *          légère que l'air » — et non la conséquence d'une température. Sa VALEUR, elle,
+ *          n'est pas choisie à l'œil : elle est DÉRIVÉE de la scène chaude de référence,
+ *          pour que les deux panaches subissent la MÊME poussée à l'équilibre.
+ *
+ *          ── PRÉ-ENREGISTREMENT — écrit AVANT d'avoir lu le moindre chiffre ───────────
+ *            (f1) LA MASSE SE CONSERVE quand rien ne la produit ni ne la détruit.
+ *                 Montage : la scène d'ici, dissipation COUPÉE, source tirée UNE SEULE
+ *                 fois, parois closes, advection conservative en flux.
+ *                 Attendu : dérive relative < 1,0e-05 — le seuil n'est pas inventé, c'est
+ *                 `kSeuilDerive` du témoin (f1) déjà en place (flux_advection.cpp).
+ *                 GARDE : la masse doit avoir BOUGÉ (variation L1 > 5 % de la masse), sans
+ *                 quoi « elle se conserve » serait vrai d'un champ qui ne transporte rien.
+ *                 NÉGATIF : la même course avec la source ACTIVE à chaque pas -> la masse
+ *                 AUGMENTE, et de ce que la source injecte, mesuré séparément.
+ *
+ *            (f2) LE PANACHE MONTE. Mesure : le barycentre de DENSITÉ (et pas celui de
+ *                 température : sur une fumée froide il ne mesurerait rien).
+ *                 Attendu : montée > 10 cellules. Borne volontairement BASSE — on juge un
+ *                 SIGNE et un ordre de grandeur, pas une trajectoire : même une vitesse
+ *                 terminale aussi faible que 0,05 m/s ferait 0,21 m en 4,25 s, soit 10 h.
+ *                 NÉGATIF : `buoyancyEnabled = false` (NkFluidGrid.h:226) -> il ne monte
+ *                 pas (montée < 1 cellule).
+ *
+ *            (f3) ÇA NE BRÛLE PAS. Mesure, à CHAQUE pas : l'écart maximal de température à
+ *                 l'ambiante, la chaleur totale, le carburant total.
+ *                 Attendu (f3a) : carburant identiquement NUL, au bit.
+ *                 Attendu (f3b) : l'écart de température reste sous son majorant.
+ *                 ⚠️ LE PREMIER MAJORANT ÉCRIT ÉTAIT LE MAUVAIS, et le dire vaut mieux que
+ *                 le corriger en douce. J'avais écrit N * eps_f32 * T_amb = 9,1e-03 K —
+ *                 l'arrondi. Il ne vaut que pour le SEMI-LAGRANGIEN, qui INTERPOLE et rend
+ *                 un champ uniforme exact. Le schéma en FLUX, lui, transporte la
+ *                 température comme une quantité CONSERVÉE : il ajoute -T dt div(u), donc
+ *                 il dérive du RÉSIDU DE PROJECTION, qui n'est pas nul — la projection
+ *                 s'arrête à une tolérance. Le majorant juste est donc
+ *                 T_amb * dt * N * (|div|h)_max / h, dérivé de la divergence MESURÉE dans
+ *                 la course. Les deux sont publiés côte à côte : sur la mesure du 14/09,
+ *                 l'écart vaut 4,977e-02 K, le majorant par l'arrondi 9,120e-03 K (il
+ *                 aurait crié ROUGE sur un montage correct) et celui par la divergence
+ *                 2,160e-01 K. Un attendu dérivé du mauvais mécanisme est un faux rouge en
+ *                 attente.
+ *                 NÉGATIF : la MÊME scène, combustion rallumée (le réglage chiffré de
+ *                 render.cpp:140-147) -> la température monte de plusieurs centaines de K.
+ *                 Le verdict publié est le RAPPORT des deux : il doit valoir >= 1 000.
+ *
+ *            (f4) ÇA SE VOIT. Une suite d'images hors-écran, et LE COMPTEUR DE PIXELS
+ *                 PROUVE SON ZÉRO D'ABORD : grille vide -> exactement 0 pixel différent du
+ *                 fond sur les 480 x 360, sur une image dont les rayons COUPENT la boîte
+ *                 (un zéro de caméra qui regarde ailleurs n'est pas un zéro). Ensuite
+ *                 seulement on compte.
+ *                 Attendu : le nombre de pixels de fumée croît, et la rangée BARYCENTRE du
+ *                 panache monte. C'est (f2) reprouvé par un instrument qui ne sait rien de
+ *                 la grille.
+ *                 ⚠️ CE N'EST PAS LA RANGÉE LA PLUS HAUTE QUI JUGE, et c'est la mesure qui
+ *                 l'a imposé : dès la 2e image, le panache touche le bord supérieur du
+ *                 cadre, cette rangée vaut 0 et ne peut plus décroître. « Elle décroît »
+ *                 serait alors vrai par SATURATION. Le nombre d'images saturées est publié.
+ *                 NÉGATIF : le zéro ci-dessus, plus l'image de la course sans poussée, où
+ *                 la rangée barycentre ne doit PAS monter.
+ *
+ *          LE PRIX est mesuré et ÉCRIT DANS LA SORTIE : millisecondes de simulation et de
+ *          marche de rayon par image, pour cette fumée ET pour le feu de la même grille —
+ *          le feu étant chronométré ici même, en appelant `BuildPlume(g, true, N)`,
+ *          et non recopié. Une copie de scène qui dérive est le piège que (n3c) surveille
+ *          déjà dans ce banc ; on ne le tend pas une seconde fois.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Tools/VFX/NkFluidGridRaymarch.h"
 
 #include <cstdio>
@@ -120,18 +122,18 @@ float32 ConfinementEpsilon();
 // =============================================================================
 static const float32 kDt = 1.f / 60.f;
 static const uint32 kPas = 255;			  // le même nombre de pas que render.cpp:230
-static const float32 kDensityRate = 7.f; // densité/s — render.cpp:154
+static const float32 kDensityRate = 7.f;  // densité/s — render.cpp:154
 static const float32 kDissipation = 0.5f; // 1/s — render.cpp:134
-static const float32 kAmbientT = 300.f;  // NkFluidGrid.h:74 (défaut)
+static const float32 kAmbientT = 300.f;	  // NkFluidGrid.h:74 (défaut)
 static const float32 kGravity = 9.81f;	  // NkFluidGrid.h:75 (défaut)
 // Les deux chiffres de la scène CHAUDE de référence, dont on dérive alpha.
-static const float32 kHotAlpha = 0.25f;	// render.cpp:136
-static const float32 kHotDeltaT = 400.f;	// K/s — render.cpp:154
+static const float32 kHotAlpha = 0.25f;	 // render.cpp:136
+static const float32 kHotDeltaT = 400.f; // K/s — render.cpp:154
 // Les seuils, tous dérivés ci-dessus, réunis ici pour qu'on les lise d'un coup.
 static const float32 kMassDriftThreshold = 1.0e-05f; // le seuil de (f1) existant
-static const float32 kMoveThresholdL1 = 0.05f;		   // la garde (f1b) existante
-static const float32 kMonteeMin = 10.f;			   // en cellules
-static const float32 kMonteeNegMax = 1.f;		   // en cellules
+static const float32 kMoveThresholdL1 = 0.05f;		 // la garde (f1b) existante
+static const float32 kMonteeMin = 10.f;				 // en cellules
+static const float32 kMonteeNegMax = 1.f;			 // en cellules
 static const float32 kEpsilonF32 = 1.192092896e-07f;
 static const float32 kFireRatioThreshold = 1000.f;
 static const uint32 kPixelThreshold = 8; // le même seuil d'opacité que render.cpp
@@ -171,7 +173,7 @@ static NkFluidGridParams ColdSmokeScene(bool withDissipation) {
 	p.cellSize = 0.02f;					// 25 x 80 x 25
 	p.densityDissipation = withDissipation ? kDissipation : 0.f;
 	p.temperatureDissipation = 0.f; // rien à dissiper : T est déjà l'ambiante
-	p.buoyancyAlpha = ColdAlpha(); // NÉGATIF — la fumée est plus légère que l'air
+	p.buoyancyAlpha = ColdAlpha();	// NÉGATIF — la fumée est plus légère que l'air
 	p.pressureTolerance = 1.0e-4f;
 	p.vorticityConfinement = ConfinementEpsilon(); // UNE seule valeur dans le banc
 	// LE schéma qui ferme le bilan de masse : (f1) ne veut rien dire sans lui.
@@ -193,16 +195,16 @@ struct SmokeRun {
 		float32 mass0 = 0.f, mass1 = 0.f;
 		float32 centroidY0 = 0.f, centroidY1 = 0.f;
 		bool centroid0Valid = false, centroid1Valid = false;
-		float32 maxDeltaT = 0.f;   // max sur la course de |T_max - T_ambiante|
-		float32 maxHeat = 0.f;  // max de |somme (T - T_amb) h^3|
+		float32 maxDeltaT = 0.f; // max sur la course de |T_max - T_ambiante|
+		float32 maxHeat = 0.f;	 // max de |somme (T - T_amb) h^3|
 		float32 maxFuel = 0.f;
-		float32 msSolveur = 0.f;   // somme des Stats().ms — le SOLVEUR seul
+		float32 msSolveur = 0.f; // somme des Stats().ms — le SOLVEUR seul
 		float32 msSolveurMax = 0.f;
 		// LE MINIMUM, et ce n'est pas une coquetterie : voir le bloc du PRIX. Sur
 		// une machine partagée, la MOYENNE mesure la charge des autres ; le pas le
 		// moins gêné est la meilleure approche par le bas du coût vrai.
 		float32 msSolveurMin = 1.0e30f;
-		float32 msWall = 0.f;	   // le temps RÉEL de la boucle, source comprise
+		float32 msWall = 0.f; // le temps RÉEL de la boucle, source comprise
 		uint32 nan = 0;
 		uint32 speedClamped = 0;
 		float32 vitesseMax = 0.f;
@@ -299,7 +301,7 @@ static uint32 PixelOpacity(const NkVector<uint8> &rgba, uint32 W, uint32 x, uint
 // de la suite, le panache touche le haut du cadre. La rangée BARYCENTRE, elle, ne
 // sature pas tant qu'il reste de la fumée en bas, et c'est donc ELLE qui juge.
 static uint32 SmokePixels(const NkVector<uint8> &rgba, uint32 W, uint32 H, const uint8 bg[3], uint32 threshold,
-							uint32 &topOut, float32 &lineOut) {
+						  uint32 &topOut, float32 &lineOut) {
 	uint32 n = 0;
 	topOut = H;
 	lineOut = 0.f;
@@ -538,8 +540,8 @@ void StageSmoke() {
 			 "carburant total maximal %.3e sur les %u pas — aucun n'a JAMAIS été injecté, et le solveur ne "
 			 "l'advecte même pas tant que burnRate vaut 0 (NkFluidGrid.cpp:1373) ; chaleur totale maximale "
 			 "%.3e ; %u NaN, %u vitesses bornées, CFL max %.3f, %u sous-pas%s",
-			 (double)r.maxFuel, kPas, (double)r.maxHeat, r.nan, r.speedClamped, (double)r.cflMax,
-			 r.maxSubsteps, r.capHit ? " (BORNE ATTEINTE)" : "");
+			 (double)r.maxFuel, kPas, (double)r.maxHeat, r.nan, r.speedClamped, (double)r.cflMax, r.maxSubsteps,
+			 r.capHit ? " (BORNE ATTEINTE)" : "");
 	ProbeCheck(r.maxFuel == 0.f && r.nan == 0, "(f3a) ÇA NE BRÛLE PAS : le carburant reste NUL, au bit", buf);
 
 	snprintf(buf, sizeof(buf),
@@ -700,10 +702,9 @@ void StageSmoke() {
 				 "le plus grand de %.1f rangée (exigé <= montée/10 = %.1f). ⚠️ Rangée du haut SATURÉE à 0 sur "
 				 "%u des %u images : ce cadre TRONQUE le panache, et c'est (f4b) qui juge la monotonie",
 				 faite, faite > 0 ? pixels[0] : 0u, faite > 0 ? pixels[faite - 1] : 0u,
-				 faite > 0 ? (double)lines[0] : 0.0, faite > 0 ? (double)lines[faite - 1] : 0.0,
-				 (double)netRise, creux, (double)maxDip, (double)(netRise / 10.f), saturated, faite);
-		ProbeCheck(faite == kImages && pixels[0] > 0 && croit && netRise > 0.f &&
-					   maxDip <= netRise / 10.f,
+				 faite > 0 ? (double)lines[0] : 0.0, faite > 0 ? (double)lines[faite - 1] : 0.0, (double)netRise, creux,
+				 (double)maxDip, (double)(netRise / 10.f), saturated, faite);
+		ProbeCheck(faite == kImages && pixels[0] > 0 && croit && netRise > 0.f && maxDip <= netRise / 10.f,
 				   "(f4) ÇA SE VOIT, ET ÇA MONTE À L'IMAGE", buf);
 
 		// ── (f4b) LA MONOTONIE, LÀ OÙ ELLE A UN SENS ─────────────────────────
@@ -792,8 +793,8 @@ void StageSmoke() {
 		printf("       rendu 241,9 puis 306,3 ms de moyenne — 27 %% d'écart sans qu'une ligne\n");
 		printf("       ne change. Le pas le MOINS gêné est la meilleure approche par le bas.\n");
 		printf("                                    mini        moyenne        max\n");
-		printf("    FUMÉE FROIDE, simulation :  %8.1f ms  %8.1f ms  %8.1f ms  (%u pas)\n",
-			   (double)r.msSolveurMin, (double)(r.msSolveur / (float32)r.pas), (double)r.msSolveurMax, r.pas);
+		printf("    FUMÉE FROIDE, simulation :  %8.1f ms  %8.1f ms  %8.1f ms  (%u pas)\n", (double)r.msSolveurMin,
+			   (double)(r.msSolveur / (float32)r.pas), (double)r.msSolveurMax, r.pas);
 		printf("    FEU,          simulation :  %8.1f ms  %8.1f ms       --      (%u pas chronométrés,\n",
 			   (double)msFireMin, (double)(msFireSum / (float32)kPasChrono), kPasChrono);
 		printf("                                                                  après %u pas de mise en régime)\n",
@@ -801,13 +802,13 @@ void StageSmoke() {
 		printf("    RAPPORT feu / fumée sur le MINI : %.2f  (sur la moyenne : %.2f)\n",
 			   (double)(msFireMin / (r.msSolveurMin > 0.f ? r.msSolveurMin : 1.f)),
 			   (double)((msFireSum / (float32)kPasChrono) / (r.msSolveur / (float32)r.pas)));
-		printf("    MARCHE DE RAYON, 480 x 360 : fumée %.0f ms ; feu %.0f ms (émission ALLUMÉE).\n",
-			   (double)stSmoke.ms, (double)stFire.ms);
+		printf("    MARCHE DE RAYON, 480 x 360 : fumée %.0f ms ; feu %.0f ms (émission ALLUMÉE).\n", (double)stSmoke.ms,
+			   (double)stFire.ms);
 		printf("                      échantillons : fumée %llu + %llu d'ombre ; feu %llu + %llu.\n",
 			   (unsigned long long)stSmoke.samples, (unsigned long long)stSmoke.shadowSamples,
 			   (unsigned long long)stFire.samples, (unsigned long long)stFire.shadowSamples);
-		printf("                      %u rayons dont %u coupent la boîte. UNE seule marche chacun :\n",
-			   stSmoke.rays, stSmoke.raysHit);
+		printf("                      %u rayons dont %u coupent la boîte. UNE seule marche chacun :\n", stSmoke.rays,
+			   stSmoke.raysHit);
 		printf("                      pas de mini, donc ces deux-là portent la charge en entier.\n");
 		printf("                      ⚠️ LA RÉSOLUTION VOYAGE AVEC LE CHIFFRE. Le balayage du palier\n");
 		printf("                      (2) mesure la MÊME marche à 119,9 ms en 240 x 180, 523,4 ms en\n");
