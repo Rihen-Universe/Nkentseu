@@ -1,39 +1,38 @@
-// =============================================================================
-// Sandbox/System/NKArchive/src/NkGuiLayer.h
-// LE BANC DE LA COUCHE `.nkgui` <-> NkArchive  (etape 4)
-//
-// T9, T10 et T11 avaient mesure les trois PREREQUIS de representation. Ce
-// fichier mesure la COUCHE elle-meme : le lecteur, l'ecrivain, et le critere
-// d'acceptation -- le corpus des 10 sources, OCTET POUR OCTET, le meme que
-// `NkGuiFormat.h` tient deja. Sans lui, la couche ne remplace rien.
-//
-// =============================================================================
-//  CE QUE « OCTET POUR OCTET » NE PROUVE PAS TOUT SEUL
-// =============================================================================
-//  Un « lecteur » qui rangerait le fichier ENTIER dans une seule chaine et le
-//  recracherait passerait le corpus a 10/10. Le critere d'acceptation est donc
-//  accompagne, pour CHAQUE fichier, de deux temoins qui le rendent impossible :
-//
-//   - un COMPTE DE BLOCS compare a celui d'une implementation INDEPENDANTE
-//     (`NkGuiFormat.h`, releve dans `nkuidesign_roundtrip.txt` du 2026-08-22).
-//     Comparer deux textes du meme ecrivain ne juge pas un changement de format ;
-//     comparer une structure a un compte produit ailleurs, si ;
-//   - un CONTROLE POSITIF : une propriete est MODIFIEE DANS L'ARCHIVE, et la
-//     sortie doit alors DIFFERER de l'original. Le texte passe donc bien par
-//     l'archive, il ne la contourne pas.
-//
-// =============================================================================
-//  LES OCTETS SONT LUS EN BINAIRE, ET C'EST DELIBERE
-// =============================================================================
-//  Le corpus est en CRLF. Une lecture en mode texte traduirait les fins de ligne
-//  a l'entree, et l'aller-retour serait mesure sur un fichier que personne n'a
-//  sur son disque. `fopen(..., "rb")` : les octets, tels quels.
-//
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkGuiLayer.h
+ * @brief LE BANC DE LA COUCHE `.nkgui` <-> NkArchive  (etape 4)
+ * @details T9, T10 et T11 avaient mesure les trois PREREQUIS de representation. Ce
+ *          fichier mesure la COUCHE elle-meme : le lecteur, l'ecrivain, et le critere
+ *          d'acceptation -- le corpus des 10 sources, OCTET POUR OCTET, le meme que
+ *          `NkGuiFormat.h` tient deja. Sans lui, la couche ne remplace rien.
+ *
+ *           CE QUE « OCTET POUR OCTET » NE PROUVE PAS TOUT SEUL
+ *
+ *           Un « lecteur » qui rangerait le fichier ENTIER dans une seule chaine et le
+ *           recracherait passerait le corpus a 10/10. Le critere d'acceptation est donc
+ *           accompagne, pour CHAQUE fichier, de deux temoins qui le rendent impossible :
+ *
+ *            - un COMPTE DE BLOCS compare a celui d'une implementation INDEPENDANTE
+ *              (`NkGuiFormat.h`, releve dans `nkuidesign_roundtrip.txt` du 2026-08-22).
+ *              Comparer deux textes du meme ecrivain ne juge pas un changement de format ;
+ *              comparer une structure a un compte produit ailleurs, si ;
+ *            - un CONTROLE POSITIF : une propriete est MODIFIEE DANS L'ARCHIVE, et la
+ *              sortie doit alors DIFFERER de l'original. Le texte passe donc bien par
+ *              l'archive, il ne la contourne pas.
+ *
+ *           LES OCTETS SONT LUS EN BINAIRE, ET C'EST DELIBERE
+ *
+ *           Le corpus est en CRLF. Une lecture en mode texte traduirait les fins de ligne
+ *           a l'entree, et l'aller-retour serait mesure sur un fichier que personne n'a
+ *           sur son disque. `fopen(..., "rb")` : les octets, tels quels.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
+
+#ifndef __NKENTSEU_SANDBOXNKARCHIVE_NKGUILAYER_H__
+#define __NKENTSEU_SANDBOXNKARCHIVE_NKGUILAYER_H__
 
 #include <cstdio>
 
@@ -168,18 +167,17 @@ static bool NkGRoundTrip(const char *src, NkString &emitted, NkGuiDiag &err) {
 // difference exacte entre « ce que le modele voit » et « ce que la syntaxe dit ».
 struct NkGCorpusCase {
 		const char *file;
-		int nkgFormatNodes;	 ///< releve independant (NkGuiFormat.h)
+		int nkgFormatNodes; ///< releve independant (NkGuiFormat.h)
 };
 
 static void L1_Corpus(const char *dir) {
 	printf("[L1] Le corpus des 10 sources, octet pour octet -- critere d'acceptation\n");
 
 	static const NkGCorpusCase kCases[] = {
-		{"38a8800b62b6.nkgui", 979},	 {"40e50c776b73.nkgui", 333},
-		{"446dcf695d68.nkgui", 1614}, {"544cb68c379e.nkgui", 366},
-		{"6bc4296cb7c9.nkgui", 1230}, {"ac27fa2f402b.nkgui", 493},
-		{"bc88b8dc8a45.nkgui", 2940}, {"c8c427d5bf3a.nkgui", 3015},
-		{"e723a8f915d6.nkgui", 270},	 {"f72eb72fdef9.nkgui", 336},
+		{"38a8800b62b6.nkgui", 979},  {"40e50c776b73.nkgui", 333},	{"446dcf695d68.nkgui", 1614},
+		{"544cb68c379e.nkgui", 366},  {"6bc4296cb7c9.nkgui", 1230}, {"ac27fa2f402b.nkgui", 493},
+		{"bc88b8dc8a45.nkgui", 2940}, {"c8c427d5bf3a.nkgui", 3015}, {"e723a8f915d6.nkgui", 270},
+		{"f72eb72fdef9.nkgui", 336},
 	};
 	const int kN = (int)(sizeof(kCases) / sizeof(kCases[0]));
 
@@ -202,8 +200,8 @@ static void L1_Corpus(const char *dir) {
 		NkGuiDiag err;
 		const nk_uint32 n = (nk_uint32)src.Size();
 		if (!NkGuiArchive::Read(src.Data(), n, ar, err)) {
-			printf("  FAIL  %s refuse : %s %s (l.%u c.%u)\n", kCases[i].file, err.code.CStr(),
-				   err.message.CStr(), err.line, err.column);
+			printf("  FAIL  %s refuse : %s %s (l.%u c.%u)\n", kCases[i].file, err.code.CStr(), err.message.CStr(),
+				   err.line, err.column);
 			++s_fail;
 			continue;
 		}
@@ -212,9 +210,8 @@ static void L1_Corpus(const char *dir) {
 		NkGCounts c;
 		NkGCount(ar, c);
 		if (c.blocks != kCases[i].nkgFormatNodes + 1) {
-			printf("  FAIL  %s : %d blocs, %d attendus (NkGuiFormat : %d noeuds + la section)\n",
-				   kCases[i].file, c.blocks, kCases[i].nkgFormatNodes + 1,
-				   kCases[i].nkgFormatNodes);
+			printf("  FAIL  %s : %d blocs, %d attendus (NkGuiFormat : %d noeuds + la section)\n", kCases[i].file,
+				   c.blocks, kCases[i].nkgFormatNodes + 1, kCases[i].nkgFormatNodes);
 			++s_fail;
 		} else {
 			++s_pass;
@@ -227,8 +224,8 @@ static void L1_Corpus(const char *dir) {
 			++octet;
 			++s_pass;
 		} else {
-			printf("  FAIL  %s : premiere difference a l'octet %ld (%u lu, %u ecrit)\n",
-				   kCases[i].file, d, (unsigned)src.Size(), (unsigned)out.Size());
+			printf("  FAIL  %s : premiere difference a l'octet %ld (%u lu, %u ecrit)\n", kCases[i].file, d,
+				   (unsigned)src.Size(), (unsigned)out.Size());
 			++s_fail;
 		}
 
@@ -255,6 +252,7 @@ static void L2_Entrelacement() {
 	printf("[L2] L'ordre entrelace proprietes / enfants, dans la couche\n");
 
 	const char *src =
+		// clang-format off
 		"nkgui 0.3\n"
 		"widgets {\n"
 		"  VBox \"v\" {\n"
@@ -263,6 +261,7 @@ static void L2_Entrelacement() {
 		"    b = 2\n"
 		"  }\n"
 		"}\n";
+	// clang-format on
 
 	NkString out;
 	NkGuiDiag err;
@@ -301,8 +300,7 @@ static void L2_Entrelacement() {
 	EXPECT_TRUE(vb && vb->IsArray() && vb->array.Size() == 1);
 	if (vb && vb->IsArray() && !vb->array.Empty()) {
 		const nk_int32 kid = vb->array[0].SourceOrder();
-		EXPECT_TRUE(kid > v->GetSourceOrder(NkStringView("a"))
-					&& kid < v->GetSourceOrder(NkStringView("b")));
+		EXPECT_TRUE(kid > v->GetSourceOrder(NkStringView("a")) && kid < v->GetSourceOrder(NkStringView("b")));
 	}
 }
 
@@ -313,6 +311,7 @@ static void L3_Commentaires() {
 	printf("[L3] Commentaires, lignes vides et fins de ligne survivent\n");
 
 	const char *src =
+		// clang-format off
 		"// l'en-tete du fichier\n"
 		"nkgui 0.3   // et sa version\n"
 		"\n"
@@ -325,6 +324,7 @@ static void L3_Commentaires() {
 		"  }\n"
 		"}\n"
 		"// et la fin du fichier\n";
+	// clang-format on
 
 	NkString out;
 	NkGuiDiag err;
@@ -342,6 +342,7 @@ static void L4_Inconnu() {
 	// elle le lit comme n'importe quel autre. C'est ca, la regle (d) qui cesse
 	// d'etre un mecanisme.
 	const char *src =
+		// clang-format off
 		"nkgui 0.9\n"
 		"theme_futur {\n"
 		"  couleur = #F79A28\n"
@@ -351,6 +352,7 @@ static void L4_Inconnu() {
 		"  set n1.value = a + 2\n"
 		"  a.out -> b.in\n"
 		"}\n";
+	// clang-format on
 
 	NkString out;
 	NkGuiDiag err;
@@ -372,14 +374,12 @@ static void L4_Inconnu() {
 	const NkArchiveNode *body = ar.FindNode(NkStringView(NkGuiArchive::KeyBody()));
 	EXPECT_TRUE(body && body->IsArray() && body->array.Size() == 2);
 	if (body && body->IsArray() && body->array.Size() == 2 && body->array[1].object) {
-		const NkArchiveNode *bb =
-			body->array[1].object->FindNode(NkStringView(NkGuiArchive::KeyBody()));
+		const NkArchiveNode *bb = body->array[1].object->FindNode(NkStringView(NkGuiArchive::KeyBody()));
 		EXPECT_TRUE(bb && bb->IsArray() && bb->array.Size() == 2);
 		if (bb && bb->IsArray() && bb->array.Size() == 2) {
-			EXPECT_TRUE(bb->array[0].IsScalar()
-						&& bb->array[0].value.type == NkArchiveValueType::NK_ArchiveValueType_String);
+			EXPECT_TRUE(bb->array[0].IsScalar() && bb->array[0].value.type == NkArchiveValueType::NK_ArchiveValueType_String);
 			EXPECT_STREQ(NkString(bb->array[0].Lexeme()), NkString("set n1.value = a + 2"));
-			EXPECT_TRUE(!bb->array[0].HasUsableLiteral());  // aucun mecanisme : T11
+			EXPECT_TRUE(!bb->array[0].HasUsableLiteral()); // aucun mecanisme : T11
 		}
 	}
 }
@@ -438,12 +438,14 @@ static void L7_BlocVide() {
 	printf("[L7] Un bloc vide garde la forme qu'il avait dans le fichier\n");
 
 	const char *src =
+		// clang-format off
 		"nkgui 0.3\n"
 		"widgets {\n"
 		"  Image \"a\" { }\n"
 		"  Image \"b\" {\n"
 		"  }\n"
 		"}\n";
+	// clang-format on
 
 	NkString out;
 	NkGuiDiag err;
@@ -481,6 +483,7 @@ static void L8_JetonNu() {
 	// La chaine repart ENTRE GUILLEMETS et ECHAPPEE ; le jeton nu repart NU ;
 	// le booleen repart canoniquement.
 	const NkString attendu(
+		// clang-format off
 		"nkgui 0.3\n"
 		"widgets {\n"
 		"  Button \"ok\" {\n"
@@ -489,6 +492,7 @@ static void L8_JetonNu() {
 		"    actif = true\n"
 		"  }\n"
 		"}\n");
+	// clang-format on
 	EXPECT_STREQ(out, attendu);
 
 	// Et ca se relit : l'aller-retour part aussi d'un document sans fichier.
@@ -528,10 +532,9 @@ static void L8_JetonNu() {
 	if (b3 && b3->IsArray() && !b3->array.Empty() && b3->array[0].object) {
 		NkArchiveNode *wb = b3->array[0].object->FindNode(NkStringView(NkGuiArchive::KeyBody()));
 		if (wb && wb->IsArray() && !wb->array.Empty() && wb->array[0].object) {
-			NkGuiArchive::SetToken(*wb->array[0].object, NkStringView("couleur"),
-								   NkStringView("#000000"));
+			NkGuiArchive::SetToken(*wb->array[0].object, NkStringView("couleur"), NkStringView("#000000"));
 			const NkString bon = NkGuiArchive::Write(rejoue, st);
-			EXPECT_TRUE(NkGFirstDiff(bon, out) >= 0);  // la valeur a bien change
+			EXPECT_TRUE(NkGFirstDiff(bon, out) >= 0); // la valeur a bien change
 			NkArchive v2;
 			NkGuiDiag e6;
 			EXPECT_TRUE(NkGuiArchive::Read(bon.Data(), (nk_uint32)bon.Size(), v2, e6));
@@ -546,6 +549,7 @@ static void L9_Copie() {
 	printf("[L9] L'archive lue survit a une copie profonde, mise en forme comprise\n");
 
 	const char *src =
+		// clang-format off
 		"nkgui 0.3\n"
 		"// un commentaire\n"
 		"widgets {\n"
@@ -553,6 +557,7 @@ static void L9_Copie() {
 		"    epaisseur = 0.50   // un litteral que la forme canonique n'aurait pas\n"
 		"  }\n"
 		"}\n";
+	// clang-format on
 
 	NkArchive ar;
 	NkGuiDiag err;
@@ -641,10 +646,12 @@ static void L12_LitteralDeChaine() {
 
 	// La chaine porte un VRAI saut de ligne, pas la sequence `\n`.
 	const char *src =
+		// clang-format off
 		"nkgui 0.3\n"
 		"Text \"t\" {\n"
 		"  contenu = \"deux\nlignes\"\n"
 		"}\n";
+	// clang-format on
 
 	NkString out;
 	NkGuiDiag err;
@@ -725,12 +732,14 @@ static void L14_BlocSurUneLigne() {
 	printf("[L14] Un bloc sur UNE ligne, et ce que l'archive en contient vraiment\n");
 
 	const char *src =
+		// clang-format off
 		"nkgui 0.3\n"
 		"appearance {\n"
 		"  shadow { offset = (0, 2), blur = 6, color = #0000003A }\n"
 		"  space { a = 1 b = 2 }\n"
 		"  track \"s\" { key 0.0 -> 1.0 }\n"
 		"}\n";
+	// clang-format on
 
 	NkString out;
 	NkGuiDiag err;
@@ -801,9 +810,11 @@ static void L15_MemeLigne() {
 	printf("[L15] Un membre sur la ligne du `{`, et un `}` sur la ligne du dernier membre\n");
 
 	const char *src =
+		// clang-format off
 		"nkgui 0.3\n"
 		"VBox \"v\" { a = 1\n"
 		"  b = 2 }\n";
+	// clang-format on
 
 	NkString out;
 	NkGuiDiag err;
@@ -879,12 +890,14 @@ static void L16_Migrations() {
 	printf("[L16] Les migrations de schema, branchees sur un document `.nkgui`\n");
 
 	const char *src =
+		// clang-format off
 		"nkgui 0.2\n"
 		"widgets {\n"
 		"  Text \"t\" {\n"
 		"    label = \"bonjour\"\n"
 		"  }\n"
 		"}\n";
+	// clang-format on
 	const nk_uint32 n = (nk_uint32)NkString(src).Size();
 
 	// -- 1. LA REGLE (a) TIENT TOUJOURS : ecrire ne reestampille PAS -----------
@@ -907,12 +920,14 @@ static void L16_Migrations() {
 	// rien retire a la v0.2 : la migration ne transforme donc rien, et c'est ce
 	// controle qui l'etablit au lieu de le promettre.
 	const NkString attendu(
+		// clang-format off
 		"nkgui 0.3\n"
 		"widgets {\n"
 		"  Text \"t\" {\n"
 		"    label = \"bonjour\"\n"
 		"  }\n"
 		"}\n");
+	// clang-format on
 	EXPECT_STREQ(NkGuiArchive::Write(doc, st), attendu);
 
 	// -- 3. `__meta__` NE SORT PAS DANS LE FICHIER -----------------------------
@@ -925,8 +940,8 @@ static void L16_Migrations() {
 		NkArchive temoin;
 		NkGuiArchive::RegisterFormat();
 		NkString motif;
-		EXPECT_TRUE(NkSchemaRegistry::MigrateArchive(NkGuiArchive::DocumentType(), temoin,
-													 NkSchemaVersion(0, 2, 0), &motif));
+		EXPECT_TRUE(
+			NkSchemaRegistry::MigrateArchive(NkGuiArchive::DocumentType(), temoin, NkSchemaVersion(0, 2, 0), &motif));
 		EXPECT_TRUE(temoin.Has(NkStringView("__meta__")));
 	}
 
@@ -959,12 +974,14 @@ static void L16_Migrations() {
 	EXPECT_TRUE(NkGuiArchive::Read(src, n, futur, e4));
 	EXPECT_TRUE(NkGuiArchive::Migrate(futur, e4));
 	const NkString attendu4(
+		// clang-format off
 		"nkgui 0.4\n"
 		"widgets {\n"
 		"  Text \"t\" {\n"
 		"    text = \"bonjour\"\n"
 		"  }\n"
 		"}\n");
+	// clang-format on
 	EXPECT_STREQ(NkGuiArchive::Write(futur, st), attendu4);
 
 	// On remet le registre dans l'etat que le reste du programme attend.
@@ -1035,10 +1052,10 @@ static void L17_ClasserUneValeur() {
 	EXPECT_TRUE(NkGKindDe("{ a = 1, \"b\" = [2] }") == NkGuiValueKind::NK_GuiValueKind_Dict);
 
 	// -- 2. LES QUATRE REFUS QUI ONT CHANGE DE DOMICILE ------------------------
-	EXPECT_TRUE(NkGKindDe("#12345") == NkGuiValueKind::NK_GuiValueKind_Invalid);		 // 5 chiffres
-	EXPECT_TRUE(NkGKindDe("#F79A288F2") == NkGuiValueKind::NK_GuiValueKind_Invalid);	 // 9 chiffres
-	EXPECT_TRUE(NkGKindDe("[\"a\",]") == NkGuiValueKind::NK_GuiValueKind_Invalid);		 // virgule finale
-	EXPECT_TRUE(NkGKindDe("{ 1 = 2 }") == NkGuiValueKind::NK_GuiValueKind_Invalid);		 // cle qui n'en est pas une
+	EXPECT_TRUE(NkGKindDe("#12345") == NkGuiValueKind::NK_GuiValueKind_Invalid);	 // 5 chiffres
+	EXPECT_TRUE(NkGKindDe("#F79A288F2") == NkGuiValueKind::NK_GuiValueKind_Invalid); // 9 chiffres
+	EXPECT_TRUE(NkGKindDe("[\"a\",]") == NkGuiValueKind::NK_GuiValueKind_Invalid);	 // virgule finale
+	EXPECT_TRUE(NkGKindDe("{ 1 = 2 }") == NkGuiValueKind::NK_GuiValueKind_Invalid);	 // cle qui n'en est pas une
 
 	// -- 3. ET LE TEMOIN QUI EMPECHE `Invalid` D'ETRE UNE REPONSE PARESSEUSE ---
 	// Chacun des quatre a un JUMEAU legal qui ne differe que par la faute. Sans
@@ -1068,14 +1085,11 @@ static void L17_ClasserUneValeur() {
 	{
 		NkArchive a;
 		a.SetString(NkStringView("p"), NkStringView("#12345"));
-		EXPECT_TRUE(NkGuiArchive::KindOf(*a.FindNode(NkStringView("p")))
-					== NkGuiValueKind::NK_GuiValueKind_String);
+		EXPECT_TRUE(NkGuiArchive::KindOf(*a.FindNode(NkStringView("p"))) == NkGuiValueKind::NK_GuiValueKind_String);
 		NkGuiArchive::SetToken(a, NkStringView("q"), NkStringView("#12345"));
-		EXPECT_TRUE(NkGuiArchive::KindOf(*a.FindNode(NkStringView("q")))
-					== NkGuiValueKind::NK_GuiValueKind_Invalid);
+		EXPECT_TRUE(NkGuiArchive::KindOf(*a.FindNode(NkStringView("q"))) == NkGuiValueKind::NK_GuiValueKind_Invalid);
 		a.SetInt64(NkStringView("r"), 7);
-		EXPECT_TRUE(NkGuiArchive::KindOf(*a.FindNode(NkStringView("r")))
-					== NkGuiValueKind::NK_GuiValueKind_Number);
+		EXPECT_TRUE(NkGuiArchive::KindOf(*a.FindNode(NkStringView("r"))) == NkGuiValueKind::NK_GuiValueKind_Number);
 	}
 }
 
@@ -1116,24 +1130,24 @@ static void L18_Comparer() {
 	// 2. LES DIFFERENCES QUE `Equal` DOIT VOIR. Chacune est un controle POSITIF :
 	//    un `Equal` toujours vrai meurt sur la premiere.
 	EXPECT_TRUE(!Cmp::Egal(ref, "nkgui 0.3\nVBox \"v\" {\n  a = 9\n  b = 2\n  Text \"t\" { }\n}\n",
-						   true));	// une VALEUR
+						   true)); // une VALEUR
 	EXPECT_TRUE(!Cmp::Egal(ref, "nkgui 0.3\nVBox \"w\" {\n  a = 1\n  b = 2\n  Text \"t\" { }\n}\n",
-						   true));	// un IDENTIFIANT
+						   true)); // un IDENTIFIANT
 	EXPECT_TRUE(!Cmp::Egal(ref, "nkgui 0.3\nHBox \"v\" {\n  a = 1\n  b = 2\n  Text \"t\" { }\n}\n",
-						   true));	// un TYPE
+						   true)); // un TYPE
 	EXPECT_TRUE(!Cmp::Egal(ref, "nkgui 0.3\nVBox \"v\" {\n  b = 2\n  a = 1\n  Text \"t\" { }\n}\n",
-						   true));	// l'ORDRE des membres
+						   true)); // l'ORDRE des membres
 	EXPECT_TRUE(!Cmp::Egal(ref, "nkgui 0.3\nVBox \"v\" {\n  a = 1\n  b = 2\n}\n",
-						   true));	// un ENFANT en moins
-	EXPECT_TRUE(!Cmp::Egal(ref, "nkgui 0.3\nVBox \"v\" {\n  a = 1\n  b = 2\n  c = 3\n"
-								"  Text \"t\" { }\n}\n",
-						   true));	// une PROPRIETE en plus
+						   true)); // un ENFANT en moins
+	EXPECT_TRUE(!Cmp::Egal(ref,
+						   "nkgui 0.3\nVBox \"v\" {\n  a = 1\n  b = 2\n  c = 3\n"
+						   "  Text \"t\" { }\n}\n",
+						   true)); // une PROPRIETE en plus
 
 	// 3. LE LEXEME, PAS LA VALEUR. `0.20` et `0.2` denotent le meme nombre et NE
 	//    SONT PAS le meme document : reecrire l'un a la place de l'autre modifie
 	//    une ligne que l'auteur n'a pas touchee.
-	EXPECT_TRUE(!Cmp::Egal("nkgui 0.3\nT \"t\" {\n  x = 0.20\n}\n",
-						   "nkgui 0.3\nT \"t\" {\n  x = 0.2\n}\n", true));
+	EXPECT_TRUE(!Cmp::Egal("nkgui 0.3\nT \"t\" {\n  x = 0.20\n}\n", "nkgui 0.3\nT \"t\" {\n  x = 0.2\n}\n", true));
 
 	// 4. LA TRIVIA ENTRE DANS L'EGALITE quand on la demande, et pas sinon. Les
 	//    deux moities comptent : sans la seconde, `withTrivia` ne servirait a rien.
@@ -1206,6 +1220,7 @@ static void L19_LigneDuFichier() {
 	//  9:   }
 	// 10: }
 	const char *src =
+		// clang-format off
 		"nkgui 0.3\n"
 		"widgets {\n"
 		"  VBox \"v\" {\n"
@@ -1216,6 +1231,7 @@ static void L19_LigneDuFichier() {
 		"    Text \"t\" { }\n"
 		"  }\n"
 		"}\n";
+	// clang-format on
 
 	NkArchive ar;
 	NkGuiDiag err;
@@ -1242,12 +1258,12 @@ static void L19_LigneDuFichier() {
 	const NkArchiveNode *wb = widgets->FindNode(NkStringView(NkGuiArchive::KeyBody()));
 	EXPECT_TRUE(wb && wb->IsArray() && !wb->array.Empty());
 	if (wb && wb->IsArray() && !wb->array.Empty()) {
-		EXPECT_TRUE(wb->array[0].SourceLine() == 3);  // VBox "v"
+		EXPECT_TRUE(wb->array[0].SourceLine() == 3); // VBox "v"
 	}
 	const NkArchiveNode *vb = v->FindNode(NkStringView(NkGuiArchive::KeyBody()));
 	EXPECT_TRUE(vb && vb->IsArray() && !vb->array.Empty());
 	if (vb && vb->IsArray() && !vb->array.Empty()) {
-		EXPECT_TRUE(vb->array[0].SourceLine() == 8);  // Text "t"
+		EXPECT_TRUE(vb->array[0].SourceLine() == 8); // Text "t"
 	}
 
 	// 3. CONTROLE POSITIF : on DECALE la source de trois lignes, et TOUT doit
@@ -1382,3 +1398,5 @@ static void NkGuiLayerSuite(const char *corpusDir) {
 // =============================================================================
 // Copyright (c) 2024-2026 Rihen. Tous droits reserves.
 // =============================================================================
+
+#endif // __NKENTSEU_SANDBOXNKARCHIVE_NKGUILAYER_H__

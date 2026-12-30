@@ -1,8 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Tools/NkExplique/src/NkExpliqueComposition.cpp : la liste de l'atelier, la composition et l'encodage (voir
-// NkExpliqueComposition.h).
-// =============================================================================
+/**
+ * @file NkExpliqueComposition.cpp
+ * @brief la liste de l'atelier, la composition et l'encodage (voir
+ *        NkExpliqueComposition.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkExpliqueComposition.h"
 #include "NkExpliqueMutation.h"
 #include "NkExpliqueTemps.h"
@@ -21,11 +24,13 @@ namespace nkentseu {
 			template <typename T> T Maxi(T a, T b) {
 				return a > b ? a : b;
 			}
+
 			float32 Absolu(float32 v) {
 				return v < 0.f ? -v : v;
 			}
-			// (24/12) un chemin pour l'atelier : il résout un chemin relatif depuis le dossier de SA liste, pas depuis la
-			// racine où l'outil tourne ; on lui écrit donc des chemins absolus
+
+			// (24/12) un chemin pour l'atelier : il résout un chemin relatif depuis le dossier de SA liste, pas depuis
+			// la racine où l'outil tourne ; on lui écrit donc des chemins absolus
 			NkString CheminAbsolu(const char *p) {
 				const bool absolu = p[0] == '/' || p[0] == '\\' || (p[0] && p[1] == ':');
 				if (absolu)
@@ -35,6 +40,7 @@ namespace nkentseu {
 				r += p;
 				return r;
 			}
+
 			bool MemeNom(const char *a, const char *b) {
 				while (*a && *a == *b) {
 					++a;
@@ -81,14 +87,14 @@ namespace nkentseu {
 			bool Lettre(char c) {
 				return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || (c >= '0' && c <= '9');
 			}
+
 			bool MotCle(const char *d, const char *f) {
-				static const char *const kMots[] = {"namespace", "struct",	"class",   "return", "if",		 "else",
-													"for",		 "while",	"const",   "inline", "static",	 "template",
-													"typename",	 "using",	"include", "auto",	 "true",	 "false",
-													"nullptr",	 "public",	"private", "enum",	 "void",	 "bool",
-													"int32",	 "uint32",	"float32", "float64", "usize",	 "uint8",
-													"char",		 "int",		"with",	   "def",	 "import",	 "from",
-													"noexcept",	 "int64",	"uint64",  "constexpr"};
+				static const char *const kMots[] = {
+					"namespace", "struct", "class",	  "return",	  "if",		  "else",  "for",	  "while",
+					"const",	 "inline", "static",  "template", "typename", "using", "include", "auto",
+					"true",		 "false",  "nullptr", "public",	  "private",  "enum",  "void",	  "bool",
+					"int32",	 "uint32", "float32", "float64",  "usize",	  "uint8", "char",	  "int",
+					"with",		 "def",	   "import",  "from",	  "noexcept", "int64", "uint64",  "constexpr"};
 				const usize n = (usize)(f - d);
 				for (usize i = 0; i < sizeof(kMots) / sizeof(kMots[0]); ++i) {
 					usize k = 0;
@@ -115,7 +121,8 @@ namespace nkentseu {
 				return (s[0] == '/' && s[1] == '*') || s[0] == '*';
 			}
 
-			// Un nom tout en capitales (lettres, chiffres, « _ », deux caractères au moins) : une constante ou une macro.
+			// Un nom tout en capitales (lettres, chiffres, « _ », deux caractères au moins) : une constante ou une
+			// macro.
 			bool NomEnCapitales(const char *d, const char *f) {
 				if (f - d < 2)
 					return false;
@@ -126,8 +133,8 @@ namespace nkentseu {
 				return true;
 			}
 
-			// Avance d'un morceau dans `s` et rend sa fin ; `genre` reçoit sa couleur. `bloc` : la ligne est dans un bloc de
-			// commentaire, où seules les balises « @mot » se distinguent du reste.
+			// Avance d'un morceau dans `s` et rend sa fin ; `genre` reçoit sa couleur. `bloc` : la ligne est dans un
+			// bloc de commentaire, où seules les balises « @mot » se distinguent du reste.
 			const char *MorceauDeCode(const char *s, bool bloc, int32 &genre) {
 				genre = kGenreTexte;
 				if (bloc) {
@@ -176,11 +183,13 @@ namespace nkentseu {
 			// Peint une ligne de code : les mots-clés, les fonctions (un nom suivi de « ( »), les nombres, les chaînes,
 			// les constantes en capitales et les commentaires ont chacun leur couleur ; dans un bloc de documentation
 			// (« /** ... */ »), le texte est gris et ses balises (@brief, @param, @return) ressortent.
-			void PeindreLigneCode(Image &im, const Police &p, float32 taille, float32 x, float32 base, const char *ligne,
-								  float32 op) {
-				const Couleur kTexte = Rvb(0x2A, 0x2E, 0x35), kMotCle = Rvb(0xC0, 0x39, 0x5B), kFonction = Rvb(0x2F, 0x5F, 0xC4),
-							  kNombre = Rvb(0x8A, 0x4F, 0xC9), kChaine = Rvb(0x2E, 0x8B, 0x57), kComment = Rvb(0x8A, 0x8F, 0x98);
-				const Couleur kParGenre[8] = {kTexte, kMotCle, kFonction, kNombre, kChaine, kComment, kFonction, kNombre};
+			void PeindreLigneCode(Image &im, const Police &p, float32 taille, float32 x, float32 base,
+								  const char *ligne, float32 op) {
+				const Couleur kTexte = Rvb(0x2A, 0x2E, 0x35), kMotCle = Rvb(0xC0, 0x39, 0x5B),
+							  kFonction = Rvb(0x2F, 0x5F, 0xC4), kNombre = Rvb(0x8A, 0x4F, 0xC9),
+							  kChaine = Rvb(0x2E, 0x8B, 0x57), kComment = Rvb(0x8A, 0x8F, 0x98);
+				const Couleur kParGenre[8] = {kTexte,  kMotCle,	 kFonction, kNombre,
+											  kChaine, kComment, kFonction, kNombre};
 				const bool bloc = LigneDeBloc(ligne);
 				char morceau[512];
 				const char *s = ligne;
@@ -218,7 +227,8 @@ namespace nkentseu {
 
 		float32 BoutDuTrait(float32 px, float32 versX, float32 u, int32 largeurImage, float32 largeurTexte) {
 			float32 bout = px + versX * u;
-			// MUTATION trait-entier : le trait garde sa longueur écrite, le texte se range alors sur lui (le banc le voit)
+			// MUTATION trait-entier : le trait garde sa longueur écrite, le texte se range alors sur lui (le banc le
+			// voit)
 			if (Mute("trait-entier"))
 				return bout;
 			const float32 marge = 24.f * u;
@@ -245,7 +255,8 @@ namespace nkentseu {
 				erreur = NkString("dossier de travail impossible a creer");
 				return false;
 			}
-			NkString liste("# Liste de l'atelier de NKCraft ecrite par NkExplique (ne pas modifier a la main : regenerer)\n");
+			NkString liste(
+				"# Liste de l'atelier de NKCraft ecrite par NkExplique (ne pas modifier a la main : regenerer)\n");
 			const int32 total = ImagesTotales(g);
 			int32 vues = 0;
 			for (usize k = 0; k < g.groupes.Size(); ++k) {
@@ -267,8 +278,9 @@ namespace nkentseu {
 						continue;
 					float32 oe[3], ci[3], fo = 50.f;
 					CameraA(gr, in.t, oe, ci, fo);
-					NkSnprintf(b, sizeof(b), "camera f%05d %.4f %.4f %.4f %.4f %.4f %.4f focale %.3f", (int)i, (double)oe[0],
-							   (double)oe[1], (double)oe[2], (double)ci[0], (double)ci[1], (double)ci[2], (double)fo);
+					NkSnprintf(b, sizeof(b), "camera f%05d %.4f %.4f %.4f %.4f %.4f %.4f focale %.3f", (int)i,
+							   (double)oe[0], (double)oe[1], (double)oe[2], (double)ci[0], (double)ci[1], (double)ci[2],
+							   (double)fo);
 					liste += b;
 					// MUTATION liste-sans-decaler : les vues ne portent aucun décalage (le banc doit le voir)
 					for (int32 q = 0; q < np && !Mute("liste-sans-decaler"); ++q) {
@@ -276,7 +288,8 @@ namespace nkentseu {
 						DecalageA(gr, noms[q], in.t, d);
 						if (Absolu(d[0]) < 1e-5f && Absolu(d[1]) < 1e-5f && Absolu(d[2]) < 1e-5f)
 							continue;
-						NkSnprintf(b, sizeof(b), " decaler %s %.5f %.5f %.5f", noms[q], (double)d[0], (double)d[1], (double)d[2]);
+						NkSnprintf(b, sizeof(b), " decaler %s %.5f %.5f %.5f", noms[q], (double)d[0], (double)d[1],
+								   (double)d[2]);
 						liste += b;
 					}
 					liste += "\n";
@@ -292,18 +305,23 @@ namespace nkentseu {
 			char env[1024];
 			if (g.atelierSolActif)
 				NkSnprintf(env, sizeof(env),
-						   "export NK_ATELIER_TAILLE=%dx%d\nexport NK_ATELIER_FOND=%.4f,%.4f,%.4f\nexport NK_ATELIER_SOL=%.4f,%.4f,%.4f\n",
-						   (int)g.l, (int)g.h, (double)g.atelierFond[0], (double)g.atelierFond[1], (double)g.atelierFond[2],
-						   (double)g.atelierSol[0], (double)g.atelierSol[1], (double)g.atelierSol[2]);
+						   "export NK_ATELIER_TAILLE=%dx%d\nexport NK_ATELIER_FOND=%.4f,%.4f,%.4f\nexport "
+						   "NK_ATELIER_SOL=%.4f,%.4f,%.4f\n",
+						   (int)g.l, (int)g.h, (double)g.atelierFond[0], (double)g.atelierFond[1],
+						   (double)g.atelierFond[2], (double)g.atelierSol[0], (double)g.atelierSol[1],
+						   (double)g.atelierSol[2]);
 			else
-				NkSnprintf(env, sizeof(env), "export NK_ATELIER_TAILLE=%dx%d\nexport NK_ATELIER_FOND=%.4f,%.4f,%.4f\nexport NK_ATELIER_SOL=0\n",
-						   (int)g.l, (int)g.h, (double)g.atelierFond[0], (double)g.atelierFond[1], (double)g.atelierFond[2]);
+				NkSnprintf(
+					env, sizeof(env),
+					"export NK_ATELIER_TAILLE=%dx%d\nexport NK_ATELIER_FOND=%.4f,%.4f,%.4f\nexport NK_ATELIER_SOL=0\n",
+					(int)g.l, (int)g.h, (double)g.atelierFond[0], (double)g.atelierFond[1], (double)g.atelierFond[2]);
 			NkSnprintf(b, sizeof(b), "%s/atelier.env", travail);
 			if (!NkFile::WriteAllText(b, env)) {
 				erreur = NkString("atelier.env impossible a ecrire");
 				return false;
 			}
-			NkPrintfOutput("[NkExplique] liste de l'atelier : %d groupe(s) de scene, %d vue(s) sur %d image(s) -> %s/atelier.txt\n",
+			NkPrintfOutput("[NkExplique] liste de l'atelier : %d groupe(s) de scene, %d vue(s) sur %d image(s) -> "
+						   "%s/atelier.txt\n",
 						   (int)g.groupes.Size(), vues, total, travail);
 			return true;
 		}
@@ -386,8 +404,8 @@ namespace nkentseu {
 					if (!Projeter(oe, ci, fo, G.l, G.h, a, px, py))
 						continue;
 					const float32 taille = 34.f * u;
-					// (24/12) « Titre · suite » s'écrit sur deux lignes : le titre en gras, la suite plus petite et grise
-					// dessous (un bloc étroit, qui tient à côté de la pile au format vertical)
+					// (24/12) « Titre · suite » s'écrit sur deux lignes : le titre en gras, la suite plus petite et
+					// grise dessous (un bloc étroit, qui tient à côté de la pile au format vertical)
 					char titre[160], suite[160];
 					titre[0] = suite[0] = 0;
 					{
@@ -411,13 +429,14 @@ namespace nkentseu {
 					// la largeur du texte, pour que le trait lui laisse la place
 					float32 largeurTexte = 0.f;
 					if (titre[0] && suite[0]) {
-						const float32 l1 = LargeurTexte(grasse, taille, titre), l2 = LargeurTexte(texte, 27.f * u, suite);
+						const float32 l1 = LargeurTexte(grasse, taille, titre),
+									  l2 = LargeurTexte(texte, 27.f * u, suite);
 						largeurTexte = l1 > l2 ? l1 : l2;
 					} else
 						largeurTexte = LargeurTexte(grasse, taille, e.texte.CStr());
 					// le trait se trace de l'ancre vers le texte pendant l'entrée. (24/12) Il RACCOURCIT quand le texte
-					// sortirait de l'image de son côté (au plus court : 16 px pour 1080) ; sans cela le texte, rangé contre
-					// la marge, se posait SUR le trait (constaté sur « Noge » pendant le zoom des applications)
+					// sortirait de l'image de son côté (au plus court : 16 px pour 1080) ; sans cela le texte, rangé
+					// contre la marge, se posait SUR le trait (constaté sur « Noge » pendant le zoom des applications)
 					const float32 bout = BoutDuTrait(px, e.vers[0], u, G.l, largeurTexte);
 					const float32 trace = Doux((in.tPlan - e.t0) / 0.3f);
 					const float32 qx = px + (bout - px) * trace, qy = py + e.vers[1] * u * trace;
@@ -426,14 +445,16 @@ namespace nkentseu {
 					Disque(im, px, py, 3.f * u, sombre, op);
 					if (titre[0] && suite[0]) {
 						const float32 taille2 = 27.f * u, pas = 36.f * u;
-						const float32 l1 = LargeurTexte(grasse, taille, titre), l2 = LargeurTexte(texte, taille2, suite);
+						const float32 l1 = LargeurTexte(grasse, taille, titre),
+									  l2 = LargeurTexte(texte, taille2, suite);
 						const float32 lb = l1 > l2 ? l1 : l2;
 						const bool centreB = e.vers[0] == 0.f && e.vers[1] != 0.f;
 						const bool gauche = !centreB && e.vers[0] < 0.f;
 						float32 bx = centreB ? qx - 0.5f * lb : (gauche ? qx - 12.f * u - lb : qx + 12.f * u);
 						float32 y1 = qy - 4.f * u;
 						if (centreB)
-							y1 = e.vers[1] > 0.f ? qy + 12.f * u + 0.76f * taille : qy - 12.f * u - 0.22f * taille2 - pas;
+							y1 = e.vers[1] > 0.f ? qy + 12.f * u + 0.76f * taille
+												 : qy - 12.f * u - 0.22f * taille2 - pas;
 						const float32 marge = 24.f * u;
 						if (bx + lb > (float32)G.l - marge)
 							bx = (float32)G.l - marge - lb;
@@ -442,7 +463,8 @@ namespace nkentseu {
 						// chaque ligne s'aligne sur le côté du trait (à droite du bloc quand le texte est à gauche)
 						const float32 x1 = centreB ? bx + 0.5f * (lb - l1) : (gauche ? bx + lb - l1 : bx);
 						const float32 x2 = centreB ? bx + 0.5f * (lb - l2) : (gauche ? bx + lb - l2 : bx);
-						const Couleur c1 = (e.couleur.r == 255 && e.couleur.g == 255 && e.couleur.b == 255) ? blanc : e.couleur;
+						const Couleur c1 =
+							(e.couleur.r == 255 && e.couleur.g == 255 && e.couleur.b == 255) ? blanc : e.couleur;
 						PeindreTexte(im, grasse, taille, x1, y1, titre, c1, op * trace, grasseSimulee ? 1 : 0);
 						PeindreTexte(im, texte, taille2, x2, y1 + pas, suite, G.motsPasses, op * trace, 0);
 						continue;
@@ -450,14 +472,15 @@ namespace nkentseu {
 					const float32 lt = LargeurTexte(grasse, taille, e.texte.CStr());
 					float32 tx = e.vers[0] >= 0.f ? qx + 12.f * u : qx - 12.f * u - lt;
 					float32 ty = qy + 0.34f * taille; // la ligne de base : le texte à côté du bout du trait
-					// (24/12) `vers 0 <dy>` : un trait vertical, le texte centré au-dessus ou au-dessous de son bout (utile au
-					// format vertical, où la place manque sur les côtés)
+					// (24/12) `vers 0 <dy>` : un trait vertical, le texte centré au-dessus ou au-dessous de son bout
+					// (utile au format vertical, où la place manque sur les côtés)
 					const bool centre = e.vers[0] == 0.f && e.vers[1] != 0.f;
 					if (centre) {
 						tx = qx - 0.5f * lt;
 						ty = e.vers[1] > 0.f ? qy + 12.f * u + 0.76f * taille : qy - 12.f * u - 0.22f * taille;
 					}
-					// le texte ne sort pas de l'image : il passe de l'autre côté du trait, puis se range contre la marge
+					// le texte ne sort pas de l'image : il passe de l'autre côté du trait, puis se range contre la
+					// marge
 					const float32 marge = 24.f * u;
 					if (!centre && tx + lt > (float32)G.l - marge && e.vers[0] >= 0.f)
 						tx = qx - 12.f * u - lt;
@@ -467,7 +490,8 @@ namespace nkentseu {
 						tx = (float32)G.l - marge - lt;
 					if (tx < marge)
 						tx = marge;
-					const Couleur ct = (e.couleur.r == 255 && e.couleur.g == 255 && e.couleur.b == 255) ? blanc : e.couleur;
+					const Couleur ct =
+						(e.couleur.r == 255 && e.couleur.g == 255 && e.couleur.b == 255) ? blanc : e.couleur;
 					PeindreTexte(im, grasse, taille, tx, ty, e.texte.CStr(), ct, op * trace, grasseSimulee ? 1 : 0);
 				} else if (e.genre == Genre::Pastille) {
 					const float32 op = Presence(e, in.tPlan, 0.25f, 0.2f);
@@ -476,19 +500,20 @@ namespace nkentseu {
 					const float32 taille = 36.f * u;
 					const float32 lt = LargeurTexte(grasse, taille, e.texte.CStr());
 					const float32 hh = 72.f * u, ll = lt + 64.f * u;
-					const float32 monte = (1.f - Doux((in.tPlan - e.t0) / 0.3f)) * 20.f * u; // une entrée qui monte un peu
+					const float32 monte =
+						(1.f - Doux((in.tPlan - e.t0) / 0.3f)) * 20.f * u; // une entrée qui monte un peu
 					const float32 x0 = e.x - 0.5f * ll, y0 = e.y - 0.5f * hh + monte;
 					RectangleArrondi(im, x0, y0, x0 + ll, y0 + hh, 0.5f * hh, sombre, 0.88f, e.couleur, 3.f * u, op);
-					PeindreTexte(im, grasse, taille, x0 + 32.f * u, y0 + 0.5f * hh + 0.36f * taille, e.texte.CStr(), e.couleur, op,
-								 grasseSimulee ? 1 : 0);
+					PeindreTexte(im, grasse, taille, x0 + 32.f * u, y0 + 0.5f * hh + 0.36f * taille, e.texte.CStr(),
+								 e.couleur, op, grasseSimulee ? 1 : 0);
 				} else if (e.genre == Genre::Code) {
 					const float32 op = Presence(e, in.tPlan, 0.35f, 0.25f);
 					if (op <= 0.f)
 						continue;
 					const float32 monte = (1.f - Doux((in.tPlan - e.t0) / 0.35f)) * 36.f * u;
 					const float32 x0 = e.x, y0 = e.y + monte;
-					// le texte grandit pour remplir la largeur de la carte (de 22 à 44 px pour 1080), et la carte se resserre
-					// sur ses lignes : sa hauteur écrite est un plafond
+					// le texte grandit pour remplir la largeur de la carte (de 22 à 44 px pour 1080), et la carte se
+					// resserre sur ses lignes : sa hauteur écrite est un plafond
 					float32 large = LargeurTexte(code, 31.f * u, e.texte.CStr()) * (27.f / 31.f);
 					for (usize k = 0; k < e.lignes.Size(); ++k) {
 						const float32 lk = LargeurTexte(code, 27.f * u, e.lignes[k].CStr());
@@ -500,11 +525,14 @@ namespace nkentseu {
 						s = 44.f / 27.f;
 					if (s < 22.f / 27.f)
 						s = 22.f / 27.f;
-					float32 hc = (122.f + 40.f * (float32)(e.lignes.Size() > 0 ? e.lignes.Size() - 1 : 0) + 44.f) * u * s;
+					float32 hc =
+						(122.f + 40.f * (float32)(e.lignes.Size() > 0 ? e.lignes.Size() - 1 : 0) + 44.f) * u * s;
 					if (hc > e.h)
 						hc = e.h;
-					RectangleArrondi(im, x0, y0, x0 + e.l, y0 + hc, 24.f * u, Rvb(0xE9, 0xE6, 0xDF), 1.f, e.couleur, 4.5f * u, op);
-					PeindreTexte(im, code, 31.f * u * s, x0 + 36.f * u, y0 + 64.f * u * s, e.texte.CStr(), e.couleur, op, 1);
+					RectangleArrondi(im, x0, y0, x0 + e.l, y0 + hc, 24.f * u, Rvb(0xE9, 0xE6, 0xDF), 1.f, e.couleur,
+									 4.5f * u, op);
+					PeindreTexte(im, code, 31.f * u * s, x0 + 36.f * u, y0 + 64.f * u * s, e.texte.CStr(), e.couleur,
+								 op, 1);
 					float32 base = y0 + 122.f * u * s;
 					for (usize k = 0; k < e.lignes.Size() && base < y0 + hc - 20.f * u * s; ++k) {
 						PeindreLigneCode(im, code, 27.f * u * s, x0 + 36.f * u, base, e.lignes[k].CStr(), op);
@@ -566,12 +594,14 @@ namespace nkentseu {
 								const float32 cx[2] = {bx0, bx1}, cy[2] = {by0, by1};
 								for (int32 a = 0; a < 2; ++a)
 									for (int32 b2 = 0; b2 < 2; ++b2) {
-										Remplir(im, cx[a] - poignee, cy[b2] - poignee, cx[a] + poignee, cy[b2] + poignee, sombre, 1.f);
-										Cadre(im, cx[a] - poignee, cy[b2] - poignee, cx[a] + poignee, cy[b2] + poignee, epPoignee,
-											  G.cadre, 1.f);
+										Remplir(im, cx[a] - poignee, cy[b2] - poignee, cx[a] + poignee,
+												cy[b2] + poignee, sombre, 1.f);
+										Cadre(im, cx[a] - poignee, cy[b2] - poignee, cx[a] + poignee, cy[b2] + poignee,
+											  epPoignee, G.cadre, 1.f);
 									}
 							}
-							PeindreTexte(im, grasse, taille, x + (float32)gras, G.motsY, m.mots[i].CStr(), G.motsCourant, 1.f, gras);
+							PeindreTexte(im, grasse, taille, x + (float32)gras, G.motsY, m.mots[i].CStr(),
+										 G.motsCourant, 1.f, gras);
 						} else
 							PeindreTexte(im, texte, taille, x, G.motsY, m.mots[i].CStr(), G.motsPasses, 1.f, 0);
 						x += w + espace;
@@ -616,7 +646,8 @@ namespace nkentseu {
 			char chemin[1024];
 			int32 code = 0;
 			int32 dernierPlan = -1;
-			// (une image seule, pour un aperçu : elle est composée sans les précédentes ; un fondu d'entrée y part du noir)
+			// (une image seule, pour un aperçu : elle est composée sans les précédentes ; un fondu d'entrée y part du
+			// noir)
 			for (int32 i = 0; i < total && code == 0; ++i) {
 				if (o.seule >= 0 && i != o.seule)
 					continue;
@@ -632,8 +663,8 @@ namespace nkentseu {
 					break;
 				}
 				if (in.plan != dernierPlan) {
-					NkPrintfOutput("[NkExplique] plan %d « %s » : depuis l'image %d (%.2f s)\n", (int)(in.plan + 1), pl.nom, (int)i,
-								   (double)in.t);
+					NkPrintfOutput("[NkExplique] plan %d « %s » : depuis l'image %d (%.2f s)\n", (int)(in.plan + 1),
+								   pl.nom, (int)i, (double)in.t);
 					dernierPlan = in.plan;
 				}
 				if (o.images.CStr()[0] && (o.seule < 0 || i == o.seule)) {

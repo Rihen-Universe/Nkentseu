@@ -1,18 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// FICHIER  : Sandbox/System/NKNetwork/src/main.cpp
-// PROJET   : SandboxNKNetwork
-// OBJET    : Validation compile + exécution du module NKNetwork :
-//            • NkBitStream : round-trip + détection d'overflow
-//            • NkNetId : Pack/Unpack
-//            • NkNetInterpolator : clamps aux bornes + alpha au milieu
-//            • Réplication client : SNAPSHOT/DESPAWN forgés → spawn/état/retrait
-//            • Réplication serveur : INPUT forgé → file par pair + déduplication
-//            • Bout-en-bout loopback : serveur + client réels sur 127.0.0.1
-//              (handshake, snapshots NkNetWorld, delta, despawn fiable)
-//            Inclut l'umbrella NKNetwork.h — valide au passage l'include
-//            Replication/NkNetWorld.h (historiquement cassé).
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief PROJET   : SandboxNKNetwork
+ * @details OBJET    : Validation compile + exécution du module NKNetwork :
+ *          • NkBitStream : round-trip + détection d'overflow
+ *          • NkNetId : Pack/Unpack
+ *          • NkNetInterpolator : clamps aux bornes + alpha au milieu
+ *          • Réplication client : SNAPSHOT/DESPAWN forgés → spawn/état/retrait
+ *          • Réplication serveur : INPUT forgé → file par pair + déduplication
+ *          • Bout-en-bout loopback : serveur + client réels sur 127.0.0.1
+ *            (handshake, snapshots NkNetWorld, delta, despawn fiable)
+ *          Inclut l'umbrella NKNetwork.h — valide au passage l'include
+ *          Replication/NkNetWorld.h (historiquement cassé).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKNetwork/NKNetwork.h"
 #include "NKTime/NkChrono.h"
@@ -27,13 +28,13 @@ namespace {
 	int gChecks = 0;
 	int gFails = 0;
 
-#define NK_CHECK(cond)                                                                                       \
-	do {                                                                                                     \
-		++gChecks;                                                                                           \
-		if (!(cond)) {                                                                                       \
-			++gFails;                                                                                        \
-			std::printf("[FAIL] %s:%d : %s\n", __FILE__, __LINE__, #cond);                                   \
-		}                                                                                                    \
+#define NK_CHECK(cond)                                                                                                 \
+	do {                                                                                                               \
+		++gChecks;                                                                                                     \
+		if (!(cond)) {                                                                                                 \
+			++gFails;                                                                                                  \
+			std::printf("[FAIL] %s:%d : %s\n", __FILE__, __LINE__, #cond);                                             \
+		}                                                                                                              \
 	} while (0)
 
 	// État répliqué de test : deux floats (x, y).
@@ -240,7 +241,10 @@ namespace {
 		NK_CHECK(world.EntityCount() == 1);
 
 		bool despawned = false;
-		world.onEntityDespawn = [&](NkNetId id) { despawned = (id == netId); };
+		world.onEntityDespawn = [&](NkNetId id) {
+			// Note que la bonne entité a disparu.
+			despawned = (id == netId);
+		};
 
 		NkReceiveMsg msg;
 		NkBitWriter w(msg.data, sizeof(msg.data));
@@ -417,7 +421,10 @@ namespace {
 
 		// Despawn répliqué (message fiable).
 		bool despawned = false;
-		clientWorld.onEntityDespawn = [&](NkNetId) { despawned = true; };
+		clientWorld.onEntityDespawn = [&](NkNetId) {
+			// Note qu'une entité a disparu.
+			despawned = true;
+		};
 		NK_CHECK(serverWorld.UnregisterEntity(desc.netId));
 		for (int i = 0; i < 500 && !despawned; ++i) {
 			msgs.Clear();

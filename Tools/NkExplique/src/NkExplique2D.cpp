@@ -1,10 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Tools/NkExplique/src/NkExplique2D.cpp : la peinture 2D (voir NkExplique2D.h).
-//
-// Le mélange se fait en sRVB (comme un logiciel de montage) : pixel = pixel x (1 - a) + couleur x a, `a` étant la
-// couverture du pixel par la forme multipliée par l'opacité et l'alpha de la couleur.
-// =============================================================================
+/**
+ * @file NkExplique2D.cpp
+ * @brief la peinture 2D (voir NkExplique2D.h).
+ * @details Le mélange se fait en sRVB (comme un logiciel de montage) : pixel = pixel x (1 - a) + couleur x a, `a` étant la
+ *          couverture du pixel par la forme multipliée par l'opacité et l'alpha de la couleur.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkExplique2D.h"
 
 #include "NKFileSystem/NkFile.h"
@@ -20,12 +22,15 @@ namespace nkentseu {
 			template <typename T> T Mini(T a, T b) {
 				return a < b ? a : b;
 			}
+
 			template <typename T> T Maxi(T a, T b) {
 				return a > b ? a : b;
 			}
+
 			float32 Borne01(float32 v) {
 				return v < 0.f ? 0.f : (v > 1.f ? 1.f : v);
 			}
+
 			int32 Plancher(float32 v) {
 				const int32 i = (int32)v;
 				return (v < 0.f && (float32)i != v) ? i - 1 : i;
@@ -97,7 +102,8 @@ namespace nkentseu {
 		bool ChargerPolice(Police &p, const char *nom) {
 			if (Egal(nom, "inter") || Egal(nom, "cousine")) {
 				const NkEmbeddedFontData *d =
-					NkFontEmbedded::GetData(Egal(nom, "inter") ? NkEmbeddedFontId::NK_EmbeddedFontId_Inter : NkEmbeddedFontId::NK_EmbeddedFontId_Cousine);
+					NkFontEmbedded::GetData(Egal(nom, "inter") ? NkEmbeddedFontId::NK_EmbeddedFontId_Inter
+															   : NkEmbeddedFontId::NK_EmbeddedFontId_Cousine);
 				if (!d)
 					return false;
 				nkft_uint32 taille = 0;
@@ -139,8 +145,8 @@ namespace nkentseu {
 			desc = (float32)d * ech;
 		}
 
-		void PeindreTexte(Image &im, const Police &p, float32 taille, float32 x, float32 base, const char *texte, Couleur c,
-						  float32 opacite, int32 graisse) {
+		void PeindreTexte(Image &im, const Police &p, float32 taille, float32 x, float32 base, const char *texte,
+						  Couleur c, float32 opacite, int32 graisse) {
 			if (opacite <= 0.f || !texte[0])
 				return;
 			const float32 ech = nkfont::NkScaleForPixelHeight(&p.info, taille);
@@ -375,7 +381,8 @@ namespace nkentseu {
 		}
 
 		bool EcrirePng(const Image &im, const char *chemin) {
-			NkImage dst = NkImage::Wrap(const_cast<uint8 *>(&im.px[0]), im.l, im.h, NkImagePixelFormat::NK_ImagePixelFormat_RGB24, im.l * 3);
+			NkImage dst = NkImage::Wrap(const_cast<uint8 *>(&im.px[0]), im.l, im.h,
+										NkImagePixelFormat::NK_ImagePixelFormat_RGB24, im.l * 3);
 			return dst.SavePNG(chemin);
 		}
 

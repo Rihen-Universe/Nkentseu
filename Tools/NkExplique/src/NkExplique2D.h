@@ -1,13 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Tools/NkExplique/src/NkExplique2D.h : la peinture 2D d'une image de la vidéo, par le processeur.
-//
-// Une image RVB 8 bits et les gestes qu'il faut pour le style des vidéos explicatives : un fond en dégradé, une
-// vignette, des rectangles (pleins, en cadre, arrondis), des traits fins, des disques, du texte (NKFont, police Inter
-// embarquée, Cousine embarquée ou un fichier .ttf/.otf), la pose d'une image PNG (le rendu 3D de l'atelier) et le
-// fondu de deux images. Toutes les formes ont un bord adouci sur un pixel (couverture analytique). Sans GPU.
-// =============================================================================
+/**
+ * @file NkExplique2D.h
+ * @brief la peinture 2D d'une image de la vidéo, par le processeur.
+ * @details Une image RVB 8 bits et les gestes qu'il faut pour le style des vidéos explicatives : un fond en dégradé, une
+ *          vignette, des rectangles (pleins, en cadre, arrondis), des traits fins, des disques, du texte (NKFont, police Inter
+ *          embarquée, Cousine embarquée ou un fichier .ttf/.otf), la pose d'une image PNG (le rendu 3D de l'atelier) et le
+ *          fondu de deux images. Toutes les formes ont un bord adouci sur un pixel (couverture analytique). Sans GPU.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
+
+#ifndef __NKENTSEU_NKEXPLIQUE_NKEXPLIQUE2D_H__
+#define __NKENTSEU_NKEXPLIQUE_NKEXPLIQUE2D_H__
 
 #include "NkExpliqueGabarit.h"
 
@@ -21,9 +26,11 @@ namespace nkentseu {
 				int32 l = 0, h = 0;
 				NkVector<uint8> px;
 				void Creer(int32 largeur, int32 hauteur);
+
 				uint8 *P(int32 x, int32 y) {
 					return &px[(usize)((y * l + x) * 3)];
 				}
+
 				const uint8 *P(int32 x, int32 y) const {
 					return &px[(usize)((y * l + x) * 3)];
 				}
@@ -40,6 +47,7 @@ namespace nkentseu {
 				Police &operator=(const Police &) = delete;
 				~Police();
 		};
+
 		bool ChargerPolice(Police &p, const char *nom);
 
 		/// La largeur (px) d'un texte UTF-8 à la taille `taille` (hauteur de ligne en px), crénage compris.
@@ -49,8 +57,8 @@ namespace nkentseu {
 		void Hauteurs(const Police &p, float32 taille, float32 &asc, float32 &desc);
 
 		/// Peint un texte : `x` le bord gauche, `base` la ligne de base. `graisse` (px) épaissit le trait.
-		void PeindreTexte(Image &im, const Police &p, float32 taille, float32 x, float32 base, const char *texte, Couleur c,
-						  float32 opacite, int32 graisse = 0);
+		void PeindreTexte(Image &im, const Police &p, float32 taille, float32 x, float32 base, const char *texte,
+						  Couleur c, float32 opacite, int32 graisse = 0);
 
 		/// Le fond : un dégradé vertical, du haut vers le bas.
 		void Degrade(Image &im, Couleur haut, Couleur bas);
@@ -89,3 +97,5 @@ namespace nkentseu {
 
 	} // namespace explique
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKEXPLIQUE_NKEXPLIQUE2D_H__

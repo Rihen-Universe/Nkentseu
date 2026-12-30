@@ -1,43 +1,41 @@
-// =============================================================================
-// Sandbox/System/NKSerialization/src/main.cpp
-// Banc EXECUTABLE du pont NKReflection <-> NKSerialization.
-//
-// POURQUOI CE FICHIER EXISTE
-// --------------------------
-// `Kernel/System/NKSerialization/tests/` contient trois bancs deja ecrits
-// (test_reflect_phase3.cpp, test_reflect_objcontainer.cpp,
-// test_reflect_phase5.cpp) declares en `test()` dans le .jenga. La politique du
-// workspace (`disableunittestexecution`) les COMPILE SANS JAMAIS LES EXECUTER :
-// `jenga test --project NKSerialization` repond noir sur blanc
-// "Unit-test execution is disabled by workspace policy", et aucun .exe
-// NKSerialization n'existe sous Build/. Le code de la Phase 3 (conteneurs)
-// existait donc sans qu'aucune preuve n'ait jamais tourne.
-//
-// Ce banc est une APPLICATION CONSOLE -- meme raison et meme convention que
-// Applications/NKGuiDrawTest, qui documente ce choix.
-//
-// CE QU'IL COUVRE
-// ---------------
-//  C1  conteneur de scalaires        NkVector<nk_int32>
-//  C2  conteneur d'objets reflechis  NkVector<Point{x,y}>
-//  C3  NOUVEAU -- conteneur d'objets dont les objets portent EUX-MEMES un
-//      conteneur, sur trois niveaux. C'est la forme exacte de NkUIDocument
-//      (NkVector<NkUINode> ou chaque NkUINode porte NkVector<int32> children),
-//      et AUCUN banc existant ne la couvre : test_reflect_objcontainer.cpp
-//      s'arrete a Polygon{ NkString; NkVector<Point{x,y}> }, dont les elements
-//      n'ont pas de conteneur.
-//  C4  NOUVEAU -- la provenance survit MEME QUAND ELLE VAUT LE DEFAUT.
-//      Regle reprise de NkComponentInstance::Save : une etiquette absente se
-//      relit comme "humain, non verifie", ce qui est le defaut -- donc
-//      indiscernable d'une etiquette perdue.
-//
-// Sortie : un compte n/n, code de sortie 0 si tout passe.
-//
-// Zero-STL cote moteur (<cstdio> seulement pour l'affichage du banc).
-//
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief Banc EXECUTABLE du pont NKReflection <-> NKSerialization.
+ * @details POURQUOI CE FICHIER EXISTE
+ *
+ *          `Kernel/System/NKSerialization/tests/` contient trois bancs deja ecrits
+ *          (test_reflect_phase3.cpp, test_reflect_objcontainer.cpp,
+ *          test_reflect_phase5.cpp) declares en `test()` dans le .jenga. La politique du
+ *          workspace (`disableunittestexecution`) les COMPILE SANS JAMAIS LES EXECUTER :
+ *          `jenga test --project NKSerialization` repond noir sur blanc
+ *          "Unit-test execution is disabled by workspace policy", et aucun .exe
+ *          NKSerialization n'existe sous Build/. Le code de la Phase 3 (conteneurs)
+ *          existait donc sans qu'aucune preuve n'ait jamais tourne.
+ *
+ *          Ce banc est une APPLICATION CONSOLE -- meme raison et meme convention que
+ *          Applications/NKGuiDrawTest, qui documente ce choix.
+ *
+ *          CE QU'IL COUVRE
+ *
+ *           C1  conteneur de scalaires        NkVector<nk_int32>
+ *           C2  conteneur d'objets reflechis  NkVector<Point{x,y}>
+ *           C3  NOUVEAU -- conteneur d'objets dont les objets portent EUX-MEMES un
+ *               conteneur, sur trois niveaux. C'est la forme exacte de NkUIDocument
+ *               (NkVector<NkUINode> ou chaque NkUINode porte NkVector<int32> children),
+ *               et AUCUN banc existant ne la couvre : test_reflect_objcontainer.cpp
+ *               s'arrete a Polygon{ NkString; NkVector<Point{x,y}> }, dont les elements
+ *               n'ont pas de conteneur.
+ *           C4  NOUVEAU -- la provenance survit MEME QUAND ELLE VAUT LE DEFAUT.
+ *               Regle reprise de NkComponentInstance::Save : une etiquette absente se
+ *               relit comme "humain, non verifie", ce qui est le defaut -- donc
+ *               indiscernable d'une etiquette perdue.
+ *
+ *          Sortie : un compte n/n, code de sortie 0 si tout passe.
+ *
+ *          Zero-STL cote moteur (<cstdio> seulement pour l'affichage du banc).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <cstdio>
 
@@ -65,15 +63,15 @@ static int s_debt = 0;
 // ou un VRAI defaut apparait plus personne ne le distingue du 60e.
 // S'il se met a PASSER, c'est un evenement : la dette est reglee, et le banc le
 // dit pour qu'on vienne retirer la marque.
-#define EXPECT_KNOWN_DEBT(expr, why) \
-	do { \
-		if (!(expr)) { \
-			printf("  DETTE [%s:%d] %s\n         -> %s\n", __FILE__, __LINE__, #expr, why); \
-			++s_debt; \
-		} else { \
-			printf("  DETTE REGLEE [%s:%d] %s -- retirer la marque\n", __FILE__, __LINE__, #expr); \
-			++s_pass; \
-		} \
+#define EXPECT_KNOWN_DEBT(expr, why)                                                                                   \
+	do {                                                                                                               \
+		if (!(expr)) {                                                                                                 \
+			printf("  DETTE [%s:%d] %s\n         -> %s\n", __FILE__, __LINE__, #expr, why);                            \
+			++s_debt;                                                                                                  \
+		} else {                                                                                                       \
+			printf("  DETTE REGLEE [%s:%d] %s -- retirer la marque\n", __FILE__, __LINE__, #expr);                     \
+			++s_pass;                                                                                                  \
+		}                                                                                                              \
 	} while (0)
 
 #define EXPECT_TRUE(expr)                                                                                              \
@@ -252,7 +250,8 @@ static void C5_ConstCharStarDuKit() {
 	//    constate et on l'imprime, parce que c'est precisement ce qui etait
 	//    inconnu. Les champs qui ne sont PAS des pointeurs, eux, doivent passer.
 	printf("      SerializeObject -> %s\n", wrote ? "true" : "false");
-	printf("      cle 'valueMetric' presente dans l'archive : %s\n", ar.Has(NkStringView("valueMetric")) ? "oui" : "NON");
+	printf("      cle 'valueMetric' presente dans l'archive : %s\n",
+		   ar.Has(NkStringView("valueMetric")) ? "oui" : "NON");
 
 	// ⚠️ LE CONTROLE QUI VERROUILLE LA CORRECTION DU 2026-08-22.
 	// Avant : SerializeObject rendait `true` en ayant omis le champ. Un repli
@@ -298,10 +297,9 @@ static void C5_ConstCharStarDuKit() {
 	const char *m = dst.valueMetric;
 	const bool metricSurvived = (m != nullptr) && (NkString(m) == NkString("largeur_palette"));
 	printf("      valueMetric apres aller-retour : <<%s>>\n", m ? m : "(nul)");
-	EXPECT_KNOWN_DEBT(metricSurvived,
-					  "dette des pointeurs : NkReflectSerializer ne gere pas const char*. "
-					  "Il le DIT desormais (SerializeObject rend false), mais la metrique "
-					  "est toujours perdue : il faut un proprietaire de la chaine.");
+	EXPECT_KNOWN_DEBT(metricSurvived, "dette des pointeurs : NkReflectSerializer ne gere pas const char*. "
+									  "Il le DIT desormais (SerializeObject rend false), mais la metrique "
+									  "est toujours perdue : il faut un proprietaire de la chaine.");
 }
 
 // ---------------------------------------------------------------------------

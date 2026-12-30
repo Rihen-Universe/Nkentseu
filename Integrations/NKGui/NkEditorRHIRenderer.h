@@ -1,39 +1,41 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-/*
-    * NkEditorRHIRenderer.h
-    *
-    * Implementation NKRHI GENERIQUE de editorkit::NkIEditorRenderer.
-    *
-    * Ce fichier fait partie de Nkentseu.
-    *
-    * Generalisation (2026-07-24) de l'implementation de reference validee a
-    * l'ecran dans Applications/NkAnimaEditor : toute application moteur
-    * (NkAnimaEditor, Nogee, ...) qui veut la coquille NkEditorShell rendue sur
-    * NKRHI/NKRenderer (et PAS NKCanvas — regle « une fenetre = une pile »)
-    * injecte cette classe via NkEditorShellConfig::renderer.
-    *
-    * Pilote la frame au niveau DEVICE : device + swapchain + render pass
-    * backbuffer, et rend les draw-lists NKGui via NkGuiRHIBackend.
-    *
-    * Pour un viewport 3D offscreen (NkRenderer) partageant CE device :
-    *   - GetDevice()  : le device NKRHI a partager,
-    *   - SetPreUI()   : callback appele en debut de frame (device frame ouvert,
-    *                    AVANT la passe backbuffer) — la scene y est rendue dans
-    *                    sa cible offscreen sur le MEME command buffer,
-    *   - GetBackend() : NkGuiRHIBackend::RegisterTexture(texId, tex) publie la
-    *                    cible offscreen pour NkGuiDrawList::AddImage.
-    *
-    * Header-only. Symbole : nkentseu::nkgui::NkEditorRHIRenderer.
-    * NOTE jenga : le consommateur doit dependre de NKEditorKit (interface
-    * NkIEditorRenderer) en plus de NKGuiIntegration ; NKGuiIntegration lui-meme
-    * ne depend PAS de NKEditorKit (ses .cpp n'incluent pas ce header).
-*/
+/**
+ * @file NkEditorRHIRenderer.h
+ * @brief Implementation NKRHI GENERIQUE de editorkit::NkIEditorRenderer.
+ * @details Ce fichier fait partie de Nkentseu.
+ *
+ *          Generalisation (2026-07-24) de l'implementation de reference validee a
+ *          l'ecran dans Applications/NkAnimaEditor : toute application moteur
+ *          (NkAnimaEditor, Nogee, ...) qui veut la coquille NkEditorShell rendue sur
+ *          NKRHI/NKRenderer (et PAS NKCanvas — regle « une fenetre = une pile »)
+ *          injecte cette classe via NkEditorShellConfig::renderer.
+ *
+ *          Pilote la frame au niveau DEVICE : device + swapchain + render pass
+ *          backbuffer, et rend les draw-lists NKGui via NkGuiRHIBackend.
+ *
+ *          Pour un viewport 3D offscreen (NkRenderer) partageant CE device :
+ *            - GetDevice()  : le device NKRHI a partager,
+ *            - SetPreUI()   : callback appele en debut de frame (device frame ouvert,
+ *                             AVANT la passe backbuffer) — la scene y est rendue dans
+ *                             sa cible offscreen sur le MEME command buffer,
+ *            - GetBackend() : NkGuiRHIBackend::RegisterTexture(texId, tex) publie la
+ *                             cible offscreen pour NkGuiDrawList::AddImage.
+ *
+ *          Header-only. Symbole : nkentseu::nkgui::NkEditorRHIRenderer.
+ *          NOTE jenga : le consommateur doit dependre de NKEditorKit (interface
+ *          NkIEditorRenderer) en plus de NKGuiIntegration ; NKGuiIntegration lui-meme
+ *          ne depend PAS de NKEditorKit (ses .cpp n'incluent pas ce header).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
+#ifndef __NKENTSEU_NKGUIINTEGRATION_NKEDITORRHIRENDERER_H__
+#define __NKENTSEU_NKGUIINTEGRATION_NKEDITORRHIRENDERER_H__
+
 #include "NKEditorKit/NkIEditorRenderer.h"
 #include "NKGui/NkGuiRHIBackend.h" // Integrations/NKGui
-#include "NKGui/Core/NkGuiFont.h"	  // (26/10) les ideogrammes a la demande
+#include "NKGui/Core/NkGuiFont.h"  // (26/10) les ideogrammes a la demande
 #include "NKWindow/NKWindow.h"
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkDeviceInitInfo.h"
@@ -113,9 +115,9 @@ namespace nkentseu {
 					}
 					// (15/12/2026) LE DORSAL REELLEMENT CREE, sur la sortie standard. Le repli de
 					// CreateWithFallback (ci-dessus) donnait un Vulkan quand DX12 refusait de demarrer (dxcompiler.dll
-					// absente de la copie des bancs) : les mesures « dx12 » etaient du Vulkan, sans que rien ne le dise.
-					// Le repli reste permis (production), mais il se DIT ; les bancs lisent cette ligne et rougissent
-					// si elle manque ou si le dorsal cree n'est pas celui demande (echouer ferme).
+					// absente de la copie des bancs) : les mesures « dx12 » etaient du Vulkan, sans que rien ne le
+					// dise. Le repli reste permis (production), mais il se DIT ; les bancs lisent cette ligne et
+					// rougissent si elle manque ou si le dorsal cree n'est pas celui demande (echouer ferme).
 					{
 						const NkGraphicsApi cree = mDev->GetApi();
 						printf("[NkEditorRHI] dorsal cree : %s (demande %s)%s\n", NkGraphicsApiName(cree),
@@ -309,20 +311,25 @@ namespace nkentseu {
 				void DemanderCapture() noexcept {
 					mCaptureDemandee = true;
 				}
+
 				/// Vrai si une image a ete relue et pas encore oubliee.
 				bool CaptureDisponible() const noexcept {
 					return mCapturePrete;
 				}
+
 				/// L'image relue : RGBA8, la ligne du HAUT en premier, alpha opaque.
 				const uint8 *CapturePixels() const noexcept {
 					return mCapturePrete ? mCapturePx.Data() : nullptr;
 				}
+
 				uint32 CaptureLargeur() const noexcept {
 					return mCapturePrete ? mCapW : 0u;
 				}
+
 				uint32 CaptureHauteur() const noexcept {
 					return mCapturePrete ? mCapH : 0u;
 				}
+
 				void OublierCapture() noexcept {
 					mCapturePrete = false;
 				}
@@ -433,7 +440,8 @@ namespace nkentseu {
 					const uint32 w = mDev->GetSwapchainWidth(), h = mDev->GetSwapchainHeight();
 					if (w == 0u || h == 0u || !PreparerCapture(w, h))
 						return false;
-					mCmd->TextureBarrier(mCapTex, NkResourceState::NK_ResourceState_Undefined, NkResourceState::NK_ResourceState_Render_Target);
+					mCmd->TextureBarrier(mCapTex, NkResourceState::NK_ResourceState_Undefined,
+										 NkResourceState::NK_ResourceState_Render_Target);
 					mCmd->SetClearColor(0.f, 0.f, 0.f, 1.f);
 					if (!mCmd->BeginRenderPass(mCapRP, mCapFB, NkRect2D{0, 0, (int32)w, (int32)h}))
 						return false;
@@ -443,14 +451,16 @@ namespace nkentseu {
 					// par image » tient : le contenu ne change pas)
 					mBackend.Submit(mCmd, mMerged, mFbW, mFbH);
 					mCmd->EndRenderPass();
-					mCmd->TextureBarrier(mCapTex, NkResourceState::NK_ResourceState_Render_Target, NkResourceState::NK_ResourceState_Transfer_Src);
+					mCmd->TextureBarrier(mCapTex, NkResourceState::NK_ResourceState_Render_Target,
+										 NkResourceState::NK_ResourceState_Transfer_Src);
 					NkBufferTextureCopyRegion r{};
 					r.width = w;
 					r.height = h;
 					r.depth = 1;
 					r.bufferRowPitch = 0;
 					mCmd->CopyTextureToBuffer(mCapTex, mCapBuf, r);
-					mCmd->TextureBarrier(mCapTex, NkResourceState::NK_ResourceState_Transfer_Src, NkResourceState::NK_ResourceState_Shader_Read);
+					mCmd->TextureBarrier(mCapTex, NkResourceState::NK_ResourceState_Transfer_Src,
+										 NkResourceState::NK_ResourceState_Shader_Read);
 					return true;
 				}
 
@@ -459,10 +469,12 @@ namespace nkentseu {
 					mDev->WaitIdle();
 					const uint32 w = mCapW, h = mCapH;
 					const NkGraphicsApi api = mDev->GetApi();
-					const bool bas = api == NkGraphicsApi::NK_GraphicsApi_OpenGL; // OpenGL range la ligne du BAS d'abord
+					const bool bas =
+						api == NkGraphicsApi::NK_GraphicsApi_OpenGL; // OpenGL range la ligne du BAS d'abord
 					const uint32 pas = (api == NkGraphicsApi::NK_GraphicsApi_DX12) ? ((w * 4u + 255u) & ~255u) : w * 4u;
 					const NkGPUFormat fc = mDev->GetSwapchainFormat();
-					const bool bgra = fc == NkGPUFormat::NK_GPUFormat_BGRA8_Unorm || fc == NkGPUFormat::NK_GPUFormat_BGRA8_SRGB;
+					const bool bgra =
+						fc == NkGPUFormat::NK_GPUFormat_BGRA8_Unorm || fc == NkGPUFormat::NK_GPUFormat_BGRA8_SRGB;
 					NkMappedMemory m = mDev->MapBuffer(mCapBuf);
 					if (!m.IsValid()) {
 						mCapturePrete = false;
@@ -507,3 +519,5 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGUIINTEGRATION_NKEDITORRHIRENDERER_H__

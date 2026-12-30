@@ -1,41 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Tools/NkMontage/src/main.cpp : NkMontage, le banc de montage de Nkentseu.
-//
-// POURQUOI (10/12/2026) : Rodolf demande un montage vertical pour les réseaux, « avec nos outils ». Nkentseu sait
-// lire un film (NkVideoReader) et encoder du H.264 (NkH264Encoder) ; il manquait le geste du monteur : prendre un
-// morceau d'un film, le cadrer, poser un voile ou un carton de texte, couper, enchaîner. Cet outil le fait d'après une
-// description en texte, une ligne par ordre : le montage se relit, se corrige et se rejoue à l'identique, et un autre
-// montage (une autre langue, un autre format) n'est qu'un autre fichier.
-//
-// LE FORMAT (.nkmontage) : une ligne par ordre, « # » commence un commentaire, les guillemets gardent les espaces.
-//   sortie   <chemin.mp4>                       le film produit (H.264 dans un .mp4)
-//   format   <largeur> <hauteur> <ips>          défaut 1080 1920 30 (multiples de 16 conseillés)
-//   qualite  <qp 0..51>                         défaut 20 ; petit = meilleure image, plus gros fichier
-//   fond     <RRGGBB>                           la couleur sous chaque plan (défaut 000000)
-//   police   inter | <chemin.ttf>               défaut inter (embarquée, licence OFL)
-//   plan     <durée en s>                       ouvre un plan ; les ordres suivants lui appartiennent
-//   video    <chemin> [debut=s] [vitesse=v] [source=x,y,l,h] [cible=x,y,l,h]
-//            un morceau de film : lu depuis « debut » (s), à « vitesse » (0 = image figée), le rectangle
-//            « source » du film posé (mis à l'échelle, bilinéaire) dans le rectangle « cible » de l'image.
-//   voile    x,y,l,h <RRGGBBAA> [entree=s] [sortie=s] [fondu=s]
-//            un rectangle de couleur translucide (assombrir ce qui n'est pas le sujet).
-//   carton   "texte|seconde ligne" [x=] [y=] [taille=px] [graisse=px] [texte=RRGGBB] [boite=RRGGBBAA]
-//            [marge=px] [rayon=px] [entree=s] [sortie=s] [fondu=s]
-//            un texte centré sur (x, y), dans une boîte arrondie ; « | » coupe la ligne ; « graisse » épaissit
-//            le trait (en px) ; « fondu » fait entrer et sortir le carton en douceur (jamais à l'entrée du plan
-//            si entree=0 : le carton y est plein dès la première image).
-//   Les ordres d'un plan se peignent dans l'ordre où ils sont écrits.
-//
-// USAGE :  NkMontage <fichier.nkmontage>      monte et encode
-//          NkMontage --banc=<dossier>          le banc (0 = vert) ; contre-épreuve : NK_MONTAGE_MUTATION=
-//                                              debut-ignore | cadre-decale | voile-muet | carton-muet |
-//                                              une-image-de-moins | rect-virgule-decimale | nombre-laxiste
-//                                              (chacune doit rendre le banc ROUGE)
-// Les nombres sont lus STRICTEMENT (un mot illisible fait refuser la description, ligne nommée) ; les rectangles
-// sont quatre entiers séparés par des virgules ; une durée accepte le point ou la virgule décimale.
-// Sans libc ni std:: : NkSortie pour la console, NkFile pour les fichiers, NKMath pour la racine.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkMontage, le banc de montage de Nkentseu.
+ * @details POURQUOI (10/12/2026) : Rodolf demande un montage vertical pour les réseaux, « avec nos outils ». Nkentseu
+ * sait lire un film (NkVideoReader) et encoder du H.264 (NkH264Encoder) ; il manquait le geste du monteur : prendre un
+ *          morceau d'un film, le cadrer, poser un voile ou un carton de texte, couper, enchaîner. Cet outil le fait
+ * d'après une description en texte, une ligne par ordre : le montage se relit, se corrige et se rejoue à l'identique,
+ * et un autre montage (une autre langue, un autre format) n'est qu'un autre fichier.
+ *
+ *          LE FORMAT (.nkmontage) : une ligne par ordre, « # » commence un commentaire, les guillemets gardent les
+ * espaces. sortie   <chemin.mp4>                       le film produit (H.264 dans un .mp4) format   <largeur>
+ * <hauteur> <ips>          défaut 1080 1920 30 (multiples de 16 conseillés) qualite  <qp 0..51> défaut 20 ; petit =
+ * meilleure image, plus gros fichier fond     <RRGGBB>                           la couleur sous chaque plan (défaut
+ * 000000) police   inter | <chemin.ttf>               défaut inter (embarquée, licence OFL) plan     <durée en s> ouvre
+ * un plan ; les ordres suivants lui appartiennent video    <chemin> [debut=s] [vitesse=v] [source=x,y,l,h]
+ * [cible=x,y,l,h] un morceau de film : lu depuis « debut » (s), à « vitesse » (0 = image figée), le rectangle « source
+ * » du film posé (mis à l'échelle, bilinéaire) dans le rectangle « cible » de l'image. voile    x,y,l,h <RRGGBBAA>
+ * [entree=s] [sortie=s] [fondu=s] un rectangle de couleur translucide (assombrir ce qui n'est pas le sujet). carton
+ * "texte|seconde ligne" [x=] [y=] [taille=px] [graisse=px] [texte=RRGGBB] [boite=RRGGBBAA] [marge=px] [rayon=px]
+ * [entree=s] [sortie=s] [fondu=s] un texte centré sur (x, y), dans une boîte arrondie ; « | » coupe la ligne ; «
+ * graisse » épaissit le trait (en px) ; « fondu » fait entrer et sortir le carton en douceur (jamais à l'entrée du plan
+ *                     si entree=0 : le carton y est plein dès la première image).
+ *            Les ordres d'un plan se peignent dans l'ordre où ils sont écrits.
+ *
+ *          USAGE :  NkMontage <fichier.nkmontage>      monte et encode
+ *                   NkMontage --banc=<dossier>          le banc (0 = vert) ; contre-épreuve : NK_MONTAGE_MUTATION=
+ *                                                       debut-ignore | cadre-decale | voile-muet | carton-muet |
+ *                                                       une-image-de-moins | rect-virgule-decimale | nombre-laxiste
+ *                                                       (chacune doit rendre le banc ROUGE)
+ *          Les nombres sont lus STRICTEMENT (un mot illisible fait refuser la description, ligne nommée) ; les
+ * rectangles sont quatre entiers séparés par des virgules ; une durée accepte le point ou la virgule décimale. Sans
+ * libc ni std:: : NkSortie pour la console, NkFile pour les fichiers, NKMath pour la racine.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -56,12 +53,15 @@ namespace {
 	template <typename T> T Mini(T a, T b) {
 		return a < b ? a : b;
 	}
+
 	template <typename T> T Maxi(T a, T b) {
 		return a > b ? a : b;
 	}
+
 	int32 Arrondi(float32 v) {
 		return (int32)(v >= 0.0f ? v + 0.5f : v - 0.5f);
 	}
+
 	bool Equal(const char *a, const char *b) {
 		if (!a || !b)
 			return false;
@@ -144,6 +144,7 @@ namespace {
 	struct Color {
 			uint8 r = 0, g = 0, b = 0, a = 255;
 	};
+
 	struct Rect {
 			int32 x = 0, y = 0, l = 0, h = 0;
 	};
@@ -157,6 +158,7 @@ namespace {
 			return c - 'A' + 10;
 		return -1;
 	}
+
 	// RRGGBB ou RRGGBBAA (un « # » devant est toléré).
 	bool ReadColor(const char *s, Color &c) {
 		if (*s == '#')
@@ -179,10 +181,12 @@ namespace {
 		c.a = o[3];
 		return true;
 	}
+
 	// x,y,l,h : quatre ENTIERS. (11:45) L'ancienne lecture passait chaque morceau à Nombre(), qui prend la virgule
 	// pour une virgule DÉCIMALE : « 540,0,540,960 » donnait x=540, y=1 (0,54 arrondi), l=541 ; chaque cadre était
 	// décalé d'un pixel et rééchantillonné à 1081/1080. Le banc ne le voyait pas (critères pris au milieu des zones) :
-	// le critère b0 lit désormais les rectangles exacts. L'ancienne lecture reste, comme mutation « rect-virgule-decimale ».
+	// le critère b0 lit désormais les rectangles exacts. L'ancienne lecture reste, comme mutation «
+	// rect-virgule-decimale ».
 	bool ReadRect(const char *s, Rect &r) {
 		int32 v[4] = {0, 0, 0, 0};
 		if (!Mute("rect-virgule-decimale")) {
@@ -493,6 +497,7 @@ namespace {
 			NkVector<nk_uint8> file;
 			nkft_uint8 *embedded = nullptr;
 			bool ok = false;
+
 			~Police() {
 				if (embedded)
 					NkFontEmbedded::FreeDecompressedData(embedded);
@@ -549,7 +554,7 @@ namespace {
 	// Peint une ligne dans la couverture (cl x ch), ligne de base à « base », départ à x0 (fraction gardée : le
 	// glyphe est rastérisé avec son décalage sous le pixel, l'espacement reste celui de la police).
 	void PaintLine(const Police &p, float32 ech, const char *deb, const char *end, uint8 *cov, int32 cl, int32 ch,
-					  float32 x0, int32 base) {
+				   float32 x0, int32 base) {
 		float32 x = x0;
 		NkGlyphId before = 0;
 		NkVector<uint8> glyph;
@@ -639,7 +644,7 @@ namespace {
 			cov[i] = 0;
 		for (int32 i = 0; i < nl; ++i)
 			PaintLine(p, ech, starts[i], fins[i], &cov[0], cl, ch, (float32)(g + 2) + (lmax - larg[i]) * 0.5f,
-						 g + 2 + Arrondi((float32)asc * ech + lineHeight * (float32)i));
+					  g + 2 + Arrondi((float32)asc * ech + lineHeight * (float32)i));
 		// La graisse : un maximum sur un disque de rayon g (le trait s'épaissit de g px de chaque côté).
 		if (g > 0) {
 			NkVector<uint8> bold;
@@ -668,8 +673,9 @@ namespace {
 			for (int32 x = 0; x < e.sl; ++x) {
 				const float32 b = ab * RoundedCoverage(x, y, e.sl, e.sh, (float32)e.radius);
 				const int32 tx = x - e.marge, ty = y - e.marge;
-				const float32 c =
-					(tx >= 0 && ty >= 0 && tx < cl && ty < ch) ? at * (float32)cov[(usize)(ty * cl + tx)] / 255.0f : 0.0f;
+				const float32 c = (tx >= 0 && ty >= 0 && tx < cl && ty < ch)
+									  ? at * (float32)cov[(usize)(ty * cl + tx)] / 255.0f
+									  : 0.0f;
 				const float32 a = c + b * (1.0f - c);
 				uint8 *o = &e.sprite[(usize)((y * e.sl + x) * 4)];
 				if (a <= 0.0f) {
@@ -815,7 +821,8 @@ namespace {
 					const int32 x0 = cx - e.sl / 2, y0 = cy - e.sh / 2;
 					NkPrintfOutput("[NkMontage] carton ligne %d : boite x %d..%d, y %d..%d (%dx%d)%s\n", e.line, x0,
 								   x0 + e.sl, y0, y0 + e.sh, e.sl, e.sh,
-								   (x0 < 0 || y0 < 0 || x0 + e.sl > m.l || y0 + e.sh > m.h) ? " DEBORDE de l'image" : "");
+								   (x0 < 0 || y0 < 0 || x0 + e.sl > m.l || y0 + e.sh > m.h) ? " DEBORDE de l'image"
+																							: "");
 				}
 			}
 		media::NkH264Encoder enc;
@@ -959,7 +966,9 @@ namespace {
 			NkPrintfOutput("[banc] ECHEC : sources synthetiques (dossier %s)\n", dossier);
 			return 1;
 		}
-		const NkString text = NkString::Format("# banc de NkMontage\n"
+		const NkString text = NkString::Format(
+			"# banc de NkMontage\n"
+			// clang-format off
 												"sortie \"%s\"\n"
 												"format 96 160 30\n"
 												"qualite 12\n"
@@ -971,7 +980,8 @@ namespace {
 												"carton \"Ab\" x=48 y=128 taille=28 graisse=1 texte=FFFFFF boite=000000FF marge=4 rayon=4\n"
 												"plan 0.3333\n"
 												"video \"%s\" source=0,0,160,96 cible=0,0,96,160\n",
-												output.CStr(), a.CStr(), b.CStr());
+			// clang-format on
+			output.CStr(), a.CStr(), b.CStr());
 		if (!NkFile::WriteAllText(descr.CStr(), text.CStr())) {
 			NkPrintfOutput("[banc] ECHEC : description non ecrite\n");
 			return 1;
@@ -988,17 +998,18 @@ namespace {
 			NkPrintfOutput("[banc] ECHEC : description refusee : %s\n", err.CStr());
 			return 1;
 		}
-		// b0 (11:45) : les rectangles lus EXACTEMENT. Les critères d'image se prennent au milieu des zones et ne voyaient
-		// pas un décalage d'un pixel (la virgule lue comme décimale : cible 0,1,81,96).
+		// b0 (11:45) : les rectangles lus EXACTEMENT. Les critères d'image se prennent au milieu des zones et ne
+		// voyaient pas un décalage d'un pixel (la virgule lue comme décimale : cible 0,1,81,96).
 		{
 			const Element &v = m.shots[0].elements[0];
 			const Element &w = m.shots[0].elements[1];
-			const bool ok = v.target.x == 0 && v.target.y == 0 && v.target.l == 80 && v.target.h == 96 && v.source.x == 0 &&
-							v.source.y == 0 && v.source.l == 80 && v.source.h == 96 && w.zone.x == 0 && w.zone.y == 48 &&
-							w.zone.l == 80 && w.zone.h == 48;
+			const bool ok = v.target.x == 0 && v.target.y == 0 && v.target.l == 80 && v.target.h == 96 &&
+							v.source.x == 0 && v.source.y == 0 && v.source.l == 80 && v.source.h == 96 &&
+							w.zone.x == 0 && w.zone.y == 48 && w.zone.l == 80 && w.zone.h == 48;
 			critere("b0 rectangles", ok,
-					NkString::Format("cible %d,%d,%d,%d ; voile %d,%d,%d,%d ; attendus 0,0,80,96 et 0,48,80,48", v.target.x,
-									 v.target.y, v.target.l, v.target.h, w.zone.x, w.zone.y, w.zone.l, w.zone.h));
+					NkString::Format("cible %d,%d,%d,%d ; voile %d,%d,%d,%d ; attendus 0,0,80,96 et 0,48,80,48",
+									 v.target.x, v.target.y, v.target.l, v.target.h, w.zone.x, w.zone.y, w.zone.l,
+									 w.zone.h));
 		}
 		// b7 (11:45) : un nombre collé à l'option suivante (une espace perdue) est REFUSÉ, ligne nommée.
 		{
@@ -1021,7 +1032,10 @@ namespace {
 		int32 gray0 = -1, gray9 = -1, red5 = -1, fond5 = -1, veil5 = -1, lights5 = 0, red14 = -1, green15 = -1;
 		media::NkVideoFrame f;
 		while (r.ReadFrame(f)) {
-			auto px = [&](int32 x, int32 y) { return &f.rgba[(usize)((y * f.width + x) * 4)]; };
+			auto px = [&](int32 x, int32 y) {
+				// Adresse du pixel (x, y).
+				return &f.rgba[(usize)((y * f.width + x) * 4)];
+			};
 			if (n == 0)
 				gray0 = px(16, 16)[1];
 			if (n == 9)
@@ -1050,13 +1064,15 @@ namespace {
 		critere("b2 debut et vitesse", gray0 >= 40 && gray0 <= 56 && gray9 >= 112 && gray9 <= 128,
 				NkString::Format("gris %d et %d, attendus 48 et 120", gray0, gray9));
 		// b3 : le cadre (le rouge de A en (60,20) ; hors de la cible, en (88,20), le fond 0x20).
-		critere("b3 cadre", red5 >= 190 && fond5 <= 50, NkString::Format("rouge %d (>=190), fond %d (<=50)", red5, fond5));
+		critere("b3 cadre", red5 >= 190 && fond5 <= 50,
+				NkString::Format("rouge %d (>=190), fond %d (<=50)", red5, fond5));
 		// b4 : le voile noir à 50 % sur le bas de la cible (220 -> 110).
 		critere("b4 voile", veil5 >= 90 && veil5 <= 130, NkString::Format("rouge voile %d, attendu 110", veil5));
 		// b5 : le carton (des pixels blancs du texte « Ab » autour de (48,128)).
 		critere("b5 carton", lights5 >= 20, NkString::Format("%d pixel(s) clairs, au moins 20", lights5));
 		// b6 : la coupe franche entre les plans (image 14 : A ; image 15 : B).
-		critere("b6 coupe", red14 >= 190 && green15 >= 100, NkString::Format("rouge %d en 14, vert-rouge %d en 15", red14, green15));
+		critere("b6 coupe", red14 >= 190 && green15 >= 100,
+				NkString::Format("rouge %d en 14, vert-rouge %d en 15", red14, green15));
 		NkPrintfOutput("[banc] NkMontage : %s (%d rouge(s))\n", red == 0 ? "VERT" : "ROUGE", red);
 		return red == 0 ? 0 : 1;
 	}
@@ -1066,9 +1082,11 @@ namespace {
 int main(int argc, char **argv) {
 	if (argc < 2 || Equal(argv[1], "--aide")) {
 		NkPrintfOutput("NkMontage : monte des films en H.264 d'apres une description (.nkmontage)\n"
+					   // clang-format off
 					   "  NkMontage <fichier.nkmontage>\n"
 					   "  NkMontage --banc=<dossier existant>   (NK_MONTAGE_MUTATION pour la contre-epreuve)\n"
 					   "Le format est decrit en tete de Tools/NkMontage/src/main.cpp.\n");
+		// clang-format on
 		return argc < 2 ? 1 : 0;
 	}
 	const char *a = argv[1];

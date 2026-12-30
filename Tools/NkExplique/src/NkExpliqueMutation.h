@@ -1,13 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Tools/NkExplique/src/NkExpliqueMutation.h : les contre-épreuves du banc, dans le même binaire.
-//
-// `NK_EXPLIQUE_MUTATION=<nom>` casse volontairement UN geste de l'outil ; le banc (NkExplique --banc=<dossier>) doit
-// alors rougir. Les noms : mot-fige, camera-marches, decalage-non-garde, projection-sans-aspect, cadre-muet,
-// liste-sans-decaler, une-image-de-moins, film-a-cote-du-gabarit, fond-uni, trait-entier, commentaire-bloc-muet.
-// Sans la variable, rien ne change.
-// =============================================================================
+/**
+ * @file NkExpliqueMutation.h
+ * @brief les contre-épreuves du banc, dans le même binaire.
+ * @details `NK_EXPLIQUE_MUTATION=<nom>` casse volontairement UN geste de l'outil ; le banc (NkExplique --banc=<dossier>) doit
+ *          alors rougir. Les noms : mot-fige, camera-marches, decalage-non-garde, projection-sans-aspect, cadre-muet,
+ *          liste-sans-decaler, une-image-de-moins, film-a-cote-du-gabarit, fond-uni, trait-entier, commentaire-bloc-muet.
+ *          Sans la variable, rien ne change.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
+
+#ifndef __NKENTSEU_NKEXPLIQUE_NKEXPLIQUEMUTATION_H__
+#define __NKENTSEU_NKEXPLIQUE_NKEXPLIQUEMUTATION_H__
 
 #include "NKPlatform/NkEnv.h"
 
@@ -28,3 +33,5 @@ namespace nkentseu {
 
 	} // namespace explique
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKEXPLIQUE_NKEXPLIQUEMUTATION_H__

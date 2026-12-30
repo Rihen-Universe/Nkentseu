@@ -1,16 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Tools/NkExplique/src/NkExpliqueGabarit.h : le gabarit d'une vidéo explicative (format .nkexplique), lu en mémoire.
-//
-// Le gabarit est un fichier TEXTE qu'un humain écrit et relit : il décrit les plans (scène 3D, caméra, durée), la
-// piste de texte dite mot par mot et les éléments posés par-dessus (étiquettes, pastilles, cartes de code). Le format
-// complet, avec un exemple, est dans le README.md de l'outil. Ce fichier ne fait que LIRE : aucun calcul de temps
-// (NkExpliqueTemps.h), aucune peinture (NkExplique2D.h).
-//
-// Les nombres sont lus STRICTEMENT (tout le mot ; le point ou la virgule décimale) : une ligne illisible fait refuser
-// le gabarit, avec son numéro de ligne, au lieu d'être ignorée en silence.
-// =============================================================================
+/**
+ * @file NkExpliqueGabarit.h
+ * @brief le gabarit d'une vidéo explicative (format .nkexplique), lu en mémoire.
+ * @details Le gabarit est un fichier TEXTE qu'un humain écrit et relit : il décrit les plans (scène 3D, caméra, durée), la
+ *          piste de texte dite mot par mot et les éléments posés par-dessus (étiquettes, pastilles, cartes de code). Le format
+ *          complet, avec un exemple, est dans le README.md de l'outil. Ce fichier ne fait que LIRE : aucun calcul de temps
+ *          (NkExpliqueTemps.h), aucune peinture (NkExplique2D.h).
+ *
+ *          Les nombres sont lus STRICTEMENT (tout le mot ; le point ou la virgule décimale) : une ligne illisible fait refuser
+ *          le gabarit, avec son numéro de ligne, au lieu d'être ignorée en silence.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
+
+#ifndef __NKENTSEU_NKEXPLIQUE_NKEXPLIQUEGABARIT_H__
+#define __NKENTSEU_NKEXPLIQUE_NKEXPLIQUEGABARIT_H__
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -33,9 +38,9 @@ namespace nkentseu {
 				bool arret = false;
 		};
 
-		/// Un mouvement d'une partie de la scène : entre t0 et t1 (temps GLOBAL), la partie (un nom, ou un préfixe suivi
-		/// de `*`) va de son décalage courant au décalage `d` (mètres, depuis sa place dans le document), en douceur.
-		/// Après t1, elle garde `d` jusqu'au mouvement suivant de la même partie.
+		/// Un mouvement d'une partie de la scène : entre t0 et t1 (temps GLOBAL), la partie (un nom, ou un préfixe
+		/// suivi de `*`) va de son décalage courant au décalage `d` (mètres, depuis sa place dans le document), en
+		/// douceur. Après t1, elle garde `d` jusqu'au mouvement suivant de la même partie.
 		struct Mouvement {
 				char partie[32] = {0};
 				float32 t0 = 0.f, t1 = 0.f;
@@ -45,7 +50,7 @@ namespace nkentseu {
 
 		/// Ce qui se peint par-dessus l'image 3D, pendant un plan.
 		enum class Genre {
-			Dit,	   ///< la piste de texte : des mots dits un par un, le mot courant surligné dans un cadre à poignées
+			Dit, ///< la piste de texte : des mots dits un par un, le mot courant surligné dans un cadre à poignées
 			Etiquette, ///< un texte relié par un trait fin à un point de la scène 3D (qui suit sa partie si elle bouge)
 			Pastille,  ///< une petite étiquette arrondie, posée à un endroit de l'image
 			Code	   ///< une carte de code : un titre et des lignes en police à chasse fixe, colorées
@@ -66,7 +71,8 @@ namespace nkentseu {
 				NkVector<NkString> lignes; ///< les lignes d'une carte de code
 		};
 
-		/// Un plan : une durée, une scène (ou aucune), ses éléments. `fondu` : un fondu enchaîné depuis le plan d'avant.
+		/// Un plan : une durée, une scène (ou aucune), ses éléments. `fondu` : un fondu enchaîné depuis le plan
+		/// d'avant.
 		struct Plan {
 				char nom[32] = {0};
 				float32 duree = 0.f;
@@ -87,8 +93,8 @@ namespace nkentseu {
 		};
 
 		/// (24/12/2026, demande de Rodolf : « format vertical et non vertical ») Un format déclaré par le gabarit :
-		/// `format <nom> <largeur> <hauteur> <ips>`. Une ligne préfixée `<nom>:` ne vaut que pour ce format : la mise en
-		/// page (caméras, étiquettes, cartes) s'écrit pour chacun, sans recadrer l'un dans l'autre.
+		/// `format <nom> <largeur> <hauteur> <ips>`. Une ligne préfixée `<nom>:` ne vaut que pour ce format : la mise
+		/// en page (caméras, étiquettes, cartes) s'écrit pour chacun, sans recadrer l'un dans l'autre.
 		struct Format {
 				char nom[32] = {0};
 				int32 l = 0, h = 0, ips = 30;
@@ -99,9 +105,11 @@ namespace nkentseu {
 				char format[32] = {0}; ///< le nom du format choisi (le premier déclaré si rien n'est demandé)
 				NkVector<Format> formats;
 				int32 qp = 18;
-				NkString sortie;   ///< le film .mp4 : chemin absolu, ou nom relatif au dossier de travail (voir CheminFilm)
-				bool sortieRelative = true; ///< (24/12) un nom relatif va dans le dossier de travail, jamais à côté du gabarit
-				NkString dossier;  ///< le dossier du gabarit (les chemins relatifs s'y résolvent)
+				NkString
+					sortie; ///< le film .mp4 : chemin absolu, ou nom relatif au dossier de travail (voir CheminFilm)
+				bool sortieRelative =
+					true;		  ///< (24/12) un nom relatif va dans le dossier de travail, jamais à côté du gabarit
+				NkString dossier; ///< le dossier du gabarit (les chemins relatifs s'y résolvent)
 				Couleur fondHaut, fondBas;
 				float32 vignette = 0.3f;
 				NkString policeTexte, policeGrasse, policeCode;
@@ -116,10 +124,10 @@ namespace nkentseu {
 				Gabarit();
 		};
 
-		/// Lit le gabarit `chemin` pour le format `format` (nullptr ou vide : le premier déclaré). Rend faux et écrit la
-		/// raison (avec la ligne) dans `erreur` si une ligne est illisible, si un élément est posé hors d'un plan, si le
-		/// format demandé n'est pas déclaré ou si aucun plan n'est décrit. Quand le gabarit déclare plusieurs formats, le
-		/// nom du film reçoit `_<format>` avant son extension.
+		/// Lit le gabarit `chemin` pour le format `format` (nullptr ou vide : le premier déclaré). Rend faux et écrit
+		/// la raison (avec la ligne) dans `erreur` si une ligne est illisible, si un élément est posé hors d'un plan,
+		/// si le format demandé n'est pas déclaré ou si aucun plan n'est décrit. Quand le gabarit déclare plusieurs
+		/// formats, le nom du film reçoit `_<format>` avant son extension.
 		bool LireGabarit(const char *chemin, Gabarit &g, NkString &erreur, const char *format = nullptr);
 
 		/// Le chemin du film : `sortie` s'il est absolu, sinon `<travail>/<sortie>` (le dépôt qui porte le gabarit ne
@@ -134,3 +142,5 @@ namespace nkentseu {
 
 	} // namespace explique
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKEXPLIQUE_NKEXPLIQUEGABARIT_H__

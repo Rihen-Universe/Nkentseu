@@ -1,59 +1,57 @@
-// =============================================================================
-// Sandbox/System/NKArchive/src/main.cpp
-// Banc EXECUTABLE de la mise a jour NkArchive : commentaires, ordre du fichier,
-// forme litterale.
-//
-// POURQUOI CE FICHIER EXISTE
-// --------------------------
-// Meme raison que Sandbox/System/NKSerialization : la politique du workspace
-// (`disableunittestexecution`) COMPILE les `tests/**.cpp` SANS JAMAIS LES
-// EXECUTER. Un banc qui vit sous `tests/` ne prouve rien -- c'est exactement ce
-// qui a permis a l'en-tete de NkReflectSerializer.h de mentir deux mois. Ce banc
-// est donc une APPLICATION CONSOLE, convention documentee par NKGuiDrawTest.
-//
-// CE QU'IL PROUVE
-// ---------------
-// `NkArchive` ne portait rien de ce qu'un format texte editable a la main doit
-// rendre a l'octet. Trois manques, pas un :
-//
-//   1. les commentaires et les lignes vides ;
-//   2. L'ORDRE DU FICHIER -- l'archive est ordonnee par insertion, donc
-//      deterministe, mais l'ordre obtenu est celui de la DECLARATION DU SCHEMA.
-//      Des qu'un aller-retour passe par l'archive, les proprietes sont
-//      reordonnees et « octet pour octet » tombe ;
-//   3. la forme litterale des valeurs (`0.50` contre `0.5`, la casse d'une
-//      couleur hexadecimale, les guillemets).
-//
-//   T0  L'ECART EXISTE VRAIMENT. Meme aller-retour avec un ecrivain qui ne sait
-//       rien de la trivia : le resultat DIFFERE de l'entree, et on nomme les
-//       trois causes une par une. C'est le temoin permanent du probleme -- si
-//       T0 devenait vert, c'est que le banc ne mesure plus rien.
-//   T1  LE CAS QUI TRANCHE. Le meme `.nkgui` -- proprietes dans un ordre
-//       DIFFERENT de l'ordre de declaration du schema, commentaire en fin de
-//       ligne, flottant ecrit `0.50` -- aller-retour complet en passant par le
-//       modele reflechi : OCTET POUR OCTET.
-//   T2  Ordre : une propriete ajoutee apres lecture n'a pas de rang, elle va a
-//       la FIN, et l'ordre relatif des sans-rang est preserve (tri stable).
-//   T3  Valeur EDITEE : le commentaire survit (il appartient a la ligne), le
-//       litteral perime NE ressort PAS (il appartient a la valeur).
-//   T4  LE PIEGE DE NkGValue::raw, ferme par construction : une valeur sans
-//       forme litterale s'imprime CANONIQUEMENT, jamais vide -- pour les six
-//       types, `null` compris.
-//   T5  ADDITIF / JSON : la meme archive, avec et sans trivia, produit les
-//       MEMES octets JSON. Un ecrivain qui ignore la trivia ne voit rien.
-//   T6  ADDITIF / NKS1 : idem pour le binaire natif, relecture comprise.
-//   T7  Cycle de vie : copie profonde (aucun partage de pointeur), move
-//       (source desarmee), affectation.
-//   T8  AdoptFormatting : greffe par cle, recursion objets, appariement par
-//       indice dans les tableaux, et une cle absente de la source reste NUE.
-//
-// Sortie : un compte n/n, code de sortie 0 si tout passe.
-//
-// Zero-STL cote moteur (<cstdio> seulement pour l'affichage du banc).
-//
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief Banc EXECUTABLE de la mise a jour NkArchive : commentaires, ordre du fichier,
+ *        forme litterale.
+ * @details POURQUOI CE FICHIER EXISTE
+ *
+ *          Meme raison que Sandbox/System/NKSerialization : la politique du workspace
+ *          (`disableunittestexecution`) COMPILE les .cpp de `tests/` SANS JAMAIS LES
+ *          EXECUTER. Un banc qui vit sous `tests/` ne prouve rien -- c'est exactement ce
+ *          qui a permis a l'en-tete de NkReflectSerializer.h de mentir deux mois. Ce banc
+ *          est donc une APPLICATION CONSOLE, convention documentee par NKGuiDrawTest.
+ *
+ *          CE QU'IL PROUVE
+ *
+ *          `NkArchive` ne portait rien de ce qu'un format texte editable a la main doit
+ *          rendre a l'octet. Trois manques, pas un :
+ *
+ *            1. les commentaires et les lignes vides ;
+ *            2. L'ORDRE DU FICHIER -- l'archive est ordonnee par insertion, donc
+ *               deterministe, mais l'ordre obtenu est celui de la DECLARATION DU SCHEMA.
+ *               Des qu'un aller-retour passe par l'archive, les proprietes sont
+ *               reordonnees et « octet pour octet » tombe ;
+ *            3. la forme litterale des valeurs (`0.50` contre `0.5`, la casse d'une
+ *               couleur hexadecimale, les guillemets).
+ *
+ *            T0  L'ECART EXISTE VRAIMENT. Meme aller-retour avec un ecrivain qui ne sait
+ *                rien de la trivia : le resultat DIFFERE de l'entree, et on nomme les
+ *                trois causes une par une. C'est le temoin permanent du probleme -- si
+ *                T0 devenait vert, c'est que le banc ne mesure plus rien.
+ *            T1  LE CAS QUI TRANCHE. Le meme `.nkgui` -- proprietes dans un ordre
+ *                DIFFERENT de l'ordre de declaration du schema, commentaire en fin de
+ *                ligne, flottant ecrit `0.50` -- aller-retour complet en passant par le
+ *                modele reflechi : OCTET POUR OCTET.
+ *            T2  Ordre : une propriete ajoutee apres lecture n'a pas de rang, elle va a
+ *                la FIN, et l'ordre relatif des sans-rang est preserve (tri stable).
+ *            T3  Valeur EDITEE : le commentaire survit (il appartient a la ligne), le
+ *                litteral perime NE ressort PAS (il appartient a la valeur).
+ *            T4  LE PIEGE DE NkGValue::raw, ferme par construction : une valeur sans
+ *                forme litterale s'imprime CANONIQUEMENT, jamais vide -- pour les six
+ *                types, `null` compris.
+ *            T5  ADDITIF / JSON : la meme archive, avec et sans trivia, produit les
+ *                MEMES octets JSON. Un ecrivain qui ignore la trivia ne voit rien.
+ *            T6  ADDITIF / NKS1 : idem pour le binaire natif, relecture comprise.
+ *            T7  Cycle de vie : copie profonde (aucun partage de pointeur), move
+ *                (source desarmee), affectation.
+ *            T8  AdoptFormatting : greffe par cle, recursion objets, appariement par
+ *                indice dans les tableaux, et une cle absente de la source reste NUE.
+ *
+ *          Sortie : un compte n/n, code de sortie 0 si tout passe.
+ *
+ *          Zero-STL cote moteur (<cstdio> seulement pour l'affichage du banc).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <cstdio>
 
@@ -138,6 +136,7 @@ static void WireClasses() {
 // une ligne que personne n'a touchee.
 
 static const char *const kWitness = "# Panneau d inspection -- temoin du banc NkArchive\n"
+									// clang-format off
 									"# Les proprietes ne sont PAS dans l ordre du schema.\n"
 									"\n"
 									"height = 240          # hauteur utile, en points\n"
@@ -147,6 +146,7 @@ static const char *const kWitness = "# Panneau d inspection -- temoin du banc Nk
 									"accent = \"#F79A28\"    # casse HAUTE : un ecrivain canonique la garderait\n"
 									"width = 320\n"
 									"# derniere ligne, apres la derniere propriete\n";
+// clang-format on
 
 // =============================================================================
 // UNE COUCHE DE SYNTAXE CONCRETE MINIMALE, POSEE SUR NkArchive
@@ -192,11 +192,11 @@ static bool ReadWitness(const char *src, NkArchive &out) noexcept {
 		while (src[i] != '\0' && src[i] != '\n') {
 			++i;
 		}
-		nk_size lineEnd = i;			  // sans le '\n'
+		nk_size lineEnd = i; // sans le '\n'
 		if (src[i] == '\n') {
 			++i;
 		}
-		nk_size fullEnd = i;			  // avec le '\n'
+		nk_size fullEnd = i; // avec le '\n'
 
 		// Une ligne vide ou commencant par '#' est du bruit.
 		nk_size p = lineBegin;
@@ -414,7 +414,7 @@ static void T2_OrdreEtProprieteNeuve() {
 	Panel model;
 	EXPECT_TRUE(NkReflectSerializer::DeserializeObject(model, read));
 	EXPECT_TRUE(NkReflectSerializer::SerializeObject(model, rebuilt));
-	rebuilt.SetInt32(NkStringView("zIndex"), 7);   // neuve, inseree en premier
+	rebuilt.SetInt32(NkStringView("zIndex"), 7);	// neuve, inseree en premier
 	rebuilt.SetInt32(NkStringView("marginTop"), 4); // neuve, inseree en second
 
 	rebuilt.AdoptFormatting(read);
@@ -782,7 +782,6 @@ static void T8_GreffeRecursive() {
 	}
 }
 
-
 // --- outillage de T10 -------------------------------------------------------
 //
 // Une cle RESERVEE porte l'identite syntaxique du noeud, pas une propriete du
@@ -918,7 +917,6 @@ static void T9_OrdreEntrelace() {
 	const NkString attendu("a = 1\nText \"t\" { }\nb = 2\n");
 	EXPECT_STREQ(out, attendu);
 }
-
 
 // =============================================================================
 // T10 -- L'IDENTITE D'UN NOEUD N'EST PAS UNE PROPRIETE (prerequis de l'etape 4)
@@ -1092,7 +1090,6 @@ static void T10_IdentiteDuNoeud() {
 	EXPECT_TRUE(!ArcString(anonyme, "$type").Empty());
 }
 
-
 // =============================================================================
 // T11 -- LA SECTION INCONNUE, CONSERVEE TELLE QUELLE (prerequis de l'etape 4)
 // =============================================================================
@@ -1123,10 +1120,12 @@ static void T11_SectionInconnueVerbatim() {
 	// Une tranche EXACTE de fichier : plusieurs lignes, un commentaire dedans,
 	// une tabulation, et des espaces multiples qu'aucun formateur ne produirait.
 	const char *brut =
+		// clang-format off
 		"theme_futur {\n"
 		"    # un commentaire que nous ne comprenons pas\n"
 		"\tcouleur   =   #F79A28\n"
 		"}";
+	// clang-format on
 
 	NkArchive ar;
 	ar.SetString(NkStringView("$raw"), NkStringView(brut));
@@ -1187,8 +1186,7 @@ static void T11_SectionInconnueVerbatim() {
 	//    elle disparaitrait du binaire natif et d'un export JSON sans que rien
 	//    ne le signale.
 	EXPECT_TRUE(ar.Has(NkStringView("$raw")));
-	EXPECT_TRUE(n->kind == NkNodeKind::NK_NodeKind_Scalar
-				&& n->value.type == NkArchiveValueType::NK_ArchiveValueType_String);
+	EXPECT_TRUE(n->kind == NkNodeKind::NK_NodeKind_Scalar && n->value.type == NkArchiveValueType::NK_ArchiveValueType_String);
 }
 
 #include "NkGuiLayer.h"

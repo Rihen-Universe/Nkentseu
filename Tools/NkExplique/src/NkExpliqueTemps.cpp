@@ -1,8 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Tools/NkExplique/src/NkExpliqueTemps.cpp : les temps, la caméra, les mouvements, la projection et les mots (voir
-// NkExpliqueTemps.h).
-// =============================================================================
+/**
+ * @file NkExpliqueTemps.cpp
+ * @brief les temps, la caméra, les mouvements, la projection et les mots (voir
+ *        NkExpliqueTemps.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkExpliqueTemps.h"
 #include "NkExpliqueMutation.h"
 
@@ -30,7 +33,8 @@ namespace nkentseu {
 				return c < 3 ? k.oeil[c] : (c < 6 ? k.cible[c - 3] : k.focale);
 			}
 
-			// La tangente (par seconde) de la clé i : Catmull-Rom à temps non uniformes ; nulle aux bouts et aux arrêts.
+			// La tangente (par seconde) de la clé i : Catmull-Rom à temps non uniformes ; nulle aux bouts et aux
+			// arrêts.
 			float32 Tangente(const NkVector<CleCamera> &K, usize i, int32 c) {
 				if (i == 0 || i + 1 >= K.Size() || K[i].arret)
 					return 0.f;
@@ -150,9 +154,10 @@ namespace nkentseu {
 				d[a] = cur[a];
 		}
 
-		bool Projeter(const float32 oeil[3], const float32 cible[3], float32 focale, int32 l, int32 h, const float32 p[3],
-					  float32 &x, float32 &y) {
-			// le repère de la caméra : avant f (vers la cible), droite r = f x haut, haut u = r x f (haut du monde : +Y)
+		bool Projeter(const float32 oeil[3], const float32 cible[3], float32 focale, int32 l, int32 h,
+					  const float32 p[3], float32 &x, float32 &y) {
+			// le repère de la caméra : avant f (vers la cible), droite r = f x haut, haut u = r x f (haut du monde :
+			// +Y)
 			float32 f[3] = {cible[0] - oeil[0], cible[1] - oeil[1], cible[2] - oeil[2]};
 			float32 nf = math::NkSqrt(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]);
 			if (nf < 1e-6f)

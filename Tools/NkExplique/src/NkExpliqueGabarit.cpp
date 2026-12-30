@@ -1,8 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Tools/NkExplique/src/NkExpliqueGabarit.cpp : la lecture du gabarit .nkexplique (voir NkExpliqueGabarit.h et le
-// README.md de l'outil pour le format).
-// =============================================================================
+/**
+ * @file NkExpliqueGabarit.cpp
+ * @brief la lecture du gabarit .nkexplique (voir NkExpliqueGabarit.h et le
+ *        README.md de l'outil pour le format).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkExpliqueGabarit.h"
 #include "NkExpliqueMutation.h"
 
@@ -80,6 +83,7 @@ namespace nkentseu {
 			struct Lecture {
 					int32 ligne = 0;
 					NkString *erreur = nullptr;
+
 					bool Refuser(const char *raison) {
 						char b[512];
 						NkSnprintf(b, sizeof(b), "ligne %d : %s", (int)ligne, raison);
@@ -97,8 +101,8 @@ namespace nkentseu {
 				return true;
 			}
 
-			// Une position ou une taille en pixels, ou en pour cent de `reference` (« 50% » : la moitié) : une même ligne
-			// sert alors aux deux formats.
+			// Une position ou une taille en pixels, ou en pour cent de `reference` (« 50% » : la moitié) : une même
+			// ligne sert alors aux deux formats.
 			bool Position(const char *s, float32 reference, float32 &v) {
 				char b[64];
 				usize n = 0;
@@ -281,8 +285,9 @@ namespace nkentseu {
 						if (!connu)
 							return L.Refuser("préfixe de format inconnu (déclarer d'abord « format <nom> L H ips »)");
 						if (!Egal(nom, g.format)) {
-							// les lignes « | » qui suivent des cartes consécutives (une par format) valent pour chacune :
-							// la carte d'un autre format les laisse à celle de ce format écrite juste avant, s'il y en a une
+							// les lignes « | » qui suivent des cartes consécutives (une par format) valent pour chacune
+							// : la carte d'un autre format les laisse à celle de ce format écrite juste avant, s'il y
+							// en a une
 							const bool estCode = m.Size() > 1 && Egal(m[1].CStr(), "code");
 							if (estCode && codeAvant)
 								code = codeAvant;
@@ -316,7 +321,8 @@ namespace nkentseu {
 						i0 = 2;
 					} else
 						Copier(fm.nom, sizeof(fm.nom), "unique");
-					if (!Nombres(m, i0, 3, f) || f[0] < 16.f || f[1] < 16.f || f[2] < 1.f || f[0] > 4096.f || f[1] > 4096.f)
+					if (!Nombres(m, i0, 3, f) || f[0] < 16.f || f[1] < 16.f || f[2] < 1.f || f[0] > 4096.f ||
+						f[1] > 4096.f)
 						return L.Refuser("« format » attend [nom] <largeur> <hauteur> <images par seconde>");
 					if (plan)
 						return L.Refuser("« format » se déclare avant le premier plan");
@@ -342,9 +348,9 @@ namespace nkentseu {
 				} else if (Egal(v, "sortie")) {
 					if (m.Size() < 2)
 						return L.Refuser("« sortie » attend <chemin.mp4>");
-					// (24/12) un nom relatif ne se résout plus dans le dossier du gabarit (le film tombait dans le dépôt) :
-					// CheminFilm le place dans le dossier de travail
-					// g.sortie = Resoudre(g.dossier, m[1].CStr());
+					// (24/12) un nom relatif ne se résout plus dans le dossier du gabarit (le film tombait dans le
+					// dépôt) : CheminFilm le place dans le dossier de travail g.sortie = Resoudre(g.dossier,
+					// m[1].CStr());
 					g.sortieRelative = !Absolu(m[1].CStr());
 					g.sortie = m[1];
 				} else if (Egal(v, "fond")) {
@@ -359,13 +365,15 @@ namespace nkentseu {
 					const char *p[3] = {m[1].CStr(), m[2].CStr(), m[3].CStr()};
 					NkString *dst[3] = {&g.policeTexte, &g.policeGrasse, &g.policeCode};
 					for (int32 i = 0; i < 3; ++i)
-						*dst[i] = (Egal(p[i], "inter") || Egal(p[i], "cousine")) ? NkString(p[i]) : Resoudre(g.dossier, p[i]);
+						*dst[i] =
+							(Egal(p[i], "inter") || Egal(p[i], "cousine")) ? NkString(p[i]) : Resoudre(g.dossier, p[i]);
 				} else if (Egal(v, "mots")) {
 					float32 f[2];
 					if (m.Size() < 6 || !Position(m[1].CStr(), (float32)g.h, f[0]) || !LireNombre(m[2].CStr(), f[1]) ||
-						!LireCouleur(m[3].CStr(), g.motsPasses) ||
-						!LireCouleur(m[4].CStr(), g.motsCourant) || !LireCouleur(m[5].CStr(), g.cadre))
-						return L.Refuser("« mots » attend <y> <taille> <RRGGBB passés> <RRGGBB courant> <RRGGBB cadre>");
+						!LireCouleur(m[3].CStr(), g.motsPasses) || !LireCouleur(m[4].CStr(), g.motsCourant) ||
+						!LireCouleur(m[5].CStr(), g.cadre))
+						return L.Refuser(
+							"« mots » attend <y> <taille> <RRGGBB passés> <RRGGBB courant> <RRGGBB cadre>");
 					g.motsY = f[0];
 					g.motsTaille = f[1];
 				} else if (Egal(v, "atelier_fond")) {
@@ -471,13 +479,15 @@ namespace nkentseu {
 					} else if (Egal(v, "etiquette")) {
 						e.genre = Genre::Etiquette;
 						if (m.Size() < 7 || !Nombres(m, 4, 3, e.ancre))
-							return L.Refuser("« etiquette » attend <t0> <t1> \"texte\" ax ay az [suit <partie>] [vers dx dy]");
+							return L.Refuser(
+								"« etiquette » attend <t0> <t1> \"texte\" ax ay az [suit <partie>] [vers dx dy]");
 						e.texte = m[3];
 						i = 7;
 					} else if (Egal(v, "pastille")) {
 						e.genre = Genre::Pastille;
 						float32 f[2];
-						if (m.Size() < 6 || !Position(m[4].CStr(), (float32)g.l, f[0]) || !Position(m[5].CStr(), (float32)g.h, f[1]))
+						if (m.Size() < 6 || !Position(m[4].CStr(), (float32)g.l, f[0]) ||
+							!Position(m[5].CStr(), (float32)g.h, f[1]))
 							return L.Refuser("« pastille » attend <t0> <t1> \"texte\" x y [couleur RRGGBB] (px ou %)");
 						e.texte = m[3];
 						e.x = f[0];

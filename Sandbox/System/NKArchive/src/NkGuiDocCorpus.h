@@ -1,11 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Sandbox/System/NKArchive/src/NkGuiDocCorpus.h
-// Le SECOND corpus : les exemples des documents de reference du langage.
-// Genere le 2026-08-22 depuis les blocs `nkgui` des documents 2 et 9.
-// =============================================================================
+/**
+ * @file NkGuiDocCorpus.h
+ * @brief Le SECOND corpus : les exemples des documents de reference du langage.
+ *        Genere le 2026-08-22 depuis les blocs `nkgui` des documents 2 et 9.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
+
+#ifndef __NKENTSEU_SANDBOXNKARCHIVE_NKGUIDOCCORPUS_H__
+#define __NKENTSEU_SANDBOXNKARCHIVE_NKGUIDOCCORPUS_H__
 
 // =============================================================================
 // L13 -- LE SECOND CORPUS
@@ -33,6 +37,7 @@ static void L13_CorpusDesDocuments() {
 
 	{
 		const char *src =
+			// clang-format off
 		"nkgui 0.2\n"
 		"\n"
 		"widgets {\n"
@@ -54,16 +59,15 @@ static void L13_CorpusDesDocuments() {
 		"        }\n"
 		"    }\n"
 		"}\n";
+		// clang-format on
 		NkString out;
 		NkGuiDiag err;
 		const char *nom = "doc_2_Nk_05.nkgui";
 		if (!NkGRoundTrip(src, out, err)) {
-			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(),
-				   err.message.CStr(), err.line);
+			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(), err.message.CStr(), err.line);
 			++s_fail;
 		} else if (NkGFirstDiff(out, NkString(src)) >= 0) {
-			printf("  FAIL  %s : difference a l'octet %ld\n", nom,
-				   NkGFirstDiff(out, NkString(src)));
+			printf("  FAIL  %s : difference a l'octet %ld\n", nom, NkGFirstDiff(out, NkString(src)));
 			printf("    obtenu  : <<%s>>\n", out.CStr());
 			++s_fail;
 		} else {
@@ -72,6 +76,7 @@ static void L13_CorpusDesDocuments() {
 	}
 	{
 		const char *src =
+			// clang-format off
 		"nkgui 0.3\n"
 		"behavior \"PreviewOpacity\" {\n"
 		"    set opacityPreview = value * 100\n"
@@ -81,16 +86,15 @@ static void L13_CorpusDesDocuments() {
 		"        set opacityPreview = value * 50\n"
 		"    }\n"
 		"}\n";
+		// clang-format on
 		NkString out;
 		NkGuiDiag err;
 		const char *nom = "doc_2_Nk_06.nkgui";
 		if (!NkGRoundTrip(src, out, err)) {
-			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(),
-				   err.message.CStr(), err.line);
+			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(), err.message.CStr(), err.line);
 			++s_fail;
 		} else if (NkGFirstDiff(out, NkString(src)) >= 0) {
-			printf("  FAIL  %s : difference a l'octet %ld\n", nom,
-				   NkGFirstDiff(out, NkString(src)));
+			printf("  FAIL  %s : difference a l'octet %ld\n", nom, NkGFirstDiff(out, NkString(src)));
 			printf("    obtenu  : <<%s>>\n", out.CStr());
 			++s_fail;
 		} else {
@@ -99,6 +103,7 @@ static void L13_CorpusDesDocuments() {
 	}
 	{
 		const char *src =
+			// clang-format off
 		"nkgui 0.3\n"
 		"behavior \"PreviewOpacity\" graph {\n"
 		"    node n1 EventChanged\n"
@@ -111,16 +116,15 @@ static void L13_CorpusDesDocuments() {
 		"    wire n1.exec -> n3.exec -> n5.exec\n"
 		"    wire n5.true -> n6.exec\n"
 		"}\n";
+		// clang-format on
 		NkString out;
 		NkGuiDiag err;
 		const char *nom = "doc_2_Nk_07.nkgui";
 		if (!NkGRoundTrip(src, out, err)) {
-			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(),
-				   err.message.CStr(), err.line);
+			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(), err.message.CStr(), err.line);
 			++s_fail;
 		} else if (NkGFirstDiff(out, NkString(src)) >= 0) {
-			printf("  FAIL  %s : difference a l'octet %ld\n", nom,
-				   NkGFirstDiff(out, NkString(src)));
+			printf("  FAIL  %s : difference a l'octet %ld\n", nom, NkGFirstDiff(out, NkString(src)));
 			printf("    obtenu  : <<%s>>\n", out.CStr());
 			++s_fail;
 		} else {
@@ -129,19 +133,19 @@ static void L13_CorpusDesDocuments() {
 	}
 	{
 		const char *src =
+			// clang-format off
 		"nkgui 0.2\n"
 		"include \"Theme.nkgui\"\n"
 		"include \"Widgets/Inspecteur.nkgui\"\n";
+		// clang-format on
 		NkString out;
 		NkGuiDiag err;
 		const char *nom = "doc_2_Nk_08.nkgui";
 		if (!NkGRoundTrip(src, out, err)) {
-			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(),
-				   err.message.CStr(), err.line);
+			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(), err.message.CStr(), err.line);
 			++s_fail;
 		} else if (NkGFirstDiff(out, NkString(src)) >= 0) {
-			printf("  FAIL  %s : difference a l'octet %ld\n", nom,
-				   NkGFirstDiff(out, NkString(src)));
+			printf("  FAIL  %s : difference a l'octet %ld\n", nom, NkGFirstDiff(out, NkString(src)));
 			printf("    obtenu  : <<%s>>\n", out.CStr());
 			++s_fail;
 		} else {
@@ -150,6 +154,7 @@ static void L13_CorpusDesDocuments() {
 	}
 	{
 		const char *src =
+			// clang-format off
 		"nkgui 0.3\n"
 		"controller \"TransformInspector\" {\n"
 		"    callback OnPositionChanged(axis: Enum[X,Y,Z], value: Float) -> Void\n"
@@ -158,16 +163,15 @@ static void L13_CorpusDesDocuments() {
 		"}\n"
 		"\n"
 		"callback WarnHighValue() -> Void\n";
+		// clang-format on
 		NkString out;
 		NkGuiDiag err;
 		const char *nom = "doc_2_Nk_09.nkgui";
 		if (!NkGRoundTrip(src, out, err)) {
-			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(),
-				   err.message.CStr(), err.line);
+			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(), err.message.CStr(), err.line);
 			++s_fail;
 		} else if (NkGFirstDiff(out, NkString(src)) >= 0) {
-			printf("  FAIL  %s : difference a l'octet %ld\n", nom,
-				   NkGFirstDiff(out, NkString(src)));
+			printf("  FAIL  %s : difference a l'octet %ld\n", nom, NkGFirstDiff(out, NkString(src)));
 			printf("    obtenu  : <<%s>>\n", out.CStr());
 			++s_fail;
 		} else {
@@ -176,6 +180,7 @@ static void L13_CorpusDesDocuments() {
 	}
 	{
 		const char *src =
+			// clang-format off
 		"nkgui 0.3\n"
 		"widgets {\n"
 		"    VBox \"formulaire\" {\n"
@@ -194,16 +199,15 @@ static void L13_CorpusDesDocuments() {
 		"        }\n"
 		"    }\n"
 		"}\n";
+		// clang-format on
 		NkString out;
 		NkGuiDiag err;
 		const char *nom = "doc_9_Gr_01.nkgui";
 		if (!NkGRoundTrip(src, out, err)) {
-			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(),
-				   err.message.CStr(), err.line);
+			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(), err.message.CStr(), err.line);
 			++s_fail;
 		} else if (NkGFirstDiff(out, NkString(src)) >= 0) {
-			printf("  FAIL  %s : difference a l'octet %ld\n", nom,
-				   NkGFirstDiff(out, NkString(src)));
+			printf("  FAIL  %s : difference a l'octet %ld\n", nom, NkGFirstDiff(out, NkString(src)));
 			printf("    obtenu  : <<%s>>\n", out.CStr());
 			++s_fail;
 		} else {
@@ -212,6 +216,7 @@ static void L13_CorpusDesDocuments() {
 	}
 	{
 		const char *src =
+			// clang-format off
 		"nkgui 0.3\n"
 		"widgets {\n"
 		"    Button \"valider\" {\n"
@@ -231,16 +236,15 @@ static void L13_CorpusDesDocuments() {
 		"        }\n"
 		"    }\n"
 		"}\n";
+		// clang-format on
 		NkString out;
 		NkGuiDiag err;
 		const char *nom = "doc_9_Gr_02.nkgui";
 		if (!NkGRoundTrip(src, out, err)) {
-			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(),
-				   err.message.CStr(), err.line);
+			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(), err.message.CStr(), err.line);
 			++s_fail;
 		} else if (NkGFirstDiff(out, NkString(src)) >= 0) {
-			printf("  FAIL  %s : difference a l'octet %ld\n", nom,
-				   NkGFirstDiff(out, NkString(src)));
+			printf("  FAIL  %s : difference a l'octet %ld\n", nom, NkGFirstDiff(out, NkString(src)));
 			printf("    obtenu  : <<%s>>\n", out.CStr());
 			++s_fail;
 		} else {
@@ -249,6 +253,7 @@ static void L13_CorpusDesDocuments() {
 	}
 	{
 		const char *src =
+			// clang-format off
 		"nkgui 0.3\n"
 		"animation \"bouton_valider\" {\n"
 		"\n"
@@ -294,16 +299,15 @@ static void L13_CorpusDesDocuments() {
 		"        }\n"
 		"    }\n"
 		"}\n";
+		// clang-format on
 		NkString out;
 		NkGuiDiag err;
 		const char *nom = "doc_9_Gr_03.nkgui";
 		if (!NkGRoundTrip(src, out, err)) {
-			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(),
-				   err.message.CStr(), err.line);
+			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(), err.message.CStr(), err.line);
 			++s_fail;
 		} else if (NkGFirstDiff(out, NkString(src)) >= 0) {
-			printf("  FAIL  %s : difference a l'octet %ld\n", nom,
-				   NkGFirstDiff(out, NkString(src)));
+			printf("  FAIL  %s : difference a l'octet %ld\n", nom, NkGFirstDiff(out, NkString(src)));
 			printf("    obtenu  : <<%s>>\n", out.CStr());
 			++s_fail;
 		} else {
@@ -312,6 +316,7 @@ static void L13_CorpusDesDocuments() {
 	}
 	{
 		const char *src =
+			// clang-format off
 		"nkgui 0.3\n"
 		"fonts {\n"
 		"    font \"titre\" {\n"
@@ -347,16 +352,15 @@ static void L13_CorpusDesDocuments() {
 		"        }\n"
 		"    }\n"
 		"}\n";
+		// clang-format on
 		NkString out;
 		NkGuiDiag err;
 		const char *nom = "doc_9_Gr_04.nkgui";
 		if (!NkGRoundTrip(src, out, err)) {
-			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(),
-				   err.message.CStr(), err.line);
+			printf("  FAIL  %s refuse : %s %s (l.%u)\n", nom, err.code.CStr(), err.message.CStr(), err.line);
 			++s_fail;
 		} else if (NkGFirstDiff(out, NkString(src)) >= 0) {
-			printf("  FAIL  %s : difference a l'octet %ld\n", nom,
-				   NkGFirstDiff(out, NkString(src)));
+			printf("  FAIL  %s : difference a l'octet %ld\n", nom, NkGFirstDiff(out, NkString(src)));
 			printf("    obtenu  : <<%s>>\n", out.CStr());
 			++s_fail;
 		} else {
@@ -368,3 +372,5 @@ static void L13_CorpusDesDocuments() {
 // =============================================================================
 // Copyright (c) 2024-2026 Rihen. Tous droits reserves.
 // =============================================================================
+
+#endif // __NKENTSEU_SANDBOXNKARCHIVE_NKGUIDOCCORPUS_H__

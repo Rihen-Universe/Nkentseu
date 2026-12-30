@@ -1,27 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Tools/NkExplique/src/main.cpp : NkExplique, l'outil des vidéos explicatives de Rihen.
-//
-// POURQUOI (24/12/2026) : Rodolf veut des vidéos explicatives courtes (objets 3D sobres sur fond sombre, vues
-// éclatées, mots surlignés un à un, cartes de code, pastilles) RENDUES PAR NOTRE MOTEUR, pour présenter nos logiciels,
-// en deux formats : vertical (réseaux courts) et horizontal (YouTube). Un gabarit texte décrit la vidéo ; l'atelier
-// de NKCraft rend les images 3D (une vue par image) ; cet outil compose le reste et encode le film (NkH264Encoder).
-//
-// USAGE (toujours depuis la racine de Nkentseu) :
-//   NkExplique --formats <gabarit>                        les formats déclarés, un par ligne
-//   NkExplique --preparer <gabarit> <travail> [--format=<nom>] [--pas=<n>]
-//              écrit <travail>/atelier.txt et <travail>/atelier.env (la course de l'atelier de NKCraft) ; --pas=<n> :
-//              une vue toutes les n images (un aperçu)
-//   NkExplique --monter <gabarit> <travail> [--format=<nom>] [--sans-3d] [--images=<dossier>] [--planche=<png>]
-//              [--seule=<image>] [--sans-mp4]
-//              compose chaque image et encode le .mp4 (le nom du film reçoit _<format> s'il y en a plusieurs)
-//   NkExplique --projeter <gabarit> <image> x y z [--format=<nom>]
-//              le pixel où tombe le point (x, y, z) du document à cette image (le banc de projection le compare au
-//              rendu réel de l'atelier)
-//   NkExplique --banc=<dossier>                           le banc (0 = vert) ; contre-épreuves : NK_EXPLIQUE_MUTATION
-//
-// Le script tools/rendre.sh enchaîne le tout pour chaque format. Sans libc ni std:: : NkSortie, NkFile, NKMath.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkExplique, l'outil des vidéos explicatives de Rihen.
+ * @details POURQUOI (24/12/2026) : Rodolf veut des vidéos explicatives courtes (objets 3D sobres sur fond sombre, vues
+ *          éclatées, mots surlignés un à un, cartes de code, pastilles) RENDUES PAR NOTRE MOTEUR, pour présenter nos logiciels,
+ *          en deux formats : vertical (réseaux courts) et horizontal (YouTube). Un gabarit texte décrit la vidéo ; l'atelier
+ *          de NKCraft rend les images 3D (une vue par image) ; cet outil compose le reste et encode le film (NkH264Encoder).
+ *
+ *          USAGE (toujours depuis la racine de Nkentseu) :
+ *            NkExplique --formats <gabarit>                        les formats déclarés, un par ligne
+ *            NkExplique --preparer <gabarit> <travail> [--format=<nom>] [--pas=<n>]
+ *                       écrit <travail>/atelier.txt et <travail>/atelier.env (la course de l'atelier de NKCraft) ; --pas=<n> :
+ *                       une vue toutes les n images (un aperçu)
+ *            NkExplique --monter <gabarit> <travail> [--format=<nom>] [--sans-3d] [--images=<dossier>] [--planche=<png>]
+ *                       [--seule=<image>] [--sans-mp4]
+ *                       compose chaque image et encode le .mp4 (le nom du film reçoit _<format> s'il y en a plusieurs)
+ *            NkExplique --projeter <gabarit> <image> x y z [--format=<nom>]
+ *                       le pixel où tombe le point (x, y, z) du document à cette image (le banc de projection le compare au
+ *                       rendu réel de l'atelier)
+ *            NkExplique --banc=<dossier>                           le banc (0 = vert) ; contre-épreuves : NK_EXPLIQUE_MUTATION
+ *
+ *          Le script tools/rendre.sh enchaîne le tout pour chaque format. Sans libc ni std:: : NkSortie, NkFile, NKMath.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkExpliqueComposition.h"
 #include "NkExpliqueGabarit.h"
 #include "NkExpliqueTemps.h"
@@ -68,12 +70,15 @@ namespace {
 	}
 
 	int32 Usage() {
-		NkPrintfOutput("usage : NkExplique --formats <gabarit>\n"
+		NkPrintfOutput(
+			"usage : NkExplique --formats <gabarit>\n"
+			// clang-format off
 					   "        NkExplique --preparer <gabarit> <travail> [--format=<nom>] [--pas=<n>]\n"
 					   "        NkExplique --monter <gabarit> <travail> [--format=<nom>] [--sans-3d] [--images=<dossier>]\n"
 					   "                   [--planche=<png>] [--seule=<image>] [--sans-mp4]\n"
 					   "        NkExplique --projeter <gabarit> <image> x y z [--format=<nom>]\n"
 					   "        NkExplique --banc=<dossier>\n");
+		// clang-format on
 		return 1;
 	}
 
@@ -124,8 +129,8 @@ int main(int argc, char **argv) {
 			NkPrintfOutput("%s %d %d %d\n", g.formats[k].nom, g.formats[k].l, g.formats[k].h, g.formats[k].ips);
 		return 0;
 	}
-	NkPrintfOutput("[NkExplique] gabarit %s : format %s %dx%d a %d ips, %d plan(s), %d image(s)\n", pos[0], g.format, g.l, g.h,
-				   g.ips, (int)g.plans.Size(), ImagesTotales(g));
+	NkPrintfOutput("[NkExplique] gabarit %s : format %s %dx%d a %d ips, %d plan(s), %d image(s)\n", pos[0], g.format,
+				   g.l, g.h, g.ips, (int)g.plans.Size(), ImagesTotales(g));
 	if (Egal(argv[1], "--preparer")) {
 		if (pos.Size() < 2)
 			return Usage();

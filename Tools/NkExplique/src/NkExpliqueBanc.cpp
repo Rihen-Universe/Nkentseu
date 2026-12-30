@@ -1,23 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Tools/NkExplique/src/NkExpliqueBanc.cpp : le banc de NkExplique (NkExplique --banc=<dossier>), sans GPU.
-//
-// Un gabarit à DEUX formats (vertical 288x512, horizontal 512x288, 10 i/s) est écrit sur disque, relu, puis éprouvé :
-//   b1  les formats et les préfixes : chaque format garde SES lignes (clés de caméra, positions en %) ;
-//   b2  un nombre illisible fait refuser le gabarit, ligne nommée ;
-//   b3  les mots : le mot courant avance avec le temps, les morceaux sont coupés par « | » ;
-//   b4  la caméra passe par ses clés et ne saute pas entre deux images ;
-//   b5  un décalage va de 0 à d pendant son mouvement, puis il est GARDÉ ;
-//   b6  la projection : la cible tombe au centre, un point décalé à droite tombe où le calcul l'attend ;
-//   b7  la composition : le cadre du mot courant est peint (sa couleur autour du mot) ;
-//   b8  la liste de l'atelier : une vue par image, avec le décalage de l'instant ;
-//   b9  l'encodage : le .mp4 se relit avec le bon nombre d'images ;
-//   b10 le chemin du film : un nom relatif va dans le dossier de travail, un chemin absolu reste tel quel ;
-//   b11 sans sol, le fond uni du rendu 3D devient le dégradé du gabarit, l'objet reste tel quel ;
-//   b12 le trait d'une étiquette raccourcit quand son texte sortirait de l'image ;
-//   b13 les couleurs d'une carte de code (bloc de documentation, balises, mot-clé, fonction, constante).
-// Chaque contre-épreuve (NK_EXPLIQUE_MUTATION, voir NkExpliqueMutation.h) doit faire rougir au moins un critère.
-// =============================================================================
+/**
+ * @file NkExpliqueBanc.cpp
+ * @brief le banc de NkExplique (NkExplique --banc=<dossier>), sans GPU.
+ * @details Un gabarit à DEUX formats (vertical 288x512, horizontal 512x288, 10 i/s) est écrit sur disque, relu, puis éprouvé :
+ *            b1  les formats et les préfixes : chaque format garde SES lignes (clés de caméra, positions en %) ;
+ *            b2  un nombre illisible fait refuser le gabarit, ligne nommée ;
+ *            b3  les mots : le mot courant avance avec le temps, les morceaux sont coupés par « | » ;
+ *            b4  la caméra passe par ses clés et ne saute pas entre deux images ;
+ *            b5  un décalage va de 0 à d pendant son mouvement, puis il est GARDÉ ;
+ *            b6  la projection : la cible tombe au centre, un point décalé à droite tombe où le calcul l'attend ;
+ *            b7  la composition : le cadre du mot courant est peint (sa couleur autour du mot) ;
+ *            b8  la liste de l'atelier : une vue par image, avec le décalage de l'instant ;
+ *            b9  l'encodage : le .mp4 se relit avec le bon nombre d'images ;
+ *            b10 le chemin du film : un nom relatif va dans le dossier de travail, un chemin absolu reste tel quel ;
+ *            b11 sans sol, le fond uni du rendu 3D devient le dégradé du gabarit, l'objet reste tel quel ;
+ *            b12 le trait d'une étiquette raccourcit quand son texte sortirait de l'image ;
+ *            b13 les couleurs d'une carte de code (bloc de documentation, balises, mot-clé, fonction, constante).
+ *          Chaque contre-épreuve (NK_EXPLIQUE_MUTATION, voir NkExpliqueMutation.h) doit faire rougir au moins un critère.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkExpliqueComposition.h"
 #include "NkExpliqueGabarit.h"
 #include "NkExpliqueTemps.h"
@@ -37,6 +39,7 @@ namespace nkentseu {
 			}
 
 			const char *const kGabarit =
+				// clang-format off
 				"# banc de NkExplique : deux formats, une scene, des mots, une etiquette, une pastille, une carte\n"
 				"format vertical 288 512 10\n"
 				"format horizontal 512 288 10\n"
@@ -60,6 +63,7 @@ namespace nkentseu {
 				"horizontal: code 0 1 5% 30% 40% 50% \"// carte\" couleur 7AC943\n"
 				"| int32 a = 1;\n"
 				"| return a;\n";
+			// clang-format on
 
 		} // namespace
 
@@ -87,16 +91,18 @@ namespace nkentseu {
 			{
 				const bool ok = gv.l == 288 && gv.h == 512 && gh.l == 512 && gh.h == 288 && gv.groupes.Size() == 1 &&
 								gv.groupes[0].cles.Size() == 2 && gh.groupes[0].cles.Size() == 3 &&
-								Ecart(gv.plans[0].elements[1].x, 144.f) < 0.01f && Ecart(gh.plans[0].elements[1].x, 256.f) < 0.01f &&
-								gv.plans[1].elements.Size() == 2 && gh.plans[1].elements.Size() == 2 &&
-								gv.plans[1].elements[1].lignes.Size() == 2 && gh.plans[1].elements[1].lignes.Size() == 2 &&
+								Ecart(gv.plans[0].elements[1].x, 144.f) < 0.01f &&
+								Ecart(gh.plans[0].elements[1].x, 256.f) < 0.01f && gv.plans[1].elements.Size() == 2 &&
+								gh.plans[1].elements.Size() == 2 && gv.plans[1].elements[1].lignes.Size() == 2 &&
+								gh.plans[1].elements[1].lignes.Size() == 2 &&
 								Ecart(gh.plans[1].elements[1].l, 204.8f) < 0.01f;
 				critere("b1 formats et prefixes", ok,
-						NkString::Format("vertical %dx%d %d cle(s), horizontal %dx%d %d cle(s), pastille x %.1f / %.1f, "
-										 "plan deux %d / %d element(s)",
-										 gv.l, gv.h, (int)gv.groupes[0].cles.Size(), gh.l, gh.h, (int)gh.groupes[0].cles.Size(),
-										 (double)gv.plans[0].elements[1].x, (double)gh.plans[0].elements[1].x,
-										 (int)gv.plans[1].elements.Size(), (int)gh.plans[1].elements.Size()));
+						NkString::Format(
+							"vertical %dx%d %d cle(s), horizontal %dx%d %d cle(s), pastille x %.1f / %.1f, "
+							"plan deux %d / %d element(s)",
+							gv.l, gv.h, (int)gv.groupes[0].cles.Size(), gh.l, gh.h, (int)gh.groupes[0].cles.Size(),
+							(double)gv.plans[0].elements[1].x, (double)gh.plans[0].elements[1].x,
+							(int)gv.plans[1].elements.Size(), (int)gh.plans[1].elements.Size()));
 			}
 			// b2 un nombre illisible est refusé, ligne nommée
 			{
@@ -113,10 +119,12 @@ namespace nkentseu {
 				Mots m;
 				CouperMots(gv.plans[0].elements[0], m);
 				const int32 a = MotCourant(m, 0.05f), b = MotCourant(m, 1.0f), c = MotCourant(m, 1.95f);
-				const bool ok = m.mots.Size() == 3 && a == 0 && c == 2 && b >= 1 && m.morceau[2] == 1 && m.morceau[1] == 0;
-				critere("b3 mots", ok,
-						NkString::Format("%d mot(s), courant a 0,05 s : %d, a 1 s : %d, a 1,95 s : %d (attendus 0, >=1, 2)",
-										 (int)m.mots.Size(), a, b, c));
+				const bool ok =
+					m.mots.Size() == 3 && a == 0 && c == 2 && b >= 1 && m.morceau[2] == 1 && m.morceau[1] == 0;
+				critere(
+					"b3 mots", ok,
+					NkString::Format("%d mot(s), courant a 0,05 s : %d, a 1 s : %d, a 1,95 s : %d (attendus 0, >=1, 2)",
+									 (int)m.mots.Size(), a, b, c));
 			}
 			// b4 la caméra passe par ses clés, sans saut entre deux images
 			{
@@ -137,8 +145,9 @@ namespace nkentseu {
 				}
 				// 200 pas sur 2 s : une courbe douce bouge de quelques centimètres par pas, un saut de clé de mètres
 				critere("b4 camera douce", parCle && sautMax < 0.15f,
-						NkString::Format("oeil a la cle 1 s : %.3f %.3f (attendu 3 4) ; plus grand pas : %.3f m (borne 0,15)",
-										 (double)oe[0], (double)oe[2], (double)sautMax));
+						NkString::Format(
+							"oeil a la cle 1 s : %.3f %.3f (attendu 3 4) ; plus grand pas : %.3f m (borne 0,15)",
+							(double)oe[0], (double)oe[2], (double)sautMax));
 			}
 			// b5 le décalage va de 0 à d puis il est gardé
 			{
@@ -148,11 +157,12 @@ namespace nkentseu {
 				DecalageA(gr, "haut_*", 0.75f, d1);
 				DecalageA(gr, "haut_*", 1.5f, d2);
 				DecalageA(gr, "haut_*", 2.9f, d3); // dans le plan « deux » : le décalage est toujours là
-				const bool ok = Ecart(d0[1], 0.f) < 1e-5f && d1[1] > 0.1f && d1[1] < 0.5f && Ecart(d2[1], 0.6f) < 1e-5f &&
-								Ecart(d3[1], 0.6f) < 1e-5f;
+				const bool ok = Ecart(d0[1], 0.f) < 1e-5f && d1[1] > 0.1f && d1[1] < 0.5f &&
+								Ecart(d2[1], 0.6f) < 1e-5f && Ecart(d3[1], 0.6f) < 1e-5f;
 				critere("b5 decalage garde", ok,
-						NkString::Format("y a 0,4 s %.3f, 0,75 s %.3f, 1,5 s %.3f, 2,9 s %.3f (attendus 0, entre, 0,6, 0,6)",
-										 (double)d0[1], (double)d1[1], (double)d2[1], (double)d3[1]));
+						NkString::Format(
+							"y a 0,4 s %.3f, 0,75 s %.3f, 1,5 s %.3f, 2,9 s %.3f (attendus 0, entre, 0,6, 0,6)",
+							(double)d0[1], (double)d1[1], (double)d2[1], (double)d3[1]));
 			}
 			// b6 la projection
 			{
@@ -163,10 +173,11 @@ namespace nkentseu {
 				const bool b = Projeter(oe, ci, 50.f, 288, 512, p, x1, y1);
 				// attendu : x = l/2 (1 + (1/5) / (tan(a/2) x aspect)), tan(a/2) = 18/50, aspect = 288/512
 				const float32 attendu = 144.f * (1.f + 0.2f / (0.36f * 0.5625f));
-				critere("b6 projection", a && b && Ecart(x0, 144.f) < 0.01f && Ecart(y0, 256.f) < 0.01f && Ecart(x1, attendu) < 0.05f &&
-											 Ecart(y1, 256.f) < 0.01f,
-						NkString::Format("cible -> %.2f %.2f (attendu 144 256), point a droite -> %.2f (attendu %.2f)", (double)x0,
-										 (double)y0, (double)x1, (double)attendu));
+				critere("b6 projection",
+						a && b && Ecart(x0, 144.f) < 0.01f && Ecart(y0, 256.f) < 0.01f && Ecart(x1, attendu) < 0.05f &&
+							Ecart(y1, 256.f) < 0.01f,
+						NkString::Format("cible -> %.2f %.2f (attendu 144 256), point a droite -> %.2f (attendu %.2f)",
+										 (double)x0, (double)y0, (double)x1, (double)attendu));
 			}
 			// b7 la composition : le cadre du mot courant
 			{
@@ -183,13 +194,15 @@ namespace nkentseu {
 					for (int32 y = y0 < 0 ? 0 : y0; y < y1 && y < im.h; ++y)
 						for (int32 x = 0; x < im.l; ++x) {
 							const uint8 *p = im.P(x, y);
-							if (Ecart((float32)p[0], 200.f) < 30.f && Ecart((float32)p[1], 136.f) < 30.f && Ecart((float32)p[2], 90.f) < 30.f)
+							if (Ecart((float32)p[0], 200.f) < 30.f && Ecart((float32)p[1], 136.f) < 30.f &&
+								Ecart((float32)p[2], 90.f) < 30.f)
 								++cadre;
 						}
 					EcrirePng(im, NkString::Format("%s/banc_image12.png", dossier).CStr());
 				}
 				critere("b7 cadre du mot", ok && cadre > 40,
-						NkString::Format("%d pixel(s) de la couleur du cadre autour de la ligne des mots (borne 40)", cadre));
+						NkString::Format("%d pixel(s) de la couleur du cadre autour de la ligne des mots (borne 40)",
+										 cadre));
 			}
 			// b8 la liste de l'atelier
 			{
@@ -203,7 +216,8 @@ namespace nkentseu {
 					if ((s == liste.CStr() || s[-1] == '\n') && s[0] == 'c' && s[1] == 'a' && s[2] == 'm')
 						++cameras;
 					// l'image 20 (2 s, plan « deux ») porte le décalage gardé de 0,6 m
-					if (s[0] == 'f' && s[1] == '0' && s[2] == '0' && s[3] == '0' && s[4] == '2' && s[5] == '0' && s[6] == ' ') {
+					if (s[0] == 'f' && s[1] == '0' && s[2] == '0' && s[3] == '0' && s[4] == '2' && s[5] == '0' &&
+						s[6] == ' ') {
 						const char *q = s;
 						while (*q && *q != '\n') {
 							if (q[0] == '0' && q[1] == '.' && q[2] == '6' && q[3] == '0' && q[4] == '0')
@@ -214,8 +228,8 @@ namespace nkentseu {
 				}
 				const int32 attendues = ImagesTotales(gv);
 				critere("b8 liste de l'atelier", ecrite && cameras == attendues && decaleVu,
-						NkString::Format("%d vue(s) « camera » pour %d image(s) ; decalage 0,600 a l'image 20 : %s", cameras, attendues,
-										 decaleVu ? "oui" : "non"));
+						NkString::Format("%d vue(s) « camera » pour %d image(s) ; decalage 0,600 a l'image 20 : %s",
+										 cameras, attendues, decaleVu ? "oui" : "non"));
 			}
 			// b9 l'encodage
 			{
@@ -233,7 +247,8 @@ namespace nkentseu {
 				}
 				const int32 attendues = ImagesTotales(gh);
 				critere("b9 encodage", code == 0 && n == attendues,
-						NkString::Format("code %d, %d image(s) relue(s) dans %s (attendues %d)", code, n, film.CStr(), attendues));
+						NkString::Format("code %d, %d image(s) relue(s) dans %s (attendues %d)", code, n, film.CStr(),
+										 attendues));
 			}
 			// b10 le film d'un nom relatif va dans le dossier de travail, jamais à côté du gabarit (le dépôt)
 			{
@@ -245,7 +260,8 @@ namespace nkentseu {
 				ga.sortieRelative = false;
 				const NkString absolu = CheminFilm(ga, travail.CStr());
 				critere("b10 chemin du film", gh.sortieRelative && film == attendu && absolu == ga.sortie,
-						NkString::Format("relatif -> %s (attendu %s) ; absolu -> %s", film.CStr(), attendu.CStr(), absolu.CStr()));
+						NkString::Format("relatif -> %s (attendu %s) ; absolu -> %s", film.CStr(), attendu.CStr(),
+										 absolu.CStr()));
 			}
 			// b11 sans sol, le fond uni du rendu 3D devient le dégradé ; l'objet reste tel quel
 			{
@@ -268,7 +284,8 @@ namespace nkentseu {
 				Image avec, sans;
 				avec.Creer(gs.l, gs.h);
 				sans.Creer(gs.l, gs.h);
-				ok = ok && c1.Ouvrir(gs, e) && c2.Ouvrir(gs, e) && c1.Composer(0, chemin.CStr(), avec) && c2.Composer(0, nullptr, sans);
+				ok = ok && c1.Ouvrir(gs, e) && c2.Ouvrir(gs, e) && c1.Composer(0, chemin.CStr(), avec) &&
+					 c2.Composer(0, nullptr, sans);
 				int32 fond = 0, fondJuste = 0;
 				for (int32 y = 260; ok && y < 470; y += 7)
 					for (int32 x = 4; x < gs.l; x += 7) {
@@ -288,14 +305,16 @@ namespace nkentseu {
 			// b12 le trait d'une étiquette raccourcit quand son texte sortirait de l'image
 			{
 				// texte de 165 px à droite d'un point en x = 850, trait écrit de 70 : 850 + 70 + 12 + 165 = 1097 > 1056
-				const float32 b1 = BoutDuTrait(850.f, 70.f, 1.f, 1080, 165.f);	 // attendu 1080 - 24 - 12 - 165 = 879
-				const float32 b2 = BoutDuTrait(500.f, 70.f, 1.f, 1080, 165.f);	 // la place suffit : 570
-				const float32 b3 = BoutDuTrait(120.f, -90.f, 1.f, 1920, 200.f); // à gauche : 24 + 12 + 200 = 236 > 104 -> 104
+				const float32 b1 = BoutDuTrait(850.f, 70.f, 1.f, 1080, 165.f); // attendu 1080 - 24 - 12 - 165 = 879
+				const float32 b2 = BoutDuTrait(500.f, 70.f, 1.f, 1080, 165.f); // la place suffit : 570
+				const float32 b3 =
+					BoutDuTrait(120.f, -90.f, 1.f, 1920, 200.f); // à gauche : 24 + 12 + 200 = 236 > 104 -> 104
 				const float32 b4 = BoutDuTrait(300.f, -90.f, 1.f, 1920, 200.f); // 300 - 90 = 210 < 236 -> 236
-				critere("b12 trait raccourci", Ecart(b1, 879.f) < 0.01f && Ecart(b2, 570.f) < 0.01f && Ecart(b3, 104.f) < 0.01f &&
-												  Ecart(b4, 236.f) < 0.01f,
-						NkString::Format("bouts %.1f %.1f %.1f %.1f (attendus 879 570 104 236)", (double)b1, (double)b2, (double)b3,
-										 (double)b4));
+				critere("b12 trait raccourci",
+						Ecart(b1, 879.f) < 0.01f && Ecart(b2, 570.f) < 0.01f && Ecart(b3, 104.f) < 0.01f &&
+							Ecart(b4, 236.f) < 0.01f,
+						NkString::Format("bouts %.1f %.1f %.1f %.1f (attendus 879 570 104 236)", (double)b1, (double)b2,
+										 (double)b3, (double)b4));
 			}
 			// b13 (24/12, v2) les couleurs d'une carte de code : un bloc de documentation est gris avec ses balises à
 			// part ; dans le code, le mot-clé, la fonction et la constante en capitales ont chacun la leur
@@ -310,8 +329,10 @@ namespace nkentseu {
 				const int32 g5 = GenreDuCode(sig, 46); // « noexcept » : mot-clé (1)
 				const int32 g6 = GenreDuCode(ret, 21); // « DEG_TO_RAD » : constante (7)
 				const int32 g7 = GenreDuCode(ret, 12); // « degrees » : texte (0)
-				critere("b13 couleurs du code", g1 == 6 && g2 == 5 && g3 == 1 && g4 == 2 && g5 == 1 && g6 == 7 && g7 == 0,
-						NkString::Format("genres %d %d %d %d %d %d %d (attendus 6 5 1 2 1 7 0)", g1, g2, g3, g4, g5, g6, g7));
+				critere("b13 couleurs du code",
+						g1 == 6 && g2 == 5 && g3 == 1 && g4 == 2 && g5 == 1 && g6 == 7 && g7 == 0,
+						NkString::Format("genres %d %d %d %d %d %d %d (attendus 6 5 1 2 1 7 0)", g1, g2, g3, g4, g5, g6,
+										 g7));
 			}
 			NkPrintfOutput("[banc] BILAN : %d vert(s), %d rouge(s)\n", verts, rouges);
 			return rouges == 0 ? 0 : 1;

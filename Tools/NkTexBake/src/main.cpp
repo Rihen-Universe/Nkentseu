@@ -1,24 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkTexBake — LE FOUR
-//
-// Prend une image (PNG, JPEG, BMP, TGA, HDR, QOI, WebP…) et produit un actif
-// `.nktex` : pixels DEJA dans la disposition que le GPU accepte, mipmaps
-// precalculees, en-tete decrivant format, dimensions, espace colorimetrique et
-// mode d'adressage. Le moteur le televerse alors sans decoder quoi que ce soit.
-//
-//   NkTexBake <entree> [-o sortie.nktex] [--nom /Textures/Bois]
-//             [--usage couleur|donnee] [--cible <plateforme>]
-//             [--sans-mips] [--adressage repeat|clamp|mirror]
-//
-// `--usage` est le reglage qui compte, et il n'a rien d'esthetique : une carte
-// de COULEUR (albedo, emission) s'echantillonne en sRGB, une DONNEE (normale,
-// rugosite, metallique, occlusion) doit rester lineaire — la deliner l'abime.
-// Par defaut on devine depuis le nom du fichier, et on DIT ce qu'on a devine.
-//
-// ⚠️ `--cible` : ce que chaque plateforme accepterait, et ce que ce four sait
-// faire aujourd'hui, ne sont pas la meme chose. Voir `--cible aide`.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkTexBake — LE FOUR
+ * @details Prend une image (PNG, JPEG, BMP, TGA, HDR, QOI, WebP…) et produit un actif
+ *          `.nktex` : pixels DEJA dans la disposition que le GPU accepte, mipmaps
+ *          precalculees, en-tete decrivant format, dimensions, espace colorimetrique et
+ *          mode d'adressage. Le moteur le televerse alors sans decoder quoi que ce soit.
+ *
+ *            NkTexBake <entree> [-o sortie.nktex] [--nom /Textures/Bois]
+ *                      [--usage couleur|donnee] [--cible <plateforme>]
+ *                      [--sans-mips] [--adressage repeat|clamp|mirror]
+ *
+ *          `--usage` est le reglage qui compte, et il n'a rien d'esthetique : une carte
+ *          de COULEUR (albedo, emission) s'echantillonne en sRGB, une DONNEE (normale,
+ *          rugosite, metallique, occlusion) doit rester lineaire — la deliner l'abime.
+ *          Par defaut on devine depuis le nom du fichier, et on DIT ce qu'on a devine.
+ *
+ *          ⚠️ `--cible` : ce que chaque plateforme accepterait, et ce que ce four sait
+ *          faire aujourd'hui, ne sont pas la meme chose. Voir `--cible aide`.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKImage/Core/NkTextureOven.h"
 #include "NKImage/Core/NkBlockCompress.h"
 #include "NKFileSystem/NkDirectory.h"
@@ -71,6 +73,7 @@ namespace {
 		for (const Target &c : kTargets)
 			std::printf("  %-12s %-34s %s\n", c.name, c.wouldAccept, c.pourquoi);
 		std::printf("\n  CE QUE CE FOUR LIVRE, pour TOUTES les cibles : pixels bruts au format du\n"
+					// clang-format off
 					"  GPU + mipmaps precalculees. C'est le gain de DECODAGE, entier.\n"
 					"  CE QU'IL NE FAIT PAS : la compression par blocs. Elle donnerait le gain de\n"
 					"  VRAM, et elle n'est pas un travail de format mais un travail de RHI :\n"
@@ -78,6 +81,7 @@ namespace {
 					"  et la taille de televersement seraient nuls dans les quatre dorsaux.\n"
 					"  Les codes sont deja reserves dans le format : le jour ou le RHI saura les\n"
 					"  televerser, un actif ecrit aujourd'hui n'aura pas a changer de version.\n");
+		// clang-format on
 	}
 
 	bool Contains(const char *s, const char *pattern) {
@@ -88,11 +92,11 @@ namespace {
 	// supposition silencieuse sur l'espace colorimetrique produit des normales
 	// delinees que personne ne relie a leur cause.
 	bool GuessColor(const char *path, const char **reason) {
-		static const char *kDataTags[] = {"normal", "_nrm", "rough", "metal", "_orm", "occlusion",
-										 "_ao",	   "ao.",  "gloss", "spec",	 "height",	 "displac",
-										 "bump",   "mask", "data",
-										 // (16/12) nos cartes portent des noms francais (NKTexture, espace « Textures »)
-										 "hauteur", "rugos", "masque"};
+		static const char *kDataTags[] = {
+			"normal", "_nrm", "rough", "metal", "_orm", "occlusion", "_ao", "ao.", "gloss", "spec", "height", "displac",
+			"bump", "mask", "data",
+			// (16/12) nos cartes portent des noms francais (NKTexture, espace « Textures »)
+			"hauteur", "rugos", "masque"};
 		for (const char *m : kDataTags) {
 			if (Contains(path, m)) {
 				*reason = m;
@@ -105,6 +109,7 @@ namespace {
 
 	void Usage() {
 		std::printf("NkTexBake — le four a textures de Nkentseu\n\n"
+					// clang-format off
 					"  NkTexBake <entree> [options]\n\n"
 					"  -o, --sortie <f>        fichier de sortie (defaut : entree + .nktex)\n"
 					"      --nom <chemin>      chemin logique de l'actif (defaut : /Textures/<nom>)\n"
@@ -127,6 +132,7 @@ namespace {
 					"                          (PSNR et ecart max) — pour decider par la mesure\n"
 					"                          plutot que par une regle generale\n"
 					"  -h, --help\n");
+		// clang-format on
 	}
 
 	// Extension reconnue comme image d'entree. On ne cuit pas un `.nktex` ni un
@@ -177,14 +183,13 @@ namespace {
 		}
 		NkString logical = NkString("/Cache/");
 		logical.Append(NkString::Fmtf("%016llX", (unsigned long long)fingerprint).View());
-		if (!NkWriteTextureAsset(payload.Data(), payload.Size(), path.CStr(), logical.View(),
-								  NkStringView(input), nullptr, &err)) {
+		if (!NkWriteTextureAsset(payload.Data(), payload.Size(), path.CStr(), logical.View(), NkStringView(input),
+								 nullptr, &err)) {
 			std::printf("[NkTexBake] REFUS a l'ecriture : %s\n", err.CStr());
 			return -1;
 		}
 		if (bavard)
-			std::printf("[NkTexBake] %s -> %s (%.2f Mo)\n", input, path.CStr(),
-						double(payload.Size()) / 1048576.0);
+			std::printf("[NkTexBake] %s -> %s (%.2f Mo)\n", input, path.CStr(), double(payload.Size()) / 1048576.0);
 		return 0;
 	}
 
@@ -211,7 +216,10 @@ int main(int argc, char **argv) {
 
 	for (int i = 1; i < argc; ++i) {
 		const char *a = argv[i];
-		auto next = [&](void) -> const char * { return (i + 1 < argc) ? argv[++i] : nullptr; };
+		auto next = [&](void) -> const char * {
+			// Argument suivant de la ligne de commande, ou nul.
+			return (i + 1 < argc) ? argv[++i] : nullptr;
+		};
 
 		if (std::strcmp(a, "-h") == 0 || std::strcmp(a, "--help") == 0) {
 			Usage();
@@ -293,10 +301,12 @@ int main(int argc, char **argv) {
 			std::printf("[NkTexBake] image illisible\n");
 			return 1;
 		}
-		NkImage ra = (ia.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) ? ia.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGBA32)
-																	: ia.Copy();
-		NkImage rb = (ib.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) ? ib.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGBA32)
-																	: ib.Copy();
+		NkImage ra = (ia.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32)
+						 ? ia.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGBA32)
+						 : ia.Copy();
+		NkImage rb = (ib.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32)
+						 ? ib.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGBA32)
+						 : ib.Copy();
 		if (!ra.IsValid() || !rb.IsValid() || ra.Width() != rb.Width() || ra.Height() != rb.Height()) {
 			std::printf("[NkTexBake] dimensions differentes ou conversion impossible : %dx%d contre %dx%d\n",
 						ia.Width(), ia.Height(), ib.Width(), ib.Height());
@@ -318,8 +328,8 @@ int main(int argc, char **argv) {
 				++blacksB;
 		}
 		const float64 n = double(nk_size(ra.Width()) * nk_size(ra.Height()));
-		std::printf("%s\n  contre %s\n  %dx%d  PSNR %6.2f dB  ecart max %3u  noirs %.1f%% contre %.1f%%\n",
-					comparerA, comparerB, ra.Width(), ra.Height(), psnr, worst, 100.0 * double(blacksA) / n,
+		std::printf("%s\n  contre %s\n  %dx%d  PSNR %6.2f dB  ecart max %3u  noirs %.1f%% contre %.1f%%\n", comparerA,
+					comparerB, ra.Width(), ra.Height(), psnr, worst, 100.0 * double(blacksA) / n,
 					100.0 * double(blacksB) / n);
 		return 0;
 	}
@@ -369,12 +379,12 @@ int main(int argc, char **argv) {
 		NkBlockCompress::DecodeBC1(blocks.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()), decode);
 		const float64 psnr =
 			NkBlockCompress::PSNR(serre.Data(), decode.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()));
-		const nk_uint32 worst =
-			NkBlockCompress::MaxDifference(serre.Data(), decode.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()));
+		const nk_uint32 worst = NkBlockCompress::MaxDifference(serre.Data(), decode.Data(), nk_uint32(src->Width()),
+															   nk_uint32(src->Height()));
 
 		const bool normal = NkTextureOven::LooksLikeNormalMap(*src);
-		std::printf("%-52s %5dx%-5d %dc alpha=%-5s normale=%-3s PSNR %6.2f dB  ecart %3u  %7.2f -> %6.2f Mo\n",
-					input, src->Width(), src->Height(), img.Channels(), usefulAlpha ? "UTILE" : "plein",
+		std::printf("%-52s %5dx%-5d %dc alpha=%-5s normale=%-3s PSNR %6.2f dB  ecart %3u  %7.2f -> %6.2f Mo\n", input,
+					src->Width(), src->Height(), img.Channels(), usefulAlpha ? "UTILE" : "plein",
 					normal ? "OUI" : "non", psnr, worst, double(serre.Size()) / 1048576.0,
 					double(blocks.Size()) / 1048576.0);
 		return 0;
@@ -509,8 +519,8 @@ int main(int argc, char **argv) {
 	}
 
 	NkAssetId id;
-	if (!NkWriteTextureAsset(payload.Data(), payload.Size(), outputPath.CStr(), logical.View(),
-							  NkStringView(input), &id, &err)) {
+	if (!NkWriteTextureAsset(payload.Data(), payload.Size(), outputPath.CStr(), logical.View(), NkStringView(input),
+							 &id, &err)) {
 		std::printf("[NkTexBake] REFUS a l'ecriture : %s\n", err.CStr());
 		return 1;
 	}

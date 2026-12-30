@@ -1,21 +1,20 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Sandbox/System/NKLoggerSilence/src/main.cpp
-//
-// BANC : « logger.Debug() n'affiche rien, et meme std::cout n'affiche rien ».
-//
-// Il ne corrige rien : il MESURE, et il ecrit ce qu'il mesure sur stdout, sur
-// stderr, et dans un fichier temoin. Chaque ligne porte un marqueur que le
-// script de lecture retrouve. Ce qui n'apparait PAS est aussi une mesure : le
-// script compte les marqueurs attendus et nomme ceux qui manquent.
-//
-// Trois questions, trois sections :
-//   (A) y a-t-il une console, et stdout est-il tamponne ?
-//   (B) que fait std::cout / printf sans vidage, dans une boucle qui ne
-//       rend jamais la main ?
-//   (C) que fait NKLogger sans configuration : combien de puits, quel
-//       niveau, quel message sort ou ne sort pas ?
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief BANC : « logger.Debug() n'affiche rien, et meme std::cout n'affiche rien ».
+ * @details Il ne corrige rien : il MESURE, et il ecrit ce qu'il mesure sur stdout, sur
+ *          stderr, et dans un fichier temoin. Chaque ligne porte un marqueur que le
+ *          script de lecture retrouve. Ce qui n'apparait PAS est aussi une mesure : le
+ *          script compte les marqueurs attendus et nomme ceux qui manquent.
+ *
+ *          Trois questions, trois sections :
+ *            (A) y a-t-il une console, et stdout est-il tamponne ?
+ *            (B) que fait std::cout / printf sans vidage, dans une boucle qui ne
+ *                rend jamais la main ?
+ *            (C) que fait NKLogger sans configuration : combien de puits, quel
+ *                niveau, quel message sort ou ne sort pas ?
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // ORDRE DES INCLUSIONS, ET IL COMPTE : NkLog.h definit la MACRO `logger`.
 // NkRegistry.h, lui, nomme `logger` un PARAMETRE (`Register(... logger)`).
@@ -135,12 +134,12 @@ int main(int argc, char **argv) {
 		HANDLE hOut = ::GetStdHandle(STD_OUTPUT_HANDLE);
 		const DWORD typeOut = (hOut && hOut != INVALID_HANDLE_VALUE) ? ::GetFileType(hOut) : 0;
 		// FILE_TYPE_CHAR=2 (console), FILE_TYPE_DISK=1 (fichier), FILE_TYPE_PIPE=3 (tube)
-		const char *nomType = (typeOut == 2) ? "CHAR(console)"
-							: (typeOut == 1) ? "DISK(fichier)"
-							: (typeOut == 3) ? "PIPE(tube)"
-											 : "INCONNU";
-		::snprintf(tampon, sizeof(tampon), "[BRUT] A01 GetStdHandle=%p GetFileType=%lu %s\n",
-				   (void *)hOut, (unsigned long)typeOut, nomType);
+		const char *nomType = (typeOut == 2)   ? "CHAR(console)"
+							  : (typeOut == 1) ? "DISK(fichier)"
+							  : (typeOut == 3) ? "PIPE(tube)"
+											   : "INCONNU";
+		::snprintf(tampon, sizeof(tampon), "[BRUT] A01 GetStdHandle=%p GetFileType=%lu %s\n", (void *)hOut,
+				   (unsigned long)typeOut, nomType);
 		EcrireSansTampon(tampon);
 
 		const HWND fenetreConsole = ::GetConsoleWindow();
@@ -195,8 +194,7 @@ int main(int argc, char **argv) {
 		char tampon[256];
 		NkLog &journal = NkLog::Instance();
 		::snprintf(tampon, sizeof(tampon), "[BRUT] C00 GetSinkCount=%llu GetLevel=%s\n",
-				   (unsigned long long)journal.GetSinkCount(),
-				   NkLogLevelToString(journal.GetLevel()));
+				   (unsigned long long)journal.GetSinkCount(), NkLogLevelToString(journal.GetLevel()));
 		EcrireSansTampon(tampon);
 	}
 
@@ -254,7 +252,8 @@ int main(int argc, char **argv) {
 				break;
 			}
 #else
-			if (tours > 15) break;
+			if (tours > 15)
+				break;
 #endif
 		}
 		char tampon[128];
@@ -265,7 +264,7 @@ int main(int argc, char **argv) {
 	// On NE vide PAS explicitement : la sortie normale du programme le fera.
 	// C'est exactement la difference avec une boucle de jeu qui ne finit pas.
 	EcrireSansTampon("[BRUT] Z99 fin de main\n");
-	
+
 #if defined(_WIN32)
 	// Relecture de l'ecran AVANT la sortie du programme : la libc n'a encore
 	// rien vide, donc ce fichier contient EXACTEMENT ce que l'utilisateur voit.
