@@ -593,7 +593,7 @@ namespace nkentseu {
 		return "Cocoa";
 	}
 
-	void NkEventSystem::Enqueue_Public(NkEvent &evt, NkWindowId winId) {
+	void NkEventSystem::EnqueuePublic(NkEvent &evt, NkWindowId winId) {
 		Enqueue(evt, winId);
 	}
 

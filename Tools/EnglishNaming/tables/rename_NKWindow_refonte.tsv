@@ -1,0 +1,111 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKWindow : noms, table préparée hors de l'arbre (29/12/2026)
+NKWindow	struct	(anonymous)::Bac	NkBac	Kernel/Runtime/NKWindow/tests/test_bindings_text.cpp	
+NKWindow	parameter	fenetreNative	nativeWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.h	
+NKWindow	struct	nkentseu::(anonymous)::Buffer	NkBuffer	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkCrashWatcher.cpp	
+NKWindow	class	nkentseu::(anonymous)::CaptureCallback	NkCaptureCallback	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	class	nkentseu::(anonymous)::ControllerCallback	NkControllerCallback	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	class	nkentseu::(anonymous)::EnvironmentCallback	NkEnvironmentCallback	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	struct	nkentseu::(anonymous)::Frame	NkFrame	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkCrashWatcher.cpp	
+NKWindow	local	nkentseu::(anonymous)::NameFrames()::classe	className	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkCrashWatcher.cpp	
+NKWindow	class	nkentseu::(anonymous)::NavigationCallback	NkNavigationCallback	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::OpenWindow()::(lambda)::operator()()::classe	className	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkCrashWatcher.cpp	
+NKWindow	class	nkentseu::(anonymous)::ScriptCallback	NkScriptCallback	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	class	nkentseu::(anonymous)::SourceCallback	NkSourceCallback	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	class	nkentseu::(anonymous)::TitleCallback	NkTitleCallback	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	function	nkentseu::NkChargementEnCours	NkLoadingInProgress		
+NKWindow	function	nkentseu::NkDI_FillSnapshot	NkDIFillSnapshot		
+NKWindow	function	nkentseu::NkDI_NormAxis	NkDINormAxis		
+NKWindow	method	nkentseu::NkEventSystem::Enqueue_Public	EnqueuePublic		
+NKWindow	function	nkentseu::NkInitialise	NkInitialize		
+NKWindow	parameter	nkentseu::NkSetLoadingFrameCallback()::utilisateur	userData	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.h	
+NKWindow	method	nkentseu::NkWESystem::Initialise	Initialize		
+NKWindow	function	nkentseu::NkWin32_CurrentMods	NkWin32CurrentMods		
+NKWindow	function	nkentseu::NkWin32_LeftButtonHeld	NkWin32LeftButtonHeld		
+NKWindow	function	nkentseu::NkWin32_MutationSnap	NkWin32MutationSnap		
+NKWindow	function	nkentseu::NkWin32_ProcessMessage	NkWin32ProcessMessage		
+NKWindow	function	nkentseu::NkWin32_VkeyToNkKey	NkWin32VkeyToNkKey		
+NKWindow	local	nkentseu::NkWinRTGamepad::Init()::classe	className	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
+NKWindow	function	nkentseu::NkXI_Deadzone	NkXIDeadzone		
+NKWindow	function	nkentseu::NkXI_NormAxis	NkXINormAxis		
+NKWindow	function	nkentseu::NkXI_Trigger	NkXITrigger		
+NKWindow	parameter	utilisateur	userData	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.h	
+NKWindow	token	NkAndroidFilDeLaFenetre	NkAndroidWindowThread	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	NkAndroidFilDeLaFenetre	NkAndroidWindowThread	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	NkAndroidBilanAttente	NkAndroidWaitReport	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	NkAndroidBilanAttente	NkAndroidWaitReport	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	touches	keyCount	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	touches	keyCount	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	commandes	commands	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	commandes	commands	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	dernierePompeMs	lastPumpMs	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	derniereImageMs	lastFrameMs	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	fenetreImage	frameWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	largeurImage	frameWidth	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	hauteurImage	frameHeight	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	debutMs	startMs	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	pireTrouMs	worstGapMs	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	pireAvant	worstBefore	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	pireApres	worstAfter	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	dernierLieu	lastPlace	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	touches0	keyCount0	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	commandes0	commandCount0	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	livresDernierePompe	deliveredLastPump	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	touchersRemisDernierePompe	touchesDeliveredLastPump	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	Etat	State	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	etat	state	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	Egal	Equals	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	valeur	value	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	Nom	Name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	PomperDepuisAttente	PumpFromWait	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	depuis	since	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	fenetre	window	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	changee	changed	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	gTouchersRemisAuJeu	gTouchesDeliveredToGame	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	NkAndroidRejouerAttente	NkAndroidReplayWait	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	nbCommandes	commandTotal	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	commandesVues	commandsSeen	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	gAttente	gWait	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	OnAttenteAppCmd	OnWaitAppCmd	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	OnAttenteInputEvent	OnWaitInputEvent	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	cmdAvant	previousCmd	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	entreeAvant	previousInput	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	NK_COCOA_PLACEMENT_CENTRER	NK_COCOA_PLACEMENT_CENTER	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Cocoa/NkCocoaTitleBar.h	
+NKWindow	token	NK_COCOA_PLACEMENT_CENTRER	NK_COCOA_PLACEMENT_CENTER	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Cocoa/NkCocoaWindow.mm	
+NKWindow	token	secondes	seconds	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Cocoa/NkCocoaWindow.mm	
+NKWindow	token	depart	startTime	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Cocoa/NkCocoaWindow.mm	
+NKWindow	token	bilan	report	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Cocoa/NkCocoaWindow.mm	
+NKWindow	token	kXFaux	kXFalse	Kernel/Runtime/NKWindow/tests/test_icon_x11.cpp	
+NKWindow	token	Ecarts	Deviations	Kernel/Runtime/NKWindow/tests/test_icon_x11.cpp	
+NKWindow	token	ecarts	deviations	Kernel/Runtime/NKWindow/tests/test_icon_x11.cpp	
+NKWindow	token	touchers	touchCount	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	livres	delivered	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	touchersRemis	touchesDelivered	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp	
+NKWindow	token	touchers	touchCount	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.h	
+NKWindow	token	touchers	touchCount	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	livres	delivered	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	touchersRemis	touchesDelivered	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	detruite	destroyed	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	
+NKWindow	token	g_ios_args	gIosArgs	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkUikit.h	globale de l entree iOS (non compilee sous Windows)
+NKWindow	token	g_watchos_args	gWatchosArgs	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkWatchOS.h	globale de l entree watchOS (non compilee sous Windows)
+NKWindow	field	nkentseu::NkWindowData::mParentHwnd	ParentHwnd		
+NKWindow	field	nkentseu::NkWindowData::mUtilityOwner	UtilityOwner		
+NKWindow	field	nkentseu::NkWindowData::mModalOwner	ModalOwner		
+NKWindow	field	nkentseu::NkWindowData::mHInstance	HInstance		
+NKWindow	field	nkentseu::NkWindowData::mDwStyle	DwStyle		
+NKWindow	field	nkentseu::NkWindowData::mDwExStyle	DwExStyle		
+NKWindow	field	nkentseu::NkWindowData::mDmScreen	DmScreen		
+NKWindow	field	nkentseu::NkWindowData::mTaskbarList	TaskbarList		
+NKWindow	field	nkentseu::NkWindowData::mIconSmall	IconSmall		
+NKWindow	field	nkentseu::NkWindowData::mIconBig	IconBig		
+NKWindow	field	nkentseu::NkWindowData::mPrevWndProc	PrevWndProc		
+NKWindow	field	nkentseu::NkWindowData::mPrevUserData	PrevUserData		
+NKWindow	field	nkentseu::NkWindowData::mMouseTracking	MouseTracking		
+NKWindow	field	nkentseu::NkWindowData::mMaxBtn	MaxBtn		
+NKWindow	field	nkentseu::NkWindowData::mMaxBtnValid	MaxBtnValid		
+NKWindow	field	nkentseu::NkWindowData::mMaxBtnHover	MaxBtnHover		
+NKWindow	field	nkentseu::(anonymous)::NkWin32EvtData::mRawInputRegistered	RawInputRegistered	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKWindow	field	nkentseu::(anonymous)::NkWin32EvtData::mPrevMouseX	PrevMouseX	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKWindow	field	nkentseu::(anonymous)::NkWin32EvtData::mPrevMouseY	PrevMouseY	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKWindow	token	Initialise	Initialize	Kernel/Runtime/NKWindow/tests/test_icon_x11.cpp	NkWESystem::Initialise dans le banc X11 (non compile sous Windows)

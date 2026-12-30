@@ -126,13 +126,13 @@ namespace nkentseu {
 						t.pose = true;
 						p.phase = NkTouchPhase::NK_TouchPhase_Began;
 						NkTouchBeginEvent e(&p, 1u);
-						NkEvents().Enqueue_Public(e, window.GetId());
+						NkEvents().EnqueuePublic(e, window.GetId());
 						logger.Info("[nkcanvasapp] --toucher : pose en ({0}, {1}) a {2} s", p.clientX, p.clientY, time);
 					} else {
 						t.lifted = true;
 						p.phase = NkTouchPhase::NK_TouchPhase_Ended;
 						NkTouchEndEvent e(&p, 1u);
-						NkEvents().Enqueue_Public(e, window.GetId());
+						NkEvents().EnqueuePublic(e, window.GetId());
 					}
 				}
 			}

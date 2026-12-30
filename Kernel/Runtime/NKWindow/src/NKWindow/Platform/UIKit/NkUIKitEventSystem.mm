@@ -10,7 +10,7 @@
 // RunLoop CFRunLoop pour pomper les événements en attente.
 //
 // Les événements touch sont produits par NkUIKitWindow via une UIView dédiée
-// déléguées et injectées dans NkEventSystem via Enqueue_Public().
+// déléguées et injectées dans NkEventSystem via EnqueuePublic().
 // =============================================================================
 
 #import <UIKit/UIKit.h>
@@ -97,10 +97,10 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Enqueue_Public — exposé pour les UIView delegates
+	// EnqueuePublic — exposé pour les UIView delegates
 	// =============================================================================
 
-	void NkEventSystem::Enqueue_Public(NkEvent &evt, NkWindowId winId) {
+	void NkEventSystem::EnqueuePublic(NkEvent &evt, NkWindowId winId) {
 		Enqueue(evt, winId);
 	}
 

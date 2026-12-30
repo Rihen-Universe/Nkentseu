@@ -79,7 +79,7 @@ namespace nkentseu {
 		return sInstance;
 	}
 
-	bool NkWESystem::Initialise(const NkAppData &data) {
+	bool NkWESystem::Initialize(const NkAppData &data) {
 		if (mInitialised)
 			return true;
 		mAppData = data;

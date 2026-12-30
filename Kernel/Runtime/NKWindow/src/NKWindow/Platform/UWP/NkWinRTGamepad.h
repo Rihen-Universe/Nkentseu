@@ -211,9 +211,9 @@ namespace nkentseu {
 				if (f.roInitialize != nullptr) {
 					f.roInitialize(RO_INIT_MULTITHREADED);
 				}
-				HSTRING classe = nullptr;
+				HSTRING className = nullptr;
 				const wchar_t *name = L"Windows.Gaming.Input.Gamepad";
-				if (FAILED(f.windowsCreateString(name, static_cast<UINT32>(::wcslen(name)), &classe))) {
+				if (FAILED(f.windowsCreateString(name, static_cast<UINT32>(::wcslen(name)), &className))) {
 					return false;
 				}
 				// {8BBCE529-D49C-39E9-9560-E47DDE96B7C8} : IGamepadStatics, ecrit en
@@ -221,9 +221,9 @@ namespace nkentseu {
 				static const IID kIGamepadStatics = {
 					0x8bbce529, 0xd49c, 0x39e9, {0x95, 0x60, 0xe4, 0x7d, 0xde, 0x96, 0xb7, 0xc8}};
 				const HRESULT hr =
-					f.roGetActivationFactory(classe, kIGamepadStatics, reinterpret_cast<void **>(&mStatics));
+					f.roGetActivationFactory(className, kIGamepadStatics, reinterpret_cast<void **>(&mStatics));
 				if (f.windowsDeleteString != nullptr) {
-					f.windowsDeleteString(classe);
+					f.windowsDeleteString(className);
 				}
 				return SUCCEEDED(hr) && mStatics != nullptr;
 			}

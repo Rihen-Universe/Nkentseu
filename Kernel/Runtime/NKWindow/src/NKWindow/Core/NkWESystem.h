@@ -9,7 +9,7 @@
 // =============================================================================
 // NkWESystem.h
 // Point d'entrée global du framework NkWindow.
-//   NkInitialise(data);  <- initialise plateforme + event system
+//   NkInitialize(data);  <- initialise plateforme + event system
 //   NkClose();           <- libère tout proprement
 //
 // NkWESystem est le propriétaire unique de NkEventSystem.
@@ -23,7 +23,7 @@
  * @brief Point d'entrée global de NKWindow : cycle de vie, propriétaire unique du système d'événements, des manettes,
  * des actions et axes, et registre des fenêtres.
  * @ingroup NKWindow
- * @note NkInitialise(data) initialise la plateforme et le système d'événements ; NkClose() libère tout. NkEventSystem
+ * @note NkInitialize(data) initialise la plateforme et le système d'événements ; NkClose() libère tout. NkEventSystem
  * n'est plus un singleton : il vit dans NkWESystem, qui seul tient la liste des fenêtres.
  */
 
@@ -116,7 +116,7 @@ namespace nkentseu {
 			 * @note Sous Windows, OleInitialize est appelé ici une seule fois pour tout le processus, avant toute
 			 * création de fenêtre ou de DropTarget.
 			 */
-			bool Initialise(const NkAppData &data = {});
+			bool Initialize(const NkAppData &data = {});
 			/**
 			 * @fn Close
 			 * @brief Libère tout proprement.
@@ -352,13 +352,13 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 
 	/**
-	 * @fn NkInitialise
+	 * @fn NkInitialize
 	 * @brief Initialise NKWindow : raccourci vers NkWESystem::Instance().Initialise.
 	 * @param data Réglages de démarrage.
 	 * @return true si l'initialisation a réussi.
 	 */
-	inline bool NkInitialise(const NkAppData &data = {}) {
-		return NkWESystem::Instance().Initialise(data);
+	inline bool NkInitialize(const NkAppData &data = {}) {
+		return NkWESystem::Instance().Initialize(data);
 	}
 
 	/**

@@ -43,7 +43,7 @@
  *
  * CONTRAINTES :
  *   - NkWindow::Create() doit être capable de créer plusieurs fenêtres
- *     (NkAppData::enableMultiWindow = true dans NkInitialise)
+ *     (NkAppData::enableMultiWindow = true dans NkInitialize)
  *   - Chaque viewport secondaire a son propre contexte GPU (device partagé)
  *   - Max 16 viewports secondaires simultanés
  */

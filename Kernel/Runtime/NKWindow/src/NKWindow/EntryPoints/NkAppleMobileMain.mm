@@ -90,7 +90,7 @@ namespace nkentseu {
 			NkWindow *w = NkWESystem::Instance().GetWindowAt(i);
 			if (w != nullptr && w->IsOpen()) {
 				TEvent event;
-				NkWESystem::Events().Enqueue_Public(event, w->GetId());
+				NkWESystem::Events().EnqueuePublic(event, w->GetId());
 			}
 		}
 	}

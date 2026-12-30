@@ -189,7 +189,7 @@ namespace {
 			bool ok = false;
 
 			Bench() {
-				NkWESystem::Instance().Initialise();
+				NkWESystem::Instance().Initialize();
 				NkWindowConfig cfg;
 				cfg.title = "NKCanvas_Tests glyphes logiciel";
 				cfg.width = WIDTH;

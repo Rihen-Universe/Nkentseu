@@ -421,18 +421,18 @@ namespace nkentseu {
 			// --- Pont public pour les callbacks statiques platform (Wayland, Android, WASM, UIKit) ---
 			// Les listeners/callbacks statiques n'ont pas accès aux membres privés ;
 			// ils passent par cette fonction qui délègue à Enqueue().
-			void Enqueue_Public(NkEvent &evt, NkWindowId winId);
+			void EnqueuePublic(NkEvent &evt, NkWindowId winId);
 
 			// ── EMETTRE SES PROPRES EVENEMENTS (26/09) ────────────────────────
 			//
 			// Demande par Rodolf : « est-ce que l'utilisateur peut creer ou
 			// declencher lui-meme les evenements au lieu de passer par les reels ? »
-			// Le mecanisme existait — `Enqueue_Public` — mais sous un nom qui
+			// Le mecanisme existait — `EnqueuePublic` — mais sous un nom qui
 			// annonce un pont interne pour les dorsaux. Un appelant ne pouvait pas
 			// deviner qu'il lui etait destine.
 			//
 			// `PostEvent` est ce meme geste, nomme pour celui qui l'emploie.
-			// `Enqueue_Public` reste : les dorsaux l'appellent, et rien de ce qui
+			// `EnqueuePublic` reste : les dorsaux l'appellent, et rien de ce qui
 			// existe ne change de nom.
 			//
 			// ⚠️ DEUX GESTES QUI NE SE RESSEMBLENT PAS :
@@ -449,14 +449,14 @@ namespace nkentseu {
 			// ⚠️ UN NkCustomPtrEvent NE TRANSPORTE QU'UN POINTEUR : ce qu'il vise
 			//    doit survivre jusqu'a la lecture, qui arrive au tour SUIVANT.
 			void PostEvent(NkEvent &evt, NkWindowId winId = NK_INVALID_WINDOW_ID) {
-				Enqueue_Public(evt, winId);
+				EnqueuePublic(evt, winId);
 			}
 
 			template <typename T> void PostEvent(T &&evt, NkWindowId winId = NK_INVALID_WINDOW_ID) {
 				static_assert(traits::NkIsBaseOf_v<NkEvent, traits::NkDecay_t<T>>,
 							  "PostEvent: T doit deriver de NkEvent");
 				NkEvent &base = evt;
-				Enqueue_Public(base, winId);
+				EnqueuePublic(base, winId);
 			}
 
 			// --- Input state / info ---
@@ -609,7 +609,7 @@ namespace nkentseu {
 			struct NkEventSystemData *mData = nullptr;
 
 			// Enqueue est protected pour que les classes derivees platform
-			// puissent soumettre des evenements directement (evite Enqueue_Public).
+			// puissent soumettre des evenements directement (evite EnqueuePublic).
 			void Enqueue(NkEvent &evt, NkWindowId winId);
 
 		private:

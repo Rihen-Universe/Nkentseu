@@ -226,22 +226,22 @@ namespace nkentseu {
 			switch (raw.type) {
 				case OH_NATIVEXCOMPONENT_DOWN: {
 					NkTouchBeginEvent evt(points, count);
-					NkWESystem::Events().Enqueue_Public(evt, win->GetId());
+					NkWESystem::Events().EnqueuePublic(evt, win->GetId());
 					break;
 				}
 				case OH_NATIVEXCOMPONENT_MOVE: {
 					NkTouchMoveEvent evt(points, count);
-					NkWESystem::Events().Enqueue_Public(evt, win->GetId());
+					NkWESystem::Events().EnqueuePublic(evt, win->GetId());
 					break;
 				}
 				case OH_NATIVEXCOMPONENT_UP: {
 					NkTouchEndEvent evt(points, count);
-					NkWESystem::Events().Enqueue_Public(evt, win->GetId());
+					NkWESystem::Events().EnqueuePublic(evt, win->GetId());
 					break;
 				}
 				case OH_NATIVEXCOMPONENT_CANCEL: {
 					NkTouchCancelEvent evt(points, count);
-					NkWESystem::Events().Enqueue_Public(evt, win->GetId());
+					NkWESystem::Events().EnqueuePublic(evt, win->GetId());
 					break;
 				}
 				default:

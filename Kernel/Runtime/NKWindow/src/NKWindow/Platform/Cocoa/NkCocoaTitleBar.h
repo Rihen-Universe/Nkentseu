@@ -75,7 +75,7 @@ namespace nkentseu {
 		NK_COCOA_PLACEMENT_LEFT = 0, ///< moitie gauche de l'ecran
 		NK_COCOA_PLACEMENT_RIGHT,	 ///< moitie droite de l'ecran
 		NK_COCOA_PLACEMENT_FILL,	 ///< tout l'ecran utile (le zoom du Mac : Maximize)
-		NK_COCOA_PLACEMENT_CENTRER	 ///< meme taille, au centre
+		NK_COCOA_PLACEMENT_CENTER	 ///< meme taille, au centre
 	};
 
 	/// Passe une fenetre SANS CADRE (`frame = false`) en barre de titre integree. Idempotent. Rend faux si la fenetre

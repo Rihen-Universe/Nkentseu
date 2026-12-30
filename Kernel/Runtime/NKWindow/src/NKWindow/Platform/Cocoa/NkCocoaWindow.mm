@@ -308,7 +308,7 @@ namespace nkentseu {
 	if (!win)
 		return YES;
 	nkentseu::NkWindowCloseEvent e(false);
-	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	nkentseu::NkWESystem::Events().EnqueuePublic(e, win->GetId());
 	return NO;
 }
 
@@ -319,7 +319,7 @@ namespace nkentseu {
 		return;
 	nkentseu::NkCocoaHideSystemButtons(win->mData.mNSWindow); // (17/12/2026, M1) AppKit peut les remontrer
 	nkentseu::NkWindowFocusGainedEvent e;
-	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	nkentseu::NkWESystem::Events().EnqueuePublic(e, win->GetId());
 }
 
 - (void)windowDidResignKey:(NSNotification *)notification {
@@ -328,7 +328,7 @@ namespace nkentseu {
 	if (!win)
 		return;
 	nkentseu::NkWindowFocusLostEvent e;
-	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	nkentseu::NkWESystem::Events().EnqueuePublic(e, win->GetId());
 }
 
 // Passage d'un ecran Retina a un ecran externe (ou l'inverse) : l'echelle du
@@ -347,7 +347,7 @@ namespace nkentseu {
 		win->mData.mMetalLayer.contentsScale = scale;
 	}
 	nkentseu::NkWindowDpiEvent e(static_cast<float>(scale), prec, static_cast<nkentseu::uint32>(scale * 96.0));
-	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	nkentseu::NkWESystem::Events().EnqueuePublic(e, win->GetId());
 }
 
 - (void)windowDidMiniaturize:(NSNotification *)notification {
@@ -356,7 +356,7 @@ namespace nkentseu {
 	if (!win)
 		return;
 	nkentseu::NkWindowMinimizeEvent e;
-	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	nkentseu::NkWESystem::Events().EnqueuePublic(e, win->GetId());
 }
 
 - (void)windowDidDeminiaturize:(NSNotification *)notification {
@@ -365,7 +365,7 @@ namespace nkentseu {
 	if (!win)
 		return;
 	nkentseu::NkWindowRestoreEvent e;
-	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	nkentseu::NkWESystem::Events().EnqueuePublic(e, win->GetId());
 }
 
 // (14/12/2026, nkcode-mac) LE PLEIN ECRAN DEMANDE PAR LE SYSTEME (bouton vert, menu Fenetre, Fn+F) : l'etat suivi
@@ -384,7 +384,7 @@ namespace nkentseu {
 	win->mData.mFullscreen = true;
 	win->ConfigData().fullscreen = true;
 	nkentseu::NkWindowFullscreenEvent e;
-	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	nkentseu::NkWESystem::Events().EnqueuePublic(e, win->GetId());
 }
 
 - (void)windowDidExitFullScreen:(NSNotification *)notification {
@@ -397,7 +397,7 @@ namespace nkentseu {
 	win->mData.mFullscreen = false;
 	win->ConfigData().fullscreen = false;
 	nkentseu::NkWindowWindowedEvent e;
-	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	nkentseu::NkWESystem::Events().EnqueuePublic(e, win->GetId());
 }
 
 - (void)windowWillStartLiveResize:(NSNotification *)notification {
@@ -406,7 +406,7 @@ namespace nkentseu {
 	if (!win)
 		return;
 	nkentseu::NkWindowResizeBeginEvent e;
-	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	nkentseu::NkWESystem::Events().EnqueuePublic(e, win->GetId());
 	// (17/12/2026, M1) L'appui en cours appartient au systeme (la pompe ne le transmet pas) ; une minuterie DANS le
 	// mode de suivi rend une image meme quand la souris s'arrete (windowDidResize ne vient qu'au mouvement).
 	self.resizesSeen = self.resizesSeen + 1;
@@ -450,7 +450,7 @@ namespace nkentseu {
 	win->ConfigData().height = newH;
 
 	nkentseu::NkWindowResizeEvent e(newW, newH, prevW, prevH);
-	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	nkentseu::NkWESystem::Events().EnqueuePublic(e, win->GetId());
 	[self nkRenderResizeFrame:NO]; // (17/12/2026, M1) pendant le suivi seulement (inLiveResize) ; sinon rien
 }
 
@@ -460,7 +460,7 @@ namespace nkentseu {
 	if (!win)
 		return;
 	nkentseu::NkWindowResizeEndEvent e;
-	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	nkentseu::NkWESystem::Events().EnqueuePublic(e, win->GetId());
 	if (self.resizeTimer != nil) { // (17/12/2026, M1) fin du suivi : plus d'image par minuterie
 		[self.resizeTimer invalidate];
 		self.resizeTimer = nil;
@@ -473,7 +473,7 @@ namespace nkentseu {
 	if (!win)
 		return;
 	nkentseu::NkWindowMoveBeginEvent e;
-	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	nkentseu::NkWESystem::Events().EnqueuePublic(e, win->GetId());
 }
 
 - (void)windowDidMove:(NSNotification *)notification {
@@ -493,9 +493,9 @@ namespace nkentseu {
 
 	nkentseu::NkWindowMoveEvent mv(static_cast<nkentseu::int32>(frame.origin.x),
 								   static_cast<nkentseu::int32>(frame.origin.y));
-	nkentseu::NkWESystem::Events().Enqueue_Public(mv, win->GetId());
+	nkentseu::NkWESystem::Events().EnqueuePublic(mv, win->GetId());
 	nkentseu::NkWindowMoveEndEvent e;
-	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	nkentseu::NkWESystem::Events().EnqueuePublic(e, win->GetId());
 }
 
 @end
@@ -538,7 +538,7 @@ namespace nkentseu {
 				f->Maximize();
 			break;
 		case 5:
-			(void)nkentseu::NkCocoaTitleBarPlace(*f, nkentseu::NkCocoaPlacement::NK_COCOA_PLACEMENT_CENTRER);
+			(void)nkentseu::NkCocoaTitleBarPlace(*f, nkentseu::NkCocoaPlacement::NK_COCOA_PLACEMENT_CENTER);
 			break;
 		default:
 			break;
@@ -839,7 +839,7 @@ namespace nkentseu {
 							  NkDisplayInfo info = self->GetCurrentMonitor();
 							  NkSystemDisplayEvent evt(NkDisplayChange::NK_DisplayChange_Resolution_Changed, info,
 													   self->GetId());
-							  NkWESystem::Events().Enqueue_Public(evt, self->GetId());
+							  NkWESystem::Events().EnqueuePublic(evt, self->GetId());
 							}];
 			}
 
@@ -863,11 +863,11 @@ namespace nkentseu {
 		mIsOpen = true;
 
 		NkWindowCreateEvent createEvent(mData.mWidth, mData.mHeight);
-		NkWESystem::Events().Enqueue_Public(createEvent, mId);
+		NkWESystem::Events().EnqueuePublic(createEvent, mId);
 
 		if (mData.mVisible) {
 			NkWindowShownEvent shownEvent;
-			NkWESystem::Events().Enqueue_Public(shownEvent, mId);
+			NkWESystem::Events().EnqueuePublic(shownEvent, mId);
 		}
 
 		// (14/12/2026) NK_SONDE_FENETRE_MAC : l'etat d'AVANT (une fenetre sans cadre naît Borderless). Sinon : rien.
@@ -888,7 +888,7 @@ namespace nkentseu {
 		const NkWindowId closingId = mId;
 
 		NkWindowCloseEvent closeEvent(false);
-		NkWESystem::Events().Enqueue_Public(closeEvent, closingId);
+		NkWESystem::Events().EnqueuePublic(closeEvent, closingId);
 
 		@autoreleasepool {
 			if (mData.mScreenObserver) {
@@ -915,7 +915,7 @@ namespace nkentseu {
 		}
 
 		NkWindowDestroyEvent destroyEvent;
-		NkWESystem::Events().Enqueue_Public(destroyEvent, closingId);
+		NkWESystem::Events().EnqueuePublic(destroyEvent, closingId);
 
 		NkWESystem::Instance().UnregisterWindow(closingId);
 
@@ -1157,7 +1157,7 @@ namespace nkentseu {
 		mConfig.height = mData.mHeight;
 
 		NkWindowResizeEvent resizeEvent(mData.mWidth, mData.mHeight, oldW, oldH);
-		NkWESystem::Events().Enqueue_Public(resizeEvent, mId);
+		NkWESystem::Events().EnqueuePublic(resizeEvent, mId);
 	}
 
 	void NkWindow::SetPosition(int32 x, int32 y) {
@@ -1179,11 +1179,11 @@ namespace nkentseu {
 		if (visible) {
 			[mData.mNSWindow makeKeyAndOrderFront:nil];
 			NkWindowShownEvent event;
-			NkWESystem::Events().Enqueue_Public(event, mId);
+			NkWESystem::Events().EnqueuePublic(event, mId);
 		} else {
 			[mData.mNSWindow orderOut:nil];
 			NkWindowHiddenEvent event;
-			NkWESystem::Events().Enqueue_Public(event, mId);
+			NkWESystem::Events().EnqueuePublic(event, mId);
 		}
 	}
 
@@ -1262,10 +1262,10 @@ namespace nkentseu {
 
 		if (fullscreen) {
 			NkWindowFullscreenEvent event;
-			NkWESystem::Events().Enqueue_Public(event, mId);
+			NkWESystem::Events().EnqueuePublic(event, mId);
 		} else {
 			NkWindowWindowedEvent event;
-			NkWESystem::Events().Enqueue_Public(event, mId);
+			NkWESystem::Events().EnqueuePublic(event, mId);
 		}
 	}
 
@@ -1887,7 +1887,7 @@ namespace nkentseu {
 			case NkCocoaPlacement::NK_COCOA_PLACEMENT_RIGHT:
 				n.size.width = useful.size.width - half;
 				break;
-			case NkCocoaPlacement::NK_COCOA_PLACEMENT_CENTRER:
+			case NkCocoaPlacement::NK_COCOA_PLACEMENT_CENTER:
 			default:
 				n.size.width = f.size.width < useful.size.width ? f.size.width : useful.size.width;
 				n.size.height = f.size.height < useful.size.height ? f.size.height : useful.size.height;
@@ -1906,7 +1906,7 @@ namespace nkentseu {
 				n.origin.x = NSMaxX(useful) - n.size.width;
 				n.origin.y = NSMaxY(useful) - n.size.height;
 				break;
-			case NkCocoaPlacement::NK_COCOA_PLACEMENT_CENTRER:
+			case NkCocoaPlacement::NK_COCOA_PLACEMENT_CENTER:
 			default:
 				n.origin.x = floor(useful.origin.x + (useful.size.width - n.size.width) / 2.0);
 				n.origin.y = floor(useful.origin.y + (useful.size.height - n.size.height) / 2.0);
@@ -1917,7 +1917,7 @@ namespace nkentseu {
 			const bool alreadyPlaced = d.place && NkCocoaNearFrames(f, d.placedFrame);
 			if (!alreadyPlaced) // de gauche a droite : le cadre d'avant reste celui d'avant la PREMIERE place
 				d.frameBeforePlacement = ([w isZoomed] && d.hasFrameBeforeMaximized) ? d.frameBeforeMaximized : f;
-			d.place = (placement != NkCocoaPlacement::NK_COCOA_PLACEMENT_CENTRER) ? YES : NO;
+			d.place = (placement != NkCocoaPlacement::NK_COCOA_PLACEMENT_CENTER) ? YES : NO;
 			d.placedFrame = n;
 		}
 		[w setFrame:n display:YES animate:YES];
@@ -2005,8 +2005,8 @@ namespace nkentseu {
 		return probe && probe[0] && probe[0] != '0';
 	}
 
-	static void NkCocoaProbeWait(double secondes) {
-		[[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:secondes]];
+	static void NkCocoaProbeWait(double seconds) {
+		[[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:seconds]];
 	}
 
 	static NkWindow *NkCocoaProbeAlive(NkWindow *f) {
@@ -2037,8 +2037,8 @@ namespace nkentseu {
 
 	// Un appui, un glisser en 12 pas, un relachement, sur un fil a part (la boucle principale doit tourner pour les
 	// recevoir). Les points sont convertis AVANT, sur le fil principal (NSScreen n'est pas lisible ailleurs).
-	static void NkCocoaProbeGesture(NSPoint depart, NSPoint arrival, double delay) {
-		const CGPoint a = NkCocoaToQuartz(depart);
+	static void NkCocoaProbeGesture(NSPoint startTime, NSPoint arrival, double delay) {
+		const CGPoint a = NkCocoaToQuartz(startTime);
 		const CGPoint b = NkCocoaToQuartz(arrival);
 		dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
 		  usleep(static_cast<useconds_t>(delay * 1000000.0));
@@ -2086,7 +2086,7 @@ namespace nkentseu {
 	// entre les deux clics) s'y arretait apres le premier, et le second clic, puis le geste suivant, tombaient dans la
 	// boucle d'apres (run 50100576141 : « appui=2 glisse=21 »).
 	static NkCocoaProbeSummary NkCocoaProbeLoop(NkWindow *f, double duration, int when, int releases) {
-		NkCocoaProbeSummary bilan;
+		NkCocoaProbeSummary report;
 		NSDate *end = [NSDate dateWithTimeIntervalSinceNow:duration];
 		bool finished = false;
 		while (!finished && [end timeIntervalSinceNow] > 0.0) {
@@ -2096,28 +2096,28 @@ namespace nkentseu {
 													inMode:NSDefaultRunLoopMode
 												   dequeue:YES];
 				if (ev == nil) {
-					finished = bilan.releases >= releases && bilan.presses == bilan.releases;
+					finished = report.releases >= releases && report.presses == report.releases;
 				} else {
 					const NSEventType t = [ev type];
 					if (t == NSEventTypeLeftMouseDown)
-						++bilan.presses;
+						++report.presses;
 					else if (t == NSEventTypeLeftMouseDragged)
-						++bilan.dragged;
+						++report.dragged;
 					else if (t == NSEventTypeLeftMouseUp)
-						++bilan.releases;
+						++report.releases;
 					NkCocoaPumpEnter();
 					[NSApp sendEvent:ev];
 					NkCocoaPumpExit();
 					const bool trigger =
 						(when == 1 && t == NSEventTypeLeftMouseDown) || (when == 2 && t == NSEventTypeLeftMouseDragged);
-					if (!bilan.started && trigger) {
-						bilan.started = true;
+					if (!report.started && trigger) {
+						report.started = true;
 						f->BeginDragMove();
 					}
 				}
 			}
 		}
-		return bilan;
+		return report;
 	}
 
 	// (17/12/2026) LES RESTES DU GESTE D'AVANT (un relachement tardif, des evenements rendus par AppKit)

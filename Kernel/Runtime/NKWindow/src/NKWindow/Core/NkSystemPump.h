@@ -35,14 +35,14 @@ namespace nkentseu {
 	/// constant) nomme l'appelant dans le bilan du chargement. Au plus une lecture toutes les 15 ms.
 	void NkPumpSystemEvents(const char *lieu = nullptr) noexcept;
 
-	/// Le rappel de l'image de chargement : `fenetreNative` (ANativeWindow* sur Android) et sa taille actuelle.
-	using NkLoadingFrameCallback = void (*)(void *utilisateur, void *fenetreNative, int32 width, int32 height);
+	/// Le rappel de l'image de chargement : `nativeWindow` (ANativeWindow* sur Android) et sa taille actuelle.
+	using NkLoadingFrameCallback = void (*)(void *userData, void *nativeWindow, int32 width, int32 height);
 
 	/// Pose le rappel (début du chargement) ou le retire (nullptr : fin du chargement, bilan au journal).
-	void NkSetLoadingFrameCallback(NkLoadingFrameCallback callback, void *utilisateur) noexcept;
+	void NkSetLoadingFrameCallback(NkLoadingFrameCallback callback, void *userData) noexcept;
 
 	/// Vrai entre la pose et le retrait du rappel.
-	bool NkChargementEnCours() noexcept;
+	bool NkLoadingInProgress() noexcept;
 } // namespace nkentseu
 
 #endif // __NKENTSEU_NKWINDOW_NKSYSTEMPUMP_H__

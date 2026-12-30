@@ -455,7 +455,7 @@ namespace nkentseu {
 		mPumping = false;
 	}
 
-	void NkEventSystem::Enqueue_Public(NkEvent &evt, NkWindowId winId) {
+	void NkEventSystem::EnqueuePublic(NkEvent &evt, NkWindowId winId) {
 		Enqueue(evt, winId);
 	}
 

@@ -360,7 +360,7 @@ namespace nkentseu {
 		const float scaleDelta = (newScale > prevScale) ? (newScale - prevScale) : (prevScale - newScale);
 		if (newScale > 0.0f && scaleDelta > 0.001f) {
 			NkWindowDpiEvent dpiEvt(newScale, prevScale, dpi);
-			NkWESystem::Events().Enqueue_Public(dpiEvt, win->GetId());
+			NkWESystem::Events().EnqueuePublic(dpiEvt, win->GetId());
 		}
 #endif
 
@@ -377,7 +377,7 @@ namespace nkentseu {
 		}
 
 		NkWindowSurfaceCreatedEvent evt(static_cast<uint32>(w), static_cast<uint32>(h));
-		NkWESystem::Events().Enqueue_Public(evt, win->GetId());
+		NkWESystem::Events().EnqueuePublic(evt, win->GetId());
 
 		// … et le MEME evenement qu'Android emet dans ce cas (APP_CMD_INIT_WINDOW).
 		//
@@ -392,7 +392,7 @@ namespace nkentseu {
 		// Emettre les deux aligne HarmonyOS sur Android sans qu'aucune
 		// application ait a distinguer les deux plateformes.
 		NkWindowShownEvent shown;
-		NkWESystem::Events().Enqueue_Public(shown, win->GetId());
+		NkWESystem::Events().EnqueuePublic(shown, win->GetId());
 	}
 
 	/**
@@ -426,7 +426,7 @@ namespace nkentseu {
 
 		if (win->mData.mWidth != ow || win->mData.mHeight != oh) {
 			NkWindowResizeEvent evt(win->mData.mWidth, win->mData.mHeight, ow, oh);
-			NkWESystem::Events().Enqueue_Public(evt, win->GetId());
+			NkWESystem::Events().EnqueuePublic(evt, win->GetId());
 		}
 	}
 
@@ -454,14 +454,14 @@ namespace nkentseu {
 		}
 
 		NkWindowSurfaceDestroyedEvent evt;
-		NkWESystem::Events().Enqueue_Public(evt, win->GetId());
+		NkWESystem::Events().EnqueuePublic(evt, win->GetId());
 
 		// Pendant du Shown emis a la creation : c'est sur Hidden que les
 		// applications cessent de rendre (Android fait de meme sur
 		// APP_CMD_TERM_WINDOW). Sans lui, elles continuaient de dessiner dans une
 		// surface deja detruite.
 		NkWindowHiddenEvent hidden;
-		NkWESystem::Events().Enqueue_Public(hidden, win->GetId());
+		NkWESystem::Events().EnqueuePublic(hidden, win->GetId());
 	}
 
 	// =========================================================================
@@ -486,7 +486,7 @@ namespace nkentseu {
 			win->mData.mOrientation = o;
 
 			NkWindowOrientationChangedEvent evt(o, deg);
-			NkWESystem::Events().Enqueue_Public(evt, win->GetId());
+			NkWESystem::Events().EnqueuePublic(evt, win->GetId());
 		}
 	}
 
@@ -533,7 +533,7 @@ namespace nkentseu {
 			ins.left = left;
 
 			NkWindowSafeAreaChangedEvent evt(ins);
-			NkWESystem::Events().Enqueue_Public(evt, win->GetId());
+			NkWESystem::Events().EnqueuePublic(evt, win->GetId());
 		}
 	}
 
@@ -552,7 +552,7 @@ namespace nkentseu {
 			win->mData.mVirtualKeyboardHeight = height;
 
 			NkWindowVirtualKeyboardChangedEvent evt(visible, height);
-			NkWESystem::Events().Enqueue_Public(evt, win->GetId());
+			NkWESystem::Events().EnqueuePublic(evt, win->GetId());
 		}
 	}
 
@@ -568,7 +568,7 @@ namespace nkentseu {
 			win->mData.mMinimized = true;
 
 			NkWindowMinimizeEvent evt;
-			NkWESystem::Events().Enqueue_Public(evt, win->GetId());
+			NkWESystem::Events().EnqueuePublic(evt, win->GetId());
 		}
 	}
 
@@ -587,7 +587,7 @@ namespace nkentseu {
 			win->mData.mMinimized = false;
 
 			NkWindowMaximizeEvent evt;
-			NkWESystem::Events().Enqueue_Public(evt, win->GetId());
+			NkWESystem::Events().EnqueuePublic(evt, win->GetId());
 		}
 	}
 
@@ -604,7 +604,7 @@ namespace nkentseu {
 			win->mData.mMaximized = false;
 
 			NkWindowRestoreEvent evt;
-			NkWESystem::Events().Enqueue_Public(evt, win->GetId());
+			NkWESystem::Events().EnqueuePublic(evt, win->GetId());
 		}
 	}
 
@@ -620,10 +620,10 @@ namespace nkentseu {
 
 			if (focused) {
 				NkWindowFocusGainedEvent e;
-				NkWESystem::Events().Enqueue_Public(e, win->GetId());
+				NkWESystem::Events().EnqueuePublic(e, win->GetId());
 			} else {
 				NkWindowFocusLostEvent e;
-				NkWESystem::Events().Enqueue_Public(e, win->GetId());
+				NkWESystem::Events().EnqueuePublic(e, win->GetId());
 			}
 		}
 	}
@@ -747,16 +747,16 @@ namespace nkentseu {
 		}
 
 		NkWindowCreateEvent ce(static_cast<uint32>(mData.mWidth), static_cast<uint32>(mData.mHeight));
-		NkWESystem::Events().Enqueue_Public(ce, mId);
+		NkWESystem::Events().EnqueuePublic(ce, mId);
 
 		if (adoptedPendingSurface) {
 			NkWindowSurfaceCreatedEvent sce(static_cast<uint32>(mData.mWidth), static_cast<uint32>(mData.mHeight));
-			NkWESystem::Events().Enqueue_Public(sce, mId);
+			NkWESystem::Events().EnqueuePublic(sce, mId);
 		}
 
 		if (config.visible) {
 			NkWindowShownEvent se;
-			NkWESystem::Events().Enqueue_Public(se, mId);
+			NkWESystem::Events().EnqueuePublic(se, mId);
 		}
 
 		return true;
@@ -773,10 +773,10 @@ namespace nkentseu {
 		const NkWindowId cid = mId;
 
 		NkWindowCloseEvent ce(false);
-		NkWESystem::Events().Enqueue_Public(ce, cid);
+		NkWESystem::Events().EnqueuePublic(ce, cid);
 
 		NkWindowDestroyEvent de;
-		NkWESystem::Events().Enqueue_Public(de, cid);
+		NkWESystem::Events().EnqueuePublic(de, cid);
 
 		NkHarmonyUnregisterWindow(this);
 		NkWESystem::Instance().UnregisterWindow(cid);
@@ -1049,7 +1049,7 @@ namespace nkentseu {
 		mConfig.height = mData.mHeight;
 
 		NkWindowResizeEvent e(mData.mWidth, mData.mHeight, ow, oh);
-		NkWESystem::Events().Enqueue_Public(e, mId);
+		NkWESystem::Events().EnqueuePublic(e, mId);
 	}
 
 	/**
@@ -1074,10 +1074,10 @@ namespace nkentseu {
 
 		if (v) {
 			NkWindowShownEvent e;
-			NkWESystem::Events().Enqueue_Public(e, mId);
+			NkWESystem::Events().EnqueuePublic(e, mId);
 		} else {
 			NkWindowHiddenEvent e;
-			NkWESystem::Events().Enqueue_Public(e, mId);
+			NkWESystem::Events().EnqueuePublic(e, mId);
 		}
 	}
 
@@ -1092,7 +1092,7 @@ namespace nkentseu {
 		mData.mMinimized = true;
 
 		NkWindowMinimizeEvent e;
-		NkWESystem::Events().Enqueue_Public(e, mId);
+		NkWESystem::Events().EnqueuePublic(e, mId);
 	}
 
 	/**
@@ -1109,7 +1109,7 @@ namespace nkentseu {
 		mData.mMinimized = false;
 
 		NkWindowMaximizeEvent e;
-		NkWESystem::Events().Enqueue_Public(e, mId);
+		NkWESystem::Events().EnqueuePublic(e, mId);
 	}
 
 	/**
@@ -1142,7 +1142,7 @@ namespace nkentseu {
 		}
 
 		NkWindowRestoreEvent e;
-		NkWESystem::Events().Enqueue_Public(e, mId);
+		NkWESystem::Events().EnqueuePublic(e, mId);
 	}
 
 	/**
@@ -1164,10 +1164,10 @@ namespace nkentseu {
 
 		if (fs) {
 			NkWindowFullscreenEvent e;
-			NkWESystem::Events().Enqueue_Public(e, mId);
+			NkWESystem::Events().EnqueuePublic(e, mId);
 		} else {
 			NkWindowWindowedEvent e;
-			NkWESystem::Events().Enqueue_Public(e, mId);
+			NkWESystem::Events().EnqueuePublic(e, mId);
 		}
 	}
 

@@ -30,7 +30,7 @@ namespace nkentseu {
 		constexpr int kFramesMax = 48;
 		constexpr int kBufferSize = 65536;
 
-		struct Frame {
+		struct NkFrame {
 				ull pc;
 				ull base;
 				bool main;
@@ -43,7 +43,7 @@ namespace nkentseu {
 		HANDLE gProc = nullptr;
 		HANDLE gRequest = nullptr;
 		HANDLE gRead = nullptr;
-		Frame gFrames[kFramesMax];
+		NkFrame gFrames[kFramesMax];
 		int gNFrames = 0;
 		wchar_t gExe[MAX_PATH * 2];
 		wchar_t gHome[MAX_PATH];
@@ -128,25 +128,25 @@ namespace nkentseu {
 		}
 
 		// --- Le tampon du rapport ----------------------------------------------------------------------
-		struct Buffer {
+		struct NkBuffer {
 				wchar_t *d;
 				int n;
 				int cap;
 		};
 
-		void AppendW(Buffer &t, const wchar_t *s) {
+		void AppendW(NkBuffer &t, const wchar_t *s) {
 			for (int i = 0; s && s[i] && t.n < t.cap - 1; ++i)
 				t.d[t.n++] = s[i];
 			t.d[t.n] = 0;
 		}
 
-		void AppendC(Buffer &t, const char *s) {
+		void AppendC(NkBuffer &t, const char *s) {
 			for (int i = 0; s && s[i] && t.n < t.cap - 1; ++i)
 				t.d[t.n++] = static_cast<wchar_t>(static_cast<unsigned char>(s[i]));
 			t.d[t.n] = 0;
 		}
 
-		void AppendU8(Buffer &t, const char *s) {
+		void AppendU8(NkBuffer &t, const char *s) {
 			if (!s || t.n >= t.cap - 2)
 				return;
 			const int n = MultiByteToWideChar(CP_UTF8, 0, s, -1, t.d + t.n, t.cap - t.n - 1);
@@ -155,7 +155,7 @@ namespace nkentseu {
 			t.d[t.n] = 0;
 		}
 
-		void AppendNum(Buffer &t, ull v, int digitsMin = 1) {
+		void AppendNum(NkBuffer &t, ull v, int digitsMin = 1) {
 			wchar_t tmp[24];
 			int k = 0;
 			do {
@@ -169,7 +169,7 @@ namespace nkentseu {
 			t.d[t.n] = 0;
 		}
 
-		void AppendHex(Buffer &t, ull v, int digits) {
+		void AppendHex(NkBuffer &t, ull v, int digits) {
 			const wchar_t *h = L"0123456789ABCDEF";
 			for (int s = (digits - 1) * 4; s >= 0 && t.n < t.cap - 1; s -= 4)
 				t.d[t.n++] = h[(v >> s) & 0xF];
@@ -177,7 +177,7 @@ namespace nkentseu {
 		}
 
 		/// Un chemin : le dossier personnel devient « ~ » (le rapport peut etre montre sans devoiler la personne).
-		void AppendPath(Buffer &t, const wchar_t *s) {
+		void AppendPath(NkBuffer &t, const wchar_t *s) {
 			const int h = Length(gHome);
 			if (!gMutationPath && h > 3 && StartsWithI(s, gHome) && (s[h] == L'\\' || s[h] == 0)) {
 				AppendW(t, L"~");
@@ -186,7 +186,7 @@ namespace nkentseu {
 				AppendW(t, s);
 		}
 
-		void AppendDate(Buffer &t, const SYSTEMTIME &st, bool time) {
+		void AppendDate(NkBuffer &t, const SYSTEMTIME &st, bool time) {
 			AppendNum(t, st.wYear, 4);
 			AppendW(t, L"-");
 			AppendNum(t, st.wMonth, 2);
@@ -280,7 +280,7 @@ namespace nkentseu {
 					break;
 				if (sf.AddrPC.Offset == 0)
 					break;
-				Frame &c = gFrames[gNFrames++];
+				NkFrame &c = gFrames[gNFrames++];
 				c.pc = sf.AddrPC.Offset;
 				c.base = static_cast<ull>(baseDe(hp, static_cast<DWORD64>(c.pc)));
 				c.main = false;
@@ -472,11 +472,11 @@ namespace nkentseu {
 				for (DWORD i = 0; i < nsym;) {
 					const unsigned char *s = tab + i * 18u;
 					const unsigned short sn = static_cast<unsigned short>(s[12] | (s[13] << 8));
-					const unsigned char classe = s[16];
+					const unsigned char className = s[16];
 					const unsigned char aux = s[17];
 					const DWORD value =
 						static_cast<DWORD>(s[8] | (s[9] << 8) | (s[10] << 16) | (static_cast<DWORD>(s[11]) << 24));
-					if (sn >= 1 && sn <= nsec && (classe == 2 || classe == 3) &&
+					if (sn >= 1 && sn <= nsec && (className == 2 || className == 3) &&
 						(sec[sn - 1].Characteristics & IMAGE_SCN_CNT_CODE) && !(s[0] == '.' && s[1] != '_')) {
 						const ull rva = static_cast<ull>(sec[sn - 1].VirtualAddress) + value;
 						for (int c = 0; c < gNFrames; ++c)
@@ -513,7 +513,7 @@ namespace nkentseu {
 		}
 
 		// --- Les mots --------------------------------------------------------------------------------
-		void ReportCause(Buffer &t, unsigned long code, bool withContext, const ull *infos) {
+		void ReportCause(NkBuffer &t, unsigned long code, bool withContext, const ull *infos) {
 			switch (code) {
 				case 0xC0000005u:
 					AppendW(t, L"accès à une adresse mémoire invalide");
@@ -607,7 +607,7 @@ namespace nkentseu {
 
 		void ComposeRelaunch() {
 			// « "exe" » + les arguments poses par SetRelaunch, sinon ceux d'origine moins --essai-plantage
-			Buffer t = {gRelaunchCmd, 0, 1700};
+			NkBuffer t = {gRelaunchCmd, 0, 1700};
 			AppendW(t, L"\"");
 			AppendW(t, gExe);
 			AppendW(t, L"\"");
@@ -806,9 +806,9 @@ namespace nkentseu {
 									 wc.hInstance, nullptr);
 			if (!f)
 				return;
-			const auto control = [&](const wchar_t *classe, const wchar_t *text, DWORD st, int cx, int cy, int cw,
+			const auto control = [&](const wchar_t *className, const wchar_t *text, DWORD st, int cx, int cy, int cw,
 									 int ch, int id, HFONT pol) {
-				HWND c = CreateWindowExW(0, classe, text, WS_CHILD | WS_VISIBLE | st, S(cx), S(cy), S(cw), S(ch), f,
+				HWND c = CreateWindowExW(0, className, text, WS_CHILD | WS_VISIBLE | st, S(cx), S(cy), S(cw), S(ch), f,
 										 reinterpret_cast<HMENU>(static_cast<ULONG_PTR>(id)), wc.hInstance, nullptr);
 				if (c && pol)
 					SendMessageW(c, WM_SETFONT, reinterpret_cast<WPARAM>(pol), TRUE);
@@ -828,11 +828,11 @@ namespace nkentseu {
 				// le banc le compare au caractere pres a la phrase donnee par l'application.
 				{
 					wchar_t nameTxt[MAX_PATH * 2 + 8];
-					Buffer tn = {nameTxt, 0, MAX_PATH * 2 + 4};
+					NkBuffer tn = {nameTxt, 0, MAX_PATH * 2 + 4};
 					AppendW(tn, photo);
 					AppendW(tn, L".txt");
 					wchar_t read[2200];
-					Buffer tt = {read, 0, 2190};
+					NkBuffer tt = {read, 0, 2190};
 					AppendW(tt, L"TITRE=");
 					AppendW(tt, gTitle);
 					AppendW(tt, L"\r\nENTETE=");
@@ -867,7 +867,7 @@ namespace nkentseu {
 				static_cast<wchar_t *>(HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, kBufferSize * sizeof(wchar_t)));
 			if (!mem)
 				return;
-			Buffer t = {mem, 0, kBufferSize};
+			NkBuffer t = {mem, 0, kBufferSize};
 			FILETIME loc;
 			SYSTEMTIME st;
 			FileTimeToLocalFileTime(&end, &loc);
@@ -875,7 +875,7 @@ namespace nkentseu {
 
 			wchar_t nameApp[64];
 			{
-				Buffer n = {nameApp, 0, 64};
+				NkBuffer n = {nameApp, 0, 64};
 				AppendC(n, gP->name);
 			}
 			AppendW(t, L"RAPPORT DE PLANTAGE\r\n\r\n");
@@ -920,7 +920,7 @@ namespace nkentseu {
 			AppendW(t, L"\r\nCause : ");
 			gCause[0] = 0;
 			{
-				Buffer c = {gCause, 0, 256};
+				NkBuffer c = {gCause, 0, 256};
 				ReportCause(c, gCode, withStack, infos);
 			}
 			AppendW(t, gCause);
@@ -1024,7 +1024,7 @@ namespace nkentseu {
 			AppendW(t, L"\r\n\r\nCe rapport reste sur cet ordinateur : rien n'a été envoyé.\r\n");
 
 			// Le fichier : AAAA-MM-JJ_HHMMSS_<app>_<pid>.txt, ecrit en .tmp puis renomme, AVANT la fenetre
-			Buffer nf = {gReport, 0, MAX_PATH * 2};
+			NkBuffer nf = {gReport, 0, MAX_PATH * 2};
 			AppendW(nf, gFolder);
 			if (nf.n > 0 && gReport[nf.n - 1] != L'\\')
 				AppendW(nf, L"\\");
@@ -1055,13 +1055,13 @@ namespace nkentseu {
 			// La fenetre : application, heure, cause, quatre boutons
 			if (withoutWindow && !EnvIsSet(L"NK_PLANTAGES_PHOTO"))
 				return;
-			Buffer ti = {gTitle, 0, 160};
+			NkBuffer ti = {gTitle, 0, 160};
 			AppendC(ti, gP->name);
 			AppendW(ti, L" : arrêt inattendu");
-			Buffer th = {gHeading, 0, 200};
+			NkBuffer th = {gHeading, 0, 200};
 			AppendC(th, gP->name);
 			AppendW(th, L" s'est arrêté de façon inattendue.");
-			Buffer tc = {gBody, 0, 1500};
+			NkBuffer tc = {gBody, 0, 1500};
 			AppendW(tc, L"Application : ");
 			AppendC(tc, gP->name);
 			if (gP->version[0]) {
@@ -1082,7 +1082,7 @@ namespace nkentseu {
 				// (08/12/2026) un chemin sans espace ne passe pas a la ligne : la photo montrait « 2026- »
 				// coupe. Le dossier sur une ligne, le nom du fichier sur la suivante.
 				wchar_t pathTmp[700];
-				Buffer tp = {pathTmp, 0, 700};
+				NkBuffer tp = {pathTmp, 0, 700};
 				AppendPath(tp, gReport);
 				int last = -1;
 				for (int i = 0; i < tp.n; ++i)
@@ -1193,7 +1193,7 @@ namespace nkentseu {
 		if (!ReadEnv(L"NK_PLANTAGES_DOSSIER", gFolder, MAX_PATH * 2)) {
 			wchar_t local[MAX_PATH];
 			if (ReadEnv(L"LOCALAPPDATA", local, MAX_PATH)) {
-				Buffer d = {gFolder, 0, MAX_PATH * 2};
+				NkBuffer d = {gFolder, 0, MAX_PATH * 2};
 				AppendW(d, local);
 				AppendW(d, L"\\Rihen\\plantages");
 			} else

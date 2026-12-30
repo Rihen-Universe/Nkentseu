@@ -1228,7 +1228,7 @@ namespace nkentseu {
 			window.mData.mView = view;
 			if (!first) {
 				NkWindowOrientationChangedEvent evt(view, deg, window.GetId());
-				NkWESystem::Events().Enqueue_Public(evt, window.GetId());
+				NkWESystem::Events().EnqueuePublic(evt, window.GetId());
 				logger.Info("[NKWindow] l'ecran a tourne : {0} degres, {1}", deg,
 							view == NkScreenOrientation::NK_ScreenOrientation_Portrait ? "portrait" : "paysage");
 			}
@@ -1240,7 +1240,7 @@ namespace nkentseu {
 		if (before.top != after.top || before.bottom != after.bottom || before.left != after.left ||
 			before.right != after.right) {
 			NkWindowSafeAreaChangedEvent evt(after, window.GetId());
-			NkWESystem::Events().Enqueue_Public(evt, window.GetId());
+			NkWESystem::Events().EnqueuePublic(evt, window.GetId());
 			logger.Info("[NKWindow] zone sure : haut {0}, bas {1}, gauche {2}, droite {3}", after.top, after.bottom,
 						after.left, after.right);
 		}
@@ -1448,30 +1448,30 @@ namespace nkentseu {
 		if (mData.mDropTarget) {
 			mData.mDropTarget->SetDropEnterCallback([this](const NkDropEnterEvent &event) {
 				NkDropEnterEvent copy(event);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			});
 			mData.mDropTarget->SetDropOverCallback([this](const NkDropOverEvent &event) {
 				NkDropOverEvent copy(event);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			});
 			mData.mDropTarget->SetDropLeaveCallback([this](const NkDropLeaveEvent &event) {
 				NkDropLeaveEvent copy(event);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			});
 			mData.mDropTarget->SetDropFileCallback([this](const NkDropFileEvent &event) {
 				NkDropFileEvent copy(event);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			});
 			mData.mDropTarget->SetDropTextCallback([this](const NkDropTextEvent &event) {
 				NkDropTextEvent copy(event);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			});
 		}
 
 		mIsOpen = true;
 
 		NkWindowCreateEvent e(mData.mWidth, mData.mHeight);
-		NkWESystem::Events().Enqueue_Public(e, mId);
+		NkWESystem::Events().EnqueuePublic(e, mId);
 		return true;
 	}
 

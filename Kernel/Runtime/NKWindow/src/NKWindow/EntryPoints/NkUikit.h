@@ -40,7 +40,7 @@ struct NkAppleMobileArgs {
 		NkVector<NkString> args;
 };
 
-static NkAppleMobileArgs g_ios_args;
+static NkAppleMobileArgs gIosArgs;
 
 /**
  * @brief Namespace nkentseu.
@@ -59,11 +59,11 @@ namespace nkentseu {
 @implementation NkUIAppDelegate
 
 - (BOOL)application:(UIApplication *)app didFinishLaunchingWithOptions:(NSDictionary *)opts {
-	if (!nkentseu::NkEntryRuntimeInit(g_ios_args.bundleId.CStr())) {
+	if (!nkentseu::NkEntryRuntimeInit(gIosArgs.bundleId.CStr())) {
 		return NO;
 	}
-	nkentseu::gState = nkentseu::memory::NkGetDefaultAllocator().New<nkentseu::NkEntryState>(g_ios_args.args);
-	nkentseu::NkApplyEntryAppName(*nkentseu::gState, g_ios_args.bundleId.CStr());
+	nkentseu::gState = nkentseu::memory::NkGetDefaultAllocator().New<nkentseu::NkEntryState>(gIosArgs.args);
+	nkentseu::NkApplyEntryAppName(*nkentseu::gState, gIosArgs.bundleId.CStr());
 	int ret = nkmain(*nkentseu::gState);
 	(void)ret;
 	return YES;
@@ -92,17 +92,17 @@ namespace nkentseu {
 int main(int argc, char *argv[]) {
 	@autoreleasepool {
 		NSBundle *bundle = [NSBundle mainBundle];
-		g_ios_args.bundleId = [[bundle bundleIdentifier] UTF8String] ?: "unknown";
-		g_ios_args.version =
+		gIosArgs.bundleId = [[bundle bundleIdentifier] UTF8String] ?: "unknown";
+		gIosArgs.version =
 			[[bundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"] description].UTF8String ?: "1.0";
-		g_ios_args.build = [[bundle objectForInfoDictionaryKey:@"CFBundleVersion"] description].UTF8String ?: "1";
+		gIosArgs.build = [[bundle objectForInfoDictionaryKey:@"CFBundleVersion"] description].UTF8String ?: "1";
 
 		NSArray *paths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
 		if ([paths count] > 0)
-			g_ios_args.documentsPath = [[paths firstObject] UTF8String];
+			gIosArgs.documentsPath = [[paths firstObject] UTF8String];
 
 		for (int i = 0; i < argc; ++i)
-			g_ios_args.args.PushBack(argv[i]);
+			gIosArgs.args.PushBack(argv[i]);
 
 #if TARGET_OS_TV
 		NSLog(@"[NK] Platform: tvOS");

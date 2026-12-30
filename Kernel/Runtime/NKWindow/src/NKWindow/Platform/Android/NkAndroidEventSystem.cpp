@@ -325,8 +325,8 @@ namespace nkentseu {
 	}
 
 	// (25/12/2026) les touchers remis à NKWindow (donc au jeu) : le bilan de la pompe du chargement compare ce compte
-	// au début et à la fin du chargement (NkAndroidBilanAttente) ; il ne doit pas bouger pendant le chargement.
-	static uint32 gTouchersRemisAuJeu = 0;
+	// au début et à la fin du chargement (NkAndroidWaitReport) ; il ne doit pas bouger pendant le chargement.
+	static uint32 gTouchesDeliveredToGame = 0;
 
 	static int32_t OnAndroidInputEvent(android_app * /*app*/, AInputEvent *ev) {
 		if (!gAndroidEventSystem || !ev) {
@@ -335,7 +335,7 @@ namespace nkentseu {
 
 		const int32_t evType = AInputEvent_getType(ev);
 		if (evType == AINPUT_EVENT_TYPE_MOTION) {
-			++gTouchersRemisAuJeu;
+			++gTouchesDeliveredToGame;
 		}
 		const int32_t source = AInputEvent_getSource(ev);
 
@@ -369,11 +369,11 @@ namespace nkentseu {
 				const bool isSystemKey = IsSystemKey(key);
 				if (action == AKEY_EVENT_ACTION_DOWN) {
 					NkKeyPressEvent event(key, NkScancode::NK_Scancode_Unknown, mods, static_cast<uint32>(keycode));
-					gAndroidEventSystem->Enqueue_Public(event, targetWinId);
+					gAndroidEventSystem->EnqueuePublic(event, targetWinId);
 					handledKey = !isSystemKey;
 				} else if (action == AKEY_EVENT_ACTION_UP) {
 					NkKeyReleaseEvent event(key, NkScancode::NK_Scancode_Unknown, mods, static_cast<uint32>(keycode));
-					gAndroidEventSystem->Enqueue_Public(event, targetWinId);
+					gAndroidEventSystem->EnqueuePublic(event, targetWinId);
 					handledKey = !isSystemKey;
 				}
 			}
@@ -388,7 +388,7 @@ namespace nkentseu {
 				cpProbe = cp;
 				if (cp >= 0x20 && cp != 0x7F) {
 					NkTextInputEvent textEvent(cp, targetWinId);
-					gAndroidEventSystem->Enqueue_Public(textEvent, targetWinId);
+					gAndroidEventSystem->EnqueuePublic(textEvent, targetWinId);
 					handledKey = true;
 				}
 			}
@@ -433,7 +433,7 @@ namespace nkentseu {
 					case AMOTION_EVENT_ACTION_POINTER_DOWN: {
 						points[0] = AndroidMotionToTouchPoint(ev, ptrIdx, NkTouchPhase::NK_TouchPhase_Began);
 						NkTouchBeginEvent event(points, 1);
-						gAndroidEventSystem->Enqueue_Public(event, targetWinId);
+						gAndroidEventSystem->EnqueuePublic(event, targetWinId);
 						break;
 					}
 					case AMOTION_EVENT_ACTION_MOVE: {
@@ -443,20 +443,20 @@ namespace nkentseu {
 							points[count++] = AndroidMotionToTouchPoint(ev, i, NkTouchPhase::NK_TouchPhase_Moved);
 						}
 						NkTouchMoveEvent event(points, count);
-						gAndroidEventSystem->Enqueue_Public(event, targetWinId);
+						gAndroidEventSystem->EnqueuePublic(event, targetWinId);
 						break;
 					}
 					case AMOTION_EVENT_ACTION_UP:
 					case AMOTION_EVENT_ACTION_POINTER_UP: {
 						points[0] = AndroidMotionToTouchPoint(ev, ptrIdx, NkTouchPhase::NK_TouchPhase_Ended);
 						NkTouchEndEvent event(points, 1);
-						gAndroidEventSystem->Enqueue_Public(event, targetWinId);
+						gAndroidEventSystem->EnqueuePublic(event, targetWinId);
 						break;
 					}
 					case AMOTION_EVENT_ACTION_CANCEL: {
 						points[0] = AndroidMotionToTouchPoint(ev, 0, NkTouchPhase::NK_TouchPhase_Cancelled);
 						NkTouchCancelEvent event(points, 1);
-						gAndroidEventSystem->Enqueue_Public(event, targetWinId);
+						gAndroidEventSystem->EnqueuePublic(event, targetWinId);
 						break;
 					}
 					default:
@@ -472,19 +472,19 @@ namespace nkentseu {
 					case AMOTION_EVENT_ACTION_MOVE: {
 						NkMouseMoveEvent event(static_cast<int32>(x), static_cast<int32>(y), static_cast<int32>(x),
 											   static_cast<int32>(y), 0, 0);
-						gAndroidEventSystem->Enqueue_Public(event, targetWinId);
+						gAndroidEventSystem->EnqueuePublic(event, targetWinId);
 						break;
 					}
 					case AMOTION_EVENT_ACTION_DOWN: {
 						NkMouseButtonPressEvent event(NkMouseButton::NK_MouseButton_Left, static_cast<int32>(x),
 													  static_cast<int32>(y));
-						gAndroidEventSystem->Enqueue_Public(event, targetWinId);
+						gAndroidEventSystem->EnqueuePublic(event, targetWinId);
 						break;
 					}
 					case AMOTION_EVENT_ACTION_UP: {
 						NkMouseButtonReleaseEvent event(NkMouseButton::NK_MouseButton_Left, static_cast<int32>(x),
 														static_cast<int32>(y));
-						gAndroidEventSystem->Enqueue_Public(event, targetWinId);
+						gAndroidEventSystem->EnqueuePublic(event, targetWinId);
 						break;
 					}
 					default:
@@ -575,7 +575,7 @@ namespace nkentseu {
 		}
 		NkAndroidRecordRealKeyboard(visible);
 		NkWindowVirtualKeyboardChangedEvent event(visible, height);
-		gAndroidEventSystem->Enqueue_Public(event, id);
+		gAndroidEventSystem->EnqueuePublic(event, id);
 	}
 
 	static void NkAndroidFollowContent(NkWindow &window, android_app *app, NkWindowId id) {
@@ -613,7 +613,7 @@ namespace nkentseu {
 			window.mData.mPrevWidth = prevWidth;
 			window.mData.mPrevHeight = prevHeight;
 			NkWindowResizeEvent event(size.x, size.y, prevWidth, prevHeight);
-			gAndroidEventSystem->Enqueue_Public(event, id);
+			gAndroidEventSystem->EnqueuePublic(event, id);
 			NkAndroidOnDisplayChanged(window);
 		}
 		// (14/12/2026, nkora-clavier-2) le clavier virtuel, d'apres le meme rectangle (voir NkAndroidFollowKeyboard)
@@ -637,7 +637,7 @@ namespace nkentseu {
 						NkAndroidHideSystemUI(app);
 					}
 					NkWindowShownEvent event;
-					gAndroidEventSystem->Enqueue_Public(event, id);
+					gAndroidEventSystem->EnqueuePublic(event, id);
 				});
 				gFocusedWindowId = ResolveActiveWindowId();
 				break;
@@ -646,7 +646,7 @@ namespace nkentseu {
 				ForEachAndroidWindow([&](NkWindow &window, NkWindowId id) {
 					UpdateWindowNativeSurface(window, app, true);
 					NkWindowHiddenEvent event;
-					gAndroidEventSystem->Enqueue_Public(event, id);
+					gAndroidEventSystem->EnqueuePublic(event, id);
 				});
 				break;
 			}
@@ -662,14 +662,14 @@ namespace nkentseu {
 
 				ForEachAndroidWindow([&](NkWindow & /*window*/, NkWindowId id) {
 					NkWindowFocusGainedEvent event;
-					gAndroidEventSystem->Enqueue_Public(event, id);
+					gAndroidEventSystem->EnqueuePublic(event, id);
 				});
 				break;
 			}
 			case APP_CMD_LOST_FOCUS: {
 				ForEachAndroidWindow([&](NkWindow & /*window*/, NkWindowId id) {
 					NkWindowFocusLostEvent event;
-					gAndroidEventSystem->Enqueue_Public(event, id);
+					gAndroidEventSystem->EnqueuePublic(event, id);
 				});
 				gFocusedWindowId = NK_INVALID_WINDOW_ID;
 				break;
@@ -684,7 +684,7 @@ namespace nkentseu {
 						NkAndroidHideSystemUI(app);
 					}
 					NkWindowResizeEvent event(window.mData.mWidth, window.mData.mHeight, prevWidth, prevHeight);
-					gAndroidEventSystem->Enqueue_Public(event, id);
+					gAndroidEventSystem->EnqueuePublic(event, id);
 					// (02/12/2026) Apres une rotation, la zone sure est recalculee ici (pas encore
 					// a APP_CMD_CONFIG_CHANGED) ; l'orientation n'est emise qu'une fois (elle ne change plus).
 					NkAndroidOnDisplayChanged(window);
@@ -714,7 +714,7 @@ namespace nkentseu {
 			case APP_CMD_DESTROY: {
 				ForEachAndroidWindow([&](NkWindow & /*window*/, NkWindowId id) {
 					NkWindowDestroyEvent event;
-					gAndroidEventSystem->Enqueue_Public(event, id);
+					gAndroidEventSystem->EnqueuePublic(event, id);
 				});
 				break;
 			}
@@ -789,7 +789,7 @@ namespace nkentseu {
 	}
 
 	namespace {
-		void NkAndroidRejouerAttente(android_app *app); // (25/12/2026) plus bas, avec la pompe du chargement
+		void NkAndroidReplayWait(android_app *app); // (25/12/2026) plus bas, avec la pompe du chargement
 	}
 
 	void NkEventSystem::PumpOS() {
@@ -811,7 +811,7 @@ namespace nkentseu {
 
 		// (25/12/2026) les commandes du cycle de vie notées pendant le chargement, rendues à NKWindow maintenant que le
 		// jeu est construit (voir NkAndroidPomperFile)
-		NkAndroidRejouerAttente(app);
+		NkAndroidReplayWait(app);
 
 		int events = 0;
 		while (true) {
@@ -853,53 +853,53 @@ namespace nkentseu {
 	// événements arrivent au jeu pendant le chargement ; le bilan le compte).
 	namespace {
 		struct NkAndroidWait {
-				int32_t commandes[32];
-				uint32 nbCommandes = 0;
-				uint32 commandesVues = 0;
-				uint32 touchers = 0;
-				uint32 touches = 0;
+				int32_t commands[32];
+				uint32 commandTotal = 0;
+				uint32 commandsSeen = 0;
+				uint32 touchCount = 0;
+				uint32 keyCount = 0;
 		};
 
-		NkAndroidWait gAttente;
+		NkAndroidWait gWait;
 
-		void OnAttenteAppCmd(android_app * /*app*/, int32_t cmd) {
-			++gAttente.commandesVues;
-			if (gAttente.nbCommandes > 0 && gAttente.commandes[gAttente.nbCommandes - 1] == cmd) {
+		void OnWaitAppCmd(android_app * /*app*/, int32_t cmd) {
+			++gWait.commandsSeen;
+			if (gWait.commandTotal > 0 && gWait.commands[gWait.commandTotal - 1] == cmd) {
 				return; // la même commande deux fois de suite : une seule relecture suffit (l'état est relu au rejeu)
 			}
-			if (gAttente.nbCommandes < 32) {
-				gAttente.commandes[gAttente.nbCommandes++] = cmd;
+			if (gWait.commandTotal < 32) {
+				gWait.commands[gWait.commandTotal++] = cmd;
 			} else {
-				gAttente.commandes[31] = cmd; // plein : la dernière place suit la commande la plus récente
+				gWait.commands[31] = cmd; // plein : la dernière place suit la commande la plus récente
 			}
 		}
 
-		int32_t OnAttenteInputEvent(android_app * /*app*/, AInputEvent *ev) {
+		int32_t OnWaitInputEvent(android_app * /*app*/, AInputEvent *ev) {
 			if (AInputEvent_getType(ev) == AINPUT_EVENT_TYPE_MOTION) {
-				++gAttente.touchers;
+				++gWait.touchCount;
 				return 1;
 			}
-			++gAttente.touches;
+			++gWait.keyCount;
 			return 0;
 		}
 
 		// Le premier PumpOS de la boucle : les commandes notées pendant le chargement, rejouées dans l'ordre.
-		void NkAndroidRejouerAttente(android_app *app) {
-			if (gAttente.nbCommandes == 0) {
+		void NkAndroidReplayWait(android_app *app) {
+			if (gWait.commandTotal == 0) {
 				return;
 			}
-			const uint32 n = gAttente.nbCommandes;
-			gAttente.nbCommandes = 0;
-			bool detruite = false;
+			const uint32 n = gWait.commandTotal;
+			gWait.commandTotal = 0;
+			bool destroyed = false;
 			for (uint32 i = 0; i < n; ++i) {
-				OnAndroidAppCmd(app, gAttente.commandes[i]);
-				detruite = detruite || gAttente.commandes[i] == APP_CMD_DESTROY;
+				OnAndroidAppCmd(app, gWait.commands[i]);
+				destroyed = destroyed || gWait.commands[i] == APP_CMD_DESTROY;
 			}
 			// la fermeture demandée pendant le chargement : ce que PumpOS aurait mis en file
-			if (detruite && gAndroidEventSystem) {
+			if (destroyed && gAndroidEventSystem) {
 				ForEachAndroidWindow([&](NkWindow & /*window*/, NkWindowId id) {
 					NkWindowCloseEvent event(false);
-					gAndroidEventSystem->Enqueue_Public(event, id);
+					gAndroidEventSystem->EnqueuePublic(event, id);
 				});
 			}
 			__android_log_print(ANDROID_LOG_INFO, "NkChargement", "commandes du chargement rejouees par la boucle : %u",
@@ -907,7 +907,7 @@ namespace nkentseu {
 		}
 	} // namespace
 
-	bool NkAndroidFilDeLaFenetre() noexcept {
+	bool NkAndroidWindowThread() noexcept {
 		android_app *app = nk_android_global_app;
 		return app != nullptr && app->looper != nullptr && ALooper_forThread() == app->looper;
 	}
@@ -921,11 +921,11 @@ namespace nkentseu {
 			return;
 		}
 		if (!app->destroyRequested) {
-			void (*cmdAvant)(android_app *, int32_t) = app->onAppCmd;
-			int32_t (*entreeAvant)(android_app *, AInputEvent *) = app->onInputEvent;
+			void (*previousCmd)(android_app *, int32_t) = app->onAppCmd;
+			int32_t (*previousInput)(android_app *, AInputEvent *) = app->onInputEvent;
 			if (!directe) {
-				app->onAppCmd = OnAttenteAppCmd;
-				app->onInputEvent = OnAttenteInputEvent;
+				app->onAppCmd = OnWaitAppCmd;
+				app->onInputEvent = OnWaitInputEvent;
 			}
 			int events = 0;
 			while (true) {
@@ -941,8 +941,8 @@ namespace nkentseu {
 					break; // la commande est notée : le rejeu met la fermeture en file
 				}
 			}
-			app->onAppCmd = cmdAvant;
-			app->onInputEvent = entreeAvant;
+			app->onAppCmd = previousCmd;
+			app->onInputEvent = previousInput;
 		}
 		if (app->window) {
 			*fenetreNative = app->window;
@@ -952,20 +952,20 @@ namespace nkentseu {
 	}
 
 	// Le bilan du chargement : ce que la pompe a consommé ou noté, et les événements remis au jeu jusqu'ici.
-	void NkAndroidBilanAttente(uint32 *touchers, uint32 *touches, uint32 *commandes, uint64 *livres,
-							   uint32 *touchersRemis) noexcept {
-		*touchers = gAttente.touchers;
-		*touches = gAttente.touches;
-		*commandes = gAttente.commandesVues;
-		*livres = gAndroidEventSystem ? gAndroidEventSystem->GetTotalEventCount() : 0u;
-		*touchersRemis = gTouchersRemisAuJeu;
+	void NkAndroidWaitReport(uint32 *touchCount, uint32 *keyCount, uint32 *commands, uint64 *delivered,
+							   uint32 *touchesDelivered) noexcept {
+		*touchCount = gWait.touchCount;
+		*keyCount = gWait.keyCount;
+		*commands = gWait.commandsSeen;
+		*delivered = gAndroidEventSystem ? gAndroidEventSystem->GetTotalEventCount() : 0u;
+		*touchesDelivered = gTouchesDeliveredToGame;
 	}
 
 	const char *NkEventSystem::GetPlatformName() const noexcept {
 		return "Android";
 	}
 
-	void NkEventSystem::Enqueue_Public(NkEvent &evt, NkWindowId winId) {
+	void NkEventSystem::EnqueuePublic(NkEvent &evt, NkWindowId winId) {
 		Enqueue(evt, winId);
 	}
 

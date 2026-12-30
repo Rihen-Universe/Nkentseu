@@ -179,14 +179,14 @@ namespace nkentseu {
 	}
 
 	static void DestroyWindowIcons(NkWindowData &data) {
-		if (data.mIconBig && data.mIconBig != data.mIconSmall) {
-			DestroyIcon(data.mIconBig);
+		if (data.IconBig && data.IconBig != data.IconSmall) {
+			DestroyIcon(data.IconBig);
 		}
-		if (data.mIconSmall) {
-			DestroyIcon(data.mIconSmall);
+		if (data.IconSmall) {
+			DestroyIcon(data.IconSmall);
 		}
-		data.mIconSmall = nullptr;
-		data.mIconBig = nullptr;
+		data.IconSmall = nullptr;
+		data.IconBig = nullptr;
 	}
 
 	static void ApplyWindowIcons(HWND hwnd, NkWindowData &data, const NkString &iconPath) {
@@ -209,14 +209,14 @@ namespace nkentseu {
 		if (!smallIcon && !bigIcon)
 			return;
 
-		data.mIconSmall = smallIcon ? smallIcon : bigIcon;
-		data.mIconBig = bigIcon ? bigIcon : smallIcon;
+		data.IconSmall = smallIcon ? smallIcon : bigIcon;
+		data.IconBig = bigIcon ? bigIcon : smallIcon;
 
-		if (data.mIconSmall) {
-			SendMessageW(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(data.mIconSmall));
+		if (data.IconSmall) {
+			SendMessageW(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(data.IconSmall));
 		}
-		if (data.mIconBig) {
-			SendMessageW(hwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(data.mIconBig));
+		if (data.IconBig) {
+			SendMessageW(hwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(data.IconBig));
 		}
 	}
 
@@ -289,7 +289,7 @@ namespace nkentseu {
 	// =============================================================================
 	// LE STYLE VIENT DE LA CONFIGURATION — il ne la contredit plus
 	//
-	// AVANT (jusqu'au 25/09/2026) : `mDwStyle = WS_OVERLAPPEDWINDOW` quoi qu'il
+	// AVANT (jusqu'au 25/09/2026) : `DwStyle = WS_OVERLAPPEDWINDOW` quoi qu'il
 	// arrive. Ce seul mot contient WS_THICKFRAME, WS_MINIMIZEBOX et
 	// WS_MAXIMIZEBOX : `resizable = false` etait accepte puis jete. Un
 	// utilisateur a perdu du temps a chercher l'erreur chez lui.
@@ -391,7 +391,7 @@ namespace nkentseu {
 	// dix lignes de celle qui existait. Il n'y a donc plus trois calculs : il y a
 	// CETTE fonction, et les trois sites l'appellent.
 	//
-	// ⚠️ Le style est lu VIVANT (`GetWindowLongW`) et non dans `mData.mDwStyle` :
+	// ⚠️ Le style est lu VIVANT (`GetWindowLongW`) et non dans `mData.DwStyle` :
 	//    `SetDecorated` peut l'avoir change depuis la creation, et calculer un
 	//    cadre avec un style perime est la meme faute sous un autre nom.
 	// =============================================================================
@@ -632,7 +632,7 @@ namespace nkentseu {
 	bool NkWindow::Create(const NkWindowConfig &config) {
 		mConfig = config;
 		mData = {};
-		mData.mHInstance = GetModuleHandleW(nullptr);
+		mData.HInstance = GetModuleHandleW(nullptr);
 		mData.mAppliedHints = config.surfaceHints;
 
 		if (config.native.win32PixelFormatShareWindowHandle != 0) {
@@ -656,19 +656,19 @@ namespace nkentseu {
 				return;
 			mData.mDropTarget->SetDropEnterCallback([this](const NkDropEnterEvent &ev) {
 				NkDropEnterEvent copy(ev);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			});
 			mData.mDropTarget->SetDropLeaveCallback([this](const NkDropLeaveEvent &ev) {
 				NkDropLeaveEvent copy(ev);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			});
 			mData.mDropTarget->SetDropFileCallback([this](const NkDropFileEvent &ev) {
 				NkDropFileEvent copy(ev);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			});
 			mData.mDropTarget->SetDropTextCallback([this](const NkDropTextEvent &ev) {
 				NkDropTextEvent copy(ev);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			});
 		};
 
@@ -683,16 +683,16 @@ namespace nkentseu {
 
 			mData.mHwnd = hwnd;
 			mData.mExternal = true;
-			mData.mHInstance = reinterpret_cast<HINSTANCE>(GetWindowLongPtrW(hwnd, GWLP_HINSTANCE));
-			mData.mDwStyle = static_cast<DWORD>(GetWindowLongPtrW(hwnd, GWL_STYLE));
-			mData.mDwExStyle = static_cast<DWORD>(GetWindowLongPtrW(hwnd, GWL_EXSTYLE));
-			mData.mParentHwnd = GetParent(hwnd);
-			mData.mPrevUserData = GetWindowLongPtrW(hwnd, GWLP_USERDATA);
+			mData.HInstance = reinterpret_cast<HINSTANCE>(GetWindowLongPtrW(hwnd, GWLP_HINSTANCE));
+			mData.DwStyle = static_cast<DWORD>(GetWindowLongPtrW(hwnd, GWL_STYLE));
+			mData.DwExStyle = static_cast<DWORD>(GetWindowLongPtrW(hwnd, GWL_EXSTYLE));
+			mData.ParentHwnd = GetParent(hwnd);
+			mData.PrevUserData = GetWindowLongPtrW(hwnd, GWLP_USERDATA);
 
 			::SetLastError(0);
-			mData.mPrevWndProc = reinterpret_cast<WNDPROC>(
+			mData.PrevWndProc = reinterpret_cast<WNDPROC>(
 				SetWindowLongPtrW(hwnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(NkWin32WndProc)));
-			if (!mData.mPrevWndProc && ::GetLastError() != 0) {
+			if (!mData.PrevWndProc && ::GetLastError() != 0) {
 				mLastError = NkError(2, NkString::Fmtf("Subclass external HWND failed (%lu)", ::GetLastError()));
 				NkWESystem::Instance().UnregisterWindow(mId);
 				mId = NK_INVALID_WINDOW_ID;
@@ -705,7 +705,7 @@ namespace nkentseu {
 			setupDropTarget();
 
 			CoCreateInstance(CLSID_TaskbarList, nullptr, CLSCTX_INPROC_SERVER, kIIDTaskbarList3,
-							 reinterpret_cast<void **>(&mData.mTaskbarList));
+							 reinterpret_cast<void **>(&mData.TaskbarList));
 
 			// Synchroniser mConfig depuis l'état réel de la fenêtre externe
 			SyncConfigFromWindow(hwnd, mConfig, mData);
@@ -718,7 +718,7 @@ namespace nkentseu {
 		NkWString wTitle = NkUtf8ToWide(config.title);
 
 		if (config.fullscreen) {
-			// [FIX 2026-07-25] DEVMODEW explicite (cf. NkWindowData::mDmScreen) —
+			// [FIX 2026-07-25] DEVMODEW explicite (cf. NkWindowData::DmScreen) —
 			// le macro DEVMODE dépend de UNICODE et cassait le layout partagé.
 			DEVMODEW dm = {};
 			dm.dmSize = sizeof(DEVMODEW);
@@ -726,53 +726,53 @@ namespace nkentseu {
 			dm.dmPelsHeight = GetSystemMetrics(SM_CYSCREEN);
 			dm.dmBitsPerPel = 32;
 			dm.dmFields = DM_BITSPERPEL | DM_PELSWIDTH | DM_PELSHEIGHT;
-			mData.mDmScreen = dm;
-			ChangeDisplaySettingsW(&mData.mDmScreen, CDS_FULLSCREEN);
-			mData.mDwExStyle = WS_EX_APPWINDOW;
-			mData.mDwStyle = WS_POPUP | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPCHILDREN;
+			mData.DmScreen = dm;
+			ChangeDisplaySettingsW(&mData.DmScreen, CDS_FULLSCREEN);
+			mData.DwExStyle = WS_EX_APPWINDOW;
+			mData.DwStyle = WS_POPUP | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPCHILDREN;
 		} else {
-			mData.mDwExStyle = WS_EX_APPWINDOW | WS_EX_WINDOWEDGE;
+			mData.DwExStyle = WS_EX_APPWINDOW | WS_EX_WINDOWEDGE;
 			// Le style DESCEND de la configuration (cf. NkWin32ComposeStyle) : il ne
 			// vaut plus WS_OVERLAPPEDWINDOW quoi qu'on demande.
-			mData.mDwStyle = NkWin32ComposeStyle(config);
+			mData.DwStyle = NkWin32ComposeStyle(config);
 			// frame=false : on SUPPRIME visuellement la zone non-cliente (titre +
 			// bordure OS) via WM_NCCALCSIZE -> seule notre deco s'affiche.
 			mData.mBorderless = !config.frame;
 		}
 
-		mData.mParentHwnd = reinterpret_cast<HWND>(config.native.parentWindowHandle);
+		mData.ParentHwnd = reinterpret_cast<HWND>(config.native.parentWindowHandle);
 
 		if (config.native.utilityWindow) {
-			mData.mDwExStyle |= WS_EX_TOOLWINDOW;
-			mData.mDwExStyle &= ~WS_EX_APPWINDOW;
+			mData.DwExStyle |= WS_EX_TOOLWINDOW;
+			mData.DwExStyle &= ~WS_EX_APPWINDOW;
 		}
 		if (config.transparent) {
-			mData.mDwExStyle |= WS_EX_LAYERED;
+			mData.DwExStyle |= WS_EX_LAYERED;
 		}
 		// Fenêtre discrète : poser les styles DÈS la création évite le
 		// clignotement d'une fenêtre normale corrigée une frame plus tard.
 		// WS_EX_TRANSPARENT (click-through) n'agit que sur une fenêtre layered.
 		if (config.alwaysOnTop) {
-			mData.mDwExStyle |= WS_EX_TOPMOST;
+			mData.DwExStyle |= WS_EX_TOPMOST;
 		}
 		if (config.clickThrough) {
-			mData.mDwExStyle |= WS_EX_LAYERED | WS_EX_TRANSPARENT;
+			mData.DwExStyle |= WS_EX_LAYERED | WS_EX_TRANSPARENT;
 		}
 		if (config.opacity < 1.0f) {
-			mData.mDwExStyle |= WS_EX_LAYERED;
+			mData.DwExStyle |= WS_EX_LAYERED;
 		}
 		// (25/09) NE PAS VOLER LE FOCUS. `WS_EX_NOACTIVATE` empeche la fenetre de
 		// devenir active au clic comme a l'affichage ; `SW_SHOWNOACTIVATE` plus bas
 		// empeche l'activation initiale. Les deux sont necessaires : le style seul
 		// laisse passer l'activation de la PREMIERE apparition.
 		if (config.noActivate) {
-			mData.mDwExStyle |= WS_EX_NOACTIVATE;
+			mData.DwExStyle |= WS_EX_NOACTIVATE;
 		}
 
-		if (config.native.utilityWindow && !mData.mParentHwnd) {
-			mData.mUtilityOwner =
-				CreateWindowExW(0, L"STATIC", L"", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, mData.mHInstance, nullptr);
-			mData.mParentHwnd = mData.mUtilityOwner;
+		if (config.native.utilityWindow && !mData.ParentHwnd) {
+			mData.UtilityOwner =
+				CreateWindowExW(0, L"STATIC", L"", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, mData.HInstance, nullptr);
+			mData.ParentHwnd = mData.UtilityOwner;
 		}
 
 		RECT rc = {config.x, config.y, config.x + static_cast<LONG>(config.width),
@@ -784,7 +784,7 @@ namespace nkentseu {
 		// swapchain et fenetre desaccordees, bande morte a droite/en bas (vecu
 		// dans NkRef borderless, 2026-08-11).
 		if (!mData.mBorderless) {
-			AdjustWindowRectEx(&rc, mData.mDwStyle, FALSE, mData.mDwExStyle);
+			AdjustWindowRectEx(&rc, mData.DwStyle, FALSE, mData.DwExStyle);
 		}
 
 		// AppUserModelID : indispensable pour que Windows associe correctement
@@ -817,7 +817,7 @@ namespace nkentseu {
 		wc.cbSize = sizeof(WNDCLASSEXW);
 		wc.style = CS_HREDRAW | CS_VREDRAW | CS_DBLCLKS;
 		wc.lpfnWndProc = NkWin32WndProc;
-		wc.hInstance = mData.mHInstance;
+		wc.hInstance = mData.HInstance;
 		// Tente de charger l'icone embarquee dans le .exe via les ressources
 		// PE/COFF (jenga genere IDI_ICON1 via app_icon.rc -> app_icon.res
 		// lors du link). On utilise LoadImage avec les tailles SM/Big pour
@@ -836,8 +836,8 @@ namespace nkentseu {
 		wc.hIconSm = hExeIconSmall ? hExeIconSmall : LoadIconW(nullptr, IDI_WINLOGO);
 		// Memorise pour WM_SETICON apres CreateWindowEx (la barre des taches
 		// utilise specifiquement WM_SETICON ICON_BIG, pas WNDCLASSEX seul).
-		mData.mIconBig = wc.hIcon;
-		mData.mIconSmall = wc.hIconSm;
+		mData.IconBig = wc.hIcon;
+		mData.IconSmall = wc.hIconSm;
 		wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
 		// `bgColor` : la brosse est posee plus bas, une fois su si la classe
 		// existe deja (elle en possede alors une, qu'il ne faut pas doubler).
@@ -848,7 +848,7 @@ namespace nkentseu {
 			const COLORREF wanted = NkWin32BackgroundColor(config.bgColor);
 			WNDCLASSEXW existing = {};
 			existing.cbSize = sizeof(WNDCLASSEXW);
-			if (GetClassInfoExW(mData.mHInstance, wClassName.CStr(), &existing)) {
+			if (GetClassInfoExW(mData.HInstance, wClassName.CStr(), &existing)) {
 				// La classe existe : elle POSSEDE deja sa brosse et la detruira a
 				// son desenregistrement. On reprend la sienne, on n'en cree pas une
 				// seconde — et si la couleur demandee n'est pas la sienne, on le DIT.
@@ -874,8 +874,8 @@ namespace nkentseu {
 		DPI_AWARENESS_CONTEXT prev = NkSetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
 		mData.mHwnd =
-			CreateWindowExW(mData.mDwExStyle, wClassName.CStr(), wTitle.CStr(), mData.mDwStyle, 0, 0,
-							rc.right - rc.left, rc.bottom - rc.top, mData.mParentHwnd, nullptr, mData.mHInstance, this);
+			CreateWindowExW(mData.DwExStyle, wClassName.CStr(), wTitle.CStr(), mData.DwStyle, 0, 0,
+							rc.right - rc.left, rc.bottom - rc.top, mData.ParentHwnd, nullptr, mData.HInstance, this);
 
 		NkSetThreadDpiAwarenessContext(prev);
 
@@ -883,9 +883,9 @@ namespace nkentseu {
 			mLastError = NkError(3, NkString::Fmtf("CreateWindowExW failed (%lu)", ::GetLastError()));
 			NkWESystem::Instance().UnregisterWindow(mId);
 			mId = NK_INVALID_WINDOW_ID;
-			if (mData.mUtilityOwner) {
-				DestroyWindow(mData.mUtilityOwner);
-				mData.mUtilityOwner = nullptr;
+			if (mData.UtilityOwner) {
+				DestroyWindow(mData.UtilityOwner);
+				mData.UtilityOwner = nullptr;
 			}
 			return false;
 		}
@@ -895,11 +895,11 @@ namespace nkentseu {
 		// explicitement passer ICON_BIG (taskbar) et ICON_SMALL (titre +
 		// Alt+Tab) via SendMessage. Sans ca, Windows affiche son icone
 		// generique "Application" meme si l'exe embarque IDI_ICON1.
-		if (mData.mIconBig) {
-			SendMessageW(mData.mHwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(mData.mIconBig));
+		if (mData.IconBig) {
+			SendMessageW(mData.mHwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(mData.IconBig));
 		}
-		if (mData.mIconSmall) {
-			SendMessageW(mData.mHwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(mData.mIconSmall));
+		if (mData.IconSmall) {
+			SendMessageW(mData.mHwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(mData.IconSmall));
 		}
 
 		// Fenetre sans decoration : force le recalcul du cadre DES LA CREATION
@@ -969,12 +969,12 @@ namespace nkentseu {
 		// ⚠️ LA REACTIVATION EST OBLIGATOIRE ET DOIT SURVIVRE A TOUT : un parent
 		//    laisse desactive est une application morte a l'ecran, sans message
 		//    d'erreur. Elle vit dans `Close()`, qui passe aussi par le chemin de
-		//    destruction, et `mModalOwner` est remis a zero pour qu'une double
+		//    destruction, et `ModalOwner` est remis a zero pour qu'une double
 		//    fermeture ne reactive pas deux fois.
 		if (config.modal) {
-			if (mData.mParentHwnd && IsWindow(mData.mParentHwnd)) {
-				mData.mModalOwner = mData.mParentHwnd;
-				EnableWindow(mData.mModalOwner, FALSE);
+			if (mData.ParentHwnd && IsWindow(mData.ParentHwnd)) {
+				mData.ModalOwner = mData.ParentHwnd;
+				EnableWindow(mData.ModalOwner, FALSE);
 			} else {
 				NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Modal, "Win32",
 								   "aucune fenetre parent : renseignez native.parentWindowHandle. "
@@ -987,7 +987,7 @@ namespace nkentseu {
 		//  depuis NkWESystem::RegisterWindow — un seul endroit, une seule verite.)
 
 		CoCreateInstance(CLSID_TaskbarList, nullptr, CLSCTX_INPROC_SERVER, kIIDTaskbarList3,
-						 reinterpret_cast<void **>(&mData.mTaskbarList));
+						 reinterpret_cast<void **>(&mData.TaskbarList));
 
 		setupDropTarget();
 
@@ -1026,12 +1026,12 @@ namespace nkentseu {
 		// message d'erreur. On le reactive AVANT `DestroyWindow` pour que le
 		// focus lui revienne, et on oublie la poignee pour qu'une seconde
 		// fermeture ne la reactive pas une seconde fois.
-		if (mData.mModalOwner) {
-			if (IsWindow(mData.mModalOwner)) {
-				EnableWindow(mData.mModalOwner, TRUE);
-				SetActiveWindow(mData.mModalOwner);
+		if (mData.ModalOwner) {
+			if (IsWindow(mData.ModalOwner)) {
+				EnableWindow(mData.ModalOwner, TRUE);
+				SetActiveWindow(mData.ModalOwner);
 			}
-			mData.mModalOwner = nullptr;
+			mData.ModalOwner = nullptr;
 		}
 
 		const HWND hwnd = mData.mHwnd;
@@ -1056,36 +1056,36 @@ namespace nkentseu {
 			mData.mDropTarget = nullptr;
 		}
 
-		if (mData.mTaskbarList) {
-			mData.mTaskbarList->Release();
-			mData.mTaskbarList = nullptr;
+		if (mData.TaskbarList) {
+			mData.TaskbarList->Release();
+			mData.TaskbarList = nullptr;
 		}
 
 		if (hwnd) {
 			if (mData.mExternal) {
-				if (mData.mPrevWndProc && mData.mPrevWndProc != NkWin32WndProc) {
-					SetWindowLongPtrW(hwnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(mData.mPrevWndProc));
+				if (mData.PrevWndProc && mData.PrevWndProc != NkWin32WndProc) {
+					SetWindowLongPtrW(hwnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(mData.PrevWndProc));
 				}
-				SetWindowLongPtrW(hwnd, GWLP_USERDATA, mData.mPrevUserData);
+				SetWindowLongPtrW(hwnd, GWLP_USERDATA, mData.PrevUserData);
 			} else {
 				DestroyWindow(hwnd);
 			}
 		}
 
-		if (!mData.mExternal && mData.mHInstance) {
-			UnregisterClassW(NkUtf8ToWide(mConfig.name).CStr(), mData.mHInstance);
+		if (!mData.mExternal && mData.HInstance) {
+			UnregisterClassW(NkUtf8ToWide(mConfig.name).CStr(), mData.HInstance);
 		}
 
-		if (mData.mUtilityOwner) {
-			DestroyWindow(mData.mUtilityOwner);
-			mData.mUtilityOwner = nullptr;
+		if (mData.UtilityOwner) {
+			DestroyWindow(mData.UtilityOwner);
+			mData.UtilityOwner = nullptr;
 		}
 
 		DestroyWindowIcons(mData);
 
 		mData.mHwnd = nullptr;
-		mData.mPrevWndProc = nullptr;
-		mData.mPrevUserData = 0;
+		mData.PrevWndProc = nullptr;
+		mData.PrevUserData = 0;
 		mData.mExternal = false;
 
 		mId = NK_INVALID_WINDOW_ID;
@@ -1357,7 +1357,7 @@ namespace nkentseu {
 		LONG_PTR style = GetWindowLongPtrW(mData.mHwnd, GWL_STYLE);
 		style &= ~(LONG_PTR)(WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_POPUP);
 		style |= (LONG_PTR)NkWin32ComposeStyle(mConfig);
-		mData.mDwStyle = (DWORD)style;
+		mData.DwStyle = (DWORD)style;
 		SetWindowLongPtrW(mData.mHwnd, GWL_STYLE, style);
 		// Le menu systeme est reconstruit avec le style : re-griser ce qui reste interdit.
 		NkWin32ApplySystemMenu(mData.mHwnd, mConfig);
@@ -1387,7 +1387,7 @@ namespace nkentseu {
 	// fenetre restait collee au curseur, figee pour l'utilisateur, jusqu'au clic suivant.
 	// `GetAsyncKeyState` lit l'etat physique ; les boutons inverses (gaucher) sont pris en compte.
 	// Contre-epreuve : NK_ENTREE_MUTATION=perdu (on entre dans la boucle quoi qu'il arrive).
-	static bool NkWin32_LeftButtonHeld() {
+	static bool NkWin32LeftButtonHeld() {
 		static const bool mutation = []() {
 			const char *v = getenv("NK_ENTREE_MUTATION");
 			return v && v[0] == 'p';
@@ -1408,7 +1408,7 @@ namespace nkentseu {
 							   "BeginDragMove appele sur une fenetre creee movable=false : ignore");
 			return;
 		}
-		if (!NkWin32_LeftButtonHeld())
+		if (!NkWin32LeftButtonHeld())
 			return;
 		POINT mouse;
 		GetCursorPos(&mouse);
@@ -1954,7 +1954,7 @@ namespace nkentseu {
 							   "BeginResize appele sur une fenetre creee resizable=false : ignore");
 			return;
 		}
-		if (!NkWin32_LeftButtonHeld())
+		if (!NkWin32LeftButtonHeld())
 			return;
 		WPARAM ht = HTCAPTION;
 		switch (edge) {
@@ -1998,7 +1998,7 @@ namespace nkentseu {
 	//   2. le retour a `mConfig.x/y/width/height` -- que l'entree venait d'ECRASER avec la taille de l'ecran : la
 	//   fenetre
 	//      restait grande comme l'ecran, et une fenetre agrandie revenait « normale » ;
-	//   3. `WS_VISIBLE` pose a l'entree et PERDU a la sortie (`mDwStyle` ne le porte pas) : le plein ecran montrait une
+	//   3. `WS_VISIBLE` pose a l'entree et PERDU a la sortie (`DwStyle` ne le porte pas) : le plein ecran montrait une
 	//      fenetre cachee, et la sortie cachait une fenetre montree.
 	// Ce qu'il faut rendre est garde sur la fenetre (propriete Win32), pas dans NkWindowData : son en-tete est lu par
 	// tout le depot (NkWin32Maximized.h). Contre-epreuve : NK_WIN32_MUTATION=plein-ecran-ancien (la geometrie d'avant,
@@ -2152,9 +2152,9 @@ namespace nkentseu {
 				mConfig.height = static_cast<uint32>(rc.bottom - rc.top);
 			} else {
 				// Le retour d'avant le 17/12 (contre-epreuve, ou rien de garde) : le style de la creation, la place de
-				// la configuration. ANCIEN : SetWindowLongW(mData.mHwnd, GWL_STYLE, (LONG)mData.mDwStyle); (perdait
+				// la configuration. ANCIEN : SetWindowLongW(mData.mHwnd, GWL_STYLE, (LONG)mData.DwStyle); (perdait
 				// WS_VISIBLE)
-				SetWindowLongPtrW(h, GWL_STYLE, static_cast<LONG_PTR>(mData.mDwStyle) | visible);
+				SetWindowLongPtrW(h, GWL_STYLE, static_cast<LONG_PTR>(mData.DwStyle) | visible);
 				SetWindowPos(h, nullptr, mConfig.x, mConfig.y, (int)mConfig.width, (int)mConfig.height,
 							 SWP_FRAMECHANGED | SWP_NOZORDER);
 			}
@@ -2164,7 +2164,7 @@ namespace nkentseu {
 		//   if (fs) { SetWindowLongW(h, GWL_STYLE, WS_POPUP | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPCHILDREN);
 		//             SetWindowPos(h, HWND_TOP, 0, 0, SM_CXSCREEN, SM_CYSCREEN, SWP_FRAMECHANGED);
 		//             mConfig.width = SM_CXSCREEN; mConfig.height = SM_CYSCREEN; }
-		//   else    { SetWindowLongW(h, GWL_STYLE, (LONG)mData.mDwStyle);
+		//   else    { SetWindowLongW(h, GWL_STYLE, (LONG)mData.DwStyle);
 		//             SetWindowPos(h, nullptr, mConfig.x, mConfig.y, mConfig.width, mConfig.height, SWP_FRAMECHANGED |
 		//             SWP_NOZORDER); }
 	}
@@ -2261,9 +2261,9 @@ namespace nkentseu {
 	// =============================================================================
 
 	void NkWindow::SetProgress(float progress) {
-		if (mData.mTaskbarList) {
+		if (mData.TaskbarList) {
 			const uint32 kMax = 10000;
-			mData.mTaskbarList->SetProgressValue(mData.mHwnd, (ULONGLONG)(progress * kMax), kMax);
+			mData.TaskbarList->SetProgressValue(mData.mHwnd, (ULONGLONG)(progress * kMax), kMax);
 		}
 	}
 
@@ -2289,7 +2289,7 @@ namespace nkentseu {
 		sd.height = sz.y;
 		sd.dpi = GetDpiScale();
 		sd.hwnd = mData.mHwnd;
-		sd.hinstance = mData.mHInstance;
+		sd.hinstance = mData.HInstance;
 		sd.appliedHints = mData.mAppliedHints;
 		return sd;
 	}

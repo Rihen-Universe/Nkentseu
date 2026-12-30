@@ -42,7 +42,7 @@ namespace nkentseu {
 		// Android seulement : ailleurs, NKRenderer ne lie pas NKWindow pour si peu.
 		static inline void PomperChargement(const char *lieu) {
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-			if (NkChargementEnCours()) {
+			if (NkLoadingInProgress()) {
 				NkPumpSystemEvents(lieu);
 			}
 #else

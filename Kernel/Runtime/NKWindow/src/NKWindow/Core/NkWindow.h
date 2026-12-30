@@ -13,7 +13,7 @@
 // défini par le backend platform (NkWin32Window.h, NkXLibWindow.h…).
 //
 // Usage :
-//   nkentseu::NkInitialise();
+//   nkentseu::NkInitialize();
 //   nkentseu::NkWindowConfig cfg; cfg.title = "Hello";
 //   nkentseu::NkWindow window(cfg);
 //   while (window.IsOpen()) {
@@ -30,7 +30,7 @@
  * @ingroup NKWindow
  * @note Les membres propres à une plateforme sont encapsulés dans NkWindowData, défini par le dorsal (NkWin32Window.h,
  * NkXLibWindow.h...).
- * @note Usage : NkInitialise(), puis NkWindow window(cfg), puis une boucle while (window.IsOpen()) {
+ * @note Usage : NkInitialize(), puis NkWindow window(cfg), puis une boucle while (window.IsOpen()) {
  * NkEvents().PollEvents(); }, puis NkClose().
  */
 

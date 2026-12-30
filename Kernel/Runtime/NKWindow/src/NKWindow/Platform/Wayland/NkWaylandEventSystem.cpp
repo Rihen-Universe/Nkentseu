@@ -280,7 +280,7 @@ namespace nkentseu {
 
 		if (ctx->eventSystem && ctx->focusedWindow != NK_INVALID_WINDOW_ID) {
 			NkWindowFocusGainedEvent e;
-			ctx->eventSystem->Enqueue_Public(e, ctx->focusedWindow);
+			ctx->eventSystem->EnqueuePublic(e, ctx->focusedWindow);
 		}
 	}
 
@@ -291,7 +291,7 @@ namespace nkentseu {
 
 		if (ctx->eventSystem && ctx->focusedWindow != NK_INVALID_WINDOW_ID) {
 			NkWindowFocusLostEvent e;
-			ctx->eventSystem->Enqueue_Public(e, ctx->focusedWindow);
+			ctx->eventSystem->EnqueuePublic(e, ctx->focusedWindow);
 		}
 		ctx->focusedWindow = NK_INVALID_WINDOW_ID;
 	}
@@ -330,7 +330,7 @@ namespace nkentseu {
 
 		if (state == WL_KEYBOARD_KEY_STATE_PRESSED) {
 			NkKeyPressEvent e(nkKey, sc, mods, static_cast<uint32>(sym));
-			ctx->eventSystem->Enqueue_Public(e, winId);
+			ctx->eventSystem->EnqueuePublic(e, winId);
 
 			// Génération de l'événement texte
 			if (ctx->xkbState) {
@@ -339,12 +339,12 @@ namespace nkentseu {
 				if (len > 0 && static_cast<unsigned char>(buf[0]) >= 0x20 &&
 					static_cast<unsigned char>(buf[0]) != 0x7F) {
 					NkTextInputEvent te(static_cast<uint32>(static_cast<unsigned char>(buf[0])));
-					ctx->eventSystem->Enqueue_Public(te, winId);
+					ctx->eventSystem->EnqueuePublic(te, winId);
 				}
 			}
 		} else {
 			NkKeyReleaseEvent e(nkKey, sc, mods, static_cast<uint32>(sym));
-			ctx->eventSystem->Enqueue_Public(e, winId);
+			ctx->eventSystem->EnqueuePublic(e, winId);
 		}
 	}
 
@@ -392,7 +392,7 @@ namespace nkentseu {
 
 		if (ctx->eventSystem) {
 			NkMouseEnterEvent e;
-			ctx->eventSystem->Enqueue_Public(e, FindWindowForSurface(ctx, surface));
+			ctx->eventSystem->EnqueuePublic(e, FindWindowForSurface(ctx, surface));
 		}
 	}
 
@@ -403,7 +403,7 @@ namespace nkentseu {
 
 		if (ctx->eventSystem) {
 			NkMouseLeaveEvent e;
-			ctx->eventSystem->Enqueue_Public(e, FindWindowForSurface(ctx, surface));
+			ctx->eventSystem->EnqueuePublic(e, FindWindowForSurface(ctx, surface));
 		}
 		ctx->pointerSurface = nullptr;
 	}
@@ -428,7 +428,7 @@ namespace nkentseu {
 		}
 
 		NkMouseMoveEvent e(x, y, x, y, dx, dy);
-		ctx->eventSystem->Enqueue_Public(e, FindWindowForSurface(ctx, ctx->pointerSurface));
+		ctx->eventSystem->EnqueuePublic(e, FindWindowForSurface(ctx, ctx->pointerSurface));
 	}
 
 	static void OnPointerButton(void *data, wl_pointer *, uint32_t serial, uint32_t, uint32_t button, uint32_t state) {
@@ -464,10 +464,10 @@ namespace nkentseu {
 		const NkWindowId winId = FindWindowForSurface(ctx, ctx->pointerSurface);
 		if (pressed) {
 			NkMouseButtonPressEvent e(mapped, x, y, x, y);
-			ctx->eventSystem->Enqueue_Public(e, winId);
+			ctx->eventSystem->EnqueuePublic(e, winId);
 		} else {
 			NkMouseButtonReleaseEvent e(mapped, x, y, x, y);
-			ctx->eventSystem->Enqueue_Public(e, winId);
+			ctx->eventSystem->EnqueuePublic(e, winId);
 		}
 	}
 
@@ -483,10 +483,10 @@ namespace nkentseu {
 
 		if (axis == WL_POINTER_AXIS_VERTICAL_SCROLL) {
 			NkMouseWheelVerticalEvent e(-v / 10.0, x, y);
-			ctx->eventSystem->Enqueue_Public(e, winId);
+			ctx->eventSystem->EnqueuePublic(e, winId);
 		} else {
 			NkMouseWheelHorizontalEvent e(-v / 10.0, x, y);
-			ctx->eventSystem->Enqueue_Public(e, winId);
+			ctx->eventSystem->EnqueuePublic(e, winId);
 		}
 	}
 
@@ -528,7 +528,7 @@ namespace nkentseu {
 		} else if (!hasKeyboard && ctx->keyboard) {
 			if (ctx->eventSystem && ctx->focusedWindow != NK_INVALID_WINDOW_ID) {
 				NkWindowFocusLostEvent e;
-				ctx->eventSystem->Enqueue_Public(e, ctx->focusedWindow);
+				ctx->eventSystem->EnqueuePublic(e, ctx->focusedWindow);
 			}
 			ctx->focusedWindow = NK_INVALID_WINDOW_ID;
 			wl_keyboard_destroy(ctx->keyboard);
@@ -932,7 +932,7 @@ namespace nkentseu {
 		return "Wayland";
 	}
 
-	void NkEventSystem::Enqueue_Public(NkEvent &evt, NkWindowId winId) {
+	void NkEventSystem::EnqueuePublic(NkEvent &evt, NkWindowId winId) {
 		Enqueue(evt, winId);
 	}
 

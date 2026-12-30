@@ -138,7 +138,7 @@ static void StopLoop(int code) {
 			continue;
 		}
 		nkentseu::NkWindowCloseEvent request(false);
-		nkentseu::NkWESystem::Events().Enqueue_Public(request, window->GetId());
+		nkentseu::NkWESystem::Events().EnqueuePublic(request, window->GetId());
 	}
 	return NSTerminateCancel;
 }

@@ -313,11 +313,11 @@ namespace nkentseu {
 		const char *mu = std::getenv("NK_NKCODE_MUTATION");
 		if (mu && std::strcmp(mu, "snap-sans-bouton") == 0)
 			w = 0;
-		mData.mMaxBtn[0] = x;
-		mData.mMaxBtn[1] = y;
-		mData.mMaxBtn[2] = w;
-		mData.mMaxBtn[3] = h;
-		mData.mMaxBtnValid = (w > 0 && h > 0);
+		mData.MaxBtn[0] = x;
+		mData.MaxBtn[1] = y;
+		mData.MaxBtn[2] = w;
+		mData.MaxBtn[3] = h;
+		mData.MaxBtnValid = (w > 0 && h > 0);
 	}
 
 	void *NkWindow::NativeWindowHandle() const {

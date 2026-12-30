@@ -212,7 +212,7 @@ namespace nkentseu {
 			return;
 		NkDisplayInfo info = WaylandFillDisplayInfo(o, index);
 		NkSystemDisplayEvent evt(change, info, 0);
-		NkWESystem::Events().Enqueue_Public(evt, 0);
+		NkWESystem::Events().EnqueuePublic(evt, 0);
 	}
 
 	static void OnOutputGeometry(void *data, ::wl_output * /*output*/, int32_t x, int32_t y, int32_t physWidth,
@@ -1231,22 +1231,22 @@ namespace nkentseu {
 				mData.mDropTarget->SetDropEnterCallback(
 					NkWaylandDropTarget::DropEnterCallback([this](const NkDropEnterEvent &e) {
 						NkDropEnterEvent copy(e);
-						NkWESystem::Events().Enqueue_Public(copy, mId);
+						NkWESystem::Events().EnqueuePublic(copy, mId);
 					}));
 				mData.mDropTarget->SetDropLeaveCallback(
 					NkWaylandDropTarget::DropLeaveCallback([this](const NkDropLeaveEvent &e) {
 						NkDropLeaveEvent copy(e);
-						NkWESystem::Events().Enqueue_Public(copy, mId);
+						NkWESystem::Events().EnqueuePublic(copy, mId);
 					}));
 				mData.mDropTarget->SetDropFileCallback(
 					NkWaylandDropTarget::DropFileCallback([this](const NkDropFileEvent &e) {
 						NkDropFileEvent copy(e);
-						NkWESystem::Events().Enqueue_Public(copy, mId);
+						NkWESystem::Events().EnqueuePublic(copy, mId);
 					}));
 				mData.mDropTarget->SetDropTextCallback(
 					NkWaylandDropTarget::DropTextCallback([this](const NkDropTextEvent &e) {
 						NkDropTextEvent copy(e);
-						NkWESystem::Events().Enqueue_Public(copy, mId);
+						NkWESystem::Events().EnqueuePublic(copy, mId);
 					}));
 			}
 		}

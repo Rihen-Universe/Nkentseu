@@ -2976,7 +2976,7 @@ namespace nkentseu {
 		// (25/12/2026) pendant le chargement, les événements du système entre deux compilations (NkSystemPump.h).
 		// Android seulement : ailleurs NKRHI ne lie pas NKWindow (ses en-têtes seuls).
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-		if (NkChargementEnCours()) {
+		if (NkLoadingInProgress()) {
 			NkPumpSystemEvents("gl : compilation d'un nuanceur");
 		}
 #endif
@@ -3146,7 +3146,7 @@ namespace nkentseu {
 		GLint ok = 0;
 		glGetProgramiv(prog, GL_LINK_STATUS, &ok);
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-		if (NkChargementEnCours()) { // (25/12/2026) voir CompileGLStage
+		if (NkLoadingInProgress()) { // (25/12/2026) voir CompileGLStage
 			NkPumpSystemEvents("gl : edition de liens d'un programme");
 		}
 #endif

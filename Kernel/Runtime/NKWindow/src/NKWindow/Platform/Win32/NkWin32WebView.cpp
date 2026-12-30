@@ -242,13 +242,13 @@ namespace nkentseu {
 
 		using ImplT = NkWebView::Impl;
 
-		class ControllerCallback final : public ICoreWebView2CreateCoreWebView2ControllerCompletedHandler {
+		class NkControllerCallback final : public ICoreWebView2CreateCoreWebView2ControllerCompletedHandler {
 			public:
-				explicit ControllerCallback(ImplT *i) : mI(i) {
+				explicit NkControllerCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
 
-				~ControllerCallback() {
+				~NkControllerCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2CreateCoreWebView2ControllerCompletedHandler, kIidController)
@@ -259,13 +259,13 @@ namespace nkentseu {
 				ImplT *mI;
 		};
 
-		class EnvironmentCallback final : public ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler {
+		class NkEnvironmentCallback final : public ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler {
 			public:
-				explicit EnvironmentCallback(ImplT *i) : mI(i) {
+				explicit NkEnvironmentCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
 
-				~EnvironmentCallback() {
+				~NkEnvironmentCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler, kIidEnvironment)
@@ -279,7 +279,7 @@ namespace nkentseu {
 						return S_OK;
 					}
 					mI->env = e;
-					ControllerCallback *h = new ControllerCallback(mI);
+					NkControllerCallback *h = new NkControllerCallback(mI);
 					const HRESULT hr = e->CreateCoreWebView2Controller(mI->parent, h);
 					h->Release();
 					if (FAILED(hr)) {
@@ -294,13 +294,13 @@ namespace nkentseu {
 				ImplT *mI;
 		};
 
-		class NavigationCallback final : public ICoreWebView2NavigationCompletedEventHandler {
+		class NkNavigationCallback final : public ICoreWebView2NavigationCompletedEventHandler {
 			public:
-				explicit NavigationCallback(ImplT *i) : mI(i) {
+				explicit NkNavigationCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
 
-				~NavigationCallback() {
+				~NkNavigationCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2NavigationCompletedEventHandler, kIidNavigation)
@@ -324,13 +324,13 @@ namespace nkentseu {
 				ImplT *mI;
 		};
 
-		class SourceCallback final : public ICoreWebView2SourceChangedEventHandler {
+		class NkSourceCallback final : public ICoreWebView2SourceChangedEventHandler {
 			public:
-				explicit SourceCallback(ImplT *i) : mI(i) {
+				explicit NkSourceCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
 
-				~SourceCallback() {
+				~NkSourceCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2SourceChangedEventHandler, kIidSource)
@@ -346,13 +346,13 @@ namespace nkentseu {
 				ImplT *mI;
 		};
 
-		class TitleCallback final : public ICoreWebView2DocumentTitleChangedEventHandler {
+		class NkTitleCallback final : public ICoreWebView2DocumentTitleChangedEventHandler {
 			public:
-				explicit TitleCallback(ImplT *i) : mI(i) {
+				explicit NkTitleCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
 
-				~TitleCallback() {
+				~NkTitleCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2DocumentTitleChangedEventHandler, kIidTitle)
@@ -373,13 +373,13 @@ namespace nkentseu {
 				ImplT *mI;
 		};
 
-		class ScriptCallback final : public ICoreWebView2ExecuteScriptCompletedHandler {
+		class NkScriptCallback final : public ICoreWebView2ExecuteScriptCompletedHandler {
 			public:
-				explicit ScriptCallback(ImplT *i) : mI(i) {
+				explicit NkScriptCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
 
-				~ScriptCallback() {
+				~NkScriptCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2ExecuteScriptCompletedHandler, kIidScript)
@@ -399,13 +399,13 @@ namespace nkentseu {
 				ImplT *mI;
 		};
 
-		class CaptureCallback final : public ICoreWebView2CapturePreviewCompletedHandler {
+		class NkCaptureCallback final : public ICoreWebView2CapturePreviewCompletedHandler {
 			public:
-				explicit CaptureCallback(ImplT *i) : mI(i) {
+				explicit NkCaptureCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
 
-				~CaptureCallback() {
+				~NkCaptureCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2CapturePreviewCompletedHandler, kIidCapture)
@@ -439,7 +439,7 @@ namespace nkentseu {
 				ImplT *mI;
 		};
 
-		HRESULT STDMETHODCALLTYPE ControllerCallback::Invoke(HRESULT code, ICoreWebView2Controller *c) {
+		HRESULT STDMETHODCALLTYPE NkControllerCallback::Invoke(HRESULT code, ICoreWebView2Controller *c) {
 			if (!mI->alive)
 				return S_OK;
 			if (FAILED(code) || !c) {
@@ -451,13 +451,13 @@ namespace nkentseu {
 			c->get_CoreWebView2(&mI->view);
 			mI->Apply();
 			if (mI->view) {
-				NavigationCallback *n = new NavigationCallback(mI);
+				NkNavigationCallback *n = new NkNavigationCallback(mI);
 				mI->view->add_NavigationCompleted(n, &mI->tokenNav);
 				n->Release();
-				SourceCallback *s = new SourceCallback(mI);
+				NkSourceCallback *s = new NkSourceCallback(mI);
 				mI->view->add_SourceChanged(s, &mI->tokenSource);
 				s->Release();
-				TitleCallback *t = new TitleCallback(mI);
+				NkTitleCallback *t = new NkTitleCallback(mI);
 				mI->view->add_DocumentTitleChanged(t, &mI->tokenTitle);
 				t->Release();
 			}
@@ -531,7 +531,7 @@ namespace nkentseu {
 		const NkVector<wchar_t> folder = ToWide(folderData);
 		if (folder.Size() > 1)
 			CreateDirectoryW(folder.Data(), nullptr);
-		EnvironmentCallback *r = new EnvironmentCallback(v->mImpl);
+		NkEnvironmentCallback *r = new NkEnvironmentCallback(v->mImpl);
 		const HRESULT hr = create(nullptr, folder.Size() > 1 ? folder.Data() : nullptr, nullptr, r);
 		r->Release();
 		if (FAILED(hr)) {
@@ -631,7 +631,7 @@ namespace nkentseu {
 	void NkWebView::RequestTitle() {
 		if (!mImpl->view)
 			return;
-		ScriptCallback *s = new ScriptCallback(mImpl);
+		NkScriptCallback *s = new NkScriptCallback(mImpl);
 		mImpl->view->ExecuteScript(L"document.title", s);
 		s->Release();
 	}
@@ -645,7 +645,7 @@ namespace nkentseu {
 		if (!stream)
 			return false;
 		mImpl->stream.Attach(stream);
-		CaptureCallback *c = new CaptureCallback(mImpl);
+		NkCaptureCallback *c = new NkCaptureCallback(mImpl);
 		const HRESULT hr = mImpl->view->CapturePreview(COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG, stream, c);
 		c->Release();
 		return SUCCEEDED(hr);

@@ -47,7 +47,7 @@ struct NkWatchOSArgs {
 		NkVector<NkString> args;
 };
 
-static NkWatchOSArgs g_watchos_args;
+static NkWatchOSArgs gWatchosArgs;
 
 // ---------------------------------------------------------------------------
 // WKApplication delegate
@@ -59,11 +59,11 @@ static NkWatchOSArgs g_watchos_args;
 @implementation NkWatchAppDelegate
 
 - (void)applicationDidBecomeActive {
-	if (!nkentseu::NkEntryRuntimeInit(g_watchos_args.bundleId.CStr())) {
+	if (!nkentseu::NkEntryRuntimeInit(gWatchosArgs.bundleId.CStr())) {
 		return;
 	}
-	nkentseu::gState = nkentseu::memory::NkGetDefaultAllocator().New<nkentseu::NkEntryState>(g_watchos_args.args);
-	nkentseu::NkApplyEntryAppName(*nkentseu::gState, g_watchos_args.bundleId.CStr());
+	nkentseu::gState = nkentseu::memory::NkGetDefaultAllocator().New<nkentseu::NkEntryState>(gWatchosArgs.args);
+	nkentseu::NkApplyEntryAppName(*nkentseu::gState, gWatchosArgs.bundleId.CStr());
 	nkmain(*nkentseu::gState);
 }
 
@@ -89,17 +89,17 @@ static NkWatchOSArgs g_watchos_args;
 int main(int argc, char *argv[]) {
 	@autoreleasepool {
 		NSBundle *bundle = [NSBundle mainBundle];
-		g_watchos_args.bundleId = [[bundle bundleIdentifier] UTF8String] ?: "unknown";
-		g_watchos_args.version =
+		gWatchosArgs.bundleId = [[bundle bundleIdentifier] UTF8String] ?: "unknown";
+		gWatchosArgs.version =
 			[[bundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"] description].UTF8String ?: "1.0";
-		g_watchos_args.build = [[bundle objectForInfoDictionaryKey:@"CFBundleVersion"] description].UTF8String ?: "1";
+		gWatchosArgs.build = [[bundle objectForInfoDictionaryKey:@"CFBundleVersion"] description].UTF8String ?: "1";
 
 		NSArray *paths = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES);
 		if ([paths count] > 0)
-			g_watchos_args.cachePath = [[paths firstObject] UTF8String];
+			gWatchosArgs.cachePath = [[paths firstObject] UTF8String];
 
 		for (int i = 0; i < argc; ++i)
-			g_watchos_args.args.PushBack(argv[i]);
+			gWatchosArgs.args.PushBack(argv[i]);
 
 		NSLog(@"[NK] Platform: watchOS");
 

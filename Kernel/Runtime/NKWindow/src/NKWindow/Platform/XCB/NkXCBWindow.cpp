@@ -483,20 +483,20 @@ namespace nkentseu {
 			mData.mDropTarget->SetDropEnterCallback(
 				NkXCBDropTarget::DropEnterCallback([this](const NkDropEnterEvent &ev) {
 					NkDropEnterEvent copy(ev);
-					NkWESystem::Events().Enqueue_Public(copy, mId);
+					NkWESystem::Events().EnqueuePublic(copy, mId);
 				}));
 			mData.mDropTarget->SetDropLeaveCallback(
 				NkXCBDropTarget::DropLeaveCallback([this](const NkDropLeaveEvent &ev) {
 					NkDropLeaveEvent copy(ev);
-					NkWESystem::Events().Enqueue_Public(copy, mId);
+					NkWESystem::Events().EnqueuePublic(copy, mId);
 				}));
 			mData.mDropTarget->SetDropFileCallback(NkXCBDropTarget::DropFileCallback([this](const NkDropFileEvent &ev) {
 				NkDropFileEvent copy(ev);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			}));
 			mData.mDropTarget->SetDropTextCallback(NkXCBDropTarget::DropTextCallback([this](const NkDropTextEvent &ev) {
 				NkDropTextEvent copy(ev);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			}));
 		}
 

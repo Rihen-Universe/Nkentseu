@@ -60,7 +60,7 @@ int nkmain(const NkEntryState& state) {
     NkAppData appData;
     appData.appName = "MonApp";
     appData.enableRendererDebug = true;
-    if (!NkInitialise(appData)) return -1;
+    if (!NkInitialize(appData)) return -1;
 
     // Créer la fenêtre
     NkWindowConfig cfg;

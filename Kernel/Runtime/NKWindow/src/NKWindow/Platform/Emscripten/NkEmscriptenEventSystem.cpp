@@ -324,15 +324,15 @@ namespace nkentseu {
 		NkModifierState modifiers(ke->ctrlKey, ke->altKey, ke->shiftKey, ke->metaKey);
 		if (ke->repeat) {
 			NkKeyRepeatEvent event(key, 1, scancode, modifiers, static_cast<uint32>(ke->keyCode));
-			gWASMEventSystem->Enqueue_Public(event, targetWindowId);
+			gWASMEventSystem->EnqueuePublic(event, targetWindowId);
 		} else {
 			NkKeyPressEvent event(key, scancode, modifiers, static_cast<uint32>(ke->keyCode));
-			gWASMEventSystem->Enqueue_Public(event, targetWindowId);
+			gWASMEventSystem->EnqueuePublic(event, targetWindowId);
 		}
 
 		if (!ke->repeat && ke->key[0] >= 0x20 && static_cast<unsigned char>(ke->key[0]) != 0x7F) {
 			NkTextInputEvent event(static_cast<uint32>(static_cast<unsigned char>(ke->key[0])));
-			gWASMEventSystem->Enqueue_Public(event, targetWindowId);
+			gWASMEventSystem->EnqueuePublic(event, targetWindowId);
 		}
 
 		return EM_TRUE;
@@ -367,7 +367,7 @@ namespace nkentseu {
 
 		NkModifierState modifiers(ke->ctrlKey, ke->altKey, ke->shiftKey, ke->metaKey);
 		NkKeyReleaseEvent event(key, scancode, modifiers, static_cast<uint32>(ke->keyCode));
-		gWASMEventSystem->Enqueue_Public(event, targetWindowId);
+		gWASMEventSystem->EnqueuePublic(event, targetWindowId);
 
 		return EM_TRUE;
 	}
@@ -394,7 +394,7 @@ namespace nkentseu {
 
 		NkMouseMoveEvent event(mapped.x, mapped.y, static_cast<int32>(me->screenX), static_cast<int32>(me->screenY), dx,
 							   dy);
-		gWASMEventSystem->Enqueue_Public(event, targetWindowId);
+		gWASMEventSystem->EnqueuePublic(event, targetWindowId);
 
 		return EM_TRUE;
 	}
@@ -424,7 +424,7 @@ namespace nkentseu {
 			MapCssToCanvas(CurrentCanvasSelector(), static_cast<int32>(me->targetX), static_cast<int32>(me->targetY));
 		NkMouseButtonPressEvent event(button, mapped.x, mapped.y, static_cast<int32>(me->screenX),
 									  static_cast<int32>(me->screenY));
-		gWASMEventSystem->Enqueue_Public(event, targetWindowId);
+		gWASMEventSystem->EnqueuePublic(event, targetWindowId);
 
 		return EM_TRUE;
 	}
@@ -454,7 +454,7 @@ namespace nkentseu {
 			MapCssToCanvas(CurrentCanvasSelector(), static_cast<int32>(me->targetX), static_cast<int32>(me->targetY));
 		NkMouseButtonReleaseEvent event(button, mapped.x, mapped.y, static_cast<int32>(me->screenX),
 										static_cast<int32>(me->screenY));
-		gWASMEventSystem->Enqueue_Public(event, targetWindowId);
+		gWASMEventSystem->EnqueuePublic(event, targetWindowId);
 
 		return EM_TRUE;
 	}
@@ -479,11 +479,11 @@ namespace nkentseu {
 
 		if (vertical != 0.0) {
 			NkMouseWheelVerticalEvent event(vertical);
-			gWASMEventSystem->Enqueue_Public(event, targetWindowId);
+			gWASMEventSystem->EnqueuePublic(event, targetWindowId);
 		}
 		if (horizontal != 0.0) {
 			NkMouseWheelHorizontalEvent event(horizontal);
-			gWASMEventSystem->Enqueue_Public(event, targetWindowId);
+			gWASMEventSystem->EnqueuePublic(event, targetWindowId);
 		}
 
 		return EM_TRUE;
@@ -528,22 +528,22 @@ namespace nkentseu {
 		switch (phase) {
 			case NkTouchPhase::NK_TouchPhase_Began: {
 				NkTouchBeginEvent event(points, count);
-				gWASMEventSystem->Enqueue_Public(event, targetWindowId);
+				gWASMEventSystem->EnqueuePublic(event, targetWindowId);
 				break;
 			}
 			case NkTouchPhase::NK_TouchPhase_Moved: {
 				NkTouchMoveEvent event(points, count);
-				gWASMEventSystem->Enqueue_Public(event, targetWindowId);
+				gWASMEventSystem->EnqueuePublic(event, targetWindowId);
 				break;
 			}
 			case NkTouchPhase::NK_TouchPhase_Ended: {
 				NkTouchEndEvent event(points, count);
-				gWASMEventSystem->Enqueue_Public(event, targetWindowId);
+				gWASMEventSystem->EnqueuePublic(event, targetWindowId);
 				break;
 			}
 			case NkTouchPhase::NK_TouchPhase_Cancelled: {
 				NkTouchCancelEvent event(points, count);
-				gWASMEventSystem->Enqueue_Public(event, targetWindowId);
+				gWASMEventSystem->EnqueuePublic(event, targetWindowId);
 				break;
 			}
 			default:
@@ -617,7 +617,7 @@ namespace nkentseu {
 			window.mData.mHeight = static_cast<uint32>(height);
 
 			NkWindowResizeEvent event(window.mData.mWidth, window.mData.mHeight, previousWidth, previousHeight);
-			gWASMEventSystem->Enqueue_Public(event, id);
+			gWASMEventSystem->EnqueuePublic(event, id);
 		});
 
 		return EM_TRUE;
@@ -716,7 +716,7 @@ namespace nkentseu {
 		return "WASM";
 	}
 
-	void NkEventSystem::Enqueue_Public(NkEvent &evt, NkWindowId winId) {
+	void NkEventSystem::EnqueuePublic(NkEvent &evt, NkWindowId winId) {
 		Enqueue(evt, winId);
 	}
 

@@ -44,10 +44,10 @@ namespace {
 		}
 		if (action == AKEY_EVENT_ACTION_DOWN) {
 			NkKeyPressEvent e(key, sc, {}, 0, false, win);
-			NkWESystem::Events().Enqueue_Public(e, win);
+			NkWESystem::Events().EnqueuePublic(e, win);
 		} else if (action == AKEY_EVENT_ACTION_UP) {
 			NkKeyReleaseEvent e(key, sc, {}, 0, false, win);
-			NkWESystem::Events().Enqueue_Public(e, win);
+			NkWESystem::Events().EnqueuePublic(e, win);
 		}
 	}
 } // namespace
@@ -106,7 +106,7 @@ JNIEXPORT void JNICALL Java_com_nkentseu_window_NkNativeActivity_nkCommitText(JN
 			continue;
 		}
 		nkentseu::NkTextInputEvent evt(cp, win);
-		nkentseu::NkWESystem::Events().Enqueue_Public(evt, win);
+		nkentseu::NkWESystem::Events().EnqueuePublic(evt, win);
 	}
 	env->ReleaseStringChars(text, u16);
 }

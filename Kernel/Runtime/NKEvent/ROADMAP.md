@@ -154,7 +154,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
   - `PollEventCopy()` — `NkEventPtr` (durée de vie contrôlée).
   - `PollEvents()` — boucle interne avec dispatch global + per-window.
 - **Direct dispatch** : `DispatchEvent(T&&)` immédiat (template forward).
-- **Pont public** : `Enqueue_Public(evt, winId)` pour les callbacks
+- **Pont public** : `EnqueuePublic(evt, winId)` pour les callbacks
   statiques platform (Wayland, Android, WASM, UIKit).
 - **Auto-update input state** : `NkEventState` (snapshot global) mis à jour
   par l'EventSystem à chaque event input.
@@ -237,7 +237,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
   Android `onLowMemory`, Windows `QueryMemoryResourceNotification`).
 
 ### Thread-safety
-- `Enqueue_Public` est appelé depuis des threads natifs (Wayland event
+- `EnqueuePublic` est appelé depuis des threads natifs (Wayland event
   thread, Emscripten audio worklet, Android JNI thread). Le ring buffer
   actuel n'est PAS thread-safe par construction. Solution proposée :
   - Lock-free SPSC ring per thread + drain en thread main au PollEvents.

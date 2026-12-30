@@ -59,17 +59,17 @@ namespace nkentseu {
 	// =========================================================================
 	namespace {
 		struct NkWin32EvtData {
-				bool mRawInputRegistered = false;
-				int32 mPrevMouseX = 0;
-				int32 mPrevMouseY = 0;
+				bool RawInputRegistered = false;
+				int32 PrevMouseX = 0;
+				int32 PrevMouseY = 0;
 		};
 
 		static NkWin32EvtData sWin32Data;
 	} // namespace
 
-	// Forward déclaration unique — NkWin32WndProc appelle NkWin32_ProcessMessage
+	// Forward déclaration unique — NkWin32WndProc appelle NkWin32ProcessMessage
 	// qui est défini plus bas dans le fichier.
-	static LRESULT NkWin32_ProcessMessage(NkEventSystem &sys, HWND hwnd, UINT msg, WPARAM wp, LPARAM lp,
+	static LRESULT NkWin32ProcessMessage(NkEventSystem &sys, HWND hwnd, UINT msg, WPARAM wp, LPARAM lp,
 										  NkWindowId winId, NkWindow *owner);
 
 	// =============================================================================
@@ -117,7 +117,7 @@ namespace nkentseu {
 		return "Win32";
 	}
 
-	void NkEventSystem::Enqueue_Public(NkEvent &evt, NkWindowId winId) {
+	void NkEventSystem::EnqueuePublic(NkEvent &evt, NkWindowId winId) {
 		Enqueue(evt, winId);
 	}
 
@@ -139,8 +139,8 @@ namespace nkentseu {
 				SetWindowLongPtrW(hwnd, GWLP_USERDATA, (LONG_PTR)win);
 
 				// Raw input sur la première fenêtre
-				if (!sWin32Data.mRawInputRegistered) {
-					sWin32Data.mRawInputRegistered = true;
+				if (!sWin32Data.RawInputRegistered) {
+					sWin32Data.RawInputRegistered = true;
 					RAWINPUTDEVICE rid{};
 					rid.usUsagePage = HID_USAGE_PAGE_GENERIC;
 					rid.usUsage = HID_USAGE_GENERIC_MOUSE;
@@ -200,7 +200,7 @@ namespace nkentseu {
 			return 0; // client = toute la fenetre (aucune bordure dessinee par l'OS)
 		}
 
-		return NkWin32_ProcessMessage(sys, hwnd, msg, wp, lp, winId, owner);
+		return NkWin32ProcessMessage(sys, hwnd, msg, wp, lp, winId, owner);
 	}
 
 	// =============================================================================
@@ -208,12 +208,12 @@ namespace nkentseu {
 	// =============================================================================
 
 	/// (05/11) Contre-epreuves du bouton agrandir (tools/banc_snap.sh).
-	static bool NkWin32_MutationSnap(const char *name) {
+	static bool NkWin32MutationSnap(const char *name) {
 		const char *m = std::getenv("NK_NKCODE_MUTATION");
 		return m && std::strcmp(m, name) == 0;
 	}
 
-	static NkModifierState NkWin32_CurrentMods() {
+	static NkModifierState NkWin32CurrentMods() {
 		NkModifierState m;
 		// (14/10) AltGr arrive comme Ctrl gauche + Alt droit : lu tel quel, AltGr+0 (« @ » en
 		// AZERTY) etait Ctrl+Alt+0, et l'editeur de NKCode jetait la frappe. Les quatre touches
@@ -228,7 +228,7 @@ namespace nkentseu {
 		return m;
 	}
 
-	static NkKey NkWin32_VkeyToNkKey(UINT vk, bool extended) noexcept {
+	static NkKey NkWin32VkeyToNkKey(UINT vk, bool extended) noexcept {
 		return NkKeycodeMap::NkKeyFromWin32VK((uint32)vk, extended);
 	}
 
@@ -241,14 +241,14 @@ namespace nkentseu {
 	//           de façon atomique — pas de double SetWindowId ici.
 	// =============================================================================
 
-	static LRESULT NkWin32_ProcessMessage(NkEventSystem &sys, HWND hwnd, UINT msg, WPARAM wp, LPARAM lp,
+	static LRESULT NkWin32ProcessMessage(NkEventSystem &sys, HWND hwnd, UINT msg, WPARAM wp, LPARAM lp,
 										  NkWindowId winId, NkWindow *owner) {
 		LRESULT result = 0;
 		bool suppressDefaultProc = false;
 
 		auto EnqueueForWindow = [&](NkEvent &evt) {
 			// Met l'événement en file pour cette fenêtre.
-			sys.Enqueue_Public(evt, winId);
+			sys.EnqueuePublic(evt, winId);
 		};
 
 		switch (msg) {
@@ -560,15 +560,15 @@ namespace nkentseu {
 				// (05/11) Le pointeur est revenu dans la zone client : la sortie du bouton agrandir est deja reglee.
 				// Windows envoie WM_NCMOUSELEAVE APRES ce message, et ce rejeu effacait alors la vraie position du
 				// bouton voisin.
-				if (owner && owner->mData.mMaxBtnHover && !NkWin32_MutationSnap("snap-sortie-efface"))
-					owner->mData.mMaxBtnHover = false;
-				if (owner && !owner->mData.mMouseTracking) {
+				if (owner && owner->mData.MaxBtnHover && !NkWin32MutationSnap("snap-sortie-efface"))
+					owner->mData.MaxBtnHover = false;
+				if (owner && !owner->mData.MouseTracking) {
 					TRACKMOUSEEVENT tme{};
 					tme.cbSize = sizeof(tme);
 					tme.dwFlags = TME_LEAVE;
 					tme.hwndTrack = hwnd;
 					if (TrackMouseEvent(&tme)) {
-						owner->mData.mMouseTracking = true;
+						owner->mData.MouseTracking = true;
 					}
 					NkMouseEnterEvent enterEvt(winId);
 					EnqueueForWindow(enterEvt);
@@ -589,10 +589,10 @@ namespace nkentseu {
 					buttons.Set(NkMouseButton::NK_MouseButton_Back);
 				if (mk & MK_XBUTTON2)
 					buttons.Set(NkMouseButton::NK_MouseButton_Forward);
-				NkMouseMoveEvent evt(x, y, (int32)pt.x, (int32)pt.y, x - sWin32Data.mPrevMouseX,
-									 y - sWin32Data.mPrevMouseY, buttons, NkWin32_CurrentMods(), winId);
-				sWin32Data.mPrevMouseX = x;
-				sWin32Data.mPrevMouseY = y;
+				NkMouseMoveEvent evt(x, y, (int32)pt.x, (int32)pt.y, x - sWin32Data.PrevMouseX,
+									 y - sWin32Data.PrevMouseY, buttons, NkWin32CurrentMods(), winId);
+				sWin32Data.PrevMouseX = x;
+				sWin32Data.PrevMouseY = y;
 				EnqueueForWindow(evt);
 				break;
 			}
@@ -641,7 +641,7 @@ namespace nkentseu {
 		POINT pt = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};                                                               \
 		POINT sp = pt;                                                                                                 \
 		ClientToScreen(hwnd, &sp);                                                                                     \
-		NkMouseButtonPressEvent evt(NkMouseButton::Button, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId);   \
+		NkMouseButtonPressEvent evt(NkMouseButton::Button, pt.x, pt.y, sp.x, sp.y, 1, NkWin32CurrentMods(), winId);   \
 		EnqueueForWindow(evt);                                                                                         \
 	}                                                                                                                  \
 	break
@@ -651,7 +651,7 @@ namespace nkentseu {
 		POINT pt = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};                                                               \
 		POINT sp = pt;                                                                                                 \
 		ClientToScreen(hwnd, &sp);                                                                                     \
-		NkMouseButtonReleaseEvent evt(NkMouseButton::Button, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId); \
+		NkMouseButtonReleaseEvent evt(NkMouseButton::Button, pt.x, pt.y, sp.x, sp.y, 1, NkWin32CurrentMods(), winId); \
 		EnqueueForWindow(evt);                                                                                         \
 	}                                                                                                                  \
 	break
@@ -712,7 +712,7 @@ namespace nkentseu {
 				NkMouseButton btn = (msg == WM_LBUTTONDBLCLK)	? NkMouseButton::NK_MouseButton_Left
 									: (msg == WM_RBUTTONDBLCLK) ? NkMouseButton::NK_MouseButton_Right
 																: NkMouseButton::NK_MouseButton_Middle;
-				NkModifierState mods = NkWin32_CurrentMods();
+				NkModifierState mods = NkWin32CurrentMods();
 				NkMouseButtonPressEvent press(btn, pt.x, pt.y, sp.x, sp.y, 2, mods, winId);
 				EnqueueForWindow(press);
 				NkMouseDoubleClickEvent evt(btn, pt.x, pt.y, sp.x, sp.y, mods, winId);
@@ -728,10 +728,10 @@ namespace nkentseu {
 				NkMouseButton btn = (HIWORD(wp) & XBUTTON1) ? NkMouseButton::NK_MouseButton_Back
 															: NkMouseButton::NK_MouseButton_Forward;
 				if (msg == WM_XBUTTONDOWN) {
-					NkMouseButtonPressEvent e(btn, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId);
+					NkMouseButtonPressEvent e(btn, pt.x, pt.y, sp.x, sp.y, 1, NkWin32CurrentMods(), winId);
 					EnqueueForWindow(e);
 				} else {
-					NkMouseButtonReleaseEvent e(btn, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId);
+					NkMouseButtonReleaseEvent e(btn, pt.x, pt.y, sp.x, sp.y, 1, NkWin32CurrentMods(), winId);
 					EnqueueForWindow(e);
 				}
 				break;
@@ -739,7 +739,7 @@ namespace nkentseu {
 
 			case WM_MOUSELEAVE: {
 				if (owner) {
-					owner->mData.mMouseTracking = false;
+					owner->mData.MouseTracking = false;
 				}
 				NkMouseLeaveEvent evt(winId);
 				EnqueueForWindow(evt);
@@ -760,10 +760,10 @@ namespace nkentseu {
 				NkScancode nkSc = NkScancodeFromWin32(sc, isExt);
 				NkKey k = NkScancodeToKey(nkSc);
 				if (k == NkKey::NK_Key_Unknown)
-					k = NkWin32_VkeyToNkKey((UINT)wp, isExt);
+					k = NkWin32VkeyToNkKey((UINT)wp, isExt);
 				if (k != NkKey::NK_Key_Unknown) {
 					bool isPress = (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN);
-					NkModifierState mods = NkWin32_CurrentMods();
+					NkModifierState mods = NkWin32CurrentMods();
 					UINT nativeKey = (UINT)wp;
 					if (isPress && isRep) {
 						NkKeyRepeatEvent e(k, 1, nkSc, mods, nativeKey, isExt, winId);
@@ -880,10 +880,10 @@ namespace nkentseu {
 					// (05/11, point 18) le bouton agrandir que NOUS dessinons : le systeme doit le savoir pour ouvrir,
 					// au survol, les dispositions de Windows 11 (Snap Layouts) ; le clic, lui, est celui du systeme
 					// (agrandir / restaurer).
-					if (owner->mData.mMaxBtnValid) {
+					if (owner->mData.MaxBtnValid) {
 						POINT pc = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
 						ScreenToClient(hwnd, &pc);
-						const int32 *r = owner->mData.mMaxBtn;
+						const int32 *r = owner->mData.MaxBtn;
 						if (pc.x >= r[0] && pc.x < r[0] + r[2] && pc.y >= r[1] && pc.y < r[1] + r[3])
 							result = HTMAXBUTTON;
 					}
@@ -902,22 +902,22 @@ namespace nkentseu {
 					TrackMouseEvent(&tme);
 					// (05/11) Cette demande remplace le suivi de la zone client : le prochain WM_MOUSEMOVE doit le
 					// reposer.
-					owner->mData.mMouseTracking = false;
-					owner->mData.mMaxBtnHover = true;
+					owner->mData.MouseTracking = false;
+					owner->mData.MaxBtnHover = true;
 					POINT pc = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
 					POINT ps = pc;
 					ScreenToClient(hwnd, &pc);
 					NkMouseButtons nothing;
 					NkMouseMoveEvent evt((int)pc.x, (int)pc.y, (int32)ps.x, (int32)ps.y, 0, 0, nothing,
-										 NkWin32_CurrentMods(), winId);
+										 NkWin32CurrentMods(), winId);
 					EnqueueForWindow(evt);
 				}
 				break;
 			case WM_NCMOUSELEAVE:
-				if (owner && owner->mData.mMaxBtnHover) {
-					owner->mData.mMaxBtnHover = false;
+				if (owner && owner->mData.MaxBtnHover) {
+					owner->mData.MaxBtnHover = false;
 					NkMouseButtons nothing;
-					NkMouseMoveEvent evt(-100, -100, 0, 0, 0, 0, nothing, NkWin32_CurrentMods(),
+					NkMouseMoveEvent evt(-100, -100, 0, 0, 0, 0, nothing, NkWin32CurrentMods(),
 										 winId); // hors du bouton : le survol s'efface
 					EnqueueForWindow(evt);
 				}
@@ -1035,7 +1035,7 @@ namespace nkentseu {
 			// haut, et par le bouton de cadre d'une fenetre qui n'en a pas. Le clic revient a l'application, qui
 			// agrandit ET restaure comme ses deux voisins. NK_NKCODE_MUTATION=snap-clic-systeme : l'etat d'avant.
 			case WM_NCLBUTTONDBLCLK:
-				if (owner && wp == HTMAXBUTTON && !NkWin32_MutationSnap("snap-clic-systeme")) {
+				if (owner && wp == HTMAXBUTTON && !NkWin32MutationSnap("snap-clic-systeme")) {
 					suppressDefaultProc = true;
 					POINT sp = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
 					POINT pt = sp;
@@ -1047,15 +1047,15 @@ namespace nkentseu {
 					// hors du bouton.
 					NkMouseButtons nothingBottom;
 					NkMouseMoveEvent here((int)pt.x, (int)pt.y, (int32)sp.x, (int32)sp.y, 0, 0, nothingBottom,
-										  NkWin32_CurrentMods(), winId);
+										  NkWin32CurrentMods(), winId);
 					EnqueueForWindow(here);
 					NkMouseButtonPressEvent evt(NkMouseButton::NK_MouseButton_Left, pt.x, pt.y, sp.x, sp.y, 1,
-												NkWin32_CurrentMods(), winId);
+												NkWin32CurrentMods(), winId);
 					EnqueueForWindow(evt);
 				}
 				break;
 			case WM_NCLBUTTONUP:
-				if (owner && wp == HTMAXBUTTON && !NkWin32_MutationSnap("snap-clic-systeme")) {
+				if (owner && wp == HTMAXBUTTON && !NkWin32MutationSnap("snap-clic-systeme")) {
 					suppressDefaultProc = true;
 					POINT sp = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
 					POINT pt = sp;
@@ -1063,10 +1063,10 @@ namespace nkentseu {
 					// (17/12/2026, W3) le relachement aussi arrive avec sa position (voir l'appui, plus haut)
 					NkMouseButtons nothingTop;
 					NkMouseMoveEvent here((int)pt.x, (int)pt.y, (int32)sp.x, (int32)sp.y, 0, 0, nothingTop,
-										  NkWin32_CurrentMods(), winId);
+										  NkWin32CurrentMods(), winId);
 					EnqueueForWindow(here);
 					NkMouseButtonReleaseEvent evt(NkMouseButton::NK_MouseButton_Left, pt.x, pt.y, sp.x, sp.y, 1,
-												  NkWin32_CurrentMods(), winId);
+												  NkWin32CurrentMods(), winId);
 					EnqueueForWindow(evt);
 				}
 				break;
@@ -1103,9 +1103,9 @@ namespace nkentseu {
 		if (result)
 			return result;
 
-		if (owner && owner->mData.mExternal && owner->mData.mPrevWndProc &&
-			owner->mData.mPrevWndProc != NkWin32WndProc) {
-			return CallWindowProcW(owner->mData.mPrevWndProc, hwnd, msg, wp, lp);
+		if (owner && owner->mData.mExternal && owner->mData.PrevWndProc &&
+			owner->mData.PrevWndProc != NkWin32WndProc) {
+			return CallWindowProcW(owner->mData.PrevWndProc, hwnd, msg, wp, lp);
 		}
 
 		return DefWindowProcW(hwnd, msg, wp, lp);

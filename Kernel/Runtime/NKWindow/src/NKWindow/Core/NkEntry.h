@@ -334,7 +334,7 @@ namespace nkentseu {
 	 * @brief Construit l'AppData de départ : celle imposée, sinon celle par défaut, puis ajustée par la fonction
 	 * d'ajustement.
 	 * @param defaultAppName Nom d'application utilisé quand aucun nom n'a été imposé ; nullptr ou vide pour aucun.
-	 * @return L'AppData à passer à NkInitialise.
+	 * @return L'AppData à passer à NkInitialize.
 	 */
 	inline NkAppData NkBuildEntryAppData(const char *defaultAppName = nullptr) {
 		const nk_bool hasOverride = NkEntryHasAppDataOverrideSlot();
@@ -388,7 +388,7 @@ namespace nkentseu {
 
 		const NkAppData appData = NkBuildEntryAppData(defaultAppName);
 		NkEntryRuntimeAppDataSlot() = appData;
-		if (!NkInitialise(appData)) {
+		if (!NkInitialize(appData)) {
 			NkEntryRuntimeAppDataSlot() = NkAppData{};
 			memory::NkMemorySystem::Instance().Shutdown(true);
 			return false;

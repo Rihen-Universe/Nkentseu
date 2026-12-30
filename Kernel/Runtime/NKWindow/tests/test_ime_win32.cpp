@@ -74,7 +74,7 @@ namespace {
 			bool ok = false;
 
 			NkBenchWindow() {
-				NkWESystem::Instance().Initialise();
+				NkWESystem::Instance().Initialize();
 				NkWindowConfig cfg;
 				cfg.title = "NKWindow_Tests IME";
 				cfg.width = 320;

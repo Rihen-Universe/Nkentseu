@@ -185,7 +185,7 @@
 #define NkWin32RetenirPlace NkWin32RetainPlace
 #define NkWin32SansActiver NkWin32ShowWithoutActivating
 #define NkWin32TailleFenetreDepuisClient NkWin32WindowSizeFromClient
-#define NkWin32_BoutonGaucheTenu NkWin32_LeftButtonHeld
+#define NkWin32_BoutonGaucheTenu NkWin32LeftButtonHeld
 #define NkWinRTFonctions NkWinRTFunctions
 #define NkWinRTRemplir NkWinRTFill
 #define NkWindowAppliquerIdentite NkWindowApplyIdentity

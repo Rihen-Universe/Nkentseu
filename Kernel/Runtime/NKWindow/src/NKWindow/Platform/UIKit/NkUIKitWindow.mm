@@ -170,22 +170,22 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 	switch (phase) {
 		case nkentseu::NkTouchPhase::NK_TouchPhase_Began: {
 			nkentseu::NkTouchBeginEvent event(points, count);
-			nkentseu::NkWESystem::Events().Enqueue_Public(event, mOwner->GetId());
+			nkentseu::NkWESystem::Events().EnqueuePublic(event, mOwner->GetId());
 			break;
 		}
 		case nkentseu::NkTouchPhase::NK_TouchPhase_Moved: {
 			nkentseu::NkTouchMoveEvent event(points, count);
-			nkentseu::NkWESystem::Events().Enqueue_Public(event, mOwner->GetId());
+			nkentseu::NkWESystem::Events().EnqueuePublic(event, mOwner->GetId());
 			break;
 		}
 		case nkentseu::NkTouchPhase::NK_TouchPhase_Ended: {
 			nkentseu::NkTouchEndEvent event(points, count);
-			nkentseu::NkWESystem::Events().Enqueue_Public(event, mOwner->GetId());
+			nkentseu::NkWESystem::Events().EnqueuePublic(event, mOwner->GetId());
 			break;
 		}
 		case nkentseu::NkTouchPhase::NK_TouchPhase_Cancelled: {
 			nkentseu::NkTouchCancelEvent event(points, count);
-			nkentseu::NkWESystem::Events().Enqueue_Public(event, mOwner->GetId());
+			nkentseu::NkWESystem::Events().EnqueuePublic(event, mOwner->GetId());
 			break;
 		}
 		default:
@@ -252,19 +252,19 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 		if (cp == '\n' || cp == '\r') {
 			nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter, {},
 											0, false, winId);
-			nkentseu::NkWESystem::Events().Enqueue_Public(press, winId);
+			nkentseu::NkWESystem::Events().EnqueuePublic(press, winId);
 			nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter,
 												{}, 0, false, winId);
-			nkentseu::NkWESystem::Events().Enqueue_Public(release, winId);
+			nkentseu::NkWESystem::Events().EnqueuePublic(release, winId);
 			continue;
 		}
 		if (cp == '\t') {
 			nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_Key_Tab, nkentseu::NkScancode::NK_Scancode_Tab, {}, 0,
 											false, winId);
-			nkentseu::NkWESystem::Events().Enqueue_Public(press, winId);
+			nkentseu::NkWESystem::Events().EnqueuePublic(press, winId);
 			nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_Key_Tab, nkentseu::NkScancode::NK_Scancode_Tab, {},
 												0, false, winId);
-			nkentseu::NkWESystem::Events().Enqueue_Public(release, winId);
+			nkentseu::NkWESystem::Events().EnqueuePublic(release, winId);
 			continue;
 		}
 		if (cp < 0x20 || cp == 0x7F) {
@@ -272,7 +272,7 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 		}
 
 		nkentseu::NkTextInputEvent evt(cp, winId);
-		nkentseu::NkWESystem::Events().Enqueue_Public(evt, winId);
+		nkentseu::NkWESystem::Events().EnqueuePublic(evt, winId);
 	}
 }
 
@@ -295,10 +295,10 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 	const nkentseu::uint64 winId = mOwner->GetId();
 	nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_Key_Back, nkentseu::NkScancode::NK_Scancode_Backspace, {}, 0,
 									false, winId);
-	nkentseu::NkWESystem::Events().Enqueue_Public(press, winId);
+	nkentseu::NkWESystem::Events().EnqueuePublic(press, winId);
 	nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_Key_Back, nkentseu::NkScancode::NK_Scancode_Backspace, {},
 										0, false, winId);
-	nkentseu::NkWESystem::Events().Enqueue_Public(release, winId);
+	nkentseu::NkWESystem::Events().EnqueuePublic(release, winId);
 }
 
 @end
@@ -553,7 +553,7 @@ namespace nkentseu {
 							  UIScreen *connected = [note object];
 							  NkDisplayInfo info = UIKitFillDisplayInfo(connected, 0);
 							  NkSystemDisplayEvent evt(NkDisplayChange::NK_DisplayChange_Added, info, self->GetId());
-							  NkWESystem::Events().Enqueue_Public(evt, self->GetId());
+							  NkWESystem::Events().EnqueuePublic(evt, self->GetId());
 							}];
 
 				mData.mScreenDisconnectObserver = [[NSNotificationCenter defaultCenter]
@@ -567,7 +567,7 @@ namespace nkentseu {
 							  UIScreen *removed = [note object];
 							  NkDisplayInfo info = UIKitFillDisplayInfo(removed, 0);
 							  NkSystemDisplayEvent evt(NkDisplayChange::NK_DisplayChange_Removed, info, self->GetId());
-							  NkWESystem::Events().Enqueue_Public(evt, self->GetId());
+							  NkWESystem::Events().EnqueuePublic(evt, self->GetId());
 							}];
 			}
 		}
@@ -575,11 +575,11 @@ namespace nkentseu {
 		mIsOpen = true;
 
 		NkWindowCreateEvent createEvent(mData.mWidth, mData.mHeight);
-		NkWESystem::Events().Enqueue_Public(createEvent, mId);
+		NkWESystem::Events().EnqueuePublic(createEvent, mId);
 
 		if (mData.mVisible) {
 			NkWindowShownEvent shownEvent;
-			NkWESystem::Events().Enqueue_Public(shownEvent, mId);
+			NkWESystem::Events().EnqueuePublic(shownEvent, mId);
 		}
 
 		return true;
@@ -593,7 +593,7 @@ namespace nkentseu {
 		const NkWindowId closingId = mId;
 
 		NkWindowCloseEvent closeEvent(false);
-		NkWESystem::Events().Enqueue_Public(closeEvent, closingId);
+		NkWESystem::Events().EnqueuePublic(closeEvent, closingId);
 
 		@autoreleasepool {
 			if (mData.mScreenConnectObserver) {
@@ -622,7 +622,7 @@ namespace nkentseu {
 		}
 
 		NkWindowDestroyEvent destroyEvent;
-		NkWESystem::Events().Enqueue_Public(destroyEvent, closingId);
+		NkWESystem::Events().EnqueuePublic(destroyEvent, closingId);
 
 		NkWESystem::Instance().UnregisterWindow(closingId);
 
@@ -813,7 +813,7 @@ namespace nkentseu {
 		mConfig.height = mData.mHeight;
 
 		NkWindowResizeEvent resizeEvent(mData.mWidth, mData.mHeight, oldW, oldH);
-		NkWESystem::Events().Enqueue_Public(resizeEvent, mId);
+		NkWESystem::Events().EnqueuePublic(resizeEvent, mId);
 	}
 
 	void NkWindow::SetPosition(int32, int32) {
@@ -834,10 +834,10 @@ namespace nkentseu {
 
 		if (visible) {
 			NkWindowShownEvent event;
-			NkWESystem::Events().Enqueue_Public(event, mId);
+			NkWESystem::Events().EnqueuePublic(event, mId);
 		} else {
 			NkWindowHiddenEvent event;
-			NkWESystem::Events().Enqueue_Public(event, mId);
+			NkWESystem::Events().EnqueuePublic(event, mId);
 		}
 	}
 
@@ -932,10 +932,10 @@ namespace nkentseu {
 
 		if (fullscreen) {
 			NkWindowFullscreenEvent event;
-			NkWESystem::Events().Enqueue_Public(event, mId);
+			NkWESystem::Events().EnqueuePublic(event, mId);
 		} else {
 			NkWindowWindowedEvent event;
-			NkWESystem::Events().Enqueue_Public(event, mId);
+			NkWESystem::Events().EnqueuePublic(event, mId);
 		}
 	}
 

@@ -42,13 +42,13 @@
 // Implémentation MINIMALE des méthodes par-plateforme de NkEventSystem.
 //
 // Chaque plateforme (Win32/XLib/Android/...) fournit Init/Shutdown/PumpOS/
-// GetPlatformName/Enqueue_Public — sans elles, librenderdemo.so garde des
+// GetPlatformName/EnqueuePublic — sans elles, librenderdemo.so garde des
 // symboles UNDEFINED et le dlopen NAPI échoue au chargement du HAP
 // ("Error relocating ... NkEventSystem::PumpOS: symbol not found").
 //
 // Sur HarmonyOS il n'y a PAS de boucle d'événements à pomper côté C++ : les
 // événements (surface, orientation, clavier...) sont POUSSÉS par les callbacks
-// XComponent/ArkTS via Enqueue_Public (cf. NkHarmonyWindow.cpp et
+// XComponent/ArkTS via EnqueuePublic (cf. NkHarmonyWindow.cpp et
 // NkHarmonyOS.h). PumpOS est donc un no-op. Le routage touch/mouse/key complet
 // reviendra avec la réécriture décrite dans l'en-tête d'origine (ci-dessous).
 // =============================================================================
@@ -98,14 +98,14 @@ namespace nkentseu {
 
 	void NkEventSystem::PumpOS() {
 		// No-op : les événements HarmonyOS arrivent par callbacks (XComponent,
-		// bridge ArkTS) qui appellent Enqueue_Public depuis leur propre thread.
+		// bridge ArkTS) qui appellent EnqueuePublic depuis leur propre thread.
 	}
 
 	const char *NkEventSystem::GetPlatformName() const noexcept {
 		return "HarmonyOS";
 	}
 
-	void NkEventSystem::Enqueue_Public(NkEvent &evt, NkWindowId winId) {
+	void NkEventSystem::EnqueuePublic(NkEvent &evt, NkWindowId winId) {
 		Enqueue(evt, winId);
 	}
 

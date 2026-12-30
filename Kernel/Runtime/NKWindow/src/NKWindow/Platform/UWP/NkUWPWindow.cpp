@@ -85,15 +85,15 @@ namespace nkentseu {
 		mIsOpen = true;
 
 		NkWindowCreateEvent createEvent(mData.mWidth, mData.mHeight);
-		NkWESystem::Events().Enqueue_Public(createEvent, mId);
+		NkWESystem::Events().EnqueuePublic(createEvent, mId);
 
 		if (mData.mVisible) {
 			NkWindowShownEvent shownEvent;
-			NkWESystem::Events().Enqueue_Public(shownEvent, mId);
+			NkWESystem::Events().EnqueuePublic(shownEvent, mId);
 		}
 		if (mData.mFullscreen) {
 			NkWindowFullscreenEvent fullscreenEvent;
-			NkWESystem::Events().Enqueue_Public(fullscreenEvent, mId);
+			NkWESystem::Events().EnqueuePublic(fullscreenEvent, mId);
 		}
 
 		return true;
@@ -107,10 +107,10 @@ namespace nkentseu {
 		const NkWindowId closingId = mId;
 
 		NkWindowCloseEvent closeEvent(false);
-		NkWESystem::Events().Enqueue_Public(closeEvent, closingId);
+		NkWESystem::Events().EnqueuePublic(closeEvent, closingId);
 
 		NkWindowDestroyEvent destroyEvent;
-		NkWESystem::Events().Enqueue_Public(destroyEvent, closingId);
+		NkWESystem::Events().EnqueuePublic(destroyEvent, closingId);
 
 		NkWESystem::Instance().UnregisterWindow(closingId);
 
@@ -250,7 +250,7 @@ namespace nkentseu {
 		mConfig.height = h;
 
 		NkWindowResizeEvent resizeEvent(w, h, oldW, oldH);
-		NkWESystem::Events().Enqueue_Public(resizeEvent, mId);
+		NkWESystem::Events().EnqueuePublic(resizeEvent, mId);
 	}
 
 	void NkWindow::SetPosition(int32, int32) {
@@ -265,10 +265,10 @@ namespace nkentseu {
 
 		if (visible) {
 			NkWindowShownEvent event;
-			NkWESystem::Events().Enqueue_Public(event, mId);
+			NkWESystem::Events().EnqueuePublic(event, mId);
 		} else {
 			NkWindowHiddenEvent event;
-			NkWESystem::Events().Enqueue_Public(event, mId);
+			NkWESystem::Events().EnqueuePublic(event, mId);
 		}
 	}
 
@@ -304,10 +304,10 @@ namespace nkentseu {
 
 		if (fullscreen) {
 			NkWindowFullscreenEvent event;
-			NkWESystem::Events().Enqueue_Public(event, mId);
+			NkWESystem::Events().EnqueuePublic(event, mId);
 		} else {
 			NkWindowWindowedEvent event;
-			NkWESystem::Events().Enqueue_Public(event, mId);
+			NkWESystem::Events().EnqueuePublic(event, mId);
 		}
 	}
 

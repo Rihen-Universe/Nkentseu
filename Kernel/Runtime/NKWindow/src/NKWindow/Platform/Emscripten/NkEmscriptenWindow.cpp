@@ -518,23 +518,23 @@ namespace nkentseu {
 		if (mData.mDropTarget) {
 			mData.mDropTarget->SetDropEnterCallback([this](const NkDropEnterEvent &event) {
 				NkDropEnterEvent copy(event);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			});
 			mData.mDropTarget->SetDropOverCallback([this](const NkDropOverEvent &event) {
 				NkDropOverEvent copy(event);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			});
 			mData.mDropTarget->SetDropLeaveCallback([this](const NkDropLeaveEvent &event) {
 				NkDropLeaveEvent copy(event);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			});
 			mData.mDropTarget->SetDropFileCallback([this](const NkDropFileEvent &event) {
 				NkDropFileEvent copy(event);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			});
 			mData.mDropTarget->SetDropTextCallback([this](const NkDropTextEvent &event) {
 				NkDropTextEvent copy(event);
-				NkWESystem::Events().Enqueue_Public(copy, mId);
+				NkWESystem::Events().EnqueuePublic(copy, mId);
 			});
 		}
 
@@ -547,7 +547,7 @@ namespace nkentseu {
 		mIsOpen = true;
 
 		NkWindowCreateEvent event(mData.mWidth, mData.mHeight);
-		NkWESystem::Events().Enqueue_Public(event, mId);
+		NkWESystem::Events().EnqueuePublic(event, mId);
 		return true;
 	}
 

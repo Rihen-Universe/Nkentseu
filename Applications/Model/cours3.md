@@ -56,7 +56,7 @@ int nkmain(const NkEntryState& state) {
     // Vous pouvez activer des options comme le logging des événements.
     // appData.enableEventLogging = true;
 
-    if (!NkInitialise(appData)) {
+    if (!NkInitialize(appData)) {
         logger.Error("Échec de l'initialisation du système Nkentseu.");
         return -1;
     }
@@ -126,11 +126,11 @@ int nkmain(const NkEntryState& state) {
 **Explications :**
 
 - `nkmain` : Le point d'entrée standard du framework.
-- `NkInitialise` : Initialise le système d'événements, le gestionnaire de fenêtres, etc.
+- `NkInitialize` : Initialise le système d'événements, le gestionnaire de fenêtres, etc.
 - `NkWindow` : La classe représentant une fenêtre OS.
 - `NkEvents()` : Récupère le singleton du système d'événements pour traiter les entrées.
 - `NkEvent` : Classe de base pour tous les événements (clavier, souris, fenêtre, etc.).
-- `NkClose` : Nettoie toutes les ressources allouées par `NkInitialise`.
+- `NkClose` : Nettoie toutes les ressources allouées par `NkInitialize`.
 
 ---
 

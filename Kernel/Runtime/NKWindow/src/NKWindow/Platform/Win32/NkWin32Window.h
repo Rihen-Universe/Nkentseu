@@ -39,16 +39,16 @@ namespace nkentseu {
 	 */
 	struct NkWindowData {
 			HWND mHwnd = nullptr;
-			HWND mParentHwnd = nullptr;
-			HWND mUtilityOwner = nullptr;
+			HWND ParentHwnd = nullptr;
+			HWND UtilityOwner = nullptr;
 			// `modal` : la fenetre parent que NOUS avons desactivee, et que nous
 			// DEVONS reactiver. Nulle si la fenetre n'est pas modale — la remettre a
 			// nullptr apres reactivation evite qu'une double fermeture reactive deux
 			// fois une fenetre que quelqu'un d'autre aurait desactivee entretemps.
-			HWND mModalOwner = nullptr;
-			HINSTANCE mHInstance = nullptr;
-			DWORD mDwStyle = 0;
-			DWORD mDwExStyle = 0;
+			HWND ModalOwner = nullptr;
+			HINSTANCE HInstance = nullptr;
+			DWORD DwStyle = 0;
+			DWORD DwExStyle = 0;
 			// [FIX 2026-07-25] DEVMODEW EXPLICITE, jamais le macro DEVMODE :
 			// DEVMODE = DEVMODEA (156 o) ou DEVMODEW (220 o) selon que la TU
 			// définit UNICODE. Ce struct est embarqué par valeur dans NkWindow
@@ -57,22 +57,22 @@ namespace nkentseu {
 			// de 64 octets → ODR violation, GetDevice() lisait mDevice au
 			// mauvais offset → crash aléatoire au démarrage de Nogee.
 			// Le layout doit être indépendant des macros de la TU incluante.
-			DEVMODEW mDmScreen = {};
-			ITaskbarList3 *mTaskbarList = nullptr;
+			DEVMODEW DmScreen = {};
+			ITaskbarList3 *TaskbarList = nullptr;
 			NkWin32DropTarget *mDropTarget = nullptr;
-			HICON mIconSmall = nullptr;
-			HICON mIconBig = nullptr;
-			WNDPROC mPrevWndProc = nullptr;
-			LONG_PTR mPrevUserData = 0;
+			HICON IconSmall = nullptr;
+			HICON IconBig = nullptr;
+			WNDPROC PrevWndProc = nullptr;
+			LONG_PTR PrevUserData = 0;
 			bool mExternal = false;
 			bool mBorderless = false; // frame=false : zone non-cliente supprimee (WM_NCCALCSIZE)
-			bool mMouseTracking = false;
+			bool MouseTracking = false;
 			// (05/11, point 18) LE BOUTON AGRANDIR DE NOTRE BARRE DE TITRE, en coordonnees client : WM_NCHITTEST y rend
 			// HTMAXBUTTON, et Windows 11 ouvre au survol le panneau des dispositions (Snap Layouts), comme pour VS
 			// Code.
-			int32 mMaxBtn[4] = {0, 0, 0, 0};
-			bool mMaxBtnValid = false;
-			bool mMaxBtnHover = false;		 ///< WM_NCMOUSEMOVE a vu le survol (WM_NCMOUSELEAVE le rend)
+			int32 MaxBtn[4] = {0, 0, 0, 0};
+			bool MaxBtnValid = false;
+			bool MaxBtnHover = false;		 ///< WM_NCMOUSEMOVE a vu le survol (WM_NCMOUSELEAVE le rend)
 			HCURSOR mClientCursor = nullptr; // curseur courant de la zone client (WM_SETCURSOR)
 			NkSurfaceHints mAppliedHints{};
 	};

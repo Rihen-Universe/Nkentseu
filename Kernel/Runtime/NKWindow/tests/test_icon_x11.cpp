@@ -50,7 +50,7 @@
 namespace {
 	constexpr int kXSuccess = Success;
 	constexpr Atom kXNone = None;
-	constexpr Bool kXFaux = False;
+	constexpr Bool kXFalse = False;
 } // namespace
 
 #undef True
@@ -106,15 +106,15 @@ namespace {
 
 	/// Compte les cardinaux qui different de l'attendu pour UNE image posee a
 	/// `debut` ; -1 si l'en-tete (largeur, hauteur) est faux.
-	template <typename Word> int32 Ecarts(const Word *words, usize start, uint32 width, uint32 height) {
+	template <typename Word> int32 Deviations(const Word *words, usize start, uint32 width, uint32 height) {
 		if (static_cast<uint32>(words[start]) != width || static_cast<uint32>(words[start + 1]) != height)
 			return -1;
-		int32 ecarts = 0;
+		int32 deviations = 0;
 		for (uint32 y = 0; y < height; ++y)
 			for (uint32 x = 0; x < width; ++x)
 				if (static_cast<uint32>(words[start + 2u + static_cast<usize>(y) * width + x]) != Expected(x, y))
-					++ecarts;
-		return ecarts;
+					++deviations;
+		return deviations;
 	}
 
 	// Deux tailles, la premiere NON carree (largeur != hauteur).
@@ -133,23 +133,24 @@ TEST_CASE(NKWindowIconX11, X1_X2_Wrapping) {
 	ASSERT_EQUAL(2u, NkX11WrapIcons(images, 1u << 20, cardinals));
 	ASSERT_EQUAL(static_cast<uint32>(kN1 + kN2), static_cast<uint32>(cardinals.Size()));
 	if (cardinals.Size() == kN1 + kN2) {
-		ASSERT_EQUAL(0, Ecarts(cardinals.Data(), 0u, kL1, kH1));
-		ASSERT_EQUAL(0, Ecarts(cardinals.Data(), kN1, kL2, kH2));
+		ASSERT_EQUAL(0, Deviations(cardinals.Data(), 0u, kL1, kH1));
+		ASSERT_EQUAL(0, Deviations(cardinals.Data(), kN1, kL2, kH2));
 	}
 }
 
 TEST_CASE(NKWindowIconX11, X3_InvalidImageSkipped) {
 	NkVector<NkWindowIconImage> images;
-	NkWindowIconImage short = Build(8u, 8u);
-	short.pixels.Resize(8u * 8u * 4u - 4u); // un pixel de moins que ce qu'elle annonce
-	images.PushBack(short);
+	// (30/12/2026) « court » était devenu « short », un mot réservé du C++ (d66ef696a) : le banc X11 ne compilait plus.
+	NkWindowIconImage shortImage = Build(8u, 8u);
+	shortImage.pixels.Resize(8u * 8u * 4u - 4u); // un pixel de moins que ce qu'elle annonce
+	images.PushBack(shortImage);
 	images.PushBack(Build(kL1, kH1));
 	NkVector<uint32> cardinals;
 
 	ASSERT_EQUAL(1u, NkX11WrapIcons(images, 1u << 20, cardinals));
 	ASSERT_EQUAL(static_cast<uint32>(kN1), static_cast<uint32>(cardinals.Size()));
 	if (cardinals.Size() == kN1) {
-		ASSERT_EQUAL(0, Ecarts(cardinals.Data(), 0u, kL1, kH1));
+		ASSERT_EQUAL(0, Deviations(cardinals.Data(), 0u, kL1, kH1));
 	}
 }
 
@@ -162,7 +163,7 @@ TEST_CASE(NKWindowIconX11, X4_Ceiling) {
 	ASSERT_EQUAL(1u, NkX11WrapIcons(images, 100u, cardinals));
 	ASSERT_EQUAL(static_cast<uint32>(kN1), static_cast<uint32>(cardinals.Size()));
 	if (cardinals.Size() == kN1) {
-		ASSERT_EQUAL(0, Ecarts(cardinals.Data(), 0u, kL1, kH1));
+		ASSERT_EQUAL(0, Deviations(cardinals.Data(), 0u, kL1, kH1));
 	}
 	// Rien ne tient : rien n'est emballe, et le tableau est vide.
 	ASSERT_EQUAL(0u, NkX11WrapIcons(images, 10u, cardinals));
@@ -177,7 +178,7 @@ namespace {
 			bool ok = false;
 
 			explicit NkWindowIcon(bool withIcon) {
-				NkWESystem::Instance().Initialise();
+				NkWESystem::Instance().Initialize();
 				NkWindowConfig cfg;
 				cfg.title = "NKWindow_Tests icone";
 				cfg.width = 320;
@@ -200,14 +201,14 @@ namespace {
 	/// `mots` est a rendre par XFree.
 	unsigned long ReadIcon(NkWindow &window, Atom &type, int &format, unsigned long &rest, unsigned char *&words) {
 		::Display *d = window.mData.mDisplay;
-		const Atom atom = XInternAtom(d, "_NET_WM_ICON", kXFaux);
+		const Atom atom = XInternAtom(d, "_NET_WM_ICON", kXFalse);
 		unsigned long n = 0;
 		type = kXNone;
 		format = 0;
 		rest = 0;
 		words = nullptr;
-		XSync(d, kXFaux);
-		if (XGetWindowProperty(d, window.mData.mXid, atom, 0, 1L << 20, kXFaux, AnyPropertyType, &type, &format, &n,
+		XSync(d, kXFalse);
+		if (XGetWindowProperty(d, window.mData.mXid, atom, 0, 1L << 20, kXFalse, AnyPropertyType, &type, &format, &n,
 							   &rest, &words) != kXSuccess)
 			return 0;
 		return n;
@@ -234,8 +235,8 @@ TEST_CASE(NKWindowIconX11, X5_WindowCarriesItsIcon) {
 	if (data && type == XA_CARDINAL && format == 32 && n == kN1 + kN2) {
 		// Xlib rend un format 32 en `long` (8 octets sous LP64).
 		const unsigned long *words = reinterpret_cast<const unsigned long *>(data);
-		ASSERT_EQUAL(0, Ecarts(words, 0u, kL1, kH1));
-		ASSERT_EQUAL(0, Ecarts(words, kN1, kL2, kH2));
+		ASSERT_EQUAL(0, Deviations(words, 0u, kL1, kH1));
+		ASSERT_EQUAL(0, Deviations(words, kN1, kL2, kH2));
 	}
 	if (data)
 		XFree(data);

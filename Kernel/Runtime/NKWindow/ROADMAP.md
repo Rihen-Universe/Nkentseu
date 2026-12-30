@@ -28,7 +28,7 @@ API consolidée sur `NkWindow` : `EnumerateMonitors()`, `GetCurrentMonitor()`, `
 | Phase / Composant | Statut | Effort | Priorité |
 |-------------------|--------|--------|----------|
 | Architecture core (`NkWindow`, `NkWindowConfig`, `NkSurfaceDesc`) | Livré | — | — |
-| Cycle de vie global (`NkWESystem`, `NkInitialise`/`NkClose`) | Livré | — | — |
+| Cycle de vie global (`NkWESystem`, `NkInitialize`/`NkClose`) | Livré | — | — |
 | Registre fenêtres (`NkWindowId` + `NkWESystem`) | Livré | — | — |
 | Entry point `nkmain` (13 plateformes) | Livré | — | — |
 | Backend Win32 | Livré | — | — |
@@ -85,7 +85,7 @@ Abandonné.
   séparé), voir [Core/NkWESystem.h](src/NKWindow/Core/NkWESystem.h).
 - Registre fenêtres : `RegisterWindow` / `UnregisterWindow` / `GetWindow`,
   `NkWindowId` typé, attribution d'ID séquentiel via `mNextWindowId`.
-- `NkInitialise(NkAppData)` / `NkClose()` idempotents.
+- `NkInitialize(NkAppData)` / `NkClose()` idempotents.
 - Sur Win32, `OleInitialize` est appelé ici une seule fois par processus
   (`mOleInitialised`) avant toute création de fenêtre ou de DropTarget.
 
@@ -149,7 +149,7 @@ via `pointer-constraints-v1` à câbler.
 - ITaskbarList3 pour `SetProgress`.
 - IDropTarget (`NkWin32DropTarget.h`) + `DragAcceptFiles` fallback.
 - Mouse tracking via `TrackMouseEvent` pour enter/leave.
-- Subclassing (`mPrevWndProc`) pour external HWND.
+- Subclassing (`PrevWndProc`) pour external HWND.
 
 ### Phase D.2 — Backend Wayland (`Platform/Wayland/`, 1232 LOC `.cpp`)
 Le plus gros backend en LOC. xdg-shell + xdg-decoration (SSD) +

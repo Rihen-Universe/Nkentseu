@@ -269,34 +269,34 @@ namespace nkentseu {
 	// =========================================================================
 
 	/**
-	 * @fn NkXI_NormAxis
+	 * @fn NkXINormAxis
 	 * @brief Normalise un axe XInput dans [-1, 1] (divise par 32767 si positif, par 32768 sinon).
 	 * @param raw La valeur brute de l'axe.
 	 * @return La valeur normalisée.
 	 */
-	static inline float32 NkXI_NormAxis(SHORT raw) noexcept {
+	static inline float32 NkXINormAxis(SHORT raw) noexcept {
 		return raw >= 0 ? static_cast<float32>(raw) / 32767.f : static_cast<float32>(raw) / 32768.f;
 	}
 
 	/**
-	 * @fn NkXI_Deadzone
+	 * @fn NkXIDeadzone
 	 * @brief Normalise un axe XInput en rendant 0 dans la zone morte.
 	 * @param raw La valeur brute de l'axe.
 	 * @param dz Le rayon de la zone morte, dans l'unité brute.
 	 * @return 0 si la valeur absolue de `raw` est sous `dz`, sinon la valeur normalisée.
 	 */
-	static inline float32 NkXI_Deadzone(SHORT raw, SHORT dz) noexcept {
-		return (math::NkAbs(raw) < dz) ? 0.f : NkXI_NormAxis(raw);
+	static inline float32 NkXIDeadzone(SHORT raw, SHORT dz) noexcept {
+		return (math::NkAbs(raw) < dz) ? 0.f : NkXINormAxis(raw);
 	}
 
 	/**
-	 * @fn NkXI_Trigger
+	 * @fn NkXITrigger
 	 * @brief Normalise une gâchette XInput dans [0, 1] au-dessus de sa zone morte.
 	 * @param raw La valeur brute de la gâchette (0 à 255).
 	 * @param dz Le seuil de la zone morte.
 	 * @return 0 si `raw` est sous `dz`, sinon `(raw - dz) / (255 - dz)`.
 	 */
-	static inline float32 NkXI_Trigger(BYTE raw, BYTE dz) noexcept {
+	static inline float32 NkXITrigger(BYTE raw, BYTE dz) noexcept {
 		return (raw < dz) ? 0.f : static_cast<float32>(raw - dz) / (255.f - dz);
 	}
 
@@ -497,24 +497,24 @@ namespace nkentseu {
 	// =========================================================================
 
 	/**
-	 * @fn NkDI_NormAxis
+	 * @fn NkDINormAxis
 	 * @brief Normalise un axe DirectInput dans [-1, 1] (divise par 32767 si positif, par 32768 sinon).
 	 * @param raw La valeur brute de l'axe, dans [-32768, 32767].
 	 * @return La valeur normalisée.
 	 */
-	static float32 NkDI_NormAxis(LONG raw) noexcept {
+	static float32 NkDINormAxis(LONG raw) noexcept {
 		// DInput axe dans [-32768, 32767]
 		return raw >= 0 ? static_cast<float32>(raw) / 32767.f : static_cast<float32>(raw) / 32768.f;
 	}
 
 	/**
-	 * @fn NkDI_FillSnapshot
+	 * @fn NkDIFillSnapshot
 	 * @brief Remplit un instantané de gamepad depuis l'état DirectInput d'un périphérique (boutons, axes et croix).
 	 * @param dc Le contexte du périphérique, dont `state` est lu.
 	 * @param slotIndex L'indice du slot, écrit dans `s.info.index`.
 	 * @param s L'instantané à remplir ; son `info` est conservé.
 	 */
-	static void NkDI_FillSnapshot(const NkDIDeviceContext &dc, uint32 slotIndex, NkGamepadSnapshot &s) noexcept {
+	static void NkDIFillSnapshot(const NkDIDeviceContext &dc, uint32 slotIndex, NkGamepadSnapshot &s) noexcept {
 		const DIJOYSTATE2 &st = dc.state;
 		const uint32 logicalBtnCount = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Max);
 		const uint32 logicalAxisCount = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_Max);
@@ -531,14 +531,14 @@ namespace nkentseu {
 		s.info.numAxes = dc.numAxes;
 
 		// Sticks (X/Y = gauche).
-		const float32 lx = NkDI_NormAxis(st.lX);
-		const float32 ly = NkDI_NormAxis(st.lY);
-		float32 rx = NkDI_NormAxis(st.lRx);
-		float32 ry = NkDI_NormAxis(st.lRy);
+		const float32 lx = NkDINormAxis(st.lX);
+		const float32 ly = NkDINormAxis(st.lY);
+		float32 rx = NkDINormAxis(st.lRx);
+		float32 ry = NkDINormAxis(st.lRy);
 
 		// Certains pads HID exposent le stick droit sur Z/Rz.
-		const float32 z = NkDI_NormAxis(st.lZ);
-		const float32 rz = NkDI_NormAxis(st.lRz);
+		const float32 z = NkDINormAxis(st.lZ);
+		const float32 rz = NkDINormAxis(st.lRz);
 		if ((math::NkFabs(rx) < 0.01f && math::NkFabs(ry) < 0.01f) &&
 			(math::NkFabs(z) > 0.05f || math::NkFabs(rz) > 0.05f)) {
 			rx = z;
@@ -554,8 +554,8 @@ namespace nkentseu {
 		float32 lt = z;
 		float32 rt = rz;
 		if ((math::NkFabs(lt) < 0.01f && math::NkFabs(rt) < 0.01f) && (st.rglSlider[0] != 0 || st.rglSlider[1] != 0)) {
-			lt = NkDI_NormAxis(st.rglSlider[0]);
-			rt = NkDI_NormAxis(st.rglSlider[1]);
+			lt = NkDINormAxis(st.rglSlider[0]);
+			rt = NkDINormAxis(st.rglSlider[1]);
 		}
 		// Axe centré [-1,+1] -> trigger [0,+1]
 		if (lt < 0.f)
@@ -618,7 +618,7 @@ namespace nkentseu {
 			const uint32 rawIndex = rawAxisBase + a;
 			if (rawIndex >= NkGamepadSystem::AXIS_COUNT)
 				break;
-			s.axes[rawIndex] = NkDI_NormAxis(physicalAxes[a]);
+			s.axes[rawIndex] = NkDINormAxis(physicalAxes[a]);
 		}
 
 		if (rawAxisBase + physicalAxisCount + 1u < NkGamepadSystem::AXIS_COUNT) {
@@ -827,8 +827,8 @@ namespace nkentseu {
 				btn(B::NK_GamepadButton_DPad_Left, XINPUT_GAMEPAD_DPAD_LEFT);
 				btn(B::NK_GamepadButton_DPad_Right, XINPUT_GAMEPAD_DPAD_RIGHT);
 
-				float32 lt = NkXI_Trigger(xp.bLeftTrigger, NK_XI_TRIGGER_DZ);
-				float32 rt = NkXI_Trigger(xp.bRightTrigger, NK_XI_TRIGGER_DZ);
+				float32 lt = NkXITrigger(xp.bLeftTrigger, NK_XI_TRIGGER_DZ);
+				float32 rt = NkXITrigger(xp.bRightTrigger, NK_XI_TRIGGER_DZ);
 				s.buttons[static_cast<uint32>(B::NK_GamepadButton_LT_Digital)] = (lt > 0.5f);
 				s.buttons[static_cast<uint32>(B::NK_GamepadButton_RT_Digital)] = (rt > 0.5f);
 
@@ -836,10 +836,10 @@ namespace nkentseu {
 					// Range la valeur d'un axe.
 					s.axes[static_cast<uint32>(a)] = v;
 				};
-				ax(A::NK_GamepadAxis_LX, NkXI_Deadzone(xp.sThumbLX, NK_XI_DEADZONE_L));
-				ax(A::NK_GamepadAxis_LY, NkXI_Deadzone(xp.sThumbLY, NK_XI_DEADZONE_L));
-				ax(A::NK_GamepadAxis_RX, NkXI_Deadzone(xp.sThumbRX, NK_XI_DEADZONE_R));
-				ax(A::NK_GamepadAxis_RY, NkXI_Deadzone(xp.sThumbRY, NK_XI_DEADZONE_R));
+				ax(A::NK_GamepadAxis_LX, NkXIDeadzone(xp.sThumbLX, NK_XI_DEADZONE_L));
+				ax(A::NK_GamepadAxis_LY, NkXIDeadzone(xp.sThumbLY, NK_XI_DEADZONE_L));
+				ax(A::NK_GamepadAxis_RX, NkXIDeadzone(xp.sThumbRX, NK_XI_DEADZONE_R));
+				ax(A::NK_GamepadAxis_RY, NkXIDeadzone(xp.sThumbRY, NK_XI_DEADZONE_R));
 				ax(A::NK_GamepadAxis_LT, lt);
 				ax(A::NK_GamepadAxis_RT, rt);
 
@@ -970,7 +970,7 @@ namespace nkentseu {
 						continue;
 					}
 
-					NkDI_FillSnapshot(dc, slot, mSnapshots[slot]);
+					NkDIFillSnapshot(dc, slot, mSnapshots[slot]);
 				}
 
 				// Slots DInput non remplis → déconnectés

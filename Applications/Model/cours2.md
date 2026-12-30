@@ -39,7 +39,7 @@ using namespace nkentseu;
 
 int nkmain(const NkEntryState& state) {
     // Initialiser le système (events, gamepads, OLE sur Win32…)
-    NkInitialise({ .appName = "MonApp" });
+    NkInitialize({ .appName = "MonApp" });
 
     // Créer la fenêtre
     NkWindowConfig cfg;
@@ -990,7 +990,7 @@ Voici le squelette complet d'une application 3D avec shadow map et overlay 2D.
 
 ```cpp
 int nkmain(const NkEntryState&) {
-    NkInitialise({ .appName = "Demo3D" });
+    NkInitialize({ .appName = "Demo3D" });
 
     // === Fenêtre ===
     NkWindowConfig cfg; cfg.title="Demo"; cfg.width=1280; cfg.height=720;
