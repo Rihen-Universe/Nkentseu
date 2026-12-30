@@ -1,10 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkVariant, d'après les cinq fragments de NkVariant.h (a_compiler/NkVariant.md)
-// rendus compilables : configuration hétérogène, visiteur, accès conditionnel, Emplace, machine à états.
-// Complète variant.cpp (qui montre l'essentiel).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à variant_complet.attendu.
-// Les fragments utilisaient std::cout, std::optional, std::string, std::vector, std::move, std::decay_t et le suffixe
-// "..."_nkstr (bibliothèque standard ou noms qui n'existent pas) : NkString, NkVector et NkPrintln les remplacent.
+/**
+ * @file variant_complet.cpp
+ * @brief Exemple de la documentation (NKCore) : NkVariant, d'après les cinq fragments de NkVariant.h (a_compiler/NkVariant.md)
+ *        rendus compilables : configuration hétérogène, visiteur, accès conditionnel, Emplace, machine à états.
+ * @details Complète variant.cpp (qui montre l'essentiel).
+ *          Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à variant_complet.attendu.
+ *          Les fragments utilisaient std::cout, std::optional, std::string, std::vector, std::move, std::decay_t et le suffixe
+ *          "..."_nkstr (bibliothèque standard ou noms qui n'existent pas) : NkString, NkVector et NkPrintln les remplacent.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkVariant.h"
 #include "NKCore/NkOptional.h"

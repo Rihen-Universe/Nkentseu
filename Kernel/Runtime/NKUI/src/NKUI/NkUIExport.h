@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUIExport.h
+ * @brief Macros d'export/import + types de base NkUI.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUIEXPORT_H__
@@ -11,12 +15,6 @@
  * Responsibility: Export/import macros for shared/static builds.
  * Main data: NKUI_API and visibility/compiler switches.
  * Change this file when: Build/link visibility changes are required.
- */
-/**
- * @File    NkUIExport.h
- * @Brief   Macros d'export/import + types de base NkUI.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
  */
 
 // ── Export DLL ───────────────────────────────────────────────────────────────

@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkH264Cavlc.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief CAVLC de H.264 (§ 9.2) : le codage entropique des coefficients résiduels d'un bloc 4x4.
  * @ingroup MediaModule
  * @note coeff_token (total_coeff et trailing_ones selon le contexte nC), signes des trailing ones, niveaux
  *       (préfixe et suffixe adaptatifs), total_zeros, run_before. Tables de la norme, relevées dans minih264 et
  *       vérifiées. Réécrit à la sauce Nkentseu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

@@ -1,8 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// ============================================================================
-// TEST MINIMAL - fenAtre + events seulement, rien d'autre
-// Objectif : confirmer si OUI ou NON les events remontent dans PollEvent()
-// ============================================================================
+/**
+ * @file main1.cpp
+ * @brief TEST MINIMAL - fenAtre + events seulement, rien d'autre
+ *        Objectif : confirmer si OUI ou NON les events remontent dans PollEvent()
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkEvent.h" // dAfinit NkEvents() et inclut les AvAnements
 #include "NKWindow/Core/NkContext.h"

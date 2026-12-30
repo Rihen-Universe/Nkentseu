@@ -1,11 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Opus/Silk/NkSilkIndicesTables.cpp
-// Tables d'index SILK (pitch/LTP/uniform) — GÉNÉRÉES depuis libopus
-// (tables_pitch_lag.c, tables_LTP.c, tables_other.c). Bit-exact (vérifié).
-// =============================================================================
+/**
+ * @file NkSilkIndicesTables.cpp
+ * @brief Tables d'index SILK (pitch/LTP/uniform) — GÉNÉRÉES depuis libopus
+ *        (tables_pitch_lag.c, tables_LTP.c, tables_other.c). Bit-exact (vérifié).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSilkIndices.h"
 #include "NKCore/NkTypes.h"
 

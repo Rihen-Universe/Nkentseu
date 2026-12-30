@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Video/NkVideoRecorder.cpp — enregistreur A/V threadé (capture moteur → MP4).
-// La boucle de rendu pousse les trames dans une file (rapide) ; un thread de fond les
-// encode en H.264 → l'application reste fluide malgré le coût de l'encodage.
-// =============================================================================
+/**
+ * @file NkVideoRecorder.cpp
+ * @brief enregistreur A/V threadé (capture moteur → MP4).
+ *        La boucle de rendu pousse les trames dans une file (rapide) ; un thread de fond les
+ *        encode en H.264 → l'application reste fluide malgré le coût de l'encodage.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Video/NkVideoRecorder.h"
 #include <cstring> // memcpy
 

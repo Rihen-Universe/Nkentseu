@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Aac/NkAacTns.cpp — Temporal Noise Shaping (ISO 14496-3 §4.6.9).
-// =============================================================================
+/**
+ * @file NkAacTns.cpp
+ * @brief Temporal Noise Shaping (ISO 14496-3 §4.6.9).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Aac/NkAacTns.h"
 
 namespace nkentseu {

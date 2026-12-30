@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKWindow) : la place retenue d'une fenêtre et la garde qui la ramène à l'écran.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à place.attendu.
-// Aucune fenêtre n'est ouverte : NkPlaceRestore est une fonction pure, on lui donne des écrans simulés.
+/**
+ * @file place.cpp
+ * @brief Exemple de la documentation (NKWindow) : la place retenue d'une fenêtre et la garde qui la ramène à l'écran.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à place.attendu.
+ *        Aucune fenêtre n'est ouverte : NkPlaceRestore est une fonction pure, on lui donne des écrans simulés.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkWindowPlace.h"
 #include "NKContainers/String/NkPrint.h"

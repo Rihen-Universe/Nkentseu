@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfCheveux.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Les cheveux dans la fenetre du studio : voir NkCsfCheveux.h. (24/12/2026, sur l'en-tete ecrit
-// plus tot.)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsfCheveux.cpp
+ * @brief Les cheveux dans la fenetre du studio : voir NkCsfCheveux.h. (24/12/2026, sur l'en-tete ecrit
+ *        plus tot.)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCsFenetre/NkCsfCheveux.h"
 #include "NKCsCreateur/NkCsMaillage.h"
 #include "NKCore/Text/NkSnprintf.h"

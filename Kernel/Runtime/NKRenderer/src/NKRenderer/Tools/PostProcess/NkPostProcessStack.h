@@ -1,20 +1,17 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKPOSTPROCESSSTACK_H__
-#define __NKENTSEU_NKRENDERER_NKPOSTPROCESSSTACK_H__
 /**
  * @file NkPostProcessStack.h
  * @brief La pile des effets après le rendu (halo, occlusion ambiante en espace écran...), réglée par
  *        NkPostConfig et exécutée sur l'image HDR.
+ * @details NKRenderer v4.0  (Tools/PostProcess/)
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkPostProcessStack.h  — NKRenderer v4.0  (Tools/PostProcess/)
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPOSTPROCESSSTACK_H__
+#define __NKENTSEU_NKRENDERER_NKPOSTPROCESSSTACK_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Core/NkRendererConfig.h"
 #include "NKRenderer/Core/NkRenderTarget.h" // Phase H.2 : bloom mipchain via NkRenderTarget

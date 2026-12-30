@@ -1,27 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NkUIRenderer.h
-// @Brief   Interface abstraite NkUIRenderer + implémentation CPU (offline).
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// @Design
-//  NkUIRenderer est l'interface que chaque backend implémente.
-//  L'utilisateur instancie le backend adapté et appelle Submit(ctx).
-//
-//  Backends fournis :
-//    NkUICPURenderer  — rendu offline via NKImage (pas de GPU)
-//    NkUIOpenGLRenderer — GPU OpenGL (à implémenter côté utilisateur)
-//
-//  Le CPU renderer est self-contained : il produit une NkImage RGBA32
-//  qu'on peut sauvegarder, afficher ou transmettre à n'importe quelle API.
-//
-//  Pour un rendu GPU custom, l'utilisateur hérite de NkUIRenderer et
-//  implémente les 3 méthodes virtuelles. La DrawList contient des
-//  vertex/index buffers standard et des draw calls avec textures.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkUIRenderer.h
+ * @brief Interface abstraite NkUIRenderer + implémentation CPU (offline).
+ * @details @Design
+ *          NkUIRenderer est l'interface que chaque backend implémente.
+ *          L'utilisateur instancie le backend adapté et appelle Submit(ctx).
+ *
+ *          Backends fournis :
+ *            NkUICPURenderer  — rendu offline via NKImage (pas de GPU)
+ *            NkUIOpenGLRenderer — GPU OpenGL (à implémenter côté utilisateur)
+ *
+ *          Le CPU renderer est self-contained : il produit une NkImage RGBA32
+ *          qu'on peut sauvegarder, afficher ou transmettre à n'importe quelle API.
+ *
+ *          Pour un rendu GPU custom, l'utilisateur hérite de NkUIRenderer et
+ *          implémente les 3 méthodes virtuelles. La DrawList contient des
+ *          vertex/index buffers standard et des draw calls avec textures.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

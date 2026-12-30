@@ -1,12 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NkUIAnimation.cpp
-// @Brief   Implémentation des fonctions d'easing.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkUIAnimation.cpp
+ * @brief Implémentation des fonctions d'easing.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 /*
  * NKUI_MAINTENANCE_GUIDE

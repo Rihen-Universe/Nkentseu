@@ -1,13 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSPHStoreGPU.cpp — DFSPH sur GPU (2026-09-05), voir le .h. Les formules sont celles de
-// NkSPHSolver.cpp (noyau cubique, alpha, kappa, Morris, XSPH, filets) : les cinq témoins
-// du repos et le front de rupture de barrage doivent donner les mêmes chiffres qu'en CPU.
-// Deux différences DITES : XSPH est Jacobi ici (Gauss-Seidel sur CPU), et Morris lit la
-// vitesse brute (sur CPU, déjà lissée par XSPH).
-// =============================================================================
+/**
+ * @file NkSPHStoreGPU.cpp
+ * @brief DFSPH sur GPU (2026-09-05), voir le .h. Les formules sont celles de
+ *        NkSPHSolver.cpp (noyau cubique, alpha, kappa, Morris, XSPH, filets) : les cinq témoins
+ *        du repos et le front de rupture de barrage doivent donner les mêmes chiffres qu'en CPU.
+ * @details Deux différences DITES : XSPH est Jacobi ici (Gauss-Seidel sur CPU), et Morris lit la
+ *          vitesse brute (sur CPU, déjà lissée par XSPH).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSPHStoreGPU.h"
 #include "NkSPHSolver.h"
 #include "NkVFXSystem.h"

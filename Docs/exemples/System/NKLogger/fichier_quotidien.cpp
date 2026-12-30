@@ -1,10 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : NkDailyFileSink, d'après les fragments de Sinks/NkDailyFileSink.h
-// (a_compiler/NkDailyFileSink.md) rendus compilables : rotation quotidienne, rotation manuelle, réglages validés, état,
-// vérification, fenêtre de maintenance. La vraie rotation a lieu à l'heure fixée : l'exemple la déclenche par Rotate()
-// pour que la sortie ne dépende pas de l'heure de la machine ; les sauvegardes sont comptées, jamais nommées (leur nom
-// porte la date du jour).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fichier_quotidien.attendu.
+/**
+ * @file fichier_quotidien.cpp
+ * @brief Exemple de la documentation (NKLogger) : NkDailyFileSink, d'après les fragments de Sinks/NkDailyFileSink.h
+ *        (a_compiler/NkDailyFileSink.md) rendus compilables : rotation quotidienne, rotation manuelle, réglages validés, état,
+ *        vérification, fenêtre de maintenance. La vraie rotation a lieu à l'heure fixée : l'exemple la déclenche par Rotate()
+ *        pour que la sortie ne dépende pas de l'heure de la machine ; les sauvegardes sont comptées, jamais nommées (leur nom
+ *        porte la date du jour).
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fichier_quotidien.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLogger.h"
 #include "NKLogger/Sinks/NkDailyFileSink.h"

@@ -1,6 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUIFileBrowser.h
+ * @brief Navigateur de fichiers (NkUIFileBrowser) et explorateur de contenu d'éditeur (NkUIContentBrowser) en mode
+ *        immédiat ; le disque n'est lu qu'au travers d'un NkUIFSProvider (NkUIFSProvider::NativeProvider pour le
+ *        disque local, ou un fournisseur de l'application).
+ * @ingroup NKUI
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUIFILEBROWSER_H__
@@ -11,15 +18,6 @@
  * Responsibility: File browser widget v3 — liste/grille, icônes SVG, unicode,
  *                 actions toolbar complètes, explorateur de contenu d'éditeur.
  * Change this file when: provider contract, view modes, or asset types evolve.
- */
-
-/**
- * @file    NkUIFileBrowser.h
- * @brief   Navigateur de fichiers (NkUIFileBrowser) et explorateur de contenu d'éditeur (NkUIContentBrowser) en mode
- *          immédiat ; le disque n'est lu qu'au travers d'un NkUIFSProvider (NkUIFSProvider::NativeProvider pour le
- *          disque local, ou un fournisseur de l'application).
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @ingroup NKUI
  */
 
 #include "NKUI/NkUIContext.h"

@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKMath) : les angles et les fonctions mathématiques de tous les jours.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à angles_et_fonctions.attendu.
+/**
+ * @file angles_et_fonctions.cpp
+ * @brief Exemple de la documentation (NKMath) : les angles et les fonctions mathématiques de tous les jours.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à angles_et_fonctions.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKMath/NKMath.h"
 #include "NKContainers/String/NkPrint.h"

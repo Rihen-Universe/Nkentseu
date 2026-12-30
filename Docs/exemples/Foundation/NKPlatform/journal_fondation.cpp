@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKPlatform) : le journal de fondation, redirigé vers TON puits.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à journal_fondation.attendu.
-// Par défaut, NK_FOUNDATION_LOG_* écrit sur la sortie d'erreur avec le fichier et la ligne ; un puits personnalisé
-// reçoit chaque message et en fait ce qu'il veut (ici : une ligne sur la sortie standard, sans le chemin du fichier).
+/**
+ * @file journal_fondation.cpp
+ * @brief Exemple de la documentation (NKPlatform) : le journal de fondation, redirigé vers TON puits.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à journal_fondation.attendu.
+ *          Par défaut, NK_FOUNDATION_LOG_* écrit sur la sortie d'erreur avec le fichier et la ligne ; un puits personnalisé
+ *          reçoit chaque message et en fait ce qu'il veut (ici : une ligne sur la sortie standard, sans le chemin du fichier).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkFoundationLog.h"
 #include "NKContainers/String/NkPrint.h"

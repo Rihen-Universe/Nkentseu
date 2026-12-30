@@ -1,29 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkRendererResult.h
+ * @brief Les codes de résultat du renderer (NkRResult) et les aides pour les vérifier.
+ * @details NKRenderer v5.0  (Core/)
+ *
+ *          Codes d'erreur unifies + helpers d'assertion. Toute fonction publique du
+ *          renderer renvoie soit `NkRResult` (operations sans valeur), soit un handle
+ *          dont `IsValid()` == false signifie echec ; dans ce dernier cas, le code
+ *          d'erreur de la derniere operation est consultable via `NkRGetLastError()`.
+ *
+ *          Conception inspiree de l'API VkResult (Vulkan) et HRESULT (DirectX) :
+ *           - Codes positifs = succes / info
+ *           - Codes negatifs = erreur recoverable
+ *           - Codes severement negatifs = erreur fatale (perte de device, OOM, etc.)
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKRENDERERRESULT_H__
 #define __NKENTSEU_NKRENDERER_NKRENDERERRESULT_H__
-// =============================================================================
-// NkRendererResult.h  — NKRenderer v5.0  (Core/)
-//
-// Codes d'erreur unifies + helpers d'assertion. Toute fonction publique du
-// renderer renvoie soit `NkRResult` (operations sans valeur), soit un handle
-// dont `IsValid()` == false signifie echec ; dans ce dernier cas, le code
-// d'erreur de la derniere operation est consultable via `NkRGetLastError()`.
-//
-// Conception inspiree de l'API VkResult (Vulkan) et HRESULT (DirectX) :
-//  - Codes positifs = succes / info
-//  - Codes negatifs = erreur recoverable
-//  - Codes severement negatifs = erreur fatale (perte de device, OOM, etc.)
-// =============================================================================
-/**
- * @file NkRendererResult.h
- * @brief Les codes de résultat du renderer (NkRResult) et les aides pour les vérifier.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {

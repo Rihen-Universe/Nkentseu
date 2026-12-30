@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkFluidGridRaymarch.cpp — marche de rayon dans une NkFluidGrid (Kajiya & Von
-// Herzen 1984) et couleur du corps noir (Planck 1901 + CIE 1931 approchées par
-// Wyman, Sloan & Shirley 2013 + sRGB IEC 61966-2-1). Voir l'en-tête.
-// =============================================================================
+/**
+ * @file NkFluidGridRaymarch.cpp
+ * @brief marche de rayon dans une NkFluidGrid (Kajiya & Von
+ *        Herzen 1984) et couleur du corps noir (Planck 1901 + CIE 1931 approchées par
+ *        Wyman, Sloan & Shirley 2013 + sRGB IEC 61966-2-1). Voir l'en-tête.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkFluidGridRaymarch.h"
 #include "NKTime/NkChrono.h" // en dernier (cf. NkVFXSystem.cpp : namespace `time`)
 

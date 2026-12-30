@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKContainers) : NkFormat, NkPrintln et NkStringBuilder.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à formatage.attendu.
+/**
+ * @file formatage.cpp
+ * @brief Exemple de la documentation (NKContainers) : NkFormat, NkPrintln et NkStringBuilder.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à formatage.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKContainers/String/NkFormat.h"
 #include "NKContainers/String/NkPrint.h"

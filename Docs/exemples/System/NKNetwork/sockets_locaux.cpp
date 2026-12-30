@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKNetwork) : NkSocket en UDP et en TCP, entre deux sockets du même programme, sur
-// 127.0.0.1 seulement. Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
-// sockets_locaux.attendu.
+/**
+ * @file sockets_locaux.cpp
+ * @brief Exemple de la documentation (NKNetwork) : NkSocket en UDP et en TCP, entre deux sockets du même programme, sur
+ *        127.0.0.1 seulement. Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
+ *        sockets_locaux.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKNetwork/Transport/NkSocket.h"
 #include "NKContainers/String/NkString.h"

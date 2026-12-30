@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkHevcCabac.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le CABAC de HEVC (§9.3) : les contextes propres à H.265 et leur initialisation ; le moteur arithmétique est
  *        celui de H.264.
  * @ingroup MediaModule
@@ -17,6 +9,8 @@
  *       preCtxState de H.264 (NkCabacInitOne) ; les tables de trois initType alignées sur la référence ffmpeg
  *       (libavcodec/hevc/cabac.c) et vérifiées contre elle. L'ancien en-tête annonçait le décodage des éléments de
  *       CTU « dans les briques suivantes » : périmé au 24/12/2026, il est dans NkHevcCtu.cpp.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

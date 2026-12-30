@@ -1,15 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file GameTypes.h
+ * @brief Types et enums conformes au Game Design Document v1.1
+ *        docs/GDD_PONG_ULTRA_ARENA_v1.1.docx
+ * @details Ce fichier centralise les enumerations metier (modes, IA, obstacles, bonus,
+ *          malus, etats de jeu) ainsi que la struct GameSettings utilisee par toute
+ *          l'application pour porter la configuration utilisateur.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// GameTypes.h
-// -----------------------------------------------------------------------------
-// Types et enums conformes au Game Design Document v1.1
-//   docs/GDD_PONG_ULTRA_ARENA_v1.1.docx
-//
-// Ce fichier centralise les enumerations metier (modes, IA, obstacles, bonus,
-// malus, etats de jeu) ainsi que la struct GameSettings utilisee par toute
-// l'application pour porter la configuration utilisateur.
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 

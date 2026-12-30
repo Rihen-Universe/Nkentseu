@@ -1,62 +1,58 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKVOXELAOSYSTEM_H__
-#define __NKENTSEU_NKRENDERER_NKVOXELAOSYSTEM_H__
 /**
  * @file NkVoxelAOSystem.h
  * @brief L'occlusion ambiante par voxels : l'application enregistre des boîtes occultantes, voxelisées dans une
  *        grille.
+ * @details NKRenderer v5.0 (Tools/VoxelAO/)
+ *
+ *          Phase H.6 : Voxel-based Ambient Occlusion (UE5 Lumen-light approximé).
+ *
+ *          Principe :
+ *            1. L'application enregistre des occluders (AABB world-space) via
+ *               RegisterOccluder(). Typiquement : le sol, les gros meshes static.
+ *            2. Build() voxelize les occluders en CPU dans une texture 3D R8_UNORM
+ *               (resolution kRes³, bounds kBounds).
+ *            3. Le PBR shader sample uVoxelOpacity (binding=27) et fait du
+ *               cone-tracing dans l'hémisphère normale pour calculer l'AO long-range.
+ *            4. AO multiplie l'IBL irradiance/specular dans le PBR shader → les
+ *               zones occluses par d'autres geometry (ex: sphère sous le sol) sont
+ *               assombries même si l'IBL ne sait pas qu'elles sont cachées.
+ *
+ *          Limitation v0 :
+ *            - Voxelization static seulement (au boot, pas update per-frame)
+ *            - Bounds + resolution hardcodés pour MVP (à exposer en config plus tard)
+ *            - AABB-based voxelize (pas mesh-precise) — suffisant pour primitives
+ *
+ *          GI À UN REBOND — v1 (2026-07-30)
+ *
+ *          La même grille porte désormais, en plus de l'opacité, la RADIANCE réémise par
+ *          chaque voxel : c'est l'éclairage indirect (« un rebond »). Structure canonique
+ *          du voxel cone tracing (Crassin) dans une seule texture RGBA :
+ *              RGB = radiance PRÉMULTIPLIÉE par l'opacité   A = opacité
+ *          Ce format permet au shader d'accumuler radiance et occlusion dans UN SEUL
+ *          parcours front-to-back — l'AO devient un produit dérivé du GI, sans coût
+ *          supplémentaire (cf. Include/NkVoxelAO.glsli).
+ *
+ *          Chaîne : Build() voxelise opacité + albédo (état gardé en RAM) →
+ *          InjectLighting(lights) calcule, pour chaque voxel occupé, l'éclairage direct
+ *          reçu × albédo, avec visibilité par ray-march dans la grille (c'est ce qui
+ *          donne les ombres portées de l'indirect) → upload.
+ *
+ *          Pourquoi l'injection est en CPU dans cette v1 : la grille est petite (131 072
+ *          voxels), le format RGBA8 3D est le seul universellement échantillonnable sur
+ *          les 4 backends, et le compute DX11 est limité. Le passage en compute ne
+ *          changera que le CALCUL, pas cette interface ni le shader.
+ *          Le format RGBA8 borne la radiance à [0,1] : `NkVoxelAOConfig::giScale` sert
+ *          d'échelle de quantification (la valeur stockée est radiance/giScale) et DOIT
+ *          rester synchronisée avec NK_VOXEL_GI_SCALE dans Include/NkVoxelAO.glsli.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkVoxelAOSystem.h — NKRenderer v5.0 (Tools/VoxelAO/)
-//
-// Phase H.6 : Voxel-based Ambient Occlusion (UE5 Lumen-light approximé).
-//
-// Principe :
-//   1. L'application enregistre des occluders (AABB world-space) via
-//      RegisterOccluder(). Typiquement : le sol, les gros meshes static.
-//   2. Build() voxelize les occluders en CPU dans une texture 3D R8_UNORM
-//      (resolution kRes³, bounds kBounds).
-//   3. Le PBR shader sample uVoxelOpacity (binding=27) et fait du
-//      cone-tracing dans l'hémisphère normale pour calculer l'AO long-range.
-//   4. AO multiplie l'IBL irradiance/specular dans le PBR shader → les
-//      zones occluses par d'autres geometry (ex: sphère sous le sol) sont
-//      assombries même si l'IBL ne sait pas qu'elles sont cachées.
-//
-// Limitation v0 :
-//   - Voxelization static seulement (au boot, pas update per-frame)
-//   - Bounds + resolution hardcodés pour MVP (à exposer en config plus tard)
-//   - AABB-based voxelize (pas mesh-precise) — suffisant pour primitives
-//
-// -----------------------------------------------------------------------------
-// GI À UN REBOND — v1 (2026-07-30)
-//
-// La même grille porte désormais, en plus de l'opacité, la RADIANCE réémise par
-// chaque voxel : c'est l'éclairage indirect (« un rebond »). Structure canonique
-// du voxel cone tracing (Crassin) dans une seule texture RGBA :
-//     RGB = radiance PRÉMULTIPLIÉE par l'opacité   A = opacité
-// Ce format permet au shader d'accumuler radiance et occlusion dans UN SEUL
-// parcours front-to-back — l'AO devient un produit dérivé du GI, sans coût
-// supplémentaire (cf. Include/NkVoxelAO.glsli).
-//
-// Chaîne : Build() voxelise opacité + albédo (état gardé en RAM) →
-// InjectLighting(lights) calcule, pour chaque voxel occupé, l'éclairage direct
-// reçu × albédo, avec visibilité par ray-march dans la grille (c'est ce qui
-// donne les ombres portées de l'indirect) → upload.
-//
-// Pourquoi l'injection est en CPU dans cette v1 : la grille est petite (131 072
-// voxels), le format RGBA8 3D est le seul universellement échantillonnable sur
-// les 4 backends, et le compute DX11 est limité. Le passage en compute ne
-// changera que le CALCUL, pas cette interface ni le shader.
-// Le format RGBA8 borne la radiance à [0,1] : `NkVoxelAOConfig::giScale` sert
-// d'échelle de quantification (la valeur stockée est radiance/giScale) et DOIT
-// rester synchronisée avec NK_VOXEL_GI_SCALE dans Include/NkVoxelAO.glsli.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKVOXELAOSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKVOXELAOSYSTEM_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKContainers/Sequential/NkVector.h"

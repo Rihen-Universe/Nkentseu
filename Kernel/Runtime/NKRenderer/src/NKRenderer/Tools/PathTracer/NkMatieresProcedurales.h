@@ -1,49 +1,41 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKMATIERESPROCEDURALES_H__
-#define __NKENTSEU_NKRENDERER_NKMATIERESPROCEDURALES_H__
 /**
  * @file NkMatieresProcedurales.h
  * @brief Les matières physiques calculées par notre code (enduit, pierre, bois, carrelage), sans aucune image
  *        téléchargée.
+ * @details LES MATIERES PHYSIQUES GENEREES PAR NOTRE CODE (09/11/2026)
+ *
+ *          Rodolf (09/11) : « je veux les rendus realistes ». Une matiere reelle n'est pas
+ *          un aplat : l'enduit a son grain, la pierre ses joints, le bois son fil et ses
+ *          lames, le carrelage ses joints et son poli. Ces cartes sont CALCULEES ici, sans
+ *          aucune image telechargee : bruit de valeurs periodique (donc la texture se
+ *          repete sans couture), bruit fractal (fbm, somme d'octaves) et bruit cellulaire
+ *          (Worley 1996 : distance au germe le plus proche, F1, et au second, F2).
+ *
+ *          Trois cartes par matiere, au standard glTF que lit le nuanceur PBR :
+ *            - COULEUR (sRGB) : une MODULATION autour de la teinte de la piece (la teinte
+ *              de sommet multiplie la carte dans le nuanceur : `albSample *= vColor`), sauf
+ *              l'herbe du sol qui porte sa propre couleur ;
+ *            - NORMALE (lineaire, convention OpenGL : +y = sens des v croissants), tiree
+ *              d'un champ de hauteur par differences centrees ;
+ *            - ORM (lineaire) : r = occlusion de cavite, g = RUGOSITE, b = METAL. Le
+ *              materiau porte rugosite = 1 et metal = 1 : la carte dit la valeur vraie
+ *              (le nuanceur multiplie : `rog = orm.g * uObj.roughness`).
+ *          Chaque classe dit sa TAILLE DE TUILE en metres : les UV des pieces sont posees
+ *          en metres par le chargeur (NkRealisticRender.cpp), divises par cette taille.
+ *
+ *          Parametres ecrits (pas devines) : table `NkMatiereDe`. Les valeurs de rugosite
+ *          suivent les ordres de grandeur publies pour le PBR metal/rugosite (enduit et
+ *          beton 0,8 a 0,9 ; bois huile 0,5 a 0,6 ; carrelage emaille 0,2 a 0,3 ; metal
+ *          brosse 0,3 a 0,4 ; verre 0,02).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LES MATIERES PHYSIQUES GENEREES PAR NOTRE CODE (09/11/2026)
-// =============================================================================
-//  Rodolf (09/11) : « je veux les rendus realistes ». Une matiere reelle n'est pas
-//  un aplat : l'enduit a son grain, la pierre ses joints, le bois son fil et ses
-//  lames, le carrelage ses joints et son poli. Ces cartes sont CALCULEES ici, sans
-//  aucune image telechargee : bruit de valeurs periodique (donc la texture se
-//  repete sans couture), bruit fractal (fbm, somme d'octaves) et bruit cellulaire
-//  (Worley 1996 : distance au germe le plus proche, F1, et au second, F2).
-//
-//  Trois cartes par matiere, au standard glTF que lit le nuanceur PBR :
-//    - COULEUR (sRGB) : une MODULATION autour de la teinte de la piece (la teinte
-//      de sommet multiplie la carte dans le nuanceur : `albSample *= vColor`), sauf
-//      l'herbe du sol qui porte sa propre couleur ;
-//    - NORMALE (lineaire, convention OpenGL : +y = sens des v croissants), tiree
-//      d'un champ de hauteur par differences centrees ;
-//    - ORM (lineaire) : r = occlusion de cavite, g = RUGOSITE, b = METAL. Le
-//      materiau porte rugosite = 1 et metal = 1 : la carte dit la valeur vraie
-//      (le nuanceur multiplie : `rog = orm.g * uObj.roughness`).
-//  Chaque classe dit sa TAILLE DE TUILE en metres : les UV des pieces sont posees
-//  en metres par le chargeur (NkRealisticRender.cpp), divises par cette taille.
-//
-//  Parametres ecrits (pas devines) : table `NkMatiereDe`. Les valeurs de rugosite
-//  suivent les ordres de grandeur publies pour le PBR metal/rugosite (enduit et
-//  beton 0,8 a 0,9 ; bois huile 0,5 a 0,6 ; carrelage emaille 0,2 a 0,3 ; metal
-//  brosse 0,3 a 0,4 ; verre 0,02).
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMATIERESPROCEDURALES_H__
+#define __NKENTSEU_NKRENDERER_NKMATIERESPROCEDURALES_H__
 
 #include "NKCore/NkTypes.h"
 

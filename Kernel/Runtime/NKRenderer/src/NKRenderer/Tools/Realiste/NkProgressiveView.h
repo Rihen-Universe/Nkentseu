@@ -1,32 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkProgressiveView.h
+ * @brief (25/12/2026) LA VUE QUI S'AFFINE AU TRACEUR, SANS L'APPLICATION
+ * @details Le mode « Réaliste » de la vue de l'application 3D (17/11/2026) : tant que la caméra et la scène ne
+ *          bougent pas, le traceur sur la carte AJOUTE des échantillons à ceux de la vue ; l'image s'affine ; à la cible
+ *          (kNkRrViewTarget échantillons par pixel), le débruiteur passe une fois et le traceur s'arrête. La caméra ou la taille
+ *          changent : tout repart de zéro.
+ *
+ *          Cette partie ne dépend pas de l'application : elle vivait dans NkRealisticRender.cpp (NkRealisteVueTick) et remonte
+ *          ici (lot 3 de FUSION_CRAFT_MODELEUR.md) pour servir à toute application qui a une scène préparée par NkTcPreparer et
+ *          un dispositif de calcul (Noge, NKScena...). L'application garde ce qui est à elle : sa scène (préparée à l'entrée du
+ *          mode et à chaque génération), sa caméra, la taille de sa vue, ses réglages (argile, lucioles).
+ *
+ *          Le banc (inchangé) : NK_VUE_REALISTE_PNG=<préfixe> dans l'application, qui passe le préfixe ici :
+ *          <préfixe>_<départ>_8.png (8 échantillons, brute), _fin.png (finie), _ref.png (la même vue rendue d'un coup à la
+ *          cible, débruitée). La contre-épreuve : `mutation` (chaque lot REMPLACE les sommes au lieu de s'y ajouter : l'image ne
+ *          s'affine plus).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKPROGRESSIVEVIEW_H__
 #define __NKENTSEU_NKRENDERER_NKPROGRESSIVEVIEW_H__
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkProgressiveView.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// =============================================================================
-// NkProgressiveView.h — (25/12/2026) LA VUE QUI S'AFFINE AU TRACEUR, SANS L'APPLICATION
-//
-// Le mode « Réaliste » de la vue de l'application 3D (17/11/2026) : tant que la caméra et la scène ne
-// bougent pas, le traceur sur la carte AJOUTE des échantillons à ceux de la vue ; l'image s'affine ; à la cible
-// (kNkRrViewTarget échantillons par pixel), le débruiteur passe une fois et le traceur s'arrête. La caméra ou la taille
-// changent : tout repart de zéro.
-//
-// Cette partie ne dépend pas de l'application : elle vivait dans NkRealisticRender.cpp (NkRealisteVueTick) et remonte
-// ici (lot 3 de FUSION_CRAFT_MODELEUR.md) pour servir à toute application qui a une scène préparée par NkTcPreparer et
-// un dispositif de calcul (Noge, NKScena...). L'application garde ce qui est à elle : sa scène (préparée à l'entrée du
-// mode et à chaque génération), sa caméra, la taille de sa vue, ses réglages (argile, lucioles).
-//
-// Le banc (inchangé) : NK_VUE_REALISTE_PNG=<préfixe> dans l'application, qui passe le préfixe ici :
-// <préfixe>_<départ>_8.png (8 échantillons, brute), _fin.png (finie), _ref.png (la même vue rendue d'un coup à la
-// cible, débruitée). La contre-épreuve : `mutation` (chaque lot REMPLACE les sommes au lieu de s'y ajouter : l'image ne
-// s'affine plus).
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

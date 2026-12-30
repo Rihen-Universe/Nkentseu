@@ -1,17 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine
-// =============================================================================
-
 /**
  * @file NkTheoraTables.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les tables normatives du décodeur Theora, transcrites à la main depuis la spécification Theora I.
  * @ingroup MediaModule
  * @note Aucune table n'est copiée de code tiers : chacune vient d'une figure ou d'un tableau de la spécification,
  *       dont la référence est indiquée au-dessus.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

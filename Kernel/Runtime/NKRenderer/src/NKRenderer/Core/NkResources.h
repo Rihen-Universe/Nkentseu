@@ -1,43 +1,40 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKRESOURCES_H__
-#define __NKENTSEU_NKRENDERER_NKRESOURCES_H__
 /**
  * @file NkResources.h
  * @brief Les ressources RHI partagées par les sous-systèmes : textures et échantillonneurs par défaut, dispositions
  *        standard des jeux de descripteurs.
+ * @details NKRenderer v5.0  (Core/)
+ *
+ *          Helpers RHI centralises pour eviter la duplication entre sous-systemes
+ *          (Render2D, Render3D, Materials, Shadow, PostProcess...).
+ *
+ *          Couvre :
+ *            1. Default textures (1x1 white/black/normal/magenta-fallback)
+ *               -> rappel : ces textures sont aussi exposees par NkTextureLibrary
+ *                  (GetWhite1x1 etc.). NkResources stocke les handles RHI bruts ;
+ *                  NkTextureLibrary les wrappe en NkTexHandle.
+ *
+ *            2. Default samplers (Linear/Nearest x Repeat/Clamp/Border, Anisotropic16,
+ *               Shadow comparaison-sampler)
+ *
+ *            3. Standard descriptor-set layouts par convention UE5/UPBGE :
+ *                 - Frame (set 0) : camera + lights + IBL + shadow atlas
+ *                 - Object (set 1) : modele + bones + per-instance
+ *                 - Material (set 2) : PBR params + 5 textures (albedo, normal, ORM, emissive, AO)
+ *                 - PostProcess (set 3) : sampler 2D unique + push constants
+ *
+ *            4. Buffer factories : CreateUBO / CreateSSBO / CreateVertexDynamic / etc.
+ *
+ *          La ressource centrale est cree une seule fois au demarrage du renderer ;
+ *          tous les sous-systemes la consomment en lecture (jamais en mutation).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkResources.h  — NKRenderer v5.0  (Core/)
-//
-// Helpers RHI centralises pour eviter la duplication entre sous-systemes
-// (Render2D, Render3D, Materials, Shadow, PostProcess...).
-//
-// Couvre :
-//   1. Default textures (1x1 white/black/normal/magenta-fallback)
-//      -> rappel : ces textures sont aussi exposees par NkTextureLibrary
-//         (GetWhite1x1 etc.). NkResources stocke les handles RHI bruts ;
-//         NkTextureLibrary les wrappe en NkTexHandle.
-//
-//   2. Default samplers (Linear/Nearest x Repeat/Clamp/Border, Anisotropic16,
-//      Shadow comparaison-sampler)
-//
-//   3. Standard descriptor-set layouts par convention UE5/UPBGE :
-//        - Frame (set 0) : camera + lights + IBL + shadow atlas
-//        - Object (set 1) : modele + bones + per-instance
-//        - Material (set 2) : PBR params + 5 textures (albedo, normal, ORM, emissive, AO)
-//        - PostProcess (set 3) : sampler 2D unique + push constants
-//
-//   4. Buffer factories : CreateUBO / CreateSSBO / CreateVertexDynamic / etc.
-//
-// La ressource centrale est cree une seule fois au demarrage du renderer ;
-// tous les sous-systemes la consomment en lecture (jamais en mutation).
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKRESOURCES_H__
+#define __NKENTSEU_NKRENDERER_NKRESOURCES_H__
 #include "NkRendererTypes.h"
 #include "NkRendererResult.h"
 #include "NKRHI/Core/NkIDevice.h"

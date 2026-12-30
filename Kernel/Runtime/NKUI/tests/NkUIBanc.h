@@ -1,27 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUIBanc.h
+ * @brief Le petit cadre des bancs de NKUI : chaque banc s'inscrit tout seul, main() les lance tous.
+ * @details POURQUOI CE FICHIER EXISTE (25/12/2026) : chaque défaut corrigé de NKUI arrive avec son banc, dans son propre
+ *          fichier (tests/Test<Défaut>.cpp). Pour qu'un commit n'ait à toucher que son fichier, un banc s'inscrit par un
+ *          objet statique (une liste chaînée, sans bibliothèque standard) ; NkUIBancs.cpp fournit main() et les lance.
+ *
+ *          Usage :
+ *              NKUI_BANC(MonDefaut) {
+ *                  int fautes = 0;
+ *                  NKUI_VERIFIE(fautes, 1 + 1 == 2, "l'addition");
+ *                  return fautes;
+ *              }
+ *          Lancer : Build/Tests/.../NKUI_Tests.exe [nom]   (sans nom : tous ; code de sortie 0 si tout passe)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUIBANC_H__
 #define __NKENTSEU_NKUI_NKUIBANC_H__
-// =============================================================================
-// @File    NkUIBanc.h
-// @Brief   Le petit cadre des bancs de NKUI : chaque banc s'inscrit tout seul, main() les lance tous.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-//  POURQUOI CE FICHIER EXISTE (25/12/2026) : chaque défaut corrigé de NKUI arrive avec son banc, dans son propre
-//  fichier (tests/Test<Défaut>.cpp). Pour qu'un commit n'ait à toucher que son fichier, un banc s'inscrit par un
-//  objet statique (une liste chaînée, sans bibliothèque standard) ; NkUIBancs.cpp fournit main() et les lance.
-//
-//  Usage :
-//      NKUI_BANC(MonDefaut) {
-//          int fautes = 0;
-//          NKUI_VERIFIE(fautes, 1 + 1 == 2, "l'addition");
-//          return fautes;
-//      }
-//  Lancer : Build/Tests/.../NKUI_Tests.exe [nom]   (sans nom : tous ; code de sortie 0 si tout passe)
-// =============================================================================
 
 #include <cstdio>
 

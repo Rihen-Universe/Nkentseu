@@ -1,23 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Renderer2dExample.cpp — Démo NKRenderer 2D
-//
-// Sélection du backend :
-//   CR2D.exe                    → backend par défaut selon la plateforme
-//   CR2D.exe --backend=vulkan   (ou -bvk)
-//   CR2D.exe --backend=dx11     (ou -bdx11)
-//   CR2D.exe --backend=dx12     (ou -bdx12)
-//   CR2D.exe --backend=opengl   (ou -bgl)
-//   CR2D.exe --backend=sw       (ou -bsw)
-//
-// Problèmes corrigés vs la version précédente :
-//   • Crash à la fermeture : r2d.reset() AVANT gfx->Shutdown() AVANT window.Close()
-//   • Viewport pas plein écran : SetViewport() appelé à chaque frame
-//   • Pas de redimensionnement : OnResize + recalcul des vues
-//   • NkTexture backend non enregistré : CreateProcedural() sans passer par
-//     le dispatch global (le backend gère sa propre texture blanche)
-//   • DX12 fond uniquement : Clear() appelé correctement + Begin/End frame
-// =============================================================================
+/**
+ * @file Renderer2dExample.cpp
+ * @brief Démo NKRenderer 2D
+ * @details Sélection du backend :
+ *            CR2D.exe                    → backend par défaut selon la plateforme
+ *            CR2D.exe --backend=vulkan   (ou -bvk)
+ *            CR2D.exe --backend=dx11     (ou -bdx11)
+ *            CR2D.exe --backend=dx12     (ou -bdx12)
+ *            CR2D.exe --backend=opengl   (ou -bgl)
+ *            CR2D.exe --backend=sw       (ou -bsw)
+ *
+ *          Problèmes corrigés vs la version précédente :
+ *            • Crash à la fermeture : r2d.reset() AVANT gfx->Shutdown() AVANT window.Close()
+ *            • Viewport pas plein écran : SetViewport() appelé à chaque frame
+ *            • Pas de redimensionnement : OnResize + recalcul des vues
+ *            • NkTexture backend non enregistré : CreateProcedural() sans passer par
+ *              le dispatch global (le backend gère sa propre texture blanche)
+ *            • DX12 fond uniquement : Clear() appelé correctement + Begin/End frame
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"

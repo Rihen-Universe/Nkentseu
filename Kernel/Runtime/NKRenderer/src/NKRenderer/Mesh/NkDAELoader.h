@@ -1,32 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKDAELOADER_H__
-#define __NKENTSEU_NKRENDERER_NKDAELOADER_H__
 /**
  * @file NkDAELoader.h
  * @brief Le chargeur COLLADA (.dae) écrit sans la bibliothèque standard : géométrie lue dans un petit DOM XML,
  *        axe Z vers le haut converti en Y.
+ * @details NKRenderer (Mesh/)
+ *
+ *          Loader COLLADA (.dae) from-scratch, zero-STL. XML.
+ *            - Mini DOM XML interne (elements/attributs/texte/enfants).
+ *            - library_geometries/geometry/mesh : sources (float_array + accessor stride),
+ *              vertices (POSITION), triangles ET polylist (vcount -> fan). Inputs
+ *              VERTEX/NORMAL/TEXCOORD avec offsets interleaves dans <p>.
+ *            - asset/up_axis : Z_UP -> conversion vers Y_UP.
+ *            - 1 sous-mesh par <triangles>/<polylist>.
+ *
+ *          NON supporte : materiaux/textures, skin/anim, library_visual_scenes
+ *          (transforms de noeuds). Sortie : NkGLTFMeshData.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkDAELoader.h — NKRenderer (Mesh/)
-//
-// Loader COLLADA (.dae) from-scratch, zero-STL. XML.
-//   - Mini DOM XML interne (elements/attributs/texte/enfants).
-//   - library_geometries/geometry/mesh : sources (float_array + accessor stride),
-//     vertices (POSITION), triangles ET polylist (vcount -> fan). Inputs
-//     VERTEX/NORMAL/TEXCOORD avec offsets interleaves dans <p>.
-//   - asset/up_axis : Z_UP -> conversion vers Y_UP.
-//   - 1 sous-mesh par <triangles>/<polylist>.
-//
-// NON supporte : materiaux/textures, skin/anim, library_visual_scenes
-// (transforms de noeuds). Sortie : NkGLTFMeshData.
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKDAELOADER_H__
+#define __NKENTSEU_NKRENDERER_NKDAELOADER_H__
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKContainers/String/NkString.h"
 

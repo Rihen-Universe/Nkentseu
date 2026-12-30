@@ -1,27 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file PowerUpSystem.h
+ * @brief Systeme de power-ups (bonus) et power-downs (malus) selon GDD §2.3.
+ * @details Deux mecaniques de declenchement :
+ *            1. Collecte d'une BonusStar (obstacle existant) : applique un bonus
+ *               aleatoire au DERNIER joueur ayant touche la balle.
+ *            2. Drop periodique : un orbe descend du haut du terrain, le joueur qui
+ *               le percute avec sa raquette declenche son effet.
+ *                 - orbe BONUS  -> bonus applique au joueur qui a touche l'orbe
+ *                 - orbe MALUS  -> malus applique a l'ADVERSAIRE du joueur (cf. GDD :
+ *                                  "malus = infliges a l'adversaire")
+ *
+ *          12 effets implementes (cf. BonusType / MalusType dans GameTypes.h) :
+ *            Bonus : GiantPaddle, PaddleSpeed, DoublePoint, Shield, SlowBall, RandomStar
+ *            Malus : Blind, MiniPaddle, InvertControls, Freeze, FastBall, TeleportPaddle
+ *
+ *          La scene Gameplay interroge ce systeme chaque frame pour moduler la taille
+ *          de raquette, sa vitesse, la vitesse de balle, etc. Quand un goal est marque,
+ *          elle consulte ConsumeShield / ConsumeDoublePoint avant de l'enregistrer.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// PowerUpSystem.h
-// -----------------------------------------------------------------------------
-// Systeme de power-ups (bonus) et power-downs (malus) selon GDD §2.3.
-//
-// Deux mecaniques de declenchement :
-//   1. Collecte d'une BonusStar (obstacle existant) : applique un bonus
-//      aleatoire au DERNIER joueur ayant touche la balle.
-//   2. Drop periodique : un orbe descend du haut du terrain, le joueur qui
-//      le percute avec sa raquette declenche son effet.
-//        - orbe BONUS  -> bonus applique au joueur qui a touche l'orbe
-//        - orbe MALUS  -> malus applique a l'ADVERSAIRE du joueur (cf. GDD :
-//                         "malus = infliges a l'adversaire")
-//
-// 12 effets implementes (cf. BonusType / MalusType dans GameTypes.h) :
-//   Bonus : GiantPaddle, PaddleSpeed, DoublePoint, Shield, SlowBall, RandomStar
-//   Malus : Blind, MiniPaddle, InvertControls, Freeze, FastBall, TeleportPaddle
-//
-// La scene Gameplay interroge ce systeme chaque frame pour moduler la taille
-// de raquette, sa vitesse, la vitesse de balle, etc. Quand un goal est marque,
-// elle consulte ConsumeShield / ConsumeDoublePoint avant de l'enregistrer.
-// =============================================================================
 
 #include "Pong/Game/GameTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

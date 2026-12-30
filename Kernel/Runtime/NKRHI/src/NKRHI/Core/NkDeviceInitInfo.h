@@ -1,13 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
 /**
  * @file NkDeviceInitInfo.h
  * @brief Ce qu'il faut pour créer un périphérique : l'API, la description du contexte, la surface de la fenêtre, la
  *        taille et les rappels de présentation ; inclut aussi les en-têtes natifs de chaque plateforme.
  * @ingroup RHIModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKRHI/Core/NkGraphicsApi.h"
 #include "NKRHI/Core/NkContextDesc.h"

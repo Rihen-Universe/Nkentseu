@@ -1,22 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkRenderer.h
+ * @brief La façade publique du renderer (NkRenderer) ; il ne connaît ni la scène, ni l'ECS, ni l'application.
+ * @details NKRenderer v4.0
+ *          Façade publique principale.
+ *          NKRenderer ne connaît PAS : NkScene, ECS, application.
+ *          Seul lien avec la plateforme : NkSurfaceDesc (depuis NKWindow).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKRENDERER_H__
 #define __NKENTSEU_NKRENDERER_NKRENDERER_H__
-/**
- * @file NkRenderer.h
- * @brief La façade publique du renderer (NkRenderer) ; il ne connaît ni la scène, ni l'ECS, ni l'application.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkRenderer.h  — NKRenderer v4.0
-// Façade publique principale.
-// NKRenderer ne connaît PAS : NkScene, ECS, application.
-// Seul lien avec la plateforme : NkSurfaceDesc (depuis NKWindow).
-// =============================================================================
 #include "Core/NkRendererTypes.h"
 #include "Core/NkRendererConfig.h"
 #include "NKRHI/Core/NkIDevice.h"

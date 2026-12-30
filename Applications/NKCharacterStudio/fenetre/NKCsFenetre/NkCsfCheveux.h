@@ -1,18 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfCheveux.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LES CHEVEUX DANS LA FENETRE DU STUDIO (24/12/2026)
-//
-// La coiffure du personnage : un style (aucun, raide et longue, ondulee, bouclee, crepue : les fichiers
-// donnees/coiffures/<style>.nkcoiffure), et trois reglages par-dessus (longueur, eumelanine, pheomelanine). Les meches
-// poussent sur le corps COURANT par le coeur de `NKCsCreateur --meches` (NkCsPushStrands, createur/NKCsCreateur),
-// a une densite d'apercu (le dessin de la vue passe par la liste de dessin du kit : quelques milliers de meches).
-//
-// LE .nkchar : une ligne « cheveux <style> longueur <m> eumelanine <c> pheomelanine <c> », gardee par le lecteur parmi
-// les lignes qu'il ne comprend pas (NkGeoPersonnage::inconnues, recopiees a l'ecriture) : le format ne change pas, un
-// ancien lecteur la conserve, `NKCharacterStudio --visage` l'ignore.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsfCheveux.h
+ * @brief LES CHEVEUX DANS LA FENETRE DU STUDIO (24/12/2026)
+ * @details La coiffure du personnage : un style (aucun, raide et longue, ondulee, bouclee, crepue : les fichiers
+ *          donnees/coiffures/<style>.nkcoiffure), et trois reglages par-dessus (longueur, eumelanine, pheomelanine). Les meches
+ *          poussent sur le corps COURANT par le coeur de `NKCsCreateur --meches` (NkCsPushStrands, createur/NKCsCreateur),
+ *          a une densite d'apercu (le dessin de la vue passe par la liste de dessin du kit : quelques milliers de meches).
+ *
+ *          LE .nkchar : une ligne « cheveux <style> longueur <m> eumelanine <c> pheomelanine <c> », gardee par le lecteur parmi
+ *          les lignes qu'il ne comprend pas (NkGeoPersonnage::inconnues, recopiees a l'ecriture) : le format ne change pas, un
+ *          ancien lecteur la conserve, `NKCharacterStudio --visage` l'ignore.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKCsCreateur/NkCsMeches.h"

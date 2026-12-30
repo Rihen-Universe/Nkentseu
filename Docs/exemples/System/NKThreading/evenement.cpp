@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkEvent, d'après les fragments de Synchronization/NkEvent.h
-// (a_compiler/NkEvent.md) rendus compilables : arrêt gracieux (remise à zéro manuelle), passage de relais (remise à
-// zéro automatique), délai, Pulse, départ synchronisé, combinaison avec NkConditionVariable, bonnes pratiques,
-// gestionnaire de tâches asynchrones, vérifications, événement instrumenté.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à evenement.attendu.
+/**
+ * @file evenement.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkEvent, d'après les fragments de Synchronization/NkEvent.h
+ *        (a_compiler/NkEvent.md) rendus compilables : arrêt gracieux (remise à zéro manuelle), passage de relais (remise à
+ *        zéro automatique), délai, Pulse, départ synchronisé, combinaison avec NkConditionVariable, bonnes pratiques,
+ *        gestionnaire de tâches asynchrones, vérifications, événement instrumenté.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à evenement.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkThreadPool.h"

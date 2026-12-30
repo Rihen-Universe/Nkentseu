@@ -1,40 +1,35 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkRenderTarget.h
+ * @brief Le rendu dans une texture (NkRenderTarget), une enveloppe de haut niveau sur NkOffscreenTarget.
+ * @details NKRenderer v4.0  (Core/)
+ *
+ *          Usage typique — planar reflection :
+ *
+ *            // Init (une fois)
+ *            NkRenderTarget reflRT;
+ *            reflRT.Init(device, texLib, {.width=512, .height=512, .name="Reflection"});
+ *
+ *            // Par frame :
+ *            NkCamera3D mirrorCam = NkRenderTarget::ReflectCamera(mainCam, {0,1,0,0});
+ *            NkSceneContext rtCtx = ctx;
+ *            rtCtx.camera = mirrorCam;
+ *            r3d->BeginScene(rtCtx);
+ *            r3d->Submit(dc1); ...
+ *            reflRT.BeginRender(cmd);
+ *            reflRT.FlushScene(cmd, r3d);
+ *            reflRT.EndRender(cmd);
+ *
+ *            // Binder le résultat sur le sol :
+ *            floorMat->SetTexture("reflection", reflRT.GetColorHandle());
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKRENDERTARGET_H__
 #define __NKENTSEU_NKRENDERER_NKRENDERTARGET_H__
-/**
- * @file NkRenderTarget.h
- * @brief Le rendu dans une texture (NkRenderTarget), une enveloppe de haut niveau sur NkOffscreenTarget.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkRenderTarget.h — NKRenderer v4.0  (Core/)
-//
-// Render-to-texture : wrapper haut niveau sur NkOffscreenTarget.
-//
-// Usage typique — planar reflection :
-//
-//   // Init (une fois)
-//   NkRenderTarget reflRT;
-//   reflRT.Init(device, texLib, {.width=512, .height=512, .name="Reflection"});
-//
-//   // Par frame :
-//   NkCamera3D mirrorCam = NkRenderTarget::ReflectCamera(mainCam, {0,1,0,0});
-//   NkSceneContext rtCtx = ctx;
-//   rtCtx.camera = mirrorCam;
-//   r3d->BeginScene(rtCtx);
-//   r3d->Submit(dc1); ...
-//   reflRT.BeginRender(cmd);
-//   reflRT.FlushScene(cmd, r3d);
-//   reflRT.EndRender(cmd);
-//
-//   // Binder le résultat sur le sol :
-//   floorMat->SetTexture("reflection", reflRT.GetColorHandle());
-// =============================================================================
 #include "NKRenderer/Tools/Offscreen/NkOffscreenTarget.h"
 #include "NKRenderer/Core/NkCamera.h"
 

@@ -1,29 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkCollisionWorld.h
-// =============================================================================
-// Description :
-//   Le monde de collision : des corps (une forme, des filtres), une phase large
-//   persistante (NkDbvh), la phase étroite, les événements d'entrée, de séjour et
-//   de sortie, et les requêtes (rayons, chevauchement, balayage).
-//
-// Caractéristiques :
-//   - 2D et 3D dans le même monde : un corps est l'un OU l'autre selon sa forme ;
-//     les paires mixtes 2D/3D sont ignorées.
-//   - Conteneurs NKContainers (NkVector), aucune bibliothèque standard.
-//   - Deux filtres indépendants par corps : layer/mask, puis filterLayer/filterMask.
-//   - Des paires ignorées à la demande (IgnorePair).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkCollisionWorld.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le monde de collision : corps, phase large, phase étroite, événements et requêtes.
+ * @details Le monde de collision : des corps (une forme, des filtres), une phase large
+ *            persistante (NkDbvh), la phase étroite, les événements d'entrée, de séjour et
+ *            de sortie, et les requêtes (rayons, chevauchement, balayage).
+ *
+ *          Caractéristiques :
+ *            - 2D et 3D dans le même monde : un corps est l'un OU l'autre selon sa forme ;
+ *              les paires mixtes 2D/3D sont ignorées.
+ *            - Conteneurs NKContainers (NkVector), aucune bibliothèque standard.
+ *            - Deux filtres indépendants par corps : layer/mask, puis filterLayer/filterMask.
+ *            - Des paires ignorées à la demande (IgnorePair).
  * @ingroup CollisionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

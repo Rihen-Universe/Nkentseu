@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkGraphicsDemos.cpp
-// Démos complètes pour chaque API graphique.
-// Reprend exactement le pattern de ton nkmain / NkEntryState.
-//
-// Chaque démo est une fonction autonome appelable depuis nkmain.
-// =============================================================================
+/**
+ * @file NkGraphicsDemos2.cpp
+ * @brief NkGraphicsDemos.cpp
+ *        Démos complètes pour chaque API graphique.
+ *        Reprend exactement le pattern de ton nkmain / NkEntryState.
+ * @details Chaque démo est une fonction autonome appelable depuis nkmain.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <functional>
 #include <cstring>

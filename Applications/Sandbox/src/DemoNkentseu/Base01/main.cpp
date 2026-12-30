@@ -1,8 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// ============================================================================
-// Sandbox/src/main.cpp
-// Pattern A : Dispatcher typA (push - AvAnementiel)
-// ============================================================================
+/**
+ * @file main.cpp
+ * @brief Pattern A : Dispatcher typA (push - AvAnementiel)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkContext.h"

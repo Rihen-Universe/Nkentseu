@@ -1,19 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Examples/Hello3D/Hello3DApp.h
-// =============================================================================
-// Exemple complet de l'utilisation du moteur Nkentseu — affiche un cube PBR
-// en rotation avec une lumière directionnelle et une caméra orbitale.
-//
-// DÉMONTRE :
-//   • NkApplication + NkEngineLayer
-//   • NkGameObjectFactory::Create()
-//   • NkComponentHandle (AddComponent, GetComponent)
-//   • NkSceneGraph + NkSceneScript
-//   • NkRenderSystem (mesh + matériau + lumière + caméra)
-//   • NkTransformSystem (hiérarchie parent/enfant)
-//   • NkBehaviour (script de rotation)
-// =============================================================================
+/**
+ * @file Hello3DApp.h
+ * @brief Exemple complet de l'utilisation du moteur Nkentseu — affiche un cube PBR
+ *        en rotation avec une lumière directionnelle et une caméra orbitale.
+ * @details DÉMONTRE :
+ *          • NkApplication + NkEngineLayer
+ *          • NkGameObjectFactory::Create()
+ *          • NkComponentHandle (AddComponent, GetComponent)
+ *          • NkSceneGraph + NkSceneScript
+ *          • NkRenderSystem (mesh + matériau + lumière + caméra)
+ *          • NkTransformSystem (hiérarchie parent/enfant)
+ *          • NkBehaviour (script de rotation)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "Nkentseu/Nkentseu.h"

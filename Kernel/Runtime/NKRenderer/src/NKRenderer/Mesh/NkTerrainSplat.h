@@ -1,14 +1,12 @@
-// =============================================================================
-// NkTerrainSplat.h — NKRenderer / Mesh
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkTerrainSplat.h
  * @brief La pente choisit la couche du terrain (roche, terre, neige...) : quatre poids par sommet, de somme 1.
+ * @details NKRenderer / Mesh
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 // =============================================================================
 // LA PENTE CHOISIT LA COUCHE : la roche sur le raide, la terre en bas, la neige
 // en haut. Quatre poids par sommet, dont la somme vaut 1.

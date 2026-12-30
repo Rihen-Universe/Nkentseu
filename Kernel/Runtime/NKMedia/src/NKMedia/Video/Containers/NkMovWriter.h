@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkMovWriter.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Écriture d'un fichier QuickTime ou MP4 (ISOBMFF) : une piste vidéo MJPEG et une piste audio PCM facultative.
  * @ingroup MediaModule
  * @note Chaque échantillon vidéo est une image JPEG (codec 'jpeg'). Le fichier contient ftyp, mdat (les données) et
  *       moov (les tables stbl : stsd, stts, stsc, stsz, stco), en boîtes gros-boutistes ; il se lit dans VLC,
  *       QuickTime et les navigateurs. Le démultiplexeur ISOBMFF correspondant est NkMediaDemux.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

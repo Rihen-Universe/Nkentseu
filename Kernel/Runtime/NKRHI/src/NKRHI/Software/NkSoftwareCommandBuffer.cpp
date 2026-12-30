@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSoftwareCommandBuffer.cpp — Replay des commandes sur le rasteriseur CPU
-// =============================================================================
+/**
+ * @file NkSoftwareCommandBuffer.cpp
+ * @brief Replay des commandes sur le rasteriseur CPU
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSoftwareCommandBuffer.h"
 #include "NkSoftwareDevice.h"
 #include "NKLogger/NkLog.h"

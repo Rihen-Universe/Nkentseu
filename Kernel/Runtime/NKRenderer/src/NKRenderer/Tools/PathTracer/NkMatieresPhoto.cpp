@@ -1,11 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresPhoto.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Les cartes image CC0 cuites pour une matiere decrite : voir NkMatieresPhoto.h.
+/**
+ * @file NkMatieresPhoto.cpp
+ * @brief Les cartes image CC0 cuites pour une matiere decrite : voir NkMatieresPhoto.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Tools/PathTracer/NkMatieresPhoto.h"
 #include "NKImage/Core/NkImage.h"

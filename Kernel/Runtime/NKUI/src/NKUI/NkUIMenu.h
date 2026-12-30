@@ -1,6 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUIMenu.h
+ * @brief MenuBar, Menu, MenuItem, ContextMenu, Popup, Modal.
+ * @design Trois niveaux de menus :
+ *           MenuBar  — barre horizontale en haut de l'application
+ *           Menu     — menu déroulant vertical (depuis MenuBar ou clic droit)
+ *           MenuItem — entrée de menu (label, raccourci, sous-menu, séparateur)
+ *
+ *         Popups :
+ *           BeginPopup / EndPopup  — popup non-modal (se ferme au clic extérieur)
+ *           BeginModal / EndModal  — dialogue modal (overlay, bloque l'UI)
+ *           OpenPopup / ClosePopup — contrôle programmatique
+ *
+ *         Tous les menus sont rendus sur le layer LAYER_POPUPS (au-dessus de tout).
+ *
+ *         Usage :
+ *           if (NkUIMenu::BeginMenuBar(ctx, dl, font, {0,0,1280,25})) {
+ *               if (NkUIMenu::BeginMenu(ctx, dl, font, "Fichier")) {
+ *                   if (NkUIMenu::MenuItem(ctx, dl, font, "Nouveau", "Ctrl+N")) { ... }
+ *                   if (NkUIMenu::MenuItem(ctx, dl, font, "Ouvrir", "Ctrl+O")) { ... }
+ *                   NkUIMenu::Separator(ctx, dl);
+ *                   if (NkUIMenu::MenuItem(ctx, dl, font, "Quitter", "Alt+F4")) { quit=true; }
+ *                   NkUIMenu::EndMenu(ctx);
+ *               }
+ *               NkUIMenu::EndMenuBar(ctx);
+ *           }
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUIMENU_H__
@@ -11,37 +38,6 @@
  * Responsibility: Menu bar, menu, popup and modal API declarations.
  * Main data: Menu stack state and menu item contracts.
  * Change this file when: Menu APIs or menu state model must evolve.
- */
-/**
- * @File    NkUIMenu.h
- * @Brief   MenuBar, Menu, MenuItem, ContextMenu, Popup, Modal.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Design
- *  Trois niveaux de menus :
- *    MenuBar  — barre horizontale en haut de l'application
- *    Menu     — menu déroulant vertical (depuis MenuBar ou clic droit)
- *    MenuItem — entrée de menu (label, raccourci, sous-menu, séparateur)
- *
- *  Popups :
- *    BeginPopup / EndPopup  — popup non-modal (se ferme au clic extérieur)
- *    BeginModal / EndModal  — dialogue modal (overlay, bloque l'UI)
- *    OpenPopup / ClosePopup — contrôle programmatique
- *
- *  Tous les menus sont rendus sur le layer LAYER_POPUPS (au-dessus de tout).
- *
- *  Usage :
- *    if (NkUIMenu::BeginMenuBar(ctx, dl, font, {0,0,1280,25})) {
- *        if (NkUIMenu::BeginMenu(ctx, dl, font, "Fichier")) {
- *            if (NkUIMenu::MenuItem(ctx, dl, font, "Nouveau", "Ctrl+N")) { ... }
- *            if (NkUIMenu::MenuItem(ctx, dl, font, "Ouvrir", "Ctrl+O")) { ... }
- *            NkUIMenu::Separator(ctx, dl);
- *            if (NkUIMenu::MenuItem(ctx, dl, font, "Quitter", "Alt+F4")) { quit=true; }
- *            NkUIMenu::EndMenu(ctx);
- *        }
- *        NkUIMenu::EndMenuBar(ctx);
- *    }
  */
 #include "NKUI/NkUIContext.h"
 #include "NKUI/NkUIFont.h"

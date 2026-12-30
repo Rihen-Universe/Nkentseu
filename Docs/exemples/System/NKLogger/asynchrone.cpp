@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : un logger asynchrone, plusieurs destinations et une destination qui jette tout.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à asynchrone.attendu.
+/**
+ * @file asynchrone.cpp
+ * @brief Exemple de la documentation (NKLogger) : un logger asynchrone, plusieurs destinations et une destination qui jette tout.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à asynchrone.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLogger.h"
 #include "NKLogger/Sinks/NkAsyncSink.h"

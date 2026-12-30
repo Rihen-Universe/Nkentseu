@@ -1,15 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Apps.cpp — Point d'entree Pong Ultra Arena
-// Etape 1 (PoC) : init NkContext OpenGL + boucle minimale + lifecycle Android.
-// Conforme au GDD v1.1 (docs/GDD_PONG_ULTRA_ARENA_v1.1.docx).
-//
-// Gestion lifecycle Android :
-//   - FocusLost  : on auto-pause si Playing
-//   - Hidden     : surface detruite (APP_CMD_TERM_WINDOW), on cesse de rendre
-//   - Shown      : surface recreee (APP_CMD_INIT_WINDOW), on reinit le contexte
-//   - FocusGain  : retour foreground, force re-render
-// =============================================================================
+/**
+ * @file Apps.cpp
+ * @brief Point d'entree Pong Ultra Arena
+ *        Etape 1 (PoC) : init NkContext OpenGL + boucle minimale + lifecycle Android.
+ *        Conforme au GDD v1.1 (docs/GDD_PONG_ULTRA_ARENA_v1.1.docx).
+ * @details Gestion lifecycle Android :
+ *          - FocusLost  : on auto-pause si Playing
+ *          - Hidden     : surface detruite (APP_CMD_TERM_WINDOW), on cesse de rendre
+ *          - Shown      : surface recreee (APP_CMD_INIT_WINDOW), on reinit le contexte
+ *          - FocusGain  : retour foreground, force re-render
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/NKMain.h"

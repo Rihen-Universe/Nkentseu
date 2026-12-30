@@ -1,38 +1,28 @@
+/**
+ * @file NkLightMap.h
+ * @brief La carte de lumière cuite par le traceur : l'éclairement direct de chaque surface, rangé en texels.
+ * @details Les sondes d'irradiance (NkSondesIrradiance.h) ne portent que la lumiere qui REVIENT des surfaces : un rayon ne
+ *          touche jamais une source ponctuelle. Dans un interieur a centaines de petites lampes (gorges, rubans, lustre,
+ *          spots), la lumiere DIRECTE manquait donc au temps reel, qui ne sait poser que 32 lumieres.
+ *          Ici, chaque surface recoit un rectangle de texels ; chaque texel garde l'eclairement E de son point :
+ *            - le DIRECT de toutes les sources, avec leurs ombres (NkTcEclairementDirect, au processeur) ;
+ *            - l'INDIRECT (le ciel, les rebonds) : des rayons du traceur dans l'hemisphere, en cosinus (sur la carte graphique
+ *              si elle est donnee), lisse entre points voisins de meme normale ; le direct, lui, n'est jamais lisse.
+ *          Le soleil direct reste celui du temps reel.
+ *          LE RANGEMENT : des TRANCHES AJOUTEES au volume des sondes (memes W et H, la profondeur grandit) : aucune liaison de
+ *          plus. uv2 du sommet, en TEXELS : x = colonne + 0,5 ; y = (2 ny + tranche) x H + ligne + 0,5. Un sommet sans carte
+ *          garde uv2 = 0 : il lit les sondes, comme avant. Les coins d'un triangle tombent au CENTRE de texels : le filtrage
+ *          ne sort jamais de son rectangle (aucune marge).
+ *          Le nuanceur qui la lit : Resources/NKRenderer/Shaders/Include/NkSondes.glsli (NkCarteLumiereLire).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKLIGHTMAP_H__
 #define __NKENTSEU_NKRENDERER_NKLIGHTMAP_H__
-/**
- * @file NkLightMap.h
- * @brief La carte de lumière cuite par le traceur : l'éclairement direct de chaque surface, rangé en texels.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NKRenderer/Tools/PathTracer/NkLightMap.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LA CARTE DE LUMIERE CUITE PAR LE TRACEUR (09/12/2026)
-// =============================================================================
-//  Les sondes d'irradiance (NkSondesIrradiance.h) ne portent que la lumiere qui REVIENT des surfaces : un rayon ne
-//  touche jamais une source ponctuelle. Dans un interieur a centaines de petites lampes (gorges, rubans, lustre,
-//  spots), la lumiere DIRECTE manquait donc au temps reel, qui ne sait poser que 32 lumieres.
-//  Ici, chaque surface recoit un rectangle de texels ; chaque texel garde l'eclairement E de son point :
-//    - le DIRECT de toutes les sources, avec leurs ombres (NkTcEclairementDirect, au processeur) ;
-//    - l'INDIRECT (le ciel, les rebonds) : des rayons du traceur dans l'hemisphere, en cosinus (sur la carte graphique
-//      si elle est donnee), lisse entre points voisins de meme normale ; le direct, lui, n'est jamais lisse.
-//  Le soleil direct reste celui du temps reel.
-//  LE RANGEMENT : des TRANCHES AJOUTEES au volume des sondes (memes W et H, la profondeur grandit) : aucune liaison de
-//  plus. uv2 du sommet, en TEXELS : x = colonne + 0,5 ; y = (2 ny + tranche) x H + ligne + 0,5. Un sommet sans carte
-//  garde uv2 = 0 : il lit les sondes, comme avant. Les coins d'un triangle tombent au CENTRE de texels : le filtrage
-//  ne sort jamais de son rectangle (aucune marge).
-//  Le nuanceur qui la lit : Resources/NKRenderer/Shaders/Include/NkSondes.glsli (NkCarteLumiereLire).
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

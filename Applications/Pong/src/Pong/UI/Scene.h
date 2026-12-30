@@ -1,21 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file Scene.h
+ * @brief Interface abstraite d'une scene UI / jeu.
+ * @details Cycle de vie :
+ *            OnEnter(ctx)            : appele quand la scene devient active (push/replace)
+ *            OnUpdate(ctx, dt)       : appele chaque frame avant OnRender
+ *            OnRender(ctx)           : appele apres OnUpdate
+ *            OnExit(ctx)             : appele quand la scene est retiree (pop/replace)
+ *            OnResize(ctx, w, h)     : appele apres redimensionnement window
+ *
+ *          Une scene peut demander une transition au manager via :
+ *            ctx.scenes->Replace(new ChildScene());
+ *            ctx.scenes->Push(new OverlayScene());
+ *            ctx.scenes->Pop();
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// Scene.h
-// -----------------------------------------------------------------------------
-// Interface abstraite d'une scene UI / jeu.
-// Cycle de vie :
-//   OnEnter(ctx)            : appele quand la scene devient active (push/replace)
-//   OnUpdate(ctx, dt)       : appele chaque frame avant OnRender
-//   OnRender(ctx)           : appele apres OnUpdate
-//   OnExit(ctx)             : appele quand la scene est retiree (pop/replace)
-//   OnResize(ctx, w, h)     : appele apres redimensionnement window
-//
-// Une scene peut demander une transition au manager via :
-//   ctx.scenes->Replace(new ChildScene());
-//   ctx.scenes->Push(new OverlayScene());
-//   ctx.scenes->Pop();
-// =============================================================================
 
 #include "AppContext.h"
 #include "Pong/UI/Theme.h" // theme::Dark() pour la couleur de fond par defaut

@@ -1,17 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// GLTFLoaderTest.cpp — test standalone du loader glTF 2.0 (NkGLTFLoader).
-//
-// Verifie :
-//   1) Un .gltf minimal (triangle) avec buffer en data URI base64.
-//   2) Le sample reel Resources/Models/rubber_duck/scene.gltf (buffer .bin
-//      externe) si present.
-//   3) Le sample binaire Resources/Models/car.glb (.glb) si present.
-//
-// Pas de GPU : on appelle directement LoadGLTF (geometrie CPU pure).
-//
-// Cible jenga : `gltftest` (voir RendererSandbox.jenga).
-// =============================================================================
+/**
+ * @file GLTFLoaderTest.cpp
+ * @brief test standalone du loader glTF 2.0 (NkGLTFLoader).
+ * @details Verifie :
+ *            1) Un .gltf minimal (triangle) avec buffer en data URI base64.
+ *            2) Le sample reel Resources/Models/rubber_duck/scene.gltf (buffer .bin
+ *               externe) si present.
+ *            3) Le sample binaire Resources/Models/car.glb (.glb) si present.
+ *
+ *          Pas de GPU : on appelle directement LoadGLTF (geometrie CPU pure).
+ *
+ *          Cible jenga : `gltftest` (voir RendererSandbox.jenga).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKLogger/NkLog.h"

@@ -1,24 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkOpenglTimestamp.cpp — le chrono GPU du backend OpenGL (2026-09-04).
-//
-// AVANT : NkIDevice::BeginTimestampQuery/EndTimestampQuery/GetTimestampResults
-// etaient des corps VIDES qu'aucun backend ne surchargeait, et personne
-// n'ecrivait NkRendererStats::gpuTimeMs -- le HUD affichait « GPU: 0.00ms »
-// depuis toujours : un instrument qui n'existe pas rend un faux.
-//
-// ICI : glQueryCounter(GL_TIMESTAMP) au debut et a la fin, dans un anneau de
-// kTsRing frames, pour DEUX chronos : index 0 = la frame entiere, index 1 = la
-// seule passe VFX. La lecture rend la frame la plus ancienne dont les deux
-// resultats sont DISPONIBLES (GL_QUERY_RESULT_AVAILABLE), sans jamais bloquer.
-// ATTENTION, lecture honnete : un horodatage GPU mesure le temps ENTRE deux
-// marqueurs sur la file GPU -- si le CPU met 600 ms a emettre les commandes
-// entre les deux, le GPU attend, et l'attente est comptee. Le chrono 1, pose
-// juste autour des appels de dessin des particules, isole le dessin.
-// Sans glQueryCounter (WebGL2, GLES 3.0) : dit une fois, rend faux -> « -- ».
-// =============================================================================
+/**
+ * @file NkOpenglTimestamp.cpp
+ * @brief le chrono GPU du backend OpenGL (2026-09-04).
+ * @details AVANT : NkIDevice::BeginTimestampQuery/EndTimestampQuery/GetTimestampResults
+ *          etaient des corps VIDES qu'aucun backend ne surchargeait, et personne
+ *          n'ecrivait NkRendererStats::gpuTimeMs -- le HUD affichait « GPU: 0.00ms »
+ *          depuis toujours : un instrument qui n'existe pas rend un faux.
+ *
+ *          ICI : glQueryCounter(GL_TIMESTAMP) au debut et a la fin, dans un anneau de
+ *          kTsRing frames, pour DEUX chronos : index 0 = la frame entiere, index 1 = la
+ *          seule passe VFX. La lecture rend la frame la plus ancienne dont les deux
+ *          resultats sont DISPONIBLES (GL_QUERY_RESULT_AVAILABLE), sans jamais bloquer.
+ *          ATTENTION, lecture honnete : un horodatage GPU mesure le temps ENTRE deux
+ *          marqueurs sur la file GPU -- si le CPU met 600 ms a emettre les commandes
+ *          entre les deux, le GPU attend, et l'attente est comptee. Le chrono 1, pose
+ *          juste autour des appels de dessin des particules, isole le dessin.
+ *          Sans glQueryCounter (WebGL2, GLES 3.0) : dit une fois, rend faux -> « -- ».
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkOpenglDevice.h" // inclut <glad/gl.h>
 #include <cstdio>
 

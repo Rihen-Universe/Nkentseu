@@ -1,13 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkPrecomputedLight.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (19/12/2026) LA LUMIERE PRECALCULEE CONFIGURABLE, PAR SCENE : la lecture et l'ecriture du bloc, la
-// qualite resolue en reglages de cuisson, et son banc. Voir NkPrecomputedLight.h.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkPrecomputedLight.cpp
+ * @brief (19/12/2026) LA LUMIERE PRECALCULEE CONFIGURABLE, PAR SCENE : la lecture et l'ecriture du bloc, la
+ *        qualite resolue en reglages de cuisson, et son banc. Voir NkPrecomputedLight.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Tools/Realiste/NkPrecomputedLight.h"
 #include "NKFileSystem/NkFile.h"

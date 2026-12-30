@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkH264Cabac.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le moteur CABAC de H.264 (§ 9.3) : décodage arithmétique binaire adaptatif au contexte, avec
  *        l'initialisation des contextes et les tables de transition.
  * @ingroup MediaModule
@@ -19,6 +11,8 @@
  *       Périmé au 24/12/2026 : l'ancien en-tête disait que l'initialisation des contextes et le décodage des
  *       éléments de syntaxe viendraient « dans les briques suivantes ». L'initialisation est ici et les éléments
  *       se décodent dans NkH264IntraDecoder.cpp.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

@@ -1,6 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUIDrawList.h
+ * @brief Liste de commandes de dessin — le cœur du rendu NkUI.
+ * @design NkUIDrawList est une liste de commandes de dessin qui peuvent être
+ *         envoyées à n'importe quel backend (CPU NkImage, OpenGL, Vulkan, DX11).
+ *         Elle offre :
+ *           - des chemins (lignes, arcs, Bézier) remplis ou tracés
+ *           - un dégradé à quatre couleurs (AddRectFilledMultiColor)
+ *           - une pile de rectangles de découpe (32 niveaux)
+ *           - des images texturées
+ *           - des coins arrondis au choix (AddRectFilledCorners)
+ *         Le texte des widgets passe par NkUIFont::RenderText ; AddText et AddTextWrapped
+ *         le dessinent aussi, avec une police du gestionnaire pointé par fonts.
+ *
+ *         Mémoire : sommets et indices alloués par memory::NkAlloc dans Init, puis
+ *         agrandis par NkRealloc quand ils sont pleins ; les commandes ont une
+ *         capacité fixe. Reset vide tout à chaque image sans rien libérer.
+ *
+ *         Architecture :
+ *           DrawCmd  : une commande (type + données)
+ *           DrawList : tableau de DrawCmd + vertex/index buffers
+ *           La sérialisation pour le GPU est faite par le backend.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUIDRAWLIST_H__
@@ -11,33 +34,6 @@
  * Responsibility: Draw command stream and primitive emission contract.
  * Main data: Vertices, indices, draw commands, clip stack definitions.
  * Change this file when: Renderer command model or primitive format changes.
- */
-/**
- * @File    NkUIDrawList.h
- * @Brief   Liste de commandes de dessin — le cœur du rendu NkUI.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Design
- *  NkUIDrawList est une liste de commandes de dessin qui peuvent être
- *  envoyées à n'importe quel backend (CPU NkImage, OpenGL, Vulkan, DX11).
- *  Elle offre :
- *    - des chemins (lignes, arcs, Bézier) remplis ou tracés
- *    - un dégradé à quatre couleurs (AddRectFilledMultiColor)
- *    - une pile de rectangles de découpe (32 niveaux)
- *    - des images texturées
- *    - des coins arrondis au choix (AddRectFilledCorners)
- *  Le texte des widgets passe par NkUIFont::RenderText ; AddText et AddTextWrapped
- *  le dessinent aussi, avec une police du gestionnaire pointé par fonts.
- *
- *  Mémoire : sommets et indices alloués par memory::NkAlloc dans Init, puis
- *  agrandis par NkRealloc quand ils sont pleins ; les commandes ont une
- *  capacité fixe. Reset vide tout à chaque image sans rien libérer.
- *
- *  Architecture :
- *    DrawCmd  : une commande (type + données)
- *    DrawList : tableau de DrawCmd + vertex/index buffers
- *    La sérialisation pour le GPU est faite par le backend.
  */
 #include "NKUI/NkUIExport.h"
 

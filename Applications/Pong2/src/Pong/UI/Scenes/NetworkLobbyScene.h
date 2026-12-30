@@ -1,25 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NetworkLobbyScene.h
+ * @brief Lobby reseau LAN (Phase 1) — permet a 2 joueurs de se connecter avant
+ * @details de lancer un match. 2 actions principales :
+ *            - HEBERGER : ouvre un serveur sur le port 7777, attend qu'un peer rejoigne.
+ *            - REJOINDRE : tente de se connecter a une IP/port saisi.
+ *
+ *          Etats afficher a l'user :
+ *            - IDLE       : choix initial entre HEBERGER et REJOINDRE
+ *            - HOSTING    : "EN ATTENTE D'UN JOUEUR..." + port d'ecoute
+ *            - JOINING    : "CONNEXION EN COURS..." vers IP cible
+ *            - CONNECTED  : "PEER CONNECTE" + bouton LANCER LE MATCH
+ *            - ERROR      : message d'erreur
+ *
+ *          Quand l'user clique LANCER LE MATCH (host) ou recoit "MATCH START" (client),
+ *          le SceneManager push GameplayScene avec le flag reseau actif.
+ *
+ *          Phase 1 = uniquement la connexion. Phase 2 ajoutera le sync gameplay.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// NetworkLobbyScene.h
-// -----------------------------------------------------------------------------
-// Lobby reseau LAN (Phase 1) — permet a 2 joueurs de se connecter avant
-// de lancer un match. 2 actions principales :
-//   - HEBERGER : ouvre un serveur sur le port 7777, attend qu'un peer rejoigne.
-//   - REJOINDRE : tente de se connecter a une IP/port saisi.
-//
-// Etats afficher a l'user :
-//   - IDLE       : choix initial entre HEBERGER et REJOINDRE
-//   - HOSTING    : "EN ATTENTE D'UN JOUEUR..." + port d'ecoute
-//   - JOINING    : "CONNEXION EN COURS..." vers IP cible
-//   - CONNECTED  : "PEER CONNECTE" + bouton LANCER LE MATCH
-//   - ERROR      : message d'erreur
-//
-// Quand l'user clique LANCER LE MATCH (host) ou recoit "MATCH START" (client),
-// le SceneManager push GameplayScene avec le flag reseau actif.
-//
-// Phase 1 = uniquement la connexion. Phase 2 ajoutera le sync gameplay.
-// =============================================================================
 
 #include "Pong/UI/Scene.h"
 

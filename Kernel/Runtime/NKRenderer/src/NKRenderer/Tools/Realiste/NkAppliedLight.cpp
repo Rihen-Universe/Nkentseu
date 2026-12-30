@@ -1,14 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkAppliedLight.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (21/12/2026) l'application de la lumiere precalculee, deplacee de NKCraft (NkRealisticRender.cpp :
-// PlacerGrilleSondes, PlacerCarteLumiere, CheminCarteCle, CuireCarteLumiere, CuireSondesReflet, ModeSondes) ; le
-// fichier de la lumiere entiere ; le chargement d'une scene. Voir NkAppliedLight.h.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkAppliedLight.cpp
+ * @brief (21/12/2026) l'application de la lumiere precalculee, deplacee de NKCraft (NkRealisticRender.cpp :
+ *        PlacerGrilleSondes, PlacerCarteLumiere, CheminCarteCle, CuireCarteLumiere, CuireSondesReflet, ModeSondes) ; le
+ *        fichier de la lumiere entiere ; le chargement d'une scene. Voir NkAppliedLight.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Tools/Realiste/NkAppliedLight.h"
 #include "NKRenderer/Tools/PathTracer/NkTracerGPU.h"

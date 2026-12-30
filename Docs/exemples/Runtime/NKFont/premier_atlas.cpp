@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKFont) : un atlas avec la police embarquée Inter, puis la mesure d'un texte.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à premier_atlas.attendu.
+/**
+ * @file premier_atlas.cpp
+ * @brief Exemple de la documentation (NKFont) : un atlas avec la police embarquée Inter, puis la mesure d'un texte.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à premier_atlas.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKFont/NkFont.h"
 #include "NKFont/Embedded/NkFontEmbedded.h"

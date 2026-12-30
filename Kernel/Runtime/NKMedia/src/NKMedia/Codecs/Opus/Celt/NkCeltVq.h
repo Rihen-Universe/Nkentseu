@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkCeltVq.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le décodage de la forme d'une bande de CELT (alg_unquant, vq.c) : pulsations, normalisation, puis
  *        rotation d'étalement.
  * @ingroup MediaModule
  * @note Le vecteur de pulsations (PVQ) est normalisé à la norme gain, puis tourné (exp_rotation) pour réduire les
  *       artefacts tonals. La rotation conserve la norme.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

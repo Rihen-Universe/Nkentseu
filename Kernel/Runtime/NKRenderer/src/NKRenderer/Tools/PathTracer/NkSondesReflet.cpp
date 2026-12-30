@@ -1,11 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NKRenderer/Tools/PathTracer/NkSondesReflet.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LES SONDES DE REFLET CUITES PAR LE TRACEUR (09/12/2026) : voir NkSondesReflet.h.
+/**
+ * @file NkSondesReflet.cpp
+ * @brief LES SONDES DE REFLET CUITES PAR LE TRACEUR (09/12/2026) : voir NkSondesReflet.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Tools/PathTracer/NkSondesReflet.h"
 #include "NKRenderer/Tools/PathTracer/NkLightMap.h" // NkClClampPeaks

@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : l'en-tête d'ensemble NKCore.h, d'après les fragments de NKCore.md rendus
-// compilables : une seule inclusion, types portables, bits, variant, configuration.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à noyau.attendu.
+/**
+ * @file noyau.cpp
+ * @brief Exemple de la documentation (NKCore) : l'en-tête d'ensemble NKCore.h, d'après les fragments de NKCore.md rendus
+ *        compilables : une seule inclusion, types portables, bits, variant, configuration.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à noyau.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NKCore.h"
 #include "NKContainers/String/NkPrint.h"

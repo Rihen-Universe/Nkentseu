@@ -1,30 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkColConcave.h
-// =============================================================================
-// Description :
-//   Le test fin des formes CONCAVES par découpage. Une soupe de triangles, un
-//   champ de hauteur ou une ligne brisée ne passe pas par GJK d'un bloc : on la
-//   découpe en morceaux convexes (triangles, segments), testés un à un contre la
-//   forme convexe adverse par GJK et EPA, après un tri par boîtes englobantes.
-//
-// Caractéristiques :
-//   - Le contact rendu est le PLUS PROFOND des morceaux (un seul point).
-//   - Convention : la forme concave est A, la convexe est B ; la normale va de la
-//     concave vers la convexe. NkWorld rétablit l'ordre réel des corps.
-//   - Le rayon exact contre un champ de hauteur (NkRayHeightfield3D).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkColConcave.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Formes concaves (soupe de triangles, champ de hauteur, ligne brisée) contre un convexe, et rayon contre un
- * champ de hauteur.
+ *        champ de hauteur.
+ * @details Le test fin des formes CONCAVES par découpage. Une soupe de triangles, un
+ *            champ de hauteur ou une ligne brisée ne passe pas par GJK d'un bloc : on la
+ *            découpe en morceaux convexes (triangles, segments), testés un à un contre la
+ *            forme convexe adverse par GJK et EPA, après un tri par boîtes englobantes.
+ *
+ *          Caractéristiques :
+ *            - Le contact rendu est le PLUS PROFOND des morceaux (un seul point).
+ *            - Convention : la forme concave est A, la convexe est B ; la normale va de la
+ *              concave vers la convexe. NkWorld rétablit l'ordre réel des corps.
+ *            - Le rayon exact contre un champ de hauteur (NkRayHeightfield3D).
  * @ingroup CollisionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

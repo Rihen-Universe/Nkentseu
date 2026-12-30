@@ -1,13 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// DemoIK.cpp — NkAnima M0 : démo IK FABRIK temps réel
-// -----------------------------------------------------------------------------
-// Première preuve VISIBLE que l'IK (NkIKSystem) est fonctionnel : une chaîne
-// d'os procédurale (racine ancrée) dont l'effecteur SUIT une cible animée via
-// FABRIK. Rendu en squelette debug (lignes = os, sphères = joints, sphère rouge
-// = cible). Aucun mesh/skinning — on valide le SOLVEUR pur.
-//   renderdemo --demo=14   (cf remap dans main.cpp)
-// =============================================================================
+/**
+ * @file DemoIK.cpp
+ * @brief NkAnima M0 : démo IK FABRIK temps réel
+ * @details Première preuve VISIBLE que l'IK (NkIKSystem) est fonctionnel : une chaîne
+ *          d'os procédurale (racine ancrée) dont l'effecteur SUIT une cible animée via
+ *          FABRIK. Rendu en squelette debug (lignes = os, sphères = joints, sphère rouge
+ *          = cible). Aucun mesh/skinning — on valide le SOLVEUR pur.
+ *            renderdemo --demo=14   (cf remap dans main.cpp)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 #include "NKRenderer/Tools/Render3D/NkRender3D.h"
 #include "NKRenderer/Tools/IK/NkIKSystem.h"

@@ -1,27 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKSIMULATIONRENDERER_H__
-#define __NKENTSEU_NKRENDERER_NKSIMULATIONRENDERER_H__
 /**
  * @file NkSimulationRenderer.h
  * @brief Ébauche du rendu des simulations (peau, yeux, larmes du patient virtuel PV3DE), pour une intégration
  *        future.
+ * @details NKRenderer v4.0  (Tools/Simulation/)
+ *
+ *          Module de rendu pour simulations IA/émotionnelles.
+ *          Stub pour intégration future :
+ *            • PV3DE (Patient Virtuel 3D Émotif) — modèles de peau SSS, yeux, larmes
+ *            • Simulation de foule
+ *            • Agents émotifs (blush, pâleur, transpiration)
+ *            • Déformations morphologiques (blend shapes)
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkSimulationRenderer.h  — NKRenderer v4.0  (Tools/Simulation/)
-//
-// Module de rendu pour simulations IA/émotionnelles.
-// Stub pour intégration future :
-//   • PV3DE (Patient Virtuel 3D Émotif) — modèles de peau SSS, yeux, larmes
-//   • Simulation de foule
-//   • Agents émotifs (blush, pâleur, transpiration)
-//   • Déformations morphologiques (blend shapes)
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSIMULATIONRENDERER_H__
+#define __NKENTSEU_NKRENDERER_NKSIMULATIONRENDERER_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRHI/Core/NkIDevice.h"
 

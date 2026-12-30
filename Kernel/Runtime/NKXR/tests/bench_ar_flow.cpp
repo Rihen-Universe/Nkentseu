@@ -1,31 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// bench_ar_flow.cpp — Ce que vaut `NkArImageFlow`, mesuré séparément.
-//
-// POURQUOI : les 748 lignes de `NkArFlow` tournent sur le téléphone depuis le
-// 13 août, mais **n'ont jamais été mesurées seules**. Elles sont pourtant ce
-// qui tient la scène entre deux marqueurs — donc ce qu'un étudiant verra en
-// premier quand il détournera la caméra du marqueur. On ne peut pas promettre
-// ce qu'on n'a pas mesuré.
-//
-// LE PROTOCOLE, et sa limite écrite avant ses chiffres :
-//   - image RÉELLE prise par la caméra du téléphone (`nkar_diag_gris.png`,
-//     1280×720) — vraie texture, vrai bruit de capteur, vrai éclairage ;
-//   - rotations SIMULÉES par décalage ENTIER de pixels. Sous le modèle
-//     sténopé, une rotation de lacet θ déplace l'image de Δx = fx·tan(θ) ;
-//     on impose donc Δx entier et on en déduit la vérité θ = atan(Δx/fx).
-//   - le suivi ne voit que deux images ; on compare ce qu'il rend à ce qu'on
-//     a imposé.
-//
-// ⚠️ CE QUE CE BANC NE MESURE PAS, et il faut le lire avant les résultats :
-//   un décalage entier est le cas le PLUS FAVORABLE — pas de rééchantillonnage,
-//   donc pas de flou d'interpolation. Le monde réel ajoute le flou de bougé,
-//   l'obturateur déroulant, les changements d'éclairage et la parallaxe d'une
-//   translation. **Les chiffres ci-dessous sont une BORNE SUPÉRIEURE de la
-//   précision, pas une performance de terrain.**
-// =============================================================================
+/**
+ * @file bench_ar_flow.cpp
+ * @brief Ce que vaut `NkArImageFlow`, mesuré séparément.
+ * @details POURQUOI : les 748 lignes de `NkArFlow` tournent sur le téléphone depuis le
+ *          13 août, mais **n'ont jamais été mesurées seules**. Elles sont pourtant ce
+ *          qui tient la scène entre deux marqueurs — donc ce qu'un étudiant verra en
+ *          premier quand il détournera la caméra du marqueur. On ne peut pas promettre
+ *          ce qu'on n'a pas mesuré.
+ *
+ *          LE PROTOCOLE, et sa limite écrite avant ses chiffres :
+ *            - image RÉELLE prise par la caméra du téléphone (`nkar_diag_gris.png`,
+ *              1280×720) — vraie texture, vrai bruit de capteur, vrai éclairage ;
+ *            - rotations SIMULÉES par décalage ENTIER de pixels. Sous le modèle
+ *              sténopé, une rotation de lacet θ déplace l'image de Δx = fx·tan(θ) ;
+ *              on impose donc Δx entier et on en déduit la vérité θ = atan(Δx/fx).
+ *            - le suivi ne voit que deux images ; on compare ce qu'il rend à ce qu'on
+ *              a imposé.
+ *
+ *          ⚠️ CE QUE CE BANC NE MESURE PAS, et il faut le lire avant les résultats :
+ *            un décalage entier est le cas le PLUS FAVORABLE — pas de rééchantillonnage,
+ *            donc pas de flou d'interpolation. Le monde réel ajoute le flou de bougé,
+ *            l'obturateur déroulant, les changements d'éclairage et la parallaxe d'une
+ *            translation. **Les chiffres ci-dessous sont une BORNE SUPÉRIEURE de la
+ *            précision, pas une performance de terrain.**
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKXR/AR/NkArFlow.h"
 #include "NKImage/Core/NkImage.h"

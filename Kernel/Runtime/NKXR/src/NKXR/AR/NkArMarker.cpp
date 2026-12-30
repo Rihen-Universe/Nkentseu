@@ -1,15 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkArMarker.cpp
-// =============================================================================
-// Description :
-//   La chaîne de vision complète, écrite de zéro : Otsu → contours de Moore →
-//   quadrilatères → homographie → lecture du code → pose plane.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkArMarker.cpp
+ * @brief La chaîne de vision complète, écrite de zéro : Otsu → contours de Moore →
+ *        quadrilatères → homographie → lecture du code → pose plane.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKXR/AR/NkArMarker.h"
 #include "NKMemory/NkAllocator.h"

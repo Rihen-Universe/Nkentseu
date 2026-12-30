@@ -1,28 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKPOSTCHOICE_H__
-#define __NKENTSEU_NKRENDERER_NKPOSTCHOICE_H__
 /**
  * @file NkPostChoice.h
  * @brief Les choix de réglage des passes (NkPostConfig contre la variable de mesure), en un seul endroit et
  *        sans effet de bord, pour qu'un banc les éprouve.
+ * @details (02/12/2026) LES CHOIX DE REGLAGE DES PASSES : la configuration (NkPostConfig) contre la
+ *          variable d'environnement de mesure, a un seul endroit et sans effet de bord (ni device ni environnement lus ici),
+ *          pour qu'un banc les eprouve hors de l'application : Tests\temps_reel_realiste\outils\banc_post_choix.cpp (la table de
+ *          verite, et sa contre-epreuve). Appeles par NkPostProcessStack.cpp (RunTAAInPass, RunTAAUInPass, DrawSSAOPass), qui
+ *          lit les variables. Les demandes D1 et D2 du rendu de Noge : que Noge pose
+ *          ses reglages dans la configuration au lieu d'ecrire dans l'environnement du processus.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PostProcess/NkPostChoice.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (02/12/2026) LES CHOIX DE REGLAGE DES PASSES : la configuration (NkPostConfig) contre la
-// variable d'environnement de mesure, a un seul endroit et sans effet de bord (ni device ni environnement lus ici),
-// pour qu'un banc les eprouve hors de l'application : Tests\temps_reel_realiste\outils\banc_post_choix.cpp (la table de
-// verite, et sa contre-epreuve). Appeles par NkPostProcessStack.cpp (RunTAAInPass, RunTAAUInPass, DrawSSAOPass), qui
-// lit les variables. Les demandes D1 et D2 du rendu de Noge : que Noge pose
-// ses reglages dans la configuration au lieu d'ecrire dans l'environnement du processus.
-// -----------------------------------------------------------------------------
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPOSTCHOICE_H__
+#define __NKENTSEU_NKRENDERER_NKPOSTCHOICE_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKRenderer/Tools/PostProcess/NkReadReal.h"

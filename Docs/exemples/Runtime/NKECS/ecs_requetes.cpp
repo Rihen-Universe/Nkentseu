@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemples compilés de la page a_compiler/NkQuery.md : une requête à deux composants, With et Without, l'accès en
-// lecture seule (const), ForEachBatch (un appel par archétype, tableaux contigus), First et Any.
-// Sortie comparée à ecs_requetes.attendu.
+/**
+ * @file ecs_requetes.cpp
+ * @brief Exemples compilés de la page a_compiler/NkQuery.md : une requête à deux composants, With et Without, l'accès en
+ *        lecture seule (const), ForEachBatch (un appel par archétype, tableaux contigus), First et Any.
+ *        Sortie comparée à ecs_requetes.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKECS/NKECS.h"
 #include "NKCore/NkTypes.h"

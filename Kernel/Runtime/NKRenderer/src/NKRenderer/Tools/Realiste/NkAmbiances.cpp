@@ -1,13 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkAmbiances.cpp
-//          (13/11/2026) DEPLACE depuis Applications/NKCraft/src/NKCraft/Render/NkAmbiances.cpp (espace nk3d ->
-//          renderer)
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Les ambiances prereglees : voir NkAmbiances.h.
+/**
+ * @file NkAmbiances.cpp
+ * @brief (13/11/2026) DEPLACE depuis Applications/NKCraft/src/NKCraft/Render/NkAmbiances.cpp (espace nk3d ->
+ *        renderer)
+ * @details Les ambiances prereglees : voir NkAmbiances.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Tools/Realiste/NkAmbiances.h"
 

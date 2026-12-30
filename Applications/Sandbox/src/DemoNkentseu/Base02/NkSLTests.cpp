@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkSLTests.cpp
-// Suite de tests unitaires et d'intégration pour NkSL.
-//
-// Utilise un framework de test minimaliste sans dépendance externe.
-// Exécuter avec : NkSLTests [--verbose] [filter]
-// =============================================================================
+/**
+ * @file NkSLTests.cpp
+ * @brief Suite de tests unitaires et d'intégration pour NkSL.
+ * @details Utilise un framework de test minimaliste sans dépendance externe.
+ *          Exécuter avec : NkSLTests [--verbose] [filter]
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/Compiler/NkSLCompiler.h"
 #include "NKSL/Frontend/NkSLSemantic.h"
 #include "NkSLIntegration.h"

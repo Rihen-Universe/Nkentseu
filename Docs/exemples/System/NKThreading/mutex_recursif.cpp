@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkRecursiveMutex.h, le fichier de l'alias de compatibilité
-// nkentseu::NkRecursiveMutex, d'après les fragments de a_compiler/NkRecursiveMutex.md rendus compilables : ancien
-// et nouveau nom, quand préférer un mutex récursif, alias de transition, vérification de type, fonction générique,
-// comportement récursif.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à mutex_recursif.attendu.
+/**
+ * @file mutex_recursif.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkRecursiveMutex.h, le fichier de l'alias de compatibilité
+ *        nkentseu::NkRecursiveMutex, d'après les fragments de a_compiler/NkRecursiveMutex.md rendus compilables : ancien
+ *        et nouveau nom, quand préférer un mutex récursif, alias de transition, vérification de type, fonction générique,
+ *        comportement récursif.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à mutex_recursif.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkRecursiveMutex.h"

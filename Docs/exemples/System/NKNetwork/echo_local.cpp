@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKNetwork) : un serveur et un client WebSocket dans le même programme, sur 127.0.0.1.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à echo_local.attendu.
-// Le port est choisi par le système (0) et n'est jamais affiché ; aucune connexion ne sort de la machine.
+/**
+ * @file echo_local.cpp
+ * @brief Exemple de la documentation (NKNetwork) : un serveur et un client WebSocket dans le même programme, sur 127.0.0.1.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à echo_local.attendu.
+ *        Le port est choisi par le système (0) et n'est jamais affiché ; aucune connexion ne sort de la machine.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKNetwork/Transport/NkWebSocketClient.h"
 #include "NKNetwork/Transport/NkWebSocketHost.h"

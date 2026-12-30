@@ -1,19 +1,11 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Kernel\Runtime\NKRenderer\src\NKRenderer\Mesh\NkCreatureMesures.h
-// DESCRIPTION: Les criteres de topologie du §6, MESURES sur une peau de creature :
-//              ce que chaque palier (G1, G2...) doit tenir.
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE: 2026-09-29
-// VERSION: 0.1.0
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
 /**
  * @file NkCreatureMesures.h
  * @brief Les critères de topologie mesurés sur une peau de créature : ce que chaque palier (G1, G2...) doit tenir.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 //
 // SPECIFICATION : 04-generateur-creatures-nkcraft.md §2.1 et §6.
 //
@@ -194,11 +186,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NK_NKRENDERER_SRC_NKRENDERER_MESH_NKCREATUREMESURES_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Proprietary License - Free to use and modify
-//
-// Creation Date: 2026-09-29
-// ============================================================

@@ -1,9 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPdfColumns.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Détection géométrique des colonnes d'une page PDF, sans arbre de structure.
  * @ingroup MediaModule
  * @note L'ordre de lecture d'un document à deux colonnes est le pire défaut d'une extraction : l'assemblage visuel
@@ -13,6 +9,8 @@
  *       reconnaît à sa gouttière : une bande verticale presque vide sur la majeure partie de la hauteur (un titre ou
  *       une figure pleine largeur peut la traverser). Le détecteur sert d'abord à mesurer combien de documents du
  *       fonds sont à colonnes, puis à les corriger.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

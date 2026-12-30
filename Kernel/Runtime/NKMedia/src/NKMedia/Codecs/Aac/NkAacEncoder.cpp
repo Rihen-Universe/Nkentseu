@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Aac/NkAacEncoder.cpp — le codeur AAC-LC minimal (voir NkAacEncoder.h).
-// Transcription du prototype prouve par ffmpeg (tools/prouver_aac_codeur.py, 23/10) : memes formules, memes
-// conventions (MDCT x2 de la norme, repliement TDAC, DCT-IV : pre-rotation exp(-i pi (n + 1/4) / M), post-rotation
-// exp(-i pi k / M) ; livre 11 : mot de code, PUIS les bits de signe, PUIS les echappements -- l'ordre du decodeur).
-// =============================================================================
+/**
+ * @file NkAacEncoder.cpp
+ * @brief le codeur AAC-LC minimal (voir NkAacEncoder.h).
+ * @details Transcription du prototype prouve par ffmpeg (tools/prouver_aac_codeur.py, 23/10) : memes formules, memes
+ *          conventions (MDCT x2 de la norme, repliement TDAC, DCT-IV : pre-rotation exp(-i pi (n + 1/4) / M), post-rotation
+ *          exp(-i pi k / M) ; livre 11 : mot de code, PUIS les bits de signe, PUIS les echappements -- l'ordre du decodeur).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Aac/NkAacEncoder.h"
 #include "NKMedia/Codecs/Aac/NkAacHuffman.h"
 #include "NKMedia/Codecs/Aac/NkAacTables.h"

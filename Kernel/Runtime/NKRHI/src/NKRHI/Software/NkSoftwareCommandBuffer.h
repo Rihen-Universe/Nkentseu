@@ -1,19 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSoftwareCommandBuffer.h
+ * @brief Le tampon de commandes logiciel : un journal de fonctions, rejoué sur le CPU au Submit.
+ * @details Command buffer enregistrement + replay CPU
+ * @note Créé par NkSoftwareDevice::CreateCommandBuffer. Défaut connu : l'en-tête inclut <cstring>.
+ * @ingroup RHIModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRHI_NKSOFTWARECOMMANDBUFFER_H__
 #define __NKENTSEU_NKRHI_NKSOFTWARECOMMANDBUFFER_H__
-// =============================================================================
-// NkSoftwareCommandBuffer.h — Command buffer enregistrement + replay CPU
-// =============================================================================
-/**
- * @file NkSoftwareCommandBuffer.h
- * @brief Le tampon de commandes logiciel : un journal de fonctions, rejoué sur le CPU au Submit.
- * @note Créé par NkSoftwareDevice::CreateCommandBuffer. Défaut connu : l'en-tête inclut <cstring>.
- * @ingroup RHIModule
- */
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/Functional/NkFunction.h"

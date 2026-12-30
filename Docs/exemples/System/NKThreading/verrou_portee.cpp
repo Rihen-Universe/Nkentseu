@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkScopedLock et NkLockGuard, d'après les fragments de NkScopedLock.h
-// (a_compiler/NkScopedLock.md) rendus compilables : usage de base, verrou léger, retour anticipé, portées
-// imbriquées, fonction générique sur le type de mutex, file protégée, boucles, bonnes pratiques.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à verrou_portee.attendu.
+/**
+ * @file verrou_portee.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkScopedLock et NkLockGuard, d'après les fragments de NkScopedLock.h
+ *        (a_compiler/NkScopedLock.md) rendus compilables : usage de base, verrou léger, retour anticipé, portées
+ *        imbriquées, fonction générique sur le type de mutex, file protégée, boucles, bonnes pratiques.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à verrou_portee.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkMutex.h"

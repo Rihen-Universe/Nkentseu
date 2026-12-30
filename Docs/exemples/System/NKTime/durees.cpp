@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKTime) : dire une durée avec NkDuration (calcul exact en nanosecondes entières).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à durees.attendu.
+/**
+ * @file durees.cpp
+ * @brief Exemple de la documentation (NKTime) : dire une durée avec NkDuration (calcul exact en nanosecondes entières).
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à durees.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTime/NkDuration.h"
 #include "NKCore/NkTypes.h"

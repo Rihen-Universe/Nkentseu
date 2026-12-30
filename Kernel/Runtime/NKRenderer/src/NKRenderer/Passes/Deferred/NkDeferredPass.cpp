@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkDeferredPass.cpp  — NKRenderer v4.0
-// =============================================================================
+/**
+ * @file NkDeferredPass.cpp
+ * @brief NKRenderer v4.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkDeferredPass.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include <cstring>

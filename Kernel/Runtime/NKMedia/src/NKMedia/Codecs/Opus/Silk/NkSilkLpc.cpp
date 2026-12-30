@@ -1,11 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Opus/Silk/NkSilkLpc.cpp
-// Port fidèle de libopus (bwexpander_32.c, LPC_fit.c, LPC_inv_pred_gain.c,
-// NLSF2A.c, table_LSF_cos.c).
-// =============================================================================
+/**
+ * @file NkSilkLpc.cpp
+ * @brief Port fidèle de libopus (bwexpander_32.c, LPC_fit.c, LPC_inv_pred_gain.c,
+ *        NLSF2A.c, table_LSF_cos.c).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSilkLpc.h"
 #include "NkSilkMath.h"
 

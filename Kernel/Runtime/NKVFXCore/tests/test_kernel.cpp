@@ -1,25 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// test_kernel.cpp : le banc des trois calculs purs, lumière émise, distorsion et ruban (critères N1 à N7).
-// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, 10/12/2026)
-// =============================================================================
-// LE BANC DU NOYAU SANS HÔTE. Critères ÉCRITS AVANT LA MESURE ; chacun porte, DANS CE BINAIRE, son négatif : la même
-// mesure sur une entrée fautive ou un réglage fautif doit le faire tomber (un critère qui ne peut pas échouer ne
-// prouve rien).
-//   N1 l'énergie des groupes = celle des émissions (trois cellules ; écart relatif < 1e-5) ;
-//   N2 le barycentre pondéré : (0,1 ; énergie 1) et (0,5 ; énergie 3) dans une cellule donnent x = 0,4 (< 1e-6) ;
-//   N3 le plafond COMPTÉ et l'énergie CONSERVÉE : 5 cellules, 2 groupes -> 2 rendus, 3 fusionnés, énergie égale
-//      (< 1e-5) ; NÉGATIF : `conserve` faux PERD de l'énergie (plus de 1 %) ;
-//   N4 même entrée, mêmes valeurs champ par champ ; entrée renversée : mêmes cellules, mêmes barycentres (< 1e-5) ;
-//   N5 une émission d'énergie nulle ou NaN n'entre pas (points = 3 sur 5) ;
-//   N6 la distorsion : nulle hors du rectangle, EXACTEMENT nulle sur son bord, |d| <= 1,1 x force partout, non nulle au
-//      coeur ; NÉGATIF : force doublée, le déplacement au coeur double (le critère voit l'amplitude) ;
-//   N7 le ruban : droite horizontale de demi-largeur 0,25 -> bords à +- 0,25 exactement ; un point confondu sauté ;
-//      un seul point -> rien ; épingle -> tous les bords finis et bornés par maxMiter x demi-largeur.
-// =============================================================================
+/**
+ * @file test_kernel.cpp
+ * @brief le banc des trois calculs purs, lumière émise, distorsion et ruban (critères N1 à N7).
+ *        (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, 10/12/2026)
+ * @details LE BANC DU NOYAU SANS HÔTE. Critères ÉCRITS AVANT LA MESURE ; chacun porte, DANS CE BINAIRE, son négatif : la même
+ *          mesure sur une entrée fautive ou un réglage fautif doit le faire tomber (un critère qui ne peut pas échouer ne
+ *          prouve rien).
+ *            N1 l'énergie des groupes = celle des émissions (trois cellules ; écart relatif < 1e-5) ;
+ *            N2 le barycentre pondéré : (0,1 ; énergie 1) et (0,5 ; énergie 3) dans une cellule donnent x = 0,4 (< 1e-6) ;
+ *            N3 le plafond COMPTÉ et l'énergie CONSERVÉE : 5 cellules, 2 groupes -> 2 rendus, 3 fusionnés, énergie égale
+ *               (< 1e-5) ; NÉGATIF : `conserve` faux PERD de l'énergie (plus de 1 %) ;
+ *            N4 même entrée, mêmes valeurs champ par champ ; entrée renversée : mêmes cellules, mêmes barycentres (< 1e-5) ;
+ *            N5 une émission d'énergie nulle ou NaN n'entre pas (points = 3 sur 5) ;
+ *            N6 la distorsion : nulle hors du rectangle, EXACTEMENT nulle sur son bord, |d| <= 1,1 x force partout, non nulle au
+ *               coeur ; NÉGATIF : force doublée, le déplacement au coeur double (le critère voit l'amplitude) ;
+ *            N7 le ruban : droite horizontale de demi-largeur 0,25 -> bords à +- 0,25 exactement ; un point confondu sauté ;
+ *               un seul point -> rien ; épingle -> tous les bords finis et bornés par maxMiter x demi-largeur.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

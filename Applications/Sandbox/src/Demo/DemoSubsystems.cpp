@@ -1,20 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// DemoSubsystems.cpp  — Demo 0
-//
-// Demontre l'API runtime EnableSubsystem / DisableSubsystem / IsSubsystemActive.
-//
-// Scenario :
-//   - Demarre avec NK_SubsystemFlags_Render_2D + NK_SubsystemFlags_Text + NK_SubsystemFlags_Overlay (config minimaliste)
-//   - Toutes les 2 secondes, active ou desactive un sous-systeme et logue l'etat
-//   - Le rendu 2D affiche en continu un fond colore + texte avec l'etat courant
-//
-// Ce que le test prouve :
-//   - On peut ne PAS allouer Render3D/Shadow/PostProcess/VFX si on en a pas besoin
-//     -> empreinte memoire et init time reduits
-//   - On peut activer un sous-systeme a chaud sans recreer le renderer
-//     -> le RenderGraph est reconstruit automatiquement
-// =============================================================================
+/**
+ * @file DemoSubsystems.cpp
+ * @brief Demo 0
+ * @details Demontre l'API runtime EnableSubsystem / DisableSubsystem / IsSubsystemActive.
+ *
+ *          Scenario :
+ *            - Demarre avec NK_SubsystemFlags_Render_2D + NK_SubsystemFlags_Text + NK_SubsystemFlags_Overlay (config minimaliste)
+ *            - Toutes les 2 secondes, active ou desactive un sous-systeme et logue l'etat
+ *            - Le rendu 2D affiche en continu un fond colore + texte avec l'etat courant
+ *
+ *          Ce que le test prouve :
+ *            - On peut ne PAS allouer Render3D/Shadow/PostProcess/VFX si on en a pas besoin
+ *              -> empreinte memoire et init time reduits
+ *            - On peut activer un sous-systeme a chaud sans recreer le renderer
+ *              -> le RenderGraph est reconstruit automatiquement
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 
 namespace nkentseu {

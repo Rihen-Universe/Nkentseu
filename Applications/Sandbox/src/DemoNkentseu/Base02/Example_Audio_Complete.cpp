@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// example_audio_complete.cpp
+/**
+ * @file Example_Audio_Complete.cpp
+ * @brief example_audio_complete.cpp
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "nk.hpp"
 #include "Audio.hpp"
 #include "GraphicsContext.hpp"

@@ -1,20 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// SelectMatchConfigScene.cpp
-// -----------------------------------------------------------------------------
-// Fusion difficulte + obstacles avec scroll vertical.
-//
-// Architecture :
-//   - Le rendu se fait en deux passes :
-//     1. Zone fixe (titre haut, bouton LANCER bas) — coords ECRAN
-//     2. Zone scrollable (cards Difficulte + Obstacles) — coords MONDE
-//        translatees de -mScrollY avant rendu.
-//   - Pour le hit-test, on convertit le point ECRAN en MONDE en ajoutant
-//     mScrollY a la coordonnee Y. Les boutons fixes (LANCER) restent en
-//     coords ECRAN.
-//   - Le scroll est piloté par drag tactile (avec threshold pour distinguer
-//     tap vs scroll), molette souris, fleches PageUp/PageDown.
-// =============================================================================
+/**
+ * @file SelectMatchConfigScene.cpp
+ * @brief Fusion difficulte + obstacles avec scroll vertical.
+ * @details Architecture :
+ *          - Le rendu se fait en deux passes :
+ *            1. Zone fixe (titre haut, bouton LANCER bas) — coords ECRAN
+ *            2. Zone scrollable (cards Difficulte + Obstacles) — coords MONDE
+ *               translatees de -mScrollY avant rendu.
+ *          - Pour le hit-test, on convertit le point ECRAN en MONDE en ajoutant
+ *            mScrollY a la coordonnee Y. Les boutons fixes (LANCER) restent en
+ *            coords ECRAN.
+ *          - Le scroll est piloté par drag tactile (avec threshold pour distinguer
+ *            tap vs scroll), molette souris, fleches PageUp/PageDown.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "SelectMatchConfigScene.h"
 #include "GameplayScene.h"

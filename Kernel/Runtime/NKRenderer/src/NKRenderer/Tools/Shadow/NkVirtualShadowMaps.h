@@ -1,36 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKVIRTUALSHADOWMAPS_H__
-#define __NKENTSEU_NKRENDERER_NKVIRTUALSHADOWMAPS_H__
 /**
  * @file NkVirtualShadowMaps.h
  * @brief Les ombres de plusieurs lumières dans un seul système (cascades directionnelles, spots, points),
  *        rangées dans un atlas.
+ * @details NKRenderer Tools/Shadow (style UE5 simplifie)
+ *
+ *          Systeme multi-lights de shadow maps unifie. Remplace NkShadowSystem (mono
+ *          directional CSM) avec support de :
+ *            - Directional CSM (1 a kMaxCascades cascades)
+ *            - Spot light (1 tile par spot)
+ *            - Point light (6 tiles par point = cubemap virtuel unrolled)
+ *
+ *          Tous les tiles partagent UN SEUL atlas D32_FLOAT (4096^2 par defaut)
+ *          alloue dynamiquement chaque frame via NkShadowAtlasPacker (skyline rectpack).
+ *
+ *          Le shader sample le tile correspondant via :
+ *            1. Lookup uShadows.firstSlotPerLight[lightIdx] + sub-cascade/face
+ *            2. Calcul shadowMatrix * worldPos -> UV dans le tile -> sample atlas
+ *
+ *          Pas de page caching (UE5 vrai VSM) ni LOD adaptatif pour V0. Refactor
+ *          possible vers vrai VSM page-based plus tard sans toucher l'API publique.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkVirtualShadowMaps.h — NKRenderer Tools/Shadow (style UE5 simplifie)
-//
-// Systeme multi-lights de shadow maps unifie. Remplace NkShadowSystem (mono
-// directional CSM) avec support de :
-//   - Directional CSM (1 a kMaxCascades cascades)
-//   - Spot light (1 tile par spot)
-//   - Point light (6 tiles par point = cubemap virtuel unrolled)
-//
-// Tous les tiles partagent UN SEUL atlas D32_FLOAT (4096^2 par defaut)
-// alloue dynamiquement chaque frame via NkShadowAtlasPacker (skyline rectpack).
-//
-// Le shader sample le tile correspondant via :
-//   1. Lookup uShadows.firstSlotPerLight[lightIdx] + sub-cascade/face
-//   2. Calcul shadowMatrix * worldPos -> UV dans le tile -> sample atlas
-//
-// Pas de page caching (UE5 vrai VSM) ni LOD adaptatif pour V0. Refactor
-// possible vers vrai VSM page-based plus tard sans toucher l'API publique.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKVIRTUALSHADOWMAPS_H__
+#define __NKENTSEU_NKRENDERER_NKVIRTUALSHADOWMAPS_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Core/NkCamera.h"
 #include "NKRenderer/Tools/Shadow/NkShadowAtlasPacker.h"

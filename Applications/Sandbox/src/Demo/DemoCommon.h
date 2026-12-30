@@ -1,16 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file DemoCommon.h
+ * @brief Shared utilities for the renderdemo entry point.
+ * @details Une demo expose deux fonctions :
+ *            void DemoXxx_Init  (DemoCtx& ctx);
+ *            void DemoXxx_Frame (DemoCtx& ctx, float32 dt);
+ *            void DemoXxx_Shutdown(DemoCtx& ctx);
+ *
+ *          Le main.cpp s'occupe de creer fenetre/device/renderer puis appelle la demo
+ *          selectionnee via --demo=N.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// DemoCommon.h  — Shared utilities for the renderdemo entry point.
-//
-// Une demo expose deux fonctions :
-//   void DemoXxx_Init  (DemoCtx& ctx);
-//   void DemoXxx_Frame (DemoCtx& ctx, float32 dt);
-//   void DemoXxx_Shutdown(DemoCtx& ctx);
-//
-// Le main.cpp s'occupe de creer fenetre/device/renderer puis appelle la demo
-// selectionnee via --demo=N.
-// =============================================================================
 #include "../NkRenderer.h"
 #include "NKWindow/Core/NkWindow.h"
 #include "NKLogger/NkLog.h"

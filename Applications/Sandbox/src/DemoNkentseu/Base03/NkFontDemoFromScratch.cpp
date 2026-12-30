@@ -1,14 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// FICHIER: NkFontDemo.cpp
-// DESCRIPTION: Démo NKFont V2.1 — texte 3D extrudé à partir des contours vectoriels
-//              Utilise GetGlyphOutline pour générer un maillage 3D complet.
-//
-// Touches :
-//   +/- : augmente/diminue la taille du texte (scale GPU)
-//   S   : bascule mode SDF / mode normal (rebuild de l'atlas)
-//   ESC : quitte
-// -----------------------------------------------------------------------------
+/**
+ * @file NkFontDemoFromScratch.cpp
+ * @brief FICHIER: NkFontDemo.cpp
+ *        Démo NKFont V2.1 — texte 3D extrudé à partir des contours vectoriels
+ *        Utilise GetGlyphOutline pour générer un maillage 3D complet.
+ * @details Touches :
+ *          +/- : augmente/diminue la taille du texte (scale GPU)
+ *          S   : bascule mode SDF / mode normal (rebuild de l'atlas)
+ *          ESC : quitte
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/NKMain.h"
@@ -1114,7 +1115,3 @@ int nkmain(const NkEntryState &state) {
 	window.Close();
 	return 0;
 }
-
-// ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// ============================================================

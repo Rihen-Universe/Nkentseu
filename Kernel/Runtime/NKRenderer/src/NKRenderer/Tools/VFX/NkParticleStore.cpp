@@ -1,14 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkParticleStore.cpp — stockage CPU (SoA) de l'état des particules (2026-09-04)
-// Voir NkParticleStore.h. Le comportement est celui que NkVFXSystem portait en
-// tableau de structures avant ce fichier : mêmes formules d'intégration, même
-// interpolation couleur/taille, même pile d'emplacements libres, même
-// construction d'un NkParticleInstance de 24 o par vivante — déplacé derrière
-// l'interface, pas réécrit. Les chiffres du lot A doivent rester les mêmes.
-// =============================================================================
+/**
+ * @file NkParticleStore.cpp
+ * @brief stockage CPU (SoA) de l'état des particules (2026-09-04)
+ *        Voir NkParticleStore.h. Le comportement est celui que NkVFXSystem portait en
+ *        tableau de structures avant ce fichier : mêmes formules d'intégration, même
+ *        interpolation couleur/taille, même pile d'emplacements libres, même
+ *        construction d'un NkParticleInstance de 24 o par vivante — déplacé derrière
+ *        l'interface, pas réécrit. Les chiffres du lot A doivent rester les mêmes.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkParticleStore.h"
 #include "NkVFXSystem.h"
 #include "NkForceField.h"

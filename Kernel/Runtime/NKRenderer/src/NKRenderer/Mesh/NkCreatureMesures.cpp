@@ -1,12 +1,10 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Kernel\Runtime\NKRenderer\src\NKRenderer\Mesh\NkCreatureMesures.cpp
-// DESCRIPTION: Implementation des mesures du §6 (voir NkCreatureMesures.h).
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE: 2026-09-29
-// VERSION: 0.1.0
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCreatureMesures.cpp
+ * @brief Implementation des mesures du §6 (voir NkCreatureMesures.h).
+ *        VERSION: 0.1.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // ============================================================
 // INCLUDES
@@ -1013,11 +1011,3 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Proprietary License - Free to use and modify
-//
-// Creation Date: 2026-09-29
-// ============================================================

@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
-// NkPdfRender.cpp — interpretation du flux de contenu (voir NkPdfRender.h).
-//
+/**
+ * @file NkPdfRender.cpp
+ * @brief interpretation du flux de contenu (voir NkPdfRender.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Pdf/NkPdfRender.h"
 
 #include "NKImage/Core/NkImage.h"

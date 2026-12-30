@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKMath) : les rectangles (NkRect2i, NkRect2f), les segments et les plages de valeurs.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à formes_2d.attendu.
+/**
+ * @file formes_2d.cpp
+ * @brief Exemple de la documentation (NKMath) : les rectangles (NkRect2i, NkRect2f), les segments et les plages de valeurs.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à formes_2d.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKMath/NKMath.h"
 #include "NKContainers/String/NkPrint.h"

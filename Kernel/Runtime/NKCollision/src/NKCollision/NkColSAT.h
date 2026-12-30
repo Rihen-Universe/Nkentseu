@@ -1,27 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkColSAT.h
-// =============================================================================
-// Description :
-//   Les boîtes 2D ORIENTÉES par le théorème des axes séparateurs : boîte contre
-//   boîte et boîte contre cercle. Complète NkColTests.h, dont les boîtes sont
-//   alignées sur les axes.
-//
-// Caractéristiques :
-//   - Le manifold porte la normale de A vers B (l'axe de plus faible pénétration),
-//     la profondeur et un seul point.
-//   - La boîte 3D orientée passe par NkColClip.h (NkCollideBoxBox3D).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkColSAT.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Boîtes 2D orientées par les axes séparateurs : boîte contre boîte, boîte contre cercle.
+ * @details Les boîtes 2D ORIENTÉES par le théorème des axes séparateurs : boîte contre
+ *            boîte et boîte contre cercle. Complète NkColTests.h, dont les boîtes sont
+ *            alignées sur les axes.
+ *
+ *          Caractéristiques :
+ *            - Le manifold porte la normale de A vers B (l'axe de plus faible pénétration),
+ *              la profondeur et un seul point.
+ *            - La boîte 3D orientée passe par NkColClip.h (NkCollideBoxBox3D).
  * @ingroup CollisionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

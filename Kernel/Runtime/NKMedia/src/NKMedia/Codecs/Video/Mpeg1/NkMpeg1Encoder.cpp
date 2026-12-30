@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Video/Mpeg1/NkMpeg1Encoder.cpp — encodeur MPEG-1 Video.
-// I-pictures (intra) + P-pictures (compensation de mouvement full-pel) → vraie
-// compression inter-frame. Reconstruction (dequant + IDCT) pour la trame de
-// référence. Algorithme réécrit à la sauce Nkentseu.
-// =============================================================================
+/**
+ * @file NkMpeg1Encoder.cpp
+ * @brief encodeur MPEG-1 Video.
+ * @details I-pictures (intra) + P-pictures (compensation de mouvement full-pel) → vraie
+ *          compression inter-frame. Reconstruction (dequant + IDCT) pour la trame de
+ *          référence. Algorithme réécrit à la sauce Nkentseu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Video/Mpeg1/NkMpeg1Encoder.h"
 #include "NKMedia/Codecs/Video/Mpeg1/NkMpeg1Tables.h"
 #include "NKMemory/NKMemory.h"

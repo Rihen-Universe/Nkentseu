@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Opus/Celt/NkCeltPvq.cpp — PVQ/CWRS (libopus cwrs.c).
-// U(n,k) via récurrence symétrique ; icwrs (vecteur→index) + cwrsi (index→vecteur).
-// =============================================================================
+/**
+ * @file NkCeltPvq.cpp
+ * @brief PVQ/CWRS (libopus cwrs.c).
+ *        U(n,k) via récurrence symétrique ; icwrs (vecteur→index) + cwrsi (index→vecteur).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Opus/Celt/NkCeltPvq.h"
 
 namespace nkentseu {

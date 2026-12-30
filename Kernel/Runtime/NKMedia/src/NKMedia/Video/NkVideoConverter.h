@@ -1,17 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkVideoConverter.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Conversion vidéo : une source d'images (séquence d'images, ou AVI MJPEG) décodée en RGB puis réencodée.
  * @ingroup MediaModule
  * @note Le format de sortie vient de l'extension : .mp4 et .mov en H.264, .avi en MJPEG, .m1v et .mpg en MPEG-1. Les
  *       images se décodent par NKImage, et s'encodent par NkVideoWriter et NkH264Encoder.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

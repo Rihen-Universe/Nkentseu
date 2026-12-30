@@ -1,22 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-// =============================================================================
-// NkGridPath.h : le plus court chemin sur une grille de cases, sans bibliothèque standard.
-// Deux étapes : un parcours en largeur (BFS), puis un lissage par ligne de vue (Bresenham).
-// L'explication complète est dans Docs/reference/fr/NKNavigation/NkGridPath.md.
-// =============================================================================
-
 /**
  * @file NkGridPath.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Plus court chemin sur une grille de cases libres ou bloquées (BFS, puis lissage par ligne de vue).
+ * @details le plus court chemin sur une grille de cases, sans bibliothèque standard.
+ *          Deux étapes : un parcours en largeur (BFS), puis un lissage par ligne de vue (Bresenham).
+ *          L'explication complète est dans Docs/reference/fr/NKNavigation/NkGridPath.md.
  * @note Exemple compilé : Docs/exemples/Runtime/NKNavigation/grille.cpp
  * @ingroup NKNavigation
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

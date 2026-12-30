@@ -1,8 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// ============================================================================
-// Sandbox/src/main14.cpp
-// Metal-only bootstrap + software colorization.
-// ============================================================================
+/**
+ * @file main14.cpp
+ * @brief Metal-only bootstrap + software colorization.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkContext.h"
 #include "NKWindow/Core/NkEvent.h"

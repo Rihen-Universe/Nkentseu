@@ -1,30 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPeintureCarrosserie.h
  * @brief La peinture de carrosserie définie une seule fois : base PBR, vernis et paillettes, lus par trois rendus.
+ * @details Le type NK_MaterialType_Car_Paint (gabarit mTmplCarPaint de NkMaterialSystem, « Carrosserie » dans le modeleur)
+ *          est la definition : une base PBR (couleur, metal, rugosite), un VERNIS (clearcoat, clearcoatRough)
+ *          et des PAILLETTES portees par les deux curseurs que ce type reaffectait deja :
+ *            - sheen      = la QUANTITE de paillettes (0 aucune ; leur normale s'incline de
+ *                           kNkCpInclinaison x quantite par axe, cube [-1, 1]^3) ;
+ *            - anisotropy = leur DENSITE, 0 a 1 (cote d'une paillette : 1 / (40 x 50^densite) m, de 25 a 0,5 mm).
+ *          Le vernis : une couche dielectrique (n = 1,5, F0 = 0,04) de normale LISSE (la « Coat Normal » de
+ *          Cycles) ; la base, de normale inclinee par la paillette de sa cellule, est attenuee de l'albedo du
+ *          vernis vu (1 - poids x albedo), comme le Principled de Cycles.
+ *
+ *          Les lecteurs : le temps reel (CarPaint/NkSL/carpaint.frag.nksl = pbr.frag.nksl avec
+ *          NK_PEINTURE_CARROSSERIE), le traceur de chemins (NkPathTracerCore.cpp et traceur_chemins.comp.nksl :
+ *          meme hachage des cellules, meme inclinaison) et la reference Cycles des bancs
+ *          (Tests/rendu_realiste/outils/reference_cycles2.py). Qui change une formule ici change les trois.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// NKRenderer/Materials/NkPeintureCarrosserie.h (10/11/2026)
-//
-// LA PEINTURE DE CARROSSERIE : UNE SEULE DEFINITION, TROIS LECTEURS.
-//
-// Le type NK_MaterialType_Car_Paint (gabarit mTmplCarPaint de NkMaterialSystem, « Carrosserie » dans le modeleur)
-// est la definition : une base PBR (couleur, metal, rugosite), un VERNIS (clearcoat, clearcoatRough)
-// et des PAILLETTES portees par les deux curseurs que ce type reaffectait deja :
-//   - sheen      = la QUANTITE de paillettes (0 aucune ; leur normale s'incline de
-//                  kNkCpInclinaison x quantite par axe, cube [-1, 1]^3) ;
-//   - anisotropy = leur DENSITE, 0 a 1 (cote d'une paillette : 1 / (40 x 50^densite) m, de 25 a 0,5 mm).
-// Le vernis : une couche dielectrique (n = 1,5, F0 = 0,04) de normale LISSE (la « Coat Normal » de
-// Cycles) ; la base, de normale inclinee par la paillette de sa cellule, est attenuee de l'albedo du
-// vernis vu (1 - poids x albedo), comme le Principled de Cycles.
-//
-// Les lecteurs : le temps reel (CarPaint/NkSL/carpaint.frag.nksl = pbr.frag.nksl avec
-// NK_PEINTURE_CARROSSERIE), le traceur de chemins (NkPathTracerCore.cpp et traceur_chemins.comp.nksl :
-// meme hachage des cellules, meme inclinaison) et la reference Cycles des bancs
-// (Tests/rendu_realiste/outils/reference_cycles2.py). Qui change une formule ici change les trois.
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKPEINTURECARROSSERIE_H__

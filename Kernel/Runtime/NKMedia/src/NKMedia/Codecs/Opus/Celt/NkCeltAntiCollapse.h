@@ -1,17 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkCeltAntiCollapse.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'anti-effondrement de CELT (bands.c, anti_collapse) : une bande sans aucune impulsion sur un bloc court
  *        reçoit un bruit pseudo-aléatoire calibré, puis est renormalisée.
  * @ingroup MediaModule
  * @note Sans lui, le silence spectral de ces blocs créerait des artefacts.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

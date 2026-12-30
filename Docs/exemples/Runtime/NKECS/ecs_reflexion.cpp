@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemples compilés de la page a_compiler/NkReflect.md : déclarer un composant réflexif (NK_COMPONENT,
-// NK_REFLECT_BEGIN/END, NK_FIELD_META), le relire par le registre (Get, GetByName) et en tirer ce qu'un éditeur
-// affiche. Sortie comparée à ecs_reflexion.attendu.
+/**
+ * @file ecs_reflexion.cpp
+ * @brief Exemples compilés de la page a_compiler/NkReflect.md : déclarer un composant réflexif (NK_COMPONENT,
+ *        NK_REFLECT_BEGIN/END, NK_FIELD_META), le relire par le registre (Get, GetByName) et en tirer ce qu'un éditeur
+ *        affiche. Sortie comparée à ecs_reflexion.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKECS/NKECS.h"
 #include "NKECS/Reflect/NkReflect.h"

@@ -1,21 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// DemoStream.cpp — Streaming REEL visible (NkStreamingSystem)
-// -----------------------------------------------------------------------------
-// Une allee de panneaux textures espaces le long de X. La camera fait des
-// allers-retours : les panneaux PROCHES streament leur texture (worker disque
-// + decode CPU -> upload GPU), les panneaux LOINTAINS sont EVINCES (LRU +
-// stream-out distance). Le budget est volontairement SERRE pour voir
-// l'eviction travailler en continu.
-//
-// Code couleur des panneaux (tint) :
-//   GRIS ......... UNLOADED (pas en VRAM)
-//   ORANGE ....... PENDING  (dans la file)
-//   JAUNE ........ LOADING  (worker en cours : disque + decode)
-//   TEXTURE ...... RESIDENT (texture reelle streamee)
-//
-//   renderdemo --demo=19
-// =============================================================================
+/**
+ * @file DemoStream.cpp
+ * @brief Streaming REEL visible (NkStreamingSystem)
+ * @details Une allee de panneaux textures espaces le long de X. La camera fait des
+ *          allers-retours : les panneaux PROCHES streament leur texture (worker disque
+ *          + decode CPU -> upload GPU), les panneaux LOINTAINS sont EVINCES (LRU +
+ *          stream-out distance). Le budget est volontairement SERRE pour voir
+ *          l'eviction travailler en continu.
+ *
+ *          Code couleur des panneaux (tint) :
+ *            GRIS ......... UNLOADED (pas en VRAM)
+ *            ORANGE ....... PENDING  (dans la file)
+ *            JAUNE ........ LOADING  (worker en cours : disque + decode)
+ *            TEXTURE ...... RESIDENT (texture reelle streamee)
+ *
+ *            renderdemo --demo=19
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 #include "NKRenderer/Streaming/NkStreamingSystem.h"
 #include "NKRenderer/Mesh/NkMeshSystem.h"

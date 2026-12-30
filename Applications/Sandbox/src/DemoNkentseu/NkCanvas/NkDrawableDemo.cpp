@@ -1,16 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkDrawableDemo.cpp — Classe dessinable CUSTOM (style SFML)
-// -----------------------------------------------------------------------------
-// Montre comment l'utilisateur cree son PROPRE objet dessinable : on herite de
-// NkTransformable (position/rotation/scale/origin) + NkDrawable (override de
-// Draw(target, states)). L'objet construit ses vertices (NkVertexArray) avec une
-// couleur par sommet, puis se soumet via target.Draw(vertexArray, states) en
-// composant son transform local avec celui du parent — exactement comme
-// sf::Drawable + sf::Transformable. Aucun NKUI.
-//
-//   NkDrawableDemo.exe --backend=dx11   (vk / dx11 / dx12 / sw / opengl)
-// =============================================================================
+/**
+ * @file NkDrawableDemo.cpp
+ * @brief Classe dessinable CUSTOM (style SFML)
+ * @details Montre comment l'utilisateur cree son PROPRE objet dessinable : on herite de
+ *          NkTransformable (position/rotation/scale/origin) + NkDrawable (override de
+ *          Draw(target, states)). L'objet construit ses vertices (NkVertexArray) avec une
+ *          couleur par sommet, puis se soumet via target.Draw(vertexArray, states) en
+ *          composant son transform local avec celui du parent — exactement comme
+ *          sf::Drawable + sf::Transformable. Aucun NKUI.
+ *
+ *            NkDrawableDemo.exe --backend=dx11   (vk / dx11 / dx12 / sw / opengl)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"
 #include "NKWindow/Core/NkWindowConfig.h"

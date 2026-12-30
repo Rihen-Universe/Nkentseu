@@ -1,19 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file ParticleSystem.h
+ * @brief Systeme de particules leger pour le "juice" visuel de Pong.
+ *        Pas de physique avancee : chaque particule = position + velocite + vie +
+ *        couleur + taille, mise a jour lineaire, alpha decroissant avec la vie.
+ * @details Emis a chaque evenement gameplay (rebond paddle, hit obstacle, collecte
+ *          bonus, drop catched, goal). Le caller passe directement les params au
+ *          helper d'emission (EmitBurst / EmitDirectional / EmitGoal).
+ *
+ *          Cap a kMaxParticles pour ne jamais derouler la perf en fin de match
+ *          (les plus anciennes sont evincees quand le cap est atteint).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// ParticleSystem.h
-// -----------------------------------------------------------------------------
-// Systeme de particules leger pour le "juice" visuel de Pong.
-// Pas de physique avancee : chaque particule = position + velocite + vie +
-// couleur + taille, mise a jour lineaire, alpha decroissant avec la vie.
-//
-// Emis a chaque evenement gameplay (rebond paddle, hit obstacle, collecte
-// bonus, drop catched, goal). Le caller passe directement les params au
-// helper d'emission (EmitBurst / EmitDirectional / EmitGoal).
-//
-// Cap a kMaxParticles pour ne jamais derouler la perf en fin de match
-// (les plus anciennes sont evincees quand le cap est atteint).
-// =============================================================================
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKMath/NkColor.h"

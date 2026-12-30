@@ -1,55 +1,47 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
 /**
  * @file NkMatGraphCompile.h
  * @brief Le compilateur des graphes de matériau : un graphe devient du NkSL, qui sert ensuite OpenGL, Vulkan,
  *        DX11 et DX12.
+ * @details POURQUOI IL EMET DU NkSL ET PAS DU GLSL
+ *            `Kernel/Runtime/NKSL` porte Frontend, Compiler, CodeGen, Reflection,
+ *            ShaderConvert et VM, et tourne sur cinq backends sur six. Un graphe qui emet
+ *            du NkSL herite donc GRATUITEMENT d'OpenGL, Vulkan, DX11 et DX12. Emettre du
+ *            GLSL a la main creerait un second generateur de shaders a maintenir en
+ *            parallele, et il divergerait. **Le graphe est un frontend de plus pour NkSL.**
+ *
+ *          ⚠️ CE QU'UN RASTERISEUR PEUT ET NE PEUT PAS FAIRE — la question de Rodolf
+ *            « mixer les shader BSDF » n'a pas le meme sens selon le moteur :
+ *              Cycles (tracage de chemins) melange des CLOSURES — il tire une lobe au
+ *                hasard par rayon, ponderee par le facteur ;
+ *              EEVEE (rasteriseur)        APPROXIME — il melange les parametres avant
+ *                ombrage, ou les resultats apres.
+ *            NKRenderer est un rasteriseur. `Mix Shader` melange donc ici les PARAMETRES,
+ *            composante par composante. Ce n'est pas un renoncement : c'est ce que font
+ *            EEVEE, Unreal et Unity. La FORME du graphe est celle de Blender ; seule son
+ *            execution differe, et l'execution n'est pas l'affaire du graphe.
+ *
+ *          ⚠️ TROIS CONTRAINTES DU DIALECTE NkSL, relevees dans `layeredv1.frag.nksl` et
+ *            qui cadrent tout ce fichier. Aucune n'est devinable :
+ *              1. PAS de variable locale de type struct utilisateur. Un « shader » ne peut
+ *                 donc pas etre une struct : il est emis en QUATRE LOCALES SCALAIRES ou
+ *                 vectorielles (albedo, metallic, roughness, emission). C'est exactement
+ *                 le motif de l'accumulateur de LayeredV1.
+ *              2. PAS de retour de struct depuis un helper.
+ *              3. JAMAIS de varying referencee dans un helper — elle se passe en
+ *                 parametre, sinon le generateur HLSL sort un `input.xxx` hors de l'entree
+ *                 et DX refuse le shader (X3004). Ce compilateur n'emet aucun helper : il
+ *                 met tout dans l'entree, ce qui rend la contrainte 3 sans objet.
+ *
+ *          EN-TETE PUR, sans cible de build — comme NkNodeGraph et NkMatGraphTypes.h. Le
+ *            banc l'exerce sans lier NKRenderer.
+ *
+ *          ZERO-STL : NkString / NkVector, aucun `std::`.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// -----------------------------------------------------------------------------
-// @File    NkMatGraphCompile.h
-// @Brief   Le compilateur : un graphe de materiau -> du NkSL.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// POURQUOI IL EMET DU NkSL ET PAS DU GLSL
-//   `Kernel/Runtime/NKSL` porte Frontend, Compiler, CodeGen, Reflection,
-//   ShaderConvert et VM, et tourne sur cinq backends sur six. Un graphe qui emet
-//   du NkSL herite donc GRATUITEMENT d'OpenGL, Vulkan, DX11 et DX12. Emettre du
-//   GLSL a la main creerait un second generateur de shaders a maintenir en
-//   parallele, et il divergerait. **Le graphe est un frontend de plus pour NkSL.**
-//
-// ⚠️ CE QU'UN RASTERISEUR PEUT ET NE PEUT PAS FAIRE — la question de Rodolf
-//   « mixer les shader BSDF » n'a pas le meme sens selon le moteur :
-//     Cycles (tracage de chemins) melange des CLOSURES — il tire une lobe au
-//       hasard par rayon, ponderee par le facteur ;
-//     EEVEE (rasteriseur)        APPROXIME — il melange les parametres avant
-//       ombrage, ou les resultats apres.
-//   NKRenderer est un rasteriseur. `Mix Shader` melange donc ici les PARAMETRES,
-//   composante par composante. Ce n'est pas un renoncement : c'est ce que font
-//   EEVEE, Unreal et Unity. La FORME du graphe est celle de Blender ; seule son
-//   execution differe, et l'execution n'est pas l'affaire du graphe.
-//
-// ⚠️ TROIS CONTRAINTES DU DIALECTE NkSL, relevees dans `layeredv1.frag.nksl` et
-//   qui cadrent tout ce fichier. Aucune n'est devinable :
-//     1. PAS de variable locale de type struct utilisateur. Un « shader » ne peut
-//        donc pas etre une struct : il est emis en QUATRE LOCALES SCALAIRES ou
-//        vectorielles (albedo, metallic, roughness, emission). C'est exactement
-//        le motif de l'accumulateur de LayeredV1.
-//     2. PAS de retour de struct depuis un helper.
-//     3. JAMAIS de varying referencee dans un helper — elle se passe en
-//        parametre, sinon le generateur HLSL sort un `input.xxx` hors de l'entree
-//        et DX refuse le shader (X3004). Ce compilateur n'emet aucun helper : il
-//        met tout dans l'entree, ce qui rend la contrainte 3 sans objet.
-//
-// EN-TETE PUR, sans cible de build — comme NkNodeGraph et NkMatGraphTypes.h. Le
-//   banc l'exerce sans lier NKRenderer.
-//
-// ZERO-STL : NkString / NkVector, aucun `std::`.
-// -----------------------------------------------------------------------------
+
+#pragma once
 
 #include "NKRenderer/Materials/Graph/NkMatGraphTypes.h"
 // ⚠️ LE PLAFOND DE TEXTURES ET LES SLOTS VIENNENT D'ICI, ET DE NULLE PART

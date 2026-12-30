@@ -1,18 +1,19 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkRHIDemoFull.cpp
-// DÃ©mo RHI complÃ¨te utilisant la couche NkIDevice (NKRenderer)
-//
-//   â€¢ Multi-backend : OpenGL / Vulkan / DX11 / DX12 / Software / Metal
-//     sÃ©lectionnable via argument ligne de commande : --backend=opengl|vulkan|dx11|dx12|sw|metal
-//   â€¢ GÃ©omÃ©trie 3D : cube rotatif + sphÃ¨re + plan (sol)
-//   â€¢ Ã‰clairage Phong directionnel (ambient + diffuse + specular)
-//   â€¢ Shadow mapping multi-backend (OpenGL / Vulkan / DX11 / DX12 / Software)
-//   â€¢ NKMath : NkVec3f, NkMat4f (column-major, OpenGL convention)
-//
-// Pipeline d'initialisation :
-//   NkWindow â†’ NkDeviceFactory â†’ ressources RHI â†’ boucle
-// =============================================================================
+﻿/**
+ * @file NkRHIDemoFullImage.cpp
+ * @brief NkRHIDemoFull.cpp
+ *        DÃ©mo RHI complÃ¨te utilisant la couche NkIDevice (NKRenderer)
+ * @details â€¢ Multi-backend : OpenGL / Vulkan / DX11 / DX12 / Software / Metal
+ *              sÃ©lectionnable via argument ligne de commande : --backend=opengl|vulkan|dx11|dx12|sw|metal
+ *            â€¢ GÃ©omÃ©trie 3D : cube rotatif + sphÃ¨re + plan (sol)
+ *            â€¢ Ã‰clairage Phong directionnel (ambient + diffuse + specular)
+ *            â€¢ Shadow mapping multi-backend (OpenGL / Vulkan / DX11 / DX12 / Software)
+ *            â€¢ NKMath : NkVec3f, NkMat4f (column-major, OpenGL convention)
+ *
+ *          Pipeline d'initialisation :
+ *            NkWindow â†’ NkDeviceFactory â†’ ressources RHI â†’ boucle
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // â”€â”€ DÃ©tection plateforme
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

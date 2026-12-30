@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKTime) : mesurer le temps avec NkChrono, lire le résultat avec NkElapsedTime.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à chronometre.attendu.
-// Les durées mesurées changent à chaque essai : l'exemple n'affiche que des comparaisons qui restent vraies.
+/**
+ * @file chronometre.cpp
+ * @brief Exemple de la documentation (NKTime) : mesurer le temps avec NkChrono, lire le résultat avec NkElapsedTime.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à chronometre.attendu.
+ *        Les durées mesurées changent à chaque essai : l'exemple n'affiche que des comparaisons qui restent vraies.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTime/NkChrono.h"
 #include "NKTime/NkElapsedTime.h"

@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Video/NkVideoWriter.cpp — création vidéo from-scratch (AVI: brut + MJPEG).
-// =============================================================================
+/**
+ * @file NkVideoWriter.cpp
+ * @brief création vidéo from-scratch (AVI: brut + MJPEG).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Video/NkVideoWriter.h"
 #include "NKImage/Core/NkImage.h"
 #include "NKMemory/NKMemory.h"

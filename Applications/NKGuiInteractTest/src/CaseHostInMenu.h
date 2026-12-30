@@ -1,38 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file CaseHostInMenu.h
+ * @brief (b20) Une zone `Host` dans un MENU ne doit RIEN réserver.
+ * @details CE QUE ÇA MESURE
+ *
+ *          Rodolf, 28/09 : « plusieurs menus ou sous-menus sont mal alignés ». Sur sa
+ *          capture, le sous-menu « Thème » montrait un grand vide, puis « Sombre » et
+ *          « Clair » tout en bas.
+ *
+ *          🔴 LA CAUSE ÉTAIT UNE RÉSERVATION. Le rôle `Host` appelait
+ *             `NextItemRect(-1, ItemHeight() * 4)` AVANT de passer la main à l'hôte —
+ *             une surface, ce qui est juste dans un panneau. Mais un hôte de MENU
+ *             dessine au FIL (`MenuItem` prend `NextItemRect`) : on obtenait quatre
+ *             rangées vides, puis les entrées en dessous.
+ *
+ *           (h1) l'hôte est bien APPELÉ, et il dessine.
+ *           (h2) 🔴 SON ENTRÉE COMMENCE LÀ OÙ LE MENU EN ÉTAIT — pas quatre rangées
+ *                plus bas. C'est le critère, et il est géométrique : un compteur
+ *                d'entrées aurait été vert avec le trou.
+ *           (h3) NÉGATIF : hors d'un menu, la réservation RESTE. Un `Host` de panneau
+ *                EST une surface ; la supprimer partout aurait cassé le contrat que les
+ *                panneaux tiennent — et rien dans (h1)/(h2) ne l'aurait dit.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUIINTERACTTEST_CASEHOSTINMENU_H__
 #define __NKENTSEU_NKGUIINTERACTTEST_CASEHOSTINMENU_H__
-
-// -----------------------------------------------------------------------------
-// @File    CaseHostInMenu.h
-// @Brief   (b20) Une zone `Host` dans un MENU ne doit RIEN réserver.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  CE QUE ÇA MESURE
-// =============================================================================
-//  Rodolf, 28/09 : « plusieurs menus ou sous-menus sont mal alignés ». Sur sa
-//  capture, le sous-menu « Thème » montrait un grand vide, puis « Sombre » et
-//  « Clair » tout en bas.
-//
-//  🔴 LA CAUSE ÉTAIT UNE RÉSERVATION. Le rôle `Host` appelait
-//     `NextItemRect(-1, ItemHeight() * 4)` AVANT de passer la main à l'hôte —
-//     une surface, ce qui est juste dans un panneau. Mais un hôte de MENU
-//     dessine au FIL (`MenuItem` prend `NextItemRect`) : on obtenait quatre
-//     rangées vides, puis les entrées en dessous.
-//
-//   (h1) l'hôte est bien APPELÉ, et il dessine.
-//   (h2) 🔴 SON ENTRÉE COMMENCE LÀ OÙ LE MENU EN ÉTAIT — pas quatre rangées
-//        plus bas. C'est le critère, et il est géométrique : un compteur
-//        d'entrées aurait été vert avec le trou.
-//   (h3) NÉGATIF : hors d'un menu, la réservation RESTE. Un `Host` de panneau
-//        EST une surface ; la supprimer partout aurait cassé le contrat que les
-//        panneaux tiennent — et rien dans (h1)/(h2) ne l'aurait dit.
-// -----------------------------------------------------------------------------
 
 /// Comparaison de mots, ecrite ici : ce banc n'inclut pas NKUIDesign, donc pas
 /// `NkComponentDecl::StrEq`. Quatre lignes valent mieux qu'une dependance vers
@@ -143,10 +138,5 @@ static void CaseHostInMenu() {
 		s.exe.Disconnect(s.ctx);
 	}
 }
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #endif // __NKENTSEU_NKGUIINTERACTTEST_CASEHOSTINMENU_H__

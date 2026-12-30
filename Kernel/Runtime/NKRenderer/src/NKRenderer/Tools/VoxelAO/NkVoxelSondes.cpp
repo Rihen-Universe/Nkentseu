@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkVoxelSondes.cpp — les sondes remplies par la grille de voxels (voir l'en-tête).
-// =============================================================================
+/**
+ * @file NkVoxelSondes.cpp
+ * @brief les sondes remplies par la grille de voxels (voir l'en-tête).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkVoxelSondes.h"
 #include "NkVoxelAOSystem.h"
 #include "NKRenderer/Tools/PathTracer/NkSondesReflet.h" // (22/12/2026) les sondes de reflet de la lumiere vive

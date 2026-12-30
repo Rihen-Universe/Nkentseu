@@ -1,51 +1,43 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkMeshRetopo.h
+ * @brief La retopologie, deuxième passe : champ de croix puis remaillage à dominante de quads.
+ * @details LA PIECE QUI MANQUAIT ENTRE « ALLEGER » ET « RETOPOLOGIER »
+ *            La passe 1 (NkMeshDecimate, QEM) allege en gardant la forme, mais rend des
+ *            TRIANGLES. Un maillage d'animation veut des QUADS dont les aretes SUIVENT la
+ *            forme — boucles autour des articulations, rangees le long des membres. Ce
+ *            « sens du courant » a un nom : le champ de croix. En chaque face, une croix
+ *            de deux directions orthogonales dit « les aretes devraient passer par la ».
+ *
+ *            Le champ se calcule en deux temps :
+ *              1. les faces touchant une ARETE VIVE (angle diedre fort) ou un BORD sont
+ *                 EPINGLEES : leur croix s'aligne sur cette arete. Ce sont les endroits ou
+ *                 la forme IMPOSE la direction ;
+ *              2. les autres faces heritent par LISSAGE : chaque croix s'aligne sur la
+ *                 moyenne de ses voisines, a un quart de tour pres (une croix revient sur
+ *                 elle-meme tous les 90 degres — c'est ce qui permet a une rangee de
+ *                 rencontrer une colonne sans conflit).
+ *
+ *            Ensuite, les paires de triangles voisins sont fusionnees en quads, par ordre
+ *            de merite : alignement des aretes du quad sur le champ, quasi-planarite,
+ *            angles proches de 90 degres. Quadify() ne peut pas rendre ce service : elle
+ *            ne considere que les paires CONSECUTIVES issues d'une triangulation
+ *            quad-par-quad — apres decimation, il n'y en a plus.
+ *
+ *          CE QUE CETTE PASSE N'EST PAS, ET C'EST DIT D'AVANCE
+ *            Ce n'est pas la quadrangulation par grille entiere d'Instant Meshes : pas de
+ *            garantie 100 % quads, pas de controle des singularites (les points ou 3 ou 5
+ *            rangees se rencontrent). C'est un remaillage QUAD-DOMINANT guide par le
+ *            champ — le meme service que « Tris to Quads » de Blender, en mieux oriente.
+ *            La grille entiere reste l'etape « pro » de la feuille de route NKGen.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKMESHRETOPO_H__
 #define __NKENTSEU_NKRENDERER_NKMESHRETOPO_H__
-/**
- * @file NkMeshRetopo.h
- * @brief La retopologie, deuxième passe : champ de croix puis remaillage à dominante de quads.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// -----------------------------------------------------------------------------
-// @File    NkMeshRetopo.h
-// @Brief   Retopologie passe 2 : champ de croix + remaillage quad-dominant.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// LA PIECE QUI MANQUAIT ENTRE « ALLEGER » ET « RETOPOLOGIER »
-//   La passe 1 (NkMeshDecimate, QEM) allege en gardant la forme, mais rend des
-//   TRIANGLES. Un maillage d'animation veut des QUADS dont les aretes SUIVENT la
-//   forme — boucles autour des articulations, rangees le long des membres. Ce
-//   « sens du courant » a un nom : le champ de croix. En chaque face, une croix
-//   de deux directions orthogonales dit « les aretes devraient passer par la ».
-//
-//   Le champ se calcule en deux temps :
-//     1. les faces touchant une ARETE VIVE (angle diedre fort) ou un BORD sont
-//        EPINGLEES : leur croix s'aligne sur cette arete. Ce sont les endroits ou
-//        la forme IMPOSE la direction ;
-//     2. les autres faces heritent par LISSAGE : chaque croix s'aligne sur la
-//        moyenne de ses voisines, a un quart de tour pres (une croix revient sur
-//        elle-meme tous les 90 degres — c'est ce qui permet a une rangee de
-//        rencontrer une colonne sans conflit).
-//
-//   Ensuite, les paires de triangles voisins sont fusionnees en quads, par ordre
-//   de merite : alignement des aretes du quad sur le champ, quasi-planarite,
-//   angles proches de 90 degres. Quadify() ne peut pas rendre ce service : elle
-//   ne considere que les paires CONSECUTIVES issues d'une triangulation
-//   quad-par-quad — apres decimation, il n'y en a plus.
-//
-// CE QUE CETTE PASSE N'EST PAS, ET C'EST DIT D'AVANCE
-//   Ce n'est pas la quadrangulation par grille entiere d'Instant Meshes : pas de
-//   garantie 100 % quads, pas de controle des singularites (les points ou 3 ou 5
-//   rangees se rencontrent). C'est un remaillage QUAD-DOMINANT guide par le
-//   champ — le meme service que « Tris to Quads » de Blender, en mieux oriente.
-//   La grille entiere reste l'etape « pro » de la feuille de route NKGen.
-// -----------------------------------------------------------------------------
 
 #include "NkMeshDecimate.h"
 

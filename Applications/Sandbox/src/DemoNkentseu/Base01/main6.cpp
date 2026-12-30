@@ -1,13 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// ex05_multi_window.cpp
-// Multi-fenAtres - deux fenAtres indApendantes, events distinguAs par windowId
-//
-// Couvre : NkWindow x2, NkEventSystem multi-fenAtre, NkEvent::GetWindowId(),
-//          WM_DESTROY conditionnel (PostQuitMessage seulement si 0 fenAtres),
-//          rendu plasma avec couleur de teinte par fenAtre,
-//          fermeture individuelle sans tuer l'autre.
-// =============================================================================
+/**
+ * @file main6.cpp
+ * @brief ex05_multi_window.cpp
+ *        Multi-fenAtres - deux fenAtres indApendantes, events distinguAs par windowId
+ * @details Couvre : NkWindow x2, NkEventSystem multi-fenAtre, NkEvent::GetWindowId(),
+ *          WM_DESTROY conditionnel (PostQuitMessage seulement si 0 fenAtres),
+ *          rendu plasma avec couleur de teinte par fenAtre,
+ *          fermeture individuelle sans tuer l'autre.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkContext.h"

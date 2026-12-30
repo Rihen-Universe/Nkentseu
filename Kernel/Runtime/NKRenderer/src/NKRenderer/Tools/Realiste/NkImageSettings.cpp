@@ -1,12 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkImageSettings.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (21/12/2026) Les reglages d'image, une seule description : voir NkImageSettings.h.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkImageSettings.cpp
+ * @brief (21/12/2026) Les reglages d'image, une seule description : voir NkImageSettings.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Tools/Realiste/NkImageSettings.h"
 
 #include "NKContainers/Sequential/NkVector.h"

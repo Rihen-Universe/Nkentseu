@@ -1,34 +1,31 @@
+/**
+ * @file NkTextureAsset.h
+ * @brief L'actif de texture .nkasset : des métadonnées légères qui renvoient à un fichier image sur le disque.
+ * @details NKRenderer Phase H
+ *
+ *          Asset-based texture loading. Le .nkasset contient des METADATA legeres
+ *          (chemin source, format cible, mips, srgb, sampler config) et REFERENCE un
+ *          fichier image standard (PNG/JPEG/HDR/EXR) sur disque via sourceFilePath.
+ *
+ *          Avantages vs payload embedded :
+ *            - Asset .nkasset reste petit (~200 bytes au lieu de 1+ MB).
+ *            - Le PNG source reste editable directement (pas besoin de re-importer).
+ *            - Hot-reload trivial : NkFileWatcher sur le PNG -> reload texture.
+ *            - L'utilisateur peut remplacer le PNG sans toucher l'asset.
+ *
+ *          Format binaire .nkasset Texture2D :
+ *            Header(40B) + NkAssetMetadata + Payload(NkTextureAsset serialise)
+ *
+ *          Type asset : NkAssetType::NK_AssetType_Texture_2D (deja declare).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKTEXTUREASSET_H__
 #define __NKENTSEU_NKRENDERER_NKTEXTUREASSET_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkTextureAsset.h
- * @brief L'actif de texture .nkasset : des métadonnées légères qui renvoient à un fichier image sur le disque.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkTextureAsset.h  — NKRenderer Phase H
-//
-// Asset-based texture loading. Le .nkasset contient des METADATA legeres
-// (chemin source, format cible, mips, srgb, sampler config) et REFERENCE un
-// fichier image standard (PNG/JPEG/HDR/EXR) sur disque via sourceFilePath.
-//
-// Avantages vs payload embedded :
-//   - Asset .nkasset reste petit (~200 bytes au lieu de 1+ MB).
-//   - Le PNG source reste editable directement (pas besoin de re-importer).
-//   - Hot-reload trivial : NkFileWatcher sur le PNG -> reload texture.
-//   - L'utilisateur peut remplacer le PNG sans toucher l'asset.
-//
-// Format binaire .nkasset Texture2D :
-//   Header(40B) + NkAssetMetadata + Payload(NkTextureAsset serialise)
-//
-// Type asset : NkAssetType::NK_AssetType_Texture_2D (deja declare).
-// =============================================================================
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NKSerialization/NkISerializable.h"
 #include "NKSerialization/Asset/NkAssetMetadata.h"

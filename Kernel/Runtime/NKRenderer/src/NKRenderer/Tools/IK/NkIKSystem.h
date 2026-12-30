@@ -1,43 +1,40 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkIKSystem.h
+ * @brief La cinématique inverse du renderer, sur les os du squelette de NkAnimationSystem (méthodes CCD, FBIK...).
+ * @details NKRenderer v4.0  (Tools/IK/)
+ *
+ *          Système de Cinématique Inverse (IK) avancée pour le rendu.
+ *          Intègre avec NkAnimationSystem (fonctionne sur les os du squelette).
+ *
+ *          Algorithmes disponibles :
+ *            • Two-Bone     : analytique exact, jambes/bras (NkIKMethod::NK_IKMethod_Two_Bone)
+ *            • CCD          : Cyclic Coordinate Descent, chaînes générales
+ *            • FABRIK       : Forward And Backward Reaching IK, très stable
+ *            • FBIK         : Full Body IK — hanche, pieds, mains, tête coordonnés
+ *            • Spline IK    : chaîne de bones guidée par une courbe Bezier/Catmull-Rom
+ *
+ *          Architecture :
+ *            NkIKChain  — séquence d'os, contraintes, cible (effector)
+ *            NkIKRig    — ensemble de chaînes pour un personnage
+ *            NkIKSystem — gestionnaire global, résout toutes les rigs enregistrées
+ *
+ *          Usage :
+ *            sys.Init(device, &animSys);
+ *            NkIKRig* rig = sys.CreateRig(skeletonId);
+ *            NkIKChainId leg = rig->AddChain("leg_R", {boneHip, boneKnee, boneAnkle},
+ *                                            NkIKMethod::NK_IKMethod_Two_Bone);
+ *            // per frame
+ *            rig->SetTarget(leg, targetPos);
+ *            sys.Solve();   // résout toutes les rigs, écrit dans les bone matrices
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKIKSYSTEM_H__
 #define __NKENTSEU_NKRENDERER_NKIKSYSTEM_H__
-/**
- * @file NkIKSystem.h
- * @brief La cinématique inverse du renderer, sur les os du squelette de NkAnimationSystem (méthodes CCD, FBIK...).
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkIKSystem.h  — NKRenderer v4.0  (Tools/IK/)
-//
-// Système de Cinématique Inverse (IK) avancée pour le rendu.
-// Intègre avec NkAnimationSystem (fonctionne sur les os du squelette).
-//
-// Algorithmes disponibles :
-//   • Two-Bone     : analytique exact, jambes/bras (NkIKMethod::NK_IKMethod_Two_Bone)
-//   • CCD          : Cyclic Coordinate Descent, chaînes générales
-//   • FABRIK       : Forward And Backward Reaching IK, très stable
-//   • FBIK         : Full Body IK — hanche, pieds, mains, tête coordonnés
-//   • Spline IK    : chaîne de bones guidée par une courbe Bezier/Catmull-Rom
-//
-// Architecture :
-//   NkIKChain  — séquence d'os, contraintes, cible (effector)
-//   NkIKRig    — ensemble de chaînes pour un personnage
-//   NkIKSystem — gestionnaire global, résout toutes les rigs enregistrées
-//
-// Usage :
-//   sys.Init(device, &animSys);
-//   NkIKRig* rig = sys.CreateRig(skeletonId);
-//   NkIKChainId leg = rig->AddChain("leg_R", {boneHip, boneKnee, boneAnkle},
-//                                   NkIKMethod::NK_IKMethod_Two_Bone);
-//   // per frame
-//   rig->SetTarget(leg, targetPos);
-//   sys.Solve();   // résout toutes les rigs, écrit dans les bone matrices
-// =============================================================================
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/Associative/NkHashMap.h"

@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/createur/NKCsCreateur/NkCsMaillage.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Le corps vu par le createur (voir NkCsMaillage.h).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsMaillage.cpp
+ * @brief Le corps vu par le createur (voir NkCsMaillage.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCsCreateur/NkCsMaillage.h"
 
 #include "NKContainers/String/NkString.h"

@@ -1,24 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkVfxPreview.h : ce que peint la carte d'un effet .nkvfx dans le navigateur de contenu (instantané, résumé, effet
-// neuf).
-
 /**
  * @file NkVfxPreview.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'aperçu d'un effet sans hôte ni dessin : un instantané de ses particules, son résumé en clair, l'effet neuf.
+ * @details ce que peint la carte d'un effet .nkvfx dans le navigateur de contenu (instantané, résumé, effet
+ *          neuf).
  * @defgroup VfxPreview Aperçu d'un effet
  * @ingroup NKVFXCore
  *
- * L'instantané est calculé en forme close (aucune simulation pas à pas, aucun état gardé) : assez pour reconnaître
- * un feu d'une fumée ou d'une pluie sur 64 px. Déterministe (même système, mêmes octets), sans allocation (la sortie
- * vient de l'appelant). Repère : y vers le haut ; `gravity` > 0 tire vers le bas, `drag` en 1/s.
- *
+ *          L'instantané est calculé en forme close (aucune simulation pas à pas, aucun état gardé) : assez pour reconnaître
+ *          un feu d'une fumée ou d'une pluie sur 64 px. Déterministe (même système, mêmes octets), sans allocation (la sortie
+ *          vient de l'appelant). Repère : y vers le haut ; `gravity` > 0 tire vers le bas, `drag` en 1/s.
  * @note Le détail (le régime établi, la répartition entre émetteurs, le mouvement sous gravité et frein) :
  *       Docs/reference/fr/NKVFXCore/NkVfxPreviewPoint.md. Banc : tests/test_preview.cpp (critères A1 à A5).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

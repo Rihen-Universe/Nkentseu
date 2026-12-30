@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkCeltDecoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le décodeur de trames CELT (celt_decoder.c, celt_decode_with_ec) : il assemble toutes les briques CELT
  *        jusqu'au PCM.
  * @ingroup MediaModule
@@ -15,6 +7,8 @@
  *       quant_all_bands, anti-effondrement, dénormalisation, IMDCT, recouvrement, désaccentuation. Algorithmes de la
  *       RFC 6716, réécrits. L'ancien en-tête disait « chemin complet mono » : au 24/12/2026 l'allocation décode aussi
  *       la stéréo (intensité, stéréo double) et NkOpusDecoder s'en sert en stéréo.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

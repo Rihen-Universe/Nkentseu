@@ -1,19 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    TestSliderFloat2Ids.cpp
-// @Brief   Deux NkUI::SliderFloat2 ne partagent plus l'identifiant de leur premier curseur.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-//  LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : SliderFloat2 nommait son premier curseur « <label>##0 » : la
-//  partie après « ## » fait l'identifiant, donc « 0 » pour TOUS les SliderFloat2 d'une même fenêtre. Tirer le
-//  premier curseur de l'un tirait aussi le premier curseur de tous les autres.
-//
-//  CE QUE CE BANC MESURE : deux SliderFloat2, « A » en haut et « B » 300 pixels plus bas, valeurs 0,5. La souris
-//  clique sur le premier curseur de A (x = 12, y = 30) : A[0] doit bouger (le banc n'est pas vide), B[0] doit
-//  rester à 0,5. Avant la correction, B[0] devient actif lui aussi et suit la souris : rouge.
-// =============================================================================
+/**
+ * @file TestSliderFloat2Ids.cpp
+ * @brief Deux NkUI::SliderFloat2 ne partagent plus l'identifiant de leur premier curseur.
+ * @details LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : SliderFloat2 nommait son premier curseur « <label>##0 » : la
+ *          partie après « ## » fait l'identifiant, donc « 0 » pour TOUS les SliderFloat2 d'une même fenêtre. Tirer le
+ *          premier curseur de l'un tirait aussi le premier curseur de tous les autres.
+ *
+ *          CE QUE CE BANC MESURE : deux SliderFloat2, « A » en haut et « B » 300 pixels plus bas, valeurs 0,5. La souris
+ *          clique sur le premier curseur de A (x = 12, y = 30) : A[0] doit bouger (le banc n'est pas vide), B[0] doit
+ *          rester à 0,5. Avant la correction, B[0] devient actif lui aussi et suit la souris : rouge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkUIBanc.h"
 

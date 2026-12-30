@@ -1,14 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkCanvasDemo.cpp — Demo NKCanvas SEUL (style SFML / SDL)
-// -----------------------------------------------------------------------------
-// La demo minimale : une fenetre + des formes animees dessinees DIRECTEMENT via
-// NkRenderer2D. AUCUN NKUI, aucune police. Montre la voie haut-niveau benie :
-// NkRenderWindow possede le cycle de frame -> Clear() ouvre+efface, on dessine,
-// Display() termine+presente (pas de Begin/End/SetView/SetViewport a la main).
-//
-//   NkCanvasDemo.exe --backend=dx11   (vk / dx11 / dx12 / sw / opengl)
-// =============================================================================
+/**
+ * @file NkCanvasDemo.cpp
+ * @brief Demo NKCanvas SEUL (style SFML / SDL)
+ * @details La demo minimale : une fenetre + des formes animees dessinees DIRECTEMENT via
+ *          NkRenderer2D. AUCUN NKUI, aucune police. Montre la voie haut-niveau benie :
+ *          NkRenderWindow possede le cycle de frame -> Clear() ouvre+efface, on dessine,
+ *          Display() termine+presente (pas de Begin/End/SetView/SetViewport a la main).
+ *
+ *            NkCanvasDemo.exe --backend=dx11   (vk / dx11 / dx12 / sw / opengl)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"
 #include "NKWindow/Core/NkWindowConfig.h"

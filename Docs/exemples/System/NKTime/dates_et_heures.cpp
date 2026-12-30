@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKTime) : le calendrier avec NkDate (jour), NkTime (heure du jour) et NkTimeSpan (écart).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à dates_et_heures.attendu.
-// Aucune date du jour n'est affichée : la sortie doit rester la même demain.
+/**
+ * @file dates_et_heures.cpp
+ * @brief Exemple de la documentation (NKTime) : le calendrier avec NkDate (jour), NkTime (heure du jour) et NkTimeSpan (écart).
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à dates_et_heures.attendu.
+ *        Aucune date du jour n'est affichée : la sortie doit rester la même demain.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTime/NkDate.h"
 #include "NKTime/NkTimeOfDay.h"

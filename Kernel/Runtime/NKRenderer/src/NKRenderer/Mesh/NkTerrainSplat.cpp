@@ -1,9 +1,10 @@
-// =============================================================================
-// NkTerrainSplat.cpp — NKRenderer / Mesh
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkTerrainSplat.cpp
+ * @brief NKRenderer / Mesh
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkTerrainSplat.h"
 
 #include "NKImage/Core/NkImage.h"

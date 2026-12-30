@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/createur/NKCsCreateur/NkCsNattes.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//  Les nattes (lot 3 du createur, 25/12/2026) : la methode est decrite dans NkCsNattes.h.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsNattes.cpp
+ * @brief Les nattes (lot 3 du createur, 25/12/2026) : la methode est decrite dans NkCsNattes.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCsCreateur/NkCsNattes.h"
 
 #include "NKCore/Text/NkSnprintf.h"

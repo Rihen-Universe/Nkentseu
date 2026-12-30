@@ -1,17 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NKRenderer/Mesh/NkPrimitiveData.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Les constructeurs des primitives (voir NkPrimitiveData.h). Les corps viennent MOT POUR MOT de NkMeshSystem.cpp
-// (BuildSphereData, BuildIcosphereData, les blocs PLANE et QUAD de BuildPrimitives, CreateCylinderMesh,
-// CreateConeMesh, CreateTorusMesh, CreateCapsuleMesh et NkPushCapDisc), avec les memes fonctions de calcul
-// (sinf, cosf, sqrtf, atan2f, asinf de <cmath>) et la meme constante NK_PI : c'est ce qui garde les maillages
-// identiques au bit. Passer a NkSin/NkCos serait un autre changement, avec son propre banc.
-// Contre-epreuve du banc d'empreintes : NK_PRIMITIVE_MUTATION=sphere-pole (le sinus des poles n'est plus force a 0).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkPrimitiveData.cpp
+ * @brief Les constructeurs des primitives (voir NkPrimitiveData.h). Les corps viennent MOT POUR MOT de NkMeshSystem.cpp
+ *        (BuildSphereData, BuildIcosphereData, les blocs PLANE et QUAD de BuildPrimitives, CreateCylinderMesh,
+ *        CreateConeMesh, CreateTorusMesh, CreateCapsuleMesh et NkPushCapDisc), avec les memes fonctions de calcul
+ *        (sinf, cosf, sqrtf, atan2f, asinf de <cmath>) et la meme constante NK_PI : c'est ce qui garde les maillages
+ *        identiques au bit. Passer a NkSin/NkCos serait un autre changement, avec son propre banc.
+ * @details Contre-epreuve du banc d'empreintes : NK_PRIMITIVE_MUTATION=sphere-pole (le sinus des poles n'est plus force a 0).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkPrimitiveData.h"
 #include "NkCubeAtlas.h" // le cube : NkBuildCubeData
 #include "NKPlatform/NkEnv.h"

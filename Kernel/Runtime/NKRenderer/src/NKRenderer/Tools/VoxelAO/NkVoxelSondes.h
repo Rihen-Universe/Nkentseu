@@ -1,34 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKVOXELSONDES_H__
-#define __NKENTSEU_NKRENDERER_NKVOXELSONDES_H__
 /**
  * @file NkVoxelSondes.h
  * @brief Les sondes remplies par la grille de voxels, pour qu'une pièce sans lumière précalculée ne sorte pas
  *        plus claire qu'avec.
+ * @details Le défaut (Rodolf, 21/12 : « noge coter lumiere eteint n'est pas sombre ») : sans lumière précalculée, une pièce
+ *          était PLUS claire qu'avec. Une case de la grille ne porte qu'UNE radiance ; un mur mince y a ses deux faces, et les
+ *          cônes du nuanceur lisaient, du dedans, celle de la face au soleil ; les niveaux réduits de la grille y ajoutent le
+ *          dehors entier.
+ *
+ *          Ici, une radiance PAR FACE (six sens par case : chaque côté du mur a la sienne) et des rayons qui suivent la grille
+ *          case par case, sans filtrage : le premier mur touché arrête le rayon, et c'est le côté tourné vers lui qui répond.
+ *            1. les triangles de la grille donnent les faces : leur aire, leur plan, leur albédo ;
+ *            2. chaque face reçoit ses lumières (ombre par rayon), puis le ciel et les autres faces (`passes` rebonds) ;
+ *            3. les sondes d'irradiance de NKRenderer (NkSondesIrradiance.h, le même volume, le même nuanceur NkSondes.glsli)
+ *               sont remplies par ces rayons au lieu du traceur de chemins : quelques dizaines de millisecondes au lieu d'une
+ *               cuisson.
+ *          Tout est au processeur, en parallèle ; aucun nuanceur ne change.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkVoxelSondes.h — (21/12/2026) LES SONDES REMPLIES PAR LA GRILLE DE VOXELS
-//
-// Le défaut (Rodolf, 21/12 : « noge coter lumiere eteint n'est pas sombre ») : sans lumière précalculée, une pièce
-// était PLUS claire qu'avec. Une case de la grille ne porte qu'UNE radiance ; un mur mince y a ses deux faces, et les
-// cônes du nuanceur lisaient, du dedans, celle de la face au soleil ; les niveaux réduits de la grille y ajoutent le
-// dehors entier.
-//
-// Ici, une radiance PAR FACE (six sens par case : chaque côté du mur a la sienne) et des rayons qui suivent la grille
-// case par case, sans filtrage : le premier mur touché arrête le rayon, et c'est le côté tourné vers lui qui répond.
-//   1. les triangles de la grille donnent les faces : leur aire, leur plan, leur albédo ;
-//   2. chaque face reçoit ses lumières (ombre par rayon), puis le ciel et les autres faces (`passes` rebonds) ;
-//   3. les sondes d'irradiance de NKRenderer (NkSondesIrradiance.h, le même volume, le même nuanceur NkSondes.glsli)
-//      sont remplies par ces rayons au lieu du traceur de chemins : quelques dizaines de millisecondes au lieu d'une
-//      cuisson.
-// Tout est au processeur, en parallèle ; aucun nuanceur ne change.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKVOXELSONDES_H__
+#define __NKENTSEU_NKRENDERER_NKVOXELSONDES_H__
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKRenderer/Core/NkRendererTypes.h"

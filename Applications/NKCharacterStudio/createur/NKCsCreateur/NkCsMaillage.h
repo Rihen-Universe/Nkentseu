@@ -1,20 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/createur/NKCsCreateur/NkCsMaillage.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LE CORPS VU PAR LE CREATEUR : UN MAILLAGE, SES NORMALES, UNE GRILLE DE TRIANGLES (24/12/2026)
-// =============================================================================
-//  Le createur de cheveux (NkCsMeches.h) et ses suivants (pilosite, vetements) ont besoin du corps sous trois formes :
-//    1. ses sommets et ses triangles (un .obj du studio : metres, Y en haut, face vers +Z ; les polygones sont coupes en
-//       eventail) ;
-//    2. ses normales par sommet (moyenne des normales des faces, ponderee par l'aire) ;
-//    3. une GRILLE uniforme de triangles, pour trouver le point de la peau le plus proche d'un point de l'espace et dire
-//       s'il est dehors ou dedans (le signe du produit scalaire avec la normale interpolee au point trouve).
-//  Le point le plus proche sur un triangle : la methode par regions de Voronoi (Ericson, « Real-Time Collision
-//  Detection », 2005, § 5.1.5), ecrite ici.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsMaillage.h
+ * @brief LE CORPS VU PAR LE CREATEUR : UN MAILLAGE, SES NORMALES, UNE GRILLE DE TRIANGLES (24/12/2026)
+ * @details Le createur de cheveux (NkCsMeches.h) et ses suivants (pilosite, vetements) ont besoin du corps sous trois formes :
+ *            1. ses sommets et ses triangles (un .obj du studio : metres, Y en haut, face vers +Z ; les polygones sont coupes en
+ *               eventail) ;
+ *            2. ses normales par sommet (moyenne des normales des faces, ponderee par l'aire) ;
+ *            3. une GRILLE uniforme de triangles, pour trouver le point de la peau le plus proche d'un point de l'espace et dire
+ *               s'il est dehors ou dedans (le signe du produit scalaire avec la normale interpolee au point trouve).
+ *          Le point le plus proche sur un triangle : la methode par regions de Voronoi (Ericson, « Real-Time Collision
+ *          Detection », 2005, § 5.1.5), ecrite ici.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKContainers/Sequential/NkVector.h"

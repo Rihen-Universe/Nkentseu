@@ -1,28 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// test_preview.cpp : le banc de l'aperçu d'un effet, instantané et résumé (critères A1 à A5).
-// (NKVFXCore, 11/12/2026 : la carte d'un effet dans le navigateur de contenu)
-// =============================================================================
-// LE BANC DE L'APERÇU d'un effet (NkVfxPreview.h). Critères ÉCRITS AVANT LA MESURE ; deux contre-épreuves du CODE
-// vivent dans NkVfxPreview.cpp (NK_WS_MUTATION) :
-//   A1 DÉTERMINISTE : l'effet neuf donne deux fois les mêmes octets ; NÉGATIF : une autre graine du système change
-//      au moins une position ;
-//   A2 LE MOUVEMENT EXACT : un émetteur ponctuel, sans dispersion, vitesse 1 vers le haut, vie 1 : la particule k est à
-//      y = t (t = (k + 0,5)/n) ; avec gravité 2, y = t - t² ; avec frein 1, y = 1 - exp(-t) (1e-5 près) ;
-//      CONTRE-ÉPREUVE : vfx-apercu-immobile le rougit ;
-//   A3 LA RÉPARTITION : deux émetteurs de débit 10 et 30 (vie 1) donnent 10 et 30 points ; bornés à 20, 5 et 15 ; le
-//      plafond du système (8) borne le total ; un émetteur muet (débit 0, rafale 0) n'en a aucun ;
-//      CONTRE-ÉPREUVE : vfx-apercu-premier-emetteur le rougit ;
-//   A4 LA VIE : la couleur va du début au milieu puis à la fin, la taille du début à la fin ; la boîte contient chaque
-//      point, rayon compris, et touche les extrêmes ;
-//   A5 LE RÉSUMÉ : « 3 émetteurs · traînée, lumière », « 1 émetteur · distorsion », « aucun émetteur » ; NÉGATIF : un
-//      tampon trop petit rend 0 et une chaîne vide ;
-//   A6 L'EFFET NEUF : écrit puis relu par le format (un émetteur « etincelles »), son instantané a des points et leur
-//      boîte monte (centre au-dessus de l'origine : des étincelles qui montent).
-// =============================================================================
+/**
+ * @file test_preview.cpp
+ * @brief le banc de l'aperçu d'un effet, instantané et résumé (critères A1 à A5).
+ *        (NKVFXCore, 11/12/2026 : la carte d'un effet dans le navigateur de contenu)
+ * @details LE BANC DE L'APERÇU d'un effet (NkVfxPreview.h). Critères ÉCRITS AVANT LA MESURE ; deux contre-épreuves du CODE
+ *          vivent dans NkVfxPreview.cpp (NK_WS_MUTATION) :
+ *            A1 DÉTERMINISTE : l'effet neuf donne deux fois les mêmes octets ; NÉGATIF : une autre graine du système change
+ *               au moins une position ;
+ *            A2 LE MOUVEMENT EXACT : un émetteur ponctuel, sans dispersion, vitesse 1 vers le haut, vie 1 : la particule k est à
+ *               y = t (t = (k + 0,5)/n) ; avec gravité 2, y = t - t² ; avec frein 1, y = 1 - exp(-t) (1e-5 près) ;
+ *               CONTRE-ÉPREUVE : vfx-apercu-immobile le rougit ;
+ *            A3 LA RÉPARTITION : deux émetteurs de débit 10 et 30 (vie 1) donnent 10 et 30 points ; bornés à 20, 5 et 15 ; le
+ *               plafond du système (8) borne le total ; un émetteur muet (débit 0, rafale 0) n'en a aucun ;
+ *               CONTRE-ÉPREUVE : vfx-apercu-premier-emetteur le rougit ;
+ *            A4 LA VIE : la couleur va du début au milieu puis à la fin, la taille du début à la fin ; la boîte contient chaque
+ *               point, rayon compris, et touche les extrêmes ;
+ *            A5 LE RÉSUMÉ : « 3 émetteurs · traînée, lumière », « 1 émetteur · distorsion », « aucun émetteur » ; NÉGATIF : un
+ *               tampon trop petit rend 0 et une chaîne vide ;
+ *            A6 L'EFFET NEUF : écrit puis relu par le format (un émetteur « etincelles »), son instantané a des points et leur
+ *               boîte monte (centre au-dessus de l'origine : des étincelles qui montent).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

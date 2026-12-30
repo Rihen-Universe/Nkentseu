@@ -1,14 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkRenderer2DDemo.cpp
-// Démo NKRenderer v4.0 — rendu 2D fonctionnel
-//
-// Illustre :
-//   • Initialisation de NkRenderer au-dessus de NkIDevice
-//   • Rendu 2D : rectangles, cercles, lignes, sprites
-//   • Texte via NkTextRenderer
-//   • Boucle de frame correcte sans NkISwapchain (device gère tout)
-// =============================================================================
+/**
+ * @file NkRenderer2DDemo.cpp
+ * @brief Démo NKRenderer v4.0 — rendu 2D fonctionnel
+ * @details Illustre :
+ *          • Initialisation de NkRenderer au-dessus de NkIDevice
+ *          • Rendu 2D : rectangles, cercles, lignes, sprites
+ *          • Texte via NkTextRenderer
+ *          • Boucle de frame correcte sans NkISwapchain (device gère tout)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/NKMain.h"
 #include "NKWindow/Core/NkWindow.h"

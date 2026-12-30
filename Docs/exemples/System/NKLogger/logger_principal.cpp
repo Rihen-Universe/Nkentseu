@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : NkLogger, d'après les fragments de NkLogger.h (a_compiler/NkLogger.md)
-// rendus compilables : plusieurs sinks, formatage positionnel, style printf, messages simples, métadonnées de source,
-// niveau et activation, logger global, macros NK_LOG_*.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à logger_principal.attendu.
-// Le motif est fixé sur chaque logger : le motif par défaut contient l'heure et le fil, qui changent à chaque course.
+/**
+ * @file logger_principal.cpp
+ * @brief Exemple de la documentation (NKLogger) : NkLogger, d'après les fragments de NkLogger.h (a_compiler/NkLogger.md)
+ *        rendus compilables : plusieurs sinks, formatage positionnel, style printf, messages simples, métadonnées de source,
+ *        niveau et activation, logger global, macros NK_LOG_*.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à logger_principal.attendu.
+ *          Le motif est fixé sur chaque logger : le motif par défaut contient l'heure et le fil, qui changent à chaque course.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLogger.h"
 #include "NKLogger/Sinks/NkConsoleSink.h"

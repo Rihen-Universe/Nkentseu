@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkSilkLtp.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La prédiction à long terme de SILK (LTP, RFC 6716 § 4.2.7.6), port fidèle de decode_pitch.c et de la
  *        partie LTP de decode_parameters.c.
  * @ingroup MediaModule
  * @note Retards de pitch par sous-trame (dictionnaires de contour selon la fréquence et la durée), coefficients du
  *       filtre LTP à 5 prises en Q14 (dictionnaires VQ), échelle LTP en Q14. Tables générées depuis la référence,
  *       exactes au bit.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

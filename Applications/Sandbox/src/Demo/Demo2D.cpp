@@ -1,14 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Demo2D.cpp  — Demo 1
-//
-// Demonstration de Render2D avec lighting 2D (Phase E) :
-//   - Config For2D : RENDER2D + TEXT + UI + OVERLAY uniquement
-//   - 3 point lights colorees qui orbitent autour du centre
-//   - Sphere centrale + sprites peripheriques en mode LIT (recoivent le lighting)
-//   - UI/text en mode UNLIT (ignore le lighting)
-//   - Sprite anime + grille de fond + panels
-// =============================================================================
+/**
+ * @file Demo2D.cpp
+ * @brief Demo 1
+ * @details Demonstration de Render2D avec lighting 2D (Phase E) :
+ *          - Config For2D : RENDER2D + TEXT + UI + OVERLAY uniquement
+ *          - 3 point lights colorees qui orbitent autour du centre
+ *          - Sphere centrale + sprites peripheriques en mode LIT (recoivent le lighting)
+ *          - UI/text en mode UNLIT (ignore le lighting)
+ *          - Sprite anime + grille de fond + panels
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 #include "NKWindow/Core/NkWESystem.h" // NkEvents()
 #include "NKEvent/NkEventSystem.h"

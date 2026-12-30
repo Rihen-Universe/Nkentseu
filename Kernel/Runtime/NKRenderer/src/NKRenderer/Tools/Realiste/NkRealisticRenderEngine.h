@@ -1,38 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkRealisticRenderEngine.h
+ * @brief L'API du rendu réaliste dans le moteur, appelable par toute application 3D sans connaître NKCraft.
+ * @details (13/11/2026) L'API DU RENDU REALISTE DANS LE MOTEUR. Rodolf (13/11) : « ces systemes de rendu seront
+ *          utilises dans toutes nos applications 3D : Noge, NKScena, NKAnima, etc. ». Ce que NKCraft calculait lui-meme
+ *          (NKCraft/Render/NkRealisticRender.cpp) et qu'une autre application doit pouvoir appeler SANS connaitre NKCraft :
+ *            - l'effet d'une ambiance prereglee (soleil, ciel, lampes, exposition, etalonnage, echantillons minimum) ;
+ *            - le soleil du temps reel (direction, couleur par la transmission de l'air, intensite) ;
+ *            - la nuit du temps reel (ciel cache, fond de nuit, pas d'IBL du ciel, ciel procedural presque noir, vitre en
+ *              miroir sombre) et l'ambiance (IBL) qui en decoule ;
+ *            - la cle d'exposition du temps reel (x 1,5 : NkClaySettings.h, kNkClayRealtimeKey).
+ *          Le moteur CALCULE ; l'HOTE (NKCraft par NkDemo3DHost, demain Noge, NKScena, NkAnimaEditor par leur NkRenderer de
+ *          vue) APPLIQUE. Le traceur (NkTraceurChemins / NkTraceurGPU), la finition, le debruiteur et le volumetrique sont
+ *          deja dans le moteur (Tools/PathTracer).
+ *
+ *          OU CHAQUE APPLICATION S'Y BRANCHERA (ecrit, pas fait) :
+ *            - Noge : sa vue (NkRenderer) applique NkRrRealtimeSun / NkRrRealtimeNight a son ciel et a son IBL ; un
+ *              adaptateur ECS (maillages + materiaux) -> NkScArchviz donne la scene au traceur (NkTcPreparer / NkTcRendre) ;
+ *            - NKScena : idem depuis son graphe de scene ; le rendu final hors ligne par le traceur ;
+ *            - NkAnimaEditor : la vue d'animation applique les ambiances ; une image du personnage par le traceur.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKREALISTICRENDERENGINE_H__
 #define __NKENTSEU_NKRENDERER_NKREALISTICRENDERENGINE_H__
-/**
- * @file NkRealisticRenderEngine.h
- * @brief L'API du rendu réaliste dans le moteur, appelable par toute application 3D sans connaître NKCraft.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkRealisticRenderEngine.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (13/11/2026) L'API DU RENDU REALISTE DANS LE MOTEUR. Rodolf (13/11) : « ces systemes de rendu seront
-// utilises dans toutes nos applications 3D : Noge, NKScena, NKAnima, etc. ». Ce que NKCraft calculait lui-meme
-// (NKCraft/Render/NkRealisticRender.cpp) et qu'une autre application doit pouvoir appeler SANS connaitre NKCraft :
-//   - l'effet d'une ambiance prereglee (soleil, ciel, lampes, exposition, etalonnage, echantillons minimum) ;
-//   - le soleil du temps reel (direction, couleur par la transmission de l'air, intensite) ;
-//   - la nuit du temps reel (ciel cache, fond de nuit, pas d'IBL du ciel, ciel procedural presque noir, vitre en
-//     miroir sombre) et l'ambiance (IBL) qui en decoule ;
-//   - la cle d'exposition du temps reel (x 1,5 : NkClaySettings.h, kNkClayRealtimeKey).
-// Le moteur CALCULE ; l'HOTE (NKCraft par NkDemo3DHost, demain Noge, NKScena, NkAnimaEditor par leur NkRenderer de
-// vue) APPLIQUE. Le traceur (NkTraceurChemins / NkTraceurGPU), la finition, le debruiteur et le volumetrique sont
-// deja dans le moteur (Tools/PathTracer).
-//
-// OU CHAQUE APPLICATION S'Y BRANCHERA (ecrit, pas fait) :
-//   - Noge : sa vue (NkRenderer) applique NkRrRealtimeSun / NkRrRealtimeNight a son ciel et a son IBL ; un
-//     adaptateur ECS (maillages + materiaux) -> NkScArchviz donne la scene au traceur (NkTcPreparer / NkTcRendre) ;
-//   - NKScena : idem depuis son graphe de scene ; le rendu final hors ligne par le traceur ;
-//   - NkAnimaEditor : la vue d'animation applique les ambiances ; une image du personnage par le traceur.
-// -----------------------------------------------------------------------------
 
 #include "NKCore/NkTypes.h"
 #include "NKRenderer/Tools/Realiste/NkAmbiances.h"

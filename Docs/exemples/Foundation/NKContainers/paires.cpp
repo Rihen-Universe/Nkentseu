@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKContainers) : NkPair et NkTuple, regrouper des valeurs.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à paires.attendu.
+/**
+ * @file paires.cpp
+ * @brief Exemple de la documentation (NKContainers) : NkPair et NkTuple, regrouper des valeurs.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à paires.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKContainers/Heterogeneous/NkPair.h"
 #include "NKContainers/Heterogeneous/NkTuple.h"

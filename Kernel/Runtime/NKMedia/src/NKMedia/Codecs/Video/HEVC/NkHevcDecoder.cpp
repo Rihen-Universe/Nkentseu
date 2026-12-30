@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Video/HEVC/NkHevcDecoder.cpp — brique 1 (NAL split + VPS/SPS/PPS).
-// =============================================================================
+/**
+ * @file NkHevcDecoder.cpp
+ * @brief brique 1 (NAL split + VPS/SPS/PPS).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Video/HEVC/NkHevcDecoder.h"
 // Lecteur de bits MSB-first + Exp-Golomb : IDENTIQUE bit pour bit à H.264 (même
 // convention u(n)/ue(v)/se(v), même RBSP anti-émulation) — réutilisé tel quel

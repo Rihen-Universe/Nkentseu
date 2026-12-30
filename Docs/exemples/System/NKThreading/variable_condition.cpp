@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkConditionVariable, d'après les fragments de
-// NkConditionVariable.h (a_compiler/NkConditionVariable.md) rendus compilables : producteur et consommateur,
-// attente avec délai, diffusion d'un changement de configuration, échéance absolue, changement de phase,
-// bonnes pratiques, planificateur de tâches.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à variable_condition.attendu.
+/**
+ * @file variable_condition.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkConditionVariable, d'après les fragments de
+ *        NkConditionVariable.h (a_compiler/NkConditionVariable.md) rendus compilables : producteur et consommateur,
+ *        attente avec délai, diffusion d'un changement de configuration, échéance absolue, changement de phase,
+ *        bonnes pratiques, planificateur de tâches.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à variable_condition.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkMutex.h"

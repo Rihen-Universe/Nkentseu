@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkVideoReader.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Lecture d'une vidéo image par image (démultiplexage puis décodage en RGBA8), le pendant de NkVideoWriter.
  * @ingroup MediaModule
  * @note Conteneurs : AVI, MOV et MP4, WebM et Matroska, IVF, TS et M2TS, FLV, Ogg, flux élémentaires MPEG-2 et
  *       HEVC, et un dossier d'images PNG, JPEG ou BMP joué comme une vidéo. Codecs : MJPEG, RGB brut, H.264, HEVC,
  *       VP8, VP9, AV1, MPEG-2, Theora. La couleur suit ce que dit le flux pour H.264 et VP9 (14/12/2026,
  *       unkeny-video, V1). L'ancien en-tête annonçait H.264 « à venir » : il est lu depuis.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

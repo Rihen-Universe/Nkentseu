@@ -1,31 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file DemoCamera.h
+ * @brief Adapter input -> NkOrbitCameraController3D pour les demos.
+ * @details Hook NkEvent souris/clavier et delegue les deltas au controller renderer.
+ *          NKRenderer reste independant de NKEvent : c'est ce wrapper Sandbox-side qui
+ *          fait le pont. Pour reutiliser dans une autre app, refaire un wrapper similaire
+ *          (ou hooker directement depuis le code application).
+ *
+ *          Mode orbit (defaut) :
+ *            - Souris LEFT drag       : Rotate(yaw/pitch)
+ *            - Souris MIDDLE/RIGHT    : Pan target
+ *            - Mouse wheel            : Zoom
+ *            - WASD / fleches         : MoveCameraRelative dans plan XZ
+ *            - Q/E ou PAGE_UP/DOWN    : MoveCameraRelative en Y
+ *            - T                      : toggle auto-orbit
+ *            - HOME                   : Recenter
+ *
+ *          Usage :
+ *            demo::DemoCamera cam;
+ *            cam.Controller().SetCenter({0,0.5f,0}, 9.f, 0.f, -0.2f);
+ *            cam.Controller().SetAutoOrbit(true);
+ *            cam.InstallEvents();
+ *            // dans Frame() :
+ *            cam.Update(dt);
+ *            cam.Controller().Apply(myCamera3D);   // met a jour pos/target
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// DemoCamera.h — Adapter input -> NkOrbitCameraController3D pour les demos.
-//
-// Hook NkEvent souris/clavier et delegue les deltas au controller renderer.
-// NKRenderer reste independant de NKEvent : c'est ce wrapper Sandbox-side qui
-// fait le pont. Pour reutiliser dans une autre app, refaire un wrapper similaire
-// (ou hooker directement depuis le code application).
-//
-// Mode orbit (defaut) :
-//   - Souris LEFT drag       : Rotate(yaw/pitch)
-//   - Souris MIDDLE/RIGHT    : Pan target
-//   - Mouse wheel            : Zoom
-//   - WASD / fleches         : MoveCameraRelative dans plan XZ
-//   - Q/E ou PAGE_UP/DOWN    : MoveCameraRelative en Y
-//   - T                      : toggle auto-orbit
-//   - HOME                   : Recenter
-//
-// Usage :
-//   demo::DemoCamera cam;
-//   cam.Controller().SetCenter({0,0.5f,0}, 9.f, 0.f, -0.2f);
-//   cam.Controller().SetAutoOrbit(true);
-//   cam.InstallEvents();
-//   // dans Frame() :
-//   cam.Update(dt);
-//   cam.Controller().Apply(myCamera3D);   // met a jour pos/target
-// =============================================================================
 #include "DemoCommon.h"
 #include "NKRenderer/Core/NkCameraController.h"
 #include "NKWindow/Core/NkWESystem.h" // NkEvents()

@@ -1,44 +1,39 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKMESHNETTOYAGE_H__
-#define __NKENTSEU_NKRENDERER_NKMESHNETTOYAGE_H__
 /**
  * @file NkMeshNettoyage.h
  * @brief Le nettoyage d'un nuage de points ou d'un maillage bruité (reconstruction, générateurs, scans) : points
  *        isolés, lissage et autres opérations.
+ * @details NETTOYER un nuage de points ou un maillage bruite (reconstruction
+ *                   video/photo, sorties de generateurs, scans) : points isoles, lissage
+ *                   qui garde les aretes, projection sur une surface lisse.
+ *
+ *          POURQUOI CE MODULE (Rodolf, 18/11/2026 : « tout de suite ou des que possible »)
+ *            Une sortie de reconstruction arrive avec du bruit et des points perdus. La
+ *            comparer a NKAvatar ou la retopologier sans la nettoyer, c'est mesurer le
+ *            bruit. Trois operations NON nodales (le nodal viendra par-dessus) :
+ *              1. NkPointsIsoles     : Statistical Outlier Removal ;
+ *              2. NkLisserAretes     : filtrage bilateral des normales + sommets ;
+ *              3. NkProjeterMLS      : Moving Least Squares, plan ou polynome local.
+ *
+ *          DEUX ETAGES
+ *            - TABLEAUX : positions (+ faces en CSR pour le lissage). Aucun maillage
+ *              d'edition : c'est ce que le banc, un nuage de points ou un autre module
+ *              appelle.
+ *            - ENVELOPPES NkEdit* : agissent sur la SELECTION d'un NkEditMesh, sur
+ *              l'IDENTITE SOUDEE (BuildVertexMerge). Sans soudure, les 3 copies d'un coin
+ *              de cube partiraient chacune de leur cote. C'est ce que la commande
+ *              d'edition appelle (annulable, rejouable).
+ *
+ *          L'ALGORITHME EST A NOUS. Open3D (MIT) pourrait servir de JUGE exterieur, dans
+ *          un outil a part, jamais ici. CPU pur, aucun std::, grille spatiale O(N).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// -----------------------------------------------------------------------------
-// @File    NkMeshNettoyage.h
-// @Brief   NETTOYER un nuage de points ou un maillage bruite (reconstruction
-//          video/photo, sorties de generateurs, scans) : points isoles, lissage
-//          qui garde les aretes, projection sur une surface lisse.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// POURQUOI CE MODULE (Rodolf, 18/11/2026 : « tout de suite ou des que possible »)
-//   Une sortie de reconstruction arrive avec du bruit et des points perdus. La
-//   comparer a NKAvatar ou la retopologier sans la nettoyer, c'est mesurer le
-//   bruit. Trois operations NON nodales (le nodal viendra par-dessus) :
-//     1. NkPointsIsoles     : Statistical Outlier Removal ;
-//     2. NkLisserAretes     : filtrage bilateral des normales + sommets ;
-//     3. NkProjeterMLS      : Moving Least Squares, plan ou polynome local.
-//
-// DEUX ETAGES
-//   - TABLEAUX : positions (+ faces en CSR pour le lissage). Aucun maillage
-//     d'edition : c'est ce que le banc, un nuage de points ou un autre module
-//     appelle.
-//   - ENVELOPPES NkEdit* : agissent sur la SELECTION d'un NkEditMesh, sur
-//     l'IDENTITE SOUDEE (BuildVertexMerge). Sans soudure, les 3 copies d'un coin
-//     de cube partiraient chacune de leur cote. C'est ce que la commande
-//     d'edition appelle (annulable, rejouable).
-//
-// L'ALGORITHME EST A NOUS. Open3D (MIT) pourrait servir de JUGE exterieur, dans
-// un outil a part, jamais ici. CPU pur, aucun std::, grille spatiale O(N).
-// -----------------------------------------------------------------------------
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMESHNETTOYAGE_H__
+#define __NKENTSEU_NKRENDERER_NKMESHNETTOYAGE_H__
 
 #include "NKRenderer/Mesh/NkEditMesh.h"
 #include "NKRenderer/Mesh/NkMeshNettoyageParams.h"

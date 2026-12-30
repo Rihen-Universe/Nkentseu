@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : NkNullSink, d'après les fragments de Sinks/NkNullSink.h
-// (a_compiler/NkNullSink.md) rendus compilables : désactiver la journalisation, tests sans effet de bord, mesure sans
-// journal, bascule à l'exécution, choix d'un sink par réglage, vérification du « ne rien faire ».
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à sink_nul.attendu.
+/**
+ * @file sink_nul.cpp
+ * @brief Exemple de la documentation (NKLogger) : NkNullSink, d'après les fragments de Sinks/NkNullSink.h
+ *        (a_compiler/NkNullSink.md) rendus compilables : désactiver la journalisation, tests sans effet de bord, mesure sans
+ *        journal, bascule à l'exécution, choix d'un sink par réglage, vérification du « ne rien faire ».
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à sink_nul.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLogger.h"
 #include "NKLogger/Sinks/NkNullSink.h"

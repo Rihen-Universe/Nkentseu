@@ -1,15 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkRealisticRenderBench.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (13/11/2026) LE BANC SANS FENETRE ET SANS NKCraft du rendu realiste du moteur : la preuve que l'API sert a une
-// autre application (Rodolf, 13/11 : Noge, NKScena, NKAnima...). Une scene programmee -- un sol de 20 m, une boite
-// d'un metre --, trois ambiances (jour, couchant, nuit) posees par NkRrSetTracerAmbience, trois images au traceur
-// sur le processeur. Aucune fenetre, aucune carte graphique.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkRealisticRenderBench.cpp
+ * @brief (13/11/2026) LE BANC SANS FENETRE ET SANS NKCraft du rendu realiste du moteur : la preuve que l'API sert a une
+ *        autre application (Rodolf, 13/11 : Noge, NKScena, NKAnima...). Une scene programmee -- un sol de 20 m, une boite
+ *        d'un metre --, trois ambiances (jour, couchant, nuit) posees par NkRrSetTracerAmbience, trois images au traceur
+ *        sur le processeur. Aucune fenetre, aucune carte graphique.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Tools/Realiste/NkRealisticRenderEngine.h"
 #include "NKRenderer/Tools/PathTracer/NkPathTracerCore.h"

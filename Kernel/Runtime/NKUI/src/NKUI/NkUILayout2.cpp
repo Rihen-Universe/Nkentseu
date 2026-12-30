@@ -1,12 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
- * @File    NkUILayout2.cpp
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @Brief   SaveLayout/LoadLayout, ColorPicker complet, NKFont intégration,
- *          NkUIOpenGLRenderer.
+ * @file NkUILayout2.cpp
+ * @brief SaveLayout/LoadLayout, ColorPicker complet, NKFont intégration,
+ *        NkUIOpenGLRenderer.
+ * @details AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 /*

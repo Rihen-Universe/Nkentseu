@@ -1,16 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSPHSolver.cpp — DFSPH (Bender & Koschier 2015), voir NkSPHSolver.h.
-// Grille uniforme O(N), noyau cubique, fantômes de paroi (Akinci), deux
-// projections par sous-pas (divergence nulle, densité constante), XSPH.
-// Aucune allocation par pas en régime établi : les tampons se réutilisent.
-//
-// Historique mesuré (04/09) : le WCSPH explicite (poly6/spiky, p = k (rho-rho0),
-// puis fantômes + Monaghan) s'éjectait au lieu de se comprimer, pire à chaque
-// cran de raideur (k 200 -> 3000), immobile sans gravité -- la formulation.
-// =============================================================================
+/**
+ * @file NkSPHSolver.cpp
+ * @brief DFSPH (Bender & Koschier 2015), voir NkSPHSolver.h.
+ * @details Grille uniforme O(N), noyau cubique, fantômes de paroi (Akinci), deux
+ *          projections par sous-pas (divergence nulle, densité constante), XSPH.
+ *          Aucune allocation par pas en régime établi : les tampons se réutilisent.
+ *
+ *          Historique mesuré (04/09) : le WCSPH explicite (poly6/spiky, p = k (rho-rho0),
+ *          puis fantômes + Monaghan) s'éjectait au lieu de se comprimer, pire à chaque
+ *          cran de raideur (k 200 -> 3000), immobile sans gravité -- la formulation.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSPHSolver.h"
 #include "NkSPHStoreGPU.h"
 #include "NkVFXSystem.h"

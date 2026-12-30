@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKMath) : les couleurs NkColor (huit bits par canal), NkColorF et NkHSV.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à couleurs.attendu.
+/**
+ * @file couleurs.cpp
+ * @brief Exemple de la documentation (NKMath) : les couleurs NkColor (huit bits par canal), NkColorF et NkHSV.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à couleurs.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKMath/NKMath.h"
 #include "NKContainers/String/NkPrint.h"

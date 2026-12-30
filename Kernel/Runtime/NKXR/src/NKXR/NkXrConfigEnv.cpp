@@ -1,23 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkXrConfigEnv.cpp
-// =============================================================================
-// Description :
-//   La couche « variables d'environnement » de NKXR, et RIEN d'autre. Elle
-//   pose des valeurs dans une NkXrSessionDesc que l'appelant possède déjà :
-//   les réglages restent donc pilotables par le code, l'environnement n'étant
-//   qu'un raccourci de développement.
-//
-// Caractéristiques :
-//   - Regroupée ICI, pas dispersée dans les backends : on lit d'un seul coup
-//     d'œil tout ce que l'environnement peut changer, et un backend ne peut
-//     plus « aller chercher » un réglage en douce derrière le dos de l'app.
-//   - Une variable ABSENTE ne touche à rien : la valeur venue du code survit.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkXrConfigEnv.cpp
+ * @brief La couche « variables d'environnement » de NKXR, et RIEN d'autre. Elle
+ * @details pose des valeurs dans une NkXrSessionDesc que l'appelant possède déjà :
+ *            les réglages restent donc pilotables par le code, l'environnement n'étant
+ *            qu'un raccourci de développement.
+ *
+ *          Caractéristiques :
+ *            - Regroupée ICI, pas dispersée dans les backends : on lit d'un seul coup
+ *              d'œil tout ce que l'environnement peut changer, et un backend ne peut
+ *              plus « aller chercher » un réglage en douce derrière le dos de l'app.
+ *            - Une variable ABSENTE ne touche à rien : la valeur venue du code survit.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKXR/NkIXrBackend.h"
 

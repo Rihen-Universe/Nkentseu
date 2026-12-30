@@ -1,28 +1,24 @@
+/**
+ * @file NkSceneContext.h
+ * @brief Le contexte d'une image de rendu 3D (caméra, lumières, IBL, brouillard, temps), passé à
+ *        NkRender3D::BeginScene.
+ * @details NKRenderer v5.0  (Core/)
+ *
+ *          Contexte d'une frame de rendu 3D : camera, lumieres, IBL, fog, time.
+ *          Fourni par l'utilisateur a NkRender3D::BeginScene(ctx).
+ *
+ *          Vit dans Core car c'est l'input contract du renderer 3D, et non un detail
+ *          d'implementation de NkRender3D. Les sous-systemes (Shadow, VFX, Animation)
+ *          peuvent egalement le consommer pour rester synchronises.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKSCENECONTEXT_H__
 #define __NKENTSEU_NKRENDERER_NKSCENECONTEXT_H__
-// =============================================================================
-// NkSceneContext.h  — NKRenderer v5.0  (Core/)
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
-// Contexte d'une frame de rendu 3D : camera, lumieres, IBL, fog, time.
-// Fourni par l'utilisateur a NkRender3D::BeginScene(ctx).
-//
-// Vit dans Core car c'est l'input contract du renderer 3D, et non un detail
-// d'implementation de NkRender3D. Les sous-systemes (Shadow, VFX, Animation)
-// peuvent egalement le consommer pour rester synchronises.
-// =============================================================================
-/**
- * @file NkSceneContext.h
- * @brief Le contexte d'une image de rendu 3D (caméra, lumières, IBL, brouillard, temps), passé à
- * NkRender3D::BeginScene.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
 #include "NkRendererTypes.h"
 #include "NkCamera.h"
 

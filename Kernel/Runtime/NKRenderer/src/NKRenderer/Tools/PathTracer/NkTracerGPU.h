@@ -1,37 +1,27 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKTRACERGPU_H__
-#define __NKENTSEU_NKRENDERER_NKTRACERGPU_H__
 /**
  * @file NkTracerGPU.h
  * @brief Le traceur de chemins sur la carte graphique : la même image que NkTraceurChemins, sur la même scène
  *        préparée.
+ * @details Rodolf (09/11) : « pourquoi le notre n'est pas calcule sur la carte graphique ?
+ *          on doit pouvoir choisir si on fait le rendu sur la carte graphique ou le
+ *          processeur. » Ce module rend la MEME image que NkTraceurChemins (processeur) :
+ *          la meme scene preparee (NkTcEmpaqueter : le meme BVH, les memes matieres, les
+ *          memes cartes, les memes sources), le meme algorithme ecrit en nuanceur de calcul
+ *          NkSL (chemin, NEE soleil + RIS, GGX, verre, roulette russe, ecretage), et la
+ *          meme fin (NkTcFinaliserSommes : le meme debruiteur, la meme exposition).
+ *          Seul le tirage aleatoire differe (PCG 32 bits par echantillon) : les deux images
+ *          se rejoignent a convergence. Trois tampons : la scene (vec4), les cartes (uint),
+ *          la sortie (vec4) -- DX11 n'a que huit vues UAV.
+ *          Le lancer de rayons materiel (DXR, Vulkan RT) viendra quand le dorsal l'offrira.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkTracerGPU.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LE TRACEUR DE CHEMINS SUR LA CARTE GRAPHIQUE (10/11/2026)
-// =============================================================================
-//  Rodolf (09/11) : « pourquoi le notre n'est pas calcule sur la carte graphique ?
-//  on doit pouvoir choisir si on fait le rendu sur la carte graphique ou le
-//  processeur. » Ce module rend la MEME image que NkTraceurChemins (processeur) :
-//  la meme scene preparee (NkTcEmpaqueter : le meme BVH, les memes matieres, les
-//  memes cartes, les memes sources), le meme algorithme ecrit en nuanceur de calcul
-//  NkSL (chemin, NEE soleil + RIS, GGX, verre, roulette russe, ecretage), et la
-//  meme fin (NkTcFinaliserSommes : le meme debruiteur, la meme exposition).
-//  Seul le tirage aleatoire differe (PCG 32 bits par echantillon) : les deux images
-//  se rejoignent a convergence. Trois tampons : la scene (vec4), les cartes (uint),
-//  la sortie (vec4) -- DX11 n'a que huit vues UAV.
-//  Le lancer de rayons materiel (DXR, Vulkan RT) viendra quand le dorsal l'offrira.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKTRACERGPU_H__
+#define __NKENTSEU_NKRENDERER_NKTRACERGPU_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKRenderer/Tools/PathTracer/NkPathTracerCore.h"

@@ -1,31 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKMESHLOADERUTIL_H__
-#define __NKENTSEU_NKRENDERER_NKMESHLOADERUTIL_H__
 /**
  * @file NkMeshLoaderUtil.h
  * @brief Les aides partagées par les chargeurs de maillage (OBJ, STL, PLY, FBX) : lecture des nombres à la main,
  *        couleurs, englobant et normales lisses.
+ * @details NKRenderer (Mesh/)
+ *
+ *          Helpers partages par les loaders de maillage from-scratch (OBJ/STL/PLY/FBX).
+ *          Zero-STL : parsing de nombres a la main sur curseur const char* (PAS d'atof/
+ *          strtod), packing couleur, calcul d'englobant et de normales lisses.
+ *
+ *          Format CPU commun : NkGLTFMeshData (cf. NkGLTFLoader.h) sert d'echange pour
+ *          TOUS les formats (vertices interleaves NkVertex3D + indices + sous-meshes +
+ *          materiaux/images). Les champs glTF-specifiques (skinning/nodes/animations)
+ *          restent vides pour les formats statiques.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkMeshLoaderUtil.h — NKRenderer (Mesh/)
-//
-// Helpers partages par les loaders de maillage from-scratch (OBJ/STL/PLY/FBX).
-// Zero-STL : parsing de nombres a la main sur curseur const char* (PAS d'atof/
-// strtod), packing couleur, calcul d'englobant et de normales lisses.
-//
-// Format CPU commun : NkGLTFMeshData (cf. NkGLTFLoader.h) sert d'echange pour
-// TOUS les formats (vertices interleaves NkVertex3D + indices + sous-meshes +
-// materiaux/images). Les champs glTF-specifiques (skinning/nodes/animations)
-// restent vides pour les formats statiques.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMESHLOADERUTIL_H__
+#define __NKENTSEU_NKRENDERER_NKMESHLOADERUTIL_H__
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include <cmath>
 

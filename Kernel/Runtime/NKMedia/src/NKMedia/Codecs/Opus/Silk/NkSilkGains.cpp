@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Opus/Silk/NkSilkGains.cpp
-// Port fidèle de libopus (tables_gain.c, decode_indices.c, gain_quant.c).
-// =============================================================================
+/**
+ * @file NkSilkGains.cpp
+ * @brief Port fidèle de libopus (tables_gain.c, decode_indices.c, gain_quant.c).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSilkGains.h"
 #include "NkSilkMath.h"
 

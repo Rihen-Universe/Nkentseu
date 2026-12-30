@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkBits, les opérations sur les bits, et les macros de masque.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à bits.attendu.
+/**
+ * @file bits.cpp
+ * @brief Exemple de la documentation (NKCore) : NkBits, les opérations sur les bits, et les macros de masque.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à bits.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkBits.h"
 #include "NKCore/NkTypeUtils.h"

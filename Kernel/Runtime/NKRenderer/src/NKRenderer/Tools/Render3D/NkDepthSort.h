@@ -1,37 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// NKRenderer/Tools/Render3D/NkDepthSort.h : le tri des dessins par
-// profondeur, STABLE et en temps lineaire, sans la bibliotheque standard.
-//
-// POURQUOI (sim-cabine, 12/11/2026). NkRender3D::SortDrawCalls triait mOpaque
-// et mTransparent par INSERTION, en recopiant des SortedDC entiers (un
-// NkDrawCall3D d'environ 400 octets, avec un NkVector) a chaque decalage :
-// O(n2) recopies lourdes. Mesure dans le demonstrateur CAMRAIL : 29 pieces de
-// cabine (les plus proches) soumises APRES ~430 pieces de decor remontaient
-// chacune toute la liste, ~2,5 ms par image.
-//
-// CE QUI EST TRIE : des CLES de 32 bits (la profondeur rendue triable en
-// entier) et des INDICES, jamais les dessins. Tri par base 256 (4 passes,
-// LSD) : chaque passe est stable, l'ordre d'arrivee departage donc les
-// profondeurs egales EXACTEMENT comme le faisait l'insertion (comparaison
-// stricte). Les dessins sont ensuite permutes une seule fois (cycles).
-//
-// Les NaN : l'insertion les traitait a sa facon (une comparaison fausse les
-// laisse en place) ; NkStableDepthSort refuse une liste qui en contient
-// et l'appelant garde alors l'ancien tri (meme resultat qu'avant, au bit pres).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkDepthSort.h
+ * @brief Le tri des dessins par profondeur, stable et en temps linéaire, sans la bibliothèque standard.
+ * @details POURQUOI (sim-cabine, 12/11/2026). NkRender3D::SortDrawCalls triait mOpaque
+ *          et mTransparent par INSERTION, en recopiant des SortedDC entiers (un
+ *          NkDrawCall3D d'environ 400 octets, avec un NkVector) a chaque decalage :
+ *          O(n2) recopies lourdes. Mesure dans le demonstrateur CAMRAIL : 29 pieces de
+ *          cabine (les plus proches) soumises APRES ~430 pieces de decor remontaient
+ *          chacune toute la liste, ~2,5 ms par image.
+ *
+ *          CE QUI EST TRIE : des CLES de 32 bits (la profondeur rendue triable en
+ *          entier) et des INDICES, jamais les dessins. Tri par base 256 (4 passes,
+ *          LSD) : chaque passe est stable, l'ordre d'arrivee departage donc les
+ *          profondeurs egales EXACTEMENT comme le faisait l'insertion (comparaison
+ *          stricte). Les dessins sont ensuite permutes une seule fois (cycles).
+ *
+ *          Les NaN : l'insertion les traitait a sa facon (une comparaison fausse les
+ *          laisse en place) ; NkStableDepthSort refuse une liste qui en contient
+ *          et l'appelant garde alors l'ancien tri (meme resultat qu'avant, au bit pres).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKDEPTHSORT_H__
 #define __NKENTSEU_NKRENDERER_NKDEPTHSORT_H__
-/**
- * @file NkDepthSort.h
- * @brief Le tri des dessins par profondeur, stable et en temps linéaire, sans la bibliothèque standard.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

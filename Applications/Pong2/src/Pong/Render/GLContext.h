@@ -1,18 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file GLContext.h
+ * @brief Wrapper minimal autour de NkContext (NkOpenGLContext) + chargement glad.
+ * @details Multi-plateforme :
+ *          - Windows  : WGL + OpenGL 4.6 Core
+ *          - Linux X11: GLX + OpenGL 4.6 Core
+ *          - Wayland  : EGL + OpenGL ES 3.0
+ *          - Android  : EGL + OpenGL ES 3.0
+ *          - macOS    : NSGL + OpenGL Core
+ *          - iOS      : EAGL + OpenGL ES
+ *          - Web      : WebGL2 (via Emscripten)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// GLContext.h
-// -----------------------------------------------------------------------------
-// Wrapper minimal autour de NkContext (NkOpenGLContext) + chargement glad.
-// Multi-plateforme :
-//   - Windows  : WGL + OpenGL 4.6 Core
-//   - Linux X11: GLX + OpenGL 4.6 Core
-//   - Wayland  : EGL + OpenGL ES 3.0
-//   - Android  : EGL + OpenGL ES 3.0
-//   - macOS    : NSGL + OpenGL Core
-//   - iOS      : EAGL + OpenGL ES
-//   - Web      : WebGL2 (via Emscripten)
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKCore/NkTypes.h"

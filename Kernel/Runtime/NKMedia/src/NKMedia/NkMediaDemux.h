@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkMediaDemux.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Brique 2 de NKMedia : extraire les paquets encodés de la première piste audio d'un fichier.
  * @ingroup MediaModule
  * @note MP4 (ISOBMFF) : les échantillons se reconstruisent par les tables stbl (stsz, stco, co64, stsc, stts) et
  *       mdhd. WebM (Matroska) : les SimpleBlock et Block des Clusters. OGG : les paquets du premier flux, en-têtes du
  *       codec compris. Les paquets sont l'entrée des décodeurs AAC et Opus.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

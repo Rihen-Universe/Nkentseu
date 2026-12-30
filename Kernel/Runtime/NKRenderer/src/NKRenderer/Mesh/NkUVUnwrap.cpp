@@ -1,28 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NkUVUnwrap.cpp
-// @Brief   Depliage UV par LSCM. Voir l'en-tete pour le POURQUOI et la reference
-//          bibliographique ; ici le COMMENT.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// REFERENCE
-//   Levy B., Petitjean S., Ray N., Maillot J., « Least Squares Conformal Maps for
-//   Automatic Texture Atlas Generation », ACM SIGGRAPH 2002, ACM Transactions on
-//   Graphics 21(3), pp. 362-371.
-//
-// PRECISION INTERNE : float64, ALORS QUE LE RESULTAT EST EN float32
-//   Ce n'est pas un exces de prudence. Le critere de ce lot est qu'un quad plan se
-//   deplie avec une distorsion EXACTEMENT nulle. En float32 (eps = 1,19e-7), un
-//   gradient conjugue laisse un residu de l'ordre de 1e-6 apres amplification par
-//   le conditionnement — et ce 1e-6 se serait lu comme une distorsion reelle,
-//   c'est-a-dire que la PRECISION DU SOLVEUR se serait deguisee en DEFAUT DE
-//   DEPLIAGE. En float64 le residu retombe sous 1e-14 et l'ecart qui subsiste sur
-//   le resultat final est celui, inevitable, de l'arrondi vers float32 au moment
-//   d'ecrire `Vert::uv` : une quantite qu'on peut nommer au lieu de la subir.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkUVUnwrap.cpp
+ * @brief Depliage UV par LSCM. Voir l'en-tete pour le POURQUOI et la reference
+ *        bibliographique ; ici le COMMENT.
+ * @details REFERENCE
+ *            Levy B., Petitjean S., Ray N., Maillot J., « Least Squares Conformal Maps for
+ *            Automatic Texture Atlas Generation », ACM SIGGRAPH 2002, ACM Transactions on
+ *            Graphics 21(3), pp. 362-371.
+ *
+ *          PRECISION INTERNE : float64, ALORS QUE LE RESULTAT EST EN float32
+ *            Ce n'est pas un exces de prudence. Le critere de ce lot est qu'un quad plan se
+ *            deplie avec une distorsion EXACTEMENT nulle. En float32 (eps = 1,19e-7), un
+ *            gradient conjugue laisse un residu de l'ordre de 1e-6 apres amplification par
+ *            le conditionnement — et ce 1e-6 se serait lu comme une distorsion reelle,
+ *            c'est-a-dire que la PRECISION DU SOLVEUR se serait deguisee en DEFAUT DE
+ *            DEPLIAGE. En float64 le residu retombe sous 1e-14 et l'ecart qui subsiste sur
+ *            le resultat final est celui, inevitable, de l'arrondi vers float32 au moment
+ *            d'ecrire `Vert::uv` : une quantite qu'on peut nommer au lieu de la subir.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkUVUnwrap.h"
 

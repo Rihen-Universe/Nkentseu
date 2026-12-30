@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkAacIcs.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le flux d'un canal AAC-LC (individual_channel_stream, ISO/IEC 14496-3, §4.4.2) : gain global, ics_info,
  *        sections, facteurs d'échelle, impulsions, TNS et coefficients quantifiés.
  * @ingroup MediaModule
  * @note Un objet est l'état décodé d'un canal pour une trame ; impulsions et TNS sont lus ici et appliqués plus
  *       tard (NkAacDequant, NkAacTns).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

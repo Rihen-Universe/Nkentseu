@@ -1,29 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkCullingSystem.h
+ * @brief L'élimination des objets invisibles (frustum, occlusion, distance, faces arrière), accélérée par un octree.
+ * @details NKRenderer v4.0  (Tools/Culling/)
+ *
+ *          Culling multi-technique : Frustum, Occlusion, Distance, Back-face.
+ *          Utilise NkOctree<NkCullable> (NKContainers/Specialized) pour l'accélération.
+ *
+ *          Responsabilités :
+ *            - Frustum culling : rejeter objets hors du frustum caméra
+ *            - Occlusion culling : rejeter objets derrière d'autres (HZB)
+ *            - Distance culling  : LOD + fade + cull par distance
+ *            - Insertion/MAJ dans l'octree spatial
+ *            - Statistiques : draw calls soumis vs culled
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKCULLINGSYSTEM_H__
 #define __NKENTSEU_NKRENDERER_NKCULLINGSYSTEM_H__
-/**
- * @file NkCullingSystem.h
- * @brief L'élimination des objets invisibles (frustum, occlusion, distance, faces arrière), accélérée par un octree.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkCullingSystem.h  — NKRenderer v4.0  (Tools/Culling/)
-//
-// Culling multi-technique : Frustum, Occlusion, Distance, Back-face.
-// Utilise NkOctree<NkCullable> (NKContainers/Specialized) pour l'accélération.
-//
-// Responsabilités :
-//   - Frustum culling : rejeter objets hors du frustum caméra
-//   - Occlusion culling : rejeter objets derrière d'autres (HZB)
-//   - Distance culling  : LOD + fade + cull par distance
-//   - Insertion/MAJ dans l'octree spatial
-//   - Statistiques : draw calls soumis vs culled
-// =============================================================================
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Core/NkCamera.h"
 #include "NKContainers/Specialized/NkOctree.h"

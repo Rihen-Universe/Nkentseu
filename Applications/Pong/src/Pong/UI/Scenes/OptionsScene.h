@@ -1,18 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file OptionsScene.h
+ * @brief Hub OPTIONS : liste de categories de reglages globaux que l'utilisateur peut
+ *        ouvrir indeendamment. La premiere et seule active aujourd'hui est
+ *        "AIDE & TUTORIEL" (-> RulesScene en accordion). Les autres categories
+ *        (AUDIO / GRAPHIQUES / CONTROLES / RESEAU) sont stubs visuels en attendant
+ *        leur implementation.
+ * @details Le placeholder permet de garder la stratification claire : Options =
+ *          reglages GLOBAUX, pas per-match (les reglages per-match sont dans
+ *          SelectMatchConfigScene).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// OptionsScene.h
-// -----------------------------------------------------------------------------
-// Hub OPTIONS : liste de categories de reglages globaux que l'utilisateur peut
-// ouvrir indeendamment. La premiere et seule active aujourd'hui est
-// "AIDE & TUTORIEL" (-> RulesScene en accordion). Les autres categories
-// (AUDIO / GRAPHIQUES / CONTROLES / RESEAU) sont stubs visuels en attendant
-// leur implementation.
-//
-// Le placeholder permet de garder la stratification claire : Options =
-// reglages GLOBAUX, pas per-match (les reglages per-match sont dans
-// SelectMatchConfigScene).
-// =============================================================================
 
 #include "Pong/UI/Scene.h"
 

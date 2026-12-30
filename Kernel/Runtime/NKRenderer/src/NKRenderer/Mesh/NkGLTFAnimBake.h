@@ -1,36 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKRenderer/Mesh/NkGLTFAnimBake.h
 /**
  * @file NkGLTFAnimBake.h
  * @brief La cuisson d'une animation glTF en clip éditable, par une fonction libre placée du côté de glTF.
+ * @details POURQUOI CE FICHIER EXISTE. `NkAnimationClip::BakeFromGLTF` etait une METHODE
+ *          du clip, et c'etait la SEULE chose qui liait le modele d'animation au chargeur
+ *          glTF : un `NkGLTFMeshData` en parametre, dans un en-tete qui, sinon, ne connait
+ *          que Foundation. Ce lien unique suffisait a empecher l'animation de sortir du
+ *          renderer (extraction du 2026-08-14, bloc de decision « substrats animation »).
+ *
+ *          LE REMEDE EST UNE FONCTION LIBRE, PAS UNE ABSTRACTION. Introduire une interface
+ *          ou une inversion de dependance pour UN SEUL symbole couterait un virtuel a
+ *          maintenir pour rien. La fonction vit du cote qui connait le format ; le clip
+ *          n'a plus a savoir que glTF existe. Tous les membres qu'elle touche sont publics,
+ *          donc aucun `friend`, aucun accesseur ajoute.
+ *
+ *          C'est le motif deja impose dans ce depot le 2026-07-26, quand la seconde
+ *          structure demi-arete a ete supprimee au profit de `NkEditMesh` : les operations
+ *          manquantes s'ajoutent en FONCTIONS LIBRES sur le type existant, jamais via une
+ *          couche concurrente. Un precedent maison vaut mieux qu'un patron generique.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// -----------------------------------------------------------------------------
-// Cuisson d'une animation glTF en clip editable : FONCTION LIBRE, du cote glTF.
-//
-// POURQUOI CE FICHIER EXISTE. `NkAnimationClip::BakeFromGLTF` etait une METHODE
-// du clip, et c'etait la SEULE chose qui liait le modele d'animation au chargeur
-// glTF : un `NkGLTFMeshData` en parametre, dans un en-tete qui, sinon, ne connait
-// que Foundation. Ce lien unique suffisait a empecher l'animation de sortir du
-// renderer (extraction du 2026-08-14, bloc de decision « substrats animation »).
-//
-// LE REMEDE EST UNE FONCTION LIBRE, PAS UNE ABSTRACTION. Introduire une interface
-// ou une inversion de dependance pour UN SEUL symbole couterait un virtuel a
-// maintenir pour rien. La fonction vit du cote qui connait le format ; le clip
-// n'a plus a savoir que glTF existe. Tous les membres qu'elle touche sont publics,
-// donc aucun `friend`, aucun accesseur ajoute.
-//
-// C'est le motif deja impose dans ce depot le 2026-07-26, quand la seconde
-// structure demi-arete a ete supprimee au profit de `NkEditMesh` : les operations
-// manquantes s'ajoutent en FONCTIONS LIBRES sur le type existant, jamais via une
-// couche concurrente. Un precedent maison vaut mieux qu'un patron generique.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage regi par le fichier LICENSE a la racine du depot
-// =============================================================================
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_GLTFANIMBAKE_H__

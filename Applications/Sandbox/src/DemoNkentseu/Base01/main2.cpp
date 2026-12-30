@@ -1,13 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// ex01_diagnostic.cpp
-// TEST MINIMAL - FenAtre + events seulement
-// Objectif : confirmer que PollEvent() remonte bien les events.
-//            Loggue chaque AvAnement reAu dans la console ET dans un fichier.
-// Couvre  : NkSystem lifecycle, NkEventSystem::PollEvent, NkWindowCloseEvent,
-//           NkKeyPressEvent, NkKeyReleaseEvent, NkWindowResizeEvent,
-//           NkWindowFocusGainedEvent, NkWindowFocusLostEvent, NkWindowMoveEvent
-// =============================================================================
+/**
+ * @file main2.cpp
+ * @brief ex01_diagnostic.cpp
+ *        TEST MINIMAL - FenAtre + events seulement
+ *        Objectif : confirmer que PollEvent() remonte bien les events.
+ * @details Loggue chaque AvAnement reAu dans la console ET dans un fichier.
+ *          Couvre  : NkSystem lifecycle, NkEventSystem::PollEvent, NkWindowCloseEvent,
+ *                    NkKeyPressEvent, NkKeyReleaseEvent, NkWindowResizeEvent,
+ *                    NkWindowFocusGainedEvent, NkWindowFocusLostEvent, NkWindowMoveEvent
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkEvent.h" // dAfinit NkEvents() et inclut les AvAnements

@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkThread, lancer du travail dans un autre fil et l'attendre.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fils.attendu.
+/**
+ * @file fils.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkThread, lancer du travail dans un autre fil et l'attendre.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fils.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKCore/NkTypes.h"

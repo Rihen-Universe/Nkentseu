@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Aac/NkAacFilterbank.cpp — IMDCT + fenêtrage + overlap-add (ISO 14496-3).
-// IMDCT directe (somme cosinus tabulée) ; normalisation standard 2/N. Les 4 séquences
-// de fenêtre reproduisent le placement/recouvrement du standard (Table 4.6.11).
-// =============================================================================
+/**
+ * @file NkAacFilterbank.cpp
+ * @brief IMDCT + fenêtrage + overlap-add (ISO 14496-3).
+ *        IMDCT directe (somme cosinus tabulée) ; normalisation standard 2/N. Les 4 séquences
+ *        de fenêtre reproduisent le placement/recouvrement du standard (Table 4.6.11).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Aac/NkAacFilterbank.h"
 #include "NKMedia/Codecs/Aac/NkAacTables.h"
 

@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Aac/NkAacDequant.cpp — déquantification + scaling (ISO 14496-3).
-// =============================================================================
+/**
+ * @file NkAacDequant.cpp
+ * @brief déquantification + scaling (ISO 14496-3).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Aac/NkAacDequant.h"
 
 #include <cmath> // powf (x^(4/3), 2^…) — fonctions math C

@@ -1,19 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file AudioManager.h
+ * @brief Gestionnaire audio Pong : init NKAudio + cache des samples + helpers
+ *        PlayPaddle/PlayScore/PlayBonus/etc.
+ * @details Architecture :
+ *            - 1 instance vivante pendant toute la duree de l'app (detenue par PongApp).
+ *            - PongApp::Init appelle InitAudio() : charge les WAV + start NkAudioEngine.
+ *            - Les scenes appellent PlayPaddle(), PlayScore(), etc. (no-op si pas init).
+ *            - PongApp::Shutdown appelle Shutdown() : free samples + stop engine.
+ *
+ *          Cf [[nkaudio_roadmap]] et [[pong_release_2026-05-20]].
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// AudioManager.h
-// -----------------------------------------------------------------------------
-// Gestionnaire audio Pong : init NKAudio + cache des samples + helpers
-// PlayPaddle/PlayScore/PlayBonus/etc.
-//
-// Architecture :
-//   - 1 instance vivante pendant toute la duree de l'app (detenue par PongApp).
-//   - PongApp::Init appelle InitAudio() : charge les WAV + start NkAudioEngine.
-//   - Les scenes appellent PlayPaddle(), PlayScore(), etc. (no-op si pas init).
-//   - PongApp::Shutdown appelle Shutdown() : free samples + stop engine.
-//
-// Cf [[nkaudio_roadmap]] et [[pong_release_2026-05-20]].
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 #include "NKAudio/NkAudio.h"

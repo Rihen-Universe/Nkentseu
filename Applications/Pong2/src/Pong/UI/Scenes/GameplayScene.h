@@ -1,28 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file GameplayScene.h
+ * @brief Boucle de jeu 1v1 local — reproduction fidele du mockup HTML
+ *        (docs/02_terrain_de_jeu_1v1.html).
+ * @details Specs HTML respectees a l'identique (valeurs en pixels par frame a 60 fps,
+ *          converties en pixels/seconde via dt*60 cote C++) :
+ *            - Balle : vx=3.5, vy=2.2 (init), rayon 7, trail 14 positions
+ *            - Paddles : 10 x 60 px, vitesse 4
+ *            - Bounce paddle : vy = rel * 4.5 ; speed ×1.04 capped a 9
+ *            - Goal : cooldown 800 ms, reset vx=±3.5, vy=(rnd-0.5)*4
+ *            - Layout : HUD top 56 px, HUD bottom 52 px, terrain entre les deux
+ *            - Couleurs : P1 cyan #00F5FF, P2 orange #FF6B00
+ *
+ *          Controles (clavier) :
+ *            - W / S         : paddle gauche (P1) haut / bas
+ *            - Fleche haut/bas : paddle droite (P2)
+ *            - Espace        : pause / reprise
+ *            - Echap         : si paused -> retour menu (Pop), sinon -> pause
+ *
+ *          PAS d'obstacles / power-ups / particules dans cette tranche minimale.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// GameplayScene.h
-// -----------------------------------------------------------------------------
-// Boucle de jeu 1v1 local — reproduction fidele du mockup HTML
-// (docs/02_terrain_de_jeu_1v1.html).
-//
-// Specs HTML respectees a l'identique (valeurs en pixels par frame a 60 fps,
-// converties en pixels/seconde via dt*60 cote C++) :
-//   - Balle : vx=3.5, vy=2.2 (init), rayon 7, trail 14 positions
-//   - Paddles : 10 x 60 px, vitesse 4
-//   - Bounce paddle : vy = rel * 4.5 ; speed ×1.04 capped a 9
-//   - Goal : cooldown 800 ms, reset vx=±3.5, vy=(rnd-0.5)*4
-//   - Layout : HUD top 56 px, HUD bottom 52 px, terrain entre les deux
-//   - Couleurs : P1 cyan #00F5FF, P2 orange #FF6B00
-//
-// Controles (clavier) :
-//   - W / S         : paddle gauche (P1) haut / bas
-//   - Fleche haut/bas : paddle droite (P2)
-//   - Espace        : pause / reprise
-//   - Echap         : si paused -> retour menu (Pop), sinon -> pause
-//
-// PAS d'obstacles / power-ups / particules dans cette tranche minimale.
-// =============================================================================
 
 #include "Pong/UI/Scene.h"
 #include "Pong/Game/GameTypes.h"

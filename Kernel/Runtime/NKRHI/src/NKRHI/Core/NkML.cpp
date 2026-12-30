@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkRHI_ML.cpp — Implémentation NkMLContext
-// =============================================================================
+/**
+ * @file NkML.cpp
+ * @brief NkRHI_ML.cpp — Implémentation NkMLContext
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRHI/Core/NkML.h"
 #include "NKLogger/NkLog.h"
 #include "NKCore/NkMacros.h"

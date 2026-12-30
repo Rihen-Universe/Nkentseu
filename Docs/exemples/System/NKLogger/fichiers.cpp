@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : écrire le journal dans un fichier, puis dans des fichiers qui tournent.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fichiers.attendu.
+/**
+ * @file fichiers.cpp
+ * @brief Exemple de la documentation (NKLogger) : écrire le journal dans un fichier, puis dans des fichiers qui tournent.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fichiers.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLogger.h"
 #include "NKLogger/Sinks/NkFileSink.h"

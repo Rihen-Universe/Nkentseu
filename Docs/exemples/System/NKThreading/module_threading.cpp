@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : le module entier, d'après les fragments de NKThreading.h
-// (a_compiler/NKThreading.md) rendus compilables : include unique, pipeline à barrière, démarrage de services avec
-// un loquet, événement avec délai, cache lecteurs-rédacteur, métriques, migration des noms, vérifications, loquet
-// instrumenté, utilitaires et version.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à module_threading.attendu.
+/**
+ * @file module_threading.cpp
+ * @brief Exemple de la documentation (NKThreading) : le module entier, d'après les fragments de NKThreading.h
+ *        (a_compiler/NKThreading.md) rendus compilables : include unique, pipeline à barrière, démarrage de services avec
+ *        un loquet, événement avec délai, cache lecteurs-rédacteur, métriques, migration des noms, vérifications, loquet
+ *        instrumenté, utilitaires et version.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à module_threading.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NKThreading.h" // un seul include pour tout le module
 #include "NKContainers/Sequential/NkVector.h"

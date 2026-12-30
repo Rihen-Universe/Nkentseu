@@ -1,42 +1,40 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// @File    Applications/Sandbox/src/Demo/DemoBancTAA.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (17/11/2026, temps-reel-realiste) LE BANC DU TAA : `renderdemo --demo=BancTAA`.
-//
-// POURQUOI UN BANC A LUI. Un anticrenelage temporel se juge sur une SUITE d'images, pas sur une : la
-// stabilite camera immobile, le papillotement en mouvement, la traine d'un objet qui bouge. Le mode realiste
-// de NKCraft ne capture qu'une image par vue ; ici chaque image est capturee, et la pose de la camera est une
-// fonction du NUMERO d'image (pas de la montre) : deux courses avec deux anticrenelages, ou une course a 4x la
-// taille (la reference suréchantillonnee), voient EXACTEMENT les memes poses.
-//
-// LA SCENE : ce qui crenele. Deux palissades de barreaux (2 px puis sous le pixel), deux lisses presque
-// horizontales, des marches, une sphere metallique lisse (reflet du soleil sous le pixel), une boite vernie
-// tournee, trois fils fins CONTRE LE CIEL (la silhouette sur le ciel, que l'ancien TAA laissait sans
-// historique), et une boite rouge qui GLISSE (vecteurs de mouvement, traine). Soleil avec ombres, ciel Hosek,
-// IBL du ciel. Ni SSAO, ni bloom, ni exposition automatique (ils ont leur propre bruit, ou dependent de la
-// taille) : le banc mesure l'anticrenelage, rien d'autre.
-//
-// LA CAMERA : immobile jusqu'a l'image 47, puis translation laterale de 1 cm par image (~1,2 pixel en 960x540
-// a 7 m) ; la boite rouge glisse de 2 cm par image a partir de la 48e.
-//
-// LE CONTRAT D'ENVIRONNEMENT (avec NK_MAXFRAMES, NK_WIN_W, NK_WIN_H, NK_FENETRE_CACHEE de main.cpp) :
-//   NK_BANC_AA          aucun | fxaa | taa (defaut taa) : l'anticrenelage de la config (DemoBancTAA_Config)
-//   NK_BANC_TAA_SORTIE  prefixe des captures (defaut « banc_taa ») -> <prefixe>_<image sur 3 chiffres>.png
-//   NK_BANC_TAA_DEBUT   premiere image capturee (defaut 36) ; NK_BANC_TAA_FIN : derniere (defaut 111)
-//   NK_BANC_TAA_CHRONO  <n> : aucune capture ; temps moyen par image des images 61 a 60+n (journal « TEMPS »)
-//   NK_BANC_TAA_W, _H   taille de RENDU (SetRenderSizeOverride + cible de cette taille) ; defaut : la fenetre
-//   NK_BANC_TAA_LUMIERE <image> : le soleil passe de 3 a 3,9 a cette image (le retard de l'historique)
-//   NK_BANC_TAA_CAMFIXE 1 : la camera ne bouge jamais, la boite glisse seule des la 48e image (le fantome)
-//   NK_BANC_TAA_VERTICAL 1 : (18/11/2026) la camera MONTE de 1 cm par image au lieu de glisser (le signe Y des vecteurs)
-//   NK_BANC_EXPO_LOCALE <force> : (18/11/2026, trr7) l'exposition AUTOMATIQUE allumee et l'exposition locale a cette
-//                        force (0 : eteinte) : le chrono de son cout en vraie taille (avec NK_BANC_TAA_W/H et _CHRONO)
-//   NK_BANC_TAA_VARIANTES <bits> : (02/12/2026, trr21) les variantes du TAA posees par la CONFIGURATION
-//                        (NkPostConfig::taaVariants) ; NK_TAA_VARIANTE, la variable de mesure, l'emporte
-// La version du TAA (v2 ou v1) vient du moteur : NK_TAA_V1=1 (NkTAAVersion.h), la contre-epreuve.
-// Le depouillement : Tests\temps_reel_realiste\outils\banc_taa.py.
-// -----------------------------------------------------------------------------
+/**
+ * @file DemoBancTAA.cpp
+ * @brief (17/11/2026, temps-reel-realiste) LE BANC DU TAA : `renderdemo --demo=BancTAA`.
+ * @details POURQUOI UN BANC A LUI. Un anticrenelage temporel se juge sur une SUITE d'images, pas sur une : la
+ *          stabilite camera immobile, le papillotement en mouvement, la traine d'un objet qui bouge. Le mode realiste
+ *          de NKCraft ne capture qu'une image par vue ; ici chaque image est capturee, et la pose de la camera est une
+ *          fonction du NUMERO d'image (pas de la montre) : deux courses avec deux anticrenelages, ou une course a 4x la
+ *          taille (la reference suréchantillonnee), voient EXACTEMENT les memes poses.
+ *
+ *          LA SCENE : ce qui crenele. Deux palissades de barreaux (2 px puis sous le pixel), deux lisses presque
+ *          horizontales, des marches, une sphere metallique lisse (reflet du soleil sous le pixel), une boite vernie
+ *          tournee, trois fils fins CONTRE LE CIEL (la silhouette sur le ciel, que l'ancien TAA laissait sans
+ *          historique), et une boite rouge qui GLISSE (vecteurs de mouvement, traine). Soleil avec ombres, ciel Hosek,
+ *          IBL du ciel. Ni SSAO, ni bloom, ni exposition automatique (ils ont leur propre bruit, ou dependent de la
+ *          taille) : le banc mesure l'anticrenelage, rien d'autre.
+ *
+ *          LA CAMERA : immobile jusqu'a l'image 47, puis translation laterale de 1 cm par image (~1,2 pixel en 960x540
+ *          a 7 m) ; la boite rouge glisse de 2 cm par image a partir de la 48e.
+ *
+ *          LE CONTRAT D'ENVIRONNEMENT (avec NK_MAXFRAMES, NK_WIN_W, NK_WIN_H, NK_FENETRE_CACHEE de main.cpp) :
+ *            NK_BANC_AA          aucun | fxaa | taa (defaut taa) : l'anticrenelage de la config (DemoBancTAA_Config)
+ *            NK_BANC_TAA_SORTIE  prefixe des captures (defaut « banc_taa ») -> <prefixe>_<image sur 3 chiffres>.png
+ *            NK_BANC_TAA_DEBUT   premiere image capturee (defaut 36) ; NK_BANC_TAA_FIN : derniere (defaut 111)
+ *            NK_BANC_TAA_CHRONO  <n> : aucune capture ; temps moyen par image des images 61 a 60+n (journal « TEMPS »)
+ *            NK_BANC_TAA_W, _H   taille de RENDU (SetRenderSizeOverride + cible de cette taille) ; defaut : la fenetre
+ *            NK_BANC_TAA_LUMIERE <image> : le soleil passe de 3 a 3,9 a cette image (le retard de l'historique)
+ *            NK_BANC_TAA_CAMFIXE 1 : la camera ne bouge jamais, la boite glisse seule des la 48e image (le fantome)
+ *            NK_BANC_TAA_VERTICAL 1 : (18/11/2026) la camera MONTE de 1 cm par image au lieu de glisser (le signe Y des vecteurs)
+ *            NK_BANC_EXPO_LOCALE <force> : (18/11/2026, trr7) l'exposition AUTOMATIQUE allumee et l'exposition locale a cette
+ *                                 force (0 : eteinte) : le chrono de son cout en vraie taille (avec NK_BANC_TAA_W/H et _CHRONO)
+ *            NK_BANC_TAA_VARIANTES <bits> : (02/12/2026, trr21) les variantes du TAA posees par la CONFIGURATION
+ *                                 (NkPostConfig::taaVariants) ; NK_TAA_VARIANTE, la variable de mesure, l'emporte
+ *          La version du TAA (v2 ou v1) vient du moteur : NK_TAA_V1=1 (NkTAAVersion.h), la contre-epreuve.
+ *          Le depouillement : Tests\temps_reel_realiste\outils\banc_taa.py.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "DemoCommon.h"
 #include "NKRenderer/Mesh/NkMeshSystem.h"

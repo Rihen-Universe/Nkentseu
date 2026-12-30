@@ -1,10 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkPlatform, d'après les fragments de NkPlatform.h (a_compiler/NkPlatform.md)
-// rendus compilables : choix d'un algorithme selon le processeur, mémoire alignée, localisation du source, type de
-// plateforme, rapport système.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à plateforme.attendu.
-// Les caractéristiques de la machine (nombre de cœurs, mémoire, instructions SIMD) changent d'un ordinateur à l'autre :
-// l'exemple n'affiche que des invariants (« non vide », « cohérent »), jamais ces valeurs.
+/**
+ * @file plateforme.cpp
+ * @brief Exemple de la documentation (NKCore) : NkPlatform, d'après les fragments de NkPlatform.h (a_compiler/NkPlatform.md)
+ *        rendus compilables : choix d'un algorithme selon le processeur, mémoire alignée, localisation du source, type de
+ *        plateforme, rapport système.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à plateforme.attendu.
+ *          Les caractéristiques de la machine (nombre de cœurs, mémoire, instructions SIMD) changent d'un ordinateur à l'autre :
+ *          l'exemple n'affiche que des invariants (« non vide », « cohérent »), jamais ces valeurs.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkPlatform.h"
 #include "NKCore/NkTypes.h"

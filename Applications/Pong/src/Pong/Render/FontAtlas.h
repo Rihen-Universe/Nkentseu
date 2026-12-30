@@ -1,25 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file FontAtlas.h
+ * @brief Atlas de glyphes pour le rendu de texte OpenGL.
+ * @details Strategie :
+ *            - On utilise NKFont (lib du moteur) pour rasteriser des polices embarquees
+ *              (Karla / DroidSans / Roboto / ProggyClean) a plusieurs tailles.
+ *            - L'atlas resultant (image alpha 1 canal) est uploade dans une texture
+ *              GL_R8 unique.
+ *            - Les glyphes portent leurs UV [0..1] dans cet atlas + un quad rectangle
+ *              (x0,y0,x1,y1) relatif au curseur. Le rendu se fait via
+ *              GLRenderer2D::DrawTexturedQuad : chaque glyphe = 1 quad textured.
+ *
+ *          Slots : 5 tailles preconfigurees (Small/Body/Subtitle/Headline/Display).
+ *            - Small    : 14 px  — credits, key badges, instructions
+ *            - Body     : 18 px  — texte courant, items menu
+ *            - Subtitle : 28 px  — sous-titres ecran
+ *            - Headline : 48 px  — titres ecran
+ *            - Display  : 72 px  — logo PONG (splash)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// FontAtlas.h
-// -----------------------------------------------------------------------------
-// Atlas de glyphes pour le rendu de texte OpenGL.
-// Strategie :
-//   - On utilise NKFont (lib du moteur) pour rasteriser des polices embarquees
-//     (Karla / DroidSans / Roboto / ProggyClean) a plusieurs tailles.
-//   - L'atlas resultant (image alpha 1 canal) est uploade dans une texture
-//     GL_R8 unique.
-//   - Les glyphes portent leurs UV [0..1] dans cet atlas + un quad rectangle
-//     (x0,y0,x1,y1) relatif au curseur. Le rendu se fait via
-//     GLRenderer2D::DrawTexturedQuad : chaque glyphe = 1 quad textured.
-//
-// Slots : 5 tailles preconfigurees (Small/Body/Subtitle/Headline/Display).
-//   - Small    : 14 px  — credits, key badges, instructions
-//   - Body     : 18 px  — texte courant, items menu
-//   - Subtitle : 28 px  — sous-titres ecran
-//   - Headline : 48 px  — titres ecran
-//   - Display  : 72 px  — logo PONG (splash)
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKCore/NkTypes.h"

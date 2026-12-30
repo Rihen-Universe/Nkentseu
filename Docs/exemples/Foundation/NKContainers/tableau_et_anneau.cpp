@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKContainers) : NkArray (taille fixe) et NkRingBuffer (tampon circulaire).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à tableau_et_anneau.attendu.
+/**
+ * @file tableau_et_anneau.cpp
+ * @brief Exemple de la documentation (NKContainers) : NkArray (taille fixe) et NkRingBuffer (tampon circulaire).
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à tableau_et_anneau.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKContainers/CacheFriendly/NkArray.h"
 #include "NKContainers/CacheFriendly/NkRingBuffer.h"

@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkPromise et NkFuture (passer un résultat d'un fil à un autre),
-// NkThreadLocal (une valeur par fil).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à futurs.attendu.
+/**
+ * @file futurs.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkPromise et NkFuture (passer un résultat d'un fil à un autre),
+ *        NkThreadLocal (une valeur par fil).
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à futurs.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkFuture.h"

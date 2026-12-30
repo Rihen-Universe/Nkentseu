@@ -1,34 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkColTests.h
-// =============================================================================
-// Description :
-//   Les tests fins analytiques (sans GJK) et les rayons contre les formes simples,
-//   en 2D et en 3D. Chaque test remplit un manifold : une normale et la
-//   profondeur de pénétration.
-//
-// Caractéristiques :
-//   - 3D : sphère/sphère, sphère/boîte, boîte/boîte, sphère/capsule, capsule/capsule.
-//   - 2D : cercle/cercle, cercle/boîte, boîte/boîte.
-//   - Rayons : sphère, cercle, boîte alignée, boîte orientée, plan, triangle.
-//   - Les boîtes de ces tests sont alignées sur les axes ; les boîtes orientées
-//     passent par NkColSAT.h (2D), NkColClip.h et NkColGJK.h (3D).
-//
-// Algorithmes implémentés :
-//   - Segment contre segment : Ericson, « Real-Time Collision Detection ».
-//   - Rayon contre boîte : plaques (« slabs »).
-//   - Rayon contre triangle : Möller et Trumbore.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkColTests.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Tests fins analytiques (sphères, boîtes alignées, capsules) et rayons contre les formes simples.
+ * @details Les tests fins analytiques (sans GJK) et les rayons contre les formes simples,
+ *            en 2D et en 3D. Chaque test remplit un manifold : une normale et la
+ *            profondeur de pénétration.
+ *
+ *          Caractéristiques :
+ *            - 3D : sphère/sphère, sphère/boîte, boîte/boîte, sphère/capsule, capsule/capsule.
+ *            - 2D : cercle/cercle, cercle/boîte, boîte/boîte.
+ *            - Rayons : sphère, cercle, boîte alignée, boîte orientée, plan, triangle.
+ *            - Les boîtes de ces tests sont alignées sur les axes ; les boîtes orientées
+ *              passent par NkColSAT.h (2D), NkColClip.h et NkColGJK.h (3D).
+ *
+ *          Algorithmes implémentés :
+ *            - Segment contre segment : Ericson, « Real-Time Collision Detection ».
+ *            - Rayon contre boîte : plaques (« slabs »).
+ *            - Rayon contre triangle : Möller et Trumbore.
  * @ingroup CollisionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

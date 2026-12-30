@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkAacDequant.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La déquantification AAC-LC (ISO/IEC 14496-3, §4.6.2 et §4.6.3) : du canal lu par NkAacIcs au spectre
  *        flottant, désentrelacé par fenêtre.
  * @ingroup MediaModule
  * @note Étapes : impulsions (fenêtres longues), x = sign(q) |q|^(4/3), facteur d'échelle 2^(0.25 (sf - 100)) par
  *       bande, désentrelacement des groupes de fenêtres courtes.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

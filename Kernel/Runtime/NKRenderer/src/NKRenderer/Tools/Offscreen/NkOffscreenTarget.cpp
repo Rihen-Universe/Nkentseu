@@ -1,9 +1,10 @@
-// =============================================================================
-// NkOffscreenTarget.cpp  — NKRenderer v4.0
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkOffscreenTarget.cpp
+ * @brief NKRenderer v4.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkOffscreenTarget.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NKImage/Core/NkImage.h" // Capture -> NkImage::Save (multi-format)

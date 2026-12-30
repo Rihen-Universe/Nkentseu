@@ -1,11 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
-// NkPdf.cpp — analyseur de structure PDF (lecture seule).
-//
-// Voir NkPdf.h pour le perimetre, decide par mesure sur un corpus reel.
-//
+/**
+ * @file NkPdf.cpp
+ * @brief analyseur de structure PDF (lecture seule).
+ * @details Voir NkPdf.h pour le perimetre, decide par mesure sur un corpus reel.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Pdf/NkPdf.h"
 
 #include "NKFileSystem/NkFile.h"

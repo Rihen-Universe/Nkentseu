@@ -1,49 +1,46 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKFLUIDVOLUMESTORE_H__
-#define __NKENTSEU_NKRENDERER_NKFLUIDVOLUMESTORE_H__
 /**
  * @file NkFluidVolumeStore.h
  * @brief Le registre des volumes de fluide, sur le processeur seul : une poignée stable par volume, le suivi
  *        de son entité, le vent, et le pas de simulation.
+ * @details BRANCHER la grille (2026-09-06).
+ *
+ *          LE MANQUE QUE CE FICHIER COMBLE, dit tel quel le 05/09 : « la grille n'est
+ *          branchée sur RIEN : ni ECS, ni NkVFXSystem, ni le vent. C'est un solveur et son
+ *          banc, pas une fonctionnalité du moteur. »
+ *
+ *          CE FICHIER EST LE REGISTRE, et rien d'autre : il tient N volumes de fluide,
+ *          leur donne une identité stable (poignée), les suit quand leur entité bouge,
+ *          leur passe le VENT, et les fait avancer. Il est **CPU PUR** — aucun device,
+ *          aucune fenêtre, aucun include de NKRHI. C'est délibéré, et c'est ce qui rend
+ *          le branchement ÉPROUVABLE sans GPU : le banc appelle `StepAll`, exactement la
+ *          fonction que `NkVFXSystem::Update` appelle.
+ *
+ *          LES TROIS CONSOMMATEURS, et qui fait quoi :
+ *            - `NkVFXSystem` en POSSÈDE un et appelle `StepAll` dans son Update ;
+ *            - `nkentseu::NkFluidVolumeSystem` (Noge/ECS) DÉCLARE et POSITIONNE les
+ *              volumes depuis les entités, et ne les fait PAS avancer — même partage que
+ *              `NkParticleSystem`, qui laisse l'Update au renderer. Un seul appelant de
+ *              `StepAll`, sinon le monde avancerait deux fois par image ;
+ *            - le banc `NkFluidGridProbe`, qui appelle `StepAll` sans device.
+ *
+ *          ⚠️ CE QUE « SUIVRE L'ENTITÉ » VEUT DIRE, ET IL FAUT LE DIRE : déplacer le
+ *          centre TRANSLATE la boîte, et le contenu suit — les champs sont stockés par
+ *          INDICE de cellule, il n'y a aucun ré-échantillonnage. Le volume est donc
+ *          SOLIDAIRE de son entité (une torche qu'on déplace emporte sa flamme), ce qui
+ *          est le comportement voulu pour un émetteur attaché à un transform. Ce n'est
+ *          PAS un volume fixe dans le monde à travers lequel une entité passerait : ça,
+ *          ce serait un autre objet, et il n'est pas écrit.
+ *
+ *          ZÉRO STL : NkVector, allocateurs NKMemory. Aucun std::.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkFluidVolumeStore.h — BRANCHER la grille (2026-09-06).
-//
-// LE MANQUE QUE CE FICHIER COMBLE, dit tel quel le 05/09 : « la grille n'est
-// branchée sur RIEN : ni ECS, ni NkVFXSystem, ni le vent. C'est un solveur et son
-// banc, pas une fonctionnalité du moteur. »
-//
-// CE FICHIER EST LE REGISTRE, et rien d'autre : il tient N volumes de fluide,
-// leur donne une identité stable (poignée), les suit quand leur entité bouge,
-// leur passe le VENT, et les fait avancer. Il est **CPU PUR** — aucun device,
-// aucune fenêtre, aucun include de NKRHI. C'est délibéré, et c'est ce qui rend
-// le branchement ÉPROUVABLE sans GPU : le banc appelle `StepAll`, exactement la
-// fonction que `NkVFXSystem::Update` appelle.
-//
-// LES TROIS CONSOMMATEURS, et qui fait quoi :
-//   - `NkVFXSystem` en POSSÈDE un et appelle `StepAll` dans son Update ;
-//   - `nkentseu::NkFluidVolumeSystem` (Noge/ECS) DÉCLARE et POSITIONNE les
-//     volumes depuis les entités, et ne les fait PAS avancer — même partage que
-//     `NkParticleSystem`, qui laisse l'Update au renderer. Un seul appelant de
-//     `StepAll`, sinon le monde avancerait deux fois par image ;
-//   - le banc `NkFluidGridProbe`, qui appelle `StepAll` sans device.
-//
-// ⚠️ CE QUE « SUIVRE L'ENTITÉ » VEUT DIRE, ET IL FAUT LE DIRE : déplacer le
-// centre TRANSLATE la boîte, et le contenu suit — les champs sont stockés par
-// INDICE de cellule, il n'y a aucun ré-échantillonnage. Le volume est donc
-// SOLIDAIRE de son entité (une torche qu'on déplace emporte sa flamme), ce qui
-// est le comportement voulu pour un émetteur attaché à un transform. Ce n'est
-// PAS un volume fixe dans le monde à travers lequel une entité passerait : ça,
-// ce serait un autre objet, et il n'est pas écrit.
-//
-// ZÉRO STL : NkVector, allocateurs NKMemory. Aucun std::.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKFLUIDVOLUMESTORE_H__
+#define __NKENTSEU_NKRENDERER_NKFLUIDVOLUMESTORE_H__
 #include "NkFluidGrid.h"
 #include "NKContainers/Sequential/NkVector.h"
 

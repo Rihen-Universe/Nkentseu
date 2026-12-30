@@ -1,20 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKMESHSYSTEM_H__
-#define __NKENTSEU_NKRENDERER_NKMESHSYSTEM_H__
 /**
  * @file NkMeshSystem.h
  * @brief Le système des maillages du renderer : description, sous-maillages et niveaux de détail, création et
  *        primitives (sphère, icosphère, plan...).
+ * @details NKRenderer v4.0  (Mesh/)
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkMeshSystem.h  — NKRenderer v4.0  (Mesh/)
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMESHSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKMESHSYSTEM_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKContainers/Associative/NkHashMap.h"

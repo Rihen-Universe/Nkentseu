@@ -1,47 +1,37 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKZONESREGLAGE_H__
-#define __NKENTSEU_NKRENDERER_NKZONESREGLAGE_H__
 /**
  * @file NkZonesReglage.h
  * @brief Les rayons par paquets, arrêtés pixel par pixel sous un seuil de grain, et les zones de réglage du
  *        traceur posées dans la scène.
+ * @details Rodolf (17/12, 09:29 et 09:31, « oui ») : le traceur lance les rayons par PAQUETS, mesure le grain de chaque pixel
+ *          et ARRETE chaque pixel sous un seuil, avec un plafond par image ; des ZONES DE REGLAGE posees dans la scene (une
+ *          boite dans une piece : grain tolere, plafond de rayons, exposition, debruitage), enregistrees dans le .nkscene et
+ *          lues par le rendu d'image et de film sans script.
+ *
+ *          A. LE GRAIN PAR PAQUETS (moyennes de lots). Par pixel : n echantillons, S1 = somme des luminances, Q = somme de
+ *             b_j x Y_j^2 (Y_j : luminance moyenne du paquet j de b_j echantillons), k paquets. La variance d'UN echantillon
+ *             s'estime par (Q - S1^2 / n) / (k - 1) -- sans biais meme si les paquets n'ont pas tous la meme taille --, et le
+ *             GRAIN est l'erreur type de la moyenne : racine(variance / n).
+ *          B. LE CRITERE D'ARRET : au plafond, le pixel s'arrete ; avant `minimum` echantillons et 2 paquets, on ne juge
+ *             pas ; ensuite il a converge si grain <= seuil x max(moyenne, plancher) (seuil RELATIF ; le plancher, une
+ *             fraction de la luminance moyenne de l'image, empeche le noir de reclamer des echantillons sans fin).
+ *          C. LA ZONE : une boite orientee (centre, demi-tailles, rotation rx ry rz en degres, R = Rz Ry Rx comme les
+ *             parties), un fondu (m), une priorite ; ses reglages peuvent HERITER. Elle regle l'IMAGE selon la position de
+ *             l'OEIL de la camera ; les zones s'empilent par priorite croissante (a egalite, la plus petite au-dessus, puis
+ *             l'ordre du fichier). Sans zone, ou hors de toute zone : les reglages ne sont pas touches (l'image d'avant).
+ *          D. LE FORMAT : une ligne `zone` dans l'assemblage texte (le film), un objet `zonesReglage` dans le bloc « rendu »
+ *             du document JSON de NKCraft (ecrit seulement s'il y a des zones).
+ *
+ *          CONTRE-EPREUVES (dans le produit, NK_ADAPTATIF_MUTATION) : `seuil` (le seuil est ignore : tout pixel va au
+ *          plafond), `zone` (aucune zone ne s'applique), `format` (le fondu n'est plus ecrit). Le banc doit rougir.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkZonesReglage.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LE GRAIN PAR PAQUETS ET LES ZONES DE REGLAGE DU TRACEUR (18/12/2026)
-// =============================================================================
-//  Rodolf (17/12, 09:29 et 09:31, « oui ») : le traceur lance les rayons par PAQUETS, mesure le grain de chaque pixel
-//  et ARRETE chaque pixel sous un seuil, avec un plafond par image ; des ZONES DE REGLAGE posees dans la scene (une
-//  boite dans une piece : grain tolere, plafond de rayons, exposition, debruitage), enregistrees dans le .nkscene et
-//  lues par le rendu d'image et de film sans script.
-//
-//  A. LE GRAIN PAR PAQUETS (moyennes de lots). Par pixel : n echantillons, S1 = somme des luminances, Q = somme de
-//     b_j x Y_j^2 (Y_j : luminance moyenne du paquet j de b_j echantillons), k paquets. La variance d'UN echantillon
-//     s'estime par (Q - S1^2 / n) / (k - 1) -- sans biais meme si les paquets n'ont pas tous la meme taille --, et le
-//     GRAIN est l'erreur type de la moyenne : racine(variance / n).
-//  B. LE CRITERE D'ARRET : au plafond, le pixel s'arrete ; avant `minimum` echantillons et 2 paquets, on ne juge
-//     pas ; ensuite il a converge si grain <= seuil x max(moyenne, plancher) (seuil RELATIF ; le plancher, une
-//     fraction de la luminance moyenne de l'image, empeche le noir de reclamer des echantillons sans fin).
-//  C. LA ZONE : une boite orientee (centre, demi-tailles, rotation rx ry rz en degres, R = Rz Ry Rx comme les
-//     parties), un fondu (m), une priorite ; ses reglages peuvent HERITER. Elle regle l'IMAGE selon la position de
-//     l'OEIL de la camera ; les zones s'empilent par priorite croissante (a egalite, la plus petite au-dessus, puis
-//     l'ordre du fichier). Sans zone, ou hors de toute zone : les reglages ne sont pas touches (l'image d'avant).
-//  D. LE FORMAT : une ligne `zone` dans l'assemblage texte (le film), un objet `zonesReglage` dans le bloc « rendu »
-//     du document JSON de NKCraft (ecrit seulement s'il y a des zones).
-//
-//  CONTRE-EPREUVES (dans le produit, NK_ADAPTATIF_MUTATION) : `seuil` (le seuil est ignore : tout pixel va au
-//  plafond), `zone` (aucune zone ne s'applique), `format` (le fondu n'est plus ecrit). Le banc doit rougir.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKZONESREGLAGE_H__
+#define __NKENTSEU_NKRENDERER_NKZONESREGLAGE_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

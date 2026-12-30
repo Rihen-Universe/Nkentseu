@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKECS) : le bus des événements de jeu, utilisé seul. Abonnement, émission
-// immédiate, file différée vidée par Drain ou jetée par Clear, émission sans gabarit (celle des scripts) et
-// désabonnement. Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
-// evenements.attendu.
+/**
+ * @file evenements.cpp
+ * @brief Exemple de la documentation (NKECS) : le bus des événements de jeu, utilisé seul. Abonnement, émission
+ *        immédiate, file différée vidée par Drain ou jetée par Clear, émission sans gabarit (celle des scripts) et
+ *        désabonnement. Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
+ *        evenements.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKECS/Events/NkGameplayEventBus.h"
 #include "NKECS/Core/NkTypeRegistry.h"

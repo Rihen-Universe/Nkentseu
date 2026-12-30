@@ -1,17 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkIBLCompute.cpp — Phase N v1 : convolutions IBL sur GPU (compute).
-//
-// Les deux kernels NkSL répliquent EXACTEMENT les boucles CPU de
-// NkEnvironmentSystem.cpp (CubemapFaceUVToDir, SampleEquirect nearest,
-// BuildTBN, Hammersley, ImportanceSampleGGX, Reinhard, packing RGBA8) —
-// même sortie au bit de quantification près (trig float GPU vs CPU).
-//
-// Chemin de compilation copié de NkTensorGpu (prouvé VK/GL/DX11/DX12) :
-// NkSL → GLSL-Vulkan → glslang/SPIRV-Cross → SPIRV/GLSL/HLSL → pipeline.
-// =============================================================================
+/**
+ * @file NkIBLCompute.cpp
+ * @brief Phase N v1 : convolutions IBL sur GPU (compute).
+ * @details Les deux kernels NkSL répliquent EXACTEMENT les boucles CPU de
+ *          NkEnvironmentSystem.cpp (CubemapFaceUVToDir, SampleEquirect nearest,
+ *          BuildTBN, Hammersley, ImportanceSampleGGX, Reinhard, packing RGBA8) —
+ *          même sortie au bit de quantification près (trig float GPU vs CPU).
+ *
+ *          Chemin de compilation copié de NkTensorGpu (prouvé VK/GL/DX11/DX12) :
+ *          NkSL → GLSL-Vulkan → glslang/SPIRV-Cross → SPIRV/GLSL/HLSL → pipeline.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkIBLCompute.h"
 
 #include "NKRHI/Core/NkGraphicsApi.h"

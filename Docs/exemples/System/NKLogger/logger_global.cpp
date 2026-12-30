@@ -1,10 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : NkLog, le logger global, d'après les fragments de NkLog.h
-// (a_compiler/NkLog.md) rendus compilables : initialisation et macro logger, API fluide, formatage positionnel,
-// filtrage précoce, contexte par macro, configuration, capture des messages par un sink de test.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à logger_global.attendu.
-// Le logger global a au départ une console et des fichiers : l'exemple les remplace par ses propres sinks pour une
-// sortie stable. Le mot « logger » est une macro de NkLog.h : aucun identifiant de l'exemple ne porte ce nom.
+/**
+ * @file logger_global.cpp
+ * @brief Exemple de la documentation (NKLogger) : NkLog, le logger global, d'après les fragments de NkLog.h
+ *        (a_compiler/NkLog.md) rendus compilables : initialisation et macro logger, API fluide, formatage positionnel,
+ *        filtrage précoce, contexte par macro, configuration, capture des messages par un sink de test.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à logger_global.attendu.
+ *          Le logger global a au départ une console et des fichiers : l'exemple les remplace par ses propres sinks pour une
+ *          sortie stable. Le mot « logger » est une macro de NkLog.h : aucun identifiant de l'exemple ne porte ce nom.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkRegistry.h" // avant NkLog.h : la macro logger de NkLog.h renomme tout mot « logger » qui suit
 #include "NKLogger/NkLog.h"

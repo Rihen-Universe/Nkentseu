@@ -1,11 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Opus/Silk/NkSilkResampler.cpp
-// Port fidèle de libopus (resampler.c, resampler_private_IIR_FIR.c,
-// resampler_private_up2_HQ.c, resampler_rom.c) — chemin décodeur (upsampling).
-// =============================================================================
+/**
+ * @file NkSilkResampler.cpp
+ * @brief Port fidèle de libopus (resampler.c, resampler_private_IIR_FIR.c,
+ *        resampler_private_up2_HQ.c, resampler_rom.c) — chemin décodeur (upsampling).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSilkResampler.h"
 #include "NkSilkMath.h"
 

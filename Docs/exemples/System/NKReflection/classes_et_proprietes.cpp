@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKReflection) : rendre une classe visible à l'exécution (classe, propriétés, héritage, registre).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à classes_et_proprietes.attendu.
+/**
+ * @file classes_et_proprietes.cpp
+ * @brief Exemple de la documentation (NKReflection) : rendre une classe visible à l'exécution (classe, propriétés, héritage, registre).
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à classes_et_proprietes.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKReflection/NkReflection.h"
 #include "NKReflection/NkReflectVariant.h"

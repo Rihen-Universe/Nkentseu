@@ -1,9 +1,10 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkRHI_Device_DX12.cpp — Backend DirectX 12
-// =============================================================================
+/**
+ * @file NkDirectX12Device.cpp
+ * @brief NkRHI_Device_DX12.cpp — Backend DirectX 12
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #ifdef NK_RHI_DX12_ENABLED
 #include "NkDirectX12Device.h"
 #include "NKCore/Text/NkSnprintf.h"

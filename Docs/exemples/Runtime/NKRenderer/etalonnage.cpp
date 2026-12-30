@@ -1,8 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKRenderer) : l'étalonnage des couleurs (NkColorGrading.h). Neutre par défaut, un
-// préréglage appliqué à un gris moyen, une table .cube lue depuis un texte, puis la table cuite que lisent la carte
-// (pp_tonemap) et le traceur final. Compilé et exécuté à chaque construction de la documentation ; sa sortie est
-// comparée à etalonnage.attendu. Les couleurs s'écrivent en millièmes (des entiers : la même sortie partout).
+/**
+ * @file etalonnage.cpp
+ * @brief Exemple de la documentation (NKRenderer) : l'étalonnage des couleurs (NkColorGrading.h). Neutre par défaut, un
+ *        préréglage appliqué à un gris moyen, une table .cube lue depuis un texte, puis la table cuite que lisent la carte
+ *        (pp_tonemap) et le traceur final. Compilé et exécuté à chaque construction de la documentation ; sa sortie est
+ *        comparée à etalonnage.attendu. Les couleurs s'écrivent en millièmes (des entiers : la même sortie partout).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Tools/PostProcess/NkEtalonnage.h"
 #include "NKContainers/String/NkPrint.h"
 

@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPersonnage.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Le personnage de la fenetre du studio (voir NkCsfPersonnage.h).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsfPersonnage.cpp
+ * @brief Le personnage de la fenetre du studio (voir NkCsfPersonnage.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCsFenetre/NkCsfPersonnage.h"
 
 #include "NKCore/Text/NkSnprintf.h"

@@ -1,38 +1,35 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKPARTICLESTOREGPU_H__
-#define __NKENTSEU_NKRENDERER_NKPARTICLESTOREGPU_H__
 /**
  * @file NkParticleStoreGPU.h
  * @brief Le stockage GPU de l'état des particules ordinaires : des tampons de stockage intégrés par un noyau
  *        de calcul NkSL.
+ * @details stockage GPU de l'état des particules ORDINAIRES (2026-09-05)
+ *          Plan (B), étapes b-c (Engine/Noge/DECISIONS_RODOLF.md) : l'état vit dans des tampons de
+ *          stockage (état, naissances, instances) et un noyau NkSL de calcul l'intègre ; le dessin
+ *          lit le MÊME tampon d'instances que le stockage CPU (24 o par emplacement, créé
+ *          STORAGE | VERTEX) -- un seul chemin de dessin, aucune copie.
+ *
+ *          Qui naît reste décidé par le CPU (NkParticleBirth). Et parce que c'est le CPU qui a
+ *          choisi la VIE de chaque particule, il tient lui-même l'horloge des morts : la vie
+ *          décroît de dt par pas, ici comme dans le noyau, avec les mêmes opérations en float32.
+ *          Conséquence : les emplacements libres, le nombre de vivantes et l'emplacement de chaque
+ *          naissance sont EXACTS côté CPU sans aucune relecture -- pas d'atomique dans le noyau,
+ *          deux dispatchs (les naissances vers leurs emplacements, puis l'intégration de tous les
+ *          emplacements), un résultat déterministe. Le plan promettait AliveCount « une image plus
+ *          tard » ; il est exact.
+ *
+ *          Une morte garde son emplacement avec une taille 0 : DrawCount() = capacité, le quad
+ *          dégénère. Un solveur (SPH) force le stockage CPU : le SPH GPU vient après.
+ *          OpenGL est le seul dorsal où ce chemin est ÉPROUVÉ à l'image (05/09) ; les autres
+ *          compilent le noyau par la même chaîne que NkIBLCompute (HLSL / SPIR-V / MSL), non mesurés.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkParticleStoreGPU.h — stockage GPU de l'état des particules ORDINAIRES (2026-09-05)
-// Plan (B), étapes b-c (Engine/Noge/DECISIONS_RODOLF.md) : l'état vit dans des tampons de
-// stockage (état, naissances, instances) et un noyau NkSL de calcul l'intègre ; le dessin
-// lit le MÊME tampon d'instances que le stockage CPU (24 o par emplacement, créé
-// STORAGE | VERTEX) -- un seul chemin de dessin, aucune copie.
-//
-// Qui naît reste décidé par le CPU (NkParticleBirth). Et parce que c'est le CPU qui a
-// choisi la VIE de chaque particule, il tient lui-même l'horloge des morts : la vie
-// décroît de dt par pas, ici comme dans le noyau, avec les mêmes opérations en float32.
-// Conséquence : les emplacements libres, le nombre de vivantes et l'emplacement de chaque
-// naissance sont EXACTS côté CPU sans aucune relecture -- pas d'atomique dans le noyau,
-// deux dispatchs (les naissances vers leurs emplacements, puis l'intégration de tous les
-// emplacements), un résultat déterministe. Le plan promettait AliveCount « une image plus
-// tard » ; il est exact.
-//
-// Une morte garde son emplacement avec une taille 0 : DrawCount() = capacité, le quad
-// dégénère. Un solveur (SPH) force le stockage CPU : le SPH GPU vient après.
-// OpenGL est le seul dorsal où ce chemin est ÉPROUVÉ à l'image (05/09) ; les autres
-// compilent le noyau par la même chaîne que NkIBLCompute (HLSL / SPIR-V / MSL), non mesurés.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPARTICLESTOREGPU_H__
+#define __NKENTSEU_NKRENDERER_NKPARTICLESTOREGPU_H__
 #include "NkParticleStore.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
 

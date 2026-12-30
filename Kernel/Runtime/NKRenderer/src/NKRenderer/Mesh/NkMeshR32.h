@@ -1,21 +1,16 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Kernel\Runtime\NKRenderer\src\NKRenderer\Mesh\NkMeshR32.h
-// DESCRIPTION: R32 — adresses stables sur la peau d'une creature, et pile
-//              d'operations (C3) rejouee par-dessus une base regeneree (C2).
-//              Palier G0 du generateur de creatures de NKCraft.
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE: 2026-09-29
-// VERSION: 0.1.0
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
 /**
  * @file NkMeshR32.h
  * @brief Les adresses stables sur la peau d'une créature, et la pile d'opérations rejouée par-dessus une base
  *        régénérée (palier G0 du générateur de créatures).
+ * @details R32 — adresses stables sur la peau d'une creature, et pile
+ *                       d'operations (C3) rejouee par-dessus une base regeneree (C2).
+ *                       Palier G0 du generateur de creatures de NKCraft.
+ *          VERSION: 0.1.0
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 //
 // SPECIFICATION
 //   Applications/NKCraft/design/04-generateur-creatures-nkcraft.md :
@@ -534,11 +529,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NK_NKRENDERER_SRC_NKRENDERER_MESH_NKMESHR32_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Proprietary License - Free to use and modify
-//
-// Creation Date: 2026-09-29
-// ============================================================

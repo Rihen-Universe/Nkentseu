@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKFileSystem) : créer, parcourir, copier et effacer des dossiers avec NkDirectory.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à dossiers.attendu.
-// L'exemple travaille dans un dossier temporaire à lui, qu'il efface à la fin.
+/**
+ * @file dossiers.cpp
+ * @brief Exemple de la documentation (NKFileSystem) : créer, parcourir, copier et effacer des dossiers avec NkDirectory.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à dossiers.attendu.
+ *        L'exemple travaille dans un dossier temporaire à lui, qu'il efface à la fin.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKFileSystem/NkDirectory.h"
 #include "NKFileSystem/NkFile.h"

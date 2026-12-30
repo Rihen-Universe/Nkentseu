@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkStreamingSystem.cpp  — NKRenderer v5.0
-// V1 REELLE : disque + decode CPU sur worker thread, upload GPU au Update()
-// (thread de rendu), eviction LRU de vraies ressources. Cf. header.
-// =============================================================================
+/**
+ * @file NkStreamingSystem.cpp
+ * @brief NKRenderer v5.0
+ *        V1 REELLE : disque + decode CPU sur worker thread, upload GPU au Update()
+ *        (thread de rendu), eviction LRU de vraies ressources. Cf. header.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkStreamingSystem.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NKRenderer/Mesh/NkMeshSystem.h"

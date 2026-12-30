@@ -1,28 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkIDrawable.h
+ * @brief L'interface de tout objet qui produit des tracés (Submit), et sa catégorie de visibilité.
+ * @details NKRenderer v5.0  (Core/)
+ *
+ *          Interface UE-style pour tout objet qui produit des draw calls. Le scene
+ *          graph itere sur ses NkIDrawable visibles et appelle Submit() — l'objet
+ *          decide quoi pousser (3D mesh, sprite, particles, debug lines, etc.).
+ *
+ *          Decouple le scene graph (qui gere transforms/visibilite/parent) du
+ *          renderer (qui gere les sous-systemes : Render2D, Render3D, VFX, ...).
+ *          L'editeur futur (Nogee/) iterera sur les NkIDrawable des assets en scene
+ *          pour les afficher en preview.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKIDRAWABLE_H__
 #define __NKENTSEU_NKRENDERER_NKIDRAWABLE_H__
-// =============================================================================
-// NkIDrawable.h  — NKRenderer v5.0  (Core/)
-//
-// Interface UE-style pour tout objet qui produit des draw calls. Le scene
-// graph itere sur ses NkIDrawable visibles et appelle Submit() — l'objet
-// decide quoi pousser (3D mesh, sprite, particles, debug lines, etc.).
-//
-// Decouple le scene graph (qui gere transforms/visibilite/parent) du
-// renderer (qui gere les sous-systemes : Render2D, Render3D, VFX, ...).
-// L'editeur futur (Nogee/) iterera sur les NkIDrawable des assets en scene
-// pour les afficher en preview.
-// =============================================================================
-/**
- * @file NkIDrawable.h
- * @brief L'interface de tout objet qui produit des tracés (Submit), et sa catégorie de visibilité.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
 #include "NkRendererTypes.h"
 #include "NkSceneContext.h"
 

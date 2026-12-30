@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Video/Containers/NkMovWriter.cpp — muxer QuickTime/MP4 (ISOBMFF) MJPEG.
-// Boxes big-endian. ftyp + mdat (frames JPEG) + moov (mvhd/trak/.../stbl).
-// =============================================================================
+/**
+ * @file NkMovWriter.cpp
+ * @brief muxer QuickTime/MP4 (ISOBMFF) MJPEG.
+ *        Boxes big-endian. ftyp + mdat (frames JPEG) + moov (mvhd/trak/.../stbl).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Video/Containers/NkMovWriter.h"
 
 namespace nkentseu {

@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKConverse) : l'empreinte SHA-256 d'un texte, d'un coup ou par morceaux.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à empreinte.attendu.
-// Les deux empreintes affichées sont les vecteurs de test publiés avec SHA-256 (FIPS 180-2).
+/**
+ * @file empreinte.cpp
+ * @brief Exemple de la documentation (NKConverse) : l'empreinte SHA-256 d'un texte, d'un coup ou par morceaux.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à empreinte.attendu.
+ *        Les deux empreintes affichées sont les vecteurs de test publiés avec SHA-256 (FIPS 180-2).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKConverse/NkConverseFingerprint.h"
 #include "NKContainers/String/NkPrint.h"

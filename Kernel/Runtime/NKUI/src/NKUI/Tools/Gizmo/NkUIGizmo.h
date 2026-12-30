@@ -1,21 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUIGizmo.h
+ * @brief Gizmo de transformation (déplacement, rotation, échelle) en 2D et en 3D, et grille de sol, dessinés avec la
+ *        liste de dessin de NKUI.
+ * @ingroup NKUI
+ * @note La longueur des axes (NkUIGizmoConfig::axisLength) est fixe en pixels ; le sol plein se règle par
+ *       NkUIGridConfig::solid. Détail et ancien journal des corrections :
+ *       Docs/site/fr/nkentseu/manuel/runtime/nkui-viewport-3d.md.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUIGIZMO_H__
 #define __NKENTSEU_NKUI_NKUIGIZMO_H__
-
-/**
- * @file    NkUIGizmo.h
- * @brief   Gizmo de transformation (déplacement, rotation, échelle) en 2D et en 3D, et grille de sol, dessinés avec la
- *          liste de dessin de NKUI.
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @ingroup NKUI
- * @note    La longueur des axes (NkUIGizmoConfig::axisLength) est fixe en pixels ; le sol plein se règle par
- *          NkUIGridConfig::solid. Détail et ancien journal des corrections :
- *          Docs/site/fr/nkentseu/manuel/runtime/nkui-viewport-3d.md.
- */
 
 #include "NKUI/NkUIContext.h"
 #include "NKUI/NkUIDrawList.h"

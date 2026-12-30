@@ -1,35 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKVOXELSYSTEM_H__
-#define __NKENTSEU_NKRENDERER_NKVOXELSYSTEM_H__
 /**
  * @file NkVoxelSystem.h
  * @brief La façade d'édition et de rendu d'un volume de voxels : une passe de calcul puis une marche de rayon
  *        dans NkRenderGraph.
+ * @details NKRenderer v5.0  (Tools/Voxel/)
+ *
+ *          Sous-systeme facade d'edition/rendu d'un volume voxel. Possede le volume, le
+ *          trace, les pipelines. S'enregistre dans le NkRenderGraph (passe NK_COMPUTE
+ *          "Voxel_Edit" puis passe de rendu "Voxel_Raymarch" -> G-buffer), exactement
+ *          comme NkPixolSculptSystem mais en 3D.
+ *
+ *          Deux voies de rendu (config) :
+ *            A) RAYMARCH (defaut) : marche le volume en compute -> ecrit dans le G-buffer
+ *               deferred -> la passe de lighting existante l'eclaire. Simple, "ZBrush-like".
+ *            B) MESHING (futur) : marching cubes / surface nets en compute -> mesh GPU ->
+ *               injecte dans NkRender3D (integration pipeline mesh/PBR classique).
+ *
+ *          ⚠️ SQUELETTE — a implementer / tester plus tard. Voir DESIGN.md (flux + diff
+ *             d'integration dans NkRendererImpl). Peut partager le volume avec
+ *             NkVoxelAOSystem (Tools/VoxelAO) plutot que d'en allouer un second.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkVoxelSystem.h  — NKRenderer v5.0  (Tools/Voxel/)
-//
-// Sous-systeme facade d'edition/rendu d'un volume voxel. Possede le volume, le
-// trace, les pipelines. S'enregistre dans le NkRenderGraph (passe NK_COMPUTE
-// "Voxel_Edit" puis passe de rendu "Voxel_Raymarch" -> G-buffer), exactement
-// comme NkPixolSculptSystem mais en 3D.
-//
-// Deux voies de rendu (config) :
-//   A) RAYMARCH (defaut) : marche le volume en compute -> ecrit dans le G-buffer
-//      deferred -> la passe de lighting existante l'eclaire. Simple, "ZBrush-like".
-//   B) MESHING (futur) : marching cubes / surface nets en compute -> mesh GPU ->
-//      injecte dans NkRender3D (integration pipeline mesh/PBR classique).
-//
-// ⚠️ SQUELETTE — a implementer / tester plus tard. Voir DESIGN.md (flux + diff
-//    d'integration dans NkRendererImpl). Peut partager le volume avec
-//    NkVoxelAOSystem (Tools/VoxelAO) plutot que d'en allouer un second.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKVOXELSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKVOXELSYSTEM_H__
 #include "NKMemory/NkUniquePtr.h"
 #include "NKMath/NKMath.h"
 #include "NKRHI/Core/NkTypes.h"

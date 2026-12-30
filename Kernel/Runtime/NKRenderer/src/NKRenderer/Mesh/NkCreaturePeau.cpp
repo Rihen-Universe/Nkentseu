@@ -1,12 +1,10 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Kernel\Runtime\NKRenderer\src\NKRenderer\Mesh\NkCreaturePeau.cpp
-// DESCRIPTION: Implementation de la peau G1 (voir NkCreaturePeau.h).
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE: 2026-09-29
-// VERSION: 0.1.0
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCreaturePeau.cpp
+ * @brief Implementation de la peau G1 (voir NkCreaturePeau.h).
+ *        VERSION: 0.1.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // ============================================================
 // INCLUDES
@@ -2775,11 +2773,3 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Proprietary License - Free to use and modify
-//
-// Creation Date: 2026-09-29
-// ============================================================

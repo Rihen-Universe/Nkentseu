@@ -1,15 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPdfGlyphList.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Nom de glyphe vers texte UTF-8, d'après l'Adobe Glyph List (AGL).
  * @ingroup MediaModule
  * @note Les polices Type 1 des PDF dvips et LaTeX sans /ToUnicode désignent leurs caractères par nom (/space, /alpha,
  *       /uni0041...), par /Differences ou par la table en clair de leur programme. L'AGL, donnée publiée par Adobe
  *       (BSD-3-Clause), dit ce que chaque nom représente ; la table est générée par script (voir NkPdfGlyphList.cpp),
  *       jamais retapée à la main.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkSilkMath.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les primitives à virgule fixe de SILK (RFC 6716 § 4.2), port fidèle de SigProc_FIX.h et macros.h,
  *        exactes au bit.
  * @ingroup MediaModule
  * @note Servent à toutes les briques SILK (gains, NLSF et LPC, LTP, excitation, synthèse) : décalages
  *       arithmétiques, multiplications 16 et 32 bits, produits par intermédiaire 64 bits.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

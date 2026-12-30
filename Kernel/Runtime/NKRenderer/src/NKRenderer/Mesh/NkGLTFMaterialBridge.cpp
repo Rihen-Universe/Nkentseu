@@ -1,11 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkGLTFMaterialBridge.cpp  — NKRenderer v5.0
-//
-// Voir NkGLTFMaterialBridge.h. Upload images + cree NkMaterialInstance PBR.
-// =============================================================================
+/**
+ * @file NkGLTFMaterialBridge.cpp
+ * @brief NKRenderer v5.0
+ * @details Voir NkGLTFMaterialBridge.h. Upload images + cree NkMaterialInstance PBR.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkGLTFMaterialBridge.h"
 
 #include "NKRenderer/Materials/NkMaterialSystem.h"

@@ -1,29 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file RihenIntroScene.h
+ * @brief Intro Rihen — lecture d'une sequence d'images PNG charge ASYNCHRONEMENT.
+ * @details Pipeline de chargement :
+ *            - Un thread worker decode sequentiellement chaque PNG (NkImage::Load,
+ *              CPU-only, safe hors GL) et empile l'image decodee dans une file.
+ *            - Le main thread (OnUpdate) drain la file et UPLOAD les images en
+ *              textures GL au rythme de quelques-unes par frame (kUploadsPerUpdate).
+ *            - mFramesLoaded augmente au fur et a mesure ; le rendu clamp l'index
+ *              a la frame courante "mFramesLoaded - 1" tant que la suite n'est pas
+ *              chargee. L'animation DEMARRE des que la 1ere frame est uploadee et
+ *              le temps d'animation reste base sur l'horloge reelle (kDuration).
+ *
+ *          Lecture :
+ *            - 72 frames sur kDuration = 4s
+ *            - Fond BLANC (les PNG sont a fond keye transparent par preprocess Python)
+ *            - Ratio largeur/hauteur strictement preserve, contraint a 85% de la
+ *              zone safe
+ *            - Fade-out blanc sur les kFadeOut dernieres secondes
+ *
+ *          A la fin des kDuration secondes, transition Replace() vers NogeIntroScene.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// RihenIntroScene.h
-// -----------------------------------------------------------------------------
-// Intro Rihen — lecture d'une sequence d'images PNG charge ASYNCHRONEMENT.
-//
-// Pipeline de chargement :
-//   - Un thread worker decode sequentiellement chaque PNG (NkImage::Load,
-//     CPU-only, safe hors GL) et empile l'image decodee dans une file.
-//   - Le main thread (OnUpdate) drain la file et UPLOAD les images en
-//     textures GL au rythme de quelques-unes par frame (kUploadsPerUpdate).
-//   - mFramesLoaded augmente au fur et a mesure ; le rendu clamp l'index
-//     a la frame courante "mFramesLoaded - 1" tant que la suite n'est pas
-//     chargee. L'animation DEMARRE des que la 1ere frame est uploadee et
-//     le temps d'animation reste base sur l'horloge reelle (kDuration).
-//
-// Lecture :
-//   - 72 frames sur kDuration = 4s
-//   - Fond BLANC (les PNG sont a fond keye transparent par preprocess Python)
-//   - Ratio largeur/hauteur strictement preserve, contraint a 85% de la
-//     zone safe
-//   - Fade-out blanc sur les kFadeOut dernieres secondes
-//
-// A la fin des kDuration secondes, transition Replace() vers NogeIntroScene.
-// =============================================================================
 
 #include "Pong/UI/Scene.h"
 #include "NKCanvas/Renderer/Resources/NkTexture.h"

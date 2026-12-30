@@ -1,20 +1,12 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Kernel\Runtime\NKRenderer\src\NKRenderer\Mesh\NkCreaturePeau.h
-// DESCRIPTION: La peau G1 du generateur de creatures : un tube de quads continu
-//              par CHAINE d'os, boucles d'articulation, capuchons en quads.
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE: 2026-09-29
-// VERSION: 0.1.0
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
 /**
  * @file NkCreaturePeau.h
  * @brief La peau G1 du générateur de créatures : un tube de quads continu par chaîne d'os, avec boucles
  *        d'articulation et capuchons en quads.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 //
 // SPECIFICATION : Applications/NKCraft/design/04-generateur-creatures-nkcraft.md
 //   §2 (la topologie par construction), §5.1 (tubes), §5.3 (capuchons), §5.4
@@ -88,11 +80,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NK_NKRENDERER_SRC_NKRENDERER_MESH_NKCREATUREPEAU_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Proprietary License - Free to use and modify
-//
-// Creation Date: 2026-09-29
-// ============================================================

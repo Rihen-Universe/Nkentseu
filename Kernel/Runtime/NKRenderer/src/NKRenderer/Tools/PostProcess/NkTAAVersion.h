@@ -1,29 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKTAAVERSION_H__
-#define __NKENTSEU_NKRENDERER_NKTAAVERSION_H__
 /**
  * @file NkTAAVersion.h
  * @brief La version de l'anticrénelage temporel (TAA), lue en un seul endroit par les deux sites qui en
  *        dépendent (format de l'historique, chemin du nuanceur).
+ * @details (17/11/2026, temps-reel-realiste) LA VERSION DU TAA, lue a UN seul endroit et par les deux sites qui en
+ *          dependent : NkRendererImpl.cpp (le FORMAT de l'historique et de la sortie : RGBA16F en v2, RGBA8 en v1) et
+ *          NkPostProcessStack.cpp (le CHEMIN du nuanceur, p2.z de pp_taa.frag.nksl). Les deux doivent changer ENSEMBLE :
+ *          un nuanceur v2 sur un historique 8 bits, ou l'inverse, serait un troisieme etat que personne n'a mesure.
+ *            NK_TAA_V1=1 : le TAA d'avant le 17/11 (historique 8 bits, borne min/max RVB, historique bilineaire, ciel
+ *                          sans historique) -- la CONTRE-EPREUVE du banc du TAA (Sandbox, demo BancTAA), dans le meme
+ *                          binaire. Absente : le TAA v2.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PostProcess/NkTAAVersion.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (17/11/2026, temps-reel-realiste) LA VERSION DU TAA, lue a UN seul endroit et par les deux sites qui en
-// dependent : NkRendererImpl.cpp (le FORMAT de l'historique et de la sortie : RGBA16F en v2, RGBA8 en v1) et
-// NkPostProcessStack.cpp (le CHEMIN du nuanceur, p2.z de pp_taa.frag.nksl). Les deux doivent changer ENSEMBLE :
-// un nuanceur v2 sur un historique 8 bits, ou l'inverse, serait un troisieme etat que personne n'a mesure.
-//   NK_TAA_V1=1 : le TAA d'avant le 17/11 (historique 8 bits, borne min/max RVB, historique bilineaire, ciel
-//                 sans historique) -- la CONTRE-EPREUVE du banc du TAA (Sandbox, demo BancTAA), dans le meme
-//                 binaire. Absente : le TAA v2.
-// -----------------------------------------------------------------------------
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKTAAVERSION_H__
+#define __NKENTSEU_NKRENDERER_NKTAAVERSION_H__
 
 #include "NKPlatform/NkEnv.h"
 

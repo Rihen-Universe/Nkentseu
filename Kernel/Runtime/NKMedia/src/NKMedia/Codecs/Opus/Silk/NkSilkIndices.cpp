@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Opus/Silk/NkSilkIndices.cpp
-// Port fidèle de libopus (decode_indices.c complet + decoder_set_fs.c).
-// =============================================================================
+/**
+ * @file NkSilkIndices.cpp
+ * @brief Port fidèle de libopus (decode_indices.c complet + decoder_set_fs.c).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSilkIndices.h"
 #include "NkSilkMath.h"
 #include "NkSilkFrameType.h"

@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkFluidGrid.cpp — fluide eulérien sur grille (Stam 1999 ; Fedkiw 2001).
-// Voir NkFluidGrid.h pour la méthode, les sources citées et l'ordre d'un pas.
-// Aucune allocation par pas : les tampons sont dimensionnés une fois dans Init.
-// =============================================================================
+/**
+ * @file NkFluidGrid.cpp
+ * @brief fluide eulérien sur grille (Stam 1999 ; Fedkiw 2001).
+ *        Voir NkFluidGrid.h pour la méthode, les sources citées et l'ordre d'un pas.
+ *        Aucune allocation par pas : les tampons sont dimensionnés une fois dans Init.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkFluidGrid.h"
 #include "NKTime/NkChrono.h" // en dernier (cf. NkVFXSystem.cpp : namespace `time`)
 

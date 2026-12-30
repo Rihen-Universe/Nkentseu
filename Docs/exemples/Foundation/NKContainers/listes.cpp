@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKContainers) : NkList, NkDoubleList et NkDeque.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à listes.attendu.
+/**
+ * @file listes.cpp
+ * @brief Exemple de la documentation (NKContainers) : NkList, NkDoubleList et NkDeque.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à listes.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKContainers/Sequential/NkList.h"
 #include "NKContainers/Sequential/NkDoubleList.h"

@@ -1,38 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkColRay2D.h
-// =============================================================================
-// Description :
-//   Lancer de rayon EXACT contre chaque forme 2D (boite orientee, capsule,
-//   segment, triangle, polygone convexe, chaine). Avant ce fichier, le seul
-//   rayon 2D exact etait celui du cercle : toute autre forme etait touchee sur
-//   sa boite ENGLOBANTE (NkWorld::Raycast2D, garde sous le nom Raycast2DBoxes).
-//
-// Caracteristiques :
-//   - Fonctions libres, en-tete seul, zero STL, zero allocation.
-//   - Convention de toutes les fonctions : `hit.t` est la distance le long de
-//     `ray.dir` (supposee UNITAIRE), `hit.normal` la normale SORTANTE de la
-//     forme au point touche, `hit.point` le point. Rend false au-dela de maxT.
-//   - Un rayon qui PART dans un polygone (boite, triangle, polygone) le touche a
-//     t = 0, normale opposee au rayon : c'est ce qu'attend un test « suis-je
-//     dans un mur ». ⚠️ Le cercle existant (NkRayCircle2D) rend, lui, le point
-//     de SORTIE : son comportement est garde tel quel.
-//
-// Algorithmes implementes :
-//   - Cyrus-Beck (1978) pour les polygones convexes, orientation detectee
-//   - Plaques (« slabs ») dans le repere local pour la boite orientee
-//   - Capsule = rectangle du segment + deux cercles, plus petit t retenu
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkColRay2D.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Rayons 2D exacts contre chaque forme 2D (boîte orientée, capsule, segment, triangle, polygone, ligne brisée).
+ * @details Lancer de rayon EXACT contre chaque forme 2D (boite orientee, capsule,
+ *            segment, triangle, polygone convexe, chaine). Avant ce fichier, le seul
+ *            rayon 2D exact etait celui du cercle : toute autre forme etait touchee sur
+ *            sa boite ENGLOBANTE (NkWorld::Raycast2D, garde sous le nom Raycast2DBoxes).
+ *
+ *          Caracteristiques :
+ *            - Fonctions libres, en-tete seul, zero STL, zero allocation.
+ *            - Convention de toutes les fonctions : `hit.t` est la distance le long de
+ *              `ray.dir` (supposee UNITAIRE), `hit.normal` la normale SORTANTE de la
+ *              forme au point touche, `hit.point` le point. Rend false au-dela de maxT.
+ *            - Un rayon qui PART dans un polygone (boite, triangle, polygone) le touche a
+ *              t = 0, normale opposee au rayon : c'est ce qu'attend un test « suis-je
+ *              dans un mur ». ⚠️ Le cercle existant (NkRayCircle2D) rend, lui, le point
+ *              de SORTIE : son comportement est garde tel quel.
+ *
+ *          Algorithmes implementes :
+ *            - Cyrus-Beck (1978) pour les polygones convexes, orientation detectee
+ *            - Plaques (« slabs ») dans le repere local pour la boite orientee
+ *            - Capsule = rectangle du segment + deux cercles, plus petit t retenu
  * @ingroup CollisionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

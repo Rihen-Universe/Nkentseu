@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkGpuAtomicWitness.cpp — voir le .h. Chaîne de compilation : celle de NkIBLCompute
-// (NkSL -> GLSL, puis HLSL / SPIR-V / MSL par SPIRV-Cross selon le device).
-// =============================================================================
+/**
+ * @file NkGpuAtomicWitness.cpp
+ * @brief voir le .h. Chaîne de compilation : celle de NkIBLCompute
+ *        (NkSL -> GLSL, puis HLSL / SPIR-V / MSL par SPIRV-Cross selon le device).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkGpuAtomicWitness.h"
 #include "NKRHI/Core/NkGraphicsApi.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"

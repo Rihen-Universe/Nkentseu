@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/src/NKCharacterStudio/NkCsYeux.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Les yeux et les paupieres bougent ensemble (voir NkCsYeux.h).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsYeux.cpp
+ * @brief Les yeux et les paupieres bougent ensemble (voir NkCsYeux.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCharacterStudio/NkCsYeux.h"
 
 #include "NKAvatar/NkAvatarZonesParam.h"

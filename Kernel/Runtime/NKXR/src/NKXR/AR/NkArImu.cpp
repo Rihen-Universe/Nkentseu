@@ -1,15 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkArImu.cpp
-// =============================================================================
-// Description :
-//   Accès aux capteurs de rotation. Android via ASensorManager ; ailleurs, un
-//   refus honnête.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkArImu.cpp
+ * @brief Accès aux capteurs de rotation. Android via ASensorManager ; ailleurs, un
+ *        refus honnête.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKXR/AR/NkArImu.h"
 #include "NKLogger/NkLog.h"

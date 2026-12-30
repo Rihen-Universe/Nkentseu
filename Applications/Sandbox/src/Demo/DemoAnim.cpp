@@ -1,20 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// DemoAnim.cpp — NkAnima M1 : pipeline d'animation (clip + .nkanim + player)
-// -----------------------------------------------------------------------------
-// Prouve le ROUND-TRIP complet du système d'animation :
-//   1. charge CesiumMan (glTF skinné)
-//   2. BAKE son animation en NkAnimationClip éditable (keyframes par os)
-//   3. SAUVE le clip en binaire .nkanim
-//   4. RECHARGE depuis le .nkanim (clip neuf)  <-- preuve du format binaire
-//   5. JOUE le clip rechargé via NkAnimationPlayer (Update + GetState)
-//   6. applique boneMatrices -> SubmitSkinned -> le mesh s'anime
-//
-// Tout le système (clip/track/player/blend) est ENGINE-level -> réutilisable par
-// les jeux (Noge) ET par l'app NkAnima. Le .nkanim binaire = compact + chargement
-// rapide (pas de parsing JSON).
-//   renderdemo --demo=16        (cf remap main.cpp)   NK_SKIN_MODEL=<chemin>
-// =============================================================================
+/**
+ * @file DemoAnim.cpp
+ * @brief NkAnima M1 : pipeline d'animation (clip + .nkanim + player)
+ * @details Prouve le ROUND-TRIP complet du système d'animation :
+ *            1. charge CesiumMan (glTF skinné)
+ *            2. BAKE son animation en NkAnimationClip éditable (keyframes par os)
+ *            3. SAUVE le clip en binaire .nkanim
+ *            4. RECHARGE depuis le .nkanim (clip neuf)  <-- preuve du format binaire
+ *            5. JOUE le clip rechargé via NkAnimationPlayer (Update + GetState)
+ *            6. applique boneMatrices -> SubmitSkinned -> le mesh s'anime
+ *
+ *          Tout le système (clip/track/player/blend) est ENGINE-level -> réutilisable par
+ *          les jeux (Noge) ET par l'app NkAnima. Le .nkanim binaire = compact + chargement
+ *          rapide (pas de parsing JSON).
+ *            renderdemo --demo=16        (cf remap main.cpp)   NK_SKIN_MODEL=<chemin>
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Mesh/NkGLTFAnimBake.h"
 #include "DemoCommon.h"
 #include "NKRenderer/Mesh/NkGLTFLoader.h"

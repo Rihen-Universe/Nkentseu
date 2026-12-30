@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkCeltEnergy.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'énergie des bandes de CELT (quant_bands.c) : énergie grossière prédite plus un résidu de Laplace, puis
  *        énergie fine en bits bruts.
  * @ingroup MediaModule
  * @note L'énergie grossière de chaque bande, en dB, est prédite dans le temps et en fréquence. Des encodeurs
  *       simplifiés servent à prouver l'aller-retour.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

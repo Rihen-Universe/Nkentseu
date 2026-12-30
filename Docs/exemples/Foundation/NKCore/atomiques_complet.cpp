@@ -1,11 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkAtomic, d'après les sept fragments de NkAtomic.h (a_compiler/NkAtomic.md)
-// rendus compilables : compteur, producteur et consommateur, comparer-et-échanger, verrou tournant, barrières,
-// compteurs de statistiques, allocateur suivi. Complète atomiques.cpp (un seul fil, l'API).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à atomiques_complet.attendu.
-// Ici plusieurs fils tournent VRAIMENT, mais seuls des totaux (qui ne dépendent pas de l'ordre) sont affichés : la
-// sortie est donc la même à chaque course. memcpy et NK_FOUNDATION_LOG_DEBUG des fragments sont remplacés (pas de
-// <cstring>, journal instable).
+/**
+ * @file atomiques_complet.cpp
+ * @brief Exemple de la documentation (NKCore) : NkAtomic, d'après les sept fragments de NkAtomic.h (a_compiler/NkAtomic.md)
+ *        rendus compilables : compteur, producteur et consommateur, comparer-et-échanger, verrou tournant, barrières,
+ *        compteurs de statistiques, allocateur suivi. Complète atomiques.cpp (un seul fil, l'API).
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à atomiques_complet.attendu.
+ *          Ici plusieurs fils tournent VRAIMENT, mais seuls des totaux (qui ne dépendent pas de l'ordre) sont affichés : la
+ *          sortie est donc la même à chaque course. memcpy et NK_FOUNDATION_LOG_DEBUG des fragments sont remplacés (pas de
+ *          <cstring>, journal instable).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkAtomic.h"
 #include "NKCore/NkTypes.h"

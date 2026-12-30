@@ -1,39 +1,35 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKRENDERERTYPES_H__
-#define __NKENTSEU_NKRENDERER_NKRENDERERTYPES_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkRendererTypes.h
  * @brief Les types de base du renderer : poignées de haut niveau au-dessus du RHI, disposition des sommets et
  *        énumérations communes.
+ * @details NKRenderer v5.0  (Core/)
+ *
+ *          Types fondamentaux du module renderer.
+ *
+ *          Conventions :
+ *            - namespace nkentseu::renderer  (pas nkentseu:: directement)
+ *            - handles RHI (NKRHI)  : nkentseu::NkBufferHandle, NkTextureHandle, ...
+ *            - handles renderer     : nkentseu::renderer::NkTexHandle, NkMeshHandle, ...
+ *              -> Wrappers haut-niveau au-dessus du RHI : ajoutent reference-counting,
+ *                 nommage, cycle de vie unifie (la TextureLibrary mappe NkTexHandle
+ *                 vers NkTextureHandle interne).
+ *
+ *          Layout vertex :
+ *            - NkVertex2D / NkVertex3D / NkVertexSkinned / NkVertexParticle / NkVertexDebug
+ *            - tous packs dans des structs POD avec offsets stables (pas d'union)
+ *
+ *          Layout GPU (UBO/SSBO) :
+ *            - structs alignes 16 octets (std140 / std430 / DX12-compatible)
+ *            - prefixe "NkXxxGPU" pour les structs miroirs GPU
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkRendererTypes.h  — NKRenderer v5.0  (Core/)
-//
-// Types fondamentaux du module renderer.
-//
-// Conventions :
-//   - namespace nkentseu::renderer  (pas nkentseu:: directement)
-//   - handles RHI (NKRHI)  : nkentseu::NkBufferHandle, NkTextureHandle, ...
-//   - handles renderer     : nkentseu::renderer::NkTexHandle, NkMeshHandle, ...
-//     -> Wrappers haut-niveau au-dessus du RHI : ajoutent reference-counting,
-//        nommage, cycle de vie unifie (la TextureLibrary mappe NkTexHandle
-//        vers NkTextureHandle interne).
-//
-// Layout vertex :
-//   - NkVertex2D / NkVertex3D / NkVertexSkinned / NkVertexParticle / NkVertexDebug
-//   - tous packs dans des structs POD avec offsets stables (pas d'union)
-//
-// Layout GPU (UBO/SSBO) :
-//   - structs alignes 16 octets (std140 / std430 / DX12-compatible)
-//   - prefixe "NkXxxGPU" pour les structs miroirs GPU
-//
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKRENDERERTYPES_H__
+#define __NKENTSEU_NKRENDERER_NKRENDERERTYPES_H__
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"
 #include <cmath> // logf / powf : conversion kelvins -> RVB des lumieres

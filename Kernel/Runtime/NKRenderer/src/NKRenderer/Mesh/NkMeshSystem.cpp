@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkMeshSystem.cpp  — NKRenderer v4.0
-// =============================================================================
+/**
+ * @file NkMeshSystem.cpp
+ * @brief NKRenderer v4.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkMeshSystem.h"
 #include "NkCubeAtlas.h"	 // (25/12/2026) le cube, une seule source (NkBuildCubeData)
 #include "NkPrimitiveData.h" // (25/12/2026) les autres primitives, une seule source (NkBuildSphereData...)

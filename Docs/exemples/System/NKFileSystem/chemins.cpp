@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKFileSystem) : lire et construire des chemins avec NkPath, sans toucher au disque.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à chemins.attendu.
+/**
+ * @file chemins.cpp
+ * @brief Exemple de la documentation (NKFileSystem) : lire et construire des chemins avec NkPath, sans toucher au disque.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à chemins.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKFileSystem/NkPath.h"
 #include "NKContainers/String/NkString.h"

@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKReflection) : l'inspecteur (lister et modifier les propriétés par leur nom) et les énumérations.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à inspecteur_et_enums.attendu.
+/**
+ * @file inspecteur_et_enums.cpp
+ * @brief Exemple de la documentation (NKReflection) : l'inspecteur (lister et modifier les propriétés par leur nom) et les énumérations.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à inspecteur_et_enums.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKReflection/NkReflection.h"
 #include "NKReflection/NkReflectVariant.h"

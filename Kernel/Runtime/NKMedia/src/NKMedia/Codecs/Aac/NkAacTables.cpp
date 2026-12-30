@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Aac/NkAacTables.cpp — tables AAC-LC (ISO/IEC 14496-3).
-// Les valeurs numériques (fréquences, swb_offset) sont des constantes du standard.
-// Les fenêtres sine/KBD sont CALCULÉES (sin / Bessel I0).
-// =============================================================================
+/**
+ * @file NkAacTables.cpp
+ * @brief tables AAC-LC (ISO/IEC 14496-3).
+ *        Les valeurs numériques (fréquences, swb_offset) sont des constantes du standard.
+ *        Les fenêtres sine/KBD sont CALCULÉES (sin / Bessel I0).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Aac/NkAacTables.h"
 
 #include <cmath> // sin, sqrt (fonctions math C, cf. convention NKMedia)

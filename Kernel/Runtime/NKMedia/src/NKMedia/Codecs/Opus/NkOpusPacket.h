@@ -1,17 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkOpusPacket.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La structure des paquets Opus (RFC 6716, §3) : l'octet TOC et le découpage en trames.
  * @ingroup MediaModule
  * @note L'octet TOC donne le mode (SILK, hybride, CELT), la bande passante, la durée de trame et la stéréo ; le
  *       découpage suit les codes 0 à 3 (débit constant ou variable, bourrage).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

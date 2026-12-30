@@ -1,11 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// (28/12/2026) TABLES D'ALBEDO DIRECTIONNEL, ECRITES PAR UN OUTIL : ne pas les retoucher a la main
-// (energie_tables.py puis energie_genere.py, gardes hors du depot). Integration numerique de NOTRE
-// lobe GGX (Smith separable, a2 = rugosite^4, F = 1) : E ; de sa part de Fresnel (1 - v.h)^5 : B ; leurs moyennes
-// ponderees par le cosinus : Eavg, Bavg ; du lustre (Charlie + Neubelt) : L. Noeuds : mu = 0,02 + i 0,98/15,
-// rugosite = 0,05 + j 0,95/15, rugosite du lustre = 0,07 + k 0,93/7. Indice = j * 16 + i (ou k * 16 + i).
+/**
+ * @file NkEnergyTables.h
+ * @brief (28/12/2026) TABLES D'ALBEDO DIRECTIONNEL, ECRITES PAR UN OUTIL : ne pas les retoucher a la main
+ *        (energie_tables.py puis energie_genere.py, gardes hors du depot). Integration numerique de NOTRE
+ *        lobe GGX (Smith separable, a2 = rugosite^4, F = 1) : E ; de sa part de Fresnel (1 - v.h)^5 : B ; leurs moyennes
+ *        ponderees par le cosinus : Eavg, Bavg ; du lustre (Charlie + Neubelt) : L. Noeuds : mu = 0,02 + i 0,98/15,
+ *        rugosite = 0,05 + j 0,95/15, rugosite du lustre = 0,07 + k 0,93/7. Indice = j * 16 + i (ou k * 16 + i).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKENERGYTABLES_H__

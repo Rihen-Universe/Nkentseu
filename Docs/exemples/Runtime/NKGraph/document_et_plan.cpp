@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKGraph) : un document de plusieurs graphes. Un groupe défini une fois, une instance
-// posée dans le graphe principal, le plan aplati où instances et frontières ont disparu, et le refus d'une boucle de
-// groupes. Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
-// document_et_plan.attendu.
+/**
+ * @file document_et_plan.cpp
+ * @brief Exemple de la documentation (NKGraph) : un document de plusieurs graphes. Un groupe défini une fois, une instance
+ *        posée dans le graphe principal, le plan aplati où instances et frontières ont disparu, et le refus d'une boucle de
+ *        groupes. Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
+ *        document_et_plan.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKGraph/NkGraphDocument.h"
 #include "NKGraph/NkGraphGroup.h"

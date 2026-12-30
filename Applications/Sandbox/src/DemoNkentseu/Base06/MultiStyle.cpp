@@ -1,8 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Example_MultiStyle.cpp
-// Exemples variés : Anime/Toon, Rendu 2D pur, Offscreen RTT, Archviz
-// =============================================================================
+/**
+ * @file MultiStyle.cpp
+ * @brief Example_MultiStyle.cpp
+ *        Exemples variés : Anime/Toon, Rendu 2D pur, Offscreen RTT, Archviz
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "Core/NkRenderer.h"
 #include "Materials/NkMaterialSystem.h"
 #include "Tools/Offscreen/NkOffscreenTarget.h"

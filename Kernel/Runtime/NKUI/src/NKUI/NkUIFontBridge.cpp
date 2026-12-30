@@ -1,17 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// FICHIER: NkUIFontBridge.cpp
-// DESCRIPTION: Implémentation du pont NKUIFont ↔ NKFont.
-//
-// Ce fichier fait le lien entre :
-//   - NkUIFontAtlas (système UI, simple atlas CPU/GPU Gray8)
-//   - NkFontParser   (système NKFont, parser TTF/OTF + rastériseur)
-//
-// Il rastérise les glyphes demandés directement dans l'atlas NkUIFontAtlas
-// et remplit le NkUIFont associé avec les bonnes métriques.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkUIFontBridge.cpp
+ * @brief Implémentation du pont NKUIFont ↔ NKFont.
+ * @details Ce fichier fait le lien entre :
+ *            - NkUIFontAtlas (système UI, simple atlas CPU/GPU Gray8)
+ *            - NkFontParser   (système NKFont, parser TTF/OTF + rastériseur)
+ *
+ *          Il rastérise les glyphes demandés directement dans l'atlas NkUIFontAtlas
+ *          et remplit le NkUIFont associé avec les bonnes métriques.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkUIFontBridge.h"
 #include "NKFont/Core/NkFontParser.h"

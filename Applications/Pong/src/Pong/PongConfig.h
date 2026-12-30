@@ -1,22 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file PongConfig.h
+ * @brief Lecture/ecriture du fichier pong.config (backend dynamique)
+ * @details Format texte ultra-simple, lisible et editable a la main :
+ *
+ *              backend=opengl
+ *
+ *          Cles supportees :
+ *            backend  = opengl | vulkan | dx11 | dx12 | software | auto
+ *                       (auto = laisser NkContextFactory::CreateWithFallback choisir)
+ *
+ *          L'application lit pong.config a l'ouverture. Si absent, ecrit un fichier
+ *          par defaut (backend=opengl) puis le relit. Permet de switcher de backend
+ *          sans recompiler — pratique pour valider chaque backend NKCanvas.
+ *
+ *          Header-only : pas de .cpp pour eviter de complexifier le build.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// PongConfig.h — Lecture/ecriture du fichier pong.config (backend dynamique)
-//
-// Format texte ultra-simple, lisible et editable a la main :
-//
-//     backend=opengl
-//
-// Cles supportees :
-//   backend  = opengl | vulkan | dx11 | dx12 | software | auto
-//              (auto = laisser NkContextFactory::CreateWithFallback choisir)
-//
-// L'application lit pong.config a l'ouverture. Si absent, ecrit un fichier
-// par defaut (backend=opengl) puis le relit. Permet de switcher de backend
-// sans recompiler — pratique pour valider chaque backend NKCanvas.
-//
-// Header-only : pas de .cpp pour eviter de complexifier le build.
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 #include "NKPlatform/NkPlatformDetect.h" // macros NKENTSEU_PLATFORM_*

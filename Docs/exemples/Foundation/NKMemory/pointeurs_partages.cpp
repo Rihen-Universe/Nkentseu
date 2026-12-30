@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKMemory) : NkSharedPtr et NkWeakPtr.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à pointeurs_partages.attendu.
+/**
+ * @file pointeurs_partages.cpp
+ * @brief Exemple de la documentation (NKMemory) : NkSharedPtr et NkWeakPtr.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à pointeurs_partages.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKMemory/NkSharedPtr.h"
 #include "NKCore/NkTypes.h"

@@ -1,28 +1,25 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKLIGHTLAW_H__
-#define __NKENTSEU_NKRENDERER_NKLIGHTLAW_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkLightLaw.h — CE QU'UNE LAMPE ENVOIE, UNE SEULE ÉCRITURE (21/12/2026)
-// Avant : trois lois pour la même lampe. L'image directe (NkRender3D et pbr.frag) suivait la loi de la lampe ; le
-// rebond (NkVoxelAOSystem::VersLumiere, les sondes et la grille) en suivait une autre, intensité x
-// (1-d/portée)²/(1+d²), sans convertir les watts : en loi physique, un rebond une douzaine de fois trop fort. Le
-// traceur : P/4π/d².
-//   NkLumiereIntensite    : l'intensité de la lampe dans l'unité de sa loi (celle que le tampon des lumières porte) ;
-//   NkLumiereAttenuation  : la part qui arrive à la distance `d` (pbr.frag, « LOI PHYSIQUE » et « LOI HERITEE ») ;
-// L'éclairement d'une face vaut leur produit, par le cosinus à la face. Le cône d'un projecteur est à part (les deux
-// appelants l'ont déjà) ; une directionnelle ne s'atténue pas.
-// =============================================================================
 /**
  * @file NkLightLaw.h
  * @brief La loi d'une lampe écrite une seule fois : son intensité dans l'unité de sa loi et la part qui arrive
  *        à une distance donnée, partagées par l'image directe et le rebond.
+ * @details CE QU'UNE LAMPE ENVOIE, UNE SEULE ÉCRITURE (21/12/2026)
+ *          Avant : trois lois pour la même lampe. L'image directe (NkRender3D et pbr.frag) suivait la loi de la lampe ; le
+ *          rebond (NkVoxelAOSystem::VersLumiere, les sondes et la grille) en suivait une autre, intensité x
+ *          (1-d/portée)²/(1+d²), sans convertir les watts : en loi physique, un rebond une douzaine de fois trop fort. Le
+ *          traceur : P/4π/d².
+ *            NkLumiereIntensite    : l'intensité de la lampe dans l'unité de sa loi (celle que le tampon des lumières porte) ;
+ *            NkLumiereAttenuation  : la part qui arrive à la distance `d` (pbr.frag, « LOI PHYSIQUE » et « LOI HERITEE ») ;
+ *          L'éclairement d'une face vaut leur produit, par le cosinus à la face. Le cône d'un projecteur est à part (les deux
+ *          appelants l'ont déjà) ; une directionnelle ne s'atténue pas.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKLIGHTLAW_H__
+#define __NKENTSEU_NKRENDERER_NKLIGHTLAW_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKMath/NkFunctions.h"
 

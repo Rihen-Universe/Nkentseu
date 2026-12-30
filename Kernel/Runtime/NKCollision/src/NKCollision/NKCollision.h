@@ -1,28 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NKCollision.h
-// =============================================================================
-// Description :
-//   L'en-tête unique du module de collision 2D et 3D : l'inclure suffit pour
-//   tout le module (formes, tests, SAT, GJK/EPA, formes concaves, lancers,
-//   découpage des contacts, DBVH et monde de collision).
-//
-// Caractéristiques :
-//   - Aucune bibliothèque standard ; conteneurs NKContainers, calcul NKMath.
-//   - Les en-têtes s'incluent dans l'ordre de leurs dépendances.
-//   - L'exemple de premiers pas, compilé et exécuté :
-//     Docs/exemples/Runtime/NKCollision/premiers_pas.cpp.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NKCollision.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'en-tête unique du module de collision 2D et 3D.
+ * @details L'en-tête unique du module de collision 2D et 3D : l'inclure suffit pour
+ *            tout le module (formes, tests, SAT, GJK/EPA, formes concaves, lancers,
+ *            découpage des contacts, DBVH et monde de collision).
+ *
+ *          Caractéristiques :
+ *            - Aucune bibliothèque standard ; conteneurs NKContainers, calcul NKMath.
+ *            - Les en-têtes s'incluent dans l'ordre de leurs dépendances.
+ *            - L'exemple de premiers pas, compilé et exécuté :
+ *              Docs/exemples/Runtime/NKCollision/premiers_pas.cpp.
  * @ingroup CollisionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

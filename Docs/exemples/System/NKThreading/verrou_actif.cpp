@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkSpinLock et NkScopedSpinLock, d'après les fragments de NkSpinLock.h
-// (a_compiler/NkSpinLock.md) rendus compilables : compteur partagé, TryLock avec repli, transfert d'un garde,
-// Unlock manuel, pile protégée, comparaison avec NkMutex, alignement sur une ligne de cache, bonnes pratiques,
-// verrou qui mesure ses attentes, vérifications fonctionnelles.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à verrou_actif.attendu.
+/**
+ * @file verrou_actif.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkSpinLock et NkScopedSpinLock, d'après les fragments de NkSpinLock.h
+ *        (a_compiler/NkSpinLock.md) rendus compilables : compteur partagé, TryLock avec repli, transfert d'un garde,
+ *        Unlock manuel, pile protégée, comparaison avec NkMutex, alignement sur une ligne de cache, bonnes pratiques,
+ *        verrou qui mesure ses attentes, vérifications fonctionnelles.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à verrou_actif.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkSpinLock.h"

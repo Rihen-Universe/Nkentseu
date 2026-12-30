@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkLatch, d'après les fragments de Synchronization/NkLatch.h
-// (a_compiler/NkLatch.md) rendus compilables : initialisation de services, coup de départ, agrégation, décompte par
-// lots, délai, surveillance, tâches dynamiques sur un NkThreadPool, bonnes pratiques, vérifications, loquet
-// instrumenté.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à loquet.attendu.
+/**
+ * @file loquet.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkLatch, d'après les fragments de Synchronization/NkLatch.h
+ *        (a_compiler/NkLatch.md) rendus compilables : initialisation de services, coup de départ, agrégation, décompte par
+ *        lots, délai, surveillance, tâches dynamiques sur un NkThreadPool, bonnes pratiques, vérifications, loquet
+ *        instrumenté.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à loquet.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkThreadPool.h"

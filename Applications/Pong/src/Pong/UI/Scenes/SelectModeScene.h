@@ -1,21 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file SelectModeScene.h
+ * @brief Ecran intercale entre MainMenu et GameplayScene quand l'utilisateur clique
+ * @details JOUER. Propose les 4 modes du GDD §2 :
+ *            1. Local 1v1  — meme clavier, 2 joueurs
+ *            2. Reseau     — 1v1 LAN/Internet (TODO : NkNetwork)
+ *            3. vs IA      — 1 joueur contre AIController
+ *            4. IA vs IA   — demo automatique, 2 AIController
+ *
+ *          Apres choix, on positionne `ctx.settings->mode` et on Push GameplayScene.
+ *          Pour les modes non encore implémentés (Reseau), on log et on ne lance pas.
+ *
+ *          Navigation : fleches gauche/droite, ENTER active, ESC retour menu, tap/clic
+ *          active la card visee.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// SelectModeScene.h
-// -----------------------------------------------------------------------------
-// Ecran intercale entre MainMenu et GameplayScene quand l'utilisateur clique
-// JOUER. Propose les 4 modes du GDD §2 :
-//   1. Local 1v1  — meme clavier, 2 joueurs
-//   2. Reseau     — 1v1 LAN/Internet (TODO : NkNetwork)
-//   3. vs IA      — 1 joueur contre AIController
-//   4. IA vs IA   — demo automatique, 2 AIController
-//
-// Apres choix, on positionne `ctx.settings->mode` et on Push GameplayScene.
-// Pour les modes non encore implémentés (Reseau), on log et on ne lance pas.
-//
-// Navigation : fleches gauche/droite, ENTER active, ESC retour menu, tap/clic
-// active la card visee.
-// =============================================================================
 
 #include "Pong/UI/Scene.h"
 #include "Pong/Game/GameTypes.h"

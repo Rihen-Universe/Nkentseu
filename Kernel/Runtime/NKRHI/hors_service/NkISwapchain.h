@@ -1,33 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkISwapchain.h
+ * @brief Interface facultative d'une chaîne d'échange par fenêtre (éditeurs, vues secondaires).
+ * @details Interface multi-fenêtre optionnelle pour les backends RHI.
+ *
+ *          Usage normal (mono-fenêtre) : ne pas utiliser — le device gère son swapchain
+ *          interne via BeginFrame() / SubmitAndPresent() / EndFrame() / OnResize().
+ *
+ *          Usage multi-fenêtre (éditeur, secondary viewports) :
+ *            swapchain->Initialize(ctx, desc)
+ *            while (running) {
+ *                swapchain->AcquireNextImage(...)
+ *                ... render ...
+ *                swapchain->Present(...)
+ *            }
+ *            swapchain->Shutdown()
+ * @ingroup RHIModule
+ * @note Cet en-tête redéfinit NkSwapchainDesc, déjà définie dans NkDescs.h qu'il inclut : il ne compile pas
+ *       tel quel, et NkRHI.h ne l'inclut pas.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRHI_NKISWAPCHAIN_H__
 #define __NKENTSEU_NKRHI_NKISWAPCHAIN_H__
-/**
- * @file NkISwapchain.h
- * @brief Interface facultative d'une chaîne d'échange par fenêtre (éditeurs, vues secondaires).
- * @ingroup RHIModule
- * @note Cet en-tête redéfinit NkSwapchainDesc, déjà définie dans NkDescs.h qu'il inclut : il ne compile pas
- *       tel quel, et NkRHI.h ne l'inclut pas.
- */
-// =============================================================================
-// NkISwapchain.h
-// Interface multi-fenêtre optionnelle pour les backends RHI.
-//
-// Usage normal (mono-fenêtre) : ne pas utiliser — le device gère son swapchain
-// interne via BeginFrame() / SubmitAndPresent() / EndFrame() / OnResize().
-//
-// Usage multi-fenêtre (éditeur, secondary viewports) :
-//   swapchain->Initialize(ctx, desc)
-//   while (running) {
-//       swapchain->AcquireNextImage(...)
-//       ... render ...
-//       swapchain->Present(...)
-//   }
-//   swapchain->Shutdown()
-// =============================================================================
 #include "NkDescs.h"
 #include "NkTypes.h"
 

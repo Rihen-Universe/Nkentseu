@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Opus/NkOpusRange.cpp — range coder Opus (RFC 6716 §4.1).
-// Port fidèle de libopus (entdec.c / entenc.c). Aller-retour prouvé en self-test.
-// =============================================================================
+/**
+ * @file NkOpusRange.cpp
+ * @brief range coder Opus (RFC 6716 §4.1).
+ *        Port fidèle de libopus (entdec.c / entenc.c). Aller-retour prouvé en self-test.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Opus/NkOpusRange.h"
 #include "NKMemory/NKMemory.h"
 

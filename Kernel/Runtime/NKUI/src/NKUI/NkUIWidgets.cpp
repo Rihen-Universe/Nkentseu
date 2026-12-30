@@ -1,12 +1,9 @@
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    NkUIWidgets.cpp
-// @Brief   Implémentation de tous les widgets NkUI.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkUIWidgets.cpp
+ * @brief Implémentation de tous les widgets NkUI.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 /*
  * NKUI_MAINTENANCE_GUIDE

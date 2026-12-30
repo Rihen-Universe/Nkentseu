@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Opus/Celt/NkCeltMdct.cpp — MDCT/IMDCT directe + fenêtre + TDAC.
-// =============================================================================
+/**
+ * @file NkCeltMdct.cpp
+ * @brief MDCT/IMDCT directe + fenêtre + TDAC.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Opus/Celt/NkCeltMdct.h"
 #include "NKMemory/NKMemory.h"
 

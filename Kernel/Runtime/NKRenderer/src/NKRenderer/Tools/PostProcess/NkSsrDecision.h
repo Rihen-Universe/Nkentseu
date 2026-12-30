@@ -1,26 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKSSRDECISION_H__
-#define __NKENTSEU_NKRENDERER_NKSSRDECISION_H__
 /**
  * @file NkSsrDecision.h
  * @brief La décision d'activer les reflets en espace écran, en un seul endroit et sans effet de bord, pour
  *        qu'un banc l'éprouve.
+ * @details (02/12/2026) LA DECISION DES REFLETS DANS L'ECRAN, a un seul endroit et sans effet de bord
+ *          (ni device ni environnement lus ici), pour qu'un banc l'eprouve hors de l'application :
+ *          Tests\temps_reel_realiste\outils\banc_ssr_decision.cpp (la table de verite, et sa contre-epreuve).
+ *          Appelee par NkRendererImpl::Init, qui lit NK_SSR et passe NkSsrDorsalPossible (NkRender3D.h).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PostProcess/NkSsrDecision.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (02/12/2026) LA DECISION DES REFLETS DANS L'ECRAN, a un seul endroit et sans effet de bord
-// (ni device ni environnement lus ici), pour qu'un banc l'eprouve hors de l'application :
-// Tests\temps_reel_realiste\outils\banc_ssr_decision.cpp (la table de verite, et sa contre-epreuve).
-// Appelee par NkRendererImpl::Init, qui lit NK_SSR et passe NkSsrDorsalPossible (NkRender3D.h).
-// -----------------------------------------------------------------------------
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSSRDECISION_H__
+#define __NKENTSEU_NKRENDERER_NKSSRDECISION_H__
 
 #include "NKPlatform/NkCGXDetect.h"
 

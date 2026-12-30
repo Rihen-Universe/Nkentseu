@@ -1,17 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkSilkResampler.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le rééchantillonneur de SILK (silk/resampler*.c), chemin du décodeur seulement, exact au bit.
  * @ingroup MediaModule
  * @note Du débit interne (8, 12 ou 16 kHz) au débit de sortie (24 ou 48 kHz) : suréchantillonnage 2x de haute
  *       qualité (filtres passe-tout) puis interpolation FIR fractionnaire, avec compensation du délai (1 ms).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

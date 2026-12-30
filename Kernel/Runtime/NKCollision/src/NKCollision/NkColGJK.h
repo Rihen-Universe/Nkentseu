@@ -1,36 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkColGJK.h
-// =============================================================================
-// Description :
-//   Le test fin GÉNÉRIQUE de deux formes convexes, en 2D et en 3D : GJK (distance
-//   et détection) puis EPA (pénétration profonde) donnent la normale, la
-//   profondeur et un point de contact.
-//
-// Caractéristiques :
-//   - Toute forme convexe se réduit à une FONCTION DE SUPPORT : GJK et EPA ne
-//     lisent que des supports. Ajouter un type convexe, c'est écrire son support.
-//   - Modèle CŒUR et MARGE (comme Bullet) : une forme arrondie (sphère, capsule,
-//     cercle) est un cœur (point, segment) gonflé d'une marge (son rayon). GJK
-//     mesure la distance entre les CŒURS :
-//       • cœurs séparés de d : contact si d < margeA + margeB, profondeur
-//         (margeA + margeB) - d, normale le long des points les plus proches ;
-//       • cœurs qui se pénètrent : EPA sur les cœurs, puis + (margeA + margeB).
-//     L'EPA sur des formes déjà gonflées verrait un polytope presque plat (une
-//     capsule est un segment) et donnerait des normales fausses : d'où la distance.
-//   - Un seul point de contact ; les contacts à plusieurs points viennent du
-//     découpage de NkColClip.h.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkColGJK.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Test fin générique de deux convexes (GJK et EPA, modèle cœur et marge), en 2D et en 3D.
+ * @details Le test fin GÉNÉRIQUE de deux formes convexes, en 2D et en 3D : GJK (distance
+ *            et détection) puis EPA (pénétration profonde) donnent la normale, la
+ *            profondeur et un point de contact.
+ *
+ *          Caractéristiques :
+ *            - Toute forme convexe se réduit à une FONCTION DE SUPPORT : GJK et EPA ne
+ *              lisent que des supports. Ajouter un type convexe, c'est écrire son support.
+ *            - Modèle CŒUR et MARGE (comme Bullet) : une forme arrondie (sphère, capsule,
+ *              cercle) est un cœur (point, segment) gonflé d'une marge (son rayon). GJK
+ *              mesure la distance entre les CŒURS :
+ *                • cœurs séparés de d : contact si d < margeA + margeB, profondeur
+ *                  (margeA + margeB) - d, normale le long des points les plus proches ;
+ *                • cœurs qui se pénètrent : EPA sur les cœurs, puis + (margeA + margeB).
+ *              L'EPA sur des formes déjà gonflées verrait un polytope presque plat (une
+ *              capsule est un segment) et donnerait des normales fausses : d'où la distance.
+ *            - Un seul point de contact ; les contacts à plusieurs points viennent du
+ *              découpage de NkColClip.h.
  * @ingroup CollisionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

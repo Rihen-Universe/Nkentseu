@@ -1,40 +1,37 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkIDevice.h
+ * @brief Interface abstraite du périphérique RHI (NkIDevice), la porte d'entrée de toutes les opérations GPU.
+ * @details Interface abstraite du device RHI — le coeur de la couche 1.
+ *
+ *          Le NkIDevice est LA porte d'entrée de toutes les opérations GPU :
+ *            - Création/destruction de toutes les ressources
+ *            - Création des command buffers
+ *            - Soumission et synchronisation
+ *            - Upload/Download de données
+ *            - Informations sur les capacités GPU
+ *
+ *          Architecture :
+ *            NkIGraphicsContext (couche 0)  →  NkIDevice (couche 1)
+ *
+ *          Un NkIDevice est créé depuis un NkIGraphicsContext existant.
+ *          Il partage le même device natif (VkDevice, ID3D12Device, etc.)
+ *          sans en créer un nouveau — zéro overhead de création.
+ *
+ *          Thread safety :
+ *            - CreateXxx / DestroyXxx : thread-safe (mutex interne par défaut)
+ *            - CreateCommandBuffer     : thread-safe
+ *            - Submit                  : sérialisé par queue interne
+ *            - Map/Unmap               : thread-safe
+ * @ingroup RHIModule
+ * @note Exemple compilé : Docs/exemples/Runtime/NKRHI/premier_rendu_logiciel.cpp
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRHI_NKIDEVICE_H__
 #define __NKENTSEU_NKRHI_NKIDEVICE_H__
-/**
- * @file NkIDevice.h
- * @brief Interface abstraite du périphérique RHI (NkIDevice), la porte d'entrée de toutes les opérations GPU.
- * @ingroup RHIModule
- * @note Exemple compilé : Docs/exemples/Runtime/NKRHI/premier_rendu_logiciel.cpp
- */
-// =============================================================================
-// NkIDevice.h
-// Interface abstraite du device RHI — le coeur de la couche 1.
-//
-// Le NkIDevice est LA porte d'entrée de toutes les opérations GPU :
-//   - Création/destruction de toutes les ressources
-//   - Création des command buffers
-//   - Soumission et synchronisation
-//   - Upload/Download de données
-//   - Informations sur les capacités GPU
-//
-// Architecture :
-//   NkIGraphicsContext (couche 0)  →  NkIDevice (couche 1)
-//
-// Un NkIDevice est créé depuis un NkIGraphicsContext existant.
-// Il partage le même device natif (VkDevice, ID3D12Device, etc.)
-// sans en créer un nouveau — zéro overhead de création.
-//
-// Thread safety :
-//   - CreateXxx / DestroyXxx : thread-safe (mutex interne par défaut)
-//   - CreateCommandBuffer     : thread-safe
-//   - Submit                  : sérialisé par queue interne
-//   - Map/Unmap               : thread-safe
-// =============================================================================
 #include "NkDescs.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NkDeviceInitInfo.h"

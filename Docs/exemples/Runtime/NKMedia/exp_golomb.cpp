@@ -1,8 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKMedia) : les codes Exp-Golomb de H.264 (NkH264BitWriter.h et NkH264BitReader.h).
-// On écrit des valeurs ue(v) et se(v), on les relit, puis on encapsule un RBSP en unité NAL Annex-B pour voir la
-// prévention d'émulation. Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
-// exp_golomb.attendu.
+/**
+ * @file exp_golomb.cpp
+ * @brief Exemple de la documentation (NKMedia) : les codes Exp-Golomb de H.264 (NkH264BitWriter.h et NkH264BitReader.h).
+ * @details On écrit des valeurs ue(v) et se(v), on les relit, puis on encapsule un RBSP en unité NAL Annex-B pour voir la
+ *          prévention d'émulation. Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
+ *          exp_golomb.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Video/H264/NkH264BitWriter.h"
 #include "NKMedia/Codecs/Video/H264/NkH264BitReader.h"
 #include "NKContainers/Sequential/NkVector.h"

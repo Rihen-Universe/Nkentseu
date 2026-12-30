@@ -1,15 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @file    NkUIFontBridge.h
- * @brief   Pont entre les polices de NKUI et NKFont : remplit un atlas et une NkUIFont depuis un fichier, un tampon,
- *          ou des fonctions fournies par l'application.
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
+ * @file NkUIFontBridge.h
+ * @brief Pont entre les polices de NKUI et NKFont : remplit un atlas et une NkUIFont depuis un fichier, un tampon,
+ *        ou des fonctions fournies par l'application.
  * @ingroup NKUI
- * @note    Les deux chemins et un exemple : Docs/site/fr/nkentseu/manuel/runtime/nkui-polices.md (l'ancien
- *          commentaire, périmé, est gardé dans Docs/exemples/Runtime/NKUI/a_compiler/NkUIFontBridge.md).
+ * @note Les deux chemins et un exemple : Docs/site/fr/nkentseu/manuel/runtime/nkui-polices.md (l'ancien
+ *       commentaire, périmé, est gardé dans Docs/exemples/Runtime/NKUI/a_compiler/NkUIFontBridge.md).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUIFONTBRIDGE_H__

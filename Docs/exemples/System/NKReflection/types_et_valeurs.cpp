@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKReflection) : les types connus à l'exécution (NkType) et les valeurs sans type fixe (NkReflectVariant).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à types_et_valeurs.attendu.
+/**
+ * @file types_et_valeurs.cpp
+ * @brief Exemple de la documentation (NKReflection) : les types connus à l'exécution (NkType) et les valeurs sans type fixe (NkReflectVariant).
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à types_et_valeurs.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKReflection/NkReflection.h"
 #include "NKReflection/NkReflectVariant.h"

@@ -1,13 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Opus/NkOpusFile.cpp
-// -----------------------------------------------------------------------------
-// Implémentation de la lecture .opus (Ogg-Opus, RFC 7845). Voir NkOpusFile.h.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE (racine)
-// =============================================================================
+/**
+ * @file NkOpusFile.cpp
+ * @brief Implémentation de la lecture .opus (Ogg-Opus, RFC 7845). Voir NkOpusFile.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkOpusFile.h"
 

@@ -1,26 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKREADREAL_H__
-#define __NKENTSEU_NKRENDERER_NKREADREAL_H__
 /**
  * @file NkReadReal.h
  * @brief Le lecteur de réels des réglages du rendu lus dans l'environnement, sans la bibliothèque standard (il
  *        remplace atof et atoi).
+ * @details (02/12/2026) LE LECTEUR DE REELS des reglages du rendu (variables d'environnement lues par
+ *          env::GetEnvVar), sans la bibliotheque standard : il remplace atof et atoi dans NkPostProcessStack.cpp (le TAA
+ *          agrandissant, RunTAAUInPass) et NkRendererImpl.cpp (les reglages des reflets, NkSsrReglage). Banc :
+ *          Tests\temps_reel_realiste\outils\banc_lire_reel.cpp (chaque texte contre la valeur de (float32)atof, ecrite en bits).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PostProcess/NkReadReal.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (02/12/2026) LE LECTEUR DE REELS des reglages du rendu (variables d'environnement lues par
-// env::GetEnvVar), sans la bibliotheque standard : il remplace atof et atoi dans NkPostProcessStack.cpp (le TAA
-// agrandissant, RunTAAUInPass) et NkRendererImpl.cpp (les reglages des reflets, NkSsrReglage). Banc :
-// Tests\temps_reel_realiste\outils\banc_lire_reel.cpp (chaque texte contre la valeur de (float32)atof, ecrite en bits).
-// -----------------------------------------------------------------------------
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKREADREAL_H__
+#define __NKENTSEU_NKRENDERER_NKREADREAL_H__
 
 #include "NKCore/NkTypes.h"
 

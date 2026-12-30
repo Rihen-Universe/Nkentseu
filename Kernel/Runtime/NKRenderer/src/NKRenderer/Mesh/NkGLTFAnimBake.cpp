@@ -1,13 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKRenderer/Mesh/NkGLTFAnimBake.cpp — voir NkGLTFAnimBake.h
-// -----------------------------------------------------------------------------
-// Corps deplace tel quel depuis NkAnimationSystem.cpp le 2026-08-14 (methode
-// NkAnimationClip::BakeFromGLTF). Seule transformation : les membres du clip,
-// tous publics, sont desormais adresses via `out.` au lieu de `this->`.
-// =============================================================================
+/**
+ * @file NkGLTFAnimBake.cpp
+ * @brief voir NkGLTFAnimBake.h
+ * @details Corps deplace tel quel depuis NkAnimationSystem.cpp le 2026-08-14 (methode
+ *          NkAnimationClip::BakeFromGLTF). Seule transformation : les membres du clip,
+ *          tous publics, sont desormais adresses via `out.` au lieu de `this->`.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Mesh/NkGLTFAnimBake.h"
 #include "NKLogger/NkLog.h"
 #include <cmath>

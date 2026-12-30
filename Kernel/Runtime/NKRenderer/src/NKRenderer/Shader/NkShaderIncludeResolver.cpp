@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkShaderIncludeResolver.cpp  — M.5 Material Functions
-// =============================================================================
+/**
+ * @file NkShaderIncludeResolver.cpp
+ * @brief M.5 Material Functions
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkShaderIncludeResolver.h"
 #include "NKRenderer/Core/NkRendererResourcePath.h" // racine trouvee en remontant depuis l'executable
 #include "NKFileSystem/NkFile.h"

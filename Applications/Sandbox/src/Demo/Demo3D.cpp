@@ -1,16 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Demo3D.cpp  — Demo 2
-//
-// Demo minimaliste 3D :
-//   - Config ForGame (RENDER3D + RENDER2D + TEXT + SHADOW + POST_PROCESS + OVERLAY)
-//   - Camera 3D orbite autour de l'origine
-//   - Mesh primitives : sol (plane) + 4x4 sphere grid + cube central
-//   - 1 lumiere directionnelle + 2 lumieres ponctuelles colorees
-//
-// Demontre le path complet : NkScene/Lights/DrawCalls -> Render3D::Submit
-//                            -> RenderGraph -> Flush.
-// =============================================================================
+/**
+ * @file Demo3D.cpp
+ * @brief Demo 2
+ * @details Demo minimaliste 3D :
+ *            - Config ForGame (RENDER3D + RENDER2D + TEXT + SHADOW + POST_PROCESS + OVERLAY)
+ *            - Camera 3D orbite autour de l'origine
+ *            - Mesh primitives : sol (plane) + 4x4 sphere grid + cube central
+ *            - 1 lumiere directionnelle + 2 lumieres ponctuelles colorees
+ *
+ *          Demontre le path complet : NkScene/Lights/DrawCalls -> Render3D::Submit
+ *                                     -> RenderGraph -> Flush.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Tools/VFX/NkVFXSystem.h" // sonde VFX
 #include "NKRenderer/Tools/VFX/NkSPHSolver.h" // sonde fluide SPH (2026-09-04)
 #include "NKRenderer/Tools/VFX/NkFluidGrid.h"		  // sonde FEU sur grille (NK_FIRE_PROBE=1, 2026-09-13)

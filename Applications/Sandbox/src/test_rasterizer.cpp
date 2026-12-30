@@ -1,8 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-//  Test du rastérizer bitmap en isolation
-//  Construit un contour TEST et rastérise
-// =============================================================================
+/**
+ * @file test_rasterizer.cpp
+ * @brief Test du rastérizer bitmap en isolation
+ *        Construit un contour TEST et rastérise
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <cstdio>
 #include <cmath>

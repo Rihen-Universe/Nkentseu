@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKGui) : un bouton immédiat posé sur un rectangle exact, sans fenêtre ni GPU.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à bouton_pose.attendu.
-// NKGui produit la géométrie dans une liste de dessin ; un dorsal (NKCanvas, NKRHI) la rendrait à l'écran.
+/**
+ * @file bouton_pose.cpp
+ * @brief Exemple de la documentation (NKGui) : un bouton immédiat posé sur un rectangle exact, sans fenêtre ni GPU.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à bouton_pose.attendu.
+ *        NKGui produit la géométrie dans une liste de dessin ; un dorsal (NKCanvas, NKRHI) la rendrait à l'écran.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKGui/NKGui.h"
 #include "NKCore/NkTypes.h"

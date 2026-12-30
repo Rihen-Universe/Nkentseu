@@ -1,46 +1,41 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file CaseFixedBand.h
+ * @brief (b23) Une bande fixe en haut d'une zone défilable : elle NE DÉFILE
+ *        PAS, et le contenu commence dessous.
+ * @details CE QUE ÇA MESURE
+ *
+ *          Rodolf, 28/09 : « le panneau n'a pas de header ». Il en avait un — le
+ *          bandeau de 34 px « Hiérarchie » + œil + loupe — mais dessiné avec
+ *          `NextItemRect`, donc DANS le cadre de défilement. Sur ses deux captures à
+ *          34 secondes d'écart, le titre est passé de y = 123 à y = 101, coupé par la
+ *          barre d'outils : il était parti avec le contenu.
+ *
+ *          🔴 UNE FENÊTRE GARDE SON EN-TÊTE, et ce n'est pas une question d'allure :
+ *             c'est la poignée qui la rend saisissable, donc détachable. Un en-tête
+ *             qui défile n'est plus une poignée, c'est du contenu qui lui ressemble.
+ *
+ *          LES CRITÈRES
+ *
+ *           (e1) la bande est en haut de la zone, pleine largeur, à la hauteur demandée.
+ *           (e2) 🔴 LE CRITÈRE QUI COMPTE : après plusieurs crans de molette, la bande
+ *                est AU MÊME PIXEL. C'est toute la raison d'être de la fonction.
+ *           (e3) le contenu commence SOUS la bande — sinon la première ligne se
+ *                peindrait par-dessus l'en-tête.
+ *           (e4) ET LE CONTENU, LUI, DÉFILE. Une bande fixe obtenue en figeant tout le
+ *                panneau serait verte en (e2) et parfaitement inutile.
+ *           (e5) NÉGATIF : sans bande, rien ne bouge pour les appelants existants — le
+ *                contenu commence au HAUT de la zone, comme avant.
+ *           (e6) NÉGATIF : une bande plus haute que la zone est REFUSÉE. Elle ne
+ *                laisserait aucun contenu, et rendre une hauteur négative ferait un
+ *                dégât silencieux plus loin.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUIINTERACTTEST_CASEFIXEDBAND_H__
 #define __NKENTSEU_NKGUIINTERACTTEST_CASEFIXEDBAND_H__
-// -----------------------------------------------------------------------------
-// @File    CaseFixedBand.h
-// @Brief   (b23) Une bande fixe en haut d'une zone défilable : elle NE DÉFILE
-//          PAS, et le contenu commence dessous.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  CE QUE ÇA MESURE
-// =============================================================================
-//  Rodolf, 28/09 : « le panneau n'a pas de header ». Il en avait un — le
-//  bandeau de 34 px « Hiérarchie » + œil + loupe — mais dessiné avec
-//  `NextItemRect`, donc DANS le cadre de défilement. Sur ses deux captures à
-//  34 secondes d'écart, le titre est passé de y = 123 à y = 101, coupé par la
-//  barre d'outils : il était parti avec le contenu.
-//
-//  🔴 UNE FENÊTRE GARDE SON EN-TÊTE, et ce n'est pas une question d'allure :
-//     c'est la poignée qui la rend saisissable, donc détachable. Un en-tête
-//     qui défile n'est plus une poignée, c'est du contenu qui lui ressemble.
-//
-// =============================================================================
-//  LES CRITÈRES
-// =============================================================================
-//   (e1) la bande est en haut de la zone, pleine largeur, à la hauteur demandée.
-//   (e2) 🔴 LE CRITÈRE QUI COMPTE : après plusieurs crans de molette, la bande
-//        est AU MÊME PIXEL. C'est toute la raison d'être de la fonction.
-//   (e3) le contenu commence SOUS la bande — sinon la première ligne se
-//        peindrait par-dessus l'en-tête.
-//   (e4) ET LE CONTENU, LUI, DÉFILE. Une bande fixe obtenue en figeant tout le
-//        panneau serait verte en (e2) et parfaitement inutile.
-//   (e5) NÉGATIF : sans bande, rien ne bouge pour les appelants existants — le
-//        contenu commence au HAUT de la zone, comme avant.
-//   (e6) NÉGATIF : une bande plus haute que la zone est REFUSÉE. Elle ne
-//        laisserait aucun contenu, et rendre une hauteur négative ferait un
-//        dégât silencieux plus loin.
-// -----------------------------------------------------------------------------
 
 static float32 gRefWithoutBand = -1.f;
 
@@ -161,10 +156,5 @@ static void CaseFixedBand() {
 		Check(refDelta <= 0.5f, "(e6) et la zone est INTACTE -- au pixel pres de la reference sans bande");
 	}
 }
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #endif // __NKENTSEU_NKGUIINTERACTTEST_CASEFIXEDBAND_H__

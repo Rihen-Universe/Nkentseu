@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkVirtualShadowMaps.cpp — implementation (Init + AllocSlots + Upload + Render)
-// =============================================================================
+/**
+ * @file NkVirtualShadowMaps.cpp
+ * @brief implementation (Init + AllocSlots + Upload + Render)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Tools/Shadow/NkVirtualShadowMaps.h"
 #include "NKRenderer/Tools/Render3D/NkRender3D.h"
 #include "NKLogger/NkLog.h"

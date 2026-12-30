@@ -1,10 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : NkLoggerFormatter, d'après les fragments de NkLoggerFormatter.h
-// (a_compiler/NkLoggerFormatter.md) rendus compilables : motif par défaut, couleurs, motif JSON, message formaté avant
-// le motif, motif changé à l'exécution, formateur dérivé, réutilisation.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à formateur.attendu.
-// Les messages ont un instant et un fil fixés à la main : l'heure réelle ne peut pas figurer dans une sortie comparée.
-// Les motifs avec la date (%Y, %H...) sont lus à l'heure LOCALE : l'exemple ne les compare pas.
+/**
+ * @file formateur.cpp
+ * @brief Exemple de la documentation (NKLogger) : NkLoggerFormatter, d'après les fragments de NkLoggerFormatter.h
+ *        (a_compiler/NkLoggerFormatter.md) rendus compilables : motif par défaut, couleurs, motif JSON, message formaté avant
+ *        le motif, motif changé à l'exécution, formateur dérivé, réutilisation.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à formateur.attendu.
+ *          Les messages ont un instant et un fil fixés à la main : l'heure réelle ne peut pas figurer dans une sortie comparée.
+ *          Les motifs avec la date (%Y, %H...) sont lus à l'heure LOCALE : l'exemple ne les compare pas.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLoggerFormatter.h"
 #include "NKLogger/NkLogMessage.h"

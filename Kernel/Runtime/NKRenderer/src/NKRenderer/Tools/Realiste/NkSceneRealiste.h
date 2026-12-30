@@ -1,37 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKSCENEREALISTE_H__
-#define __NKENTSEU_NKRENDERER_NKSCENEREALISTE_H__
 /**
  * @file NkSceneRealiste.h
  * @brief La scène du temps réel pour toutes les applications : ce qui suit le découpage en morceaux (matière,
  *        instance du moteur, appel de dessin).
+ * @details (21/12/2026) LA SCENE DU TEMPS REEL, POUR TOUTES LES APPLICATIONS. Rodolf, 21/12 : « exactement le meme ».
+ *
+ *          NKCraft decoupe une scene en MORCEAUX (un maillage du monde, une matiere). Ce qui suit ce decoupage est ICI, une
+ *          seule fois :
+ *            1. NkRrMaterial, NkRrMaterialCreate, NkRrMatiereDessin  la matiere : l'instance du moteur, puis l'appel de dessin ;
+ *            2. NkRrGrid, NkRrGridFill                      la grille voxel de la lumiere indirecte ;
+ *            3. le fichier de la SCENE PREPAREE (.nkprep)          les morceaux dans l'ordre, AVANT le placement de la carte de
+ *            lumiere :
+ *               un jeu qui le relit coupe et range les memes surfaces, donc retrouve la meme empreinte et accepte la meme
+ *               lumiere ;
+ *            4. NkRrView                                            la camera et les lumieres d'une image (comparer deux
+ *            applications).
+ *
+ *          LA CONTRE-EPREUVE : NK_SCENE_REALISTE_MUTATION=ordre|sommet|matiere|grille casse une etape ; NkRrBancSceneRealiste
+ *          (Nogee --banc-scene-realiste) doit etre ROUGE.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkSceneRealiste.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (21/12/2026) LA SCENE DU TEMPS REEL, POUR TOUTES LES APPLICATIONS. Rodolf, 21/12 : « exactement le meme ».
-//
-// NKCraft decoupe une scene en MORCEAUX (un maillage du monde, une matiere). Ce qui suit ce decoupage est ICI, une
-// seule fois :
-//   1. NkRrMaterial, NkRrMaterialCreate, NkRrMatiereDessin  la matiere : l'instance du moteur, puis l'appel de dessin ;
-//   2. NkRrGrid, NkRrGridFill                      la grille voxel de la lumiere indirecte ;
-//   3. le fichier de la SCENE PREPAREE (.nkprep)          les morceaux dans l'ordre, AVANT le placement de la carte de
-//   lumiere :
-//      un jeu qui le relit coupe et range les memes surfaces, donc retrouve la meme empreinte et accepte la meme
-//      lumiere ;
-//   4. NkRrView                                            la camera et les lumieres d'une image (comparer deux
-//   applications).
-//
-// LA CONTRE-EPREUVE : NK_SCENE_REALISTE_MUTATION=ordre|sommet|matiere|grille casse une etape ; NkRrBancSceneRealiste
-// (Nogee --banc-scene-realiste) doit etre ROUGE.
-// -----------------------------------------------------------------------------
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSCENEREALISTE_H__
+#define __NKENTSEU_NKRENDERER_NKSCENEREALISTE_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

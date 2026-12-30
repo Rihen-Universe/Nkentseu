@@ -1,22 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkVfxCurve.h : les courbes d'un effet sur la vie d'une particule (taille, vitesse, rotation, couleur).
-
 /**
  * @file NkVfxCurve.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Des clés (instant, valeur) et une interpolation, évaluées sur l'âge relatif d'une particule.
+ * @details les courbes d'un effet sur la vie d'une particule (taille, vitesse, rotation, couleur).
  * @defgroup VfxCurves Courbes d'effet
  * @ingroup NKVFXCore
  *
- * L'instant est l'âge RELATIF de la particule : 0 à sa naissance, 1 à sa mort. Déterministe, sans allocation,
- * sans hôte : des tableaux de taille fixe et NKCore seulement.
- *
+ *          L'instant est l'âge RELATIF de la particule : 0 à sa naissance, 1 à sa mort. Déterministe, sans allocation,
+ *          sans hôte : des tableaux de taille fixe et NKCore seulement.
  * @note Le détail (les trois interpolations, les bords, pourquoi une clé est atteinte au bit) :
  *       Docs/reference/fr/NKVFXCore/NkVfxCurve.md. Banc : tests/test_curve.cpp (critères C1 à C6).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

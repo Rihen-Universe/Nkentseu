@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkThreadPool, des fils déjà prêts à qui on donne des tâches.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à pool.attendu.
+/**
+ * @file pool.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkThreadPool, des fils déjà prêts à qui on donne des tâches.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à pool.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThreadPool.h"
 #include "NKThreading/NkMutex.h"

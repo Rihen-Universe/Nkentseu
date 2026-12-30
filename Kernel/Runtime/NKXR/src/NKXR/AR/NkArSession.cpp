@@ -1,15 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkArSession.cpp
-// =============================================================================
-// Description :
-//   Conversion en gris, détection, appariement par identifiant, lissage, et
-//   gestion de la vie d'un marqueur (apparu / suivi / perdu).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkArSession.cpp
+ * @brief Conversion en gris, détection, appariement par identifiant, lissage, et
+ *        gestion de la vie d'un marqueur (apparu / suivi / perdu).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKXR/AR/NkArSession.h"
 #include "NKLogger/NkLog.h"

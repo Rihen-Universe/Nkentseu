@@ -1,26 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPersonnage.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LE PERSONNAGE DE LA FENETRE DU STUDIO (24/12/2026, nkavatar-createur-1)
-// =============================================================================
-//  Rodolf a lance NKCharacterStudio.exe le 24/12 : une ligne de commande seule. Le coeur d'un createur de personnages,
-//  c'est un personnage qu'on voit et des reglages qu'on bouge en direct. Ce fichier est le MODELE de la fenetre :
-//    - un .nkchar (NKGeometry, NkGeoNkchar.h : la source, les definitions, la base, les valeurs) ;
-//    - ses definitions .nkparams (NkGeoParameters.h : un curseur par parametre, sa plage, son defaut, ses pilotes) ;
-//    - la SOURCE B (MakeHuman, donnees CC0 lues par NOTRE lecteur, NkSourceMakeHuman.h) chargee UNE fois, ses cibles
-//      gardees en memoire : chaque changement de curseur reconstruit la forme en quelques millisecondes.
-//  LA MEME TRADUCTION QUE `--visage` (NkCsVisage.cpp) : les valeurs donnent des commandes (NkGeoEvaluate) ; une macro
-//  (age, genre, poids, muscle, taille, proportions, poitrine, fermete, ascendances) repart de son neutre et recoit la
-//  somme de ses commandes ; tout autre pilote devient une cible (`cible <nom> <valeur>`), limite 4.
-//  CE QUE LA VUE MONTRE : la FORME GLOBALE de la source B (NkAvMhConstruire), le corps (groupe body de hm08) en metres,
-//  les pieds a y = 0. Les passes fines de `--source-mh` (paupieres qui suivent le globe, contact et fente des levres,
-//  plis des origines : quelques millimetres) ne sont pas rejouees a chaque image ; elles le sont a l'export par
-//  `NKCharacterStudio --visage <f.nkchar> <sortie.obj>`, qui lit le meme .nkchar.
-//  Contre-epreuve : NK_CS_FENETRE_COUPER=<id> debranche ce curseur (sa valeur bouge, la forme non).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsfPersonnage.h
+ * @brief LE PERSONNAGE DE LA FENETRE DU STUDIO (24/12/2026, nkavatar-createur-1)
+ * @details Rodolf a lance NKCharacterStudio.exe le 24/12 : une ligne de commande seule. Le coeur d'un createur de personnages,
+ *          c'est un personnage qu'on voit et des reglages qu'on bouge en direct. Ce fichier est le MODELE de la fenetre :
+ *            - un .nkchar (NKGeometry, NkGeoNkchar.h : la source, les definitions, la base, les valeurs) ;
+ *            - ses definitions .nkparams (NkGeoParameters.h : un curseur par parametre, sa plage, son defaut, ses pilotes) ;
+ *            - la SOURCE B (MakeHuman, donnees CC0 lues par NOTRE lecteur, NkSourceMakeHuman.h) chargee UNE fois, ses cibles
+ *              gardees en memoire : chaque changement de curseur reconstruit la forme en quelques millisecondes.
+ *          LA MEME TRADUCTION QUE `--visage` (NkCsVisage.cpp) : les valeurs donnent des commandes (NkGeoEvaluate) ; une macro
+ *          (age, genre, poids, muscle, taille, proportions, poitrine, fermete, ascendances) repart de son neutre et recoit la
+ *          somme de ses commandes ; tout autre pilote devient une cible (`cible <nom> <valeur>`), limite 4.
+ *          CE QUE LA VUE MONTRE : la FORME GLOBALE de la source B (NkAvMhConstruire), le corps (groupe body de hm08) en metres,
+ *          les pieds a y = 0. Les passes fines de `--source-mh` (paupieres qui suivent le globe, contact et fente des levres,
+ *          plis des origines : quelques millimetres) ne sont pas rejouees a chaque image ; elles le sont a l'export par
+ *          `NKCharacterStudio --visage <f.nkchar> <sortie.obj>`, qui lit le meme .nkchar.
+ *          Contre-epreuve : NK_CS_FENETRE_COUPER=<id> debranche ce curseur (sa valeur bouge, la forme non).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKCharacterStudio/Sources/NkSourceMakeHuman.h"

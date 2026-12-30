@@ -1,42 +1,37 @@
-#pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkTextureCache.h
  * @brief Le cache des actifs cuits dans Build/Cache/Assets : chaque fichier est nommé par l'empreinte du contenu
  *        source et des options de cuisson.
+ * @details Un actif cuit est un DERIVE, comme un `.obj` : il ne va jamais dans le depot,
+ *          jamais a cote de sa source. Il vit dans `Build/Cache/Assets/`, ignore par git,
+ *          et son nom EST son empreinte.
+ *
+ *          ── L'EMPREINTE PORTE LE CONTENU, PAS LA DATE ────────────────────────────────
+ *          `empreinte = FNV-1a 64 (octets du fichier source) melange a FNV-1a 64 (options
+ *          de cuisson)`. Source modifiee ou option changee -> autre empreinte -> autre
+ *          fichier -> recuisson automatique. Il n'existe donc AUCUN etat « actif perime » :
+ *          un actif perime n'est pas invalide, il est simplement introuvable.
+ *
+ *          🔴 Pourquoi le CONTENU et pas l'horodatage : le depot a deja paye
+ *          « un cache qui compare les dates ne voit pas un fichier restaure » (2026-08-22).
+ *          Un `git checkout` d'une texture remet un ancien contenu avec une date NEUVE ;
+ *          un cache par date sert alors l'actif du nouveau contenu pour l'ancien. Le prix
+ *          du contenu est une lecture du fichier (pas un decodage) : ~10 ms pour un PNG de
+ *          10 Mo, contre ~300 ms de decodage economises.
+ *
+ *          ── CUISSON PARESSEUSE ───────────────────────────────────────────────────────
+ *          Le premier chargement decode, cuit, ecrit le cache et televerse ; les suivants
+ *          televersent seulement. Aucun geste demande a personne — c'est ce que font
+ *          `Library/` d'Unity et le cache de donnees derivees d'Unreal.
+ *
+ *          `NK_TEX_CACHE=0` dans l'environnement desactive tout le mecanisme. C'est ce qui
+ *          rend l'avant/apres mesurable sur la MEME application, sans recompiler.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkTextureCache.h — LE CACHE D'ACTIFS CUITS
-//
-// Un actif cuit est un DERIVE, comme un `.obj` : il ne va jamais dans le depot,
-// jamais a cote de sa source. Il vit dans `Build/Cache/Assets/`, ignore par git,
-// et son nom EST son empreinte.
-//
-// ── L'EMPREINTE PORTE LE CONTENU, PAS LA DATE ────────────────────────────────
-// `empreinte = FNV-1a 64 (octets du fichier source) melange a FNV-1a 64 (options
-// de cuisson)`. Source modifiee ou option changee -> autre empreinte -> autre
-// fichier -> recuisson automatique. Il n'existe donc AUCUN etat « actif perime » :
-// un actif perime n'est pas invalide, il est simplement introuvable.
-//
-// 🔴 Pourquoi le CONTENU et pas l'horodatage : le depot a deja paye
-// « un cache qui compare les dates ne voit pas un fichier restaure » (2026-08-22).
-// Un `git checkout` d'une texture remet un ancien contenu avec une date NEUVE ;
-// un cache par date sert alors l'actif du nouveau contenu pour l'ancien. Le prix
-// du contenu est une lecture du fichier (pas un decodage) : ~10 ms pour un PNG de
-// 10 Mo, contre ~300 ms de decodage economises.
-//
-// ── CUISSON PARESSEUSE ───────────────────────────────────────────────────────
-// Le premier chargement decode, cuit, ecrit le cache et televerse ; les suivants
-// televersent seulement. Aucun geste demande a personne — c'est ce que font
-// `Library/` d'Unity et le cache de donnees derivees d'Unreal.
-//
-// `NK_TEX_CACHE=0` dans l'environnement desactive tout le mecanisme. C'est ce qui
-// rend l'avant/apres mesurable sur la MEME application, sans recompiler.
-// =============================================================================
+
+#pragma once
 
 #ifndef NKENTSEU_RENDERER_CORE_NKTEXTURECACHE_H
 #define NKENTSEU_RENDERER_CORE_NKTEXTURECACHE_H

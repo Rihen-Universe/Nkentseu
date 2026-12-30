@@ -1,41 +1,36 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGLTFLoader.h
+ * @brief Le chargeur glTF 2.0 (.gltf et .glb) écrit sans la bibliothèque standard, vers le format commun
+ *        NkGLTFMeshData.
+ * @details NKRenderer v4.0  (Mesh/)
+ *
+ *          Loader glTF 2.0 from-scratch (MVP geometrie) zero-STL.
+ *
+ *          Supporte :
+ *            - .gltf (JSON + buffers externes .bin + data URI base64)
+ *            - .glb  (conteneur binaire : header + chunk JSON + chunk BIN)
+ *            - Attributs : POSITION (obligatoire), NORMAL (sinon calcule par-face),
+ *              TANGENT, TEXCOORD_0, TEXCOORD_1, COLOR_0 (sinon blanc).
+ *            - Indices : u8/u16/u32 -> promus en uint32. Sinon indices sequentiels.
+ *            - Sortie : NkVector<NkVertex3D> entrelaces (layout Default3D) +
+ *              NkVector<uint32> + un NkSubMesh par primitive + NkAABB global/par-submesh.
+ *
+ *          DIFFERE (non implemente — voir ROADMAP) :
+ *            - Materiaux / textures glTF (NkMaterialSystem est en cours de reecriture).
+ *              subMesh.material reste invalide ; importMaterials est ignore pour le MVP.
+ *            - Skinning (JOINTS_0 / WEIGHTS_0), animations, morph targets.
+ *            - Cameras / lights / KHR extensions / sparse accessors.
+ *            - Transformations de noeuds (scene graph) : les primitives sont chargees
+ *              en espace local de leur mesh, sans appliquer les matrices de node.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKGLTFLOADER_H__
 #define __NKENTSEU_NKRENDERER_NKGLTFLOADER_H__
-/**
- * @file NkGLTFLoader.h
- * @brief Le chargeur glTF 2.0 (.gltf et .glb) écrit sans la bibliothèque standard, vers le format commun
- * NkGLTFMeshData.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkGLTFLoader.h  — NKRenderer v4.0  (Mesh/)
-//
-// Loader glTF 2.0 from-scratch (MVP geometrie) zero-STL.
-//
-// Supporte :
-//   - .gltf (JSON + buffers externes .bin + data URI base64)
-//   - .glb  (conteneur binaire : header + chunk JSON + chunk BIN)
-//   - Attributs : POSITION (obligatoire), NORMAL (sinon calcule par-face),
-//     TANGENT, TEXCOORD_0, TEXCOORD_1, COLOR_0 (sinon blanc).
-//   - Indices : u8/u16/u32 -> promus en uint32. Sinon indices sequentiels.
-//   - Sortie : NkVector<NkVertex3D> entrelaces (layout Default3D) +
-//     NkVector<uint32> + un NkSubMesh par primitive + NkAABB global/par-submesh.
-//
-// DIFFERE (non implemente — voir ROADMAP) :
-//   - Materiaux / textures glTF (NkMaterialSystem est en cours de reecriture).
-//     subMesh.material reste invalide ; importMaterials est ignore pour le MVP.
-//   - Skinning (JOINTS_0 / WEIGHTS_0), animations, morph targets.
-//   - Cameras / lights / KHR extensions / sparse accessors.
-//   - Transformations de noeuds (scene graph) : les primitives sont chargees
-//     en espace local de leur mesh, sans appliquer les matrices de node.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Mesh/NkMeshSystem.h"
 #include "NKContainers/Sequential/NkVector.h"

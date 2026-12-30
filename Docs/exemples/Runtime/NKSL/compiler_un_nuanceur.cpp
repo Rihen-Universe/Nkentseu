@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKSL) : un nuanceur NkSL compilé vers deux cibles, puis un texte fautif vérifié.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à compiler_un_nuanceur.attendu.
-// Le texte généré change avec les générateurs : l'exemple n'affiche que des valeurs fixes ou des comparaisons.
+/**
+ * @file compiler_un_nuanceur.cpp
+ * @brief Exemple de la documentation (NKSL) : un nuanceur NkSL compilé vers deux cibles, puis un texte fautif vérifié.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à compiler_un_nuanceur.attendu.
+ *        Le texte généré change avec les générateurs : l'exemple n'affiche que des valeurs fixes ou des comparaisons.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKSL/Compiler/NkSLCompiler.h"
 #include "NKContainers/String/NkPrint.h"

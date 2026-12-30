@@ -1,18 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// MainMenuScene.cpp
-// -----------------------------------------------------------------------------
-// Menu principal — 5 items, layout responsive.
-//
-// Decision de design (cf. MainMenuScene.h) : un seul bouton JOUER qui ouvre le
-// flow per-partie (mode + difficulte IA + obstacles). OPTIONS = uniquement
-// les reglages globaux (audio/graphiques/controles/reseau).
-//
-// Layout :
-//   - paysage large (W >= ~720 et plus large que haut)  : 2 colonnes
-//   - sinon (mobile portrait / petite fenetre)          : 1 colonne compacte
-// Dimensions et taille de police derivees de la zone safe.
-// =============================================================================
+/**
+ * @file MainMenuScene.cpp
+ * @brief Menu principal — 5 items, layout responsive.
+ * @details Decision de design (cf. MainMenuScene.h) : un seul bouton JOUER qui ouvre le
+ *          flow per-partie (mode + difficulte IA + obstacles). OPTIONS = uniquement
+ *          les reglages globaux (audio/graphiques/controles/reseau).
+ *
+ *          Layout :
+ *            - paysage large (W >= ~720 et plus large que haut)  : 2 colonnes
+ *            - sinon (mobile portrait / petite fenetre)          : 1 colonne compacte
+ *          Dimensions et taille de police derivees de la zone safe.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "MainMenuScene.h"
 #include "SelectModeScene.h"

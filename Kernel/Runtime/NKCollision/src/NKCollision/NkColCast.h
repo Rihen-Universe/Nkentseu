@@ -1,31 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkColCast.h
-// =============================================================================
-// Description :
-//   Le lancer d'une forme convexe A le long d'une direction, jusqu'au premier
-//   instant où elle touche une forme convexe B (temps d'impact).
-//
-// Caractéristiques :
-//   - Ne lit que les fonctions de support (modèle cœur et marge de NkColGJK.h) :
-//     toute forme convexe est couverte.
-//   - Le rayon contre un convexe est le lancer d'un point (sphère de rayon nul).
-//
-// Algorithmes implémentés :
-//   - Avance conservatrice : à chaque pas, la distance GJK entre A (décalée de
-//     dir * t) et B donne la séparation et l'axe ; t avance juste assez pour
-//     combler la séparation projetée sur dir.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkColCast.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Lancer d'une forme convexe contre une autre (temps d'impact) et rayon contre un convexe.
+ * @details Le lancer d'une forme convexe A le long d'une direction, jusqu'au premier
+ *            instant où elle touche une forme convexe B (temps d'impact).
+ *
+ *          Caractéristiques :
+ *            - Ne lit que les fonctions de support (modèle cœur et marge de NkColGJK.h) :
+ *              toute forme convexe est couverte.
+ *            - Le rayon contre un convexe est le lancer d'un point (sphère de rayon nul).
+ *
+ *          Algorithmes implémentés :
+ *            - Avance conservatrice : à chaque pas, la distance GJK entre A (décalée de
+ *              dir * t) et B donne la séparation et l'axe ; t avance juste assez pour
+ *              combler la séparation projetée sur dir.
  * @ingroup CollisionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

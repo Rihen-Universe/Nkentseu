@@ -1,26 +1,23 @@
+/**
+ * @file NkGpuAtomicWitness.h
+ * @brief Le témoin des opérations atomiques sur tampon de NkSL : N invocations, un compteur qui doit valoir N.
+ * @details le TÉMOIN des atomiques sur tampon de NkSL (2026-09-05).
+ *          Un noyau NkSL fait `atomicAdd(C.c[0], 1u)` depuis N invocations : le compteur doit
+ *          valoir exactement N sur le device courant (GL, Vulkan ; DX/Metal si le banc les
+ *          atteint). La MUTATION remplace l'atomique par `C.c[0] = C.c[0] + 1u` : le compte doit
+ *          être faux -- un banc qui ne peut pas rougir n'est pas un banc. Second témoin :
+ *          `atomicMax(C.c[1], i)` doit valoir N - 1.
+ *          Pourquoi ici (NKRenderer/Tools/VFX) et pas dans la suite de NkSL : NkSL n'a pas de
+ *          device ; NkSLComputeCheck vérifie le TEXTE sur six cibles, ce témoin vérifie le COMPTE.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKGPUATOMICWITNESS_H__
 #define __NKENTSEU_NKRENDERER_NKGPUATOMICWITNESS_H__
-/**
- * @file NkGpuAtomicWitness.h
- * @brief Le témoin des opérations atomiques sur tampon de NkSL : N invocations, un compteur qui doit valoir N.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkGpuAtomicWitness.h — le TÉMOIN des atomiques sur tampon de NkSL (2026-09-05).
-// Un noyau NkSL fait `atomicAdd(C.c[0], 1u)` depuis N invocations : le compteur doit
-// valoir exactement N sur le device courant (GL, Vulkan ; DX/Metal si le banc les
-// atteint). La MUTATION remplace l'atomique par `C.c[0] = C.c[0] + 1u` : le compte doit
-// être faux -- un banc qui ne peut pas rougir n'est pas un banc. Second témoin :
-// `atomicMax(C.c[1], i)` doit valoir N - 1.
-// Pourquoi ici (NKRenderer/Tools/VFX) et pas dans la suite de NkSL : NkSL n'a pas de
-// device ; NkSLComputeCheck vérifie le TEXTE sur six cibles, ce témoin vérifie le COMPTE.
-// =============================================================================
 #include "NKRHI/Core/NkIDevice.h"
 
 namespace nkentseu {

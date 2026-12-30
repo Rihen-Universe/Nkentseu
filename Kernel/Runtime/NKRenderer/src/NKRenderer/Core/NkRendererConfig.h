@@ -1,28 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKRENDERERCONFIG_H__
-#define __NKENTSEU_NKRENDERER_NKRENDERERCONFIG_H__
-// =============================================================================
-// NkRendererConfig.h  — NKRenderer v5.0  (Core/)
-//
-// Configuration du renderer. Trois axes orthogonaux :
-//
-//  1. NkSubsystemFlags  : QUELS sous-systemes activer (opt-in granulaire)
-//  2. NkPipelineMode    : COMMENT le scene 3D est rasterisee (Forward / Forward+ / Deferred)
-//  3. NkRenderQuality   : combien de samples/casc/passes (Mobile..Cinematic)
-//
-// + presets prets a l'emploi : ForGame / ForFilm / ForArchviz / For2D / ForEditor / ForMinimal
-// =============================================================================
 /**
  * @file NkRendererConfig.h
  * @brief La configuration du renderer : sous-systèmes actifs, mode du pipeline 3D, niveau de qualité, et préréglages
  *        prêts à l'emploi.
+ * @details NKRenderer v5.0  (Core/)
+ *
+ *          Configuration du renderer. Trois axes orthogonaux :
+ *
+ *           1. NkSubsystemFlags  : QUELS sous-systemes activer (opt-in granulaire)
+ *           2. NkPipelineMode    : COMMENT le scene 3D est rasterisee (Forward / Forward+ / Deferred)
+ *           3. NkRenderQuality   : combien de samples/casc/passes (Mobile..Cinematic)
+ *
+ *          + presets prets a l'emploi : ForGame / ForFilm / ForArchviz / For2D / ForEditor / ForMinimal
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKRENDERERCONFIG_H__
+#define __NKENTSEU_NKRENDERER_NKRENDERERCONFIG_H__
 #include "NKCore/NkTypes.h"
 #include "NKPlatform/NkCGXDetect.h"
 #include "NKCore/NkPlatform.h" // NkGetPlatformInfo : etage RUNTIME de ForTarget

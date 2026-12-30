@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkSilkLpc.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les calculs LPC de SILK (RFC 6716), port fidèle de bwexpander_32.c, LPC_fit.c, LPC_inv_pred_gain.c et
  *        NLSF2A.c.
  * @ingroup MediaModule
  * @note NLSF2A passe des NLSF Q15 aux coefficients LPC a_Q12 (filtre de blanchiment monique) par la table cosinus,
  *       la convolution polynomiale, l'ajustement et l'expansion de bande jusqu'à stabilité. Socle de la brique
  *       NLSF.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

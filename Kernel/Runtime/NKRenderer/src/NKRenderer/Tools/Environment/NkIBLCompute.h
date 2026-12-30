@@ -1,41 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkIBLCompute.h
+ * @brief Les convolutions de l'éclairage par image calculées sur le GPU (irradiance et préfiltrage).
+ * @details NKRenderer (Tools/Environment/)
+ *
+ *          Phase N v1 : convolutions IBL sur GPU (compute).
+ *            - Irradiance cubemap : convolution Lambert (4 strates × 16 azimuts)
+ *            - Prefilter cubemap  : GGX importance sampling (Hammersley), par mip
+ *
+ *          Réplique EXACTEMENT le chemin CPU de NkEnvironmentSystem (mêmes formules,
+ *          même échantillonnage equirect nearest, même Reinhard, même packing RGBA8)
+ *          pour que la sortie soit interchangeable : mêmes buffers → même upload
+ *          (WriteTextureRegion) et même cache disque (nk_ibl_*.bin) inchangés.
+ *
+ *          Chemin compute PROUVÉ (copié de NkTensorGpu / NkComputeNkSL) :
+ *            NkSL → GLSL-Vulkan → glslang/SPIRV-Cross → SPIRV/GLSL/HLSL → pipeline.
+ *          Fonctionne sur Vulkan / OpenGL / DX11 / DX12. Sur échec (backend sans
+ *          compute, compile KO), l'appelant retombe sur la convolution CPU.
+ *
+ *          Usage (depuis NkEnvironmentSystem::LoadFromHDR) :
+ *            NkIBLCompute gpu;
+ *            if (gpu.Init(device) && gpu.UploadHDR(rgba, w, h)) {
+ *                gpu.ConvolveIrradiance(irrSize, outFaces6);          // 6× RGBA8
+ *                gpu.PrefilterMip(mipSize, roughness, 32, outFaces6); // par mip
+ *            }
+ *            gpu.Shutdown(); // ou destructeur
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKIBLCOMPUTE_H__
 #define __NKENTSEU_NKRENDERER_NKIBLCOMPUTE_H__
-/**
- * @file NkIBLCompute.h
- * @brief Les convolutions de l'éclairage par image calculées sur le GPU (irradiance et préfiltrage).
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkIBLCompute.h — NKRenderer (Tools/Environment/)
-//
-// Phase N v1 : convolutions IBL sur GPU (compute).
-//   - Irradiance cubemap : convolution Lambert (4 strates × 16 azimuts)
-//   - Prefilter cubemap  : GGX importance sampling (Hammersley), par mip
-//
-// Réplique EXACTEMENT le chemin CPU de NkEnvironmentSystem (mêmes formules,
-// même échantillonnage equirect nearest, même Reinhard, même packing RGBA8)
-// pour que la sortie soit interchangeable : mêmes buffers → même upload
-// (WriteTextureRegion) et même cache disque (nk_ibl_*.bin) inchangés.
-//
-// Chemin compute PROUVÉ (copié de NkTensorGpu / NkComputeNkSL) :
-//   NkSL → GLSL-Vulkan → glslang/SPIRV-Cross → SPIRV/GLSL/HLSL → pipeline.
-// Fonctionne sur Vulkan / OpenGL / DX11 / DX12. Sur échec (backend sans
-// compute, compile KO), l'appelant retombe sur la convolution CPU.
-//
-// Usage (depuis NkEnvironmentSystem::LoadFromHDR) :
-//   NkIBLCompute gpu;
-//   if (gpu.Init(device) && gpu.UploadHDR(rgba, w, h)) {
-//       gpu.ConvolveIrradiance(irrSize, outFaces6);          // 6× RGBA8
-//       gpu.PrefilterMip(mipSize, roughness, 32, outFaces6); // par mip
-//   }
-//   gpu.Shutdown(); // ou destructeur
-// =============================================================================
 #include "NKRHI/Core/NkIDevice.h"
 
 namespace nkentseu {

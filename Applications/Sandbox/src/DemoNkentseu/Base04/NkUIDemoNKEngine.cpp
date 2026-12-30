@@ -1,8 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DEREGISTREE DU BUILD (campagne retrait NKUI, 2026-08-17, decision R1) : demo
-// DONT L'OBJET est NKUI (cible NKUIDemo), module deprecie remplace par NKGui.
-// Source conservee ; elle meurt avec le module NKUI le jour ou Rodolf en decide
-// la suppression (compteur a zero). Registration commentee : RhiSandbox.jenga.
+/**
+ * @file NkUIDemoNKEngine.cpp
+ * @brief DEREGISTREE DU BUILD (campagne retrait NKUI, 2026-08-17, decision R1) : demo
+ *        DONT L'OBJET est NKUI (cible NKUIDemo), module deprecie remplace par NKGui.
+ * @details Source conservee ; elle meurt avec le module NKUI le jour ou Rodolf en decide
+ *          la suppression (compteur a zero). Registration commentee : RhiSandbox.jenga.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/NKMain.h"
 #include "NKWindow/Core/NkWindow.h"

@@ -1,21 +1,18 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKVFXSYSTEM_H__
-#define __NKENTSEU_NKRENDERER_NKVFXSYSTEM_H__
 /**
  * @file NkVFXSystem.h
  * @brief Les effets visuels : particules sur le processeur ou le GPU, traînées, décalques projetés et reflets
  *        d'objectif.
+ * @details NKRenderer v4.0  (Tools/VFX/)
+ *          Particules CPU/GPU, trails, decals projetés, lens flares.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkVFXSystem.h  — NKRenderer v4.0  (Tools/VFX/)
-// Particules CPU/GPU, trails, decals projetés, lens flares.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKVFXSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKVFXSYSTEM_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NkParticleStore.h"

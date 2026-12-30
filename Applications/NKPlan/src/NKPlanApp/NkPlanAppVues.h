@@ -1,15 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKPlanApp/NkPlanAppVues.h — LES DEUX VUES DE LA FENÊTRE NKPLAN, peintes dans la liste de dessin de NKGui :
-//   - le PLAN en 2D : un niveau (pièces et salles teintées, murs, portes et fenêtres coupés à 1,20 m au-dessus du
-//     sol, marches, deux chaînes de cotes, noms et surfaces nettes, emprise et CES au pied), ou le PLAN DE MASSE
-//     (terrain, rue du côté réglé, emprises au nu extérieur, CES) ; molette : zoom, glisser : déplacer ;
-//   - le VOLUME en 3D : toutes les boîtes et tous les solides de la maquette de NKPlan (acrotères, garde-corps,
-//     toits, coupoles compris), en facettes ombrées triées du fond vers l'avant ; glisser : tourner, molette :
-//     rapprocher.
-// Chaque vue tient une EMPREINTE de ce qu'elle a peint (FNV-1a sur les coordonnées arrondies, les couleurs et les
-// textes) : la sonde compare les empreintes avant et après un réglage. Elle ne voit QUE le dessin, pas le document.
-// =============================================================================
+/**
+ * @file NkPlanAppVues.h
+ * @brief LES DEUX VUES DE LA FENÊTRE NKPLAN, peintes dans la liste de dessin de NKGui :
+ *        - le PLAN en 2D : un niveau (pièces et salles teintées, murs, portes et fenêtres coupés à 1,20 m au-dessus du
+ *        sol, marches, deux chaînes de cotes, noms et surfaces nettes, emprise et CES au pied), ou le PLAN DE MASSE
+ *        (terrain, rue du côté réglé, emprises au nu extérieur, CES) ; molette : zoom, glisser : déplacer ;
+ *        - le VOLUME en 3D : toutes les boîtes et tous les solides de la maquette de NKPlan (acrotères, garde-corps,
+ * @details toits, coupoles compris), en facettes ombrées triées du fond vers l'avant ; glisser : tourner, molette :
+ *              rapprocher.
+ *          Chaque vue tient une EMPREINTE de ce qu'elle a peint (FNV-1a sur les coordonnées arrondies, les couleurs et les
+ *          textes) : la sonde compare les empreintes avant et après un réglage. Elle ne voit QUE le dessin, pas le document.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKPlanApp/NkPlanAppEtat.h"

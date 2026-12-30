@@ -1,15 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPdfFont.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les polices d'un document PDF : chargement, codes, largeurs, contours de glyphes et texte Unicode.
  * @ingroup MediaModule
  * @note Aucun interpréteur TrueType ni CFF ici, par mesure : sur 95 PDF réels, les programmes embarqués sont à 58,9 %
  *       du TrueType (/FontFile2) et 3,2 % du CFF (/FontFile3), que NKFont lit déjà depuis la mémoire. Le module trouve
  *       le programme, le donne à NKFont, et traduit un code du flux de contenu en glyphe et largeur d'avance. Le
  *       Type 1 brut (/FontFile, 2,1 %) était substitué à l'origine ; il est dessiné depuis par NkPdfType1.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

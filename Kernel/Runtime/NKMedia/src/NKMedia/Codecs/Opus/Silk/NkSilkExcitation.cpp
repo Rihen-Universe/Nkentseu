@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Opus/Silk/NkSilkExcitation.cpp
-// Port fidèle de libopus (decode_pulses.c, shell_coder.c, code_signs.c).
-// =============================================================================
+/**
+ * @file NkSilkExcitation.cpp
+ * @brief Port fidèle de libopus (decode_pulses.c, shell_coder.c, code_signs.c).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSilkExcitation.h"
 #include "NkSilkMath.h"
 

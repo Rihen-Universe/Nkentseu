@@ -1,28 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKPlanApp/main.cpp — NKPLAN, L'APPLICATION À FENÊTRE (coquille, composants et thème de NKEditorKit).
-//
-//   - à gauche, « Réglages » : ouvrir et enregistrer un .nkplan (la boîte de fichiers du kit), la vue 2D (un niveau
-//     ou le plan de masse), le niveau montré et sa hauteur, l'acrotère des toits plats, le côté de la rue, les
-//     chiffres (emprise au nu extérieur, CES, volumes, règles des pièces). Chaque réglage passe par UNE porte
-//     (NkPlanAppRegler..., NkPlanAppEtat.h) qui change le document et reconstruit la maquette : le plan et le volume
-//     suivent à l'image suivante ;
-//   - au centre, « Plan et volume » : le plan 2D (molette : zoom, glisser : déplacer) et le volume 3D (glisser :
-//     tourner, molette : rapprocher), voir NkPlanAppVues.h.
-//
-// Lancement (depuis la racine Nkentseu) : NKPlan.exe [fichier.nkplan] [--backend=<auto|opengl|dx11|software...>].
-// Sans fichier : l'exemple livré, un plan INVENTÉ (Applications/NKPlan/exemples/maison_exemple.nkplan).
-//
-// LA SONDE DES BANCS (NK_PLAN_SONDE=<dossier>, avec NK_FENETRE_CACHEE=1 et NK_SONDE=1 : aucune fenêtre visible, la
-// vraie souris n'entre pas) : elle enregistre le plan ouvert et compare les octets (aller-retour), photographie le
-// niveau et le plan de masse, change trois réglages par les MÊMES portes que le panneau (acrotère 1,50 m, hauteur du
-// premier niveau + 0,50 m, rue à l'est), rephotographie, compare les empreintes du dessin avant et après, enregistre
-// le plan changé, le relit et le compare. Tout va dans <dossier>/journal.txt ; la fenêtre se ferme seule.
-// (24/12) PUIS LA SOURIS ET LE CLAVIER, par les gestes de NK_EVENEMENTS (rejoués DANS le processus, après
-// chaque image ; « @sejour.est-1 » vise un bord de pièce par son nom, NkPlanAppPointNomme) : le banc glisse un mur du
-// rez-de-chaussée d'un mètre, vérifie les pièces, les ouvertures et les empreintes, puis enregistre par Ctrl+S et relit
-// le fichier. Le banc ouvre une COPIE de l'exemple : Ctrl+S n'écrit jamais dans exemples/.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NKPLAN, L'APPLICATION À FENÊTRE (coquille, composants et thème de NKEditorKit).
+ * @details - à gauche, « Réglages » : ouvrir et enregistrer un .nkplan (la boîte de fichiers du kit), la vue 2D (un niveau
+ *              ou le plan de masse), le niveau montré et sa hauteur, l'acrotère des toits plats, le côté de la rue, les
+ *              chiffres (emprise au nu extérieur, CES, volumes, règles des pièces). Chaque réglage passe par UNE porte
+ *              (NkPlanAppRegler..., NkPlanAppEtat.h) qui change le document et reconstruit la maquette : le plan et le volume
+ *              suivent à l'image suivante ;
+ *            - au centre, « Plan et volume » : le plan 2D (molette : zoom, glisser : déplacer) et le volume 3D (glisser :
+ *              tourner, molette : rapprocher), voir NkPlanAppVues.h.
+ *
+ *          Lancement (depuis la racine Nkentseu) : NKPlan.exe [fichier.nkplan] [--backend=<auto|opengl|dx11|software...>].
+ *          Sans fichier : l'exemple livré, un plan INVENTÉ (Applications/NKPlan/exemples/maison_exemple.nkplan).
+ *
+ *          LA SONDE DES BANCS (NK_PLAN_SONDE=<dossier>, avec NK_FENETRE_CACHEE=1 et NK_SONDE=1 : aucune fenêtre visible, la
+ *          vraie souris n'entre pas) : elle enregistre le plan ouvert et compare les octets (aller-retour), photographie le
+ *          niveau et le plan de masse, change trois réglages par les MÊMES portes que le panneau (acrotère 1,50 m, hauteur du
+ *          premier niveau + 0,50 m, rue à l'est), rephotographie, compare les empreintes du dessin avant et après, enregistre
+ *          le plan changé, le relit et le compare. Tout va dans <dossier>/journal.txt ; la fenêtre se ferme seule.
+ *          (24/12) PUIS LA SOURIS ET LE CLAVIER, par les gestes de NK_EVENEMENTS (rejoués DANS le processus, après
+ *          chaque image ; « @sejour.est-1 » vise un bord de pièce par son nom, NkPlanAppPointNomme) : le banc glisse un mur du
+ *          rez-de-chaussée d'un mètre, vérifie les pièces, les ouvertures et les empreintes, puis enregistre par Ctrl+S et relit
+ *          le fichier. Le banc ouvre une COPIE de l'exemple : Ctrl+S n'écrit jamais dans exemples/.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlanApp/NkPlanAppEtat.h"
 #include "NKPlanApp/NkPlanAppVues.h"
 #include "NKPlanApp/NkPlanAppDispositions.h" // (25/12, dispositions) les quatre dispositions choisies par Rodolf

@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkRHIDemoFullVkSpv.inl — SPIR-V précompilé pour NkRHIDemoFull (Vulkan)
-// Généré depuis les shaders GLSL via : glslc (Vulkan SDK 1.4.335)
-//
-// Vertex shader  : pos(f3) + normal(f3) + color(f3), UBO binding=0
-// Fragment shader: Phong directionnel (ambient + diffuse + specular)
-// =============================================================================
+/**
+ * @file NkRHIDemoFullVkSpv.inl
+ * @brief SPIR-V précompilé pour NkRHIDemoFull (Vulkan)
+ *        Généré depuis les shaders GLSL via : glslc (Vulkan SDK 1.4.335)
+ * @details Vertex shader  : pos(f3) + normal(f3) + color(f3), UBO binding=0
+ *          Fragment shader: Phong directionnel (ambient + diffuse + specular)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 static const nkentseu::uint32 kVkRHIFullDemoVertSpv[] = {
 	0x07230203, 0x00010000, 0x000D000B, 0x00000046, 0x00000000, 0x00020011, 0x00000001, 0x0006000B, 0x00000001,

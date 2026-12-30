@@ -1,44 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKAPPLIEDLIGHT_H__
-#define __NKENTSEU_NKRENDERER_NKAPPLIEDLIGHT_H__
 /**
  * @file NkAppliedLight.h
  * @brief L'application de la lumière précalculée sur les surfaces, pour toutes les applications (placer,
  *        relire ou cuire la carte de lumière).
+ * @details (21/12/2026) L'APPLICATION DE LA LUMIERE PRECALCULEE, POUR TOUTES LES APPLICATIONS. Rodolf, 21/12 :
+ *          « le rendu temps reel quon cree aujourdhui et lutilise dans nkcraft est exactement le meme qui sera utiliser dans
+ *          noge ».
+ *
+ *          Avant, NKCraft seul (Render/NkRealisticRender.cpp) placait la carte de lumiere sur les surfaces, la relisait ou la
+ *          cuisait et choisissait le mode des sondes. Ce code est ICI, deplace ; NKCraft et Noge l'appellent :
+ *            1. NkRrPlacerGrilleSondes  la grille des sondes sur la boite du batiment (la marge) ;
+ *            2. NkRrPlaceLightMap  les surfaces coupees, exclues ou rangees dans l'atlas, uv2 ecrit dans leurs sommets ;
+ *            3. NkRrBakeLightMap, NkRrBakeReflectionProbes  le fichier a cle s'il existe, sinon la cuisson ;
+ *            4. NkRrModeDesSondes       le mode que lit le nuanceur (pbr.frag, NkSondes.glsli) ;
+ *            5. NkRrAppliquerPrecalcul, NkRrRemovePrecompute  la texture 3D et sa liaison (NkRrMonterSondes,
+ *            NkRender3D::SetSondes).
+ *
+ *          LE FICHIER DE LA LUMIERE ENTIERE (.nklp). Le .nkcl ne porte que la carte : NKCraft recuit les sondes d'irradiance au
+ *          traceur a chaque lancement, ce qu'un jeu ne peut pas faire. Le .nklp porte TOUT le volume (grille, sondes, carte,
+ *          reflets, mode) et l'empreinte des surfaces : NKCraft l'ecrit apres sa cuisson, Noge le relit SANS traceur
+ *          (NkRrChargerLumierePrecalculee). Des surfaces d'une autre scene : le fichier est refuse, et l'application le dit
+ *          (jamais une lumiere posee de travers).
+ *
+ *          LA CONTRE-EPREUVE : NK_LUMIERE_APPLIQUEE_MUTATION=marge|coupe|mode|empreinte casse une etape ;
+ *          NkRrBancLumiereAppliquee (Nogee --banc-lumiere-appliquee) doit etre ROUGE. (24/12/2026) et =reflets : le fichier sans
+ *          sondes de reflet que le bloc demande redevient accepte (NkRrReadByReflections).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkAppliedLight.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (21/12/2026) L'APPLICATION DE LA LUMIERE PRECALCULEE, POUR TOUTES LES APPLICATIONS. Rodolf, 21/12 :
-// « le rendu temps reel quon cree aujourdhui et lutilise dans nkcraft est exactement le meme qui sera utiliser dans
-// noge ».
-//
-// Avant, NKCraft seul (Render/NkRealisticRender.cpp) placait la carte de lumiere sur les surfaces, la relisait ou la
-// cuisait et choisissait le mode des sondes. Ce code est ICI, deplace ; NKCraft et Noge l'appellent :
-//   1. NkRrPlacerGrilleSondes  la grille des sondes sur la boite du batiment (la marge) ;
-//   2. NkRrPlaceLightMap  les surfaces coupees, exclues ou rangees dans l'atlas, uv2 ecrit dans leurs sommets ;
-//   3. NkRrBakeLightMap, NkRrBakeReflectionProbes  le fichier a cle s'il existe, sinon la cuisson ;
-//   4. NkRrModeDesSondes       le mode que lit le nuanceur (pbr.frag, NkSondes.glsli) ;
-//   5. NkRrAppliquerPrecalcul, NkRrRemovePrecompute  la texture 3D et sa liaison (NkRrMonterSondes,
-//   NkRender3D::SetSondes).
-//
-// LE FICHIER DE LA LUMIERE ENTIERE (.nklp). Le .nkcl ne porte que la carte : NKCraft recuit les sondes d'irradiance au
-// traceur a chaque lancement, ce qu'un jeu ne peut pas faire. Le .nklp porte TOUT le volume (grille, sondes, carte,
-// reflets, mode) et l'empreinte des surfaces : NKCraft l'ecrit apres sa cuisson, Noge le relit SANS traceur
-// (NkRrChargerLumierePrecalculee). Des surfaces d'une autre scene : le fichier est refuse, et l'application le dit
-// (jamais une lumiere posee de travers).
-//
-// LA CONTRE-EPREUVE : NK_LUMIERE_APPLIQUEE_MUTATION=marge|coupe|mode|empreinte casse une etape ;
-// NkRrBancLumiereAppliquee (Nogee --banc-lumiere-appliquee) doit etre ROUGE. (24/12/2026) et =reflets : le fichier sans
-// sondes de reflet que le bloc demande redevient accepte (NkRrReadByReflections).
-// -----------------------------------------------------------------------------
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKAPPLIEDLIGHT_H__
+#define __NKENTSEU_NKRENDERER_NKAPPLIEDLIGHT_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

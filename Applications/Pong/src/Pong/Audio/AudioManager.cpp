@@ -1,15 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// AudioManager.cpp
-// -----------------------------------------------------------------------------
-// Init NKAudio + GENERATION PROCEDURALE des SFX via NkAudioGenerator. Pas de
-// WAV externes : les sons sont synthetises en RAM au demarrage (oscillateurs
-// + ADSR + chirps + bruit). Avantages :
-//  - Aucun asset audio a embarquer (gain de taille APK/EXE)
-//  - SFX uniques au jeu Pong (impossible a copier ailleurs)
-//  - Variation aleatoire de pitch a chaque Play (anti-repetition)
-//  - Modulable a l'execution (volume, pitch selon vitesse balle, etc.)
-// =============================================================================
+/**
+ * @file AudioManager.cpp
+ * @brief Init NKAudio + GENERATION PROCEDURALE des SFX via NkAudioGenerator. Pas de
+ *        WAV externes : les sons sont synthetises en RAM au demarrage (oscillateurs
+ * @details + ADSR + chirps + bruit). Avantages :
+ *          - Aucun asset audio a embarquer (gain de taille APK/EXE)
+ *          - SFX uniques au jeu Pong (impossible a copier ailleurs)
+ *          - Variation aleatoire de pitch a chaque Play (anti-repetition)
+ *          - Modulable a l'execution (volume, pitch selon vitesse balle, etc.)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "AudioManager.h"
 #include "NKAudio/NkAudio.h"

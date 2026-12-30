@@ -1,9 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NetworkDiscovery.cpp
-// -----------------------------------------------------------------------------
-// Implementation broadcast UDP + scan LAN. Voir le header pour l'archi.
-// =============================================================================
+/**
+ * @file NetworkDiscovery.cpp
+ * @brief Implementation broadcast UDP + scan LAN. Voir le header pour l'archi.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NetworkDiscovery.h"
 #include "NKNetwork/Transport/NkSocket.h"

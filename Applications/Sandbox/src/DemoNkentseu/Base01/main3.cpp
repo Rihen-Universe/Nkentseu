@@ -1,13 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// ex02_pattern_a_dispatcher.cpp
-// Pattern A - Dispatcher typA (NkEventDispatcher / NK_DISPATCH)
-//
-// Couvre : NkEventDispatcher, NK_DISPATCH macro, tous les types d'events clavier
-//          souris, fenAtre, drag & drop, gamepad axis + button.
-//          Ring buffer : gAnAre ~10 000 events synthAtiques pour valider
-//          la politique drop-oldest sans crash.
-// =============================================================================
+/**
+ * @file main3.cpp
+ * @brief ex02_pattern_a_dispatcher.cpp
+ *        Pattern A - Dispatcher typA (NkEventDispatcher / NK_DISPATCH)
+ * @details Couvre : NkEventDispatcher, NK_DISPATCH macro, tous les types d'events clavier
+ *          souris, fenAtre, drag & drop, gamepad axis + button.
+ *          Ring buffer : gAnAre ~10 000 events synthAtiques pour valider
+ *          la politique drop-oldest sans crash.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkContext.h"

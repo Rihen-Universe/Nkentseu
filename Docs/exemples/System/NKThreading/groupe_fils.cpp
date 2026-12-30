@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkThreadPool, d'après les fragments de NkThreadPool.h
-// (a_compiler/NkThreadPool.md) rendus compilables : usage de base, ParallelFor, pipeline, pool global, priorité et
-// affinité, métriques, tâches sans exception, MapReduce, bonnes pratiques, futur, vérifications, pool instrumenté.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à groupe_fils.attendu.
+/**
+ * @file groupe_fils.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkThreadPool, d'après les fragments de NkThreadPool.h
+ *        (a_compiler/NkThreadPool.md) rendus compilables : usage de base, ParallelFor, pipeline, pool global, priorité et
+ *        affinité, métriques, tâches sans exception, MapReduce, bonnes pratiques, futur, vérifications, pool instrumenté.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à groupe_fils.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkThreadPool.h"

@@ -1,49 +1,40 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKMESHANALYSIS_H__
-#define __NKENTSEU_NKRENDERER_NKMESHANALYSIS_H__
 /**
  * @file NkMeshAnalysis.h
  * @brief La lecture structurelle d'un maillage : ce qu'il faut savoir pour le retopologiser, le réparer ou en faire
  *        une donnée d'apprentissage.
+ * @details POURQUOI CE MODULE
+ *            Trois besoins convergent sur la meme question — « comment ce maillage est-il
+ *            fait ? » :
+ *              • RETOPOLOGIE : ou sont les poles, ou courent les boucles, le modele est-il
+ *                symetrique, la densite est-elle homogene ;
+ *              • REPARATION (note « le vrai goulot » par la roadmap NKGen) : trous,
+ *                non-manifold, sommets isoles, faces degenerees ;
+ *              • DONNEE D'APPRENTISSAGE : decrire une forme par des CHIFFRES stables, pour
+ *                qu'un modele apprenne a produire une procedure qui les reproduit.
+ *            Les trois demandaient la meme analyse. La faire une fois evite trois variantes
+ *            qui divergeraient.
+ *
+ *          CE QUI REND CETTE ANALYSE UTILISABLE POUR L'APPRENTISSAGE
+ *            Toutes les grandeurs sont des INVARIANTS calcules sur l'identite SOUDEE, donc
+ *            independants de l'ordre des sommets, du format d'import et du nombre de copies
+ *            de coin. Deux maillages identiques a une renumerotation pres donnent le meme
+ *            rapport. C'est la condition pour qu'un ecart mesure signifie quelque chose.
+ *
+ *          CE QU'ELLE NE FAIT PAS
+ *            Elle ne juge pas la QUALITE (« ce maillage est-il beau ? ») et ne repare rien.
+ *            Elle DECRIT. Le jugement appartient a l'outil qui la consomme — et melanger
+ *            les deux produirait un seuil arbitraire enfoui dans une mesure.
+ *
+ *          CPU PUR, aucun GPU.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// -----------------------------------------------------------------------------
-// @File    NkMeshAnalysis.h
-// @Brief   Lecture STRUCTURELLE d'un maillage : ce qu'il faut savoir pour le
-//          retopologiser, le reparer, ou en faire une donnee d'apprentissage.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// POURQUOI CE MODULE
-//   Trois besoins convergent sur la meme question — « comment ce maillage est-il
-//   fait ? » :
-//     • RETOPOLOGIE : ou sont les poles, ou courent les boucles, le modele est-il
-//       symetrique, la densite est-elle homogene ;
-//     • REPARATION (note « le vrai goulot » par la roadmap NKGen) : trous,
-//       non-manifold, sommets isoles, faces degenerees ;
-//     • DONNEE D'APPRENTISSAGE : decrire une forme par des CHIFFRES stables, pour
-//       qu'un modele apprenne a produire une procedure qui les reproduit.
-//   Les trois demandaient la meme analyse. La faire une fois evite trois variantes
-//   qui divergeraient.
-//
-// CE QUI REND CETTE ANALYSE UTILISABLE POUR L'APPRENTISSAGE
-//   Toutes les grandeurs sont des INVARIANTS calcules sur l'identite SOUDEE, donc
-//   independants de l'ordre des sommets, du format d'import et du nombre de copies
-//   de coin. Deux maillages identiques a une renumerotation pres donnent le meme
-//   rapport. C'est la condition pour qu'un ecart mesure signifie quelque chose.
-//
-// CE QU'ELLE NE FAIT PAS
-//   Elle ne juge pas la QUALITE (« ce maillage est-il beau ? ») et ne repare rien.
-//   Elle DECRIT. Le jugement appartient a l'outil qui la consomme — et melanger
-//   les deux produirait un seuil arbitraire enfoui dans une mesure.
-//
-// CPU PUR, aucun GPU.
-// -----------------------------------------------------------------------------
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMESHANALYSIS_H__
+#define __NKENTSEU_NKRENDERER_NKMESHANALYSIS_H__
 
 #include "NKRenderer/Mesh/NkEditMesh.h"
 

@@ -1,24 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file AIController.h
+ * @brief IA pour piloter un paddle. 6 niveaux de difficulte selon GDD §3.1 mappes
+ * @details sur 3 axes :
+ *            - speed       (0..1) : fraction de la vitesse paddle max utilisable
+ *            - precision   (0..1) : exactitude du targeting (1 = parfait, 0 = aleatoire)
+ *            - anticipation (0..2): profondeur de prediction de la trajectoire balle
+ *              0 = aucune (suit Y de la balle en direct)
+ *              1 = projection lineaire jusqu'au paddle
+ *              2 = projection avec rebonds murs
+ *
+ *          Usage :
+ *            AIController ai(AIDifficulty::Competitor);
+ *            float dy = ai.Update(dt, ballX, ballY, ballVX, ballVY,
+ *                                 paddleX, paddleY, paddleH,
+ *                                 arenaW, arenaH, maxPaddleSpd);
+ *            paddleY += dy;
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// AIController.h
-// -----------------------------------------------------------------------------
-// IA pour piloter un paddle. 6 niveaux de difficulte selon GDD §3.1 mappes
-// sur 3 axes :
-//   - speed       (0..1) : fraction de la vitesse paddle max utilisable
-//   - precision   (0..1) : exactitude du targeting (1 = parfait, 0 = aleatoire)
-//   - anticipation (0..2): profondeur de prediction de la trajectoire balle
-//     0 = aucune (suit Y de la balle en direct)
-//     1 = projection lineaire jusqu'au paddle
-//     2 = projection avec rebonds murs
-//
-// Usage :
-//   AIController ai(AIDifficulty::Competitor);
-//   float dy = ai.Update(dt, ballX, ballY, ballVX, ballVY,
-//                        paddleX, paddleY, paddleH,
-//                        arenaW, arenaH, maxPaddleSpd);
-//   paddleY += dy;
-// =============================================================================
 
 #include "Pong/Game/GameTypes.h"
 #include "NKCore/NkTypes.h"

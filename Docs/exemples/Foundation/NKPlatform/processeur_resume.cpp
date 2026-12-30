@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKPlatform) : le résumé lisible du processeur, écrit par NkCPUFeatures::ToString.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à processeur_resume.attendu.
-// Montré seulement dans la documentation de travail (dev) : en 0.1.0-beta.11, ToString était défini « inline » dans
-// NkCPUFeatures.cpp, absent de NKPlatform.lib, et un programme hors du module ne se liait pas (corrigé le 25/11/2026).
-// Le texte du résumé change d'une machine à l'autre : on ne vérifie que sa forme.
+/**
+ * @file processeur_resume.cpp
+ * @brief Exemple de la documentation (NKPlatform) : le résumé lisible du processeur, écrit par NkCPUFeatures::ToString.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à processeur_resume.attendu.
+ *          Montré seulement dans la documentation de travail (dev) : en 0.1.0-beta.11, ToString était défini « inline » dans
+ *          NkCPUFeatures.cpp, absent de NKPlatform.lib, et un programme hors du module ne se liait pas (corrigé le 25/11/2026).
+ *          Le texte du résumé change d'une machine à l'autre : on ne vérifie que sa forme.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkCPUFeatures.h"
 #include "NKContainers/String/NkPrint.h"

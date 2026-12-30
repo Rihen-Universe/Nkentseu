@@ -1,20 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    TestPartageDeux.cpp
-// @Brief   NkUI::BeginSplitPane2 place le second panneau à côté (ou au-dessous) du premier, à sa juste taille.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-//  LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : BeginSplit remplace les bornes du nœud par celles du premier
-//  panneau ; BeginSplitPane2 calculait alors la largeur du second sur le PREMIER panneau (w1 x (1 - r) - 2 au lieu
-//  de W x (1 - r) - 2), et en partage horizontal ne déplaçait rien : le second panneau recouvrait le premier.
-//
-//  CE QUE CE BANC MESURE : un partage de 400 x 200 en (10, 20), part du premier panneau 0,25.
-//    vertical   : premier {10, 20, 98, 200}, second {112, 20, 298, 200} ;
-//    horizontal : premier {10, 20, 400, 48}, second {10, 72, 400, 148}.
-//  Avant la correction, le second panneau vertical a 71,5 de large et l'horizontal reste sur le premier : rouge.
-// =============================================================================
+/**
+ * @file TestPartageDeux.cpp
+ * @brief NkUI::BeginSplitPane2 place le second panneau à côté (ou au-dessous) du premier, à sa juste taille.
+ * @details LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : BeginSplit remplace les bornes du nœud par celles du premier
+ *          panneau ; BeginSplitPane2 calculait alors la largeur du second sur le PREMIER panneau (w1 x (1 - r) - 2 au lieu
+ *          de W x (1 - r) - 2), et en partage horizontal ne déplaçait rien : le second panneau recouvrait le premier.
+ *
+ *          CE QUE CE BANC MESURE : un partage de 400 x 200 en (10, 20), part du premier panneau 0,25.
+ *            vertical   : premier {10, 20, 98, 200}, second {112, 20, 298, 200} ;
+ *            horizontal : premier {10, 20, 400, 48}, second {10, 72, 400, 148}.
+ *          Avant la correction, le second panneau vertical a 71,5 de large et l'horizontal reste sur le premier : rouge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkUIBanc.h"
 

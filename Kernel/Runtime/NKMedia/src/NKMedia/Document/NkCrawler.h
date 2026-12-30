@@ -1,15 +1,7 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la
-// racine du dépôt
-// =============================================================================
-
 /**
  * @file NkCrawler.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les briques d'un parcours de site public : adresses, liens, robots.txt, règles de collecte.
+ * @details racine du dépôt
  * @ingroup MediaModule
  * @note La collecte part d'une adresse, télécharge la page, en extrait l'article (NkWebPage.h), relève les liens qui
  *       restent sur le même site et recommence, jusqu'à une limite. Ce fichier ne télécharge rien : la boucle vit
@@ -19,6 +11,8 @@
  *       fin). La requête se déclare : un visiteur identifié peut être contacté ou autorisé, un anonyme insistant est
  *       bloqué. Rien n'est contourné (authentification, blocage, page construite par script, qui revient vide et le
  *       dit).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #ifndef NK_MEDIA_CRAWLER_H

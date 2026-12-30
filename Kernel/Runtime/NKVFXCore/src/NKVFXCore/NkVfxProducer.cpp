@@ -1,24 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkVfxProducer.cpp : le producteur sans hôte, qui fait naître, bouger et mourir les particules par pas fixe
-// (voir NkVfxProducer.h).
-// =============================================================================
-// Un pas, dans cet ordre (l'ordre fait partie du résultat) :
-//   1. chaque particule vieillit ; celle dont l'âge atteint la vie MEURT à sa dernière position (son sous-émetteur
-//      de mort est annoncé) ; les autres bougent (gravité, frein exact exp(-drag·h), courbe de vitesse) et prennent
-//      leur allure à leur âge (taille, couleur, angle, image). La mémoire est compactée SANS changer l'ordre ;
-//   2. chaque émetteur, dans l'ordre, lâche sa rafale (au premier pas) puis son débit (tant qu'il boucle ou que son
-//      âge est sous sa durée) ; chaque naissance annonce son sous-émetteur de naissance ;
-//   3. la file des sous-naissances se vide dans l'ordre d'arrivée (un enfant qui annonce à son tour s'y ajoute).
-//
-// Deux contre-épreuves du CODE (NK_WS_MUTATION) :
-//   - `vfx-sous-muet` : la mort n'annonce plus son sous-émetteur : P2 doit rougir ;
-//   - `vfx-producteur-indice-decale` : une naissance refusée ne consomme pas son indice (les suivantes héritent de ses
-//     tirages, le plafond DÉCALE les particules) : P4 doit rougir.
-// =============================================================================
+/**
+ * @file NkVfxProducer.cpp
+ * @brief le producteur sans hôte, qui fait naître, bouger et mourir les particules par pas fixe
+ *        (voir NkVfxProducer.h).
+ * @details Un pas, dans cet ordre (l'ordre fait partie du résultat) :
+ *            1. chaque particule vieillit ; celle dont l'âge atteint la vie MEURT à sa dernière position (son sous-émetteur
+ *               de mort est annoncé) ; les autres bougent (gravité, frein exact exp(-drag·h), courbe de vitesse) et prennent
+ *               leur allure à leur âge (taille, couleur, angle, image). La mémoire est compactée SANS changer l'ordre ;
+ *            2. chaque émetteur, dans l'ordre, lâche sa rafale (au premier pas) puis son débit (tant qu'il boucle ou que son
+ *               âge est sous sa durée) ; chaque naissance annonce son sous-émetteur de naissance ;
+ *            3. la file des sous-naissances se vide dans l'ordre d'arrivée (un enfant qui annonce à son tour s'y ajoute).
+ *
+ *          Deux contre-épreuves du CODE (NK_WS_MUTATION) :
+ *            - `vfx-sous-muet` : la mort n'annonce plus son sous-émetteur : P2 doit rougir ;
+ *            - `vfx-producteur-indice-decale` : une naissance refusée ne consomme pas son indice (les suivantes héritent de ses
+ *              tirages, le plafond DÉCALE les particules) : P4 doit rougir.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKVFXCore/NkVfxProducer.h"
 

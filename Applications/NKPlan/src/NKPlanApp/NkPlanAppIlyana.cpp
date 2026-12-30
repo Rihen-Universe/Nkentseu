@@ -1,7 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKPlanApp/NkPlanAppIlyana.cpp — « Demander à Ilyana » (voir l'en-tête).
-// =============================================================================
+/**
+ * @file NkPlanAppIlyana.cpp
+ * @brief « Demander à Ilyana » (voir l'en-tête).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlanApp/NkPlanAppIlyana.h"
 #include "NKPlanApp/NkPlanAppDispositions.h"
 #include "NKPlanApp/NkPlanAppIA.h"

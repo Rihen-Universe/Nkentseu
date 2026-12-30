@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/NkMediaProbe.cpp — détection conteneur + démux d'en-tête (voir .h).
-// Parseurs from-scratch : ISOBMFF (MP4) + EBML (Matroska/WebM).
-// =============================================================================
+/**
+ * @file NkMediaProbe.cpp
+ * @brief détection conteneur + démux d'en-tête (voir .h).
+ *        Parseurs from-scratch : ISOBMFF (MP4) + EBML (Matroska/WebM).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/NkMediaProbe.h"
 #include "NKMemory/NKMemory.h"
 #include "NKFileSystem/NkFile.h"

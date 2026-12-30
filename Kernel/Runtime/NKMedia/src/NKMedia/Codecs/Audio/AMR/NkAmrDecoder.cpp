@@ -1,18 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Audio/AMR/NkAmrDecoder.cpp
-// -----------------------------------------------------------------------------
-// Décodeur AMR-NB from-scratch — implémentation flottante écrite depuis le
-// TEXTE de 3GPP TS 26.090 v18.0.0 (équations citées en commentaire) + format
-// de trame 3GPP TS 26.101 v18.0.0. Tables normatives : NkAmrTables.inc
-// (extraction mécanique des DONNÉES du standard — voir l'en-tête du .inc).
-// Aucun fichier .c d'algorithme (3GPP TS 26.073 / opencore / ffmpeg) n'a été
-// lu : seuls les *.tab (données) et les spécifications textuelles.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkAmrDecoder.cpp
+ * @brief Décodeur AMR-NB from-scratch — implémentation flottante écrite depuis le
+ *        TEXTE de 3GPP TS 26.090 v18.0.0 (équations citées en commentaire) + format
+ *        de trame 3GPP TS 26.101 v18.0.0. Tables normatives : NkAmrTables.inc
+ *        (extraction mécanique des DONNÉES du standard — voir l'en-tête du .inc).
+ * @details Aucun fichier .c d'algorithme (3GPP TS 26.073 / opencore / ffmpeg) n'a été
+ *          lu : seuls les *.tab (données) et les spécifications textuelles.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkAmrDecoder.h"
 
 #include "NKMath/NkFunctions.h"

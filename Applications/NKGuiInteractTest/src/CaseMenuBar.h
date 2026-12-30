@@ -1,56 +1,51 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file CaseMenuBar.h
+ * @brief (b18) La barre de menus qui CONNAIT SA LIMITE, et le puits « … ».
+ * @details CE QUE RODOLF A DEMANDE, ET CE QU'IL A DEMANDE ENSUITE
+ *
+ *           28/09, premiere demande : « [un bouton] qui permet de montrer les autres
+ *           menus et eviter un chevauchement avec le titre du document [...] ca ne doit
+ *           jamais se chevaucher [...] si le menu est touffu a partir d'un niveau ou
+ *           nombre de menus on devrait avoir un bouton "..." ».
+ *
+ *           28/09, seconde demande, et c'est elle qui a change la forme du correctif :
+ *           « la barre de menu qui connait sa limite c'est .nkgui ou en c++ ? si c'est en
+ *           c++ comment les utilisateurs peuvent reproduire ce comportement sur leurs
+ *           applications ? pense toujours aux utilisateurs autres que nous. »
+ *
+ *           D'ou les criteres (m3) et (m4) ci-dessous : ils ne mesurent PAS le C++, ils
+ *           mesurent ce qu'un DOCUMENT obtient en declarant deux cles. Si la regle
+ *           n'etait accessible qu'en C++, ces deux-la seraient rouges.
+ *
+ *           L'ORDRE DES CRITERES, ET POURQUOI LE NEGATIF EST LE PREMIER
+ *
+ *            (m1) LE NEGATIF : sans politique declaree, RIEN ne change. Un document ecrit
+ *                 avant aujourd'hui doit monter a l'identique. Sans ce critere d'abord,
+ *                 les cinq suivants pourraient etre verts sur une barre qui verse tout
+ *                 dans le puits en permanence.
+ *            (m2) LA LARGEUR : aucun titre n'ecrit au-dela de la limite cedee. C'est le
+ *                 chevauchement, et il se mesure en LISANT LES RECTANGLES du releve --
+ *                 pas en comptant des pixels, qui ne diraient pas OU.
+ *            (m3) LA RESERVE DECLAREE PAR LE DOCUMENT (`reserveDroite`).
+ *            (m4) LE PLAFOND DE NOMBRE DECLARE PAR LE DOCUMENT (`maxMenus`), sur une
+ *                 bande LARGE ou tout tiendrait. 🔴 C'est le critere qui empeche les deux
+ *                 regles d'etre la meme : sur une bande etroite, un plafond de nombre
+ *                 serait vert grace a la largeur, et on ne saurait rien.
+ *            (m5) RIEN NE DISPARAIT : les menus verses restent atteignables par le « … ».
+ *                 Un correctif qui MASQUE ce qui deborde passerait (m2), (m3) et (m4).
+ *            (m6) LE PLANCHER : une reserve absurde ne rend pas les menus inatteignables.
+ *
+ *          ⚠️ LE LIBELLE CHERCHE EST « … » EN UTF-8 (\xE2\x80\xA6), pas trois points. Le
+ *             releve porte ce que le widget a ECRIT ; chercher "..." rendrait nullptr sur
+ *             une barre parfaitement correcte.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUIINTERACTTEST_CASEMENUBAR_H__
 #define __NKENTSEU_NKGUIINTERACTTEST_CASEMENUBAR_H__
-// -----------------------------------------------------------------------------
-// @File    CaseMenuBar.h
-// @Brief   (b18) La barre de menus qui CONNAIT SA LIMITE, et le puits « … ».
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  CE QUE RODOLF A DEMANDE, ET CE QU'IL A DEMANDE ENSUITE
-// =============================================================================
-//  28/09, premiere demande : « [un bouton] qui permet de montrer les autres
-//  menus et eviter un chevauchement avec le titre du document [...] ca ne doit
-//  jamais se chevaucher [...] si le menu est touffu a partir d'un niveau ou
-//  nombre de menus on devrait avoir un bouton "..." ».
-//
-//  28/09, seconde demande, et c'est elle qui a change la forme du correctif :
-//  « la barre de menu qui connait sa limite c'est .nkgui ou en c++ ? si c'est en
-//  c++ comment les utilisateurs peuvent reproduire ce comportement sur leurs
-//  applications ? pense toujours aux utilisateurs autres que nous. »
-//
-//  D'ou les criteres (m3) et (m4) ci-dessous : ils ne mesurent PAS le C++, ils
-//  mesurent ce qu'un DOCUMENT obtient en declarant deux cles. Si la regle
-//  n'etait accessible qu'en C++, ces deux-la seraient rouges.
-//
-// =============================================================================
-//  L'ORDRE DES CRITERES, ET POURQUOI LE NEGATIF EST LE PREMIER
-// =============================================================================
-//   (m1) LE NEGATIF : sans politique declaree, RIEN ne change. Un document ecrit
-//        avant aujourd'hui doit monter a l'identique. Sans ce critere d'abord,
-//        les cinq suivants pourraient etre verts sur une barre qui verse tout
-//        dans le puits en permanence.
-//   (m2) LA LARGEUR : aucun titre n'ecrit au-dela de la limite cedee. C'est le
-//        chevauchement, et il se mesure en LISANT LES RECTANGLES du releve --
-//        pas en comptant des pixels, qui ne diraient pas OU.
-//   (m3) LA RESERVE DECLAREE PAR LE DOCUMENT (`reserveDroite`).
-//   (m4) LE PLAFOND DE NOMBRE DECLARE PAR LE DOCUMENT (`maxMenus`), sur une
-//        bande LARGE ou tout tiendrait. 🔴 C'est le critere qui empeche les deux
-//        regles d'etre la meme : sur une bande etroite, un plafond de nombre
-//        serait vert grace a la largeur, et on ne saurait rien.
-//   (m5) RIEN NE DISPARAIT : les menus verses restent atteignables par le « … ».
-//        Un correctif qui MASQUE ce qui deborde passerait (m2), (m3) et (m4).
-//   (m6) LE PLANCHER : une reserve absurde ne rend pas les menus inatteignables.
-//
-// ⚠️ LE LIBELLE CHERCHE EST « … » EN UTF-8 (\xE2\x80\xA6), pas trois points. Le
-//    releve porte ce que le widget a ECRIT ; chercher "..." rendrait nullptr sur
-//    une barre parfaitement correcte.
-// -----------------------------------------------------------------------------
 
 // Dix menus, chacun avec une entree — assez pour deborder une bande etroite, et
 // assez peu pour tenir dans une large. Le corps est le meme dans les six cas :
@@ -336,10 +331,5 @@ static void CaseMenuBar() {
 		s.exe.Disconnect(s.ctx);
 	}
 }
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #endif // __NKENTSEU_NKGUIINTERACTTEST_CASEMENUBAR_H__

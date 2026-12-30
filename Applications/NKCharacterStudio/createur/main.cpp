@@ -1,16 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/createur/main.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// NKCsCreateur : les outils du createur de personnages en ligne de commande (24/12/2026).
-// Un executable a part : NKCharacterStudio (le visage, le rig, la source B) ne change pas. Lot 1 : les cheveux.
-//
-//   NKCsCreateur --meches <corps.obj> <coiffure.nkcoiffure> <sortie.nkmeches> [lignes.obj]
-//   NKCsCreateur --couleur-cheveux <eumelanine> <pheomelanine>
-//   NKCsCreateur --apercu-meches <corps.obj> <meches.nkmeches|cartes.obj|-> <sortie.ppm> <face|profil|dos|trois> [taille]
-//   NKCsCreateur --cartes <corps.obj> <meches.nkmeches> <sortie.obj> [nombre de cartes] [coiffure.nkcoiffure]   (lot 2, 25/12)
-// Voir createur/README.md.
-// -----------------------------------------------------------------------------
+/**
+ * @file main.cpp
+ * @brief NKCsCreateur : les outils du createur de personnages en ligne de commande (24/12/2026).
+ *        Un executable a part : NKCharacterStudio (le visage, le rig, la source B) ne change pas. Lot 1 : les cheveux.
+ * @details NKCsCreateur --meches <corps.obj> <coiffure.nkcoiffure> <sortie.nkmeches> [lignes.obj]
+ *            NKCsCreateur --couleur-cheveux <eumelanine> <pheomelanine>
+ *            NKCsCreateur --apercu-meches <corps.obj> <meches.nkmeches|cartes.obj|-> <sortie.ppm> <face|profil|dos|trois> [taille]
+ *            NKCsCreateur --cartes <corps.obj> <meches.nkmeches> <sortie.obj> [nombre de cartes] [coiffure.nkcoiffure]   (lot 2, 25/12)
+ *          Voir createur/README.md.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCore/Text/NkOutput.h"
 #include "NKCsCreateur/NkCsApercu.h"
 #include "NKCsCreateur/NkCsCartes.h"

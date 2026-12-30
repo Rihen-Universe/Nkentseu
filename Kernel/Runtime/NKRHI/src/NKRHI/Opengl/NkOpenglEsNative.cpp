@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkOpenglEsNative.cpp — le GLSL de bureau donné à un GL ES natif (voir NkOpenglEsNative.h : pourquoi, mesures,
-// limites)
-// =============================================================================
+/**
+ * @file NkOpenglEsNative.cpp
+ * @brief le GLSL de bureau donné à un GL ES natif (voir NkOpenglEsNative.h : pourquoi, mesures,
+ *        limites)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkOpenglEsNative.h"
 #include "NKPlatform/NkEnv.h"

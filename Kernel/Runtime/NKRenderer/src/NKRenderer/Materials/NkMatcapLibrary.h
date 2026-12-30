@@ -1,49 +1,46 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKMATCAPLIBRARY_H__
-#define __NKENTSEU_NKRENDERER_NKMATCAPLIBRARY_H__
 /**
  * @file NkMatcapLibrary.h
  * @brief La bibliothèque de 30 matcaps (images de boule éclairée lues par la normale en espace vue), produites
  *        en pixels RGBA8 sans passer par le GPU.
+ * @details NKRenderer / bibliotheque de 30 MatCaps facon Blender
+ *
+ *          Une « matcap » (material capture) est une image de BOULE eclairee. On la
+ *          echantillonne par la NORMALE EN ESPACE VUE :
+ *
+ *              uv = normalVue.xy * 0.5 + 0.5        (le disque unite = la boule)
+ *
+ *          L'eclairage est donc « peint » dans la texture : aucune lumiere de scene,
+ *          aucune ombre, aucun IBL. C'est exactement ce que fait Blender en mode Solid
+ *          avec Lighting = MatCap, et c'est pourquoi une matcap doit rester en dehors du
+ *          bloom : elle represente un materiau, pas une source lumineuse.
+ *
+ *          CE MODULE NE PARLE PAS AU GPU. Il produit uniquement des PIXELS RGBA8, ce qui
+ *          le rend testable sans peripherique et reutilisable par l'editeur (vignettes du
+ *          selecteur de matcap) autant que par le moteur de rendu.
+ *
+ *            NkMatcapLibrary::GenerateBall(id, size, dst)   -> une boule seule
+ *            NkMatcapLibrary::GenerateAtlas(dst)            -> les 30 dans un atlas
+ *            NkMatcapLibrary::TileTransform(id, off, scale) -> ou lire la boule id
+ *
+ *          Cote shader, l'echantillonnage devient :
+ *              vec2 ball = clamp(vn.xy * 0.5 + 0.5, 0.0, 1.0);
+ *              vec3 rgb  = texture(tMatcapAtlas, uMatcapOff + ball * uMatcapScale).rgb;
+ *
+ *          ATLAS : 6 colonnes x 5 lignes de tuiles de 128 px, avec 4 px de marge autour
+ *          de chaque boule. La marge n'est pas cosmetique : sans elle, le filtrage
+ *          bilineaire au bord d'une tuile irait chercher des texels de la tuile VOISINE
+ *          et dessinerait un lisere de la mauvaise matcap sur la silhouette.
+ *          L'atlas est genere SANS mipmaps (une matcap est deja lisse a l'ecran, et des
+ *          mips melangeraient les tuiles entre elles).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkMatcapLibrary.h — NKRenderer / bibliotheque de 30 MatCaps facon Blender
-//
-// Une « matcap » (material capture) est une image de BOULE eclairee. On la
-// echantillonne par la NORMALE EN ESPACE VUE :
-//
-//     uv = normalVue.xy * 0.5 + 0.5        (le disque unite = la boule)
-//
-// L'eclairage est donc « peint » dans la texture : aucune lumiere de scene,
-// aucune ombre, aucun IBL. C'est exactement ce que fait Blender en mode Solid
-// avec Lighting = MatCap, et c'est pourquoi une matcap doit rester en dehors du
-// bloom : elle represente un materiau, pas une source lumineuse.
-//
-// CE MODULE NE PARLE PAS AU GPU. Il produit uniquement des PIXELS RGBA8, ce qui
-// le rend testable sans peripherique et reutilisable par l'editeur (vignettes du
-// selecteur de matcap) autant que par le moteur de rendu.
-//
-//   NkMatcapLibrary::GenerateBall(id, size, dst)   -> une boule seule
-//   NkMatcapLibrary::GenerateAtlas(dst)            -> les 30 dans un atlas
-//   NkMatcapLibrary::TileTransform(id, off, scale) -> ou lire la boule id
-//
-// Cote shader, l'echantillonnage devient :
-//     vec2 ball = clamp(vn.xy * 0.5 + 0.5, 0.0, 1.0);
-//     vec3 rgb  = texture(tMatcapAtlas, uMatcapOff + ball * uMatcapScale).rgb;
-//
-// ATLAS : 6 colonnes x 5 lignes de tuiles de 128 px, avec 4 px de marge autour
-// de chaque boule. La marge n'est pas cosmetique : sans elle, le filtrage
-// bilineaire au bord d'une tuile irait chercher des texels de la tuile VOISINE
-// et dessinerait un lisere de la mauvaise matcap sur la silhouette.
-// L'atlas est genere SANS mipmaps (une matcap est deja lisse a l'ecran, et des
-// mips melangeraient les tuiles entre elles).
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMATCAPLIBRARY_H__
+#define __NKENTSEU_NKRENDERER_NKMATCAPLIBRARY_H__
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {

@@ -1,44 +1,41 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKRENDERGRAPH_H__
-#define __NKENTSEU_NKRENDERER_NKRENDERGRAPH_H__
 /**
  * @file NkRenderGraph.h
  * @brief Le graphe de rendu de l'image : ressources et passes déclarées, puis Compile (tri, élagage, barrières),
  *        Execute et Reset.
+ * @details NKRenderer v5.0  (Core/)
+ *
+ *          Render Graph (Frame Graph) inspire UE5/Frostbite/Granite.
+ *
+ *          Concept :
+ *            1. Declarer les ressources (Import si externe, CreateTransient si gerees ici)
+ *            2. Declarer les passes (fluent API : Reads/SetColor/SetDepth/Execute)
+ *            3. Compile() : tri topologique, pass culling, allocation transient,
+ *               construction du plan de barrieres
+ *            4. Execute(cmd) : applique les barrieres, lance chaque pass via callback,
+ *               mesure les timings
+ *            5. Reset() : libere les transients, prepare pour la frame suivante
+ *
+ *          Avantages :
+ *            - Decouplage des subsystemes (Render2D, Render3D, Shadow, PostProcess)
+ *            - Pass culling automatique (les passes dont les outputs ne sont pas consommes
+ *              sont supprimees a la compilation par traversee inverse depuis les imported)
+ *            - Topological sort Kahn avec detection de cycles (NK_ERR_VALIDATION_FAILED)
+ *            - Barriers automatiques par tracking d'etat des ressources (Read/Write/Depth)
+ *            - Resource lifecycle : transients alloues par AllocateTransients(),
+ *              liberes par Reset()
+ *
+ *          Sur backends a render-pass explicite (Vulkan/DX12), une couche cache
+ *          RenderPass+Framebuffer pourra etre branchee derriere l'API courante en
+ *          reutilisant la description NkPassColorAttachment / NkPassDepthAttachment.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkRenderGraph.h  — NKRenderer v5.0  (Core/)
-//
-// Render Graph (Frame Graph) inspire UE5/Frostbite/Granite.
-//
-// Concept :
-//   1. Declarer les ressources (Import si externe, CreateTransient si gerees ici)
-//   2. Declarer les passes (fluent API : Reads/SetColor/SetDepth/Execute)
-//   3. Compile() : tri topologique, pass culling, allocation transient,
-//      construction du plan de barrieres
-//   4. Execute(cmd) : applique les barrieres, lance chaque pass via callback,
-//      mesure les timings
-//   5. Reset() : libere les transients, prepare pour la frame suivante
-//
-// Avantages :
-//   - Decouplage des subsystemes (Render2D, Render3D, Shadow, PostProcess)
-//   - Pass culling automatique (les passes dont les outputs ne sont pas consommes
-//     sont supprimees a la compilation par traversee inverse depuis les imported)
-//   - Topological sort Kahn avec detection de cycles (NK_ERR_VALIDATION_FAILED)
-//   - Barriers automatiques par tracking d'etat des ressources (Read/Write/Depth)
-//   - Resource lifecycle : transients alloues par AllocateTransients(),
-//     liberes par Reset()
-//
-// Sur backends a render-pass explicite (Vulkan/DX12), une couche cache
-// RenderPass+Framebuffer pourra etre branchee derriere l'API courante en
-// reutilisant la description NkPassColorAttachment / NkPassDepthAttachment.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKRENDERGRAPH_H__
+#define __NKENTSEU_NKRENDERER_NKRENDERGRAPH_H__
 #include "NkRendererTypes.h"
 #include "NkRendererResult.h"
 #include "NKRHI/Core/NkIDevice.h"

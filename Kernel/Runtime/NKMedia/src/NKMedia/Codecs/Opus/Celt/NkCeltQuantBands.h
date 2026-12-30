@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkCeltQuantBands.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le décodage des bandes de CELT (quant_all_bands, RFC 6716) : la forme spectrale de chacune des 21 bandes.
  * @ingroup MediaModule
  * @note Chaque bande se décode par découpage récursif (angle θ et Haar), repliement (LCG ou spectre replié) et
  *       AlgUnquant aux feuilles. Le résultat est le spectre normalisé X (et Y en stéréo) avec les masques
  *       d'effondrement. Mono et stéréo : θ milieu et côtés à densité en escalier, cas N = 2 à un bit de signe,
  *       stéréo d'intensité (qn = 1 et drapeau d'inversion), stéréo double (deux canaux indépendants), stereo_merge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkCeltAlloc.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'allocation des bits de CELT (rate.c) : la table band_allocation, la bissection sur la qualité et
  *        l'interpolation fine par bande.
  * @ingroup MediaModule
  * @note Partie déterministe de clt_compute_allocation : la ligne de qualité la plus haute qui tient dans le budget
  *       donne les vecteurs bits1 et bits2, les seuils et l'inclinaison, entrée de l'interpolation fine
  *       (interp_bits2pulses).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

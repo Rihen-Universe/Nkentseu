@@ -1,13 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkGLTFWriter.cpp — l'ecrivain .glb (voir NkGLTFWriter.h).
-//
-// LE FORMAT .glb : [en-tete 12 o : 'glTF', 2, longueur] [morceau JSON : longueur,
-// 'JSON', texte complete d'espaces a 4 o] [morceau BIN : longueur, 'BIN\0',
-// donnees completees de zeros a 4 o]. Chaque bufferView commence sur 4 o.
-// =============================================================================
+/**
+ * @file NkGLTFWriter.cpp
+ * @brief l'ecrivain .glb (voir NkGLTFWriter.h).
+ * @details LE FORMAT .glb : [en-tete 12 o : 'glTF', 2, longueur] [morceau JSON : longueur,
+ *          'JSON', texte complete d'espaces a 4 o] [morceau BIN : longueur, 'BIN\0',
+ *          donnees completees de zeros a 4 o]. Chaque bufferView commence sur 4 o.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Mesh/NkGLTFWriter.h"
 
 #include "NKFileSystem/NkFile.h"

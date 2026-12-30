@@ -1,26 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_texture_asset.cpp — LE TELEVERSEMENT SANS DECODAGE, EXECUTE
-//
-// Le banc de NKImage prouve le FORMAT (aller-retour, mipmaps, additivite, refus).
-// Celui-ci prouve le CHARGEMENT : qu'un `.nktex` cuit arrive dans une texture du
-// RHI, niveau par niveau, sans qu'aucun codec ne tourne et sans que le RHI
-// regenere la chaine.
-//
-// ── POURQUOI LE DORSAL LOGICIEL, ET PAS LE GPU ───────────────────────────────
-// `NkSoftwareDevice` est un vrai dorsal du RHI : il implemente `CreateTexture`
-// et `WriteTextureRegion` comme les autres, et il garde ses niveaux en memoire
-// (`NkSWTexture::mips`). On peut donc RELIRE ce qui a ete televerse et le
-// comparer octet par octet au fichier — ce qu'aucun dorsal GPU ne permet sans
-// une lecture arriere. Et ça n'occupe pas la carte.
-//
-// ⚠️ Ce que ce banc NE prouve PAS, et il faut le dire : que Vulkan, DX11, DX12,
-// OpenGL et Metal acceptent le meme chemin. Ils partagent l'interface
-// `WriteTextureRegion(..., mipLevel, ...)`, mais « ça compile » ne prouve rien
-// dans ce depot. Le verdict sur un vrai GPU reste a prendre.
-// =============================================================================
+/**
+ * @file test_texture_asset.cpp
+ * @brief LE TELEVERSEMENT SANS DECODAGE, EXECUTE
+ * @details Le banc de NKImage prouve le FORMAT (aller-retour, mipmaps, additivite, refus).
+ *          Celui-ci prouve le CHARGEMENT : qu'un `.nktex` cuit arrive dans une texture du
+ *          RHI, niveau par niveau, sans qu'aucun codec ne tourne et sans que le RHI
+ *          regenere la chaine.
+ *
+ *          ── POURQUOI LE DORSAL LOGICIEL, ET PAS LE GPU ───────────────────────────────
+ *          `NkSoftwareDevice` est un vrai dorsal du RHI : il implemente `CreateTexture`
+ *          et `WriteTextureRegion` comme les autres, et il garde ses niveaux en memoire
+ *          (`NkSWTexture::mips`). On peut donc RELIRE ce qui a ete televerse et le
+ *          comparer octet par octet au fichier — ce qu'aucun dorsal GPU ne permet sans
+ *          une lecture arriere. Et ça n'occupe pas la carte.
+ *
+ *          ⚠️ Ce que ce banc NE prouve PAS, et il faut le dire : que Vulkan, DX11, DX12,
+ *          OpenGL et Metal acceptent le meme chemin. Ils partagent l'interface
+ *          `WriteTextureRegion(..., mipLevel, ...)`, mais « ça compile » ne prouve rien
+ *          dans ce depot. Le verdict sur un vrai GPU reste a prendre.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKImage/Core/NkBlockCompress.h"
 #include "NKImage/Core/NkTextureOven.h"
 #include "NKRHI/Software/NkSoftwareDevice.h"

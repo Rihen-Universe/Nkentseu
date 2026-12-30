@@ -1,11 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkThread, d'après les fragments de NkThread.h
-// (a_compiler/NkThread.md) rendus compilables : création avec une lambda, données par capture, transfert de
-// propriété, nom, affinité, priorité, identifiant, groupe de fils, échec de création, bonnes pratiques, journal
-// asynchrone, vérifications.
-// ATTENTION : la fonction d'un NkThread reçoit un « void * » (NkFunction<void(void *)>) : une lambda sans paramètre
-// ne compile pas ; toutes les lambdas ci-dessous prennent le paramètre.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fil_execution.attendu.
+/**
+ * @file fil_execution.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkThread, d'après les fragments de NkThread.h
+ *        (a_compiler/NkThread.md) rendus compilables : création avec une lambda, données par capture, transfert de
+ *        propriété, nom, affinité, priorité, identifiant, groupe de fils, échec de création, bonnes pratiques, journal
+ *        asynchrone, vérifications.
+ * @details ATTENTION : la fonction d'un NkThread reçoit un « void * » (NkFunction<void(void *)>) : une lambda sans paramètre
+ *          ne compile pas ; toutes les lambdas ci-dessous prennent le paramètre.
+ *          Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fil_execution.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkMutex.h"

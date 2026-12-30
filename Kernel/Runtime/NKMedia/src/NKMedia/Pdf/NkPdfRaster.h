@@ -1,9 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPdfRaster.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Rastérisation anticrénelée de tracés vers un bitmap RGBA : la pièce centrale du lecteur PDF.
  * @ingroup MediaModule
  * @note Elle sert aux deux usages, délibérément : les graphiques vectoriels d'une page (re, m, l, c, f, S...) et le
@@ -11,6 +7,8 @@
  *       plutôt que vers des primitives NKGui : le découpage et les transformations arbitraires du format se prêtent
  *       mal à une interface immédiate ; la page devient une texture. Les coordonnées sont en pixels de sortie :
  *       l'interpréteur applique la matrice courante avant d'ajouter les points.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

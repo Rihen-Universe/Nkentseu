@@ -1,33 +1,29 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Kernel\Runtime\NKRenderer\src\NKRenderer\Mesh\NkMeshR32.cpp
-// DESCRIPTION: Implementation de R32 (voir NkMeshR32.h pour le pourquoi).
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE: 2026-09-29
-// VERSION: 0.1.0
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-//
-// LE CHEMIN D'UNE OPERATION AU REJEU
-//   1. lire la designation (texte) ;
-//   2. si elle vise un os : la faire passer par la LIGNEE posterieure a son
-//      epoque (renomme, coupe, fusion, reorientation, suppression) ;
-//   3. verifier la reference d'orientation GELEE (cas 4, le dangereux) ;
-//   4. resoudre en faces du maillage COURANT, par `Face::origine` — jamais par
-//      indice ;
-//   5. appliquer par `NkMeshEditCommand::Apply`, le chemin de l'editeur, et
-//      pousser la commande resolue dans le journal classique ;
-//   6. donner une identite aux faces nees de l'operation (bout, flanc).
-//
-// ⚠️ AUCUNE EXTRUSION « A ZERO PUIS DEPLACEE ». L'adjacence de NkEditMesh est
-//    POSITIONNELLE (LinkTwins sur l'identite soudee) : des sommets laisses a
-//    la meme place que les anciens seraient re-soudes (cf. NkEdgeSplitParams).
-//    On extrude donc directement a la distance voulue ; un CREUX passe par
-//    `inserer` a profondeur negative, comme les panneaux de NkMeshFamilles.
-// ⚠️ AUCUN NOMBRE N'EST ECRIT OU LU PAR LA LOCALE. `atof`/`printf("%f")`
-//    donnent une virgule en fr-FR : le piege est deja paye dans ce depot
-//    (ETAT_REPRISE_GENIA3D, NK_UV_ALPHA). Lecture et ecriture sont faites main.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkMeshR32.cpp
+ * @brief Implementation de R32 (voir NkMeshR32.h pour le pourquoi).
+ *        VERSION: 0.1.0
+ * @details LE CHEMIN D'UNE OPERATION AU REJEU
+ *            1. lire la designation (texte) ;
+ *            2. si elle vise un os : la faire passer par la LIGNEE posterieure a son
+ *               epoque (renomme, coupe, fusion, reorientation, suppression) ;
+ *            3. verifier la reference d'orientation GELEE (cas 4, le dangereux) ;
+ *            4. resoudre en faces du maillage COURANT, par `Face::origine` — jamais par
+ *               indice ;
+ *            5. appliquer par `NkMeshEditCommand::Apply`, le chemin de l'editeur, et
+ *               pousser la commande resolue dans le journal classique ;
+ *            6. donner une identite aux faces nees de l'operation (bout, flanc).
+ *
+ *          ⚠️ AUCUNE EXTRUSION « A ZERO PUIS DEPLACEE ». L'adjacence de NkEditMesh est
+ *             POSITIONNELLE (LinkTwins sur l'identite soudee) : des sommets laisses a
+ *             la meme place que les anciens seraient re-soudes (cf. NkEdgeSplitParams).
+ *             On extrude donc directement a la distance voulue ; un CREUX passe par
+ *             `inserer` a profondeur negative, comme les panneaux de NkMeshFamilles.
+ *          ⚠️ AUCUN NOMBRE N'EST ECRIT OU LU PAR LA LOCALE. `atof`/`printf("%f")`
+ *             donnent une virgule en fr-FR : le piege est deja paye dans ce depot
+ *             (ETAT_REPRISE_GENIA3D, NK_UV_ALPHA). Lecture et ecriture sont faites main.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // ============================================================
 // INCLUDES
@@ -2428,11 +2424,3 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Proprietary License - Free to use and modify
-//
-// Creation Date: 2026-09-29
-// ============================================================

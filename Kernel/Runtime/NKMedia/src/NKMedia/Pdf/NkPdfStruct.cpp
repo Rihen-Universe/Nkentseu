@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
-// NkPdfStruct.cpp — parcours de /StructTreeRoot et ordre de lecture logique.
-//
+/**
+ * @file NkPdfStruct.cpp
+ * @brief parcours de /StructTreeRoot et ordre de lecture logique.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Pdf/NkPdfStruct.h"
 #include "NKMedia/Pdf/NkPdfRaster.h"
 

@@ -1,39 +1,36 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKSTREAMINGSYSTEM_H__
-#define __NKENTSEU_NKRENDERER_NKSTREAMINGSYSTEM_H__
 /**
  * @file NkStreamingSystem.h
  * @brief Le chargement progressif des textures et maillages pour les mondes ouverts : lecture sur un fil dédié,
  *        envoi au GPU dans Update, budget mémoire et éviction LRU, priorité par distance.
+ * @details NKRenderer v5.0  (Streaming/)
+ *
+ *          Streaming de ressources GPU (textures, meshes) pour les mondes ouverts.
+ *          V1 REELLE (2026-07-13) — plus un simulateur :
+ *            • VRAIES E/S : disque + decodage CPU (NkImage / loaders mesh from-scratch)
+ *              sur un THREAD WORKER dedie ; l'upload GPU se fait sur le thread de rendu
+ *              au Update() (contrainte contexte GL + pattern NKRHI).
+ *            • Budget memoire configurable + eviction LRU (Release des VRAIES textures/
+ *              meshes via NkTextureLibrary/NkMeshSystem).
+ *            • Priorite par DISTANCE camera (fournie par Request), file triee.
+ *            • Mode synchrone (cfg.async=false) pour le debug/les tests.
+ *            • PAS ENCORE en v1 : mip streaming progressif (residentMip/targetMip
+ *              reserves), LOD meshes, ecriture differee — cf. ROADMAP.
+ *
+ *          Usage :
+ *            sys.Init(device, texLib, meshSys, cfg);
+ *            sys.RegisterTexture(1, "Resources/.../albedo.png");
+ *            sys.Request(1, distanceCamera);       // chaque frame ou a la visibilite
+ *            sys.Update(dt);                       // draine les jobs, uploads, eviction
+ *            if (sys.IsResident(1)) use(sys.GetTexture(1));
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkStreamingSystem.h  — NKRenderer v5.0  (Streaming/)
-//
-// Streaming de ressources GPU (textures, meshes) pour les mondes ouverts.
-// V1 REELLE (2026-07-13) — plus un simulateur :
-//   • VRAIES E/S : disque + decodage CPU (NkImage / loaders mesh from-scratch)
-//     sur un THREAD WORKER dedie ; l'upload GPU se fait sur le thread de rendu
-//     au Update() (contrainte contexte GL + pattern NKRHI).
-//   • Budget memoire configurable + eviction LRU (Release des VRAIES textures/
-//     meshes via NkTextureLibrary/NkMeshSystem).
-//   • Priorite par DISTANCE camera (fournie par Request), file triee.
-//   • Mode synchrone (cfg.async=false) pour le debug/les tests.
-//   • PAS ENCORE en v1 : mip streaming progressif (residentMip/targetMip
-//     reserves), LOD meshes, ecriture differee — cf. ROADMAP.
-//
-// Usage :
-//   sys.Init(device, texLib, meshSys, cfg);
-//   sys.RegisterTexture(1, "Resources/.../albedo.png");
-//   sys.Request(1, distanceCamera);       // chaque frame ou a la visibilite
-//   sys.Update(dt);                       // draine les jobs, uploads, eviction
-//   if (sys.IsResident(1)) use(sys.GetTexture(1));
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSTREAMINGSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKSTREAMINGSYSTEM_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/Associative/NkHashMap.h"

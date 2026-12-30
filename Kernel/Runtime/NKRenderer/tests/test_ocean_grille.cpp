@@ -1,40 +1,41 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_ocean_grille.cpp — LES TÉMOINS DE LA GRILLE PROJETÉE (2026-09-07, nuit).
-// Johanson 2004, « projected grid ». Aucun GPU, aucune fenêtre : de la géométrie
-// se mesure sans écran, et c'est pour ça que la grille a été écrite comme de la
-// géométrie pure (NKMath/NkProjectedGrid.h) et non comme un morceau de renderer.
-//
-// LA QUESTION QUE CES TÉMOINS POSENT, et elle n'est pas « est-ce joli » :
-//   *Reste-t-il, quelque part à l'écran, un pixel où l'on VOIT de l'eau et que
-//    la grille n'atteint PAS ?* Un tel pixel est un trou dans l'océan.
-//
-//   (x0) construction nominale : visible, avec ses points.
-//   (x1) COUVERTURE DU PLAN DE REPOS : tout pixel où le plan est visible tombe
-//        dans l'étendue de la grille. C'est le minimum.
-//   (x2) COUVERTURE DE LA TRANCHE : les pixels où la SURFACE DÉPLACÉE (crête et
-//        creux) est visible sont couverts eux aussi — 0 découvert sur 1 225.
-//   (x2b) 🔴 ET CE QUE `displacementMax` FAIT VRAIMENT. La contre-épreuve à une
-//        seule variable a REFUSÉ de rougir : dans le domaine, écraser la tranche
-//        ne change RIEN à la couverture. Le témoin dit donc ce fait au lieu de
-//        prétendre le contraire. Raison structurelle dans le corps.
-//   (x2c) mais le paramètre EST lu : il déplace la frontière du domaine, et ça
-//        se mesure des deux côtés. Un paramètre présent et sans aucun effet
-//        serait pire qu'absent.
-//   (x3) DENSITÉ À L'ÉCRAN : le pas des mailles reprojetées est constant. Et la
-//        contre-épreuve donne le chiffre qui justifie tout le concept : une
-//        grille MONDE de même budget de sommets, sur la même vue.
-//   (x4) POSES DÉGÉNÉRÉES : horizon, plongée verticale, caméra sous l'eau,
-//        caméra qui tourne le dos. Aucun NaN, aucune position absurde.
-//   (x5) INVISIBLE SE DIT : la grille rend `visible = false` au lieu d'une
-//        grille vide plausible.
-//
-// ⚠️ CE QUE CES TÉMOINS NE PROUVENT PAS : rien n'est dessiné. La grille rend des
-// POSITIONS ; le pavage, les indices, le rendu et le niveau de détail ne sont ni
-// écrits ni mesurés. C'est écrit ici, dans l'instrument, pas ailleurs.
-// =============================================================================
+/**
+ * @file test_ocean_grille.cpp
+ * @brief LES TÉMOINS DE LA GRILLE PROJETÉE (2026-09-07, nuit).
+ * @details Johanson 2004, « projected grid ». Aucun GPU, aucune fenêtre : de la géométrie
+ *          se mesure sans écran, et c'est pour ça que la grille a été écrite comme de la
+ *          géométrie pure (NKMath/NkProjectedGrid.h) et non comme un morceau de renderer.
+ *
+ *          LA QUESTION QUE CES TÉMOINS POSENT, et elle n'est pas « est-ce joli » :
+ *            *Reste-t-il, quelque part à l'écran, un pixel où l'on VOIT de l'eau et que
+ *             la grille n'atteint PAS ?* Un tel pixel est un trou dans l'océan.
+ *
+ *            (x0) construction nominale : visible, avec ses points.
+ *            (x1) COUVERTURE DU PLAN DE REPOS : tout pixel où le plan est visible tombe
+ *                 dans l'étendue de la grille. C'est le minimum.
+ *            (x2) COUVERTURE DE LA TRANCHE : les pixels où la SURFACE DÉPLACÉE (crête et
+ *                 creux) est visible sont couverts eux aussi — 0 découvert sur 1 225.
+ *            (x2b) 🔴 ET CE QUE `displacementMax` FAIT VRAIMENT. La contre-épreuve à une
+ *                 seule variable a REFUSÉ de rougir : dans le domaine, écraser la tranche
+ *                 ne change RIEN à la couverture. Le témoin dit donc ce fait au lieu de
+ *                 prétendre le contraire. Raison structurelle dans le corps.
+ *            (x2c) mais le paramètre EST lu : il déplace la frontière du domaine, et ça
+ *                 se mesure des deux côtés. Un paramètre présent et sans aucun effet
+ *                 serait pire qu'absent.
+ *            (x3) DENSITÉ À L'ÉCRAN : le pas des mailles reprojetées est constant. Et la
+ *                 contre-épreuve donne le chiffre qui justifie tout le concept : une
+ *                 grille MONDE de même budget de sommets, sur la même vue.
+ *            (x4) POSES DÉGÉNÉRÉES : horizon, plongée verticale, caméra sous l'eau,
+ *                 caméra qui tourne le dos. Aucun NaN, aucune position absurde.
+ *            (x5) INVISIBLE SE DIT : la grille rend `visible = false` au lieu d'une
+ *                 grille vide plausible.
+ *
+ *          ⚠️ CE QUE CES TÉMOINS NE PROUVENT PAS : rien n'est dessiné. La grille rend des
+ *          POSITIONS ; le pavage, les indices, le rendu et le niveau de détail ne sont ni
+ *          écrits ni mesurés. C'est écrit ici, dans l'instrument, pas ailleurs.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMath/NkFunctions.h"
 #include "NKMath/NkProjectedGrid.h"
 #include "NKMath/NkWaterSurface.h"

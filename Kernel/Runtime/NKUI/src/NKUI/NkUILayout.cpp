@@ -1,10 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @File    NkUILayout.cpp
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @Brief   Logique de layout — placement, scroll, splitter.
+ * @file NkUILayout.cpp
+ * @brief Logique de layout — placement, scroll, splitter.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 /*

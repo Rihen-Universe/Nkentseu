@@ -1,36 +1,33 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKFORCEFIELD_H__
-#define __NKENTSEU_NKRENDERER_NKFORCEFIELD_H__
 /**
  * @file NkForceField.h
  * @brief Le vent : un champ de forces externe commun, lu par les particules et par le fluide SPH, sur le
  *        processeur et sur le GPU.
+ * @details le VENT : une source de force externe commune (2026-09-05).
+ *          ROADMAP_PRODUITS §6.2/6.3 : un champ de forces que TOUTES les familles lisent —
+ *          particules ordinaires (CPU et noyau GPU), fluide SPH (CPU et GPU), et demain tissu,
+ *          cheveux, herbe. Il vit sur l'émetteur (NkEmitterDesc::field) et s'ajoute à la gravité
+ *          comme une ACCÉLÉRATION (force par unité de masse), là où la gravité est ajoutée.
+ *
+ *          CONTRAT (05/09, tranché par délégation) : le champ rend des NEWTONS sur une particule ponctuelle ;
+ *          CHAQUE CONSOMMATEUR DIVISE PAR LA MASSE DE SA PARTICULE (NkEmitterDesc::particleMass, explicite ;
+ *          le SPH : sa masse calibrée Mass()). `strength` est donc une force (N), pas une accélération.
+ *          Quatre formes : UNIFORM (F = dir · strength), VORTEX (tangentiel autour d'un axe,
+ *          plein jusqu'au rayon puis décroissant en 1/r), TURBULENCE (bruit de valeur 3D, trois
+ *          canaux), CURL (rotationnel d'un potentiel de bruit — à divergence nulle par
+ *          construction : Bridson, Hourihan, Nordenstam, « Curl-Noise for Procedural Fluid Flow »,
+ *          SIGGRAPH 2007 ; le rotationnel est pris par différences centrées, la divergence
+ *          discrète est mesurée dans la sonde). Le bruit est un bruit de valeur à hachage par
+ *          sinus (fract(sin(dot(p, k)) · 43758,5453)), le même en C++ et en NkSL : deux cibles,
+ *          une formule ; ils diffèrent à epsilon (sin des deux côtés), dit.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkForceField.h — le VENT : une source de force externe commune (2026-09-05).
-// ROADMAP_PRODUITS §6.2/6.3 : un champ de forces que TOUTES les familles lisent —
-// particules ordinaires (CPU et noyau GPU), fluide SPH (CPU et GPU), et demain tissu,
-// cheveux, herbe. Il vit sur l'émetteur (NkEmitterDesc::field) et s'ajoute à la gravité
-// comme une ACCÉLÉRATION (force par unité de masse), là où la gravité est ajoutée.
-//
-// CONTRAT (05/09, tranché par délégation) : le champ rend des NEWTONS sur une particule ponctuelle ;
-// CHAQUE CONSOMMATEUR DIVISE PAR LA MASSE DE SA PARTICULE (NkEmitterDesc::particleMass, explicite ;
-// le SPH : sa masse calibrée Mass()). `strength` est donc une force (N), pas une accélération.
-// Quatre formes : UNIFORM (F = dir · strength), VORTEX (tangentiel autour d'un axe,
-// plein jusqu'au rayon puis décroissant en 1/r), TURBULENCE (bruit de valeur 3D, trois
-// canaux), CURL (rotationnel d'un potentiel de bruit — à divergence nulle par
-// construction : Bridson, Hourihan, Nordenstam, « Curl-Noise for Procedural Fluid Flow »,
-// SIGGRAPH 2007 ; le rotationnel est pris par différences centrées, la divergence
-// discrète est mesurée dans la sonde). Le bruit est un bruit de valeur à hachage par
-// sinus (fract(sin(dot(p, k)) · 43758,5453)), le même en C++ et en NkSL : deux cibles,
-// une formule ; ils diffèrent à epsilon (sin des deux côtés), dit.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKFORCEFIELD_H__
+#define __NKENTSEU_NKRENDERER_NKFORCEFIELD_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKMath/NkIForceField.h" // le CONTRAT partage avec le tissu (NKPhysics) : Force(position, temps) en newtons
 #include <cmath>

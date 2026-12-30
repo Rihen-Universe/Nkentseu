@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/NkMediaDemux.cpp — extraction des paquets audio (voir .h).
-// MP4 : tables stbl (stsz/stco/co64/stsc/stts + mdhd). WebM : SimpleBlock/Cluster.
-// =============================================================================
+/**
+ * @file NkMediaDemux.cpp
+ * @brief extraction des paquets audio (voir .h).
+ *        MP4 : tables stbl (stsz/stco/co64/stsc/stts + mdhd). WebM : SimpleBlock/Cluster.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/NkMediaDemux.h"
 #include "NKFileSystem/NkFile.h"
 

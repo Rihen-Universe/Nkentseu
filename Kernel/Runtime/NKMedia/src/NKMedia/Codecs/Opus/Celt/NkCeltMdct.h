@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkCeltMdct.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La MDCT et l'IMDCT de CELT, avec la fenêtre sinus de Princen-Bradley.
  * @ingroup MediaModule
  * @note L'IMDCT est la dernière étape de CELT (fréquence vers temps), suivie de l'addition recouvrante fenêtrée.
  *       Le calcul est direct, en O(N²) (vérifié au 24/12/2026 : pas encore de FFT). La reconstruction parfaite
  *       (TDAC) est prouvée par le test intégré.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKMath) : les matrices 4x4 NkMat4f, pour placer, tourner et agrandir des objets.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à matrices.attendu.
+/**
+ * @file matrices.cpp
+ * @brief Exemple de la documentation (NKMath) : les matrices 4x4 NkMat4f, pour placer, tourner et agrandir des objets.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à matrices.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKMath/NKMath.h"
 #include "NKContainers/String/NkPrint.h"

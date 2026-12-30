@@ -1,20 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file Theme.h
+ * @brief Palette neon et helpers couleur conformes aux maquettes HTML (docs/).
+ *        Les couleurs sont reprises EXACTEMENT du CSS :root des fichiers HTML.
+ * @details Source : docs/01_splash_et_menus.html
+ *          --neon-cyan   : #00F5FF
+ *          --neon-orange : #FF6B00
+ *          --neon-gold   : #FFD700
+ *          --neon-green  : #00FF64
+ *          --neon-red    : #FF4040
+ *          --neon-purple : #CC77FF
+ *          --dark        : #050A14
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// Theme.h
-// -----------------------------------------------------------------------------
-// Palette neon et helpers couleur conformes aux maquettes HTML (docs/).
-// Les couleurs sont reprises EXACTEMENT du CSS :root des fichiers HTML.
-//
-// Source : docs/01_splash_et_menus.html
-//   --neon-cyan   : #00F5FF
-//   --neon-orange : #FF6B00
-//   --neon-gold   : #FFD700
-//   --neon-green  : #00FF64
-//   --neon-red    : #FF4040
-//   --neon-purple : #CC77FF
-//   --dark        : #050A14
-// =============================================================================
 
 #include "NKMath/NkColor.h"
 

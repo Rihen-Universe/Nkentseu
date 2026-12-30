@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/src/NKCharacterStudio/NkCsRig.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Le rig de chaque identite (06/12/2026) : voir NkCsRig.h. Sans la bibliotheque standard (regle de Rodolf).
-// Le meme calcul que rig_proto.lisser_metrique (Tests/agents_14-10/nkcharacter_visage), qui l'a choisi.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsRig.cpp
+ * @brief Le rig de chaque identite (06/12/2026) : voir NkCsRig.h. Sans la bibliotheque standard (regle de Rodolf).
+ *        Le meme calcul que rig_proto.lisser_metrique (Tests/agents_14-10/nkcharacter_visage), qui l'a choisi.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCharacterStudio/NkCsRig.h"
 
 #include "NKMath/NkFunctions.h"

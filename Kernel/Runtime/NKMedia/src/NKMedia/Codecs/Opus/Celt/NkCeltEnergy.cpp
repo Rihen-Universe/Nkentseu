@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Opus/Celt/NkCeltEnergy.cpp — énergie grossière CELT (quant_bands.c).
-// =============================================================================
+/**
+ * @file NkCeltEnergy.cpp
+ * @brief énergie grossière CELT (quant_bands.c).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Opus/Celt/NkCeltEnergy.h"
 #include "NKMedia/Codecs/Opus/Celt/NkCeltLaplace.h"
 #include "NKMedia/Codecs/Opus/Celt/NkCeltBands.h"

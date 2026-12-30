@@ -1,42 +1,39 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKPLANARREFLECTIONSYSTEM_H__
-#define __NKENTSEU_NKRENDERER_NKPLANARREFLECTIONSYSTEM_H__
 /**
  * @file NkPlanarReflectionSystem.h
  * @brief Les reflets plans automatiques : l'application enregistre des plans, le renderer gère leurs cibles
  *        de rendu et leurs passes.
+ * @details NKRenderer Tools/Reflection
+ *
+ *          Systeme automatique de reflexions planaires. L'utilisateur enregistre des
+ *          plans reflechissants ; le renderer s'occupe AUTOMATIQUEMENT de :
+ *            1. Allouer et gerer les RT par plan
+ *            2. Avant la passe Geometry principale, re-rendre la scene avec une camera
+ *               miroir dans chaque RT
+ *            3. Choisir le bon cote du plan en fonction de la position camera
+ *               (camera +N -> reflete objets cote +N ; cote -N -> reflete cote -N)
+ *            4. Mettre a jour le material cible avec le RT et mirrorViewProj
+ *
+ *          L'utilisateur (Demo4 par exemple) submit ses drawcalls une seule fois ;
+ *          le systeme rejoue automatiquement la queue avec mirror_matrix pour le RT.
+ *
+ *          Usage :
+ *            auto reflId = renderer->AddPlanarReflection({
+ *                .normal = {0,1,0}, .point = {0,0,0},
+ *                .rtWidth = 512, .rtHeight = 256, .hdr = true,
+ *                .targetMaterial = floorMatInst,
+ *            });
+ *            // ... tous les frames : juste submit normalement
+ *            r3d->BeginScene(ctx); r3d->Submit(sphere); ... r3d->EndScene();
+ *            // -> reflexion auto-gere par le renderer
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkPlanarReflectionSystem.h  — NKRenderer Tools/Reflection
-//
-// Systeme automatique de reflexions planaires. L'utilisateur enregistre des
-// plans reflechissants ; le renderer s'occupe AUTOMATIQUEMENT de :
-//   1. Allouer et gerer les RT par plan
-//   2. Avant la passe Geometry principale, re-rendre la scene avec une camera
-//      miroir dans chaque RT
-//   3. Choisir le bon cote du plan en fonction de la position camera
-//      (camera +N -> reflete objets cote +N ; cote -N -> reflete cote -N)
-//   4. Mettre a jour le material cible avec le RT et mirrorViewProj
-//
-// L'utilisateur (Demo4 par exemple) submit ses drawcalls une seule fois ;
-// le systeme rejoue automatiquement la queue avec mirror_matrix pour le RT.
-//
-// Usage :
-//   auto reflId = renderer->AddPlanarReflection({
-//       .normal = {0,1,0}, .point = {0,0,0},
-//       .rtWidth = 512, .rtHeight = 256, .hdr = true,
-//       .targetMaterial = floorMatInst,
-//   });
-//   // ... tous les frames : juste submit normalement
-//   r3d->BeginScene(ctx); r3d->Submit(sphere); ... r3d->EndScene();
-//   // -> reflexion auto-gere par le renderer
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPLANARREFLECTIONSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKPLANARREFLECTIONSYSTEM_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Core/NkRenderTarget.h"
 #include "NKContainers/Sequential/NkVector.h"

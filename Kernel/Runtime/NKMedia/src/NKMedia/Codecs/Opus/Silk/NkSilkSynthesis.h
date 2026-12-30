@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkSilkSynthesis.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le cœur de traitement du signal de SILK (RFC 6716 § 4.2.7.9), port fidèle de decode_core.c et de
  *        LPC_analysis_filter.c.
  * @ingroup MediaModule
@@ -15,6 +7,8 @@
  *       l'excitation (décalage et signe par graine LCG), prédiction à long terme (trames voisées), filtre de
  *       synthèse LPC, mise à l'échelle par le gain. L'état persiste entre trames (mémoire LTP, état LPC,
  *       historique de sortie pour le reblanchiment).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

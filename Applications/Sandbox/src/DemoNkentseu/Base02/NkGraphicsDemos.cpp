@@ -1,8 +1,10 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkGraphicsDemos.cpp — Démos NkEngine Graphics
-// Version avec gestion complète des événements de focus
-// =============================================================================
+﻿/**
+ * @file NkGraphicsDemos.cpp
+ * @brief Démos NkEngine Graphics
+ *        Version avec gestion complète des événements de focus
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // Keep platform/windowing macros available before optional GLAD includes.
 #include "NKPlatform/NkPlatformDetect.h"

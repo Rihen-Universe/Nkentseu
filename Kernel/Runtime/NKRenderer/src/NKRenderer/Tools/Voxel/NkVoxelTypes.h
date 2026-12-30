@@ -1,30 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKVOXELTYPES_H__
-#define __NKENTSEU_NKRENDERER_NKVOXELTYPES_H__
 /**
  * @file NkVoxelTypes.h
  * @brief Les types de base de l'édition de voxels : des calculs GPU bornés par la boîte de la brosse, le
  *        pendant 3D du sculpt pixol.
+ * @details NKRenderer v5.0  (Tools/Voxel/)
+ *
+ *          Types fondamentaux du sous-systeme "Voxel" : edition d'un volume 3D via des
+ *          dispatchs compute bornes a l'AABB de la brosse. C'est le pendant 3D de
+ *          PixolSculpt : au lieu d'un canvas pixol 2D (image2D borne au dirty rect),
+ *          on mute un volume 3D (image3D borne a une boite de voxels). Le cout est borne
+ *          par le VOLUME TOUCHE, pas par la taille totale de la grille.
+ *
+ *          ⚠️ SQUELETTE — a implementer / tester plus tard. Voir DESIGN.md.
+ *          Depend de : NkSL image3D + local_size 3D (desormais supportes dans NKRHI/SL),
+ *          et de NkTextureDesc::Tex3D (storage 3D, NK_UNORDERED_ACCESS) cote RHI.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkVoxelTypes.h  — NKRenderer v5.0  (Tools/Voxel/)
-//
-// Types fondamentaux du sous-systeme "Voxel" : edition d'un volume 3D via des
-// dispatchs compute bornes a l'AABB de la brosse. C'est le pendant 3D de
-// PixolSculpt : au lieu d'un canvas pixol 2D (image2D borne au dirty rect),
-// on mute un volume 3D (image3D borne a une boite de voxels). Le cout est borne
-// par le VOLUME TOUCHE, pas par la taille totale de la grille.
-//
-// ⚠️ SQUELETTE — a implementer / tester plus tard. Voir DESIGN.md.
-// Depend de : NkSL image3D + local_size 3D (desormais supportes dans NKRHI/SL),
-// et de NkTextureDesc::Tex3D (storage 3D, NK_UNORDERED_ACCESS) cote RHI.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKVOXELTYPES_H__
+#define __NKENTSEU_NKRENDERER_NKVOXELTYPES_H__
 #include "NKContainers/String/NkString.h"
 #include "NKMath/NKMath.h"
 #include "NKRHI/Core/NkTypes.h"

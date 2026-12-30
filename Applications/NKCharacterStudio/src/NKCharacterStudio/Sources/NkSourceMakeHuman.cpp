@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/src/NKCharacterStudio/Sources/NkSourceMakeHuman.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// La source B, MakeHuman (voir NkSourceMakeHuman.h : donnees CC0, doses macro reecrites, zones, sortie). Aucune ligne
-// du code de MakeHuman : les formats sont lus par NkMakeHuman.h, les zones par NkAvatarZonesParam.h, appeles tels quels.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkSourceMakeHuman.cpp
+ * @brief La source B, MakeHuman (voir NkSourceMakeHuman.h : donnees CC0, doses macro reecrites, zones, sortie). Aucune ligne
+ *        du code de MakeHuman : les formats sont lus par NkMakeHuman.h, les zones par NkAvatarZonesParam.h, appeles tels quels.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCharacterStudio/Sources/NkSourceMakeHuman.h"
 #include "NKAvatar/NkAvatarZonesParam.h"
 

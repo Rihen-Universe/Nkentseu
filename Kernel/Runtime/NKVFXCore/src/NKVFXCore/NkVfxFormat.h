@@ -1,24 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkVfxFormat.h : le format .nkvfx, la description d'un effet partagée par tous les hôtes, et son texte.
-
 /**
  * @file NkVfxFormat.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un système d'effet (graine, plafond, espace, dimension) et ses émetteurs, lus et écrits en texte .nkvfx.
+ * @details le format .nkvfx, la description d'un effet partagée par tous les hôtes, et son texte.
  * @defgroup VfxFormat Format .nkvfx
  * @ingroup NKVFXCore
  *
- * Une seule description d'effet pour Unkeny, Noge, NkAnimaEditor, NKScena et NKCraft. Le texte a une ligne par
- * section, des paires clé=valeur, « # » pour commenter. L'écriture est canonique (mêmes octets à chaque
- * aller-retour), la lecture stricte (une erreur de frappe n'est jamais ignorée). L'écriture rend « nkvfx 2 » ; la
- * lecture prend aussi la version 1. Sans hôte ni allocation : le texte passe par un tampon de l'appelant.
- *
+ *          Une seule description d'effet pour Unkeny, Noge, NkAnimaEditor, NKScena et NKCraft. Le texte a une ligne par
+ *          section, des paires clé=valeur, « # » pour commenter. L'écriture est canonique (mêmes octets à chaque
+ *          aller-retour), la lecture stricte (une erreur de frappe n'est jamais ignorée). L'écriture rend « nkvfx 2 » ; la
+ *          lecture prend aussi la version 1. Sans hôte ni allocation : le texte passe par un tampon de l'appelant.
  * @note Le détail (les sections et leurs clés, les versions, les flottants au bit, les sous-émetteurs et leurs
  *       cycles) : Docs/reference/fr/NKVFXCore/NkVfxSystem.md. Banc : tests/test_format.cpp (critères F1 à F7).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

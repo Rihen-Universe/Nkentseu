@@ -1,25 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkXrOpenXRBackend.cpp
-// =============================================================================
-// Description :
-//   Backend OpenXR de NKXR. Étape 2a : point d'entrée (loader dynamique ou
-//   découverte directe du runtime), instance, système. Étape 2b.1 : liaison
-//   Vulkan (le runtime impose extensions et physical device), session réelle,
-//   machine d'états pilotée par les événements du runtime, boucle
-//   xrWaitFrame/Begin/End (SANS couches — l'image dans le casque est la
-//   2b.2), espaces de référence et poses réelles via xrLocateViews.
-//
-// Caractéristiques :
-//   - XR_NO_PROTOTYPES : aucun symbole lié, tout est résolu à l'exécution.
-//   - Temps : les XrTime du runtime (epoch runtime) transitent TELS QUELS
-//     dans NkXrTime — l'app ne doit dater ses requêtes de pose qu'avec le
-//     predictedDisplayTime du WaitFrame, jamais avec NkXrSession::Now().
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkXrOpenXRBackend.cpp
+ * @brief Backend OpenXR de NKXR. Étape 2a : point d'entrée (loader dynamique ou
+ *        découverte directe du runtime), instance, système. Étape 2b.1 : liaison
+ *        Vulkan (le runtime impose extensions et physical device), session réelle,
+ *        machine d'états pilotée par les événements du runtime, boucle
+ *        xrWaitFrame/Begin/End (SANS couches — l'image dans le casque est la
+ *        2b.2), espaces de référence et poses réelles via xrLocateViews.
+ * @details Caractéristiques :
+ *          - XR_NO_PROTOTYPES : aucun symbole lié, tout est résolu à l'exécution.
+ *          - Temps : les XrTime du runtime (epoch runtime) transitent TELS QUELS
+ *            dans NkXrTime — l'app ne doit dater ses requêtes de pose qu'avec le
+ *            predictedDisplayTime du WaitFrame, jamais avec NkXrSession::Now().
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKXR/Backend/NkXrOpenXRBackend.h"
 #include "NKCore/Text/NkSnprintf.h"

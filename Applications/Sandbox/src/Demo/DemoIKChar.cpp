@@ -1,23 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// DemoIKChar.cpp — NkAnima M0 (d / d-bis) : IK FABRIK sur un VRAI personnage glTF
-// -----------------------------------------------------------------------------
-// Charge CesiumMan (glTF skinne), extrait les transforms MONDE de chaque joint
-// via EvaluateGLTFWorldJoints, sélectionne automatiquement un MEMBRE (la plus
-// longue chaîne de joints d'une feuille vers la racine), puis fait suivre une
-// cible animée à l'effecteur de ce membre via NkIKSystem (FABRIK).
-//
-// (d)     — squelette en debug-lines piloté par l'IK.
-// (d-bis) — le MESH se DÉFORME réellement, SANS déchirure : aim-FK hiérarchique
-//           (ComputeIKWorld) -> chaque joint de chaîne pivote pour placer son
-//           enfant sur la position FABRIK, FK cohérente pour tout le squelette,
-//           skin[j] = world[j] * inverseBind[j], puis SubmitSkinned.
-//           (Le bug de déchirure venait de NkMat4::Inverse() — corrigé dans NKMath.)
-//
-//   renderdemo --demo=15           CesiumMan + skinning IK
-//   NK_SKIN_MODEL=<chemin>         autre modèle skinné
-//   NK_IKCHAR_NOMESH=1             squelette seul (debug, sans le mesh)
-// =============================================================================
+/**
+ * @file DemoIKChar.cpp
+ * @brief NkAnima M0 (d / d-bis) : IK FABRIK sur un VRAI personnage glTF
+ * @details Charge CesiumMan (glTF skinne), extrait les transforms MONDE de chaque joint
+ *          via EvaluateGLTFWorldJoints, sélectionne automatiquement un MEMBRE (la plus
+ *          longue chaîne de joints d'une feuille vers la racine), puis fait suivre une
+ *          cible animée à l'effecteur de ce membre via NkIKSystem (FABRIK).
+ *
+ *          (d)     — squelette en debug-lines piloté par l'IK.
+ *          (d-bis) — le MESH se DÉFORME réellement, SANS déchirure : aim-FK hiérarchique
+ *                    (ComputeIKWorld) -> chaque joint de chaîne pivote pour placer son
+ *                    enfant sur la position FABRIK, FK cohérente pour tout le squelette,
+ *                    skin[j] = world[j] * inverseBind[j], puis SubmitSkinned.
+ *                    (Le bug de déchirure venait de NkMat4::Inverse() — corrigé dans NKMath.)
+ *
+ *            renderdemo --demo=15           CesiumMan + skinning IK
+ *            NK_SKIN_MODEL=<chemin>         autre modèle skinné
+ *            NK_IKCHAR_NOMESH=1             squelette seul (debug, sans le mesh)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKRenderer/Mesh/NkGLTFMaterialBridge.h"

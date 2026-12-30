@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Aac/NkAacDecoder.cpp — assemblage raw_data_block → PCM (ISO 14496-3).
-// =============================================================================
+/**
+ * @file NkAacDecoder.cpp
+ * @brief assemblage raw_data_block → PCM (ISO 14496-3).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Aac/NkAacDecoder.h"
 #include "NKMedia/Codecs/Aac/NkAacBitReader.h"
 #include "NKMedia/Codecs/Aac/NkAacIcs.h"

@@ -1,32 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKGLTFMATERIALBRIDGE_H__
-#define __NKENTSEU_NKRENDERER_NKGLTFMATERIALBRIDGE_H__
 /**
  * @file NkGLTFMaterialBridge.h
  * @brief Le pont entre les matériaux glTF décodés et le système de matériaux : une instance de matériau par
  *        matériau glTF, images envoyées en textures.
+ * @details NKRenderer v5.0  (Mesh/)
+ *
+ *          Pont entre les materiaux glTF decodes (NkGLTFMeshData::materials/images) et
+ *          le systeme de materiaux du renderer (NkMaterialSystem). Produit un
+ *          NkMatInstHandle par materiau glTF :
+ *            1. upload chaque image decodee (CPU RGBA8) en NkTexHandle via NkTextureLibrary
+ *            2. cree une NkMaterialInstance (template DefaultPBR)
+ *            3. applique factors PBR (albedo/metallic/roughness/emissive) + maps
+ *
+ *          Zero-STL : conteneurs NKContainers, allocation via NkMaterialSystem.
+ *          N'altere PAS NkMaterialSystem (API publique uniquement).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkGLTFMaterialBridge.h  — NKRenderer v5.0  (Mesh/)
-//
-// Pont entre les materiaux glTF decodes (NkGLTFMeshData::materials/images) et
-// le systeme de materiaux du renderer (NkMaterialSystem). Produit un
-// NkMatInstHandle par materiau glTF :
-//   1. upload chaque image decodee (CPU RGBA8) en NkTexHandle via NkTextureLibrary
-//   2. cree une NkMaterialInstance (template DefaultPBR)
-//   3. applique factors PBR (albedo/metallic/roughness/emissive) + maps
-//
-// Zero-STL : conteneurs NKContainers, allocation via NkMaterialSystem.
-// N'altere PAS NkMaterialSystem (API publique uniquement).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKGLTFMATERIALBRIDGE_H__
+#define __NKENTSEU_NKRENDERER_NKGLTFMATERIALBRIDGE_H__
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

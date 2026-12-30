@@ -1,8 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// ============================================================================
-// Sandbox/src/main11.cpp
-// Vulkan-only bootstrap + software colorization.
-// ============================================================================
+/**
+ * @file main11.cpp
+ * @brief Vulkan-only bootstrap + software colorization.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkContext.h"
 #include "NKWindow/Core/NkEvent.h"

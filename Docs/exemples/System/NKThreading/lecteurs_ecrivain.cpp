@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkReaderWriterLock, NkReadLock et NkWriteLock, d'après les fragments
-// de Synchronization/NkReaderWriterLock.h (a_compiler/NkReaderWriterLock.md) rendus compilables : cache de lectures,
-// configuration partagée, essais sans blocage, copie à l'écriture, prévention de la famine, bonnes pratiques,
-// lectures parallèles sur un NkThreadPool, vérifications, verrou instrumenté.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à lecteurs_ecrivain.attendu.
+/**
+ * @file lecteurs_ecrivain.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkReaderWriterLock, NkReadLock et NkWriteLock, d'après les fragments
+ *        de Synchronization/NkReaderWriterLock.h (a_compiler/NkReaderWriterLock.md) rendus compilables : cache de lectures,
+ *        configuration partagée, essais sans blocage, copie à l'écriture, prévention de la famine, bonnes pratiques,
+ *        lectures parallèles sur un NkThreadPool, vérifications, verrou instrumenté.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à lecteurs_ecrivain.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkThreadPool.h"

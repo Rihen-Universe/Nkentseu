@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkVideoRecorder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Enregistreur audio et vidéo du rendu du moteur, encodé sur un fil de fond (MP4 H.264 et LPCM, ou MJPEG).
  * @ingroup MediaModule
  * @note La boucle de rendu pousse les images capturées dans une file, ce qui est rapide ; un fil de fond les encode,
@@ -15,6 +7,8 @@
  *       (CaptureToImage) ou NKRHI et NKRenderer (NkOffscreenTarget::ReadbackPixels). Boucle type : Begin, puis
  *       AddAudio ; à chaque image, PushVideo et PushAudio ; enfin End, qui vide la file et finalise le fichier.
  *       Le retournement vertical des tampons d'OpenGL (bas en haut) est pris en charge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

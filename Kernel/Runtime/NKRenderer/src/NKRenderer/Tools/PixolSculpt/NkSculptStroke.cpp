@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSculptStroke.cpp
+ * @brief NKRenderer v5.0  (Tools/PixolSculpt/)
+ *        Logique CPU complete : interpolation des dabs le long du trace + dirty rect
+ *        (working set borne). Aucune dependance GPU ici.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-// =============================================================================
-// NkSculptStroke.cpp  — NKRenderer v5.0  (Tools/PixolSculpt/)
-// Logique CPU complete : interpolation des dabs le long du trace + dirty rect
-// (working set borne). Aucune dependance GPU ici.
-// =============================================================================
 #include "NKRenderer/Tools/PixolSculpt/NkSculptStroke.h"
 #include <cmath>
 

@@ -1,24 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NetworkDiscovery.h
+ * @brief Decouverte LAN par broadcast UDP. Permet a un client Pong de lister les
+ *        hosts visibles sur le meme WiFi sans saisie d'adresse IP. Cf
+ *        [[pong_multijoueur_lobby_pays_ville]] et [[pong_multijoueur_internet_strategy]].
+ * @details Architecture :
+ *            - HOST : ouvre un socket UDP en broadcast sur kBeaconPort et emet
+ *              toutes les kBeaconIntervalSec un PktBeacon contenant son identite
+ *              Pays/Ville-Code + son gamePort d'ecoute (par defaut 7777).
+ *            - CLIENT (scan) : ouvre un socket UDP bind sur kBeaconPort en non-bloquant,
+ *              reçoit les beacons, dedoublonne par (ip, code) et expose la liste des
+ *              hosts visibles avec age (TTL).
+ *
+ *          Cette decouverte ne marche QUE sur le meme reseau local. Pour de l'Internet
+ *          entre 2 villes il faudra ajouter un matchmaker centralise (cf Phase D dans
+ *          [[pong_multijoueur_internet_strategy]]).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// NetworkDiscovery.h
-// -----------------------------------------------------------------------------
-// Decouverte LAN par broadcast UDP. Permet a un client Pong de lister les
-// hosts visibles sur le meme WiFi sans saisie d'adresse IP. Cf
-// [[pong_multijoueur_lobby_pays_ville]] et [[pong_multijoueur_internet_strategy]].
-//
-// Architecture :
-//   - HOST : ouvre un socket UDP en broadcast sur kBeaconPort et emet
-//     toutes les kBeaconIntervalSec un PktBeacon contenant son identite
-//     Pays/Ville-Code + son gamePort d'ecoute (par defaut 7777).
-//   - CLIENT (scan) : ouvre un socket UDP bind sur kBeaconPort en non-bloquant,
-//     reçoit les beacons, dedoublonne par (ip, code) et expose la liste des
-//     hosts visibles avec age (TTL).
-//
-// Cette decouverte ne marche QUE sur le meme reseau local. Pour de l'Internet
-// entre 2 villes il faudra ajouter un matchmaker centralise (cf Phase D dans
-// [[pong_multijoueur_internet_strategy]]).
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

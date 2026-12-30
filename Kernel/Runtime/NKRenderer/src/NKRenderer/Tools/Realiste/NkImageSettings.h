@@ -1,38 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkImageSettings.h
+ * @brief Les réglages d'image du temps réel, une seule description pour toutes les applications.
+ * @details (21/12/2026) LES REGLAGES D'IMAGE, UNE SEULE DESCRIPTION POUR TOUTES LES APPLICATIONS. Rodolf, 21/12 :
+ *          « le rendu temps reel quon cree aujourdhui et lutilise dans nkcraft est exactement le meme qui sera utiliser dans
+ *          noge ».
+ *
+ *          Avant, NKCraft posait une quarantaine de reglages par ses propres fonctions (Viewport/NkDemo3D.cpp, Demo3DHostSet*),
+ *          chacune avec ses bornes, et Noge avait les siens (Noge/Rendu/NkRenduNoge.cpp). La meme lumiere ne pouvait pas donner
+ *          la meme image. Ici : UNE description (NkRrImageSettings), UNE configuration de creation (NkRrImageConfig), UNE
+ *          fonction qui la pose dans le moteur (NkRrImageAppliquer), avec UNE ecriture des bornes. NKCraft la remplit depuis son
+ *          interface ; Noge depuis la scene : le fichier .nkimage, a cote du .nkscene, que NKCraft ecrit. Une valeur absente du
+ *          fichier = la valeur par defaut d'ici, la meme des deux cotes.
+ *
+ *          LE NIVEAU (NkRrImageNiveau) : un telephone prend la MEME description, reduite ; ce n'est pas un autre chemin.
+ *
+ *          CE QUI N'Y EST PAS : la table d'etalonnage 33^3 (Demo3DHostSetEtalonnage) et la grille voxel de l'eclairage indirect.
+ *
+ *          LA CONTRE-EPREUVE : NK_IMAGE_COMMUNE_MUTATION=champ|defaut|main|bornes|niveau|soleil|cuit casse une etape ;
+ *          NkRrImageSettingsBench (Nogee --banc-reglages-image) doit etre ROUGE.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKIMAGESETTINGS_H__
 #define __NKENTSEU_NKRENDERER_NKIMAGESETTINGS_H__
-/**
- * @file NkImageSettings.h
- * @brief Les réglages d'image du temps réel, une seule description pour toutes les applications.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkImageSettings.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (21/12/2026) LES REGLAGES D'IMAGE, UNE SEULE DESCRIPTION POUR TOUTES LES APPLICATIONS. Rodolf, 21/12 :
-// « le rendu temps reel quon cree aujourdhui et lutilise dans nkcraft est exactement le meme qui sera utiliser dans
-// noge ».
-//
-// Avant, NKCraft posait une quarantaine de reglages par ses propres fonctions (Viewport/NkDemo3D.cpp, Demo3DHostSet*),
-// chacune avec ses bornes, et Noge avait les siens (Noge/Rendu/NkRenduNoge.cpp). La meme lumiere ne pouvait pas donner
-// la meme image. Ici : UNE description (NkRrImageSettings), UNE configuration de creation (NkRrImageConfig), UNE
-// fonction qui la pose dans le moteur (NkRrImageAppliquer), avec UNE ecriture des bornes. NKCraft la remplit depuis son
-// interface ; Noge depuis la scene : le fichier .nkimage, a cote du .nkscene, que NKCraft ecrit. Une valeur absente du
-// fichier = la valeur par defaut d'ici, la meme des deux cotes.
-//
-// LE NIVEAU (NkRrImageNiveau) : un telephone prend la MEME description, reduite ; ce n'est pas un autre chemin.
-//
-// CE QUI N'Y EST PAS : la table d'etalonnage 33^3 (Demo3DHostSetEtalonnage) et la grille voxel de l'eclairage indirect.
-//
-// LA CONTRE-EPREUVE : NK_IMAGE_COMMUNE_MUTATION=champ|defaut|main|bornes|niveau|soleil|cuit casse une etape ;
-// NkRrImageSettingsBench (Nogee --banc-reglages-image) doit etre ROUGE.
-// -----------------------------------------------------------------------------
 
 #include "NKCore/NkTypes.h"
 #include "NKRenderer/Core/NkRendererConfig.h"

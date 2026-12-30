@@ -1,9 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKPlanApp/NkPlanAppVues.cpp — le plan 2D et le volume 3D de la fenêtre NKPlan (voir l'en-tête).
-// Repère du plan : x vers l'est, y vers le nord, z vers le haut ; tout ce qui vient du cœur est en demi-unités
-// (0,05 mm). L'écran a son y vers le bas : on le retourne à la projection.
-// =============================================================================
+/**
+ * @file NkPlanAppVues.cpp
+ * @brief le plan 2D et le volume 3D de la fenêtre NKPlan (voir l'en-tête).
+ *        Repère du plan : x vers l'est, y vers le nord, z vers le haut ; tout ce qui vient du cœur est en demi-unités
+ *        (0,05 mm). L'écran a son y vers le bas : on le retourne à la projection.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlanApp/NkPlanAppVues.h"
 #include "NKPlan/NkPlanSurfaces.h"
 #include "NKPlan/NkPlanShapes.h"

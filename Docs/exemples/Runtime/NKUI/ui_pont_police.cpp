@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple compilé de la page a_compiler/NkUIFontBridge.md : le pont entre une police NkUI et un chargeur de polices
-// fourni par l'application (InitCustom). Le chargeur de l'exemple « dessine » chaque caractère en un bloc plein,
-// sans fichier de police ni bibliothèque de rastérisation. NKUI est déprécié (remplacé par NKEditorKit et NKGui) :
-// l'exemple le documente tel qu'il est. Sortie comparée à ui_pont_police.attendu.
+/**
+ * @file ui_pont_police.cpp
+ * @brief Exemple compilé de la page a_compiler/NkUIFontBridge.md : le pont entre une police NkUI et un chargeur de polices
+ *        fourni par l'application (InitCustom). Le chargeur de l'exemple « dessine » chaque caractère en un bloc plein,
+ * @details sans fichier de police ni bibliothèque de rastérisation. NKUI est déprécié (remplacé par NKEditorKit et NKGui) :
+ *          l'exemple le documente tel qu'il est. Sortie comparée à ui_pont_police.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKUI/NkUIFontBridge.h"
 #include "NKUI/NkUIFont.h"

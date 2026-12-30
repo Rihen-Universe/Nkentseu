@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkH264Decoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le décodeur H.264 (AVC), le pendant de NkH264Encoder : découpage NAL Annex-B, SPS, PPS, en-têtes de
  *        slice et décodage des images I, P et B en YUV 4:2:0.
  * @ingroup MediaModule
@@ -15,6 +7,8 @@
  *       références multiples, B en CABAC seulement, déblocage, ordre d'affichage par POC.
  *       Périmé au 24/12/2026 : l'ancien en-tête parlait d'une « brique 1 » (NAL, SPS, PPS) et d'un « décodage
  *       des images à venir ».
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

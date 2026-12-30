@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Opus/Celt/NkCeltQuantBands.cpp — décodage des bandes CELT.
-// Algorithme RFC 6716 (quant_all_bands/quant_band/quant_partition/compute_theta),
-// réécrit à la sauce Nkentseu. Chemin DÉCODEUR MONO. Zero-STL.
-// =============================================================================
+/**
+ * @file NkCeltQuantBands.cpp
+ * @brief décodage des bandes CELT.
+ *        Algorithme RFC 6716 (quant_all_bands/quant_band/quant_partition/compute_theta),
+ *        réécrit à la sauce Nkentseu. Chemin DÉCODEUR MONO. Zero-STL.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Opus/Celt/NkCeltQuantBands.h"
 #include "NKMedia/Codecs/Opus/Celt/NkCeltBands.h"
 #include "NKMedia/Codecs/Opus/Celt/NkCeltSplit.h"

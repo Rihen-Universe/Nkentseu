@@ -1,13 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkRealisticRenderEngine.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (13/11/2026) L'API du rendu realiste dans le moteur : voir l'en-tete. Chaque calcul est DEPLACE de
-// NKCraft/Render/NkRealisticRender.cpp a l'identique (memes operations, memes types : le temoin au pixel le verifie).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkRealisticRenderEngine.cpp
+ * @brief (13/11/2026) L'API du rendu realiste dans le moteur : voir l'en-tete. Chaque calcul est DEPLACE de
+ *        NKCraft/Render/NkRealisticRender.cpp a l'identique (memes operations, memes types : le temoin au pixel le verifie).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Tools/Realiste/NkRealisticRenderEngine.h"
 #include "NKRenderer/Tools/Realiste/NkClaySettings.h"

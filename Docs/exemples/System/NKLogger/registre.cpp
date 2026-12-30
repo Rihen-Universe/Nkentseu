@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : NkRegistry, d'après le fragment de NkRegistry.h (a_compiler/NkRegistry.md)
-// rendu compilable, puis le reste de l'interface du registre : enregistrer, chercher, niveau et motif globaux,
-// logger par défaut, fonctions globales.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à registre.attendu.
+/**
+ * @file registre.cpp
+ * @brief Exemple de la documentation (NKLogger) : NkRegistry, d'après le fragment de NkRegistry.h (a_compiler/NkRegistry.md)
+ *        rendu compilable, puis le reste de l'interface du registre : enregistrer, chercher, niveau et motif globaux,
+ *        logger par défaut, fonctions globales.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à registre.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkRegistry.h"
 #include "NKLogger/NkLogger.h"

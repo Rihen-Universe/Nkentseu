@@ -1,13 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file PongApp.h
+ * @brief Application principale Pong Ultra Arena.
+ * @details Architecture : un SceneManager pilote toutes les scenes (intros, splash,
+ *          menu, gameplay). PongApp possede les sous-systemes (GLContext, renderer,
+ *          font atlas, settings) et les expose via AppContext.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// PongApp.h
-// -----------------------------------------------------------------------------
-// Application principale Pong Ultra Arena.
-// Architecture : un SceneManager pilote toutes les scenes (intros, splash,
-// menu, gameplay). PongApp possede les sous-systemes (GLContext, renderer,
-// font atlas, settings) et les expose via AppContext.
-// =============================================================================
 
 #include "Pong/Game/GameTypes.h"
 #include "Pong/Render/GLContext.h"

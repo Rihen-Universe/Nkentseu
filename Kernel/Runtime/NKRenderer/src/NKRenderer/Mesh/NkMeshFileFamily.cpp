@@ -1,22 +1,19 @@
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshFileFamily.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// L'INTERPRETE DES FAMILLES (Q16). Voir l'en-tete pour le format et pourquoi.
-//
-// ⚠️ IL N'A PAS SA PROPRE GEOMETRIE. Chaque operation appelle la MEME primitive
-//    que le C++ appelait (`NkFamOpPave`, `NkFamOpChamfer`, `NkFamOpTournee`,
-//    `NkFamOpEmettre`, exposees par NkMeshFamilles.cpp). C'est ce qui rend
-//    l'identite au bit possible : si l'interprete refaisait les cubes lui-meme,
-//    « identique » ne voudrait rien dire -- on comparerait deux geometries qui
-//    n'ont aucune raison de coincider.
-//
-// ⚠️ ET LE REFUS EST NOMME : fichier, ligne, et le mot fautif. Un interprete qui
-//    dit « erreur de syntaxe » oblige a relire cinquante lignes.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkMeshFileFamily.cpp
+ * @brief L'INTERPRETE DES FAMILLES (Q16). Voir l'en-tete pour le format et pourquoi.
+ * @details ⚠️ IL N'A PAS SA PROPRE GEOMETRIE. Chaque operation appelle la MEME primitive
+ *             que le C++ appelait (`NkFamOpPave`, `NkFamOpChamfer`, `NkFamOpTournee`,
+ *             `NkFamOpEmettre`, exposees par NkMeshFamilles.cpp). C'est ce qui rend
+ *             l'identite au bit possible : si l'interprete refaisait les cubes lui-meme,
+ *             « identique » ne voudrait rien dire -- on comparerait deux geometries qui
+ *             n'ont aucune raison de coincider.
+ *
+ *          ⚠️ ET LE REFUS EST NOMME : fichier, ligne, et le mot fautif. Un interprete qui
+ *             dit « erreur de syntaxe » oblige a relire cinquante lignes.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Mesh/NkMeshFileFamily.h"
 
 #include "NKFileSystem/NkDirectory.h"

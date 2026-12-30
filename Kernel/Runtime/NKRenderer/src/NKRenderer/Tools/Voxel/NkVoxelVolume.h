@@ -1,28 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKVOXELVOLUME_H__
-#define __NKENTSEU_NKRENDERER_NKVOXELVOLUME_H__
 /**
  * @file NkVoxelVolume.h
  * @brief Le volume de voxels : des images de stockage 3D (densité, matériau, couleur), écrites par les brosses
  *        et lues par la marche de rayon.
+ * @details NKRenderer v5.0  (Tools/Voxel/)
+ *
+ *          Le volume voxel : un jeu de storage images 3D (NK_UNORDERED_ACCESS) —
+ *          densite, materiau, couleur. Pendant 3D du "canvas pixol". Ecrit par les
+ *          kernels de brosse, lu par le raymarch / le meshing.
+ *
+ *          ⚠️ SQUELETTE — creation/destruction des textures 3D a implementer.
+ *          Pour les TRES gros volumes sans exploser la RAM/VRAM : voir NkVoxelBrickPool
+ *          (volume epars streame, analogie HD geometry de ZBrush en 3D).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkVoxelVolume.h  — NKRenderer v5.0  (Tools/Voxel/)
-//
-// Le volume voxel : un jeu de storage images 3D (NK_UNORDERED_ACCESS) —
-// densite, materiau, couleur. Pendant 3D du "canvas pixol". Ecrit par les
-// kernels de brosse, lu par le raymarch / le meshing.
-//
-// ⚠️ SQUELETTE — creation/destruction des textures 3D a implementer.
-// Pour les TRES gros volumes sans exploser la RAM/VRAM : voir NkVoxelBrickPool
-// (volume epars streame, analogie HD geometry de ZBrush en 3D).
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKVOXELVOLUME_H__
+#define __NKENTSEU_NKRENDERER_NKVOXELVOLUME_H__
 #include "NKRHI/Core/NkTypes.h"
 #include "NKRenderer/Tools/Voxel/NkVoxelTypes.h"
 

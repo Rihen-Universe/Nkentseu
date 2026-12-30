@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKSerialization) : sauvegarder une classe réfléchie par NKReflection, sans écrire de code de sauvegarde.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à objets_reflechis.attendu.
+/**
+ * @file objets_reflechis.cpp
+ * @brief Exemple de la documentation (NKSerialization) : sauvegarder une classe réfléchie par NKReflection, sans écrire de code de sauvegarde.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à objets_reflechis.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKSerialization/NkArchive.h"
 #include "NKSerialization/JSON/NkJSONReader.h"

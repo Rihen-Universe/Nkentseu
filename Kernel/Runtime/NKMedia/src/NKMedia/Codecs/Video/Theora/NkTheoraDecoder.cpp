@@ -1,14 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Video/Theora/NkTheoraDecoder.cpp
-// -----------------------------------------------------------------------------
-// Implémentation FROM SCRATCH du décodeur Theora (voir NkTheoraDecoder.h).
-// Écrit intégralement depuis la spécification Theora I (Xiph.Org, 2017).
-// Aucun code libtheora/ffmpeg copié — références de section indiquées en
-// commentaires. Zero-STL : NkVector / NKMemory uniquement.
-// =============================================================================
+/**
+ * @file NkTheoraDecoder.cpp
+ * @brief Implémentation FROM SCRATCH du décodeur Theora (voir NkTheoraDecoder.h).
+ * @details Écrit intégralement depuis la spécification Theora I (Xiph.Org, 2017).
+ *          Aucun code libtheora/ffmpeg copié — références de section indiquées en
+ *          commentaires. Zero-STL : NkVector / NKMemory uniquement.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Video/Theora/NkTheoraDecoder.h"
 #include "NKMedia/Codecs/Video/Theora/NkTheoraTables.h"
 

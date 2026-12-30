@@ -1,42 +1,32 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKFINITIONIMAGE_H__
-#define __NKENTSEU_NKRENDERER_NKFINITIONIMAGE_H__
 /**
  * @file NkFinitionImage.h
  * @brief La finition de l'image du traceur (effets d'objectif et d'étalonnage), appliquée avant le rendu des
  *        tons ; tous les réglages valent zéro par défaut.
+ * @details Ce qu'un objectif et un etalonneur ajoutent a l'image physique, applique a l'image
+ *          EXPOSEE (lineaire, 1 = le blanc) avant le rendu des tons ACES. Chaque effet a son
+ *          reglage ; TOUS A ZERO PAR DEFAUT : l'image d'avant, au pixel (l'image brute du
+ *          traceur n'est jamais touchee). Dans l'ordre de la lumiere :
+ *            1. LE HALO (bloom) : la part au-dessus du seuil diffuse dans l'optique, en trois
+ *               gaussiennes (r, 2r, 4r). L'energie est CONSERVEE : ce qui part en halo est
+ *               retire de la source (une lentille diffuse, elle ne cree pas de lumiere).
+ *            2. L'EBLOUISSEMENT (etoiles) : la diffraction des lamelles du diaphragme, N branches
+ *               (N pair : N/2 directions) a decroissance exponentielle, energie conservee aussi.
+ *            3. L'ABERRATION CHROMATIQUE LATERALE : le rouge un peu plus loin du centre, le bleu
+ *               un peu plus pres, d'un decalage qui croit avec le rayon (`aberration` pixels aux
+ *               coins). Coupee par defaut.
+ *            4. LA VIGNETTE : l'eclairement d'un capteur suit cos^4 de l'angle au centre (loi
+ *               naturelle) ; `vignette` dose la loi (1 : toute la loi pour la focale de la vue).
+ *            5. L'ETALONNAGE : contraste autour du gris moyen 0,18 (en log), saturation autour de
+ *               la luminance, chaleur (gains rouge / bleu).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkFinitionImage.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LA FINITION DE L'IMAGE DU TRACEUR (13/11/2026)
-// =============================================================================
-//  Ce qu'un objectif et un etalonneur ajoutent a l'image physique, applique a l'image
-//  EXPOSEE (lineaire, 1 = le blanc) avant le rendu des tons ACES. Chaque effet a son
-//  reglage ; TOUS A ZERO PAR DEFAUT : l'image d'avant, au pixel (l'image brute du
-//  traceur n'est jamais touchee). Dans l'ordre de la lumiere :
-//    1. LE HALO (bloom) : la part au-dessus du seuil diffuse dans l'optique, en trois
-//       gaussiennes (r, 2r, 4r). L'energie est CONSERVEE : ce qui part en halo est
-//       retire de la source (une lentille diffuse, elle ne cree pas de lumiere).
-//    2. L'EBLOUISSEMENT (etoiles) : la diffraction des lamelles du diaphragme, N branches
-//       (N pair : N/2 directions) a decroissance exponentielle, energie conservee aussi.
-//    3. L'ABERRATION CHROMATIQUE LATERALE : le rouge un peu plus loin du centre, le bleu
-//       un peu plus pres, d'un decalage qui croit avec le rayon (`aberration` pixels aux
-//       coins). Coupee par defaut.
-//    4. LA VIGNETTE : l'eclairement d'un capteur suit cos^4 de l'angle au centre (loi
-//       naturelle) ; `vignette` dose la loi (1 : toute la loi pour la focale de la vue).
-//    5. L'ETALONNAGE : contraste autour du gris moyen 0,18 (en log), saturation autour de
-//       la luminance, chaleur (gains rouge / bleu).
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKFINITIONIMAGE_H__
+#define __NKENTSEU_NKRENDERER_NKFINITIONIMAGE_H__
 
 #include "NKCore/NkTypes.h"
 

@@ -1,13 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : le système d'assertions, d'après les fragments de Assert/NkAssert.h,
-// Assert/NkAssertHandler.h et Assert/NkAssertion.h (a_compiler/NkAssert.md, NkAssertHandler.md, NkAssertion.md) rendus
-// compilables : assertions et vérifications, assertions statiques, gestionnaire global, politique par module, chaînage,
-// macro personnalisée, filtrage, contexte métier, capture pour les tests.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à assertions.attendu.
-// IMPORTANT : une assertion qui échoue avec le gestionnaire PAR DÉFAUT arrête le programme. Tous les gestionnaires de
-// cet exemple rendent donc « continuer » (ou « ignorer ») : ils CAPTURENT l'échec sans jamais casser ni abandonner. Aucun
-// échec n'est produit avec le gestionnaire par défaut. Les fragments utilisaient std::unordered_map, std::string,
-// std::vector, fprintf et std::abort (bibliothèque standard, interdite) : NkVector, NkString et NkPrintln les remplacent.
+/**
+ * @file assertions.cpp
+ * @brief Exemple de la documentation (NKCore) : le système d'assertions, d'après les fragments de Assert/NkAssert.h,
+ *        Assert/NkAssertHandler.h et Assert/NkAssertion.h (a_compiler/NkAssert.md, NkAssertHandler.md, NkAssertion.md) rendus
+ *        compilables : assertions et vérifications, assertions statiques, gestionnaire global, politique par module, chaînage,
+ *        macro personnalisée, filtrage, contexte métier, capture pour les tests.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à assertions.attendu.
+ *          IMPORTANT : une assertion qui échoue avec le gestionnaire PAR DÉFAUT arrête le programme. Tous les gestionnaires de
+ *          cet exemple rendent donc « continuer » (ou « ignorer ») : ils CAPTURENT l'échec sans jamais casser ni abandonner. Aucun
+ *          échec n'est produit avec le gestionnaire par défaut. Les fragments utilisaient std::unordered_map, std::string,
+ *          std::vector, fprintf et std::abort (bibliothèque standard, interdite) : NkVector, NkString et NkPrintln les remplacent.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/Assert/NkAssert.h"
 #include "NKCore/NkConfig.h"

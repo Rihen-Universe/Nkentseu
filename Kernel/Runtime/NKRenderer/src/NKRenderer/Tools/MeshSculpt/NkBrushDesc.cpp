@@ -1,27 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkBrushDesc.cpp
+ * @brief Lecture d'un descripteur de brosse depuis du texte `.nkbrush`.
+ * @details FORMAT -- calque sur `.nktheme`, qui est deja celui du produit :
+ *            commentaires `#`, une ligne de magie `nkbrush 1`, puis `cle = valeur`.
+ *            Le choisir identique n'est pas de la coquetterie : quelqu'un qui a deja
+ *            personnalise un theme sait deja ecrire une brosse.
+ *
+ *          ⚠️ POURQUOI UN PARSEUR DE NOMBRE MAISON, ET NON `atof`
+ *             `atof` et `strtod` DEPENDENT DE LA LOCALE. En fr-FR, le separateur
+ *             decimal est la virgule : `atof("0.9")` peut rendre **0.0**. Le depot a
+ *             deja paye exactement ca -- « PowerShell ecrit la virgule decimale :
+ *             $env:X = 0.90 donne 0,9 et atof rend 0.0 ». Un fichier de brosse ecrit
+ *             sur une machine et lu sur une autre donnerait alors une force NULLE, en
+ *             silence, et le seul symptome serait « la brosse ne fait rien ».
+ *             Ici : le point est le seul separateur accepte, la virgule aussi est
+ *             acceptee et vaut la meme chose, et tout autre caractere est un REFUS.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkBrushDesc.cpp
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @Brief   Lecture d'un descripteur de brosse depuis du texte `.nkbrush`.
-//
-// FORMAT -- calque sur `.nktheme`, qui est deja celui du produit :
-//   commentaires `#`, une ligne de magie `nkbrush 1`, puis `cle = valeur`.
-//   Le choisir identique n'est pas de la coquetterie : quelqu'un qui a deja
-//   personnalise un theme sait deja ecrire une brosse.
-//
-// ⚠️ POURQUOI UN PARSEUR DE NOMBRE MAISON, ET NON `atof`
-//    `atof` et `strtod` DEPENDENT DE LA LOCALE. En fr-FR, le separateur
-//    decimal est la virgule : `atof("0.9")` peut rendre **0.0**. Le depot a
-//    deja paye exactement ca -- « PowerShell ecrit la virgule decimale :
-//    $env:X = 0.90 donne 0,9 et atof rend 0.0 ». Un fichier de brosse ecrit
-//    sur une machine et lu sur une autre donnerait alors une force NULLE, en
-//    silence, et le seul symptome serait « la brosse ne fait rien ».
-//    Ici : le point est le seul separateur accepte, la virgule aussi est
-//    acceptee et vaut la meme chose, et tout autre caractere est un REFUS.
-// -----------------------------------------------------------------------------
 
 #include "NKRenderer/Tools/MeshSculpt/NkBrushDesc.h"
 

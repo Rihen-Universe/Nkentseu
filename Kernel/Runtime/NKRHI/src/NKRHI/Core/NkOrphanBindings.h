@@ -1,24 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkOrphanBindings.h — (02/12/2026) ce que les dorsaux partagent pour les LIAISONS ORPHELINES.
-//
-// Une liaison orpheline : un jeu de descripteurs (ou un framebuffer) qui lie encore une texture, un tampon ou un
-// echantillonneur DETRUIT. Le 02/12, sous DX11, eteindre les reflets d'ecran detruisait leurs cibles alors que le jeu
-// global de NkRender3D les liait encore : le dorsal gardait le pointeur brut de la vue et la relisait a la liaison
-// suivante (0xC0000005 prouve). Depuis, les dorsaux DX11, DX12 et Vulkan reconnaissent une liaison orpheline et ne
-// relisent jamais la vue liberee : DX11 retire la vue du jeu (et du framebuffer) ; DX12 copie le descripteur nul a sa
-// place et refuse la passe dont une cible est detruite ; Vulkan refuse de lier le jeu (et la passe), et les traces qui
-// en dependent sont sautes. Chaque cas est compte et journalise au niveau erreur (les 16 premiers).
-// Le banc : NkRhiBindingBench (NKRHI/Tools/NkBindingBench.h).
-// =============================================================================
 /**
  * @file NkOrphanBindings.h
  * @brief Interrupteurs de banc partagés par les dorsaux (liaisons orphelines, soumissions, retours lus,
  *        effacement, perte de contexte OpenGL), lus une fois par processus dans l'environnement.
+ * @details (02/12/2026) ce que les dorsaux partagent pour les LIAISONS ORPHELINES.
+ *
+ *          Une liaison orpheline : un jeu de descripteurs (ou un framebuffer) qui lie encore une texture, un tampon ou un
+ *          echantillonneur DETRUIT. Le 02/12, sous DX11, eteindre les reflets d'ecran detruisait leurs cibles alors que le jeu
+ *          global de NkRender3D les liait encore : le dorsal gardait le pointeur brut de la vue et la relisait a la liaison
+ *          suivante (0xC0000005 prouve). Depuis, les dorsaux DX11, DX12 et Vulkan reconnaissent une liaison orpheline et ne
+ *          relisent jamais la vue liberee : DX11 retire la vue du jeu (et du framebuffer) ; DX12 copie le descripteur nul a sa
+ *          place et refuse la passe dont une cible est detruite ; Vulkan refuse de lier le jeu (et la passe), et les traces qui
+ *          en dependent sont sautes. Chaque cas est compte et journalise au niveau erreur (les 16 premiers).
+ *          Le banc : NkRhiBindingBench (NKRHI/Tools/NkBindingBench.h).
  * @ingroup RHIModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRHI_NKORPHANBINDINGS_H__

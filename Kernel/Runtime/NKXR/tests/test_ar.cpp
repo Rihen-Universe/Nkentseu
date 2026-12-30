@@ -1,16 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// tests/test_ar.cpp — Self-test AR (standalone, ZÉRO stdlib, SANS caméra).
-//
-// Méthode : on SYNTHÉTISE l'image qu'une caméra verrait d'un marqueur à une
-// pose CONNUE (projection perspective exacte, remplissage par homographie
-// inverse), puis on demande à la chaîne de détection de retrouver cette pose.
-// L'écart mesuré est l'erreur de la chaîne complète — c'est le même principe
-// que le simulateur XR : prouver sans matériel, et savoir de combien on se
-// trompe plutôt que d'espérer.
-// =============================================================================
+/**
+ * @file test_ar.cpp
+ * @brief Self-test AR (standalone, ZÉRO stdlib, SANS caméra).
+ * @details Méthode : on SYNTHÉTISE l'image qu'une caméra verrait d'un marqueur à une
+ *          pose CONNUE (projection perspective exacte, remplissage par homographie
+ *          inverse), puis on demande à la chaîne de détection de retrouver cette pose.
+ *          L'écart mesuré est l'erreur de la chaîne complète — c'est le même principe
+ *          que le simulateur XR : prouver sans matériel, et savoir de combien on se
+ *          trompe plutôt que d'espérer.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKXR/AR/NkArMarker.h"
 #include "NKXR/AR/NkArSession.h"
 #include "NKXR/AR/NkArWorld.h"

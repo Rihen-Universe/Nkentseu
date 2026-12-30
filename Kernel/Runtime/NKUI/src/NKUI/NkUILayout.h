@@ -1,6 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUILayout.h
+ * @brief Système de layout NkUI — Row, Column, Tab, Group, Splitter, Scroll.
+ * @design Le layout NkUI est implémenté en mode immédiat comme ImGui, mais avec
+ *         un système de contraintes flex-like qui permet de définir des tailles
+ *         relatives (pourcentage) ou absolues, avec min/max.
+ *
+ *         Hiérarchie de layouts :
+ *           NkUILayoutStack  — pile des layouts actifs (max 32 niveaux)
+ *           NkUILayoutNode   — un nœud de layout (row, column, group, tab, split)
+ *
+ *         Fonctionnement :
+ *           NkUI::BeginRow(ctx)   — empile un layout horizontal
+ *             NkUI::SetNextWidth(ctx, 100)   — taille du prochain widget
+ *             NkUI::Button(ctx, "A")          — widget placé à la position calculée
+ *             NkUI::Button(ctx, "B")          — widget suivant
+ *           NkUI::EndRow(ctx)     — dépile, avance le curseur du parent
+ *
+ *         Scroll :
+ *           NkUI::BeginScrollRegion(ctx, id, rect, &scrollX, &scrollY)
+ *           NkUI::EndScrollRegion(ctx)
+ *           Affiche une scrollbar si le contenu dépasse le rect.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUILAYOUT_H__
@@ -11,33 +34,6 @@
  * Responsibility: Layout stack/node model and layout algorithm API.
  * Main data: Row/column/grid/scroll/split node definitions and helpers.
  * Change this file when: Widget placement rules or scroll/split contracts evolve.
- */
-/**
- * @File    NkUILayout.h
- * @Brief   Système de layout NkUI — Row, Column, Tab, Group, Splitter, Scroll.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Design
- *  Le layout NkUI est implémenté en mode immédiat comme ImGui, mais avec
- *  un système de contraintes flex-like qui permet de définir des tailles
- *  relatives (pourcentage) ou absolues, avec min/max.
- *
- *  Hiérarchie de layouts :
- *    NkUILayoutStack  — pile des layouts actifs (max 32 niveaux)
- *    NkUILayoutNode   — un nœud de layout (row, column, group, tab, split)
- *
- *  Fonctionnement :
- *    NkUI::BeginRow(ctx)   — empile un layout horizontal
- *      NkUI::SetNextWidth(ctx, 100)   — taille du prochain widget
- *      NkUI::Button(ctx, "A")          — widget placé à la position calculée
- *      NkUI::Button(ctx, "B")          — widget suivant
- *    NkUI::EndRow(ctx)     — dépile, avance le curseur du parent
- *
- *  Scroll :
- *    NkUI::BeginScrollRegion(ctx, id, rect, &scrollX, &scrollY)
- *    NkUI::EndScrollRegion(ctx)
- *    Affiche une scrollbar si le contenu dépasse le rect.
  */
 #include "NKUI/NkUIContext.h"
 

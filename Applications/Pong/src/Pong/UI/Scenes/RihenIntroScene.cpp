@@ -1,17 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// RihenIntroScene.cpp
-// -----------------------------------------------------------------------------
-// Chargement asynchrone : un thread worker decode les PNGs sequentiellement
-// (CPU-only via NkImage::Load — safe hors GL) et pousse les images dans une
-// file partagee. Le main thread (OnUpdate) drain la file et UPLOAD les
-// textures GL au rythme de kUploadsPerUpdate par tick.
-//
-// L'animation demarre des que la 1ere frame est uploadee et avance sur le
-// temps reel (mTime). L'index courant est clamp a "mFramesLoaded - 1" tant
-// que le decode est en retard, donc la 1ere frame se fige jusqu'a ce que
-// la suivante arrive — mais le timer continue, donc on rattrape ensuite.
-// =============================================================================
+/**
+ * @file RihenIntroScene.cpp
+ * @brief Chargement asynchrone : un thread worker decode les PNGs sequentiellement
+ *        (CPU-only via NkImage::Load — safe hors GL) et pousse les images dans une
+ *        file partagee. Le main thread (OnUpdate) drain la file et UPLOAD les
+ *        textures GL au rythme de kUploadsPerUpdate par tick.
+ * @details L'animation demarre des que la 1ere frame est uploadee et avance sur le
+ *          temps reel (mTime). L'index courant est clamp a "mFramesLoaded - 1" tant
+ *          que le decode est en retard, donc la 1ere frame se fige jusqu'a ce que
+ *          la suivante arrive — mais le timer continue, donc on rattrape ensuite.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "RihenIntroScene.h"
 #include "NogeIntroScene.h"

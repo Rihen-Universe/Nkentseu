@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Video/Containers/NkWebmWriter.cpp — muxer WebM (EBML/Matroska).
-// EBML : identifiants (IDs) et tailles (VINT) big-endian ; contenu des blocs
-// vidéo/audio = octets bruts. Miroir écriture du démux ParseWebm de NkVideoReader.
-// =============================================================================
+/**
+ * @file NkWebmWriter.cpp
+ * @brief muxer WebM (EBML/Matroska).
+ *        EBML : identifiants (IDs) et tailles (VINT) big-endian ; contenu des blocs
+ *        vidéo/audio = octets bruts. Miroir écriture du démux ParseWebm de NkVideoReader.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Video/Containers/NkWebmWriter.h"
 
 namespace nkentseu {

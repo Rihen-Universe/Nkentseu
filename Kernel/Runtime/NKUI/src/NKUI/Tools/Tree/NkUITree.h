@@ -1,6 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUITree.h
+ * @brief Widget arbre générique NkUI — architecture callback-first.
+ *        Supporte multi-select, renommage inline, DnD reparent, connecteurs.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUITREE_H__
@@ -10,12 +15,6 @@
  * Responsibility: Generic tree widget — callback-first provider.
  * Main data: TreeCallbacks, TreeState, TreeConfig, DnD reparent.
  * Change this file when: Tree provider contract or interaction model evolves.
- */
-/**
- * @File    NkUITree.h
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @Brief   Widget arbre générique NkUI — architecture callback-first.
- *          Supporte multi-select, renommage inline, DnD reparent, connecteurs.
  */
 #include "NKUI/NkUILayout.h"
 #include "NKUI/NkUIFont.h"

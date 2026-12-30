@@ -1,37 +1,31 @@
+/**
+ * @file NkGLTFWriter.h
+ * @brief L'écrivain glTF 2.0 binaire (.glb), le pendant de NkGLTFLoader : maillage riggé, poids et formes.
+ * @details Jusqu'au 2026-10-02 le depot LISAIT le glTF et ne l'ECRIVAIT pas (Noge le
+ *          notait : « aucun ecrivain glTF/GLB n'existe »). Le rig 3D de NkAnimaEditor
+ *          en a besoin : un maillage rigge, ses poids et ses FORMES (morph targets)
+ *          doivent repartir vers Blender, Unreal, Unity ou le jeu.
+ *
+ *          Ce qu'il ecrit : UN maillage (positions, normales, UV facultatives,
+ *          triangles), un materiau (couleur de base), la PEAU (joints, poids, matrices
+ *          de liaison inverses, la hierarchie des joints en matrices locales), et les
+ *          CIBLES DE MORPH (deltas de position, et de normale si fournis) avec leurs
+ *          noms dans `mesh.extras.targetNames` (la convention de Blender, relue par
+ *          NkGLTFLoader) et leurs poids par defaut.
+ *
+ *          Ce qu'il n'ecrit PAS (encore) : les animations. (22/11/2026) Il ecrit
+ *          desormais des MAILLAGES DE PLUS sous la meme peau, chacun avec son materiau
+ *          et une texture de couleur PNG facultative (NkGLTFWritePart). Un fichier ecrit
+ *          ici se relit par LoadGLTF -- c'est le banc.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKGLTFWRITER_H__
 #define __NKENTSEU_NKRENDERER_NKGLTFWRITER_H__
-/**
- * @file NkGLTFWriter.h
- * @brief L'écrivain glTF 2.0 binaire (.glb), le pendant de NkGLTFLoader : maillage riggé, poids et formes.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// FICHIER: NKRenderer/Mesh/NkGLTFWriter.h
-// DESCRIPTION: L'ECRIVAIN glTF 2.0 BINAIRE (.glb) -- le pendant de NkGLTFLoader.
-//
-//   Jusqu'au 2026-10-02 le depot LISAIT le glTF et ne l'ECRIVAIT pas (Noge le
-//   notait : « aucun ecrivain glTF/GLB n'existe »). Le rig 3D de NkAnimaEditor
-//   en a besoin : un maillage rigge, ses poids et ses FORMES (morph targets)
-//   doivent repartir vers Blender, Unreal, Unity ou le jeu.
-//
-//   Ce qu'il ecrit : UN maillage (positions, normales, UV facultatives,
-//   triangles), un materiau (couleur de base), la PEAU (joints, poids, matrices
-//   de liaison inverses, la hierarchie des joints en matrices locales), et les
-//   CIBLES DE MORPH (deltas de position, et de normale si fournis) avec leurs
-//   noms dans `mesh.extras.targetNames` (la convention de Blender, relue par
-//   NkGLTFLoader) et leurs poids par defaut.
-//
-//   Ce qu'il n'ecrit PAS (encore) : les animations. (22/11/2026) Il ecrit
-//   desormais des MAILLAGES DE PLUS sous la meme peau, chacun avec son materiau
-//   et une texture de couleur PNG facultative (NkGLTFWritePart). Un fichier ecrit
-//   ici se relit par LoadGLTF -- c'est le banc.
-// -----------------------------------------------------------------------------
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

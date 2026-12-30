@@ -1,30 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/createur/NKCsCreateur/NkCsNattes.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LES NATTES (NKCharacter Studio, lot 3 du createur, 25/12/2026)
-// =============================================================================
-//  Rodolf, devant les cheveux du lot 1 : « on pourrait natter ca ? ». Deux coiffures, par le meme chemin que les
-//  autres (des meches dans un .nkmeches, puis des cartes) :
-//    les nattes pendantes  le cuir chevelu est partage en sections (une par natte, par le point le plus eloigne puis
-//                          la section la plus proche) ; chaque natte part du centre de sa section et tombe le long
-//                          d'une ligne guide (gravite, sortie du corps) ;
-//    les nattes collees    le cuir chevelu est partage en bandes de l'avant vers l'arriere ; la ligne de chaque natte
-//                          suit le milieu de sa bande sur la peau (sa raie), puis pend derriere la nuque ; une meche
-//                          rejoint la natte a la hauteur de sa racine.
-//  LA TRESSE A TROIS BRINS : le long de la ligne, dans le repere (T, D, W) transporte parallelement (D vers
-//  l'exterieur, W en travers), le brin b est au centre
-//      G(s) + W a sin(t + 2 pi b / 3) + D p sin(2 (t + 2 pi b / 3)),   t = pi s / (3 pas)
-//  Deux brins echangent leur place en travers tous les `pas` (un croisement), en passant l'un au-dessus de l'autre :
-//  a un croisement, leur ecart en profondeur vaut 1,73 p. Avec un brin de rayon r : a = 1,8 r, p = 1,15 r (une natte
-//  plus large que profonde), largeur de la natte 2 a + 2 r = 5,6 r. La largeur decroit de la base a la pointe
-//  (affinement). Chaque meche garde sa place dans le disque de son brin.
-//  Sortie en plus du .nkmeches : <sortie>_nattes.txt (NkCsWriteBraids) : par natte, sa largeur, son pas, la ligne
-//  qu'elle suit (pour une collee, d'abord sa raie relevee de la demi-epaisseur, puis la partie pendante) et les meches
-//  de chacun de ses trois brins. Criteres et contre-epreuves : Tests/agents_14-10/nkavatar_createur/criteres_nattes.json.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsNattes.h
+ * @brief LES NATTES (NKCharacter Studio, lot 3 du createur, 25/12/2026)
+ * @details Rodolf, devant les cheveux du lot 1 : « on pourrait natter ca ? ». Deux coiffures, par le meme chemin que les
+ *          autres (des meches dans un .nkmeches, puis des cartes) :
+ *            les nattes pendantes  le cuir chevelu est partage en sections (une par natte, par le point le plus eloigne puis
+ *                                  la section la plus proche) ; chaque natte part du centre de sa section et tombe le long
+ *                                  d'une ligne guide (gravite, sortie du corps) ;
+ *            les nattes collees    le cuir chevelu est partage en bandes de l'avant vers l'arriere ; la ligne de chaque natte
+ *                                  suit le milieu de sa bande sur la peau (sa raie), puis pend derriere la nuque ; une meche
+ *                                  rejoint la natte a la hauteur de sa racine.
+ *          LA TRESSE A TROIS BRINS : le long de la ligne, dans le repere (T, D, W) transporte parallelement (D vers
+ *          l'exterieur, W en travers), le brin b est au centre
+ *              G(s) + W a sin(t + 2 pi b / 3) + D p sin(2 (t + 2 pi b / 3)),   t = pi s / (3 pas)
+ *          Deux brins echangent leur place en travers tous les `pas` (un croisement), en passant l'un au-dessus de l'autre :
+ *          a un croisement, leur ecart en profondeur vaut 1,73 p. Avec un brin de rayon r : a = 1,8 r, p = 1,15 r (une natte
+ *          plus large que profonde), largeur de la natte 2 a + 2 r = 5,6 r. La largeur decroit de la base a la pointe
+ *          (affinement). Chaque meche garde sa place dans le disque de son brin.
+ *          Sortie en plus du .nkmeches : <sortie>_nattes.txt (NkCsWriteBraids) : par natte, sa largeur, son pas, la ligne
+ *          qu'elle suit (pour une collee, d'abord sa raie relevee de la demi-epaisseur, puis la partie pendante) et les meches
+ *          de chacun de ses trois brins. Criteres et contre-epreuves : Tests/agents_14-10/nkavatar_createur/criteres_nattes.json.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKCore/NkTypes.h"

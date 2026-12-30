@@ -1,34 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkICommandBuffer.h
+ * @brief Interface abstraite du tampon de commandes : passes, états, dessins, calculs, copies et barrières.
+ * @details Interface abstraite du command buffer RHI.
+ *
+ *          Le command buffer est l'objet central du RHI :
+ *            - Enregistre toutes les commandes GPU (draw, dispatch, copy, barriers)
+ *            - Thread-safe à l'enregistrement : plusieurs threads peuvent enregistrer
+ *              des command buffers différents en parallèle
+ *            - Soumis au device via NkIDevice::Submit()
+ *
+ *          Cycle de vie :
+ *            Begin() → [commandes] → End() → Submit() → [WaitFence si besoin]
+ *            Reset() → Begin() → ...
+ *
+ *          Types :
+ *            Graphics   — draw calls, render passes, copy
+ *            Compute    — dispatch compute, copy, barriers
+ *            Transfer   — copy uniquement (DMA engine dédié sur certains GPU)
+ * @ingroup RHIModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRHI_NKICOMMANDBUFFER_H__
 #define __NKENTSEU_NKRHI_NKICOMMANDBUFFER_H__
-/**
- * @file NkICommandBuffer.h
- * @brief Interface abstraite du tampon de commandes : passes, états, dessins, calculs, copies et barrières.
- * @ingroup RHIModule
- */
-// =============================================================================
-// NkICommandBuffer.h
-// Interface abstraite du command buffer RHI.
-//
-// Le command buffer est l'objet central du RHI :
-//   - Enregistre toutes les commandes GPU (draw, dispatch, copy, barriers)
-//   - Thread-safe à l'enregistrement : plusieurs threads peuvent enregistrer
-//     des command buffers différents en parallèle
-//   - Soumis au device via NkIDevice::Submit()
-//
-// Cycle de vie :
-//   Begin() → [commandes] → End() → Submit() → [WaitFence si besoin]
-//   Reset() → Begin() → ...
-//
-// Types :
-//   Graphics   — draw calls, render passes, copy
-//   Compute    — dispatch compute, copy, barriers
-//   Transfer   — copy uniquement (DMA engine dédié sur certains GPU)
-// =============================================================================
 #include "NKRHI/Core/NkTypes.h"
 #include "NKRHI/Core/NkDescs.h"
 

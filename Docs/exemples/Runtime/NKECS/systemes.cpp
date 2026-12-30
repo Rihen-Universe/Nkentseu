@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKECS) : des systèmes et l'ordonnanceur. Chaque système dit ce qu'il lit et
-// écrit, et dans quel groupe de l'image il tourne ; NkScheduler les fait tourner groupe par groupe. Compilé et
-// exécuté à chaque construction de la documentation ; sa sortie est comparée à systemes.attendu.
+/**
+ * @file systemes.cpp
+ * @brief Exemple de la documentation (NKECS) : des systèmes et l'ordonnanceur. Chaque système dit ce qu'il lit et
+ *        écrit, et dans quel groupe de l'image il tourne ; NkScheduler les fait tourner groupe par groupe. Compilé et
+ *        exécuté à chaque construction de la documentation ; sa sortie est comparée à systemes.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKECS/World/NkWorld.h"
 #include "NKECS/System/NkSystem.h"

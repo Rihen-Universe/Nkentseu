@@ -1,49 +1,47 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/src/NKCharacterStudio/Sources/NkSourceMakeHuman.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LA SOURCE B DE NKCHARACTER STUDIO : MAKEHUMAN (CC0), essai du 25/11/2026
-// =============================================================================
-//  (25/11, coordinateur : « le code demenage, il ne disparait pas ») Ecrit d'abord comme une voie a cote de NKAvatar
-//  (NKCraft/src/NKAvatar/NkAvatarMhVoie.h, mode --avatar-mh), puis DEMENAGE ici, inchange sur le fond : NKCraft est
-//  revenu a son etat du matin. Les noms (namespace avatar, NkAvMh...) sont gardes : ce fichier appelle les sources
-//  NKAvatar de NKCraft compilees par leur chemin (une DETTE : NKAvatar devra devenir une bibliotheque).
-//  Rodolf (25/11) : « on essaie, mais on ne supprime pas notre ancien NKAvatar qu'on a laisse ce matin ». Cette voie
-//  ne touche a rien d'autre : la voie realiste (NkAvatarHumain, donnees d'Anny), les zones, l'epousage, les chibis
-//  restent tels quels. Elle n'a que ses fichiers et son mode (`NKCharacterStudio --source-mh`).
-//
-//  LES DONNEES, ET RIEN QUE LES DONNEES. La base hm08, les cibles (.target), les definitions des modificateurs
-//  (.json) et le proxy des yeux (.mhclo + .obj) de MakeHuman, en CC0 1.0 (LICENSE.md § C du depot officiel, commit
-//  a8bc2d54), pris dans le dossier de references makehuman_cc0/data (EMPRUNTS_A_REMPLACER.md). Aucune ligne
-//  du code de MakeHuman (AGPL) : les fichiers sont lus par NOTRE lecteur (NkMakeHuman.h), et la facon de doser les
-//  formes macro est une IDEE, reecrite ici :
-//    - chaque reglage macro a des REPERES, et un poids lineaire entre deux reperes voisins (sans extrapolation) :
-//        age (en annees) bebe 1, enfant 10, jeune 25, vieux 90 ; genre femme 0, homme 1 ;
-//        muscle et poids : min 0, moyen 0,5, max 1 ; taille et proportions : 0 (min, inhabituelles), 0,5 (rien),
-//        1 (max, ideales) ; poitrine (bonnet) et fermete : min 0, moyen 0,5, max 1 ;
-//        les trois ascendances (africaine, asiatique, caucasienne) ramenees a une somme de 1 ;
-//    - une forme macro recoit le PRODUIT des poids des reglages qu'elle nomme :
-//        universal-<g>-<a>-<m>-<p>, <ascendance>-<g>-<a>, height/<g>-<a>-<m>-<p>-<min|max>height,
-//        proportions/<g>-<a>-<m>-<p>-<uncommon|ideal>proportions, breast/<g>-<a>-<m>-<p>-<bonnet>-<fermete> ;
-//      une forme voulue que les donnees n'ont pas n'est pas inventee : elle est COMPTEE et nommee (manquantes) ;
-//    - un MODIFICATEUR (`cible <nom> <valeur>`, le nom tel que modeling_modifiers.json le donne) : une valeur
-//      negative dose la cible « min » (nez-trans-down), positive la « max » (nez-trans-up), sans min ni max la cible
-//      seule (head-oval, de 0 a 1). Le prefixe `lr-` vaut pour les deux cotes (l- et r-). La plage est [-1, 1] ;
-//      `limite <v>` l'elargit (une cible d'echelle prolongee reste une echelle : la tete du heros stylise).
-//
-//  ZONE PAR ZONE, AVEC NOTRE SYSTEME DE ZONES (NkAvatarZonesParam.h, appele tel quel). `zones <f.nkzones>` puis
-//  `zone <nom> <reglage> <valeur>` : dans cette zone, ce reglage prend cette valeur. Chaque zone surchargee donne sa
-//  forme entiere ; puis, pour chaque sommet, pos = somme_z w_z forme_z + (1 - somme_z w_z) forme_globale (les poids
-//  w_z calcules par NkAvZpComputeWeights sur la base nue, le miroir compris ; ramenes a une somme <= 1). Un sommet
-//  hors des zones garde la forme globale AU BIT ; un sommet de poids 1 la forme de sa zone au bit.
-//
-//  LA SORTIE : le corps (groupe `body` de hm08) en METRES, Y en haut, Z devant, les pieds a y = 0, en quads, avec ses
-//  UV ; les yeux (proxy ajuste) dans un fichier a part, pour les planches. Fonction PURE : memes donnees et memes
-//  reglages, meme maillage au bit (empreinte FNV-1a 64 des positions, imprimee).
-//  Sans la bibliotheque standard (regle de Rodolf).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkSourceMakeHuman.h
+ * @brief LA SOURCE B DE NKCHARACTER STUDIO : MAKEHUMAN (CC0), essai du 25/11/2026
+ * @details (25/11, coordinateur : « le code demenage, il ne disparait pas ») Ecrit d'abord comme une voie a cote de NKAvatar
+ *          (NKCraft/src/NKAvatar/NkAvatarMhVoie.h, mode --avatar-mh), puis DEMENAGE ici, inchange sur le fond : NKCraft est
+ *          revenu a son etat du matin. Les noms (namespace avatar, NkAvMh...) sont gardes : ce fichier appelle les sources
+ *          NKAvatar de NKCraft compilees par leur chemin (une DETTE : NKAvatar devra devenir une bibliotheque).
+ *          Rodolf (25/11) : « on essaie, mais on ne supprime pas notre ancien NKAvatar qu'on a laisse ce matin ». Cette voie
+ *          ne touche a rien d'autre : la voie realiste (NkAvatarHumain, donnees d'Anny), les zones, l'epousage, les chibis
+ *          restent tels quels. Elle n'a que ses fichiers et son mode (`NKCharacterStudio --source-mh`).
+ *
+ *          LES DONNEES, ET RIEN QUE LES DONNEES. La base hm08, les cibles (.target), les definitions des modificateurs
+ *          (.json) et le proxy des yeux (.mhclo + .obj) de MakeHuman, en CC0 1.0 (LICENSE.md § C du depot officiel, commit
+ *          a8bc2d54), pris dans le dossier de references makehuman_cc0/data (EMPRUNTS_A_REMPLACER.md). Aucune ligne
+ *          du code de MakeHuman (AGPL) : les fichiers sont lus par NOTRE lecteur (NkMakeHuman.h), et la facon de doser les
+ *          formes macro est une IDEE, reecrite ici :
+ *            - chaque reglage macro a des REPERES, et un poids lineaire entre deux reperes voisins (sans extrapolation) :
+ *                age (en annees) bebe 1, enfant 10, jeune 25, vieux 90 ; genre femme 0, homme 1 ;
+ *                muscle et poids : min 0, moyen 0,5, max 1 ; taille et proportions : 0 (min, inhabituelles), 0,5 (rien),
+ *                1 (max, ideales) ; poitrine (bonnet) et fermete : min 0, moyen 0,5, max 1 ;
+ *                les trois ascendances (africaine, asiatique, caucasienne) ramenees a une somme de 1 ;
+ *            - une forme macro recoit le PRODUIT des poids des reglages qu'elle nomme :
+ *                universal-<g>-<a>-<m>-<p>, <ascendance>-<g>-<a>, height/<g>-<a>-<m>-<p>-<min|max>height,
+ *                proportions/<g>-<a>-<m>-<p>-<uncommon|ideal>proportions, breast/<g>-<a>-<m>-<p>-<bonnet>-<fermete> ;
+ *              une forme voulue que les donnees n'ont pas n'est pas inventee : elle est COMPTEE et nommee (manquantes) ;
+ *            - un MODIFICATEUR (`cible <nom> <valeur>`, le nom tel que modeling_modifiers.json le donne) : une valeur
+ *              negative dose la cible « min » (nez-trans-down), positive la « max » (nez-trans-up), sans min ni max la cible
+ *              seule (head-oval, de 0 a 1). Le prefixe `lr-` vaut pour les deux cotes (l- et r-). La plage est [-1, 1] ;
+ *              `limite <v>` l'elargit (une cible d'echelle prolongee reste une echelle : la tete du heros stylise).
+ *
+ *          ZONE PAR ZONE, AVEC NOTRE SYSTEME DE ZONES (NkAvatarZonesParam.h, appele tel quel). `zones <f.nkzones>` puis
+ *          `zone <nom> <reglage> <valeur>` : dans cette zone, ce reglage prend cette valeur. Chaque zone surchargee donne sa
+ *          forme entiere ; puis, pour chaque sommet, pos = somme_z w_z forme_z + (1 - somme_z w_z) forme_globale (les poids
+ *          w_z calcules par NkAvZpComputeWeights sur la base nue, le miroir compris ; ramenes a une somme <= 1). Un sommet
+ *          hors des zones garde la forme globale AU BIT ; un sommet de poids 1 la forme de sa zone au bit.
+ *
+ *          LA SORTIE : le corps (groupe `body` de hm08) en METRES, Y en haut, Z devant, les pieds a y = 0, en quads, avec ses
+ *          UV ; les yeux (proxy ajuste) dans un fichier a part, pour les planches. Fonction PURE : memes donnees et memes
+ *          reglages, meme maillage au bit (empreinte FNV-1a 64 des positions, imprimee).
+ *          Sans la bibliotheque standard (regle de Rodolf).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKAvatar/NkMakeHuman.h"

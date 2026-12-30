@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCollision) : un monde de collision, deux sphères qui se touchent, leurs
-// événements d'entrée, de séjour et de sortie, puis un rayon.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à premiers_pas.attendu.
+/**
+ * @file premiers_pas.cpp
+ * @brief Exemple de la documentation (NKCollision) : un monde de collision, deux sphères qui se touchent, leurs
+ *        événements d'entrée, de séjour et de sortie, puis un rayon.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à premiers_pas.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCollision/NKCollision.h"
 #include "NKContainers/String/NkPrint.h"

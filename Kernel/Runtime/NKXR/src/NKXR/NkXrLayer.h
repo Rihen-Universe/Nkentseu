@@ -1,31 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkXrLayer.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les couches de composition qu'une application soumet à EndFrame : projection stéréo et quads.
+ * @details Les couches de composition XR : ce que l'application SOUMET à EndFrame.
+ *            Une couche de projection (une vue par œil) pour la scène, des couches
+ *            quad (un rectangle posé dans le monde) pour les UI.
+ *
+ *          Caractéristiques :
+ *            - La couche de projection reprend pose + FOV utilisés AU RENDU : le
+ *              compositeur d'un vrai casque s'en sert pour la reprojection (timewarp)
+ *              quand la tête a bougé entre le rendu et l'affichage. Les transmettre
+ *              dès l'étage 0 — même si le simulateur ne reprojette pas — garantit que
+ *              l'application les a sous la main le jour où ça compte.
+ *            - Pointeurs non possédants : les couches décrivent, la session consomme
+ *              pendant EndFrame, rien ne survit à l'appel.
  * @ingroup NKXR
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-//
-// NkXrLayer.h
-// =============================================================================
-// Description :
-//   Les couches de composition XR : ce que l'application SOUMET à EndFrame.
-//   Une couche de projection (une vue par œil) pour la scène, des couches
-//   quad (un rectangle posé dans le monde) pour les UI.
-//
-// Caractéristiques :
-//   - La couche de projection reprend pose + FOV utilisés AU RENDU : le
-//     compositeur d'un vrai casque s'en sert pour la reprojection (timewarp)
-//     quand la tête a bougé entre le rendu et l'affichage. Les transmettre
-//     dès l'étage 0 — même si le simulateur ne reprojette pas — garantit que
-//     l'application les a sous la main le jour où ça compte.
-//   - Pointeurs non possédants : les couches décrivent, la session consomme
-//     pendant EndFrame, rien ne survit à l'appel.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #pragma once
 

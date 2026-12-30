@@ -1,7 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKPlanApp/NkPlanAppSocle.cpp — le socle de design à l'écran (voir NkPlanAppSocle.h). (25/12/2026)
-// =============================================================================
+/**
+ * @file NkPlanAppSocle.cpp
+ * @brief le socle de design à l'écran (voir NkPlanAppSocle.h). (25/12/2026)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlanApp/NkPlanAppSocle.h"
 #include "NKMath/NKMath.h"
 #include "NKPlatform/NkEnv.h"

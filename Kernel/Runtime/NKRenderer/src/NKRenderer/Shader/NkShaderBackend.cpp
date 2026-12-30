@@ -1,10 +1,11 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkShaderBackend.cpp  — NKRenderer v4.0
-// Compilation shaders par backend + transpiler NkSL → GLSL/HLSL/MSL.
-// =============================================================================
+/**
+ * @file NkShaderBackend.cpp
+ * @brief NKRenderer v4.0
+ *        Compilation shaders par backend + transpiler NkSL → GLSL/HLSL/MSL.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkShaderBackend.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKLogger/NkLog.h"

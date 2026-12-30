@@ -1,7 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKPlanApp/NkPlanAppDispositions.cpp — les dispositions de l'écran principal de NKPlan (voir l'en-tête). (25/12/2026)
-// =============================================================================
+/**
+ * @file NkPlanAppDispositions.cpp
+ * @brief les dispositions de l'écran principal de NKPlan (voir l'en-tête). (25/12/2026)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlanApp/NkPlanAppDispositions.h"
 #include "NKPlanApp/NkPlanAppIA.h"
 #include "NKPlan/NkPlanSurfaces.h"

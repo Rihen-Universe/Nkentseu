@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkOBJLoader.cpp — NKRenderer (Mesh/)  — Wavefront OBJ + MTL, zero-STL.
-// Voir NkOBJLoader.h pour le perimetre.
-// =============================================================================
+/**
+ * @file NkOBJLoader.cpp
+ * @brief NKRenderer (Mesh/)  — Wavefront OBJ + MTL, zero-STL.
+ *        Voir NkOBJLoader.h pour le perimetre.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkOBJLoader.h"
 #include "NkMeshLoaderUtil.h"
 

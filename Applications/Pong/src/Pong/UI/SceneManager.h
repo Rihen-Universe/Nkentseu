@@ -1,20 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file SceneManager.h
+ * @brief Pile (stack) de scenes :
+ *        - Push(scene)     empile une scene au-dessus (overlay)
+ *        - Replace(scene)  remplace la scene courante (transition lineaire)
+ *        - Pop()           depile la scene courante (retour menu precedent)
+ * @details Les transitions sont differees jusqu'au debut du frame suivant pour eviter
+ *          de detruire la scene en plein OnUpdate/OnRender.
+ *
+ *          La scene au sommet de la pile est consideree comme active : elle recoit
+ *          OnUpdate puis OnRender. Les scenes sous-jacentes sont en veille (mais
+ *          conservees en memoire pour Pop futur).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// SceneManager.h
-// -----------------------------------------------------------------------------
-// Pile (stack) de scenes :
-//   - Push(scene)     empile une scene au-dessus (overlay)
-//   - Replace(scene)  remplace la scene courante (transition lineaire)
-//   - Pop()           depile la scene courante (retour menu precedent)
-//
-// Les transitions sont differees jusqu'au debut du frame suivant pour eviter
-// de detruire la scene en plein OnUpdate/OnRender.
-//
-// La scene au sommet de la pile est consideree comme active : elle recoit
-// OnUpdate puis OnRender. Les scenes sous-jacentes sont en veille (mais
-// conservees en memoire pour Pop futur).
-// =============================================================================
 
 #include "AppContext.h"
 #include "NKContainers/Sequential/NkVector.h"

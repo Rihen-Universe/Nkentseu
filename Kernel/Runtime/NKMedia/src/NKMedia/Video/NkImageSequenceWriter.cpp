@@ -1,9 +1,10 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NKMedia/Video/NkImageSequenceWriter.cpp — export séquence d'images (PNG/JPEG/…).
-// =============================================================================
+/**
+ * @file NkImageSequenceWriter.cpp
+ * @brief export séquence d'images (PNG/JPEG/…).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Video/NkImageSequenceWriter.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKImage/Core/NkImage.h"

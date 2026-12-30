@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkWavWriter.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Écriture d'un fichier WAV (RIFF/WAVE) à partir d'échantillons PCM déjà entrelacés.
  * @ingroup MediaModule
  * @note Le muxer écrit les octets reçus tels quels, sans conversion et sans dépendre de NKAudio (même principe que
  *       NkAviWriter). L'en-tête canonique fait 44 octets (RIFF, fmt, data) ; ses tailles sont réécrites à la
  *       fermeture. Référence : spécification RIFF/WAVE (Microsoft, IBM).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

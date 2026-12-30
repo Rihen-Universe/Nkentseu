@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Video/VP9/NkVp9Itxfm.cpp — transformées inverses VP9 (port
-// fidèle étape par étape de vpx_dsp/inv_txfm.c ; le mimétisme strict de
-// l'arithmétique — casts int16, arrondis Q14, ordre des papillons — est ce qui
-// donne le bit-exact, leçon du filtre de boucle VP8).
-// =============================================================================
+/**
+ * @file NkVp9Itxfm.cpp
+ * @brief transformées inverses VP9 (port
+ *        fidèle étape par étape de vpx_dsp/inv_txfm.c ; le mimétisme strict de
+ *        l'arithmétique — casts int16, arrondis Q14, ordre des papillons — est ce qui
+ *        donne le bit-exact, leçon du filtre de boucle VP8).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Video/VP9/NkVp9Itxfm.h"
 
 namespace nkentseu {

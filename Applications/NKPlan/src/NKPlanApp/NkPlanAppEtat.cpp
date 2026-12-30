@@ -1,7 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKPlanApp/NkPlanAppEtat.cpp — l'état de la fenêtre NKPlan (voir l'en-tête).
-// =============================================================================
+/**
+ * @file NkPlanAppEtat.cpp
+ * @brief l'état de la fenêtre NKPlan (voir l'en-tête).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlanApp/NkPlanAppEtat.h"
 #include "NKPlan/NkPlanSurfaces.h"
 #include "NKPlan/NkPlanRules.h"

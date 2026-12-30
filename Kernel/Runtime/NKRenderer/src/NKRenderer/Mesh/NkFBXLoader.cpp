@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkFBXLoader.cpp — NKRenderer (Mesh/) — FBX binaire (sous-ensemble geometrie).
-// Voir NkFBXLoader.h. Zero-STL. Inflate des arrays via NkDeflate (NKImage).
-// =============================================================================
+/**
+ * @file NkFBXLoader.cpp
+ * @brief NKRenderer (Mesh/) — FBX binaire (sous-ensemble geometrie).
+ *        Voir NkFBXLoader.h. Zero-STL. Inflate des arrays via NkDeflate (NKImage).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkFBXLoader.h"
 #include "NkMeshLoaderUtil.h"
 

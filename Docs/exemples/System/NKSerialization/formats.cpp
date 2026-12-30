@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKSerialization) : écrire et relire une archive en JSON, XML, YAML, binaire et natif.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à formats.attendu.
+/**
+ * @file formats.cpp
+ * @brief Exemple de la documentation (NKSerialization) : écrire et relire une archive en JSON, XML, YAML, binaire et natif.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à formats.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKSerialization/NkArchive.h"
 #include "NKSerialization/JSON/NkJSONReader.h"

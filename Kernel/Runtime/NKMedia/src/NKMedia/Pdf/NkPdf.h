@@ -1,9 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPdf.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Lecture de documents PDF : structure, objets et accès aux pages, en lecture seule.
  * @ingroup MediaModule
  * @note Périmètre décidé par mesure sur un corpus de 95 PDF réels (30/07/2026, ROADMAP « Lecteur PDF ») : ce que le
@@ -13,6 +9,8 @@
  *       récursif, et un NkVector<NkPdfVal> dans NkPdfVal exigerait un type incomplet ; les enfants vivent dans des
  *       tableaux plats du document et les objets ne portent que des indices (aucune allocation par nœud, durée de vie
  *       du document).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

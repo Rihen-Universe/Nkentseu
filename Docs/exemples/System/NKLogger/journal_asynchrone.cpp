@@ -1,11 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : NkAsyncLogger, d'après les fragments de Sinks/NkAsyncSink.h
-// (a_compiler/NkAsyncSink.md) rendus compilables : configuration, politique de débordement, arrêt propre, surveillance
-// de la file, vérification, création selon un réglage.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à journal_asynchrone.attendu.
-// Depuis la correction du 26/12/2026, NkAsyncLogger est vraiment asynchrone : Info() met le message en file et un fil de
-// travail l'écrit dans les sinks ; la politique de débordement est lue quand la file est pleine. La sortie de cet exemple
-// ne dépend pas du fil qui écrit : elle reste stable.
+/**
+ * @file journal_asynchrone.cpp
+ * @brief Exemple de la documentation (NKLogger) : NkAsyncLogger, d'après les fragments de Sinks/NkAsyncSink.h
+ *        (a_compiler/NkAsyncSink.md) rendus compilables : configuration, politique de débordement, arrêt propre, surveillance
+ *        de la file, vérification, création selon un réglage.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à journal_asynchrone.attendu.
+ *          Depuis la correction du 26/12/2026, NkAsyncLogger est vraiment asynchrone : Info() met le message en file et un fil de
+ *          travail l'écrit dans les sinks ; la politique de débordement est lue quand la file est pleine. La sortie de cet exemple
+ *          ne dépend pas du fil qui écrit : elle reste stable.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLogger.h"
 #include "NKLogger/Sinks/NkAsyncSink.h"

@@ -1,35 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKANIMATIONSYSTEM_H__
-#define __NKENTSEU_NKRENDERER_NKANIMATIONSYSTEM_H__
 /**
  * @file NkAnimationSystem.h
  * @brief La façade de rendu de l'animation : matrices de skinning, maillages skinnés, pelure d'oignon, formes
  *        calculées sur le GPU et dessin du squelette.
+ * @details FACADE DE RENDU de l'animation. Ce qui reste au renderer apres l'extraction
+ *          du 2026-08-14 : televersement des matrices de skinning, soumission des meshes
+ *          skinnes, pelure d'oignon, compute de morph targets, debug-draw du squelette.
+ *
+ *          LE MODELE N'EST PLUS ICI. Clips, echantillonnage, lecture, melange 1D/2D et
+ *          machine a etats vivent dans `Kernel/Runtime/NKAnima` (namespace
+ *          `nkentseu::anim`), qui ne connait que Foundation. Cette classe le CONSOMME.
+ *
+ *          La frontiere se lit dans les signatures : tout ce qui est prefixe `anim::`
+ *          vient du substrat, tout ce qui ne l'est pas appartient au rendu. C'est le sens
+ *          du bloc de decision « SUBSTRATS ANIMATION ET COMPORTEMENT » (CLAUDE.md du
+ *          repertoire parent) : le renderer redevient consommateur, et son code le dit.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NKRenderer/Tools/Animation/NkAnimationSystem.h
-// -----------------------------------------------------------------------------
-// FACADE DE RENDU de l'animation. Ce qui reste au renderer apres l'extraction
-// du 2026-08-14 : televersement des matrices de skinning, soumission des meshes
-// skinnes, pelure d'oignon, compute de morph targets, debug-draw du squelette.
-//
-// LE MODELE N'EST PLUS ICI. Clips, echantillonnage, lecture, melange 1D/2D et
-// machine a etats vivent dans `Kernel/Runtime/NKAnima` (namespace
-// `nkentseu::anim`), qui ne connait que Foundation. Cette classe le CONSOMME.
-//
-// La frontiere se lit dans les signatures : tout ce qui est prefixe `anim::`
-// vient du substrat, tout ce qui ne l'est pas appartient au rendu. C'est le sens
-// du bloc de decision « SUBSTRATS ANIMATION ET COMPORTEMENT » (CLAUDE.md du
-// repertoire parent) : le renderer redevient consommateur, et son code le dit.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage regi par le fichier LICENSE a la racine du depot
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKANIMATIONSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKANIMATIONSYSTEM_H__
 #include "NKAnima/Clip/NkAnimation.h"
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Core/NkCamera.h"

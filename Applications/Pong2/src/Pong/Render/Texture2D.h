@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file Texture2D.h
+ * @brief Texture GPU 2D chargee depuis un fichier image via NKImage.
+ *        Stockage interne : GL_RGBA8, mipmaps generes automatiquement.
+ *        Usage : LoadFromFile("Resources/Pong/Textures/logo.png") puis Bind().
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// Texture2D.h
-// -----------------------------------------------------------------------------
-// Texture GPU 2D chargee depuis un fichier image via NKImage.
-// Stockage interne : GL_RGBA8, mipmaps generes automatiquement.
-// Usage : LoadFromFile("Resources/Pong/Textures/logo.png") puis Bind().
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKCore/NkTypes.h"

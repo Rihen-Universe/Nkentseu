@@ -1,10 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @File    NkUIMultiViewport.cpp
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @Brief   Implémentation du système multi-viewport NkUI + NkWindow.
+ * @file NkUIMultiViewport.cpp
+ * @brief Implémentation du système multi-viewport NkUI + NkWindow.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #include "NkUIMultiViewport.h"

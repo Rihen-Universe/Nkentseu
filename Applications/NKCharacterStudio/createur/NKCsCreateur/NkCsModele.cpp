@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/createur/NKCsCreateur/NkCsModele.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//  Les cheveux modelises (lot 4 du createur, 25/12/2026) : la methode est decrite dans NkCsModele.h.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsModele.cpp
+ * @brief Les cheveux modelises (lot 4 du createur, 25/12/2026) : la methode est decrite dans NkCsModele.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCsCreateur/NkCsModele.h"
 
 #include "NKContainers/Sequential/NkVector.h"

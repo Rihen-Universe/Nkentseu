@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
-// NkPdfLoad.cpp — chargement d'un document PDF : index (xref), objets, filtres,
-// arbre des pages. L'analyse syntaxique elle-meme vit dans NkPdf.cpp.
-//
+/**
+ * @file NkPdfLoad.cpp
+ * @brief chargement d'un document PDF : index (xref), objets, filtres,
+ *        arbre des pages. L'analyse syntaxique elle-meme vit dans NkPdf.cpp.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Pdf/NkPdf.h"
 
 #include "NKFileSystem/NkFile.h"

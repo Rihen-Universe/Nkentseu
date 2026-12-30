@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKRenderer) : les réglages du TAA, de la SSAO et des reflets dans l'écran, posés dans
-// NkPostConfig, et ce que le rendu en retient (avec ou sans la variable d'environnement de mesure, qui l'emporte).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à reglages_post.attendu.
-// Il ne lit pas l'environnement du processus : le texte de la variable est passé tel quel aux fonctions de choix,
-// pour que la sortie soit la même sur toutes les machines.
+/**
+ * @file reglages_post.cpp
+ * @brief Exemple de la documentation (NKRenderer) : les réglages du TAA, de la SSAO et des reflets dans l'écran, posés dans
+ *        NkPostConfig, et ce que le rendu en retient (avec ou sans la variable d'environnement de mesure, qui l'emporte).
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à reglages_post.attendu.
+ *          Il ne lit pas l'environnement du processus : le texte de la variable est passé tel quel aux fonctions de choix,
+ *          pour que la sortie soit la même sur toutes les machines.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Core/NkRendererConfig.h"
 #include "NKRenderer/Tools/PostProcess/NkPostChoice.h"

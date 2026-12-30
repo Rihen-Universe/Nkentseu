@@ -1,58 +1,55 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkMaterial.h
+ * @brief Le matériau manipulable (NkMaterial) qui réunit modèle et instance derrière des réglages enchaînés.
+ * @details NKRenderer v4.0  (Materials/)
+ *
+ *          API Unreal-style : un seul objet manipulable qui encapsule template + instance.
+ *
+ *          Usage :
+ *            auto* mat = NkMaterial::Create(renderer->GetMaterials(), "PBR");
+ *            mat->SetAlbedo({1, 0, 0})->SetRoughness(0.3f)->SetMetallic(0.8f);
+ *            mat->SetAlbedoMap(myTex);   // et NON SetTexture("albedo_map", ...)
+ *
+ *          ATTENTION (07/12/2026, mesure de NkRenduDessineProbe, critere L4) -- POUR LE PBR
+ *          EN RASTER, SetAlbedo, SetRoughness et SetMetallic NE CHANGENT RIEN A L'ECRAN :
+ *          pbr.frag.nksl lit l'albedo dans uObj.tint (= NkDrawCall3D::tint, multiplie par
+ *          la texture « albedo ») et la rugosite, le metal dans NkDrawCall3D::roughness,
+ *          ::metallic. Albedo 0,8 et 0,3 poses ici rendaient la meme valeur (0,1113, celle
+ *          de l'albedo 1). Ces trois valeurs de l'instance ne servent qu'au traceur de
+ *          chemins. Le choix est ecrit dans pbr.frag.nksl (« albedo, metallic et
+ *          roughness RESTENT sur uObj ») : NKCraft pose les deux canaux, lire aussi
+ *          uMat.albedo mettrait son albedo au carre. Pour le PBR : poser dc.tint,
+ *          dc.roughness, dc.metallic. Le toon, lui, lit bien l'albedo de l'instance.
+ *          (La ligne « render3D->Submit(mesh, mat, transform) » plus bas n'existe plus :
+ *          Submit prend un NkDrawCall3D, dont dc.material = mat->GetInstHandle().)
+ *
+ *          ATTENTION -- CE COMMENTAIRE ENSEIGNAIT « albedo_map », ET CE CANAL N'EXISTE
+ *          PAS. La liaison lit « albedo » (NkMaterialSystem.cpp:620) ; un nom inconnu est
+ *          accepte sans un mot, stocke, et jamais lu -- le materiau retombe alors sur le
+ *          BLANC 1x1 et rend un objet blanc parfaitement plausible. Mesure du 26/09 :
+ *            SetAlbedoMap            -> « une texture est bien posee sur albedo »
+ *            SetTexture("albedo_map")-> « REPLI BLANC : rien n'a ete pose sur albedo »
+ *          Les canaux LUS sont : albedo, normal, orm, emissive, height, mask, matcap.
+ *          Preferer les portes TYPEES (SetAlbedoMap, SetNormalMap, SetORMMap...) : elles
+ *          suppriment la chaine, donc la faute.
+ *            render3D->Submit(mesh, mat, transform);
+ *
+ *            NkMaterial::Destroy(mat);
+ *
+ *          Correspondance Unreal :
+ *            NkMaterial                 ≈  UMaterialInstanceDynamic
+ *            NkMaterial::Create(sys, t) ≈  UMaterialInstanceDynamic::Create(parent, outer)
+ *            SetColor/SetFloat/SetTexture ≈ SetVectorParameterValue / SetScalarParameterValue
+ * @note En PBR tramé, SetAlbedo, SetRoughness et SetMetallic ne changent rien à l'écran : voir la note du fichier.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKMATERIAL_H__
 #define __NKENTSEU_NKRENDERER_NKMATERIAL_H__
-/**
- * @file NkMaterial.h
- * @brief Le matériau manipulable (NkMaterial) qui réunit modèle et instance derrière des réglages enchaînés.
- * @note En PBR tramé, SetAlbedo, SetRoughness et SetMetallic ne changent rien à l'écran : voir la note du fichier.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkMaterial.h  — NKRenderer v4.0  (Materials/)
-//
-// API Unreal-style : un seul objet manipulable qui encapsule template + instance.
-//
-// Usage :
-//   auto* mat = NkMaterial::Create(renderer->GetMaterials(), "PBR");
-//   mat->SetAlbedo({1, 0, 0})->SetRoughness(0.3f)->SetMetallic(0.8f);
-//   mat->SetAlbedoMap(myTex);   // et NON SetTexture("albedo_map", ...)
-//
-// ATTENTION (07/12/2026, mesure de NkRenduDessineProbe, critere L4) -- POUR LE PBR
-// EN RASTER, SetAlbedo, SetRoughness et SetMetallic NE CHANGENT RIEN A L'ECRAN :
-// pbr.frag.nksl lit l'albedo dans uObj.tint (= NkDrawCall3D::tint, multiplie par
-// la texture « albedo ») et la rugosite, le metal dans NkDrawCall3D::roughness,
-// ::metallic. Albedo 0,8 et 0,3 poses ici rendaient la meme valeur (0,1113, celle
-// de l'albedo 1). Ces trois valeurs de l'instance ne servent qu'au traceur de
-// chemins. Le choix est ecrit dans pbr.frag.nksl (« albedo, metallic et
-// roughness RESTENT sur uObj ») : NKCraft pose les deux canaux, lire aussi
-// uMat.albedo mettrait son albedo au carre. Pour le PBR : poser dc.tint,
-// dc.roughness, dc.metallic. Le toon, lui, lit bien l'albedo de l'instance.
-// (La ligne « render3D->Submit(mesh, mat, transform) » plus bas n'existe plus :
-// Submit prend un NkDrawCall3D, dont dc.material = mat->GetInstHandle().)
-//
-// ATTENTION -- CE COMMENTAIRE ENSEIGNAIT « albedo_map », ET CE CANAL N'EXISTE
-// PAS. La liaison lit « albedo » (NkMaterialSystem.cpp:620) ; un nom inconnu est
-// accepte sans un mot, stocke, et jamais lu -- le materiau retombe alors sur le
-// BLANC 1x1 et rend un objet blanc parfaitement plausible. Mesure du 26/09 :
-//   SetAlbedoMap            -> « une texture est bien posee sur albedo »
-//   SetTexture("albedo_map")-> « REPLI BLANC : rien n'a ete pose sur albedo »
-// Les canaux LUS sont : albedo, normal, orm, emissive, height, mask, matcap.
-// Preferer les portes TYPEES (SetAlbedoMap, SetNormalMap, SetORMMap...) : elles
-// suppriment la chaine, donc la faute.
-//   render3D->Submit(mesh, mat, transform);
-//
-//   NkMaterial::Destroy(mat);
-//
-// Correspondance Unreal :
-//   NkMaterial                 ≈  UMaterialInstanceDynamic
-//   NkMaterial::Create(sys, t) ≈  UMaterialInstanceDynamic::Create(parent, outer)
-//   SetColor/SetFloat/SetTexture ≈ SetVectorParameterValue / SetScalarParameterValue
-// =============================================================================
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NKRenderer/Materials/NkMaterialSystem.h" // NkPBRParams, NkMaterialType, ...

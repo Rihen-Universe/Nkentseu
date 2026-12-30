@@ -1,9 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-//
-// Une session XR sur le casque SIMULÉ, sans fenêtre : la créer, la démarrer, vivre une frame (attendre, ouvrir,
-// localiser les deux yeux, soumettre), puis la terminer comme l'exige un vrai casque (RequestExit, End).
-// Sans fenêtre, le simulateur tourne sur sa pose de départ (yeux à 1,70 m, regard vers -Z) et n'a aucune entrée :
-// c'est ainsi que tournent les tests, et cet exemple ne demande aucun matériel.
+/**
+ * @file session_simulee.cpp
+ * @brief Une session XR sur le casque SIMULÉ, sans fenêtre : la créer, la démarrer, vivre une frame (attendre, ouvrir,
+ *        localiser les deux yeux, soumettre), puis la terminer comme l'exige un vrai casque (RequestExit, End).
+ * @details Sans fenêtre, le simulateur tourne sur sa pose de départ (yeux à 1,70 m, regard vers -Z) et n'a aucune entrée :
+ *          c'est ainsi que tournent les tests, et cet exemple ne demande aucun matériel.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKXR/NKXR.h"
 #include "NKContainers/String/NkPrint.h"

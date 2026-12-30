@@ -1,34 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NkUIAnimation.h
-// @Brief   Système d'animations — easing, transitions, keyframes.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// @Design
-//  NkUIAnimator gère un pool de NkUITween — chaque tween interpole
-//  une valeur float32 de start vers end sur une durée donnée avec
-//  une fonction d'easing choisie.
-//
-//  Usage :
-//    // One-shot : démarre une animation, retourne la valeur courante
-//    float32 v = animator.Play("btn_hover", 0.f, 1.f, 0.15f, NkEase::NK_Ease_Out_Quad);
-//
-//    // Valeur courante d'une animation existante
-//    float32 v = animator.Get("btn_hover");
-//
-//    // Arrêt immédiat
-//    animator.Stop("btn_hover");
-//
-//  Effets prêts à l'emploi :
-//    Shake     — oscillation rapide (erreur, alerte)
-//    Pulse     — battement (attirer l'attention)
-//    Bounce    — rebond à l'atterrissage
-//    FadeIn/Out— fondu entrée/sortie
-//    SlideIn   — glissement depuis un bord
-// -----------------------------------------------------------------------------
+/**
+ * @file NkUIAnimation.h
+ * @brief Système d'animations — easing, transitions, keyframes.
+ * @details @Design
+ *          NkUIAnimator gère un pool de NkUITween — chaque tween interpole
+ *          une valeur float32 de start vers end sur une durée donnée avec
+ *          une fonction d'easing choisie.
+ *
+ *          Usage :
+ *            // One-shot : démarre une animation, retourne la valeur courante
+ *            float32 v = animator.Play("btn_hover", 0.f, 1.f, 0.15f, NkEase::NK_Ease_Out_Quad);
+ *
+ *            // Valeur courante d'une animation existante
+ *            float32 v = animator.Get("btn_hover");
+ *
+ *            // Arrêt immédiat
+ *            animator.Stop("btn_hover");
+ *
+ *          Effets prêts à l'emploi :
+ *            Shake     — oscillation rapide (erreur, alerte)
+ *            Pulse     — battement (attirer l'attention)
+ *            Bounce    — rebond à l'atterrissage
+ *            FadeIn/Out— fondu entrée/sortie
+ *            SlideIn   — glissement depuis un bord
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

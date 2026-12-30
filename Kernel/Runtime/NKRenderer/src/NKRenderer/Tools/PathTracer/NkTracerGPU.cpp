@@ -1,13 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkTracerGPU.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Le traceur de chemins en nuanceur de calcul (voir l'en-tete). Le chemin de
-// compilation par dorsal est celui de NkGpuAtomicWitness (NkSL -> GLSL Vulkan ->
-// HLSL / SPIR-V / MSL ; GLSL OpenGL). Aucune bibliotheque standard.
+/**
+ * @file NkTracerGPU.cpp
+ * @brief Le traceur de chemins en nuanceur de calcul (voir l'en-tete). Le chemin de
+ *        compilation par dorsal est celui de NkGpuAtomicWitness (NkSL -> GLSL Vulkan ->
+ *        HLSL / SPIR-V / MSL ; GLSL OpenGL). Aucune bibliotheque standard.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Tools/PathTracer/NkTracerGPU.h"
 #include "NKRHI/Core/NkIDevice.h"

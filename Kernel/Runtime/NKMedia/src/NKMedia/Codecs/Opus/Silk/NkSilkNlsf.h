@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkSilkNlsf.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les NLSF de SILK (RFC 6716 § 4.2.7.5), port fidèle de NLSF_decode.c, NLSF_unpack.c, NLSF_stabilize.c et
  *        de la partie LSF de decode_indices.c.
  * @ingroup MediaModule
  * @note Le vecteur NLSF Q15 se reconstruit depuis les indices : VQ du premier étage (CB1), résidu prédictif du
  *       second étage, poids inverses, puis stabilisation (ordre croissant, distance minimale). La conversion en
  *       LPC passe par NkSilkLpc. Dictionnaires NB/MB et WB générés depuis la référence, exacts au bit.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

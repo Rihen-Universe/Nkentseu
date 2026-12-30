@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : NkLoggerApi, d'après les fragments de NkLoggerApi.h
-// (a_compiler/NkLoggerApi.md) rendus compilables : fonctions C exportées, classe exportée, structures alignées,
-// modes de construction, fonctions en ligne et appel rapide, dépréciation, intégration avec les autres modules.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à api_logger.attendu.
-// L'exemple est construit en mode statique (NKENTSEU_LOGGER_STATIC_LIB) : NKENTSEU_LOGGER_API est alors vide.
+/**
+ * @file api_logger.cpp
+ * @brief Exemple de la documentation (NKLogger) : NkLoggerApi, d'après les fragments de NkLoggerApi.h
+ *        (a_compiler/NkLoggerApi.md) rendus compilables : fonctions C exportées, classe exportée, structures alignées,
+ *        modes de construction, fonctions en ligne et appel rapide, dépréciation, intégration avec les autres modules.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à api_logger.attendu.
+ *          L'exemple est construit en mode statique (NKENTSEU_LOGGER_STATIC_LIB) : NKENTSEU_LOGGER_API est alors vide.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLoggerApi.h"
 #include "NKLogger/NkLogger.h"

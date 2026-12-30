@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkTextureLibrary.cpp  — NKRenderer v5.0
-// =============================================================================
+/**
+ * @file NkTextureLibrary.cpp
+ * @brief NKRenderer v5.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkTextureLibrary.h"
 #include "NkResources.h"
 #include "NkTextureAsset.h"

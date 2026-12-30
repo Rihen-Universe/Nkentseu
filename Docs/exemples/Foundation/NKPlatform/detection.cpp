@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKPlatform) : les macros de détection, fixées À LA COMPILATION.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à detection.attendu.
-// Il n'affiche que des faits vrais sur toutes les machines où la documentation se construit (Windows et Linux,
-// 64 bits, C++20) : le nom exact de la plateforme change d'une machine à l'autre.
+/**
+ * @file detection.cpp
+ * @brief Exemple de la documentation (NKPlatform) : les macros de détection, fixées À LA COMPILATION.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à detection.attendu.
+ *          Il n'affiche que des faits vrais sur toutes les machines où la documentation se construit (Windows et Linux,
+ *          64 bits, C++20) : le nom exact de la plateforme change d'une machine à l'autre.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NKPlatform.h"
 #include "NKContainers/String/NkPrint.h"

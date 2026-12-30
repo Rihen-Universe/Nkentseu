@@ -1,9 +1,10 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkRHI_Device_VK.cpp — Backend Vulkan du NkIDevice
-// =============================================================================
+/**
+ * @file NkVulkanDevice.cpp
+ * @brief NkRHI_Device_VK.cpp — Backend Vulkan du NkIDevice
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #ifdef NK_RHI_VK_ENABLED
 #include "NkVulkanDevice.h"
 #include "NkVulkanCommandBuffer.h"

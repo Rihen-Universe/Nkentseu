@@ -1,13 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Opus/Celt/NkCeltDecoder.cpp — orchestration CELT (celt_decode).
-// Chemin MONO complet : flags + coarse/fine energy + tf_decode + spread + caps +
-// dynalloc + compute_allocation (décodage) + quant_all_bands + anti_collapse +
-// finalise + denormalise + IMDCT CELT (DFT directe) + overlap-add + deemphasis.
-// Algorithmes RFC 6716 réécrits à la sauce Nkentseu (aucun code importé). Zero-STL.
-// =============================================================================
+/**
+ * @file NkCeltDecoder.cpp
+ * @brief orchestration CELT (celt_decode).
+ * @details Chemin MONO complet : flags + coarse/fine energy + tf_decode + spread + caps +
+ *          dynalloc + compute_allocation (décodage) + quant_all_bands + anti_collapse +
+ *          finalise + denormalise + IMDCT CELT (DFT directe) + overlap-add + deemphasis.
+ *          Algorithmes RFC 6716 réécrits à la sauce Nkentseu (aucun code importé). Zero-STL.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Opus/Celt/NkCeltDecoder.h"
 #include "NKMedia/Codecs/Opus/Celt/NkCeltDeemphasis.h"
 #include "NKMedia/Codecs/Opus/Celt/NkCeltEnergy.h"

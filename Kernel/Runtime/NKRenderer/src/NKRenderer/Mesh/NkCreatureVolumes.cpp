@@ -1,9 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkCreatureVolumes.cpp — les muscles M1 posés sur la peau G2a (voir l'en-tête)
-// =============================================================================
+/**
+ * @file NkCreatureVolumes.cpp
+ * @brief les muscles M1 posés sur la peau G2a (voir l'en-tête)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Mesh/NkCreatureVolumes.h"
 #include "NKRenderer/Mesh/NkEditMesh.h"

@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkXrSession.cpp
-// =============================================================================
-// Description :
-//   Implémentation de NkXrSession : garde-fous du cycle de vie et de la
-//   boucle de frame, possession des swapchains, délégation au backend.
-//
-// Caractéristiques :
-//   - Chaque refus est JOURNALISÉ : une transition illégale silencieuse est
-//     la première cause de « ça marche sur le simulateur, pas sur le casque ».
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkXrSession.cpp
+ * @brief Implémentation de NkXrSession : garde-fous du cycle de vie et de la
+ *        boucle de frame, possession des swapchains, délégation au backend.
+ * @details Caractéristiques :
+ *          - Chaque refus est JOURNALISÉ : une transition illégale silencieuse est
+ *            la première cause de « ça marche sur le simulateur, pas sur le casque ».
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKXR/NkXrSession.h"
 #include "NKXR/Backend/NkXrSimulatorBackend.h"

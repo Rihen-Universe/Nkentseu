@@ -1,20 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKSHADOWSYSTEM_H__
-#define __NKENTSEU_NKRENDERER_NKSHADOWSYSTEM_H__
 /**
  * @file NkShadowSystem.h
  * @brief Les ombres de la lumière directionnelle en cascades (CSM), filtrées selon NkPCFMode et réglées par
  *        NkShadowSystemConfig.
+ * @details NKRenderer v4.0  (Tools/Shadow/)
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkShadowSystem.h  — NKRenderer v4.0  (Tools/Shadow/)
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSHADOWSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKSHADOWSYSTEM_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Core/NkCamera.h"
 #include "NKRHI/Core/NkIDevice.h"

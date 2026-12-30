@@ -1,32 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKRenderer/Tools/Animation/NkPoseDebugDraw.h
-// -----------------------------------------------------------------------------
-// VISUALISATION DEBUG de la physique d'animation M3 (NkAnima). Dessine, via les
-// primitives debug de NkRender3D, l'état d'équilibre d'une pose :
-//   • le CENTRE DE MASSE (COM, M3.1) — sphère VERT (équilibré) / ROUGE (déséquilibré)
-//     / BLANC (INDÉTERMINÉ : aucun appui fourni, l'évaluation n'a pas eu lieu —
-//     « pas d'appui » n'est pas « équilibré »),
-//   • le POLYGONE DE SUPPORT (M3.2/M3.3) — arêtes + coins,
-//   • la PROJECTION du COM sur le sol (fil d'aplomb + cercle),
-//   • (option) la direction de bascule.
-// Réutilisable : éditeur NkAnima, démos, debug jeu (Noge). Le module de calcul
-// (NkPoseMass/NkBalance) reste pur ; SEUL ce helper touche au rendu.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkPoseDebugDraw.h
+ * @brief Le dessin de débogage de l'équilibre d'une pose (centre de masse et appuis), par les primitives de NkRender3D.
+ * @details VISUALISATION DEBUG de la physique d'animation M3 (NkAnima). Dessine, via les
+ *          primitives debug de NkRender3D, l'état d'équilibre d'une pose :
+ *            • le CENTRE DE MASSE (COM, M3.1) — sphère VERT (équilibré) / ROUGE (déséquilibré)
+ *              / BLANC (INDÉTERMINÉ : aucun appui fourni, l'évaluation n'a pas eu lieu —
+ *              « pas d'appui » n'est pas « équilibré »),
+ *            • le POLYGONE DE SUPPORT (M3.2/M3.3) — arêtes + coins,
+ *            • la PROJECTION du COM sur le sol (fil d'aplomb + cercle),
+ *            • (option) la direction de bascule.
+ *          Réutilisable : éditeur NkAnima, démos, debug jeu (Noge). Le module de calcul
+ *          (NkPoseMass/NkBalance) reste pur ; SEUL ce helper touche au rendu.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKPOSEDEBUGDRAW_H__
 #define __NKENTSEU_NKRENDERER_NKPOSEDEBUGDRAW_H__
-/**
- * @file NkPoseDebugDraw.h
- * @brief Le dessin de débogage de l'équilibre d'une pose (centre de masse et appuis), par les primitives de NkRender3D.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
 
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"

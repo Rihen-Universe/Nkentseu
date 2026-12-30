@@ -1,14 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkSL_Example.cpp
-// Démontre l'utilisation du système NkSL dans une application RHI réelle.
-//
-// Un seul fichier source NkSL remplace tous les shaders par backend :
-//   - kPhongShader  → GLSL / SPIR-V / HLSL / MSL / C++ selon l'API
-//   - kShadowShader → idem
-//
-// Plus besoin de NkRHIDemoFullVkSpv.inl, de HLSL séparé, ni de MSL séparé.
-// =============================================================================
+/**
+ * @file NkSL_Example.cpp
+ * @brief Démontre l'utilisation du système NkSL dans une application RHI réelle.
+ * @details Un seul fichier source NkSL remplace tous les shaders par backend :
+ *            - kPhongShader  → GLSL / SPIR-V / HLSL / MSL / C++ selon l'API
+ *            - kShadowShader → idem
+ *
+ *          Plus besoin de NkRHIDemoFullVkSpv.inl, de HLSL séparé, ni de MSL séparé.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSLIntegration.h"
 #include "NKRenderer/RHI/Core/NkIDevice.h"
 #include "NKRenderer/RHI/Core/NkDeviceFactory.h"

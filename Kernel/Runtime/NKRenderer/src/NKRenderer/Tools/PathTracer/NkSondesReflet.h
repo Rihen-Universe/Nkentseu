@@ -1,39 +1,29 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKSONDESREFLET_H__
-#define __NKENTSEU_NKRENDERER_NKSONDESREFLET_H__
 /**
  * @file NkSondesReflet.h
  * @brief Les sondes de reflet cuites par le traceur : la radiance nette de toutes les directions et la
  *        distance de ce qui est vu, pour les surfaces polies.
+ * @details Les sondes d'irradiance (NkSondesIrradiance.h) donnent a une surface polie la MOYENNE de ce que son reflet voit :
+ *          8 x 8 texels par sonde, un lobe de la largeur d'une piece. Ni les baies, ni les lampes, ni le sol eclaire ne s'y
+ *          lisent ; un marbre poli sort mat, un metal prend la teinte du jardin.
+ *          Ici, quelques sondes (une douzaine par piece) gardent la RADIANCE de toutes les directions, nette, et la DISTANCE de
+ *          ce qu'elles voient. Le nuanceur (Resources/NKRenderer/Shaders/Include/NkSondesReflet.glsli) lance le rayon reflechi
+ *          DANS ces images (McGuire et al. 2017) : il avance le long du rayon, compare la distance a la sonde a celle qu'elle a
+ *          gardee, et lit la radiance du point touche. Le reflet est donc a sa place (la parallaxe), et son flou suit la
+ *          rugosite ET la distance du point touche. LA LOI EST CELLE DU TRACEUR apres un rebond brillant : les surfaces
+ *          eclairees et le ciel par les rayons, les LAMPES (des spheres ponctuelles, qu'aucun rayon ne touche) par leur
+ *          intensite, posees dans l'image a leur place si la sonde les voit. LE RANGEMENT : 2 tranches par sonde, AJOUTEES au
+ *          volume des sondes apres la carte de lumiere (memes W et H) : aucune liaison de plus. Tranche paire : le niveau 0 (N
+ *          x N texels, octaedre, bord d'un texel) ; tranche impaire : les niveaux 1 a kSrLevels - 1 (N / 2^k), puis la place de
+ *          la sonde. rgb = radiance ; a = 1 / distance (m).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NKRenderer/Tools/PathTracer/NkSondesReflet.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LES SONDES DE REFLET CUITES PAR LE TRACEUR (09/12/2026)
-// =============================================================================
-//  Les sondes d'irradiance (NkSondesIrradiance.h) donnent a une surface polie la MOYENNE de ce que son reflet voit :
-//  8 x 8 texels par sonde, un lobe de la largeur d'une piece. Ni les baies, ni les lampes, ni le sol eclaire ne s'y
-//  lisent ; un marbre poli sort mat, un metal prend la teinte du jardin.
-//  Ici, quelques sondes (une douzaine par piece) gardent la RADIANCE de toutes les directions, nette, et la DISTANCE de
-//  ce qu'elles voient. Le nuanceur (Resources/NKRenderer/Shaders/Include/NkSondesReflet.glsli) lance le rayon reflechi
-//  DANS ces images (McGuire et al. 2017) : il avance le long du rayon, compare la distance a la sonde a celle qu'elle a
-//  gardee, et lit la radiance du point touche. Le reflet est donc a sa place (la parallaxe), et son flou suit la
-//  rugosite ET la distance du point touche. LA LOI EST CELLE DU TRACEUR apres un rebond brillant : les surfaces
-//  eclairees et le ciel par les rayons, les LAMPES (des spheres ponctuelles, qu'aucun rayon ne touche) par leur
-//  intensite, posees dans l'image a leur place si la sonde les voit. LE RANGEMENT : 2 tranches par sonde, AJOUTEES au
-//  volume des sondes apres la carte de lumiere (memes W et H) : aucune liaison de plus. Tranche paire : le niveau 0 (N
-//  x N texels, octaedre, bord d'un texel) ; tranche impaire : les niveaux 1 a kSrLevels - 1 (N / 2^k), puis la place de
-//  la sonde. rgb = radiance ; a = 1 / distance (m).
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSONDESREFLET_H__
+#define __NKENTSEU_NKRENDERER_NKSONDESREFLET_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

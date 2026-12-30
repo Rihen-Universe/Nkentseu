@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkMp4H264Writer.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Écriture d'un fichier MP4 (ISOBMFF) : une piste vidéo H.264, des pistes audio PCM et des sous-titres.
  * @ingroup MediaModule
  * @note Le fichier contient ftyp (isom, avc1), mdat (des NAL préfixées par leur longueur sur 4 octets) et moov :
  *       l'entrée d'échantillon 'avc1', la boîte 'avcC' (SPS et PPS) et les tables stbl (stsd, stts, stsc, stsz, stco,
  *       stss). Boîtes gros-boutistes ; le fichier se lit dans VLC, QuickTime et les navigateurs.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

@@ -1,198 +1,195 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkMatGraphCheck — banc CONSOLE du graphe de materiaux (couche 3 sur NKGraph).
-//
-// POURQUOI UNE APPLICATION ET PAS UN `tests/` : mesure le 2026-08-21,
-// `jenga test --project X` rend « Unit-test execution is disabled by workspace
-// policy ». Les bancs sous `tests/` COMPILENT et ne s'executent JAMAIS. Un banc
-// qui doit prouver quelque chose est donc une application console a part
-// entiere. Meme raison que NKEditMeshHarness et NkSLCheck.
-//
-// AUCUN GPU, AUCUNE FENETRE. Un graphe est une structure de donnees ; le NkSL
-// qu'il emettra se verifie par le vrai NkSLCompiler, qui n'a pas besoin de
-// device (c'est ce que fait deja NkSLCheck). Le banc reste donc rapide et
-// utilisable partout.
-//
-// ═════════════════════════════════════════════════════════════════════════════
-// ⚠️⚠️ CE QUE CE BANC NE PROUVE PAS — A LIRE AVANT SON COMPTE DE CAS ⚠️⚠️
-//
-//   (b1) EST PROUVE JUSQU'AU NkSL EMIS, ET PAS AU-DELA. AUCUNE IMAGE N'A ETE
-//   RENDUE, AUCUNE VALEUR RELUE DEPUIS LA CARTE. MANQUENT : LA CIBLE
-//   R16G16B16A16_FLOAT COTE RHI, SON EFFACEMENT A (0,0,0,0), ET UNE LECTURE
-//   REELLE.
-//
-// Sans cette phrase, « 116 cas, 0 echec, 26 mutations sur 26 » se lit comme
-// « la seconde cible fonctionne ». Elle ne fonctionne pas : ELLE EST
-// CORRECTEMENT DECRITE. C'est beaucoup, ce n'est pas la meme chose.
-//
-// La meme reserve vaut pour tout ce banc : il mesure des STRUCTURES DE DONNEES
-// et du TEXTE DE SHADER. Les cas « rendu/… » qui prouvent des pixels vivent
-// dans NkMatGraphDemo, qui a besoin d'un GPU.
-// ═════════════════════════════════════════════════════════════════════════════
-//
-// CE QUE CHAQUE CAS DOIT ETRE : un cas qui DISCRIMINE. Il ne confirme pas que ca
-// marche, il echouerait si l'implantation etait fausse D'UNE FACON PRECISE, et
-// cette facon est ecrite a cote du cas. Un cas qui ne peut pas surprendre n'est
-// pas une mesure.
-//
-// ═════════════════════════════════════════════════════════════════════════════
-// REGLE 1 — LES TROIS FACONS DONT UN CAS JUSTE NE MESURE RIEN
-//
-// Mesurees ici en trois jours, sur trois mutations qui ont SURVECU a des cas
-// dont l'assertion etait pourtant exacte. Elles ne se cherchent pas de la meme
-// facon, et c'est pour ca qu'il faut les trois :
-//
-//   IL MANQUAIT LA MATIERE.   « le defaut de prise n'est pas recopie » est passee
-//     verte parce que le graphe d'essai ne portait AUCUN defaut de prise. Un cas
-//     qui ne porte pas la propriete ne peut pas la juger.
-//     -> Demande-toi : mon graphe d'essai contient-il ce que je pretends
-//        surveiller ?
-//
-//   IL MANQUAIT LA RELATION.  « le sens des prises n'est plus inverse » est
-//     passee verte parce que le cas comptait « une entree et une sortie » -- vrai
-//     AUSSI quand les deux sens sont inverses. Le compte est symetrique, le
-//     cablage non. LE NOMBRE ETAIT EXACTEMENT JUSTE : le compteur ne donne aucun
-//     indice. Un cas qui compte ne juge pas ce qui relie.
-//     -> Demande-toi : ce nombre serait-il le meme si tout etait permute ?
-//
-//   IL MANQUAIT LA PROFONDEUR. « la recursion ne regarde que le voisin immediat »
-//     est passee verte parce que le graphe d'essai n'avait que DEUX maillons --
-//     et a deux maillons, le voisin immediat suffit. Un cas a deux maillons ne
-//     juge pas ce qui est recursif.
-//     -> Demande-toi : mon exemple est-il assez profond pour que la recursion
-//        serve ?
-//
-// REGLE 2 — LIRE LE COMPTE D'ERREURS DE COMPILATION AVANT LE RESULTAT DU BANC
-//
-// ⚠️ Rencontre TROIS FOIS. Quand la construction echoue, l'ancien binaire est
-// toujours la, et il s'execute. Le banc affiche alors un resultat complet,
-// coherent et VERT -- sur du code qui n'existe plus. Rien dans sa sortie ne
-// signale que ce n'est pas le code qu'on vient d'ecrire.
-//
-// Ce n'est pas une habitude a prendre, c'est une REGLE : toute mesure commence
-// par le nombre d'erreurs de compilation. « 0 echec » sur une construction ratee
-// ne mesure rien du tout, et c'est la seule sortie du banc qui ment sans qu'on
-// puisse le voir.
-//
-// Meme famille, par l'autre bout (Q38 s3) : un harnais de mutation qui restaure
-// le fichier SANS reconstruire laisse le binaire MUTE en place, et la course
-// suivante rend ROUGE sur une source saine.
-//
-// REGLE 3 — « RIEN » ET « ZERO » SONT DEUX ETATS, ET RIEN NE LES DISTINGUE TOUT
-//           SEUL
-//
-// Rencontre DEUX FOIS le meme jour, a deux etages differents, sous la meme
-// forme :
-//   - dans le tampon : un materiau qui ne porte pas la sortie y laisse des zeros,
-//     indiscernables d'une valeur qui vaut zero -> le canal A ;
-//   - dans la structure C++ : `NkMatMaterialOutput::valeur[3]` reste a zero pour
-//     une sortie (b1), qui n'a AUCUNE valeur processeur -> le drapeau
-//     `knownValue`.
-//
-// ⚠️ La seconde a ete ecrite EN CORRIGEANT LA PREMIERE. Que la meme faute change
-// d'etage sans changer de forme est ce qui la rend generale : ce n'est pas un
-// defaut du tampon, c'est L'ABSENCE DE DISTINCTION ENTRE « RIEN » ET « ZERO »,
-// partout ou elle n'est pas EXPLICITEMENT PORTEE. Le zero est toujours
-// disponible, toujours plausible, et ne se signale jamais.
-//   -> Demande-toi : ce zero veut-il dire « la valeur est zero » ou « il n'y a
-//      pas de valeur » ? Si les deux sont possibles, il manque un porteur.
-// (Le coeur le fait deja pour les valeurs de graphe : « jamais renseigne » a UNE
-// SEULE representation, `type == NK_TYPE_INVALID`. C'est la meme regle.)
-//
-// REGLE 4 — UNE CONDITION IMPLICITEMENT VRAIE PARCE QU'IL N'EXISTE QU'UN SEUL
-//           CAS DEVIENT FAUSSE QUAND LE SECOND ARRIVE, ET ELLE NE PREVIENT PAS
-//
-// Le refus « ta sortie depend du pixel » et l'evaluation processeur
-// s'appliquaient a TOUS les etages de sortie. C'etait correct tant qu'un seul
-// etage etait implemente. Le jour ou (b1) est arrive -- par pixel PAR
-// DEFINITION -- la condition est devenue fausse sans qu'une ligne change.
-//
-// 📌 ET LE DETAIL QUI LA REND RECONNAISSABLE : le message disait DEJA « est
-// declaree par_materiau ». Le code ne le verifiait pas. C'est la huitieme fois
-// dans ce chantier que le NOM et l'USAGE divergent -- et l'une des rares ou le
-// nom etait JUSTE : la prose portait l'intention exacte, le code ne la portait
-// pas.
-//   -> Demande-toi, en ajoutant un second cas a ce qui n'en avait qu'un : quelles
-//      conditions etaient vraies parce qu'il n'y en avait qu'un ?
-//
-// REGLE 5 — LA CONNAISSANCE EXISTE, MAIS PAS LA OU QUELQU'UN LA CHERCHERAIT
-//
-// Trois formes, sorties la meme nuit sur trois chantiers, et elles ont la meme
-// racine :
-//
-//   une limite SUE et non ecrite       -> se transmet en s'effacant ;
-//   une limite ECRITE AU MAUVAIS ENDROIT -> ne se transmet pas du tout ;
-//   deux documents qui DIVERGENT       -> fabriquent du faux travail
-//                                         (deux seances de decision preparees
-//                                          sur des points deja tranches
-//                                          ailleurs).
-//
-// ⚠️ ET LA DEUXIEME EST LA PLUS COUTEUSE DES TROIS, mesuree ici meme.
-// `NkGraph/NkNodeGraph.h` porte, DEPUIS LE DEBUT, exactement la regle 3 :
-// « JAMAIS RENSEIGNE et RENSEIGNE A VIDE sont deux etats differents », avec
-// « jamais renseigne » ramene a UNE SEULE representation
-// (`type == NK_TYPE_INVALID`). Sa note cite meme le piege PAYE par l'agent
-// NkUIDesign dans la nuit du 21 au 22/08.
-//
-// Quelqu'un l'avait deja paye. Il l'avait ECRIT. Et je l'ai repaye quand meme,
-// deux etages plus haut, en laissant `valeur[3]` a zero sur une sortie qui n'a
-// pas de valeur. Pas par negligence : PARCE QUE RIEN NE POUSSE A LIRE L'EN-TETE
-// DU MODULE D'EN DESSOUS QUAND ON ECRIT UNE STRUCTURE AU-DESSUS. La regle etait
-// disponible, gratuite, et invisible.
-//
-//   -> Demande-toi : cette regle existe-t-elle deja quelque part SOUS MOI ?
-//
-// ⚠️ Cette question N'A PAS DE REPONSE MECANIQUE, et il ne faut pas faire
-// semblant du contraire. On ne peut pas relire tout le noyau avant chaque
-// structure, et aucun outil ne dira « la regle que tu t'appretes a violer est
-// ecrite trois modules plus bas ». La poser vaut quand meme mieux que de ne pas
-// la poser : elle coute trente secondes sur les questions ou l'on SAIT qu'un
-// module d'en dessous a deja tranche -- la representation d'une valeur absente,
-// la stabilite d'un identifiant, l'ordre d'evaluation -- et ce sont justement
-// celles ou la reponse existe.
-// ═════════════════════════════════════════════════════════════════════════════
-// ═════════════════════════════════════════════════════════════════════════════
-// REGLE 6 — UNE DEFENSE REDONDANTE EST INVISIBLE A UNE MUTATION A UN SEUL DEFAUT
-//
-// Elle ne se mesure qu'en COUPLE, en faisant d'abord tomber la ligne qui est
-// devant elle.
-//
-// ⚠️ CE QU'ELLE COUTE QUAND ON NE L'A PAS : UN CORRECTIF PEUT ETRE ENTIEREMENT
-// INUTILE SANS QU'AUCUNE MUTATION NE LE DISE, parce qu'une autre defense le
-// couvre. On le croit acquis, on l'ecrit dans un commentaire, et le commentaire
-// devient la seule preuve qu'il en existe une.
-//
-// LA MESURE QUI L'A SORTIE (2026-08-23, rang 4, second filet du site d'emission
-// de `UV Map` / `Attribute`) :
-//
-//   M11  le filet remet le repli plausible « vUV »        -> A SURVECU
-//   M12  la premiere passe de refus disparait             -> attrapee, rien emis=1
-//   M13  M11 + M12                                        -> attrapee, rien emis=0
-//   M14  M12 + le filet d'AVANT le correctif (jeton)      -> attrapee, rien emis=0
-//
-// M11 survit -- et AUCUN correctif du site ne peut la faire rougir : la passe 1
-// le couvre par construction. Le reflexe « un defaut par mutation » est bon, et
-// il a un angle mort exactement de la taille d'une seconde ligne de defense.
-//
-// C'est le COUPLE M12 / M14 qui mesure le correctif : meme mutation de la passe
-// 1, seul le filet change. Refus -> « rien emis=1 ». Jeton -> « rien emis=0 ».
-// Le correctif s'ACHETE au lieu de se croire.
-//
-//   -> Demande-toi : ce que je corrige est-il ATTEIGNABLE ? Si une autre garde
-//      le couvre, la mutation qui le vise sera verte quoi que je fasse. Alors
-//      mute LES DEUX, et compare les deux mutations entre elles -- pas au vert.
-//
-// ⚠️ ET LA REGLE A UN SECOND TRANCHANT, RENCONTRE LE MEME JOUR SUR CE MEME
-// FILET : quand la mesure en couple existe enfin, elle peut MESURER MOINS QUE
-// CE QU'ON CROIT. Le banc distinguait « a-t-on emis ? » et rien d'autre : M13
-// (repli plausible) et M14 (jeton imprononcable) lui etaient INDISCERNABLES,
-// alors que c'est precisement la difference qui compte pour l'auteur. Il a
-// fallu un cas de plus -- `rang4/emis-credible-contre-emis-qui-echoue` -- pour
-// la voir, et ce cas a rendu un resultat que personne n'attendait : un repli
-// plausible ne produit pas une source PROCHE de la legitime, il produit
-// EXACTEMENT LA MEME. Il n'y a rien a comparer.
-// ═════════════════════════════════════════════════════════════════════════════
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkMatGraphCheck — banc CONSOLE du graphe de materiaux (couche 3 sur NKGraph).
+ * @details POURQUOI UNE APPLICATION ET PAS UN `tests/` : mesure le 2026-08-21,
+ *          `jenga test --project X` rend « Unit-test execution is disabled by workspace
+ *          policy ». Les bancs sous `tests/` COMPILENT et ne s'executent JAMAIS. Un banc
+ *          qui doit prouver quelque chose est donc une application console a part
+ *          entiere. Meme raison que NKEditMeshHarness et NkSLCheck.
+ *
+ *          AUCUN GPU, AUCUNE FENETRE. Un graphe est une structure de donnees ; le NkSL
+ *          qu'il emettra se verifie par le vrai NkSLCompiler, qui n'a pas besoin de
+ *          device (c'est ce que fait deja NkSLCheck). Le banc reste donc rapide et
+ *          utilisable partout.
+ *
+ *          ⚠️⚠️ CE QUE CE BANC NE PROUVE PAS — A LIRE AVANT SON COMPTE DE CAS ⚠️⚠️
+ *
+ *            (b1) EST PROUVE JUSQU'AU NkSL EMIS, ET PAS AU-DELA. AUCUNE IMAGE N'A ETE
+ *            RENDUE, AUCUNE VALEUR RELUE DEPUIS LA CARTE. MANQUENT : LA CIBLE
+ *            R16G16B16A16_FLOAT COTE RHI, SON EFFACEMENT A (0,0,0,0), ET UNE LECTURE
+ *            REELLE.
+ *
+ *          Sans cette phrase, « 116 cas, 0 echec, 26 mutations sur 26 » se lit comme
+ *          « la seconde cible fonctionne ». Elle ne fonctionne pas : ELLE EST
+ *          CORRECTEMENT DECRITE. C'est beaucoup, ce n'est pas la meme chose.
+ *
+ *          La meme reserve vaut pour tout ce banc : il mesure des STRUCTURES DE DONNEES
+ *          et du TEXTE DE SHADER. Les cas « rendu/… » qui prouvent des pixels vivent
+ *          dans NkMatGraphDemo, qui a besoin d'un GPU.
+ *
+ *          CE QUE CHAQUE CAS DOIT ETRE : un cas qui DISCRIMINE. Il ne confirme pas que ca
+ *          marche, il echouerait si l'implantation etait fausse D'UNE FACON PRECISE, et
+ *          cette facon est ecrite a cote du cas. Un cas qui ne peut pas surprendre n'est
+ *          pas une mesure.
+ *
+ *          REGLE 1 — LES TROIS FACONS DONT UN CAS JUSTE NE MESURE RIEN
+ *
+ *          Mesurees ici en trois jours, sur trois mutations qui ont SURVECU a des cas
+ *          dont l'assertion etait pourtant exacte. Elles ne se cherchent pas de la meme
+ *          facon, et c'est pour ca qu'il faut les trois :
+ *
+ *            IL MANQUAIT LA MATIERE.   « le defaut de prise n'est pas recopie » est passee
+ *              verte parce que le graphe d'essai ne portait AUCUN defaut de prise. Un cas
+ *              qui ne porte pas la propriete ne peut pas la juger.
+ *              -> Demande-toi : mon graphe d'essai contient-il ce que je pretends
+ *                 surveiller ?
+ *
+ *            IL MANQUAIT LA RELATION.  « le sens des prises n'est plus inverse » est
+ *              passee verte parce que le cas comptait « une entree et une sortie » -- vrai
+ *              AUSSI quand les deux sens sont inverses. Le compte est symetrique, le
+ *              cablage non. LE NOMBRE ETAIT EXACTEMENT JUSTE : le compteur ne donne aucun
+ *              indice. Un cas qui compte ne juge pas ce qui relie.
+ *              -> Demande-toi : ce nombre serait-il le meme si tout etait permute ?
+ *
+ *            IL MANQUAIT LA PROFONDEUR. « la recursion ne regarde que le voisin immediat »
+ *              est passee verte parce que le graphe d'essai n'avait que DEUX maillons --
+ *              et a deux maillons, le voisin immediat suffit. Un cas a deux maillons ne
+ *              juge pas ce qui est recursif.
+ *              -> Demande-toi : mon exemple est-il assez profond pour que la recursion
+ *                 serve ?
+ *
+ *          REGLE 2 — LIRE LE COMPTE D'ERREURS DE COMPILATION AVANT LE RESULTAT DU BANC
+ *
+ *          ⚠️ Rencontre TROIS FOIS. Quand la construction echoue, l'ancien binaire est
+ *          toujours la, et il s'execute. Le banc affiche alors un resultat complet,
+ *          coherent et VERT -- sur du code qui n'existe plus. Rien dans sa sortie ne
+ *          signale que ce n'est pas le code qu'on vient d'ecrire.
+ *
+ *          Ce n'est pas une habitude a prendre, c'est une REGLE : toute mesure commence
+ *          par le nombre d'erreurs de compilation. « 0 echec » sur une construction ratee
+ *          ne mesure rien du tout, et c'est la seule sortie du banc qui ment sans qu'on
+ *          puisse le voir.
+ *
+ *          Meme famille, par l'autre bout (Q38 s3) : un harnais de mutation qui restaure
+ *          le fichier SANS reconstruire laisse le binaire MUTE en place, et la course
+ *          suivante rend ROUGE sur une source saine.
+ *
+ *          REGLE 3 — « RIEN » ET « ZERO » SONT DEUX ETATS, ET RIEN NE LES DISTINGUE TOUT
+ *                    SEUL
+ *
+ *          Rencontre DEUX FOIS le meme jour, a deux etages differents, sous la meme
+ *          forme :
+ *            - dans le tampon : un materiau qui ne porte pas la sortie y laisse des zeros,
+ *              indiscernables d'une valeur qui vaut zero -> le canal A ;
+ *            - dans la structure C++ : `NkMatMaterialOutput::valeur[3]` reste a zero pour
+ *              une sortie (b1), qui n'a AUCUNE valeur processeur -> le drapeau
+ *              `knownValue`.
+ *
+ *          ⚠️ La seconde a ete ecrite EN CORRIGEANT LA PREMIERE. Que la meme faute change
+ *          d'etage sans changer de forme est ce qui la rend generale : ce n'est pas un
+ *          defaut du tampon, c'est L'ABSENCE DE DISTINCTION ENTRE « RIEN » ET « ZERO »,
+ *          partout ou elle n'est pas EXPLICITEMENT PORTEE. Le zero est toujours
+ *          disponible, toujours plausible, et ne se signale jamais.
+ *            -> Demande-toi : ce zero veut-il dire « la valeur est zero » ou « il n'y a
+ *               pas de valeur » ? Si les deux sont possibles, il manque un porteur.
+ *          (Le coeur le fait deja pour les valeurs de graphe : « jamais renseigne » a UNE
+ *          SEULE representation, `type == NK_TYPE_INVALID`. C'est la meme regle.)
+ *
+ *          REGLE 4 — UNE CONDITION IMPLICITEMENT VRAIE PARCE QU'IL N'EXISTE QU'UN SEUL
+ *                    CAS DEVIENT FAUSSE QUAND LE SECOND ARRIVE, ET ELLE NE PREVIENT PAS
+ *
+ *          Le refus « ta sortie depend du pixel » et l'evaluation processeur
+ *          s'appliquaient a TOUS les etages de sortie. C'etait correct tant qu'un seul
+ *          etage etait implemente. Le jour ou (b1) est arrive -- par pixel PAR
+ *          DEFINITION -- la condition est devenue fausse sans qu'une ligne change.
+ *
+ *          📌 ET LE DETAIL QUI LA REND RECONNAISSABLE : le message disait DEJA « est
+ *          declaree par_materiau ». Le code ne le verifiait pas. C'est la huitieme fois
+ *          dans ce chantier que le NOM et l'USAGE divergent -- et l'une des rares ou le
+ *          nom etait JUSTE : la prose portait l'intention exacte, le code ne la portait
+ *          pas.
+ *            -> Demande-toi, en ajoutant un second cas a ce qui n'en avait qu'un : quelles
+ *               conditions etaient vraies parce qu'il n'y en avait qu'un ?
+ *
+ *          REGLE 5 — LA CONNAISSANCE EXISTE, MAIS PAS LA OU QUELQU'UN LA CHERCHERAIT
+ *
+ *          Trois formes, sorties la meme nuit sur trois chantiers, et elles ont la meme
+ *          racine :
+ *
+ *            une limite SUE et non ecrite       -> se transmet en s'effacant ;
+ *            une limite ECRITE AU MAUVAIS ENDROIT -> ne se transmet pas du tout ;
+ *            deux documents qui DIVERGENT       -> fabriquent du faux travail
+ *                                                  (deux seances de decision preparees
+ *                                                   sur des points deja tranches
+ *                                                   ailleurs).
+ *
+ *          ⚠️ ET LA DEUXIEME EST LA PLUS COUTEUSE DES TROIS, mesuree ici meme.
+ *          `NkGraph/NkNodeGraph.h` porte, DEPUIS LE DEBUT, exactement la regle 3 :
+ *          « JAMAIS RENSEIGNE et RENSEIGNE A VIDE sont deux etats differents », avec
+ *          « jamais renseigne » ramene a UNE SEULE representation
+ *          (`type == NK_TYPE_INVALID`). Sa note cite meme le piege PAYE par l'agent
+ *          NkUIDesign dans la nuit du 21 au 22/08.
+ *
+ *          Quelqu'un l'avait deja paye. Il l'avait ECRIT. Et je l'ai repaye quand meme,
+ *          deux etages plus haut, en laissant `valeur[3]` a zero sur une sortie qui n'a
+ *          pas de valeur. Pas par negligence : PARCE QUE RIEN NE POUSSE A LIRE L'EN-TETE
+ *          DU MODULE D'EN DESSOUS QUAND ON ECRIT UNE STRUCTURE AU-DESSUS. La regle etait
+ *          disponible, gratuite, et invisible.
+ *
+ *            -> Demande-toi : cette regle existe-t-elle deja quelque part SOUS MOI ?
+ *
+ *          ⚠️ Cette question N'A PAS DE REPONSE MECANIQUE, et il ne faut pas faire
+ *          semblant du contraire. On ne peut pas relire tout le noyau avant chaque
+ *          structure, et aucun outil ne dira « la regle que tu t'appretes a violer est
+ *          ecrite trois modules plus bas ». La poser vaut quand meme mieux que de ne pas
+ *          la poser : elle coute trente secondes sur les questions ou l'on SAIT qu'un
+ *          module d'en dessous a deja tranche -- la representation d'une valeur absente,
+ *          la stabilite d'un identifiant, l'ordre d'evaluation -- et ce sont justement
+ *          celles ou la reponse existe.
+ *
+ *          REGLE 6 — UNE DEFENSE REDONDANTE EST INVISIBLE A UNE MUTATION A UN SEUL DEFAUT
+ *
+ *          Elle ne se mesure qu'en COUPLE, en faisant d'abord tomber la ligne qui est
+ *          devant elle.
+ *
+ *          ⚠️ CE QU'ELLE COUTE QUAND ON NE L'A PAS : UN CORRECTIF PEUT ETRE ENTIEREMENT
+ *          INUTILE SANS QU'AUCUNE MUTATION NE LE DISE, parce qu'une autre defense le
+ *          couvre. On le croit acquis, on l'ecrit dans un commentaire, et le commentaire
+ *          devient la seule preuve qu'il en existe une.
+ *
+ *          LA MESURE QUI L'A SORTIE (2026-08-23, rang 4, second filet du site d'emission
+ *          de `UV Map` / `Attribute`) :
+ *
+ *            M11  le filet remet le repli plausible « vUV »        -> A SURVECU
+ *            M12  la premiere passe de refus disparait             -> attrapee, rien emis=1
+ *            M13  M11 + M12                                        -> attrapee, rien emis=0
+ *            M14  M12 + le filet d'AVANT le correctif (jeton)      -> attrapee, rien emis=0
+ *
+ *          M11 survit -- et AUCUN correctif du site ne peut la faire rougir : la passe 1
+ *          le couvre par construction. Le reflexe « un defaut par mutation » est bon, et
+ *          il a un angle mort exactement de la taille d'une seconde ligne de defense.
+ *
+ *          C'est le COUPLE M12 / M14 qui mesure le correctif : meme mutation de la passe
+ *          1, seul le filet change. Refus -> « rien emis=1 ». Jeton -> « rien emis=0 ».
+ *          Le correctif s'ACHETE au lieu de se croire.
+ *
+ *            -> Demande-toi : ce que je corrige est-il ATTEIGNABLE ? Si une autre garde
+ *               le couvre, la mutation qui le vise sera verte quoi que je fasse. Alors
+ *               mute LES DEUX, et compare les deux mutations entre elles -- pas au vert.
+ *
+ *          ⚠️ ET LA REGLE A UN SECOND TRANCHANT, RENCONTRE LE MEME JOUR SUR CE MEME
+ *          FILET : quand la mesure en couple existe enfin, elle peut MESURER MOINS QUE
+ *          CE QU'ON CROIT. Le banc distinguait « a-t-on emis ? » et rien d'autre : M13
+ *          (repli plausible) et M14 (jeton imprononcable) lui etaient INDISCERNABLES,
+ *          alors que c'est precisement la difference qui compte pour l'auteur. Il a
+ *          fallu un cas de plus -- `rang4/emis-credible-contre-emis-qui-echoue` -- pour
+ *          la voir, et ce cas a rendu un resultat que personne n'attendait : un repli
+ *          plausible ne produit pas une source PROCHE de la legitime, il produit
+ *          EXACTEMENT LA MEME. Il n'y a rien a comparer.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Materials/Graph/NkMatGraphTypes.h"
 #include "NKRenderer/Materials/Graph/NkMatGraphCompile.h"
 // Les numeros de binding du set materiau. En-tete SANS DEPENDANCE, fait pour

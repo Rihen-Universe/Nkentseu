@@ -1,12 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkMeshSculpt.cpp
+ * @brief Application d'un trait de brosse aux sommets d'un NkEditMesh.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkMeshSculpt.cpp
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @Brief   Application d'un trait de brosse aux sommets d'un NkEditMesh.
-// -----------------------------------------------------------------------------
 
 #include "NKRenderer/Tools/MeshSculpt/NkMeshSculpt.h"
 

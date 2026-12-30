@@ -1,17 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkFontDemo.cpp
-// Démo NKFont multi-backend — rendu de texte 2D
-//
-//   • Backends : OpenGL / Vulkan / DX11 / DX12 / Software / Metal
-//     sélection via : --backend=opengl|vulkan|dx11|dx12|sw|metal
-//   • Police   : --font=<chemin.ttf>  ou police système automatique
-//   • Rendu    : "RIHEN", "NKENTSEU", "Noge" en 2D avec alpha blending
-//   • Atlas    : Gray8 → RGBA8 uploadé comme texture GPU
-//   • ESC      : quitter
-//
-// Dépendances : NKFont, NKRHI, NKWindow, NKMath
-// =============================================================================
+/**
+ * @file NkFontDemo01.cpp
+ * @brief NkFontDemo.cpp
+ *        Démo NKFont multi-backend — rendu de texte 2D
+ * @details • Backends : OpenGL / Vulkan / DX11 / DX12 / Software / Metal
+ *              sélection via : --backend=opengl|vulkan|dx11|dx12|sw|metal
+ *            • Police   : --font=<chemin.ttf>  ou police système automatique
+ *            • Rendu    : "RIHEN", "NKENTSEU", "Noge" en 2D avec alpha blending
+ *            • Atlas    : Gray8 → RGBA8 uploadé comme texture GPU
+ *            • ESC      : quitter
+ *
+ *          Dépendances : NKFont, NKRHI, NKWindow, NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/NKMain.h"

@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkMaterialLibrary.cpp  — NKRenderer Phase G
-// =============================================================================
+/**
+ * @file NkMaterialLibrary.cpp
+ * @brief NKRenderer Phase G
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkMaterialLibrary.h"
 #include "NkMaterialSystem.h"
 #include "NKRenderer/Core/NkRendererResourcePath.h"

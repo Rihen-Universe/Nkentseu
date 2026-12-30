@@ -1,11 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkInvoke, d'après les cinq fragments de NkInvoke.h (a_compiler/NkInvoke.md)
-// rendus compilables : fonctions libres et lambdas, pointeurs de membres, invocation générique, fabrique de plugins,
-// adaptateur de rappels.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à invoquer.attendu.
-// Les fragments utilisaient std::string, std::unique_ptr, std::function, std::unordered_map, std::enable_if_t,
-// std::decay_t, std::cout et printf (bibliothèque standard, interdite) : NkString, NkUniquePtr, NkVector, NkEnableIf_t
-// et NkPrintln les remplacent, et le stockage de rappels se fait par un type qui garde le callable tel quel.
+/**
+ * @file invoquer.cpp
+ * @brief Exemple de la documentation (NKCore) : NkInvoke, d'après les cinq fragments de NkInvoke.h (a_compiler/NkInvoke.md)
+ *        rendus compilables : fonctions libres et lambdas, pointeurs de membres, invocation générique, fabrique de plugins,
+ *        adaptateur de rappels.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à invoquer.attendu.
+ *          Les fragments utilisaient std::string, std::unique_ptr, std::function, std::unordered_map, std::enable_if_t,
+ *          std::decay_t, std::cout et printf (bibliothèque standard, interdite) : NkString, NkUniquePtr, NkVector, NkEnableIf_t
+ *          et NkPrintln les remplacent, et le stockage de rappels se fait par un type qui garde le callable tel quel.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkInvoke.h"
 #include "NKCore/NkTraits.h"

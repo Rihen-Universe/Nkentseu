@@ -1,12 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkBrushRegistry.cpp
+ * @brief Implementation du registre des brosses.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkBrushRegistry.cpp
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @Brief   Implementation du registre des brosses.
-// -----------------------------------------------------------------------------
 
 #include "NKRenderer/Tools/MeshSculpt/NkBrushRegistry.h"
 

@@ -1,20 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    TestLoadFolderPile.cpp
-// @Brief   NkUIContentBrowser::LoadFolder ne pose plus son tableau de 2048 entrées (1,6 Mo) sur la pile.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-//  LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : LoadFolder déclare NkUIFileEntry entries[MAX_ASSETS], soit
-//  2048 x 800 octets, environ 1,6 Mo sur la pile : avec la pile de 1 Mo de Windows, l'appel déborde (le programme
-//  meurt sur un dépassement de pile, code 0xC00000FD).
-//
-//  CE QUE CE BANC MESURE : un fournisseur de fichiers factice note, dans son rappel list, l'adresse d'une variable
-//  locale ; l'écart avec une variable locale du banc donne la pile consommée par LoadFolder. Elle doit rester sous
-//  64 Kio. Avant la correction, le programme meurt avant même le rappel (ou l'écart dépasse 1,5 Mo) : rouge.
-//  Le banc vérifie aussi que les trois entrées factices sont bien copiées (nom, chemin, taille, dossier).
-// =============================================================================
+/**
+ * @file TestLoadFolderPile.cpp
+ * @brief NkUIContentBrowser::LoadFolder ne pose plus son tableau de 2048 entrées (1,6 Mo) sur la pile.
+ * @details LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : LoadFolder déclare NkUIFileEntry entries[MAX_ASSETS], soit
+ *          2048 x 800 octets, environ 1,6 Mo sur la pile : avec la pile de 1 Mo de Windows, l'appel déborde (le programme
+ *          meurt sur un dépassement de pile, code 0xC00000FD).
+ *
+ *          CE QUE CE BANC MESURE : un fournisseur de fichiers factice note, dans son rappel list, l'adresse d'une variable
+ *          locale ; l'écart avec une variable locale du banc donne la pile consommée par LoadFolder. Elle doit rester sous
+ *          64 Kio. Avant la correction, le programme meurt avant même le rappel (ou l'écart dépasse 1,5 Mo) : rouge.
+ *          Le banc vérifie aussi que les trois entrées factices sont bien copiées (nom, chemin, taille, dossier).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkUIBanc.h"
 

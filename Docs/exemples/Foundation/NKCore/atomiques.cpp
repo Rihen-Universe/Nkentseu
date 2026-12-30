@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkAtomic et NkSpinLock.
-// Un seul fil d'exécution ici, pour que la sortie soit toujours la même : ce qui est montré est l'API.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à atomiques.attendu.
+/**
+ * @file atomiques.cpp
+ * @brief Exemple de la documentation (NKCore) : NkAtomic et NkSpinLock.
+ *        Un seul fil d'exécution ici, pour que la sortie soit toujours la même : ce qui est montré est l'API.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à atomiques.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkAtomic.h"
 #include "NKCore/NkTypes.h"

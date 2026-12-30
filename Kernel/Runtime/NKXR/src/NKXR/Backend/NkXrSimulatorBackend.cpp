@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkXrSimulatorBackend.cpp
-// =============================================================================
-// Description :
-//   Implémentation du casque simulé : machine d'états, tracking souris/
-//   clavier horodaté avec vitesses, prédiction, espaces, actions.
-//
-// Caractéristiques :
-//   - La lecture des entrées vit dans WaitFrame : c'est l'instant OpenXR où
-//     le tracking est échantillonné, et ça garantit un échantillon par frame
-//     exactement (ni plus — dérive —, ni moins — poses figées).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkXrSimulatorBackend.cpp
+ * @brief Implémentation du casque simulé : machine d'états, tracking souris/
+ *        clavier horodaté avec vitesses, prédiction, espaces, actions.
+ * @details Caractéristiques :
+ *          - La lecture des entrées vit dans WaitFrame : c'est l'instant OpenXR où
+ *            le tracking est échantillonné, et ça garantit un échantillon par frame
+ *            exactement (ni plus — dérive —, ni moins — poses figées).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKXR/Backend/NkXrSimulatorBackend.h"
 #include "NKLogger/NkLog.h"

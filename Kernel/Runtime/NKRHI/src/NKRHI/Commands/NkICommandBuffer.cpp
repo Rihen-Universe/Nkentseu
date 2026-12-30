@@ -1,28 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkICommandBuffer.cpp
-//
-// Les CORPS PAR DEFAUT de `ClearBuffer` et `ClearTexture`.
-//
-// ⚠️ POURQUOI CE FICHIER EXISTE (2026-08-16).
-// `NkICommandBuffer::ClearBuffer` etait declare avec un corps VIDE et AUCUN des
-// six backends (Vulkan, DirectX11, DirectX12, OpenGL, Metal, Software) ne le
-// surchargeait. Tout appel etait donc un no-op *silencieux*, sur toutes les
-// plateformes. Deux appelants comptaient dessus — `NKRHI/Core/NkML.cpp:77`, qui
-// porte meme le commentaire « Init gradient a zero », et `:106` : ces tampons
-// n'etaient mis a zero nulle part.
-//
-// Le motif est plus general que ce bug : un virtuel a corps vide ne se distingue
-// pas d'un virtuel implemente, ni au point d'appel, ni a la lecture, ni au
-// commentaire. Le seul moyen de le distinguer est qu'il PARLE. C'est la meme
-// regle que « un parametre qui n'est pas honore est pire qu'un parametre absent :
-// l'absence force a chercher, la presence dispense de verifier ».
-//
-// Le corps est defini ICI plutot que dans l'en-tete pour ne pas tirer NKLogger
-// dans `NkICommandBuffer.h`, inclus par une trentaine d'applications.
-// =============================================================================
+/**
+ * @file NkICommandBuffer.cpp
+ * @brief Les CORPS PAR DEFAUT de `ClearBuffer` et `ClearTexture`.
+ * @details ⚠️ POURQUOI CE FICHIER EXISTE (2026-08-16).
+ *          `NkICommandBuffer::ClearBuffer` etait declare avec un corps VIDE et AUCUN des
+ *          six backends (Vulkan, DirectX11, DirectX12, OpenGL, Metal, Software) ne le
+ *          surchargeait. Tout appel etait donc un no-op *silencieux*, sur toutes les
+ *          plateformes. Deux appelants comptaient dessus — `NKRHI/Core/NkML.cpp:77`, qui
+ *          porte meme le commentaire « Init gradient a zero », et `:106` : ces tampons
+ *          n'etaient mis a zero nulle part.
+ *
+ *          Le motif est plus general que ce bug : un virtuel a corps vide ne se distingue
+ *          pas d'un virtuel implemente, ni au point d'appel, ni a la lecture, ni au
+ *          commentaire. Le seul moyen de le distinguer est qu'il PARLE. C'est la meme
+ *          regle que « un parametre qui n'est pas honore est pire qu'un parametre absent :
+ *          l'absence force a chercher, la presence dispense de verifier ».
+ *
+ *          Le corps est defini ICI plutot que dans l'en-tete pour ne pas tirer NKLogger
+ *          dans `NkICommandBuffer.h`, inclus par une trentaine d'applications.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRHI/Commands/NkICommandBuffer.h"
 
 #include "NKLogger/NkLog.h"

@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkPromise.h, le fichier des alias de compatibilité
-// nkentseu::NkPromise<T> et nkentseu::NkFuture<T>, d'après les fragments de a_compiler/NkPromise.md rendus
-// compilables : ancien et nouveau nom, alias de transition, vérification de type, fonction générique.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à promesse_alias.attendu.
+/**
+ * @file promesse_alias.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkPromise.h, le fichier des alias de compatibilité
+ *        nkentseu::NkPromise<T> et nkentseu::NkFuture<T>, d'après les fragments de a_compiler/NkPromise.md rendus
+ *        compilables : ancien et nouveau nom, alias de transition, vérification de type, fonction générique.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à promesse_alias.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkPromise.h"

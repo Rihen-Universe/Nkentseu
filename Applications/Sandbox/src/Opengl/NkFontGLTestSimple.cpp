@@ -1,14 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
- * @file    NkFontGLTestSimple.cpp
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief   Version simplifiée du test de rendu de texte OpenGL
+ * @file NkFontGLTestSimple.cpp
+ * @brief Version simplifiée du test de rendu de texte OpenGL
  *
- * Versions simplifiée qui bypassse NkTextShaper et teste directement:
- * 1. Rastérisation de glyphes
- * 2. Rendu via OpenGL
+ *        Versions simplifiée qui bypassse NkTextShaper et teste directement:
+ *        1. Rastérisation de glyphes
+ *        2. Rendu via OpenGL
  *
- * Basé sur l'approche d'ImGui adaptée pour NKFont
+ *        Basé sur l'approche d'ImGui adaptée pour NKFont
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #include <stdio.h>

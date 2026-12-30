@@ -1,14 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkParticleStoreGPU.cpp — stockage GPU des particules ordinaires (2026-09-05), voir le .h.
-// Chaîne de compilation du noyau copiée de NkIBLCompute::CompileKernel (le précédent) :
-// NkSL @stage(compute) -> GLSL, puis HLSL / SPIR-V / MSL selon le device ; refus dit.
-// Mêmes formules que NkParticleStoreCPU::Step (vie, gravité, position, rotation, couleur
-// et taille interpolées, couleur RGBA8 empaquetée) : les deux cibles doivent donner la
-// même image, c'est le témoin.
-// =============================================================================
+/**
+ * @file NkParticleStoreGPU.cpp
+ * @brief stockage GPU des particules ordinaires (2026-09-05), voir le .h.
+ * @details Chaîne de compilation du noyau copiée de NkIBLCompute::CompileKernel (le précédent) :
+ *          NkSL @stage(compute) -> GLSL, puis HLSL / SPIR-V / MSL selon le device ; refus dit.
+ *          Mêmes formules que NkParticleStoreCPU::Step (vie, gravité, position, rotation, couleur
+ *          et taille interpolées, couleur RGBA8 empaquetée) : les deux cibles doivent donner la
+ *          même image, c'est le témoin.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkParticleStoreGPU.h"
 #include "NkVFXSystem.h"
 #include "NkForceField.h"

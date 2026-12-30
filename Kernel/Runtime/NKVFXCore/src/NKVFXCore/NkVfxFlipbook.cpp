@@ -1,13 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkVfxFlipbook.cpp : les images animées d'une particule, quelle case de la planche et où (voir NkVfxFlipbook.h).
-// =============================================================================
-// Contre-épreuve du CODE (NK_WS_MUTATION) : `vfx-images-decalee` (sur la vie, l'image est décalée d'une case : la
-// première n'est jamais montrée) : I1 doit rougir.
-// =============================================================================
+/**
+ * @file NkVfxFlipbook.cpp
+ * @brief les images animées d'une particule, quelle case de la planche et où (voir NkVfxFlipbook.h).
+ * @details Contre-épreuve du CODE (NK_WS_MUTATION) : `vfx-images-decalee` (sur la vie, l'image est décalée d'une case : la
+ *          première n'est jamais montrée) : I1 doit rougir.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKVFXCore/NkVfxFlipbook.h"
 

@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKMemory) : compter la mémoire utilisée avec NkMemorySystem et les macros NK_MEM_*.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à suivi_memoire.attendu.
+/**
+ * @file suivi_memoire.cpp
+ * @brief Exemple de la documentation (NKMemory) : compter la mémoire utilisée avec NkMemorySystem et les macros NK_MEM_*.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à suivi_memoire.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKMemory/NKMemory.h"
 #include "NKCore/NkTypes.h"

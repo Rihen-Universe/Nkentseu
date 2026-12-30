@@ -1,20 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// DemoSkin.cpp  — Demo skinning GPU : charge un glTF skinne et l'anime.
-//
-// Charge un modele glTF 2.0 SKINNE (JOINTS_0/WEIGHTS_0 + skins[] + animations[])
-// via NkGLTFLoader, cree un mesh GPU au vertex layout NkVertexSkinned, evalue la
-// pose squelettique par frame (EvaluateGLTFPose), et soumet via SubmitSkinned.
-// Le vertex shader skin (Resources/.../Shaders/Skin/VK/skin.vert.vk.glsl) fait le
-// linear blend skinning sur GPU -> le mesh se DEFORME a l'ecran.
-//
-// Modele par defaut : Resources/Models/SimpleSkin/SimpleSkin.gltf
-//   (exemple canonique Khronos : strip vertical 2 joints qui se plie).
-// Override : NK_SKIN_MODEL=<chemin>.
-//
-// Preuve visuelle : la pose change dans le temps -> les pixels different entre
-// 2 instants. F12 (capture) si dispo, sinon observation directe.
-// =============================================================================
+/**
+ * @file DemoSkin.cpp
+ * @brief Demo skinning GPU : charge un glTF skinne et l'anime.
+ * @details Charge un modele glTF 2.0 SKINNE (JOINTS_0/WEIGHTS_0 + skins[] + animations[])
+ *          via NkGLTFLoader, cree un mesh GPU au vertex layout NkVertexSkinned, evalue la
+ *          pose squelettique par frame (EvaluateGLTFPose), et soumet via SubmitSkinned.
+ *          Le vertex shader skin (Resources/.../Shaders/Skin/VK/skin.vert.vk.glsl) fait le
+ *          linear blend skinning sur GPU -> le mesh se DEFORME a l'ecran.
+ *
+ *          Modele par defaut : Resources/Models/SimpleSkin/SimpleSkin.gltf
+ *            (exemple canonique Khronos : strip vertical 2 joints qui se plie).
+ *          Override : NK_SKIN_MODEL=<chemin>.
+ *
+ *          Preuve visuelle : la pose change dans le temps -> les pixels different entre
+ *          2 instants. F12 (capture) si dispo, sinon observation directe.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKRenderer/Mesh/NkGLTFMaterialBridge.h"

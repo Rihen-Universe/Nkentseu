@@ -1,26 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// DemoTexturesPBR.cpp — LA SCENE QUI CHARGE VRAIMENT DES TEXTURES
-//
-// Elle existe pour une raison precise, et c'est une raison de MESURE.
-//
-// `renderdemo --demo=2` ne charge qu'UN PNG de 256x256 : 1 ms. Mesurer le format
-// d'actif sur lui aurait donne « le gain est negligeable » — un chiffre juste sur
-// le mauvais sujet. La charge reelle du moteur, c'est un materiau PBR complet ou
-// un modele importe : dix cartes, 2048 et 4096 pixels de cote, 55 Mo de disque.
-// Cette demo charge exactement ça, par le chemin NORMAL du moteur
-// (`NkTextureLibrary::Load`), et imprime ce que ça a coute.
-//
-//   renderdemo --demo=20                      # cache actif (defaut)
-//   NK_TEX_CACHE=0 renderdemo --demo=20       # sans cache : le « avant »
-//   NK_MAXFRAMES=8 renderdemo --demo=20       # course courte, sortie propre
-//
-// La ligne « [TexturesPBR] CHARGEMENT » est le chiffre du lot : c'est le meme
-// binaire, la meme scene, le meme GPU des deux cotes — seul l'interrupteur
-// change. Les compteurs touches/manques/refus disent POURQUOI le chiffre est ce
-// qu'il est : un cache sature et un cache jamais consulte ont le meme temps de
-// service, et sans eux on ne saurait pas lequel on regarde.
-// =============================================================================
+/**
+ * @file DemoTexturesPBR.cpp
+ * @brief LA SCENE QUI CHARGE VRAIMENT DES TEXTURES
+ * @details Elle existe pour une raison precise, et c'est une raison de MESURE.
+ *
+ *          `renderdemo --demo=2` ne charge qu'UN PNG de 256x256 : 1 ms. Mesurer le format
+ *          d'actif sur lui aurait donne « le gain est negligeable » — un chiffre juste sur
+ *          le mauvais sujet. La charge reelle du moteur, c'est un materiau PBR complet ou
+ *          un modele importe : dix cartes, 2048 et 4096 pixels de cote, 55 Mo de disque.
+ *          Cette demo charge exactement ça, par le chemin NORMAL du moteur
+ *          (`NkTextureLibrary::Load`), et imprime ce que ça a coute.
+ *
+ *            renderdemo --demo=20                      # cache actif (defaut)
+ *            NK_TEX_CACHE=0 renderdemo --demo=20       # sans cache : le « avant »
+ *            NK_MAXFRAMES=8 renderdemo --demo=20       # course courte, sortie propre
+ *
+ *          La ligne « [TexturesPBR] CHARGEMENT » est le chiffre du lot : c'est le meme
+ *          binaire, la meme scene, le meme GPU des deux cotes — seul l'interrupteur
+ *          change. Les compteurs touches/manques/refus disent POURQUOI le chiffre est ce
+ *          qu'il est : un cache sature et un cache jamais consulte ont le meme temps de
+ *          service, et sans eux on ne saurait pas lequel on regarde.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 
 #include "NKRenderer/Core/NkTextureCache.h"

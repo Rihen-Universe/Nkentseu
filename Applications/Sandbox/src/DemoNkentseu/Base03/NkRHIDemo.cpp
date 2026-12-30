@@ -1,13 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkRHIDemo.cpp
-// Démo graphique : fenêtre NkWindow + OpenGL via GLAD
-//   • Figures 2D : triangle coloré, rectangle
-//   • Figures 3D : cube rotatif, sphère, plan (sol)
-//   • Éclairage  : Phong directionnel (ambiant + diffus + spéculaire)
-//   • Ombres     : shadow mapping directionnel (1024×1024)
-//   • Contrôles  : ESC = quitter, WASD = caméra, Flèches = lumière
-// =============================================================================
+/**
+ * @file NkRHIDemo.cpp
+ * @brief Démo graphique : fenêtre NkWindow + OpenGL via GLAD
+ *        • Figures 2D : triangle coloré, rectangle
+ *        • Figures 3D : cube rotatif, sphère, plan (sol)
+ *        • Éclairage  : Phong directionnel (ambiant + diffus + spéculaire)
+ *        • Ombres     : shadow mapping directionnel (1024×1024)
+ *        • Contrôles  : ESC = quitter, WASD = caméra, Flèches = lumière
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // ── Détection plateforme avant tout le reste ──────────────────────────────────
 #include "NKPlatform/NkPlatformDetect.h"

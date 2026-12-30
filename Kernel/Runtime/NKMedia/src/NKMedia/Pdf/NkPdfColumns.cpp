@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
-// NkPdfColumns.cpp — detection de gouttiere par projection sur l'axe x.
-//
+/**
+ * @file NkPdfColumns.cpp
+ * @brief detection de gouttiere par projection sur l'axe x.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Pdf/NkPdfColumns.h"
 #include "NKMedia/Pdf/NkPdfRaster.h"
 

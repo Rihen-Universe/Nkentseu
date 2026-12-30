@@ -1,49 +1,39 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKPATHTRACERCORE_H__
-#define __NKENTSEU_NKRENDERER_NKPATHTRACERCORE_H__
 /**
  * @file NkPathTracerCore.h
  * @brief Notre traceur de chemins sur le processeur, sur toutes les unités de calcul : l'image de « Rendre
  *        l'image ».
+ * @details Decision du coordinateur (09/11) apres la mesure : le temps reel ne fait pas la
+ *          lumiere d'une piece (correlation 0,18 a 0,33 contre Cycles), le traceur de
+ *          chemins la fait. Celui-ci est le NOTRE, sur processeur d'abord (le plus sur a
+ *          prouver), toutes les unites de calcul :
+ *            - BVH a decoupe par surface (SAH, 12 casiers ; MacDonald et Booth 1990) ;
+ *            - intersection de Moller et Trumbore (1997) ;
+ *            - estimateur de chemin avec lancer vers les lumieres (NEE) : soleil (disque de
+ *              0,53 deg), sources locales choisies par REECHANTILLONNAGE d'importance (RIS,
+ *              Talbot 2005 : 8 candidates tirees selon la puissance, une gardee selon sa
+ *              contribution estimee) ; ciel en degrade par echantillonnage de la BSDF ;
+ *            - BSDF : Lambert + micro-facettes GGX (Walter 2007) avec Fresnel de Schlick,
+ *              metal par F0 = albedo ; VERRE : dielectrique lisse n = 1,5 (Fresnel exact,
+ *              reflexion ou refraction tirees), et « verre mince » pour les rayons d'ombre
+ *              (transmission (1 - F) x teinte : le soleil et les lampes passent la vitre) ;
+ *            - roulette russe apres 3 rebonds, 8 rebonds au plus, ecretage des pics
+ *              indirects (borne ecrite) ;
+ *            - DEBRUITEUR ecrit ici : ondelette a trous a arretes preservees (Dammertz et
+ *              al. 2010), sur l'eclairement demodule (couleur / albedo), guide par albedo,
+ *              normale et variance de luminance ; 5 niveaux ;
+ *            - exposition EV100 (facteur 1000 / (1,2 x 2^EV), unites de scene = lux x 1e-3)
+ *              ou automatique (cle 0,18 sur la moyenne geometrique), ACES de Narkowicz (le
+ *              meme ajustement que pp_tonemap.frag.nksl), sRGB.
+ *          Il lit NkScArchviz (NkSceneArchviz.h) : la meme description que la reference.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkPathTracerCore.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LE TRACEUR DE CHEMINS DE « RENDRE L'IMAGE » (09/11/2026)
-// =============================================================================
-//  Decision du coordinateur (09/11) apres la mesure : le temps reel ne fait pas la
-//  lumiere d'une piece (correlation 0,18 a 0,33 contre Cycles), le traceur de
-//  chemins la fait. Celui-ci est le NOTRE, sur processeur d'abord (le plus sur a
-//  prouver), toutes les unites de calcul :
-//    - BVH a decoupe par surface (SAH, 12 casiers ; MacDonald et Booth 1990) ;
-//    - intersection de Moller et Trumbore (1997) ;
-//    - estimateur de chemin avec lancer vers les lumieres (NEE) : soleil (disque de
-//      0,53 deg), sources locales choisies par REECHANTILLONNAGE d'importance (RIS,
-//      Talbot 2005 : 8 candidates tirees selon la puissance, une gardee selon sa
-//      contribution estimee) ; ciel en degrade par echantillonnage de la BSDF ;
-//    - BSDF : Lambert + micro-facettes GGX (Walter 2007) avec Fresnel de Schlick,
-//      metal par F0 = albedo ; VERRE : dielectrique lisse n = 1,5 (Fresnel exact,
-//      reflexion ou refraction tirees), et « verre mince » pour les rayons d'ombre
-//      (transmission (1 - F) x teinte : le soleil et les lampes passent la vitre) ;
-//    - roulette russe apres 3 rebonds, 8 rebonds au plus, ecretage des pics
-//      indirects (borne ecrite) ;
-//    - DEBRUITEUR ecrit ici : ondelette a trous a arretes preservees (Dammertz et
-//      al. 2010), sur l'eclairement demodule (couleur / albedo), guide par albedo,
-//      normale et variance de luminance ; 5 niveaux ;
-//    - exposition EV100 (facteur 1000 / (1,2 x 2^EV), unites de scene = lux x 1e-3)
-//      ou automatique (cle 0,18 sur la moyenne geometrique), ACES de Narkowicz (le
-//      meme ajustement que pp_tonemap.frag.nksl), sRGB.
-//  Il lit NkScArchviz (NkSceneArchviz.h) : la meme description que la reference.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPATHTRACERCORE_H__
+#define __NKENTSEU_NKRENDERER_NKPATHTRACERCORE_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKRenderer/Tools/PathTracer/NkSceneArchviz.h"

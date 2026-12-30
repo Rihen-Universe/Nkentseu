@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Video/Containers/NkMp4H264Writer.cpp — muxer MP4 (ISOBMFF) H.264 (avc1).
-// ftyp (isom) + mdat (NAL longueur-préfixées) + moov (avc1/avcC + stbl + stss).
-// Boxes big-endian. Réutilise le motif ByteBuf/Box de NkMovWriter.
-// =============================================================================
+/**
+ * @file NkMp4H264Writer.cpp
+ * @brief muxer MP4 (ISOBMFF) H.264 (avc1).
+ *        ftyp (isom) + mdat (NAL longueur-préfixées) + moov (avc1/avcC + stbl + stss).
+ *        Boxes big-endian. Réutilise le motif ByteBuf/Box de NkMovWriter.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Video/Containers/NkMp4H264Writer.h"
 
 namespace nkentseu {

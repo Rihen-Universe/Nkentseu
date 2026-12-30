@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : les motifs (patterns) du formateur et les niveaux de log.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à motifs.attendu.
+/**
+ * @file motifs.cpp
+ * @brief Exemple de la documentation (NKLogger) : les motifs (patterns) du formateur et les niveaux de log.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à motifs.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLoggerFormatter.h"
 #include "NKLogger/NkLogMessage.h"

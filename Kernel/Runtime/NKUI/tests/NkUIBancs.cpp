@@ -1,13 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    NkUIBancs.cpp
-// @Brief   main() des bancs de NKUI : lance les bancs inscrits (tous, ou celui nommé en argument).
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-//  Code de sortie : 0 si tous les bancs lancés passent, 1 sinon, 2 si le nom donné n'existe pas.
-// =============================================================================
+/**
+ * @file NkUIBancs.cpp
+ * @brief main() des bancs de NKUI : lance les bancs inscrits (tous, ou celui nommé en argument).
+ * @details Code de sortie : 0 si tous les bancs lancés passent, 1 sinon, 2 si le nom donné n'existe pas.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkUIBanc.h"
 

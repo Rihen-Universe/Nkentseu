@@ -1,68 +1,68 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_ubo_mouillage.cpp — LA SONDE DU BLOC UNIFORME PARTAGÉ, et le témoin de la
-// formule de mouillage (2026-09-07, nuit).
-//
-// POURQUOI ELLE EXISTE. Brancher le mouillage sur le nuanceur PBR veut dire
-// agrandir `ObjectUBO`, un bloc std140 partagé par TOUT le rendu 3D et recopié à
-// la main dans huit endroits du C++ et dans une dizaine de fichiers de nuanceur.
-// Le dépôt a déjà payé quatre fois le même mécanisme (`NkGLTFNode::name` déclaré
-// deux fois) : deux branches ajoutent un membre à deux ENDROITS différents, git
-// ne voit aucun conflit, et la panne sort loin de sa cause. Ici la panne serait
-// pire que bruyante : elle serait SILENCIEUSE — un bloc dont la disposition
-// diverge d'un étage à l'autre ne provoque ni erreur ni avertissement, il rend
-// simplement des valeurs décalées.
-//
-// ⚠️ CE QUE CETTE SONDE PROUVE, ET CE QU'ELLE NE PROUVE PAS. Elle lit du TEXTE et
-// des sorties de GÉNÉRATEUR ; elle ne lance aucun GPU, n'ouvre aucune fenêtre et
-// ne lit aucun pixel. Elle prouve que les déclarations concordent et que la
-// formule écrite dans le nuanceur est celle qui est prouvée côté C++. Elle ne
-// prouve PAS que le pilote a exécuté quoi que ce soit. Cette limite est écrite
-// ici, dans l'en-tête de l'instrument, comme le corpus l'exige — pas dans un
-// document voisin.
-//
-// ⚠️ ET « ÇA COMPILE SUR LES QUATRE BACKENDS » NE PROUVE RIEN : le corpus le dit
-// noir sur blanc, `NkSLCompiler::Compile` vers GL/VK-GLSL/DX11/DX12 n'appelle
-// que le GÉNÉRATEUR. C'est pourquoi (u5) ne se contente pas de `success` : il
-// relit le bloc uniforme DANS LE TEXTE PRODUIT et vérifie sa séquence de types.
-// Un générateur qui perdrait un membre passerait `success` et tomberait ici.
-// Seule la cible SPIR-V traverse un vrai compilateur (glslang), et (u6) la lit
-// AU MOT MAGIQUE, jamais à `success` — un repli qui préserve `success` en
-// remettant du texte GLSL dans `bytecode` est un mensonge connu de ce dépôt.
-//
-// LES TÉMOINS :
-//   (u0) la sonde TROUVE son sujet (racine du dépôt, fichiers présents) — sinon
-//        elle ÉCHOUE. Une garde qui ne trouve pas son sujet doit échouer, jamais
-//        applaudir.
-//   (u1) la référence : 15 membres, séquence de types, 240 octets en std140.
-//   (u2) le C++ : `ObjectUBO` et les SEPT copies locales `ObjBlock` de
-//        NkRender3D.cpp portent la même séquence, et chacune porte sa garde de
-//        taille à 240.
-//   (u3) les DEUX nuanceurs VIVANTS (NkSL vert + frag) portent la même séquence.
-//   (u4) et ils portent les MÊMES NOMS de membres — règle GLSL du bloc partagé :
-//        deux étages qui déclarent le même bloc avec des noms différents ne lient
-//        pas. C'est le seul endroit où les noms comptent.
-//   (u5) les CINQ générateurs (GL, Vulkan-GLSL, DX11, DX12, MSL) réémettent le
-//        bloc avec la même séquence de types, LUE DANS LE TEXTE PRODUIT.
-//   (u6) la cible SPIR-V rend le mot magique 0x07230203.
-//   (u7) INVENTAIRE des déclarations MORTES : les copies qu'aucun chargeur
-//        n'ouvre. Elles sont COMPTÉES et NOMMÉES, et elles ne font pas rougir —
-//        les faire rougir masquerait les vraies.
-//   (w1) à sec, la formule de mouillage est l'IDENTITÉ EXACTE (bit pour bit).
-//   (w2) la forme RÉDUITE que le nuanceur calcule est ÉGALE à `NkApplyWetness`
-//        sur une grille — c'est ce qui transporte la preuve du C++ au GLSL.
-//   (w3) et le nuanceur écrit bien cette forme-là : la ligne est relue dans le
-//        fichier. Sans (w3), (w2) prouverait une formule que personne n'écrit.
-//
-// QUI EST « VIVANT », mesuré et non supposé — `NkShaderLibrary::LoadOrCompileVF`
-// cherche dans cet ordre : (1) Resources/NKRenderer/Shaders/PBR/NkSL/
-// pbr.{vert,frag}.nksl, (2) .../PBR/VK/pbr.{vert,frag}.vk.glsl, (3) les sources
-// embarquées kPBR_VS/kPBR_FS. Les deux fichiers de (1) existent, donc ce sont eux
-// qui tournent. Les dossiers PBR/GL, PBR/DX11, PBR/DX12, PBR/MSL ne sont ouverts
-// par PERSONNE : c'est le générateur NkSL qui produit ces langages.
-// =============================================================================
+/**
+ * @file test_ubo_mouillage.cpp
+ * @brief LA SONDE DU BLOC UNIFORME PARTAGÉ, et le témoin de la
+ *        formule de mouillage (2026-09-07, nuit).
+ * @details POURQUOI ELLE EXISTE. Brancher le mouillage sur le nuanceur PBR veut dire
+ *          agrandir `ObjectUBO`, un bloc std140 partagé par TOUT le rendu 3D et recopié à
+ *          la main dans huit endroits du C++ et dans une dizaine de fichiers de nuanceur.
+ *          Le dépôt a déjà payé quatre fois le même mécanisme (`NkGLTFNode::name` déclaré
+ *          deux fois) : deux branches ajoutent un membre à deux ENDROITS différents, git
+ *          ne voit aucun conflit, et la panne sort loin de sa cause. Ici la panne serait
+ *          pire que bruyante : elle serait SILENCIEUSE — un bloc dont la disposition
+ *          diverge d'un étage à l'autre ne provoque ni erreur ni avertissement, il rend
+ *          simplement des valeurs décalées.
+ *
+ *          ⚠️ CE QUE CETTE SONDE PROUVE, ET CE QU'ELLE NE PROUVE PAS. Elle lit du TEXTE et
+ *          des sorties de GÉNÉRATEUR ; elle ne lance aucun GPU, n'ouvre aucune fenêtre et
+ *          ne lit aucun pixel. Elle prouve que les déclarations concordent et que la
+ *          formule écrite dans le nuanceur est celle qui est prouvée côté C++. Elle ne
+ *          prouve PAS que le pilote a exécuté quoi que ce soit. Cette limite est écrite
+ *          ici, dans l'en-tête de l'instrument, comme le corpus l'exige — pas dans un
+ *          document voisin.
+ *
+ *          ⚠️ ET « ÇA COMPILE SUR LES QUATRE BACKENDS » NE PROUVE RIEN : le corpus le dit
+ *          noir sur blanc, `NkSLCompiler::Compile` vers GL/VK-GLSL/DX11/DX12 n'appelle
+ *          que le GÉNÉRATEUR. C'est pourquoi (u5) ne se contente pas de `success` : il
+ *          relit le bloc uniforme DANS LE TEXTE PRODUIT et vérifie sa séquence de types.
+ *          Un générateur qui perdrait un membre passerait `success` et tomberait ici.
+ *          Seule la cible SPIR-V traverse un vrai compilateur (glslang), et (u6) la lit
+ *          AU MOT MAGIQUE, jamais à `success` — un repli qui préserve `success` en
+ *          remettant du texte GLSL dans `bytecode` est un mensonge connu de ce dépôt.
+ *
+ *          LES TÉMOINS :
+ *            (u0) la sonde TROUVE son sujet (racine du dépôt, fichiers présents) — sinon
+ *                 elle ÉCHOUE. Une garde qui ne trouve pas son sujet doit échouer, jamais
+ *                 applaudir.
+ *            (u1) la référence : 15 membres, séquence de types, 240 octets en std140.
+ *            (u2) le C++ : `ObjectUBO` et les SEPT copies locales `ObjBlock` de
+ *                 NkRender3D.cpp portent la même séquence, et chacune porte sa garde de
+ *                 taille à 240.
+ *            (u3) les DEUX nuanceurs VIVANTS (NkSL vert + frag) portent la même séquence.
+ *            (u4) et ils portent les MÊMES NOMS de membres — règle GLSL du bloc partagé :
+ *                 deux étages qui déclarent le même bloc avec des noms différents ne lient
+ *                 pas. C'est le seul endroit où les noms comptent.
+ *            (u5) les CINQ générateurs (GL, Vulkan-GLSL, DX11, DX12, MSL) réémettent le
+ *                 bloc avec la même séquence de types, LUE DANS LE TEXTE PRODUIT.
+ *            (u6) la cible SPIR-V rend le mot magique 0x07230203.
+ *            (u7) INVENTAIRE des déclarations MORTES : les copies qu'aucun chargeur
+ *                 n'ouvre. Elles sont COMPTÉES et NOMMÉES, et elles ne font pas rougir —
+ *                 les faire rougir masquerait les vraies.
+ *            (w1) à sec, la formule de mouillage est l'IDENTITÉ EXACTE (bit pour bit).
+ *            (w2) la forme RÉDUITE que le nuanceur calcule est ÉGALE à `NkApplyWetness`
+ *                 sur une grille — c'est ce qui transporte la preuve du C++ au GLSL.
+ *            (w3) et le nuanceur écrit bien cette forme-là : la ligne est relue dans le
+ *                 fichier. Sans (w3), (w2) prouverait une formule que personne n'écrit.
+ *
+ *          QUI EST « VIVANT », mesuré et non supposé — `NkShaderLibrary::LoadOrCompileVF`
+ *          cherche dans cet ordre : (1) Resources/NKRenderer/Shaders/PBR/NkSL/
+ *          pbr.{vert,frag}.nksl, (2) .../PBR/VK/pbr.{vert,frag}.vk.glsl, (3) les sources
+ *          embarquées kPBR_VS/kPBR_FS. Les deux fichiers de (1) existent, donc ce sont eux
+ *          qui tournent. Les dossiers PBR/GL, PBR/DX11, PBR/DX12, PBR/MSL ne sont ouverts
+ *          par PERSONNE : c'est le générateur NkSL qui produit ces langages.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKFileSystem/NkFile.h"
 #include "NKMath/NkFunctions.h"
 #include "NKMath/NkWetnessMap.h"

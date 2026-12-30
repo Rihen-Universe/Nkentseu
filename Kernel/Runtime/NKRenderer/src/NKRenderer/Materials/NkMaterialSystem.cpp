@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkMaterialSystem.cpp  — NKRenderer v4.0
-// =============================================================================
+/**
+ * @file NkMaterialSystem.cpp
+ * @brief NKRenderer v4.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkMaterialSystem.h"
 
 // Les numeros de binding du set materiau, cites AUSSI par le banc qui lit le

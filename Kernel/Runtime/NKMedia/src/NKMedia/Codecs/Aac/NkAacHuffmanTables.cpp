@@ -1,12 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKMedia/Codecs/Aac/NkAacHuffmanTables.cpp - codebooks Huffman AAC-LC.
-// Donnees du standard ISO/IEC 14496-3 (obligatoires pour l'interoperabilite),
-// reconstruites en tuples (longueur, codeword, valeurs) et emises au format
-// Nkentseu. Aucun code tiers importe. 11 codebooks spectraux (index 1-11) +
-// codebook des facteurs d'echelle (index 0). Verifies : somme de Kraft = 1,
-// prefixe-libre, comptages conformes au standard.
-// =============================================================================
+/**
+ * @file NkAacHuffmanTables.cpp
+ * @brief codebooks Huffman AAC-LC.
+ * @details Donnees du standard ISO/IEC 14496-3 (obligatoires pour l'interoperabilite),
+ *          reconstruites en tuples (longueur, codeword, valeurs) et emises au format
+ *          Nkentseu. Aucun code tiers importe. 11 codebooks spectraux (index 1-11) +
+ *          codebook des facteurs d'echelle (index 0). Verifies : somme de Kraft = 1,
+ *          prefixe-libre, comptages conformes au standard.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Aac/NkAacHuffman.h"
 
 namespace nkentseu {

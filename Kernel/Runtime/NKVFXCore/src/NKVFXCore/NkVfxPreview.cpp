@@ -1,15 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkVfxPreview.cpp : l'aperçu d'un effet .nkvfx (voir NkVfxPreview.h) : l'instantané en forme close, le résumé,
-// l'effet neuf.
-// =============================================================================
-// Deux contre-épreuves du CODE vivent ici (NK_WS_MUTATION, la variable de tous les bancs) :
-//   - `vfx-apercu-immobile` : chaque particule reste à son point d'apparition (A2 doit rougir) ;
-//   - `vfx-apercu-premier-emetteur` : seul le premier émetteur est montré (A3 doit rougir).
-// =============================================================================
+/**
+ * @file NkVfxPreview.cpp
+ * @brief l'aperçu d'un effet .nkvfx (voir NkVfxPreview.h) : l'instantané en forme close, le résumé,
+ *        l'effet neuf.
+ * @details Deux contre-épreuves du CODE vivent ici (NK_WS_MUTATION, la variable de tous les bancs) :
+ *          - `vfx-apercu-immobile` : chaque particule reste à son point d'apparition (A2 doit rougir) ;
+ *          - `vfx-apercu-premier-emetteur` : seul le premier émetteur est montré (A3 doit rougir).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKVFXCore/NkVfxPreview.h"
 

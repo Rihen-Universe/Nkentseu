@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : le logger global (la macro logger), puis le registre de loggers nommés.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à global_et_registre.attendu.
+/**
+ * @file global_et_registre.cpp
+ * @brief Exemple de la documentation (NKLogger) : le logger global (la macro logger), puis le registre de loggers nommés.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à global_et_registre.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkRegistry.h" // avant NkLog.h : la macro logger de NkLog.h renomme tout mot « logger » qui suit
 #include "NKLogger/NkLog.h"

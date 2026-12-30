@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
-// NkPdfRaster.cpp — rasterisation de traces, anti-aliasee (voir NkPdfRaster.h).
-//
+/**
+ * @file NkPdfRaster.cpp
+ * @brief rasterisation de traces, anti-aliasee (voir NkPdfRaster.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Pdf/NkPdfRaster.h"
 
 namespace nkentseu {

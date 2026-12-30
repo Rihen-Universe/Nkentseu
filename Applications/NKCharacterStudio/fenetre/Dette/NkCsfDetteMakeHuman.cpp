@@ -1,5 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/fenetre/Dette/NkCsfDetteMakeHuman.cpp
-// (24/12/2026, nkavatar-createur-1) DETTE : notre lecteur des donnees CC0 (NKAvatar, dans NKCraft), compile ICI par
-// son chemin, sans etre deplace ni modifie, comme src/NKCharacterStudio/Dette/NkDetteMakeHuman.cpp.
+/**
+ * @file NkCsfDetteMakeHuman.cpp
+ * @brief (24/12/2026, nkavatar-createur-1) DETTE : notre lecteur des donnees CC0 (NKAvatar, dans NKCraft), compile ICI par
+ *        son chemin, sans etre deplace ni modifie, comme src/NKCharacterStudio/Dette/NkDetteMakeHuman.cpp.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAvatar/NkMakeHuman.cpp"

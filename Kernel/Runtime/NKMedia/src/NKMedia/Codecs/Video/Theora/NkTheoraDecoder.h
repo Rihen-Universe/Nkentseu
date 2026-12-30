@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine
-// =============================================================================
-
 /**
  * @file NkTheoraDecoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Décodeur vidéo Theora (Xiph.org, dérivé de VP3) écrit de zéro, conteneur Ogg compris.
  * @ingroup MediaModule
  * @note Écrit à la main depuis la spécification Theora I (Xiph.Org Foundation, 3 juin 2017) ; aucun code de libtheora
@@ -17,6 +9,8 @@
  *       modes de macrobloc, vecteurs de mouvement, qi par bloc, jetons DCT, dé-prédiction DC, IDCT 8x8 VP3 entière
  *       exacte au bit près, compensation de mouvement au plein et demi-pixel, filtre de boucle. Pixels YUV 4:2:0,
  *       4:2:2 et 4:4:4.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

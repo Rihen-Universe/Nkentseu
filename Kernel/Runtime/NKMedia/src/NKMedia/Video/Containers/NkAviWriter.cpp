@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Video/Containers/NkAviWriter.cpp — muxer AVI/RIFF from-scratch.
-// =============================================================================
+/**
+ * @file NkAviWriter.cpp
+ * @brief muxer AVI/RIFF from-scratch.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Video/Containers/NkAviWriter.h"
 
 namespace nkentseu {

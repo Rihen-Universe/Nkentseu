@@ -1,30 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkDbvh.h
-// =============================================================================
-// Description :
-//   L'arbre dynamique de boîtes englobantes (DBVH) : un arbre binaire de boîtes,
-//   rééquilibré à chaque insertion, qui sert de phase large PERSISTANTE.
-//
-// Caractéristiques :
-//   - Par indices (aucun pointeur brut) et une liste de nœuds libres ; inspiré de
-//     b2DynamicTree (Box2D), avec NkVector et NkAABB3D.
-//   - Insertion, mise à jour et retrait incrémentaux ; requêtes en O(log n) :
-//     Query (boîte) et RayCast.
-//   - Chaque feuille porte un `userId` (l'identifiant d'un corps, par exemple).
-//   - Les boîtes des feuilles sont GROSSIES d'une marge : un petit déplacement
-//     ne réinsère rien.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkDbvh.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'arbre dynamique de boîtes englobantes (DBVH), phase large persistante de NkWorld.
+ * @details Caractéristiques :
+ *          - Par indices (aucun pointeur brut) et une liste de nœuds libres ; inspiré de
+ *            b2DynamicTree (Box2D), avec NkVector et NkAABB3D.
+ *          - Insertion, mise à jour et retrait incrémentaux ; requêtes en O(log n) :
+ *            Query (boîte) et RayCast.
+ *          - Chaque feuille porte un `userId` (l'identifiant d'un corps, par exemple).
+ *          - Les boîtes des feuilles sont GROSSIES d'une marge : un petit déplacement
+ *            ne réinsère rien.
  * @ingroup CollisionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

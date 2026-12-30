@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKContainers) : NkVector, le tableau qui grandit.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à vecteur.attendu.
+/**
+ * @file vecteur.cpp
+ * @brief Exemple de la documentation (NKContainers) : NkVector, le tableau qui grandit.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à vecteur.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkPrint.h"

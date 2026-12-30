@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Video/Mpeg1/NkMpeg1Tables.cpp — tables MPEG-1 (ISO 11172-2).
-// =============================================================================
+/**
+ * @file NkMpeg1Tables.cpp
+ * @brief tables MPEG-1 (ISO 11172-2).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Video/Mpeg1/NkMpeg1Tables.h"
 
 namespace nkentseu {

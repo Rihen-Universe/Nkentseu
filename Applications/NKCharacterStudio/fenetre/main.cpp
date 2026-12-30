@@ -1,28 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/fenetre/main.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LA FENETRE DE NKCHARACTER STUDIO (24/12/2026)
-//
-// Rodolf a lance NKCharacterStudio.exe le 24/12 : une ligne de commande, aucune fenetre. Cette application est la
-// fenetre : la coquille du kit (NKEditorKit : panneaux ancrables, menus, palette, theme), une vue 3D du personnage
-// qu'on tourne a la souris, un curseur par parametre du corps et du visage, Fichier > Nouveau, Ouvrir, Enregistrer,
-// Enregistrer sous (.nkchar, le format du studio lu aussi par `NKCharacterStudio --visage`), Exporter le maillage.
-// Une cible A PART (NKCharacterStudioFenetre) : l'executable en ligne de commande et ses bancs ne changent pas.
-// Se lance depuis la racine Nkentseu\ (les donnees du studio y sont relatives). Voir fenetre/README.md.
-//
-// LES SONDES (aucune entree du systeme : tout passe par les rappels de la coquille ou par les verbes des menus)
-//   NK_CS_OUVRIR=<f.nkchar>                le personnage ouvert au demarrage (sinon personnage_defaut.nkchar)
-//   NK_EVENEMENTS=...                      le script d'evenements du kit ; points nommes : « @vue » (centre de la vue
-//                                          3D), « @vue_d » (100 px a droite), « @c_<id> », « @c_<id>_g », « @c_<id>_d »
-//                                          (le curseur du parametre id : sa poignee, 5 %, 95 % de sa piste)
-//   NK_CAPTURE_FENETRE=<n>:<f.png>[;...]   la fenetre entiere a l'image n (relecteur du dorsal)
-//   NK_CS_MAILLAGE=<n>:<f.obj>[;...]       le maillage courant ecrit a l'image n (instrument)
-//   NK_CS_ENREGISTRER=<n>:<f.nkchar>       Enregistrer sous a l'image n (le verbe du menu)
-//   NK_CS_RECHARGER=<n>:<f.nkchar>         Ouvrir a l'image n (le verbe du menu)
-//   NK_CS_QUITTER=<n>                      ferme a l'image n
-//   NK_CS_FENETRE_COUPER=<id>              contre-epreuve : ce curseur est debranche (NkCsfPersonnage.h)
-// -----------------------------------------------------------------------------
+/**
+ * @file main.cpp
+ * @brief LA FENETRE DE NKCHARACTER STUDIO (24/12/2026)
+ * @details Rodolf a lance NKCharacterStudio.exe le 24/12 : une ligne de commande, aucune fenetre. Cette application est la
+ *          fenetre : la coquille du kit (NKEditorKit : panneaux ancrables, menus, palette, theme), une vue 3D du personnage
+ *          qu'on tourne a la souris, un curseur par parametre du corps et du visage, Fichier > Nouveau, Ouvrir, Enregistrer,
+ *          Enregistrer sous (.nkchar, le format du studio lu aussi par `NKCharacterStudio --visage`), Exporter le maillage.
+ *          Une cible A PART (NKCharacterStudioFenetre) : l'executable en ligne de commande et ses bancs ne changent pas.
+ *          Se lance depuis la racine Nkentseu\ (les donnees du studio y sont relatives). Voir fenetre/README.md.
+ *
+ *          LES SONDES (aucune entree du systeme : tout passe par les rappels de la coquille ou par les verbes des menus)
+ *            NK_CS_OUVRIR=<f.nkchar>                le personnage ouvert au demarrage (sinon personnage_defaut.nkchar)
+ *            NK_EVENEMENTS=...                      le script d'evenements du kit ; points nommes : « @vue » (centre de la vue
+ *                                                   3D), « @vue_d » (100 px a droite), « @c_<id> », « @c_<id>_g », « @c_<id>_d »
+ *                                                   (le curseur du parametre id : sa poignee, 5 %, 95 % de sa piste)
+ *            NK_CAPTURE_FENETRE=<n>:<f.png>[;...]   la fenetre entiere a l'image n (relecteur du dorsal)
+ *            NK_CS_MAILLAGE=<n>:<f.obj>[;...]       le maillage courant ecrit a l'image n (instrument)
+ *            NK_CS_ENREGISTRER=<n>:<f.nkchar>       Enregistrer sous a l'image n (le verbe du menu)
+ *            NK_CS_RECHARGER=<n>:<f.nkchar>         Ouvrir a l'image n (le verbe du menu)
+ *            NK_CS_QUITTER=<n>                      ferme a l'image n
+ *            NK_CS_FENETRE_COUPER=<id>              contre-epreuve : ce curseur est debranche (NkCsfPersonnage.h)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKWindow/NKMain.h"
 #include "NKWindow/NKWindow.h"
 #include "NKEditorKit/NkFileDialog.h"

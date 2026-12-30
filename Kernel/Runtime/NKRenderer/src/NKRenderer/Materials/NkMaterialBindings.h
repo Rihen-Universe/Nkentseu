@@ -1,48 +1,41 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkMaterialBindings.h
+ * @brief Les numéros de liaison du jeu de descripteurs des matériaux (set 2), écrits en un seul endroit.
+ * @details Les numeros de binding du SET MATERIAU (set 2), en un seul endroit.
+ *
+ *          POURQUOI CE FICHIER EXISTE — un defaut MESURE le 2026-08-22
+ *            En ajoutant le masque par texture, j'ai voulu verifier que le temoin
+ *            Demo4..Demo8 saurait attraper une erreur de binding. J'ai donc ecrit
+ *            volontairement le descripteur sur le binding 10, ABSENT du layout.
+ *
+ *            Resultat : **aucune erreur, aucun avertissement, aucune ligne de journal, et
+ *            les cinq signatures identiques.** Le moteur ecrit sans broncher un
+ *            descripteur sur un binding que son propre layout ne declare pas. La texture
+ *            n'arrive jamais au shader, et rien ne le dit.
+ *
+ *            C'est la forme exacte de la regle deja inscrite au CLAUDE.md parent — « un
+ *            parametre qui n'est pas honore est pire qu'un parametre absent ». Un
+ *            parametre absent casse ; un parametre ignore rend une image plausible.
+ *
+ *            Tant que le RHI ne saura pas refuser ce cas, la parade est ici : **UN SEUL
+ *            nombre, cite par les DEUX cotes**. Le C++ construit son layout et ecrit ses
+ *            descripteurs avec ces constantes ; le banc `NkMatGraphCheck` lit le SHADER
+ *            sur le disque et compare le binding qu'il y trouve a la constante. Les deux
+ *            chemins se valident l'un l'autre — changer un seul cote met le banc au
+ *            rouge, ce que le temoin d'images ne sait pas faire.
+ *
+ *          AUCUNE DEPENDANCE, VOLONTAIREMENT. Ce fichier doit pouvoir etre inclus par un
+ *            banc console qui ne lie ni NKRenderer ni NKRHI. C'est ce qui rend la
+ *            verification croisee possible sans trainer un device.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKMATERIALBINDINGS_H__
 #define __NKENTSEU_NKRENDERER_NKMATERIALBINDINGS_H__
-
-/**
- * @file NkMaterialBindings.h
- * @brief Les numéros de liaison du jeu de descripteurs des matériaux (set 2), écrits en un seul endroit.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// -----------------------------------------------------------------------------
-// @File    NkMaterialBindings.h
-// @Brief   Les numeros de binding du SET MATERIAU (set 2), en un seul endroit.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// POURQUOI CE FICHIER EXISTE — un defaut MESURE le 2026-08-22
-//   En ajoutant le masque par texture, j'ai voulu verifier que le temoin
-//   Demo4..Demo8 saurait attraper une erreur de binding. J'ai donc ecrit
-//   volontairement le descripteur sur le binding 10, ABSENT du layout.
-//
-//   Resultat : **aucune erreur, aucun avertissement, aucune ligne de journal, et
-//   les cinq signatures identiques.** Le moteur ecrit sans broncher un
-//   descripteur sur un binding que son propre layout ne declare pas. La texture
-//   n'arrive jamais au shader, et rien ne le dit.
-//
-//   C'est la forme exacte de la regle deja inscrite au CLAUDE.md parent — « un
-//   parametre qui n'est pas honore est pire qu'un parametre absent ». Un
-//   parametre absent casse ; un parametre ignore rend une image plausible.
-//
-//   Tant que le RHI ne saura pas refuser ce cas, la parade est ici : **UN SEUL
-//   nombre, cite par les DEUX cotes**. Le C++ construit son layout et ecrit ses
-//   descripteurs avec ces constantes ; le banc `NkMatGraphCheck` lit le SHADER
-//   sur le disque et compare le binding qu'il y trouve a la constante. Les deux
-//   chemins se valident l'un l'autre — changer un seul cote met le banc au
-//   rouge, ce que le temoin d'images ne sait pas faire.
-//
-// AUCUNE DEPENDANCE, VOLONTAIREMENT. Ce fichier doit pouvoir etre inclus par un
-//   banc console qui ne lie ni NKRenderer ni NKRHI. C'est ce qui rend la
-//   verification croisee possible sans trainer un device.
-// -----------------------------------------------------------------------------
 
 namespace nkentseu {
 	namespace renderer {

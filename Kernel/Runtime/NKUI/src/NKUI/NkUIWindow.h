@@ -1,11 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// FICHIER: NkUIWindow.h
-// DESCRIPTION: Déclaration des fenêtres flottantes NkUI — titre, redimensionnement,
-//              déplacement, défilement, ordre Z.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkUIWindow.h
+ * @brief Fenêtres flottantes NkUI — titre, resize, move, scroll, z-order.
+ * @details Déclaration des fenêtres flottantes NkUI — titre, redimensionnement,
+ *          déplacement, défilement, ordre Z.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -17,12 +17,6 @@
  * Responsibility: Window manager data model and window API declarations.
  * Main data: Window state, z-order, move/resize flags and contracts.
  * Change this file when: Window interaction model or API shape changes.
- */
-
-/**
- * @File    NkUIWindow.h
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @Brief   Fenêtres flottantes NkUI — titre, resize, move, scroll, z-order.
  */
 
 #include "NKUI/NkUILayout.h"

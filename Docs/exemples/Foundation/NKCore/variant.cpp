@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkVariant, une valeur qui est d'UN type parmi plusieurs.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à variant.attendu.
+/**
+ * @file variant.cpp
+ * @brief Exemple de la documentation (NKCore) : NkVariant, une valeur qui est d'UN type parmi plusieurs.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à variant.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkVariant.h"
 #include "NKCore/NkTypes.h"

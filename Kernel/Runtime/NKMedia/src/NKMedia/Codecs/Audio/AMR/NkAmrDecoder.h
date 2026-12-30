@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkAmrDecoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Décodeur AMR-NB (Adaptive Multi-Rate narrowband, 8 kHz) écrit de zéro, et lecteur du format « #!AMR ».
  * @ingroup MediaModule
  * @note Algorithme écrit à la main depuis le texte de 3GPP TS 26.090 v18.0.0 (§ 5 quantification, § 6 synthèse,
@@ -17,6 +9,8 @@
  *       non exact au bit près face à la référence en virgule fixe. Conteneur : format de stockage RFC 4867. Les 8
  *       modes de 4,75 à 12,2 kbit/s sont décodés ; SID (FT 8) et NO_DATA (FT 15) rendent du silence (pas de bruit de
  *       confort TS 26.092).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

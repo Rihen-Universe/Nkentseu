@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkVoxelAOSystem.cpp — NKRenderer v5.0
-// =============================================================================
+/**
+ * @file NkVoxelAOSystem.cpp
+ * @brief NKRenderer v5.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkVoxelAOSystem.h"
 #include "NKRenderer/Core/NkLightLaw.h" // (21/12/2026) une seule loi pour l'image directe et le rebond
 #include "NKLogger/NkLog.h"

@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemples compilés de la page Docs/exemples/Runtime/NKGui/a_compiler/NkGuiWidgets.md :
-//   1. glisser-déposer d'une entité d'une liste vers une autre ;
-//   2. une table à trois colonnes.
-// Sans fenêtre : le contexte est piloté image par image, la souris est simulée par ctx.input.
-// Aucune bibliothèque standard (sortie par NkPrintln), aucun son, aucune fenêtre.
+/**
+ * @file widgets_glisser_table.cpp
+ * @brief Exemples compilés de la page Docs/exemples/Runtime/NKGui/a_compiler/NkGuiWidgets.md :
+ *        1. glisser-déposer d'une entité d'une liste vers une autre ;
+ *        2. une table à trois colonnes.
+ * @details Sans fenêtre : le contexte est piloté image par image, la souris est simulée par ctx.input.
+ *          Aucune bibliothèque standard (sortie par NkPrintln), aucun son, aucune fenêtre.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKGui/NKGui.h"
 #include "NKContainers/String/NkPrint.h"

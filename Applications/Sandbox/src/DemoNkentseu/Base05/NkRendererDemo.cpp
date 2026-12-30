@@ -1,26 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkRendererDemo.cpp
-// Exemple d'utilisation complet du NKRenderer.
-//
-// Démontre :
-//   • Initialisation du renderer
-//   • Chargement de modèles 3D (OBJ, GLB)
-//   • Matériaux PBR, Toon, Verre, Peau, Eau, Foliage, Émissif
-//   • Système de scène ECS (entités + composants)
-//   • Éclairage dynamique (directionnel, point, spot)
-//   • IBL (Image Based Lighting) depuis HDRI
-//   • Rendu 2D (formes, sprites, texte)
-//   • Texte 3D billboard et extrudé
-//   • Particules / VFX (feu, fumée, magie, pluie)
-//   • Trails
-//   • Post-processing (ACES tonemapping, bloom, SSAO, DOF, vignette)
-//   • Mode wireframe / vertex / normal (comme Blender)
-//   • Shadow mapping
-//   • Picking (sélection d'objet par clic)
-//   • Debug gizmos (axes, AABB, frustum)
-//   • Capture de frame (screenshot)
-// =============================================================================
+/**
+ * @file NkRendererDemo.cpp
+ * @brief Exemple d'utilisation complet du NKRenderer.
+ * @details Démontre :
+ *          • Initialisation du renderer
+ *          • Chargement de modèles 3D (OBJ, GLB)
+ *          • Matériaux PBR, Toon, Verre, Peau, Eau, Foliage, Émissif
+ *          • Système de scène ECS (entités + composants)
+ *          • Éclairage dynamique (directionnel, point, spot)
+ *          • IBL (Image Based Lighting) depuis HDRI
+ *          • Rendu 2D (formes, sprites, texte)
+ *          • Texte 3D billboard et extrudé
+ *          • Particules / VFX (feu, fumée, magie, pluie)
+ *          • Trails
+ *          • Post-processing (ACES tonemapping, bloom, SSAO, DOF, vignette)
+ *          • Mode wireframe / vertex / normal (comme Blender)
+ *          • Shadow mapping
+ *          • Picking (sélection d'objet par clic)
+ *          • Debug gizmos (axes, AABB, frustum)
+ *          • Capture de frame (screenshot)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/NKMain.h"
 #include "NKWindow/Core/NkWindow.h"

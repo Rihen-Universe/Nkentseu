@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemples compilés de la page a_compiler/NkArchetypeGraph.md : le graphe (EmptyId, GetOrCreate, Get, Count),
-// les transitions en cache (AddComponent, RemoveComponent), ForEachMatching, et le changement de composants d'une
-// entité (graphe + NkEntityIndex + MigrateFrom). Sortie comparée à ecs_graphe_archetypes.attendu.
+/**
+ * @file ecs_graphe_archetypes.cpp
+ * @brief Exemples compilés de la page a_compiler/NkArchetypeGraph.md : le graphe (EmptyId, GetOrCreate, Get, Count),
+ *        les transitions en cache (AddComponent, RemoveComponent), ForEachMatching, et le changement de composants d'une
+ *        entité (graphe + NkEntityIndex + MigrateFrom). Sortie comparée à ecs_graphe_archetypes.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKECS/Storage/NkArchetypeGraph.h"
 #include "NKECS/Storage/NkArchetype.h"

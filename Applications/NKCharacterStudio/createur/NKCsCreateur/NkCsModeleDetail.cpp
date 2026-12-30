@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/createur/NKCsCreateur/NkCsModeleDetail.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//  Le detail des cheveux modelises (lot 4) : nattes en tubes et atlas des meches. La methode est dans l'en-tete.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsModeleDetail.cpp
+ * @brief Le detail des cheveux modelises (lot 4) : nattes en tubes et atlas des meches. La methode est dans l'en-tete.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCsCreateur/NkCsModeleDetail.h"
 
 #include "NKContainers/String/NkString.h"

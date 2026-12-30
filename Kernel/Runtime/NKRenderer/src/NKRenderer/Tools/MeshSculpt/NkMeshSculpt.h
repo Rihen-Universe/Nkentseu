@@ -1,52 +1,44 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkMeshSculpt.h
+ * @brief La sculpture volumique : un trait de brosse appliqué aux sommets réels d'un NkEditMesh.
+ * @details LES DEUX MODES, ET CE QUI LES SEPARE VRAIMENT (le DESIGN.md de PixolSculpt ne
+ *          le disait pas -- il ne decrit que le premier) :
+ *
+ *            Sculpture 2.5D  -- mute un G-buffer en espace ECRAN (le « pixol »). Cout
+ *                               borne par la resolution. ⚠️ Le resultat N'EST PAS de la
+ *                               geometrie : il depend du point de vue, et tourner la
+ *                               camera ne revele rien, parce qu'il n'y a rien derriere.
+ *                               C'est un mode de maquette. Il vit dans Tools/PixolSculpt.
+ *            Sculpture (ici) -- deplace les SOMMETS d'un NkEditMesh. Survit a la
+ *                               rotation, s'exporte, s'annule comme un geste de la main.
+ *
+ *          ⚠️ POURQUOI CE MODULE VIT DANS NKRenderer ET NON DANS Noge
+ *             `Engine/Noge/src/Noge/Sculpt/NkSculpting.h` decrit deja cette sculpture --
+ *             mais contre `Noge::NkEditableMesh`, et NKCraft ne depend pas de Noge
+ *             (mesure du 19/09 : zero `#include "Noge/` dans toute l'application).
+ *             L'autorite de topologie du modeleur est `renderer::NkEditMesh`. Un module
+ *             de sculpture qui ne touche pas la structure que l'outil edite ne sert a
+ *             personne, si complet soit-il.
+ *
+ *          ⚠️ LA SOUDURE LOGIQUE, ET POURQUOI ELLE N'EST PAS UN DETAIL
+ *             Dans ce depot, « notre Vert EST un coin » : un cube porte 24 sommets pour
+ *             8 coins, parce que chaque copie porte la normale de SA face. Deplacer
+ *             chaque sommet le long de SA normale ECARTE les trois copies d'un coin --
+ *             le cube se DECHIRE, et le maillage gagne des bords la ou il n'y en avait
+ *             pas. Un maillage dense masque completement ce defaut (ses sommets sont
+ *             presque tous uniques) : c'est le cas defavorable, et c'est la raison pour
+ *             laquelle un cube de 8 coins vaut une sphere de 287 sommets comme banc.
+ *             On regroupe donc les sommets COINCIDENTS, on calcule UN deplacement par
+ *             groupe, et on l'applique a tous ses membres.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKMESHSCULPT_H__
 #define __NKENTSEU_NKRENDERER_NKMESHSCULPT_H__
-/**
- * @file NkMeshSculpt.h
- * @brief La sculpture volumique : un trait de brosse appliqué aux sommets réels d'un NkEditMesh.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkMeshSculpt.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @Brief   Sculpture VOLUMIQUE : appliquer un trait de brosse aux sommets reels
-//          d'un NkEditMesh.
-//
-// LES DEUX MODES, ET CE QUI LES SEPARE VRAIMENT (le DESIGN.md de PixolSculpt ne
-// le disait pas -- il ne decrit que le premier) :
-//
-//   Sculpture 2.5D  -- mute un G-buffer en espace ECRAN (le « pixol »). Cout
-//                      borne par la resolution. ⚠️ Le resultat N'EST PAS de la
-//                      geometrie : il depend du point de vue, et tourner la
-//                      camera ne revele rien, parce qu'il n'y a rien derriere.
-//                      C'est un mode de maquette. Il vit dans Tools/PixolSculpt.
-//   Sculpture (ici) -- deplace les SOMMETS d'un NkEditMesh. Survit a la
-//                      rotation, s'exporte, s'annule comme un geste de la main.
-//
-// ⚠️ POURQUOI CE MODULE VIT DANS NKRenderer ET NON DANS Noge
-//    `Engine/Noge/src/Noge/Sculpt/NkSculpting.h` decrit deja cette sculpture --
-//    mais contre `Noge::NkEditableMesh`, et NKCraft ne depend pas de Noge
-//    (mesure du 19/09 : zero `#include "Noge/` dans toute l'application).
-//    L'autorite de topologie du modeleur est `renderer::NkEditMesh`. Un module
-//    de sculpture qui ne touche pas la structure que l'outil edite ne sert a
-//    personne, si complet soit-il.
-//
-// ⚠️ LA SOUDURE LOGIQUE, ET POURQUOI ELLE N'EST PAS UN DETAIL
-//    Dans ce depot, « notre Vert EST un coin » : un cube porte 24 sommets pour
-//    8 coins, parce que chaque copie porte la normale de SA face. Deplacer
-//    chaque sommet le long de SA normale ECARTE les trois copies d'un coin --
-//    le cube se DECHIRE, et le maillage gagne des bords la ou il n'y en avait
-//    pas. Un maillage dense masque completement ce defaut (ses sommets sont
-//    presque tous uniques) : c'est le cas defavorable, et c'est la raison pour
-//    laquelle un cube de 8 coins vaut une sphere de 287 sommets comme banc.
-//    On regroupe donc les sommets COINCIDENTS, on calcule UN deplacement par
-//    groupe, et on l'applique a tous ses membres.
-// -----------------------------------------------------------------------------
 
 #include "NKRenderer/Mesh/NkEditMesh.h"
 #include "NKRenderer/Tools/MeshSculpt/NkBrushDesc.h"

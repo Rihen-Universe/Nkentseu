@@ -1,38 +1,33 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKPARTICLESTORE_H__
-#define __NKENTSEU_NKRENDERER_NKPARTICLESTORE_H__
 /**
  * @file NkParticleStore.h
  * @brief Le stockage de l'état des particules d'un émetteur, derrière une interface, avec la cible de
  *        simulation choisie par émetteur.
+ * @details Décision de Rodolf (04/09) : cible de simulation PAR ÉMETTEUR
+ *          (NkEmitterDesc::simTarget = AUTO | CPU | GPU), l'état derrière une interface
+ *          de stockage (CPU SoA / GPU SSBO), UN SEUL chemin de dessin. Le dessin ne
+ *          connaît que InstanceBuffer() + DrawCount() : un tampon de NkParticleInstance
+ *          (24 o, binding 1, par instance) et le nombre d'instances à tirer.
+ *
+ *          Qui décide QUI naît : toujours le CPU (formes d'émission, aléa, Burst) — une
+ *          seule sémantique de NkEmitterDesc pour les deux cibles ; le CPU pousse des
+ *          NkParticleBirth, jamais l'état.
+ *
+ *          Ce fichier livre le stockage CPU (SoA). Le stockage GPU (trois SSBO + noyau
+ *          NkSL, plan (B) dans Engine/Noge/DECISIONS_RODOLF.md) n'est PAS livré :
+ *          un émetteur qui le demande retombe sur le CPU et le DIT.
+ *
+ *          Un solveur (NkIParticleSolver) peut remplacer la gravité du stockage CPU par
+ *          ses propres forces avant l'intégration — c'est la porte d'entrée du SPH
+ *          (NkSPHSolver), sur le MÊME stockage, le MÊME dessin.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkParticleStore.h — le STOCKAGE de l'état des particules d'un émetteur (2026-09-04)
-//
-// Décision de Rodolf (04/09) : cible de simulation PAR ÉMETTEUR
-// (NkEmitterDesc::simTarget = AUTO | CPU | GPU), l'état derrière une interface
-// de stockage (CPU SoA / GPU SSBO), UN SEUL chemin de dessin. Le dessin ne
-// connaît que InstanceBuffer() + DrawCount() : un tampon de NkParticleInstance
-// (24 o, binding 1, par instance) et le nombre d'instances à tirer.
-//
-// Qui décide QUI naît : toujours le CPU (formes d'émission, aléa, Burst) — une
-// seule sémantique de NkEmitterDesc pour les deux cibles ; le CPU pousse des
-// NkParticleBirth, jamais l'état.
-//
-// Ce fichier livre le stockage CPU (SoA). Le stockage GPU (trois SSBO + noyau
-// NkSL, plan (B) dans Engine/Noge/DECISIONS_RODOLF.md) n'est PAS livré :
-// un émetteur qui le demande retombe sur le CPU et le DIT.
-//
-// Un solveur (NkIParticleSolver) peut remplacer la gravité du stockage CPU par
-// ses propres forces avant l'intégration — c'est la porte d'entrée du SPH
-// (NkSPHSolver), sur le MÊME stockage, le MÊME dessin.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPARTICLESTORE_H__
+#define __NKENTSEU_NKRENDERER_NKPARTICLESTORE_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKContainers/Sequential/NkVector.h"

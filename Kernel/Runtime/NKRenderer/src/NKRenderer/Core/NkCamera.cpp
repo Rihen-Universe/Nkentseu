@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkCamera.cpp  — NKRenderer v5.0
-// Implementations de NkCamera3D et NkCamera2D (derivees de NkCamera).
-// =============================================================================
+/**
+ * @file NkCamera.cpp
+ * @brief NKRenderer v5.0
+ *        Implementations de NkCamera3D et NkCamera2D (derivees de NkCamera).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkCamera.h"
 #include "NKMath/NKMath.h"
 #include <cstring>

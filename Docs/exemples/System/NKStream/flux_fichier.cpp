@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKStream) : NkFileStream, un flux sur un fichier (écrire, relire, ajouter, se déplacer).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à flux_fichier.attendu.
+/**
+ * @file flux_fichier.cpp
+ * @brief Exemple de la documentation (NKStream) : NkFileStream, un flux sur un fichier (écrire, relire, ajouter, se déplacer).
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à flux_fichier.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKStream/NkFileStream.h"
 #include "NKFileSystem/NkFile.h"

@@ -1,15 +1,7 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la
-// racine du dépôt
-// =============================================================================
-
 /**
  * @file NkLatex.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Extraction du texte d'une source LaTeX, en suivant ses \input et \include.
+ * @details racine du dépôt
  * @ingroup MediaModule
  * @note Pour les sciences, la source vaut mieux que le PDF : un PDF ne contient que des glyphes posés à des
  *       coordonnées, où une formule perd sa structure ; le .tex dit ce qu'elle est. Les titres deviennent des
@@ -19,6 +11,8 @@
  *       sinon que sa page de titre. Écart connu entre l'intention et le code : l'ancien en-tête disait les formules
  *       « conservées telles quelles », mais les commandes y sont retirées comme ailleurs (\frac{a}{b} disparaît,
  *       \int_0^1 devient _0^1).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #ifndef NK_MEDIA_LATEX_H

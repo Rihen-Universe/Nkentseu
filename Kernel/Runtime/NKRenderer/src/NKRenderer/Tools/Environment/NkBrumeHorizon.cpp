@@ -1,13 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Environment/NkBrumeHorizon.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// La couleur de la brume « horizon du ciel » (voir l'en-tête). Le calcul vient de NkRenduNoge.cpp (noge-rendu,
-// 01/12/2026), déplacé ici à l'identique.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkBrumeHorizon.cpp
+ * @brief La couleur de la brume « horizon du ciel » (voir l'en-tête). Le calcul vient de NkRenduNoge.cpp (noge-rendu,
+ *        01/12/2026), déplacé ici à l'identique.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Tools/Environment/NkBrumeHorizon.h"
 #include "NKRenderer/Tools/Environment/NkEnvironmentSystem.h"

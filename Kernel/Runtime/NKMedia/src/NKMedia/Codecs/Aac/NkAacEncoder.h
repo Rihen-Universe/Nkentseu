@@ -1,10 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-
 /**
  * @file NkAacEncoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un codeur AAC-LC minimal (ISO/IEC 14496-3), écrit le 23/10 pour le son du Direct de NKCode (le micro).
  * @ingroup MediaModule
  * @note Fenêtre longue seulement (ONLY_LONG_SEQUENCE, sinus), MDCT 2048 par repliement TDAC et DCT-IV par FFT de
@@ -14,6 +9,8 @@
  *       ffmpeg : une sinusoïde de 440 Hz revient à 440,0 Hz, à son niveau, rapport signal sur bruit 77,7 dB, sans
  *       décalage. La trame k code la fenêtre [bloc k, bloc k+1] : le décodeur en rend exactement le bloc k, au prix
  *       d'un bloc d'avance à l'encodage.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

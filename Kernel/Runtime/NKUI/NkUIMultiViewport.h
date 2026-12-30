@@ -1,52 +1,50 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUIMultiViewport.h
+ * @brief Système multi-viewport pour NkUI — fenêtres OS natives ou overlays flottants.
+ *
+ *        COMPORTEMENT :
+ *
+ *          Mode ACTIVÉ (enableMultiViewport = true) :
+ *            Quand une NkUIWindowState dockée sort du viewport principal (pos hors des
+ *            bounds [0, viewW] x [0, viewH]), elle devient un "viewport secondaire" :
+ *            - Une vraie fenêtre OS (NkWindow) est créée
+ *            - Elle a son propre NkUINKRHIBackend (swapchain dédié)
+ *            - Elle reçoit ses propres événements et les injecte dans NkUIInputState
+ *            - La fenêtre flottante NkUI est rendue dans ce viewport secondaire
+ *
+ *          Mode DÉSACTIVÉ (enableMultiViewport = false) :
+ *            Comportement standard — les fenêtres flottantes restent des overlays
+ *            dans le viewport principal, même hors des bounds visuels.
+ *
+ *        USAGE :
+ *
+ *          // Initialisation
+ *          NkUIMultiViewportManager mvp;
+ *          mvp.Init(device, swapchainRenderPass, api, &mainWindow, ctx.viewW, ctx.viewH);
+ *          mvp.SetEnabled(true); // activer/désactiver à chaud
+ *
+ *          // Boucle principale (avant BeginFrame UI)
+ *          mvp.BeginFrame(ctx, wm, dt, ctx.viewW, ctx.viewH);
+ *
+ *          // Rendu (après ctx.EndFrame())
+ *          mvp.Submit(ctx, wm); // rend dans chaque fenêtre OS secondaire
+ *
+ *          // Nettoyage
+ *          mvp.Destroy();
+ *
+ *        CONTRAINTES :
+ *          - NkWindow::Create() doit être capable de créer plusieurs fenêtres
+ *            (NkAppData::enableMultiWindow = true dans NkInitialize)
+ *          - Chaque viewport secondaire a son propre contexte GPU (device partagé)
+ *          - Max 16 viewports secondaires simultanés
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUIMULTIVIEWPORT_H__
 #define __NKENTSEU_NKUI_NKUIMULTIVIEWPORT_H__
-
-/**
- * @File    NkUIMultiViewport.h
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @Brief   Système multi-viewport pour NkUI — fenêtres OS natives ou overlays flottants.
- *
- * COMPORTEMENT :
- *
- *   Mode ACTIVÉ (enableMultiViewport = true) :
- *     Quand une NkUIWindowState dockée sort du viewport principal (pos hors des
- *     bounds [0, viewW] x [0, viewH]), elle devient un "viewport secondaire" :
- *     - Une vraie fenêtre OS (NkWindow) est créée
- *     - Elle a son propre NkUINKRHIBackend (swapchain dédié)
- *     - Elle reçoit ses propres événements et les injecte dans NkUIInputState
- *     - La fenêtre flottante NkUI est rendue dans ce viewport secondaire
- *
- *   Mode DÉSACTIVÉ (enableMultiViewport = false) :
- *     Comportement standard — les fenêtres flottantes restent des overlays
- *     dans le viewport principal, même hors des bounds visuels.
- *
- * USAGE :
- *
- *   // Initialisation
- *   NkUIMultiViewportManager mvp;
- *   mvp.Init(device, swapchainRenderPass, api, &mainWindow, ctx.viewW, ctx.viewH);
- *   mvp.SetEnabled(true); // activer/désactiver à chaud
- *
- *   // Boucle principale (avant BeginFrame UI)
- *   mvp.BeginFrame(ctx, wm, dt, ctx.viewW, ctx.viewH);
- *
- *   // Rendu (après ctx.EndFrame())
- *   mvp.Submit(ctx, wm); // rend dans chaque fenêtre OS secondaire
- *
- *   // Nettoyage
- *   mvp.Destroy();
- *
- * CONTRAINTES :
- *   - NkWindow::Create() doit être capable de créer plusieurs fenêtres
- *     (NkAppData::enableMultiWindow = true dans NkInitialize)
- *   - Chaque viewport secondaire a son propre contexte GPU (device partagé)
- *   - Max 16 viewports secondaires simultanés
- */
 
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkWindowConfig.h"

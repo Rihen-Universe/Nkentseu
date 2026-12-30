@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkVoxelVolume.cpp
+ * @brief NKRenderer v5.0  (Tools/Voxel/)
+ *        Creation reelle des storage images 3D (NK_UNORDERED_ACCESS) + import graph.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-// =============================================================================
-// NkVoxelVolume.cpp  — NKRenderer v5.0  (Tools/Voxel/)
-// Creation reelle des storage images 3D (NK_UNORDERED_ACCESS) + import graph.
-// =============================================================================
 #include "NKRenderer/Tools/Voxel/NkVoxelVolume.h"
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Core/NkDescs.h"

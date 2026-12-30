@@ -1,38 +1,35 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
 /**
  * @file NkGizmo.h
  * @brief Le gizmo de transformation 3D réutilisable (translation, rotation, échelle, multi-sélection), sans
  *        dépendance aux événements : l'application fournit caméra, cibles et entrée, et dessine par un rappel.
+ * @details NKRenderer Core
+ *
+ *          Gizmo de transformation 3D RÉUTILISABLE (façon Blender) : translate / rotate /
+ *          scale / combiné, poignées axe(1)/plan(2)/uniforme, orientation Global/Local/
+ *          Normal, MULTI-sélection (marqueur par objet + un seul gizmo au barycentre, ou
+ *          origines individuelles en Local), rendu OVERLAY.
+ *
+ *          DÉCOUPLÉ : aucune dépendance à NKEvent ni à NkRender3D. L'application fournit
+ *            - une caméra (SetCamera : position/cible/FOV/viewport),
+ *            - une liste de cibles (NkGizmoTarget : matrice de base + demi-extent + rayon),
+ *            - un état d'input (NkGizmoInput : souris + modificateurs),
+ *          et récupère le transform final via Apply(i, base). Le dessin passe par un simple
+ *          callback `drawLine(a, b, color)` (l'app le branche sur NkRender3D::DrawDebugLine
+ *          avec overlay=true, ou tout autre backend de lignes).
+ *
+ *          Usage type (dans la boucle de rendu de l'app) :
+ *            gizmo.SetCamera(camPos, camTarget, 60.f, w, h);
+ *            // construire targets[] (transforms de BASE, sans le décalage utilisateur)
+ *            for (i) dc.transform = gizmo.Apply(i, targets[i].base);   // draw
+ *            gizmo.Update(targets, count, input);                      // pick + drag
+ *            gizmo.Draw([&](NkVec3f a, NkVec3f b, NkVec4f c){ r3d->DrawDebugLine(a,b,c,0.f,true); });
+ *            // touches : TAB->gizmo.CycleMode(), N->gizmo.CycleOrientation(), Suppr->gizmo.ResetSelected()
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkGizmo.h — NKRenderer Core
-//
-// Gizmo de transformation 3D RÉUTILISABLE (façon Blender) : translate / rotate /
-// scale / combiné, poignées axe(1)/plan(2)/uniforme, orientation Global/Local/
-// Normal, MULTI-sélection (marqueur par objet + un seul gizmo au barycentre, ou
-// origines individuelles en Local), rendu OVERLAY.
-//
-// DÉCOUPLÉ : aucune dépendance à NKEvent ni à NkRender3D. L'application fournit
-//   - une caméra (SetCamera : position/cible/FOV/viewport),
-//   - une liste de cibles (NkGizmoTarget : matrice de base + demi-extent + rayon),
-//   - un état d'input (NkGizmoInput : souris + modificateurs),
-// et récupère le transform final via Apply(i, base). Le dessin passe par un simple
-// callback `drawLine(a, b, color)` (l'app le branche sur NkRender3D::DrawDebugLine
-// avec overlay=true, ou tout autre backend de lignes).
-//
-// Usage type (dans la boucle de rendu de l'app) :
-//   gizmo.SetCamera(camPos, camTarget, 60.f, w, h);
-//   // construire targets[] (transforms de BASE, sans le décalage utilisateur)
-//   for (i) dc.transform = gizmo.Apply(i, targets[i].base);   // draw
-//   gizmo.Update(targets, count, input);                      // pick + drag
-//   gizmo.Draw([&](NkVec3f a, NkVec3f b, NkVec4f c){ r3d->DrawDebugLine(a,b,c,0.f,true); });
-//   // touches : TAB->gizmo.CycleMode(), N->gizmo.CycleOrientation(), Suppr->gizmo.ResetSelected()
-// =============================================================================
+
+#pragma once
 #include "NkCamera.h" // NkVec3f / NkVec4f / NkMat4f / NkAngle (via NKMath)
 #include <cmath>
 #include <cstdlib> // getenv : le seul usage est le NEGATIF du correctif du 25/09,

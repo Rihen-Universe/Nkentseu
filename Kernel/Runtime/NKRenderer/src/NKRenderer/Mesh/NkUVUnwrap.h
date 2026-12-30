@@ -1,88 +1,82 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKUVUNWRAP_H__
-#define __NKENTSEU_NKRENDERER_NKUVUNWRAP_H__
 /**
  * @file NkUVUnwrap.h
  * @brief Le dépliage UV (LSCM) : découpe en îlots le long des coutures, coordonnées de texture, et mesure de la
  *        déformation.
+ * @details DEPLIAGE UV (LSCM) : decoupe un maillage en ilots le long de ses
+ *                   coutures, leur donne des coordonnees de texture, et MESURE ce que le
+ *                   depliage a deforme.
+ *
+ *          POURQUOI CE FICHIER, ET POURQUOI ICI
+ *            Sans UV, aucune peinture de texture n'est possible — ni dans NKCraft, ni
+ *            dans Noge, ni dans NKScena. Les trois attendent la meme operation, donc elle
+ *            vit dans le noyau, a cote du maillage qu'elle deplie, et PAS dans une
+ *            application.
+ *
+ *            Le plan de donnees existait deja et personne ne l'avait remarque :
+ *            `NkEditMesh::Vert` porte `uv` et `uv2`, et comme un Vert EST un coin dans ce
+ *            maillage (copies dupliquees par face, identite soudee reconstruite par
+ *            `canonOf`), ces UV sont deja DES UV PAR COIN — le modele de Blender, celui
+ *            qu'un depliage exige : un meme point de l'espace doit pouvoir porter deux UV
+ *            differentes de part et d'autre d'une couture.
+ *
+ *            Consequence sur laquelle ce fichier repose : la topologie du depliage ne se
+ *            lit PAS sur les indices de `Vert`, qui separent deja des coins confondus. Un
+ *            LSCM cable naivement sur les `Vert` deplierait un cube en 6 ilots QUELLES QUE
+ *            SOIENT les coutures — et le resultat aurait l'air correct. On passe donc par
+ *            `VertOwner`/`canonOf` pour la connexite, et les `Vert` ne servent qu'a PORTER
+ *            le resultat.
+ *
+ *          FORME DU CODE : DES FONCTIONS LIBRES
+ *            Ce n'est pas un gout : `NkEditMesh.h` (l.11-18) demande explicitement que les
+ *            operations avancees soient ecrites « comme FONCTIONS LIBRES operant sur
+ *            renderer::NkEditMesh, et NON via une structure demi-arete concurrente ». Une
+ *            deuxieme structure parallele a deja ete supprimee pour cette raison.
+ *
+ *          L'ALGORITHME
+ *            LSCM — Levy B., Petitjean S., Ray N., Maillot J., « Least Squares Conformal
+ *            Maps for Automatic Texture Atlas Generation », ACM SIGGRAPH 2002,
+ *            ACM Transactions on Graphics 21(3), pp. 362-371.
+ *
+ *            Choisi contre ABF++ (Sheffer et al. 2005) pour trois raisons, dont la
+ *            troisieme est la seule qui compte :
+ *              1. il est LINEAIRE (un seul systeme aux moindres carres, aucune iteration
+ *                 non lineaire qui puisse ne pas converger, aucune initialisation valide a
+ *                 fournir) ;
+ *              2. il tolere les triangles fins la ou une methode purement angulaire diverge ;
+ *              3. il rend la mesure de distorsion FALSIFIABLE : une surface developpable
+ *                 appartient au NOYAU de l'energie conforme, donc sur un quad plan
+ *                 l'energie minimale vaut exactement zero et la solution est l'isometrie.
+ *                 Si la distorsion mesuree n'est pas nulle sur un quad plan, ce n'est pas
+ *                 une tolerance d'algorithme — c'est un defaut. Un algorithme qui rendrait
+ *                 « presque zero » par nature aurait laisse une excuse.
+ *
+ *            Formulation. Chaque triangle est projete isometriquement dans son propre plan
+ *            en p1,p2,p3. Avec W_j = u_j + i.v_j et d_j = p_{j+2} - p_{j+1} (complexe,
+ *            indices modulo 3), la condition de Cauchy-Riemann d'une application affine
+ *            s'ecrit
+ *
+ *                somme_j ( W_j . d_j ) = 0
+ *
+ *            soit deux equations reelles par triangle, ponderees par 1/racine(aire) pour
+ *            l'invariance d'echelle. Le systeme est invariant par similitude (noyau de
+ *            dimension 4) : on FIXE DEUX sommets eloignes, ce qui retire exactement ces 4
+ *            degres de liberte. Les equations normales sont resolues par gradient conjugue
+ *            sur une matrice creuse en triplets (zero-STL, aucune allocation par iteration).
+ *
+ *          CE QUE CE FICHIER NE FAIT PAS
+ *            La peinture de texture, l'editeur UV a la souris, et l'empaquetage OPTIMAL des
+ *            ilots. `NkUVUnwrapParams::packIslands` range les ilots cote a cote en bandes,
+ *            sans aucune pretention d'optimalite : c'est ce qu'il faut pour que les ilots
+ *            ne se recouvrent pas, pas le PackIslands promis ailleurs.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// -----------------------------------------------------------------------------
-// @File    NkUVUnwrap.h
-// @Brief   DEPLIAGE UV (LSCM) : decoupe un maillage en ilots le long de ses
-//          coutures, leur donne des coordonnees de texture, et MESURE ce que le
-//          depliage a deforme.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// POURQUOI CE FICHIER, ET POURQUOI ICI
-//   Sans UV, aucune peinture de texture n'est possible — ni dans NKCraft, ni
-//   dans Noge, ni dans NKScena. Les trois attendent la meme operation, donc elle
-//   vit dans le noyau, a cote du maillage qu'elle deplie, et PAS dans une
-//   application.
-//
-//   Le plan de donnees existait deja et personne ne l'avait remarque :
-//   `NkEditMesh::Vert` porte `uv` et `uv2`, et comme un Vert EST un coin dans ce
-//   maillage (copies dupliquees par face, identite soudee reconstruite par
-//   `canonOf`), ces UV sont deja DES UV PAR COIN — le modele de Blender, celui
-//   qu'un depliage exige : un meme point de l'espace doit pouvoir porter deux UV
-//   differentes de part et d'autre d'une couture.
-//
-//   Consequence sur laquelle ce fichier repose : la topologie du depliage ne se
-//   lit PAS sur les indices de `Vert`, qui separent deja des coins confondus. Un
-//   LSCM cable naivement sur les `Vert` deplierait un cube en 6 ilots QUELLES QUE
-//   SOIENT les coutures — et le resultat aurait l'air correct. On passe donc par
-//   `VertOwner`/`canonOf` pour la connexite, et les `Vert` ne servent qu'a PORTER
-//   le resultat.
-//
-// FORME DU CODE : DES FONCTIONS LIBRES
-//   Ce n'est pas un gout : `NkEditMesh.h` (l.11-18) demande explicitement que les
-//   operations avancees soient ecrites « comme FONCTIONS LIBRES operant sur
-//   renderer::NkEditMesh, et NON via une structure demi-arete concurrente ». Une
-//   deuxieme structure parallele a deja ete supprimee pour cette raison.
-//
-// L'ALGORITHME
-//   LSCM — Levy B., Petitjean S., Ray N., Maillot J., « Least Squares Conformal
-//   Maps for Automatic Texture Atlas Generation », ACM SIGGRAPH 2002,
-//   ACM Transactions on Graphics 21(3), pp. 362-371.
-//
-//   Choisi contre ABF++ (Sheffer et al. 2005) pour trois raisons, dont la
-//   troisieme est la seule qui compte :
-//     1. il est LINEAIRE (un seul systeme aux moindres carres, aucune iteration
-//        non lineaire qui puisse ne pas converger, aucune initialisation valide a
-//        fournir) ;
-//     2. il tolere les triangles fins la ou une methode purement angulaire diverge ;
-//     3. il rend la mesure de distorsion FALSIFIABLE : une surface developpable
-//        appartient au NOYAU de l'energie conforme, donc sur un quad plan
-//        l'energie minimale vaut exactement zero et la solution est l'isometrie.
-//        Si la distorsion mesuree n'est pas nulle sur un quad plan, ce n'est pas
-//        une tolerance d'algorithme — c'est un defaut. Un algorithme qui rendrait
-//        « presque zero » par nature aurait laisse une excuse.
-//
-//   Formulation. Chaque triangle est projete isometriquement dans son propre plan
-//   en p1,p2,p3. Avec W_j = u_j + i.v_j et d_j = p_{j+2} - p_{j+1} (complexe,
-//   indices modulo 3), la condition de Cauchy-Riemann d'une application affine
-//   s'ecrit
-//
-//       somme_j ( W_j . d_j ) = 0
-//
-//   soit deux equations reelles par triangle, ponderees par 1/racine(aire) pour
-//   l'invariance d'echelle. Le systeme est invariant par similitude (noyau de
-//   dimension 4) : on FIXE DEUX sommets eloignes, ce qui retire exactement ces 4
-//   degres de liberte. Les equations normales sont resolues par gradient conjugue
-//   sur une matrice creuse en triplets (zero-STL, aucune allocation par iteration).
-//
-// CE QUE CE FICHIER NE FAIT PAS
-//   La peinture de texture, l'editeur UV a la souris, et l'empaquetage OPTIMAL des
-//   ilots. `NkUVUnwrapParams::packIslands` range les ilots cote a cote en bandes,
-//   sans aucune pretention d'optimalite : c'est ce qu'il faut pour que les ilots
-//   ne se recouvrent pas, pas le PackIslands promis ailleurs.
-// -----------------------------------------------------------------------------
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKUVUNWRAP_H__
+#define __NKENTSEU_NKRENDERER_NKUVUNWRAP_H__
 
 #include "NkEditMesh.h"
 

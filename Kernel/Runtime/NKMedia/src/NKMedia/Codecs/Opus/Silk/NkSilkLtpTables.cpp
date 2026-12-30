@@ -1,10 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKMedia/Codecs/Opus/Silk/NkSilkLtpTables.cpp
-// Tables pitch/LTP — GÉNÉRÉES depuis libopus (pitch_est_tables.c, tables_LTP.c,
-// tables_other.c). Contenu numérique bit-exact (vérifié par diff). Accès via
-// NkSilkLtpTables::*. Ne pas éditer à la main.
-// =============================================================================
+/**
+ * @file NkSilkLtpTables.cpp
+ * @brief Tables pitch/LTP — GÉNÉRÉES depuis libopus (pitch_est_tables.c, tables_LTP.c,
+ *        tables_other.c). Contenu numérique bit-exact (vérifié par diff). Accès via
+ *        NkSilkLtpTables::*. Ne pas éditer à la main.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSilkLtp.h"
 #include "NKCore/NkTypes.h"
 

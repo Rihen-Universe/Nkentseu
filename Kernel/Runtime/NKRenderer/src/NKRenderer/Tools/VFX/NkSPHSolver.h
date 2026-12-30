@@ -1,41 +1,38 @@
+/**
+ * @file NkSPHSolver.h
+ * @brief Le fluide SPH sur le stockage des particules : un émetteur dont le solveur est un NkSPHSolver.
+ * @details fluide SPH sur le stockage des particules (2026-09-04).
+ *          Rodolf : « si tu ne trouves pas, on crée. »
+ *
+ *          Un fluide = un émetteur dont NkEmitterDesc::solver pointe un NkSPHSolver :
+ *          le stockage CPU (NkParticleStoreCPU) l'appelle à la place de sa gravité, le
+ *          dessin (quad instancié, texture, mélange) ne change pas. Le solveur vit DU
+ *          CÔTÉ DU PROPRIÉTAIRE de l'état (NkVFXSystem) ; il déménagera avec le
+ *          stockage le jour où NKSimulation naît, sans toucher au dessin.
+ *
+ *          MÉTHODE : DFSPH (Bender & Koschier 2015), décision du 04/09 nuit après six
+ *          expériences sur le WCSPH explicite (voir DECISIONS) : le fluide s'éjectait au
+ *          lieu de se comprimer, pire à chaque cran de raideur, et restait immobile sans
+ *          gravité -- la formulation, pas le code. DFSPH n'a pas d'équation d'état :
+ *            1. voisinage (grille uniforme O(N), fantômes de paroi dans la même grille),
+ *               densité rho_i et facteur alpha_i = rho_i / (|sum m gradW|^2 + sum |m gradW|^2) ;
+ *            2. solveur de DIVERGENCE NULLE : kappa^v = (Drho/Dt) alpha / dt, corrige v ;
+ *            3. forces non-pression : XSPH (viscosité) et gravité ;
+ *            4. solveur de DENSITÉ CONSTANTE : rho* prédit -> kappa = (rho* - rho0) alpha / dt^2,
+ *               corrige v, itéré jusqu'à |rho* - rho0|/rho0 moyen < 0,1 % (borne d'itérations dite) ;
+ *            5. x += dt v. Pas de temps : CFL 0,4 h / vmax MESURÉ, sous-pas comptés.
+ *          Noyau cubique (SPlisHSPlasH) pour W et gradW -- un seul noyau, alpha cohérent.
+ *          Parois : particules fantômes (Akinci), deux couches fixes, jamais intégrées ;
+ *          le clamp de boîte n'est plus qu'un filet.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKSPHSOLVER_H__
 #define __NKENTSEU_NKRENDERER_NKSPHSOLVER_H__
-/**
- * @file NkSPHSolver.h
- * @brief Le fluide SPH sur le stockage des particules : un émetteur dont le solveur est un NkSPHSolver.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSPHSolver.h — fluide SPH sur le stockage des particules (2026-09-04).
-// Rodolf : « si tu ne trouves pas, on crée. »
-//
-// Un fluide = un émetteur dont NkEmitterDesc::solver pointe un NkSPHSolver :
-// le stockage CPU (NkParticleStoreCPU) l'appelle à la place de sa gravité, le
-// dessin (quad instancié, texture, mélange) ne change pas. Le solveur vit DU
-// CÔTÉ DU PROPRIÉTAIRE de l'état (NkVFXSystem) ; il déménagera avec le
-// stockage le jour où NKSimulation naît, sans toucher au dessin.
-//
-// MÉTHODE : DFSPH (Bender & Koschier 2015), décision du 04/09 nuit après six
-// expériences sur le WCSPH explicite (voir DECISIONS) : le fluide s'éjectait au
-// lieu de se comprimer, pire à chaque cran de raideur, et restait immobile sans
-// gravité -- la formulation, pas le code. DFSPH n'a pas d'équation d'état :
-//   1. voisinage (grille uniforme O(N), fantômes de paroi dans la même grille),
-//      densité rho_i et facteur alpha_i = rho_i / (|sum m gradW|^2 + sum |m gradW|^2) ;
-//   2. solveur de DIVERGENCE NULLE : kappa^v = (Drho/Dt) alpha / dt, corrige v ;
-//   3. forces non-pression : XSPH (viscosité) et gravité ;
-//   4. solveur de DENSITÉ CONSTANTE : rho* prédit -> kappa = (rho* - rho0) alpha / dt^2,
-//      corrige v, itéré jusqu'à |rho* - rho0|/rho0 moyen < 0,1 % (borne d'itérations dite) ;
-//   5. x += dt v. Pas de temps : CFL 0,4 h / vmax MESURÉ, sous-pas comptés.
-// Noyau cubique (SPlisHSPlasH) pour W et gradW -- un seul noyau, alpha cohérent.
-// Parois : particules fantômes (Akinci), deux couches fixes, jamais intégrées ;
-// le clamp de boîte n'est plus qu'un filet.
-// =============================================================================
 #include "NkParticleStore.h"
 #include "NkForceField.h"
 #include "NKMath/NkContactEvent.h" // les contacts PUBLIÉS (2026-09-06, §6.6 palier 1)

@@ -1,36 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkShaderIncludeResolver.h
+ * @brief Le préprocesseur des #include des shaders GLSL : il insère récursivement le contenu des fichiers inclus.
+ * @details M.5 Material Functions
+ *
+ *          Préprocesseur d'include pour shaders GLSL. Résout les directives :
+ *              #include "Include/NkFresnelSchlick.glsli"
+ *              #include <NkToonRamp.glsli>
+ *          en inlinant récursivement le contenu du fichier référencé.
+ *
+ *          Convention de recherche :
+ *            - Chemin absolu (commençant par "Resources/") : utilisé tel quel.
+ *            - Chemin commençant par "Include/" : relatif à "Resources/NKRenderer/Shaders/".
+ *            - Chemin nu (ex: "NkFresnelSchlick.glsli") : cherché dans
+ *              "Resources/NKRenderer/Shaders/Include/".
+ *
+ *          Anti-cycle : un Set des fichiers déjà inclus est tenu pendant la résolution
+ *          d'un même appel ; un fichier inclus 2 fois sera silencieusement skip.
+ *
+ *          Les fichiers .glsli ne contiennent ni #version ni void main() — uniquement
+ *          des fonctions/macros utilitaires GLSL réutilisables.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKSHADERINCLUDERESOLVER_H__
 #define __NKENTSEU_NKRENDERER_NKSHADERINCLUDERESOLVER_H__
-/**
- * @file NkShaderIncludeResolver.h
- * @brief Le préprocesseur des #include des shaders GLSL : il insère récursivement le contenu des fichiers inclus.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkShaderIncludeResolver.h  — M.5 Material Functions
-//
-// Préprocesseur d'include pour shaders GLSL. Résout les directives :
-//     #include "Include/NkFresnelSchlick.glsli"
-//     #include <NkToonRamp.glsli>
-// en inlinant récursivement le contenu du fichier référencé.
-//
-// Convention de recherche :
-//   - Chemin absolu (commençant par "Resources/") : utilisé tel quel.
-//   - Chemin commençant par "Include/" : relatif à "Resources/NKRenderer/Shaders/".
-//   - Chemin nu (ex: "NkFresnelSchlick.glsli") : cherché dans
-//     "Resources/NKRenderer/Shaders/Include/".
-//
-// Anti-cycle : un Set des fichiers déjà inclus est tenu pendant la résolution
-// d'un même appel ; un fichier inclus 2 fois sera silencieusement skip.
-//
-// Les fichiers .glsli ne contiennent ni #version ni void main() — uniquement
-// des fonctions/macros utilitaires GLSL réutilisables.
-// =============================================================================
 #include "NKCore/NkTypes.h"
 #include "NKContainers/String/NkString.h"
 #include "NKContainers/Sequential/NkVector.h"

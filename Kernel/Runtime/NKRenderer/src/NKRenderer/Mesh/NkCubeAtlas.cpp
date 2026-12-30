@@ -1,11 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkCubeAtlas.cpp  — NKRenderer (Mesh/)
-// =============================================================================
-// Le cube primitif et son depliage (voir NkCubeAtlas.h).
-// =============================================================================
+/**
+ * @file NkCubeAtlas.cpp
+ * @brief NKRenderer (Mesh/)
+ * @details Le cube primitif et son depliage (voir NkCubeAtlas.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Mesh/NkCubeAtlas.h"
 #include "NKPlatform/NkEnv.h" // NK_CUBE_MUTATION (contre-epreuves du banc (m13) de Nogee)
 

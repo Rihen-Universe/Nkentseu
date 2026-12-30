@@ -1,29 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// test_format.cpp : le banc du texte .nkvfx, écriture et lecture (critères F1 à F7).
-// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, 11/12/2026)
-// =============================================================================
-// LE BANC DU FORMAT .nkvfx v1. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce binaire, et deux
-// contre-épreuves du CODE vivent dans NkVfxFormat.cpp (variable NK_WS_MUTATION, la même pour tous les bancs) :
-//   F1 AU BIT : un système de trois émetteurs aux valeurs retorses (1/3, -0, 1e-7, dénormal, 3,4e38, NaN, infini)
-//      écrit puis relu rend chaque champ PORTÉ au bit près (un module absent n'a pas de ligne : ses réglages ne sont
-//      pas dans la description) ; NÉGATIF : un seul ulp changé est vu, et « 0.333333 » écrit à la
-//      main ne rend pas 1/3 ; CONTRE-ÉPREUVE : vfx-format-six-chiffres le rougit ;
-//   F2 À L'OCTET : écrire(lire(écrire(s))) = écrire(s), mêmes octets ; un texte non canonique (commentaires, espaces,
-//      CRLF, clés dans le désordre, « 0.30 », « +20 », « 2e1 ») se lit et se réécrit en la forme canonique, octets
-//      différents de l'entrée (la comparaison n'est pas vraie d'avance) ;
-//   F3 AU HASARD : 20 000 flottants finis tirés sur tous leurs bits : 0 écart au bit ; dans [1e-6, 1e6], aucun
-//      repli sur les bits (le décimal suffit) ; CONTRE-ÉPREUVE : vfx-format-six-chiffres le rougit ;
-//   F4 LISIBLE : l'émetteur par défaut s'écrit « vie min=0.6 max=1 » et « direction=1.5707963 » (le décimal le plus
-//      court), sans ligne de module absent ;
-//   F5 STRICT : onze textes fautifs échouent, chacun à SA ligne, et la sortie revient au défaut ; NÉGATIF : les mêmes
-//      textes corrigés passent (le refus vient de la faute) ; CONTRE-ÉPREUVE : vfx-format-laxiste le rougit ;
-//   F6 LE TAMPON : capacité juste = texte entier ; un octet de moins = 0 et chaîne vide, rien écrit au-delà de la
-//      capacité (sentinelles) ; nom interdit ou trop d'émetteurs = 0.
-// =============================================================================
+/**
+ * @file test_format.cpp
+ * @brief le banc du texte .nkvfx, écriture et lecture (critères F1 à F7).
+ *        (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, 11/12/2026)
+ * @details LE BANC DU FORMAT .nkvfx v1. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce binaire, et deux
+ *          contre-épreuves du CODE vivent dans NkVfxFormat.cpp (variable NK_WS_MUTATION, la même pour tous les bancs) :
+ *            F1 AU BIT : un système de trois émetteurs aux valeurs retorses (1/3, -0, 1e-7, dénormal, 3,4e38, NaN, infini)
+ *               écrit puis relu rend chaque champ PORTÉ au bit près (un module absent n'a pas de ligne : ses réglages ne sont
+ *               pas dans la description) ; NÉGATIF : un seul ulp changé est vu, et « 0.333333 » écrit à la
+ *               main ne rend pas 1/3 ; CONTRE-ÉPREUVE : vfx-format-six-chiffres le rougit ;
+ *            F2 À L'OCTET : écrire(lire(écrire(s))) = écrire(s), mêmes octets ; un texte non canonique (commentaires, espaces,
+ *               CRLF, clés dans le désordre, « 0.30 », « +20 », « 2e1 ») se lit et se réécrit en la forme canonique, octets
+ *               différents de l'entrée (la comparaison n'est pas vraie d'avance) ;
+ *            F3 AU HASARD : 20 000 flottants finis tirés sur tous leurs bits : 0 écart au bit ; dans [1e-6, 1e6], aucun
+ *               repli sur les bits (le décimal suffit) ; CONTRE-ÉPREUVE : vfx-format-six-chiffres le rougit ;
+ *            F4 LISIBLE : l'émetteur par défaut s'écrit « vie min=0.6 max=1 » et « direction=1.5707963 » (le décimal le plus
+ *               court), sans ligne de module absent ;
+ *            F5 STRICT : onze textes fautifs échouent, chacun à SA ligne, et la sortie revient au défaut ; NÉGATIF : les mêmes
+ *               textes corrigés passent (le refus vient de la faute) ; CONTRE-ÉPREUVE : vfx-format-laxiste le rougit ;
+ *            F6 LE TAMPON : capacité juste = texte entier ; un octet de moins = 0 et chaîne vide, rien écrit au-delà de la
+ *               capacité (sentinelles) ; nom interdit ou trop d'émetteurs = 0.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

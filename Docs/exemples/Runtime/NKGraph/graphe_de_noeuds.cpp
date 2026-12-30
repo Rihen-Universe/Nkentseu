@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKGraph) : un graphe de noeuds à sockets typées. Tu enregistres tes types, tu poses
-// des noeuds et des liens, tu lis la raison d'un refus, l'ordre d'évaluation, la validation, le fichier .nkgraph et
-// l'annulation. Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
-// graphe_de_noeuds.attendu.
+/**
+ * @file graphe_de_noeuds.cpp
+ * @brief Exemple de la documentation (NKGraph) : un graphe de noeuds à sockets typées. Tu enregistres tes types, tu poses
+ *        des noeuds et des liens, tu lis la raison d'un refus, l'ordre d'évaluation, la validation, le fichier .nkgraph et
+ *        l'annulation. Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
+ *        graphe_de_noeuds.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKGraph/NkNodeGraph.h"
 #include "NKContainers/String/NkPrint.h"

@@ -1,21 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Demo9_Glow2D.cpp  — Phase E Materials 2D (v0 pragmatique)
-//
-// Demontre la nouvelle pipeline Glow2D dans NkRender2D : sprite avec halo
-// radial additif parametrable. Plus tard (v1), ce sera unifie dans
-// NkMaterialSystem comme un template NK_MaterialType_Glow_2D.
-//
-// Affiche 3 sprites cote-a-cote :
-//   - gauche : sprite normal (DrawSprite classique)
-//   - centre : sprite avec glow rouge (intensite 1.5, power 3)
-//   - droite : sprite avec glow cyan (intensite 2.5, power 4)
-//
-// Touches :
-//   I/K : augmente/baisse intensite globale du glow
-//   U/J : augmente/baisse power (concentration au bord)
-//   H   : cycle couleur du glow
-// =============================================================================
+/**
+ * @file Demo9_Glow2D.cpp
+ * @brief Phase E Materials 2D (v0 pragmatique)
+ * @details Demontre la nouvelle pipeline Glow2D dans NkRender2D : sprite avec halo
+ *          radial additif parametrable. Plus tard (v1), ce sera unifie dans
+ *          NkMaterialSystem comme un template NK_MaterialType_Glow_2D.
+ *
+ *          Affiche 3 sprites cote-a-cote :
+ *            - gauche : sprite normal (DrawSprite classique)
+ *            - centre : sprite avec glow rouge (intensite 1.5, power 3)
+ *            - droite : sprite avec glow cyan (intensite 2.5, power 4)
+ *
+ *          Touches :
+ *            I/K : augmente/baisse intensite globale du glow
+ *            U/J : augmente/baisse power (concentration au bord)
+ *            H   : cycle couleur du glow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 #include "NKRenderer/Tools/Render2D/NkRender2D.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"

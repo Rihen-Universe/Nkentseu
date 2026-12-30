@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/src/NKCharacterStudio/NkCsValidateur.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Le validateur (06/12/2026) : voir NkCsValidateur.h. Sans la bibliotheque standard (regle de Rodolf).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsValidateur.cpp
+ * @brief Le validateur (06/12/2026) : voir NkCsValidateur.h. Sans la bibliotheque standard (regle de Rodolf).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCharacterStudio/NkCsValidateur.h"
 #include "NKCharacterStudio/NkCsRig.h"
 #include "NKCharacterStudio/Sources/NkSourceMakeHuman.h"

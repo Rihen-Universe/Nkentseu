@@ -1,15 +1,7 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la
-// racine du dépôt
-// =============================================================================
-
 /**
  * @file NkEpub.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Lecture du texte d'un livre EPUB (une archive ZIP de pages XHTML), et les briques ZIP réutilisées ailleurs.
+ * @details racine du dépôt
  * @ingroup MediaModule
  * @note Trois gestes sans bibliothèque extérieure : ouvrir le ZIP, décompresser les pages, retirer le balisage. Le
  *       fichier dépend de NKImage parce que la décompression DEFLATE du dépôt (NkDeflate) y a été écrite pour le PNG ;
@@ -17,6 +9,8 @@
  *       déplacement attend un moment calme. L'ordre des chapitres devrait venir du content.opf (la « spine ») ; on
  *       prend l'ordre du catalogue, qui le suit presque toujours. Des chapitres mélangés resteraient utilisables pour
  *       l'index, et gêneraient surtout l'entraînement, où la continuité d'un raisonnement compte.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #ifndef NK_MEDIA_EPUB_H

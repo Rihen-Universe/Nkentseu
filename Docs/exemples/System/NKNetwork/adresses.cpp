@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKNetwork) : NkAddress, une adresse réseau (hôte et port), sans rien envoyer.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à adresses.attendu.
+/**
+ * @file adresses.cpp
+ * @brief Exemple de la documentation (NKNetwork) : NkAddress, une adresse réseau (hôte et port), sans rien envoyer.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à adresses.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKNetwork/Transport/NkSocket.h"
 #include "NKContainers/String/NkString.h"

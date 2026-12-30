@@ -1,48 +1,47 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-//  NkRHIDemoText2.cpp  — VERSION CORRIGÉE
-//
-//  DIAGNOSTIC DES CRASHES (toutes causes racines identifiées et corrigées) :
-//  ─────────────────────────────────────────────────────────────────────────
-//
-//  CRASH #1 — Stack overflow dans drawText3D() / drawText2D()
-//  ──────────────────────────────────────────────────────────
-//  Cause   : NkShapeResult shape; déclaré LOCAL sur la stack.
-//            NkShapeResult = 256 lignes × 1024 glyphes × 88 octets = 22 Mo.
-//            Stack Windows = 1 Mo → crash silencieux AVANT le premier log.
-//  Preuve  : Le dernier log est "World matrix computed, calling drawText3D"
-//            mais JAMAIS le premier log de drawText3D() → crash dans le prologue.
-//  Fix     : mShapeResult2D et mShapeResult3D sont des MEMBRES de NkTextRenderer
-//            (sur le TAS). drawText2D/3D les réutilisent sans allocation stack.
-//
-//  CRASH #2 — NkShapeResult.mLines[256] trop grand
-//  ─────────────────────────────────────────────────
-//  Cause   : 256 lignes × 1024 glyphes par ligne = 262 144 NkShapedGlyph.
-//            Même sur le TAS, c'est 22 Mo par instance de NkShapeResult.
-//            Avec 2 instances membres (2D + 3D), ça fait 44 Mo supplémentaires.
-//  Fix     : Réduit à NK_MAX_LINES = 32 et NK_GLYPH_RUN_MAX_GLYPHS = 512.
-//            → NkShapeResult passe de 22 Mo à ~1.4 Mo. Toujours sur le TAS.
-//
-//  CRASH #3 — measureUtf8() crée aussi un NkShapeResult local
-//  ────────────────────────────────────────────────────────────
-//  Cause   : Dans les stats HUD, on appelait MeasureUtf8 via un NkTextShaper
-//            temporaire qui créait un NkShapeResult local dans son impl.
-//  Fix     : Mesure inline avec getMetrics() + strlen estimé.
-//            Ou réutilise le NkShapeResult membre déjà calculé.
-//
-//  CRASH #4 — NkFontLibraryDesc ignoré : atlas non initialisé
-//  ────────────────────────────────────────────────────────────
-//  Cause   : Init() utilise NkFontLibraryDesc mais n'appelle pas initAtlas()
-//            séparément. Vérifié dans NkFontLibrary.h : initAtlas() existe.
-//  Fix     : Ajout explicite de lib.initAtlas(atlasDesc) après init().
-//
-//  BONNE PRATIQUE — Compatibilité noms API (PascalCase vs camelCase)
-//  ──────────────────────────────────────────────────────────────────
-//  La démo originale utilisait : ShapeUtf8, MeasureUtf8, GetFace, GetGlyph…
-//  L'API réelle de NkFontLibrary.h utilise : shapeUtf8, measureUtf8, getFace…
-//  Fix : toutes les méthodes normalisées en camelCase.
-//
-// =============================================================================
+/**
+ * @file NkRHIDemoText.cpp
+ * @brief NkRHIDemoText2.cpp  — VERSION CORRIGÉE
+ * @details DIAGNOSTIC DES CRASHES (toutes causes racines identifiées et corrigées) :
+ *
+ *          CRASH #1 — Stack overflow dans drawText3D() / drawText2D()
+ *
+ *          Cause   : NkShapeResult shape; déclaré LOCAL sur la stack.
+ *                    NkShapeResult = 256 lignes × 1024 glyphes × 88 octets = 22 Mo.
+ *                    Stack Windows = 1 Mo → crash silencieux AVANT le premier log.
+ *          Preuve  : Le dernier log est "World matrix computed, calling drawText3D"
+ *                    mais JAMAIS le premier log de drawText3D() → crash dans le prologue.
+ *          Fix     : mShapeResult2D et mShapeResult3D sont des MEMBRES de NkTextRenderer
+ *                    (sur le TAS). drawText2D/3D les réutilisent sans allocation stack.
+ *
+ *          CRASH #2 — NkShapeResult.mLines[256] trop grand
+ *
+ *          Cause   : 256 lignes × 1024 glyphes par ligne = 262 144 NkShapedGlyph.
+ *                    Même sur le TAS, c'est 22 Mo par instance de NkShapeResult.
+ *                    Avec 2 instances membres (2D + 3D), ça fait 44 Mo supplémentaires.
+ *          Fix     : Réduit à NK_MAX_LINES = 32 et NK_GLYPH_RUN_MAX_GLYPHS = 512.
+ *                    → NkShapeResult passe de 22 Mo à ~1.4 Mo. Toujours sur le TAS.
+ *
+ *          CRASH #3 — measureUtf8() crée aussi un NkShapeResult local
+ *
+ *          Cause   : Dans les stats HUD, on appelait MeasureUtf8 via un NkTextShaper
+ *                    temporaire qui créait un NkShapeResult local dans son impl.
+ *          Fix     : Mesure inline avec getMetrics() + strlen estimé.
+ *                    Ou réutilise le NkShapeResult membre déjà calculé.
+ *
+ *          CRASH #4 — NkFontLibraryDesc ignoré : atlas non initialisé
+ *
+ *          Cause   : Init() utilise NkFontLibraryDesc mais n'appelle pas initAtlas()
+ *                    séparément. Vérifié dans NkFontLibrary.h : initAtlas() existe.
+ *          Fix     : Ajout explicite de lib.initAtlas(atlasDesc) après init().
+ *
+ *          BONNE PRATIQUE — Compatibilité noms API (PascalCase vs camelCase)
+ *
+ *          La démo originale utilisait : ShapeUtf8, MeasureUtf8, GetFace, GetGlyph…
+ *          L'API réelle de NkFontLibrary.h utilise : shapeUtf8, measureUtf8, getFace…
+ *          Fix : toutes les méthodes normalisées en camelCase.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // ── Plateforme ────────────────────────────────────────────────────────────────
 #include "NKPlatform/NkPlatformDetect.h"

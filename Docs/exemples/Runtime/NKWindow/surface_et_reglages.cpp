@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKWindow) : les hints de surface et les masques de réglages auditables.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à surface_et_reglages.attendu.
-// Aucune fenêtre n'est ouverte.
+/**
+ * @file surface_et_reglages.cpp
+ * @brief Exemple de la documentation (NKWindow) : les hints de surface et les masques de réglages auditables.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à surface_et_reglages.attendu.
+ *        Aucune fenêtre n'est ouverte.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkSurfaceHint.h"
 #include "NKWindow/Core/NkWindowAudit.h"

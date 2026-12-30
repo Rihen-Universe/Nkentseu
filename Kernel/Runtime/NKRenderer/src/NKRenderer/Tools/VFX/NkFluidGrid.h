@@ -1,95 +1,90 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKFLUIDGRID_H__
-#define __NKENTSEU_NKRENDERER_NKFLUIDGRID_H__
 /**
  * @file NkFluidGrid.h
  * @brief La fumée : un fluide eulérien sur grille 3D (advection semi-lagrangienne puis projection de la
  *        pression).
+ * @details MÉTHODE : Jos STAM, « Stable Fluids », SIGGRAPH 1999, p. 121-128 — advection
+ *          SEMI-LAGRANGIENNE (inconditionnellement stable) + PROJECTION de pression
+ *          (décomposition de Helmholtz-Hodge, § 2.3 : on retranche le gradient du champ
+ *          de pression qui annule la divergence). Flottabilité et champs de fumée :
+ *          Ronald FEDKIW, Jos STAM, Henrik Wann JENSEN, « Visual Simulation of Smoke »,
+ *          SIGGRAPH 2001, p. 15-22 — équation (8) :
+ *              f_flottabilité = -alpha * s * ŷ + beta * (T - T_ambiante) * ŷ
+ *          où s est la densité de fumée et T la température.
+ *
+ *          ⚠️ CE QUE CE FICHIER N'EST PAS : `NkGrid3D` (NKRHI/Tools/Grid3D) est la GRILLE
+ *          DE SOL DU VIEWPORT (lignes, axes, fondu) — un décor, pas un solveur. Le nom
+ *          est le même, l'objet n'a rien à voir. Mesuré le 05/09 avant d'écrire ici.
+ *
+ *          ⚠️ POURQUOI PAS LE NOYAU DE PROJECTION DU DFSPH : mesuré le 05/09 (§ « ce qui
+ *          existe »). `NkSPHSolver` n'expose AUCUN solveur de Poisson réutilisable — sa
+ *          « projection » DFSPH est une correction de vitesse par facteur alpha_i sur des
+ *          listes de VOISINES, écrite en ligne dans `StepOnce`, sans matrice ni
+ *          Laplacien. Ici la discrétisation est un Laplacien à 6 voisins sur grille
+ *          régulière : c'est un AUTRE opérateur. Le partage sera le stockage GPU (SSBO),
+ *          pas le noyau. Dit plutôt que supposé.
+ *
+ *          GRILLE : COLOCALISEE (tout au centre de cellule, comme le code de référence de
+ *          Stam), (nx+2) x (ny+2) x (nz+2) — une COUCHE DE BORD sur chaque face. La
+ *          POPULATION que les témoins comptent est l'INTÉRIEUR : nx*ny*nz cellules. La
+ *          résolution est pilotée par `cellSize` (m), jamais par un nombre figé.
+ *
+ *          🔴 CE QUE LA GRILLE COLOCALISEE COUTE, MESURE LE 05/09 — a lire avant de croire
+ *          qu'un solveur de pression qui converge rend la divergence nulle.
+ *          La projection resout lap(p) = -div avec le Laplacien a 6 voisins de PAS 1.
+ *          Mais quand on retranche le gradient CENTRE, la divergence CENTREE de la
+ *          vitesse corrigee fait apparaitre p[i+2] - 2p[i] + p[i-2] : un Laplacien de
+ *          PAS 2. Les deux operateurs ne sont pas le meme -- la grille se decouple en
+ *          sous-reseaux pair/impair (le mode « damier » classique). CONSEQUENCE MESUREE :
+ *          on a force le solveur a converger 78 fois plus loin (residu max 3,175e-6 ->
+ *          4,075e-8 m/s, 35 -> 180 balayages, puis 4 000 balayages), et le rapport
+ *          |div|*h / |u| n'a PAS bouge : 5,4084 % -> 5,4070 % -> 5,4070 %. Le temoin (b)
+ *          est donc ROUGE par la DISCRETISATION, pas par le solveur, et une iteration de
+ *          plus n'y changera rien. Le correctif est nomme et NON FAIT : la grille
+ *          DECALEE (MAC) de Harlow & Welch, « Numerical Calculation of Time-Dependent
+ *          Viscous Incompressible Flow of Fluid with Free Surface », Physics of Fluids 8,
+ *          1965, p. 2182-2189 -- ou la divergence et le Laplacien sont adjoints exacts.
+ *          C'est la grille qu'utilise Fedkiw, Stam & Jensen 2001 ; le code de
+ *          demonstration de Stam 1999, lui, est colocalise comme ici.
+ *
+ *          📌 LA BASCULE EST PRE-ENREGISTREE (2026-09-07) : seuils, controles d'instrument
+ *          a refaire dans le nouveau repere, et liste des temoins qui DOIVENT changer de
+ *          valeur -- tout est ecrit AVANT la premiere ligne de code, dans
+ *          PLAN_GRILLE_MAC.md, a cote de ce fichier. Ce qui ne traverse pas un renvoi et
+ *          doit donc etre lu ICI, ce sont les DEUX choses qui decident :
+ *            (1) LE CRITERE DECISIF. Sur une grille decalee, l'operateur de divergence et
+ *                le Laplacien de pression sont ADJOINTS EXACTS : la divergence residuelle
+ *                cesse d'avoir un plancher de discretisation et devient bornee par la
+ *                TOLERANCE. Donc la contre-epreuve du plancher DOIT CHANGER DE VERDICT --
+ *                resserrer la tolerance doit faire BOUGER le rapport, ce qu'elle ne fait
+ *                pas aujourd'hui. Seuil fixe d'avance : rapport(200,1e-4)/rapport(4000,
+ *                1e-8) >= 10, alors qu'il vaut 1,00013 (eps=0) et 1,00005 (eps=8) ici.
+ *            (2) CE QU'ELLE NE CORRIGE PAS : la MASSE. L'advection reste
+ *                semi-lagrangienne a interpolation trilineaire, et la perte de 45,9 % est
+ *                SPATIALE (mesure : diviser le pas de temps par 4 ne la change pas).
+ *                Promettre que la grille decalee la repare serait promettre ce qu'on ne
+ *                livre pas ; son correctif reste l'advection conservative en flux.
+ *          (Hypothese ECARTEE en chemin : « c'est la couche collee aux parois ». Faux --
+ *          mesure sur l'interieur STRICT, qui ne touche aucune paroi : 0,417 % contre
+ *          0,389 % sur tout l'interieur. Le defaut est partout, pas au bord.)
+ *
+ *          ORDRE D'UN PAS (Stam 1999, § 2.2, adapté fumée par Fedkiw 2001) :
+ *            1. sources (densité, température, carburant)   — Emit*()
+ *            2. forces  : flottabilité (Fedkiw eq. 8) + gravité de la fumée froide
+ *            3. advection de la VITESSE (semi-lagrangienne)
+ *            4. PROJECTION (Poisson, Gauss-Seidel, résidu et itérations MESURÉS)
+ *            5. advection des SCALAIRES (densité, température, carburant)
+ *            6. dissipation
+ *
+ *          ZÉRO STL : NkVector (NKContainers), fonctions de NKMath. Aucun std::.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkFluidGrid.h — FUMÉE : fluide EULÉRIEN sur grille 3D (2026-09-05).
-//
-// MÉTHODE : Jos STAM, « Stable Fluids », SIGGRAPH 1999, p. 121-128 — advection
-// SEMI-LAGRANGIENNE (inconditionnellement stable) + PROJECTION de pression
-// (décomposition de Helmholtz-Hodge, § 2.3 : on retranche le gradient du champ
-// de pression qui annule la divergence). Flottabilité et champs de fumée :
-// Ronald FEDKIW, Jos STAM, Henrik Wann JENSEN, « Visual Simulation of Smoke »,
-// SIGGRAPH 2001, p. 15-22 — équation (8) :
-//     f_flottabilité = -alpha * s * ŷ + beta * (T - T_ambiante) * ŷ
-// où s est la densité de fumée et T la température.
-//
-// ⚠️ CE QUE CE FICHIER N'EST PAS : `NkGrid3D` (NKRHI/Tools/Grid3D) est la GRILLE
-// DE SOL DU VIEWPORT (lignes, axes, fondu) — un décor, pas un solveur. Le nom
-// est le même, l'objet n'a rien à voir. Mesuré le 05/09 avant d'écrire ici.
-//
-// ⚠️ POURQUOI PAS LE NOYAU DE PROJECTION DU DFSPH : mesuré le 05/09 (§ « ce qui
-// existe »). `NkSPHSolver` n'expose AUCUN solveur de Poisson réutilisable — sa
-// « projection » DFSPH est une correction de vitesse par facteur alpha_i sur des
-// listes de VOISINES, écrite en ligne dans `StepOnce`, sans matrice ni
-// Laplacien. Ici la discrétisation est un Laplacien à 6 voisins sur grille
-// régulière : c'est un AUTRE opérateur. Le partage sera le stockage GPU (SSBO),
-// pas le noyau. Dit plutôt que supposé.
-//
-// GRILLE : COLOCALISEE (tout au centre de cellule, comme le code de référence de
-// Stam), (nx+2) x (ny+2) x (nz+2) — une COUCHE DE BORD sur chaque face. La
-// POPULATION que les témoins comptent est l'INTÉRIEUR : nx*ny*nz cellules. La
-// résolution est pilotée par `cellSize` (m), jamais par un nombre figé.
-//
-// 🔴 CE QUE LA GRILLE COLOCALISEE COUTE, MESURE LE 05/09 — a lire avant de croire
-// qu'un solveur de pression qui converge rend la divergence nulle.
-// La projection resout lap(p) = -div avec le Laplacien a 6 voisins de PAS 1.
-// Mais quand on retranche le gradient CENTRE, la divergence CENTREE de la
-// vitesse corrigee fait apparaitre p[i+2] - 2p[i] + p[i-2] : un Laplacien de
-// PAS 2. Les deux operateurs ne sont pas le meme -- la grille se decouple en
-// sous-reseaux pair/impair (le mode « damier » classique). CONSEQUENCE MESUREE :
-// on a force le solveur a converger 78 fois plus loin (residu max 3,175e-6 ->
-// 4,075e-8 m/s, 35 -> 180 balayages, puis 4 000 balayages), et le rapport
-// |div|*h / |u| n'a PAS bouge : 5,4084 % -> 5,4070 % -> 5,4070 %. Le temoin (b)
-// est donc ROUGE par la DISCRETISATION, pas par le solveur, et une iteration de
-// plus n'y changera rien. Le correctif est nomme et NON FAIT : la grille
-// DECALEE (MAC) de Harlow & Welch, « Numerical Calculation of Time-Dependent
-// Viscous Incompressible Flow of Fluid with Free Surface », Physics of Fluids 8,
-// 1965, p. 2182-2189 -- ou la divergence et le Laplacien sont adjoints exacts.
-// C'est la grille qu'utilise Fedkiw, Stam & Jensen 2001 ; le code de
-// demonstration de Stam 1999, lui, est colocalise comme ici.
-//
-// 📌 LA BASCULE EST PRE-ENREGISTREE (2026-09-07) : seuils, controles d'instrument
-// a refaire dans le nouveau repere, et liste des temoins qui DOIVENT changer de
-// valeur -- tout est ecrit AVANT la premiere ligne de code, dans
-// PLAN_GRILLE_MAC.md, a cote de ce fichier. Ce qui ne traverse pas un renvoi et
-// doit donc etre lu ICI, ce sont les DEUX choses qui decident :
-//   (1) LE CRITERE DECISIF. Sur une grille decalee, l'operateur de divergence et
-//       le Laplacien de pression sont ADJOINTS EXACTS : la divergence residuelle
-//       cesse d'avoir un plancher de discretisation et devient bornee par la
-//       TOLERANCE. Donc la contre-epreuve du plancher DOIT CHANGER DE VERDICT --
-//       resserrer la tolerance doit faire BOUGER le rapport, ce qu'elle ne fait
-//       pas aujourd'hui. Seuil fixe d'avance : rapport(200,1e-4)/rapport(4000,
-//       1e-8) >= 10, alors qu'il vaut 1,00013 (eps=0) et 1,00005 (eps=8) ici.
-//   (2) CE QU'ELLE NE CORRIGE PAS : la MASSE. L'advection reste
-//       semi-lagrangienne a interpolation trilineaire, et la perte de 45,9 % est
-//       SPATIALE (mesure : diviser le pas de temps par 4 ne la change pas).
-//       Promettre que la grille decalee la repare serait promettre ce qu'on ne
-//       livre pas ; son correctif reste l'advection conservative en flux.
-// (Hypothese ECARTEE en chemin : « c'est la couche collee aux parois ». Faux --
-// mesure sur l'interieur STRICT, qui ne touche aucune paroi : 0,417 % contre
-// 0,389 % sur tout l'interieur. Le defaut est partout, pas au bord.)
-//
-// ORDRE D'UN PAS (Stam 1999, § 2.2, adapté fumée par Fedkiw 2001) :
-//   1. sources (densité, température, carburant)   — Emit*()
-//   2. forces  : flottabilité (Fedkiw eq. 8) + gravité de la fumée froide
-//   3. advection de la VITESSE (semi-lagrangienne)
-//   4. PROJECTION (Poisson, Gauss-Seidel, résidu et itérations MESURÉS)
-//   5. advection des SCALAIRES (densité, température, carburant)
-//   6. dissipation
-//
-// ZÉRO STL : NkVector (NKContainers), fonctions de NKMath. Aucun std::.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKFLUIDGRID_H__
+#define __NKENTSEU_NKRENDERER_NKFLUIDGRID_H__
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKMath/NKMath.h"
 #include "NKMath/NkIForceField.h" // le CONTRAT du vent, partage avec le tissu et le SPH (newtons)

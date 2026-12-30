@@ -1,20 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file UIScale.h
+ * @brief Helper de mise a l'echelle de l'UI cross-platform.
+ * @details Principe : toutes les scenes sont concues pour un viewport de reference
+ *          1280x720 (cf. mockups HTML). En runtime, on calcule un facteur de scale
+ *          proportionnel au viewport reel + un boost mobile pour compenser la haute
+ *          densite d'ecran (smartphones modernes : 400-500 DPI vs 96 sur desktop).
+ *
+ *          Sans boost, sur un Galaxy S22+ en landscape (2340x1080), on aurait
+ *            scale = min(2340/1280, 1080/720) = min(1.83, 1.50) = 1.50
+ *          qui donne un paddle de 90 px sur 1080 (= 8 % de hauteur) — trop petit.
+ *          Avec boost mobile *1.5, on monte a ~2.25 -> 135 px (12 %), confortable.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// UIScale.h
-// -----------------------------------------------------------------------------
-// Helper de mise a l'echelle de l'UI cross-platform.
-//
-// Principe : toutes les scenes sont concues pour un viewport de reference
-// 1280x720 (cf. mockups HTML). En runtime, on calcule un facteur de scale
-// proportionnel au viewport reel + un boost mobile pour compenser la haute
-// densite d'ecran (smartphones modernes : 400-500 DPI vs 96 sur desktop).
-//
-// Sans boost, sur un Galaxy S22+ en landscape (2340x1080), on aurait
-//   scale = min(2340/1280, 1080/720) = min(1.83, 1.50) = 1.50
-// qui donne un paddle de 90 px sur 1080 (= 8 % de hauteur) — trop petit.
-// Avec boost mobile *1.5, on monte a ~2.25 -> 135 px (12 %), confortable.
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKMath/NkFunctions.h"

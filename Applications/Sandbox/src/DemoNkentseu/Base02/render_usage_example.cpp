@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// render_usage_example.cpp
-// Exemple complet : NkWindow + NkRHIDevice + NkSceneRenderer
-// Rendu de plusieurs objets 3D avec Vulkan, multi-plateforme.
-// =============================================================================
+/**
+ * @file render_usage_example.cpp
+ * @brief Exemple complet : NkWindow + NkRHIDevice + NkSceneRenderer
+ *        Rendu de plusieurs objets 3D avec Vulkan, multi-plateforme.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Graphics/NkGraphicsContextFactory.h"

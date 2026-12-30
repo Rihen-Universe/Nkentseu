@@ -1,19 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRHI_NKDESCS_H__
-#define __NKENTSEU_NKRHI_NKDESCS_H__
 /**
  * @file NkDescs.h
  * @brief Descripteurs de création de toutes les ressources du RHI (tampons, textures, pipelines, passes...).
  * @ingroup RHIModule
  *
- * Règle : chaque ressource se crée à partir d'une structure *Desc passée au périphérique. Après la création, la
- * ressource n'est plus connue que par sa poignée opaque NkRhiHandle<>. Les fonctions statiques des descripteurs
- * remplissent les cas courants.
+ *          Règle : chaque ressource se crée à partir d'une structure *Desc passée au périphérique. Après la création, la
+ *          ressource n'est plus connue que par sa poignée opaque NkRhiHandle<>. Les fonctions statiques des descripteurs
+ *          remplissent les cas courants.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKDESCS_H__
+#define __NKENTSEU_NKRHI_NKDESCS_H__
 #include "NKRHI/Core/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/Functional/NkFunction.h"

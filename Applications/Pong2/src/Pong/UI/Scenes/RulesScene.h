@@ -1,16 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file RulesScene.h
+ * @brief Ecran "Regles du jeu" (onboarding) — accessible depuis le bouton OPTIONS
+ *        du menu principal. Long ecran scrollable verticalement, organise en
+ *        sections : objectif, modes, parametres, controles, obstacles, bonus,
+ *        malus, drops.
+ * @details Le contenu reflete l'etat ACTUEL du jeu (pas le GDD ideal). A maintenir
+ *          au gre des evolutions gameplay.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// RulesScene.h
-// -----------------------------------------------------------------------------
-// Ecran "Regles du jeu" (onboarding) — accessible depuis le bouton OPTIONS
-// du menu principal. Long ecran scrollable verticalement, organise en
-// sections : objectif, modes, parametres, controles, obstacles, bonus,
-// malus, drops.
-//
-// Le contenu reflete l'etat ACTUEL du jeu (pas le GDD ideal). A maintenir
-// au gre des evolutions gameplay.
-// =============================================================================
 
 #include "Pong/UI/Scene.h"
 

@@ -1,7 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkOverlayRenderer.cpp — NKRenderer v4.0
+/**
+ * @file NkOverlayRenderer.cpp
+ * @brief NKRenderer v4.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkOverlayRenderer.h"
 #include "NKRenderer/Tools/Text/NkTextRenderer.h"
 #include "NKRenderer/Tools/Render2D/NkRender2D.h"

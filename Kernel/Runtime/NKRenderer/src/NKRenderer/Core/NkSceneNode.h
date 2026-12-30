@@ -1,35 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSceneNode.h
+ * @brief Le nœud de scène par défaut (NkSceneNode) : transformation, parent et enfants, matrice monde recalculée à la
+ *        demande.
+ * @details NKRenderer v5.0  (Core/)
+ *
+ *          Implementation par defaut de NkITransformable. Sert de base pour les
+ *          classes du scene graph : NkStaticMesh, NkSkeletalMesh, NkLight, NkCamera,
+ *          NkSprite, NkSceneGroup. La hierarchie parent/enfant est geree ici.
+ *
+ *          Pas de runtime polymorphism inutile : les noeuds n'embarquent pas de
+ *          vtable supplementaire, juste les hooks de NkITransformable.
+ *
+ *          L'API est inspiree de UE Component / Unity Transform avec les conventions
+ *          suivantes :
+ *           - World matrix recalculee paresseusement (lazy) au premier
+ *             GetWorldMatrix() apres un setter dirty.
+ *           - SetParent transmet le dirty flag aux enfants.
+ *           - Pas d'Update() per-frame : tant qu'on ne touche pas aux setters,
+ *             le cache reste valide indefiniment.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKSCENENODE_H__
 #define __NKENTSEU_NKRENDERER_NKSCENENODE_H__
-// =============================================================================
-// NkSceneNode.h  — NKRenderer v5.0  (Core/)
-//
-// Implementation par defaut de NkITransformable. Sert de base pour les
-// classes du scene graph : NkStaticMesh, NkSkeletalMesh, NkLight, NkCamera,
-// NkSprite, NkSceneGroup. La hierarchie parent/enfant est geree ici.
-//
-// Pas de runtime polymorphism inutile : les noeuds n'embarquent pas de
-// vtable supplementaire, juste les hooks de NkITransformable.
-//
-// L'API est inspiree de UE Component / Unity Transform avec les conventions
-// suivantes :
-//  - World matrix recalculee paresseusement (lazy) au premier
-//    GetWorldMatrix() apres un setter dirty.
-//  - SetParent transmet le dirty flag aux enfants.
-//  - Pas d'Update() per-frame : tant qu'on ne touche pas aux setters,
-//    le cache reste valide indefiniment.
-// =============================================================================
-/**
- * @file NkSceneNode.h
- * @brief Le nœud de scène par défaut (NkSceneNode) : transformation, parent et enfants, matrice monde recalculée à la
- * demande.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
 #include "NkITransformable.h"
 #include "NKContainers/Sequential/NkVector.h"
 

@@ -1,21 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    TestTexteRenvoye.cpp
-// @Brief   NkUIFont::RenderTextWrapped dessine son texte DANS le rectangle donné, pas au-dessus.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-//  LE DÉFAUT (trouvé le 25/12/2026 en corrigeant AddTextWrapped) : RenderTextWrapped part de y = bounds.y, mesure
-//  ses lignes comme si y était leur haut, mais passe ce y à RenderChar, qui l'attend comme LIGNE DE BASE. La
-//  première ligne sortait donc au-dessus du rectangle, d'un ascendant (NkUI::TextWrapped, qui lui donne le haut de
-//  sa zone, et AddTextWrapped en héritaient).
-//
-//  CE QUE CE BANC MESURE : un contexte initialisé (police intégrée), un texte long renvoyé dans {10, 60, 80, 100}.
-//  Tous les sommets doivent être dans le rectangle en hauteur (60 <= y <= 160), et le texte doit commencer en haut
-//  (le sommet le plus haut à moins d'un quart de taille sous y = 60). Avant la correction, le plus haut est vers
-//  y = 60 - 11,2 : rouge.
-// =============================================================================
+/**
+ * @file TestTexteRenvoye.cpp
+ * @brief NkUIFont::RenderTextWrapped dessine son texte DANS le rectangle donné, pas au-dessus.
+ * @details LE DÉFAUT (trouvé le 25/12/2026 en corrigeant AddTextWrapped) : RenderTextWrapped part de y = bounds.y, mesure
+ *          ses lignes comme si y était leur haut, mais passe ce y à RenderChar, qui l'attend comme LIGNE DE BASE. La
+ *          première ligne sortait donc au-dessus du rectangle, d'un ascendant (NkUI::TextWrapped, qui lui donne le haut de
+ *          sa zone, et AddTextWrapped en héritaient).
+ *
+ *          CE QUE CE BANC MESURE : un contexte initialisé (police intégrée), un texte long renvoyé dans {10, 60, 80, 100}.
+ *          Tous les sommets doivent être dans le rectangle en hauteur (60 <= y <= 160), et le texte doit commencer en haut
+ *          (le sommet le plus haut à moins d'un quart de taille sous y = 60). Avant la correction, le plus haut est vers
+ *          y = 60 - 11,2 : rouge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkUIBanc.h"
 

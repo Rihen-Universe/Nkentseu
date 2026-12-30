@@ -1,124 +1,124 @@
-// =============================================================================
-// DemoBancOmbre.cpp — BANC D'OMBRE ET DE CIEL, entierement pilote par
-// l'environnement, pour trancher DEUX questions sans un seul clic.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// ── POURQUOI CE FICHIER EXISTE ──────────────────────────────────────────────
-// Le 2026-09-06, le grain que Rodolf voit sur ses modeles a ete mesure sur ses
-// captures. Deux faits en sont sortis :
-//   * le soudage des sommets n'y peut RIEN (les normales coincidentes sont deja
-//     d'accord a 0,04 degre) ;
-//   * la MEME dalle plate est 27x plus bruitee DANS une ombre que hors d'elle,
-//     avec 23,32 % de pixels isoles contre 0,00 % — donc une passe PAR PIXEL
-//     fabrique du grain independamment du maillage.
-// Le candidat nomme est le tramage de Bayer 4x4 de `shadowalpha.frag.nksl`,
-// arme des qu'un materiau a une opacite < 1 (le mode 1 est LE DEFAUT de
-// `mTransShadowMode`). Il n'a pas pu etre innocente depuis une capture : le
-// tramage vit en espace CARTE D'OMBRE, sa periode n'arrive pas a 4 pixels a
-// l'ecran.
-//
-// 🔑 CE BANC EXISTE POUR ARMER ET DESARMER LA CAUSE SOI-MEME. Une dalle plate,
-// un occultant, une source. On change UN SEUL parametre entre deux captures —
-// le mode d'ombre transparente — a opacite EGALE. Si le sel apparait et
-// disparait avec lui, la cause est tenue. S'il reste, le candidat tombe, et
-// c'est le resultat le plus utile.
-//
-// ⚠️ POURQUOI LA DALLE N'A PAS D'INSTANCE DE MATERIAU, ET C'EST DELIBERE.
-// `NkRender3D.cpp:2797` lit `matInst ? matInst->mTransShadowMode : 0u` : SANS
-// instance, le mode vaut 0 et le tramage ne peut pas s'armer. La dalle est donc
-// hors de cause PAR CONSTRUCTION — ce qu'on mesure dessus ne peut venir que de
-// l'ombre qu'elle RECOIT, jamais de celle qu'elle projette.
-//
-// ── LE CONTRAT D'ENVIRONNEMENT ──────────────────────────────────────────────
-//   NK_BANC_VUE        0 = la dalle et son ombre (defaut) | 1 = le CIEL seul
-//   NK_BANC_OPACITE    opacite de l'occultant, defaut 0.12 (celle de Rodolf)
-//   NK_BANC_OMBRE_MODE 0 = pleine | 1 = proportionnelle (tramage) | 2 = aucune
-//                      defaut 1, qui est AUSSI le defaut du moteur
-//   NK_BANC_SOLEIL     elevation du soleil en DEGRES au-dessus de l'horizon.
-//                      Defaut 70 en vue 0 (ombre courte et large), 90 en vue 1.
-//                      Une valeur NEGATIVE met le soleil sous l'horizon.
-//   NK_BANC_CIEL       modele de ciel : 0 degrade, 1 Preetham, 2 Rayleigh+Mie
-//                      (defaut, celui du projet de Rodolf), 3 Hosek, 4 Prague
-//
-// ── VUE 3 : LE TEMOIN DE LUMIERE ────────────────────────────────────────────
-//   NK_BANC_LUM_PUISSANCE  intensite de l'unique source ponctuelle (defaut 100)
-//   NK_BANC_LUM_HAUTEUR    sa hauteur au-dessus du plan (defaut 3)
-//   NK_BANC_LUM_PORTEE     sa portee (defaut 10)
-//   NK_BANC_LUM_GRAND      0 = plan 4x4 | 1 = MEME plan a l'echelle 1500
-//   NK_BANC_LUM_ALBEDO     clarte de la surface (defaut 0.62, celle du panneau)
-//   NK_BANC_LUM_ENV        1 = l'ambiance vient de l'ENVIRONNEMENT (le ciel
-//                          eclaire), comme la case << Source >> de Rodolf
-//   NK_BANC_AMBIANTE       ce que la SCENE declare comme ambiante. Mis a
-//                          l'epreuve le 07/09 : de 0 a 10, l'image ne bouge PAS
-//                          d'un octet. Le champ est MORT ; l'ambiante reelle
-//                          vient de NK_BANC_IBL.
-//   NK_BANC_IBL            force de l'ambiante IBL -- reglee dans `main.cpp`
-//                          car c'est un parametre de CREATION du renderer.
-//                          Defaut moteur 0.05 ; le viseur du modeleur met 1.1.
-//   NK_BANC_MARQUE         1 = pose un rectangle magenta au coin HAUT-GAUCHE en
-//                          coordonnees d'ECRAN. Reference d'orientation qui ne
-//                          traverse ni camera ni projection ni scene.
-//
-// ── VUE 6 : LE TEMOIN DE HALO (12/09) ───────────────────────────────────────
-//   Une source COMPACTE, BRILLANTE, DECENTREE sur fond UNI : ni ciel, ni sol,
-//   ni occultant. Un cube face camera, eclaire par une directionnelle qui
-//   arrive DE la camera (N.L = 1 sur la face vue), rugosite 1, sans ombre.
-//   ⚠️ Le fond n'est PAS noir : c'est la couleur d'effacement du moteur, mesuree
-//   a 63 en LDR (~0,05 HDR) -- loin sous le seuil de 3,62, et elle s'annule
-//   dans ON - OFF. Je l'avais ecrit « noir » avant la premiere capture.
-//   NK_BANC_SOURCE         teinte du cube (multiplicateur d'albedo, defaut 1).
-//                          ⚠️ NkDrawCall3D n'a AUCUN champ emissif : la radiance
-//                          HDR de la source n'est PAS ce nombre, c'est
-//                          teinte x eclairement x BRDF. Elle se LIT dans la
-//                          capture (bloom eteint, ACES inverse sur les points
-//                          non satures, blanc a 7,24), elle ne se pose pas.
-//   NK_BANC_SOURCE_LUM     intensite de la directionnelle (defaut 3)
-//   NK_BANC_SOURCE_TAILLE  arete du cube en unites monde (defaut 1). A la
-//                          profondeur par defaut (12), 70 deg de champ, 720 px :
-//                          1 unite = ~43 px, au-dessus de l'empreinte des 13
-//                          taps de la passe brillante (~4x4 texels HDR).
-//                          0.05 = ~2 px, SOUS l'empreinte : c'est la taille qui
-//                          fait parler la moyenne de Karis.
-//   NK_BANC_SOURCE_POS     "x,y,z" (defaut "3,6,-12" : le point du cube temoin,
-//                          decentre dans les DEUX axes -- sans quoi un halo en
-//                          miroir retomberait sur sa source et ne se verrait pas)
-//   NK_BANC_BLOOM=1 (main.cpp) allume la passe a la CREATION, seuil 0,5 ;
-//   NK_BANC_POST=bloom l'eteint ENSUITE par SetPostConfig. ON et OFF partagent
-//   donc la meme creation ; seule la passe change entre les deux captures.
-//
-//   CE QUE LA COURBE DOIT DEPARTAGER, ECRIT AVANT LA MESURE (Q192). Profil
-//   radial I(r) = moyenne de (ON - OFF) par anneau de 2 px autour du centroide
-//   de la SOURCE, pour une famille de radiances S/seuil croissantes, deux
-//   tailles, quatre dorsaux. Chaque cause laisse une trace DIFFERENTE, et
-//   plusieurs peuvent etre presentes a la fois :
-//     * COUPURE DURE SANS GENOU (SoftThreshold : 0 exact sous le seuil,
-//       lineaire jusqu'a 5 seuils, quadratique au-dela, contribution > 1 au-dela
-//       de ~5,8 seuils) : I = 0 sous le seuil ; au franchissement un halo qui
-//       apparait deja LARGE ; amplitude en (S - seuil) a forme constante, puis
-//       qui croit PLUS VITE que S.
-//     * PYRAMIDE TROP COURTE (6 mips W/2..W/64, tente de 3 texels) : le rayon ou
-//       I tombe sous 1/255 SATURE vers ~192 px quel que soit S, avec un bord net.
-//     * REMONTEE ADDITIVE NON NORMALISEE : l'energie par octave de rayon (somme
-//       de I(r)·2·pi·r sur [r, 2r]) est CONSTANTE d'une octave a l'autre -- un
-//       profil en 1/r^2, plat et etendu : « une grosse eponge ».
-//     * SATURATION EN AMONT : plateau a 255 dont la LARGEUR croit avec S alors
-//       que la queue ne bouge pas ; ou, pour la source de 2 px seulement, une
-//       amplitude qui plafonne quand S croit (Karis borne a ~1,4 toute source
-//       plus petite que l'empreinte).
-//   POSITION (sites `isVK ? -1 : +1` des sous-passes bloom, NkPostProcessStack
-//   l. 1202 et 1235, jamais juges) : centroide du halo contre centroide de la
-//   source dans la MEME image ; un retournement d'une sous-passe mettrait le
-//   halo a (H - y_s), soit |H - 2 y_s| de sa source.
-//
-// Se capture avec les crochets deja presents dans `main.cpp` :
-//   NK_MAXFRAMES=40 NK_CAPTURE=30 NK_CAPTURE_PATH=... renderdemo --demo=21
-//
-// ⚠️ LA CAMERA EST FIXE, ET C'EST LA CONDITION DE TOUT LE BANC. Deux captures
-// qui ne cadrent pas la meme chose ne se soustraient pas. Aucune orbite, aucune
-// dependance au temps ecoule : la meme image a la meme frame, toujours.
-// =============================================================================
+/**
+ * @file DemoBancOmbre.cpp
+ * @brief BANC D'OMBRE ET DE CIEL, entierement pilote par
+ *        l'environnement, pour trancher DEUX questions sans un seul clic.
+ * @details ── POURQUOI CE FICHIER EXISTE ──────────────────────────────────────────────
+ *          Le 2026-09-06, le grain que Rodolf voit sur ses modeles a ete mesure sur ses
+ *          captures. Deux faits en sont sortis :
+ *            * le soudage des sommets n'y peut RIEN (les normales coincidentes sont deja
+ *              d'accord a 0,04 degre) ;
+ *            * la MEME dalle plate est 27x plus bruitee DANS une ombre que hors d'elle,
+ *              avec 23,32 % de pixels isoles contre 0,00 % — donc une passe PAR PIXEL
+ *              fabrique du grain independamment du maillage.
+ *          Le candidat nomme est le tramage de Bayer 4x4 de `shadowalpha.frag.nksl`,
+ *          arme des qu'un materiau a une opacite < 1 (le mode 1 est LE DEFAUT de
+ *          `mTransShadowMode`). Il n'a pas pu etre innocente depuis une capture : le
+ *          tramage vit en espace CARTE D'OMBRE, sa periode n'arrive pas a 4 pixels a
+ *          l'ecran.
+ *
+ *          🔑 CE BANC EXISTE POUR ARMER ET DESARMER LA CAUSE SOI-MEME. Une dalle plate,
+ *          un occultant, une source. On change UN SEUL parametre entre deux captures —
+ *          le mode d'ombre transparente — a opacite EGALE. Si le sel apparait et
+ *          disparait avec lui, la cause est tenue. S'il reste, le candidat tombe, et
+ *          c'est le resultat le plus utile.
+ *
+ *          ⚠️ POURQUOI LA DALLE N'A PAS D'INSTANCE DE MATERIAU, ET C'EST DELIBERE.
+ *          `NkRender3D.cpp:2797` lit `matInst ? matInst->mTransShadowMode : 0u` : SANS
+ *          instance, le mode vaut 0 et le tramage ne peut pas s'armer. La dalle est donc
+ *          hors de cause PAR CONSTRUCTION — ce qu'on mesure dessus ne peut venir que de
+ *          l'ombre qu'elle RECOIT, jamais de celle qu'elle projette.
+ *
+ *          ── LE CONTRAT D'ENVIRONNEMENT ──────────────────────────────────────────────
+ *            NK_BANC_VUE        0 = la dalle et son ombre (defaut) | 1 = le CIEL seul
+ *            NK_BANC_OPACITE    opacite de l'occultant, defaut 0.12 (celle de Rodolf)
+ *            NK_BANC_OMBRE_MODE 0 = pleine | 1 = proportionnelle (tramage) | 2 = aucune
+ *                               defaut 1, qui est AUSSI le defaut du moteur
+ *            NK_BANC_SOLEIL     elevation du soleil en DEGRES au-dessus de l'horizon.
+ *                               Defaut 70 en vue 0 (ombre courte et large), 90 en vue 1.
+ *                               Une valeur NEGATIVE met le soleil sous l'horizon.
+ *            NK_BANC_CIEL       modele de ciel : 0 degrade, 1 Preetham, 2 Rayleigh+Mie
+ *                               (defaut, celui du projet de Rodolf), 3 Hosek, 4 Prague
+ *
+ *          ── VUE 3 : LE TEMOIN DE LUMIERE ────────────────────────────────────────────
+ *            NK_BANC_LUM_PUISSANCE  intensite de l'unique source ponctuelle (defaut 100)
+ *            NK_BANC_LUM_HAUTEUR    sa hauteur au-dessus du plan (defaut 3)
+ *            NK_BANC_LUM_PORTEE     sa portee (defaut 10)
+ *            NK_BANC_LUM_GRAND      0 = plan 4x4 | 1 = MEME plan a l'echelle 1500
+ *            NK_BANC_LUM_ALBEDO     clarte de la surface (defaut 0.62, celle du panneau)
+ *            NK_BANC_LUM_ENV        1 = l'ambiance vient de l'ENVIRONNEMENT (le ciel
+ *                                   eclaire), comme la case << Source >> de Rodolf
+ *            NK_BANC_AMBIANTE       ce que la SCENE declare comme ambiante. Mis a
+ *                                   l'epreuve le 07/09 : de 0 a 10, l'image ne bouge PAS
+ *                                   d'un octet. Le champ est MORT ; l'ambiante reelle
+ *                                   vient de NK_BANC_IBL.
+ *            NK_BANC_IBL            force de l'ambiante IBL -- reglee dans `main.cpp`
+ *                                   car c'est un parametre de CREATION du renderer.
+ *                                   Defaut moteur 0.05 ; le viseur du modeleur met 1.1.
+ *            NK_BANC_MARQUE         1 = pose un rectangle magenta au coin HAUT-GAUCHE en
+ *                                   coordonnees d'ECRAN. Reference d'orientation qui ne
+ *                                   traverse ni camera ni projection ni scene.
+ *
+ *          ── VUE 6 : LE TEMOIN DE HALO (12/09) ───────────────────────────────────────
+ *            Une source COMPACTE, BRILLANTE, DECENTREE sur fond UNI : ni ciel, ni sol,
+ *            ni occultant. Un cube face camera, eclaire par une directionnelle qui
+ *            arrive DE la camera (N.L = 1 sur la face vue), rugosite 1, sans ombre.
+ *            ⚠️ Le fond n'est PAS noir : c'est la couleur d'effacement du moteur, mesuree
+ *            a 63 en LDR (~0,05 HDR) -- loin sous le seuil de 3,62, et elle s'annule
+ *            dans ON - OFF. Je l'avais ecrit « noir » avant la premiere capture.
+ *            NK_BANC_SOURCE         teinte du cube (multiplicateur d'albedo, defaut 1).
+ *                                   ⚠️ NkDrawCall3D n'a AUCUN champ emissif : la radiance
+ *                                   HDR de la source n'est PAS ce nombre, c'est
+ *                                   teinte x eclairement x BRDF. Elle se LIT dans la
+ *                                   capture (bloom eteint, ACES inverse sur les points
+ *                                   non satures, blanc a 7,24), elle ne se pose pas.
+ *            NK_BANC_SOURCE_LUM     intensite de la directionnelle (defaut 3)
+ *            NK_BANC_SOURCE_TAILLE  arete du cube en unites monde (defaut 1). A la
+ *                                   profondeur par defaut (12), 70 deg de champ, 720 px :
+ *                                   1 unite = ~43 px, au-dessus de l'empreinte des 13
+ *                                   taps de la passe brillante (~4x4 texels HDR).
+ *                                   0.05 = ~2 px, SOUS l'empreinte : c'est la taille qui
+ *                                   fait parler la moyenne de Karis.
+ *            NK_BANC_SOURCE_POS     "x,y,z" (defaut "3,6,-12" : le point du cube temoin,
+ *                                   decentre dans les DEUX axes -- sans quoi un halo en
+ *                                   miroir retomberait sur sa source et ne se verrait pas)
+ *            NK_BANC_BLOOM=1 (main.cpp) allume la passe a la CREATION, seuil 0,5 ;
+ *            NK_BANC_POST=bloom l'eteint ENSUITE par SetPostConfig. ON et OFF partagent
+ *            donc la meme creation ; seule la passe change entre les deux captures.
+ *
+ *            CE QUE LA COURBE DOIT DEPARTAGER, ECRIT AVANT LA MESURE (Q192). Profil
+ *            radial I(r) = moyenne de (ON - OFF) par anneau de 2 px autour du centroide
+ *            de la SOURCE, pour une famille de radiances S/seuil croissantes, deux
+ *            tailles, quatre dorsaux. Chaque cause laisse une trace DIFFERENTE, et
+ *            plusieurs peuvent etre presentes a la fois :
+ *              * COUPURE DURE SANS GENOU (SoftThreshold : 0 exact sous le seuil,
+ *                lineaire jusqu'a 5 seuils, quadratique au-dela, contribution > 1 au-dela
+ *                de ~5,8 seuils) : I = 0 sous le seuil ; au franchissement un halo qui
+ *                apparait deja LARGE ; amplitude en (S - seuil) a forme constante, puis
+ *                qui croit PLUS VITE que S.
+ *              * PYRAMIDE TROP COURTE (6 mips W/2..W/64, tente de 3 texels) : le rayon ou
+ *                I tombe sous 1/255 SATURE vers ~192 px quel que soit S, avec un bord net.
+ *              * REMONTEE ADDITIVE NON NORMALISEE : l'energie par octave de rayon (somme
+ *                de I(r)·2·pi·r sur [r, 2r]) est CONSTANTE d'une octave a l'autre -- un
+ *                profil en 1/r^2, plat et etendu : « une grosse eponge ».
+ *              * SATURATION EN AMONT : plateau a 255 dont la LARGEUR croit avec S alors
+ *                que la queue ne bouge pas ; ou, pour la source de 2 px seulement, une
+ *                amplitude qui plafonne quand S croit (Karis borne a ~1,4 toute source
+ *                plus petite que l'empreinte).
+ *            POSITION (sites `isVK ? -1 : +1` des sous-passes bloom, NkPostProcessStack
+ *            l. 1202 et 1235, jamais juges) : centroide du halo contre centroide de la
+ *            source dans la MEME image ; un retournement d'une sous-passe mettrait le
+ *            halo a (H - y_s), soit |H - 2 y_s| de sa source.
+ *
+ *          Se capture avec les crochets deja presents dans `main.cpp` :
+ *            NK_MAXFRAMES=40 NK_CAPTURE=30 NK_CAPTURE_PATH=... renderdemo --demo=21
+ *
+ *          ⚠️ LA CAMERA EST FIXE, ET C'EST LA CONDITION DE TOUT LE BANC. Deux captures
+ *          qui ne cadrent pas la meme chose ne se soustraient pas. Aucune orbite, aucune
+ *          dependance au temps ecoule : la meme image a la meme frame, toujours.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 #include <cstdio>
 #include "NKRenderer/Materials/NkMaterial.h"

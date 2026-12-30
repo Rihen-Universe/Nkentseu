@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUIMath.h
+ * @brief Vecteurs 2D/4D, rectangles, couleurs — mathématiques internes NkUI.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUIMATH_H__
@@ -11,12 +15,6 @@
  * Responsibility: Core math structs and helpers used by all UI code.
  * Main data: NkVec2, NkRect, color/math helpers declarations.
  * Change this file when: You change geometry primitives or math helper contracts.
- */
-/**
- * @File    NkUIMath.h
- * @Brief   Vecteurs 2D/4D, rectangles, couleurs — mathématiques internes NkUI.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
  */
 #include "NKUI/NkUIExport.h"
 #include <cmath>

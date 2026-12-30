@@ -1,18 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRHI_NKTYPES_H__
-#define __NKENTSEU_NKRHI_NKTYPES_H__
 /**
  * @file NkTypes.h
  * @brief Types fondamentaux du RHI : poignées opaques, formats, drapeaux, états et codes de résultat.
  * @ingroup RHIModule
  *
- * Ce fichier est l'unique source de vérité de ces types pour tout le RHI. Il ne dépend d'aucune API native
- * (pas de VkFormat ni de DXGI_FORMAT) : chaque dorsal traduit ces valeurs vers les siennes.
+ *          Ce fichier est l'unique source de vérité de ces types pour tout le RHI. Il ne dépend d'aucune API native
+ *          (pas de VkFormat ni de DXGI_FORMAT) : chaque dorsal traduit ces valeurs vers les siennes.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKTYPES_H__
+#define __NKENTSEU_NKRHI_NKTYPES_H__
 #include "NKCore/NkTypes.h"
 #include "NKMath/NkRectangle.h"
 #include "NKMath/NkColor.h"

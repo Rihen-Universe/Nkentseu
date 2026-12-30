@@ -1,32 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// test_producer.cpp : le banc du producteur et des sous-émetteurs (critères P1 à P6).
-// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, 11/12/2026)
-// =============================================================================
-// LE BANC DU PRODUCTEUR ET DES SOUS-ÉMETTEURS. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce
-// binaire, et deux contre-épreuves du CODE vivent dans NkVfxProducer.cpp (NK_WS_MUTATION) :
-//   P1 DÉTERMINISME AU BIT : trois émetteurs (courbes, planche au hasard, sous-émetteur de mort), 180 pas : Step() x
-//   180,
-//      Advance(2 pas) x 90 et Advance par tranches de 1, 3 et 2 pas rendent les mêmes particules, champ par champ ;
-//      NÉGATIF : une autre graine change au moins une particule ;
-//   P2 À LA MORT : dix parents de même vie meurent au même pas ; 40 éclats naissent (4 chacun), chacun EXACTEMENT à la
-//      dernière position d'un parent, chaque position 4 fois ; NÉGATIF : chance 0, ou pas de sous-émetteur : aucun
-//      éclat ; CONTRE-ÉPREUVE : vfx-sous-muet le rougit ;
-//   P3 À LA NAISSANCE : chance 1 : deux fils par parent exactement ; chance 0,5 : un nombre pair de fils, entre 30 et
-//      70 % du double des parents, de génération 1 ; chance 0 : aucun ;
-//   P4 PLAFONDS COMPTÉS, TIRAGES STABLES : un émetteur plafonné à 20 (vie courte : refus et naissances alternent) ;
-//      chaque particule vivante est, au bit, celle de même indice d'une course sans plafond ; tentatives = nées +
-//      refusées ; le plafond du système (25) compte ses refus à part ; CONTRE-ÉPREUVE : vfx-producteur-indice-decale
-//      le rougit ;
-//   P5 COURBES ET PLANCHE PORTÉES : la taille, la couleur, l'angle et l'image de chaque particule sont ceux des
-//      courbes, du dégradé et de la planche à son âge, au bit ; une courbe de vitesse nulle FIGE les particules
-//      (NÉGATIF : sans elle, elles bougent) ;
-//   P6 LE FORMAT DES SOUS-ÉMETTEURS : cible inconnue, soi-même, cycle a -> b -> a, « sousMort » dans un texte v1 :
-//      refusés ; une chaîne a -> b -> c se lit et fait l'aller-retour au bit ; un cycle ne s'écrit pas.
-// =============================================================================
+/**
+ * @file test_producer.cpp
+ * @brief le banc du producteur et des sous-émetteurs (critères P1 à P6).
+ *        (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, 11/12/2026)
+ * @details LE BANC DU PRODUCTEUR ET DES SOUS-ÉMETTEURS. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce
+ *          binaire, et deux contre-épreuves du CODE vivent dans NkVfxProducer.cpp (NK_WS_MUTATION) :
+ *            P1 DÉTERMINISME AU BIT : trois émetteurs (courbes, planche au hasard, sous-émetteur de mort), 180 pas : Step() x
+ *            180,
+ *               Advance(2 pas) x 90 et Advance par tranches de 1, 3 et 2 pas rendent les mêmes particules, champ par champ ;
+ *               NÉGATIF : une autre graine change au moins une particule ;
+ *            P2 À LA MORT : dix parents de même vie meurent au même pas ; 40 éclats naissent (4 chacun), chacun EXACTEMENT à la
+ *               dernière position d'un parent, chaque position 4 fois ; NÉGATIF : chance 0, ou pas de sous-émetteur : aucun
+ *               éclat ; CONTRE-ÉPREUVE : vfx-sous-muet le rougit ;
+ *            P3 À LA NAISSANCE : chance 1 : deux fils par parent exactement ; chance 0,5 : un nombre pair de fils, entre 30 et
+ *               70 % du double des parents, de génération 1 ; chance 0 : aucun ;
+ *            P4 PLAFONDS COMPTÉS, TIRAGES STABLES : un émetteur plafonné à 20 (vie courte : refus et naissances alternent) ;
+ *               chaque particule vivante est, au bit, celle de même indice d'une course sans plafond ; tentatives = nées +
+ *               refusées ; le plafond du système (25) compte ses refus à part ; CONTRE-ÉPREUVE : vfx-producteur-indice-decale
+ *               le rougit ;
+ *            P5 COURBES ET PLANCHE PORTÉES : la taille, la couleur, l'angle et l'image de chaque particule sont ceux des
+ *               courbes, du dégradé et de la planche à son âge, au bit ; une courbe de vitesse nulle FIGE les particules
+ *               (NÉGATIF : sans elle, elles bougent) ;
+ *            P6 LE FORMAT DES SOUS-ÉMETTEURS : cible inconnue, soi-même, cycle a -> b -> a, « sousMort » dans un texte v1 :
+ *               refusés ; une chaîne a -> b -> c se lit et fait l'aller-retour au bit ; un cycle ne s'écrit pas.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkCeltSplit.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les prérequis de quant_all_bands : la transformée de Haar (haar1) et compute_qn, le nombre de niveaux de
  *        l'angle θ de découpage.
  * @ingroup MediaModule
  * @note La transformée de Haar, orthonormale et involutive, sert au découpage récursif des bandes et au
  *       repliement.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

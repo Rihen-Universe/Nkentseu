@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/createur/NKCsCreateur/NkCsApercu.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// L'apercu des meches sur le processeur : voir NkCsApercu.h. Trois etapes par vue :
-//   1. le corps en tampon de profondeur (projection orthographique cadree sur la tete) ;
-//   2. les meches triees de l'arriere vers l'avant, chaque echantillon depose sur quatre pixels (poids bilineaires) ;
-//   3. le passage en sRGB et l'ecriture PPM.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsApercu.cpp
+ * @brief L'apercu des meches sur le processeur : voir NkCsApercu.h. Trois etapes par vue :
+ *        1. le corps en tampon de profondeur (projection orthographique cadree sur la tete) ;
+ *        2. les meches triees de l'arriere vers l'avant, chaque echantillon depose sur quatre pixels (poids bilineaires) ;
+ *        3. le passage en sRGB et l'ecriture PPM.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCsCreateur/NkCsApercu.h"
 #include "NKCsCreateur/NkCsMaillage.h"
 #include "NKCsCreateur/NkCsMeches.h"

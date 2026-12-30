@@ -1,8 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NKRenderer/Tools/Realiste/NkClaySettings.cpp (12/11/2026) : les reglages du mode argile (voir
-// l'en-tete). (13/11/2026) DEPLACE depuis Applications/NKCraft/src/NKCraft/Render/ (espace nk3d -> renderer).
+/**
+ * @file NkClaySettings.cpp
+ * @brief les reglages du mode argile (voir
+ *        l'en-tete). (13/11/2026) DEPLACE depuis Applications/NKCraft/src/NKCraft/Render/ (espace nk3d -> renderer).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Tools/Realiste/NkClaySettings.h"
 #include "NKRenderer/Tools/PathTracer/NkPathTracerCore.h"
 #include "NKRenderer/Core/NkRendererTypes.h"

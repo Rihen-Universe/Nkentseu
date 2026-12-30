@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : NkConsoleSink, d'après les fragments de Sinks/NkConsoleSink.h
-// (a_compiler/NkConsoleSink.md) rendus compilables : console avec marqueurs de couleur, routage stderr, sans couleur,
-// configuration par variables, vérifications de configuration, support des couleurs.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à console.attendu.
-// Pour que la sortie soit la même partout, aucun message n'est écrit avec les couleurs actives ni sur stderr.
+/**
+ * @file console.cpp
+ * @brief Exemple de la documentation (NKLogger) : NkConsoleSink, d'après les fragments de Sinks/NkConsoleSink.h
+ *        (a_compiler/NkConsoleSink.md) rendus compilables : console avec marqueurs de couleur, routage stderr, sans couleur,
+ *        configuration par variables, vérifications de configuration, support des couleurs.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à console.attendu.
+ *          Pour que la sortie soit la même partout, aucun message n'est écrit avec les couleurs actives ni sur stderr.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLogger.h"
 #include "NKLogger/Sinks/NkConsoleSink.h"

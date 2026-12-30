@@ -1,9 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPdfStruct.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Ordre de lecture logique d'un PDF, par son arbre de structure (/StructTreeRoot).
  * @ingroup MediaModule
  * @note NkPdfRenderer::TextItems() rend le texte dans l'ordre visuel (celui de la peinture, regroupé par ligne), qui
@@ -11,6 +7,8 @@
  *       échec pour un système qui cite ses sources. L'arbre porte l'ordre voulu par l'auteur et se relie au texte par
  *       les MCID (champ mcid de TextItem, rempli par BDC et EMC). Mesure du 13/08/2026 sur 258 PDF : l'arbre existe
  *       dans 140 documents (55 %). Quand il manque, l'appelant garde l'ordre visuel : un repli silencieux et voulu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

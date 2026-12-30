@@ -1,31 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LES DEUX PANNEAUX DE LA FENETRE DU STUDIO : LA VUE 3D ET LES REGLAGES (24/12/2026)
-// =============================================================================
-//  LA VUE 3D (au centre). Le personnage dans une camera orbitale : glisser (bouton gauche) tourne autour, la molette
-//  rapproche, le bouton du milieu deplace le point vise ; trois cadrages (Corps, Visage, Profil). Le dessin passe par
-//  la liste de dessin 2D du kit (NKGui, un seul AddMesh par image) : les sommets sont projetes en perspective sur le
-//  processeur, eclaires par sommet (lumiere principale, lumiere d'appoint et contre-jour lies a la camera, la peau
-//  teintee par les ascendances du personnage), les faces de dos ecartees, les autres triees de l'arriere vers
-//  l'avant (tri par seaux sur 16 bits). Ce chemin marche sous tous les dorsaux du kit, rendu logiciel compris, et ne
-//  demande pas la carte : le rendu 3D complet (NKRenderer) viendra quand le kit saura l'heberger sans le modeleur.
-//
-//  LES REGLAGES (a droite). Un curseur par parametre du .nkparams, ranges par categorie (repliables), le nom lisible
-//  tire de l'identifiant. Bouger un curseur reconstruit le personnage a l'image suivante (NkCsfPersonnage).
-//  Le rectangle de chaque curseur est garde (le resolveur des sondes : « @c_<id> », « @c_<id>_g », « @c_<id>_d »).
-//
-//  LES CHEVEUX (24/12). Les reglages ont une categorie « Cheveux » : le style (une ligne par
-//  coiffure livree, la choisie en surbrillance), la longueur et les deux melanines. La vue dessine les meches dans le
-//  MEME tri que la peau : chaque segment de meche devient un ruban mince (deux triangles) a la profondeur de son
-//  milieu, eclaire comme un cheveu (Kajiya et Kay : la lumiere depend de la tangente, pas d'une normale). Pour garder
-//  l'image fluide, la vue dessine environ kSegmentsBudget rubans (kMechesVues meches au moins, kSegmentsVus segments
-//  par meche au plus ; une boucle serree, un point par tour et la largeur de la boucle) : un echantillon du calcul, le
-//  fichier .nkmeches garde tout. Points des sondes : « @s_<style> », « @h_<reglage>[_g|_d] ».
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsfPanneaux.h
+ * @brief LES DEUX PANNEAUX DE LA FENETRE DU STUDIO : LA VUE 3D ET LES REGLAGES (24/12/2026)
+ * @details LA VUE 3D (au centre). Le personnage dans une camera orbitale : glisser (bouton gauche) tourne autour, la molette
+ *          rapproche, le bouton du milieu deplace le point vise ; trois cadrages (Corps, Visage, Profil). Le dessin passe par
+ *          la liste de dessin 2D du kit (NKGui, un seul AddMesh par image) : les sommets sont projetes en perspective sur le
+ *          processeur, eclaires par sommet (lumiere principale, lumiere d'appoint et contre-jour lies a la camera, la peau
+ *          teintee par les ascendances du personnage), les faces de dos ecartees, les autres triees de l'arriere vers
+ *          l'avant (tri par seaux sur 16 bits). Ce chemin marche sous tous les dorsaux du kit, rendu logiciel compris, et ne
+ *          demande pas la carte : le rendu 3D complet (NKRenderer) viendra quand le kit saura l'heberger sans le modeleur.
+ *
+ *          LES REGLAGES (a droite). Un curseur par parametre du .nkparams, ranges par categorie (repliables), le nom lisible
+ *          tire de l'identifiant. Bouger un curseur reconstruit le personnage a l'image suivante (NkCsfPersonnage).
+ *          Le rectangle de chaque curseur est garde (le resolveur des sondes : « @c_<id> », « @c_<id>_g », « @c_<id>_d »).
+ *
+ *          LES CHEVEUX (24/12). Les reglages ont une categorie « Cheveux » : le style (une ligne par
+ *          coiffure livree, la choisie en surbrillance), la longueur et les deux melanines. La vue dessine les meches dans le
+ *          MEME tri que la peau : chaque segment de meche devient un ruban mince (deux triangles) a la profondeur de son
+ *          milieu, eclaire comme un cheveu (Kajiya et Kay : la lumiere depend de la tangente, pas d'une normale). Pour garder
+ *          l'image fluide, la vue dessine environ kSegmentsBudget rubans (kMechesVues meches au moins, kSegmentsVus segments
+ *          par meche au plus ; une boucle serree, un point par tour et la largeur de la boucle) : un echantillon du calcul, le
+ *          fichier .nkmeches garde tout. Points des sondes : « @s_<style> », « @h_<reglage>[_g|_d] ».
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKCsFenetre/NkCsfCheveux.h"

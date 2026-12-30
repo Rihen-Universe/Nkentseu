@@ -1,19 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NKRenderer/Mesh/NkPrimitiveData.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LES PRIMITIVES, UNE SEULE SOURCE (25/12/2026). Les sommets et indices des primitives que NkMeshSystem televerse
-// (GetSphere, GetIcosphere, GetPlane, GetQuad, GetCylinder, GetCone, GetCapsule, et les Create*Mesh) se construisent
-// ICI, sur le processeur, sans carte graphique : une application qui doit les connaitre (le pinceau de Nogee touche
-// une sphere et peint dans ses UV) lit exactement ce que le moteur affiche. Le cube a deja la sienne (NkCubeAtlas.h).
-//
-// Les corps sont ceux de NkMeshSystem.cpp, recopies mot pour mot (meme ordre d'operations, memes fonctions de
-// calcul) : les maillages produits sont identiques au bit a ceux d'avant. NkMeshSystem les appelle ; ses anciens
-// corps y restent en commentaire.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkPrimitiveData.h
+ * @brief LES PRIMITIVES, UNE SEULE SOURCE (25/12/2026). Les sommets et indices des primitives que NkMeshSystem televerse
+ *        (GetSphere, GetIcosphere, GetPlane, GetQuad, GetCylinder, GetCone, GetCapsule, et les Create*Mesh) se construisent
+ *        ICI, sur le processeur, sans carte graphique : une application qui doit les connaitre (le pinceau de Nogee touche
+ *        une sphere et peint dans ses UV) lit exactement ce que le moteur affiche. Le cube a deja la sienne (NkCubeAtlas.h).
+ * @details Les corps sont ceux de NkMeshSystem.cpp, recopies mot pour mot (meme ordre d'operations, memes fonctions de
+ *          calcul) : les maillages produits sont identiques au bit a ceux d'avant. NkMeshSystem les appelle ; ses anciens
+ *          corps y restent en commentaire.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKContainers/Sequential/NkVector.h"

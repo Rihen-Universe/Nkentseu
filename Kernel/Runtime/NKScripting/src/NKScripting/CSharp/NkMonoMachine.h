@@ -1,13 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkMonoMachine.h
  * @brief La machine C# commune (Mono chargé à l'exécution), et la livraison de Mono avec un jeu (Windows, Android).
  * @ingroup NKScripting
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 // =============================================================================
 // NkMonoMachine : la machine C# commune, par Mono CHARGÉ À L'EXÉCUTION (01/12/2026).
 //

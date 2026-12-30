@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
-// NkPdfFont.cpp — voir NkPdfFont.h.
-//
+/**
+ * @file NkPdfFont.cpp
+ * @brief voir NkPdfFont.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Pdf/NkPdfFont.h"
 #include "NKMedia/Pdf/NkPdfGlyphList.h"
 #include "NKMedia/Pdf/NkPdfType1.h"

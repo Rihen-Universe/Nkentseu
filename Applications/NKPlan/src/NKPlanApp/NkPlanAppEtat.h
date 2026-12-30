@@ -1,19 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKPlanApp/NkPlanAppEtat.h — L'ÉTAT DE LA FENÊTRE NKPLAN : le document ouvert, ce qu'on en tire (la maquette 3D,
-// les emprises et le CES, les surfaces, les règles), la vue, et LES RÉGLAGES ÉDITÉS EN DIRECT.
-//
-// Une seule porte par réglage (NkPlanAppRegler...) : le panneau des réglages et la sonde des bancs l'appellent tous
-// les deux ; chacune change le document puis reconstruit ce qu'on en tire (maquette, emprises), si bien que le plan
-// et le volume suivent. Contre-épreuve : NK_PLAN_APP_MUTATION=reglage_debranche, la porte rend faux sans rien changer
-// (le plan et le volume restent identiques : le banc doit alors rougir).
-//
-// (24/12) Le mur glissé à la souris passe lui aussi par UNE porte (NkPlanAppMoveWall), et chaque porte
-// garde le document d'avant pour Ctrl+Z (NkPlanAppCancel). Contre-épreuves : souris_debranchee, enregistrer_debranche,
-// annuler_debranche.
-//
-// Rien n'est dessiné ici (NkPlanAppVues.h) ; tout est calculé par le cœur Kernel/Runtime/NKPlan, jamais recopié.
-// =============================================================================
+/**
+ * @file NkPlanAppEtat.h
+ * @brief L'ÉTAT DE LA FENÊTRE NKPLAN : le document ouvert, ce qu'on en tire (la maquette 3D,
+ *        les emprises et le CES, les surfaces, les règles), la vue, et LES RÉGLAGES ÉDITÉS EN DIRECT.
+ * @details Une seule porte par réglage (NkPlanAppRegler...) : le panneau des réglages et la sonde des bancs l'appellent tous
+ *          les deux ; chacune change le document puis reconstruit ce qu'on en tire (maquette, emprises), si bien que le plan
+ *          et le volume suivent. Contre-épreuve : NK_PLAN_APP_MUTATION=reglage_debranche, la porte rend faux sans rien changer
+ *          (le plan et le volume restent identiques : le banc doit alors rougir).
+ *
+ *          (24/12) Le mur glissé à la souris passe lui aussi par UNE porte (NkPlanAppMoveWall), et chaque porte
+ *          garde le document d'avant pour Ctrl+Z (NkPlanAppCancel). Contre-épreuves : souris_debranchee, enregistrer_debranche,
+ *          annuler_debranche.
+ *
+ *          Rien n'est dessiné ici (NkPlanAppVues.h) ; tout est calculé par le cœur Kernel/Runtime/NKPlan, jamais recopié.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKPlan/NkPlanDocument.h"

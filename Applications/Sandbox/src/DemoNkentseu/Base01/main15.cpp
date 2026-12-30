@@ -1,8 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// ============================================================================
-// Sandbox/src/main15.cpp
-// Software-only context + software colorization.
-// ============================================================================
+/**
+ * @file main15.cpp
+ * @brief Software-only context + software colorization.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkContext.h"
 #include "NKWindow/Core/NkEvent.h"

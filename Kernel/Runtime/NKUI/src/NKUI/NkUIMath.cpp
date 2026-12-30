@@ -1,10 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @File    NkUIMath.cpp
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @Brief   Stub — fonctions implémentées dans NkUIContext.cpp et NkUIAnimation.cpp.
+ * @file NkUIMath.cpp
+ * @brief Stub — fonctions implémentées dans NkUIContext.cpp et NkUIAnimation.cpp.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 /*

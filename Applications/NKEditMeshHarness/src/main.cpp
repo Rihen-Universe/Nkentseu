@@ -1,41 +1,43 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NKEditMeshHarness — harnais de NON-REGRESSION de NkEditMesh
-//
-// POURQUOI CE PROGRAMME EXISTE
-//   La refonte de NkEditMesh vers un modele BMesh (arete de PREMIER PLAN, au
-//   lieu d'une arete qui n'existe qu'a travers ses faces) touche tout ce qui a
-//   ete construit sur l'edition : parcours, boucles, soudure, operations. Sans
-//   filet, la seule facon de savoir si elle casse quelque chose serait de
-//   re-tester chaque outil A LA MAIN, a la souris, sur chaque primitive —
-//   c'est-a-dire de ne pas le savoir.
-//
-//   Ce harnais applique une BATTERIE FIXE d'operations a des primitives fixes
-//   et imprime une SIGNATURE par etape. La methode convenue est :
-//     1. capturer la signature AVANT la refonte (reference) ;
-//     2. refondre ;
-//     3. rejouer et exiger des chiffres IDENTIQUES.
-//   Toute divergence est une regression a expliquer, pas a arbitrer.
-//
-// CE QUE MESURE LA SIGNATURE
-//   Des invariants TOPOLOGIQUES et GEOMETRIQUES, pas des details de
-//   representation interne — sinon la refonte les changerait par construction
-//   et le harnais ne prouverait rien :
-//     V/F      sommets et faces VIVANTS
-//     E        aretes uniques apres SOUDURE des sommets coincidents
-//     bord     aretes portees par UNE seule face (0 = maillage ferme)
-//     nonmanif aretes portees par PLUS de deux faces (0 attendu)
-//     aire     somme des aires des triangles (invariant geometrique)
-//     centre   barycentre des sommets vivants
-//   L'aire et le centre attrapent les regressions que le comptage seul laisse
-//   passer : une operation peut conserver V/F/E tout en deplacant la geometrie.
-//
-// USAGE
-//   NKEditMeshHarness              -> imprime la signature de chaque cas
-//   NKEditMeshHarness --baseline   -> ecrit editmesh_baseline.txt
-//   NKEditMeshHarness --check      -> compare a editmesh_baseline.txt, code de
-//                                     sortie 1 si divergence (utilisable en CI)
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NKEditMeshHarness — harnais de NON-REGRESSION de NkEditMesh
+ * @details POURQUOI CE PROGRAMME EXISTE
+ *            La refonte de NkEditMesh vers un modele BMesh (arete de PREMIER PLAN, au
+ *            lieu d'une arete qui n'existe qu'a travers ses faces) touche tout ce qui a
+ *            ete construit sur l'edition : parcours, boucles, soudure, operations. Sans
+ *            filet, la seule facon de savoir si elle casse quelque chose serait de
+ *            re-tester chaque outil A LA MAIN, a la souris, sur chaque primitive —
+ *            c'est-a-dire de ne pas le savoir.
+ *
+ *            Ce harnais applique une BATTERIE FIXE d'operations a des primitives fixes
+ *            et imprime une SIGNATURE par etape. La methode convenue est :
+ *              1. capturer la signature AVANT la refonte (reference) ;
+ *              2. refondre ;
+ *              3. rejouer et exiger des chiffres IDENTIQUES.
+ *            Toute divergence est une regression a expliquer, pas a arbitrer.
+ *
+ *          CE QUE MESURE LA SIGNATURE
+ *            Des invariants TOPOLOGIQUES et GEOMETRIQUES, pas des details de
+ *            representation interne — sinon la refonte les changerait par construction
+ *            et le harnais ne prouverait rien :
+ *              V/F      sommets et faces VIVANTS
+ *              E        aretes uniques apres SOUDURE des sommets coincidents
+ *              bord     aretes portees par UNE seule face (0 = maillage ferme)
+ *              nonmanif aretes portees par PLUS de deux faces (0 attendu)
+ *              aire     somme des aires des triangles (invariant geometrique)
+ *              centre   barycentre des sommets vivants
+ *            L'aire et le centre attrapent les regressions que le comptage seul laisse
+ *            passer : une operation peut conserver V/F/E tout en deplacant la geometrie.
+ *
+ *          USAGE
+ *            NKEditMeshHarness              -> imprime la signature de chaque cas
+ *            NKEditMeshHarness --baseline   -> ecrit editmesh_baseline.txt
+ *            NKEditMeshHarness --check      -> compare a editmesh_baseline.txt, code de
+ *                                              sortie 1 si divergence (utilisable en CI)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Mesh/NkEditMesh.h"
 #include "NKRenderer/Mesh/NkMeshFamilles.h"
 #include "NKRenderer/Mesh/NkMeshFileFamily.h"

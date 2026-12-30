@@ -1,52 +1,49 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKLIGHTGIZMO_H__
-#define __NKENTSEU_NKRENDERER_NKLIGHTGIZMO_H__
 /**
  * @file NkLightGizmo.h
  * @brief La représentation des lumières à l'écran : pour chaque type, un widget qui montre ses vrais paramètres
  *        (portée, direction, angles du cône).
+ * @details REPRESENTATION VISUELLE DES LUMIERES (facon Blender)
+ *
+ *          PROBLEME RESOLU
+ *            Une lumiere eclaire mais ne se voit pas : sans marqueur a l'ecran, elle n'est
+ *            ni cliquable, ni deplacable, ni orientable. On ne peut regler que ce qu'on
+ *            voit. Ce module dessine, pour chaque type, un widget qui montre les
+ *            parametres REELS de la lumiere — pas une icone decorative :
+ *
+ *              POINT         petite sphere pleine + cercle en pointilles au rayon `range`
+ *              DIRECTIONNEL  disque + rayons PARALLELES dans la direction (un soleil n'a
+ *                            pas de position utile : seule sa direction compte)
+ *              SPOT          apex plein + cone au VRAI `outerAngle`, cone interne en
+ *                            pointilles au `innerAngle`, longueur = `range`
+ *              AREA          rectangle a ses DIMENSIONS reelles + rayon normal
+ *
+ *            Le widget est donc lisible comme une mesure : agrandir le cercle d'une
+ *            ponctuelle, c'est voir sa portee changer.
+ *
+ *          POURQUOI ICI ET PAS DANS LA DEMO
+ *            NKCraft, NkAnima et l'editeur Noge ont tous besoin des memes widgets.
+ *            Header-only, sans etat, sans dependance au peripherique : on passe deux
+ *            callbacks de dessin (meme convention que NkGizmo3D::Draw), l'appelant les
+ *            branche sur DrawDebugLine / DrawDebugTriangle.
+ *
+ *          TRANSFORMATIONS QUI ONT UN SENS (cf. LightScaleMeaning)
+ *            Deplacer  : toutes SAUF la directionnelle (sa position n'influence rien).
+ *            Orienter  : directionnelle, spot, area. Une ponctuelle est isotrope :
+ *                        la faire tourner ne change RIEN, et proposer la rotation
+ *                        mentirait sur l'effet obtenu.
+ *            Redimensionner : area (ses dimensions) et spot/point (leur portee). Pas la
+ *                        directionnelle. On ne propose donc pas un scale uniforme partout
+ *                        « pour faire comme les objets » : chaque axe de manipulation doit
+ *                        correspondre a un parametre reel.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkLightGizmo.h — REPRESENTATION VISUELLE DES LUMIERES (facon Blender)
-//
-// PROBLEME RESOLU
-//   Une lumiere eclaire mais ne se voit pas : sans marqueur a l'ecran, elle n'est
-//   ni cliquable, ni deplacable, ni orientable. On ne peut regler que ce qu'on
-//   voit. Ce module dessine, pour chaque type, un widget qui montre les
-//   parametres REELS de la lumiere — pas une icone decorative :
-//
-//     POINT         petite sphere pleine + cercle en pointilles au rayon `range`
-//     DIRECTIONNEL  disque + rayons PARALLELES dans la direction (un soleil n'a
-//                   pas de position utile : seule sa direction compte)
-//     SPOT          apex plein + cone au VRAI `outerAngle`, cone interne en
-//                   pointilles au `innerAngle`, longueur = `range`
-//     AREA          rectangle a ses DIMENSIONS reelles + rayon normal
-//
-//   Le widget est donc lisible comme une mesure : agrandir le cercle d'une
-//   ponctuelle, c'est voir sa portee changer.
-//
-// POURQUOI ICI ET PAS DANS LA DEMO
-//   NKCraft, NkAnima et l'editeur Noge ont tous besoin des memes widgets.
-//   Header-only, sans etat, sans dependance au peripherique : on passe deux
-//   callbacks de dessin (meme convention que NkGizmo3D::Draw), l'appelant les
-//   branche sur DrawDebugLine / DrawDebugTriangle.
-//
-// TRANSFORMATIONS QUI ONT UN SENS (cf. LightScaleMeaning)
-//   Deplacer  : toutes SAUF la directionnelle (sa position n'influence rien).
-//   Orienter  : directionnelle, spot, area. Une ponctuelle est isotrope :
-//               la faire tourner ne change RIEN, et proposer la rotation
-//               mentirait sur l'effet obtenu.
-//   Redimensionner : area (ses dimensions) et spot/point (leur portee). Pas la
-//               directionnelle. On ne propose donc pas un scale uniforme partout
-//               « pour faire comme les objets » : chaque axe de manipulation doit
-//               correspondre a un parametre reel.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKLIGHTGIZMO_H__
+#define __NKENTSEU_NKRENDERER_NKLIGHTGIZMO_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 
 #include <stdlib.h> // getenv : choisir le design sans recompiler

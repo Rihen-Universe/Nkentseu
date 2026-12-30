@@ -1,32 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkColClip.h
-// =============================================================================
-// Description :
-//   Les contacts à PLUSIEURS points, par découpage. En 2D : polygone contre
-//   polygone (boîte, polygone, triangle) par les axes séparateurs, puis découpage
-//   de l'arête incidente, jusqu'à 2 points. En 3D : boîte contre boîte, normale
-//   donnée par EPA, puis découpage de la face incidente, jusqu'à 4 points.
-//
-// Caractéristiques :
-//   - Plusieurs points (au lieu d'un seul pour GJK et EPA) : c'est ce qui rend la
-//     résolution physique STABLE (des caisses empilées ne basculent pas).
-//   - Les formes courbes (cercle, capsule) gardent un seul point, juste par nature.
-//
-// Algorithmes implémentés :
-//   - Polygones 2D : à la façon de b2CollidePolygons (Box2D).
-//   - Découpage d'un polygone par un demi-espace : Sutherland et Hodgman.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkColClip.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Contacts à plusieurs points par découpage : polygones 2D, boîtes 3D orientées.
+ * @details Les contacts à PLUSIEURS points, par découpage. En 2D : polygone contre
+ *            polygone (boîte, polygone, triangle) par les axes séparateurs, puis découpage
+ *            de l'arête incidente, jusqu'à 2 points. En 3D : boîte contre boîte, normale
+ *            donnée par EPA, puis découpage de la face incidente, jusqu'à 4 points.
+ *
+ *          Caractéristiques :
+ *            - Plusieurs points (au lieu d'un seul pour GJK et EPA) : c'est ce qui rend la
+ *              résolution physique STABLE (des caisses empilées ne basculent pas).
+ *            - Les formes courbes (cercle, capsule) gardent un seul point, juste par nature.
+ *
+ *          Algorithmes implémentés :
+ *            - Polygones 2D : à la façon de b2CollidePolygons (Box2D).
+ *            - Découpage d'un polygone par un demi-espace : Sutherland et Hodgman.
  * @ingroup CollisionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

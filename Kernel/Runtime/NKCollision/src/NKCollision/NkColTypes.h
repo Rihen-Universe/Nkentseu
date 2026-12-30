@@ -1,25 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkColTypes.h
-// =============================================================================
-// Description :
-//   Les types de base de NKCollision, en 2D et en 3D : le type d'une forme, les
-//   boîtes englobantes alignées, les contacts et les rayons.
-//
-// Caractéristiques :
-//   - Repose sur NKMath (vecteurs) et NKCore (types primitifs), aucune std::.
-//   - Les conteneurs viennent de NKContainers, la mémoire de NKMemory.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkColTypes.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Types de base de NKCollision : type de forme, boîtes englobantes, contacts et rayons.
+ * @details Caractéristiques :
+ *          - Repose sur NKMath (vecteurs) et NKCore (types primitifs), aucune std::.
+ *          - Les conteneurs viennent de NKContainers, la mémoire de NKMemory.
  * @ingroup CollisionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

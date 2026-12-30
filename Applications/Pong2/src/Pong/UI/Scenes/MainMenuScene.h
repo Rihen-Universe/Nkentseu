@@ -1,29 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file MainMenuScene.h
+ * @brief Menu principal — version condensee a 5 items.
+ * @details Decision de design :
+ *            - JOUER est UN bouton qui ouvre le flow "choix du mode + lancement". Le
+ *              choix Local/Reseau/vsIA/IAvsIA, la difficulte IA et la selection des
+ *              obstacles se font DANS ce flow (per-partie), pas au menu principal.
+ *            - OPTIONS regroupe uniquement les options GLOBALES (audio, graphiques,
+ *              controles, reseau). Pas de "Difficulte IA" ni "Obstacles" ici.
+ *            - MODE COMPETITION : tournois 1v1, paris, spectateurs.
+ *            - CLASSEMENT : meilleurs joueurs (online + local).
+ *            - QUITTER : ferme l'app.
+ *
+ *          Layout : responsive avec 2 colonnes en paysage et single-column compact en
+ *          portrait/petit ecran (mobile). Dimensions/police proportionnelles a la
+ *          taille du viewport (zone safe).
+ *
+ *          Icones : dessinees proceduralement (zero asset) — la police embarquee
+ *          (Karla) ne contient pas de glyphes emoji.
+ *
+ *          Navigation : fleches haut/bas pour se deplacer, ENTER active, ESC quitte.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// MainMenuScene.h
-// -----------------------------------------------------------------------------
-// Menu principal — version condensee a 5 items.
-//
-// Decision de design :
-//   - JOUER est UN bouton qui ouvre le flow "choix du mode + lancement". Le
-//     choix Local/Reseau/vsIA/IAvsIA, la difficulte IA et la selection des
-//     obstacles se font DANS ce flow (per-partie), pas au menu principal.
-//   - OPTIONS regroupe uniquement les options GLOBALES (audio, graphiques,
-//     controles, reseau). Pas de "Difficulte IA" ni "Obstacles" ici.
-//   - MODE COMPETITION : tournois 1v1, paris, spectateurs.
-//   - CLASSEMENT : meilleurs joueurs (online + local).
-//   - QUITTER : ferme l'app.
-//
-// Layout : responsive avec 2 colonnes en paysage et single-column compact en
-// portrait/petit ecran (mobile). Dimensions/police proportionnelles a la
-// taille du viewport (zone safe).
-//
-// Icones : dessinees proceduralement (zero asset) — la police embarquee
-// (Karla) ne contient pas de glyphes emoji.
-//
-// Navigation : fleches haut/bas pour se deplacer, ENTER active, ESC quitte.
-// =============================================================================
 
 #include "Pong/UI/Scene.h"
 

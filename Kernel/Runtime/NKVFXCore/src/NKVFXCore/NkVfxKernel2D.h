@@ -1,23 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkVfxKernel2D.h : trois calculs purs des effets, sans hôte (lumière émise, distorsion de chaleur, ruban).
-
 /**
  * @file NkVfxKernel2D.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le noyau sans hôte des effets : regrouper des braises en lumières, déformer par la chaleur, border un ruban.
+ * @details trois calculs purs des effets, sans hôte (lumière émise, distorsion de chaleur, ruban).
  * @defgroup VfxKernel2D Noyau 2D des effets
  * @ingroup NKVFXCore
  *
- * Tout hôte peut appeler ces calculs : un dessin léger sur le processeur, ou NKVFX, le dessin complet sur la carte
- * graphique. Aucune scène, aucun ECS, aucune liste de dessin : NKCore et NKMath seulement. Déterministes (même entrée,
- * mêmes octets en sortie) et sans allocation (la sortie est fournie par l'appelant).
- *
+ *          Tout hôte peut appeler ces calculs : un dessin léger sur le processeur, ou NKVFX, le dessin complet sur la carte
+ *          graphique. Aucune scène, aucun ECS, aucune liste de dessin : NKCore et NKMath seulement. Déterministes (même entrée,
+ *          mêmes octets en sortie) et sans allocation (la sortie est fournie par l'appelant).
  * @note Le détail (pourquoi l'énergie est conservée quand le plafond mord, le champ nul sur le bord, les onglets) :
  *       Docs/reference/fr/NKVFXCore/NkVfxLightGroup.md. Banc : tests/test_kernel.cpp (critères N1 à N7).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

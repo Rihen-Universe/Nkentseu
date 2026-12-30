@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkBindingBench.h — (02/12/2026) le banc des LIAISONS ORPHELINES du RHI (voir NKRHI/Core/NkOrphanBindings.h).
-// =============================================================================
+/**
+ * @file NkBindingBench.h
+ * @brief (02/12/2026) le banc des LIAISONS ORPHELINES du RHI (voir NKRHI/Core/NkOrphanBindings.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRHI_NKBINDINGBENCH_H__

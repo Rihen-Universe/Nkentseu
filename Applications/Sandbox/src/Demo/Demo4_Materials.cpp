@@ -1,29 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Demo4_Materials.cpp  — Demo 4 : systeme de materiaux + Planar Reflection
-//
-// 5 spheres, chacune avec un materiau different. Le sol reflete les spheres
-// via NkRenderTarget (planar reflection Y=0).
-//
-// Controles :
-//   1-5     : selectionner le materiau actif (sphere mise en evidence)
-//   +/=     : augmenter roughness (PBR 1-2) ou threshold (Toon/Anime 3-4)
-//   -       : diminuer roughness ou threshold
-//   M       : toggle metallic 0<->1 (PBR 1-2 uniquement)
-//   C       : changer couleur albedo (cycle dans une palette)
-//   O       : changer largeur outline (Toon/Anime 3-4 uniquement)
-//   R       : toggle planar reflection on/off
-//   V       : toggle VSync
-//   Camera (cf. DemoCamera.h) :
-//     LEFT-drag souris  : rotation yaw/pitch
-//     MID/RIGHT-drag    : pan target
-//     mouse wheel       : zoom
-//     WASD / fleches    : pan target XZ
-//     Q/E ou PGUP/PGDN  : monter/descendre target
-//     T                 : toggle auto-orbit
-//     F                 : toggle FPS mode
-//     HOME              : reset camera
-// =============================================================================
+/**
+ * @file Demo4_Materials.cpp
+ * @brief Demo 4 : systeme de materiaux + Planar Reflection
+ * @details 5 spheres, chacune avec un materiau different. Le sol reflete les spheres
+ *          via NkRenderTarget (planar reflection Y=0).
+ *
+ *          Controles :
+ *            1-5     : selectionner le materiau actif (sphere mise en evidence)
+ *            +/=     : augmenter roughness (PBR 1-2) ou threshold (Toon/Anime 3-4)
+ *            -       : diminuer roughness ou threshold
+ *            M       : toggle metallic 0<->1 (PBR 1-2 uniquement)
+ *            C       : changer couleur albedo (cycle dans une palette)
+ *            O       : changer largeur outline (Toon/Anime 3-4 uniquement)
+ *            R       : toggle planar reflection on/off
+ *            V       : toggle VSync
+ *            Camera (cf. DemoCamera.h) :
+ *              LEFT-drag souris  : rotation yaw/pitch
+ *              MID/RIGHT-drag    : pan target
+ *              mouse wheel       : zoom
+ *              WASD / fleches    : pan target XZ
+ *              Q/E ou PGUP/PGDN  : monter/descendre target
+ *              T                 : toggle auto-orbit
+ *              F                 : toggle FPS mode
+ *              HOME              : reset camera
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 #include "DemoCamera.h"
 #include "NKRenderer/Materials/NkMaterial.h"

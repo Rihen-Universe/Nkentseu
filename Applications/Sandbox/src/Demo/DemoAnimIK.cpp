@@ -1,17 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// DemoAnimIK.cpp — NkAnima M1+M0 : IK PAR-DESSUS une animation (signature Cascadeur)
-// -----------------------------------------------------------------------------
-// Le corps MARCHE (clip .nkanim rejoué par NkAnimationPlayer) ET en même temps un
-// BRAS atteint une cible via IK FABRIK, appliqué SUR la pose animée :
-//   1. player.Update -> pose animée (matrices de skinning)
-//   2. on récupère les transforms MONDE animés : animGlobal = animSkin * bindGlobal
-//   3. FABRIK sur la chaîne du bras vers une cible (NkIKSystem)
-//   4. aim-FK cohérente avec la pose animée comme base -> newGlobal
-//   5. skin = newGlobal * inverseBind -> SubmitSkinned
-// = animation + IK ensemble. Engine-level (sert le jeu : foot-lock, hand-IK).
-//   renderdemo --demo=17        NK_SKIN_MODEL=<chemin>
-// =============================================================================
+/**
+ * @file DemoAnimIK.cpp
+ * @brief NkAnima M1+M0 : IK PAR-DESSUS une animation (signature Cascadeur)
+ * @details Le corps MARCHE (clip .nkanim rejoué par NkAnimationPlayer) ET en même temps un
+ *          BRAS atteint une cible via IK FABRIK, appliqué SUR la pose animée :
+ *            1. player.Update -> pose animée (matrices de skinning)
+ *            2. on récupère les transforms MONDE animés : animGlobal = animSkin * bindGlobal
+ *            3. FABRIK sur la chaîne du bras vers une cible (NkIKSystem)
+ *            4. aim-FK cohérente avec la pose animée comme base -> newGlobal
+ *            5. skin = newGlobal * inverseBind -> SubmitSkinned
+ *          = animation + IK ensemble. Engine-level (sert le jeu : foot-lock, hand-IK).
+ *            renderdemo --demo=17        NK_SKIN_MODEL=<chemin>
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Mesh/NkGLTFAnimBake.h"
 #include "DemoCommon.h"
 #include "NKRenderer/Mesh/NkGLTFLoader.h"

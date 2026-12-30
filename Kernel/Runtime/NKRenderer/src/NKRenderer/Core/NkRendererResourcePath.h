@@ -1,48 +1,42 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKRENDERERRESOURCEPATH_H__
-#define __NKENTSEU_NKRENDERER_NKRENDERERRESOURCEPATH_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkRendererResourcePath.h
  * @brief Trouve le dossier Resources/NKRenderer quel que soit le dossier de lancement : le chemin relatif d'abord,
  *        puis le premier dossier qui le contient en remontant depuis l'exécutable.
+ * @details ⚠️ LA PANNE QUI L'A FAIT NAITRE (2026-10-01). NKCraft lance depuis son
+ *             propre dossier (`Build/Bin/Debug-Windows/NKCraft`) affichait :
+ *               « [NkShaderLibrary] 'Skybox' INTROUVABLE -- FICHIER ABSENT ...
+ *                 cherche (1) Resources/NKRenderer/Shaders/... [relatif au repertoire
+ *                 courant] »
+ *             pour ShadowInstanced, Skin, Instanced, Skybox, InfiniteGrid, ShadowAlpha.
+ *             Ces six shaders n'ont pas de source embarquee : sans le fichier, rien ne
+ *             les remplace. La bibliotheque cherchait (1) dans le REPERTOIRE COURANT et
+ *             (2) dans le DOSSIER DE L'EXECUTABLE ; or Jenga ne copie pas `Resources/` a
+ *             cote du binaire au `build` (`dependfiles` n'est servi qu'au `package`). Le
+ *             seul dossier ou les fichiers existent, c'est la racine du depot -- quatre
+ *             niveaux AU-DESSUS de l'executable. Lance d'ailleurs que de la racine,
+ *             aucune des deux racines ne repondait.
+ *
+ *          LE REMEDE : une TROISIEME racine, trouvee en REMONTANT depuis l'executable
+ *          jusqu'au premier dossier qui contient `Resources/NKRenderer` -- la meme
+ *          demarche que `NkTrouverDepot` d'UnkenyEditor pour le depot. Elle est
+ *          cherchee UNE fois (statique locale) puis gardee en chemin ABSOLU : un
+ *          selecteur de fichiers qui change le repertoire courant en cours de route ne
+ *          la deplace pas.
+ *
+ *          ⚠️ ADDITIF, JAMAIS SUBSTITUTIF : le chemin RELATIF est toujours essaye EN
+ *             PREMIER. Une application lancee depuis la racine du depot, un jeu livre
+ *             avec `Resources/` a cote de lui, ou Android (repli AAssetManager de
+ *             `NkFile`, qui ne connait que les chemins relatifs) voient exactement les
+ *             memes fichiers qu'avant.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkRendererResourcePath.h — OU TROUVER `Resources/NKRenderer`, quel que soit
-// le dossier depuis lequel l'application a ete lancee.
-//
-// ⚠️ LA PANNE QUI L'A FAIT NAITRE (2026-10-01). NKCraft lance depuis son
-//    propre dossier (`Build/Bin/Debug-Windows/NKCraft`) affichait :
-//      « [NkShaderLibrary] 'Skybox' INTROUVABLE -- FICHIER ABSENT ...
-//        cherche (1) Resources/NKRenderer/Shaders/... [relatif au repertoire
-//        courant] »
-//    pour ShadowInstanced, Skin, Instanced, Skybox, InfiniteGrid, ShadowAlpha.
-//    Ces six shaders n'ont pas de source embarquee : sans le fichier, rien ne
-//    les remplace. La bibliotheque cherchait (1) dans le REPERTOIRE COURANT et
-//    (2) dans le DOSSIER DE L'EXECUTABLE ; or Jenga ne copie pas `Resources/` a
-//    cote du binaire au `build` (`dependfiles` n'est servi qu'au `package`). Le
-//    seul dossier ou les fichiers existent, c'est la racine du depot -- quatre
-//    niveaux AU-DESSUS de l'executable. Lance d'ailleurs que de la racine,
-//    aucune des deux racines ne repondait.
-//
-// LE REMEDE : une TROISIEME racine, trouvee en REMONTANT depuis l'executable
-// jusqu'au premier dossier qui contient `Resources/NKRenderer` -- la meme
-// demarche que `NkTrouverDepot` d'UnkenyEditor pour le depot. Elle est
-// cherchee UNE fois (statique locale) puis gardee en chemin ABSOLU : un
-// selecteur de fichiers qui change le repertoire courant en cours de route ne
-// la deplace pas.
-//
-// ⚠️ ADDITIF, JAMAIS SUBSTITUTIF : le chemin RELATIF est toujours essaye EN
-//    PREMIER. Une application lancee depuis la racine du depot, un jeu livre
-//    avec `Resources/` a cote de lui, ou Android (repli AAssetManager de
-//    `NkFile`, qui ne connait que les chemins relatifs) voient exactement les
-//    memes fichiers qu'avant.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKRENDERERRESOURCEPATH_H__
+#define __NKENTSEU_NKRENDERER_NKRENDERERRESOURCEPATH_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/String/NkString.h"

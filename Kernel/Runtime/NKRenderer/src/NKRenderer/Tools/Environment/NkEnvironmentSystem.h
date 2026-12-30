@@ -1,33 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkEnvironmentSystem.h
+ * @brief Les ressources de l'éclairage par image (IBL) : cubemap d'irradiance, cubemap préfiltrée et table BRDF.
+ * @details NKRenderer v5.0  (Tools/Environment/)
+ *
+ *          Image-Based Lighting (IBL) ressources :
+ *            - Irradiance cubemap (diffuse pre-integrated, convolution Lambert)
+ *            - Prefilter cubemap  (specular GGX pre-integrated, mips par roughness)
+ *            - BRDF LUT 2D        (split-sum Karis)
+ *
+ *          Etat actuel : convolution CPU complete (Phase D.2d livree). Le compute GPU
+ *          pour les convolutions est reporté a Phase N v1 (gain init 0.5-2s -> <50ms).
+ *
+ *          Source IBL parametrable via NkEnvironmentConfig::source :
+ *            - NK_EnvSource_Procedural : gradient sky (skyTop/horizon/ground), default
+ *            - NK_EnvSource_HDR_File   : .hdr equirect 360 charge depuis hdrPath
+ *            - NK_EnvSource_None       : pas d'auto-load, l'app appelle LoadProcedural()
+ *                                   ou LoadFromHDR() explicitement plus tard
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKENVIRONMENTSYSTEM_H__
 #define __NKENTSEU_NKRENDERER_NKENVIRONMENTSYSTEM_H__
-/**
- * @file NkEnvironmentSystem.h
- * @brief Les ressources de l'éclairage par image (IBL) : cubemap d'irradiance, cubemap préfiltrée et table BRDF.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkEnvironmentSystem.h  — NKRenderer v5.0  (Tools/Environment/)
-//
-// Image-Based Lighting (IBL) ressources :
-//   - Irradiance cubemap (diffuse pre-integrated, convolution Lambert)
-//   - Prefilter cubemap  (specular GGX pre-integrated, mips par roughness)
-//   - BRDF LUT 2D        (split-sum Karis)
-//
-// Etat actuel : convolution CPU complete (Phase D.2d livree). Le compute GPU
-// pour les convolutions est reporté a Phase N v1 (gain init 0.5-2s -> <50ms).
-//
-// Source IBL parametrable via NkEnvironmentConfig::source :
-//   - NK_EnvSource_Procedural : gradient sky (skyTop/horizon/ground), default
-//   - NK_EnvSource_HDR_File   : .hdr equirect 360 charge depuis hdrPath
-//   - NK_EnvSource_None       : pas d'auto-load, l'app appelle LoadProcedural()
-//                          ou LoadFromHDR() explicitement plus tard
-// =============================================================================
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKContainers/String/NkString.h"

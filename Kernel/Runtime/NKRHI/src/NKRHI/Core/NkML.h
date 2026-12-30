@@ -1,50 +1,47 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRHI_NKML_H__
-#define __NKENTSEU_NKRHI_NKML_H__
 /**
  * @file NkML.h
  * @brief Calcul de réseaux de neurones sur le périphérique RHI : tenseurs dans des tampons de stockage, opérations
  *        en nuanceurs de calcul GLSL.
+ * @details Interface ML/Deep Learning construite sur NkIDevice (RHI couche 1).
+ *
+ *          Ce module prouve que le même device GPU qui rend vos images
+ *          peut aussi entraîner des réseaux de neurones, sans quitter NkEngine.
+ *
+ *          Opérations disponibles :
+ *            • MatMul (GEMM)           — matrix multiply A×B → C
+ *            • MatMulAdd (GEMM+bias)   — A×B + bias → C
+ *            • Conv2D                  — convolution 2D forward
+ *            • ReLU, GELU, Sigmoid, Tanh, Softmax — activations
+ *            • LayerNorm, BatchNorm    — normalisations
+ *            • Attention (Scaled Dot Product) — pour les Transformers
+ *            • AdamW Optimizer step    — mise à jour des poids
+ *            • MSE Loss, CrossEntropy  — fonctions de perte
+ *
+ *          Tout tourne en GLSL compute shaders sur le device RHI existant.
+ *          Pas de dépendance externe (pas de CUDA, pas de cuDNN).
+ *          Compatible OpenGL 4.3+, Vulkan, DX12, Metal.
+ *
+ *          Utilisation typique :
+ *            NkMLContext ml;
+ *            ml.Init(device);
+ *            NkTensor A = ml.CreateTensor({batch, in});
+ *            NkTensor B = ml.CreateTensor({in, out});
+ *            NkTensor C = ml.CreateTensor({batch, out});
+ *            ml.Upload(A, dataPtr);
+ *            ml.MatMul(A, B, C);
+ *            ml.ReLU(C, C);        // in-place
+ *            float loss = ml.MSELoss(C, target);
  * @ingroup RHIModule
  * @note Une partie des opérations déclarées n'est PAS implantée (voir le @note de chacune) : les appeler ne se lie
  *       pas. Chaque opération implantée soumet son propre tampon de commandes.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkML.h
-// Interface ML/Deep Learning construite sur NkIDevice (RHI couche 1).
-//
-// Ce module prouve que le même device GPU qui rend vos images
-// peut aussi entraîner des réseaux de neurones, sans quitter NkEngine.
-//
-// Opérations disponibles :
-//   • MatMul (GEMM)           — matrix multiply A×B → C
-//   • MatMulAdd (GEMM+bias)   — A×B + bias → C
-//   • Conv2D                  — convolution 2D forward
-//   • ReLU, GELU, Sigmoid, Tanh, Softmax — activations
-//   • LayerNorm, BatchNorm    — normalisations
-//   • Attention (Scaled Dot Product) — pour les Transformers
-//   • AdamW Optimizer step    — mise à jour des poids
-//   • MSE Loss, CrossEntropy  — fonctions de perte
-//
-// Tout tourne en GLSL compute shaders sur le device RHI existant.
-// Pas de dépendance externe (pas de CUDA, pas de cuDNN).
-// Compatible OpenGL 4.3+, Vulkan, DX12, Metal.
-//
-// Utilisation typique :
-//   NkMLContext ml;
-//   ml.Init(device);
-//   NkTensor A = ml.CreateTensor({batch, in});
-//   NkTensor B = ml.CreateTensor({in, out});
-//   NkTensor C = ml.CreateTensor({batch, out});
-//   ml.Upload(A, dataPtr);
-//   ml.MatMul(A, B, C);
-//   ml.ReLU(C, C);        // in-place
-//   float loss = ml.MSELoss(C, target);
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKML_H__
+#define __NKENTSEU_NKRHI_NKML_H__
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKContainers/String/NkString.h"
 #include "NKContainers/Sequential/NkVector.h"

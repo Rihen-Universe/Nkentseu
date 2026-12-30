@@ -1,16 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGpuPolicy.h
+ * @brief Politique de choix de la carte graphique, commune à toutes les plateformes.
+ * @details Cross-platform GPU selection policy utilities
+ * @ingroup RHIModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRHI_NKGPUPOLICY_H__
 #define __NKENTSEU_NKRHI_NKGPUPOLICY_H__
-/**
- * @file NkGpuPolicy.h
- * @brief Politique de choix de la carte graphique, commune à toutes les plateformes.
- * @ingroup RHIModule
- */
-// NkGpuPolicy.h - Cross-platform GPU selection policy utilities
 #include "NkContextDesc.h"
 
 namespace nkentseu {

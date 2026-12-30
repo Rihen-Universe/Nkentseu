@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : NkDistributingSink, d'après les fragments de Sinks/NkDistributingSink.h
-// (a_compiler/NkDistributingSink.md) rendus compilables : diffusion vers plusieurs sinks, ajout et retrait à chaud,
-// motif global et motifs locaux, inspection, test de distribution, création selon des réglages.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à sink_distributeur.attendu.
+/**
+ * @file sink_distributeur.cpp
+ * @brief Exemple de la documentation (NKLogger) : NkDistributingSink, d'après les fragments de Sinks/NkDistributingSink.h
+ *        (a_compiler/NkDistributingSink.md) rendus compilables : diffusion vers plusieurs sinks, ajout et retrait à chaud,
+ *        motif global et motifs locaux, inspection, test de distribution, création selon des réglages.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à sink_distributeur.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLogger.h"
 #include "NKLogger/Sinks/NkDistributingSink.h"

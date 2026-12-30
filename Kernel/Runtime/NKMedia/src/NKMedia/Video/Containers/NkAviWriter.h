@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkAviWriter.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Écriture d'un fichier AVI (RIFF) à partir d'images déjà encodées, avec un flux audio PCM facultatif.
  * @ingroup MediaModule
  * @note Les images arrivent déjà encodées (BGR brut en DIB, JPEG pour MJPEG, ou un autre codec) avec le FourCC de
  *       leur codec. Le muxer écrit l'en-tête RIFF (hdrl, strl), la liste movi, l'index idx1, et réécrit les tailles
  *       à la fermeture. Référence : spécification AVI/RIFF (Microsoft) et OpenDML.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

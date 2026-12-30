@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkAacHuffman.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le décodage Huffman AAC-LC (ISO/IEC 14496-3) : spectral_data (livres 1 à 11) et scale_factor_data
  *        (livre 0, différentiel).
  * @ingroup MediaModule
  * @note Livres spectraux par paires ou quadruplets, signés ou non, avec l'échappement du livre 11 ; les tables sont
  *       reconstruites dans NkAacHuffmanTables.cpp.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

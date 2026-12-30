@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt.
-// =============================================================================
-
 /**
  * @file NkAv1Decoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le décodeur AV1 écrit d'après la spécification AOMedia : OBU, en-têtes de séquence et de trame, groupes de
  *        tuiles, trames clés (NkAv1Decoder) et flux complet avec trames inter (NkAv1StreamDecoder).
  * @ingroup MediaModule
@@ -17,6 +9,8 @@
  *       puis les trames inter (pile et champ de vecteurs, modes simples et composés, compensation 8 taps, OBMC,
  *       déformations, CDEF, DPB de 8 emplacements). Refusés proprement : palette, intrabc, restauration de boucle,
  *       superres, film grain, 10 et 12 bits, 4:4:4, 4:2:2, monochrome.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

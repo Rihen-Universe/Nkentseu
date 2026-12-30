@@ -1,21 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    TestSliderFloat2Rangee.cpp
-// @Brief   Dans un nœud de mise en page, les deux curseurs de NkUI::SliderFloat2 sont côte à côte, sans se couvrir.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-//  LE DÉFAUT (relevé le 24/12/2026 pendant la doc, mal décrit alors comme « largeur nulle ») : SliderFloat2 posait
-//  son second curseur avec NkUI::SameLine. Dans un nœud, SameLine ne fait que décaler le curseur de 4 pixels depuis
-//  le début de la ligne (Free et Column n'avancent qu'en y) : le second curseur recouvrait le premier, décalé de
-//  4 pixels. En Column, SetNextWidth n'agit pas non plus : le premier curseur prenait toute la largeur.
-//
-//  CE QUE CE BANC MESURE : un nœud Column de 400 pixels de large, un SliderFloat2 « A » de largeur 0 (la place du
-//  nœud), valeurs 0,5. Image 1 : clic à x = 380 (le bout droit, sur la piste) : c'est A[1] qui doit bouger, A[0]
-//  doit rester à 0,5. Avant la correction, le premier curseur couvre tout le nœud et c'est A[0] qui part : rouge.
-//  Image 2 : clic à x = 20 : A[0] bouge et A[1] ne bouge pas (le banc agit sur les deux moitiés).
-// =============================================================================
+/**
+ * @file TestSliderFloat2Rangee.cpp
+ * @brief Dans un nœud de mise en page, les deux curseurs de NkUI::SliderFloat2 sont côte à côte, sans se couvrir.
+ * @details LE DÉFAUT (relevé le 24/12/2026 pendant la doc, mal décrit alors comme « largeur nulle ») : SliderFloat2 posait
+ *          son second curseur avec NkUI::SameLine. Dans un nœud, SameLine ne fait que décaler le curseur de 4 pixels depuis
+ *          le début de la ligne (Free et Column n'avancent qu'en y) : le second curseur recouvrait le premier, décalé de
+ *          4 pixels. En Column, SetNextWidth n'agit pas non plus : le premier curseur prenait toute la largeur.
+ *
+ *          CE QUE CE BANC MESURE : un nœud Column de 400 pixels de large, un SliderFloat2 « A » de largeur 0 (la place du
+ *          nœud), valeurs 0,5. Image 1 : clic à x = 380 (le bout droit, sur la piste) : c'est A[1] qui doit bouger, A[0]
+ *          doit rester à 0,5. Avant la correction, le premier curseur couvre tout le nœud et c'est A[0] qui part : rouge.
+ *          Image 2 : clic à x = 20 : A[0] bouge et A[1] ne bouge pas (le banc agit sur les deux moitiés).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkUIBanc.h"
 

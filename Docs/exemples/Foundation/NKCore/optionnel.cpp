@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkOptional, une valeur qui peut être absente.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à optionnel.attendu.
+/**
+ * @file optionnel.cpp
+ * @brief Exemple de la documentation (NKCore) : NkOptional, une valeur qui peut être absente.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à optionnel.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkOptional.h"
 #include "NKCore/NkTypes.h"

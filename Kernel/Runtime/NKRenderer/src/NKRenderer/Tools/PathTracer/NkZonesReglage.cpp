@@ -1,13 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkZonesReglage.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (18/12/2026) Le grain par paquets, le critere d'arret, les zones de reglage et leur format.
-// La conception est dans l'en-tete ; le banc (NkZrBanc) a la fin du fichier.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkZonesReglage.cpp
+ * @brief (18/12/2026) Le grain par paquets, le critere d'arret, les zones de reglage et leur format.
+ *        La conception est dans l'en-tete ; le banc (NkZrBanc) a la fin du fichier.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Tools/PathTracer/NkZonesReglage.h"
 #include "NKRenderer/Tools/PathTracer/NkPathTracerCore.h"

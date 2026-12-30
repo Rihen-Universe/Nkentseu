@@ -1,15 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
- * @File    NkUIFont.cpp
- * @Brief   Implémentation du système de polices NkUI
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * Ce fichier contient l'implémentation de :
- * - Police bitmap intégrée (6x10 pixels, ASCII 32-127)
- * - Gestion de l'atlas texture avec shelf packer
- * - Mesure et rendu de texte (supporte UTF-8)
- * - Fallback intelligent entre atlas et bitmap
+ * @file NkUIFont.cpp
+ * @brief Implémentation du système de polices NkUI
+ * @details Ce fichier contient l'implémentation de :
+ *          - Police bitmap intégrée (6x10 pixels, ASCII 32-127)
+ *          - Gestion de l'atlas texture avec shelf packer
+ *          - Mesure et rendu de texte (supporte UTF-8)
+ *          - Fallback intelligent entre atlas et bitmap
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 /*

@@ -1,37 +1,34 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKSHADOWATLASPACKER_H__
-#define __NKENTSEU_NKRENDERER_NKSHADOWATLASPACKER_H__
 /**
  * @file NkShadowAtlasPacker.h
  * @brief Le rangement des tuiles d'ombre dans un atlas 2D (algorithme skyline, en bas à gauche), pour
  *        NkVirtualShadowMaps.
+ * @details NKRenderer Tools/Shadow
+ *
+ *          Algo bin-packing skyline (bottom-left) pour allouer dynamiquement des tiles
+ *          rectangulaires dans un atlas 2D. Utilise par NkVirtualShadowMaps pour packer
+ *          les shadow maps de toutes les lumieres (CSM cascades + spot + point cubemap)
+ *          dans une seule texture atlas D32_FLOAT.
+ *
+ *          Algo skyline :
+ *            - L'occupation de l'atlas est decrite par une liste de "segments" (x,y,w)
+ *              formant le profil superieur. Initial : 1 segment a (0, 0, atlasW).
+ *            - Pour allouer (w, h) : on cherche le segment qui minimise la hauteur
+ *              d'insertion (best-fit en y). Apres allocation, on modifie la liste pour
+ *              refleter le nouveau profil.
+ *            - Complexite : O(N) par allocate, ou N = nb segments (~ nb tiles dans
+ *              l'atlas). Pour 256 slots c'est nego.
+ *
+ *          Limitations V0 : pas de defragmentation (Free puis Allocate peut laisser des
+ *          trous). Pour un usage frame-by-frame, on Reset() au debut de chaque frame.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkShadowAtlasPacker.h — NKRenderer Tools/Shadow
-//
-// Algo bin-packing skyline (bottom-left) pour allouer dynamiquement des tiles
-// rectangulaires dans un atlas 2D. Utilise par NkVirtualShadowMaps pour packer
-// les shadow maps de toutes les lumieres (CSM cascades + spot + point cubemap)
-// dans une seule texture atlas D32_FLOAT.
-//
-// Algo skyline :
-//   - L'occupation de l'atlas est decrite par une liste de "segments" (x,y,w)
-//     formant le profil superieur. Initial : 1 segment a (0, 0, atlasW).
-//   - Pour allouer (w, h) : on cherche le segment qui minimise la hauteur
-//     d'insertion (best-fit en y). Apres allocation, on modifie la liste pour
-//     refleter le nouveau profil.
-//   - Complexite : O(N) par allocate, ou N = nb segments (~ nb tiles dans
-//     l'atlas). Pour 256 slots c'est nego.
-//
-// Limitations V0 : pas de defragmentation (Free puis Allocate peut laisser des
-// trous). Pour un usage frame-by-frame, on Reset() au debut de chaque frame.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSHADOWATLASPACKER_H__
+#define __NKENTSEU_NKRENDERER_NKSHADOWATLASPACKER_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 
 namespace nkentseu {

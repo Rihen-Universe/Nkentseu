@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/createur/NKCsCreateur/NkCsMeches.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Les cheveux en meches proceduraux (voir NkCsMeches.h : la chaine, le format, les sources).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsMeches.cpp
+ * @brief Les cheveux en meches proceduraux (voir NkCsMeches.h : la chaine, le format, les sources).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCsCreateur/NkCsMeches.h"
 
 #include "NKContainers/Sequential/NkVector.h"

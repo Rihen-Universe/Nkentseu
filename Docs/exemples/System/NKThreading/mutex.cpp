@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkMutex et NkScopedLockMutex, d'après les fragments de NkMutex.h
-// (a_compiler/NkMutex.md) rendus compilables : protéger un tampon, attendre un verrou avec un délai, reprendre un
-// verrou réentrant, transférer un verrou, une file d'attente avec NkConditionVariable, les bonnes pratiques.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à mutex.attendu.
+/**
+ * @file mutex.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkMutex et NkScopedLockMutex, d'après les fragments de NkMutex.h
+ *        (a_compiler/NkMutex.md) rendus compilables : protéger un tampon, attendre un verrou avec un délai, reprendre un
+ *        verrou réentrant, transférer un verrou, une file d'attente avec NkConditionVariable, les bonnes pratiques.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à mutex.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkMutex.h"

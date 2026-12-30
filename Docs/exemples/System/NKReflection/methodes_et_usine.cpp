@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKReflection) : appeler une méthode par son nom (NkMethod) et créer un objet à partir du nom de sa classe.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à methodes_et_usine.attendu.
+/**
+ * @file methodes_et_usine.cpp
+ * @brief Exemple de la documentation (NKReflection) : appeler une méthode par son nom (NkMethod) et créer un objet à partir du nom de sa classe.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à methodes_et_usine.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKReflection/NkReflection.h"
 #include "NKReflection/NkReflectVariant.h"

@@ -1,26 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NKRenderer/Tools/Realiste/NkClaySettings.h (12/11/2026)
-// (13/11/2026) DEPLACE depuis Applications/NKCraft/src/NKCraft/Render/NkClaySettings.h : le rendu realiste vit dans
-// le moteur, pour toutes les applications 3D (Rodolf, 13/11). Espace nk3d -> renderer.
-//
-// LES REGLAGES DU MODE ARGILE (Rodolf, 12/11 : « ca peut etre une option de reglage dans nkcraft », au sujet du rendu
-// argile jaunatre) : l'eclairage (jour neutre ou l'ambiance de la scene), la balance des blancs (automatique sur
-// l'argile ou une pipette, une temperature, aucune), l'exposition (automatique a sa cle, ou manuelle en EV), la
-// couleur ou les niveaux de gris ; deux prereglages en un clic. Sauves dans le document (objet « argile » du
-// rendu), lus par une liste du mode realiste (lignes `argile_*`) et par des variables (NK_REALISTE_ARGILE_*).
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKCLAYSETTINGS_H__
-#define __NKENTSEU_NKRENDERER_NKCLAYSETTINGS_H__
 /**
  * @file NkClaySettings.h
  * @brief Les réglages du mode argile : éclairage, balance des blancs, exposition, couleur ou niveaux de gris,
  *        et deux préréglages.
+ * @details (13/11/2026) DEPLACE depuis Applications/NKCraft/src/NKCraft/Render/NkClaySettings.h : le rendu realiste vit dans
+ *          le moteur, pour toutes les applications 3D (Rodolf, 13/11). Espace nk3d -> renderer.
+ *
+ *          LES REGLAGES DU MODE ARGILE (Rodolf, 12/11 : « ca peut etre une option de reglage dans nkcraft », au sujet du rendu
+ *          argile jaunatre) : l'eclairage (jour neutre ou l'ambiance de la scene), la balance des blancs (automatique sur
+ *          l'argile ou une pipette, une temperature, aucune), l'exposition (automatique a sa cle, ou manuelle en EV), la
+ *          couleur ou les niveaux de gris ; deux prereglages en un clic. Sauves dans le document (objet « argile » du
+ *          rendu), lus par une liste du mode realiste (lignes `argile_*`) et par des variables (NK_REALISTE_ARGILE_*).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKCLAYSETTINGS_H__
+#define __NKENTSEU_NKRENDERER_NKCLAYSETTINGS_H__
 
 #include "NKCore/NkTypes.h"
 

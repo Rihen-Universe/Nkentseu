@@ -1,15 +1,7 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la
-// racine du dépôt
-// =============================================================================
-
 /**
  * @file NkWebPage.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Extraction de l'article d'une page web : le texte est trié, les menus et bandeaux sont jetés.
+ * @details racine du dépôt
  * @ingroup MediaModule
  * @note Le problème n'est pas de lire le HTML (c'est fait pour l'EPUB), c'est de trier : une page est faite à 80 %
  *       de ce qui n'est pas l'article (menus, cookies, pied de page, « articles similaires », mentions légales), qui
@@ -17,6 +9,8 @@
  *       est long et ponctué. La règle est grossière et suffit : elle perd des légendes et des titres, jamais le corps
  *       du texte. Elle ne distingue ni un commentaire de lecteur ni un texte douteux : la page engage qui la dépose.
  *       Une page change et disparaît : son adresse et la date du prélèvement vont au catalogue, chez l'appelant.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #ifndef NK_MEDIA_PAGEWEB_H

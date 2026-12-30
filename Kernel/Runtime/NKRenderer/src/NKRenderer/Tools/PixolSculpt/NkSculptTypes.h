@@ -1,31 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKSCULPTTYPES_H__
-#define __NKENTSEU_NKRENDERER_NKSCULPTTYPES_H__
 /**
  * @file NkSculptTypes.h
  * @brief Les types de base du sculpt en espace écran : un tampon d'image pixol modifié par des calculs GPU
  *        bornés, au lieu de plus de polygones.
+ * @details NKRenderer v5.0  (Tools/PixolSculpt/)
+ *
+ *          Types fondamentaux du sous-systeme "PixolSculpt" : sculpt en espace-ecran
+ *          inspire de l'approche pixol / 2.5D de ZBrush. Principe : on ne pousse PAS
+ *          plus de polygones. On maintient un G-buffer "pixol" (profondeur + normale +
+ *          materiau + masque + couleur) et on le mute via des dispatchs compute bornes
+ *          a la tuile sous la brosse. Le cout est borne par la resolution ecran, pas
+ *          par le nombre de triangles.
+ *
+ *          ⚠️ SQUELETTE — a implementer / tester plus tard. Aucun chemin ne tourne en
+ *             production aujourd'hui. Voir DESIGN.md (meme dossier) pour l'architecture
+ *             complete, le flux par frame et le diff d'integration dans NkRendererImpl.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkSculptTypes.h  — NKRenderer v5.0  (Tools/PixolSculpt/)
-//
-// Types fondamentaux du sous-systeme "PixolSculpt" : sculpt en espace-ecran
-// inspire de l'approche pixol / 2.5D de ZBrush. Principe : on ne pousse PAS
-// plus de polygones. On maintient un G-buffer "pixol" (profondeur + normale +
-// materiau + masque + couleur) et on le mute via des dispatchs compute bornes
-// a la tuile sous la brosse. Le cout est borne par la resolution ecran, pas
-// par le nombre de triangles.
-//
-// ⚠️ SQUELETTE — a implementer / tester plus tard. Aucun chemin ne tourne en
-//    production aujourd'hui. Voir DESIGN.md (meme dossier) pour l'architecture
-//    complete, le flux par frame et le diff d'integration dans NkRendererImpl.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSCULPTTYPES_H__
+#define __NKENTSEU_NKRENDERER_NKSCULPTTYPES_H__
 #include "NKContainers/String/NkString.h"
 #include "NKMath/NKMath.h"
 #include "NKRHI/Core/NkTypes.h"

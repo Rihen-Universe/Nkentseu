@@ -1,6 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// GÉNÉRÉ par jenga reflet depuis monjeu.h : ne pas modifier à la main.
-// Réflexion SANS MACRO : la structure du créateur reste une simple structure.
+/**
+ * @file monjeu.reflet.gen.inl
+ * @brief GÉNÉRÉ par jenga reflet depuis monjeu.h : ne pas modifier à la main.
+ *        Réflexion SANS MACRO : la structure du créateur reste une simple structure.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include <stddef.h> // offsetof

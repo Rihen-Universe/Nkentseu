@@ -1,36 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKVOXELBRICKPOOL_H__
-#define __NKENTSEU_NKRENDERER_NKVOXELBRICKPOOL_H__
 /**
  * @file NkVoxelBrickPool.h
  * @brief Squelette, hors de la première version : des briques de voxels pour des volumes plus gros qu'une
  *        grille dense.
+ * @details NKRenderer v5.0  (Tools/Voxel/)
+ *
+ *          ⚠️⚠️ FUTUR / HORS-MVP — squelette de reflexion uniquement.
+ *
+ *          Le MVP voxel utilise UNE grille dense (image3D dimX*dimY*dimZ) : simple, mais
+ *          512^3 * 4 octets = 512 Mo. Pour des volumes plus gros sans exploser la VRAM,
+ *          ce fichier decrit un VOLUME EPARS en "briques" (l'equivalent 3D du
+ *          NkSculptTileStore / de la HD Geometry de ZBrush) :
+ *
+ *            1) L'espace est decoupe en briques (ex. 16^3 voxels). Seules les briques
+ *               NON VIDES sont allouees dans un pool (atlas 3D ou buffer).
+ *            2) Une table d'indirection (page table) mappe coord-de-brique -> slot du pool
+ *               (ou "vide"). Resident only = working set borne par la matiere reelle.
+ *            3) L'edition/le raymarch consultent la page table ; les briques hors zone
+ *               active peuvent etre evictees (streaming).
+ *
+ *          Aucune de ces classes n'est utilisee par le MVP. A reprendre plus tard.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkVoxelBrickPool.h  — NKRenderer v5.0  (Tools/Voxel/)
-//
-// ⚠️⚠️ FUTUR / HORS-MVP — squelette de reflexion uniquement.
-//
-// Le MVP voxel utilise UNE grille dense (image3D dimX*dimY*dimZ) : simple, mais
-// 512^3 * 4 octets = 512 Mo. Pour des volumes plus gros sans exploser la VRAM,
-// ce fichier decrit un VOLUME EPARS en "briques" (l'equivalent 3D du
-// NkSculptTileStore / de la HD Geometry de ZBrush) :
-//
-//   1) L'espace est decoupe en briques (ex. 16^3 voxels). Seules les briques
-//      NON VIDES sont allouees dans un pool (atlas 3D ou buffer).
-//   2) Une table d'indirection (page table) mappe coord-de-brique -> slot du pool
-//      (ou "vide"). Resident only = working set borne par la matiere reelle.
-//   3) L'edition/le raymarch consultent la page table ; les briques hors zone
-//      active peuvent etre evictees (streaming).
-//
-// Aucune de ces classes n'est utilisee par le MVP. A reprendre plus tard.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKVOXELBRICKPOOL_H__
+#define __NKENTSEU_NKRENDERER_NKVOXELBRICKPOOL_H__
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKMath/NKMath.h"
 #include "NKRHI/Core/NkTypes.h"

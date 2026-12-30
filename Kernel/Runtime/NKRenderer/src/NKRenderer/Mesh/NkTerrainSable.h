@@ -1,14 +1,12 @@
-// =============================================================================
-// NkTerrainSand.h — NKRenderer / Mesh
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @file NkTerrainSand.h
+ * @file NkTerrainSable.h
  * @brief Le sol meuble : une roue laisse son ornière, et un tas s'effondre au-delà de son angle de repos.
+ * @details NkTerrainSand.h — NKRenderer / Mesh
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 // =============================================================================
 // UNE ROUE PASSE, LE SOL GARDE SON ORNIÈRE — ET LE TAS S'EFFONDRE AU-DELÀ DE SON
 // ANGLE DE REPOS. C'est la seule promesse de ce fichier. Banc : `NkSableCheck`.

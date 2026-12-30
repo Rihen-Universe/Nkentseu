@@ -1,48 +1,46 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/createur/NKCsCreateur/NkCsMeches.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LES CHEVEUX EN MECHES, PROCEDURAUX (NKCharacter Studio, lot 1 du createur, 24/12/2026)
-// =============================================================================
-//  Le niveau vise : les coiffures en meches des createurs de personnages de reference (densite, eparpillement des
-//  racines, meches guides et interpolation, touffes a deux niveaux, boucles, frisottis, meches folles, couleur et
-//  epaisseur ; tableau d'ecart dans le dossier de travail). Aucune coiffure scannee : TOUT se calcule, sur
-//  n'importe quel corps du studio, et couvre les cheveux raides, ondules, boucles et crepus.
-//
-//  LA CHAINE (une coiffure = un petit fichier texte .nkcoiffure, cle valeur ; la meme entree donne le meme fichier au bit)
-//   1. LE REPERE DU CRANE : la tranche du crane a 9 cm sous le sommet donne le centre (cx, cz) et les demi-axes (ax, az) ;
-//      un point a l'azimut phi = atan2(x - cx, z - cz) (0 : la face, +Z) et l'elevation theta = atan2(v, racine(u2 + w2))
-//      avec u = (x - cx) / ax, w = (z - cz) / az, v = (y - ys) / 9 cm (0 : la tranche, 90 deg : le sommet).
-//   2. LA LIGNE DES CHEVEUX : une elevation par azimut (front, tempe, cote au-dessus de l'oreille, pattes, nuque), en
-//      degres, interpolee par cosinus ; la densite passe de 0 a 1 entre (ligne - fondu) et (ligne + fondu).
-//   3. LES RACINES : tirees sur les triangles du crane, proportionnellement a leur aire, gardees avec la probabilite de
-//      la densite au point (le fondu de la ligne des cheveux) : `densite` racines par cm2 la ou la densite vaut 1.
-//   4. LES GUIDES : une meche guide par 2 cm2 environ, POUSSEE pas a pas depuis sa racine : direction de depart entre la
-//      normale et le sens du peigne (epi, raie au milieu, raie a gauche, raie a droite, en arriere), gravite (la
-//      tangente tourne vers le bas), collision avec le corps (le point est repousse a la surface plus une marge qui
-//      croit avec l'elevation de la racine : les meches du haut se posent PAR-DESSUS, c'est le volume).
-//   5. L'INTERPOLATION : chaque meche suit ses 4 guides les plus proches (poids en 1 / d2), sa longueur propre
-//      (variation tiree) ; puis les TOUFFES (deux niveaux : la meche est attiree vers le centre de sa touffe, de plus en
-//      plus vers la pointe), la LONGUEUR rendue exacte segment par segment, la collision.
-//   6. LES BOUCLES : une helice autour de la ligne moyenne (repere transporte parallelement), rayon `rayon_boucle`, pas
-//      `pas_boucle`, montee en 1 cm depuis la racine, phase partagee par touffe selon `coherence` (les anglaises), 12
-//      points par tour exactement ; frisottis (bruit lent qui croit vers la pointe), meches folles. Collision finale.
-//   7. LA MATIERE : epaisseur a la racine (la pointe a 30 %), COULEUR PAR LA MELANINE (comme la peau) : absorption
-//      sigma_a = eumelanine x (0,419 ; 0,697 ; 1,37) + pheomelanine x (0,187 ; 0,4 ; 1,05) (Chiang, Bitterli, Tappan,
-//      Burley 2016, « A Practical and Controllable Hair and Fur Model for Production Path Tracing » ; coefficients repris
-//      par un moteur de rendu libre de reference, licence BSD), puis la couleur c = exp(-racine(sigma_a) x f(beta_n)) avec f le polynome de la meme
-//      source a beta_n = 0,3 ; variation par meche, part de cheveux blancs (`gris`, le poivre et sel).
-//
-//  SORTIES : <sortie>.nkmeches (binaire, ci-dessous) ; facultatif <obj> : les meches en lignes OBJ (« l »), lisibles par
-//  tout modeleur 3D. Format .nkmeches v1 (petit-boutiste) : « NKMECHES » (8 octets), uint32 version = 1, uint32 nbMeches,
-//  uint32 nbPoints ; uint32 points[nbMeches] ; float32 [nbMeches][4] (epaisseur racine en metres, r, g, b lineaires) ;
-//  float32 [nbPoints][3] (x, y, z en metres).
-//
-//  CONTRE-EPREUVES (criteres_meches.json) : NK_CS_MECHES_MUTATION = collision | visage | boucle | gravite | couleur |
-//  densite | racine.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsMeches.h
+ * @brief LES CHEVEUX EN MECHES, PROCEDURAUX (NKCharacter Studio, lot 1 du createur, 24/12/2026)
+ * @details Le niveau vise : les coiffures en meches des createurs de personnages de reference (densite, eparpillement des
+ *          racines, meches guides et interpolation, touffes a deux niveaux, boucles, frisottis, meches folles, couleur et
+ *          epaisseur ; tableau d'ecart dans le dossier de travail). Aucune coiffure scannee : TOUT se calcule, sur
+ *          n'importe quel corps du studio, et couvre les cheveux raides, ondules, boucles et crepus.
+ *
+ *          LA CHAINE (une coiffure = un petit fichier texte .nkcoiffure, cle valeur ; la meme entree donne le meme fichier au bit)
+ *           1. LE REPERE DU CRANE : la tranche du crane a 9 cm sous le sommet donne le centre (cx, cz) et les demi-axes (ax, az) ;
+ *              un point a l'azimut phi = atan2(x - cx, z - cz) (0 : la face, +Z) et l'elevation theta = atan2(v, racine(u2 + w2))
+ *              avec u = (x - cx) / ax, w = (z - cz) / az, v = (y - ys) / 9 cm (0 : la tranche, 90 deg : le sommet).
+ *           2. LA LIGNE DES CHEVEUX : une elevation par azimut (front, tempe, cote au-dessus de l'oreille, pattes, nuque), en
+ *              degres, interpolee par cosinus ; la densite passe de 0 a 1 entre (ligne - fondu) et (ligne + fondu).
+ *           3. LES RACINES : tirees sur les triangles du crane, proportionnellement a leur aire, gardees avec la probabilite de
+ *              la densite au point (le fondu de la ligne des cheveux) : `densite` racines par cm2 la ou la densite vaut 1.
+ *           4. LES GUIDES : une meche guide par 2 cm2 environ, POUSSEE pas a pas depuis sa racine : direction de depart entre la
+ *              normale et le sens du peigne (epi, raie au milieu, raie a gauche, raie a droite, en arriere), gravite (la
+ *              tangente tourne vers le bas), collision avec le corps (le point est repousse a la surface plus une marge qui
+ *              croit avec l'elevation de la racine : les meches du haut se posent PAR-DESSUS, c'est le volume).
+ *           5. L'INTERPOLATION : chaque meche suit ses 4 guides les plus proches (poids en 1 / d2), sa longueur propre
+ *              (variation tiree) ; puis les TOUFFES (deux niveaux : la meche est attiree vers le centre de sa touffe, de plus en
+ *              plus vers la pointe), la LONGUEUR rendue exacte segment par segment, la collision.
+ *           6. LES BOUCLES : une helice autour de la ligne moyenne (repere transporte parallelement), rayon `rayon_boucle`, pas
+ *              `pas_boucle`, montee en 1 cm depuis la racine, phase partagee par touffe selon `coherence` (les anglaises), 12
+ *              points par tour exactement ; frisottis (bruit lent qui croit vers la pointe), meches folles. Collision finale.
+ *           7. LA MATIERE : epaisseur a la racine (la pointe a 30 %), COULEUR PAR LA MELANINE (comme la peau) : absorption
+ *              sigma_a = eumelanine x (0,419 ; 0,697 ; 1,37) + pheomelanine x (0,187 ; 0,4 ; 1,05) (Chiang, Bitterli, Tappan,
+ *              Burley 2016, « A Practical and Controllable Hair and Fur Model for Production Path Tracing » ; coefficients repris
+ *              par un moteur de rendu libre de reference, licence BSD), puis la couleur c = exp(-racine(sigma_a) x f(beta_n)) avec f le polynome de la meme
+ *              source a beta_n = 0,3 ; variation par meche, part de cheveux blancs (`gris`, le poivre et sel).
+ *
+ *          SORTIES : <sortie>.nkmeches (binaire, ci-dessous) ; facultatif <obj> : les meches en lignes OBJ (« l »), lisibles par
+ *          tout modeleur 3D. Format .nkmeches v1 (petit-boutiste) : « NKMECHES » (8 octets), uint32 version = 1, uint32 nbMeches,
+ *          uint32 nbPoints ; uint32 points[nbMeches] ; float32 [nbMeches][4] (epaisseur racine en metres, r, g, b lineaires) ;
+ *          float32 [nbPoints][3] (x, y, z en metres).
+ *
+ *          CONTRE-EPREUVES (criteres_meches.json) : NK_CS_MECHES_MUTATION = collision | visage | boucle | gravite | couleur |
+ *          densite | racine.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKContainers/Sequential/NkVector.h"

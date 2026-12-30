@@ -1,17 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkVideoWriter.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Création d'une vidéo à partir d'images RGB ou RGBA : encodage puis mise en conteneur, sans dépendance externe.
  * @ingroup MediaModule
  * @note Les images rendues deviennent un fichier lisible par les lecteurs courants (VLC, navigateurs). Codecs : BGR
  *       brut, MJPEG (le JPEG de NKImage), MPEG-1. Conteneurs : AVI, MOV ou MP4, ou flux élémentaire (.m1v).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

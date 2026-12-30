@@ -1,17 +1,17 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkEnvironmentSystem.cpp  — NKRenderer v5.0
-//
-// D.2d : IBL prefiltering CPU au startup avec cache disque.
-//   - BRDF LUT 256x256 RG8     : split-sum integration (Karis 2013) via Hammersley
-//   - Irradiance cubemap 32x32 : convolution cos-weighted hemisphere (Lambert)
-//   - Prefilter cubemap 128x128 (5 mips) : importance sampling GGX par roughness
-//
-// Cache disque (nk_ibl_cache.bin par defaut) : premiere execution ~0.5-2s, suivantes <50ms.
-// Invalidation automatique si les parametres sky ou les tailles changent (hash FNV-32).
-// =============================================================================
+/**
+ * @file NkEnvironmentSystem.cpp
+ * @brief NKRenderer v5.0
+ * @details D.2d : IBL prefiltering CPU au startup avec cache disque.
+ *            - BRDF LUT 256x256 RG8     : split-sum integration (Karis 2013) via Hammersley
+ *            - Irradiance cubemap 32x32 : convolution cos-weighted hemisphere (Lambert)
+ *            - Prefilter cubemap 128x128 (5 mips) : importance sampling GGX par roughness
+ *
+ *          Cache disque (nk_ibl_cache.bin par defaut) : premiere execution ~0.5-2s, suivantes <50ms.
+ *          Invalidation automatique si les parametres sky ou les tailles changent (hash FNV-32).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Core/NkRendererResourcePath.h"
 #include "NkEnvironmentSystem.h"
 #include "NKCore/Text/NkSnprintf.h"

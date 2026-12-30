@@ -1,22 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-#pragma once
 /**
- * @File    NkRichText.h
- * @Brief   Système de texte enrichi pour NkUI — support des styles, couleurs,
- *          polices multiples et coloration syntaxique.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Design
- *  NkRichText permet de créer des textes stylisés avec:
- *  - Plusieurs polices et tailles
- *  - Couleurs personnalisées
- *  - Gras, italique, souligné, barré
- *  - Exposant et indice
- *  - Listes à puces et numérotées
- *  - Coloration syntaxique pour le code
- *  - Support HTML simplifié
+ * @file NkRichText.h
+ * @brief Système de texte enrichi pour NkUI — support des styles, couleurs,
+ *        polices multiples et coloration syntaxique.
+ * @design NkRichText permet de créer des textes stylisés avec:
+ *         - Plusieurs polices et tailles
+ *         - Couleurs personnalisées
+ *         - Gras, italique, souligné, barré
+ *         - Exposant et indice
+ *         - Listes à puces et numérotées
+ *         - Coloration syntaxique pour le code
+ *         - Support HTML simplifié
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKUI/NkUIFont.h"
 #include "NKUI/NkUIInput.h"

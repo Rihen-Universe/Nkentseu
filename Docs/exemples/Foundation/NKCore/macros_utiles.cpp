@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : les petites macros de NkMacros.h et NkTypeUtils.h, et leur piège.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à macros_utiles.attendu.
+/**
+ * @file macros_utiles.cpp
+ * @brief Exemple de la documentation (NKCore) : les petites macros de NkMacros.h et NkTypeUtils.h, et leur piège.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à macros_utiles.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkMacros.h"
 #include "NKCore/NkTypeUtils.h"

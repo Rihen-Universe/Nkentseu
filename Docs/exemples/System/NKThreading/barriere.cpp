@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkBarrier, d'après les fragments de Synchronization/NkBarrier.h
-// (a_compiler/NkBarrier.md) rendus compilables : synchronisation de phase, dernier arrivé qui agrège, départ
-// simultané, Reset, pipeline, bonnes pratiques, barrière sur un NkThreadPool, vérifications, barrière instrumentée.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à barriere.attendu.
+/**
+ * @file barriere.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkBarrier, d'après les fragments de Synchronization/NkBarrier.h
+ *        (a_compiler/NkBarrier.md) rendus compilables : synchronisation de phase, dernier arrivé qui agrège, départ
+ *        simultané, Reset, pipeline, bonnes pratiques, barrière sur un NkThreadPool, vérifications, barrière instrumentée.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à barriere.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkThreadPool.h"

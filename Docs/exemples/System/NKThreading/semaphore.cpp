@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkSemaphore, d'après les fragments de NkSemaphore.h
-// (a_compiler/NkSemaphore.md) rendus compilables : pool de ressources, limite de concurrence, file bornée, signal
-// de départ, essai sans blocage, dépassement à la libération, état, jetons, bonnes pratiques, limiteur de tâches.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à semaphore.attendu.
+/**
+ * @file semaphore.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkSemaphore, d'après les fragments de NkSemaphore.h
+ *        (a_compiler/NkSemaphore.md) rendus compilables : pool de ressources, limite de concurrence, file bornée, signal
+ *        de départ, essai sans blocage, dépassement à la libération, état, jetons, bonnes pratiques, limiteur de tâches.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à semaphore.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkThreadPool.h"

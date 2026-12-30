@@ -2662,8 +2662,3 @@ int main(int argc, char **argv) {
 		printf("    %d ECHEC(S)\n", g_fail);
 	return g_fail > 0 ? 1 : 0;
 }
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================

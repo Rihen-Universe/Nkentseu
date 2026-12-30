@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUILayout2.h
+ * @brief SaveLayout / LoadLayout JSON + ColorPicker complet.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUILAYOUT2_H__
@@ -11,12 +15,6 @@
  * Responsibility: OpenGL renderer adapter declarations used by NKUI demos/tests.
  * Main data: GL resources, shaders, upload and submit interface.
  * Change this file when: OpenGL-specific UI rendering path changes.
- */
-/**
- * @File    NkUILayout2.h
- * @Brief   SaveLayout / LoadLayout JSON + ColorPicker complet.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
  */
 #include "NKUI/NkUIWindow.h"
 #include "NKUI/NkUIDock.h"

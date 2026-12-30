@@ -1,43 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKDENOISERSYSTEM_H__
-#define __NKENTSEU_NKRENDERER_NKDENOISERSYSTEM_H__
 /**
  * @file NkDenoiserSystem.h
  * @brief Le débruitage des sorties de rendu (lancer de rayons, path tracing, occlusion stochastique), avec plusieurs
  *        dorsaux au choix.
+ * @details NKRenderer v4.0  (Tools/Denoiser/)
+ *
+ *          Backends disponibles :
+ *            NK_DenoiserBackend_OIDN    : Intel Open Image Denoise (CPU/GPU, offline/interactive)
+ *            NK_DenoiserBackend_NRD     : NVIDIA RealTime Denoising (ReLAX / ReBLUR — Vulkan/DX12)
+ *            NK_DenoiserBackend_Spatial : filtre bilatéral spatial (fallback universel)
+ *            NK_DenoiserBackend_TAA     : accumulation temporelle uniquement (très léger)
+ *
+ *          Les signaux d'entrée optionnels (albedo + normal) améliorent grandement
+ *          la qualité sur OIDN (mode « beauty » vs « beauty+aux »).
+ *
+ *          Usage :
+ *            sys.Init(device, NkDenoiserBackend::NK_DenoiserBackend_OIDN, cfg);
+ *            // par frame
+ *            sys.Denoise(cmd, {
+ *                .colorIn  = rtOutput,
+ *                .albedoIn = gbufAlbedo,  // optionnel
+ *                .normalIn = gbufNormal,  // optionnel
+ *                .depthIn  = gbufDepth,   // optionnel (reprojection temporelle)
+ *                .motionIn = velocity,    // optionnel (TAA)
+ *                .colorOut = denoisedRT,
+ *            });
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkDenoiserSystem.h  — NKRenderer v4.0  (Tools/Denoiser/)
-//
-// Débruitage de sorties de rendu (RT, path-tracing, AO stochastique).
-//
-// Backends disponibles :
-//   NK_DenoiserBackend_OIDN    : Intel Open Image Denoise (CPU/GPU, offline/interactive)
-//   NK_DenoiserBackend_NRD     : NVIDIA RealTime Denoising (ReLAX / ReBLUR — Vulkan/DX12)
-//   NK_DenoiserBackend_Spatial : filtre bilatéral spatial (fallback universel)
-//   NK_DenoiserBackend_TAA     : accumulation temporelle uniquement (très léger)
-//
-// Les signaux d'entrée optionnels (albedo + normal) améliorent grandement
-// la qualité sur OIDN (mode « beauty » vs « beauty+aux »).
-//
-// Usage :
-//   sys.Init(device, NkDenoiserBackend::NK_DenoiserBackend_OIDN, cfg);
-//   // par frame
-//   sys.Denoise(cmd, {
-//       .colorIn  = rtOutput,
-//       .albedoIn = gbufAlbedo,  // optionnel
-//       .normalIn = gbufNormal,  // optionnel
-//       .depthIn  = gbufDepth,   // optionnel (reprojection temporelle)
-//       .motionIn = velocity,    // optionnel (TAA)
-//       .colorOut = denoisedRT,
-//   });
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKDENOISERSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKDENOISERSYSTEM_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"

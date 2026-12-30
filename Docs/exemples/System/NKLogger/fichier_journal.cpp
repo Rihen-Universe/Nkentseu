@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : NkFileSink, d'après les fragments de Sinks/NkFileSink.h
-// (a_compiler/NkFileSink.md) rendus compilables : un fichier de journal, rotation par taille et par jour par
-// héritage, ouverture et fermeture manuelles, réglages, vérification de l'écriture.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fichier_journal.attendu.
-// Les fichiers vont dans Build/DocExemples/ ; NkFile (NKFileSystem) les lit, les déplace et les supprime.
+/**
+ * @file fichier_journal.cpp
+ * @brief Exemple de la documentation (NKLogger) : NkFileSink, d'après les fragments de Sinks/NkFileSink.h
+ *        (a_compiler/NkFileSink.md) rendus compilables : un fichier de journal, rotation par taille et par jour par
+ *        héritage, ouverture et fermeture manuelles, réglages, vérification de l'écriture.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fichier_journal.attendu.
+ *          Les fichiers vont dans Build/DocExemples/ ; NkFile (NKFileSystem) les lit, les déplace et les supprime.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLogger.h"
 #include "NKLogger/Sinks/NkFileSink.h"

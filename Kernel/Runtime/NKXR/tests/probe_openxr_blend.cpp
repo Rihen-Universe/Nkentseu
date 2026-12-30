@@ -1,63 +1,63 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// tests/probe_openxr_blend.cpp — demander au runtime OpenXR ce qu'il annonce,
-// sans ouvrir de fenetre ni de renderer.
-//
-// ⚠️ C'EST UN INSTRUMENT, PAS UN PRODUIT, PAS UNE DEMO.
-// Il n'est pas construit par build_tests.sh et n'entre dans aucun total
-// d'auto-tests. Il existe parce que NKXRDemo n'atteint pas l'initialisation XR
-// sur cette machine (il s'arrete dans NkRendererImpl::Initialize, etape 2), donc
-// la selection du mode de fusion restait COMPILEE ET NON EXERCEE. La sonde
-// contourne le renderer, pas le probleme : le blocage reste entier et appartient
-// au chantier NKRenderer.
-// Ne pas l'etoffer. S'il sert un jour d'exemple minimal aux etudiants, tant
-// mieux -- ce n'est pas une raison de lui ajouter quoi que ce soit.
-//
-// ── CE QU'IL MESURE ──────────────────────────────────────────────────────────
-//   1. le loader OpenXR se charge-t-il, et repond-il ;
-//   2. la liste des modes de fusion annonces pour PRIMARY_STEREO ;
-//   3. la REGLE DE SELECTION de NkXrOpenXRBackend rejouee sur cette liste, et
-//      surtout : le mode qu'elle choisit est-il DANS la liste annoncee ?
-//      C'est la propriete que le correctif du 2026-08-17 doit garantir, et
-//      celle que l'ancien code (OPAQUE ecrit en dur) pouvait violer.
-//
-// ── CE QU'IL NE MESURE PAS ───────────────────────────────────────────────────
-//   - il ne cree PAS de session et ne soumet PAS d'image : il ne prouve donc
-//     pas que xrEndFrame accepte le mode, seulement que le mode est annonce ;
-//   - il n'exerce PAS le code de NkXrOpenXRBackend. Il REJOUE sa regle, ecrite
-//     ici a l'identique. Si la regle change la-bas et pas ici, la sonde ment --
-//     c'est sa limite principale et elle est volontaire (lier le backend
-//     exigerait le renderer, c'est-a-dire le blocage qu'on contourne) ;
-//   - il ne dit RIEN du passthrough. XR_FB_passthrough est absente du runtime PC
-//     mesure, et un passthrough Quest exige un APK autonome que ce depot ne
-//     produit pas.
-//
-// ── IL PEUT ECHOUER, ET VOICI COMMENT ────────────────────────────────────────
-//   0  le runtime a repondu ET le mode choisi est dans la liste annoncee.
-//   1  le loader ne se charge pas, ou n'expose pas xrGetInstanceProcAddr.
-//   2  xrCreateInstance / xrGetSystem echoue (pas de runtime, pas de casque).
-//   3  l'enumeration echoue, ou annonce ZERO mode.
-//   4  ⚠️ LE CAS QUI COMPTE : le mode selectionne n'est PAS dans la liste
-//      annoncee. C'est le defaut que le correctif elimine.
-//
-// ETAT DES CHEMINS, mesure le 2026-08-17 (casque non connecte) :
-//   code 2  EXERCE — nominal : runtime negocie, instance creee, pas de casque.
-//   code 1  EXERCE — XR_RUNTIME_JSON sur un chemin inexistant.
-//   codes 3 et 4  NON EXERCES : ils exigent un casque presente par le runtime.
-// Un override NK_XR_OPENXR_LOADER bidon retombe sur la voie 3 et rend 2 : c'est
-// le repli attendu, pas un echec de la sonde.
-//
-// ⚠️ Elle n'a donc JAMAIS rendu 0. Ne pas traiter son premier 0 comme une
-// confirmation : le chemin 4 -- celui du defaut vise -- n'aura toujours pas ete
-// vu tomber.
-//
-// Construction (pas de bibliotheque a lier : le loader est ouvert dynamiquement,
-// comme le fait NkXrOpenXRBackend) :
-//   clang++ -std=c++17 -O2 -IExternals/Libs/NKOpenXR/include \
-//       Kernel/Runtime/NKXR/tests/probe_openxr_blend.cpp -o /tmp/probe_xr.exe
-// =============================================================================
+/**
+ * @file probe_openxr_blend.cpp
+ * @brief demander au runtime OpenXR ce qu'il annonce,
+ *        sans ouvrir de fenetre ni de renderer.
+ * @details ⚠️ C'EST UN INSTRUMENT, PAS UN PRODUIT, PAS UNE DEMO.
+ *          Il n'est pas construit par build_tests.sh et n'entre dans aucun total
+ *          d'auto-tests. Il existe parce que NKXRDemo n'atteint pas l'initialisation XR
+ *          sur cette machine (il s'arrete dans NkRendererImpl::Initialize, etape 2), donc
+ *          la selection du mode de fusion restait COMPILEE ET NON EXERCEE. La sonde
+ *          contourne le renderer, pas le probleme : le blocage reste entier et appartient
+ *          au chantier NKRenderer.
+ *          Ne pas l'etoffer. S'il sert un jour d'exemple minimal aux etudiants, tant
+ *          mieux -- ce n'est pas une raison de lui ajouter quoi que ce soit.
+ *
+ *          ── CE QU'IL MESURE ──────────────────────────────────────────────────────────
+ *            1. le loader OpenXR se charge-t-il, et repond-il ;
+ *            2. la liste des modes de fusion annonces pour PRIMARY_STEREO ;
+ *            3. la REGLE DE SELECTION de NkXrOpenXRBackend rejouee sur cette liste, et
+ *               surtout : le mode qu'elle choisit est-il DANS la liste annoncee ?
+ *               C'est la propriete que le correctif du 2026-08-17 doit garantir, et
+ *               celle que l'ancien code (OPAQUE ecrit en dur) pouvait violer.
+ *
+ *          ── CE QU'IL NE MESURE PAS ───────────────────────────────────────────────────
+ *            - il ne cree PAS de session et ne soumet PAS d'image : il ne prouve donc
+ *              pas que xrEndFrame accepte le mode, seulement que le mode est annonce ;
+ *            - il n'exerce PAS le code de NkXrOpenXRBackend. Il REJOUE sa regle, ecrite
+ *              ici a l'identique. Si la regle change la-bas et pas ici, la sonde ment --
+ *              c'est sa limite principale et elle est volontaire (lier le backend
+ *              exigerait le renderer, c'est-a-dire le blocage qu'on contourne) ;
+ *            - il ne dit RIEN du passthrough. XR_FB_passthrough est absente du runtime PC
+ *              mesure, et un passthrough Quest exige un APK autonome que ce depot ne
+ *              produit pas.
+ *
+ *          ── IL PEUT ECHOUER, ET VOICI COMMENT ────────────────────────────────────────
+ *            0  le runtime a repondu ET le mode choisi est dans la liste annoncee.
+ *            1  le loader ne se charge pas, ou n'expose pas xrGetInstanceProcAddr.
+ *            2  xrCreateInstance / xrGetSystem echoue (pas de runtime, pas de casque).
+ *            3  l'enumeration echoue, ou annonce ZERO mode.
+ *            4  ⚠️ LE CAS QUI COMPTE : le mode selectionne n'est PAS dans la liste
+ *               annoncee. C'est le defaut que le correctif elimine.
+ *
+ *          ETAT DES CHEMINS, mesure le 2026-08-17 (casque non connecte) :
+ *            code 2  EXERCE — nominal : runtime negocie, instance creee, pas de casque.
+ *            code 1  EXERCE — XR_RUNTIME_JSON sur un chemin inexistant.
+ *            codes 3 et 4  NON EXERCES : ils exigent un casque presente par le runtime.
+ *          Un override NK_XR_OPENXR_LOADER bidon retombe sur la voie 3 et rend 2 : c'est
+ *          le repli attendu, pas un echec de la sonde.
+ *
+ *          ⚠️ Elle n'a donc JAMAIS rendu 0. Ne pas traiter son premier 0 comme une
+ *          confirmation : le chemin 4 -- celui du defaut vise -- n'aura toujours pas ete
+ *          vu tomber.
+ *
+ *          Construction (pas de bibliotheque a lier : le loader est ouvert dynamiquement,
+ *          comme le fait NkXrOpenXRBackend) :
+ *            clang++ -std=c++17 -O2 -IExternals/Libs/NKOpenXR/include \
+ *                Kernel/Runtime/NKXR/tests/probe_openxr_blend.cpp -o /tmp/probe_xr.exe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #define XR_USE_PLATFORM_WIN32
 #include <openxr/openxr.h>
 #include <openxr/openxr_loader_negotiation.h>

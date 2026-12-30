@@ -1,12 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkBuiltin, d'après les fragments de NkBuiltin.h (a_compiler/NkBuiltin.md)
-// rendus compilables : contexte de compilation, assertions, profilage, journal avec contexte, contrôle de flux,
-// macros de test.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à outils_noyau.attendu.
-// Les macros NKENTSEU_LOG_* sont des SQUELETTES qu'il faut brancher à un journal : on définit les trois fonctions
-// *_CONTEXT_IMPL AVANT l'inclusion pour qu'elles rangent le message dans une liste (on évite ainsi le chemin du fichier
-// source et le numéro de ligne, instables, dans la sortie). NKENTSEU_TODO/FIXME/NOTE produisent un message de
-// compilation qui est un avertissement avec ce compilateur : l'exemple ne les appelle pas.
+/**
+ * @file outils_noyau.cpp
+ * @brief Exemple de la documentation (NKCore) : NkBuiltin, d'après les fragments de NkBuiltin.h (a_compiler/NkBuiltin.md)
+ *        rendus compilables : contexte de compilation, assertions, profilage, journal avec contexte, contrôle de flux,
+ *        macros de test.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à outils_noyau.attendu.
+ *          Les macros NKENTSEU_LOG_* sont des SQUELETTES qu'il faut brancher à un journal : on définit les trois fonctions
+ *          *_CONTEXT_IMPL AVANT l'inclusion pour qu'elles rangent le message dans une liste (on évite ainsi le chemin du fichier
+ *          source et le numéro de ligne, instables, dans la sortie). NKENTSEU_TODO/FIXME/NOTE produisent un message de
+ *          compilation qui est un avertissement avec ce compilateur : l'exemple ne les appelle pas.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

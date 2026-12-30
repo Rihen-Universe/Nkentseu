@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKVFXCore) : un effet neuf écrit en texte .nkvfx, relu, puis joué par le producteur.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à producteur_etincelles.attendu.
+/**
+ * @file producteur_etincelles.cpp
+ * @brief Exemple de la documentation (NKVFXCore) : un effet neuf écrit en texte .nkvfx, relu, puis joué par le producteur.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à producteur_etincelles.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKVFXCore/NkVfxFormat.h"
 #include "NKVFXCore/NkVfxPreview.h"

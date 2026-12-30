@@ -1,17 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkMediaProbe.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Brique 1 de NKMedia : reconnaître le conteneur d'un fichier et lister ses pistes, sans rien décoder.
  * @ingroup MediaModule
  * @note Conteneurs reconnus : MP4 (ISOBMFF), WebM (Matroska, EBML), WAV, OGG, MP3, FLAC. Les boîtes ISOBMFF et les
  *       éléments EBML sont lus par des analyseurs écrits ici, sans bibliothèque externe. Feuille de route : ROADMAP.md.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 /**

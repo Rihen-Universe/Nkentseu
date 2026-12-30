@@ -1,17 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkRendererResourcePath.cpp — cf. l'en-tete : pourquoi une troisieme racine.
-//
-// (2026-10-01, integration) LA RECHERCHE N'EST PLUS ECRITE ICI. Elle s'appuie
-// sur la fonction COMMUNE `NkPath::LocateResource` (NKFileSystem), celle que
-// NKCode, NKUIDesign, Nogee et NogeDemo emploient deja. Deux remontees ecrites
-// deux fois finissent par diverger (ordre des dossiers, nombre de niveaux,
-// Android) ; il n'y en a plus qu'une. L'ordre de `LocateResource` garde le
-// contrat de l'en-tete : le dossier COURANT d'abord, puis l'executable et ses
-// parents -- un lancement depuis la racine voit les memes fichiers qu'avant.
-// =============================================================================
+/**
+ * @file NkRendererResourcePath.cpp
+ * @brief cf. l'en-tete : pourquoi une troisieme racine.
+ * @details (2026-10-01, integration) LA RECHERCHE N'EST PLUS ECRITE ICI. Elle s'appuie
+ *          sur la fonction COMMUNE `NkPath::LocateResource` (NKFileSystem), celle que
+ *          NKCode, NKUIDesign, Nogee et NogeDemo emploient deja. Deux remontees ecrites
+ *          deux fois finissent par diverger (ordre des dossiers, nombre de niveaux,
+ *          Android) ; il n'y en a plus qu'une. L'ordre de `LocateResource` garde le
+ *          contrat de l'en-tete : le dossier COURANT d'abord, puis l'executable et ses
+ *          parents -- un lancement depuis la racine voit les memes fichiers qu'avant.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkRendererResourcePath.h"
 #include "NKFileSystem/NkPath.h"
 #include "NKFileSystem/NkDirectory.h" // (24/12/2026) HOME, pour le dossier des caches

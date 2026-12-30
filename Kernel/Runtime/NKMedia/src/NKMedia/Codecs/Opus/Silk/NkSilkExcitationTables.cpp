@@ -1,9 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKMedia/Codecs/Opus/Silk/NkSilkExcitationTables.cpp
-// Tables d'excitation SILK — GÉNÉRÉES depuis libopus (tables_pulses_per_block.c,
-// tables_other.c). Bit-exact (vérifié par diff). Ne pas éditer à la main.
-// =============================================================================
+/**
+ * @file NkSilkExcitationTables.cpp
+ * @brief Tables d'excitation SILK — GÉNÉRÉES depuis libopus (tables_pulses_per_block.c,
+ *        tables_other.c). Bit-exact (vérifié par diff). Ne pas éditer à la main.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSilkExcitation.h"
 #include "NKCore/NkTypes.h"
 

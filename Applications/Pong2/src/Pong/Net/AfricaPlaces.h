@@ -1,23 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file AfricaPlaces.h
+ * @brief Data table compile-time des 54 pays de l'Union Africaine + leurs principales
+ *        villes (capitales, grandes villes, villes notables). Utilise pour generer
+ * @details des identifiants memorables de session multijoueur Pong :
+ *
+ *              "Cameroun/Douala"   "Senegal/Dakar"   "Egypte/Le Caire"
+ *
+ *          L'objectif est que chaque joueur soit identifiable visuellement dans le
+ *          lobby reseau (cf [[pong_multijoueur_lobby_pays_ville]]). Combinaison
+ *          aleatoire generee au demarrage de l'app via NkRandom (cf
+ *          [[feedback_nk_time_random]]).
+ *
+ *          Format compact : table statique de structs { country, cities[], count }.
+ *          L'alourdissement de l'exe est negligeable (~5 KB de chaines, accepte par
+ *          l'user). Aucune allocation dynamique, pas de chargement de fichier.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// AfricaPlaces.h
-// -----------------------------------------------------------------------------
-// Data table compile-time des 54 pays de l'Union Africaine + leurs principales
-// villes (capitales, grandes villes, villes notables). Utilise pour generer
-// des identifiants memorables de session multijoueur Pong :
-//
-//     "Cameroun/Douala"   "Senegal/Dakar"   "Egypte/Le Caire"
-//
-// L'objectif est que chaque joueur soit identifiable visuellement dans le
-// lobby reseau (cf [[pong_multijoueur_lobby_pays_ville]]). Combinaison
-// aleatoire generee au demarrage de l'app via NkRandom (cf
-// [[feedback_nk_time_random]]).
-//
-// Format compact : table statique de structs { country, cities[], count }.
-// L'alourdissement de l'exe est negligeable (~5 KB de chaines, accepte par
-// l'user). Aucune allocation dynamique, pas de chargement de fichier.
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 

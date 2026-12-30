@@ -1,35 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkTextRenderer.h
+ * @brief Le pont entre NKRenderer et les bibliothèques de texte (NKFont par défaut, d'autres par rappel).
+ * @details NKRenderer v4.0  (Tools/Text/)
+ *
+ *          Backends de texte disponibles (extensibles via callback) :
+ *            1. NKFont (défaut) — TTF/OTF/WOFF, atlas bitmap + SDF, extrusion 3D
+ *            2. Custom (NkTextFontLoaderDesc) — tout autre système (FreeType, etc.)
+ *
+ *          Backend UI :
+ *            3. NKUI (NkUIFontBridge) — pour le rendu UI immédiat mode
+ *
+ *          Fonctionnalités :
+ *            • Rendu 2D batché via NkRender2D
+ *            • Rendu SDF (net à toute taille)
+ *            • Extrusion 3D (titre 3D, logo) via NkFont::GenerateTextMesh3D
+ *            • Mesure de texte (CalcTextSize)
+ *            • Multi-polices, multi-tailles
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKTEXTRENDERER_H__
 #define __NKENTSEU_NKRENDERER_NKTEXTRENDERER_H__
-/**
- * @file NkTextRenderer.h
- * @brief Le pont entre NKRenderer et les bibliothèques de texte (NKFont par défaut, d'autres par rappel).
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkTextRenderer.h  — NKRenderer v4.0  (Tools/Text/)
-//
-// Pont entre NKRenderer et les bibliothèques de texte.
-//
-// Backends de texte disponibles (extensibles via callback) :
-//   1. NKFont (défaut) — TTF/OTF/WOFF, atlas bitmap + SDF, extrusion 3D
-//   2. Custom (NkTextFontLoaderDesc) — tout autre système (FreeType, etc.)
-//
-// Backend UI :
-//   3. NKUI (NkUIFontBridge) — pour le rendu UI immédiat mode
-//
-// Fonctionnalités :
-//   • Rendu 2D batché via NkRender2D
-//   • Rendu SDF (net à toute taille)
-//   • Extrusion 3D (titre 3D, logo) via NkFont::GenerateTextMesh3D
-//   • Mesure de texte (CalcTextSize)
-//   • Multi-polices, multi-tailles
-// =============================================================================
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NKRHI/Core/NkIDevice.h"

@@ -1,28 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Demo11_FPSArena.cpp  — Arene FPS style ce_que_je_veux.jpg
-//
-// Reproduit l'esthetique de l'image de reference :
-//   - Sol : cube aplati avec dalles jaune-orange (tiles)
-//   - Murs : 4 cubes blancs avec petites dalles carrees claires (pas briques)
-//   - Cubes rouges en barricades de differentes tailles
-//   - Cylindres bleus en barils
-//   - Sphere grise metal
-//   - Eclairage doux : sun directionnel pur + ambient sky bleu clair
-//
-// Camera FPS :
-//   - WASD     : se deplacer (forward/strafe)
-//   - Souris   : viser (yaw + pitch) — bouge la souris dans la fenetre
-//   - SPACE / LCTRL : monter / descendre (free-fly, pas de gravite)
-//   - SHIFT    : sprint x2
-//   - TAB      : toggle souris capturee (recentrage auto)
-//   - ESC      : quitter (handled by main.cpp)
-//
-// IMPORTANT : NkInput.IsKeyDown / MouseDeltaX/Y ne fonctionnent pas sur Win32
-// actuellement (cf. feedback_nkinput_polling_win32). On utilise donc le
-// pattern callback de DemoCamera : maintien d'un state local mis a jour via
-// NkEvents().AddEventCallback.
-// =============================================================================
+/**
+ * @file Demo11_FPSArena.cpp
+ * @brief Arene FPS style ce_que_je_veux.jpg
+ * @details Reproduit l'esthetique de l'image de reference :
+ *            - Sol : cube aplati avec dalles jaune-orange (tiles)
+ *            - Murs : 4 cubes blancs avec petites dalles carrees claires (pas briques)
+ *            - Cubes rouges en barricades de differentes tailles
+ *            - Cylindres bleus en barils
+ *            - Sphere grise metal
+ *            - Eclairage doux : sun directionnel pur + ambient sky bleu clair
+ *
+ *          Camera FPS :
+ *            - WASD     : se deplacer (forward/strafe)
+ *            - Souris   : viser (yaw + pitch) — bouge la souris dans la fenetre
+ *            - SPACE / LCTRL : monter / descendre (free-fly, pas de gravite)
+ *            - SHIFT    : sprint x2
+ *            - TAB      : toggle souris capturee (recentrage auto)
+ *            - ESC      : quitter (handled by main.cpp)
+ *
+ *          IMPORTANT : NkInput.IsKeyDown / MouseDeltaX/Y ne fonctionnent pas sur Win32
+ *          actuellement (cf. feedback_nkinput_polling_win32). On utilise donc le
+ *          pattern callback de DemoCamera : maintien d'un state local mis a jour via
+ *          NkEvents().AddEventCallback.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 #include "NKRenderer/Materials/NkMaterial.h"
 #include "NKRenderer/Materials/NkMaterialSystem.h"

@@ -1,26 +1,23 @@
+/**
+ * @file NkOpenglAppleContext.h
+ * @brief Le pont C++ vers NSOpenGLContext (OpenGL 4.1 core) pour le périphérique OpenGL sous macOS.
+ * @details CONTEXTE NSOPENGL 4.1 CORE POUR LE DEVICE GL
+ *
+ *          Le device GL est du C++ pur ; NSOpenGLContext est de l'Objective-C. Ces
+ *          fonctions (NkOpenglAppleContext.mm, macOS seulement) font le pont avec des
+ *          handles opaques : le contexte et son format de pixel, RETENUS (CFBridgingRetain)
+ *          jusqu'a NkGLAppleDestroy. Meme modele que NKCanvas (NkOpenGLContextMacOS.mm).
+ * @note Implanté dans NkOpenglAppleContext.mm, macOS seulement. Les poignées sont opaques et retenues
+ *       jusqu'à NkGLAppleDestroy. Fil : celui du contexte GL.
+ * @ingroup RHIModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRHI_NKOPENGLAPPLECONTEXT_H__
 #define __NKENTSEU_NKRHI_NKOPENGLAPPLECONTEXT_H__
-
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkOpenglAppleContext.h — CONTEXTE NSOPENGL 4.1 CORE POUR LE DEVICE GL
-//
-// Le device GL est du C++ pur ; NSOpenGLContext est de l'Objective-C. Ces
-// fonctions (NkOpenglAppleContext.mm, macOS seulement) font le pont avec des
-// handles opaques : le contexte et son format de pixel, RETENUS (CFBridgingRetain)
-// jusqu'a NkGLAppleDestroy. Meme modele que NKCanvas (NkOpenGLContextMacOS.mm).
-// =============================================================================
-/**
- * @file NkOpenglAppleContext.h
- * @brief Le pont C++ vers NSOpenGLContext (OpenGL 4.1 core) pour le périphérique OpenGL sous macOS.
- * @note Implanté dans NkOpenglAppleContext.mm, macOS seulement. Les poignées sont opaques et retenues
- *       jusqu'à NkGLAppleDestroy. Fil : celui du contexte GL.
- * @ingroup RHIModule
- */
 
 namespace nkentseu {
 

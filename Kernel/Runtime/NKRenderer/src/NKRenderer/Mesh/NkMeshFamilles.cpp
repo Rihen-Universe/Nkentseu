@@ -1,25 +1,22 @@
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshFamilles.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Voir NkMeshFamilles.h pour le pourquoi du demenagement.
-//
-// LA METHODE, UNE SEULE POUR TOUTES LES PIECES
-//   Une piece est une SOUPE de polygones (sommets partages par position, donc un
-//   maillage ferme). Chaque operation de detail :
-//     1. reconstruit un NkEditMesh depuis la soupe (BuildFromPolygons) ;
-//     2. selectionne des faces par une REGLE GEOMETRIQUE (« la face avant »,
-//        « les faces du dessus ») -- jamais par un indice suppose ;
-//     3. applique L'OPERATION EXISTANTE (InsetSelectedFaces, BevelSelected,
-//        SubdivideSelectedFaces, BuildSweep) ;
-//     4. relit la soupe (ToPolygons).
-//   Repartir d'une soupe a chaque operation rend les indices de faces stables
-//   pour l'etape suivante : c'est ce qui permet de designer une face par sa
-//   position plutot que par un numero qu'une operation precedente a decale.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkMeshFamilles.cpp
+ * @brief Voir NkMeshFamilles.h pour le pourquoi du demenagement.
+ * @details LA METHODE, UNE SEULE POUR TOUTES LES PIECES
+ *          Une piece est une SOUPE de polygones (sommets partages par position, donc un
+ *          maillage ferme). Chaque operation de detail :
+ *            1. reconstruit un NkEditMesh depuis la soupe (BuildFromPolygons) ;
+ *            2. selectionne des faces par une REGLE GEOMETRIQUE (« la face avant »,
+ *               « les faces du dessus ») -- jamais par un indice suppose ;
+ *            3. applique L'OPERATION EXISTANTE (InsetSelectedFaces, BevelSelected,
+ *               SubdivideSelectedFaces, BuildSweep) ;
+ *            4. relit la soupe (ToPolygons).
+ *          Repartir d'une soupe a chaque operation rend les indices de faces stables
+ *          pour l'etape suivante : c'est ce qui permet de designer une face par sa
+ *          position plutot que par un numero qu'une operation precedente a decale.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Mesh/NkMeshFamilles.h"
 
 #include "NKRenderer/Mesh/NkMeshFileFamily.h"

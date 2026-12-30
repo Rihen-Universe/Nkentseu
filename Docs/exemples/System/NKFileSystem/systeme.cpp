@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKFileSystem) : les disques, les attributs, les noms valides et la création exclusive.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à systeme.attendu.
-// Les chiffres du disque changent d'une machine à l'autre : l'exemple n'affiche que des comparaisons.
+/**
+ * @file systeme.cpp
+ * @brief Exemple de la documentation (NKFileSystem) : les disques, les attributs, les noms valides et la création exclusive.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à systeme.attendu.
+ *        Les chiffres du disque changent d'une machine à l'autre : l'exemple n'affiche que des comparaisons.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKFileSystem/NkFileSystem.h"
 #include "NKFileSystem/NkFileExclusive.h"

@@ -1,37 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKLIVELIGHT_H__
-#define __NKENTSEU_NKRENDERER_NKLIVELIGHT_H__
 /**
  * @file NkLiveLight.h
  * @brief La lumière indirecte qui suit les lampes et le soleil : les sondes et la grille de voxels se
  *        remplissent de nouveau quand l'éclairage change.
+ * @details Le défaut (Rodolf, 21/12 : « noge coter lumiere eteint n'est pas sombre ») : les sondes et la grille de voxels
+ *          étaient remplies au chargement, et plus jamais. Une lampe éteinte ensuite, un soleil bougé : la pièce gardait sa
+ *          lumière d'avant.
+ *
+ *          Ici, à chaque image (NkRrLiveLight::ParImage), les lumières et le ciel sont comparés à ceux de la dernière cuisson :
+ *            rien n'a changé   : rien n'est refait (une comparaison) ;
+ *            un changement     : un fil de basse priorité refait la grille et ses sondes, avec ses propres fils (la moitié des
+ *            cœurs) ;
+ *                                les images continuent avec la lumière d'avant ;
+ *            la cuisson finie  : le résultat monte par tranches (quelques centaines de Ko par image), puis les sondes changent
+ *            d'un
+ *                                coup (deux textures) ; si la lumière a encore bougé, une nouvelle cuisson part.
+ *          Avec une LUMIÈRE PRÉCALCULÉE : elle ne vaut que pour les lumières de sa cuisson. Un changement lui fait céder la
+ *          place aux sondes de la grille ; elle revient, sans calcul, dès que les lumières reprennent leur état d'origine.
+ *
+ *          NK_LUMIERE_VIVE=0 : la cuisson figée au chargement (l'avant, la contre-épreuve).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkLiveLight.h — (21/12/2026) LA LUMIÈRE INDIRECTE SUIT LES LAMPES ET LE SOLEIL
-//
-// Le défaut (Rodolf, 21/12 : « noge coter lumiere eteint n'est pas sombre ») : les sondes et la grille de voxels
-// étaient remplies au chargement, et plus jamais. Une lampe éteinte ensuite, un soleil bougé : la pièce gardait sa
-// lumière d'avant.
-//
-// Ici, à chaque image (NkRrLiveLight::ParImage), les lumières et le ciel sont comparés à ceux de la dernière cuisson :
-//   rien n'a changé   : rien n'est refait (une comparaison) ;
-//   un changement     : un fil de basse priorité refait la grille et ses sondes, avec ses propres fils (la moitié des
-//   cœurs) ;
-//                       les images continuent avec la lumière d'avant ;
-//   la cuisson finie  : le résultat monte par tranches (quelques centaines de Ko par image), puis les sondes changent
-//   d'un
-//                       coup (deux textures) ; si la lumière a encore bougé, une nouvelle cuisson part.
-// Avec une LUMIÈRE PRÉCALCULÉE : elle ne vaut que pour les lumières de sa cuisson. Un changement lui fait céder la
-// place aux sondes de la grille ; elle revient, sans calcul, dès que les lumières reprennent leur état d'origine.
-//
-// NK_LUMIERE_VIVE=0 : la cuisson figée au chargement (l'avant, la contre-épreuve).
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKLIVELIGHT_H__
+#define __NKENTSEU_NKRENDERER_NKLIVELIGHT_H__
 
 #include "NKCore/NkAtomic.h"
 #include "NKContainers/Sequential/NkVector.h"

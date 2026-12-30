@@ -1,15 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Denoiser/NkPontOIDN.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Le pont vers Intel Open Image Denoise (voir l'en-tete). Aucune bibliotheque standard : l'API C d'OIDN 2.x est
-// redeclaree ici (valeurs relues dans oidn.h 2.5.1) et la bibliotheque chargee a l'execution. Windows d'abord ;
-// ailleurs, le pont dit qu'il n'est pas branche (jamais de faux signal).
-// Tampons OIDN (oidnNewBuffer + copies) plutot que la memoire de l'appelant : la meme voie vaut pour le processeur
-// et pour une carte (CUDA, SYCL, HIP), qui ne lit pas toujours la memoire du systeme.
+/**
+ * @file NkPontOIDN.cpp
+ * @brief Le pont vers Intel Open Image Denoise (voir l'en-tete). Aucune bibliotheque standard : l'API C d'OIDN 2.x est
+ *        redeclaree ici (valeurs relues dans oidn.h 2.5.1) et la bibliotheque chargee a l'execution. Windows d'abord ;
+ *        ailleurs, le pont dit qu'il n'est pas branche (jamais de faux signal).
+ * @details Tampons OIDN (oidnNewBuffer + copies) plutot que la memoire de l'appelant : la meme voie vaut pour le processeur
+ *          et pour une carte (CUDA, SYCL, HIP), qui ne lit pas toujours la memoire du systeme.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKRenderer/Tools/Denoiser/NkPontOIDN.h"

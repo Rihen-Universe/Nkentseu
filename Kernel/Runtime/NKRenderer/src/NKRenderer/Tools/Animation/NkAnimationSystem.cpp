@@ -1,11 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKRenderer/Tools/Animation/NkAnimationSystem.cpp — voir le .h
-// -----------------------------------------------------------------------------
-// Facade de rendu seule depuis le 2026-08-14. Le modele est dans NKAnima.
-// =============================================================================
+/**
+ * @file NkAnimationSystem.cpp
+ * @brief voir le .h
+ * @details Facade de rendu seule depuis le 2026-08-14. Le modele est dans NKAnima.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkAnimationSystem.h"
 #include "NKRenderer/Tools/Render3D/NkRender3D.h"
 #include "NKRenderer/Materials/NkMaterialSystem.h"

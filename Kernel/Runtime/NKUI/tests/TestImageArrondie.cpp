@@ -1,20 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    TestImageArrondie.cpp
-// @Brief   NkUIDrawList::AddImageRounded arrondit vraiment les coins de l'image.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-//  LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : AddImageRounded ignorait radius et appelait AddImage : un
-//  quadrilatère à angles droits (4 sommets, dont le coin haut gauche exact).
-//
-//  CE QUE CE BANC MESURE : une image 100 x 60 en (10, 20), rayon 12. Il faut plus de 4 sommets, aucun sommet au
-//  coin exact (le coin est rogné), tous dans le rectangle, des coordonnées de texture qui suivent la position
-//  (u = (x - 10) / 100, v = (y - 20) / 60), une commande texturée qui porte la texture. Rayon 0 : l'image
-//  ordinaire (4 sommets). Rayon 500 : borné à la moitié du petit côté, rien hors du rectangle. Avant la
-//  correction, le rayon 12 donne 4 sommets dont le coin : rouge.
-// =============================================================================
+/**
+ * @file TestImageArrondie.cpp
+ * @brief NkUIDrawList::AddImageRounded arrondit vraiment les coins de l'image.
+ * @details LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : AddImageRounded ignorait radius et appelait AddImage : un
+ *          quadrilatère à angles droits (4 sommets, dont le coin haut gauche exact).
+ *
+ *          CE QUE CE BANC MESURE : une image 100 x 60 en (10, 20), rayon 12. Il faut plus de 4 sommets, aucun sommet au
+ *          coin exact (le coin est rogné), tous dans le rectangle, des coordonnées de texture qui suivent la position
+ *          (u = (x - 10) / 100, v = (y - 20) / 60), une commande texturée qui porte la texture. Rayon 0 : l'image
+ *          ordinaire (4 sommets). Rayon 500 : borné à la moitié du petit côté, rien hors du rectangle. Avant la
+ *          correction, le rayon 12 donne 4 sommets dont le coin : rouge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkUIBanc.h"
 

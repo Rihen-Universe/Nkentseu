@@ -1,19 +1,15 @@
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    NkUIRenderer.cpp
-// @Brief   NkUICPURenderer — rastériseur logiciel, rendu hors ligne.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// @Correctness
-//  Rastérisation de triangles : couverture barycentrique, scanline Z.
-//  Alpha-blending : Porter-Duff src-over.
-//  Rectangle de clipping : rejet pixel par pixel (clip exact).
-//  Anti-aliasing : bord de triangle avec couverture partielle (simple).
-//  Textures : bilinéaire.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkUIRenderer.cpp
+ * @brief NkUICPURenderer — rastériseur logiciel, rendu hors ligne.
+ * @details @Correctness
+ *          Rastérisation de triangles : couverture barycentrique, scanline Z.
+ *          Alpha-blending : Porter-Duff src-over.
+ *          Rectangle de clipping : rejet pixel par pixel (clip exact).
+ *          Anti-aliasing : bord de triangle avec couverture partielle (simple).
+ *          Textures : bilinéaire.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 /*
  * NKUI_MAINTENANCE_GUIDE

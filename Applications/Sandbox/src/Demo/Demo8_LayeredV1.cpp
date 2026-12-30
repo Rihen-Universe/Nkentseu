@@ -1,28 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Demo8_LayeredV1.cpp  — M.1 v1 : Material Layering N=8 layers
-//
-// 1 sphere avec un material LayeredV1 empilant jusqu'a 8 couches PBR
-// simplifiees (albedo + metallic + roughness). Chaque couche est blendee
-// au-dessus de la pile via un masque parametrique :
-//   - vColor.r/g/b/a, vUV.x/y : varient sur la surface
-//   - constant                : valeur fixe (utile pour mix uniforme)
-//   - layer.albedo.a          : auto-mask via l'alpha de la couche
-//
-// Setup initial (8 couches) :
-//   layer 0 = base sombre (toujours visible)
-//   layer 1 = rouge,   mask = vUV.x        (degrade horizontal)
-//   layer 2 = vert,    mask = vUV.y        (degrade vertical)
-//   layer 3 = bleu,    mask = vColor.r     (depend du sommet)
-//   layer 4 = jaune,   mask = constant 0.3 (overlay uniforme 30%)
-//   layer 5 = magenta, mask = vUV.x  k=0.5 (autre degrade)
-//   layer 6 = cyan,    mask = vUV.y  k=0.5
-//   layer 7 = blanc,   mask = layer.alpha (depend de albedo.a)
-//
-// Touches :
-//   1-8 : numLayers = 1..8 (revele les couches progressivement)
-//   R   : reset config initiale
-// =============================================================================
+/**
+ * @file Demo8_LayeredV1.cpp
+ * @brief M.1 v1 : Material Layering N=8 layers
+ * @details 1 sphere avec un material LayeredV1 empilant jusqu'a 8 couches PBR
+ *          simplifiees (albedo + metallic + roughness). Chaque couche est blendee
+ *          au-dessus de la pile via un masque parametrique :
+ *            - vColor.r/g/b/a, vUV.x/y : varient sur la surface
+ *            - constant                : valeur fixe (utile pour mix uniforme)
+ *            - layer.albedo.a          : auto-mask via l'alpha de la couche
+ *
+ *          Setup initial (8 couches) :
+ *            layer 0 = base sombre (toujours visible)
+ *            layer 1 = rouge,   mask = vUV.x        (degrade horizontal)
+ *            layer 2 = vert,    mask = vUV.y        (degrade vertical)
+ *            layer 3 = bleu,    mask = vColor.r     (depend du sommet)
+ *            layer 4 = jaune,   mask = constant 0.3 (overlay uniforme 30%)
+ *            layer 5 = magenta, mask = vUV.x  k=0.5 (autre degrade)
+ *            layer 6 = cyan,    mask = vUV.y  k=0.5
+ *            layer 7 = blanc,   mask = layer.alpha (depend de albedo.a)
+ *
+ *          Touches :
+ *            1-8 : numLayers = 1..8 (revele les couches progressivement)
+ *            R   : reset config initiale
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 #include "DemoCamera.h"
 #include "NKRenderer/Materials/NkMaterial.h"

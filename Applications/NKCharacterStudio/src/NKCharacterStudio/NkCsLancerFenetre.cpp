@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/src/NKCharacterStudio/NkCsLancerFenetre.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Lancer la fenetre du studio depuis l'outil en ligne de commande : voir NkCsLancerFenetre.h.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsLancerFenetre.cpp
+ * @brief Lancer la fenetre du studio depuis l'outil en ligne de commande : voir NkCsLancerFenetre.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCharacterStudio/NkCsLancerFenetre.h"
 #include "NKCore/Text/NkOutput.h"
 #include "NKPlatform/NkPlatformDetect.h"

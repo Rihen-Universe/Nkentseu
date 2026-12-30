@@ -1,20 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkShaderLibrary.h
+ * @brief Le cache des shaders compilés, avec rechargement à chaud pendant le développement.
+ * @details NKRenderer v4.0  (Shader/)
+ *          Cache de shaders compilés, hot-reload en développement.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKSHADERLIBRARY_H__
 #define __NKENTSEU_NKRENDERER_NKSHADERLIBRARY_H__
-/**
- * @file NkShaderLibrary.h
- * @brief Le cache des shaders compilés, avec rechargement à chaud pendant le développement.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkShaderLibrary.h  — NKRenderer v4.0  (Shader/)
-// Cache de shaders compilés, hot-reload en développement.
-// =============================================================================
 #include "NkShaderBackend.h"
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKContainers/Associative/NkHashMap.h"

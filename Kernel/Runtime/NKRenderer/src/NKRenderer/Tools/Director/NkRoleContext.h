@@ -1,42 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKRenderer/Tools/Director/NkRoleContext.h
-// -----------------------------------------------------------------------------
-// M4bis brique 1/5 (NkAnima — couche acteur / directeur IA) : CONTEXTE DE RÔLE.
-//
-// Rappel du principe M4bis (ROADMAP.md) : le modèle de langage reste HORS de la
-// boucle temps réel (appelé une fois par « beat » de scène), et sa sortie doit
-// être STRUCTURÉE et VALIDÉE PAR SCHÉMA (jamais du texte libre injecté tel quel
-// dans le pipeline d'animation). Ce module fournit :
-//   - la structure de donnée du rôle joué par un personnage (nom, traits de
-//     personnalité, état émotionnel courant, objectif de scène, historique
-//     court d'événements) ;
-//   - la sérialisation (NKSerialization : NkArchive <-> JSON) ;
-//   - un VALIDATEUR DE SCHÉMA STRICT (`NkRoleContextSchema::Validate`) qui
-//     rejette toute archive/JSON mal formé (champ manquant, type incorrect,
-//     valeur hors bornes, émotion inconnue) — c'est la porte d'entrée qui
-//     empêchera une sortie IA malformée d'atteindre le traducteur de
-//     performance (brique 3/5, future).
-//
-// Pure Foundation (NKContainers + NKSerialization) : AUCUN GPU, AUCUN appel
-// réseau/LLM ici (le pont directeur — brique 2/5 — est une étape séparée qui
-// PRODUIRA ce genre d'archive). Testable headless (`NkRoleContext::SelfTest`).
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKROLECONTEXT_H__
-#define __NKENTSEU_NKRENDERER_NKROLECONTEXT_H__
 /**
  * @file NkRoleContext.h
  * @brief Le contexte de rôle de la couche acteur et directeur : la sortie du modèle de langage, structurée et
  *        validée par un schéma, hors de la boucle temps réel.
+ * @details Rappel du principe M4bis (ROADMAP.md) : le modèle de langage reste HORS de la
+ *          boucle temps réel (appelé une fois par « beat » de scène), et sa sortie doit
+ *          être STRUCTURÉE et VALIDÉE PAR SCHÉMA (jamais du texte libre injecté tel quel
+ *          dans le pipeline d'animation). Ce module fournit :
+ *            - la structure de donnée du rôle joué par un personnage (nom, traits de
+ *              personnalité, état émotionnel courant, objectif de scène, historique
+ *              court d'événements) ;
+ *            - la sérialisation (NKSerialization : NkArchive <-> JSON) ;
+ *            - un VALIDATEUR DE SCHÉMA STRICT (`NkRoleContextSchema::Validate`) qui
+ *              rejette toute archive/JSON mal formé (champ manquant, type incorrect,
+ *              valeur hors bornes, émotion inconnue) — c'est la porte d'entrée qui
+ *              empêchera une sortie IA malformée d'atteindre le traducteur de
+ *              performance (brique 3/5, future).
+ *
+ *          Pure Foundation (NKContainers + NKSerialization) : AUCUN GPU, AUCUN appel
+ *          réseau/LLM ici (le pont directeur — brique 2/5 — est une étape séparée qui
+ *          PRODUIRA ce genre d'archive). Testable headless (`NkRoleContext::SelfTest`).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKROLECONTEXT_H__
+#define __NKENTSEU_NKRENDERER_NKROLECONTEXT_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

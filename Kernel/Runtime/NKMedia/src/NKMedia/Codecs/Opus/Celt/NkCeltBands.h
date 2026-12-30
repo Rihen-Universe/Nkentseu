@@ -1,17 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkCeltBands.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La disposition des 21 bandes critiques de CELT : la table eband5ms et ses bornes à l'échelle d'une trame.
  * @ingroup MediaModule
  * @note eband5ms est exprimée en unités du plus court MDCT (2,5 ms, 120 échantillons à 48 kHz) ; une trame de
  *       facteur LM (0 à 3 : 120, 240, 480 ou 960 échantillons) multiplie les bornes par 2^LM.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

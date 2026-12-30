@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkAacTns.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le Temporal Noise Shaping d'AAC-LC (ISO/IEC 14496-3, §4.6.9) : un filtre tout-pôle appliqué au spectre
  *        déquantifié, par fenêtre et par filtre.
  * @ingroup MediaModule
  * @note Il remodèle l'enveloppe temporelle du bruit de quantification. Les paramètres sont lus par NkAacIcs ; ici
  *       ils deviennent des coefficients LPC et le spectre est filtré sur place.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

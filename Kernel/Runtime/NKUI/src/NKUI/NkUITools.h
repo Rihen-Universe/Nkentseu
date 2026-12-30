@@ -1,17 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NkUITools.h
-// @Brief   Point d'entrée agrégateur public pour le sous-système des outils NkUI.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// Ce fichier regroupe les en-têtes des modules d'outils :
-//   - Gizmo 3D (manipulation de transformations)
-//   - Arbre (TreeView)
-//   - Navigateur de fichiers (FileBrowser)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkUITools.h
+ * @brief Point d'entrée agrégateur public pour le sous-système des outils NkUI.
+ * @details Ce fichier regroupe les en-têtes des modules d'outils :
+ *          - Gizmo 3D (manipulation de transformations)
+ *          - Arbre (TreeView)
+ *          - Navigateur de fichiers (FileBrowser)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

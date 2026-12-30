@@ -1,8 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// usage_example.cpp
-// Démonstrations : suffisance du NkSurfaceDesc + multi-renderer
-// =============================================================================
+/**
+ * @file usage_example.cpp
+ * @brief Démonstrations : suffisance du NkSurfaceDesc + multi-renderer
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CAS 1 : OpenGL sur Windows (WGL) — le cas le plus simple

@@ -1,30 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkDeferredPass.h
+ * @brief La passe de rendu différé : remplissage du G-buffer, puis accumulation de l'éclairage en HDR.
+ * @details NKRenderer v4.0  (Passes/Deferred/)
+ *
+ *          Passe de rendu différé (Deferred Shading).
+ *          Pipeline : Geometry pass (G-buffer fill) → Lighting pass (accumulation HDR).
+ *
+ *          G-buffer layout :
+ *            RT0 : Albedo.rgb  + Metallic.a         (RGBA8_UNORM)
+ *            RT1 : Normal.xyz  + Roughness.a        (RGBA16F)
+ *            RT2 : Emissive.rgb + AO.a              (RGBA16F)
+ *            RT3 : Velocity.rg                      (RG16F)   — TAA / motion blur
+ *            DS  : Depth 32F + Stencil 8            (D32_FLOAT_S8)
+ *            Out : LightAccum.rgba (HDR)            (RGBA16F)
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKDEFERREDPASS_H__
 #define __NKENTSEU_NKRENDERER_NKDEFERREDPASS_H__
-/**
- * @file NkDeferredPass.h
- * @brief La passe de rendu différé : remplissage du G-buffer, puis accumulation de l'éclairage en HDR.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkDeferredPass.h  — NKRenderer v4.0  (Passes/Deferred/)
-//
-// Passe de rendu différé (Deferred Shading).
-// Pipeline : Geometry pass (G-buffer fill) → Lighting pass (accumulation HDR).
-//
-// G-buffer layout :
-//   RT0 : Albedo.rgb  + Metallic.a         (RGBA8_UNORM)
-//   RT1 : Normal.xyz  + Roughness.a        (RGBA16F)
-//   RT2 : Emissive.rgb + AO.a              (RGBA16F)
-//   RT3 : Velocity.rg                      (RG16F)   — TAA / motion blur
-//   DS  : Depth 32F + Stencil 8            (D32_FLOAT_S8)
-//   Out : LightAccum.rgba (HDR)            (RGBA16F)
-// =============================================================================
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Core/NkRendererConfig.h"
 #include "NKRenderer/Core/NkRenderGraph.h"

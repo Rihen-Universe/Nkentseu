@@ -1,6 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUIDock.h
+ * @brief Systeme de docking NkUI v2 — zones, drag & drop, tabs conditionnels,
+ *        split, detach, child docking, surbrillance directionnelle.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUIDOCK_H__
@@ -11,12 +16,6 @@
  * Responsibility: Docking data structures and docking API.
  * Main data: Dock nodes, split model, tabs conditionnel, child docking, edge highlight.
  * Change this file when: Docking behavior or node model needs extension.
- */
-/**
- * @File    NkUIDock.h
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @Brief   Systeme de docking NkUI v2 — zones, drag & drop, tabs conditionnels,
- *          split, detach, child docking, surbrillance directionnelle.
  */
 #include "NKUI/NkUIWindow.h"
 

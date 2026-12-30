@@ -1,51 +1,43 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKEDITOVERLAYSTYLE_H__
-#define __NKENTSEU_NKRENDERER_NKEDITOVERLAYSTYLE_H__
 /**
  * @file NkEditOverlayStyle.h
  * @brief L'apparence du mode édition (couleurs, tailles du calque d'édition) écrite en un seul endroit pour
  *        tous ses lecteurs.
+ * @details L'APPARENCE DU MODE EDITION — UNE SEULE AUTORITE, PLUSIEURS LECTEURS
+ *
+ *          Tailles, couleurs et biais de profondeur des marqueurs de sommet, de face et
+ *          des aretes du mode Edition.
+ *
+ *          ⚠️ POURQUOI CE FICHIER EXISTE. Ces valeurs etaient ecrites DEUX FOIS : dans
+ *             `Applications/NKCraft/.../NkDemo3D.cpp` et dans
+ *             `Applications/Sandbox/src/Demo/Demo3D.cpp`. Elles etaient IDENTIQUES,
+ *             par portage verbatim -- et c'est precisement ce qui rendait la
+ *             divergence invisible : rien ne signalait qu'il y en avait deux. Le jour
+ *             ou l'une change, l'autre reste, et personne ne voit passer l'ecart.
+ *             Rodolf a demande de corriger l'apparence « comme Blender » : c'est
+ *             exactement le jour ou deux copies divergent.
+ *
+ *          ⚠️ ET CE N'EST PAS UN THEME. Ces couleurs ne passent par AUCUN role de
+ *             theme, volontairement : le viseur 3D n'en consulte aucun. Un chantier
+ *             voisin a perdu une soiree sur un critere de couleur pendant qu'un theme
+ *             non charge peignait tout avec une sentinelle ; ici, la couleur d'un
+ *             marqueur est une CONSTANTE du produit, et un test qui la lit lit la
+ *             verite.
+ *
+ *          LA REGLE QUI EMPECHE LA DIVERGENCE, puisqu'on ne peut pas l'imposer au
+ *          compilateur : **aucun literal de taille ou de couleur de marqueur ne
+ *          s'ecrit ailleurs que dans ce fichier.** Un site qui en aurait besoin ajoute
+ *          un champ ici et le lit. La sonde `sonde_marqueurs.ps1` mesure l'apparence
+ *          RENDUE des deux cotes : si une copie reapparaissait, ses chiffres
+ *          divergeraient.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkEditOverlayStyle.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  L'APPARENCE DU MODE EDITION — UNE SEULE AUTORITE, PLUSIEURS LECTEURS
-// =============================================================================
-//  Tailles, couleurs et biais de profondeur des marqueurs de sommet, de face et
-//  des aretes du mode Edition.
-//
-//  ⚠️ POURQUOI CE FICHIER EXISTE. Ces valeurs etaient ecrites DEUX FOIS : dans
-//     `Applications/NKCraft/.../NkDemo3D.cpp` et dans
-//     `Applications/Sandbox/src/Demo/Demo3D.cpp`. Elles etaient IDENTIQUES,
-//     par portage verbatim -- et c'est precisement ce qui rendait la
-//     divergence invisible : rien ne signalait qu'il y en avait deux. Le jour
-//     ou l'une change, l'autre reste, et personne ne voit passer l'ecart.
-//     Rodolf a demande de corriger l'apparence « comme Blender » : c'est
-//     exactement le jour ou deux copies divergent.
-//
-//  ⚠️ ET CE N'EST PAS UN THEME. Ces couleurs ne passent par AUCUN role de
-//     theme, volontairement : le viseur 3D n'en consulte aucun. Un chantier
-//     voisin a perdu une soiree sur un critere de couleur pendant qu'un theme
-//     non charge peignait tout avec une sentinelle ; ici, la couleur d'un
-//     marqueur est une CONSTANTE du produit, et un test qui la lit lit la
-//     verite.
-//
-//  LA REGLE QUI EMPECHE LA DIVERGENCE, puisqu'on ne peut pas l'imposer au
-//  compilateur : **aucun literal de taille ou de couleur de marqueur ne
-//  s'ecrit ailleurs que dans ce fichier.** Un site qui en aurait besoin ajoute
-//  un champ ici et le lit. La sonde `sonde_marqueurs.ps1` mesure l'apparence
-//  RENDUE des deux cotes : si une copie reapparaissait, ses chiffres
-//  divergeraient.
-// -----------------------------------------------------------------------------
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKEDITOVERLAYSTYLE_H__
+#define __NKENTSEU_NKRENDERER_NKEDITOVERLAYSTYLE_H__
 
 #include "NKMath/NKMath.h"
 

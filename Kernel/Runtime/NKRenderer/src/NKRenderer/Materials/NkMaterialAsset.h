@@ -1,43 +1,40 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkMaterialAsset.h
+ * @brief Le format des matériaux enregistrés en fichiers .nkasset (en-tête, métadonnées, charge sérialisée).
+ * @details NKRenderer Phase G
+ *
+ *          Format de serialisation pour les materiaux NKRenderer en fichiers .nkasset.
+ *
+ *          Architecture :
+ *            .nkasset = NkAssetFileHeader(40B) + NkAssetMetadata(NkNative) + Payload
+ *            Payload = NkMaterialAsset serialise en NkArchive (clef/valeur).
+ *
+ *          Cycle de vie typique :
+ *            - Editeur / outil : construit NkMaterialAsset, appelle NkAssetIO::Write().
+ *            - Runtime : NkMaterialLibrary scanne le dossier Materials/, lit metadata
+ *              legere (sans payload), enregistre dans NkAssetRegistry. Au premier
+ *              Load(path), lit le payload, deserialize, cree un NkMaterialInstance.
+ *            - Hot-reload : NkFileWatcher detecte le changement, on re-deserialize,
+ *              on patche l'instance existante (handle preserve).
+ *
+ *          Convention chemin logique : "/Materials/<categorie>/<nom>".
+ *            ex: "/Materials/Metals/Gold", "/Materials/Plastics/RedRubber".
+ *
+ *          Type asset : NkAssetType::NK_AssetType_Material (deja declare dans NkAssetMetadata.h).
+ *
+ *          Dependances :
+ *            - Les textures referencees sont stockees comme NkAssetId (resolution
+ *              differee via NkAssetRegistry au moment du bind). Cela permet le
+ *              lazy-loading et le ref-counting (pattern Hazel Engine).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKMATERIALASSET_H__
 #define __NKENTSEU_NKRENDERER_NKMATERIALASSET_H__
-/**
- * @file NkMaterialAsset.h
- * @brief Le format des matériaux enregistrés en fichiers .nkasset (en-tête, métadonnées, charge sérialisée).
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkMaterialAsset.h  — NKRenderer Phase G
-//
-// Format de serialisation pour les materiaux NKRenderer en fichiers .nkasset.
-//
-// Architecture :
-//   .nkasset = NkAssetFileHeader(40B) + NkAssetMetadata(NkNative) + Payload
-//   Payload = NkMaterialAsset serialise en NkArchive (clef/valeur).
-//
-// Cycle de vie typique :
-//   - Editeur / outil : construit NkMaterialAsset, appelle NkAssetIO::Write().
-//   - Runtime : NkMaterialLibrary scanne le dossier Materials/, lit metadata
-//     legere (sans payload), enregistre dans NkAssetRegistry. Au premier
-//     Load(path), lit le payload, deserialize, cree un NkMaterialInstance.
-//   - Hot-reload : NkFileWatcher detecte le changement, on re-deserialize,
-//     on patche l'instance existante (handle preserve).
-//
-// Convention chemin logique : "/Materials/<categorie>/<nom>".
-//   ex: "/Materials/Metals/Gold", "/Materials/Plastics/RedRubber".
-//
-// Type asset : NkAssetType::NK_AssetType_Material (deja declare dans NkAssetMetadata.h).
-//
-// Dependances :
-//   - Les textures referencees sont stockees comme NkAssetId (resolution
-//     differee via NkAssetRegistry au moment du bind). Cela permet le
-//     lazy-loading et le ref-counting (pattern Hazel Engine).
-// =============================================================================
 #include "NKRenderer/Materials/NkMaterialSystem.h"
 #include "NKSerialization/NkISerializable.h"
 #include "NKSerialization/Asset/NkAssetMetadata.h"

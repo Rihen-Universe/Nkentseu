@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// SplashScene.cpp
-// -----------------------------------------------------------------------------
-// Reproduit fidelement docs/01_splash_et_menus.html#splash.
-// Premier ecran apres les intros Rihen + Noge.
-// =============================================================================
+/**
+ * @file SplashScene.cpp
+ * @brief Reproduit fidelement docs/01_splash_et_menus.html#splash.
+ *        Premier ecran apres les intros Rihen + Noge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "SplashScene.h"
 #include "MainMenuScene.h"

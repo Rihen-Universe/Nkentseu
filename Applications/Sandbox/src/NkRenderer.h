@@ -1,9 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkRenderer.h
+ * @brief Facade publique pour les demos Sandbox
+ *        Inclut toutes les API NKRenderer nécessaires aux demos.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// NkRenderer.h  — Facade publique pour les demos Sandbox
-// Inclut toutes les API NKRenderer nécessaires aux demos.
-// =============================================================================
 #include "NKRenderer/NkRenderer.h"
 #include "NKRenderer/Core/NkCamera.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"

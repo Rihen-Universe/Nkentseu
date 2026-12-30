@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKPlatform) : écrire, lire, tester puis retirer une variable d'environnement.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
-// environnement_ecrire.attendu. Montré seulement dans la documentation de travail (dev) : en 0.1.0-beta.11,
-// NkSet, NkGet, NkExists et NkUnset étaient déclarées « inline » sans corps dans l'en-tête, et un programme hors du
-// module ne se liait pas (corrigé le 25/11/2026).
+/**
+ * @file environnement_ecrire.cpp
+ * @brief Exemple de la documentation (NKPlatform) : écrire, lire, tester puis retirer une variable d'environnement.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
+ *          environnement_ecrire.attendu. Montré seulement dans la documentation de travail (dev) : en 0.1.0-beta.11,
+ *          NkSet, NkGet, NkExists et NkUnset étaient déclarées « inline » sans corps dans l'en-tête, et un programme hors du
+ *          module ne se liait pas (corrigé le 25/11/2026).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkEnv.h"
 #include "NKContainers/String/NkPrint.h"

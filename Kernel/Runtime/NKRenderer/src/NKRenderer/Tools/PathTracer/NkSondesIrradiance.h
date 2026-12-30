@@ -1,45 +1,35 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKSONDESIRRADIANCE_H__
-#define __NKENTSEU_NKRENDERER_NKSONDESIRRADIANCE_H__
 /**
  * @file NkSondesIrradiance.h
  * @brief Les sondes d'irradiance cuites par le traceur : une grille régulière, deux cartes octaédriques de
  *        8 x 8 texels par sonde.
+ * @details Rodolf (10/11) : « oui » a l'eclairage par sondes avant le lancer materiel.
+ *          Une grille reguliere de sondes sur la scene ; chaque sonde lance des rayons du
+ *          traceur de chemins (NkTcProbeRays : la lumiere multiple, le ciel, le soleil et
+ *          les sources aux impacts) et garde deux cartes OCTAEDRIQUES de 8 x 8 texels :
+ *            - l'irradiance E(n) = integrale de L(w) max(0, n.w) dw (RGB ; a = la PART DU CIEL
+ *              S(n), ponderee en cosinus, dans [0, 1] -- le temps reel y fond le terme de ciel
+ *              dehors ; -1 si la sonde est enfermee dans un mur : trop de rayons frappent
+ *              l'arriere des surfaces) ;
+ *            - la visibilite : moyenne et moyenne du carre de la distance au premier impact,
+ *              autour de chaque direction (lobe cos^32) ; b = la part du ciel de toute la
+ *              sphere (« dedans / dehors », constante sur la carte). Le temps reel en tire une borne de
+ *              Chebyshev : une sonde que la geometrie cache du point ne l'eclaire pas -- c'est
+ *              ce qui empeche la lumiere de traverser un mur fin (Majercik et al. 2019,
+ *              « Dynamic Diffuse Global Illumination with Ray-Traced Irradiance Fields »).
+ *          LE VOLUME : une texture 3D RGBA16F, largeur nx x 10, hauteur nz x 10, profondeur
+ *          2 x ny (tranche 2j : irradiance de la couche j, 2j+1 : visibilite) ; chaque carte
+ *          a un texel de bord (repli octaedrique) pour le filtrage bilineaire. Le nuanceur
+ *          qui la lit : Resources/NKRenderer/Shaders/Include/NkSondes.glsli (MEMES conventions :
+ *          octaedre replie sur l'axe Y, plan (x, z)).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NKRenderer/Tools/PathTracer/NkSondesIrradiance.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LES SONDES D'IRRADIANCE CUITES PAR LE TRACEUR (10/11/2026)
-// =============================================================================
-//  Rodolf (10/11) : « oui » a l'eclairage par sondes avant le lancer materiel.
-//  Une grille reguliere de sondes sur la scene ; chaque sonde lance des rayons du
-//  traceur de chemins (NkTcProbeRays : la lumiere multiple, le ciel, le soleil et
-//  les sources aux impacts) et garde deux cartes OCTAEDRIQUES de 8 x 8 texels :
-//    - l'irradiance E(n) = integrale de L(w) max(0, n.w) dw (RGB ; a = la PART DU CIEL
-//      S(n), ponderee en cosinus, dans [0, 1] -- le temps reel y fond le terme de ciel
-//      dehors ; -1 si la sonde est enfermee dans un mur : trop de rayons frappent
-//      l'arriere des surfaces) ;
-//    - la visibilite : moyenne et moyenne du carre de la distance au premier impact,
-//      autour de chaque direction (lobe cos^32) ; b = la part du ciel de toute la
-//      sphere (« dedans / dehors », constante sur la carte). Le temps reel en tire une borne de
-//      Chebyshev : une sonde que la geometrie cache du point ne l'eclaire pas -- c'est
-//      ce qui empeche la lumiere de traverser un mur fin (Majercik et al. 2019,
-//      « Dynamic Diffuse Global Illumination with Ray-Traced Irradiance Fields »).
-//  LE VOLUME : une texture 3D RGBA16F, largeur nx x 10, hauteur nz x 10, profondeur
-//  2 x ny (tranche 2j : irradiance de la couche j, 2j+1 : visibilite) ; chaque carte
-//  a un texel de bord (repli octaedrique) pour le filtrage bilineaire. Le nuanceur
-//  qui la lit : Resources/NKRenderer/Shaders/Include/NkSondes.glsli (MEMES conventions :
-//  octaedre replie sur l'axe Y, plan (x, z)).
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSONDESIRRADIANCE_H__
+#define __NKENTSEU_NKRENDERER_NKSONDESIRRADIANCE_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKCore/NkAtomic.h"

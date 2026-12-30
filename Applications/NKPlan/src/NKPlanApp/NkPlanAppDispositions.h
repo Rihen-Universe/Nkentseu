@@ -1,20 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKPlanApp/NkPlanAppDispositions.h — LES DISPOSITIONS DE L'ÉCRAN PRINCIPAL DE NKPLAN (25/12/2026).
-//
-// Rodolf, 25/12 : « tous me plaisent, sans oublier d'ajouter la partie IA. Je veux A, B, C, et A avec la règle de C,
-// donc 4 maquettes, et je vais choisir après avoir testé. » Les maquettes de référence : les planches A_e1..3,
-// B_e1..3, C_e1..3 et leur planche commune, rangées hors du dépôt avec les rendus de NKPlan (D:\Rihen_Rendus).
-//
-// UNE couche de données commune (NkPlanAppView, construite depuis l'état à chaque révision) et des dispositions qui ne
-// sont que des VUES : elles dessinent, et chaque geste passe par les portes existantes de NkPlanAppEtat.h
-// (NkPlanAppAddRoom, NkPlanAppMoveWall, NkPlanAppCancel...) : aucune logique en double. Les rares portes
-// neuves (nommer et typer une pièce, taper une cote) sont ici, au même patron (mémoire pour Ctrl+Z, reconstruction).
-//
-// La disposition se choisit par « Affichage > Disposition » et se garde dans %USERPROFILE%/.nkplan_reglages.cfg
-// (« disposition=a »). « Origine » est l'écran d'avant (panneau Réglages + plan et volume) : c'est le défaut, et la
-// sonde des bancs l'impose sauf si NK_PLAN_DISPOSITION est donné (les bancs d'avant ne changent pas).
-// =============================================================================
+/**
+ * @file NkPlanAppDispositions.h
+ * @brief LES DISPOSITIONS DE L'ÉCRAN PRINCIPAL DE NKPLAN (25/12/2026).
+ * @details Rodolf, 25/12 : « tous me plaisent, sans oublier d'ajouter la partie IA. Je veux A, B, C, et A avec la règle de C,
+ *          donc 4 maquettes, et je vais choisir après avoir testé. » Les maquettes de référence : les planches A_e1..3,
+ *          B_e1..3, C_e1..3 et leur planche commune, rangées hors du dépôt avec les rendus de NKPlan (D:\Rihen_Rendus).
+ *
+ *          UNE couche de données commune (NkPlanAppView, construite depuis l'état à chaque révision) et des dispositions qui ne
+ *          sont que des VUES : elles dessinent, et chaque geste passe par les portes existantes de NkPlanAppEtat.h
+ *          (NkPlanAppAddRoom, NkPlanAppMoveWall, NkPlanAppCancel...) : aucune logique en double. Les rares portes
+ *          neuves (nommer et typer une pièce, taper une cote) sont ici, au même patron (mémoire pour Ctrl+Z, reconstruction).
+ *
+ *          La disposition se choisit par « Affichage > Disposition » et se garde dans %USERPROFILE%/.nkplan_reglages.cfg
+ *          (« disposition=a »). « Origine » est l'écran d'avant (panneau Réglages + plan et volume) : c'est le défaut, et la
+ *          sonde des bancs l'impose sauf si NK_PLAN_DISPOSITION est donné (les bancs d'avant ne changent pas).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKPlanApp/NkPlanAppEtat.h"

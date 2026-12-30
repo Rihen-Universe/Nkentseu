@@ -1,22 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkVfxFormat.cpp : l'écriture et la lecture du texte .nkvfx, par une seule table des champs (voir NkVfxFormat.h).
-// =============================================================================
-// Une seule table des champs (section, clé, genre, décalage) sert à l'ÉCRITURE et à la LECTURE, pour que les deux ne
-// divergent jamais (un champ ajouté à la table est écrit ET lu).
-// (11/12/2026) Version 2 : chaque section et chaque champ porte la version qui l'a introduit (`sinceVersion`) ;
-// la lecture d'un texte « nkvfx 1 » refuse ce qui vient après la 1 ; l'écriture rend « nkvfx 2 ».
-//
-// Pourquoi 9 chiffres suffisent toujours (à l'écriture, on vérifie quand même, par la lecture elle-même) : un
-// flottant x écrit avec 9 chiffres significatifs donne un décimal v = m x 10^e, m < 10^9, à moins de 5e-9 x |x| de x,
-// alors que le milieu le plus proche entre x et son voisin est à 2^-25 x |x| (3e-8) au moins. La lecture calcule
-// m x 10^e en double en UNE opération exacte puis arrondie (m < 2^53, 10^|e| exact pour |e| <= 22), soit une erreur de
-// 2^-53 : elle ne peut pas franchir ce milieu, et l'arrondi en float32 rend x. Hors de |e| <= 22 (nombres
-// minuscules ou immenses), plusieurs opérations : la vérification à l'écriture se replie alors sur les bits.
-// =============================================================================
+/**
+ * @file NkVfxFormat.cpp
+ * @brief l'écriture et la lecture du texte .nkvfx, par une seule table des champs (voir NkVfxFormat.h).
+ * @details Une seule table des champs (section, clé, genre, décalage) sert à l'ÉCRITURE et à la LECTURE, pour que les deux ne
+ *          divergent jamais (un champ ajouté à la table est écrit ET lu).
+ *          (11/12/2026) Version 2 : chaque section et chaque champ porte la version qui l'a introduit (`sinceVersion`) ;
+ *          la lecture d'un texte « nkvfx 1 » refuse ce qui vient après la 1 ; l'écriture rend « nkvfx 2 ».
+ *
+ *          Pourquoi 9 chiffres suffisent toujours (à l'écriture, on vérifie quand même, par la lecture elle-même) : un
+ *          flottant x écrit avec 9 chiffres significatifs donne un décimal v = m x 10^e, m < 10^9, à moins de 5e-9 x |x| de x,
+ *          alors que le milieu le plus proche entre x et son voisin est à 2^-25 x |x| (3e-8) au moins. La lecture calcule
+ *          m x 10^e en double en UNE opération exacte puis arrondie (m < 2^53, 10^|e| exact pour |e| <= 22), soit une erreur de
+ *          2^-53 : elle ne peut pas franchir ce milieu, et l'arrondi en float32 rend x. Hors de |e| <= 22 (nombres
+ *          minuscules ou immenses), plusieurs opérations : la vérification à l'écriture se replie alors sur les bits.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKVFXCore/NkVfxFormat.h"
 

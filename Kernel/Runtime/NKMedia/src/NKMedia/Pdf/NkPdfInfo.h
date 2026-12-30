@@ -1,15 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPdfInfo.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Ce qu'un document PDF dit de lui-même : titre, auteur, dates, langue.
  * @ingroup MediaModule
  * @note Une couche d'accesseurs, pas une extension du lecteur : tout passe par le modèle d'objets (Trailer, Catalog,
  *       DictGet, Text), sans état ni allocation persistante. Périmètre décidé par mesure (258 PDF, 13/08/2026) :
  *       /Info non vide 100 %, /Lang 15 %, /Metadata (XMP) 16 % ; le XMP est écarté, il n'apporte rien que /Info
  *       n'ait déjà, et un analyseur XML pour une source moins couverte serait du travail à perte.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

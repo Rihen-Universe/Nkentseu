@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKImage) : créer une image, dessiner dedans, la réduire de moitié, l'encoder en PNG
-// en mémoire, puis la relire et vérifier un pixel.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à premiere_image.attendu.
+/**
+ * @file premiere_image.cpp
+ * @brief Exemple de la documentation (NKImage) : créer une image, dessiner dedans, la réduire de moitié, l'encoder en PNG
+ *        en mémoire, puis la relire et vérifier un pixel.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à premiere_image.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKImage/Core/NkImage.h"
 #include "NKMemory/NkAllocator.h"

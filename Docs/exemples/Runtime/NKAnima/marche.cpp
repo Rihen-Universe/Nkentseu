@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKAnima) : une piste de clés, puis un clip de marche joué par NkAnimationPlayer.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à marche.attendu.
+/**
+ * @file marche.cpp
+ * @brief Exemple de la documentation (NKAnima) : une piste de clés, puis un clip de marche joué par NkAnimationPlayer.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à marche.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKAnima/Clip/NkAnimation.h"
 #include "NKMath/NkFunctions.h"

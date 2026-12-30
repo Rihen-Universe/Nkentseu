@@ -1,20 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// DemoGLTF.cpp  — Demo glTF : chargement + affichage 3D d'un modele glTF
-//
-// Charge un modele glTF 2.0 (geometrie + materiaux PBR + textures) via le
-// loader from-scratch NkGLTFLoader, convertit les materiaux en
-// NkMaterialInstance via le pont NkGLTFMaterialBridge, et affiche le modele
-// avec une camera orbitale + 1 soleil directionnel + ambient.
-//
-// Modele par defaut : Resources/Models/rubber_duck/scene.gltf
-//   (5676 vertices / 33216 indices, 1 materiau "Duck" avec baseColorTexture
-//    Duck_baseColor.png en URI externe).
-//
-// Path overridable via --model=<chemin>.
-//
-// Demontre le path complet glTF -> mesh GPU -> materiau PBR -> Render3D.
-// =============================================================================
+/**
+ * @file DemoGLTF.cpp
+ * @brief Demo glTF : chargement + affichage 3D d'un modele glTF
+ * @details Charge un modele glTF 2.0 (geometrie + materiaux PBR + textures) via le
+ *          loader from-scratch NkGLTFLoader, convertit les materiaux en
+ *          NkMaterialInstance via le pont NkGLTFMaterialBridge, et affiche le modele
+ *          avec une camera orbitale + 1 soleil directionnel + ambient.
+ *
+ *          Modele par defaut : Resources/Models/rubber_duck/scene.gltf
+ *            (5676 vertices / 33216 indices, 1 materiau "Duck" avec baseColorTexture
+ *             Duck_baseColor.png en URI externe).
+ *
+ *          Path overridable via --model=<chemin>.
+ *
+ *          Demontre le path complet glTF -> mesh GPU -> materiau PBR -> Render3D.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKRenderer/Mesh/NkOBJLoader.h"

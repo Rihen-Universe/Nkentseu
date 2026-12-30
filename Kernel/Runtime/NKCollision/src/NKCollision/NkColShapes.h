@@ -1,28 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkColShapes.h
-// =============================================================================
-// Description :
-//   Les formes de collision 2D et 3D (NkShape), leurs fabriques, et le calcul de
-//   leur boîte englobante alignée pour la phase large.
-//
-// Caractéristiques :
-//   - Une seule structure pour toutes les formes : ses champs se lisent selon le
-//     type (tableau dans Docs/reference/fr/NKCollision/NkShape.md).
-//   - Les tableaux pointés (sommets, indices, hauteurs, enfants) ne sont pas
-//     possédés : l'appelant les garde vivants.
-//   - Aucune std::, aucune allocation.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkColShapes.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les formes de collision (NkShape), leurs fabriques et leur boîte englobante.
+ * @details Caractéristiques :
+ *          - Une seule structure pour toutes les formes : ses champs se lisent selon le
+ *            type (tableau dans Docs/reference/fr/NKCollision/NkShape.md).
+ *          - Les tableaux pointés (sommets, indices, hauteurs, enfants) ne sont pas
+ *            possédés : l'appelant les garde vivants.
+ *          - Aucune std::, aucune allocation.
  * @ingroup CollisionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

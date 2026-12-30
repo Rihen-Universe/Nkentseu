@@ -1,14 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// Description :
-// tests/test_collision.cpp — Self-test NKCollision (standalone, ZÉRO stdlib).
-// Journalisation via NKLogger (pas de printf/<cstdio>). Couvre narrowphase
-// 2D/3D, world (broadphase+narrow), raycast, filtrage de layers.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_collision.cpp
+ * @brief tests/test_collision.cpp — Self-test NKCollision (standalone, ZÉRO stdlib).
+ *        Journalisation via NKLogger (pas de printf/<cstdio>). Couvre narrowphase
+ *        2D/3D, world (broadphase+narrow), raycast, filtrage de layers.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCollision/NKCollision.h"
 #include "NKLogger/NkLog.h"
 

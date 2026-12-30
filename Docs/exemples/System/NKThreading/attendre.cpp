@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : faire attendre un fil jusqu'à un signal, avec NkConditionVariable,
-// NkEvent, NkLatch, NkBarrier et NkSemaphore.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à attendre.attendu.
+/**
+ * @file attendre.cpp
+ * @brief Exemple de la documentation (NKThreading) : faire attendre un fil jusqu'à un signal, avec NkConditionVariable,
+ *        NkEvent, NkLatch, NkBarrier et NkSemaphore.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à attendre.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkMutex.h"

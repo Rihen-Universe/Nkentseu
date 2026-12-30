@@ -1,11 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NKRenderer/Tools/PathTracer/NkLightMap.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LA CARTE DE LUMIERE CUITE PAR LE TRACEUR (09/12/2026) : voir NkLightMap.h.
+/**
+ * @file NkLightMap.cpp
+ * @brief LA CARTE DE LUMIERE CUITE PAR LE TRACEUR (09/12/2026) : voir NkLightMap.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Tools/PathTracer/NkLightMap.h"
 #include "NKThreading/NkThreadPool.h"

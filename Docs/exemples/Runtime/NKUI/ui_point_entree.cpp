@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple compilé de la page a_compiler/NKUI.md : l'« usage complet » de NKUI (contexte, thème, polices, fenêtres,
-// arrimage, barre de menus, widgets, sélecteur de couleur, rendu sur le processeur) et le ShapeOverride, sur une
-// petite vue de 320 x 200 sans fenêtre ni carte graphique. NKUI est déprécié (remplacé par NKEditorKit et NKGui) :
-// l'exemple le documente tel qu'il est. Sortie comparée à ui_point_entree.attendu.
+/**
+ * @file ui_point_entree.cpp
+ * @brief Exemple compilé de la page a_compiler/NKUI.md : l'« usage complet » de NKUI (contexte, thème, polices, fenêtres,
+ *        arrimage, barre de menus, widgets, sélecteur de couleur, rendu sur le processeur) et le ShapeOverride, sur une
+ * @details petite vue de 320 x 200 sans fenêtre ni carte graphique. NKUI est déprécié (remplacé par NKEditorKit et NKGui) :
+ *          l'exemple le documente tel qu'il est. Sortie comparée à ui_point_entree.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKUI/NKUI.h"
 #include "NKLogger/NkLog.h"

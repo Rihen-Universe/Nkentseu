@@ -1,39 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkXrTypes.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les types de base du runtime XR : temps, yeux, espaces, états de session, champ de vision, vues, et la
- * projection asymétrique.
+ *        projection asymétrique.
+ * @details Types fondamentaux du runtime XR de Nkentseu : temps XR, yeux, champs de
+ *            vision asymétriques, vues par œil, état de frame, états de session.
+ *
+ *          Caractéristiques :
+ *            - ZÉRO STL — repose sur NKMath/NKCore uniquement.
+ *            - Conventions spatiales : MAIN DROITE, l'avant regarde -Z, +Y vers le
+ *              haut, +X vers la droite (mêmes conventions qu'OpenXR ET que la matrice
+ *              de vue du moteur — NkMat4::LookAt regarde -Z). Attention : le +Z de
+ *              NkQuat::Forward() est l'ARRIÈRE d'une pose XR, d'où les helpers
+ *              NkXrForward/NkXrUp/NkXrRight qui fixent la convention une fois pour
+ *              toutes au lieu de la laisser se redécider à chaque appelant.
+ *            - Les angles de FOV sont en RADIANS signés (left/down négatifs), comme
+ *              XrFovf : c'est la seule représentation qui décrit un frustum décentré
+ *              sans perte, et elle rend la symétrie testable (left == -right).
+ *
+ *          Algorithmes implémentés :
+ *            - Projection perspective ASYMÉTRIQUE depuis 4 demi-angles (l'équivalent
+ *              de xrCreateProjectionFov) — absente de NKMath, écrite ici pour ne pas
+ *              toucher un module partagé par tout le moteur.
  * @ingroup NKXR
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-//
-// NkXrTypes.h
-// =============================================================================
-// Description :
-//   Types fondamentaux du runtime XR de Nkentseu : temps XR, yeux, champs de
-//   vision asymétriques, vues par œil, état de frame, états de session.
-//
-// Caractéristiques :
-//   - ZÉRO STL — repose sur NKMath/NKCore uniquement.
-//   - Conventions spatiales : MAIN DROITE, l'avant regarde -Z, +Y vers le
-//     haut, +X vers la droite (mêmes conventions qu'OpenXR ET que la matrice
-//     de vue du moteur — NkMat4::LookAt regarde -Z). Attention : le +Z de
-//     NkQuat::Forward() est l'ARRIÈRE d'une pose XR, d'où les helpers
-//     NkXrForward/NkXrUp/NkXrRight qui fixent la convention une fois pour
-//     toutes au lieu de la laisser se redécider à chaque appelant.
-//   - Les angles de FOV sont en RADIANS signés (left/down négatifs), comme
-//     XrFovf : c'est la seule représentation qui décrit un frustum décentré
-//     sans perte, et elle rend la symétrie testable (left == -right).
-//
-// Algorithmes implémentés :
-//   - Projection perspective ASYMÉTRIQUE depuis 4 demi-angles (l'équivalent
-//     de xrCreateProjectionFov) — absente de NKMath, écrite ici pour ne pas
-//     toucher un module partagé par tout le moteur.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #pragma once
 

@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Video/HEVC/NkHevcCabac.cpp — init contextes CABAC HEVC (§9.3.2.2).
-// Tables d'initValues alignées sur la référence ffmpeg (libavcodec/hevc/cabac.c),
-// cross-checkées numériquement contre elle (script de vérification, brique 4).
-// =============================================================================
+/**
+ * @file NkHevcCabac.cpp
+ * @brief init contextes CABAC HEVC (§9.3.2.2).
+ *        Tables d'initValues alignées sur la référence ffmpeg (libavcodec/hevc/cabac.c),
+ *        cross-checkées numériquement contre elle (script de vérification, brique 4).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Video/HEVC/NkHevcCabac.h"
 
 namespace nkentseu {

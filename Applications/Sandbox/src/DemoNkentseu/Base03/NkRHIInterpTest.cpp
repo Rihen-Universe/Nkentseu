@@ -1,21 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkRHIInterpTest.cpp
-// Test minimal INCREMENTAL de l'interpolation des varyings via NKRHI, sur les 4
-// backends (gl/vk/dx11/dx12). Reproduit le bug DX12 "triangle plein écran =
-// varyings plats" en isolation, sans le bruit de renderdemo (327 draws + PP).
-//
-//   -t0  CLEAR : clear bleu, readback → baseline present.
-//   -t1  GÉOMÉTRIE INTERPOLÉE : triangle VBO (3 sommets R/G/B), couleur interpolée.
-//   -t2  PLEIN ÉCRAN INTERPOLÉ (clé) : triangle gl_VertexID SANS VBO, vUV → fragColor=(vUV,0,1).
-//   -t3  OFFSCREEN→FULLSCREEN SAMPLE : T1 dans un RT offscreen, puis triangle plein
-//        écran qui échantillonne ce RT (sampler2D).
-//   Backend : -bgl / -bvk / -bdx11 / -bdx12.
-//
-// Chaque test rend dans un RT OFFSCREEN RGBA8 (256x256), readback CPU (CopyTextureToBuffer
-// + ReadBuffer), et logge 5 pixels (TL/TR/BL/BR/centre) → DÉGRADÉ ou APLAT.
-// Le résultat est aussi blitté/présenté à l'écran (clear swapchain) pour vie.
-// =============================================================================
+/**
+ * @file NkRHIInterpTest.cpp
+ * @brief Test minimal INCREMENTAL de l'interpolation des varyings via NKRHI, sur les 4
+ *        backends (gl/vk/dx11/dx12). Reproduit le bug DX12 "triangle plein écran =
+ *        varyings plats" en isolation, sans le bruit de renderdemo (327 draws + PP).
+ * @details -t0  CLEAR : clear bleu, readback → baseline present.
+ *            -t1  GÉOMÉTRIE INTERPOLÉE : triangle VBO (3 sommets R/G/B), couleur interpolée.
+ *            -t2  PLEIN ÉCRAN INTERPOLÉ (clé) : triangle gl_VertexID SANS VBO, vUV → fragColor=(vUV,0,1).
+ *            -t3  OFFSCREEN→FULLSCREEN SAMPLE : T1 dans un RT offscreen, puis triangle plein
+ *                 écran qui échantillonne ce RT (sampler2D).
+ *            Backend : -bgl / -bvk / -bdx11 / -bdx12.
+ *
+ *          Chaque test rend dans un RT OFFSCREEN RGBA8 (256x256), readback CPU (CopyTextureToBuffer
+ *          + ReadBuffer), et logge 5 pixels (TL/TR/BL/BR/centre) → DÉGRADÉ ou APLAT.
+ *          Le résultat est aussi blitté/présenté à l'écran (clear swapchain) pour vie.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/NKMain.h"

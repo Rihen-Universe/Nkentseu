@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkTypes, d'après les fragments de NkTypes.h (a_compiler/NkTypes.md) rendus
-// compilables : types de taille fixe, NkByte, identifiants, conversions d'endianness, précision des réels, limites.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à types.attendu.
-// L'exemple 4 d'origine envoyait un paquet sur un socket (send, recv, memcpy, <cstring>) : on garde seulement la
-// conversion d'endianness et l'on relit les octets obtenus.
+/**
+ * @file types.cpp
+ * @brief Exemple de la documentation (NKCore) : NkTypes, d'après les fragments de NkTypes.h (a_compiler/NkTypes.md) rendus
+ *        compilables : types de taille fixe, NkByte, identifiants, conversions d'endianness, précision des réels, limites.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à types.attendu.
+ *          L'exemple 4 d'origine envoyait un paquet sur un socket (send, recv, memcpy, <cstring>) : on garde seulement la
+ *          conversion d'endianness et l'on relit les octets obtenus.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/String/NkPrint.h"

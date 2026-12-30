@@ -1,20 +1,17 @@
+/**
+ * @file NkRender2D.h
+ * @brief Le rendu 2D : sprites, formes, 9-slice, pile de découpe et regroupement automatique des tracés.
+ * @details NKRenderer v4.0  (Tools/Render2D/)
+ *          Sprites, shapes, 9-slice, clip stack, batching automatique.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKRENDER2D_H__
 #define __NKENTSEU_NKRENDERER_NKRENDER2D_H__
-/**
- * @file NkRender2D.h
- * @brief Le rendu 2D : sprites, formes, 9-slice, pile de découpe et regroupement automatique des tracés.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkRender2D.h  — NKRenderer v4.0  (Tools/Render2D/)
-// Sprites, shapes, 9-slice, clip stack, batching automatique.
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"

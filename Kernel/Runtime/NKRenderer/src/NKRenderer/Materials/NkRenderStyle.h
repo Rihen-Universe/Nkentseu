@@ -1,37 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkRenderStyle.h
  * @brief Les styles de rendu nommés par usage (réaliste, cartoon, stylisé) sur le même système de matériaux,
  *        de lumières et d'ombres.
+ * @details Demande de Rodolf (14/10/2026) : un rendu « prêt, calé et fonctionnel », qui
+ *          serve au réaliste, au cartoon ou stylisé, pour des jeux ou des films précis.
+ *          Pas un second moteur : les trois styles emploient le MÊME système de
+ *          matériaux (PBR, Skin, Cloth, Toon), les mêmes lumières et les mêmes ombres.
+ *          Un style décide seulement :
+ *            - quel modèle de matière sert chaque MATIÈRE (plastique, métal, peau, tissu) ;
+ *            - ses réglages (rampe cel, contour, reflet, diffusion) ;
+ *            - quelques réglages d'image (saturation, bloom, SSAO).
+ *
+ *            NK_RenderStyle_Realiste : matières physiques (étude des livres, T3/T5/T44...).
+ *            NK_RenderStyle_Cartoon  : cel à deux tons, ombre teintée, contour noir, reflet net.
+ *            NK_RenderStyle_Rihen    : « anatomies stylisées, matières réalistes » -- les
+ *                                matières du réaliste, une silhouette dessinée (contour
+ *                                fin de la teinte de l'objet) et une image un peu plus
+ *                                saturée.
+ *
+ *          Usage :
+ *              NkApplyRenderStyle(cfg.postProcess, style);                 // à l'init
+ *              NkStyledMaterial m = NkCreateStyledMaterial(mats, style, {NK_ProcMaterial_Skin, {0.8f, 0.6f, 0.5f}});
+ *              m.ApplyTo(drawCall);                                        // matière + paramètres d'objet
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkRenderStyle.h -- les STYLES de rendu nommés par usage, sur UN seul socle.
-//
-// Demande de Rodolf (14/10/2026) : un rendu « prêt, calé et fonctionnel », qui
-// serve au réaliste, au cartoon ou stylisé, pour des jeux ou des films précis.
-// Pas un second moteur : les trois styles emploient le MÊME système de
-// matériaux (PBR, Skin, Cloth, Toon), les mêmes lumières et les mêmes ombres.
-// Un style décide seulement :
-//   - quel modèle de matière sert chaque MATIÈRE (plastique, métal, peau, tissu) ;
-//   - ses réglages (rampe cel, contour, reflet, diffusion) ;
-//   - quelques réglages d'image (saturation, bloom, SSAO).
-//
-//   NK_RenderStyle_Realiste : matières physiques (étude des livres, T3/T5/T44...).
-//   NK_RenderStyle_Cartoon  : cel à deux tons, ombre teintée, contour noir, reflet net.
-//   NK_RenderStyle_Rihen    : « anatomies stylisées, matières réalistes » -- les
-//                       matières du réaliste, une silhouette dessinée (contour
-//                       fin de la teinte de l'objet) et une image un peu plus
-//                       saturée.
-//
-// Usage :
-//     NkApplyRenderStyle(cfg.postProcess, style);                 // à l'init
-//     NkStyledMaterial m = NkCreateStyledMaterial(mats, style, {NK_ProcMaterial_Skin, {0.8f, 0.6f, 0.5f}});
-//     m.ApplyTo(drawCall);                                        // matière + paramètres d'objet
-// =============================================================================
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKRENDERSTYLE_H__

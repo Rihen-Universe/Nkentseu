@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Audio/Containers/NkWavWriter.cpp — muxer WAV/RIFF from-scratch.
-// =============================================================================
+/**
+ * @file NkWavWriter.cpp
+ * @brief muxer WAV/RIFF from-scratch.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Audio/Containers/NkWavWriter.h"
 // NkFourCC (package FourCC RIFF en little-endian) : générique, déjà défini pour
 // NkAviWriter (même famille de conteneur RIFF) — réutilisé tel quel plutôt que

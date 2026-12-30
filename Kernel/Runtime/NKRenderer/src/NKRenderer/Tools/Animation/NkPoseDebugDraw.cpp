@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKRenderer/Tools/Animation/NkPoseDebugDraw.cpp  —  viz debug M3 (voir .h).
-// =============================================================================
+/**
+ * @file NkPoseDebugDraw.cpp
+ * @brief viz debug M3 (voir .h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Tools/Animation/NkPoseDebugDraw.h"
 #include "NKAnima/Physics/NkBalance.h"
 #include "NKRenderer/Tools/Render3D/NkRender3D.h"

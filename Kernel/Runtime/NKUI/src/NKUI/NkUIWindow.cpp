@@ -1,23 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NkUIWindow.cpp
-// @Brief   Fenêtres flottantes NkUI — production-ready.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// @Fonctionnalités
-//  - Barre de titre : drag, double-clic collapse, boutons fermeture/min/max
-//  - Déplacement : drag de la barre de titre, contrainte dans le viewport
-//  - Redimensionnement : 8 zones (4 bords + 4 coins), taille min/max
-//  - Scroll automatique si contenu dépasse la zone client
-//  - Z-order : focus au clic, remontée au premier plan
-//  - Collapse : réduit à la barre de titre avec animation
-//  - Modal : bloque l'interaction avec les autres fenêtres
-//  - Flags : NoMove, NoResize, NoTitleBar, NoScrollbar, NoClose,
-//             AlwaysOnTop, NoBringToFrontOnFocus, AutoSize
-// -----------------------------------------------------------------------------
+/**
+ * @file NkUIWindow.cpp
+ * @brief Fenêtres flottantes NkUI — production-ready.
+ * @details @Fonctionnalités
+ *          - Barre de titre : drag, double-clic collapse, boutons fermeture/min/max
+ *          - Déplacement : drag de la barre de titre, contrainte dans le viewport
+ *          - Redimensionnement : 8 zones (4 bords + 4 coins), taille min/max
+ *          - Scroll automatique si contenu dépasse la zone client
+ *          - Z-order : focus au clic, remontée au premier plan
+ *          - Collapse : réduit à la barre de titre avec animation
+ *          - Modal : bloque l'interaction avec les autres fenêtres
+ *          - Flags : NoMove, NoResize, NoTitleBar, NoScrollbar, NoClose,
+ *                     AlwaysOnTop, NoBringToFrontOnFocus, AutoSize
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 /*
  * NKUI_MAINTENANCE_GUIDE

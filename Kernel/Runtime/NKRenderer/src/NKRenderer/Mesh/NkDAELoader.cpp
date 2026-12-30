@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkDAELoader.cpp — NKRenderer (Mesh/) — COLLADA .dae (XML), zero-STL.
-// =============================================================================
+/**
+ * @file NkDAELoader.cpp
+ * @brief NKRenderer (Mesh/) — COLLADA .dae (XML), zero-STL.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkDAELoader.h"
 #include "NkMeshLoaderUtil.h"
 

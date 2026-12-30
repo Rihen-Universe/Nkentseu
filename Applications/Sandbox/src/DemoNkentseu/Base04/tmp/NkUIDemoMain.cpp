@@ -1,21 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
- * @File    NkUIDemoMain.cpp
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @Brief   Point d'entrée de la démo NkUI complète.
- *          Utilise NkUIDemo (header-only) + NkUICPURenderer offline.
+ * @file NkUIDemoMain.cpp
+ * @brief Point d'entrée de la démo NkUI complète.
+ *                 Utilise NkUIDemo (header-only) + NkUICPURenderer offline.
  *
- * Compilation (OpenGL disabled, CPU renderer) :
- *   g++ -std=c++17 -O2 NkUIDemoMain.cpp -o NkUIDemo \
- *       -I../src -I../pch
+ *        Compilation (OpenGL disabled, CPU renderer) :
+ *          g++ -std=c++17 -O2 NkUIDemoMain.cpp -o NkUIDemo \
+ *              -I../src -I../pch
  *
- * Avec OpenGL :
- *   g++ -std=c++17 -O2 -DNKUI_WITH_OPENGL NkUIDemoMain.cpp -o NkUIDemo \
- *       -I../src -lGL -ldl
+ *        Avec OpenGL :
+ *          g++ -std=c++17 -O2 -DNKUI_WITH_OPENGL NkUIDemoMain.cpp -o NkUIDemo \
+ *              -I../src -lGL -ldl
  *
- * Avec NKRHI (viewport GPU) :
- *   g++ -std=c++17 -O2 -DNKUIDEMO_WITH_RHI NkUIDemoMain.cpp -o NkUIDemo \
- *       -I../src -I../../NKRHI/src -lNKRHI -lGL
+ *        Avec NKRHI (viewport GPU) :
+ *          g++ -std=c++17 -O2 -DNKUIDEMO_WITH_RHI NkUIDemoMain.cpp -o NkUIDemo \
+ *              -I../src -I../../NKRHI/src -lNKRHI -lGL
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 // ─────────────────────────────────────────────────────────────────────────────

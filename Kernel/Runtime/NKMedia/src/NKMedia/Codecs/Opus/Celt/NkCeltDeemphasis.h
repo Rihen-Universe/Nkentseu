@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkCeltDeemphasis.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La désaccentuation de CELT (celt_decoder.c) : le dernier étage de sortie, qui annule la pré-accentuation
  *        de l'encodage.
  * @ingroup MediaModule
  * @note Filtre récursif à un pôle (intégrateur à fuite), de coefficient 0,85 à 48 kHz ; l'aller-retour
  *       pré-accentuation puis désaccentuation rend le signal d'origine.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

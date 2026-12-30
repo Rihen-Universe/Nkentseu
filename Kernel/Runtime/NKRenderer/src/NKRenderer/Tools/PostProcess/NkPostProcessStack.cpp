@@ -1,17 +1,16 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkPostProcessStack.cpp  — NKRenderer v5.0
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Post-processing : ACES tonemap (D.4b), FXAA 3.11, dual-Kawase bloom, SSAO.
-//
-// État courant D.4b : tonemap ACES wire bout-en-bout (shader compile via
-// NkShaderLibrary, pipeline avec descriptor set, RunTonemap bind input HDR
-// et drawe un fullscreen quad). Bloom/SSAO/FXAA pipelines existent mais leur
-// shader n'est pas encore wire — ils tomberont a no-op tant que la config
-// les active.
-// =============================================================================
+/**
+ * @file NkPostProcessStack.cpp
+ * @brief NKRenderer v5.0
+ *        Post-processing : ACES tonemap (D.4b), FXAA 3.11, dual-Kawase bloom, SSAO.
+ * @details État courant D.4b : tonemap ACES wire bout-en-bout (shader compile via
+ *          NkShaderLibrary, pipeline avec descriptor set, RunTonemap bind input HDR
+ *          et drawe un fullscreen quad). Bloom/SSAO/FXAA pipelines existent mais leur
+ *          shader n'est pas encore wire — ils tomberont a no-op tant que la config
+ *          les active.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkPostProcessStack.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include <cstdlib>

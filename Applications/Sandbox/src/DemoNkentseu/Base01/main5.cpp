@@ -1,17 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// ex04_pattern_c_callbacks.cpp
-// Pattern C - Callbacks permanents (AddEventCallback<T>)
-//
-// Couvre : AddEventCallback<T>, abonnements A  durAe de vie limitAe,
-//          NkGamepadSystem callbacks (connect, button, axis),
-//          NkWindowCloseEvent, NkWindowResizeEvent, NkKeyPressEvent,
-//          NkMouseMotionEvent, NkMouseWheelEvent, NkDropFileEvent,
-//          NkDropTextEvent, NkGamepadAxisEvent, NkGamepadButtonPressEvent.
-//
-// ATTENTION : Le systAme de dAsabonnement par token n'est pas implAmentA.
-//             La partie "unsubscribe after 3 resizes" a AtA commentAe.
-// =============================================================================
+/**
+ * @file main5.cpp
+ * @brief ex04_pattern_c_callbacks.cpp
+ *        Pattern C - Callbacks permanents (AddEventCallback<T>)
+ * @details Couvre : AddEventCallback<T>, abonnements A  durAe de vie limitAe,
+ *                   NkGamepadSystem callbacks (connect, button, axis),
+ *                   NkWindowCloseEvent, NkWindowResizeEvent, NkKeyPressEvent,
+ *                   NkMouseMotionEvent, NkMouseWheelEvent, NkDropFileEvent,
+ *                   NkDropTextEvent, NkGamepadAxisEvent, NkGamepadButtonPressEvent.
+ *
+ *          ATTENTION : Le systAme de dAsabonnement par token n'est pas implAmentA.
+ *                      La partie "unsubscribe after 3 resizes" a AtA commentAe.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkContext.h"

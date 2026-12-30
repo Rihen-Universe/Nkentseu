@@ -1,13 +1,3 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRHI_NKDIRECTX11DEVICE_H__
-#define __NKENTSEU_NKRHI_NKDIRECTX11DEVICE_H__
-// =============================================================================
-// NkRHI_Device_DX11.h — Backend DirectX 11.1
-// =============================================================================
 /**
  * @file NkDirectX11Device.h
  * @brief Le dorsal DirectX 11.1 de NkIDevice : objets D3D11 derrière les poignées, constantes poussées émulées.
@@ -15,7 +5,17 @@
  *       NkDeviceFactory::CreateForApi(NK_GraphicsApi_DX11, init). Les méthodes publiques hors de NkIDevice servent
  *       à NkDirectX11CommandBuffer (accès interne) et aux bancs ; elles ne sont pas une API stable.
  * @ingroup RHIModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKDIRECTX11DEVICE_H__
+#define __NKENTSEU_NKRHI_NKDIRECTX11DEVICE_H__
+// =============================================================================
+// NkRHI_Device_DX11.h — Backend DirectX 11.1
+// =============================================================================
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKContainers/Associative/NkUnorderedMap.h"

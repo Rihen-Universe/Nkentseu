@@ -1,9 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPdfType1.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les polices Type 1 embarquées (/FontFile) : programme lu, glyphes dessinés.
  * @ingroup MediaModule
  * @note Les PDF de LaTeX (pdflatex, dvips) embarquent leurs polices en Type 1 brut ; NKFont lit le TrueType et le CFF,
@@ -14,6 +10,8 @@
  *       callothersubr et pop (flex : othersubrs 0, 1, 2 ; remplacement d'indices : 3), setcurrentpoint, endchar. Les
  *       indices (hstem, vstem...) sont lus et ignorés : pas de hinting. Sortie : des contours (déplacement, ligne,
  *       courbe cubique, fermeture) en unités du programme, que NkPdfFont met à l'échelle par la /FontMatrix.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

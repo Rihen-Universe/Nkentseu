@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkCeltPvq.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le PVQ de CELT (cwrs.c) : un vecteur de K pulsations signées sur N dimensions, numéroté de façon
  *        combinatoire dans [0, V(N,K)).
  * @ingroup MediaModule
  * @note Chaque bande code ainsi sa forme spectrale. L'aller-retour vecteur, indice, vecteur est prouvé par le
  *       test intégré.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

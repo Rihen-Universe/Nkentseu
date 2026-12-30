@@ -1,14 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// AfricaPlaces.cpp
-// -----------------------------------------------------------------------------
-// Data table compile-time : 54 pays UA + ~10 villes notables chacun. Tout en
-// ASCII (sans accents) pour rester compatible avec le font atlas Pong qui
-// ne charge pas les diacritiques. Les noms officiels en francais/anglais sont
-// utilises (ex: "Cote d'Ivoire", "Sao Tome et Principe").
-//
-// Cette table pese ~5 KB de strings dans le binaire, accepte par l'user.
-// =============================================================================
+/**
+ * @file AfricaPlaces.cpp
+ * @brief Data table compile-time : 54 pays UA + ~10 villes notables chacun. Tout en
+ *        ASCII (sans accents) pour rester compatible avec le font atlas Pong qui
+ *        ne charge pas les diacritiques. Les noms officiels en francais/anglais sont
+ *        utilises (ex: "Cote d'Ivoire", "Sao Tome et Principe").
+ * @details Cette table pese ~5 KB de strings dans le binaire, accepte par l'user.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "Pong/Net/AfricaPlaces.h"
 #include "NKMath/NkRandom.h"

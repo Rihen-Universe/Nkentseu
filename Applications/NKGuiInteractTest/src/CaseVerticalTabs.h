@@ -1,37 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file CaseVerticalTabs.h
+ * @brief (b19) Les onglets savent-ils se mettre en COLONNE, et le défaut
+ *        reste-t-il la ligne ?
+ * @details CE QUE ÇA MESURE
+ *
+ *          Rodolf, 28/09 : « on a déjà des onglets horizontaux, on doit aussi avoir des
+ *          onglets verticaux ».
+ *
+ *          🔴 ET LE CRITÈRE EST GÉOMÉTRIQUE, PAS UN COMPTEUR. « La barre s'est montée »
+ *             serait vert dans les deux orientations : ce qui distingue une colonne
+ *             d'une ligne, ce sont les RECTANGLES. On lit donc le relevé.
+ *
+ *           (v1) NÉGATIF D'ABORD : sans la clé, les onglets sont sur UNE LIGNE — même
+ *                `y`, `x` croissant. Un document écrit avant aujourd'hui ne bouge pas.
+ *           (v2) avec `orientation = "verticale"` : même `x`, `y` croissant.
+ *           (v3) en colonne, tous les onglets ont la MÊME LARGEUR — c'est ce qui fait
+ *                une colonne droite. Des largeurs qui suivent le libellé donneraient un
+ *                escalier, et c'est ce qu'on obtiendrait en oubliant le `-1.f`.
+ *           (v4) le COMPORTEMENT ne change pas : les deux orientations montent le même
+ *                nombre d'onglets. Une colonne qui en perdrait un passerait (v2) et (v3).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUIINTERACTTEST_CASEVERTICALTABS_H__
 #define __NKENTSEU_NKGUIINTERACTTEST_CASEVERTICALTABS_H__
-
-// -----------------------------------------------------------------------------
-// @File    CaseVerticalTabs.h
-// @Brief   (b19) Les onglets savent-ils se mettre en COLONNE, et le défaut
-//          reste-t-il la ligne ?
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  CE QUE ÇA MESURE
-// =============================================================================
-//  Rodolf, 28/09 : « on a déjà des onglets horizontaux, on doit aussi avoir des
-//  onglets verticaux ».
-//
-//  🔴 ET LE CRITÈRE EST GÉOMÉTRIQUE, PAS UN COMPTEUR. « La barre s'est montée »
-//     serait vert dans les deux orientations : ce qui distingue une colonne
-//     d'une ligne, ce sont les RECTANGLES. On lit donc le relevé.
-//
-//   (v1) NÉGATIF D'ABORD : sans la clé, les onglets sont sur UNE LIGNE — même
-//        `y`, `x` croissant. Un document écrit avant aujourd'hui ne bouge pas.
-//   (v2) avec `orientation = "verticale"` : même `x`, `y` croissant.
-//   (v3) en colonne, tous les onglets ont la MÊME LARGEUR — c'est ce qui fait
-//        une colonne droite. Des largeurs qui suivent le libellé donneraient un
-//        escalier, et c'est ce qu'on obtiendrait en oubliant le `-1.f`.
-//   (v4) le COMPORTEMENT ne change pas : les deux orientations montent le même
-//        nombre d'onglets. Une colonne qui en perdrait un passerait (v2) et (v3).
-// -----------------------------------------------------------------------------
 
 static void CaseVerticalTabs() {
 	// =====================================================================
@@ -120,10 +115,5 @@ static void CaseVerticalTabs() {
 		Check((d < -0.5f || d > 0.5f), "(v3) EN LIGNE elles different — la largeur suit le libelle");
 	}
 }
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #endif // __NKENTSEU_NKGUIINTERACTTEST_CASEVERTICALTABS_H__

@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkH264BitWriter.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'écrivain de bits H.264 (ISO/IEC 14496-10) : bit de poids fort d'abord, Exp-Golomb, unités NAL en
  *        Annex-B avec prévention d'émulation.
  * @ingroup MediaModule
@@ -15,6 +7,8 @@
  *       inséré après deux 0x00 suivis d'un octet <= 0x03. Algorithmes réécrits à la sauce Nkentseu (référence
  *       lue : minih264 de lieff, norme H.264).
  * @note Exemple compilé : Docs/exemples/Runtime/NKMedia/exp_golomb.cpp
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

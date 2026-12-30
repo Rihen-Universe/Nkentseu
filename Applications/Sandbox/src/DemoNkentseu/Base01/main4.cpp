@@ -1,13 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// ex03_pattern_b_polling.cpp
-// Pattern B - Polling direct (NkInputQuery / NkInput)
-//
-// Couvre : PollEvent pour haute prioritA (Close / Resize), puis NkInput pour
-//          tout le reste (clavier, souris, gamepad axes/buttons).
-//          Illustre IsKeyDown vs IsKeyPressed (tenue vs front montant),
-//          MouseDelta, GamepadAxis dead-zone, rumble conditionnel.
-// =============================================================================
+/**
+ * @file main4.cpp
+ * @brief ex03_pattern_b_polling.cpp
+ *        Pattern B - Polling direct (NkInputQuery / NkInput)
+ * @details Couvre : PollEvent pour haute prioritA (Close / Resize), puis NkInput pour
+ *          tout le reste (clavier, souris, gamepad axes/buttons).
+ *          Illustre IsKeyDown vs IsKeyPressed (tenue vs front montant),
+ *          MouseDelta, GamepadAxis dead-zone, rumble conditionnel.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkContext.h"

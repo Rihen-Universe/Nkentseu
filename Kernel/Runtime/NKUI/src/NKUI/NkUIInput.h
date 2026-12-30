@@ -1,6 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUIInput.h
+ * @brief Abstraction input clavier/souris/touch — platform-agnostic.
+ * @design L'utilisateur remplit NkUIInputState à chaque frame depuis son
+ *         propre gestionnaire d'événements (NKEvent, SDL, GLFW, Win32…).
+ *         NkUI utilise les types de NKEvent (NkKey, NkMouseButton).
+ *
+ *         Workflow par frame :
+ *           state.BeginFrame();               // remet les deltas à zéro
+ *           state.SetMousePos(x, y);          // depuis l'événement platform
+ *           state.SetMouseButton(0, pressed); // bouton gauche
+ *           state.AddInputChar(codepoint);    // caractère tapé
+ *           state.SetKey(NkKey::NK_Key_Tab, true);   // touche enfoncée
+ *           ctx.Feed(state);                  // transmis au contexte UI
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUIINPUT_H__
@@ -11,25 +26,6 @@
  * Responsibility: Frame input state abstraction for keyboard/mouse/text input.
  * Main data: Button/key transitions, mouse wheel, typed chars.
  * Change this file when: Input events mapping or capture semantics evolve.
- */
-/**
- * @File    NkUIInput.h
- * @Brief   Abstraction input clavier/souris/touch — platform-agnostic.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Design
- *  L'utilisateur remplit NkUIInputState à chaque frame depuis son
- *  propre gestionnaire d'événements (NKEvent, SDL, GLFW, Win32…).
- *  NkUI utilise les types de NKEvent (NkKey, NkMouseButton).
- *
- *  Workflow par frame :
- *    state.BeginFrame();               // remet les deltas à zéro
- *    state.SetMousePos(x, y);          // depuis l'événement platform
- *    state.SetMouseButton(0, pressed); // bouton gauche
- *    state.AddInputChar(codepoint);    // caractère tapé
- *    state.SetKey(NkKey::NK_Key_Tab, true);   // touche enfoncée
- *    ctx.Feed(state);                  // transmis au contexte UI
  */
 #include "NKUI/NkUIExport.h"
 #include "NKEvent/NkKeyboardEvent.h"

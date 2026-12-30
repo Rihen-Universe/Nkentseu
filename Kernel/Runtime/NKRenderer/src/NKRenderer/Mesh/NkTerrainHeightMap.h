@@ -1,14 +1,12 @@
-// =============================================================================
-// NkTerrainHeightMap.h — NKRenderer / Mesh
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkTerrainHeightMap.h
  * @brief Une image de hauteurs devient un terrain dont chaque sommet est à la hauteur que l'image indique.
+ * @details NKRenderer / Mesh
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 // =============================================================================
 // UNE IMAGE DE HAUTEURS DEVIENT UN TERRAIN DONT CHAQUE SOMMET EST À LA HAUTEUR
 // QUE L'IMAGE DIT. C'est la seule promesse de ce fichier, et elle est mesurable

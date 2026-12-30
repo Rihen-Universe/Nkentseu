@@ -1,23 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Video/AV1/NkAv1Decoder.cpp
-// -----------------------------------------------------------------------------
-// Décodeur AV1 FROM SCRATCH :
-//   1. OBU parsing (§5.2-5.6)         : ParseObuHeader / ParseTemporalUnit
-//   2. Sequence header (§5.5)         : ParseSequenceHeader
-//   3. Frame header complet (§5.9)    : intra + INTER (ParseFrameHeaderFull)
-//   4. Symbol decoder (§8.2)          : NkAv1Symbol.h (init/decode/renorm/adapt)
-//   5. Reconstruction intra (§5.11/§7.11.2/§7.13) : keyframes BIT-EXACTES
-//   6. INTER (§7.9/§7.10/§7.11.3)     : pile de MV, champ de MV temporel, MC
-//      8-tap, compound (average/distance/wedge/diffwtd), inter-intra, OBMC,
-//      warp local+global, var-tx, CDEF (§7.15), DPB + CDF persistantes
-//      (NkAv1StreamDecoder) : trames P/B/altref BIT-EXACTES.
-// TOUT est écrit depuis la spécification — zéro code dav1d/libaom/ffmpeg.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen.
-// =============================================================================
+/**
+ * @file NkAv1Decoder.cpp
+ * @brief Décodeur AV1 FROM SCRATCH :
+ *        1. OBU parsing (§5.2-5.6)         : ParseObuHeader / ParseTemporalUnit
+ *        2. Sequence header (§5.5)         : ParseSequenceHeader
+ *        3. Frame header complet (§5.9)    : intra + INTER (ParseFrameHeaderFull)
+ *        4. Symbol decoder (§8.2)          : NkAv1Symbol.h (init/decode/renorm/adapt)
+ *        5. Reconstruction intra (§5.11/§7.11.2/§7.13) : keyframes BIT-EXACTES
+ *        6. INTER (§7.9/§7.10/§7.11.3)     : pile de MV, champ de MV temporel, MC
+ *        8-tap, compound (average/distance/wedge/diffwtd), inter-intra, OBMC,
+ *        warp local+global, var-tx, CDEF (§7.15), DPB + CDF persistantes
+ *        (NkAv1StreamDecoder) : trames P/B/altref BIT-EXACTES.
+ * @details TOUT est écrit depuis la spécification — zéro code dav1d/libaom/ffmpeg.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Video/AV1/NkAv1Decoder.h"
 #include "NKMedia/Codecs/Video/AV1/NkAv1Symbol.h"
 #include "NKMemory/NKMemory.h"

@@ -1,23 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkVfxFlipbook.h : les images animées d'une particule, lues sur une planche (flipbook).
-
 /**
  * @file NkVfxFlipbook.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Quelle image d'une planche une particule montre à son âge, et où cette image se trouve.
+ * @details les images animées d'une particule, lues sur une planche (flipbook).
  * @defgroup VfxFlipbook Images animées
  * @ingroup NKVFXCore
  *
- * Une planche a colonnes x lignes images, lues de gauche à droite puis de haut en bas. Le module dit QUELLE image
- * montrer et OÙ elle est ; la texture elle-même appartient à l'hôte. Déterministe, sans allocation, sans hôte : le
- * hasard est un tirage fourni par l'appelant.
- *
+ *          Une planche a colonnes x lignes images, lues de gauche à droite puis de haut en bas. Le module dit QUELLE image
+ *          montrer et OÙ elle est ; la texture elle-même appartient à l'hôte. Déterministe, sans allocation, sans hôte : le
+ *          hasard est un tirage fourni par l'appelant.
  * @note Le détail (cadence nulle ou positive, départ au hasard, cases qui se touchent au bit) :
  *       Docs/reference/fr/NKVFXCore/NkVfxModuleFlipbook.md. Banc : tests/test_flipbook.cpp (critères I1 à I6).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

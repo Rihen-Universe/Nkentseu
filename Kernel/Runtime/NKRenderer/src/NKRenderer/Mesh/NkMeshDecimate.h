@@ -1,57 +1,49 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkMeshDecimate.h
+ * @brief La décimation par quadriques d'erreur (QEM), par contraction d'arêtes.
+ * @details POURQUOI QEM ALORS QUE LA DECIMATION PAR CLUSTERING EXISTE DEJA
+ *            `gen::DecimateClustering` (NKGen) regroupe les sommets par cellule d'une
+ *            grille et prend leur moyenne. C'est robuste et rapide, mais la grille ignore
+ *            la FORME : une arete vive traversant une cellule est moyennee comme le reste,
+ *            donc arrondie. Sur un cube, les huit coins fondent.
+ *
+ *            QEM mesure, pour chaque contraction envisagee, DE COMBIEN la surface
+ *            s'ecarterait des plans d'origine. Contracter au milieu d'une face plate coute
+ *            zero ; contracter un coin coute cher. En traitant les contractions de la
+ *            moins chere a la plus chere, on retire d'abord ce qui ne porte pas la forme.
+ *            C'est la difference entre « alleger » et « alleger en gardant la silhouette ».
+ *
+ *          TROIS REFUS, ET CHACUN CORRIGE UN DEFAUT QU'ON NE VOIT PAS AU COMPTE DE FACES
+ *            1. CONDITION DE LIEN — une contraction peut rendre le maillage non manifold
+ *               (deux nappes se touchant par un sommet). Le compte de faces serait juste,
+ *               la topologie ruinee, et l'anomalie n'apparaitrait qu'a la subdivision ou
+ *               au depliage UV.
+ *            2. RETOURNEMENT DE FACE — deplacer un sommet peut inverser une face voisine.
+ *               La surface se replie sur elle-meme : trous noirs au rendu, normales
+ *               inversees. Le cout QEM seul ne l'interdit pas.
+ *            3. BORD — sans contrainte, un bord ouvert se retracte vers l'interieur, la
+ *               silhouette rentre. On ajoute des plans virtuels perpendiculaires le long
+ *               des bords pour les retenir.
+ *
+ *          CE QUE CETTE PASSE NE FAIT PAS, ET C'EST VOULU
+ *            Elle produit des TRIANGLES, pas un maillage quad a edge-flow. C'est l'etape
+ *            d'ALLEGEMENT du pipeline, pas la retopologie « pro » : celle-ci suppose un
+ *            champ de croix aligne sur les aretes vives (facon Instant Meshes), qui reste
+ *            ⬜ dans la roadmap NKGen. Confondre les deux serait promettre ce qui n'est
+ *            pas la.
+ *
+ *            Elle ne conserve PAS les UV. Le maillage est reconstruit depuis les positions
+ *            et les normales sont recalculees. Transferer les UV suppose une projection du
+ *            dense vers le leger, qui est l'etape 3 du pipeline (depliage + bake).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKMESHDECIMATE_H__
 #define __NKENTSEU_NKRENDERER_NKMESHDECIMATE_H__
-/**
- * @file NkMeshDecimate.h
- * @brief La décimation par quadriques d'erreur (QEM), par contraction d'arêtes.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// -----------------------------------------------------------------------------
-// @File    NkMeshDecimate.h
-// @Brief   Decimation QEM (quadriques d'erreur) par contraction d'aretes.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// POURQUOI QEM ALORS QUE LA DECIMATION PAR CLUSTERING EXISTE DEJA
-//   `gen::DecimateClustering` (NKGen) regroupe les sommets par cellule d'une
-//   grille et prend leur moyenne. C'est robuste et rapide, mais la grille ignore
-//   la FORME : une arete vive traversant une cellule est moyennee comme le reste,
-//   donc arrondie. Sur un cube, les huit coins fondent.
-//
-//   QEM mesure, pour chaque contraction envisagee, DE COMBIEN la surface
-//   s'ecarterait des plans d'origine. Contracter au milieu d'une face plate coute
-//   zero ; contracter un coin coute cher. En traitant les contractions de la
-//   moins chere a la plus chere, on retire d'abord ce qui ne porte pas la forme.
-//   C'est la difference entre « alleger » et « alleger en gardant la silhouette ».
-//
-// TROIS REFUS, ET CHACUN CORRIGE UN DEFAUT QU'ON NE VOIT PAS AU COMPTE DE FACES
-//   1. CONDITION DE LIEN — une contraction peut rendre le maillage non manifold
-//      (deux nappes se touchant par un sommet). Le compte de faces serait juste,
-//      la topologie ruinee, et l'anomalie n'apparaitrait qu'a la subdivision ou
-//      au depliage UV.
-//   2. RETOURNEMENT DE FACE — deplacer un sommet peut inverser une face voisine.
-//      La surface se replie sur elle-meme : trous noirs au rendu, normales
-//      inversees. Le cout QEM seul ne l'interdit pas.
-//   3. BORD — sans contrainte, un bord ouvert se retracte vers l'interieur, la
-//      silhouette rentre. On ajoute des plans virtuels perpendiculaires le long
-//      des bords pour les retenir.
-//
-// CE QUE CETTE PASSE NE FAIT PAS, ET C'EST VOULU
-//   Elle produit des TRIANGLES, pas un maillage quad a edge-flow. C'est l'etape
-//   d'ALLEGEMENT du pipeline, pas la retopologie « pro » : celle-ci suppose un
-//   champ de croix aligne sur les aretes vives (facon Instant Meshes), qui reste
-//   ⬜ dans la roadmap NKGen. Confondre les deux serait promettre ce qui n'est
-//   pas la.
-//
-//   Elle ne conserve PAS les UV. Le maillage est reconstruit depuis les positions
-//   et les normales sont recalculees. Transferer les UV suppose une projection du
-//   dense vers le leger, qui est l'etape 3 du pipeline (depliage + bake).
-// -----------------------------------------------------------------------------
 
 #include "NkEditMesh.h"
 

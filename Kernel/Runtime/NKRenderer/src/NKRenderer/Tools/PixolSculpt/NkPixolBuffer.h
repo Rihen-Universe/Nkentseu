@@ -1,28 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKPIXOLBUFFER_H__
-#define __NKENTSEU_NKRENDERER_NKPIXOLBUFFER_H__
 /**
  * @file NkPixolBuffer.h
  * @brief Le canevas pixol : les images de stockage en espace écran (profondeur, normale, matériau, couleur,
  *        masque) écrites par les noyaux de brosse.
+ * @details NKRenderer v5.0  (Tools/PixolSculpt/)
+ *
+ *          Le "canvas pixol" : un jeu de storage images en espace-ecran (NK_UNORDERED_
+ *          ACCESS) — profondeur, normale, materiau, couleur, masque. C'est l'equivalent
+ *          d'un G-buffer, mais ECRIT par l'utilisateur (les kernels de brosse) plutot
+ *          que genere chaque frame par la rasterisation. Un pixol = un pixel qui porte
+ *          Z + normale + materiau (cf. ZBrush).
+ *
+ *          ⚠️ SQUELETTE — la creation/destruction des textures est a implementer.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkPixolBuffer.h  — NKRenderer v5.0  (Tools/PixolSculpt/)
-//
-// Le "canvas pixol" : un jeu de storage images en espace-ecran (NK_UNORDERED_
-// ACCESS) — profondeur, normale, materiau, couleur, masque. C'est l'equivalent
-// d'un G-buffer, mais ECRIT par l'utilisateur (les kernels de brosse) plutot
-// que genere chaque frame par la rasterisation. Un pixol = un pixel qui porte
-// Z + normale + materiau (cf. ZBrush).
-//
-// ⚠️ SQUELETTE — la creation/destruction des textures est a implementer.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPIXOLBUFFER_H__
+#define __NKENTSEU_NKRENDERER_NKPIXOLBUFFER_H__
 #include "NKRHI/Core/NkTypes.h"
 #include "NKRenderer/Tools/PixolSculpt/NkSculptTypes.h"
 

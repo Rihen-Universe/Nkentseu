@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Video/NkVideoConverter.cpp — pipeline de conversion vidéo from-scratch.
-// Source (décodage) → RGB → Sink (réencodage). Réutilise NKImage + NkVideoWriter +
-// NkH264Encoder. Sélection du format de sortie par extension.
-// =============================================================================
+/**
+ * @file NkVideoConverter.cpp
+ * @brief pipeline de conversion vidéo from-scratch.
+ *        Source (décodage) → RGB → Sink (réencodage). Réutilise NKImage + NkVideoWriter +
+ *        NkH264Encoder. Sélection du format de sortie par extension.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Video/NkVideoConverter.h"
 #include "NKMedia/Video/NkVideoWriter.h"
 #include "NKMedia/Codecs/Video/H264/NkH264Encoder.h"

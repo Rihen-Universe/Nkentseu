@@ -1,25 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NetProtocol.h
+ * @brief Protocole reseau minimal Phase 2 pour Pong 1v1 LAN.
+ * @details Architecture :
+ *            - HOST   : simulation autoritative (paddle L = local, paddle R = input client,
+ *                       ball + goals + scores = simules). Broadcast l'etat complet a 30 Hz.
+ *            - CLIENT : aucune simulation. Envoie son input vertical a 30 Hz. Applique
+ *                       tel quel le snapshot recu (paddles + ball + scores).
+ *
+ *          Sans prediction client ni interpolation : OK localhost / LAN faible latence.
+ *          Phase 3 ajoutera la prediction du paddle local + reconciliation.
+ *
+ *          Format wire :
+ *            - Toutes les structures sont packed (#pragma pack 1) pour eviter le padding.
+ *            - Encodage suppose little-endian (x86_64 partout chez nous). A revoir si on
+ *              porte sur ARM big-endian (rare aujourd'hui mais NkHToN* dispo si besoin).
+ *            - 1er octet = type (uint8 NetMsgType). Le reste depend du type.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// NetProtocol.h
-// -----------------------------------------------------------------------------
-// Protocole reseau minimal Phase 2 pour Pong 1v1 LAN.
-//
-// Architecture :
-//   - HOST   : simulation autoritative (paddle L = local, paddle R = input client,
-//              ball + goals + scores = simules). Broadcast l'etat complet a 30 Hz.
-//   - CLIENT : aucune simulation. Envoie son input vertical a 30 Hz. Applique
-//              tel quel le snapshot recu (paddles + ball + scores).
-//
-// Sans prediction client ni interpolation : OK localhost / LAN faible latence.
-// Phase 3 ajoutera la prediction du paddle local + reconciliation.
-//
-// Format wire :
-//   - Toutes les structures sont packed (#pragma pack 1) pour eviter le padding.
-//   - Encodage suppose little-endian (x86_64 partout chez nous). A revoir si on
-//     porte sur ARM big-endian (rare aujourd'hui mais NkHToN* dispo si besoin).
-//   - 1er octet = type (uint8 NetMsgType). Le reste depend du type.
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 

@@ -1,18 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkRHIDemoFull.cpp
-// Démo RHI complète utilisant la couche NkIDevice (NKRenderer)
-//
-//   • Multi-backend : OpenGL / Vulkan / DX11 / DX12 / Software / Metal
-//     sélectionnable via argument ligne de commande : --backend=opengl|vulkan|dx11|dx12|sw|metal
-//   • Géométrie 3D : cube rotatif + sphère + plan (sol)
-//   • Éclairage Phong directionnel (ambient + diffuse + specular)
-//   • Shadow mapping multi-backend (OpenGL / Vulkan / DX11 / DX12 / Software)
-//   • NKMath : NkVec3f, NkMat4f (column-major, OpenGL convention)
-//
-// Pipeline d'initialisation :
-//   NkWindow → NkDeviceFactory → ressources RHI → boucle
-// =============================================================================
+/**
+ * @file NkRHIDemoFull.cpp
+ * @brief Démo RHI complète utilisant la couche NkIDevice (NKRenderer)
+ * @details • Multi-backend : OpenGL / Vulkan / DX11 / DX12 / Software / Metal
+ *              sélectionnable via argument ligne de commande : --backend=opengl|vulkan|dx11|dx12|sw|metal
+ *            • Géométrie 3D : cube rotatif + sphère + plan (sol)
+ *            • Éclairage Phong directionnel (ambient + diffuse + specular)
+ *            • Shadow mapping multi-backend (OpenGL / Vulkan / DX11 / DX12 / Software)
+ *            • NKMath : NkVec3f, NkMat4f (column-major, OpenGL convention)
+ *
+ *          Pipeline d'initialisation :
+ *            NkWindow → NkDeviceFactory → ressources RHI → boucle
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // ── Détection plateforme ──────────────────────────────────────────────────────
 #include "NKPlatform/NkPlatformDetect.h"

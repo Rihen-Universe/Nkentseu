@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkSilkGains.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les gains de sous-trame de SILK (RFC 6716 § 4.2.7.4), port fidèle de decode_indices.c (gains),
  *        gain_quant.c (silk_gains_dequant) et tables_gain.c.
  * @ingroup MediaModule
  * @note Les indices de gain se lisent au codeur à plage (codage indépendant ou conditionnel, avec delta), puis se
  *       déquantifient en gains linéaires Q16 (échelle logarithmique uniforme, hystérésis entre sous-trames).
  *       Aller-retour prouvé par le test intégré.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

@@ -1,30 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
- * @file    NkFontGLTest.cpp
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief   Test NKFont SANS NKRHI — OpenGL 3.3 direct via GLAD.
+ * @file Nkfontgltest.cpp
+ * @brief Test NKFont SANS NKRHI — OpenGL 3.3 direct via GLAD.
  *
- * OBJECTIF : Valider que NKFont produit des pixels corrects
- *            indépendamment de tout problème dans ton RHI.
+ *        OBJECTIF : Valider que NKFont produit des pixels corrects
+ *                   indépendamment de tout problème dans ton RHI.
  *
- * ── Ce que ce test vérifie ──────────────────────────────────────────────────
- *   ① NkFontLibrary::loadFromFile()      → fonte chargée en mémoire
- *   ② NkFontLibrary::prerasterizeRange() → glyphes rastérisés en bitmap
- *   ③ Le callback upload → texture GL créée avec les bons pixels
- *   ④ NkTextShaper::shapeUtf8()         → UV valides dans l'atlas
- *   ⑤ glDrawArrays()                    → texte visible à l'écran
- *   ⑥ debugDumpAtlasPage0() → atlas_debug.pgm pour inspection offline
+ *        ── Ce que ce test vérifie ──────────────────────────────────────────────────
+ *          ① NkFontLibrary::loadFromFile()      → fonte chargée en mémoire
+ *          ② NkFontLibrary::prerasterizeRange() → glyphes rastérisés en bitmap
+ *          ③ Le callback upload → texture GL créée avec les bons pixels
+ *          ④ NkTextShaper::shapeUtf8()         → UV valides dans l'atlas
+ *          ⑤ glDrawArrays()                    → texte visible à l'écran
+ *          ⑥ debugDumpAtlasPage0() → atlas_debug.pgm pour inspection offline
  *
- * ── Configuration build (Jenga) ─────────────────────────────────────────────
- *   Dépendances : NKFont, NKWindow, NKCanvas, NKGlad, NKLogger,
- *                 NKMath, NKTime, NKContainers, NKMemory, NKCore,
- *                 NKPlatform, NKThreading
- *   Pas de NKRHI.
+ *        ── Configuration build (Jenga) ─────────────────────────────────────────────
+ *          Dépendances : NKFont, NKWindow, NKCanvas, NKGlad, NKLogger,
+ *                        NKMath, NKTime, NKContainers, NKMemory, NKCore,
+ *                        NKPlatform, NKThreading
+ *          Pas de NKRHI.
  *
- * ── Diagnostics disponibles ─────────────────────────────────────────────────
- *   Si atlasTexGL == 0 après init() → debugDumpAtlasPage0() produit
- *   atlas_debug.pgm (visualisable dans tout éditeur d'image supportant PGM).
- *   Ouvre-le pour voir si NKFont produit réellement des pixels.
+ *        ── Diagnostics disponibles ─────────────────────────────────────────────────
+ *          Si atlasTexGL == 0 après init() → debugDumpAtlasPage0() produit
+ *          atlas_debug.pgm (visualisable dans tout éditeur d'image supportant PGM).
+ *          Ouvre-le pour voir si NKFont produit réellement des pixels.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 // ── Plateforme ────────────────────────────────────────────────────────────────

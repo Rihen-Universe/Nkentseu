@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkTraits, d'après les fragments de NkTraits.h (a_compiler/NkTraits.md)
-// rendus compilables : classification des types, choix à la compilation, caractères, types 128 bits, traits étendus,
-// alias de namespace.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à traits.attendu.
-// Les vérifications faites à la compilation sont des static_assert : si l'une est fausse, l'exemple ne compile plus.
+/**
+ * @file traits.cpp
+ * @brief Exemple de la documentation (NKCore) : NkTraits, d'après les fragments de NkTraits.h (a_compiler/NkTraits.md)
+ *        rendus compilables : classification des types, choix à la compilation, caractères, types 128 bits, traits étendus,
+ *        alias de namespace.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à traits.attendu.
+ *          Les vérifications faites à la compilation sont des static_assert : si l'une est fausse, l'exemple ne compile plus.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkTraits.h"
 #include "NKCore/NkTypes.h"

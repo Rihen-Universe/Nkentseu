@@ -1,16 +1,12 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Kernel\Runtime\NKRenderer\src\NKRenderer\Mesh\NkCreatureScene.cpp
-// DESCRIPTION: Implementation du lecteur `.nkscene` v2 (voir NkCreatureScene.h).
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE: 2026-09-29
-// VERSION: 0.1.0
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-//
-// ⚠️ AUCUN NOMBRE N'EST LU PAR LA LOCALE (`atof` rend 0,5 en fr-FR pour « 0.5 » ou
-//    l'inverse) : lecture faite main, comme dans NkMeshR32.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCreatureScene.cpp
+ * @brief Implementation du lecteur `.nkscene` v2 (voir NkCreatureScene.h).
+ *        VERSION: 0.1.0
+ * @details ⚠️ AUCUN NOMBRE N'EST LU PAR LA LOCALE (`atof` rend 0,5 en fr-FR pour « 0.5 » ou
+ *          l'inverse) : lecture faite main, comme dans NkMeshR32.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // ============================================================
 // INCLUDES
@@ -1153,11 +1149,3 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Proprietary License - Free to use and modify
-//
-// Creation Date: 2026-09-29
-// ============================================================

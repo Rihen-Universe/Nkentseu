@@ -1,31 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkCubeAtlas.h
+ * @brief NKRenderer (Mesh/)
+ * @details LE CUBE PRIMITIF, UNE SEULE SOURCE, ET SON DEPLIAGE (25/12/2026).
+ *
+ *          NkBuildCubeData construit les 24 sommets et 36 indices du cube de NkMeshSystem::GetCube() ;
+ *          BuildPrimitives l'appelle, et la peinture de Nogee aussi (la geometrie cote processeur ne vit
+ *          qu'ici). `uv` ne change pas : chaque face couvre [0,1], ce que les materiaux qui se repetent
+ *          attendent (PV3DE, Tutoriels3D, Sandbox...). `uv2` recoit le DEPLIAGE : un atlas 3 x 2, une case
+ *          par face, avec une marge d'un texel (a NK_CUBE_ATLAS_TEXELS) entre les cases contre les bavures.
+ *          C'est le canal d'un depliage unique : la carte de lumiere du PBR (NkCarteLumiereLire) le lit, la
+ *          carte peinte le lira.
+ *
+ *          Convention de l'atlas : face f en colonne f % 3, ligne f / 3 ; u vers la droite, v vers le bas.
+ *          Ordre des faces (celui des sous-maillages du cube) : 0 = +Z, 1 = -Z, 2 = -X, 3 = +X, 4 = +Y, 5 = -Y.
+ *
+ *          Contre-epreuves du banc (m13) de Nogee, par NK_CUBE_MUTATION :
+ *            « uv-partages » : uv2 recoit les UV de la face, partagees par les six (l'ancien partage) ;
+ *            « uv-modifie »  : uv change (u retourne), ce que le banc doit voir ;
+ *            « uv2-ancien »  : uv2 = {0, 0} comme avant, pour comparer l'image du cube avant et apres le depliage.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKCUBEATLAS_H__
 #define __NKENTSEU_NKRENDERER_NKCUBEATLAS_H__
-// =============================================================================
-// NkCubeAtlas.h  — NKRenderer (Mesh/)
-// =============================================================================
-// LE CUBE PRIMITIF, UNE SEULE SOURCE, ET SON DEPLIAGE (25/12/2026).
-//
-// NkBuildCubeData construit les 24 sommets et 36 indices du cube de NkMeshSystem::GetCube() ;
-// BuildPrimitives l'appelle, et la peinture de Nogee aussi (la geometrie cote processeur ne vit
-// qu'ici). `uv` ne change pas : chaque face couvre [0,1], ce que les materiaux qui se repetent
-// attendent (PV3DE, Tutoriels3D, Sandbox...). `uv2` recoit le DEPLIAGE : un atlas 3 x 2, une case
-// par face, avec une marge d'un texel (a NK_CUBE_ATLAS_TEXELS) entre les cases contre les bavures.
-// C'est le canal d'un depliage unique : la carte de lumiere du PBR (NkCarteLumiereLire) le lit, la
-// carte peinte le lira.
-//
-// Convention de l'atlas : face f en colonne f % 3, ligne f / 3 ; u vers la droite, v vers le bas.
-// Ordre des faces (celui des sous-maillages du cube) : 0 = +Z, 1 = -Z, 2 = -X, 3 = +X, 4 = +Y, 5 = -Y.
-//
-// Contre-epreuves du banc (m13) de Nogee, par NK_CUBE_MUTATION :
-//   « uv-partages » : uv2 recoit les UV de la face, partagees par les six (l'ancien partage) ;
-//   « uv-modifie »  : uv change (u retourne), ce que le banc doit voir ;
-//   « uv2-ancien »  : uv2 = {0, 0} comme avant, pour comparer l'image du cube avant et apres le depliage.
-// =============================================================================
 #include "NKRenderer/Core/NkRendererTypes.h"
 
 namespace nkentseu {

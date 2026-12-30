@@ -1,12 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NkMeshNettoyage.cpp
-// @Brief   Points isoles (SOR), lissage qui garde les aretes (filtrage bilateral
-//          des normales), projection MLS. Voir NkMeshNettoyage.h.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkMeshNettoyage.cpp
+ * @brief Points isoles (SOR), lissage qui garde les aretes (filtrage bilateral
+ *        des normales), projection MLS. Voir NkMeshNettoyage.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Mesh/NkMeshNettoyage.h"
 
 #include <math.h>

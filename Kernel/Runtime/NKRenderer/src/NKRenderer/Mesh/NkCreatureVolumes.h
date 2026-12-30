@@ -1,47 +1,41 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkCreatureVolumes.h — les MUSCLES posés sur la peau G2a (série G, G3, pas M1)
-// =============================================================================
-// Décision de Rodolf (23/12) : « partir de ça [la peau G2a] et ajouter les muscles
-// et les détails après, et puis le squelette ». Doc 04 §5.8 (volumes « fondus ») et
-// §5.9 (la peau se POSE sur les volumes).
-//
-// Ce que fait M1 :
-//   - un volume = un ELLIPSOÏDE accroché à un os (centre à s, décalé vers l'avant de
-//     la créature, demi-axes en longueur d'os et en rayons de section) ;
-//   - chaque sommet de la peau avance LE LONG DE SA NORMALE sortante d'une distance
-//     (lot 2 : la normale de la CAPSULE de son os, radiale depuis l'os ; la moyenne
-//     des faces rompait la symétrie, voir le .cpp)
-//     t >= 0 telle que smin(t, G(p + t n), k) = 0 : t joue le rôle du champ de la
-//     peau d'origine (distance signée le long de la normale), G est la distance
-//     (approchée) à l'ellipsoïde, smin l'union lisse polynomiale de rayon k ;
-//   - un sommet dont G(p) >= k ne bouge PAS (h = 0 dans smin) : un muscle ne touche
-//     que son voisinage, par construction ;
-//   - la TOPOLOGIE ne change pas : mêmes sommets, mêmes faces, mêmes adresses R32.
-//
-// ⚠️ Pas encore fait (écrit dans le plan) : la relaxation tangente (2 passes). Le
-//    banc dit si la régularité en a besoin avant de l'écrire.
-//
-// Contre-épreuves (variable NK_G3_MUTE, lue à chaque appel) :
-//   1 = le volume est ignoré (rien ne bouge) ;
-//   2 = projection au point le plus proche de l'ellipsoïde, sans union lisse ;
-//   3 = rayon de fusion multiplié par 10 (le muscle déborde de son os) ;
-//   5 = longueur figée à 0,35 au lieu de celle de l'os (le muscle ne suit plus l'os
-//       allongé : contre-épreuve de la survie R32).
-// =============================================================================
+/**
+ * @file NkCreatureVolumes.h
+ * @brief Les muscles posés sur la peau d'une créature : des volumes fondus sur lesquels la peau se pose.
+ * @details Décision de Rodolf (23/12) : « partir de ça [la peau G2a] et ajouter les muscles
+ *          et les détails après, et puis le squelette ». Doc 04 §5.8 (volumes « fondus ») et
+ *          §5.9 (la peau se POSE sur les volumes).
+ *
+ *          Ce que fait M1 :
+ *            - un volume = un ELLIPSOÏDE accroché à un os (centre à s, décalé vers l'avant de
+ *              la créature, demi-axes en longueur d'os et en rayons de section) ;
+ *            - chaque sommet de la peau avance LE LONG DE SA NORMALE sortante d'une distance
+ *              (lot 2 : la normale de la CAPSULE de son os, radiale depuis l'os ; la moyenne
+ *              des faces rompait la symétrie, voir le .cpp)
+ *              t >= 0 telle que smin(t, G(p + t n), k) = 0 : t joue le rôle du champ de la
+ *              peau d'origine (distance signée le long de la normale), G est la distance
+ *              (approchée) à l'ellipsoïde, smin l'union lisse polynomiale de rayon k ;
+ *            - un sommet dont G(p) >= k ne bouge PAS (h = 0 dans smin) : un muscle ne touche
+ *              que son voisinage, par construction ;
+ *            - la TOPOLOGIE ne change pas : mêmes sommets, mêmes faces, mêmes adresses R32.
+ *
+ *          ⚠️ Pas encore fait (écrit dans le plan) : la relaxation tangente (2 passes). Le
+ *             banc dit si la régularité en a besoin avant de l'écrire.
+ *
+ *          Contre-épreuves (variable NK_G3_MUTE, lue à chaque appel) :
+ *            1 = le volume est ignoré (rien ne bouge) ;
+ *            2 = projection au point le plus proche de l'ellipsoïde, sans union lisse ;
+ *            3 = rayon de fusion multiplié par 10 (le muscle déborde de son os) ;
+ *            5 = longueur figée à 0,35 au lieu de celle de l'os (le muscle ne suit plus l'os
+ *                allongé : contre-épreuve de la survie R32).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKCREATUREVOLUMES_H__
 #define __NKENTSEU_NKRENDERER_NKCREATUREVOLUMES_H__
-/**
- * @file NkCreatureVolumes.h
- * @brief Les muscles posés sur la peau d'une créature : des volumes fondus sur lesquels la peau se pose.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
 
 #include "NKRenderer/Mesh/NkMeshR32.h"
 

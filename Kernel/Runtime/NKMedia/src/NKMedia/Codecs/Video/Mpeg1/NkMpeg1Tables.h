@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkMpeg1Tables.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les tables du format MPEG-1 Video (ISO/IEC 11172-2) : matrice intra, zig-zag, VLC des coefficients DC et AC,
  *        VLC des vecteurs de mouvement et du motif de blocs codés.
  * @ingroup MediaModule
  * @note Ce sont des constantes du format, réutilisables comme les eBands d'Opus ; l'algorithme d'encodage est
  *       réécrit.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkBindingBench.cpp — (02/12/2026) le banc des liaisons orphelines (voir l'en-tete). Aucune fenetre : les
-// dispositifs sont crees sans surface ; la seule suite de commandes soumise ouvre une passe de 64 x 64 et lie un jeu.
-// =============================================================================
+/**
+ * @file NkBindingBench.cpp
+ * @brief (02/12/2026) le banc des liaisons orphelines (voir l'en-tete). Aucune fenetre : les
+ *        dispositifs sont crees sans surface ; la seule suite de commandes soumise ouvre une passe de 64 x 64 et lie un jeu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRHI/Tools/NkBindingBench.h"
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkOrphanBindings.h"

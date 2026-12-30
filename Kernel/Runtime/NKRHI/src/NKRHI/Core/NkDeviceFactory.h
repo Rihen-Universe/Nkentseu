@@ -1,27 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkDeviceFactory.h
+ * @brief Fabrique du RHI : crée le NkIDevice qui convient à partir d'un NkDeviceInitInfo.
+ * @details Factory RHI - cree le NkIDevice approprie a partir d'un NkDeviceInitInfo.
+ *          Point d'entree unique pour toute la couche RHI.
+ *
+ *          Distinction compile-time vs runtime :
+ *            - IsApiSupported()    : compile-time — l'API est-elle compilée dans le binaire ?
+ *            - CreateAutoDetect()  : runtime      — teste chaque API sur le matériel courant.
+ *              La priorité par plateforme est : Windows → Vulkan > DX12 > DX11 > OpenGL > Software
+ *                                               macOS/iOS → Metal > OpenGL > Software
+ *                                               Linux/Android → Vulkan > OpenGL > Software
+ * @ingroup RHIModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRHI_NKDEVICEFACTORY_H__
 #define __NKENTSEU_NKRHI_NKDEVICEFACTORY_H__
-/**
- * @file NkDeviceFactory.h
- * @brief Fabrique du RHI : crée le NkIDevice qui convient à partir d'un NkDeviceInitInfo.
- * @ingroup RHIModule
- */
-// =============================================================================
-// NkDeviceFactory.h
-// Factory RHI - cree le NkIDevice approprie a partir d'un NkDeviceInitInfo.
-// Point d'entree unique pour toute la couche RHI.
-//
-// Distinction compile-time vs runtime :
-//   - IsApiSupported()    : compile-time — l'API est-elle compilée dans le binaire ?
-//   - CreateAutoDetect()  : runtime      — teste chaque API sur le matériel courant.
-//     La priorité par plateforme est : Windows → Vulkan > DX12 > DX11 > OpenGL > Software
-//                                      macOS/iOS → Metal > OpenGL > Software
-//                                      Linux/Android → Vulkan > OpenGL > Software
-// =============================================================================
 #include "NkIDevice.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include <initializer_list>

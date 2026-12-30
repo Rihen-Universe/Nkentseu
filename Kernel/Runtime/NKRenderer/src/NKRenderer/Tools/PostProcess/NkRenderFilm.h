@@ -1,34 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKRENDERFILM_H__
-#define __NKENTSEU_NKRENDERER_NKRENDERFILM_H__
 /**
  * @file NkRenderFilm.h
  * @brief Le mode film du temps réel : chaque image de sortie est la moyenne de n sous-images décalées, faite en
  *        lumière linéaire avant le halo et le rendu des tons.
+ * @details (19/11/2026) LE MODE FILM DU TEMPS REEL (decision de Rodolf du 19/11 ; plan
+ *          RENDU_TEMPS_REEL_PLAN_17-11.md §13), comme la Movie Render Queue d'Unreal : chaque image de sortie est la MOYENNE de
+ *          `n` sous-images, faite en lumiere LINEAIRE (la scene HDR) AVANT le halo, l'exposition et le rendu des tons ; chaque
+ *          sous-image a son decalage SOUS-PIXEL (Halton 2, 3 : l'anticrenelage) et, si l'application le pose, son cisaillement
+ *          de LENTILLE (profondeur de champ : l'oeil deplace sur le disque de l'ouverture, la mise au point fixe) et son instant
+ *          dans l'obturateur (flou de mouvement : l'application pose camera et objets a l'instant de la sous-image `k`).
+ *            L'application (NKCraft) : `actif`, `n`, et `k = 0` quand une image de sortie commence ; avant chaque sous-image,
+ *            elle lit `k` (la sous-image qui va etre rendue) et pose camera et cisaillement. Le rendu : NkRendererImpl declare
+ *            FilmAccum / FilmStore quand `actif` (le graphe se reconstruit quand il change, dans FlushGraphRebuilds) ; FilmAccum
+ *            fait la moyenne de la sous-image `k` puis avance `k` (jusqu'a `n` : au-dela, la moyenne est figee, les images en
+ *            trop ne la changent plus) ; NkRender3D applique la gigue de la sous-image `k`.
+ *          Un seul etat pour l'executable (fonction en ligne, variable statique locale : la meme dans toutes les unites).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PostProcess/NkRenderFilm.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (19/11/2026) LE MODE FILM DU TEMPS REEL (decision de Rodolf du 19/11 ; plan
-// RENDU_TEMPS_REEL_PLAN_17-11.md §13), comme la Movie Render Queue d'Unreal : chaque image de sortie est la MOYENNE de
-// `n` sous-images, faite en lumiere LINEAIRE (la scene HDR) AVANT le halo, l'exposition et le rendu des tons ; chaque
-// sous-image a son decalage SOUS-PIXEL (Halton 2, 3 : l'anticrenelage) et, si l'application le pose, son cisaillement
-// de LENTILLE (profondeur de champ : l'oeil deplace sur le disque de l'ouverture, la mise au point fixe) et son instant
-// dans l'obturateur (flou de mouvement : l'application pose camera et objets a l'instant de la sous-image `k`).
-//   L'application (NKCraft) : `actif`, `n`, et `k = 0` quand une image de sortie commence ; avant chaque sous-image,
-//   elle lit `k` (la sous-image qui va etre rendue) et pose camera et cisaillement. Le rendu : NkRendererImpl declare
-//   FilmAccum / FilmStore quand `actif` (le graphe se reconstruit quand il change, dans FlushGraphRebuilds) ; FilmAccum
-//   fait la moyenne de la sous-image `k` puis avance `k` (jusqu'a `n` : au-dela, la moyenne est figee, les images en
-//   trop ne la changent plus) ; NkRender3D applique la gigue de la sous-image `k`.
-// Un seul etat pour l'executable (fonction en ligne, variable statique locale : la meme dans toutes les unites).
-// -----------------------------------------------------------------------------
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKRENDERFILM_H__
+#define __NKENTSEU_NKRENDERER_NKRENDERFILM_H__
 
 #include "NKCore/NkTypes.h"
 

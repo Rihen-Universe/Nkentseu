@@ -1,7 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKPlanApp/NkPlanAppIA.cpp — la partie IA des dispositions (voir l'en-tête). (25/12/2026)
-// =============================================================================
+/**
+ * @file NkPlanAppIA.cpp
+ * @brief la partie IA des dispositions (voir l'en-tête). (25/12/2026)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlanApp/NkPlanAppIA.h"
 #include "NKPlanApp/NkPlanAppVues.h"
 #include "NKMath/NKMath.h"

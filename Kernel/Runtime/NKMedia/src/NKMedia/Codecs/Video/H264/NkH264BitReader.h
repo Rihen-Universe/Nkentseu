@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkH264BitReader.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le lecteur de bits, bit de poids fort d'abord, du décodeur H.264 (le pendant de NkH264BitWriter).
  * @ingroup MediaModule
  * @note Il lit un RBSP déjà débarrassé de ses octets d'émulation (00 00 03). Il fournit la lecture de n bits,
  *       l'Exp-Golomb ue(v) et se(v), et la lecture sans consommer (Peek) qu'exige le décodage des VLC de CAVLC.
  *       Tout est dans l'en-tête.
  * @note Exemple compilé : Docs/exemples/Runtime/NKMedia/exp_golomb.cpp
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

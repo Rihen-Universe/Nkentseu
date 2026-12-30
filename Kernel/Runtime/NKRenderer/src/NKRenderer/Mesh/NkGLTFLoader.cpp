@@ -1,14 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkGLTFLoader.cpp  — NKRenderer v4.0
-//
-// Loader glTF 2.0 from-scratch (MVP geometrie), zero-STL / NKMemory.
-// Voir NkGLTFLoader.h pour le perimetre supporte / differe.
-//
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
+/**
+ * @file NkGLTFLoader.cpp
+ * @brief NKRenderer v4.0
+ * @details Loader glTF 2.0 from-scratch (MVP geometrie), zero-STL / NKMemory.
+ *          Voir NkGLTFLoader.h pour le perimetre supporte / differe.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkGLTFLoader.h"
 
 #include "NKLogger/NkLog.h"

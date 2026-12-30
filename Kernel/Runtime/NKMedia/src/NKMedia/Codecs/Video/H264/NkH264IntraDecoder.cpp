@@ -1,18 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Video/H264/NkH264IntraDecoder.cpp
-// -----------------------------------------------------------------------------
-// DÉCODEUR H.264 INTRA (bricks 4-6) : macroblocs I_4x4 / I_16x16 + chroma ->
-// prédiction intra + déquant + transformée inverse -> reconstruction YUV 4:2:0.
-// MIROIR EXACT de NkH264Encoder (mêmes tables kZigZag/LumaBlk/kCbpIntra, même
-// prédiction Predict4x4, mêmes transformées NkH264Transform déjà implémentées).
-// Baseline, CAVLC, sans déblocage (suffit pour valider bit-exact un flux no-deblock).
-// Zero-STL, nkentseu::media.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkH264IntraDecoder.cpp
+ * @brief DÉCODEUR H.264 INTRA (bricks 4-6) : macroblocs I_4x4 / I_16x16 + chroma ->
+ *        prédiction intra + déquant + transformée inverse -> reconstruction YUV 4:2:0.
+ * @details MIROIR EXACT de NkH264Encoder (mêmes tables kZigZag/LumaBlk/kCbpIntra, même
+ *          prédiction Predict4x4, mêmes transformées NkH264Transform déjà implémentées).
+ *          Baseline, CAVLC, sans déblocage (suffit pour valider bit-exact un flux no-deblock).
+ *          Zero-STL, nkentseu::media.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Video/H264/NkH264Decoder.h"
 #include "NKMedia/Codecs/Video/H264/NkH264BitReader.h"
 #include "NKMedia/Codecs/Video/H264/NkH264Cavlc.h"

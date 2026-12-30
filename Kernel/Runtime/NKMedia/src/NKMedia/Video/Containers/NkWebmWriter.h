@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkWebmWriter.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Écriture d'un fichier WebM (EBML, Matroska) : une piste vidéo VP8 ou VP9 et une piste audio Opus facultative.
  * @ingroup MediaModule
  * @note Le muxer n'encode rien : il empaquette les paquets reçus. Structure : en-tête EBML (DocType « webm »), puis
@@ -16,6 +8,8 @@
  *       relatif (16 bits) déborde. La taille du Segment est réservée puis réécrite à la fermeture ; chaque Cluster est
  *       gardé en mémoire (un seul à la fois) puis écrit avec sa taille exacte. Le démultiplexeur EBML correspondant est
  *       dans NkVideoReader. Référence : spécification Matroska/WebM.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

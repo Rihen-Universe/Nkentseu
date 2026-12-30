@@ -1,35 +1,32 @@
+/**
+ * @file NkSPHStoreGPU.h
+ * @brief Le fluide DFSPH sur le GPU, derrière NkIParticleStore : les mêmes étapes que NkSPHSolver.
+ * @details le fluide DFSPH sur GPU (2026-09-05), derrière NkIParticleStore.
+ *          Le SPH CPU (NkSPHSolver) tient au repos et donne un front juste depuis le 04/09 ;
+ *          il plafonne à 500-780 ms/image pour 50 000 particules. Ici, les MÊMES étapes, une
+ *          passe = un noyau NkSL :
+ *            1. grille de voisinage par TRI (Green, « Particle Simulation using CUDA », NVIDIA
+ *               2010, § « Building the Grid using Sorting ») : clé de cellule par particule, tri
+ *               bitonique (aucun atomique : NkSL n'en a pas sur les tampons), début/fin de
+ *               cellule là où la clé change. Les fantômes de paroi (Akinci) sont triés UNE fois
+ *               dans leur propre grille ; le fluide est retrié à chaque sous-pas ;
+ *            2. densité et alpha ; 3. divergence nulle itérée ; 4. XSPH + Morris (Jacobi, lu sur
+ *               tampon) + gravité ; 5. démarrage à chaud puis densité constante itérée ;
+ *            6. intégration, filets, instances (le dessin lit le tampon d'instances tel quel).
+ *          Le résidu de chaque itération est réduit en 256 partiels et RELU une fois par
+ *          itération (une synchronisation par itération, dite dans le coût) : le nombre
+ *          d'itérations est celui que le résidu décide, comme sur CPU.
+ *          Les paramètres et les statistiques sont ceux du NkSPHSolver propriétaire : la sonde
+ *          lit Stats() sans savoir où le fluide a été calculé. Seul OpenGL est éprouvé.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKSPHSTOREGPU_H__
 #define __NKENTSEU_NKRENDERER_NKSPHSTOREGPU_H__
-/**
- * @file NkSPHStoreGPU.h
- * @brief Le fluide DFSPH sur le GPU, derrière NkIParticleStore : les mêmes étapes que NkSPHSolver.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSPHStoreGPU.h — le fluide DFSPH sur GPU (2026-09-05), derrière NkIParticleStore.
-// Le SPH CPU (NkSPHSolver) tient au repos et donne un front juste depuis le 04/09 ;
-// il plafonne à 500-780 ms/image pour 50 000 particules. Ici, les MÊMES étapes, une
-// passe = un noyau NkSL :
-//   1. grille de voisinage par TRI (Green, « Particle Simulation using CUDA », NVIDIA
-//      2010, § « Building the Grid using Sorting ») : clé de cellule par particule, tri
-//      bitonique (aucun atomique : NkSL n'en a pas sur les tampons), début/fin de
-//      cellule là où la clé change. Les fantômes de paroi (Akinci) sont triés UNE fois
-//      dans leur propre grille ; le fluide est retrié à chaque sous-pas ;
-//   2. densité et alpha ; 3. divergence nulle itérée ; 4. XSPH + Morris (Jacobi, lu sur
-//      tampon) + gravité ; 5. démarrage à chaud puis densité constante itérée ;
-//   6. intégration, filets, instances (le dessin lit le tampon d'instances tel quel).
-// Le résidu de chaque itération est réduit en 256 partiels et RELU une fois par
-// itération (une synchronisation par itération, dite dans le coût) : le nombre
-// d'itérations est celui que le résidu décide, comme sur CPU.
-// Les paramètres et les statistiques sont ceux du NkSPHSolver propriétaire : la sonde
-// lit Stats() sans savoir où le fluide a été calculé. Seul OpenGL est éprouvé.
-// =============================================================================
 #include "NkParticleStore.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
 

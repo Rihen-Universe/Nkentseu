@@ -1,45 +1,42 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKFRAMECAPTURE_H__
-#define __NKENTSEU_NKRENDERER_NKFRAMECAPTURE_H__
 /**
  * @file NkFrameCapture.h
  * @brief La capture d'images asynchrone, sans attente du GPU, pour l'enregistrement vidéo, les cinématiques et
  *        les tutoriels.
+ * @details NKRenderer (Tools/Offscreen/)
+ *
+ *          Capture de frames ASYNCHRONE (zéro stall GPU) — brique du pipeline
+ *          enregistrement vidéo / cinématiques / tutoriels demandé par Rihen :
+ *
+ *            rendu (NkRenderer, SetFinalColorTarget) ─┐
+ *                                                     ▼
+ *            NkFrameCapture::EnqueueCopy(tex)   copie GPU→staging + fence (par frame)
+ *                                                     ▼        (ring, non bloquant)
+ *            NkFrameCapture::Poll(cb)           fence signalée → pixels RGBA8 top-down
+ *                                                     ▼   (appelable depuis un thread
+ *            consommateur : NkVideoRecorder (NKMedia), PNG, tutoriel, réseau…)
+ *
+ *          Principe : un RING de buffers de staging (readback). EnqueueCopy soumet la
+ *          copie texture→staging avec une fence et rend la main IMMÉDIATEMENT ; si le
+ *          ring est plein, la frame est SAUTÉE (jamais de stall du rendu). Poll est
+ *          non bloquant : il livre la plus ancienne frame dont la fence est signalée.
+ *          La cadence vidéo se règle en appelant EnqueueCopy 1 frame sur N.
+ *
+ *          Threading : EnqueueCopy s'appelle depuis le thread de rendu (après le
+ *          Present de la frame dont on veut le contenu). Poll peut s'appeler depuis
+ *          le thread de rendu OU un thread consommateur dédié — mais pas les deux
+ *          en même temps (protéger à l'appelant le cas multi-thread).
+ *
+ *          La copie livrée est TOP-DOWN (flip Y automatique sur OpenGL) et RGBA8
+ *          jointive — directement consommable par NKMedia/NKImage.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkFrameCapture.h — NKRenderer (Tools/Offscreen/)
-//
-// Capture de frames ASYNCHRONE (zéro stall GPU) — brique du pipeline
-// enregistrement vidéo / cinématiques / tutoriels demandé par Rihen :
-//
-//   rendu (NkRenderer, SetFinalColorTarget) ─┐
-//                                            ▼
-//   NkFrameCapture::EnqueueCopy(tex)   copie GPU→staging + fence (par frame)
-//                                            ▼        (ring, non bloquant)
-//   NkFrameCapture::Poll(cb)           fence signalée → pixels RGBA8 top-down
-//                                            ▼   (appelable depuis un thread
-//   consommateur : NkVideoRecorder (NKMedia), PNG, tutoriel, réseau…)
-//
-// Principe : un RING de buffers de staging (readback). EnqueueCopy soumet la
-// copie texture→staging avec une fence et rend la main IMMÉDIATEMENT ; si le
-// ring est plein, la frame est SAUTÉE (jamais de stall du rendu). Poll est
-// non bloquant : il livre la plus ancienne frame dont la fence est signalée.
-// La cadence vidéo se règle en appelant EnqueueCopy 1 frame sur N.
-//
-// Threading : EnqueueCopy s'appelle depuis le thread de rendu (après le
-// Present de la frame dont on veut le contenu). Poll peut s'appeler depuis
-// le thread de rendu OU un thread consommateur dédié — mais pas les deux
-// en même temps (protéger à l'appelant le cas multi-thread).
-//
-// La copie livrée est TOP-DOWN (flip Y automatique sur OpenGL) et RGBA8
-// jointive — directement consommable par NKMedia/NKImage.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKFRAMECAPTURE_H__
+#define __NKENTSEU_NKRENDERER_NKFRAMECAPTURE_H__
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/Functional/NkFunction.h"

@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkCeltRate.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La conversion entre bits et pulsations de CELT (rate.c), le cœur de l'allocation.
  * @ingroup MediaModule
  * @note Coder K pulsations sur N dimensions coûte environ log2(V(N,K)) bits ; l'allocation répartit un budget
  *       par bande et en tire K. Le coût est compté en huitièmes de bit (BITRES), en virgule fixe exacte au bit
  *       (log2 par carrés successifs, RFC 6716), donc compatible avec les autres décodeurs. S'appuie sur
  *       NkCeltPvq::V.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

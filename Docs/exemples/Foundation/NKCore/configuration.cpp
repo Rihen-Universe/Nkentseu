@@ -1,11 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkConfig, d'après les fragments C++ de NkConfig.h (a_compiler/NkConfig.md)
-// rendus compilables : code conditionnel selon la configuration, et configuration résumée à l'exécution.
-// Les fragments 1 (CMake), 4 (script Python) et 5 (générateur avec <fstream> et <regex>) ne sont pas du C++ Nkentseu
-// utilisable : ils restent dans la page, expliqués.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à configuration.attendu.
-// Les valeurs de la configuration changent avec le mode de construction (debug ou release) : l'exemple n'affiche donc
-// que ce qui est vrai dans TOUS les modes (invariants, constantes), pas le mode lui-même.
+/**
+ * @file configuration.cpp
+ * @brief Exemple de la documentation (NKCore) : NkConfig, d'après les fragments C++ de NkConfig.h (a_compiler/NkConfig.md)
+ *        rendus compilables : code conditionnel selon la configuration, et configuration résumée à l'exécution.
+ * @details Les fragments 1 (CMake), 4 (script Python) et 5 (générateur avec <fstream> et <regex>) ne sont pas du C++ Nkentseu
+ *          utilisable : ils restent dans la page, expliqués.
+ *          Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à configuration.attendu.
+ *          Les valeurs de la configuration changent avec le mode de construction (debug ou release) : l'exemple n'affiche donc
+ *          que ce qui est vrai dans TOUS les modes (invariants, constantes), pas le mode lui-même.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkConfig.h"
 #include "NKCore/NkTypes.h"

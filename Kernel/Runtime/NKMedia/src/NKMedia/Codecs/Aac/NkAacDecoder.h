@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkAacDecoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le décodeur AAC-LC (ISO/IEC 14496-3) : il décode un raw_data_block en PCM en enchaînant NkAacIcs,
  *        NkAacDequant et NkAacFilterbank.
  * @ingroup MediaModule
  * @note Mono (SCE) et stéréo (CPE avec M/S, intensité, PNS, TNS) ; résultat comparé à ffmpeg (corrélation
  *       1.000000). Un raw_data_block donne 1024 échantillons par canal.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

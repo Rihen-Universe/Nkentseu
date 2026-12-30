@@ -1,12 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkDebugBreak, d'après les fragments de Assert/NkDebugBreak.h
-// (a_compiler/NkDebugBreak.md) rendus compilables : assertions avec point d'arrêt, invariants, points d'arrêt par
-// étapes, assertion complète avec contexte, compteur multifil.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à point_arret.attendu.
-// IMPORTANT : un point d'arrêt déclenché SANS débogueur arrête le processus (int3 / trap). Cet exemple n'exécute donc
-// JAMAIS un point d'arrêt dont la condition est vraie : toutes les conditions des macros NKENTSEU_DEBUGBREAK_IF sont
-// fausses ici. Les échecs sont comptés par nos propres macros, qui ne cassent que si le drapeau gCasserSurEchec est levé
-// (il ne l'est pas dans l'exemple).
+/**
+ * @file point_arret.cpp
+ * @brief Exemple de la documentation (NKCore) : NkDebugBreak, d'après les fragments de Assert/NkDebugBreak.h
+ *        (a_compiler/NkDebugBreak.md) rendus compilables : assertions avec point d'arrêt, invariants, points d'arrêt par
+ *        étapes, assertion complète avec contexte, compteur multifil.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à point_arret.attendu.
+ *          IMPORTANT : un point d'arrêt déclenché SANS débogueur arrête le processus (int3 / trap). Cet exemple n'exécute donc
+ *          JAMAIS un point d'arrêt dont la condition est vraie : toutes les conditions des macros NKENTSEU_DEBUGBREAK_IF sont
+ *          fausses ici. Les échecs sont comptés par nos propres macros, qui ne cassent que si le drapeau gCasserSurEchec est levé
+ *          (il ne l'est pas dans l'exemple).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkConfig.h" // AVANT NkDebugBreak.h : c'est lui qui définit NKENTSEU_DEBUG (voir la note de la page)
 #include "NKCore/Assert/NkDebugBreak.h"

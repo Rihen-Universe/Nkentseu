@@ -1,9 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkRHIDemoFullVkSpv.inl - SPIR-V precompiled for NkRHIDemoFull (Vulkan)
-// Generated from GLSL shaders with ndcZScale/ndcZOffset support.
-// glslc --target-env=vulkan1.2 -O
-// =============================================================================
+/**
+ * @file NkRHIDemoFullVkSpv.inl
+ * @brief SPIR-V precompiled for NkRHIDemoFull (Vulkan)
+ *        Generated from GLSL shaders with ndcZScale/ndcZOffset support.
+ *        glslc --target-env=vulkan1.2 -O
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 static const nkentseu::uint32 kVkRHIFullDemoVertSpv[] = {
 	0x07230203, 0x00010500, 0x000D000B, 0x00000050, 0x00000000, 0x00020011, 0x00000001, 0x0006000B, 0x00000001,

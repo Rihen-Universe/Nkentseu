@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCamera) : un appareil photo sur la caméra synthétique, sans vraie caméra ni question
-// au système : ouverture, vue en direct, photo droite ; puis l'angle qui redresse un capteur et le choix d'un mode.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à camera_synthetique.attendu.
+/**
+ * @file camera_synthetique.cpp
+ * @brief Exemple de la documentation (NKCamera) : un appareil photo sur la caméra synthétique, sans vraie caméra ni question
+ *        au système : ouverture, vue en direct, photo droite ; puis l'angle qui redresse un capteur et le choix d'un mode.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à camera_synthetique.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCamera/NkPhotoCamera.h"
 #include "NKCamera/Backend/NkSyntheticCameraBackend.h"

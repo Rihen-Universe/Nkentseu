@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkSilkDecoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'assemblage d'une trame SILK (RFC 6716 § 4.2.7), port fidèle de decode_frame.c et decode_parameters.c.
  * @ingroup MediaModule
  * @note Enchaîne decode_indices, decode_pulses, decode_parameters (gains, NLSF vers LPC, interpolation, pitch et
  *       LTP) et decode_core (synthèse), puis met outBuf à jour. Détient tout l'état persistant du décodeur SILK
  *       mono.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkHevcDecoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le décodeur H.265/HEVC : découpage des NAL, VPS, SPS, PPS, en-têtes de slice, slices I, P et B en pixels,
  *        POC et listes de références.
  * @ingroup MediaModule
@@ -17,6 +9,8 @@
  *       le code : une seule slice par image, 4:2:0 seulement, pas de scaling_list_data (SPS et PPS refusés), pas de
  *       ref_pic_lists_modification, pas de pcm_loop_filter_disabled, POC sans sous-couches temporelles, pas de
  *       références long terme dans les listes.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

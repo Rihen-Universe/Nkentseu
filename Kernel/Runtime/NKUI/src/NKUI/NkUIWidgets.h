@@ -1,29 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NkUIWidgets.h
-// @Brief   Tous les widgets NkUI — API immédiat-mode.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// @Paradigme
-//  Chaque widget est une fonction qui :
-//    1. Calcule son rect (via NkUILayout)
-//    2. Gère les interactions (hover, clic, drag, clavier)
-//    3. Délègue le dessin au DrawList (ou au ShapeOverride si défini)
-//    4. Retourne un résultat (bool pressé, float modifié, etc.)
-//
-//  Convention d'ID :
-//    Les widgets prennent un "label" : "Mon Bouton" ou "Mon Bouton##id_unique"
-//    La partie après ## sert uniquement à l'ID (invisible à l'écran).
-//    "##hidden" : pas d'étiquette, ID = "hidden".
-//
-//  ShapeOverride :
-//    Si l'utilisateur a enregistré un override pour ce type de widget,
-//    le dessin par défaut est remplacé par son callback. L'interaction
-//    (hover/clic) fonctionne toujours normalement.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkUIWidgets.h
+ * @brief Tous les widgets NkUI — API immédiat-mode.
+ * @details @Paradigme
+ *          Chaque widget est une fonction qui :
+ *            1. Calcule son rect (via NkUILayout)
+ *            2. Gère les interactions (hover, clic, drag, clavier)
+ *            3. Délègue le dessin au DrawList (ou au ShapeOverride si défini)
+ *            4. Retourne un résultat (bool pressé, float modifié, etc.)
+ *
+ *          Convention d'ID :
+ *            Les widgets prennent un "label" : "Mon Bouton" ou "Mon Bouton##id_unique"
+ *            La partie après ## sert uniquement à l'ID (invisible à l'écran).
+ *            "##hidden" : pas d'étiquette, ID = "hidden".
+ *
+ *          ShapeOverride :
+ *            Si l'utilisateur a enregistré un override pour ce type de widget,
+ *            le dessin par défaut est remplacé par son callback. L'interaction
+ *            (hover/clic) fonctionne toujours normalement.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

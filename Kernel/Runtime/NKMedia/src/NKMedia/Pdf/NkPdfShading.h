@@ -1,15 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPdfShading.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Fonctions PDF et dégradés (§ 8.7.4) : une géométrie, axiale ou radiale, et une fonction qui donne la couleur.
  * @ingroup MediaModule
  * @note Les deux se traitent à part, et la fonction sert aussi ailleurs (transparence, transfert). Périmètre, par
  *       fréquence réelle : dégradés axiaux (type 2) et radiaux (type 3), 8 % du corpus mesuré ; les types 1, 4, 5, 6
  *       et 7 (maillages) sont rares et seraient une deuxième mécanique entière. Fonctions : types 2 (exponentielle),
  *       3 (raccordement) et 0 (échantillonnée) ; le type 4, un petit langage PostScript, est signalé, pas deviné.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

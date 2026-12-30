@@ -1,20 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/src/NKCharacterStudio/NkCsRig.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Le rig de chaque identite (06/12/2026). Sans la bibliotheque standard (regle de Rodolf).
-//
-//  CAUSE MESUREE (rig_proto.py, criteres_rig.json) : sous les poids MakeHuman bruts, la flexion de hanche etire une
-//  arete de 4 a 5 mm de l'entrejambe de x4,13 (neutre) a x5,1 - x7,7 (corps masculins) : la part de la cuisse saute de
-//  0,15 a 0,4 sur cette arete courte. Les articulations de MakeHuman sont anatomiques (la hanche a 8,4 cm au-dessus de
-//  l'entrejambe) : le correctif porte sur les POIDS, pas sur leur placement.
-//
-//  NkCsLisserPoids : diffusion des poids sur la surface du CORPS de CETTE forme (repos de l'identite ou du melange),
-//  ponderee par 1/l^2 (l : longueur de l'arete au repos), `tours` passes de Jacobi de pas `alpha`. L'operateur est
-//  lineaire et ses lignes somment a 1 : la partition de l'unite est gardee ; une zone de poids uniformes ne bouge
-//  pas (le lissage reste aux transitions) ; le poids 1/l^2 egalise la pente des poids dans l'ESPACE, donc la part qui
-//  change sur une arete courte devient petite (l'etirement d'une arete suit la pente, pas le nombre d'aretes).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsRig.h
+ * @brief Le rig de chaque identite (06/12/2026). Sans la bibliotheque standard (regle de Rodolf).
+ * @details CAUSE MESUREE (rig_proto.py, criteres_rig.json) : sous les poids MakeHuman bruts, la flexion de hanche etire une
+ *          arete de 4 a 5 mm de l'entrejambe de x4,13 (neutre) a x5,1 - x7,7 (corps masculins) : la part de la cuisse saute de
+ *          0,15 a 0,4 sur cette arete courte. Les articulations de MakeHuman sont anatomiques (la hanche a 8,4 cm au-dessus de
+ *          l'entrejambe) : le correctif porte sur les POIDS, pas sur leur placement.
+ *
+ *          NkCsLisserPoids : diffusion des poids sur la surface du CORPS de CETTE forme (repos de l'identite ou du melange),
+ *          ponderee par 1/l^2 (l : longueur de l'arete au repos), `tours` passes de Jacobi de pas `alpha`. L'operateur est
+ *          lineaire et ses lignes somment a 1 : la partition de l'unite est gardee ; une zone de poids uniformes ne bouge
+ *          pas (le lissage reste aux transitions) ; le poids 1/l^2 egalise la pente des poids dans l'ESPACE, donc la part qui
+ *          change sur une arete courte devient petite (l'etirement d'une arete suit la pente, pas le nombre d'aretes).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKAvatar/NkMakeHuman.h"

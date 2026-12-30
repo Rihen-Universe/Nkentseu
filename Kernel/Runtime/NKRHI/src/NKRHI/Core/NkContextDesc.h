@@ -1,16 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkContextDesc.h
+ * @brief Description unifiée de la création d'un contexte ou périphérique RHI : API, options par dorsal, carte.
+ * @details Descripteur unifie de creation/configuration de device RHI
+ * @ingroup RHIModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRHI_NKCONTEXTDESC_H__
 #define __NKENTSEU_NKRHI_NKCONTEXTDESC_H__
-/**
- * @file NkContextDesc.h
- * @brief Description unifiée de la création d'un contexte ou périphérique RHI : API, options par dorsal, carte.
- * @ingroup RHIModule
- */
-// NkContextDesc.h - Descripteur unifie de creation/configuration de device RHI
 #include "NKRHI/Core/NkGraphicsApi.h"
 
 namespace nkentseu {

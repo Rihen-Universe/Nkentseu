@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKTime) : NkClock, l'horloge d'une boucle de jeu (delta, pause, vitesse).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à horloge_de_jeu.attendu.
-// Les durées mesurées changent à chaque essai : l'exemple n'affiche que des valeurs fixes ou des comparaisons.
+/**
+ * @file horloge_de_jeu.cpp
+ * @brief Exemple de la documentation (NKTime) : NkClock, l'horloge d'une boucle de jeu (delta, pause, vitesse).
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à horloge_de_jeu.attendu.
+ *        Les durées mesurées changent à chaque essai : l'exemple n'affiche que des valeurs fixes ou des comparaisons.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTime/NkClock.h"
 #include "NKTime/NkChrono.h"

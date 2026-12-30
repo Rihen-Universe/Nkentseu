@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKTime) : les fuseaux horaires (NkTimeZone) et l'horloge du calendrier (NkSystemClock).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fuseaux_et_horloge_murale.attendu.
-// L'heure du jour change : l'exemple n'affiche que des formes et des comparaisons qui restent vraies.
+/**
+ * @file fuseaux_et_horloge_murale.cpp
+ * @brief Exemple de la documentation (NKTime) : les fuseaux horaires (NkTimeZone) et l'horloge du calendrier (NkSystemClock).
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fuseaux_et_horloge_murale.attendu.
+ *        L'heure du jour change : l'exemple n'affiche que des formes et des comparaisons qui restent vraies.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTime/NkTimeZone.h"
 #include "NKTime/NkSystemClock.h"

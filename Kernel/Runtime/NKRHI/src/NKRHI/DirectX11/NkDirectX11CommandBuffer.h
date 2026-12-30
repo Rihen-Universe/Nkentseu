@@ -1,22 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkDirectX11CommandBuffer.h
+ * @brief Le tampon de commandes DirectX 11 : enregistre dans un contexte différé, rejoue au Submit.
+ * @details Deferred Context DX11
+ *          Utilise un ID3D11DeviceContext différé pour l'enregistrement,
+ *          puis ExecuteCommandList sur le contexte immédiat lors du Submit.
+ * @note Créé par NkDirectX11Device::CreateCommandBuffer. Défaut connu : l'en-tête inclut <vector> et
+ *       <functional>.
+ * @ingroup RHIModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRHI_NKDIRECTX11COMMANDBUFFER_H__
 #define __NKENTSEU_NKRHI_NKDIRECTX11COMMANDBUFFER_H__
-// =============================================================================
-// NkDirectX11CommandBuffer.h — Deferred Context DX11
-// Utilise un ID3D11DeviceContext différé pour l'enregistrement,
-// puis ExecuteCommandList sur le contexte immédiat lors du Submit.
-// =============================================================================
-/**
- * @file NkDirectX11CommandBuffer.h
- * @brief Le tampon de commandes DirectX 11 : enregistre dans un contexte différé, rejoue au Submit.
- * @note Créé par NkDirectX11Device::CreateCommandBuffer. Défaut connu : l'en-tête inclut <vector> et
- *       <functional>.
- * @ingroup RHIModule
- */
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #ifdef NK_RHI_DX11_ENABLED
 #include <d3d11_1.h>

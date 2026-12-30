@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKRenderer) : la couronne d'un arbre dans la grille de la lumière indirecte, en boîte
-// puis en ellipsoïde au bord doux (NkVoxelOccluder::forme). La voxelisation est celle de NkVoxelAOSystem::Build
-// (VoxeliserOccludeur, statique) : l'exemple tourne sans GPU. Compilé et exécuté à chaque construction de la
-// documentation ; sa sortie est comparée à couronne_voxel.attendu.
+/**
+ * @file couronne_voxel.cpp
+ * @brief Exemple de la documentation (NKRenderer) : la couronne d'un arbre dans la grille de la lumière indirecte, en boîte
+ *        puis en ellipsoïde au bord doux (NkVoxelOccluder::forme). La voxelisation est celle de NkVoxelAOSystem::Build
+ *        (VoxeliserOccludeur, statique) : l'exemple tourne sans GPU. Compilé et exécuté à chaque construction de la
+ *        documentation ; sa sortie est comparée à couronne_voxel.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Tools/VoxelAO/NkVoxelAOSystem.h"
 #include "NKContainers/Sequential/NkVector.h"

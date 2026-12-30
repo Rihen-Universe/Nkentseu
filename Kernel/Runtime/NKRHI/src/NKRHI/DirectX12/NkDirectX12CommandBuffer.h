@@ -1,19 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkDirectX12CommandBuffer.h
+ * @brief Le tampon de commandes DirectX 12 : une ID3D12GraphicsCommandList et ses barrières.
+ * @details ID3D12GraphicsCommandList wrapper
+ * @note Créé par NkDirectX12Device::CreateCommandBuffer.
+ * @ingroup RHIModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRHI_NKDIRECTX12COMMANDBUFFER_H__
 #define __NKENTSEU_NKRHI_NKDIRECTX12COMMANDBUFFER_H__
-// =============================================================================
-// NkDirectX12CommandBuffer.h — ID3D12GraphicsCommandList wrapper
-// =============================================================================
-/**
- * @file NkDirectX12CommandBuffer.h
- * @brief Le tampon de commandes DirectX 12 : une ID3D12GraphicsCommandList et ses barrières.
- * @note Créé par NkDirectX12Device::CreateCommandBuffer.
- * @ingroup RHIModule
- */
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #ifdef NK_RHI_DX12_ENABLED
 #include <d3d12.h>

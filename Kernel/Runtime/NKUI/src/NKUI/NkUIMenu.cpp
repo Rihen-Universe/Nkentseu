@@ -1,10 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @File    NkUIMenu.cpp
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @Brief   MenuBar, Menu, MenuItem, Popup, Modal.
+ * @file NkUIMenu.cpp
+ * @brief MenuBar, Menu, MenuItem, Popup, Modal.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 /*

@@ -1,44 +1,36 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKSCENEARCHVIZ_H__
-#define __NKENTSEU_NKRENDERER_NKSCENEARCHVIZ_H__
 /**
  * @file NkSceneArchviz.h
  * @brief La description de scène commune au traceur de chemins et à sa référence : la même géométrie, les
  *        mêmes matières et les mêmes lumières.
+ * @details LA DESCRIPTION DE SCENE COMMUNE (09/11/2026)
+ *
+ *          Le traceur de chemins (NkTraceurChemins) et la reference Cycles lisent la MEME
+ *          description : on compare alors deux integrateurs, pas deux scenes.
+ *            - la geometrie : les .obj (et .mtl) exportes a cote des .nkgeo d'un assemblage
+ *              .nkscene de l'atelier (pieces `forme maillage fichier X.nkgeo origine x y z`) ;
+ *            - les matieres : `materiaux_scene.json` de l'archviz (bibliotheque nommee ;
+ *              attribution PAR NOM D'OBJET « document:piece » : d'abord `pieces`, puis la
+ *              premiere des `regles` [regex document, regex piece, matiere] qui convient) ;
+ *            - les lumieres : `lumieres_scene.json` (sources point / spot / ruban en lumens
+ *              et kelvins, liees a leur objet ; ambiances : soleil, ciel en degrade, EV).
+ *          Le document d'une piece : la ligne `scene X` de `<dossier>/<document>.nkscene`
+ *          est la ligne `o X` du .obj ; les sources d'un document sont decalees de l'origine
+ *          de sa piece dans l'assemblage.
+ *          UNITES : 1 unite = 1 lux x 1e-3 (soleil du soir 2 500 lux = 2,5, la valeur de
+ *          NK_SOLEIL de l'archviz) ; une source de F lumens a la puissance P = F x 1e-3 ;
+ *          point : I = P / 4 pi ; spot : I = P / (2 pi (1 - cos demi-angle)) ; ruban :
+ *          points isotropes tous les 25 cm au plus (flux par metre x longueur).
+ *          Aucune bibliotheque standard : JSON et expressions regulieres (le sous-ensemble
+ *          employe par l'archviz : ^ $ | ( ) . [..] \d, sans quantificateur) ecrits ici.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkSceneArchviz.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LA DESCRIPTION DE SCENE COMMUNE (09/11/2026)
-// =============================================================================
-//  Le traceur de chemins (NkTraceurChemins) et la reference Cycles lisent la MEME
-//  description : on compare alors deux integrateurs, pas deux scenes.
-//    - la geometrie : les .obj (et .mtl) exportes a cote des .nkgeo d'un assemblage
-//      .nkscene de l'atelier (pieces `forme maillage fichier X.nkgeo origine x y z`) ;
-//    - les matieres : `materiaux_scene.json` de l'archviz (bibliotheque nommee ;
-//      attribution PAR NOM D'OBJET « document:piece » : d'abord `pieces`, puis la
-//      premiere des `regles` [regex document, regex piece, matiere] qui convient) ;
-//    - les lumieres : `lumieres_scene.json` (sources point / spot / ruban en lumens
-//      et kelvins, liees a leur objet ; ambiances : soleil, ciel en degrade, EV).
-//  Le document d'une piece : la ligne `scene X` de `<dossier>/<document>.nkscene`
-//  est la ligne `o X` du .obj ; les sources d'un document sont decalees de l'origine
-//  de sa piece dans l'assemblage.
-//  UNITES : 1 unite = 1 lux x 1e-3 (soleil du soir 2 500 lux = 2,5, la valeur de
-//  NK_SOLEIL de l'archviz) ; une source de F lumens a la puissance P = F x 1e-3 ;
-//  point : I = P / 4 pi ; spot : I = P / (2 pi (1 - cos demi-angle)) ; ruban :
-//  points isotropes tous les 25 cm au plus (flux par metre x longueur).
-//  Aucune bibliotheque standard : JSON et expressions regulieres (le sous-ensemble
-//  employe par l'archviz : ^ $ | ( ) . [..] \d, sans quantificateur) ecrits ici.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSCENEARCHVIZ_H__
+#define __NKENTSEU_NKRENDERER_NKSCENEARCHVIZ_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

@@ -1,10 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkVersion, d'après les fragments de NkVersion.h (a_compiler/NkVersion.md)
-// rendus compilables : afficher la version, choisir du code selon la version, marqueurs de stabilité, rapport de
-// compatibilité.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à version.attendu.
-// La date et l'heure de construction (NKENTSEU_BUILD_TIMESTAMP) changent à chaque compilation : elles ne sont donc
-// pas affichées ici, pour que la sortie reste stable.
+/**
+ * @file version.cpp
+ * @brief Exemple de la documentation (NKCore) : NkVersion, d'après les fragments de NkVersion.h (a_compiler/NkVersion.md)
+ *        rendus compilables : afficher la version, choisir du code selon la version, marqueurs de stabilité, rapport de
+ *        compatibilité.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à version.attendu.
+ *          La date et l'heure de construction (NKENTSEU_BUILD_TIMESTAMP) changent à chaque compilation : elles ne sont donc
+ *          pas affichées ici, pour que la sortie reste stable.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkVersion.h"
 #include "NKCore/NkTypes.h"

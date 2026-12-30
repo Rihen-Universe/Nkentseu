@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// PongApp.cpp
-// -----------------------------------------------------------------------------
-// Implementation : push RihenIntroScene au demarrage, le SceneManager se
-// charge ensuite des transitions Rihen -> Noge -> Splash -> MainMenu.
-// =============================================================================
+/**
+ * @file PongApp.cpp
+ * @brief Implementation : push RihenIntroScene au demarrage, le SceneManager se
+ *        charge ensuite des transitions Rihen -> Noge -> Splash -> MainMenu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

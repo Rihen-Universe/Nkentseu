@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkSilkIndices.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Tous les indices d'une trame SILK (RFC 6716 § 4.2.7), port fidèle de decode_indices.c et de
  *        decoder_set_fs.c (choix des tables selon la fréquence).
  * @ingroup MediaModule
  * @note Ordre exact du flux : type de trame, gains, NLSF, facteur d'interpolation, puis, si la trame est voisée,
  *       retard de pitch, contour, gains LTP et échelle, enfin la graine. Aller-retour prouvé.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

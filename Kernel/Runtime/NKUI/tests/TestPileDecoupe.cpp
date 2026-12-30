@@ -1,20 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    TestPileDecoupe.cpp
-// @Brief   La pile de découpe de NkUIDrawList reste appariée au-delà de ses 32 niveaux.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-//  LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : PushClipRect au-delà du 32e niveau n'empile rien, mais chaque
-//  PopClipRect dépile : le Pop qui répond à un Push ignoré retire un VRAI niveau, et tout ce qui suit est dessiné
-//  avec la découpe du niveau d'en dessous.
-//
-//  CE QUE CE BANC MESURE : 34 Push de rectangles distincts (x = indice), puis les Pop un à un. Après le premier Pop
-//  (celui du 34e Push, ignoré), puis le deuxième (celui du 33e, ignoré aussi), la découpe doit rester celle du 32e
-//  niveau (x = 31) ; au troisième Pop, celle du 31e (x = 30). Avant la correction, le premier Pop rend déjà x = 30 :
-//  le banc est rouge. Enfin, des Pop de trop sur une pile vide ne cassent rien (découpe infinie).
-// =============================================================================
+/**
+ * @file TestPileDecoupe.cpp
+ * @brief La pile de découpe de NkUIDrawList reste appariée au-delà de ses 32 niveaux.
+ * @details LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : PushClipRect au-delà du 32e niveau n'empile rien, mais chaque
+ *          PopClipRect dépile : le Pop qui répond à un Push ignoré retire un VRAI niveau, et tout ce qui suit est dessiné
+ *          avec la découpe du niveau d'en dessous.
+ *
+ *          CE QUE CE BANC MESURE : 34 Push de rectangles distincts (x = indice), puis les Pop un à un. Après le premier Pop
+ *          (celui du 34e Push, ignoré), puis le deuxième (celui du 33e, ignoré aussi), la découpe doit rester celle du 32e
+ *          niveau (x = 31) ; au troisième Pop, celle du 31e (x = 30). Avant la correction, le premier Pop rend déjà x = 30 :
+ *          le banc est rouge. Enfin, des Pop de trop sur une pile vide ne cassent rien (découpe infinie).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkUIBanc.h"
 

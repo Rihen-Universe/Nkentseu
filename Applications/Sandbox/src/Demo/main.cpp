@@ -1,20 +1,22 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// main.cpp  — Renderdemo entry point (NkRenderer v5.0)
-//
-// Usage :
-//   renderdemo                       # demo par defaut (Demo 0 — Subsystems)
-//   renderdemo --demo=N              # selectionne la demo (0=Subsystems, 1=2D, 2=3D, 3=Materials)
-//   renderdemo --backend=opengl      # (par defaut)
-//   renderdemo --backend=vulkan|dx11|dx12|metal|sw
-//
-// Liste des demos :
-//   0 — Subsystems  : enable/disable runtime des sous-systemes
-//   1 — 2D          : sprites + formes + texte (config For2D)
-//   2 — 3D          : sphere grid + lights + ombres (config ForGame)
-//   3 — Materials   : 5 spheres NkMaterial (PBR/Toon/Anime/Unlit), edition temps reel
-//   12 — GLTF       : charge + affiche un modele glTF (rubber_duck, PBR + baseColor)
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief Renderdemo entry point (NkRenderer v5.0)
+ * @details Usage :
+ *            renderdemo                       # demo par defaut (Demo 0 — Subsystems)
+ *            renderdemo --demo=N              # selectionne la demo (0=Subsystems, 1=2D, 2=3D, 3=Materials)
+ *            renderdemo --backend=opengl      # (par defaut)
+ *            renderdemo --backend=vulkan|dx11|dx12|metal|sw
+ *
+ *          Liste des demos :
+ *            0 — Subsystems  : enable/disable runtime des sous-systemes
+ *            1 — 2D          : sprites + formes + texte (config For2D)
+ *            2 — 3D          : sphere grid + lights + ombres (config ForGame)
+ *            3 — Materials   : 5 spheres NkMaterial (PBR/Toon/Anime/Unlit), edition temps reel
+ *            12 — GLTF       : charge + affiche un modele glTF (rubber_duck, PBR + baseColor)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 #include <cstdlib> // getenv (diag opt-in NK_VK_VALIDATION)
 #include <cstring> // strncmp (leviers d'agent dans le titre de la fenetre)

@@ -1,16 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/createur/NKCsCreateur/NkCsModeleDetail.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//  (25/12/2026, lot 4, remarques du coordinateur sur la planche modele4) Le detail des cheveux modelises, tire des
-//  memes meches :
-//   - les nattes en tubes, le long des lignes que --meches ecrit dans <meches>_nattes.txt ; le rayon de chaque section
-//     est le 90e centile des distances a la ligne des points de meches de sa tranche (les nattes ne fondent plus en
-//     rideau ni en trainees) ; ces points sont retires du champ de la coque ;
-//   - l'atlas des meches : chaque segment de meche est projete sur le triangle le plus proche de la forme et trace dans
-//     ses UV a la couleur de sa meche (sens, frisure et tissage viennent des meches elles-memes).
-//  Criteres : H12 a H15 de criteres_modelises.json (Tests/agents_14-10/nkavatar_createur), ecrits avant ce code.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsModeleDetail.h
+ * @brief (25/12/2026, lot 4, remarques du coordinateur sur la planche modele4) Le detail des cheveux modelises, tire des
+ * @details memes meches :
+ *           - les nattes en tubes, le long des lignes que --meches ecrit dans <meches>_nattes.txt ; le rayon de chaque section
+ *             est le 90e centile des distances a la ligne des points de meches de sa tranche (les nattes ne fondent plus en
+ *             rideau ni en trainees) ; ces points sont retires du champ de la coque ;
+ *           - l'atlas des meches : chaque segment de meche est projete sur le triangle le plus proche de la forme et trace dans
+ *             ses UV a la couleur de sa meche (sens, frisure et tissage viennent des meches elles-memes).
+ *          Criteres : H12 a H15 de criteres_modelises.json (Tests/agents_14-10/nkavatar_createur), ecrits avant ce code.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKContainers/Sequential/NkVector.h"

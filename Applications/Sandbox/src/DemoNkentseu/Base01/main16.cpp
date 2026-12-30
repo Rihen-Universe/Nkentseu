@@ -1,8 +1,10 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// ============================================================================
-// Sandbox/src/main9.cpp
-// Example: NkContext API alternative (GLFW/SDL-like) with per-backend setup.
-// ============================================================================
+﻿/**
+ * @file main16.cpp
+ * @brief Sandbox/src/main9.cpp
+ *        Example: NkContext API alternative (GLFW/SDL-like) with per-backend setup.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkContext.h"
 #include "NKWindow/Core/NkEvent.h"

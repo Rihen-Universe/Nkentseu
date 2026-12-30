@@ -1,16 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Video/VP9/NkVp9Decoder.cpp — briques 1-3 :
-//   1) superframes + en-tête de trame non compressé (§6.2 / Annexe B) ;
-//   2) en-tête COMPRESSÉ (§6.3) : bool decoder (identique VP8, MAIS avec un bit
-//      marqueur initial) + contexte d'entropie + mises à jour subexp ;
-//   3) CONTENU de trame clé : tiles → partitions récursives 64→4 → modes intra
-//      kf → tx_size/skip/segment → tokens résiduels (sans reconstruction).
-// Ordres vérifiés contre vp9_decodeframe.c / vp9_decodemv.c / vp9_detokenize.c
-// (réécrit, zéro code importé). Tables : NkVp9Tables.inc GÉNÉRÉ (vp9ref/extract.py).
-// =============================================================================
+/**
+ * @file NkVp9Decoder.cpp
+ * @brief briques 1-3 :
+ *        1) superframes + en-tête de trame non compressé (§6.2 / Annexe B) ;
+ *        2) en-tête COMPRESSÉ (§6.3) : bool decoder (identique VP8, MAIS avec un bit
+ *        marqueur initial) + contexte d'entropie + mises à jour subexp ;
+ *        3) CONTENU de trame clé : tiles → partitions récursives 64→4 → modes intra
+ *        kf → tx_size/skip/segment → tokens résiduels (sans reconstruction).
+ * @details Ordres vérifiés contre vp9_decodeframe.c / vp9_decodemv.c / vp9_detokenize.c
+ *          (réécrit, zéro code importé). Tables : NkVp9Tables.inc GÉNÉRÉ (vp9ref/extract.py).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Video/VP9/NkVp9Decoder.h"
 #include "NKMedia/Codecs/Video/VP9/NkVp9Itxfm.h"
 #include "NKMedia/Codecs/Video/VP8/NkVp8BoolDecoder.h"

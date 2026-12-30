@@ -1,60 +1,54 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKPRECOMPUTEDLIGHT_H__
-#define __NKENTSEU_NKRENDERER_NKPRECOMPUTEDLIGHT_H__
 /**
  * @file NkPrecomputedLight.h
  * @brief La lumière précalculée configurable par scène : rebonds et ombres douces calculés une fois par le
  *        rendu lent, activables et de qualité réglable.
+ * @details (19/12/2026) LA LUMIERE PRECALCULEE CONFIGURABLE, PAR SCENE (1 bis du temps reel). Rodolf, 17/12 17:12,
+ *          « oui mais configurable » : la lumiere qui rebondit et les ombres douces des grandes sources, calculees UNE fois par
+ *          scene par notre rendu lent ; activable ou non par scene, qualite reglable (echantillons, resolution), refaite a la
+ *          demande quand la scene change, le temps reel pur restant disponible.
+ *
+ *          Les briques existaient (la carte de lumiere NkCarteLumiere, les sondes d'irradiance NkSondesIrradiance, les sondes de
+ *          reflet NkSondesReflet, le fichier .nkcl a cle qui se recuit seul quand la scene change, NkRrMonterSondes) mais seules
+ *          les listes de NKCraft les reglaient, mot par mot. Ici : UN BLOC PAR SCENE, lu par le moteur, qu'une application
+ *          (NKCraft, demain Unkeny et Noge) applique a sa cuisson.
+ *
+ *          LE BLOC, dans le .nkscene texte (celui du traceur et de NKCraft ; leurs lecteurs n'y lisent que `scene` et `partie`)
+ *          :
+ *              lumiere_precalculee
+ *                  actif oui            # non (le defaut) : le temps reel pur, l'image d'avant au pixel
+ *                  qualite haute        # brouillon | normale (le defaut) | haute, ou 0 | 1 | 2
+ *                  refaire non          # oui : la cuisson est refaite, le fichier ignore (puis reecrit sous sa cle)
+ *                  texel 0.03           # surcharges facultatives de la qualite : texel de la carte (m), rayons de la carte,
+ *                  rayons 512           # rebonds des sondes et de la carte, pas des sondes (m), nombre de sondes de reflet
+ *                  fichier E:/x/p.nkcl  # le fichier de la carte (sinon : la scene, son .nkscene remplace par .nkcl)
+ *              fin
+ *          ou sur une ligne : `lumiere_precalculee actif oui qualite haute fin`. Le MEME bloc en membre JSON (le .nkscene de
+ *          Noge et d'Unkeny, NkSceneSerializer) : "lumiere_precalculee": {"actif": true, "qualite": "haute", "refaire": false}.
+ *          Les virgules, les deux-points et les accolades ouvrantes separent ; « } » ou `fin` ferment le bloc ; `#` commente
+ *          jusqu'a la fin de la ligne ; une valeur entre guillemets est un seul mot (un chemin « E:/... » garde ses
+ *          deux-points).
+ *
+ *          LES QUALITES (NkRrQualitySettings) : `haute` redonne les reglages de la liste du hall et de la piece d'essai
+ *          (sondes 0.5, carte_lumiere 0.03 512 96, carte_lumiere_lisse 12 0.3, sondes_reflet 16 64 1, traceur_rebonds 12).
+ *
+ *          QUI L'APPLIQUE : NKCraft (NkRealisticRender.cpp, BlocLumierePrecalculee) apres sa liste : un mot de la liste
+ *          l'emporte sur le bloc, le bloc remplit le reste. Demain Unkeny et Noge : leur inspecteur de scene ecrit le bloc
+ *          (NkRrWritePrecomputedLight), leur chargement le lit, NkRrQualitySettings + NkRrSetPrecompute reglent la cuisson
+ *          (NkSdBake, NkClBake, NkSrBake), NkClRelire est saute si `refaire`, NkRrMonterSondes monte le resultat. Un bouton «
+ *          refaire » remet `refaire non` apres la cuisson (sinon chaque lancement recuit). Le .nkcl porte deja sa cle : une
+ *          scene qui change se recuit seule.
+ *
+ *          LA CONTRE-EPREUVE : NK_LUMIERE_PRECALCULEE_MUTATION=1 casse la lecture (le mot du bloc n'est plus reconnu) : le banc
+ *          (NkRrBancLumierePrecalculee) doit passer au ROUGE, et une scene au bloc actif revient au temps reel pur.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkPrecomputedLight.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (19/12/2026) LA LUMIERE PRECALCULEE CONFIGURABLE, PAR SCENE (1 bis du temps reel). Rodolf, 17/12 17:12,
-// « oui mais configurable » : la lumiere qui rebondit et les ombres douces des grandes sources, calculees UNE fois par
-// scene par notre rendu lent ; activable ou non par scene, qualite reglable (echantillons, resolution), refaite a la
-// demande quand la scene change, le temps reel pur restant disponible.
-//
-// Les briques existaient (la carte de lumiere NkCarteLumiere, les sondes d'irradiance NkSondesIrradiance, les sondes de
-// reflet NkSondesReflet, le fichier .nkcl a cle qui se recuit seul quand la scene change, NkRrMonterSondes) mais seules
-// les listes de NKCraft les reglaient, mot par mot. Ici : UN BLOC PAR SCENE, lu par le moteur, qu'une application
-// (NKCraft, demain Unkeny et Noge) applique a sa cuisson.
-//
-// LE BLOC, dans le .nkscene texte (celui du traceur et de NKCraft ; leurs lecteurs n'y lisent que `scene` et `partie`)
-// :
-//     lumiere_precalculee
-//         actif oui            # non (le defaut) : le temps reel pur, l'image d'avant au pixel
-//         qualite haute        # brouillon | normale (le defaut) | haute, ou 0 | 1 | 2
-//         refaire non          # oui : la cuisson est refaite, le fichier ignore (puis reecrit sous sa cle)
-//         texel 0.03           # surcharges facultatives de la qualite : texel de la carte (m), rayons de la carte,
-//         rayons 512           # rebonds des sondes et de la carte, pas des sondes (m), nombre de sondes de reflet
-//         fichier E:/x/p.nkcl  # le fichier de la carte (sinon : la scene, son .nkscene remplace par .nkcl)
-//     fin
-// ou sur une ligne : `lumiere_precalculee actif oui qualite haute fin`. Le MEME bloc en membre JSON (le .nkscene de
-// Noge et d'Unkeny, NkSceneSerializer) : "lumiere_precalculee": {"actif": true, "qualite": "haute", "refaire": false}.
-// Les virgules, les deux-points et les accolades ouvrantes separent ; « } » ou `fin` ferment le bloc ; `#` commente
-// jusqu'a la fin de la ligne ; une valeur entre guillemets est un seul mot (un chemin « E:/... » garde ses
-// deux-points).
-//
-// LES QUALITES (NkRrQualitySettings) : `haute` redonne les reglages de la liste du hall et de la piece d'essai
-// (sondes 0.5, carte_lumiere 0.03 512 96, carte_lumiere_lisse 12 0.3, sondes_reflet 16 64 1, traceur_rebonds 12).
-//
-// QUI L'APPLIQUE : NKCraft (NkRealisticRender.cpp, BlocLumierePrecalculee) apres sa liste : un mot de la liste
-// l'emporte sur le bloc, le bloc remplit le reste. Demain Unkeny et Noge : leur inspecteur de scene ecrit le bloc
-// (NkRrWritePrecomputedLight), leur chargement le lit, NkRrQualitySettings + NkRrSetPrecompute reglent la cuisson
-// (NkSdBake, NkClBake, NkSrBake), NkClRelire est saute si `refaire`, NkRrMonterSondes monte le resultat. Un bouton «
-// refaire » remet `refaire non` apres la cuisson (sinon chaque lancement recuit). Le .nkcl porte deja sa cle : une
-// scene qui change se recuit seule.
-//
-// LA CONTRE-EPREUVE : NK_LUMIERE_PRECALCULEE_MUTATION=1 casse la lecture (le mot du bloc n'est plus reconnu) : le banc
-// (NkRrBancLumierePrecalculee) doit passer au ROUGE, et une scene au bloc actif revient au temps reel pur.
-// -----------------------------------------------------------------------------
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPRECOMPUTEDLIGHT_H__
+#define __NKENTSEU_NKRENDERER_NKPRECOMPUTEDLIGHT_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKRenderer/Tools/PathTracer/NkLightMap.h"

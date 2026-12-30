@@ -1,31 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKPIXOLSCULPTSYSTEM_H__
-#define __NKENTSEU_NKRENDERER_NKPIXOLSCULPTSYSTEM_H__
 /**
  * @file NkPixolSculptSystem.h
  * @brief La façade du sculpt en espace écran : le canevas, l'état du tracé et deux passes de calcul dans
  *        NkRenderGraph (brosse puis résolution).
+ * @details NKRenderer v5.0  (Tools/PixolSculpt/)
+ *
+ *          Sous-systeme facade du sculpt en espace-ecran ("pixol"). Possede le canvas
+ *          pixol, l'etat de trace, les pipelines compute. Il s'enregistre dans le
+ *          NkRenderGraph (deux passes NK_COMPUTE : Brush puis Resolve) et expose une API
+ *          de trace a l'application / a l'editeur.
+ *
+ *          Pattern calque sur NkDeferredPass : Init() -> RegisterToRenderGraph(), puis
+ *          le graph orchestre l'ordre et insere les barriers automatiquement.
+ *
+ *          ⚠️ SQUELETTE — a implementer / tester plus tard. Voir DESIGN.md pour le flux
+ *             par frame et le diff d'integration dans NkRendererImpl.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkPixolSculptSystem.h  — NKRenderer v5.0  (Tools/PixolSculpt/)
-//
-// Sous-systeme facade du sculpt en espace-ecran ("pixol"). Possede le canvas
-// pixol, l'etat de trace, les pipelines compute. Il s'enregistre dans le
-// NkRenderGraph (deux passes NK_COMPUTE : Brush puis Resolve) et expose une API
-// de trace a l'application / a l'editeur.
-//
-// Pattern calque sur NkDeferredPass : Init() -> RegisterToRenderGraph(), puis
-// le graph orchestre l'ordre et insere les barriers automatiquement.
-//
-// ⚠️ SQUELETTE — a implementer / tester plus tard. Voir DESIGN.md pour le flux
-//    par frame et le diff d'integration dans NkRendererImpl.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKPIXOLSCULPTSYSTEM_H__
+#define __NKENTSEU_NKRENDERER_NKPIXOLSCULPTSYSTEM_H__
 #include "NKMemory/NkUniquePtr.h"
 #include "NKRHI/Core/NkTypes.h"
 #include "NKRHI/Core/NkComputeContext.h"

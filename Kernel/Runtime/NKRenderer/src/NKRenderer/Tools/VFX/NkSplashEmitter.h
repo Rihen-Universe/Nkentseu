@@ -1,36 +1,30 @@
+/**
+ * @file NkSplashEmitter.h
+ * @brief L'émetteur qui consomme les contacts du fluide et fait naître des gouttes ; un adaptateur mince.
+ * @details Ce fichier est un ADAPTATEUR, volontairement mince : la LOI (combien de
+ *          gouttes, dans quelle direction) est dans NKMath/NkSplashLaw.h, avec ses
+ *          témoins, dans le module le moins cher à construire. Ici il ne reste que la
+ *          traduction NkSplashDrop -> NkParticleBirth et la comptabilité de ce qui est
+ *          PERDU -- parce qu'il y a trois endroits où une goutte peut disparaître, et
+ *          qu'aucun ne doit être silencieux :
+ *            1. la file de contacts a débordé          -> NkContactQueue::Dropped()
+ *            2. le plafond de gouttes de CE pas est atteint -> Stats::dropsRefused
+ *            3. le stockage de particules est plein     -> c'est NkParticleStoreCPU::Spawn
+ *               qui le dit ; l'émetteur rapporte ce qu'il a DEMANDÉ, pas ce qui est né.
+ *
+ *          Le stockage n'est pas touché ici : `Consume` remplit un tableau de naissances,
+ *          l'appelant le passe à `store.Spawn`. C'est le contrat de NkParticleStore.h
+ *          (« qui décide QUI naît : toujours le CPU »), et ça rend l'émetteur testable
+ *          sans NkIDevice.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKSPLASHEMITTER_H__
 #define __NKENTSEU_NKRENDERER_NKSPLASHEMITTER_H__
-/**
- * @file NkSplashEmitter.h
- * @brief L'émetteur qui consomme les contacts du fluide et fait naître des gouttes ; un adaptateur mince.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSplashEmitter.h — l'ÉMETTEUR qui consomme les contacts du fluide et fait
-// naître des gouttes (2026-09-06). ROADMAP_PRODUITS.md §6.6, palier 1.
-//
-// Ce fichier est un ADAPTATEUR, volontairement mince : la LOI (combien de
-// gouttes, dans quelle direction) est dans NKMath/NkSplashLaw.h, avec ses
-// témoins, dans le module le moins cher à construire. Ici il ne reste que la
-// traduction NkSplashDrop -> NkParticleBirth et la comptabilité de ce qui est
-// PERDU -- parce qu'il y a trois endroits où une goutte peut disparaître, et
-// qu'aucun ne doit être silencieux :
-//   1. la file de contacts a débordé          -> NkContactQueue::Dropped()
-//   2. le plafond de gouttes de CE pas est atteint -> Stats::dropsRefused
-//   3. le stockage de particules est plein     -> c'est NkParticleStoreCPU::Spawn
-//      qui le dit ; l'émetteur rapporte ce qu'il a DEMANDÉ, pas ce qui est né.
-//
-// Le stockage n'est pas touché ici : `Consume` remplit un tableau de naissances,
-// l'appelant le passe à `store.Spawn`. C'est le contrat de NkParticleStore.h
-// (« qui décide QUI naît : toujours le CPU »), et ça rend l'émetteur testable
-// sans NkIDevice.
-// =============================================================================
 #include "NkParticleStore.h"
 #include "NKMath/NkContactEvent.h"
 #include "NKMath/NkSplashLaw.h"

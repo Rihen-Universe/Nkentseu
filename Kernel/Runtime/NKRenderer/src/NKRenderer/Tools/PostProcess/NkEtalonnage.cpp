@@ -1,7 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkColorGrading.cpp — (02/12/2026) l'etalonnage des couleurs : voir NkColorGrading.h.
+/**
+ * @file NkEtalonnage.cpp
+ * @brief NkColorGrading.cpp — (02/12/2026) l'etalonnage des couleurs : voir NkColorGrading.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Tools/PostProcess/NkEtalonnage.h"
 #include "NKRenderer/Tools/PostProcess/NkReadReal.h"
 #include "NKMath/NkFunctions.h"

@@ -1,49 +1,43 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
 /**
  * @file NkMatGraphTypes.h
  * @brief Les types de prises et la bibliothèque de prototypes de nœuds des graphes de matériau, posés sur le cœur
- * NKGraph.
+ *        NKGraph.
+ * @details COUCHE 3 pour les materiaux : types de sockets et bibliotheque de
+ *                   prototypes de noeuds, poses SUR le coeur agnostique NKGraph.
+ *
+ *          OU CE FICHIER SE SITUE, ET POURQUOI CA COMPTE
+ *            Decision d'architecture du 2026-07-09 (cf. Kernel/Runtime/NKGraph/ROADMAP.md) :
+ *            UN SEUL systeme de graphe pour tout l'ecosysteme, en trois couches.
+ *              couche 1 — le coeur, Kernel/Runtime/NKGraph : modele pur, AUCUN type metier ;
+ *              couche 2 — le canevas d'edition, Engine/NKEditorKit, partage ;
+ *              couche 3 — CE FICHIER : la semantique MATERIAU, et rien d'autre.
+ *            Le mot « couleur », le mot « shader » et le mot « Principled » n'ont le droit
+ *            d'exister qu'ICI. Les mettre dans le coeur tuerait l'architecture — c'est le
+ *            garde-fou n°1 du module, ecrit dans l'en-tete de NkNodeGraph.h.
+ *
+ *          EN-TETE PUR, SANS CIBLE DE BUILD — meme raison que NkNodeGraph et
+ *            NkShortcutTable : le banc console peut l'exercer sans lier NKRenderer, donc
+ *            sans GPU, sans fenetre et sans les trente secondes de liaison qui vont avec.
+ *            La cible deviendra legitime le jour ou un consommateur reel (le systeme de
+ *            materiaux, l'editeur) la liera.
+ *
+ *          CE QUE CE FICHIER NE FAIT PAS ENCORE, ET POURQUOI
+ *            Il ne porte AUCUNE valeur de parametre (Base Color = blanc, Roughness = 0,5,
+ *            les arrets d'un ColorRamp, l'operation d'un noeud Math). Ce n'est pas un
+ *            oubli : `NkNode` du coeur n'a aujourd'hui aucun endroit ou les ranger et le
+ *            format `.nkgraph` aucune directive pour les ecrire. La question est posee en
+ *            Q14 dans echanges/nkrenderer.questions.md et se decide au niveau du coeur,
+ *            pas ici. Tant qu'elle n'est pas tranchee, les prototypes ci-dessous
+ *            declarent la FORME d'un noeud — ses prises, leurs noms, leurs types — ce qui
+ *            est deja ce dont le compilateur a besoin pour parcourir un graphe.
+ *
+ *          ZERO-STL : NkVector / NkString, aucun `std::`.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// -----------------------------------------------------------------------------
-// @File    NkMatGraphTypes.h
-// @Brief   COUCHE 3 pour les materiaux : types de sockets et bibliotheque de
-//          prototypes de noeuds, poses SUR le coeur agnostique NKGraph.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// OU CE FICHIER SE SITUE, ET POURQUOI CA COMPTE
-//   Decision d'architecture du 2026-07-09 (cf. Kernel/Runtime/NKGraph/ROADMAP.md) :
-//   UN SEUL systeme de graphe pour tout l'ecosysteme, en trois couches.
-//     couche 1 — le coeur, Kernel/Runtime/NKGraph : modele pur, AUCUN type metier ;
-//     couche 2 — le canevas d'edition, Engine/NKEditorKit, partage ;
-//     couche 3 — CE FICHIER : la semantique MATERIAU, et rien d'autre.
-//   Le mot « couleur », le mot « shader » et le mot « Principled » n'ont le droit
-//   d'exister qu'ICI. Les mettre dans le coeur tuerait l'architecture — c'est le
-//   garde-fou n°1 du module, ecrit dans l'en-tete de NkNodeGraph.h.
-//
-// EN-TETE PUR, SANS CIBLE DE BUILD — meme raison que NkNodeGraph et
-//   NkShortcutTable : le banc console peut l'exercer sans lier NKRenderer, donc
-//   sans GPU, sans fenetre et sans les trente secondes de liaison qui vont avec.
-//   La cible deviendra legitime le jour ou un consommateur reel (le systeme de
-//   materiaux, l'editeur) la liera.
-//
-// CE QUE CE FICHIER NE FAIT PAS ENCORE, ET POURQUOI
-//   Il ne porte AUCUNE valeur de parametre (Base Color = blanc, Roughness = 0,5,
-//   les arrets d'un ColorRamp, l'operation d'un noeud Math). Ce n'est pas un
-//   oubli : `NkNode` du coeur n'a aujourd'hui aucun endroit ou les ranger et le
-//   format `.nkgraph` aucune directive pour les ecrire. La question est posee en
-//   Q14 dans echanges/nkrenderer.questions.md et se decide au niveau du coeur,
-//   pas ici. Tant qu'elle n'est pas tranchee, les prototypes ci-dessous
-//   declarent la FORME d'un noeud — ses prises, leurs noms, leurs types — ce qui
-//   est deja ce dont le compilateur a besoin pour parcourir un graphe.
-//
-// ZERO-STL : NkVector / NkString, aucun `std::`.
-// -----------------------------------------------------------------------------
+
+#pragma once
 
 #include "NKGraph/NkNodeGraph.h"
 // La GRAMMAIRE des groupes (graph.entree / graph.sortie / graph.instance).

@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : NkRotatingFileSink, d'après les fragments de Sinks/NkRotatingFileSink.h
-// (a_compiler/NkRotatingFileSink.md) rendus compilables : rotation par taille, rotation manuelle, réglages, état de la
-// rotation, déclenchement de la rotation, sink dérivé qui compte les messages.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fichier_tournant.attendu.
-// Les fichiers vont dans Build/DocExemples/ ; NkFile (NKFileSystem) les interroge et les supprime.
+/**
+ * @file fichier_tournant.cpp
+ * @brief Exemple de la documentation (NKLogger) : NkRotatingFileSink, d'après les fragments de Sinks/NkRotatingFileSink.h
+ *        (a_compiler/NkRotatingFileSink.md) rendus compilables : rotation par taille, rotation manuelle, réglages, état de la
+ *        rotation, déclenchement de la rotation, sink dérivé qui compte les messages.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fichier_tournant.attendu.
+ *          Les fichiers vont dans Build/DocExemples/ ; NkFile (NKFileSystem) les interroge et les supprime.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLogger.h"
 #include "NKLogger/Sinks/NkRotatingFileSink.h"

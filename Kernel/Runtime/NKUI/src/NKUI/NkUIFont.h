@@ -1,6 +1,40 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUIFont.h
+ * @brief Système de polices NkUI — atlas, mesure, rendu.
+ * @design NkUIFont est une couche de police agnostique. Elle peut être alimentée
+ *         par n'importe quel système de font (FreeType, NKFont, DirectWrite, etc.)
+ *         via son API d'atlas. La police bitmap intégrée sert de fallback.
+ *
+ *         Utilisation typique avec NKFont (dans l'application) :
+ *           // 1. Créer l'atlas
+ *           NkUIFontAtlas atlas;
+ *           atlas.Clear();
+ *
+ *           // 2. Rasteriser les glyphes avec NKFont
+ *           NkFontFace* face = fontLib.LoadFont(ttfData, ttfSize, 16);
+ *           for (uint32 cp = 32; cp < 128; ++cp) {
+ *               NkGlyph glyph;
+ *               if (face->GetGlyph(cp, glyph)) {
+ *                   int32 x, y;
+ *                   if (atlas.Alloc(glyph.metrics.width, glyph.metrics.height, x, y)) {
+ *                       // Copier pixels
+ *                       atlas.AddGlyph(cp, x, y, ...);
+ *                   }
+ *               }
+ *           }
+ *
+ *           // 3. Upload sur GPU
+ *           atlas.UploadToGPU(uploadFunc);
+ *
+ *           // 4. Créer la police NkUI
+ *           NkUIFont font;
+ *           font.atlas = &atlas;
+ *           font.size = 16;
+ *           font.metrics = ...; // Récupérer depuis NKFont
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUIFONT_H__
@@ -11,44 +45,6 @@
  * Responsibility: Font abstraction and text rendering interface for NKUI.
  * Main data: Glyph metrics, atlas hooks, text rendering API.
  * Change this file when: Text shaping, glyph atlas, or font fallback changes.
- */
-/**
- * @File    NkUIFont.h
- * @Brief   Système de polices NkUI — atlas, mesure, rendu.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Design
- *  NkUIFont est une couche de police agnostique. Elle peut être alimentée
- *  par n'importe quel système de font (FreeType, NKFont, DirectWrite, etc.)
- *  via son API d'atlas. La police bitmap intégrée sert de fallback.
- *
- *  Utilisation typique avec NKFont (dans l'application) :
- *    // 1. Créer l'atlas
- *    NkUIFontAtlas atlas;
- *    atlas.Clear();
- *
- *    // 2. Rasteriser les glyphes avec NKFont
- *    NkFontFace* face = fontLib.LoadFont(ttfData, ttfSize, 16);
- *    for (uint32 cp = 32; cp < 128; ++cp) {
- *        NkGlyph glyph;
- *        if (face->GetGlyph(cp, glyph)) {
- *            int32 x, y;
- *            if (atlas.Alloc(glyph.metrics.width, glyph.metrics.height, x, y)) {
- *                // Copier pixels
- *                atlas.AddGlyph(cp, x, y, ...);
- *            }
- *        }
- *    }
- *
- *    // 3. Upload sur GPU
- *    atlas.UploadToGPU(uploadFunc);
- *
- *    // 4. Créer la police NkUI
- *    NkUIFont font;
- *    font.atlas = &atlas;
- *    font.size = 16;
- *    font.metrics = ...; // Récupérer depuis NKFont
  */
 #include "NKUI/NkUIDrawList.h"
 #include "NKFont/Embedded/NkFontEmbedded.h"

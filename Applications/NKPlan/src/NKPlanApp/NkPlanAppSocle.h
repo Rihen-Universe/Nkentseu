@@ -1,21 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKPlanApp/NkPlanAppSocle.h — LE SOCLE DE DESIGN À L'ÉCRAN, pour les dispositions de NKPlan (25/12/2026).
-//
-// Il donne des NOMBRES et des RÈGLES (SOCLE_DESIGN_APPLICATIONS.md, à la racine du dossier de travail) à ce que
-// dessinent les quatre dispositions choisies par Rodolf (A Atelier, A avec les règles, B Pas à pas, C Plan, volume et
-// règles) :
-//   - les jetons d'espacement (4 en 4) et d'arrondi ;
-//   - la palette par RÔLES, en sombre neutre et en clair (le thème est choisi par la disposition) ;
-//   - les polices Inter à leur taille et à leur graisse RÉELLES (400, 500, 600 : jamais de gras factice), chargées
-//     une fois depuis Resources/Fonts/newfonts/ et téléversées par l'application ; sans elles, la police de
-//     l'interface mise à l'échelle (le dessin reste juste, seule la graisse manque) ;
-//   - les icônes au trait de 1,5 px, lues depuis les MÊMES chemins que les maquettes HTML (une boîte de 24) ;
-//   - les composants : bouton (primaire, secondaire, discret, danger), bouton icône, pastille d'état (point + mot),
-//     segment (choix parmi peu), puce, zone cliquable, carte, carte flottante, bulle, filet.
-// Chaque composant interactif se déclare sous son nom à « setTarget » : la sonde des bancs le vise par « @<nom> »
-// (NK_EVENEMENTS), comme les lignes du panneau d'origine. Aucun std::.
-// =============================================================================
+/**
+ * @file NkPlanAppSocle.h
+ * @brief LE SOCLE DE DESIGN À L'ÉCRAN, pour les dispositions de NKPlan (25/12/2026).
+ * @details Il donne des NOMBRES et des RÈGLES (SOCLE_DESIGN_APPLICATIONS.md, à la racine du dossier de travail) à ce que
+ *          dessinent les quatre dispositions choisies par Rodolf (A Atelier, A avec les règles, B Pas à pas, C Plan, volume et
+ *          règles) :
+ *            - les jetons d'espacement (4 en 4) et d'arrondi ;
+ *            - la palette par RÔLES, en sombre neutre et en clair (le thème est choisi par la disposition) ;
+ *            - les polices Inter à leur taille et à leur graisse RÉELLES (400, 500, 600 : jamais de gras factice), chargées
+ *              une fois depuis Resources/Fonts/newfonts/ et téléversées par l'application ; sans elles, la police de
+ *              l'interface mise à l'échelle (le dessin reste juste, seule la graisse manque) ;
+ *            - les icônes au trait de 1,5 px, lues depuis les MÊMES chemins que les maquettes HTML (une boîte de 24) ;
+ *            - les composants : bouton (primaire, secondaire, discret, danger), bouton icône, pastille d'état (point + mot),
+ *              segment (choix parmi peu), puce, zone cliquable, carte, carte flottante, bulle, filet.
+ *          Chaque composant interactif se déclare sous son nom à « setTarget » : la sonde des bancs le vise par « @<nom> »
+ *          (NK_EVENEMENTS), comme les lignes du panneau d'origine. Aucun std::.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKPlanApp/NkPlanAppEtat.h"

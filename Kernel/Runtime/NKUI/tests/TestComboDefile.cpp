@@ -1,23 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    TestComboDefile.cpp
-// @Brief   La liste ouverte de NkUI::Combo défile à la molette, et ses éléments cachés ne se cliquent plus.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-//  LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : la liste ouverte de Combo montre 8 éléments au plus et ne
-//  défile pas : les éléments 9 et suivants restaient inaccessibles. Pire, ils étaient seulement masqués par la
-//  découpe : leurs rectangles existaient sous le cadre de la liste, si bien qu'un clic SOUS la liste choisissait un
-//  élément invisible au lieu de fermer la liste.
-//
-//  CE QUE CE BANC MESURE : un Combo de 20 éléments, sans nœud, en haut à gauche.
-//  1. Image 1 : clic sur le Combo, la liste s'ouvre. Image 2 : la souris sur la liste, molette de 3 crans vers le
-//     bas. Image 3 : clic sur la première ligne visible : l'élément 3 doit être choisi (un élément par cran). Avant
-//     la correction, la molette ne fait rien et c'est l'élément 0 : rouge.
-//  2. Image 4 : la liste se rouvre. Image 5 : clic à la hauteur où serait l'élément 10, sous le cadre : rien ne doit
-//     être choisi (la liste se ferme). Avant la correction, l'élément 10, invisible, est choisi : rouge.
-// =============================================================================
+/**
+ * @file TestComboDefile.cpp
+ * @brief La liste ouverte de NkUI::Combo défile à la molette, et ses éléments cachés ne se cliquent plus.
+ * @details LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : la liste ouverte de Combo montre 8 éléments au plus et ne
+ *          défile pas : les éléments 9 et suivants restaient inaccessibles. Pire, ils étaient seulement masqués par la
+ *          découpe : leurs rectangles existaient sous le cadre de la liste, si bien qu'un clic SOUS la liste choisissait un
+ *          élément invisible au lieu de fermer la liste.
+ *
+ *          CE QUE CE BANC MESURE : un Combo de 20 éléments, sans nœud, en haut à gauche.
+ *          1. Image 1 : clic sur le Combo, la liste s'ouvre. Image 2 : la souris sur la liste, molette de 3 crans vers le
+ *             bas. Image 3 : clic sur la première ligne visible : l'élément 3 doit être choisi (un élément par cran). Avant
+ *             la correction, la molette ne fait rien et c'est l'élément 0 : rouge.
+ *          2. Image 4 : la liste se rouvre. Image 5 : clic à la hauteur où serait l'élément 10, sous le cadre : rien ne doit
+ *             être choisi (la liste se ferme). Avant la correction, l'élément 10, invisible, est choisi : rouge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkUIBanc.h"
 

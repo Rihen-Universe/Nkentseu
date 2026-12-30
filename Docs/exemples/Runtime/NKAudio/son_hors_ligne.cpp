@@ -1,9 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKAudio) : du son sans fichier et sans haut-parleur. Un la à 440 Hz synthétisé, ses
-// mesures (crête, RMS, FFT), un accord normalisé puis fondu, une mise bout à bout, et la reconnaissance d'un
-// format par ses premiers octets. Rien ne passe par la carte son : tout se calcule en mémoire, sans moteur ni fil
-// audio. Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
-// son_hors_ligne.attendu. Les valeurs s'écrivent en millièmes (des entiers : la même sortie partout).
+/**
+ * @file son_hors_ligne.cpp
+ * @brief Exemple de la documentation (NKAudio) : du son sans fichier et sans haut-parleur. Un la à 440 Hz synthétisé, ses
+ *        mesures (crête, RMS, FFT), un accord normalisé puis fondu, une mise bout à bout, et la reconnaissance d'un
+ *        format par ses premiers octets. Rien ne passe par la carte son : tout se calcule en mémoire, sans moteur ni fil
+ *        audio. Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
+ *        son_hors_ligne.attendu. Les valeurs s'écrivent en millièmes (des entiers : la même sortie partout).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAudio/NkAudio.h"
 #include "NKContainers/String/NkPrint.h"
 

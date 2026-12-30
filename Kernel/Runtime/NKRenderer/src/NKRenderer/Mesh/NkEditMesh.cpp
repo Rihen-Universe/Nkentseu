@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkEditMesh.cpp — NKRenderer — maillage éditable demi-arête (n-gon)
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
+/**
+ * @file NkEditMesh.cpp
+ * @brief NKRenderer — maillage éditable demi-arête (n-gon)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkEditMesh.h"
 #include "NKRenderer/Mesh/NkMeshNettoyage.h" // (18/11/2026) commandes de nettoyage
 #include "NKRenderer/Tools/MeshSculpt/NkMeshSculpt.h"

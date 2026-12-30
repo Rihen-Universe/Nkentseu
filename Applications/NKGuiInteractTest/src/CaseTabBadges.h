@@ -1,45 +1,40 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file CaseTabBadges.h
+ * @brief (b22) Une barre d'onglets sait-elle être un rail de pastilles —
+ *        carrée, refermable, et sans tenir la sélection ?
+ * @details CE QUE ÇA MESURE
+ *
+ *          Rodolf, 28/09 : « ce tiroir est aussi un ensemble de fenêtres, dont les
+ *          onglets verticaux ont été remplacés par les pastilles ».
+ *
+ *          Le rail de la coquille refaisait à la main la géométrie, le survol, la
+ *          sélection et l'infobulle d'une barre d'onglets — et n'émettait RIEN dans le
+ *          relevé. Pour qu'il puisse déléguer, la barre a dû apprendre trois choses.
+ *          Ce cas les éprouve une par une, et garde un négatif pour chacune.
+ *
+ *           (p1) PASTILLE : l'onglet est un CARRÉ de `cote`, et c'est l'appelant qui
+ *                peint son contenu. Le critère est géométrique (w == h == cote) ET
+ *                compte les appels du crochet : un carré sans crochet appelé serait
+ *                une pastille vide, et « la barre s'est montée » resterait vert.
+ *           (p2) REFERMABLE : cliquer l'onglet ACTIF rend −1.
+ *                NÉGATIF (p2b) : SANS `refermable`, le même clic garde l'onglet
+ *                sélectionné. Sans ce négatif, une version qui rendrait −1 à tous les
+ *                clics passerait (p2) les yeux fermés.
+ *           (p3) SÉLECTION IMPOSÉE : quand l'appelant la fournit, la barre ne mémorise
+ *                PAS la sienne. On impose 2, puis 0, et la barre doit suivre.
+ *                ⚠️ LE CRITÈRE EST « ELLE SUIT », PAS « ELLE REND CE QU'ON DONNE » :
+ *                   une barre qui renverrait bêtement son entrée passerait aussi. On
+ *                   vérifie donc dans le RELEVÉ quel onglet porte `SELECTION`.
+ *           (p4) LES PASTILLES ENTRENT DANS LE RELEVÉ. C'est le bénéfice direct, et
+ *                il se mesure : `NkGuiNature::NK_GuiNature_Tab` doit rendre `count` notes.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUIINTERACTTEST_CASETABBADGES_H__
 #define __NKENTSEU_NKGUIINTERACTTEST_CASETABBADGES_H__
-
-// -----------------------------------------------------------------------------
-// @File    CaseTabBadges.h
-// @Brief   (b22) Une barre d'onglets sait-elle être un rail de pastilles —
-//          carrée, refermable, et sans tenir la sélection ?
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  CE QUE ÇA MESURE
-// =============================================================================
-//  Rodolf, 28/09 : « ce tiroir est aussi un ensemble de fenêtres, dont les
-//  onglets verticaux ont été remplacés par les pastilles ».
-//
-//  Le rail de la coquille refaisait à la main la géométrie, le survol, la
-//  sélection et l'infobulle d'une barre d'onglets — et n'émettait RIEN dans le
-//  relevé. Pour qu'il puisse déléguer, la barre a dû apprendre trois choses.
-//  Ce cas les éprouve une par une, et garde un négatif pour chacune.
-//
-//   (p1) PASTILLE : l'onglet est un CARRÉ de `cote`, et c'est l'appelant qui
-//        peint son contenu. Le critère est géométrique (w == h == cote) ET
-//        compte les appels du crochet : un carré sans crochet appelé serait
-//        une pastille vide, et « la barre s'est montée » resterait vert.
-//   (p2) REFERMABLE : cliquer l'onglet ACTIF rend −1.
-//        NÉGATIF (p2b) : SANS `refermable`, le même clic garde l'onglet
-//        sélectionné. Sans ce négatif, une version qui rendrait −1 à tous les
-//        clics passerait (p2) les yeux fermés.
-//   (p3) SÉLECTION IMPOSÉE : quand l'appelant la fournit, la barre ne mémorise
-//        PAS la sienne. On impose 2, puis 0, et la barre doit suivre.
-//        ⚠️ LE CRITÈRE EST « ELLE SUIT », PAS « ELLE REND CE QU'ON DONNE » :
-//           une barre qui renverrait bêtement son entrée passerait aussi. On
-//           vérifie donc dans le RELEVÉ quel onglet porte `SELECTION`.
-//   (p4) LES PASTILLES ENTRENT DANS LE RELEVÉ. C'est le bénéfice direct, et
-//        il se mesure : `NkGuiNature::NK_GuiNature_Tab` doit rendre `count` notes.
-// -----------------------------------------------------------------------------
 
 static void CaseTabBadges() {
 	// =====================================================================
@@ -222,10 +217,5 @@ static void CaseTabBadges() {
 		Check(vu.activeSeen == 0, "(p3) le crochet recoit `actif` sur le bon indice");
 	}
 }
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #endif // __NKENTSEU_NKGUIINTERACTTEST_CASETABBADGES_H__

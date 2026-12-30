@@ -1,59 +1,53 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file CaseScrollMovingBackground.h
+ * @brief (b21) Un contenu qui « remplit jusqu'en bas » dans une zone
+ *        défilable : sa limite de défilement doit rester FIXE.
+ * @details CE QUE ÇA MESURE
+ *
+ *          Rodolf, 28/09 : « les scrollbar dans les panneaux ne fonctionnent pas, non
+ *          seulement pas bien adaptées à la hauteur, mais en plus le scroll dépasse
+ *          tout le contenu de la zone ».
+ *
+ *          🔴 LA CAUSE EST CIRCULAIRE, ET C'EST POUR ÇA QU'ELLE PART À L'INFINI.
+ *
+ *          Un panneau ancré demande sa hauteur restante au BAS VISIBLE de son cadre de
+ *          défilement (`area.y + area.h`, une ordonnée ÉCRAN). Mais dans ce cadre, le
+ *          curseur de disposition est décalé par le défilement : le contenu commence à
+ *          `area.y - S`. Donc :
+ *
+ *              défilement = S
+ *                -> le curseur est S px plus haut
+ *                -> « bas visible - curseur » GRANDIT de S
+ *                -> le contenu mesure `vue + S`
+ *                -> maxScroll = contenu - vue = S
+ *
+ *          LA LIMITE DEVIENT ÉGALE AU DÉFILEMENT. Elle ne l'arrête donc jamais : chaque
+ *          cran de molette en autorise un de plus, sans fin. Et le pouce vaut
+ *          `vue / (vue + S)`, donc il rétrécit à mesure qu'on descend — le trait
+ *          minuscule collé en haut de la capture du 28/09.
+ *
+ *          LES CRITÈRES
+ *
+ *           (d1) AU REPOS : un contenu qui remplit exactement la vue ne laisse RIEN à
+ *                défiler. `maxY == 0`.
+ *           (d2) 🔴 LE CRITÈRE QUI COMPTE : après plusieurs crans de molette, `maxY`
+ *                doit TOUJOURS valoir 0. S'il suit le défilement, la boucle est là.
+ *                ⚠️ ON MESURE `maxY`, PAS `scrollY`. Un banc qui vérifierait « le
+ *                   défilement est revenu à 0 » serait vert avec la boucle : la valeur
+ *                   EST bornée à chaque image — simplement par une borne qui vient de
+ *                   monter. C'est la BORNE qui ment, pas la position.
+ *           (d3) NÉGATIF, ET IL EST INDISPENSABLE : un contenu RÉELLEMENT plus haut que
+ *                la vue garde un `maxY` strictement positif ET CONSTANT d'une image à
+ *                l'autre. Sans lui, « maxY = 0 partout » passerait (d1) et (d2) les
+ *                yeux fermés — c'est-à-dire en supprimant le défilement.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUIINTERACTTEST_CASESCROLLMOVINGBACKGROUND_H__
 #define __NKENTSEU_NKGUIINTERACTTEST_CASESCROLLMOVINGBACKGROUND_H__
-
-// -----------------------------------------------------------------------------
-// @File    CaseScrollMovingBackground.h
-// @Brief   (b21) Un contenu qui « remplit jusqu'en bas » dans une zone
-//          défilable : sa limite de défilement doit rester FIXE.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  CE QUE ÇA MESURE
-// =============================================================================
-//  Rodolf, 28/09 : « les scrollbar dans les panneaux ne fonctionnent pas, non
-//  seulement pas bien adaptées à la hauteur, mais en plus le scroll dépasse
-//  tout le contenu de la zone ».
-//
-//  🔴 LA CAUSE EST CIRCULAIRE, ET C'EST POUR ÇA QU'ELLE PART À L'INFINI.
-//
-//  Un panneau ancré demande sa hauteur restante au BAS VISIBLE de son cadre de
-//  défilement (`area.y + area.h`, une ordonnée ÉCRAN). Mais dans ce cadre, le
-//  curseur de disposition est décalé par le défilement : le contenu commence à
-//  `area.y - S`. Donc :
-//
-//      défilement = S
-//        -> le curseur est S px plus haut
-//        -> « bas visible - curseur » GRANDIT de S
-//        -> le contenu mesure `vue + S`
-//        -> maxScroll = contenu - vue = S
-//
-//  LA LIMITE DEVIENT ÉGALE AU DÉFILEMENT. Elle ne l'arrête donc jamais : chaque
-//  cran de molette en autorise un de plus, sans fin. Et le pouce vaut
-//  `vue / (vue + S)`, donc il rétrécit à mesure qu'on descend — le trait
-//  minuscule collé en haut de la capture du 28/09.
-//
-// =============================================================================
-//  LES CRITÈRES
-// =============================================================================
-//   (d1) AU REPOS : un contenu qui remplit exactement la vue ne laisse RIEN à
-//        défiler. `maxY == 0`.
-//   (d2) 🔴 LE CRITÈRE QUI COMPTE : après plusieurs crans de molette, `maxY`
-//        doit TOUJOURS valoir 0. S'il suit le défilement, la boucle est là.
-//        ⚠️ ON MESURE `maxY`, PAS `scrollY`. Un banc qui vérifierait « le
-//           défilement est revenu à 0 » serait vert avec la boucle : la valeur
-//           EST bornée à chaque image — simplement par une borne qui vient de
-//           monter. C'est la BORNE qui ment, pas la position.
-//   (d3) NÉGATIF, ET IL EST INDISPENSABLE : un contenu RÉELLEMENT plus haut que
-//        la vue garde un `maxY` strictement positif ET CONSTANT d'une image à
-//        l'autre. Sans lui, « maxY = 0 partout » passerait (d1) et (d2) les
-//        yeux fermés — c'est-à-dire en supprimant le défilement.
-// -----------------------------------------------------------------------------
 
 static void CaseScrollMovingBackground() {
 	// =====================================================================
@@ -258,10 +252,5 @@ static void CaseScrollMovingBackground() {
 		Check(s1 <= m1 + 1.f, "(d4) et le defilement reste dans sa borne");
 	}
 }
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #endif // __NKENTSEU_NKGUIINTERACTTEST_CASESCROLLMOVINGBACKGROUND_H__

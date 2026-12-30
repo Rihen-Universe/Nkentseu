@@ -1,8 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
- * @File    NkUIFontIntegration.cpp
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @Brief   Implémentation de l'intégration NKFont avec NkUI
+ * @file NkUIFontIntegration.cpp
+ * @brief Implémentation de l'intégration NKFont avec NkUI
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #include "NkUIFontIntegration.h"

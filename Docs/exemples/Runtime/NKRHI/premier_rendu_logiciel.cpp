@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKRHI) : un premier rendu avec le dorsal logiciel, sans fenêtre ni carte graphique.
-// On crée le périphérique, une cible de rendu de 8 x 8 pixels et une passe qui l'efface en gris, puis on relit les
-// pixels dans un tampon que le CPU peut lire. Les mêmes appels servent pour OpenGL, Vulkan, DirectX et Metal : seule
-// l'API demandée change. Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
-// premier_rendu_logiciel.attendu.
+/**
+ * @file premier_rendu_logiciel.cpp
+ * @brief Exemple de la documentation (NKRHI) : un premier rendu avec le dorsal logiciel, sans fenêtre ni carte graphique.
+ * @details On crée le périphérique, une cible de rendu de 8 x 8 pixels et une passe qui l'efface en gris, puis on relit les
+ *          pixels dans un tampon que le CPU peut lire. Les mêmes appels servent pour OpenGL, Vulkan, DirectX et Metal : seule
+ *          l'API demandée change. Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
+ *          premier_rendu_logiciel.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkIDevice.h"

@@ -1,10 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkBits, d'après les cinq fragments de NkBits.h (a_compiler/NkBits.md) rendus
-// compilables : allocateur de slots, en-tête réseau, rotation de bits, champs de bits, alignement.
-// Complète bits.cpp (qui montre l'essentiel).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à bits_complet.attendu.
-// Les fragments utilisaient printf, memcpy, malloc/free, <cstring> et <cstdlib> (bibliothèque standard, interdite) :
-// NkPrintln, une copie octet par octet et un petit tampon fixe les remplacent.
+/**
+ * @file bits_complet.cpp
+ * @brief Exemple de la documentation (NKCore) : NkBits, d'après les cinq fragments de NkBits.h (a_compiler/NkBits.md) rendus
+ *        compilables : allocateur de slots, en-tête réseau, rotation de bits, champs de bits, alignement.
+ * @details Complète bits.cpp (qui montre l'essentiel).
+ *          Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à bits_complet.attendu.
+ *          Les fragments utilisaient printf, memcpy, malloc/free, <cstring> et <cstdlib> (bibliothèque standard, interdite) :
+ *          NkPrintln, une copie octet par octet et un petit tampon fixe les remplacent.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkBits.h"
 #include "NKCore/NkTypes.h"

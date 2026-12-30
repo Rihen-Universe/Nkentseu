@@ -1,8 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
- * @File    NkRichText.cpp
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @Brief   Implémentation du système de texte enrichi
+ * @file NkRichText.cpp
+ * @brief Implémentation du système de texte enrichi
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #include "NkRichText.h"

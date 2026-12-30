@@ -1,16 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkArCalibration.cpp
-// =============================================================================
-// Description :
-//   Homographie par vue, puis résolution de la matrice de l'objectif par la
-//   méthode de Zhang. Tout est écrit ici : le solveur linéaire, la recherche du
-//   vecteur propre, et la mesure d'erreur qui dit si l'on peut y croire.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkArCalibration.cpp
+ * @brief Homographie par vue, puis résolution de la matrice de l'objectif par la
+ *        méthode de Zhang. Tout est écrit ici : le solveur linéaire, la recherche du
+ *        vecteur propre, et la mesure d'erreur qui dit si l'on peut y croire.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKXR/AR/NkArCalibration.h"
 #include "NKLogger/NkLog.h"

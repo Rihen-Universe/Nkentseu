@@ -1,17 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkImageSequenceWriter.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Export d'une séquence d'images numérotées (frame_0001.png, frame_0002.png...), comme Blender.
  * @ingroup MediaModule
  * @note Chaque image RGB ou RGBA est encodée par un codec de NKImage (PNG, JPEG, BMP, TGA, QOI) puis écrite dans
  *       son propre fichier. Complète NkVideoWriter (fichiers vidéo) par le flux « rendu, puis séquence d'images ».
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

@@ -1,20 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file SupporterScene.h
+ * @brief Ecran SUPPORTER : permet au joueur de soutenir le developpeur (a.k.a. nous
+ * @details — Rihen) via 2 voies complementaires :
+ *            1) Partager le jeu (intent natif Android, navigator.share() Web, copie
+ *               clipboard sur desktop).
+ *            2) Don financier preset : 0$ / 1$ / 2$ / 5$ / 10$ + montant libre.
+ *               Chaque montant ouvre une URL hostee (rihen.example/donate?amount=X)
+ *               qui gere le multi-mode paiement (Mobile Money / Visa / PayPal / etc.)
+ *               cote serveur — voir [[pong-main-menu-supporter-todo]].
+ *
+ *          L'URL d'agregateur est un placeholder configurable. L'integration paiement
+ *          sera plug-and-play une fois que l'user a cree son compte marchand.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// SupporterScene.h
-// -----------------------------------------------------------------------------
-// Ecran SUPPORTER : permet au joueur de soutenir le developpeur (a.k.a. nous
-// — Rihen) via 2 voies complementaires :
-//   1) Partager le jeu (intent natif Android, navigator.share() Web, copie
-//      clipboard sur desktop).
-//   2) Don financier preset : 0$ / 1$ / 2$ / 5$ / 10$ + montant libre.
-//      Chaque montant ouvre une URL hostee (rihen.example/donate?amount=X)
-//      qui gere le multi-mode paiement (Mobile Money / Visa / PayPal / etc.)
-//      cote serveur — voir [[pong-main-menu-supporter-todo]].
-//
-// L'URL d'agregateur est un placeholder configurable. L'integration paiement
-// sera plug-and-play une fois que l'user a cree son compte marchand.
-// =============================================================================
 
 #include "Pong/UI/Scene.h"
 #include "NKCanvas/Renderer/Resources/NkTexture.h"

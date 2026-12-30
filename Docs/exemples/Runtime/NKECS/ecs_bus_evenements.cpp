@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemples compilés de la page a_compiler/NkGameplayEventBus.md : s'abonner et émettre (Emit), la file différée
-// (Queue, Drain, Clear, HasPending), la vie des abonnés (désabonnement, abonné qui se retire lui-même), la file
-// remplie par un autre fil, l'événement porteur d'un résultat, le canal seul (NkEventChannel) et les pièges.
-// Sortie comparée à ecs_bus_evenements.attendu.
+/**
+ * @file ecs_bus_evenements.cpp
+ * @brief Exemples compilés de la page a_compiler/NkGameplayEventBus.md : s'abonner et émettre (Emit), la file différée
+ *        (Queue, Drain, Clear, HasPending), la vie des abonnés (désabonnement, abonné qui se retire lui-même), la file
+ *        remplie par un autre fil, l'événement porteur d'un résultat, le canal seul (NkEventChannel) et les pièges.
+ * @details Sortie comparée à ecs_bus_evenements.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKECS/Events/NkGameplayEventBus.h"
 #include "NKECS/World/NkWorld.h"

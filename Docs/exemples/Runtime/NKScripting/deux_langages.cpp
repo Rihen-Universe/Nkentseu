@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKScripting) : le MÊME code C++ pilote une classe écrite en Lua puis en Python.
-// Les natives, le chargement, la création d'une instance, l'appel par nom, la méthode absente et l'erreur passent par
-// la seule interface NkScriptMachine. Compilé et exécuté à chaque construction de la documentation ; sa sortie est
-// comparée à deux_langages.attendu.
+/**
+ * @file deux_langages.cpp
+ * @brief Exemple de la documentation (NKScripting) : le MÊME code C++ pilote une classe écrite en Lua puis en Python.
+ * @details Les natives, le chargement, la création d'une instance, l'appel par nom, la méthode absente et l'erreur passent par
+ *          la seule interface NkScriptMachine. Compilé et exécuté à chaque construction de la documentation ; sa sortie est
+ *          comparée à deux_langages.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKScripting/NkScriptMachine.h"
 #include "NKContainers/String/NkPrint.h"

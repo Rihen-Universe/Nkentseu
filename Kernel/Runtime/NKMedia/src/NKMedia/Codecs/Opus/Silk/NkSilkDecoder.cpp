@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Opus/Silk/NkSilkDecoder.cpp
-// Port fidèle de libopus (decode_frame.c + decode_parameters.c).
-// =============================================================================
+/**
+ * @file NkSilkDecoder.cpp
+ * @brief Port fidèle de libopus (decode_frame.c + decode_parameters.c).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSilkDecoder.h"
 #include "NkSilkMath.h"
 #include "NkSilkGains.h"

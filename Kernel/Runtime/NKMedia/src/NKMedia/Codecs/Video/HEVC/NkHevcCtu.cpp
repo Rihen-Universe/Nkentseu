@@ -1,32 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Video/HEVC/NkHevcCtu.cpp — briques 5+6 : slice_segment_data()
-// INTRA, du CABAC jusqu'aux PIXELS.
-// -----------------------------------------------------------------------------
-// Brique 5 (parse) : sao() (§7.3.8.3), coding_quadtree (§7.3.8.4), coding_unit
-// intra (§7.3.8.5, modes luma via MPM §8.4.2 — le SCAN des résidus dépend du
-// mode), transform_tree (§7.3.8.8), cu_qp_delta (§7.3.8.10), residual_coding
-// (§7.3.8.11 complet), WPP (§9.3.1). Validation structurelle type tiles VP9.
-//
-// Brique 6 (reconstruction) : dérivation du QP par groupe de quantification
-// (§8.6.1, chroma via table 4:2:0), déquant (§8.6.3), transformées inverses
-// (DST 4×4 luma intra + DCT 4-32 en deux passes avec écrêtage 16 bits, §8.6.4),
-// prédiction intra 35 modes (§8.4.4.2 : référence + substitution, lissage
-// [1 2 1] + lissage fort 32×32, Planar/DC/angulaire + filtres de bord) et
-// reconstruction par TU. Validation PIXELS vs ffmpeg sur flux SANS déblocage/
-// SAO (les filtres en boucle = briques suivantes).
-//
-// Dérivations de contexte et ordre des opérations alignés sur la référence
-// ffmpeg (libavcodec/hevc/{cabac,dsp_template,pred_template}.c, validée
-// bit-exacte) ; tables de scan GÉNÉRÉES par le procédé normatif §6.5.3
-// (vérifié identique aux tables ffmpeg par script).
-//
-// Restrictions (refus propre, briques suivantes) : slices P/B, tuiles, PCM,
-// 4:2:2/4:4:4, scaling lists.
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkHevcCtu.cpp
+ * @brief briques 5+6 : slice_segment_data()
+ *        INTRA, du CABAC jusqu'aux PIXELS.
+ * @details Brique 5 (parse) : sao() (§7.3.8.3), coding_quadtree (§7.3.8.4), coding_unit
+ *          intra (§7.3.8.5, modes luma via MPM §8.4.2 — le SCAN des résidus dépend du
+ *          mode), transform_tree (§7.3.8.8), cu_qp_delta (§7.3.8.10), residual_coding
+ *          (§7.3.8.11 complet), WPP (§9.3.1). Validation structurelle type tiles VP9.
+ *
+ *          Brique 6 (reconstruction) : dérivation du QP par groupe de quantification
+ *          (§8.6.1, chroma via table 4:2:0), déquant (§8.6.3), transformées inverses
+ *          (DST 4×4 luma intra + DCT 4-32 en deux passes avec écrêtage 16 bits, §8.6.4),
+ *          prédiction intra 35 modes (§8.4.4.2 : référence + substitution, lissage
+ *          [1 2 1] + lissage fort 32×32, Planar/DC/angulaire + filtres de bord) et
+ *          reconstruction par TU. Validation PIXELS vs ffmpeg sur flux SANS déblocage/
+ *          SAO (les filtres en boucle = briques suivantes).
+ *
+ *          Dérivations de contexte et ordre des opérations alignés sur la référence
+ *          ffmpeg (libavcodec/hevc/{cabac,dsp_template,pred_template}.c, validée
+ *          bit-exacte) ; tables de scan GÉNÉRÉES par le procédé normatif §6.5.3
+ *          (vérifié identique aux tables ffmpeg par script).
+ *
+ *          Restrictions (refus propre, briques suivantes) : slices P/B, tuiles, PCM,
+ *          4:2:2/4:4:4, scaling lists.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Video/HEVC/NkHevcDecoder.h"
 #include "NKMedia/Codecs/Video/HEVC/NkHevcCabac.h"
 #include "NKPlatform/NkCPUFeatures.h"

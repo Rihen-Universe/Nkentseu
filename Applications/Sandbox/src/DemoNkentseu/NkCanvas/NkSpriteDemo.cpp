@@ -1,14 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkSpriteDemo.cpp — Demo SPRITES NKCanvas (style SFML)
-// -----------------------------------------------------------------------------
-// La texture est generee PROCEDURALEMENT via NkImage (dessin CPU : FillRect /
-// FillCircle / DrawLine), uploadee en NkTexture, puis affichee par des NkSprite
-// (SetPosition/Rotation/Scale/Origin/Color) qui orbitent et tournent.
-// Aucun fichier image externe, aucun NKUI.
-//
-//   NkSpriteDemo.exe --backend=dx11   (vk / dx11 / dx12 / sw / opengl)
-// =============================================================================
+/**
+ * @file NkSpriteDemo.cpp
+ * @brief Demo SPRITES NKCanvas (style SFML)
+ * @details La texture est generee PROCEDURALEMENT via NkImage (dessin CPU : FillRect /
+ *          FillCircle / DrawLine), uploadee en NkTexture, puis affichee par des NkSprite
+ *          (SetPosition/Rotation/Scale/Origin/Color) qui orbitent et tournent.
+ *          Aucun fichier image externe, aucun NKUI.
+ *
+ *            NkSpriteDemo.exe --backend=dx11   (vk / dx11 / dx12 / sw / opengl)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"
 #include "NKWindow/Core/NkWindowConfig.h"

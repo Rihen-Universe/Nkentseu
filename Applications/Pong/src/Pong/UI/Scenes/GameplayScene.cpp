@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// GameplayScene.cpp
-// -----------------------------------------------------------------------------
-// Implementation — reproduit 1:1 le comportement de docs/02_terrain_de_jeu_1v1.html
-// (sans obstacles ni power-ups dans cette tranche minimale).
-// =============================================================================
+/**
+ * @file GameplayScene.cpp
+ * @brief Implementation — reproduit 1:1 le comportement de docs/02_terrain_de_jeu_1v1.html
+ *        (sans obstacles ni power-ups dans cette tranche minimale).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "GameplayScene.h"
 #include "SelectMatchConfigScene.h"

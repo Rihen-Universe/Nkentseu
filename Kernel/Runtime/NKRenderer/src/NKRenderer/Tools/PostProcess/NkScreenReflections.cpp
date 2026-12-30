@@ -1,12 +1,13 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkScreenReflections.cpp — (20/11/2026) les passes de preparation des reflets dans l'ecran.
-// Voir NkScreenReflections.h et Include/NkSsr.glsli. Le motif est celui du mode film
-// (NkPostProcessStack::RunFilmInPass) : un triangle plein ecran, un jeu de descripteurs a soi, des constantes poussees,
-// un pipeline cree a la demande.
-// =============================================================================
+/**
+ * @file NkScreenReflections.cpp
+ * @brief (20/11/2026) les passes de preparation des reflets dans l'ecran.
+ * @details Voir NkScreenReflections.h et Include/NkSsr.glsli. Le motif est celui du mode film
+ *          (NkPostProcessStack::RunFilmInPass) : un triangle plein ecran, un jeu de descripteurs a soi, des constantes poussees,
+ *          un pipeline cree a la demande.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkScreenReflections.h"
 #include "NKRenderer/Core/NkResources.h"
 #include "NKRenderer/Shader/NkShaderLibrary.h"

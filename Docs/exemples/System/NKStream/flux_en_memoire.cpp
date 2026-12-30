@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKStream) : NkBinaryStream, un flux d'octets en mémoire (écrire, se replacer, relire, grandir).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à flux_en_memoire.attendu.
+/**
+ * @file flux_en_memoire.cpp
+ * @brief Exemple de la documentation (NKStream) : NkBinaryStream, un flux d'octets en mémoire (écrire, se replacer, relire, grandir).
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à flux_en_memoire.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKStream/NkBinaryStream.h"
 #include "NKCore/NkTypes.h"

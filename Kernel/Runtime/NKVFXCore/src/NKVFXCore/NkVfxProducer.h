@@ -1,24 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkVfxProducer.h : le producteur de particules sans hôte ; il lit un effet .nkvfx et avance par pas fixe.
-
 /**
  * @file NkVfxProducer.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le producteur sans hôte : une description .nkvfx, une mémoire fournie, des pas fixes de 1/60 s, des
- * particules.
+ *        particules.
  * @defgroup VfxProducer Producteur de particules
  * @ingroup NKVFXCore
  *
- * Ni ECS, ni scène, ni GPU. Il porte les courbes sur la vie (NkVfxCurve.h), les images animées (NkVfxFlipbook.h) et
- * les sous-émetteurs. Déterministe au bit : même description, mêmes octets, quel que soit le découpage du temps.
- * Plafonné et compté : chaque naissance refusée a son compteur. Sans allocation. Repère : celui de NkVfxPreview.h.
- *
+ *          Ni ECS, ni scène, ni GPU. Il porte les courbes sur la vie (NkVfxCurve.h), les images animées (NkVfxFlipbook.h) et
+ *          les sous-émetteurs. Déterministe au bit : même description, mêmes octets, quel que soit le découpage du temps.
+ *          Plafonné et compté : chaque naissance refusée a son compteur. Sans allocation. Repère : celui de NkVfxPreview.h.
  * @note Le détail (le tirage par indice de naissance, les chaînes de sous-émetteurs, les plafonds) :
  *       Docs/reference/fr/NKVFXCore/NkVfxProducer.md. Banc : tests/test_producer.cpp (critères P1 à P6).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

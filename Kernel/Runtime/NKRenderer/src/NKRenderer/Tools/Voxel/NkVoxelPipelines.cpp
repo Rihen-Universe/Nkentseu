@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkVoxelPipelines.cpp
+ * @brief NKRenderer v5.0  (Tools/Voxel/)
+ *        Pipelines compute via NkComputeContext::GetOrCompileGLSL (cache interne).
+ *        Les kernels embarques refletent shaders/VK/voxel_*.comp.vk.glsl.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-// =============================================================================
-// NkVoxelPipelines.cpp  — NKRenderer v5.0  (Tools/Voxel/)
-// Pipelines compute via NkComputeContext::GetOrCompileGLSL (cache interne).
-// Les kernels embarques refletent shaders/VK/voxel_*.comp.vk.glsl.
-// =============================================================================
 #include "NKRenderer/Tools/Voxel/NkVoxelPipelines.h"
 #include "NKRHI/Core/NkComputeContext.h"
 

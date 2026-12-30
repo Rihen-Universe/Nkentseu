@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemples compilés de la page a_compiler/NkTypeRegistry.md : enregistrement manuel (Register, SetName, Get),
-// la macro NK_COMPONENT, et NkComponentMask (Set, Has, ForEach, ContainsAll, HasAny, Hash).
-// Sortie comparée à ecs_registre_types.attendu.
+/**
+ * @file ecs_registre_types.cpp
+ * @brief Exemples compilés de la page a_compiler/NkTypeRegistry.md : enregistrement manuel (Register, SetName, Get),
+ *        la macro NK_COMPONENT, et NkComponentMask (Set, Has, ForEach, ContainsAll, HasAny, Hash).
+ *        Sortie comparée à ecs_registre_types.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKECS/Core/NkTypeRegistry.h"
 #include "NKCore/NkTypes.h"

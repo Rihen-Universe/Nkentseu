@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : NkLogMessage, d'après les fragments de NkLogMessage.h
-// (a_compiler/NkLogMessage.md) rendus compilables : construction, source du message, conversion du temps, réserve de
-// messages, filtrage, écriture et relecture binaire.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à message_journal.attendu.
-// Les instants sont fixés à la main : l'heure réelle ne peut pas figurer dans une sortie comparée.
+/**
+ * @file message_journal.cpp
+ * @brief Exemple de la documentation (NKLogger) : NkLogMessage, d'après les fragments de NkLogMessage.h
+ *        (a_compiler/NkLogMessage.md) rendus compilables : construction, source du message, conversion du temps, réserve de
+ *        messages, filtrage, écriture et relecture binaire.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à message_journal.attendu.
+ *          Les instants sont fixés à la main : l'heure réelle ne peut pas figurer dans une sortie comparée.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLogMessage.h"
 #include "NKLogger/NkLogLevel.h"

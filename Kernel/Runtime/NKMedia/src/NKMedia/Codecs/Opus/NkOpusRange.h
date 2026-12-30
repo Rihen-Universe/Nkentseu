@@ -1,17 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkOpusRange.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le codeur entropique d'Opus (RFC 6716, §4.1) : le décodeur, et l'encodeur qui sert aux allers-retours de
  *        vérification.
  * @ingroup MediaModule
  * @note Logique de libopus (entdec.c, entenc.c), réécrite. Les noms de champs suivent ceux de la référence.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

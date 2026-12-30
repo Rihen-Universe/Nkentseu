@@ -1,26 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Demo6_HierarchicalMaterials.cpp  — M.4 : Hierarchical Material Instances
-//
-// Demontre le mecanisme parent/enfants des materiaux (style UE5 MID + Parent) :
-//   - 1 sphere PARENT au centre (PBR Metal, couleur cyclable au clavier).
-//   - 3 spheres ENFANTS autour du parent :
-//       * child A (gauche)  : herite TOUT  → suit le parent en live
-//       * child B (droite)  : override albedo (toujours bleu, ignore parent)
-//       * child C (avant)   : override metallic+roughness (mat plastique fixe)
-//                             mais suit la couleur du parent (heritage partiel)
-//   - 1 petit-enfant (small ball au-dessus du child A) qui herite de child A
-//     (= profondeur 2 dans la hierarchie).
-//
-// Controles :
-//   1-7  : cycle couleur albedo du parent (propage a child A et C, pas B)
-//   M    : toggle parent->metallic (0/1) (propage a A et B, pas C)
-//   R    : reset override albedo sur child B (re-link au parent)
-//   Y    : reset override metallic+roughness sur child C
-//   V    : VSync log only
-//
-// Camera : LEFT-drag rotate | wheel zoom | WASD/fleches pan | T:auto-orbit
-// =============================================================================
+/**
+ * @file Demo6_HierarchicalMaterials.cpp
+ * @brief M.4 : Hierarchical Material Instances
+ * @details Demontre le mecanisme parent/enfants des materiaux (style UE5 MID + Parent) :
+ *            - 1 sphere PARENT au centre (PBR Metal, couleur cyclable au clavier).
+ *            - 3 spheres ENFANTS autour du parent :
+ *                * child A (gauche)  : herite TOUT  → suit le parent en live
+ *                * child B (droite)  : override albedo (toujours bleu, ignore parent)
+ *                * child C (avant)   : override metallic+roughness (mat plastique fixe)
+ *                                      mais suit la couleur du parent (heritage partiel)
+ *            - 1 petit-enfant (small ball au-dessus du child A) qui herite de child A
+ *              (= profondeur 2 dans la hierarchie).
+ *
+ *          Controles :
+ *            1-7  : cycle couleur albedo du parent (propage a child A et C, pas B)
+ *            M    : toggle parent->metallic (0/1) (propage a A et B, pas C)
+ *            R    : reset override albedo sur child B (re-link au parent)
+ *            Y    : reset override metallic+roughness sur child C
+ *            V    : VSync log only
+ *
+ *          Camera : LEFT-drag rotate | wheel zoom | WASD/fleches pan | T:auto-orbit
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 #include "DemoCamera.h"
 #include "NKRenderer/Materials/NkMaterial.h"

@@ -1,12 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresProcedurales.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Les generateurs de matieres (voir l'en-tete). Aucune bibliotheque standard :
-// le bruit, l'arrondi et l'encodage sRGB sont ecrits ici.
+/**
+ * @file NkMatieresProcedurales.cpp
+ * @brief Les generateurs de matieres (voir l'en-tete). Aucune bibliotheque standard :
+ *        le bruit, l'arrondi et l'encodage sRGB sont ecrits ici.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h"
 #include "NKImage/Core/NkImage.h"

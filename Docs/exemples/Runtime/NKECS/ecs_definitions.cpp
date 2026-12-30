@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemples compilés de la page a_compiler/NkECSDefines.md : NkEntityId (validité, Pack, Unpack, Invalid),
-// NkSpan et les macros NKECS_ASSERT / NKECS_UNREACHABLE. Sortie comparée à ecs_definitions.attendu.
+/**
+ * @file ecs_definitions.cpp
+ * @brief Exemples compilés de la page a_compiler/NkECSDefines.md : NkEntityId (validité, Pack, Unpack, Invalid),
+ *        NkSpan et les macros NKECS_ASSERT / NKECS_UNREACHABLE. Sortie comparée à ecs_definitions.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKECS/NkECSDefines.h"
 #include "NKCore/NkTypes.h"

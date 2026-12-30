@@ -1,22 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// SupporterScene.cpp
-// -----------------------------------------------------------------------------
-// Ecran SUPPORTER complet :
-//   - Storytelling (vision de l'ecosysteme NKENTSEU : NOGE engine, JENGA build,
-//     et les jeux comme Pong)
-//   - Bouton PARTAGER (intent natif a brancher)
-//   - 6 montants preset de don (USD)
-//   - PAIEMENT DIRECT : identifiants Orange Money / Mobile Money / Wave / PayPal
-//     que le joueur peut copier pour faire un virement manuel
-//   - RESEAUX SOCIAUX : 5 cards (LinkedIn, GitHub, Facebook, Instagram, X)
-//
-// Tout est sur une zone scrollable verticalement (le contenu deborde sur mobile
-// portrait). Header (RETOUR + titre) est sticky en haut.
-//
-// Tous les liens et numeros sont des PLACEHOLDERS — a remplacer par les vrais
-// identifiants de l'user avant publication.
-// =============================================================================
+/**
+ * @file SupporterScene.cpp
+ * @brief Ecran SUPPORTER complet :
+ *        - Storytelling (vision de l'ecosysteme NKENTSEU : NOGE engine, JENGA build,
+ *        et les jeux comme Pong)
+ *        - Bouton PARTAGER (intent natif a brancher)
+ *        - 6 montants preset de don (USD)
+ *        - PAIEMENT DIRECT : identifiants Orange Money / Mobile Money / Wave / PayPal
+ *        que le joueur peut copier pour faire un virement manuel
+ *        - RESEAUX SOCIAUX : 5 cards (LinkedIn, GitHub, Facebook, Instagram, X)
+ * @details Tout est sur une zone scrollable verticalement (le contenu deborde sur mobile
+ *          portrait). Header (RETOUR + titre) est sticky en haut.
+ *
+ *          Tous les liens et numeros sont des PLACEHOLDERS — a remplacer par les vrais
+ *          identifiants de l'user avant publication.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "SupporterScene.h"
 #include "Pong/Render/GLRenderer2D.h"

@@ -1,22 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file SelectMatchConfigScene.h
+ * @brief Ecran fusionne (difficulte IA + obstacles + futur power-ups) intercale dans
+ * @details le flow JOUER apres SelectMode. Affichage conditionnel :
+ *            - section "Difficulte IA"  : uniquement si mode = VsAI ou IAvsAI
+ *            - section "Obstacles"      : toujours (8 toggles)
+ *
+ *          Layout : zone scrollable verticale (drag tactile / molette / fleches) avec
+ *          bouton "LANCER LA PARTIE" sticky en bas. Le bouton reste accessible meme si
+ *          le contenu deborde verticalement.
+ *
+ *          Apres validation :
+ *            - settings->difficulty = niveau choisi (si section visible)
+ *            - settings->obsActive[8] = etat des toggles
+ *            - Replace par GameplayScene.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// SelectMatchConfigScene.h
-// -----------------------------------------------------------------------------
-// Ecran fusionne (difficulte IA + obstacles + futur power-ups) intercale dans
-// le flow JOUER apres SelectMode. Affichage conditionnel :
-//   - section "Difficulte IA"  : uniquement si mode = VsAI ou IAvsAI
-//   - section "Obstacles"      : toujours (8 toggles)
-//
-// Layout : zone scrollable verticale (drag tactile / molette / fleches) avec
-// bouton "LANCER LA PARTIE" sticky en bas. Le bouton reste accessible meme si
-// le contenu deborde verticalement.
-//
-// Apres validation :
-//   - settings->difficulty = niveau choisi (si section visible)
-//   - settings->obsActive[8] = etat des toggles
-//   - Replace par GameplayScene.
-// =============================================================================
 
 #include "Pong/UI/Scene.h"
 

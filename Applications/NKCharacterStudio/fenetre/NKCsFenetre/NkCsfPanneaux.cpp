@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// La vue 3D et les reglages de la fenetre du studio (voir NkCsfPanneaux.h).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsfPanneaux.cpp
+ * @brief La vue 3D et les reglages de la fenetre du studio (voir NkCsfPanneaux.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCsFenetre/NkCsfPanneaux.h"
 
 #include "NKCore/Text/NkSnprintf.h"

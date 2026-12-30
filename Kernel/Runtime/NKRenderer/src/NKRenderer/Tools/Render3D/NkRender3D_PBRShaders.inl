@@ -1,18 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkRender3D_PBRShaders.inl
  * @brief Les nuanceurs PBR OpenGL embarqués dans le code, copies tenues à la main de pbr.vert et pbr.frag.
+ * @details Shaders PBR embarques en raw string pour eviter une dependance file-system.
+ *          Contenu identique a Kernel/Runtime/NKRenderer/src/NKRenderer/Shaders/PBR/GL/{pbr.vert,pbr.frag}.gl.glsl
+ *          (gardes en sync manuellement pour l'instant).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkRender3D_PBRShaders.inl
-// Shaders PBR embarques en raw string pour eviter une dependance file-system.
-// Contenu identique a Kernel/Runtime/NKRenderer/src/NKRenderer/Shaders/PBR/GL/{pbr.vert,pbr.frag}.gl.glsl
-// (gardes en sync manuellement pour l'instant).
-// =============================================================================
 
 namespace {
 

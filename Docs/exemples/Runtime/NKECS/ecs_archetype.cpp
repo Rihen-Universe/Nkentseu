@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemples compilés de la page a_compiler/NkArchetype.md : un archétype fait à la main (AddEntity, GetComponent,
-// ForEachRow, RemoveEntity), la migration entre deux archétypes (MigrateFrom), NkEntityIndex (Allocate, SetRecord,
-// GetRecord, Free, générations) et l'accès direct aux tableaux (ComponentData, Entities).
-// Sortie comparée à ecs_archetype.attendu.
+/**
+ * @file ecs_archetype.cpp
+ * @brief Exemples compilés de la page a_compiler/NkArchetype.md : un archétype fait à la main (AddEntity, GetComponent,
+ *        ForEachRow, RemoveEntity), la migration entre deux archétypes (MigrateFrom), NkEntityIndex (Allocate, SetRecord,
+ *        GetRecord, Free, générations) et l'accès direct aux tableaux (ComponentData, Entities).
+ * @details Sortie comparée à ecs_archetype.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKECS/Storage/NkArchetype.h"
 #include "NKECS/Core/NkTypeRegistry.h"

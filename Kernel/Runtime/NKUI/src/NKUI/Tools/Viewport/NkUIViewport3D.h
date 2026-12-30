@@ -1,20 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUIViewport3D.h
+ * @brief Viewport 3D complet en mode immédiat : barre d'outils, vue 3D avec grille et gizmo, liste des objets,
+ *        détails et barre d'état.
+ * @ingroup NKUI
+ * @note Les zones et les commandes au clavier et à la souris, et l'ancien commentaire :
+ *       Docs/site/fr/nkentseu/manuel/runtime/nkui-viewport-3d.md.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKUI_NKUIVIEWPORT3D_H__
 #define __NKENTSEU_NKUI_NKUIVIEWPORT3D_H__
-
-/**
- * @file    NkUIViewport3D.h
- * @brief   Viewport 3D complet en mode immédiat : barre d'outils, vue 3D avec grille et gizmo, liste des objets,
- *          détails et barre d'état.
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @ingroup NKUI
- * @note    Les zones et les commandes au clavier et à la souris, et l'ancien commentaire :
- *          Docs/site/fr/nkentseu/manuel/runtime/nkui-viewport-3d.md.
- */
 
 #include "NKUI/NkUIContext.h"
 #include "NKUI/NkUIDrawList.h"

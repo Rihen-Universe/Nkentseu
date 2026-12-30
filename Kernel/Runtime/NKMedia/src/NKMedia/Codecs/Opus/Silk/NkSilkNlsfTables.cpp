@@ -1,10 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKMedia/Codecs/Opus/Silk/NkSilkNlsfTables.cpp
-// Codebooks NLSF NB/MB + WB — GÉNÉRÉS depuis libopus (tables_NLSF_CB_NB_MB.c,
-// tables_NLSF_CB_WB.c). Contenu numérique bit-exact (vérifié par diff). Ne pas
-// éditer à la main : régénérer depuis la référence.
-// =============================================================================
+/**
+ * @file NkSilkNlsfTables.cpp
+ * @brief Codebooks NLSF NB/MB + WB — GÉNÉRÉS depuis libopus (tables_NLSF_CB_NB_MB.c,
+ *        tables_NLSF_CB_WB.c). Contenu numérique bit-exact (vérifié par diff). Ne pas
+ *        éditer à la main : régénérer depuis la référence.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSilkNlsf.h"
 #include "NkSilkMath.h"
 #include "NKCore/NkTypes.h"

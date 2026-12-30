@@ -1,26 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NkUITheme.h
-// @Brief   Thème NkUI — couleurs, mesures, polices, animations.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// @Design
-//  NkUITheme contient TOUTES les valeurs visuelles de l'interface.
-//  Il peut être :
-//    - Construit manuellement (valeurs C++)
-//    - Chargé depuis un fichier JSON (via NkUIThemeJSON)
-//    - Hot-reloadé en runtime (NkUITheme::LoadJSON retourne un nouveau thème)
-//
-//  NkUIStyle est le style calculé d'un widget spécifique.
-//  Il hérite du thème mais peut être surchargé localement via NkUI::PushStyle().
-//
-//  ShapeOverride : l'utilisateur peut enregistrer un callback pour dessiner
-//  n'importe quel widget d'une façon entièrement personnalisée, sans toucher
-//  au reste du système.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkUITheme.h
+ * @brief Thème NkUI — couleurs, mesures, polices, animations.
+ * @details @Design
+ *          NkUITheme contient TOUTES les valeurs visuelles de l'interface.
+ *          Il peut être :
+ *            - Construit manuellement (valeurs C++)
+ *            - Chargé depuis un fichier JSON (via NkUIThemeJSON)
+ *            - Hot-reloadé en runtime (NkUITheme::LoadJSON retourne un nouveau thème)
+ *
+ *          NkUIStyle est le style calculé d'un widget spécifique.
+ *          Il hérite du thème mais peut être surchargé localement via NkUI::PushStyle().
+ *
+ *          ShapeOverride : l'utilisateur peut enregistrer un callback pour dessiner
+ *          n'importe quel widget d'une façon entièrement personnalisée, sans toucher
+ *          au reste du système.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

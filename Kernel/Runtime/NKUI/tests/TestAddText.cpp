@@ -1,22 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    TestAddText.cpp
-// @Brief   NkUIDrawList::AddText et AddTextWrapped dessinent le texte sur les calques d'un contexte initialisé.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-//  LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : AddText et AddTextWrapped étaient des bouchons vides. Les
-//  étiquettes que NkUIGizmo (axes, angles) et NkUIViewport3D (repère, faces du cube de vue) leur confient
-//  n'apparaissaient jamais.
-//
-//  CE QUE CE BANC MESURE : un NkUIContext initialisé (police intégrée). Sur son calque du dessus :
-//  1. AddText({10, 20}, "Gizmo X") ajoute des sommets, et le texte commence en haut à gauche de la position :
-//     son sommet le plus haut est entre y = 20 et y = 20 + un quart de la taille, le plus à gauche à x >= 10.
-//     Avant la correction : aucun sommet, rouge.
-//  2. AddTextWrapped({10, 60, 60, 100}, un texte long) ajoute des sommets. Avant : aucun, rouge.
-//  3. Une liste de dessin hors contexte (sans gestionnaire de polices) ne dessine rien et ne plante pas.
-// =============================================================================
+/**
+ * @file TestAddText.cpp
+ * @brief NkUIDrawList::AddText et AddTextWrapped dessinent le texte sur les calques d'un contexte initialisé.
+ * @details LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : AddText et AddTextWrapped étaient des bouchons vides. Les
+ *          étiquettes que NkUIGizmo (axes, angles) et NkUIViewport3D (repère, faces du cube de vue) leur confient
+ *          n'apparaissaient jamais.
+ *
+ *          CE QUE CE BANC MESURE : un NkUIContext initialisé (police intégrée). Sur son calque du dessus :
+ *          1. AddText({10, 20}, "Gizmo X") ajoute des sommets, et le texte commence en haut à gauche de la position :
+ *             son sommet le plus haut est entre y = 20 et y = 20 + un quart de la taille, le plus à gauche à x >= 10.
+ *             Avant la correction : aucun sommet, rouge.
+ *          2. AddTextWrapped({10, 60, 60, 100}, un texte long) ajoute des sommets. Avant : aucun, rouge.
+ *          3. Une liste de dessin hors contexte (sans gestionnaire de polices) ne dessine rien et ne plante pas.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkUIBanc.h"
 

@@ -1,19 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkVoxelSystem.cpp
+ * @brief NKRenderer v5.0  (Tools/Voxel/)
+ * @details Couche GPU completee via NkComputeContext (BeginPass/SetPipeline/
+ *          BindStorageTexture/PushConstants/Dispatch/UAVBarrier/EndPass). Le dispatch
+ *          d'edition est borne a la DIRTY BOX (cout proportionnel au volume edite).
+ *
+ *          ⚠️ Depend de la creation reelle des textures 3D (NkVoxelVolume::CreateTargets,
+ *             encore TODO) : tant que le volume n'est pas valide, mReady reste false et
+ *             les passes ne s'enregistrent pas. La passe Raymarch a besoin des cibles
+ *             G-buffer (integration NkDeferredPass) pour ecrire son resultat.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-// =============================================================================
-// NkVoxelSystem.cpp  — NKRenderer v5.0  (Tools/Voxel/)
-//
-// Couche GPU completee via NkComputeContext (BeginPass/SetPipeline/
-// BindStorageTexture/PushConstants/Dispatch/UAVBarrier/EndPass). Le dispatch
-// d'edition est borne a la DIRTY BOX (cout proportionnel au volume edite).
-//
-// ⚠️ Depend de la creation reelle des textures 3D (NkVoxelVolume::CreateTargets,
-//    encore TODO) : tant que le volume n'est pas valide, mReady reste false et
-//    les passes ne s'enregistrent pas. La passe Raymarch a besoin des cibles
-//    G-buffer (integration NkDeferredPass) pour ecrire son resultat.
-// =============================================================================
 #include "NKRenderer/Tools/Voxel/NkVoxelSystem.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKRenderer/Core/NkRenderGraph.h"

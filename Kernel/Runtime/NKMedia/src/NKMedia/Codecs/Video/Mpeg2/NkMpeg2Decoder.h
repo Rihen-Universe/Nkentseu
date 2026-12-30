@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkMpeg2Decoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Décodeur MPEG-2 Video (ISO/IEC 13818-2) écrit de zéro, sans ffmpeg.
  * @ingroup MediaModule
  * @note Extension du chemin MPEG-1 (mêmes codes de départ, VLC de base, IDCT et mouvement) avec ce qui est propre au
@@ -17,6 +9,8 @@
  *       entrelacées (prédiction de champ, PMV/2 § 7.6.3.1, DCT de champ § 6.3.17.1, figure 7-3), validé au bit près
  *       contre ffmpeg le 28/07/2026. Refusés proprement : FIELD PICTURES (jamais émises par l'encodeur mpeg2video de
  *       ffmpeg), dual-prime, et l'entrelacé en chroma autre que 4:2:0.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

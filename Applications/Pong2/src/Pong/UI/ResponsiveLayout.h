@@ -1,32 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file ResponsiveLayout.h
+ * @brief Helpers de layout responsive en POURCENTAGE de viewport.
+ * @details Principe : au lieu de positionner les elements UI en `px * uiScale`, on les
+ *          exprime en fraction de W (largeur viewport) ou H (hauteur viewport). Cela
+ *          garantit :
+ *            - Aucun debordement sur petits ecrans (le contenu se ramasse).
+ *            - Pas d'UI minuscule sur grand ecran (le contenu s'etale).
+ *            - Adaptation automatique au ratio (paysage / portrait).
+ *
+ *          Pattern d'utilisation :
+ *            const float btnW  = Pct::W(W, 0.30f, 200.0f, 420.0f);
+ *            const float btnH  = Pct::H(H, 0.075f, 38.0f, 70.0f);
+ *            const float gap   = Pct::H(H, 0.012f, 6.0f, 16.0f);
+ *            const float x     = W * 0.5f - btnW * 0.5f;     // centre
+ *            const float y     = H * 0.40f;                   // 40% du haut
+ *
+ *          Les clamps doux (min / max) evitent les degeneres aux extremes (ex: bouton
+ *          de 50px de large sur 4K, ou bouton de 800px de large sur ultrawide). Si on
+ *          ne veut pas de clamp, passer min=0 max=FLT_MAX.
+ *
+ *          Convention : on garde l'echelle de police (mScale via GetUIScale) parce que
+ *          les glyphes ne sont pas vectoriels mais des bitmaps d'atlas — ils ont besoin
+ *          d'un scale geometrique pour rester nets a grande resolution.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// ResponsiveLayout.h
-// -----------------------------------------------------------------------------
-// Helpers de layout responsive en POURCENTAGE de viewport.
-//
-// Principe : au lieu de positionner les elements UI en `px * uiScale`, on les
-// exprime en fraction de W (largeur viewport) ou H (hauteur viewport). Cela
-// garantit :
-//   - Aucun debordement sur petits ecrans (le contenu se ramasse).
-//   - Pas d'UI minuscule sur grand ecran (le contenu s'etale).
-//   - Adaptation automatique au ratio (paysage / portrait).
-//
-// Pattern d'utilisation :
-//   const float btnW  = Pct::W(W, 0.30f, 200.0f, 420.0f);
-//   const float btnH  = Pct::H(H, 0.075f, 38.0f, 70.0f);
-//   const float gap   = Pct::H(H, 0.012f, 6.0f, 16.0f);
-//   const float x     = W * 0.5f - btnW * 0.5f;     // centre
-//   const float y     = H * 0.40f;                   // 40% du haut
-//
-// Les clamps doux (min / max) evitent les degeneres aux extremes (ex: bouton
-// de 50px de large sur 4K, ou bouton de 800px de large sur ultrawide). Si on
-// ne veut pas de clamp, passer min=0 max=FLT_MAX.
-//
-// Convention : on garde l'echelle de police (mScale via GetUIScale) parce que
-// les glyphes ne sont pas vectoriels mais des bitmaps d'atlas — ils ont besoin
-// d'un scale geometrique pour rester nets a grande resolution.
-// =============================================================================
 
 #include "NKMath/NkFunctions.h"
 

@@ -1,33 +1,30 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKSCREENREFLECTIONS_H__
-#define __NKENTSEU_NKRENDERER_NKSCREENREFLECTIONS_H__
 /**
  * @file NkScreenReflections.h
  * @brief Les passes de préparation des reflets en espace écran (SSR), dont le rayon est marché dans le
  *        nuanceur PBR contre l'image précédente.
+ * @details (20/11/2026) LES REFLETS DANS L'ECRAN (SSR) : les passes de
+ *          preparation. Le rendu est en avant : le rayon du reflet se marche, DANS le nuanceur PBR (variante PBRSsr,
+ *          Include/NkSsr.glsli), contre l'IMAGE PRECEDENTE ; ces passes la preparent, apres la passe Geometry :
+ *            SsrPrep  : la scene HDR et sa profondeur materielle -> SsrCouleur (rgb = radiance, a = profondeur lineaire)
+ *            SsrNiv1-3: 4 x 4 texels du niveau d'en dessous -> un texel (rgb = moyenne, a = profondeur MINIMALE)
+ *          Les quatre cibles sont des cibles du graphe, gardees d'une image a l'autre comme l'historique du TAA ;
+ *          NkRendererImpl les declare, NkRender3D les lie aux bindings 32 a 35 du jeu global.
+ *          (20/11/2026) LA PASSE A PART (le chemin par defaut de NK_SSR=1 ; NK_SSR_ANCIEN=1 garde la
+ *          marche du -15 dans le nuanceur en avant) : la marche ne se fait plus dans le rendu, mais ici, apres la preparation :
+ *            SsrTrace  : DEMI-resolution ; la normale et la rugosite de la pre-passe SsrGeo (NkRender3D::FlushSsrGeo), la
+ *                        position de la profondeur ; la marche Hi-Z de NkSsr.glsli dans l'image COURANTE -> SsrTrace
+ *            SsrResolve: pleine resolution ; reconstruction bilaterale (profondeur, normale) + historique borne -> SsrRes
+ *            SsrStore  : SsrRes -> SsrHist (le meme nuanceur, en copie), lu par le rendu de l'image SUIVANTE (NkSsrLire.glsli)
+ *          Un bloc d'uniformes commun (PassBlock = Include/NkSsrPasse.glsli), un jeu et un tampon par appel (anneau).
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkScreenReflections.h — (20/11/2026) LES REFLETS DANS L'ECRAN (SSR) : les passes de
-// preparation. Le rendu est en avant : le rayon du reflet se marche, DANS le nuanceur PBR (variante PBRSsr,
-// Include/NkSsr.glsli), contre l'IMAGE PRECEDENTE ; ces passes la preparent, apres la passe Geometry :
-//   SsrPrep  : la scene HDR et sa profondeur materielle -> SsrCouleur (rgb = radiance, a = profondeur lineaire)
-//   SsrNiv1-3: 4 x 4 texels du niveau d'en dessous -> un texel (rgb = moyenne, a = profondeur MINIMALE)
-// Les quatre cibles sont des cibles du graphe, gardees d'une image a l'autre comme l'historique du TAA ;
-// NkRendererImpl les declare, NkRender3D les lie aux bindings 32 a 35 du jeu global.
-// (20/11/2026) LA PASSE A PART (le chemin par defaut de NK_SSR=1 ; NK_SSR_ANCIEN=1 garde la
-// marche du -15 dans le nuanceur en avant) : la marche ne se fait plus dans le rendu, mais ici, apres la preparation :
-//   SsrTrace  : DEMI-resolution ; la normale et la rugosite de la pre-passe SsrGeo (NkRender3D::FlushSsrGeo), la
-//               position de la profondeur ; la marche Hi-Z de NkSsr.glsli dans l'image COURANTE -> SsrTrace
-//   SsrResolve: pleine resolution ; reconstruction bilaterale (profondeur, normale) + historique borne -> SsrRes
-//   SsrStore  : SsrRes -> SsrHist (le meme nuanceur, en copie), lu par le rendu de l'image SUIVANTE (NkSsrLire.glsli)
-// Un bloc d'uniformes commun (PassBlock = Include/NkSsrPasse.glsli), un jeu et un tampon par appel (anneau).
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKSCREENREFLECTIONS_H__
+#define __NKENTSEU_NKRENDERER_NKSCREENREFLECTIONS_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKRHI/Core/NkIDevice.h"

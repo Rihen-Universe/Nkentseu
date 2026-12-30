@@ -1,28 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// test_curve.cpp : le banc des courbes et des dégradés sur la vie (critères C1 à C6).
-// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, 11/12/2026)
-// =============================================================================
-// LE BANC DES COURBES SUR LA VIE. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce binaire, et deux
-// contre-épreuves du CODE vivent dans NkVfxCurve.cpp (NK_WS_MUTATION) :
-//   C1 LES CLÉS AU BIT : à l'instant de chaque clé, les trois interpolations rendent la valeur de la clé, au bit
-//      (cinq clés retorses : 0,1, 0,7, -3,3, 1e-7, 123,456) ; le dégradé rend la couleur de chaque clé ;
-//      CONTRE-ÉPREUVE : vfx-courbe-segment-precedent le rougit ;
-//   C2 ENTRE LES CLÉS : linéaire de (0, 0) à (1, 2) : 0,5 à t = 0,25 ; lisse : 0,3125 (smoothstep(0,25) = 0,15625,
-//      exact) ; palier : 0 jusqu'à la clé suivante ; lisse sur un zigzag de quatre clés : aucun dépassement de ses
-//      deux clés et monotone dans chaque segment (1 001 échantillons) ; NÉGATIF : le linéaire au même instant n'est pas
-//      le lisse ; CONTRE-ÉPREUVE : vfx-courbe-lisse-lineaire le rougit ;
-//   C3 LES BORDS : avant la première clé, après la dernière, NaN, une clé seule, aucune clé (0) ;
-//   C4 LE DÉGRADÉ : composante par composante, arrondie au plus proche (00FF8040 -> FF00C0FF à mi-chemin :
-//      8080A0A0) ; un dégradé d'alpha seul ne touche pas le RGB ; palier ;
-//   C5 LA VALIDITÉ : trois courbes valides passent ; huit invalides sont refusées (aucune clé, neuf clés, instants
-//      décroissants, égaux, < 0, > 1, NaN, mode inconnu) ;
-//   C6 L'APERÇU : sizeCurve constante 2 double chaque rayon AU BIT ; constante 0 les éteint tous ; un dégradé
-//      d'une clé donne sa couleur à chaque point ; NÉGATIF : sans les modules, ni rayons nuls ni cette couleur.
-// =============================================================================
+/**
+ * @file test_curve.cpp
+ * @brief le banc des courbes et des dégradés sur la vie (critères C1 à C6).
+ *        (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, 11/12/2026)
+ * @details LE BANC DES COURBES SUR LA VIE. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce binaire, et deux
+ *          contre-épreuves du CODE vivent dans NkVfxCurve.cpp (NK_WS_MUTATION) :
+ *            C1 LES CLÉS AU BIT : à l'instant de chaque clé, les trois interpolations rendent la valeur de la clé, au bit
+ *               (cinq clés retorses : 0,1, 0,7, -3,3, 1e-7, 123,456) ; le dégradé rend la couleur de chaque clé ;
+ *               CONTRE-ÉPREUVE : vfx-courbe-segment-precedent le rougit ;
+ *            C2 ENTRE LES CLÉS : linéaire de (0, 0) à (1, 2) : 0,5 à t = 0,25 ; lisse : 0,3125 (smoothstep(0,25) = 0,15625,
+ *               exact) ; palier : 0 jusqu'à la clé suivante ; lisse sur un zigzag de quatre clés : aucun dépassement de ses
+ *               deux clés et monotone dans chaque segment (1 001 échantillons) ; NÉGATIF : le linéaire au même instant n'est pas
+ *               le lisse ; CONTRE-ÉPREUVE : vfx-courbe-lisse-lineaire le rougit ;
+ *            C3 LES BORDS : avant la première clé, après la dernière, NaN, une clé seule, aucune clé (0) ;
+ *            C4 LE DÉGRADÉ : composante par composante, arrondie au plus proche (00FF8040 -> FF00C0FF à mi-chemin :
+ *               8080A0A0) ; un dégradé d'alpha seul ne touche pas le RGB ; palier ;
+ *            C5 LA VALIDITÉ : trois courbes valides passent ; huit invalides sont refusées (aucune clé, neuf clés, instants
+ *               décroissants, égaux, < 0, > 1, NaN, mode inconnu) ;
+ *            C6 L'APERÇU : sizeCurve constante 2 double chaque rayon AU BIT ; constante 0 les éteint tous ; un dégradé
+ *               d'une clé donne sa couleur à chaque point ; NÉGATIF : sans les modules, ni rayons nuls ni cette couleur.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

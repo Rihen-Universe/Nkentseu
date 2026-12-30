@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkOpusDecoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le décodeur Opus complet (RFC 6716) : il lit l'octet TOC de chaque paquet et envoie chaque trame à CELT,
  *        à SILK ou aux deux (hybride).
  * @ingroup MediaModule
  * @note CELT seul (configurations 16 à 31) : NkCeltDecoder, à 48 kHz. SILK seul (0 à 11) : NkSilkTop puis
  *       NkSilkResampler vers 48 kHz. Hybride (12 à 15) : SILK pour la bande basse, CELT pour la bande haute, sur le
  *       même décodeur à plage. Sortie PCM int16 à 48 kHz, entrelacée en stéréo.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

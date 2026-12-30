@@ -1,21 +1,15 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKRENDERERIMPL_H__
-#define __NKENTSEU_NKRENDERER_NKRENDERERIMPL_H__
-// =============================================================================
-// NkRendererImpl.h  — NKRenderer v4.0
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Implémentation concrète de NkRenderer.
-// Possède tous les sous-systèmes. Thread-safe sur Init/Shutdown.
-// =============================================================================
 /**
  * @file NkRendererImpl.h
  * @brief L'implémentation concrète de NkRenderer, qui possède tous les sous-systèmes.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKRENDERERIMPL_H__
+#define __NKENTSEU_NKRENDERER_NKRENDERERIMPL_H__
 #include "NKRenderer/NkRenderer.h"
 #include "NkRenderGraph.h"
 #include "NkTextureLibrary.h"

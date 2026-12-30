@@ -1,8 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKUI) : la liste de dessin (NkUIDrawList.h), sans fenêtre ni carte graphique. Un
-// rectangle plein, puis un triangle dans un rectangle de découpe : on lit ce que la liste a produit (sommets, indices
-// et commandes), ce que reçoit un dorsal de rendu. Compilé et exécuté à chaque construction de la documentation ; sa
-// sortie est comparée à liste_de_dessin.attendu.
+/**
+ * @file liste_de_dessin.cpp
+ * @brief Exemple de la documentation (NKUI) : la liste de dessin (NkUIDrawList.h), sans fenêtre ni carte graphique. Un
+ *        rectangle plein, puis un triangle dans un rectangle de découpe : on lit ce que la liste a produit (sommets, indices
+ *        et commandes), ce que reçoit un dorsal de rendu. Compilé et exécuté à chaque construction de la documentation ; sa
+ *        sortie est comparée à liste_de_dessin.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKUI/NkUIDrawList.h"
 #include "NKContainers/String/NkPrint.h"
 

@@ -1,41 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkMaterialCollection.h
+ * @brief La collection de paramètres nommés partagés par plusieurs matériaux, dans un seul tampon uniforme global.
+ * @details NKRenderer Phase M.2
+ *
+ *          Material Parameter Collection (style Unreal MPC) : pool de parametres
+ *          NOMMES partages entre plusieurs materiaux. UN seul UBO global, plusieurs
+ *          shaders y referent. Un changement de param met a jour TOUS les materiaux
+ *          qui le lisent sans toucher leur instance.
+ *
+ *          Cas d'usage typiques :
+ *            - "GameTime" = float, anime les shaders sans uniform-par-instance
+ *            - "WindStrength" = float, animation foliage sur tous les materiaux feuilles
+ *            - "GlobalTint" = vec4, teinte globale (post-effect FX, hit feedback...)
+ *            - "SunColor" = vec3, partage entre PBR + foliage + atmosphere
+ *
+ *          Layout UBO std140, alignement vec4 pour chaque slot pour simplifier.
+ *          Limite : 64 params (1 KiB UBO). Suffisant pour la plupart des cas.
+ *
+ *          Binding : set=0 binding=25 (slot libre apres les cookies du NkRender3D).
+ *
+ *          Usage :
+ *            auto* mpc = renderer->GetMaterialCollection();
+ *            mpc->SetFloat("gameTime", ctx.totalTime);
+ *            mpc->SetVec4 ("globalTint", {1.f, 0.8f, 0.6f, 1.f});
+ *            // Bind automatique chaque frame (NkRender3D::UploadUBOs).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKMATERIALCOLLECTION_H__
 #define __NKENTSEU_NKRENDERER_NKMATERIALCOLLECTION_H__
-/**
- * @file NkMaterialCollection.h
- * @brief La collection de paramètres nommés partagés par plusieurs matériaux, dans un seul tampon uniforme global.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkMaterialCollection.h  — NKRenderer Phase M.2
-//
-// Material Parameter Collection (style Unreal MPC) : pool de parametres
-// NOMMES partages entre plusieurs materiaux. UN seul UBO global, plusieurs
-// shaders y referent. Un changement de param met a jour TOUS les materiaux
-// qui le lisent sans toucher leur instance.
-//
-// Cas d'usage typiques :
-//   - "GameTime" = float, anime les shaders sans uniform-par-instance
-//   - "WindStrength" = float, animation foliage sur tous les materiaux feuilles
-//   - "GlobalTint" = vec4, teinte globale (post-effect FX, hit feedback...)
-//   - "SunColor" = vec3, partage entre PBR + foliage + atmosphere
-//
-// Layout UBO std140, alignement vec4 pour chaque slot pour simplifier.
-// Limite : 64 params (1 KiB UBO). Suffisant pour la plupart des cas.
-//
-// Binding : set=0 binding=25 (slot libre apres les cookies du NkRender3D).
-//
-// Usage :
-//   auto* mpc = renderer->GetMaterialCollection();
-//   mpc->SetFloat("gameTime", ctx.totalTime);
-//   mpc->SetVec4 ("globalTint", {1.f, 0.8f, 0.6f, 1.f});
-//   // Bind automatique chaque frame (NkRender3D::UploadUBOs).
-// =============================================================================
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKContainers/Associative/NkHashMap.h"

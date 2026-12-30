@@ -1,16 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkOpenglAppleContext.mm — CONTEXTE NSOPENGL 4.1 CORE POUR LE DEVICE GL
-// (voir NkOpenglAppleContext.h). Compile sous ARC (nkobjcarc, NKRHI.jenga).
-//
-// REPLI : la VM macOS de GitHub n'a pas de GPU accelere pour OpenGL ; la
-// demande « acceleree » y est refusee. On redescend alors vers le rendu
-// logiciel d'Apple, toujours en 4.1 core (meme principe que NKCanvas). Le 3.2
-// core n'est PAS essaye : le device exige 4.1 (separate_shader_objects,
-// viewport_array, glClearDepthf...).
-// =============================================================================
+/**
+ * @file NkOpenglAppleContext.mm
+ * @brief CONTEXTE NSOPENGL 4.1 CORE POUR LE DEVICE GL
+ *        (voir NkOpenglAppleContext.h). Compile sous ARC (nkobjcarc, NKRHI.jenga).
+ * @details REPLI : la VM macOS de GitHub n'a pas de GPU accelere pour OpenGL ; la
+ *          demande « acceleree » y est refusee. On redescend alors vers le rendu
+ *          logiciel d'Apple, toujours en 4.1 core (meme principe que NKCanvas). Le 3.2
+ *          core n'est PAS essaye : le device exige 4.1 (separate_shader_objects,
+ *          viewport_array, glClearDepthf...).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 
 #if defined(NKENTSEU_PLATFORM_MACOS)

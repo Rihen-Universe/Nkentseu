@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/createur/NKCsCreateur/NkCsCartes.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//  Les cheveux en cartes tirees des meches (lot 2 du createur, 25/12/2026) : la methode est decrite dans NkCsCartes.h.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsCartes.cpp
+ * @brief Les cheveux en cartes tirees des meches (lot 2 du createur, 25/12/2026) : la methode est decrite dans NkCsCartes.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCsCreateur/NkCsCartes.h"
 
 #include "NKContainers/Sequential/NkVector.h"

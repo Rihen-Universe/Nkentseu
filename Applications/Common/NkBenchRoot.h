@@ -1,54 +1,49 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkBenchRoot.h
+ * @brief ANCRE DE DEPOT pour les bancs console. En-tete PUR : rien a lier.
+ * @details POURQUOI CE FICHIER EXISTE, ET POURQUOI IL N EST PAS DANS LE KERNEL
+ *            Un banc lit des ressources (`Resources/...`) et parfois sa propre reference.
+ *            Ces chemins se resolvent depuis la RACINE du worktree ; le repertoire de
+ *            lancement, lui, varie. Un banc lance d ailleurs rend « 0 OK / N FAIL » et
+ *            RESSEMBLE a un chargeur casse.
+ *
+ *            > Le symptome d un chemin non resolu est indiscernable de celui d un
+ *            > chargeur casse. Un verificateur diagnostiquera un defaut qui n existe pas,
+ *            > et le rediagnostiquera a chaque passe.
+ *
+ *            C est un utilitaire de TEST : il n a rien a faire dans le moteur. Il vit
+ *            donc a cote des bancs, en en-tete pur, sans cible de build.
+ *
+ *          ⚠️ POURQUOI PAS LA PARADE PRECEDENTE (essayer "", "../../", "../../../")
+ *            Elle a ete ecrite trois fois et elle etait FAUSSE dans une des trois copies :
+ *            elle n ancrait que les ressources, pas la reference du harnais. Mesure :
+ *            `--check` sortait en 2 depuis la racine et en 0 depuis le dossier du banc,
+ *            avec le MEME binaire. Et aucune des trois copies ne survivait a un
+ *            lancement depuis un repertoire hors du depot (mesure : code 1).
+ *            Trois copies d une meme regle divergent ; une seule ne peut pas.
+ *
+ *          CE QU ELLE FAIT
+ *            Remonte jusqu au marqueur `Nkentseu.jenga` depuis le repertoire courant,
+ *            PUIS depuis le repertoire du binaire (argv[0]) -- ce second essai est le
+ *            seul qui sauve un lancement hors du depot.
+ *
+ *          ⚠️ AUCUN REPLI. Si l ancre est introuvable, `NkBenchRootFound()` rend faux et
+ *            l appelant DOIT s arreter en erreur. Retomber sur des chemins relatifs
+ *            preserverait le succes en mesurant des fichiers absents -- c est le repli
+ *            qui ment, la forme qu on a deja payee ailleurs.
+ *
+ *          USAGE
+ *            #include "NkBenchRoot.h"
+ *            int main(int argc, char **argv) {
+ *                NkBenchRootInit(argc, argv);
+ *                if (!NkBenchRootFound()) { ...message...; return 3; }
+ *                ... NkBenchPath("Resources/Models/test/cube.usda") ...
+ *            }
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// -----------------------------------------------------------------------------
-// @File    NkBenchRoot.h
-// @Brief   ANCRE DE DEPOT pour les bancs console. En-tete PUR : rien a lier.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// POURQUOI CE FICHIER EXISTE, ET POURQUOI IL N EST PAS DANS LE KERNEL
-//   Un banc lit des ressources (`Resources/...`) et parfois sa propre reference.
-//   Ces chemins se resolvent depuis la RACINE du worktree ; le repertoire de
-//   lancement, lui, varie. Un banc lance d ailleurs rend « 0 OK / N FAIL » et
-//   RESSEMBLE a un chargeur casse.
-//
-//   > Le symptome d un chemin non resolu est indiscernable de celui d un
-//   > chargeur casse. Un verificateur diagnostiquera un defaut qui n existe pas,
-//   > et le rediagnostiquera a chaque passe.
-//
-//   C est un utilitaire de TEST : il n a rien a faire dans le moteur. Il vit
-//   donc a cote des bancs, en en-tete pur, sans cible de build.
-//
-// ⚠️ POURQUOI PAS LA PARADE PRECEDENTE (essayer "", "../../", "../../../")
-//   Elle a ete ecrite trois fois et elle etait FAUSSE dans une des trois copies :
-//   elle n ancrait que les ressources, pas la reference du harnais. Mesure :
-//   `--check` sortait en 2 depuis la racine et en 0 depuis le dossier du banc,
-//   avec le MEME binaire. Et aucune des trois copies ne survivait a un
-//   lancement depuis un repertoire hors du depot (mesure : code 1).
-//   Trois copies d une meme regle divergent ; une seule ne peut pas.
-//
-// CE QU ELLE FAIT
-//   Remonte jusqu au marqueur `Nkentseu.jenga` depuis le repertoire courant,
-//   PUIS depuis le repertoire du binaire (argv[0]) -- ce second essai est le
-//   seul qui sauve un lancement hors du depot.
-//
-// ⚠️ AUCUN REPLI. Si l ancre est introuvable, `NkBenchRootFound()` rend faux et
-//   l appelant DOIT s arreter en erreur. Retomber sur des chemins relatifs
-//   preserverait le succes en mesurant des fichiers absents -- c est le repli
-//   qui ment, la forme qu on a deja payee ailleurs.
-//
-// USAGE
-//   #include "NkBenchRoot.h"
-//   int main(int argc, char **argv) {
-//       NkBenchRootInit(argc, argv);
-//       if (!NkBenchRootFound()) { ...message...; return 3; }
-//       ... NkBenchPath("Resources/Models/test/cube.usda") ...
-//   }
-// -----------------------------------------------------------------------------
 
 #include "NKContainers/String/NkString.h"
 

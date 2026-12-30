@@ -1,13 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkVulkanAccel.cpp — (13/11/2026, plan RTX etape 1) LES STRUCTURES D'ACCELERATION du lancer de rayons materiel
-// (VK_KHR_acceleration_structure) : BLAS de triangles, TLAS d'instances, construites sur la carte et attendues.
-// Actives seulement si NkVulkanDesc.rayTracing est demande ET que la carte les a (CreateLogicalDevice) ; sinon
-// chaque appel repond comme NkIDevice : « non pris en charge » (poignee nulle, taille et adresse 0).
-// Le plan : PLAN_RTX_NKSL.md, hors du depot (etape 1).
-// =============================================================================
+/**
+ * @file NkVulkanAccel.cpp
+ * @brief (13/11/2026, plan RTX etape 1) LES STRUCTURES D'ACCELERATION du lancer de rayons materiel
+ *        (VK_KHR_acceleration_structure) : BLAS de triangles, TLAS d'instances, construites sur la carte et attendues.
+ * @details Actives seulement si NkVulkanDesc.rayTracing est demande ET que la carte les a (CreateLogicalDevice) ; sinon
+ *          chaque appel repond comme NkIDevice : « non pris en charge » (poignee nulle, taille et adresse 0).
+ *          Le plan : PLAN_RTX_NKSL.md, hors du depot (etape 1).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #ifdef NK_RHI_VK_ENABLED
 #include "NkVulkanDevice.h"
 #include "NKLogger/NkLog.h"

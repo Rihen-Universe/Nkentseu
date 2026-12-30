@@ -1,30 +1,27 @@
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKTEXTURELIBRARY_H__
-#define __NKENTSEU_NKRENDERER_NKTEXTURELIBRARY_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkTextureLibrary.h  — NKRenderer v5.0  (Core/)
-//
-// Bibliotheque de textures du renderer :
-//   - Chargement via NKImage (PNG/JPEG/BMP/TGA/HDR/QOI/GIF/WebP/SVG)
-//   - Cache par chemin avec ref-count
-//   - Generation de mipmaps via NkImage::Resize (LANCZOS3)
-//   - Cubemap : 6 fichiers separes ou SVG/cross layout
-//   - HDR : NK_ImagePixelFormat_RGB96_F decode -> upload vers RGBA16_FLOAT GPU
-//   - Render targets (color + depth)
-//   - Default textures (delegues vers NkResources)
-//   - Backend custom optionnel via NkImageLoaderFn
-// =============================================================================
 /**
  * @file NkTextureLibrary.h
  * @brief La bibliothèque de textures du renderer : chargement par NKImage, cache par chemin avec compte de
  *        références, mipmaps, cubemaps, HDR et cibles de rendu.
+ * @details NKRenderer v5.0  (Core/)
+ *
+ *          Bibliotheque de textures du renderer :
+ *            - Chargement via NKImage (PNG/JPEG/BMP/TGA/HDR/QOI/GIF/WebP/SVG)
+ *            - Cache par chemin avec ref-count
+ *            - Generation de mipmaps via NkImage::Resize (LANCZOS3)
+ *            - Cubemap : 6 fichiers separes ou SVG/cross layout
+ *            - HDR : NK_ImagePixelFormat_RGB96_F decode -> upload vers RGBA16_FLOAT GPU
+ *            - Render targets (color + depth)
+ *            - Default textures (delegues vers NkResources)
+ *            - Backend custom optionnel via NkImageLoaderFn
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKTEXTURELIBRARY_H__
+#define __NKENTSEU_NKRENDERER_NKTEXTURELIBRARY_H__
 #include "NkRendererTypes.h"
 #include "NkRendererResult.h"
 #include "NKRHI/Core/NkIDevice.h"

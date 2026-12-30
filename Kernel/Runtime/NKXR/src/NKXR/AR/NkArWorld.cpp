@@ -1,15 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkArWorld.cpp
-// =============================================================================
-// Description :
-//   Localisation de la caméra dans le monde depuis un marqueur connu, et
-//   extension de la carte par les marqueurs vus en même temps.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkArWorld.cpp
+ * @brief Localisation de la caméra dans le monde depuis un marqueur connu, et
+ *        extension de la carte par les marqueurs vus en même temps.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKXR/AR/NkArWorld.h"
 #include "NKLogger/NkLog.h"

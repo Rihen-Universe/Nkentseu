@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkVp9Decoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le décodeur VP9 écrit sans libvpx : superframes, en-têtes non compressé et compressé, trames clés et
  *        intra-only, trames inter, filtre de boucle, adaptation des probabilités d'une trame à l'autre.
  * @ingroup MediaModule
@@ -17,6 +9,8 @@
  *       boucle, trames inter) sont dans NkVp9Decoder.cpp et NkVideoReader s'en sert. Limites relevées dans le code :
  *       les références doivent avoir la taille de la trame (pas de mise à l'échelle) ; DecodeInterFrame suppose les
  *       trois références à la même résolution.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

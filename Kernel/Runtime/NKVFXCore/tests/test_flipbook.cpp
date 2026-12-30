@@ -1,27 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// test_flipbook.cpp : le banc des images animées d'une particule (critères I1 à I6).
-// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, 11/12/2026)
-// =============================================================================
-// LE BANC DES IMAGES ANIMÉES. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce binaire, et une
-// contre-épreuve du CODE vit dans NkVfxFlipbook.cpp (NK_WS_MUTATION) :
-//   I1 SUR LA VIE (4 x 2, cadence 0) : à l'âge 0 l'image 0, à âge/vie = (k + 0,5) / 8 l'image k, à la mort la 7 ;
-//      sur 1 000 âges croissants la suite ne recule jamais et montre les 8 images ; CONTRE-ÉPREUVE :
-//      vfx-images-decalee le rougit ;
-//   I2 LA CADENCE (10 images/s, 8 images) : 0,25 s -> 2 ; 1 s -> 2 en boucle, 7 sans boucle ; NÉGATIF : boucle et
-//      sans boucle diffèrent ;
-//   I3 LE HASARD : à cadence 0, l'image tirée est la même de la naissance à la mort ; 8 000 tirages (hachés) donnent
-//      chaque image de 1 000 +- 20 % fois ; NÉGATIF : sans hasard, toutes commencent à l'image 0 ;
-//   I4 LES CASES : 4 x 2, image 5 -> (0,25 ; 0,5)-(0,5 ; 1) exactement ; 3 x 3 (pas une puissance de deux) : le bord
-//      droit d'une case est le bord gauche de la suivante AU BIT, la planche va de 0 à 1 exactement ;
-//   I5 NOMBRE (4 x 4, 13 images) : jamais au-delà de la 12, la 12 à la mort ;
-//   I6 LA VALIDITÉ ET LE FORMAT : quatre modules fautifs refusés (0 colonne, 65 lignes, nombre > cases, cadence
-//      NaN) ; le texte « images » refusé dans un texte v1, accepté en v2 (NÉGATIF), et ses fautes refusées à leur
-//      ligne ; un module invalide ne s'écrit pas.
-// =============================================================================
+/**
+ * @file test_flipbook.cpp
+ * @brief le banc des images animées d'une particule (critères I1 à I6).
+ *        (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, 11/12/2026)
+ * @details LE BANC DES IMAGES ANIMÉES. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce binaire, et une
+ *          contre-épreuve du CODE vit dans NkVfxFlipbook.cpp (NK_WS_MUTATION) :
+ *            I1 SUR LA VIE (4 x 2, cadence 0) : à l'âge 0 l'image 0, à âge/vie = (k + 0,5) / 8 l'image k, à la mort la 7 ;
+ *               sur 1 000 âges croissants la suite ne recule jamais et montre les 8 images ; CONTRE-ÉPREUVE :
+ *               vfx-images-decalee le rougit ;
+ *            I2 LA CADENCE (10 images/s, 8 images) : 0,25 s -> 2 ; 1 s -> 2 en boucle, 7 sans boucle ; NÉGATIF : boucle et
+ *               sans boucle diffèrent ;
+ *            I3 LE HASARD : à cadence 0, l'image tirée est la même de la naissance à la mort ; 8 000 tirages (hachés) donnent
+ *               chaque image de 1 000 +- 20 % fois ; NÉGATIF : sans hasard, toutes commencent à l'image 0 ;
+ *            I4 LES CASES : 4 x 2, image 5 -> (0,25 ; 0,5)-(0,5 ; 1) exactement ; 3 x 3 (pas une puissance de deux) : le bord
+ *               droit d'une case est le bord gauche de la suivante AU BIT, la planche va de 0 à 1 exactement ;
+ *            I5 NOMBRE (4 x 4, 13 images) : jamais au-delà de la 12, la 12 à la mort ;
+ *            I6 LA VALIDITÉ ET LE FORMAT : quatre modules fautifs refusés (0 colonne, 65 lignes, nombre > cases, cadence
+ *               NaN) ; le texte « images » refusé dans un texte v1, accepté en v2 (NÉGATIF), et ses fautes refusées à leur
+ *               ligne ; un module invalide ne s'écrit pas.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

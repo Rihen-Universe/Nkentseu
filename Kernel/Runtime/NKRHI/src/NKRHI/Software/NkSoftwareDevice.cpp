@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkRHI_Device_SW.cpp — Software Rasterizer
-// =============================================================================
+/**
+ * @file NkSoftwareDevice.cpp
+ * @brief NkRHI_Device_SW.cpp — Software Rasterizer
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSoftwareDevice.h"
 #include "NkSoftwareCommandBuffer.h"
 #include "NKRHI/Core/NkGpuPolicy.h"

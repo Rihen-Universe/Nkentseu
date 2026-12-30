@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKPlan) : lire un plan écrit en texte, mesurer ses pièces, vérifier ses règles,
-// le réécrire, et voir un texte abîmé refusé. Compilé et exécuté à chaque construction de la documentation ; sa
-// sortie est comparée à maison.attendu.
+/**
+ * @file maison.cpp
+ * @brief Exemple de la documentation (NKPlan) : lire un plan écrit en texte, mesurer ses pièces, vérifier ses règles,
+ *        le réécrire, et voir un texte abîmé refusé. Compilé et exécuté à chaque construction de la documentation ; sa
+ *        sortie est comparée à maison.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlan/NkPlanDocument.h"
 #include "NKPlan/NkPlanSurfaces.h"

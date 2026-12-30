@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/src/NKCharacterStudio/NkCsLissage.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Le lissage par-dessus la cage (voir NkCsLissage.h).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsLissage.cpp
+ * @brief Le lissage par-dessus la cage (voir NkCsLissage.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCharacterStudio/NkCsLissage.h"
 
 #include "NKContainers/Sequential/NkVector.h"

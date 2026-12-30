@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkFluidVolumeStore.cpp — le registre des volumes de fluide (2026-09-06).
-// Voir NkFluidVolumeStore.h pour le partage des rôles et la sémantique du
-// déplacement. CPU pur : aucun device, aucun include de NKRHI.
-// =============================================================================
+/**
+ * @file NkFluidVolumeStore.cpp
+ * @brief le registre des volumes de fluide (2026-09-06).
+ *        Voir NkFluidVolumeStore.h pour le partage des rôles et la sémantique du
+ *        déplacement. CPU pur : aucun device, aucun include de NKRHI.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkFluidVolumeStore.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKTime/NkChrono.h" // en dernier (cf. NkVFXSystem.cpp : son namespace `time`)

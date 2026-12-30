@@ -1,18 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKPlanApp/NkPlanAppIlyana.h — « DEMANDER À ILYANA » (26/12/2026).
-//
-// Une phrase que les règles de NkPlanAppComprendre ne comprennent pas part chez le modèle choisi dans les réglages
-// PARTAGÉS des fournisseurs de la famille (NKConverse : un serveur local ou distant, un modèle local ; les mêmes
-// réglages que NkAnimaEditor, UnkenyEditor et NKCraft, dans <AppData>/Nkentseu/IA). Le modèle reçoit la description du
-// niveau montré (chaque pièce : identifiant, nom, type, mesures) et les quatre verbes de NKPlan ; il doit rendre UNE
-// ligne de verbe. Cette ligne est relue par NkPlanAppParseVerb, puis la chaîne d'avant ne change pas : essai sur une
-// copie du document, aperçu, « Accepter ». Rien ne change dans le plan avant « Accepter ».
-//
-// Le banc n'appelle jamais de modèle : NK_PLAN_IA_REPONSE donne une réponse écrite d'avance, qui passe par la MÊME
-// lecture (NkPlanAppIlyanaParse) ; aucune demande n'est confiée à NKConverse (demandes=0).
-// Contre-épreuves (NK_PLAN_DISPO_MUTATION) : ilyana_reponse_ignoree, ilyana_lecture_stricte, ilyana_applique_aussitot.
-// =============================================================================
+/**
+ * @file NkPlanAppIlyana.h
+ * @brief « DEMANDER À ILYANA » (26/12/2026).
+ * @details Une phrase que les règles de NkPlanAppComprendre ne comprennent pas part chez le modèle choisi dans les réglages
+ *          PARTAGÉS des fournisseurs de la famille (NKConverse : un serveur local ou distant, un modèle local ; les mêmes
+ *          réglages que NkAnimaEditor, UnkenyEditor et NKCraft, dans <AppData>/Nkentseu/IA). Le modèle reçoit la description du
+ *          niveau montré (chaque pièce : identifiant, nom, type, mesures) et les quatre verbes de NKPlan ; il doit rendre UNE
+ *          ligne de verbe. Cette ligne est relue par NkPlanAppParseVerb, puis la chaîne d'avant ne change pas : essai sur une
+ *          copie du document, aperçu, « Accepter ». Rien ne change dans le plan avant « Accepter ».
+ *
+ *          Le banc n'appelle jamais de modèle : NK_PLAN_IA_REPONSE donne une réponse écrite d'avance, qui passe par la MÊME
+ *          lecture (NkPlanAppIlyanaParse) ; aucune demande n'est confiée à NKConverse (demandes=0).
+ *          Contre-épreuves (NK_PLAN_DISPO_MUTATION) : ilyana_reponse_ignoree, ilyana_lecture_stricte, ilyana_applique_aussitot.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKPlanApp/NkPlanAppEtat.h"

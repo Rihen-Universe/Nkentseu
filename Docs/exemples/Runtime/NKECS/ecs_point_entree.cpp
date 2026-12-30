@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemples compilés de la page a_compiler/NKECS.md : le point d'entrée unique NKECS.h, un monde, une entité,
-// un système lancé par l'ordonnanceur, les alias du namespace nkentseu et NkIdOf.
-// Sortie comparée à ecs_point_entree.attendu.
+/**
+ * @file ecs_point_entree.cpp
+ * @brief Exemples compilés de la page a_compiler/NKECS.md : le point d'entrée unique NKECS.h, un monde, une entité,
+ *        un système lancé par l'ordonnanceur, les alias du namespace nkentseu et NkIdOf.
+ *        Sortie comparée à ecs_point_entree.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKECS/NKECS.h"
 #include "NKCore/NkTypes.h"

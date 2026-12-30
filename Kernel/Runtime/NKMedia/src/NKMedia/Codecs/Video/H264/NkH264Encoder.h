@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkH264Encoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'encodeur H.264 de base (ISO/IEC 14496-10), écrit sans ffmpeg : flux Annex-B (.h264, .264) ou MP4 et
  *        MOV, décodable par ffmpeg, VLC et les navigateurs.
  * @ingroup MediaModule
@@ -17,6 +9,8 @@
  *       Nkentseu (références lues : norme H.264, minih264 de lieff).
  *       Périmé au 24/12/2026 : l'ancien en-tête parlait d'une « brique 2b » toute IDR avec la chroma sans résidu
  *       (« le résidu chroma arrive en brique 2c/3 ») ; les images P et le résidu de chroma sont faits.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

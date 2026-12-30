@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Video/H264/NkH264Encoder.cpp — encodeur H.264 baseline (brique 2b).
-// SPS/PPS + slice IDR (I) + macroblocs I_16×16 (prédiction V/H/DC) + résidu luma
-// (DC Hadamard + AC 4×4) codé CAVLC + reconstruction pour la prédiction des voisins.
-// Chroma : prédiction seule (CBP chroma = 0). Réécrit à la sauce Nkentseu.
-// =============================================================================
+/**
+ * @file NkH264Encoder.cpp
+ * @brief encodeur H.264 baseline (brique 2b).
+ * @details SPS/PPS + slice IDR (I) + macroblocs I_16×16 (prédiction V/H/DC) + résidu luma
+ *          (DC Hadamard + AC 4×4) codé CAVLC + reconstruction pour la prédiction des voisins.
+ *          Chroma : prédiction seule (CBP chroma = 0). Réécrit à la sauce Nkentseu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Video/H264/NkH264Encoder.h"
 #include "NKMedia/Codecs/Video/H264/NkH264Transform.h"
 #include "NKMedia/Codecs/Video/H264/NkH264Cavlc.h"

@@ -1,17 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkShadowSystem.cpp  — NKRenderer v5.0
-//
-// Etat actuel : D.3b minimal — 1 cascade directional shadow map.
-//   - Atlas : NK_GPUFormat_D32_Float 1024x1024.
-//   - RenderShadowPasses calcule une lightVP orthographique fittee a une
-//     bounding sphere fixe de la scene (rayon 8 unites autour de l'origine,
-//     adapte a Demo3D). 4 cascades + frustum-fitting reel arriveront plus tard.
-//   - Le rendu shadow est delegue a NkRender3D::RenderShadowPass(cmd, lightVP)
-//     qui itere ses opaques castShadow=true avec son shadow pipeline.
-// =============================================================================
+/**
+ * @file NkShadowSystem.cpp
+ * @brief NKRenderer v5.0
+ * @details Etat actuel : D.3b minimal — 1 cascade directional shadow map.
+ *          - Atlas : NK_GPUFormat_D32_Float 1024x1024.
+ *          - RenderShadowPasses calcule une lightVP orthographique fittee a une
+ *            bounding sphere fixe de la scene (rayon 8 unites autour de l'origine,
+ *            adapte a Demo3D). 4 cascades + frustum-fitting reel arriveront plus tard.
+ *          - Le rendu shadow est delegue a NkRender3D::RenderShadowPass(cmd, lightVP)
+ *            qui itere ses opaques castShadow=true avec son shadow pipeline.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkShadowSystem.h"
 #include "NKRenderer/Mesh/NkMeshSystem.h"
 #include "NKRenderer/Materials/NkMaterialSystem.h"

@@ -1,37 +1,32 @@
+/**
+ * @file NkFluidGridRaymarch.h
+ * @brief Le rendu de volume d'une NkFluidGrid par marche de rayon, de l'avant vers l'arrière.
+ * @details MÉTHODE : intégration de l'équation du transfert radiatif le long du rayon,
+ *          en avant-vers-arrière (front-to-back), telle qu'elle est écrite chez
+ *          James T. KAJIYA & Brian P. VON HERZEN, « Ray Tracing Volume Densities »,
+ *          SIGGRAPH 1984, p. 165-174 : à chaque échantillon, une ABSORPTION
+ *          (transmittance exp(-sigma_t ds)) et une DIFFUSION simple (single scattering)
+ *          éclairée par UNE lumière, dont l'ombre interne est obtenue par une SECONDE
+ *          marche vers la lumière (le « shadow ray » du même article). La marche vers la
+ *          lumière est faite (`shadowMarch`, vraie par défaut) et son pas est plus grand
+ *          que celui de la marche principale — dit, pas caché.
+ *
+ *          ⚠️ CE QUE CE FICHIER EST, ET CE QU'IL N'EST PAS. C'est le rendu de RÉFÉRENCE,
+ *          sur CPU : il n'ouvre ni fenêtre ni device, il rend dans un tampon RGBA8 que
+ *          l'appelant écrit où il veut. C'est ce qui permet à un banc de JUGER DES PIXELS
+ *          sans GPU. Le portage sur NKRHI/NkSL (texture 3D + compute) n'est PAS fait ;
+ *          il est nommé, pas sous-entendu.
+ *
+ *          ZÉRO STL : NkVector, NKMath. Aucun std::.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKFLUIDGRIDRAYMARCH_H__
 #define __NKENTSEU_NKRENDERER_NKFLUIDGRIDRAYMARCH_H__
-/**
- * @file NkFluidGridRaymarch.h
- * @brief Le rendu de volume d'une NkFluidGrid par marche de rayon, de l'avant vers l'arrière.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkFluidGridRaymarch.h — RENDU DE VOLUME d'une NkFluidGrid par MARCHE DE RAYON.
-//
-// MÉTHODE : intégration de l'équation du transfert radiatif le long du rayon,
-// en avant-vers-arrière (front-to-back), telle qu'elle est écrite chez
-// James T. KAJIYA & Brian P. VON HERZEN, « Ray Tracing Volume Densities »,
-// SIGGRAPH 1984, p. 165-174 : à chaque échantillon, une ABSORPTION
-// (transmittance exp(-sigma_t ds)) et une DIFFUSION simple (single scattering)
-// éclairée par UNE lumière, dont l'ombre interne est obtenue par une SECONDE
-// marche vers la lumière (le « shadow ray » du même article). La marche vers la
-// lumière est faite (`shadowMarch`, vraie par défaut) et son pas est plus grand
-// que celui de la marche principale — dit, pas caché.
-//
-// ⚠️ CE QUE CE FICHIER EST, ET CE QU'IL N'EST PAS. C'est le rendu de RÉFÉRENCE,
-// sur CPU : il n'ouvre ni fenêtre ni device, il rend dans un tampon RGBA8 que
-// l'appelant écrit où il veut. C'est ce qui permet à un banc de JUGER DES PIXELS
-// sans GPU. Le portage sur NKRHI/NkSL (texture 3D + compute) n'est PAS fait ;
-// il est nommé, pas sous-entendu.
-//
-// ZÉRO STL : NkVector, NKMath. Aucun std::.
-// =============================================================================
 #include "NkFluidGrid.h"
 
 namespace nkentseu {

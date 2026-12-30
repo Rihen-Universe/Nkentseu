@@ -1,67 +1,64 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRHI_NKCOMPUTECONTEXT_H__
-#define __NKENTSEU_NKRHI_NKCOMPUTECONTEXT_H__
 /**
  * @file NkComputeContext.h
  * @brief Couche de calcul (compute) au-dessus du RHI : cache de pipelines, liaisons différées, répartitions 1D, 2D
  *        et 3D, barrières, soumission sur la file de calcul.
+ * @details Couche compute RHI de haut niveau — calculs massifs, IA, simulations.
+ *
+ *          NkComputeContext est la pièce manquante entre le RHI bas-niveau (Dispatch,
+ *          BindComputePipeline) et les systèmes utilisateurs (NkMLContext, particules,
+ *          physique, pathfinding, etc.).
+ *
+ *          Ce qu'il apporte :
+ *            • Cache de pipelines compute (clé string → NkPipelineHandle)
+ *              Évite de recompiler le même shader depuis NkML, les particules ET la physique.
+ *            • Dispatch helpers dimensionnels (1D, 2D, 3D) avec calcul auto des groupes.
+ *            • Descriptor helpers : BindBuffer / BindTexture → flush automatique avant Dispatch.
+ *            • Push constants typés (template).
+ *            • Barrières UAV et transitions de layout simplifiées.
+ *            • Soumission asynchrone sur queue compute dédiée (Vulkan / DX12).
+ *            • Statistiques par passe (nb dispatches, éléments traités, temps GPU).
+ *
+ *          Hiérarchie d'utilisation :
+ *
+ *            NkComputeContext       ← cette classe (couche intermédiaire)
+ *                ↑ utilise
+ *            NkIDevice + NkICommandBuffer   ← RHI bas-niveau
+ *                ↑ utilisé par
+ *            NkMLContext            ← intelligence artificielle / réseaux de neurones
+ *            NkParticleCompute      ← VFX GPU-driven
+ *            NkPhysicsGPU           ← simulation physique
+ *            NkPathfindingGPU       ← navigation massive
+ *
+ *          Usage typique :
+ *
+ *            // Initialisation (une fois)
+ *            NkComputeContext compute;
+ *            compute.Init(device);
+ *
+ *            // Chaque frame :
+ *            auto* cmd = device->CreateCommandBuffer(NK_COMPUTE);
+ *            cmd->Begin();
+ *            compute.BeginPass(cmd, {"Update Particles"});
+ *              compute.SetPipeline(compute.GetOrCreatePipeline("ptcl_update", shaderHandle));
+ *              compute.BindBuffer(0, particleBuffer);  // binding=0 → SSBO
+ *              compute.BindBuffer(1, deadListBuffer);  // binding=1 → SSBO
+ *              compute.PushConstants(NkParticleParams{dt, gravity, count});
+ *              compute.Dispatch1D(count, 256);
+ *              compute.UAVBarrier(particleBuffer);
+ *            compute.EndPass();
+ *            cmd->End();
+ *            NkFenceHandle fence = compute.SubmitAsync(cmd);
+ *            // ... rendu graphics ...
+ *            compute.WaitForFence(fence); // si besoin de lire les résultats CPU
  * @ingroup RHIModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkComputeContext.h
-// Couche compute RHI de haut niveau — calculs massifs, IA, simulations.
-//
-// NkComputeContext est la pièce manquante entre le RHI bas-niveau (Dispatch,
-// BindComputePipeline) et les systèmes utilisateurs (NkMLContext, particules,
-// physique, pathfinding, etc.).
-//
-// Ce qu'il apporte :
-//   • Cache de pipelines compute (clé string → NkPipelineHandle)
-//     Évite de recompiler le même shader depuis NkML, les particules ET la physique.
-//   • Dispatch helpers dimensionnels (1D, 2D, 3D) avec calcul auto des groupes.
-//   • Descriptor helpers : BindBuffer / BindTexture → flush automatique avant Dispatch.
-//   • Push constants typés (template).
-//   • Barrières UAV et transitions de layout simplifiées.
-//   • Soumission asynchrone sur queue compute dédiée (Vulkan / DX12).
-//   • Statistiques par passe (nb dispatches, éléments traités, temps GPU).
-//
-// Hiérarchie d'utilisation :
-//
-//   NkComputeContext       ← cette classe (couche intermédiaire)
-//       ↑ utilise
-//   NkIDevice + NkICommandBuffer   ← RHI bas-niveau
-//       ↑ utilisé par
-//   NkMLContext            ← intelligence artificielle / réseaux de neurones
-//   NkParticleCompute      ← VFX GPU-driven
-//   NkPhysicsGPU           ← simulation physique
-//   NkPathfindingGPU       ← navigation massive
-//
-// Usage typique :
-//
-//   // Initialisation (une fois)
-//   NkComputeContext compute;
-//   compute.Init(device);
-//
-//   // Chaque frame :
-//   auto* cmd = device->CreateCommandBuffer(NK_COMPUTE);
-//   cmd->Begin();
-//   compute.BeginPass(cmd, {"Update Particles"});
-//     compute.SetPipeline(compute.GetOrCreatePipeline("ptcl_update", shaderHandle));
-//     compute.BindBuffer(0, particleBuffer);  // binding=0 → SSBO
-//     compute.BindBuffer(1, deadListBuffer);  // binding=1 → SSBO
-//     compute.PushConstants(NkParticleParams{dt, gravity, count});
-//     compute.Dispatch1D(count, 256);
-//     compute.UAVBarrier(particleBuffer);
-//   compute.EndPass();
-//   cmd->End();
-//   NkFenceHandle fence = compute.SubmitAsync(cmd);
-//   // ... rendu graphics ...
-//   compute.WaitForFence(fence); // si besoin de lire les résultats CPU
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKCOMPUTECONTEXT_H__
+#define __NKENTSEU_NKRHI_NKCOMPUTECONTEXT_H__
 
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"

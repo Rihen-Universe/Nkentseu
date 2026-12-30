@@ -1,35 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkAmbiances.h
+ * @brief Les ambiances préréglées (jour, couchant, nuit, chaude, froide) : la même scène en un clic.
+ * @details (13/11/2026) DEPLACE depuis Applications/NKCraft/src/NKCraft/Render/NkAmbiances.h : le rendu realiste vit
+ *                  dans le moteur, pour toutes les applications 3D (Rodolf, 13/11). Espace nk3d -> renderer.
+ *
+ *          LES AMBIANCES PREREGLEES (13/11/2026)
+ *
+ *          Rodolf (10/11, inspirations) : la MEME scene en un clic -- jour, couchant, nuit,
+ *          chaude, froide. Une ambiance pose ensemble ce qu'un eclairagiste regle a la main :
+ *          le soleil (direction, couleur, force), le ciel (trouble, luminosite vue), les
+ *          lampes (eteintes le jour, allumees le soir et la nuit : l'ambiance « jour » ou
+ *          « soir » de la description), l'exposition (la cle de l'automatique) et
+ *          l'etalonnage (contraste, saturation, chaleur : NkFinish). Le traceur et le
+ *          temps reel recoivent les memes valeurs : ligne de liste `ambiance_prereglage
+ *          <nom>` (les lignes suivantes peuvent encore corriger), boutons du panneau Rendu.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKAMBIANCES_H__
 #define __NKENTSEU_NKRENDERER_NKAMBIANCES_H__
-/**
- * @file NkAmbiances.h
- * @brief Les ambiances préréglées (jour, couchant, nuit, chaude, froide) : la même scène en un clic.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkAmbiances.h
-//          (13/11/2026) DEPLACE depuis Applications/NKCraft/src/NKCraft/Render/NkAmbiances.h : le rendu realiste vit
-//          dans le moteur, pour toutes les applications 3D (Rodolf, 13/11). Espace nk3d -> renderer.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LES AMBIANCES PREREGLEES (13/11/2026)
-// =============================================================================
-//  Rodolf (10/11, inspirations) : la MEME scene en un clic -- jour, couchant, nuit,
-//  chaude, froide. Une ambiance pose ensemble ce qu'un eclairagiste regle a la main :
-//  le soleil (direction, couleur, force), le ciel (trouble, luminosite vue), les
-//  lampes (eteintes le jour, allumees le soir et la nuit : l'ambiance « jour » ou
-//  « soir » de la description), l'exposition (la cle de l'automatique) et
-//  l'etalonnage (contraste, saturation, chaleur : NkFinish). Le traceur et le
-//  temps reel recoivent les memes valeurs : ligne de liste `ambiance_prereglage
-//  <nom>` (les lignes suivantes peuvent encore corriger), boutons du panneau Rendu.
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 

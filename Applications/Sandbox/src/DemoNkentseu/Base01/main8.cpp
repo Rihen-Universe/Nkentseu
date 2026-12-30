@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// main8.cpp
-// Validation manette: layout type PlayStation 3 en rectangles.
-// Chaque bouton allume son rectangle. Les sticks affichent aussi leur position.
-// =============================================================================
+/**
+ * @file main8.cpp
+ * @brief Validation manette: layout type PlayStation 3 en rectangles.
+ *        Chaque bouton allume son rectangle. Les sticks affichent aussi leur position.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkContext.h"

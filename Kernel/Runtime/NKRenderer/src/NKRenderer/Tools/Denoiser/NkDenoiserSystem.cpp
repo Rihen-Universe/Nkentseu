@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkDenoiserSystem.cpp  — NKRenderer v4.0
-// =============================================================================
+/**
+ * @file NkDenoiserSystem.cpp
+ * @brief NKRenderer v4.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkDenoiserSystem.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NKRenderer/Tools/Denoiser/NkPontOIDN.h" // (24/11/2026, oidn) le pont, interne

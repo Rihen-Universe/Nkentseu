@@ -1,14 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkProgressiveView.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// (25/12/2026, lot 3 de FUSION_CRAFT_MODELEUR.md) La vue progressive au traceur, remontée de NkRealisticRender.cpp
-// (NkRealisteVueTick, étapes 2 à 4, et VueEcrirePng) sans rien y changer : mêmes bornes du lot, même accumulation, même
-// fin d'image, mêmes journaux. Voir NkProgressiveView.h.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkProgressiveView.cpp
+ * @brief (25/12/2026, lot 3 de FUSION_CRAFT_MODELEUR.md) La vue progressive au traceur, remontée de NkRealisticRender.cpp
+ *        (NkRealisteVueTick, étapes 2 à 4, et VueEcrirePng) sans rien y changer : mêmes bornes du lot, même accumulation, même
+ *        fin d'image, mêmes journaux. Voir NkProgressiveView.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKRenderer/Tools/Realiste/NkProgressiveView.h"
 #include "NKRenderer/Tools/PathTracer/NkTracerGPU.h"

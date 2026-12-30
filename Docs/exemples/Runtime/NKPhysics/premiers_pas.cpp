@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKPhysics) : une bille qui tombe et repose sur un sol, la combinaison de deux
-// matériaux, et les matériaux des particules 2D.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à premiers_pas.attendu.
+/**
+ * @file premiers_pas.cpp
+ * @brief Exemple de la documentation (NKPhysics) : une bille qui tombe et repose sur un sol, la combinaison de deux
+ *        matériaux, et les matériaux des particules 2D.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à premiers_pas.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPhysics/NKPhysics.h"
 #include "NKContainers/String/NkPrint.h"

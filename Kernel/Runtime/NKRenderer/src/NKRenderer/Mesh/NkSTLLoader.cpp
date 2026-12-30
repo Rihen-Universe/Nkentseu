@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSTLLoader.cpp — NKRenderer (Mesh/) — STL binaire + ASCII, zero-STL.
-// =============================================================================
+/**
+ * @file NkSTLLoader.cpp
+ * @brief NKRenderer (Mesh/) — STL binaire + ASCII, zero-STL.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSTLLoader.h"
 #include "NkMeshLoaderUtil.h"
 

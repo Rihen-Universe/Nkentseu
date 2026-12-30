@@ -1,14 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file AppContext.h
+ * @brief Contexte partage transmis a chaque Scene. Regroupe les references vers les
+ *        sous-systemes du jeu pour eviter une cascade de getters dans les scenes.
+ * @details Toutes les references sont detenues par PongApp (proprietaire). AppContext
+ *          est purement un POD de pointeurs/references — pas de proprietes.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// AppContext.h
-// -----------------------------------------------------------------------------
-// Contexte partage transmis a chaque Scene. Regroupe les references vers les
-// sous-systemes du jeu pour eviter une cascade de getters dans les scenes.
-//
-// Toutes les references sont detenues par PongApp (proprietaire). AppContext
-// est purement un POD de pointeurs/references — pas de proprietes.
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 #include "Pong/Render/SafeArea.h"

@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkAacFilterbank.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le banc de filtres de synthèse AAC-LC (ISO/IEC 14496-3, §4.6.11) : IMDCT, fenêtrage et
  *        recouvrement-addition.
  * @ingroup MediaModule
  * @note Gère les quatre séquences de fenêtre (ONLY_LONG, LONG_START, EIGHT_SHORT, LONG_STOP) et les deux formes
  *       (sinus, KBD), courante et précédente ; l'état de recouvrement est gardé par canal.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

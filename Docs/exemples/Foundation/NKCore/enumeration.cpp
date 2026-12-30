@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkEnumeration, d'après les fragments de NkEnumeration.h (a_compiler/NkEnumeration.md)
-// rendus compilables : wrapper avec ToString() écrit à la main, drapeaux, macro de définition rapide, lecture et écriture
-// du texte d'une énumération.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à enumeration.attendu.
+/**
+ * @file enumeration.cpp
+ * @brief Exemple de la documentation (NKCore) : NkEnumeration, d'après les fragments de NkEnumeration.h (a_compiler/NkEnumeration.md)
+ *        rendus compilables : wrapper avec ToString() écrit à la main, drapeaux, macro de définition rapide, lecture et écriture
+ *        du texte d'une énumération.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à enumeration.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkEnumeration.h"
 #include "NKContainers/String/NkPrint.h"

@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Aac/NkAacHuffman.cpp — décodage spectral + scalefactor (ISO 14496-3).
-// =============================================================================
+/**
+ * @file NkAacHuffman.cpp
+ * @brief décodage spectral + scalefactor (ISO 14496-3).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Aac/NkAacHuffman.h"
 #include "NKMedia/Video/NkBitWriter.h"
 

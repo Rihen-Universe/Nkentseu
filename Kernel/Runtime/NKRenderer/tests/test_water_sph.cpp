@@ -1,48 +1,48 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_water_sph.cpp — le témoin du PRODUCTEUR : le fluide publie-t-il vraiment
-// ses contacts ? (2026-09-06, ROADMAP_PRODUITS.md §6.6 palier 1)
-//
-// Les témoins du CONTRAT (file bornée), de la LOI (combien de gouttes) et du
-// MOUILLAGE vivent dans NKPhysics_Tests/test_water.cpp : ils ne dépendent que de
-// NKMath. Celui-ci est le seul qui ait besoin du solveur SPH, donc de NKRenderer.
-//
-// ⚠️ CE BANC NE TOUCHE AUCUN GPU. `NkParticleStoreCPU` a ses colonnes publiques
-// (SoA) ; `Init` ne sert qu'à créer le tampon d'instances pour le DESSIN, et
-// `NkSPHSolver::Apply` ne lit que `pos`, `vel`, `alive`, `capacity` et le champ
-// de forces de l'émetteur. On dimensionne donc les colonnes à la main : aucun
-// NkIDevice, aucune fenêtre, aucune charge sur la carte.
-//
-// SCÈNES, fixées avant la première exécution :
-//   (f) UNE PARTICULE LÂCHÉE. Boîte [-0,5 ; 0,5] x [0 ; 2] x [-0,5 ; 0,5],
-//       h = 0,1 m (donc bande de contact 0,05 m), une seule particule vivante
-//       lâchée sans vitesse de y0 = 1,0 m. 240 images à 1/60 s.
-//       Attendus, ÉCRITS D'AVANCE :
-//         (f1) au moins UN événement ;
-//         (f2) sa position est sur le plan du sol à moins d'une épaisseur
-//              (bande = h/2 = 0,05 m) ;
-//         (f3) son instant est celui de la chute libre jusqu'à l'entrée dans la
-//              bande, t = sqrt(2 (y0 - (ymin + bande)) / g), à 3 pas de temps
-//              près. ⚠️ La borne HAUTE est la seule qui puisse mordre : les
-//              particules fantômes de paroi freinent la particule AVANT le plan,
-//              elles ne peuvent pas l'accélérer. Si l'écart dépasse, je le dis
-//              avec son chiffre au lieu de desserrer le critère.
-//         (f4) sa vitesse d'approche vaut g t à 15 % près (même raison).
-//         (f5) MUTATION `publishContacts = false` -> ZÉRO événement. Sans elle,
-//              (f1) ne saurait pas rougir.
-//   (g) LE FLUIDE AU REPOS NE REPUBLIE PAS. Un bloc de 8 x 8 x 8 posé sur le
-//       fond, 120 images. Attendu : le débounce (front montant + hystérésis)
-//       fait tomber le nombre d'événements par image à une poignée après les
-//       premières images -- sinon la file déborderait en permanence et son
-//       compteur de perte ne dirait plus rien.
-//   (h) LA FILE PLEINE SE DIT. La même scène avec une file de capacité 4 :
-//       Dropped() > 0 ET NkSPHStats::contactsDropped > 0. Le solveur ne peut pas
-//       perdre en silence.
-//   (i) L'ÉMETTEUR CONSOMME. NkSplashEmitter sur la file de (g) : des naissances,
-//       toutes au-dessus du seuil de la loi, et la population dite.
-// =============================================================================
+/**
+ * @file test_water_sph.cpp
+ * @brief le témoin du PRODUCTEUR : le fluide publie-t-il vraiment
+ *        ses contacts ? (2026-09-06, ROADMAP_PRODUITS.md §6.6 palier 1)
+ * @details Les témoins du CONTRAT (file bornée), de la LOI (combien de gouttes) et du
+ *          MOUILLAGE vivent dans NKPhysics_Tests/test_water.cpp : ils ne dépendent que de
+ *          NKMath. Celui-ci est le seul qui ait besoin du solveur SPH, donc de NKRenderer.
+ *
+ *          ⚠️ CE BANC NE TOUCHE AUCUN GPU. `NkParticleStoreCPU` a ses colonnes publiques
+ *          (SoA) ; `Init` ne sert qu'à créer le tampon d'instances pour le DESSIN, et
+ *          `NkSPHSolver::Apply` ne lit que `pos`, `vel`, `alive`, `capacity` et le champ
+ *          de forces de l'émetteur. On dimensionne donc les colonnes à la main : aucun
+ *          NkIDevice, aucune fenêtre, aucune charge sur la carte.
+ *
+ *          SCÈNES, fixées avant la première exécution :
+ *            (f) UNE PARTICULE LÂCHÉE. Boîte [-0,5 ; 0,5] x [0 ; 2] x [-0,5 ; 0,5],
+ *                h = 0,1 m (donc bande de contact 0,05 m), une seule particule vivante
+ *                lâchée sans vitesse de y0 = 1,0 m. 240 images à 1/60 s.
+ *                Attendus, ÉCRITS D'AVANCE :
+ *                  (f1) au moins UN événement ;
+ *                  (f2) sa position est sur le plan du sol à moins d'une épaisseur
+ *                       (bande = h/2 = 0,05 m) ;
+ *                  (f3) son instant est celui de la chute libre jusqu'à l'entrée dans la
+ *                       bande, t = sqrt(2 (y0 - (ymin + bande)) / g), à 3 pas de temps
+ *                       près. ⚠️ La borne HAUTE est la seule qui puisse mordre : les
+ *                       particules fantômes de paroi freinent la particule AVANT le plan,
+ *                       elles ne peuvent pas l'accélérer. Si l'écart dépasse, je le dis
+ *                       avec son chiffre au lieu de desserrer le critère.
+ *                  (f4) sa vitesse d'approche vaut g t à 15 % près (même raison).
+ *                  (f5) MUTATION `publishContacts = false` -> ZÉRO événement. Sans elle,
+ *                       (f1) ne saurait pas rougir.
+ *            (g) LE FLUIDE AU REPOS NE REPUBLIE PAS. Un bloc de 8 x 8 x 8 posé sur le
+ *                fond, 120 images. Attendu : le débounce (front montant + hystérésis)
+ *                fait tomber le nombre d'événements par image à une poignée après les
+ *                premières images -- sinon la file déborderait en permanence et son
+ *                compteur de perte ne dirait plus rien.
+ *            (h) LA FILE PLEINE SE DIT. La même scène avec une file de capacité 4 :
+ *                Dropped() > 0 ET NkSPHStats::contactsDropped > 0. Le solveur ne peut pas
+ *                perdre en silence.
+ *            (i) L'ÉMETTEUR CONSOMME. NkSplashEmitter sur la file de (g) : des naissances,
+ *                toutes au-dessus du seuil de la loi, et la population dite.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Tools/VFX/NkSPHSolver.h"
 #include "NKRenderer/Tools/VFX/NkSplashEmitter.h"
 #include "NKRenderer/Tools/VFX/NkVFXSystem.h"

@@ -1,9 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPdfRender.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Rendu d'une page PDF vers un bitmap, et relevé de son texte sélectionnable.
  * @ingroup MediaModule
  * @note Interprète le flux de contenu (§ 8 et § 9) : état graphique, tracés, couleurs, découpage, texte, images ;
@@ -13,6 +9,8 @@
  *       v1 : dégradés et motifs, groupes de transparence, modes de fusion, Type 3, annotations. Depuis, les dégradés
  *       axiaux et radiaux (NkPdfShading.h), les motifs pavés et le Type 1 sont rendus. Ce qui reste hors rendu est
  *       signalé par Unsupported (maillages, Type 3, images en ligne, masques non décodés...), jamais tu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

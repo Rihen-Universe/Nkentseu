@@ -1,41 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkAIRenderingTarget.h
+ * @brief La cible de rendu des traitements par IA (agrandissement, segmentation, débruitage neuronal...).
+ * @details NKRenderer v4.0  (Tools/AIRendering/)
+ *
+ *          Cible de rendu pour pipelines d'inférence IA (upscaling, super-resolution,
+ *          segmentation sémantique, débruitage neural, etc.).
+ *
+ *          Fonctionnalités :
+ *            • Readback GPU → CPU asynchrone (non-bloquant, ring buffer N frames)
+ *            • Conversion de format GPU → format CPU pour inférence (fp16, fp32, uint8)
+ *            • Callback à la réception des données (frame latency configurable)
+ *            • Plusieurs canaux (couleur, profondeur, normal, segmentation, custom)
+ *            • Mode synchrone pour tests / offline rendering
+ *
+ *          Usage :
+ *            NkAIRenderingTarget* t = sys.Create({
+ *                .width=1920, .height=1080,
+ *                .channels=NkAIChannel::NK_AIChannel_Color | NkAIChannel::NK_AIChannel_Depth,
+ *                .format=NkAIDataFormat::NK_AIDataFormat_FP32,
+ *                .ringSize=3,
+ *                .callback=[](const NkAIFrame& f){ runInference(f); }
+ *            });
+ *            // par frame
+ *            t->Capture(cmd, colorTex, depthTex);
+ *            sys.FlushReadbacks();   // déclenchement des callbacks prêts
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKAIRENDERINGTARGET_H__
 #define __NKENTSEU_NKRENDERER_NKAIRENDERINGTARGET_H__
-/**
- * @file NkAIRenderingTarget.h
- * @brief La cible de rendu des traitements par IA (agrandissement, segmentation, débruitage neuronal...).
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkAIRenderingTarget.h  — NKRenderer v4.0  (Tools/AIRendering/)
-//
-// Cible de rendu pour pipelines d'inférence IA (upscaling, super-resolution,
-// segmentation sémantique, débruitage neural, etc.).
-//
-// Fonctionnalités :
-//   • Readback GPU → CPU asynchrone (non-bloquant, ring buffer N frames)
-//   • Conversion de format GPU → format CPU pour inférence (fp16, fp32, uint8)
-//   • Callback à la réception des données (frame latency configurable)
-//   • Plusieurs canaux (couleur, profondeur, normal, segmentation, custom)
-//   • Mode synchrone pour tests / offline rendering
-//
-// Usage :
-//   NkAIRenderingTarget* t = sys.Create({
-//       .width=1920, .height=1080,
-//       .channels=NkAIChannel::NK_AIChannel_Color | NkAIChannel::NK_AIChannel_Depth,
-//       .format=NkAIDataFormat::NK_AIDataFormat_FP32,
-//       .ringSize=3,
-//       .callback=[](const NkAIFrame& f){ runInference(f); }
-//   });
-//   // par frame
-//   t->Capture(cmd, colorTex, depthTex);
-//   sys.FlushReadbacks();   // déclenchement des callbacks prêts
-// =============================================================================
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"

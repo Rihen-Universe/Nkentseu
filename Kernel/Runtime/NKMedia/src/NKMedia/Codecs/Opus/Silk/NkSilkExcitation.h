@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkSilkExcitation.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'excitation de SILK, le signal résiduel (RFC 6716 § 4.2.7.8), port fidèle de decode_pulses.c,
  *        shell_coder.c et code_signs.c.
  * @ingroup MediaModule
  * @note Niveau de débit, nombre de pulsations par bloc de 16 (avec extension des bits de poids faible), décodage
  *       shell (arbre binaire de découpages) des amplitudes, bits de poids faible, puis signes. Tables générées
  *       depuis la référence, exactes au bit ; aller-retour prouvé.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

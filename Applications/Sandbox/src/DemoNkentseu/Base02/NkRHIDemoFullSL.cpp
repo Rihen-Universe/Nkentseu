@@ -1,31 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkRHIDemoFull.cpp — v4 final
-//
-// CORRECTIONS v4 :
-//   BUG 1 (ROOT CAUSE des "points") :
-//     out.position = {v->pos.x, v->pos.y, v->pos.z, 1.f}; → out.position = clipPos;
-//     Les vertices SW n'étaient PAS transformés → positions [-0.5..0.5] en NDC
-//     → triangles de 1 pixel = semblent être des points.
-//
-//   BUG 7 (Vulkan crash intermittent) :
-//     - hRP re-fetché à chaque frame (pas sauvegardé avant la boucle)
-//     - UBO double-buffering (2 copies, indexées par frameIndex)
-//     - Fence avant WriteBuffer pour attendre GPU
-//
-//   INTÉGRATION NkSL :
-//     - NkSLShaderProvider : sélectionne GLSL/HLSL/MSL/SPIRV selon l'API
-//       en compilant via NkSLCompiler si la source est .nksl
-//     - NkSWShaderBuilder reste l'interface pour les shaders CPU SW
-//     - Pour chaque backend : la source NkSL est compilée vers le bon langage
-//
-// ARCHITECTURE NkSL → backends :
-//   .nksl → NkSLCompiler → GLSL  → OpenGL
-//                        → SPIRV → Vulkan
-//                        → HLSL  → DX11/DX12
-//                        → MSL   → Metal
-//                        → CPU   → Software (NkSWShader)
-// =============================================================================
+/**
+ * @file NkRHIDemoFullSL.cpp
+ * @brief NkRHIDemoFull.cpp — v4 final
+ * @details CORRECTIONS v4 :
+ *            BUG 1 (ROOT CAUSE des "points") :
+ *              out.position = {v->pos.x, v->pos.y, v->pos.z, 1.f}; → out.position = clipPos;
+ *              Les vertices SW n'étaient PAS transformés → positions [-0.5..0.5] en NDC
+ *              → triangles de 1 pixel = semblent être des points.
+ *
+ *            BUG 7 (Vulkan crash intermittent) :
+ *              - hRP re-fetché à chaque frame (pas sauvegardé avant la boucle)
+ *              - UBO double-buffering (2 copies, indexées par frameIndex)
+ *              - Fence avant WriteBuffer pour attendre GPU
+ *
+ *            INTÉGRATION NkSL :
+ *              - NkSLShaderProvider : sélectionne GLSL/HLSL/MSL/SPIRV selon l'API
+ *                en compilant via NkSLCompiler si la source est .nksl
+ *              - NkSWShaderBuilder reste l'interface pour les shaders CPU SW
+ *              - Pour chaque backend : la source NkSL est compilée vers le bon langage
+ *
+ *          ARCHITECTURE NkSL → backends :
+ *            .nksl → NkSLCompiler → GLSL  → OpenGL
+ *                                 → SPIRV → Vulkan
+ *                                 → HLSL  → DX11/DX12
+ *                                 → MSL   → Metal
+ *                                 → CPU   → Software (NkSWShader)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/NKMain.h"

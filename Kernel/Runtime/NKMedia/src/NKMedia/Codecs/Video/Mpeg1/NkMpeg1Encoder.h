@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkMpeg1Encoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Encodeur MPEG-1 Video (ISO/IEC 11172-2) écrit de zéro, sans ffmpeg : flux élémentaire .m1v.
  * @ingroup MediaModule
  * @note Un vrai codec compressé par DCT, lisible par ffmpeg, VLC et les lecteurs courants. Chaîne : RGB, YCbCr 4:2:0,
  *       DCT 8x8, quantification, zig-zag, VLC (course, niveau), flux de bits. Images I, puis images P (compensation
  *       de mouvement) entre deux I selon le gop ; l'ancien en-tête annonçait les P « à venir ». Seules les tables du
  *       format sont reprises ; les algorithmes sont réécrits.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

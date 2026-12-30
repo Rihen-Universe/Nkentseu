@@ -1,8 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKReflection) : une classe décrite à l'exécution. La classe Monster déclare ses
-// propriétés par macros, s'enregistre avant main(), puis le programme la retrouve par son nom, parcourt ses
-// propriétés (nom, catégorie de type, taille) et lit puis écrit un champ sans connaître le type Monster.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à classe_reflechie.attendu.
+/**
+ * @file classe_reflechie.cpp
+ * @brief Exemple de la documentation (NKReflection) : une classe décrite à l'exécution. La classe Monster déclare ses
+ *        propriétés par macros, s'enregistre avant main(), puis le programme la retrouve par son nom, parcourt ses
+ *        propriétés (nom, catégorie de type, taille) et lit puis écrit un champ sans connaître le type Monster.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à classe_reflechie.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKReflection/NkReflectVariant.h"
 #include "NKReflection/NkRegistry.h"
 #include "NKContainers/String/NkPrint.h"

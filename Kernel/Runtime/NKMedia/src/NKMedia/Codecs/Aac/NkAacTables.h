@@ -1,17 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkAacTables.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les tables du format AAC-LC (ISO/IEC 14496-3) : fréquences indexées, bornes des bandes de facteurs
  *        d'échelle (fenêtres longues et courtes), fenêtres sinus et KBD calculées.
  * @ingroup MediaModule
  * @note Ce sont des données du standard, nécessaires à l'interopérabilité, pas du code importé.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

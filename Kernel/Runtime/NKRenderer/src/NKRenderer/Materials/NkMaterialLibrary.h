@@ -1,47 +1,44 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKMATERIALLIBRARY_H__
-#define __NKENTSEU_NKRENDERER_NKMATERIALLIBRARY_H__
 /**
  * @file NkMaterialLibrary.h
  * @brief Le chargement, le cache (par identifiant d'actif, avec compte de références) et le rechargement à chaud
  *        des matériaux .nkasset.
+ * @details NKRenderer Phase G
+ *
+ *          Charge / cache / hot-reload des materiaux .nkasset.
+ *
+ *          Architecture (pattern Hazel Engine) :
+ *
+ *            .nkasset (disque)
+ *              |
+ *              v   NkAssetIO::ReadMetadata + ReadPayload
+ *            NkMaterialAsset (struct serialisable)
+ *              |
+ *              v   NkMaterialLibrary::Load()
+ *            NkMaterialInstance* (cache par NkAssetId, ref-counted)
+ *              |
+ *              v   NkMatInstHandle pour NkDrawCall3D::material
+ *
+ *          Convention chemin logique : "/Materials/<categorie>/<nom>".
+ *          Convention disque : "<assetRoot>/Materials/<categorie>/<nom>.nkasset".
+ *
+ *          Hot-reload :
+ *            NkFileWatcher surveille <assetRoot>/Materials/, callback OnFileChanged
+ *            declenche reload de l'asset modifie : la NkMaterialInstance existante
+ *            est patchee sur place (les NkMatInstHandle restent valides).
+ *
+ *          Lazy resolution textures :
+ *            Les NkMaterialTextureRef.assetId sont resolus en NkTexHandle au moment
+ *            du Bind, pas au Load. Evite de tirer toutes les textures meme pour des
+ *            materiaux jamais utilises.
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkMaterialLibrary.h  — NKRenderer Phase G
-//
-// Charge / cache / hot-reload des materiaux .nkasset.
-//
-// Architecture (pattern Hazel Engine) :
-//
-//   .nkasset (disque)
-//     |
-//     v   NkAssetIO::ReadMetadata + ReadPayload
-//   NkMaterialAsset (struct serialisable)
-//     |
-//     v   NkMaterialLibrary::Load()
-//   NkMaterialInstance* (cache par NkAssetId, ref-counted)
-//     |
-//     v   NkMatInstHandle pour NkDrawCall3D::material
-//
-// Convention chemin logique : "/Materials/<categorie>/<nom>".
-// Convention disque : "<assetRoot>/Materials/<categorie>/<nom>.nkasset".
-//
-// Hot-reload :
-//   NkFileWatcher surveille <assetRoot>/Materials/, callback OnFileChanged
-//   declenche reload de l'asset modifie : la NkMaterialInstance existante
-//   est patchee sur place (les NkMatInstHandle restent valides).
-//
-// Lazy resolution textures :
-//   Les NkMaterialTextureRef.assetId sont resolus en NkTexHandle au moment
-//   du Bind, pas au Load. Evite de tirer toutes les textures meme pour des
-//   materiaux jamais utilises.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKMATERIALLIBRARY_H__
+#define __NKENTSEU_NKRENDERER_NKMATERIALLIBRARY_H__
 #include "NKRenderer/Materials/NkMaterialAsset.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NKSerialization/Asset/NkAssetMetadata.h"

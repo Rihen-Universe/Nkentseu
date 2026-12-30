@@ -1,18 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DEREGISTREE DU BUILD (campagne retrait NKUI, 2026-08-17, decision R1) : demo
-// DONT L'OBJET est NKUI, module deprecie remplace par NKGui. Source conservee ;
-// elle meurt avec le module NKUI le jour ou Rodolf en decide la suppression
-// (compteur de dependants a zero). Registration commentee : ContextSandbox.jenga.
-// =============================================================================
-// NkUICanvasDemo.cpp — Demo d'integration NKUI -> NKCanvas (NkUICanvasBackend)
-// -----------------------------------------------------------------------------
-// Pilote un NkUIContext (immediate-mode) et rend ses draw-lists via NKCanvas, en
-// utilisant NkRenderWindow (MEME voie que Pong : la cible possede le cycle de
-// frame -> Clear() ouvre+efface, on dessine, Display() termine+presente. Aucun
-// Begin/End/SetView/SetViewport a la main : NkRenderWindow s'en charge).
-//
-//   NkUICanvasDemo.exe --backend=dx11   (vk / dx11 / dx12 / sw / opengl)
-// =============================================================================
+/**
+ * @file NkUICanvasDemo.cpp
+ * @brief DEREGISTREE DU BUILD (campagne retrait NKUI, 2026-08-17, decision R1) : demo
+ *        DONT L'OBJET est NKUI, module deprecie remplace par NKGui. Source conservee ;
+ *        elle meurt avec le module NKUI le jour ou Rodolf en decide la suppression
+ *        (compteur de dependants a zero). Registration commentee : ContextSandbox.jenga.
+ * @details NkUICanvasDemo.cpp — Demo d'integration NKUI -> NKCanvas (NkUICanvasBackend)
+ *
+ *          Pilote un NkUIContext (immediate-mode) et rend ses draw-lists via NKCanvas, en
+ *          utilisant NkRenderWindow (MEME voie que Pong : la cible possede le cycle de
+ *          frame -> Clear() ouvre+efface, on dessine, Display() termine+presente. Aucun
+ *          Begin/End/SetView/SetViewport a la main : NkRenderWindow s'en charge).
+ *
+ *            NkUICanvasDemo.exe --backend=dx11   (vk / dx11 / dx12 / sw / opengl)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"
 #include "NKWindow/Core/NkWindowConfig.h"

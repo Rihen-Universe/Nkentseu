@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkFuture et NkPromise, d'après les fragments de NkFuture.h
-// (a_compiler/NkFuture.md) rendus compilables : une valeur d'un fil à l'autre, un futur au bout d'un NkThreadPool,
-// une erreur transmise, la fin d'une tâche, plusieurs lecteurs, le chaînage, le délai avec repli, les bonnes
-// pratiques, un lanceur de tâches.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à futur_pool.attendu.
+/**
+ * @file futur_pool.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkFuture et NkPromise, d'après les fragments de NkFuture.h
+ *        (a_compiler/NkFuture.md) rendus compilables : une valeur d'un fil à l'autre, un futur au bout d'un NkThreadPool,
+ *        une erreur transmise, la fin d'une tâche, plusieurs lecteurs, le chaînage, le délai avec repli, les bonnes
+ *        pratiques, un lanceur de tâches.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à futur_pool.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkThreadPool.h"

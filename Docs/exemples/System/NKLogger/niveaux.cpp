@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : NkLogLevel, d'après les fragments de NkLogLevel.h
-// (a_compiler/NkLogLevel.md) rendus compilables : les niveaux et leurs noms, lecture d'un réglage, couleurs,
-// filtrage, vérification des conversions, priorité entre plusieurs sources de réglage.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à niveaux.attendu.
+/**
+ * @file niveaux.cpp
+ * @brief Exemple de la documentation (NKLogger) : NkLogLevel, d'après les fragments de NkLogLevel.h
+ *        (a_compiler/NkLogLevel.md) rendus compilables : les niveaux et leurs noms, lecture d'un réglage, couleurs,
+ *        filtrage, vérification des conversions, priorité entre plusieurs sources de réglage.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à niveaux.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLogLevel.h"
 #include "NKCore/NkTypes.h"

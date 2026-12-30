@@ -1,10 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkSharedMutex, NkSharedLock et NkUniqueLock (les noms de
-// NkSharedMutex.h pour NkReaderWriterLock, NkReadLock et NkWriteLock), d'après les fragments de
-// a_compiler/NkSharedMutex.md rendus compilables : lecture partagée et écriture exclusive, cache à l'écriture
-// tardive, migration depuis std::shared_mutex, politique du verrou, essai d'écriture, verrouillage manuel,
-// bonnes pratiques, table concurrente, alias.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à verrou_partage.attendu.
+/**
+ * @file verrou_partage.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkSharedMutex, NkSharedLock et NkUniqueLock (les noms de
+ *        NkSharedMutex.h pour NkReaderWriterLock, NkReadLock et NkWriteLock), d'après les fragments de
+ *        a_compiler/NkSharedMutex.md rendus compilables : lecture partagée et écriture exclusive, cache à l'écriture
+ *        tardive, migration depuis std::shared_mutex, politique du verrou, essai d'écriture, verrouillage manuel,
+ *        bonnes pratiques, table concurrente, alias.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à verrou_partage.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkSharedMutex.h"

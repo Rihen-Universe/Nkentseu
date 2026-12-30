@@ -1,23 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Demo7_MaterialFunctions.cpp  — M.5 : Material Functions (#include "Include/foo.glsli")
-//
-// Demontre le preprocesseur d'include shader (NkShaderIncludeResolver) :
-//   - 4 .glsli builtins dans Resources/NKRenderer/Shaders/Include/ :
-//       NkFresnel.glsli   : Fresnel-Schlick (scalaire + vec3 + roughness)
-//       NkToonRamp.glsli  : ramps 2-step / 3-step / N-step
-//       NkColor.glsli     : sRGB<->Lin, saturation, HSV<->RGB
-//       NkNoise.glsli     : hash + value-noise + FBM
-//   - 1 shader custom "M5Demo" qui combine les 4 includes pour produire un
-//     effet visible : sphere HSV-cyclante + FBM modulation + Toon ramp + Fresnel halo.
-//
-// Pas de touche dediee : l'effet est entierement procedural (cycle temporel
-// via uCam.time). Confirmer visuellement :
-//   - la couleur de la sphere cycle a travers l'arc-en-ciel
-//   - on voit des "veines" de bruit FBM
-//   - le bord est entoure d'un halo cyan (Fresnel)
-//   - les zones d'ombre sont quantisees (Toon ramp 2-step)
-// =============================================================================
+/**
+ * @file Demo7_MaterialFunctions.cpp
+ * @brief M.5 : Material Functions (#include "Include/foo.glsli")
+ * @details Demontre le preprocesseur d'include shader (NkShaderIncludeResolver) :
+ *            - 4 .glsli builtins dans Resources/NKRenderer/Shaders/Include/ :
+ *                NkFresnel.glsli   : Fresnel-Schlick (scalaire + vec3 + roughness)
+ *                NkToonRamp.glsli  : ramps 2-step / 3-step / N-step
+ *                NkColor.glsli     : sRGB<->Lin, saturation, HSV<->RGB
+ *                NkNoise.glsli     : hash + value-noise + FBM
+ *            - 1 shader custom "M5Demo" qui combine les 4 includes pour produire un
+ *              effet visible : sphere HSV-cyclante + FBM modulation + Toon ramp + Fresnel halo.
+ *
+ *          Pas de touche dediee : l'effet est entierement procedural (cycle temporel
+ *          via uCam.time). Confirmer visuellement :
+ *            - la couleur de la sphere cycle a travers l'arc-en-ciel
+ *            - on voit des "veines" de bruit FBM
+ *            - le bord est entoure d'un halo cyan (Fresnel)
+ *            - les zones d'ombre sont quantisees (Toon ramp 2-step)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 #include "DemoCamera.h"
 #include "NKRenderer/Materials/NkMaterial.h"

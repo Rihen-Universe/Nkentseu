@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKLogger) : NkISink, d'après les fragments de NkSink.h (a_compiler/NkSink.md) rendus
-// compilables : un sink console, un sink fichier, un sink mémoire, la création selon un réglage, un filtre avancé, un
-// décorateur à préfixe. Chaque sink dérive de NkISink et implémente ses six fonctions virtuelles pures.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à sink_perso.attendu.
-// Pas de FILE*, fopen, fprintf ni stderr (bibliothèque standard) : la console passe par NkPrintln, le fichier par NkFile.
+/**
+ * @file sink_perso.cpp
+ * @brief Exemple de la documentation (NKLogger) : NkISink, d'après les fragments de NkSink.h (a_compiler/NkSink.md) rendus
+ *        compilables : un sink console, un sink fichier, un sink mémoire, la création selon un réglage, un filtre avancé, un
+ *        décorateur à préfixe. Chaque sink dérive de NkISink et implémente ses six fonctions virtuelles pures.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à sink_perso.attendu.
+ *          Pas de FILE*, fopen, fprintf ni stderr (bibliothèque standard) : la console passe par NkPrintln, le fichier par NkFile.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkLogger.h"
 #include "NKLogger/NkSink.h"

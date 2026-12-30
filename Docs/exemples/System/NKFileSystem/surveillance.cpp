@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKFileSystem) : être prévenu quand un fichier change, avec NkFileWatcher.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à surveillance.attendu.
-// Le système prévient dans un fil à lui : l'exemple attend un peu (NkEvent), puis affiche si l'événement est arrivé.
+/**
+ * @file surveillance.cpp
+ * @brief Exemple de la documentation (NKFileSystem) : être prévenu quand un fichier change, avec NkFileWatcher.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à surveillance.attendu.
+ *        Le système prévient dans un fil à lui : l'exemple attend un peu (NkEvent), puis affiche si l'événement est arrivé.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKFileSystem/NkFileWatcher.h"
 #include "NKFileSystem/NkFile.h"

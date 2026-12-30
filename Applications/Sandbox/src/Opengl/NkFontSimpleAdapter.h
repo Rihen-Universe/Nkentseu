@@ -1,18 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
- * @file    NkFontSimpleAdapter.h
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief   Adaptation simplifiée du système NKFont basée sur les algorithmes d'ImGui
+ * @file NkFontSimpleAdapter.h
+ * @brief Adaptation simplifiée du système NKFont basée sur les algorithmes d'ImGui
  *
- * Cet adaptateur expose les glyphes de l'atlas NKFont de manière direct et simple,
- * similaire à comment ImGui gère les polices. Cela facilite le rendu simple du texte
- * via OpenGL sans complexité supplémentaire.
+ *        Cet adaptateur expose les glyphes de l'atlas NKFont de manière direct et simple,
+ *        similaire à comment ImGui gère les polices. Cela facilite le rendu simple du texte
+ *        via OpenGL sans complexité supplémentaire.
  *
- * INSPIRATION : ImGui's ImFontAtlas approach
- *  - Chaque glyphe a une position (x,y) et des dimensions (w,h) dans l'atlas
- *  - Les UV sont calculées comme (x/texWidth, y/texHeight), (x+w)/texWidth, (y+h)/texHeight
- *  - Un appel simple GetGlyphQuad() retourne les 4 vertices (triangle strip)
- *  - Support simple du kerning et des métriques
+ *        INSPIRATION : ImGui's ImFontAtlas approach
+ *         - Chaque glyphe a une position (x,y) et des dimensions (w,h) dans l'atlas
+ *         - Les UV sont calculées comme (x/texWidth, y/texHeight), (x+w)/texWidth, (y+h)/texHeight
+ *         - Un appel simple GetGlyphQuad() retourne les 4 vertices (triangle strip)
+ *         - Support simple du kerning et des métriques
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

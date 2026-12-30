@@ -1,15 +1,7 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la
-// racine du dépôt
-// =============================================================================
-
 /**
  * @file NkArchive.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Extraction du code source et du texte d'une archive ZIP, en un seul texte.
+ * @details racine du dépôt
  * @ingroup MediaModule
  * @note Rien de neuf ici : un EPUB est déjà un ZIP, la lecture du catalogue et la décompression viennent de NkEpub.h ;
  *       ce fichier choisit d'autres entrées (du code et du texte au lieu de pages XHTML). Chaque fichier retenu est
@@ -17,6 +9,8 @@
  *       qu'un fichier a un nom et une fin, la recherche peut le citer, et un humain s'y retrouve. Les binaires, images
  *       et fichiers compilés sont écartés (des octets que le découpeur en jetons réduirait en miettes), comme les
  *       fichiers énormes (données générées, journaux) : ils pèsent lourd et n'apprennent rien.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #ifndef NK_MEDIA_ARCHIVE_H

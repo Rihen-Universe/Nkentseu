@@ -1,23 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file ObstacleSystem.h
+ * @brief Systeme d'obstacles in-game pour Pong. Implementation des 8 types definis
+ * @details dans le GDD §2.2 (cf. ObstacleType) :
+ *            1. Wall         — rebond 90 deg, mur solide
+ *            2. Portal       — teleporte la balle ailleurs + boost x1.5
+ *            3. Gravity      — attire la balle vers son centre
+ *            4. Magnet       — propulse la balle x1.8 au contact
+ *            5. Mine         — explosion + vitesse aleatoire
+ *            6. GhostMirror  — traverse + spawn d'une 2e balle (simplifie : alpha)
+ *            7. AirCurrent   — pousse la balle dans une direction fixe
+ *            8. BonusStar    — collectable (pour futur power-up)
+ *
+ *          Layout des obstacles sur le terrain inspire de
+ *          docs/02_terrain_de_jeu_1v1.html. Toutes les dimensions sont scalees au
+ *          moment du Spawn (les positions sont relatives au centre de l'arene).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// ObstacleSystem.h
-// -----------------------------------------------------------------------------
-// Systeme d'obstacles in-game pour Pong. Implementation des 8 types definis
-// dans le GDD §2.2 (cf. ObstacleType) :
-//   1. Wall         — rebond 90 deg, mur solide
-//   2. Portal       — teleporte la balle ailleurs + boost x1.5
-//   3. Gravity      — attire la balle vers son centre
-//   4. Magnet       — propulse la balle x1.8 au contact
-//   5. Mine         — explosion + vitesse aleatoire
-//   6. GhostMirror  — traverse + spawn d'une 2e balle (simplifie : alpha)
-//   7. AirCurrent   — pousse la balle dans une direction fixe
-//   8. BonusStar    — collectable (pour futur power-up)
-//
-// Layout des obstacles sur le terrain inspire de
-// docs/02_terrain_de_jeu_1v1.html. Toutes les dimensions sont scalees au
-// moment du Spawn (les positions sont relatives au centre de l'arene).
-// =============================================================================
 
 #include "Pong/Game/GameTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

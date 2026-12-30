@@ -1,35 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkCommandPool.h
+ * @brief Réserve de tampons de commandes réutilisés d'une image à l'autre, sans new ni delete.
+ * @details Pool de command buffers — évite les new/delete à chaque frame.
+ *
+ *          Principe : Acquire() retourne un CB libre (ou en crée un nouveau),
+ *          Release() le remet dans le pool libre, Reset() détruit tout.
+ *
+ *          Utilisation typique (par frame) :
+ *            auto* cmd = mPool.Acquire();
+ *            cmd->Begin();
+ *            // ... record ...
+ *            cmd->End();
+ *            device->Submit(&cmd, 1, fence);
+ *            // Après WaitFence :
+ *            mPool.Release(cmd);
+ *
+ *          Thread-safety : Acquire/Release sont protégés par mutex.
+ * @ingroup RHIModule
+ * @note Commands/NkCommandPool.h et Core/NkCommandPool.h sont deux copies identiques ; NkRHI.h inclut celle de
+ *       Commands/.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRHI_COMMANDS_NKCOMMANDPOOL_H__
 #define __NKENTSEU_NKRHI_COMMANDS_NKCOMMANDPOOL_H__
-/**
- * @file NkCommandPool.h
- * @brief Réserve de tampons de commandes réutilisés d'une image à l'autre, sans new ni delete.
- * @ingroup RHIModule
- * @note Commands/NkCommandPool.h et Core/NkCommandPool.h sont deux copies identiques ; NkRHI.h inclut celle de
- *       Commands/.
- */
-// =============================================================================
-// NkCommandPool.h
-// Pool de command buffers — évite les new/delete à chaque frame.
-//
-// Principe : Acquire() retourne un CB libre (ou en crée un nouveau),
-// Release() le remet dans le pool libre, Reset() détruit tout.
-//
-// Utilisation typique (par frame) :
-//   auto* cmd = mPool.Acquire();
-//   cmd->Begin();
-//   // ... record ...
-//   cmd->End();
-//   device->Submit(&cmd, 1, fence);
-//   // Après WaitFence :
-//   mPool.Release(cmd);
-//
-// Thread-safety : Acquire/Release sont protégés par mutex.
-// =============================================================================
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKThreading/NkMutex.h"

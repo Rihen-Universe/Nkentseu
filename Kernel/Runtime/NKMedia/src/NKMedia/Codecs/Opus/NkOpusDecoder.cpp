@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Opus/NkOpusDecoder.cpp
-// Dispatcher Opus : route TOC → CELT-only / SILK-only (+resample) / hybride.
-// =============================================================================
+/**
+ * @file NkOpusDecoder.cpp
+ * @brief Dispatcher Opus : route TOC → CELT-only / SILK-only (+resample) / hybride.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkOpusDecoder.h"
 #include "NKMedia/Codecs/Opus/NkOpusRange.h"
 

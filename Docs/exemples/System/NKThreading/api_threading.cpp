@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkThreadingApi.h, les macros de visibilité des symboles du module,
-// d'après les fragments de a_compiler/NkThreadingApi.md rendus compilables : fonctions C exportées, classe
-// exportée, mode de construction, dépréciation, alignement sur une ligne de cache.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à api_threading.attendu.
+/**
+ * @file api_threading.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkThreadingApi.h, les macros de visibilité des symboles du module,
+ *        d'après les fragments de a_compiler/NkThreadingApi.md rendus compilables : fonctions C exportées, classe
+ *        exportée, mode de construction, dépréciation, alignement sur une ligne de cache.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à api_threading.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThreadingApi.h"
 #include "NKThreading/NkThreadPool.h"

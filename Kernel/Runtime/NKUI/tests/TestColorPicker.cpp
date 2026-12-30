@@ -1,23 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    TestColorPicker.cpp
-// @Brief   NkUI::ColorPicker choisit une couleur : teinte par l'angle, saturation par la distance au centre,
-//          valeur par la barre du dessous.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-//  LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : ColorPicker était un bouchon. Il dessinait une roue en lisant
-//  r, g et b comme teinte, saturation et valeur, ne réagissait à rien et rendait toujours faux.
-//
-//  CE QUE CE BANC MESURE : un ColorPicker sans nœud en (0, 0), de taille colorPickerW (la roue est le carré du haut,
-//  la barre de valeur est dessous). La couleur part du rouge pur à chaque essai.
-//  1. Clic au centre de la roue : saturation 0, la couleur devient blanche, et ColorPicker rend vrai.
-//  2. Clic au bord gauche de la roue (angle d'un demi-tour) : teinte 0,5, la couleur devient cyan.
-//  3. Clic au bout gauche de la barre : valeur 0, la couleur devient noire.
-//  Avant la correction, la couleur reste rouge et ColorPicker rend faux : rouge.
-//  4. (garde) Clic dans le coin du carré, hors du disque : rien ne change.
-// =============================================================================
+/**
+ * @file TestColorPicker.cpp
+ * @brief NkUI::ColorPicker choisit une couleur : teinte par l'angle, saturation par la distance au centre,
+ *        valeur par la barre du dessous.
+ * @details LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : ColorPicker était un bouchon. Il dessinait une roue en lisant
+ *          r, g et b comme teinte, saturation et valeur, ne réagissait à rien et rendait toujours faux.
+ *
+ *          CE QUE CE BANC MESURE : un ColorPicker sans nœud en (0, 0), de taille colorPickerW (la roue est le carré du haut,
+ *          la barre de valeur est dessous). La couleur part du rouge pur à chaque essai.
+ *          1. Clic au centre de la roue : saturation 0, la couleur devient blanche, et ColorPicker rend vrai.
+ *          2. Clic au bord gauche de la roue (angle d'un demi-tour) : teinte 0,5, la couleur devient cyan.
+ *          3. Clic au bout gauche de la barre : valeur 0, la couleur devient noire.
+ *          Avant la correction, la couleur reste rouge et ColorPicker rend faux : rouge.
+ *          4. (garde) Clic dans le coin du carré, hors du disque : rien ne change.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkUIBanc.h"
 

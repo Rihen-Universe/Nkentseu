@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Video/NkVideoReader.cpp — implémentation (AVI/MJPEG d'abord).
-// =============================================================================
+/**
+ * @file NkVideoReader.cpp
+ * @brief implémentation (AVI/MJPEG d'abord).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Video/NkVideoReader.h"
 #include "NKMedia/Video/NkVideoWriter.h" // SelfTest
 

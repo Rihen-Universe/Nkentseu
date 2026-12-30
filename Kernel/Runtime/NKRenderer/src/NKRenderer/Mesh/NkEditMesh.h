@@ -1,16 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkEditMesh.h — NKRenderer
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkEditMesh.h
  * @brief Le maillage éditable en demi-arêtes, avec faces à N sommets : la vérité CPU du mode édition, triangulée
  *        pour l'affichage.
+ * @details NKRenderer
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 // Maillage éditable en structure DEMI-ARÊTE (half-edge), support des faces à N
 // sommets (n-gons), façon BMesh (Blender) / GMesh (Hoppe). Zero-STL.
 //

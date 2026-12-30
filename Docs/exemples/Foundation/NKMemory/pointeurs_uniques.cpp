@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKMemory) : NkUniquePtr, un propriétaire unique qui libère tout seul.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à pointeurs_uniques.attendu.
+/**
+ * @file pointeurs_uniques.cpp
+ * @brief Exemple de la documentation (NKMemory) : NkUniquePtr, un propriétaire unique qui libère tout seul.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à pointeurs_uniques.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKMemory/NkUniquePtr.h"
 #include "NKCore/NkTypes.h"

@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE (racine)
-// =============================================================================
-
 /**
  * @file NkOpusFile.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La lecture complète d'un fichier .opus (Ogg, RFC 7845) en PCM int16 à 48 kHz.
  * @ingroup MediaModule
  * @note Démultiplexage Ogg (NkMediaDemux), en-tête OpusHead (canaux, pre-skip, gain), décodage paquet par paquet
  *       (NkOpusDecoder), retrait du pre-skip, coupe à la granule finale, gain. L'ancien en-tête annonçait des
  *       « limites v1 » (mono seulement, hybride non décodé) : périmé au 24/12/2026, la stéréo est acceptée et le
  *       décodeur traite l'hybride ; seul le multicanal (plus de 2) est refusé.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

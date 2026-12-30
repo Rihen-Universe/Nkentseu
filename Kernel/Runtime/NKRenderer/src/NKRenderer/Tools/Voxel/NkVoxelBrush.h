@@ -1,25 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkVoxelBrush.h
+ * @brief La brosse 3D, son tampon le long d'un tracé, et le bloc de constantes poussé au noyau (NkVoxelBrushGPU).
+ * @details NKRenderer v5.0  (Tools/Voxel/)
+ *
+ *          Brosse 3D et "dab" (tampon unique le long d'un trace 3D). NkVoxelBrushGPU est
+ *          le bloc push-constant pousse au kernel ; son layout DOIT matcher le bloc du
+ *          shader voxel_edit (std430).
+ *
+ *          ⚠️ SQUELETTE — structures de donnees uniquement.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKVOXELBRUSH_H__
 #define __NKENTSEU_NKRENDERER_NKVOXELBRUSH_H__
-/**
- * @file NkVoxelBrush.h
- * @brief La brosse 3D, son tampon le long d'un tracé, et le bloc de constantes poussé au noyau (NkVoxelBrushGPU).
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkVoxelBrush.h  — NKRenderer v5.0  (Tools/Voxel/)
-//
-// Brosse 3D et "dab" (tampon unique le long d'un trace 3D). NkVoxelBrushGPU est
-// le bloc push-constant pousse au kernel ; son layout DOIT matcher le bloc du
-// shader voxel_edit (std430).
-//
-// ⚠️ SQUELETTE — structures de donnees uniquement.
-// =============================================================================
 #include "NKMath/NKMath.h"
 #include "NKRenderer/Tools/Voxel/NkVoxelTypes.h"
 

@@ -1,30 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkIXrBackend.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le contrat d'un backend XR, la description de session, la liaison Vulkan et la fabrique des backends.
+ * @details Le contrat qu'un backend XR doit remplir. Deux implémentations prévues :
+ *            le SIMULATEUR desktop (étage 0, aucun matériel) et OpenXR (étage 2,
+ *            Quest/Pico). L'API publique de NKXR ne doit RIEN laisser transparaître
+ *            du backend — c'est cette interface qui tient la frontière.
+ *
+ *          Caractéristiques :
+ *            - Les espaces sont passés par TYPE (pas par objet) à cette frontière :
+ *              le backend est le seul à savoir ce qu'un espace « est » chez lui.
+ *            - Convention moteur : préfixe NKI pour les interfaces, destruction via
+ *              la fabrique (NkXrBackendFactory) qui remet le pointeur à nullptr —
+ *              même geste que NkDeviceFactory de NKRHI.
  * @ingroup NKXR
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-//
-// NkIXrBackend.h
-// =============================================================================
-// Description :
-//   Le contrat qu'un backend XR doit remplir. Deux implémentations prévues :
-//   le SIMULATEUR desktop (étage 0, aucun matériel) et OpenXR (étage 2,
-//   Quest/Pico). L'API publique de NKXR ne doit RIEN laisser transparaître
-//   du backend — c'est cette interface qui tient la frontière.
-//
-// Caractéristiques :
-//   - Les espaces sont passés par TYPE (pas par objet) à cette frontière :
-//     le backend est le seul à savoir ce qu'un espace « est » chez lui.
-//   - Convention moteur : préfixe NKI pour les interfaces, destruction via
-//     la fabrique (NkXrBackendFactory) qui remet le pointeur à nullptr —
-//     même geste que NkDeviceFactory de NKRHI.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #pragma once
 

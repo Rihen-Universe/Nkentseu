@@ -1,28 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkMatcapLibrary.cpp — generation procedurale des 30 matcaps
-//
-// Chaque pixel d'une boule matcap EST une normale en espace vue :
-//     d  = (2u-1, 1-2v)              position dans le disque unite
-//     nz = sqrt(1 - |d|^2)           hemisphere tournee vers la camera
-//     n  = (d.x, d.y, nz)
-// On evalue ensuite un petit modele d'eclairage analytique par matcap. Rien
-// n'est echantillonne au rendu : tout le cout est paye une fois, au demarrage.
-//
-// POURQUOI PROCEDURAL PLUTOT QUE DES .EXR IMPORTES : les matcaps livrees avec
-// Blender sont sous licence (GPL / CC), les redistribuer imposerait sa licence
-// a ce depot. Les modeles ci-dessous reproduisent le ROLE de chaque matcap de
-// Blender (une argile mate, un metal brosse, un rendu peau, un damier de
-// controle des normales...) sans en copier les pixels.
-//
-// LIMITE HONNETE : une matcap peinte a la main par un artiste contient des
-// details (reflets d'atelier, degrades non analytiques) qu'un modele ferme ne
-// reproduit pas. Ces 30 matcaps sont bonnes pour lire une FORME — c'est leur
-// travail en mode Solid — pas pour juger un materiau final. Le chargement de
-// vraies matcaps depuis le disque reste possible : voir NkRender3D::SetMatcapTexture.
-// =============================================================================
+/**
+ * @file NkMatcapLibrary.cpp
+ * @brief generation procedurale des 30 matcaps
+ * @details Chaque pixel d'une boule matcap EST une normale en espace vue :
+ *              d  = (2u-1, 1-2v)              position dans le disque unite
+ *              nz = sqrt(1 - |d|^2)           hemisphere tournee vers la camera
+ *              n  = (d.x, d.y, nz)
+ *          On evalue ensuite un petit modele d'eclairage analytique par matcap. Rien
+ *          n'est echantillonne au rendu : tout le cout est paye une fois, au demarrage.
+ *
+ *          POURQUOI PROCEDURAL PLUTOT QUE DES .EXR IMPORTES : les matcaps livrees avec
+ *          Blender sont sous licence (GPL / CC), les redistribuer imposerait sa licence
+ *          a ce depot. Les modeles ci-dessous reproduisent le ROLE de chaque matcap de
+ *          Blender (une argile mate, un metal brosse, un rendu peau, un damier de
+ *          controle des normales...) sans en copier les pixels.
+ *
+ *          LIMITE HONNETE : une matcap peinte a la main par un artiste contient des
+ *          details (reflets d'atelier, degrades non analytiques) qu'un modele ferme ne
+ *          reproduit pas. Ces 30 matcaps sont bonnes pour lire une FORME — c'est leur
+ *          travail en mode Solid — pas pour juger un materiau final. Le chargement de
+ *          vraies matcaps depuis le disque reste possible : voir NkRender3D::SetMatcapTexture.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Materials/NkMatcapLibrary.h"
 
 #include <math.h>

@@ -492,9 +492,4 @@ static void CasePanelFocus() {
 	delete pNoms;
 }
 
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 #endif // __NKENTSEU_NKGUIINTERACTTEST_CASEPANELFOCUS_H__

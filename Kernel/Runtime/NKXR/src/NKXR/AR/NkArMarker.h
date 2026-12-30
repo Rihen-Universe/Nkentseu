@@ -1,40 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkArMarker.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La détection de marqueurs plans et l'estimation de leur pose, écrites de zéro.
+ * @details Détection de marqueurs plans et estimation de pose 6DoF, ÉCRITES DE ZÉRO :
+ *            seuillage, suivi de contours, réduction en quadrilatères, redressement par
+ *            homographie, lecture du code, puis pose depuis l'homographie.
+ *            C'est la voie d'accès à l'AR que la mission juge réaliste : le SLAM est un
+ *            projet de recherche, un marqueur imprimé est de la vision classique.
+ *
+ *          Caractéristiques :
+ *            - ZÉRO STL, zéro dépendance vision. Entrée = une image en niveaux de gris.
+ *            - Testable SANS caméra : une image de synthèse d'un marqueur à pose connue
+ *              suffit à vérifier la chaîne complète (même méthode que le simulateur XR
+ *              pour la VR — c'est ce qui permet d'avancer sans matériel).
+ *            - Le dictionnaire est une grille de N×N bits avec bordure noire ; la
+ *              lecture essaie les 4 rotations, ce qui donne l'orientation du marqueur
+ *              en même temps que son identité.
+ *
+ *          Algorithmes implémentés :
+ *            - Seuillage d'Otsu (le seuil qui sépare le mieux deux populations de gris)
+ *            - Suivi de contour de Moore (parcours du bord d'une composante connexe)
+ *            - Simplification de polygone type Douglas-Peucker
+ *            - Homographie par DLT sur 4 correspondances (résolution 8×8 par Gauss)
+ *            - Pose plane depuis l'homographie (décomposition de Zhang, réorthonormée)
  * @ingroup NKXR
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-//
-// NkArMarker.h
-// =============================================================================
-// Description :
-//   Détection de marqueurs plans et estimation de pose 6DoF, ÉCRITES DE ZÉRO :
-//   seuillage, suivi de contours, réduction en quadrilatères, redressement par
-//   homographie, lecture du code, puis pose depuis l'homographie.
-//   C'est la voie d'accès à l'AR que la mission juge réaliste : le SLAM est un
-//   projet de recherche, un marqueur imprimé est de la vision classique.
-//
-// Caractéristiques :
-//   - ZÉRO STL, zéro dépendance vision. Entrée = une image en niveaux de gris.
-//   - Testable SANS caméra : une image de synthèse d'un marqueur à pose connue
-//     suffit à vérifier la chaîne complète (même méthode que le simulateur XR
-//     pour la VR — c'est ce qui permet d'avancer sans matériel).
-//   - Le dictionnaire est une grille de N×N bits avec bordure noire ; la
-//     lecture essaie les 4 rotations, ce qui donne l'orientation du marqueur
-//     en même temps que son identité.
-//
-// Algorithmes implémentés :
-//   - Seuillage d'Otsu (le seuil qui sépare le mieux deux populations de gris)
-//   - Suivi de contour de Moore (parcours du bord d'une composante connexe)
-//   - Simplification de polygone type Douglas-Peucker
-//   - Homographie par DLT sur 4 correspondances (résolution 8×8 par Gauss)
-//   - Pose plane depuis l'homographie (décomposition de Zhang, réorthonormée)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #pragma once
 

@@ -1,16 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// ex06_stress_ringbuffer_gamepad.cpp
-// Stress test ring buffer + couverture complAte gamepad
-//
-// Couvre : NkEventRingBuffer (drop-oldest), injection synthAtique d'events,
-//          NkGamepadSystem::PollGamepads / GetAxis / IsButtonDown / Rumble,
-//          NkGamepadButtonReleaseEvent, NkGamepadAxisEvent dead-zone adaptative,
-//          comptage d'events droppAs, report de santA chaque seconde.
-//
-// ATTENTION : L'injection synthAtique nAcessite une mAthode Enqueue() non publique.
-//             Cette partie a AtA dAsactivAe ; l'exemple teste uniquement le gamepad.
-// =============================================================================
+/**
+ * @file main7.cpp
+ * @brief ex06_stress_ringbuffer_gamepad.cpp
+ *        Stress test ring buffer + couverture complAte gamepad
+ * @details Couvre : NkEventRingBuffer (drop-oldest), injection synthAtique d'events,
+ *                   NkGamepadSystem::PollGamepads / GetAxis / IsButtonDown / Rumble,
+ *                   NkGamepadButtonReleaseEvent, NkGamepadAxisEvent dead-zone adaptative,
+ *                   comptage d'events droppAs, report de santA chaque seconde.
+ *
+ *          ATTENTION : L'injection synthAtique nAcessite une mAthode Enqueue() non publique.
+ *                      Cette partie a AtA dAsactivAe ; l'exemple teste uniquement le gamepad.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkContext.h"

@@ -1,33 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkMeshNettoyageParams.h
+ * @brief Les réglages des trois opérations de nettoyage, seuls, pour que la commande d'édition puisse les porter.
+ * @details Les REGLAGES des trois operations de nettoyage (NkMeshNettoyage.h),
+ *                   seuls, pour que la commande d'edition (NkMeshEditCommand) les porte
+ *                   sans tirer l'algorithme dans NkEditMesh.h.
+ *
+ *          POURQUOI UN EN-TETE A PART (18/11/2026)
+ *            NkMeshNettoyage.h inclut NkEditMesh.h (ses enveloppes agissent sur le
+ *            maillage d'edition). La commande, elle, vit DANS NkEditMesh.h et doit porter
+ *            ces reglages pour etre annulable, rejouable et enregistree dans une session.
+ *            Les mettre ici casse le cercle : NkEditMesh.h n'inclut que des structures.
+ *
+ *          ⚠️ CE QUI EST ENREGISTRE, CE SONT CES VALEURS, pas un nom de preset. Meme regle
+ *             que le coup de brosse : rejouer une session doit refaire le geste qui a ete
+ *             fait, pas celui que le reglage par defaut est devenu depuis.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKMESHNETTOYAGEPARAMS_H__
 #define __NKENTSEU_NKRENDERER_NKMESHNETTOYAGEPARAMS_H__
-/**
- * @file NkMeshNettoyageParams.h
- * @brief Les réglages des trois opérations de nettoyage, seuls, pour que la commande d'édition puisse les porter.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// -----------------------------------------------------------------------------
-// @File    NkMeshNettoyageParams.h
-// @Brief   Les REGLAGES des trois operations de nettoyage (NkMeshNettoyage.h),
-//          seuls, pour que la commande d'edition (NkMeshEditCommand) les porte
-//          sans tirer l'algorithme dans NkEditMesh.h.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// POURQUOI UN EN-TETE A PART (18/11/2026)
-//   NkMeshNettoyage.h inclut NkEditMesh.h (ses enveloppes agissent sur le
-//   maillage d'edition). La commande, elle, vit DANS NkEditMesh.h et doit porter
-//   ces reglages pour etre annulable, rejouable et enregistree dans une session.
-//   Les mettre ici casse le cercle : NkEditMesh.h n'inclut que des structures.
-//
-// ⚠️ CE QUI EST ENREGISTRE, CE SONT CES VALEURS, pas un nom de preset. Meme regle
-//    que le coup de brosse : rejouer une session doit refaire le geste qui a ete
-//    fait, pas celui que le reglage par defaut est devenu depuis.
-// -----------------------------------------------------------------------------
 
 #include "NKCore/NkTypes.h"
 

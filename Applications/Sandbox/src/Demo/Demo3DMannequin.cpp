@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Demo3DMannequin.cpp — sonde « vêtements sur un mannequin en mouvement » (en-tête).
+/**
+ * @file Demo3DMannequin.cpp
+ * @brief sonde « vêtements sur un mannequin en mouvement » (en-tête).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "Demo3DMannequin.h"
 #include "NKRenderer/Mesh/NkFBXLoader.h"
 #include "NKTime/NkChrono.h"

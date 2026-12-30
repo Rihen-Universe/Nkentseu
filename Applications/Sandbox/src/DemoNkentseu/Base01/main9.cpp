@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// ============================================================================
-// Sandbox/src/main9.cpp
-// Combined example:
-// - OpenGL path: explicit NkContext hints + OpenGL clear color animation.
-// - Vulkan / DX11 / DX12 / Metal / Software paths: backend bootstrap +
-//   software colorization fallback.
-// ============================================================================
+/**
+ * @file main9.cpp
+ * @brief Combined example:
+ *        - OpenGL path: explicit NkContext hints + OpenGL clear color animation.
+ * @details - Vulkan / DX11 / DX12 / Metal / Software paths: backend bootstrap +
+ *          software colorization fallback.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkContext.h"
 #include "NKWindow/Core/NkEvent.h"

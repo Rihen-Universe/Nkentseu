@@ -1,10 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkOptional, d'après les huit fragments de NkOptional.h
-// (a_compiler/NkOptional.md) rendus compilables : usage de base, accès sûr, copie et déplacement, Emplace, structures,
-// traits, gestion d'erreur, variable d'environnement. Complète optionnel.cpp (qui montre l'essentiel).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à optionnel_complet.attendu.
-// Les fragments utilisaient std::string, std::unique_ptr et printf (bibliothèque standard, interdite) : NkString,
-// NkUniquePtr et NkPrintln les remplacent.
+/**
+ * @file optionnel_complet.cpp
+ * @brief Exemple de la documentation (NKCore) : NkOptional, d'après les huit fragments de NkOptional.h
+ *        (a_compiler/NkOptional.md) rendus compilables : usage de base, accès sûr, copie et déplacement, Emplace, structures,
+ *        traits, gestion d'erreur, variable d'environnement. Complète optionnel.cpp (qui montre l'essentiel).
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à optionnel_complet.attendu.
+ *          Les fragments utilisaient std::string, std::unique_ptr et printf (bibliothèque standard, interdite) : NkString,
+ *          NkUniquePtr et NkPrintln les remplacent.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkOptional.h"
 #include "NKCore/NkTraits.h"

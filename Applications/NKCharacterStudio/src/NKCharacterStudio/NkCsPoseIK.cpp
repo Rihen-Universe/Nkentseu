@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/src/NKCharacterStudio/NkCsPoseIK.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Poser le squelette Rihen par des cibles (voir NkCsPoseIK.h). Sans la bibliotheque standard (regle de Rodolf).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkCsPoseIK.cpp
+ * @brief Poser le squelette Rihen par des cibles (voir NkCsPoseIK.h). Sans la bibliotheque standard (regle de Rodolf).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCharacterStudio/NkCsPoseIK.h"
 #include "NKAnima/Realtime/NkRtHingeIK.h"
 #include "NKAnima/Realtime/NkRtMath.h"

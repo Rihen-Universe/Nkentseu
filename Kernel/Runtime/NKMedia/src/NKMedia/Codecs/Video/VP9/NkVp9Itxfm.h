@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkVp9Itxfm.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les transformées inverses normatives du décodeur VP9 : iDCT 4, 8, 16 et 32, iADST 4, 8 et 16 (hybrides par
  *        type), iWHT 4x4 sans perte.
  * @ingroup MediaModule
  * @note Logique de vpx_dsp/inv_txfm.c et vp9/common/vp9_idct.c, réécrite (aucun code importé). Arithmétique entière
  *       exacte : constantes cospi et sinpi en Q14, arrondi dct_const_round_shift, résultats intermédiaires en int16
  *       (repli normatif). Chaque fonction *Add ajoute le résidu au bloc prédit, borné à 0..255.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

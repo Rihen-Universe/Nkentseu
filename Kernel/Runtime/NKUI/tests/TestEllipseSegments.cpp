@@ -1,19 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    TestEllipseSegments.cpp
-// @Brief   AddEllipse ne dépasse jamais son tableau local de 256 points, quel que soit le nombre de segments.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-//  LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : AddEllipse range ses points dans NkVec2 pts[256], borne
-//  segs à 256, puis écrit segs + 1 points (le dernier referme la courbe) : pts[256] est écrit hors du tableau dès
-//  256 segments, et AddPolyline lit 257 points.
-//
-//  CE QUE CE BANC MESURE : le nombre de sommets produits. À 256 segments ou plus, la courbe doit en produire
-//  exactement autant qu'à 255 segments (la borne qui tient dans le tableau : 255 + 1 = 256 points). Avant la
-//  correction, 256 et 300 segments produisent plus de sommets que 255 : le banc est rouge.
-// =============================================================================
+/**
+ * @file TestEllipseSegments.cpp
+ * @brief AddEllipse ne dépasse jamais son tableau local de 256 points, quel que soit le nombre de segments.
+ * @details LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : AddEllipse range ses points dans NkVec2 pts[256], borne
+ *          segs à 256, puis écrit segs + 1 points (le dernier referme la courbe) : pts[256] est écrit hors du tableau dès
+ *          256 segments, et AddPolyline lit 257 points.
+ *
+ *          CE QUE CE BANC MESURE : le nombre de sommets produits. À 256 segments ou plus, la courbe doit en produire
+ *          exactement autant qu'à 255 segments (la borne qui tient dans le tableau : 255 + 1 = 256 points). Avant la
+ *          correction, 256 et 300 segments produisent plus de sommets que 255 : le banc est rouge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkUIBanc.h"
 

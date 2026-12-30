@@ -1,20 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Applications/NKCharacterStudio/src/main.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// NKCharacter Studio (25/11/2026) : d'abord le visage, en ligne de commande (bancs et sondes) ; l'interface viendra.
-//   --visage <f.nkchar> <sortie.obj>                    le visage parametrique (NkCsVisage.h)
-//   --nkchar-aller-retour <f.nkchar> <copie.nkchar>      la sauvegarde sans perte
-//   --source-mh <donnees> <reglages.nkmh> <sortie.obj>   la source B seule (NkSourceMakeHuman.h)
-//   --subdiviser <cage.obj> <sortie.obj> <niveaux>       Catmull-Clark par-dessus une cage (NkCsLissage.h)
-//   --valider <maillage.obj> [brut.obj]                  le validateur (NkCsValidateur.h)
-//   --valider-rig <donnees> <reglages.nkmh|->            le squelette regresse sous des poses types
-//   --poser-ik <squelette.txt> <cibles.txt> <sortie.txt>   (26/12/2026) la pose par cibles et IK (NkCsPoseIK.h)
-//   --zones-param <base> <zones> <pile> <sortie.obj>      (25/12/2026) les deformations par zone (NkAvatarZonesParam.h),
-//                                                        le banc de « gonfler » (criteres_gonfler.json)
-//   (sans argument)                                      lance la fenetre, NKCharacterStudioFenetre.exe (24/12)
-// Se lance depuis la racine Nkentseu\ ; aucune fenetre a lui (la fenetre est un autre executable).
-// -----------------------------------------------------------------------------
+/**
+ * @file main.cpp
+ * @brief NKCharacter Studio (25/11/2026) : d'abord le visage, en ligne de commande (bancs et sondes) ; l'interface viendra.
+ * @details --visage <f.nkchar> <sortie.obj>                    le visage parametrique (NkCsVisage.h)
+ *            --nkchar-aller-retour <f.nkchar> <copie.nkchar>      la sauvegarde sans perte
+ *            --source-mh <donnees> <reglages.nkmh> <sortie.obj>   la source B seule (NkSourceMakeHuman.h)
+ *            --subdiviser <cage.obj> <sortie.obj> <niveaux>       Catmull-Clark par-dessus une cage (NkCsLissage.h)
+ *            --valider <maillage.obj> [brut.obj]                  le validateur (NkCsValidateur.h)
+ *            --valider-rig <donnees> <reglages.nkmh|->            le squelette regresse sous des poses types
+ *            --poser-ik <squelette.txt> <cibles.txt> <sortie.txt>   (26/12/2026) la pose par cibles et IK (NkCsPoseIK.h)
+ *            --zones-param <base> <zones> <pile> <sortie.obj>      (25/12/2026) les deformations par zone (NkAvatarZonesParam.h),
+ *                                                                 le banc de « gonfler » (criteres_gonfler.json)
+ *            (sans argument)                                      lance la fenetre, NKCharacterStudioFenetre.exe (24/12)
+ *          Se lance depuis la racine Nkentseu\ ; aucune fenetre a lui (la fenetre est un autre executable).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCharacterStudio/NkCsLancerFenetre.h"
 #include "NKCharacterStudio/NkCsLissage.h"
 #include "NKCharacterStudio/NkCsPoseIK.h"

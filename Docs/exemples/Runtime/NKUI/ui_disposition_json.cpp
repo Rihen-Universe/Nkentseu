@@ -1,9 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple compilé de la page a_compiler/NkUILayout2.md : la sauvegarde et le rechargement de la disposition des
-// fenêtres et de l'arrimage (NkUILayoutSerializer::SaveToMemory / LoadFromMemory). Le programme écrit le JSON que
-// produit VRAIMENT le code (la page montrait un format inexact) et le recharge dans de nouveaux gestionnaires.
-// NKUI est déprécié (remplacé par NKEditorKit et NKGui) : l'exemple le documente tel qu'il est.
-// Sortie comparée à ui_disposition_json.attendu.
+/**
+ * @file ui_disposition_json.cpp
+ * @brief Exemple compilé de la page a_compiler/NkUILayout2.md : la sauvegarde et le rechargement de la disposition des
+ *        fenêtres et de l'arrimage (NkUILayoutSerializer::SaveToMemory / LoadFromMemory). Le programme écrit le JSON que
+ *        produit VRAIMENT le code (la page montrait un format inexact) et le recharge dans de nouveaux gestionnaires.
+ * @details NKUI est déprécié (remplacé par NKEditorKit et NKGui) : l'exemple le documente tel qu'il est.
+ *          Sortie comparée à ui_disposition_json.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKUI/NkUILayout2.h"
 #include "NKUI/NkUIWindow.h"

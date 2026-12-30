@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkH264Transform.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les transformées et la quantification de H.264 (ISO 14496-10) : transformée entière 4x4 et 8x8, Hadamard
  *        4x4 et 2x2, quantification et déquantification pilotées par le QP.
  * @ingroup MediaModule
  * @note La transformée entière se passe de multiplications irrationnelles ; les tables normAdjust et MF sont
  *       celles de la norme. Réécrit à la sauce Nkentseu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

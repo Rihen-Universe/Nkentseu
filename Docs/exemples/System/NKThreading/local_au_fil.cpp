@@ -1,11 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKThreading) : NkThreadLocal, d'après les fragments de NkThreadLocal.h
-// (a_compiler/NkThreadLocal.md) rendus compilables : compteur par fil, valeur initiale, tampon réutilisable, accès
-// par flèche, statistiques par fil, contexte de journal, cache par fil, comparaison avec un mutex, bonnes
-// pratiques, réserve d'objets, ancien nom, vérifications, instrumentation.
-// Note : jusqu'au 25/12/2026, deux NkThreadLocal<T> du même type T partageaient la même valeur dans un fil ; ce
-// défaut est corrigé (une valeur par instance et par fil). Les types distincts de l'exemple restent valables.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à local_au_fil.attendu.
+/**
+ * @file local_au_fil.cpp
+ * @brief Exemple de la documentation (NKThreading) : NkThreadLocal, d'après les fragments de NkThreadLocal.h
+ *        (a_compiler/NkThreadLocal.md) rendus compilables : compteur par fil, valeur initiale, tampon réutilisable, accès
+ *        par flèche, statistiques par fil, contexte de journal, cache par fil, comparaison avec un mutex, bonnes
+ *        pratiques, réserve d'objets, ancien nom, vérifications, instrumentation.
+ * @details Note : jusqu'au 25/12/2026, deux NkThreadLocal<T> du même type T partageaient la même valeur dans un fil ; ce
+ *          défaut est corrigé (une valeur par instance et par fil). Les types distincts de l'exemple restent valables.
+ *          Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à local_au_fil.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkThread.h"
 #include "NKThreading/NkMutex.h"

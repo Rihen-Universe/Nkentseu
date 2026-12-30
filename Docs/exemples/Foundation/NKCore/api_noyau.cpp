@@ -1,10 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkCoreApi.h, les macros de visibilité des symboles du module, d'après les
-// fragments de a_compiler/NkCoreApi.md rendus compilables : fonctions C exportées, classe exportée avec dépréciation et
-// inline forcé, alignement, mode de construction.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à api_noyau.attendu.
-// Les fragments CMake (exemples 3 et 4) restent dans la page ; CoreManager et ses en-têtes n'existent pas : une classe
-// du même genre est écrite ici.
+/**
+ * @file api_noyau.cpp
+ * @brief Exemple de la documentation (NKCore) : NkCoreApi.h, les macros de visibilité des symboles du module, d'après les
+ *        fragments de a_compiler/NkCoreApi.md rendus compilables : fonctions C exportées, classe exportée avec dépréciation et
+ *        inline forcé, alignement, mode de construction.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à api_noyau.attendu.
+ *          Les fragments CMake (exemples 3 et 4) restent dans la page ; CoreManager et ses en-têtes n'existent pas : une classe
+ *          du même genre est écrite ici.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkCoreApi.h"
 #include "NKCore/NkTypes.h"

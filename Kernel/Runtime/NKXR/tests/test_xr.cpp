@@ -1,16 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// tests/test_xr.cpp — Self-test NKXR (standalone, ZÉRO stdlib, sans fenêtre).
-// Journalisation via NKLogger (pas de printf/<cstdio>). Couvre : projection
-// asymétrique (bords du frustum → bords du clip), poses (aller-retour
-// monde/vue, composition, inverse), vitesses angulaires + extrapolation,
-// conventions de tête du simulateur (souris/yaw/pitch → avant -Z), espaces
-// LOCAL/STAGE/VIEW, discipline de swapchain, cycle de vie de session et
-// entrées par actions. Chaque cas est choisi pour qu'une implémentation
-// fausse (signe inversé, ordre de composition, wrap d'angle) ÉCHOUE.
-// =============================================================================
+/**
+ * @file test_xr.cpp
+ * @brief Self-test NKXR (standalone, ZÉRO stdlib, sans fenêtre).
+ * @details Journalisation via NKLogger (pas de printf/<cstdio>). Couvre : projection
+ *          asymétrique (bords du frustum → bords du clip), poses (aller-retour
+ *          monde/vue, composition, inverse), vitesses angulaires + extrapolation,
+ *          conventions de tête du simulateur (souris/yaw/pitch → avant -Z), espaces
+ *          LOCAL/STAGE/VIEW, discipline de swapchain, cycle de vie de session et
+ *          entrées par actions. Chaque cas est choisi pour qu'une implémentation
+ *          fausse (signe inversé, ordre de composition, wrap d'angle) ÉCHOUE.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKXR/NKXR.h"
 #include "NKXR/Backend/NkXrSimulatorBackend.h"
 #include "NKLogger/NkLog.h"

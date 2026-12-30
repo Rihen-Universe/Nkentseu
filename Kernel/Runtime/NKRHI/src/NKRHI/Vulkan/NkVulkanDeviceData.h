@@ -1,13 +1,3 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRHI_NKVULKANDEVICEDATA_H__
-#define __NKENTSEU_NKRHI_NKVULKANDEVICEDATA_H__
-// =============================================================================
-// NkVulkanDeviceData.h — Données internes du device Vulkan
-// =============================================================================
 /**
  * @file NkVulkanDeviceData.h
  * @brief Une ANCIENNE copie des données internes du dorsal Vulkan, incluse par aucun fichier du dépôt.
@@ -15,7 +5,14 @@
  *       NkVulkanDevice.h ; inclure les deux en-têtes ne compile pas. La référence est NkVulkanDevice.h ; ce fichier
  *       est gardé, pas supprimé, en attendant la décision de le retirer.
  * @ingroup RHIModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRHI_NKVULKANDEVICEDATA_H__
+#define __NKENTSEU_NKRHI_NKVULKANDEVICEDATA_H__
 #include "NKCore/NkTypes.h"
 #include "NKRHI/Core/NkTypes.h"
 #include "NKRHI/Core/NkDescs.h"

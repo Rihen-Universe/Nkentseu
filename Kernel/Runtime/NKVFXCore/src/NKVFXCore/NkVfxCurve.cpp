@@ -1,15 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkVfxCurve.cpp : les courbes et les dégradés sur la vie d'une particule (voir NkVfxCurve.h).
-// =============================================================================
-// Deux contre-épreuves du CODE (variable NK_WS_MUTATION, la même pour tous les bancs) :
-//   - `vfx-courbe-segment-precedent` : l'instant d'une clé est rangé dans le segment PRÉCÉDENT (fraction 1 au lieu
-//     de 0) ; une clé n'est plus atteinte au bit, un palier rend la clé d'avant : C1 doit rougir ;
-//   - `vfx-courbe-lisse-lineaire` : l'interpolation lisse est faite linéaire : C2 doit rougir.
-// =============================================================================
+/**
+ * @file NkVfxCurve.cpp
+ * @brief les courbes et les dégradés sur la vie d'une particule (voir NkVfxCurve.h).
+ * @details Deux contre-épreuves du CODE (variable NK_WS_MUTATION, la même pour tous les bancs) :
+ *          - `vfx-courbe-segment-precedent` : l'instant d'une clé est rangé dans le segment PRÉCÉDENT (fraction 1 au lieu
+ *            de 0) ; une clé n'est plus atteinte au bit, un palier rend la clé d'avant : C1 doit rougir ;
+ *          - `vfx-courbe-lisse-lineaire` : l'interpolation lisse est faite linéaire : C2 doit rougir.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKVFXCore/NkVfxCurve.h"
 

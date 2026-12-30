@@ -1,59 +1,51 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkBrushDesc.h
+ * @brief Le descripteur d'une brosse de sculpture : une donnée, pas un cas d'énumération.
+ * @details LA DEMANDE QUI A PRODUIT CE FICHIER (Rodolf, 19/09/2026)
+ *            « Une brosse ne peut pas etre une enumeration, car on sera amenes a en
+ *              creer d'autres plus tard, ou a ajouter des brosses SANS AVOIR A
+ *              RECOMPILER. »
+ *
+ *            L'etat d'avant : `NkSculptBrushMode` declarait HUIT modes en dur, et cinq
+ *            profils d'attenuation en dur. Ajouter « Glaise » exigeait de toucher
+ *            l'enumeration, le kernel, et la liste de l'interface -- trois fichiers et
+ *            une recompilation pour ce qui est, en verite, un JEU DE COEFFICIENTS.
+ *
+ *          LA FRONTIERE, ET ELLE EST HONNETE
+ *            Ce descripteur ne rend pas « tout » possible sans recompiler, et personne
+ *            ne doit lire ce fichier en croyant le contraire. Il y a trois zones :
+ *
+ *            1. EN DONNEES SEULES -- toute brosse qui est une COMBINAISON PARAMETREE
+ *               des primitives ci-dessous. C'est la grande majorite du catalogue :
+ *               Dessiner, Creuser, Gonfler, Aplatir, Glaise, Pincer, Ecarter sont la
+ *               MEME poignee d'operations avec des coefficients differents. Creuser,
+ *               c'est Dessiner avec `sens = -1` -- pas une ligne de code neuve.
+ *            2. AVEC UN EVALUATEUR D'EXPRESSIONS -- une brosse dont le deplacement est
+ *               une expression des memes entrees. Pas fait, pas promis.
+ *            3. IMPOSSIBLE EN DONNEES -- une brosse qui change la TOPOLOGIE (remaillage
+ *               dynamique, Serpent qui tire de la matiere neuve, Pli qui insere des
+ *               aretes) ou qui porte un ETAT entre les tampons. Ca demande du code neuf.
+ *
+ *            NkSL ne change pas cette frontiere ICI : il compile des nuanceurs, donc il
+ *            ouvre la brosse programmable du cote 2.5D (pixol). La sculpture VOLUMIQUE
+ *            deforme des sommets CPU sur une structure demi-arete ; NkSL n'y a pas de
+ *            prise.
+ *
+ *          ⚠️ AUCUNE PRIMITIVE N'EST DECLAREE ICI SANS ETRE IMPLEMENTEE. Le depot a paye
+ *             « 108 widgets declares, 2 qui peignent » : une enumeration qui annonce dix
+ *             operations dont deux agissent est pire qu'une enumeration de deux, parce
+ *             qu'elle se lit comme un inventaire. `NK_SculptOp_Count` compte ce qui
+ *             AGIT. Une donnee qui reclame une primitive absente est REFUSEE AVEC SON
+ *             MOTIF -- jamais repliee en silence sur une primitive voisine.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKBRUSHDESC_H__
 #define __NKENTSEU_NKRENDERER_NKBRUSHDESC_H__
-/**
- * @file NkBrushDesc.h
- * @brief Le descripteur d'une brosse de sculpture : une donnée, pas un cas d'énumération.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkBrushDesc.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @Brief   Le DESCRIPTEUR d'une brosse de sculpture : une DONNEE, pas un cas
-//          d'enumeration.
-//
-// LA DEMANDE QUI A PRODUIT CE FICHIER (Rodolf, 19/09/2026)
-//   « Une brosse ne peut pas etre une enumeration, car on sera amenes a en
-//     creer d'autres plus tard, ou a ajouter des brosses SANS AVOIR A
-//     RECOMPILER. »
-//
-//   L'etat d'avant : `NkSculptBrushMode` declarait HUIT modes en dur, et cinq
-//   profils d'attenuation en dur. Ajouter « Glaise » exigeait de toucher
-//   l'enumeration, le kernel, et la liste de l'interface -- trois fichiers et
-//   une recompilation pour ce qui est, en verite, un JEU DE COEFFICIENTS.
-//
-// LA FRONTIERE, ET ELLE EST HONNETE
-//   Ce descripteur ne rend pas « tout » possible sans recompiler, et personne
-//   ne doit lire ce fichier en croyant le contraire. Il y a trois zones :
-//
-//   1. EN DONNEES SEULES -- toute brosse qui est une COMBINAISON PARAMETREE
-//      des primitives ci-dessous. C'est la grande majorite du catalogue :
-//      Dessiner, Creuser, Gonfler, Aplatir, Glaise, Pincer, Ecarter sont la
-//      MEME poignee d'operations avec des coefficients differents. Creuser,
-//      c'est Dessiner avec `sens = -1` -- pas une ligne de code neuve.
-//   2. AVEC UN EVALUATEUR D'EXPRESSIONS -- une brosse dont le deplacement est
-//      une expression des memes entrees. Pas fait, pas promis.
-//   3. IMPOSSIBLE EN DONNEES -- une brosse qui change la TOPOLOGIE (remaillage
-//      dynamique, Serpent qui tire de la matiere neuve, Pli qui insere des
-//      aretes) ou qui porte un ETAT entre les tampons. Ca demande du code neuf.
-//
-//   NkSL ne change pas cette frontiere ICI : il compile des nuanceurs, donc il
-//   ouvre la brosse programmable du cote 2.5D (pixol). La sculpture VOLUMIQUE
-//   deforme des sommets CPU sur une structure demi-arete ; NkSL n'y a pas de
-//   prise.
-//
-// ⚠️ AUCUNE PRIMITIVE N'EST DECLAREE ICI SANS ETRE IMPLEMENTEE. Le depot a paye
-//    « 108 widgets declares, 2 qui peignent » : une enumeration qui annonce dix
-//    operations dont deux agissent est pire qu'une enumeration de deux, parce
-//    qu'elle se lit comme un inventaire. `NK_SculptOp_Count` compte ce qui
-//    AGIT. Une donnee qui reclame une primitive absente est REFUSEE AVEC SON
-//    MOTIF -- jamais repliee en silence sur une primitive voisine.
-// -----------------------------------------------------------------------------
 
 #include "NKMath/NKMath.h"
 

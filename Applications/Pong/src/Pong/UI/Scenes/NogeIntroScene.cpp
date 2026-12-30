@@ -1,11 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NogeIntroScene.cpp
-// -----------------------------------------------------------------------------
-// Logo NOGE dessine entierement par primitives (pas de texture). Style neon
-// cyan/orange coherent avec le theme. Design : hexagone qui se trace +
-// "POWERED BY" + "NOGE" + "Game Engine".
-// =============================================================================
+/**
+ * @file NogeIntroScene.cpp
+ * @brief Logo NOGE dessine entierement par primitives (pas de texture). Style neon
+ *        cyan/orange coherent avec le theme. Design : hexagone qui se trace +
+ *        "POWERED BY" + "NOGE" + "Game Engine".
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NogeIntroScene.h"
 #include "SplashScene.h"

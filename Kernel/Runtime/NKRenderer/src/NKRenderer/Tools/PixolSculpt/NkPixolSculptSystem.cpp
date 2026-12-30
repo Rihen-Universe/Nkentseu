@@ -1,17 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkPixolSculptSystem.cpp
+ * @brief NKRenderer v5.0  (Tools/PixolSculpt/)
+ * @details Couche GPU completee via NkComputeContext. Le dispatch de brosse est borne au
+ *          DIRTY RECT (cout constant en resolution). Miroir 2D de NkVoxelSystem.
+ *
+ *          ⚠️ Depend de la creation reelle des storage images (NkPixolBuffer::CreateTargets,
+ *             desormais implementee). La passe Resolve a besoin des cibles G-buffer
+ *             (integration NkDeferredPass) pour ecrire son resultat.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-// =============================================================================
-// NkPixolSculptSystem.cpp  — NKRenderer v5.0  (Tools/PixolSculpt/)
-//
-// Couche GPU completee via NkComputeContext. Le dispatch de brosse est borne au
-// DIRTY RECT (cout constant en resolution). Miroir 2D de NkVoxelSystem.
-//
-// ⚠️ Depend de la creation reelle des storage images (NkPixolBuffer::CreateTargets,
-//    desormais implementee). La passe Resolve a besoin des cibles G-buffer
-//    (integration NkDeferredPass) pour ecrire son resultat.
-// =============================================================================
 #include "NKRenderer/Tools/PixolSculpt/NkPixolSculptSystem.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKRenderer/Core/NkRenderGraph.h"

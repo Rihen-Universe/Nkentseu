@@ -1,33 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkCamera.h
+ * @brief Les caméras du renderer : la base NkCamera (vue, projection, tampon commun), NkCamera3D et NkCamera2D.
+ * @details NKRenderer v5.0  (Core/)
+ *
+ *          Hierarchie de cameras :
+ *
+ *               NkCamera   (base — view + proj + viewProj + UBO commun)
+ *                 |
+ *                 +- NkCamera3D  (perspective/ortho 3D, LookAt, frustum culling)
+ *                 |
+ *                 +- NkCamera2D  (ortho 2D, center/zoom/rotation)
+ *
+ *          La base permet d'ecrire des fonctions qui acceptent n'importe quelle camera
+ *          (utile pour upload UBO generique, debug overlay, picking 2D dans une vue 3D).
+ *          La specialisation forte garantit a compile-time qu'on n'utilise pas une cam
+ *          2D ou ne s'attend a une 3D (et vice-versa) — pas de bugs runtime du genre
+ *          "GetForward() sur une cam 2D".
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKCAMERA_H__
 #define __NKENTSEU_NKRENDERER_NKCAMERA_H__
-/**
- * @file NkCamera.h
- * @brief Les caméras du renderer : la base NkCamera (vue, projection, tampon commun), NkCamera3D et NkCamera2D.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
-// =============================================================================
-// NkCamera.h  — NKRenderer v5.0  (Core/)
-//
-// Hierarchie de cameras :
-//
-//      NkCamera   (base — view + proj + viewProj + UBO commun)
-//        |
-//        +- NkCamera3D  (perspective/ortho 3D, LookAt, frustum culling)
-//        |
-//        +- NkCamera2D  (ortho 2D, center/zoom/rotation)
-//
-// La base permet d'ecrire des fonctions qui acceptent n'importe quelle camera
-// (utile pour upload UBO generique, debug overlay, picking 2D dans une vue 3D).
-// La specialisation forte garantit a compile-time qu'on n'utilise pas une cam
-// 2D ou ne s'attend a une 3D (et vice-versa) — pas de bugs runtime du genre
-// "GetForward() sur une cam 2D".
-// =============================================================================
 #include "NkRendererTypes.h"
 #include "NKMath/NKMath.h"
 

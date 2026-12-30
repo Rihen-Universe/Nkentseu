@@ -1,27 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkITransformable.h
+ * @brief L'interface de tout objet qui a une transformation dans le monde, et la transformation locale NkTransform.
+ * @details NKRenderer v5.0  (Core/)
+ *
+ *          Interface UE-style pour tout objet qui possede une transform monde
+ *          (position, rotation, scale, parent). Implementee par NkSceneNode et tous
+ *          ses derives (NkStaticMesh, NkSkeletalMesh, NkLight, NkCamera...).
+ *
+ *          Dual avec NkIDrawable : un objet peut etre transformable sans etre drawable
+ *          (ex : pivot vide), drawable sans etre transformable (ex : skybox, debug HUD),
+ *          ou les deux (la majorite : meshes, lights, particles).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRENDERER_NKITRANSFORMABLE_H__
 #define __NKENTSEU_NKRENDERER_NKITRANSFORMABLE_H__
-// =============================================================================
-// NkITransformable.h  — NKRenderer v5.0  (Core/)
-//
-// Interface UE-style pour tout objet qui possede une transform monde
-// (position, rotation, scale, parent). Implementee par NkSceneNode et tous
-// ses derives (NkStaticMesh, NkSkeletalMesh, NkLight, NkCamera...).
-//
-// Dual avec NkIDrawable : un objet peut etre transformable sans etre drawable
-// (ex : pivot vide), drawable sans etre transformable (ex : skybox, debug HUD),
-// ou les deux (la majorite : meshes, lights, particles).
-// =============================================================================
-/**
- * @file NkITransformable.h
- * @brief L'interface de tout objet qui a une transformation dans le monde, et la transformation locale NkTransform.
- * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- */
 #include "NkRendererTypes.h"
 #include "NKMath/NkMat.h"
 #include "NKMath/NkVec.h"

@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKSerialization) : NkArchive, l'arbre de données (valeurs, objets, tableaux, chemins).
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à archive.attendu.
+/**
+ * @file archive.cpp
+ * @brief Exemple de la documentation (NKSerialization) : NkArchive, l'arbre de données (valeurs, objets, tableaux, chemins).
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à archive.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKSerialization/NkArchive.h"
 #include "NKContainers/String/NkString.h"

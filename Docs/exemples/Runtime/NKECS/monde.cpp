@@ -1,7 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKECS) : un monde, des entités, leurs composants, une requête, la destruction
-// différée et les événements. Compilé et exécuté à chaque construction de la documentation ; sa sortie est
-// comparée à monde.attendu.
+/**
+ * @file monde.cpp
+ * @brief Exemple de la documentation (NKECS) : un monde, des entités, leurs composants, une requête, la destruction
+ *        différée et les événements. Compilé et exécuté à chaque construction de la documentation ; sa sortie est
+ *        comparée à monde.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKECS/World/NkWorld.h"
 #include "NKCore/NkTypes.h"

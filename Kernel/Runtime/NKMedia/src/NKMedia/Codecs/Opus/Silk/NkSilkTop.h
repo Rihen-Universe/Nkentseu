@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkSilkTop.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le décodage d'un paquet SILK entier (RFC 6716 § 4.2.1, dec_API.c), mono ou stéréo, en PCM au débit
  *        interne (8, 12 ou 16 kHz).
  * @ingroup MediaModule
@@ -16,6 +8,8 @@
  *       milieu et côtés (stereo_decode_pred), drapeau « milieu seul » quand le VAD des côtés est nul, remise
  *       à zéro du canal des côtés à la reprise, conversion vers gauche et droite avec interpolation des prédicteurs
  *       sur 8 ms (stereo_MS_to_LR). Le rééchantillonnage vers 48 kHz se fait ensuite (NkSilkResampler).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

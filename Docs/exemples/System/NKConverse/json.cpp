@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKConverse) : lire, parcourir, modifier et réécrire un document JSON avec NkJsonDoc.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à json.attendu.
+/**
+ * @file json.cpp
+ * @brief Exemple de la documentation (NKConverse) : lire, parcourir, modifier et réécrire un document JSON avec NkJsonDoc.
+ *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à json.attendu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKConverse/NkConverseJson.h"
 #include "NKContainers/String/NkPrint.h"

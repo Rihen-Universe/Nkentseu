@@ -1,17 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkAacBitReader.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le lecteur de bits du décodeur AAC-LC, poids fort d'abord, miroir en lecture de NkBitWriter.
  * @ingroup MediaModule
  * @note Il pointe dans un tampon en lecture seule sans le copier ; au-delà de la fin il rend des 0 et continue
  *       d'avancer, pour que Tell et Overrun montrent la surconsommation.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

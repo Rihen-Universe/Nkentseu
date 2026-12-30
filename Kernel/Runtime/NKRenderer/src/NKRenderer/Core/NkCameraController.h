@@ -1,41 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKRENDERER_NKCAMERACONTROLLER_H__
-#define __NKENTSEU_NKRENDERER_NKCAMERACONTROLLER_H__
 /**
  * @file NkCameraController.h
  * @brief Les contrôleurs de caméra (orbite, vol libre) indépendants des événements : l'application appelle
  *        Rotate, Pan, Zoom ou Move, puis Apply met à jour une NkCamera3D.
+ * @details NKRenderer Core
+ *
+ *          Controllers de camera independants de l'input/event system. Ils tiennent
+ *          un etat (yaw, pitch, distance, target) et exposent une API pure (Rotate,
+ *          Pan, Zoom, Move) que l'application appelle quand un input survient.
+ *
+ *          La logique est SEPAREE des events car NKRenderer doit rester independant
+ *          de NKEvent/NKWindow. C'est l'application (ou un wrapper dans Sandbox/Editor)
+ *          qui hook les events et traduit les deltas vers Rotate/Pan/Zoom.
+ *
+ *          Apply(cam) met a jour position/target d'un NkCamera3D existant ; pas de
+ *          possession de la cam, juste de la modification.
+ *
+ *          Usage :
+ *            NkOrbitCameraController3D orbit;
+ *            orbit.SetCenter({0,0.5f,0}, 9.f, 0.f, -0.2f);
+ *            // dans le code input :
+ *            if (leftDrag) orbit.Rotate(dx, dy);
+ *            if (wheel)    orbit.Zoom(wheelStep);
+ *            // dans Frame() :
+ *            orbit.Update(dt);
+ *            orbit.Apply(myCam);   // myCam = NkCamera3D
  * @ingroup RendererModule
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkCameraController.h  — NKRenderer Core
-//
-// Controllers de camera independants de l'input/event system. Ils tiennent
-// un etat (yaw, pitch, distance, target) et exposent une API pure (Rotate,
-// Pan, Zoom, Move) que l'application appelle quand un input survient.
-//
-// La logique est SEPAREE des events car NKRenderer doit rester independant
-// de NKEvent/NKWindow. C'est l'application (ou un wrapper dans Sandbox/Editor)
-// qui hook les events et traduit les deltas vers Rotate/Pan/Zoom.
-//
-// Apply(cam) met a jour position/target d'un NkCamera3D existant ; pas de
-// possession de la cam, juste de la modification.
-//
-// Usage :
-//   NkOrbitCameraController3D orbit;
-//   orbit.SetCenter({0,0.5f,0}, 9.f, 0.f, -0.2f);
-//   // dans le code input :
-//   if (leftDrag) orbit.Rotate(dx, dy);
-//   if (wheel)    orbit.Zoom(wheelStep);
-//   // dans Frame() :
-//   orbit.Update(dt);
-//   orbit.Apply(myCam);   // myCam = NkCamera3D
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKRENDERER_NKCAMERACONTROLLER_H__
+#define __NKENTSEU_NKRENDERER_NKCAMERACONTROLLER_H__
 #include "NkCamera.h"
 #include <cmath>
 

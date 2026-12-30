@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Video/Mpeg2/NkMpeg2Decoder.cpp — décodeur MPEG-2 (ISO 13818-2).
-// Voir NkMpeg2Decoder.h. Zero-STL, namespace nkentseu::media.
-// =============================================================================
+/**
+ * @file NkMpeg2Decoder.cpp
+ * @brief décodeur MPEG-2 (ISO 13818-2).
+ *        Voir NkMpeg2Decoder.h. Zero-STL, namespace nkentseu::media.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Video/Mpeg2/NkMpeg2Decoder.h"
 #include "NKMedia/Codecs/Video/Mpeg1/NkMpeg1Tables.h"
 #include "NKMedia/Codecs/Video/H264/NkH264BitReader.h"

@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkVfxKernel2D.cpp : les trois calculs purs des effets, sans hôte (voir NkVfxKernel2D.h pour le pourquoi) :
-// le regroupement des émissions en lumières, le champ de distorsion de chaleur, le ruban.
+/**
+ * @file NkVfxKernel2D.cpp
+ * @brief les trois calculs purs des effets, sans hôte (voir NkVfxKernel2D.h pour le pourquoi) :
+ *        le regroupement des émissions en lumières, le champ de distorsion de chaleur, le ruban.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKVFXCore/NkVfxKernel2D.h"
 

@@ -1,37 +1,39 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// Demo5_Materials.cpp  — Demo 5 : evolutions M.2+ par dessus Demo4
-//
-// Copie de Demo4 (NkPlanarReflection auto, M.1 v0 Layered, M.8 cube multi-mat).
-// Cette demo accumule les phases M.2 a M.7 a venir :
-//   - M.2 Material Parameter Collections (pool global de params)
-//   - M.3 Blend par vertex color
-//   - M.4 Instances hierarchiques
-//   - M.5 Material Functions (.glsli)
-//   - M.6 Vertex Paint runtime
-//   - M.7 Decal Materials (depend deferred)
-//
-// Demo4 reste stable pour reference ; Demo5 absorbe les nouveautes au fur et a mesure.
-//
-// Controles :
-//   1-5     : selectionner le materiau actif (sphere mise en evidence)
-//   +/=     : augmenter roughness (PBR 1-2) ou threshold (Toon/Anime 3-4)
-//   -       : diminuer roughness ou threshold
-//   M       : toggle metallic 0<->1 (PBR 1-2 uniquement)
-//   C       : changer couleur albedo (cycle dans une palette)
-//   O       : changer largeur outline (Toon/Anime 3-4 uniquement)
-//   R       : toggle planar reflection on/off
-//   V       : toggle VSync
-//   Camera (cf. DemoCamera.h) :
-//     LEFT-drag souris  : rotation yaw/pitch
-//     MID/RIGHT-drag    : pan target
-//     mouse wheel       : zoom
-//     WASD / fleches    : pan target XZ
-//     Q/E ou PGUP/PGDN  : monter/descendre target
-//     T                 : toggle auto-orbit
-//     F                 : toggle FPS mode
-//     HOME              : reset camera
-// =============================================================================
+/**
+ * @file Demo5_Materials.cpp
+ * @brief Demo 5 : evolutions M.2+ par dessus Demo4
+ * @details Copie de Demo4 (NkPlanarReflection auto, M.1 v0 Layered, M.8 cube multi-mat).
+ *          Cette demo accumule les phases M.2 a M.7 a venir :
+ *            - M.2 Material Parameter Collections (pool global de params)
+ *            - M.3 Blend par vertex color
+ *            - M.4 Instances hierarchiques
+ *            - M.5 Material Functions (.glsli)
+ *            - M.6 Vertex Paint runtime
+ *            - M.7 Decal Materials (depend deferred)
+ *
+ *          Demo4 reste stable pour reference ; Demo5 absorbe les nouveautes au fur et a mesure.
+ *
+ *          Controles :
+ *            1-5     : selectionner le materiau actif (sphere mise en evidence)
+ *            +/=     : augmenter roughness (PBR 1-2) ou threshold (Toon/Anime 3-4)
+ *            -       : diminuer roughness ou threshold
+ *            M       : toggle metallic 0<->1 (PBR 1-2 uniquement)
+ *            C       : changer couleur albedo (cycle dans une palette)
+ *            O       : changer largeur outline (Toon/Anime 3-4 uniquement)
+ *            R       : toggle planar reflection on/off
+ *            V       : toggle VSync
+ *            Camera (cf. DemoCamera.h) :
+ *              LEFT-drag souris  : rotation yaw/pitch
+ *              MID/RIGHT-drag    : pan target
+ *              mouse wheel       : zoom
+ *              WASD / fleches    : pan target XZ
+ *              Q/E ou PGUP/PGDN  : monter/descendre target
+ *              T                 : toggle auto-orbit
+ *              F                 : toggle FPS mode
+ *              HOME              : reset camera
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "DemoCommon.h"
 #include "DemoCamera.h"
 #include "NKRenderer/Materials/NkMaterial.h"

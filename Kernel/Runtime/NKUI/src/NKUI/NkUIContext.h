@@ -1,35 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NkUIContext.h
-// @Brief   Contexte global NkUI — état de l'interface par frame.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// @Design
-//  NkUIContext est l'objet central de NkUI. Contrairement à ImGui
-//  qui utilise un singleton global statique, NkUIContext est explicite
-//  et peut exister en plusieurs instances simultanées (utile pour les
-//  rendus offline en parallèle ou les contextes multi-fenêtres).
-//
-//  Contenu :
-//    - Hot ID  : widget sous le curseur (hover)
-//    - Active ID : widget en interaction (clic maintenu, drag, édition)
-//    - Focus ID : widget actif au clavier (tab order)
-//    - DrawList : la liste de dessin courante (une par fenêtre)
-//    - État des fenêtres et du docking
-//    - Thème courant
-//    - Pile de layouts
-//    - Pile de styles
-//    - Animations en cours
-//
-//  Cycle de vie par frame :
-//    ctx.BeginFrame(input, dt);
-//      // ... appels widgets ...
-//    ctx.EndFrame();
-//    renderer.Submit(ctx);
-// -----------------------------------------------------------------------------
+/**
+ * @file NkUIContext.h
+ * @brief Contexte global NkUI — état de l'interface par frame.
+ * @details @Design
+ *          NkUIContext est l'objet central de NkUI. Contrairement à ImGui
+ *          qui utilise un singleton global statique, NkUIContext est explicite
+ *          et peut exister en plusieurs instances simultanées (utile pour les
+ *          rendus offline en parallèle ou les contextes multi-fenêtres).
+ *
+ *          Contenu :
+ *            - Hot ID  : widget sous le curseur (hover)
+ *            - Active ID : widget en interaction (clic maintenu, drag, édition)
+ *            - Focus ID : widget actif au clavier (tab order)
+ *            - DrawList : la liste de dessin courante (une par fenêtre)
+ *            - État des fenêtres et du docking
+ *            - Thème courant
+ *            - Pile de layouts
+ *            - Pile de styles
+ *            - Animations en cours
+ *
+ *          Cycle de vie par frame :
+ *            ctx.BeginFrame(input, dt);
+ *              // ... appels widgets ...
+ *            ctx.EndFrame();
+ *            renderer.Submit(ctx);
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

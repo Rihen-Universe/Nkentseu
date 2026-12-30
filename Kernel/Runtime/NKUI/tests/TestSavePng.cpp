@@ -1,20 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    TestSavePng.cpp
-// @Brief   NkUICPURenderer::SavePNG écrit un vrai fichier PNG, relu ici octet par octet.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-//  LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : SavePNG écrivait un PPM (P6, sans alpha) nommé « <path>.ppm » ;
-//  aucun fichier PNG n'était produit.
-//
-//  CE QUE CE BANC MESURE : un rendu de 5 x 3 pixels au motif connu, enregistré dans Build/banc_nkui_savepng.png,
-//  puis relu par un lecteur écrit ICI (sans code commun avec le produit) : signature PNG, IHDR (5 x 3, 8 bits,
-//  RVBA), CRC de chaque morceau, flux zlib (en-tête, blocs stockés, Adler-32), chaque ligne au filtre 0 et chaque
-//  pixel égal à l'octet près, IEND. Avant la correction, le fichier n'existe pas (seul « .png.ppm » est écrit) :
-//  rouge. Le lecteur ne sait lire que les blocs stockés (sans compression), ceux qu'écrit SavePNG.
-// =============================================================================
+/**
+ * @file TestSavePng.cpp
+ * @brief NkUICPURenderer::SavePNG écrit un vrai fichier PNG, relu ici octet par octet.
+ * @details LE DÉFAUT (relevé le 24/12/2026 pendant la doc) : SavePNG écrivait un PPM (P6, sans alpha) nommé « <path>.ppm » ;
+ *          aucun fichier PNG n'était produit.
+ *
+ *          CE QUE CE BANC MESURE : un rendu de 5 x 3 pixels au motif connu, enregistré dans Build/banc_nkui_savepng.png,
+ *          puis relu par un lecteur écrit ICI (sans code commun avec le produit) : signature PNG, IHDR (5 x 3, 8 bits,
+ *          RVBA), CRC de chaque morceau, flux zlib (en-tête, blocs stockés, Adler-32), chaque ligne au filtre 0 et chaque
+ *          pixel égal à l'octet près, IEND. Avant la correction, le fichier n'existe pas (seul « .png.ppm » est écrit) :
+ *          rouge. Le lecteur ne sait lire que les blocs stockés (sans compression), ceux qu'écrit SavePNG.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkUIBanc.h"
 

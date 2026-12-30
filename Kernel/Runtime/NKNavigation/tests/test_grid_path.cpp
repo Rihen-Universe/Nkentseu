@@ -1,24 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// Description :
-// test_grid_path.cpp : banc de NkGridPath (parcours en largeur + ligne de vue).
-//
-// PRE-ENREGISTREMENT (grille 10 x 10, mur vertical x = 5 de y = 0 a 8, passage en y = 9) :
-//   (g1) de (0,0) a (9,0) sans lissage : 28 cases (27 pas = 14 + 13), chaque pas d'une
-//        case, aucune case bloquee, extremites exactes
-//   (g2) mur complet (y = 9 aussi) : aucun chemin, sortie vide, retour faux
-//   (g3) avec lissage : moins de cases que 28, extremites conservees, chaque
-//        paire consecutive a une ligne de vue, aucune case bloquee
-//   (g4) grille ouverte : le chemin lisse n'a que 2 points
-//   (g5) ligne de vue : deux cases bloquees en diagonale (4,4) et (5,5) ferment le
-//        passage de (4,5) a (5,4) ; le segment (0,0)-(9,9) est coupe
-// Contre-epreuve : retirer le voisin « haut » du BFS -> (g1) rouge ; retirer la
-// verification des deux cases de l'angle dans LineOfSight -> (g5) rouge.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_grid_path.cpp
+ * @brief test_grid_path.cpp : banc de NkGridPath (parcours en largeur + ligne de vue).
+ * @details PRE-ENREGISTREMENT (grille 10 x 10, mur vertical x = 5 de y = 0 a 8, passage en y = 9) :
+ *            (g1) de (0,0) a (9,0) sans lissage : 28 cases (27 pas = 14 + 13), chaque pas d'une
+ *                 case, aucune case bloquee, extremites exactes
+ *            (g2) mur complet (y = 9 aussi) : aucun chemin, sortie vide, retour faux
+ *            (g3) avec lissage : moins de cases que 28, extremites conservees, chaque
+ *                 paire consecutive a une ligne de vue, aucune case bloquee
+ *            (g4) grille ouverte : le chemin lisse n'a que 2 points
+ *            (g5) ligne de vue : deux cases bloquees en diagonale (4,4) et (5,5) ferment le
+ *                 passage de (4,5) a (5,4) ; le segment (0,0)-(9,9) est coupe
+ *          Contre-epreuve : retirer le voisin « haut » du BFS -> (g1) rouge ; retirer la
+ *          verification des deux cases de l'angle dans LineOfSight -> (g5) rouge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

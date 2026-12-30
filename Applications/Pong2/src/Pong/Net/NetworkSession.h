@@ -1,25 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NetworkSession.h
+ * @brief Wrapper autour de NkConnectionManager pour le mode multijoueur LAN du Pong.
+ * @details Etats :
+ *            - Idle         : aucun socket actif (init ou post-shutdown)
+ *            - Hosting      : serveur a demarre StartServer(), en attente d'un peer
+ *            - Joining      : client a appele Connect(), handshake en cours
+ *            - Connected    : >= 1 peer connecte cote serveur, OU client handshake OK
+ *            - Disconnected : ancienne connexion perdue / erreur
+ *
+ *          L'instance vit pour toute la duree de l'app (cree par PongApp, accessible
+ *          via AppContext::network). Les scenes (NetworkLobbyScene, GameplayScene)
+ *          l'utilisent pour piloter le reseau.
+ *
+ *          Note : pour la Phase 1 on n'implemente pas le sync gameplay — uniquement
+ *          le lobby et la connexion. La Phase 2 ajoutera les messages d'input et
+ *          l'authoritative server side.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// NetworkSession.h
-// -----------------------------------------------------------------------------
-// Wrapper autour de NkConnectionManager pour le mode multijoueur LAN du Pong.
-//
-// Etats :
-//   - Idle         : aucun socket actif (init ou post-shutdown)
-//   - Hosting      : serveur a demarre StartServer(), en attente d'un peer
-//   - Joining      : client a appele Connect(), handshake en cours
-//   - Connected    : >= 1 peer connecte cote serveur, OU client handshake OK
-//   - Disconnected : ancienne connexion perdue / erreur
-//
-// L'instance vit pour toute la duree de l'app (cree par PongApp, accessible
-// via AppContext::network). Les scenes (NetworkLobbyScene, GameplayScene)
-// l'utilisent pour piloter le reseau.
-//
-// Note : pour la Phase 1 on n'implemente pas le sync gameplay — uniquement
-// le lobby et la connexion. La Phase 2 ajoutera les messages d'input et
-// l'authoritative server side.
-// =============================================================================
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKCore/NkTypes.h"

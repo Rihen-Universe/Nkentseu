@@ -1,8 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKCore) : NkLimits, d'après les fragments de NkLimits.h (a_compiler/NkLimits.md) rendus
-// compilables : bornes des entiers, comparaison flottante, valeurs spéciales, addition saturée, valeurs aléatoires.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à limites.attendu.
-// Le fragment 5 utilisait std::mt19937 (interdit) : un petit générateur congruentiel maison le remplace.
+/**
+ * @file limites.cpp
+ * @brief Exemple de la documentation (NKCore) : NkLimits, d'après les fragments de NkLimits.h (a_compiler/NkLimits.md) rendus
+ *        compilables : bornes des entiers, comparaison flottante, valeurs spéciales, addition saturée, valeurs aléatoires.
+ * @details Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à limites.attendu.
+ *          Le fragment 5 utilisait std::mt19937 (interdit) : un petit générateur congruentiel maison le remplace.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkLimits.h"
 #include "NKCore/NkTypes.h"

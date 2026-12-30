@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKMedia/Codecs/Aac/NkAacIcs.cpp — flux d'un canal AAC-LC (ISO 14496-3 §4.4.2).
-// Chemin AAC-LC standard (pas d'ER/RVLC, pas de prédiction, pas de gain control).
-// =============================================================================
+/**
+ * @file NkAacIcs.cpp
+ * @brief flux d'un canal AAC-LC (ISO 14496-3 §4.4.2).
+ *        Chemin AAC-LC standard (pas d'ER/RVLC, pas de prédiction, pas de gain control).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMedia/Codecs/Aac/NkAacIcs.h"
 #include "NKMedia/Codecs/Aac/NkAacTables.h"
 #include "NKMedia/Codecs/Aac/NkAacHuffman.h"

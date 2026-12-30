@@ -1,16 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkContextInfo.h
+ * @brief Informations d'exécution sur un périphérique ou un contexte du RHI.
+ * @details Infos runtime sur un device/contexte RHI
+ * @ingroup RHIModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRHI_NKCONTEXTINFO_H__
 #define __NKENTSEU_NKRHI_NKCONTEXTINFO_H__
-/**
- * @file NkContextInfo.h
- * @brief Informations d'exécution sur un périphérique ou un contexte du RHI.
- * @ingroup RHIModule
- */
-// NkContextInfo.h - Infos runtime sur un device/contexte RHI
 #include "NKRHI/Core/NkGraphicsApi.h"
 
 namespace nkentseu {

@@ -1,34 +1,34 @@
+/**
+ * @file NkOpenglEsNative.h
+ * @brief LE GLSL DE BUREAU DONNÉ À UN GL ES NATIF (Android, HarmonyOS)
+ * @details POURQUOI (24/12/2026, mesuré sur l'APK de ConquerrorMonde) : sur Android, le moteur passe par
+ *          le dorsal OpenGL (contexte EGL en GL ES 3.x) mais tous ses nuanceurs viennent du chemin NkSL, dont la cible GLSL
+ *          est celle du BUREAU (« #version 430 core » ; NkSLTarget n'a pas de cible ES). Le pilote ES refusait chacun d'eux
+ *          (« 'core' : invalid version directive », « No precision specified for (float) ») : PBR, ciel, ombres, 2D... ;
+ *          NKRenderer ne s'initialisait pas et le jeu quittait au démarrage.
+ *
+ *          CE QUE FAIT CE MODULE : il remplace la SEULE ligne « #version » de bureau par « #version 310 es » ou « 320 es »
+ *          (selon le contexte) et pose les précisions par défaut qu'ES exige. Le reste du texte n'est pas touché : les
+ *          layout(binding = N) et les layout(location = N) des variables entre étages, que le générateur NkSL écrit, sont
+ *          légaux en GLSL ES 3.10 et plus. Mesure hors appareil (glslangValidator du SDK Vulkan, 68 nuanceurs générés par NkSL
+ *          pour ConquerrorMonde) : 68 sur 68 acceptés en 310 es et en 320 es ; sans les précisions, 35 refusés ; en 300 es,
+ *          65 refusés (location sur les variables entre étages : ES 3.0 ne le permet pas).
+ *
+ *          CE QU'IL NE FAIT PAS : un contexte GL ES 3.0 (l'émulateur Android en rendu logiciel, de vieux téléphones) demande
+ *          l'adaptation complète de WebGL2 (NkWebGL2AdaptGLSL, NkOpenglDevice.cpp : liaisons retirées puis reposées par nom).
+ *          Ici, un contexte 3.0 reçoit « 310 es » et le pilote le refuse PAR SON NOM au journal (jamais un silence).
+ *
+ *          Un source déjà ES (« #version 3x0 es ») ou sans ligne #version est rendu tel quel.
+ *          Fonctions pures (texte vers texte) : compilées partout, appelées seulement par le device GL des cibles ES natives ;
+ *          le banc hors appareil les appelle sur un PC.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKRHI_NKOPENGLESNATIVE_H__
 #define __NKENTSEU_NKRHI_NKOPENGLESNATIVE_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkOpenglEsNative.h — LE GLSL DE BUREAU DONNÉ À UN GL ES NATIF (Android, HarmonyOS)
-//
-// POURQUOI (24/12/2026, mesuré sur l'APK de ConquerrorMonde) : sur Android, le moteur passe par
-// le dorsal OpenGL (contexte EGL en GL ES 3.x) mais tous ses nuanceurs viennent du chemin NkSL, dont la cible GLSL
-// est celle du BUREAU (« #version 430 core » ; NkSLTarget n'a pas de cible ES). Le pilote ES refusait chacun d'eux
-// (« 'core' : invalid version directive », « No precision specified for (float) ») : PBR, ciel, ombres, 2D... ;
-// NKRenderer ne s'initialisait pas et le jeu quittait au démarrage.
-//
-// CE QUE FAIT CE MODULE : il remplace la SEULE ligne « #version » de bureau par « #version 310 es » ou « 320 es »
-// (selon le contexte) et pose les précisions par défaut qu'ES exige. Le reste du texte n'est pas touché : les
-// layout(binding = N) et les layout(location = N) des variables entre étages, que le générateur NkSL écrit, sont
-// légaux en GLSL ES 3.10 et plus. Mesure hors appareil (glslangValidator du SDK Vulkan, 68 nuanceurs générés par NkSL
-// pour ConquerrorMonde) : 68 sur 68 acceptés en 310 es et en 320 es ; sans les précisions, 35 refusés ; en 300 es,
-// 65 refusés (location sur les variables entre étages : ES 3.0 ne le permet pas).
-//
-// CE QU'IL NE FAIT PAS : un contexte GL ES 3.0 (l'émulateur Android en rendu logiciel, de vieux téléphones) demande
-// l'adaptation complète de WebGL2 (NkWebGL2AdaptGLSL, NkOpenglDevice.cpp : liaisons retirées puis reposées par nom).
-// Ici, un contexte 3.0 reçoit « 310 es » et le pilote le refuse PAR SON NOM au journal (jamais un silence).
-//
-// Un source déjà ES (« #version 3x0 es ») ou sans ligne #version est rendu tel quel.
-// Fonctions pures (texte vers texte) : compilées partout, appelées seulement par le device GL des cibles ES natives ;
-// le banc hors appareil les appelle sur un PC.
-// =============================================================================
 
 #include "NKContainers/String/NkString.h"
 
