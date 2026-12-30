@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsYeux.cpp
  * @brief Les yeux et les paupieres bougent ensemble (voir NkCsYeux.h).
@@ -203,8 +206,8 @@ namespace nkentseu {
 				NkPrintfOutput("[yeux] ECHEC : %s ou %s non ecrit\n", sortie, cho.CStr());
 				return 2;
 			}
-			NkPrintfOutput("[yeux] %u points de peau ramenes vers le mouvement du globe ; %s ecrit\n", (unsigned)ramenes,
-						   cho.CStr());
+			NkPrintfOutput("[yeux] %u points de peau ramenes vers le mouvement du globe ; %s ecrit\n",
+						   (unsigned)ramenes, cho.CStr());
 			return 0;
 		}
 

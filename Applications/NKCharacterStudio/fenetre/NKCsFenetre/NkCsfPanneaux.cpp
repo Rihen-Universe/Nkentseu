@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsfPanneaux.cpp
  * @brief La vue 3D et les reglages de la fenetre du studio (voir NkCsfPanneaux.h).
@@ -34,17 +37,33 @@ namespace nkentseu {
 			}
 
 			struct V3 {
-				float32 x, y, z;
+					float32 x, y, z;
 			};
-			V3 Moins(const V3 &a, const V3 &b) { return V3{a.x - b.x, a.y - b.y, a.z - b.z}; }
-			float32 Point(const V3 &a, const V3 &b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-			V3 Croix(const V3 &a, const V3 &b) { return V3{a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
+
+			V3 Moins(const V3 &a, const V3 &b) {
+				return V3{a.x - b.x, a.y - b.y, a.z - b.z};
+			}
+
+			float32 Point(const V3 &a, const V3 &b) {
+				return a.x * b.x + a.y * b.y + a.z * b.z;
+			}
+
+			V3 Croix(const V3 &a, const V3 &b) {
+				return V3{a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
+			}
+
 			V3 Norme(const V3 &a) {
 				const float32 l = math::NkSqrt(Point(a, a));
 				return l > 1e-12f ? V3{a.x / l, a.y / l, a.z / l} : V3{0.f, 1.f, 0.f};
 			}
-			V3 Mul(const V3 &a, float32 s) { return V3{a.x * s, a.y * s, a.z * s}; }
-			V3 Plus(const V3 &a, const V3 &b) { return V3{a.x + b.x, a.y + b.y, a.z + b.z}; }
+
+			V3 Mul(const V3 &a, float32 s) {
+				return V3{a.x * s, a.y * s, a.z * s};
+			}
+
+			V3 Plus(const V3 &a, const V3 &b) {
+				return V3{a.x + b.x, a.y + b.y, a.z + b.z};
+			}
 
 			/// lineaire -> sRGB (approximation gamma 2,2, suffisante pour l'affichage) en octet
 			uint8 Octet(float32 c) {
@@ -66,18 +85,30 @@ namespace nkentseu {
 
 			/// Le nom d'une categorie des .nkparams.
 			const char *NomCategorie(const char *c) {
-				if (Egal(c, "identite")) return "Identité";
-				if (Egal(c, "corps")) return "Corps";
-				if (Egal(c, "crane")) return "Crâne et tête";
-				if (Egal(c, "front")) return "Front";
-				if (Egal(c, "pommettes")) return "Pommettes";
-				if (Egal(c, "yeux")) return "Yeux";
-				if (Egal(c, "nez")) return "Nez";
-				if (Egal(c, "bouche")) return "Bouche";
-				if (Egal(c, "machoire")) return "Mâchoire";
-				if (Egal(c, "menton")) return "Menton";
-				if (Egal(c, "oreilles")) return "Oreilles";
-				if (Egal(c, "graisses")) return "Graisses du visage";
+				if (Egal(c, "identite"))
+					return "Identité";
+				if (Egal(c, "corps"))
+					return "Corps";
+				if (Egal(c, "crane"))
+					return "Crâne et tête";
+				if (Egal(c, "front"))
+					return "Front";
+				if (Egal(c, "pommettes"))
+					return "Pommettes";
+				if (Egal(c, "yeux"))
+					return "Yeux";
+				if (Egal(c, "nez"))
+					return "Nez";
+				if (Egal(c, "bouche"))
+					return "Bouche";
+				if (Egal(c, "machoire"))
+					return "Mâchoire";
+				if (Egal(c, "menton"))
+					return "Menton";
+				if (Egal(c, "oreilles"))
+					return "Oreilles";
+				if (Egal(c, "graisses"))
+					return "Graisses du visage";
 				return c;
 			}
 
@@ -126,7 +157,8 @@ namespace nkentseu {
 			// la camera orbitale
 			const V3 cib{mCible.x, mCible.y, mCible.z};
 			const float32 cp = math::NkCos(mTangage), sp = math::NkSin(mTangage);
-			const V3 oeil = Plus(cib, V3{mDist * cp * math::NkSin(mLacet), mDist * sp, mDist * cp * math::NkCos(mLacet)});
+			const V3 oeil =
+				Plus(cib, V3{mDist * cp * math::NkSin(mLacet), mDist * sp, mDist * cp * math::NkCos(mLacet)});
 			const V3 f = Norme(Moins(cib, oeil));
 			const V3 r = Norme(Croix(f, V3{0.f, 1.f, 0.f}));
 			const V3 u = Croix(r, f);
@@ -138,9 +170,12 @@ namespace nkentseu {
 			// la peau : la teinte des ascendances du personnage (africaine, asiatique, caucasienne), lineaire
 			float32 wa = 1.f / 3.f, ws = 1.f / 3.f, wc = 1.f / 3.f;
 			for (usize i = 0u; i < mP->defs.params.Size(); ++i) {
-				if (Egal(mP->defs.params[i].id, "africaine")) wa = mP->valeurs[i];
-				else if (Egal(mP->defs.params[i].id, "asiatique")) ws = mP->valeurs[i];
-				else if (Egal(mP->defs.params[i].id, "caucasienne")) wc = mP->valeurs[i];
+				if (Egal(mP->defs.params[i].id, "africaine"))
+					wa = mP->valeurs[i];
+				else if (Egal(mP->defs.params[i].id, "asiatique"))
+					ws = mP->valeurs[i];
+				else if (Egal(mP->defs.params[i].id, "caucasienne"))
+					wc = mP->valeurs[i];
 			}
 			const float32 sw = wa + ws + wc > 1e-6f ? wa + ws + wc : 1.f;
 			const V3 peau{(0.16f * wa + 0.56f * ws + 0.62f * wc) / sw, (0.085f * wa + 0.38f * ws + 0.42f * wc) / sw,
@@ -167,24 +202,26 @@ namespace nkentseu {
 								   Octet(peau.z * e * 0.97f + rim * 0.8f), 255};
 			}
 			// (24/12) LES MECHES : un ruban mince par segment (4 sommets apres ceux du corps), eclaire
-			// comme un cheveu (Kajiya et Kay 1989 : diffus = sinus de l'angle tangente-lumiere, reflet = sinus de l'angle
-			// tangente-demi-vecteur a une puissance), plus sombre a la racine (l'ombre des meches voisines). Une meche sur
-			// `pas`, au plus kSegmentsVus segments chacune ; la largeur compense les meches non dessinees (`couverture`).
+			// comme un cheveu (Kajiya et Kay 1989 : diffus = sinus de l'angle tangente-lumiere, reflet = sinus de
+			// l'angle tangente-demi-vecteur a une puissance), plus sombre a la racine (l'ombre des meches voisines).
+			// Une meche sur `pas`, au plus kSegmentsVus segments chacune ; la largeur compense les meches non dessinees
+			// (`couverture`).
 			mProfRuban.Clear();
 			uint32 nr = 0u;
 			uint32 rubansMax = 0u; // (24/12) la place laissee par le corps dans les tampons de NKCanvas
 			const NkCsMechesCalculees *mc = (cheveux && cheveux->style != 0u) ? &cheveux->meches : nullptr;
 			if (mc && mc->NbMeches() > 0u) {
 				const uint32 N = mc->NbMeches();
-				// (24/12, 2e version, apres la capture crepue_visage de banc_cheveux1 : des fils raides et clairsemes, le
-				// haut du crane nu) TROIS CHANGEMENTS. 1. Une boucle serree (pas <= 3 cm, 12 points par tour : la chaine
-				// de NkCsMeches.h) se dessine UN POINT PAR TOUR : ces points ont tous la meme phase et suivent la ligne
-				// moyenne decalee du rayon ; prendre 16 points sur 13 tours tombait a des phases au hasard (le crenelage
-				// faisait des pointes). Le ruban prend alors la largeur de la boucle (2 rayons) : il montre le volume de
-				// la meche enroulee. 2. Un budget de segments (kSegmentsBudget) plutot qu'un nombre de meches : plus de
-				// meches quand elles ont peu de segments. 3. Le reflet suit la couleur (un cheveu noir a un reflet sombre,
-				// pas gris) et le ruban est avance de 6 mm vers l'oeil dans le tri (une racine posee sur un grand
-				// triangle du crane passait derriere lui). Premiere version : un ruban de 16 segments sur 2500 meches.
+				// (24/12, 2e version, apres la capture crepue_visage de banc_cheveux1 : des fils raides et clairsemes,
+				// le haut du crane nu) TROIS CHANGEMENTS. 1. Une boucle serree (pas <= 3 cm, 12 points par tour : la
+				// chaine de NkCsMeches.h) se dessine UN POINT PAR TOUR : ces points ont tous la meme phase et suivent
+				// la ligne moyenne decalee du rayon ; prendre 16 points sur 13 tours tombait a des phases au hasard (le
+				// crenelage faisait des pointes). Le ruban prend alors la largeur de la boucle (2 rayons) : il montre
+				// le volume de la meche enroulee. 2. Un budget de segments (kSegmentsBudget) plutot qu'un nombre de
+				// meches : plus de meches quand elles ont peu de segments. 3. Le reflet suit la couleur (un cheveu noir
+				// a un reflet sombre, pas gris) et le ruban est avance de 6 mm vers l'oeil dans le tri (une racine
+				// posee sur un grand triangle du crane passait derriere lui). Premiere version : un ruban de 16
+				// segments sur 2500 meches.
 				const bool serree = cheveux->coiffure.rayonBoucle > 0.f && cheveux->coiffure.pasBoucle > 0.f &&
 									cheveux->coiffure.pasBoucle <= 0.03f;
 				const float32 largeurBoucle = serree ? 2.f * cheveux->coiffure.rayonBoucle : 0.f;
@@ -219,15 +256,16 @@ namespace nkentseu {
 					if (i % pas != 0u || np < 2u)
 						continue;
 					const float32 *att = &mc->attributs[4u * i];
-					// les points dessines : un par tour pour une boucle serree (le dernier point ferme la meche), sinon un
-					// echantillon regulier d'au plus kSegmentsVus segments
+					// les points dessines : un par tour pour une boucle serree (le dernier point ferme la meche), sinon
+					// un echantillon regulier d'au plus kSegmentsVus segments
 					const uint32 tours = serree ? (np - 1u) / 12u : 0u;
 					uint32 segs = tours > 0u ? tours : (np - 1u);
 					segs = segs < kSegmentsVus ? segs : kSegmentsVus;
 					const uint32 toursParSeg = tours > 0u ? tours / segs : 0u; // >= 1 : segs <= tours
 					uint32 kA = 0u;
 					for (uint32 s = 1u; s <= segs && nr < rubansMax; ++s) { // (24/12) avant : s <= segs
-						// une boucle serree : des points a un nombre entier de tours (meme phase) ; sinon un echantillon regulier
+						// une boucle serree : des points a un nombre entier de tours (meme phase) ; sinon un
+						// echantillon regulier
 						const uint32 kB = tours > 0u ? 12u * toursParSeg * s
 													 : (uint32)(((uint64)s * (uint64)(np - 1u)) / (uint64)segs);
 						const float32 *pa = &mc->points[3u * (d0 + kA)];
@@ -247,8 +285,8 @@ namespace nkentseu {
 						const float32 zm = 0.5f * (za + zb);
 						const float32 avance = (float32)s / (float32)segs;
 						const float32 ep = att[0] * (1.f - 0.7f * avance); // la pointe a 30 % de la racine
-						// la demi-largeur : l'epaisseur (multipliee par les meches non dessinees), ou la boucle (2 rayons)
-						// pour une boucle serree ; bornee pour rester un trait
+						// la demi-largeur : l'epaisseur (multipliee par les meches non dessinees), ou la boucle (2
+						// rayons) pour une boucle serree ; bornee pour rester un trait
 						float32 w = 0.5f * ep * focale / zm * couverture;
 						const float32 wb = 0.5f * largeurBoucle * focale / zm;
 						w = wb > w ? wb : w;
@@ -257,12 +295,14 @@ namespace nkentseu {
 						const V3 T = Norme(Moins(B, A));
 						const float32 tl = Point(T, L1), th = Point(T, H);
 						const float32 diff = math::NkSqrt(1.f - tl * tl > 0.f ? 1.f - tl * tl : 0.f);
-						const float32 reflet = math::NkPow(math::NkSqrt(1.f - th * th > 0.f ? 1.f - th * th : 0.f), 60.f);
+						const float32 reflet =
+							math::NkPow(math::NkSqrt(1.f - th * th > 0.f ? 1.f - th * th : 0.f), 60.f);
 						const float32 e = (0.30f + 0.70f * diff) * (0.45f + 0.55f * avance);
-						// (24/12) le reflet suit la couleur du cheveu (premiere version : +0,20 gris, des fils blancs sur
-						// un cheveu noir). Ligne d'avant : Octet(att[1] * e + 0.20f * reflet), ... 0.18f, 0.16f
+						// (24/12) le reflet suit la couleur du cheveu (premiere version : +0,20 gris, des fils blancs
+						// sur un cheveu noir). Ligne d'avant : Octet(att[1] * e + 0.20f * reflet), ... 0.18f, 0.16f
 						const float32 rf = 0.35f * reflet;
-						const NkColor c{Octet(att[1] * (e + rf) + 0.015f * reflet), Octet(att[2] * (e + rf) + 0.013f * reflet),
+						const NkColor c{Octet(att[1] * (e + rf) + 0.015f * reflet),
+										Octet(att[2] * (e + rf) + 0.013f * reflet),
 										Octet(att[3] * (e + rf) + 0.011f * reflet), 255};
 						mPts.PushBack(NkVec2{sa.x + nx, sa.y + ny});
 						mPts.PushBack(NkVec2{sb.x + nx, sb.y + ny});
@@ -285,7 +325,8 @@ namespace nkentseu {
 				const uint32 ia = M.tri[t], ib = M.tri[t + 1u], ic = M.tri[t + 2u];
 				const NkVec2 &A = mPts[ia], &B = mPts[ib], &C = mPts[ic];
 				const float32 aire = (B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x);
-				if (aire >= 0.f) // face de dos (l'ecran a son y vers le bas : le sens direct des OBJ donne une aire negative)
+				if (aire >=
+					0.f) // face de dos (l'ecran a son y vers le bas : le sens direct des OBJ donne une aire negative)
 					continue;
 				const float32 z = (mProf[ia] + mProf[ib] + mProf[ic]) * (1.f / 3.f);
 				zmin = z < zmin ? z : zmin;
@@ -305,8 +346,9 @@ namespace nkentseu {
 			const float32 et = zmax - zmin > 1e-6f ? zmax - zmin : 1e-6f;
 			for (uint32 k = 0u; k < nt; ++k) {
 				const uint32 t = mTmp[k];
-				const float32 z = (t & kRuban) != 0u ? mProfRuban[t & ~kRuban]
-													 : (mProf[M.tri[t]] + mProf[M.tri[t + 1u]] + mProf[M.tri[t + 2u]]) * (1.f / 3.f);
+				const float32 z = (t & kRuban) != 0u
+									  ? mProfRuban[t & ~kRuban]
+									  : (mProf[M.tri[t]] + mProf[M.tri[t + 1u]] + mProf[M.tri[t + 2u]]) * (1.f / 3.f);
 				// la plus lointaine d'abord : grande profondeur -> petite cle
 				mCles[k] = (uint16)((zmax - z) / et * 65535.f);
 			}
@@ -329,7 +371,8 @@ namespace nkentseu {
 				for (uint32 k = 0u; k < nt; ++k)
 					ordre[k] = ordre2[k];
 			}
-			// une face : ses 3 sommets ; un ruban : 2 triangles sur ses 4 sommets (rangés apres les nv sommets du corps)
+			// une face : ses 3 sommets ; un ruban : 2 triangles sur ses 4 sommets (rangés apres les nv sommets du
+			// corps)
 			mIdx.Resize(ntCorps * 3u + nr * 6u);
 			uint32 o = 0u;
 			for (uint32 k = 0u; k < nt; ++k) {
@@ -354,9 +397,10 @@ namespace nkentseu {
 		void NkCsfVue3D::OnUI(editorkit::NkEditorFrameContext &ec) {
 			nkgui::NkGuiContext &ctx = ec.Ui();
 			float32 h = ctx.AvailHeight();
-			// (24/12) la region d'un panneau ancre qui defile mesure 1 000 000 px de haut (NkEditorShell.cpp, le zoom par
-			// zone) : la vue prend la hauteur QUI SE VOIT, coupee par le rectangle de decoupe. La premiere version prenait
-			// AvailHeight seul : un cadre d'un million de pixels, le personnage hors de l'ecran (banc_fenetre1, avant.png).
+			// (24/12) la region d'un panneau ancre qui defile mesure 1 000 000 px de haut (NkEditorShell.cpp, le zoom
+			// par zone) : la vue prend la hauteur QUI SE VOIT, coupee par le rectangle de decoupe. La premiere version
+			// prenait AvailHeight seul : un cadre d'un million de pixels, le personnage hors de l'ecran (banc_fenetre1,
+			// avant.png).
 			const NkRect decoupe = ctx.DL().CurrentClip();
 			const float32 visible = (decoupe.y + decoupe.h) - ctx.layout.cursor.y - 4.f;
 			if (visible > 1.f && visible < h)
@@ -390,8 +434,9 @@ namespace nkentseu {
 			if (survol && ctx.input.mouseDown[2]) {
 				const float32 cl = math::NkCos(mLacet), sl = math::NkSin(mLacet);
 				const float32 k = mDist * 0.0015f;
-				mCible = math::NkVec3f(mCible.x - ctx.input.mouseDelta.x * k * cl, mCible.y + ctx.input.mouseDelta.y * k,
-									   mCible.z + ctx.input.mouseDelta.x * k * sl);
+				mCible =
+					math::NkVec3f(mCible.x - ctx.input.mouseDelta.x * k * cl, mCible.y + ctx.input.mouseDelta.y * k,
+								  mCible.z + ctx.input.mouseDelta.x * k * sl);
 			}
 			Preparer(a);
 			dl.PushClipRect(a, true);
@@ -399,7 +444,8 @@ namespace nkentseu {
 			{
 				const V3 cib{mCible.x, mCible.y, mCible.z};
 				const float32 cp = math::NkCos(mTangage), sp = math::NkSin(mTangage);
-				const V3 oeil = Plus(cib, V3{mDist * cp * math::NkSin(mLacet), mDist * sp, mDist * cp * math::NkCos(mLacet)});
+				const V3 oeil =
+					Plus(cib, V3{mDist * cp * math::NkSin(mLacet), mDist * sp, mDist * cp * math::NkCos(mLacet)});
 				const V3 f = Norme(Moins(cib, oeil));
 				const V3 r = Norme(Croix(f, V3{0.f, 1.f, 0.f}));
 				const V3 u = Croix(r, f);
@@ -475,8 +521,8 @@ namespace nkentseu {
 			const int32 i = geometry::NkGeoParameterIndex(mP->defs, id);
 			const geometry::NkGeoParameter &prm = mP->defs.params[(usize)i];
 			// LE CONTRAT DE nkgui::SliderFloat (NkGuiWidgets.cpp) : la piste part du bord gauche de la ligne et prend
-			// 55 % de sa largeur (40 px au moins) ; la poignee est a la valeur. Un point hors de la piste n'accroche rien,
-			// et un glisser qui en sort dans l'image du clic perd le clic (mesure du 24/12, essais 5 et 6).
+			// 55 % de sa largeur (40 px au moins) ; la poignee est a la valeur. Un point hors de la piste n'accroche
+			// rien, et un glisser qui en sort dans l'image du clic perd le clic (mesure du 24/12, essais 5 et 6).
 			const float32 piste = r.w * 0.55f > 40.f ? r.w * 0.55f : 40.f;
 			if (part < 0.f) {
 				const float32 v = mP->valeurs[(usize)i];
@@ -500,7 +546,8 @@ namespace nkentseu {
 			for (usize i = 0u; i < n; ++i)
 				mVisible[i] = 0u;
 			char ligne[160];
-			// le nom du fichier seul (le chemin entier elargissait le panneau et faisait naitre une barre de defilement)
+			// le nom du fichier seul (le chemin entier elargissait le panneau et faisait naitre une barre de
+			// defilement)
 			const char *fichier = mP->chemin.CStr();
 			if (fichier)
 				for (const char *c = fichier; *c; ++c)
@@ -535,8 +582,8 @@ namespace nkentseu {
 				if (nkgui::Selectable(ctx, ligne, mOuvert[c]))
 					mOuvert[c] = !mOuvert[c];
 				for (usize i = 0u; i < n && mOuvert[c]; ++i) {
-					// (24/12) la boucle s'arrete si la categorie est repliee (avant : « if (!mOuvert[c]) continue; » sur la
-					// categorie, qui aurait aussi saute la categorie des cheveux placee apres l'identite)
+					// (24/12) la boucle s'arrete si la categorie est repliee (avant : « if (!mOuvert[c]) continue; »
+					// sur la categorie, qui aurait aussi saute la categorie des cheveux placee apres l'identite)
 					const geometry::NkGeoParameter &prm = mP->defs.params[i];
 					if (!Egal(prm.category, cats[c]))
 						continue;
@@ -551,10 +598,10 @@ namespace nkentseu {
 						}
 					}
 					// (24/12) le rectangle de la ligne du curseur est `layout.prevItem` : nkgui::SliderFloat
-					// ne pose PAS `lastItemRect` (seul ButtonBehavior le fait, NkGuiContext.cpp), qui gardait donc celui
-					// de l'en-tete de categorie au-dessus ; le banc visait l'en-tete et le curseur ne bougeait pas
-					// (banc_fenetre2 : @c_graisse -> y = 153, l'en-tete « Identite », au lieu de y = 357). Ligne d'avant :
-					// mRects[i] = ctx.lastItemRect;
+					// ne pose PAS `lastItemRect` (seul ButtonBehavior le fait, NkGuiContext.cpp), qui gardait donc
+					// celui de l'en-tete de categorie au-dessus ; le banc visait l'en-tete et le curseur ne bougeait
+					// pas (banc_fenetre2 : @c_graisse -> y = 153, l'en-tete « Identite », au lieu de y = 357). Ligne
+					// d'avant : mRects[i] = ctx.lastItemRect;
 					mRects[i] = ctx.layout.prevItem;
 					mVisible[i] = 1u;
 				}
@@ -581,11 +628,13 @@ namespace nkentseu {
 			}
 			if (cheveux->style == 0u)
 				return;
+
 			struct Reglage {
-				const char *nom;
-				float32 *v;
-				float32 mn, mx;
+					const char *nom;
+					float32 *v;
+					float32 mn, mx;
 			};
+
 			const Reglage regl[3] = {{"Longueur", &cheveux->coiffure.longueur, 0.02f, 0.60f},
 									 {"Eumélanine", &cheveux->coiffure.eumelanine, 0.f, 8.f},
 									 {"Phéomélanine", &cheveux->coiffure.pheomelanine, 0.f, 2.f}};
@@ -613,7 +662,8 @@ namespace nkentseu {
 				return false;
 			const char *ids[3] = {"longueur", "eumelanine", "pheomelanine"};
 			const float32 mn[3] = {0.02f, 0.f, 0.f}, mx[3] = {0.60f, 8.f, 2.f};
-			const float32 val[3] = {cheveux->coiffure.longueur, cheveux->coiffure.eumelanine, cheveux->coiffure.pheomelanine};
+			const float32 val[3] = {cheveux->coiffure.longueur, cheveux->coiffure.eumelanine,
+									cheveux->coiffure.pheomelanine};
 			for (uint32 k = 0u; k < 3u; ++k) {
 				if (!Egal(id, ids[k]))
 					continue;

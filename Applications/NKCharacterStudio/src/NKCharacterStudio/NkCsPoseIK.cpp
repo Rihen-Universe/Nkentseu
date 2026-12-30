@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsPoseIK.cpp
  * @brief Poser le squelette Rihen par des cibles (voir NkCsPoseIK.h). Sans la bibliotheque standard (regle de Rodolf).
@@ -121,8 +124,10 @@ namespace nkentseu {
 				return true;
 			}
 
-			/// Tourne l'os `o` (repere monde) autour de sa tete par `q`, rafraichit ses descendants et remet les locaux a jour.
-			void Tourner(const NkRtRig &rig, NkVector<NkMat4f> &local, NkVector<NkMat4f> &world, uint32 o, const NkRtQuat &q) {
+			/// Tourne l'os `o` (repere monde) autour de sa tete par `q`, rafraichit ses descendants et remet les locaux
+			/// a jour.
+			void Tourner(const NkRtRig &rig, NkVector<NkMat4f> &local, NkVector<NkMat4f> &world, uint32 o,
+						 const NkRtQuat &q) {
 				RotateAbout(world[o], q, Origin(world[o]));
 				rig.RefreshDescendants(o, local.Data(), world.Data());
 				rig.WorldToLocal(world.Data(), local.Data());
@@ -151,7 +156,8 @@ namespace nkentseu {
 					++c;
 				int32 i = 0, p = 0;
 				NkVec3f h;
-				if (n >= 10u && Egal(words[0], "os") && Integer(words[1], i) && Integer(words[3], p) && Vec(words + 4, h)) {
+				if (n >= 10u && Egal(words[0], "os") && Integer(words[1], i) && Integer(words[3], p) &&
+					Vec(words + 4, h)) {
 					if (i != (int32)names.Size()) {
 						NkPrintfOutput("[poser-ik] ECHEC : os %d hors d'ordre\n", (int)i);
 						return 2;
@@ -219,7 +225,8 @@ namespace nkentseu {
 							const NkVec3f vc = TransformDir(world[(uint32)o], v);
 							const NkVec3f a = Normalize(Madd(vc, Un, -Dot(vc, Un)), AnyPerpendicular(Un));
 							const NkVec3f bb = Normalize(Madd(Vv, Un, -Dot(Vv, Un)), a);
-							// l'angle de a vers bb (0 a pi, par le quaternion de l'un a l'autre), signe par le sens autour de U
+							// l'angle de a vers bb (0 a pi, par le quaternion de l'un a l'autre), signe par le sens
+							// autour de U
 							float32 angle = QAngle(QFromTo(a, bb));
 							if (Dot(Cross(a, bb), Un) < 0.f)
 								angle = -angle;
@@ -231,11 +238,13 @@ namespace nkentseu {
 					NkVec3f t, p;
 					if (a >= 0 && b >= 0 && cc >= 0 && Vec(words + 4, t) && Vec(words + 7, p)) {
 						if (!noIK) {
-							NkRtSolveTwoBoneHinge(rig, local.Data(), world.Data(), (uint32)a, (uint32)b, (uint32)cc, t, p);
+							NkRtSolveTwoBoneHinge(rig, local.Data(), world.Data(), (uint32)a, (uint32)b, (uint32)cc, t,
+												  p);
 							rig.WorldToLocal(world.Data(), local.Data());
 						}
 						const float32 rest = Distance(Origin(world[(uint32)cc]), t);
-						NkSnprintf(line, sizeof(line), "chaine %s reste %.6f\n", names[(uint32)cc].CStr(), (double)rest);
+						NkSnprintf(line, sizeof(line), "chaine %s reste %.6f\n", names[(uint32)cc].CStr(),
+								   (double)rest);
 						report.Append(line);
 						ok = true;
 					}
@@ -250,8 +259,9 @@ namespace nkentseu {
 			NkString t;
 			for (uint32 i = 0; i < nos; ++i) {
 				const NkVec3f o = Origin(world[i]), x = AxisX(world[i]), y = AxisY(world[i]), z = AxisZ(world[i]);
-				NkSnprintf(line, sizeof(line), "os %u %s %.7f %.7f %.7f  %.7f %.7f %.7f  %.7f %.7f %.7f  %.7f %.7f %.7f\n",
-						   (unsigned)i, names[i].CStr(), (double)o.x, (double)o.y, (double)o.z, (double)x.x, (double)x.y,
+				NkSnprintf(line, sizeof(line),
+						   "os %u %s %.7f %.7f %.7f  %.7f %.7f %.7f  %.7f %.7f %.7f  %.7f %.7f %.7f\n", (unsigned)i,
+						   names[i].CStr(), (double)o.x, (double)o.y, (double)o.z, (double)x.x, (double)x.y,
 						   (double)x.z, (double)y.x, (double)y.y, (double)y.z, (double)z.x, (double)z.y, (double)z.z);
 				t.Append(line);
 			}

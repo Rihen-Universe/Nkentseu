@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsModeleDetail.cpp
  * @brief Le detail des cheveux modelises (lot 4) : nattes en tubes et atlas des meches. La methode est dans l'en-tete.
@@ -51,7 +54,9 @@ namespace nkentseu {
 				return L;
 			}
 
-			uint32 Sections(float32 L) { return (uint32)(L / kCsPasTube) + 2u; }
+			uint32 Sections(float32 L) {
+				return (uint32)(L / kCsPasTube) + 2u;
+			}
 
 			/// Le point de la ligne g a l'abscisse s (metres), et la tangente du segment.
 			NkCsV3 SurLigne(const NkCsLignesNattes &ln, uint32 g, float32 s, NkCsV3 &t) {
@@ -76,24 +81,29 @@ namespace nkentseu {
 			NkCsV3 MinV(const NkCsV3 &a, const NkCsV3 &b) {
 				return NkCsV3(a.x < b.x ? a.x : b.x, a.y < b.y ? a.y : b.y, a.z < b.z ? a.z : b.z);
 			}
+
 			NkCsV3 MaxV(const NkCsV3 &a, const NkCsV3 &b) {
 				return NkCsV3(a.x > b.x ? a.x : b.x, a.y > b.y ? a.y : b.y, a.z > b.z ? a.z : b.z);
 			}
 
 			/// Une grille de cases (cote c) et ses listes compactes d'indices.
 			struct Grille {
-				NkCsV3 o;
-				float32 c = 0.01f;
-				int32 nx = 0, ny = 0, nz = 0;
-				NkVector<uint32> debut, liste;
-				usize Case(int32 i, int32 j, int32 k) const { return ((usize)k * ny + j) * nx + i; }
-				bool Indices(const NkCsV3 &q, int32 &i, int32 &j, int32 &k) const {
-					const NkCsV3 r = (q - o) * (1.f / c);
-					i = (int32)math::NkFloor(r.x);
-					j = (int32)math::NkFloor(r.y);
-					k = (int32)math::NkFloor(r.z);
-					return i >= 0 && j >= 0 && k >= 0 && i < nx && j < ny && k < nz;
-				}
+					NkCsV3 o;
+					float32 c = 0.01f;
+					int32 nx = 0, ny = 0, nz = 0;
+					NkVector<uint32> debut, liste;
+
+					usize Case(int32 i, int32 j, int32 k) const {
+						return ((usize)k * ny + j) * nx + i;
+					}
+
+					bool Indices(const NkCsV3 &q, int32 &i, int32 &j, int32 &k) const {
+						const NkCsV3 r = (q - o) * (1.f / c);
+						i = (int32)math::NkFloor(r.x);
+						j = (int32)math::NkFloor(r.y);
+						k = (int32)math::NkFloor(r.z);
+						return i >= 0 && j >= 0 && k >= 0 && i < nx && j < ny && k < nz;
+					}
 			};
 
 			/// Les sommets dans une grille de 1 cm.
@@ -264,7 +274,8 @@ namespace nkentseu {
 					pos = gs.debut;
 				}
 			}
-			// chaque point de meche : le segment le plus proche ; marque s'il est dans la natte, et compte dans sa section
+			// chaque point de meche : le segment le plus proche ; marque s'il est dans la natte, et compte dans sa
+			// section
 			NkVector<uint32> premiere;
 			premiere.Resize(nl + 1u, 0u);
 			for (uint32 g = 0u; g < nl; ++g)
@@ -336,12 +347,13 @@ namespace nkentseu {
 					uint32 total = 0u;
 					for (uint32 b = 0u; b < kBacs; ++b)
 						total += h[b];
-					// (26/12, decision du coordinateur) RETOUR au rayon du bac de 90 %, sommets a r, borne a [0,25 ; 0,7]
-					// largeur. Essai abandonne : 98 % des points et le polygone circonscrit (sommets a r / cos(pi / cotes))
-					// fermaient les fentes d'un pixel entre nattes (H13 a des pendantes de 0,018-0,029 a 0,004-0,006), mais
-					// des tubes plus gros, coupes de biais aux courbes, depassaient une largeur : H15 tombait de 0,985 et
-					// 0,917 a 0,888 et 0,708 (banc_modele9), et encore 0,893 et 0,8125 bornes a 0,55 largeur (banc_modele10).
-					// Lignes de l'essai : seuil 0,98 ; rj = ... / NkCos(kPiD / kCsCotesTube) ; borne haute 0,55 largeur.
+					// (26/12, decision du coordinateur) RETOUR au rayon du bac de 90 %, sommets a r, borne a [0,25 ;
+					// 0,7] largeur. Essai abandonne : 98 % des points et le polygone circonscrit (sommets a r / cos(pi
+					// / cotes)) fermaient les fentes d'un pixel entre nattes (H13 a des pendantes de 0,018-0,029 a
+					// 0,004-0,006), mais des tubes plus gros, coupes de biais aux courbes, depassaient une largeur :
+					// H15 tombait de 0,985 et 0,917 a 0,888 et 0,708 (banc_modele9), et encore 0,893 et 0,8125 bornes a
+					// 0,55 largeur (banc_modele10). Lignes de l'essai : seuil 0,98 ; rj = ... / NkCos(kPiD /
+					// kCsCotesTube) ; borne haute 0,55 largeur.
 					float32 rj = 0.45f * larg;
 					if (total >= 6u) {
 						uint32 cumul = 0u, b = 0u;
@@ -413,8 +425,8 @@ namespace nkentseu {
 
 		void NkCsCuireAtlas(const NkCsMechesLues &ml, const NkVector<NkCsV3> &v, const NkVector<uint32> &tri,
 							const NkVector<float32> &uv, uint32 A, NkVector<uint8> &rgb, NkVector<uint8> *dir,
-							const NkVector<uint8> *garder, NkVector<uint8> *alpha, bool lisserDirections, bool couvertureTexel,
-							float32 fenetreMonde, const NkVector<uint8> *triExclus) {
+							const NkVector<uint8> *garder, NkVector<uint8> *alpha, bool lisserDirections,
+							bool couvertureTexel, float32 fenetreMonde, const NkVector<uint8> *triExclus) {
 			rgb.Clear();
 			rgb.Resize((usize)A * A * 3u, 0u);
 			if (dir) {
@@ -425,9 +437,9 @@ namespace nkentseu {
 				return;
 			Grille gv;
 			GrilleSommets(v, gv);
-			// (26/12, voile1 : la couverture du voile presque nulle) la recherche du sommet le plus proche couvre 1,5 arete
-			// moyenne (au moins 2 cm) : le voile, sur une grille 1,5 fois plus lache, a des sommets a pres de 2 cm, et ses
-			// meches sont a quelques centimetres de lui ; avant : les 3 x 3 x 3 cases de 1 cm
+			// (26/12, voile1 : la couverture du voile presque nulle) la recherche du sommet le plus proche couvre 1,5
+			// arete moyenne (au moins 2 cm) : le voile, sur une grille 1,5 fois plus lache, a des sommets a pres de 2
+			// cm, et ses meches sont a quelques centimetres de lui ; avant : les 3 x 3 x 3 cases de 1 cm
 			float32 areteMoy = 0.f;
 			for (usize t = 0u; t + 2u < tri.Size(); t += 3u)
 				areteMoy += NkCsLong(v[tri[t + 1u]] - v[tri[t]]) / (float32)(tri.Size() / 3u);
@@ -446,10 +458,10 @@ namespace nkentseu {
 				for (usize t = 0u; t < tri.Size(); ++t)
 					listeT[pos[tri[t]]++] = (uint32)(t / 3u);
 			}
-			// (26/12 vers 03h30, planche modele8 : les ondulees en marbrures) la direction d'un texel n'est plus celle de la
-			// seule meche la plus en dehors (des plaques nettes, d'une meche a l'autre) mais la moyenne des traits qui y
-			// passent, ponderee par exp(hauteur / 3 mm) : la couche du dessus domine, sans saut. Avant : la meche de plus
-			// grande hauteur, tableau « haut ».
+			// (26/12 vers 03h30, planche modele8 : les ondulees en marbrures) la direction d'un texel n'est plus celle
+			// de la seule meche la plus en dehors (des plaques nettes, d'une meche a l'autre) mais la moyenne des
+			// traits qui y passent, ponderee par exp(hauteur / 3 mm) : la couche du dessus domine, sans saut. Avant :
+			// la meche de plus grande hauteur, tableau « haut ».
 			NkVector<float32> somme, poids, poidsDir;
 			NkVector<NkCsV3> sommeDir;
 			somme.Resize((usize)A * A * 3u, 0.f);
@@ -462,13 +474,13 @@ namespace nkentseu {
 			for (uint32 i = 0u; i < ml.n; ++i)
 				for (uint32 q = 0u; q < 3u; ++q)
 					moy[q] += ml.attr[4u * (usize)i + 1u + q] / (float32)(ml.n > 0u ? ml.n : 1u);
-			// (27/12 01h00, la « coque de verre » : la couverture du voile surestimee) la couverture se cuit maintenant en
-			// AIRE : chaque trait depose sa longueur dans le monde (entre ses deux points ramenes sur la coque) x l'epaisseur
-			// moyenne de la meche, repartie sur ses echantillons, divisee par l'aire dans le monde d'un texel du triangle ou
-			// il tombe. Avant : un echantillon par texel traverse valait « epaisseur x cote MOYEN du texel » ; or les texels
-			// de la calotte sont tres allonges (crepue : ~2,3 mm en u, ~0,3 mm en v) : un trait le long de v (les meridiens,
-			// le cas des meches) etait compte environ 2,8 fois, un trait le long de u 2,8 fois trop peu. La contre-epreuve
-			// « couverture_texel » garde l'ancien compte.
+			// (27/12 01h00, la « coque de verre » : la couverture du voile surestimee) la couverture se cuit maintenant
+			// en AIRE : chaque trait depose sa longueur dans le monde (entre ses deux points ramenes sur la coque) x
+			// l'epaisseur moyenne de la meche, repartie sur ses echantillons, divisee par l'aire dans le monde d'un
+			// texel du triangle ou il tombe. Avant : un echantillon par texel traverse valait « epaisseur x cote MOYEN
+			// du texel » ; or les texels de la calotte sont tres allonges (crepue : ~2,3 mm en u, ~0,3 mm en v) : un
+			// trait le long de v (les meridiens, le cas des meches) etait compte environ 2,8 fois, un trait le long de
+			// u 2,8 fois trop peu. La contre-epreuve « couverture_texel » garde l'ancien compte.
 			const bool couvAire = alpha != nullptr && !couvertureTexel;
 			NkVector<float32> couv;
 			float32 epaisseurCouv = 0.f;
@@ -498,10 +510,11 @@ namespace nkentseu {
 					const NkCsV3 q(ml.pts[3u * p], ml.pts[3u * p + 1u], ml.pts[3u * p + 2u]);
 					// le sommet le plus proche (cases voisines)
 					int32 ci, cj, ck;
-					// (26/12 vers 20h05, essais6 : apres la fusion de la couture, une bande de 7 texels sans trait le long
-					// de la couture) le sommet de couture et son jumeau dedouble ont la meme position : le premier trouve
-					// gagnait, et ses seuls triangles (d'un cote) recevaient, bornes a leur bord, des points qui sont au-dessus
-					// des triangles de l'autre cote. Le jumeau (meme distance) est garde et ses triangles cherches aussi.
+					// (26/12 vers 20h05, essais6 : apres la fusion de la couture, une bande de 7 texels sans trait le
+					// long de la couture) le sommet de couture et son jumeau dedouble ont la meme position : le premier
+					// trouve gagnait, et ses seuls triangles (d'un cote) recevaient, bornes a leur bord, des points qui
+					// sont au-dessus des triangles de l'autre cote. Le jumeau (meme distance) est garde et ses
+					// triangles cherches aussi.
 					uint32 sm = 0xFFFFFFFFu, smJumeau = 0xFFFFFFFFu;
 					float32 dm = 3.4e38f;
 					if (gv.Indices(q, ci, cj, ck))
@@ -568,21 +581,24 @@ namespace nkentseu {
 						avant = false;
 						continue;
 					}
-					// (27/12, la crepue : sa nappe interieure, tournee vers le cuir, a les memes uv que la nappe exterieure)
-					// le trait d'un point dont le triangle le plus proche est exclu ne cuit pas de direction ; sa couleur et sa
-					// couverture comptent (la colonne de cheveux au-dessus du texel). Essai 1 (e n1 : le point n'etait pas cuit
-					// du tout, la couverture tombait, la coque devenait marbree de veines claires) :
+					// (27/12, la crepue : sa nappe interieure, tournee vers le cuir, a les memes uv que la nappe
+					// exterieure) le trait d'un point dont le triangle le plus proche est exclu ne cuit pas de
+					// direction ; sa couleur et sa couverture comptent (la colonne de cheveux au-dessus du texel).
+					// Essai 1 (e n1 : le point n'etait pas cuit du tout, la couverture tombait, la coque devenait
+					// marbree de veines claires) :
 					//   if (triExclus && tMeilleur < triExclus->Size() && (*triExclus)[tMeilleur] != 0u) {
 					//       avant = false;
 					//       continue;
 					//   }
 					const bool exclu = triExclus && tMeilleur < triExclus->Size() && (*triExclus)[tMeilleur] != 0u;
 					const bool memeZone = (cu >= 0.5f) == (pu >= 0.5f);
-					// (26/12 vers 19h50, planche_essai5 : pointilles sur la raie de la raide, plaque claire au bas du dos de
-					// la bouclee, la ou passe la couture de la coque) un trait qui franchit la couture du dos (saut de u
-					// d'environ kCsUEtendue dans la coque) n'etait pas cuit : son point du debut de la coque est decale de
-					// + kCsUEtendue (le meme azimut, la ou sont les sommets dedoubles de la couture), le trait est peint la,
-					// et la fusion des deux cotes de la couture (plus bas) le recopie de l'autre. Ligne d'avant :
+					// (26/12 vers 19h50, planche_essai5 : pointilles sur la raie de la raide, plaque claire au bas du
+					// dos de la bouclee, la ou passe la couture de la coque) un trait qui franchit la couture du dos
+					// (saut de u d'environ kCsUEtendue dans la coque) n'etait pas cuit : son point du debut de la coque
+					// est decale de
+					// + kCsUEtendue (le meme azimut, la ou sont les sommets dedoubles de la couture), le trait est
+					// peint la, et la fusion des deux cotes de la couture (plus bas) le recopie de l'autre. Ligne
+					// d'avant :
 					//   const float32 du = cu - pu, dv = cv - pv;
 					float32 puTrait = pu, cuTrait = cu;
 					if (memeZone && cu < 0.5f) {
@@ -606,9 +622,10 @@ namespace nkentseu {
 						pas = pas > 64u ? 64u : pas;
 						// (27/12 01h00) la couverture d'un echantillon : sa part de la longueur du trait sur la coque x
 						// l'epaisseur, sur l'aire d'un texel dans le monde
-						const float32 couvEch = couvAire && aireTexel > 0.f
-													? NkCsLong(ptMeilleur - ppt) / (float32)(pas + 1u) * epaisseurCouv / aireTexel
-													: 0.f;
+						const float32 couvEch =
+							couvAire && aireTexel > 0.f
+								? NkCsLong(ptMeilleur - ppt) / (float32)(pas + 1u) * epaisseurCouv / aireTexel
+								: 0.f;
 						for (uint32 s = 0u; s <= pas; ++s) {
 							const float32 f = (float32)s / (float32)pas;
 							const int32 x = (int32)(x0 + dx * f), y = (int32)(y0 + dy * f);
@@ -637,19 +654,19 @@ namespace nkentseu {
 					pDehors = dehors;
 				}
 			}
-			// (25/12 vers 23h10, planche modele6 : la forme scintille, texel par texel) la carte des directions lissee :
-			// chaque direction devient la moyenne de ses voisines dans 5 x 5 texels (alignees sur elle, le sens des
+			// (25/12 vers 23h10, planche modele6 : la forme scintille, texel par texel) la carte des directions lissee
+			// : chaque direction devient la moyenne de ses voisines dans 5 x 5 texels (alignees sur elle, le sens des
 			// cheveux n'ayant pas de signe pour le reflet), puis les texels sans meche prennent celle de leurs voisins,
 			// quatre passes au plus ; les touffes (plusieurs millimetres) restent, le bruit d'un texel a l'autre part
 			// (26/12 vers 03h30, planche modele8 : la couture du dos reste visible) les sommets dedoubles de la couture
 			// ont u + kCsUEtendue : leurs texels sont les memes que ceux du debut de la coque ; ce que la cuisson n'a
 			// peint que d'un cote est recopie de l'autre (couleur et directions)
-			// (26/12 vers 19h50, planche_essai5 : la couture restait visible avec l'opacite de la forme) chaque trait n'est
-			// peint que d'un cote (celui du triangle le plus proche de son point) : la ou les deux cotes en ont recu, aucun
-			// n'avait tout. Les deux cotes sont maintenant FUSIONNES : chaque texel de la bande dedoublee (u dans
-			// [0 ; 0,5 - kCsUEtendue[, et son jumeau a + kCsUEtendue) recoit la somme des deux (couleur, poids, directions
-			// alignees), ce qui sert ensuite a la couverture et au lissage des directions. Code d'avant (recopie d'un cote
-			// vers l'autre, seulement si un cote etait vide) :
+			// (26/12 vers 19h50, planche_essai5 : la couture restait visible avec l'opacite de la forme) chaque trait
+			// n'est peint que d'un cote (celui du triangle le plus proche de son point) : la ou les deux cotes en ont
+			// recu, aucun n'avait tout. Les deux cotes sont maintenant FUSIONNES : chaque texel de la bande dedoublee
+			// (u dans [0 ; 0,5 - kCsUEtendue[, et son jumeau a + kCsUEtendue) recoit la somme des deux (couleur, poids,
+			// directions alignees), ce qui sert ensuite a la couverture et au lissage des directions. Code d'avant
+			// (recopie d'un cote vers l'autre, seulement si un cote etait vide) :
 			//   const int32 xa = (int32)((kCsUCoque0 + kCsUEtendue) * (float32)A), xb = (int32)(0.5f * (float32)A);
 			//   for (int32 y = 0; y < cA0; ++y)
 			//       for (int32 x = xa; x < xb; ++x) {
@@ -711,16 +728,16 @@ namespace nkentseu {
 				liss = brut;
 				// (26/12 vers 00h30, planche modele7 : taches noires sur les boucles) la coherence des meches autour du
 				// texel, |somme des directions alignees| / leur nombre dans les memes 5 x 5 : une forme tient lieu de
-				// beaucoup de meches, son reflet est la moyenne des leurs, d'autant plus large qu'elles s'ecartent ; elle
-				// est portee par la longueur de la direction codee, 0,55 + 0,45 coherence
+				// beaucoup de meches, son reflet est la moyenne des leurs, d'autant plus large qu'elles s'ecartent ;
+				// elle est portee par la longueur de la direction codee, 0,55 + 0,45 coherence
 				NkVector<float32> coherence;
 				coherence.Resize(nt, 1.f);
 				const int32 cA = (int32)A;
-				// (27/12, la crepue : la fenetre de 5 x 5 texels couvrait ~10 mm en u et ~1,5 mm en v sur sa calotte, d'ou
-				// des trainees horizontales) avec `fenetreMonde`, les demi-largeurs de la fenetre, en u (demiU) et en v
-				// (demiV), sont tirees rangee par rangee de la taille d'un texel dans le monde (moyenne, ponderee par
-				// l'aire, des triangles de la coque dont le centre tombe dans la rangee ; les rangees vides prennent la
-				// plus proche) : une fenetre presque carree dans le monde. Sans elle : 2 et 2, comme avant.
+				// (27/12, la crepue : la fenetre de 5 x 5 texels couvrait ~10 mm en u et ~1,5 mm en v sur sa calotte,
+				// d'ou des trainees horizontales) avec `fenetreMonde`, les demi-largeurs de la fenetre, en u (demiU) et
+				// en v (demiV), sont tirees rangee par rangee de la taille d'un texel dans le monde (moyenne, ponderee
+				// par l'aire, des triangles de la coque dont le centre tombe dans la rangee ; les rangees vides
+				// prennent la plus proche) : une fenetre presque carree dans le monde. Sans elle : 2 et 2, comme avant.
 				NkVector<int32> demiU, demiV;
 				demiU.Resize(A, 2);
 				demiV.Resize(A, 2);
@@ -741,7 +758,8 @@ namespace nkentseu {
 						if (uc >= 0.5f || vc < 0.f || vc >= 1.f)
 							continue;
 						const NkCsV3 e1 = v[b] - v[a], e2 = v[c] - v[a];
-						const NkCsV3 dpu = (e1 * dv2 - e2 * dv1) * (1.f / det), dpv = (e2 * du1 - e1 * du2) * (1.f / det);
+						const NkCsV3 dpu = (e1 * dv2 - e2 * dv1) * (1.f / det),
+									 dpv = (e2 * du1 - e1 * du2) * (1.f / det);
 						const float32 aire = 0.5f * NkCsLong(NkCsCross(e1, e2));
 						const usize ry = (usize)(vc * (float32)A);
 						su[ry] += aire * NkCsLong(dpu) / (float32)A;
@@ -789,8 +807,8 @@ namespace nkentseu {
 								s += (NkCsDot(dv, d0) < 0.f ? dv * -1.f : dv) * coh0[(usize)yy * A + (usize)xx];
 								nb += 1.f;
 							}
-						// (26/12, le voile : ses texels sont des meches, pas une moyenne) sans lissage, le texel garde la
-						// direction de sa meche ; la ligne du lissage reste celle d'avant, pour la forme opaque
+						// (26/12, le voile : ses texels sont des meches, pas une moyenne) sans lissage, le texel garde
+						// la direction de sa meche ; la ligne du lissage reste celle d'avant, pour la forme opaque
 						if (lisserDirections)
 							liss[(usize)y * A + (usize)x] = NkCsNorme(s, d0);
 						coherence[(usize)y * A + (usize)x] = nb > 0.f ? NkCsLong(s) / nb : 1.f;
@@ -838,9 +856,10 @@ namespace nkentseu {
 					}
 				}
 			}
-			// (26/12, seconde coque) la couverture : chaque echantillon de trait couvre l'epaisseur moyenne de la meche sur
-			// la longueur d'un texel ; tau = echantillons x epaisseur / cote du texel (dans le monde, d'apres l'aire des
-			// triangles et celle de leurs uv), alpha = 1 - exp(-tau), comme le depot des meches dans leur apercu
+			// (26/12, seconde coque) la couverture : chaque echantillon de trait couvre l'epaisseur moyenne de la meche
+			// sur la longueur d'un texel ; tau = echantillons x epaisseur / cote du texel (dans le monde, d'apres
+			// l'aire des triangles et celle de leurs uv), alpha = 1 - exp(-tau), comme le depot des meches dans leur
+			// apercu
 			if (alpha) {
 				float32 aireMonde = 0.f, aireUv = 0.f;
 				for (usize t = 0u; t + 2u < tri.Size(); t += 3u) {
@@ -860,9 +879,11 @@ namespace nkentseu {
 				alpha->Clear();
 				alpha->Resize((usize)A * A, 0u);
 				for (usize ix = 0u; ix < (usize)A * A; ++ix) {
-					// (27/12 01h00) la couverture en aire (voir couvAire) ; ligne d'avant, gardee sous « couverture_texel » :
+					// (27/12 01h00) la couverture en aire (voir couvAire) ; ligne d'avant, gardee sous «
+					// couverture_texel » :
 					//   const float32 tau = poids[ix] * epaisseur / (coteTexel > 1e-6f ? coteTexel : 1e-6f);
-					const float32 tau = couvAire ? couv[ix] : poids[ix] * epaisseur / (coteTexel > 1e-6f ? coteTexel : 1e-6f);
+					const float32 tau =
+						couvAire ? couv[ix] : poids[ix] * epaisseur / (coteTexel > 1e-6f ? coteTexel : 1e-6f);
 					const float32 a = 1.f - math::NkExp(-tau);
 					(*alpha)[ix] = (uint8)(255.f * (a < 0.f ? 0.f : (a > 1.f ? 1.f : a)) + 0.5f);
 				}

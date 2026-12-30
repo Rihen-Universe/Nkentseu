@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsfCheveux.cpp
  * @brief Les cheveux dans la fenetre du studio : voir NkCsfCheveux.h. (24/12/2026, sur l'en-tete ecrit
@@ -19,7 +22,8 @@ namespace nkentseu {
 		namespace {
 
 			/// Les styles, dans l'ordre de l'interface : le nom du fichier .nkcoiffure, et son libelle.
-			const char *const kNoms[NkCsfCheveux::kNbStyles] = {"aucun", "raide_longue", "ondulee", "bouclee", "crepue"};
+			const char *const kNoms[NkCsfCheveux::kNbStyles] = {"aucun", "raide_longue", "ondulee", "bouclee",
+																"crepue"};
 			const char *const kLibelles[NkCsfCheveux::kNbStyles] = {"Aucun", "Raides et longs", "Ondulés", "Bouclés",
 																	"Crépus"};
 			constexpr const char *kDossier = "Applications/NKCharacterStudio/donnees/coiffures/";
@@ -96,7 +100,8 @@ namespace nkentseu {
 			for (usize i = 0u; i < corps.tri.Size(); ++i)
 				m.tri[i] = corps.tri[i];
 			m.Finaliser();
-			// la densite d'apercu : la fenetre redessine a chaque reglage ; le .nkcoiffure garde la sienne pour l'export
+			// la densite d'apercu : la fenetre redessine a chaque reglage ; le .nkcoiffure garde la sienne pour
+			// l'export
 			NkCsCoiffure k = coiffure;
 			if (densiteApercu > 0.f && densiteApercu < k.densite)
 				k.densite = densiteApercu;
@@ -132,7 +137,8 @@ namespace nkentseu {
 						s = k;
 				if (s == 0u || !Choisir(s, pq, cap))
 					break;
-				// les reglages par-dessus le style : « longueur <m> eumelanine <c> pheomelanine <c> » (paires cle valeur)
+				// les reglages par-dessus le style : « longueur <m> eumelanine <c> pheomelanine <c> » (paires cle
+				// valeur)
 				for (uint32 k = 2u; k + 1u < nj; k += 2u) {
 					float64 x = 0.0;
 					if (!geometry::text::Real(j[k + 1u], x))

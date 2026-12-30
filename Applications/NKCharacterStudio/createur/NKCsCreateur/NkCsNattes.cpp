@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsNattes.cpp
  * @brief Les nattes (lot 3 du createur, 25/12/2026) : la methode est decrite dans NkCsNattes.h.
@@ -18,7 +21,7 @@ namespace nkentseu {
 		namespace {
 
 			constexpr float32 kPiN = 3.14159265358979f;
-			constexpr float32 LINE_STEP = 0.002f;  ///< pas d'echantillonnage de la ligne d'une natte (metres)
+			constexpr float32 LINE_STEP = 0.002f;	   ///< pas d'echantillonnage de la ligne d'une natte (metres)
 			constexpr float32 STRAND_MARGIN = 0.0008f; ///< distance a la peau d'un point de meche repousse
 			/// (25/12, banc_nattes1) le jeu entre la ligne d'une natte et la peau, en plus de sa demi-epaisseur. Avec
 			/// 1,5 mm (pendantes) et 0 (collees), les brins du cote de la peau la touchaient la ou la natte s'y pose
@@ -39,19 +42,27 @@ namespace nkentseu {
 			}
 
 			/// Les contre-epreuves de criteres_nattes.json (meme variable que celles du lot 1).
-			bool MutationN(const char *name) { return EqualsN(env::GetEnvVar("NK_CS_MECHES_MUTATION"), name); }
+			bool MutationN(const char *name) {
+				return EqualsN(env::GetEnvVar("NK_CS_MECHES_MUTATION"), name);
+			}
 
 			/// Un tirage pseudo-aleatoire a graine (splitmix64) : meme graine, meme suite au bit.
 			struct Tirage {
-				uint64 s;
-				explicit Tirage(uint64 g) : s(g * 0x9E3779B97F4A7C15ull + 0x632BE59BD9B4E019ull) {}
-				uint64 Next() {
-					uint64 z = (s += 0x9E3779B97F4A7C15ull);
-					z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
-					z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
-					return z ^ (z >> 31);
-				}
-				float32 Unif() { return (float32)((float64)(Next() >> 40) * (1.0 / 16777216.0)); }
+					uint64 s;
+
+					explicit Tirage(uint64 g) : s(g * 0x9E3779B97F4A7C15ull + 0x632BE59BD9B4E019ull) {
+					}
+
+					uint64 Next() {
+						uint64 z = (s += 0x9E3779B97F4A7C15ull);
+						z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+						z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+						return z ^ (z >> 31);
+					}
+
+					float32 Unif() {
+						return (float32)((float64)(Next() >> 40) * (1.0 / 16777216.0));
+					}
 			};
 
 			/// Sort `q` du corps a `marge` de la peau (s'il est dedans ou plus pres). Vrai si deplace.
@@ -68,94 +79,97 @@ namespace nkentseu {
 
 			/// La ligne d'une natte, echantillonnee a LINE_STEP, avec son repere transporte parallelement.
 			struct Line {
-				NkVector<NkCsV3> G, T, D, W;
-				float32 L = 0.f;
+					NkVector<NkCsV3> G, T, D, W;
+					float32 L = 0.f;
 
-				/// Echantillonne la polyligne `p` (n points) ; `d0` donne la direction D au depart (l'exterieur).
-				void Build(const NkCsV3 *p, uint32 n, const NkCsV3 &d0) {
-					G.Clear();
-					T.Clear();
-					D.Clear();
-					W.Clear();
-					float32 total = 0.f;
-					for (uint32 i = 1u; i < n; ++i)
-						total += NkCsLong(p[i] - p[i - 1u]);
-					L = total;
-					const uint32 M = (uint32)(total / LINE_STEP) + 2u;
-					uint32 k = 1u;
-					float32 s0 = 0.f, seg = n > 1u ? NkCsLong(p[1] - p[0]) : 0.f;
-					for (uint32 j = 0u; j < M; ++j) {
-						const float32 s = total * (float32)j / (float32)(M - 1u);
-						while (k < n - 1u && s0 + seg < s) {
-							s0 += seg;
-							++k;
-							seg = NkCsLong(p[k] - p[k - 1u]);
+					/// Echantillonne la polyligne `p` (n points) ; `d0` donne la direction D au depart (l'exterieur).
+					void Build(const NkCsV3 *p, uint32 n, const NkCsV3 &d0) {
+						G.Clear();
+						T.Clear();
+						D.Clear();
+						W.Clear();
+						float32 total = 0.f;
+						for (uint32 i = 1u; i < n; ++i)
+							total += NkCsLong(p[i] - p[i - 1u]);
+						L = total;
+						const uint32 M = (uint32)(total / LINE_STEP) + 2u;
+						uint32 k = 1u;
+						float32 s0 = 0.f, seg = n > 1u ? NkCsLong(p[1] - p[0]) : 0.f;
+						for (uint32 j = 0u; j < M; ++j) {
+							const float32 s = total * (float32)j / (float32)(M - 1u);
+							while (k < n - 1u && s0 + seg < s) {
+								s0 += seg;
+								++k;
+								seg = NkCsLong(p[k] - p[k - 1u]);
+							}
+							const float32 a = seg > 0.f ? (s - s0) / seg : 0.f;
+							const float32 b = a < 0.f ? 0.f : (a > 1.f ? 1.f : a);
+							G.PushBack(n > 1u ? p[k - 1u] + (p[k] - p[k - 1u]) * b : p[0]);
 						}
-						const float32 a = seg > 0.f ? (s - s0) / seg : 0.f;
-						const float32 b = a < 0.f ? 0.f : (a > 1.f ? 1.f : a);
-						G.PushBack(n > 1u ? p[k - 1u] + (p[k] - p[k - 1u]) * b : p[0]);
+						for (uint32 j = 0u; j < M; ++j) {
+							const uint32 ja = j > 0u ? j - 1u : 0u, jb = j + 1u < M ? j + 1u : M - 1u;
+							T.PushBack(NkCsNorme(G[jb] - G[ja], NkCsV3(0.f, -1.f, 0.f)));
+						}
+						NkCsV3 d = d0;
+						for (uint32 j = 0u; j < M; ++j) {
+							const NkCsV3 dd = d - T[j] * NkCsDot(d, T[j]);
+							d = NkCsNorme(dd, NkCsNorme(NkCsCross(T[j], NkCsV3(1.f, 0.f, 0.f)), NkCsV3(0.f, 0.f, 1.f)));
+							D.PushBack(d);
+							W.PushBack(NkCsCross(T[j], d));
+						}
 					}
-					for (uint32 j = 0u; j < M; ++j) {
-						const uint32 ja = j > 0u ? j - 1u : 0u, jb = j + 1u < M ? j + 1u : M - 1u;
-						T.PushBack(NkCsNorme(G[jb] - G[ja], NkCsV3(0.f, -1.f, 0.f)));
-					}
-					NkCsV3 d = d0;
-					for (uint32 j = 0u; j < M; ++j) {
-						const NkCsV3 dd = d - T[j] * NkCsDot(d, T[j]);
-						d = NkCsNorme(dd, NkCsNorme(NkCsCross(T[j], NkCsV3(1.f, 0.f, 0.f)), NkCsV3(0.f, 0.f, 1.f)));
-						D.PushBack(d);
-						W.PushBack(NkCsCross(T[j], d));
-					}
-				}
 
-				/// Le point et le repere a l'abscisse s (bornee a la ligne).
-				void En(float32 s, NkCsV3 &g, NkCsV3 &d, NkCsV3 &w) const {
-					const uint32 M = (uint32)G.Size();
-					float32 f = L > 0.f ? s / L * (float32)(M - 1u) : 0.f;
-					f = f < 0.f ? 0.f : (f > (float32)(M - 1u) ? (float32)(M - 1u) : f);
-					uint32 j = (uint32)f;
-					j = j + 1u < M ? j : (M > 1u ? M - 2u : 0u);
-					const float32 a = M > 1u ? f - (float32)j : 0.f;
-					const uint32 j1 = M > 1u ? j + 1u : j;
-					g = G[j] + (G[j1] - G[j]) * a;
-					d = NkCsNorme(D[j] + (D[j1] - D[j]) * a, D[j]);
-					w = NkCsNorme(W[j] + (W[j1] - W[j]) * a, W[j]);
-				}
+					/// Le point et le repere a l'abscisse s (bornee a la ligne).
+					void En(float32 s, NkCsV3 &g, NkCsV3 &d, NkCsV3 &w) const {
+						const uint32 M = (uint32)G.Size();
+						float32 f = L > 0.f ? s / L * (float32)(M - 1u) : 0.f;
+						f = f < 0.f ? 0.f : (f > (float32)(M - 1u) ? (float32)(M - 1u) : f);
+						uint32 j = (uint32)f;
+						j = j + 1u < M ? j : (M > 1u ? M - 2u : 0u);
+						const float32 a = M > 1u ? f - (float32)j : 0.f;
+						const uint32 j1 = M > 1u ? j + 1u : j;
+						g = G[j] + (G[j1] - G[j]) * a;
+						d = NkCsNorme(D[j] + (D[j1] - D[j]) * a, D[j]);
+						w = NkCsNorme(W[j] + (W[j1] - W[j]) * a, W[j]);
+					}
 			};
 
 			/// Les parametres d'une natte et de ses brins.
 			struct Tresse {
-				Line line;
-				float32 width = 0.012f, step = 0.012f, affinement = 0.4f;
-				float32 taperStart = 0.f; ///< abscisse ou la largeur commence a decroitre
-				bool samePhase = false, serre = false, constante = false;
+					Line line;
+					float32 width = 0.012f, step = 0.012f, affinement = 0.4f;
+					float32 taperStart = 0.f; ///< abscisse ou la largeur commence a decroitre
+					bool samePhase = false, serre = false, constante = false;
 
-				float32 Radius(float32 s) const {
-					float32 tau = 1.f;
-					if (!constante && s > taperStart && line.L > taperStart)
-						tau = 1.f - (1.f - affinement) * (s - taperStart) / (line.L - taperStart);
-					return width * tau / 5.6f; // 2 a + 2 r = 5,6 r (avant : 5,2 r avec a = 1,6 r)
-				}
+					float32 Radius(float32 s) const {
+						float32 tau = 1.f;
+						if (!constante && s > taperStart && line.L > taperStart)
+							tau = 1.f - (1.f - affinement) * (s - taperStart) / (line.L - taperStart);
+						return width * tau / 5.6f; // 2 a + 2 r = 5,6 r (avant : 5,2 r avec a = 1,6 r)
+					}
 
-				/// Le centre du brin b a l'abscisse s, et le repere en travers (d, w).
-				NkCsV3 Brin(uint32 b, float32 s, NkCsV3 &d, NkCsV3 &w) const {
-					NkCsV3 g;
-					line.En(s, g, d, w);
-					const float32 r = Radius(s);
-					// (25/12, banc_nattes2) une natte plus plate (a = 1,8 r, p = 1,15 r ; avant 1,6 r et 1,3 r) : comme une
-					// vraie tresse, plus large que profonde ; les brins s'ecartent toujours d'au moins 1,84 r (1,76 r avant)
-					// et l'axe de la largeur se lit sans ambiguite (rapport des variances 2,45 au lieu de 1,5 : avec 1,5,
-					// l'axe mesure tournait et des croisements se perdaient, natte 20 de banc_nattes2)
-					const float32 a = (serre ? 0.25f : 1.f) * 1.8f * r, p = (serre ? 0.25f : 1.f) * 1.15f * r;
-					const float32 phi = samePhase ? 0.f : 2.f * kPiN * (float32)b / 3.f;
-					const float32 t = kPiN * s / (3.f * step) + phi;
-					return g + w * (a * math::NkSin(t)) + d * (p * math::NkSin(2.f * t));
-				}
+					/// Le centre du brin b a l'abscisse s, et le repere en travers (d, w).
+					NkCsV3 Brin(uint32 b, float32 s, NkCsV3 &d, NkCsV3 &w) const {
+						NkCsV3 g;
+						line.En(s, g, d, w);
+						const float32 r = Radius(s);
+						// (25/12, banc_nattes2) une natte plus plate (a = 1,8 r, p = 1,15 r ; avant 1,6 r et 1,3 r) :
+						// comme une vraie tresse, plus large que profonde ; les brins s'ecartent toujours d'au moins
+						// 1,84 r (1,76 r avant) et l'axe de la largeur se lit sans ambiguite (rapport des variances
+						// 2,45 au lieu de 1,5 : avec 1,5, l'axe mesure tournait et des croisements se perdaient, natte
+						// 20 de banc_nattes2)
+						const float32 a = (serre ? 0.25f : 1.f) * 1.8f * r, p = (serre ? 0.25f : 1.f) * 1.15f * r;
+						const float32 phi = samePhase ? 0.f : 2.f * kPiN * (float32)b / 3.f;
+						const float32 t = kPiN * s / (3.f * step) + phi;
+						return g + w * (a * math::NkSin(t)) + d * (p * math::NkSin(2.f * t));
+					}
 			};
 
-			/// Une meche : sa racine, puis la natte de `sInput` a `sFin` dans son brin, a sa place dans le disque du brin.
+			/// Une meche : sa racine, puis la natte de `sInput` a `sFin` dans son brin, a sa place dans le disque du
+			/// brin.
 			void Meche(const NkCsMaillage &m, const Tresse &tr, uint32 brin, const NkCsV3 &root, float32 sInput,
-					   float32 sEnd, float32 rho, float32 theta, bool collision, NkVector<float32> &pts, uint32 &count) {
+					   float32 sEnd, float32 rho, float32 theta, bool collision, NkVector<float32> &pts,
+					   uint32 &count) {
 				const float32 h = tr.step / 4.f < 0.003f ? tr.step / 4.f : 0.003f;
 				const float32 cr = math::NkCos(theta), sr = math::NkSin(theta);
 				NkCsV3 d, w;
@@ -201,8 +215,7 @@ namespace nkentseu {
 				attr.PushBack(rgb[2]);
 			}
 
-			void AddLine(NkCsNattesInfo &info, const NkVector<NkCsV3> &p, uint32 collee, float32 width,
-							  float32 step) {
+			void AddLine(NkCsNattesInfo &info, const NkVector<NkCsV3> &p, uint32 collee, float32 width, float32 step) {
 				info.startLine.PushBack((uint32)(info.lines.Size() / 3u));
 				info.lineCount.PushBack((uint32)p.Size());
 				info.gluedCount.PushBack(collee);
@@ -239,7 +252,8 @@ namespace nkentseu {
 			natte.Resize(N, 0u);
 			uint32 count = 0u;
 			if (r.type == 0u) {
-				// pendantes : le point le plus eloigne (depart : la racine la plus haute), puis la section la plus proche
+				// pendantes : le point le plus eloigne (depart : la racine la plus haute), puis la section la plus
+				// proche
 				NkVector<NkCsV3> ancre;
 				NkVector<float32> dmin;
 				dmin.Resize(N, 3.4e38f);
@@ -247,9 +261,9 @@ namespace nkentseu {
 				for (uint32 i = 1u; i < N; ++i)
 					chosen = rac[i].y > rac[chosen].y ? i : chosen;
 				for (uint32 g = 0u; g < r.count; ++g) {
-					// (25/12, planche nattes1) l'ancre est fixee AVANT la boucle : `choisi` change dans la boucle (le point
-					// le plus eloigne), et la distance se prenait a un point qui bougeait ; une seule natte prenait presque
-					// toutes les meches. Ligne d'avant : const NkCsV3 e = rac[i] - rac[choisi];
+					// (25/12, planche nattes1) l'ancre est fixee AVANT la boucle : `choisi` change dans la boucle (le
+					// point le plus eloigne), et la distance se prenait a un point qui bougeait ; une seule natte
+					// prenait presque toutes les meches. Ligne d'avant : const NkCsV3 e = rac[i] - rac[choisi];
 					const NkCsV3 a = rac[chosen];
 					ancre.PushBack(a);
 					float32 farthest = -1.f;
@@ -270,8 +284,8 @@ namespace nkentseu {
 			} else {
 				// collees : des quartiers de meme angle autour de l'axe avant-arriere de la tete (comme les cotes d'un
 				// melon), de l'avant vers l'arriere. (25/12, planche nattes1) Des bandes de meme largeur en x mettaient
-				// tout le cote de la tete (presque vertical) dans une seule bande : sa raie faisait le tour de l'oreille.
-				// Lignes d'avant : u = (x - cx) / ax ; bande = (u - umin) / ((umax - umin) / nombre).
+				// tout le cote de la tete (presque vertical) dans une seule bande : sa raie faisait le tour de
+				// l'oreille. Lignes d'avant : u = (x - cx) / ax ; bande = (u - umin) / ((umax - umin) / nombre).
 				float32 pmin = 3.4e38f, pmax = -3.4e38f;
 				NkVector<float32> psi;
 				psi.Resize(N, 0.f);
@@ -328,9 +342,9 @@ namespace nkentseu {
 					NkCsV3 pos = center;
 					PushOut(m, pos, half + CLEARANCE, 0.03f);
 					pos += normal * 0.0005f;
-					// (25/12) OPTION « nattes_avant derriere » : une section de la moitie avant du crane part vers l'arriere
-					// et vers son cote (le visage regarde +z), les autres vers le bas. Par defaut (« devant »), toutes
-					// partent vers le bas, comme la planche nattes2 que Rodolf a aimee.
+					// (25/12) OPTION « nattes_avant derriere » : une section de la moitie avant du crane part vers
+					// l'arriere et vers son cote (le visage regarde +z), les autres vers le bas. Par defaut (« devant
+					// »), toutes partent vers le bas, comme la planche nattes2 que Rodolf a aimee.
 					const bool before = r.frontBack && center.z > c.cz; // option « nattes_avant derriere »
 					const NkCsV3 voulu = before ? NkCsV3((center.x >= c.cx ? 1.f : -1.f) * 0.7f, -0.6f, -1.f) : bottom;
 					NkCsV3 tan = voulu - normal * NkCsDot(voulu, normal);
@@ -368,7 +382,8 @@ namespace nkentseu {
 					for (uint32 a = 0u; a < nm; ++a) {
 						const NkCsV3 &p = rac[members[a]];
 						float32 beta = math::NkAtan2(p.y - c.ys, p.z - c.cz) * (180.f / kPiN);
-						beta = beta < -45.f ? beta + 360.f : beta; // l'avant vers 0, le sommet vers 90, la nuque au-dela de 180
+						beta = beta < -45.f ? beta + 360.f
+											: beta; // l'avant vers 0, le sommet vers 90, la nuque au-dela de 180
 						int32 bi = (int32)((beta + 45.f) / (360.f / (float32)nbin));
 						bi = bi < 0 ? 0 : (bi >= (int32)nbin ? (int32)nbin - 1 : bi);
 						binDe[a] = (uint32)bi;
@@ -427,8 +442,8 @@ namespace nkentseu {
 					for (usize i = 1u; i < followed.Size(); ++i)
 						sPoint[i] = sPoint[i - 1u] + NkCsLong(followed[i] - followed[i - 1u]);
 					// l'entree de chaque meche. Par defaut (« entree_meches commun », la planche nattes2 que Rodolf a
-					// aimee) : au point de la tranche de sa racine, ou au debut de la natte si sa tranche n'a pas de point
-					// (l'eventail de meches sur le cote). OPTION « proche » : au point de la raie le plus proche.
+					// aimee) : au point de la tranche de sa racine, ou au debut de la natte si sa tranche n'a pas de
+					// point (l'eventail de meches sur le cote). OPTION « proche » : au point de la raie le plus proche.
 					for (uint32 a = 0u; a < nm && !r.nearestEntry; ++a) {
 						const uint32 ix = binIndex[binDe[a]];
 						sInput[a] = ix != 0xFFFFFFFFu ? sPoint[ix] : 0.f;
@@ -469,10 +484,11 @@ namespace nkentseu {
 						}
 					} else {
 						// collee : une meche sur trois au milieu (brin 1), les autres au brin de leur cote (0 ou 2).
-						// (25/12, essai du banc sur nattes1) le brin du milieu restait vide : une meche sur trois gardait
-						// `a % 3` = 0, le brin 0. Ligne d'avant : } else if (a % 3u != 0u) { brin = cote ; }
-						brin = a % 3u == 0u ? 1u
-											: ((rac[i].x - center.x) * NkCsDot(w0, NkCsV3(1.f, 0.f, 0.f)) < 0.f ? 0u : 2u);
+						// (25/12, essai du banc sur nattes1) le brin du milieu restait vide : une meche sur trois
+						// gardait `a % 3` = 0, le brin 0. Ligne d'avant : } else if (a % 3u != 0u) { brin = cote ; }
+						brin = a % 3u == 0u
+								   ? 1u
+								   : ((rac[i].x - center.x) * NkCsDot(w0, NkCsV3(1.f, 0.f, 0.f)) < 0.f ? 0u : 2u);
 					}
 					const float32 rho = 0.9f * math::NkSqrt(A.Unif());
 					const float32 theta = 2.f * kPiN * A.Unif();
@@ -507,11 +523,12 @@ namespace nkentseu {
 				while (*s)
 					o.PushBack(*s++);
 			};
-			NkSnprintf(l, sizeof(l), "NKNATTES 1\nnattes %u type %s\n", info.count, info.type == 0u ? "pendantes" : "collees");
+			NkSnprintf(l, sizeof(l), "NKNATTES 1\nnattes %u type %s\n", info.count,
+					   info.type == 0u ? "pendantes" : "collees");
 			text(l);
 			for (uint32 g = 0u; g < info.count; ++g) {
-				NkSnprintf(l, sizeof(l), "natte %u largeur %.6f pas %.6f ligne %u collee %u\n", g, (float64)info.width[g],
-						   (float64)info.step[g], info.lineCount[g], info.gluedCount[g]);
+				NkSnprintf(l, sizeof(l), "natte %u largeur %.6f pas %.6f ligne %u collee %u\n", g,
+						   (float64)info.width[g], (float64)info.step[g], info.lineCount[g], info.gluedCount[g]);
 				text(l);
 				for (uint32 j = 0u; j < info.lineCount[g]; ++j) {
 					const usize b = 3u * ((usize)info.startLine[g] + j);

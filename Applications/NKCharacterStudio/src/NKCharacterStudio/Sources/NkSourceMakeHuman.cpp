@@ -1,7 +1,11 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkSourceMakeHuman.cpp
- * @brief La source B, MakeHuman (voir NkSourceMakeHuman.h : donnees CC0, doses macro reecrites, zones, sortie). Aucune ligne
- *        du code de MakeHuman : les formats sont lus par NkMakeHuman.h, les zones par NkAvatarZonesParam.h, appeles tels quels.
+ * @brief La source B, MakeHuman (voir NkSourceMakeHuman.h : donnees CC0, doses macro reecrites, zones, sortie). Aucune
+ * ligne du code de MakeHuman : les formats sont lus par NkMakeHuman.h, les zones par NkAvatarZonesParam.h, appeles tels
+ * quels.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -73,10 +77,11 @@ namespace nkentseu {
 				return c == ' ' || c == '\t' || c == '\r';
 			}
 
-			/// Les jetons d'une ligne (kJetons au plus), copies dans `t` (160 octets chacun) ; `#` commence un commentaire.
-			/// (25/11) 10 et non 8 : une ligne de sommet d'un .mhclo en a NEUF (le compilateur l'a vu : t[8] hors du
-			/// tableau ; l'ajustement des yeux lisait donc une memoire voisine).
+			/// Les jetons d'une ligne (kJetons au plus), copies dans `t` (160 octets chacun) ; `#` commence un
+			/// commentaire. (25/11) 10 et non 8 : une ligne de sommet d'un .mhclo en a NEUF (le compilateur l'a vu :
+			/// t[8] hors du tableau ; l'ajustement des yeux lisait donc une memoire voisine).
 			static constexpr uint32 kJetons = 10u;
+
 			uint32 Jetons(const char *d, const char *f, char t[kJetons][160]) {
 				uint32 n = 0u;
 				while (d < f && n < kJetons) {
@@ -117,8 +122,7 @@ namespace nkentseu {
 			}
 
 			/// Pour chaque ligne de [c, fin) : rappel(debut, fin, numero) ; faux des qu'un rappel est faux.
-			template <typename F>
-			bool ParLigne(const NkString &texte, F rappel) {
+			template <typename F> bool ParLigne(const NkString &texte, F rappel) {
 				const char *c = texte.Data(), *fin = c + texte.Length();
 				uint32 num = 0u;
 				while (c < fin) {
@@ -137,11 +141,11 @@ namespace nkentseu {
 				return true;
 			}
 
-			const char *const kNomsMacro[kNkAvMhMacros] = {"age",		"genre",	"poids",	 "muscle",
-														   "taille",	"proportions", "poitrine", "fermete",
-														   "africaine", "asiatique",	"caucasienne"};
-			const float32 kNeutre[kNkAvMhMacros] = {25.f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f,
-													1.f / 3.f, 1.f / 3.f, 1.f / 3.f};
+			const char *const kNomsMacro[kNkAvMhMacros] = {"age",		"genre",	   "poids",		 "muscle",
+														   "taille",	"proportions", "poitrine",	 "fermete",
+														   "africaine", "asiatique",   "caucasienne"};
+			const float32 kNeutre[kNkAvMhMacros] = {25.f, 0.5f, 0.5f,	   0.5f,	  0.5f,		0.5f,
+													0.5f, 0.5f, 1.f / 3.f, 1.f / 3.f, 1.f / 3.f};
 
 			int32 IndiceMacro(const char *nom) {
 				for (uint32 i = 0; i < kNkAvMhMacros; ++i)
@@ -271,9 +275,9 @@ namespace nkentseu {
 						if (ex || ey || ez) {
 							axe = ex ? 0u : (ey ? 1u : 2u);
 							float64 dist = 0.0;
-							if (n < 4u || !Entier(t[1], p.echelleSommets[axe][0]) || !Entier(t[2], p.echelleSommets[axe][1]) ||
-								!Reel(t[3], dist) || dist <= 0.0 || p.echelleSommets[axe][0] >= nbBase ||
-								p.echelleSommets[axe][1] >= nbBase) {
+							if (n < 4u || !Entier(t[1], p.echelleSommets[axe][0]) ||
+								!Entier(t[2], p.echelleSommets[axe][1]) || !Reel(t[3], dist) || dist <= 0.0 ||
+								p.echelleSommets[axe][0] >= nbBase || p.echelleSommets[axe][1] >= nbBase) {
 								NkSnprintf(pq, cap, "%s ligne %u : echelle illisible", ch, num);
 								return false;
 							}
@@ -286,8 +290,9 @@ namespace nkentseu {
 						float64 w[3] = {1.0, 0.0, 0.0}, o[3] = {0.0, 0.0, 0.0};
 						bool lu = Entier(t[0], r[0]);
 						if (n == 9u)
-							lu = lu && Entier(t[1], r[1]) && Entier(t[2], r[2]) && Reel(t[3], w[0]) && Reel(t[4], w[1]) &&
-								 Reel(t[5], w[2]) && Reel(t[6], o[0]) && Reel(t[7], o[1]) && Reel(t[8], o[2]);
+							lu = lu && Entier(t[1], r[1]) && Entier(t[2], r[2]) && Reel(t[3], w[0]) &&
+								 Reel(t[4], w[1]) && Reel(t[5], w[2]) && Reel(t[6], o[0]) && Reel(t[7], o[1]) &&
+								 Reel(t[8], o[2]);
 						else
 							r[1] = r[2] = r[0];
 						if (!lu || r[0] >= nbBase || r[1] >= nbBase || r[2] >= nbBase) {
@@ -310,8 +315,8 @@ namespace nkentseu {
 				if (!NkMhReadMesh(ch, p.maillage, pq, cap))
 					return false;
 				if (p.maillage.vertices.Size() != p.decalage.Size()) {
-					NkSnprintf(pq, cap, "%s : %u sommets, l'ajustement en donne %u", ch, (unsigned)p.maillage.vertices.Size(),
-							   (unsigned)p.decalage.Size());
+					NkSnprintf(pq, cap, "%s : %u sommets, l'ajustement en donne %u", ch,
+							   (unsigned)p.maillage.vertices.Size(), (unsigned)p.decalage.Size());
 					return false;
 				}
 				p.pret = true;
@@ -363,6 +368,7 @@ namespace nkentseu {
 						float32 f;
 						uint32 u;
 				} x;
+
 				x.f = v;
 				for (uint32 k = 0; k < 4u; ++k) {
 					h ^= (uint64)((x.u >> (8u * k)) & 0xFFu);
@@ -513,7 +519,8 @@ namespace nkentseu {
 					++b.ramenees;
 				}
 			}
-			float64 asc[3] = {(float64)m[kNkAvMhAfricaine], (float64)m[kNkAvMhAsiatique], (float64)m[kNkAvMhCaucasienne]};
+			float64 asc[3] = {(float64)m[kNkAvMhAfricaine], (float64)m[kNkAvMhAsiatique],
+							  (float64)m[kNkAvMhCaucasienne]};
 			const float64 sa = asc[0] + asc[1] + asc[2];
 			for (uint32 k = 0; k < 3u; ++k)
 				asc[k] = sa > 1e-9 ? asc[k] / sa : 1.0 / 3.0;
@@ -550,22 +557,23 @@ namespace nkentseu {
 							const float64 k = ga * M[i] * W[j];
 							if (k <= 0.0)
 								continue;
-							NkSnprintf(rel, sizeof(rel), "macrodetails/universal-%s-%s-%s-%s", gn[g], an[a], mn3[i], wn[j]);
+							NkSnprintf(rel, sizeof(rel), "macrodetails/universal-%s-%s-%s-%s", gn[g], an[a], mn3[i],
+									   wn[j]);
 							Ajouter(out, rel, k);
 							for (uint32 h = 0; h < 3u; h += 2u) {
-								NkSnprintf(rel, sizeof(rel), "macrodetails/height/%s-%s-%s-%s-%s", gn[g], an[a], mn3[i], wn[j],
-										   hn[h]);
+								NkSnprintf(rel, sizeof(rel), "macrodetails/height/%s-%s-%s-%s-%s", gn[g], an[a], mn3[i],
+										   wn[j], hn[h]);
 								Ajouter(out, rel, k * H[h], true);
-								NkSnprintf(rel, sizeof(rel), "macrodetails/proportions/%s-%s-%s-%s-%s", gn[g], an[a], mn3[i],
-										   wn[j], pn[h]);
+								NkSnprintf(rel, sizeof(rel), "macrodetails/proportions/%s-%s-%s-%s-%s", gn[g], an[a],
+										   mn3[i], wn[j], pn[h]);
 								Ajouter(out, rel, k * P[h], true);
 							}
 							for (uint32 c = 0; c < 3u; ++c)
 								for (uint32 f = 0; f < 3u; ++f) {
 									if (c == 1u && f == 1u)
 										continue;
-									NkSnprintf(rel, sizeof(rel), "breast/%s-%s-%s-%s-%s-%s", gn[g], an[a], mn3[i], wn[j], cn[c],
-											   fn[f]);
+									NkSnprintf(rel, sizeof(rel), "breast/%s-%s-%s-%s-%s-%s", gn[g], an[a], mn3[i],
+											   wn[j], cn[c], fn[f]);
 									Ajouter(out, rel, k * C[c] * F[f], true);
 								}
 						}
@@ -613,10 +621,11 @@ namespace nkentseu {
 				}
 				return *p == 0;
 			};
-			// (25/11, nkcharacter-visage-4) les cibles qui changent VOLONTAIREMENT l'ecart de la paupiere au globe (le pli,
-			// la paupiere tombante, les poches : eyes/<cote>-eye-eyefold..., eyes/<cote>-eye-bag...) restent dans la
-			// reference « identite seule » : PaupieresSuiventGlobe ne les defait pas. Mesure (planche d'etendue, juger_v3) :
-			// paupiere tombante 1, la regle ramenait le capuchon sur le globe : s min 0,41 -> 0,19, bosses 2,65 -> 3,81.
+			// (25/11, nkcharacter-visage-4) les cibles qui changent VOLONTAIREMENT l'ecart de la paupiere au globe (le
+			// pli, la paupiere tombante, les poches : eyes/<cote>-eye-eyefold..., eyes/<cote>-eye-bag...) restent dans
+			// la reference « identite seule » : PaupieresSuiventGlobe ne les defait pas. Mesure (planche d'etendue,
+			// juger_v3) : paupiere tombante 1, la regle ramenait le capuchon sur le globe : s min 0,41 -> 0,19, bosses
+			// 2,65 -> 3,81.
 			auto Contient = [](const char *s, const char *m) -> bool {
 				for (; *s; ++s) {
 					usize k = 0;
@@ -630,7 +639,8 @@ namespace nkentseu {
 			NkVector<NkAvMhDose> doses;
 			if (!NkAvMhDoses(d, r, doses, b, pq, cap, couper))
 				return false;
-			// d'abord toutes les lectures (`entrees` grandit, ses adresses bougent), puis les pointeurs, puis l'application
+			// d'abord toutes les lectures (`entrees` grandit, ses adresses bougent), puis les pointeurs, puis
+			// l'application
 			NkVector<uint8> presente;
 			presente.Resize(doses.Size(), (uint8)0u);
 			for (usize i = 0; i < doses.Size(); ++i) {
@@ -674,7 +684,8 @@ namespace nkentseu {
 			float64 s[3];
 			for (uint32 k = 0; k < 3u; ++k) {
 				const math::NkVec3f &a = B[p.echelleSommets[k][0]], &c = B[p.echelleSommets[k][1]];
-				const float64 da = k == 0u ? (float64)a.x - (float64)c.x : (k == 1u ? (float64)a.y - (float64)c.y : (float64)a.z - (float64)c.z);
+				const float64 da = k == 0u ? (float64)a.x - (float64)c.x
+										   : (k == 1u ? (float64)a.y - (float64)c.y : (float64)a.z - (float64)c.z);
 				s[k] = (da < 0.0 ? -da : da) / (float64)p.echelleDist[k];
 			}
 			for (usize i = 0; i < p.decalage.Size(); ++i) {
@@ -698,17 +709,17 @@ namespace nkentseu {
 #if 0 // (25/11, nkcharacter-visage-3) ESSAI ECARTE, garde pour la trace : une similitude du globe ne suit pas une
 	  // paupiere que les cibles des yeux deforment autrement qu'en similitude (femme africaine v2 : Y1 0,76 -> 3,18 mm,
 	  // le globe traverse la paupiere superieure). Remplace par PaupieresSuiventGlobe, plus bas.
-			/// (25/11, nkcharacter-visage-3) LE GLOBE SUIT LA PAUPIERE. Constat (criteres_v3.json, Y1) : la cible
-			/// MakeHuman lr-eye-scale deplace 125 sommets aides, mais AUCUN des 96 auxquels le proxy des yeux est accroche
-			/// (14598-14738) : les paupieres s'ouvrent, le globe ne grandit pas (homme carre v2 : 2,6 mm d'ecart au coin
-			/// externe). Regle : sur la REFERENCE `R` = le meme personnage SANS les cibles `eyes/...` (son identite,
-			/// paupieres posees sur le globe telles que MakeHuman les dessine), l'ANNEAU d'un oeil = les sommets du corps
-			/// a moins de 4 mm d'un sommet du globe, et leur distance rho0 au centre du globe. Sur le personnage, le globe
-			/// est REPOSE par une similitude (centre c, facteur s) choisie pour que l'anneau retrouve ces distances (a
-			/// l'echelle de l'oeil ajuste) : moindres carres de |P_k - c| - s * t_k, Gauss-Newton. (Un premier essai
-			/// prenait la base hm08 nue pour reference : il retouchait aussi les identites, facteur 0,92 sur l'homme carre
-			/// sans aucun reglage des yeux ; ecarte.) `rapport[cote]` : s, le deplacement du centre (unites de la base),
-			/// l'ecart quadratique moyen de l'anneau avant et apres (memes unites), la taille de l'anneau, 1 si fait.
+	  /// (25/11, nkcharacter-visage-3) LE GLOBE SUIT LA PAUPIERE. Constat (criteres_v3.json, Y1) : la cible
+	  /// MakeHuman lr-eye-scale deplace 125 sommets aides, mais AUCUN des 96 auxquels le proxy des yeux est accroche
+	  /// (14598-14738) : les paupieres s'ouvrent, le globe ne grandit pas (homme carre v2 : 2,6 mm d'ecart au coin
+	  /// externe). Regle : sur la REFERENCE `R` = le meme personnage SANS les cibles `eyes/...` (son identite,
+	  /// paupieres posees sur le globe telles que MakeHuman les dessine), l'ANNEAU d'un oeil = les sommets du corps
+	  /// a moins de 4 mm d'un sommet du globe, et leur distance rho0 au centre du globe. Sur le personnage, le globe
+	  /// est REPOSE par une similitude (centre c, facteur s) choisie pour que l'anneau retrouve ces distances (a
+	  /// l'echelle de l'oeil ajuste) : moindres carres de |P_k - c| - s * t_k, Gauss-Newton. (Un premier essai
+	  /// prenait la base hm08 nue pour reference : il retouchait aussi les identites, facteur 0,92 sur l'homme carre
+	  /// sans aucun reglage des yeux ; ecarte.) `rapport[cote]` : s, le deplacement du centre (unites de la base),
+	  /// l'ecart quadratique moyen de l'anneau avant et apres (memes unites), la taille de l'anneau, 1 si fait.
 			void GlobeSuitPaupiere(const NkAvMhDonnees &d, const NkVector<math::NkVec3f> &R, const NkVector<math::NkVec3f> &X,
 								   NkVector<math::NkVec3f> &yeux, float64 rapport[2][6]) {
 				for (uint32 c = 0; c < 2u; ++c)
@@ -913,23 +924,25 @@ namespace nkentseu {
 			}
 
 			/// (25/11, nkcharacter-visage-3) LES PAUPIERES SUIVENT LE GLOBE. Constat (criteres_v3.json, Y1) : la cible
-			/// MakeHuman lr-eye-scale deplace 125 sommets aides, mais AUCUN des 96 auxquels le proxy des yeux est accroche
-			/// (14598-14738) : les paupieres s'ouvrent, le globe reste (homme carre v2 : 2,6 mm d'ecart au coin externe).
-			/// Regle : la REFERENCE `R` = le meme personnage, ses MACROS seules (son identite : paupieres posees sur le
-			/// globe telles que MakeHuman les dessine ; une premiere version n'otait que les cibles `eyes/...` : la cible
-			/// head-round de crane_rond eloignait aussi la paupiere du globe, rond gras v2 2,6 mm). Pour chaque oeil, la sphere du globe (c, r) ; le TISSU des
-			/// paupieres = les sommets du corps a moins de 85 degres de l'axe avant et a un ecart g0 = |R - c| - r entre
-			/// -10 et +12 mm. Sur le personnage `X`, chaque sommet de ce tissu est ramene LE LONG DU RAYON du globe a son
-			/// ecart de reference (le glissement le long du globe, qui ouvre ou ferme l'oeil, reste) ; poids 1 de -6 a
-			/// +3 mm et jusqu'a 55 degres, rampes douces jusqu'a -10 mm, +12 mm et 85 degres. `rapport[cote]` : sommets touches, deplacement moyen et
-			/// maximal (unites de la base), 1 si fait, puis (visage-4) le facteur brut du globe et le facteur applique.
-			/// (25/11, nkcharacter-visage-4) LE GLOBE GRANDIT AVEC LA PAUPIERE (decision du coordinateur, apres le v3 : les
-			/// paupieres ramenees sur un globe fixe rendaient la fente de MakeHuman, ex-en 26,9 mm pour 27,2 au moins) :
-			/// le facteur brut f = (rayon quadratique moyen du tissu autour de l'axe avant, sur X, contre R) / (r1 / r0),
-			/// poids du tissu ; le facteur applique = f borne a [1/borne ; borne] ; chaque sommet du tissu va a l'ecart
-			/// g0 + f r1 du centre (le globe de rayon f r1, meme centre). L'appelant agrandit le globe du meme facteur.
-			void PaupieresSuiventGlobe(const NkAvMhDonnees &d, const NkVector<math::NkVec3f> &R, NkVector<math::NkVec3f> &X,
-									   float64 borne, float64 rapport[2][6]) {
+			/// MakeHuman lr-eye-scale deplace 125 sommets aides, mais AUCUN des 96 auxquels le proxy des yeux est
+			/// accroche (14598-14738) : les paupieres s'ouvrent, le globe reste (homme carre v2 : 2,6 mm d'ecart au
+			/// coin externe). Regle : la REFERENCE `R` = le meme personnage, ses MACROS seules (son identite :
+			/// paupieres posees sur le globe telles que MakeHuman les dessine ; une premiere version n'otait que les
+			/// cibles `eyes/...` : la cible head-round de crane_rond eloignait aussi la paupiere du globe, rond gras v2
+			/// 2,6 mm). Pour chaque oeil, la sphere du globe (c, r) ; le TISSU des paupieres = les sommets du corps a
+			/// moins de 85 degres de l'axe avant et a un ecart g0 = |R - c| - r entre -10 et +12 mm. Sur le personnage
+			/// `X`, chaque sommet de ce tissu est ramene LE LONG DU RAYON du globe a son ecart de reference (le
+			/// glissement le long du globe, qui ouvre ou ferme l'oeil, reste) ; poids 1 de -6 a +3 mm et jusqu'a 55
+			/// degres, rampes douces jusqu'a -10 mm, +12 mm et 85 degres. `rapport[cote]` : sommets touches,
+			/// deplacement moyen et maximal (unites de la base), 1 si fait, puis (visage-4) le facteur brut du globe et
+			/// le facteur applique. (25/11, nkcharacter-visage-4) LE GLOBE GRANDIT AVEC LA PAUPIERE (decision du
+			/// coordinateur, apres le v3 : les paupieres ramenees sur un globe fixe rendaient la fente de MakeHuman,
+			/// ex-en 26,9 mm pour 27,2 au moins) : le facteur brut f = (rayon quadratique moyen du tissu autour de
+			/// l'axe avant, sur X, contre R) / (r1 / r0), poids du tissu ; le facteur applique = f borne a [1/borne ;
+			/// borne] ; chaque sommet du tissu va a l'ecart g0 + f r1 du centre (le globe de rayon f r1, meme centre).
+			/// L'appelant agrandit le globe du meme facteur.
+			void PaupieresSuiventGlobe(const NkAvMhDonnees &d, const NkVector<math::NkVec3f> &R,
+									   NkVector<math::NkVec3f> &X, float64 borne, float64 rapport[2][6]) {
 				for (uint32 c = 0; c < 2u; ++c)
 					for (uint32 k = 0; k < 6u; ++k)
 						rapport[c][k] = k >= 4u ? 1.0 : 0.0;
@@ -938,11 +951,11 @@ namespace nkentseu {
 				NkAvMhAjusterYeux(d.yeux, X, y1);
 				if (y0.Size() == 0u || y1.Size() != y0.Size())
 					return;
-				// decimetres : poids 1 de -6 a +3 mm, rampes jusqu'a -10 et +8 mm (un premier reglage, poids 1 de -3 a +3 mm
-				// et rampe jusqu'a -6 : le tissu replie DANS le globe, a moitie ramene, s'y enfoncait de 2 mm de plus que sur
-				// l'identite, homme carre et homme age, Y1 2,0 et 1,9 mm)
-				// (puis, mesure E : la coupure nette a 75 degres et la rampe de 5 mm tiraient la peau, rond gras s 1,31 -> 2,32 :
-				// rampe d'angle de 55 a 85 degres, rampe exterieure jusqu'a 12 mm)
+				// decimetres : poids 1 de -6 a +3 mm, rampes jusqu'a -10 et +8 mm (un premier reglage, poids 1 de -3 a
+				// +3 mm et rampe jusqu'a -6 : le tissu replie DANS le globe, a moitie ramene, s'y enfoncait de 2 mm de
+				// plus que sur l'identite, homme carre et homme age, Y1 2,0 et 1,9 mm) (puis, mesure E : la coupure
+				// nette a 75 degres et la rampe de 5 mm tiraient la peau, rond gras s 1,31 -> 2,32 : rampe d'angle de
+				// 55 a 85 degres, rampe exterieure jusqu'a 12 mm)
 				const float64 kPlein = 0.03, kPleinBas = -0.06, kHaut = 0.12, kBas = -0.10;
 				const float64 cosPlein = 0.5735764364, cosMax = 0.0871557427; // cos 55 et cos 85 degres
 				for (uint32 cote = 0; cote < 2u; ++cote) {
@@ -950,7 +963,8 @@ namespace nkentseu {
 					float64 c0[3], c1[3], r0 = 0.0, r1 = 0.0;
 					if (!SphereOeil(y0, signe, c0, r0) || !SphereOeil(y1, signe, c1, r1))
 						continue;
-					// le tissu des paupieres et son poids, lus sur la reference R (le meme pour le facteur et la projection)
+					// le tissu des paupieres et son poids, lus sur la reference R (le meme pour le facteur et la
+					// projection)
 					auto tissu = [&](uint32 k, float64 &w, float64 &g0) -> bool {
 						const float64 a0 = R[k].x - c0[0], a1 = R[k].y - c0[1], a2 = R[k].z - c0[2];
 						const float64 la = math::NkSqrt(a0 * a0 + a1 * a1 + a2 * a2);
@@ -974,8 +988,8 @@ namespace nkentseu {
 						}
 						return true;
 					};
-					// (visage-4) le facteur du globe : de combien la paupiere s'est ouverte autour de l'axe avant, au-dela
-					// de ce que le globe a deja grandi (r1 / r0 : la tete entiere a l'echelle laisse f a 1)
+					// (visage-4) le facteur du globe : de combien la paupiere s'est ouverte autour de l'axe avant,
+					// au-dela de ce que le globe a deja grandi (r1 / r0 : la tete entiere a l'echelle laisse f a 1)
 					float64 sR = 0.0, sX = 0.0;
 					for (usize q = 0; q < d.corps.Size(); ++q) {
 						const uint32 k = d.corps[q];
@@ -1026,8 +1040,8 @@ namespace nkentseu {
 				}
 			}
 
-			/// Les normales (non normees) des sommets hm08 : somme des normales des triangles du groupe body (eventail depuis
-			/// le premier sommet de chaque face). (06/12) Sortie de LevresEntrouvertes, inchangee.
+			/// Les normales (non normees) des sommets hm08 : somme des normales des triangles du groupe body (eventail
+			/// depuis le premier sommet de chaque face). (06/12) Sortie de LevresEntrouvertes, inchangee.
 			void NormalesCorps(const NkAvMhDonnees &d, const NkVector<math::NkVec3f> &X, NkVector<float64> &nrm) {
 				nrm.Resize(3u * X.Size(), 0.0);
 				const NkString corpsNom("body");
@@ -1041,7 +1055,8 @@ namespace nkentseu {
 						const float64 u0 = p1.x - p0.x, u1 = p1.y - p0.y, u2 = p1.z - p0.z;
 						const float64 v0 = p2.x - p0.x, v1 = p2.y - p0.y, v2 = p2.z - p0.z;
 						const float64 n0 = u1 * v2 - u2 * v1, n1 = u2 * v0 - u0 * v2, n2 = u0 * v1 - u1 * v0;
-						const uint32 s3[3] = {d.base.faceVertices[a], d.base.faceVertices[c], d.base.faceVertices[c + 1u]};
+						const uint32 s3[3] = {d.base.faceVertices[a], d.base.faceVertices[c],
+											  d.base.faceVertices[c + 1u]};
 						for (uint32 t = 0; t < 3u; ++t) {
 							nrm[3u * s3[t]] += n0;
 							nrm[3u * s3[t] + 1u] += n1;
@@ -1061,16 +1076,16 @@ namespace nkentseu {
 				return s * s * (3.0 - 2.0 * s);
 			}
 
-			/// (25/11, nkcharacter-visage-4) LA FENTE DES LEVRES ENTROUVERTE de `h` (decision du coordinateur, 25/11 vers
-			/// 19 h 15 : 0,3 mm, dans NOTRE correction, sans toucher aux donnees de MakeHuman). Constat (sonde, v3) :
-			/// l'identite « homme » de MakeHuman croise les levres (8 paires de triangles, de 10 a 17 mm du stomion, sur la
-			/// ligne de la bouche ; la femme asiatique aussi, a 19 mm). Regle, prototypee avant ce code (proto_levres.py) :
-			/// dans la bande de la bouche (|y - y stomion| <= 5 mm, de 20 mm derriere a 5 mm devant le stomion, |x| <= la
-			/// demi-largeur W de la bouche), chaque sommet monte ou descend de -h/2 * clamp(ny / 0,9) : la face du dessous de
-			/// la levre superieure (ny < 0) monte, celle du dessus de la levre inferieure (ny > 0) descend ; poids 1 jusqu'a
-			/// 2,5 mm du stomion en y, rampe douce jusqu'a 5 mm ; le COIN reste ferme (rampe en x de 0,75 W a W : le pli du
-			/// coin relie directement les deux levres, l'ouvrir l'etirait de x1,81, essai 1). `rapport` : sommets bouges,
-			/// deplacement maximal (unites de la base).
+			/// (25/11, nkcharacter-visage-4) LA FENTE DES LEVRES ENTROUVERTE de `h` (decision du coordinateur, 25/11
+			/// vers 19 h 15 : 0,3 mm, dans NOTRE correction, sans toucher aux donnees de MakeHuman). Constat (sonde,
+			/// v3) : l'identite « homme » de MakeHuman croise les levres (8 paires de triangles, de 10 a 17 mm du
+			/// stomion, sur la ligne de la bouche ; la femme asiatique aussi, a 19 mm). Regle, prototypee avant ce code
+			/// (proto_levres.py) : dans la bande de la bouche (|y - y stomion| <= 5 mm, de 20 mm derriere a 5 mm devant
+			/// le stomion, |x| <= la demi-largeur W de la bouche), chaque sommet monte ou descend de -h/2 * clamp(ny /
+			/// 0,9) : la face du dessous de la levre superieure (ny < 0) monte, celle du dessus de la levre inferieure
+			/// (ny > 0) descend ; poids 1 jusqu'a 2,5 mm du stomion en y, rampe douce jusqu'a 5 mm ; le COIN reste
+			/// ferme (rampe en x de 0,75 W a W : le pli du coin relie directement les deux levres, l'ouvrir l'etirait
+			/// de x1,81, essai 1). `rapport` : sommets bouges, deplacement maximal (unites de la base).
 			void LevresEntrouvertes(const NkAvMhDonnees &d, NkVector<math::NkVec3f> &X, float64 h, float64 rapport[2]) {
 				rapport[0] = 0.0;
 				rapport[1] = 0.0;
@@ -1079,7 +1094,8 @@ namespace nkentseu {
 				if (d.corps.Size() <= kChG || d.corps.Size() <= kSto || d.corps.Size() <= kChD)
 					return;
 				const math::NkVec3f st = X[d.corps[kSto]], cg = X[d.corps[kChG]], cd = X[d.corps[kChD]];
-				const float64 wg = math::NkFabs((float64)cg.x - (float64)st.x), wd = math::NkFabs((float64)cd.x - (float64)st.x);
+				const float64 wg = math::NkFabs((float64)cg.x - (float64)st.x),
+							  wd = math::NkFabs((float64)cd.x - (float64)st.x);
 				const float64 W = wg > wd ? wg : wd;
 				if (W <= 0.0)
 					return;
@@ -1088,6 +1104,7 @@ namespace nkentseu {
 				NkVector<float64> nrm;
 				NormalesCorps(d, X, nrm);
 				auto lisse = [](float64 x, float64 a, float64 b) -> float64 {
+					// Corps de la fonction locale.
 					return Lisse(x, a, b);
 				};
 				// decimetres : 2,5 et 5 mm ; 20 mm derriere, 5 mm devant
@@ -1114,7 +1131,8 @@ namespace nkentseu {
 						continue;
 					dyv[q] = (float32)(-0.5 * h * w);
 				}
-				// appliquee APRES le calcul de toutes les normales (aucun sommet ne voit les normales d'un autre deja bouge)
+				// appliquee APRES le calcul de toutes les normales (aucun sommet ne voit les normales d'un autre deja
+				// bouge)
 				for (usize q = 0; q < d.corps.Size(); ++q) {
 					if (dyv[q] == 0.f)
 						continue;
@@ -1146,22 +1164,25 @@ namespace nkentseu {
 			}
 
 			/// (06/12/2026 ; la question du 25/11, tranchee par l'ordre de Rodolf du 06/12 : « finir
-			/// les levres de la femme africaine ») LES FACES DE CONTACT DES LEVRES SUR LES ORIGINES 1/3. Constat (visage-4,
-			/// sonde) : la cible d'identite AFRICAINE de MakeHuman epaissit le vermillon vers l'INTERIEUR ; les deux levres se
-			/// recouvrent d'environ 2 mm (166 paires de triangles, de 10 a 25 mm du stomion, z -5 mm, jusqu'au coin), ce que
-			/// les 0,3 mm de LevresEntrouvertes ne reglent pas. Regle (prototype proto_levres_afr.py du 25/11 : homme africain
-			/// 168 -> 4 paires) : dans la bande de la bouche de LevresEntrouvertes (memes bornes, meme coin ferme), le poids
-			/// w = bande * min(|ny| / 0,9 ; 1) ne prend que les faces de CONTACT (normale verticale) ; les faces avant
-			/// (ny ~ 0) gardent le volume africain. La hauteur de chaque sommet par rapport au stomion perd la part que
-			/// l'identite y ajoute : y -= w * ((G.y - G_sto.y) - (R.y - R_sto.y)), G la forme globale de la personne, R son
-			/// IDENTITE SEULE (macros, sans modificateur) aux origines 1/3 (voir l'appel). Les zones et les paupieres (deja
-			/// dans X) ne sont pas defaites. Origines 1/3 sans modificateur : R = G, rien ne bouge (au bit). `rapport` : sommets bouges, deplacement maximal (unites de la base).
-			/// (06/12, decision du coordinateur) R n'est plus l'identite seule : c'est la personne
-			/// ENTIERE aux origines 1/3, moins les cibles d'epaisseur et de volume des levres (LevreAncree). La ligne de
-			/// contact SUIT donc la position et la taille de la bouche ; seules les origines, l'epaisseur et le volume sont
-			/// ancres. L'ancienne reference reste la contre-epreuve NK_CS_LEVRES_ANCRER_TOUT=1 (voir l'appel).
+			/// les levres de la femme africaine ») LES FACES DE CONTACT DES LEVRES SUR LES ORIGINES 1/3. Constat
+			/// (visage-4, sonde) : la cible d'identite AFRICAINE de MakeHuman epaissit le vermillon vers l'INTERIEUR ;
+			/// les deux levres se recouvrent d'environ 2 mm (166 paires de triangles, de 10 a 25 mm du stomion, z -5
+			/// mm, jusqu'au coin), ce que les 0,3 mm de LevresEntrouvertes ne reglent pas. Regle (prototype
+			/// proto_levres_afr.py du 25/11 : homme africain 168 -> 4 paires) : dans la bande de la bouche de
+			/// LevresEntrouvertes (memes bornes, meme coin ferme), le poids w = bande * min(|ny| / 0,9 ; 1) ne prend
+			/// que les faces de CONTACT (normale verticale) ; les faces avant (ny ~ 0) gardent le volume africain. La
+			/// hauteur de chaque sommet par rapport au stomion perd la part que l'identite y ajoute : y -= w * ((G.y -
+			/// G_sto.y) - (R.y - R_sto.y)), G la forme globale de la personne, R son IDENTITE SEULE (macros, sans
+			/// modificateur) aux origines 1/3 (voir l'appel). Les zones et les paupieres (deja dans X) ne sont pas
+			/// defaites. Origines 1/3 sans modificateur : R = G, rien ne bouge (au bit). `rapport` : sommets bouges,
+			/// deplacement maximal (unites de la base). (06/12, decision du coordinateur) R n'est plus l'identite seule
+			/// : c'est la personne ENTIERE aux origines 1/3, moins les cibles d'epaisseur et de volume des levres
+			/// (LevreAncree). La ligne de contact SUIT donc la position et la taille de la bouche ; seules les
+			/// origines, l'epaisseur et le volume sont ancres. L'ancienne reference reste la contre-epreuve
+			/// NK_CS_LEVRES_ANCRER_TOUT=1 (voir l'appel).
 			void LevresContactOrigines(const NkAvMhDonnees &d, const NkVector<math::NkVec3f> &G,
-									   const NkVector<math::NkVec3f> &R, NkVector<math::NkVec3f> &X, float64 rapport[2]) {
+									   const NkVector<math::NkVec3f> &R, NkVector<math::NkVec3f> &X,
+									   float64 rapport[2]) {
 				rapport[0] = 0.0;
 				rapport[1] = 0.0;
 				const uint32 kSto = 520u, kChG = 7128u, kChD = 368u;
@@ -1216,23 +1237,24 @@ namespace nkentseu {
 			}
 
 			/// (06/12/2026) LES PLIS DES ORIGINES. Constat (c1_cause.py, retournees.py, banc_melanges.py) :
-			/// les cibles d'ORIGINE de MakeHuman elles-memes retournent des faces, toutes nos regles coupees (femme africaine
-			/// pure 14 : commissures et canthus externe ; homme asiatique pur 32 ; caucasienne 6) ; un melange d'origines n'en a
-			/// pas. Regle, pour TOUTE personne (toutes origines, tous melanges) : D = G - R, la part que les origines ajoutent
-			/// (R : la meme personne aux origines 1/3) ; une face (eventail depuis son premier sommet, comme la mesure) est
-			/// PLIEE si sa normale dans X s'oppose a celle de X - D (la meme personne, nos regles comprises, sans la part des
-			/// origines). Chaque sommet d'une face pliee perd une fraction `a` de sa part d'origine (a += 0,1 par tour, au plus
-			/// 1 : le plus petit facteur qui defait le pli, au dixieme) ; les autres sommets des faces qui le touchent en
-			/// perdent au moins a/2 (la reprise reste douce) ; on recommence tant qu'une face est pliee (a = 1 sur ses trois
-			/// sommets : elle EST la face de X - D, donc non pliee). Un sommet que rien ne touche ne bouge pas (au bit).
-			/// `rapport` : sommets bouges, deplacement maximal (unites de la base), tours, faces pliees au depart, faces
-			/// encore pliees a la fin.
-			/// (06/12, 1re mesure, levres12/plis) La part d'origine ENTIERE porte aussi la forme d'ensemble du corps (taille,
-			/// proportions : jusqu'a 9 cm a la tete) : en reprendre une fraction sur une plaque cisaille son bord, les plis
-			/// se propagent (3 187 sommets, 64 tours, C1 8 -> 22). On ne reprend donc que la part LOCALE : D moins sa
-			/// moyenne lissee (20 moyennes sur les voisins, une douzaine de mm) ; le pli se juge toujours contre X - D.
-			void PlisOrigines(const NkAvMhDonnees &d, const NkVector<math::NkVec3f> &G, const NkVector<math::NkVec3f> &R,
-							  NkVector<math::NkVec3f> &X, float64 rapport[5]) {
+			/// les cibles d'ORIGINE de MakeHuman elles-memes retournent des faces, toutes nos regles coupees (femme
+			/// africaine pure 14 : commissures et canthus externe ; homme asiatique pur 32 ; caucasienne 6) ; un
+			/// melange d'origines n'en a pas. Regle, pour TOUTE personne (toutes origines, tous melanges) : D = G - R,
+			/// la part que les origines ajoutent (R : la meme personne aux origines 1/3) ; une face (eventail depuis
+			/// son premier sommet, comme la mesure) est PLIEE si sa normale dans X s'oppose a celle de X - D (la meme
+			/// personne, nos regles comprises, sans la part des origines). Chaque sommet d'une face pliee perd une
+			/// fraction `a` de sa part d'origine (a += 0,1 par tour, au plus 1 : le plus petit facteur qui defait le
+			/// pli, au dixieme) ; les autres sommets des faces qui le touchent en perdent au moins a/2 (la reprise
+			/// reste douce) ; on recommence tant qu'une face est pliee (a = 1 sur ses trois sommets : elle EST la face
+			/// de X - D, donc non pliee). Un sommet que rien ne touche ne bouge pas (au bit). `rapport` : sommets
+			/// bouges, deplacement maximal (unites de la base), tours, faces pliees au depart, faces encore pliees a la
+			/// fin. (06/12, 1re mesure, levres12/plis) La part d'origine ENTIERE porte aussi la forme d'ensemble du
+			/// corps (taille, proportions : jusqu'a 9 cm a la tete) : en reprendre une fraction sur une plaque cisaille
+			/// son bord, les plis se propagent (3 187 sommets, 64 tours, C1 8 -> 22). On ne reprend donc que la part
+			/// LOCALE : D moins sa moyenne lissee (20 moyennes sur les voisins, une douzaine de mm) ; le pli se juge
+			/// toujours contre X - D.
+			void PlisOrigines(const NkAvMhDonnees &d, const NkVector<math::NkVec3f> &G,
+							  const NkVector<math::NkVec3f> &R, NkVector<math::NkVec3f> &X, float64 rapport[5]) {
 				for (uint32 k = 0; k < 5u; ++k)
 					rapport[k] = 0.0;
 				const usize n = X.Size();
@@ -1283,18 +1305,24 @@ namespace nkentseu {
 										 (float32)((float64)X0[k].y - f * Dl[3u * k + 1u]),
 										 (float32)((float64)X0[k].z - f * Dl[3u * k + 2u]));
 				};
-				// la reference du pli : R, la meme personne aux origines 1/3. (2e mesure, plis_essai : contre X - D, les plis
-				// du canthus externe de la femme africaine n'etaient pas vus, X - D portant les regles calculees pour ses
-				// origines ; 12 retournees restaient, 0 a la meme personne aux origines 1/3.) 2e version, gardee :
+				// la reference du pli : R, la meme personne aux origines 1/3. (2e mesure, plis_essai : contre X - D,
+				// les plis du canthus externe de la femme africaine n'etaient pas vus, X - D portant les regles
+				// calculees pour ses origines ; 12 retournees restaient, 0 a la meme personne aux origines 1/3.) 2e
+				// version, gardee :
 				//   X0 - (G - R), la part d'origine entiere otee de X
-				// (3e mesure, plis_essai : contre R, la femme africaine garde 12 retournees au canthus externe : R, SANS nos
-				// regles, y est lui-meme plie quand les yeux sont grands ; la regle des paupieres le deplie aux origines 1/3,
-				// pas avec les origines africaines : la cause est la RENCONTRE regle des paupieres x origines, pas la part
-				// d'origine seule. Essai ecarte, garde : la BASE hm08 comme reference,
+				// (3e mesure, plis_essai : contre R, la femme africaine garde 12 retournees au canthus externe : R,
+				// SANS nos regles, y est lui-meme plie quand les yeux sont grands ; la regle des paupieres le deplie
+				// aux origines 1/3, pas avec les origines africaines : la cause est la RENCONTRE regle des paupieres x
+				// origines, pas la part d'origine seule. Essai ecarte, garde : la BASE hm08 comme reference,
 				//   return d.base.sommets[k];
-				// 28 a 66 faces pliees au depart sur tout le corps, 64 tours sans converger, femme africaine 13.) On garde R.
-				auto Ref = [&](usize k) -> math::NkVec3f { return R[k]; };
-				auto Normale = [](const math::NkVec3f &p0, const math::NkVec3f &p1, const math::NkVec3f &p2, float64 o[3]) {
+				// 28 a 66 faces pliees au depart sur tout le corps, 64 tours sans converger, femme africaine 13.) On
+				// garde R.
+				auto Ref = [&](usize k) -> math::NkVec3f {
+					// Corps de la fonction locale.
+					return R[k];
+				};
+				auto Normale = [](const math::NkVec3f &p0, const math::NkVec3f &p1, const math::NkVec3f &p2,
+								  float64 o[3]) {
 					const float64 u0 = p1.x - p0.x, u1 = p1.y - p0.y, u2 = p1.z - p0.z;
 					const float64 v0 = p2.x - p0.x, v1 = p2.y - p0.y, v2 = p2.z - p0.z;
 					o[0] = u1 * v2 - u2 * v1;
@@ -1309,7 +1337,8 @@ namespace nkentseu {
 							continue;
 						const uint32 deb = d.base.faceStart[fa], fin = d.base.faceStart[fa + 1u];
 						for (uint32 c = deb + 1u; c + 1u < fin; ++c) {
-							const uint32 s3[3] = {d.base.faceVertices[deb], d.base.faceVertices[c], d.base.faceVertices[c + 1u]};
+							const uint32 s3[3] = {d.base.faceVertices[deb], d.base.faceVertices[c],
+												  d.base.faceVertices[c + 1u]};
 							float64 nx[3], nr[3];
 							Normale(X[s3[0]], X[s3[1]], X[s3[2]], nx);
 							Normale(Ref(s3[0]), Ref(s3[1]), Ref(s3[2]), nr);
@@ -1401,10 +1430,12 @@ namespace nkentseu {
 				if (!f.IsOpen())
 					return false;
 				char l[200];
-				int k = NkSnprintf(l, sizeof(l), "# NKAvatar voie MakeHuman (hm08, CC0) : %u sommets\n", (unsigned)corps.Size());
+				int k = NkSnprintf(l, sizeof(l), "# NKAvatar voie MakeHuman (hm08, CC0) : %u sommets\n",
+								   (unsigned)corps.Size());
 				f.Write(l, (usize)k);
 				for (usize i = 0; i < corps.Size(); ++i) {
-					k = NkSnprintf(l, sizeof(l), "v %.7f %.7f %.7f\n", (double)corps[i].x, (double)corps[i].y, (double)corps[i].z);
+					k = NkSnprintf(l, sizeof(l), "v %.7f %.7f %.7f\n", (double)corps[i].x, (double)corps[i].y,
+								   (double)corps[i].z);
 					f.Write(l, (usize)k);
 				}
 				for (usize i = 0; i < d.base.uvs.Size(); ++i) {
@@ -1437,15 +1468,17 @@ namespace nkentseu {
 				if (!f.IsOpen())
 					return false;
 				char l[200];
-				int k = NkSnprintf(l, sizeof(l), "# NKAvatar voie MakeHuman : les yeux (proxy high-poly, CC0)\ng yeux\n");
+				int k =
+					NkSnprintf(l, sizeof(l), "# NKAvatar voie MakeHuman : les yeux (proxy high-poly, CC0)\ng yeux\n");
 				f.Write(l, (usize)k);
 				for (usize i = 0; i < pts.Size(); ++i) {
-					k = NkSnprintf(l, sizeof(l), "v %.7f %.7f %.7f\n", 0.1 * (double)pts[i].x, 0.1 * ((double)pts[i].y + dy),
-								   0.1 * (double)pts[i].z);
+					k = NkSnprintf(l, sizeof(l), "v %.7f %.7f %.7f\n", 0.1 * (double)pts[i].x,
+								   0.1 * ((double)pts[i].y + dy), 0.1 * (double)pts[i].z);
 					f.Write(l, (usize)k);
 				}
 				for (usize i = 0; i < p.maillage.uvs.Size(); ++i) {
-					k = NkSnprintf(l, sizeof(l), "vt %.6f %.6f\n", (double)p.maillage.uvs[i].x, (double)p.maillage.uvs[i].y);
+					k = NkSnprintf(l, sizeof(l), "vt %.6f %.6f\n", (double)p.maillage.uvs[i].x,
+								   (double)p.maillage.uvs[i].y);
 					f.Write(l, (usize)k);
 				}
 				for (uint32 fa = 0; fa < p.maillage.NbFaces(); ++fa) {
@@ -1455,7 +1488,8 @@ namespace nkentseu {
 						if (t == kNkMhWithoutUv)
 							k = NkSnprintf(l, sizeof(l), " %u", (unsigned)(p.maillage.faceVertices[c] + 1u));
 						else
-							k = NkSnprintf(l, sizeof(l), " %u/%u", (unsigned)(p.maillage.faceVertices[c] + 1u), (unsigned)(t + 1u));
+							k = NkSnprintf(l, sizeof(l), " %u/%u", (unsigned)(p.maillage.faceVertices[c] + 1u),
+										   (unsigned)(t + 1u));
 						f.Write(l, (usize)k);
 					}
 					f.Write("\n", 1u);
@@ -1465,8 +1499,8 @@ namespace nkentseu {
 			}
 
 			/// (25/11) Le point soude (NkAvZpMesh::repos) de chaque sommet du corps, par sa position : une grille de
-			/// hachage (cellules de 1 mm, les 27 voisines), le plus proche a moins de 10 µm. Rend le nombre de sommets sans
-			/// point (0 attendu).
+			/// hachage (cellules de 1 mm, les 27 voisines), le plus proche a moins de 10 µm. Rend le nombre de sommets
+			/// sans point (0 attendu).
 			uint32 PointsDuCorps(const NkAvZpMesh &m, const NkVector<math::NkVec3f> &corps, NkVector<uint32> &out) {
 				const uint32 kSeaux = 1u << 16;
 				const float64 cel = 0.001;
@@ -1497,7 +1531,8 @@ namespace nkentseu {
 						for (int64 dy = -1; dy <= 1; ++dy)
 							for (int64 dz = -1; dz <= 1; ++dz)
 								for (uint32 p = tete[Cle(ix + dx, iy + dy, iz + dz)]; p != 0xFFFFFFFFu; p = suite[p]) {
-									const float64 ex = (float64)m.restPose[p].x - a.x, ey = (float64)m.restPose[p].y - a.y,
+									const float64 ex = (float64)m.restPose[p].x - a.x,
+												  ey = (float64)m.restPose[p].y - a.y,
 												  ez = (float64)m.restPose[p].z - a.z;
 									const float64 e = ex * ex + ey * ey + ez * ez;
 									if (e < meilleur) {
@@ -1554,19 +1589,21 @@ namespace nkentseu {
 				NkPrintfOutput("[source-mh] ECHEC : %s\n", pq);
 				return 2;
 			}
-			NkPrintfOutput("[source-mh] donnees %s : %u sommets hm08, corps %u, %u modificateurs definis, yeux %u sommets%s%s\n",
-						   donnees, (unsigned)d.base.vertices.Size(), (unsigned)d.corps.Size(), (unsigned)d.definitions.Size(),
-						   (unsigned)d.yeux.decalage.Size(), couper ? " ; COUPE : " : "", couper ? couper : "");
+			NkPrintfOutput(
+				"[source-mh] donnees %s : %u sommets hm08, corps %u, %u modificateurs definis, yeux %u sommets%s%s\n",
+				donnees, (unsigned)d.base.vertices.Size(), (unsigned)d.corps.Size(), (unsigned)d.definitions.Size(),
+				(unsigned)d.yeux.decalage.Size(), couper ? " ; COUPE : " : "", couper ? couper : "");
 			NkAvMhBilan b;
 			NkVector<math::NkVec3f> G;
 			if (!NkAvMhConstruire(d, p.global, G, b, pq, sizeof(pq), couper)) {
 				NkPrintfOutput("[source-mh] ECHEC : %s\n", pq);
 				return 2;
 			}
-			NkPrintfOutput("[source-mh] forme globale : %u formes dosees, %u manquantes (la premiere : %s), %u optionnelles "
-						   "absentes, %u valeurs ramenees\n",
-						   (unsigned)b.dosees, (unsigned)b.manquantes, b.manquantes ? b.premiereManquante : "aucune",
-						   (unsigned)b.absentes, (unsigned)b.ramenees);
+			NkPrintfOutput(
+				"[source-mh] forme globale : %u formes dosees, %u manquantes (la premiere : %s), %u optionnelles "
+				"absentes, %u valeurs ramenees\n",
+				(unsigned)b.dosees, (unsigned)b.manquantes, b.manquantes ? b.premiereManquante : "aucune",
+				(unsigned)b.absentes, (unsigned)b.ramenees);
 			// la base nue, au meme repere (metres, pieds a y = 0) : les zones et la garde s'y mesurent
 			NkVector<math::NkVec3f> repos;
 			float64 dy0 = 0.0;
@@ -1582,8 +1619,8 @@ namespace nkentseu {
 				NkPrintfOutput("[source-mh] ECHEC : %s\n", pq);
 				return 2;
 			}
-			// (25/11) le chargeur de NKRenderer dedouble les sommets par UV (14 517 pour 13 380) puis les zones les soudent
-			// en points : le point de chaque sommet du corps se retrouve par sa POSITION (la meme base, relue)
+			// (25/11) le chargeur de NKRenderer dedouble les sommets par UV (14 517 pour 13 380) puis les zones les
+			// soudent en points : le point de chaque sommet du corps se retrouve par sa POSITION (la meme base, relue)
 			NkVector<uint32> ptCorps;
 			const uint32 sansPoint = PointsDuCorps(m, repos, ptCorps);
 			if (sansPoint != 0u) {
@@ -1599,8 +1636,8 @@ namespace nkentseu {
 					NkPrintfOutput("[source-mh] ECHEC : %s\n", pq);
 					return 2;
 				}
-				// le poids de chaque sommet hm08 par zone : celui du point de son sommet de corps ; un sommet aide (les yeux)
-				// prend celui du sommet de corps le plus proche, sur la base nue
+				// le poids de chaque sommet hm08 par zone : celui du point de son sommet de corps ; un sommet aide (les
+				// yeux) prend celui du sommet de corps le plus proche, sur la base nue
 				const usize nb = d.base.vertices.Size();
 				NkVector<uint32> proche;
 				proche.Resize(nb, 0u);
@@ -1668,8 +1705,8 @@ namespace nkentseu {
 						NkPrintfOutput("[source-mh] ECHEC (zone %s) : %s\n", zo.name, pq);
 						return 2;
 					}
-					NkPrintfOutput("[source-mh] zone %s : %u sommets touches, %u formes dosees, %u manquantes\n", zo.name,
-								   (unsigned)touches, (unsigned)bz.dosees, (unsigned)bz.manquantes);
+					NkPrintfOutput("[source-mh] zone %s : %u sommets touches, %u formes dosees, %u manquantes\n",
+								   zo.name, (unsigned)touches, (unsigned)bz.dosees, (unsigned)bz.manquantes);
 					for (usize i = 0; i < nb; ++i) {
 						const float64 w = (float64)wc[proche[i]];
 						if (w <= 0.0)
@@ -1703,12 +1740,15 @@ namespace nkentseu {
 			// (25/11, nkcharacter-visage-3) les paupieres suivent le globe (PaupieresSuiventGlobe), AVANT d'ecrire le
 			// corps ; NK_CS_YEUX_LIBRES=1 : la contre-epreuve (les paupieres telles que les cibles des yeux les posent)
 			const char *libres = env::GetEnvVar("NK_CS_YEUX_LIBRES");
-			// (visage-4) le facteur du globe de chaque oeil (x>0, x<0), applique aux yeux ecrits plus bas ; 1 : inchange
+			// (visage-4) le facteur du globe de chaque oeil (x>0, x<0), applique aux yeux ecrits plus bas ; 1 :
+			// inchange
 			float64 facteurGlobe[2] = {1.0, 1.0};
 			if (libres && libres[0] == '1') {
-				NkPrintfOutput("[source-mh] CONTRE-EPREUVE (NK_CS_YEUX_LIBRES) : les paupieres ne suivent pas le globe\n");
+				NkPrintfOutput(
+					"[source-mh] CONTRE-EPREUVE (NK_CS_YEUX_LIBRES) : les paupieres ne suivent pas le globe\n");
 			} else {
-				// la reference : le meme personnage, ses macros seules ; s'il n'a aucun modificateur, rien ne bouge (au bit)
+				// la reference : le meme personnage, ses macros seules ; s'il n'a aucun modificateur, rien ne bouge (au
+				// bit)
 				NkAvMhBilan bR;
 				NkVector<math::NkVec3f> R;
 				float64 rg[2][6] = {{0.0, 0.0, 0.0, 0.0, 1.0, 1.0}, {0.0, 0.0, 0.0, 0.0, 1.0, 1.0}};
@@ -1726,41 +1766,44 @@ namespace nkentseu {
 				for (uint32 c = 0; c < 2u; ++c)
 					if (rg[c][3] > 0.0) {
 						facteurGlobe[c] = rg[c][5];
-						NkPrintfOutput("[source-mh] paupieres %s : %u sommets ramenes sur le globe, de %.3f mm en moyenne, "
-									   "%.3f mm au plus ; globe x%.4f (paupiere x%.4f, borne %.3f)\n",
-									   c == 0u ? "x>0" : "x<0", (unsigned)rg[c][0], 100.0 * rg[c][1], 100.0 * rg[c][2], rg[c][5],
-									   rg[c][4], globeFixe ? 1.0 : (double)p.globeBorne);
+						NkPrintfOutput(
+							"[source-mh] paupieres %s : %u sommets ramenes sur le globe, de %.3f mm en moyenne, "
+							"%.3f mm au plus ; globe x%.4f (paupiere x%.4f, borne %.3f)\n",
+							c == 0u ? "x>0" : "x<0", (unsigned)rg[c][0], 100.0 * rg[c][1], 100.0 * rg[c][2], rg[c][5],
+							rg[c][4], globeFixe ? 1.0 : (double)p.globeBorne);
 					}
 			}
 			// (06/12) les faces de contact des levres sur les origines 1/3 (LevresContactOrigines),
 			// AVANT la fente ; NK_CS_LEVRES_ORIGINES_LIBRES=1 : la contre-epreuve (les levres de l'identite, v4 au bit)
 			const char *originesLibres = env::GetEnvVar("NK_CS_LEVRES_ORIGINES_LIBRES");
 			if (originesLibres && originesLibres[0] == '1') {
-				NkPrintfOutput("[source-mh] CONTRE-EPREUVE (NK_CS_LEVRES_ORIGINES_LIBRES) : les levres gardent leurs origines\n");
+				NkPrintfOutput(
+					"[source-mh] CONTRE-EPREUVE (NK_CS_LEVRES_ORIGINES_LIBRES) : les levres gardent leurs origines\n");
 			} else {
 				NkAvMhReglages r13 = p.global;
 				r13.macro[kNkAvMhAfricaine] = 1.f / 3.f;
 				r13.macro[kNkAvMhAsiatique] = 1.f / 3.f;
 				r13.macro[kNkAvMhCaucasienne] = 1.f / 3.f;
-				// (06/12, 1re mesure : la reference « origines 1/3 AVEC les modificateurs » laissait 24 paires sur 88 chez la
-				// femme africaine, toutes a la bouche : levres_epaisseur (mouth-*lip-height) croise aussi les faces de
-				// contact. Gardee ici en commentaire :
+				// (06/12, 1re mesure : la reference « origines 1/3 AVEC les modificateurs » laissait 24 paires sur 88
+				// chez la femme africaine, toutes a la bouche : levres_epaisseur (mouth-*lip-height) croise aussi les
+				// faces de contact. Gardee ici en commentaire :
 				//   const bool deja = <les trois origines deja a 1/3> ; if (!deja) NkAvMhConstruire(d, r13, R13, ...) )
-				// La reference est donc l'IDENTITE SEULE aux origines 1/3 (les macros, sans modificateur), comme le prototype
-				// du 25/11 (88 -> 0). Toute epaisseur de levre va vers l'EXTERIEUR ; un deplacement d'ensemble de la bouche
-				// (menton, machoire) ne compte pas (hauteurs relatives au stomion). Origines 1/3 sans modificateur : R = G,
-				// rien ne bouge (au bit).
-				// (06/12, decision du coordinateur) Cette reference annulait, sur les faces de contact,
-				// TOUT modificateur qui deplace les levres (hauteur, largeur, avancee de la bouche, menton...), pour tout le
-				// monde. Le principe reste (epaisseur et volume vers l'exterieur) mais la reference est desormais la personne
-				// ENTIERE aux origines 1/3, MOINS les cibles d'epaisseur et de volume (LevreAncree) : la ligne de contact
-				// suit la position et la taille de la bouche. Sans ancre (origines 1/3, ni epaisseur ni volume) : R = G, rien
-				// ne bouge (au bit). NK_CS_LEVRES_ANCRER_TOUT=1 : la contre-epreuve, la reference « identite seule » d'avant.
+				// La reference est donc l'IDENTITE SEULE aux origines 1/3 (les macros, sans modificateur), comme le
+				// prototype du 25/11 (88 -> 0). Toute epaisseur de levre va vers l'EXTERIEUR ; un deplacement
+				// d'ensemble de la bouche (menton, machoire) ne compte pas (hauteurs relatives au stomion). Origines
+				// 1/3 sans modificateur : R = G, rien ne bouge (au bit). (06/12, decision du coordinateur) Cette
+				// reference annulait, sur les faces de contact, TOUT modificateur qui deplace les levres (hauteur,
+				// largeur, avancee de la bouche, menton...), pour tout le monde. Le principe reste (epaisseur et volume
+				// vers l'exterieur) mais la reference est desormais la personne ENTIERE aux origines 1/3, MOINS les
+				// cibles d'epaisseur et de volume (LevreAncree) : la ligne de contact suit la position et la taille de
+				// la bouche. Sans ancre (origines 1/3, ni epaisseur ni volume) : R = G, rien ne bouge (au bit).
+				// NK_CS_LEVRES_ANCRER_TOUT=1 : la contre-epreuve, la reference « identite seule » d'avant.
 				const char *ancrerTout = env::GetEnvVar("NK_CS_LEVRES_ANCRER_TOUT");
 				const bool toutAncre = ancrerTout && ancrerTout[0] == '1';
 				if (toutAncre) {
-					NkPrintfOutput("[source-mh] CONTRE-EPREUVE (NK_CS_LEVRES_ANCRER_TOUT) : la reference des levres est "
-								   "l'identite seule\n");
+					NkPrintfOutput(
+						"[source-mh] CONTRE-EPREUVE (NK_CS_LEVRES_ANCRER_TOUT) : la reference des levres est "
+						"l'identite seule\n");
 				} else {
 					r13.cibles.Clear();
 					for (usize s = 0; s < p.global.cibles.Size(); ++s)
@@ -1776,28 +1819,30 @@ namespace nkentseu {
 					}
 					float64 ro[2] = {0.0, 0.0};
 					LevresContactOrigines(d, G, R13, X, ro);
-					NkPrintfOutput("[source-mh] levres sur les origines 1/3 : %u sommets, %.3f mm au plus\n", (unsigned)ro[0],
-								   100.0 * ro[1]);
+					NkPrintfOutput("[source-mh] levres sur les origines 1/3 : %u sommets, %.3f mm au plus\n",
+								   (unsigned)ro[0], 100.0 * ro[1]);
 				}
 			}
 			// (visage-4) la fente des levres entrouverte de 0,3 mm (LevresEntrouvertes) ; NK_CS_LEVRES_JOINTES=1 : la
 			// contre-epreuve (les levres telles que MakeHuman les pose, v3 au bit)
 			const char *jointes = env::GetEnvVar("NK_CS_LEVRES_JOINTES");
 			if (jointes && jointes[0] == '1') {
-				NkPrintfOutput("[source-mh] CONTRE-EPREUVE (NK_CS_LEVRES_JOINTES) : la fente des levres n'est pas ouverte\n");
+				NkPrintfOutput(
+					"[source-mh] CONTRE-EPREUVE (NK_CS_LEVRES_JOINTES) : la fente des levres n'est pas ouverte\n");
 			} else {
 				float64 rl[2] = {0.0, 0.0};
 				LevresEntrouvertes(d, X, 0.003, rl);
-				NkPrintfOutput("[source-mh] levres entrouvertes de 0,3 mm : %u sommets, %.3f mm au plus\n", (unsigned)rl[0],
-							   100.0 * rl[1]);
+				NkPrintfOutput("[source-mh] levres entrouvertes de 0,3 mm : %u sommets, %.3f mm au plus\n",
+							   (unsigned)rl[0], 100.0 * rl[1]);
 			}
 			// (06/12) les faces que les cibles d'origine plient (PlisOrigines), en DERNIER : aucune
-			// regle ne les replie apres ; NK_CS_PLIS_LIBRES=1 : la contre-epreuve (les plis des origines restent). Origines
-			// deja a 1/3 : la part d'origine est nulle, rien ne bouge (la reference n'est pas construite).
+			// regle ne les replie apres ; NK_CS_PLIS_LIBRES=1 : la contre-epreuve (les plis des origines restent).
+			// Origines deja a 1/3 : la part d'origine est nulle, rien ne bouge (la reference n'est pas construite).
 			const char *plisLibres = env::GetEnvVar("NK_CS_PLIS_LIBRES");
 			if (plisLibres && plisLibres[0] == '1') {
 				NkPrintfOutput("[source-mh] CONTRE-EPREUVE (NK_CS_PLIS_LIBRES) : les plis des origines restent\n");
-			} else if (!(p.global.macro[kNkAvMhAfricaine] == 1.f / 3.f && p.global.macro[kNkAvMhAsiatique] == 1.f / 3.f &&
+			} else if (!(p.global.macro[kNkAvMhAfricaine] == 1.f / 3.f &&
+						 p.global.macro[kNkAvMhAsiatique] == 1.f / 3.f &&
 						 p.global.macro[kNkAvMhCaucasienne] == 1.f / 3.f)) {
 				NkAvMhReglages ro = p.global;
 				ro.macro[kNkAvMhAfricaine] = 1.f / 3.f;
@@ -1811,9 +1856,10 @@ namespace nkentseu {
 				}
 				float64 rp[5] = {0.0, 0.0, 0.0, 0.0, 0.0};
 				PlisOrigines(d, G, Ro, X, rp);
-				NkPrintfOutput("[source-mh] plis des origines : %u faces pliees au depart, %u sommets, %.3f mm au plus, %u "
-							   "tours, %u encore pliees\n",
-							   (unsigned)rp[3], (unsigned)rp[0], 100.0 * rp[1], (unsigned)rp[2], (unsigned)rp[4]);
+				NkPrintfOutput(
+					"[source-mh] plis des origines : %u faces pliees au depart, %u sommets, %.3f mm au plus, %u "
+					"tours, %u encore pliees\n",
+					(unsigned)rp[3], (unsigned)rp[0], 100.0 * rp[1], (unsigned)rp[2], (unsigned)rp[4]);
 			}
 			NkVector<math::NkVec3f> corps;
 			float64 dy = 0.0;
@@ -1824,8 +1870,8 @@ namespace nkentseu {
 			}
 			NkVector<math::NkVec3f> yeux;
 			NkAvMhAjusterYeux(d.yeux, X, yeux);
-			// (visage-4) le globe grandit avec la paupiere : chaque oeil a l'echelle de son facteur, autour du centre de
-			// sa sphere (le meme centre que PaupieresSuiventGlobe : les aides des yeux ne bougent pas avec la peau)
+			// (visage-4) le globe grandit avec la paupiere : chaque oeil a l'echelle de son facteur, autour du centre
+			// de sa sphere (le meme centre que PaupieresSuiventGlobe : les aides des yeux ne bougent pas avec la peau)
 			for (uint32 cote = 0; cote < 2u; ++cote) {
 				if (facteurGlobe[cote] == 1.0)
 					continue;
@@ -1843,9 +1889,10 @@ namespace nkentseu {
 			NkString chYeux(sortie);
 			chYeux.Append(".yeux.obj");
 			(void)EcrireYeux(d.yeux, yeux, dy, chYeux.CStr());
-			// LE TEMOIN de notre lecture du .mhclo (25/11, v2) : le centre de chaque oeil pose contre le centre des sommets
-			// aides de son orbite (groupes helper-l-eye, helper-r-eye de hm08), sur le personnage lui-meme. (La v1 comparait
-			// au .obj du proxy, qui vit dans un autre repere -- y decale de 8,5 dm : elle accusait un ajustement juste.)
+			// LE TEMOIN de notre lecture du .mhclo (25/11, v2) : le centre de chaque oeil pose contre le centre des
+			// sommets aides de son orbite (groupes helper-l-eye, helper-r-eye de hm08), sur le personnage lui-meme. (La
+			// v1 comparait au .obj du proxy, qui vit dans un autre repere -- y decale de 8,5 dm : elle accusait un
+			// ajustement juste.)
 			float64 ecartYeux = 0.0;
 			for (uint32 cote = 0; cote < 2u; ++cote) {
 				const NkString nomAide(cote == 0u ? "helper-l-eye" : "helper-r-eye");
@@ -1892,7 +1939,8 @@ namespace nkentseu {
 			float64 ymax = 0.0;
 			for (usize c = 0; c < corps.Size(); ++c)
 				ymax = (float64)corps[c].y > ymax ? (float64)corps[c].y : ymax;
-			NkPrintfOutput("[source-mh] stature %.4f m ; yeux poses (centre a %.4f dm du centre de l'orbite) ; garde : %u faces retournees, "
+			NkPrintfOutput("[source-mh] stature %.4f m ; yeux poses (centre a %.4f dm du centre de l'orbite) ; garde : "
+						   "%u faces retournees, "
 						   "%u paires de triangles qui se coupent\n",
 						   ymax, ecartYeux > 0.0 ? (double)math::NkSqrt(ecartYeux) : 0.0, (unsigned)g.retournees,
 						   (unsigned)g.intersections);

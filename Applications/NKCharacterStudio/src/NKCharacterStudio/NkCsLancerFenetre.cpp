@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsLancerFenetre.cpp
  * @brief Lancer la fenetre du studio depuis l'outil en ligne de commande : voir NkCsLancerFenetre.h.
@@ -39,10 +42,11 @@ namespace nkentseu {
 
 		bool NkCsLancerFenetre(int32 &code) noexcept {
 			code = 0;
-			// 1. le chemin de la fenetre. Deux places, dans cet ordre : le dossier de l'executable courant (une livraison
-			// ou tout est range ensemble), puis le dossier voisin NKCharacterStudioFenetre\ (la sortie de Jenga : chaque
-			// projet a son dossier, Build/Bin/<config>/<projet>/). Premiere version : le meme dossier seulement ; le banc
-			// L1 etait ROUGE (banc_lanceur2 : l'aide s'affichait, la fenetre est dans le dossier voisin).
+			// 1. le chemin de la fenetre. Deux places, dans cet ordre : le dossier de l'executable courant (une
+			// livraison ou tout est range ensemble), puis le dossier voisin NKCharacterStudioFenetre\ (la sortie de
+			// Jenga : chaque projet a son dossier, Build/Bin/<config>/<projet>/). Premiere version : le meme dossier
+			// seulement ; le banc L1 etait ROUGE (banc_lanceur2 : l'aide s'affichait, la fenetre est dans le dossier
+			// voisin).
 			const DWORD cap = 1024u;
 			wchar_t chemin[1024];
 			const DWORD n = GetModuleFileNameW(nullptr, chemin, cap);
@@ -104,7 +108,8 @@ namespace nkentseu {
 						   script ? " (sortie redirigee : on attend sa fermeture)" : "");
 			NkFflushAll(); // la ligne avant celles de la fenetre, qui ecrit dans le meme fichier
 			PROCESS_INFORMATION pi = {};
-			if (!CreateProcessW(chemin, ligne, nullptr, nullptr, script ? TRUE : FALSE, 0, nullptr, nullptr, &si, &pi)) {
+			if (!CreateProcessW(chemin, ligne, nullptr, nullptr, script ? TRUE : FALSE, 0, nullptr, nullptr, &si,
+								&pi)) {
 				NkPrintfOutput("[studio] ECHEC du lancement de la fenetre (erreur %u)\n", (unsigned)GetLastError());
 				return false;
 			}

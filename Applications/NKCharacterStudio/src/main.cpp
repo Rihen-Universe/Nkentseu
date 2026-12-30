@@ -1,17 +1,22 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file main.cpp
- * @brief NKCharacter Studio (25/11/2026) : d'abord le visage, en ligne de commande (bancs et sondes) ; l'interface viendra.
+ * @brief NKCharacter Studio (25/11/2026) : d'abord le visage, en ligne de commande (bancs et sondes) ; l'interface
+ * viendra.
  * @details --visage <f.nkchar> <sortie.obj>                    le visage parametrique (NkCsVisage.h)
  *            --nkchar-aller-retour <f.nkchar> <copie.nkchar>      la sauvegarde sans perte
  *            --source-mh <donnees> <reglages.nkmh> <sortie.obj>   la source B seule (NkSourceMakeHuman.h)
  *            --subdiviser <cage.obj> <sortie.obj> <niveaux>       Catmull-Clark par-dessus une cage (NkCsLissage.h)
  *            --valider <maillage.obj> [brut.obj]                  le validateur (NkCsValidateur.h)
  *            --valider-rig <donnees> <reglages.nkmh|->            le squelette regresse sous des poses types
- *            --poser-ik <squelette.txt> <cibles.txt> <sortie.txt>   (26/12/2026) la pose par cibles et IK (NkCsPoseIK.h)
- *            --zones-param <base> <zones> <pile> <sortie.obj>      (25/12/2026) les deformations par zone (NkAvatarZonesParam.h),
- *                                                                 le banc de « gonfler » (criteres_gonfler.json)
- *            (sans argument)                                      lance la fenetre, NKCharacterStudioFenetre.exe (24/12)
- *          Se lance depuis la racine Nkentseu\ ; aucune fenetre a lui (la fenetre est un autre executable).
+ *            --poser-ik <squelette.txt> <cibles.txt> <sortie.txt>   (26/12/2026) la pose par cibles et IK
+ * (NkCsPoseIK.h)
+ *            --zones-param <base> <zones> <pile> <sortie.obj>      (25/12/2026) les deformations par zone
+ * (NkAvatarZonesParam.h), le banc de « gonfler » (criteres_gonfler.json) (sans argument) lance la fenetre,
+ * NKCharacterStudioFenetre.exe (24/12) Se lance depuis la racine Nkentseu\ ; aucune fenetre a lui (la fenetre est un
+ * autre executable).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -43,7 +48,7 @@ int main(int argc, char **argv) {
 		return (int)studio::NkCsAllerRetour(argv[2], argv[3]);
 	if (argc >= 5 && Egal(argv[1], "--source-mh"))
 		return (int)avatar::NkAvBancMh(argv[2], argv[3], argv[4]);
-	// (06/12, nkcharacter-modele-1) le validateur (NkCsValidateur.h) : mesure, ne juge pas
+	// (06/12) le validateur (NkCsValidateur.h) : mesure, ne juge pas
 	if (argc >= 3 && Egal(argv[1], "--valider"))
 		return (int)studio::NkCsValider(argv[2], argc >= 4 ? argv[3] : nullptr);
 	if (argc >= 4 && Egal(argv[1], "--valider-rig"))
@@ -74,7 +79,8 @@ int main(int argc, char **argv) {
 		if (studio::NkCsLancerFenetre(code))
 			return (int)code;
 	}
-	NkPrintfOutput("NKCharacterStudio : --visage <f.nkchar> <sortie.obj> | --nkchar-aller-retour <f.nkchar> <copie> | "
-				   "--source-mh <donnees> <reglages.nkmh> <sortie.obj> | --subdiviser <cage.obj> <sortie.obj> <niveaux>\n");
+	NkPrintfOutput(
+		"NKCharacterStudio : --visage <f.nkchar> <sortie.obj> | --nkchar-aller-retour <f.nkchar> <copie> | "
+		"--source-mh <donnees> <reglages.nkmh> <sortie.obj> | --subdiviser <cage.obj> <sortie.obj> <niveaux>\n");
 	return 1;
 }

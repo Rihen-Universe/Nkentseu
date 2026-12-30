@@ -1,13 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsVisage.h
  * @brief LE VISAGE PARAMETRIQUE (NKCharacter Studio, 25/11/2026)
- * @details Un .nkchar (NKGeometry) donne la source, les definitions de parametres (.nkparams) et les valeurs. Les valeurs
- *          deviennent des COMMANDES pour la source choisie (NkGeoEvaluate), puis :
- *            source A (NOTRE methode) : une pile d'operations de zone (NkAvatarZonesParam, appele tel quel) sur la tete de
- *              base `base` (un .obj) et ses zones `zones` ; la pile est ECRITE a cote de la sortie (sortie.pile.nkpile) ;
- *            source B (MakeHuman, CC0) : des reglages macro et des modificateurs (NkSourceMakeHuman) sur les donnees `base` ;
- *              les reglages sont ECRITS a cote de la sortie (sortie.nkmh).
- *          Non destructif : rien n'est garde que les valeurs ; la meme entree redonne le meme maillage au bit.
+ * @details Un .nkchar (NKGeometry) donne la source, les definitions de parametres (.nkparams) et les valeurs. Les
+ * valeurs deviennent des COMMANDES pour la source choisie (NkGeoEvaluate), puis : source A (NOTRE methode) : une pile
+ * d'operations de zone (NkAvatarZonesParam, appele tel quel) sur la tete de base `base` (un .obj) et ses zones `zones`
+ * ; la pile est ECRITE a cote de la sortie (sortie.pile.nkpile) ; source B (MakeHuman, CC0) : des reglages macro et des
+ * modificateurs (NkSourceMakeHuman) sur les donnees `base` ; les reglages sont ECRITS a cote de la sortie
+ * (sortie.nkmh). Non destructif : rien n'est garde que les valeurs ; la meme entree redonne le meme maillage au bit.
  *          Variable : NK_CS_COUPER=<id> (contre-epreuve : ce parametre reste a son defaut).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsMaillage.cpp
  * @brief Le corps vu par le createur (voir NkCsMaillage.h).
@@ -29,7 +32,9 @@ namespace nkentseu {
 				return vu && out > 0u && (*s == 0 || *s == '/');
 			}
 
-			int32 Borne(int32 v, int32 lo, int32 hi) { return v < lo ? lo : (v > hi ? hi : v); }
+			int32 Borne(int32 v, int32 lo, int32 hi) {
+				return v < lo ? lo : (v > hi ? hi : v);
+			}
 
 		} // namespace
 
@@ -196,37 +201,49 @@ namespace nkentseu {
 			const NkCsV3 ab = b - a, ac = c - a, ap = q - a;
 			const float32 d1 = NkCsDot(ab, ap), d2 = NkCsDot(ac, ap);
 			if (d1 <= 0.f && d2 <= 0.f) {
-				u = 1.f; v = 0.f; w = 0.f;
+				u = 1.f;
+				v = 0.f;
+				w = 0.f;
 				return a;
 			}
 			const NkCsV3 bp = q - b;
 			const float32 d3 = NkCsDot(ab, bp), d4 = NkCsDot(ac, bp);
 			if (d3 >= 0.f && d4 <= d3) {
-				u = 0.f; v = 1.f; w = 0.f;
+				u = 0.f;
+				v = 1.f;
+				w = 0.f;
 				return b;
 			}
 			const float32 vc = d1 * d4 - d3 * d2;
 			if (vc <= 0.f && d1 >= 0.f && d3 <= 0.f) {
 				const float32 s = d1 / (d1 - d3);
-				u = 1.f - s; v = s; w = 0.f;
+				u = 1.f - s;
+				v = s;
+				w = 0.f;
 				return a + ab * s;
 			}
 			const NkCsV3 cp = q - c;
 			const float32 d5 = NkCsDot(ab, cp), d6 = NkCsDot(ac, cp);
 			if (d6 >= 0.f && d5 <= d6) {
-				u = 0.f; v = 0.f; w = 1.f;
+				u = 0.f;
+				v = 0.f;
+				w = 1.f;
 				return c;
 			}
 			const float32 vb = d5 * d2 - d1 * d6;
 			if (vb <= 0.f && d2 >= 0.f && d6 <= 0.f) {
 				const float32 s = d2 / (d2 - d6);
-				u = 1.f - s; v = 0.f; w = s;
+				u = 1.f - s;
+				v = 0.f;
+				w = s;
 				return a + ac * s;
 			}
 			const float32 va = d3 * d6 - d5 * d4;
 			if (va <= 0.f && (d4 - d3) >= 0.f && (d5 - d6) >= 0.f) {
 				const float32 s = (d4 - d3) / ((d4 - d3) + (d5 - d6));
-				u = 0.f; v = 1.f - s; w = s;
+				u = 0.f;
+				v = 1.f - s;
+				w = s;
 				return b + (c - b) * s;
 			}
 			const float32 den = 1.f / (va + vb + vc);
@@ -263,8 +280,8 @@ namespace nkentseu {
 								continue;
 							tampon[t] = requete;
 							float32 u = 0.f, v = 0.f, w = 0.f;
-							const NkCsV3 x = NkCsPointTriangle(q, p[tri[3u * t]], p[tri[3u * t + 1u]],
-															   p[tri[3u * t + 2u]], u, v, w);
+							const NkCsV3 x =
+								NkCsPointTriangle(q, p[tri[3u * t]], p[tri[3u * t + 1u]], p[tri[3u * t + 2u]], u, v, w);
 							const NkCsV3 d = q - x;
 							const float32 d2 = NkCsDot(d, d);
 							if (d2 < meilleur) {

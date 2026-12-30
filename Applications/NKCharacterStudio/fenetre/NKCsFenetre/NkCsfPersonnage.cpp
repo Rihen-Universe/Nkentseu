@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsfPersonnage.cpp
  * @brief Le personnage de la fenetre du studio (voir NkCsfPersonnage.h).
@@ -164,7 +167,7 @@ namespace nkentseu {
 			geometry::NkGeoEvaluate(defs, valeurs.Data(), perso.source, cmd, ramenees, couper);
 			// la traduction de --visage (NkCsVisage.cpp) : une macro repart de son neutre, le reste est une cible
 			avatar::NkAvMhReglages r;
-			const float32 neutre[avatar::kNkAvMhMacros] = {25.f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f,
+			const float32 neutre[avatar::kNkAvMhMacros] = {25.f, 0.5f, 0.5f,	  0.5f,		 0.5f,	   0.5f,
 														   0.5f, 0.5f, 1.f / 3.f, 1.f / 3.f, 1.f / 3.f};
 			for (uint32 k = 0u; k < avatar::kNkAvMhMacros; ++k)
 				r.macro[k] = neutre[k];
@@ -252,7 +255,8 @@ namespace nkentseu {
 			if (!f.IsOpen())
 				return false;
 			char l[160];
-			int32 k = NkSnprintf(l, sizeof(l), "# NKCharacter Studio (fenetre) : %u sommets\n", (uint32)maillage.p.Size());
+			int32 k =
+				NkSnprintf(l, sizeof(l), "# NKCharacter Studio (fenetre) : %u sommets\n", (uint32)maillage.p.Size());
 			f.Write(l, (usize)k);
 			for (usize i = 0u; i < maillage.p.Size(); ++i) {
 				k = NkSnprintf(l, sizeof(l), "v %.7f %.7f %.7f\n", (float64)maillage.p[i].x, (float64)maillage.p[i].y,

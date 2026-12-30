@@ -1,43 +1,47 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkSourceMakeHuman.h
  * @brief LA SOURCE B DE NKCHARACTER STUDIO : MAKEHUMAN (CC0), essai du 25/11/2026
- * @details (25/11, coordinateur : « le code demenage, il ne disparait pas ») Ecrit d'abord comme une voie a cote de NKAvatar
- *          (NKCraft/src/NKAvatar/NkAvatarMhVoie.h, mode --avatar-mh), puis DEMENAGE ici, inchange sur le fond : NKCraft est
- *          revenu a son etat du matin. Les noms (namespace avatar, NkAvMh...) sont gardes : ce fichier appelle les sources
+ * @details (25/11, coordinateur : « le code demenage, il ne disparait pas ») Ecrit d'abord comme une voie a cote de
+ * NKAvatar (NKCraft/src/NKAvatar/NkAvatarMhVoie.h, mode --avatar-mh), puis DEMENAGE ici, inchange sur le fond : NKCraft
+ * est revenu a son etat du matin. Les noms (namespace avatar, NkAvMh...) sont gardes : ce fichier appelle les sources
  *          NKAvatar de NKCraft compilees par leur chemin (une DETTE : NKAvatar devra devenir une bibliotheque).
- *          Rodolf (25/11) : « on essaie, mais on ne supprime pas notre ancien NKAvatar qu'on a laisse ce matin ». Cette voie
- *          ne touche a rien d'autre : la voie realiste (NkAvatarHumain, donnees d'Anny), les zones, l'epousage, les chibis
+ *          Rodolf (25/11) : « on essaie, mais on ne supprime pas notre ancien NKAvatar qu'on a laisse ce matin ». Cette
+ * voie ne touche a rien d'autre : la voie realiste (NkAvatarHumain, donnees d'Anny), les zones, l'epousage, les chibis
  *          restent tels quels. Elle n'a que ses fichiers et son mode (`NKCharacterStudio --source-mh`).
  *
  *          LES DONNEES, ET RIEN QUE LES DONNEES. La base hm08, les cibles (.target), les definitions des modificateurs
- *          (.json) et le proxy des yeux (.mhclo + .obj) de MakeHuman, en CC0 1.0 (LICENSE.md § C du depot officiel, commit
- *          a8bc2d54), pris dans le dossier de references makehuman_cc0/data (EMPRUNTS_A_REMPLACER.md). Aucune ligne
- *          du code de MakeHuman (AGPL) : les fichiers sont lus par NOTRE lecteur (NkMakeHuman.h), et la facon de doser les
- *          formes macro est une IDEE, reecrite ici :
- *            - chaque reglage macro a des REPERES, et un poids lineaire entre deux reperes voisins (sans extrapolation) :
- *                age (en annees) bebe 1, enfant 10, jeune 25, vieux 90 ; genre femme 0, homme 1 ;
- *                muscle et poids : min 0, moyen 0,5, max 1 ; taille et proportions : 0 (min, inhabituelles), 0,5 (rien),
- *                1 (max, ideales) ; poitrine (bonnet) et fermete : min 0, moyen 0,5, max 1 ;
- *                les trois ascendances (africaine, asiatique, caucasienne) ramenees a une somme de 1 ;
+ *          (.json) et le proxy des yeux (.mhclo + .obj) de MakeHuman, en CC0 1.0 (LICENSE.md § C du depot officiel,
+ * commit a8bc2d54), pris dans le dossier de references makehuman_cc0/data (EMPRUNTS_A_REMPLACER.md). Aucune ligne du
+ * code de MakeHuman (AGPL) : les fichiers sont lus par NOTRE lecteur (NkMakeHuman.h), et la facon de doser les formes
+ * macro est une IDEE, reecrite ici :
+ *            - chaque reglage macro a des REPERES, et un poids lineaire entre deux reperes voisins (sans extrapolation)
+ * : age (en annees) bebe 1, enfant 10, jeune 25, vieux 90 ; genre femme 0, homme 1 ; muscle et poids : min 0, moyen
+ * 0,5, max 1 ; taille et proportions : 0 (min, inhabituelles), 0,5 (rien), 1 (max, ideales) ; poitrine (bonnet) et
+ * fermete : min 0, moyen 0,5, max 1 ; les trois ascendances (africaine, asiatique, caucasienne) ramenees a une somme de
+ * 1 ;
  *            - une forme macro recoit le PRODUIT des poids des reglages qu'elle nomme :
  *                universal-<g>-<a>-<m>-<p>, <ascendance>-<g>-<a>, height/<g>-<a>-<m>-<p>-<min|max>height,
  *                proportions/<g>-<a>-<m>-<p>-<uncommon|ideal>proportions, breast/<g>-<a>-<m>-<p>-<bonnet>-<fermete> ;
- *              une forme voulue que les donnees n'ont pas n'est pas inventee : elle est COMPTEE et nommee (manquantes) ;
+ *              une forme voulue que les donnees n'ont pas n'est pas inventee : elle est COMPTEE et nommee (manquantes)
+ * ;
  *            - un MODIFICATEUR (`cible <nom> <valeur>`, le nom tel que modeling_modifiers.json le donne) : une valeur
- *              negative dose la cible « min » (nez-trans-down), positive la « max » (nez-trans-up), sans min ni max la cible
- *              seule (head-oval, de 0 a 1). Le prefixe `lr-` vaut pour les deux cotes (l- et r-). La plage est [-1, 1] ;
+ *              negative dose la cible « min » (nez-trans-down), positive la « max » (nez-trans-up), sans min ni max la
+ * cible seule (head-oval, de 0 a 1). Le prefixe `lr-` vaut pour les deux cotes (l- et r-). La plage est [-1, 1] ;
  *              `limite <v>` l'elargit (une cible d'echelle prolongee reste une echelle : la tete du heros stylise).
  *
  *          ZONE PAR ZONE, AVEC NOTRE SYSTEME DE ZONES (NkAvatarZonesParam.h, appele tel quel). `zones <f.nkzones>` puis
- *          `zone <nom> <reglage> <valeur>` : dans cette zone, ce reglage prend cette valeur. Chaque zone surchargee donne sa
- *          forme entiere ; puis, pour chaque sommet, pos = somme_z w_z forme_z + (1 - somme_z w_z) forme_globale (les poids
- *          w_z calcules par NkAvZpComputeWeights sur la base nue, le miroir compris ; ramenes a une somme <= 1). Un sommet
+ *          `zone <nom> <reglage> <valeur>` : dans cette zone, ce reglage prend cette valeur. Chaque zone surchargee
+ * donne sa forme entiere ; puis, pour chaque sommet, pos = somme_z w_z forme_z + (1 - somme_z w_z) forme_globale (les
+ * poids w_z calcules par NkAvZpComputeWeights sur la base nue, le miroir compris ; ramenes a une somme <= 1). Un sommet
  *          hors des zones garde la forme globale AU BIT ; un sommet de poids 1 la forme de sa zone au bit.
  *
- *          LA SORTIE : le corps (groupe `body` de hm08) en METRES, Y en haut, Z devant, les pieds a y = 0, en quads, avec ses
- *          UV ; les yeux (proxy ajuste) dans un fichier a part, pour les planches. Fonction PURE : memes donnees et memes
- *          reglages, meme maillage au bit (empreinte FNV-1a 64 des positions, imprimee).
- *          Sans la bibliotheque standard (regle de Rodolf).
+ *          LA SORTIE : le corps (groupe `body` de hm08) en METRES, Y en haut, Z devant, les pieds a y = 0, en quads,
+ * avec ses UV ; les yeux (proxy ajuste) dans un fichier a part, pour les planches. Fonction PURE : memes donnees et
+ * memes reglages, meme maillage au bit (empreinte FNV-1a 64 des positions, imprimee). Sans la bibliotheque standard
+ * (regle de Rodolf).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -51,15 +55,15 @@ namespace nkentseu {
 
 		/// Les reglages macro (index dans NkAvMhReglages::macro).
 		enum NkAvMhMacro : uint32 {
-			kNkAvMhAge = 0u,	   ///< annees (1 a 90)
-			kNkAvMhGenre,		   ///< 0 femme, 1 homme
-			kNkAvMhPoids,		   ///< 0 maigre, 0,5 moyen, 1 lourd
-			kNkAvMhMuscle,		   ///< 0, 0,5, 1
-			kNkAvMhTaille,		   ///< 0 petit, 0,5 rien, 1 grand
-			kNkAvMhProportions,	   ///< 0 inhabituelles, 0,5 rien, 1 ideales
-			kNkAvMhPoitrine,	   ///< le bonnet : 0, 0,5, 1
-			kNkAvMhFermete,		   ///< 0, 0,5, 1
-			kNkAvMhAfricaine,	   ///< les ascendances (ramenees a une somme de 1)
+			kNkAvMhAge = 0u,	///< annees (1 a 90)
+			kNkAvMhGenre,		///< 0 femme, 1 homme
+			kNkAvMhPoids,		///< 0 maigre, 0,5 moyen, 1 lourd
+			kNkAvMhMuscle,		///< 0, 0,5, 1
+			kNkAvMhTaille,		///< 0 petit, 0,5 rien, 1 grand
+			kNkAvMhProportions, ///< 0 inhabituelles, 0,5 rien, 1 ideales
+			kNkAvMhPoitrine,	///< le bonnet : 0, 0,5, 1
+			kNkAvMhFermete,		///< 0, 0,5, 1
+			kNkAvMhAfricaine,	///< les ascendances (ramenees a une somme de 1)
 			kNkAvMhAsiatique,
 			kNkAvMhCaucasienne,
 			kNkAvMhMacros
@@ -76,7 +80,8 @@ namespace nkentseu {
 
 		/// Les reglages d'une forme entiere.
 		struct NkAvMhReglages {
-				float32 macro[kNkAvMhMacros] = {25.f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 1.f / 3.f, 1.f / 3.f, 1.f / 3.f};
+				float32 macro[kNkAvMhMacros] = {25.f, 0.5f, 0.5f,	   0.5f,	  0.5f,		0.5f,
+												0.5f, 0.5f, 1.f / 3.f, 1.f / 3.f, 1.f / 3.f};
 				NkVector<NkAvMhModif> cibles;
 				float32 limite = 1.f; ///< |valeur| d'un modificateur au plus (`limite`)
 		};
@@ -119,8 +124,8 @@ namespace nkentseu {
 		/// Le proxy des yeux (.mhclo + .obj) : chaque sommet = somme de 3 sommets hm08 ponderes + un decalage mis a
 		/// l'echelle par trois mesures de la base.
 		struct NkAvMhProxy {
-				NkVector<uint32> ref;	   ///< 3 par sommet
-				NkVector<float32> poids;   ///< 3 par sommet
+				NkVector<uint32> ref;	 ///< 3 par sommet
+				NkVector<float32> poids; ///< 3 par sommet
 				NkVector<math::NkVec3f> decalage;
 				uint32 echelleSommets[3][2] = {{0u, 0u}, {0u, 0u}, {0u, 0u}};
 				float32 echelleDist[3] = {1.f, 1.f, 1.f};
@@ -150,15 +155,16 @@ namespace nkentseu {
 
 		/// Ce que la construction a fait.
 		struct NkAvMhBilan {
-				uint32 dosees = 0u;	   ///< formes appliquees (poids non nul, fichier present)
-				uint32 manquantes = 0u; ///< formes voulues absentes des donnees (familles completes : universelles, ascendances,
-										///< modificateurs)
-				uint32 absentes = 0u;	///< formes optionnelles absentes (NkAvMhDose::optionnelle)
-				uint32 ramenees = 0u;  ///< valeurs ramenees a leur plage
+				uint32 dosees = 0u;		///< formes appliquees (poids non nul, fichier present)
+				uint32 manquantes = 0u; ///< formes voulues absentes des donnees (familles completes : universelles,
+										///< ascendances, modificateurs)
+				uint32 absentes = 0u; ///< formes optionnelles absentes (NkAvMhDose::optionnelle)
+				uint32 ramenees = 0u; ///< valeurs ramenees a leur plage
 				char premiereManquante[160] = {0};
 		};
 
-		/// Charge la base, le corps, les definitions des modificateurs et le proxy des yeux de `racine` (le dossier data/).
+		/// Charge la base, le corps, les definitions des modificateurs et le proxy des yeux de `racine` (le dossier
+		/// data/).
 		bool NkAvMhCharger(const char *racine, NkAvMhDonnees &d, char *pourquoi, uint32 cap);
 
 		/// Lit un fichier de reglages (.nkmh). Faux, avec le motif, sur une ligne inconnue ou mal formee.
@@ -170,8 +176,9 @@ namespace nkentseu {
 						 char *pourquoi, uint32 cap, const char *couper = nullptr);
 
 		/// La forme entiere (tous les sommets hm08, decimetres, repere du fichier) : base + somme des doses.
-		/// (25/11, nkcharacter-visage-3) `identiteSeule` : seules les doses des macros (`macrodetails/...`, `breast/...`)
-		/// sont gardees (la reference des paupieres qui suivent le globe) ; b.dosees compte alors les doses gardees.
+		/// (25/11, nkcharacter-visage-3) `identiteSeule` : seules les doses des macros (`macrodetails/...`,
+		/// `breast/...`) sont gardees (la reference des paupieres qui suivent le globe) ; b.dosees compte alors les
+		/// doses gardees.
 		bool NkAvMhConstruire(NkAvMhDonnees &d, const NkAvMhReglages &r, NkVector<math::NkVec3f> &out, NkAvMhBilan &b,
 							  char *pourquoi, uint32 cap, const char *couper = nullptr, bool identiteSeule = false);
 
@@ -182,8 +189,8 @@ namespace nkentseu {
 		uint64 NkAvMhEmpreinte(const NkVector<math::NkVec3f> &pos);
 
 		/// Le mode `--source-mh <donnees> <reglages.nkmh> <sortie.obj>` : ecrit sortie.obj (le corps), sortie.yeux.obj,
-		/// sortie.repos.obj (la base nue au meme repere), sortie.poids.txt (les zones), et le rapport (sortie standard :
-		/// doses, manquantes, garde, empreinte). Variable : NK_AV_MH_COUPER=<nom> (la contre-epreuve ; `zones` : les
+		/// sortie.repos.obj (la base nue au meme repere), sortie.poids.txt (les zones), et le rapport (sortie standard
+		/// : doses, manquantes, garde, empreinte). Variable : NK_AV_MH_COUPER=<nom> (la contre-epreuve ; `zones` : les
 		/// surcharges ignorees).
 		int32 NkAvBancMh(const char *donnees, const char *reglages, const char *sortie);
 

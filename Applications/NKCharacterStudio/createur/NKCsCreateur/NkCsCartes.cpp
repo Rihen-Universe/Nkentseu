@@ -1,6 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsCartes.cpp
- * @brief Les cheveux en cartes tirees des meches (lot 2 du createur, 25/12/2026) : la methode est decrite dans NkCsCartes.h.
+ * @brief Les cheveux en cartes tirees des meches (lot 2 du createur, 25/12/2026) : la methode est decrite dans
+ * NkCsCartes.h.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -21,19 +25,19 @@ namespace nkentseu {
 
 		namespace {
 
-			constexpr uint32 S = 24u;			///< echantillons le long d'une carte (et d'une meche reechantillonnee)
-			/// reels du descripteur d'une meche : quatre points, et (25/12, lot 3) la longueur de son trajet. Sur les nattes
-			/// collees, des meches de longueurs tres differentes (entrees tot ou tard dans la natte) tombaient dans la meme
-			/// carte : leur moyenne, prise a la meme fraction de longueur, raccourcissait la ligne du milieu (C4 0,89,
-			/// banc_nattes3). Avant : 12 (les quatre points seuls).
+			constexpr uint32 S = 24u; ///< echantillons le long d'une carte (et d'une meche reechantillonnee)
+			/// reels du descripteur d'une meche : quatre points, et (25/12, lot 3) la longueur de son trajet. Sur les
+			/// nattes collees, des meches de longueurs tres differentes (entrees tot ou tard dans la natte) tombaient
+			/// dans la meme carte : leur moyenne, prise a la meme fraction de longueur, raccourcissait la ligne du
+			/// milieu (C4 0,89, banc_nattes3). Avant : 12 (les quatre points seuls).
 			constexpr uint32 D = 13u;
-			constexpr uint32 ATLAS = 4096u;		///< cote de l'atlas (pixels)
-			constexpr uint32 TRACEES = 24u;		///< meches tracees au plus dans la tuile d'une carte (voir l'atlas)
-			constexpr uint32 MIN_MEMBRES = 8u;	///< un groupe plus petit est dissous dans les groupes voisins
-			constexpr uint32 ITERATIONS = 8u;	///< iterations des k-moyennes (nombre fixe : meme resultat au bit)
+			constexpr uint32 ATLAS = 4096u;			///< cote de l'atlas (pixels)
+			constexpr uint32 TRACEES = 24u;			///< meches tracees au plus dans la tuile d'une carte (voir l'atlas)
+			constexpr uint32 MIN_MEMBRES = 8u;		///< un groupe plus petit est dissous dans les groupes voisins
+			constexpr uint32 ITERATIONS = 8u;		///< iterations des k-moyennes (nombre fixe : meme resultat au bit)
 			constexpr uint32 ENTRAINEMENT = 12000u; ///< meches au plus pour placer les centres (toutes sont rangees)
-			constexpr float32 MARGE = 0.001f;	///< distance a la peau d'un sommet repousse (metres)
-			constexpr float32 DEMI_MIN = 0.0015f; ///< demi-largeur minimale d'une carte (metres)
+			constexpr float32 MARGE = 0.001f;		///< distance a la peau d'un sommet repousse (metres)
+			constexpr float32 DEMI_MIN = 0.0015f;	///< demi-largeur minimale d'une carte (metres)
 
 			bool Egal(const char *a, const char *b) {
 				if (!a || !b)
@@ -46,7 +50,9 @@ namespace nkentseu {
 			}
 
 			/// La contre-epreuve demandee par NK_CS_CARTES_MUTATION (voir criteres_cartes.json).
-			bool Mutation(const char *nom) { return Egal(env::GetEnvVar("NK_CS_CARTES_MUTATION"), nom); }
+			bool Mutation(const char *nom) {
+				return Egal(env::GetEnvVar("NK_CS_CARTES_MUTATION"), nom);
+			}
 
 			uint32 LireEntier(const char *s, uint32 defaut) {
 				if (!s || !*s)
@@ -57,7 +63,9 @@ namespace nkentseu {
 				return v > 0u ? v : defaut;
 			}
 
-			float32 Borner(float32 v, float32 a, float32 b) { return v < a ? a : (v > b ? b : v); }
+			float32 Borner(float32 v, float32 a, float32 b) {
+				return v < a ? a : (v > b ? b : v);
+			}
 
 			uint8 VersSrgb(float32 c) {
 				c = Borner(c, 0.f, 1.f);
@@ -65,10 +73,12 @@ namespace nkentseu {
 				return (uint8)(s * 255.f + 0.5f);
 			}
 
-			NkCsV3 Point(const float32 *p, uint32 k) { return NkCsV3(p[3u * k], p[3u * k + 1u], p[3u * k + 2u]); }
+			NkCsV3 Point(const float32 *p, uint32 k) {
+				return NkCsV3(p[3u * k], p[3u * k + 1u], p[3u * k + 2u]);
+			}
 
-			/// Les S points d'une polyligne de `n` points a pas d'arc regulier, du debut (t = 0) a la fraction `tmax` de sa
-			/// longueur. Renvoie sa longueur d'arc (0 pour un seul point : les S points sont ce point).
+			/// Les S points d'une polyligne de `n` points a pas d'arc regulier, du debut (t = 0) a la fraction `tmax`
+			/// de sa longueur. Renvoie sa longueur d'arc (0 pour un seul point : les S points sont ce point).
 			float32 ReechantillonnerPoints(const float32 *p, uint32 n, float32 tmax, NkCsV3 *out) {
 				float32 L = 0.f;
 				for (uint32 k = 1u; k < n; ++k)
@@ -95,11 +105,13 @@ namespace nkentseu {
 				return L;
 			}
 
-			/// (25/12) La polyligne lissee par une moyenne glissante de `fenetre` metres d'arc, tronquee aux deux bouts.
-			/// Une fenetre d'une spire efface les boucles et garde le trajet : une carte ne suit pas une boucle de 2 a 12 mm,
-			/// sa texture la porte (banc_cartes2 : la ligne du milieu, moyenne de meches presque en phase, gardait une part
-			/// des boucles ; C4 rouge sur ondulee, mediane 1,28, et bouclee, 0,76 des cartes). `cumul` et `sortie` : tampons.
-			void Lisser(const float32 *p, uint32 n, float32 fenetre, NkVector<float32> &cumul, NkVector<float32> &sortie) {
+			/// (25/12) La polyligne lissee par une moyenne glissante de `fenetre` metres d'arc, tronquee aux deux
+			/// bouts. Une fenetre d'une spire efface les boucles et garde le trajet : une carte ne suit pas une boucle
+			/// de 2 a 12 mm, sa texture la porte (banc_cartes2 : la ligne du milieu, moyenne de meches presque en
+			/// phase, gardait une part des boucles ; C4 rouge sur ondulee, mediane 1,28, et bouclee, 0,76 des cartes).
+			/// `cumul` et `sortie` : tampons.
+			void Lisser(const float32 *p, uint32 n, float32 fenetre, NkVector<float32> &cumul,
+						NkVector<float32> &sortie) {
 				cumul.Resize(n);
 				sortie.Resize((usize)n * 3u);
 				float32 s = 0.f;
@@ -108,10 +120,11 @@ namespace nkentseu {
 						s += NkCsLong(Point(p, k) - Point(p, k - 1u));
 					cumul[k] = s;
 				}
-				// (25/12, banc_cartes3) la fenetre se resserre symetriquement aux deux bouts (demi-fenetre bornee par l'arc qui
-				// reste de chaque cote) : la racine et la pointe restent en place. Tronquee d'un seul cote, elle tirait les
-				// bouts vers le milieu : ondulee (spire de 11 cm sur 18 cm de meche), ligne du milieu a 0,80 de la longueur.
-				// Les deux bornes de la fenetre ne font que croitre avec k : deux curseurs suffisent.
+				// (25/12, banc_cartes3) la fenetre se resserre symetriquement aux deux bouts (demi-fenetre bornee par
+				// l'arc qui reste de chaque cote) : la racine et la pointe restent en place. Tronquee d'un seul cote,
+				// elle tirait les bouts vers le milieu : ondulee (spire de 11 cm sur 18 cm de meche), ligne du milieu a
+				// 0,80 de la longueur. Les deux bornes de la fenetre ne font que croitre avec k : deux curseurs
+				// suffisent.
 				const float32 L = s;
 				uint32 a = 0u, b = 0u; // les points [a, b) sont dans la fenetre du point k
 				float32 sx = 0.f, sy = 0.f, sz = 0.f;
@@ -139,8 +152,8 @@ namespace nkentseu {
 			}
 
 			/// Les S points de la meche `i` : `brut` sur la meche telle quelle, `out` sur la meche lissee sur `fenetre`
-			/// metres d'arc (les memes si `fenetre` = 0). Renvoie la longueur d'arc de la meche BRUTE (l'atlas y place ses
-			/// points).
+			/// metres d'arc (les memes si `fenetre` = 0). Renvoie la longueur d'arc de la meche BRUTE (l'atlas y place
+			/// ses points).
 			float32 Reechantillonner(const NkCsMechesLues &m, uint32 i, float32 tmax, float32 fenetre,
 									 NkVector<float32> &cumul, NkVector<float32> &lisse, NkCsV3 *out, NkCsV3 *brut) {
 				const uint32 n = m.nb[i];
@@ -155,7 +168,8 @@ namespace nkentseu {
 				return L;
 			}
 
-			/// Le carre de la distance entre deux descripteurs (les `nq` premiers reels), arrete des qu'il depasse `borne`.
+			/// Le carre de la distance entre deux descripteurs (les `nq` premiers reels), arrete des qu'il depasse
+			/// `borne`.
 			float32 Ecart(const float32 *a, const float32 *b, float32 borne, uint32 nq = D) {
 				float32 s = 0.f;
 				for (uint32 q = 0u; q < nq; ++q) {
@@ -184,8 +198,9 @@ namespace nkentseu {
 				return meilleur;
 			}
 
-			/// Range les `n` meches en groupes (k-moyennes sur les descripteurs) ; `groupe[i]` recoit le numero de la carte,
-			/// de 0 au nombre rendu moins un. Les groupes de moins de MIN_MEMBRES meches sont dissous dans leurs voisins.
+			/// Range les `n` meches en groupes (k-moyennes sur les descripteurs) ; `groupe[i]` recoit le numero de la
+			/// carte, de 0 au nombre rendu moins un. Les groupes de moins de MIN_MEMBRES meches sont dissous dans leurs
+			/// voisins.
 			uint32 Regrouper(const NkVector<float32> &desc, uint32 n, uint32 K, NkVector<uint32> &groupe) {
 				// les meches d'entrainement : une sur `pas`, dans l'ordre du fichier
 				const uint32 pas = n > ENTRAINEMENT ? (n + ENTRAINEMENT - 1u) / ENTRAINEMENT : 1u;
@@ -199,8 +214,8 @@ namespace nkentseu {
 					return 0u;
 				NkVector<float32> centres;
 				centres.Resize((usize)K * D, 0.f);
-				// les graines : la meche dont la RACINE est la plus eloignee des graines deja posees (la premiere en cas
-				// d'egalite). (25/12, banc_cartes1) Sur les quatre points, les graines allaient aux meches extremes
+				// les graines : la meche dont la RACINE est la plus eloignee des graines deja posees (la premiere en
+				// cas d'egalite). (25/12, banc_cartes1) Sur les quatre points, les graines allaient aux meches extremes
 				// (pointes des bouclees) : bouclee, 185 groupes de moins de 8 meches dissous, 415 cartes pour 600. Les
 				// racines couvrent le cuir chevelu sans valeur aberrante : les graines s'y repartissent.
 				NkVector<float32> dmin;
@@ -286,9 +301,12 @@ namespace nkentseu {
 							  c[2] * v.x + c[4] * v.y + c[5] * v.z);
 			}
 
-			NkCsV3 Projeter(const NkCsV3 &v, const NkCsV3 &t) { return v - t * NkCsDot(v, t); }
+			NkCsV3 Projeter(const NkCsV3 &v, const NkCsV3 &t) {
+				return v - t * NkCsDot(v, t);
+			}
 
-			/// Repousse un sommet entre dans le corps (ou a moins de MARGE de sa peau) le long de la normale de la peau.
+			/// Repousse un sommet entre dans le corps (ou a moins de MARGE de sa peau) le long de la normale de la
+			/// peau.
 			bool Pousser(const NkCsMaillage &m, NkCsV3 &p) {
 				bool bouge = false;
 				for (uint32 n = 0u; n < 4u; ++n) {
@@ -363,8 +381,9 @@ namespace nkentseu {
 			NkVector<float32> cumul, lisse;
 
 			// 1. les meches reechantillonnees, et leurs descripteurs (points 0, S/3, 2S/3, S-1)
-			// ech : la ligne du milieu et le regroupement (meches lissees) ; echBrut : la largeur (les boucles y sont, la
-			// carte doit les contenir : banc_cartes3, ondulee lissee, C8 a 0,56 avec la largeur tiree des meches lissees)
+			// ech : la ligne du milieu et le regroupement (meches lissees) ; echBrut : la largeur (les boucles y sont,
+			// la carte doit les contenir : banc_cartes3, ondulee lissee, C8 a 0,56 avec la largeur tiree des meches
+			// lissees)
 			NkVector<NkCsV3> ech, echBrut;
 			ech.Resize((usize)n * S);
 			echBrut.Resize((usize)n * S);
@@ -509,7 +528,8 @@ namespace nkentseu {
 			}
 			rapport /= (float32)K;
 
-			// 4. les tuiles : des pixels a peu pres carres dans le repere de la carte (hauteur / largeur = rapport moyen)
+			// 4. les tuiles : des pixels a peu pres carres dans le repere de la carte (hauteur / largeur = rapport
+			// moyen)
 			uint32 cols = (uint32)math::NkCeil(math::NkSqrt((float32)K * rapport));
 			cols = cols < 1u ? 1u : (cols > K ? K : cols);
 			const uint32 rows = (K + cols - 1u) / cols;
@@ -572,7 +592,7 @@ namespace nkentseu {
 						if (k > 0u) {
 							const float32 dx = px - px0, dy = py - py0;
 							const float32 mx = (dx < 0.f ? -dx : dx) > (dy < 0.f ? -dy : dy) ? (dx < 0.f ? -dx : dx)
-																							  : (dy < 0.f ? -dy : dy);
+																							 : (dy < 0.f ? -dy : dy);
 							pasT = (uint32)math::NkCeil(mx);
 							pasT = pasT < 1u ? 1u : pasT;
 						}
@@ -669,13 +689,14 @@ namespace nkentseu {
 				for (uint32 j = 0u; j < S; ++j)
 					for (uint32 cote = 0u; cote < 2u; ++cote) {
 						const NkCsV3 &v = sommets[((usize)S * g + j) * 2u + cote];
-						NkSnprintf(ligne, sizeof(ligne), "v %.6f %.6f %.6f\n", (float64)v.x, (float64)v.y, (float64)v.z);
+						NkSnprintf(ligne, sizeof(ligne), "v %.6f %.6f %.6f\n", (float64)v.x, (float64)v.y,
+								   (float64)v.z);
 						Texte(obj, ligne);
 					}
 				for (uint32 j = 0u; j < S; ++j) {
 					const float32 v = vHaut - (vHaut - vBas) * (float32)j / (float32)(S - 1u);
-					NkSnprintf(ligne, sizeof(ligne), "vt %.7f %.7f\nvt %.7f %.7f\n", (float64)u0, (float64)v, (float64)u1,
-							   (float64)v);
+					NkSnprintf(ligne, sizeof(ligne), "vt %.7f %.7f\nvt %.7f %.7f\n", (float64)u0, (float64)v,
+							   (float64)u1, (float64)v);
 					Texte(obj, ligne);
 				}
 				const uint32 o = g * S * 2u + 1u; // les indices de l'OBJ commencent a 1

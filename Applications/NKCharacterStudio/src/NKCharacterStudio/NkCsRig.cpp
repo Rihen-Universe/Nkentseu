@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsRig.cpp
  * @brief Le rig de chaque identite (06/12/2026) : voir NkCsRig.h. Sans la bibliotheque standard (regle de Rodolf).
@@ -143,8 +146,8 @@ namespace nkentseu {
 				sortie.start.PushBack((uint32)sortie.vertices.Size());
 			}
 #endif
-			// v2 : tous les os ensemble (la partition de l'unite reste exacte), un sommet n'est lisse que si l'une de ses
-			// aretes porte une pente de poids > `pente` (par unite de `sommets`) ; pente <= 0 : partout (= la v1)
+			// v2 : tous les os ensemble (la partition de l'unite reste exacte), un sommet n'est lisse que si l'une de
+			// ses aretes porte une pente de poids > `pente` (par unite de `sommets`) ; pente <= 0 : partout (= la v1)
 			uint32 nb = nos;
 			NkVector<float64> F, H;
 			F.Resize((usize)nb * nv);

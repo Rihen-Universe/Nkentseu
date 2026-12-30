@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsVisage.cpp
  * @brief Le visage parametrique (voir NkCsVisage.h).
@@ -60,7 +63,8 @@ namespace nkentseu {
 
 			/// (25/11, nkcharacter-visage-2) la subdivision PAR-DESSUS la cage, si le .nkchar la demande : la cage
 			/// `sortie` reste ecrite telle quelle ; la surface lissee va dans `sortie`.lisse.obj (et les yeux, s'ils
-			/// existent, `sortie`.yeux.obj -> `sortie`.yeux.lisse.obj). `r` : le code de la source (rien si elle a echoue).
+			/// existent, `sortie`.yeux.obj -> `sortie`.yeux.lisse.obj). `r` : le code de la source (rien si elle a
+			/// echoue).
 			int32 Lisser(const geometry::NkGeoCharacter &p, const char *sortie, int32 r) {
 				if (r != 0 || p.subdivision == 0u)
 					return r;
@@ -90,7 +94,8 @@ namespace nkentseu {
 			}
 			NkString td;
 			geometry::NkGeoDefinitions d;
-			if (!Lire(p.definitions, td) || !geometry::NkGeoReadDefinitions(td.Data(), td.Length(), d, pq, sizeof(pq))) {
+			if (!Lire(p.definitions, td) ||
+				!geometry::NkGeoReadDefinitions(td.Data(), td.Length(), d, pq, sizeof(pq))) {
 				NkPrintfOutput("[visage] ECHEC : definitions %s : %s\n", p.definitions, pq[0] ? pq : "illisibles");
 				return 2;
 			}
@@ -117,14 +122,15 @@ namespace nkentseu {
 			NkString texte;
 			if (p.source == 'B') {
 				// les reglages de MakeHuman : une macro repart de son neutre ; un modificateur part de 0
-				const float32 neutre[avatar::kNkAvMhMacros] = {25.f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f,
+				const float32 neutre[avatar::kNkAvMhMacros] = {25.f, 0.5f, 0.5f,	  0.5f,		 0.5f,	   0.5f,
 															   0.5f, 0.5f, 1.f / 3.f, 1.f / 3.f, 1.f / 3.f};
 				float32 macro[avatar::kNkAvMhMacros];
 				for (uint32 k = 0; k < avatar::kNkAvMhMacros; ++k)
 					macro[k] = neutre[k];
-				texte.Append("# NKCharacter Studio : reglages MakeHuman tires du .nkchar (ecrits pour la trace)\nlimite 4\n");
-				// (25/11, nkcharacter-visage-4) `globe_borne <b>` : la ligne du .nkchar (gardee par NKGeometry comme ligne
-				// inconnue) elargit la borne du globe qui grandit avec la paupiere (NkAvMhPersonnage::globeBorne)
+				texte.Append(
+					"# NKCharacter Studio : reglages MakeHuman tires du .nkchar (ecrits pour la trace)\nlimite 4\n");
+				// (25/11, nkcharacter-visage-4) `globe_borne <b>` : la ligne du .nkchar (gardee par NKGeometry comme
+				// ligne inconnue) elargit la borne du globe qui grandit avec la paupiere (NkAvMhPersonnage::globeBorne)
 				for (usize i = 0; i < p.unknownLines.Size(); ++i) {
 					const char *li = p.unknownLines[i].CStr();
 					const char *mot = "globe_borne ";
@@ -228,13 +234,15 @@ namespace nkentseu {
 						float32 f;
 						uint32 u;
 				} x, y;
+
 				x.f = a.values[i].v;
 				y.f = b.values[i].v;
 				ok = Egal(a.values[i].id, b.values[i].id) && x.u == y.u;
 				bits += ok ? 1u : 0u;
 			}
-			NkPrintfOutput("[nkchar] aller-retour %s -> %s : %u valeurs identiques au bit, %u lignes inconnues gardees : %s\n",
-						   fnkchar, copie, (unsigned)bits, (unsigned)a.unknownLines.Size(), ok ? "VERT" : "ROUGE");
+			NkPrintfOutput(
+				"[nkchar] aller-retour %s -> %s : %u valeurs identiques au bit, %u lignes inconnues gardees : %s\n",
+				fnkchar, copie, (unsigned)bits, (unsigned)a.unknownLines.Size(), ok ? "VERT" : "ROUGE");
 			return ok ? 0 : 1;
 		}
 

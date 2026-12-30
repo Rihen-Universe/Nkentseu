@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsMeches.cpp
  * @brief Les cheveux en meches proceduraux (voir NkCsMeches.h : la chaine, le format, les sources).
@@ -27,18 +30,25 @@ namespace nkentseu {
 			constexpr float32 kDeg = kPi / 180.f;
 
 			// ---------------------------------------------------------------------------------------------------------
-			// le hasard reproductible (SplitMix64, Steele, Lea, Flood 2014, domaine public) : la meme graine, le meme fichier
+			// le hasard reproductible (SplitMix64, Steele, Lea, Flood 2014, domaine public) : la meme graine, le meme
+			// fichier
 			struct Alea {
-				uint64 s;
-				explicit Alea(uint64 g) : s(g * 0x9E3779B97F4A7C15ull + 0x632BE59BD9B4E019ull) {}
-				uint64 Suivant() {
-					uint64 z = (s += 0x9E3779B97F4A7C15ull);
-					z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
-					z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
-					return z ^ (z >> 31);
-				}
-				/// uniforme dans [0 ; 1[
-				float32 Unif() { return (float32)((float64)(Suivant() >> 40) * (1.0 / 16777216.0)); }
+					uint64 s;
+
+					explicit Alea(uint64 g) : s(g * 0x9E3779B97F4A7C15ull + 0x632BE59BD9B4E019ull) {
+					}
+
+					uint64 Suivant() {
+						uint64 z = (s += 0x9E3779B97F4A7C15ull);
+						z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+						z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+						return z ^ (z >> 31);
+					}
+
+					/// uniforme dans [0 ; 1[
+					float32 Unif() {
+						return (float32)((float64)(Suivant() >> 40) * (1.0 / 16777216.0));
+					}
 			};
 
 			bool Egal(const char *a, const char *b) {
@@ -52,7 +62,9 @@ namespace nkentseu {
 			}
 
 			/// La mutation demandee par NK_CS_MECHES_MUTATION (contre-epreuves de criteres_meches.json).
-			bool Mutation(const char *nom) { return Egal(env::GetEnvVar("NK_CS_MECHES_MUTATION"), nom); }
+			bool Mutation(const char *nom) {
+				return Egal(env::GetEnvVar("NK_CS_MECHES_MUTATION"), nom);
+			}
 
 			float32 Lisse(float32 t) {
 				t = t < 0.f ? 0.f : (t > 1.f ? 1.f : t);
@@ -62,8 +74,8 @@ namespace nkentseu {
 			// ---------------------------------------------------------------------------------------------------------
 			// 1. le repere du crane (voir l'en-tete)
 			struct Crane {
-				float32 cx = 0.f, cz = 0.f, ax = 0.1f, az = 0.1f, ys = 0.f, ay = 0.09f;
-				bool retourne = false; // mutation « visage »
+					float32 cx = 0.f, cz = 0.f, ax = 0.1f, az = 0.1f, ys = 0.f, ay = 0.09f;
+					bool retourne = false; // mutation « visage »
 			};
 
 			bool RepereCrane(const NkCsMaillage &m, Crane &c) {
@@ -115,7 +127,7 @@ namespace nkentseu {
 				const float32 a = math::NkFabs(phi);
 				const float32 az[7] = {0.f, 40.f, 68.f, 78.f, 88.f, 115.f, 180.f};
 				const float32 el[7] = {k.ligneFront, k.ligneTempe, k.ligneCote, k.ligneCote - k.pattes,
-									   k.ligneCote, k.ligneCote, k.ligneNuque};
+									   k.ligneCote,	 k.ligneCote,  k.ligneNuque};
 				for (uint32 i = 0u; i + 1u < 7u; ++i) {
 					if (a <= az[i + 1u]) {
 						const float32 t = (a - az[i]) / (az[i + 1u] - az[i]);
@@ -160,7 +172,8 @@ namespace nkentseu {
 				return NkCsNorme(t, NkCsV3(0.f, 0.f, -1.f));
 			}
 
-			/// Repousse q hors du corps a la distance `marge` (si q est dedans ou plus pres que la marge). Vrai si deplace.
+			/// Repousse q hors du corps a la distance `marge` (si q est dedans ou plus pres que la marge). Vrai si
+			/// deplace.
 			bool Repousser(const NkCsMaillage &m, NkCsV3 &q, float32 marge, float32 rayon) {
 				const NkCsProche pr = m.PlusProche(q, rayon);
 				if (!pr.trouve)
@@ -173,16 +186,17 @@ namespace nkentseu {
 			}
 
 			/// (24/12) LE VISAGE DEGAGE : la zone que les lignes moyennes contournent. Le bord en azimut
-			/// (degres) laisse 15 degres a la boucle de l'ondulee (12 mm a 8 cm de l'axe), a la spline et a la collision
-			/// finale avant la zone du banc (30) ; sa hauteur va d'un fondu au-dessus de la ligne du front (la frange
-			/// part de cote des la racine) a kBasVisage sous le repere (le haut de la poitrine). Premiere version : bord a
-			/// 40 degres, haut a la ligne du front ; banc_meches5 : ondulee encore a 6,9 %, points a 25-30 degres.
+			/// (degres) laisse 15 degres a la boucle de l'ondulee (12 mm a 8 cm de l'axe), a la spline et a la
+			/// collision finale avant la zone du banc (30) ; sa hauteur va d'un fondu au-dessus de la ligne du front
+			/// (la frange part de cote des la racine) a kBasVisage sous le repere (le haut de la poitrine). Premiere
+			/// version : bord a 40 degres, haut a la ligne du front ; banc_meches5 : ondulee encore a 6,9 %, points a
+			/// 25-30 degres.
 			constexpr float32 kAzVisage = 45.f;
 			constexpr float32 kBasVisage = 0.25f;
 
-			/// Si p est dans la zone du visage (|azimut| < kAzVisage, sous la ligne du front, au-dessus de kBasVisage), le
-			/// tourne autour de l'axe vertical du crane jusqu'au bord, du cote donne, a la meme distance de l'axe (dans
-			/// l'ellipse du repere) et a la meme hauteur. Renvoie le deplacement (0 hors de la zone).
+			/// Si p est dans la zone du visage (|azimut| < kAzVisage, sous la ligne du front, au-dessus de kBasVisage),
+			/// le tourne autour de l'axe vertical du crane jusqu'au bord, du cote donne, a la meme distance de l'axe
+			/// (dans l'ellipse du repere) et a la meme hauteur. Renvoie le deplacement (0 hors de la zone).
 			float32 DegagerVisage(const NkCsCoiffure &k, const Crane &c, float32 cote, NkCsV3 &p) {
 				if (p.y < c.ys - kBasVisage)
 					return 0.f;
@@ -199,9 +213,10 @@ namespace nkentseu {
 				return NkCsLong(p - avant);
 			}
 
-			/// (24/12) Un point porte au bord du visage peut tomber dans la pommette : on le sort en s'eloignant de l'axe du
-			/// crane (et non le long de la normale, qui au bord de la pommette regarde en avant et le ramenerait devant le
-			/// visage ; banc_meches6 : ondulee, points revenus a 29 degres a hauteur des yeux), a `marge` de la peau.
+			/// (24/12) Un point porte au bord du visage peut tomber dans la pommette : on le sort en s'eloignant de
+			/// l'axe du crane (et non le long de la normale, qui au bord de la pommette regarde en avant et le
+			/// ramenerait devant le visage ; banc_meches6 : ondulee, points revenus a 29 degres a hauteur des yeux), a
+			/// `marge` de la peau.
 			void SortirRadial(const NkCsMaillage &m, const Crane &c, NkCsV3 &p, float32 marge, float32 rayon) {
 				for (uint32 n = 0u; n < 4u; ++n) {
 					const NkCsProche pr = m.PlusProche(p, rayon);
@@ -215,16 +230,18 @@ namespace nkentseu {
 			// ---------------------------------------------------------------------------------------------------------
 			// l'ecriture (un tampon d'octets)
 			struct Octets {
-				NkVector<char> o;
-				void Ajouter(const void *d, usize n) {
-					const char *c = (const char *)d;
-					for (usize i = 0u; i < n; ++i)
-						o.PushBack(c[i]);
-				}
-				void Texte(const char *s) {
-					while (*s)
-						o.PushBack(*s++);
-				}
+					NkVector<char> o;
+
+					void Ajouter(const void *d, usize n) {
+						const char *c = (const char *)d;
+						for (usize i = 0u; i < n; ++i)
+							o.PushBack(c[i]);
+					}
+
+					void Texte(const char *s) {
+						while (*s)
+							o.PushBack(*s++);
+					}
 			};
 
 			bool Ecrire(const char *chemin, const NkVector<char> &o) {
@@ -237,7 +254,8 @@ namespace nkentseu {
 				return ecrit == n;
 			}
 
-			// la position sur une polyligne a pas regulier, a l'indice fractionnaire t (Catmull-Rom, extremites bornees)
+			// la position sur une polyligne a pas regulier, a l'indice fractionnaire t (Catmull-Rom, extremites
+			// bornees)
 			NkCsV3 CatmullRom(const NkCsV3 *c, uint32 n, float32 t, NkCsV3 *tangente) {
 				if (t < 0.f)
 					t = 0.f;
@@ -324,40 +342,74 @@ namespace nkentseu {
 				}
 				const float32 f = (float32)x;
 				const uint32 e = x > 0.0 ? (uint32)(x + 0.5) : 0u;
-				if (Egal(cle, "ligne_front")) c.ligneFront = f;
-				else if (Egal(cle, "ligne_tempe")) c.ligneTempe = f;
-				else if (Egal(cle, "ligne_cote")) c.ligneCote = f;
-				else if (Egal(cle, "pattes")) c.pattes = f;
-				else if (Egal(cle, "ligne_nuque")) c.ligneNuque = f;
-				else if (Egal(cle, "fondu")) c.fondu = f;
-				else if (Egal(cle, "densite")) c.densite = f;
-				else if (Egal(cle, "longueur")) c.longueur = f;
-				else if (Egal(cle, "variation")) c.variation = f;
-				else if (Egal(cle, "gravite")) c.gravite = f;
-				else if (Egal(cle, "soulevement")) c.soulevement = f;
-				else if (Egal(cle, "volume")) c.volume = f;
-				else if (Egal(cle, "guides")) c.guides = e;
-				else if (Egal(cle, "segments")) c.segments = e;
-				else if (Egal(cle, "touffes")) c.touffes = e;
-				else if (Egal(cle, "force_touffes")) c.forceTouffes = f;
-				else if (Egal(cle, "touffes_fines")) c.touffesFines = f;
-				else if (Egal(cle, "rayon_boucle")) c.rayonBoucle = f;
-				else if (Egal(cle, "pas_boucle")) c.pasBoucle = f;
-				else if (Egal(cle, "coherence")) c.coherence = f;
-				else if (Egal(cle, "frisottis")) c.frisottis = f;
-				else if (Egal(cle, "meches_folles")) c.mechesFolles = f;
-				else if (Egal(cle, "epaisseur")) c.epaisseur = f;
-				else if (Egal(cle, "eumelanine")) c.eumelanine = f;
-				else if (Egal(cle, "pheomelanine")) c.pheomelanine = f;
-				else if (Egal(cle, "variation_couleur")) c.variationCouleur = f;
-				else if (Egal(cle, "gris")) c.gris = f;
-				else if (Egal(cle, "graine")) c.graine = e;
-				else if (Egal(cle, "nattes")) c.nattes = e;
-				else if (Egal(cle, "natte_type")) c.natteType = e;
-				else if (Egal(cle, "largeur_natte")) c.braidWidth = f;
-				else if (Egal(cle, "pas_natte")) c.braidStep = f;
-				else if (Egal(cle, "affinement_natte")) c.affinementNatte = f;
-				else if (Egal(cle, "queue_natte")) c.queueNatte = f;
+				if (Egal(cle, "ligne_front"))
+					c.ligneFront = f;
+				else if (Egal(cle, "ligne_tempe"))
+					c.ligneTempe = f;
+				else if (Egal(cle, "ligne_cote"))
+					c.ligneCote = f;
+				else if (Egal(cle, "pattes"))
+					c.pattes = f;
+				else if (Egal(cle, "ligne_nuque"))
+					c.ligneNuque = f;
+				else if (Egal(cle, "fondu"))
+					c.fondu = f;
+				else if (Egal(cle, "densite"))
+					c.densite = f;
+				else if (Egal(cle, "longueur"))
+					c.longueur = f;
+				else if (Egal(cle, "variation"))
+					c.variation = f;
+				else if (Egal(cle, "gravite"))
+					c.gravite = f;
+				else if (Egal(cle, "soulevement"))
+					c.soulevement = f;
+				else if (Egal(cle, "volume"))
+					c.volume = f;
+				else if (Egal(cle, "guides"))
+					c.guides = e;
+				else if (Egal(cle, "segments"))
+					c.segments = e;
+				else if (Egal(cle, "touffes"))
+					c.touffes = e;
+				else if (Egal(cle, "force_touffes"))
+					c.forceTouffes = f;
+				else if (Egal(cle, "touffes_fines"))
+					c.touffesFines = f;
+				else if (Egal(cle, "rayon_boucle"))
+					c.rayonBoucle = f;
+				else if (Egal(cle, "pas_boucle"))
+					c.pasBoucle = f;
+				else if (Egal(cle, "coherence"))
+					c.coherence = f;
+				else if (Egal(cle, "frisottis"))
+					c.frisottis = f;
+				else if (Egal(cle, "meches_folles"))
+					c.mechesFolles = f;
+				else if (Egal(cle, "epaisseur"))
+					c.epaisseur = f;
+				else if (Egal(cle, "eumelanine"))
+					c.eumelanine = f;
+				else if (Egal(cle, "pheomelanine"))
+					c.pheomelanine = f;
+				else if (Egal(cle, "variation_couleur"))
+					c.variationCouleur = f;
+				else if (Egal(cle, "gris"))
+					c.gris = f;
+				else if (Egal(cle, "graine"))
+					c.graine = e;
+				else if (Egal(cle, "nattes"))
+					c.nattes = e;
+				else if (Egal(cle, "natte_type"))
+					c.natteType = e;
+				else if (Egal(cle, "largeur_natte"))
+					c.braidWidth = f;
+				else if (Egal(cle, "pas_natte"))
+					c.braidStep = f;
+				else if (Egal(cle, "affinement_natte"))
+					c.affinementNatte = f;
+				else if (Egal(cle, "queue_natte"))
+					c.queueNatte = f;
 				else {
 					NkPrintfOutput("[meches] ECHEC : %s ligne %u : cle inconnue (%s)\n", chemin, L.number, cle);
 					return false;
@@ -415,10 +467,10 @@ namespace nkentseu {
 		}
 
 		// =============================================================================================================
-		// (24/12) le coeur de --meches, separe de la lecture et de l'ecriture des fichiers pour que la fenetre du studio
-		// l'appelle sur le corps qu'elle vient de construire (le code de la chaine n'a pas change)
+		// (24/12) le coeur de --meches, separe de la lecture et de l'ecriture des fichiers pour que la fenetre du
+		// studio l'appelle sur le corps qu'elle vient de construire (le code de la chaine n'a pas change)
 		bool NkCsPushStrands(NkCsMaillage &m, const NkCsCoiffure &k, NkCsMechesCalculees &out, char *pq, uint32 cap,
-							   NkCsNattesInfo *nattes) {
+							 NkCsNattesInfo *nattes) {
 			Crane c;
 			if (!RepereCrane(m, c)) {
 				NkSnprintf(pq, cap, "pas de crane lisible a 9 cm sous le sommet");
@@ -427,7 +479,8 @@ namespace nkentseu {
 			const bool sansCollision = Mutation("collision");
 			const bool sansGravite = Mutation("gravite");
 			const float32 Lg = k.longueur * (1.f + k.variation);
-			// la grille couvre ce que les meches peuvent toucher : du sommet jusqu'a la longueur la plus grande (+ 10 cm)
+			// la grille couvre ce que les meches peuvent toucher : du sommet jusqu'a la longueur la plus grande (+ 10
+			// cm)
 			m.Grille(0.015f, m.bmax.y - Lg - 0.30f);
 			Alea A((uint64)k.graine);
 
@@ -487,7 +540,8 @@ namespace nkentseu {
 				return false;
 			}
 
-			// ---- (25/12, lot 3) les nattes : les racines sont tressees (NkCsNattes.cpp) au lieu des guides et des boucles
+			// ---- (25/12, lot 3) les nattes : les racines sont tressees (NkCsNattes.cpp) au lieu des guides et des
+			// boucles
 			if (k.nattes > 0u) {
 				NkCsBraidSettings rg;
 				rg.count = k.nattes;
@@ -660,10 +714,10 @@ namespace nkentseu {
 			// la longueur exacte segment par segment, puis la collision des lignes moyennes
 			// (24/12 vers 10 h 50) ENTRE LES DEUX, LE VISAGE DEGAGE. Des meches de la ligne du front
 			// tombaient droit devant le visage (planche3 ; banc M11 : 3,5 % des meches de la raide, 7,4 % de l'ondulee,
-			// 3,1 % de la bouclee) : une meche pres de la raie melange des guides des deux cotes (l'interpolation, puis les
-			// touffes) et la moyenne descend tout droit ; M2 ne regardait que les racines. Un point entre dans la zone est
-			// porte au bord, du cote de sa racine ; le segment s'allonge d'autant (la meche passe a cote du visage). La
-			// collision cherche ensuite la peau a cette distance de plus. Lignes d'avant, dans la boucle :
+			// 3,1 % de la bouclee) : une meche pres de la raie melange des guides des deux cotes (l'interpolation, puis
+			// les touffes) et la moyenne descend tout droit ; M2 ne regardait que les racines. Un point entre dans la
+			// zone est porte au bord, du cote de sa racine ; le segment s'allonge d'autant (la meche passe a cote du
+			// visage). La collision cherche ensuite la peau a cette distance de plus. Lignes d'avant, dans la boucle :
 			//   q[s] = q[s - 1u] + d * l;
 			//   if (!sansCollision) Repousser(m, q[s], 0.0008f, l + 0.004f);
 			const bool sansDegagement = Mutation("degager");
@@ -686,7 +740,8 @@ namespace nkentseu {
 				}
 			}
 
-			// ---- 6. les boucles, l'echantillonnage fin, la collision finale ; 7. la matiere --------------------------
+			// ---- 6. les boucles, l'echantillonnage fin, la collision finale ; 7. la matiere
+			// --------------------------
 			const bool boucle = k.rayonBoucle > 0.f && k.pasBoucle > 0.f;
 			const float32 rayon = k.rayonBoucle * (Mutation("boucle") ? 2.f : 1.f);
 			NkVector<uint32> nbp;
@@ -705,8 +760,9 @@ namespace nkentseu {
 				if (reste)
 					++mpts;
 				// la phase : partagee par la touffe selon la coherence
-				const float32 phase = (k.touffes > 0u && !phaseTouffe.IsEmpty() ? phaseTouffe[touffe[i]] : 0.f) * k.coherence +
-									  2.f * kPi * A.Unif() * (1.f - k.coherence);
+				const float32 phase =
+					(k.touffes > 0u && !phaseTouffe.IsEmpty() ? phaseTouffe[touffe[i]] : 0.f) * k.coherence +
+					2.f * kPi * A.Unif() * (1.f - k.coherence);
 				// le frisottis et les meches folles : tires par meche
 				const float32 k1 = 2.f * kPi * (2.f + 3.f * A.Unif()) / L, b1 = 2.f * kPi * A.Unif();
 				const float32 k2 = 2.f * kPi * (2.f + 3.f * A.Unif()) / L, b2 = 2.f * kPi * A.Unif();
@@ -742,22 +798,23 @@ namespace nkentseu {
 							P += ef * (0.3f * L * a * a);
 						}
 						// (24/12) LA RECHERCHE DE LA PEAU COUVRE L'ECART AJOUTE. La boucle (jusqu'a 12 mm
-						// pour l'ondulee), le frisottis et la meche folle ecartent le point de la ligne moyenne, deja sortie du
-						// corps : un point enfonce de plus de 4 mm n'etait pas trouve par PlusProche (rayon 4 mm) et restait
-						// dedans (banc_meches2 : M3 jusqu'a -25 mm, 2,7 % des points de l'ondulee sous -0,5 mm). Le rayon
-						// est maintenant 4 mm + l'ecart. Ligne d'avant : Repousser(m, P, 0.0008f, 0.004f);
-						// (24/12 vers 08 h 50) + LA CORDE DE LA SPLINE : entre deux points de controle sortis du corps, la
-						// ligne moyenne interpolee coupe un creux (sous le menton, homme_africain raide_longue : -11 mm,
-						// diag_m3) ; elle s'en ecarte d'environ un demi-pas au plus. Ligne d'avant :
-						// Repousser(m, P, 0.0008f, 0.004f + NkCsLong(P - P0));
-						// (24/12 vers 11 h 20) le demi-pas REEL du segment de la ligne moyenne : le degagement du visage
-						// allonge des segments (une corde de plusieurs cm coupait le front : -16 mm, banc_meches6).
-						// Ligne d'avant : Repousser(m, P, 0.0008f, 0.004f + NkCsLong(P - P0) + 0.5f * pasC);
+						// pour l'ondulee), le frisottis et la meche folle ecartent le point de la ligne moyenne, deja
+						// sortie du corps : un point enfonce de plus de 4 mm n'etait pas trouve par PlusProche (rayon 4
+						// mm) et restait dedans (banc_meches2 : M3 jusqu'a -25 mm, 2,7 % des points de l'ondulee sous
+						// -0,5 mm). Le rayon est maintenant 4 mm + l'ecart. Ligne d'avant : Repousser(m, P, 0.0008f,
+						// 0.004f); (24/12 vers 08 h 50) + LA CORDE DE LA SPLINE : entre deux points de controle sortis
+						// du corps, la ligne moyenne interpolee coupe un creux (sous le menton, homme_africain
+						// raide_longue : -11 mm, diag_m3) ; elle s'en ecarte d'environ un demi-pas au plus. Ligne
+						// d'avant : Repousser(m, P, 0.0008f, 0.004f + NkCsLong(P - P0)); (24/12 vers 11 h 20) le
+						// demi-pas REEL du segment de la ligne moyenne : le degagement du visage allonge des segments
+						// (une corde de plusieurs cm coupait le front : -16 mm, banc_meches6). Ligne d'avant :
+						// Repousser(m, P, 0.0008f, 0.004f + NkCsLong(P - P0) + 0.5f * pasC);
 						if (!sansCollision) {
 							uint32 i0 = (uint32)(s / pasC);
 							i0 = i0 < ns ? i0 : ns - 1u;
 							const float32 demi = 0.5f * NkCsLong(q[i0 + 1u] - q[i0]);
-							Repousser(m, P, 0.0008f, 0.004f + NkCsLong(P - P0) + (demi > 0.5f * pasC ? demi : 0.5f * pasC));
+							Repousser(m, P, 0.0008f,
+									  0.004f + NkCsLong(P - P0) + (demi > 0.5f * pasC ? demi : 0.5f * pasC));
 						}
 					} else {
 						P = rac[i];
@@ -808,7 +865,8 @@ namespace nkentseu {
 			return Ecrire(chemin, b.o);
 		}
 
-		// (25/12) Deplace tel quel de NkCsApercu.cpp (LireMeches, espace anonyme) : l'apercu et les cartes lisent par ici.
+		// (25/12) Deplace tel quel de NkCsApercu.cpp (LireMeches, espace anonyme) : l'apercu et les cartes lisent par
+		// ici.
 		bool NkCsLireMeches(const char *chemin, NkCsMechesLues &m) {
 			NkFile f(chemin, NkFileMode::NK_FileMode_Read_Binary);
 			if (!f.IsOpen())
@@ -884,7 +942,8 @@ namespace nkentseu {
 			// (24/12) l'ecriture du .nkmeches est passee dans NkCsEcrireMeches (la fenetre du studio
 			// ecrit le meme format) ; le code d'ici, deplace tel quel :
 			//   Octets b; b.Texte("NKMECHES"); const uint32 ent[3] = {1u, N, P}; b.Ajouter(ent, sizeof(ent));
-			//   b.Ajouter(nbp.Data(), N * 4); b.Ajouter(r.attributs.Data(), ...); b.Ajouter(pts.Data(), ...); Ecrire(sortie, b.o)
+			//   b.Ajouter(nbp.Data(), N * 4); b.Ajouter(r.attributs.Data(), ...); b.Ajouter(pts.Data(), ...);
+			//   Ecrire(sortie, b.o)
 			if (!NkCsEcrireMeches(sortie, r)) {
 				NkPrintfOutput("[meches] ECHEC : %s non ecrit\n", sortie);
 				return 2;
@@ -912,8 +971,8 @@ namespace nkentseu {
 				char ligne[160];
 				t.Texte("# NKCharacter Studio : meches (une ligne l par meche)\n");
 				for (uint32 v = 0u; v < P; ++v) {
-					NkSnprintf(ligne, sizeof(ligne), "v %.6f %.6f %.6f\n", (float64)pts[3u * v], (float64)pts[3u * v + 1u],
-							   (float64)pts[3u * v + 2u]);
+					NkSnprintf(ligne, sizeof(ligne), "v %.6f %.6f %.6f\n", (float64)pts[3u * v],
+							   (float64)pts[3u * v + 1u], (float64)pts[3u * v + 2u]);
 					t.Texte(ligne);
 				}
 				uint32 base = 1u;
@@ -931,11 +990,12 @@ namespace nkentseu {
 					return 2;
 				}
 			}
-			NkPrintfOutput("[meches] %s : %u meches, %u guides, %u points ; cuir chevelu %.1f cm2 (densite 1) sur %.1f cm2 "
-						   "candidats ; crane cx %.4f cz %.4f ax %.4f az %.4f ys %.4f%s\n",
-						   sortie, N, G, P, (float64)(r.aireUtile * 1e4f), (float64)(r.aire * 1e4f), (float64)r.craneCx,
-						   (float64)r.craneCz, (float64)r.craneAx, (float64)r.craneAz, (float64)r.craneYs,
-						   env::GetEnvVar("NK_CS_MECHES_MUTATION") ? " (MUTATION)" : "");
+			NkPrintfOutput(
+				"[meches] %s : %u meches, %u guides, %u points ; cuir chevelu %.1f cm2 (densite 1) sur %.1f cm2 "
+				"candidats ; crane cx %.4f cz %.4f ax %.4f az %.4f ys %.4f%s\n",
+				sortie, N, G, P, (float64)(r.aireUtile * 1e4f), (float64)(r.aire * 1e4f), (float64)r.craneCx,
+				(float64)r.craneCz, (float64)r.craneAx, (float64)r.craneAz, (float64)r.craneYs,
+				env::GetEnvVar("NK_CS_MECHES_MUTATION") ? " (MUTATION)" : "");
 			return 0;
 		}
 

@@ -1,13 +1,17 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsModeleDetail.h
- * @brief (25/12/2026, lot 4, remarques du coordinateur sur la planche modele4) Le detail des cheveux modelises, tire des
+ * @brief (25/12/2026, lot 4, remarques du coordinateur sur la planche modele4) Le detail des cheveux modelises, tire
+ * des
  * @details memes meches :
- *           - les nattes en tubes, le long des lignes que --meches ecrit dans <meches>_nattes.txt ; le rayon de chaque section
- *             est le 90e centile des distances a la ligne des points de meches de sa tranche (les nattes ne fondent plus en
+ *           - les nattes en tubes, le long des lignes que --meches ecrit dans <meches>_nattes.txt ; le rayon de chaque
+ * section est le 90e centile des distances a la ligne des points de meches de sa tranche (les nattes ne fondent plus en
  *             rideau ni en trainees) ; ces points sont retires du champ de la coque ;
- *           - l'atlas des meches : chaque segment de meche est projete sur le triangle le plus proche de la forme et trace dans
- *             ses UV a la couleur de sa meche (sens, frisure et tissage viennent des meches elles-memes).
- *          Criteres : H12 a H15 de criteres_modelises.json (Tests/agents_14-10/nkavatar_createur), ecrits avant ce code.
+ *           - l'atlas des meches : chaque segment de meche est projete sur le triangle le plus proche de la forme et
+ * trace dans ses UV a la couleur de sa meche (sens, frisure et tissage viennent des meches elles-memes). Criteres : H12
+ * a H15 de criteres_modelises.json (Tests/agents_14-10/nkavatar_createur), ecrits avant ce code.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -23,9 +27,9 @@ namespace nkentseu {
 
 		/// Les lignes des nattes : largeur et points de chaque ligne.
 		struct NkCsLignesNattes {
-			NkVector<float32> largeur;
-			NkVector<uint32> debut; ///< premier point de chaque ligne, puis le total
-			NkVector<NkCsV3> p;
+				NkVector<float32> largeur;
+				NkVector<uint32> debut; ///< premier point de chaque ligne, puis le total
+				NkVector<NkCsV3> p;
 		};
 
 		/// Lit les lignes de <meches>_nattes.txt (« natte g largeur L pas P ligne M collee C », puis M points) ; les
@@ -35,9 +39,9 @@ namespace nkentseu {
 		/// Les tubes : sommets, normales, directions des cheveux, uv (u dans [0,5 ; 1] : une bande par natte),
 		/// triangles (indices dans ces sommets).
 		struct NkCsTubes {
-			NkVector<NkCsV3> v, n, t;
-			NkVector<float32> uv;
-			NkVector<uint32> tri;
+				NkVector<NkCsV3> v, n, t;
+				NkVector<float32> uv;
+				NkVector<uint32> tri;
 		};
 
 		/// Le pas des sections des tubes (metres) et leur nombre de cotes.
@@ -71,11 +75,11 @@ namespace nkentseu {
 		/// garde l'ancien compte (traits du texel x epaisseur / cote moyen du texel). Declaration d'avant :
 		///   ..., NkVector<uint8> *alpha, bool lisserDirections = true);
 		/// (27/12, la crepue) `fenetreMonde` (0 : la fenetre de 5 x 5 texels, comme avant) : la largeur, en metres dans
-		/// le monde, de la fenetre du lissage et de la coherence des directions (ses demi-largeurs en texels tirees, rangee
-		/// par rangee, de la taille d'un texel dans le monde, en u et en v) ; `triExclus` (nullptr : aucun) : les
-		/// triangles (1) dont les points de meches les plus proches ne cuisent pas de direction (leur couleur et leur
-		/// couverture comptent) ; personne ne le passe aujourd'hui (essai des nappes separees de la crepue non retenu, la
-		/// raison est dans NkCsModele.cpp), il reste pour un prochain essai. Declaration d'avant :
+		/// le monde, de la fenetre du lissage et de la coherence des directions (ses demi-largeurs en texels tirees,
+		/// rangee par rangee, de la taille d'un texel dans le monde, en u et en v) ; `triExclus` (nullptr : aucun) :
+		/// les triangles (1) dont les points de meches les plus proches ne cuisent pas de direction (leur couleur et
+		/// leur couverture comptent) ; personne ne le passe aujourd'hui (essai des nappes separees de la crepue non
+		/// retenu, la raison est dans NkCsModele.cpp), il reste pour un prochain essai. Declaration d'avant :
 		///   ..., NkVector<uint8> *alpha, bool lisserDirections = true, bool couvertureTexel = false);
 		void NkCsCuireAtlas(const NkCsMechesLues &ml, const NkVector<NkCsV3> &v, const NkVector<uint32> &tri,
 							const NkVector<float32> &uv, uint32 A, NkVector<uint8> &rgb, NkVector<uint8> *dir,

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCsLissage.cpp
  * @brief Le lissage par-dessus la cage (voir NkCsLissage.h).
@@ -112,8 +115,8 @@ namespace nkentseu {
 			m.ToPolygons(ov, od, oc);
 			const uint32 mv = (uint32)ov.Size(), mf = (uint32)od.Size() - 1u;
 
-			// les normales LISSEES : par sommet, la somme des aires vectorielles des faces qui le touchent (eventail depuis
-			// le premier coin : deux fois l'aire vectorielle du polygone), puis normee
+			// les normales LISSEES : par sommet, la somme des aires vectorielles des faces qui le touchent (eventail
+			// depuis le premier coin : deux fois l'aire vectorielle du polygone), puis normee
 			NkVector<float64> n;
 			n.Resize((usize)mv * 3u);
 			for (usize k = 0; k < n.Size(); ++k)
@@ -139,10 +142,11 @@ namespace nkentseu {
 			// l'OBJ : aucun chemin dans l'en-tete (les deux chemins d'une meme cage doivent donner les memes octets)
 			NkString out;
 			char l[192];
-			NkSnprintf(l, sizeof(l),
-					   "# NKCharacter Studio : Catmull-Clark (NkEditMesh), %u niveau(x), par-dessus une cage de %u sommets et "
-					   "%u faces\n",
-					   (unsigned)niveaux, (unsigned)nv, (unsigned)nf);
+			NkSnprintf(
+				l, sizeof(l),
+				"# NKCharacter Studio : Catmull-Clark (NkEditMesh), %u niveau(x), par-dessus une cage de %u sommets et "
+				"%u faces\n",
+				(unsigned)niveaux, (unsigned)nv, (unsigned)nf);
 			out.Append(l);
 			for (uint32 i = 0u; i < mv; ++i) {
 				NkSnprintf(l, sizeof(l), "v %.9g %.9g %.9g\n", (double)ov[i].pos.x, (double)ov[i].pos.y,
@@ -175,8 +179,8 @@ namespace nkentseu {
 			fs.Close();
 			NkPrintfOutput("[subdiviser] cage %u sommets, %u faces (%u quads, %u autres) -> niveau %u : %u sommets, %u "
 						   "faces : %s\n",
-						   (unsigned)nv, (unsigned)nf, (unsigned)quads, (unsigned)autres, (unsigned)niveaux, (unsigned)mv,
-						   (unsigned)mf, sortie);
+						   (unsigned)nv, (unsigned)nf, (unsigned)quads, (unsigned)autres, (unsigned)niveaux,
+						   (unsigned)mv, (unsigned)mf, sortie);
 			return 0;
 		}
 

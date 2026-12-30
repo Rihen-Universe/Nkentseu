@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file main.cpp
  * @brief NKEditMeshHarness — harnais de NON-REGRESSION de NkEditMesh
@@ -55,7 +58,7 @@
 #include "NKEditorKit/NkShortcutTable.h"
 #include "NKContainers/Associative/NkHashMap.h"
 #include "NKContainers/String/NkFormat.h" // formatage TYPE des lignes de mesure
-#include "NKTime/NkChrono.h" // mesure de cout, derriere --perf uniquement
+#include "NKTime/NkChrono.h"			  // mesure de cout, derriere --perf uniquement
 #include "NKLogger/NkLog.h"
 #include "NkBenchRoot.h"
 
@@ -78,7 +81,7 @@ static void MakeCube(NkVector<NkVertex3D> &v, NkVector<uint32> &idx) {
 	idx.Clear();
 	const NkVec3f n[6] = {{0, 0, 1}, {0, 0, -1}, {-1, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
 	const NkVec3f t[6] = {{1, 0, 0}, {-1, 0, 0}, {0, 0, -1}, {0, 0, 1}, {1, 0, 0}, {1, 0, 0}};
-	const NkVec3f p[8] = {{-0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, 0.5f},	{0.5f, 0.5f, 0.5f},	 {-0.5f, 0.5f, 0.5f},
+	const NkVec3f p[8] = {{-0.5f, -0.5f, 0.5f},	 {0.5f, -0.5f, 0.5f},  {0.5f, 0.5f, 0.5f},	{-0.5f, 0.5f, 0.5f},
 						  {-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, -0.5f}, {-0.5f, 0.5f, -0.5f}};
 	const int32 fi[6][4] = {{1, 0, 3, 2}, {4, 5, 6, 7}, {0, 4, 7, 3}, {5, 1, 2, 6}, {3, 7, 6, 2}, {0, 1, 5, 4}};
 	const NkVec2f uvs[4] = {{0, 1}, {1, 1}, {1, 0}, {0, 0}};
@@ -255,9 +258,10 @@ static void Emit(const char *name, const Sig &s) {
 	// changer au maillage — exiger l'egalite binaire ferait echouer le harnais
 	// pour du bruit d'arrondi.
 	if (gLineCount < 512) {
-		snprintf(gLines[gLineCount], 256, "%-34s V=%-6u F=%-6u E=%-6u bord=%-5u nonmanif=%-3u tri=%-6u A=%.4f C=(%.4f,%.4f,%.4f)",
-				 name, s.verts, s.faces, s.edges, s.boundary, s.nonManifold, s.tris, (double)s.area,
-				 (double)s.center.x, (double)s.center.y, (double)s.center.z);
+		snprintf(gLines[gLineCount], 256,
+				 "%-34s V=%-6u F=%-6u E=%-6u bord=%-5u nonmanif=%-3u tri=%-6u A=%.4f C=(%.4f,%.4f,%.4f)", name, s.verts,
+				 s.faces, s.edges, s.boundary, s.nonManifold, s.tris, (double)s.area, (double)s.center.x,
+				 (double)s.center.y, (double)s.center.z);
 		gLineCount++;
 	}
 }
@@ -271,6 +275,7 @@ static void Battery() {
 			const char *name;
 			int32 kind; // 0=cube 1=sphere 2=grille
 	};
+
 	const Prim prims[3] = {{"cube", 0}, {"sphere16", 1}, {"grille4", 2}};
 
 	for (int32 pi = 0; pi < 3; pi++) {
@@ -307,8 +312,8 @@ static void Battery() {
 			NkVector<uint32> fs, fv;
 			m.ToPolygons(pv, fs, fv);
 			NkEditMesh m2;
-			m2.BuildFromPolygons(pv.Data(), (uint32)pv.Size(), fs.Data(),
-								 (uint32)(fs.Size() > 0 ? fs.Size() - 1 : 0), fv.Data());
+			m2.BuildFromPolygons(pv.Data(), (uint32)pv.Size(), fs.Data(), (uint32)(fs.Size() > 0 ? fs.Size() - 1 : 0),
+								 fv.Data());
 			snprintf(nm, sizeof(nm), "%s/polygones-aller-retour", prims[pi].name);
 			Emit(nm, Signature(m2));
 		}
@@ -319,6 +324,7 @@ static void Battery() {
 				const char *name;
 				int32 id;
 		};
+
 		const Op ops[10] = {{"selectall+extrude-faces", 0}, {"selectall+extrude-aretes", 1},
 							{"selectall+subdiv", 2},		{"selectall+inset", 3},
 							{"selectall+bevel", 4},			{"selectall+split-aretes", 5},
@@ -330,13 +336,27 @@ static void Battery() {
 			m.SelectAll();
 			bool ok = false;
 			switch (ops[oi].id) {
-				case 0: ok = m.ExtrudeSelectedFaces(); break;
-				case 1: ok = m.ExtrudeSelectedEdges(); break;
-				case 2: ok = m.SubdivideSelectedFaces(); break;
-				case 3: ok = m.InsetSelectedFaces(); break;
-				case 4: ok = m.BevelSelected(); break;
-				case 5: ok = m.SplitSelectedEdges(); break;
-				case 6: ok = m.DissolveSelected(); break;
+				case 0:
+					ok = m.ExtrudeSelectedFaces();
+					break;
+				case 1:
+					ok = m.ExtrudeSelectedEdges();
+					break;
+				case 2:
+					ok = m.SubdivideSelectedFaces();
+					break;
+				case 3:
+					ok = m.InsetSelectedFaces();
+					break;
+				case 4:
+					ok = m.BevelSelected();
+					break;
+				case 5:
+					ok = m.SplitSelectedEdges();
+					break;
+				case 6:
+					ok = m.DissolveSelected();
+					break;
 				case 7: {
 					NkToSphereParams p;
 					ok = m.ToSphereSelected(p);
@@ -347,7 +367,9 @@ static void Battery() {
 					ok = m.ShrinkFattenSelected(p);
 					break;
 				}
-				case 9: ok = m.SetShadeSmooth(true); break;
+				case 9:
+					ok = m.SetShadeSmooth(true);
+					break;
 			}
 			snprintf(nm, sizeof(nm), "%s/%s%s", prims[pi].name, ops[oi].name, ok ? "" : " [REFUSE]");
 			Emit(nm, Signature(m));
@@ -379,8 +401,7 @@ static void WireBattery() {
 		NkVector<uint32> pairs;
 		m.GetUniqueEdges(pairs);
 		if (gLineCount < 512) {
-			snprintf(gLines[gLineCount], 256,
-					 "%-34s ok=%d E:%u->%u filDeFer=%u", "cube/F-2sommets-diagonale",
+			snprintf(gLines[gLineCount], 256, "%-34s ok=%d E:%u->%u filDeFer=%u", "cube/F-2sommets-diagonale",
 					 ok ? 1 : 0, e0, m.EdgeCount(), (uint32)(pairs.Size() / 2));
 			gLineCount++;
 		}
@@ -394,8 +415,7 @@ static void WireBattery() {
 		m.verts[1].sel = 1; // arete du bord de la face 0 : existe deja
 		const bool ok = m.MakeEdgeFromSelected();
 		if (gLineCount < 512) {
-			snprintf(gLines[gLineCount], 256,
-					 "%-34s ok=%d E:%u->%u (deja presente : rien cree)",
+			snprintf(gLines[gLineCount], 256, "%-34s ok=%d E:%u->%u (deja presente : rien cree)",
 					 "cube/F-2sommets-deja-relies", ok ? 1 : 0, e0, m.EdgeCount());
 			gLineCount++;
 		}
@@ -411,8 +431,7 @@ static void WireBattery() {
 		const uint32 avant = m.EdgeCount();
 		m.RebuildEdges();
 		if (gLineCount < 512) {
-			snprintf(gLines[gLineCount], 256,
-					 "%-34s E avant rebuild=%u apres=%u (identique attendu)",
+			snprintf(gLines[gLineCount], 256, "%-34s E avant rebuild=%u apres=%u (identique attendu)",
 					 "cube/filaire-survit-au-rebuild", avant, m.EdgeCount());
 			gLineCount++;
 		}
@@ -472,10 +491,12 @@ static void ExtrudeBattery() {
 	NkVector<NkVertex3D> v;
 	NkVector<uint32> idx;
 	MakeSphere(16, 16, v, idx);
+
 	struct Case {
 			const char *name;
 			int32 dir;
 	};
+
 	const Case cs[3] = {{"region", NkExtrudeParams::NK_Direction_Region},
 						{"along-normals", NkExtrudeParams::NK_Direction_Along_Normals},
 						{"to-cursor", NkExtrudeParams::NK_Direction_To_Cursor}};
@@ -510,6 +531,7 @@ static void Lot5Battery() {
 			int32 falloff;
 			bool symX;
 	};
+
 	const Case cs[4] = {{"move-simple", false, 0, false},
 						{"move-proportional-smooth", true, NkProportionalParams::NK_Falloff_Smooth, false},
 						{"move-proportional-sharp", true, NkProportionalParams::NK_Falloff_Sharp, false},
@@ -727,9 +749,9 @@ static void Bmesh2Battery() {
 		const uint32 nf = (e != NK_EM_INVALID) ? m.EdgeFaces(e, fs) : 0u;
 		const NkEmId other = (e != NK_EM_INVALID && nf > 0) ? m.EdgeOtherFace(e, fs[0]) : NK_EM_INVALID;
 		if (gLineCount < 512) {
-			snprintf(gLines[gLineCount], 256, "%-34s radial=%u faces=%u nonmanif=%u autreface=%s",
-					 "bmesh2/jonction-T", (e != NK_EM_INVALID) ? m.RadialCount(e) : 0u, nf,
-					 m.NonManifoldEdgeCount(), (other == NK_EM_INVALID) ? "REFUSEE" : "rendue");
+			snprintf(gLines[gLineCount], 256, "%-34s radial=%u faces=%u nonmanif=%u autreface=%s", "bmesh2/jonction-T",
+					 (e != NK_EM_INVALID) ? m.RadialCount(e) : 0u, nf, m.NonManifoldEdgeCount(),
+					 (other == NK_EM_INVALID) ? "REFUSEE" : "rendue");
 			gLineCount++;
 		}
 		// La boucle d'aretes partant de cette arete ne doit pas traverser la
@@ -777,8 +799,7 @@ static void Bmesh2Battery() {
 		const uint32 dAfter = (ia >= 0) ? m.VertEdges((uint32)ia, disk) : 0u;
 		if (gLineCount < 512) {
 			snprintf(gLines[gLineCount], 256, "%-34s aretes %u->%u  radial=%u filaire=%s disque(v)=%u",
-					 "bmesh2/arete-filaire", before, m.EdgeCount(),
-					 (we != NK_EM_INVALID) ? m.RadialCount(we) : 99u,
+					 "bmesh2/arete-filaire", before, m.EdgeCount(), (we != NK_EM_INVALID) ? m.RadialCount(we) : 99u,
 					 (we != NK_EM_INVALID && m.EdgeIsWire(we)) ? "oui" : "non", dAfter);
 			gLineCount++;
 		}
@@ -1132,9 +1153,12 @@ static void ModStackBattery() {
 			NkModifierParams((NkModifierType)t, n);
 			tot += n;
 		}
-		snprintf(buf, sizeof(buf), "%s=%u %s=%u %s=%u total=%u", NkModifierTypeName(NkModifierType::NK_ModifierType_Mirror),
-				 NkMeshModifier{NkModifierType::NK_ModifierType_Mirror}.ParamCount(), NkModifierTypeName(NkModifierType::NK_ModifierType_Array),
-				 NkMeshModifier{NkModifierType::NK_ModifierType_Array}.ParamCount(), NkModifierTypeName(NkModifierType::NK_ModifierType_Subsurf),
+		snprintf(buf, sizeof(buf), "%s=%u %s=%u %s=%u total=%u",
+				 NkModifierTypeName(NkModifierType::NK_ModifierType_Mirror),
+				 NkMeshModifier{NkModifierType::NK_ModifierType_Mirror}.ParamCount(),
+				 NkModifierTypeName(NkModifierType::NK_ModifierType_Array),
+				 NkMeshModifier{NkModifierType::NK_ModifierType_Array}.ParamCount(),
+				 NkModifierTypeName(NkModifierType::NK_ModifierType_Subsurf),
 				 NkMeshModifier{NkModifierType::NK_ModifierType_Subsurf}.ParamCount(), tot);
 		if (gLineCount < 512) {
 			snprintf(gLines[gLineCount], 256, "%-34s %s", "pile/inventaire-parametres", buf);
@@ -1339,7 +1363,8 @@ static void ModsBattery() {
 			mod.deformFactor = 0.5f;
 			mod.Apply(m);
 			if (gLineCount < 512) {
-				snprintf(gLines[gLineCount], 256, "%-34s rayon max %.4f -> %.4f", nm[d], (double)r0, (double)rayonMax(m));
+				snprintf(gLines[gLineCount], 256, "%-34s rayon max %.4f -> %.4f", nm[d], (double)r0,
+						 (double)rayonMax(m));
 				gLineCount++;
 			}
 		}
@@ -1443,9 +1468,11 @@ static void ShortcutBattery() {
 	t.Bind("mesh.spin", "Spin", NkKey::NK_Key_J, NK_ShortcutMod_None, NK_ShortcutCtx_Edit);
 	t.Bind("mesh.loopcut", "Loop cut", NkKey::NK_Key_R, NK_ShortcutMod_Ctrl, NK_ShortcutCtx_Edit);
 	t.Bind("mesh.bevel_edge", "Chanfrein arete", NkKey::NK_Key_B, NK_ShortcutMod_Ctrl, NK_ShortcutCtx_Edit);
-	t.Bind("mesh.bevel_vert", "Chanfrein sommet", NkKey::NK_Key_B, (uint8)(NK_ShortcutMod_Ctrl | NK_ShortcutMod_Shift), NK_ShortcutCtx_Edit);
+	t.Bind("mesh.bevel_vert", "Chanfrein sommet", NkKey::NK_Key_B, (uint8)(NK_ShortcutMod_Ctrl | NK_ShortcutMod_Shift),
+		   NK_ShortcutCtx_Edit);
 	t.Bind("mesh.dissolve", "Dissoudre", NkKey::NK_Key_X, NK_ShortcutMod_Ctrl, NK_ShortcutCtx_Edit);
-	t.Bind("mesh.to_sphere", "To sphere", NkKey::NK_Key_S, (uint8)(NK_ShortcutMod_Shift | NK_ShortcutMod_Alt), NK_ShortcutCtx_Edit);
+	t.Bind("mesh.to_sphere", "To sphere", NkKey::NK_Key_S, (uint8)(NK_ShortcutMod_Shift | NK_ShortcutMod_Alt),
+		   NK_ShortcutCtx_Edit);
 	t.Bind("mesh.shade_smooth", "Ombrage doux", NkKey::NK_Key_S, NK_ShortcutMod_Shift, NK_ShortcutCtx_Edit);
 	t.Bind("mesh.shade_flat", "Ombrage franc", NkKey::NK_Key_F, NK_ShortcutMod_Shift, NK_ShortcutCtx_Edit);
 	t.Bind("mesh.xray", "Voir a travers", NkKey::NK_Key_Z, NK_ShortcutMod_Alt, NK_ShortcutCtx_Edit);
@@ -1547,9 +1574,11 @@ static void ShortcutBattery() {
 	// 6) RECONFIGURATION : deplacer une commande doit changer ce qui la declenche
 	//    ET ce qui est affiche. Les deux viennent de la meme donnee, donc ils ne
 	//    peuvent pas diverger — c'est tout l'interet.
-	t.Rebind("mod.apply", NkKey::NK_Key_Enter, (uint8)(NK_ShortcutMod_Ctrl | NK_ShortcutMod_Shift), NK_ShortcutCtx_Global);
+	t.Rebind("mod.apply", NkKey::NK_Key_Enter, (uint8)(NK_ShortcutMod_Ctrl | NK_ShortcutMod_Shift),
+			 NK_ShortcutCtx_Global);
 	const NkShortcutBinding *before = t.Lookup(NkKey::NK_Key_Enter, NK_ShortcutMod_Shift, NK_ShortcutCtx_Global);
-	const NkShortcutBinding *after = t.Lookup(NkKey::NK_Key_Enter, (uint8)(NK_ShortcutMod_Ctrl | NK_ShortcutMod_Shift), NK_ShortcutCtx_Global);
+	const NkShortcutBinding *after =
+		t.Lookup(NkKey::NK_Key_Enter, (uint8)(NK_ShortcutMod_Ctrl | NK_ShortcutMod_Shift), NK_ShortcutCtx_Global);
 	char f4[32] = {};
 	t.FormatFor("mod.apply", f4, sizeof(f4));
 	if (gLineCount < 512) {
@@ -1577,8 +1606,8 @@ static void AnalysisBattery() {
 	auto line = [](const char *nm, const NkMeshStats &a) {
 		if (gLineCount < 512) {
 			snprintf(gLines[gLineCount], 256,
-					 "%-34s S=%u A=%u F=%u euler=%d genre=%d quad=%.2f poles(3/5/6+)=%u/%u/%u reg=%u bord=%u",
-					 nm, a.verts, a.edges, a.faces, a.euler, a.genus, (double)a.quadRatio, a.poles.valence3,
+					 "%-34s S=%u A=%u F=%u euler=%d genre=%d quad=%.2f poles(3/5/6+)=%u/%u/%u reg=%u bord=%u", nm,
+					 a.verts, a.edges, a.faces, a.euler, a.genus, (double)a.quadRatio, a.poles.valence3,
 					 a.poles.valence5, a.poles.valence6plus, a.poles.regular, a.poles.boundary);
 			gLineCount++;
 		}
@@ -1804,7 +1833,7 @@ static void GraphBattery() {
 		}
 		// Attendu : A en premier, D en dernier. Insertion faite en D,C,B,A.
 		GraphPut("%-34s ok=%d ordre=%s (insere D,C,B,A) noeuds=%u liens=%u", "graphe/topo-losange-insere-inverse",
-			ok ? 1 : 0, buf, g.NodeCount(), g.LinkCount());
+				 ok ? 1 : 0, buf, g.NodeCount(), g.LinkCount());
 	}
 
 	// 2) CYCLE REFUSE A LA CONNEXION. A -> B -> C, puis C -> A.
@@ -1826,7 +1855,7 @@ static void GraphBattery() {
 		NkVector<NkNodeId> order;
 		const bool ok = g.TopoSort(order);
 		GraphPut("%-34s refus=%s liens=%u (doit rester 2) triable=%d cycle=%d", "graphe/cycle-refuse",
-			NkLinkErrorName(e), g.LinkCount(), ok ? 1 : 0, g.HasCycle() ? 1 : 0);
+				 NkLinkErrorName(e), g.LinkCount(), ok ? 1 : 0, g.HasCycle() ? 1 : 0);
 	}
 
 	// 3) TYPES. La conversion declaree est DIRIGEE : reel -> vecteur autorise
@@ -1848,7 +1877,7 @@ static void GraphBattery() {
 		const NkLinkError e2 = g.Connect(s, "vect", p, "reel"); // sens interdit
 		const NkLinkError e3 = g.Connect(s, "reel", p, "mail"); // aucun rapport
 		GraphPut("%-34s reel>vect=%s | vect>reel=%s | reel>maillage=%s", "graphe/conversion-dirigee",
-			NkLinkErrorName(e1), NkLinkErrorName(e2), NkLinkErrorName(e3));
+				 NkLinkErrorName(e1), NkLinkErrorName(e2), NkLinkErrorName(e3));
 	}
 
 	// 4) UNE ENTREE, UNE SOURCE. Brancher une seconde source REMPLACE la
@@ -1866,7 +1895,7 @@ static void GraphBattery() {
 		g.Connect(y, "out", z, "in");
 		const NkLink *in = g.IncomingOf(z, 0);
 		GraphPut("%-34s liens=%u (doit valoir 1) source=%s", "graphe/entree-source-unique", g.LinkCount(),
-			in ? (in->fromNode == y ? "y-la-nouvelle" : "x-l-ancienne-BUG") : "aucune-BUG");
+				 in ? (in->fromNode == y ? "y-la-nouvelle" : "x-l-ancienne-BUG") : "aucune-BUG");
 	}
 
 	// 5) SUPPRESSION. Le noeud du MILIEU d'une chaine emporte SES DEUX liens.
@@ -1886,7 +1915,7 @@ static void GraphBattery() {
 		const uint32 before = g.LinkCount();
 		g.RemoveNode(b);
 		GraphPut("%-34s avant=%u apres=%u (doit valoir 0) noeuds=%u b-retrouve=%d", "graphe/suppression-milieu", before,
-			g.LinkCount(), g.NodeCount(), g.Find(b) ? 1 : 0);
+				 g.LinkCount(), g.NodeCount(), g.Find(b) ? 1 : 0);
 	}
 
 	// 6) SENS ET SOCKETS. « ce socket n'existe pas » et « vous branchez une
@@ -1905,7 +1934,7 @@ static void GraphBattery() {
 		const NkLinkError e3 = g.Connect(a, "out", b, "truc"); // n'existe pas
 		const NkLinkError e4 = g.Connect(a, "out", a, "in");   // soi-meme
 		GraphPut("%-34s entree-src=%s sortie-dst=%s inconnu=%s boucle-soi=%s", "graphe/sens-et-sockets",
-			NkLinkErrorName(e1), NkLinkErrorName(e2), NkLinkErrorName(e3), NkLinkErrorName(e4));
+				 NkLinkErrorName(e1), NkLinkErrorName(e2), NkLinkErrorName(e3), NkLinkErrorName(e4));
 	}
 
 	// 7) IDENTIFIANTS STABLES. Apres suppression, un nouveau noeud ne doit PAS
@@ -1918,7 +1947,7 @@ static void GraphBattery() {
 		g.RemoveNode(a);
 		NkNodeId c = g.AddNode("c");
 		GraphPut("%-34s a=%u b=%u c=%u (c doit differer de a) recycle=%d", "graphe/identifiants-stables", a, b, c,
-			(c == a) ? 1 : 0);
+				 (c == a) ? 1 : 0);
 	}
 }
 
@@ -1986,8 +2015,8 @@ static void GraphIOBattery() {
 		NkNodeGraph relu;
 		relu.Deserialize(t.CStr());
 		const NkNodeId neuf = relu.AddNode("apres.rechargement");
-		GraphPut("%-34s supprime=%u nouveau-apres-relecture=%u recycle=%d", "graphe/io-identifiants-non-recycles",
-				 jete, neuf, (neuf == jete) ? 1 : 0);
+		GraphPut("%-34s supprime=%u nouveau-apres-relecture=%u recycle=%d", "graphe/io-identifiants-non-recycles", jete,
+				 neuf, (neuf == jete) ? 1 : 0);
 	}
 
 	// 3) LA SEMANTIQUE SURVIT, pas seulement les donnees. Le graphe recharge doit
@@ -2010,8 +2039,8 @@ static void GraphIOBattery() {
 		relu.AddSocket(dst, "m", M, NkSocketDir::NK_SocketDir_Input);
 		const NkLinkError e1 = relu.Connect(src, "r", dst, "v"); // conversion relue
 		const NkLinkError e2 = relu.Connect(src, "r", dst, "m"); // sans rapport
-		GraphPut("%-34s types-retrouves=%d/%d reel>vect=%s reel>maillage=%s", "graphe/io-semantique-survit",
-				 R ? 1 : 0, V ? 1 : 0, NkLinkErrorName(e1), NkLinkErrorName(e2));
+		GraphPut("%-34s types-retrouves=%d/%d reel>vect=%s reel>maillage=%s", "graphe/io-semantique-survit", R ? 1 : 0,
+				 V ? 1 : 0, NkLinkErrorName(e1), NkLinkErrorName(e2));
 	}
 
 	// 4) ANNULATION D'UNE SUPPRESSION AU MILIEU. Le noeud du milieu emporte DEUX
@@ -2165,8 +2194,8 @@ static void GraphDocBattery() {
 		const char *srcDeDst = "?";
 		if (plan.Size() > 0) {
 			const NkEvalStep &last = plan.steps[plan.Size() - 1];
-			if (last.inputs.Size() > 0 && last.inputs[0].srcStep != NK_EVAL_NO_SOURCE
-				&& last.inputs[0].srcStep < plan.Size()) {
+			if (last.inputs.Size() > 0 && last.inputs[0].srcStep != NK_EVAL_NO_SOURCE &&
+				last.inputs[0].srcStep < plan.Size()) {
 				const NkEvalStep &p = plan.steps[last.inputs[0].srcStep];
 				const NkNode *n = doc.GraphAt(p.graph).Find(p.node);
 				if (n)
@@ -2264,8 +2293,8 @@ static void GraphDocBattery() {
 		NkEvalPlan p3;
 		const NkPlanError e3 = du.BuildPlan(p3);
 
-		GraphPut("%-34s directe=%s indirecte=%s inconnu=%s", "graphe/aplati-recursion-refusee",
-				 NkPlanErrorName(e1), NkPlanErrorName(e2), NkPlanErrorName(e3));
+		GraphPut("%-34s directe=%s indirecte=%s inconnu=%s", "graphe/aplati-recursion-refusee", NkPlanErrorName(e1),
+				 NkPlanErrorName(e2), NkPlanErrorName(e3));
 	}
 
 	// 4) LA SENTINELLE. Une entree LIBRE doit valoir NK_EVAL_NO_SOURCE et non 0 :
@@ -2343,9 +2372,8 @@ static void GraphDocBattery() {
 				memeTrace = false;
 				break;
 			}
-		GraphPut("%-34s lu=%d texte-identique=%d graphes=%u plan=%s [%s] meme-plan=%d",
-				 "graphe/doc-aller-retour", lu ? 1 : 0, identique ? 1 : 0, relu.GraphCount(),
-				 NkPlanErrorName(eb), tb, memeTrace ? 1 : 0);
+		GraphPut("%-34s lu=%d texte-identique=%d graphes=%u plan=%s [%s] meme-plan=%d", "graphe/doc-aller-retour",
+				 lu ? 1 : 0, identique ? 1 : 0, relu.GraphCount(), NkPlanErrorName(eb), tb, memeTrace ? 1 : 0);
 	}
 }
 
@@ -2415,9 +2443,8 @@ static void GraphIfaceBattery() {
 	// 4) socket EN TROP : un fil branche sur rien.
 	const NkPlanError e4 = essai("flux", "e", "flux", true, d4);
 
-	GraphPut("%-34s conforme=%s | nom-absent=%s | MEME-ID-AUTRE-NOM=%s | en-trop=%s",
-			 "graphe/interface-groupe", NkPlanErrorName(e1), NkPlanErrorName(e2), NkPlanErrorName(e3),
-			 NkPlanErrorName(e4));
+	GraphPut("%-34s conforme=%s | nom-absent=%s | MEME-ID-AUTRE-NOM=%s | en-trop=%s", "graphe/interface-groupe",
+			 NkPlanErrorName(e1), NkPlanErrorName(e2), NkPlanErrorName(e3), NkPlanErrorName(e4));
 	// Le message doit NOMMER le socket fautif : un code d'erreur seul obligerait
 	// a chercher dans un document qui peut compter des dizaines de groupes.
 	GraphPut("%-34s [%s] [%s] [%s]", "graphe/interface-messages", d2.CStr(), d3.CStr(), d4.CStr());
@@ -2509,8 +2536,8 @@ static void DecimateBattery() {
 		const NkMeshStats rs = NkMeshAnalysis::Analyze(sans);
 		const float32 dxa = ra.bboxMax.x - ra.bboxMin.x, dxs = rs.bboxMax.x - rs.bboxMin.x;
 		GraphPut("%-34s depart larg=%.3f | avec-bord larg=%.3f bords=%u | sans-bord larg=%.3f bords=%u | perte=%.3f",
-				 "decim/bord-retenu-ou-non", (double)dx0, (double)dxa, ra.boundaryEdges, (double)dxs,
-				 rs.boundaryEdges, (double)(dxa - dxs));
+				 "decim/bord-retenu-ou-non", (double)dx0, (double)dxa, ra.boundaryEdges, (double)dxs, rs.boundaryEdges,
+				 (double)(dxa - dxs));
 		(void)dy0;
 	}
 
@@ -2531,8 +2558,8 @@ static void DecimateBattery() {
 		float32 mean = 0.f, max = 0.f;
 		NkMeshDecimate::ShapeError(m, ref, mean, max);
 		GraphPut("%-34s tris %u->%u | nonmanif %u->%u ferme=%d | err moy=%.4f", "decim/ferme-reste-manifold",
-				 st.trisBefore, st.trisAfter, before.nonManifoldEdges, after.nonManifoldEdges,
-				 after.IsClosed() ? 1 : 0, (double)mean);
+				 st.trisBefore, st.trisAfter, before.nonManifoldEdges, after.nonManifoldEdges, after.IsClosed() ? 1 : 0,
+				 (double)mean);
 
 		// CE QUE CE CAS MONTRE, ET QUI N'EST PAS CE QUE J'ATTENDAIS.
 		// Je pensais qu'a cible absurde la condition de lien finirait par refuser.
@@ -2548,8 +2575,8 @@ static void DecimateBattery() {
 		NkMeshDecimate::DecimateQEM(ex, pe, &se);
 		const NkMeshStats ea = NkMeshAnalysis::Analyze(ex);
 		GraphPut("%-34s tris %u->%u (cible 3) | refus lien=%u flip=%u | nonmanif=%u ferme=%d",
-				 "decim/cible-absurde-degenere", se.trisBefore, se.trisAfter, se.rejectedLink,
-				 se.rejectedFlip, ea.nonManifoldEdges, ea.IsClosed() ? 1 : 0);
+				 "decim/cible-absurde-degenere", se.trisBefore, se.trisAfter, se.rejectedLink, se.rejectedFlip,
+				 ea.nonManifoldEdges, ea.IsClosed() ? 1 : 0);
 
 		// Meme a l'extreme, un cube subdivise ne met PAS la condition de lien en
 		// defaut : sa regularite fait que toute contraction reste licite. Il faut
@@ -2642,9 +2669,8 @@ static void DecimateBattery() {
 		p.maxError = 1e-5f;
 		NkDecimateStats st;
 		NkMeshDecimate::DecimateQEM(m, p, &st);
-		GraphPut("%-34s tris %u->%u cible-atteinte=%d (0 attendu) refus-cout=%u cout-max=%.6f",
-				 "decim/plafond-erreur", st.trisBefore, st.trisAfter, st.reachedTarget ? 1 : 0, st.rejectedCost,
-				 (double)st.maxCost);
+		GraphPut("%-34s tris %u->%u cible-atteinte=%d (0 attendu) refus-cout=%u cout-max=%.6f", "decim/plafond-erreur",
+				 st.trisBefore, st.trisAfter, st.reachedTarget ? 1 : 0, st.rejectedCost, (double)st.maxCost);
 	}
 }
 
@@ -2733,9 +2759,9 @@ static void RetopoBattery() {
 		NkRetopoStats rs;
 		const bool ok = NkMeshRetopo::QuadDominant(field, rp, &rs);
 		const NkMeshStats af = NkMeshAnalysis::Analyze(field);
-		GraphPut("%-34s naif quads=%u (cellules PLANES : il reussit aussi) | champ ok=%d quads=%u align=%.3f nonmanif=%u",
-				 "retopo/cylindre-alignement", an.quads, ok ? 1 : 0, rs.quadsOut, (double)rs.alignMean,
-				 af.nonManifoldEdges);
+		GraphPut(
+			"%-34s naif quads=%u (cellules PLANES : il reussit aussi) | champ ok=%d quads=%u align=%.3f nonmanif=%u",
+			"retopo/cylindre-alignement", an.quads, ok ? 1 : 0, rs.quadsOut, (double)rs.alignMean, af.nonManifoldEdges);
 	}
 
 	// 2bis) LA VRAIE DISCRIMINATION : APRES DECIMATION. Quadify ne considere que
@@ -2774,9 +2800,8 @@ static void RetopoBattery() {
 		const bool ok = NkMeshRetopo::QuadDominant(m, rp, &rs);
 		const NkMeshStats a = NkMeshAnalysis::Analyze(m);
 		GraphPut("%-34s ok=%d decim %u->%u tris | sortie quads=%u tris=%u ratio=%.2f | ferme=%d manifold=%d genre=%d",
-				 "retopo/pipeline-ferme-manifold", ok ? 1 : 0, rs.decim.trisBefore, rs.decim.trisAfter,
-				 rs.quadsOut, rs.trisOut, (double)rs.quadRatio, a.IsClosed() ? 1 : 0, a.IsManifold() ? 1 : 0,
-				 a.genus);
+				 "retopo/pipeline-ferme-manifold", ok ? 1 : 0, rs.decim.trisBefore, rs.decim.trisAfter, rs.quadsOut,
+				 rs.trisOut, (double)rs.quadRatio, a.IsClosed() ? 1 : 0, a.IsManifold() ? 1 : 0, a.genus);
 	}
 
 	// 4) LE SEUIL DE QUALITE AGIT. Premier essai sur le cylindre : INERTE, ses
@@ -2798,8 +2823,8 @@ static void RetopoBattery() {
 		NkRetopoStats sa, sb;
 		NkMeshRetopo::QuadDominant(a, pa, &sa);
 		NkMeshRetopo::QuadDominant(b, pb, &sb);
-		GraphPut("%-34s defaut(0,25) quads=%u | strict(0,75) quads=%u (doit chuter)",
-				 "retopo/seuil-qualite-agit", sa.quadsOut, sb.quadsOut);
+		GraphPut("%-34s defaut(0,25) quads=%u | strict(0,75) quads=%u (doit chuter)", "retopo/seuil-qualite-agit",
+				 sa.quadsOut, sb.quadsOut);
 	}
 
 	// 5) ARETE VIVE EPINGLEE. Sur un cube BRUT (aretes a 90 degres), toutes les
@@ -2863,8 +2888,8 @@ static void ThemeBattery() {
 		for (uint16 i = 0; i < (uint16)NkRole::NK_Role_Count; ++i)
 			if (relu.Get((NkRole)i) != t.Get((NkRole)i))
 				diff++;
-		GraphPut("%-34s lu=%d appliques=%u inconnus=%u | roles differents=%u (0 attendu) nom=%s",
-				 "theme/aller-retour", ok ? 1 : 0, applied, unknown, diff, relu.Name().CStr());
+		GraphPut("%-34s lu=%d appliques=%u inconnus=%u | roles differents=%u (0 attendu) nom=%s", "theme/aller-retour",
+				 ok ? 1 : 0, applied, unknown, diff, relu.Name().CStr());
 	}
 
 	// 2) LE PIEGE — HERITAGE D'UN THEME PARTIEL. Trois lignes seulement. Les
@@ -2945,9 +2970,10 @@ static void ThemeBattery() {
 		const uint32 fd = d.Validate(&id);
 		const uint32 fl = l.Validate(&il);
 		const uint32 fm = mauvais.Validate(&im);
-		GraphPut("%-34s defauts sombre=%u clair=%u (0 attendu) | theme casse : %u defaut(s), pire %s sur %s = %.2f (exige %.1f)",
-				 "theme/validation-contraste", fd, fl, fm, NkRoleName(im.fg), NkRoleName(im.bg),
-				 (double)im.ratio, (double)im.required);
+		GraphPut("%-34s defauts sombre=%u clair=%u (0 attendu) | theme casse : %u defaut(s), pire %s sur %s = %.2f "
+				 "(exige %.1f)",
+				 "theme/validation-contraste", fd, fl, fm, NkRoleName(im.fg), NkRoleName(im.bg), (double)im.ratio,
+				 (double)im.required);
 		// Le SEUIL DEPEND DE L'USAGE, et le verifier compte : le meme rapport doit
 		// passer pour un element graphique et echouer pour du texte. Un validateur
 		// a seuil unique rendrait ces deux lignes identiques.
@@ -2995,8 +3021,8 @@ static void ThemeBattery() {
 		const bool ok = t.Load(autre, &unknown, &applied);
 		char h[10];
 		NkTheme::ToHex(t.Get(NkRole::NK_Role_Accent_UI), h);
-		GraphPut("%-34s lu=%d appliques=%u inconnus=%u (2 attendus) | accent_ui=%s",
-				 "theme/theme-d-une-autre-app", ok ? 1 : 0, applied, unknown, h);
+		GraphPut("%-34s lu=%d appliques=%u inconnus=%u (2 attendus) | accent_ui=%s", "theme/theme-d-une-autre-app",
+				 ok ? 1 : 0, applied, unknown, h);
 	}
 
 	// 8) BIBLIOTHEQUE. « Choisir parmi plusieurs ou creer le sien » suppose une
@@ -3028,10 +3054,12 @@ static void ThemeBattery() {
 	//    pas si j'ai respecte l'affectation.
 	{
 		const NkTheme d = NkTheme::Dark();
+
 		struct Att {
 				NkRole r;
 				const char *hex;
 		};
+
 		// LES TROIS GRIS NE SONT PLUS CONTRACTUELS. Rihen a demande le 31/07 un
 		// theme sombre facon GitHub Dark, qui les REMPLACE (#010409 / #0D1117 /
 		// #161B22). Ce qui reste impose, ce sont les couleurs PORTEUSES DE SENS :
@@ -3096,8 +3124,8 @@ static void LinkedBattery() {
 			if (comp[i] >= 0)
 				assigned++;
 		if (gLineCount < 512) {
-			snprintf(gLines[gLineCount], 256, "%-34s composantes=%u sommets=%u assignes=%u",
-					 "linked/cube-soude", nc, (uint32)m.verts.Size(), assigned);
+			snprintf(gLines[gLineCount], 256, "%-34s composantes=%u sommets=%u assignes=%u", "linked/cube-soude", nc,
+					 (uint32)m.verts.Size(), assigned);
 			gLineCount++;
 		}
 	}
@@ -3143,9 +3171,8 @@ static void LinkedBattery() {
 				sel++;
 
 		if (gLineCount < 512) {
-			snprintf(gLines[gLineCount], 256,
-					 "%-34s composantes=%u somme=%u sommets=%u orphelins=%u L(ok=%d)=%u", "linked/deux-cubes", nc,
-					 somme, (uint32)m.verts.Size(), orphelins, ok ? 1 : 0, sel);
+			snprintf(gLines[gLineCount], 256, "%-34s composantes=%u somme=%u sommets=%u orphelins=%u L(ok=%d)=%u",
+					 "linked/deux-cubes", nc, somme, (uint32)m.verts.Size(), orphelins, ok ? 1 : 0, sel);
 			gLineCount++;
 		}
 
@@ -3249,7 +3276,7 @@ static void MaterialBattery() {
 		NkEditMesh m;
 		const bool touching = makeTwoIslands(m);
 		Put("{0:<34} faces={1} slot1={2} slot0={3} aretecommune={4} (0 attendu)", "mat/ilots-disjoints",
-				 (uint32)m.faces.Size(), countMat(m, 1), countMat(m, 0), touching ? 1 : 0);
+			(uint32)m.faces.Size(), countMat(m, 1), countMat(m, 0), touching ? 1 : 0);
 	}
 
 	// ── 2. Les sous-mailles sont DEDUITES, et un slot donne DEUX plages ──────
@@ -3312,8 +3339,7 @@ static void MaterialBattery() {
 				idxSlot1 += ranges[r].indexCount;
 			}
 		Put("{0:<34} slots={1} plages={2} plages-slot1={3} (2 attendues) indices-slot1={4} total={5}",
-				 "mat/sous-mailles-deduites", distinct, (uint32)ranges.Size(), plagesSlot1, idxSlot1,
-				 (uint32)oi.Size());
+			"mat/sous-mailles-deduites", distinct, (uint32)ranges.Size(), plagesSlot1, idxSlot1, (uint32)oi.Size());
 	}
 
 	// ── 3. SURVIE A LA SUBDIVISION LINEAIRE — le cas qui tranche ─────────────
@@ -3332,8 +3358,8 @@ static void MaterialBattery() {
 		m.SelectNone();
 		m.SubdivideSelectedFaces(p);
 		const uint32 apres2 = countMat(m, 1);
-		Put("{0:<34} slot1 {1} -> {2} -> {3} | faces={4} (doit croitre, jamais tomber a 0)",
-				 "mat/survie-subdivision", avant, apres1, apres2, (uint32)m.faces.Size());
+		Put("{0:<34} slot1 {1} -> {2} -> {3} | faces={4} (doit croitre, jamais tomber a 0)", "mat/survie-subdivision",
+			avant, apres1, apres2, (uint32)m.faces.Size());
 	}
 
 	// ── 4. SURVIE A CATMULL-CLARK ───────────────────────────────────────────
@@ -3343,7 +3369,7 @@ static void MaterialBattery() {
 		const uint32 avant = countMat(m, 1);
 		m.SubdivideCatmullClark(1);
 		Put("{0:<34} slot1 {1} -> {2} | faces={3}", "mat/survie-catmull", avant, countMat(m, 1),
-				 (uint32)m.faces.Size());
+			(uint32)m.faces.Size());
 	}
 
 	// ── 5. SURVIE A L'EXTRUSION ─────────────────────────────────────────────
@@ -3362,8 +3388,8 @@ static void MaterialBattery() {
 		NkExtrudeParams ep;
 		ep.offset = 0.5f;
 		const bool ok = m.ExtrudeSelectedFaces(ep);
-		Put("{0:<34} slot1 {1} -> {2} | faces {3} -> {4} ok={5} (faces DOIVENT croitre)", "mat/survie-extrusion",
-				 avant, countMat(m, 1), facesAvant, (uint32)m.faces.Size(), ok ? 1 : 0);
+		Put("{0:<34} slot1 {1} -> {2} | faces {3} -> {4} ok={5} (faces DOIVENT croitre)", "mat/survie-extrusion", avant,
+			countMat(m, 1), facesAvant, (uint32)m.faces.Size(), ok ? 1 : 0);
 	}
 
 	// ── 6. SURVIE A LA TRIANGULATION ────────────────────────────────────────
@@ -3381,7 +3407,7 @@ static void MaterialBattery() {
 			if (ranges[r].material == 1)
 				idxSlot1 += ranges[r].indexCount;
 		Put("{0:<34} indices-slot1={1} (12 attendus : 2 quads -> 4 tris) total={2}", "mat/survie-triangulation",
-				 idxSlot1, (uint32)oi.Size());
+			idxSlot1, (uint32)oi.Size());
 	}
 
 	// ── 7. AFFECTATION PAR SOMMETS — la regle de Blender ─────────────────────
@@ -3411,7 +3437,7 @@ static void MaterialBattery() {
 			m2.verts[loop2[k]].sel = 1;
 		const uint32 nPartiel = m2.AssignMaterialToSelectedFaces(2);
 		Put("{0:<34} tousCoins={1} (1 attendu) unCoinManquant={2} (0 attendu)", "mat/assign-par-sommets", nAffect,
-				 nPartiel);
+			nPartiel);
 	}
 
 	// ── 8. LES SLOTS NE SE RENUMEROTENT JAMAIS ──────────────────────────────
@@ -3430,9 +3456,9 @@ static void MaterialBattery() {
 		m.faces[fmz].material = 2;
 		m.materialSlots[1].alive = 0; // supprime CELUI DU MILIEU
 		Put("{0:<34} slots={1} vivants={2} id[2]={3} (102 attendu) faceMz={4} (2 attendu)",
-				 "mat/slots-trou-jamais-decalage", (uint32)m.materialSlots.Size(),
-				 (uint32)(m.materialSlots[0].alive + m.materialSlots[1].alive + m.materialSlots[2].alive),
-				 m.materialSlots[2].id, (uint32)m.faces[fmz].material);
+			"mat/slots-trou-jamais-decalage", (uint32)m.materialSlots.Size(),
+			(uint32)(m.materialSlots[0].alive + m.materialSlots[1].alive + m.materialSlots[2].alive),
+			m.materialSlots[2].id, (uint32)m.faces[fmz].material);
 	}
 
 	// ── 9. LES SLOTS SURVIVENT A UNE OPERATION D'EDITION ─────────────────────
@@ -3450,8 +3476,8 @@ static void MaterialBattery() {
 		m.SelectNone();
 		m.SubdivideSelectedFaces(p);
 		Put("{0:<34} slots {1} -> {2} | dernier id={3} (777 attendu)", "mat/slots-survivent-a-l-edition", avant,
-				 (uint32)m.materialSlots.Size(),
-				 m.materialSlots.Size() ? m.materialSlots[(uint32)m.materialSlots.Size() - 1].id : 0u);
+			(uint32)m.materialSlots.Size(),
+			m.materialSlots.Size() ? m.materialSlots[(uint32)m.materialSlots.Size() - 1].id : 0u);
 	}
 
 	// ── 10. DECIMATION : LE MATERIAU SURVIT ─────────────────────────────────
@@ -3477,7 +3503,7 @@ static void MaterialBattery() {
 		NkDecimateStats st;
 		NkMeshDecimate::DecimateQEM(m, dp, &st);
 		Put("{0:<34} slot1 {1} -> {2} | tris {3}->{4} (0 = le materiau disparaissait)", "mat/decim-transport", avant,
-				 countMat(m, 1), st.trisBefore, st.trisAfter);
+			countMat(m, 1), st.trisBefore, st.trisAfter);
 	}
 
 	// ── 11. `smooth` TRAVERSE MAINTENANT, PAR LA MEME TABLE QUE LE MATERIAU ──
@@ -3511,8 +3537,8 @@ static void MaterialBattery() {
 		for (uint32 f = 0; f < (uint32)m.faces.Size(); ++f)
 			if (m.faces[f].smooth)
 				apres++;
-		Put("{0:<34} smooth {1} -> {2} sur {3} faces (24 = les filles heritent)", "mat/temoin-smooth",
-				 avant, apres, (uint32)m.faces.Size());
+		Put("{0:<34} smooth {1} -> {2} sur {3} faces (24 = les filles heritent)", "mat/temoin-smooth", avant, apres,
+			(uint32)m.faces.Size());
 	}
 
 	// ── 12. SURVIE A LA SOUDURE ─────────────────────────────────────────────
@@ -3534,8 +3560,8 @@ static void MaterialBattery() {
 		mp.mode = NkMergeParams::NK_Mode_By_Distance;
 		mp.distance = 0.001f;
 		const bool ok = m.MergeSelectedVerts(mp);
-		Put("{0:<34} slot1 {1} -> {2} | sommets {3} -> {4} ok={5}", "mat/survie-soudure", avant, countMat(m, 1),
-				 vAvant, (uint32)m.verts.Size(), ok ? 1 : 0);
+		Put("{0:<34} slot1 {1} -> {2} | sommets {3} -> {4} ok={5}", "mat/survie-soudure", avant, countMat(m, 1), vAvant,
+			(uint32)m.verts.Size(), ok ? 1 : 0);
 	}
 }
 
@@ -3623,8 +3649,7 @@ static void HistoryBattery() {
 		const bool redo = h.Redo(m);
 		const uint64 apresRedo = empreinte(m);
 		Put("{0:<34} undo={1} redo={2} | retourExact={3} refaitExact={4} muteDifferent={5}", "hist/aller-retour",
-				 undo ? 1 : 0, redo ? 1 : 0, apresUndo == avant ? 1 : 0, apresRedo == mute ? 1 : 0,
-				 mute != avant ? 1 : 0);
+			undo ? 1 : 0, redo ? 1 : 0, apresUndo == avant ? 1 : 0, apresRedo == mute ? 1 : 0, mute != avant ? 1 : 0);
 	}
 
 	// ── 2. PILE VIDE : ne ment pas, ne casse rien ────────────────────────────
@@ -3635,8 +3660,8 @@ static void HistoryBattery() {
 		const uint64 avant = empreinte(m);
 		const bool u = h.Undo(m);
 		const bool r = h.Redo(m);
-		Put("{0:<34} undoVide={1} (0 attendu) redoVide={2} (0 attendu) etatIntact={3} canUndo={4}",
-				 "hist/pile-vide", u ? 1 : 0, r ? 1 : 0, empreinte(m) == avant ? 1 : 0, h.CanUndo() ? 1 : 0);
+		Put("{0:<34} undoVide={1} (0 attendu) redoVide={2} (0 attendu) etatIntact={3} canUndo={4}", "hist/pile-vide",
+			u ? 1 : 0, r ? 1 : 0, empreinte(m) == avant ? 1 : 0, h.CanUndo() ? 1 : 0);
 	}
 
 	// ── 3. PLAFOND : jette le PLUS ANCIEN, pas le plus recent ────────────────
@@ -3663,8 +3688,9 @@ static void HistoryBattery() {
 		uint32 remontees = 0;
 		while (h.CanUndo() && h.Undo(m))
 			remontees++;
-		Put("{0:<34} profondeur={1} (3 attendue) remontees={2} | x {3:.1f} -> {4:.1f} (x0+2 attendu : 2 plus anciens jetes)",
-				 "hist/plafond", prof, remontees, x0, m.verts[0].pos.x);
+		Put("{0:<34} profondeur={1} (3 attendue) remontees={2} | x {3:.1f} -> {4:.1f} (x0+2 attendu : 2 plus anciens "
+			"jetes)",
+			"hist/plafond", prof, remontees, x0, m.verts[0].pos.x);
 	}
 
 	// ── 4. BRANCHE ABANDONNEE : un commit apres annulation invalide le refaire ─
@@ -3679,7 +3705,7 @@ static void HistoryBattery() {
 		h.Commit(m); // nouvelle branche
 		m.verts[0].pos.y += 1.f;
 		Put("{0:<34} refaisableAvant={1} (1 attendu) apresNouveauCommit={2} (0 attendu) canRedo={3}",
-				 "hist/branche-abandonnee", refaisableAvant, h.RedoCount(), h.CanRedo() ? 1 : 0);
+			"hist/branche-abandonnee", refaisableAvant, h.RedoCount(), h.CanRedo() ? 1 : 0);
 	}
 
 	// ── 5. LE MATERIAU PAR FACE SURVIT A L'ANNULATION ────────────────────────
@@ -3724,9 +3750,9 @@ static void HistoryBattery() {
 		m.SubdivideSelectedFaces(p);
 		const uint32 apresSubdiv = compte7(m);
 		h.Undo(m);
-		Put("{0:<34} slot7 {1} -> {2} -> {3} (retour a {4} attendu) | slots={5} id={6}", "hist/materiau-survit",
-				 avant, apresSubdiv, compte7(m), avant, (uint32)m.materialSlots.Size(),
-				 m.materialSlots.Size() ? m.materialSlots[(uint32)m.materialSlots.Size() - 1].id : 0u);
+		Put("{0:<34} slot7 {1} -> {2} -> {3} (retour a {4} attendu) | slots={5} id={6}", "hist/materiau-survit", avant,
+			apresSubdiv, compte7(m), avant, (uint32)m.materialSlots.Size(),
+			m.materialSlots.Size() ? m.materialSlots[(uint32)m.materialSlots.Size() - 1].id : 0u);
 	}
 
 	// ── 6. LA SELECTION ET SON ORDRE SURVIVENT ───────────────────────────────
@@ -3764,7 +3790,7 @@ static void HistoryBattery() {
 				ordreApres += m.verts[i].selOrder;
 			}
 		Put("{0:<34} selectionnes {1} -> {2} | somme des rangs {3} -> {4} (identiques attendus)",
-				 "hist/selection-survit", selAvant, selApres, ordreAvant, ordreApres);
+			"hist/selection-survit", selAvant, selApres, ordreAvant, ordreApres);
 	}
 
 	// ── 7. ANNULATIONS EN CHAINE : trois mutations, trois retours ────────────
@@ -3781,7 +3807,7 @@ static void HistoryBattery() {
 		while (h.CanUndo() && h.Undo(m))
 			remontees++;
 		Put("{0:<34} remontees={1} (3 attendues) retourOrigine={2} profondeur={3} refaisables={4}", "hist/chaine",
-				 remontees, empreinte(m) == origine ? 1 : 0, h.UndoCount(), h.RedoCount());
+			remontees, empreinte(m) == origine ? 1 : 0, h.UndoCount(), h.RedoCount());
 	}
 }
 
@@ -3880,7 +3906,7 @@ static void SixOpsBattery() {
 		m.RebuildEdges();
 		const Sig apres = Signature(m);
 		Put("{0:<34} ok={1} faces {2} -> {3} | bord {4} -> {5} (un trou s ouvre) nonmanif={6}", "ops/supprimer-faces",
-				 ok ? 1 : 0, avant.faces, apres.faces, avant.boundary, apres.boundary, apres.nonManifold);
+			ok ? 1 : 0, avant.faces, apres.faces, avant.boundary, apres.boundary, apres.nonManifold);
 	}
 
 	// ── 2. SUPPRIMER SANS RIEN DE SELECTIONNE : doit REFUSER ────────────────
@@ -3892,8 +3918,8 @@ static void SixOpsBattery() {
 		m.SelectNone();
 		const uint32 avant = facesVivantes(m);
 		const bool ok = m.DeleteSelectedFaces();
-		Put("{0:<34} ok={1} (0 attendu) faces {2} -> {3} (inchange attendu)", "ops/supprimer-refus", ok ? 1 : 0,
-				 avant, facesVivantes(m));
+		Put("{0:<34} ok={1} (0 attendu) faces {2} -> {3} (inchange attendu)", "ops/supprimer-refus", ok ? 1 : 0, avant,
+			facesVivantes(m));
 	}
 
 	// ── 3. EXTRUDER DES SOMMETS -> ARETES FIL ───────────────────────────────
@@ -3931,7 +3957,7 @@ static void SixOpsBattery() {
 			}
 		}
 		Put("{0:<34} ok={1} sommets {2} -> {3} | faces pleines {4} -> {5} (INCHANGE attendu) aretes fil={6}",
-				 "ops/extruder-sommets", ok ? 1 : 0, vAvant, m.VertCount(), fAvant, pleines, fils);
+			"ops/extruder-sommets", ok ? 1 : 0, vAvant, m.VertCount(), fAvant, pleines, fils);
 	}
 
 	// ── 4. FAIRE UNE FACE DEPUIS LA SELECTION (touche F) ────────────────────
@@ -3981,7 +4007,7 @@ static void SixOpsBattery() {
 		m.RebuildEdges();
 		const Sig refait = Signature(m);
 		Put("{0:<34} ok={1} faces {2} -> {3} | bord {4} -> {5} (retour a 0 attendu)", "ops/faire-face", ok ? 1 : 0,
-				 troue.faces, refait.faces, troue.boundary, refait.boundary);
+			troue.faces, refait.faces, troue.boundary, refait.boundary);
 	}
 
 	// ── 5. COUPE DE BOUCLE (Ctrl+R) ─────────────────────────────────────────
@@ -4011,8 +4037,8 @@ static void SixOpsBattery() {
 		m.RebuildEdges();
 		const Sig apres = Signature(m);
 		Put("{0:<34} ok={1} sommets {2} -> {3} faces {4} -> {5} | nonmanif={6} bord {7} -> {8}", "ops/coupe-de-boucle",
-				 ok ? 1 : 0, avant.verts, apres.verts, avant.faces, apres.faces, apres.nonManifold, avant.boundary,
-				 apres.boundary);
+			ok ? 1 : 0, avant.verts, apres.verts, avant.faces, apres.faces, apres.nonManifold, avant.boundary,
+			apres.boundary);
 	}
 
 	// ── 6. VIS / REVOLUTION (SpinSelected) ──────────────────────────────────
@@ -4038,8 +4064,7 @@ static void SixOpsBattery() {
 		m.RebuildEdges();
 		const Sig apres = Signature(m);
 		Put("{0:<34} ok={1} sommets {2} -> {3} faces {4} -> {5} | nonmanif {6} -> {7} (temoin)", "ops/vis-revolution",
-				 ok ? 1 : 0, avant.verts, apres.verts, avant.faces, apres.faces, avant.nonManifold,
-				 apres.nonManifold);
+			ok ? 1 : 0, avant.verts, apres.verts, avant.faces, apres.faces, avant.nonManifold, apres.nonManifold);
 	}
 
 	// ── 7. COUPE PAR UN PLAN (Bisect) ───────────────────────────────────────
@@ -4059,8 +4084,8 @@ static void SixOpsBattery() {
 		// par la coupe peuvent confondre deux aretes distinctes. Le chiffre est
 		// donc une OBSERVATION a instruire, pas un verdict sur BisectByPlane.
 		Put("{0:<34} ok={1} sommets {2} -> {3} faces {4} -> {5} | bord {6} -> {7} nonmanif {8} -> {9}",
-				 "ops/coupe-par-plan", ok ? 1 : 0, avant.verts, apres.verts, avant.faces, apres.faces,
-				 avant.boundary, apres.boundary, avant.nonManifold, apres.nonManifold);
+			"ops/coupe-par-plan", ok ? 1 : 0, avant.verts, apres.verts, avant.faces, apres.faces, avant.boundary,
+			apres.boundary, avant.nonManifold, apres.nonManifold);
 	}
 }
 
@@ -4262,6 +4287,7 @@ static void FamillesBattery() {
 			const char *famille;
 			const char *style;
 	};
+
 	static const Cas cas[] = {{"porte", "chinois"}, {"porte", "simple"}, {"table", ""}, {"maison", "deux_pans"}};
 	for (const Cas &c : cas) {
 		NkFamilyParams p;
@@ -4450,7 +4476,7 @@ static void SweepBattery() {
 		NkVec3f chemin[41];
 		for (uint32 i = 0; i < nc; ++i) {
 			const float32 t = 6.2831853f * (float32)i / (float32)(nc - 1); // 0 -> 2*pi
-			chemin[i] = {sinf(t) * 2.f, 0.f, t}; // sinus : inflexion en t = pi
+			chemin[i] = {sinf(t) * 2.f, 0.f, t};						   // sinus : inflexion en t = pi
 		}
 		NkEditMesh m;
 		const bool ok = m.BuildSweep(prof, 4, chemin, nc, true, true);
@@ -4546,8 +4572,7 @@ static void SweepBattery() {
 		m2.RecomputeNormals();
 		const float32 f1 = dehors(m1), f2 = dehors(m2);
 		Put("{0:<34} cube-reference={1:.3f} | profil direct={2:.3f} inverse={3:.3f} | insensible={4} conforme={5}",
-			"sweep/sens-du-profil", fRef, f1, f2, (f1 == f2) ? 1 : 0,
-			(f1 == fRef && f2 == fRef) ? 1 : 0);
+			"sweep/sens-du-profil", fRef, f1, f2, (f1 == f2) ? 1 : 0, (f1 == fRef && f2 == fRef) ? 1 : 0);
 	}
 
 	// ── 4. LE REFUS NOMME : un chemin d'un seul point ───────────────────────
@@ -4566,9 +4591,9 @@ static void SweepBattery() {
 		const bool ok = m.BuildSweep(prof, 4, un, 1, true, true);
 		m.RebuildEdges();
 		const Sig apres = Signature(m);
-		Put("{0:<34} refus={1} intact={2} | sommets {3} -> {4} faces {5} -> {6}", "sweep/chemin-trop-court",
-			ok ? 0 : 1, (avant.verts == apres.verts && avant.faces == apres.faces) ? 1 : 0, avant.verts, apres.verts,
-			avant.faces, apres.faces);
+		Put("{0:<34} refus={1} intact={2} | sommets {3} -> {4} faces {5} -> {6}", "sweep/chemin-trop-court", ok ? 0 : 1,
+			(avant.verts == apres.verts && avant.faces == apres.faces) ? 1 : 0, avant.verts, apres.verts, avant.faces,
+			apres.faces);
 	}
 }
 
@@ -4732,8 +4757,8 @@ static void MatSurvieBattery() {
 		selFace(m, faceVers(m, {0.f, 0.f, 1.f}));
 		m.DeleteSelectedFaces();
 		m.RebuildEdges();
-		Put("{0:<34} slot1 {1} -> {2} | faces {3} -> {4} (l operation a bien eu lieu)", "matops/supprimer-faces",
-			av, compte(m, 1), fav, vivantes(m));
+		Put("{0:<34} slot1 {1} -> {2} | faces {3} -> {4} (l operation a bien eu lieu)", "matops/supprimer-faces", av,
+			compte(m, 1), fav, vivantes(m));
 	}
 
 	// ── 2. FAIRE UNE FACE (touche F) ────────────────────────────────────────
@@ -4822,8 +4847,7 @@ static void MatSurvieBattery() {
 		m.SelectAll();
 		m.BisectByPlane({0.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, NkMat4f::Identity());
 		m.RebuildEdges();
-		Put("{0:<34} slot1 {1} -> {2} | faces {3} -> {4}", "matops/coupe-par-plan", av, compte(m, 1), fav,
-			vivantes(m));
+		Put("{0:<34} slot1 {1} -> {2} | faces {3} -> {4}", "matops/coupe-par-plan", av, compte(m, 1), fav, vivantes(m));
 	}
 
 	// ── 6. VIS / REVOLUTION ─────────────────────────────────────────────────
@@ -4841,8 +4865,7 @@ static void MatSurvieBattery() {
 		p.duplicate = true;
 		m.SpinSelected(p, NkMat4f::Identity());
 		m.RebuildEdges();
-		Put("{0:<34} slot1 {1} -> {2} | faces {3} -> {4}", "matops/vis-revolution", av, compte(m, 1), fav,
-			vivantes(m));
+		Put("{0:<34} slot1 {1} -> {2} | faces {3} -> {4}", "matops/vis-revolution", av, compte(m, 1), fav, vivantes(m));
 	}
 
 	// ── 7. DEFORMATION PURE (shrink/fatten) ─────────────────────────────────
@@ -4885,6 +4908,7 @@ static void MatSurvieBattery() {
 				const char *nom;
 				int32 quoi; // 0 bevel, 1 inset, 2 split, 3 dissolve, 4 extrude-aretes
 		};
+
 		const Cas cs[5] = {{"matops/chanfrein", 0},
 						   {"matops/inset", 1},
 						   {"matops/split-aretes", 2},
@@ -4965,6 +4989,7 @@ static void LoadersBattery() {
 			const char *chemin;
 			int32 type; // 0 PLY, 1 STL, 2 DAE, 3 USDA
 	};
+
 	const Cas cs[6] = {
 		{"chargeurs/ply-ascii", "Resources/Models/test/cube_ascii.ply", 0},
 		{"chargeurs/ply-binaire", "Resources/Models/test/cube_bin.ply", 0},
@@ -5057,8 +5082,8 @@ static void LoadersBattery() {
 		const int32 rs = renderer::LoadSTL(NkString("Resources/Models/test/_absent_.stl"), b) ? 1 : 0;
 		const int32 rd = renderer::LoadDAE(NkString("Resources/Models/test/_absent_.dae"), e) ? 1 : 0;
 		const int32 ru = renderer::LoadUSDA(NkString("Resources/Models/test/_absent_.usda"), u) ? 1 : 0;
-		Put("{0:<34} ply={1} stl={2} dae={3} usda={4} (0 attendu partout)", "chargeurs/refus-fichier-absent", rp,
-			rs, rd, ru);
+		Put("{0:<34} ply={1} stl={2} dae={3} usda={4} (0 attendu partout)", "chargeurs/refus-fichier-absent", rp, rs,
+			rd, ru);
 	}
 }
 
@@ -5136,8 +5161,8 @@ static void AccessBattery() {
 				if (m.EdgeOfHedge(hs[k]) != (NkEmId)e)
 					ecartRetour++;
 		}
-		Put("{0:<34} aretes={1} ecart compte={2} ecart retour={3} (0 attendu)", "acces/aller-retour-demi-arete",
-			aretes, ecartCompte, ecartRetour);
+		Put("{0:<34} aretes={1} ecart compte={2} ecart retour={3} (0 attendu)", "acces/aller-retour-demi-arete", aretes,
+			ecartCompte, ecartRetour);
 	}
 
 	// -- 3. JUMELLE RADIALE : elle doit REFUSER sur un bord ------------------
@@ -5182,8 +5207,8 @@ static void AccessBattery() {
 					refus++;
 			}
 		}
-		Put("{0:<34} cube h={1} involution={2} meme arete={3} | grille bord h={4} refus={5}",
-			"acces/jumelle-radiale", hCube, involution, memeArete, hBord, refus);
+		Put("{0:<34} cube h={1} involution={2} meme arete={3} | grille bord h={4} refus={5}", "acces/jumelle-radiale",
+			hCube, involution, memeArete, hBord, refus);
 	}
 
 	// -- 4. SELECTION : les deux etats, et la face qui suit ses sommets ------
@@ -5236,8 +5261,8 @@ static void AccessBattery() {
 		// permet a l'editeur de pousser son tableau entier a chaque frame.
 		m.SetVertSelection(flags.Data(), n);
 		const uint32 s3 = m.SelectionStamp();
-		Put("{0:<34} rangs {1}->{2}->{3}->{4} | croit={5} stable sur rappel identique={6}",
-			"acces/tampon-de-selection", s0, s1, s2, s3, (s2 > s1 && s1 > s0) ? 1 : 0, (s3 == s2) ? 1 : 0);
+		Put("{0:<34} rangs {1}->{2}->{3}->{4} | croit={5} stable sur rappel identique={6}", "acces/tampon-de-selection",
+			s0, s1, s2, s3, (s2 > s1 && s1 > s0) ? 1 : 0, (s3 == s2) ? 1 : 0);
 	}
 
 	// -- 6. PROPAGATION AUX COINCIDENTS --------------------------------------
@@ -5489,9 +5514,8 @@ static void AccessBattery() {
 		for (uint32 f = 0; f < (uint32)cible.faces.Size(); ++f)
 			if (cible.faces[f].alive)
 				facesApres++;
-		Put("{0:<34} count {1}->{2}->{3} relu={4} | applique={5} faces {6}->{7} change={8}",
-			"acces/enregistreur-rejeu", n0, n1, n2, relu, applique, facesAvant, facesApres,
-			(facesApres != facesAvant) ? 1 : 0);
+		Put("{0:<34} count {1}->{2}->{3} relu={4} | applique={5} faces {6}->{7} change={8}", "acces/enregistreur-rejeu",
+			n0, n1, n2, relu, applique, facesAvant, facesApres, (facesApres != facesAvant) ? 1 : 0);
 	}
 }
 
@@ -5577,9 +5601,8 @@ static void MatFusionBattery() {
 		// Face MORTE et index HORS BORNES : deux refus qu aucun cas « normal »
 		// n exerce, et sans lesquels une lecture de memoire indeterminee
 		// passerait pour une aire.
-		Put("{0:<34} tri {1:.4f} + {2:.4f} | ngon {3:.4f} | morte {4:.4f} horsbornes {5:.4f}",
-			"matfus/aire-de-face", (double)a0, (double)a1, (double)aq, (double)m.FaceArea(1),
-			(double)m.FaceArea((NkEmId)9999));
+		Put("{0:<34} tri {1:.4f} + {2:.4f} | ngon {3:.4f} | morte {4:.4f} horsbornes {5:.4f}", "matfus/aire-de-face",
+			(double)a0, (double)a1, (double)aq, (double)m.FaceArea(1), (double)m.FaceArea((NkEmId)9999));
 	}
 
 	// -- 2. QUADIFY, criteres EN DESACCORD : l aire doit gagner -------------
@@ -5590,8 +5613,8 @@ static void MatFusionBattery() {
 		NkEditMesh m;
 		quad(m, {0.f, 0.f, 0.f}, {3.f, 0.f, 0.f}, {4.f, 0.f, 1.f}, {0.f, 0.f, 1.f}, 1, 2);
 		const uint32 perdus = m.Quadify();
-		Put("{0:<34} faces {1} retenu={2} (2 = la GRANDE, pas l indice bas) perdus={3}",
-			"matfus/quadify-aire-domine", vivantes(m), matPremiereVivante(m), perdus);
+		Put("{0:<34} faces {1} retenu={2} (2 = la GRANDE, pas l indice bas) perdus={3}", "matfus/quadify-aire-domine",
+			vivantes(m), matPremiereVivante(m), perdus);
 	}
 
 	// -- 3. QUADIFY, aires EGALES : l indice le plus bas tranche ------------
@@ -5602,8 +5625,8 @@ static void MatFusionBattery() {
 		NkEditMesh m;
 		quad(m, {0.f, 0.f, 0.f}, {1.f, 0.f, 0.f}, {1.f, 0.f, 1.f}, {0.f, 0.f, 1.f}, 2, 1);
 		const uint32 perdus = m.Quadify();
-		Put("{0:<34} faces {1} retenu={2} (1 = indice bas a aire egale) perdus={3}",
-			"matfus/quadify-egalite-indice", vivantes(m), matPremiereVivante(m), perdus);
+		Put("{0:<34} faces {1} retenu={2} (1 = indice bas a aire egale) perdus={3}", "matfus/quadify-egalite-indice",
+			vivantes(m), matPremiereVivante(m), perdus);
 	}
 
 	// -- 4. QUADIFY, materiaux IDENTIQUES : rien ne se perd -----------------
@@ -5614,8 +5637,8 @@ static void MatFusionBattery() {
 		NkEditMesh m;
 		quad(m, {0.f, 0.f, 0.f}, {3.f, 0.f, 0.f}, {4.f, 0.f, 1.f}, {0.f, 0.f, 1.f}, 3, 3);
 		const uint32 perdus = m.Quadify();
-		Put("{0:<34} faces {1} retenu={2} perdus={3} (0 : meme materiau des deux cotes)",
-			"matfus/quadify-sans-perte", vivantes(m), matPremiereVivante(m), perdus);
+		Put("{0:<34} faces {1} retenu={2} perdus={3} (0 : meme materiau des deux cotes)", "matfus/quadify-sans-perte",
+			vivantes(m), matPremiereVivante(m), perdus);
 	}
 
 	// -- 5. BuildFromIndexed transporte le materiau PAR TRIANGLE ------------
@@ -5668,7 +5691,6 @@ static void MatFusionBattery() {
 			matPremiereVivante(m), perdus);
 	}
 }
-
 
 // -- FUSION DE FACES, SUITE : DISSOLVE (N faces) ET DECIMATION --------------
 // Quadify fusionne DEUX faces ; Dissolve en fusionne N. Le passage de 2 a N
@@ -5790,8 +5812,7 @@ static void MatFusionNBattery() {
 		const bool ok = m.DissolveSelected(dp, &perdus);
 		m.RebuildEdges();
 		Put("{0:<34} ok={1} faces {2}->{3} retenu={4} (2 = la couleur majoritaire) perdus={5}",
-			"matfus/dissolve-couleur-majoritaire", ok ? 1 : 0, avant, vivantes(m), matPremiereVivante(m),
-			perdus);
+			"matfus/dissolve-couleur-majoritaire", ok ? 1 : 0, avant, vivantes(m), matPremiereVivante(m), perdus);
 	}
 
 	// -- 9. DISSOLVE : EGALITE PARFAITE -> indice le plus bas --------------
@@ -5834,8 +5855,8 @@ static void MatFusionNBattery() {
 		uint32 perdus = 123u;
 		const bool ok = m.DissolveSelected(dp, &perdus);
 		m.RebuildEdges();
-		Put("{0:<34} ok={1} faces {2}->{3} retenu={4} perdus={5} (0 : une seule couleur)",
-			"matfus/dissolve-sans-perte", ok ? 1 : 0, avant, vivantes(m), matPremiereVivante(m), perdus);
+		Put("{0:<34} ok={1} faces {2}->{3} retenu={4} perdus={5} (0 : une seule couleur)", "matfus/dissolve-sans-perte",
+			ok ? 1 : 0, avant, vivantes(m), matPremiereVivante(m), perdus);
 	}
 
 	// -- 11. DECIMATION : le materiau est TRANSPORTE ------------------------
@@ -5867,8 +5888,8 @@ static void MatFusionNBattery() {
 				s0++;
 		}
 		Put("{0:<34} ok={1} tris {2}->{3} slots {4}->{5} | slot1={6} slot2={7} slot0={8} fusions={9}",
-			"matfus/decimation-transport", ok ? 1 : 0, st.trisBefore, st.trisAfter, st.matSlotsBefore,
-			st.matSlotsAfter, s1, s2, s0, st.facesMaterialChanged);
+			"matfus/decimation-transport", ok ? 1 : 0, st.trisBefore, st.trisAfter, st.matSlotsBefore, st.matSlotsAfter,
+			s1, s2, s0, st.facesMaterialChanged);
 	}
 
 	// -- 12. DECIMATION : UNE COULEUR PEUT DISPARAITRE ---------------------
@@ -5899,7 +5920,6 @@ static void MatFusionNBattery() {
 			st.matSlotsAfter, s3, st.facesMaterialChanged);
 	}
 }
-
 
 // -- OMBRAGE PAR FACE : HERITE DE LA MERE, PAR LA MEME TABLE QUE LE MATERIAU --
 // ARBITRAGE (2026-08-22) : une face fille herite de sa mere, et la question
@@ -5955,8 +5975,8 @@ static void SmoothHeritageBattery() {
 		p.cuts = 1;
 		m.SelectNone();
 		m.SubdivideSelectedFaces(p);
-		Put("{0:<34} lisses {1}/{2} -> {3}/{4} (12/24 : ni tout, ni rien)",
-			"smooth/mixte-subdivision", avantL, avantF, compteLisses(m), vivantes(m));
+		Put("{0:<34} lisses {1}/{2} -> {3}/{4} (12/24 : ni tout, ni rien)", "smooth/mixte-subdivision", avantL, avantF,
+			compteLisses(m), vivantes(m));
 	}
 
 	// -- 2. MIXTE, mais l INVERSE ------------------------------------------
@@ -6001,8 +6021,8 @@ static void SmoothHeritageBattery() {
 		p.cuts = 1;
 		m.SelectNone();
 		m.SubdivideSelectedFaces(p);
-		Put("{0:<34} lisses {1}/{2} | position avant {3:.4f} apres {4:.4f} (x4 filles)",
-			"smooth/mixte-position", compteLisses(m), vivantes(m), (double)sigAvant, (double)signature(m));
+		Put("{0:<34} lisses {1}/{2} | position avant {3:.4f} apres {4:.4f} (x4 filles)", "smooth/mixte-position",
+			compteLisses(m), vivantes(m), (double)sigAvant, (double)signature(m));
 	}
 
 	// -- 3. TOUT PLAT reste TOUT PLAT --------------------------------------
@@ -6017,8 +6037,8 @@ static void SmoothHeritageBattery() {
 		p.cuts = 1;
 		m.SelectNone();
 		m.SubdivideSelectedFaces(p);
-		Put("{0:<34} lisses {1}/{2} (0 attendu : rien ne s invente)", "smooth/tout-plat-reste-plat",
-			compteLisses(m), vivantes(m));
+		Put("{0:<34} lisses {1}/{2} (0 attendu : rien ne s invente)", "smooth/tout-plat-reste-plat", compteLisses(m),
+			vivantes(m));
 	}
 
 	// -- 4. L OMBRAGE SURVIT AUX AUTRES OPERATIONS AUSSI -------------------
@@ -6031,9 +6051,8 @@ static void SmoothHeritageBattery() {
 				const char *nom;
 				int32 quoi; // 0 extrusion, 1 triangulation, 2 soudure
 		};
-		const Cas cs[3] = {{"smooth/survit-extrusion", 0},
-						   {"smooth/survit-inset", 1},
-						   {"smooth/survit-soudure", 2}};
+
+		const Cas cs[3] = {{"smooth/survit-extrusion", 0}, {"smooth/survit-inset", 1}, {"smooth/survit-soudure", 2}};
 		for (uint32 c = 0; c < 3u; ++c) {
 			NkEditMesh m;
 			cube(m);
@@ -6059,8 +6078,8 @@ static void SmoothHeritageBattery() {
 			m.RebuildEdges();
 			// `ok` est sur la ligne : sans lui, un « ombrage conserve » peut
 			// vouloir dire « l operation a ete refusee ».
-			Put("{0:<34} ok={1} lisses {2}/{3} -> {4}/{5}", cs[c].nom, ok ? 1 : 0, avantL, avantF,
-				compteLisses(m), vivantes(m));
+			Put("{0:<34} ok={1} lisses {2}/{3} -> {4}/{5}", cs[c].nom, ok ? 1 : 0, avantL, avantF, compteLisses(m),
+				vivantes(m));
 		}
 	}
 }
@@ -6299,7 +6318,7 @@ static void MatCreationBattery() {
 	// regle dit 5. C est la seule ligne du banc qui les separe.
 	{
 		const NkVec3f ps[6] = {{0.f, 0.f, 0.5f}, {1.f, 0.5f, 0.f}, {2.f, 0.f, 0.f},
-							   {0.f, 0.f, 1.f},  {1.f, 0.5f, 1.f}, {2.f, 0.f, 1.f}};
+							   {0.f, 0.f, 1.f},	 {1.f, 0.5f, 1.f}, {2.f, 0.f, 1.f}};
 		NkVertex3D vs[6];
 		for (uint32 k = 0; k < 6; ++k) {
 			NkVertex3D t{};
@@ -6664,10 +6683,12 @@ static void PerfEntonnoir() {
 	// SEPT executions, comme partout ici : la dispersion d une execution unique a
 	// ete mesuree a 93 % sur ce code.
 	const uint32 P = 7u;
+
 	struct Ligne {
 			const char *nom;
 			void (*fn)(NkEditMesh &);
 	};
+
 	auto selTout = [](NkEditMesh &m) {
 		for (uint32 i = 0; i < m.VertCount(); ++i)
 			m.verts[i].sel = 1;
@@ -6691,39 +6712,52 @@ static void PerfEntonnoir() {
 		}
 	};
 	const Ligne lignes[] = {
-		{"subdivide (1 passe)", [](NkEditMesh &m) { NkSubdivideParams sp; m.SubdivideSelectedFaces(sp); }},
-		{"inset faces", [](NkEditMesh &m) { NkInsetParams ip; ip.thickness = 0.1f; m.InsetSelectedFaces(ip); }},
-		{"extrude faces", [](NkEditMesh &m) { NkExtrudeParams ep; ep.offset = 0.1f; m.ExtrudeSelectedFaces(ep); }},
+		{"subdivide (1 passe)",
+		 [](NkEditMesh &m) {
+			 NkSubdivideParams sp;
+			 m.SubdivideSelectedFaces(sp);
+		 }},
+		{"inset faces",
+		 [](NkEditMesh &m) {
+			 NkInsetParams ip;
+			 ip.thickness = 0.1f;
+			 m.InsetSelectedFaces(ip);
+		 }},
+		{"extrude faces",
+		 [](NkEditMesh &m) {
+			 NkExtrudeParams ep;
+			 ep.offset = 0.1f;
+			 m.ExtrudeSelectedFaces(ep);
+		 }},
 	};
 	for (uint32 mode = 0; mode < 2u; ++mode) {
-	printf("  -- selection %s --\n", mode == 0 ? "GLOBALE (tout le maillage)" : "LOCALE (3 faces)");
-	for (uint32 L = 0; L < (uint32)(sizeof(lignes) / sizeof(lignes[0])); ++L) {
-		float64 tot = 0.0, lt = 0.0, re = 0.0, rn = 0.0;
-		uint64 trav = 0;
-		for (uint32 r = 0; r < P; ++r) {
-			NkEditMesh m = src;
-			if (mode == 0)
-				selTout(m);
-			else
-				selLocale(m);
-			renderer::NkEmBfpPhases &ph = renderer::NkEmBfpPhasesGet();
-			const renderer::NkEmBfpPhases av = ph;
-			NkChrono c;
-			lignes[L].fn(m);
-			tot += c.Elapsed().ToMilliseconds();
-			lt += ph.msLinkTwins - av.msLinkTwins;
-			re += ph.msRebuildEdges - av.msRebuildEdges;
-			rn += ph.msRecomputeNormals - av.msRecomputeNormals;
-			trav += ph.calls - av.calls;
+		printf("  -- selection %s --\n", mode == 0 ? "GLOBALE (tout le maillage)" : "LOCALE (3 faces)");
+		for (uint32 L = 0; L < (uint32)(sizeof(lignes) / sizeof(lignes[0])); ++L) {
+			float64 tot = 0.0, lt = 0.0, re = 0.0, rn = 0.0;
+			uint64 trav = 0;
+			for (uint32 r = 0; r < P; ++r) {
+				NkEditMesh m = src;
+				if (mode == 0)
+					selTout(m);
+				else
+					selLocale(m);
+				renderer::NkEmBfpPhases &ph = renderer::NkEmBfpPhasesGet();
+				const renderer::NkEmBfpPhases av = ph;
+				NkChrono c;
+				lignes[L].fn(m);
+				tot += c.Elapsed().ToMilliseconds();
+				lt += ph.msLinkTwins - av.msLinkTwins;
+				re += ph.msRebuildEdges - av.msRebuildEdges;
+				rn += ph.msRecomputeNormals - av.msRecomputeNormals;
+				trav += ph.calls - av.calls;
+			}
+			const float64 n = (float64)P;
+			const float64 phTot = (lt + re + rn) / n;
+			printf("  %-22s %2llu traversee(s)/op | total %7.2f ms | LinkTwins %6.2f (%4.1f%%) | "
+				   "RebuildEdges %6.2f (%4.1f%%) | Normals %6.2f (%4.1f%%) | reste %6.2f\n",
+				   lignes[L].nom, (unsigned long long)(trav / P), tot / n, lt / n, 100.0 * (lt / n) / (tot / n), re / n,
+				   100.0 * (re / n) / (tot / n), rn / n, 100.0 * (rn / n) / (tot / n), tot / n - phTot);
 		}
-		const float64 n = (float64)P;
-		const float64 phTot = (lt + re + rn) / n;
-		printf("  %-22s %2llu traversee(s)/op | total %7.2f ms | LinkTwins %6.2f (%4.1f%%) | "
-			   "RebuildEdges %6.2f (%4.1f%%) | Normals %6.2f (%4.1f%%) | reste %6.2f\n",
-			   lignes[L].nom, (unsigned long long)(trav / P), tot / n, lt / n,
-			   100.0 * (lt / n) / (tot / n), re / n, 100.0 * (re / n) / (tot / n), rn / n,
-			   100.0 * (rn / n) / (tot / n), tot / n - phTot);
-	}
 	}
 }
 
@@ -6765,26 +6799,43 @@ static void PerfComplexite() {
 			const float64 dl = ph.msLinkTwins - av.msLinkTwins;
 			const float64 dr = ph.msRebuildEdges - av.msRebuildEdges;
 			const float64 dn = ph.msRecomputeNormals - av.msRecomputeNormals;
-			lt += dl; re += dr; rn += dn;
-			if (dl < ltn) ltn = dl;
-			if (dl > ltx) ltx = dl;
-			if (dr < ren) ren = dr;
-			if (dr > rex) rex = dr;
-			if (dn < rnn) rnn = dn;
-			if (dn > rnx) rnx = dn;
+			lt += dl;
+			re += dr;
+			rn += dn;
+			if (dl < ltn)
+				ltn = dl;
+			if (dl > ltx)
+				ltx = dl;
+			if (dr < ren)
+				ren = dr;
+			if (dr > rex)
+				rex = dr;
+			if (dn < rnn)
+				rnn = dn;
+			if (dn > rnx)
+				rnx = dn;
 		}
 		const float64 n = (float64)P, a = lt / n, b = re / n, c = rn / n;
 		printf("  %6u faces | LinkTwins moy %7.3f [%7.3f .. %7.3f] | RebuildEdges moy %7.3f "
 			   "[%7.3f .. %7.3f] | Normals moy %7.3f [%7.3f .. %7.3f]\n",
 			   (uint32)(nn * nn), a, ltn, ltx, b, ren, rex, c, rnn, rnx);
 		printf("  %6u faces | LinkTwins %7.3f", (uint32)(nn * nn), a);
-		if (prev[0] > 0.0) printf(" (x%.2f)", a / prev[0]); else printf("        ");
+		if (prev[0] > 0.0)
+			printf(" (x%.2f)", a / prev[0]);
+		else
+			printf("        ");
 		printf(" | RebuildEdges %7.3f", b);
-		if (prev[1] > 0.0) printf(" (x%.2f)", b / prev[1]); else printf("        ");
+		if (prev[1] > 0.0)
+			printf(" (x%.2f)", b / prev[1]);
+		else
+			printf("        ");
 		printf(" | Normals %7.3f", c);
-		if (prev[2] > 0.0) printf(" (x%.2f)", c / prev[2]);
+		if (prev[2] > 0.0)
+			printf(" (x%.2f)", c / prev[2]);
 		printf("\n");
-		prev[0] = a; prev[1] = b; prev[2] = c;
+		prev[0] = a;
+		prev[1] = b;
+		prev[2] = c;
 	}
 }
 
@@ -6821,10 +6872,14 @@ static void PerfEnPlace() {
 			} else {
 				uint32 pose = 0;
 				for (uint32 f = 0; f < (uint32)m.faces.Size() && pose < 3u; ++f) {
-					if (!m.faces[f].alive) continue;
+					if (!m.faces[f].alive)
+						continue;
 					const NkEmId h0 = m.faces[f].hedge;
 					NkEmId h = h0;
-					do { m.verts[m.hedges[h].origin].sel = 1; h = m.hedges[h].next; } while (h != h0 && h != NK_EM_INVALID);
+					do {
+						m.verts[m.hedges[h].origin].sel = 1;
+						h = m.hedges[h].next;
+					} while (h != h0 && h != NK_EM_INVALID);
 					++pose;
 				}
 			}
@@ -6839,8 +6894,10 @@ static void PerfEnPlace() {
 								  ip.msRecomputeNormals - av.msRecomputeNormals};
 			for (int32 k = 0; k < 5; ++k) {
 				tt[k] += d[k];
-				if (d[k] < mn[k]) mn[k] = d[k];
-				if (d[k] > mx[k]) mx[k] = d[k];
+				if (d[k] < mn[k])
+					mn[k] = d[k];
+				if (d[k] > mx[k])
+					mx[k] = d[k];
 			}
 			loc += ip.twinsLocaux - av.twinsLocaux;
 			app += ip.calls - av.calls;
@@ -6850,8 +6907,8 @@ static void PerfEnPlace() {
 		const float64 n = (float64)P;
 		printf("  -- selection %s | %llu traversee(s), %llu fois LinkTwinsLocal, "
 			   "CompactDead : %llu a vide / %llu reels --%c",
-			   mode == 0 ? "GLOBALE" : "LOCALE (3 faces)", (unsigned long long)app,
-			   (unsigned long long)loc, (unsigned long long)rien, (unsigned long long)fait, 10);
+			   mode == 0 ? "GLOBALE" : "LOCALE (3 faces)", (unsigned long long)app, (unsigned long long)loc,
+			   (unsigned long long)rien, (unsigned long long)fait, 10);
 		static const char *nm[5] = {"TOTAL", "CompactDead", "Vert::hedge", "LinkTwins", "Normals"};
 		for (int32 k = 0; k < 5; ++k)
 			printf("     %-14s moy %7.3f  [%7.3f .. %7.3f]  %5.1f %%%c", nm[k], tt[k] / n, mn[k], mx[k],
@@ -6921,10 +6978,12 @@ static void PerfBattery() {
 	// qui compte pour lui : pas le surcout d une fonction, mais l attente devant
 	// l ecran quand il applique un modificateur a un maillage dense.
 	printf("\n  [complet] modificateurs sur le maillage ci-dessus\n");
+
 	struct Cas {
 			const char *nom;
 			NkModifierType t;
 	};
+
 	const Cas cs[5] = {{"Mirror", NkModifierType::NK_ModifierType_Mirror},
 					   {"Array (x3)", NkModifierType::NK_ModifierType_Array},
 					   {"Triangulate", NkModifierType::NK_ModifierType_Triangulate},
@@ -6994,8 +7053,7 @@ static void PerfBattery() {
 					mn = ms;
 			}
 			if (prec > 0.0)
-				printf("    %6u faces : %10.3f ms   x%.1f par rapport a la ligne precedente\n", nn * nn, mn,
-					   mn / prec);
+				printf("    %6u faces : %10.3f ms   x%.1f par rapport a la ligne precedente\n", nn * nn, mn, mn / prec);
 			else
 				printf("    %6u faces : %10.3f ms\n", nn * nn, mn);
 			prec = mn;
@@ -7079,8 +7137,8 @@ static void PerfBattery() {
 			if (ms < mr)
 				mr = ms;
 		}
-		printf("    %7u entrees : sans Reserve %9.3f ms | AVEC Reserve %8.3f ms | NkVector<NkVector> %8.3f ms\n",
-			   E, mh, mr, mv);
+		printf("    %7u entrees : sans Reserve %9.3f ms | AVEC Reserve %8.3f ms | NkVector<NkVector> %8.3f ms\n", E, mh,
+			   mr, mv);
 	}
 
 	// -- 4. LES DEUX OPERATIONS DE CE CHANTIER -------------------------------
@@ -7182,6 +7240,7 @@ static void CollecterAretes(const NkEditMesh &m, NkVector<CleArete> &out) {
 
 struct Portee {
 		uint32 avant = 0, apres = 0, communes = 0, ajoutees = 0, retirees = 0;
+
 		uint32 Touchees() const {
 			return ajoutees + retirees;
 		}
@@ -7605,209 +7664,212 @@ static void PorteeBattery() {
 			pq = mq;
 		}
 
-	// ── LES DEUX CHEMINS D EXTRUSION, EN ALTERNANCE ET NORMALISES ───────────
-	// POURQUOI CE BLOC EST PERMANENT
-	// L etape 3 localise les passes de remise en etat une par une. Chaque
-	// localisation doit etre mesuree CONTRE l ancien chemin -- et la machine a
-	// oscille de x1,9 entre deux campagnes du MEME binaire. Lire des
-	// millisecondes brutes a donne « x1,10 » puis « x2,3 » sur des binaires
-	// identiques.
-	// Les deux chemins sont donc mesures DANS LA MEME BOUCLE, en alternance, sur
-	// le MEME maillage. Un TEMOIN qui ne passe par aucun des deux est mesure
-	// dans la meme boucle : sans lui, un rapport de 1,3 ne dit pas si le code a
-	// change ou si la machine a ralenti pendant la campagne.
-	printf("\n=== LES DEUX CHEMINS D EXTRUSION, EN ALTERNANCE ===\n");
-	printf("  region LOCALE : 3 faces isolees -- le cas de l utilisateur\n");
-	printf("    %8s %14s %14s %10s %14s\n", "faces", "soupe (ms)", "en place (ms)", "rapport", "temoin (ms)");
-	{
-		for (uint32 nn = 32u; nn <= 256u; nn *= 2u) {
-			NkVector<NkVertex3D> gv;
-			NkVector<uint32> gi;
-			MakeGrid(nn, gv, gi);
-			NkEditMesh m;
-			m.BuildFromIndexed(gv.Data(), (uint32)gv.Size(), gi.Data(), (uint32)gi.Size(), true);
-			NkVector<uint32> sel;
-			const uint32 nsel = SelectionnerFacesIsolees(m, 3u, &sel);
-			NkExtrudeParams ep;
-			ep.offset = 0.05f;
-			double mSoupe = 1e30, mPlace = 1e30, mTem = 1e30;
-			const uint32 passes = (nn >= 128u) ? 5u : 9u;
-			for (uint32 r = 0; r < passes; ++r) {
-				{
-					NkEditMesh d = m;
-					NkChrono c;
-					d.ExtrudeSelectedFaces(ep);
-					const double ms = c.Elapsed().ToMilliseconds();
-					if (ms < mSoupe)
-						mSoupe = ms;
-				}
-				{
-					NkEditMesh d = m;
-					NkChrono c;
-					d.ExtrudeSelectedFacesInPlace(ep);
-					const double ms = c.Elapsed().ToMilliseconds();
-					if (ms < mPlace)
-						mPlace = ms;
-				}
-				{
-					NkEditMesh d = m;
-					NkChrono c;
-					d.RecomputeNormals();
-					const double ms = c.Elapsed().ToMilliseconds();
-					if (ms < mTem)
-						mTem = ms;
-				}
-			}
-			(void)nsel;
-			printf("    %8u %14.4f %14.4f %9.2fx %14.4f   (sel %u)\n", nn * nn, mSoupe, mPlace, (mSoupe > 0.0) ? (mPlace / mSoupe) : 0.0, mTem, nsel);
-		}
-	}
-	printf("  region GLOBALE : tout selectionne\n");
-	printf("    %8s %14s %14s %10s %14s\n", "faces", "soupe (ms)", "en place (ms)", "rapport", "temoin (ms)");
-	{
-		for (uint32 nn = 32u; nn <= 256u; nn *= 2u) {
-			NkVector<NkVertex3D> gv;
-			NkVector<uint32> gi;
-			MakeGrid(nn, gv, gi);
-			NkEditMesh m;
-			m.BuildFromIndexed(gv.Data(), (uint32)gv.Size(), gi.Data(), (uint32)gi.Size(), true);
-			m.SelectAll();
-			const uint32 nsel = 0u;
-			NkExtrudeParams ep;
-			ep.offset = 0.05f;
-			double mSoupe = 1e30, mPlace = 1e30, mTem = 1e30;
-			const uint32 passes = (nn >= 128u) ? 5u : 9u;
-			for (uint32 r = 0; r < passes; ++r) {
-				{
-					NkEditMesh d = m;
-					NkChrono c;
-					d.ExtrudeSelectedFaces(ep);
-					const double ms = c.Elapsed().ToMilliseconds();
-					if (ms < mSoupe)
-						mSoupe = ms;
-				}
-				{
-					NkEditMesh d = m;
-					NkChrono c;
-					d.ExtrudeSelectedFacesInPlace(ep);
-					const double ms = c.Elapsed().ToMilliseconds();
-					if (ms < mPlace)
-						mPlace = ms;
-				}
-				{
-					NkEditMesh d = m;
-					NkChrono c;
-					d.RecomputeNormals();
-					const double ms = c.Elapsed().ToMilliseconds();
-					if (ms < mTem)
-						mTem = ms;
-				}
-			}
-			(void)nsel;
-			printf("    %8u %14.4f %14.4f %9.2fx %14.4f   (sel %u)\n", nn * nn, mSoupe, mPlace, (mSoupe > 0.0) ? (mPlace / mSoupe) : 0.0, mTem, nsel);
-		}
-	}
-	printf("\n");
-	// ── ATTRIBUTION DE LA CROISSANCE RESIDUELLE D AddWireEdge ───────────
-	// J avais laisse la piste ouverte en Q74 : « reallocation amortie de
-	// edges/diskPool ». Une piste n est pas une attribution. Elle se verifie
-	// par DEUX mesures qui ne peuvent pas etre vraies ensemble :
-	//
-	//   (a) COMPTE DIRECT des reallocations. `edges.Data()` et
-	//       `diskPool.Data()` changent d adresse a chaque fois que le tableau
-	//       est reloge. On les releve avant/apres chaque appel. Si la these est
-	//       bonne, il y en a une poignee pour 20 appels, PAS une par appel.
-	//
-	//   (b) COUT PAR APPEL selon le NOMBRE d appels. Une reallocation est un
-	//       evenement en O(n) AMORTI sur les appels suivants : passer de 20 a
-	//       200 appels doit faire CHUTER le cout unitaire. Un vrai O(n) par
-	//       appel, lui, le laisserait PLAT.
-	// ⚠ (a) seule ne suffirait pas : compter des relogements ne dit pas ce
-	// qu ils coutent. (b) seule ne suffirait pas non plus : une chute du cout
-	// unitaire pourrait venir du cache qui se rechauffe. Ensemble, elles
-	// tranchent.
-	printf("\n=== D OU VIENT LA CROISSANCE RESIDUELLE D AddWireEdge ===\n");
-	printf("  la these : relogement de edges/diskPool, en O(n) AMORTI -- pas un cout par appel\n\n");
-	{
-		for (uint32 nn = 64u; nn <= 256u; nn *= 2u) {
-			NkVector<NkVertex3D> qv;
-			NkVector<uint32> qi;
-			MakeGrid(nn, qv, qi);
-			NkEditMesh q;
-			q.BuildFromIndexed(qv.Data(), (uint32)qv.Size(), qi.Data(), (uint32)qi.Size(), true);
-			q.RebuildEdges();
-			const uint32 nv = q.VertCount();
-			double totalK[2] = {0.0, 0.0};
-			for (uint32 ki = 0; ki < 2u; ++ki) {
-				const uint32 K = (ki == 0) ? 20u : 200u;
-				double mn = 1e30;
-				uint32 relogE = 0, relogD = 0, crees = 0;
-				for (uint32 r = 0; r < 3u; ++r) {
-					NkEditMesh d = q;
-					const uint32 avant = d.EdgeCount();
-					const void *pe = (const void *)d.edges.Data();
-					// ⚠ `diskPool` N'EXISTE PLUS, ET C'EST LA MESURE ELLE-MEME.
-					// Ce banc relevait DEUX relogements : celui de `edges` et celui du
-					// reservoir de disques. Le second a disparu avec le reservoir : un
-					// cycle chaine n'a rien a reloger. La colonne est conservee et
-					// vaudra 0 — non pas parce qu'on a cesse de regarder, mais parce
-					// qu'il n'y a plus rien a voir. La retirer ferait croire qu'elle
-					// n'avait jamais rien mesure.
-					const void *pd = (const void *)d.hedges.Data();
-					uint32 re = 0, rd = 0;
-					NkChrono c;
-					for (uint32 k = 0; k < K; ++k) {
-						// Paires TOUTES DIFFERENTES : reutiliser les memes ferait sortir
-						// la fonction par son chemin « deja presente », qui ne pousse rien
-						// et ne peut donc rien reloger. Le compte `crees` est sur la ligne.
-						const uint32 a = (k * 7u) % nv;
-						const uint32 b = (a + nn + 2u) % nv;
-						d.AddWireEdge(a, b);
+		// ── LES DEUX CHEMINS D EXTRUSION, EN ALTERNANCE ET NORMALISES ───────────
+		// POURQUOI CE BLOC EST PERMANENT
+		// L etape 3 localise les passes de remise en etat une par une. Chaque
+		// localisation doit etre mesuree CONTRE l ancien chemin -- et la machine a
+		// oscille de x1,9 entre deux campagnes du MEME binaire. Lire des
+		// millisecondes brutes a donne « x1,10 » puis « x2,3 » sur des binaires
+		// identiques.
+		// Les deux chemins sont donc mesures DANS LA MEME BOUCLE, en alternance, sur
+		// le MEME maillage. Un TEMOIN qui ne passe par aucun des deux est mesure
+		// dans la meme boucle : sans lui, un rapport de 1,3 ne dit pas si le code a
+		// change ou si la machine a ralenti pendant la campagne.
+		printf("\n=== LES DEUX CHEMINS D EXTRUSION, EN ALTERNANCE ===\n");
+		printf("  region LOCALE : 3 faces isolees -- le cas de l utilisateur\n");
+		printf("    %8s %14s %14s %10s %14s\n", "faces", "soupe (ms)", "en place (ms)", "rapport", "temoin (ms)");
+		{
+			for (uint32 nn = 32u; nn <= 256u; nn *= 2u) {
+				NkVector<NkVertex3D> gv;
+				NkVector<uint32> gi;
+				MakeGrid(nn, gv, gi);
+				NkEditMesh m;
+				m.BuildFromIndexed(gv.Data(), (uint32)gv.Size(), gi.Data(), (uint32)gi.Size(), true);
+				NkVector<uint32> sel;
+				const uint32 nsel = SelectionnerFacesIsolees(m, 3u, &sel);
+				NkExtrudeParams ep;
+				ep.offset = 0.05f;
+				double mSoupe = 1e30, mPlace = 1e30, mTem = 1e30;
+				const uint32 passes = (nn >= 128u) ? 5u : 9u;
+				for (uint32 r = 0; r < passes; ++r) {
+					{
+						NkEditMesh d = m;
+						NkChrono c;
+						d.ExtrudeSelectedFaces(ep);
+						const double ms = c.Elapsed().ToMilliseconds();
+						if (ms < mSoupe)
+							mSoupe = ms;
 					}
-					const double ms = c.Elapsed().ToMilliseconds();
-					// Les relogements sont RELEVES hors chronometre, apres coup : les
-					// compter dedans mesurerait la mesure.
-					if ((const void *)d.edges.Data() != pe)
-						re = 1;
-					if ((const void *)d.hedges.Data() != pd)
-						rd = 1; // `hedges` ne grossit pas sur un filaire : attendu 0
-					if (ms < mn) {
-						mn = ms;
-						relogE = re;
-						relogD = rd;
+					{
+						NkEditMesh d = m;
+						NkChrono c;
+						d.ExtrudeSelectedFacesInPlace(ep);
+						const double ms = c.Elapsed().ToMilliseconds();
+						if (ms < mPlace)
+							mPlace = ms;
 					}
-					crees = d.EdgeCount() - avant;
+					{
+						NkEditMesh d = m;
+						NkChrono c;
+						d.RecomputeNormals();
+						const double ms = c.Elapsed().ToMilliseconds();
+						if (ms < mTem)
+							mTem = ms;
+					}
 				}
-				printf("    %6u faces  K=%3u : %8.3f ms total  %8.4f ms/appel  crees=%u  edges reloge=%u  hedges reloge=%u\n",
-					   nn * nn, K, mn, mn / (double)K, crees, relogE, relogD);
-				totalK[ki] = mn;
-			}
-			// ── LA DECOMPOSITION, RESOLUE ET NON RACONTEE ───────────────────
-			// Le MEME relogement unique apparait dans les deux mesures. Donc
-			//     total(20) = R + 20.c        total(200) = R + 200.c
-			// deux equations, deux inconnues : le cout FIXE (le relogement, en
-			// O(n)) et le cout MARGINAL d un appel. Les separer est la seule
-			// facon de dire si la fonction est devenue incrementale : un cout
-			// marginal qui suivrait la taille du maillage dirait que non, et la
-			// moyenne brute -- qui melange les deux -- ne les distingue pas.
-			{
-				const double c = (totalK[1] - totalK[0]) / 180.0;
-				const double R = totalK[0] - 20.0 * c;
-				// ⚠ UN MARGINAL NEGATIF N EST PAS UN TEMPS NEGATIF. Il veut dire
-				// que 180 appels de plus ne se distinguent pas du bruit entre deux
-				// lancements : le cout marginal est SOUS LA RESOLUTION de la
-				// difference. C est une conclusion, pas une anomalie -- mais un
-				// nombre negatif imprime comme un temps se ferait recopier tel quel
-				// dans un rapport, alors on le DIT au lieu de l afficher.
-				if (c > 0.0)
-					printf("            -> fixe (relogement, O(n)) %8.3f ms | MARGINAL par appel %9.5f ms\n", R, c);
-				else
-					printf("            -> fixe (relogement, O(n)) %8.3f ms | MARGINAL sous la resolution "
-						   "(180 appels de plus ne se distinguent pas du bruit)\n",
-						   totalK[0]);
+				(void)nsel;
+				printf("    %8u %14.4f %14.4f %9.2fx %14.4f   (sel %u)\n", nn * nn, mSoupe, mPlace,
+					   (mSoupe > 0.0) ? (mPlace / mSoupe) : 0.0, mTem, nsel);
 			}
 		}
-	}
+		printf("  region GLOBALE : tout selectionne\n");
+		printf("    %8s %14s %14s %10s %14s\n", "faces", "soupe (ms)", "en place (ms)", "rapport", "temoin (ms)");
+		{
+			for (uint32 nn = 32u; nn <= 256u; nn *= 2u) {
+				NkVector<NkVertex3D> gv;
+				NkVector<uint32> gi;
+				MakeGrid(nn, gv, gi);
+				NkEditMesh m;
+				m.BuildFromIndexed(gv.Data(), (uint32)gv.Size(), gi.Data(), (uint32)gi.Size(), true);
+				m.SelectAll();
+				const uint32 nsel = 0u;
+				NkExtrudeParams ep;
+				ep.offset = 0.05f;
+				double mSoupe = 1e30, mPlace = 1e30, mTem = 1e30;
+				const uint32 passes = (nn >= 128u) ? 5u : 9u;
+				for (uint32 r = 0; r < passes; ++r) {
+					{
+						NkEditMesh d = m;
+						NkChrono c;
+						d.ExtrudeSelectedFaces(ep);
+						const double ms = c.Elapsed().ToMilliseconds();
+						if (ms < mSoupe)
+							mSoupe = ms;
+					}
+					{
+						NkEditMesh d = m;
+						NkChrono c;
+						d.ExtrudeSelectedFacesInPlace(ep);
+						const double ms = c.Elapsed().ToMilliseconds();
+						if (ms < mPlace)
+							mPlace = ms;
+					}
+					{
+						NkEditMesh d = m;
+						NkChrono c;
+						d.RecomputeNormals();
+						const double ms = c.Elapsed().ToMilliseconds();
+						if (ms < mTem)
+							mTem = ms;
+					}
+				}
+				(void)nsel;
+				printf("    %8u %14.4f %14.4f %9.2fx %14.4f   (sel %u)\n", nn * nn, mSoupe, mPlace,
+					   (mSoupe > 0.0) ? (mPlace / mSoupe) : 0.0, mTem, nsel);
+			}
+		}
+		printf("\n");
+		// ── ATTRIBUTION DE LA CROISSANCE RESIDUELLE D AddWireEdge ───────────
+		// J avais laisse la piste ouverte en Q74 : « reallocation amortie de
+		// edges/diskPool ». Une piste n est pas une attribution. Elle se verifie
+		// par DEUX mesures qui ne peuvent pas etre vraies ensemble :
+		//
+		//   (a) COMPTE DIRECT des reallocations. `edges.Data()` et
+		//       `diskPool.Data()` changent d adresse a chaque fois que le tableau
+		//       est reloge. On les releve avant/apres chaque appel. Si la these est
+		//       bonne, il y en a une poignee pour 20 appels, PAS une par appel.
+		//
+		//   (b) COUT PAR APPEL selon le NOMBRE d appels. Une reallocation est un
+		//       evenement en O(n) AMORTI sur les appels suivants : passer de 20 a
+		//       200 appels doit faire CHUTER le cout unitaire. Un vrai O(n) par
+		//       appel, lui, le laisserait PLAT.
+		// ⚠ (a) seule ne suffirait pas : compter des relogements ne dit pas ce
+		// qu ils coutent. (b) seule ne suffirait pas non plus : une chute du cout
+		// unitaire pourrait venir du cache qui se rechauffe. Ensemble, elles
+		// tranchent.
+		printf("\n=== D OU VIENT LA CROISSANCE RESIDUELLE D AddWireEdge ===\n");
+		printf("  la these : relogement de edges/diskPool, en O(n) AMORTI -- pas un cout par appel\n\n");
+		{
+			for (uint32 nn = 64u; nn <= 256u; nn *= 2u) {
+				NkVector<NkVertex3D> qv;
+				NkVector<uint32> qi;
+				MakeGrid(nn, qv, qi);
+				NkEditMesh q;
+				q.BuildFromIndexed(qv.Data(), (uint32)qv.Size(), qi.Data(), (uint32)qi.Size(), true);
+				q.RebuildEdges();
+				const uint32 nv = q.VertCount();
+				double totalK[2] = {0.0, 0.0};
+				for (uint32 ki = 0; ki < 2u; ++ki) {
+					const uint32 K = (ki == 0) ? 20u : 200u;
+					double mn = 1e30;
+					uint32 relogE = 0, relogD = 0, crees = 0;
+					for (uint32 r = 0; r < 3u; ++r) {
+						NkEditMesh d = q;
+						const uint32 avant = d.EdgeCount();
+						const void *pe = (const void *)d.edges.Data();
+						// ⚠ `diskPool` N'EXISTE PLUS, ET C'EST LA MESURE ELLE-MEME.
+						// Ce banc relevait DEUX relogements : celui de `edges` et celui du
+						// reservoir de disques. Le second a disparu avec le reservoir : un
+						// cycle chaine n'a rien a reloger. La colonne est conservee et
+						// vaudra 0 — non pas parce qu'on a cesse de regarder, mais parce
+						// qu'il n'y a plus rien a voir. La retirer ferait croire qu'elle
+						// n'avait jamais rien mesure.
+						const void *pd = (const void *)d.hedges.Data();
+						uint32 re = 0, rd = 0;
+						NkChrono c;
+						for (uint32 k = 0; k < K; ++k) {
+							// Paires TOUTES DIFFERENTES : reutiliser les memes ferait sortir
+							// la fonction par son chemin « deja presente », qui ne pousse rien
+							// et ne peut donc rien reloger. Le compte `crees` est sur la ligne.
+							const uint32 a = (k * 7u) % nv;
+							const uint32 b = (a + nn + 2u) % nv;
+							d.AddWireEdge(a, b);
+						}
+						const double ms = c.Elapsed().ToMilliseconds();
+						// Les relogements sont RELEVES hors chronometre, apres coup : les
+						// compter dedans mesurerait la mesure.
+						if ((const void *)d.edges.Data() != pe)
+							re = 1;
+						if ((const void *)d.hedges.Data() != pd)
+							rd = 1; // `hedges` ne grossit pas sur un filaire : attendu 0
+						if (ms < mn) {
+							mn = ms;
+							relogE = re;
+							relogD = rd;
+						}
+						crees = d.EdgeCount() - avant;
+					}
+					printf("    %6u faces  K=%3u : %8.3f ms total  %8.4f ms/appel  crees=%u  edges reloge=%u  hedges "
+						   "reloge=%u\n",
+						   nn * nn, K, mn, mn / (double)K, crees, relogE, relogD);
+					totalK[ki] = mn;
+				}
+				// ── LA DECOMPOSITION, RESOLUE ET NON RACONTEE ───────────────────
+				// Le MEME relogement unique apparait dans les deux mesures. Donc
+				//     total(20) = R + 20.c        total(200) = R + 200.c
+				// deux equations, deux inconnues : le cout FIXE (le relogement, en
+				// O(n)) et le cout MARGINAL d un appel. Les separer est la seule
+				// facon de dire si la fonction est devenue incrementale : un cout
+				// marginal qui suivrait la taille du maillage dirait que non, et la
+				// moyenne brute -- qui melange les deux -- ne les distingue pas.
+				{
+					const double c = (totalK[1] - totalK[0]) / 180.0;
+					const double R = totalK[0] - 20.0 * c;
+					// ⚠ UN MARGINAL NEGATIF N EST PAS UN TEMPS NEGATIF. Il veut dire
+					// que 180 appels de plus ne se distinguent pas du bruit entre deux
+					// lancements : le cout marginal est SOUS LA RESOLUTION de la
+					// difference. C est une conclusion, pas une anomalie -- mais un
+					// nombre negatif imprime comme un temps se ferait recopier tel quel
+					// dans un rapport, alors on le DIT au lieu de l afficher.
+					if (c > 0.0)
+						printf("            -> fixe (relogement, O(n)) %8.3f ms | MARGINAL par appel %9.5f ms\n", R, c);
+					else
+						printf("            -> fixe (relogement, O(n)) %8.3f ms | MARGINAL sous la resolution "
+							   "(180 appels de plus ne se distinguent pas du bruit)\n",
+							   totalK[0]);
+				}
+			}
+		}
 	}
 }
 
@@ -7997,7 +8059,6 @@ static void AretesBattery() {
 	}
 }
 
-
 // ── LES MODIFICATEURS QUE `matmod/` N EXERCAIT PAS ──────────────────────────
 // COMMENT LE TROU A ETE TROUVE, ET POURQUOI IL N ETAIT PAS VISIBLE
 // `NkModifierType` compte DIX-SEPT types. La famille `matmod/`, ecrite en Q72
@@ -8078,7 +8139,8 @@ static void MatModRestantsBattery() {
 		}
 		return h;
 	};
-	auto ligneSur = [&](const char *nom, void (*base)(NkEditMesh &), NkModifierType t, void (*regle)(NkMeshModifier &)) {
+	auto ligneSur = [&](const char *nom, void (*base)(NkEditMesh &), NkModifierType t,
+						void (*regle)(NkMeshModifier &)) {
 		NkEditMesh m;
 		base(m);
 		const uint32 avant = vivantes(m);
@@ -8095,17 +8157,20 @@ static void MatModRestantsBattery() {
 			vivantes(m), vavant, m.VertCount(), slotsVivants(m), compte(m, 0));
 	};
 	auto ligne = [&](const char *nom, NkModifierType t, void (*regle)(NkMeshModifier &)) {
-		ligneSur(nom, +[](NkEditMesh &m) {
-			NkVector<NkVertex3D> v;
-			NkVector<uint32> idx;
-			MakeCube(v, idx);
-			m.BuildFromIndexed(v.Data(), (uint32)v.Size(), idx.Data(), (uint32)idx.Size(), true);
-			uint16 s = 1;
-			for (uint32 f = 0; f < (uint32)m.faces.Size(); ++f)
-				if (m.faces[f].alive)
-					m.faces[f].material = s++;
-			m.RebuildEdges();
-		}, t, regle);
+		ligneSur(
+			nom,
+			+[](NkEditMesh &m) {
+				NkVector<NkVertex3D> v;
+				NkVector<uint32> idx;
+				MakeCube(v, idx);
+				m.BuildFromIndexed(v.Data(), (uint32)v.Size(), idx.Data(), (uint32)idx.Size(), true);
+				uint16 s = 1;
+				for (uint32 f = 0; f < (uint32)m.faces.Size(); ++f)
+					if (m.faces[f].alive)
+						m.faces[f].material = s++;
+				m.RebuildEdges();
+			},
+			t, regle);
 	};
 
 	ligne("matmod/subsurf", NkModifierType::NK_ModifierType_Subsurf, [](NkMeshModifier &mo) {
@@ -8115,12 +8180,18 @@ static void MatModRestantsBattery() {
 	// WELD : il FUSIONNE des sommets, donc il peut fusionner des faces -- c est le
 	// seul des cinq ou une couleur a le droit de disparaitre. `slots vivants` le
 	// dira sans qu on ait a fixer d avance lequel gagne.
-	ligne("matmod/weld", NkModifierType::NK_ModifierType_Weld, [](NkMeshModifier &mo) { mo.weldDistance = 0.001f; });
+	ligne("matmod/weld", NkModifierType::NK_ModifierType_Weld, [](NkMeshModifier &mo) {
+		// Corps de la fonction locale.
+		mo.weldDistance = 0.001f;
+	});
 	ligne("matmod/bevel", NkModifierType::NK_ModifierType_Bevel, [](NkMeshModifier &mo) {
 		mo.bevelWidth = 0.05f;
 		mo.bevelSegments = 1;
 	});
-	ligne("matmod/edgesplit", NkModifierType::NK_ModifierType_Edge_Split, [](NkMeshModifier &mo) { mo.edgeSplitAngle = 30.f; });
+	ligne("matmod/edgesplit", NkModifierType::NK_ModifierType_Edge_Split, [](NkMeshModifier &mo) {
+		// Corps de la fonction locale.
+		mo.edgeSplitAngle = 30.f;
+	});
 	// ⚠ DECIMATE NE TOURNE PAS SUR LE CUBE, ET LA LIGNE ETAIT VERTE QUAND MEME.
 	// Ecrite d abord comme les quatre autres, elle rendait `agit=0` : Decimate
 	// dissout les aretes QUASI COPLANAIRES, et un cube n en a aucune. Le
@@ -8129,19 +8200,26 @@ static void MatModRestantsBattery() {
 	// rien. C est `agit` qui l a dit, et personne d autre ne l aurait dit.
 	// Une grille TRIANGULEE (pas de quadify) est entierement plane : chaque paire
 	// de triangles EST le cas.
-	ligneSur("matmod/decimate", +[](NkEditMesh &m) {
-		NkVector<NkVertex3D> v;
-		NkVector<uint32> idx;
-		MakeGrid(4, v, idx);
-		m.BuildFromIndexed(v.Data(), (uint32)v.Size(), idx.Data(), (uint32)idx.Size(), false);
-		uint16 s = 1;
-		for (uint32 f = 0; f < (uint32)m.faces.Size(); ++f)
-			if (m.faces[f].alive) {
-				m.faces[f].material = s;
-				s = (uint16)((s % 6u) + 1u);
-			}
-		m.RebuildEdges();
-	}, NkModifierType::NK_ModifierType_Decimate, [](NkMeshModifier &mo) { mo.decimateAngle = 5.f; });
+	ligneSur(
+		"matmod/decimate",
+		+[](NkEditMesh &m) {
+			NkVector<NkVertex3D> v;
+			NkVector<uint32> idx;
+			MakeGrid(4, v, idx);
+			m.BuildFromIndexed(v.Data(), (uint32)v.Size(), idx.Data(), (uint32)idx.Size(), false);
+			uint16 s = 1;
+			for (uint32 f = 0; f < (uint32)m.faces.Size(); ++f)
+				if (m.faces[f].alive) {
+					m.faces[f].material = s;
+					s = (uint16)((s % 6u) + 1u);
+				}
+			m.RebuildEdges();
+		},
+		NkModifierType::NK_ModifierType_Decimate,
+		[](NkMeshModifier &mo) {
+			// Corps de la fonction locale.
+			mo.decimateAngle = 5.f;
+		});
 
 	// -- SmoothByAngle : l AUTRE moitie de FaceAttrib ------------------------
 	// Il ne touche pas le slot, il pose `smooth`. Deux seuils, expres : un seuil
@@ -8325,8 +8403,8 @@ static void LigneIncr(const char *nom, const NkEditMesh &base, const uint32 *pai
 	// doivent etre EGAUX. Ce n est pas un cout, c est une affirmation de
 	// justesse : la mise a jour incrementale a produit exactement les memes
 	// cycles que la reconstruction complete.
-	Put("{0:<34} crees={1}/{2} A={3} fil={4} idem={5} plein={6} disques {7}/{8} pas incr={9} plein={10}", nom, crees,
-		n, si.aretes, si.filaires, idem, plein, disquesChanges, disquesAttendus, si.diskTotal, sp.diskTotal);
+	Put("{0:<34} crees={1}/{2} A={3} fil={4} idem={5} plein={6} disques {7}/{8} pas incr={9} plein={10}", nom, crees, n,
+		si.aretes, si.filaires, idem, plein, disquesChanges, disquesAttendus, si.diskTotal, sp.diskTotal);
 }
 
 static void IncrBattery() {
@@ -8387,7 +8465,7 @@ static void IncrBattery() {
 		}
 		NkVector<NkEmId> e0, ek;
 		const uint32 avant = m.VertEdges(copies.Empty() ? 0u : copies[0], e0);
-		m.AddWireEdge(0u, 2u); // diagonale : elle touche le sommet 0
+		m.AddWireEdge(0u, 2u);							  // diagonale : elle touche le sommet 0
 		m.VertEdges(copies.Empty() ? 0u : copies[0], e0); // disque de REFERENCE, apres ajout
 		const uint32 apres = (uint32)e0.Size();
 		uint32 accord = 0;
@@ -8476,6 +8554,7 @@ struct ProtoMap {
 		NkVector<uint32> val;
 		NkVector<uint8> pris;
 		uint32 masque = 0;
+
 		explicit ProtoMap(uint32 hint) {
 			uint32 cap = 16u;
 			while (cap < (hint + 1u) * 2u)
@@ -8490,12 +8569,14 @@ struct ProtoMap {
 				pris[i] = 0;
 			}
 		}
+
 		static uint64 Melange(uint64 x) {
 			x += 0x9E3779B97F4A7C15ull;
 			x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ull;
 			x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
 			return x ^ (x >> 31);
 		}
+
 		uint32 Trouver(uint64 k) const {
 			uint32 i = (uint32)(Melange(k) & (uint64)masque);
 			while (pris[i]) {
@@ -8505,6 +8586,7 @@ struct ProtoMap {
 			}
 			return PROTO_INV;
 		}
+
 		void Poser(uint64 k, uint32 v) {
 			uint32 i = (uint32)(Melange(k) & (uint64)masque);
 			while (pris[i]) {
@@ -8540,9 +8622,11 @@ struct ProtoMesh {
 		uint32 NbV() const {
 			return (uint32)vpos.Size();
 		}
+
 		uint32 NbE() const {
 			return (uint32)ev0.Size();
 		}
+
 		uint32 NbF() const {
 			return (uint32)floop.Size();
 		}
@@ -8552,6 +8636,7 @@ struct ProtoMesh {
 			vedge.PushBack(PROTO_INV);
 			return (uint32)vpos.Size() - 1u;
 		}
+
 		// ⚠ REFERENCES INTERDITES ICI. Un `uint32 &DNext(...)` serait plus court,
 		// mais chaque PushBack peut RELOGER le tableau : la reference designerait
 		// alors une adresse liberee. Ce piege est exactement celui deja paye dans
@@ -8559,21 +8644,25 @@ struct ProtoMesh {
 		uint32 LireDNext(uint32 e, uint32 v) const {
 			return (ev0[e] == v) ? edn0[e] : edn1[e];
 		}
+
 		uint32 LireDPrev(uint32 e, uint32 v) const {
 			return (ev0[e] == v) ? edp0[e] : edp1[e];
 		}
+
 		void EcrireDNext(uint32 e, uint32 v, uint32 x) {
 			if (ev0[e] == v)
 				edn0[e] = x;
 			else
 				edn1[e] = x;
 		}
+
 		void EcrireDPrev(uint32 e, uint32 v, uint32 x) {
 			if (ev0[e] == v)
 				edp0[e] = x;
 			else
 				edp1[e] = x;
 		}
+
 		// Branche `e` sur le cycle disque de `v`. AUCUN deplacement, aucune copie :
 		// c est toute la these du chantier, en cinq lignes.
 		void DisqueBrancher(uint32 v, uint32 e) {
@@ -8590,6 +8679,7 @@ struct ProtoMesh {
 			EcrireDNext(a, v, e);
 			EcrireDPrev(b, v, e);
 		}
+
 		uint32 AjouterArete(uint32 a, uint32 b) {
 			const uint32 e = (uint32)ev0.Size();
 			ev0.PushBack(a);
@@ -8603,6 +8693,7 @@ struct ProtoMesh {
 			DisqueBrancher(b, e);
 			return e;
 		}
+
 		void RadialBrancher(uint32 e, uint32 l) {
 			if (eloop[e] == PROTO_INV) {
 				eloop[e] = l;
@@ -8616,6 +8707,7 @@ struct ProtoMesh {
 			lrnext[a] = l;
 			lrprev[b] = l;
 		}
+
 		// O(1) — c est pour cela que le cycle radial est DOUBLEMENT chaine. Avec un
 		// simple chainage il faudrait retrouver le predecesseur, donc parcourir.
 		void RadialDebrancher(uint32 e, uint32 l) {
@@ -8631,6 +8723,7 @@ struct ProtoMesh {
 			lrnext[l] = PROTO_INV;
 			lrprev[l] = PROTO_INV;
 		}
+
 		uint32 AjouterBoucle(uint32 v, uint32 e, uint32 f) {
 			const uint32 l = (uint32)lv.Size();
 			lv.PushBack(v);
@@ -9030,8 +9123,8 @@ static void ProtoBattery() {
 			// un x71000 et d y croire.
 			const bool lisible = (mP30 > mP3) && ((mP30 - mP3) > 0.05 * mP3);
 			if (lisible)
-				printf("    %8u %13.4f %11.4f %11.4f %13.4f %12.6f %12.2f   (sel %u/%u)\n", nn * nn, mMoteur, mP3,
-					   mP30, R, parFace, mConv, n3, n30);
+				printf("    %8u %13.4f %11.4f %11.4f %13.4f %12.6f %12.2f   (sel %u/%u)\n", nn * nn, mMoteur, mP3, mP30,
+					   R, parFace, mConv, n3, n30);
 			else
 				printf("    %8u %13.4f %11.4f %11.4f %13.4f   SOUS LE BRUIT %12.2f   (sel %u/%u)\n", nn * nn, mMoteur,
 					   mP3, mP30, R, mConv, n3, n30);
@@ -9167,8 +9260,8 @@ static void ProtoBattery() {
 						break;
 				}
 			}
-			printf("    %8u %16.4f %16.4f %9.2fx %5u/%5u %s\n", nn * nn, mCsr, mCha,
-				   (mCsr > 0.0) ? (mCha / mCsr) : 0.0, pasCsr, pasCha, (pasCsr == pasCha) ? "" : " <-- DIFFERENT");
+			printf("    %8u %16.4f %16.4f %9.2fx %5u/%5u %s\n", nn * nn, mCsr, mCha, (mCsr > 0.0) ? (mCha / mCsr) : 0.0,
+				   pasCsr, pasCha, (pasCsr == pasCha) ? "" : " <-- DIFFERENT");
 			vCsr = mCsr;
 			vCha = mCha;
 		}
@@ -9184,7 +9277,7 @@ static void ProtoBattery() {
 	// se perime pas bruyamment.
 	printf("\n  [verdict] sur 65 536 faces\n");
 	{
-		const double gainParEdition = vMoteur - 3.0 * vParFace;   // 3 faces extrudees
+		const double gainParEdition = vMoteur - 3.0 * vParFace; // 3 faces extrudees
 		const double surcoutParParcours = vCha - vCsr;
 		if (vParFace > 0.0)
 			printf("    une edition de 3 faces : moteur %.3f ms  ->  en place %.5f ms   (x%.0f, regime etabli)\n",
@@ -9373,21 +9466,21 @@ static void LigneEnPlace(const char *nom, const NkEditMesh &base, const NkExtrud
 		const float32 e = (x > 0.f ? x : -x) + (y > 0.f ? y : -y);
 		return d <= 1e-4f + 1e-5f * e;
 	};
-	const uint32 topo = (ma.sig.verts == mb.sig.verts && ma.sig.faces == mb.sig.faces &&
-						 ma.sig.edges == mb.sig.edges && ma.sig.boundary == mb.sig.boundary &&
-						 ma.sig.nonManifold == mb.sig.nonManifold && ma.sig.tris == mb.sig.tris)
-							? 1u
-							: 0u;
+	const uint32 topo =
+		(ma.sig.verts == mb.sig.verts && ma.sig.faces == mb.sig.faces && ma.sig.edges == mb.sig.edges &&
+		 ma.sig.boundary == mb.sig.boundary && ma.sig.nonManifold == mb.sig.nonManifold && ma.sig.tris == mb.sig.tris)
+			? 1u
+			: 0u;
 	const uint32 geo = (proche(ma.sig.area, mb.sig.area) && proche(ma.sig.center.x, mb.sig.center.x) &&
 						proche(ma.sig.center.y, mb.sig.center.y) && proche(ma.sig.center.z, mb.sig.center.z))
 						   ? 1u
 						   : 0u;
 	const uint32 tab = (ma.arrV == mb.arrV && ma.arrF == mb.arrF) ? 1u : 0u;
 	const uint32 att = (ma.slotsVivants == mb.slotsVivants && ma.lisses == mb.lisses) ? 1u : 0u;
-	const uint32 jum = (ma.jumelees == mb.jumelees && ma.reciproques == mb.reciproques &&
-						ma.empreinteJumelles == mb.empreinteJumelles)
-						   ? 1u
-						   : 0u;
+	const uint32 jum =
+		(ma.jumelees == mb.jumelees && ma.reciproques == mb.reciproques && ma.empreinteJumelles == mb.empreinteJumelles)
+			? 1u
+			: 0u;
 	// ⚠ `ok` EST SUR LA LIGNE. Deux refus donneraient topo=1 geo=1 tab=1 att=1 :
 	// quatre egalites parfaites obtenues en ne faisant rien des deux cotes.
 	Put("{0:<34} ok={1}/{2} V={3} F={4} E={5} nonmanif={6} jum={7}/{8} | topo={9} geo={10} tableaux={11} "
@@ -9614,12 +9707,14 @@ static void EnPlaceBattery() {
 // l'intention, sur la MEME selection de sommets et dans le MEME binaire -- sans
 // quoi on prouverait qu'un chiffre a change, pas ce qui l'a fait changer.
 static int32 gIntEchecs = 0;
+
 static void IntVerdict(const char *nom, int32 attendu, int32 mesure) {
 	const bool ok = (attendu == mesure);
 	printf("[intention] %-52s attendu=%-4d mesure=%-4d %s\n", nom, attendu, mesure, ok ? "VERT" : "ROUGE");
 	if (!ok)
 		++gIntEchecs;
 }
+
 // Pour un attendu qu'on NE SAIT PAS deriver : on exige seulement de ne PAS valoir
 // `interdit`, et on imprime la valeur -- plutot que d'ecrire un nombre suppose.
 static void IntDifferent(const char *nom, int32 interdit, int32 mesure) {
@@ -9628,6 +9723,7 @@ static void IntDifferent(const char *nom, int32 interdit, int32 mesure) {
 	if (!ok)
 		++gIntEchecs;
 }
+
 static int32 IntFacesVivantes(const NkEditMesh &m) {
 	int32 n = 0;
 	for (uint32 f = 0; f < (uint32)m.faces.Size(); ++f)
@@ -9635,6 +9731,7 @@ static int32 IntFacesVivantes(const NkEditMesh &m) {
 			++n;
 	return n;
 }
+
 // La face se retrouve par son CENTRE, jamais par un indice suppose : l'ordre des
 // faces apres quadrangulation est un detail du moteur, pas un contrat.
 static int32 IntFaceParCentre(const NkEditMesh &m, const NkVec3f &c) {
@@ -9655,6 +9752,7 @@ static int32 IntFaceParCentre(const NkEditMesh &m, const NkVec3f &c) {
 	}
 	return -1;
 }
+
 // Selection de SOMMETS des faces designees + propagation aux coincidents : c'est
 // exactement ce que fait l'editeur au clic. L'intention n'est posee que si on
 // la demande -- c'est la seule difference entre un critere et son negatif.
@@ -9677,7 +9775,7 @@ static void IntPrepare(NkEditMesh &m, const NkVec3f *centres, uint32 n, bool int
 		const int32 f = IntFaceParCentre(m, centres[j]);
 		if (f < 0) {
 			printf("[intention] ECHEC D'INSTRUMENT : face de centre (%.2f,%.2f,%.2f) introuvable\n",
-				(double)centres[j].x, (double)centres[j].y, (double)centres[j].z);
+				   (double)centres[j].x, (double)centres[j].y, (double)centres[j].z);
 			++gIntEchecs;
 			continue;
 		}
@@ -9692,12 +9790,14 @@ static void IntPrepare(NkEditMesh &m, const NkVec3f *centres, uint32 n, bool int
 	if (intention)
 		m.SetFaceSelection(fs.Data(), (uint32)fs.Size());
 }
+
 static int32 IntExtrude(NkEditMesh &m) {
 	NkExtrudeParams p;
 	p.direction = NkExtrudeParams::NK_Direction_Region;
 	p.offset = 0.2f;
 	return m.ExtrudeSelectedFaces(p) ? IntFacesVivantes(m) : -1;
 }
+
 static int32 IntentionBattery() {
 	const NkVec3f PZ{0.f, 0.f, 0.5f}, MZ{0.f, 0.f, -0.5f}, PX{0.5f, 0.f, 0.f};
 	const NkVec3f opposees[2] = {PZ, MZ};
@@ -9851,8 +9951,7 @@ static int32 IntentionBattery() {
 	{
 		NkEditMesh m;
 		IntPrepare(m, opposees, 2, false);
-		IntVerdict("materiau/opposees-SANS-intention (ancien)", 6,
-						(int32)m.AssignMaterialToSelectedFaces(1));
+		IntVerdict("materiau/opposees-SANS-intention (ancien)", 6, (int32)m.AssignMaterialToSelectedFaces(1));
 	}
 
 	// 8. REJEU .nkmec -- CARACTERISATION D'UN DEFAUT CONNU (R11), PAS UN ATTENDU.
@@ -9934,7 +10033,7 @@ static int32 IntentionBattery() {
 		//    l'intention, ils doivent s'ecrire differemment : 0. Un attendu en dur
 		//    se serait perime le jour meme de la correction ; celui-ci se derive.
 		IntVerdict(sansIntention ? "rejeu/octets(2 opposees) == octets(tout) [DEFAUT, sous mutation]"
-							 : "rejeu/octets(2 opposees) != octets(tout)",
+								 : "rejeu/octets(2 opposees) != octets(tout)",
 				   sansIntention ? 1 : 0, memes);
 
 		// (c) Relu depuis ces octets et rejoue sur un cube NEUF : l'intention n'a
@@ -9956,7 +10055,7 @@ static int32 IntentionBattery() {
 			//    d'attendus : c'est la definition de ce qu'on repare -- le fichier
 			//    doit rendre ce que la main a fait.
 			IntVerdict(sansIntention ? "rejeu/.nkmec relu, cube neuf == ancien [DEFAUT, sous mutation]"
-								 : "rejeu/.nkmec relu, cube neuf rend le geste",
+									 : "rejeu/.nkmec relu, cube neuf rend le geste",
 					   sansIntention ? 30 : 14, okLu ? IntFacesVivantes(neuf) : -1);
 		}
 
@@ -9991,8 +10090,8 @@ static int32 IntentionBattery() {
 			NkEditMesh neuf9;
 			IntPrepare(neuf9, nullptr, 0, false);
 			const uint32 app9 = okV9 ? vieux.ReplayOnto(neuf9) : 0u;
-			printf("[intention]   v9 fabrique : octets=%u relu=%d version=%u appliquees=%u\n",
-				   (uint32)v9.Size(), okV9 ? 1 : 0, vieux.Version(), app9);
+			printf("[intention]   v9 fabrique : octets=%u relu=%d version=%u appliquees=%u\n", (uint32)v9.Size(),
+				   okV9 ? 1 : 0, vieux.Version(), app9);
 			// Il se relit, et il se relit AVEC SON SENS D'HIER : la deduction depuis
 			// les sommets, donc 30. Lui donner 14 voudrait dire qu'on lui a prete une
 			// intention qu'il n'a jamais portee.
@@ -10029,7 +10128,7 @@ static int32 IntentionBattery() {
 		p.offset = 0.f;
 		const bool ok = m.ExtrudeSelectedFaces(p);
 		printf("[intention]   CONSTAT aretes/decalage 0 (celui du modeleur)          : %d   faces=%d\n",
-				ok ? (int32)m.EdgeCount() : -1, IntFacesVivantes(m));
+			   ok ? (int32)m.EdgeCount() : -1, IntFacesVivantes(m));
 		for (uint32 i = 0; i < m.VertCount(); ++i)
 			if (m.verts[i].sel)
 				m.verts[i].pos.x += 0.3f;
@@ -10067,6 +10166,7 @@ static int32 SupSommetsSel(const NkEditMesh &m) {
 			++n;
 	return n;
 }
+
 // Une arete est « selectionnee » quand ses DEUX extremites le sont : c'est la
 // regle du sous-mode ARETE du modeleur. On la refait ici plutot que d'appeler le
 // modeleur, qui exige un device.
@@ -10076,12 +10176,12 @@ static int32 SupAretesSel(const NkEditMesh &m) {
 		const NkEditMesh::Edge &ed = m.edges[e];
 		if (!ed.alive)
 			continue;
-		if ((uint32)ed.v0 < m.VertCount() && (uint32)ed.v1 < m.VertCount() && m.verts[ed.v0].sel &&
-			m.verts[ed.v1].sel)
+		if ((uint32)ed.v0 < m.VertCount() && (uint32)ed.v1 < m.VertCount() && m.verts[ed.v0].sel && m.verts[ed.v1].sel)
 			++n;
 	}
 	return n;
 }
+
 static int32 SupFacesSel(const NkEditMesh &m) {
 	int32 n = 0;
 	for (uint32 f = 0; f < (uint32)m.faces.Size(); ++f)
@@ -10089,6 +10189,7 @@ static int32 SupFacesSel(const NkEditMesh &m) {
 			++n;
 	return n;
 }
+
 static int32 SuppressionBattery() {
 	const bool garde = (getenv("NK_DEL_KEEPSEL") != nullptr);
 	printf("[suppr] MUTATION NK_DEL_KEEPSEL : %s\n",
@@ -10103,8 +10204,7 @@ static int32 SuppressionBattery() {
 
 	// (0) LE ZERO D'ABORD : les trois compteurs savent rendre autre chose que 0.
 	const int32 v0 = SupSommetsSel(m), e0 = SupAretesSel(m), f0 = SupFacesSel(m);
-	printf("[suppr] AVANT : faces vivantes=%d  selV=%d selE=%d selF=%d\n", IntFacesVivantes(m), v0,
-		   e0, f0);
+	printf("[suppr] AVANT : faces vivantes=%d  selV=%d selE=%d selF=%d\n", IntFacesVivantes(m), v0, e0, f0);
 	IntDifferent("(0) ZERO : sommets selectionnes AVANT", 0, v0);
 	IntDifferent("(0) ZERO : aretes selectionnees AVANT", 0, e0);
 	IntDifferent("(0) ZERO : faces selectionnees AVANT", 0, f0);
@@ -10114,8 +10214,8 @@ static int32 SuppressionBattery() {
 	const bool ok1 = m.DeleteSelectedFaces();
 	const int32 fv1 = IntFacesVivantes(m);
 	const int32 v1 = SupSommetsSel(m), e1 = SupAretesSel(m), f1 = SupFacesSel(m);
-	printf("[suppr] APRES 1er X (rendu=%d) : faces vivantes=%d  selV=%d selE=%d selF=%d\n",
-		   ok1 ? 1 : 0, fv1, v1, e1, f1);
+	printf("[suppr] APRES 1er X (rendu=%d) : faces vivantes=%d  selV=%d selE=%d selF=%d\n", ok1 ? 1 : 0, fv1, v1, e1,
+		   f1);
 	IntVerdict("(1a) le 1er X supprime les deux faces opposees", 4, fv1);
 	IntVerdict("(1b) apres le 1er X : sommets selectionnes", 0, v1);
 	IntVerdict("(1c) apres le 1er X : aretes selectionnees", 0, e1);
@@ -10129,7 +10229,6 @@ static int32 SuppressionBattery() {
 	printf("[suppr] APRES 2e X (rendu=%d) : faces vivantes=%d\n", ok2 ? 1 : 0, fv2);
 	IntVerdict("(2a) le 2e X ne supprime rien : faces inchangees", fv1, fv2);
 	IntVerdict("(2b) le 2e X rend FAUX (rien de selectionne)", 0, ok2 ? 1 : 0);
-
 
 	// (3) L'INTENTION DE FACE PERIMEE NE DOIT PAS SURVIVRE NON PLUS.
 	//     POURQUOI CE CAS EXISTE : sans lui, la ligne qui remet `FaceAttrib::sel` a
@@ -10161,8 +10260,8 @@ static int32 SuppressionBattery() {
 		const int32 avant = SupFacesSel(m3);
 		const bool ok3 = m3.DeleteSelectedFaces();
 		const int32 fv3 = IntFacesVivantes(m3), f3 = SupFacesSel(m3);
-		printf("[suppr] INTENTION PERIMEE : avant selF=%d, apres (rendu=%d) vivantes=%d selF=%d\n",
-			   avant, ok3 ? 1 : 0, fv3, f3);
+		printf("[suppr] INTENTION PERIMEE : avant selF=%d, apres (rendu=%d) vivantes=%d selF=%d\n", avant, ok3 ? 1 : 0,
+			   fv3, f3);
 		IntVerdict("(3a) ZERO : l'intention perimee est bien la AVANT", 1, avant);
 		IntVerdict("(3b) la deduction retire la seule face +X", 5, fv3);
 		IntVerdict("(3c) l'intention de face perimee ne survit pas", 0, f3);
@@ -10192,6 +10291,7 @@ static bool AnnCentreSel(const NkEditMesh &m, const NkVec3f &c) {
 	const int32 f = IntFaceParCentre(m, c);
 	return f >= 0 && m.faces[(uint32)f].sel != 0;
 }
+
 // LA DEDUCTION, celle que le modeleur appliquait apres l'annulation : une face est
 // dite selectionnee quand TOUS ses sommets le sont. On la refait ici pour montrer
 // qu'elle ne rend pas la meme chose -- sans elle, « 2 » ne prouverait pas que le
@@ -10215,6 +10315,7 @@ static int32 AnnFacesParDeduction(const NkEditMesh &m) {
 	}
 	return n;
 }
+
 static int32 AnnulationBattery() {
 	const NkVec3f PZ{0.f, 0.f, 0.5f}, MZ{0.f, 0.f, -0.5f};
 	const NkVec3f opposees[2] = {PZ, MZ};
@@ -10229,21 +10330,17 @@ static int32 AnnulationBattery() {
 		restaure.RefreshFaceSel();
 		printf("[annul] ZERO : sans intention -> selF=%d intentionAJour=%d\n", SupFacesSel(restaure),
 			   restaure.FaceSelUpToDate() ? 1 : 0);
-		IntVerdict("(z0) sans intention posee, la restauration n'en fabrique pas", 0,
-				   SupFacesSel(restaure));
-		IntVerdict("(z0) ... et l'intention n'est pas declaree a jour", 0,
-				   restaure.FaceSelUpToDate() ? 1 : 0);
+		IntVerdict("(z0) sans intention posee, la restauration n'en fabrique pas", 0, SupFacesSel(restaure));
+		IntVerdict("(z0) ... et l'intention n'est pas declaree a jour", 0, restaure.FaceSelUpToDate() ? 1 : 0);
 	}
 
 	// (a) L'INTENTION EST POSEE, ET ELLE DESIGNE LES DEUX BONNES FACES.
 	NkEditMesh m;
 	IntPrepare(m, opposees, 2, true);
-	printf("[annul] AVANT : faces=%d selF=%d intentionAJour=%d +Z=%d -Z=%d\n", IntFacesVivantes(m),
-		   SupFacesSel(m), m.FaceSelUpToDate() ? 1 : 0, AnnCentreSel(m, PZ) ? 1 : 0,
-		   AnnCentreSel(m, MZ) ? 1 : 0);
+	printf("[annul] AVANT : faces=%d selF=%d intentionAJour=%d +Z=%d -Z=%d\n", IntFacesVivantes(m), SupFacesSel(m),
+		   m.FaceSelUpToDate() ? 1 : 0, AnnCentreSel(m, PZ) ? 1 : 0, AnnCentreSel(m, MZ) ? 1 : 0);
 	IntVerdict("(a) 2 faces portent l'intention", 2, SupFacesSel(m));
-	IntVerdict("(a) ... et ce sont +Z et -Z", 1,
-			   (AnnCentreSel(m, PZ) && AnnCentreSel(m, MZ)) ? 1 : 0);
+	IntVerdict("(a) ... et ce sont +Z et -Z", 1, (AnnCentreSel(m, PZ) && AnnCentreSel(m, MZ)) ? 1 : 0);
 
 	// (b) LE CLICHE LA PORTE. Copie, suppression, restauration.
 	const NkEditMesh cliche = m;
@@ -10256,14 +10353,12 @@ static int32 AnnulationBattery() {
 	printf("[annul] APRES suppression : faces=%d (rendu=%d) ; APRES restauration : faces=%d "
 		   "selF(intention)=%d selF(deduction)=%d intentionAJour=%d +Z=%d -Z=%d\n",
 		   apresSup, sup ? 1 : 0, IntFacesVivantes(restaure), parIntention, parDeduction,
-		   restaure.FaceSelUpToDate() ? 1 : 0, AnnCentreSel(restaure, PZ) ? 1 : 0,
-		   AnnCentreSel(restaure, MZ) ? 1 : 0);
+		   restaure.FaceSelUpToDate() ? 1 : 0, AnnCentreSel(restaure, PZ) ? 1 : 0, AnnCentreSel(restaure, MZ) ? 1 : 0);
 	IntVerdict("(b) la restauration rend les 6 faces vivantes", 6, IntFacesVivantes(restaure));
 	IntVerdict("(b) le cliche PORTE l'intention : 2 faces", 2, parIntention);
 	IntVerdict("(b) ... et ce sont les MEMES : +Z et -Z", 1,
 			   (AnnCentreSel(restaure, PZ) && AnnCentreSel(restaure, MZ)) ? 1 : 0);
-	IntVerdict("(b) l'intention est declaree A JOUR apres restauration", 1,
-			   restaure.FaceSelUpToDate() ? 1 : 0);
+	IntVerdict("(b) l'intention est declaree A JOUR apres restauration", 1, restaure.FaceSelUpToDate() ? 1 : 0);
 
 	// (c) LE NEGATIF QUI DESIGNE LE COUPABLE : sur le MEME maillage restaure, la
 	//     DEDUCTION rend 6. Les deux lectures different, donc ce n'est pas le
@@ -10297,9 +10392,13 @@ static int32 XeAretesUniquesDesFaces(const NkEditMesh &m) {
 	struct Paire {
 			float32 ax, ay, az, bx, by, bz;
 	};
+
 	NkVector<Paire> vues;
 	NkVector<NkEmId> loop;
-	auto proche = [](float32 a, float32 b) { return (a - b) < 1e-4f && (b - a) < 1e-4f; };
+	auto proche = [](float32 a, float32 b) {
+		// Corps de la fonction locale.
+		return (a - b) < 1e-4f && (b - a) < 1e-4f;
+	};
 	for (uint32 f = 0; f < (uint32)m.faces.Size(); ++f) {
 		if (!m.faces[f].alive)
 			continue;
@@ -10326,6 +10425,7 @@ static int32 XeAretesUniquesDesFaces(const NkEditMesh &m) {
 	}
 	return (int32)vues.Size();
 }
+
 // Selectionne les sommets d'une face donnee par son centre, puis propage aux
 // coincidents -- exactement ce que fait l'editeur au clic. On peut ensuite
 // restreindre a un COIN ou a une ARETE de cette face.
@@ -10336,6 +10436,7 @@ static void XePrepare(NkEditMesh &m) {
 	m.BuildFromIndexed(v.Data(), (uint32)v.Size(), idx.Data(), (uint32)idx.Size(), true);
 	m.SelectNone();
 }
+
 // Allume tous les sommets dont la POSITION est l'une de celles donnees (la
 // propagation aux coincidents, faite a la main : un coin a trois copies).
 static void XeSelPositions(NkEditMesh &m, const NkVec3f *pos, uint32 n) {
@@ -10349,6 +10450,7 @@ static void XeSelPositions(NkEditMesh &m, const NkVec3f *pos, uint32 n) {
 				vs[i] = 1;
 	m.SetVertSelection(vs.Data(), (uint32)vs.Size());
 }
+
 static int32 SupprXeBattery() {
 	const bool garde = (getenv("NK_DEL_KEEPSEL") != nullptr);
 	printf("[xe] MUTATION NK_DEL_KEEPSEL : %s\n", garde ? "ACTIVE" : "inactive");
@@ -10366,10 +10468,9 @@ static int32 SupprXeBattery() {
 		const bool a = m.DeleteSelectedVerts();
 		const bool b = m.DeleteSelectedEdges();
 		const bool c = m.DeleteSelectedFaces();
-		printf("[xe] ZERO : rien de selectionne -> sommets=%d aretes=%d faces=%d, vivantes=%d\n",
-			   a ? 1 : 0, b ? 1 : 0, c ? 1 : 0, IntFacesVivantes(m));
-		IntVerdict("(z) sans selection, les 3 modes ne suppriment rien", 0,
-				   (a || b || c) ? 1 : 0);
+		printf("[xe] ZERO : rien de selectionne -> sommets=%d aretes=%d faces=%d, vivantes=%d\n", a ? 1 : 0, b ? 1 : 0,
+			   c ? 1 : 0, IntFacesVivantes(m));
+		IntVerdict("(z) sans selection, les 3 modes ne suppriment rien", 0, (a || b || c) ? 1 : 0);
 		IntVerdict("(z) ... et le cube est intact", 6, IntFacesVivantes(m));
 	}
 
@@ -10443,8 +10544,7 @@ static int32 SupprXeBattery() {
 			   IntFacesVivantes(mf), okF ? 1 : 0, IntFacesVivantes(me), IntFacesVivantes(mv));
 		IntVerdict("(3a) mode FACE : rien a supprimer, cube intact", 6, IntFacesVivantes(mf));
 		IntVerdict("(3b) mode ARETE : 2 faces de moins", 4, IntFacesVivantes(me));
-		IntVerdict("(3c) mode SOMMET : les 4 faces qui touchent un des 2 coins", 2,
-				   IntFacesVivantes(mv));
+		IntVerdict("(3c) mode SOMMET : les 4 faces qui touchent un des 2 coins", 2, IntFacesVivantes(mv));
 	}
 
 	printf("[xe] %d echec(s)\n", gIntEchecs);
@@ -10526,8 +10626,8 @@ static int32 LoiBevel() {
 	NkVector<uint32> idx;
 	MakeCube(v, idx);
 	printf("# loi de croissance de bevel -- faces VIVANTES avant/apres\n");
-	printf("# %-10s %-9s %-7s %-7s %-8s %-9s %-11s %s\n", "maillage", "segments", "E_av", "V_av",
-		   "f_avant", "f_apres", "ajoutees", "3*E*s | E+V");
+	printf("# %-10s %-9s %-7s %-7s %-8s %-9s %-11s %s\n", "maillage", "segments", "E_av", "V_av", "f_avant", "f_apres",
+		   "ajoutees", "3*E*s | E+V");
 	const int32 segs[5] = {1, 2, 4, 8, 16};
 	for (int32 sub = 0; sub <= 1; ++sub) {
 		for (int32 si = 0; si < 5; ++si) {
@@ -10551,8 +10651,8 @@ static int32 LoiBevel() {
 			// ⚠️ ON N'IMPRIME PAS DE RATIO QUAND L'OPERATION A ECHOUE : ce serait
 			//    un chiffre juste sur une operation qui n'a pas eu lieu.
 			if (!ok) {
-				printf("  %-10s %-9d %-7u %-7u %-8u %-9s %-11s %s\n", sub ? "cube+sub" : "cube",
-					   segs[si], aretes, soudes, f0, "REFUS", "-", "-");
+				printf("  %-10s %-9d %-7u %-7u %-8u %-9s %-11s %s\n", sub ? "cube+sub" : "cube", segs[si], aretes,
+					   soudes, f0, "REFUS", "-", "-");
 				continue;
 			}
 			const uint32 f1 = LoiBevelFacesVivantes(m);
@@ -10564,8 +10664,8 @@ static int32 LoiBevel() {
 			char verdict[32];
 			snprintf(verdict, sizeof(verdict), "%s | %s", ajout == loiArrondi ? "OK" : "--",
 					 ajout == loiPlat ? "OK" : "--");
-			printf("  %-10s %-9d %-7u %-7u %-8u %-9u %-11d %s\n", sub ? "cube+sub" : "cube",
-				   segs[si], aretes, soudes, f0, f1, ajout, verdict);
+			printf("  %-10s %-9d %-7u %-7u %-8u %-9u %-11d %s\n", sub ? "cube+sub" : "cube", segs[si], aretes, soudes,
+				   f0, f1, ajout, verdict);
 		}
 	}
 	printf("# Ratio STABLE sur les dix lignes  -> la loi est  aretes x segments.\n");
@@ -10623,8 +10723,7 @@ static int32 LoiBevel() {
 //    couvrent les 8 sommets soudes -- donc en variante soudee, choisir deux
 //    faces opposees selectionne LES SIX. C'est exactement le +24 qu'`inset`
 //    rendait deja, et c'est ce que cette variante doit trancher.
-static uint32 LoiSelectionnerFaces(NkEditMesh &m, uint32 n, uint32 *outFacesPrises,
-								   bool coincidents = false) {
+static uint32 LoiSelectionnerFaces(NkEditMesh &m, uint32 n, uint32 *outFacesPrises, bool coincidents = false) {
 	m.SelectNone();
 	NkVector<NkEmId> loop;
 	uint32 prises = 0, valences = 0;
@@ -10680,9 +10779,8 @@ static uint32 LoiSelectionnerFaces(NkEditMesh &m, uint32 n, uint32 *outFacesPris
 //  D'EMBLEE, jamais `SelectAll` seul), drapeau `individual`. Plus `depth` sur un
 //  cas, parce que « la profondeur ne change pas les comptes » est une
 //  supposition que je refuse de garder sans l'eprouver.
-static void LoiInsetLigne(const char *op, bool triangule, int32 indiv, uint32 nDemande,
-						  const NkVector<NkVertex3D> &v, const NkVector<uint32> &idx,
-						  float32 depth) {
+static void LoiInsetLigne(const char *op, bool triangule, int32 indiv, uint32 nDemande, const NkVector<NkVertex3D> &v,
+						  const NkVector<uint32> &idx, float32 depth) {
 	NkEditMesh m;
 	m.BuildFromIndexed(v.Data(), (uint32)v.Size(), idx.Data(), (uint32)idx.Size(), !triangule);
 	uint32 prises = 0;
@@ -10701,8 +10799,8 @@ static void LoiInsetLigne(const char *op, bool triangule, int32 indiv, uint32 nD
 		ok = m.ExtrudeSelectedFaces(p);
 	}
 	if (!ok) {
-		printf("  %-8s %-10s %-6d %-7u %-9u %-7u %-8u %-9s %s\n", op,
-			   triangule ? "triangule" : "quad", indiv, prises, valences, e0, f0, "REFUS", "-");
+		printf("  %-8s %-10s %-6d %-7u %-9u %-7u %-8u %-9s %s\n", op, triangule ? "triangule" : "quad", indiv, prises,
+			   valences, e0, f0, "REFUS", "-");
 		return;
 	}
 	const uint32 f1 = LoiBevelFacesVivantes(m);
@@ -10712,8 +10810,8 @@ static void LoiInsetLigne(const char *op, bool triangule, int32 indiv, uint32 nD
 	char verdict[48];
 	snprintf(verdict, sizeof(verdict), "A:%s C:%s B:%s", ajout == (int32)valences ? "OK" : "--",
 			 ajout == 4 * (int32)prises ? "OK" : "--", ajout == 2 * (int32)e0 ? "OK" : "--");
-	printf("  %-8s %-10s %-6d %-7u %-9u %-7u %-8u %-9d %s\n", op, triangule ? "triangule" : "quad",
-		   indiv, prises, valences, e0, f0, ajout, verdict);
+	printf("  %-8s %-10s %-6d %-7u %-9u %-7u %-8u %-9d %s\n", op, triangule ? "triangule" : "quad", indiv, prises,
+		   valences, e0, f0, ajout, verdict);
 }
 
 // =============================================================================
@@ -10797,8 +10895,7 @@ static void LoiInstrLigne(const char *op, bool soude, uint32 n, const NkVector<N
 		snprintf(ajout, sizeof(ajout), "%+d", (int)f1 - (int)f0);
 	else
 		snprintf(ajout, sizeof(ajout), "REFUS");
-	printf("  %-8s %-9s %-9u %-9u %-9u %-8u %s\n", op, soude ? "SOUDE" : "coins", prises, vues, val,
-		   f0, ajout);
+	printf("  %-8s %-9s %-9u %-9u %-9u %-8u %s\n", op, soude ? "SOUDE" : "coins", prises, vues, val, f0, ajout);
 }
 
 static int32 LoiInstrument() {
@@ -10807,8 +10904,8 @@ static int32 LoiInstrument() {
 	MakeCube(v, idx);
 	printf("# l'aide de selection, mise a l'epreuve\n");
 	printf("# `vues` = faces que le moteur verra selectionnees (regle PolyFaceSelected)\n");
-	printf("# %-8s %-9s %-9s %-9s %-9s %-8s %s\n", "op", "variante", "demandees", "vues",
-		   "valences", "f_avant", "ajoutees");
+	printf("# %-8s %-9s %-9s %-9s %-9s %-8s %s\n", "op", "variante", "demandees", "vues", "valences", "f_avant",
+		   "ajoutees");
 	for (int32 soude = 0; soude <= 1; ++soude) {
 		for (uint32 n = 1; n <= 3; ++n) {
 			LoiInstrLigne("extrude", soude != 0, n, v, idx);
@@ -10929,8 +11026,8 @@ static int32 LoiRegime() {
 	NkVector<uint32> idx;
 	MakeCube(v, idx);
 	printf("# les cinq lois en selection PARTIELLE -- grandeurs du SOUS-ENSEMBLE\n");
-	printf("# %-12s %-6s %-6s %-6s %-6s %-8s %-9s %-9s %s\n", "verbe", "n_sel", "Fsel", "Esel",
-		   "Vsel", "f_avant", "ajoutees", "attendu", "verdict");
+	printf("# %-12s %-6s %-6s %-6s %-6s %-8s %-9s %-9s %s\n", "verbe", "n_sel", "Fsel", "Esel", "Vsel", "f_avant",
+		   "ajoutees", "attendu", "verdict");
 	const uint32 ns[3] = {1u, 2u, 6u};
 	for (int32 k = 0; k < 3; ++k) {
 		for (int32 op = 0; op < 5; ++op) {
@@ -10977,14 +11074,14 @@ static int32 LoiRegime() {
 				ok = m.LoopCutFromSelectedEdge(p);
 			}
 			if (!ok) {
-				printf("  %-12s %-6u %-6u %-6u %-6u %-8u %-9s %-9d %s\n", nom, prises, fs, es, vs,
-					   f0, "REFUS", attendu, "-");
+				printf("  %-12s %-6u %-6u %-6u %-6u %-8u %-9s %-9d %s\n", nom, prises, fs, es, vs, f0, "REFUS", attendu,
+					   "-");
 				continue;
 			}
 			const uint32 f1 = LoiBevelFacesVivantes(m);
 			const int32 ajout = (int32)f1 - (int32)f0;
-			printf("  %-12s %-6u %-6u %-6u %-6u %-8u %-9d %-9d %s\n", nom, prises, fs, es, vs, f0,
-				   ajout, attendu, ajout == attendu ? "OK" : "ECART");
+			printf("  %-12s %-6u %-6u %-6u %-6u %-8u %-9d %-9d %s\n", nom, prises, fs, es, vs, f0, ajout, attendu,
+				   ajout == attendu ? "OK" : "ECART");
 		}
 	}
 	printf("# ⚠️ `extrude:1` et `loopcut` sont le NEGATIF : ils ne doivent PAS se\n");
@@ -10998,8 +11095,8 @@ static int32 LoiLoopcut() {
 	NkVector<uint32> idx;
 	MakeCube(v, idx);
 	printf("# loi de loopcut -- slide=0, et chaque releve publie sa validite\n");
-	printf("# %-10s %-6s %-7s %-7s %-7s %-8s %-9s %-7s %-9s %s\n", "maillage", "cuts", "V_av",
-		   "E_av", "F_av", "F_apres", "ajoutees", "Euler", "nonmanif", "valide");
+	printf("# %-10s %-6s %-7s %-7s %-7s %-8s %-9s %-7s %-9s %s\n", "maillage", "cuts", "V_av", "E_av", "F_av",
+		   "F_apres", "ajoutees", "Euler", "nonmanif", "valide");
 	for (int32 sub = 0; sub <= 1; ++sub) {
 		const int32 cuts[4] = {1, 2, 3, 5};
 		for (int32 k = 0; k < 4; ++k) {
@@ -11024,17 +11121,16 @@ static int32 LoiLoopcut() {
 			p.slide = 0.f; // BORNE DE VALIDITE : jamais autre chose ici
 			const bool ok = m.LoopCutFromSelectedEdge(p);
 			if (!ok) {
-				printf("  %-10s %-6d %-7u %-7u %-7u %-8s %-9s %-7s %-9s %s\n",
-					   sub ? "cube+sub" : "cube", cuts[k], v0, e0, f0, "REFUS", "-", "-", "-", "-");
+				printf("  %-10s %-6d %-7u %-7u %-7u %-8s %-9s %-7s %-9s %s\n", sub ? "cube+sub" : "cube", cuts[k], v0,
+					   e0, f0, "REFUS", "-", "-", "-", "-");
 				continue;
 			}
 			const uint32 v1 = LoiVertsSoudes(m), e1 = m.EdgeCount(), f1 = LoiBevelFacesVivantes(m);
 			const int32 euler = (int32)v1 - (int32)e1 + (int32)f1;
 			const uint32 nm = m.NonManifoldEdgeCount();
 			const bool valide = (euler == 2) && (nm == 0u);
-			printf("  %-10s %-6d %-7u %-7u %-7u %-8u %-9d %-7d %-9u %s\n", sub ? "cube+sub" : "cube",
-				   cuts[k], v0, e0, f0, f1, (int)f1 - (int)f0, euler, nm,
-				   valide ? "oui" : "NON -> ECARTE");
+			printf("  %-10s %-6d %-7u %-7u %-7u %-8u %-9d %-7d %-9u %s\n", sub ? "cube+sub" : "cube", cuts[k], v0, e0,
+				   f0, f1, (int)f1 - (int)f0, euler, nm, valide ? "oui" : "NON -> ECARTE");
 		}
 	}
 	printf("# ⚠️ Tout relevé marque ECARTE ne compte pas : il mesure une\n");
@@ -11050,8 +11146,8 @@ static int32 LoiInset() {
 	MakeCube(v, idx);
 	printf("# inset, et la CONTRE-EPREUVE d'extrude sur maillage TRIANGULE\n");
 	printf("# A = somme des valences | C = 4 x nb faces | B = 2 x E\n");
-	printf("# %-8s %-10s %-6s %-7s %-9s %-7s %-8s %-9s %s\n", "op", "topo", "indiv", "n_faces",
-		   "valences", "E_av", "f_avant", "ajoutees", "verdicts");
+	printf("# %-8s %-10s %-6s %-7s %-9s %-7s %-8s %-9s %s\n", "op", "topo", "indiv", "n_faces", "valences", "E_av",
+		   "f_avant", "ajoutees", "verdicts");
 	const uint32 ns[4] = {1u, 2u, 3u, 0u}; // 0 = toutes les faces
 	for (int32 tri = 0; tri <= 1; ++tri)
 		for (int32 indiv = 1; indiv >= 0; --indiv)
@@ -11075,8 +11171,8 @@ static int32 LoiExtrude() {
 	NkVector<uint32> idx;
 	MakeCube(v, idx);
 	printf("# lois de croissance de extrude -- faces VIVANTES avant/apres\n");
-	printf("# %-10s %-11s %-7s %-7s %-7s %-8s %-9s %s\n", "maillage", "individual", "F_av", "E_av",
-		   "V_av", "F_apres", "ajoutees", "ajoutees/F_av");
+	printf("# %-10s %-11s %-7s %-7s %-7s %-8s %-9s %s\n", "maillage", "individual", "F_av", "E_av", "V_av", "F_apres",
+		   "ajoutees", "ajoutees/F_av");
 	for (int32 indiv = 0; indiv <= 1; ++indiv) {
 		for (int32 sub = 0; sub <= 2; ++sub) {
 			const char *nom = (sub == 0) ? "cube" : (sub == 1) ? "cube+sub" : "cube+sub2";
@@ -11100,14 +11196,13 @@ static int32 LoiExtrude() {
 			p.individual = (indiv != 0);
 			const bool ok = m.ExtrudeSelectedFaces(p);
 			if (!ok) {
-				printf("  %-10s %-11d %-7u %-7u %-7u %-8s %-9s %s\n", nom, indiv, f0, e0, v0,
-					   "REFUS", "-", "-");
+				printf("  %-10s %-11d %-7u %-7u %-7u %-8s %-9s %s\n", nom, indiv, f0, e0, v0, "REFUS", "-", "-");
 				continue;
 			}
 			const uint32 f1 = LoiBevelFacesVivantes(m);
 			const double ratio = f0 > 0 ? ((double)f1 - (double)f0) / (double)f0 : 0.0;
-			printf("  %-10s %-11d %-7u %-7u %-7u %-8u %-9d %.3f\n", nom, indiv, f0, e0, v0, f1,
-				   (int)f1 - (int)f0, ratio);
+			printf("  %-10s %-11d %-7u %-7u %-7u %-8u %-9d %.3f\n", nom, indiv, f0, e0, v0, f1, (int)f1 - (int)f0,
+				   ratio);
 		}
 	}
 	printf("# Ratio STABLE dans une colonne `individual` -> loi proportionnelle a F.\n");
@@ -11127,8 +11222,8 @@ static int32 LoiExtrude() {
 	//     section la met a l'epreuve.
 	printf("\n# extrude sur selection PARTIELLE -- le cas qui SEPARE, et celui qui\n");
 	printf("# rend enfin le mode REGION mesurable (une region partielle A un bord).\n");
-	printf("# %-6s %-10s %-7s %-9s %-7s %-8s %-9s %-11s %s\n", "indiv", "maillage", "n_faces",
-		   "valences", "E_av", "f_avant", "f_apres", "ajoutees", "valences | 2*E");
+	printf("# %-6s %-10s %-7s %-9s %-7s %-8s %-9s %-11s %s\n", "indiv", "maillage", "n_faces", "valences", "E_av",
+		   "f_avant", "f_apres", "ajoutees", "valences | 2*E");
 	for (int32 indiv = 1; indiv >= 0; --indiv) {
 		for (int32 sub = 0; sub <= 1; ++sub) {
 			const uint32 ns[4] = {1u, 2u, 3u, 6u};
@@ -11148,8 +11243,8 @@ static int32 LoiExtrude() {
 				p.individual = (indiv != 0);
 				const bool ok = m.ExtrudeSelectedFaces(p);
 				if (!ok) {
-					printf("  %-6d %-10s %-7u %-9u %-7u %-8u %-9s %-11s %s\n", indiv,
-						   sub ? "cube+sub" : "cube", prises, valences, e0, f0, "REFUS", "-", "-");
+					printf("  %-6d %-10s %-7u %-9u %-7u %-8u %-9s %-11s %s\n", indiv, sub ? "cube+sub" : "cube", prises,
+						   valences, e0, f0, "REFUS", "-", "-");
 					continue;
 				}
 				const uint32 f1 = LoiBevelFacesVivantes(m);
@@ -11157,8 +11252,8 @@ static int32 LoiExtrude() {
 				char verdict[32];
 				snprintf(verdict, sizeof(verdict), "%s | %s", ajout == (int32)valences ? "OK" : "--",
 						 ajout == 2 * (int32)e0 ? "OK" : "--");
-				printf("  %-6d %-10s %-7u %-9u %-7u %-8u %-9u %-11d %s\n", indiv,
-					   sub ? "cube+sub" : "cube", prises, valences, e0, f0, f1, ajout, verdict);
+				printf("  %-6d %-10s %-7u %-9u %-7u %-8u %-9u %-11d %s\n", indiv, sub ? "cube+sub" : "cube", prises,
+					   valences, e0, f0, f1, ajout, verdict);
 			}
 		}
 	}
@@ -11177,8 +11272,8 @@ int main(int argc, char **argv) {
 		// Pas de repli : un banc qui ne sait pas ou est le depot mesurerait des
 		// fichiers absents et le dirait comme s'il mesurait le moteur.
 		NkLog::Instance().Error("ECHEC : racine du depot introuvable (marqueur 'Nkentseu.jenga') ni depuis le "
-					 "repertoire courant ni depuis {0}",
-					 NkBenchArgv0());
+								"repertoire courant ni depuis {0}",
+								NkBenchArgv0());
 		return 3;
 	}
 
