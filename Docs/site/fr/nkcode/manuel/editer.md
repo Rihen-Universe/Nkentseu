@@ -56,16 +56,26 @@ Le menu **Édition** contient tous ces gestes, plus **Couper**, **Copier**, **Co
 
 **Ctrl+Espace** propose les mots du fichier et du projet. Les flèches choisissent, Tab ou Entrée acceptent, Échap ferme. La liste s'ouvre aussi toute seule pendant la frappe.
 
+### Les serveurs de langage (à partir de la version 1.9.4)
+
+Pour le C et le C++, NKCode se sert de clangd. Pour Python, Lua et les fichiers `.jenga`, il se sert du serveur de langage du langage, s'il est installé sur ta machine : `pyright` pour Python et Jenga (`npm install -g pyright`), `lua-language-server` pour Lua. NKCode n'installe rien lui-même.
+
+- Le serveur part à la première ouverture d'un fichier du langage. Il souligne les erreurs, propose la complétion (**Ctrl+Espace**, et après un point), montre la carte au survol, et sert **Aller à la définition** (**F12**), **Aller aux références** (**Maj+F12**) et le renommage (**F2**).
+- Les fichiers `.jenga` sont servis comme du Python, avec les types du dossier `.jenga-typings` de ton projet.
+- Un serveur sans onglet de son langage pendant cinq minutes s'arrête. S'il prend trop de mémoire (1 Go, 512 Mo pour Lua), NKCode le relance et le dit.
+- Un serveur absent est dit **une seule fois** dans la barre d'état et dans la Sortie, avec ce qu'il faut installer. L'édition continue sans lui : la coloration, la complétion par mots et le contrôle des scripts de NKCode restent là.
+
 ### Plusieurs curseurs
 
 **Ctrl+Maj+D** ajoute un curseur sur l'occurrence suivante du mot, **Ctrl+Maj+L** sur toutes les occurrences. Une seule frappe les modifie toutes. Le sous-menu **Édition > Multi-curseur** ajoute aussi un curseur au-dessus ou en dessous.
 
 ### Deux groupes d'onglets côte à côte (à partir de la version 1.9.4)
 
-**Affichage > Scinder l'éditeur** partage l'éditeur en deux groupes d'onglets. Le second s'ouvre avec une copie de l'onglet que tu regardais, au même endroit.
+**Affichage > Scinder l'éditeur** partage l'éditeur en deux groupes d'onglets. Le second s'ouvre avec une copie de l'onglet que tu regardais, au même endroit. Le même geste : **Ctrl+\\**, ou le bouton **Scinder** à droite de chaque barre d'onglets (à côté du ▾ et du +). Deux groupes au plus : une fois l'éditeur scindé, le bouton est grisé et sa bulle le dit. Sans vue scindée, tire un onglet jusqu'au bord droit de l'éditeur : la moitié droite s'éclaire, et l'onglet lâché là ouvre un groupe à droite.
 
 - Chaque groupe a sa propre barre d'onglets et autant d'onglets que tu veux. L'Accueil, les images, les PDF, les aperçus et les lecteurs intégrés s'ouvrent dans l'un comme dans l'autre.
-- Le groupe où tu tapes porte un filet de couleur au-dessus de sa barre. Un clic dans l'autre groupe lui donne le clavier.
+- Le groupe où tu tapes porte un filet de couleur au-dessus de sa barre, et son onglet au premier plan une pastille pleine ; celui de l'autre groupe n'a qu'une pastille en retrait. Un clic dans l'autre groupe lui donne le clavier.
+- Dans un groupe étroit, l'Accueil se replie sur une colonne, sans défilement horizontal.
 - Un fichier que tu ouvres (explorateur, recherche, aller à la définition) entre dans le groupe où tu tapes.
 - Pour changer un onglet de groupe, tire-le sur l'autre groupe, ou fais un clic droit sur lui et choisis **Déplacer vers l'autre groupe**. Sans vue scindée, la même entrée s'appelle **Déplacer dans un nouveau groupe** : elle ouvre la vue scindée avec cet onglet à droite.
 - Le même fichier dans les deux groupes, c'est un seul texte : ce que tu tapes d'un côté apparaît de l'autre. Chaque groupe garde son curseur et son défilement. Sa croix ne le ferme que dans son groupe.

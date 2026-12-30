@@ -56,9 +56,32 @@ The **Edit** menu holds all these gestures, plus **Cut**, **Copy**, **Paste**, *
 
 **Ctrl+Space** suggests words from the file and the project. The arrows choose, Tab or Enter accept, Esc closes. The list also opens by itself while you type.
 
+### Language servers (from version 1.9.4)
+
+For C and C++, NKCode uses clangd. For Python, Lua and `.jenga` files, it uses the language server of the language, if it is installed on your machine: `pyright` for Python and Jenga (`npm install -g pyright`), `lua-language-server` for Lua. NKCode installs nothing by itself.
+
+- The server starts the first time you open a file of the language. It underlines errors, offers completion (**Ctrl+Space**, and after a dot), shows the hover card, and serves **Go to Definition** (**F12**), **Go to References** (**Shift+F12**) and rename (**F2**).
+- `.jenga` files are served as Python, with the types from your project's `.jenga-typings` folder.
+- A server with no tab of its language for five minutes stops. If it uses too much memory (1 GB, 512 MB for Lua), NKCode restarts it and says so.
+- A missing server is reported **only once** in the status bar and in the Output, with what to install. Editing goes on without it: highlighting, word completion and NKCode's own script checks remain.
+
 ### Several cursors
 
 **Ctrl+Shift+D** adds a cursor on the next occurrence of the word, **Ctrl+Shift+L** on all occurrences. One keystroke changes them all. The submenu **Edit > Multi-Cursor** also adds a cursor above or below.
+
+### Two tab groups side by side (from version 1.9.4)
+
+**View > Split Editor** splits the editor into two tab groups. The second one opens with a copy of the tab you were looking at, at the same place. The same gesture: **Ctrl+\\**, or the **Split** button on the right of each tab bar (next to ▾ and +). Two groups at most: once the editor is split, the button is greyed out and its tooltip says so. Without a split view, drag a tab to the right edge of the editor: the right half lights up, and the tab dropped there opens a group on the right.
+
+- Each group has its own tab bar and as many tabs as you like. The Welcome tab, images, PDFs, previews and the built-in viewers open in either one.
+- The group you type in has a coloured line above its tab bar, and its front tab a solid pill; the front tab of the other group only has a recessed pill. A click in the other group gives it the keyboard.
+- In a narrow group, the Welcome tab folds into a single column, with no horizontal scrolling.
+- A file you open (explorer, search, go to definition) goes into the group you type in.
+- To move a tab to the other group, drag it onto that group, or right click it and choose **Move to Other Group**. Without a split view, the same entry is called **Move into New Group**: it opens the split view with that tab on the right.
+- The same file in both groups is one single text: what you type on one side shows on the other. Each group keeps its own cursor and scroll position. Its cross closes it only in its own group.
+- Closing the last tab of a group closes the group. **View > Close Split View** goes back to one group, which keeps all the tabs.
+- The bar between the two groups can be dragged with the mouse to widen one or the other.
+- The layout (the tabs of each group, the one you type in) comes back the next time the folder is opened.
 
 ### The gutter
 
