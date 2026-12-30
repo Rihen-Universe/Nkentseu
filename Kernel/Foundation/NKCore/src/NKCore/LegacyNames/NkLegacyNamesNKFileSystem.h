@@ -12,6 +12,38 @@
 #ifndef __NKENTSEU_NKCORE_NKLEGACYNAMESNKFILESYSTEM_H__
 #define __NKENTSEU_NKCORE_NKLEGACYNAMESNKFILESYSTEM_H__
 
+#define NK_ALL_DIRECTORIES NK_SearchOption_All_Directories
+#define NK_APFS NK_FileSystemType_APFS
+#define NK_APPEND NK_FileMode_Append
+#define NK_APPEND_BINARY NK_FileMode_Append_Binary
+#define NK_ATTRIBUTE_CHANGED NK_FileChangeType_Attribute_Changed
+#define NK_BEGIN NK_SeekOrigin_Begin
+#define NK_CURRENT NK_SeekOrigin_Current
+#define NK_DELETED NK_FileChangeType_Deleted
+#define NK_DirProbe_NotEmpty NK_DirProbe_Not_Empty
+#define NK_EXFAT NK_FileSystemType_ExFAT
+#define NK_EXT3 NK_FileSystemType_Ext3
+#define NK_EXT4 NK_FileSystemType_Ext4
+#define NK_FAILED NK_CreateExclusiveResult_Failed
+#define NK_FAT32 NK_FileSystemType_FAT32
+#define NK_HFS NK_FileSystemType_HFS
+#define NK_MODIFIED NK_FileChangeType_Modified
+#define NK_NETWORK NK_FileSystemType_Network
+#define NK_NTFS NK_FileSystemType_NTFS
+#define NK_READ NK_FileMode_Read
+#define NK_READ_APPEND NK_FileMode_Read_Append
+#define NK_READ_APPEND_BINARY NK_FileMode_Read_Append_Binary
+#define NK_READ_BINARY NK_FileMode_Read_Binary
+#define NK_READ_WRITE NK_FileMode_Read_Write
+#define NK_READ_WRITE_BINARY NK_FileMode_Read_Write_Binary
+#define NK_RENAMED NK_FileChangeType_Renamed
+#define NK_TOP_DIRECTORY_ONLY NK_SearchOption_Top_Directory_Only
+#define NK_TRUNCATE NK_FileMode_Truncate
+#define NK_UNKNOW NK_FileSystemType_Unknown
+#define NK_WRITE NK_FileMode_Write
+#define NK_WRITE_BINARY NK_FileMode_Write_Binary
+#define NK_WRITE_READ NK_FileMode_Write_Read
+#define NK_WRITE_READ_BINARY NK_FileMode_Write_Read_Binary
 #define NkDossierSpecialUtf8 NkSpecialFolderUtf8
 #define NkFeEgal NkFeEqual
 #define NkFeNonAtomique NkFeNonAtomic
@@ -23,8 +55,42 @@
 #define NkTcaTemoin NkTcaWitness
 #define NkTceMemesOctets NkTceSameBytes
 #define NkTceRacine NkTceRoot
+#define NkTfPanne NkTfFault
+#define NkTvPanne NkTvFault
 
 #if defined(__clang__)
+#pragma clang deprecated(NK_ALL_DIRECTORIES, "ancien nom : NK_SearchOption_All_Directories")
+#pragma clang deprecated(NK_APFS, "ancien nom : NK_FileSystemType_APFS")
+#pragma clang deprecated(NK_APPEND, "ancien nom : NK_FileMode_Append")
+#pragma clang deprecated(NK_APPEND_BINARY, "ancien nom : NK_FileMode_Append_Binary")
+#pragma clang deprecated(NK_ATTRIBUTE_CHANGED, "ancien nom : NK_FileChangeType_Attribute_Changed")
+#pragma clang deprecated(NK_BEGIN, "ancien nom : NK_SeekOrigin_Begin")
+#pragma clang deprecated(NK_CURRENT, "ancien nom : NK_SeekOrigin_Current")
+#pragma clang deprecated(NK_DELETED, "ancien nom : NK_FileChangeType_Deleted")
+#pragma clang deprecated(NK_DirProbe_NotEmpty, "ancien nom : NK_DirProbe_Not_Empty")
+#pragma clang deprecated(NK_EXFAT, "ancien nom : NK_FileSystemType_ExFAT")
+#pragma clang deprecated(NK_EXT3, "ancien nom : NK_FileSystemType_Ext3")
+#pragma clang deprecated(NK_EXT4, "ancien nom : NK_FileSystemType_Ext4")
+#pragma clang deprecated(NK_FAILED, "ancien nom : NK_CreateExclusiveResult_Failed")
+#pragma clang deprecated(NK_FAT32, "ancien nom : NK_FileSystemType_FAT32")
+#pragma clang deprecated(NK_HFS, "ancien nom : NK_FileSystemType_HFS")
+#pragma clang deprecated(NK_MODIFIED, "ancien nom : NK_FileChangeType_Modified")
+#pragma clang deprecated(NK_NETWORK, "ancien nom : NK_FileSystemType_Network")
+#pragma clang deprecated(NK_NTFS, "ancien nom : NK_FileSystemType_NTFS")
+#pragma clang deprecated(NK_READ, "ancien nom : NK_FileMode_Read")
+#pragma clang deprecated(NK_READ_APPEND, "ancien nom : NK_FileMode_Read_Append")
+#pragma clang deprecated(NK_READ_APPEND_BINARY, "ancien nom : NK_FileMode_Read_Append_Binary")
+#pragma clang deprecated(NK_READ_BINARY, "ancien nom : NK_FileMode_Read_Binary")
+#pragma clang deprecated(NK_READ_WRITE, "ancien nom : NK_FileMode_Read_Write")
+#pragma clang deprecated(NK_READ_WRITE_BINARY, "ancien nom : NK_FileMode_Read_Write_Binary")
+#pragma clang deprecated(NK_RENAMED, "ancien nom : NK_FileChangeType_Renamed")
+#pragma clang deprecated(NK_TOP_DIRECTORY_ONLY, "ancien nom : NK_SearchOption_Top_Directory_Only")
+#pragma clang deprecated(NK_TRUNCATE, "ancien nom : NK_FileMode_Truncate")
+#pragma clang deprecated(NK_UNKNOW, "ancien nom : NK_FileSystemType_Unknown")
+#pragma clang deprecated(NK_WRITE, "ancien nom : NK_FileMode_Write")
+#pragma clang deprecated(NK_WRITE_BINARY, "ancien nom : NK_FileMode_Write_Binary")
+#pragma clang deprecated(NK_WRITE_READ, "ancien nom : NK_FileMode_Write_Read")
+#pragma clang deprecated(NK_WRITE_READ_BINARY, "ancien nom : NK_FileMode_Write_Read_Binary")
 #pragma clang deprecated(NkDossierSpecialUtf8, "ancien nom : NkSpecialFolderUtf8")
 #pragma clang deprecated(NkFeEgal, "ancien nom : NkFeEqual")
 #pragma clang deprecated(NkFeNonAtomique, "ancien nom : NkFeNonAtomic")
@@ -36,6 +102,8 @@
 #pragma clang deprecated(NkTcaTemoin, "ancien nom : NkTcaWitness")
 #pragma clang deprecated(NkTceMemesOctets, "ancien nom : NkTceSameBytes")
 #pragma clang deprecated(NkTceRacine, "ancien nom : NkTceRoot")
+#pragma clang deprecated(NkTfPanne, "ancien nom : NkTfFault")
+#pragma clang deprecated(NkTvPanne, "ancien nom : NkTvFault")
 #endif
 
 #endif // __NKENTSEU_NKCORE_NKLEGACYNAMESNKFILESYSTEM_H__

@@ -20,6 +20,7 @@
 #define NK_MONO_FONCTIONS NK_MONO_FUNCTIONS
 #define NK_MONO_FONCTIONS_ANDROID NK_MONO_FUNCTIONS_ANDROID
 #define NK_MONO_LIRE NK_MONO_READ
+#define NK_ValueKind_Vec_2 NK_ValueKind_Vec2
 #define NkAppel NkCallResult
 #define NkAsEnregistrerConteneurs NkAsRegisterContainers
 #define NkAsEnregistrerSocle NkAsRegisterCore
@@ -71,6 +72,7 @@
 #pragma clang deprecated(NK_MONO_FONCTIONS, "ancien nom : NK_MONO_FUNCTIONS")
 #pragma clang deprecated(NK_MONO_FONCTIONS_ANDROID, "ancien nom : NK_MONO_FUNCTIONS_ANDROID")
 #pragma clang deprecated(NK_MONO_LIRE, "ancien nom : NK_MONO_READ")
+#pragma clang deprecated(NK_ValueKind_Vec_2, "ancien nom : NK_ValueKind_Vec2")
 #pragma clang deprecated(NkAppel, "ancien nom : NkCallResult")
 #pragma clang deprecated(NkAsEnregistrerConteneurs, "ancien nom : NkAsRegisterContainers")
 #pragma clang deprecated(NkAsEnregistrerSocle, "ancien nom : NkAsRegisterCore")

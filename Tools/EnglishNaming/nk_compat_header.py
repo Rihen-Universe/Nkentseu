@@ -14,7 +14,8 @@ obsolète pour clang (#pragma clang deprecated). Une macro remplace un mot parto
 Ce qui ne l'est pas, exprès :
   - les noms sans préfixe (Left, Update, taille, Ajouter...) : une macro casserait le code de l'utilisateur et les
     en-têtes du système ; l'outil de migration les traite ;
-  - un ancien nom qui a deux nouveaux noms (homonymes de modules différents) : ambigu ;
+  - un ancien nom qui a deux nouveaux noms (homonymes de modules différents) : ambigu ; de même (30/12/2026) un ancien
+    nom dont la chaîne de renommages finit sur un tel nom (NK_CORDE -> NK_ROPE -> deux noms) ;
   - un ancien nom encore employé dans l'arbre (il nomme autre chose aujourd'hui) : la macro le casserait ;
   - les variables locales, paramètres, espaces de noms (pas publics, ou dangereux).
 Les modules privés n'ont pas leurs tables ici : leurs noms n'entrent jamais dans cet en-tête.
@@ -118,7 +119,7 @@ def noms_employes(racine, candidats, sortie_rel=SORTIE):
     return vus
 
 
-def composer(ancien, directs):
+def composer(ancien, directs, ambigus=frozenset()):
     """
     (30/12/2026) Le dernier nom d'une chaîne de renommages. Deux lots successifs ont pu renommer le même nom :
     NK_AR_GRAY8 -> NK_ArImageFormat_Gray_8 (le lot des valeurs), puis NK_ArImageFormat_Gray_8 -> NK_ArImageFormat_Gray8
@@ -126,7 +127,12 @@ def composer(ancien, directs):
     d'obsolescence de NK_AR_GRAY8 nommait le maillon intermédiaire, qui n'existe plus.
     @param directs {ancien: nouveau} des noms retenus (un seul nouveau nom, plus employés dans l'arbre) : un maillon
                    ambigu ou encore employé n'y est pas, il arrête la chaîne.
-    @return Le dernier maillon ; le nom direct si la chaîne boucle (deux tables qui se contredisent).
+    @param ambigus Les noms qui ont plusieurs nouveaux noms (toutes tables). (30/12/2026) Une chaîne qui finit sur l'un
+                   d'eux n'a pas de dernier nom : NK_CORDE -> NK_ROPE, puis NK_ROPE -> NK_MaterialP2D_Rope ET
+                   NK_PresetP2D_Rope. Garder NK_CORDE -> NK_ROPE menait à un nom qui n'existe plus ; l'ancien nom est
+                   donc ambigu lui aussi, et l'outil de migration le traite.
+    @return Le dernier maillon ; le nom direct si la chaîne boucle (deux tables qui se contredisent) ; None si la chaîne
+            finit sur un nom ambigu.
     """
     vus = {ancien}
     nom = directs[ancien]
@@ -135,7 +141,7 @@ def composer(ancien, directs):
             return directs[ancien]
         vus.add(nom)
         nom = directs[nom]
-    return nom
+    return None if nom in ambigus else nom
 
 
 def construire(racine, fichiers_tables, module=None, sortie_rel=SORTIE):
@@ -152,11 +158,16 @@ def construire(racine, fichiers_tables, module=None, sortie_rel=SORTIE):
     directs = {a: n for a, n in uniques.items() if a not in employes}
     # (30/12/2026) Chaque ancien nom va au DERNIER nom de sa chaîne (voir composer) ; le module se cherche avec le
     # nom direct, celui que la ligne de table porte.
-    retenus = {a: composer(a, directs) for a in directs}
+    # (30/12/2026) Une chaîne qui finit sur un nom ambigu (plusieurs nouveaux noms, toutes tables) rend l'ancien nom
+    # ambigu : il rejoint les écartés pour ambiguïté (voir composer).
+    plusieurs = {a for a, n in noms.items() if len(n) > 1}
+    composes = {a: composer(a, directs, plusieurs) for a in directs}
+    ambigus = sorted(ambigus + [a for a, n in composes.items() if n is None])
+    retenus = {a: n for a, n in composes.items() if n is not None}
     fichier, groupe, qui = ("NkLegacyNames.h", "NKCore", "Nkentseu") if module is None \
         else (os.path.basename(sortie_rel), module, module)
     if module is None:
-        textes = decouper(retenus, lire_modules(fichiers_tables, directs), len(ambigus), len(uniques) - len(retenus))
+        textes = decouper(retenus, lire_modules(fichiers_tables, directs), len(ambigus), len(uniques) - len(directs))
         return textes, retenus, ambigus
     lignes = [
         "/**",
@@ -171,7 +182,7 @@ def construire(racine, fichiers_tables, module=None, sortie_rel=SORTIE):
         " *          relèvent de l'outil de migration.",
         " *",
         " *          Généré par Tools/EnglishNaming/nk_compat_header.py depuis les tables de renommage : ne pas modifier à la main.",
-        f" *          {len(retenus)} noms ; écartés : {len(ambigus)} ambigus, {len(uniques) - len(retenus)} encore employés.",
+        f" *          {len(retenus)} noms ; écartés : {len(ambigus)} ambigus, {len(uniques) - len(directs)} encore employés.",
         f" * @author {AUTEUR}",
         f" * @copyright {COPYRIGHT}",
         " */",

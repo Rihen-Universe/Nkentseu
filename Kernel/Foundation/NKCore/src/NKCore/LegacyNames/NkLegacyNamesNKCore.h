@@ -70,6 +70,7 @@
 #define NkFlux NkStdStream
 #define NkInstantsSources NkSourceInstants
 #define NkNoterSourceInterface NkRecordInterfaceSource
+#define NkNullOpt_t NkNullOptType
 #define NkPoserRappelSignalInterface NkSetInterfaceWakeCallback
 #define NkPrintfSortie NkPrintfOutput
 #define NkRappelSignalInterface NkInterfaceWakeCallback
@@ -147,6 +148,7 @@
 #pragma clang deprecated(NkFlux, "ancien nom : NkStdStream")
 #pragma clang deprecated(NkInstantsSources, "ancien nom : NkSourceInstants")
 #pragma clang deprecated(NkNoterSourceInterface, "ancien nom : NkRecordInterfaceSource")
+#pragma clang deprecated(NkNullOpt_t, "ancien nom : NkNullOptType")
 #pragma clang deprecated(NkPoserRappelSignalInterface, "ancien nom : NkSetInterfaceWakeCallback")
 #pragma clang deprecated(NkPrintfSortie, "ancien nom : NkPrintfOutput")
 #pragma clang deprecated(NkRappelSignalInterface, "ancien nom : NkInterfaceWakeCallback")

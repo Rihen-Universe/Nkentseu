@@ -12,11 +12,13 @@
 #ifndef __NKENTSEU_NKCORE_NKLEGACYNAMESNKTHREADING_H__
 #define __NKENTSEU_NKCORE_NKLEGACYNAMESNKTHREADING_H__
 
+#define NkCrochetAttente NkWaitHook
 #define NkCrochetAttenteEtat NkWaitHookState
 #define NkLireCrochetAttente NkGetWaitHook
 #define NkPoserCrochetAttente NkSetWaitHook
 
 #if defined(__clang__)
+#pragma clang deprecated(NkCrochetAttente, "ancien nom : NkWaitHook")
 #pragma clang deprecated(NkCrochetAttenteEtat, "ancien nom : NkWaitHookState")
 #pragma clang deprecated(NkLireCrochetAttente, "ancien nom : NkGetWaitHook")
 #pragma clang deprecated(NkPoserCrochetAttente, "ancien nom : NkSetWaitHook")

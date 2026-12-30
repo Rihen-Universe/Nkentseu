@@ -33,6 +33,10 @@
 #define NK_EV_MUT_CLOSED NK_ClipEventMutation_Closed
 #define NK_EV_MUT_NONE NK_ClipEventMutation_None
 #define NK_EV_MUT_NO_LOOP NK_ClipEventMutation_No_Loop
+#define NK_FaceHandleMutation_WrongZone NK_FaceHandleMutation_Wrong_Zone
+#define NK_FaceRigMutation_NoGazeShapes NK_FaceRigMutation_No_Gaze_Shapes
+#define NK_FaceRigMutation_NoSlide NK_FaceRigMutation_No_Slide
+#define NK_FaceRigMutation_StepFalloff NK_FaceRigMutation_Step_Falloff
 #define NK_GLOBAL_ROOT NK_PathTargetMode_Global_Root
 #define NK_HUMANOID NK_Skeleton2DTemplate_Humanoid
 #define NK_HUMANOID_PROFILE NK_Skeleton2DTemplate_Humanoid_Profile
@@ -121,6 +125,7 @@
 #define NK_ShapeDriverKind_Rotation_Os NK_ShapeDriverKind_Bone_Rotation
 #define NK_USER NK_TangentMode_User
 #define NkRythmeEpauleClavicule NkShoulderClavicleRhythm
+#define NkanimALaMain NkanimHandwritten
 #define NkanimV3DuVingtNeuf NkanimV3OfTheTwentyNinth
 
 #if defined(__clang__)
@@ -145,6 +150,10 @@
 #pragma clang deprecated(NK_EV_MUT_CLOSED, "ancien nom : NK_ClipEventMutation_Closed")
 #pragma clang deprecated(NK_EV_MUT_NONE, "ancien nom : NK_ClipEventMutation_None")
 #pragma clang deprecated(NK_EV_MUT_NO_LOOP, "ancien nom : NK_ClipEventMutation_No_Loop")
+#pragma clang deprecated(NK_FaceHandleMutation_WrongZone, "ancien nom : NK_FaceHandleMutation_Wrong_Zone")
+#pragma clang deprecated(NK_FaceRigMutation_NoGazeShapes, "ancien nom : NK_FaceRigMutation_No_Gaze_Shapes")
+#pragma clang deprecated(NK_FaceRigMutation_NoSlide, "ancien nom : NK_FaceRigMutation_No_Slide")
+#pragma clang deprecated(NK_FaceRigMutation_StepFalloff, "ancien nom : NK_FaceRigMutation_Step_Falloff")
 #pragma clang deprecated(NK_GLOBAL_ROOT, "ancien nom : NK_PathTargetMode_Global_Root")
 #pragma clang deprecated(NK_HUMANOID, "ancien nom : NK_Skeleton2DTemplate_Humanoid")
 #pragma clang deprecated(NK_HUMANOID_PROFILE, "ancien nom : NK_Skeleton2DTemplate_Humanoid_Profile")
@@ -233,6 +242,7 @@
 #pragma clang deprecated(NK_ShapeDriverKind_Rotation_Os, "ancien nom : NK_ShapeDriverKind_Bone_Rotation")
 #pragma clang deprecated(NK_USER, "ancien nom : NK_TangentMode_User")
 #pragma clang deprecated(NkRythmeEpauleClavicule, "ancien nom : NkShoulderClavicleRhythm")
+#pragma clang deprecated(NkanimALaMain, "ancien nom : NkanimHandwritten")
 #pragma clang deprecated(NkanimV3DuVingtNeuf, "ancien nom : NkanimV3OfTheTwentyNinth")
 #endif
 

@@ -14,44 +14,41 @@
 
 #define NK_ASPHALT NK_RoadMaterial_Asphalt
 #define NK_ASPHALT_CRACK NK_RoadMaterial_Asphalt_Crack
-#define NK_ATOMES NK_ATOMS
+#define NK_ATOMES NK_MaterialP2D_Atoms
 #define NK_ATOMS NK_MaterialP2D_Atoms
 #define NK_BENDING NK_LinkKind2D_Bending
-#define NK_BITUME NK_ASPHALT
-#define NK_BITUME_FISSURE NK_ASPHALT_CRACK
+#define NK_BITUME NK_RoadMaterial_Asphalt
+#define NK_BITUME_FISSURE NK_RoadMaterial_Asphalt_Crack
 #define NK_BODY_CCD NK_BodyFlags_CCD
 #define NK_BODY_FIXED_ROT NK_BodyFlags_Fixed_Rot
 #define NK_BODY_NONE NK_BodyFlags_None
 #define NK_BODY_NO_GRAVITY NK_BodyFlags_No_Gravity
 #define NK_BODY_SLEEPING NK_BodyFlags_Sleeping
 #define NK_BODY_TRIGGER NK_BodyFlags_Trigger
-#define NK_BOUE NK_MUD
+#define NK_BOUE NK_RoadMaterial_Mud
 #define NK_BRIDGE NK_PresetP2D_Bridge
-#define NK_CISAILLEMENT NK_SHEAR
-#define NK_CORDE NK_ROPE
-#define NK_CORPS_MOU NK_SOFT_BODY
-#define NK_CRISTAL NK_CRYSTAL
+#define NK_CISAILLEMENT NK_LinkKind2D_Shear
+#define NK_CORPS_MOU NK_EventKindP2D_Soft_Body
+#define NK_CRISTAL NK_PresetP2D_Crystal
 #define NK_CRYSTAL NK_PresetP2D_Crystal
-#define NK_EAU NK_WATER
 #define NK_EXACT NK_GarmentCollision_Exact
-#define NK_FLAQUE NK_PUDDLE
-#define NK_FLEXION NK_BENDING
+#define NK_FLAQUE NK_RoadMaterial_Puddle
+#define NK_FLEXION NK_LinkKind2D_Bending
 #define NK_GARMENT_CAPE NK_GarmentKind_Cape
-#define NK_GARMENT_CHEMISE NK_GARMENT_SHIRT
+#define NK_GARMENT_CHEMISE NK_GarmentKind_Shirt
 #define NK_GARMENT_COUNT NK_GarmentKind_Count
 #define NK_GARMENT_DRESS NK_GarmentKind_Dress
-#define NK_GARMENT_FOULARD NK_GARMENT_SCARF
-#define NK_GARMENT_JUPE NK_GARMENT_SKIRT
-#define NK_GARMENT_PANTALON NK_GARMENT_TROUSERS
-#define NK_GARMENT_ROBE NK_GARMENT_DRESS
+#define NK_GARMENT_FOULARD NK_GarmentKind_Scarf
+#define NK_GARMENT_JUPE NK_GarmentKind_Skirt
+#define NK_GARMENT_PANTALON NK_GarmentKind_Trousers
+#define NK_GARMENT_ROBE NK_GarmentKind_Dress
 #define NK_GARMENT_SCARF NK_GarmentKind_Scarf
 #define NK_GARMENT_SHIRT NK_GarmentKind_Shirt
 #define NK_GARMENT_SKIRT NK_GarmentKind_Skirt
 #define NK_GARMENT_TROUSERS NK_GarmentKind_Trousers
 #define NK_GARMENT_TSHIRT NK_GarmentKind_Tshirt
-#define NK_GELEE NK_JELLY
 #define NK_GRAVEL NK_RoadMaterial_Gravel
-#define NK_GRAVIER NK_GRAVEL
+#define NK_GRAVIER NK_RoadMaterial_Gravel
 #define NK_HB_CHEST NK_HumanBone_Chest
 #define NK_HB_COUNT NK_HumanBone_Count
 #define NK_HB_HEAD NK_HumanBone_Head
@@ -74,27 +71,25 @@
 #define NK_HB_R_UPPER_LEG NK_HumanBone_R_Upper_Leg
 #define NK_HB_SPINE NK_HumanBone_Spine
 #define NK_LATERITE NK_RoadMaterial_Laterite
-#define NK_LIAISON NK_LINK
+#define NK_LIAISON NK_LinkKind2D_Link
 #define NK_LINK NK_LinkKind2D_Link
-#define NK_MIEL NK_HONEY
 #define NK_MUD NK_RoadMaterial_Mud
 #define NK_P2D_AUCUN NK_P2D_NONE
-#define NK_P2D_CONTACT_CINEMATIQUE NK_P2D_CONTACT_KINEMATIC
+#define NK_P2D_CONTACT_CINEMATIQUE NK_ContactKindP2D_Kinematic
 #define NK_P2D_CONTACT_DYNAMIC NK_ContactKindP2D_Dynamic
-#define NK_P2D_CONTACT_DYNAMIQUE NK_P2D_CONTACT_DYNAMIC
+#define NK_P2D_CONTACT_DYNAMIQUE NK_ContactKindP2D_Dynamic
 #define NK_P2D_CONTACT_KINEMATIC NK_ContactKindP2D_Kinematic
-#define NK_P2D_CONTACT_LIMITES NK_P2D_CONTACT_LIMITS
+#define NK_P2D_CONTACT_LIMITES NK_ContactKindP2D_Limits
 #define NK_P2D_CONTACT_LIMITS NK_ContactKindP2D_Limits
-#define NK_P2D_CONTACT_MOU NK_P2D_CONTACT_SOFT
+#define NK_P2D_CONTACT_MOU NK_ContactKindP2D_Soft
 #define NK_P2D_CONTACT_SOFT NK_ContactKindP2D_Soft
 #define NK_P2D_CONTACT_STATIQUE NK_ContactKindP2D_Static
 #define NK_P2D_MAX_VOISINS NK_P2D_MAX_NEIGHBORS
-#define NK_PONT NK_BRIDGE
+#define NK_PONT NK_PresetP2D_Bridge
 #define NK_PSEUDONORMAL NK_SDFSign_Pseudonormal
 #define NK_PUDDLE NK_RoadMaterial_Puddle
 #define NK_RIGID NK_EventKindP2D_Rigid
-#define NK_RIGIDE NK_RIGID
-#define NK_SABLE NK_SAND
+#define NK_RIGIDE NK_EventKindP2D_Rigid
 #define NK_SHEAR NK_LinkKind2D_Shear
 #define NK_SLIME NK_PresetP2D_Slime
 #define NK_SOFT_BODY NK_EventKindP2D_Soft_Body
@@ -104,7 +99,6 @@
 #define NK_SOLMOU_X_NUL NK_SOFT_GROUND_X_ZERO
 #define NK_SOMMETS_2D_MAX NK_VERTICES_2D_MAX
 #define NK_STRUCTURE NK_LinkKind2D_Structure
-#define NK_TISSU NK_FABRIC
 #define NK_WINDING NK_SDFSign_Winding
 #define NK_ZONE NK_EventKindP2D_Zone
 #define NkAppliquerPresetP2D NkApplyPresetP2D
@@ -141,49 +135,46 @@
 #define NkReglagesP2D NkSettingsP2D
 #define NkSolMouP2D NkSoftGroundP2D
 #define NkSommets2D NkVertices2D
-#define NkVerserP2D NkPourP2D
+#define NkVerserP2D NkForP2D
 
 #if defined(__clang__)
 #pragma clang deprecated(NK_ASPHALT, "ancien nom : NK_RoadMaterial_Asphalt")
 #pragma clang deprecated(NK_ASPHALT_CRACK, "ancien nom : NK_RoadMaterial_Asphalt_Crack")
-#pragma clang deprecated(NK_ATOMES, "ancien nom : NK_ATOMS")
+#pragma clang deprecated(NK_ATOMES, "ancien nom : NK_MaterialP2D_Atoms")
 #pragma clang deprecated(NK_ATOMS, "ancien nom : NK_MaterialP2D_Atoms")
 #pragma clang deprecated(NK_BENDING, "ancien nom : NK_LinkKind2D_Bending")
-#pragma clang deprecated(NK_BITUME, "ancien nom : NK_ASPHALT")
-#pragma clang deprecated(NK_BITUME_FISSURE, "ancien nom : NK_ASPHALT_CRACK")
+#pragma clang deprecated(NK_BITUME, "ancien nom : NK_RoadMaterial_Asphalt")
+#pragma clang deprecated(NK_BITUME_FISSURE, "ancien nom : NK_RoadMaterial_Asphalt_Crack")
 #pragma clang deprecated(NK_BODY_CCD, "ancien nom : NK_BodyFlags_CCD")
 #pragma clang deprecated(NK_BODY_FIXED_ROT, "ancien nom : NK_BodyFlags_Fixed_Rot")
 #pragma clang deprecated(NK_BODY_NONE, "ancien nom : NK_BodyFlags_None")
 #pragma clang deprecated(NK_BODY_NO_GRAVITY, "ancien nom : NK_BodyFlags_No_Gravity")
 #pragma clang deprecated(NK_BODY_SLEEPING, "ancien nom : NK_BodyFlags_Sleeping")
 #pragma clang deprecated(NK_BODY_TRIGGER, "ancien nom : NK_BodyFlags_Trigger")
-#pragma clang deprecated(NK_BOUE, "ancien nom : NK_MUD")
+#pragma clang deprecated(NK_BOUE, "ancien nom : NK_RoadMaterial_Mud")
 #pragma clang deprecated(NK_BRIDGE, "ancien nom : NK_PresetP2D_Bridge")
-#pragma clang deprecated(NK_CISAILLEMENT, "ancien nom : NK_SHEAR")
-#pragma clang deprecated(NK_CORDE, "ancien nom : NK_ROPE")
-#pragma clang deprecated(NK_CORPS_MOU, "ancien nom : NK_SOFT_BODY")
-#pragma clang deprecated(NK_CRISTAL, "ancien nom : NK_CRYSTAL")
+#pragma clang deprecated(NK_CISAILLEMENT, "ancien nom : NK_LinkKind2D_Shear")
+#pragma clang deprecated(NK_CORPS_MOU, "ancien nom : NK_EventKindP2D_Soft_Body")
+#pragma clang deprecated(NK_CRISTAL, "ancien nom : NK_PresetP2D_Crystal")
 #pragma clang deprecated(NK_CRYSTAL, "ancien nom : NK_PresetP2D_Crystal")
-#pragma clang deprecated(NK_EAU, "ancien nom : NK_WATER")
 #pragma clang deprecated(NK_EXACT, "ancien nom : NK_GarmentCollision_Exact")
-#pragma clang deprecated(NK_FLAQUE, "ancien nom : NK_PUDDLE")
-#pragma clang deprecated(NK_FLEXION, "ancien nom : NK_BENDING")
+#pragma clang deprecated(NK_FLAQUE, "ancien nom : NK_RoadMaterial_Puddle")
+#pragma clang deprecated(NK_FLEXION, "ancien nom : NK_LinkKind2D_Bending")
 #pragma clang deprecated(NK_GARMENT_CAPE, "ancien nom : NK_GarmentKind_Cape")
-#pragma clang deprecated(NK_GARMENT_CHEMISE, "ancien nom : NK_GARMENT_SHIRT")
+#pragma clang deprecated(NK_GARMENT_CHEMISE, "ancien nom : NK_GarmentKind_Shirt")
 #pragma clang deprecated(NK_GARMENT_COUNT, "ancien nom : NK_GarmentKind_Count")
 #pragma clang deprecated(NK_GARMENT_DRESS, "ancien nom : NK_GarmentKind_Dress")
-#pragma clang deprecated(NK_GARMENT_FOULARD, "ancien nom : NK_GARMENT_SCARF")
-#pragma clang deprecated(NK_GARMENT_JUPE, "ancien nom : NK_GARMENT_SKIRT")
-#pragma clang deprecated(NK_GARMENT_PANTALON, "ancien nom : NK_GARMENT_TROUSERS")
-#pragma clang deprecated(NK_GARMENT_ROBE, "ancien nom : NK_GARMENT_DRESS")
+#pragma clang deprecated(NK_GARMENT_FOULARD, "ancien nom : NK_GarmentKind_Scarf")
+#pragma clang deprecated(NK_GARMENT_JUPE, "ancien nom : NK_GarmentKind_Skirt")
+#pragma clang deprecated(NK_GARMENT_PANTALON, "ancien nom : NK_GarmentKind_Trousers")
+#pragma clang deprecated(NK_GARMENT_ROBE, "ancien nom : NK_GarmentKind_Dress")
 #pragma clang deprecated(NK_GARMENT_SCARF, "ancien nom : NK_GarmentKind_Scarf")
 #pragma clang deprecated(NK_GARMENT_SHIRT, "ancien nom : NK_GarmentKind_Shirt")
 #pragma clang deprecated(NK_GARMENT_SKIRT, "ancien nom : NK_GarmentKind_Skirt")
 #pragma clang deprecated(NK_GARMENT_TROUSERS, "ancien nom : NK_GarmentKind_Trousers")
 #pragma clang deprecated(NK_GARMENT_TSHIRT, "ancien nom : NK_GarmentKind_Tshirt")
-#pragma clang deprecated(NK_GELEE, "ancien nom : NK_JELLY")
 #pragma clang deprecated(NK_GRAVEL, "ancien nom : NK_RoadMaterial_Gravel")
-#pragma clang deprecated(NK_GRAVIER, "ancien nom : NK_GRAVEL")
+#pragma clang deprecated(NK_GRAVIER, "ancien nom : NK_RoadMaterial_Gravel")
 #pragma clang deprecated(NK_HB_CHEST, "ancien nom : NK_HumanBone_Chest")
 #pragma clang deprecated(NK_HB_COUNT, "ancien nom : NK_HumanBone_Count")
 #pragma clang deprecated(NK_HB_HEAD, "ancien nom : NK_HumanBone_Head")
@@ -206,27 +197,25 @@
 #pragma clang deprecated(NK_HB_R_UPPER_LEG, "ancien nom : NK_HumanBone_R_Upper_Leg")
 #pragma clang deprecated(NK_HB_SPINE, "ancien nom : NK_HumanBone_Spine")
 #pragma clang deprecated(NK_LATERITE, "ancien nom : NK_RoadMaterial_Laterite")
-#pragma clang deprecated(NK_LIAISON, "ancien nom : NK_LINK")
+#pragma clang deprecated(NK_LIAISON, "ancien nom : NK_LinkKind2D_Link")
 #pragma clang deprecated(NK_LINK, "ancien nom : NK_LinkKind2D_Link")
-#pragma clang deprecated(NK_MIEL, "ancien nom : NK_HONEY")
 #pragma clang deprecated(NK_MUD, "ancien nom : NK_RoadMaterial_Mud")
 #pragma clang deprecated(NK_P2D_AUCUN, "ancien nom : NK_P2D_NONE")
-#pragma clang deprecated(NK_P2D_CONTACT_CINEMATIQUE, "ancien nom : NK_P2D_CONTACT_KINEMATIC")
+#pragma clang deprecated(NK_P2D_CONTACT_CINEMATIQUE, "ancien nom : NK_ContactKindP2D_Kinematic")
 #pragma clang deprecated(NK_P2D_CONTACT_DYNAMIC, "ancien nom : NK_ContactKindP2D_Dynamic")
-#pragma clang deprecated(NK_P2D_CONTACT_DYNAMIQUE, "ancien nom : NK_P2D_CONTACT_DYNAMIC")
+#pragma clang deprecated(NK_P2D_CONTACT_DYNAMIQUE, "ancien nom : NK_ContactKindP2D_Dynamic")
 #pragma clang deprecated(NK_P2D_CONTACT_KINEMATIC, "ancien nom : NK_ContactKindP2D_Kinematic")
-#pragma clang deprecated(NK_P2D_CONTACT_LIMITES, "ancien nom : NK_P2D_CONTACT_LIMITS")
+#pragma clang deprecated(NK_P2D_CONTACT_LIMITES, "ancien nom : NK_ContactKindP2D_Limits")
 #pragma clang deprecated(NK_P2D_CONTACT_LIMITS, "ancien nom : NK_ContactKindP2D_Limits")
-#pragma clang deprecated(NK_P2D_CONTACT_MOU, "ancien nom : NK_P2D_CONTACT_SOFT")
+#pragma clang deprecated(NK_P2D_CONTACT_MOU, "ancien nom : NK_ContactKindP2D_Soft")
 #pragma clang deprecated(NK_P2D_CONTACT_SOFT, "ancien nom : NK_ContactKindP2D_Soft")
 #pragma clang deprecated(NK_P2D_CONTACT_STATIQUE, "ancien nom : NK_ContactKindP2D_Static")
 #pragma clang deprecated(NK_P2D_MAX_VOISINS, "ancien nom : NK_P2D_MAX_NEIGHBORS")
-#pragma clang deprecated(NK_PONT, "ancien nom : NK_BRIDGE")
+#pragma clang deprecated(NK_PONT, "ancien nom : NK_PresetP2D_Bridge")
 #pragma clang deprecated(NK_PSEUDONORMAL, "ancien nom : NK_SDFSign_Pseudonormal")
 #pragma clang deprecated(NK_PUDDLE, "ancien nom : NK_RoadMaterial_Puddle")
 #pragma clang deprecated(NK_RIGID, "ancien nom : NK_EventKindP2D_Rigid")
-#pragma clang deprecated(NK_RIGIDE, "ancien nom : NK_RIGID")
-#pragma clang deprecated(NK_SABLE, "ancien nom : NK_SAND")
+#pragma clang deprecated(NK_RIGIDE, "ancien nom : NK_EventKindP2D_Rigid")
 #pragma clang deprecated(NK_SHEAR, "ancien nom : NK_LinkKind2D_Shear")
 #pragma clang deprecated(NK_SLIME, "ancien nom : NK_PresetP2D_Slime")
 #pragma clang deprecated(NK_SOFT_BODY, "ancien nom : NK_EventKindP2D_Soft_Body")
@@ -236,7 +225,6 @@
 #pragma clang deprecated(NK_SOLMOU_X_NUL, "ancien nom : NK_SOFT_GROUND_X_ZERO")
 #pragma clang deprecated(NK_SOMMETS_2D_MAX, "ancien nom : NK_VERTICES_2D_MAX")
 #pragma clang deprecated(NK_STRUCTURE, "ancien nom : NK_LinkKind2D_Structure")
-#pragma clang deprecated(NK_TISSU, "ancien nom : NK_FABRIC")
 #pragma clang deprecated(NK_WINDING, "ancien nom : NK_SDFSign_Winding")
 #pragma clang deprecated(NK_ZONE, "ancien nom : NK_EventKindP2D_Zone")
 #pragma clang deprecated(NkAppliquerPresetP2D, "ancien nom : NkApplyPresetP2D")
@@ -273,7 +261,7 @@
 #pragma clang deprecated(NkReglagesP2D, "ancien nom : NkSettingsP2D")
 #pragma clang deprecated(NkSolMouP2D, "ancien nom : NkSoftGroundP2D")
 #pragma clang deprecated(NkSommets2D, "ancien nom : NkVertices2D")
-#pragma clang deprecated(NkVerserP2D, "ancien nom : NkPourP2D")
+#pragma clang deprecated(NkVerserP2D, "ancien nom : NkForP2D")
 #endif
 
 #endif // __NKENTSEU_NKCORE_NKLEGACYNAMESNKPHYSICS_H__

@@ -80,7 +80,7 @@
 #define NK_LESS_EQUAL NK_CompareOp_Less_Equal
 #define NK_LINE_LIST NK_PrimitiveTopology_Line_List
 #define NK_LOAD NK_LoadOp_Load
-#define NK_MEMOIRE_EPUISEE NK_ErreurPeripherique_Memoire_Epuisee
+#define NK_MEMOIRE_EPUISEE NK_DeviceError_Out_Of_Memory
 #define NK_MIRRORED_REPEAT NK_AddressMode_Mirrored_Repeat
 #define NK_MIRROR_CLAMP_TO_EDGE NK_AddressMode_Mirror_Clamp_To_Edge
 #define NK_NEVER NK_CompareOp_Never
@@ -95,7 +95,7 @@
 #define NK_OPAQUE_BLACK NK_BorderColor_Opaque_Black
 #define NK_OPAQUE_WHITE NK_BorderColor_Opaque_White
 #define NK_PATCH_LIST NK_PrimitiveTopology_Patch_List
-#define NK_PERIPHERIQUE_PERDU NK_ErreurPeripherique_Peripherique_Perdu
+#define NK_PERIPHERIQUE_PERDU NK_DeviceError_Device_Lost
 #define NK_POINT_LIST NK_PrimitiveTopology_Point_List
 #define NK_R11G11B10_FLOAT NK_GPUFormat_R11G11B10_Float
 #define NK_R16_FLOAT NK_GPUFormat_R16_Float
@@ -143,7 +143,7 @@
 #define NK_SHADER_READ NK_ResourceState_Shader_Read
 #define NK_SHADER_RESOURCE NK_BindFlags_Shader_Resource
 #define NK_SHADER_WRITE NK_ResourceState_Shader_Write
-#define NK_SOUMISSION_REFUSEE NK_ErreurPeripherique_Soumission_Refusee
+#define NK_SOUMISSION_REFUSEE NK_DeviceError_Submit_Refused
 #define NK_SRC_ALPHA NK_BlendFactor_Src_Alpha
 #define NK_SRC_ALPHA_SATURATE NK_BlendFactor_Src_Alpha_Saturate
 #define NK_SRC_COLOR NK_BlendFactor_Src_Color
@@ -174,18 +174,21 @@
 #define NkBancLiaisonsObjets NkBindingBenchObjects
 #define NkBlobEstDxil NkBlobIsDxil
 #define NkCarteDepuisEnvironnement NkAdapterFromEnvironment
+#define NkDxcCharger NkDxcLoad
 #define NkDxcDisponible NkDxcAvailable
 #define NkErreurPeripherique NkDeviceError
 #define NkFusionnerCookiesBudget NkMergeBudgetCookies
 #define NkGLAppleCreerContexte NkGLAppleCreateContext
 #define NkGLAppleDetruire NkGLAppleDestroy
 #define NkGLAppleMettreAJour NkGLAppleUpdate
+#define NkGLCompat41Installer NkGLCompat41Install
 #define NkGLCompat41Refus NkGLCompat41Refused
 #define NkGlslBureauVersEs NkGlslDesktopToEs
 #define NkGlslEsDepasseLeContexte NkGlslEsExceedsContext
 #define NkGlslEsRameneAuContexte NkGlslEsClampToContext
 #define NkGlslEstDeBureau NkGlslIsDesktop
 #define NkGlslVersionEsPourContexte NkGlslEsVersionForContext
+#define NkRhiBancAccel NkRhiAccelBench
 #define NkRhiBancEffacement NkRhiClearBench
 #define NkRhiBancErreurs NkRhiErrorBench
 #define NkRhiBancLiaisons NkRhiBindingBench
@@ -267,7 +270,7 @@
 #pragma clang deprecated(NK_LESS_EQUAL, "ancien nom : NK_CompareOp_Less_Equal")
 #pragma clang deprecated(NK_LINE_LIST, "ancien nom : NK_PrimitiveTopology_Line_List")
 #pragma clang deprecated(NK_LOAD, "ancien nom : NK_LoadOp_Load")
-#pragma clang deprecated(NK_MEMOIRE_EPUISEE, "ancien nom : NK_ErreurPeripherique_Memoire_Epuisee")
+#pragma clang deprecated(NK_MEMOIRE_EPUISEE, "ancien nom : NK_DeviceError_Out_Of_Memory")
 #pragma clang deprecated(NK_MIRRORED_REPEAT, "ancien nom : NK_AddressMode_Mirrored_Repeat")
 #pragma clang deprecated(NK_MIRROR_CLAMP_TO_EDGE, "ancien nom : NK_AddressMode_Mirror_Clamp_To_Edge")
 #pragma clang deprecated(NK_NEVER, "ancien nom : NK_CompareOp_Never")
@@ -282,7 +285,7 @@
 #pragma clang deprecated(NK_OPAQUE_BLACK, "ancien nom : NK_BorderColor_Opaque_Black")
 #pragma clang deprecated(NK_OPAQUE_WHITE, "ancien nom : NK_BorderColor_Opaque_White")
 #pragma clang deprecated(NK_PATCH_LIST, "ancien nom : NK_PrimitiveTopology_Patch_List")
-#pragma clang deprecated(NK_PERIPHERIQUE_PERDU, "ancien nom : NK_ErreurPeripherique_Peripherique_Perdu")
+#pragma clang deprecated(NK_PERIPHERIQUE_PERDU, "ancien nom : NK_DeviceError_Device_Lost")
 #pragma clang deprecated(NK_POINT_LIST, "ancien nom : NK_PrimitiveTopology_Point_List")
 #pragma clang deprecated(NK_R11G11B10_FLOAT, "ancien nom : NK_GPUFormat_R11G11B10_Float")
 #pragma clang deprecated(NK_R16_FLOAT, "ancien nom : NK_GPUFormat_R16_Float")
@@ -330,7 +333,7 @@
 #pragma clang deprecated(NK_SHADER_READ, "ancien nom : NK_ResourceState_Shader_Read")
 #pragma clang deprecated(NK_SHADER_RESOURCE, "ancien nom : NK_BindFlags_Shader_Resource")
 #pragma clang deprecated(NK_SHADER_WRITE, "ancien nom : NK_ResourceState_Shader_Write")
-#pragma clang deprecated(NK_SOUMISSION_REFUSEE, "ancien nom : NK_ErreurPeripherique_Soumission_Refusee")
+#pragma clang deprecated(NK_SOUMISSION_REFUSEE, "ancien nom : NK_DeviceError_Submit_Refused")
 #pragma clang deprecated(NK_SRC_ALPHA, "ancien nom : NK_BlendFactor_Src_Alpha")
 #pragma clang deprecated(NK_SRC_ALPHA_SATURATE, "ancien nom : NK_BlendFactor_Src_Alpha_Saturate")
 #pragma clang deprecated(NK_SRC_COLOR, "ancien nom : NK_BlendFactor_Src_Color")
@@ -361,18 +364,21 @@
 #pragma clang deprecated(NkBancLiaisonsObjets, "ancien nom : NkBindingBenchObjects")
 #pragma clang deprecated(NkBlobEstDxil, "ancien nom : NkBlobIsDxil")
 #pragma clang deprecated(NkCarteDepuisEnvironnement, "ancien nom : NkAdapterFromEnvironment")
+#pragma clang deprecated(NkDxcCharger, "ancien nom : NkDxcLoad")
 #pragma clang deprecated(NkDxcDisponible, "ancien nom : NkDxcAvailable")
 #pragma clang deprecated(NkErreurPeripherique, "ancien nom : NkDeviceError")
 #pragma clang deprecated(NkFusionnerCookiesBudget, "ancien nom : NkMergeBudgetCookies")
 #pragma clang deprecated(NkGLAppleCreerContexte, "ancien nom : NkGLAppleCreateContext")
 #pragma clang deprecated(NkGLAppleDetruire, "ancien nom : NkGLAppleDestroy")
 #pragma clang deprecated(NkGLAppleMettreAJour, "ancien nom : NkGLAppleUpdate")
+#pragma clang deprecated(NkGLCompat41Installer, "ancien nom : NkGLCompat41Install")
 #pragma clang deprecated(NkGLCompat41Refus, "ancien nom : NkGLCompat41Refused")
 #pragma clang deprecated(NkGlslBureauVersEs, "ancien nom : NkGlslDesktopToEs")
 #pragma clang deprecated(NkGlslEsDepasseLeContexte, "ancien nom : NkGlslEsExceedsContext")
 #pragma clang deprecated(NkGlslEsRameneAuContexte, "ancien nom : NkGlslEsClampToContext")
 #pragma clang deprecated(NkGlslEstDeBureau, "ancien nom : NkGlslIsDesktop")
 #pragma clang deprecated(NkGlslVersionEsPourContexte, "ancien nom : NkGlslEsVersionForContext")
+#pragma clang deprecated(NkRhiBancAccel, "ancien nom : NkRhiAccelBench")
 #pragma clang deprecated(NkRhiBancEffacement, "ancien nom : NkRhiClearBench")
 #pragma clang deprecated(NkRhiBancErreurs, "ancien nom : NkRhiErrorBench")
 #pragma clang deprecated(NkRhiBancLiaisons, "ancien nom : NkRhiBindingBench")

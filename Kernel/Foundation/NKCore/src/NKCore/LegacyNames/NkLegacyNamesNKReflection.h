@@ -14,10 +14,8 @@
 
 #define NK_ABSTRACT NK_MethodFlags_Abstract
 #define NK_CLASS NK_TypeCategory_Class
-#define NK_FLOAT32 NK_TypeCategory_Float_32
 #define NK_FLOAT64 NK_TypeCategory_Float_64
 #define NK_INT16 NK_TypeCategory_Int_16
-#define NK_INT32 NK_TypeCategory_Int_32
 #define NK_INT64 NK_TypeCategory_Int_64
 #define NK_INT8 NK_TypeCategory_Int_8
 #define NK_MCLASSBOUND NK_MethodFlags_Class_Bound
@@ -39,21 +37,17 @@
 #define NK_REFLECT_EDIT_ANYWHERE NK_ReflectMeta_Edit_Anywhere
 #define NK_REFLECT_EDIT_DEFAULTS NK_ReflectMeta_Edit_Defaults
 #define NK_REFLECT_EDIT_FIXEDSIZE NK_ReflectMeta_Edit_Fixed_Size
-#define NK_REFLECT_HIDE_EDITOR NK_ReflectMeta_Hide_Editor
 #define NK_REFLECT_INSTANCED NK_ReflectMeta_Instanced
 #define NK_REFLECT_META_NONE NK_ReflectMeta_None
 #define NK_REFLECT_MULTILINE NK_ReflectMeta_Multiline
 #define NK_REFLECT_NEVER_DUP NK_ReflectMeta_Never_Dup
 #define NK_REFLECT_NO_EDIT NK_ReflectMeta_No_Edit
 #define NK_REFLECT_PASSWORD NK_ReflectMeta_Password
-#define NK_REFLECT_RANGE NK_ReflectMeta_Range
-#define NK_REFLECT_READONLY NK_ReflectMeta_Read_Only
 #define NK_REFLECT_REPLICATED NK_ReflectMeta_Replicated
 #define NK_REFLECT_REP_NOTIFY NK_ReflectMeta_Rep_Notify
 #define NK_REFLECT_REP_SKIPOWNER NK_ReflectMeta_Rep_Skip_Owner
 #define NK_REFLECT_SERIALIZE NK_ReflectMeta_Serialize
 #define NK_REFLECT_SERIALIZE_DEF NK_ReflectMeta_Serialize_Def
-#define NK_REFLECT_TRANSIENT NK_ReflectMeta_Transient
 #define NK_REFLECT_USER0 NK_ReflectMeta_User_0
 #define NK_REFLECT_USER1 NK_ReflectMeta_User_1
 #define NK_REFLECT_USER2 NK_ReflectMeta_User_2
@@ -75,10 +69,8 @@
 #if defined(__clang__)
 #pragma clang deprecated(NK_ABSTRACT, "ancien nom : NK_MethodFlags_Abstract")
 #pragma clang deprecated(NK_CLASS, "ancien nom : NK_TypeCategory_Class")
-#pragma clang deprecated(NK_FLOAT32, "ancien nom : NK_TypeCategory_Float_32")
 #pragma clang deprecated(NK_FLOAT64, "ancien nom : NK_TypeCategory_Float_64")
 #pragma clang deprecated(NK_INT16, "ancien nom : NK_TypeCategory_Int_16")
-#pragma clang deprecated(NK_INT32, "ancien nom : NK_TypeCategory_Int_32")
 #pragma clang deprecated(NK_INT64, "ancien nom : NK_TypeCategory_Int_64")
 #pragma clang deprecated(NK_INT8, "ancien nom : NK_TypeCategory_Int_8")
 #pragma clang deprecated(NK_MCLASSBOUND, "ancien nom : NK_MethodFlags_Class_Bound")
@@ -100,21 +92,17 @@
 #pragma clang deprecated(NK_REFLECT_EDIT_ANYWHERE, "ancien nom : NK_ReflectMeta_Edit_Anywhere")
 #pragma clang deprecated(NK_REFLECT_EDIT_DEFAULTS, "ancien nom : NK_ReflectMeta_Edit_Defaults")
 #pragma clang deprecated(NK_REFLECT_EDIT_FIXEDSIZE, "ancien nom : NK_ReflectMeta_Edit_Fixed_Size")
-#pragma clang deprecated(NK_REFLECT_HIDE_EDITOR, "ancien nom : NK_ReflectMeta_Hide_Editor")
 #pragma clang deprecated(NK_REFLECT_INSTANCED, "ancien nom : NK_ReflectMeta_Instanced")
 #pragma clang deprecated(NK_REFLECT_META_NONE, "ancien nom : NK_ReflectMeta_None")
 #pragma clang deprecated(NK_REFLECT_MULTILINE, "ancien nom : NK_ReflectMeta_Multiline")
 #pragma clang deprecated(NK_REFLECT_NEVER_DUP, "ancien nom : NK_ReflectMeta_Never_Dup")
 #pragma clang deprecated(NK_REFLECT_NO_EDIT, "ancien nom : NK_ReflectMeta_No_Edit")
 #pragma clang deprecated(NK_REFLECT_PASSWORD, "ancien nom : NK_ReflectMeta_Password")
-#pragma clang deprecated(NK_REFLECT_RANGE, "ancien nom : NK_ReflectMeta_Range")
-#pragma clang deprecated(NK_REFLECT_READONLY, "ancien nom : NK_ReflectMeta_Read_Only")
 #pragma clang deprecated(NK_REFLECT_REPLICATED, "ancien nom : NK_ReflectMeta_Replicated")
 #pragma clang deprecated(NK_REFLECT_REP_NOTIFY, "ancien nom : NK_ReflectMeta_Rep_Notify")
 #pragma clang deprecated(NK_REFLECT_REP_SKIPOWNER, "ancien nom : NK_ReflectMeta_Rep_Skip_Owner")
 #pragma clang deprecated(NK_REFLECT_SERIALIZE, "ancien nom : NK_ReflectMeta_Serialize")
 #pragma clang deprecated(NK_REFLECT_SERIALIZE_DEF, "ancien nom : NK_ReflectMeta_Serialize_Def")
-#pragma clang deprecated(NK_REFLECT_TRANSIENT, "ancien nom : NK_ReflectMeta_Transient")
 #pragma clang deprecated(NK_REFLECT_USER0, "ancien nom : NK_ReflectMeta_User_0")
 #pragma clang deprecated(NK_REFLECT_USER1, "ancien nom : NK_ReflectMeta_User_1")
 #pragma clang deprecated(NK_REFLECT_USER2, "ancien nom : NK_ReflectMeta_User_2")

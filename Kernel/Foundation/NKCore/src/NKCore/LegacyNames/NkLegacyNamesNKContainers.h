@@ -27,10 +27,10 @@
 #define NK_SOURCE_ILLEGAL NK_ConversionResult_Source_Illegal
 #define NK_TARGET_EXHAUSTED NK_ConversionResult_Target_Exhausted
 #define NK_UNDERFLOW NK_VectorError_Underflow
-#define NK_UTF16BE NK_EncodingType_UTF16_Be
-#define NK_UTF16LE NK_EncodingType_UTF16_Le
-#define NK_UTF32BE NK_EncodingType_UTF32_Be
-#define NK_UTF32LE NK_EncodingType_UTF32_Le
+#define NK_UTF16BE NK_EncodingType_UTF16_BE
+#define NK_UTF16LE NK_EncodingType_UTF16_LE
+#define NK_UTF32BE NK_EncodingType_UTF32_BE
+#define NK_UTF32LE NK_EncodingType_UTF32_LE
 #define NkFusionStable NkStableMerge
 #define NkSwapValeurs NkSwapValues
 #define NkTraceur NkTracer
@@ -53,10 +53,10 @@
 #pragma clang deprecated(NK_SOURCE_ILLEGAL, "ancien nom : NK_ConversionResult_Source_Illegal")
 #pragma clang deprecated(NK_TARGET_EXHAUSTED, "ancien nom : NK_ConversionResult_Target_Exhausted")
 #pragma clang deprecated(NK_UNDERFLOW, "ancien nom : NK_VectorError_Underflow")
-#pragma clang deprecated(NK_UTF16BE, "ancien nom : NK_EncodingType_UTF16_Be")
-#pragma clang deprecated(NK_UTF16LE, "ancien nom : NK_EncodingType_UTF16_Le")
-#pragma clang deprecated(NK_UTF32BE, "ancien nom : NK_EncodingType_UTF32_Be")
-#pragma clang deprecated(NK_UTF32LE, "ancien nom : NK_EncodingType_UTF32_Le")
+#pragma clang deprecated(NK_UTF16BE, "ancien nom : NK_EncodingType_UTF16_BE")
+#pragma clang deprecated(NK_UTF16LE, "ancien nom : NK_EncodingType_UTF16_LE")
+#pragma clang deprecated(NK_UTF32BE, "ancien nom : NK_EncodingType_UTF32_BE")
+#pragma clang deprecated(NK_UTF32LE, "ancien nom : NK_EncodingType_UTF32_LE")
 #pragma clang deprecated(NkFusionStable, "ancien nom : NkStableMerge")
 #pragma clang deprecated(NkSwapValeurs, "ancien nom : NkSwapValues")
 #pragma clang deprecated(NkTraceur, "ancien nom : NkTracer")

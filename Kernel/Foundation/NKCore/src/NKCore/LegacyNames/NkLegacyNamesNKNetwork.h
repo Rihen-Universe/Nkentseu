@@ -18,10 +18,10 @@
 #define NK_CONNECTION_SYN_RECEIVED NK_ConnectionState_Syn_Received
 #define NK_CONNECTION_SYN_SENT NK_ConnectionState_Syn_Sent
 #define NK_CONNECTION_TIMED_OUT NK_ConnectionState_Timed_Out
-#define NK_Etat_Fermeture NK_State_Closing
-#define NK_Etat_Mort NK_State_Dead
-#define NK_Etat_Ouvert NK_State_Open
-#define NK_Etat_Ouverture NK_State_Opening
+#define NK_Etat_Fermeture NK_LinkState_Closing
+#define NK_Etat_Mort NK_LinkState_Dead
+#define NK_Etat_Ouvert NK_LinkState_Open
+#define NK_Etat_Ouverture NK_LinkState_Opening
 #define NK_HTTP_DELETE NK_HTTPMethod_Delete
 #define NK_HTTP_GET NK_HTTPMethod_Get
 #define NK_HTTP_HEAD NK_HTTPMethod_Head
@@ -76,14 +76,19 @@
 #define NK_SYS_ACK NK_SystemPacketType_Ack
 #define NK_SYS_DATA NK_SystemPacketType_Data
 #define NK_SYS_END NK_SystemPacketType_End
-#define NK_SYS_FIN NK_SYS_END
+#define NK_SYS_FIN NK_SystemPacketType_End
 #define NK_SYS_PING NK_SystemPacketType_Ping
 #define NK_SYS_PONG NK_SystemPacketType_Pong
 #define NK_SYS_SYN NK_SystemPacketType_Syn
 #define NK_SYS_SYN_ACK NK_SystemPacketType_Syn_Ack
+#define NK_State_Closing NK_LinkState_Closing
+#define NK_State_Dead NK_LinkState_Dead
+#define NK_State_Open NK_LinkState_Open
+#define NK_State_Opening NK_LinkState_Opening
 #define NK_TCP NK_Socket_TCP
 #define NK_UDP NK_Socket_UDP
 #define NK_UNRELIABLE NK_RPCReliability_Unreliable
+#define NkBasMin NkToLowerAscii
 #define NkFluxCorps NkBodyStream
 #define NkLien NkLink
 #define NkMarchesQuantification NkWalksQuantization
@@ -98,10 +103,10 @@
 #pragma clang deprecated(NK_CONNECTION_SYN_RECEIVED, "ancien nom : NK_ConnectionState_Syn_Received")
 #pragma clang deprecated(NK_CONNECTION_SYN_SENT, "ancien nom : NK_ConnectionState_Syn_Sent")
 #pragma clang deprecated(NK_CONNECTION_TIMED_OUT, "ancien nom : NK_ConnectionState_Timed_Out")
-#pragma clang deprecated(NK_Etat_Fermeture, "ancien nom : NK_State_Closing")
-#pragma clang deprecated(NK_Etat_Mort, "ancien nom : NK_State_Dead")
-#pragma clang deprecated(NK_Etat_Ouvert, "ancien nom : NK_State_Open")
-#pragma clang deprecated(NK_Etat_Ouverture, "ancien nom : NK_State_Opening")
+#pragma clang deprecated(NK_Etat_Fermeture, "ancien nom : NK_LinkState_Closing")
+#pragma clang deprecated(NK_Etat_Mort, "ancien nom : NK_LinkState_Dead")
+#pragma clang deprecated(NK_Etat_Ouvert, "ancien nom : NK_LinkState_Open")
+#pragma clang deprecated(NK_Etat_Ouverture, "ancien nom : NK_LinkState_Opening")
 #pragma clang deprecated(NK_HTTP_DELETE, "ancien nom : NK_HTTPMethod_Delete")
 #pragma clang deprecated(NK_HTTP_GET, "ancien nom : NK_HTTPMethod_Get")
 #pragma clang deprecated(NK_HTTP_HEAD, "ancien nom : NK_HTTPMethod_Head")
@@ -156,14 +161,19 @@
 #pragma clang deprecated(NK_SYS_ACK, "ancien nom : NK_SystemPacketType_Ack")
 #pragma clang deprecated(NK_SYS_DATA, "ancien nom : NK_SystemPacketType_Data")
 #pragma clang deprecated(NK_SYS_END, "ancien nom : NK_SystemPacketType_End")
-#pragma clang deprecated(NK_SYS_FIN, "ancien nom : NK_SYS_END")
+#pragma clang deprecated(NK_SYS_FIN, "ancien nom : NK_SystemPacketType_End")
 #pragma clang deprecated(NK_SYS_PING, "ancien nom : NK_SystemPacketType_Ping")
 #pragma clang deprecated(NK_SYS_PONG, "ancien nom : NK_SystemPacketType_Pong")
 #pragma clang deprecated(NK_SYS_SYN, "ancien nom : NK_SystemPacketType_Syn")
 #pragma clang deprecated(NK_SYS_SYN_ACK, "ancien nom : NK_SystemPacketType_Syn_Ack")
+#pragma clang deprecated(NK_State_Closing, "ancien nom : NK_LinkState_Closing")
+#pragma clang deprecated(NK_State_Dead, "ancien nom : NK_LinkState_Dead")
+#pragma clang deprecated(NK_State_Open, "ancien nom : NK_LinkState_Open")
+#pragma clang deprecated(NK_State_Opening, "ancien nom : NK_LinkState_Opening")
 #pragma clang deprecated(NK_TCP, "ancien nom : NK_Socket_TCP")
 #pragma clang deprecated(NK_UDP, "ancien nom : NK_Socket_UDP")
 #pragma clang deprecated(NK_UNRELIABLE, "ancien nom : NK_RPCReliability_Unreliable")
+#pragma clang deprecated(NkBasMin, "ancien nom : NkToLowerAscii")
 #pragma clang deprecated(NkFluxCorps, "ancien nom : NkBodyStream")
 #pragma clang deprecated(NkLien, "ancien nom : NkLink")
 #pragma clang deprecated(NkMarchesQuantification, "ancien nom : NkWalksQuantization")

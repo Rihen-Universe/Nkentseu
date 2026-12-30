@@ -13,7 +13,7 @@ Contrôles, sans compilateur :
   8. (30/12/2026) chaque fichier produit commence par le bloc Doxygen (@file, @author, @copyright), sans « // AUTEUR » ;
   9. (30/12/2026) une chaîne de renommages (A -> B d'un lot, B -> C d'un autre) donne A -> C, message compris, A reste
      dans le morceau de son module, et une boucle entre deux tables ne fait pas tourner l'outil sans fin (tables
-     factices, écrites par le banc).
+     factices, écrites par le banc) ; une chaîne qui finit sur un nom ambigu écarte l'ancien nom.
 La preuve par le compilateur (un projet aux anciens noms compile avec l'en-tête seul, et échoue sans lui) se fait à
 part, avec la base de compilation : voir le message du commit qui ajoute l'outil.
 
@@ -46,10 +46,15 @@ ATTENDUS = {
 AUTEUR_ATTENDU = "TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech"
 
 # (30/12/2026) Tables factices du contrôle 9 : une chaîne sur deux modules, et une boucle entre deux tables.
+# (30/12/2026) Et une chaîne qui finit sur un nom ambigu (NK_CORDE -> NK_ROPE -> deux noms, dans NKPhysics) : l'ancien
+# nom n'a pas de dernier nom, il est écarté comme ambigu.
 TABLE_A = ("BancA\tenum_value\tbanc::E::NK_BANC_CHAINE_ANCIEN\tNK_BancChaine_Milieu_8\t\t\n"
-           "BancA\tenum_value\tbanc::E::NK_BANC_BOUCLE_DEUX\tNK_BANC_BOUCLE_UN\t\t\n")
+           "BancA\tenum_value\tbanc::E::NK_BANC_BOUCLE_DEUX\tNK_BANC_BOUCLE_UN\t\t\n"
+           "BancA\tenum_value\tbanc::E::NK_BANC_FIN_ANCIEN\tNK_BANC_FIN_MILIEU\t\t\n")
 TABLE_B = ("BancB\tenum_value\tbanc::E::NK_BancChaine_Milieu_8\tNK_BancChaine_Milieu8\t\t\n"
-           "BancB\tenum_value\tbanc::E::NK_BANC_BOUCLE_UN\tNK_BANC_BOUCLE_DEUX\t\t\n")
+           "BancB\tenum_value\tbanc::E::NK_BANC_BOUCLE_UN\tNK_BANC_BOUCLE_DEUX\t\t\n"
+           "BancB\tenum_value\tbanc::E::NK_BANC_FIN_MILIEU\tNK_BancFin_Un\t\t\n"
+           "BancB\tenum_value\tbanc::F::NK_BANC_FIN_MILIEU\tNK_BancFin_Deux\t\t\n")
 
 
 def charger(chemin):
@@ -117,7 +122,7 @@ def main():
             tables_factices.append(os.path.join(tmp, nom))
             with open(tables_factices[-1], "w", encoding="utf-8", newline="\n") as f:
                 f.write(contenu)
-        textes, retenus, _ = outil.construire(racine, tables_factices)
+        textes, retenus, ambigus_9 = outil.construire(racine, tables_factices)
         textes_module, _, _ = outil.construire(racine, tables_factices, "BancA", "")
     morceau_a = textes.get(f"{outil.DOSSIER_MORCEAUX}/NkLegacyNamesBancA.h", "")
     attendus_9 = [
@@ -126,6 +131,8 @@ def main():
         ('deprecated(NK_BANC_CHAINE_ANCIEN, "ancien nom : NK_BancChaine_Milieu8")' in morceau_a,
          "le message de A nomme C, dans le morceau du module de A"),
         (retenus.get("NK_BANC_BOUCLE_UN") == "NK_BANC_BOUCLE_DEUX", "une boucle rend le nom direct"),
+        ("NK_BANC_FIN_ANCIEN" not in retenus and "NK_BANC_FIN_ANCIEN" in ambigus_9,
+         "une chaîne qui finit sur un nom ambigu écarte l'ancien nom (ambigu)"),
         (next(iter(textes_module.values()), "").startswith("/**\n"), "l'en-tête d'un module à part est le bloc Doxygen"),
     ]
     for juste, quoi in attendus_9:

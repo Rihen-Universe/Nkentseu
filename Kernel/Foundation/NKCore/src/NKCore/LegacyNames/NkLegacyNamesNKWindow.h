@@ -36,7 +36,7 @@
 #define NK_CONTEXT_PROFILE_ANY NK_ContextProfile_Any
 #define NK_CONTEXT_PROFILE_COMPATIBILITY NK_ContextProfile_Compatibility
 #define NK_CONTEXT_PROFILE_CORE NK_ContextProfile_Core
-#define NK_CONTEXT_PROFILE_ES NK_ContextProfile_Es
+#define NK_CONTEXT_PROFILE_ES NK_ContextProfile_ES
 #define NK_ContextProfile_Es NK_ContextProfile_ES
 #define NK_EGL_CONFIG NK_SurfaceHintKey_EGL_Config
 #define NK_EGL_DISPLAY NK_SurfaceHintKey_EGL_Display
@@ -51,7 +51,7 @@
 #define NK_PIXEL_D24_UNORM_S8_UINT NK_PixelFormat_D24_Unorm_S8_Uint
 #define NK_PIXEL_D32_FLOAT NK_PixelFormat_D32_Float
 #define NK_PIXEL_FORMAT_MAX NK_PixelFormat_Max
-#define NK_PIXEL_MJPEG NK_PixelFormat_Mjpeg
+#define NK_PIXEL_MJPEG NK_PixelFormat_MJPEG
 #define NK_PIXEL_NV12 NK_PixelFormat_NV12
 #define NK_PIXEL_R16G16B16A16_FLOAT NK_PixelFormat_R16G16B16A16_Float
 #define NK_PIXEL_R8G8B8A8_SRGB NK_PixelFormat_R8G8B8A8_SRGB
@@ -61,11 +61,11 @@
 #define NK_PIXEL_UNKNOWN NK_PixelFormat_Unknown
 #define NK_PIXEL_YUV420 NK_PixelFormat_YUV420
 #define NK_PIXEL_YUYV NK_PixelFormat_Yuyv
-#define NK_PLACE_AUCUNE NK_PLACE_NONE
-#define NK_PLACE_ECRAN_DISPARU NK_PLACE_SCREEN_GONE
+#define NK_PLACE_AUCUNE NK_PlaceVerdict_None
+#define NK_PLACE_ECRAN_DISPARU NK_PlaceVerdict_Screen_Gone
 #define NK_PLACE_INTACTE NK_PlaceVerdict_Intact
 #define NK_PLACE_NONE NK_PlaceVerdict_None
-#define NK_PLACE_RAMENEE NK_PLACE_RESTORED
+#define NK_PLACE_RAMENEE NK_PlaceVerdict_Restored
 #define NK_PLACE_RESTORED NK_PlaceVerdict_Restored
 #define NK_PLACE_SCREEN_GONE NK_PlaceVerdict_Screen_Gone
 #define NK_PixelFormat_Mjpeg NK_PixelFormat_MJPEG
@@ -88,6 +88,7 @@
 #define NkAndroidSondeSaisie NkAndroidProbeInput
 #define NkAndroidTailleFenetre NkAndroidWindowSize
 #define NkAndroidTailleReelle NkAndroidRealSize
+#define NkChargementEnCours NkLoadingInProgress
 #define NkCocoaAppuisDuSysteme NkCocoaSystemPresses
 #define NkCocoaAppuisVusParLaPompe NkCocoaPressesSeenByPump
 #define NkCocoaBarreTitreDoubleClic NkCocoaTitleBarDoubleClick
@@ -101,6 +102,8 @@
 #define NkCocoaPompeSortir NkCocoaPumpExit
 #define NkCocoaRedimDirectNoter NkCocoaResizeDirectRecord
 #define NkCopier NkCopy
+#define NkDI_FillSnapshot NkDIFillSnapshot
+#define NkDI_NormAxis NkDINormAxis
 #define NkDialogueRefuse NkDialogRefused
 #define NkDonneesFichiers NkFileData
 #define NkEchelleSurface NkSurfaceScale
@@ -115,6 +118,7 @@
 #define NkHarmonyNapiNombre NkHarmonyNapiCount
 #define NkHarmonyNapiRestaure NkHarmonyNapiRestore
 #define NkImmFonctions NkImmFunctions
+#define NkInitialise NkInitialize
 #define NkManetteDeBanc NkBenchGamepad
 #define NkManettes NkGamepads
 #define NkPlaceAutorisee NkPlaceAllowed
@@ -186,6 +190,11 @@
 #define NkWin32SansActiver NkWin32ShowWithoutActivating
 #define NkWin32TailleFenetreDepuisClient NkWin32WindowSizeFromClient
 #define NkWin32_BoutonGaucheTenu NkWin32LeftButtonHeld
+#define NkWin32_CurrentMods NkWin32CurrentMods
+#define NkWin32_LeftButtonHeld NkWin32LeftButtonHeld
+#define NkWin32_MutationSnap NkWin32MutationSnap
+#define NkWin32_ProcessMessage NkWin32ProcessMessage
+#define NkWin32_VkeyToNkKey NkWin32VkeyToNkKey
 #define NkWinRTFonctions NkWinRTFunctions
 #define NkWinRTRemplir NkWinRTFill
 #define NkWindowAppliquerIdentite NkWindowApplyIdentity
@@ -203,6 +212,9 @@
 #define NkWindowSegmentIdentite NkWindowIdentitySegment
 #define NkX11EmballerIcones NkX11WrapIcons
 #define NkX11RefuserIcone NkX11RefuseIcon
+#define NkXI_Deadzone NkXIDeadzone
+#define NkXI_NormAxis NkXINormAxis
+#define NkXI_Trigger NkXITrigger
 #define NkXLibAtomesPp NkXLibPpAtoms
 #define NkXLibTextePossede NkXLibTextOwned
 #define NkXsContexte NkXsContext
@@ -235,7 +247,7 @@
 #pragma clang deprecated(NK_CONTEXT_PROFILE_ANY, "ancien nom : NK_ContextProfile_Any")
 #pragma clang deprecated(NK_CONTEXT_PROFILE_COMPATIBILITY, "ancien nom : NK_ContextProfile_Compatibility")
 #pragma clang deprecated(NK_CONTEXT_PROFILE_CORE, "ancien nom : NK_ContextProfile_Core")
-#pragma clang deprecated(NK_CONTEXT_PROFILE_ES, "ancien nom : NK_ContextProfile_Es")
+#pragma clang deprecated(NK_CONTEXT_PROFILE_ES, "ancien nom : NK_ContextProfile_ES")
 #pragma clang deprecated(NK_ContextProfile_Es, "ancien nom : NK_ContextProfile_ES")
 #pragma clang deprecated(NK_EGL_CONFIG, "ancien nom : NK_SurfaceHintKey_EGL_Config")
 #pragma clang deprecated(NK_EGL_DISPLAY, "ancien nom : NK_SurfaceHintKey_EGL_Display")
@@ -250,7 +262,7 @@
 #pragma clang deprecated(NK_PIXEL_D24_UNORM_S8_UINT, "ancien nom : NK_PixelFormat_D24_Unorm_S8_Uint")
 #pragma clang deprecated(NK_PIXEL_D32_FLOAT, "ancien nom : NK_PixelFormat_D32_Float")
 #pragma clang deprecated(NK_PIXEL_FORMAT_MAX, "ancien nom : NK_PixelFormat_Max")
-#pragma clang deprecated(NK_PIXEL_MJPEG, "ancien nom : NK_PixelFormat_Mjpeg")
+#pragma clang deprecated(NK_PIXEL_MJPEG, "ancien nom : NK_PixelFormat_MJPEG")
 #pragma clang deprecated(NK_PIXEL_NV12, "ancien nom : NK_PixelFormat_NV12")
 #pragma clang deprecated(NK_PIXEL_R16G16B16A16_FLOAT, "ancien nom : NK_PixelFormat_R16G16B16A16_Float")
 #pragma clang deprecated(NK_PIXEL_R8G8B8A8_SRGB, "ancien nom : NK_PixelFormat_R8G8B8A8_SRGB")
@@ -260,11 +272,11 @@
 #pragma clang deprecated(NK_PIXEL_UNKNOWN, "ancien nom : NK_PixelFormat_Unknown")
 #pragma clang deprecated(NK_PIXEL_YUV420, "ancien nom : NK_PixelFormat_YUV420")
 #pragma clang deprecated(NK_PIXEL_YUYV, "ancien nom : NK_PixelFormat_Yuyv")
-#pragma clang deprecated(NK_PLACE_AUCUNE, "ancien nom : NK_PLACE_NONE")
-#pragma clang deprecated(NK_PLACE_ECRAN_DISPARU, "ancien nom : NK_PLACE_SCREEN_GONE")
+#pragma clang deprecated(NK_PLACE_AUCUNE, "ancien nom : NK_PlaceVerdict_None")
+#pragma clang deprecated(NK_PLACE_ECRAN_DISPARU, "ancien nom : NK_PlaceVerdict_Screen_Gone")
 #pragma clang deprecated(NK_PLACE_INTACTE, "ancien nom : NK_PlaceVerdict_Intact")
 #pragma clang deprecated(NK_PLACE_NONE, "ancien nom : NK_PlaceVerdict_None")
-#pragma clang deprecated(NK_PLACE_RAMENEE, "ancien nom : NK_PLACE_RESTORED")
+#pragma clang deprecated(NK_PLACE_RAMENEE, "ancien nom : NK_PlaceVerdict_Restored")
 #pragma clang deprecated(NK_PLACE_RESTORED, "ancien nom : NK_PlaceVerdict_Restored")
 #pragma clang deprecated(NK_PLACE_SCREEN_GONE, "ancien nom : NK_PlaceVerdict_Screen_Gone")
 #pragma clang deprecated(NK_PixelFormat_Mjpeg, "ancien nom : NK_PixelFormat_MJPEG")
@@ -287,6 +299,7 @@
 #pragma clang deprecated(NkAndroidSondeSaisie, "ancien nom : NkAndroidProbeInput")
 #pragma clang deprecated(NkAndroidTailleFenetre, "ancien nom : NkAndroidWindowSize")
 #pragma clang deprecated(NkAndroidTailleReelle, "ancien nom : NkAndroidRealSize")
+#pragma clang deprecated(NkChargementEnCours, "ancien nom : NkLoadingInProgress")
 #pragma clang deprecated(NkCocoaAppuisDuSysteme, "ancien nom : NkCocoaSystemPresses")
 #pragma clang deprecated(NkCocoaAppuisVusParLaPompe, "ancien nom : NkCocoaPressesSeenByPump")
 #pragma clang deprecated(NkCocoaBarreTitreDoubleClic, "ancien nom : NkCocoaTitleBarDoubleClick")
@@ -300,6 +313,8 @@
 #pragma clang deprecated(NkCocoaPompeSortir, "ancien nom : NkCocoaPumpExit")
 #pragma clang deprecated(NkCocoaRedimDirectNoter, "ancien nom : NkCocoaResizeDirectRecord")
 #pragma clang deprecated(NkCopier, "ancien nom : NkCopy")
+#pragma clang deprecated(NkDI_FillSnapshot, "ancien nom : NkDIFillSnapshot")
+#pragma clang deprecated(NkDI_NormAxis, "ancien nom : NkDINormAxis")
 #pragma clang deprecated(NkDialogueRefuse, "ancien nom : NkDialogRefused")
 #pragma clang deprecated(NkDonneesFichiers, "ancien nom : NkFileData")
 #pragma clang deprecated(NkEchelleSurface, "ancien nom : NkSurfaceScale")
@@ -314,6 +329,7 @@
 #pragma clang deprecated(NkHarmonyNapiNombre, "ancien nom : NkHarmonyNapiCount")
 #pragma clang deprecated(NkHarmonyNapiRestaure, "ancien nom : NkHarmonyNapiRestore")
 #pragma clang deprecated(NkImmFonctions, "ancien nom : NkImmFunctions")
+#pragma clang deprecated(NkInitialise, "ancien nom : NkInitialize")
 #pragma clang deprecated(NkManetteDeBanc, "ancien nom : NkBenchGamepad")
 #pragma clang deprecated(NkManettes, "ancien nom : NkGamepads")
 #pragma clang deprecated(NkPlaceAutorisee, "ancien nom : NkPlaceAllowed")
@@ -384,7 +400,12 @@
 #pragma clang deprecated(NkWin32RetenirPlace, "ancien nom : NkWin32RetainPlace")
 #pragma clang deprecated(NkWin32SansActiver, "ancien nom : NkWin32ShowWithoutActivating")
 #pragma clang deprecated(NkWin32TailleFenetreDepuisClient, "ancien nom : NkWin32WindowSizeFromClient")
-#pragma clang deprecated(NkWin32_BoutonGaucheTenu, "ancien nom : NkWin32_LeftButtonHeld")
+#pragma clang deprecated(NkWin32_BoutonGaucheTenu, "ancien nom : NkWin32LeftButtonHeld")
+#pragma clang deprecated(NkWin32_CurrentMods, "ancien nom : NkWin32CurrentMods")
+#pragma clang deprecated(NkWin32_LeftButtonHeld, "ancien nom : NkWin32LeftButtonHeld")
+#pragma clang deprecated(NkWin32_MutationSnap, "ancien nom : NkWin32MutationSnap")
+#pragma clang deprecated(NkWin32_ProcessMessage, "ancien nom : NkWin32ProcessMessage")
+#pragma clang deprecated(NkWin32_VkeyToNkKey, "ancien nom : NkWin32VkeyToNkKey")
 #pragma clang deprecated(NkWinRTFonctions, "ancien nom : NkWinRTFunctions")
 #pragma clang deprecated(NkWinRTRemplir, "ancien nom : NkWinRTFill")
 #pragma clang deprecated(NkWindowAppliquerIdentite, "ancien nom : NkWindowApplyIdentity")
@@ -402,6 +423,9 @@
 #pragma clang deprecated(NkWindowSegmentIdentite, "ancien nom : NkWindowIdentitySegment")
 #pragma clang deprecated(NkX11EmballerIcones, "ancien nom : NkX11WrapIcons")
 #pragma clang deprecated(NkX11RefuserIcone, "ancien nom : NkX11RefuseIcon")
+#pragma clang deprecated(NkXI_Deadzone, "ancien nom : NkXIDeadzone")
+#pragma clang deprecated(NkXI_NormAxis, "ancien nom : NkXINormAxis")
+#pragma clang deprecated(NkXI_Trigger, "ancien nom : NkXITrigger")
 #pragma clang deprecated(NkXLibAtomesPp, "ancien nom : NkXLibPpAtoms")
 #pragma clang deprecated(NkXLibTextePossede, "ancien nom : NkXLibTextOwned")
 #pragma clang deprecated(NkXsContexte, "ancien nom : NkXsContext")

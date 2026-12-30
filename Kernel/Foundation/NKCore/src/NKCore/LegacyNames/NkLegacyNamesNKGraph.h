@@ -21,6 +21,7 @@
 #define NK_COULEURS NK_COLORS
 #define NK_CREER NK_TexAIMode_Create
 #define NK_DAMIER NK_CHECKER
+#define NK_DIVISE NK_DIVIDE
 #define NK_EMPILER NK_PUSH
 #define NK_ENCORE NK_TexAIState_Still
 #define NK_ENTREE NK_INPUT
@@ -30,6 +31,7 @@
 #define NK_FORMES NK_SHAPES
 #define NK_FUSEAU NK_Shape_Spindle
 #define NK_GRAINE NK_SEED
+#define NK_GRAND NK_LARGER
 #define NK_GraphIssue_Ok NK_GraphIssue_OK
 #define NK_GroupError_Ok NK_GroupError_OK
 #define NK_HAUT NK_Push_Top
@@ -39,13 +41,16 @@
 #define NK_MATIERE NK_TexLayerCategory_Material
 #define NK_MODELE NK_TexAgentState_Model
 #define NK_MODIFIER NK_TexAIMode_Modify
+#define NK_MOINS NK_MINUS_SIGN
 #define NK_MOTIF NK_TexLayerCategory_Pattern
 #define NK_NUAGE NK_CLOUD
+#define NK_OPPOSE NK_NEGATE
 #define NK_OUTILS NK_TexAgentState_Tools
 #define NK_PAVE NK_Shape_Paving
 #define NK_PEINTURE NK_TexLayerCategory_Paint
 #define NK_PETIT NK_SMALLER
 #define NK_PIERRES NK_STONES
+#define NK_PUISSANCE NK_EXPONENT
 #define NK_PlanError_Ok NK_PlanError_OK
 #define NK_RAMPE NK_TexCategory_Ramp
 #define NK_RANGEE NK_Push_Row
@@ -225,6 +230,7 @@
 #pragma clang deprecated(NK_COULEURS, "ancien nom : NK_COLORS")
 #pragma clang deprecated(NK_CREER, "ancien nom : NK_TexAIMode_Create")
 #pragma clang deprecated(NK_DAMIER, "ancien nom : NK_CHECKER")
+#pragma clang deprecated(NK_DIVISE, "ancien nom : NK_DIVIDE")
 #pragma clang deprecated(NK_EMPILER, "ancien nom : NK_PUSH")
 #pragma clang deprecated(NK_ENCORE, "ancien nom : NK_TexAIState_Still")
 #pragma clang deprecated(NK_ENTREE, "ancien nom : NK_INPUT")
@@ -234,6 +240,7 @@
 #pragma clang deprecated(NK_FORMES, "ancien nom : NK_SHAPES")
 #pragma clang deprecated(NK_FUSEAU, "ancien nom : NK_Shape_Spindle")
 #pragma clang deprecated(NK_GRAINE, "ancien nom : NK_SEED")
+#pragma clang deprecated(NK_GRAND, "ancien nom : NK_LARGER")
 #pragma clang deprecated(NK_GraphIssue_Ok, "ancien nom : NK_GraphIssue_OK")
 #pragma clang deprecated(NK_GroupError_Ok, "ancien nom : NK_GroupError_OK")
 #pragma clang deprecated(NK_HAUT, "ancien nom : NK_Push_Top")
@@ -243,13 +250,16 @@
 #pragma clang deprecated(NK_MATIERE, "ancien nom : NK_TexLayerCategory_Material")
 #pragma clang deprecated(NK_MODELE, "ancien nom : NK_TexAgentState_Model")
 #pragma clang deprecated(NK_MODIFIER, "ancien nom : NK_TexAIMode_Modify")
+#pragma clang deprecated(NK_MOINS, "ancien nom : NK_MINUS_SIGN")
 #pragma clang deprecated(NK_MOTIF, "ancien nom : NK_TexLayerCategory_Pattern")
 #pragma clang deprecated(NK_NUAGE, "ancien nom : NK_CLOUD")
+#pragma clang deprecated(NK_OPPOSE, "ancien nom : NK_NEGATE")
 #pragma clang deprecated(NK_OUTILS, "ancien nom : NK_TexAgentState_Tools")
 #pragma clang deprecated(NK_PAVE, "ancien nom : NK_Shape_Paving")
 #pragma clang deprecated(NK_PEINTURE, "ancien nom : NK_TexLayerCategory_Paint")
 #pragma clang deprecated(NK_PETIT, "ancien nom : NK_SMALLER")
 #pragma clang deprecated(NK_PIERRES, "ancien nom : NK_STONES")
+#pragma clang deprecated(NK_PUISSANCE, "ancien nom : NK_EXPONENT")
 #pragma clang deprecated(NK_PlanError_Ok, "ancien nom : NK_PlanError_OK")
 #pragma clang deprecated(NK_RAMPE, "ancien nom : NK_TexCategory_Ramp")
 #pragma clang deprecated(NK_RANGEE, "ancien nom : NK_Push_Row")

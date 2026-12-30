@@ -36,6 +36,8 @@
 #define NkSommetDansPortee NkVertexInRange
 #define NkVecRacine NkVecSqrt
 #define NkVecTropCourt NkVecIsTooShort
+#define nk_simd_vec4f NkSimdVec4f
+#define nk_simd_vec8f NkSimdVec8f
 
 #if defined(__clang__)
 #pragma clang deprecated(NK_CHAR, "ancien nom : NK_PrimitiveType_Char")
@@ -62,6 +64,8 @@
 #pragma clang deprecated(NkSommetDansPortee, "ancien nom : NkVertexInRange")
 #pragma clang deprecated(NkVecRacine, "ancien nom : NkVecSqrt")
 #pragma clang deprecated(NkVecTropCourt, "ancien nom : NkVecIsTooShort")
+#pragma clang deprecated(nk_simd_vec4f, "ancien nom : NkSimdVec4f")
+#pragma clang deprecated(nk_simd_vec8f, "ancien nom : NkSimdVec8f")
 #endif
 
 #endif // __NKENTSEU_NKCORE_NKLEGACYNAMESNKMATH_H__

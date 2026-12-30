@@ -219,6 +219,12 @@
 #define NK_VP3D_TORUS NK_VP3DObjectShape_Torus
 #define NK_VP3D_UNLIT NK_VP3DShadingMode_Unlit
 #define NK_VP3D_WIREFRAME NK_VP3DShadingMode_Wireframe
+#define NkPickerCouleurVersTsv NkPickerColorToHsv
+#define NkPickerOctet NkPickerByte
+#define NkPickerTsvVersCouleur NkPickerHsvToColor
+#define NkPngFlux NkPngStream
+#define NkPngMettre32 NkPngPut32
+#define NkUIBancCas NkUIBenchCase
 
 #if defined(__clang__)
 #pragma clang deprecated(NK_ABOVE_THUMB, "ancien nom : NK_UISliderValuePlacement_Above_Thumb")
@@ -428,6 +434,12 @@
 #pragma clang deprecated(NK_VP3D_TORUS, "ancien nom : NK_VP3DObjectShape_Torus")
 #pragma clang deprecated(NK_VP3D_UNLIT, "ancien nom : NK_VP3DShadingMode_Unlit")
 #pragma clang deprecated(NK_VP3D_WIREFRAME, "ancien nom : NK_VP3DShadingMode_Wireframe")
+#pragma clang deprecated(NkPickerCouleurVersTsv, "ancien nom : NkPickerColorToHsv")
+#pragma clang deprecated(NkPickerOctet, "ancien nom : NkPickerByte")
+#pragma clang deprecated(NkPickerTsvVersCouleur, "ancien nom : NkPickerHsvToColor")
+#pragma clang deprecated(NkPngFlux, "ancien nom : NkPngStream")
+#pragma clang deprecated(NkPngMettre32, "ancien nom : NkPngPut32")
+#pragma clang deprecated(NkUIBancCas, "ancien nom : NkUIBenchCase")
 #endif
 
 #endif // __NKENTSEU_NKCORE_NKLEGACYNAMESNKUI_H__

@@ -40,12 +40,12 @@
 #define NK_DECL_STRUCT NK_SLNodeKind_Decl_Struct
 #define NK_DECL_UNIFORM_BLOCK NK_SLNodeKind_Decl_Uniform_Block
 #define NK_DECL_VAR NK_SLNodeKind_Decl_Var
-#define NK_DMAT2 NK_SLBaseType_Dmat_2
-#define NK_DMAT3 NK_SLBaseType_Dmat_3
-#define NK_DMAT4 NK_SLBaseType_Dmat_4
-#define NK_DVEC2 NK_SLBaseType_Dvec_2
-#define NK_DVEC3 NK_SLBaseType_Dvec_3
-#define NK_DVEC4 NK_SLBaseType_Dvec_4
+#define NK_DMAT2 NK_SLBaseType_Dmat2
+#define NK_DMAT3 NK_SLBaseType_Dmat3
+#define NK_DMAT4 NK_SLBaseType_Dmat4
+#define NK_DVEC2 NK_SLBaseType_Dvec2
+#define NK_DVEC3 NK_SLBaseType_Dvec3
+#define NK_DVEC4 NK_SLBaseType_Dvec4
 #define NK_END_OF_FILE NK_SLTokenKind_End_Of_File
 #define NK_ENTRY NK_ShaderAnnotationKind_Entry
 #define NK_EXPR_ASSIGN NK_SLNodeKind_Expr_Assign
@@ -85,9 +85,9 @@
 #define NK_ISAMPLER3D NK_SLBaseType_Isampler_3D
 #define NK_ISAMPLER_CUBE NK_SLBaseType_Isampler_Cube
 #define NK_ISAMPLER_CUBE_ARRAY NK_SLBaseType_Isampler_Cube_Array
-#define NK_IVEC2 NK_SLBaseType_Ivec_2
-#define NK_IVEC3 NK_SLBaseType_Ivec_3
-#define NK_IVEC4 NK_SLBaseType_Ivec_4
+#define NK_IVEC2 NK_SLBaseType_Ivec2
+#define NK_IVEC3 NK_SLBaseType_Ivec3
+#define NK_IVEC4 NK_SLBaseType_Ivec4
 #define NK_KW_ACCEL_STRUCT NK_SLTokenKind_Kw_Accel_Struct
 #define NK_KW_BOOL NK_SLTokenKind_Kw_Bool
 #define NK_KW_BREAK NK_SLTokenKind_Kw_Break
@@ -101,22 +101,22 @@
 #define NK_KW_BUILTIN_POSITION NK_SLTokenKind_Kw_Builtin_Position
 #define NK_KW_BUILTIN_VERTEXID NK_SLTokenKind_Kw_Builtin_Vertexid
 #define NK_KW_BUILTIN_WORKINVID NK_SLTokenKind_Kw_Builtin_Workinvid
-#define NK_KW_BVEC2 NK_SLTokenKind_Kw_Bvec_2
-#define NK_KW_BVEC3 NK_SLTokenKind_Kw_Bvec_3
-#define NK_KW_BVEC4 NK_SLTokenKind_Kw_Bvec_4
+#define NK_KW_BVEC2 NK_SLTokenKind_Kw_Bvec2
+#define NK_KW_BVEC3 NK_SLTokenKind_Kw_Bvec3
+#define NK_KW_BVEC4 NK_SLTokenKind_Kw_Bvec4
 #define NK_KW_CASE NK_SLTokenKind_Kw_Case
 #define NK_KW_CONST NK_SLTokenKind_Kw_Const
 #define NK_KW_CONTINUE NK_SLTokenKind_Kw_Continue
 #define NK_KW_DEFAULT NK_SLTokenKind_Kw_Default
 #define NK_KW_DISCARD NK_SLTokenKind_Kw_Discard
-#define NK_KW_DMAT2 NK_SLTokenKind_Kw_Dmat_2
-#define NK_KW_DMAT3 NK_SLTokenKind_Kw_Dmat_3
-#define NK_KW_DMAT4 NK_SLTokenKind_Kw_Dmat_4
+#define NK_KW_DMAT2 NK_SLTokenKind_Kw_Dmat2
+#define NK_KW_DMAT3 NK_SLTokenKind_Kw_Dmat3
+#define NK_KW_DMAT4 NK_SLTokenKind_Kw_Dmat4
 #define NK_KW_DO NK_SLTokenKind_Kw_Do
 #define NK_KW_DOUBLE NK_SLTokenKind_Kw_Double
-#define NK_KW_DVEC2 NK_SLTokenKind_Kw_Dvec_2
-#define NK_KW_DVEC3 NK_SLTokenKind_Kw_Dvec_3
-#define NK_KW_DVEC4 NK_SLTokenKind_Kw_Dvec_4
+#define NK_KW_DVEC2 NK_SLTokenKind_Kw_Dvec2
+#define NK_KW_DVEC3 NK_SLTokenKind_Kw_Dvec3
+#define NK_KW_DVEC4 NK_SLTokenKind_Kw_Dvec4
 #define NK_KW_ELSE NK_SLTokenKind_Kw_Else
 #define NK_KW_FLAT NK_SLTokenKind_Kw_Flat
 #define NK_KW_FLOAT NK_SLTokenKind_Kw_Float
@@ -144,26 +144,26 @@
 #define NK_KW_ISAMPLER3D NK_SLTokenKind_Kw_Isampler_3D
 #define NK_KW_ISAMPLERCUBE NK_SLTokenKind_Kw_Isamplercube
 #define NK_KW_ISAMPLERCUBE_ARRAY NK_SLTokenKind_Kw_Isamplercube_Array
-#define NK_KW_IVEC2 NK_SLTokenKind_Kw_Ivec_2
-#define NK_KW_IVEC3 NK_SLTokenKind_Kw_Ivec_3
-#define NK_KW_IVEC4 NK_SLTokenKind_Kw_Ivec_4
+#define NK_KW_IVEC2 NK_SLTokenKind_Kw_Ivec2
+#define NK_KW_IVEC3 NK_SLTokenKind_Kw_Ivec3
+#define NK_KW_IVEC4 NK_SLTokenKind_Kw_Ivec4
 #define NK_KW_LAYOUT NK_SLTokenKind_Kw_Layout
 #define NK_KW_LOCAL_SIZE_X NK_SLTokenKind_Kw_Local_Size_X
 #define NK_KW_LOCAL_SIZE_Y NK_SLTokenKind_Kw_Local_Size_Y
 #define NK_KW_LOCAL_SIZE_Z NK_SLTokenKind_Kw_Local_Size_Z
 #define NK_KW_LOWP NK_SLTokenKind_Kw_Lowp
 #define NK_KW_MAT2 NK_SLTokenKind_Kw_Mat2
-#define NK_KW_MAT2X2 NK_SLTokenKind_Kw_Mat2_X2
-#define NK_KW_MAT2X3 NK_SLTokenKind_Kw_Mat2_X3
-#define NK_KW_MAT2X4 NK_SLTokenKind_Kw_Mat2_X4
+#define NK_KW_MAT2X2 NK_SLTokenKind_Kw_Mat2x2
+#define NK_KW_MAT2X3 NK_SLTokenKind_Kw_Mat2x3
+#define NK_KW_MAT2X4 NK_SLTokenKind_Kw_Mat2x4
 #define NK_KW_MAT3 NK_SLTokenKind_Kw_Mat3
-#define NK_KW_MAT3X2 NK_SLTokenKind_Kw_Mat3_X2
-#define NK_KW_MAT3X3 NK_SLTokenKind_Kw_Mat3_X3
-#define NK_KW_MAT3X4 NK_SLTokenKind_Kw_Mat3_X4
+#define NK_KW_MAT3X2 NK_SLTokenKind_Kw_Mat3x2
+#define NK_KW_MAT3X3 NK_SLTokenKind_Kw_Mat3x3
+#define NK_KW_MAT3X4 NK_SLTokenKind_Kw_Mat3x4
 #define NK_KW_MAT4 NK_SLTokenKind_Kw_Mat4
-#define NK_KW_MAT4X2 NK_SLTokenKind_Kw_Mat4_X2
-#define NK_KW_MAT4X3 NK_SLTokenKind_Kw_Mat4_X3
-#define NK_KW_MAT4X4 NK_SLTokenKind_Kw_Mat4_X4
+#define NK_KW_MAT4X2 NK_SLTokenKind_Kw_Mat4x2
+#define NK_KW_MAT4X3 NK_SLTokenKind_Kw_Mat4x3
+#define NK_KW_MAT4X4 NK_SLTokenKind_Kw_Mat4x4
 #define NK_KW_MEDIUMP NK_SLTokenKind_Kw_Mediump
 #define NK_KW_NOPERSPECTIVE NK_SLTokenKind_Kw_Noperspective
 #define NK_KW_OUT NK_SLTokenKind_Kw_Out
@@ -199,9 +199,9 @@
 #define NK_KW_USAMPLER3D NK_SLTokenKind_Kw_Usampler_3D
 #define NK_KW_USAMPLERCUBE NK_SLTokenKind_Kw_Usamplercube
 #define NK_KW_USAMPLERCUBE_ARRAY NK_SLTokenKind_Kw_Usamplercube_Array
-#define NK_KW_UVEC2 NK_SLTokenKind_Kw_Uvec_2
-#define NK_KW_UVEC3 NK_SLTokenKind_Kw_Uvec_3
-#define NK_KW_UVEC4 NK_SLTokenKind_Kw_Uvec_4
+#define NK_KW_UVEC2 NK_SLTokenKind_Kw_Uvec2
+#define NK_KW_UVEC3 NK_SLTokenKind_Kw_Uvec3
+#define NK_KW_UVEC4 NK_SLTokenKind_Kw_Uvec4
 #define NK_KW_VEC2 NK_SLTokenKind_Kw_Vec2
 #define NK_KW_VEC3 NK_SLTokenKind_Kw_Vec3
 #define NK_KW_VEC4 NK_SLTokenKind_Kw_Vec4
@@ -218,14 +218,14 @@
 #define NK_LOWP NK_SLPrecision_Lowp
 #define NK_LPAREN NK_SLTokenKind_Left_Paren
 #define NK_MAT2 NK_SLBaseType_Mat2
-#define NK_MAT2X3 NK_SLBaseType_Mat2_X3
-#define NK_MAT2X4 NK_SLBaseType_Mat2_X4
+#define NK_MAT2X3 NK_SLBaseType_Mat2x3
+#define NK_MAT2X4 NK_SLBaseType_Mat2x4
 #define NK_MAT3 NK_SLBaseType_Mat3
-#define NK_MAT3X2 NK_SLBaseType_Mat3_X2
-#define NK_MAT3X4 NK_SLBaseType_Mat3_X4
+#define NK_MAT3X2 NK_SLBaseType_Mat3x2
+#define NK_MAT3X4 NK_SLBaseType_Mat3x4
 #define NK_MAT4 NK_SLBaseType_Mat4
-#define NK_MAT4X2 NK_SLBaseType_Mat4_X2
-#define NK_MAT4X3 NK_SLBaseType_Mat4_X3
+#define NK_MAT4X2 NK_SLBaseType_Mat4x2
+#define NK_MAT4X3 NK_SLBaseType_Mat4x3
 #define NK_MATERIAL NK_ShaderAnnotationKind_Material
 #define NK_MEDIUMP NK_SLPrecision_Mediump
 #define NK_MSL NK_SLTarget_MSL
@@ -243,12 +243,12 @@
 #define NK_OP_GT NK_SLTokenKind_Op_Gt
 #define NK_OP_INC NK_SLTokenKind_Op_Inc
 #define NK_OP_LAND NK_SLTokenKind_Op_Land
-#define NK_OP_LE NK_SLTokenKind_Op_LE
+#define NK_OP_LE NK_SLTokenKind_Op_Le
 #define NK_OP_LNOT NK_SLTokenKind_Op_Lnot
 #define NK_OP_LOR NK_SLTokenKind_Op_Lor
 #define NK_OP_LSHIFT NK_SLTokenKind_Op_Left_Shift
 #define NK_OP_LSHIFT_ASSIGN NK_SLTokenKind_Op_Left_Shift_Assign
-#define NK_OP_LT NK_SLTokenKind_Op_LT
+#define NK_OP_LT NK_SLTokenKind_Op_Lt
 #define NK_OP_MINUS NK_SLTokenKind_Op_Minus
 #define NK_OP_MINUS_ASSIGN NK_SLTokenKind_Op_Minus_Assign
 #define NK_OP_NEQ NK_SLTokenKind_Op_Neq
@@ -357,7 +357,7 @@
 #define NK_STORAGE_IMAGE NK_SLResourceKind_Storage_Image
 #define NK_STRUCT_TYPE NK_SLSymbolKind_Struct_Type
 #define NK_SUBPASS_INPUT NK_SLBaseType_Subpass_Input
-#define NK_SUBPASS_INPUT_MS NK_SLBaseType_Subpass_Input_Ms
+#define NK_SUBPASS_INPUT_MS NK_SLBaseType_Subpass_Input_MS
 #define NK_ShaderAnnotationKind_Type_Ivec_2 NK_ShaderAnnotationKind_Type_Ivec2
 #define NK_ShaderAnnotationKind_Type_Ivec_3 NK_ShaderAnnotationKind_Type_Ivec3
 #define NK_ShaderAnnotationKind_Type_Ivec_4 NK_ShaderAnnotationKind_Type_Ivec4
@@ -373,9 +373,9 @@
 #define NK_TYPE_BOOL NK_ShaderAnnotationKind_Type_Bool
 #define NK_TYPE_FLOAT NK_ShaderAnnotationKind_Type_Float
 #define NK_TYPE_INT NK_ShaderAnnotationKind_Type_Int
-#define NK_TYPE_IVEC2 NK_ShaderAnnotationKind_Type_Ivec_2
-#define NK_TYPE_IVEC3 NK_ShaderAnnotationKind_Type_Ivec_3
-#define NK_TYPE_IVEC4 NK_ShaderAnnotationKind_Type_Ivec_4
+#define NK_TYPE_IVEC2 NK_ShaderAnnotationKind_Type_Ivec2
+#define NK_TYPE_IVEC3 NK_ShaderAnnotationKind_Type_Ivec3
+#define NK_TYPE_IVEC4 NK_ShaderAnnotationKind_Type_Ivec4
 #define NK_TYPE_MAT3 NK_ShaderAnnotationKind_Type_Mat3
 #define NK_TYPE_MAT4 NK_ShaderAnnotationKind_Type_Mat4
 #define NK_TYPE_STRUCT_REF NK_SLNodeKind_Type_Struct_Ref
@@ -394,18 +394,29 @@
 #define NK_USAMPLER3D NK_SLBaseType_Usampler_3D
 #define NK_USAMPLER_CUBE NK_SLBaseType_Usampler_Cube
 #define NK_USAMPLER_CUBE_ARRAY NK_SLBaseType_Usampler_Cube_Array
-#define NK_UVEC2 NK_SLBaseType_Uvec_2
-#define NK_UVEC3 NK_SLBaseType_Uvec_3
-#define NK_UVEC4 NK_SLBaseType_Uvec_4
+#define NK_UVEC2 NK_SLBaseType_Uvec2
+#define NK_UVEC3 NK_SLBaseType_Uvec3
+#define NK_UVEC4 NK_SLBaseType_Uvec4
 #define NK_VARIABLE NK_SLSymbolKind_Variable
 #define NK_WORKGROUP NK_SLStorageQual_Workgroup
-#define NkSL_EstFragDepth NkSL_IsFragDepth
-#define NkSL_IndiceDedans NkSL_InnerIndex
-#define NkSL_IndiceHLSL NkSL_IndexHLSL
-#define NkSL_MutationBassin NkSL_MutationPool
-#define NkSL_MutationIndiceLigne NkSL_MutationIndexLine
-#define NkSL_NommeUneDe NkSL_NamesOneOf
-#define NkSL_ScanLocalesMatricesIndice NkSL_ScanMatrixLocals
+#define NkSL_CBMember NkSLCBMember
+#define NkSL_EstFragDepth NkSLIsFragDepth
+#define NkSL_IndexHLSL NkSLIndexHLSL
+#define NkSL_IndiceDedans NkSLInnerIndex
+#define NkSL_IndiceHLSL NkSLIndexHLSL
+#define NkSL_InnerIndex NkSLInnerIndex
+#define NkSL_IsFragDepth NkSLIsFragDepth
+#define NkSL_MutationBassin NkSLMutationPool
+#define NkSL_MutationIndexLine NkSLMutationIndexLine
+#define NkSL_MutationIndiceLigne NkSLMutationIndexLine
+#define NkSL_MutationPool NkSLMutationPool
+#define NkSL_NamesOneOf NkSLNamesOneOf
+#define NkSL_NommeUneDe NkSLNamesOneOf
+#define NkSL_PoolSamplerName NkSLPoolSamplerName
+#define NkSL_SamplerPoolSlot NkSLSamplerPoolSlot
+#define NkSL_ScanLocalesMatricesIndice NkSLScanMatrixLocals
+#define NkSL_ScanMatrixLocals NkSLScanMatrixLocals
+#define NkSL_StripTexSuffix NkSLStripTexSuffix
 
 #if defined(__clang__)
 #pragma clang deprecated(NK_ACCEL_STRUCT, "ancien nom : NK_SLBaseType_Accel_Struct")
@@ -436,12 +447,12 @@
 #pragma clang deprecated(NK_DECL_STRUCT, "ancien nom : NK_SLNodeKind_Decl_Struct")
 #pragma clang deprecated(NK_DECL_UNIFORM_BLOCK, "ancien nom : NK_SLNodeKind_Decl_Uniform_Block")
 #pragma clang deprecated(NK_DECL_VAR, "ancien nom : NK_SLNodeKind_Decl_Var")
-#pragma clang deprecated(NK_DMAT2, "ancien nom : NK_SLBaseType_Dmat_2")
-#pragma clang deprecated(NK_DMAT3, "ancien nom : NK_SLBaseType_Dmat_3")
-#pragma clang deprecated(NK_DMAT4, "ancien nom : NK_SLBaseType_Dmat_4")
-#pragma clang deprecated(NK_DVEC2, "ancien nom : NK_SLBaseType_Dvec_2")
-#pragma clang deprecated(NK_DVEC3, "ancien nom : NK_SLBaseType_Dvec_3")
-#pragma clang deprecated(NK_DVEC4, "ancien nom : NK_SLBaseType_Dvec_4")
+#pragma clang deprecated(NK_DMAT2, "ancien nom : NK_SLBaseType_Dmat2")
+#pragma clang deprecated(NK_DMAT3, "ancien nom : NK_SLBaseType_Dmat3")
+#pragma clang deprecated(NK_DMAT4, "ancien nom : NK_SLBaseType_Dmat4")
+#pragma clang deprecated(NK_DVEC2, "ancien nom : NK_SLBaseType_Dvec2")
+#pragma clang deprecated(NK_DVEC3, "ancien nom : NK_SLBaseType_Dvec3")
+#pragma clang deprecated(NK_DVEC4, "ancien nom : NK_SLBaseType_Dvec4")
 #pragma clang deprecated(NK_END_OF_FILE, "ancien nom : NK_SLTokenKind_End_Of_File")
 #pragma clang deprecated(NK_ENTRY, "ancien nom : NK_ShaderAnnotationKind_Entry")
 #pragma clang deprecated(NK_EXPR_ASSIGN, "ancien nom : NK_SLNodeKind_Expr_Assign")
@@ -481,9 +492,9 @@
 #pragma clang deprecated(NK_ISAMPLER3D, "ancien nom : NK_SLBaseType_Isampler_3D")
 #pragma clang deprecated(NK_ISAMPLER_CUBE, "ancien nom : NK_SLBaseType_Isampler_Cube")
 #pragma clang deprecated(NK_ISAMPLER_CUBE_ARRAY, "ancien nom : NK_SLBaseType_Isampler_Cube_Array")
-#pragma clang deprecated(NK_IVEC2, "ancien nom : NK_SLBaseType_Ivec_2")
-#pragma clang deprecated(NK_IVEC3, "ancien nom : NK_SLBaseType_Ivec_3")
-#pragma clang deprecated(NK_IVEC4, "ancien nom : NK_SLBaseType_Ivec_4")
+#pragma clang deprecated(NK_IVEC2, "ancien nom : NK_SLBaseType_Ivec2")
+#pragma clang deprecated(NK_IVEC3, "ancien nom : NK_SLBaseType_Ivec3")
+#pragma clang deprecated(NK_IVEC4, "ancien nom : NK_SLBaseType_Ivec4")
 #pragma clang deprecated(NK_KW_ACCEL_STRUCT, "ancien nom : NK_SLTokenKind_Kw_Accel_Struct")
 #pragma clang deprecated(NK_KW_BOOL, "ancien nom : NK_SLTokenKind_Kw_Bool")
 #pragma clang deprecated(NK_KW_BREAK, "ancien nom : NK_SLTokenKind_Kw_Break")
@@ -497,22 +508,22 @@
 #pragma clang deprecated(NK_KW_BUILTIN_POSITION, "ancien nom : NK_SLTokenKind_Kw_Builtin_Position")
 #pragma clang deprecated(NK_KW_BUILTIN_VERTEXID, "ancien nom : NK_SLTokenKind_Kw_Builtin_Vertexid")
 #pragma clang deprecated(NK_KW_BUILTIN_WORKINVID, "ancien nom : NK_SLTokenKind_Kw_Builtin_Workinvid")
-#pragma clang deprecated(NK_KW_BVEC2, "ancien nom : NK_SLTokenKind_Kw_Bvec_2")
-#pragma clang deprecated(NK_KW_BVEC3, "ancien nom : NK_SLTokenKind_Kw_Bvec_3")
-#pragma clang deprecated(NK_KW_BVEC4, "ancien nom : NK_SLTokenKind_Kw_Bvec_4")
+#pragma clang deprecated(NK_KW_BVEC2, "ancien nom : NK_SLTokenKind_Kw_Bvec2")
+#pragma clang deprecated(NK_KW_BVEC3, "ancien nom : NK_SLTokenKind_Kw_Bvec3")
+#pragma clang deprecated(NK_KW_BVEC4, "ancien nom : NK_SLTokenKind_Kw_Bvec4")
 #pragma clang deprecated(NK_KW_CASE, "ancien nom : NK_SLTokenKind_Kw_Case")
 #pragma clang deprecated(NK_KW_CONST, "ancien nom : NK_SLTokenKind_Kw_Const")
 #pragma clang deprecated(NK_KW_CONTINUE, "ancien nom : NK_SLTokenKind_Kw_Continue")
 #pragma clang deprecated(NK_KW_DEFAULT, "ancien nom : NK_SLTokenKind_Kw_Default")
 #pragma clang deprecated(NK_KW_DISCARD, "ancien nom : NK_SLTokenKind_Kw_Discard")
-#pragma clang deprecated(NK_KW_DMAT2, "ancien nom : NK_SLTokenKind_Kw_Dmat_2")
-#pragma clang deprecated(NK_KW_DMAT3, "ancien nom : NK_SLTokenKind_Kw_Dmat_3")
-#pragma clang deprecated(NK_KW_DMAT4, "ancien nom : NK_SLTokenKind_Kw_Dmat_4")
+#pragma clang deprecated(NK_KW_DMAT2, "ancien nom : NK_SLTokenKind_Kw_Dmat2")
+#pragma clang deprecated(NK_KW_DMAT3, "ancien nom : NK_SLTokenKind_Kw_Dmat3")
+#pragma clang deprecated(NK_KW_DMAT4, "ancien nom : NK_SLTokenKind_Kw_Dmat4")
 #pragma clang deprecated(NK_KW_DO, "ancien nom : NK_SLTokenKind_Kw_Do")
 #pragma clang deprecated(NK_KW_DOUBLE, "ancien nom : NK_SLTokenKind_Kw_Double")
-#pragma clang deprecated(NK_KW_DVEC2, "ancien nom : NK_SLTokenKind_Kw_Dvec_2")
-#pragma clang deprecated(NK_KW_DVEC3, "ancien nom : NK_SLTokenKind_Kw_Dvec_3")
-#pragma clang deprecated(NK_KW_DVEC4, "ancien nom : NK_SLTokenKind_Kw_Dvec_4")
+#pragma clang deprecated(NK_KW_DVEC2, "ancien nom : NK_SLTokenKind_Kw_Dvec2")
+#pragma clang deprecated(NK_KW_DVEC3, "ancien nom : NK_SLTokenKind_Kw_Dvec3")
+#pragma clang deprecated(NK_KW_DVEC4, "ancien nom : NK_SLTokenKind_Kw_Dvec4")
 #pragma clang deprecated(NK_KW_ELSE, "ancien nom : NK_SLTokenKind_Kw_Else")
 #pragma clang deprecated(NK_KW_FLAT, "ancien nom : NK_SLTokenKind_Kw_Flat")
 #pragma clang deprecated(NK_KW_FLOAT, "ancien nom : NK_SLTokenKind_Kw_Float")
@@ -540,26 +551,26 @@
 #pragma clang deprecated(NK_KW_ISAMPLER3D, "ancien nom : NK_SLTokenKind_Kw_Isampler_3D")
 #pragma clang deprecated(NK_KW_ISAMPLERCUBE, "ancien nom : NK_SLTokenKind_Kw_Isamplercube")
 #pragma clang deprecated(NK_KW_ISAMPLERCUBE_ARRAY, "ancien nom : NK_SLTokenKind_Kw_Isamplercube_Array")
-#pragma clang deprecated(NK_KW_IVEC2, "ancien nom : NK_SLTokenKind_Kw_Ivec_2")
-#pragma clang deprecated(NK_KW_IVEC3, "ancien nom : NK_SLTokenKind_Kw_Ivec_3")
-#pragma clang deprecated(NK_KW_IVEC4, "ancien nom : NK_SLTokenKind_Kw_Ivec_4")
+#pragma clang deprecated(NK_KW_IVEC2, "ancien nom : NK_SLTokenKind_Kw_Ivec2")
+#pragma clang deprecated(NK_KW_IVEC3, "ancien nom : NK_SLTokenKind_Kw_Ivec3")
+#pragma clang deprecated(NK_KW_IVEC4, "ancien nom : NK_SLTokenKind_Kw_Ivec4")
 #pragma clang deprecated(NK_KW_LAYOUT, "ancien nom : NK_SLTokenKind_Kw_Layout")
 #pragma clang deprecated(NK_KW_LOCAL_SIZE_X, "ancien nom : NK_SLTokenKind_Kw_Local_Size_X")
 #pragma clang deprecated(NK_KW_LOCAL_SIZE_Y, "ancien nom : NK_SLTokenKind_Kw_Local_Size_Y")
 #pragma clang deprecated(NK_KW_LOCAL_SIZE_Z, "ancien nom : NK_SLTokenKind_Kw_Local_Size_Z")
 #pragma clang deprecated(NK_KW_LOWP, "ancien nom : NK_SLTokenKind_Kw_Lowp")
 #pragma clang deprecated(NK_KW_MAT2, "ancien nom : NK_SLTokenKind_Kw_Mat2")
-#pragma clang deprecated(NK_KW_MAT2X2, "ancien nom : NK_SLTokenKind_Kw_Mat2_X2")
-#pragma clang deprecated(NK_KW_MAT2X3, "ancien nom : NK_SLTokenKind_Kw_Mat2_X3")
-#pragma clang deprecated(NK_KW_MAT2X4, "ancien nom : NK_SLTokenKind_Kw_Mat2_X4")
+#pragma clang deprecated(NK_KW_MAT2X2, "ancien nom : NK_SLTokenKind_Kw_Mat2x2")
+#pragma clang deprecated(NK_KW_MAT2X3, "ancien nom : NK_SLTokenKind_Kw_Mat2x3")
+#pragma clang deprecated(NK_KW_MAT2X4, "ancien nom : NK_SLTokenKind_Kw_Mat2x4")
 #pragma clang deprecated(NK_KW_MAT3, "ancien nom : NK_SLTokenKind_Kw_Mat3")
-#pragma clang deprecated(NK_KW_MAT3X2, "ancien nom : NK_SLTokenKind_Kw_Mat3_X2")
-#pragma clang deprecated(NK_KW_MAT3X3, "ancien nom : NK_SLTokenKind_Kw_Mat3_X3")
-#pragma clang deprecated(NK_KW_MAT3X4, "ancien nom : NK_SLTokenKind_Kw_Mat3_X4")
+#pragma clang deprecated(NK_KW_MAT3X2, "ancien nom : NK_SLTokenKind_Kw_Mat3x2")
+#pragma clang deprecated(NK_KW_MAT3X3, "ancien nom : NK_SLTokenKind_Kw_Mat3x3")
+#pragma clang deprecated(NK_KW_MAT3X4, "ancien nom : NK_SLTokenKind_Kw_Mat3x4")
 #pragma clang deprecated(NK_KW_MAT4, "ancien nom : NK_SLTokenKind_Kw_Mat4")
-#pragma clang deprecated(NK_KW_MAT4X2, "ancien nom : NK_SLTokenKind_Kw_Mat4_X2")
-#pragma clang deprecated(NK_KW_MAT4X3, "ancien nom : NK_SLTokenKind_Kw_Mat4_X3")
-#pragma clang deprecated(NK_KW_MAT4X4, "ancien nom : NK_SLTokenKind_Kw_Mat4_X4")
+#pragma clang deprecated(NK_KW_MAT4X2, "ancien nom : NK_SLTokenKind_Kw_Mat4x2")
+#pragma clang deprecated(NK_KW_MAT4X3, "ancien nom : NK_SLTokenKind_Kw_Mat4x3")
+#pragma clang deprecated(NK_KW_MAT4X4, "ancien nom : NK_SLTokenKind_Kw_Mat4x4")
 #pragma clang deprecated(NK_KW_MEDIUMP, "ancien nom : NK_SLTokenKind_Kw_Mediump")
 #pragma clang deprecated(NK_KW_NOPERSPECTIVE, "ancien nom : NK_SLTokenKind_Kw_Noperspective")
 #pragma clang deprecated(NK_KW_OUT, "ancien nom : NK_SLTokenKind_Kw_Out")
@@ -595,9 +606,9 @@
 #pragma clang deprecated(NK_KW_USAMPLER3D, "ancien nom : NK_SLTokenKind_Kw_Usampler_3D")
 #pragma clang deprecated(NK_KW_USAMPLERCUBE, "ancien nom : NK_SLTokenKind_Kw_Usamplercube")
 #pragma clang deprecated(NK_KW_USAMPLERCUBE_ARRAY, "ancien nom : NK_SLTokenKind_Kw_Usamplercube_Array")
-#pragma clang deprecated(NK_KW_UVEC2, "ancien nom : NK_SLTokenKind_Kw_Uvec_2")
-#pragma clang deprecated(NK_KW_UVEC3, "ancien nom : NK_SLTokenKind_Kw_Uvec_3")
-#pragma clang deprecated(NK_KW_UVEC4, "ancien nom : NK_SLTokenKind_Kw_Uvec_4")
+#pragma clang deprecated(NK_KW_UVEC2, "ancien nom : NK_SLTokenKind_Kw_Uvec2")
+#pragma clang deprecated(NK_KW_UVEC3, "ancien nom : NK_SLTokenKind_Kw_Uvec3")
+#pragma clang deprecated(NK_KW_UVEC4, "ancien nom : NK_SLTokenKind_Kw_Uvec4")
 #pragma clang deprecated(NK_KW_VEC2, "ancien nom : NK_SLTokenKind_Kw_Vec2")
 #pragma clang deprecated(NK_KW_VEC3, "ancien nom : NK_SLTokenKind_Kw_Vec3")
 #pragma clang deprecated(NK_KW_VEC4, "ancien nom : NK_SLTokenKind_Kw_Vec4")
@@ -614,14 +625,14 @@
 #pragma clang deprecated(NK_LOWP, "ancien nom : NK_SLPrecision_Lowp")
 #pragma clang deprecated(NK_LPAREN, "ancien nom : NK_SLTokenKind_Left_Paren")
 #pragma clang deprecated(NK_MAT2, "ancien nom : NK_SLBaseType_Mat2")
-#pragma clang deprecated(NK_MAT2X3, "ancien nom : NK_SLBaseType_Mat2_X3")
-#pragma clang deprecated(NK_MAT2X4, "ancien nom : NK_SLBaseType_Mat2_X4")
+#pragma clang deprecated(NK_MAT2X3, "ancien nom : NK_SLBaseType_Mat2x3")
+#pragma clang deprecated(NK_MAT2X4, "ancien nom : NK_SLBaseType_Mat2x4")
 #pragma clang deprecated(NK_MAT3, "ancien nom : NK_SLBaseType_Mat3")
-#pragma clang deprecated(NK_MAT3X2, "ancien nom : NK_SLBaseType_Mat3_X2")
-#pragma clang deprecated(NK_MAT3X4, "ancien nom : NK_SLBaseType_Mat3_X4")
+#pragma clang deprecated(NK_MAT3X2, "ancien nom : NK_SLBaseType_Mat3x2")
+#pragma clang deprecated(NK_MAT3X4, "ancien nom : NK_SLBaseType_Mat3x4")
 #pragma clang deprecated(NK_MAT4, "ancien nom : NK_SLBaseType_Mat4")
-#pragma clang deprecated(NK_MAT4X2, "ancien nom : NK_SLBaseType_Mat4_X2")
-#pragma clang deprecated(NK_MAT4X3, "ancien nom : NK_SLBaseType_Mat4_X3")
+#pragma clang deprecated(NK_MAT4X2, "ancien nom : NK_SLBaseType_Mat4x2")
+#pragma clang deprecated(NK_MAT4X3, "ancien nom : NK_SLBaseType_Mat4x3")
 #pragma clang deprecated(NK_MATERIAL, "ancien nom : NK_ShaderAnnotationKind_Material")
 #pragma clang deprecated(NK_MEDIUMP, "ancien nom : NK_SLPrecision_Mediump")
 #pragma clang deprecated(NK_MSL, "ancien nom : NK_SLTarget_MSL")
@@ -639,12 +650,12 @@
 #pragma clang deprecated(NK_OP_GT, "ancien nom : NK_SLTokenKind_Op_Gt")
 #pragma clang deprecated(NK_OP_INC, "ancien nom : NK_SLTokenKind_Op_Inc")
 #pragma clang deprecated(NK_OP_LAND, "ancien nom : NK_SLTokenKind_Op_Land")
-#pragma clang deprecated(NK_OP_LE, "ancien nom : NK_SLTokenKind_Op_LE")
+#pragma clang deprecated(NK_OP_LE, "ancien nom : NK_SLTokenKind_Op_Le")
 #pragma clang deprecated(NK_OP_LNOT, "ancien nom : NK_SLTokenKind_Op_Lnot")
 #pragma clang deprecated(NK_OP_LOR, "ancien nom : NK_SLTokenKind_Op_Lor")
 #pragma clang deprecated(NK_OP_LSHIFT, "ancien nom : NK_SLTokenKind_Op_Left_Shift")
 #pragma clang deprecated(NK_OP_LSHIFT_ASSIGN, "ancien nom : NK_SLTokenKind_Op_Left_Shift_Assign")
-#pragma clang deprecated(NK_OP_LT, "ancien nom : NK_SLTokenKind_Op_LT")
+#pragma clang deprecated(NK_OP_LT, "ancien nom : NK_SLTokenKind_Op_Lt")
 #pragma clang deprecated(NK_OP_MINUS, "ancien nom : NK_SLTokenKind_Op_Minus")
 #pragma clang deprecated(NK_OP_MINUS_ASSIGN, "ancien nom : NK_SLTokenKind_Op_Minus_Assign")
 #pragma clang deprecated(NK_OP_NEQ, "ancien nom : NK_SLTokenKind_Op_Neq")
@@ -753,7 +764,7 @@
 #pragma clang deprecated(NK_STORAGE_IMAGE, "ancien nom : NK_SLResourceKind_Storage_Image")
 #pragma clang deprecated(NK_STRUCT_TYPE, "ancien nom : NK_SLSymbolKind_Struct_Type")
 #pragma clang deprecated(NK_SUBPASS_INPUT, "ancien nom : NK_SLBaseType_Subpass_Input")
-#pragma clang deprecated(NK_SUBPASS_INPUT_MS, "ancien nom : NK_SLBaseType_Subpass_Input_Ms")
+#pragma clang deprecated(NK_SUBPASS_INPUT_MS, "ancien nom : NK_SLBaseType_Subpass_Input_MS")
 #pragma clang deprecated(NK_ShaderAnnotationKind_Type_Ivec_2, "ancien nom : NK_ShaderAnnotationKind_Type_Ivec2")
 #pragma clang deprecated(NK_ShaderAnnotationKind_Type_Ivec_3, "ancien nom : NK_ShaderAnnotationKind_Type_Ivec3")
 #pragma clang deprecated(NK_ShaderAnnotationKind_Type_Ivec_4, "ancien nom : NK_ShaderAnnotationKind_Type_Ivec4")
@@ -769,9 +780,9 @@
 #pragma clang deprecated(NK_TYPE_BOOL, "ancien nom : NK_ShaderAnnotationKind_Type_Bool")
 #pragma clang deprecated(NK_TYPE_FLOAT, "ancien nom : NK_ShaderAnnotationKind_Type_Float")
 #pragma clang deprecated(NK_TYPE_INT, "ancien nom : NK_ShaderAnnotationKind_Type_Int")
-#pragma clang deprecated(NK_TYPE_IVEC2, "ancien nom : NK_ShaderAnnotationKind_Type_Ivec_2")
-#pragma clang deprecated(NK_TYPE_IVEC3, "ancien nom : NK_ShaderAnnotationKind_Type_Ivec_3")
-#pragma clang deprecated(NK_TYPE_IVEC4, "ancien nom : NK_ShaderAnnotationKind_Type_Ivec_4")
+#pragma clang deprecated(NK_TYPE_IVEC2, "ancien nom : NK_ShaderAnnotationKind_Type_Ivec2")
+#pragma clang deprecated(NK_TYPE_IVEC3, "ancien nom : NK_ShaderAnnotationKind_Type_Ivec3")
+#pragma clang deprecated(NK_TYPE_IVEC4, "ancien nom : NK_ShaderAnnotationKind_Type_Ivec4")
 #pragma clang deprecated(NK_TYPE_MAT3, "ancien nom : NK_ShaderAnnotationKind_Type_Mat3")
 #pragma clang deprecated(NK_TYPE_MAT4, "ancien nom : NK_ShaderAnnotationKind_Type_Mat4")
 #pragma clang deprecated(NK_TYPE_STRUCT_REF, "ancien nom : NK_SLNodeKind_Type_Struct_Ref")
@@ -790,18 +801,29 @@
 #pragma clang deprecated(NK_USAMPLER3D, "ancien nom : NK_SLBaseType_Usampler_3D")
 #pragma clang deprecated(NK_USAMPLER_CUBE, "ancien nom : NK_SLBaseType_Usampler_Cube")
 #pragma clang deprecated(NK_USAMPLER_CUBE_ARRAY, "ancien nom : NK_SLBaseType_Usampler_Cube_Array")
-#pragma clang deprecated(NK_UVEC2, "ancien nom : NK_SLBaseType_Uvec_2")
-#pragma clang deprecated(NK_UVEC3, "ancien nom : NK_SLBaseType_Uvec_3")
-#pragma clang deprecated(NK_UVEC4, "ancien nom : NK_SLBaseType_Uvec_4")
+#pragma clang deprecated(NK_UVEC2, "ancien nom : NK_SLBaseType_Uvec2")
+#pragma clang deprecated(NK_UVEC3, "ancien nom : NK_SLBaseType_Uvec3")
+#pragma clang deprecated(NK_UVEC4, "ancien nom : NK_SLBaseType_Uvec4")
 #pragma clang deprecated(NK_VARIABLE, "ancien nom : NK_SLSymbolKind_Variable")
 #pragma clang deprecated(NK_WORKGROUP, "ancien nom : NK_SLStorageQual_Workgroup")
-#pragma clang deprecated(NkSL_EstFragDepth, "ancien nom : NkSL_IsFragDepth")
-#pragma clang deprecated(NkSL_IndiceDedans, "ancien nom : NkSL_InnerIndex")
-#pragma clang deprecated(NkSL_IndiceHLSL, "ancien nom : NkSL_IndexHLSL")
-#pragma clang deprecated(NkSL_MutationBassin, "ancien nom : NkSL_MutationPool")
-#pragma clang deprecated(NkSL_MutationIndiceLigne, "ancien nom : NkSL_MutationIndexLine")
-#pragma clang deprecated(NkSL_NommeUneDe, "ancien nom : NkSL_NamesOneOf")
-#pragma clang deprecated(NkSL_ScanLocalesMatricesIndice, "ancien nom : NkSL_ScanMatrixLocals")
+#pragma clang deprecated(NkSL_CBMember, "ancien nom : NkSLCBMember")
+#pragma clang deprecated(NkSL_EstFragDepth, "ancien nom : NkSLIsFragDepth")
+#pragma clang deprecated(NkSL_IndexHLSL, "ancien nom : NkSLIndexHLSL")
+#pragma clang deprecated(NkSL_IndiceDedans, "ancien nom : NkSLInnerIndex")
+#pragma clang deprecated(NkSL_IndiceHLSL, "ancien nom : NkSLIndexHLSL")
+#pragma clang deprecated(NkSL_InnerIndex, "ancien nom : NkSLInnerIndex")
+#pragma clang deprecated(NkSL_IsFragDepth, "ancien nom : NkSLIsFragDepth")
+#pragma clang deprecated(NkSL_MutationBassin, "ancien nom : NkSLMutationPool")
+#pragma clang deprecated(NkSL_MutationIndexLine, "ancien nom : NkSLMutationIndexLine")
+#pragma clang deprecated(NkSL_MutationIndiceLigne, "ancien nom : NkSLMutationIndexLine")
+#pragma clang deprecated(NkSL_MutationPool, "ancien nom : NkSLMutationPool")
+#pragma clang deprecated(NkSL_NamesOneOf, "ancien nom : NkSLNamesOneOf")
+#pragma clang deprecated(NkSL_NommeUneDe, "ancien nom : NkSLNamesOneOf")
+#pragma clang deprecated(NkSL_PoolSamplerName, "ancien nom : NkSLPoolSamplerName")
+#pragma clang deprecated(NkSL_SamplerPoolSlot, "ancien nom : NkSLSamplerPoolSlot")
+#pragma clang deprecated(NkSL_ScanLocalesMatricesIndice, "ancien nom : NkSLScanMatrixLocals")
+#pragma clang deprecated(NkSL_ScanMatrixLocals, "ancien nom : NkSLScanMatrixLocals")
+#pragma clang deprecated(NkSL_StripTexSuffix, "ancien nom : NkSLStripTexSuffix")
 #endif
 
 #endif // __NKENTSEU_NKCORE_NKLEGACYNAMESNKSL_H__

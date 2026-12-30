@@ -54,6 +54,7 @@
 #include "LegacyNames/NkLegacyNamesNKSL.h"
 #include "LegacyNames/NkLegacyNamesNKScripting.h"
 #include "LegacyNames/NkLegacyNamesNKSerialization.h"
+#include "LegacyNames/NkLegacyNamesNKStream.h"
 #include "LegacyNames/NkLegacyNamesNKThreading.h"
 #include "LegacyNames/NkLegacyNamesNKTime.h"
 #include "LegacyNames/NkLegacyNamesNKUI.h"
