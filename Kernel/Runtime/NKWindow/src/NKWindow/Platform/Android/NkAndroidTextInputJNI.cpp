@@ -1,16 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkAndroidTextInputJNI.cpp
-// Implémentation native des méthodes de com.nkentseu.window.NkNativeActivity.
-// Reçoit le texte composé par l'IME (via InputConnection) et le convertit en
-// NkTextInputEvent / NkKeyPressEvent, poussés dans le système d'événements.
-//
-// Actif seulement si l'app inclut les .java (androidjavafiles) et déclare
-// androidactivityclass("com.nkentseu.window.NkNativeActivity"). Sinon ces
-// symboles ne sont jamais appelés (le backend retombe sur KeyCharacterMap).
-// =============================================================================
+/**
+ * @file NkAndroidTextInputJNI.cpp
+ * @brief Implémentation native des méthodes de com.nkentseu.window.NkNativeActivity.
+ *        Reçoit le texte composé par l'IME (via InputConnection) et le convertit en
+ *        NkTextInputEvent / NkKeyPressEvent, poussés dans le système d'événements.
+ * @details Actif seulement si l'app inclut les .java (androidjavafiles) et déclare
+ *          androidactivityclass("com.nkentseu.window.NkNativeActivity"). Sinon ces
+ *          symboles ne sont jamais appelés (le backend retombe sur KeyCharacterMap).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

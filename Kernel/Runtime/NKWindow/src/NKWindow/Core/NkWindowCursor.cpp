@@ -1,13 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkWindowCursor.cpp — implémentation de NkWindow::SetCursor.
-// Mappe NkCursorType sur les curseurs natifs. Win32 : IDC_* + ::SetCursor, le
-// curseur étant ré-appliqué par WM_SETCURSOR (cf. NkWin32EventSystem.cpp) pour
-// résister à la réinitialisation système à chaque mouvement souris.
-// No-op sur les plateformes sans curseur (mobile / web tactile).
-// =============================================================================
+/**
+ * @file NkWindowCursor.cpp
+ * @brief implémentation de NkWindow::SetCursor.
+ * @details Mappe NkCursorType sur les curseurs natifs. Win32 : IDC_* + ::SetCursor, le
+ *          curseur étant ré-appliqué par WM_SETCURSOR (cf. NkWin32EventSystem.cpp) pour
+ *          résister à la réinitialisation système à chaque mouvement souris.
+ *          No-op sur les plateformes sans curseur (mobile / web tactile).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkWindowAudit.h" // le refus NOMME, pour les dorsaux non cables
 

@@ -1,9 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkEmscriptenWindow.cpp - NkWindow implementation for WASM/Emscripten
-// =============================================================================
+/**
+ * @file NkEmscriptenWindow.cpp
+ * @brief NkWindow implementation for WASM/Emscripten
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

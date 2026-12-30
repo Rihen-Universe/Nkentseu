@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkWindowPlace.cpp — voir NkWindowPlace.h pour le pourquoi (21/12/2026).
-// Sans la bibliotheque standard : copies, comparaisons et lectures de nombres a la main, env::GetEnvVar.
-// =============================================================================
+/**
+ * @file NkWindowPlace.cpp
+ * @brief voir NkWindowPlace.h pour le pourquoi (21/12/2026).
+ *        Sans la bibliotheque standard : copies, comparaisons et lectures de nombres a la main, env::GetEnvVar.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKPlatform/NkEnv.h"

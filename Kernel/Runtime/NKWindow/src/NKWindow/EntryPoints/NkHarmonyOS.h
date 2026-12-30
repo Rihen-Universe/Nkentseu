@@ -1,56 +1,49 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
 /**
  * @file NkHarmonyOS.h
  * @brief Point d'entrée HarmonyOS (NativeAbility), équivalent de NkAndroid.h : module NAPI, rappels du XComponent, pont
- * ArkTS vers le natif et thread de nkmain().
+ *        ArkTS vers le natif et thread de nkmain().
+ * @details À inclure UNE SEULE FOIS dans le fichier source qui implémente nkmain().
+ *          Équivalent exact de NkAndroid.h pour HarmonyOS.
+ *
+ *          Fonctionnement :
+ *            Sur HarmonyOS, le code C++ natif est chargé comme une .so par la
+ *            NativeAbility ArkTS. Il n'y a pas de "main" classique — le point
+ *            d'entrée est un ensemble de fonctions C exportées, appelées par le
+ *            runtime ArkTS via OH_NativeXComponent.
+ *
+ *            Ce header exporte :
+ *              napi_value Init(napi_env, napi_value)  ← enregistrement du module NAPI
+ *
+ *            Et définit la macro NKENTSEU_HARMONY_DEFINE_MODULE qui génère le
+ *            NAPI_MODULE() standard attendu par le runtime HarmonyOS.
+ *
+ *            Flux de démarrage :
+ *              ArkTS charge la .so → NAPI_MODULE(entry, Init) est appelé
+ *              → Init() crée le NkEntryState + NkEntryRuntimeInit()
+ *              → nkmain(state) est lancé dans un thread dédié
+ *              → Le thread boucle jusqu'à ce que nkmain() retourne
+ *              → NkEntryRuntimeShutdown()
+ *
+ *          Utilisation :
+ *            #include <NkentseuWindow/Core/NkMain.h>
+ *
+ *            int nkmain(const nkentseu::NkEntryState& state) {
+ *                nkentseu::NkWindowConfig cfg;
+ *                cfg.title = "Hello HarmonyOS";
+ *                // ...
+ *                return 0;
+ *            }
  * @ingroup NKWindow
  * @note À inclure une seule fois, dans le fichier source qui implémente nkmain(). La .so est chargée par la
- * NativeAbility ArkTS : il n'y a pas de main classique, mais un module NAPI dont l'enregistrement est automatique (nom
- * NK_HARMONY_MODULE_NAME, fourni par Jenga comme le libraryname du XComponent).
+ *       NativeAbility ArkTS : il n'y a pas de main classique, mais un module NAPI dont l'enregistrement est automatique (nom
+ *       NK_HARMONY_MODULE_NAME, fourni par Jenga comme le libraryname du XComponent).
  * @note Flux : ArkTS charge la .so, NkHarmonyNapiInit crée le NkEntryState et appelle NkEntryRuntimeInit, nkmain()
- * tourne dans un thread dédié après l'attente de la surface XComponent (20 s au plus), puis NkEntryRuntimeShutdown.
+ *       tourne dans un thread dédié après l'attente de la surface XComponent (20 s au plus), puis NkEntryRuntimeShutdown.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-// =============================================================================
-// NkHarmonyOS.h
-// HarmonyOS NativeAbility entry point.
-//
-// À inclure UNE SEULE FOIS dans le fichier source qui implémente nkmain().
-// Équivalent exact de NkAndroid.h pour HarmonyOS.
-//
-// Fonctionnement :
-//   Sur HarmonyOS, le code C++ natif est chargé comme une .so par la
-//   NativeAbility ArkTS. Il n'y a pas de "main" classique — le point
-//   d'entrée est un ensemble de fonctions C exportées, appelées par le
-//   runtime ArkTS via OH_NativeXComponent.
-//
-//   Ce header exporte :
-//     napi_value Init(napi_env, napi_value)  ← enregistrement du module NAPI
-//
-//   Et définit la macro NKENTSEU_HARMONY_DEFINE_MODULE qui génère le
-//   NAPI_MODULE() standard attendu par le runtime HarmonyOS.
-//
-//   Flux de démarrage :
-//     ArkTS charge la .so → NAPI_MODULE(entry, Init) est appelé
-//     → Init() crée le NkEntryState + NkEntryRuntimeInit()
-//     → nkmain(state) est lancé dans un thread dédié
-//     → Le thread boucle jusqu'à ce que nkmain() retourne
-//     → NkEntryRuntimeShutdown()
-//
-// Utilisation :
-//   #include <NkentseuWindow/Core/NkMain.h>
-//
-//   int nkmain(const nkentseu::NkEntryState& state) {
-//       nkentseu::NkWindowConfig cfg;
-//       cfg.title = "Hello HarmonyOS";
-//       // ...
-//       return 0;
-//   }
-// =============================================================================
+#pragma once
 
 #include "NKWindow/Core/NkEntry.h"
 #include "NKWindow/Platform/HarmonyOS/NkHarmonyWindow.h"

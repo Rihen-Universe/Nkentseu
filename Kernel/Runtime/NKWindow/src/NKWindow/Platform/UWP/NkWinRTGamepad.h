@@ -1,40 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkWinRTGamepad.h
  * @brief Gamepads Windows.Gaming.Input (WinRT), le dorsal réel de NkUWPGamepad.
+ * @details Backend manette sur Windows.Gaming.Input (WinRT), l'API des manettes
+ *            d'UWP. C'est le backend REEL de NkUWPGamepad (qui etait un bouchon
+ *            rendant « aucune manette » pour toujours).
+ *
+ *          Caracteristiques :
+ *            - Ecrit contre l'ABI C++ de WinRT (ABI::Windows::Gaming::Input), que
+ *              fournissent A L'IDENTIQUE le SDK Windows et les en-tetes MinGW. C'est ce
+ *              qui permet de le COMPILER ET DE L'EXECUTER ici, sous Windows de bureau
+ *              (clang-mingw), alors qu'aucune chaine UWP n'est installee : l'API
+ *              Windows.Gaming.Input fonctionne aussi dans une application de bureau.
+ *            - UWP : lien direct (windowsapp, deja au lien de NKWindow). Bureau :
+ *              combase.dll charge a la main, comme XInput -- rien a ajouter au lien.
+ *            - Chaque manette garde SON emplacement tant qu'elle reste branchee :
+ *              l'ordre de la liste de WinRT change quand une autre se debranche, et
+ *              suivre l'indice de la liste ferait changer un joueur de manette.
+ *            - Les axes suivent XInput (Y du stick vers le HAUT = +), comme
+ *              NkWin32Gamepad : les deux dorsaux Windows disent la meme chose.
+ *            - Vibration : WinRT n'a pas de duree ; elle est tenue ici et coupee au
+ *              premier Poll apres l'echeance.
+ *
+ *          ⚠️ NkWinRTFill est PURE (une lecture WinRT -> un NkGamepadSnapshot) : le
+ *             banc l'eprouve sans manette branchee.
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-//
-// NkWinRTGamepad.h
-// =============================================================================
-// Description :
-//   Backend manette sur Windows.Gaming.Input (WinRT), l'API des manettes
-//   d'UWP. C'est le backend REEL de NkUWPGamepad (qui etait un bouchon
-//   rendant « aucune manette » pour toujours).
-//
-// Caracteristiques :
-//   - Ecrit contre l'ABI C++ de WinRT (ABI::Windows::Gaming::Input), que
-//     fournissent A L'IDENTIQUE le SDK Windows et les en-tetes MinGW. C'est ce
-//     qui permet de le COMPILER ET DE L'EXECUTER ici, sous Windows de bureau
-//     (clang-mingw), alors qu'aucune chaine UWP n'est installee : l'API
-//     Windows.Gaming.Input fonctionne aussi dans une application de bureau.
-//   - UWP : lien direct (windowsapp, deja au lien de NKWindow). Bureau :
-//     combase.dll charge a la main, comme XInput -- rien a ajouter au lien.
-//   - Chaque manette garde SON emplacement tant qu'elle reste branchee :
-//     l'ordre de la liste de WinRT change quand une autre se debranche, et
-//     suivre l'indice de la liste ferait changer un joueur de manette.
-//   - Les axes suivent XInput (Y du stick vers le HAUT = +), comme
-//     NkWin32Gamepad : les deux dorsaux Windows disent la meme chose.
-//   - Vibration : WinRT n'a pas de duree ; elle est tenue ici et coupee au
-//     premier Poll apres l'echeance.
-//
-// ⚠️ NkWinRTFill est PURE (une lecture WinRT -> un NkGamepadSnapshot) : le
-//    banc l'eprouve sans manette branchee.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #pragma once
 

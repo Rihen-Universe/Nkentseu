@@ -1,16 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkWin32Window.cpp
-// Implémentation Win32 de NkWindow sans PIMPL.
-//
-// Points appliqués :
-//   Point 2 : sWin32WindowMap et sWin32LastWindow sont static dans ce .cpp
-//   Point 4 : WM_DESTROY conditionne PostQuitMessage à la dernière fenêtre
-//   Point 6 : OleInitialize/OleUninitialize retirés — gérés par NkSystem
-//   Point 7 : Synchronisation complète entre mData et mConfig
-// =============================================================================
+/**
+ * @file NkWin32Window.cpp
+ * @brief Implémentation Win32 de NkWindow sans PIMPL.
+ * @details Points appliqués :
+ *          Point 2 : sWin32WindowMap et sWin32LastWindow sont static dans ce .cpp
+ *          Point 4 : WM_DESTROY conditionne PostQuitMessage à la dernière fenêtre
+ *          Point 6 : OleInitialize/OleUninitialize retirés — gérés par NkSystem
+ *          Point 7 : Synchronisation complète entre mData et mConfig
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

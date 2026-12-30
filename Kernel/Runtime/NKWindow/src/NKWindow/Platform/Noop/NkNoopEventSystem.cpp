@@ -1,10 +1,9 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkNoopEventSystem.cpp
-// Headless/fallback implementation of platform-specific NkEventSystem methods.
-// =============================================================================
+﻿/**
+ * @file NkNoopEventSystem.cpp
+ * @brief Headless/fallback implementation of platform-specific NkEventSystem methods.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

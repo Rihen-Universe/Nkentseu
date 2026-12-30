@@ -1,11 +1,9 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkSession.cpp
-// -----------------------------------------------------------------------------
-// Voir NkSession.h. Windows : RegisterApplicationRestart ; ailleurs, un repli qui compile.
-// =============================================================================
+/**
+ * @file NkSession.cpp
+ * @brief Voir NkSession.h. Windows : RegisterApplicationRestart ; ailleurs, un repli qui compile.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkSession.h"
 #include "NKWindow/Core/NkCrash.h"

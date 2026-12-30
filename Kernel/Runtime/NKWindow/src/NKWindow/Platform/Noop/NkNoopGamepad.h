@@ -1,13 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkNoopGamepad.h
+ * @brief fallback no-op gamepad backend
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKNOOPGAMEPAD_H__
 #define __NKENTSEU_NKWINDOW_NKNOOPGAMEPAD_H__
-// =============================================================================
-// NkNoopGamepad.h - fallback no-op gamepad backend
-// =============================================================================
 
 #include "NKEvent/NkGamepadSystem.h"
 

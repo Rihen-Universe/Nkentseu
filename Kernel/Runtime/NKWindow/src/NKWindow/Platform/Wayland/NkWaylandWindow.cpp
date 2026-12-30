@@ -1,27 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkWaylandWindow.cpp - NkWindow implementation for Wayland
-//
-// Toutes les méthodes sont fonctionnelles :
-//   - Create()         : connexion, globals, shell, décorations SSD, SHM buffer
-//   - Close()          : nettoyage complet ordonné
-//   - SetSize()        : suggestion au compositeur via contraintes min/max
-//   - SetVisible()     : attach/detach buffer
-//   - SetFullscreen()  : set/unset fullscreen
-//   - Minimize()       : set_minimized
-//   - Maximize()       : set_maximized / unset_maximized
-//   - Restore()        : unset_maximized + unset_fullscreen si nécessaire
-//   - SetTitle()       : xdg_toplevel_set_title
-//   - SetMousePosition(): mémorisation (warp non standard sur Wayland)
-//   - ShowMouse()      : mémorisation — curseur appliqué dans EventSystem
-//   - CaptureMouse()   : mémorisation best-effort
-//   - GetDpiScale()    : depuis wl_output scale ou DPI physique
-//   - GetDisplaySize() : depuis wl_output mode courant
-//   - GetSurfaceDesc() : surface descriptor pour le renderer
-//   - Synchronisation complète entre mData et mConfig (v2)
-// =============================================================================
+/**
+ * @file NkWaylandWindow.cpp
+ * @brief NkWindow implementation for Wayland
+ * @details Toutes les méthodes sont fonctionnelles :
+ *          - Create()         : connexion, globals, shell, décorations SSD, SHM buffer
+ *          - Close()          : nettoyage complet ordonné
+ *          - SetSize()        : suggestion au compositeur via contraintes min/max
+ *          - SetVisible()     : attach/detach buffer
+ *          - SetFullscreen()  : set/unset fullscreen
+ *          - Minimize()       : set_minimized
+ *          - Maximize()       : set_maximized / unset_maximized
+ *          - Restore()        : unset_maximized + unset_fullscreen si nécessaire
+ *          - SetTitle()       : xdg_toplevel_set_title
+ *          - SetMousePosition(): mémorisation (warp non standard sur Wayland)
+ *          - ShowMouse()      : mémorisation — curseur appliqué dans EventSystem
+ *          - CaptureMouse()   : mémorisation best-effort
+ *          - GetDpiScale()    : depuis wl_output scale ou DPI physique
+ *          - GetDisplaySize() : depuis wl_output mode courant
+ *          - GetSurfaceDesc() : surface descriptor pour le renderer
+ *          - Synchronisation complète entre mData et mConfig (v2)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/Core/NkWindowAudit.h" // refus NOMME (curseur, 26/09)

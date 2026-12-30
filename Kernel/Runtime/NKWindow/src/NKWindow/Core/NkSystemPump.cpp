@@ -1,11 +1,11 @@
-// =============================================================================
-// NKWindow/Core/NkSystemPump.cpp
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// (25/12/2026) La pompe des événements pendant un long chargement et le rappel de l'image de chargement : voir
-// NkSystemPump.h. Android seulement ; ailleurs, les trois fonctions ne font rien.
+/**
+ * @file NkSystemPump.cpp
+ * @brief (25/12/2026) La pompe des événements pendant un long chargement et le rappel de l'image de chargement : voir
+ *        NkSystemPump.h. Android seulement ; ailleurs, les trois fonctions ne font rien.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/Core/NkSystemPump.h"
 

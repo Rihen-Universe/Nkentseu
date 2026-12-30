@@ -1,16 +1,12 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-// =============================================================================
-// NkEmscripten.h â€” Point d'entrÃ©e WebAssembly (Emscripten)
-// =============================================================================
-
-/**
+﻿/**
  * @file NkEmscripten.h
  * @brief Point d'entrée WebAssembly (Emscripten) : démarre le runtime, appelle nkmain() puis l'arrête.
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKWindow/Core/NkEntry.h"
 #include "NKContainers/Sequential/NkVector.h"

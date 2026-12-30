@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkWebViewFallback.cpp — LA VUE WEB, SANS WEBVIEW2 : Linux, macOS, Android, Web, UWP, Xbox (05/11).
-//   Windows desktop : Platform/Win32/NkWin32WebView.cpp. Ici, Available rend faux avec sa raison et Create rend nullptr
-//   : l'application ouvre le NAVIGATEUR du systeme (le repli). Aucune compilation ne depend de WebView2 hors de Windows
-//   desktop.
-// =============================================================================
+/**
+ * @file NkWebViewFallback.cpp
+ * @brief LA VUE WEB, SANS WEBVIEW2 : Linux, macOS, Android, Web, UWP, Xbox (05/11).
+ * @details Windows desktop : Platform/Win32/NkWin32WebView.cpp. Ici, Available rend faux avec sa raison et Create rend nullptr
+ *          : l'application ouvre le NAVIGATEUR du systeme (le repli). Aucune compilation ne depend de WebView2 hors de Windows
+ *          desktop.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKWindow/Core/NkWebView.h"
 #include "NKPlatform/NkPlatformDetect.h"
 

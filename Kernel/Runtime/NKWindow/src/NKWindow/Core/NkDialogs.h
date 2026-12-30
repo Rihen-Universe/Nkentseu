@@ -1,23 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkDialogs.h
+ * @brief Boîtes de dialogue natives portables : ouvrir, enregistrer, dossier, message, couleur.
+ * @details Boîtes de dialogue natives cross-platform (open/save file, message, couleur).
+ *          Implémentations pour Windows, Linux (Zenity), macOS (osascript), et stubs.
+ * @ingroup NKWindow
+ * @note Implémentations : Windows, Linux (Zenity), macOS (osascript) et replis vides.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKDIALOGS_H__
 #define __NKENTSEU_NKWINDOW_NKDIALOGS_H__
-
-// =============================================================================
-// NkDialogs.h
-// Boîtes de dialogue natives cross-platform (open/save file, message, couleur).
-// Implémentations pour Windows, Linux (Zenity), macOS (osascript), et stubs.
-// =============================================================================
-
-/**
- * @file NkDialogs.h
- * @brief Boîtes de dialogue natives portables : ouvrir, enregistrer, dossier, message, couleur.
- * @ingroup NKWindow
- * @note Implémentations : Windows, Linux (Zenity), macOS (osascript) et replis vides.
- */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NkTypes.h"

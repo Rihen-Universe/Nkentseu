@@ -1,18 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkWin32EventSystem.h
+ * @brief Partie Win32 du système d'événements, séparée de NkEventSystem (NKEvent).
+ * @details NkEventSystem (NKEvent) est platform-agnostique.
+ *          Ce header expose uniquement ce qui est nécessaire pour enregistrer la
+ *          procédure de fenêtre Win32 (NkWin32WndProc) dans NkWin32Window.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKWIN32EVENTSYSTEM_H__
 #define __NKENTSEU_NKWINDOW_NKWIN32EVENTSYSTEM_H__
-// =============================================================================
-// NkWin32EventSystem.h
-// Partie Win32 du système d'événements, séparée de NkEventSystem (NKEvent).
-//
-// NkEventSystem (NKEvent) est platform-agnostique.
-// Ce header expose uniquement ce qui est nécessaire pour enregistrer la
-// procédure de fenêtre Win32 (NkWin32WndProc) dans NkWin32Window.
-// =============================================================================
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN

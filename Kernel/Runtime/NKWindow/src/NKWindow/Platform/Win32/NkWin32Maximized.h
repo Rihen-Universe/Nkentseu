@@ -1,31 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NkWin32Maximized.h
-// @Brief   (17/12/2026, lot W1) La fenetre SANS CADRE agrandie et le plein ecran sous Win32 :
-//          le rectangle client d'une fenetre agrandie, tire de la zone de travail de SON ecran ; les bords ou une
-//          barre se masque seule ; ce que le plein ecran doit rendre ; les contre-epreuves du lot.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  POURQUOI UN EN-TETE A PART, ET PAS NkWin32Window.h
-// =============================================================================
-//  NkWin32Window.h est lu par NkWindow.h, donc par tout le depot (NkWindowData est embarque par valeur dans NkWindow) :
-//  y toucher reconstruit tout. Celui-ci n'est lu que par NkWin32EventSystem.cpp, NkWin32Window.cpp et la sonde
-//  NkWindowSonde (essai K), qui eprouve ces fonctions telles que le dorsal les appelle.
-//
-// =============================================================================
-//  LES CONTRE-EPREUVES (NK_WIN32_MUTATION=<nom>, lu une fois)
-// =============================================================================
-//    bascule              : Maximize() BASCULE comme avant le 17/12 (agrandie -> SW_RESTORE)        -> essai K, k1
-//    rougit agrandi-metriques    : le client agrandi retire le cadre DU PROCESSUS, comme avant le 17/12   -> essai K,
-//    k2 rougit agrandi-sans-masquee : la marge laissee a une barre masquee n'est pas posee                   -> essai
-//    K, k4 rougit plein-ecran-ancien   : la geometrie du plein ecran d'avant (ecran principal, retour a la config) ->
-//    k3 rougit
-//  Sans la variable : aucune.
-// =============================================================================
+/**
+ * @file NkWin32Maximized.h
+ * @brief (17/12/2026, lot W1) La fenetre SANS CADRE agrandie et le plein ecran sous Win32 :
+ *        le rectangle client d'une fenetre agrandie, tire de la zone de travail de SON ecran ; les bords ou une
+ *        barre se masque seule ; ce que le plein ecran doit rendre ; les contre-epreuves du lot.
+ * @details POURQUOI UN EN-TETE A PART, ET PAS NkWin32Window.h
+ *
+ *          NkWin32Window.h est lu par NkWindow.h, donc par tout le depot (NkWindowData est embarque par valeur dans NkWindow) :
+ *          y toucher reconstruit tout. Celui-ci n'est lu que par NkWin32EventSystem.cpp, NkWin32Window.cpp et la sonde
+ *          NkWindowSonde (essai K), qui eprouve ces fonctions telles que le dorsal les appelle.
+ *
+ *          LES CONTRE-EPREUVES (NK_WIN32_MUTATION=<nom>, lu une fois)
+ *
+ *            bascule              : Maximize() BASCULE comme avant le 17/12 (agrandie -> SW_RESTORE)        -> essai K, k1
+ *            rougit agrandi-metriques    : le client agrandi retire le cadre DU PROCESSUS, comme avant le 17/12   -> essai K,
+ *            k2 rougit agrandi-sans-masquee : la marge laissee a une barre masquee n'est pas posee                   -> essai
+ *            K, k4 rougit plein-ecran-ancien   : la geometrie du plein ecran d'avant (ecran principal, retour a la config) ->
+ *            k3 rougit
+ *          Sans la variable : aucune.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKWIN32MAXIMIZED_H__

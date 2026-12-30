@@ -1,26 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkAppleMobileMain.mm — le point d'entrée iOS/tvOS/visionOS, côté ObjC++.
-//
-// Même chirurgie que NkCocoaMain.mm : NkAppleMobile.h définissait délégué
-// UIKit + main() EN OBJECTIVE-C dans un header inclus par le main.cpp C++ des
-// applications (NSString dans une TU C++ = mur d'erreurs — révélé par le
-// premier probe iOS en CI, 2026-08-11). Tout l'ObjC vit ici, compilé par
-// NKWindow ; le header ne fait que déléguer (NkAppleMobileRunApp).
-//
-// (16/12/2026) L'OUVERTURE DE L'APPLICATION. Avant, nkmain() (donc TOUTE la partie, boucle comprise)
-// tournait DANS application:didFinishLaunchingWithOptions: : cette méthode ne rendait jamais la main, iOS ne
-// considérait jamais l'application ouverte, et son chien de garde la ferme au bout de quelques secondes sur un vrai
-// iPhone (le simulateur ne le fait pas : le défaut n'y aurait pas paru). Maintenant :
-//   1. l'ouverture se termine tout de suite ;
-//   2. iOS donne sa scène (UIWindowScene : le cycle de vie qu'Apple exige avec le SDK d'iOS 27, TN3187) ;
-//   3. nkmain() part au tour suivant de la boucle d'événements (performSelector:afterDelay: et surtout PAS
-//      dispatch_async : la file principale est série, elle ne livrerait plus rien tant que nkmain tourne) ;
-//   4. NkEventSystem::PumpOS fait avancer cette même boucle à chaque image, d'où viennent les touchers et le cycle de
-//   vie.
-// =============================================================================
+/**
+ * @file NkAppleMobileMain.mm
+ * @brief le point d'entrée iOS/tvOS/visionOS, côté ObjC++.
+ * @details Même chirurgie que NkCocoaMain.mm : NkAppleMobile.h définissait délégué
+ *          UIKit + main() EN OBJECTIVE-C dans un header inclus par le main.cpp C++ des
+ *          applications (NSString dans une TU C++ = mur d'erreurs — révélé par le
+ *          premier probe iOS en CI, 2026-08-11). Tout l'ObjC vit ici, compilé par
+ *          NKWindow ; le header ne fait que déléguer (NkAppleMobileRunApp).
+ *
+ *          (16/12/2026) L'OUVERTURE DE L'APPLICATION. Avant, nkmain() (donc TOUTE la partie, boucle comprise)
+ *          tournait DANS application:didFinishLaunchingWithOptions: : cette méthode ne rendait jamais la main, iOS ne
+ *          considérait jamais l'application ouverte, et son chien de garde la ferme au bout de quelques secondes sur un vrai
+ *          iPhone (le simulateur ne le fait pas : le défaut n'y aurait pas paru). Maintenant :
+ *            1. l'ouverture se termine tout de suite ;
+ *            2. iOS donne sa scène (UIWindowScene : le cycle de vie qu'Apple exige avec le SDK d'iOS 27, TN3187) ;
+ *            3. nkmain() part au tour suivant de la boucle d'événements (performSelector:afterDelay: et surtout PAS
+ *               dispatch_async : la file principale est série, elle ne livrerait plus rien tant que nkmain tourne) ;
+ *            4. NkEventSystem::PumpOS fait avancer cette même boucle à chaque image, d'où viennent les touchers et le cycle de
+ *            vie.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

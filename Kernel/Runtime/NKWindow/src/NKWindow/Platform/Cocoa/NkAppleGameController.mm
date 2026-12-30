@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAppleGameController.mm
-// =============================================================================
-// Description :
-//   Corps du backend GameController (macOS / iOS). Voir NkAppleGameController.h.
-//
-// ⚠️⚠️ NON COMPILE, NON VERIFIE (30/09/2026) : ecrit sans chaine Apple. Eteint
-//    tant que NKENTSEU_GAMECONTROLLER_REAL n'est pas defini ; ce fichier n'est
-//    alors qu'une unite de compilation vide. ⚠️⚠️
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkAppleGameController.mm
+ * @brief Corps du backend GameController (macOS / iOS). Voir NkAppleGameController.h.
+ * @details ⚠️⚠️ NON COMPILE, NON VERIFIE (30/09/2026) : ecrit sans chaine Apple. Eteint
+ *          tant que NKENTSEU_GAMECONTROLLER_REAL n'est pas defini ; ce fichier n'est
+ *          alors qu'une unite de compilation vide. ⚠️⚠️
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Platform/Cocoa/NkAppleGameController.h"
 

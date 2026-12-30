@@ -1,57 +1,51 @@
+/**
+ * @file NkSession.h
+ * @brief Réouverture après un redémarrage du PC : fin de session annoncée à l'application et relance demandée au
+ *        système.
+ * @details LA REOUVERTURE APRES UN REDEMARRAGE DU PC (decision de Rodolf, 07/11/2026 :
+ *          « le lancement de toutes les fenetres fermees a la fermeture du systeme, qui n'ont
+ *          pas ete fermees manuellement, comme VS Code »).
+ *
+ *          Ce service ne sait PAS ce que chaque application garde ouvert : il sait seulement
+ *            1. dire a l'application que le SYSTEME met fin a la session (et non l'utilisateur
+ *               qui ferme une fenetre) : un rappel, appele une fois, de facon synchrone, avant
+ *               que le processus soit tue -- c'est l'instant d'ecrire la memoire ;
+ *            2. demander au systeme de relancer l'application apres le redemarrage, avec
+ *               l'argument `--reouvrir-session` ;
+ *            3. reconnaitre cet argument au lancement.
+ *          Aucun type du systeme dans cette interface. Une fenetre fermee a la main ne revient
+ *          jamais : c'est la memoire de l'application qui le garantit (elle ne l'inscrit pas, ou
+ *          la desinscrit a la fermeture) ; ce service ne la rouvre pas lui-meme.
+ *
+ *          TROIS CHOIX (NkSessionReopen) :
+ *            NK_SessionReopen_Restart : le systeme relance l'application ; un lancement ordinaire (double-clic)
+ *                            ne reprend rien ;
+ *            NK_SessionReopen_Double_Click  : aucune relance par le systeme ; un lancement ordinaire reprend ;
+ *            Aucun         : ni l'un ni l'autre (l'application s'ouvre vide, ou sur le chemin demande).
+ *          Le choix est celui de l'application (son reglage) ; ce service l'applique cote systeme.
+ *
+ *          PLATEFORMES
+ *            Windows : WM_QUERYENDSESSION / WM_ENDSESSION (NkWin32EventSystem.cpp) et
+ *                      RegisterApplicationRestart. N'ACTIVE AUCUN REGLAGE de Windows : si la personne
+ *                      a coupe « Redemarrer les applications » (Parametres > Comptes > Options de
+ *                      connexion), Windows ne relance rien -- `SystemRelaunchActive()` le dit.
+ *            Autres  : repli qui compile : le rappel n'est jamais appele par le systeme, aucune relance
+ *                      n'est inscrite (`Activer` rend false pour NK_SessionReopen_Restart), le reste fonctionne.
+ * @ingroup NKWindow
+ * @note Explication détaillée : Docs/reference/fr/NKWindow/NkSession.md.
+ * @note Le service ne sait pas ce que chaque application garde ouvert : il annonce la fin de session, inscrit la
+ *       relance et reconnaît l'argument --reouvrir-session ; la mémoire de l'application garantit qu'une fenêtre fermée à la
+ *       main ne revient pas.
+ * @note Windows : WM_QUERYENDSESSION, WM_ENDSESSION et RegisterApplicationRestart ; aucun réglage de Windows n'est
+ *       activé (voir SystemRelaunchActive). Ailleurs : repli qui compile, le rappel n'est jamais appelé par le système.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKSESSION_H__
 #define __NKENTSEU_NKWINDOW_NKSESSION_H__
-
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkSession.h
-// -----------------------------------------------------------------------------
-// LA REOUVERTURE APRES UN REDEMARRAGE DU PC (decision de Rodolf, 07/11/2026 :
-// « le lancement de toutes les fenetres fermees a la fermeture du systeme, qui n'ont
-// pas ete fermees manuellement, comme VS Code »).
-//
-// Ce service ne sait PAS ce que chaque application garde ouvert : il sait seulement
-//   1. dire a l'application que le SYSTEME met fin a la session (et non l'utilisateur
-//      qui ferme une fenetre) : un rappel, appele une fois, de facon synchrone, avant
-//      que le processus soit tue -- c'est l'instant d'ecrire la memoire ;
-//   2. demander au systeme de relancer l'application apres le redemarrage, avec
-//      l'argument `--reouvrir-session` ;
-//   3. reconnaitre cet argument au lancement.
-// Aucun type du systeme dans cette interface. Une fenetre fermee a la main ne revient
-// jamais : c'est la memoire de l'application qui le garantit (elle ne l'inscrit pas, ou
-// la desinscrit a la fermeture) ; ce service ne la rouvre pas lui-meme.
-//
-// TROIS CHOIX (NkSessionReopen) :
-//   NK_SessionReopen_Restart : le systeme relance l'application ; un lancement ordinaire (double-clic)
-//                   ne reprend rien ;
-//   NK_SessionReopen_Double_Click  : aucune relance par le systeme ; un lancement ordinaire reprend ;
-//   Aucun         : ni l'un ni l'autre (l'application s'ouvre vide, ou sur le chemin demande).
-// Le choix est celui de l'application (son reglage) ; ce service l'applique cote systeme.
-//
-// PLATEFORMES
-//   Windows : WM_QUERYENDSESSION / WM_ENDSESSION (NkWin32EventSystem.cpp) et
-//             RegisterApplicationRestart. N'ACTIVE AUCUN REGLAGE de Windows : si la personne
-//             a coupe « Redemarrer les applications » (Parametres > Comptes > Options de
-//             connexion), Windows ne relance rien -- `SystemRelaunchActive()` le dit.
-//   Autres  : repli qui compile : le rappel n'est jamais appele par le systeme, aucune relance
-//             n'est inscrite (`Activer` rend false pour NK_SessionReopen_Restart), le reste fonctionne.
-// =============================================================================
-
-/**
- * @file NkSession.h
- * @brief Réouverture après un redémarrage du PC : fin de session annoncée à l'application et relance demandée au
- * système.
- * @ingroup NKWindow
- * @note Explication détaillée : Docs/reference/fr/NKWindow/NkSession.md.
- * @note Le service ne sait pas ce que chaque application garde ouvert : il annonce la fin de session, inscrit la
- * relance et reconnaît l'argument --reouvrir-session ; la mémoire de l'application garantit qu'une fenêtre fermée à la
- * main ne revient pas.
- * @note Windows : WM_QUERYENDSESSION, WM_ENDSESSION et RegisterApplicationRestart ; aucun réglage de Windows n'est
- * activé (voir SystemRelaunchActive). Ailleurs : repli qui compile, le rappel n'est jamais appelé par le système.
- */
 
 #include "NKCore/NkTypes.h"
 

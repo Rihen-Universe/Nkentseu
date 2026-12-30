@@ -1,15 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkXLibWindow.cpp - implementation XLib de NkWindow (sans PIMPL)
-//
-// Pattern identique a Win32/XCB:
-// - donnees natives dans NkWindow::mData
-// - Display global partage entre fenetres
-// - registre backend xid -> NkWindow* expose via helpers
-// - Synchronisation complète entre mData et mConfig (v2)
-// =============================================================================
+/**
+ * @file NkXLibWindow.cpp
+ * @brief implementation XLib de NkWindow (sans PIMPL)
+ * @details Pattern identique a Win32/XCB:
+ *          - donnees natives dans NkWindow::mData
+ *          - Display global partage entre fenetres
+ *          - registre backend xid -> NkWindow* expose via helpers
+ *          - Synchronisation complète entre mData et mConfig (v2)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

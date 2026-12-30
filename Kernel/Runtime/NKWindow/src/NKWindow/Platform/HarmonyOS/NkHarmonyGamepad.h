@@ -1,34 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkHarmonyGamepad.h
  * @brief Gamepads HarmonyOS : une version de remplacement (stub) qui ne détecte aucune manette.
+ * @details HarmonyOS gamepad backend (STUB)
+ *
+ *          Implémentation STUB alignée sur l'interface NkIGamepad (NkGamepadSystem.h).
+ *          Permet de COMPILER NKWindow pour HarmonyOS sans tirer OH_Input ; toutes les
+ *          méthodes retournent des valeurs par défaut (aucune manette détectée).
+ *
+ *          L'intégration réelle utilisera OH_Input_GetGamepadAxisValue (API 13+) et
+ *          OH_Input_SetGamepadVibration (API 14+) — gardée pour plus tard quand un
+ *          dispositif HarmonyOS pourra être testé.
+ *
+ *          Interface NkIGamepad implémentée (signatures exactes) :
+ *            - bool Init() / void Shutdown()
+ *            - void Poll()
+ *            - uint32 GetConnectedCount() const
+ *            - const NkGamepadSnapshot& GetSnapshot(uint32 idx) const
+ *            - void Rumble(uint32, float, float, float, float, uint32)
+ *            - const char* GetName() const noexcept
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKHARMONYGAMEPAD_H__
 #define __NKENTSEU_NKWINDOW_NKHARMONYGAMEPAD_H__
-// =============================================================================
-// NkHarmonyGamepad.h — HarmonyOS gamepad backend (STUB)
-//
-// Implémentation STUB alignée sur l'interface NkIGamepad (NkGamepadSystem.h).
-// Permet de COMPILER NKWindow pour HarmonyOS sans tirer OH_Input ; toutes les
-// méthodes retournent des valeurs par défaut (aucune manette détectée).
-//
-// L'intégration réelle utilisera OH_Input_GetGamepadAxisValue (API 13+) et
-// OH_Input_SetGamepadVibration (API 14+) — gardée pour plus tard quand un
-// dispositif HarmonyOS pourra être testé.
-//
-// Interface NkIGamepad implémentée (signatures exactes) :
-//   - bool Init() / void Shutdown()
-//   - void Poll()
-//   - uint32 GetConnectedCount() const
-//   - const NkGamepadSnapshot& GetSnapshot(uint32 idx) const
-//   - void Rumble(uint32, float, float, float, float, uint32)
-//   - const char* GetName() const noexcept
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 

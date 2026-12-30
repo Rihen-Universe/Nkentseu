@@ -1,14 +1,12 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkCrash.cpp
-// -----------------------------------------------------------------------------
-// Voir NkCrash.h. Le cote APPLICATION : lancer le compagnon, installer la capture, deposer le malheur dans
-// la section partagee. Le compagnon (la lecture de la pile, le rapport, la fenetre) est dans NkCrashSentinel.cpp.
-// Dans le processus malade : AUCUNE allocation, aucun verrou, rien que des appels systeme simples.
-// Windows : ce fichier. Ailleurs : des replis vides qui compilent.
-// =============================================================================
+/**
+ * @file NkCrash.cpp
+ * @brief Voir NkCrash.h. Le cote APPLICATION : lancer le compagnon, installer la capture, deposer le malheur dans
+ *        la section partagee. Le compagnon (la lecture de la pile, le rapport, la fenetre) est dans NkCrashSentinel.cpp.
+ * @details Dans le processus malade : AUCUNE allocation, aucun verrou, rien que des appels systeme simples.
+ *          Windows : ce fichier. Ailleurs : des replis vides qui compilent.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkCrash.h"
 #include "NKPlatform/NkPlatformDetect.h"

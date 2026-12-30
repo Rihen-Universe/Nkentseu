@@ -1,23 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkMetalEntryPoint.mm
-// Point d'entrée applicatif macOS / iOS pour le contexte Metal NkEngine.
-//
-// Ce fichier remplace main.cpp sur Apple — il crée l'infrastructure
-// NSApplication (macOS) ou UIApplication (iOS), configure la fenêtre
-// native, démarre la boucle d'événements et délègue à nkmain().
-//
-// Compiler avec -x objective-c++
-// Lier : -framework AppKit (macOS) ou -framework UIKit (iOS)
-//         -framework Metal -framework QuartzCore
-//
-// Intégration NkEngine :
-//   Ce fichier DOIT être le seul avec main() sur Apple.
-//   Supprimer ou exclure main.cpp de la target CMake macOS/iOS.
-//   CMakeLists : set_source_files_properties(...mm PROPERTIES COMPILE_FLAGS "-x objective-c++")
-// =============================================================================
+/**
+ * @file NkMetalEntryPoint.mm
+ * @brief Point d'entrée applicatif macOS / iOS pour le contexte Metal NkEngine.
+ * @details Ce fichier remplace main.cpp sur Apple — il crée l'infrastructure
+ *          NSApplication (macOS) ou UIApplication (iOS), configure la fenêtre
+ *          native, démarre la boucle d'événements et délègue à nkmain().
+ *
+ *          Compiler avec -x objective-c++
+ *          Lier : -framework AppKit (macOS) ou -framework UIKit (iOS)
+ *                  -framework Metal -framework QuartzCore
+ *
+ *          Intégration NkEngine :
+ *            Ce fichier DOIT être le seul avec main() sur Apple.
+ *            Supprimer ou exclure main.cpp de la target CMake macOS/iOS.
+ *            CMakeLists : set_source_files_properties(...mm PROPERTIES COMPILE_FLAGS "-x objective-c++")
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
 

@@ -1,13 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkXboxWindow.h
+ * @brief Xbox platform data for NkWindow (data only)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKXBOXWINDOW_H__
 #define __NKENTSEU_NKWINDOW_NKXBOXWINDOW_H__
-// =============================================================================
-// NkXboxWindow.h - Xbox platform data for NkWindow (data only)
-// =============================================================================
 
 #include "NKWindow/Core/NkTypes.h"
 #include "NKWindow/Core/NkSurfaceHint.h"

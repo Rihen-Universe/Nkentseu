@@ -1,41 +1,37 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkCocoaTitleBar.h
  * @brief La barre de titre dessinée par l'application, sur macOS.
+ * @details (14/12/2026, nkcode-mac) Rodolf : « cette histoire de fenetre type Mac, ca doit etre pour toutes nos applications,
+ *          de telle sorte qu'en fonction du systeme elle s'ouvre comme sur ce dernier ».
+ *
+ *          Nos editeurs (NkEditorShell, la famille NkFamilleEditeur) ouvrent une fenetre SANS CADRE (`frame = false`) et
+ *          peignent eux-memes leur barre de titre. Sous Windows c'est la convention (VS Code). Sous macOS, le dorsal Cocoa en
+ *          faisait une NSWindow `NSWindowStyleMaskBorderless`, SANS `Resizable` (NkCocoaWindow.mm, Create) :
+ *            - ni bords de redimensionnement, ni zoom (`zoom:` ne fait rien sur une fenetre non redimensionnable) ;
+ *            - pas de plein ecran (ni `NSWindowCollectionBehaviorFullScreenPrimary`, ni bouton vert) ;
+ *            - les trois boutons dessines A DROITE, facon Windows, au lieu des trois boutons du systeme A GAUCHE.
+ *
+ *          Ces fonctions passent une telle fenetre en BARRE DE TITRE INTEGREE : NSWindow titree, barre transparente, titre
+ *          masque, contenu en pleine taille (`NSWindowStyleMaskFullSizeContentView`) : les boutons sont ceux du systeme, a
+ *          gauche, le zoom, le plein ecran et les bords sont ceux d'AppKit, et l'application continue de peindre toute la
+ *          surface -- il lui suffit de laisser libre la place des boutons (`NkCocoaTitleBarRead`).
+ *          (17/12/2026, M1) DEPUIS M1, LES BOUTONS DU SYSTEME SONT CACHES et ce sont les NOTRES (voir NkCocoaTitleBarInfo) ;
+ *          la fenetre garde tout le reste d'AppKit (bords, zoom, plein ecran, glisser natif et rangement par le systeme).
+ *
+ *          ⚠️ macOS SEULEMENT. Tout le contenu est sous garde : sous Windows et Linux, inclure cet en-tete ne produit RIEN, et
+ *             les appelants (le kit) n'appellent ces fonctions que sous `NKENTSEU_PLATFORM_MACOS`. Windows ne change donc pas
+ *             d'un caractere apres le preprocesseur ; Linux non plus.
+ *          ⚠️ PAS DANS NkWindow.h : cet en-tete est inclus par tout le depot ; y declarer trois fonctions aurait fait
+ *             reconstruire toutes les applications, sous Windows aussi, pour des declarations que Windows ne voit pas.
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKCOCOATITLEBAR_H__
 #define __NKENTSEU_NKWINDOW_NKCOCOATITLEBAR_H__
-// =============================================================================
-// NkCocoaTitleBar.h — la barre de titre DESSINEE par l'application, sur macOS
-// -----------------------------------------------------------------------------
-// (14/12/2026, nkcode-mac) Rodolf : « cette histoire de fenetre type Mac, ca doit etre pour toutes nos applications,
-// de telle sorte qu'en fonction du systeme elle s'ouvre comme sur ce dernier ».
-//
-// Nos editeurs (NkEditorShell, la famille NkFamilleEditeur) ouvrent une fenetre SANS CADRE (`frame = false`) et
-// peignent eux-memes leur barre de titre. Sous Windows c'est la convention (VS Code). Sous macOS, le dorsal Cocoa en
-// faisait une NSWindow `NSWindowStyleMaskBorderless`, SANS `Resizable` (NkCocoaWindow.mm, Create) :
-//   - ni bords de redimensionnement, ni zoom (`zoom:` ne fait rien sur une fenetre non redimensionnable) ;
-//   - pas de plein ecran (ni `NSWindowCollectionBehaviorFullScreenPrimary`, ni bouton vert) ;
-//   - les trois boutons dessines A DROITE, facon Windows, au lieu des trois boutons du systeme A GAUCHE.
-//
-// Ces fonctions passent une telle fenetre en BARRE DE TITRE INTEGREE : NSWindow titree, barre transparente, titre
-// masque, contenu en pleine taille (`NSWindowStyleMaskFullSizeContentView`) : les boutons sont ceux du systeme, a
-// gauche, le zoom, le plein ecran et les bords sont ceux d'AppKit, et l'application continue de peindre toute la
-// surface -- il lui suffit de laisser libre la place des boutons (`NkCocoaTitleBarRead`).
-// (17/12/2026, M1) DEPUIS M1, LES BOUTONS DU SYSTEME SONT CACHES et ce sont les NOTRES (voir NkCocoaTitleBarInfo) ;
-// la fenetre garde tout le reste d'AppKit (bords, zoom, plein ecran, glisser natif et rangement par le systeme).
-//
-// ⚠️ macOS SEULEMENT. Tout le contenu est sous garde : sous Windows et Linux, inclure cet en-tete ne produit RIEN, et
-//    les appelants (le kit) n'appellent ces fonctions que sous `NKENTSEU_PLATFORM_MACOS`. Windows ne change donc pas
-//    d'un caractere apres le preprocesseur ; Linux non plus.
-// ⚠️ PAS DANS NkWindow.h : cet en-tete est inclus par tout le depot ; y declarer trois fonctions aurait fait
-//    reconstruire toutes les applications, sous Windows aussi, pour des declarations que Windows ne voit pas.
-// =============================================================================
 #include "NKPlatform/NkPlatformDetect.h"
 
 #if defined(NKENTSEU_PLATFORM_MACOS)

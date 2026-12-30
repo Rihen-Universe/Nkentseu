@@ -1,18 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkAndroidDropTarget.h
  * @brief Façade Android de la cible de glisser-déposer.
+ * @details Android drag and drop target facade
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKANDROIDDROPTARGET_H__
 #define __NKENTSEU_NKWINDOW_NKANDROIDDROPTARGET_H__
-// =============================================================================
-// NkAndroidDropTarget.h - Android drag and drop target facade
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 

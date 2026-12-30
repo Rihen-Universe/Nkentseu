@@ -1,46 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkLauncher.h
+ * @brief Lancement portable du navigateur ou de l'explorateur du système : URL, fichier, dossier.
+ * @details API portable pour lancer le navigateur / explorateur du systeme sur :
+ *            - une URL (https://...)
+ *            - un fichier (ouvrir avec l'app par defaut)
+ *            - un dossier (ouvrir dans l'explorateur)
+ *
+ *          Implementations par plateforme :
+ *            Windows    : ShellExecuteA(NULL, "open", url, NULL, NULL, SW_SHOWNORMAL)
+ *            Linux      : system("xdg-open ...")
+ *            macOS      : system("open ...")
+ *            Android    : Intent.ACTION_VIEW via JNI (utilise nk_android_global_app)
+ *            iOS        : UIApplication openURL (Obj-C, branche via .mm)
+ *            Emscripten : EM_ASM(window.open(...))
+ *
+ *          Toutes les methodes retournent true si l'invocation systeme a ete declenchee
+ *          avec succes (n'attend pas la reponse du navigateur). false si erreur (URL
+ *          nulle, plateforme non supportee, JNI rate, etc.).
+ *
+ *          Securite : aucune validation ni sanitization de l'URL -- l'appelant est
+ *          responsable de fournir une URL "trustworthy" (jamais une string venant
+ *          directement d'un user-input non valide, pour eviter command injection sur
+ *          Linux/macOS qui passent par system()).
+ * @ingroup NKWindow
+ * @note Aucune validation de l'URL : l'appelant fournit une valeur de confiance (risque d'injection de commande sous
+ *       Linux et macOS, qui passent par system()).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKLAUNCHER_H__
 #define __NKENTSEU_NKWINDOW_NKLAUNCHER_H__
-
-// =============================================================================
-// NkLauncher.h
-// -----------------------------------------------------------------------------
-// API portable pour lancer le navigateur / explorateur du systeme sur :
-//   - une URL (https://...)
-//   - un fichier (ouvrir avec l'app par defaut)
-//   - un dossier (ouvrir dans l'explorateur)
-//
-// Implementations par plateforme :
-//   Windows    : ShellExecuteA(NULL, "open", url, NULL, NULL, SW_SHOWNORMAL)
-//   Linux      : system("xdg-open ...")
-//   macOS      : system("open ...")
-//   Android    : Intent.ACTION_VIEW via JNI (utilise nk_android_global_app)
-//   iOS        : UIApplication openURL (Obj-C, branche via .mm)
-//   Emscripten : EM_ASM(window.open(...))
-//
-// Toutes les methodes retournent true si l'invocation systeme a ete declenchee
-// avec succes (n'attend pas la reponse du navigateur). false si erreur (URL
-// nulle, plateforme non supportee, JNI rate, etc.).
-//
-// Securite : aucune validation ni sanitization de l'URL -- l'appelant est
-// responsable de fournir une URL "trustworthy" (jamais une string venant
-// directement d'un user-input non valide, pour eviter command injection sur
-// Linux/macOS qui passent par system()).
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-
-/**
- * @file NkLauncher.h
- * @brief Lancement portable du navigateur ou de l'explorateur du système : URL, fichier, dossier.
- * @ingroup NKWindow
- * @note Aucune validation de l'URL : l'appelant fournit une valeur de confiance (risque d'injection de commande sous
- * Linux et macOS, qui passent par system()).
- */
 
 namespace nkentseu {
 

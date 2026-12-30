@@ -1,10 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkXLibEventSystem.cpp
-// Implementation XLib des methodes platform-specifiques de NkEventSystem.
-// =============================================================================
+/**
+ * @file NkXLibEventSystem.cpp
+ * @brief Implementation XLib des methodes platform-specifiques de NkEventSystem.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

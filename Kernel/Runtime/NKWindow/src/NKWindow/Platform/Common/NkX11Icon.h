@@ -1,35 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkX11Icon.h
+ * @brief L'icone de la fenetre au format _NET_WM_ICON (EWMH), pour XLib ET XCB.
+ * @details POURQUOI CE FICHIER EXISTE (08/10) : aucun des deux dorsaux X11 ne posait
+ *          d'icone. `NkWindowConfig::iconPath` y etait ignore en silence -- Win32 prend
+ *          l'icone embarquee dans l'exe, Cocoa et le Web lisent le fichier -- et NKCode
+ *          Linux n'avait rien dans la barre des taches.
+ *
+ *          ⚠️ LE FORMAT, ECRIT UNE SEULE FOIS POUR LES DEUX DORSAUX. _NET_WM_ICON est un
+ *             tableau de CARDINAUX 32 bits : pour chaque taille, `largeur`, `hauteur`,
+ *             puis largeur x hauteur pixels 0xAARRGGBB -- alpha en octet de poids fort,
+ *             NON premultiplie, lignes du HAUT vers le bas. Nos images sont en RGBA8 par
+ *             octets : la permutation se fait ICI et nulle part ailleurs. Deux copies de
+ *             cette boucle finiraient par ne plus dire la meme chose.
+ *
+ *          ⚠️ CE QUE LES DEUX DORSAUX NE PARTAGENT PAS, et qui reste chez eux :
+ *             Xlib veut un tableau de `long` pour un format « 32 » (8 octets sous LP64),
+ *             XCB veut de vrais mots de 32 bits. Passer ce tableau-ci tel quel a
+ *             XChangeProperty lirait un mot sur deux.
+ *
+ *          Temoin : Kernel/Runtime/NKWindow/tests/test_icon_x11.cpp (une image dont
+ *          chaque pixel se calcule, relue par XGetWindowProperty).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKX11ICON_H__
 #define __NKENTSEU_NKWINDOW_NKX11ICON_H__
-
-// =============================================================================
-// NkX11Icon.h
-// L'icone de la fenetre au format _NET_WM_ICON (EWMH), pour XLib ET XCB.
-//
-// POURQUOI CE FICHIER EXISTE (08/10) : aucun des deux dorsaux X11 ne posait
-// d'icone. `NkWindowConfig::iconPath` y etait ignore en silence -- Win32 prend
-// l'icone embarquee dans l'exe, Cocoa et le Web lisent le fichier -- et NKCode
-// Linux n'avait rien dans la barre des taches.
-//
-// ⚠️ LE FORMAT, ECRIT UNE SEULE FOIS POUR LES DEUX DORSAUX. _NET_WM_ICON est un
-//    tableau de CARDINAUX 32 bits : pour chaque taille, `largeur`, `hauteur`,
-//    puis largeur x hauteur pixels 0xAARRGGBB -- alpha en octet de poids fort,
-//    NON premultiplie, lignes du HAUT vers le bas. Nos images sont en RGBA8 par
-//    octets : la permutation se fait ICI et nulle part ailleurs. Deux copies de
-//    cette boucle finiraient par ne plus dire la meme chose.
-//
-// ⚠️ CE QUE LES DEUX DORSAUX NE PARTAGENT PAS, et qui reste chez eux :
-//    Xlib veut un tableau de `long` pour un format « 32 » (8 octets sous LP64),
-//    XCB veut de vrais mots de 32 bits. Passer ce tableau-ci tel quel a
-//    XChangeProperty lirait un mot sur deux.
-//
-// Temoin : Kernel/Runtime/NKWindow/tests/test_icon_x11.cpp (une image dont
-// chaque pixel se calcule, relue par XGetWindowProperty).
-// =============================================================================
 
 #include "NKWindow/Core/NkWindowConfig.h"
 #include "NKContainers/Sequential/NkVector.h"

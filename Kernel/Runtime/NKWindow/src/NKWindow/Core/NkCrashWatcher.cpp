@@ -1,15 +1,14 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkCrashSentinel.cpp
-// -----------------------------------------------------------------------------
-// Le COMPAGNON (`--nk-vigie`) : le meme executable, lance d'avance par NkCrash::Activer. Il attend la fin
-// du processus, lit son code de sortie, et lit la pile de l'EXTERIEUR quand le processus malade le demande
-// (la section partagee dit le code et l'adresse du contexte). Puis il ecrit un rapport et ouvre une petite
-// fenetre. Rien ne part par le reseau, aucun vidage memoire, dbghelp est charge a la demande (aucun lien).
-// Windows : ce fichier. Ailleurs : un repli qui rend faux.
-// =============================================================================
+/**
+ * @file NkCrashWatcher.cpp
+ * @brief NkCrashSentinel.cpp
+ * @details Le COMPAGNON (`--nk-vigie`) : le meme executable, lance d'avance par NkCrash::Activer. Il attend la fin
+ *          du processus, lit son code de sortie, et lit la pile de l'EXTERIEUR quand le processus malade le demande
+ *          (la section partagee dit le code et l'adresse du contexte). Puis il ecrit un rapport et ouvre une petite
+ *          fenetre. Rien ne part par le reseau, aucun vidage memoire, dbghelp est charge a la demande (aucun lien).
+ *          Windows : ce fichier. Ailleurs : un repli qui rend faux.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkCrash.h"
 #include "NKPlatform/NkPlatformDetect.h"

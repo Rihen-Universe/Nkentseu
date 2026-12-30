@@ -1,18 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkAndroidGamepad.h
  * @brief Gamepads Android, lus par les événements AInputEvent.
+ * @details Android gamepad backend via AInputEvent
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKANDROIDGAMEPAD_H__
 #define __NKENTSEU_NKWINDOW_NKANDROIDGAMEPAD_H__
-// =============================================================================
-// NkAndroidGamepad.h - Android gamepad backend via AInputEvent
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 

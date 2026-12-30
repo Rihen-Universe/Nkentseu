@@ -1,25 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-// =============================================================================
-// NkWayland.h
-// Point d'entrée Linux Wayland.
-//
-// Note : la connexion au compositeur (wl_display_connect) est établie
-// par fenêtre dans NkWaylandWindow.cpp — pas au niveau du point d'entrée.
-// Ce fichier vérifie seulement que WAYLAND_DISPLAY est définie et appelle nkmain().
-// =============================================================================
-
 /**
  * @file NkWayland.h
  * @brief Point d'entrée Linux Wayland : vérifie l'environnement Wayland (avec repli WSLg), démarre le runtime et
- * appelle nkmain().
+ *        appelle nkmain().
+ * @details Note : la connexion au compositeur (wl_display_connect) est établie
+ *          par fenêtre dans NkWaylandWindow.cpp — pas au niveau du point d'entrée.
+ *          Ce fichier vérifie seulement que WAYLAND_DISPLAY est définie et appelle nkmain().
  * @ingroup NKWindow
  * @note La connexion au compositeur (wl_display_connect) est établie par fenêtre dans NkWaylandWindow.cpp, pas ici : ce
- * fichier vérifie seulement que WAYLAND_DISPLAY et XDG_RUNTIME_DIR désignent un socket existant.
+ *       fichier vérifie seulement que WAYLAND_DISPLAY et XDG_RUNTIME_DIR désignent un socket existant.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKWindow/Core/NkEntry.h"
 

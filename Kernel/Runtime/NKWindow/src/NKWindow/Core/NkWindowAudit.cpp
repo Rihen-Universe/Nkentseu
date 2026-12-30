@@ -1,11 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkWindowAudit.cpp
-//
-// Voir NkWindowAudit.h pour le pourquoi. Ici, le comment.
-// =============================================================================
+/**
+ * @file NkWindowAudit.cpp
+ * @brief Voir NkWindowAudit.h pour le pourquoi. Ici, le comment.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

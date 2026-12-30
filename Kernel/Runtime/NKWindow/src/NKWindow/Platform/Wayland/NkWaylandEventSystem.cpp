@@ -1,15 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkWaylandEventSystem.cpp
-// Wayland-specific implementation of NkEventSystem methods.
-//
-// Ajouts par rapport à la version précédente :
-//   - UpdateCursor()           : applique ShowMouse() dans OnPointerEnter/Motion
-//   - mPendingSizeRelease      : relâche les contraintes après SetSize manuel
-//   - mPendingResize           : émet NkWindowResizeEvent + redimensionne le SHM buffer
-// =============================================================================
+/**
+ * @file NkWaylandEventSystem.cpp
+ * @brief Wayland-specific implementation of NkEventSystem methods.
+ * @details Ajouts par rapport à la version précédente :
+ *          - UpdateCursor()           : applique ShowMouse() dans OnPointerEnter/Motion
+ *          - mPendingSizeRelease      : relâche les contraintes après SetSize manuel
+ *          - mPendingResize           : émet NkWindowResizeEvent + redimensionne le SHM buffer
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

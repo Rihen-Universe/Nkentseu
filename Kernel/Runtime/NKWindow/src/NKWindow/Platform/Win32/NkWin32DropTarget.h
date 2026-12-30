@@ -1,35 +1,29 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
+﻿/**
  * @file NkWin32DropTarget.h
  * @brief Cible de glisser-déposer OLE (IDropTarget) pour Win32 : fichiers et texte.
+ * @details Point 6 appliqué :
+ *            OleInitialize / OleUninitialize sont retirés de cette classe.
+ *            Ils sont désormais gérés une seule fois par NkSystem::Initialise()
+ *            et NkSystem::Close(), avant/après toute création de fenêtre.
+ *
+ *            Le constructeur appelle uniquement RegisterDragDrop.
+ *            Le destructeur appelle uniquement RevokeDragDrop.
+ *
+ *          Usage :
+ *            // NkSystem::Initialise() a déjà appelé OleInitialize
+ *            auto* dt = new NkWin32DropTarget(hwnd);
+ *            dt->SetDropFileCallback(...);
+ *            // ...
+ *            // NkSystem::Close() appellera OleUninitialize
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKWIN32DROPTARGET_H__
 #define __NKENTSEU_NKWINDOW_NKWIN32DROPTARGET_H__
-
-// =============================================================================
-// NkWin32DropTarget.h
-// IDropTarget COM pour Win32 — Drag & Drop OLE (fichiers + texte).
-//
-// Point 6 appliqué :
-//   OleInitialize / OleUninitialize sont retirés de cette classe.
-//   Ils sont désormais gérés une seule fois par NkSystem::Initialise()
-//   et NkSystem::Close(), avant/après toute création de fenêtre.
-//
-//   Le constructeur appelle uniquement RegisterDragDrop.
-//   Le destructeur appelle uniquement RevokeDragDrop.
-//
-// Usage :
-//   // NkSystem::Initialise() a déjà appelé OleInitialize
-//   auto* dt = new NkWin32DropTarget(hwnd);
-//   dt->SetDropFileCallback(...);
-//   // ...
-//   // NkSystem::Close() appellera OleUninitialize
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 

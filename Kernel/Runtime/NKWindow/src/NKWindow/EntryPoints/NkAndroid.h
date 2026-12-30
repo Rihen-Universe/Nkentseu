@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-// =============================================================================
-// NkAndroid.h
-// Android NDK entry point.
-// =============================================================================
-
 /**
  * @file NkAndroid.h
  * @brief Point d'entrée Android (NDK) : android_main attend la fenêtre, lit le nom du paquet par JNI, fixe HOME,
- * démarre le runtime et appelle nkmain().
+ *        démarre le runtime et appelle nkmain().
  * @ingroup NKWindow
  * @note args ne contient que le nom du paquet : Android ne transmet aucun argument utilisateur (voir
- * NkEntryState::GetArgs).
+ *       NkEntryState::GetArgs).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKWindow/Core/NkEntry.h"
 #include "NKLogger/NkLog.h"

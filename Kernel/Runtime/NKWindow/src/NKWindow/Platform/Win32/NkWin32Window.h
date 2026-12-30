@@ -1,16 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkWin32Window.h
+ * @brief Win32 platform data for NkWindow (data only, no methods)
+ * @details Point 2 : les globals HWND→NkWindow* sont désormais static dans le .cpp.
+ *          Ce header n'expose que les fonctions d'accès — aucun extern visible.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKWIN32WINDOW_H__
 #define __NKENTSEU_NKWINDOW_NKWIN32WINDOW_H__
-// =============================================================================
-// NkWin32Window.h — Win32 platform data for NkWindow (data only, no methods)
-//
-// Point 2 : les globals HWND→NkWindow* sont désormais static dans le .cpp.
-// Ce header n'expose que les fonctions d'accès — aucun extern visible.
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 

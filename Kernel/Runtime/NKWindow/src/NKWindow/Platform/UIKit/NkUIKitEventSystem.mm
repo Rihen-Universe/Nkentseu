@@ -1,17 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkUIKitEventSystem.mm
-// Implémentation UIKit (iOS) des méthodes platform-spécifiques de NkEventSystem.
-//
-// Sur iOS, les événements tactiles et de cycle de vie sont délivrés via
-// UIKit à travers UIViewController / AppDelegate. PumpOS() traite la
-// RunLoop CFRunLoop pour pomper les événements en attente.
-//
-// Les événements touch sont produits par NkUIKitWindow via une UIView dédiée
-// déléguées et injectées dans NkEventSystem via EnqueuePublic().
-// =============================================================================
+/**
+ * @file NkUIKitEventSystem.mm
+ * @brief Implémentation UIKit (iOS) des méthodes platform-spécifiques de NkEventSystem.
+ * @details Sur iOS, les événements tactiles et de cycle de vie sont délivrés via
+ *          UIKit à travers UIViewController / AppDelegate. PumpOS() traite la
+ *          RunLoop CFRunLoop pour pomper les événements en attente.
+ *
+ *          Les événements touch sont produits par NkUIKitWindow via une UIView dédiée
+ *          déléguées et injectées dans NkEventSystem via EnqueuePublic().
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #import <UIKit/UIKit.h>
 #import <Foundation/Foundation.h>

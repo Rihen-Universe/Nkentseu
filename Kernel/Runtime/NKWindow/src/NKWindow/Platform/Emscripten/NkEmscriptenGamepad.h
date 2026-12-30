@@ -1,18 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkEmscriptenGamepad.h
  * @brief Gamepads WASM, lus par `navigator.getGamepads()`.
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKEMSCRIPTENGAMEPAD_H__
 #define __NKENTSEU_NKWINDOW_NKEMSCRIPTENGAMEPAD_H__
-// =============================================================================
-// NkEmscriptenGamepad.h - WASM gamepad backend via navigator.getGamepads()
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 

@@ -1,18 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkAndroidEventSystem.h
  * @brief Données Android du système d'événements (NkEventSystem) : des données seulement.
+ * @details Android platform data for NkEventSystem (data only)
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKANDROIDEVENTSYSTEM_H__
 #define __NKENTSEU_NKWINDOW_NKANDROIDEVENTSYSTEM_H__
-// =============================================================================
-// NkAndroidEventSystem.h — Android platform data for NkEventSystem (data only)
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 

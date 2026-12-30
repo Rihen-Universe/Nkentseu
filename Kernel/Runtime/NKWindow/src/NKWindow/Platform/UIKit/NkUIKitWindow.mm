@@ -1,10 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkUIKitWindow.mm
-// UIKit implementation of NkWindow without PIMPL.
-// =============================================================================
+/**
+ * @file NkUIKitWindow.mm
+ * @brief UIKit implementation of NkWindow without PIMPL.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #import <UIKit/UIKit.h>
 #import <QuartzCore/CAMetalLayer.h>

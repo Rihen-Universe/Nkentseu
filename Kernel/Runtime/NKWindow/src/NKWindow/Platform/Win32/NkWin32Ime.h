@@ -1,40 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkWin32Ime.h
  * @brief La composition IME sous Win32 (IMM32) : lire la chaîne en cours et son curseur, placer la fenêtre des
- * candidats.
+ *        candidats.
+ * @details Caracteristiques :
+ *            - IMM32 est charge DYNAMIQUEMENT (LoadLibrary + GetProcAddress), comme
+ *              XInput dans NkWin32Gamepad.h : aucun `imm32` a ajouter au lien de
+ *              NKWindow, donc aucune application a relier. Sans la DLL, tout rend
+ *              « rien » et la saisie ordinaire (WM_CHAR) continue.
+ *            - L'etat par fenetre (zone de saisie, composition dessinee par
+ *              l'application) vit dans des PROPRIETES du HWND, pas dans NkWindowData :
+ *              meme raison que la brosse de fond (NkWin32Window.h), l'agencement de
+ *              NkWindowData doit rester stable entre unites de compilation.
+ *            - NkWin32ImeConvert est PURE (UTF-16 -> UTF-8 et curseur UTF-16 -> code
+ *              points) : c'est elle que le banc eprouve, sans IME installe.
+ *
+ *          ⚠️ PAR DEFAUT, RIEN NE CHANGE A L'ECRAN : l'IME garde SA fenetre de
+ *             composition, et le texte valide arrive toujours par WM_CHAR. Les
+ *             evenements NkTextCompositionEvent sont EN PLUS. Une application qui
+ *             dessine elle-meme la composition (NKGui) le demande par
+ *             NkWindow::SetImeInlineComposition(true) ; alors seulement la fenetre de
+ *             composition de l'IME est masquee.
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-//
-// NkWin32Ime.h
-// =============================================================================
-// Description :
-//   La composition IME sous Win32 (IMM32) : lire la chaine en cours et son
-//   curseur, et dire a l'IME OU ouvrir sa fenetre de candidats.
-//
-// Caracteristiques :
-//   - IMM32 est charge DYNAMIQUEMENT (LoadLibrary + GetProcAddress), comme
-//     XInput dans NkWin32Gamepad.h : aucun `imm32` a ajouter au lien de
-//     NKWindow, donc aucune application a relier. Sans la DLL, tout rend
-//     « rien » et la saisie ordinaire (WM_CHAR) continue.
-//   - L'etat par fenetre (zone de saisie, composition dessinee par
-//     l'application) vit dans des PROPRIETES du HWND, pas dans NkWindowData :
-//     meme raison que la brosse de fond (NkWin32Window.h), l'agencement de
-//     NkWindowData doit rester stable entre unites de compilation.
-//   - NkWin32ImeConvert est PURE (UTF-16 -> UTF-8 et curseur UTF-16 -> code
-//     points) : c'est elle que le banc eprouve, sans IME installe.
-//
-// ⚠️ PAR DEFAUT, RIEN NE CHANGE A L'ECRAN : l'IME garde SA fenetre de
-//    composition, et le texte valide arrive toujours par WM_CHAR. Les
-//    evenements NkTextCompositionEvent sont EN PLUS. Une application qui
-//    dessine elle-meme la composition (NKGui) le demande par
-//    NkWindow::SetImeInlineComposition(true) ; alors seulement la fenetre de
-//    composition de l'IME est masquee.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #pragma once
 

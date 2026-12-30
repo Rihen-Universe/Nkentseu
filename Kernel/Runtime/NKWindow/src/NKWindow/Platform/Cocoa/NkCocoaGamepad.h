@@ -1,18 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkCocoaGamepad.h
  * @brief Gamepads macOS (Cocoa).
+ * @details Cocoa gamepad backend
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKCOCOAGAMEPAD_H__
 #define __NKENTSEU_NKWINDOW_NKCOCOAGAMEPAD_H__
-// =============================================================================
-// NkCocoaGamepad.h - Cocoa gamepad backend
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 

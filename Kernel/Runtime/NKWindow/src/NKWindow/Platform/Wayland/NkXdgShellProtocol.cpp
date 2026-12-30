@@ -1,14 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkXdgShellProtocol.cpp
-// Thin C++ wrapper that compiles the wayland-scanner-generated
-// xdg-shell-protocol.c into the NKWindow C++ project.
-//
-// extern "C" ensures exported symbols (xdg_wm_base_interface, etc.) have
-// C linkage so they match the declarations in xdg-shell-client-protocol.h.
-// =============================================================================
+/**
+ * @file NkXdgShellProtocol.cpp
+ * @brief Thin C++ wrapper that compiles the wayland-scanner-generated
+ *        xdg-shell-protocol.c into the NKWindow C++ project.
+ * @details extern "C" ensures exported symbols (xdg_wm_base_interface, etc.) have
+ *          C linkage so they match the declarations in xdg-shell-client-protocol.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

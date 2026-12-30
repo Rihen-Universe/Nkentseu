@@ -1,28 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_ime_win32.cpp
-//
-// La composition IME sous Win32, eprouvee SANS IME installe et SANS toucher au
-// clavier du poste : les messages sont POSES dans la file de NOTRE fenetre
-// (PostMessageW vers un HWND de ce processus), jamais injectes dans la session.
-//
-// PRE-ENREGISTREMENT (ecrit avant le premier chiffre) :
-//   (i1)  conversion : « abc » curseur 2 -> « abc », curseur 2 ; « にほん »
-//         -> 9 octets UTF-8, curseur 3 ; un emoji (DEUX unites UTF-16)
-//         compte pour UN code point : curseur UTF-16 3 -> 2
-//   (i2)  conversion tronquee : jamais au milieu d'un caractere
-//   (i3)  une fenetre de ce processus recoit START / COMPOSITION / END poses
-//         dans sa file : trois NkTextCompositionEvent, DEBUT, MISE A JOUR, FIN,
-//         dans cet ordre, avec l'identifiant de la fenetre
-//   (i4)  WM_CHAR en deux demi-codes (D83D, DE00) : UN NkTextInputEvent,
-//         U+1F600 ; (i4n) un « a » ordinaire reste un « a »
-//   (i5)  SetImeInlineComposition : faux par defaut, vrai quand on le demande,
-//         faux quand on le retire
-//   (i6)  emballage des coordonnees de la zone : l'aller-retour garde les
-//         negatifs
-// =============================================================================
+/**
+ * @file test_ime_win32.cpp
+ * @brief La composition IME sous Win32, eprouvee SANS IME installe et SANS toucher au
+ *        clavier du poste : les messages sont POSES dans la file de NOTRE fenetre
+ *        (PostMessageW vers un HWND de ce processus), jamais injectes dans la session.
+ * @details PRE-ENREGISTREMENT (ecrit avant le premier chiffre) :
+ *          (i1)  conversion : « abc » curseur 2 -> « abc », curseur 2 ; « にほん »
+ *                -> 9 octets UTF-8, curseur 3 ; un emoji (DEUX unites UTF-16)
+ *                compte pour UN code point : curseur UTF-16 3 -> 2
+ *          (i2)  conversion tronquee : jamais au milieu d'un caractere
+ *          (i3)  une fenetre de ce processus recoit START / COMPOSITION / END poses
+ *                dans sa file : trois NkTextCompositionEvent, DEBUT, MISE A JOUR, FIN,
+ *                dans cet ordre, avec l'identifiant de la fenetre
+ *          (i4)  WM_CHAR en deux demi-codes (D83D, DE00) : UN NkTextInputEvent,
+ *                U+1F600 ; (i4n) un « a » ordinaire reste un « a »
+ *          (i5)  SetImeInlineComposition : faux par defaut, vrai quand on le demande,
+ *                faux quand on le retire
+ *          (i6)  emballage des coordonnees de la zone : l'aller-retour garde les
+ *                negatifs
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

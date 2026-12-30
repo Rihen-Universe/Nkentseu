@@ -1,9 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkWESystem.cpp â€” cycle de vie global + registre des fenÃªtres
-// =============================================================================
+/**
+ * @file NkWESystem.cpp
+ * @brief cycle de vie global + registre des fenÃªtres
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkWESystem.h"
 #include "NKTime/NkChrono.h"

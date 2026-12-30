@@ -1,22 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_winrt_gamepad.cpp
-//
-// Le backend Windows.Gaming.Input (celui de NkUWPGamepad), COMPILE ET EXECUTE
-// sous Windows de bureau : la meme API y repond. Aucune manette n'est exigee ;
-// s'il y en a une de branchee, le banc dit combien il en voit.
-//
-// PRE-ENREGISTREMENT (ecrit avant le premier chiffre) :
-//   (w1)  la table : A + haut de la croix + epaule droite, gachette gauche 0,7,
-//         stick gauche (-0,5 ; 0,25) -> Sud, croix haut (et son axe a +1),
-//         RB, LT numerique ; Est, RT numerique relaches ; les axes recopies
-//   (w2)  Init repond sous Windows 10+ ; trois Poll ne cassent rien ; au plus
-//         8 manettes ; un indice hors plage rend une manette debranchee ; une
-//         vibration sur un emplacement vide ne casse rien
-//   (w3)  derriere un vrai NkGamepadSystem : pret, et PollGamepads tourne
-// =============================================================================
+/**
+ * @file test_winrt_gamepad.cpp
+ * @brief Le backend Windows.Gaming.Input (celui de NkUWPGamepad), COMPILE ET EXECUTE
+ *        sous Windows de bureau : la meme API y repond. Aucune manette n'est exigee ;
+ *        s'il y en a une de branchee, le banc dit combien il en voit.
+ * @details PRE-ENREGISTREMENT (ecrit avant le premier chiffre) :
+ *          (w1)  la table : A + haut de la croix + epaule droite, gachette gauche 0,7,
+ *                stick gauche (-0,5 ; 0,25) -> Sud, croix haut (et son axe a +1),
+ *                RB, LT numerique ; Est, RT numerique relaches ; les axes recopies
+ *          (w2)  Init repond sous Windows 10+ ; trois Poll ne cassent rien ; au plus
+ *                8 manettes ; un indice hors plage rend une manette debranchee ; une
+ *                vibration sur un emplacement vide ne casse rien
+ *          (w3)  derriere un vrai NkGamepadSystem : pret, et PollGamepads tourne
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

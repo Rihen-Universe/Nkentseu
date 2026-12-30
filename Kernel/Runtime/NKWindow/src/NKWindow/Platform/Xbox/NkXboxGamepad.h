@@ -1,18 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkXboxGamepad.h
  * @brief Gamepads Xbox (version de repli sûre).
+ * @details Xbox gamepad backend (safe fallback implementation)
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKXBOXGAMEPAD_H__
 #define __NKENTSEU_NKWINDOW_NKXBOXGAMEPAD_H__
-// =============================================================================
-// NkXboxGamepad.h - Xbox gamepad backend (safe fallback implementation)
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 

@@ -1,17 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkXCBWindow.cpp — XCB implementation of NkWindow (sans PIMPL)
-//
-// Pattern identique à NkWin32Window.cpp / NkXLibWindow.cpp :
-//   - NkWindow porte ses données natives dans mData (NkXCBWindow.h).
-//   - Connexion xcb_connection_t partagée entre toutes les fenêtres.
-//   - Registre xcb_window_t → NkWindow* (statique, invisible à l'extérieur).
-//   - Fonctions d'accès NkXCBFindWindow / NkXCBRegisterWindow /
-//     NkXCBUnregisterWindow pour NkXCBEventSystem.cpp.
-//   - Synchronisation complète entre mData et mConfig (v2)
-// =============================================================================
+/**
+ * @file NkXCBWindow.cpp
+ * @brief XCB implementation of NkWindow (sans PIMPL)
+ * @details Pattern identique à NkWin32Window.cpp / NkXLibWindow.cpp :
+ *          - NkWindow porte ses données natives dans mData (NkXCBWindow.h).
+ *          - Connexion xcb_connection_t partagée entre toutes les fenêtres.
+ *          - Registre xcb_window_t → NkWindow* (statique, invisible à l'extérieur).
+ *          - Fonctions d'accès NkXCBFindWindow / NkXCBRegisterWindow /
+ *            NkXCBUnregisterWindow pour NkXCBEventSystem.cpp.
+ *          - Synchronisation complète entre mData et mConfig (v2)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

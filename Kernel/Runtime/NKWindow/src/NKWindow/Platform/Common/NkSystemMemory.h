@@ -1,28 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkSystemMemory.h
  * @brief Aides pour libérer la mémoire allouée par les API système (OS, pilotes) : jamais avec le NkFree de NKMemory.
+ * @details Helpers de liberation de memoire allouee par les API SYSTEME (OS / drivers).
+ *
+ *          ATTENTION : ces helpers NE doivent PAS utiliser nkentseu::memory::NkFree.
+ *          La memoire qu'ils liberent provient des bibliotheques natives (Xlib, libxcb,
+ *          xkbcommon, ...) et DOIT etre rendue avec le free natif correspondant. Utiliser
+ *          NkFree ici corromprait le tas (la memoire n'a jamais ete prise au pool NKMemory).
+ *
+ *          Le but est uniquement de CENTRALISER et NOMMER ces frees systeme pour qu'aucun
+ *          XFree()/free() nu ne traine disperse dans les backends.
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKSYSTEMMEMORY_H__
 #define __NKENTSEU_NKWINDOW_NKSYSTEMMEMORY_H__
-
-// =============================================================================
-// NkSystemMemory.h
-// Helpers de liberation de memoire allouee par les API SYSTEME (OS / drivers).
-//
-// ATTENTION : ces helpers NE doivent PAS utiliser nkentseu::memory::NkFree.
-// La memoire qu'ils liberent provient des bibliotheques natives (Xlib, libxcb,
-// xkbcommon, ...) et DOIT etre rendue avec le free natif correspondant. Utiliser
-// NkFree ici corromprait le tas (la memoire n'a jamais ete prise au pool NKMemory).
-//
-// Le but est uniquement de CENTRALISER et NOMMER ces frees systeme pour qu'aucun
-// XFree()/free() nu ne traine disperse dans les backends.
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKCore/NkTypes.h"

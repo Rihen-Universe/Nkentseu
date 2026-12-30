@@ -1,22 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_bindings_text.cpp
-//
-// Les commandes decrites par du TEXTE, et non par un fichier : NKEvent ne lit
-// aucun fichier et ne doit pas commencer. L'application apporte le contenu,
-// d'ou elle veut, et convertit son propre format si elle en a un.
-//
-// Ce que ces tests fixent :
-//   - le format « action/axis nom code [option] » est lu correctement,
-//   - une ligne fautive est REFUSEE et dit son numero, jamais avalee,
-//   - une action ou un axe non declare AVANT le chargement est refuse : c'est
-//     le code du jeu qui decide ce qui existe, le fichier ne decide que des
-//     touches,
-//   - l'aller-retour ecriture puis relecture ne perd rien,
-//   - Clear() vide tout, pour changer de scene.
-// =============================================================================
+/**
+ * @file test_bindings_text.cpp
+ * @brief Les commandes decrites par du TEXTE, et non par un fichier : NKEvent ne lit
+ *        aucun fichier et ne doit pas commencer. L'application apporte le contenu,
+ *        d'ou elle veut, et convertit son propre format si elle en a un.
+ * @details Ce que ces tests fixent :
+ *          - le format « action/axis nom code [option] » est lu correctement,
+ *          - une ligne fautive est REFUSEE et dit son numero, jamais avalee,
+ *          - une action ou un axe non declare AVANT le chargement est refuse : c'est
+ *            le code du jeu qui decide ce qui existe, le fichier ne decide que des
+ *            touches,
+ *          - l'aller-retour ecriture puis relecture ne perd rien,
+ *          - Clear() vide tout, pour changer de scene.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

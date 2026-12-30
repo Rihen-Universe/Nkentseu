@@ -1,21 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkXLibEventSystem.h
  * @brief Données XLib du système d'événements (NkEventSystem).
+ * @details XLib platform data for NkEventSystem
+ *
+ *          Pattern aligned with Win32 header:
+ *          - platform-specific event state is owned by NkEventSystem::mData.
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKXLIBEVENTSYSTEM_H__
 #define __NKENTSEU_NKWINDOW_NKXLIBEVENTSYSTEM_H__
-// =============================================================================
-// NkXLibEventSystem.h - XLib platform data for NkEventSystem
-//
-// Pattern aligned with Win32 header:
-// - platform-specific event state is owned by NkEventSystem::mData.
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 

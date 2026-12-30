@@ -1,23 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkXLibInput.h
+ * @brief LE TEXTE TAPE SOUS X11 : accents, touches mortes, œ (21/10).
+ * @details Rodolf : « pourquoi on ne peut pas ecrire dans NKCode en utilisant des accents ? ». Sous
+ *          Linux, le dorsal XLib (le defaut) lisait la frappe par XLookupString : du Latin-1 seulement
+ *          (pas de « œ », pas de « € »), AUCUNE touche morte (« ^ » puis « e » donnait « e »), et seul le
+ *          premier octet partait. Ici : la methode de saisie d'Xlib (XOpenIM, un XIC par fenetre),
+ *          XFilterEvent pour les touches mortes et la touche Compose, et Xutf8LookupString, qui rend de
+ *          l'UTF-8 ; chaque point de code devient un NkTextInputEvent. Sans methode de saisie (serveur
+ *          sans locale prise en charge), le repli est XLookupString, comme avant, mais tous ses octets.
+ *          Aucune dependance hors de Xlib : un banc l'eprouve seul, sous Xvfb, disposition francaise
+ *          (Applications/NKCode/tools/banc_saisie_x11.sh).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKXLIBINPUT_H__
 #define __NKENTSEU_NKWINDOW_NKXLIBINPUT_H__
-// =============================================================================
-// NkXLibInput.h : LE TEXTE TAPE SOUS X11 : accents, touches mortes, œ (21/10).
-//
-// Rodolf : « pourquoi on ne peut pas ecrire dans NKCode en utilisant des accents ? ». Sous
-// Linux, le dorsal XLib (le defaut) lisait la frappe par XLookupString : du Latin-1 seulement
-// (pas de « œ », pas de « € »), AUCUNE touche morte (« ^ » puis « e » donnait « e »), et seul le
-// premier octet partait. Ici : la methode de saisie d'Xlib (XOpenIM, un XIC par fenetre),
-// XFilterEvent pour les touches mortes et la touche Compose, et Xutf8LookupString, qui rend de
-// l'UTF-8 ; chaque point de code devient un NkTextInputEvent. Sans methode de saisie (serveur
-// sans locale prise en charge), le repli est XLookupString, comme avant, mais tous ses octets.
-// Aucune dependance hors de Xlib : un banc l'eprouve seul, sous Xvfb, disposition francaise
-// (Applications/NKCode/tools/banc_saisie_x11.sh).
-// =============================================================================
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 

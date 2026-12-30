@@ -1,20 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-// =============================================================================
-// NkXbox.h - Point d'entree Xbox.
-//
-// Variante separee du backend UWP pur pour permettre des implementations
-// distinctes (GameCore/GDK, XDK legacy, etc.).
-// =============================================================================
-
 /**
  * @file NkXbox.h
  * @brief Point d'entrée Xbox : variante séparée du dorsal UWP pur, pour des implémentations distinctes (GameCore et
- * GDK, XDK historique).
+ *        GDK, XDK historique).
+ * @details Variante separee du backend UWP pur pour permettre des implementations
+ *          distinctes (GameCore/GDK, XDK legacy, etc.).
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKPlatform/NkPlatformDetect.h"
 

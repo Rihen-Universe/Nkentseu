@@ -1,16 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkXCBEventSystem.cpp Ã¢â‚¬â€ XCB implementation of platform-specific methods
-//
-// MÃƒÂ©thodes implÃƒÂ©mentÃƒÂ©es ici :
-//   Init, Shutdown (cross-plat dans NkEventSystem.cpp), PumpOS, GetPlatformName
-//
-// Pattern identique ÃƒÂ  NkWin32EventSystem.cpp :
-//   PumpOS() pompe les ÃƒÂ©vÃƒÂ©nements XCB et appelle Enqueue(evt, winId)
-//   qui gÃƒÂ¨re le ring buffer, les prioritÃƒÂ©s et les callbacks.
-// =============================================================================
+/**
+ * @file NkXCBEventSystem.cpp
+ * @brief NkXCBEventSystem.cpp Ã¢â‚¬â€ XCB implementation of platform-specific methods
+ * @details MÃƒÂ©thodes implÃƒÂ©mentÃƒÂ©es ici :
+ *            Init, Shutdown (cross-plat dans NkEventSystem.cpp), PumpOS, GetPlatformName
+ *
+ *          Pattern identique ÃƒÂ  NkWin32EventSystem.cpp :
+ *            PumpOS() pompe les ÃƒÂ©vÃƒÂ©nements XCB et appelle Enqueue(evt, winId)
+ *            qui gÃƒÂ¨re le ring buffer, les prioritÃƒÂ©s et les callbacks.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

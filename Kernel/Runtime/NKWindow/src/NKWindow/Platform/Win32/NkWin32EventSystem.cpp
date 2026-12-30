@@ -1,18 +1,16 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkWin32EventSystem.cpp
-// Implémentation Win32 des méthodes platform-spécifiques de NkEventSystem.
-//
-// Points appliqués :
-//   Point 1 : NkWESystem::Events() remplace NkEventSystem::Instance()
-//   Point 2 : NkWin32FindWindow() remplace gNkWin32WindowMap direct
-//   Point 4 : WM_DESTROY conditionne PostQuitMessage au compte de fenêtres
-//             Chaque event porte son winId via Enqueue(evt, winId)
-//   Point 5 : Enqueue() (dans NkEventSystem) prend le winId — plus de
-//             SetWindowId séparé ici, tout est atomique dans Enqueue
-// =============================================================================
+﻿/**
+ * @file NkWin32EventSystem.cpp
+ * @brief Implémentation Win32 des méthodes platform-spécifiques de NkEventSystem.
+ * @details Points appliqués :
+ *          Point 1 : NkWESystem::Events() remplace NkEventSystem::Instance()
+ *          Point 2 : NkWin32FindWindow() remplace gNkWin32WindowMap direct
+ *          Point 4 : WM_DESTROY conditionne PostQuitMessage au compte de fenêtres
+ *                    Chaque event porte son winId via Enqueue(evt, winId)
+ *          Point 5 : Enqueue() (dans NkEventSystem) prend le winId — plus de
+ *                    SetWindowId séparé ici, tout est atomique dans Enqueue
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

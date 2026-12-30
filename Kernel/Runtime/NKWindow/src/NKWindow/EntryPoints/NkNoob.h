@@ -1,17 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-// =============================================================================
-// NkNoob.h — Point d'entrée générique (headless, tests, inconnu)
-// =============================================================================
-
 /**
  * @file NkNoob.h
  * @brief Point d'entrée générique (sans fenêtre, tests, plateforme inconnue) : démarre le runtime, appelle nkmain()
- * puis l'arrête.
+ *        puis l'arrête.
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKWindow/Core/NkEntry.h"
 #include "NKContainers/Sequential/NkVector.h"

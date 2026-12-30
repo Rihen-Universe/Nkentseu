@@ -1,26 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-// =============================================================================
-// NkAppleMobile.h
-// Point d'entrée iOS / tvOS / visionOS — côté C++ PUR.
-//
-// Tout l'Objective-C (UIApplication, délégué) vit dans NkAppleMobileMain.mm
-// (compilé par NKWindow) : ce header, inclus par le main.cpp C++ de chaque
-// application, ne fait que définir main() et déléguer. L'ancienne version
-// définissait le délégué UIKit ICI même → Foundation dans une unité C++ =
-// mur d'erreurs (révélé par le premier probe iOS en CI, 2026-08-11).
-// =============================================================================
-
 /**
  * @file NkAppleMobile.h
  * @brief Point d'entrée iOS, tvOS et visionOS, côté C++ pur : définit main() et délègue à NkAppleMobileRunApp.
+ * @details Tout l'Objective-C (UIApplication, délégué) vit dans NkAppleMobileMain.mm
+ *          (compilé par NKWindow) : ce header, inclus par le main.cpp C++ de chaque
+ *          application, ne fait que définir main() et déléguer. L'ancienne version
+ *          définissait le délégué UIKit ICI même → Foundation dans une unité C++ =
+ *          mur d'erreurs (révélé par le premier probe iOS en CI, 2026-08-11).
  * @ingroup NKWindow
  * @note Tout l'Objective-C (UIApplication, délégué) vit dans NkAppleMobileMain.mm, compilé par NKWindow ; le nom
- * d'application par défaut NK_APP_NAME est générique ("ios_app").
+ *       d'application par défaut NK_APP_NAME est générique ("ios_app").
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKWindow/Core/NkEntry.h"
 

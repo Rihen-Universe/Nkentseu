@@ -1,10 +1,9 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkNoopWindow.cpp
-// Headless/fallback implementation of NkWindow without PIMPL.
-// =============================================================================
+﻿/**
+ * @file NkNoopWindow.cpp
+ * @brief Headless/fallback implementation of NkWindow without PIMPL.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

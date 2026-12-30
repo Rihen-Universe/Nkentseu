@@ -1,25 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkHarmonyEventSystem.h
  * @brief Données HarmonyOS du système d'événements (NkEventSystem) : des données seulement.
+ * @details HarmonyOS platform data for NkEventSystem (data only)
+ *
+ *          Miroir de NkAndroidEventSystem.h adapté à HarmonyOS.
+ *
+ *          Sur HarmonyOS, les événements tactiles et de cycle de vie de surface
+ *          arrivent via les callbacks OH_NativeXComponent_Callback et
+ *          OH_NativeXComponent_MouseEvent_Callback enregistrés au démarrage
+ *          de la NativeAbility.
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKHARMONYEVENTSYSTEM_H__
 #define __NKENTSEU_NKWINDOW_NKHARMONYEVENTSYSTEM_H__
-// =============================================================================
-// NkHarmonyEventSystem.h — HarmonyOS platform data for NkEventSystem (data only)
-//
-// Miroir de NkAndroidEventSystem.h adapté à HarmonyOS.
-//
-// Sur HarmonyOS, les événements tactiles et de cycle de vie de surface
-// arrivent via les callbacks OH_NativeXComponent_Callback et
-// OH_NativeXComponent_MouseEvent_Callback enregistrés au démarrage
-// de la NativeAbility.
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 

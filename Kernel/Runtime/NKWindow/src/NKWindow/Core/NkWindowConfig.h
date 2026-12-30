@@ -1,31 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkWindowConfig.h
+ * @brief Configuration de création d'une fenêtre : position, taille, comportement, apparence, identité, mobile et web.
+ * @details Changement par rapport à la version précédente :
+ *          → Ajout du champ `surfaceHints` (NkSurfaceHints).
+ *            Ce champ est optionnel. Laisser vide pour Vulkan, DirectX, Metal,
+ *            Software, EGL. Rempli automatiquement par
+ *            NkGraphicsContextFactory::PrepareWindowConfig() pour OpenGL/GLX.
+ * @ingroup NKWindow
+ * @note Explication détaillée : Docs/reference/fr/NKWindow/NkWindowConfig.md.
+ * @note La taille est toujours la zone client ; la position est toujours le coin haut-gauche de la fenêtre, cadre
+ *       compris.
+ * @note Tous les réglages ne sont pas tenus par tous les dorsaux : un réglage demandé et non tenu sort au journal en
+ *       refus nommé (voir NkWindowAudit.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKWINDOWCONFIG_H__
 #define __NKENTSEU_NKWINDOW_NKWINDOWCONFIG_H__
-// =============================================================================
-// NkWindowConfig.h
-// Configuration de création de fenêtre.
-//
-// Changement par rapport à la version précédente :
-//   → Ajout du champ `surfaceHints` (NkSurfaceHints).
-//     Ce champ est optionnel. Laisser vide pour Vulkan, DirectX, Metal,
-//     Software, EGL. Rempli automatiquement par
-//     NkGraphicsContextFactory::PrepareWindowConfig() pour OpenGL/GLX.
-// =============================================================================
-
-/**
- * @file NkWindowConfig.h
- * @brief Configuration de création d'une fenêtre : position, taille, comportement, apparence, identité, mobile et web.
- * @ingroup NKWindow
- * @note Explication détaillée : Docs/reference/fr/NKWindow/NkWindowConfig.md.
- * @note La taille est toujours la zone client ; la position est toujours le coin haut-gauche de la fenêtre, cadre
- * compris.
- * @note Tous les réglages ne sont pas tenus par tous les dorsaux : un réglage demandé et non tenu sort au journal en
- * refus nommé (voir NkWindowAudit.h).
- */
 
 #include "NkTypes.h"
 #include "NKEvent/NkSafeArea.h"

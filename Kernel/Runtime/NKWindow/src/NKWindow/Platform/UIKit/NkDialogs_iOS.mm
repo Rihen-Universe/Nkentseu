@@ -1,17 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkDialogs_iOS.mm
-// Implémentation UIKit des dialogues natifs iOS :
-//   - OpenMessageBox            -> UIAlertController
-//   - OpenFileDialogAsync       -> UIDocumentPickerViewController (import)
-//   - OpenFolderDialogAsync     -> UIDocumentPickerViewController (open folder)
-//   - SaveFileDialogAsync       -> chemin Documents (sandbox) + extension
-//
-// iOS présente ses pickers de façon ASYNCHRONE : seules les variantes *Async
-// sont réelles ; les versions synchrones restent des stubs (cf NkDialogs.cpp).
-// =============================================================================
+/**
+ * @file NkDialogs_iOS.mm
+ * @brief Implémentation UIKit des dialogues natifs iOS :
+ *        - OpenMessageBox            -> UIAlertController
+ *        - OpenFileDialogAsync       -> UIDocumentPickerViewController (import)
+ *        - OpenFolderDialogAsync     -> UIDocumentPickerViewController (open folder)
+ *        - SaveFileDialogAsync       -> chemin Documents (sandbox) + extension
+ * @details iOS présente ses pickers de façon ASYNCHRONE : seules les variantes *Async
+ *          sont réelles ; les versions synchrones restent des stubs (cf NkDialogs.cpp).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 
 #if defined(NKENTSEU_PLATFORM_IOS)

@@ -1,40 +1,36 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSurfaceHint.h
+ * @brief Hints opaques transmis par NkWindowConfig avant la création de la fenêtre, puis recopiés dans NkSurfaceDesc.
+ * @details Hints opaques transmis dans NkWindowConfig AVANT la création de la fenêtre,
+ *          et retranscrits dans NkSurfaceDesc APRÈS pour que le contexte graphique
+ *          sache ce qui a été appliqué.
+ *
+ *          NkWindow ne sait PAS ce que ces hints signifient.
+ *          Il les transmet au backend platform (XLib, XCB…) qui les applique
+ *          de façon mécanique lors de XCreateWindow / SetPixelFormat.
+ *
+ *          Qui remplit les hints ?
+ *            → NkGraphicsContextFactory::PrepareWindowConfig()
+ *               appelé par l'utilisateur AVANT NkWindow::Create()
+ *
+ *          Qui consomme les hints ?
+ *            → NkXLibWindow.cpp / NkXCBWindow.cpp  (pour GlxVisualId)
+ *            → NkContext.cpp (OpenGL/GLX et OpenGL/EGL optionnel)
+ *
+ *          Les backends Vulkan/Metal/DirectX/Software restent surface-first
+ *          et n'ont pas besoin de hints pré-création.
+ * @ingroup NKWindow
+ * @note Exemple compilé : Docs/exemples/Runtime/NKWindow/surface_et_reglages.cpp.
+ * @note NkWindow ne sait pas ce que ces hints signifient : il les transmet au dorsal de plateforme (XLib, XCB), qui les
+ *       applique mécaniquement.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKSURFACEHINT_H__
 #define __NKENTSEU_NKWINDOW_NKSURFACEHINT_H__
-// =============================================================================
-// NkSurfaceHint.h
-// Hints opaques transmis dans NkWindowConfig AVANT la création de la fenêtre,
-// et retranscrits dans NkSurfaceDesc APRÈS pour que le contexte graphique
-// sache ce qui a été appliqué.
-//
-// NkWindow ne sait PAS ce que ces hints signifient.
-// Il les transmet au backend platform (XLib, XCB…) qui les applique
-// de façon mécanique lors de XCreateWindow / SetPixelFormat.
-//
-// Qui remplit les hints ?
-//   → NkGraphicsContextFactory::PrepareWindowConfig()
-//      appelé par l'utilisateur AVANT NkWindow::Create()
-//
-// Qui consomme les hints ?
-//   → NkXLibWindow.cpp / NkXCBWindow.cpp  (pour GlxVisualId)
-//   → NkContext.cpp (OpenGL/GLX et OpenGL/EGL optionnel)
-//
-// Les backends Vulkan/Metal/DirectX/Software restent surface-first
-// et n'ont pas besoin de hints pré-création.
-// =============================================================================
-
-/**
- * @file NkSurfaceHint.h
- * @brief Hints opaques transmis par NkWindowConfig avant la création de la fenêtre, puis recopiés dans NkSurfaceDesc.
- * @ingroup NKWindow
- * @note Exemple compilé : Docs/exemples/Runtime/NKWindow/surface_et_reglages.cpp.
- * @note NkWindow ne sait pas ce que ces hints signifient : il les transmet au dorsal de plateforme (XLib, XCB), qui les
- * applique mécaniquement.
- */
 
 #include "NkTypes.h" // uint32, uintptr (= uintptr_t)
 #include "NKContainers/CacheFriendly/NkArray.h"

@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkWindowTextInput.cpp
-// =============================================================================
-// Description :
-//   NkWindow::SetTextInputArea et SetImeInlineComposition : dire a l'IME ou
-//   se trouve le champ, et qui dessine la composition.
-//
-// Caracteristiques :
-//   - Win32 : IMM32, charge dynamiquement (NkWin32Ime.h). L'etat vit dans des
-//     proprietes du HWND, relues par NkWin32EventSystem a chaque message IME.
-//   - Ailleurs : un REFUS NOMME, une seule fois, et jamais un silence. Ce que
-//     chaque dorsal devrait appeler est ecrit dans le refus lui-meme.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkWindowTextInput.cpp
+ * @brief NkWindow::SetTextInputArea et SetImeInlineComposition : dire a l'IME ou
+ *        se trouve le champ, et qui dessine la composition.
+ * @details Caracteristiques :
+ *          - Win32 : IMM32, charge dynamiquement (NkWin32Ime.h). L'etat vit dans des
+ *            proprietes du HWND, relues par NkWin32EventSystem a chaque message IME.
+ *          - Ailleurs : un REFUS NOMME, une seule fois, et jamais un silence. Ce que
+ *            chaque dorsal devrait appeler est ecrit dans le refus lui-meme.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkWindowAudit.h"

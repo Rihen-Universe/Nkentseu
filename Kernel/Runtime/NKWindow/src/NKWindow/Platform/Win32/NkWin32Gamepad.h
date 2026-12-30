@@ -1,37 +1,33 @@
 ﻿/**
  * @file NkWin32Gamepad.h
  * @brief Gamepads Win32 : XInput et DirectInput ensemble.
+ * @details Backend gamepad Win32 — double backend XInput + DirectInput.
+ *
+ *          Stratégie :
+ *            1. XInput  — manettes Xbox (360 / One / Series). O(1), simple, limité à 4.
+ *            2. DirectInput — tout le reste (joysticks, volants, HOTAS, manettes HID
+ *               génériques). Utilisé uniquement pour les périphériques NON-XInput.
+ *
+ *          Détection XInput vs DirectInput :
+ *            On énumère les périphériques DirectInput. Pour chacun, on vérifie si son
+ *            VID/PID correspond à un contrôleur XInput connu (via le registre ou la
+ *            liste statique). Si oui, on le saute côté DirectInput : XInput s'en charge.
+ *
+ *          Slots :
+ *            [0..3]  → XInput (DWORD 0..3)
+ *            [4..NK_MAX_GAMEPADS-1] → DirectInput (ordre d'énumération)
+ *
+ *          Dépendances :
+ *            xinput.lib, dinput8.lib, dxguid.lib (via #pragma comment)
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKWIN32GAMEPAD_H__
 #define __NKENTSEU_NKWINDOW_NKWIN32GAMEPAD_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-
-// =============================================================================
-// NkWin32Gamepad.h
-// Backend gamepad Win32 — double backend XInput + DirectInput.
-//
-// Stratégie :
-//   1. XInput  — manettes Xbox (360 / One / Series). O(1), simple, limité à 4.
-//   2. DirectInput — tout le reste (joysticks, volants, HOTAS, manettes HID
-//      génériques). Utilisé uniquement pour les périphériques NON-XInput.
-//
-// Détection XInput vs DirectInput :
-//   On énumère les périphériques DirectInput. Pour chacun, on vérifie si son
-//   VID/PID correspond à un contrôleur XInput connu (via le registre ou la
-//   liste statique). Si oui, on le saute côté DirectInput : XInput s'en charge.
-//
-// Slots :
-//   [0..3]  → XInput (DWORD 0..3)
-//   [4..NK_MAX_GAMEPADS-1] → DirectInput (ordre d'énumération)
-//
-// Dépendances :
-//   xinput.lib, dinput8.lib, dxguid.lib (via #pragma comment)
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKCore/Text/NkSnprintf.h"

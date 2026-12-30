@@ -1,51 +1,48 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_input_map.cpp
-//
-// NkInputMap, le systeme d'entree configurable du noyau, eprouve SANS fenetre
-// ni materiel : les evenements sont construits a la main, les manettes sont
-// une manette de banc derriere un VRAI NkGamepadSystem.
-//
-// ⚠️ ICI ET PAS DANS NKEvent/tests, comme test_bindings_text.cpp : NkInputMap lit
-//    NkGamepadSystem, dont l'objet tire NkEventSystem, dont PumpOS vit dans
-//    NKWindow. NKEvent_Tests ne lie pas NKWindow ; NKWindow_Tests, si.
-//
-// PRE-ENREGISTREMENT (ecrit avant le premier chiffre) :
-//   (m1)  types : bouton 0/1 ; axe 1D composite Q/D -> -1, 0 (les deux), +1 ;
-//         axe 2D composite ZQSD en diagonale -> longueur 1 (pas 1,414)
-//   (m2)  stick 2D, zone morte radiale 0,2 : (0,1 ; 0,1) -> 0 ; (0,6 ; 0) -> 0,5 ;
-//         (0,25 ; 0,05) garde un Y non nul, que l'axiale annule
-//   (m3)  modificateurs : echelle 2 bornee a 1 ; inversion ; permutation (une
-//         touche vers le Y d'un axe 2D) ; courbe 2 (0,5 -> 0,25) ; lissage de
-//         constante t : apres une image de t, 1 - e^-1 (0,632)
-//   (m4)  declencheurs : presse (une image), relache (une image au lacher),
-//         maintenu:0,5 (rien a 0,4 s, oui a 0,5 s), tape:0,25 (appui court ->
-//         une impulsion ; appui long -> rien), double:0,3
-//   (m5)  accord Ctrl+S -> Enregistrer, et S seul -> Reculer ; Ctrl+S ne fait
-//         PAS reculer (la touche seule est bloquee par l'accord)
-//   (m6)  contextes : Menu (10, consomme) prend Haut ; Jeu (0) ne le voit plus ;
-//         Menu eteint -> Jeu le retrouve ; (m6b) un contexte qui TRAVERSE ne
-//         reserve rien
-//   (m7)  deux joueurs : manette 1 -> joueur 2 seul ; le clavier refuse par le
-//         joueur 2 ; NkInputPlayers : la manette 2 qui presse Start rejoint le
-//         premier joueur sans manette
-//   (m8)  capture : Espace devient K ; Echap annule ; une PARTIE de composite ;
-//         un bouton de manette qui VIENT d'etre enfonce
-//   (m9)  texte : Save -> Load dans une carte neuve -> meme texte, memes
-//         valeurs ; (m9n) cinq lignes fautives refusees AVEC leur numero, les
-//         bonnes appliquees
-//   (m10) rappels : DEBUT une fois, EN COURS chaque image, FIN une fois ;
-//         ReleaseAll donne la FIN tout de suite
-//   (m11) souris : deplacement cumule sur l'image puis 0 ; molette
-//   (m12) doigt : zone bouton ; joystick flottant (+60 px -> X 1, 30 px haut ->
-//         Y +0,5)
-//   (m13) gestes : balayage droite -> une impulsion ; pincer -> somme des
-//         variations
-//   (m14) une action SANS liaison posee par programme survit a Update ; liee,
-//         elle est recalculee
-// =============================================================================
+/**
+ * @file test_input_map.cpp
+ * @brief NkInputMap, le systeme d'entree configurable du noyau, eprouve SANS fenetre
+ *        ni materiel : les evenements sont construits a la main, les manettes sont
+ *        une manette de banc derriere un VRAI NkGamepadSystem.
+ * @details ⚠️ ICI ET PAS DANS NKEvent/tests, comme test_bindings_text.cpp : NkInputMap lit
+ *             NkGamepadSystem, dont l'objet tire NkEventSystem, dont PumpOS vit dans
+ *             NKWindow. NKEvent_Tests ne lie pas NKWindow ; NKWindow_Tests, si.
+ *
+ *          PRE-ENREGISTREMENT (ecrit avant le premier chiffre) :
+ *            (m1)  types : bouton 0/1 ; axe 1D composite Q/D -> -1, 0 (les deux), +1 ;
+ *                  axe 2D composite ZQSD en diagonale -> longueur 1 (pas 1,414)
+ *            (m2)  stick 2D, zone morte radiale 0,2 : (0,1 ; 0,1) -> 0 ; (0,6 ; 0) -> 0,5 ;
+ *                  (0,25 ; 0,05) garde un Y non nul, que l'axiale annule
+ *            (m3)  modificateurs : echelle 2 bornee a 1 ; inversion ; permutation (une
+ *                  touche vers le Y d'un axe 2D) ; courbe 2 (0,5 -> 0,25) ; lissage de
+ *                  constante t : apres une image de t, 1 - e^-1 (0,632)
+ *            (m4)  declencheurs : presse (une image), relache (une image au lacher),
+ *                  maintenu:0,5 (rien a 0,4 s, oui a 0,5 s), tape:0,25 (appui court ->
+ *                  une impulsion ; appui long -> rien), double:0,3
+ *            (m5)  accord Ctrl+S -> Enregistrer, et S seul -> Reculer ; Ctrl+S ne fait
+ *                  PAS reculer (la touche seule est bloquee par l'accord)
+ *            (m6)  contextes : Menu (10, consomme) prend Haut ; Jeu (0) ne le voit plus ;
+ *                  Menu eteint -> Jeu le retrouve ; (m6b) un contexte qui TRAVERSE ne
+ *                  reserve rien
+ *            (m7)  deux joueurs : manette 1 -> joueur 2 seul ; le clavier refuse par le
+ *                  joueur 2 ; NkInputPlayers : la manette 2 qui presse Start rejoint le
+ *                  premier joueur sans manette
+ *            (m8)  capture : Espace devient K ; Echap annule ; une PARTIE de composite ;
+ *                  un bouton de manette qui VIENT d'etre enfonce
+ *            (m9)  texte : Save -> Load dans une carte neuve -> meme texte, memes
+ *                  valeurs ; (m9n) cinq lignes fautives refusees AVEC leur numero, les
+ *                  bonnes appliquees
+ *            (m10) rappels : DEBUT une fois, EN COURS chaque image, FIN une fois ;
+ *                  ReleaseAll donne la FIN tout de suite
+ *            (m11) souris : deplacement cumule sur l'image puis 0 ; molette
+ *            (m12) doigt : zone bouton ; joystick flottant (+60 px -> X 1, 30 px haut ->
+ *                  Y +0,5)
+ *            (m13) gestes : balayage droite -> une impulsion ; pincer -> somme des
+ *                  variations
+ *            (m14) une action SANS liaison posee par programme survit a Update ; liee,
+ *                  elle est recalculee
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

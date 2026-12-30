@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkWindowFiles.cpp — Fichiers du presse-papiers et glisser vers l'exterieur : REPLI des plateformes sans dorsal dedie.
-//   Win32 desktop : Platform/Win32/NkWin32Files.cpp (CF_HDROP, DoDragDrop). Ici, une liste INTERNE a l'application
-//   (copier / couper / coller de fichiers dans l'application) ; le glisser vers l'exterieur n'existe pas (rend faux,
-//   l'appelant le dit).
-// =============================================================================
+/**
+ * @file NkWindowFiles.cpp
+ * @brief Fichiers du presse-papiers et glisser vers l'exterieur : REPLI des plateformes sans dorsal dedie.
+ * @details Win32 desktop : Platform/Win32/NkWin32Files.cpp (CF_HDROP, DoDragDrop). Ici, une liste INTERNE a l'application
+ *          (copier / couper / coller de fichiers dans l'application) ; le glisser vers l'exterieur n'existe pas (rend faux,
+ *          l'appelant le dit).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKWindow/Core/NkWindow.h"
 
 #if !(defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX))

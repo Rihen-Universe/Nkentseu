@@ -1,6 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkEvent.h
+ * @brief En-tête maître : inclut tout le système d'événements de NKEvent pour NKWindow.
+ * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKEVENT_H__
@@ -26,12 +31,6 @@
 //       }
 //   }
 // =============================================================================
-
-/**
- * @file NkEvent.h
- * @brief En-tête maître : inclut tout le système d'événements de NKEvent pour NKWindow.
- * @ingroup NKWindow
- */
 
 #include "NKEvent/NkEvent.h"		 // Base abstraite + énumérations fondamentales
 #include "NKEvent/NkWindowEvent.h"	 // Fenêtre  (create/close/resize/dpi/thème…)

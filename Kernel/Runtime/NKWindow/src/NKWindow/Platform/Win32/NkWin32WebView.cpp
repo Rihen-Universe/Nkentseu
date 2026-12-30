@@ -1,16 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkWin32WebView.cpp — WEBVIEW2 SOUS WINDOWS, derriere NkWebView (05/11).
-//
-// Le SDK (en-tete WebView2.h, BSD-3, third_party/WebView2) donne les interfaces COM ; la BIBLIOTHEQUE n'est PAS liee :
-// WebView2Loader.dll se charge par LoadLibrary (a cote de l'executable, ou par NK_WEBVIEW2_LOADER). Rien de Windows ni
-// de COM ne sort de ce fichier.
-//
-// UN ETAT PARTAGE COMPTE (Impl) : chaque rappel COM tient une reference. Fermer() le marque mort et relache la vue ; un
-// rappel qui arrive apres ne touche plus rien.
-// =============================================================================
+/**
+ * @file NkWin32WebView.cpp
+ * @brief WEBVIEW2 SOUS WINDOWS, derriere NkWebView (05/11).
+ * @details Le SDK (en-tete WebView2.h, BSD-3, third_party/WebView2) donne les interfaces COM ; la BIBLIOTHEQUE n'est PAS liee :
+ *          WebView2Loader.dll se charge par LoadLibrary (a cote de l'executable, ou par NK_WEBVIEW2_LOADER). Rien de Windows ni
+ *          de COM ne sort de ce fichier.
+ *
+ *          UN ETAT PARTAGE COMPTE (Impl) : chaque rappel COM tient une reference. Fermer() le marque mort et relache la vue ; un
+ *          rappel qui arrive apres ne touche plus rien.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)

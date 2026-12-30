@@ -1,16 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkCocoaMain.mm — le point d'entrée macOS, côté Objective-C++.
-//
-// POURQUOI ce fichier : NkCocoa.h définissait NSApplication + délégué + main()
-// EN OBJECTIVE-C DANS UN HEADER, inclus par le main.cpp (C++ pur) de chaque
-// application → Foundation entrait dans une unité C++ et explosait (révélé par
-// la première CI macOS, 2026-08-11). Même doctrine que NkMetalContext : tout
-// l'ObjC vit dans un .mm compilé par NKWindow ; le header ne fait que
-// déléguer (NkCocoaRunApp).
-// =============================================================================
+/**
+ * @file NkCocoaMain.mm
+ * @brief le point d'entrée macOS, côté Objective-C++.
+ * @details POURQUOI ce fichier : NkCocoa.h définissait NSApplication + délégué + main()
+ *          EN OBJECTIVE-C DANS UN HEADER, inclus par le main.cpp (C++ pur) de chaque
+ *          application → Foundation entrait dans une unité C++ et explosait (révélé par
+ *          la première CI macOS, 2026-08-11). Même doctrine que NkMetalContext : tout
+ *          l'ObjC vit dans un .mm compilé par NKWindow ; le header ne fait que
+ *          déléguer (NkCocoaRunApp).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

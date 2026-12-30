@@ -1,13 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUIKitWindow.h
+ * @brief UIKit (iOS/tvOS) platform data for NkWindow (data only)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKUIKITWINDOW_H__
 #define __NKENTSEU_NKWINDOW_NKUIKITWINDOW_H__
-// =============================================================================
-// NkUIKitWindow.h - UIKit (iOS/tvOS) platform data for NkWindow (data only)
-// =============================================================================
 
 #ifdef __OBJC__
 #import <UIKit/UIKit.h>

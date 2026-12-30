@@ -1,22 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkXLibWindow.h
  * @brief Données XLib de la fenêtre (NkWindow) : des données seulement, aucune méthode.
+ * @details XLib platform data for NkWindow (data only, no methods)
+ *
+ *          Pattern aligned with Win32/XCB:
+ *          - Native data lives in NkWindow::mData.
+ *          - Backend window registry is hidden in .cpp and exposed via helper functions.
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKXLIBWINDOW_H__
 #define __NKENTSEU_NKWINDOW_NKXLIBWINDOW_H__
-// =============================================================================
-// NkXLibWindow.h - XLib platform data for NkWindow (data only, no methods)
-//
-// Pattern aligned with Win32/XCB:
-// - Native data lives in NkWindow::mData.
-// - Backend window registry is hidden in .cpp and exposed via helper functions.
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/Core/NkSurfaceHint.h"

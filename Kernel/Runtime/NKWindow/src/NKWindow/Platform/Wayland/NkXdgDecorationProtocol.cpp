@@ -1,11 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkXdgDecorationProtocol.cpp
-// Thin C++ wrapper that compiles the wayland-scanner-generated
-// xdg-decoration-protocol.c into the NKWindow C++ project.
-// =============================================================================
+/**
+ * @file NkXdgDecorationProtocol.cpp
+ * @brief Thin C++ wrapper that compiles the wayland-scanner-generated
+ *        xdg-decoration-protocol.c into the NKWindow C++ project.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 

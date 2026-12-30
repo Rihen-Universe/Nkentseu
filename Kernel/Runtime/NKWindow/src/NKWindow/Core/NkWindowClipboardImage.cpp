@@ -1,21 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkWindowClipboardImage.cpp — Presse-papiers IMAGE : FALLBACK multiplateforme.
-//   Même philosophie que NkWindowClipboard.cpp (texte) : Win32 desktop fournit
-//   la vraie implementation OS (CF_DIBV5/CF_DIB) dans
-//   Platform/Win32/NkWin32Window.cpp ; ce fichier fournit un presse-papiers
-//   IMAGE interne a l'application pour toutes les autres plateformes ->
-//   copier/coller d'images intra-app fonctionne partout, sans exception de
-//   link. TODO (ROADMAP « Fenetre discrete / presse-papiers ») : impl OS
-//   reelles — X11 CLIPBOARD cible image/png (exige la boucle de selection),
-//   NSPasteboard (NSPasteboardTypePNG/TIFF), wl_data_device.
-//
-//   Guard : on exclut UNIQUEMENT le desktop Win32 (meme expression que
-//   NkWindowCursor.cpp) — UWP/Xbox recoivent donc ce fallback au lieu d'un
-//   trou de link.
-// =============================================================================
+/**
+ * @file NkWindowClipboardImage.cpp
+ * @brief Presse-papiers IMAGE : FALLBACK multiplateforme.
+ * @details Même philosophie que NkWindowClipboard.cpp (texte) : Win32 desktop fournit
+ *          la vraie implementation OS (CF_DIBV5/CF_DIB) dans
+ *          Platform/Win32/NkWin32Window.cpp ; ce fichier fournit un presse-papiers
+ *          IMAGE interne a l'application pour toutes les autres plateformes ->
+ *          copier/coller d'images intra-app fonctionne partout, sans exception de
+ *          link. TODO (ROADMAP « Fenetre discrete / presse-papiers ») : impl OS
+ *          reelles — X11 CLIPBOARD cible image/png (exige la boucle de selection),
+ *          NSPasteboard (NSPasteboardTypePNG/TIFF), wl_data_device.
+ *
+ *          Guard : on exclut UNIQUEMENT le desktop Win32 (meme expression que
+ *          NkWindowCursor.cpp) — UWP/Xbox recoivent donc ce fallback au lieu d'un
+ *          trou de link.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKWindow/Core/NkWindow.h"
 
 #include <cstdio> // (25/09) le refus nomme se LIT dans le journal

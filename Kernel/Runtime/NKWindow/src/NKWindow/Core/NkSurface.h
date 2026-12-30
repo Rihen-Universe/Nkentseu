@@ -1,35 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-// =============================================================================
-// NkSurface.h
-// Descripteur de surface natif retourné par NkWindow::GetSurfaceDesc().
-//
-// Ce struct est le SEUL point de contact entre NkWindow et les backends
-// graphiques. NkWindow ne sait pas qui le consomme.
-//
-// Suffisance par API :
-//   OpenGL/WGL  (Windows)  : hwnd + hinstance          → GetDC(hwnd)
-//   OpenGL/GLX  (XLib)     : display + window + screen + appliedHints
-//   OpenGL/GLX  (XCB)      : connection + window + screen + appliedHints
-//   OpenGL/EGL  (Wayland)  : display(wl) + surface(wl)
-//   OpenGL/EGL  (Android)  : nativeWindow (ANativeWindow*)
-//   OpenGL/EGL  (HarmonyOS): ohNativeWindow (OHNativeWindow*)
-//                            → même API EGL que Android, format RGBA8888
-//   OpenGL/WebGL(WASM)     : canvasId
-//   Vulkan                 : tous les handles natifs suffisent
-//   Metal                  : view + metalLayer
-//   DirectX 11/12          : hwnd + hinstance
-//   Software               : tous (pixel buffer géré par le contexte)
-// =============================================================================
-
 /**
  * @file NkSurface.h
  * @brief Descripteur de surface natif rendu par NkWindow::GetSurfaceDesc().
+ * @details Ce struct est le SEUL point de contact entre NkWindow et les backends
+ *          graphiques. NkWindow ne sait pas qui le consomme.
+ *
+ *          Suffisance par API :
+ *            OpenGL/WGL  (Windows)  : hwnd + hinstance          → GetDC(hwnd)
+ *            OpenGL/GLX  (XLib)     : display + window + screen + appliedHints
+ *            OpenGL/GLX  (XCB)      : connection + window + screen + appliedHints
+ *            OpenGL/EGL  (Wayland)  : display(wl) + surface(wl)
+ *            OpenGL/EGL  (Android)  : nativeWindow (ANativeWindow*)
+ *            OpenGL/EGL  (HarmonyOS): ohNativeWindow (OHNativeWindow*)
+ *                                     → même API EGL que Android, format RGBA8888
+ *            OpenGL/WebGL(WASM)     : canvasId
+ *            Vulkan                 : tous les handles natifs suffisent
+ *            Metal                  : view + metalLayer
+ *            DirectX 11/12          : hwnd + hinstance
+ *            Software               : tous (pixel buffer géré par le contexte)
  * @ingroup NKWindow
  * @note C'est le seul point de contact entre la fenêtre et les dorsaux graphiques.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NkTypes.h"
 #include "NkSurfaceHint.h"

@@ -1,25 +1,21 @@
-// =============================================================================
-// NKWindow/Core/NkReducedSurface.h
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// (16/12/2026) UNE SURFACE PLUS PETITE QUE L'ÉCRAN, agrandie par le système (Android : le
-// compositeur, sans rien coûter à la carte graphique du jeu). Un téléphone modeste peint 0,44 fois les pixels d'un
-// écran de 1080 de large. L'application pose la règle AVANT de créer sa fenêtre ; toute la fenêtre parle alors en
-// pixels de la SURFACE : taille, touchers, zone sûre, densité, hauteur du clavier. Sans règle (le défaut), rien ne
-// change. Ailleurs qu'Android : sans effet. À réserver aux applications dont l'orientation est bloquée : une rotation
-// garderait les proportions d'avant.
+/**
+ * @file NkReducedSurface.h
+ * @brief Surface plus petite que l'écran, agrandie par le système (Android).
+ * @details (16/12/2026) UNE SURFACE PLUS PETITE QUE L'ÉCRAN, agrandie par le système (Android : le
+ *          compositeur, sans rien coûter à la carte graphique du jeu). Un téléphone modeste peint 0,44 fois les pixels d'un
+ *          écran de 1080 de large. L'application pose la règle AVANT de créer sa fenêtre ; toute la fenêtre parle alors en
+ *          pixels de la SURFACE : taille, touchers, zone sûre, densité, hauteur du clavier. Sans règle (le défaut), rien ne
+ *          change. Ailleurs qu'Android : sans effet. À réserver aux applications dont l'orientation est bloquée : une rotation
+ *          garderait les proportions d'avant.
+ * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKREDUCEDSURFACE_H__
 #define __NKENTSEU_NKWINDOW_NKREDUCEDSURFACE_H__
-
-/**
- * @file NkReducedSurface.h
- * @brief Surface plus petite que l'écran, agrandie par le système (Android).
- * @ingroup NKWindow
- */
 
 #include "NKCore/NkTypes.h"
 

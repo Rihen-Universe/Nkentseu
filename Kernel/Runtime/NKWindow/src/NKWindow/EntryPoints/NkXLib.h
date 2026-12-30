@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-// =============================================================================
-// NkXLib.h
-// Point d'entrée Linux Xlib.
-// =============================================================================
-
 /**
  * @file NkXLib.h
  * @brief Point d'entrée Linux Xlib : démarre le runtime, appelle nkmain() puis l'arrête.
  * @ingroup NKWindow
  * @note Le Display est ouvert paresseusement par NkWindow::Create() dans NkXLibWindow.cpp.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKWindow/Core/NkEntry.h"
 

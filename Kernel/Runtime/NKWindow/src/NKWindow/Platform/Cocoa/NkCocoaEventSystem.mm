@@ -1,17 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkCocoaEventSystem.mm
-// Implémentation Cocoa (macOS) des méthodes platform-spécifiques de NkEventSystem.
-//
-// Architecture Cocoa :
-//   PumpOS() pompe la queue NSApp via nextEventMatchingMask et appelle
-//   Enqueue(evt, winId) pour chaque événement trouvé.
-//
-// Les événements NSApp sont processés en @autoreleasepool pour éviter les
-// fuites mémoire Objective-C.
-// =============================================================================
+/**
+ * @file NkCocoaEventSystem.mm
+ * @brief Implémentation Cocoa (macOS) des méthodes platform-spécifiques de NkEventSystem.
+ * @details Architecture Cocoa :
+ *            PumpOS() pompe la queue NSApp via nextEventMatchingMask et appelle
+ *            Enqueue(evt, winId) pour chaque événement trouvé.
+ *
+ *          Les événements NSApp sont processés en @autoreleasepool pour éviter les
+ *          fuites mémoire Objective-C.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #import <Cocoa/Cocoa.h>
 

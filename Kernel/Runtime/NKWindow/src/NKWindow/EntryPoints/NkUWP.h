@@ -1,23 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-// =============================================================================
-// NkUWP.h - Point d'entree UWP pur (CoreApplication/CoreWindow).
-//
-// Expose une petite API runtime consommee par le backend UWP :
-//   NkUWPIsCoreWindowReady()
-//   NkUWPGetCoreWindowHandle()
-//   NkUWPPumpSystemEvents()
-// =============================================================================
-
 /**
  * @file NkUWP.h
  * @brief Point d'entrée UWP pur (CoreApplication et CoreWindow) et petite API runtime consommée par le dorsal UWP.
+ * @details Expose une petite API runtime consommee par le backend UWP :
+ *          NkUWPIsCoreWindowReady()
+ *          NkUWPGetCoreWindowHandle()
+ *          NkUWPPumpSystemEvents()
  * @ingroup NKWindow
  * @note Avec C++/WinRT, NkUWPView crée la CoreWindow et appelle nkmain() dans Run() ; sans lui, un repli compile mais
- * n'a pas de CoreWindow. NKENTSEU_UWP_RUNTIME_ONLY n'expose que l'API runtime, sans point d'entrée.
+ *       n'a pas de CoreWindow. NKENTSEU_UWP_RUNTIME_ONLY n'expose que l'API runtime, sans point d'entrée.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKPlatform/NkPlatformDetect.h"
 

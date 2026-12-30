@@ -1,12 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkWindowIdentity.cpp — voir NkWindowIdentity.h pour le pourquoi.
-// (19/11/2026, NKCode 1.7.0) Repris du commit c17d825d (branche famille/maj-capture-aumid), la partie identite
-// seule, relue : sans la bibliotheque standard (copies et recherches a la main, env::GetEnvVar), et une
-// contre-epreuve de banc (NK_NKWINDOW_MUTATION=identite-unique : l'identifiant unique d'avant, pour tous).
-// =============================================================================
+/**
+ * @file NkWindowIdentity.cpp
+ * @brief voir NkWindowIdentity.h pour le pourquoi.
+ * @details (19/11/2026, NKCode 1.7.0) Repris du commit c17d825d (branche famille/maj-capture-aumid), la partie identite
+ *          seule, relue : sans la bibliotheque standard (copies et recherches a la main, env::GetEnvVar), et une
+ *          contre-epreuve de banc (NK_NKWINDOW_MUTATION=identite-unique : l'identifiant unique d'avant, pour tous).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKPlatform/NkEnv.h"

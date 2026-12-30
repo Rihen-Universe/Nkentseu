@@ -1,36 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_icon_x11.cpp
-//
-// L'icone de la fenetre sous X11 (_NET_WM_ICON), eprouvee sur une image dont
-// CHAQUE pixel se calcule : l'attendu ne passe pas par le code qu'on eprouve.
-//
-// PRE-ENREGISTREMENT (ecrit avant le premier chiffre) :
-//   (x1) emballage : une image L x H donne L*H + 2 cardinaux ; les deux
-//        premiers sont L puis H ; le pixel (x, y) vaut 0xAARRGGBB -- alpha en
-//        poids fort, lignes du HAUT vers le bas
-//   (x2) deux images : emballees a la suite, dans l'ordre donne
-//   (x3) une image invalide (tampon trop court) est sautee, jamais lue
-//   (x4) plafond : l'image qui le depasse est laissee, la suivante, plus
-//        petite, est emballee quand meme
-//   (x5) [serveur X] une fenetre creee avec ces images porte _NET_WM_ICON, de
-//        type CARDINAL, format 32, et XGetWindowProperty en rend exactement
-//        les cardinaux de (x2)
-//   (x6) [serveur X] sans `iconImages`, la propriete N'EXISTE PAS : (x5) ne
-//        peut pas reussir sur une propriete que quelqu'un d'autre aurait posee
-//
-// (x5) et (x6) demandent un serveur X : `xvfb-run -a <le banc>`. La fenetre est
-// creee INVISIBLE (jamais affichee, elle ne prend le focus a personne).
-// ⚠️ SANS SERVEUR X CES DEUX CAS ECHOUENT, avec le motif. Un banc qui passerait
-//    vert faute d'ecran ne dirait rien de l'icone.
-//
-// Contre-epreuves (08/10, WSL clang 18, Xvfb) -- chacune fait echouer le banc :
-//   R et B echanges dans NkX11WrapIcons            -> (x1) a (x5)
-//   le tableau de uint32 passe tel quel a XChangeProperty -> (x5)
-//   l'appel NkXLibSetIcon retire de Create             -> (x5)
-// =============================================================================
+/**
+ * @file test_icon_x11.cpp
+ * @brief L'icone de la fenetre sous X11 (_NET_WM_ICON), eprouvee sur une image dont
+ *        CHAQUE pixel se calcule : l'attendu ne passe pas par le code qu'on eprouve.
+ * @details PRE-ENREGISTREMENT (ecrit avant le premier chiffre) :
+ *            (x1) emballage : une image L x H donne L*H + 2 cardinaux ; les deux
+ *                 premiers sont L puis H ; le pixel (x, y) vaut 0xAARRGGBB -- alpha en
+ *                 poids fort, lignes du HAUT vers le bas
+ *            (x2) deux images : emballees a la suite, dans l'ordre donne
+ *            (x3) une image invalide (tampon trop court) est sautee, jamais lue
+ *            (x4) plafond : l'image qui le depasse est laissee, la suivante, plus
+ *                 petite, est emballee quand meme
+ *            (x5) [serveur X] une fenetre creee avec ces images porte _NET_WM_ICON, de
+ *                 type CARDINAL, format 32, et XGetWindowProperty en rend exactement
+ *                 les cardinaux de (x2)
+ *            (x6) [serveur X] sans `iconImages`, la propriete N'EXISTE PAS : (x5) ne
+ *                 peut pas reussir sur une propriete que quelqu'un d'autre aurait posee
+ *
+ *          (x5) et (x6) demandent un serveur X : `xvfb-run -a <le banc>`. La fenetre est
+ *          creee INVISIBLE (jamais affichee, elle ne prend le focus a personne).
+ *          ⚠️ SANS SERVEUR X CES DEUX CAS ECHOUENT, avec le motif. Un banc qui passerait
+ *             vert faute d'ecran ne dirait rien de l'icone.
+ *
+ *          Contre-epreuves (08/10, WSL clang 18, Xvfb) -- chacune fait echouer le banc :
+ *            R et B echanges dans NkX11WrapIcons            -> (x1) a (x5)
+ *            le tableau de uint32 passe tel quel a XChangeProperty -> (x5)
+ *            l'appel NkXLibSetIcon retire de Create             -> (x5)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

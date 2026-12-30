@@ -1,13 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkCocoaWindow.h
+ * @brief Cocoa (macOS) platform data for NkWindow (data only)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKCOCOAWINDOW_H__
 #define __NKENTSEU_NKWINDOW_NKCOCOAWINDOW_H__
-// =============================================================================
-// NkCocoaWindow.h - Cocoa (macOS) platform data for NkWindow (data only)
-// =============================================================================
 
 #ifdef __OBJC__
 #import <AppKit/AppKit.h>

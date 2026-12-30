@@ -1,52 +1,47 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkContext.h
+ * @brief API de contexte graphique à la manière de GLFW et SDL : hints globaux, création, activation, échange des
+ *        tampons et chargeur de fonctions.
+ * @details API style GLFW/SDL pour gérer le contexte graphique depuis NKWindow.
+ *
+ *          Plateformes supportées :
+ *            Windows          → WGL (OpenGL natif)
+ *            Linux XLib/XCB   → GLX (OpenGL natif)
+ *            Wayland          → EGL (OpenGL ES ou OpenGL)
+ *            Android          → EGL (OpenGL ES uniquement)
+ *            HarmonyOS        → EGL (OpenGL ES uniquement, via OHNativeWindow)
+ *            macOS            → NSOpenGLContext / CGL (OpenGL legacy) ou Metal (surface-only)
+ *            iOS/tvOS/watchOS → EAGLContext (OpenGL ES 2/3) ou Metal (surface-only)
+ *            WebAssembly      → WebGL via Emscripten (OpenGL ES 2/3 émulé)
+ *
+ *          APIs "surface-only" (Vulkan, DX11/12, Metal, Software) :
+ *            → NkContextCreate réussit toujours, mode NK_ContextMode_Surface_Only
+ *            → Aucun contexte natif n'est créé — le backend RHI gère tout lui-même
+ *
+ *          Flux recommandé :
+ *            NkContextInit();
+ *            NkContextWindowHint(NK_ContextHint_API, NK_GraphicsApi_OpenGL);
+ *            NkContextApplyWindowHints(windowCfg);   // avant window.Create
+ *            window.Create(windowCfg);
+ *            NkContext ctx;
+ *            NkContextCreate(window, ctx);           // après Create
+ *            NkContextMakeCurrent(ctx);
+ *            gladLoadGLLoader(NkContextGetProcAddress);
+ * @ingroup NKWindow
+ * @note Contextes natifs : WGL (Windows), GLX (XLib et XCB), EGL (Wayland, Android, HarmonyOS), NSOpenGLContext ou CGL
+ *       (macOS), EAGLContext (iOS, tvOS, watchOS), WebGL via Emscripten.
+ * @note Les API sans contexte natif (Vulkan, DX11, DX12, Metal, Software) sont en mode surface seule : NkContextCreate
+ *       réussit toujours et le RHI gère tout lui-même.
+ * @note Flux recommandé : NkContextInit, NkContextWindowHint, NkContextApplyWindowHints avant Create, NkWindow::Create,
+ *       NkContextCreate, NkContextMakeCurrent, puis gladLoadGLLoader(NkContextGetProcAddress).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKCONTEXT_H__
 #define __NKENTSEU_NKWINDOW_NKCONTEXT_H__
-
-// =============================================================================
-// NkContext.h
-// API style GLFW/SDL pour gérer le contexte graphique depuis NKWindow.
-//
-// Plateformes supportées :
-//   Windows          → WGL (OpenGL natif)
-//   Linux XLib/XCB   → GLX (OpenGL natif)
-//   Wayland          → EGL (OpenGL ES ou OpenGL)
-//   Android          → EGL (OpenGL ES uniquement)
-//   HarmonyOS        → EGL (OpenGL ES uniquement, via OHNativeWindow)
-//   macOS            → NSOpenGLContext / CGL (OpenGL legacy) ou Metal (surface-only)
-//   iOS/tvOS/watchOS → EAGLContext (OpenGL ES 2/3) ou Metal (surface-only)
-//   WebAssembly      → WebGL via Emscripten (OpenGL ES 2/3 émulé)
-//
-// APIs "surface-only" (Vulkan, DX11/12, Metal, Software) :
-//   → NkContextCreate réussit toujours, mode NK_ContextMode_Surface_Only
-//   → Aucun contexte natif n'est créé — le backend RHI gère tout lui-même
-//
-// Flux recommandé :
-//   NkContextInit();
-//   NkContextWindowHint(NK_ContextHint_API, NK_GraphicsApi_OpenGL);
-//   NkContextApplyWindowHints(windowCfg);   // avant window.Create
-//   window.Create(windowCfg);
-//   NkContext ctx;
-//   NkContextCreate(window, ctx);           // après Create
-//   NkContextMakeCurrent(ctx);
-//   gladLoadGLLoader(NkContextGetProcAddress);
-// =============================================================================
-
-/**
- * @file NkContext.h
- * @brief API de contexte graphique à la manière de GLFW et SDL : hints globaux, création, activation, échange des
- * tampons et chargeur de fonctions.
- * @ingroup NKWindow
- * @note Contextes natifs : WGL (Windows), GLX (XLib et XCB), EGL (Wayland, Android, HarmonyOS), NSOpenGLContext ou CGL
- * (macOS), EAGLContext (iOS, tvOS, watchOS), WebGL via Emscripten.
- * @note Les API sans contexte natif (Vulkan, DX11, DX12, Metal, Software) sont en mode surface seule : NkContextCreate
- * réussit toujours et le RHI gère tout lui-même.
- * @note Flux recommandé : NkContextInit, NkContextWindowHint, NkContextApplyWindowHints avant Create, NkWindow::Create,
- * NkContextCreate, NkContextMakeCurrent, puis gladLoadGLLoader(NkContextGetProcAddress).
- */
 
 #include "NkTypes.h"
 #include "NkWindowConfig.h"

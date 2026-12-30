@@ -1,16 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkHarmonyWindow.cpp — NkWindow implementation for HarmonyOS (complète)
-// Supporte phone/tablet/PC 2in1 + orientation + safe area + clavier virtuel
-// =============================================================================
-
 /**
  * @file NkHarmonyWindow.cpp
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Implémentation de NkWindow pour HarmonyOS
  * @details Supporte phone/tablet/PC 2in1 + orientation + safe area + clavier virtuel
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #include "NKPlatform/NkPlatformDetect.h"

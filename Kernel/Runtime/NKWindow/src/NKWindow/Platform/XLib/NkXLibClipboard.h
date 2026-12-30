@@ -1,36 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkXLibClipboard.h
  * @brief Le presse-papiers X11 (sélection CLIPBOARD), avec Xlib seule.
+ * @details Un apprenant (Ubuntu 24.04, GNOME en session Wayland, NKCode 1.4.0) : « Ctrl+C et Ctrl+V ne
+ *          marchent pas ». La cause, lue : hors de Windows, NkWindow::GetClipboardText/SetClipboardText
+ *          (Core/NkWindowClipboard.cpp) n'etaient qu'une chaine INTERNE au processus. Copier dans NKCode
+ *          et coller dans NKCode marchait ; copier ailleurs et coller dans NKCode, ou l'inverse, jamais.
+ *          La 1.5.2 ne change rien a ce fichier : elle ne corrige pas le defaut.
+ *
+ *          Ce fichier parle le protocole des selections d'X11 (ICCCM 2.6) pour la selection CLIPBOARD,
+ *          celle de Ctrl+C / Ctrl+V. Sous GNOME en session Wayland, NKCode (dorsal XLib, le defaut)
+ *          tourne sous XWayland, qui relie CLIPBOARD au presse-papiers de Wayland : le meme code sert.
+ *            - POSSEDER : XSetSelectionOwner ; puis repondre a chaque SelectionRequest (TARGETS,
+ *              UTF8_STRING, STRING, TEXT) en ecrivant la propriete demandee chez le demandeur.
+ *            - LIRE : XConvertSelection vers UTF8_STRING (repli STRING), attendre SelectionNotify
+ *              (delai borne, `select` sur la connexion), lire la propriete.
+ *          Limite ecrite : le transfert INCR (texte plus gros que la requete maximale du serveur, des
+ *          Mo) n'est pas lu ; la lecture rend alors faux, comme avant le texte n'est pas colle.
+ *          Aucune dependance hors de Xlib et de <sys/select.h> : un banc l'eprouve seul, sous Xvfb
+ *          (Applications/NKCode/tools/banc_presse_papiers_x11.sh).
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKXLIBCLIPBOARD_H__
 #define __NKENTSEU_NKWINDOW_NKXLIBCLIPBOARD_H__
-// =============================================================================
-// NkXLibClipboard.h : LE PRESSE-PAPIERS X11 (sélection CLIPBOARD), Xlib seule (21/10).
-//
-// Un apprenant (Ubuntu 24.04, GNOME en session Wayland, NKCode 1.4.0) : « Ctrl+C et Ctrl+V ne
-// marchent pas ». La cause, lue : hors de Windows, NkWindow::GetClipboardText/SetClipboardText
-// (Core/NkWindowClipboard.cpp) n'etaient qu'une chaine INTERNE au processus. Copier dans NKCode
-// et coller dans NKCode marchait ; copier ailleurs et coller dans NKCode, ou l'inverse, jamais.
-// La 1.5.2 ne change rien a ce fichier : elle ne corrige pas le defaut.
-//
-// Ce fichier parle le protocole des selections d'X11 (ICCCM 2.6) pour la selection CLIPBOARD,
-// celle de Ctrl+C / Ctrl+V. Sous GNOME en session Wayland, NKCode (dorsal XLib, le defaut)
-// tourne sous XWayland, qui relie CLIPBOARD au presse-papiers de Wayland : le meme code sert.
-//   - POSSEDER : XSetSelectionOwner ; puis repondre a chaque SelectionRequest (TARGETS,
-//     UTF8_STRING, STRING, TEXT) en ecrivant la propriete demandee chez le demandeur.
-//   - LIRE : XConvertSelection vers UTF8_STRING (repli STRING), attendre SelectionNotify
-//     (delai borne, `select` sur la connexion), lire la propriete.
-// Limite ecrite : le transfert INCR (texte plus gros que la requete maximale du serveur, des
-// Mo) n'est pas lu ; la lecture rend alors faux, comme avant le texte n'est pas colle.
-// Aucune dependance hors de Xlib et de <sys/select.h> : un banc l'eprouve seul, sous Xvfb
-// (Applications/NKCode/tools/banc_presse_papiers_x11.sh).
-// =============================================================================
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
 #include <sys/select.h>

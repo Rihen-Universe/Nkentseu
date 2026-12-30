@@ -1,22 +1,15 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-// =============================================================================
-// NkWindowsDesktop.h
-// Point d'entrÃ©e Win32 Desktop.
-// Analyse CommandLineToArgvW, crÃ©e NkEntryState, appelle nkmain().
-// =============================================================================
-
-/**
+﻿/**
  * @file NkWindowsDesktop.h
  * @brief Point d'entrée Win32 de bureau : analyse la ligne de commande (CommandLineToArgvW, UTF-8), crée NkEntryState
- * et appelle nkmain().
+ *        et appelle nkmain().
  * @ingroup NKWindow
  * @note Le même exécutable lancé avec --nk-vigie est le compagnon de surveillance des plantages (NkCrash.h) : il ne
- * fait que veiller, avant console, mémoire et fenêtre.
+ *       fait que veiller, avant console, mémoire et fenêtre.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN

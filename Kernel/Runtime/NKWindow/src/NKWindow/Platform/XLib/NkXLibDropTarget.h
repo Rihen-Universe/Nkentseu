@@ -1,24 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkXLibDropTarget.h
  * @brief Cible de glisser-déposer XDND v5 pour XLib.
+ * @details Aligne l'API sur NkWin32DropTarget:
+ *          - callbacks orientes events (NkDropFileEvent, NkDropTextEvent, ...)
+ *          - garde une compatibilite data-callback pour le code existant.
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKXLIBDROPTARGET_H__
 #define __NKENTSEU_NKWINDOW_NKXLIBDROPTARGET_H__
-
-// =============================================================================
-// NkXLibDropTarget.h
-// Drag & Drop XDND v5 pour XLib.
-//
-// Aligne l'API sur NkWin32DropTarget:
-// - callbacks orientes events (NkDropFileEvent, NkDropTextEvent, ...)
-// - garde une compatibilite data-callback pour le code existant.
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 

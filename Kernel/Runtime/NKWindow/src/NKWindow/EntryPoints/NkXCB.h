@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-// =============================================================================
-// NkXCB.h
-// Point d'entrée Linux XCB.
-// =============================================================================
-
 /**
  * @file NkXCB.h
  * @brief Point d'entrée Linux XCB : ouvre la connexion XCB, démarre le runtime, appelle nkmain() puis ferme la
- * connexion.
+ *        connexion.
  * @ingroup NKWindow
  * @note La connexion et l'écran sont transmis par NkEntryState ; NkXCBWindow.cpp les gère ensuite.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKWindow/Core/NkEntry.h"
 

@@ -1,19 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkWin32Files.cpp — LES FICHIERS DANS LE PRESSE-PAPIERS ET DANS UN GLISSER (05/11).
-//
-// Rodolf (05/11) : « sélection et déplacement multiple doivent aussi fonctionner, pareil pour le déplacement à
-// l'extérieur de NKCode ou entre deux instances de NKCode, pareil pour les copier, coller, couper. » Le format de
-// l'Explorateur de Windows :
-//   - CF_HDROP (DROPFILES + chemins UTF-16) : la liste des fichiers ;
-//   - « Preferred DropEffect » (DROPEFFECT_MOVE) : Couper / Copier ;
-//   - un format prive « NKCode.FichiersInterne » : une source NKCode (le depot la DEPLACE par defaut, comme on deplace
-//   dans l'arbre).
-// Le meme objet de donnees sert au presse-papiers (OleSetClipboard) et au glisser (DoDragDrop). Aucun fichier n'est
-// copie ici : la cible (l'Explorateur, une autre instance de NKCode...) lit la liste et agit.
-// =============================================================================
+/**
+ * @file NkWin32Files.cpp
+ * @brief LES FICHIERS DANS LE PRESSE-PAPIERS ET DANS UN GLISSER (05/11).
+ * @details Rodolf (05/11) : « sélection et déplacement multiple doivent aussi fonctionner, pareil pour le déplacement à
+ *          l'extérieur de NKCode ou entre deux instances de NKCode, pareil pour les copier, coller, couper. » Le format de
+ *          l'Explorateur de Windows :
+ *            - CF_HDROP (DROPFILES + chemins UTF-16) : la liste des fichiers ;
+ *            - « Preferred DropEffect » (DROPEFFECT_MOVE) : Couper / Copier ;
+ *            - un format prive « NKCode.FichiersInterne » : une source NKCode (le depot la DEPLACE par defaut, comme on deplace
+ *            dans l'arbre).
+ *          Le meme objet de donnees sert au presse-papiers (OleSetClipboard) et au glisser (DoDragDrop). Aucun fichier n'est
+ *          copie ici : la cible (l'Explorateur, une autre instance de NKCode...) lit la liste et agit.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)

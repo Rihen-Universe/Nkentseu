@@ -1,25 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkHarmonyWindow.h
  * @brief Données HarmonyOS de la fenêtre (NkWindow).
+ * @details HarmonyOS platform data for NkWindow
+ *
+ *          Supporte :
+ *            - Phone / Tablet   : plein écran, tactile, orientation
+ *            - PC / 2in1        : fenêtre redimensionnable, minimiser/maximiser/restaurer
+ *            - Safe Area        : insets lus depuis OH_NativeXComponent
+ *            - Rotation         : callbacks d'orientation système
+ *            - Clavier virtuel  : show/hide via InputMethod ArkTS bridge
  * @ingroup NKWindow
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKWINDOW_NKHARMONYWINDOW_H__
 #define __NKENTSEU_NKWINDOW_NKHARMONYWINDOW_H__
-// =============================================================================
-// NkHarmonyWindow.h — HarmonyOS platform data for NkWindow
-//
-// Supporte :
-//   - Phone / Tablet   : plein écran, tactile, orientation
-//   - PC / 2in1        : fenêtre redimensionnable, minimiser/maximiser/restaurer
-//   - Safe Area        : insets lus depuis OH_NativeXComponent
-//   - Rotation         : callbacks d'orientation système
-//   - Clavier virtuel  : show/hide via InputMethod ArkTS bridge
-// =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKEvent/NkSafeArea.h"
