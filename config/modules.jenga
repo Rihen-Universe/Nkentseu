@@ -113,7 +113,9 @@ _REGISTRY: dict = {
     # "NKECS"          : _m("NKENTSEU_ECS",          ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath"]),
 
     # ---- Runtime -------------------------------------------------------------
-    "NKEvent"        : _m("NKENTSEU_EVENT",        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath"]),
+    # NKEvent (30/12/2026) : + NKTime (NkChrono::Now, dans NkEventSystem), comme NKEvent.jenga le déclare. Son
+    # NkEventSystem::PumpOS vit dans NKWindow (une pompe par plateforme) : voulu, NKWindow dépend de NKEvent.
+    "NKEvent"        : _m("NKENTSEU_EVENT",        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKTime"]),
     # NKWindow (30/12/2026) : + NKTime (NkChrono, dans NkSystemPump et NkWESystem) et NKFileSystem (NkFile, NkDirectory,
     # NkPath, dans NkWindowPlace depuis le 21/12), comme NKWindow.jenga les déclare ; sans eux, un consommateur de
     # nkentseudependson(["NKWindow"]) seul ne se lie pas. Pas de cycle (ni NKTime ni NKFileSystem ne dépendent de NKWindow).
@@ -142,12 +144,17 @@ _REGISTRY: dict = {
     # (23/12/2026) NKPlan : le coeur des plans parametriques (format .nkplan, murs deduits, surfaces nettes,
     # regles), sans interface ni std ; Kernel/Runtime/NKPlan. NKFileSystem pour lire et ecrire les fichiers de plan.
     "NKPlan"         : _m("NKENTSEU_PLAN",         ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKFileSystem", "NKThreading", "NKLogger"]),
-    "NKImage"        : _m("NKENTSEU_IMAGE",        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKFileSystem"]),
-    "NKMedia"        : _m("NKENTSEU_MEDIA",        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKStream", "NKFileSystem", "NKImage", "NKThreading"]),
+    # NKImage (30/12/2026) : + NKStream (NkImage.h et NkImage.cpp l'incluent), comme NKImage.jenga le déclare.
+    "NKImage"        : _m("NKENTSEU_IMAGE",        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKFileSystem", "NKStream"]),
+    # NKMedia (30/12/2026) : + NKFont (NkInitFontFace, NkGetGlyphShape...) et NKTime (NkChrono), comme NKMedia.jenga les déclare.
+    "NKMedia"        : _m("NKENTSEU_MEDIA",        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKStream", "NKFileSystem", "NKImage", "NKThreading", "NKFont", "NKTime"]),
     # (27/11/2026) NKFileSystem : NkFontAtlas::AddFontFromFile lit par NkFile (les assets d'un APK aussi).
     "NKFont"         : _m("NKENTSEU_FONT",         ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKFileSystem"]),
     "NKECS"          : _m("NKENTSEU_ECS",          ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKThreading", "NKReflection", "NKSerialization"]),
-    "NKCamera"       : _m("NKENTSEU_CAMERA",       ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath"]),
+    # NKCamera (30/12/2026) : + NKTime (NkChrono), NKWindow (NkTypes.h, NkDialogs dans NkPhotoPicker), NKImage
+    # (décodage MJPEG ; il apporte NKStream) et NKFileSystem (NkFile, NkDirectory), comme NKCamera.jenga les déclare.
+    # NKCanvas, déclaré aussi par NKCamera.jenga, n'est inclus ni appelé par aucun fichier de NKCamera : pas repris ici.
+    "NKCamera"       : _m("NKENTSEU_CAMERA",       ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKTime", "NKWindow", "NKImage", "NKFileSystem"]),
     "NKCollision"    : _m("NKENTSEU_COLLISION",    ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath"]),
     "NKPhysics"      : _m("NKENTSEU_PHYSICS",      ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKCollision"]),
     # NKAnima : substrat d animation (clips, blend, HFSM, reciblage, motion
