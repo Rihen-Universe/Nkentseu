@@ -428,7 +428,7 @@ namespace nkentseu {
         // (19/11/2026) une face demandee « sous le pixel » garde SON sur-echantillonnage (il fixe le pas de position)
         if (baseCfg && baseCfg->subpixelH && baseCfg->oversampleH > 1) cfg.oversampleH = baseCfg->oversampleH;
 
-        // (27/11/2026, scripts-22) une face demandee NETTE garde un texel par pixel
+        // (27/11/2026) une face demandee NETTE garde un texel par pixel
         else if (baseCfg && baseCfg->sharp) cfg.oversampleH = 1;
         cfg.glyphRanges = cfg.glyphRanges ? cfg.glyphRanges : NkFontAtlas::GetGlyphRangesDefault();
 

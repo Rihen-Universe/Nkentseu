@@ -95,11 +95,11 @@ namespace nkentseu {
 		static NkREdge sREdges[NK_RE_MAX_EDGES];
 		static nkft_int32 sRNum = 0;
 
-		// (27/11/2026, scripts-23) Le calage vertical du glyphe en cours (NkMakeGlyphBitmapSnapped) ; nul : aucun, le
+		// (27/11/2026) Le calage vertical du glyphe en cours (NkMakeGlyphBitmapSnapped) ; nul : aucun, le
 		// contour d'avant au bit pres (NkBuildEdges garde alors son expression d'origine).
 		static const NkVerticalSnapping *sRSnapping = nullptr;
 
-		// (27/11/2026, scripts-23) LES HAMPES d'un glyphe (NkVerticalSnapping::hampes) : des noeuds en x, en unites (x
+		// (27/11/2026) LES HAMPES d'un glyphe (NkVerticalSnapping::hampes) : des noeuds en x, en unites (x
 		// de la face -> x cale, tombant sur une colonne entiere) ; calcules sur la forme du glyphe (NkPrepareStems).
 		struct NkStemSnapping {
 				static constexpr nkft_int32 NK_STEMS_MAX = 48;
@@ -302,7 +302,7 @@ namespace nkentseu {
 				const NkFontVertex &v = vb->verts[i];
 
 				// Application de l'échelle et du flip Y (TrueType Y-up → écran Y-down)
-				// (scripts-23) le x et le y cales, en flottant (sans calage : l'expression d'origine).
+				// le x et le y cales, en flottant (sans calage : l'expression d'origine).
 				nkft_float32 vx = sRStems ? NkSnapX(*sRStems, (nkft_float32)v.x) * sx + ox : v.x * sx + ox;
 				nkft_float32 vy = sRSnapping ? -NkSnappedY((nkft_float32)v.y) * sy + oy : -v.y * sy + oy;
 
@@ -746,7 +746,7 @@ namespace nkentseu {
 		}
 
 		// ============================================================
-		// (27/11/2026, scripts-23) LE CALAGE VERTICAL
+		// (27/11/2026) LE CALAGE VERTICAL
 		// ============================================================
 		// Ce que fait le hinting de Windows, sur l'axe vertical seulement : les hauteurs qui portent l'oeil (la ligne
 		// de base, la hauteur d'x, les capitales, les montantes, les descendantes) tombent sur des rangees ENTIERES.
@@ -878,7 +878,7 @@ namespace nkentseu {
 			return NkInterpolateNodes(c.n, c.src, c.dst, y);
 		}
 
-		// ── Les hampes (scripts-23) ──
+		// ── Les hampes ──
 		// Ce que fait le hinting de Windows sur l'axe horizontal : un fût vertical (le « l », les jambages du « n », le
 		// flanc d'un « o ») large de 1,3 px tombe sur DEUX colonnes grises ; cale, il devient UNE colonne pleine. Les
 		// bords des fûts se lisent sur la forme : un segment presque vertical assez long, ou un point du contour ou la

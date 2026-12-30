@@ -516,7 +516,7 @@ namespace nkentseu {
 							   nkft_float32 shy, NkGlyphId glyph);
 
 		// ============================================================
-		// (27/11/2026, scripts-23) Le CALAGE VERTICAL (NkFontConfig::verticalSnapping)
+		// (27/11/2026) Le CALAGE VERTICAL (NkFontConfig::verticalSnapping)
 		// ============================================================
 
 		/**
@@ -536,7 +536,7 @@ namespace nkentseu {
 				/** @brief Les y calés correspondants. */
 				nkft_float32 dst[NK_SNAPPING_MAX] = {};
 				/**
-				 * @brief (scripts-23) Les HAMPES (NkFontConfig::stemSnapping) : chaque glyphe cale aussi ses fûts
+				 * @brief Les HAMPES (NkFontConfig::stemSnapping) : chaque glyphe cale aussi ses fûts
 				 * verticaux sur des colonnes entieres (largeur entiere, au moins un texel), calcules sur sa forme. Ne
 				 * se pose qu'a un texel par pixel (oversampleH = 1).
 				 */
