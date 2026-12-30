@@ -8,7 +8,7 @@ Rodolf (25/11) : « attaquer un nouveau chantier baptise NKCharacter Studio, ave
 coordinateur : NKGeometry ne contient que CE QUI MANQUE (le maillage, les formes, la sculpture, les lecteurs sont deja
 dans NKRenderer, NKAnima et NKAvatar ; inventaire : Tests/agents_14-10/ETAT_nkcharacter-visage.md, jalon A).
 
-Contenu (v0) : les parametres versionnes a plusieurs sources (NkGeoParametres), le format .nkchar (NkGeoNkchar).
+Contenu (v0) : les parametres versionnes a plusieurs sources (NkGeoParameters), le format .nkchar (NkGeoNkchar).
 Aucune entree-sortie, aucun rendu : la bibliotheque lit et ecrit du texte en memoire.
 
 Branche dans Nkentseu.jenga par

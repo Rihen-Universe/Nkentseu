@@ -14,7 +14,7 @@
 #include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKGeometry/NkGeoNkchar.h"
-#include "NKGeometry/NkGeoParametres.h"
+#include "NKGeometry/NkGeoParameters.h"
 #include "NKPlatform/NkEnv.h"
 
 namespace nkentseu {

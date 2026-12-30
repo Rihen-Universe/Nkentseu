@@ -1,5 +1,5 @@
 /**
- * @file NkGeoParametres.h
+ * @file NkGeoParameters.h
  * @brief LES PARAMETRES VERSIONNES (NKGeometry, 25/11/2026, NKCharacter Studio : le visage)
  * @details Rodolf (25/11) : « faire n'importe quel type de tete et de visage, realiste comme stylise ». Un PARAMETRE est un
  *          curseur interpretable (nez_largeur, machoire_angle...) ; il ne deplace rien lui-meme : il pilote des CIBLES dans une

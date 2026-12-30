@@ -1,0 +1,5 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+NKGeometry	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.h	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParameters.h
+NKGeometry	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.cpp	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParameters.cpp
+NKGeometry	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoTexte.h	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoText.h

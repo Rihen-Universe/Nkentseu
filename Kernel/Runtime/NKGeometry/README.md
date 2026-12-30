@@ -8,7 +8,7 @@ AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 (`.nkparams` : des curseurs bornés, avec leur défaut et leurs pilotes, `NkGeoReadDefinitions`, `NkGeoEvaluate`) et le
 personnage (`.nkchar` : les décisions, pas le maillage, `NkGeoReadNkchar`, `NkGeoWriteNkchar`). Une ligne qu'une version
 plus récente a ajoutée est gardée et réécrite telle quelle. Les fonctions sont pures : l'appelant lit et écrit les
-fichiers. `NkGeoTexte.h` (espace `geometry::text`) est interne : le découpage en lignes et en jetons.
+fichiers. `NkGeoText.h` (espace `geometry::text`) est interne : le découpage en lignes et en jetons.
 
 **Dépendances.** `NKContainers` (et, par lui, `NKCore`, `NKMemory`, `NKPlatform`). Aucune bibliothèque standard.
 
@@ -17,7 +17,7 @@ contre-épreuve qui attend 3 au lieu de 1 rend 1) :
 
 ```cpp
 #include <new>                        // placement new, fourni d'ordinaire par pch/pch.h
-#include "NKGeometry/NkGeoParametres.h"
+#include "NKGeometry/NkGeoParameters.h"
 #include "NKGeometry/NkGeoNkchar.h"
 
 using namespace nkentseu;

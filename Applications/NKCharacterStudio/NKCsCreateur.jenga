@@ -21,7 +21,7 @@ with project("NKCsCreateur"):
     cppdialect("C++17")
     location(".")
     files(["createur/**.cpp"])
-    # lecture et ecriture de fichiers, conteneurs, maths ; NkGeoTexte (NKGeometry) est en ligne : en-tete seulement
+    # lecture et ecriture de fichiers, conteneurs, maths ; NkGeoText (NKGeometry) est en ligne : en-tete seulement
     nkentseudependson(
         # (24/12, avant la premiere construction) NKStream, NKTime, NKLogger, NKThreading ajoutes : ce que NKFileSystem
         # peut tirer a l'edition de liens (meme liste que le banc de NKAgency, qui lit aussi des fichiers)

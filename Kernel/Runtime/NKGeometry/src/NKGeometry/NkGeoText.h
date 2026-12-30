@@ -1,5 +1,5 @@
 /**
- * @file NkGeoTexte.h
+ * @file NkGeoText.h
  * @brief (25/11/2026) Le decoupage des fichiers texte de NKGeometry (.nkparams, .nkchar) : des lignes, des jetons separes
  *        par des blancs, `#` commente. Interne a NKGeometry (les deux lecteurs le partagent : un seul site pour ce calcul).
  *        Sans la bibliotheque standard.
@@ -73,7 +73,7 @@ namespace nkentseu {
 			 * @brief Les lignes d'un texte, une a une, en jetons.
 			 * @ingroup NKGeometry
 			 */
-			struct Lines {
+			struct NkLines {
 					const char *c = nullptr, *end = nullptr;
 					uint32 number = 0u; ///< le numero de la derniere ligne lue, a partir de 1
 
@@ -82,7 +82,7 @@ namespace nkentseu {
 					 * @param t Le texte.
 					 * @param n Sa longueur, en octets.
 					 */
-					Lines(const char *t, usize n) : c(t), end(t + n) {
+					NkLines(const char *t, usize n) : c(t), end(t + n) {
 					}
 
 					/**

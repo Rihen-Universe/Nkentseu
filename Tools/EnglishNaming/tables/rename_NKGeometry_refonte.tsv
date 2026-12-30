@@ -1,0 +1,11 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKGeometry : refonte, phase 1 (les noms), 29/12/2026. Appliquée par nk_rename.py --table.
+NKGeometry	function	nkentseu::geometry::(anonymous)::Liste	ParseRealList	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.cpp	
+NKGeometry	struct	nkentseu::geometry::text::Lines	NkLines	Kernel/Runtime/NKGeometry	
+NKGeometry	struct	nkentseu::geometry::text::Lines	NkLines	Applications/NKCharacterStudio/createur/NKCsCreateur/NkCsApercu.cpp	
+NKGeometry	struct	nkentseu::geometry::text::Lines	NkLines	Applications/NKCharacterStudio/createur/NKCsCreateur/NkCsMaillage.cpp	
+NKGeometry	struct	nkentseu::geometry::text::Lines	NkLines	Applications/NKCharacterStudio/createur/NKCsCreateur/NkCsMeches.cpp	
+NKGeometry	struct	nkentseu::geometry::text::Lines	NkLines	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfCheveux.cpp	
+NKGeometry	struct	nkentseu::geometry::text::Lines	NkLines	Applications/NKCharacterStudio/src/NKCharacterStudio/NkCsLissage.cpp	
+NKGeometry	struct	nkentseu::geometry::text::Lines	NkLines	Applications/NKCharacterStudio/src/NKCharacterStudio/NkCsYeux.cpp	

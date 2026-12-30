@@ -8,7 +8,7 @@
 
 #include "NKContainers/String/NkString.h"
 #include "NKFileSystem/NkFile.h"
-#include "NKGeometry/NkGeoTexte.h"
+#include "NKGeometry/NkGeoText.h"
 #include "NKMath/NkFunctions.h"
 
 namespace nkentseu {

@@ -9,7 +9,7 @@
 //  Rodolf a lance NKCharacterStudio.exe le 24/12 : une ligne de commande seule. Le coeur d'un createur de personnages,
 //  c'est un personnage qu'on voit et des reglages qu'on bouge en direct. Ce fichier est le MODELE de la fenetre :
 //    - un .nkchar (NKGeometry, NkGeoNkchar.h : la source, les definitions, la base, les valeurs) ;
-//    - ses definitions .nkparams (NkGeoParametres.h : un curseur par parametre, sa plage, son defaut, ses pilotes) ;
+//    - ses definitions .nkparams (NkGeoParameters.h : un curseur par parametre, sa plage, son defaut, ses pilotes) ;
 //    - la SOURCE B (MakeHuman, donnees CC0 lues par NOTRE lecteur, NkSourceMakeHuman.h) chargee UNE fois, ses cibles
 //      gardees en memoire : chaque changement de curseur reconstruit la forme en quelques millisecondes.
 //  LA MEME TRADUCTION QUE `--visage` (NkCsVisage.cpp) : les valeurs donnent des commandes (NkGeoEvaluate) ; une macro
@@ -28,7 +28,7 @@
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTypes.h"
 #include "NKGeometry/NkGeoNkchar.h"
-#include "NKGeometry/NkGeoParametres.h"
+#include "NKGeometry/NkGeoParameters.h"
 #include "NKMath/NKMath.h"
 
 namespace nkentseu {

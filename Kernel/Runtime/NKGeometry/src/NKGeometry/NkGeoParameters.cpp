@@ -1,12 +1,12 @@
 /**
- * @file NkGeoParametres.cpp
- * @brief Les parametres versionnes (voir NkGeoParametres.h).
+ * @file NkGeoParameters.cpp
+ * @brief Les parametres versionnes (voir NkGeoParameters.h).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NKGeometry/NkGeoParametres.h"
-#include "NKGeometry/NkGeoTexte.h"
+#include "NKGeometry/NkGeoParameters.h"
+#include "NKGeometry/NkGeoText.h"
 
 namespace nkentseu {
 	namespace geometry {
@@ -14,7 +14,7 @@ namespace nkentseu {
 		namespace {
 
 			/// `a,b,c` : 1 a 3 reels ; faux si mal forme.
-			bool Liste(const char *s, float32 k[3], uint32 &n) {
+			bool ParseRealList(const char *s, float32 k[3], uint32 &n) {
 				n = 0u;
 				char m[48];
 				uint32 j = 0u;
@@ -41,7 +41,7 @@ namespace nkentseu {
 
 		bool NkGeoReadDefinitions(const char *text, usize n, NkGeoDefinitions &d, char *reason, uint32 cap) {
 			d = NkGeoDefinitions();
-			text::Lines L(text, n);
+			text::NkLines L(text, n);
 			char j[text::kTokens][text::kTokenSize];
 			uint32 tokenCount = 0u;
 			while (L.Next(j, tokenCount)) {
@@ -84,9 +84,9 @@ namespace nkentseu {
 					pi.source = j[1][0];
 					text::Copy(pi.target, sizeof(pi.target), j[2]);
 					uint32 np = 0u, nn = 0u;
-					bool ok = Liste(j[3], pi.kPos, np);
+					bool ok = ParseRealList(j[3], pi.kPos, np);
 					if (ok && tokenCount == 6u)
-						ok = text::Equal(j[4], "neg") && Liste(j[5], pi.kNeg, nn) && nn == np;
+						ok = text::Equal(j[4], "neg") && ParseRealList(j[5], pi.kNeg, nn) && nn == np;
 					else
 						for (uint32 k = 0; k < 3u; ++k)
 							pi.kNeg[k] = pi.kPos[k];

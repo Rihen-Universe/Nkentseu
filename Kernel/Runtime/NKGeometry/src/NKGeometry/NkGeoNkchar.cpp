@@ -6,7 +6,7 @@
  */
 
 #include "NKGeometry/NkGeoNkchar.h"
-#include "NKGeometry/NkGeoTexte.h"
+#include "NKGeometry/NkGeoText.h"
 
 namespace nkentseu {
 	namespace geometry {
@@ -14,7 +14,7 @@ namespace nkentseu {
 		bool NkGeoReadNkchar(const char *text, usize n, NkGeoCharacter &p, char *reason, uint32 cap) {
 			p = NkGeoCharacter();
 			p.version = 0u;
-			text::Lines L(text, n);
+			text::NkLines L(text, n);
 			char j[text::kTokens][text::kTokenSize];
 			uint32 tokenCount = 0u;
 			const char *lineStart = text;

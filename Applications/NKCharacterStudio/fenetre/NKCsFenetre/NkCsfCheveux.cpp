@@ -9,7 +9,7 @@
 #include "NKCsCreateur/NkCsMaillage.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"
-#include "NKGeometry/NkGeoTexte.h"
+#include "NKGeometry/NkGeoText.h"
 #include "NKTime/NkChrono.h"
 
 namespace nkentseu {
@@ -120,7 +120,7 @@ namespace nkentseu {
 				const char *l = p.unknownLines[i].CStr();
 				if (!l || !LigneCheveux(l))
 					continue;
-				geometry::text::Lines L(l, p.unknownLines[i].Length());
+				geometry::text::NkLines L(l, p.unknownLines[i].Length());
 				char j[geometry::text::kTokens][geometry::text::kTokenSize];
 				uint32 nj = 0u;
 				if (!L.Next(j, nj) || nj < 2u)

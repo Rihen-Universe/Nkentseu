@@ -9,7 +9,7 @@
 #include "NKContainers/String/NkString.h"
 #include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
-#include "NKGeometry/NkGeoTexte.h"
+#include "NKGeometry/NkGeoText.h"
 
 namespace nkentseu {
 	namespace studio {
@@ -42,7 +42,7 @@ namespace nkentseu {
 			fe.Close();
 			p.Clear();
 			tri.Clear();
-			geometry::text::Lines L(t.Data(), t.Length());
+			geometry::text::NkLines L(t.Data(), t.Length());
 			char j[geometry::text::kTokens][geometry::text::kTokenSize];
 			uint32 nj = 0u;
 			while (L.Next(j, nj)) {

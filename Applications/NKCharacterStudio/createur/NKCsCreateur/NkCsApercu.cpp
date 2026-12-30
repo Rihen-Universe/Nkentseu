@@ -16,7 +16,7 @@
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
-#include "NKGeometry/NkGeoTexte.h"
+#include "NKGeometry/NkGeoText.h"
 #include "NKMath/NkFunctions.h"
 #include "NKPlatform/NkEnv.h"
 
@@ -381,7 +381,7 @@ namespace nkentseu {
 					return false;
 				NkString t = fe.ReadAll();
 				fe.Close();
-				geometry::text::Lines L(t.Data(), t.Length());
+				geometry::text::NkLines L(t.Data(), t.Length());
 				char j[geometry::text::kTokens][geometry::text::kTokenSize];
 				uint32 nj = 0u;
 				while (L.Next(j, nj)) {
