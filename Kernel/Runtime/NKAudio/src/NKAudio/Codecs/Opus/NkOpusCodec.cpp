@@ -1,6 +1,6 @@
 /**
  * @file NkOpusCodec.cpp
- * @brief Decodeur Opus (.opus / Ogg-Opus) pour NKAudio — voir NkOpusCodec.h.
+ * @brief Decodeur Opus (.opus / Ogg-Opus) pour NKAudio : voir NkOpusCodec.h.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */

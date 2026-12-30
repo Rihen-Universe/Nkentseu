@@ -5,7 +5,7 @@
  *        bruit estimé sur le début) → noise gate (résidu dans les silences) →
  *        NORMALISATION crête (auto-gain vers un niveau cible : corrige « volume trop bas »).
  * @details Conçu pour nettoyer un enregistrement micro (NkAudioCapture → WAV). Traite chaque
- *          canal indépendamment. Pas de temps réel (buffer complet) — usage outil/offline.
+ *          canal indépendamment. Pas de temps réel (buffer complet) : usage outil/offline.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -28,27 +28,27 @@ namespace nkentseu {
 		 * @note Les durées sont en millisecondes, les niveaux en dB (dBFS pour les seuils et la crête cible).
 		 */
 		struct NkDenoiseOptions {
-				// Passe-haut (DC blocker) : coupe le continu et le rumble basse fréquence.
+				/// @brief Passe-haut (DC blocker) : coupe le continu et le rumble basse fréquence.
 				bool highPass = true;
-				float32 highPassHz = 80.0f;
+				float32 highPassHz = 80.0f; ///< Fréquence de coupure du passe-haut (Hz).
 
-				// Soustraction spectrale.
+				/// @brief Soustraction spectrale.
 				bool spectral = true;
-				float32 noiseMs = 400.0f;		// durée initiale supposée « bruit seul » → profil
-				float32 overSubtraction = 1.8f; // facteur de sur-soustraction (agressivité)
-				float32 spectralFloor = 0.06f;	// plancher (0..1) anti « musical noise »
+				float32 noiseMs = 400.0f;		///< durée initiale supposée « bruit seul » → profil
+				float32 overSubtraction = 1.8f; ///< facteur de sur-soustraction (agressivité)
+				float32 spectralFloor = 0.06f;	///< plancher (0..1) anti « musical noise »
 
-				// Noise gate (post) : atténue sous un seuil d'enveloppe.
+				/// @brief Noise gate (post) : atténue sous un seuil d'enveloppe.
 				bool gate = true;
-				float32 gateThreshDb = -50.0f; // seuil (dBFS)
-				float32 gateFloorDb = -24.0f;  // atténuation appliquée sous le seuil (dB, négatif)
-				float32 attackMs = 5.0f;
-				float32 releaseMs = 80.0f;
+				float32 gateThreshDb = -50.0f; ///< seuil (dBFS)
+				float32 gateFloorDb = -24.0f;  ///< atténuation appliquée sous le seuil (dB, négatif)
+				float32 attackMs = 5.0f; ///< Temps d'ouverture de la porte de bruit (ms).
+				float32 releaseMs = 80.0f; ///< Temps de fermeture de la porte de bruit (ms).
 
-				// Normalisation crête finale (auto-gain) : corrige un volume trop bas.
+				/// @brief Normalisation crête finale (auto-gain) : corrige un volume trop bas.
 				bool normalize = true;
-				float32 targetPeakDb = -1.0f; // crête cible (dBFS)
-				float32 maxGainDb = 30.0f;	  // gain max autorisé (évite d'exploser le bruit résiduel)
+				float32 targetPeakDb = -1.0f; ///< crête cible (dBFS)
+				float32 maxGainDb = 30.0f;	  ///< gain max autorisé (évite d'exploser le bruit résiduel)
 		};
 
 		/**

@@ -41,7 +41,9 @@ namespace nkentseu {
 		 * @ingroup AudioCore
 		 */
 		struct NKENTSEU_AUDIO_API NkHrirPair {
+				/// @brief Réponse impulsionnelle de l'oreille gauche ; pointe dans le tampon du jeu de données, à ne pas libérer.
 				const float32 *leftIR = nullptr;
+				/// @brief Réponse impulsionnelle de l'oreille droite ; pointe dans le tampon du jeu de données, à ne pas libérer.
 				const float32 *rightIR = nullptr;
 				int32 length = 0; ///< Nombre de samples par IR
 		};
@@ -61,10 +63,14 @@ namespace nkentseu {
 				static constexpr int32 MAX_ELEVATIONS = 14; ///< -40° a 90° par 10°
 				static constexpr int32 MAX_IR_LENGTH = 512; ///< Limite raisonnable
 
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkHrtfDataset() noexcept = default;
+				/// @brief Décharge le jeu de données (Unload).
 				~NkHrtfDataset() noexcept;
 
+				/// @brief Copie interdite : le jeu de données possède son tampon.
 				NkHrtfDataset(const NkHrtfDataset &) = delete;
+				/// @brief Affectation interdite, pour la même raison.
 				NkHrtfDataset &operator=(const NkHrtfDataset &) = delete;
 
 				/**

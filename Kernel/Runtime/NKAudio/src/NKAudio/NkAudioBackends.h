@@ -30,7 +30,7 @@ namespace nkentseu {
 		NKENTSEU_AUDIO_API void EnsureBackendsRegistered();
 
 		// ====================================================================
-		// NULL BACKEND (Test, no output — toutes plateformes)
+		// NULL BACKEND (Test, no output : toutes plateformes)
 		// ====================================================================
 
 		/**
@@ -44,37 +44,65 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkNullAudioBackend : public NkIAudioBackend {
 			public:
+				/// @brief Construit le dorsal muet ; rien ne tourne avant Initialize.
 				NkNullAudioBackend();
+				/// @brief Arrête le dorsal muet s'il tourne encore (Shutdown).
 				~NkNullAudioBackend() override;
 
+				/// @brief Initialise le backend avec la configuration donnée (dorsal muet).
+				/// @copydetails NkIAudioBackend::Initialize
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
+				/// @brief Libère toutes les ressources du backend (dorsal muet).
+				/// @copydetails NkIAudioBackend::Shutdown
 				void Shutdown() override;
+				/// @brief Enregistre le callback de remplissage du buffer (dorsal muet).
+				/// @copydetails NkIAudioBackend::SetCallback
 				void SetCallback(AudioCallback callback) override;
+				/// @brief Démarre le thread audio / streaming (dorsal muet).
+				/// @copydetails NkIAudioBackend::Start
 				void Start() override;
+				/// @brief Arrête le thread audio (dorsal muet).
+				/// @copydetails NkIAudioBackend::Stop
 				void Stop() override;
+				/// @brief Suspend le flux audio (garde les ressources) (dorsal muet).
+				/// @copydetails NkIAudioBackend::Pause
 				void Pause() override;
+				/// @brief Reprend après une pause (dorsal muet).
+				/// @copydetails NkIAudioBackend::Resume
 				void Resume() override;
 
+				/// @brief Taux d'échantillonnage réellement utilisé par le dorsal (dorsal muet).
+				/// @copydetails NkIAudioBackend::GetSampleRate
 				int32 GetSampleRate() const override {
 					return mSampleRate;
 				}
 
+				/// @brief Nombre de canaux réellement utilisés par le dorsal (dorsal muet).
+				/// @copydetails NkIAudioBackend::GetChannels
 				int32 GetChannels() const override {
 					return mChannels;
 				}
 
+				/// @brief Taille de bloc réellement utilisée par le dorsal (dorsal muet).
+				/// @copydetails NkIAudioBackend::GetBufferSize
 				int32 GetBufferSize() const override {
 					return mBufferSize;
 				}
 
+				/// @brief Latence totale estimée en millisecondes (dorsal muet).
+				/// @copydetails NkIAudioBackend::GetLatencyMs
 				float32 GetLatencyMs() const override {
 					return (float32)mBufferSize / (float32)mSampleRate * 1000.0f;
 				}
 
+				/// @brief Indique si le dorsal joue (entre Start et Stop) (dorsal muet).
+				/// @copydetails NkIAudioBackend::IsRunning
 				bool IsRunning() const override {
 					return mRunning;
 				}
 
+				/// @brief Nom lisible du backend (ex: "WASAPI", "CoreAudio") (dorsal muet).
+				/// @copydetails NkIAudioBackend::GetName
 				const char *GetName() const override {
 					return "Null";
 				}
@@ -116,37 +144,65 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkWasapiAudioBackend : public NkIAudioBackend {
 			public:
+				/// @brief Construit le dorsal WASAPI et alloue son état interne ; aucun périphérique n'est ouvert avant Initialize.
 				NkWasapiAudioBackend();
+				/// @brief Arrête le dorsal WASAPI s'il tourne encore (Shutdown), puis libère son état interne.
 				~NkWasapiAudioBackend() override;
 
+				/// @brief Initialise le backend avec la configuration donnée (dorsal WASAPI).
+				/// @copydetails NkIAudioBackend::Initialize
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
+				/// @brief Libère toutes les ressources du backend (dorsal WASAPI).
+				/// @copydetails NkIAudioBackend::Shutdown
 				void Shutdown() override;
+				/// @brief Enregistre le callback de remplissage du buffer (dorsal WASAPI).
+				/// @copydetails NkIAudioBackend::SetCallback
 				void SetCallback(AudioCallback callback) override;
+				/// @brief Démarre le thread audio / streaming (dorsal WASAPI).
+				/// @copydetails NkIAudioBackend::Start
 				void Start() override;
+				/// @brief Arrête le thread audio (dorsal WASAPI).
+				/// @copydetails NkIAudioBackend::Stop
 				void Stop() override;
+				/// @brief Suspend le flux audio (garde les ressources) (dorsal WASAPI).
+				/// @copydetails NkIAudioBackend::Pause
 				void Pause() override;
+				/// @brief Reprend après une pause (dorsal WASAPI).
+				/// @copydetails NkIAudioBackend::Resume
 				void Resume() override;
 
+				/// @brief Taux d'échantillonnage réellement utilisé par le dorsal (dorsal WASAPI).
+				/// @copydetails NkIAudioBackend::GetSampleRate
 				int32 GetSampleRate() const override {
 					return mSampleRate;
 				}
 
+				/// @brief Nombre de canaux réellement utilisés par le dorsal (dorsal WASAPI).
+				/// @copydetails NkIAudioBackend::GetChannels
 				int32 GetChannels() const override {
 					return mChannels;
 				}
 
+				/// @brief Taille de bloc réellement utilisée par le dorsal (dorsal WASAPI).
+				/// @copydetails NkIAudioBackend::GetBufferSize
 				int32 GetBufferSize() const override {
 					return mBufferSize;
 				}
 
+				/// @brief Latence totale estimée en millisecondes (dorsal WASAPI).
+				/// @copydetails NkIAudioBackend::GetLatencyMs
 				float32 GetLatencyMs() const override {
 					return mLatencyMs;
 				}
 
+				/// @brief Indique si le dorsal joue (entre Start et Stop) (dorsal WASAPI).
+				/// @copydetails NkIAudioBackend::IsRunning
 				bool IsRunning() const override {
 					return mRunning;
 				}
 
+				/// @brief Nom lisible du backend (ex: "WASAPI", "CoreAudio") (dorsal WASAPI).
+				/// @copydetails NkIAudioBackend::GetName
 				const char *GetName() const override {
 					return "WASAPI";
 				}
@@ -207,34 +263,60 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkDirectSoundAudioBackend : public NkIAudioBackend {
 			public:
+				/// @brief Initialise le backend avec la configuration donnée (dorsal DirectSound).
+				/// @copydetails NkIAudioBackend::Initialize
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
+				/// @brief Libère toutes les ressources du backend (dorsal DirectSound).
+				/// @copydetails NkIAudioBackend::Shutdown
 				void Shutdown() override;
+				/// @brief Enregistre le callback de remplissage du buffer (dorsal DirectSound).
+				/// @copydetails NkIAudioBackend::SetCallback
 				void SetCallback(AudioCallback callback) override;
+				/// @brief Démarre le thread audio / streaming (dorsal DirectSound).
+				/// @copydetails NkIAudioBackend::Start
 				void Start() override;
+				/// @brief Arrête le thread audio (dorsal DirectSound).
+				/// @copydetails NkIAudioBackend::Stop
 				void Stop() override;
+				/// @brief Suspend le flux audio (garde les ressources) (dorsal DirectSound).
+				/// @copydetails NkIAudioBackend::Pause
 				void Pause() override;
+				/// @brief Reprend après une pause (dorsal DirectSound).
+				/// @copydetails NkIAudioBackend::Resume
 				void Resume() override;
 
+				/// @brief Taux d'échantillonnage réellement utilisé par le dorsal (dorsal DirectSound).
+				/// @copydetails NkIAudioBackend::GetSampleRate
 				int32 GetSampleRate() const override {
 					return mSampleRate;
 				}
 
+				/// @brief Nombre de canaux réellement utilisés par le dorsal (dorsal DirectSound).
+				/// @copydetails NkIAudioBackend::GetChannels
 				int32 GetChannels() const override {
 					return mChannels;
 				}
 
+				/// @brief Taille de bloc réellement utilisée par le dorsal (dorsal DirectSound).
+				/// @copydetails NkIAudioBackend::GetBufferSize
 				int32 GetBufferSize() const override {
 					return mBufferSize;
 				}
 
+				/// @brief Latence totale estimée en millisecondes (dorsal DirectSound).
+				/// @copydetails NkIAudioBackend::GetLatencyMs
 				float32 GetLatencyMs() const override {
 					return 40.0f;
 				}
 
+				/// @brief Indique si le dorsal joue (entre Start et Stop) (dorsal DirectSound).
+				/// @copydetails NkIAudioBackend::IsRunning
 				bool IsRunning() const override {
 					return mRunning;
 				}
 
+				/// @brief Nom lisible du backend (ex: "WASAPI", "CoreAudio") (dorsal DirectSound).
+				/// @copydetails NkIAudioBackend::GetName
 				const char *GetName() const override {
 					return "DirectSound";
 				}
@@ -271,46 +353,76 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkCoreAudioBackend : public NkIAudioBackend {
 			public:
+				/// @brief Construit le dorsal CoreAudio et alloue son état interne ; aucun périphérique n'est ouvert avant Initialize.
 				NkCoreAudioBackend();
+				/// @brief Arrête le dorsal CoreAudio s'il tourne encore (Shutdown), puis libère son état interne.
 				~NkCoreAudioBackend() override;
 
+				/// @brief Initialise le backend avec la configuration donnée (dorsal CoreAudio).
+				/// @copydetails NkIAudioBackend::Initialize
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
+				/// @brief Libère toutes les ressources du backend (dorsal CoreAudio).
+				/// @copydetails NkIAudioBackend::Shutdown
 				void Shutdown() override;
+				/// @brief Enregistre le callback de remplissage du buffer (dorsal CoreAudio).
+				/// @copydetails NkIAudioBackend::SetCallback
 				void SetCallback(AudioCallback callback) override;
+				/// @brief Démarre le thread audio / streaming (dorsal CoreAudio).
+				/// @copydetails NkIAudioBackend::Start
 				void Start() override;
+				/// @brief Arrête le thread audio (dorsal CoreAudio).
+				/// @copydetails NkIAudioBackend::Stop
 				void Stop() override;
+				/// @brief Suspend le flux audio (garde les ressources) (dorsal CoreAudio).
+				/// @copydetails NkIAudioBackend::Pause
 				void Pause() override;
+				/// @brief Reprend après une pause (dorsal CoreAudio).
+				/// @copydetails NkIAudioBackend::Resume
 				void Resume() override;
 
+				/// @brief Taux d'échantillonnage réellement utilisé par le dorsal (dorsal CoreAudio).
+				/// @copydetails NkIAudioBackend::GetSampleRate
 				int32 GetSampleRate() const override {
 					return mSampleRate;
 				}
 
+				/// @brief Nombre de canaux réellement utilisés par le dorsal (dorsal CoreAudio).
+				/// @copydetails NkIAudioBackend::GetChannels
 				int32 GetChannels() const override {
 					return mChannels;
 				}
 
+				/// @brief Taille de bloc réellement utilisée par le dorsal (dorsal CoreAudio).
+				/// @copydetails NkIAudioBackend::GetBufferSize
 				int32 GetBufferSize() const override {
 					return mBufferSize;
 				}
 
+				/// @brief Latence totale estimée en millisecondes (dorsal CoreAudio).
+				/// @copydetails NkIAudioBackend::GetLatencyMs
 				float32 GetLatencyMs() const override {
 					return mLatencyMs;
 				}
 
+				/// @brief Indique si le dorsal joue (entre Start et Stop) (dorsal CoreAudio).
+				/// @copydetails NkIAudioBackend::IsRunning
 				bool IsRunning() const override {
 					return mRunning;
 				}
 
+				/// @brief Nom lisible du backend (ex: "WASAPI", "CoreAudio") (dorsal CoreAudio).
+				/// @copydetails NkIAudioBackend::GetName
 				const char *GetName() const override {
 					return "CoreAudio";
 				}
 
-				// Accesseurs pour le callback CoreAudio.
+				/// @brief Accesseurs pour le callback CoreAudio.
 				const AudioCallback &GetCallback() const noexcept {
 					return mCallback;
 				}
 
+				/// @brief Dit si le flux est en pause (entre Pause et Resume).
+				/// @return true pendant la pause.
 				bool IsPaused() const noexcept {
 					return mPaused;
 				}
@@ -347,37 +459,65 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkAlsaAudioBackend : public NkIAudioBackend {
 			public:
+				/// @brief Construit le dorsal ALSA ; aucun périphérique n'est ouvert avant Initialize.
 				NkAlsaAudioBackend();
+				/// @brief Arrête le dorsal ALSA s'il tourne encore (Shutdown).
 				~NkAlsaAudioBackend() override;
 
+				/// @brief Initialise le backend avec la configuration donnée (dorsal ALSA).
+				/// @copydetails NkIAudioBackend::Initialize
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
+				/// @brief Libère toutes les ressources du backend (dorsal ALSA).
+				/// @copydetails NkIAudioBackend::Shutdown
 				void Shutdown() override;
+				/// @brief Enregistre le callback de remplissage du buffer (dorsal ALSA).
+				/// @copydetails NkIAudioBackend::SetCallback
 				void SetCallback(AudioCallback callback) override;
+				/// @brief Démarre le thread audio / streaming (dorsal ALSA).
+				/// @copydetails NkIAudioBackend::Start
 				void Start() override;
+				/// @brief Arrête le thread audio (dorsal ALSA).
+				/// @copydetails NkIAudioBackend::Stop
 				void Stop() override;
+				/// @brief Suspend le flux audio (garde les ressources) (dorsal ALSA).
+				/// @copydetails NkIAudioBackend::Pause
 				void Pause() override;
+				/// @brief Reprend après une pause (dorsal ALSA).
+				/// @copydetails NkIAudioBackend::Resume
 				void Resume() override;
 
+				/// @brief Taux d'échantillonnage réellement utilisé par le dorsal (dorsal ALSA).
+				/// @copydetails NkIAudioBackend::GetSampleRate
 				int32 GetSampleRate() const override {
 					return mSampleRate;
 				}
 
+				/// @brief Nombre de canaux réellement utilisés par le dorsal (dorsal ALSA).
+				/// @copydetails NkIAudioBackend::GetChannels
 				int32 GetChannels() const override {
 					return mChannels;
 				}
 
+				/// @brief Taille de bloc réellement utilisée par le dorsal (dorsal ALSA).
+				/// @copydetails NkIAudioBackend::GetBufferSize
 				int32 GetBufferSize() const override {
 					return mBufferSize;
 				}
 
+				/// @brief Latence totale estimée en millisecondes (dorsal ALSA).
+				/// @copydetails NkIAudioBackend::GetLatencyMs
 				float32 GetLatencyMs() const override {
 					return mLatencyMs;
 				}
 
+				/// @brief Indique si le dorsal joue (entre Start et Stop) (dorsal ALSA).
+				/// @copydetails NkIAudioBackend::IsRunning
 				bool IsRunning() const override {
 					return mRunning;
 				}
 
+				/// @brief Nom lisible du backend (ex: "WASAPI", "CoreAudio") (dorsal ALSA).
+				/// @copydetails NkIAudioBackend::GetName
 				const char *GetName() const override {
 					return "ALSA";
 				}
@@ -413,7 +553,7 @@ namespace nkentseu {
 		 * @brief Backend OHAudio (HarmonyOS / OpenHarmony)
 		 *
 		 * Miroir d'AAudio (l'API OHAudio en est un quasi-clone) :
-		 * OH_AudioRenderer + write-data callback, format F32LE — le même
+		 * OH_AudioRenderer + write-data callback, format F32LE : le même
 		 * couple que la capture (NkAudioCapture, OH_AudioCapturer) déjà
 		 * en service. Attention : le callback OHAudio livre une taille en
 		 * OCTETS, pas en frames comme AAudio.
@@ -421,54 +561,85 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkOHAudioBackend : public NkIAudioBackend {
 			public:
+				/// @brief Initialise le backend avec la configuration donnée (dorsal OHAudio).
+				/// @copydetails NkIAudioBackend::Initialize
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
+				/// @brief Libère toutes les ressources du backend (dorsal OHAudio).
+				/// @copydetails NkIAudioBackend::Shutdown
 				void Shutdown() override;
+				/// @brief Enregistre le callback de remplissage du buffer (dorsal OHAudio).
+				/// @copydetails NkIAudioBackend::SetCallback
 				void SetCallback(AudioCallback callback) override;
+				/// @brief Démarre le thread audio / streaming (dorsal OHAudio).
+				/// @copydetails NkIAudioBackend::Start
 				void Start() override;
+				/// @brief Arrête le thread audio (dorsal OHAudio).
+				/// @copydetails NkIAudioBackend::Stop
 				void Stop() override;
+				/// @brief Suspend le flux audio (garde les ressources) (dorsal OHAudio).
+				/// @copydetails NkIAudioBackend::Pause
 				void Pause() override;
+				/// @brief Reprend après une pause (dorsal OHAudio).
+				/// @copydetails NkIAudioBackend::Resume
 				void Resume() override;
 
+				/// @brief Taux d'échantillonnage réellement utilisé par le dorsal (dorsal OHAudio).
+				/// @copydetails NkIAudioBackend::GetSampleRate
 				int32 GetSampleRate() const override {
 					return mSampleRate;
 				}
 
+				/// @brief Nombre de canaux réellement utilisés par le dorsal (dorsal OHAudio).
+				/// @copydetails NkIAudioBackend::GetChannels
 				int32 GetChannels() const override {
 					return mChannels;
 				}
 
+				/// @brief Taille de bloc réellement utilisée par le dorsal (dorsal OHAudio).
+				/// @copydetails NkIAudioBackend::GetBufferSize
 				int32 GetBufferSize() const override {
 					return mBufferSize;
 				}
 
+				/// @brief Latence totale estimée en millisecondes (dorsal OHAudio).
+				/// @copydetails NkIAudioBackend::GetLatencyMs
 				float32 GetLatencyMs() const override {
 					return (float32)mBufferSize / (float32)mSampleRate * 1000.0f;
 				}
 
+				/// @brief Indique si le dorsal joue (entre Start et Stop) (dorsal OHAudio).
+				/// @copydetails NkIAudioBackend::IsRunning
 				bool IsRunning() const override {
 					return mRunning;
 				}
 
+				/// @brief Nom lisible du backend (ex: "WASAPI", "CoreAudio") (dorsal OHAudio).
+				/// @copydetails NkIAudioBackend::GetName
 				const char *GetName() const override {
 					return "OHAudio";
 				}
 
-				// Accesseurs pour le callback OHAudio (defini en C, hors classe).
+				/// @brief Accesseurs pour le callback OHAudio (defini en C, hors classe).
 				const AudioCallback &GetCallback() const noexcept {
 					return mCallback;
 				}
 
+				/// @brief Dit si le flux est en pause (entre Pause et Resume).
+				/// @return true pendant la pause.
 				bool IsPaused() const noexcept {
 					return mPaused;
 				}
 
-				// Mode S16LE : l'emulateur NEXT refuse F32LE (« Unsupported
-				// audio parameter ») — le mixeur produit du float32, converti
-				// vers int16 dans le callback via un scratch buffer.
+				/// @brief Mode S16LE : l'emulateur NEXT refuse F32LE (« Unsupported
+				/// audio parameter ») : le mixeur produit du float32, converti
+				/// vers int16 dans le callback via un scratch buffer.
 				bool UsesS16() const noexcept {
 					return mUseS16;
 				}
 
+				/// @brief Rend un tampon de travail d'au moins floatCount flottants, agrandi seulement quand il est trop petit.
+				/// @param floatCount Nombre de flottants voulus.
+				/// @return Le tampon, gardé par le dorsal (ne pas le libérer) ; nullptr si floatCount <= 0 ou si la mémoire manque.
 				float32 *EnsureScratch(int32 floatCount) noexcept;
 
 			private:
@@ -506,43 +677,71 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API AAudioBackend : public NkIAudioBackend {
 			public:
+				/// @brief Initialise le backend avec la configuration donnée (dorsal AAudio).
+				/// @copydetails NkIAudioBackend::Initialize
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
+				/// @brief Libère toutes les ressources du backend (dorsal AAudio).
+				/// @copydetails NkIAudioBackend::Shutdown
 				void Shutdown() override;
+				/// @brief Enregistre le callback de remplissage du buffer (dorsal AAudio).
+				/// @copydetails NkIAudioBackend::SetCallback
 				void SetCallback(AudioCallback callback) override;
+				/// @brief Démarre le thread audio / streaming (dorsal AAudio).
+				/// @copydetails NkIAudioBackend::Start
 				void Start() override;
+				/// @brief Arrête le thread audio (dorsal AAudio).
+				/// @copydetails NkIAudioBackend::Stop
 				void Stop() override;
+				/// @brief Suspend le flux audio (garde les ressources) (dorsal AAudio).
+				/// @copydetails NkIAudioBackend::Pause
 				void Pause() override;
+				/// @brief Reprend après une pause (dorsal AAudio).
+				/// @copydetails NkIAudioBackend::Resume
 				void Resume() override;
 
+				/// @brief Taux d'échantillonnage réellement utilisé par le dorsal (dorsal AAudio).
+				/// @copydetails NkIAudioBackend::GetSampleRate
 				int32 GetSampleRate() const override {
 					return mSampleRate;
 				}
 
+				/// @brief Nombre de canaux réellement utilisés par le dorsal (dorsal AAudio).
+				/// @copydetails NkIAudioBackend::GetChannels
 				int32 GetChannels() const override {
 					return mChannels;
 				}
 
+				/// @brief Taille de bloc réellement utilisée par le dorsal (dorsal AAudio).
+				/// @copydetails NkIAudioBackend::GetBufferSize
 				int32 GetBufferSize() const override {
 					return mBufferSize;
 				}
 
+				/// @brief Latence totale estimée en millisecondes (dorsal AAudio).
+				/// @copydetails NkIAudioBackend::GetLatencyMs
 				float32 GetLatencyMs() const override {
 					return 5.0f;
 				}
 
+				/// @brief Indique si le dorsal joue (entre Start et Stop) (dorsal AAudio).
+				/// @copydetails NkIAudioBackend::IsRunning
 				bool IsRunning() const override {
 					return mRunning;
 				}
 
+				/// @brief Nom lisible du backend (ex: "WASAPI", "CoreAudio") (dorsal AAudio).
+				/// @copydetails NkIAudioBackend::GetName
 				const char *GetName() const override {
 					return "AAudio";
 				}
 
-				// Accesseurs pour le callback AAudio (defini en C, hors classe).
+				/// @brief Accesseurs pour le callback AAudio (defini en C, hors classe).
 				const AudioCallback &GetCallback() const noexcept {
 					return mCallback;
 				}
 
+				/// @brief Dit si le flux est en pause (entre Pause et Resume).
+				/// @return true pendant la pause.
 				bool IsPaused() const noexcept {
 					return mPaused;
 				}
@@ -560,7 +759,7 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @brief Backend OpenSL ES (Android 4.0+) — fallback pour Android 24-25.
+		 * @brief Backend OpenSL ES (Android 4.0+) : fallback pour Android 24-25.
 		 *
 		 * AAudio n'est dispo qu'a partir d'Android 26. Pour la compatibilite
 		 * Android 7.x (Nougat, API 24-25), on utilise OpenSL ES, l'API audio
@@ -576,37 +775,65 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkOpenSLESAudioBackend : public NkIAudioBackend {
 			public:
+				/// @brief Construit le dorsal OpenSL ES ; aucun périphérique n'est ouvert avant Initialize.
 				NkOpenSLESAudioBackend();
+				/// @brief Arrête le dorsal OpenSL ES s'il tourne encore (Shutdown).
 				~NkOpenSLESAudioBackend() override;
 
+				/// @brief Initialise le backend avec la configuration donnée (dorsal OpenSL ES).
+				/// @copydetails NkIAudioBackend::Initialize
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
+				/// @brief Libère toutes les ressources du backend (dorsal OpenSL ES).
+				/// @copydetails NkIAudioBackend::Shutdown
 				void Shutdown() override;
+				/// @brief Enregistre le callback de remplissage du buffer (dorsal OpenSL ES).
+				/// @copydetails NkIAudioBackend::SetCallback
 				void SetCallback(AudioCallback callback) override;
+				/// @brief Démarre le thread audio / streaming (dorsal OpenSL ES).
+				/// @copydetails NkIAudioBackend::Start
 				void Start() override;
+				/// @brief Arrête le thread audio (dorsal OpenSL ES).
+				/// @copydetails NkIAudioBackend::Stop
 				void Stop() override;
+				/// @brief Suspend le flux audio (garde les ressources) (dorsal OpenSL ES).
+				/// @copydetails NkIAudioBackend::Pause
 				void Pause() override;
+				/// @brief Reprend après une pause (dorsal OpenSL ES).
+				/// @copydetails NkIAudioBackend::Resume
 				void Resume() override;
 
+				/// @brief Taux d'échantillonnage réellement utilisé par le dorsal (dorsal OpenSL ES).
+				/// @copydetails NkIAudioBackend::GetSampleRate
 				int32 GetSampleRate() const override {
 					return mSampleRate;
 				}
 
+				/// @brief Nombre de canaux réellement utilisés par le dorsal (dorsal OpenSL ES).
+				/// @copydetails NkIAudioBackend::GetChannels
 				int32 GetChannels() const override {
 					return mChannels;
 				}
 
+				/// @brief Taille de bloc réellement utilisée par le dorsal (dorsal OpenSL ES).
+				/// @copydetails NkIAudioBackend::GetBufferSize
 				int32 GetBufferSize() const override {
 					return mBufferSize;
 				}
 
+				/// @brief Latence totale estimée en millisecondes (dorsal OpenSL ES).
+				/// @copydetails NkIAudioBackend::GetLatencyMs
 				float32 GetLatencyMs() const override {
 					return 30.0f;
 				}
 
+				/// @brief Indique si le dorsal joue (entre Start et Stop) (dorsal OpenSL ES).
+				/// @copydetails NkIAudioBackend::IsRunning
 				bool IsRunning() const override {
 					return mRunning;
 				}
 
+				/// @brief Nom lisible du backend (ex: "WASAPI", "CoreAudio") (dorsal OpenSL ES).
+				/// @copydetails NkIAudioBackend::GetName
 				const char *GetName() const override {
 					return "OpenSLES";
 				}
@@ -614,14 +841,20 @@ namespace nkentseu {
 				// Accesseurs pour le callback C-style (BufferQueue).
 				struct SLImpl;
 
+				/// @brief Rend le rappel de remplissage enregistré par SetCallback, pour le rappel C de la file de tampons.
+				/// @return Le rappel ; vide si SetCallback n'a pas été appelé.
 				const AudioCallback &GetCallback() const noexcept {
 					return mCallback;
 				}
 
+				/// @brief Dit si le flux est en pause (entre Pause et Resume).
+				/// @return true pendant la pause.
 				bool IsPaused() const noexcept {
 					return mPaused;
 				}
 
+				/// @brief Rend l'état interne du dorsal, pour le rappel C de la file de tampons.
+				/// @return L'état ; nullptr avant Initialize ou après Shutdown.
 				SLImpl *GetImpl() noexcept {
 					return mImpl;
 				}
@@ -660,46 +893,76 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkWebAudioBackend : public NkIAudioBackend {
 			public:
+				/// @brief Construit le dorsal Web Audio ; rien n'est ouvert avant Initialize.
 				NkWebAudioBackend();
+				/// @brief Arrête le dorsal Web Audio s'il tourne encore (Shutdown).
 				~NkWebAudioBackend() override;
 
+				/// @brief Initialise le backend avec la configuration donnée (dorsal Web Audio).
+				/// @copydetails NkIAudioBackend::Initialize
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
+				/// @brief Libère toutes les ressources du backend (dorsal Web Audio).
+				/// @copydetails NkIAudioBackend::Shutdown
 				void Shutdown() override;
+				/// @brief Enregistre le callback de remplissage du buffer (dorsal Web Audio).
+				/// @copydetails NkIAudioBackend::SetCallback
 				void SetCallback(AudioCallback callback) override;
+				/// @brief Démarre le thread audio / streaming (dorsal Web Audio).
+				/// @copydetails NkIAudioBackend::Start
 				void Start() override;
+				/// @brief Arrête le thread audio (dorsal Web Audio).
+				/// @copydetails NkIAudioBackend::Stop
 				void Stop() override;
+				/// @brief Suspend le flux audio (garde les ressources) (dorsal Web Audio).
+				/// @copydetails NkIAudioBackend::Pause
 				void Pause() override;
+				/// @brief Reprend après une pause (dorsal Web Audio).
+				/// @copydetails NkIAudioBackend::Resume
 				void Resume() override;
 
+				/// @brief Taux d'échantillonnage réellement utilisé par le dorsal (dorsal Web Audio).
+				/// @copydetails NkIAudioBackend::GetSampleRate
 				int32 GetSampleRate() const override {
 					return mSampleRate;
 				}
 
+				/// @brief Nombre de canaux réellement utilisés par le dorsal (dorsal Web Audio).
+				/// @copydetails NkIAudioBackend::GetChannels
 				int32 GetChannels() const override {
 					return mChannels;
 				}
 
+				/// @brief Taille de bloc réellement utilisée par le dorsal (dorsal Web Audio).
+				/// @copydetails NkIAudioBackend::GetBufferSize
 				int32 GetBufferSize() const override {
 					return mBufferSize;
 				}
 
+				/// @brief Latence totale estimée en millisecondes (dorsal Web Audio).
+				/// @copydetails NkIAudioBackend::GetLatencyMs
 				float32 GetLatencyMs() const override {
 					return 80.0f;
 				}
 
+				/// @brief Indique si le dorsal joue (entre Start et Stop) (dorsal Web Audio).
+				/// @copydetails NkIAudioBackend::IsRunning
 				bool IsRunning() const override {
 					return mRunning;
 				}
 
+				/// @brief Nom lisible du backend (ex: "WASAPI", "CoreAudio") (dorsal Web Audio).
+				/// @copydetails NkIAudioBackend::GetName
 				const char *GetName() const override {
 					return "WebAudio";
 				}
 
-				// Accesseurs pour le bridge C/JS.
+				/// @brief Accesseurs pour le bridge C/JS.
 				const AudioCallback &GetCallback() const noexcept {
 					return mCallback;
 				}
 
+				/// @brief Dit si le flux est en pause (entre Pause et Resume).
+				/// @return true pendant la pause.
 				bool IsPaused() const noexcept {
 					return mPaused;
 				}

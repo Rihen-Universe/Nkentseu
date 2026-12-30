@@ -71,31 +71,31 @@ namespace nkentseu {
 namespace nkentseu {
 	namespace audio {
 
-		/// Fréquence d'échantillonnage par défaut (qualité CD)
+		/// @brief Fréquence d'échantillonnage par défaut (qualité CD)
 		constexpr int32 AUDIO_DEFAULT_SAMPLE_RATE = 48000;
 
-		/// Nombre de canaux par défaut (stéréo)
+		/// @brief Nombre de canaux par défaut (stéréo)
 		constexpr int32 AUDIO_DEFAULT_CHANNELS = 2;
 
-		/// Taille du buffer audio (frames) - compromis latence/stabilité AAA
+		/// @brief Taille du buffer audio (frames) - compromis latence/stabilité AAA
 		constexpr int32 AUDIO_DEFAULT_BUFFER_SIZE = 256;
 
-		/// Nombre maximal de sources simultanées (AAA : 256 voix)
+		/// @brief Nombre maximal de sources simultanées (AAA : 256 voix)
 		constexpr int32 AUDIO_MAX_VOICES = 256;
 
-		/// Nombre maximal d'effets par voix
+		/// @brief Nombre maximal d'effets par voix
 		constexpr int32 AUDIO_MAX_EFFECTS_PER_VOICE = 8;
 
-		/// Nombre maximal d'effets sur le bus master
+		/// @brief Nombre maximal d'effets sur le bus master
 		constexpr int32 AUDIO_MAX_MASTER_EFFECTS = 16;
 
-		/// Taille de la FFT par défaut
+		/// @brief Taille de la FFT par défaut
 		constexpr int32 AUDIO_DEFAULT_FFT_SIZE = 2048;
 
-		/// Vitesse du son dans l'air (m/s) pour effet Doppler
+		/// @brief Vitesse du son dans l'air (m/s) pour effet Doppler
 		constexpr float32 AUDIO_SPEED_OF_SOUND = 343.0f;
 
-		/// Valeur d'identifiant invalide pour NkAudioHandle
+		/// @brief Valeur d'identifiant invalide pour NkAudioHandle
 		constexpr uint32 AUDIO_INVALID_ID = 0u;
 
 	} // namespace audio
@@ -114,7 +114,7 @@ namespace nkentseu {
 		 * @ingroup AudioCore
 		 */
 		enum class NkAudioFormat {
-			NK_AudioFormat_Unknown = 0,
+			NK_AudioFormat_Unknown = 0, ///< Format non reconnu, ou échantillon vide.
 			NK_AudioFormat_WAV,	 ///< PCM non compressé, chargement natif complet
 			NK_AudioFormat_MP3,	 ///< MPEG Layer-3 (décodeur interne NkMP3Codec, port de minimp3)
 			NK_AudioFormat_OGG,	 ///< Vorbis (décodeur interne NkOGGVorbisCodec, port de stb_vorbis)
@@ -130,7 +130,7 @@ namespace nkentseu {
 		 * @ingroup AudioCore
 		 */
 		enum class NkSampleFormat {
-			NK_SampleFormat_Unknown = 0,
+			NK_SampleFormat_Unknown = 0, ///< Format d'échantillon non reconnu.
 			NK_SampleFormat_Int_8,	  ///< Entier signé 8 bits
 			NK_SampleFormat_Int_16,	  ///< Entier signé 16 bits (standard CD)
 			NK_SampleFormat_Int_24,	  ///< Entier signé 24 bits (studio)
@@ -179,7 +179,7 @@ namespace nkentseu {
 		 * @ingroup AudioEffects
 		 */
 		enum class NkAudioEffectType {
-			NK_AudioEffectType_None = 0,
+			NK_AudioEffectType_None = 0, ///< Aucun effet.
 			NK_AudioEffectType_Reverb,		  ///< Réverbération (Schroeder/FDN)
 			NK_AudioEffectType_Echo,		  ///< Écho simple
 			NK_AudioEffectType_Delay,		  ///< Délai multi-tap
@@ -239,8 +239,11 @@ namespace nkentseu {
 		 * @ingroup AudioCore
 		 */
 		enum class NkResamplingQuality {
+			/// @brief Interpolation linéaire à 2 points : la plus rapide, repliement audible dans les aigus.
 			NK_ResamplingQuality_Linear = 0,
+			/// @brief Sinus cardinal fenêtré à 8 points (Lanczos a=4), environ 10 fois plus coûteux.
 			NK_ResamplingQuality_Sinc_4,
+			/// @brief Sinus cardinal fenêtré à 16 points (Lanczos a=8), environ 20 fois plus coûteux.
 			NK_ResamplingQuality_Sinc_8
 		};
 
@@ -266,7 +269,7 @@ namespace nkentseu {
 		 * @ingroup AudioCore
 		 */
 		struct NKENTSEU_AUDIO_API NkAudioHandle {
-				uint32 id = AUDIO_INVALID_ID;
+				uint32 id = AUDIO_INVALID_ID; ///< Identifiant de la voix ; AUDIO_INVALID_ID pour une poignée invalide.
 
 				/**
 				 * @fn IsValid
@@ -278,6 +281,8 @@ namespace nkentseu {
 					return id != AUDIO_INVALID_ID;
 				}
 
+				/// @brief Vaut IsValid() : permet d'écrire if (handle).
+				/// @return true si la poignée désigne une voix.
 				NKENTSEU_INLINE operator bool() const {
 					return IsValid();
 				}
@@ -303,7 +308,7 @@ namespace nkentseu {
 				}
 		};
 
-		/// Handle invalide pré-construit
+		/// @brief Handle invalide pré-construit
 		constexpr NkAudioHandle AUDIO_HANDLE_INVALID = {AUDIO_INVALID_ID};
 
 		// ----------------------------------------------------------------
@@ -328,6 +333,7 @@ namespace nkentseu {
 				// ── Métadonnées ──────────────────────────────────────────────
 				int32 sampleRate = 48000; ///< Fréquence d'échantillonnage (Hz)
 				int32 channels = 2;		  ///< Nombre de canaux
+				/// @brief Format du fichier d'où vient l'échantillon ; NK_AudioFormat_Unknown s'il a été fabriqué en mémoire.
 				NkAudioFormat format = NkAudioFormat::NK_AudioFormat_Unknown;
 
 				// ── Durée calculée ───────────────────────────────────────────
@@ -386,20 +392,21 @@ namespace nkentseu {
 				float32 coneOuterAngle = 360.0f; ///< Cône extérieur en degrés
 				float32 coneOuterGain = 0.0f;	 ///< Gain hors du cône
 
+				/// @brief Loi d'atténuation avec la distance.
 				NkAttenuationModel attenuationModel = NkAttenuationModel::NK_AttenuationModel_Inverse;
 				bool positional = false; ///< Active le mode 3D
 				bool useDoppler = true;	 ///< Active l'effet Doppler
 
-				/// Occlusion [0..1] : 0 = aucun obstacle, 1 = totalement occlus.
+				/// @brief Occlusion [0..1] : 0 = aucun obstacle, 1 = totalement occlus.
 				/// L'application fait le raycast et fournit cette valeur.
 				/// Atténue le volume + lowpass filter (frequences hautes coupees).
 				float32 occlusion = 0.0f;
 
-				/// Active l'air absorption : lowpass filter croissant avec distance
+				/// @brief Active l'air absorption : lowpass filter croissant avec distance
 				/// (simule l'attenuation des hautes frequences par l'atmosphere).
 				bool airAbsorption = false;
 
-				/// Active la spatialisation HRTF (convolution avec HRIR pre-mesures).
+				/// @brief Active la spatialisation HRTF (convolution avec HRIR pre-mesures).
 				/// Requiert un dataset HRTF charge via LoadHrtfDataset.
 				/// Necessite positional=true. Recommande pour casque audio / VR.
 				bool useHrtf = false;
@@ -413,10 +420,12 @@ namespace nkentseu {
 		 * @ingroup AudioCore
 		 */
 		struct NKENTSEU_AUDIO_API NkAudioListener3D {
-				float32 position[3] = {0.0f, 0.0f, 0.0f};
+				float32 position[3] = {0.0f, 0.0f, 0.0f}; ///< Position de l'auditeur (x, y, z).
+				/// @brief Vitesse de l'auditeur (x, y, z), projetée sur la direction de chaque source pour l'effet Doppler.
 				float32 velocity[3] = {0.0f, 0.0f, 0.0f};
+				/// @brief Direction du regard ; avec up, donne le côté droit de l'auditeur pour le panoramique.
 				float32 forward[3] = {0.0f, 0.0f, -1.0f};
-				float32 up[3] = {0.0f, 1.0f, 0.0f};
+				float32 up[3] = {0.0f, 1.0f, 0.0f}; ///< Direction du haut de l'auditeur.
 		};
 
 		// ----------------------------------------------------------------
@@ -464,7 +473,8 @@ namespace nkentseu {
 		struct NKENTSEU_AUDIO_API NkFftResult {
 				NkVector<float32> magnitudes; ///< Magnitudes par bin
 				NkVector<float32> phases;	  ///< Phases par bin (radians)
-				int32 fftSize = 0;
+				int32 fftSize = 0; ///< Taille de la transformée demandée, en points.
+				/// @brief Taux d'échantillonnage de l'échantillon analysé (Hz), pour convertir un indice de bande en fréquence.
 				int32 sampleRate = 0;
 
 				/**
@@ -489,22 +499,26 @@ namespace nkentseu {
 		 * @ingroup AudioCore
 		 */
 		struct NKENTSEU_AUDIO_API NkAudioEngineConfig {
+				/// @brief Dorsal demandé ; NK_AudioBackendType_Auto laisse le moteur choisir celui de la plateforme.
 				NkAudioBackendType backend = NkAudioBackendType::NK_AudioBackendType_Auto;
+				/// @brief Taux d'échantillonnage demandé (Hz) ; le dorsal peut en retenir un autre.
 				int32 sampleRate = AUDIO_DEFAULT_SAMPLE_RATE;
-				int32 channels = AUDIO_DEFAULT_CHANNELS;
-				int32 bufferSize = AUDIO_DEFAULT_BUFFER_SIZE;
-				int32 maxVoices = AUDIO_MAX_VOICES;
+				int32 channels = AUDIO_DEFAULT_CHANNELS; ///< Nombre de canaux de sortie demandé.
+				int32 bufferSize = AUDIO_DEFAULT_BUFFER_SIZE; ///< Taille de bloc demandée, en trames.
+				int32 maxVoices = AUDIO_MAX_VOICES; ///< Nombre de voix jouées en même temps, au plus.
 				bool enableHrtf = false; ///< Active le rendu binaurall
-				bool enableDoppler = true;
-				float32 masterVolume = 1.0f;
+				bool enableDoppler = true; ///< Active l'effet Doppler pour les sources qui le demandent.
+				float32 masterVolume = 1.0f; ///< Volume général, linéaire (1 : inchangé).
 				memory::NkAllocator *allocator = nullptr; ///< nullptr = allocateur global
 
-				/// Active automatiquement un limiter brick-wall sur le bus Master
+				/// @brief Active automatiquement un limiter brick-wall sur le bus Master
 				/// pour eviter le clipping. Threshold typique -0.5 dB.
 				bool enableMasterLimiter = true;
+				/// @brief Seuil du limiteur du bus principal (dB), quand enableMasterLimiter est vrai.
 				float32 masterLimiterThresholdDb = -0.5f;
 
-				/// Qualite du resampling global (NK_ResamplingQuality_Linear par defaut, NK_ResamplingQuality_Sinc_4 =
+				/// @brief Qualite du resampling global (NK_ResamplingQuality_Linear par defaut,
+				///        NK_ResamplingQuality_Sinc_4 =
 				/// AAA).
 				NkResamplingQuality resamplingQuality = NkResamplingQuality::NK_ResamplingQuality_Linear;
 		};
@@ -535,6 +549,7 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkIAudioEffect {
 			public:
+				/// @brief Détruit l'effet par son type réel.
 				virtual ~NkIAudioEffect() = default;
 
 				/**
@@ -637,6 +652,7 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkIAudioBackend {
 			public:
+				/// @brief Détruit le dorsal par son type réel.
 				virtual ~NkIAudioBackend() = default;
 
 				/**
@@ -1998,7 +2014,7 @@ namespace nkentseu {
 				NkAudioEngine(const NkAudioEngine &) = delete;
 				NkAudioEngine &operator=(const NkAudioEngine &) = delete;
 
-				// Implémentation cachée (PIMPL — compilation rapide)
+				// Implémentation cachée (PIMPL : compilation rapide)
 				struct Impl;
 				Impl *mImpl = nullptr;
 		};

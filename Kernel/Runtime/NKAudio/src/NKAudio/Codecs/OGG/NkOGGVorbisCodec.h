@@ -33,7 +33,9 @@ namespace nkentseu {
 		struct NKENTSEU_AUDIO_API NkOGGVorbisEncoderConfig {
 				float32 quality = 0.4f;	   ///< Qualite [-0.1, 1.0]. 0.4 ~ 128 kbps stereo.
 				int32 bitrateNominal = -1; ///< Si > 0 : mode CBR au bitrate specifie (bps).
+				/// @brief Débit minimal (bit/s) ; -1 : non fixé. Lu par aucun code du module : sans effet aujourd'hui.
 				int32 bitrateMin = -1;
+				/// @brief Débit maximal (bit/s) ; -1 : non fixé. Lu par aucun code du module : sans effet aujourd'hui.
 				int32 bitrateMax = -1;
 		};
 

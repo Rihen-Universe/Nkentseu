@@ -20,22 +20,22 @@
 #include <audioclient.h>
 #include <mmreg.h>
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
-// Capture AAudio (Android 26+) — dlopen libaaudio.so, setDirection(INPUT), data callback -> ring.
+// Capture AAudio (Android 26+) : dlopen libaaudio.so, setDirection(INPUT), data callback -> ring.
 #include <dlfcn.h>
 #include <android/api-level.h>
 #include <cstring>
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-// Capture getUserMedia (Web) — EM_JS : getUserMedia + ScriptProcessorNode -> ring.
+// Capture getUserMedia (Web) : EM_JS : getUserMedia + ScriptProcessorNode -> ring.
 #include <emscripten/emscripten.h>
 #include <emscripten/em_js.h>
 #include <cstring>
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
-// Capture OHAudio (HarmonyOS) — OH_AudioCapturer (F32LE), read-data callback -> ring.
+// Capture OHAudio (HarmonyOS) : OH_AudioCapturer (F32LE), read-data callback -> ring.
 #include <ohaudio/native_audiostreambuilder.h>
 #include <ohaudio/native_audiocapturer.h>
 #include <cstring>
 #elif defined(NKENTSEU_PLATFORM_LINUX) && !defined(NKENTSEU_PLATFORM_HARMONYOS)
-// Capture ALSA (Linux) — miroir du backend de lecture (SND_PCM_STREAM_CAPTURE + snd_pcm_readi).
+// Capture ALSA (Linux) : miroir du backend de lecture (SND_PCM_STREAM_CAPTURE + snd_pcm_readi).
 #include <alsa/asoundlib.h>
 #include <pthread.h>
 #include <unistd.h>
@@ -388,7 +388,7 @@ namespace nkentseu {
 
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
 		// =====================================================================
-		//  Backend AAudio capture (Android 26+) — dlopen libaaudio.so (comme la
+		//  Backend AAudio capture (Android 26+) : dlopen libaaudio.so (comme la
 		//  lecture) + setDirection(INPUT). Data callback -> ring buffer + callback.
 		// =====================================================================
 		extern "C" {
@@ -566,7 +566,7 @@ namespace nkentseu {
 
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 		// =====================================================================
-		//  Backend getUserMedia capture (Web) — EM_JS : getUserMedia + Script-
+		//  Backend getUserMedia capture (Web) : EM_JS : getUserMedia + Script-
 		//  ProcessorNode.onaudioprocess -> C -> ring buffer. Un seul flux actif.
 		// =====================================================================
 		static NkAudioCapture::Impl *gWebCapActive = nullptr;
@@ -689,7 +689,7 @@ namespace nkentseu {
 
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
 		// =====================================================================
-		//  Backend OHAudio capture (HarmonyOS) — OH_AudioCapturer, format F32LE,
+		//  Backend OHAudio capture (HarmonyOS) : OH_AudioCapturer, format F32LE,
 		//  read-data callback -> ring buffer + callback.
 		// =====================================================================
 
@@ -697,7 +697,7 @@ namespace nkentseu {
 		// API STRUCT (OH_AudioCapturer_Callbacks, API 10, depreciee) et PAS
 		// OH_AudioStreamBuilder_SetCapturerReadDataCallback (API 12) : la
 		// libohaudio.so de l'emulateur NEXT (5.0.0.25) n'exporte pas les
-		// setters modernes — le symbole manquant ferait echouer le dlopen
+		// setters modernes : le symbole manquant ferait echouer le dlopen
 		// de TOUTE app qui tire NkAudioCapture.o (meme lecon que le backend
 		// de rendu, NkAudioBackends.cpp).
 		static int32_t CaptureReadDataOH(OH_AudioCapturer *, void *userData, void *audioData, int32_t audioDataSize) {
@@ -794,7 +794,7 @@ namespace nkentseu {
 
 #elif defined(NKENTSEU_PLATFORM_LINUX) && !defined(NKENTSEU_PLATFORM_HARMONYOS)
 		// =====================================================================
-		//  Backend ALSA capture (Linux) — miroir du backend de lecture.
+		//  Backend ALSA capture (Linux) : miroir du backend de lecture.
 		// =====================================================================
 
 		// Thread de capture : lit des frames FLOAT_LE interleaved (cfg.channels) via

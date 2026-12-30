@@ -456,12 +456,12 @@ namespace nkentseu {
 
 		// MP3 EMBARQUE dans un conteneur (MP4/MOV/WebM...) : rare (AAC est le codec standard
 		// des MP4 réels), mais NkMP3Codec ne fournit PAS d'API de décodage incrémental (bit
-		// reservoir géré en interne sur TOUT le buffer, cf. NkMP3Codec.h §Status) — impossible
+		// reservoir géré en interne sur TOUT le buffer, cf. NkMP3Codec.h §Status) : impossible
 		// de streamer paquet par paquet comme pour l'AAC/PCM (NkContainerAudioStream). On
-		// concatène les paquets audio DÉMUXÉS (les octets MP3 bruts, dans l'ordre — les frames
+		// concatène les paquets audio DÉMUXÉS (les octets MP3 bruts, dans l'ordre : les frames
 		// MP3 successives forment un flux valide une fois mises bout à bout, même si leurs
 		// offsets dans le FICHIER ne sont pas contigus à cause de l'entrelacement vidéo), puis
-		// on décode EN UNE FOIS (RAM complète pour CETTE piste seulement — acceptable, cas rare).
+		// on décode EN UNE FOIS (RAM complète pour CETTE piste seulement : acceptable, cas rare).
 		// Renvoie nullptr si la piste n'est pas MP3 ou si le décodage échoue.
 		static NkIAudioStream *TryLoadMp3FromContainer(const char *path) noexcept {
 			NkVector<nk_uint8> bytes;

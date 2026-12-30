@@ -1,6 +1,6 @@
 /**
  * @file NkAudioCapture.h
- * @brief ENREGISTREMENT / CAPTURE audio (entrée microphone) — miroir de la sortie.
+ * @brief ENREGISTREMENT / CAPTURE audio (entrée microphone) : miroir de la sortie.
  * @details Format normalisé : Float32 interleaved (comme tout NKAudio). Deux modes de
  *          consommation : PULL (`Read` depuis un ring buffer) ou PUSH (callback appelé
  *          depuis le thread de capture). Backends : WASAPI capture (Windows), Null
@@ -27,9 +27,9 @@ namespace nkentseu {
 		 * @ingroup AudioCapture
 		 */
 		struct NkCaptureDeviceInfo {
-				NkString id;			// identifiant OS (vide = défaut)
-				NkString name;			// nom lisible
-				bool isDefault = false; // périphérique d'entrée par défaut
+				NkString id;			///< identifiant OS (vide = défaut)
+				NkString name;			///< nom lisible
+				bool isDefault = false; ///< périphérique d'entrée par défaut
 		};
 
 		// Configuration d'une session de capture.
@@ -42,10 +42,10 @@ namespace nkentseu {
 		 *       prennent le périphérique par défaut.
 		 */
 		struct NkCaptureConfig {
-				int32 sampleRate = 48000; // Hz
-				int32 channels = 1;		  // 1 = mono (voix), 2 = stéréo
-				int32 ringSeconds = 4;	  // capacité du ring buffer (secondes)
-				NkString deviceId;		  // "" = périphérique par défaut
+				int32 sampleRate = 48000; ///< Hz
+				int32 channels = 1;		  ///< 1 = mono (voix), 2 = stéréo
+				int32 ringSeconds = 4;	  ///< capacité du ring buffer (secondes)
+				NkString deviceId;		  ///< "" = périphérique par défaut
 		};
 
 		// Callback appelé DEPUIS le thread de capture (temps réel) : ne pas bloquer ni allouer.
@@ -68,9 +68,13 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkAudioCapture {
 			public:
+				/// @brief Construit la capture et alloue son état interne ; aucun périphérique n'est ouvert avant Open.
 				NkAudioCapture();
+				/// @brief Ferme la capture (Close) et libère son état interne.
 				~NkAudioCapture();
+				/// @brief Copie interdite : la capture tient un périphérique ouvert.
 				NkAudioCapture(const NkAudioCapture &) = delete;
+				/// @brief Affectation interdite, pour la même raison.
 				NkAudioCapture &operator=(const NkAudioCapture &) = delete;
 
 				// Liste les périphériques d'entrée disponibles.
@@ -173,7 +177,7 @@ namespace nkentseu {
 				 */
 				static bool SelfTest();
 
-				struct Impl; // opaque (défini dans le .cpp) — public pour le backend natif
+				struct Impl; // opaque (défini dans le .cpp) : public pour le backend natif
 
 			private:
 				Impl *mImpl = nullptr;

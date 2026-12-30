@@ -1,6 +1,6 @@
 /**
  * @file NkAudioEffects.h
- * @brief Effets DSP AAA — Delay, Reverb, Compressor, Filters, EQ, etc.
+ * @brief Effets DSP AAA : Delay, Reverb, Compressor, Filters, EQ, etc.
  *        Implémentations concrètes de NkIAudioEffect, STL-free.
  * @details VERSION: 2.0.0
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -45,15 +45,25 @@ namespace nkentseu {
 				 * @param sampleRate Fréquence d'échantillonnage
 				 * @param allocator Allocateur pour le buffer de délai
 				 */
+				/// @brief Construit un délai.
 				NkDelayEffect(float32 delayTime, float32 feedback, float32 wet, int32 sampleRate,
 							  memory::NkAllocator *allocator = nullptr);
 
+				/// @brief Libère le tampon de délai.
 				~NkDelayEffect() override;
 
+				/// @brief Traite un bloc d'audio en place (délai).
+				/// @copydetails NkIAudioEffect::Process
 				void Process(float32 *buffer, int32 frameCount, int32 channels) override;
+				/// @brief Remet l'état interne à zéro (délai).
+				/// @copydetails NkIAudioEffect::Reset
 				void Reset() override;
+				/// @brief Recalcule l'effet pour un nouveau taux d'échantillonnage (délai).
+				/// @copydetails NkIAudioEffect::OnSampleRateChanged
 				void OnSampleRateChanged(int32 sampleRate) override;
 
+				/// @brief Type de cet effet.
+				/// @return NK_AudioEffectType_Delay.
 				NkAudioEffectType GetType() const override {
 					return NkAudioEffectType::NK_AudioEffectType_Delay;
 				}
@@ -112,17 +122,31 @@ namespace nkentseu {
 						float32 diffusion = 0.8f; ///< Diffusion [0,1]
 				};
 
+				/// @brief Construit une réverbération aux réglages par défaut, à 48 000 Hz.
 				NkReverbEffect() : NkReverbEffect(Params(), 48000, nullptr) {
 				}
 
+				/// @brief Construit une réverbération.
+				/// @param params Réglages (taille de salle, amortissement, mélange, pré-délai, diffusion).
+				/// @param sampleRate Taux d'échantillonnage (Hz).
+				/// @param allocator Allocateur des lignes de délai ; nullptr : l'allocateur global.
 				explicit NkReverbEffect(const Params &params, int32 sampleRate = 48000,
 										memory::NkAllocator *allocator = nullptr);
+				/// @brief Libère les lignes de délai.
 				~NkReverbEffect() override;
 
+				/// @brief Traite un bloc d'audio en place (réverbération).
+				/// @copydetails NkIAudioEffect::Process
 				void Process(float32 *buffer, int32 frameCount, int32 channels) override;
+				/// @brief Remet l'état interne à zéro (réverbération).
+				/// @copydetails NkIAudioEffect::Reset
 				void Reset() override;
+				/// @brief Recalcule l'effet pour un nouveau taux d'échantillonnage (réverbération).
+				/// @copydetails NkIAudioEffect::OnSampleRateChanged
 				void OnSampleRateChanged(int32 sampleRate) override;
 
+				/// @brief Type de cet effet.
+				/// @return NK_AudioEffectType_Reverb.
 				NkAudioEffectType GetType() const override {
 					return NkAudioEffectType::NK_AudioEffectType_Reverb;
 				}
@@ -201,15 +225,27 @@ namespace nkentseu {
 						bool softKnee = true;		///< Transition douce autour du threshold
 				};
 
+				/// @brief Construit un compresseur aux réglages par défaut, à 48 000 Hz.
 				NkCompressorEffect() : NkCompressorEffect(Params(), 48000) {
 				}
 
+				/// @brief Construit un compresseur.
+				/// @param params Réglages du compresseur.
+				/// @param sampleRate Taux d'échantillonnage (Hz).
 				explicit NkCompressorEffect(const Params &params, int32 sampleRate = 48000);
 
+				/// @brief Traite un bloc d'audio en place (compresseur).
+				/// @copydetails NkIAudioEffect::Process
 				void Process(float32 *buffer, int32 frameCount, int32 channels) override;
+				/// @brief Remet l'état interne à zéro (compresseur).
+				/// @copydetails NkIAudioEffect::Reset
 				void Reset() override;
+				/// @brief Recalcule l'effet pour un nouveau taux d'échantillonnage (compresseur).
+				/// @copydetails NkIAudioEffect::OnSampleRateChanged
 				void OnSampleRateChanged(int32 sampleRate) override;
 
+				/// @brief Type de cet effet.
+				/// @return NK_AudioEffectType_Compressor.
 				NkAudioEffectType GetType() const override {
 					return NkAudioEffectType::NK_AudioEffectType_Compressor;
 				}
@@ -282,15 +318,27 @@ namespace nkentseu {
 						float32 releaseMs = 50.0f;	 ///< Release moderee
 				};
 
+				/// @brief Construit un limiteur aux réglages par défaut, à 48 000 Hz.
 				NkLimiterEffect() : NkLimiterEffect(Params(), 48000) {
 				}
 
+				/// @brief Construit un limiteur.
+				/// @param params Réglages du limiteur.
+				/// @param sampleRate Taux d'échantillonnage (Hz).
 				explicit NkLimiterEffect(const Params &params, int32 sampleRate = 48000);
 
+				/// @brief Traite un bloc d'audio en place (limiteur).
+				/// @copydetails NkIAudioEffect::Process
 				void Process(float32 *buffer, int32 frameCount, int32 channels) override;
+				/// @brief Remet l'état interne à zéro (limiteur).
+				/// @copydetails NkIAudioEffect::Reset
 				void Reset() override;
+				/// @brief Recalcule l'effet pour un nouveau taux d'échantillonnage (limiteur).
+				/// @copydetails NkIAudioEffect::OnSampleRateChanged
 				void OnSampleRateChanged(int32 sampleRate) override;
 
+				/// @brief Type de cet effet.
+				/// @return NK_AudioEffectType_Limiter.
 				NkAudioEffectType GetType() const override {
 					return NkAudioEffectType::NK_AudioEffectType_Compressor;
 				}
@@ -355,14 +403,14 @@ namespace nkentseu {
 				 * basse et haute, passe-tout.
 				 */
 				enum class FilterType {
-					NK_FilterType_Low_Pass,
-					NK_FilterType_High_Pass,
-					NK_FilterType_Band_Pass,
-					NK_FilterType_Notch,
+					NK_FilterType_Low_Pass, ///< Passe-bas : garde ce qui est sous la fréquence de coupure.
+					NK_FilterType_High_Pass, ///< Passe-haut : garde ce qui est au-dessus de la fréquence de coupure.
+					NK_FilterType_Band_Pass, ///< Passe-bande autour de la fréquence centrale.
+					NK_FilterType_Notch, ///< Coupe-bande étroit autour de la fréquence centrale.
 					NK_FilterType_Peak_Eq, ///< Boost/Cut paramétrique
-					NK_FilterType_Low_Shelf,
-					NK_FilterType_High_Shelf,
-					NK_FilterType_All_Pass
+					NK_FilterType_Low_Shelf, ///< Étagère basse : monte ou baisse ce qui est sous la fréquence.
+					NK_FilterType_High_Shelf, ///< Étagère haute : monte ou baisse ce qui est au-dessus de la fréquence.
+					NK_FilterType_All_Pass ///< Passe-tout : change la phase, pas le niveau.
 				};
 
 				/**
@@ -373,12 +421,21 @@ namespace nkentseu {
 				 * NK_FilterType_High_Shelf)
 				 * @param sampleRate Fréquence d'échantillonnage
 				 */
+				/// @brief Construit un filtre biquad.
 				NkBiquadFilter(FilterType type, float32 cutoffHz, float32 qFactor = 0.707f, float32 gainDb = 0.0f,
 							   int32 sampleRate = 48000);
 
+				/// @brief Traite un bloc d'audio en place (filtre biquad).
+				/// @copydetails NkIAudioEffect::Process
 				void Process(float32 *buffer, int32 frameCount, int32 channels) override;
+				/// @brief Remet l'état interne à zéro (filtre biquad).
+				/// @copydetails NkIAudioEffect::Reset
 				void Reset() override;
+				/// @brief Recalcule l'effet pour un nouveau taux d'échantillonnage (filtre biquad).
+				/// @copydetails NkIAudioEffect::OnSampleRateChanged
 				void OnSampleRateChanged(int32 sampleRate) override;
+				/// @brief Type de cet effet.
+				/// @copydetails NkIAudioEffect::GetType
 				NkAudioEffectType GetType() const override;
 
 				/**
@@ -418,7 +475,7 @@ namespace nkentseu {
 				float32 mB0, mB1, mB2; // numérateur
 				float32 mA1, mA2;	   // dénominateur (a0 normalisé à 1)
 
-				// États (stéréo max — 2 canaux)
+				// États (stéréo max : 2 canaux)
 				float32 mZ1[2], mZ2[2]; // délais internes
 
 				void ComputeCoefficients();
@@ -452,15 +509,27 @@ namespace nkentseu {
 						float32 midQ = 1.0f;		 ///< Q du band-mid
 				};
 
+				/// @brief Construit un égaliseur à trois bandes aux réglages par défaut, à 48 000 Hz.
 				NkEq3BandEffect() : NkEq3BandEffect(Params(), 48000) {
 				}
 
+				/// @brief Construit un égaliseur à trois bandes.
+				/// @param params Réglages des trois bandes.
+				/// @param sampleRate Taux d'échantillonnage (Hz).
 				explicit NkEq3BandEffect(const Params &params, int32 sampleRate = 48000);
 
+				/// @brief Traite un bloc d'audio en place (égaliseur à trois bandes).
+				/// @copydetails NkIAudioEffect::Process
 				void Process(float32 *buffer, int32 frameCount, int32 channels) override;
+				/// @brief Remet l'état interne à zéro (égaliseur à trois bandes).
+				/// @copydetails NkIAudioEffect::Reset
 				void Reset() override;
+				/// @brief Recalcule l'effet pour un nouveau taux d'échantillonnage (égaliseur à trois bandes).
+				/// @copydetails NkIAudioEffect::OnSampleRateChanged
 				void OnSampleRateChanged(int32 sampleRate) override;
 
+				/// @brief Type de cet effet.
+				/// @return NK_AudioEffectType_Equalizer.
 				NkAudioEffectType GetType() const override {
 					return NkAudioEffectType::NK_AudioEffectType_Eq_3_Band;
 				}
@@ -500,23 +569,33 @@ namespace nkentseu {
 				 * @brief Courbe de saturation : douce (tanh), dure (écrêtage), fuzz (asymétrique), overdrive (cubique).
 				 */
 				enum class DistortionType {
-					NK_DistortionType_Soft,
-					NK_DistortionType_Hard,
-					NK_DistortionType_Fuzz,
-					NK_DistortionType_Overdrive
+					NK_DistortionType_Soft, ///< Saturation douce (tangente hyperbolique).
+					NK_DistortionType_Hard, ///< Écrêtage dur.
+					NK_DistortionType_Fuzz, ///< Fuzz : saturation asymétrique.
+					NK_DistortionType_Overdrive ///< Overdrive : courbe cubique.
 				};
 
+				/// @brief Construit une distorsion.
+				/// @param type Courbe de saturation.
+				/// @param drive Gain appliqué avant la saturation.
+				/// @param output Niveau de sortie après la saturation.
 				NkDistortionEffect(DistortionType type = DistortionType::NK_DistortionType_Soft, float32 drive = 5.0f,
 								   float32 output = 0.5f);
 
+				/// @brief Traite un bloc d'audio en place (distorsion).
+				/// @copydetails NkIAudioEffect::Process
 				void Process(float32 *buffer, int32 frameCount, int32 channels) override;
 
+				/// @brief Ne fait rien : la distorsion n'a pas d'état interne.
 				void Reset() override {
 				}
 
+				/// @brief Ne fait rien : la distorsion ne dépend pas du taux d'échantillonnage.
 				void OnSampleRateChanged(int32) override {
 				}
 
+				/// @brief Type de cet effet.
+				/// @return NK_AudioEffectType_Distortion.
 				NkAudioEffectType GetType() const override {
 					return NkAudioEffectType::NK_AudioEffectType_Distortion;
 				}
@@ -556,15 +635,31 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkChorusEffect : public NkIAudioEffect {
 			public:
+				/// @brief Construit un chorus.
+				/// @param rate Fréquence de l'oscillateur de modulation (Hz).
+				/// @param depth Profondeur de la modulation du délai (s).
+				/// @param feedback Part de la sortie réinjectée.
+				/// @param wet Part du signal traité dans la sortie [0, 1].
+				/// @param sampleRate Taux d'échantillonnage (Hz).
+				/// @param allocator Allocateur du tampon de délai ; nullptr : l'allocateur global.
 				NkChorusEffect(float32 rate = 0.5f, float32 depth = 0.003f, float32 feedback = 0.3f, float32 wet = 0.5f,
 							   int32 sampleRate = 48000, memory::NkAllocator *allocator = nullptr);
 
+				/// @brief Libère le tampon de délai.
 				~NkChorusEffect() override;
 
+				/// @brief Traite un bloc d'audio en place (chorus).
+				/// @copydetails NkIAudioEffect::Process
 				void Process(float32 *buffer, int32 frameCount, int32 channels) override;
+				/// @brief Remet l'état interne à zéro (chorus).
+				/// @copydetails NkIAudioEffect::Reset
 				void Reset() override;
+				/// @brief Recalcule l'effet pour un nouveau taux d'échantillonnage (chorus).
+				/// @copydetails NkIAudioEffect::OnSampleRateChanged
 				void OnSampleRateChanged(int32 sampleRate) override;
 
+				/// @brief Type de cet effet.
+				/// @return NK_AudioEffectType_Chorus.
 				NkAudioEffectType GetType() const override {
 					return NkAudioEffectType::NK_AudioEffectType_Chorus;
 				}

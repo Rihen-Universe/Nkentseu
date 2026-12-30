@@ -26,7 +26,7 @@
 #include <cstdio>
 
 // ============================================================
-// ANONYMOUS NAMESPACE — HELPERS INTERNES
+// ANONYMOUS NAMESPACE : HELPERS INTERNES
 // ============================================================
 
 namespace {
@@ -281,7 +281,7 @@ namespace nkentseu {
 		}
 
 		// ──────────────────────────────────────────────────────────────────────
-		// LOADER WAV (COMPLET — NATIF, ZÉRO STL)
+		// LOADER WAV (COMPLET : NATIF, ZÉRO STL)
 		// ──────────────────────────────────────────────────────────────────────
 
 		NkAudioSample NkAudioLoader::LoadWAV(const uint8 *data, usize size, memory::NkAllocator *allocator) {
@@ -361,7 +361,7 @@ namespace nkentseu {
 			const uint8 *src = pcmData;
 
 			if (isFloat && bitsPerSample == 32) {
-				// Float32 natif — copie directe
+				// Float32 natif : copie directe
 				memcpy(outData, src, sampleCount * sizeof(float32));
 
 			} else if (isFloat && bitsPerSample == 64) {
@@ -642,7 +642,7 @@ namespace nkentseu {
 		// ConvertSampleFormat : données internes toujours en Float32,
 		// cette fonction est un no-op (conversion faite au chargement)
 		void NkAudioLoader::ConvertSampleFormat(NkAudioSample & /*sample*/, NkSampleFormat /*target*/) {
-			// Format interne : Float32 — conversion transparente au Load()
+			// Format interne : Float32, conversion transparente au Load()
 		}
 
 	} // namespace audio

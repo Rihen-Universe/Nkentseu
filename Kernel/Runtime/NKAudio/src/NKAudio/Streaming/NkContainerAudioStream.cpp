@@ -70,7 +70,7 @@ namespace nkentseu {
 				mChannels = (tr->channels == 2) ? 2 : 1;
 				mSampleRate = 48000;
 				mOpus.Init(mChannels);
-				// Pre-skip : OpusHead (RFC 7845 par5.1) dans le CodecPrivate de la piste —
+				// Pre-skip : OpusHead (RFC 7845 par5.1) dans le CodecPrivate de la piste
 				// uint16 LE a l'offset 10. Repli 312 (valeur libopus standard) si absent.
 				mOpusPreSkipLeft = 312;
 				if (tr->codecPrivate.Size() >= 19 && tr->codecPrivate[0] == 'O' && tr->codecPrivate[1] == 'p' &&
@@ -131,7 +131,7 @@ namespace nkentseu {
 
 		int32 NkContainerAudioStream::DecodeNextOpusPacket() noexcept {
 			// Le pre-skip (delai de l'encodeur, OpusHead) se consomme sur les PREMIERS
-			// echantillons decodes — potentiellement sur plusieurs paquets si > 1 paquet.
+			// echantillons decodes : potentiellement sur plusieurs paquets si > 1 paquet.
 			for (;;) {
 				if (mPacketIndex >= mNumPackets)
 					return 0;
@@ -143,7 +143,7 @@ namespace nkentseu {
 				const int32 vals = mOpus.DecodePacket(mBytes.Data() + p.offset, (int32)p.size, mLeftover.Data());
 				int32 n = vals / mChannels; // frames
 				// DiscardPadding (WebM) : jette les dernieres frames du paquet (padding
-				// d'encodeur en fin de flux — ffmpeg fait pareil).
+				// d'encodeur en fin de flux : ffmpeg fait pareil).
 				if (p.discardFrames > 0) {
 					n -= p.discardFrames;
 					if (n < 0)
@@ -262,7 +262,7 @@ namespace nkentseu {
 			mLeftoverAvail = 0;
 			mLeftoverPos = 0;
 			if (mCodec == Codec::NK_Codec_Aac) {
-				// +1 : le paquet 0 est le priming (deja consomme/jete a Open) — la frame 0 logique
+				// +1 : le paquet 0 est le priming (deja consomme/jete a Open), la frame 0 logique
 				// correspond au paquet 1. Granularite paquet (1024 frames), arrondi au plus proche.
 				usize target = (usize)(frameIdx / 1024) + 1;
 				if (target > mNumPackets)
@@ -274,7 +274,7 @@ namespace nkentseu {
 				// Granularite paquet (~20 ms = 960 ech. a 48 kHz), APPROXIMATIF comme l'AAC.
 				// L'etat inter-trame (LPC/LTP SILK, overlap CELT) perd sa continuite apres un
 				// saut -> on reinitialise le decodeur pour repartir d'un etat propre (bref
-				// glitch de convergence, imperceptible — meme categorie que la note PNS AAC).
+				// glitch de convergence, imperceptible : meme categorie que la note PNS AAC).
 				usize target = (usize)(frameIdx / 960);
 				if (target > mNumPackets)
 					target = mNumPackets;
@@ -283,7 +283,7 @@ namespace nkentseu {
 				mOpusPreSkipLeft = 0; // le pre-skip ne concerne que le tout debut du flux
 				return true;
 			}
-			// PCM : seek EXACT (pas de granularite de frame imposee par un codec) — parcourt les
+			// PCM : seek EXACT (pas de granularite de frame imposee par un codec), parcourt les
 			// paquets en sommant leur nombre de frames jusqu'a atteindre la cible. Le reliquat
 			// (frameIdx tombant AU MILIEU d'un paquet) est absorbe en decodant ce paquet puis en
 			// avancant mLeftoverPos dessus.

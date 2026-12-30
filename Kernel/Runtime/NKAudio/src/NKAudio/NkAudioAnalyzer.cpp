@@ -179,7 +179,7 @@ namespace nkentseu {
 		}
 
 		// ──────────────────────────────────────────────────────────────────────
-		// COMPUTE FFT (OFFLINE — ALLOUE)
+		// COMPUTE FFT (OFFLINE : ALLOUE)
 		// ──────────────────────────────────────────────────────────────────────
 
 		NkFftResult NkAudioAnalyzer::ComputeFft(const NkAudioSample &sample, int32 fftSize, int32 windowType,
@@ -248,7 +248,7 @@ namespace nkentseu {
 				return;
 
 			// Buffer temporaire sur la stack si petite taille, sinon new
-			// Pour AAA : pré-allouer à l'init — on utilise ici un statique limité
+			// Pour AAA : pré-allouer à l'init, on utilise ici un statique limité
 			static float32 sRealBuf[AUDIO_DEFAULT_FFT_SIZE];
 			static float32 sImagBuf[AUDIO_DEFAULT_FFT_SIZE];
 

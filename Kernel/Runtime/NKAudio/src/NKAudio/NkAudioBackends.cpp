@@ -34,7 +34,7 @@
 #include <AudioToolbox/AudioToolbox.h>
 #endif
 
-// OHAudio (HarmonyOS) : rendu natif OH_AudioRenderer — mêmes en-têtes que la
+// OHAudio (HarmonyOS) : rendu natif OH_AudioRenderer, mêmes en-têtes que la
 // capture (NkAudioCapture.cpp), lib `ohaudio` déjà liée par NKAudio.jenga.
 #if defined(NKENTSEU_PLATFORM_HARMONYOS)
 #include <ohaudio/native_audiostreambuilder.h>
@@ -45,7 +45,7 @@ namespace nkentseu {
 	namespace audio {
 
 		// ====================================================================
-		// NULL BACKEND — IMPLÉMENTATION COMPLÈTE
+		// NULL BACKEND : IMPLÉMENTATION COMPLÈTE
 		// ====================================================================
 
 		struct NkNullAudioBackend::ThreadHandle {
@@ -171,7 +171,7 @@ namespace nkentseu {
 		}
 
 		// ====================================================================
-		// WASAPI BACKEND (Windows) — IMPLEMENTATION REELLE 2026-05-21
+		// WASAPI BACKEND (Windows) : IMPLEMENTATION REELLE 2026-05-21
 		// --------------------------------------------------------------------
 		// Pipeline shared-mode + event-driven (basse latence) :
 		//  1. CoInitializeEx + IMMDeviceEnumerator -> device de rendu par defaut
@@ -485,7 +485,7 @@ namespace nkentseu {
 #endif // NKENTSEU_PLATFORM_WINDOWS
 
 		// ====================================================================
-		// CORE AUDIO (macOS/iOS) — CORPS PRÊTS À CONNECTER
+		// CORE AUDIO (macOS/iOS) : CORPS PRÊTS À CONNECTER
 		// ====================================================================
 
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
@@ -620,10 +620,10 @@ namespace nkentseu {
 #endif // NKENTSEU_PLATFORM_MACOS || NKENTSEU_PLATFORM_IOS
 
 		// ====================================================================
-		// ALSA BACKEND (Linux) — CORPS PRÊTS À CONNECTER
+		// ALSA BACKEND (Linux) : CORPS PRÊTS À CONNECTER
 		//
 		// NB : HarmonyOS hérite de NKENTSEU_PLATFORM_LINUX (chemins POSIX) mais
-		// n'a pas ALSA — il faut donc l'exclure explicitement. Android idem.
+		// n'a pas ALSA : il faut donc l'exclure explicitement. Android idem.
 		// ====================================================================
 
 #if defined(NKENTSEU_PLATFORM_LINUX) && !defined(NKENTSEU_PLATFORM_HARMONYOS) && !defined(NKENTSEU_PLATFORM_ANDROID)
@@ -760,7 +760,7 @@ namespace nkentseu {
 #endif // NKENTSEU_PLATFORM_LINUX
 
 		// ====================================================================
-		// OHAUDIO (HarmonyOS) — OH_AudioRenderer, F32LE, write-data callback
+		// OHAUDIO (HarmonyOS) : OH_AudioRenderer, F32LE, write-data callback
 		// ====================================================================
 
 #if defined(NKENTSEU_PLATFORM_HARMONYOS)
@@ -771,13 +771,13 @@ namespace nkentseu {
 		};
 
 		// Write-data callback : audioDataSize en OCTETS (contrairement a AAudio
-		// qui compte en frames). F32LE interleave — le format du mixeur, aucune
+		// qui compte en frames). F32LE interleave : le format du mixeur, aucune
 		// conversion.
 		//
 		// API STRUCT (OH_AudioRenderer_Callbacks, API 10, depreciee) et PAS
 		// OH_AudioStreamBuilder_SetRendererWriteDataCallback (API 12) : la
 		// libohaudio.so de l'emulateur NEXT (image 5.0.0.25) n'exporte PAS les
-		// setters modernes — le symbole manquant fait echouer le dlopen de
+		// setters modernes : le symbole manquant fait echouer le dlopen de
 		// l'app EN SILENCE et l'ArkTS recoit `undefined` (jscrash « Cannot
 		// read property nkSetResMgr of undefined », constate le 11/08). La
 		// depreciation est de tete d'API seulement : l'ABI reste exportee.
@@ -834,7 +834,7 @@ namespace nkentseu {
 				return nullptr;
 			if (mScratch && mScratchFloats >= floatCount)
 				return mScratch;
-			// Reallocation rarissime (taille de callback stable) — tolerable
+			// Reallocation rarissime (taille de callback stable) : tolerable
 			// meme depuis le thread audio.
 			if (mScratch)
 				memory::NkFree(mScratch);
@@ -882,7 +882,7 @@ namespace nkentseu {
 			// F32LE d'abord (format du mixeur, appareils reels), puis repli
 			// S16LE : le serveur audio de l'emulateur NEXT (5.0.0.25) rejette
 			// F32LE a SetAudioStreamInfo (« Unsupported audio parameter »,
-			// format: 4 — constate hilog 11/08/2026).
+			// format: 4 : constate hilog 11/08/2026).
 			if (!_CreateStream(false)) {
 				logger.Warn("[OHAudio] F32LE refuse par le serveur audio — repli S16LE (conversion mixeur)");
 				if (!_CreateStream(true)) {
@@ -891,7 +891,7 @@ namespace nkentseu {
 				}
 			}
 
-			// Le flux peut renegocier — relire les valeurs effectives.
+			// Le flux peut renegocier : relire les valeurs effectives.
 			OH_AudioRenderer *r = mImpl->renderer;
 			int32_t v = 0;
 			if (OH_AudioRenderer_GetSamplingRate(r, &v) == AUDIOSTREAM_SUCCESS && v > 0)
@@ -958,7 +958,7 @@ namespace nkentseu {
 #endif // NKENTSEU_PLATFORM_HARMONYOS
 
 		// ====================================================================
-		// AAUDIO (Android) — CORPS PRÊTS À CONNECTER
+		// AAUDIO (Android) : CORPS PRÊTS À CONNECTER
 		// ====================================================================
 
 #if defined(NKENTSEU_PLATFORM_ANDROID)
@@ -1163,7 +1163,7 @@ namespace nkentseu {
 		}
 
 		// ====================================================================
-		// OpenSL ES backend (Android 4.0+) — fallback pour Android 24-25
+		// OpenSL ES backend (Android 4.0+) : fallback pour Android 24-25
 		// --------------------------------------------------------------------
 		// NKAudio compile en C++17 (cf NKAudio.jenga) car C++20 strict + NDK r27
 		// jni.h font conflit sur va_list&. C++17 accepte sans probleme.
@@ -1420,7 +1420,7 @@ namespace nkentseu {
 #endif // NKENTSEU_PLATFORM_ANDROID
 
 		// ====================================================================
-		// WEB AUDIO (Emscripten) — IMPLEMENTATION REELLE
+		// WEB AUDIO (Emscripten) : IMPLEMENTATION REELLE
 		// --------------------------------------------------------------------
 		// Approche :
 		//  1. EM_JS pour creer un AudioContext + ScriptProcessorNode (4096 frames)
@@ -1532,7 +1532,7 @@ namespace nkentseu {
 				return;
 			sRegistered = true;
 
-			// Null — toujours disponible (fallback).
+			// Null : toujours disponible (fallback).
 			NkAudioBackendFactory::Register("Null", []() -> NkIAudioBackend * {
 				return memory::NkGetDefaultAllocator().New<NkNullAudioBackend>();
 			});
@@ -1555,7 +1555,7 @@ namespace nkentseu {
 // MEME condition que l'implementation (cf. plus haut) : HarmonyOS et Android
 // heritent de NKENTSEU_PLATFORM_LINUX mais n'ont pas ALSA. L'implementation les
 // excluait deja, PAS cet enregistrement : la classe etait donc referencee sans
-// jamais etre compilee. Le lien passait — c'est une bibliotheque partagee — et
+// jamais etre compilee. Le lien passait : c'est une bibliotheque partagee, et
 // l'echec n'apparaissait qu'au CHARGEMENT sur l'appareil (« relocating failed:
 // symbol not found ... NkAlsaAudioBackend »), ou l'application ne demarrait pas
 // du tout, sans un mot cote applicatif.

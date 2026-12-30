@@ -154,12 +154,12 @@ namespace nkentseu {
 
 		int32 NkAudioStreamPlayer::ReadFrames(float32 *outBuf, int32 maxFrames) noexcept {
 			// ⚠️ PAS de garde sur `mActive` ici : le thread PRODUCTEUR le passe à false dès
-			// qu'il atteint la VRAIE fin du stream (EOF sans boucle) — mais il peut rester
+			// qu'il atteint la VRAIE fin du stream (EOF sans boucle) : mais il peut rester
 			// jusqu'à Capacity()-1 frames DÉJÀ DÉCODÉES dans le ring à ce moment-là (le
 			// producteur décode plus vite que le temps réel). Refuser de servir ce reliquat
 			// jetait jusqu'à ~2s d'audio valide en fin de lecture (bug trouvé en rejouant un
 			// MP4 réel : le producteur atteignait EOF à wPos=177152 pendant que le
-			// consommateur n'était qu'à rPos=90112 — 87040 frames valides perdues). Le test
+			// consommateur n'était qu'à rPos=90112 : 87040 frames valides perdues). Le test
 			// `avail<=0` plus bas gère déjà correctement le "vraiment plus rien" (Stop() ET
 			// l'état initial avant tout Play() remettent le ring à 0/0).
 			if (!mRunning.load() || mPaused.load() || maxFrames <= 0) {
@@ -283,7 +283,7 @@ namespace nkentseu {
 				}
 				const double speed = (double)mSpeed.load(std::memory_order_relaxed);
 				const double ratio = (streamRate > 0) ? ((double)streamRate / (double)mSampleRate) * speed : speed;
-				// Reechantillonner des que le ratio n'est pas 1:1 EXACT — pas seulement pour un
+				// Reechantillonner des que le ratio n'est pas 1:1 EXACT : pas seulement pour un
 				// taux natif different, mais aussi pour une vitesse != 1.0 (meme taux natif).
 				const bool doResample = (streamRate > 0) && (streamRate != mSampleRate || speed != 1.0);
 				// Frames SOURCE a lire pour produire ~kChunkFrames de sortie (upsampling => moins).

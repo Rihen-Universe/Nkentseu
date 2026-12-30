@@ -45,7 +45,9 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkAudioStreamPlayer {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkAudioStreamPlayer() = default;
+				/// @brief Arrête le lecteur (Shutdown).
 				~NkAudioStreamPlayer();
 
 				/**

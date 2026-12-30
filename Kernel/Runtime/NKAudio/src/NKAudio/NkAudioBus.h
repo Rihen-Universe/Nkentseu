@@ -49,10 +49,16 @@ namespace nkentseu {
 				static constexpr int32 MAX_CHILDREN = 16; ///< Sous-buses par parent
 				static constexpr int32 MAX_NAME_LEN = 32; ///< Longueur max nom
 
+				/// @brief Construit un bus nommé, rattaché à un parent.
+				/// @param name Nom du bus, copié et tronqué s'il est trop long ; nullptr vaut « Unnamed ».
+				/// @param parent Bus parent ; nullptr pour le bus racine.
 				NkAudioBus(const char *name, NkAudioBus *parent = nullptr) noexcept;
+				/// @brief Détruit le bus ; ses enfants ne sont pas détruits ici (ils appartiennent à NkAudioEngine).
 				~NkAudioBus() noexcept;
 
+				/// @brief Copie interdite : un bus est désigné par son adresse dans la hiérarchie.
 				NkAudioBus(const NkAudioBus &) = delete;
+				/// @brief Affectation interdite, pour la même raison.
 				NkAudioBus &operator=(const NkAudioBus &) = delete;
 
 				// ── Identite & hierarchie ────────────────────────────────────

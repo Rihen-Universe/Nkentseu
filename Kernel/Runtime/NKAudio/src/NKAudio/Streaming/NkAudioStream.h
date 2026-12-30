@@ -47,6 +47,7 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkIAudioStream {
 			public:
+				/// @brief Détruit le flux par son type réel.
 				virtual ~NkIAudioStream() = default;
 
 				/**
@@ -122,7 +123,9 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkWavStream : public NkIAudioStream {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkWavStream() = default;
+				/// @brief Ferme le fichier s'il est encore ouvert.
 				~NkWavStream() override;
 
 				/**
@@ -133,21 +136,33 @@ namespace nkentseu {
 				 */
 				bool Open(const char *path) noexcept;
 
+				/// @brief Lit des trames float32 entrelacées à partir de la position courante (flux WAV).
+				/// @copydetails NkIAudioStream::ReadFrames
 				int32 ReadFrames(float32 *outBuf, int32 maxFrames) noexcept override;
+				/// @brief Place la lecture sur une trame donnée (flux WAV).
+				/// @copydetails NkIAudioStream::Seek
 				bool Seek(nk_int64 frameIdx) noexcept override;
 
+				/// @brief Nombre total de trames du flux (flux WAV).
+				/// @copydetails NkIAudioStream::GetFrameCount
 				nk_int64 GetFrameCount() const noexcept override {
 					return mFrameCount;
 				}
 
+				/// @brief Taux d'échantillonnage du flux (flux WAV).
+				/// @copydetails NkIAudioStream::GetSampleRate
 				int32 GetSampleRate() const noexcept override {
 					return mSampleRate;
 				}
 
+				/// @brief Nombre de canaux entrelacés dans chaque trame (flux WAV).
+				/// @copydetails NkIAudioStream::GetChannels
 				int32 GetChannels() const noexcept override {
 					return mChannels;
 				}
 
+				/// @brief Dit si la lecture a atteint la fin du flux (flux WAV).
+				/// @copydetails NkIAudioStream::IsEOF
 				bool IsEOF() const noexcept override {
 					return mEOF;
 				}
@@ -169,7 +184,7 @@ namespace nkentseu {
 		// Lecture chunked d'un AIFF (Apple, IFF/big-endian) depuis le fichier. Miroir de
 		// NkWavStream (même pattern chunked+conversion float32) mais : entête "FORM"..."AIFF",
 		// tailles de chunk BIG-ENDIAN, chunk 'COMM' (pas 'fmt ') avec sampleRate en flottant
-		// étendu IEEE 80-bit, chunk 'SSND' (pas 'data') avec échantillons PCM BIG-ENDIAN —
+		// étendu IEEE 80-bit, chunk 'SSND' (pas 'data') avec échantillons PCM BIG-ENDIAN
 		// ⚠️ le 8-bit AIFF est SIGNÉ (contrairement au 8-bit WAV qui est non signé).
 
 		/**
@@ -181,7 +196,9 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkAiffStream : public NkIAudioStream {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkAiffStream() = default;
+				/// @brief Ferme le fichier s'il est encore ouvert.
 				~NkAiffStream() override;
 
 				/**
@@ -192,21 +209,33 @@ namespace nkentseu {
 				 */
 				bool Open(const char *path) noexcept;
 
+				/// @brief Lit des trames float32 entrelacées à partir de la position courante (flux AIFF).
+				/// @copydetails NkIAudioStream::ReadFrames
 				int32 ReadFrames(float32 *outBuf, int32 maxFrames) noexcept override;
+				/// @brief Place la lecture sur une trame donnée (flux AIFF).
+				/// @copydetails NkIAudioStream::Seek
 				bool Seek(nk_int64 frameIdx) noexcept override;
 
+				/// @brief Nombre total de trames du flux (flux AIFF).
+				/// @copydetails NkIAudioStream::GetFrameCount
 				nk_int64 GetFrameCount() const noexcept override {
 					return mFrameCount;
 				}
 
+				/// @brief Taux d'échantillonnage du flux (flux AIFF).
+				/// @copydetails NkIAudioStream::GetSampleRate
 				int32 GetSampleRate() const noexcept override {
 					return mSampleRate;
 				}
 
+				/// @brief Nombre de canaux entrelacés dans chaque trame (flux AIFF).
+				/// @copydetails NkIAudioStream::GetChannels
 				int32 GetChannels() const noexcept override {
 					return mChannels;
 				}
 
+				/// @brief Dit si la lecture a atteint la fin du flux (flux AIFF).
+				/// @copydetails NkIAudioStream::IsEOF
 				bool IsEOF() const noexcept override {
 					return mEOF;
 				}
@@ -235,25 +264,38 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_AUDIO_API NkMemoryStream : public NkIAudioStream {
 			public:
-				/// Prend possession du NkAudioSample (liberera via mAllocator a la destruction).
+				/// @brief Prend possession du NkAudioSample (liberera via mAllocator a la destruction).
 				explicit NkMemoryStream(NkAudioSample sample) noexcept;
+				/// @brief Libère l'échantillon dont le flux a pris possession (NkAudioLoader::Free).
 				~NkMemoryStream() override;
 
+				/// @brief Lit des trames float32 entrelacées à partir de la position courante (flux mémoire).
+				/// @copydetails NkIAudioStream::ReadFrames
 				int32 ReadFrames(float32 *outBuf, int32 maxFrames) noexcept override;
+				/// @brief Place la lecture sur une trame donnée (flux mémoire).
+				/// @copydetails NkIAudioStream::Seek
 				bool Seek(nk_int64 frameIdx) noexcept override;
 
+				/// @brief Nombre total de trames du flux (flux mémoire).
+				/// @copydetails NkIAudioStream::GetFrameCount
 				nk_int64 GetFrameCount() const noexcept override {
 					return nk_int64(mSample.frameCount);
 				}
 
+				/// @brief Taux d'échantillonnage du flux (flux mémoire).
+				/// @copydetails NkIAudioStream::GetSampleRate
 				int32 GetSampleRate() const noexcept override {
 					return mSample.sampleRate;
 				}
 
+				/// @brief Nombre de canaux entrelacés dans chaque trame (flux mémoire).
+				/// @copydetails NkIAudioStream::GetChannels
 				int32 GetChannels() const noexcept override {
 					return mSample.channels;
 				}
 
+				/// @brief Dit si la lecture a atteint la fin du flux (flux mémoire).
+				/// @copydetails NkIAudioStream::IsEOF
 				bool IsEOF() const noexcept override {
 					return mCurFrame >= nk_int64(mSample.frameCount);
 				}

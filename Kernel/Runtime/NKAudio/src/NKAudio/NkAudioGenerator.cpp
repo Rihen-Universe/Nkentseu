@@ -20,7 +20,7 @@
 #include <cstring>
 
 // ============================================================
-// ANONYMOUS NAMESPACE — CONSTANTES ET HELPERS
+// ANONYMOUS NAMESPACE : CONSTANTES ET HELPERS
 // ============================================================
 
 namespace {

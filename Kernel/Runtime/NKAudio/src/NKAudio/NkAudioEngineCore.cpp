@@ -1,6 +1,6 @@
 /**
  * @file NkAudioEngineCore.cpp
- * @brief Implémentation du moteur audio AAA — pool de voix, mixage,
+ * @brief Implémentation du moteur audio AAA : pool de voix, mixage,
  *        audio 3D, gestion des effets, backend abstraction
  *        VERSION: 2.0.0
  *        NOTES: Architecture lock-free pour le thread audio (temps réel).
@@ -548,7 +548,7 @@ namespace nkentseu {
 
 							// Ratio de rééchantillonnage à la volée : un son à s.sampleRate joué sur un
 							// device à config.sampleRate doit avancer de s.sampleRate/config.sampleRate
-							// source-frame par frame de sortie (SINON il joue trop vite/aigu — ex. 22050
+							// source-frame par frame de sortie (SINON il joue trop vite/aigu : ex. 22050
 							// sur 48000 = 2,18× trop rapide). Combiné au pitch. (NormalizeSample n'étant
 							// jamais appelé, la conversion de taux se fait ICI, par voix, sans réalloc.)
 							const float32 rateRatio = (config.sampleRate > 0 && s.sampleRate > 0)
@@ -793,7 +793,7 @@ namespace nkentseu {
 		};
 
 		// ====================================================================
-		// NkAudioEngine — Singleton + Lifecycle
+		// NkAudioEngine : Singleton + Lifecycle
 		// ====================================================================
 
 		NkAudioEngine &NkAudioEngine::Instance() {
