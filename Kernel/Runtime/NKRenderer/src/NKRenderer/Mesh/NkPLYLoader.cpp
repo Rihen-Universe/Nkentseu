@@ -29,7 +29,7 @@ namespace nkentseu {
 				return sOrder;
 			}
 
-			enum PlyType : uint8 {
+			enum NkPlyType : uint8 {
 				NK_PlyType_Char,
 				NK_PlyType_Uchar,
 				NK_PlyType_Short,
@@ -41,7 +41,7 @@ namespace nkentseu {
 				NK_PlyType_None
 			};
 
-			PlyType ParseType(const NkString &s) {
+			NkPlyType ParseType(const NkString &s) {
 				if (s == NkString("char") || s == NkString("int8"))
 					return NK_PlyType_Char;
 				if (s == NkString("uchar") || s == NkString("uint8"))
@@ -61,7 +61,7 @@ namespace nkentseu {
 				return NK_PlyType_None;
 			}
 
-			uint32 TypeSize(PlyType t) {
+			uint32 TypeSize(NkPlyType t) {
 				switch (t) {
 					case NK_PlyType_Char:
 					case NK_PlyType_Uchar:
@@ -80,25 +80,25 @@ namespace nkentseu {
 				}
 			}
 
-			bool IsFloatType(PlyType t) {
+			bool IsFloatType(NkPlyType t) {
 				return t == NK_PlyType_Float || t == NK_PlyType_Double;
 			}
 
-			struct PlyProp {
+			struct NkPlyProp {
 					NkString name;
-					PlyType type = NK_PlyType_None; // type scalaire (ou type des elements si liste)
+					NkPlyType type = NK_PlyType_None; // type scalaire (ou type des elements si liste)
 					bool isList = false;
-					PlyType countType = NK_PlyType_None;
+					NkPlyType countType = NK_PlyType_None;
 			};
 
-			struct PlyElem {
+			struct NkPlyElem {
 					NkString name;
 					uint32 count = 0;
-					NkVector<PlyProp> props;
+					NkVector<NkPlyProp> props;
 			};
 
 			// Lit une valeur scalaire binaire LE comme f64.
-			float64 ReadBinF64(const uint8 *&d, const uint8 *end, PlyType t) {
+			float64 ReadBinF64(const uint8 *&d, const uint8 *end, NkPlyType t) {
 				if (d + TypeSize(t) > end)
 					return 0.0;
 				float64 r = 0.0;
@@ -135,14 +135,14 @@ namespace nkentseu {
 			}
 
 			// Index des proprietes interessantes du vertex.
-			struct VtxMap {
+			struct NkVtxMap {
 					int32 x = -1, y = -1, z = -1, nx = -1, ny = -1, nz = -1, r = -1, g = -1, b = -1, a = -1, s = -1,
 						  t = -1;
 			};
 
-			void BuildVtxMap(const PlyElem &e, VtxMap &vm) {
+			void BuildVtxMap(const NkPlyElem &e, NkVtxMap &vm) {
 				for (int32 i = 0; i < (int32)e.props.Size(); ++i) {
-					const NkString &n = e.props[(NkVector<PlyProp>::SizeType)i].name;
+					const NkString &n = e.props[(NkVector<NkPlyProp>::SizeType)i].name;
 					if (n == NkString("x"))
 						vm.x = i;
 					else if (n == NkString("y"))
@@ -170,7 +170,7 @@ namespace nkentseu {
 				}
 			}
 
-			void StoreVertex(NkGLTFMeshData &out, const VtxMap &vm, const NkVector<PlyProp> &props,
+			void StoreVertex(NkGLTFMeshData &out, const NkVtxMap &vm, const NkVector<NkPlyProp> &props,
 							 const float64 *vals) {
 				NkVertex3D v{};
 				v.pos = {vm.x >= 0 ? (float32)vals[vm.x] : 0.f, vm.y >= 0 ? (float32)vals[vm.y] : 0.f,
@@ -184,7 +184,7 @@ namespace nkentseu {
 					if (idx < 0)
 						return 255;
 					float64 x = vals[idx];
-					if (IsFloatType(props[(NkVector<PlyProp>::SizeType)idx].type))
+					if (IsFloatType(props[(NkVector<NkPlyProp>::SizeType)idx].type))
 						x *= 255.0;
 					if (x < 0)
 						x = 0;
@@ -212,7 +212,7 @@ namespace nkentseu {
 
 			// ── Parse l'en-tete (toujours ASCII) ─────────────────────────────
 			bool ascii = true, bigEndian = false;
-			NkVector<PlyElem> elems;
+			NkVector<NkPlyElem> elems;
 			NkString tok;
 			const char *hp = p;
 			while (hp < end) {
@@ -227,16 +227,16 @@ namespace nkentseu {
 						bigEndian = (tok == NkString("binary_big_endian"));
 					}
 				} else if (tok == NkString("element")) {
-					PlyElem e;
+					NkPlyElem e;
 					ReadToken(hp, end, e.name);
 					e.count = (uint32)ParseInt64(hp, end);
-					elems.PushBack(static_cast<PlyElem &&>(e));
+					elems.PushBack(static_cast<NkPlyElem &&>(e));
 				} else if (tok == NkString("property")) {
 					if (elems.Empty()) {
 						SkipToEOL(hp, end);
 						continue;
 					}
-					PlyProp pr;
+					NkPlyProp pr;
 					ReadToken(hp, end, tok);
 					if (tok == NkString("list")) {
 						pr.isList = true;
@@ -249,7 +249,7 @@ namespace nkentseu {
 						pr.type = ParseType(tok);
 					}
 					ReadToken(hp, end, pr.name);
-					elems[(NkVector<PlyElem>::SizeType)elems.Size() - 1].props.PushBack(static_cast<PlyProp &&>(pr));
+					elems[(NkVector<NkPlyElem>::SizeType)elems.Size() - 1].props.PushBack(static_cast<NkPlyProp &&>(pr));
 				} else if (tok == NkString("end_header")) {
 					SkipToEOL(hp, end);
 					if (hp < end)
@@ -269,10 +269,10 @@ namespace nkentseu {
 			const uint8 *bp = (const uint8 *)hp; // curseur binaire
 
 			for (uint32 ei = 0; ei < (uint32)elems.Size(); ++ei) {
-				const PlyElem &e = elems[(NkVector<PlyElem>::SizeType)ei];
+				const NkPlyElem &e = elems[(NkVector<NkPlyElem>::SizeType)ei];
 				bool isVertex = (e.name == NkString("vertex"));
 				bool isFace = (e.name == NkString("face"));
-				VtxMap vm;
+				NkVtxMap vm;
 				if (isVertex) {
 					BuildVtxMap(e, vm);
 					if (vm.nx >= 0)
@@ -286,7 +286,7 @@ namespace nkentseu {
 						if (np > 64)
 							np = 64;
 						for (int32 pi = 0; pi < np; ++pi) {
-							const PlyProp &pr = e.props[(NkVector<PlyProp>::SizeType)pi];
+							const NkPlyProp &pr = e.props[(NkVector<NkPlyProp>::SizeType)pi];
 							if (pr.isList) { // rare sur vertex : on saute
 								int64 cnt = ascii ? ParseInt64WS(ap, end)
 												  : (int64)ReadBinF64(bp, (const uint8 *)end, pr.countType);
@@ -305,7 +305,7 @@ namespace nkentseu {
 					} else if (isFace) {
 						// Une property liste = vertex_indices. Les autres props scalaires sont sautees.
 						for (int32 pi = 0; pi < (int32)e.props.Size(); ++pi) {
-							const PlyProp &pr = e.props[(NkVector<PlyProp>::SizeType)pi];
+							const NkPlyProp &pr = e.props[(NkVector<NkPlyProp>::SizeType)pi];
 							if (pr.isList) {
 								int64 cnt = ascii ? ParseInt64WS(ap, end)
 												  : (int64)ReadBinF64(bp, (const uint8 *)end, pr.countType);
@@ -332,7 +332,7 @@ namespace nkentseu {
 					} else {
 						// Element inconnu : on saute ses donnees.
 						for (int32 pi = 0; pi < (int32)e.props.Size(); ++pi) {
-							const PlyProp &pr = e.props[(NkVector<PlyProp>::SizeType)pi];
+							const NkPlyProp &pr = e.props[(NkVector<NkPlyProp>::SizeType)pi];
 							if (pr.isList) {
 								int64 cnt = ascii ? ParseInt64WS(ap, end)
 												  : (int64)ReadBinF64(bp, (const uint8 *)end, pr.countType);

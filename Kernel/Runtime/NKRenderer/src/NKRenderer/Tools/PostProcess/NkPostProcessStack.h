@@ -273,7 +273,7 @@ namespace nkentseu {
 				// (25/11/2026) E1, LA NETTETE DE SORTIE (nuanceur PP_Nettete) : la presentation
 				// de TAA_Present (meme destination, meme orientation qu'ExecuteBlit) avec un lobe negatif adaptatif au
 				// contraste, force 0 a 1. Faux si son nuanceur ou son pipeline manque : l'appelant fait alors le Blit.
-				bool RunNetteteInPass(NkICommandBuffer *cmd, NkTextureHandle src, NkBlitTarget target,
+				bool RunSharpenInPass(NkICommandBuffer *cmd, NkTextureHandle src, NkBlitTarget target,
 									  NkRenderPassHandle rp, float32 force);
 
 				// (19/11/2026) LE MODE FILM (NkRenderFilm.h) : la moyenne cumulee des sous-images en
@@ -304,7 +304,7 @@ namespace nkentseu {
 				/// au signe de p1.w) ; la cuisson doit le savoir (NkGradingBake, rootIndex).
 				/// @return faux si la taille, les donnees, le peripherique ou la texture manquent (la table d'avant
 				/// reste).
-				bool SetColorGradingLUTReels(const float32 *rgba, uint32 size, bool rootIndex);
+				bool SetColorGradingLUTFloats(const float32 *rgba, uint32 size, bool rootIndex);
 
 				/// @brief L'encodage de la couleur que lit la table dans pp_tonemap, a donner a NkGradingBake :
 				/// 1 (lineaire) si la chaine d'affichage est sRGB ou si NkPostConfig::gamma ne depasse pas 1,01 ; sinon
@@ -331,7 +331,7 @@ namespace nkentseu {
 				// grading). User upload via SetColorGradingLUT(data, size).
 				NkTextureHandle mLUTTex;
 				uint32 mLUTSize = 16;	// sync avec mCfg.lutSize
-				bool mLUTReels = false; // la texture est RGBA16F (SetColorGradingLUTReels), sinon RGBA8
+				bool mLUTFloats = false; // la texture est RGBA16F (SetColorGradingLUTFloats), sinon RGBA8
 				bool mRootLUT = false;	// la table est indexee par la racine carree (p1.w < 0 pour pp_tonemap)
 
 				// Phase H.2 : bloom mipchain via NkRenderTarget (6 niveaux,
@@ -412,7 +412,7 @@ namespace nkentseu {
 				/// BIT.
 				/// Exige l'auto-exposition (sans elle, eteinte). Critere : Tests\temps_reel_realiste\listes\
 				/// critere_x_exposition_locale.txt.
-				void SetExpositionLocale(float32 hautes, float32 ombres);
+				void SetExpositionLocale(float32 hautes, float32 shadows);
 
 				/// (18/11/2026) LA FORCE de l'exposition locale, le reglage d'usage. 0 : eteinte
 				/// (le rendu des tons d'origine au bit) ; 1 : le reglage plein (contraste des hautes lumieres
@@ -424,17 +424,17 @@ namespace nkentseu {
 				static constexpr float32 kLocalExpoFullShadows = 0.85f;
 				// 0,5 (serie_y2) : la tache garde son eclat (L* 94,6, traceur 95,9) ; la baie b* -1,8 (traceur -1,4)
 				static constexpr float32 kLocalExpoDefaultStrength = 0.5f;
-				static void LocalExposureFromStrength(float32 force, float32 *hautes, float32 *ombres);
+				static void LocalExposureFromStrength(float32 force, float32 *hautes, float32 *shadows);
 				void SetExpositionLocaleForce(float32 force);
 
 			private:
 				// l'exposition locale : creation paresseuse (premier usage), grille recreee si la taille change
 				bool EnsureExpositionLocale();
-				void RunGrilleLocale(NkICommandBuffer *cmd, NkTextureHandle hdrIn);
+				void RunLocalGrid(NkICommandBuffer *cmd, NkTextureHandle hdrIn);
 				float32 mExpoLocHautes = 0.f;
-				float32 mExpoLocOmbres = 1.f;
+				float32 mLocalExposureShadows = 1.f;
 				bool mExpoLocEssayee = false;	   // creation tentee (une fois)
-				bool mExpoLocGrilleEcrite = false; // la grille a ete ecrite au moins une fois
+				bool mLocalExposureGridWritten = false; // la grille a ete ecrite au moins une fois
 				uint32 mExpoLocW = 0, mExpoLocH = 0;
 				NkRenderTarget mExpoLocRT;
 				::nkentseu::NkShaderHandle mShaderExpoLoc, mShaderToneLE;
@@ -467,9 +467,9 @@ namespace nkentseu {
 				::nkentseu::NkShaderHandle mShaderTAAU;
 				bool mShaderTAAUEssaye = false;
 				// la nettete de sortie de E1 (PP_Nettete), chargee a la premiere demande
-				NkPipelineHandle mPipeNettete;
-				::nkentseu::NkShaderHandle mShaderNettete;
-				bool mShaderNetteteEssaye = false;
+				NkPipelineHandle mSharpenPipeline;
+				::nkentseu::NkShaderHandle mSharpenShader;
+				bool mSharpenShaderTried = false;
 				// ── Sonde de lecture des vecteurs de mouvement (17/09/2026) ──────
 				// Un seul sampler : la cible RG16F. Elle existe parce que le chemin
 				// de relecture eprouve du moteur est RGBA8 et qu'un banc ne peut donc

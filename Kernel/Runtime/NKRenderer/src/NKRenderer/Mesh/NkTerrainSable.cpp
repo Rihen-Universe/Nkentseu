@@ -38,11 +38,11 @@ namespace nkentseu {
 			// garanti (π/2 n'est pas représentable en float32). Un dhMax négatif
 			// inverserait le négatif de (s3) : le tas s'effondrerait complètement
 			// là où l'on exige qu'il ne bouge pas. On coupe AVANT tanf.
-			if (p.angleReposDeg >= 89.9f)
+			if (p.reposeAngleDeg >= 89.9f)
 				return 3.402823466e+38f; // ~FLT_MAX : aucune paire ne sera jamais excédentaire
-			if (p.angleReposDeg <= 0.f)
+			if (p.reposeAngleDeg <= 0.f)
 				return 0.f; // tout dénivelé est excédentaire : le tas s'aplatit totalement
-			const float32 rad = p.angleReposDeg * 3.14159265358979323846f / 180.f;
+			const float32 rad = p.reposeAngleDeg * 3.14159265358979323846f / 180.f;
 			return pas * tanf(rad);
 		}
 
@@ -53,10 +53,10 @@ namespace nkentseu {
 			float32 tol = p.toleranceExcesRelative;
 			if (tol < 0.f)
 				tol = 0.f;
-			const float32 dhArret = dhMax * (1.f + tol);
+			const float32 dhStop = dhMax * (1.f + tol);
 			// Le cas 90° rend ~FLT_MAX : atan sature à 90°, ce qui est exactement
 			// ce que la garantie vaut alors — aucune pente n'est interdite.
-			return atanf(dhArret / pas) * 180.f / 3.14159265358979323846f;
+			return atanf(dhStop / pas) * 180.f / 3.14159265358979323846f;
 		}
 
 		// ─────────────────────────────────────────────────────────────────────
@@ -68,7 +68,7 @@ namespace nkentseu {
 			c.N = N;
 			c.M = M;
 			c.base.Resize(n);
-			c.depot.Resize(n);
+			c.deposit.Resize(n);
 			c.combine.Resize(n);
 			c.deformabilite.Resize(n);
 		}
@@ -86,20 +86,20 @@ namespace nkentseu {
 			// MÊME origine que `NkTerrainFromLevels` (NkTerrainHeightMap.cpp:90-92).
 			// Recopiée et non devinée : deux conventions d'origine feraient poser
 			// l'ornière à côté de la roue, sans qu'aucun nombre ne le dise.
-			out.x0 = p.centre ? -0.5f * (float32)(N - 1u) * p.pasX : 0.f;
-			out.z0 = p.centre ? -0.5f * (float32)(M - 1u) * p.pasZ : 0.f;
+			out.x0 = p.center ? -0.5f * (float32)(N - 1u) * p.pasX : 0.f;
+			out.z0 = p.center ? -0.5f * (float32)(M - 1u) * p.pasZ : 0.f;
 
 			const uint32 n = N * M;
 			for (uint32 k = 0; k < n; ++k) {
 				out.base[k] = NkTerrainHeightFromLevel(p, levels[k]);
-				out.depot[k] = 0.f;
+				out.deposit[k] = 0.f;
 				out.combine[k] = out.base[k]; // chemin zéro : recopie, pas addition
 				out.deformabilite[k] = 1.f;
 			}
 			return NkSandStatus::NK_SandStatus_OK;
 		}
 
-		NkSandStatus NkSableAdopterBaseDuMaillage(const NkEditMesh &mesh, NkTerrainSand &field) {
+		NkSandStatus NkSandAdoptMeshBase(const NkEditMesh &mesh, NkTerrainSand &field) {
 			if (!field.Valid())
 				return NkSandStatus::NK_SandStatus_Invalid_Field;
 			const uint32 n = field.Size();
@@ -108,7 +108,7 @@ namespace nkentseu {
 			for (uint32 k = 0; k < n; ++k) {
 				// RECOPIE, pas recalcul : c'est tout l'objet de cette porte.
 				field.base[k] = mesh.verts[k].pos.y;
-				field.combine[k] = NkSandCombinedHeight(field.base[k], field.depot[k]);
+				field.combine[k] = NkSandCombinedHeight(field.base[k], field.deposit[k]);
 			}
 			return NkSandStatus::NK_SandStatus_OK;
 		}
@@ -143,12 +143,12 @@ namespace nkentseu {
 			return NkSandStatus::NK_SandStatus_OK;
 		}
 
-		NkSandStatus NkSableReinitialiser(NkTerrainSand &field) {
+		NkSandStatus NkSandReset(NkTerrainSand &field) {
 			if (!field.Valid())
 				return NkSandStatus::NK_SandStatus_Invalid_Field;
 			const uint32 n = field.Size();
 			for (uint32 k = 0; k < n; ++k) {
-				field.depot[k] = 0.f;
+				field.deposit[k] = 0.f;
 				field.combine[k] = field.base[k]; // recopie, pas addition
 			}
 			return NkSandStatus::NK_SandStatus_OK;
@@ -176,13 +176,13 @@ namespace nkentseu {
 		}
 
 		// Plage de cellules couvrant une boîte du monde, bornée à la grille.
-		struct CellRange {
+		struct NkCellRange {
 				uint32 i0, i1, j0, j1;
 				bool isEmpty;
 		};
 
-		static CellRange RangeOf(const NkTerrainSand &c, float32 xmin, float32 xmax, float32 zmin, float32 zmax) {
-			CellRange r{0u, 0u, 0u, 0u, true};
+		static NkCellRange RangeOf(const NkTerrainSand &c, float32 xmin, float32 xmax, float32 zmin, float32 zmax) {
+			NkCellRange r{0u, 0u, 0u, 0u, true};
 			const float32 fi0 = (xmin - c.x0) / c.pasX;
 			const float32 fi1 = (xmax - c.x0) / c.pasX;
 			const float32 fj0 = (zmin - c.z0) / c.pasZ;
@@ -229,7 +229,7 @@ namespace nkentseu {
 			if (depth <= 0.f)
 				return NkSandStatus::NK_SandStatus_OK;
 
-			const float32 aireCellule = field.pasX * field.pasZ;
+			const float32 cellArea = field.pasX * field.pasZ;
 			const float32 rExt = halfWidth * p.rimWidth;
 
 			// ── PASSE 1 : ON CREUSE ─────────────────────────────────────────
@@ -237,7 +237,7 @@ namespace nkentseu {
 			const float32 xmax = (ax > bx ? ax : bx) + rExt;
 			const float32 zmin = (az < bz ? az : bz) - rExt;
 			const float32 zmax = (az > bz ? az : bz) + rExt;
-			const CellRange pl = RangeOf(field, xmin, xmax, zmin, zmax);
+			const NkCellRange pl = RangeOf(field, xmin, xmax, zmin, zmax);
 			if (pl.isEmpty)
 				return NkSandStatus::NK_SandStatus_OK;
 
@@ -259,9 +259,9 @@ namespace nkentseu {
 					if (creuse <= 0.f)
 						continue;
 					const float32 target = -creuse;
-					if (target < field.depot[k]) {
-						volumeRetire += (field.depot[k] - target) * aireCellule;
-						field.depot[k] = target;
+					if (target < field.deposit[k]) {
+						volumeRetire += (field.deposit[k] - target) * cellArea;
+						field.deposit[k] = target;
 					}
 				}
 			}
@@ -287,7 +287,7 @@ namespace nkentseu {
 					}
 				}
 				if (weightSum > 0.f) {
-					const float32 heightPerWeight = volumeRetire / (weightSum * aireCellule);
+					const float32 heightPerWeight = volumeRetire / (weightSum * cellArea);
 					for (uint32 j = pl.j0; j <= pl.j1; ++j) {
 						const float32 pz = field.z0 + (float32)j * field.pasZ;
 						for (uint32 i = pl.i0; i <= pl.i1; ++i) {
@@ -300,9 +300,9 @@ namespace nkentseu {
 							if (q <= 1.f || q > p.rimWidth)
 								continue;
 							const float32 w = (1.f - NkTerrainLisser(q, 1.f, p.rimWidth)) * def;
-							const float32 ajout = w * heightPerWeight;
-							field.depot[k] += ajout;
-							volumeRedepose += ajout * aireCellule;
+							const float32 addition = w * heightPerWeight;
+							field.deposit[k] += addition;
+							volumeRedepose += addition * cellArea;
 						}
 					}
 				}
@@ -318,7 +318,7 @@ namespace nkentseu {
 			for (uint32 j = pl.j0; j <= pl.j1; ++j)
 				for (uint32 i = pl.i0; i <= pl.i1; ++i) {
 					const uint32 k = j * field.N + i;
-					field.combine[k] = NkSandCombinedHeight(field.base[k], field.depot[k]);
+					field.combine[k] = NkSandCombinedHeight(field.base[k], field.deposit[k]);
 				}
 
 			if (outVolumeRetire)
@@ -339,8 +339,8 @@ namespace nkentseu {
 			// L'APPELANT NE DONNE PAS LA PROFONDEUR : elle est dérivée de la masse
 			// et de l'aire de contact. C'est ce qui rend (s2) vérifiable — un banc
 			// recalcule le même nombre avec la même fonction publique.
-			const float32 aireContact = 2.f * halfWidth * contactLength;
-			const float32 d = NkSableEnfoncement(p, masseKg, aireContact);
+			const float32 contactArea = 2.f * halfWidth * contactLength;
+			const float32 d = NkSableEnfoncement(p, masseKg, contactArea);
 			if (outEnfoncement)
 				*outEnfoncement = d;
 			return NkSandCapsuleFootprint(field, p, ax, az, bx, bz, halfWidth, d, outVolumeRetire, outVolumeRedepose);
@@ -357,17 +357,17 @@ namespace nkentseu {
 			for (uint32 j = 0; j < field.M; ++j) {
 				for (uint32 i = 0; i < field.N; ++i) {
 					const uint32 k = j * field.N + i;
-					const float32 h = NkSandCombinedHeight(field.base[k], field.depot[k]);
+					const float32 h = NkSandCombinedHeight(field.base[k], field.deposit[k]);
 					if (i + 1u < field.N) {
 						const uint32 k2 = k + 1u;
-						const float32 h2 = NkSandCombinedHeight(field.base[k2], field.depot[k2]);
+						const float32 h2 = NkSandCombinedHeight(field.base[k2], field.deposit[k2]);
 						const float32 t = fabsf(h2 - h) / field.pasX;
 						if (t > tanMax)
 							tanMax = t;
 					}
 					if (j + 1u < field.M) {
 						const uint32 k2 = k + field.N;
-						const float32 h2 = NkSandCombinedHeight(field.base[k2], field.depot[k2]);
+						const float32 h2 = NkSandCombinedHeight(field.base[k2], field.deposit[k2]);
 						const float32 t = fabsf(h2 - h) / field.pasZ;
 						if (t > tanMax)
 							tanMax = t;
@@ -377,7 +377,7 @@ namespace nkentseu {
 			return atanf(tanMax) * 180.f / 3.14159265358979323846f;
 		}
 
-		float32 NkSableVolumeDepot(const NkTerrainSand &field) {
+		float32 NkSandDepositVolume(const NkTerrainSand &field) {
 			if (!field.Valid())
 				return 0.f;
 			// Somme en float64 : le volume est une somme de N*M termes de signes
@@ -388,7 +388,7 @@ namespace nkentseu {
 			float64 s = 0.0;
 			const uint32 n = field.Size();
 			for (uint32 k = 0; k < n; ++k)
-				s += (float64)field.depot[k];
+				s += (float64)field.deposit[k];
 			return (float32)(s * (float64)field.pasX * (float64)field.pasZ);
 		}
 
@@ -413,11 +413,11 @@ namespace nkentseu {
 			const int32 dirJ[4] = {0, 1, 1, -1};
 			const float32 dirDist[4] = {field.pasX, field.pasZ, diag, diag};
 			const uint32 nbDir = p.diagonales ? 4u : 2u;
-			float32 dirDhMax[4], dirDhArret[4];
+			float32 dirDhMax[4], dirDhStop[4];
 			// Les deux seuils d'ARRÊT, distincts des seuils de TRANSFERT. On
 			// transfère dès qu'on dépasse `dhMax` (sinon on convergerait vers la
 			// tolérance au lieu de l'angle), mais on ne déclare « ça bouge encore »
-			// qu'au-delà de `dhArret`. Sans cette distinction la boucle ne termine
+			// qu'au-delà de `dhStop`. Sans cette distinction la boucle ne termine
 			// JAMAIS : chaque passe ne retire qu'une fraction de l'excès. Mesuré le
 			// 14/09 — 4000 itérations, plafond atteint, 33,0003° au lieu de 33°.
 			float32 tol = p.toleranceExcesRelative;
@@ -425,7 +425,7 @@ namespace nkentseu {
 				tol = 0.f;
 			for (uint32 d = 0; d < 4u; ++d) {
 				dirDhMax[d] = NkSableDeniveleMax(p, dirDist[d]);
-				dirDhArret[d] = dirDhMax[d] * (1.f + tol);
+				dirDhStop[d] = dirDhMax[d] * (1.f + tol);
 			}
 			// Divise par deux quand les diagonales sont actives : chaque cellule
 			// participe alors a HUIT paires au lieu de quatre, et sans cette
@@ -440,13 +440,13 @@ namespace nkentseu {
 			for (uint32 it = 0; it < iterationsMax; ++it) {
 				for (uint32 k = 0; k < n; ++k)
 					delta[k] = 0.f;
-				bool bouge = false;
+				bool moved = false;
 
 				// JACOBI : on LIT la hauteur courante, on ÉCRIT dans `delta`.
 				for (uint32 j = 0; j < field.M; ++j) {
 					for (uint32 i = 0; i < field.N; ++i) {
 						const uint32 k = j * field.N + i;
-						const float32 h = NkSandCombinedHeight(field.base[k], field.depot[k]);
+						const float32 h = NkSandCombinedHeight(field.base[k], field.deposit[k]);
 						const float32 defK = field.deformabilite[k];
 						for (uint32 d = 0; d < nbDir; ++d) {
 							const int32 ii = (int32)i + dirI[d];
@@ -455,8 +455,8 @@ namespace nkentseu {
 								continue;
 							const uint32 k2 = (uint32)jj * field.N + (uint32)ii;
 							const float32 dhMax = dirDhMax[d];
-							const float32 dhArret = dirDhArret[d];
-							const float32 h2 = NkSandCombinedHeight(field.base[k2], field.depot[k2]);
+							const float32 dhStop = dirDhStop[d];
+							const float32 h2 = NkSandCombinedHeight(field.base[k2], field.deposit[k2]);
 							const float32 dh = h2 - h;
 							const float32 a = dh < 0.f ? -dh : dh;
 							if (a <= dhMax)
@@ -480,19 +480,19 @@ namespace nkentseu {
 							// « Ça bouge encore » se juge sur le seuil d'ARRÊT,
 							// pas sur celui du transfert : c'est cette ligne, et
 							// elle seule, qui fait terminer la boucle.
-							if (a > dhArret)
-								bouge = true;
+							if (a > dhStop)
+								moved = true;
 						}
 					}
 				}
 
 				++iterations;
-				if (!bouge)
+				if (!moved)
 					break;
 				for (uint32 k = 0; k < n; ++k) {
 					if (delta[k] != 0.f) {
-						field.depot[k] += delta[k];
-						field.combine[k] = NkSandCombinedHeight(field.base[k], field.depot[k]);
+						field.deposit[k] += delta[k];
+						field.combine[k] = NkSandCombinedHeight(field.base[k], field.deposit[k]);
 					}
 				}
 			}
@@ -507,7 +507,7 @@ namespace nkentseu {
 				return NkSandStatus::NK_SandStatus_Invalid_Field;
 			if (radius <= 0.f)
 				return NkSandStatus::NK_SandStatus_Parameter_Out_Of_Range;
-			const CellRange pl = RangeOf(field, cx - radius, cx + radius, cz - radius, cz + radius);
+			const NkCellRange pl = RangeOf(field, cx - radius, cx + radius, cz - radius, cz + radius);
 			if (pl.isEmpty)
 				return NkSandStatus::NK_SandStatus_OK;
 			for (uint32 j = pl.j0; j <= pl.j1; ++j) {
@@ -522,8 +522,8 @@ namespace nkentseu {
 					// Cône EXACT (linéaire), pas un lissage : la pente initiale vaut
 					// alors `atan(hauteur / rayon)` partout, donc le banc SAIT ce
 					// qu'il a posé avant de mesurer.
-					field.depot[k] += height * (1.f - r / radius);
-					field.combine[k] = NkSandCombinedHeight(field.base[k], field.depot[k]);
+					field.deposit[k] += height * (1.f - r / radius);
+					field.combine[k] = NkSandCombinedHeight(field.base[k], field.deposit[k]);
 				}
 			}
 			return NkSandStatus::NK_SandStatus_OK;
@@ -533,24 +533,24 @@ namespace nkentseu {
 		//  RENDRE VISIBLE
 		// ─────────────────────────────────────────────────────────────────────
 
-		NkSandStatus NkSandWriteVertices(const NkTerrainSand &field, NkVertex3D *sommets, uint32 nbSommets) {
+		NkSandStatus NkSandWriteVertices(const NkTerrainSand &field, NkVertex3D *vertices, uint32 vertexCount) {
 			if (!field.Valid())
 				return NkSandStatus::NK_SandStatus_Invalid_Field;
-			if (sommets == nullptr || nbSommets != field.Size())
+			if (vertices == nullptr || vertexCount != field.Size())
 				return NkSandStatus::NK_SandStatus_Incompatible_Dimensions;
-			for (uint32 k = 0; k < nbSommets; ++k)
-				sommets[k].pos.y = NkSandCombinedHeight(field.base[k], field.depot[k]);
+			for (uint32 k = 0; k < vertexCount; ++k)
+				vertices[k].pos.y = NkSandCombinedHeight(field.base[k], field.deposit[k]);
 			return NkSandStatus::NK_SandStatus_OK;
 		}
 
-		NkSandStatus NkSableAppliquerAuMaillage(const NkTerrainSand &field, NkEditMesh &mesh) {
+		NkSandStatus NkSandApplyToMesh(const NkTerrainSand &field, NkEditMesh &mesh) {
 			if (!field.Valid())
 				return NkSandStatus::NK_SandStatus_Invalid_Field;
 			const uint32 n = field.Size();
 			if ((uint32)mesh.verts.Size() != n)
 				return NkSandStatus::NK_SandStatus_Incompatible_Dimensions;
 			for (uint32 k = 0; k < n; ++k)
-				mesh.verts[k].pos.y = NkSandCombinedHeight(field.base[k], field.depot[k]);
+				mesh.verts[k].pos.y = NkSandCombinedHeight(field.base[k], field.deposit[k]);
 			// Sans ce recalcul, l'ornière serait creusée mais éclairée comme un sol
 			// plat — c'est-à-dire invisible sur l'image, alors que les nombres
 			// seraient justes. C'est exactement la famille de défaut que ce lot doit

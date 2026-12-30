@@ -73,7 +73,7 @@ namespace nkentseu {
 			}
 
 			// ── Buffer brut (un par glTF "buffers[]") ─────────────────────────
-			struct RawBuffer {
+			struct NkRawBuffer {
 					NkVector<uint8> data;
 			};
 
@@ -241,14 +241,14 @@ namespace nkentseu {
 						gn.mesh = (int32)ObjGetInt(*node, "mesh", -1);
 						ObjGetString(*node, "name", gn.name); // optionnel : vide si absent
 						// (08/12/2026, K4) l'os de torsion, en extras du noeud (facultatif).
-						const NkArchiveNode *extrasNoeud = node->FindNode(NkStringView("extras"));
-						if (extrasNoeud && extrasNoeud->IsObject() && extrasNoeud->object) {
-							ObjGetString(*extrasNoeud->object, "twistSource", gn.twistSource);
+						const NkArchiveNode *nodeExtras = node->FindNode(NkStringView("extras"));
+						if (nodeExtras && nodeExtras->IsObject() && nodeExtras->object) {
+							ObjGetString(*nodeExtras->object, "twistSource", gn.twistSource);
 							gn.twistFraction =
-								ObjGetFloat(*extrasNoeud->object, "twistFraction", 0.f); // un nombre, pas un tableau
+								ObjGetFloat(*nodeExtras->object, "twistFraction", 0.f); // un nombre, pas un tableau
 							// (08/12/2026) l'os d'aide (facultatif, absent sans NK_RIG34_AIDE).
-							ObjGetString(*extrasNoeud->object, "swingSource", gn.swingSource);
-							gn.swingFraction = ObjGetFloat(*extrasNoeud->object, "swingFraction", 0.f);
+							ObjGetString(*nodeExtras->object, "swingSource", gn.swingSource);
+							gn.swingFraction = ObjGetFloat(*nodeExtras->object, "swingFraction", 0.f);
 						}
 						const NkArchiveNode *ch = node->FindNode(NkStringView("children"));
 						if (ch && ch->IsArray()) {
@@ -380,7 +380,7 @@ namespace nkentseu {
 			}
 
 			// ── Description decodee d'un accessor / bufferView ────────────────
-			struct AccessorInfo {
+			struct NkAccessorInfo {
 					bool valid = false;
 					int32 componentType = 0;
 					uint32 compCount = 0; // composantes par element (VEC3 -> 3)
@@ -391,10 +391,10 @@ namespace nkentseu {
 					int32 buffer = -1;		// index du buffer source
 			};
 
-			// Resout un accessor (index) -> AccessorInfo absolu (offset/stride/buffer).
-			AccessorInfo ResolveAccessor(const NkVector<NkArchiveNode> &accessors,
+			// Resout un accessor (index) -> NkAccessorInfo absolu (offset/stride/buffer).
+			NkAccessorInfo ResolveAccessor(const NkVector<NkArchiveNode> &accessors,
 										 const NkVector<NkArchiveNode> &bufferViews, int64 accIdx) {
-				AccessorInfo info;
+				NkAccessorInfo info;
 				if (accIdx < 0)
 					return info;
 				const NkArchive *acc = ArrayObjAt(accessors, (nk_size)accIdx);
@@ -431,7 +431,7 @@ namespace nkentseu {
 
 			// Lit l'element `i`, composante `c`, d'un accessor float -> float32.
 			// Gere la conversion depuis int normalise/non-normalise.
-			float32 ReadAccessorFloat(const RawBuffer &buf, const AccessorInfo &a, uint32 i, uint32 c) {
+			float32 ReadAccessorFloat(const NkRawBuffer &buf, const NkAccessorInfo &a, uint32 i, uint32 c) {
 				nk_size off = a.byteOffset + (nk_size)i * a.stride + (nk_size)c * ComponentByteSize(a.componentType);
 				if (off + ComponentByteSize(a.componentType) > buf.data.Size())
 					return 0.f;
@@ -471,7 +471,7 @@ namespace nkentseu {
 			}
 
 			// Lit l'element `i` d'un accessor scalaire entier -> uint32 (indices).
-			uint32 ReadAccessorIndex(const RawBuffer &buf, const AccessorInfo &a, uint32 i) {
+			uint32 ReadAccessorIndex(const NkRawBuffer &buf, const NkAccessorInfo &a, uint32 i) {
 				nk_size off = a.byteOffset + (nk_size)i * a.stride;
 				uint32 cs = ComponentByteSize(a.componentType);
 				if (off + cs > buf.data.Size())
@@ -510,7 +510,7 @@ namespace nkentseu {
 
 			// Lit l'element `i` composante `c` d'un accessor entier (JOINTS_0) ->
 			// uint32 brut (ubyte/ushort sans normalisation).
-			uint32 ReadAccessorUInt(const RawBuffer &buf, const AccessorInfo &a, uint32 i, uint32 c) {
+			uint32 ReadAccessorUInt(const NkRawBuffer &buf, const NkAccessorInfo &a, uint32 i, uint32 c) {
 				nk_size off = a.byteOffset + (nk_size)i * a.stride + (nk_size)c * ComponentByteSize(a.componentType);
 				uint32 cs = ComponentByteSize(a.componentType);
 				if (off + cs > buf.data.Size())
@@ -538,7 +538,7 @@ namespace nkentseu {
 			// glTF stocke les matrices en COLUMN-MAJOR (16 floats col0..col3),
 			// ce qui correspond au stockage interne de NkMat4f (constructeur
 			// 16-args = column-major, cf. cast quaternion). On copie tel quel.
-			NkMat4f ReadAccessorMat4(const RawBuffer &buf, const AccessorInfo &a, uint32 i) {
+			NkMat4f ReadAccessorMat4(const NkRawBuffer &buf, const NkAccessorInfo &a, uint32 i) {
 				float32 m[16];
 				for (uint32 c = 0; c < 16; ++c)
 					m[c] = ReadAccessorFloat(buf, a, i, c);
@@ -547,7 +547,7 @@ namespace nkentseu {
 			}
 
 			// Resout l'URI d'un buffer : data-URI base64, ou fichier .bin relatif.
-			bool ResolveBufferURI(const NkString &uri, const NkString &baseDir, RawBuffer &out) {
+			bool ResolveBufferURI(const NkString &uri, const NkString &baseDir, NkRawBuffer &out) {
 				// data URI : "data:application/octet-stream;base64,XXXX"
 				if (uri.StartsWith("data:")) {
 					nk_size comma = uri.Find(',');
@@ -692,7 +692,7 @@ namespace nkentseu {
 			// copie l'image sans la transformer les ecrit tels quels (NkGLTFImage::encodedPng).
 			// Variable d'environnement NK_MUTATION_PNG_REENCODE=1 (contre-epreuve) : rien n'est
 			// garde, l'import revient au re-encodage.
-			void GarderPngOrigine(const uint8 *bytes, usize size, NkGLTFImage &out) {
+			void KeepOriginalPng(const uint8 *bytes, usize size, NkGLTFImage &out) {
 				static const uint8 kSignature[8] = {0x89u, 0x50u, 0x4Eu, 0x47u, 0x0Du, 0x0Au, 0x1Au, 0x0Au};
 				if (!out.valid || !bytes || size < 8u)
 					return;
@@ -712,7 +712,7 @@ namespace nkentseu {
 			//   - "uri" data:...;base64,XXX     -> base64 -> NKImage::LoadFromMemory
 			//   - "uri" fichier relatif         -> NkFile::ReadAllBytes -> decode
 			//   - "bufferView" (.glb / embarque)-> slice du buffer -> decode
-			void DecodeGLTFImage(const NkArchive &imgObj, const NkString &baseDir, const NkVector<RawBuffer> &buffers,
+			void DecodeGLTFImage(const NkArchive &imgObj, const NkString &baseDir, const NkVector<NkRawBuffer> &buffers,
 								 const NkVector<NkArchiveNode> *bufferViews, NkGLTFImage &out) {
 				NkString uri;
 				if (ObjGetString(imgObj, "uri", uri) && !uri.Empty()) {
@@ -727,7 +727,7 @@ namespace nkentseu {
 							return;
 						if (out.decoded.LoadFromMemory(bytes.Data(), (usize)bytes.Size(), 4)) {
 							out.valid = out.decoded.IsValid();
-							GarderPngOrigine(bytes.Data(), (usize)bytes.Size(), out);
+							KeepOriginalPng(bytes.Data(), (usize)bytes.Size(), out);
 						}
 					} else {
 						// Fichier externe relatif au .gltf
@@ -756,12 +756,12 @@ namespace nkentseu {
 				int64 byteLen = ObjGetInt(*bv, "byteLength", 0);
 				if (bufIdx < 0 || (uint32)bufIdx >= buffers.Size() || byteLen <= 0)
 					return;
-				const RawBuffer &buf = buffers[(uint32)bufIdx];
+				const NkRawBuffer &buf = buffers[(uint32)bufIdx];
 				if ((nk_size)(byteOff + byteLen) > buf.data.Size())
 					return;
 				if (out.decoded.LoadFromMemory(buf.data.Data() + byteOff, (usize)byteLen, 4)) {
 					out.valid = out.decoded.IsValid();
-					GarderPngOrigine(buf.data.Data() + byteOff, (usize)byteLen, out);
+					KeepOriginalPng(buf.data.Data() + byteOff, (usize)byteLen, out);
 				}
 			}
 
@@ -832,7 +832,7 @@ namespace nkentseu {
 			}
 
 			// 4) Resoudre tous les buffers
-			NkVector<RawBuffer> buffers;
+			NkVector<NkRawBuffer> buffers;
 			uint32 bufCount = buffersArr ? (uint32)buffersArr->Size() : 0;
 			buffers.Resize(bufCount);
 			for (uint32 b = 0; b < bufCount; ++b) {
@@ -932,7 +932,7 @@ namespace nkentseu {
 						continue;
 					}
 
-					AccessorInfo aPos = ResolveAccessor(*accessors, *bufferViews, posIdx);
+					NkAccessorInfo aPos = ResolveAccessor(*accessors, *bufferViews, posIdx);
 					if (!aPos.valid || aPos.componentType != CT_FLOAT || aPos.compCount != 3) {
 						++droppedPrims;
 						logger.Warnf("[NkGLTFLoader] POSITION accessor invalide (skip)\n");
@@ -942,42 +942,42 @@ namespace nkentseu {
 						++droppedPrims;
 						continue;
 					}
-					const RawBuffer &posBuf = buffers[(uint32)aPos.buffer];
+					const NkRawBuffer &posBuf = buffers[(uint32)aPos.buffer];
 
 					uint32 vcount = aPos.count;
 
-					AccessorInfo aNrm = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "NORMAL", -1));
-					AccessorInfo aTan = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "TANGENT", -1));
-					AccessorInfo aUV0 = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "TEXCOORD_0", -1));
-					AccessorInfo aUV1 = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "TEXCOORD_1", -1));
-					AccessorInfo aCol = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "COLOR_0", -1));
+					NkAccessorInfo aNrm = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "NORMAL", -1));
+					NkAccessorInfo aTan = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "TANGENT", -1));
+					NkAccessorInfo aUV0 = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "TEXCOORD_0", -1));
+					NkAccessorInfo aUV1 = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "TEXCOORD_1", -1));
+					NkAccessorInfo aCol = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "COLOR_0", -1));
 					// Skinning : JOINTS_0 (uvec4 ubyte/ushort), WEIGHTS_0 (vec4 float/normalized).
-					AccessorInfo aJoint = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "JOINTS_0", -1));
-					AccessorInfo aWeight = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "WEIGHTS_0", -1));
+					NkAccessorInfo aJoint = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "JOINTS_0", -1));
+					NkAccessorInfo aWeight = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "WEIGHTS_0", -1));
 					bool primSkinned = aJoint.valid && aWeight.valid && aJoint.compCount >= 4 && aWeight.compCount >= 4;
 
-					auto bufOf = [&](const AccessorInfo &a) -> const RawBuffer * {
+					auto bufOf = [&](const NkAccessorInfo &a) -> const NkRawBuffer * {
 						if (!a.valid || a.buffer < 0 || (uint32)a.buffer >= buffers.Size())
 							return nullptr;
 						return &buffers[(uint32)a.buffer];
 					};
-					const RawBuffer *nrmBuf = bufOf(aNrm);
-					const RawBuffer *tanBuf = bufOf(aTan);
-					const RawBuffer *uv0Buf = bufOf(aUV0);
-					const RawBuffer *uv1Buf = bufOf(aUV1);
-					const RawBuffer *colBuf = bufOf(aCol);
-					const RawBuffer *jointBuf = primSkinned ? bufOf(aJoint) : nullptr;
-					const RawBuffer *weightBuf = primSkinned ? bufOf(aWeight) : nullptr;
+					const NkRawBuffer *nrmBuf = bufOf(aNrm);
+					const NkRawBuffer *tanBuf = bufOf(aTan);
+					const NkRawBuffer *uv0Buf = bufOf(aUV0);
+					const NkRawBuffer *uv1Buf = bufOf(aUV1);
+					const NkRawBuffer *colBuf = bufOf(aCol);
+					const NkRawBuffer *jointBuf = primSkinned ? bufOf(aJoint) : nullptr;
+					const NkRawBuffer *weightBuf = primSkinned ? bufOf(aWeight) : nullptr;
 					if (!jointBuf || !weightBuf)
 						primSkinned = false;
 					// (08/12/2026) JOINTS_1 / WEIGHTS_1 : les influences 5 a 8 (glTF le permet).
-					AccessorInfo aJoint1 = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "JOINTS_1", -1));
-					AccessorInfo aWeight1 =
+					NkAccessorInfo aJoint1 = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "JOINTS_1", -1));
+					NkAccessorInfo aWeight1 =
 						ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "WEIGHTS_1", -1));
 					const bool second = primSkinned && aJoint1.valid && aWeight1.valid && aJoint1.compCount >= 4 &&
 										aWeight1.compCount >= 4;
-					const RawBuffer *jointBuf1 = second ? bufOf(aJoint1) : nullptr;
-					const RawBuffer *weightBuf1 = second ? bufOf(aWeight1) : nullptr;
+					const NkRawBuffer *jointBuf1 = second ? bufOf(aJoint1) : nullptr;
+					const NkRawBuffer *weightBuf1 = second ? bufOf(aWeight1) : nullptr;
 					if (primSkinned)
 						out.isSkinned = true;
 
@@ -1160,8 +1160,8 @@ namespace nkentseu {
 					uint32 idxCount = 0;
 
 					if (idxAcc >= 0) {
-						AccessorInfo aIdx = ResolveAccessor(*accessors, *bufferViews, idxAcc);
-						const RawBuffer *idxBuf = bufOf(aIdx);
+						NkAccessorInfo aIdx = ResolveAccessor(*accessors, *bufferViews, idxAcc);
+						const NkRawBuffer *idxBuf = bufOf(aIdx);
 						if (aIdx.valid && idxBuf && aIdx.compCount == 1) {
 							for (uint32 ii = 0; ii < aIdx.count; ++ii) {
 								uint32 idx = ReadAccessorIndex(*idxBuf, aIdx, ii);
@@ -1309,12 +1309,12 @@ namespace nkentseu {
 								if (!targetsNode->array[ti].IsObject())
 									continue;
 								const NkArchive &tgtObj = *targetsNode->array[ti].object;
-								AccessorInfo aDP =
+								NkAccessorInfo aDP =
 									ResolveAccessor(*accessors, *bufferViews, ObjGetInt(tgtObj, "POSITION", -1));
-								AccessorInfo aDN =
+								NkAccessorInfo aDN =
 									ResolveAccessor(*accessors, *bufferViews, ObjGetInt(tgtObj, "NORMAL", -1));
-								const RawBuffer *dpBuf = bufOf(aDP);
-								const RawBuffer *dnBuf = bufOf(aDN);
+								const NkRawBuffer *dpBuf = bufOf(aDP);
+								const NkRawBuffer *dnBuf = bufOf(aDN);
 								auto &mt = out.morphTargets[ti];
 								for (uint32 vi = 0; vi < vcount; ++vi) {
 									if (dpBuf && aDP.compCount >= 3 && vi < aDP.count) {
@@ -1515,8 +1515,8 @@ namespace nkentseu {
 						}
 						int64 ibmAcc = ObjGetInt(*skin, "inverseBindMatrices", -1);
 						if (ibmAcc >= 0) {
-							AccessorInfo aIBM = ResolveAccessor(*accessors, *bufferViews, ibmAcc);
-							const RawBuffer *ibmBuf =
+							NkAccessorInfo aIBM = ResolveAccessor(*accessors, *bufferViews, ibmAcc);
+							const NkRawBuffer *ibmBuf =
 								(aIBM.valid && aIBM.buffer >= 0 && (uint32)aIBM.buffer < buffers.Size())
 									? &buffers[(uint32)aIBM.buffer]
 									: nullptr;
@@ -1585,13 +1585,13 @@ namespace nkentseu {
 
 							int64 inAcc = ObjGetInt(*samp, "input", -1);
 							int64 outAcc = ObjGetInt(*samp, "output", -1);
-							AccessorInfo aIn = ResolveAccessor(*accessors, *bufferViews, inAcc);
-							AccessorInfo aOut = ResolveAccessor(*accessors, *bufferViews, outAcc);
-							const RawBuffer *inBuf =
+							NkAccessorInfo aIn = ResolveAccessor(*accessors, *bufferViews, inAcc);
+							NkAccessorInfo aOut = ResolveAccessor(*accessors, *bufferViews, outAcc);
+							const NkRawBuffer *inBuf =
 								(aIn.valid && aIn.buffer >= 0 && (uint32)aIn.buffer < buffers.Size())
 									? &buffers[(uint32)aIn.buffer]
 									: nullptr;
-							const RawBuffer *outBuf =
+							const NkRawBuffer *outBuf =
 								(aOut.valid && aOut.buffer >= 0 && (uint32)aOut.buffer < buffers.Size())
 									? &buffers[(uint32)aOut.buffer]
 									: nullptr;

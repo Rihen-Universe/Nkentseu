@@ -176,7 +176,7 @@ namespace nkentseu {
 				// que du cote oppose au soleil (H x L.xz / |L.y|, pas +- H / |L.y| en x ET en z), et le rayon est la
 				// demi-etendue de la boite VUE DU SOLEIL (plan de la lumiere), pas sa demi-diagonale 3D. Sejour
 				// archviz : texel 6,1 -> ~3 cm a 2048 (listes\critere_t_tache.txt, T6). False : l'ajustement d'avant.
-				bool autoFitSerre = false;
+				bool tightAutoFit = false;
 				// (19/11/2026) LES BORNES IMPOSEES (avec autoFitDirectional) : la boite des
 				// porteurs est coupee a [autoFitMin, autoFitMax]. La maison assemblee de l'archviz : un paysage de 4 km
 				// porte ombre, la cascade s'ajustait a 4 km (texel de plusieurs metres) et la tache de soleil du sejour

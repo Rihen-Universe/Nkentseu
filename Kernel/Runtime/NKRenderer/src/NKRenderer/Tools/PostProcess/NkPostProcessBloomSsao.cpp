@@ -232,7 +232,7 @@ namespace nkentseu {
 			pc.p1[0] = isVK ? -1.f : +1.f;
 			// (02/12/2026, D2) |p1.x| = 2 : la lecture au centre du texel de profondeur (pp_ssao.frag.nksl,
 			// NkCentreTexel) ; le VS ne lit que le signe. 1 : le calcul d'avant (un exe d'avant pousse +-1).
-			if (NkSsaoCentreTexel(env::GetEnvVar("NK_SSAO_CENTRE_TEXEL"), mCfg.ssaoCentreTexel))
+			if (NkSsaoCenterTexel(env::GetEnvVar("NK_SSAO_CENTRE_TEXEL"), mCfg.ssaoCenterTexel))
 				pc.p1[0] *= 2.f;
 			// pc.p1[1] = isDX ? +1.f : -1.f; // (avant le 23/12/2026)
 			// (22/12/2026) ndcYSign = -1 SOUS DX AUSSI. Le +1 de DX date du temps ou le generateur HLSL
@@ -249,9 +249,9 @@ namespace nkentseu {
 			pc.p1[1] = -1.f;
 			(void)isDX;
 			{
-				float32 signeImpose = 0.f;
-				if (NkReadSignedReal(env::GetEnvVar("NK_SSAO_NDCY"), signeImpose) && signeImpose != 0.f)
-					pc.p1[1] = signeImpose;
+				float32 forcedSign = 0.f;
+				if (NkReadSignedReal(env::GetEnvVar("NK_SSAO_NDCY"), forcedSign) && forcedSign != 0.f)
+					pc.p1[1] = forcedSign;
 			}
 			pc.p1[2] = mCfg.ssaoBias > 0.f ? mCfg.ssaoBias : 0.025f;
 			pc.p1[3] = frame.ortho ? 1.f : 0.f;

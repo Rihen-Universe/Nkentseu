@@ -36,27 +36,27 @@ namespace nkentseu {
 			// (13/11) UN PIXEL CONVERGE : au moins `adaptMin` echantillons, et l'erreur type de sa moyenne (luminance)
 			// sous `adaptSeuil` fois sa luminance -- un plancher `adaptFloor` (une fraction de la luminance moyenne
 			// de l'image, posee apres les premieres passes) pour que le noir ne reclame pas d'echantillons sans fin
-			bool PixelConverge(const float32 *sum3, float32 lum2, float32 nb, const NkTcSettings &r) {
+			bool PixelConverge(const float32 *sum3, float32 luminance2, float32 nb, const NkTcSettings &r) {
 				if (nb < (float32)r.adaptMin || nb <= 0.f)
 					return false;
-				const float32 m = Lum(Mk(sum3[0], sum3[1], sum3[2])) / nb;
-				const float32 v = Max(0.f, lum2 / nb - m * m) / nb;
+				const float32 m = Luminance(Mk(sum3[0], sum3[1], sum3[2])) / nb;
+				const float32 v = Max(0.f, luminance2 / nb - m * m) / nb;
 				return Root(v) <= r.adaptThreshold * Max(m, r.adaptFloor);
 			}
 
-			void Passe(const Scene &g, const NkTcCamera &cam, const NkTcSettings &r, Buffers &tb, int32 sppPasse,
+			void Passe(const NkTracerScene &g, const NkTcCamera &cam, const NkTcSettings &r, NkBuffers &tb, int32 sppPasse,
 					   int32 seed, uint64 &rays) {
 				const int32 L = cam.L, H = cam.H;
-				const V3 oeil = Mk(cam.oeil[0], cam.oeil[1], cam.oeil[2]);
-				const V3 fw = Norm(Mk(cam.target[0], cam.target[1], cam.target[2]) - oeil);
-				const V3 rt = Norm(Cross(fw, V3{0.f, 1.f, 0.f}));
-				const V3 up = Cross(rt, fw);
+				const NkTracerV3 eye = Mk(cam.eye[0], cam.eye[1], cam.eye[2]);
+				const NkTracerV3 fw = Norm(Mk(cam.target[0], cam.target[1], cam.target[2]) - eye);
+				const NkTracerV3 rt = Norm(Cross(fw, NkTracerV3{0.f, 1.f, 0.f}));
+				const NkTracerV3 up = Cross(rt, fw);
 				const float32 th = 18.f / Max(1.f, cam.focaleMM); // tan du demi-angle vertical
 				const float32 asp = (float32)L / (float32)H;
 				// (13/11) LA PROFONDEUR DE CHAMP : lentille mince de rayon focale / (2 N), plan net a `mise` le long de
 				// l'axe ; 0 : le stenope d'avant (aucun tirage aleatoire en plus : l'image d'avant au pixel)
-				const float32 lensRadius = cam.ouverture > 0.f ? (cam.focaleMM * 1e-3f) / (2.f * cam.ouverture) : 0.f;
-				const V3 towardTarget = Mk(cam.target[0], cam.target[1], cam.target[2]) - oeil;
+				const float32 lensRadius = cam.aperture > 0.f ? (cam.focaleMM * 1e-3f) / (2.f * cam.aperture) : 0.f;
+				const NkTracerV3 towardTarget = Mk(cam.target[0], cam.target[1], cam.target[2]) - eye;
 				const float32 mise =
 					cam.miseAuPoint > 0.f ? cam.miseAuPoint : math::NkSqrt(Dot(towardTarget, towardTarget));
 				const float32 az = g.s.soleilDir[1];
@@ -69,7 +69,7 @@ namespace nkentseu {
 				rtr.Resize((usize)H);
 				auto line = [&](nk_size yy) {
 					const int32 y = (int32)yy;
-					Ctx c;
+					NkCtx c;
 					c.r = &r;
 					c.soleil = Mk(g.s.soleilDir[0], g.s.soleilDir[1], g.s.soleilDir[2]);
 					c.soleilE = Mk(g.s.sunColor[0], g.s.sunColor[1], g.s.sunColor[2]) * g.s.soleilE;
@@ -77,31 +77,31 @@ namespace nkentseu {
 													   // 0,2665 deg
 					c.rays = 0;
 					c.nonFinis = 0;
-					tNoeuds = 0;
+					tNodes = 0;
 					tTris = 0;
-					const bool paquets = tb.active.Size() == (usize)L * (usize)H; // (18/12) le grain par paquets
+					const bool packets = tb.active.Size() == (usize)L * (usize)H; // (18/12) le grain par paquets
 					for (int32 x = 0; x < L; ++x) {
 						const usize p = (usize)y * (usize)L + (usize)x;
 						// (13/11) L'ECHANTILLONNAGE ADAPTATIF : un pixel CONVERGE ne recoit plus d'echantillons (le
 						// meme critere que le nuanceur : PixelConverge)
 						// (18/12/2026) PAR PAQUETS : le masque pose ENTRE deux paquets (NkAdMask,
 						// NkZonesReglage.h) decide ; sans lui, le critere par echantillon d'avant
-						if (paquets ? tb.active[p] == 0
+						if (packets ? tb.active[p] == 0
 									: (r.adaptThreshold > 0.f &&
-									   PixelConverge(tb.sum.Data() + p * 3, tb.lum2[p], tb.nb[p], r)))
+									   PixelConverge(tb.sum.Data() + p * 3, tb.luminance2[p], tb.nb[p], r)))
 							continue;
-						Rng rng{Blend(((uint64)p << 20) ^ ((uint64)seed * 0x9E3779B97F4A7C15ULL) ^ 0x1234567ULL)};
-						float32 lumPaquet =
+						NkRng rng{Blend(((uint64)p << 20) ^ ((uint64)seed * 0x9E3779B97F4A7C15ULL) ^ 0x1234567ULL)};
+						float32 packetLuminance =
 							0.f; // (18/12) la somme des luminances du paquet (lue en mode paquets seulement)
 						for (int32 sm = 0; sm < sppPasse; ++sm) {
 							const float32 px = ((float32)x + rng.F()) / (float32)L * 2.f - 1.f;
 							const float32 py = 1.f - ((float32)y + rng.F()) / (float32)H * 2.f;
-							V3 d = Norm(fw + rt * (px * th * asp) + up * (py * th));
-							V3 o = oeil;
+							NkTracerV3 d = Norm(fw + rt * (px * th * asp) + up * (py * th));
+							NkTracerV3 o = eye;
 							if (lensRadius > 0.f) {
 								// le point net du rayon central, puis un point de la lentille (disque concentrique,
 								// Shirley et Chiu 1997 : pas de tassement au centre) ; le meme calcul que le nuanceur
-								const V3 pf = oeil + d * (mise / Dot(d, fw));
+								const NkTracerV3 pf = eye + d * (mise / Dot(d, fw));
 								const float32 ua = 2.f * rng.F() - 1.f, ub = 2.f * rng.F() - 1.f;
 								float32 lr = 0.f, lphi = 0.f;
 								if (Abs(ua) > Abs(ub)) {
@@ -111,28 +111,28 @@ namespace nkentseu {
 									lr = ub;
 									lphi = 1.57079633f - 0.78539816f * (ua / ub);
 								}
-								o = oeil + rt * (lr * math::NkCos(lphi) * lensRadius) +
+								o = eye + rt * (lr * math::NkCos(lphi) * lensRadius) +
 									up * (lr * math::NkSin(lphi) * lensRadius);
 								d = Norm(pf - o);
 							}
-							V3 a{1.f, 1.f, 1.f}, nn{0.f, 1.f, 0.f}, dirc{0.f, 0.f, 0.f};
+							NkTracerV3 a{1.f, 1.f, 1.f}, nn{0.f, 1.f, 0.f}, dirc{0.f, 0.f, 0.f};
 							float32 zz = 1e4f;
-							V3 Lc = Path(g, c, o, d, rng, a, nn, zz, &dirc);
+							NkTracerV3 Lc = Path(g, c, o, d, rng, a, nn, zz, &dirc);
 							// un echantillon non fini (NaN, infini) est ecarte et compte : sinon il noircit
 							// le pixel apres le rendu des tons (points noirs lus sur `tc1`)
 							if (!(Lc.x == Lc.x && Lc.y == Lc.y && Lc.z == Lc.z) || Lc.x > 1e20f || Lc.y > 1e20f ||
 								Lc.z > 1e20f) {
-								Lc = V3{0.f, 0.f, 0.f};
-								dirc = V3{0.f, 0.f, 0.f};
+								Lc = NkTracerV3{0.f, 0.f, 0.f};
+								dirc = NkTracerV3{0.f, 0.f, 0.f};
 								++c.nonFinis;
 							}
 							if (!(dirc.x == dirc.x && dirc.y == dirc.y && dirc.z == dirc.z))
-								dirc = V3{0.f, 0.f, 0.f};
+								dirc = NkTracerV3{0.f, 0.f, 0.f};
 							// (13/11) LES LUCIOLES : la part indirecte de l'echantillon ecretee a `ecretage` (le ciel
 							// vu apres un rebond y echappait) -- comme le nuanceur
 							if (r.regulariser) {
-								const V3 ci = Lc - dirc;
-								const float32 li0 = Lum(ci);
+								const NkTracerV3 ci = Lc - dirc;
+								const float32 li0 = Luminance(ci);
 								if (li0 > r.ecretage)
 									Lc = dirc + ci * (r.ecretage / li0);
 							}
@@ -141,7 +141,7 @@ namespace nkentseu {
 							tb.dir[p * 3 + 1] += dirc.y;
 							tb.dir[p * 3 + 2] += dirc.z;
 							{
-								const float32 li = Lum(Lc) - Lum(dirc);
+								const float32 li = Luminance(Lc) - Luminance(dirc);
 								tb.li2[p] += li * li;
 							}
 							tb.nb[p] += 1.f;
@@ -155,16 +155,16 @@ namespace nkentseu {
 							tb.nrm[p * 3 + 1] += nn.y;
 							tb.nrm[p * 3 + 2] += nn.z;
 							tb.z[p] += zz;
-							const float32 l = Lum(Lc);
-							tb.lum2[p] += l * l;
-							lumPaquet += l;
+							const float32 l = Luminance(Lc);
+							tb.luminance2[p] += l * l;
+							packetLuminance += l;
 						}
-						if (paquets)
-							NkAdAddPacket(tb.paquets[p], lumPaquet, sppPasse);
+						if (packets)
+							NkAdAddPacket(tb.packets[p], packetLuminance, sppPasse);
 					}
 					rl[(usize)y] = c.rays;
 					rn[(usize)y] = c.nonFinis;
-					rno[(usize)y] = tNoeuds;
+					rno[(usize)y] = tNodes;
 					rtr[(usize)y] = tTris;
 				};
 				// NK_TRACEUR_SERIE=1 : un seul fil (mesure : le gain du parallele, et la cadence d'UN fil)
@@ -179,19 +179,19 @@ namespace nkentseu {
 				for (usize i = 0; i < rl.Size(); ++i) {
 					rays += rl[i];
 					gNonFinis += rn[i];
-					gNoeuds += rno[i];
+					gNodes += rno[i];
 					gTriangles += rtr[i];
 				}
 				tb.spp += sppPasse;
 			}
 
-			void InitTampons(Buffers &tb, int32 L, int32 H) {
+			void InitTampons(NkBuffers &tb, int32 L, int32 H) {
 				const usize n = (usize)L * (usize)H;
 				tb.sum.Resize(n * 3);
 				tb.alb.Resize(n * 3);
 				tb.nrm.Resize(n * 3);
 				tb.z.Resize(n);
-				tb.lum2.Resize(n);
+				tb.luminance2.Resize(n);
 				for (usize i = 0; i < n * 3; ++i) {
 					tb.sum[i] = 0.f;
 					tb.alb[i] = 0.f;
@@ -199,7 +199,7 @@ namespace nkentseu {
 				}
 				for (usize i = 0; i < n; ++i) {
 					tb.z[i] = 0.f;
-					tb.lum2[i] = 0.f;
+					tb.luminance2[i] = 0.f;
 				}
 				tb.dir.Resize(n * 3);
 				tb.li2.Resize(n);
@@ -214,7 +214,7 @@ namespace nkentseu {
 			// moyenne ; variance de la moyenne (luminance)
 			// (13/11) le nombre d'echantillons DE CHAQUE PIXEL quand il est compte (echantillonnage adaptatif) ; la
 			// part DIRECTE (moyenne) et la variance de la moyenne de la luminance INDIRECTE
-			void Moyennes(const Buffers &tb, int32 L, int32 H, NkVector<float32> &rgb, NkVector<float32> &alb,
+			void Moyennes(const NkBuffers &tb, int32 L, int32 H, NkVector<float32> &rgb, NkVector<float32> &alb,
 						  NkVector<float32> &nrm, NkVector<float32> &z, NkVector<float32> &var, NkVector<float32> &dir,
 						  NkVector<float32> &varI) {
 				const usize n = (usize)L * (usize)H;
@@ -241,17 +241,17 @@ namespace nkentseu {
 						dir[i * 3 + (usize)k] = tb.dir.Size() == n * 3 ? tb.dir[i * 3 + (usize)k] * inv : 0.f;
 					}
 					{
-						const float32 mi = Lum(Mk(rgb[i * 3] - dir[i * 3], rgb[i * 3 + 1] - dir[i * 3 + 1],
+						const float32 mi = Luminance(Mk(rgb[i * 3] - dir[i * 3], rgb[i * 3 + 1] - dir[i * 3 + 1],
 												  rgb[i * 3 + 2] - dir[i * 3 + 2]));
 						varI[i] = tb.li2.Size() == n ? Max(0.f, tb.li2[i] * inv - mi * mi) * inv : 0.f;
 					}
-					const V3 nn = Norm(Mk(tb.nrm[i * 3], tb.nrm[i * 3 + 1], tb.nrm[i * 3 + 2]));
+					const NkTracerV3 nn = Norm(Mk(tb.nrm[i * 3], tb.nrm[i * 3 + 1], tb.nrm[i * 3 + 2]));
 					nrm[i * 3] = nn.x;
 					nrm[i * 3 + 1] = nn.y;
 					nrm[i * 3 + 2] = nn.z;
 					z[i] = tb.z[i] * inv;
-					const float32 m = Lum(Mk(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]));
-					var[i] = Max(0.f, tb.lum2[i] * inv - m * m) * inv;
+					const float32 m = Luminance(Mk(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]));
+					var[i] = Max(0.f, tb.luminance2[i] * inv - m * m) * inv;
 				};
 				static const char *sMut = env::GetEnvVar("NK_TRACEUR_MOYENNES_MUTATION");
 				const nk_size lines = (nk_size)(H > 0 ? H : 0) - ((sMut && sMut[0] == '1' && H > 0) ? 1u : 0u);
@@ -263,9 +263,9 @@ namespace nkentseu {
 				threading::NkThreadPool &pool = threading::NkThreadPool::GetGlobal();
 				pool.ParallelFor(lines, line, (nk_size)4);
 				pool.Join();
-				static const char *sBanc = env::GetEnvVar("NK_TRACEUR_MOYENNES_BANC");
+				static const char *sBench = env::GetEnvVar("NK_TRACEUR_MOYENNES_BANC");
 				static bool benchDone = false;
-				if (sBanc && sBanc[0] == '1' && !benchDone) {
+				if (sBench && sBench[0] == '1' && !benchDone) {
 					benchDone = true;
 					const NkVector<float32> p[7] = {rgb, alb, nrm, z, var, dir, varI};
 					for (usize i = 0; i < n; ++i) // la boucle d'avant, un seul fil
@@ -287,11 +287,11 @@ namespace nkentseu {
 			}
 
 			// le repere de Passe (le meme rayon que le nuanceur), au centre du pixel
-			CameraFrame Repere(const NkTcCamera &cam) {
-				CameraFrame c;
-				c.oeil = Mk(cam.oeil[0], cam.oeil[1], cam.oeil[2]);
-				c.fw = Norm(Mk(cam.target[0], cam.target[1], cam.target[2]) - c.oeil);
-				c.rt = Norm(Cross(c.fw, V3{0.f, 1.f, 0.f}));
+			NkTracerCameraFrame Frame(const NkTcCamera &cam) {
+				NkTracerCameraFrame c;
+				c.eye = Mk(cam.eye[0], cam.eye[1], cam.eye[2]);
+				c.fw = Norm(Mk(cam.target[0], cam.target[1], cam.target[2]) - c.eye);
+				c.rt = Norm(Cross(c.fw, NkTracerV3{0.f, 1.f, 0.f}));
 				c.up = Cross(c.rt, c.fw);
 				c.th = 18.f / Max(1.f, cam.focaleMM);
 				c.L = cam.L;
@@ -300,17 +300,17 @@ namespace nkentseu {
 				return c;
 			}
 
-			History &Hist() {
-				static History h;
+			NkTracerHistory &Hist() {
+				static NkTracerHistory h;
 				return h;
 			}
 
 			// `cour` (les sommes de l'image, camera `cam`) recoit l'historique `h` (camera `camH`), au poids `poids`.
 			// `mutation` : la contre-epreuve du banc (le meme pixel, sans reprojection).
-			TemporalSummary BlendHistory(const NkTcCamera &cam, const Buffers &h, const NkTcCamera &camH,
-										 float32 weights, bool mutation, Buffers &cour) {
-				TemporalSummary b;
-				const CameraFrame c = Repere(cam), p = Repere(camH);
+			NkTemporalSummary BlendHistory(const NkTcCamera &cam, const NkBuffers &h, const NkTcCamera &camH,
+										 float32 weights, bool mutation, NkBuffers &cour) {
+				NkTemporalSummary b;
+				const NkTracerCameraFrame c = Frame(cam), p = Frame(camH);
 				const int32 L = cam.L, H = cam.H;
 				NkVector<float32> perLine; // par ligne : pixels hors ciel, pixels avec historique, somme des gains
 				perLine.Resize((usize)H * 3);
@@ -328,9 +328,9 @@ namespace nkentseu {
 						if (zc >= kZCiel)
 							continue;
 						seen += 1.f;
-						const V3 X = c.oeil + PixelRadius(c, (float32)x, (float32)y) * zc;
-						const V3 nc = Norm(Mk(cour.nrm[i * 3], cour.nrm[i * 3 + 1], cour.nrm[i * 3 + 2]));
-						const V3 v = X - p.oeil;
+						const NkTracerV3 X = c.eye + PixelRadius(c, (float32)x, (float32)y) * zc;
+						const NkTracerV3 nc = Norm(Mk(cour.nrm[i * 3], cour.nrm[i * 3 + 1], cour.nrm[i * 3 + 2]));
+						const NkTracerV3 v = X - p.eye;
 						const float32 dist = Root(Dot(v, v));
 						float32 xq = (float32)x, yq = (float32)y;
 						if (!mutation) {
@@ -364,10 +364,10 @@ namespace nkentseu {
 									continue;
 								// le MEME point : sur le plan tangent du pixel (1 cm + 1 % de la distance) et de meme
 								// orientation -- un objet passe devant, ou un bord decouvert, ne donne rien
-								const V3 Xq = p.oeil + PixelRadius(p, (float32)tx, (float32)ty) * zq;
+								const NkTracerV3 Xq = p.eye + PixelRadius(p, (float32)tx, (float32)ty) * zq;
 								if (Abs(Dot(Xq - X, nc)) > 0.01f * dist + 0.01f)
 									continue;
-								const V3 nq = Norm(Mk(h.nrm[q * 3], h.nrm[q * 3 + 1], h.nrm[q * 3 + 2]));
+								const NkTracerV3 nq = Norm(Mk(h.nrm[q * 3], h.nrm[q * 3 + 1], h.nrm[q * 3 + 2]));
 								if (Dot(nq, nc) < 0.9f)
 									continue;
 								ReadChannels(h, q, cq);
@@ -385,9 +385,9 @@ namespace nkentseu {
 							continue;
 						// le reflet qui glisse, la lampe qui change : la moyenne de l'historique s'ecarte de celle de
 						// l'image au-dela de son bruit (3 erreurs types + 5 %) -> son poids baisse d'autant
-						const float32 lc = Lum(Mk(cour.sum[i * 3], cour.sum[i * 3 + 1], cour.sum[i * 3 + 2])) / nbc;
-						const float32 lh = Lum(Mk(acc[0], acc[1], acc[2])) / nbh;
-						float32 sc = Root(Max(0.f, cour.lum2[i] / nbc - lc * lc) / nbc);
+						const float32 lc = Luminance(Mk(cour.sum[i * 3], cour.sum[i * 3 + 1], cour.sum[i * 3 + 2])) / nbc;
+						const float32 lh = Luminance(Mk(acc[0], acc[1], acc[2])) / nbh;
+						float32 sc = Root(Max(0.f, cour.luminance2[i] / nbc - lc * lc) / nbc);
 						// (24/11/2026 22 h, film-final-maison) NK_TRACEUR_TEMPOREL_TOL=2 : LA TOLERANCE SANS BIAIS. A
 						// peu d'echantillons, la lumiere indirecte est une loi tres dissymetrique (beaucoup de chemins
 						// sombres, quelques chemins tres clairs) : une image qui n'a tire aucun chemin clair a une
@@ -400,7 +400,7 @@ namespace nkentseu {
 						// la tolerance d'avant.
 						static const char *sTol = env::GetEnvVar("NK_TRACEUR_TEMPOREL_TOL");
 						if (sTol && sTol[0] == '2') {
-							const float32 vc = Max(0.f, cour.lum2[i] / nbc - lc * lc);
+							const float32 vc = Max(0.f, cour.luminance2[i] / nbc - lc * lc);
 							const float32 vh = Max(0.f, acc[12] / nbh - lh * lh);
 							sc = Root(Max(vc, vh) / nbc + vh / nbh);
 						}
@@ -437,16 +437,16 @@ namespace nkentseu {
 			// un saut de camera (une coupe) : plus de 0,5 m, plus de 10 degres ou une autre focale -- l'historique
 			// tombe
 			bool SautCamera(const NkTcCamera &a, const NkTcCamera &b) {
-				const CameraFrame ra = Repere(a), rb = Repere(b);
-				const V3 d = ra.oeil - rb.oeil;
+				const NkTracerCameraFrame ra = Frame(a), rb = Frame(b);
+				const NkTracerV3 d = ra.eye - rb.eye;
 				return Dot(d, d) > 0.25f || Dot(ra.fw, rb.fw) < 0.985f ||
 					   Abs(a.focaleMM - b.focaleMM) > 0.05f * Max(1.f, a.focaleMM);
 			}
 
 			// L'historique pour la vue `cam` : vrai si `sortie` (l'image + l'historique reprojete) remplace l'image.
 			// Sans `temporel`, l'historique tombe (une suite reprise plus tard ne melange pas une vieille image).
-			bool Temporel(const NkTcCamera &cam, const NkTcSettings &r, const Buffers &image, Buffers &output) {
-				History &h = Hist();
+			bool Temporel(const NkTcCamera &cam, const NkTcSettings &r, const NkBuffers &image, NkBuffers &output) {
+				NkTracerHistory &h = Hist();
 				const usize n = (usize)cam.L * (usize)cam.H;
 				if (r.temporel <= 0.f || image.nb.Size() != n || image.z.Size() != n || image.dir.Size() != n * 3 ||
 					image.li2.Size() != n) {
@@ -459,7 +459,7 @@ namespace nkentseu {
 				if (h.valid && h.cam.L == cam.L && h.cam.H == cam.H && !SautCamera(h.cam, cam)) {
 					static const char *sMut = env::GetEnvVar("NK_TRACEUR_TEMPOREL_MUTATION");
 					const bool mutation = sMut && sMut[0] == '1';
-					const TemporalSummary b = BlendHistory(cam, h.tb, h.cam, Min(r.temporel, 0.98f), mutation, output);
+					const NkTemporalSummary b = BlendHistory(cam, h.tb, h.cam, Min(r.temporel, 0.98f), mutation, output);
 					++h.images;
 					NkPrintfOutput("[traceur] TEMPOREL : %.1f %% des pixels avec historique, x%.2f echantillons en "
 								   "plus, poids %.2f, "
@@ -513,19 +513,19 @@ namespace nkentseu {
 				return v;
 			}
 
-			HistoryAfter &HistAfter() {
-				static HistoryAfter h;
+			NkHistoryAfter &HistAfter() {
+				static NkHistoryAfter h;
 				return h;
 			}
 
 			// la valeur de l'image ancienne (hr, hz, hn ; camera p) au point X (normale nc) vu par le pixel (x, y) de
 			// la camera c, en bilineaire sur les quatre voisins qui voient le MEME point (memes tests que BlendHistory)
 			// ; faux si moins d'un quart du poids. `mutation` : le meme pixel, sans reprojection (la contre-epreuve).
-			bool SamplePrevious(const CameraFrame &p, int32 x, int32 y, const V3 &X, const V3 &nc,
+			bool SamplePrevious(const NkTracerCameraFrame &p, int32 x, int32 y, const NkTracerV3 &X, const NkTracerV3 &nc,
 								const NkVector<float32> &hr, const NkVector<float32> &hz, const NkVector<float32> &hn,
-								bool mutation, V3 &hv) {
+								bool mutation, NkTracerV3 &hv) {
 				const int32 L = p.L, H = p.H;
-				const V3 v = X - p.oeil;
+				const NkTracerV3 v = X - p.eye;
 				const float32 dist = Root(Dot(v, v));
 				float32 xq = (float32)x, yq = (float32)y;
 				if (!mutation) {
@@ -551,7 +551,7 @@ namespace nkentseu {
 						const float32 zq = hz[q];
 						if (!(zq > 0.f) || zq >= kZCiel)
 							continue;
-						const V3 Xq = p.oeil + PixelRadius(p, (float32)tx, (float32)ty) * zq;
+						const NkTracerV3 Xq = p.eye + PixelRadius(p, (float32)tx, (float32)ty) * zq;
 						if (Abs(Dot(Xq - X, nc)) > 0.01f * dist + 0.01f)
 							continue;
 						if (Dot(Mk(hn[q * 3], hn[q * 3 + 1], hn[q * 3 + 2]), nc) < 0.9f)
@@ -572,7 +572,7 @@ namespace nkentseu {
 			float32 SmoothAfter(const NkTcCamera &cam, float32 weights, NkVector<float32> &rgb,
 								const NkVector<float32> &z, const NkVector<float32> &nrm, const NkVector<float32> *alb,
 								bool logOnce) {
-				HistoryAfter &h = HistAfter();
+				NkHistoryAfter &h = HistAfter();
 				const int32 L = cam.L, H = cam.H;
 				const usize n = (usize)L * (usize)H;
 				if (weights <= 0.f || rgb.Size() != n * 3 || z.Size() != n || nrm.Size() != n * 3) {
@@ -585,8 +585,8 @@ namespace nkentseu {
 				static const char *sMut = env::GetEnvVar("NK_TRACEUR_TEMPOREL_APRES_MUTATION");
 				const bool mutation = sMut && sMut[0] == '1';
 				const int32 K = (int32)SimpleReal(env::GetEnvVar("NK_TRACEUR_TEMPOREL_APRES_FENETRE"), 0.f);
-				const bool fenetre = K >= 2;
-				const int32 kMax = K < kFenetreMax ? K : kFenetreMax;
+				const bool window = K >= 2;
+				const int32 kMax = K < kWindowMax ? K : kWindowMax;
 				// (14/12/2026) LA DEMODULATION PAR L'ALBEDO : NK_TRACEUR_TEMPOREL_APRES_DEMOD=1. Le
 				// plan P7 (couloir, camera rapide) : la moyenne reprojetee (bilineaire) floute les TEXTURES (bois D
 				// 0,84 -> 0,56, sol 1,03 -> 0,68, erreur +20 %). Or les taches qui bougent sont dans l'ECLAIREMENT, les
@@ -606,11 +606,11 @@ namespace nkentseu {
 					h.nF = 0;
 				float32 part = 0.f;
 				const NkVector<float32> image = rgb; // l'image debruitee de cette vue (entre dans la fenetre)
-				if (suffix && (fenetre ? h.nF > 0 : h.rgb.Size() == n * 3)) {
-					const CameraFrame c = Repere(cam), p = Repere(h.cam);
-					CameraFrame pF[kFenetreMax];
+				if (suffix && (window ? h.nF > 0 : h.rgb.Size() == n * 3)) {
+					const NkTracerCameraFrame c = Frame(cam), p = Frame(h.cam);
+					NkTracerCameraFrame pF[kWindowMax];
 					for (int32 k = 0; k < h.nF; ++k)
-						pF[k] = Repere(h.camF[k]);
+						pF[k] = Frame(h.camF[k]);
 					const float32 a0 = Min(weights, 0.98f);
 					NkVector<float32> perLine;
 					perLine.Resize((usize)H * 2);
@@ -623,14 +623,14 @@ namespace nkentseu {
 							if (!(zc > 0.f) || zc >= kZCiel)
 								continue;
 							seen += 1.f;
-							const V3 X = c.oeil + PixelRadius(c, (float32)x, (float32)y) * zc;
-							const V3 nc = Mk(nrm[i * 3], nrm[i * 3 + 1], nrm[i * 3 + 2]);
-							const V3 cv = Mk(image[i * 3], image[i * 3 + 1], image[i * 3 + 2]);
-							V3 hv{0.f, 0.f, 0.f};
-							if (fenetre) {
+							const NkTracerV3 X = c.eye + PixelRadius(c, (float32)x, (float32)y) * zc;
+							const NkTracerV3 nc = Mk(nrm[i * 3], nrm[i * 3 + 1], nrm[i * 3 + 2]);
+							const NkTracerV3 cv = Mk(image[i * 3], image[i * 3 + 1], image[i * 3 + 2]);
+							NkTracerV3 hv{0.f, 0.f, 0.f};
+							if (window) {
 								// la moyenne de l'image et des anciennes qui voient le meme point, chacune a son poids
 								// de tolerance
-								V3 s = cv;
+								NkTracerV3 s = cv;
 								float32 sw = 1.f;
 								for (int32 k = 0; k < h.nF; ++k) {
 									if (!SamplePrevious(pF[k], x, y, X, nc, h.rgbF[k], h.zF[k], h.nrmF[k], mutation,
@@ -670,7 +670,7 @@ namespace nkentseu {
 					part = seen > 0.0 ? (float32)(withIt / seen) : 0.f;
 					++h.images;
 					if (logOnce) {
-						if (fenetre)
+						if (window)
 							NkPrintfOutput("[traceur] TEMPOREL APRES : %.1f %% des pixels avec historique, fenetre de "
 										   "%d image(s) sur %d, tol %.2f%s\n",
 										   (double)(100.f * part), (int)(h.nF + 1), (int)kMax, (double)tol,
@@ -693,7 +693,7 @@ namespace nkentseu {
 				h.nrm = nrm;
 				h.cam = cam;
 				h.valid = true;
-				if (fenetre) {
+				if (window) {
 					const int32 guard = kMax - 1; // les K - 1 anciennes + l'image = K
 					int32 m = h.nF < guard ? h.nF + 1 : guard;
 					for (int32 k = m - 1; k > 0; --k) {
@@ -717,10 +717,10 @@ namespace nkentseu {
 				return part;
 			}
 
-			uint64 BvhFingerprint(const Scene &g, usize nt) {
+			uint64 BvhFingerprint(const NkTracerScene &g, usize nt) {
 				uint64 h = 1469598103934665603ull ^ ((uint64)kBvhVersion << 32) ^ (uint64)nt;
 				for (usize i = 0; i < nt; ++i) {
-					const Triangle &t = g.tris[i];
+					const NkTriangle &t = g.tris[i];
 					const float32 f[9] = {t.v0.x, t.v0.y, t.v0.z, t.e1.x, t.e1.y, t.e1.z, t.e2.x, t.e2.y, t.e2.z};
 					for (int32 k = 0; k < 9; ++k) {
 						uint32 w;

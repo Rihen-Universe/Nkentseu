@@ -66,7 +66,7 @@ namespace nkentseu {
 				/// sont vides, loin et aveugles (le nuanceur ne les prend jamais) ; la taille du volume ne depend alors
 				/// que de la grille, et la lumiere vive cree sa texture au chargement. 0 (le defaut) : les seules
 				/// placees, comme avant, au bit.
-				int32 completer = 0;
+				int32 complete = 0;
 		};
 
 		/**
@@ -98,7 +98,7 @@ namespace nkentseu {
 		 * @param candidates Reçoit le nombre de places candidates (peut être nul).
 		 * @return Le nombre de places choisies.
 		 */
-		int32 NkSrPlacer(const NkSdVolume &v, const NkSrSettings &r, NkVector<float32> &pos,
+		int32 NkSrPlace(const NkSdVolume &v, const NkSrSettings &r, NkVector<float32> &pos,
 						 int32 *candidates = nullptr);
 
 		/**
@@ -128,14 +128,14 @@ namespace nkentseu {
 		 */
 		bool NkSrWrite(const char *path, uint64 key, const NkSrSettings &r, const NkSdVolume &v);
 		/**
-		 * @brief Relit les sondes de reflet d'un fichier (comme NkClRelire).
+		 * @brief Relit les sondes de reflet d'un fichier (comme NkClReadBack).
 		 * @param path Le chemin du fichier.
 		 * @param key La clé de la carte de lumière (NkClKey), mêlée aux réglages d'ici.
 		 * @param r Les réglages.
 		 * @param v Le volume, sans reflets encore, qui les reçoit.
 		 * @return false si le fichier manque, ou si son en-tête, sa clé ou sa taille ne correspondent pas.
 		 */
-		bool NkSrRelire(const char *path, uint64 key, const NkSrSettings &r, NkSdVolume &v);
+		bool NkSrReadBack(const char *path, uint64 key, const NkSrSettings &r, NkSdVolume &v);
 
 	} // namespace renderer
 } // namespace nkentseu

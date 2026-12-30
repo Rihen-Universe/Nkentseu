@@ -174,20 +174,20 @@ namespace nkentseu {
 					continue;
 				switch (chain.desc.solver) {
 					case NkIKMethod::NK_IKMethod_Two_Bone:
-						SolveChain_TwoBone(chain, rig->mBoneMatrices);
+						SolveChainTwoBone(chain, rig->mBoneMatrices);
 						break;
 					case NkIKMethod::NK_IKMethod_CCD:
-						SolveChain_CCD(chain, rig->mBoneMatrices);
+						SolveChainCCD(chain, rig->mBoneMatrices);
 						break;
 					case NkIKMethod::NK_IKMethod_Fabrik:
-						SolveChain_FABRIK(chain, rig->mBoneMatrices);
+						SolveChainFABRIK(chain, rig->mBoneMatrices);
 						break;
 					case NkIKMethod::NK_IKMethod_Spline:
-						SolveChain_Spline(chain, rig->mBoneMatrices);
+						SolveChainSpline(chain, rig->mBoneMatrices);
 						break;
 					case NkIKMethod::NK_IKMethod_FBIK:
 						// FBIK decomposes into sub-chains; solve each
-						SolveChain_FABRIK(chain, rig->mBoneMatrices);
+						SolveChainFABRIK(chain, rig->mBoneMatrices);
 						break;
 				}
 			}
@@ -266,7 +266,7 @@ namespace nkentseu {
 			}
 		}
 
-		void NkIKSystem::SolveChain_TwoBone(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> &bones) {
+		void NkIKSystem::SolveChainTwoBone(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> &bones) {
 			// Two-bone analytique (bras / jambe) : résout les 3 premiers joints
 			// (racine, milieu, effecteur) par loi des cosinus + pôle, puis write-back
 			// bind-fidèle. Les joints au-delà (chaîne >3) suivent le dernier segment.
@@ -346,7 +346,7 @@ namespace nkentseu {
 			WriteBackBindFidele(chain.desc.bones, bones, pos, bindPos);
 		}
 
-		void NkIKSystem::SolveChain_CCD(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> &bones) {
+		void NkIKSystem::SolveChainCCD(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> &bones) {
 			// Cyclic Coordinate Descent : à chaque passe (effecteur -> racine), on
 			// fait pivoter le sous-bras [i+1..n-1] autour du joint i pour aligner
 			// l'effecteur sur la cible. Rotations rigides -> longueurs préservées.
@@ -392,7 +392,7 @@ namespace nkentseu {
 			WriteBackBindFidele(chain.desc.bones, bones, pos, bindPos);
 		}
 
-		void NkIKSystem::SolveChain_FABRIK(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> &bones) {
+		void NkIKSystem::SolveChainFABRIK(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> &bones) {
 			if (chain.desc.bones.Empty())
 				return;
 			NkVec3f target = chain.target.position;
@@ -440,7 +440,7 @@ namespace nkentseu {
 			WriteBackBindFidele(chain.desc.bones, bones, pos, bindPos);
 		}
 
-		void NkIKSystem::SolveChain_Spline(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> & /*bones*/) {
+		void NkIKSystem::SolveChainSpline(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> & /*bones*/) {
 			if (chain.desc.bones.Size() < 2)
 				return;
 			// Spline IK: fit a Catmull-Rom curve through control points,

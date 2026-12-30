@@ -14,7 +14,7 @@ namespace nkentseu {
 
 		math::NkVec3f NkFogHorizonColor(const NkSkyParams &ciel) {
 			NkHosekSky hc;
-			NkHosekCielPreparer(ciel, hc);
+			NkHosekSkyPrepare(ciel, hc);
 			const float32 el = 0.05234f; // sin(3 degrés)
 			const float32 co = math::NkSqrt(1.f - el * el);
 			math::NkVec3f m{0.f, 0.f, 0.f};

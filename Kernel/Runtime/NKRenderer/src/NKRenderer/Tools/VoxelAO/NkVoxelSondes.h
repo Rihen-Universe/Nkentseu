@@ -92,7 +92,7 @@ namespace nkentseu {
 		class NkVoxelRadii {
 			public:
 				/// Les faces des triangles de `v` (après Build) et leur lumière. Faux : aucun triangle.
-				bool Preparer(const NkVoxelAOSystem &v, const NkVector<NkLightDesc> &lumieres, const NkVxSky &ciel,
+				bool Prepare(const NkVoxelAOSystem &v, const NkVector<NkLightDesc> &lumieres, const NkVxSky &ciel,
 							  const NkVxSettings &r, NkVxSummary *b = nullptr);
 
 				struct Hit {
@@ -115,7 +115,7 @@ namespace nkentseu {
 						float32 L[3] = {0.f, 0.f, 0.f};		 ///< la radiance réémise
 						float32 direct[3] = {0.f, 0.f, 0.f}; ///< l'éclairement des lumières
 						float32 n[3] = {0.f, 0.f, 0.f}, p[3] = {0.f, 0.f, 0.f}, albedo[3] = {0.f, 0.f, 0.f};
-						float32 plan = 0.f, aire = 0.f;
+						float32 plan = 0.f, area = 0.f;
 						// uint8 quarts = 0; ///< les quarts de la case que la face couvre : le bord d'une fenêtre à la
 						// demi-case près (22/12/2026) au HUITIÈME de case (8 x 8, bit x + 8 y dans le plan de la face)
 						// : les quarts comptaient couvert tout quart qu'un mur touche d'un bord ; une baie y perdait 13
@@ -125,7 +125,7 @@ namespace nkentseu {
 				};
 
 				template <typename F> void Echantillonner(const NkVoxelAOSystem &v, F &&f) const;
-				template <typename F> void Parcourir(const float32 *o, const float32 *d, float32 loin, F &&f) const;
+				template <typename F> void Walk(const float32 *o, const float32 *d, float32 loin, F &&f) const;
 				void GroundOutside(NkVxSummary *b);
 				bool Couvre(const Face &f, int32 sens, const int32 *c, const float32 *o, const float32 *d,
 							float32 t) const;
@@ -134,10 +134,10 @@ namespace nkentseu {
 				int32 mRes[3] = {0, 0, 0};
 				NkVector<uint8> mSens;		///< par case : quels sens (x+, x-, y+, y-, z+, z-) ont une face
 				NkVector<uint8> mOpacity;	///< par case
-				NkVector<uint32> mPremiere; ///< par case : sa première face
+				NkVector<uint32> mFirst; ///< par case : sa première face
 				NkVector<Face> mFaces;
 				NkVxSky mCiel;
-				bool mCielAllume = true; ///< pendant les rebonds : la première passe seule reçoit le ciel
+				bool mSkyEnabled = true; ///< pendant les rebonds : la première passe seule reçoit le ciel
 				float32 mSol[3] = {0.f, 0.f, 0.f};
 				bool mQuarterCoverage = false; ///< (22/12/2026) NkVxSettings::quarterCoverage
 		};

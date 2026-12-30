@@ -40,7 +40,7 @@ namespace nkentseu {
 		// (25/12/2026) Entre deux etapes du chargement, les evenements du systeme (Android : sans eux, un toucher
 		// pendant le chargement faisait declarer l'application « ne repond pas ») ; voir NKWindow/Core/NkSystemPump.h.
 		// Android seulement : ailleurs, NKRenderer ne lie pas NKWindow pour si peu.
-		static inline void PomperChargement(const char *lieu) {
+		static inline void PumpLoading(const char *lieu) {
 #if defined(NKENTSEU_PLATFORM_ANDROID)
 			if (NkLoadingInProgress()) {
 				NkPumpSystemEvents(lieu);
@@ -222,12 +222,12 @@ namespace nkentseu {
 				// NOTE (mesure du 02/12) : aucune application de production ne demande les reflets par sa configuration
 				// (NKCraft, NogeDemo, PV3DE : postProcess.ssr faux) ; seuls le palier ULTRA ou CINEMATIC, ForFilm et
 				// ForArchviz (differe : coupe) les demandent. Dans NKCraft, sous Vulkan comme sous DX11, c'est
-				// NK_SSR=1. (02/12/2026) la decision sortie dans DeciderReflets (le meme calcul sert a la
-				// bascule en cours de route, BasculerReflets) ; les lignes d'ici y sont deplacees telles quelles. La
+				// NK_SSR=1. (02/12/2026) la decision sortie dans DecideReflections (le meme calcul sert a la
+				// bascule en cours de route, ToggleReflections) ; les lignes d'ici y sont deplacees telles quelles. La
 				// variable lue ici avant :
 				(void)v;
 				mSsrBasculable = mCfg.postProcess.ssrBasculable;
-				DeciderReflets();
+				DecideReflections();
 			}
 
 			// 3. RenderGraph (toujours actif — orchestre les sous-systemes)
@@ -287,24 +287,24 @@ namespace nkentseu {
 			// Shadow + Environment doivent etre init AVANT Render3D pour que ce dernier
 			// puisse binder le ShadowUBO/atlas et les cubemaps IBL dans son frame set.
 			if (needsR3D) {
-				PomperChargement("rendu : avant l'etape 7 (ombres)");
+				PumpLoading("rendu : avant l'etape 7 (ombres)");
 				logger.Info("[NkRendererImpl]  step 7: InitShadow\n");
 				if (!InitShadow())
 					return false;
 			}
 			if (needsR3D) {
-				PomperChargement("rendu : avant l'etape 8 (environnement)");
+				PumpLoading("rendu : avant l'etape 8 (environnement)");
 				logger.Info("[NkRendererImpl]  step 8: InitEnvironment\n");
 				if (!InitEnvironment())
 					return false;
 			}
 			if (needsR3D) {
-				PomperChargement("rendu : avant l'etape 9 (rendu 3D)");
+				PumpLoading("rendu : avant l'etape 9 (rendu 3D)");
 				logger.Info("[NkRendererImpl]  step 9: InitRender3D\n");
 				if (!InitRender3D())
 					return false;
 			}
-			PomperChargement("rendu : apres l'etape 9");
+			PumpLoading("rendu : apres l'etape 9");
 
 			// Planar reflection system (auto). Init apres Render3D + Materials.
 			// L'utilisateur enregistre des plans via GetPlanarReflection()->Register().
@@ -330,7 +330,7 @@ namespace nkentseu {
 					mRender3D->SetVoxelAO(mVoxelAO.Get());
 			}
 
-			PomperChargement("rendu : avant l'etape 10");
+			PumpLoading("rendu : avant l'etape 10");
 			if (mCfg.Has(NK_SubsystemFlags_Text)) {
 				logger.Info("[NkRendererImpl]  step10: InitTextRenderer\n");
 				if (!InitTextRenderer())

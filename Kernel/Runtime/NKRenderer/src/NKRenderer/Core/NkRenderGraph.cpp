@@ -25,13 +25,13 @@ namespace nkentseu {
 		namespace {
 			constexpr uint32 kChronoBase = 16, kChronoMax = 48;
 
-			struct PassTimer {
+			struct NkPassTimer {
 					char name[48];
 					float64 msSum;
 					uint32 n;
 			};
 
-			PassTimer sChronos[kChronoMax];
+			NkPassTimer sChronos[kChronoMax];
 			uint32 sChronoNb = 0, sChronoImage = 0;
 
 			// (19/12/2026) A2, LE VIDAGE DU GRAPHE (NK_GRAPHE_VIDAGE=1) : les aretes a la compilation, les
@@ -46,7 +46,7 @@ namespace nkentseu {
 			}
 
 			// vrai pendant les images ou le vidage ecrit les barrieres (posee par Execute)
-			bool sVidageImage = false;
+			bool sImageDump = false;
 
 			const char *StateName(NkResourceState s) {
 				switch (s) {
@@ -88,7 +88,7 @@ namespace nkentseu {
 				}
 				if (sChronoNb >= kChronoMax)
 					return -1;
-				PassTimer &c = sChronos[sChronoNb];
+				NkPassTimer &c = sChronos[sChronoNb];
 				uint32 k = 0;
 				for (; k < 47 && name[k]; ++k)
 					c.name[k] = name[k];
@@ -107,14 +107,14 @@ namespace nkentseu {
 			// MESURE SUR LE CPU : sous DX11 la somme le depassait (10,36 ms contre 9,02) ; la periode de la carte dit
 			// si c'est le CPU qui court devant la carte (file d'attente) ou les intervalles qui se recouvrent
 			// (instrument faux). Rien de plus sans NK_CHRONO_PASSES.
-			struct ChronoImage {
+			struct NkFrameChrono {
 					float64 reunionMs, chevauchementMs, extentMs, periodMs;
 					uint32 n, nPeriod;
 					uint64 previousStart;
 					uint32 imagePrec;
 			};
 
-			ChronoImage sChronoImg = {0.0, 0.0, 0.0, 0.0, 0u, 0u, 0ull, 0u};
+			NkFrameChrono sChronoImg = {0.0, 0.0, 0.0, 0.0, 0u, 0u, 0ull, 0u};
 
 			void ChronoJudgeImage(const uint64 *t0, const uint64 *t1, uint32 nb, float64 ns) {
 				if (nb == 0)
@@ -174,16 +174,16 @@ namespace nkentseu {
 				bool imgOne = sChronoNb > 0;
 				for (uint32 i = 0; i < sChronoNb; ++i) {
 					uint64 t0 = 0, t1 = 0;
-					uint32 lus = 0;
+					uint32 readCount = 0;
 					while (dev->GetTimestampResult(kChronoBase + i, t0, t1))
 						if (t1 >= t0) {
 							sChronos[i].msSum += (float64)(t1 - t0) * ns * 1e-6;
 							++sChronos[i].n;
-							++lus;
+							++readCount;
 							img0[imgNb] = t0;
 							img1[imgNb] = t1;
 						}
-					if (lus == 1u)
+					if (readCount == 1u)
 						++imgNb;
 					else
 						imgOne = false; // aucune mesure, ou plusieurs images dans ce releve : l'image n'est pas jugee
@@ -206,7 +206,7 @@ namespace nkentseu {
 					return;
 				float64 total = 0.0;
 				for (uint32 i = 0; i < sChronoNb; ++i) {
-					const PassTimer &c = sChronos[i];
+					const NkPassTimer &c = sChronos[i];
 					const float64 moy = c.n > 0 ? c.msSum / (float64)c.n : 0.0;
 					total += moy;
 					char line[160];
@@ -669,7 +669,7 @@ namespace nkentseu {
 			if (res.currentState == newState)
 				return;
 			// (19/12/2026) le vidage : chaque barriere posee par le graphe, aux 3 premieres images
-			if (sVidageImage)
+			if (sImageDump)
 				logger.Info("[GRAPHE-VIDAGE]   barriere {0} : {1} -> {2}\n", res.name, StateName(res.currentState),
 							StateName(newState));
 			if (res.isBuffer) {
@@ -772,8 +772,8 @@ namespace nkentseu {
 					logger.Info("[NkRenderGraph]   pass '{0}' enabled={1} hasExecute={2} colors={3} hasDepth={4}\n",
 								pass.name, pass.enabled, (bool)pass.execute, (uint32)pass.colors.Size(), pass.hasDepth);
 				// (19/12/2026) le vidage : la passe dans l'ordre trie, ses barrieres suivent
-				sVidageImage = logFrame && GraphFlush();
-				if (sVidageImage)
+				sImageDump = logFrame && GraphFlush();
+				if (sImageDump)
 					logger.Info("[GRAPHE-VIDAGE] image {0} passe {1}{2}\n", (uint32)sFrameCounter, pass.name,
 								(!pass.enabled || !pass.execute) ? " (eteinte)" : "");
 				if (!pass.enabled || !pass.execute)
@@ -1070,7 +1070,7 @@ namespace nkentseu {
 				// declare ; le graphe le RETIENT (aucune barriere : c'est le rappel qui l'a posee).
 				for (uint32 k = 0; k < (uint32)pass.externalWrites.Size(); ++k) {
 					if (auto *r = FindRes(pass.externalWrites[k])) {
-						if (sVidageImage && r->currentState != pass.externalFinal[k])
+						if (sImageDump && r->currentState != pass.externalFinal[k])
 							logger.Info("[GRAPHE-VIDAGE]   etat laisse par le rappel {0} : {1} -> {2}\n", r->name,
 										StateName(r->currentState), StateName(pass.externalFinal[k]));
 						r->currentState = pass.externalFinal[k];

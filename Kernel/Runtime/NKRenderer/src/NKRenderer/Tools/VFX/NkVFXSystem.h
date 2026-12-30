@@ -215,7 +215,7 @@ namespace nkentseu {
 				// de Render (DrawCount), pas GetActiveParticleCount, qui n'est tenu que par Update (un stockage fourni
 				// par l'appelant, comme l'atelier des effets de Nogee, avance sans lui : mesuré, le compte restait à
 				// 0).
-				bool ADesInstancesADessiner() const;
+				bool HasInstancesToDraw() const;
 
 				uint32 GetActiveEmitterCount() const {
 					return (uint32)mEmitters.Size();

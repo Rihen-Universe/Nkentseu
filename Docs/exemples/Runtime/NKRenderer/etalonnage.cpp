@@ -29,7 +29,7 @@ int main() {
 
 	// [extrait:preregle]
 	// Un préréglage nommé, appliqué à une couleur LINÉAIRE (après le rendu des tons) : un gris moyen.
-	NkEtalonnagePreregle("archviz_chaude", e);
+	NkColorGradingPreset("archviz_chaude", e);
 	float32 gris[3] = {0.18f, 0.18f, 0.18f};
 	NkGradeColor(e, nullptr, gris);
 	NkPrintln("archviz_chaude : {} ; gris moyen 180 180 180 -> {} {} {} (milliemes, lineaire)",

@@ -86,7 +86,7 @@ namespace nkentseu {
 					bool bornes = false;
 					float32 minBound = 0.f, maxBound = 0.f;
 					// D'ou il vient, pour qu'un message d'erreur puisse le designer.
-					NkNodeId noeud = NK_NODE_INVALID;
+					NkNodeId node = NK_NODE_INVALID;
 					NkString socket;
 			};
 
@@ -135,7 +135,7 @@ namespace nkentseu {
 					// Vide = constante pour toujours, aucune reevaluation.
 					NkVector<NkString> dependDe;
 
-					NkNodeId noeud = NK_NODE_INVALID; ///< pour qu'un message puisse la designer
+					NkNodeId node = NK_NODE_INVALID; ///< pour qu'un message puisse la designer
 			};
 
 			struct NkMatCompileResult {
@@ -161,7 +161,7 @@ namespace nkentseu {
 
 					// Les sorties nommees d'etage (a). Vide quand le graphe n'en
 					// declare aucune — le cas de tous les graphes existants.
-					NkVector<NkMatMaterialOutput> sorties;
+					NkVector<NkMatMaterialOutput> outputs;
 
 					const NkMatParamExpose *FindParam(const char *name) const;
 					const NkMatMaterialOutput *FindOutput(const char *name) const;
@@ -192,15 +192,15 @@ namespace nkentseu {
 			inline const NkMatMaterialOutput *NkMatCompileResult::FindOutput(const char *name) const {
 				if (!name)
 					return nullptr;
-				for (uint32 i = 0; i < (uint32)sorties.Size(); ++i) {
-					const char *a = sorties[i].name.CStr();
+				for (uint32 i = 0; i < (uint32)outputs.Size(); ++i) {
+					const char *a = outputs[i].name.CStr();
 					const char *b = name;
 					while (*a && *a == *b) {
 						++a;
 						++b;
 					}
 					if (!*a && !*b)
-						return &sorties[i];
+						return &outputs[i];
 				}
 				return nullptr;
 			}

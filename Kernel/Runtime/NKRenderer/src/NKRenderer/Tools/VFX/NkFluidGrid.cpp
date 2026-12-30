@@ -1520,11 +1520,11 @@ namespace nkentseu {
 			NK_PHASE(msConfinement);
 			AddWind(dt);
 			mFieldTime += dt;
-			NK_PHASE(msVent);
+			NK_PHASE(msWind);
 
 			if (mParams.advectionEnabled)
 				AdvectVelocity(dt);
-			NK_PHASE(msAdvVitesse);
+			NK_PHASE(msVelocityAdvection);
 
 			// ⚠️ CE PARCOURS-CI EST DE L'INSTRUMENTATION, pas de la physique : la
 			// divergence AVANT projection ne sert qu'aux temoins. Il s'ETEINT donc sur
@@ -1536,7 +1536,7 @@ namespace nkentseu {
 				MeasureDivergence(mStats.divBeforeMean, mStats.divBeforeMax, false);
 			else
 				mStats.divBeforeMean = mStats.divBeforeMax = 0.f;
-			NK_PHASE(msMesuresEteintes);
+			NK_PHASE(msMeasuresOff);
 
 			if (mParams.projectionEnabled)
 				Project(dt);
@@ -1556,7 +1556,7 @@ namespace nkentseu {
 			}
 			{
 				const int64 nk_t = ::nkentseu::NkChrono::Now().nanoseconds;
-				mStats.msMesuresEteintes += (float32)((float64)(nk_t - jal) / 1.0e6);
+				mStats.msMeasuresOff += (float32)((float64)(nk_t - jal) / 1.0e6);
 				jal = nk_t;
 			}
 
@@ -1639,7 +1639,7 @@ namespace nkentseu {
 			mStats.maxTemperature = tmax;
 			{
 				const int64 nk_t = ::nkentseu::NkChrono::Now().nanoseconds;
-				mStats.msMesuresGardees = (float32)((float64)(nk_t - jal) / 1.0e6);
+				mStats.msMeasuresKept = (float32)((float64)(nk_t - jal) / 1.0e6);
 				jal = nk_t;
 			}
 
@@ -1662,13 +1662,13 @@ namespace nkentseu {
 			}
 			{
 				const int64 nk_t = ::nkentseu::NkChrono::Now().nanoseconds;
-				mStats.msMesuresEteintes += (float32)((float64)(nk_t - jal) / 1.0e6);
+				mStats.msMeasuresOff += (float32)((float64)(nk_t - jal) / 1.0e6);
 				jal = nk_t;
 			}
-			mStats.msMesures = mStats.msMesuresEteintes + mStats.msMesuresGardees;
+			mStats.msMeasures = mStats.msMeasuresOff + mStats.msMeasuresKept;
 
-			mStats.msPhysique = mStats.msCombustion + mStats.msFlottabilite + mStats.msVorticite1 +
-								mStats.msConfinement + mStats.msVent + mStats.msAdvVitesse + mStats.msProjection +
+			mStats.msPhysics = mStats.msCombustion + mStats.msFlottabilite + mStats.msVorticite1 +
+								mStats.msConfinement + mStats.msWind + mStats.msVelocityAdvection + mStats.msProjection +
 								mStats.msCFL + mStats.msAdvScalaires + mStats.msDissipation;
 			mStats.ms = (float32)((::nkentseu::NkChrono::Now().nanoseconds - t0) / 1.0e6);
 #undef NK_PHASE

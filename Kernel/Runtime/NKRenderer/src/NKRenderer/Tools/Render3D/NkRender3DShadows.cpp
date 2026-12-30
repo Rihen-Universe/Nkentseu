@@ -484,7 +484,7 @@ namespace nkentseu {
 			const int sShadowNoSort = NkShadowNoSort() ? 1 : 0;
 			float32 plans[5][4];
 			NkShadowPlanes(lightVP, plans);
-			const float32 portee2 = posFar.w * posFar.w;
+			const float32 range2 = posFar.w * posFar.w;
 			uint32 drawnTriangles = 0, culledTriangles = 0;
 			// un bloc d'objet par projeteur et par image, partage par toutes les faces (voir RenderShadowPass)
 			const uint32 nCastL = (uint32)mShadowCasters.Size();
@@ -520,7 +520,7 @@ namespace nkentseu {
 						posFar.y < bb.min.y ? bb.min.y - posFar.y : (posFar.y > bb.max.y ? posFar.y - bb.max.y : 0.f);
 					const float32 qz =
 						posFar.z < bb.min.z ? bb.min.z - posFar.z : (posFar.z > bb.max.z ? posFar.z - bb.max.z : 0.f);
-					const bool outsideIt = qx * qx + qy * qy + qz * qz > portee2 || NkShadowOutOfView(bb, plans);
+					const bool outsideIt = qx * qx + qy * qy + qz * qz > range2 || NkShadowOutOfView(bb, plans);
 					if (outsideIt) {
 						culledTriangles++;
 						continue;

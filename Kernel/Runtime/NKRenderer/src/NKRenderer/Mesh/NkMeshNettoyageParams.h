@@ -71,16 +71,16 @@ namespace nkentseu {
 		// sur les faces qui partagent un sommet avec i ; puis les sommets suivent les
 		// normales filtrees (Sun et al. 2007) : x += moy_f n_f (n_f . (c_f - x)).
 		// Wc = gaussienne de la distance des centres, Ws = gaussienne de l'ECART DES
-		// NORMALES : c'est Ws qui garde les aretes. `sigmaNormales <= 0` COUPE Ws
+		// NORMALES : c'est Ws qui garde les aretes. `sigmaNormals <= 0` COUPE Ws
 		// (poids 1 partout) : les aretes s'arrondissent -- c'est la contre-epreuve.
 		/**
 		 * @brief Les réglages du lissage qui garde les arêtes (filtrage bilatéral des normales).
 		 */
 		struct NkEdgeSmoothingParams {
-				float32 sigmaNormales = 0.35f; ///< ecart de normales (norme de n_i - n_j) ; <= 0 : coupe
+				float32 sigmaNormals = 0.35f; ///< ecart de normales (norme de n_i - n_j) ; <= 0 : coupe
 				float32 spatialRadius = 1.f;   ///< x la distance moyenne des centres de faces voisines
-				int32 iterNormales = 20;	   ///< passes de filtrage des normales
-				int32 iterSommets = 10;		   ///< passes de mise a jour des sommets
+				int32 normalIterations = 20;	   ///< passes de filtrage des normales
+				int32 vertexIterations = 10;		   ///< passes de mise a jour des sommets
 		};
 
 		// ── 3. PROJETER SUR UNE SURFACE LISSE (Moving Least Squares) ────────────

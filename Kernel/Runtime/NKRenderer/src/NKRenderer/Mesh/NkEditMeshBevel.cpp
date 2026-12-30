@@ -29,13 +29,13 @@ namespace nkentseu {
 		// copie SOUDÉE (un sommet par position, cf. BuildVertexMerge) — exactement le
 		// modèle Blender : maillage soudé, attributs portés par les coins.
 		// =====================================================================
-		NkVec3f EM_Norm(const NkVec3f &v) {
+		NkVec3f EMNorm(const NkVec3f &v) {
 			const float32 l = v.Len();
 			return (l > 1e-8f) ? v * (1.f / l) : NkVec3f{0.f, 0.f, 0.f};
 		}
 
 		// Diagonale de la boîte englobante = ÉCHELLE du maillage (offsets AUTO).
-		float32 EM_BBoxDiag(const NkVector<NkVertex3D> &pv) {
+		float32 EMBBoxDiag(const NkVector<NkVertex3D> &pv) {
 			if (pv.Empty())
 				return 0.f;
 			NkVec3f mn = pv[0].pos, mx = pv[0].pos;
@@ -57,7 +57,7 @@ namespace nkentseu {
 		// EMISE -- donc apres le saut des faces effondrees par la soudure. C'est
 		// pour ca qu'il est rempli au meme endroit que `fs`, et pas dans une boucle
 		// separee : les deux tableaux doivent sauter les memes faces.
-		void EM_ToWeldedPolygons(const NkEditMesh &m, NkVector<NkVertex3D> &pv, NkVector<uint32> &fs,
+		void EMToWeldedPolygons(const NkEditMesh &m, NkVector<NkVertex3D> &pv, NkVector<uint32> &fs,
 										NkVector<uint32> &fv, NkVector<uint8> &vsel, NkVector<uint32> &wmap,
 										NkVector<NkEditMesh::FaceAttrib> *ofm) {
 			NkVector<NkVertex3D> rv;
@@ -147,7 +147,7 @@ namespace nkentseu {
 			// Les attributs par face voyagent jusqu'au maillage soude : c'est LUI qui
 			// porte l'adjacence dont les faces creees vont heriter.
 			NkVector<NkEditMesh::FaceAttrib> wfa;
-			EM_ToWeldedPolygons(*this, wv, wfs, wfv, wsel, wmap, &wfa);
+			EMToWeldedPolygons(*this, wv, wfs, wfv, wsel, wmap, &wfa);
 			const uint32 wfc = (wfs.Size() > 0) ? (uint32)wfs.Size() - 1 : 0;
 			if (wfc == 0)
 				return false;
@@ -224,7 +224,7 @@ namespace nkentseu {
 
 			float32 off = p.offset;
 			if (off <= 0.f)
-				off = EM_BBoxDiag(wv) * 0.06f;
+				off = EMBBoxDiag(wv) * 0.06f;
 			if (off <= 1e-7f)
 				return false;
 			int32 seg = (p.segments < 1) ? 1 : ((p.segments > 16) ? 16 : p.segments);
@@ -259,7 +259,7 @@ namespace nkentseu {
 				if (q)
 					return *q;
 				NkVertex3D nv = wv[v];
-				nv.pos = W.verts[v].pos + EM_Norm(W.verts[w].pos - W.verts[v].pos) * tAlong(v, w);
+				nv.pos = W.verts[v].pos + EMNorm(W.verts[w].pos - W.verts[v].pos) * tAlong(v, w);
 				const uint32 id = pushPt(nv, (uint8)1);
 				edgePt.InsertOrAssign(k, id);
 				return id;
@@ -302,8 +302,8 @@ namespace nkentseu {
 				} else {
 					// Les deux arêtes du coin reculent : le point est l'INTERSECTION des deux
 					// droites décalées. Pour un coin droit, cela vaut v + t1*u1 + t2*u2.
-					const NkVec3f u1 = EM_Norm(W.verts[pv2].pos - W.verts[v].pos);
-					const NkVec3f u2 = EM_Norm(W.verts[nv2].pos - W.verts[v].pos);
+					const NkVec3f u1 = EMNorm(W.verts[pv2].pos - W.verts[v].pos);
+					const NkVec3f u2 = EMNorm(W.verts[nv2].pos - W.verts[v].pos);
 					float32 s = u1.Cross(u2).Len(); // sin de l'angle du coin
 					if (s < 0.2f)
 						s = 0.2f; // coin très aigu : on borne l'étirement
@@ -349,10 +349,10 @@ namespace nkentseu {
 					const bool p1Int = (selE.Find(ekey(v, dstOf(rot))) != nullptr);
 					NkVec3f c = np[iA].pos + np[iB].pos - W.verts[v].pos;
 					if (p0Int && p1Int)
-						c = c - EM_Norm(W.verts[w2].pos - W.verts[v].pos) * tAlong(v, w2);
+						c = c - EMNorm(W.verts[w2].pos - W.verts[v].pos) * tAlong(v, w2);
 					const NkVec3f r0 = np[iA].pos - c, r1 = np[iB].pos - c;
 					const float32 l0 = r0.Len(), l1 = r1.Len();
-					const NkVec3f e0 = EM_Norm(r0), e1 = EM_Norm(r1);
+					const NkVec3f e0 = EMNorm(r0), e1 = EMNorm(r1);
 					NkVec3f ax = e0.Cross(e1);
 					const float32 sn = ax.Len();
 					float32 cs = e0.Dot(e1);
@@ -410,8 +410,8 @@ namespace nkentseu {
 					a.smooth = W.faces[f].smooth;
 					// R32 : une face d'origine du biseau EST sa mere (coins remplaces) ;
 					// elle garde donc son adresse. Les bandes, elles, n'ont pas de mere
-					// et restent a 0 (EM_AttribFromNeighbours).
-					a.origine = W.faces[f].origine;
+					// et restent a 0 (EMAttribFromNeighbours).
+					a.origin = W.faces[f].origin;
 				}
 				return a;
 			};
@@ -479,7 +479,7 @@ namespace nkentseu {
 					const uint8 trs[2] = {W.faces[W.hedges[h].face].stroke, W.faces[W.hedges[tw].face].stroke};
 					const float32 weights[2] = {(np[A[0]].pos - np[B[(uint32)seg]].pos).Len(),
 												(np[A[(uint32)seg]].pos - np[B[0]].pos).Len()};
-					atBand = EM_AttribFromNeighbours(mats, sms, trs, weights, 2u, &perdus);
+					atBand = EMAttribFromNeighbours(mats, sms, trs, weights, 2u, &perdus);
 				}
 				for (int32 j = 0; j < seg; ++j) {
 					const uint32 st = (uint32)nfv.Size();
@@ -562,7 +562,7 @@ namespace nkentseu {
 				// UN SEUL attribut pour tout le raccord, eventail compris : un coin de
 				// chanfrein est UNE surface, comme la bande. Les triangles de l'eventail
 				// ne sont qu'une triangulation, pas des faces distinctes pour l'oeil.
-				const NkEditMesh::FaceAttrib atCorner = EM_AttribFromNeighbours(
+				const NkEditMesh::FaceAttrib atCorner = EMAttribFromNeighbours(
 					cmats.Data(), csms.Data(), ctrs.Data(), cpoids.Data(), (uint32)cmats.Size(), &perdus);
 				if (rn <= 4u) {
 					const uint32 st = (uint32)nfv.Size();
@@ -586,7 +586,7 @@ namespace nkentseu {
 						uint32 gg = 0;
 						do {
 							const uint32 dv = dstOf(hh);
-							ic = ic + EM_Norm(W.verts[dv].pos - W.verts[v].pos) * tAlong(v, dv);
+							ic = ic + EMNorm(W.verts[dv].pos - W.verts[v].pos) * tAlong(v, dv);
 							const NkEmId tw2 = W.hedges[hh].twin;
 							if (tw2 == NK_EM_INVALID)
 								break;
@@ -602,7 +602,7 @@ namespace nkentseu {
 					cen = cen * (1.f / (float32)rn);
 					rad /= (float32)rn;
 					NkVertex3D nvc = wv[v];
-					const NkVec3f dir = EM_Norm(cen - ic);
+					const NkVec3f dir = EMNorm(cen - ic);
 					nvc.pos = (dir.LenSq() > 0.f) ? (ic + dir * rad) : cen;
 					const uint32 cid = pushPt(nvc, (uint8)1);
 					for (uint32 k = 0; k < rn; ++k) {
@@ -649,7 +649,7 @@ namespace nkentseu {
 			NkVector<NkEditMesh::FaceAttrib> nfm;
 			RefreshFaceSel();
 			const bool fsel = faceSelOk;
-			EM_ToWeldedPolygons(*this, pv, fs, fv, vsel, wmap, &fm);
+			EMToWeldedPolygons(*this, pv, fs, fv, vsel, wmap, &fm);
 			const uint32 fc = (fs.Size() > 0) ? (uint32)fs.Size() - 1 : 0;
 			if (fc == 0)
 				return false;
@@ -659,13 +659,13 @@ namespace nkentseu {
 			for (uint32 f = 0; f < fc; ++f) {
 				const uint32 s = fs[f], e = fs[f + 1];
 				// L'intention voyage dans `fm`, que le round-trip SOUDE transporte aussi
-				// (EM_ToWeldedPolygons relaie les attributs de ToPolygons, face par face).
+				// (EMToWeldedPolygons relaie les attributs de ToPolygons, face par face).
 				//
 				// ⚠️ DIVERGENCE DECLAREE AVEC `ExtrudeSelectedFaces` (constatee le
 				//    20/09, et DORMANTE tant que cette fonction n'a pas d'appelant
 				//    hors banc -- recense le 20/09 : aucun).
 				//    CE REPLI-CI lit l'IDENTITE SOUDEE (`vsel` sur les polygones
-				//    de `EM_ToWeldedPolygons`).
+				//    de `EMToWeldedPolygons`).
 				//    LE REPLI D'`extrude` lit les COINS (`PolyFaceSelected` sur les
 				//    polygones bruts). Les deux ne designent donc PAS le meme
 				//    ensemble a partir de la meme selection de sommets.
@@ -695,7 +695,7 @@ namespace nkentseu {
 				return false;
 			float32 thick = p.thickness;
 			if (thick <= 0.f)
-				thick = EM_BBoxDiag(pv) * 0.08f;
+				thick = EMBBoxDiag(pv) * 0.08f;
 			if (thick <= 1e-7f && p.depth == 0.f)
 				return false;
 
@@ -705,7 +705,7 @@ namespace nkentseu {
 				NkVec3f n{0.f, 0.f, 0.f};
 				for (uint32 k = s + 1; k + 1 < e; ++k)
 					n = n + NkEmFaceCross(pv[fv[s]].pos, pv[fv[k]].pos, pv[fv[k + 1]].pos);
-				return EM_Norm(n);
+				return EMNorm(n);
 			};
 
 			NkVector<uint32> nfs, nfv;
@@ -734,7 +734,7 @@ namespace nkentseu {
 					for (uint32 k = 0; k < n; ++k) {
 						const uint32 v = fv[s + k], pr = fv[s + (k + n - 1u) % n], nx = fv[s + (k + 1u) % n];
 						const NkVec3f d1 = pv[pr].pos - pv[v].pos, d2 = pv[nx].pos - pv[v].pos;
-						const NkVec3f u1 = EM_Norm(d1), u2 = EM_Norm(d2);
+						const NkVec3f u1 = EMNorm(d1), u2 = EMNorm(d2);
 						float32 t1 = thick, t2 = thick;
 						const float32 l1 = d1.Len() * 0.45f, l2 = d2.Len() * 0.45f;
 						if (t1 > l1)
@@ -811,10 +811,10 @@ namespace nkentseu {
 						continue; // arête INTÉRIEURE à la région
 					anyBoundary = true;
 					// Direction « vers l'intérieur de la face », perpendiculaire à l'arête.
-					const NkVec3f d = EM_Norm(pv[b].pos - pv[a].pos);
+					const NkVec3f d = EMNorm(pv[b].pos - pv[a].pos);
 					const NkVec3f m = (pv[a].pos + pv[b].pos) * 0.5f;
 					NkVec3f w = cen - m;
-					w = EM_Norm(w - d * w.Dot(d));
+					w = EMNorm(w - d * w.Dot(d));
 					disp[a] = disp[a] + w;
 					disp[b] = disp[b] + w;
 				}
@@ -829,7 +829,7 @@ namespace nkentseu {
 				if (!inRegion[i])
 					continue;
 				NkVertex3D nv = pv[i];
-				nv.pos = pv[i].pos + disp[i] * thick + EM_Norm(nrm[i]) * p.depth;
+				nv.pos = pv[i].pos + disp[i] * thick + EMNorm(nrm[i]) * p.depth;
 				innerOf[i] = (int32)pv.Size();
 				pv.PushBack(nv);
 				nsel.PushBack(1);

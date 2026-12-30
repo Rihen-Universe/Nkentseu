@@ -40,13 +40,13 @@ namespace nkentseu {
 
 			// la scene : un sol gris de 20 m et une boite claire d'un metre, un ciel en degrade
 			void Scene(NkScArchviz &s) {
-				NkScMateriau sol, boite;
+				NkScMateriau sol, box;
 				sol.color[0] = sol.color[1] = sol.color[2] = 0.5f;
 				sol.rugosite = 0.9f;
-				boite.color[0] = boite.color[1] = boite.color[2] = 0.75f;
-				boite.rugosite = 0.8f;
+				box.color[0] = box.color[1] = box.color[2] = 0.75f;
+				box.rugosite = 0.8f;
 				s.mats.PushBack(sol);
-				s.mats.PushBack(boite);
+				s.mats.PushBack(box);
 				{
 					const float32 a[3] = {-10.f, 0.f, -10.f}, b[3] = {-10.f, 0.f, 10.f}, c[3] = {10.f, 0.f, 10.f},
 								  d[3] = {10.f, 0.f, -10.f};
@@ -111,7 +111,7 @@ namespace nkentseu {
 			};
 			const char *names[3] = {"jour", "couchant", "nuit"};
 			float64 moy[3][3] = {{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}};
-			bool lues[3] = {false, false, false};
+			bool readValues[3] = {false, false, false};
 			for (int32 k = 0; k < 3; ++k) {
 				const int32 ia = NkAmbianceIndex(names[k]);
 				if (ia < 0) {
@@ -123,20 +123,20 @@ namespace nkentseu {
 				NkTcSettings r;
 				r.spp = 16;
 				r.debruiter = true;
-				const NkRrAmbianceEffect fx = NkRrEffetDeLAmbiance(NkAmbianceDe(ia));
+				const NkRrAmbianceEffect fx = NkRrAmbientEffect(NkAmbianceDe(ia));
 				NkRrSetTracerAmbience(fx, s, r);
 				r.spp = 16; // le minimum de la nuit (512) n'a pas d'objet ici : aucune lampe, l'image est noire
 				NkTcStats st;
-				if (!NkTcPreparer(s, nullptr, &st)) {
+				if (!NkTcPrepare(s, nullptr, &st)) {
 					verdict(false, "scene preparee par le traceur", 0.0, 1.0);
 					continue;
 				}
 				NkTcCamera cam;
 				// la face -x de la boite, celle que le soleil de l'apres-midi et du couchant (azimuts 250 et 285,
 				// l'ouest) eclaire : la couleur du soleil s'y lit
-				const float32 oeil[3] = {-3.5f, 0.8f, 1.2f}, target[3] = {0.f, 0.45f, 0.f};
+				const float32 eye[3] = {-3.5f, 0.8f, 1.2f}, target[3] = {0.f, 0.45f, 0.f};
 				for (int32 q = 0; q < 3; ++q) {
-					cam.oeil[q] = oeil[q];
+					cam.eye[q] = eye[q];
 					cam.target[q] = target[q];
 				}
 				cam.focaleMM = 40.f;
@@ -144,19 +144,19 @@ namespace nkentseu {
 				cam.H = 90;
 				char png[512];
 				NkSnprintf(png, sizeof(png), "%s/banc_moteur_%s.png", folder ? folder : ".", names[k]);
-				const bool ok = NkTcRendre(cam, r, png, &st) && Average(png, moy[k]);
-				lues[k] = ok;
+				const bool ok = NkTcRender(cam, r, png, &st) && Average(png, moy[k]);
+				readValues[k] = ok;
 				NkPrintfOutput("[rendu-moteur-banc] %s : %s ; moyenne r %.4f g %.4f b %.4f\n", names[k],
 							   ok ? png : "IMAGE ABSENTE", moy[k][0], moy[k][1], moy[k][2]);
 			}
-			auto lum = [](const float64 *m) {
+			auto lightValue = [](const float64 *m) {
 				// Luminance Rec. 709.
 				return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2];
 			};
-			verdict(lues[0] && lues[1] && lues[2], "trois images rendues et relues",
-					(lues[0] && lues[1] && lues[2]) ? 1.0 : 0.0, 1.0);
-			if (lues[0] && lues[1] && lues[2]) {
-				const float64 lj = lum(moy[0]), ln = lum(moy[2]);
+			verdict(readValues[0] && readValues[1] && readValues[2], "trois images rendues et relues",
+					(readValues[0] && readValues[1] && readValues[2]) ? 1.0 : 0.0, 1.0);
+			if (readValues[0] && readValues[1] && readValues[2]) {
+				const float64 lj = lightValue(moy[0]), ln = lightValue(moy[2]);
 				const float64 rbJ = moy[0][0] / (moy[0][2] > 1e-6 ? moy[0][2] : 1e-6);
 				const float64 rbC = moy[1][0] / (moy[1][2] > 1e-6 ? moy[1][2] : 1e-6);
 				verdict(lj > 0.10, "jour : image eclairee (luminance moyenne)", lj, 0.10);

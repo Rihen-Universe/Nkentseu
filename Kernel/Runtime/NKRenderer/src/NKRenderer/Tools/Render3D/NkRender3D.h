@@ -238,13 +238,13 @@ namespace nkentseu {
 
 				// (10/11/2026) SONDES D'IRRADIANCE (NkSondesIrradiance, cuites par le traceur) : leur
 				// texture 3D au binding 1 (a cote de la grille voxel, binding 27), et l'UBO camera porte
-				// leur grille (sondeMin = premiere sonde + pas, sondeMax = derniere sonde + mode :
+				// leur grille (probeMin = premiere sonde + pas, probeMax = derniere sonde + mode :
 				// voir NkSondes.glsli). Texture invalide : eteintes. Sans appel, RIEN ne change.
 				// (09/12/2026) `cardSlices` : les tranches de la CARTE DE LUMIERE rangees apres les sondes dans la meme
 				// texture (NkLightMap.h) ; 0 : aucune, rien ne change.
 				// `reflets` : les sondes de REFLET rangees apres la carte, 2 tranches chacune (NkSondesReflet.h) ; 0 :
 				// aucune.
-				void SetSondes(NkTextureHandle tex, NkSamplerHandle samp, const NkVec4f &premiere,
+				void SetSondes(NkTextureHandle tex, NkSamplerHandle samp, const NkVec4f &first,
 							   const NkVec4f &lastOne, float32 cardSlices = 0.f, float32 reflets = 0.f);
 
 				// (09/12/2026) LE POIDS DU REFLET AMBIANT (sondes, ciel, cones, reflets dans l'ecran et
@@ -270,8 +270,8 @@ namespace nkentseu {
 					return mSceneSamples;
 				}
 
-				bool SondesActives() const {
-					return mSondesActives;
+				bool ActiveProbes() const {
+					return mActiveProbes;
 				}
 
 				// (20/11/2026) LES REFLETS DANS L'ECRAN (variante PBRSsr, Include/NkSsr.glsli) :
@@ -290,14 +290,14 @@ namespace nkentseu {
 				/**
 				 * @brief Demande, hors Vulkan, les liaisons 32 a 35 du jeu global (les cibles des reflets dans
 				 * l'ecran).
-				 * @param oui Vrai si les reflets seront actifs (NkRendererImpl::Init le decide avant d'appeler Init).
+				 * @param enabled Vrai si les reflets seront actifs (NkRendererImpl::Init le decide avant d'appeler Init).
 				 * @note (02/12/2026) A appeler AVANT Init : le jeu global se cree dans Init (apres, sans effet
 				 *       jusqu'au prochain Init). Sous Vulkan les liaisons existent toujours, comme avant. Sans appel :
 				 *       faux, et le jeu global des autres dorsaux reste celui d'avant, au binding pres (PV3DE, et toute
 				 *       application qui ne demande pas les reflets). SetSsr suit la meme garde.
 				 */
-				void RequestSsrBindings(bool oui) noexcept {
-					mSsrBindingsRequested = oui;
+				void RequestSsrBindings(bool enabled) noexcept {
+					mSsrBindingsRequested = enabled;
 				}
 
 				/**
@@ -310,7 +310,7 @@ namespace nkentseu {
 				 * (critere_ssr19, mutation NK_SSR_SIGNE) : sous OpenGL la geometrie de la scene est deja retournee a la
 				 * compilation (flip_vert_y), ses cibles sont donc dans le meme sens que sous Vulkan ; seul le nuanceur
 				 * plein ecran du ciel ne l'est pas. Le signe des reflets est NK_SSR_SIGNE seul (NkRendererImpl.cpp,
-				 * NkSsrSigneY), +1 par defaut sur tous les dorsaux.
+				 * NkSsrSignY), +1 par defaut sur tous les dorsaux.
 				 */
 				float32 ScreenYSign() const noexcept;
 
@@ -476,10 +476,10 @@ namespace nkentseu {
 					return mRenderViewProjNoJitter;
 				}
 
-				// (28/11/2026) l'origine flottante (NkRenderer::DecalerHistorique) : la vue x projection
+				// (28/11/2026) l'origine flottante (NkRenderer::ShiftHistory) : la vue x projection
 				// de l'image d'avant, que BeginScene archive pour les vecteurs de mouvement, passe dans le nouveau
 				// repere (VP x Translation(d)) ; appele entre deux images, avant BeginScene.
-				void DecalerHistorique(const math::NkVec3f &d) noexcept {
+				void ShiftHistory(const math::NkVec3f &d) noexcept {
 					const NkMat4f t = NkMat4f::Translation(d);
 					mRenderViewProjNoJitter = mRenderViewProjNoJitter * t;
 					mPrevRenderViewProjNoJitter = mPrevRenderViewProjNoJitter * t;
@@ -854,9 +854,9 @@ namespace nkentseu {
 					return mDrawingActive;
 				}
 
-				bool ConsumeDessinGraphDirty() {
-					bool d = mDessinGraphDirty;
-					mDessinGraphDirty = false;
+				bool ConsumeDrawGraphDirty() {
+					bool d = mDrawGraphDirty;
+					mDrawGraphDirty = false;
 					return d;
 				}
 
@@ -872,7 +872,7 @@ namespace nkentseu {
 				bool EnsureMaskDrawPipeline(NkRenderPassHandle currentRP);
 				bool EnsureInkDrawPipeline(NkRenderPassHandle currentRP);
 				bool mDrawingActive = false;
-				bool mDessinGraphDirty = false;
+				bool mDrawGraphDirty = false;
 				float32 mDrawingRadiusPx = 0.f; // max des largeurs d'encre de l'image (px)
 				float32 mDrawingInnerPx = 0.f;	// max des traits interieurs de l'image (px)
 				::nkentseu::NkShaderHandle mMaskDrawShader;
@@ -881,8 +881,8 @@ namespace nkentseu {
 				::nkentseu::NkShaderHandle mInkDrawShader;
 				NkPipelineHandle mInkDrawPipeline;
 				NkRenderPassHandle mInkDrawRP{};
-				NkDescSetHandle mDessinTexLayout;
-				NkDescSetHandle mDessinTexSet;
+				NkDescSetHandle mDrawTexLayout;
+				NkDescSetHandle mDrawTexSet;
 
 			private:
 				struct SortedDC {
@@ -930,12 +930,12 @@ namespace nkentseu {
 				NkEnvironmentSystem *mEnv = nullptr;
 				class NkVoxelAOSystem *mVoxelAO = nullptr; // Phase H.6
 				// (10/11/2026) sondes d'irradiance (SetSondes)
-				bool mSondesActives = false;
+				bool mActiveProbes = false;
 				NkTextureHandle mSondesTex;
 				NkSamplerHandle mSondesSamp;
-				NkVec4f mSondesPremiere{0.f, 0.f, 0.f, 1.f}, mProbesLast{0.f, 0.f, 0.f, 2.f};
-				float32 mProbesCard = 0.f;		  // (09/12/2026) les tranches de la carte de lumiere (giDrapeaux.y)
-				float32 mSondesReflets = 0.f;	  // (09/12/2026) le nombre de sondes de reflet (giDrapeaux.z)
+				NkVec4f mFirstProbe{0.f, 0.f, 0.f, 1.f}, mProbesLast{0.f, 0.f, 0.f, 2.f};
+				float32 mProbesCard = 0.f;		  // (09/12/2026) les tranches de la carte de lumiere (giFlags.y)
+				float32 mSondesReflets = 0.f;	  // (09/12/2026) le nombre de sondes de reflet (giFlags.z)
 				bool mReflectionWeightF0 = false; // (09/12/2026) SetReflectionWeightF0 (reflectionFlags.y)
 				uint32 mSceneSamples = 1;		  // (12/11) MSAA de la passe Geometry
 				NkTextureHandle mProbesEmpty;	  // 1x1x1 : le binding 1 reste valide sans sondes
@@ -956,7 +956,7 @@ namespace nkentseu {
 				NkVector<NkDescSetHandle> mSsrGeoObjects;
 				::nkentseu::NkShaderHandle mSsrGeoShader;
 				NkPipelineHandle mSsrGeoPipeline;
-				bool mSsrGeoEchec = false;
+				bool mSsrGeoFailed = false;
 				NkSamplerHandle mProbesEmptySamp;
 				NkShaderLibrary *mShaderLib = nullptr;
 				NkResources *mResources = nullptr;

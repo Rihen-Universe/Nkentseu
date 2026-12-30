@@ -91,7 +91,7 @@ namespace nkentseu {
 			}
 
 			st->cacheActif = NkTextureCache::Active();
-			NkTextureCache::RemettreCompteursAZero();
+			NkTextureCache::ResetCounters();
 
 			// NK_TEX_BC1=1 : cuire en BC1. Ce n'est PAS le defaut, et ça ne peut
 			// pas l'etre — BC1 est avec perte et sans alpha. Sur une carte de

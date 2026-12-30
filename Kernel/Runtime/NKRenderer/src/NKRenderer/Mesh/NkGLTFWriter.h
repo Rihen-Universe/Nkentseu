@@ -90,7 +90,7 @@ namespace nkentseu {
 				/// qui n'ont pas mesure leur enroulement (NKAvatar) ne changent pas. Contre-epreuve :
 				/// NK_EXPORT_GLTF_SANS_ENROULEMENT=1 ecrit les indices tels quels (l'export d'avant).
 				/// Vaut pour le maillage principal seulement, pas pour les parties (NkGLTFWritePart).
-				bool enroulementDuDepot = false;
+				bool repositoryWinding = false;
 
 				// ── La peau (facultative : jointCount = 0 -> maillage statique) ──
 				uint32 jointCount = 0;

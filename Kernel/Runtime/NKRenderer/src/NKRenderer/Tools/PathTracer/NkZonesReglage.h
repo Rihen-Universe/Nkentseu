@@ -51,8 +51,8 @@ namespace nkentseu {
 				float32 k = 0.f;  ///< paquets
 		};
 
-		/// Ajoute un paquet de `b` echantillons dont la somme des luminances vaut `lumSum`.
-		void NkAdAddPacket(NkAdPixel &p, float32 lumSum, int32 b);
+		/// Ajoute un paquet de `b` echantillons dont la somme des luminances vaut `luminanceSum`.
+		void NkAdAddPacket(NkAdPixel &p, float32 luminanceSum, int32 b);
 		/// La variance d'UN echantillon estimee par les paquets ; < 0 tant qu'il y a moins de 2 paquets.
 		float32 NkAdSampleVariance(const NkAdPixel &p);
 		/// Le grain : l'erreur type de la moyenne (luminance) ; < 0 tant qu'il y a moins de 2 paquets.
@@ -82,19 +82,19 @@ namespace nkentseu {
 
 		struct NkZrZone {
 				char name[64] = {0};
-				float32 centre[3] = {0.f, 0.f, 0.f};
+				float32 center[3] = {0.f, 0.f, 0.f};
 				float32 half[3] = {1.f, 1.f, 1.f};	   ///< demi-tailles (m)
 				float32 rotation[3] = {0.f, 0.f, 0.f}; ///< degres, R = Rz Ry Rx (NkScRotationEuler)
 				float32 fade = 0.f;					   ///< largeur de la transition autour des faces (m) ; 0 : bord net
 				int32 priorite = 0;
-				float32 qualite = -1.f; ///< grain tolere (relatif) ; < 0 herite ; 0 : aucun arret anticipe
+				float32 quality = -1.f; ///< grain tolere (relatif) ; < 0 herite ; 0 : aucun arret anticipe
 				int32 plafond = 0;		///< echantillons par pixel au plus ; 0 herite
 				float32 ev = -1000.f;	///< exposition (EV100) ; < -100 herite
 				int32 debruitage = -1;	///< -1 herite, 0 aucun, 1 ancien, 2 svgf, 3 oidn
 		};
 
 		/// Vrai si deux zones sont identiques champ par champ (au bit pour les reels).
-		bool NkZrEgales(const NkZrZone &a, const NkZrZone &b);
+		bool NkZrEqual(const NkZrZone &a, const NkZrZone &b);
 		/// La distance signee du point `p` a la boite, POSITIVE DEDANS (m).
 		float32 NkZrDistanceInterieure(const NkZrZone &z, const float32 p[3]);
 		/// (18/12/2026) Les 8 coins de la boite en repere MONDE (x, y, z a la suite), pour son volume
@@ -106,22 +106,22 @@ namespace nkentseu {
 		/// Les reglages d'une image apres les zones. `...Pose` : une zone (poids > 0) a touche ce reglage.
 		struct NkZrEffect {
 				int32 plafond = 0;
-				float32 qualite = 0.f;
+				float32 quality = 0.f;
 				float32 ev = -1000.f;
 				int32 debruitage = 0;
-				bool plafondPose = false, qualitePosee = false, evPose = false, debruitagePose = false;
+				bool plafondPose = false, setQuality = false, evPose = false, debruitagePose = false;
 				int32 dominante = -1; ///< l'indice de la zone du dessus (la derniere empilee, poids > 0) ; -1 : aucune
 		};
 
 		/// Empile les zones au point `p` sur les valeurs de base. `evBase` < -100 : inconnue (l'ev d'une zone est
 		/// alors prise si son poids >= 0,5, sans melange).
-		NkZrEffect NkZrSolve(const NkZrZone *zones, int32 n, const float32 p[3], int32 plafondBase, float32 qualiteBase,
+		NkZrEffect NkZrSolve(const NkZrZone *zones, int32 n, const float32 p[3], int32 plafondBase, float32 baseQuality,
 							 float32 evBase, int32 debruitageBase);
 		/// Applique les zones a l'oeil `oeil` sur `r` (spp = plafond, adaptSeuil = qualite, evManuel et expoAuto,
 		/// debruiter et debruiteur ; une qualite imposee se juge par paquets de 4). `evScene` : l'EV de la scene quand
 		/// r.evManuel ne la donne pas (< -100 : inconnue). Rend l'indice de la zone du dessus, -1 si aucune zone ne
 		/// touche l'image ; alors `r` n'est PAS ecrit.
-		int32 NkZrAppliquer(const NkZrZone *zones, int32 n, const float32 oeil[3], NkTcSettings &r, float32 evScene);
+		int32 NkZrApply(const NkZrZone *zones, int32 n, const float32 eye[3], NkTcSettings &r, float32 evScene);
 
 		// ── D. LE FORMAT ───────────────────────────────────────────────────────────
 		/// La ligne `zone ...` de l'assemblage texte (sans fin de ligne) ; rend sa longueur, -1 si `cap` ne suffit pas.
@@ -133,14 +133,14 @@ namespace nkentseu {
 		/// d'abord. Rend le nombre de zones lues ; une ligne `zone` fausse est ecrite au journal et sautee.
 		int32 NkZrReadText(const char *text, NkVector<NkZrZone> &zones);
 		/// Le document JSON : l'objet `zonesReglage` dans `rendu`, SEULEMENT si n > 0.
-		void NkZrCapturer(const NkZrZone *zones, int32 n, NkArchive &rendered);
+		void NkZrCapture(const NkZrZone *zones, int32 n, NkArchive &rendered);
 		/// Relit l'objet `zonesReglage` de `rendu` ; absent : aucune zone. Rend le nombre de zones.
-		int32 NkZrRestaurer(const NkArchive &rendered, NkVector<NkZrZone> &zones);
+		int32 NkZrRestore(const NkArchive &rendered, NkVector<NkZrZone> &zones);
 
 		/// Le banc (processeur, sans fenetre ni carte) : donnees synthetiques a variance connue, zones, formats, et le
 		/// traceur du processeur sur une petite scene programmee (images ecrites dans `dossier`). Rend le nombre
 		/// d'echecs. NK_ADAPTATIF_MUTATION=seuil|zone|format : la contre-epreuve (ROUGE attendu).
-		int32 NkZrBanc(const char *folder);
+		int32 NkZrBench(const char *folder);
 
 	} // namespace renderer
 } // namespace nkentseu

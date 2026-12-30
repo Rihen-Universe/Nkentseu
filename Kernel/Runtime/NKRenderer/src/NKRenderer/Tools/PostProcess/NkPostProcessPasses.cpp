@@ -135,10 +135,10 @@ namespace nkentseu {
 		// a [0, 1] ; NkPostConfig::filmGrain, filmGrainStr, nettete). 1 : ni l'un ni l'autre, la valeur d'avant. Le
 		// nuanceur relit q = floor((|p1.z| - 1) / 4), puis grain = |p1.z| - 1 - 4 q (le grain < 4 ne deborde jamais sur
 		// q).
-		static float32 NkGrainNettetePaquet(const NkPostConfig &c) {
+		static float32 NkGrainSharpenPack(const NkPostConfig &c) {
 			float32 g = c.filmGrain ? c.filmGrainStr : 0.f;
 			g = g > 0.f ? (g < 1.f ? g : 1.f) : 0.f;
-			float32 n = c.nettete > 0.f ? (c.nettete < 1.f ? c.nettete : 1.f) : 0.f;
+			float32 n = c.sharpness > 0.f ? (c.sharpness < 1.f ? c.sharpness : 1.f) : 0.f;
 			// (02/12/2026) LA CONTRE-EPREUVE DU BANC DU GRAIN ET DE LA NETTETE (grain_nettete.py, serie_g27) :
 			// NK_GRAIN_NETTETE_MUTATION=1 envoie la MOITIE de chaque force au nuanceur ; le banc, qui attend la force
 			// demandee, doit alors tomber ROUGE. Absente : rien ne change (la valeur demandee, bornee).
@@ -154,14 +154,14 @@ namespace nkentseu {
 		NkTexHandle NkPostProcessStack::RunTonemap(NkICommandBuffer *cmd, NkTexHandle hdr) {
 			// PC[0]=(exposure,gamma,vignette,sat) PC[1]=(bloomStr,bloomThr,invW,invH)
 			struct PC {
-					float exposure, gamma, vignetteIntens, saturation;
+					float exposure, gamma, vignetteIntensity, saturation;
 					float bloomStr, bloomThr, invW, invH;
 			} pc;
 
 			pc.exposure = mCfg.exposure;
 			// Gamma basé sur le format swapchain (sRGB→1.0, UNORM→manuel), cf. ExecuteRHI.
 			pc.gamma = OutputGamma(); // (15/12/2026) avant : 1 si la chaine est sRGB, sinon mCfg.gamma
-			pc.vignetteIntens = mCfg.vignette ? mCfg.vignetteIntens : 0.0f;
+			pc.vignetteIntensity = mCfg.vignette ? mCfg.vignetteIntensity : 0.0f;
 			pc.saturation = mCfg.colorGrading ? mCfg.saturation : 1.0f;
 			pc.bloomStr = mCfg.bloom ? mCfg.bloomStrength : 0.0f;
 			pc.bloomThr = mCfg.bloom ? mCfg.bloomThreshold : 1.0f;
@@ -183,7 +183,7 @@ namespace nkentseu {
 			// (18/11/2026) L'EXPOSITION LOCALE prend la variante PP_TonemapLE (son jeu a une liaison de plus, la
 			// grille) seulement si elle est demandee, prete, et la grille ecrite par la passe AutoExposure ; sinon le
 			// chemin d'origine, inchange (contre-epreuve au bit).
-			const bool expoLoc = mExpoLocHautes > 0.f && mExpoLocGrilleEcrite && mPipeToneLE.IsValid() &&
+			const bool expoLoc = mExpoLocHautes > 0.f && mLocalExposureGridWritten && mPipeToneLE.IsValid() &&
 								 mToneLESet.IsValid() && mExpoLocRT.IsValid() && mLumaWrite >= 0;
 			const NkDescSetHandle toneSet = expoLoc ? mToneLESet : mToneSet;
 			if (expoLoc)
@@ -227,7 +227,7 @@ namespace nkentseu {
 			cmd->BindDescriptorSet(toneSet, 0);
 
 			// Layout PC : 32 bytes
-			//   PC[0] = (exposure, gamma, vignetteIntens, saturation)
+			//   PC[0] = (exposure, gamma, vignetteIntensity, saturation)
 			//   PC[1] = (bloomStrength, lutStrength, yFlipUV, lutSize)
 			// Phase L : lutStrength remplace bloomThreshold (inutilise apres le 1er
 			// downsample). lutSize en p1.w pour le bias texel correct cote shader.
@@ -311,8 +311,8 @@ namespace nkentseu {
 					codeStyle = 0.f;
 			}
 			float32 pc[16] = {
-				// p0 = (exposure, gamma, vignetteIntens, saturation)
-				baseExposure, gammaPc + 10.f * codeStyle, mCfg.vignette ? mCfg.vignetteIntens : 0.f, saturationPc,
+				// p0 = (exposure, gamma, vignetteIntensity, saturation)
+				baseExposure, gammaPc + 10.f * codeStyle, mCfg.vignette ? mCfg.vignetteIntensity : 0.f, saturationPc,
 				// p1 = (bloomStrength, lutStrength, yFlipUV, lutSize)
 				mCfg.bloom ? mCfg.bloomStrength : 0.f, mCfg.colorGrading ? mCfg.lutStrength : 0.f,
 				// yFlipUV = -1 dans les deux backends : le HDR transient (FBO
@@ -323,7 +323,7 @@ namespace nkentseu {
 				// p1.w < 0 : la table de l'etalonnage, indexee par la racine carree de la couleur
 				// (02/12/2026) p1.z = -(1 + grain + 4 x round(100 x nettete)) : le VS ne lit que le
 				// signe ; -1 (le defaut : ni grain ni nettete) est la valeur d'avant, au bit.
-				-NkGrainNettetePaquet(mCfg), mRootLUT ? -float32(mLUTSize) : float32(mLUTSize),
+				-NkGrainSharpenPack(mCfg), mRootLUT ? -float32(mLUTSize) : float32(mLUTSize),
 				// p2 = (autoExposureStrength, autoExposureKey, bloomYFlip, hdrClamp)
 				// Force effective = config OU override NK_AUTOEXP, et 0 si la
 				// passe de mesure n'a pas tourne (sinon le shader lirait le HDR
@@ -351,7 +351,7 @@ namespace nkentseu {
 				// (23/11/2026) sans elle (pp_tonemap), p3.z < 0 : la VIGNETTE DU TRACEUR (- tan du demi-champ
 				// vertical ; p3.w : contraste et chaleur empaquetes ; NkTracerPostFinish) ; 0 : la finition d avant
 				expoLoc ? mExpoLocHautes : (TracerVignetteTan() > 0.f ? -TracerVignetteTan() : 0.f),
-				expoLoc ? mExpoLocOmbres : TracerFinishPacket()};
+				expoLoc ? mLocalExposureShadows : TracerFinishPacket()};
 			// Push avec NK_SLStage_All_Graphics pour matcher la range pipeline (cf. fix
 			// VUID-vkCmdPushConstants-offset-01796 — VS lit yFlipUV au slot PC[1].z).
 			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), pc);
@@ -631,8 +631,8 @@ namespace nkentseu {
 		bool NkPostProcessStack::SetColorGradingLUT(const uint8 *rgba, uint32 size) {
 			if (!mDevice || !rgba || size < 2 || size > 64)
 				return false;
-			// || mLUTReels : la table de l'etalonnage (RGBA16F) est remplacee par une texture 8 bits
-			if (mLUTTex.IsValid() && (mLUTSize != size || mLUTReels)) {
+			// || mLUTFloats : la table de l'etalonnage (RGBA16F) est remplacee par une texture 8 bits
+			if (mLUTTex.IsValid() && (mLUTSize != size || mLUTFloats)) {
 				// La LUT courante peut etre referencee par une frame en vol :
 				// operation de setup rare -> WaitIdle avant destruction.
 				mDevice->WaitIdle();
@@ -648,7 +648,7 @@ namespace nkentseu {
 			}
 			mLUTSize = size;
 			mCfg.lutSize = size;
-			mLUTReels = false;
+			mLUTFloats = false;
 			mRootLUT = false;
 			mDevice->WriteTextureRegion(mLUTTex, rgba, 0, 0, 0, size, size, size, 0, 0, 0);
 			return true;
@@ -657,7 +657,7 @@ namespace nkentseu {
 		// (02/12/2026) la table de l'etalonnage en reels (voir l'en-tete) : les reels deviennent des
 		// demi-flottants (NkSdToHalf, arrondi au plus pres), dans une texture RGBA16F recreee si la taille ou le format
 		// change.
-		bool NkPostProcessStack::SetColorGradingLUTReels(const float32 *rgba, uint32 size, bool rootIndex) {
+		bool NkPostProcessStack::SetColorGradingLUTFloats(const float32 *rgba, uint32 size, bool rootIndex) {
 			if (!mDevice || !rgba || size < 2 || size > 64)
 				return false;
 			const usize n = (usize)size * size * size * 4u;
@@ -665,7 +665,7 @@ namespace nkentseu {
 			half.Resize(n);
 			for (usize i = 0; i < n; ++i)
 				half[i] = NkSdToHalf(rgba[i]);
-			if (mLUTTex.IsValid() && (mLUTSize != size || !mLUTReels)) {
+			if (mLUTTex.IsValid() && (mLUTSize != size || !mLUTFloats)) {
 				mDevice->WaitIdle(); // la table courante peut etre lue par une image en vol
 				mDevice->DestroyTexture(mLUTTex);
 				mLUTTex = {};
@@ -688,14 +688,14 @@ namespace nkentseu {
 								p[2] = uint8((k * 255u) / 15u);
 								p[3] = 255;
 							}
-					mLUTReels = false;
+					mLUTFloats = false;
 					(void)SetColorGradingLUT(id.Data(), 16u);
 					return false;
 				}
 			}
 			mLUTSize = size;
 			mCfg.lutSize = size;
-			mLUTReels = true;
+			mLUTFloats = true;
 			mRootLUT = rootIndex;
 			mDevice->WriteTextureRegion(mLUTTex, half.Data(), 0, 0, 0, size, size, size, 0, 0, 0);
 			return true;

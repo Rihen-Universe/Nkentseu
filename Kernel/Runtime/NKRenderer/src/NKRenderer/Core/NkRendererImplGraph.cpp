@@ -47,7 +47,7 @@ namespace nkentseu {
 		// tente 3x3) mesures sur une impulsion a 1080 de large (outils\halo_sim.py du chantier : la marge cumulee de la
 		// regle suit celle du traceur a 1 % pres, de 1 a 128 px) et suivent la largeur rendue. Poids w_k ->
 		// eparpillement : w_0 = 1 - s_0, w_k = s_0 ... s_(k-1) (1 - s_k), w_5 = s_0 ... s_4.
-		static float NkTracerBloomScatter(int niveau, float32 radius, uint32 renderW, uint32 renderH) {
+		static float NkTracerBloomScatter(int level, float32 radius, uint32 renderW, uint32 renderH) {
 			static const float32 kSigma1080[6] = {1.12f, 3.86f, 8.39f, 15.92f, 31.26f, 71.05f};
 			float32 w[6] = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f}, l[6];
 			const float32 scale = (float32)(renderW > 0u ? renderW : 1u) / 1080.f;
@@ -71,7 +71,7 @@ namespace nkentseu {
 				}
 			}
 			float32 remaining = 1.f, s = 1.f; // reste = s_0 ... s_(k-1)
-			for (int k = 0; k <= niveau && k < 5; ++k) {
+			for (int k = 0; k <= level && k < 5; ++k) {
 				s = remaining > 1e-6f ? 1.f - w[k] / remaining : 1.f;
 				s = s < 0.f ? 0.f : (s > 1.f ? 1.f : s);
 				remaining *= s;
@@ -100,7 +100,7 @@ namespace nkentseu {
 		// (l'interrupteur et la contre-épreuve). Lu une fois, comme NK_MOTION : BuildDefaultRenderGraph et BeginFrame
 		// doivent lire la même valeur, sinon BeginFrame rebâtirait le graphe à chaque image.
 		// Sans « static » : NkRendererImplFrame.cpp (BeginFrame) lit la même valeur.
-		bool NkVfxReactifPermis() {
+		bool NkVfxReactiveAllowed() {
 			static int sInit = 0;
 			static bool sOn = true;
 			if (!sInit) {
@@ -146,7 +146,7 @@ namespace nkentseu {
 		// poids de l'image courante dans l'historique de SsrResolve (0,2 ; 1 : sans historique, la contre-epreuve de la
 		// reconstruction temporelle) ; 7 = NK_SSR_PHASE_FIXE=1 : la marche part toujours du meme pixel de chaque carre
 		// 2 x 2 (sa contre-epreuve : sans la rotation, l'historique ne rassemble plus les quatre)
-		static float32 NkSsrReglage(uint32 i) {
+		static float32 NkSsrSettings(uint32 i) {
 			static float32 sVal[8] = {0.2f, 30.f, 0.f, 1.f, 0.f, 0.f, 0.2f, 0.f};
 			static bool sLu = false;
 			if (!sLu) {
@@ -173,10 +173,10 @@ namespace nkentseu {
 		// 1,03 (7 %). Les cibles de la scene sont dans le meme sens sur les quatre dorsaux (la geometrie OpenGL est
 		// retournee a la compilation, flip_vert_y) ; seul le VS plein ecran du ciel ne l'est pas. Le signe est donc
 		// NK_SSR_SIGNE seul, comme avant ; la ligne du 1er jet, gardee : return (r3d ? r3d->ScreenYSign() : 1.f) *
-		// NkSsrReglage(3);
-		static float32 NkSsrSigneY(const NkRender3D *r3d) {
+		// NkSsrSettings(3);
+		static float32 NkSsrSignY(const NkRender3D *r3d) {
 			(void)r3d;
-			return NkSsrReglage(3);
+			return NkSsrSettings(3);
 		}
 
 		// le bloc des passes SsrTrace / SsrResolve / SsrStore (Include/NkSsrPasse.glsli), pour l'image COURANTE
@@ -187,9 +187,9 @@ namespace nkentseu {
 			b.invViewProj = mSsrPrevViewProj.Inverse();
 			b.vpBefore = mSsrPreviousVP;
 			b.ssrParams =
-				NkVec4f{1.f, NkSsrSigneY(mRender3D.Get()), NkSsrReglage(0), NkSsrReglage(1)}; // le signe
+				NkVec4f{1.f, NkSsrSignY(mRender3D.Get()), NkSsrSettings(0), NkSsrSettings(1)}; // le signe
 			// (25/11/2026) RenderW / RenderH : la taille calculee sous E1, mCfg.width / height sinon
-			b.ssrParams2 = NkVec4f{0.05f, NkSsrReglage(5), proj[1][1] * 0.5f * (float32)RenderH(), 0.f};
+			b.ssrParams2 = NkVec4f{0.05f, NkSsrSettings(5), proj[1][1] * 0.5f * (float32)RenderH(), 0.f};
 			b.viewport[0] = (float32)RenderW();
 			b.viewport[1] = (float32)RenderH();
 			b.half[0] = (float32)NkScreenReflections::HalfSize(RenderW());
@@ -205,25 +205,25 @@ namespace nkentseu {
 			// meme image (p_on contre p_on5 : 4,7 % de pixels differents avec la phase libre)
 			const NkRenderFilm &filmSsr = NkFilm();
 			const uint32 ssrCount = filmSsr.active ? (uint32)(filmSsr.k > 0 ? filmSsr.k : 0) : mSsrPhase;
-			const uint32 ph = NkSsrReglage(7) > 0.5f ? 0u : (ssrCount % 4u);
+			const uint32 ph = NkSsrSettings(7) > 0.5f ? 0u : (ssrCount % 4u);
 			b.passe = NkVec4f{kPhase[ph][0], kPhase[ph][1], proj[2][2], proj[3][2]};
-			b.passe2 = NkVec4f{0.f, NkSsrReglage(6), 0.f, 0.f};
+			b.passe2 = NkVec4f{0.f, NkSsrSettings(6), 0.f, 0.f};
 		}
 
 		// NK_SSR_ALTERNE : la phase courante (true = reflet eteint), avancee une fois par passe Geometry
-		static bool sSsrEteintParAlternance = false;
+		static bool sSsrOffByAlternation = false;
 
-		static void NkSsrAvancerAlternance() {
+		static void NkSsrStepAlternation() {
 			static uint32 sImage = 0;
-			const float32 n = NkSsrReglage(4);
+			const float32 n = NkSsrSettings(4);
 			if (n < 1.f) {
-				sSsrEteintParAlternance = false;
+				sSsrOffByAlternation = false;
 				return;
 			}
-			const bool eteint = ((sImage++ / (uint32)n) % 2u) == 1u;
-			if (eteint != sSsrEteintParAlternance)
-				logger.Info("[SSR-ALTERNE] image {0} : reflet {1}\n", sImage, eteint ? "ETEINT" : "ALLUME");
-			sSsrEteintParAlternance = eteint;
+			const bool turnedOff = ((sImage++ / (uint32)n) % 2u) == 1u;
+			if (turnedOff != sSsrOffByAlternation)
+				logger.Info("[SSR-ALTERNE] image {0} : reflet {1}\n", sImage, turnedOff ? "ETEINT" : "ALLUME");
+			sSsrOffByAlternation = turnedOff;
 		}
 
 		void NkRendererImpl::BuildDefaultRenderGraph() {
@@ -257,7 +257,7 @@ namespace nkentseu {
 				mUpscaleActive = active;
 				mRenderW = active ? NkUpscaleSize(mCfg.width, e) : mCfg.width;
 				mRenderH = active ? NkUpscaleSize(mCfg.height, e) : mCfg.height;
-				const uint32 phases = active ? NkAgrandirPhases(e) : 8u;
+				const uint32 phases = active ? NkUpscalePhases(e) : 8u;
 				if (mRender3D)
 					mRender3D->SetRenderSize(active ? mRenderW : 0u, active ? mRenderH : 0u, phases);
 				if (e > 0.f)
@@ -306,10 +306,10 @@ namespace nkentseu {
 			// executee). NK_GRAPHE_OMBRES_MUTATION=1 : la contre-epreuve (atlas importe et lu, ni ecriture declaree ni
 			// « toujours ») : le graphe elimine « Shadows », l'atlas n'est plus ecrit, les ombres portees
 			// disparaissent.
-			NkGraphResId atlasOmbres = NK_INVALID_RES_ID;
+			NkGraphResId shadowAtlas = NK_INVALID_RES_ID;
 			if (hasShadow) {
 				static const bool kShadowsOutside = env::GetEnvVar("NK_GRAPHE_OMBRES_HORS") != nullptr;
-				static const bool kOmbresMutation = env::GetEnvVar("NK_GRAPHE_OMBRES_MUTATION") != nullptr;
+				static const bool kShadowMutation = env::GetEnvVar("NK_GRAPHE_OMBRES_MUTATION") != nullptr;
 				const NkTextureHandle atlas = mShadow->GetAtlasTexture();
 				if (kShadowsOutside || !atlas.IsValid()) {
 					g.AddPass("Shadows", NkPassType::NK_PassType_Shadow)
@@ -319,10 +319,10 @@ namespace nkentseu {
 							mShadow->RenderAllShadows(cmd);
 						});
 				} else {
-					atlasOmbres = g.ImportTexture("ShadowAtlas", atlas, NkResourceState::NK_ResourceState_Shader_Read);
+					shadowAtlas = g.ImportTexture("ShadowAtlas", atlas, NkResourceState::NK_ResourceState_Shader_Read);
 					auto &sp = g.AddPass("Shadows", NkPassType::NK_PassType_Shadow);
-					if (!kOmbresMutation)
-						sp.WritesExterne(atlasOmbres, NkResourceState::NK_ResourceState_Shader_Read);
+					if (!kShadowMutation)
+						sp.WritesExterne(shadowAtlas, NkResourceState::NK_ResourceState_Shader_Read);
 					sp.Execute([this](NkICommandBuffer *cmd) {
 						// Rend toutes les ombres.
 						mShadow->RenderAllShadows(cmd);
@@ -368,8 +368,8 @@ namespace nkentseu {
 				lit.Reads(gbufN);
 				lit.Reads(gbufE);
 				lit.Reads(mainDepth);
-				if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026) A2 : l'eclairage lit l'atlas
-					lit.Reads(atlasOmbres);
+				if (shadowAtlas != NK_INVALID_RES_ID) // (19/12/2026) A2 : l'eclairage lit l'atlas
+					lit.Reads(shadowAtlas);
 				// LA COULEUR DE FOND DEMANDEE, pas une valeur ecrite en dur.
 				// C'est cette passe qui efface la cible en rendu DIFFERE :
 				// figee, elle rendait SetBackgroundColor sans effet des que le
@@ -390,8 +390,8 @@ namespace nkentseu {
 				// grille, transparents, debug) avec la MEME depth (LOAD).
 				auto &fwd = g.AddPass("ForwardRest", NkPassType::NK_PassType_Geometry);
 				fwd.SetColor(0, mainColor, NkLoadOp::NK_LoadOp_Load).SetDepth(mainDepth, NkLoadOp::NK_LoadOp_Load);
-				if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026) A2 : les transparents lisent l'atlas
-					fwd.Reads(atlasOmbres);
+				if (shadowAtlas != NK_INVALID_RES_ID) // (19/12/2026) A2 : les transparents lisent l'atlas
+					fwd.Reads(shadowAtlas);
 				fwd.Execute([this](NkICommandBuffer *cmd) {
 					// Dessine le reste de la passe directe.
 					mRender3D->FlushForwardRest(cmd);
@@ -417,8 +417,8 @@ namespace nkentseu {
 					auto &geom = g.AddPass("Geometry", NkPassType::NK_PassType_Geometry);
 					geom.SetColor(0, hdrMS, NkLoadOp::NK_LoadOp_Clear, mClearColor)
 						.SetDepth(depthMS, NkLoadOp::NK_LoadOp_Clear, 1.f);
-					if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026) A2 : la scene lit l'atlas
-						geom.Reads(atlasOmbres);
+					if (shadowAtlas != NK_INVALID_RES_ID) // (19/12/2026) A2 : la scene lit l'atlas
+						geom.Reads(shadowAtlas);
 					geom.Execute([this](NkICommandBuffer *cmd) {
 						// Vide les dessins 3D en attente.
 						mRender3D->Flush(cmd);
@@ -466,8 +466,8 @@ namespace nkentseu {
 					auto &geom = g.AddPass("Geometry", NkPassType::NK_PassType_Geometry);
 					geom.SetColor(0, mainColor, NkLoadOp::NK_LoadOp_Clear, mClearColor)
 						.SetDepth(mainDepth, NkLoadOp::NK_LoadOp_Clear, 1.f);
-					if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026) A2 : la scene lit l'atlas
-						geom.Reads(atlasOmbres);
+					if (shadowAtlas != NK_INVALID_RES_ID) // (19/12/2026) A2 : la scene lit l'atlas
+						geom.Reads(shadowAtlas);
 					// (19/12/2026) PERIME depuis A2 : l'atlas est de nouveau dans le graphe (« ShadowAtlas »,
 					// lu ci-dessus) ; le texte d'avant reste vrai pour NK_GRAPHE_OMBRES_HORS=1 :
 					// shadowId n'est plus dans le graph (NkShadowSystem gere son atlas
@@ -494,13 +494,13 @@ namespace nkentseu {
 								const NkTextureHandle tCoul = mRenderGraph->GetResourceTexture(s0);
 								const NkTextureHandle tHist = mRenderGraph->GetResourceTexture(sHist);
 								const NkTextureHandle ssrTargets[4] = {tCoul, tHist, tCoul, tCoul};
-								NkSsrAvancerAlternance();
-								const NkVec4f parSsr1{(mSsrResolu && !sSsrEteintParAlternance) ? 1.f : 0.f,
-													  NkSsrSigneY(mRender3D.Get()), // le signe du dorsal
-													  NkSsrReglage(0), NkSsrReglage(1)};
-								const NkVec4f parSsr2{0.05f, 0.f, 0.f, NkSsrReglage(2)};
+								NkSsrStepAlternation();
+								const NkVec4f parSsr1{(mSsrResolu && !sSsrOffByAlternation) ? 1.f : 0.f,
+													  NkSsrSignY(mRender3D.Get()), // le signe du dorsal
+													  NkSsrSettings(0), NkSsrSettings(1)};
+								const NkVec4f parSsr2{0.05f, 0.f, 0.f, NkSsrSettings(2)};
 								mRender3D->SetSsr(ssrTargets, mSsrPrevViewProj, parSsr1, parSsr2);
-								mRender3D->SetSsrGeo(!mSsrMrt && !sSsrEteintParAlternance);
+								mRender3D->SetSsrGeo(!mSsrMrt && !sSsrOffByAlternation);
 							}
 							mRender3D->Flush(cmd);
 						});
@@ -519,12 +519,12 @@ namespace nkentseu {
 								// l'image est en y ndc = +1 et en ligne 0 de gl_FragCoord. Focale en pixels :
 								// proj[1][1] x H / 2.
 								const NkMat4f &projSsr = mRender3D->GetRenderProj();
-								NkSsrAvancerAlternance();
-								const NkVec4f parSsr1{(mSsrHasPrev && !sSsrEteintParAlternance) ? 1.f : 0.f,
-													  NkSsrSigneY(mRender3D.Get()), // le signe du dorsal
-													  NkSsrReglage(0), NkSsrReglage(1)};
-								const NkVec4f parSsr2{0.05f, NkSsrReglage(5), projSsr[1][1] * 0.5f * (float32)RenderH(),
-													  NkSsrReglage(2)};
+								NkSsrStepAlternation();
+								const NkVec4f parSsr1{(mSsrHasPrev && !sSsrOffByAlternation) ? 1.f : 0.f,
+													  NkSsrSignY(mRender3D.Get()), // le signe du dorsal
+													  NkSsrSettings(0), NkSsrSettings(1)};
+								const NkVec4f parSsr2{0.05f, NkSsrSettings(5), projSsr[1][1] * 0.5f * (float32)RenderH(),
+													  NkSsrSettings(2)};
 								mRender3D->SetSsr(ssrTargets, mSsrPrevViewProj, parSsr1, parSsr2);
 							}
 							mRender3D->Flush(cmd);
@@ -574,12 +574,12 @@ namespace nkentseu {
 			// (BeginFrame, « même aplomb » que l'encre du rendu dessiné) ; mReactiveMaskSet rend la décision collante
 			// pour la suite. (première version, mesurée inerte le 24/12 vers 08 h 25 : le graphe bâti sans particule ne
 			// la posait jamais ; deuxième, inerte vers 09 h 05 : GetActiveParticleCount reste à 0 quand l'appelant
-			// avance son stockage, d'où ADesInstancesADessiner, le critère même de la passe VFX) const char *envReactif
+			// avance son stockage, d'où HasInstancesToDraw, le critère même de la passe VFX) const char *envReactif
 			// = env::GetEnvVar("NK_VFX_REACTIF"); const bool reactifPermis = !(envReactif && envReactif[0] == '0');
 			// const bool reactiveMask =
 			// 	reactifPermis && motionForTAA && hasVFX && mVFX->GetActiveParticleCount() > 0u;
 			const bool reactiveMask =
-				NkVfxReactifPermis() && motionForTAA && hasVFX && (mReactiveMaskSet || mVFX->ADesInstancesADessiner());
+				NkVfxReactiveAllowed() && motionForTAA && hasVFX && (mReactiveMaskSet || mVFX->HasInstancesToDraw());
 			mReactiveMaskSet = reactiveMask;
 			if (has3D && mainDepth != NK_INVALID_RES_ID && (NkMotionEnabledEnv() || motionForTAA)) {
 				// auto mdesc = NkTextureDesc::RenderTarget(RenderW(), RenderH(), NkGPUFormat::NK_GPUFormat_RG16_Float);
@@ -625,7 +625,7 @@ namespace nkentseu {
 					gp.SetColor(0, ssrPasseIds[0], NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 1.f, 0.f})
 						.SetDepth(profSsr, NkLoadOp::NK_LoadOp_Load);
 					gp.Execute([this](NkICommandBuffer *cmd) {
-						if (mRender3D && !sSsrEteintParAlternance)
+						if (mRender3D && !sSsrOffByAlternation)
 							mRender3D->FlushSsrGeo(cmd, mRenderGraph->GetPassRenderPass("SsrGeo"));
 					});
 				}
@@ -634,7 +634,7 @@ namespace nkentseu {
 				sp.Reads(profSsr);
 				sp.SetColor(0, ssrIds[0], NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 60000.f});
 				sp.Execute([this, hdrSsr, profSsr](NkICommandBuffer *cmd) {
-					if (!mRender3D || sSsrEteintParAlternance)
+					if (!mRender3D || sSsrOffByAlternation)
 						return;
 					const NkMat4f &projSsr = mRender3D->GetRenderProj();
 					mSsrHasPrev = mReflets.RunPrepInPass(cmd, mRenderGraph->GetResourceTexture(hdrSsr),
@@ -653,7 +653,7 @@ namespace nkentseu {
 					np.Reads(src);
 					np.SetColor(0, ssrIds[n], NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 60000.f});
 					np.Execute([this, src, sw, sh, name](NkICommandBuffer *cmd) {
-						if (!sSsrEteintParAlternance)
+						if (!sSsrOffByAlternation)
 							(void)mReflets.RunNivInPass(cmd, mRenderGraph->GetResourceTexture(src), sw, sh,
 														mRenderGraph->GetPassRenderPass(name));
 					});
@@ -673,7 +673,7 @@ namespace nkentseu {
 					tp.Reads(idGeo);
 					tp.SetColor(0, idTrace, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 0.f});
 					tp.Execute([this, idCoul, idN1, idN2, idN3, idGeo](NkICommandBuffer *cmd) {
-						if (!mRender3D || sSsrEteintParAlternance || !mSsrHasPrev)
+						if (!mRender3D || sSsrOffByAlternation || !mSsrHasPrev)
 							return;
 						NkScreenReflections::PassBlock b;
 						FillSsrBlock(b);
@@ -693,7 +693,7 @@ namespace nkentseu {
 					rsp.SetColor(0, idRes, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 0.f});
 					rsp.Execute([this, idCoul, idTrace, idHist, idGeo](NkICommandBuffer *cmd) {
 						mSsrResolu = false;
-						if (!mRender3D || sSsrEteintParAlternance || !mSsrHasPrev) {
+						if (!mRender3D || sSsrOffByAlternation || !mSsrHasPrev) {
 							mSsrHistValid = false;
 							return;
 						}
@@ -988,8 +988,8 @@ namespace nkentseu {
 					uint32 srcW = RenderW() / div ? RenderW() / div : 1;
 					uint32 srcH = RenderH() / div ? RenderH() / div : 1;
 					NkGraphResId src = bloomMip[i + 1];
-					const int niveau = i; // (09/12/2026) le halo du traceur : l'eparpillement par niveau
-					up.Execute([this, src, srcW, srcH, niveau](NkICommandBuffer *cmd) {
+					const int level = i; // (09/12/2026) le halo du traceur : l'eparpillement par niveau
+					up.Execute([this, src, srcW, srcH, level](NkICommandBuffer *cmd) {
 						NkTextureHandle srcTex = mRenderGraph->GetResourceTexture(src);
 						if (mPostProcess && srcTex.IsValid()) {
 							// L'EPARPILLEMENT s : poids du niveau grossier dans le lerp de
@@ -1014,7 +1014,7 @@ namespace nkentseu {
 							const float32 radiusTr = mCfg.postProcess.tracerBloomRadius;
 							mPostProcess->DrawBloomUpPass(
 								cmd, srcTex, srcW, srcH,
-								radiusTr > 0.f ? NkTracerBloomScatter(niveau, radiusTr, RenderW(), RenderH())
+								radiusTr > 0.f ? NkTracerBloomScatter(level, radiusTr, RenderW(), RenderH())
 											   : sScatter);
 						}
 					});
@@ -1439,10 +1439,10 @@ namespace nkentseu {
 																: NkBlitTarget::NK_BlitTarget_Screen;
 							// (25/11/2026) E1 : la nettete de sortie (NK_AGRANDIR_NETTETE > 0) remplace le Blit,
 							// a la presentation seulement ; sans E1, ou force 0, ou nuanceur absent : le Blit d'avant
-							const float32 nettete = mUpscaleActive ? NkAgrandirNettete() : 0.f;
-							if (nettete <= 0.f || sPresentHist ||
-								!mPostProcess->RunNetteteInPass(
-									cmd, res, blitTarget, mRenderGraph->GetPassRenderPass("TAA_Present"), nettete))
+							const float32 sharpness = mUpscaleActive ? NkUpscaleSharpness() : 0.f;
+							if (sharpness <= 0.f || sPresentHist ||
+								!mPostProcess->RunSharpenInPass(
+									cmd, res, blitTarget, mRenderGraph->GetPassRenderPass("TAA_Present"), sharpness))
 								mPostProcess->ExecuteBlit(cmd, res, blitTarget);
 						});
 					}
@@ -1498,17 +1498,17 @@ namespace nkentseu {
 						// NK_AGENT_TONELDR_TRAME=<n> : n'armer qu'a partir de la trame n. Sans
 						// cette porte, la sonde tirait a la PREMIERE trame de FXAA -- avant que
 						// le modeleur ait pose son ciel (classe bleue mesuree : 0,2 %).
-						static int sToneTrame = -1;
-						if (sToneTrame < 0) {
+						static int sToneFrame = -1;
+						if (sToneFrame < 0) {
 							const char *tv = std::getenv("NK_AGENT_TONELDR_TRAME");
-							sToneTrame = tv ? std::atoi(tv) : 0;
+							sToneFrame = tv ? std::atoi(tv) : 0;
 						}
 						// ⚠️ On compte les EXECUTIONS DE CETTE PASSE, pas mFrameCounter : celui-ci
 						// s'incremente dans EndFrame, que le modeleur n'atteint jamais -- avec lui
 						// la porte ne s'ouvrait jamais (mesure : 0 PNG a la trame 60).
 						static int sTonePasses = 0;
 						++sTonePasses;
-						if (ldr.IsValid() && !mDbgToneDone && !mDbgTonePending && sTonePasses >= sToneTrame &&
+						if (ldr.IsValid() && !mDbgToneDone && !mDbgTonePending && sTonePasses >= sToneFrame &&
 							std::getenv("NK_AGENT_TONELDR")) {
 							mDbgToneW = mCfg.width;
 							mDbgToneH = mCfg.height;

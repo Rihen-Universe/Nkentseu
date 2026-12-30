@@ -823,12 +823,12 @@ namespace nkentseu {
 			}
 			if (!mInkDrawShader.IsValid())
 				return false;
-			if (!mDessinTexLayout.IsValid()) {
+			if (!mDrawTexLayout.IsValid()) {
 				NkDescriptorSetLayoutDesc layout;
 				layout.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
 						   ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
-				mDessinTexLayout = mDevice->CreateDescriptorSetLayout(layout);
-				mDessinTexSet = mDevice->AllocateDescriptorSet(mDessinTexLayout);
+				mDrawTexLayout = mDevice->CreateDescriptorSetLayout(layout);
+				mDrawTexSet = mDevice->AllocateDescriptorSet(mDrawTexLayout);
 			}
 			if (mInkDrawPipeline.IsValid()) {
 				mDevice->DestroyPipeline(mInkDrawPipeline);
@@ -844,8 +844,8 @@ namespace nkentseu {
 			pd.renderPass = currentRP;
 			// DEUX vec4, pas plus (cf. SelOutline : au-dela, OpenGL ne les livre pas surement).
 			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkVec4f) * 2);
-			if (mDessinTexLayout.IsValid())
-				pd.descriptorSetLayouts.PushBack(mDessinTexLayout);
+			if (mDrawTexLayout.IsValid())
+				pd.descriptorSetLayouts.PushBack(mDrawTexLayout);
 			mInkDrawPipeline = mDevice->CreateGraphicsPipeline(pd);
 			mInkDrawRP = currentRP;
 			logger.Info("[NkRender3D] DessinEncre pipeline create: shader_valid={0} pipeline_valid={1}\n",
@@ -861,14 +861,14 @@ namespace nkentseu {
 				rp = mGraph->GetPassRenderPass("DessinEncre");
 			if (!EnsureInkDrawPipeline(rp))
 				return;
-			if (mDessinTexSet.IsValid() && mResources) {
+			if (mDrawTexSet.IsValid() && mResources) {
 				NkSamplerHandle samp = mResources->GetSamplerNearestClamp();
 				if (samp.IsValid())
-					mDevice->BindTextureSampler(mDessinTexSet, 0, maskTex, samp);
+					mDevice->BindTextureSampler(mDrawTexSet, 0, maskTex, samp);
 			}
 			cmd->BindGraphicsPipeline(mInkDrawPipeline);
-			if (mDessinTexSet.IsValid())
-				cmd->BindDescriptorSet(mDessinTexSet, 0);
+			if (mDrawTexSet.IsValid())
+				cmd->BindDescriptorSet(mDrawTexSet, 0);
 
 			// Rayons bornes a 4 px : la boucle du nuanceur couvre un carre de 9 x 9.
 			// Traits interieurs : la marche de profondeur se compare a la TAILLE D'UN

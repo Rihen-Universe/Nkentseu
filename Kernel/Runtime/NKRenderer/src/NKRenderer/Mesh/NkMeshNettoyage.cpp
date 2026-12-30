@@ -505,23 +505,23 @@ namespace nkentseu {
 				for (uint32 t = 0; t < m; ++t)
 					q[t] = p[alive[t]];
 				NkCellGrid g;
-				bool grille = false;
+				bool grid = false;
 				float64 sum = 0.0;
 				for (uint32 t = 0; t < m; ++t) {
 					const uint32 i = alive[t];
 					uint32 *vi = voisDe.Data() + (uint64)i * k0;
-					bool refaire = (pass == 0 || k != kPrec);
-					for (uint32 u = 0; u < k && !refaire; ++u)
+					bool redo = (pass == 0 || k != kPrec);
+					for (uint32 u = 0; u < k && !redo; ++u)
 						if (aberrant[vi[u]])
-							refaire = true;
-					if (!refaire) {
+							redo = true;
+					if (!redo) {
 						dm[t] = dmDe[i];
 						sum += (float64)dm[t];
 						continue;
 					}
-					if (!grille) {
+					if (!grid) {
 						g.BuildKnn(q.Data(), m, k);
-						grille = true;
+						grid = true;
 					}
 					const uint32 c = g.Knn(q[t], t, k, d2, ids);
 					for (uint32 u = 0; u < c; ++u)
@@ -623,12 +623,12 @@ namespace nkentseu {
 			}
 			// Centres, normales unitaires (Newell), aires.
 			NkVector<NkVec3f> c, nrm, nrm2;
-			NkVector<float32> aire;
+			NkVector<float32> area;
 			c.Resize(nf);
 			nrm.Resize(nf);
 			nrm2.Resize(nf);
-			aire.Resize(nf);
-			auto Geometrie = [&](uint32 f, NkVec3f &centre, NkVec3f &nn, float32 &a) {
+			area.Resize(nf);
+			auto Geometry = [&](uint32 f, NkVec3f &center, NkVec3f &nn, float32 &a) {
 				const uint32 s0 = faceStart[f], s1 = faceStart[f + 1u];
 				float32 cx = 0.f, cy = 0.f, cz = 0.f, nx = 0.f, ny = 0.f, nz = 0.f;
 				const uint32 cnt = s1 - s0;
@@ -643,13 +643,13 @@ namespace nkentseu {
 					nz += (a0.x - a1.x) * (a0.y + a1.y);
 				}
 				const float32 invc = (cnt > 0) ? 1.f / (float32)cnt : 0.f;
-				centre = V(cx * invc, cy * invc, cz * invc);
+				center = V(cx * invc, cy * invc, cz * invc);
 				const float32 l = sqrtf(nx * nx + ny * ny + nz * nz);
 				a = 0.5f * l;
 				nn = (l > 1e-20f) ? V(nx / l, ny / l, nz / l) : V(0.f, 0.f, 0.f);
 			};
 			for (uint32 f = 0; f < nf; ++f)
-				Geometrie(f, c[f], nrm[f], aire[f]);
+				Geometry(f, c[f], nrm[f], area[f]);
 			// sigma des centres : distance moyenne des centres de faces voisines.
 			float64 sd = 0.0;
 			uint64 nd = 0;
@@ -664,18 +664,18 @@ namespace nkentseu {
 			if (sigmaC <= 0.f)
 				sigmaC = 1.f;
 			const float32 invC = 1.f / (2.f * sigmaC * sigmaC);
-			const bool withWs = (prm.sigmaNormales > 0.f);
-			const float32 invS = withWs ? 1.f / (2.f * prm.sigmaNormales * prm.sigmaNormales) : 0.f;
+			const bool withWs = (prm.sigmaNormals > 0.f);
+			const float32 invS = withWs ? 1.f / (2.f * prm.sigmaNormals * prm.sigmaNormals) : 0.f;
 			// Filtrage des normales (centres FIXES, ceux de l'entree).
 			// Le poids SPATIAL (aire x Wc) ne depend que des centres FIXES : calcule une fois.
-			const int32 itN = (prm.iterNormales < 0) ? 0 : prm.iterNormales;
+			const int32 itN = (prm.normalIterations < 0) ? 0 : prm.normalIterations;
 			NkVector<float32> wc;
 			wc.Resize((uint32)ff.Size());
 			{
 				const uint32 *fd = ffStart.Data(), *fl = ff.Data();
 				for (uint32 f = 0; f < nf; ++f)
 					for (uint32 u = fd[f]; u < fd[f + 1u]; ++u)
-						wc[u] = aire[fl[u]] * expf(-D2(c[f], c[fl[u]]) * invC);
+						wc[u] = area[fl[u]] * expf(-D2(c[f], c[fl[u]]) * invC);
 			}
 			{
 				// Pointeurs nus : l'operateur [] de NkVector verifie l'indice, meme en Release.
@@ -708,12 +708,12 @@ namespace nkentseu {
 			delta.Resize(nv);
 			for (uint32 i = 0; i < nv; ++i)
 				start[i] = pos[i];
-			const int32 itS = (prm.iterSommets < 0) ? 0 : prm.iterSommets;
+			const int32 itS = (prm.vertexIterations < 0) ? 0 : prm.vertexIterations;
 			for (int32 it = 0; it < itS; ++it) {
 				for (uint32 f = 0; f < nf; ++f) {
 					NkVec3f nn;
 					float32 a;
-					Geometrie(f, c[f], nn, a);
+					Geometry(f, c[f], nn, a);
 				}
 				for (uint32 v = 0; v < nv; ++v) {
 					delta[v] = V(0.f, 0.f, 0.f);
@@ -748,8 +748,8 @@ namespace nkentseu {
 				}
 			if (rapport) {
 				rapport->faces = nf;
-				rapport->sommets = nv;
-				rapport->sommetsMobiles = nm;
+				rapport->vertices = nv;
+				rapport->movingVertices = nm;
 				rapport->sigmaCentres = sigmaC;
 				rapport->meanDisplacement = (nm > 0) ? (float32)(dep / (float64)nm) : 0.f;
 			}
@@ -915,7 +915,7 @@ namespace nkentseu {
 		// sait pas le faire : il ne compacte que les sommets portes par une face restante,
 		// donc un nuage (aucune face) n'y perdait rien et un sommet libre non marque y
 		// disparaissait. Attributs de face transportes ; selection videe (comme Blender).
-		static bool NkSupprimerSoudes(NkEditMesh &m, const NkWeld &s, const uint8 *aSuppr) {
+		static bool NkRemoveWelded(NkEditMesh &m, const NkWeld &s, const uint8 *aSuppr) {
 			NkVector<NkVertex3D> pv;
 			NkVector<uint32> fs, fv, nfs, nfv;
 			NkVector<NkEditMesh::FaceAttrib> fa, nfa;
@@ -1010,16 +1010,16 @@ namespace nkentseu {
 				for (uint32 f = 0; f < nf; ++f)
 					if (pickedFace[f])
 						++facesDe[Root(s.fv[s.fs[f]])];
-				uint32 plusGrande = 0;
+				uint32 largest = 0;
 				for (uint32 w = 0; w < nw; ++w)
-					if (facesDe[w] > plusGrande)
-						plusGrande = facesDe[w];
+					if (facesDe[w] > largest)
+						largest = facesDe[w];
 				const float32 rel = (prm.ilotRelatif < 0.f) ? 0.f : prm.ilotRelatif;
 				// Un ilot : PLUS PETIT que la plus grande composante ET sous le seuil. La plus
 				// grande ne part jamais, quel que soit le reglage.
 				NkVector<uint8> aSuppr;
 				aSuppr.Resize(nw);
-				uint32 ilots = 0, sommets = 0;
+				uint32 ilots = 0, vertices = 0;
 				for (uint32 w = 0; w < nw; ++w)
 					aSuppr[w] = 0;
 				for (uint32 w = 0; w < nw; ++w) {
@@ -1028,38 +1028,38 @@ namespace nkentseu {
 					const uint32 c = facesDe[Root(w)];
 					// c == 0 : sommet choisi sans face choisie -- un point LIBRE, isole par
 					// definition ; il part (il n'appartient a aucune surface).
-					if (c == 0 || (c < plusGrande && (float32)c <= rel * (float32)plusGrande)) {
+					if (c == 0 || (c < largest && (float32)c <= rel * (float32)largest)) {
 						aSuppr[w] = 1;
-						++sommets;
+						++vertices;
 					}
 				}
 				for (uint32 w = 0; w < nw; ++w)
-					if (s.sel[w] && Root(w) == w && facesDe[w] > 0 && facesDe[w] < plusGrande &&
-						(float32)facesDe[w] <= rel * (float32)plusGrande)
+					if (s.sel[w] && Root(w) == w && facesDe[w] > 0 && facesDe[w] < largest &&
+						(float32)facesDe[w] <= rel * (float32)largest)
 						++ilots;
 				if (r) {
 					r->points = s.nSel;
-					r->aberrants = sommets;
+					r->aberrants = vertices;
 					r->ilots = ilots;
-					r->maillage = 1;
+					r->mesh = 1;
 				}
-				if (sommets == 0)
+				if (vertices == 0)
 					return false;
-				return NkSupprimerSoudes(m, s, aSuppr.Data());
+				return NkRemoveWelded(m, s, aSuppr.Data());
 			}
 			if (s.nSel < 2u)
 				return false;
 			// Le nuage traite = les sommets soudes CHOISIS.
-			NkVector<NkVec3f> nuage;
+			NkVector<NkVec3f> cloud;
 			NkVector<uint32> dequel;
 			for (uint32 w = 0; w < (uint32)s.pos.Size(); ++w)
 				if (s.sel[w]) {
-					nuage.PushBack(s.pos[w]);
+					cloud.PushBack(s.pos[w]);
 					dequel.PushBack(w);
 				}
 			NkVector<uint8> ab;
-			ab.Resize((uint32)nuage.Size());
-			const uint32 nb = NkPointsIsoles(nuage.Data(), (uint32)nuage.Size(), prm, ab.Data(), r);
+			ab.Resize((uint32)cloud.Size());
+			const uint32 nb = NkPointsIsoles(cloud.Data(), (uint32)cloud.Size(), prm, ab.Data(), r);
 			if (nb == 0)
 				return false;
 			NkVector<uint8> aSuppr;
@@ -1071,7 +1071,7 @@ namespace nkentseu {
 					aSuppr[dequel[t]] = 1;
 			// Le point part (et, s'il en porte, les faces qui s'appuient dessus) ; les autres
 			// sommets libres RESTENT -- c'est ce que DeleteSelected ne savait pas faire.
-			return NkSupprimerSoudes(m, s, aSuppr.Data());
+			return NkRemoveWelded(m, s, aSuppr.Data());
 		}
 
 		bool NkEditLisserAretes(NkEditMesh &m, const NkEdgeSmoothingParams &prm, NkSmoothingReport *r) {

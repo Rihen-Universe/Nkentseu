@@ -92,10 +92,10 @@ namespace nkentseu {
 			// (20/11/2026) la pre-passe des reflets (FlushSsrGeo) redessinera avec les jeux d'objets de CETTE
 			// passe : on les retient, passe principale seulement (la passe miroir a son propre plan de coupe et sa
 			// matrice)
-			const bool ssrGeoRetenir = mSsrGeoActive && !mPendingMirrorActive;
+			const bool ssrGeoRetain = mSsrGeoActive && !mPendingMirrorActive;
 			if (!mPendingMirrorActive) {
 				mSsrGeoObjects.Clear(); // ceux d'une image d'avant ne servent jamais
-				if (ssrGeoRetenir)
+				if (ssrGeoRetain)
 					mSsrGeoObjects.Resize(mOpaque.Size());
 			}
 
@@ -120,7 +120,7 @@ namespace nkentseu {
 					}
 					// hors du miroir : l'etendue reflechie hors du cone de la camera (cible PBR)
 					if (mPendingMirrorPlan && !MirrorWithoutCull() && !AABBNonRenseignee(dc.aabb)) {
-						++sMiroirDessins;
+						++sDrawMirror;
 						if (!mCtx.camera.IsAABBVisible(AABBInMirror(mPendingMirror, dc.aabb))) {
 							++sMiroirEcartes;
 							continue;
@@ -228,7 +228,7 @@ namespace nkentseu {
 					mDevice->WriteBuffer(ubo, &ob, sizeof(ob), 0);
 				if (os.IsValid())
 					cmd->BindDescriptorSet(os, 1);
-				if (ssrGeoRetenir) {
+				if (ssrGeoRetain) {
 					const uint32 iOp = (uint32)(&sdc - &mOpaque[0]);
 					if (iOp < mSsrGeoObjects.Size())
 						mSsrGeoObjects[iOp] = os;
@@ -437,9 +437,9 @@ namespace nkentseu {
 				// (06/12/2026) L'EAU EN DEUX PASSES (NkMaterialInstance::SetEauDeuxPasses) : le meme
 				// maillage, d'abord EauTransmission (le fond filtre par canal), puis EauSurface (le reflet ajoute). Une
 				// instance sans la demande, ou un pipeline manquant : le dessin d'avant ci-dessous, inchange.
-				if (ownBlend && mMat->InstanceWaterTwoPasses(matInst) && mMat->BindEauPasse(cmd, matInst, 0)) {
+				if (ownBlend && mMat->InstanceWaterTwoPasses(matInst) && mMat->BindWaterPass(cmd, matInst, 0)) {
 					for (int32 passe = 0; passe < 2; ++passe) {
-						if (passe == 1 && !mMat->BindEauPasse(cmd, matInst, 1))
+						if (passe == 1 && !mMat->BindWaterPass(cmd, matInst, 1))
 							break;
 						if (os.IsValid())
 							cmd->BindDescriptorSet(os, 1);
@@ -678,7 +678,7 @@ namespace nkentseu {
 						}
 					} else if (mPendingMirrorPlan && !MirrorWithoutCull() && !AABBNonRenseignee(dc.aabb)) {
 						// la passe miroir de la cible PBR : l'etendue reflechie du lot
-						++sMiroirDessins;
+						++sDrawMirror;
 						if (!mCtx.camera.IsAABBVisible(AABBInMirror(mPendingMirror, dc.aabb))) {
 							++sMiroirEcartes;
 							continue;
@@ -771,7 +771,7 @@ namespace nkentseu {
 					}
 				} else if (mPendingMirrorPlan && !MirrorWithoutCull() && !AABBNonRenseignee(dc.aabb)) {
 					// la passe miroir de la cible PBR : l'etendue reflechie du lot
-					++sMiroirDessins;
+					++sDrawMirror;
 					if (!mCtx.camera.IsAABBVisible(AABBInMirror(mPendingMirror, dc.aabb))) {
 						++sMiroirEcartes;
 						continue;
@@ -1029,7 +1029,7 @@ namespace nkentseu {
 						NkVec4f shadowOverrides;
 						NkVec4f triplanarParams;
 						NkVec4f wetParams;
-						NkSkinObjTail peau; // (16/10/2026) couches et zones de la peau
+						NkSkinObjTail skin; // (16/10/2026) couches et zones de la peau
 				} ob{};
 
 				static_assert(sizeof(ObjB) == 304, "ObjB std140 skinned");
@@ -1040,7 +1040,7 @@ namespace nkentseu {
 				ob.tint = {dc.tint.x, dc.tint.y, dc.tint.z, dc.alpha};
 				ob.subsurfaceColor = NkVec4f{1.f, 1.f, 1.f, 1.f};
 				ob.shadowOverrides = NkVec4f{1.f, 0.f, 1.f, 0.f};
-				ob.peau =
+				ob.skin =
 					NkSkinTail(dc.skin, (dc.material.IsValid() && mMat) ? mMat->GetInstance(dc.material) : nullptr);
 				NkBufferHandle ubo = mUBOObjectPool[mFrameSlot][mObjectDrawIdx];
 				NkDescSetHandle os = mObjectSetPool[mFrameSlot][mObjectDrawIdx];
@@ -1102,7 +1102,7 @@ namespace nkentseu {
 								NkVec4f shadowOverrides;
 								NkVec4f triplanarParams;
 								NkVec4f wetParams;
-								NkSkinObjTail peau; // (16/10/2026) couches et zones de la peau
+								NkSkinObjTail skin; // (16/10/2026) couches et zones de la peau
 						} sob{};
 
 						static_assert(sizeof(ObjB2) == 304, "ObjB2 std140 skinned");
@@ -1112,7 +1112,7 @@ namespace nkentseu {
 						sob.nm = dnm;
 						// (16/10/2026) Les couches viennent du draw (l'etat du patient), les
 						// zones du materiau DE CE sous-maillage (son atlas).
-						sob.peau = NkSkinTail(dc.skin, sInst);
+						sob.skin = NkSkinTail(dc.skin, sInst);
 						// (08/10/2026) Le bloc entier (voir ObjB plus haut) : l'ombre recue
 						// suit le materiau du sous-maillage, comme dans le chemin opaque.
 						sob.subsurfaceColor = NkVec4f{1.f, 1.f, 1.f, 1.f};

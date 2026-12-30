@@ -319,10 +319,10 @@ namespace nkentseu {
 			// paroi par coin selectionne. Sur-reserver un peu ne coute qu'une fois ;
 			// sous-reserver rendrait la reservation inutile sans le dire.
 			{
-				const uint32 marge = (uint32)selVerts.Size();
-				verts.Reserve(nv0 + marge);
-				hedges.Reserve((uint32)hedges.Size() + 4u * marge);
-				faces.Reserve((uint32)faces.Size() + marge);
+				const uint32 margin = (uint32)selVerts.Size();
+				verts.Reserve(nv0 + margin);
+				hedges.Reserve((uint32)hedges.Size() + 4u * margin);
+				faces.Reserve((uint32)faces.Size() + margin);
 			}
 			for (uint32 k = 0; k < (uint32)selVerts.Size(); ++k) {
 				const uint32 vi = selVerts[k];
@@ -383,7 +383,7 @@ namespace nkentseu {
 				const uint16 mat = faces[f].material;
 				const uint8 sm = faces[f].smooth;
 				const uint8 tr = faces[f].stroke;	 // LE TRAIT SUIT LA MERE, comme le reste
-				const uint32 org = faces[f].origine; // R32 : l'origine aussi
+				const uint32 org = faces[f].origin; // R32 : l'origine aussi
 				const uint32 b = selStart[s], e = selStart[s + 1], n = e - b;
 				for (uint32 k = 0; k < n; ++k) {
 					const uint32 a = selVerts[b + k], c = selVerts[b + (k + 1u) % n];
@@ -409,7 +409,7 @@ namespace nkentseu {
 					fa.material = mat; // heritage de la face MERE, comme le chemin actuel
 					fa.smooth = sm;
 					fa.stroke = tr;
-					fa.origine = org;
+					fa.origin = org;
 					faces.PushBack(fa);
 				}
 			}
@@ -429,7 +429,7 @@ namespace nkentseu {
 			// n'etait pas de deplacer la compaction mais de lui faire remapper la liste.
 			// ── SONDE DE PHASES DU CHEMIN EN PLACE (NK_BFP_PHASES=1) ────────────
 			NkEmIpPhases &ip = NkEmIpPhasesGet();
-			const bool ipOn = NkEmBfpPhasesActives();
+			const bool ipOn = NkEmBfpActivePhases();
 			NkChrono chI;
 			CompactDead(&touchees);
 			if (ipOn) {
@@ -461,8 +461,8 @@ namespace nkentseu {
 			// Le drapeau `local` du harnais rend ce choix VISIBLE cas par cas : sans
 			// lui, un seuil trop prudent eteindrait le chemin local partout et rien
 			// ne le dirait.
-			const bool vautLaPeine = ((uint32)touchees.Size() * 4u < (uint32)hedges.Size());
-			if (!vautLaPeine || !LinkTwinsLocal(touchees, copies, nv0))
+			const bool isWorthIt = ((uint32)touchees.Size() * 4u < (uint32)hedges.Size());
+			if (!isWorthIt || !LinkTwinsLocal(touchees, copies, nv0))
 				LinkTwins(); // region trop large, ou ambiguite positionnelle
 			else {
 				if (outTwinsLocaux)
@@ -565,7 +565,7 @@ namespace nkentseu {
 				//    CE REPLI-CI lit les COINS : `PolyFaceSelected` sur les
 				//    polygones BRUTS de `ToPolygons`.
 				//    LE REPLI D'`inset` lit l'IDENTITE SOUDEE : `vsel[...]` sur
-				//    `EM_ToWeldedPolygons`. Les deux ne designent donc PAS le meme
+				//    `EMToWeldedPolygons`. Les deux ne designent donc PAS le meme
 				//    ensemble a partir de la meme selection de sommets.
 				//    QUAND CA SE VOIT : seulement chez un appelant qui NE POSE PAS
 				//    d'intention de face (`SetFaceSelection`). NKCraft la pose
@@ -958,7 +958,7 @@ namespace nkentseu {
 							++nn;
 						}
 					}
-					fa.PushBack(EM_AttribFromNeighbours(mats, sms, trs, weights, nn, &perdus));
+					fa.PushBack(EMAttribFromNeighbours(mats, sms, trs, weights, nn, &perdus));
 				}
 			}
 			const uint32 nfc = (uint32)fs.Size() - 1u;

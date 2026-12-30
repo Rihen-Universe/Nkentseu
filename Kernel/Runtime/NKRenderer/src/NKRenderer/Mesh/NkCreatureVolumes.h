@@ -68,23 +68,23 @@ namespace nkentseu {
 
 		/** @brief Ce que la pose a fait (affiché par le banc, jugé ailleurs). */
 		struct NkCreatureVolumesReport {
-				uint32 sommetsDeplaces = 0u;
+				uint32 movedVertices = 0u;
 				float32 maxDisplacement = 0.f;
 		};
 
 		/**
 		 * @brief Pose les volumes sur la peau (déplace des sommets, n'en ajoute aucun).
 		 * @param doc Le document de la créature (squelette et sections).
-		 * @param peau La peau, modifiée en place.
+		 * @param skin La peau, modifiée en place.
 		 * @param volumes Les volumes à poser.
 		 * @param number Le nombre de volumes.
 		 * @param rapport Reçoit ce que la pose a fait.
-		 * @param pourquoi Reçoit le refus nommé.
+		 * @param why Reçoit le refus nommé.
 		 * @param cap La capacité de `pourquoi`, en octets.
 		 * @return false avec un refus nommé : os inconnu, demi-axe ou fusion nuls, peau sans adresses.
 		 */
-		bool NkCreaturePlaceVolumes(const NkR32Document &doc, NkR32Skin &peau, const NkCreatureVolume *volumes,
-									uint32 number, NkCreatureVolumesReport &rapport, char *pourquoi, uint32 cap);
+		bool NkCreaturePlaceVolumes(const NkR32Document &doc, NkR32Skin &skin, const NkCreatureVolume *volumes,
+									uint32 number, NkCreatureVolumesReport &rapport, char *why, uint32 cap);
 
 		/**
 		 * @brief Distance signée (approchée, IQ) du point p à l'ellipsoïde du volume v ; r et L lus sur doc.
@@ -105,12 +105,12 @@ namespace nkentseu {
 		 *        demi-axes en unites monde, tels que la pose les utilise.
 		 * @param doc Le document de la créature.
 		 * @param v Le volume.
-		 * @param centre Reçoit le centre de l'ellipsoïde.
+		 * @param center Reçoit le centre de l'ellipsoïde.
 		 * @param axes Reçoit les trois axes unitaires.
 		 * @param halfAxes Reçoit les trois demi-axes, en unités monde.
 		 * @return false si les repères des os ne se calculent pas ou si le volume est refusé.
 		 */
-		bool NkCreatureRepereVolume(const NkR32Document &doc, const NkCreatureVolume &v, NkVec3f &centre,
+		bool NkCreatureVolumeFrame(const NkR32Document &doc, const NkCreatureVolume &v, NkVec3f &center,
 									NkVec3f axes[3], float32 halfAxes[3]);
 
 		/**

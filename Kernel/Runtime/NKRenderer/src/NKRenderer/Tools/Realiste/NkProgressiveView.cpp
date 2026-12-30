@@ -26,12 +26,12 @@ namespace nkentseu {
 		}
 
 		bool NkRrViewRestartIfMoved(NkRrProgressiveView &v, int32 L, int32 H, const float32 sig[7]) {
-			bool bouge = v.L != L || v.H != H;
-			for (int32 k = 0; k < 7 && !bouge; ++k) {
+			bool moved = v.L != L || v.H != H;
+			for (int32 k = 0; k < 7 && !moved; ++k) {
 				const float32 d = sig[k] - v.sig[k];
-				bouge = d > 1e-5f || d < -1e-5f;
+				moved = d > 1e-5f || d < -1e-5f;
 			}
-			if (!bouge)
+			if (!moved)
 				return false;
 			const usize n = (usize)L * (usize)H;
 			for (int32 k = 0; k < 7; ++k)
@@ -46,7 +46,7 @@ namespace nkentseu {
 				v.sommes[i] = 0.f;
 			v.spp = 0;
 			v.parLot = 1;
-			v.finie = false;
+			v.finished = false;
 			v.written8 = false;
 			++v.departs;
 			v.t0 = NkChrono::Now();
@@ -55,7 +55,7 @@ namespace nkentseu {
 
 		const uint8 *NkRrViewAdvance(NkRrProgressiveView &v, NkIDevice *dev, const NkTcCamera &cam, NkTcSettings r,
 									 const char *pngPrefix, bool mutation) {
-			if (v.finie)
+			if (v.finished)
 				return nullptr;
 			const usize n = (usize)v.L * (usize)v.H;
 			// 3. UN LOT d'echantillons, ajoute aux sommes (sa graine est neuve : de VRAIS echantillons en plus)
@@ -65,7 +65,7 @@ namespace nkentseu {
 			const NkElapsedTime ta = NkChrono::Now();
 			if (!NkTcSommesGPU(dev, cam, r, v.lot, &done) || done <= 0 || v.lot.Size() != n * 16u) {
 				NkPrintfOutput("[vue-realiste] traceur refuse sur cette carte : la vue reste en temps reel\n");
-				v.finie = true;
+				v.finished = true;
 				return nullptr;
 			}
 			// le lot double tant qu'un appel reste sous 300 ms (relecture des sommes comprise : 33 Mo a 960 x 540, un
@@ -103,7 +103,7 @@ namespace nkentseu {
 				NkRrViewWritePng(v, pngPrefix, "8");
 			}
 			if (end) {
-				v.finie = true;
+				v.finished = true;
 				NkPrintfOutput(
 					"[vue-realiste] FIN : %d ech./pixel en %.1f s (%dx%d, dernier lot %d en %.0f ms), debruitee%s\n",
 					(int)v.spp, (NkChrono::Now() - v.t0).ToMilliseconds() / 1000.0, (int)v.L, (int)v.H, (int)v.parLot,
@@ -119,7 +119,7 @@ namespace nkentseu {
 					rr.imageSeed = 0;
 					rr.debruiter = true;
 					NkTcStats st;
-					(void)NkTcRendreGPU(dev, cam, rr, c, &st, false);
+					(void)NkTcRenderGPU(dev, cam, rr, c, &st, false);
 				}
 				NkFflush(NkStdStream::NK_StdStream_Output);
 			}
@@ -129,7 +129,7 @@ namespace nkentseu {
 		bool NkRrViewForget(NkRrProgressiveView &v) {
 			const bool avait = v.image;
 			v.image = false;
-			v.finie = false;
+			v.finished = false;
 			v.spp = 0;
 			v.L = v.H = 0;
 			v.sommes.Clear();

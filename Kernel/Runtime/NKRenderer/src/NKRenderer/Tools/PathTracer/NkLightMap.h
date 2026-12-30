@@ -32,10 +32,10 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// Un maillage du monde (sommets NON partages entre triangles) ; `uv2` y est ecrit par NkClPlacer.
+		/// Un maillage du monde (sommets NON partages entre triangles) ; `uv2` y est ecrit par NkClPlace.
 		struct NkClMesh {
-				NkVertex3D *sommets = nullptr;
-				usize nSommets = 0;
+				NkVertex3D *vertices = nullptr;
+				usize vertexCount = 0;
 				const uint32 *indices = nullptr;
 				usize nIndices = 0;
 				bool excluded = false; ///< garde les sondes (feuillage, verre, matiere emissive)
@@ -97,7 +97,7 @@ namespace nkentseu {
 
 		struct NkClRect {
 				int32 x = 0, y = 0, slice = 0, nu = 0, nv = 0;
-				usize premier = 0; ///< la place de son premier texel dans NkClAtlas::point
+				usize first = 0; ///< la place de son premier texel dans NkClAtlas::point
 		};
 
 		struct NkClAtlas {
@@ -108,7 +108,7 @@ namespace nkentseu {
 				NkVector<float32> pos, nor;
 				NkVector<float32> tx; ///< par point : le texel de sa surface (m)
 
-				bool Pret() const {
+				bool Ready() const {
 					return tranches > 0 && point.Size() > 0u;
 				}
 		};
@@ -123,11 +123,11 @@ namespace nkentseu {
 		/// Coupe les faces dont un cote depasse `cote` metres (un rectangle ne depasse pas une tranche : sans cela, le
 		/// texel d'un grand plafond grossit). Sommets NON partages, en entree comme en sortie ; un maillage a sommets
 		/// partages reste tel quel. Rend le nombre de triangles ajoutes.
-		usize NkClDiviser(NkVector<NkVertex3D> &sommets, NkVector<uint32> &indices, float32 side);
+		usize NkClDiviser(NkVector<NkVertex3D> &vertices, NkVector<uint32> &indices, float32 side);
 
 		/// Range les surfaces dans l'atlas et ecrit uv2. `g` : la grille que les sondes auront (W, H et la base en
 		/// viennent).
-		bool NkClPlacer(const NkSdGrid &g, NkClMesh *m, usize n, const NkClSettings &r, NkClAtlas &a);
+		bool NkClPlace(const NkSdGrid &g, NkClMesh *m, usize n, const NkClSettings &r, NkClAtlas &a);
 
 		/// Cuit la carte sur la scene PREPAREE du traceur et l'AJOUTE au volume des sondes deja cuit (`v.D` grandit).
 		/// `batchRays` : le traceur de la carte graphique (NkTcSondesGPU) ; nul ou refuse : le processeur.
@@ -141,11 +141,11 @@ namespace nkentseu {
 		/// NkTcEclairementDirect : la contre-epreuve). Critere : cuit / reference dans [0,97 ; 1,03] partout, la
 		/// mutation dehors. Rend faux sans scene preparee.
 		struct NkClBench {
-				float64 reference[3] = {0.0, 0.0, 0.0}, cuit[3] = {0.0, 0.0, 0.0}, mute[3] = {0.0, 0.0, 0.0};
+				float64 reference[3] = {0.0, 0.0, 0.0}, baked[3] = {0.0, 0.0, 0.0}, mute[3] = {0.0, 0.0, 0.0};
 				usize points[3] = {0, 0, 0};
 		};
 
-		bool NkClBancDirect(const NkClAtlas &a, const NkClSettings &r, usize n, int32 tirages, NkClBench &b,
+		bool NkClDirectBench(const NkClAtlas &a, const NkClSettings &r, usize n, int32 tirages, NkClBench &b,
 							threading::NkThreadPool *group = nullptr);
 
 		/// LE FICHIER DE LA CARTE (une cuisson de plusieurs minutes ne se refait pas a chaque lancement). La cle porte
@@ -155,7 +155,7 @@ namespace nkentseu {
 		bool NkClWrite(const char *path, uint64 key, const NkClAtlas &a, const NkSdVolume &v);
 		/// Ajoute la carte du fichier au volume des sondes (comme NkClBake) ; faux si absente, d'une autre cle ou
 		/// tronquee.
-		bool NkClRelire(const char *path, uint64 key, const NkClAtlas &a, NkSdVolume &v);
+		bool NkClReadBack(const char *path, uint64 key, const NkClAtlas &a, NkSdVolume &v);
 
 	} // namespace renderer
 } // namespace nkentseu

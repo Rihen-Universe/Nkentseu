@@ -20,7 +20,7 @@
 namespace nkentseu {
 	namespace renderer {
 
-		NkRrAmbianceEffect NkRrEffetDeLAmbiance(const NkAmbiance &ambiance) {
+		NkRrAmbianceEffect NkRrAmbientEffect(const NkAmbiance &ambiance) {
 			// NK_AMBIANCE_MUTATION=1 : la contre-epreuve du banc sans fenetre -- le jour, quelle que soit l'ambiance
 			// (NKCraft, lui, refuse deja la pose avant d'arriver ici sous la meme variable)
 			static const bool mutation = env::GetEnvVar("NK_AMBIANCE_MUTATION") != nullptr;
@@ -30,7 +30,7 @@ namespace nkentseu {
 			r.soleil[1] = a.soleilEl > 0.5f ? a.soleilEl : 0.5f;
 			r.soleil[2] = a.soleilForce;
 			r.turbidite = a.turbidite;
-			r.cielAffiche = a.cielAffiche;
+			r.shownSky = a.shownSky;
 			r.ambianceDesc = a.ambianceDesc;
 			if (a.soleil) {
 				r.descSoleil = true;
@@ -77,8 +77,8 @@ namespace nkentseu {
 			}
 		}
 
-		NkRrRealtimeSun NkRrCalculerSoleil(float32 azimutDeg, float32 heightDeg, float32 force, float32 turbidite,
-										   bool physique, bool white) {
+		NkRrRealtimeSun NkRrComputeSun(float32 azimutDeg, float32 heightDeg, float32 force, float32 turbidite,
+										   bool physical, bool white) {
 			NkRrRealtimeSun s;
 			const float32 az = azimutDeg * 0.017453292f, el = heightDeg * 0.017453292f;
 			const float32 ce = (float32)math::NkCos((float64)el), se = (float32)math::NkSin((float64)el);
@@ -99,7 +99,7 @@ namespace nkentseu {
 			// L'INTENSITE : le ciel du moteur est NORMALISE en exposition (coef[0].w, Hosek) -- il ne s'assombrit pas
 			// au couchant comme le vrai (mesure du 09/11, `r5`). Par defaut la COULEUR suit la transmission, pas
 			// l'intensite ; `physique` : les deux.
-			s.intensite = force * (physique ? (tr[1] / tz[1]) : 1.f);
+			s.intensite = force * (physical ? (tr[1] / tz[1]) : 1.f);
 			if (white)
 				coul[0] = coul[1] = coul[2] = 1.f;
 			for (int32 a = 0; a < 3; ++a)
@@ -107,21 +107,21 @@ namespace nkentseu {
 			return s;
 		}
 
-		NkRrRealtimeNight NkRrCalculerNuit(bool withoutSky, bool prereglee) {
+		NkRrRealtimeNight NkRrComputeNight(bool withoutSky, bool prereglee) {
 			static const bool mutation = env::GetEnvVar("NK_NUIT_MUTATION") != nullptr;
 			NkRrRealtimeNight n;
 			n.cielCache = withoutSky && prereglee;
-			n.nuit = withoutSky && prereglee && !mutation;
-			n.nightBackground = n.nuit;
+			n.night = withoutSky && prereglee && !mutation;
+			n.nightBackground = n.night;
 			return n;
 		}
 
-		NkRrRealtimeAmbient NkRrCalculerAmbiant(float32 force, bool withoutIbl, bool nuit) {
+		NkRrRealtimeAmbient NkRrComputeAmbient(float32 force, bool withoutIbl, bool night) {
 			NkRrRealtimeAmbient a;
-			const float32 f = (withoutIbl || nuit) ? 0.f : force;
+			const float32 f = (withoutIbl || night) ? 0.f : force;
 			a.intensite = f > 2.f ? 2.f : f;
 			const float32 fc = f > 2.f ? f / 2.f : 1.f;
-			a.teinte[0] = a.teinte[1] = a.teinte[2] = fc;
+			a.tint[0] = a.tint[1] = a.tint[2] = fc;
 			return a;
 		}
 
@@ -149,15 +149,15 @@ namespace nkentseu {
 			s.soleilDir[2] = math::NkCos(el) * math::NkCos(az);
 			s.soleilE = sol[2] * 1e-3f;
 			// (03/12/2026) le soleil donne est celui d'un jour CLAIR : le type de ciel de l'ambiance
-			// (s.cielType, lu par NkScArchvizCharger) l'attenue (IES ; NkScCielTypeSoleil). Ciel clair : rien ne
+			// (s.cielType, lu par NkScArchvizLoad) l'attenue (IES ; NkScCielTypeSoleil). Ciel clair : rien ne
 			// change.
-			if (s.cielType != kNkScCielClair)
+			if (s.cielType != kNkScClearSky)
 				s.soleilE *= NkScCielTypeSoleil(s.cielType, s.soleilDir[1]);
 			for (int32 q = 0; q < 3; ++q)
 				s.sunColor[q] = sol[3 + q];
 		}
 
-		float32 NkRrCielPhysique(NkScArchviz &s, float32 turbidite) {
+		float32 NkRrPhysicalSky(NkScArchviz &s, float32 turbidite) {
 			NkSkyParams sp;
 			sp.model = NkSkyModel::NK_SkyModel_Hosek;
 			sp.sunDirection = {-s.soleilDir[0], -s.soleilDir[1], -s.soleilDir[2]};
@@ -201,11 +201,11 @@ namespace nkentseu {
 			const float32 sinH = s.soleilDir[1] > 0.0349f ? s.soleilDir[1] : 0.0349f; // 2 deg au moins
 			// (03/12/2026) LE TYPE DE CIEL (NkScCielType*, « ciel.type » de l'ambiance) : le ciel couvert
 			// n'a plus de soleil direct (soleilE 0) mais reste un ciel de JOUR, normalise lui aussi
-			const bool dayType = s.cielType != kNkScCielClair && s.soleilDir[1] > 0.f;
+			const bool dayType = s.cielType != kNkScClearSky && s.soleilDir[1] > 0.f;
 			if (!oldSky && (s.soleilE > 0.f || dayType) && eHosek > 1e-12) {
 				const float64 dOmega =
 					(3.14159265358979 / (float64)kNkRrCielH) * (6.28318530717959 / (float64)kNkRrCielW);
-				if (s.cielType == kNkScCielClair) {
+				if (s.cielType == kNkScClearSky) {
 					const float64 eKh = 0.8 + 15.5 * (float64)math::NkSqrt(sinH);
 					f = (float32)(eKh / (eHosek * dOmega));
 					NkPrintfOutput("[ciel-physique] sin(hauteur) %.4f : E_kh %.3f klux (ciel clair, IES) ; degrade "
@@ -318,7 +318,7 @@ namespace nkentseu {
 			for (int32 q = 0; q < 3; ++q)
 				s.cielSol[q] = gs[q];
 			NkRrSoleilDescription(s, sol6);
-			const float32 f = NkRrCielPhysique(s, turbidite) / forceSoleil;
+			const float32 f = NkRrPhysicalSky(s, turbidite) / forceSoleil;
 			memory::NkMemCopy(sKey, key, sizeof(key));
 			sFactor = f;
 			sKnown = true;
@@ -332,8 +332,8 @@ namespace nkentseu {
 				// degrade fixe garde la lumiere du jour quand le soleil tombe a 6 000 lux (banc sans fenetre du 13/11 :
 				// le couchant sortait PLUS BLEU que le jour, R/B 0,82)
 				NkRrSoleilDescription(s, fx.descSol);
-				s.cielIntensite *= fx.cielAffiche;
-				(void)NkRrCielPhysique(s, fx.turbidite);
+				s.cielIntensite *= fx.shownSky;
+				(void)NkRrPhysicalSky(s, fx.turbidite);
 			}
 			r.withoutSun = fx.withoutSun;
 			r.withoutSky = fx.withoutSky;
@@ -378,7 +378,7 @@ namespace nkentseu {
 			return gpu.tex.IsValid() && gpu.samp.IsValid();
 		}
 
-		bool NkRrMonterSondes(NkRenderer *r, const NkSdGrid &g, const NkSdVolume &v, float32 mode, NkRrGpuProbes &gpu) {
+		bool NkRrMountProbes(NkRenderer *r, const NkSdGrid &g, const NkSdVolume &v, float32 mode, NkRrGpuProbes &gpu) {
 			if (!NkRrOpenProbes(r, v, gpu))
 				return false;
 			// (19/11/2026) le volume (~32 Mo) SANS attendre la carte : chaque publication de la recuisson
@@ -394,9 +394,9 @@ namespace nkentseu {
 		void NkRrBindProbes(NkRenderer *r, const NkSdGrid &g, const NkSdVolume &v, float32 mode,
 							const NkRrGpuProbes &gpu) {
 			r->GetRender3D()->SetSondes(
-				gpu.tex, gpu.samp, math::NkVec4f{g.origine[0], g.origine[1], g.origine[2], g.pas},
-				math::NkVec4f{g.origine[0] + g.pas * (float32)(g.nx - 1), g.origine[1] + g.pas * (float32)(g.ny - 1),
-							  g.origine[2] + g.pas * (float32)(g.nz - 1), mode},
+				gpu.tex, gpu.samp, math::NkVec4f{g.origin[0], g.origin[1], g.origin[2], g.pas},
+				math::NkVec4f{g.origin[0] + g.pas * (float32)(g.nx - 1), g.origin[1] + g.pas * (float32)(g.ny - 1),
+							  g.origin[2] + g.pas * (float32)(g.nz - 1), mode},
 				// (09/12/2026) les tranches de la carte de lumiere (NkClBake), puis les sondes de reflet (NkSrBake) ; 0
 				// sans elles
 				(float32)(v.D - 2 * g.ny - 2 * v.reflets), (float32)v.reflets);

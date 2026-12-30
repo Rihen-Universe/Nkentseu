@@ -24,7 +24,7 @@ namespace nkentseu {
 		}
 
 		bool NkDenoiserSystem::OIDNAvailable(const char **reason) {
-			return oidnbridge::Charger(reason);
+			return oidnbridge::Load(reason);
 		}
 
 		void NkDenoiserSystem::ReleaseOIDN() {

@@ -19,7 +19,7 @@ namespace nkentseu {
 			// Matrice 4x4 SYMETRIQUE : 10 coefficients suffisent. Elle encode la
 			// somme des carres des distances aux plans d'origine. L'erreur d'un
 			// point v vaut v^T Q v.
-			struct Quadric {
+			struct NkQuadric {
 					float64 a = 0, b = 0, c = 0, d = 0; // ligne 0 : xx xy xz xw
 					float64 e = 0, f = 0, g = 0;		// ligne 1 :    yy yz yw
 					float64 h = 0, i = 0;				// ligne 2 :       zz zw
@@ -38,7 +38,7 @@ namespace nkentseu {
 						j += w * nd * nd;
 					}
 
-					void Add(const Quadric &o) {
+					void Add(const NkQuadric &o) {
 						a += o.a;
 						b += o.b;
 						c += o.c;
@@ -57,29 +57,29 @@ namespace nkentseu {
 					}
 			};
 
-			struct V3 {
+			struct NkDecimateV3 {
 					float64 x = 0, y = 0, z = 0;
 			};
 
-			inline V3 Sub(const V3 &p, const V3 &q) {
-				return V3{p.x - q.x, p.y - q.y, p.z - q.z};
+			inline NkDecimateV3 Sub(const NkDecimateV3 &p, const NkDecimateV3 &q) {
+				return NkDecimateV3{p.x - q.x, p.y - q.y, p.z - q.z};
 			}
 
-			inline V3 Cross(const V3 &p, const V3 &q) {
-				return V3{p.y * q.z - p.z * q.y, p.z * q.x - p.x * q.z, p.x * q.y - p.y * q.x};
+			inline NkDecimateV3 Cross(const NkDecimateV3 &p, const NkDecimateV3 &q) {
+				return NkDecimateV3{p.y * q.z - p.z * q.y, p.z * q.x - p.x * q.z, p.x * q.y - p.y * q.x};
 			}
 
-			inline float64 Dot(const V3 &p, const V3 &q) {
+			inline float64 Dot(const NkDecimateV3 &p, const NkDecimateV3 &q) {
 				return p.x * q.x + p.y * q.y + p.z * q.z;
 			}
 
-			inline float64 Len(const V3 &p) {
+			inline float64 Len(const NkDecimateV3 &p) {
 				return sqrt(Dot(p, p));
 			}
 
-			inline V3 Norm(const V3 &p) {
+			inline NkDecimateV3 Norm(const NkDecimateV3 &p) {
 				const float64 l = Len(p);
-				return l > 1e-20 ? V3{p.x / l, p.y / l, p.z / l} : V3{0, 0, 0};
+				return l > 1e-20 ? NkDecimateV3{p.x / l, p.y / l, p.z / l} : NkDecimateV3{0, 0, 0};
 			}
 
 			// ── TAS BINAIRE a suppression paresseuse ────────────────────────────
@@ -87,34 +87,34 @@ namespace nkentseu {
 			// de repositionner les entrees dans le tas (couteux et source d'erreurs),
 			// on empile une NOUVELLE entree et on ignore les perimees a l'extraction
 			// -- une entree est perimee si son estampille ne correspond plus.
-			struct HeapItem {
+			struct NkDecimateHeapItem {
 					float64 cost = 0;
 					uint32 u = 0, v = 0;
 					uint32 stampU = 0, stampV = 0;
 			};
 
-			struct Heap {
-					NkVector<HeapItem> h;
+			struct NkDecimateHeap {
+					NkVector<NkDecimateHeapItem> h;
 
-					void Push(const HeapItem &it) {
+					void Push(const NkDecimateHeapItem &it) {
 						h.PushBack(it);
 						uint32 i = (uint32)h.Size() - 1u;
 						while (i > 0) {
 							const uint32 p = (i - 1u) / 2u;
 							if (h[p].cost <= h[i].cost)
 								break;
-							const HeapItem t = h[p];
+							const NkDecimateHeapItem t = h[p];
 							h[p] = h[i];
 							h[i] = t;
 							i = p;
 						}
 					}
 
-					bool Pop(HeapItem &out) {
+					bool Pop(NkDecimateHeapItem &out) {
 						if (h.Empty())
 							return false;
 						out = h[0];
-						const HeapItem last = h[(uint32)h.Size() - 1u];
+						const NkDecimateHeapItem last = h[(uint32)h.Size() - 1u];
 						h.PopBack();
 						if (!h.Empty()) {
 							h[0] = last;
@@ -128,7 +128,7 @@ namespace nkentseu {
 									s = r;
 								if (s == i)
 									break;
-								const HeapItem t = h[s];
+								const NkDecimateHeapItem t = h[s];
 								h[s] = h[i];
 								h[i] = t;
 								i = s;
@@ -138,34 +138,34 @@ namespace nkentseu {
 					}
 			};
 
-			struct Ctx {
-					NkVector<V3> pos;
+			struct NkCtx {
+					NkVector<NkDecimateV3> pos;
 					NkVector<uint32> sorting; ///< 3 indices par triangle
 					NkVector<uint16> triMat;  ///< materiau de la FACE MERE de chaque triangle
 					NkVector<uint8> triDead;  ///< 1 = triangle supprime
 					NkVector<uint8> vertDead;
 					NkVector<uint32> stamp; ///< incremente a chaque modification d'un sommet
-					NkVector<Quadric> quad;
+					NkVector<NkQuadric> quad;
 					NkVector<NkVector<uint32>> vtri; ///< triangles incidents a chaque sommet
 					uint32 liveTriangles = 0;
 
-					V3 TriNormal(uint32 t) const {
-						const V3 &A = pos[sorting[t * 3 + 0]];
-						const V3 &B = pos[sorting[t * 3 + 1]];
-						const V3 &C = pos[sorting[t * 3 + 2]];
+					NkDecimateV3 TriNormal(uint32 t) const {
+						const NkDecimateV3 &A = pos[sorting[t * 3 + 0]];
+						const NkDecimateV3 &B = pos[sorting[t * 3 + 1]];
+						const NkDecimateV3 &C = pos[sorting[t * 3 + 2]];
 						return Norm(Cross(Sub(B, A), Sub(C, A)));
 					}
 
 					float64 TriArea(uint32 t) const {
-						const V3 &A = pos[sorting[t * 3 + 0]];
-						const V3 &B = pos[sorting[t * 3 + 1]];
-						const V3 &C = pos[sorting[t * 3 + 2]];
+						const NkDecimateV3 &A = pos[sorting[t * 3 + 0]];
+						const NkDecimateV3 &B = pos[sorting[t * 3 + 1]];
+						const NkDecimateV3 &C = pos[sorting[t * 3 + 2]];
 						return 0.5 * Len(Cross(Sub(B, A), Sub(C, A)));
 					}
 			};
 
 			// Les triangles qui contiennent l'arete (u,v).
-			void FacesOfEdge(const Ctx &c, uint32 u, uint32 v, NkVector<uint32> &out) {
+			void FacesOfEdge(const NkCtx &c, uint32 u, uint32 v, NkVector<uint32> &out) {
 				out.Clear();
 				for (uint32 k = 0; k < (uint32)c.vtri[u].Size(); ++k) {
 					const uint32 t = c.vtri[u][k];
@@ -178,7 +178,7 @@ namespace nkentseu {
 			}
 
 			// Voisins d'un sommet (une seule fois chacun).
-			void NeighborsOf(const Ctx &c, uint32 u, NkVector<uint32> &out) {
+			void NeighborsOf(const NkCtx &c, uint32 u, NkVector<uint32> &out) {
 				out.Clear();
 				for (uint32 k = 0; k < (uint32)c.vtri[u].Size(); ++k) {
 					const uint32 t = c.vtri[u][k];
@@ -203,7 +203,7 @@ namespace nkentseu {
 			// l'arete dans les faces qui la portent. Sinon, deux parties du maillage
 			// qui ne se touchaient que « de loin » se retrouveraient collees par un
 			// sommet -- un maillage non manifold, dont le compte de faces ne dit rien.
-			bool LinkCondition(const Ctx &c, uint32 u, uint32 v) {
+			bool LinkCondition(const NkCtx &c, uint32 u, uint32 v) {
 				NkVector<uint32> ef;
 				FacesOfEdge(c, u, v, ef);
 				// Une arete portee par plus de deux faces est deja non manifold : on ne
@@ -242,7 +242,7 @@ namespace nkentseu {
 			}
 
 			// Le sommet est-il sur un bord ? Une arete de bord n'a qu'une face.
-			bool IsBoundaryVert(const Ctx &c, uint32 u) {
+			bool IsBoundaryVert(const NkCtx &c, uint32 u) {
 				NkVector<uint32> nb;
 				NeighborsOf(c, u, nb);
 				NkVector<uint32> ef;
@@ -257,7 +257,7 @@ namespace nkentseu {
 			// RETOURNEMENT. On simule le deplacement et on compare chaque normale
 			// avant/apres. Le cout QEM seul n'interdit pas de replier la surface sur
 			// elle-meme : la contraction serait « pas chere » et desastreuse.
-			bool WouldFlip(const Ctx &c, uint32 u, uint32 v, const V3 &np, float64 cosLimit) {
+			bool WouldFlip(const NkCtx &c, uint32 u, uint32 v, const NkDecimateV3 &np, float64 cosLimit) {
 				for (uint32 side = 0; side < 2; ++side) {
 					const uint32 w = side ? v : u;
 					for (uint32 k = 0; k < (uint32)c.vtri[w].Size(); ++k) {
@@ -275,11 +275,11 @@ namespace nkentseu {
 						}
 						if (hasU && hasV)
 							continue;
-						V3 p[3];
+						NkDecimateV3 p[3];
 						for (uint32 s = 0; s < 3; ++s)
 							p[s] = (T[s] == u || T[s] == v) ? np : c.pos[T[s]];
-						const V3 before = c.TriNormal(t);
-						const V3 after = Norm(Cross(Sub(p[1], p[0]), Sub(p[2], p[0])));
+						const NkDecimateV3 before = c.TriNormal(t);
+						const NkDecimateV3 after = Norm(Cross(Sub(p[1], p[0]), Sub(p[2], p[0])));
 						if (Len(after) < 1e-12)
 							return true; // face degeneree : c'est un retournement en germe
 						if (Dot(before, after) < cosLimit)
@@ -292,7 +292,7 @@ namespace nkentseu {
 			// Position optimale : on resout Q x = -b sur la partie 3x3. Si la matrice
 			// est singuliere (arete plate, symetries), on retombe sur le meilleur des
 			// trois candidats evidents -- deviner mal vaut mieux que diviser par zero.
-			V3 OptimalPos(const Quadric &q, const V3 &pu, const V3 &pv) {
+			NkDecimateV3 OptimalPos(const NkQuadric &q, const NkDecimateV3 &pu, const NkDecimateV3 &pv) {
 				const float64 m00 = q.a, m01 = q.b, m02 = q.c;
 				const float64 m11 = q.e, m12 = q.f, m22 = q.h;
 				const float64 det =
@@ -304,16 +304,16 @@ namespace nkentseu {
 					const float64 i11 = (m00 * m22 - m02 * m02) / det;
 					const float64 i12 = -(m00 * m12 - m02 * m01) / det;
 					const float64 i22 = (m00 * m11 - m01 * m01) / det;
-					V3 r;
+					NkDecimateV3 r;
 					r.x = -(i00 * q.d + i01 * q.g + i02 * q.i);
 					r.y = -(i01 * q.d + i11 * q.g + i12 * q.i);
 					r.z = -(i02 * q.d + i12 * q.g + i22 * q.i);
 					return r;
 				}
-				const V3 mid{(pu.x + pv.x) * 0.5, (pu.y + pv.y) * 0.5, (pu.z + pv.z) * 0.5};
-				const V3 cand[3] = {pu, pv, mid};
+				const NkDecimateV3 mid{(pu.x + pv.x) * 0.5, (pu.y + pv.y) * 0.5, (pu.z + pv.z) * 0.5};
+				const NkDecimateV3 cand[3] = {pu, pv, mid};
 				float64 best = 1e300;
-				V3 bp = mid;
+				NkDecimateV3 bp = mid;
 				for (uint32 k = 0; k < 3; ++k) {
 					const float64 e = q.Eval(cand[k].x, cand[k].y, cand[k].z);
 					if (e < best) {
@@ -360,7 +360,7 @@ namespace nkentseu {
 			m.BuildVertexMerge(canon);
 			NkVector<uint32> remap;
 			remap.Resize(m.VertCount());
-			Ctx c;
+			NkCtx c;
 			for (uint32 i = 0; i < m.VertCount(); ++i)
 				remap[i] = 0xFFFFFFFFu;
 			for (uint32 i = 0; i < m.VertCount(); ++i) {
@@ -368,7 +368,7 @@ namespace nkentseu {
 				if (remap[cv] == 0xFFFFFFFFu) {
 					remap[cv] = (uint32)c.pos.Size();
 					const NkVec3f &q = m.verts[cv].pos;
-					c.pos.PushBack(V3{(float64)q.x, (float64)q.y, (float64)q.z});
+					c.pos.PushBack(NkDecimateV3{(float64)q.x, (float64)q.y, (float64)q.z});
 				}
 				remap[i] = remap[cv];
 			}
@@ -416,7 +416,7 @@ namespace nkentseu {
 			for (uint32 v = 0; v < nVert; ++v) {
 				c.vertDead[v] = 0;
 				c.stamp[v] = 0;
-				c.quad[v] = Quadric();
+				c.quad[v] = NkQuadric();
 				c.vtri[v].Clear();
 			}
 			c.liveTriangles = nTri;
@@ -432,10 +432,10 @@ namespace nkentseu {
 			// qu'une esquille. Sans ponderation, un maillage irregulier laisserait les
 			// petits triangles peser autant que les grands.
 			for (uint32 t = 0; t < nTri; ++t) {
-				const V3 n = c.TriNormal(t);
+				const NkDecimateV3 n = c.TriNormal(t);
 				if (Len(n) < 1e-12)
 					continue;
-				const V3 &A = c.pos[c.sorting[t * 3]];
+				const NkDecimateV3 &A = c.pos[c.sorting[t * 3]];
 				const float64 d = -Dot(n, A);
 				const float64 w = c.TriArea(t);
 				for (uint32 s = 0; s < 3; ++s)
@@ -456,9 +456,9 @@ namespace nkentseu {
 						FacesOfEdge(c, u, v, ef);
 						if (ef.Size() != 1)
 							continue;
-						const V3 fn = c.TriNormal(ef[0]);
-						const V3 e = Sub(c.pos[v], c.pos[u]);
-						const V3 n = Norm(Cross(e, fn));
+						const NkDecimateV3 fn = c.TriNormal(ef[0]);
+						const NkDecimateV3 e = Sub(c.pos[v], c.pos[u]);
+						const NkDecimateV3 n = Norm(Cross(e, fn));
 						if (Len(n) < 1e-12)
 							continue;
 						const float64 d = -Dot(n, c.pos[u]);
@@ -473,14 +473,14 @@ namespace nkentseu {
 
 			// ── 3. FILE DES CONTRACTIONS ────────────────────────────────────────
 			const float64 cosLimit = cos((float64)p.maxNormalFlipDeg * 3.14159265358979 / 180.0);
-			Heap heap;
+			NkDecimateHeap heap;
 			auto pushEdge = [&](uint32 u, uint32 v) {
 				if (u == v || c.vertDead[u] || c.vertDead[v])
 					return;
-				Quadric q = c.quad[u];
+				NkQuadric q = c.quad[u];
 				q.Add(c.quad[v]);
-				const V3 np = OptimalPos(q, c.pos[u], c.pos[v]);
-				HeapItem it;
+				const NkDecimateV3 np = OptimalPos(q, c.pos[u], c.pos[v]);
+				NkDecimateHeapItem it;
 				it.cost = q.Eval(np.x, np.y, np.z);
 				if (it.cost < 0)
 					it.cost = 0; // bruit numerique : une erreur quadratique n'est pas negative
@@ -514,7 +514,7 @@ namespace nkentseu {
 				target = 1;
 
 			// ── 4. BOUCLE ───────────────────────────────────────────────────────
-			HeapItem it;
+			NkDecimateHeapItem it;
 			NkVector<uint32> ef, nb;
 			while (c.liveTriangles > target && heap.Pop(it)) {
 				const uint32 u = it.u, v = it.v;
@@ -535,9 +535,9 @@ namespace nkentseu {
 					st.rejectedLink++;
 					continue;
 				}
-				Quadric q = c.quad[u];
+				NkQuadric q = c.quad[u];
 				q.Add(c.quad[v]);
-				const V3 np = OptimalPos(q, c.pos[u], c.pos[v]);
+				const NkDecimateV3 np = OptimalPos(q, c.pos[u], c.pos[v]);
 				if (WouldFlip(c, u, v, np, cosLimit)) {
 					st.rejectedFlip++;
 					continue;
@@ -629,36 +629,36 @@ namespace nkentseu {
 		// Distance d'un point au triangle, en projetant puis en rabattant sur les
 		// aretes si la projection tombe dehors. Comparer les sommets entre eux ne
 		// suffirait pas : apres decimation les sommets ne coincident plus.
-		static float64 PointTriDist(const V3 &p, const V3 &a, const V3 &b, const V3 &cc) {
-			const V3 ab = Sub(b, a), ac = Sub(cc, a), ap = Sub(p, a);
+		static float64 PointTriDist(const NkDecimateV3 &p, const NkDecimateV3 &a, const NkDecimateV3 &b, const NkDecimateV3 &cc) {
+			const NkDecimateV3 ab = Sub(b, a), ac = Sub(cc, a), ap = Sub(p, a);
 			const float64 d1 = Dot(ab, ap), d2 = Dot(ac, ap);
 			if (d1 <= 0 && d2 <= 0)
 				return Len(ap);
-			const V3 bp = Sub(p, b);
+			const NkDecimateV3 bp = Sub(p, b);
 			const float64 d3 = Dot(ab, bp), d4 = Dot(ac, bp);
 			if (d3 >= 0 && d4 <= d3)
 				return Len(bp);
 			const float64 vc = d1 * d4 - d3 * d2;
 			if (vc <= 0 && d1 >= 0 && d3 <= 0) {
 				const float64 t = d1 / (d1 - d3);
-				return Len(Sub(p, V3{a.x + ab.x * t, a.y + ab.y * t, a.z + ab.z * t}));
+				return Len(Sub(p, NkDecimateV3{a.x + ab.x * t, a.y + ab.y * t, a.z + ab.z * t}));
 			}
-			const V3 cp = Sub(p, cc);
+			const NkDecimateV3 cp = Sub(p, cc);
 			const float64 d5 = Dot(ab, cp), d6 = Dot(ac, cp);
 			if (d6 >= 0 && d5 <= d6)
 				return Len(cp);
 			const float64 vb = d5 * d2 - d1 * d6;
 			if (vb <= 0 && d2 >= 0 && d6 <= 0) {
 				const float64 t = d2 / (d2 - d6);
-				return Len(Sub(p, V3{a.x + ac.x * t, a.y + ac.y * t, a.z + ac.z * t}));
+				return Len(Sub(p, NkDecimateV3{a.x + ac.x * t, a.y + ac.y * t, a.z + ac.z * t}));
 			}
 			const float64 va = d3 * d6 - d5 * d4;
 			if (va <= 0 && (d4 - d3) >= 0 && (d5 - d6) >= 0) {
 				const float64 t = (d4 - d3) / ((d4 - d3) + (d5 - d6));
-				const V3 bc = Sub(cc, b);
-				return Len(Sub(p, V3{b.x + bc.x * t, b.y + bc.y * t, b.z + bc.z * t}));
+				const NkDecimateV3 bc = Sub(cc, b);
+				return Len(Sub(p, NkDecimateV3{b.x + bc.x * t, b.y + bc.y * t, b.z + bc.z * t}));
 			}
-			const V3 n = Norm(Cross(ab, ac));
+			const NkDecimateV3 n = Norm(Cross(ab, ac));
 			return fabs(Dot(n, ap));
 		}
 
@@ -666,7 +666,7 @@ namespace nkentseu {
 			outMean = 0.f;
 			outMax = 0.f;
 			// Triangles de `m`, en positions brutes.
-			NkVector<V3> tp;
+			NkVector<NkDecimateV3> tp;
 			NkVector<NkEmId> fv;
 			for (uint32 f = 0; f < m.FaceCount(); ++f) {
 				if (!m.faces[f].alive) // meme raison que dans DecimateQEM
@@ -676,9 +676,9 @@ namespace nkentseu {
 					const NkVec3f &A = m.verts[fv[0]].pos;
 					const NkVec3f &B = m.verts[fv[k]].pos;
 					const NkVec3f &C = m.verts[fv[k + 1]].pos;
-					tp.PushBack(V3{A.x, A.y, A.z});
-					tp.PushBack(V3{B.x, B.y, B.z});
-					tp.PushBack(V3{C.x, C.y, C.z});
+					tp.PushBack(NkDecimateV3{A.x, A.y, A.z});
+					tp.PushBack(NkDecimateV3{B.x, B.y, B.z});
+					tp.PushBack(NkDecimateV3{C.x, C.y, C.z});
 				}
 			}
 			if (tp.Empty() || ref.VertCount() == 0)
@@ -687,7 +687,7 @@ namespace nkentseu {
 			uint32 n = 0;
 			for (uint32 i = 0; i < ref.VertCount(); ++i) {
 				const NkVec3f &q = ref.verts[i].pos;
-				const V3 P{q.x, q.y, q.z};
+				const NkDecimateV3 P{q.x, q.y, q.z};
 				float64 best = 1e300;
 				for (uint32 t = 0; t + 2 < (uint32)tp.Size(); t += 3) {
 					const float64 d = PointTriDist(P, tp[t], tp[t + 1], tp[t + 2]);

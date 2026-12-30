@@ -118,7 +118,7 @@ namespace nkentseu {
 
 				// Centre le terrain sur l'origine (sinon le coin (0,0) de
 				// l'image est à x=0, z=0).
-				bool centre = true;
+				bool center = true;
 
 				// Ombrage lissé (Face::smooth = 1) : un terrain facetté n'est
 				// pas ce qu'on veut voir, et `TriangulateShaded` dédoublerait
@@ -140,15 +140,15 @@ namespace nkentseu {
 		// Elle est publique pour qu'un appelant — et surtout un banc — puisse
 		// calculer l'attendu SANS redemander au maillage ce qu'il est justement
 		// en train de vérifier.
-		inline float32 NkTerrainHeightFromLevel(const NkTerrainParams &p, float32 niveau) {
-			return p.minHeight + niveau * p.heightPerLevel;
+		inline float32 NkTerrainHeightFromLevel(const NkTerrainParams &p, float32 level) {
+			return p.minHeight + level * p.heightPerLevel;
 		}
 
 		// ── COMBIEN DE SOMMETS, COMBIEN DE TRIANGLES ────────────────────────
 		// Écrites comme des fonctions et non comme un commentaire : un appelant
 		// qui dimensionne un tampon doit obtenir le MÊME nombre que celui que
 		// le maillage produira, sans le recopier.
-		inline uint32 NkTerrainNbSommets(uint32 N, uint32 M) {
+		inline uint32 NkTerrainVertexCount(uint32 N, uint32 M) {
 			return N * M;
 		}
 

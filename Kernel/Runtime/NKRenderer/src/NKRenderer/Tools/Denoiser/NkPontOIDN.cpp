@@ -74,7 +74,7 @@ namespace nkentseu {
 				typedef void (*FnSetFilterFloat)(OidnFilter f, const char *name, float32 v);
 				typedef void (*FnFilter)(OidnFilter f);
 
-				struct State {
+				struct NkOidnState {
 						bool essaye = false, charge = false;
 						char reason[300] = {0};
 						char path[700] = {0};
@@ -99,15 +99,15 @@ namespace nkentseu {
 						char remarque[256] = {0};
 						OidnBuffer bCoul = nullptr, bAlb = nullptr, bNrm = nullptr, bSort = nullptr;
 						usize bytes = 0;
-						OidnFilter fil = nullptr, filAlb = nullptr, filNrm = nullptr;
+						OidnFilter thread = nullptr, albedoThread = nullptr, normalThread = nullptr;
 						// la cle des filtres
 						int32 L = 0, H = 0, cQual = -1;
 						bool cAlb = false, cNrm = false, cPre = false, cPropres = false, cHdr = false;
 						float32 cEch = -1.f;
 				};
 
-				State &E() {
-					static State e;
+				NkOidnState &E() {
+					static NkOidnState e;
 					return e;
 				}
 
@@ -154,14 +154,14 @@ namespace nkentseu {
 											   : kTypeCpu;
 				}
 
-				template <typename T> bool Symbol(State &e, const char *name, T &f) {
+				template <typename T> bool Symbol(NkOidnState &e, const char *name, T &f) {
 					f = (T)GetProcAddress(e.module, name);
 					if (!f)
 						NkSnprintf(e.reason, sizeof(e.reason), "OIDN : symbole %s absent de %s", name, e.path);
 					return f != nullptr;
 				}
 
-				bool LoadUnlocked(State &e) {
+				bool LoadUnlocked(NkOidnState &e) {
 					if (e.essaye)
 						return e.charge;
 					e.essaye = true;
@@ -219,29 +219,29 @@ namespace nkentseu {
 				}
 
 				// vrai s'il y a une erreur (et la raison dans le bilan)
-				bool Error(State &e, OidnDevice d, const char *etape, NkDenoiseSummary *b) {
+				bool Error(NkOidnState &e, OidnDevice d, const char *step, NkDenoiseSummary *b) {
 					const char *msg = nullptr;
 					const int32 c = e.getDeviceError(d, &msg);
 					if (c == kNoError)
 						return false;
-					NkSnprintf(b->reason, sizeof(b->reason), "OIDN %s : erreur %d (%s)", etape, (int)c,
+					NkSnprintf(b->reason, sizeof(b->reason), "OIDN %s : erreur %d (%s)", step, (int)c,
 							   msg ? msg : "-");
 					return true;
 				}
 
-				void ReleaseFilters(State &e) {
-					if (e.fil)
-						e.releaseFilter(e.fil);
-					if (e.filAlb)
-						e.releaseFilter(e.filAlb);
-					if (e.filNrm)
-						e.releaseFilter(e.filNrm);
-					e.fil = e.filAlb = e.filNrm = nullptr;
+				void ReleaseFilters(NkOidnState &e) {
+					if (e.thread)
+						e.releaseFilter(e.thread);
+					if (e.albedoThread)
+						e.releaseFilter(e.albedoThread);
+					if (e.normalThread)
+						e.releaseFilter(e.normalThread);
+					e.thread = e.albedoThread = e.normalThread = nullptr;
 					e.L = e.H = 0;
 					e.cQual = -1;
 				}
 
-				void ReleaseBuffers(State &e) {
+				void ReleaseBuffers(NkOidnState &e) {
 					ReleaseFilters(e); // un filtre tient ses tampons
 					OidnBuffer *bs[4] = {&e.bCoul, &e.bAlb, &e.bNrm, &e.bSort};
 					for (int32 i = 0; i < 4; ++i) {
@@ -252,7 +252,7 @@ namespace nkentseu {
 					e.bytes = 0;
 				}
 
-				void ReleaseAll(State &e) {
+				void ReleaseAll(NkOidnState &e) {
 					if (!e.charge)
 						return;
 					ReleaseBuffers(e);
@@ -263,7 +263,7 @@ namespace nkentseu {
 					e.version = 0;
 				}
 
-				bool Device(State &e, NkDenoiseSummary *b) {
+				bool Device(NkOidnState &e, NkDenoiseSummary *b) {
 					const int32 wanted = WantedType();
 					if (e.dev && e.requestedType == wanted)
 						return true;
@@ -309,7 +309,7 @@ namespace nkentseu {
 					return true;
 				}
 
-				bool Tampons(State &e, usize bytes, bool alb, bool nrm, NkDenoiseSummary *b) {
+				bool Tampons(NkOidnState &e, usize bytes, bool alb, bool nrm, NkDenoiseSummary *b) {
 					if (e.bytes == bytes && e.bCoul && e.bSort && (!alb || e.bAlb) && (!nrm || e.bNrm))
 						return true;
 					ReleaseBuffers(e);
@@ -330,55 +330,55 @@ namespace nkentseu {
 					return true;
 				}
 
-				OidnFilter AuxFilter(State &e, const char *name, OidnBuffer buf, usize L, usize H, int32 qualite) {
+				OidnFilter AuxFilter(NkOidnState &e, const char *name, OidnBuffer buf, usize L, usize H, int32 quality) {
 					OidnFilter f = e.newFilter(e.dev, "RT");
 					if (!f)
 						return nullptr;
 					e.setFilterImage(f, name, buf, kFormatFloat3, L, H, 0, 0, 0);
 					e.setFilterImage(f, "output", buf, kFormatFloat3, L, H, 0, 0, 0);
-					if (qualite > 0)
-						e.setFilterInt(f, "quality", qualite);
+					if (quality > 0)
+						e.setFilterInt(f, "quality", quality);
 					e.commitFilter(f);
 					return f;
 				}
 
-				bool Filters(State &e, const NkDenoiseImage &img, bool alb, bool nrm, NkDenoiseSummary *b) {
+				bool Filters(NkOidnState &e, const NkDenoiseImage &img, bool alb, bool nrm, NkDenoiseSummary *b) {
 					const float32 ech = img.scale > 0.f ? img.scale : 0.f;
-					if (e.fil && e.L == img.width && e.H == img.height && e.cAlb == alb && e.cNrm == nrm &&
+					if (e.thread && e.L == img.width && e.H == img.height && e.cAlb == alb && e.cNrm == nrm &&
 						e.cPre == img.prefiltrerAux && e.cPropres == img.auxPropres && e.cHdr == img.hdr &&
-						e.cQual == img.qualite && e.cEch == ech)
+						e.cQual == img.quality && e.cEch == ech)
 						return true;
 					ReleaseFilters(e);
 					const usize L = (usize)img.width, H = (usize)img.height;
-					e.fil = e.newFilter(e.dev, "RT");
-					if (!e.fil) {
+					e.thread = e.newFilter(e.dev, "RT");
+					if (!e.thread) {
 						if (!Error(e, e.dev, "filtre RT", b))
 							NkSnprintf(b->reason, sizeof(b->reason), "OIDN : filtre RT non cree");
 						return false;
 					}
-					e.setFilterImage(e.fil, "color", e.bCoul, kFormatFloat3, L, H, 0, 0, 0);
+					e.setFilterImage(e.thread, "color", e.bCoul, kFormatFloat3, L, H, 0, 0, 0);
 					if (alb)
-						e.setFilterImage(e.fil, "albedo", e.bAlb, kFormatFloat3, L, H, 0, 0, 0);
+						e.setFilterImage(e.thread, "albedo", e.bAlb, kFormatFloat3, L, H, 0, 0, 0);
 					// NK_OIDN_MUTATION=1 : la CONTRE-EPREUVE du banc de parite (la normale liee au tampon de l'albedo :
 					// une erreur de branchement que la parite avec l'outil d'Intel doit voir)
 					const char *mu = env::GetEnvVar("NK_OIDN_MUTATION");
 					const bool mutation = mu && mu[0] == '1' && alb;
 					if (nrm)
-						e.setFilterImage(e.fil, "normal", mutation ? e.bAlb : e.bNrm, kFormatFloat3, L, H, 0, 0, 0);
-					e.setFilterImage(e.fil, "output", e.bSort, kFormatFloat3, L, H, 0, 0, 0);
-					e.setFilterBool(e.fil, "hdr", img.hdr);
-					e.setFilterBool(e.fil, "cleanAux", alb && (img.prefiltrerAux || img.auxPropres));
+						e.setFilterImage(e.thread, "normal", mutation ? e.bAlb : e.bNrm, kFormatFloat3, L, H, 0, 0, 0);
+					e.setFilterImage(e.thread, "output", e.bSort, kFormatFloat3, L, H, 0, 0, 0);
+					e.setFilterBool(e.thread, "hdr", img.hdr);
+					e.setFilterBool(e.thread, "cleanAux", alb && (img.prefiltrerAux || img.auxPropres));
 					if (ech > 0.f)
-						e.setFilterFloat(e.fil, "inputScale", ech);
-					if (img.qualite > 0)
-						e.setFilterInt(e.fil, "quality", img.qualite);
-					e.commitFilter(e.fil);
+						e.setFilterFloat(e.thread, "inputScale", ech);
+					if (img.quality > 0)
+						e.setFilterInt(e.thread, "quality", img.quality);
+					e.commitFilter(e.thread);
 					if (alb && img.prefiltrerAux)
-						e.filAlb = AuxFilter(e, "albedo", e.bAlb, L, H, img.qualite);
+						e.albedoThread = AuxFilter(e, "albedo", e.bAlb, L, H, img.quality);
 					if (nrm && img.prefiltrerAux)
-						e.filNrm = AuxFilter(e, "normal", e.bNrm, L, H, img.qualite);
-					if (Error(e, e.dev, "filtres", b) || (alb && img.prefiltrerAux && !e.filAlb) ||
-						(nrm && img.prefiltrerAux && !e.filNrm)) {
+						e.normalThread = AuxFilter(e, "normal", e.bNrm, L, H, img.quality);
+					if (Error(e, e.dev, "filtres", b) || (alb && img.prefiltrerAux && !e.albedoThread) ||
+						(nrm && img.prefiltrerAux && !e.normalThread)) {
 						if (!b->reason[0])
 							NkSnprintf(b->reason, sizeof(b->reason), "OIDN : filtre des auxiliaires non cree");
 						ReleaseFilters(e);
@@ -391,16 +391,16 @@ namespace nkentseu {
 					e.cPre = img.prefiltrerAux;
 					e.cPropres = img.auxPropres;
 					e.cHdr = img.hdr;
-					e.cQual = img.qualite;
+					e.cQual = img.quality;
 					e.cEch = ech;
 					return true;
 				}
 
 			} // namespace
 
-			bool Charger(const char **reason) {
+			bool Load(const char **reason) {
 				threading::NkScopedLock<threading::NkMutex> lock(Lock());
-				State &e = E();
+				NkOidnState &e = E();
 				const bool ok = LoadUnlocked(e);
 				if (reason)
 					*reason = ok ? nullptr : e.reason;
@@ -420,7 +420,7 @@ namespace nkentseu {
 					return false;
 				}
 				threading::NkScopedLock<threading::NkMutex> lock(Lock());
-				State &e = E();
+				NkOidnState &e = E();
 				if (!LoadUnlocked(e)) {
 					Copy(b->reason, sizeof(b->reason), e.reason);
 					return false;
@@ -438,11 +438,11 @@ namespace nkentseu {
 					e.writeBuffer(e.bAlb, 0, bytes, img.albedo);
 				if (nrm)
 					e.writeBuffer(e.bNrm, 0, bytes, img.normal);
-				if (e.filAlb)
-					e.executeFilter(e.filAlb);
-				if (e.filNrm)
-					e.executeFilter(e.filNrm);
-				e.executeFilter(e.fil);
+				if (e.albedoThread)
+					e.executeFilter(e.albedoThread);
+				if (e.normalThread)
+					e.executeFilter(e.normalThread);
+				e.executeFilter(e.thread);
 				if (Error(e, e.dev, "execution", b)) {
 					ReleaseAll(e);
 					return false;
@@ -470,20 +470,20 @@ namespace nkentseu {
 #else // plateformes sans le pont
 
 			namespace {
-				const char *const kNonBranche =
+				const char *const kNotConnected =
 					"OIDN : pont pas encore branche sur cette plateforme (Windows d'abord, 24/11/2026)";
 			}
 
-			bool Charger(const char **reason) {
+			bool Load(const char **reason) {
 				if (reason)
-					*reason = kNonBranche;
+					*reason = kNotConnected;
 				return false;
 			}
 
 			bool Debruiter(const NkDenoiseImage & /*img*/, NkDenoiseSummary *summary) {
 				if (summary) {
 					*summary = NkDenoiseSummary();
-					Copy(summary->reason, sizeof(summary->reason), kNonBranche);
+					Copy(summary->reason, sizeof(summary->reason), kNotConnected);
 				}
 				return false;
 			}

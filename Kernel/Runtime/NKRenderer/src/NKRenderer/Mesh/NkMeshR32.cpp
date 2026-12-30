@@ -78,7 +78,7 @@ namespace nkentseu {
 				return a && b && std::strcmp(a, b) == 0;
 			}
 
-			void Dire(char *out, uint32 cap, const char *fmt, ...) {
+			void Say(char *out, uint32 cap, const char *fmt, ...) {
 				if (!out || cap == 0u) {
 					return;
 				}
@@ -107,20 +107,20 @@ namespace nkentseu {
 				const bool negatif = v < 0.f;
 				const float64 a = negatif ? -(float64)v : (float64)v;
 				const uint64 millioniemes = (uint64)(a * 1000000.0 + 0.5);
-				const uint64 entier = millioniemes / 1000000u;
+				const uint64 integer = millioniemes / 1000000u;
 				const uint64 fraction = millioniemes % 1000000u;
-				std::snprintf(out, cap, "%s%llu.%06llu", negatif ? "-" : "", (unsigned long long)entier,
+				std::snprintf(out, cap, "%s%llu.%06llu", negatif ? "-" : "", (unsigned long long)integer,
 							  (unsigned long long)fraction);
 			}
 
-			void SauterEspaces(const char *&p) {
+			void SkipSpaces(const char *&p) {
 				while (*p == ' ' || *p == '\t') {
 					++p;
 				}
 			}
 
 			bool ReadReal(const char *&p, float32 &v) {
-				SauterEspaces(p);
+				SkipSpaces(p);
 				bool negatif = false;
 				if (*p == '-' || *p == '+') {
 					negatif = (*p == '-');
@@ -150,7 +150,7 @@ namespace nkentseu {
 			}
 
 			bool ReadInteger(const char *&p, uint32 &v) {
-				SauterEspaces(p);
+				SkipSpaces(p);
 				if (!(*p >= '0' && *p <= '9')) {
 					return false;
 				}
@@ -164,7 +164,7 @@ namespace nkentseu {
 			}
 
 			bool ReadName(const char *&p, char *name, uint32 cap) {
-				SauterEspaces(p);
+				SkipSpaces(p);
 				uint32 n = 0u;
 				while ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '_' ||
 					   *p == '.') {
@@ -179,7 +179,7 @@ namespace nkentseu {
 			}
 
 			bool Wait(const char *&p, const char *word) {
-				SauterEspaces(p);
+				SkipSpaces(p);
 				const uint32 n = (uint32)std::strlen(word);
 				if (std::strncmp(p, word, n) != 0) {
 					return false;
@@ -216,7 +216,7 @@ namespace nkentseu {
 				return V3(a.x + b.x, a.y + b.y, a.z + b.z);
 			}
 
-			NkVec3f Moins(const NkVec3f &a, const NkVec3f &b) {
+			NkVec3f Subtract(const NkVec3f &a, const NkVec3f &b) {
 				return V3(a.x - b.x, a.y - b.y, a.z - b.z);
 			}
 
@@ -276,18 +276,18 @@ namespace nkentseu {
 					float32 a0 = 0.f;
 					float32 a1 = 1.f;
 					/** 0..5 = +X -X +Y -Y +Z -Z */
-					int32 axe = 2;
+					int32 axis = 2;
 					float32 threshold = 0.70710678f;
 					char group[NK_R32_NAME_MAX] = {0};
 			};
 
-			bool ReadDesignation(const char *text, NkR32Designation &d, NkR32Cause &cause, char *pourquoi, uint32 cap) {
+			bool ReadDesignation(const char *text, NkR32Designation &d, NkR32Cause &cause, char *why, uint32 cap) {
 				d = NkR32Designation{};
 				const char *p = text;
-				SauterEspaces(p);
+				SkipSpaces(p);
 				if (Wait(p, "zone:") || Wait(p, "boucle:")) {
 					cause = NkR32Cause::NK_R32Cause_Designation_Pas_En_G0;
-					Dire(pourquoi, cap,
+					Say(why, cap,
 						 "`%s` : les designations par zone de visage et par boucle arrivent en G1/G4, pas en G0", text);
 					return false;
 				}
@@ -295,13 +295,13 @@ namespace nkentseu {
 				if (Wait(p, "partie:")) {
 					d.genre = NkR32Kind::NK_R32Kind_Part;
 					if (!ReadName(p, d.os, NK_R32_NAME_MAX)) {
-						Dire(pourquoi, cap, "`%s` : nom d'os attendu apres `partie:`", text);
+						Say(why, cap, "`%s` : nom d'os attendu apres `partie:`", text);
 						return false;
 					}
 				} else if (Wait(p, "groupe:")) {
 					d.genre = NkR32Kind::NK_R32Kind_Group;
 					if (!ReadName(p, d.group, NK_R32_NAME_MAX)) {
-						Dire(pourquoi, cap, "`%s` : nom de groupe attendu apres `groupe:`", text);
+						Say(why, cap, "`%s` : nom de groupe attendu apres `groupe:`", text);
 						return false;
 					}
 				} else if (Wait(p, "adresse:")) {
@@ -310,44 +310,44 @@ namespace nkentseu {
 									ReadReal(p, d.s0) && Wait(p, "..") && ReadReal(p, d.s1) && Wait(p, ",") &&
 									ReadReal(p, d.a0) && Wait(p, "..") && ReadReal(p, d.a1) && Wait(p, ")");
 					if (!lu) {
-						Dire(pourquoi, cap, "`%s` : forme attendue `adresse:(os, s0..s1, a0..a1)`", text);
+						Say(why, cap, "`%s` : forme attendue `adresse:(os, s0..s1, a0..a1)`", text);
 						return false;
 					}
 					if (d.s0 > d.s1 || d.s0 < 0.f || d.s1 > 1.f) {
-						Dire(pourquoi, cap, "`%s` : la plage de s doit etre croissante et dans [0, 1]", text);
+						Say(why, cap, "`%s` : la plage de s doit etre croissante et dans [0, 1]", text);
 						return false;
 					}
 				} else if (Wait(p, "faces:normale>")) {
 					d.genre = NkR32Kind::NK_R32Kind_Criterion;
-					SauterEspaces(p);
-					const char signe = *p;
-					const char axe = p[1];
-					if ((signe != '+' && signe != '-') || (axe != 'X' && axe != 'Y' && axe != 'Z')) {
-						Dire(pourquoi, cap, "`%s` : axe attendu (+X, -X, +Y, -Y, +Z ou -Z)", text);
+					SkipSpaces(p);
+					const char sign = *p;
+					const char axis = p[1];
+					if ((sign != '+' && sign != '-') || (axis != 'X' && axis != 'Y' && axis != 'Z')) {
+						Say(why, cap, "`%s` : axe attendu (+X, -X, +Y, -Y, +Z ou -Z)", text);
 						return false;
 					}
 					p += 2;
-					d.axe = (axe == 'X' ? 0 : (axe == 'Y' ? 2 : 4)) + (signe == '-' ? 1 : 0);
+					d.axis = (axis == 'X' ? 0 : (axis == 'Y' ? 2 : 4)) + (sign == '-' ? 1 : 0);
 					if (Wait(p, ":")) {
 						if (!ReadReal(p, d.threshold)) {
-							Dire(pourquoi, cap, "`%s` : seuil numerique attendu apres `:`", text);
+							Say(why, cap, "`%s` : seuil numerique attendu apres `:`", text);
 							return false;
 						}
 					}
 					if (Wait(p, "@partie:")) {
 						if (!ReadName(p, d.os, NK_R32_NAME_MAX)) {
-							Dire(pourquoi, cap, "`%s` : nom d'os attendu apres `@partie:`", text);
+							Say(why, cap, "`%s` : nom d'os attendu apres `@partie:`", text);
 							return false;
 						}
 					}
 				} else {
-					Dire(pourquoi, cap, "`%s` : designation inconnue (partie:, adresse:, faces:normale>, groupe:)",
+					Say(why, cap, "`%s` : designation inconnue (partie:, adresse:, faces:normale>, groupe:)",
 						 text);
 					return false;
 				}
-				SauterEspaces(p);
+				SkipSpaces(p);
 				if (*p != 0) {
-					Dire(pourquoi, cap, "`%s` : texte en trop apres la designation", text);
+					Say(why, cap, "`%s` : texte en trop apres la designation", text);
 					return false;
 				}
 				cause = NkR32Cause::NK_R32Cause_None;
@@ -358,9 +358,9 @@ namespace nkentseu {
 			// BOITES D'ADRESSE ET LIGNEE
 			// ========================================
 
-			struct NkR32Boite {
+			struct NkR32Box {
 					char os[NK_R32_NAME_MAX] = {0};
-					char osOrigine[NK_R32_NAME_MAX] = {0};
+					char originBone[NK_R32_NAME_MAX] = {0};
 					float32 s0 = 0.f;
 					float32 s1 = 1.f;
 					float32 a0 = 0.f;
@@ -377,7 +377,7 @@ namespace nkentseu {
 					NkVec3f refInstantane;
 			};
 
-			bool InArc(float32 a, const NkR32Boite &b) {
+			bool InArc(float32 a, const NkR32Box &b) {
 				if (b.isFullTurn) {
 					return true;
 				}
@@ -388,7 +388,7 @@ namespace nkentseu {
 			}
 
 			// Chevauchement d'aire positive entre deux arcs (eventuellement a cheval sur 0).
-			bool ArcsSeChevauchent(const NkR32Boite &x, const NkR32Boite &y) {
+			bool ArcsSeChevauchent(const NkR32Box &x, const NkR32Box &y) {
 				if (x.isFullTurn || y.isFullTurn) {
 					return true;
 				}
@@ -430,7 +430,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			float32 ArcLength(const NkR32Boite &b) {
+			float32 ArcLength(const NkR32Box &b) {
 				if (b.isFullTurn) {
 					return 1.f;
 				}
@@ -454,7 +454,7 @@ namespace nkentseu {
 			//    orpheline A TORT. A resolution egale, les deux regles designent
 			//    exactement les memes faces (le banc le verifie par la conversion).
 			// L'aire (en (s, a)) commune a une face et a une boite.
-			float32 AireCommune(const NkR32FaceAddress &address, const NkR32Boite &b) {
+			float32 SharedArea(const NkR32FaceAddress &address, const NkR32Box &b) {
 				const float32 rs = Recouvrement(address.s0, address.s1, b.s0, b.s1);
 				float32 ra = 0.f;
 				if (b.isFullTurn) {
@@ -468,7 +468,7 @@ namespace nkentseu {
 				return rs * ra;
 			}
 
-			bool FaceInBox(const NkR32FaceAddress &address, const NkR32Boite &b) {
+			bool FaceInBox(const NkR32FaceAddress &address, const NkR32Box &b) {
 				const float32 rs = Recouvrement(address.s0, address.s1, b.s0, b.s1);
 				float32 ra = 0.f;
 				if (b.isFullTurn) {
@@ -479,9 +479,9 @@ namespace nkentseu {
 					ra = Recouvrement(address.a0, address.a1, b.a0, 1.f) +
 						 Recouvrement(address.a0, address.a1, 0.f, b.a1);
 				}
-				const float32 aireFace = (address.s1 - address.s0) * (address.a1 - address.a0);
-				const float32 aireBoite = (b.s1 - b.s0) * ArcLength(b);
-				const float32 smallest = aireFace < aireBoite ? aireFace : aireBoite;
+				const float32 faceArea = (address.s1 - address.s0) * (address.a1 - address.a0);
+				const float32 boxArea = (b.s1 - b.s0) * ArcLength(b);
+				const float32 smallest = faceArea < boxArea ? faceArea : boxArea;
 				if (smallest <= 1e-12f) {
 					// Boite degeneree (s0 == s1) : on retombe sur le centre de la face.
 					const float32 sm = 0.5f * (address.s0 + address.s1);
@@ -492,7 +492,7 @@ namespace nkentseu {
 				return rs * ra >= 0.5f * smallest - 1e-9f;
 			}
 
-			void DecalerArc(NkR32Boite &b, float32 da) {
+			void DecalerArc(NkR32Box &b, float32 da) {
 				if (b.isFullTurn) {
 					return;
 				}
@@ -500,7 +500,7 @@ namespace nkentseu {
 				b.a1 = Tour(b.a1 + da);
 			}
 
-			const NkR32Confirmation *ChercherConfirmation(const NkR32Confirmation *c, uint32 n, const char *old,
+			const NkR32Confirmation *FindConfirmation(const NkR32Confirmation *c, uint32 n, const char *old,
 														  const char *fresh) {
 				for (uint32 i = 0u; i < n; ++i) {
 					if (Equal(c[i].old, old) && Equal(c[i].fresh, fresh)) {
@@ -513,9 +513,9 @@ namespace nkentseu {
 			// Fait traverser la lignee posterieure a l'epoque de l'operation.
 			// Rend faux quand l'operation ne doit PAS s'appliquer (orpheline ou a
 			// confirmer) ; `res` dit alors pourquoi, en toutes lettres.
-			bool TraverserLignee(const NkR32Document &doc, const NkR32Operation &op, uint32 indiceOp,
+			bool TraverserLignee(const NkR32Document &doc, const NkR32Operation &op, uint32 opIndex,
 								 const NkR32Confirmation *conf, uint32 nConf, bool checkReference,
-								 NkVector<NkR32Boite> &boites, bool &isDeferred, NkR32Result &res) {
+								 NkVector<NkR32Box> &boites, bool &isDeferred, NkR32Result &res) {
 				const int32 mute = Mutation();
 				for (uint32 k = 0u; k < (uint32)boites.Size(); ++k) {
 					boites[k].refVersion = op.refVersion;
@@ -523,36 +523,36 @@ namespace nkentseu {
 				}
 				for (uint32 i = op.epoque; i < (uint32)doc.lignee.Size(); ++i) {
 					const NkR32Lineage &l = doc.lignee[i];
-					NkVector<NkR32Boite> suivantes;
+					NkVector<NkR32Box> next;
 					for (uint32 k = 0u; k < (uint32)boites.Size(); ++k) {
-						NkR32Boite b = boites[k];
+						NkR32Box b = boites[k];
 						if (!Equal(b.os, l.a) &&
 							!(l.type == NkR32LineageType::NK_R32LineageType_Merge && Equal(b.os, l.b))) {
-							suivantes.PushBack(b);
+							next.PushBack(b);
 							continue;
 						}
 						switch (l.type) {
 							case NkR32LineageType::NK_R32LineageType_Renamed: {
-								const NkR32Confirmation *c = ChercherConfirmation(conf, nConf, l.a, l.b);
+								const NkR32Confirmation *c = FindConfirmation(conf, nConf, l.a, l.b);
 								if (!c && mute != 4) {
-									res.statut = NkR32Status::NK_R32Status_To_Confirm;
+									res.status = NkR32Status::NK_R32Status_To_Confirm;
 									res.cause = NkR32Cause::NK_R32Cause_Renommage_A_Confirmer;
-									Dire(res.message, NK_R32_MESSAGE_MAX,
+									Say(res.message, NK_R32_MESSAGE_MAX,
 										 "la retouche %u vise `%s`, renomme en `%s` : report PROPOSE, a confirmer",
-										 indiceOp, l.a, l.b);
+										 opIndex, l.a, l.b);
 									return false;
 								}
 								if (c && !c->isAccepted) {
-									res.statut = NkR32Status::NK_R32Status_Orphan;
+									res.status = NkR32Status::NK_R32Status_Orphan;
 									res.cause = NkR32Cause::NK_R32Cause_Renommage_Refuse;
-									Dire(res.message, NK_R32_MESSAGE_MAX,
+									Say(res.message, NK_R32_MESSAGE_MAX,
 										 "la retouche %u vise `%s` ; le report vers `%s` a ete REFUSE : orpheline",
-										 indiceOp, l.a, l.b);
+										 opIndex, l.a, l.b);
 									return false;
 								}
 								Copy(b.os, l.b, NK_R32_NAME_MAX);
 								isDeferred = true;
-								suivantes.PushBack(b);
+								next.PushBack(b);
 								break;
 							}
 							case NkR32LineageType::NK_R32LineageType_Cut: {
@@ -560,23 +560,23 @@ namespace nkentseu {
 								if (mute == 2) {
 									// MUTATION : le morceau du haut, s inchange.
 									Copy(b.os, l.b, NK_R32_NAME_MAX);
-									suivantes.PushBack(b);
+									next.PushBack(b);
 									break;
 								}
 								const float32 t = l.t;
 								if (b.s0 < t) {
-									NkR32Boite h = b;
+									NkR32Box h = b;
 									Copy(h.os, l.b, NK_R32_NAME_MAX);
 									h.s0 = b.s0 / t;
 									h.s1 = ((b.s1 < t) ? b.s1 : t) / t;
-									suivantes.PushBack(h);
+									next.PushBack(h);
 								}
 								if (b.s1 > t) {
-									NkR32Boite g = b;
+									NkR32Box g = b;
 									Copy(g.os, l.c, NK_R32_NAME_MAX);
 									g.s0 = (((b.s0 > t) ? b.s0 : t) - t) / (1.f - t);
 									g.s1 = (b.s1 - t) / (1.f - t);
-									suivantes.PushBack(g);
+									next.PushBack(g);
 								}
 								break;
 							}
@@ -592,7 +592,7 @@ namespace nkentseu {
 								Copy(b.os, l.c, NK_R32_NAME_MAX);
 								b.isViaMerge = true;
 								isDeferred = true;
-								suivantes.PushBack(b);
+								next.PushBack(b);
 								break;
 							}
 							case NkR32LineageType::NK_R32LineageType_Reoriented: {
@@ -601,39 +601,39 @@ namespace nkentseu {
 										// L'angle dont la reference a tourne autour de l'os. Un point a
 										// l'angle phi de l'ancienne reference est a phi - theta de la
 										// nouvelle : a' = a - theta / 2pi.
-										const NkVec3f ax = Unitaire(l.axe);
+										const NkVec3f ax = Unitaire(l.axis);
 										const NkVec3f ra =
-											Unitaire(Moins(l.refBefore, Times(ax, Scal(l.refBefore, ax))));
-										const NkVec3f rb = Unitaire(Moins(l.refAfter, Times(ax, Scal(l.refAfter, ax))));
+											Unitaire(Subtract(l.refBefore, Times(ax, Scal(l.refBefore, ax))));
+										const NkVec3f rb = Unitaire(Subtract(l.refAfter, Times(ax, Scal(l.refAfter, ax))));
 										const float32 theta = std::atan2(Scal(Vect(ra, rb), ax), Scal(ra, rb));
 										DecalerArc(b, -theta / (2.f * NK_R32_PI));
 									}
-									res.alertes = (uint8)(res.alertes | NK_R32_ALERTE_REORIENTATION);
+									res.alertes = (uint8)(res.alertes | NK_R32_WARNING_REORIENTATION);
 									isDeferred = true;
 									b.refVersion = l.versionAfter;
 									b.refInstantane = l.refAfter;
 								}
-								suivantes.PushBack(b);
+								next.PushBack(b);
 								break;
 							}
 							case NkR32LineageType::NK_R32LineageType_Removed: {
-								res.statut = NkR32Status::NK_R32Status_Orphan;
+								res.status = NkR32Status::NK_R32Status_Orphan;
 								res.cause = NkR32Cause::NK_R32Cause_OS_Disparu;
-								Dire(res.message, NK_R32_MESSAGE_MAX,
-									 "la retouche %u vise `%s`, qui a ete supprime : orpheline GARDEE", indiceOp, l.a);
+								Say(res.message, NK_R32_MESSAGE_MAX,
+									 "la retouche %u vise `%s`, qui a ete supprime : orpheline GARDEE", opIndex, l.a);
 								return false;
 							}
 						}
 					}
-					boites = suivantes;
+					boites = next;
 				}
 				for (uint32 k = 0u; k < (uint32)boites.Size(); ++k) {
 					const int32 io = doc.Find(boites[k].os);
 					if (io < 0) {
-						res.statut = NkR32Status::NK_R32Status_Orphan;
+						res.status = NkR32Status::NK_R32Status_Orphan;
 						res.cause = NkR32Cause::NK_R32Cause_OS_Disparu;
-						Dire(res.message, NK_R32_MESSAGE_MAX,
-							 "la retouche %u vise `%s`, qui n'existe plus : orpheline GARDEE", indiceOp, boites[k].os);
+						Say(res.message, NK_R32_MESSAGE_MAX,
+							 "la retouche %u vise `%s`, qui n'existe plus : orpheline GARDEE", opIndex, boites[k].os);
 						return false;
 					}
 					if (checkReference && mute != 1) {
@@ -641,13 +641,13 @@ namespace nkentseu {
 						const bool sameVersion = (o.versionReference == boites[k].refVersion);
 						const bool sameVector = NearV3(o.reference, boites[k].refInstantane, NK_R32_EPS_REFERENCE);
 						if (!sameVersion || !sameVector) {
-							res.statut = NkR32Status::NK_R32Status_Orphan;
+							res.status = NkR32Status::NK_R32Status_Orphan;
 							res.cause = NkR32Cause::NK_R32Cause_Reference_Changed_Outside_Version;
-							Dire(res.message, NK_R32_MESSAGE_MAX,
+							Say(res.message, NK_R32_MESSAGE_MAX,
 								 "la retouche %u : la reference d'orientation de `%s` a change HORS "
 								 "versionnement (gelee v%u, trouvee v%u, vecteur %s) ; reporter la placerait "
 								 "au mauvais endroit sans le dire -- REFUSE. Passer par ReorienterOs.",
-								 indiceOp, boites[k].os, boites[k].refVersion, o.versionReference,
+								 opIndex, boites[k].os, boites[k].refVersion, o.versionReference,
 								 sameVector ? "inchange" : "MODIFIE");
 							return false;
 						}
@@ -660,8 +660,8 @@ namespace nkentseu {
 			// RESOLUTION SUR LE MAILLAGE COURANT
 			// ========================================
 
-			const NkR32Origin *OrigineDe(const NkR32State &e, uint32 f) {
-				const uint32 id = e.maillage.faces[f].origine;
+			const NkR32Origin *OriginOf(const NkR32State &e, uint32 f) {
+				const uint32 id = e.mesh.faces[f].origin;
 				if (id == 0u || id > (uint32)e.origines.Size()) {
 					return nullptr;
 				}
@@ -669,22 +669,22 @@ namespace nkentseu {
 			}
 
 			const char *OsDeBase(const NkR32State &e, uint32 faceBase) {
-				const NkR32FaceAddress &address = e.peau.adresses[faceBase];
-				return e.peau.os[address.os].name;
+				const NkR32FaceAddress &address = e.skin.adresses[faceBase];
+				return e.skin.os[address.os].name;
 			}
 
-			NkVec3f AxeCritere(int32 axe) {
-				const float32 s = (axe % 2 == 0) ? 1.f : -1.f;
-				if (axe < 2) {
+			NkVec3f CriterionAxis(int32 axis) {
+				const float32 s = (axis % 2 == 0) ? 1.f : -1.f;
+				if (axis < 2) {
 					return V3(s, 0.f, 0.f);
 				}
-				if (axe < 4) {
+				if (axis < 4) {
 					return V3(0.f, s, 0.f);
 				}
 				return V3(0.f, 0.f, s);
 			}
 
-			bool BonesInBoxes(const char *os, const NkVector<NkR32Boite> &boites) {
+			bool BonesInBoxes(const char *os, const NkVector<NkR32Box> &boites) {
 				for (uint32 k = 0u; k < (uint32)boites.Size(); ++k) {
 					if (Equal(boites[k].os, os)) {
 						return true;
@@ -695,10 +695,10 @@ namespace nkentseu {
 
 			// Les faces vivantes du maillage courant que designe `d` (boites deja
 			// passees par la lignee quand elles s'appliquent).
-			bool Solve(const NkR32State &e, const NkR32Designation &d, const NkVector<NkR32Boite> &boites,
+			bool Solve(const NkR32State &e, const NkR32Designation &d, const NkVector<NkR32Box> &boites,
 					   NkVector<uint32> &faces, NkR32Cause &cause) {
 				faces.Clear();
-				const NkEditMesh &m = e.maillage;
+				const NkEditMesh &m = e.mesh;
 				if (d.genre == NkR32Kind::NK_R32Kind_Group) {
 					int32 g = -1;
 					for (uint32 i = 0u; i < (uint32)e.groups.Size(); ++i) {
@@ -722,18 +722,18 @@ namespace nkentseu {
 						}
 					}
 					for (uint32 f = 0u; f < m.FaceCount(); ++f) {
-						const uint32 id = m.faces[f].origine;
+						const uint32 id = m.faces[f].origin;
 						if (m.faces[f].alive && id != 0u && id < (uint32)within.Size() && within[id]) {
 							faces.PushBack(f);
 						}
 					}
 				} else {
-					const NkVec3f axe = AxeCritere(d.axe);
+					const NkVec3f axis = CriterionAxis(d.axis);
 					for (uint32 f = 0u; f < m.FaceCount(); ++f) {
 						if (!m.faces[f].alive) {
 							continue;
 						}
-						const NkR32Origin *o = OrigineDe(e, f);
+						const NkR32Origin *o = OriginOf(e, f);
 						if (!o) {
 							continue;
 						}
@@ -744,19 +744,19 @@ namespace nkentseu {
 							}
 						} else if (d.genre == NkR32Kind::NK_R32Kind_Criterion) {
 							const bool inRange = (d.os[0] == 0) || BonesInBoxes(osBase, boites);
-							if (inRange && Scal(m.faces[f].normal, axe) > d.threshold) {
+							if (inRange && Scal(m.faces[f].normal, axis) > d.threshold) {
 								faces.PushBack(f);
 							}
 						} else {
 							if (o->role != NkR32Role::NK_R32Role_Base) {
 								continue;
 							}
-							const NkR32FaceAddress &address = e.peau.adresses[o->faceBase];
+							const NkR32FaceAddress &address = e.skin.adresses[o->faceBase];
 							if (address.lieu != NkR32Place::NK_R32Place_Tube) {
 								continue;
 							}
 							for (uint32 k = 0u; k < (uint32)boites.Size(); ++k) {
-								const NkR32Boite &b = boites[k];
+								const NkR32Box &b = boites[k];
 								if (Equal(osBase, b.os) && FaceInBox(address, b)) {
 									faces.PushBack(f);
 									break;
@@ -778,33 +778,33 @@ namespace nkentseu {
 					NkVector<uint32> candidats;
 					NkVector<float32> aires;
 					float32 bestOne = 0.f;
-					float32 aireBoites = 0.f;
+					float32 boxesArea = 0.f;
 					for (uint32 k = 0u; k < (uint32)boites.Size(); ++k) {
-						aireBoites += (boites[k].s1 - boites[k].s0) * ArcLength(boites[k]);
+						boxesArea += (boites[k].s1 - boites[k].s0) * ArcLength(boites[k]);
 					}
 					for (uint32 f = 0u; f < m.FaceCount(); ++f) {
 						if (!m.faces[f].alive) {
 							continue;
 						}
-						const NkR32Origin *o = OrigineDe(e, f);
+						const NkR32Origin *o = OriginOf(e, f);
 						if (!o || o->role != NkR32Role::NK_R32Role_Base) {
 							continue;
 						}
-						const NkR32FaceAddress &address = e.peau.adresses[o->faceBase];
+						const NkR32FaceAddress &address = e.skin.adresses[o->faceBase];
 						if (address.lieu != NkR32Place::NK_R32Place_Tube) {
 							continue;
 						}
 						const char *osBase = OsDeBase(e, o->faceBase);
-						float32 aire = 0.f;
+						float32 area = 0.f;
 						for (uint32 k = 0u; k < (uint32)boites.Size(); ++k) {
 							if (Equal(osBase, boites[k].os)) {
-								aire += AireCommune(address, boites[k]);
+								area += SharedArea(address, boites[k]);
 							}
 						}
-						if (aire > 1e-12f) {
+						if (area > 1e-12f) {
 							candidats.PushBack(f);
-							aires.PushBack(aire);
-							bestOne = aire > bestOne ? aire : bestOne;
+							aires.PushBack(area);
+							bestOne = area > bestOne ? area : bestOne;
 						}
 					}
 					float32 couverte = 0.f;
@@ -814,7 +814,7 @@ namespace nkentseu {
 							couverte += aires[i];
 						}
 					}
-					if (couverte < 0.5f * aireBoites - 1e-9f) {
+					if (couverte < 0.5f * boxesArea - 1e-9f) {
 						faces.Clear();
 					}
 				}
@@ -826,7 +826,7 @@ namespace nkentseu {
 			}
 
 			// Boites de depart d'une designation (avant lignee).
-			void BoitesInitiales(const NkR32Designation &d, NkVector<NkR32Boite> &boites) {
+			void BoitesInitiales(const NkR32Designation &d, NkVector<NkR32Box> &boites) {
 				boites.Clear();
 				if (d.genre == NkR32Kind::NK_R32Kind_Group) {
 					return;
@@ -834,9 +834,9 @@ namespace nkentseu {
 				if (d.genre == NkR32Kind::NK_R32Kind_Criterion && d.os[0] == 0) {
 					return;
 				}
-				NkR32Boite b;
+				NkR32Box b;
 				Copy(b.os, d.os, NK_R32_NAME_MAX);
-				Copy(b.osOrigine, d.os, NK_R32_NAME_MAX);
+				Copy(b.originBone, d.os, NK_R32_NAME_MAX);
 				if (d.genre == NkR32Kind::NK_R32Kind_Address) {
 					b.s0 = d.s0;
 					b.s1 = d.s1;
@@ -897,8 +897,8 @@ namespace nkentseu {
 			NkVec3f AverageNormal(const NkEditMesh &m, const NkVector<uint32> &faces) {
 				NkVec3f n = V3(0.f, 0.f, 0.f);
 				for (uint32 k = 0u; k < (uint32)faces.Size(); ++k) {
-					const float32 aire = m.FaceArea((NkEmId)faces[k]);
-					n = Plus(n, Times(m.faces[faces[k]].normal, aire));
+					const float32 area = m.FaceArea((NkEmId)faces[k]);
+					n = Plus(n, Times(m.faces[faces[k]].normal, area));
 				}
 				return Unitaire(n);
 			}
@@ -918,7 +918,7 @@ namespace nkentseu {
 			// BOUT (les sommets neufs sont ceux que l'operation laisse selectionnes) ;
 			// les autres faces de meme origine sont les FLANCS.
 			void Identifier(NkR32State &e, const NkVector<uint8> &originalTarget, int32 op, NkVector<uint32> &bouts) {
-				NkEditMesh &m = e.maillage;
+				NkEditMesh &m = e.mesh;
 				NkVector<uint32> flancDe;
 				flancDe.Resize((uint32)originalTarget.Size());
 				for (uint32 i = 0u; i < (uint32)flancDe.Size(); ++i) {
@@ -927,7 +927,7 @@ namespace nkentseu {
 				NkVector<NkEmId> fv;
 				bouts.Clear();
 				for (uint32 f = 0u; f < m.FaceCount(); ++f) {
-					const uint32 id = m.faces[f].origine;
+					const uint32 id = m.faces[f].origin;
 					if (!m.faces[f].alive || id == 0u || id >= (uint32)originalTarget.Size() || !originalTarget[id]) {
 						continue;
 					}
@@ -940,7 +940,7 @@ namespace nkentseu {
 					}
 					if (allPicked) {
 						const uint32 nid = NewOrigin(e, id, op, NkR32Role::NK_R32Role_Bout);
-						m.faces[f].origine = nid;
+						m.faces[f].origin = nid;
 						bouts.PushBack(nid);
 						// UN GROUPE SUIT LE BOUT DE SES MEMBRES. Sans cela, extruder
 						// `groupe:g` sans renommer le resultat vidait g : la mere prend
@@ -958,7 +958,7 @@ namespace nkentseu {
 						if (flancDe[id] == 0u) {
 							flancDe[id] = NewOrigin(e, id, op, NkR32Role::NK_R32Role_Flanc);
 						}
-						m.faces[f].origine = flancDe[id];
+						m.faces[f].origin = flancDe[id];
 					}
 				}
 			}
@@ -979,9 +979,9 @@ namespace nkentseu {
 				e.groups.PushBack(g);
 			}
 
-			bool Appliquer(NkR32State &e, const NkR32Operation &op, int32 indiceOp, const NkVector<uint32> &faces,
-						   const NkVector<NkR32Frame> &reps, const NkR32Document &doc, char *pourquoi, uint32 cap) {
-				NkEditMesh &m = e.maillage;
+			bool Apply(NkR32State &e, const NkR32Operation &op, int32 opIndex, const NkVector<uint32> &faces,
+						   const NkVector<NkR32Frame> &reps, const NkR32Document &doc, char *why, uint32 cap) {
+				NkEditMesh &m = e.mesh;
 				NkVector<uint8> originalTarget;
 				originalTarget.Resize((uint32)e.origines.Size() + 1u);
 				for (uint32 i = 0u; i < (uint32)originalTarget.Size(); ++i) {
@@ -989,7 +989,7 @@ namespace nkentseu {
 				}
 				NkVector<uint32> targetOrigins;
 				for (uint32 k = 0u; k < (uint32)faces.Size(); ++k) {
-					const uint32 id = m.faces[faces[k]].origine;
+					const uint32 id = m.faces[faces[k]].origin;
 					if (id != 0u && id < (uint32)originalTarget.Size() && !originalTarget[id]) {
 						originalTarget[id] = 1u;
 						targetOrigins.PushBack(id);
@@ -1000,7 +1000,7 @@ namespace nkentseu {
 				switch (op.verbe) {
 					case NkR32Verb::NK_R32Verb_Extrude: {
 						if (!(op.value > 0.f)) {
-							Dire(pourquoi, cap,
+							Say(why, cap,
 								 "extruder demande une distance POSITIVE (un creux passe par `inserer` a "
 								 "profondeur negative)");
 							return false;
@@ -1010,14 +1010,14 @@ namespace nkentseu {
 						cmd.extrude.direction = NkExtrudeParams::NK_Direction_Region;
 						cmd.extrude.individual = false;
 						if (!cmd.Apply(m)) {
-							Dire(pourquoi, cap, "l'extrusion a echoue sur %u faces", (uint32)faces.Size());
+							Say(why, cap, "l'extrusion a echoue sur %u faces", (uint32)faces.Size());
 							return false;
 						}
 						e.logOnce.Push(cmd);
 						NkVector<uint32> bouts;
-						Identifier(e, originalTarget, indiceOp, bouts);
+						Identifier(e, originalTarget, opIndex, bouts);
 						if (bouts.Empty()) {
-							Dire(pourquoi, cap, "l'extrusion n'a laisse aucun bout identifiable");
+							Say(why, cap, "l'extrusion n'a laisse aucun bout identifiable");
 							return false;
 						}
 						SetGroup(e, op.group, bouts);
@@ -1029,14 +1029,14 @@ namespace nkentseu {
 						cmd.inset.depth = op.value2;
 						cmd.inset.individual = false;
 						if (!cmd.Apply(m)) {
-							Dire(pourquoi, cap, "l'insertion a echoue sur %u faces", (uint32)faces.Size());
+							Say(why, cap, "l'insertion a echoue sur %u faces", (uint32)faces.Size());
 							return false;
 						}
 						e.logOnce.Push(cmd);
 						NkVector<uint32> bouts;
-						Identifier(e, originalTarget, indiceOp, bouts);
+						Identifier(e, originalTarget, opIndex, bouts);
 						if (bouts.Empty()) {
-							Dire(pourquoi, cap, "l'insertion n'a laisse aucune face interieure identifiable");
+							Say(why, cap, "l'insertion n'a laisse aucune face interieure identifiable");
 							return false;
 						}
 						SetGroup(e, op.group, bouts);
@@ -1051,11 +1051,11 @@ namespace nkentseu {
 							// la bitangente. Il suit l'os quand l'os tourne ou s'allonge.
 							const NkVec3f n = AverageNormal(m, faces);
 							NkVec3f t = V3(0.f, 1.f, 0.f);
-							const NkR32Origin *o = OrigineDe(e, faces[0]);
+							const NkR32Origin *o = OriginOf(e, faces[0]);
 							if (o) {
 								const int32 io = doc.Find(OsDeBase(e, o->faceBase));
 								if (io >= 0) {
-									t = reps[(uint32)io].axe;
+									t = reps[(uint32)io].axis;
 								}
 							}
 							NkVec3f b = Unitaire(Vect(n, t));
@@ -1076,13 +1076,13 @@ namespace nkentseu {
 							c = Times(c, 1.f / (float32)cmd.selection.Size());
 							for (uint32 k = 0u; k < (uint32)deltas.Size(); ++k) {
 								const NkVec3f p = m.verts[cmd.selection[k]].pos;
-								deltas[k] = Moins(Plus(c, Times(Moins(p, c), op.value)), p);
+								deltas[k] = Subtract(Plus(c, Times(Subtract(p, c), op.value)), p);
 							}
 						}
 						cmd.op = NkMeshEditOp::NK_MeshEditOp_Move;
 						cmd.moveDeltas = deltas;
 						if (!cmd.Apply(m)) {
-							Dire(pourquoi, cap, "le deplacement n'a rien change");
+							Say(why, cap, "le deplacement n'a rien change");
 							return false;
 						}
 						m.RecomputeNormals();
@@ -1093,7 +1093,7 @@ namespace nkentseu {
 					case NkR32Verb::NK_R32Verb_Delete: {
 						cmd.op = NkMeshEditOp::NK_MeshEditOp_Delete;
 						if (!cmd.Apply(m)) {
-							Dire(pourquoi, cap, "la suppression a echoue");
+							Say(why, cap, "la suppression a echoue");
 							return false;
 						}
 						e.logOnce.Push(cmd);
@@ -1145,7 +1145,7 @@ namespace nkentseu {
 		// REPERES ET SECTIONS (publics : partages par la peau G1 et les bancs)
 		// ========================================
 
-		bool NkR32CalculerReperes(const NkR32Document &doc, NkVector<NkR32Frame> &reps, char *pourquoi, uint32 cap) {
+		bool NkR32ComputeFrames(const NkR32Document &doc, NkVector<NkR32Frame> &reps, char *why, uint32 cap) {
 			reps.Clear();
 			reps.Resize((uint32)doc.os.Size());
 			for (uint32 i = 0u; i < (uint32)doc.os.Size(); ++i) {
@@ -1161,28 +1161,28 @@ namespace nkentseu {
 						}
 					}
 					if (p < 0) {
-						Dire(pourquoi, cap, "l'os `%s` a pour parent `%s`, inconnu ou declare APRES lui", o.name,
+						Say(why, cap, "l'os `%s` a pour parent `%s`, inconnu ou declare APRES lui", o.name,
 							 o.parent);
 						return false;
 					}
 					const NkR32Frame &rp = reps[(uint32)p];
-					r.root = Plus(rp.root, Times(rp.axe, rp.length));
+					r.root = Plus(rp.root, Times(rp.axis, rp.length));
 				}
-				r.axe = Unitaire(o.direction);
-				if (Norme(r.axe) < 0.5f) {
-					Dire(pourquoi, cap, "l'os `%s` a une direction nulle", o.name);
+				r.axis = Unitaire(o.direction);
+				if (Norme(r.axis) < 0.5f) {
+					Say(why, cap, "l'os `%s` a une direction nulle", o.name);
 					return false;
 				}
 				const NkVec3f ref = Unitaire(o.reference);
-				if (Norme(ref) < 0.5f || std::fabs(Scal(ref, r.axe)) > 0.99f) {
-					Dire(pourquoi, cap,
+				if (Norme(ref) < 0.5f || std::fabs(Scal(ref, r.axis)) > 0.99f) {
+					Say(why, cap,
 						 "la reference d'orientation de `%s` est nulle ou presque parallele a l'os : a = 0 n'y "
 						 "est pas defini",
 						 o.name);
 					return false;
 				}
-				r.e1 = Unitaire(Moins(ref, Times(r.axe, Scal(ref, r.axe))));
-				r.e2 = Vect(r.axe, r.e1);
+				r.e1 = Unitaire(Subtract(ref, Times(r.axis, Scal(ref, r.axis))));
+				r.e2 = Vect(r.axis, r.e1);
 				r.length = o.length;
 				reps[i] = r;
 			}
@@ -1320,7 +1320,7 @@ namespace nkentseu {
 				if (normal) {
 					*normal = u;
 				}
-				return Plus(Plus(r.root, Times(r.axe, s * r.length)), Times(u, A));
+				return Plus(Plus(r.root, Times(r.axis, s * r.length)), Times(u, A));
 			}
 			const float32 c = std::cos(th);
 			const float32 sn = std::sin(th);
@@ -1343,7 +1343,7 @@ namespace nkentseu {
 			if (normal) {
 				*normal = Unitaire(Plus(Times(r.e1, nx), Times(r.e2, ny)));
 			}
-			return Plus(Plus(r.root, Times(r.axe, s * r.length)), Plus(Times(r.e1, x), Times(r.e2, y)));
+			return Plus(Plus(r.root, Times(r.axis, s * r.length)), Plus(Times(r.e1, x), Times(r.e2, y)));
 		}
 
 		// ========================================
@@ -1359,35 +1359,35 @@ namespace nkentseu {
 			return -1;
 		}
 
-		bool NkR32Document::AddBone(const NkR32Bone &o, char *pourquoi, uint32 cap) {
+		bool NkR32Document::AddBone(const NkR32Bone &o, char *why, uint32 cap) {
 			if (o.name[0] == 0) {
-				Dire(pourquoi, cap, "un os doit avoir un nom (c'est la cle de toute adresse)");
+				Say(why, cap, "un os doit avoir un nom (c'est la cle de toute adresse)");
 				return false;
 			}
 			if (Find(o.name) >= 0) {
-				Dire(pourquoi, cap, "l'os `%s` existe deja : un nom en double est refuse", o.name);
+				Say(why, cap, "l'os `%s` existe deja : un nom en double est refuse", o.name);
 				return false;
 			}
 			if (o.parent[0] != 0 && Find(o.parent) < 0) {
-				Dire(pourquoi, cap, "l'os `%s` a pour parent `%s`, inconnu", o.name, o.parent);
+				Say(why, cap, "l'os `%s` a pour parent `%s`, inconnu", o.name, o.parent);
 				return false;
 			}
 			if (!(o.length > 0.f) || !(o.radius0 > 0.f) || !(o.radius1 > 0.f)) {
-				Dire(pourquoi, cap, "l'os `%s` doit avoir une longueur et des rayons positifs", o.name);
+				Say(why, cap, "l'os `%s` doit avoir une longueur et des rayons positifs", o.name);
 				return false;
 			}
 			os.PushBack(o);
 			return true;
 		}
 
-		bool NkR32Document::RenommerOs(const char *old, const char *fresh, char *pourquoi, uint32 cap) {
+		bool NkR32Document::RenameBone(const char *old, const char *fresh, char *why, uint32 cap) {
 			const int32 i = Find(old);
 			if (i < 0) {
-				Dire(pourquoi, cap, "renommer : l'os `%s` n'existe pas", old);
+				Say(why, cap, "renommer : l'os `%s` n'existe pas", old);
 				return false;
 			}
 			if (!fresh || fresh[0] == 0 || Find(fresh) >= 0) {
-				Dire(pourquoi, cap, "renommer : le nom `%s` est vide ou deja pris", fresh ? fresh : "");
+				Say(why, cap, "renommer : le nom `%s` est vide ou deja pris", fresh ? fresh : "");
 				return false;
 			}
 			Copy(os[(uint32)i].name, fresh, NK_R32_NAME_MAX);
@@ -1404,19 +1404,19 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool NkR32Document::CouperOs(const char *name, float32 t, const char *top, const char *bas, char *pourquoi,
+		bool NkR32Document::SplitBone(const char *name, float32 t, const char *top, const char *bas, char *why,
 									 uint32 cap) {
 			const int32 i = Find(name);
 			if (i < 0) {
-				Dire(pourquoi, cap, "couper : l'os `%s` n'existe pas", name);
+				Say(why, cap, "couper : l'os `%s` n'existe pas", name);
 				return false;
 			}
 			if (!(t > 0.f && t < 1.f)) {
-				Dire(pourquoi, cap, "couper `%s` : t doit etre strictement entre 0 et 1", name);
+				Say(why, cap, "couper `%s` : t doit etre strictement entre 0 et 1", name);
 				return false;
 			}
 			if (Find(top) >= 0 || Find(bas) >= 0 || Equal(top, bas)) {
-				Dire(pourquoi, cap, "couper `%s` : `%s` ou `%s` existe deja", name, top, bas);
+				Say(why, cap, "couper `%s` : `%s` ou `%s` existe deja", name, top, bas);
 				return false;
 			}
 			const NkR32Bone o = os[(uint32)i];
@@ -1461,20 +1461,20 @@ namespace nkentseu {
 					}
 				}
 			}
-			NkVector<NkR32Bone> nouveaux;
+			NkVector<NkR32Bone> added;
 			for (uint32 k = 0u; k < (uint32)os.Size(); ++k) {
 				if (k == (uint32)i) {
-					nouveaux.PushBack(h);
-					nouveaux.PushBack(g);
+					added.PushBack(h);
+					added.PushBack(g);
 					continue;
 				}
 				NkR32Bone c = os[k];
 				if (Equal(c.parent, name)) {
 					Copy(c.parent, bas, NK_R32_NAME_MAX);
 				}
-				nouveaux.PushBack(c);
+				added.PushBack(c);
 			}
-			os = nouveaux;
+			os = added;
 			NkR32Lineage l;
 			l.type = NkR32LineageType::NK_R32LineageType_Cut;
 			Copy(l.a, name, NK_R32_NAME_MAX);
@@ -1485,18 +1485,18 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool NkR32Document::MergeBones(const char *top, const char *bas, const char *fresh, char *pourquoi,
+		bool NkR32Document::MergeBones(const char *top, const char *bas, const char *fresh, char *why,
 									   uint32 cap) {
 			const int32 ih = Find(top);
 			const int32 ib = Find(bas);
 			if (ih < 0 || ib < 0) {
-				Dire(pourquoi, cap, "fusionner : `%s` ou `%s` n'existe pas", top, bas);
+				Say(why, cap, "fusionner : `%s` ou `%s` n'existe pas", top, bas);
 				return false;
 			}
 			const NkR32Bone h = os[(uint32)ih];
 			const NkR32Bone g = os[(uint32)ib];
 			if (!Equal(g.parent, top)) {
-				Dire(pourquoi, cap, "fusionner : `%s` n'a pas `%s` pour parent", bas, top);
+				Say(why, cap, "fusionner : `%s` n'a pas `%s` pour parent", bas, top);
 				return false;
 			}
 			uint32 topChildren = 0u;
@@ -1506,12 +1506,12 @@ namespace nkentseu {
 				}
 			}
 			if (topChildren != 1u) {
-				Dire(pourquoi, cap, "fusionner : `%s` porte d'autres os que `%s` ; ils perdraient leur point d'attache",
+				Say(why, cap, "fusionner : `%s` porte d'autres os que `%s` ; ils perdraient leur point d'attache",
 					 top, bas);
 				return false;
 			}
 			if (h.versionReference != g.versionReference || !NearV3(h.reference, g.reference, NK_R32_EPS_REFERENCE)) {
-				Dire(pourquoi, cap,
+				Say(why, cap,
 					 "fusionner : `%s` et `%s` n'ont pas la meme reference d'orientation ; reorienter d'abord, "
 					 "EXPLICITEMENT",
 					 top, bas);
@@ -1522,30 +1522,30 @@ namespace nkentseu {
 			//    serait projetee autrement et a = 0 TOURNERAIT sans lignee ni alerte
 			//    (relecture du 29/09). Une fusion coudee est une jonction : G2.
 			if (Scal(Unitaire(h.direction), Unitaire(g.direction)) < 1.f - 1e-6f) {
-				Dire(pourquoi, cap,
+				Say(why, cap,
 					 "fusionner : `%s` et `%s` ne sont pas alignes ; a = 0 tournerait sans rien dire -- refuse en G0",
 					 top, bas);
 				return false;
 			}
 			if (h.exposant != g.exposant) {
-				Dire(pourquoi, cap, "fusionner : `%s` et `%s` n'ont pas le meme exposant de section", top, bas);
+				Say(why, cap, "fusionner : `%s` et `%s` n'ont pas le meme exposant de section", top, bas);
 				return false;
 			}
 			if (Find(fresh) >= 0 && !Equal(fresh, top) && !Equal(fresh, bas)) {
-				Dire(pourquoi, cap, "fusionner : le nom `%s` est deja pris", fresh);
+				Say(why, cap, "fusionner : le nom `%s` est deja pris", fresh);
 				return false;
 			}
 			NkVector<NkR32Frame> reps;
-			if (!NkR32CalculerReperes(*this, reps, pourquoi, cap)) {
+			if (!NkR32ComputeFrames(*this, reps, why, cap)) {
 				return false;
 			}
 			const NkR32Frame &rh = reps[(uint32)ih];
 			const NkR32Frame &rb = reps[(uint32)ib];
-			const NkVec3f end = Plus(rb.root, Times(rb.axe, rb.length));
+			const NkVec3f end = Plus(rb.root, Times(rb.axis, rb.length));
 			NkR32Bone n = h;
 			Copy(n.name, fresh, NK_R32_NAME_MAX);
-			n.direction = Unitaire(Moins(end, rh.root));
-			n.length = Norme(Moins(end, rh.root));
+			n.direction = Unitaire(Subtract(end, rh.root));
+			n.length = Norme(Subtract(end, rh.root));
 			n.radius1 = g.radius1;
 			// Le profil fusionne : les clefs des deux morceaux, ramenees au s du tout.
 			if (!h.clefs.Empty() || !g.clefs.Empty()) {
@@ -1581,22 +1581,22 @@ namespace nkentseu {
 					n.clefs.PushBack(c);
 				}
 			}
-			NkVector<NkR32Bone> nouveaux;
+			NkVector<NkR32Bone> added;
 			for (uint32 k = 0u; k < (uint32)os.Size(); ++k) {
 				if (k == (uint32)ib) {
 					continue;
 				}
 				if (k == (uint32)ih) {
-					nouveaux.PushBack(n);
+					added.PushBack(n);
 					continue;
 				}
 				NkR32Bone c = os[k];
 				if (Equal(c.parent, bas)) {
 					Copy(c.parent, fresh, NK_R32_NAME_MAX);
 				}
-				nouveaux.PushBack(c);
+				added.PushBack(c);
 			}
-			os = nouveaux;
+			os = added;
 			NkR32Lineage l;
 			l.type = NkR32LineageType::NK_R32LineageType_Merge;
 			Copy(l.a, top, NK_R32_NAME_MAX);
@@ -1607,10 +1607,10 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool NkR32Document::ReorienterOs(const char *name, const NkVec3f &newReference, char *pourquoi, uint32 cap) {
+		bool NkR32Document::ReorienterOs(const char *name, const NkVec3f &newReference, char *why, uint32 cap) {
 			const int32 i = Find(name);
 			if (i < 0) {
-				Dire(pourquoi, cap, "reorienter : l'os `%s` n'existe pas", name);
+				Say(why, cap, "reorienter : l'os `%s` n'existe pas", name);
 				return false;
 			}
 			NkR32Bone &o = os[(uint32)i];
@@ -1619,7 +1619,7 @@ namespace nkentseu {
 			Copy(l.a, name, NK_R32_NAME_MAX);
 			l.refBefore = o.reference;
 			l.refAfter = newReference;
-			l.axe = Unitaire(o.direction);
+			l.axis = Unitaire(o.direction);
 			l.versionBefore = o.versionReference;
 			l.versionAfter = o.versionReference + 1u;
 			o.reference = newReference;
@@ -1628,25 +1628,25 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool NkR32Document::SupprimerOs(const char *name, char *pourquoi, uint32 cap) {
+		bool NkR32Document::RemoveBone(const char *name, char *why, uint32 cap) {
 			const int32 i = Find(name);
 			if (i < 0) {
-				Dire(pourquoi, cap, "supprimer : l'os `%s` n'existe pas", name);
+				Say(why, cap, "supprimer : l'os `%s` n'existe pas", name);
 				return false;
 			}
 			for (uint32 k = 0u; k < (uint32)os.Size(); ++k) {
 				if (Equal(os[k].parent, name)) {
-					Dire(pourquoi, cap, "supprimer : `%s` porte encore `%s`", name, os[k].name);
+					Say(why, cap, "supprimer : `%s` porte encore `%s`", name, os[k].name);
 					return false;
 				}
 			}
-			NkVector<NkR32Bone> nouveaux;
+			NkVector<NkR32Bone> added;
 			for (uint32 k = 0u; k < (uint32)os.Size(); ++k) {
 				if (k != (uint32)i) {
-					nouveaux.PushBack(os[k]);
+					added.PushBack(os[k]);
 				}
 			}
-			os = nouveaux;
+			os = added;
 			NkR32Lineage l;
 			l.type = NkR32LineageType::NK_R32LineageType_Removed;
 			Copy(l.a, name, NK_R32_NAME_MAX);
@@ -1658,32 +1658,32 @@ namespace nkentseu {
 		// C2 — LA PEAU
 		// ========================================
 
-		bool NkR32BuildSkin(const NkR32Document &doc, NkR32Skin &out, char *pourquoi, uint32 cap) {
+		bool NkR32BuildSkin(const NkR32Document &doc, NkR32Skin &out, char *why, uint32 cap) {
 			if (doc.generateur == 2u) {
-				return NkCreatureBuildSkin(doc, out, pourquoi, cap);
+				return NkCreatureBuildSkin(doc, out, why, cap);
 			}
 			if (doc.generateur != 1u) {
-				Dire(pourquoi, cap, "generateur %u inconnu (1 = tubes G0, 2 = chaines G1)", doc.generateur);
+				Say(why, cap, "generateur %u inconnu (1 = tubes G0, 2 = chaines G1)", doc.generateur);
 				return false;
 			}
-			out.maillage.Clear();
+			out.mesh.Clear();
 			out.adresses.Clear();
-			out.sommets.Clear();
+			out.vertices.Clear();
 			out.os = doc.os;
 			if (doc.anneaux < 4u || (doc.anneaux % 2u) != 0u) {
-				Dire(pourquoi, cap, "anneaux = %u : il faut un nombre PAIR et au moins 4 (04 §5.4)", doc.anneaux);
+				Say(why, cap, "anneaux = %u : il faut un nombre PAIR et au moins 4 (04 §5.4)", doc.anneaux);
 				return false;
 			}
-			if (!(doc.densite > 0.f)) {
-				Dire(pourquoi, cap, "densite nulle : aucun anneau le long des os");
+			if (!(doc.density > 0.f)) {
+				Say(why, cap, "densite nulle : aucun anneau le long des os");
 				return false;
 			}
 			if (doc.os.Empty()) {
-				Dire(pourquoi, cap, "aucun os : pas de peau");
+				Say(why, cap, "aucun os : pas de peau");
 				return false;
 			}
 			NkVector<NkR32Frame> reps;
-			if (!NkR32CalculerReperes(doc, reps, pourquoi, cap)) {
+			if (!NkR32ComputeFrames(doc, reps, why, cap)) {
 				return false;
 			}
 			const uint32 M = doc.anneaux;
@@ -1695,27 +1695,27 @@ namespace nkentseu {
 			//    reference, meme rayon au joint, enfant UNIQUE : c'est le cas d'une
 			//    coupe, pas celui d'une articulation (qui est une jonction, G2).
 			NkVector<int32> prolonge;
-			NkVector<uint32> enfants;
+			NkVector<uint32> children;
 			prolonge.Resize((uint32)doc.os.Size());
-			enfants.Resize((uint32)doc.os.Size());
+			children.Resize((uint32)doc.os.Size());
 			for (uint32 io = 0u; io < (uint32)doc.os.Size(); ++io) {
 				prolonge[io] = -1;
-				enfants[io] = 0u;
+				children[io] = 0u;
 			}
 			for (uint32 io = 0u; io < (uint32)doc.os.Size(); ++io) {
 				const int32 p = doc.Find(doc.os[io].parent);
 				if (p >= 0) {
-					enfants[(uint32)p] += 1u;
+					children[(uint32)p] += 1u;
 				}
 			}
 			for (uint32 io = 0u; io < (uint32)doc.os.Size(); ++io) {
 				const int32 p = doc.Find(doc.os[io].parent);
-				if (p < 0 || enfants[(uint32)p] != 1u) {
+				if (p < 0 || children[(uint32)p] != 1u) {
 					continue;
 				}
 				const NkR32Frame &rp = reps[(uint32)p];
 				const NkR32Frame &rc = reps[io];
-				const bool sameAxis = Scal(rp.axe, rc.axe) > 1.f - 1e-6f;
+				const bool sameAxis = Scal(rp.axis, rc.axis) > 1.f - 1e-6f;
 				const bool sameRef = NearV3(rp.e1, rc.e1, 1e-6f);
 				float32 ap = 0.f;
 				float32 bp = 0.f;
@@ -1741,14 +1741,14 @@ namespace nkentseu {
 			}
 			NkVector<uint32> lastRing;
 			lastRing.Resize((uint32)doc.os.Size());
-			NkVector<NkVertex3D> sommets;
+			NkVector<NkVertex3D> vertices;
 			NkVector<uint32> begin;
-			NkVector<uint32> boucles;
+			NkVector<uint32> loops;
 			NkVector<NkEditMesh::FaceAttrib> attribs;
 			begin.PushBack(0u);
 			for (uint32 io = 0u; io < (uint32)doc.os.Size(); ++io) {
 				const NkR32Frame &r = reps[io];
-				uint32 pas = (uint32)(r.length * doc.densite + 0.5f);
+				uint32 pas = (uint32)(r.length * doc.density + 0.5f);
 				if (pas < 1u) {
 					pas = 1u;
 				}
@@ -1756,13 +1756,13 @@ namespace nkentseu {
 				const bool partage = prolonge[io] >= 0;
 				// Indice du sommet (i, j) : l'anneau 0 d'un os qui prolonge son parent
 				// EST le dernier anneau du parent.
-				const uint32 premier = (uint32)sommets.Size();
-				const uint32 ring0 = partage ? lastRing[(uint32)prolonge[io]] : premier;
-				auto indice = [&](uint32 i, uint32 j) -> uint32 {
+				const uint32 first = (uint32)vertices.Size();
+				const uint32 ring0 = partage ? lastRing[(uint32)prolonge[io]] : first;
+				auto index = [&](uint32 i, uint32 j) -> uint32 {
 					if (i == 0u) {
 						return ring0 + j;
 					}
-					return premier + (partage ? (i - 1u) : i) * M + j;
+					return first + (partage ? (i - 1u) : i) * M + j;
 				};
 				for (uint32 i = partage ? 1u : 0u; i < nAnneaux; ++i) {
 					const float32 s = (float32)i / (float32)pas;
@@ -1772,11 +1772,11 @@ namespace nkentseu {
 						NkVertex3D v{};
 						v.pos = NkR32PointSection(r, doc.os[io], s, a, &radial);
 						v.normal = radial;
-						v.tangent = r.axe;
+						v.tangent = r.axis;
 						v.uv = NkVec2f{a, s};
 						v.uv2 = NkVec2f{a, s};
 						v.color = 0xFFFFFFFFu;
-						sommets.PushBack(v);
+						vertices.PushBack(v);
 					}
 				}
 				// Tube : l'ordre (i,j) (i+1,j) (i+1,j+1) (i,j+1) donne une normale
@@ -1788,11 +1788,11 @@ namespace nkentseu {
 				for (uint32 i = 0u; i < pas; ++i) {
 					for (uint32 j = 0u; j < M; ++j) {
 						const uint32 j1 = (j + 1u) % M;
-						boucles.PushBack(indice(i, j));
-						boucles.PushBack(indice(i + 1u, j));
-						boucles.PushBack(indice(i + 1u, j1));
-						boucles.PushBack(indice(i, j1));
-						begin.PushBack((uint32)boucles.Size());
+						loops.PushBack(index(i, j));
+						loops.PushBack(index(i + 1u, j));
+						loops.PushBack(index(i + 1u, j1));
+						loops.PushBack(index(i, j1));
+						begin.PushBack((uint32)loops.Size());
 						NkR32FaceAddress address;
 						address.os = (uint16)io;
 						address.lieu = NkR32Place::NK_R32Place_Tube;
@@ -1803,14 +1803,14 @@ namespace nkentseu {
 						out.adresses.PushBack(address);
 					}
 				}
-				lastRing[io] = indice(pas, 0u);
+				lastRing[io] = index(pas, 0u);
 				// Les deux bouts : un n-gone chacun (G1 les remplacera par des capuchons
 				// en quads) -- sauf au joint d'une chaine droite, ou il n'y a pas de bout.
 				if (!partage) {
 					for (uint32 j = 0u; j < M; ++j) {
-						boucles.PushBack(indice(0u, j));
+						loops.PushBack(index(0u, j));
 					}
-					begin.PushBack((uint32)boucles.Size());
+					begin.PushBack((uint32)loops.Size());
 					NkR32FaceAddress address;
 					address.os = (uint16)io;
 					address.lieu = NkR32Place::NK_R32Place_Start_End;
@@ -1819,9 +1819,9 @@ namespace nkentseu {
 				}
 				if (!isExtended[io]) {
 					for (uint32 j = 0u; j < M; ++j) {
-						boucles.PushBack(indice(pas, M - 1u - j));
+						loops.PushBack(index(pas, M - 1u - j));
 					}
-					begin.PushBack((uint32)boucles.Size());
+					begin.PushBack((uint32)loops.Size());
 					NkR32FaceAddress address;
 					address.os = (uint16)io;
 					address.lieu = NkR32Place::NK_R32Place_Far_End;
@@ -1835,19 +1835,19 @@ namespace nkentseu {
 			attribs.Resize(nFaces);
 			for (uint32 f = 0u; f < nFaces; ++f) {
 				attribs[f] = NkEditMesh::FaceAttrib{};
-				attribs[f].origine = f + 1u;
+				attribs[f].origin = f + 1u;
 			}
-			out.maillage.BuildFromPolygons(sommets.Data(), (uint32)sommets.Size(), begin.Data(), nFaces, boucles.Data(),
+			out.mesh.BuildFromPolygons(vertices.Data(), (uint32)vertices.Size(), begin.Data(), nFaces, loops.Data(),
 										   attribs.Data());
-			out.maillage.RecomputeNormals();
-			if (out.maillage.FaceCount() != nFaces) {
-				Dire(pourquoi, cap, "BuildFromPolygons a rendu %u faces pour %u : l'adresse f -> f+1 ne tient plus",
-					 out.maillage.FaceCount(), nFaces);
+			out.mesh.RecomputeNormals();
+			if (out.mesh.FaceCount() != nFaces) {
+				Say(why, cap, "BuildFromPolygons a rendu %u faces pour %u : l'adresse f -> f+1 ne tient plus",
+					 out.mesh.FaceCount(), nFaces);
 				return false;
 			}
 			for (uint32 f = 0u; f < nFaces; ++f) {
-				if (out.maillage.faces[f].origine != f + 1u) {
-					Dire(pourquoi, cap, "la face %u ne porte pas son origine : l'ordre des faces a change", f);
+				if (out.mesh.faces[f].origin != f + 1u) {
+					Say(why, cap, "la face %u ne porte pas son origine : l'ordre des faces a change", f);
 					return false;
 				}
 			}
@@ -1857,8 +1857,8 @@ namespace nkentseu {
 		bool NkR32PointAnalytique(const NkR32Document &doc, const char *os, float32 s, float32 a, NkVec3f &point,
 								  NkVec3f &normal, float32 *radius) {
 			NkVector<NkR32Frame> reps;
-			char pourquoi[NK_R32_MESSAGE_MAX];
-			if (!NkR32CalculerReperes(doc, reps, pourquoi, NK_R32_MESSAGE_MAX)) {
+			char why[NK_R32_MESSAGE_MAX];
+			if (!NkR32ComputeFrames(doc, reps, why, NK_R32_MESSAGE_MAX)) {
 				return false;
 			}
 			const int32 i = doc.Find(os);
@@ -1870,7 +1870,7 @@ namespace nkentseu {
 			if (radius) {
 				// Distance a l'axe DANS LA DIRECTION a : c'est le rayon qu'un point de
 				// peau a en (s, a), cercle ou superellipse.
-				const NkVec3f v = Moins(point, Plus(r.root, Times(r.axe, s * r.length)));
+				const NkVec3f v = Subtract(point, Plus(r.root, Times(r.axis, s * r.length)));
 				*radius = Norme(v);
 			}
 			return true;
@@ -1879,8 +1879,8 @@ namespace nkentseu {
 		bool NkR32Projeter(const NkR32Document &doc, const char *os, const NkVec3f &p, float32 &s, float32 &a,
 						   float32 &rho) {
 			NkVector<NkR32Frame> reps;
-			char pourquoi[NK_R32_MESSAGE_MAX];
-			if (!NkR32CalculerReperes(doc, reps, pourquoi, NK_R32_MESSAGE_MAX)) {
+			char why[NK_R32_MESSAGE_MAX];
+			if (!NkR32ComputeFrames(doc, reps, why, NK_R32_MESSAGE_MAX)) {
 				return false;
 			}
 			const int32 i = doc.Find(os);
@@ -1888,10 +1888,10 @@ namespace nkentseu {
 				return false;
 			}
 			const NkR32Frame &r = reps[(uint32)i];
-			const NkVec3f v = Moins(p, r.root);
-			const float32 le = Scal(v, r.axe);
+			const NkVec3f v = Subtract(p, r.root);
+			const float32 le = Scal(v, r.axis);
 			s = le / r.length;
-			const NkVec3f radial = Moins(v, Times(r.axe, le));
+			const NkVec3f radial = Subtract(v, Times(r.axis, le));
 			rho = Norme(radial);
 			// Le parametre theta de la superellipse sur ce rayon (invariant par
 			// homothetie), puis la fraction de perimetre -- l'inverse exact de
@@ -1914,10 +1914,10 @@ namespace nkentseu {
 		// C3 — LA PILE
 		// ========================================
 
-		bool NkR32Stack::Add(const NkR32Document &doc, const NkR32Operation &op, char *pourquoi, uint32 cap) {
+		bool NkR32Stack::Add(const NkR32Document &doc, const NkR32Operation &op, char *why, uint32 cap) {
 			NkR32Designation d;
 			NkR32Cause cause = NkR32Cause::NK_R32Cause_None;
-			if (!ReadDesignation(op.target, d, cause, pourquoi, cap)) {
+			if (!ReadDesignation(op.target, d, cause, why, cap)) {
 				if (cause != NkR32Cause::NK_R32Cause_Designation_Pas_En_G0) {
 					return false;
 				}
@@ -1929,7 +1929,7 @@ namespace nkentseu {
 			if (cause == NkR32Cause::NK_R32Cause_None && d.genre == NkR32Kind::NK_R32Kind_Address) {
 				const int32 i = doc.Find(d.os);
 				if (i < 0) {
-					Dire(pourquoi, cap, "`%s` : l'os `%s` n'existe pas dans le document", op.target, d.os);
+					Say(why, cap, "`%s` : l'os `%s` n'existe pas dans le document", op.target, d.os);
 					return false;
 				}
 				o.refVersion = doc.os[(uint32)i].versionReference;
@@ -1965,13 +1965,13 @@ namespace nkentseu {
 			}
 		}
 
-		bool NkR32StackRead(const char *text, NkR32Stack &p, char *pourquoi, uint32 cap) {
+		bool NkR32StackRead(const char *text, NkR32Stack &p, char *why, uint32 cap) {
 			p.ops.Clear();
 			const char *c = text;
-			uint32 numero = 0u;
+			uint32 number = 0u;
 			while (c && *c) {
-				++numero;
-				SauterEspaces(c);
+				++number;
+				SkipSpaces(c);
 				if (*c == '\n') {
 					++c;
 					continue;
@@ -2024,7 +2024,7 @@ namespace nkentseu {
 				}
 				lu = lu && Wait(c, "cible=");
 				if (!lu) {
-					Dire(pourquoi, cap, "pile, ligne %u : forme non reconnue", numero);
+					Say(why, cap, "pile, ligne %u : forme non reconnue", number);
 					return false;
 				}
 				uint32 n = 0u;
@@ -2052,20 +2052,20 @@ namespace nkentseu {
 		// ========================================
 
 		bool NkR32Rejouer(const NkR32Document &doc, const NkR32Stack &stack, const NkR32Confirmation *confirmations,
-						  uint32 nbConfirmations, NkR32State &out, char *pourquoi, uint32 cap) {
+						  uint32 nbConfirmations, NkR32State &out, char *why, uint32 cap) {
 			out.origines.Clear();
 			out.groups.Clear();
 			out.resultats.Clear();
 			out.logOnce.Clear();
-			if (!NkR32BuildSkin(doc, out.peau, pourquoi, cap)) {
+			if (!NkR32BuildSkin(doc, out.skin, why, cap)) {
 				return false;
 			}
 			NkVector<NkR32Frame> reps;
-			if (!NkR32CalculerReperes(doc, reps, pourquoi, cap)) {
+			if (!NkR32ComputeFrames(doc, reps, why, cap)) {
 				return false;
 			}
-			out.maillage = out.peau.maillage;
-			for (uint32 f = 0u; f < (uint32)out.peau.adresses.Size(); ++f) {
+			out.mesh = out.skin.mesh;
+			for (uint32 f = 0u; f < (uint32)out.skin.adresses.Size(); ++f) {
 				NkR32Origin o;
 				o.faceBase = f;
 				out.origines.PushBack(o);
@@ -2083,29 +2083,29 @@ namespace nkentseu {
 			NkVector<uint32> alreadyOp;	  // l'operation qui visait chacune
 			NkVector<uint8> alreadyMerged;
 			NkVector<uint32> nameOriginSet; // indice dans originNames
-			NkVector<NkR32Boite> originNames;
+			NkVector<NkR32Box> originNames;
 			for (uint32 k = 0u; k < (uint32)stack.ops.Size(); ++k) {
 				const NkR32Operation &op = stack.ops[k];
 				NkR32Result res;
 				if (isInterrupted) {
-					res.statut = NkR32Status::NK_R32Status_Orphan;
+					res.status = NkR32Status::NK_R32Status_Orphan;
 					res.cause = NkR32Cause::NK_R32Cause_Rejeu_Interrompu;
-					Dire(res.message, NK_R32_MESSAGE_MAX, "la retouche %u n'a pas ete rejouee (rejeu interrompu)", k);
+					Say(res.message, NK_R32_MESSAGE_MAX, "la retouche %u n'a pas ete rejouee (rejeu interrompu)", k);
 					out.resultats.PushBack(res);
 					continue;
 				}
-				out.maillage.RecomputeNormals();
+				out.mesh.RecomputeNormals();
 				NkR32Designation d;
 				NkR32Cause cause = NkR32Cause::NK_R32Cause_None;
 				char reason[NK_R32_MESSAGE_MAX];
 				reason[0] = 0;
 				bool isApplicable = ReadDesignation(op.target, d, cause, reason, NK_R32_MESSAGE_MAX);
 				if (!isApplicable) {
-					res.statut = NkR32Status::NK_R32Status_Orphan;
+					res.status = NkR32Status::NK_R32Status_Orphan;
 					res.cause = cause;
-					Dire(res.message, NK_R32_MESSAGE_MAX, "la retouche %u : %s", k, reason);
+					Say(res.message, NK_R32_MESSAGE_MAX, "la retouche %u : %s", k, reason);
 				}
-				NkVector<NkR32Boite> boites;
+				NkVector<NkR32Box> boites;
 				bool isDeferred = false;
 				if (isApplicable) {
 					BoitesInitiales(d, boites);
@@ -2118,13 +2118,13 @@ namespace nkentseu {
 					NkR32Cause c2 = NkR32Cause::NK_R32Cause_None;
 					if (!Solve(out, d, boites, faces, c2)) {
 						isApplicable = false;
-						res.statut = NkR32Status::NK_R32Status_Orphan;
+						res.status = NkR32Status::NK_R32Status_Orphan;
 						res.cause = c2;
 						if (c2 == NkR32Cause::NK_R32Cause_Unknown_Group) {
-							Dire(res.message, NK_R32_MESSAGE_MAX,
+							Say(res.message, NK_R32_MESSAGE_MAX,
 								 "la retouche %u vise le groupe `%s`, qu'aucune operation n'a produit", k, d.group);
 						} else {
-							Dire(res.message, NK_R32_MESSAGE_MAX,
+							Say(res.message, NK_R32_MESSAGE_MAX,
 								 "la retouche %u : `%s` ne designe AUCUNE face sur ce maillage", k, op.target);
 						}
 					}
@@ -2132,27 +2132,27 @@ namespace nkentseu {
 				NkVector<uint32> baseVisees;
 				if (isApplicable) {
 					for (uint32 f = 0u; f < (uint32)faces.Size(); ++f) {
-						const NkR32Origin *o = OrigineDe(out, faces[f]);
+						const NkR32Origin *o = OriginOf(out, faces[f]);
 						if (o && o->role == NkR32Role::NK_R32Role_Base) {
 							baseVisees.PushBack(o->faceBase);
 						}
 					}
 				}
 				if (isApplicable) {
-					if (!Appliquer(out, op, (int32)k, faces, reps, doc, reason, NK_R32_MESSAGE_MAX)) {
+					if (!Apply(out, op, (int32)k, faces, reps, doc, reason, NK_R32_MESSAGE_MAX)) {
 						isApplicable = false;
-						res.statut = NkR32Status::NK_R32Status_Orphan;
+						res.status = NkR32Status::NK_R32Status_Orphan;
 						res.cause = NkR32Cause::NK_R32Cause_Operation_Echouee;
-						Dire(res.message, NK_R32_MESSAGE_MAX, "la retouche %u : %s", k, reason);
+						Say(res.message, NK_R32_MESSAGE_MAX, "la retouche %u : %s", k, reason);
 					}
 				}
 				if (isApplicable) {
-					res.statut = isDeferred ? NkR32Status::NK_R32Status_Postponed : NkR32Status::NK_R32Status_Applied;
+					res.status = isDeferred ? NkR32Status::NK_R32Status_Postponed : NkR32Status::NK_R32Status_Applied;
 					res.cause = NkR32Cause::NK_R32Cause_None;
 					res.facesVisees = (uint32)faces.Size();
-					Dire(res.message, NK_R32_MESSAGE_MAX, "la retouche %u : %s sur %u faces", k,
+					Say(res.message, NK_R32_MESSAGE_MAX, "la retouche %u : %s sur %u faces", k,
 						 isDeferred ? "REPORTEE" : "appliquee", res.facesVisees);
-					if (res.alertes & NK_R32_ALERTE_REORIENTATION) {
+					if (res.alertes & NK_R32_WARNING_REORIENTATION) {
 						Add(res.message, NK_R32_MESSAGE_MAX,
 							" -- ATTENTION : la reference d'orientation a ete reorientee (versionnee), a verifier");
 					}
@@ -2161,14 +2161,14 @@ namespace nkentseu {
 						for (uint32 b = 0u; b < (uint32)boites.Size(); ++b) {
 							viaFusion = viaFusion || boites[b].isViaMerge;
 						}
-						NkR32Boite name;
-						Copy(name.osOrigine, boites[0].osOrigine, NK_R32_NAME_MAX);
+						NkR32Box name;
+						Copy(name.originBone, boites[0].originBone, NK_R32_NAME_MAX);
 						originNames.PushBack(name);
 						const uint32 iName = (uint32)originNames.Size() - 1u;
 						NkVector<uint32> already; // operations deja signalees pour celle-ci
 						for (uint32 q = 0u; q < (uint32)hasBaseFace.Size(); ++q) {
 							const bool fusion = viaFusion || alreadyMerged[q] != 0u;
-							const bool otherBone = !Equal(originNames[nameOriginSet[q]].osOrigine, name.osOrigine);
+							const bool otherBone = !Equal(originNames[nameOriginSet[q]].originBone, name.originBone);
 							if (!fusion || !otherBone) {
 								continue;
 							}
@@ -2185,13 +2185,13 @@ namespace nkentseu {
 							}
 							already.PushBack(alreadyOp[q]);
 							char note[96];
-							res.alertes = (uint8)(res.alertes | NK_R32_ALERTE_COLLISION);
-							Dire(note, 96u, " -- COLLISION avec la retouche %u apres fusion", alreadyOp[q]);
+							res.alertes = (uint8)(res.alertes | NK_R32_WARNING_COLLISION);
+							Say(note, 96u, " -- COLLISION avec la retouche %u apres fusion", alreadyOp[q]);
 							Add(res.message, NK_R32_MESSAGE_MAX, note);
 							NkR32Result &other = out.resultats[alreadyOp[q]];
-							if (!(other.alertes & NK_R32_ALERTE_COLLISION)) {
-								other.alertes = (uint8)(other.alertes | NK_R32_ALERTE_COLLISION);
-								Dire(note, 96u, " -- COLLISION avec la retouche %u apres fusion", k);
+							if (!(other.alertes & NK_R32_WARNING_COLLISION)) {
+								other.alertes = (uint8)(other.alertes | NK_R32_WARNING_COLLISION);
+								Say(note, 96u, " -- COLLISION avec la retouche %u apres fusion", k);
 								Add(other.message, NK_R32_MESSAGE_MAX, note);
 							}
 						}
@@ -2207,7 +2207,7 @@ namespace nkentseu {
 				}
 				out.resultats.PushBack(res);
 			}
-			out.maillage.RecomputeNormals();
+			out.mesh.RecomputeNormals();
 			return true;
 		}
 
@@ -2215,13 +2215,13 @@ namespace nkentseu {
 		// SELECTION LIBRE -> ADRESSE
 		// ========================================
 
-		bool NkR32ConvertirSelection(const NkR32State &state, const uint8 *faceSel, uint32 nbFaces, char *outTarget,
-									 uint32 targetCap, char *pourquoi, uint32 cap) {
+		bool NkR32ConvertSelection(const NkR32State &state, const uint8 *faceSel, uint32 nbFaces, char *outTarget,
+									 uint32 targetCap, char *why, uint32 cap) {
 			if (!faceSel || !outTarget) {
-				Dire(pourquoi, cap, "selection absente");
+				Say(why, cap, "selection absente");
 				return false;
 			}
-			const NkEditMesh &m = state.maillage;
+			const NkEditMesh &m = state.mesh;
 			int32 os = -1;
 			float32 s0 = 1.f;
 			float32 s1 = 0.f;
@@ -2236,19 +2236,19 @@ namespace nkentseu {
 				if (!faceSel[f] || !m.faces[f].alive) {
 					continue;
 				}
-				const NkR32Origin *o = OrigineDe(state, f);
+				const NkR32Origin *o = OriginOf(state, f);
 				if (!o || o->role != NkR32Role::NK_R32Role_Base) {
-					Dire(pourquoi, cap,
+					Say(why, cap,
 						 "la face %u n'est pas une face d'origine de la peau : la viser par `groupe:` ou `faces:`", f);
 					return false;
 				}
-				const NkR32FaceAddress &address = state.peau.adresses[o->faceBase];
+				const NkR32FaceAddress &address = state.skin.adresses[o->faceBase];
 				if (address.lieu != NkR32Place::NK_R32Place_Tube) {
-					Dire(pourquoi, cap, "la face %u ferme un bout d'os : G0 ne sait pas l'adresser", f);
+					Say(why, cap, "la face %u ferme un bout d'os : G0 ne sait pas l'adresser", f);
 					return false;
 				}
 				if (os >= 0 && (int32)address.os != os) {
-					Dire(pourquoi, cap,
+					Say(why, cap,
 						 "la selection couvre plusieurs os : une adresse par os (en faire deux retouches)");
 					return false;
 				}
@@ -2260,7 +2260,7 @@ namespace nkentseu {
 				++choisies;
 			}
 			if (choisies == 0u) {
-				Dire(pourquoi, cap, "selection vide");
+				Say(why, cap, "selection vide");
 				return false;
 			}
 			// L'arc le plus court qui couvre la selection : le complement du plus
@@ -2306,14 +2306,14 @@ namespace nkentseu {
 			WriteReal(e[1], 40u, s1);
 			WriteReal(e[2], 40u, a0);
 			WriteReal(e[3], 40u, a1);
-			Dire(outTarget, targetCap, "adresse:(%s, %s..%s, %s..%s)", state.peau.os[(uint32)os].name, e[0], e[1], e[2],
+			Say(outTarget, targetCap, "adresse:(%s, %s..%s, %s..%s)", state.skin.os[(uint32)os].name, e[0], e[1], e[2],
 				 e[3]);
 			// LA BOITE DOIT ETRE LA SELECTION, ni plus ni moins : sinon la retouche
 			// rejouee viserait AUTRE CHOSE que ce que la main a choisi.
 			NkVector<uint32> faces;
 			char reason[NK_R32_MESSAGE_MAX];
 			if (!NkR32Designer(state, outTarget, faces, reason, NK_R32_MESSAGE_MAX)) {
-				Dire(pourquoi, cap, "conversion : %s", reason);
+				Say(why, cap, "conversion : %s", reason);
 				return false;
 			}
 			bool identique = ((uint32)faces.Size() == choisies);
@@ -2323,7 +2323,7 @@ namespace nkentseu {
 				}
 			}
 			if (!identique) {
-				Dire(pourquoi, cap,
+				Say(why, cap,
 					 "la selection (%u faces) n'est pas une boite en (s, a) : sa boite en couvre %u. G0 ne la "
 					 "convertit pas sans en changer le sens",
 					 choisies, (uint32)faces.Size());
@@ -2332,17 +2332,17 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool NkR32Designer(const NkR32State &state, const char *target, NkVector<uint32> &faces, char *pourquoi,
+		bool NkR32Designer(const NkR32State &state, const char *target, NkVector<uint32> &faces, char *why,
 						   uint32 cap) {
 			NkR32Designation d;
 			NkR32Cause cause = NkR32Cause::NK_R32Cause_None;
-			if (!ReadDesignation(target, d, cause, pourquoi, cap)) {
+			if (!ReadDesignation(target, d, cause, why, cap)) {
 				return false;
 			}
-			NkVector<NkR32Boite> boites;
+			NkVector<NkR32Box> boites;
 			BoitesInitiales(d, boites);
 			if (!Solve(state, d, boites, faces, cause)) {
-				Dire(pourquoi, cap, "`%s` : %s", target, NkR32CauseName(cause));
+				Say(why, cap, "`%s` : %s", target, NkR32CauseName(cause));
 				return false;
 			}
 			return true;
@@ -2351,8 +2351,8 @@ namespace nkentseu {
 		uint64 NkR32Fingerprint(const NkEditMesh &m) {
 			NkVector<NkVertex3D> v;
 			NkVector<uint32> begin;
-			NkVector<uint32> boucles;
-			m.ToPolygons(v, begin, boucles);
+			NkVector<uint32> loops;
+			m.ToPolygons(v, begin, loops);
 			uint64 h = 1469598103934665603ull;
 			auto blend = [&h](uint32 x) {
 				for (uint32 i = 0u; i < 4u; ++i) {
@@ -2374,8 +2374,8 @@ namespace nkentseu {
 			for (uint32 i = 0u; i < (uint32)begin.Size(); ++i) {
 				blend(begin[i]);
 			}
-			for (uint32 i = 0u; i < (uint32)boucles.Size(); ++i) {
-				blend(boucles[i]);
+			for (uint32 i = 0u; i < (uint32)loops.Size(); ++i) {
+				blend(loops[i]);
 			}
 			return h;
 		}

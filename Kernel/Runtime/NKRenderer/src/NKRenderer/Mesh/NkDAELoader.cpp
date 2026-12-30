@@ -30,27 +30,27 @@ namespace nkentseu {
 			}
 
 			// ── Mini DOM XML ─────────────────────────────────────────────────
-			struct XmlAttr {
+			struct NkXmlAttr {
 					NkString name, value;
 			};
 
-			struct XmlNode {
+			struct NkXmlNode {
 					NkString name;
-					NkVector<XmlAttr> attrs;
+					NkVector<NkXmlAttr> attrs;
 					NkString text;
-					NkVector<XmlNode> children;
+					NkVector<NkXmlNode> children;
 
 					const NkString *Attr(const char *n) const {
 						for (uint32 i = 0; i < (uint32)attrs.Size(); ++i)
-							if (attrs[(NkVector<XmlAttr>::SizeType)i].name == NkString(n))
-								return &attrs[(NkVector<XmlAttr>::SizeType)i].value;
+							if (attrs[(NkVector<NkXmlAttr>::SizeType)i].name == NkString(n))
+								return &attrs[(NkVector<NkXmlAttr>::SizeType)i].value;
 						return nullptr;
 					}
 
-					const XmlNode *Child(const char *n) const {
+					const NkXmlNode *Child(const char *n) const {
 						for (uint32 i = 0; i < (uint32)children.Size(); ++i)
-							if (children[(NkVector<XmlNode>::SizeType)i].name == NkString(n))
-								return &children[(NkVector<XmlNode>::SizeType)i];
+							if (children[(NkVector<NkXmlNode>::SizeType)i].name == NkString(n))
+								return &children[(NkVector<NkXmlNode>::SizeType)i];
 						return nullptr;
 					}
 			};
@@ -61,7 +61,7 @@ namespace nkentseu {
 			}
 
 			// Parse l'element a partir de p (qui pointe juste APRES le '<').
-			bool ParseElement(const char *&p, const char *end, XmlNode &node);
+			bool ParseElement(const char *&p, const char *end, NkXmlNode &node);
 
 			// Saute commentaires/PI/doctype au point courant ('<' deja vu si besoin).
 			// Retourne true si quelque chose a ete saute.
@@ -84,7 +84,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			bool ParseElement(const char *&p, const char *end, XmlNode &node) {
+			bool ParseElement(const char *&p, const char *end, NkXmlNode &node) {
 				// nom
 				const char *s = p;
 				while (p < end && IsNameChar(*p))
@@ -103,7 +103,7 @@ namespace nkentseu {
 					const char *as = p;
 					while (p < end && IsNameChar(*p))
 						++p;
-					XmlAttr at;
+					NkXmlAttr at;
 					if (p > as)
 						at.name.Append(as, (NkString::SizeType)(p - as));
 					while (p < end && (*p == ' ' || *p == '='))
@@ -120,7 +120,7 @@ namespace nkentseu {
 							++p;
 					}
 					if (!at.name.Empty())
-						node.attrs.PushBack(static_cast<XmlAttr &&>(at));
+						node.attrs.PushBack(static_cast<NkXmlAttr &&>(at));
 				}
 				if (p < end && *p == '/') { // <name .../>
 					p += 1;
@@ -155,15 +155,15 @@ namespace nkentseu {
 					if (SkipMisc(p, end))
 						continue;
 					++p; // consomme '<'
-					XmlNode child;
+					NkXmlNode child;
 					if (!ParseElement(p, end, child))
 						break;
-					node.children.PushBack(static_cast<XmlNode &&>(child));
+					node.children.PushBack(static_cast<NkXmlNode &&>(child));
 				}
 				return true;
 			}
 
-			bool ParseXML(const char *p, const char *end, XmlNode &root) {
+			bool ParseXML(const char *p, const char *end, NkXmlNode &root) {
 				while (p < end) {
 					while (p < end && *p != '<')
 						++p;
@@ -214,48 +214,48 @@ namespace nkentseu {
 				}
 			}
 
-			struct Source {
+			struct NkSource {
 					NkString id;
 					NkVector<float64> data;
 					int32 stride = 1;
 			};
 
 			// Extrait un <mesh> dans out (un sous-mesh par triangles/polylist).
-			void ExtractMesh(const XmlNode &mesh, NkGLTFMeshData &out) {
+			void ExtractMesh(const NkXmlNode &mesh, NkGLTFMeshData &out) {
 				// sources
-				NkVector<Source> sources;
+				NkVector<NkSource> sources;
 				for (uint32 i = 0; i < (uint32)mesh.children.Size(); ++i) {
-					const XmlNode &sn = mesh.children[(NkVector<XmlNode>::SizeType)i];
+					const NkXmlNode &sn = mesh.children[(NkVector<NkXmlNode>::SizeType)i];
 					if (!(sn.name == NkString("source")))
 						continue;
-					Source src;
+					NkSource src;
 					if (auto *id = sn.Attr("id"))
 						src.id = *id;
-					if (const XmlNode *fa = sn.Child("float_array"))
+					if (const NkXmlNode *fa = sn.Child("float_array"))
 						ParseFloats(fa->text, src.data);
-					if (const XmlNode *tc = sn.Child("technique_common"))
-						if (const XmlNode *ac = tc->Child("accessor"))
+					if (const NkXmlNode *tc = sn.Child("technique_common"))
+						if (const NkXmlNode *ac = tc->Child("accessor"))
 							if (auto *st = ac->Attr("stride")) {
 								int32 v = 0;
 								if (st->ToInt(v))
 									src.stride = v;
 							}
-					sources.PushBack(static_cast<Source &&>(src));
+					sources.PushBack(static_cast<NkSource &&>(src));
 				}
-				auto findSrc = [&](const NkString &id) -> const Source * {
+				auto findSrc = [&](const NkString &id) -> const NkSource * {
 					NkString want = StripHash(id);
 					for (uint32 i = 0; i < (uint32)sources.Size(); ++i)
-						if (sources[(NkVector<Source>::SizeType)i].id == want)
-							return &sources[(NkVector<Source>::SizeType)i];
+						if (sources[(NkVector<NkSource>::SizeType)i].id == want)
+							return &sources[(NkVector<NkSource>::SizeType)i];
 					return nullptr;
 				};
 				// <vertices id=...> -> POSITION source
 				NkString verticesId, posSrcFromVerts;
-				if (const XmlNode *vn = mesh.Child("vertices")) {
+				if (const NkXmlNode *vn = mesh.Child("vertices")) {
 					if (auto *id = vn->Attr("id"))
 						verticesId = *id;
 					for (uint32 i = 0; i < (uint32)vn->children.Size(); ++i) {
-						const XmlNode &in = vn->children[(NkVector<XmlNode>::SizeType)i];
+						const NkXmlNode &in = vn->children[(NkVector<NkXmlNode>::SizeType)i];
 						if (in.name == NkString("input"))
 							if (auto *sem = in.Attr("semantic"))
 								if (*sem == NkString("POSITION"))
@@ -268,22 +268,22 @@ namespace nkentseu {
 
 				// Traite chaque primitive triangles/polylist.
 				for (uint32 ci = 0; ci < (uint32)mesh.children.Size(); ++ci) {
-					const XmlNode &prim = mesh.children[(NkVector<XmlNode>::SizeType)ci];
+					const NkXmlNode &prim = mesh.children[(NkVector<NkXmlNode>::SizeType)ci];
 					bool isTri = (prim.name == NkString("triangles"));
 					bool isPoly = (prim.name == NkString("polylist"));
 					if (!isTri && !isPoly)
 						continue;
 
 					// inputs
-					const Source *posSrc = nullptr;
+					const NkSource *posSrc = nullptr;
 					int32 posOff = -1, posStride = 3;
-					const Source *nrmSrc = nullptr;
+					const NkSource *nrmSrc = nullptr;
 					int32 nrmOff = -1, nrmStride = 3;
-					const Source *uvSrc = nullptr;
+					const NkSource *uvSrc = nullptr;
 					int32 uvOff = -1, uvStride = 2;
 					int32 maxOff = 0;
 					for (uint32 i = 0; i < (uint32)prim.children.Size(); ++i) {
-						const XmlNode &in = prim.children[(NkVector<XmlNode>::SizeType)i];
+						const NkXmlNode &in = prim.children[(NkVector<NkXmlNode>::SizeType)i];
 						if (!(in.name == NkString("input")))
 							continue;
 						auto *sem = in.Attr("semantic");
@@ -297,7 +297,7 @@ namespace nkentseu {
 						if (!sem || !src)
 							continue;
 						if (*sem == NkString("VERTEX")) {
-							const Source *ps = findSrc(posSrcFromVerts);
+							const NkSource *ps = findSrc(posSrcFromVerts);
 							posSrc = ps;
 							posOff = o;
 							if (ps)
@@ -319,14 +319,14 @@ namespace nkentseu {
 						continue;
 
 					NkVector<int64> pidx;
-					if (const XmlNode *pn = prim.Child("p"))
+					if (const NkXmlNode *pn = prim.Child("p"))
 						ParseInts(pn->text, pidx);
 					if (pidx.Empty())
 						continue;
 
 					NkVector<int64> vcount;
 					if (isPoly)
-						if (const XmlNode *vc = prim.Child("vcount"))
+						if (const NkXmlNode *vc = prim.Child("vcount"))
 							ParseInts(vc->text, vcount);
 
 					uint32 subStart = (uint32)out.indices.Size();
@@ -437,7 +437,7 @@ namespace nkentseu {
 				NkLog::Instance().Warnf("[NkDAELoader] fichier introuvable/vide : %s", path.CStr());
 				return false;
 			}
-			XmlNode root;
+			NkXmlNode root;
 			if (!ParseXML(text.CStr(), text.CStr() + text.Size(), root) || !(root.name == NkString("COLLADA"))) {
 				NkLog::Instance().Warnf("[NkDAELoader] XML/COLLADA invalide : %s", path.CStr());
 				return false;
@@ -445,12 +445,12 @@ namespace nkentseu {
 
 			// library_geometries/geometry/mesh
 			uint32 meshCount = 0;
-			if (const XmlNode *libGeo = root.Child("library_geometries")) {
+			if (const NkXmlNode *libGeo = root.Child("library_geometries")) {
 				for (uint32 i = 0; i < (uint32)libGeo->children.Size(); ++i) {
-					const XmlNode &g = libGeo->children[(NkVector<XmlNode>::SizeType)i];
+					const NkXmlNode &g = libGeo->children[(NkVector<NkXmlNode>::SizeType)i];
 					if (!(g.name == NkString("geometry")))
 						continue;
-					if (const XmlNode *mesh = g.Child("mesh")) {
+					if (const NkXmlNode *mesh = g.Child("mesh")) {
 						ExtractMesh(*mesh, out);
 						++meshCount;
 					}
@@ -463,8 +463,8 @@ namespace nkentseu {
 
 			// up_axis : asset/up_axis (Y_UP defaut, Z_UP -> conversion)
 			bool zUp = false;
-			if (const XmlNode *asset = root.Child("asset"))
-				if (const XmlNode *up = asset->Child("up_axis"))
+			if (const NkXmlNode *asset = root.Child("asset"))
+				if (const NkXmlNode *up = asset->Child("up_axis"))
 					zUp = (up->text == NkString("Z_UP"));
 			if (zUp)
 				for (uint32 i = 0; i < (uint32)out.vertices.Size(); ++i) {

@@ -40,10 +40,10 @@
 // « je veux un style cinema hollywoodien ») LE STYLE CINEMA, chaque element reglable et coupable (0 : coupe ; tous a 0,
 // le defaut, l'etalonnage d'avant AU BIT) : dans la table, 3b le releve des ombres (lumiere lineaire, par la luminance,
 // en diaphragmes), puis apres l'encodage 5b l'epaule filmique des lumieres, 5c la courbe en S, 5d l'accord chaud-froid
-// (ambre dans les lumieres et la peau, bleu-vert dans les ombres) ; AU PIXEL, hors table (NkEtalonnagePixelAppliquer) :
+// (ambre dans les lumieres et la peau, bleu-vert dans les ombres) ; AU PIXEL, hors table (NkColorGradingApplyPixel) :
 // la vignette, le grain (fixe par pixel : stable d'une image a l'autre) et le cadre large (bandes noires, 2,39:1).
 // Le preregle « cinema » les pose ensemble ; NkGradingReadText lit « <preregle> cle=valeur ... » (NK_ETALONNAGE).
-// Banc : NkEtalonnageBanc (NKCraft : NK_REALISTE=banc_etalonnage) ; contre-epreuve NK_ETALONNAGE_MUTATION=1.
+// Banc : NkColorGradingBench (NKCraft : NK_REALISTE=banc_etalonnage) ; contre-epreuve NK_ETALONNAGE_MUTATION=1.
 // Aucune fonction de la bibliotheque standard ; sans etat global : appelable de plusieurs fils.
 // =============================================================================
 #pragma once
@@ -78,8 +78,8 @@ namespace nkentseu {
 		struct NkTableCube {
 				uint32 size = 0;	   ///< 0 : aucune table
 				NkVector<float32> rgb; ///< taille^3 x 3 reels
-				float32 domaineMin[3] = {0.f, 0.f, 0.f};
-				float32 domaineMax[3] = {1.f, 1.f, 1.f};
+				float32 domainMin[3] = {0.f, 0.f, 0.f};
+				float32 domainMax[3] = {1.f, 1.f, 1.f};
 				/// @brief La couleur de la table pour une entree dans [0, 1] (trilineaire). Sans table : l'entree.
 				void Read(const float32 entry[3], float32 output[3]) const;
 		};
@@ -88,7 +88,7 @@ namespace nkentseu {
 		struct NkColorGrading {
 				float32 exposition = 0.f;  ///< en diaphragmes (EV) : la couleur x 2^ev
 				float32 temperature = 0.f; ///< -1 (froid, bleu) a +1 (chaud, rouge)
-				float32 teinte = 0.f;	   ///< -1 (vert) a +1 (magenta)
+				float32 tint = 0.f;	   ///< -1 (vert) a +1 (magenta)
 				float32 contraste = 1.f;   ///< 1 : inchange ; > 1 plus contraste (autour du gris moyen 0,18)
 				float32 saturation = 1.f;  ///< 0 : gris ; 1 : inchangee
 				float32 vibrance = 0.f;	   ///< -1 a +1 : la saturation des couleurs ternes seulement
@@ -107,14 +107,14 @@ namespace nkentseu {
 				/// le releve des ombres, en diaphragmes (0 a 1,9) : la couleur lineaire x 2^(ombres w), w = 1 sous
 				/// shadowsThreshold / 8 et 0 au-dessus de shadowsThreshold (lisse en logarithme : la courbe monte
 				/// toujours)
-				float32 ombres = 0.f;
+				float32 shadows = 0.f;
 				float32 shadowsThreshold = 0.3f; ///< la luminance lineaire ou le releve s'eteint
 				/// 0 a 1 : l'epaule filmique (valeurs affichees, au-dessus de 0,7 : k + t / (1 + 3,33 e t) ; le blanc
 				/// descend a 0,7 + 0,3 / (1 + e) ; pente 1 au genou)
-				float32 epaule = 0.f;
+				float32 shoulder = 0.f;
 				float32 sCurve = 0.f; ///< 0 a 1 : la courbe en S (valeurs affichees, pivot 0,5 : x + s (lisse(x) - x))
 				float32 chaudFroid = 0.f; ///< 0 a 1 : ambre dans les lumieres et la peau, bleu-vert dans les ombres
-				// AU PIXEL, hors table (NkEtalonnagePixelAppliquer ; le traceur final, et le grain et la vignette du
+				// AU PIXEL, hors table (NkColorGradingApplyPixel ; le traceur final, et le grain et la vignette du
 				// temps reel)
 				float32 grain = 0.f;	///< 0 a 1 : le grain de NkGrainFilm (fixe par pixel)
 				float32 vignette = 0.f; ///< 0 a 1 : la couleur x (1 - vignette d^3), d = 1 au coin, 0 au centre
@@ -142,7 +142,7 @@ namespace nkentseu {
 
 		/// @brief La finition au pixel (px, py) d'une image L x H ; c, couleur LINEAIRE dans [0, 1], remplacee. Avec le
 		/// grain seul : exactement NkGrainFilm(px, py, grain, c) (au bit).
-		void NkEtalonnagePixelAppliquer(const NkColorGradingPixel &f, float32 px, float32 py, uint32 L, uint32 H,
+		void NkColorGradingApplyPixel(const NkColorGradingPixel &f, float32 px, float32 py, uint32 L, uint32 H,
 										float32 c[3]);
 
 		/// @brief La finition au pixel du TRACEUR FINAL : le grain (NkTracerGradingGrain), la vignette et le cadre
@@ -175,7 +175,7 @@ namespace nkentseu {
 		/// noeuds dans les ombres), sinon x = v ; la couleur lue est encodee x = lineaire^(1 / colorGamma) (1 :
 		/// lineaire). La table rend la couleur etalonnee DANS LE MEME ENCODAGE. Pour pp_tonemap : colorGamma =
 		/// NkPostProcessStack::GammaCouleurLUT(), rootIndex vrai SEULEMENT si colorGamma vaut 1 (la racine d'une
-		/// couleur deja encodee espace trop les noeuds des lumieres), la meme valeur a SetColorGradingLUTReels ; pour
+		/// couleur deja encodee espace trop les noeuds des lumieres), la meme valeur a SetColorGradingLUTFloats ; pour
 		/// le traceur : 1, vrai.
 		/// @param output au moins taille^3 x 4 reels ; @param size 2 a 64.
 		/// @param colorGamma l'encodage de la couleur lue et rendue (1 : lineaire ; <= 0 compte pour 1).
@@ -194,8 +194,8 @@ namespace nkentseu {
 		/// au bit. Sinon une table de kNkGradingSize^3 (couleur lineaire, index racine) est cuite et gardee sous un
 		/// verrou : appelable de n'importe quel fil, pendant qu'une image se finit en tache de fond (elle garde sa
 		/// copie).
-		/// @param forcer vrai : la table est posee meme neutre (le banc d'identite).
-		void NkTracerGradingSet(const NkColorGrading &e, const NkTableCube *table, bool forcer = false);
+		/// @param force vrai : la table est posee meme neutre (le banc d'identite).
+		void NkTracerGradingSet(const NkColorGrading &e, const NkTableCube *table, bool force = false);
 
 		/// @brief Copie la table du traceur final (sous le verrou), pour une image. @return faux si aucune (neutre) :
 		/// `taille` vaut alors 0 et la table n'est pas touchee.
@@ -211,12 +211,12 @@ namespace nkentseu {
 
 		/// @brief Les preregles nommes : « neutre », « archviz_chaude », « crepuscule », « cinema ».
 		/// @return faux pour un nom inconnu (les reglages ne changent pas).
-		bool NkEtalonnagePreregle(const char *name, NkColorGrading &e);
+		bool NkColorGradingPreset(const char *name, NkColorGrading &e);
 
-		/// @brief Le nom du preregle numero i (0 a NkEtalonnageNbPreregles() - 1), nullptr au-dela.
+		/// @brief Le nom du preregle numero i (0 a NkColorGradingPresetCount() - 1), nullptr au-dela.
 		const char *NkGradingPresetName(uint32 i);
 		/// @brief Le nombre de preregles nommes.
-		uint32 NkEtalonnageNbPreregles();
+		uint32 NkColorGradingPresetCount();
 
 		/// @brief (02/12/2026) Le bruit du grain au pixel (px, py) : triangulaire dans ]-1, 1[, fixe par pixel.
 		/// Le hachage sans trigonometrie de Dave Hoskins (« hash without sine », idee reprise, reecrite) deux fois, au
@@ -242,7 +242,7 @@ namespace nkentseu {
 		/// d'identite = identite, valeurs connues calculees d'avance, textes .cube mal formes refuses, preregles.
 		/// Contre-epreuve : NK_ETALONNAGE_MUTATION=1 (la saturation et la courbe ignorees) : le banc doit rougir.
 		/// @return le nombre d'echecs (0 : vert).
-		int32 NkEtalonnageBanc();
+		int32 NkColorGradingBench();
 
 	} // namespace renderer
 } // namespace nkentseu

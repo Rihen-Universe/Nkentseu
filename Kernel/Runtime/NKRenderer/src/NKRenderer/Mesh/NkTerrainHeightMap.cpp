@@ -48,11 +48,11 @@ namespace nkentseu {
 			const NkImagePixelFormat fmt = img.Format();
 			const bool floating = (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F ||
 								   fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F);
-			const bool entier = (fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray8 ||
+			const bool integer = (fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray8 ||
 								 fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16 ||
 								 fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB24 ||
 								 fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
-			if (!floating && !entier)
+			if (!floating && !integer)
 				return NkTerrainStatus::NK_TerrainStatus_Unknown_Format;
 
 			outN = (uint32)w;
@@ -68,14 +68,14 @@ namespace nkentseu {
 			for (uint32 j = 0; j < outM; ++j) {
 				const uint8 *line = img.RowPtr((int32)j);
 				for (uint32 i = 0; i < outN; ++i) {
-					float32 niveau;
+					float32 level;
 					if (floating) {
 						const float32 *pf = (const float32 *)(line + (usize)i * (usize)bpp);
-						niveau = pf[p.channel];
+						level = pf[p.channel];
 					} else {
-						niveau = (float32)(line[(usize)i * (usize)bpp + (usize)p.channel]);
+						level = (float32)(line[(usize)i * (usize)bpp + (usize)p.channel]);
 					}
-					outLevels[j * outN + i] = niveau;
+					outLevels[j * outN + i] = level;
 				}
 			}
 			return NkTerrainStatus::NK_TerrainStatus_OK;
@@ -91,14 +91,14 @@ namespace nkentseu {
 			if (N < 2u || M < 2u)
 				return NkTerrainStatus::NK_TerrainStatus_Image_Too_Small;
 
-			const uint32 nv = NkTerrainNbSommets(N, M);
+			const uint32 nv = NkTerrainVertexCount(N, M);
 			const uint32 nq = NkTerrainNbQuads(N, M);
 
 			// ── L'ORIGINE DU QUADRILLAGE ────────────────────────────────────
 			// Centrée : le pixel (0,0) est en bas à gauche du repère XZ, et le
 			// centre de l'image tombe sur l'origine du monde.
-			const float32 x0 = p.centre ? -0.5f * (float32)(N - 1u) * p.pasX : 0.f;
-			const float32 z0 = p.centre ? -0.5f * (float32)(M - 1u) * p.pasZ : 0.f;
+			const float32 x0 = p.center ? -0.5f * (float32)(N - 1u) * p.pasX : 0.f;
+			const float32 z0 = p.center ? -0.5f * (float32)(M - 1u) * p.pasZ : 0.f;
 			// Division faite UNE fois : `i / (N-1)` dans la boucle donnerait un
 			// arrondi différent selon l'optimiseur, et l'UV n'est pas mesuré ici.
 			const float32 invN = 1.f / (float32)(N - 1u);

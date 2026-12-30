@@ -406,17 +406,17 @@ namespace nkentseu {
 				// serait de la foi -- AMDAHL : un facteur 10 sur une phase qui pese
 				// 60 % ne donne que 2,17 sur le total.
 				// ⚠️ LES PHASES SONT RANGEES EN DEUX FAMILLES, et le rangement est le
-				// resultat : `msMesures` compte ce que le solveur depense a SE JUGER
+				// resultat : `msMeasures` compte ce que le solveur depense a SE JUGER
 				// (trois parcours de divergence, deux vorticites, quatre reductions).
 				// Un moteur qui n'a pas besoin de ces temoins ne paierait pas ce prix.
-				// ⚠️ GARDE : msPhysique + msMesures doit valoir `ms` a 2 % pres. Sinon
+				// ⚠️ GARDE : msPhysics + msMeasures doit valoir `ms` a 2 % pres. Sinon
 				// une phase echappe au comptage et AUCUN pourcentage n'est lisible.
 				float32 msCombustion = 0.f;	  // Combust
 				float32 msFlottabilite = 0.f; // AddBuoyancy
 				float32 msVorticite1 = 0.f;	  // ComputeVorticity, celle que le confinement LIT
 				float32 msConfinement = 0.f;  // AddVorticityConfinement
-				float32 msVent = 0.f;		  // AddWind
-				float32 msAdvVitesse = 0.f;	  // AdvectVelocity (semi-lagrangienne)
+				float32 msWind = 0.f;		  // AddWind
+				float32 msVelocityAdvection = 0.f;	  // AdvectVelocity (semi-lagrangienne)
 				float32 msProjection = 0.f;	  // Project — LA CIBLE PRESUMEE du portage
 				float32 msCFL = 0.f;		  // MaxCFL + choix du nombre de sous-pas
 				float32 msAdvScalaires = 0.f; // AdvectScalar x3 (densite, temperature, carburant)
@@ -424,10 +424,10 @@ namespace nkentseu {
 				// L'INSTRUMENTATION, en DEUX parts — parce que toute ne peut pas
 				// s'eteindre, et qu'annoncer « 18,64 ms d'economie » sans ce partage
 				// serait promettre ce qu'on ne peut pas rendre.
-				float32 msMesuresEteintes = 0.f; // ce que le temps reel PEUT couper
-				float32 msMesuresGardees = 0.f;	 // ce qu'il doit garder (voir plus bas)
-				float32 msMesures = 0.f;		 // la somme des deux
-				float32 msPhysique = 0.f;		 // somme de la famille PHYSIQUE
+				float32 msMeasuresOff = 0.f; // ce que le temps reel PEUT couper
+				float32 msMeasuresKept = 0.f;	 // ce qu'il doit garder (voir plus bas)
+				float32 msMeasures = 0.f;		 // la somme des deux
+				float32 msPhysics = 0.f;		 // somme de la famille PHYSIQUE
 				// Vrai quand les temoins coupables ont ete SAUTES a ce pas. Les stats
 				// qu'ils alimentent valent alors ZERO — et ce zero ne dit pas « mesure
 				// a zero », il dit « PAS MESURE ». C'est pour cela que ce drapeau

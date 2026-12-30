@@ -21,17 +21,17 @@ namespace nkentseu {
 		// Total size = 256 slots * 112B + 32*4B*2 + 32B = 28928 bytes.
 		// Sous la limite 64KB Vulkan/desktop GL UBO.
 		// ---------------------------------------------------------------------
-		struct ShadowSlotGPU {
+		struct NkShadowSlotGPU {
 				NkMat4f shadowMatrix;  // 64
 				NkVec4f tileUV;		   // 16 (.xy=minUV, .zw=maxUV)
 				NkVec4f lightPosOrDir; // 16 (.xyz pos/dir, .w range/splitFar)
 				NkVec4f packedIds;	   // 16 (.x=lightIdx, .y=slotType, .z=subIdx, .w=softMul)
 		};
 
-		static_assert(sizeof(ShadowSlotGPU) == 112, "ShadowSlotGPU size mismatch");
+		static_assert(sizeof(NkShadowSlotGPU) == 112, "ShadowSlotGPU size mismatch");
 
-		struct ShadowSlotsUBOBlock {
-				ShadowSlotGPU slots[kMaxShadowSlots]; // 256 * 112 = 28672
+		struct NkShadowSlotsUBOBlock {
+				NkShadowSlotGPU slots[kMaxShadowSlots]; // 256 * 112 = 28672
 				// Packed integer arrays (4 per vec4 for std140). Index par light : on
 				// lit slots[firstSlotPerLight[i]] et iterate slotCountPerLight[i].
 				NkVec4f firstSlotPerLight[kMaxLightsShadow / 4]; // 8 * 16 = 128
@@ -82,7 +82,7 @@ namespace nkentseu {
 			// hazard (CPU ecrit pendant que GPU lit la frame precedente).
 			mUBOSlotsRing.Resize(mFramesInFlight);
 			for (uint32 i = 0; i < mFramesInFlight; i++) {
-				mUBOSlotsRing[i] = mDevice->CreateBuffer(NkBufferDesc::Uniform(sizeof(ShadowSlotsUBOBlock)));
+				mUBOSlotsRing[i] = mDevice->CreateBuffer(NkBufferDesc::Uniform(sizeof(NkShadowSlotsUBOBlock)));
 			}
 			mCurFrameSlot = 0;
 
@@ -231,7 +231,7 @@ namespace nkentseu {
 				// map là -> ombre coupée (surtout pour les casters périphériques hauts,
 				// ex. colonnes). On étend donc les bornes horizontalement de la longueur
 				// d'ombre projetée AVANT de fitter.
-				if (mCfg.autoFitSerre) {
+				if (mCfg.tightAutoFit) {
 					// SERRE : l'ombre d'un point de hauteur h tombe en P + L x h / |L.y| : elle ne s'etend que du
 					// cote ou va la lumiere.
 					const float32 height = b.max.y - b.min.y;
@@ -274,7 +274,7 @@ namespace nkentseu {
 				center = b.Center();
 				NkVec3f ex = {(b.max.x - b.min.x) * 0.5f, (b.max.y - b.min.y) * 0.5f, (b.max.z - b.min.z) * 0.5f};
 				radius = std::sqrt(ex.x * ex.x + ex.y * ex.y + ex.z * ex.z) * 1.05f;
-				if (mCfg.autoFitSerre) {
+				if (mCfg.tightAutoFit) {
 					// le rayon = la demi-etendue de la boite VUE DU SOLEIL : |ex| projete sur les deux axes du plan
 					// de la lumiere (memes axes que l'accroche au texel plus bas). La profondeur (8 r) couvre
 					// toujours la boite : sa demi-etendue le long de L est <= la demi-diagonale <= 4 r.
@@ -535,7 +535,7 @@ namespace nkentseu {
 			// portee, elle, reste dans lightPosOrDir.w : attenuation et biais
 			// gardent leur echelle.
 			// (22/12/2026) LE PLAN PROCHE AU-DELA DE LA SOURCE : 10 cm, ou 1,1 fois son rayon s'il est plus grand.
-			// Un luminaire (NkLumiereDeLuminaire) a sa lampe au milieu de son emetteur (le cube du banc de Noge, 20 cm)
+			// Un luminaire (NkLightFromFixture) a sa lampe au milieu de son emetteur (le cube du banc de Noge, 20 cm)
 			// : a 10 cm, ses faces tombaient sur le plan proche et sa carte l'aurait mis dans le noir. Rien ne bouge
 			// sous 9 cm de rayon (0,05 par defaut).
 			const float32 nearP = light.sourceRadius * 1.1f > 0.1f ? light.sourceRadius * 1.1f : 0.1f;
@@ -607,7 +607,7 @@ namespace nkentseu {
 			// lightPosOrDir.w -- attenuation, biais et fondu gardent leur
 			// echelle.
 			// (22/12/2026) LE PLAN PROCHE AU-DELA DE LA SOURCE : 10 cm, ou 1,1 fois son rayon s'il est plus grand.
-			// Un luminaire (NkLumiereDeLuminaire) a sa lampe au milieu de son emetteur (le cube du banc de Noge, 20 cm)
+			// Un luminaire (NkLightFromFixture) a sa lampe au milieu de son emetteur (le cube du banc de Noge, 20 cm)
 			// : a 10 cm, ses faces tombaient sur le plan proche et sa carte l'aurait mis dans le noir. Rien ne bouge
 			// sous 9 cm de rayon (0,05 par defaut).
 			const float32 nearP = light.sourceRadius * 1.1f > 0.1f ? light.sourceRadius * 1.1f : 0.1f;
@@ -829,13 +829,13 @@ namespace nkentseu {
 			for (uint32 i = 0; i < numLights; i++)
 				if (lights[i].castShadow && lights[i].type == NkLightType::NK_LightType_Directional)
 					order[n++] = i;
-			const uint32 premiereLampe = n;
-			const NkVec3f oeil = mainCam.GetData().position;
+			const uint32 firstLight = n;
+			const NkVec3f eye = mainCam.GetData().position;
 			for (uint32 i = 0; i < numLights; i++)
 				if (lights[i].castShadow && lights[i].type != NkLightType::NK_LightType_Directional) {
 					uint32 k = n++;
-					const float32 v = NkLightValueForView(lights[i], oeil);
-					while (k > premiereLampe && NkLightValueForView(lights[order[k - 1u]], oeil) < v) {
+					const float32 v = NkLightValueForView(lights[i], eye);
+					while (k > firstLight && NkLightValueForView(lights[order[k - 1u]], eye) < v) {
 						order[k] = order[k - 1u];
 						--k;
 					}
@@ -882,10 +882,10 @@ namespace nkentseu {
 		}
 
 		// ---------------------------------------------------------------------
-		// UploadSlotsUBO : pack data CPU -> ShadowSlotsUBOBlock -> WriteBuffer.
+		// UploadSlotsUBO : pack data CPU -> NkShadowSlotsUBOBlock -> WriteBuffer.
 		// ---------------------------------------------------------------------
 		void NkVirtualShadowMaps::UploadSlotsUBO() {
-			ShadowSlotsUBOBlock b{};
+			NkShadowSlotsUBOBlock b{};
 			for (uint32 i = 0; i < mActiveSlotCount; i++) {
 				const NkShadowSlot &s = mSlots[i];
 				b.slots[i].shadowMatrix = s.shadowMatrix;
@@ -937,7 +937,7 @@ namespace nkentseu {
 			// contre 0,29 au traceur). 0 : les 8 % d'avant, au bit (toutes les applications sans ajustement serre).
 			// NK_OMBRE_BANDE_AVANT=1 : la contre-epreuve.
 			static const bool sBandBefore = env::GetEnvVar("NK_OMBRE_BANDE_AVANT") != nullptr;
-			const float32 band = (mCfg.autoFitSerre && !sBandBefore) ? 0.5f * (1.f - 1.f / 1.05f) : 0.f;
+			const float32 band = (mCfg.tightAutoFit && !sBandBefore) ? 0.5f * (1.f - 1.f / 1.05f) : 0.f;
 			// b.biasParams = NkVec4f{mCfg.shadowBias, mCfg.normalBias, mCfg.softness, 0.f};
 			b.biasParams = NkVec4f{mCfg.shadowBias, mCfg.normalBias, mCfg.softness, band};
 

@@ -10,7 +10,7 @@
  *          de l'horizon du ciel ») sans recopier le calcul.
  *
  *          La couleur : la radiance moyenne du ciel Hosek-Wilkie à 3 degrés au-dessus de l'horizon, sur 16 azimuts, avec la
- *          même cuisson et la même échelle que le ciel affiché (NkHosekCielPreparer / NkHosekCielEval). Le lointain prend ainsi
+ *          même cuisson et la même échelle que le ciel affiché (NkHosekSkyPrepare / NkHosekCielEval). Le lointain prend ainsi
  *          la couleur du ciel qui le borde, au lieu de s'y découper. Elle suit le modèle Hosek même quand le ciel affiché en
  *          est un autre (gradient, HDRI) : c'est alors l'horizon d'un ciel clair pour le même soleil.
  * @ingroup RendererModule

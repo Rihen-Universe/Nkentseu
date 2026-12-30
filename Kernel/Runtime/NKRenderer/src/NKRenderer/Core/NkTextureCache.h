@@ -64,7 +64,7 @@ namespace nkentseu {
 				// `Build/Cache/Assets/<16 hex>.nktex`
 				[[nodiscard]] static NkString Path(nk_uint64 fingerprint) noexcept;
 
-				[[nodiscard]] static bool Existe(const NkString &path) noexcept;
+				[[nodiscard]] static bool Exists(const NkString &path) noexcept;
 
 				// Ecrit l'actif cuit dans le cache (cree l'arborescence au besoin).
 				// Rend faux et le DIT si l'ecriture echoue — un cache muet qui
@@ -90,7 +90,7 @@ namespace nkentseu {
 				[[nodiscard]] static nk_uint32 Hits() noexcept;	   // servis par le cache
 				[[nodiscard]] static nk_uint32 Manques() noexcept; // cuits a la volee
 				[[nodiscard]] static nk_uint32 Refusal() noexcept; // non cuisinables
-				static void RemettreCompteursAZero() noexcept;
+				static void ResetCounters() noexcept;
 
 				// ── OU PART LE TEMPS, POSTE PAR POSTE ─────────────────────────
 				// 🔴 Ces chronometres existent parce qu'un TOTAL NE DESIGNE PERSONNE.
@@ -121,7 +121,7 @@ namespace nkentseu {
 				static void RecordDecision(const NkString &d) noexcept;
 
 				static void CountHit() noexcept;
-				static void CompterManque() noexcept;
+				static void CountMissing() noexcept;
 				static void CountRefusal() noexcept;
 		};
 

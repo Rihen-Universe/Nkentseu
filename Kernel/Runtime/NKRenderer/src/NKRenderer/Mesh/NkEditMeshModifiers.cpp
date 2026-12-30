@@ -21,7 +21,7 @@ namespace nkentseu {
 
 		// ── Sérialisation binaire (petit lecteur/écriveur d'octets, little-endian) ──
 		namespace {
-			struct EmW {
+			struct NkEmW {
 					NkVector<uint8> &b;
 
 					void U8(uint8 v) {
@@ -50,13 +50,13 @@ namespace nkentseu {
 					}
 			};
 
-			struct EmR {
+			struct NkEmR {
 					const uint8 *d;
 					uint32 n;
 					uint32 p;
 					bool ok;
 
-					EmR(const uint8 *dd, uint32 nn) : d(dd), n(nn), p(0), ok(true) {
+					NkEmR(const uint8 *dd, uint32 nn) : d(dd), n(nn), p(0), ok(true) {
 					}
 
 					uint8 U8() {
@@ -168,7 +168,7 @@ namespace nkentseu {
 				head[slot] = (int32)i;
 			}
 			// Parcourt les cellules d'un cube de rayon `rayon` autour du point.
-			auto parcourir = [&](const NkVec3f &p, int32 radius, auto &&visiter) {
+			auto walk = [&](const NkVec3f &p, int32 radius, auto &&visit) {
 				const Key k0 = keyOf(p);
 				for (int32 dx = -radius; dx <= radius; ++dx)
 					for (int32 dy = -radius; dy <= radius; ++dy)
@@ -179,7 +179,7 @@ namespace nkentseu {
 							if (keys[slot] != h)
 								continue;
 							for (int32 j = head[slot]; j >= 0; j = next[(uint32)j])
-								visiter((uint32)j);
+								visit((uint32)j);
 						}
 			};
 			const float32 epsAbs = 1e-9f;
@@ -190,7 +190,7 @@ namespace nkentseu {
 				// naitrait a zero par accident de maillage.
 				float32 best = 1e30f;
 				for (int32 radius = 1; radius <= 8 && best > 1e29f; radius += (radius < 3 ? 1 : 3))
-					parcourir(p, radius, [&](uint32 j) {
+					walk(p, radius, [&](uint32 j) {
 						const NkVec3f q = src[j] - p;
 						const float32 d2 = q.x * q.x + q.y * q.y + q.z * q.z;
 						if (d2 < best)
@@ -207,7 +207,7 @@ namespace nkentseu {
 				float32 sum = 0.f;
 				uint32 cnt = 0;
 				for (int32 radius = 1; radius <= 8 && cnt == 0; radius += (radius < 3 ? 1 : 3))
-					parcourir(p, radius, [&](uint32 j) {
+					walk(p, radius, [&](uint32 j) {
 						const NkVec3f q = src[j] - p;
 						const float32 d2 = q.x * q.x + q.y * q.y + q.z * q.z;
 						if (d2 <= threshold2) {
@@ -249,7 +249,7 @@ namespace nkentseu {
 
 		void NkMeshEditRecorder::Serialize(NkVector<uint8> &out) const {
 			out.Clear();
-			EmW w{out};
+			NkEmW w{out};
 			w.U32(NK_EMREC_MAGIC);
 			w.U32(16u); // v16 (18/11/2026) : + les reglages des trois commandes de NETTOYAGE
 			//       v15 : + la SYMETRIE du mode, enregistree avec le coup de brosse
@@ -381,10 +381,10 @@ namespace nkentseu {
 				w.F32(c.isoles.standardDeviations);
 				w.I32(c.isoles.passes);
 				w.F32(c.isoles.ilotRelatif);
-				w.F32(c.lissage.sigmaNormales);
-				w.F32(c.lissage.spatialRadius);
-				w.I32(c.lissage.iterNormales);
-				w.I32(c.lissage.iterSommets);
+				w.F32(c.smoothing.sigmaNormals);
+				w.F32(c.smoothing.spatialRadius);
+				w.I32(c.smoothing.normalIterations);
+				w.I32(c.smoothing.vertexIterations);
 				w.F32(c.projMLS.relativeRadius);
 				w.I32(c.projMLS.order);
 			}
@@ -521,7 +521,7 @@ namespace nkentseu {
 							const uint8 trs[2] = {at.stroke, at.stroke};
 							const float32 lg = (ov[ia].pos - ov[ib].pos).Len();
 							const float32 weights[2] = {lg, lg};
-							nfa.PushBack(EM_AttribFromNeighbours(mats, sms, trs, weights, 2u, nullptr));
+							nfa.PushBack(EMAttribFromNeighbours(mats, sms, trs, weights, 2u, nullptr));
 						}
 					}
 				}
@@ -1461,7 +1461,7 @@ namespace nkentseu {
 
 		bool NkMeshEditRecorder::Deserialize(const uint8 *data, uint32 size) {
 			mCommands.Clear();
-			EmR r(data, size);
+			NkEmR r(data, size);
 			if (r.U32() != NK_EMREC_MAGIC)
 				return false;
 			const uint32 ver = r.U32(); // 1 = sans loopcut.cuts, 2 = avec
@@ -1602,10 +1602,10 @@ namespace nkentseu {
 					c.isoles.standardDeviations = r.F32();
 					c.isoles.passes = r.I32();
 					c.isoles.ilotRelatif = r.F32();
-					c.lissage.sigmaNormales = r.F32();
-					c.lissage.spatialRadius = r.F32();
-					c.lissage.iterNormales = r.I32();
-					c.lissage.iterSommets = r.I32();
+					c.smoothing.sigmaNormals = r.F32();
+					c.smoothing.spatialRadius = r.F32();
+					c.smoothing.normalIterations = r.I32();
+					c.smoothing.vertexIterations = r.I32();
 					c.projMLS.relativeRadius = r.F32();
 					c.projMLS.order = r.I32();
 				}

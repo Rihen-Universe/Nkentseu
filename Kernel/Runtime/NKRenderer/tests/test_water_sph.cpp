@@ -116,23 +116,23 @@ namespace {
 		// La chute libre jusqu'a l'ENTREE dans la bande : c'est l'instant attendu.
 		const float32 tFree = math::NkSqrt(2.f * (y0 - (sph.params.boundsMin.y + band)) / g);
 
-		bool premier = false;
+		bool first = false;
 		math::NkContactEvent e0;
 		float32 tSim = 0.f;
-		for (uint32 img = 0; img < 240u && !premier; ++img) {
+		for (uint32 img = 0; img < 240u && !first; ++img) {
 			sph.Apply(store, desc, dt);
 			tSim += dt;
 			if (file.Count() > 0u) {
 				e0 = file[0];
-				premier = true;
+				first = true;
 			}
 		}
 		std::fprintf(stderr,
 					 "     evenements=%u perdus=%u proposes=%u | chute libre attendue %.4f s, evenement a %.4f s "
 					 "(horloge du solveur), image %.4f s\n",
 					 file.Count(), file.Dropped(), file.Total(), (double)tFree, (double)e0.time, (double)tSim);
-		SCHECK(premier, "(f1) une particule lachee sur un plan produit AU MOINS UN evenement");
-		if (premier) {
+		SCHECK(first, "(f1) une particule lachee sur un plan produit AU MOINS UN evenement");
+		if (first) {
 			std::fprintf(stderr,
 						 "     position y=%.5f (plan a %.3f, bande %.3f) ; normale (%.2f, %.2f, %.2f) ; vn=%.4f m/s\n",
 						 (double)e0.position.y, (double)sph.params.boundsMin.y, (double)band, (double)e0.normal.x,
@@ -272,20 +272,20 @@ namespace {
 		for (uint32 i = 0; i < store3.capacity; ++i)
 			if (store3.alive[i])
 				store3.pos[i].y += 0.3f;
-		NkSplashEmitter emetteur;
+		NkSplashEmitter emitter;
 		NkVector<NkParticleBirth> naissances;
 		uint32 gouttes = 0, evts = 0, evtsAu = 0;
 		for (uint32 img = 0; img < 60u; ++img) {
 			f3.Clear();
 			sph3.Apply(store3, desc, dt);
-			gouttes += emetteur.Consume(f3, naissances);
-			evts += emetteur.Last().events;
-			evtsAu += emetteur.Last().eventsAbove;
+			gouttes += emitter.Consume(f3, naissances);
+			evts += emitter.Last().events;
+			evtsAu += emitter.Last().eventsAbove;
 		}
 		std::fprintf(stderr,
 					 "     chute de 0,3 m, 60 images : %u evenements lus, %u au-dessus du seuil (%.1f m/s), "
 					 "%u gouttes\n",
-					 evts, evtsAu, (double)emetteur.law.speedThreshold, gouttes);
+					 evts, evtsAu, (double)emitter.law.speedThreshold, gouttes);
 		SCHECK(evts > 0u, "(i1) l'emetteur LIT des evenements");
 		SCHECK(gouttes > 0u, "(i2) et il en fait naitre des gouttes");
 		SCHECK(evtsAu <= evts, "(i3) le seuil de la loi filtre : les gouttes ne viennent que des vrais impacts");
@@ -361,8 +361,8 @@ namespace {
 	}
 
 	void ImageMouillage() {
-		const uint32 N = 220u, marge = 20u;
-		const uint32 W = 3u * N + 4u * marge, H = N + 2u * marge;
+		const uint32 N = 220u, margin = 20u;
+		const uint32 W = 3u * N + 4u * margin, H = N + 2u * margin;
 		NkImage img = NkImage::Create(W, H, 4, 0x0E1A20FFu);
 		if (!img.IsValid()) {
 			std::fprintf(stderr, "     [image] creation impossible : aucune image ecrite\n");
@@ -374,7 +374,7 @@ namespace {
 		map.material.dryingTime = 5.f;
 		const NkVec3f albedoSec = {0.76f, 0.68f, 0.50f}; // un sable clair
 
-		auto panneau = [&](uint32 col, bool mouille) {
+		auto panel = [&](uint32 col, bool mouille) {
 			for (uint32 y = 0; y < N; ++y)
 				for (uint32 x = 0; x < N; ++x) {
 					const float32 w = mouille ? map.At(x, y) : 0.f;
@@ -382,20 +382,20 @@ namespace {
 					const math::NkColor c((uint8)(math::NkClamp(o.albedo.x, 0.f, 1.f) * 255.f),
 										  (uint8)(math::NkClamp(o.albedo.y, 0.f, 1.f) * 255.f),
 										  (uint8)(math::NkClamp(o.albedo.z, 0.f, 1.f) * 255.f), (uint8)255);
-					img.SetPixel((int32)(marge + col * (N + marge) + x), (int32)(marge + y), c);
+					img.SetPixel((int32)(margin + col * (N + margin) + x), (int32)(margin + y), c);
 				}
 		};
 
-		panneau(0u, false); // SEC
+		panel(0u, false); // SEC
 		map.Splat(0.35f, 0.45f, 0.30f, 1.f);
 		map.Splat(0.62f, 0.60f, 0.22f, 1.f);
 		map.Splat(0.50f, 0.28f, 0.16f, 0.8f);
 		const float32 moyMouille = map.Mean();
-		panneau(1u, true); // MOUILLE
+		panel(1u, true); // MOUILLE
 		for (uint32 i = 0; i < 60u * 25u; ++i)
 			map.Dry(1.f / 60.f); // 25 s = 5 tau
 		const float32 moySec = map.Mean();
-		panneau(2u, true); // APRES SECHAGE
+		panel(2u, true); // APRES SECHAGE
 		const bool ok = img.Save("Captures/noge_eau_mouillage_avant_apres_2026-09-06.png");
 		std::fprintf(stderr, "     [image] sec | mouille (canal moyen %.4f) | apres 5 tau (%.6f) -> %s\n",
 					 (double)moyMouille, (double)moySec,
@@ -408,11 +408,11 @@ namespace {
 // (ObjectUBO, sept copies C++ et six langages) et le témoin de la formule de
 // mouillage. Elle rend son nombre d'échecs, et ce nombre entre dans le code de
 // sortie de la suite — une sonde rouge ne doit jamais sortir 0.
-int NkSondeUBOMouillage();
+int NkWetnessUboProbe();
 // Définie dans test_ocean_grille.cpp : les témoins de la grille projetée
 // (Johanson 2004). Même contrat — elle rend ses échecs, ils entrent dans le
 // code de sortie.
-int NkSondeOceanGrille();
+int NkOceanGridProbe();
 
 int main() {
 	std::fprintf(stderr, "=== L'EAU : le fluide PUBLIE ses contacts (temoins §6.6 palier 1) ===\n");
@@ -421,8 +421,8 @@ int main() {
 	std::fprintf(stderr, "-- les images (traces dessinees par le banc, PAS des captures du moteur) --\n");
 	ImageEclaboussure();
 	ImageMouillage();
-	const int uboFailures = NkSondeUBOMouillage();
-	const int gridFailures = NkSondeOceanGrille();
+	const int uboFailures = NkWetnessUboProbe();
+	const int gridFailures = NkOceanGridProbe();
 	std::fprintf(stderr, "=== NKRenderer/eau : %d passes, %d echecs (+ %d sonde UBO, + %d grille projetee) ===\n",
 				 gPass, gFail, uboFailures, gridFailures);
 	return (gFail == 0 && uboFailures == 0 && gridFailures == 0) ? 0 : 1;

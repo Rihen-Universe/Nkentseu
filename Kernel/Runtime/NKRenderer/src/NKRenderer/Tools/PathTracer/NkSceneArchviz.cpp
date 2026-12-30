@@ -31,7 +31,7 @@ namespace nkentseu {
 				return *a == *b;
 			}
 
-			bool Commence(const char *a, const char *pref) {
+			bool Begins(const char *a, const char *pref) {
 				while (*pref) {
 					if (*a != *pref)
 						return false;
@@ -133,7 +133,7 @@ namespace nkentseu {
 				return c;
 			}
 
-			const char *Entier(const char *c, int32 &out) {
+			const char *Integer(const char *c, int32 &out) {
 				c = Whites(c);
 				int32 s = 1, v = 0;
 				if (*c == '-') {
@@ -149,15 +149,15 @@ namespace nkentseu {
 			// =====================================================================
 			//  JSON : un arbre dans un tableau ; chaines decodees dans un reservoir
 			// =====================================================================
-			struct JNode {
+			struct NkArchvizJsonNode {
 					int32 t = 0; // 0 nul, 1 booleen, 2 nombre, 3 chaine, 4 tableau, 5 objet
 					float64 n = 0.0;
 					int32 so = 0;			   // chaine : debut dans le reservoir
-					int32 premier = 0, nb = 0; // enfants (objet : cle, valeur, cle, valeur...)
+					int32 first = 0, nb = 0; // enfants (objet : cle, valeur, cle, valeur...)
 			};
 
-			struct Json {
-					NkVector<JNode> v;
+			struct NkArchvizJson {
+					NkVector<NkArchvizJsonNode> v;
 					NkVector<int32> links;
 					NkVector<char> res;
 					const char *c = nullptr;
@@ -169,7 +169,7 @@ namespace nkentseu {
 					}
 
 					int32 Chain() {
-						JNode j;
+						NkArchvizJsonNode j;
 						j.t = 3;
 						j.so = (int32)res.Size();
 						++c; // "
@@ -227,16 +227,16 @@ namespace nkentseu {
 								++c;
 							else
 								ok = false;
-							JNode j;
+							NkArchvizJsonNode j;
 							j.t = obj ? 5 : 4;
-							j.premier = (int32)links.Size();
+							j.first = (int32)links.Size();
 							j.nb = (int32)enf.Size();
 							for (usize k = 0; k < enf.Size(); ++k)
 								links.PushBack(enf[k]);
 							v.PushBack(j);
 							return (int32)v.Size() - 1;
 						}
-						JNode j;
+						NkArchvizJsonNode j;
 						if (*c == 't' || *c == 'f') {
 							j.t = 1;
 							j.n = *c == 't' ? 1.0 : 0.0;
@@ -275,22 +275,22 @@ namespace nkentseu {
 					int32 Nb(int32 i) const {
 						if (i < 0)
 							return 0;
-						const JNode &j = v[(usize)i];
+						const NkArchvizJsonNode &j = v[(usize)i];
 						return j.t == 5 ? j.nb / 2 : (j.t == 4 ? j.nb : 0);
 					}
 
 					int32 Elem(int32 i, int32 k) const { // k-ieme element d'un tableau
 						return (i >= 0 && v[(usize)i].t == 4 && k < v[(usize)i].nb)
-								   ? links[(usize)(v[(usize)i].premier + k)]
+								   ? links[(usize)(v[(usize)i].first + k)]
 								   : -1;
 					}
 
 					int32 Key(int32 i, int32 k) const { // k-ieme cle d'un objet
-						return (i >= 0 && v[(usize)i].t == 5) ? links[(usize)(v[(usize)i].premier + 2 * k)] : -1;
+						return (i >= 0 && v[(usize)i].t == 5) ? links[(usize)(v[(usize)i].first + 2 * k)] : -1;
 					}
 
 					int32 ValK(int32 i, int32 k) const {
-						return (i >= 0 && v[(usize)i].t == 5) ? links[(usize)(v[(usize)i].premier + 2 * k + 1)] : -1;
+						return (i >= 0 && v[(usize)i].t == 5) ? links[(usize)(v[(usize)i].first + 2 * k + 1)] : -1;
 					}
 
 					int32 Get(int32 i, const char *key) const {
@@ -309,15 +309,15 @@ namespace nkentseu {
 			// =====================================================================
 			//  REGEX : ^ $ | ( ) . [..] \d, sans quantificateur, recherche
 			// =====================================================================
-			struct RNode {
+			struct NkRNode {
 					int32 t = 0; // 0 car, 1 point, 2 classe, 3 chiffre, 4 debut, 5 fin, 6 groupe
 					char ch = 0;
 					uint8 cl[32] = {0}; // classe : 256 bits
 					int32 alt = -1;		// groupe : l'alternative
 			};
 
-			struct Regex {
-					NkVector<RNode> n;
+			struct NkRegex {
+					NkVector<NkRNode> n;
 					NkVector<NkVector<int32>> seqs; // une sequence = des noeuds
 					NkVector<NkVector<int32>> alts; // une alternative = des sequences
 					int32 root = -1;
@@ -339,7 +339,7 @@ namespace nkentseu {
 					int32 Seq() {
 						NkVector<int32> s;
 						while (*p && *p != '|' && *p != ')') {
-							RNode r;
+							NkRNode r;
 							const char x = *p++;
 							if (x == '(') {
 								r.t = 6;
@@ -385,7 +385,7 @@ namespace nkentseu {
 						return (int32)seqs.Size() - 1;
 					}
 
-					void Compiler(const char *pattern) {
+					void Compile(const char *pattern) {
 						p = pattern;
 						root = Alt();
 					}
@@ -399,7 +399,7 @@ namespace nkentseu {
 						const NkVector<int32> &S = seqs[(usize)s];
 						if (idx >= (int32)S.Size())
 							return k ? Seq(k->seq, k->idx, pos, k->after) : true;
-						const RNode &r = n[(usize)S[(usize)idx]];
+						const NkRNode &r = n[(usize)S[(usize)idx]];
 						switch (r.t) {
 							case 4:
 								return pos == 0 && Seq(s, idx + 1, pos, k);
@@ -431,7 +431,7 @@ namespace nkentseu {
 						}
 					}
 
-					bool Cherche(const char *t) {
+					bool Find(const char *t) {
 						text = t;
 						lg = 0;
 						while (t[lg])
@@ -446,10 +446,10 @@ namespace nkentseu {
 			};
 
 			// la classe de carte procedurale d'une matiere nommee de l'archviz
-			int32 ClasseDe(const char *name, float32 &tile) {
+			int32 ClassOf(const char *name, float32 &tile) {
 				struct C {
 						const char *word;
-						int32 classe;
+						int32 className;
 				};
 
 				static const C k[] = {{"enduit", NK_MaterialClass_Plaster},
@@ -486,19 +486,19 @@ namespace nkentseu {
 									  {"terre_cuite", NK_MaterialClass_Stone}};
 				for (usize i = 0; i < sizeof(k) / sizeof(k[0]); ++i)
 					if (Contains(name, k[i].word)) {
-						tile = NkMatiereDe(k[i].classe).tileM;
-						return k[i].classe;
+						tile = NkMatiereDe(k[i].className).tileM;
+						return k[i].className;
 					}
 				tile = 1.f;
 				return -1;
 			}
 
-			struct Doc {
+			struct NkArchvizDoc {
 					char scene[96];
 					char doc[96];
 			};
 
-			struct Piece {
+			struct NkArchvizRoom {
 					char file[520];
 					float32 o[3];
 					char doc[96];
@@ -512,19 +512,19 @@ namespace nkentseu {
 
 		// =====================================================================
 		//  (10/11/2026) L'ATTRIBUTION DES MATIERES, partagee par le traceur et le temps reel
-		//  (le code est celui de NkScArchvizCharger, deplace ici tel quel)
+		//  (le code est celui de NkScArchvizLoad, deplace ici tel quel)
 		// =====================================================================
 		struct NkScAttribution::Internal {
-				Json jm;
+				NkArchvizJson jm;
 				int32 jpieces = -1;
 
 				struct Rule {
-						Regex doc, piece;
+						NkRegex doc, piece;
 						int32 mat;
 				};
 
 				NkVector<Rule> rules;
-				NkVector<Doc> docs;
+				NkVector<NkArchvizDoc> docs;
 		};
 
 		NkScAttribution::~NkScAttribution() {
@@ -580,7 +580,7 @@ namespace nkentseu {
 						c = Line(c, l, 512);
 						const char *q = Word(l, word, 64);
 						if (Equal(word, "scene")) {
-							Doc d;
+							NkArchvizDoc d;
 							(void)Word(q, d.scene, 96);
 							// le document : le nom du fichier sans dossier ni extension
 							const char *b = fullPath;
@@ -598,7 +598,7 @@ namespace nkentseu {
 				}
 			}
 			// ── les matieres ───────────────────────────────────────────────────
-			Json &jm = mI->jm;
+			NkArchvizJson &jm = mI->jm;
 			const NkString tm = NkFile::ReadAllText(matieres ? matieres : "");
 			const int32 rm = tm.Empty() ? -1 : jm.Read(tm.CStr());
 			const int32 bib = jm.Get(rm, "bibliotheque"), jregles = jm.Get(rm, "regles");
@@ -612,7 +612,7 @@ namespace nkentseu {
 				m.metal = (float32)jm.Num(jm.Get(v, "metal"), 0.0);
 				m.transmission = (float32)jm.Num(jm.Get(v, "transmission"), 0.0);
 				// (02/12/2026) l'indice du dielectrique : « ior » (l'eau 1,333) ; absent : 0, le verre (1,5)
-				m.indice = (float32)jm.Num(jm.Get(v, "ior"), 0.0);
+				m.index = (float32)jm.Num(jm.Get(v, "ior"), 0.0);
 				// (05/12/2026) la VITRE MINCE a faces paralleles : « vitre_mince » (1) ; absente : 0, rien ne change
 				m.vitreMince = (float32)jm.Num(jm.Get(v, "vitre_mince"), 0.0);
 				// (03/12/2026) l'absorption en volume : « absorption » [r, g, b] en 1/m (l'eau : 0,30 0,050
@@ -621,13 +621,13 @@ namespace nkentseu {
 				for (int32 a = 0; a < 3; ++a)
 					m.absorption[a] = m.absorption[a] > 0.f ? m.absorption[a] : 0.f;
 				m.emission = (float32)jm.Num(jm.Get(v, "emission"), 0.0);
-				m.classe = (m.transmission > 0.5f || m.emission > 0.f) ? -1 : ClasseDe(m.name, m.tile);
+				m.className = (m.transmission > 0.5f || m.emission > 0.f) ? -1 : ClassOf(m.name, m.tile);
 				// (10/11) le LUSTRE des fibres : le velours le porte pleinement (reflet rasant serre), une
 				// toile un peu ; « lustre » dans la bibliotheque l'emporte s'il est ecrit
-				if (m.classe == NK_MaterialClass_Velvet) {
+				if (m.className == NK_MaterialClass_Velvet) {
 					m.lustre = 1.f;
 					m.lustreRug = 0.3f;
-				} else if (m.classe == NK_MaterialClass_Fabric) {
+				} else if (m.className == NK_MaterialClass_Fabric) {
 					m.lustre = 0.35f;
 					m.lustreRug = 0.5f;
 				}
@@ -643,14 +643,14 @@ namespace nkentseu {
 				m.vernis = (float32)jm.Num(jm.Get(v, "vernis"), 0.0);
 				m.vernisRug = (float32)jm.Num(jm.Get(v, "vernis_rugosite"), 0.03);
 				m.paillettes = (float32)jm.Num(jm.Get(v, "paillettes"), 0.0);
-				m.paillettesDensite = (float32)jm.Num(jm.Get(v, "paillettes_densite"), 1.0);
+				m.flakeDensity = (float32)jm.Num(jm.Get(v, "paillettes_densite"), 1.0);
 				if (jm.Get(v, "paillettes_taille_mm") >= 0)
-					m.paillettesDensite =
+					m.flakeDensity =
 						NkCpDensityFromSize((float32)(jm.Num(jm.Get(v, "paillettes_taille_mm"), 0.5) * 1e-3));
 				m.vernis = m.vernis < 0.f ? 0.f : (m.vernis > 1.f ? 1.f : m.vernis);
 				m.paillettes = m.paillettes < 0.f ? 0.f : (m.paillettes > 1.f ? 1.f : m.paillettes);
-				m.paillettesDensite =
-					m.paillettesDensite < 0.f ? 0.f : (m.paillettesDensite > 1.f ? 1.f : m.paillettesDensite);
+				m.flakeDensity =
+					m.flakeDensity < 0.f ? 0.f : (m.flakeDensity > 1.f ? 1.f : m.flakeDensity);
 				// (13/11) la PHOTO CC0 de la matiere (« source/nom » sous la racine des textures : NkMatieresPhoto)
 				if (jm.Get(v, "texture") >= 0)
 					Copy(m.texture, 64, jm.Txt(jm.Get(v, "texture")));
@@ -663,8 +663,8 @@ namespace nkentseu {
 			mI->rules.Resize((usize)jm.Nb(jregles));
 			for (int32 k = 0; k < jm.Nb(jregles); ++k) {
 				const int32 r = jm.Elem(jregles, k);
-				mI->rules[(usize)k].doc.Compiler(jm.Txt(jm.Elem(r, 0)));
-				mI->rules[(usize)k].piece.Compiler(jm.Txt(jm.Elem(r, 1)));
+				mI->rules[(usize)k].doc.Compile(jm.Txt(jm.Elem(r, 0)));
+				mI->rules[(usize)k].piece.Compile(jm.Txt(jm.Elem(r, 1)));
 				mI->rules[(usize)k].mat = -1;
 				const char *nm = jm.Txt(jm.Elem(r, 2));
 				for (int32 i = 0; i < nBib; ++i)
@@ -681,7 +681,7 @@ namespace nkentseu {
 			if (cap <= 0)
 				return;
 			// `doc` entre avec le document courant de la piece (vide au debut) : un objet inconnu le garde
-			// (la regle de NkScArchvizCharger depuis le 09/11)
+			// (la regle de NkScArchvizLoad depuis le 09/11)
 			if (mI)
 				for (usize d = 0; d < mI->docs.Size(); ++d)
 					if (Equal(mI->docs[d].scene, scene))
@@ -707,7 +707,7 @@ namespace nkentseu {
 			m.color[0] = kd[0];
 			m.color[1] = kd[1];
 			m.color[2] = kd[2];
-			m.classe = NK_MaterialClass_Plaster;
+			m.className = NK_MaterialClass_Plaster;
 			m.tile = NkMatiereDe(NK_MaterialClass_Plaster).tileM;
 			mats.PushBack(m);
 			return (int32)mats.Size() - 1;
@@ -715,7 +715,7 @@ namespace nkentseu {
 
 		int32 NkScAttribution::Matiere(const char *doc, const char *piece, const float32 *kd) {
 			if (mI) {
-				Json &jm = mI->jm;
+				NkArchvizJson &jm = mI->jm;
 				const int32 dp = jm.Get(mI->jpieces, doc);
 				if (dp >= 0) {
 					const int32 v = jm.Get(dp, piece);
@@ -728,7 +728,7 @@ namespace nkentseu {
 					}
 				}
 				for (usize k = 0; k < mI->rules.Size(); ++k)
-					if (mI->rules[k].mat >= 0 && mI->rules[k].doc.Cherche(doc) && mI->rules[k].piece.Cherche(piece)) {
+					if (mI->rules[k].mat >= 0 && mI->rules[k].doc.Find(doc) && mI->rules[k].piece.Find(piece)) {
 						++byRule;
 						return mI->rules[k].mat;
 					}
@@ -752,25 +752,25 @@ namespace nkentseu {
 		}
 
 		// (03/12/2026) LE TYPE DE CIEL : les formules de l'IES (voir NkSceneArchviz.h), une seule
-		// ecriture, lue par la description (le soleil), le ciel physique du moteur (NkRrCielPhysique : traceur et temps
+		// ecriture, lue par la description (le soleil), le ciel physique du moteur (NkRrPhysicalSky : traceur et temps
 		// reel) et NKCraft (la couche de nuages et la douceur des ombres du temps reel).
 		int32 NkScSkyTypeRead(const char *word) {
 			if (!word || !*word)
-				return kNkScCielClair;
-			if (Commence(word, "voil") || Commence(word, "partiel") || Commence(word, "intermediaire"))
-				return kNkScCielVoile;
-			if (Commence(word, "couvert"))
+				return kNkScClearSky;
+			if (Begins(word, "voil") || Begins(word, "partiel") || Begins(word, "intermediaire"))
+				return kNkScVeiledSky;
+			if (Begins(word, "couvert"))
 				return kNkScCielCouvert;
-			return kNkScCielClair;
+			return kNkScClearSky;
 		}
 
 		const char *NkScSkyTypeName(int32 type) {
-			return type == kNkScCielVoile ? "voile" : type == kNkScCielCouvert ? "couvert" : "clair";
+			return type == kNkScVeiledSky ? "voile" : type == kNkScCielCouvert ? "couvert" : "clair";
 		}
 
 		float32 NkScCielTypeEkh(int32 type, float32 sinH) {
 			const float32 s = sinH > 0.f ? sinH : 0.f;
-			if (type == kNkScCielVoile)
+			if (type == kNkScVeiledSky)
 				return 0.3f + 45.0f * s;
 			if (type == kNkScCielCouvert)
 				return 0.3f + 21.0f * s;
@@ -780,30 +780,30 @@ namespace nkentseu {
 		float32 NkScCielTypeSoleil(int32 type, float32 sinH) {
 			if (type == kNkScCielCouvert)
 				return 0.f;
-			if (type != kNkScCielVoile)
+			if (type != kNkScVeiledSky)
 				return 1.f; // le ciel clair : exactement 1 (au bit)
 			// la masse d'air m = 1 / sin h (2 deg au moins, comme le ciel physique) ; c clair 0,21, voile 0,80 (IES)
 			static const bool mutation = env::GetEnvVar("NK_CIEL_TYPE_MUTATION") != nullptr;
 			const float32 s = sinH > 0.0349f ? sinH : 0.0349f;
-			const float32 cVoile = mutation ? 0.21f : 0.80f;
-			return (float32)math::NkExp(-(cVoile - 0.21f) / s);
+			const float32 cVeil = mutation ? 0.21f : 0.80f;
+			return (float32)math::NkExp(-(cVeil - 0.21f) / s);
 		}
 
 		float32 NkScSkyTypeCosHalfAngle(int32 type) {
-			if (type == kNkScCielVoile)
+			if (type == kNkScVeiledSky)
 				return math::NkCos(2.5f * 0.017453292519943295f);
 			return 0.99998918f; // 0,2665 deg : la valeur d'avant des deux traceurs
 		}
 
 		float32 NkScSkyTypeCoverage(int32 type) {
-			return type == kNkScCielVoile ? 0.5f : type == kNkScCielCouvert ? 1.f : 0.f;
+			return type == kNkScVeiledSky ? 0.5f : type == kNkScCielCouvert ? 1.f : 0.f;
 		}
 
 		float32 NkScCielTypeCouvertPart(int32 type) {
-			return type == kNkScCielVoile ? 0.5f : type == kNkScCielCouvert ? 1.f : 0.f;
+			return type == kNkScVeiledSky ? 0.5f : type == kNkScCielCouvert ? 1.f : 0.f;
 		}
 
-		int32 NkScCielTypeBanc() {
+		int32 NkScSkyTypeBench() {
 			// les attendus, calcules a la main AVANT d'apres les formules de l'IES (h = 58 deg, sin h = 0,84805) :
 			// E_kh clair 0,8 + 15,5 x 0,92090 = 15,074 ; voile 0,3 + 45 x 0,84805 = 38,462 ; couvert 0,3 + 21 x 0,84805
 			// = 18,109 klux ; soleil voile exp(-0,59 / 0,84805) = 0,49870 ; clair 1, couvert 0 ; demi-angle voile 2,5
@@ -820,29 +820,29 @@ namespace nkentseu {
 					float32 lu, expected, tol;
 			};
 
-			const TestCase cas[] = {
-				{"E_kh clair", NkScCielTypeEkh(kNkScCielClair, s), 15.074f, 0.01f},
-				{"E_kh voile", NkScCielTypeEkh(kNkScCielVoile, s), 38.462f, 0.01f},
+			const TestCase testCase[] = {
+				{"E_kh clair", NkScCielTypeEkh(kNkScClearSky, s), 15.074f, 0.01f},
+				{"E_kh voile", NkScCielTypeEkh(kNkScVeiledSky, s), 38.462f, 0.01f},
 				{"E_kh couvert", NkScCielTypeEkh(kNkScCielCouvert, s), 18.109f, 0.01f},
-				{"soleil clair", NkScCielTypeSoleil(kNkScCielClair, s), 1.f, 0.f},
-				{"soleil voile", NkScCielTypeSoleil(kNkScCielVoile, s), 0.4987f, 0.001f},
+				{"soleil clair", NkScCielTypeSoleil(kNkScClearSky, s), 1.f, 0.f},
+				{"soleil voile", NkScCielTypeSoleil(kNkScVeiledSky, s), 0.4987f, 0.001f},
 				{"soleil couvert", NkScCielTypeSoleil(kNkScCielCouvert, s), 0.f, 0.f},
-				{"cos demi-angle clair", NkScSkyTypeCosHalfAngle(kNkScCielClair), 0.99998918f, 0.f},
-				{"cos demi-angle voile", NkScSkyTypeCosHalfAngle(kNkScCielVoile), 0.999048f, 0.000002f},
+				{"cos demi-angle clair", NkScSkyTypeCosHalfAngle(kNkScClearSky), 0.99998918f, 0.f},
+				{"cos demi-angle voile", NkScSkyTypeCosHalfAngle(kNkScVeiledSky), 0.999048f, 0.000002f},
 				{"lire clair", (float32)NkScSkyTypeRead("clair"), 0.f, 0.f},
 				{"lire nuit", (float32)NkScSkyTypeRead("nuit"), 0.f, 0.f},
 				{"lire voile", (float32)NkScSkyTypeRead("voile"), 1.f, 0.f},
 				{"lire voil\xC3\xA9", (float32)NkScSkyTypeRead("voil\xC3\xA9"), 1.f, 0.f},
 				{"lire couvert", (float32)NkScSkyTypeRead("couvert"), 2.f, 0.f},
 			};
-			for (const TestCase &c : cas) {
+			for (const TestCase &c : testCase) {
 				const bool ok = nearby(c.lu, c.expected, c.tol);
 				if (!ok)
 					++ko;
 				NkPrintfOutput("[ciel-type-banc] %-22s lu %.6f attendu %.6f : %s\n", c.name, (double)c.lu,
 							   (double)c.expected, ok ? "VERT" : "ROUGE");
 			}
-			NkPrintfOutput("[ciel-type-banc] %d echec(s) sur %d\n", (int)ko, (int)(sizeof(cas) / sizeof(cas[0])));
+			NkPrintfOutput("[ciel-type-banc] %d echec(s) sur %d\n", (int)ko, (int)(sizeof(testCase) / sizeof(testCase[0])));
 			return ko;
 		}
 
@@ -877,13 +877,13 @@ namespace nkentseu {
 			}
 		}
 
-		bool NkScRegexCherche(const char *pattern, const char *text) {
-			Regex r;
-			r.Compiler(pattern);
-			return r.Cherche(text);
+		bool NkScRegexSearch(const char *pattern, const char *text) {
+			NkRegex r;
+			r.Compile(pattern);
+			return r.Find(text);
 		}
 
-		int32 NkScArchvizBanc() {
+		int32 NkScArchvizBench() {
 			struct TestCase {
 					const char *m, *t;
 					bool expected;
@@ -906,14 +906,14 @@ namespace nkentseu {
 			};
 			int32 failures = 0;
 			for (usize i = 0; i < sizeof(k) / sizeof(k[0]); ++i) {
-				const bool r = NkScRegexCherche(k[i].m, k[i].t);
+				const bool r = NkScRegexSearch(k[i].m, k[i].t);
 				if (r != k[i].expected) {
 					++failures;
 					NkPrintfOutput("[scene] BANC regex ROUGE : '%s' dans '%s' -> %d (attendu %d)\n", k[i].m, k[i].t,
 								   (int)r, (int)k[i].expected);
 				}
 			}
-			Json j;
+			NkArchvizJson j;
 			const int32 r = j.Read("{\"a\": [1, 2.5e1, -3], \"b\": {\"c\": \"x\\\\dy\"}, \"d\": true, \"e\": null}");
 			if (!j.ok || j.Num(j.Elem(j.Get(r, "a"), 1)) != 25.0 || !Equal(j.Txt(j.Get(j.Get(r, "b"), "c")), "x\\dy") ||
 				j.Num(j.Get(r, "d")) != 1.0 || j.Nb(j.Get(r, "a")) != 3) {
@@ -923,7 +923,7 @@ namespace nkentseu {
 			NkPrintfOutput("[scene] BANC regex + json : %d echec(s) sur %d cas\n", (int)failures,
 						   (int)(sizeof(k) / sizeof(k[0]) + 1));
 			// (03/12/2026) les formules du type de ciel (IES), dans le meme banc (NK_REALISTE=banc_traceur)
-			failures += NkScCielTypeBanc();
+			failures += NkScSkyTypeBench();
 			return failures;
 		}
 
@@ -932,7 +932,7 @@ namespace nkentseu {
 			char gDarkRooms[4096] = {0};
 			int32 gDarkRoomsN = 0;
 
-			bool PieceSombre(const char *piece) {
+			bool DarkRoom(const char *piece) {
 				if (!piece || !piece[0])
 					return false;
 				const char *p = gDarkRooms;
@@ -980,11 +980,11 @@ namespace nkentseu {
 			return gDarkRoomsN;
 		}
 
-		bool NkScArchvizCharger(NkScArchviz &s, const char *assembly, const char *matieres, const char *lumieres,
+		bool NkScArchvizLoad(NkScArchviz &s, const char *assembly, const char *matieres, const char *lumieres,
 								const char *ambiance, float32 terrain) {
 			// ── l'assemblage : pieces, origines ───────────────────────────────
 			// (le dossier de l'assemblage, ou vivent les documents, est lu par NkScAttribution::Ouvrir)
-			NkVector<Piece> pieces;
+			NkVector<NkArchvizRoom> pieces;
 			{
 				const NkString t = NkFile::ReadAllText(assembly);
 				if (t.Empty())
@@ -997,16 +997,16 @@ namespace nkentseu {
 					if (!Equal(word, "partie") || !Contains(q, "forme maillage"))
 						continue;
 					const char *f = q;
-					while (*f && !Commence(f, "fichier "))
+					while (*f && !Begins(f, "fichier "))
 						++f;
 					if (!*f)
 						continue;
-					Piece p;
+					NkArchvizRoom p;
 					(void)Word(f + 8, p.file, 520);
 					p.o[0] = p.o[1] = p.o[2] = 0.f;
 					p.doc[0] = 0;
 					const char *o = f;
-					while (*o && !Commence(o, "origine "))
+					while (*o && !Begins(o, "origine "))
 						++o;
 					if (*o) {
 						o += 8;
@@ -1019,7 +1019,7 @@ namespace nkentseu {
 					{
 						float32 deg[3] = {0.f, 0.f, 0.f};
 						const char *r = f;
-						while (*r && !Commence(r, "rotation "))
+						while (*r && !Begins(r, "rotation "))
 							++r;
 						if (*r) {
 							r += 9;
@@ -1097,7 +1097,7 @@ namespace nkentseu {
 			// ── la geometrie, piece par piece ─────────────────────────────────
 			int32 triangles = 0;
 			for (usize ip = 0; ip < pieces.Size(); ++ip) {
-				Piece &pc = pieces[ip];
+				NkArchvizRoom &pc = pieces[ip];
 				const NkString t = NkFile::ReadAllText(pc.file);
 				if (t.Empty()) {
 					NkPrintfOutput("[scene] piece illisible : %s\n", pc.file);
@@ -1249,14 +1249,14 @@ namespace nkentseu {
 							if (!*q)
 								break;
 							int32 a = 0, nn = 0, tt = 0;
-							q = Entier(q, a);
+							q = Integer(q, a);
 							if (*q == '/') {
 								++q;
 								if (*q != '/')
-									q = Entier(q, tt);
+									q = Integer(q, tt);
 								if (*q == '/') {
 									++q;
-									q = Entier(q, nn);
+									q = Integer(q, nn);
 								}
 							}
 							while (*q && *q != ' ' && *q != '\t')
@@ -1372,12 +1372,12 @@ namespace nkentseu {
 					}
 			}
 			// ── les lumieres et l'ambiance ────────────────────────────────────
-			Json jl;
+			NkArchvizJson jl;
 			const NkString tl = NkFile::ReadAllText(lumieres);
 			const int32 rl = tl.Empty() ? -1 : jl.Read(tl.CStr());
 			int32 outOfScene = 0;
 			const int32 jsrc = jl.Get(rl, "sources");
-			auto origineDe = [&](const char *doc, float32 *o) -> bool {
+			auto originOf = [&](const char *doc, float32 *o) -> bool {
 				for (usize i = 0; i < pieces.Size(); ++i)
 					if (Equal(pieces[i].doc, doc)) {
 						o[0] = pieces[i].o[0];
@@ -1391,14 +1391,14 @@ namespace nkentseu {
 			const bool day = Equal(ambiance, "jour");
 			for (int32 k = 0; k < jl.Nb(jsrc); ++k) {
 				const int32 src = jl.Elem(jsrc, k);
-				const char *objet = jl.Txt(jl.Get(src, "objet"));
+				const char *object = jl.Txt(jl.Get(src, "objet"));
 				char doc[96];
 				int32 nd = 0;
-				while (objet[nd] && objet[nd] != ':')
+				while (object[nd] && object[nd] != ':')
 					++nd;
-				Copy(doc, 96, objet, nd);
+				Copy(doc, 96, object, nd);
 				float32 o[3] = {0.f, 0.f, 0.f};
-				const bool inScene = origineDe(doc, o);
+				const bool inScene = originOf(doc, o);
 				// (20/11/2026) chaque lampe et sa piece, allumee ou non (la mesure de la piece sombre) : sa
 				// position, ou chaque sommet de son ruban
 				const char *piece = jl.Txt(jl.Get(src, "piece"));
@@ -1418,7 +1418,7 @@ namespace nkentseu {
 				}
 				float32 f = (float32)jl.Num(jl.Get(jl.Get(src, "ambiances"), ambiance), 1.0);
 				// (20/11/2026) LA PIECE SOMBRE : le jour, ses sources restent allumees (au flux du « soir »)
-				if (f <= 0.f && day && PieceSombre(piece)) {
+				if (f <= 0.f && day && DarkRoom(piece)) {
 					f = (float32)jl.Num(jl.Get(jl.Get(src, "ambiances"), "soir"), 1.0);
 					if (f > 0.f && inScene)
 						++s.darkRoomSources;
@@ -1430,7 +1430,7 @@ namespace nkentseu {
 					continue;
 				}
 				NkScSource S;
-				Copy(S.objet, 64, objet);
+				Copy(S.object, 64, object);
 				jl.Vec3(jl.Get(src, "couleur"), S.color);
 				S.radius = (float32)jl.Num(jl.Get(src, "rayon"), 0.02);
 				const char *shape = jl.Txt(jl.Get(src, "forme"));
@@ -1504,7 +1504,7 @@ namespace nkentseu {
 				s.cielIntensite = (float32)jl.Num(jl.Get(ci, "intensite"), 1.0);
 				// (08/12/2026) L'ALBEDO DU SOL DU CIEL : « ciel.sol_matiere » (le nom d'une matiere de la
 				// bibliotheque : sa couleur, une seule source) ou « ciel.sol » (r g b lineaires). UNE description lue
-				// par le traceur (NkRrCielPhysique : sa table et le facteur du temps reel) et par le temps reel (le
+				// par le traceur (NkRrPhysicalSky : sa table et le facteur du temps reel) et par le temps reel (le
 				// cube du ciel). Avant : le cube prenait 0,25 0,22 0,20 (l'hote), la table 0,10 0,08 0,06 (NkSkyParams)
 				// ; CIEL-B ROUGE (horizon du reflet x1,15). Absent : le defaut, rien ne change
 				// (au bit). NK_EAU25_SOL_MUTATION=1 : la description du sol ignoree, l'etat d'avant (la
@@ -1516,16 +1516,16 @@ namespace nkentseu {
 						if (im >= 0 && (usize)im < at.mats.Size()) {
 							for (int32 q = 0; q < 3; ++q)
 								s.cielSol[q] = at.mats[(usize)im].color[q];
-							s.cielSolDecrit = true;
+							s.describedSkyGround = true;
 						} else
 							NkPrintfOutput(
 								"[archviz] ciel.sol_matiere '%s' inconnue de la bibliotheque : sol par defaut\n",
 								groundName);
 					} else if (jl.Get(ci, "sol") >= 0) {
 						jl.Vec3(jl.Get(ci, "sol"), s.cielSol);
-						s.cielSolDecrit = true;
+						s.describedSkyGround = true;
 					}
-					if (s.cielSolDecrit)
+					if (s.describedSkyGround)
 						NkPrintfOutput("[archviz] ciel de '%s' : sol (albedo de Hosek) %.4f %.4f %.4f%s%s\n", ambiance,
 									   (double)s.cielSol[0], (double)s.cielSol[1], (double)s.cielSol[2],
 									   groundName[0] ? ", matiere " : "", groundName);
@@ -1535,24 +1535,24 @@ namespace nkentseu {
 				// le soleil de la description est celui d'un jour clair, le type l'attenue (NkScCielTypeSoleil) et
 				// elargit le soleil vu (NkScSkyTypeCosHalfAngle : un voile adoucit les ombres) ; «
 				// ciel.soleil_demi_angle » (deg) le remplace ; la luminance du degrade suit l'eclairement du type (le
-				// ciel physique, lui, est normalise dans NkRrCielPhysique). Absent, « clair » ou « nuit » : rien ne
+				// ciel physique, lui, est normalise dans NkRrPhysicalSky). Absent, « clair » ou « nuit » : rien ne
 				// change (au bit).
 				s.cielType = NkScSkyTypeRead(jl.Txt(jl.Get(ci, "type")));
 				const float64 halfAngle = jl.Num(jl.Get(ci, "soleil_demi_angle"), -1.0);
 				if (halfAngle > 0.0)
 					s.sunCosHalfAngle = math::NkCos((float32)halfAngle * kPi / 180.f);
-				if (s.cielType != kNkScCielClair) {
+				if (s.cielType != kNkScClearSky) {
 					const float32 sinH = s.soleilDir[1];
 					s.soleilE *= NkScCielTypeSoleil(s.cielType, sinH);
 					if (halfAngle <= 0.0)
 						s.sunCosHalfAngle = NkScSkyTypeCosHalfAngle(s.cielType);
-					s.cielIntensite *= NkScCielTypeEkh(s.cielType, sinH) / NkScCielTypeEkh(kNkScCielClair, sinH);
+					s.cielIntensite *= NkScCielTypeEkh(s.cielType, sinH) / NkScCielTypeEkh(kNkScClearSky, sinH);
 					NkPrintfOutput("[scene] CIEL %s (ambiance %s) : soleil direct x%.4f -> %.3f klux, demi-angle du "
 								   "soleil %.3f deg, "
 								   "degrade x%.3f, nuages %.2f\n",
 								   NkScSkyTypeName(s.cielType), ambiance, (double)NkScCielTypeSoleil(s.cielType, sinH),
 								   (double)s.soleilE, (double)(math::NkAcos(s.sunCosHalfAngle) * 180.f / kPi),
-								   (double)(NkScCielTypeEkh(s.cielType, sinH) / NkScCielTypeEkh(kNkScCielClair, sinH)),
+								   (double)(NkScCielTypeEkh(s.cielType, sinH) / NkScCielTypeEkh(kNkScClearSky, sinH)),
 								   (double)NkScSkyTypeCoverage(s.cielType));
 				}
 				// (13/11/2026, Rodolf : « pour le ciel, ajouter les nuages et tout, c'est déjà possible sur NKCraft »)

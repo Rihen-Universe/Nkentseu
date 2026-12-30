@@ -110,7 +110,7 @@ using namespace nkentseu::renderer::matgraph;
 // c'est le registre d'un document unique, celui que ce banc manipule. Les
 // cas qui ont besoin de DEUX documents en declarent deux, localement, et
 // c'est precisement ce que le temoin d'isolement mesure.
-static NkMatRegistreProtos gReg;
+static NkMatProtoRegistry gReg;
 
 static uint32 gCases = 0;
 static uint32 gFailures = 0;

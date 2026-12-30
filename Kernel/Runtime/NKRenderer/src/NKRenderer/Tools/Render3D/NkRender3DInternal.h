@@ -47,14 +47,14 @@ namespace nkentseu {
 		// 848 auparavant. Le static_assert d'UploadUBOs verifie l'accord.
 		// (09/11/2026) 896 : les BORNES DE LA GRILLE VOXEL (deux vec4 en fin de bloc).
 		// (20/11/2026) 1024 : les REFLETS DANS L'ECRAN (une mat4 et deux vec4 en fin de bloc ; NkSsr.glsli).
-		// static constexpr uint32 kPBRCamUBOSize = 1024; // (avant : sans giDrapeaux)
+		// static constexpr uint32 kPBRCamUBOSize = 1024; // (avant : sans giFlags)
 		static constexpr uint32 kPBRCamUBOSize =
-			1040; // (10/11/2026) + sondeMin, sondeMax ; (20/11) + ssr ; (08/12) + giDrapeaux
+			1040; // (10/11/2026) + probeMin, probeMax ; (20/11) + ssr ; (08/12) + giFlags
 
-		bool NkSsrGlobalBindings(::nkentseu::NkGraphicsApi api, bool demandees);
+		bool NkSsrGlobalBindings(::nkentseu::NkGraphicsApi api, bool requested);
 		NkAABB AABBInMirror(const NkMat4f &miroir, const NkAABB &b);
 		bool MirrorWithoutCull();
-		extern uint32 sMiroirDessins;
+		extern uint32 sDrawMirror;
 		extern uint32 sMiroirEcartes;
 	} // namespace renderer
 } // namespace nkentseu

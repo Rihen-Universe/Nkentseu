@@ -47,7 +47,7 @@ namespace nkentseu {
 		constexpr int32 kSdTile = kSdTexels + 2; ///< avec le bord d'un texel
 
 		struct NkSdGrid {
-				float32 origine[3] = {0.f, 0.f, 0.f}; ///< position de la sonde (0, 0, 0)
+				float32 origin[3] = {0.f, 0.f, 0.f}; ///< position de la sonde (0, 0, 0)
 				float32 pas = 1.f;					  ///< metres entre deux sondes
 				int32 nx = 2, ny = 2, nz = 2;
 		};
@@ -77,7 +77,7 @@ namespace nkentseu {
 				/// reduction en texels (renderer::NkTcSondesLotGPU) ; par sonde : origine, dmax, la rotation de ses
 				/// directions (quaternion) et sa graine ; en retour kSdTexels^2 x 8 flottants. Passe avant batchRays ;
 				/// un refus : batchRays ou le processeur font la suite. Nul : rien ne change (au bit).
-				bool (*cardBatch)(const float32 *sonde8, const uint64 *graines, int32 m, int32 n, float32 backThreshold,
+				bool (*cardBatch)(const float32 *probe8, const uint64 *graines, int32 m, int32 n, float32 backThreshold,
 								  bool mutation, const NkTcSettings &r, float32 *texels8, uint64 *rays) = nullptr;
 		};
 
@@ -88,7 +88,7 @@ namespace nkentseu {
 		};
 
 		struct NkSdVolume {
-				NkSdGrid grille;
+				NkSdGrid grid;
 				int32 W = 0, H = 0, D = 0;
 				NkVector<uint16> texels; ///< W x H x D x 4 demi-flottants (RGBA16F)
 				/// (09/12/2026) les sondes de REFLET rangees en fin de volume, 2 tranches chacune (NkSondesReflet.h) ;
@@ -98,12 +98,12 @@ namespace nkentseu {
 
 		/// Pose une grille reguliere sur la boite [mn, mx] : un pas d'au moins `pasMin`, elargi
 		/// jusqu'a tenir dans `budget` sondes et dans les bornes d'une texture 3D (2048).
-		bool NkSdPlacer(const float32 mn[3], const float32 mx[3], float32 pasMin, int32 budget, NkSdGrid &g);
+		bool NkSdPlace(const float32 mn[3], const float32 mx[3], float32 pasMin, int32 budget, NkSdGrid &g);
 
 		/// Les dimensions du volume de cette grille (W, H, D), celles que NkSdBake remplit.
 		void NkSdDimensions(const NkSdGrid &g, NkSdVolume &v);
 
-		/// Cuit le volume sur la scene PREPAREE du traceur (NkTcPreparer), en parallele sur `groupe`
+		/// Cuit le volume sur la scene PREPAREE du traceur (NkTcPrepare), en parallele sur `groupe`
 		/// (nullptr : le groupe global ; un groupe a part pour une cuisson en tache de fond).
 		bool NkSdBake(const NkSdGrid &g, const NkSdSettings &r, NkSdVolume &v, NkSdStats *st,
 					  threading::NkThreadPool *group = nullptr);
@@ -122,7 +122,7 @@ namespace nkentseu {
 
 		/// Banc sans scene externe (octaedre, demi-flottants, four blanc, mur) ; rend le nombre
 		/// d'echecs. ATTENTION : il remplace la scene preparee du traceur.
-		int32 NkSdBanc();
+		int32 NkSdBench();
 
 	} // namespace renderer
 } // namespace nkentseu

@@ -25,7 +25,7 @@ namespace nkentseu {
 		using math::NkVec3f;
 
 		namespace {
-			struct Buffer {
+			struct NkGltfBuffer {
 					NkVector<nk_uint8> bytes;
 
 					void Aligner() {
@@ -79,14 +79,14 @@ namespace nkentseu {
 				j.Append("\"");
 			}
 
-			struct View {
+			struct NkGltfView {
 					uint32 offset, length;
 					int32 target; ///< 34962 ARRAY_BUFFER, 34963 ELEMENT_ARRAY_BUFFER, 0 aucun
 			};
 
-			struct Accessor {
+			struct NkAccessor {
 					uint32 view;
-					uint32 composant; ///< 5126 FLOAT, 5123 UNSIGNED_SHORT, 5125 UNSIGNED_INT
+					uint32 component; ///< 5126 FLOAT, 5123 UNSIGNED_SHORT, 5125 UNSIGNED_INT
 					uint32 number;
 					const char *type;
 					bool bornes = false;
@@ -104,18 +104,18 @@ namespace nkentseu {
 			if (d.positions == nullptr || d.vertexCount == 0 || d.indices == nullptr || d.indexCount < 3) {
 				return Refusal("maillage vide (positions ou triangles absents)");
 			}
-			const bool peau = d.jointCount > 0 && d.jointWorld != nullptr && d.jointParent != nullptr &&
+			const bool skin = d.jointCount > 0 && d.jointWorld != nullptr && d.jointParent != nullptr &&
 							  d.joints4 != nullptr && d.weights4 != nullptr;
 			for (uint32 i = 0; i < d.indexCount; ++i) {
 				if (d.indices[i] >= d.vertexCount) {
 					return Refusal("un indice de triangle depasse le nombre de sommets");
 				}
 			}
-			Buffer bin;
-			NkVector<View> views;
-			NkVector<Accessor> acc;
+			NkGltfBuffer bin;
+			NkVector<NkGltfView> views;
+			NkVector<NkAccessor> acc;
 			auto ViewOf = [&](const void *p, usize n, int32 target) -> uint32 {
-				View v;
+				NkGltfView v;
 				v.offset = bin.Add(p, n);
 				v.length = (uint32)n;
 				v.target = target;
@@ -123,16 +123,16 @@ namespace nkentseu {
 				return (uint32)views.Size() - 1u;
 			};
 			auto Acc = [&](uint32 view, uint32 comp, uint32 n, const char *type) -> uint32 {
-				Accessor a;
+				NkAccessor a;
 				a.view = view;
-				a.composant = comp;
+				a.component = comp;
 				a.number = n;
 				a.type = type;
 				acc.PushBack(a);
 				return (uint32)acc.Size() - 1u;
 			};
 			auto Bornes = [&](uint32 a, const NkVec3f *p, uint32 n) {
-				Accessor &x = acc[a];
+				NkAccessor &x = acc[a];
 				x.bornes = true;
 				for (uint32 c = 0; c < 3; ++c) {
 					x.mn[c] = 1e30f;
@@ -187,7 +187,7 @@ namespace nkentseu {
 				}
 				aUv = (int32)Acc(ViewOf(f2.Data(), (usize)nv * 8u, 34962), 5126, nv, "VEC2");
 			}
-			if (peau) {
+			if (skin) {
 				NkVector<uint16> j4;
 				NkVector<float32> w4;
 				j4.Resize(nv * 4u);
@@ -244,7 +244,7 @@ namespace nkentseu {
 			NkVector<uint32> idxNorme;
 			const uint32 *outputIdx = d.indices;
 			const char *withoutWinding = env::GetEnvVar("NK_EXPORT_GLTF_SANS_ENROULEMENT");
-			if (d.enroulementDuDepot && !(withoutWinding != nullptr && withoutWinding[0] == '1')) {
+			if (d.repositoryWinding && !(withoutWinding != nullptr && withoutWinding[0] == '1')) {
 				idxNorme.Resize(d.indexCount);
 				for (uint32 i = 0; i < d.indexCount; ++i) {
 					idxNorme[i] = d.indices[i];
@@ -312,7 +312,7 @@ namespace nkentseu {
 					}
 					a.uv = (int32)Acc(ViewOf(g.Data(), (usize)n * 8u, 34962), 5126, n, "VEC2");
 				}
-				if (peau && p.joints4 != nullptr && p.weights4 != nullptr) {
+				if (skin && p.joints4 != nullptr && p.weights4 != nullptr) {
 					NkVector<uint16> j4;
 					NkVector<float32> w4;
 					j4.Resize(n * 4u);
@@ -349,7 +349,7 @@ namespace nkentseu {
 				pa.PushBack(a);
 			}
 			int32 aIbm = -1;
-			if (peau) {
+			if (skin) {
 				NkVector<float32> ibm;
 				ibm.Resize(d.jointCount * 16u);
 				for (uint32 j = 0; j < d.jointCount; ++j) {
@@ -365,31 +365,31 @@ namespace nkentseu {
 			// ── LE JSON ────────────────────────────────────────────────────────
 			NkString j("{\"asset\":{\"version\":\"2.0\",\"generator\":\"Nkentseu NkGLTFWriter (NkAnimaEditor)\"}");
 			// Les noeuds : les joints d'abord (0..J-1), puis le maillage (J).
-			const uint32 noeudMaillage = peau ? d.jointCount : 0u;
+			const uint32 meshNode = skin ? d.jointCount : 0u;
 			j.Append(",\"scene\":0,\"scenes\":[{\"nodes\":[");
-			bool premier = true;
-			if (peau) {
+			bool first = true;
+			if (skin) {
 				for (uint32 k = 0; k < d.jointCount; ++k) {
 					if (d.jointParent[k] < 0 || (uint32)d.jointParent[k] >= d.jointCount) {
-						if (!premier) {
+						if (!first) {
 							j.Append(",");
 						}
 						Ent(j, k);
-						premier = false;
+						first = false;
 					}
 				}
 			}
-			if (!premier) {
+			if (!first) {
 				j.Append(",");
 			}
-			Ent(j, noeudMaillage);
+			Ent(j, meshNode);
 			for (uint32 k = 0; k < (uint32)pa.Size();
 				 ++k) { // (22/11/2026) les parties : un noeud chacune, apres le maillage
 				j.Append(",");
-				Ent(j, noeudMaillage + 1u + k);
+				Ent(j, meshNode + 1u + k);
 			}
 			j.Append("]}],\"nodes\":[");
-			if (peau) {
+			if (skin) {
 				for (uint32 k = 0; k < d.jointCount; ++k) {
 					if (k > 0) {
 						j.Append(",");
@@ -410,39 +410,39 @@ namespace nkentseu {
 						Num(j, local.data[e]);
 					}
 					j.Append("]");
-					bool enfants = false;
+					bool children = false;
 					for (uint32 c = 0; c < d.jointCount; ++c) {
 						if (d.jointParent[c] == (int32)k) {
-							j.Append(enfants ? "," : ",\"children\":[");
+							j.Append(children ? "," : ",\"children\":[");
 							Ent(j, c);
-							enfants = true;
+							children = true;
 						}
 					}
-					if (enfants) {
+					if (children) {
 						j.Append("]");
 					}
 					// (08/12/2026, K4) l'os de torsion : son os suivi et sa part, en extras du noeud.
 					const char *withoutTwist = env::GetEnvVar("NK_EXPORT_GLTF_SANS_TORSION");
-					const bool torsionEcrite = !(withoutTwist != nullptr && withoutTwist[0] == '1');
+					const bool writtenTwist = !(withoutTwist != nullptr && withoutTwist[0] == '1');
 					// (08/12/2026) avant, un seul extras pour la torsion :
-					// if (torsionEcrite && d.jointTwistSource != nullptr && !d.jointTwistSource[k].Empty()) {
+					// if (writtenTwist && d.jointTwistSource != nullptr && !d.jointTwistSource[k].Empty()) {
 					//     j.Append(",\"extras\":{\"twistSource\":"); Texte(j, d.jointTwistSource[k]);
 					//     j.Append(",\"twistFraction\":"); Num(j, ...); j.Append("}"); }
 					// Gardee en commentaire : l'os d'aide (swingSource) partage le meme objet extras. Sans os d'aide,
 					// les octets ecrits sont les memes qu'avant (meme ordre, memes separateurs).
-					const bool torsionIci =
-						torsionEcrite && d.jointTwistSource != nullptr && !d.jointTwistSource[k].Empty();
-					const bool aideIci = d.jointSwingSource != nullptr && !d.jointSwingSource[k].Empty();
-					if (torsionIci || aideIci) {
+					const bool twistHere =
+						writtenTwist && d.jointTwistSource != nullptr && !d.jointTwistSource[k].Empty();
+					const bool helpHere = d.jointSwingSource != nullptr && !d.jointSwingSource[k].Empty();
+					if (twistHere || helpHere) {
 						j.Append(",\"extras\":{");
-						if (torsionIci) {
+						if (twistHere) {
 							j.Append("\"twistSource\":");
 							Text(j, d.jointTwistSource[k]);
 							j.Append(",\"twistFraction\":");
 							Num(j, d.jointTwistFraction != nullptr ? d.jointTwistFraction[k] : 0.f);
 						}
-						if (aideIci) {
-							j.Append(torsionIci ? ",\"swingSource\":" : "\"swingSource\":");
+						if (helpHere) {
+							j.Append(twistHere ? ",\"swingSource\":" : "\"swingSource\":");
 							Text(j, d.jointSwingSource[k]);
 							j.Append(",\"swingFraction\":");
 							Num(j, d.jointSwingFraction != nullptr ? d.jointSwingFraction[k] : 0.f);
@@ -456,7 +456,7 @@ namespace nkentseu {
 			j.Append("{\"name\":");
 			Text(j, d.name);
 			j.Append(",\"mesh\":0");
-			if (peau) {
+			if (skin) {
 				j.Append(",\"skin\":0");
 			}
 			j.Append("}");
@@ -465,7 +465,7 @@ namespace nkentseu {
 				Text(j, d.parts[k].name);
 				j.Append(",\"mesh\":");
 				Ent(j, 1u + k);
-				if (peau && pa[k].joi >= 0) {
+				if (skin && pa[k].joi >= 0) {
 					j.Append(",\"skin\":0");
 				}
 				j.Append("}");
@@ -614,7 +614,7 @@ namespace nkentseu {
 				j.Append("]");
 			}
 			// La peau.
-			if (peau) {
+			if (skin) {
 				j.Append(",\"skins\":[{\"inverseBindMatrices\":");
 				Ent(j, aIbm);
 				j.Append(",\"joints\":[");
@@ -629,11 +629,11 @@ namespace nkentseu {
 			// Les accesseurs, les vues, le tampon.
 			j.Append(",\"accessors\":[");
 			for (uint32 a = 0; a < (uint32)acc.Size(); ++a) {
-				const Accessor &x = acc[a];
+				const NkAccessor &x = acc[a];
 				j.Append(a > 0 ? ",{\"bufferView\":" : "{\"bufferView\":");
 				Ent(j, x.view);
 				j.Append(",\"componentType\":");
-				Ent(j, x.composant);
+				Ent(j, x.component);
 				j.Append(",\"count\":");
 				Ent(j, x.number);
 				j.Append(",\"type\":\"");

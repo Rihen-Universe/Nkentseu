@@ -125,7 +125,7 @@ namespace nkentseu {
 				// Ici la loi est écrite, et exposée plus bas pour qu'un banc
 				// calcule l'attendu SANS redemander au champ ce qu'il vérifie :
 				//
-				//     pression p  = masse * gravite / aireContact      [Pa]
+				//     pression p  = masse * gravite / contactArea      [Pa]
 				//     enfoncement = 0                       si p <= portance
 				//                 = (p - portance) / raideur  sinon    [m]
 				//
@@ -136,7 +136,7 @@ namespace nkentseu {
 				// valeurs exactes sont les yeux de Rodolf, pas une mesure.
 				float32 portance = 6000.f; // Pa
 				float32 raideur = 60000.f; // Pa/m
-				float32 gravite = 9.81f;   // m/s²
+				float32 gravity = 9.81f;   // m/s²
 
 				// Garde-fou d'enfoncement. Sans lui, une masse absurde ferait un
 				// puits traversant le terrain, et l'image ne dirait pas pourquoi.
@@ -146,7 +146,7 @@ namespace nkentseu {
 				// Une pâte à modeler tient n'importe quelle pente. Du sable non :
 				// au-delà de son angle de repos, le tas S'EFFONDRE. 30-35° pour du
 				// sable sec ; 33 par défaut.
-				float32 angleReposDeg = 33.f;
+				float32 reposeAngleDeg = 33.f;
 
 				// Fraction de l'excès transférée à chaque itération et par paire
 				// de voisins. 1.0 nivellerait la paire d'un coup, mais chaque
@@ -170,7 +170,7 @@ namespace nkentseu {
 				// Conséquence exposée, et le banc la calcule au lieu de la croire :
 				//     pente finale <= atan(dhMax * (1 + tolérance) / pas)
 				//
-				// ⚠️ CAS LIMITE NOMMÉ : avec `angleReposDeg = 0`, `dhMax` vaut 0 et
+				// ⚠️ CAS LIMITE NOMMÉ : avec `reposeAngleDeg = 0`, `dhMax` vaut 0 et
 				// la tolérance relative vaut 0 aussi — la relaxation converge alors
 				// asymptotiquement vers une nappe parfaitement plate sans jamais
 				// terminer, et s'arrête au plafond d'itérations. C'est correct
@@ -221,10 +221,10 @@ namespace nkentseu {
 		// Publique et `inline` pour la même raison que
 		// `NkTerrainHeightFromLevel` : un banc doit calculer l'attendu avec
 		// EXACTEMENT cette arithmétique, sans la recopier.
-		inline float32 NkSableEnfoncement(const NkTerrainSandParams &p, float32 masseKg, float32 aireContact) {
-			if (aireContact <= 0.f || p.raideur <= 0.f || masseKg <= 0.f)
+		inline float32 NkSableEnfoncement(const NkTerrainSandParams &p, float32 masseKg, float32 contactArea) {
+			if (contactArea <= 0.f || p.raideur <= 0.f || masseKg <= 0.f)
 				return 0.f;
-			const float32 pression = masseKg * p.gravite / aireContact;
+			const float32 pression = masseKg * p.gravity / contactArea;
 			if (pression <= p.portance)
 				return 0.f;
 			float32 d = (pression - p.portance) / p.raideur;
@@ -265,7 +265,7 @@ namespace nkentseu {
 				float32 x0 = 0.f, z0 = 0.f; ///< coin (i=0, j=0), convention de NkTerrainHeightMap
 
 				NkVector<float32> base;	   ///< hauteur du monde dite par l'image — JAMAIS réécrite
-				NkVector<float32> depot;   ///< déformation ; 0.f exactement = intact
+				NkVector<float32> deposit;   ///< déformation ; 0.f exactement = intact
 				NkVector<float32> combine; ///< base (+ depot) — c'est CE tableau que le collideur pointe
 
 				// 🔴 `combine` EST UN CACHE, ET LES FONCTIONS DE CE FICHIER SONT
@@ -291,21 +291,21 @@ namespace nkentseu {
 				}
 
 				bool Valid() const {
-					return N >= 2u && M >= 2u && base.Size() == (usize)(N * M) && depot.Size() == (usize)(N * M) &&
+					return N >= 2u && M >= 2u && base.Size() == (usize)(N * M) && deposit.Size() == (usize)(N * M) &&
 						   combine.Size() == (usize)(N * M) && deformabilite.Size() == (usize)(N * M);
 				}
 		};
 
 		// ── LA COMBINAISON, ET SON CHEMIN ZÉRO DISTINCT ─────────────────────
 		// Voir le 🔴 de l'en-tête : le zéro ne traverse aucune addition.
-		inline float32 NkSandCombinedHeight(float32 base, float32 depot) {
-			return (depot == 0.f) ? base : (base + depot);
+		inline float32 NkSandCombinedHeight(float32 base, float32 deposit) {
+			return (deposit == 0.f) ? base : (base + deposit);
 		}
 
 		// Hauteur combinée d'une cellule. `i` = colonne (0..N-1), `j` = ligne.
 		inline float32 NkSandHeight(const NkTerrainSand &c, uint32 i, uint32 j) {
 			const uint32 k = j * c.N + i;
-			return NkSandCombinedHeight(c.base[k], c.depot[k]);
+			return NkSandCombinedHeight(c.base[k], c.deposit[k]);
 		}
 
 		// Le tableau que `NkShape::Heightfield3D` doit recevoir. Nommé plutôt que
@@ -334,7 +334,7 @@ namespace nkentseu {
 		// bit-identique par construction, quelle que soit la façon dont le
 		// maillage a été produit. C'est le chemin que le banc emprunte.
 		// Le maillage doit avoir exactement N*M sommets, dans l'ordre des pixels.
-		NkSandStatus NkSableAdopterBaseDuMaillage(const NkEditMesh &mesh, NkTerrainSand &field);
+		NkSandStatus NkSandAdoptMeshBase(const NkEditMesh &mesh, NkTerrainSand &field);
 
 		// ── LA ROCHE N'EST PAS DÉFORMABLE ───────────────────────────────────
 		// `deformabilite[k] = 1 - poids[k].w[NK_TerrainCouche_Roche]`.
@@ -354,7 +354,7 @@ namespace nkentseu {
 
 		// Remet `depot` à zéro EXACT et recalcule `combine`. Le sol redevient
 		// l'image, au bit.
-		NkSandStatus NkSableReinitialiser(NkTerrainSand &field);
+		NkSandStatus NkSandReset(NkTerrainSand &field);
 
 		// ═══════════════════════════════════════════════════════════════════
 		//  UN CORPS CREUSE
@@ -389,7 +389,7 @@ namespace nkentseu {
 		// 0 au bord extérieur), pondéré par la déformabilité. Le volume ajouté
 		// vaut le volume retiré : c'est ce qui fait les deux crêtes de part et
 		// d'autre d'une ornière, et c'est un critère mesurable
-		// (`NkSableVolumeDepot` avant / après).
+		// (`NkSandDepositVolume` avant / après).
 		// Si l'anneau est entièrement de la roche, la somme des poids est nulle :
 		// le volume est alors PERDU, et la fonction le dit en rendant le volume
 		// effectivement redéposé dans `outVolumeRedepose`. On ne le cache pas.
@@ -409,7 +409,7 @@ namespace nkentseu {
 		// ── LA ROUE ─────────────────────────────────────────────────────────
 		// L'enfoncement n'est pas donné : il est CALCULÉ par `NkSableEnfoncement`
 		// à partir de la masse portée par la roue et de son aire de contact —
-		// `aireContact = 2 * halfWidth * contactLength`. L'appelant ne peut
+		// `contactArea = 2 * halfWidth * contactLength`. L'appelant ne peut
 		// donc pas inventer une profondeur ; c'est ce qui rend (s2) dérivable.
 		// `outEnfoncement`, quand il est fourni, reçoit la profondeur retenue :
 		// un banc doit pouvoir confronter le nombre utilisé à celui qu'il a
@@ -459,7 +459,7 @@ namespace nkentseu {
 
 		// Volume total du dépôt (m³, signé : négatif si on a plus creusé que
 		// déposé). `somme(depot[k]) * pasX * pasZ`.
-		float32 NkSableVolumeDepot(const NkTerrainSand &field);
+		float32 NkSandDepositVolume(const NkTerrainSand &field);
 
 		// Pose un cône de sable de hauteur `hauteur` et de rayon `rayon` centré en
 		// (cx, cz). Sert au négatif de (s3) : un cône plus raide que l'angle de
@@ -474,12 +474,12 @@ namespace nkentseu {
 		// Réécrit le seul `.y` des sommets d'un tableau de N*M `NkVertex3D` — le
 		// tableau que les sept appelants de `NkMeshSystem::UpdateVertices`
 		// gardent côté processeur. Ne touche ni X, ni Z, ni UV, ni couleur.
-		NkSandStatus NkSandWriteVertices(const NkTerrainSand &field, NkVertex3D *sommets, uint32 nbSommets);
+		NkSandStatus NkSandWriteVertices(const NkTerrainSand &field, NkVertex3D *vertices, uint32 vertexCount);
 
 		// Réécrit le `.y` des sommets du maillage éditable puis recalcule les
 		// normales (sans quoi l'ornière serait creusée mais éclairée comme un
 		// sol plat — c'est-à-dire invisible).
-		NkSandStatus NkSableAppliquerAuMaillage(const NkTerrainSand &field, NkEditMesh &mesh);
+		NkSandStatus NkSandApplyToMesh(const NkTerrainSand &field, NkEditMesh &mesh);
 
 	} // namespace renderer
 } // namespace nkentseu

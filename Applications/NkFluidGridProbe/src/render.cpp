@@ -429,16 +429,16 @@ void ProbeStepBreakdown() {
 		sBuoy += t.msFlottabilite;
 		sVort += t.msVorticite1;
 		sConf += t.msConfinement;
-		sVent += t.msVent;
-		sAdvV += t.msAdvVitesse;
+		sVent += t.msWind;
+		sAdvV += t.msVelocityAdvection;
 		sProj += t.msProjection;
 		sCFL += t.msCFL;
 		sAdvS += t.msAdvScalaires;
 		sDiss += t.msDissipation;
-		sMes += t.msMesures;
-		sExtinguished += t.msMesuresEteintes;
-		sGuard += t.msMesuresGardees;
-		sPhys += t.msPhysique;
+		sMes += t.msMeasures;
+		sExtinguished += t.msMeasuresOff;
+		sGuard += t.msMeasuresKept;
+		sPhys += t.msPhysics;
 		sTot += t.ms;
 	}
 	const float64 n = (float64)kPas;

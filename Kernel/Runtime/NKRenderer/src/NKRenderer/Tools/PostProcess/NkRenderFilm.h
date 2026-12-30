@@ -41,7 +41,7 @@ namespace nkentseu {
 				/// LA LENTILLE (profondeur de champ) : rayon de l'ouverture et distance de mise au point, en metres ; 0
 				/// : un stenope (rien ne change). NkRender3D deplace l'oeil de la sous-image `k` sur le disque (spirale
 				/// de Fibonacci, n points) et cisaille la projection pour que le plan a `miseAuPoint` reste net.
-				float32 ouverture = 0.f, miseAuPoint = 0.f;
+				float32 aperture = 0.f, miseAuPoint = 0.f;
 				/// LE FLOU DE MOUVEMENT : la part de l'intervalle entre deux images ou l'obturateur est ouvert (0,5 :
 				/// 180 degres) ; lu par l'application, qui pose la scene a l'instant de la sous-image `k`. 0 : aucun
 				/// flou.

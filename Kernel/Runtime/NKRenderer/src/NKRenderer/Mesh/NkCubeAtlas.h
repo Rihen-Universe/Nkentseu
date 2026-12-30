@@ -32,7 +32,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		static constexpr uint32 NK_CUBE_FACES = 6;			///< faces du cube
-		static constexpr uint32 NK_CUBE_ATLAS_COLONNES = 3; ///< colonnes de l'atlas de uv2
+		static constexpr uint32 NK_CUBE_ATLAS_COLUMNS = 3; ///< colonnes de l'atlas de uv2
 		static constexpr uint32 NK_CUBE_ATLAS_ROWS = 2;		///< lignes de l'atlas de uv2
 		/// La resolution de reference de l'atlas : la marge entre deux cases y vaut un texel.
 		static constexpr uint32 NK_CUBE_ATLAS_TEXELS = 1024;
@@ -58,10 +58,10 @@ namespace nkentseu {
 		/**
 		 * @brief Les sommets et les indices du cube unite centre de GetCube() : 6 faces de 4 sommets, deux
 		 *        triangles par face, normales, tangentes, `uv` par face et `uv2` deplie.
-		 * @param sommets Recoit 24 sommets (le contenu d'avant est remplace).
+		 * @param vertices Recoit 24 sommets (le contenu d'avant est remplace).
 		 * @param indices Recoit 36 indices (le contenu d'avant est remplace).
 		 */
-		void NkBuildCubeData(NkVector<NkVertex3D> &sommets, NkVector<uint32> &indices) noexcept;
+		void NkBuildCubeData(NkVector<NkVertex3D> &vertices, NkVector<uint32> &indices) noexcept;
 
 	} // namespace renderer
 } // namespace nkentseu

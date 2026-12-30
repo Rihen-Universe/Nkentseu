@@ -33,7 +33,7 @@ namespace nkentseu {
 		void NkFamOpReleaseSoup(void *s);
 		void NkFamOpPave(void *s, float32 x0, float32 y0, float32 z0, float32 x1, float32 y1, float32 z1);
 		void NkFamOpChamfer(void *s, float32 dx, float32 dy, float32 dz, float32 width, int32 segments);
-		void NkFamOpPanneaux(void *s, float32 dx, float32 dy, float32 dz, int32 n, float32 edge, float32 creux);
+		void NkFamOpPanneaux(void *s, float32 dx, float32 dy, float32 dz, int32 n, float32 edge, float32 recess);
 		bool NkFamOpEmettre(void *output, void *s, const char *name, const char *matiere);
 		bool NkFamOpTournee(void *output, const float32 *rh, int32 n, const char *name, const char *matiere, float32 tx,
 							float32 ty, float32 tz, float32 rxDeg);
@@ -50,13 +50,13 @@ namespace nkentseu {
 			// arbre pre-analyse serait plus rapide et rendrait le rechargement a
 			// chaud plus difficile a croire : ici, ce qui construit est exactement
 			// ce que le fichier dit, a la ligne pres.
-			struct Bound {
+			struct NkFamilyBound {
 					char name[24] = {0};
 					float32 lo = 0.f, hi = 0.f, def = 0.f;
 			};
 
-			struct Fam {
-					Bound bornes[8];
+			struct NkFam {
+					NkFamilyBound bornes[8];
 					int32 nBornes = 0;
 					char name[32] = {0};
 					char file[260] = {0};
@@ -64,11 +64,11 @@ namespace nkentseu {
 					char formulaire[400] = {0};
 					char source[16000] = {0};
 					bool cpp = false;			 ///< `implementation cpp` : l'interprete ne la construit pas
-					char pourquoiCpp[200] = {0}; ///< et le fichier DIT pourquoi
+					char whyCpp[200] = {0}; ///< et le fichier DIT pourquoi
 			};
 
-			NkVector<Fam> &Table() {
-				static NkVector<Fam> t;
+			NkVector<NkFam> &Table() {
+				static NkVector<NkFam> t;
 				return t;
 			}
 
@@ -78,7 +78,7 @@ namespace nkentseu {
 			// + - * / parentheses, unaire -, nombres, variables. Pas de fonctions,
 			// pas d'appels : une recette de famille n'en a pas besoin, et chaque
 			// construction du langage qu'on ajoute est une construction a prouver.
-			struct Env {
+			struct NkFamilyEnv {
 					char names[48][24];
 					float32 vals[48];
 					int32 n = 0;
@@ -105,26 +105,26 @@ namespace nkentseu {
 					}
 			};
 
-			struct Lex {
+			struct NkLex {
 					const char *c;
-					const Env *env;
+					const NkFamilyEnv *env;
 					bool ok = true;
-					char faute[64] = {0};
+					char failure[64] = {0};
 			};
 
-			void Sauter(Lex &L) {
+			void Skip(NkLex &L) {
 				while (*L.c == ' ' || *L.c == '\t')
 					++L.c;
 			}
 
-			float32 Expr(Lex &L);
+			float32 Expr(NkLex &L);
 
-			float32 Primaire(Lex &L) {
-				Sauter(L);
+			float32 Primaire(NkLex &L) {
+				Skip(L);
 				if (*L.c == '(') {
 					++L.c;
 					const float32 v = Expr(L);
-					Sauter(L);
+					Skip(L);
 					if (*L.c == ')')
 						++L.c;
 					return v;
@@ -149,15 +149,15 @@ namespace nkentseu {
 				float32 v = 0.f;
 				if (!k || !L.env->Read(name, v)) {
 					L.ok = false;
-					snprintf(L.faute, sizeof(L.faute), "%s", k ? name : "(vide)");
+					snprintf(L.failure, sizeof(L.failure), "%s", k ? name : "(vide)");
 				}
 				return v;
 			}
 
-			float32 Term(Lex &L) {
+			float32 Term(NkLex &L) {
 				float32 v = Primaire(L);
 				for (;;) {
-					Sauter(L);
+					Skip(L);
 					if (*L.c == '*') {
 						++L.c;
 						v *= Primaire(L);
@@ -170,10 +170,10 @@ namespace nkentseu {
 				}
 			}
 
-			float32 Expr(Lex &L) {
+			float32 Expr(NkLex &L) {
 				float32 v = Term(L);
 				for (;;) {
-					Sauter(L);
+					Skip(L);
 					if (*L.c == '+') {
 						++L.c;
 						v += Term(L);
@@ -191,7 +191,7 @@ namespace nkentseu {
 			///    troisieme argument devient la soustraction du deuxieme, l'objet sort
 			///    faux, et rien ne le signale. Une ambiguite qu'on contourne revient ;
 			///    une virgule la supprime.
-			bool ReadN(const char *&c, const Env &env, float32 *out, int32 n, char *faute, uint32 capF) {
+			bool ReadN(const char *&c, const NkFamilyEnv &env, float32 *out, int32 n, char *failure, uint32 capF) {
 				for (int32 i = 0; i < n; ++i) {
 					while (*c == ' ' || *c == 0x09 || *c == ',')
 						++c;
@@ -203,14 +203,14 @@ namespace nkentseu {
 						--k;
 					seg[k] = 0;
 					if (!k) {
-						snprintf(faute, capF, "argument %d manquant", (int)i + 1);
+						snprintf(failure, capF, "argument %d manquant", (int)i + 1);
 						return false;
 					}
-					Lex L{seg, &env};
+					NkLex L{seg, &env};
 					out[i] = Expr(L);
-					Sauter(L);
+					Skip(L);
 					if (!L.ok || *L.c) {
-						snprintf(faute, capF, "%s", L.ok ? seg : L.faute);
+						snprintf(failure, capF, "%s", L.ok ? seg : L.failure);
 						return false;
 					}
 				}
@@ -235,14 +235,14 @@ namespace nkentseu {
 		}
 
 		const char *NkFamilyFileName(int32 i) {
-			NkVector<Fam> &t = Table();
+			NkVector<NkFam> &t = Table();
 			return (i >= 0 && i < (int32)t.Size()) ? t[(usize)i].name : nullptr;
 		}
 
 		bool NkFamilyFileKnown(const char *family) {
 			if (!family)
 				return false;
-			NkVector<Fam> &t = Table();
+			NkVector<NkFam> &t = Table();
 			for (usize i = 0; i < t.Size(); ++i)
 				if (strcmp(t[i].name, family) == 0 && !t[i].cpp)
 					return true;
@@ -252,7 +252,7 @@ namespace nkentseu {
 		bool NkFamilyFileForm(const char *family, char *out, uint32 cap) {
 			if (!family || !out)
 				return false;
-			NkVector<Fam> &t = Table();
+			NkVector<NkFam> &t = Table();
 			for (usize i = 0; i < t.Size(); ++i)
 				if (strcmp(t[i].name, family) == 0 && t[i].formulaire[0]) {
 					snprintf(out, cap, "%s", t[i].formulaire);
@@ -261,33 +261,33 @@ namespace nkentseu {
 			return false;
 		}
 
-		int32 NkFamilyFileLoad(const char *folder, char *pourquoi, uint32 capPourquoi) {
-			if (pourquoi && capPourquoi)
-				pourquoi[0] = 0;
+		int32 NkFamilyFileLoad(const char *folder, char *why, uint32 whyCapacity) {
+			if (why && whyCapacity)
+				why[0] = 0;
 			if (!folder || !folder[0])
 				folder = gFolder;
 			if (!folder || !folder[0]) {
-				if (pourquoi)
-					snprintf(pourquoi, capPourquoi, "aucun dossier de familles n'a ete donne");
+				if (why)
+					snprintf(why, whyCapacity, "aucun dossier de familles n'a ete donne");
 				return 0;
 			}
-			NkVector<NkString> fichiers = NkDirectory::GetFiles(folder, "*.nkfam");
-			if (fichiers.Size() == 0) {
-				if (pourquoi)
-					snprintf(pourquoi, capPourquoi, "aucun fichier .nkfam dans « %s »", folder);
+			NkVector<NkString> files = NkDirectory::GetFiles(folder, "*.nkfam");
+			if (files.Size() == 0) {
+				if (why)
+					snprintf(why, whyCapacity, "aucun fichier .nkfam dans « %s »", folder);
 				return 0;
 			}
 			// ⚠️ ON CONSTRUIT A COTE, ET ON NE REMPLACE QU'A LA FIN. Un fichier
 			//    invalide ne doit pas faire perdre les familles qui marchaient : ce
 			//    serait le pire des deux mondes pour un rechargement a chaud.
-			NkVector<Fam> neuve;
-			int32 lus = 0;
-			for (usize i = 0; i < fichiers.Size(); ++i) {
-				const NkString txt = NkFile::ReadAllText(fichiers[i].CStr());
+			NkVector<NkFam> created;
+			int32 readCount = 0;
+			for (usize i = 0; i < files.Size(); ++i) {
+				const NkString txt = NkFile::ReadAllText(files[i].CStr());
 				if (!txt.Data() || !txt.Data()[0])
 					continue;
-				Fam f;
-				snprintf(f.file, sizeof(f.file), "%s", fichiers[i].CStr());
+				NkFam f;
+				snprintf(f.file, sizeof(f.file), "%s", files[i].CStr());
 				snprintf(f.source, sizeof(f.source), "%s", txt.Data());
 				int32 line = 0;
 				for (const char *c = f.source; *c;) {
@@ -317,13 +317,13 @@ namespace nkentseu {
 						Word(q, v, sizeof(v));
 						f.cpp = (strcmp(v, "cpp") == 0);
 					} else if (strcmp(key, "pourquoi") == 0)
-						snprintf(f.pourquoiCpp, sizeof(f.pourquoiCpp), "%s", q);
+						snprintf(f.whyCpp, sizeof(f.whyCpp), "%s", q);
 					else if (strcmp(key, "borne") == 0 && f.nBornes < 8) {
 						// ⚠️ LES BORNES SONT LUES *ET* APPLIQUEES. Les declarer sans les
 						//    appliquer aurait donne un fichier qui a l'air juste et une
 						//    geometrie differente du C++ : l'identite au bit aurait
 						//    echoue sans qu'on sache pourquoi.
-						Bound &b = f.bornes[f.nBornes];
+						NkFamilyBound &b = f.bornes[f.nBornes];
 						char v[32];
 						Word(q, b.name, sizeof(b.name));
 						Word(q, v, sizeof(v));
@@ -337,37 +337,37 @@ namespace nkentseu {
 					}
 				}
 				if (!f.name[0]) {
-					if (pourquoi && !pourquoi[0])
-						snprintf(pourquoi, capPourquoi, "%s : aucune ligne « famille <nom> »", f.file);
+					if (why && !why[0])
+						snprintf(why, whyCapacity, "%s : aucune ligne « famille <nom> »", f.file);
 					continue;
 				}
-				neuve.PushBack(f);
-				++lus;
+				created.PushBack(f);
+				++readCount;
 			}
-			if (lus == 0)
+			if (readCount == 0)
 				return 0; // on garde la table precedente, et `pourquoi` dit quoi
-			Table() = neuve;
+			Table() = created;
 			snprintf(gFolder, sizeof(gFolder), "%s", folder);
-			return lus;
+			return readCount;
 		}
 
 		// ── LA CONSTRUCTION ───────────────────────────────────────────────────
-		int32 NkFamilyFileBuild(const NkFamilyParams &p, NkVector<NkFamilyPart> &out, char *pourquoi,
-								uint32 capPourquoi) {
-			const Fam *f = nullptr;
-			NkVector<Fam> &t = Table();
+		int32 NkFamilyFileBuild(const NkFamilyParams &p, NkVector<NkFamilyPart> &out, char *why,
+								uint32 whyCapacity) {
+			const NkFam *f = nullptr;
+			NkVector<NkFam> &t = Table();
 			for (usize i = 0; i < t.Size(); ++i)
 				if (strcmp(t[i].name, p.family) == 0)
 					f = &t[i];
 			if (!f) {
-				if (pourquoi)
-					snprintf(pourquoi, capPourquoi, "famille « %s » : aucun fichier .nkfam", p.family);
+				if (why)
+					snprintf(why, whyCapacity, "famille « %s » : aucun fichier .nkfam", p.family);
 				return -1;
 			}
 			if (f->cpp) {
-				if (pourquoi)
-					snprintf(pourquoi, capPourquoi, "%s : construite en C++ (%s)", f->name,
-							 f->pourquoiCpp[0] ? f->pourquoiCpp : "raison non ecrite dans le fichier");
+				if (why)
+					snprintf(why, whyCapacity, "%s : construite en C++ (%s)", f->name,
+							 f->whyCpp[0] ? f->whyCpp : "raison non ecrite dans le fichier");
 				return -1;
 			}
 
@@ -383,7 +383,7 @@ namespace nkentseu {
 				}
 				return v;
 			};
-			Env env;
+			NkFamilyEnv env;
 			env.Set("largeur", clamp("largeur", p.width));
 			env.Set("hauteur", clamp("hauteur", p.height));
 			env.Set("profondeur", clamp("profondeur", p.depth));
@@ -412,10 +412,10 @@ namespace nkentseu {
 			// relire plutot qu'un interprete a agrandir.
 			bool active[4] = {true, true, true, true};
 			int32 prof = 0;
-			char faute[64] = {0};
+			char failure[64] = {0};
 			auto refusal = [&](const char *what) {
-				if (pourquoi)
-					snprintf(pourquoi, capPourquoi, "%s, ligne %d : %s", f->file, (int)line, what);
+				if (why)
+					snprintf(why, whyCapacity, "%s, ligne %d : %s", f->file, (int)line, what);
 			};
 
 			for (const char *c = f->source; *c;) {
@@ -463,8 +463,8 @@ namespace nkentseu {
 				// ── le controle de flot d'abord : il vaut meme quand on saute ──
 				if (strcmp(key, "si") == 0) {
 					float32 v = 0.f;
-					if (!ReadN(q, env, &v, 1, faute, sizeof(faute))) {
-						refusal(faute);
+					if (!ReadN(q, env, &v, 1, failure, sizeof(failure))) {
+						refusal(failure);
 						NkFamOpReleaseOutput(S);
 						return -1;
 					}
@@ -543,32 +543,32 @@ namespace nkentseu {
 					while (*q == ' ' || *q == '=')
 						++q;
 					float32 v = 0.f;
-					if (!ReadN(q, env, &v, 1, faute, sizeof(faute))) {
-						refusal(faute);
+					if (!ReadN(q, env, &v, 1, failure, sizeof(failure))) {
+						refusal(failure);
 						NkFamOpReleaseOutput(S);
 						return -1;
 					}
 					env.Set(name, v);
 				} else if (strcmp(key, "pave") == 0) {
 					float32 a[6];
-					if (!soupe || !ReadN(q, env, a, 6, faute, sizeof(faute))) {
-						refusal(soupe ? faute : "« pave » hors d'une piece");
+					if (!soupe || !ReadN(q, env, a, 6, failure, sizeof(failure))) {
+						refusal(soupe ? failure : "« pave » hors d'une piece");
 						NkFamOpReleaseOutput(S);
 						return -1;
 					}
 					NkFamOpPave(soupe, a[0], a[1], a[2], a[3], a[4], a[5]);
 				} else if (strcmp(key, "chanfrein") == 0) {
 					float32 a[5];
-					if (!soupe || !ReadN(q, env, a, 5, faute, sizeof(faute))) {
-						refusal(soupe ? faute : "« chanfrein » hors d'une piece");
+					if (!soupe || !ReadN(q, env, a, 5, failure, sizeof(failure))) {
+						refusal(soupe ? failure : "« chanfrein » hors d'une piece");
 						NkFamOpReleaseOutput(S);
 						return -1;
 					}
 					NkFamOpChamfer(soupe, a[0], a[1], a[2], a[3], (int32)(a[4] + 0.5f));
 				} else if (strcmp(key, "panneaux") == 0) {
 					float32 a[6];
-					if (!soupe || !ReadN(q, env, a, 6, faute, sizeof(faute))) {
-						refusal(soupe ? faute : "« panneaux » hors d'une piece");
+					if (!soupe || !ReadN(q, env, a, 6, failure, sizeof(failure))) {
+						refusal(soupe ? failure : "« panneaux » hors d'une piece");
 						NkFamOpReleaseOutput(S);
 						return -1;
 					}
@@ -589,8 +589,8 @@ namespace nkentseu {
 					Word(q, mat, sizeof(mat));
 					Word(q, word, sizeof(word)); // « en »
 					float32 tr[3];
-					if (!ReadN(q, env, tr, 3, faute, sizeof(faute))) {
-						refusal(faute);
+					if (!ReadN(q, env, tr, 3, failure, sizeof(failure))) {
+						refusal(failure);
 						NkFamOpReleaseOutput(S);
 						return -1;
 					}
@@ -602,8 +602,8 @@ namespace nkentseu {
 							++q;
 						if (!*q)
 							break;
-						if (!ReadN(q, env, rh + 2 * np, 2, faute, sizeof(faute))) {
-							refusal(faute);
+						if (!ReadN(q, env, rh + 2 * np, 2, failure, sizeof(failure))) {
+							refusal(failure);
 							NkFamOpReleaseOutput(S);
 							return -1;
 						}
@@ -628,19 +628,19 @@ namespace nkentseu {
 					const int32 typ = (strcmp(word, "charniere") == 0) ? 1 : ((strcmp(word, "glissiere") == 0) ? 2 : 0);
 					float32 a[8] = {0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f};
 					Word(q, word, sizeof(word)); // « pivot »
-					if (!ReadN(q, env, a, 3, faute, sizeof(faute))) {
-						refusal(faute);
+					if (!ReadN(q, env, a, 3, failure, sizeof(failure))) {
+						refusal(failure);
 						NkFamOpReleaseOutput(S);
 						return -1;
 					}
 					Word(q, word, sizeof(word)); // « axe »
-					if (!ReadN(q, env, a + 3, 3, faute, sizeof(faute))) {
-						refusal(faute);
+					if (!ReadN(q, env, a + 3, 3, failure, sizeof(failure))) {
+						refusal(failure);
 						NkFamOpReleaseOutput(S);
 						return -1;
 					}
 					Word(q, word, sizeof(word)); // « butees »
-					(void)ReadN(q, env, a + 6, 2, faute, sizeof(faute));
+					(void)ReadN(q, env, a + 6, 2, failure, sizeof(failure));
 					NkFamOpJoint(S, parent, typ, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
 				} else {
 					refusal("mot-cle inconnu");

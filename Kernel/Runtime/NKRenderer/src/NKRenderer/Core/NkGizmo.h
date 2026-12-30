@@ -33,7 +33,7 @@
 #include "NkCamera.h" // NkVec3f / NkVec4f / NkMat4f / NkAngle (via NKMath)
 #include <cmath>
 #include <cstdlib> // getenv : le seul usage est le NEGATIF du correctif du 25/09,
-				   // lu UNE fois (cf. mPeutDesigner). Un en-tete partage inclut ce
+				   // lu UNE fois (cf. mCanDraw). Un en-tete partage inclut ce
 				   // qu'il utilise -- le depot a deja paye NkChrono sans include.
 
 namespace nkentseu {
@@ -676,12 +676,12 @@ namespace nkentseu {
 						const char *v = getenv("NK_GIZMO_VIDE_SANS_PICK");
 						return v && v[0] && v[0] != '0';
 					}();
-					mPeutDesigner = sEmptyNoPick || (mRayFn != nullptr);
-					for (int32 i = 0; i < count && !mPeutDesigner; i++) {
+					mCanDraw = sEmptyNoPick || (mRayFn != nullptr);
+					for (int32 i = 0; i < count && !mCanDraw; i++) {
 						if (mPickR[i] > 0.f)
-							mPeutDesigner = true;
+							mCanDraw = true;
 						else if (mHalf[i].x > 0.f || mHalf[i].y > 0.f || mHalf[i].z > 0.f)
-							mPeutDesigner = true;
+							mCanDraw = true;
 					}
 					// ── PIVOT (façon Blender) : dépend du MODE DE PIVOT courant ───────
 					// MEDIAN = barycentre des centres sélectionnés ; BBOX = centre de la
@@ -1605,7 +1605,7 @@ namespace nkentseu {
 									}
 							}
 						}
-					} else if (!in.shiftDown && mPeutDesigner) {
+					} else if (!in.shiftDown && mCanDraw) {
 						// « LE CLIC EST DANS LE VIDE » N'EST UNE CONCLUSION QUE SI L'ON
 						// POUVAIT CONCLURE AUTREMENT. Sans aucune cible designable,
 						// `bestId < 0` ne dit rien du monde : il dit seulement qu'on ne
@@ -2070,7 +2070,7 @@ namespace nkentseu {
 				// Vrai des qu'UNE cible de la derniere `Update` etait designable (rayon
 				// de pick, boite, ou test precis de l'application). Faux = ce gizmo ne
 				// peut designer personne, donc il ne touche pas a la selection.
-				bool mPeutDesigner = true;
+				bool mCanDraw = true;
 				NkVec3f mPivot = {0, 0, 0}, mGB[3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
 				float32 mPivDist = 1.f, mGL = 1.f;
 				bool mHaveSel = false;

@@ -24,7 +24,7 @@ int main() {
 	pp.taa = true;
 	pp.taaVariants = 7168;		// les variantes du TAA retenues par Noge
 	pp.ssao = true;
-	pp.ssaoCentreTexel = true;	// la SSAO lit la profondeur au centre du texel : plus de bandes au sol
+	pp.ssaoCenterTexel = true;	// la SSAO lit la profondeur au centre du texel : plus de bandes au sol
 	pp.ssrBasculable = true;	// les reflets pourront s'allumer et s'éteindre en cours de route
 	// [/extrait]
 
@@ -32,9 +32,9 @@ int main() {
 	// Ce que le rendu retient : la variable de mesure, quand elle est posée, l'emporte sur la configuration.
 	NkPrintln("variantes du TAA : {}", renderer::NkTaaVariantBits(nullptr, pp.taaVariants));
 	NkPrintln("variantes du TAA avec NK_TAA_VARIANTE=0 : {}", renderer::NkTaaVariantBits("0", pp.taaVariants));
-	NkPrintln("SSAO au centre du texel : {}", renderer::NkSsaoCentreTexel(nullptr, pp.ssaoCentreTexel) ? "oui" : "non");
+	NkPrintln("SSAO au centre du texel : {}", renderer::NkSsaoCenterTexel(nullptr, pp.ssaoCenterTexel) ? "oui" : "non");
 	NkPrintln("SSAO au centre du texel avec NK_SSAO_CENTRE_TEXEL=0 : {}",
-			  renderer::NkSsaoCentreTexel("0", pp.ssaoCentreTexel) ? "oui" : "non");
+			  renderer::NkSsaoCenterTexel("0", pp.ssaoCenterTexel) ? "oui" : "non");
 	// [/extrait]
 
 	// [extrait:reflets]

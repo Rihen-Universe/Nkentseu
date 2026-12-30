@@ -40,12 +40,12 @@ namespace nkentseu {
 		/// contre-epreuve (NkRender3D::FlushMotionVectors rend la passe a son orientation d'avant, lue comme avant).
 		/// Sans effet hors OpenGL.
 		inline bool NkMotionLikeGeometryGL() {
-			static int32 sOui = -1;
-			if (sOui < 0) {
+			static int32 sYes = -1;
+			if (sYes < 0) {
 				const char *v = env::GetEnvVar("NK_MOTION_GL_FLIP");
-				sOui = (v && v[0] == '0') ? 0 : 1;
+				sYes = (v && v[0] == '0') ? 0 : 1;
 			}
-			return sOui == 1;
+			return sYes == 1;
 		}
 
 		/// (25/11/2026) un reel positif lu sans la bibliotheque standard (« 0.67 » ou « 0,67 ») ;
@@ -86,8 +86,8 @@ namespace nkentseu {
 		}
 
 		/// la taille calculee d'un cote affiche (au moins 1)
-		inline uint32 NkUpscaleSize(uint32 affiche, float32 e) {
-			const uint32 t = (uint32)((float32)affiche * e + 0.5f);
+		inline uint32 NkUpscaleSize(uint32 shown, float32 e) {
+			const uint32 t = (uint32)((float32)shown * e + 0.5f);
 			return t > 0u ? t : 1u;
 		}
 
@@ -120,7 +120,7 @@ namespace nkentseu {
 		/// 0,51 / 0,64 / 0,61 ; 1 -> 0,53 / 0,66 / 0,65, trop : elle depasse le natif) : 0,5. Avant : 0 (gardee ici).
 		constexpr float32 kNkUpscaleDefaultSharpness = 0.5f;
 
-		inline float32 NkAgrandirNettete() {
+		inline float32 NkUpscaleSharpness() {
 			static float32 s = -2.f;
 			if (s < -1.5f) {
 				s = NkUpscaleReadReal(env::GetEnvVar("NK_AGRANDIR_NETTETE"));
@@ -132,7 +132,7 @@ namespace nkentseu {
 			return s;
 		}
 
-		inline uint32 NkAgrandirPhases(float32 e) {
+		inline uint32 NkUpscalePhases(float32 e) {
 			const float32 lu = NkUpscaleReadReal(env::GetEnvVar("NK_AGRANDIR_PHASES"));
 			if (lu >= 1.f)
 				return (uint32)(lu + 0.5f);

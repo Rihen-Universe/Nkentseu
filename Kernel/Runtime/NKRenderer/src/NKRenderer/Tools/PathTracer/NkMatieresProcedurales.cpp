@@ -19,11 +19,11 @@ namespace nkentseu {
 
 		namespace {
 			// La version des cartes : la monter regenere tout (le nom de fichier la porte).
-			constexpr int32 kVersionCartes = 3; // (10/11) 2 : tissu, velours, placage ; 3 : la couture du bois
+			constexpr int32 kMapsVersion = 3; // (10/11) 2 : tissu, velours, placage ; 3 : la couture du bois
 
 			// ── CONTRE-EPREUVE DU BANC : un bruit qui NE se replie PAS ──────────
 			// Vrai : le reseau de germes n'est plus pris modulo sa periode, la carte
-			// a une couture a son bord. Le banc doit la voir (NkMatieresBanc).
+			// a une couture a son bord. Le banc doit la voir (NkMaterialsBench).
 			bool sNonPeriodique = false;
 
 			const NkProcMaterialParams kTable[NK_MaterialClass_Count] = {
@@ -80,14 +80,14 @@ namespace nkentseu {
 				return a + (b - a) * t;
 			}
 
-			inline uint32 Hache(int32 x, int32 y, uint32 seed) {
+			inline uint32 Hash(int32 x, int32 y, uint32 seed) {
 				uint32 h = (uint32)x * 374761393u + (uint32)y * 668265263u + seed * 2246822519u;
 				h = (h ^ (h >> 13)) * 1274126177u;
 				return h ^ (h >> 16);
 			}
 
 			inline float32 Alea(int32 x, int32 y, uint32 g) {
-				return (float32)(Hache(x, y, g) & 0xFFFFFFu) / 16777216.f;
+				return (float32)(Hash(x, y, g) & 0xFFFFFFu) / 16777216.f;
 			}
 
 			// Bruit de valeurs PERIODIQUE : reseau px x py sur le carre unite, donc la
@@ -114,15 +114,15 @@ namespace nkentseu {
 
 			// Bruit cellulaire PERIODIQUE (Worley) : un germe par case, F1 et F2 en
 			// unites de case, et l'identite de la case la plus proche.
-			struct Cell {
+			struct NkCell {
 					float32 f1, f2;
 					int32 idX, idY;
 			};
 
-			Cell Worley(float32 u, float32 v, int32 px, int32 py, uint32 g) {
+			NkCell Worley(float32 u, float32 v, int32 px, int32 py, uint32 g) {
 				const float32 x = u * (float32)px, y = v * (float32)py;
 				const int32 cx = Floor(x), cy = Floor(y);
-				Cell c{1e9f, 1e9f, 0, 0};
+				NkCell c{1e9f, 1e9f, 0, 0};
 				for (int32 j = -1; j <= 1; ++j)
 					for (int32 i = -1; i <= 1; ++i) {
 						const int32 gx = cx + i, gy = cy + j;
@@ -142,7 +142,7 @@ namespace nkentseu {
 				return c;
 			}
 
-			struct Point {
+			struct NkProceduralPoint {
 					float32 r, g, b; // couleur (lineaire)
 					float32 h;		 // hauteur 0..1
 					float32 rug;	 // rugosite
@@ -150,7 +150,7 @@ namespace nkentseu {
 					float32 occ;	 // occlusion de cavite
 			};
 
-			void Grey(Point &p, float32 a, float32 tr, float32 tg, float32 tb) {
+			void Grey(NkProceduralPoint &p, float32 a, float32 tr, float32 tg, float32 tb) {
 				p.r = a * tr;
 				p.g = a * tg;
 				p.b = a * tb;
@@ -158,12 +158,12 @@ namespace nkentseu {
 
 			// UN point de la carte d'une classe. Le banc et l'ecriture passent par
 			// ici : ce qui est mesure est ce qui est ecrit.
-			Point Sample(int32 classe, float32 u, float32 v) {
-				Point p{0.9f, 0.9f, 0.9f, 0.5f, 0.5f, 0.f, 1.f};
-				const NkProcMaterialParams &M = NkMatiereDe(classe);
+			NkProceduralPoint Sample(int32 className, float32 u, float32 v) {
+				NkProceduralPoint p{0.9f, 0.9f, 0.9f, 0.5f, 0.5f, 0.f, 1.f};
+				const NkProcMaterialParams &M = NkMatiereDe(className);
 				p.rug = M.rugosite;
 				p.met = M.metal;
-				switch (classe) {
+				switch (className) {
 					case NK_MaterialClass_Plaster: {
 						const float32 n1 = Fbm(u, v, 8, 8, 5, 11u), n2 = Fbm(u, v, 64, 64, 3, 23u);
 						const float32 a = 0.90f + 0.16f * (Fbm(u, v, 3, 3, 3, 37u) - 0.5f);
@@ -174,7 +174,7 @@ namespace nkentseu {
 					}
 					case NK_MaterialClass_Concrete: {
 						const float32 n = Fbm(u, v, 16, 16, 4, 41u), big = Fbm(u, v, 3, 3, 4, 43u);
-						const Cell c = Worley(u, v, 24, 24, 47u);
+						const NkCell c = Worley(u, v, 24, 24, 47u);
 						const float32 pore =
 							(Alea(c.idX, c.idY, 53u) < 0.5f) ? (1.f - Marche(0.06f, 0.16f, c.f1)) : 0.f;
 						const float32 a = 0.82f + 0.36f * (big - 0.5f) + 0.12f * (n - 0.5f) - 0.25f * pore;
@@ -185,16 +185,16 @@ namespace nkentseu {
 						break;
 					}
 					case NK_MaterialClass_Stone: {
-						const Cell c = Worley(u, v, 5, 4, 61u);
+						const NkCell c = Worley(u, v, 5, 4, 61u);
 						const float32 e = c.f2 - c.f1;
 						const float32 joint = Marche(0.03f, 0.10f, e); // 0 dans le joint, 1 dans la pierre
 						const float32 t = 0.75f + 0.40f * Alea(c.idX, c.idY, 67u);
-						const float32 teinte = (Alea(c.idX, c.idY, 71u) - 0.5f) * 0.10f;
+						const float32 tint = (Alea(c.idX, c.idY, 71u) - 0.5f) * 0.10f;
 						const float32 detail = Fbm(u, v, 24, 24, 4, 73u);
 						const float32 a = t * (0.85f + 0.30f * (detail - 0.5f));
-						const float32 ar = Blend(0.42f, a * (1.f + teinte), joint);
+						const float32 ar = Blend(0.42f, a * (1.f + tint), joint);
 						const float32 ag = Blend(0.42f, a, joint);
-						const float32 ab = Blend(0.40f, a * (1.f - teinte), joint);
+						const float32 ab = Blend(0.40f, a * (1.f - tint), joint);
 						p.r = ar;
 						p.g = ag;
 						p.b = ab;
@@ -218,16 +218,16 @@ namespace nkentseu {
 						// coupee par le bord de la tuile changeait de nuance d'un cote a l'autre (couture v 19,2
 						// au banc des matieres)
 						const float32 tl = 0.84f + 0.28f * Alea(Mod(lame, 5), Mod(troncon, 2), 89u);
-						const float32 fil = Fbm(u, v, 160, 4, 3, 97u);
+						const float32 thread = Fbm(u, v, 160, 4, 3, 97u);
 						const float32 cerne =
 							0.5f + 0.5f * math::NkSin(6.2831853f * (pu * 3.f + 2.2f * Fbm(u, v, 10, 2, 3, 101u)));
-						const float32 a = tl * (0.80f + 0.16f * (fil - 0.5f) - 0.14f * cerne * cerne);
+						const float32 a = tl * (0.80f + 0.16f * (thread - 0.5f) - 0.14f * cerne * cerne);
 						Grey(p, a, 1.f, 0.97f, 0.93f);
 						const float32 jointLong = 1.f - Marche(0.0f, 0.015f, pu) * Marche(1.0f, 0.985f, pu);
 						const float32 jointBout = 1.f - Marche(0.0f, 0.006f, pv) * Marche(1.0f, 0.994f, pv);
 						const float32 joint = jointLong > jointBout ? jointLong : jointBout;
-						p.h = 0.65f + 0.15f * fil - 0.08f * cerne - 0.55f * joint;
-						p.rug = 0.55f + 0.2f * (fil - 0.5f) + 0.2f * joint;
+						p.h = 0.65f + 0.15f * thread - 0.08f * cerne - 0.55f * joint;
+						p.rug = 0.55f + 0.2f * (thread - 0.5f) + 0.2f * joint;
 						p.occ = 1.f - 0.5f * joint;
 						p.r *= 1.f - 0.45f * joint;
 						p.g *= 1.f - 0.45f * joint;
@@ -260,15 +260,15 @@ namespace nkentseu {
 						break;
 					}
 					case NK_MaterialClass_Foliage: {
-						const Cell c = Worley(u, v, 12, 12, 127u);
-						const float32 feuille = 1.f - Bound(c.f1, 0.f, 1.f);
+						const NkCell c = Worley(u, v, 12, 12, 127u);
+						const float32 leaf = 1.f - Bound(c.f1, 0.f, 1.f);
 						const float32 t = 0.65f + 0.5f * Alea(c.idX, c.idY, 131u);
 						const float32 jaune = Alea(c.idX, c.idY, 137u) * 0.2f;
 						const float32 edgeF = Marche(0.02f, 0.08f, c.f2 - c.f1);
 						p.r = t * (1.f + jaune) * (0.55f + 0.45f * edgeF);
 						p.g = t * (0.55f + 0.45f * edgeF);
 						p.b = t * 0.85f * (0.55f + 0.45f * edgeF);
-						p.h = feuille * edgeF;
+						p.h = leaf * edgeF;
 						p.rug = 0.6f;
 						p.occ = 0.6f + 0.4f * edgeF;
 						break;
@@ -302,7 +302,7 @@ namespace nkentseu {
 						break;
 					}
 					case NK_MaterialClass_Leather: {
-						const Cell c = Worley(u, v, 40, 40, 167u);
+						const NkCell c = Worley(u, v, 40, 40, 167u);
 						Grey(p, 0.85f + 0.15f * Bound(c.f1, 0.f, 1.f), 1.f, 1.f, 1.f);
 						p.h = Bound(c.f1, 0.f, 1.f);
 						p.rug = 0.50f;
@@ -372,7 +372,7 @@ namespace nkentseu {
 						// la bille : meme figure pour les deux les d'une paire, nuance par paire
 						const float32 uu = ((float32)paire + pu) / (float32)(nLes / 2);
 						const float32 onde = Fbm(uu, v, 3, 2, 3, 233u); // le fil ondule doucement
-						const float32 fil = 0.5f + 0.5f * math::NkSin(6.2831853f * (pu * 28.f + 3.f * onde));
+						const float32 thread = 0.5f + 0.5f * math::NkSin(6.2831853f * (pu * 28.f + 3.f * onde));
 						const float32 cerne =
 							0.5f + 0.5f * math::NkSin(6.2831853f *
 													  (pu * 7.f + 1.5f * onde + 0.3f * Fbm(uu, v, 4, 8, 3, 239u)));
@@ -381,11 +381,11 @@ namespace nkentseu {
 						const float32 joint = 1.f - Marche(0.0f, 0.004f, pu) * Marche(1.0f, 0.996f, pu);
 						const float32 a =
 							nuance *
-							(0.86f - 0.10f * cerne * cerne - 0.05f * fil - 0.06f * Marche(0.75f, 0.95f, pores)) *
+							(0.86f - 0.10f * cerne * cerne - 0.05f * thread - 0.06f * Marche(0.75f, 0.95f, pores)) *
 							(1.f - 0.12f * joint);
 						Grey(p, a, 1.f, 0.97f, 0.93f);
-						p.h = 0.6f + 0.06f * fil - 0.08f * Marche(0.75f, 0.95f, pores) - 0.1f * joint;
-						p.rug = 0.42f + 0.10f * (fil - 0.5f) + 0.15f * Marche(0.75f, 0.95f, pores);
+						p.h = 0.6f + 0.06f * thread - 0.08f * Marche(0.75f, 0.95f, pores) - 0.1f * joint;
+						p.rug = 0.42f + 0.10f * (thread - 0.5f) + 0.15f * Marche(0.75f, 0.95f, pores);
 						p.occ = 1.f - 0.2f * joint;
 						break;
 					}
@@ -420,56 +420,56 @@ namespace nkentseu {
 			}
 
 			// Calcule toute la carte (points), taille x taille.
-			void Calculer(int32 classe, int32 size, Point *out) {
+			void Compute(int32 className, int32 size, NkProceduralPoint *out) {
 				for (int32 y = 0; y < size; ++y) {
 					const float32 v = ((float32)y + 0.5f) / (float32)size;
 					for (int32 x = 0; x < size; ++x) {
 						const float32 u = ((float32)x + 0.5f) / (float32)size;
-						out[y * size + x] = Sample(classe, u, v);
+						out[y * size + x] = Sample(className, u, v);
 					}
 				}
 			}
 		} // namespace
 
-		const NkProcMaterialParams &NkMatiereDe(int32 classe) {
-			if (classe < 0 || classe >= NK_MaterialClass_Count)
+		const NkProcMaterialParams &NkMatiereDe(int32 className) {
+			if (className < 0 || className >= NK_MaterialClass_Count)
 				return kTable[NK_MaterialClass_Plaster];
-			return kTable[classe];
+			return kTable[className];
 		}
 
-		void NkMaterialPath(int32 classe, const char *folder, int32 channel, char *out, int32 cap) {
+		void NkMaterialPath(int32 className, const char *folder, int32 channel, char *out, int32 cap) {
 			static const char *kChannel[3] = {"couleur", "normale", "orm"};
 			const int32 c = channel < 0 ? 0 : (channel > 2 ? 2 : channel);
-			NkSnprintf(out, (usize)cap, "%s/%s_%s_v%d.png", folder, NkMatiereDe(classe).name, kChannel[c],
-					   (int)kVersionCartes);
+			NkSnprintf(out, (usize)cap, "%s/%s_%s_v%d.png", folder, NkMatiereDe(className).name, kChannel[c],
+					   (int)kMapsVersion);
 		}
 
-		bool NkMaterialGenerate(int32 classe, const char *folder, int32 size, float32 *linearMean3) {
-			const NkProcMaterialParams &M = NkMatiereDe(classe);
+		bool NkMaterialGenerate(int32 className, const char *folder, int32 size, float32 *linearMean3) {
+			const NkProcMaterialParams &M = NkMatiereDe(className);
 			if (linearMean3) {
 				linearMean3[0] = 1.f;
 				linearMean3[1] = 1.f;
 				linearMean3[2] = 1.f;
 			}
-			if (!M.cartes)
+			if (!M.maps)
 				return true;
 			if (size < 16)
 				size = 16;
 			// (10/11) le placage couvre 2,40 m : deux fois plus de pixels pour que son fil reste net
-			if (classe == NK_MaterialClass_Veneer && size < 2048)
+			if (className == NK_MaterialClass_Veneer && size < 2048)
 				size *= 2;
 			char ch[3][512];
 			for (int32 k = 0; k < 3; ++k)
-				NkMaterialPath(classe, folder, k, ch[k], 512);
+				NkMaterialPath(className, folder, k, ch[k], 512);
 			// DEJA ECRITES (meme version) : seule la moyenne se recalcule, sur 256 x 256
 			// (la carte est periodique et stationnaire : la moyenne ne depend pas de la taille
 			// au-dela de quelques periodes ; 33 s de generation evites a chaque lancement).
 			if (NkFile::Exists(ch[0]) && NkFile::Exists(ch[1]) && NkFile::Exists(ch[2])) {
 				if (linearMean3) {
 					const int32 t = 256;
-					NkVector<Point> p;
+					NkVector<NkProceduralPoint> p;
 					p.Resize((usize)(t * t));
-					Calculer(classe, t, p.Data());
+					Compute(className, t, p.Data());
 					float64 s[3] = {0.0, 0.0, 0.0};
 					for (int32 i = 0; i < t * t; ++i) {
 						s[0] += p[i].r;
@@ -487,9 +487,9 @@ namespace nkentseu {
 			if (!coul.IsValid() || !norm.IsValid() || !orm.IsValid())
 				return false;
 			const int32 n = size * size;
-			NkVector<Point> pts;
+			NkVector<NkProceduralPoint> pts;
 			pts.Resize((usize)n);
-			Calculer(classe, size, pts.Data());
+			Compute(className, size, pts.Data());
 			float64 som[3] = {0.0, 0.0, 0.0};
 			// La pente : la hauteur 0..1 vaut `relief` x 2 mm de relief sur une tuile ;
 			// convertie en pente par pixel (tuile en metres / taille).
@@ -500,7 +500,7 @@ namespace nkentseu {
 				uint8 *ln = norm.RowPtr(y);
 				uint8 *lo = orm.RowPtr(y);
 				for (int32 x = 0; x < size; ++x) {
-					const Point &p = pts[y * size + x];
+					const NkProceduralPoint &p = pts[y * size + x];
 					som[0] += p.r;
 					som[1] += p.g;
 					som[2] += p.b;
@@ -537,13 +537,13 @@ namespace nkentseu {
 			return ok;
 		}
 
-		int32 NkMatieresBanc(bool mutation) {
+		int32 NkMaterialsBench(bool mutation) {
 			sNonPeriodique = mutation;
 			// (09/11, 2e version) A LA TAILLE ECRITE (1024) : a 128 pixels, le joint de 4 mm du
 			// carrelage tombait entre deux centres de pixel et le banc le disait « plat » --
 			// il mesurait une autre carte que celle qu'on ecrit.
 			const int32 T = 1024;
-			NkVector<Point> pts;
+			NkVector<NkProceduralPoint> pts;
 			pts.Resize((usize)(T * T));
 			int32 failures = 0;
 			NkPrintfOutput("[matieres] BANC%s : %d classes, cartes %dx%d\n",
@@ -551,16 +551,16 @@ namespace nkentseu {
 						   (int)T);
 			for (int32 c = 0; c < NK_MaterialClass_Count; ++c) {
 				const NkProcMaterialParams &M = NkMatiereDe(c);
-				if (!M.cartes)
+				if (!M.maps)
 					continue;
-				Calculer(c, T, pts.Data());
+				Compute(c, T, pts.Data());
 				// (1) PERIODICITE : l'ecart moyen a travers le bord (colonne T-1 -> 0, ligne
 				// T-1 -> 0) compare a l'ecart moyen entre deux voisins interieurs DANS LE MEME
 				// SENS (une carte anisotrope -- le metal brosse -- varie vite dans un sens et
 				// lentement dans l'autre). Signal : hauteur + luminance. Une carte qui se
 				// repete sans couture a un rapport proche de 1.
 				auto sig = [&](int32 x, int32 y) -> float64 {
-					const Point &p = pts[y * T + x];
+					const NkProceduralPoint &p = pts[y * T + x];
 					return (float64)p.h + 0.2126 * p.r + 0.7152 * p.g + 0.0722 * p.b;
 				};
 				float64 edgeU = 0.0, edgeV = 0.0, dedU = 0.0, dedV = 0.0;

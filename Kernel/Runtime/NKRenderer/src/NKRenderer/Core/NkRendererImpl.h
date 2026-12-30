@@ -165,7 +165,7 @@ namespace nkentseu {
 				void FlushGraphRebuilds() override;
 
 				bool ScreenReflectionsActive() const override {
-					return mSsrABasculer ? mSsrPrevu : mSsrActive;
+					return mSsrToToggle ? mSsrPlanned : mSsrActive;
 				}
 
 				// Runtime subsystem toggle
@@ -207,7 +207,7 @@ namespace nkentseu {
 				}
 
 				// (28/11/2026) l'origine flottante : l'historique recale (NkRenderer.h)
-				void DecalerHistorique(const math::NkVec3f &d) override;
+				void ShiftHistory(const math::NkVec3f &d) override;
 
 			private:
 				NkIDevice *mDevice = nullptr;
@@ -323,19 +323,19 @@ namespace nkentseu {
 				// de l'image qui a rempli les cibles, et si elles sont valides (false apres une reconstruction du
 				// graphe).
 				bool mSsrActive = false;
-				// (02/12/2026) LA DECISION DES REFLETS, a un seul endroit (Init et BasculerReflets) :
+				// (02/12/2026) LA DECISION DES REFLETS, a un seul endroit (Init et ToggleReflections) :
 				// mSsrActive, mSsrPasse, mSsrMrt et la variante du nuanceur PBR, depuis mCfg.postProcess.ssr et NK_SSR.
-				void DeciderReflets();
+				void DecideReflections();
 				// la reponse de la decision, sans rien poser (NkSsrDecide et la garde des liaisons ; configSsr
-				// mis a jour par NK_SSR comme a l'Init) : DeciderReflets et SetPostConfig la partagent.
+				// mis a jour par NK_SSR comme a l'Init) : DecideReflections et SetPostConfig la partagent.
 				bool PrevoirReflets(bool &configSsr) const;
-				// postProcess.ssrBasculable lu a la creation ; mSsrABasculer : un SetPostConfig a change la
-				// decision (mSsrPrevu), FlushGraphRebuilds (avant la scene) appelle BasculerReflets, qui l'applique et
+				// postProcess.ssrBasculable lu a la creation ; mSsrToToggle : un SetPostConfig a change la
+				// decision (mSsrPlanned), FlushGraphRebuilds (avant la scene) appelle ToggleReflections, qui l'applique et
 				// ne recree que ce qui en depend. D'ici la, l'image en cours garde l'etat d'avant, entier.
 				bool mSsrBasculable = false;
-				bool mSsrABasculer = false;
-				bool mSsrPrevu = false;
-				void BasculerReflets();
+				bool mSsrToToggle = false;
+				bool mSsrPlanned = false;
+				void ToggleReflections();
 				bool mSsrHasPrev = false;
 				NkMat4f mSsrPrevViewProj = NkMat4f::Identity();
 				NkScreenReflections mReflets;

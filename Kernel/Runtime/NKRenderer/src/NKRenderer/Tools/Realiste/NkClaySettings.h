@@ -49,7 +49,7 @@ namespace nkentseu {
 		constexpr float32 kNkClayRealtimeKey = 1.5f;
 
 		struct NkClaySettings {
-				int32 eclairage = 0; ///< 0 jour neutre (soleil blanc), 1 l'ambiance de la scene
+				int32 lighting = 0; ///< 0 jour neutre (soleil blanc), 1 l'ambiance de la scene
 				int32 balance = 0;	 ///< 0 automatique, 1 temperature, 2 aucune
 				float32 pipette[2] = {
 					-1.f,
@@ -81,8 +81,8 @@ namespace nkentseu {
 		void NkClayReadEnv(NkClaySettings &a);
 
 		/// Le document : l'objet « argile » (version, actif, reglages).
-		void NkArgileCapturer(const NkClaySettings &a, bool active, NkArchive &out);
-		bool NkArgileRestaurer(const NkArchive &in, NkClaySettings &a, bool &active);
+		void NkClayCapture(const NkClaySettings &a, bool active, NkArchive &out);
+		bool NkClayRestore(const NkArchive &in, NkClaySettings &a, bool &active);
 
 		/// Les reglages du traceur (balance, exposition, gris) pour une image L x H.
 		void NkClayToTracer(const NkClaySettings &a, int32 L, int32 H, renderer::NkTcSettings &r);
@@ -94,7 +94,7 @@ namespace nkentseu {
 
 		/// Le banc du document : chaque reglage, et les deux prereglages, passent par le JSON du projet
 		/// (NkJSONWriter puis NkJSONReader) et reviennent identiques. Rend le nombre d'echecs.
-		int32 NkArgileBancDocument();
+		int32 NkClayDocumentBench();
 
 	} // namespace renderer
 } // namespace nkentseu

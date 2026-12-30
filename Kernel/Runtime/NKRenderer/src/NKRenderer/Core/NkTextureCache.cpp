@@ -19,14 +19,14 @@ namespace nkentseu {
 
 		namespace {
 
-			nk_uint32 g_hits = 0u;
-			nk_uint32 g_manques = 0u;
-			nk_uint32 g_refusals = 0u;
-			float64 g_readMs = 0.0;
-			float64 g_msDecodage = 0.0;
-			float64 g_msTeleversement = 0.0;
-			nk_uint64 g_bytesRead = 0u;
-			NkString g_decision;
+			nk_uint32 gHits = 0u;
+			nk_uint32 gMisses = 0u;
+			nk_uint32 gRefusals = 0u;
+			float64 gReadMs = 0.0;
+			float64 gDecodeMs = 0.0;
+			float64 gUploadMs = 0.0;
+			nk_uint64 gBytesRead = 0u;
+			NkString gDecision;
 
 			constexpr nk_uint64 kFnvBase = 14695981039346656037ULL;
 			constexpr nk_uint64 kFnvPrime = 1099511628211ULL;
@@ -61,7 +61,7 @@ namespace nkentseu {
 			return NkTexCacheNaming::Path(fingerprint);
 		}
 
-		bool NkTextureCache::Existe(const NkString &path) noexcept {
+		bool NkTextureCache::Exists(const NkString &path) noexcept {
 			return NkFile::Exists(path.CStr());
 		}
 
@@ -83,9 +83,9 @@ namespace nkentseu {
 			NkString logique = NkString("/Cache/");
 			{
 				NkString base(path);
-				const nk_size barre = base.RFind('/');
-				if (barre != NkString::npos)
-					base = base.SubStr(barre + 1);
+				const nk_size bar = base.RFind('/');
+				if (bar != NkString::npos)
+					base = base.SubStr(bar + 1);
 				logique.Append(base.View());
 			}
 			if (!NkWriteTextureAsset(payload, size, path.CStr(), logique.View(), sourcePath.View(), nullptr, &err)) {
@@ -98,18 +98,18 @@ namespace nkentseu {
 		nk_uint32 NkTextureCache::Clear() noexcept {
 			if (!NkDirectory::Exists(Root()))
 				return 0u;
-			NkVector<NkString> fichiers =
+			NkVector<NkString> files =
 				NkDirectory::GetFiles(Root(), "*.nktex", NkSearchOption::NK_SearchOption_Top_Directory_Only);
 			nk_uint32 n = 0u;
-			for (nk_size i = 0; i < fichiers.Size(); ++i) {
-				if (NkFile::Delete(fichiers[i].CStr()))
+			for (nk_size i = 0; i < files.Size(); ++i) {
+				if (NkFile::Delete(files[i].CStr()))
 					++n;
 			}
 			// On le DIT : un geste qui efface des fichiers sans laisser de trace
 			// se confond avec un geste qui n'a rien fait.
 			logger.Info("[NkTextureCache] cache vide : {0} actif(s) supprime(s) sur {1} — ils seront recuits au "
 						"prochain chargement\n",
-						n, (unsigned long long)fichiers.Size());
+						n, (unsigned long long)files.Size());
 			return n;
 		}
 
@@ -124,70 +124,70 @@ namespace nkentseu {
 		}
 
 		nk_uint32 NkTextureCache::Hits() noexcept {
-			return g_hits;
+			return gHits;
 		}
 
 		nk_uint32 NkTextureCache::Manques() noexcept {
-			return g_manques;
+			return gMisses;
 		}
 
 		nk_uint32 NkTextureCache::Refusal() noexcept {
-			return g_refusals;
+			return gRefusals;
 		}
 
-		void NkTextureCache::RemettreCompteursAZero() noexcept {
-			g_hits = 0u;
-			g_manques = 0u;
-			g_refusals = 0u;
-			g_readMs = 0.0;
-			g_msDecodage = 0.0;
-			g_msTeleversement = 0.0;
-			g_bytesRead = 0u;
-			g_decision = NkString();
+		void NkTextureCache::ResetCounters() noexcept {
+			gHits = 0u;
+			gMisses = 0u;
+			gRefusals = 0u;
+			gReadMs = 0.0;
+			gDecodeMs = 0.0;
+			gUploadMs = 0.0;
+			gBytesRead = 0u;
+			gDecision = NkString();
 		}
 
 		float64 NkTextureCache::MsRead() noexcept {
-			return g_readMs;
+			return gReadMs;
 		}
 
 		float64 NkTextureCache::MsDecodage() noexcept {
-			return g_msDecodage;
+			return gDecodeMs;
 		}
 
 		float64 NkTextureCache::MsTeleversement() noexcept {
-			return g_msTeleversement;
+			return gUploadMs;
 		}
 
 		nk_uint64 NkTextureCache::BytesRead() noexcept {
-			return g_bytesRead;
+			return gBytesRead;
 		}
 
 		void NkTextureCache::AddReadMs(float64 ms, nk_uint64 bytes) noexcept {
-			g_readMs += ms;
-			g_bytesRead += bytes;
+			gReadMs += ms;
+			gBytesRead += bytes;
 		}
 
 		void NkTextureCache::AddDecodeMs(float64 ms) noexcept {
-			g_msDecodage += ms;
+			gDecodeMs += ms;
 		}
 
 		void NkTextureCache::AddUploadMs(float64 ms) noexcept {
-			g_msTeleversement += ms;
+			gUploadMs += ms;
 		}
 
 		NkString NkTextureCache::Resume() noexcept {
-			const nk_uint32 total = g_hits + g_manques + g_refusals;
+			const nk_uint32 total = gHits + gMisses + gRefusals;
 			if (total == 0u)
 				return NkString("aucune texture chargee par le cache");
-			NkString s = NkString::Fmtf("%u texture(s) : %u depuis le cache", total, g_hits);
-			if (g_bytesRead > 0u)
-				s.Append(NkString::Fmtf(" (%.1f Mo lus)", double(g_bytesRead) / 1048576.0).View());
-			s.Append(NkString::Fmtf(", %u cuite(s)", g_manques).View());
-			if (g_refusals > 0u)
-				s.Append(NkString::Fmtf(", %u non cuisinable(s)", g_refusals).View());
-			if (!g_decision.Empty()) {
+			NkString s = NkString::Fmtf("%u texture(s) : %u depuis le cache", total, gHits);
+			if (gBytesRead > 0u)
+				s.Append(NkString::Fmtf(" (%.1f Mo lus)", double(gBytesRead) / 1048576.0).View());
+			s.Append(NkString::Fmtf(", %u cuite(s)", gMisses).View());
+			if (gRefusals > 0u)
+				s.Append(NkString::Fmtf(", %u non cuisinable(s)", gRefusals).View());
+			if (!gDecision.Empty()) {
 				s.Append(" — ");
-				s.Append(g_decision.View());
+				s.Append(gDecision.View());
 			}
 			if (!Active())
 				s.Append("  [CACHE COUPE : NK_TEX_CACHE=0]");
@@ -195,24 +195,24 @@ namespace nkentseu {
 		}
 
 		NkString NkTextureCache::LastDecision() noexcept {
-			return g_decision;
+			return gDecision;
 		}
 
 		void NkTextureCache::RecordDecision(const NkString &d) noexcept {
 			if (!d.Empty())
-				g_decision = d;
+				gDecision = d;
 		}
 
 		void NkTextureCache::CountHit() noexcept {
-			++g_hits;
+			++gHits;
 		}
 
-		void NkTextureCache::CompterManque() noexcept {
-			++g_manques;
+		void NkTextureCache::CountMissing() noexcept {
+			++gMisses;
 		}
 
 		void NkTextureCache::CountRefusal() noexcept {
-			++g_refusals;
+			++gRefusals;
 		}
 
 	} // namespace renderer

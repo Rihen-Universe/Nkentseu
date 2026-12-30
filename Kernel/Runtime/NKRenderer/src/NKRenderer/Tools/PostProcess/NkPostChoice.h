@@ -44,15 +44,15 @@ namespace nkentseu {
 
 		/// (02/12/2026) Le bit des variantes qui demande LE TAA DU FEUILLAGE (une demande
 		/// de Noge) : le masque du feuillage dans la cible du mouvement (MotionMasque, RGBA16F) et le nuanceur PP_TAAF.
-		constexpr int32 kNkTaaBitFeuillage = 8192;
+		constexpr int32 kNkTaaFoliageBit = 8192;
 
 		/**
 		 * @brief Le TAA du feuillage est-il demande par ces bits de variantes ?
 		 * @param bits Les bits rendus par NkTaaVariantBits.
-		 * @return Vrai si le bit kNkTaaBitFeuillage (8192) est pose.
+		 * @return Vrai si le bit kNkTaaFoliageBit (8192) est pose.
 		 */
 		inline bool NkTaaFoliageMask(int32 bits) noexcept {
-			return bits > 0 && (bits & kNkTaaBitFeuillage) != 0;
+			return bits > 0 && (bits & kNkTaaFoliageBit) != 0;
 		}
 
 		/**
@@ -67,7 +67,7 @@ namespace nkentseu {
 		 * @return Les bits a pousser (1 + bits dans p2.y). Une valeur hors bornes est ramenee a la borne ; un texte mal
 		 * forme laisse le champ tel que les bits le portaient.
 		 */
-		inline int32 NkTaaFeuillageBits(int32 bits, const char *gammaText, const char *blendText) noexcept {
+		inline int32 NkTaaFoliageBits(int32 bits, const char *gammaText, const char *blendText) noexcept {
 			if (!NkTaaFoliageMask(bits))
 				return bits;
 			float32 g = 0.f;
@@ -93,7 +93,7 @@ namespace nkentseu {
 		 * @param configField NkPostConfig::ssaoCentreTexel.
 		 * @return Vrai si la lecture au centre du texel est active.
 		 */
-		inline bool NkSsaoCentreTexel(const char *variableText, bool configField) noexcept {
+		inline bool NkSsaoCenterTexel(const char *variableText, bool configField) noexcept {
 			if (variableText && variableText[0] && variableText[1] == '\0') {
 				if (variableText[0] == '1')
 					return true;
@@ -113,7 +113,7 @@ namespace nkentseu {
 		 * @return true si l'ombre de contact tourne.
 		 */
 		inline bool NkContactShadow(const char *variableText, bool ssao, bool configField) noexcept {
-			return !ssao && NkSsaoCentreTexel(variableText, configField);
+			return !ssao && NkSsaoCenterTexel(variableText, configField);
 		}
 
 		/**

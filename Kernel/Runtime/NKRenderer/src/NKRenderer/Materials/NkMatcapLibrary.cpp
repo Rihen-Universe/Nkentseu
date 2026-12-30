@@ -35,7 +35,7 @@ namespace nkentseu {
 			// ── Modele d'eclairage d'une boule ────────────────────────────────
 			// kind selectionne les familles qui ne se decrivent pas par de simples
 			// coefficients (damiers de controle, aplats toon, metal anisotrope).
-			enum Kind : uint8 {
+			enum NkMatcapKind : uint8 {
 				NK_Kind_Studio = 0,	   // diffus + speculaire + rim : le cas general
 				NK_Kind_Hemi,		   // degrade ciel/sol, tres mat (argiles)
 				NK_Kind_Metal,		   // horizon net + reflets durs
@@ -55,7 +55,7 @@ namespace nkentseu {
 				NK_Kind_Old_Toon
 			};
 
-			struct Preset {
+			struct NkPreset {
 					const char *name;
 					uint8 kind;
 					float32 base[3];   // couleur diffuse
@@ -74,7 +74,7 @@ namespace nkentseu {
 			};
 
 			// 30 presets couvrant les familles de la bibliotheque de Blender.
-			const Preset kPresets[NkMatcapLibrary::kCount] = {
+			const NkPreset kPresets[NkMatcapLibrary::kCount] = {
 				// ── Basiques (lecture de forme neutre) ────────────────────────
 				{"basic_1",
 				 NK_Kind_Studio,
@@ -613,7 +613,7 @@ namespace nkentseu {
 
 			// Evalue la couleur RGB d'un point de la boule pour le preset p.
 			// (nx, ny, nz) est la normale en espace vue, deja normalisee.
-			void Shade(const Preset &p, float32 nx, float32 ny, float32 nz, float32 *out) {
+			void Shade(const NkPreset &p, float32 nx, float32 ny, float32 nz, float32 *out) {
 				// direction de la cle, normalisee une fois par pixel (cout negligeable
 				// devant la lisibilite ; on ne genere l'atlas qu'au demarrage)
 				const float32 kl =
@@ -780,7 +780,7 @@ namespace nkentseu {
 			// Ecrit la boule du preset id dans un bloc de largeur stride, a l'origine
 			// (ox, oy), sur un cote de "diam" pixels.
 			void RenderBall(int32 id, uint8 *dst, uint32 stride, uint32 ox, uint32 oy, uint32 diam) {
-				const Preset &p = kPresets[id];
+				const NkPreset &p = kPresets[id];
 				const float32 bg = p.bg;
 				for (uint32 y = 0; y < diam; y++) {
 					for (uint32 x = 0; x < diam; x++) {

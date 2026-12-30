@@ -22,8 +22,8 @@ namespace nkentseu {
 		// NK_FUITE_COMMANDES=1 : l'ancien chemin (le tampon abandonne), pour la contre-epreuve du banc
 		// Applications/NKCraft/tools/banc_fuite_sortie.py.
 		static void ReleaseCommands(NkIDevice *device, NkICommandBuffer *&cmd) {
-			static const bool sAbandonner = env::GetEnvVar("NK_FUITE_COMMANDES") != nullptr;
-			if (!cmd || !device || sAbandonner)
+			static const bool sAbandon = env::GetEnvVar("NK_FUITE_COMMANDES") != nullptr;
+			if (!cmd || !device || sAbandon)
 				return;
 			device->WaitIdle();
 			device->DestroyCommandBuffer(cmd);

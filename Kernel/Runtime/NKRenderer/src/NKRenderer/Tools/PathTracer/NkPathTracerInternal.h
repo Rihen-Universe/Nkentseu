@@ -33,48 +33,48 @@ namespace nkentseu {
 		namespace pt_interne {
 			constexpr float32 kPi = 3.14159265358979f;
 
-			struct V3 {
+			struct NkTracerV3 {
 					float32 x, y, z;
 			};
 
-			inline V3 Mk(float32 a, float32 b, float32 c) {
-				return V3{a, b, c};
+			inline NkTracerV3 Mk(float32 a, float32 b, float32 c) {
+				return NkTracerV3{a, b, c};
 			}
 
-			inline V3 operator+(V3 a, V3 b) {
-				return V3{a.x + b.x, a.y + b.y, a.z + b.z};
+			inline NkTracerV3 operator+(NkTracerV3 a, NkTracerV3 b) {
+				return NkTracerV3{a.x + b.x, a.y + b.y, a.z + b.z};
 			}
 
-			inline V3 operator-(V3 a, V3 b) {
-				return V3{a.x - b.x, a.y - b.y, a.z - b.z};
+			inline NkTracerV3 operator-(NkTracerV3 a, NkTracerV3 b) {
+				return NkTracerV3{a.x - b.x, a.y - b.y, a.z - b.z};
 			}
 
-			inline V3 operator*(V3 a, float32 s) {
-				return V3{a.x * s, a.y * s, a.z * s};
+			inline NkTracerV3 operator*(NkTracerV3 a, float32 s) {
+				return NkTracerV3{a.x * s, a.y * s, a.z * s};
 			}
 
-			inline V3 Mul(V3 a, V3 b) {
-				return V3{a.x * b.x, a.y * b.y, a.z * b.z};
+			inline NkTracerV3 Mul(NkTracerV3 a, NkTracerV3 b) {
+				return NkTracerV3{a.x * b.x, a.y * b.y, a.z * b.z};
 			}
 
-			inline float32 Dot(V3 a, V3 b) {
+			inline float32 Dot(NkTracerV3 a, NkTracerV3 b) {
 				return a.x * b.x + a.y * b.y + a.z * b.z;
 			}
 
-			inline V3 Cross(V3 a, V3 b) {
-				return V3{a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
+			inline NkTracerV3 Cross(NkTracerV3 a, NkTracerV3 b) {
+				return NkTracerV3{a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 			}
 
 			inline float32 Root(float32 x) {
 				return math::NkSqrt(x > 0.f ? x : 0.f);
 			}
 
-			inline V3 Norm(V3 a) {
+			inline NkTracerV3 Norm(NkTracerV3 a) {
 				const float32 l = Root(Dot(a, a));
-				return l > 1e-20f ? a * (1.f / l) : V3{0.f, 1.f, 0.f};
+				return l > 1e-20f ? a * (1.f / l) : NkTracerV3{0.f, 1.f, 0.f};
 			}
 
-			inline float32 Lum(V3 c) {
+			inline float32 Luminance(NkTracerV3 c) {
 				return 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z;
 			}
 
@@ -90,14 +90,14 @@ namespace nkentseu {
 				return a < 0.f ? -a : a;
 			}
 
-			inline void Base(V3 n, V3 &t, V3 &b) {
-				const V3 a = Abs(n.y) < 0.9f ? V3{0.f, 1.f, 0.f} : V3{1.f, 0.f, 0.f};
+			inline void Base(NkTracerV3 n, NkTracerV3 &t, NkTracerV3 &b) {
+				const NkTracerV3 a = Abs(n.y) < 0.9f ? NkTracerV3{0.f, 1.f, 0.f} : NkTracerV3{1.f, 0.f, 0.f};
 				t = Norm(Cross(a, n));
 				b = Cross(n, t);
 			}
 
 			// PCG32 (O'Neill 2014)
-			struct Rng {
+			struct NkRng {
 					uint64 s;
 
 					uint32 Next() {
@@ -122,26 +122,26 @@ namespace nkentseu {
 				return x;
 			}
 
-			struct Triangle {
-					V3 v0, e1, e2;
+			struct NkTriangle {
+					NkTracerV3 v0, e1, e2;
 					uint32 i0, i1, i2;
 					int32 mat;
 			};
 
-			struct Node {
+			struct NkTracerNode {
 					float32 mn[3], mx[3];
 					int32 g;  // feuille : premier triangle ; sinon : enfant gauche (droit = g + 1)
 					int32 nb; // > 0 : feuille
 			};
 
-			struct Map {
+			struct NkTracerMap {
 					int32 w = 0, h = 0;
 					NkVector<uint8> rgb;
 					float32 moy[3] = {1.f, 1.f, 1.f};
 			};
 
 			// (11/11/2026, nkcraft-arbres) UNE CARTE D'OBJET (NkScMateriau::carte) : RGBA, lue aux UV du maillage
-			struct ObjectMap {
+			struct NkObjectMap {
 					int32 w = 0, h = 0;
 					NkVector<uint8> rgba;
 					char path[600] = {0}; ///< la cle : le chemin (et, pour une photo, « couleur|orm »)
@@ -154,45 +154,45 @@ namespace nkentseu {
 
 			constexpr int32 kGrK = 16; // (04/12/2026) lampes par case de la grille des lampes
 
-			struct Scene {
+			struct NkTracerScene {
 					bool isReady = false;
 					NkScArchviz s;
-					NkVector<Triangle> tris;
-					NkVector<Node> noeuds;
+					NkVector<NkTriangle> tris;
+					NkVector<NkTracerNode> nodes;
 					NkVector<uint32> order;
-					Map cartes[NK_MaterialClass_Count];
-					NkVector<ObjectMap> cobj; ///< (11/11) les cartes d'objet chargees
+					NkTracerMap maps[NK_MaterialClass_Count];
+					NkVector<NkObjectMap> cobj; ///< (11/11) les cartes d'objet chargees
 					NkVector<int32> mapOf;	  ///< (11/11) par matiere : sa carte d'objet dans `cobj`, -1 aucune
 					NkVector<int32> normalOf; ///< (13/11) par matiere : sa carte NORMALE (photo) dans `cobj`, -1 aucune
 					float32 lin[256];
 					NkVector<float32> cdfSources;
 					float32 totalPower = 0.f;
 					// (04/12/2026) LA GRILLE DES LAMPES (NK_TRACEUR_GRILLE_LAMPES=<cote d'une case, m>, opt-in ;
-					// voir GrilleDesLampes) : par case, les kGrK lampes qui eclairent VRAIMENT la case (puissance / d2
+					// voir LightGrid) : par case, les kGrK lampes qui eclairent VRAIMENT la case (puissance / d2
 					// x visibilite mesuree), cumul normalise ; une candidate RIS sur grAlpha y est tiree, les autres
 					// selon la puissance (le melange garde l'estimateur sans biais). Sans la variable : grille = false,
 					// rien ne change.
-					bool grille = false;
-					bool grilleMutation = false; // contre-epreuve : le poids ignore le melange (biais attendu)
+					bool grid = false;
+					bool gridMutation = false; // contre-epreuve : le poids ignore le melange (biais attendu)
 					float32 grMin[3] = {0.f, 0.f, 0.f};
 					float32 grCase = 1.f;
 					int32 grN[3] = {0, 0, 0};
 					float32 grAlpha = 0.75f;
 					NkVector<int32> grIdx;		 ///< ncases x kGrK, -1 : vide
 					NkVector<float32> grCdf;	 ///< ncases x kGrK, cumul normalise (le dernier rempli vaut 1)
-					bool mutationBanc = false;	 // contre-epreuve du banc : Lambert sans 1/pi
+					bool benchMutation = false;	 // contre-epreuve du banc : Lambert sans 1/pi
 					bool mutationVernis = false; // (10/11) contre-epreuve : la base n'est plus attenuee par le vernis
 			};
 
-			Scene &G();
+			NkTracerScene &G();
 
 			extern uint64 gNonFinis;
 			// compteurs de traversee (par fil) : noeuds visites, triangles testes
-			extern thread_local uint64 tNoeuds, tTris;
-			extern uint64 gNoeuds, gTriangles;
+			extern thread_local uint64 tNodes, tTris;
+			extern uint64 gNodes, gTriangles;
 
 			// ── BVH (SAH a casiers) ─────────────────────────────────────────────
-			struct Boite {
+			struct NkTracerBox {
 					float32 mn[3] = {1e30f, 1e30f, 1e30f}, mx[3] = {-1e30f, -1e30f, -1e30f};
 
 					void Added(const float32 *p) {
@@ -202,14 +202,14 @@ namespace nkentseu {
 						}
 					}
 
-					void Added(const Boite &b) {
+					void Added(const NkTracerBox &b) {
 						for (int32 a = 0; a < 3; ++a) {
 							mn[a] = Min(mn[a], b.mn[a]);
 							mx[a] = Max(mx[a], b.mx[a]);
 						}
 					}
 
-					float32 Aire() const {
+					float32 Area() const {
 						const float32 d0 = mx[0] - mn[0], d1 = mx[1] - mn[1], d2 = mx[2] - mn[2];
 						if (d0 < 0.f)
 							return 0.f;
@@ -217,20 +217,20 @@ namespace nkentseu {
 					}
 			};
 
-			void TriangleBox(const Triangle &t, Boite &b);
+			void TriangleBox(const NkTriangle &t, NkTracerBox &b);
 
-			float32 Centre(const Triangle &t, int32 a);
+			float32 Center(const NkTriangle &t, int32 a);
 
 			// remplit le noeud `ni` (deja alloue) ; les deux enfants sont alloues COTE A COTE
 			// avant de descendre (la traversee lit le droit en g + 1)
-			void Build(Scene &g, int32 ni, int32 begin, int32 end, int32 prof);
+			void Build(NkTracerScene &g, int32 ni, int32 begin, int32 end, int32 prof);
 
-			struct Impact {
+			struct NkImpact {
 					float32 t = 1e30f, b1 = 0.f, b2 = 0.f;
 					int32 sorting = -1;
 			};
 
-			inline bool RayBox(const Node &n, V3 o, V3 inv, float32 tmax, float32 &tEntry) {
+			inline bool RayBox(const NkTracerNode &n, NkTracerV3 o, NkTracerV3 inv, float32 tmax, float32 &tEntry) {
 				float32 t0 = (n.mn[0] - o.x) * inv.x, t1 = (n.mx[0] - o.x) * inv.x;
 				float32 tn = Min(t0, t1), tf = Max(t0, t1);
 				t0 = (n.mn[1] - o.y) * inv.y;
@@ -247,18 +247,18 @@ namespace nkentseu {
 
 			// (13/11/2026) LE MILIEU PARTICIPANT (la lumiere volumetrique : brouillard, rayons de soleil, poussiere) --
 			// un milieu HOMOGENE dans une boite : coefficient d'extinction `sigma` (par metre), albedo de diffusion,
-			// phase de Henyey-Greenstein `g`. Pose pour un rendu (NkTcSettings.volDensite > 0), lu par Chemin et
+			// phase de Henyey-Greenstein `g`. Pose pour un rendu (NkTcSettings.volDensity > 0), lu par Chemin et
 			// Transmission.
-			struct Middle {
+			struct NkMiddle {
 					bool active = false;
 					float32 sigma = 0.f, albedo = 0.9f, g = 0.3f;
-					V3 mn{0.f, 0.f, 0.f}, mx{0.f, 0.f, 0.f};
+					NkTracerV3 mn{0.f, 0.f, 0.f}, mx{0.f, 0.f, 0.f};
 			};
 
-			extern Middle gMiddle;
+			extern NkMiddle gMiddle;
 
 			// l'intervalle [t0, t1] du rayon dans la boite du milieu, borne a [0, tmax] ; faux s'il est vide
-			inline bool MiddleInterval(V3 o, V3 d, float32 tmax, float32 &t0, float32 &t1) {
+			inline bool MiddleInterval(NkTracerV3 o, NkTracerV3 d, float32 tmax, float32 &t0, float32 &t1) {
 				const float32 ix = 1.f / (Abs(d.x) > 1e-12f ? d.x : 1e-12f),
 							  iy = 1.f / (Abs(d.y) > 1e-12f ? d.y : 1e-12f),
 							  iz = 1.f / (Abs(d.z) > 1e-12f ? d.z : 1e-12f);
@@ -278,7 +278,7 @@ namespace nkentseu {
 			}
 
 			// la transmittance du milieu le long d'un segment [0, tmax] (l'ombre a travers le brouillard)
-			inline float32 TrMedium(V3 o, V3 d, float32 tmax) {
+			inline float32 TrMedium(NkTracerV3 o, NkTracerV3 d, float32 tmax) {
 				float32 t0, t1;
 				if (!gMiddle.active || !MiddleInterval(o, d, tmax, t0, t1))
 					return 1.f;
@@ -291,18 +291,18 @@ namespace nkentseu {
 				return (1.f - gg * gg) / (4.f * kPi * den * Root(Max(den, 1e-6f)));
 			}
 
-			inline bool MT(const Triangle &t, V3 o, V3 d, float32 tmin, float32 tmax, float32 &tt, float32 &u,
+			inline bool MT(const NkTriangle &t, NkTracerV3 o, NkTracerV3 d, float32 tmin, float32 tmax, float32 &tt, float32 &u,
 						   float32 &v) {
-				const V3 p = Cross(d, t.e2);
+				const NkTracerV3 p = Cross(d, t.e2);
 				const float32 det = Dot(t.e1, p);
 				if (Abs(det) < 1e-14f)
 					return false;
 				const float32 inv = 1.f / det;
-				const V3 s = o - t.v0;
+				const NkTracerV3 s = o - t.v0;
 				u = Dot(s, p) * inv;
 				if (u < 0.f || u > 1.f)
 					return false;
-				const V3 q = Cross(s, t.e1);
+				const NkTracerV3 q = Cross(s, t.e1);
 				v = Dot(d, q) * inv;
 				if (v < 0.f || u + v > 1.f)
 					return false;
@@ -310,24 +310,24 @@ namespace nkentseu {
 				return tt > tmin && tt < tmax;
 			}
 
-			V3 Inv(V3 d);
+			NkTracerV3 Inv(NkTracerV3 d);
 
 			// (11/11/2026, nkcraft-arbres) LE TEXEL DE LA CARTE D'OBJET de la matiere du triangle `t` aux
 			// barycentriques (b1, b2) : UV du maillage, repetees, v = 0 en HAUT de l'image (convention des
 			// primitives et de l'atelier ; les cartes procedurales, elles, se lisent v = 0 en bas). nullptr sans carte.
-			// Le meme calcul que TexelObjet de traceur_chemins.comp.nksl.
-			inline const uint8 *MapTexel(const Scene &g, int32 ic, const Triangle &t, float32 b1, float32 b2);
+			// Le meme calcul que ObjectTexel de traceur_chemins.comp.nksl.
+			inline const uint8 *MapTexel(const NkTracerScene &g, int32 ic, const NkTriangle &t, float32 b1, float32 b2);
 
-			inline const uint8 *TexelObjet(const Scene &g, const Triangle &t, float32 b1, float32 b2) {
+			inline const uint8 *ObjectTexel(const NkTracerScene &g, const NkTriangle &t, float32 b1, float32 b2) {
 				const int32 ic = (t.mat >= 0 && (usize)t.mat < g.mapOf.Size()) ? g.mapOf.Data()[t.mat] : -1;
 				return MapTexel(g, ic, t, b1, b2);
 			}
 
 			// (13/11) la meme lecture pour toute carte de `cobj` (la normale d'une photo : g.normalOf)
-			inline const uint8 *MapTexel(const Scene &g, int32 ic, const Triangle &t, float32 b1, float32 b2) {
+			inline const uint8 *MapTexel(const NkTracerScene &g, int32 ic, const NkTriangle &t, float32 b1, float32 b2) {
 				if (ic < 0 || (usize)ic >= g.cobj.Size())
 					return nullptr;
-				const ObjectMap &c = g.cobj.Data()[ic];
+				const NkObjectMap &c = g.cobj.Data()[ic];
 				const float32 *UV = g.s.UV.Data();
 				const float32 w0 = 1.f - b1 - b2;
 				const float32 ie = c.scale > 0.f ? 1.f / c.scale : 1.f; // (13/11) une photo : metres -> repetitions
@@ -346,19 +346,19 @@ namespace nkentseu {
 
 			/// LE MASQUE : faux si l'impact tombe sur un texel plus transparent que le seuil de la matiere
 			/// (une feuille detouree : le rayon passe a cote de la feuille, dans la carte).
-			inline bool AlphaPasse(const Scene &g, const Triangle &t, float32 b1, float32 b2) {
+			inline bool AlphaPasse(const NkTracerScene &g, const NkTriangle &t, float32 b1, float32 b2) {
 				const float32 threshold = g.s.mats.Data()[t.mat].mask;
 				if (threshold <= 0.f)
 					return true;
-				const uint8 *px = TexelObjet(g, t, b1, b2);
+				const uint8 *px = ObjectTexel(g, t, b1, b2);
 				return px == nullptr || (float32)px[3] >= threshold * 255.f;
 			}
 
-			bool Tracer(const Scene &g, V3 o, V3 d, float32 tmax, Impact &h);
+			bool Tracer(const NkTracerScene &g, NkTracerV3 o, NkTracerV3 d, float32 tmax, NkImpact &h);
 
 			// (03/12/2026) LA LOI DE BEER-LAMBERT : la transmittance de `l` metres d'un milieu d'absorption
 			// `s` (1/m, par canal) ; le meme calcul que Absorbee du nuanceur
-			inline V3 Absorbee(V3 s, float32 l) {
+			inline NkTracerV3 Absorbee(NkTracerV3 s, float32 l) {
 				return Mk(math::NkExp(-s.x * l), math::NkExp(-s.y * l), math::NkExp(-s.z * l));
 			}
 
@@ -368,7 +368,7 @@ namespace nkentseu {
 			// NkTracerGPU.cpp).
 			bool MutationAbsorption();
 
-			// (05/12/2026) LE BANC DE LA VITRE SEUL (NkTcBancVitre) : vrai, le soleil n'est plus tire par la
+			// (05/12/2026) LE BANC DE LA VITRE SEUL (NkTcGlassBench) : vrai, le soleil n'est plus tire par la
 			// lumiere directe et le chemin le compte quand un rebond tombe dans son disque, apres tout rebond
 			// (l'estimateur du seul rebond, sans rayon d'ombre : la reference de la regle du compte). Faux hors du banc
 			// : rien ne change.
@@ -378,9 +378,9 @@ namespace nkentseu {
 			// (03/12/2026) `sig0` : l'absorption du milieu ou part le rayon (Ctx::absPath) ; non nul, les
 			// dielectriques absorbants traverses comptent aussi leur volume (Beer-Lambert, l'entree et la sortie lues
 			// sur la normale) ; nul (le defaut : sondes, temps reel, portails) : le calcul d'avant, au bit pres.
-			V3 TransmissionSurfaces(const Scene &g, V3 o, V3 d, float32 tmax, const V3 *sig0 = nullptr);
-			int32 CaseGrille(const Scene &g, V3 p);			 // (04/12/2026) la grille des lampes
-			float32 QCase(const Scene &g, int32 c, int32 i); // (04/12/2026)
+			NkTracerV3 TransmissionSurfaces(const NkTracerScene &g, NkTracerV3 o, NkTracerV3 d, float32 tmax, const NkTracerV3 *sig0 = nullptr);
+			int32 GridCell(const NkTracerScene &g, NkTracerV3 p);			 // (04/12/2026) la grille des lampes
+			float32 QCase(const NkTracerScene &g, int32 c, int32 i); // (04/12/2026)
 
 			// (13/11) LES CONTRE-EPREUVES des bancs du milieu (processeur), lues une fois : NK_MILIEU_MUTATION=1 -> 1,
 			// les rayons d'ombre ignorent le milieu ; =phase -> 2, la phase est retournee (evaluee et tiree avec -g) ;
@@ -393,36 +393,36 @@ namespace nkentseu {
 
 			// (13/11) la transmission d'un rayon d'ombre : les surfaces (vitres, feuilles) x le milieu participant
 			// (03/12/2026) `sig0` : voir TransmissionSurfaces (nul : le calcul d'avant)
-			V3 Transmission(const Scene &g, V3 o, V3 d, float32 tmax, const V3 *sig0 = nullptr);
+			NkTracerV3 Transmission(const NkTracerScene &g, NkTracerV3 o, NkTracerV3 d, float32 tmax, const NkTracerV3 *sig0 = nullptr);
 
-			V3 TransmissionSurfaces(const Scene &g, V3 o, V3 d, float32 tmax, const V3 *sig0);
+			NkTracerV3 TransmissionSurfaces(const NkTracerScene &g, NkTracerV3 o, NkTracerV3 d, float32 tmax, const NkTracerV3 *sig0);
 
 			// ── matieres ──────────────────────────────────────────────────────────
-			struct Surface {
-					V3 p, ng, ns, albedo, emis;
+			struct NkTracerSurface {
+					NkTracerV3 p, ng, ns, albedo, emis;
 					float32 rug, metal;
 					float32 lustre = 0.f, lustreRug = 0.4f; // (10/11) le lustre des fibres (tissu, velours)
 					// (10/11) le vernis (clearcoat, normale lisse ns) et la normale de la BASE `nb`
 					// (inclinee par les paillettes ; = ns sans paillettes)
 					float32 vernis = 0.f, vernisRug = 0.03f;
-					V3 nb;
+					NkTracerV3 nb;
 					bool verre;
 					int32 mat;
 					// (11/11) la feuille mince : la part transmise en diffus par l'autre face (0 : opaque)
 					float32 trans = 0.f;
 					// (02/12/2026) l'indice du dielectrique (NkScMateriau::indice) ; 0 : le verre, 1,5
-					float32 indice = 0.f;
+					float32 index = 0.f;
 					// (03/12/2026) l'absorption en volume du dielectrique (NkScMateriau::absorption, 1/m) et
 					// son drapeau (une composante > 0) ; faux : la traversee ne change pas le milieu du chemin, comme
 					// avant
-					V3 absorption{0.f, 0.f, 0.f};
+					NkTracerV3 absorption{0.f, 0.f, 0.f};
 					bool absorbe = false;
 			};
 
 			// (10/11/2026) LES PAILLETTES : une cellule cubique de cote `taille` (monde) = une paillette, de
 			// normale tiree au hasard autour de n (amplitude 0,6 x quantite par axe, cube [-1, 1]^3). Le
 			// meme hachage que traceur_chemins.comp.nksl (entiers 32 bits) : memes paillettes des deux cotes.
-			constexpr float32 kPaillettesIncl = kNkCpInclinaison; // NkPeintureCarrosserie.h
+			constexpr float32 kPaillettesIncl = kNkCpTilt; // NkPeintureCarrosserie.h
 
 			inline uint32 PcgPaillette(uint32 &e) {
 				e = e * 747796405u + 2891336453u;
@@ -430,15 +430,15 @@ namespace nkentseu {
 				return (w >> 22u) ^ w;
 			}
 
-			V3 FlakeNormal(V3 p, V3 n, float32 quantite, float32 size);
+			NkTracerV3 FlakeNormal(NkTracerV3 p, NkTracerV3 n, float32 amount, float32 size);
 
 			// (10/11) l'argile : albedo et rugosite de la maquette blanche (le meme chiffre que le nuanceur GPU et le
 			// temps reel)
 			constexpr float32 kArgileAlbedo = 0.8f;
 			constexpr float32 kArgileRug = 0.6f;
 
-			void Surf(const Scene &g, const Impact &h, V3 o, V3 d, bool withoutMaps, bool withoutClearcoat, bool argile,
-					  Surface &S);
+			void Surf(const NkTracerScene &g, const NkImpact &h, NkTracerV3 o, NkTracerV3 d, bool withoutMaps, bool withoutClearcoat, bool argile,
+					  NkTracerSurface &S);
 
 			inline bool EnergyBefore(); // (28/12/2026) NK_ENERGIE_AVANT=1 : la loi d'avant, definie plus bas
 
@@ -455,10 +455,10 @@ namespace nkentseu {
 				return 2.f * nx / (nx + Root(a2 + (1.f - a2) * nx * nx) + 1e-12f);
 			}
 
-			inline V3 Schlick(V3 f0, float32 c) {
+			inline NkTracerV3 Schlick(NkTracerV3 f0, float32 c) {
 				const float32 k = (1.f - c);
 				const float32 k5 = k * k * k * k * k;
-				return f0 + (V3{1.f, 1.f, 1.f} - f0) * k5;
+				return f0 + (NkTracerV3{1.f, 1.f, 1.f} - f0) * k5;
 			}
 
 			// (28/12/2026) LA CONSERVATION DE L'ENERGIE DE LA BASE. Le four blanc a plusieurs rebonds
@@ -536,7 +536,7 @@ namespace nkentseu {
 
 			// BSDF opaque de la BASE : valeur f x cos(wi), autour de la normale `n` (S.ns, ou la normale
 			// de la paillette S.nb). Avec n = S.ns : le calcul d'avant, au bit pres.
-			V3 EvalBase(const Scene &g, const Surface &S, V3 n, V3 wo, V3 wi);
+			NkTracerV3 EvalBase(const NkTracerScene &g, const NkTracerSurface &S, NkTracerV3 n, NkTracerV3 wo, NkTracerV3 wi);
 
 			// (10/11/2026) l'albedo directionnel du vernis (dielectrique n = 1,5, F0 = 0,04), vu sous nv : ce
 			// que la couche renvoie, et donc ce qu'elle retire a la base (Cycles : la base x (1 - albedo du
@@ -547,67 +547,67 @@ namespace nkentseu {
 			}
 
 			// BSDF opaque : valeur f x cos(wi) -- la base (normale de paillette), puis le vernis (normale lisse)
-			V3 EvalBsdf(const Scene &g, const Surface &S, V3 wo, V3 wi);
+			NkTracerV3 EvalBsdf(const NkTracerScene &g, const NkTracerSurface &S, NkTracerV3 wo, NkTracerV3 wi);
 
-			float32 ProbaSpec(const Surface &S);
+			float32 ProbaSpec(const NkTracerSurface &S);
 
 			// la part des tirages donnee au lobe du vernis (net : il porte le reflet du ciel)
-			inline float32 ProbaVernis(const Surface &S) {
+			inline float32 ProbaVernis(const NkTracerSurface &S) {
 				return S.vernis > 0.f ? Min(0.5f, 0.2f + 0.3f * S.vernis) : 0.f;
 			}
 
-			float32 PdfBase(const Surface &S, V3 n, V3 wo, V3 wi);
+			float32 PdfBase(const NkTracerSurface &S, NkTracerV3 n, NkTracerV3 wo, NkTracerV3 wi);
 
-			float32 PdfReflet(const Surface &S, V3 wo, V3 wi);
+			float32 ReflectionPdf(const NkTracerSurface &S, NkTracerV3 wo, NkTracerV3 wi);
 
 			// (11/11/2026) la feuille mince : une part pT = t / (1 + t) des tirages va au lobe transmis
-			inline float32 ProbaTransmis(const Surface &S) {
+			inline float32 ProbaTransmis(const NkTracerSurface &S) {
 				return S.trans > 0.f ? S.trans / (1.f + S.trans) : 0.f;
 			}
 
-			float32 PdfBsdf(const Surface &S, V3 wo, V3 wi);
+			float32 PdfBsdf(const NkTracerSurface &S, NkTracerV3 wo, NkTracerV3 wi);
 
-			float32 PdfReflet(const Surface &S, V3 wo, V3 wi);
+			float32 ReflectionPdf(const NkTracerSurface &S, NkTracerV3 wo, NkTracerV3 wi);
 
 			// un tirage GGX autour de n, de rugosite rug (u1, u2 donnes)
-			V3 SampleGgx(V3 n, float32 rug, V3 wo, float32 u1, float32 u2);
+			NkTracerV3 SampleGgx(NkTracerV3 n, float32 rug, NkTracerV3 wo, float32 u1, float32 u2);
 
-			V3 SampleBase(const Surface &S, V3 n, V3 wo, Rng &r);
+			NkTracerV3 SampleBase(const NkTracerSurface &S, NkTracerV3 n, NkTracerV3 wo, NkRng &r);
 
-			V3 SampleBsdf(const Surface &S, V3 wo, Rng &r);
+			NkTracerV3 SampleBsdf(const NkTracerSurface &S, NkTracerV3 wo, NkRng &r);
 
-			V3 Ciel(const Scene &g, V3 d);
+			NkTracerV3 Ciel(const NkTracerScene &g, NkTracerV3 d);
 
-			struct Ctx {
+			struct NkCtx {
 					const NkTcSettings *r;
-					V3 soleil, soleilE;
+					NkTracerV3 soleil, soleilE;
 					float32 cosSoleil;
 					uint64 rays;
 					uint64 nonFinis;
 					// (10/11) rayon de SONDE : un rayon « secondaire » des le depart -- ni emission vue ni
 					// disque solaire (le temps reel les ajoute lui-meme), la lumiere aux impacts comprise
-					bool sonde = false;
+					bool probe = false;
 					// (03/12/2026) l'absorption du milieu ou se trouve le chemin (1/m ; 0 : l'air) : Chemin
 					// l'ecrit a chaque traversee d'un dielectrique absorbant, les rayons d'ombre de Directe la lisent
-					V3 absPath{0.f, 0.f, 0.f};
+					NkTracerV3 absPath{0.f, 0.f, 0.f};
 			};
 
 			// NEE : soleil + une source (RIS) ; renvoie la contribution (sans le debit)
-			V3 Directe(const Scene &g, Ctx &c, const Surface &S, V3 wo, Rng &r);
+			NkTracerV3 Directe(const NkTracerScene &g, NkCtx &c, const NkTracerSurface &S, NkTracerV3 wo, NkRng &r);
 
 			// UN chemin ; aov : albedo et normale du premier impact diffus, profondeur
 			// (13/11) la LUMIERE DIRECTE en un point du milieu : le soleil (phase x eclairement x transmission, la
 			// boite comprise) et une source tiree selon la puissance (intensite / d^2 x phase x transmission /
 			// probabilite)
-			V3 MiddleDirect(const Scene &g, Ctx &c, V3 p, V3 d, Rng &r);
+			NkTracerV3 MiddleDirect(const NkTracerScene &g, NkCtx &c, NkTracerV3 p, NkTracerV3 d, NkRng &r);
 
 			// une direction tiree selon la phase de Henyey-Greenstein autour de la propagation `d`
-			V3 SampleHG(V3 d, float32 gg, Rng &r);
+			NkTracerV3 SampleHG(NkTracerV3 d, float32 gg, NkRng &r);
 
 			// (13/11) `aDir` : la part DIRECTE du chemin (tout ce qui est compte jusqu'a la lumiere directe du premier
 			// impact non speculaire compris : emission vue, ciel vu par une vitre, soleil et sources sur ce point) ; le
 			// reste est l'INDIRECT -- le debruiteur les filtre a part (Debruiter2). Le meme partage que le nuanceur.
-			V3 Path(const Scene &g, Ctx &c, V3 o, V3 d, Rng &r, V3 &aAlb, V3 &aNrm, float32 &aZ, V3 *aDir = nullptr);
+			NkTracerV3 Path(const NkTracerScene &g, NkCtx &c, NkTracerV3 o, NkTracerV3 d, NkRng &r, NkTracerV3 &aAlb, NkTracerV3 &aNrm, float32 &aZ, NkTracerV3 *aDir = nullptr);
 
 			float32 Aces(float32 x);
 
@@ -622,17 +622,17 @@ namespace nkentseu {
 			// deplace le code de 0,05 au plus : un code sur 255 au plus, aux frontieres d'arrondi). EN OPTION
 			// (NK_TRACEUR_SRGB_TABLE=1, le film) : sans elle, le calcul d'avant, au code pres, pour tous les autres
 			// bancs.
-			struct TableSrgb {
+			struct NkTableSrgb {
 					uint8 v[65536];
 
-					TableSrgb() {
+					NkTableSrgb() {
 						for (int32 i = 0; i < 65536; ++i)
 							v[i] = Srgb8((float32)i / 65535.f);
 					}
 			};
 
 			inline uint8 Srgb8Table(float32 c) {
-				static const TableSrgb t; // (initialisation garantie une fois, meme a plusieurs fils)
+				static const NkTableSrgb t; // (initialisation garantie une fois, meme a plusieurs fils)
 				if (!(c >= 0.f))		  // (NaN compris)
 					c = 0.f;
 				if (c > 1.f)
@@ -658,8 +658,8 @@ namespace nkentseu {
 			// UN fil a part pendant que la carte calcule l'image suivante ; une seule fin en cours (la suivante attend
 			// la precedente) ; NkTcWaitWrites() a la fin de la liste (NkRenduRealiste) et a chaque oubli d'historique.
 			// Sans la variable : le chemin d'avant, dans le fil du rendu.
-			struct BackgroundEnd {
-					threading::NkThread fil;
+			struct NkBackgroundEnd {
+					threading::NkThread thread;
 					bool active = false;
 					bool ok = true;
 					char path[600] = {0};
@@ -670,7 +670,7 @@ namespace nkentseu {
 					NkFinish end;
 			};
 
-			BackgroundEnd &FF();
+			NkBackgroundEnd &FF();
 
 			bool BackgroundEndRequested();
 
@@ -714,33 +714,33 @@ namespace nkentseu {
 							const NkVector<float32> &nrm, const NkVector<float32> &z, const NkVector<float32> &var,
 							const NkVector<float32> &varI, int32 L, int32 H);
 
-			// Rendu dans des tampons (sert au banc et a NkTcRendre)
-			struct Buffers {
-					NkVector<float32> sum, alb, nrm, z, lum2;
+			// Rendu dans des tampons (sert au banc et a NkTcRender)
+			struct NkBuffers {
+					NkVector<float32> sum, alb, nrm, z, luminance2;
 					int32 spp = 0;
 					// (13/11) la part DIRECTE (somme), le carre de la luminance INDIRECTE (somme) et le nombre
 					// d'echantillons DE CHAQUE PIXEL (l'echantillonnage adaptatif en donne moins aux pixels convergés)
 					NkVector<float32> dir, li2, nb;
-					// (18/12/2026) LE GRAIN PAR PAQUETS (NkTcSettings.adaptPaquet) : l'etat de chaque
+					// (18/12/2026) LE GRAIN PAR PAQUETS (NkTcSettings.adaptPacket) : l'etat de chaque
 					// pixel et le masque des pixels actifs ; vides sans lui (le chemin d'avant)
-					NkVector<NkAdPixel> paquets;
+					NkVector<NkAdPixel> packets;
 					NkVector<uint8> active;
 			};
 
 			// (13/11) UN PIXEL CONVERGE : au moins `adaptMin` echantillons, et l'erreur type de sa moyenne (luminance)
 			// sous `adaptSeuil` fois sa luminance -- un plancher `adaptFloor` (une fraction de la luminance moyenne
 			// de l'image, posee apres les premieres passes) pour que le noir ne reclame pas d'echantillons sans fin
-			bool PixelConverge(const float32 *sum3, float32 lum2, float32 nb, const NkTcSettings &r);
+			bool PixelConverge(const float32 *sum3, float32 luminance2, float32 nb, const NkTcSettings &r);
 
-			void Passe(const Scene &g, const NkTcCamera &cam, const NkTcSettings &r, Buffers &tb, int32 sppPasse,
+			void Passe(const NkTracerScene &g, const NkTcCamera &cam, const NkTcSettings &r, NkBuffers &tb, int32 sppPasse,
 					   int32 seed, uint64 &rays);
 
-			void InitTampons(Buffers &tb, int32 L, int32 H);
+			void InitTampons(NkBuffers &tb, int32 L, int32 H);
 
 			// moyenne ; variance de la moyenne (luminance)
 			// (13/11) le nombre d'echantillons DE CHAQUE PIXEL quand il est compte (echantillonnage adaptatif) ; la
 			// part DIRECTE (moyenne) et la variance de la moyenne de la luminance INDIRECTE
-			void Moyennes(const Buffers &tb, int32 L, int32 H, NkVector<float32> &rgb, NkVector<float32> &alb,
+			void Moyennes(const NkBuffers &tb, int32 L, int32 H, NkVector<float32> &rgb, NkVector<float32> &alb,
 						  NkVector<float32> &nrm, NkVector<float32> &z, NkVector<float32> &var, NkVector<float32> &dir,
 						  NkVector<float32> &varI);
 
@@ -754,67 +754,67 @@ namespace nkentseu {
 			// de l'image t l'etait a l'image t-1, ailleurs dans l'image. On le retrouve (profondeur du premier impact,
 			// camera precedente, quatre pixels voisins) et ses SOMMES s'ajoutent, ponderees, a celles du pixel : la
 			// meme moyenne, plus d'echantillons, un bruit attache au monde et plus a l'ecran.
-			struct CameraFrame {
-					V3 oeil{0.f, 0.f, 0.f}, fw{0.f, 0.f, -1.f}, rt{1.f, 0.f, 0.f}, up{0.f, 1.f, 0.f};
+			struct NkTracerCameraFrame {
+					NkTracerV3 eye{0.f, 0.f, 0.f}, fw{0.f, 0.f, -1.f}, rt{1.f, 0.f, 0.f}, up{0.f, 1.f, 0.f};
 					float32 th = 1.f, asp = 1.f;
 					int32 L = 0, H = 0;
 			};
 
 			// le repere de Passe (le meme rayon que le nuanceur), au centre du pixel
-			CameraFrame Repere(const NkTcCamera &cam);
+			NkTracerCameraFrame Frame(const NkTcCamera &cam);
 
-			inline V3 PixelRadius(const CameraFrame &c, float32 x, float32 y) {
+			inline NkTracerV3 PixelRadius(const NkTracerCameraFrame &c, float32 x, float32 y) {
 				const float32 px = (x + 0.5f) / (float32)c.L * 2.f - 1.f;
 				const float32 py = 1.f - (y + 0.5f) / (float32)c.H * 2.f;
 				return Norm(c.fw + c.rt * (px * c.th * c.asp) + c.up * (py * c.th));
 			}
 
-			struct History {
+			struct NkTracerHistory {
 					bool valid = false;
 					NkTcCamera cam;
-					Buffers tb;
+					NkBuffers tb;
 					int32 images = 0; ///< images melangees depuis la derniere chute
 			};
 
-			History &Hist();
+			NkTracerHistory &Hist();
 
 			constexpr float32 kZCiel = 1e3f;  // au-dela : le ciel (aZ = 1e4 dans le nuanceur) -- sans historique
 			constexpr float32 kHistMax = 8.f; // l'historique compte au plus 8 fois les echantillons de l'image
 			constexpr int32 kChannels = 15;	  // somme 3, albedo 3, normale 3, direct 3, lum2, li2, nb (z a part)
 
-			inline void ReadChannels(const Buffers &tb, usize q, float32 *c) {
+			inline void ReadChannels(const NkBuffers &tb, usize q, float32 *c) {
 				for (int32 k = 0; k < 3; ++k) {
 					c[k] = tb.sum[q * 3 + (usize)k];
 					c[3 + k] = tb.alb[q * 3 + (usize)k];
 					c[6 + k] = tb.nrm[q * 3 + (usize)k];
 					c[9 + k] = tb.dir[q * 3 + (usize)k];
 				}
-				c[12] = tb.lum2[q];
+				c[12] = tb.luminance2[q];
 				c[13] = tb.li2[q];
 				c[14] = tb.nb[q];
 			}
 
-			inline void AddChannels(Buffers &tb, usize i, const float32 *c, float32 a) {
+			inline void AddChannels(NkBuffers &tb, usize i, const float32 *c, float32 a) {
 				for (int32 k = 0; k < 3; ++k) {
 					tb.sum[i * 3 + (usize)k] += a * c[k];
 					tb.alb[i * 3 + (usize)k] += a * c[3 + k];
 					tb.nrm[i * 3 + (usize)k] += a * c[6 + k];
 					tb.dir[i * 3 + (usize)k] += a * c[9 + k];
 				}
-				tb.lum2[i] += a * c[12];
+				tb.luminance2[i] += a * c[12];
 				tb.li2[i] += a * c[13];
 				tb.nb[i] += a * c[14];
 			}
 
-			struct TemporalSummary {
+			struct NkTemporalSummary {
 					float32 shareWith = 0.f; ///< part des pixels (hors ciel) qui recoivent un historique
 					float32 gain = 0.f; ///< echantillons d'historique / echantillons de l'image, en moyenne sur eux
 			};
 
 			// `cour` (les sommes de l'image, camera `cam`) recoit l'historique `h` (camera `camH`), au poids `poids`.
 			// `mutation` : la contre-epreuve du banc (le meme pixel, sans reprojection).
-			TemporalSummary BlendHistory(const NkTcCamera &cam, const Buffers &h, const NkTcCamera &camH,
-										 float32 weights, bool mutation, Buffers &cour);
+			NkTemporalSummary BlendHistory(const NkTcCamera &cam, const NkBuffers &h, const NkTcCamera &camH,
+										 float32 weights, bool mutation, NkBuffers &cour);
 
 			// un saut de camera (une coupe) : plus de 0,5 m, plus de 10 degres ou une autre focale -- l'historique
 			// tombe
@@ -822,7 +822,7 @@ namespace nkentseu {
 
 			// L'historique pour la vue `cam` : vrai si `sortie` (l'image + l'historique reprojete) remplace l'image.
 			// Sans `temporel`, l'historique tombe (une suite reprise plus tard ne melange pas une vieille image).
-			bool Temporel(const NkTcCamera &cam, const NkTcSettings &r, const Buffers &image, Buffers &output);
+			bool Temporel(const NkTcCamera &cam, const NkTcSettings &r, const NkBuffers &image, NkBuffers &output);
 
 			// =====================================================================
 			//  (14/12/2026, rendu-film-propre) LE LISSAGE TEMPOREL APRES LE DEBRUITEUR
@@ -849,32 +849,32 @@ namespace nkentseu {
 			// moyenne glissante reprojette sa propre sortie a chaque image : l'interpolation bilineaire s'y empile (un
 			// flou qui grandit, ~0,8 px a 0,8) ; ici chaque image ancienne n'est interpolee qu'une fois, le flou ne
 			// s'accumule pas.
-			constexpr int32 kFenetreMax = 16;
+			constexpr int32 kWindowMax = 16;
 
-			struct HistoryAfter {
+			struct NkHistoryAfter {
 					bool valid = false;
 					NkTcCamera cam;
 					NkVector<float32> rgb, z, nrm;
 					int32 images = 0;
 					// la fenetre : les images debruitees d'avant (pas les sorties), la plus recente en [0]
-					NkTcCamera camF[kFenetreMax];
-					NkVector<float32> rgbF[kFenetreMax], zF[kFenetreMax], nrmF[kFenetreMax];
+					NkTcCamera camF[kWindowMax];
+					NkVector<float32> rgbF[kWindowMax], zF[kWindowMax], nrmF[kWindowMax];
 					int32 nF = 0;
 			};
 
-			HistoryAfter &HistAfter();
+			NkHistoryAfter &HistAfter();
 
 			// la valeur de l'image ancienne (hr, hz, hn ; camera p) au point X (normale nc) vu par le pixel (x, y) de
 			// la camera c, en bilineaire sur les quatre voisins qui voient le MEME point (memes tests que BlendHistory)
 			// ; faux si moins d'un quart du poids. `mutation` : le meme pixel, sans reprojection (la contre-epreuve).
-			bool SamplePrevious(const CameraFrame &p, int32 x, int32 y, const V3 &X, const V3 &nc,
+			bool SamplePrevious(const NkTracerCameraFrame &p, int32 x, int32 y, const NkTracerV3 &X, const NkTracerV3 &nc,
 								const NkVector<float32> &hr, const NkVector<float32> &hz, const NkVector<float32> &hn,
-								bool mutation, V3 &hv);
+								bool mutation, NkTracerV3 &hv);
 
 			// le poids d'une valeur ancienne `hv` contre la valeur de l'image `cv` : 1 dans la tolerance relative, puis
 			// tol/ecart
-			inline float32 ToleranceWeight(const V3 &cv, const V3 &hv, float32 tol) {
-				const float32 lc = Lum(cv), lh = Lum(hv);
+			inline float32 ToleranceWeight(const NkTracerV3 &cv, const NkTracerV3 &hv, float32 tol) {
+				const float32 lc = Luminance(cv), lh = Luminance(hv);
 				const float32 ec = Abs(lh - lc), t = tol * Max(lc, lh) + 1e-4f;
 				return ec > t ? t / ec : 1.f;
 			}
@@ -896,19 +896,19 @@ namespace nkentseu {
 			constexpr uint32 kBvhMagique = 0x4856424Eu; // « NBVH »
 			constexpr uint32 kBvhVersion = 1u;
 
-			uint64 BvhFingerprint(const Scene &g, usize nt);
+			uint64 BvhFingerprint(const NkTracerScene &g, usize nt);
 
-			bool BvhCachePath(const Scene &g, usize nt, char *path, usize cap, uint64 *fingerprint);
+			bool BvhCachePath(const NkTracerScene &g, usize nt, char *path, usize cap, uint64 *fingerprint);
 
-			bool ReadBvhCache(Scene &g, usize nt);
+			bool ReadBvhCache(NkTracerScene &g, usize nt);
 
-			void WriteBvhCache(const Scene &g, usize nt);
+			void WriteBvhCache(const NkTracerScene &g, usize nt);
 
 			// (04/12/2026) LA CASE de la grille des lampes ou tombe p ; -1 hors de la grille (ou sans grille)
-			int32 CaseGrille(const Scene &g, V3 p);
+			int32 GridCell(const NkTracerScene &g, NkTracerV3 p);
 
 			// (04/12/2026) la probabilite de la lampe `i` dans la liste de la case `c` (0 : absente)
-			float32 QCase(const Scene &g, int32 c, int32 i);
+			float32 QCase(const NkTracerScene &g, int32 c, int32 i);
 
 			// (04/12/2026, film de la visite) LA GRILLE DES LAMPES. Le defaut mesure : dans les pieces de la
 			// maison (330 sources de jour, 68 700 lm), les candidates RIS sont tirees selon la PUISSANCE de toute la
@@ -920,31 +920,31 @@ namespace nkentseu {
 			// mesuree depuis 5 points de la case (rayons d'ombre vers le centre de la lampe), et les kGrK meilleures
 			// selon puissance / d2 x visibilite. Sans la variable : g.grille = false, aucune case, le tirage d'avant au
 			// bit pres.
-			void GrilleDesLampes(Scene &g);
+			void LightGrid(NkTracerScene &g);
 
-			bool PrepareInternal(Scene &g, const char *mapsFolder);
-			struct PortalRect {
-					V3 c{0.f, 0.f, 0.f}, U{0.f, 0.f, 0.f}, V{0.f, 0.f, 0.f}, n{0.f, 0.f, 0.f};
-					float32 aire = 0.f;
+			bool PrepareInternal(NkTracerScene &g, const char *mapsFolder);
+			struct NkPortalRect {
+					NkTracerV3 c{0.f, 0.f, 0.f}, U{0.f, 0.f, 0.f}, V{0.f, 0.f, 0.f}, n{0.f, 0.f, 0.f};
+					float32 area = 0.f;
 			};
 
-			struct GlassGroup {
+			struct NkGlassGroup {
 					int32 root = -1, next = -1;
-					V3 n0{0.f, 0.f, 0.f}; // la normale du premier triangle (la cle du plan)
+					NkTracerV3 n0{0.f, 0.f, 0.f}; // la normale du premier triangle (la cle du plan)
 					float32 plan0 = 0.f;  // sa distance a l'origine
-					float32 sumPlan = 0.f, aire = 0.f;
+					float32 sumPlan = 0.f, area = 0.f;
 					float32 bmn[2] = {1e30f, 1e30f}, bmx[2] = {-1e30f, -1e30f};
 			};
 
 			int32 FindRoot(NkVector<int32> &parent, int32 a);
 
-			void AxesPortail(V3 n, V3 &U, V3 &V);
+			void AxesPortail(NkTracerV3 n, NkTracerV3 &U, NkTracerV3 &V);
 
 			// la part des 32 rayons partis de `o` dans l'hemisphere de `n` qui s'echappent vers le ciel (les vitres
 			// passent)
-			float32 PartDuCiel(const Scene &g, V3 o, V3 n);
+			float32 PartDuCiel(const NkTracerScene &g, NkTracerV3 o, NkTracerV3 n);
 
-			void PortailsDeLaScene(const Scene &g, NkVector<PortalRect> &output);
+			void PortailsDeLaScene(const NkTracerScene &g, NkVector<NkPortalRect> &output);
 
 			// (06/12/2026) LES TACHES DE SOLEIL, SOURCES SECONDAIRES (NK_TRACEUR_TACHES=1, avec les portails ;
 			// la carte graphique seulement). La lumiere des murs interieurs vient pour moitie du soleil renvoye par les
@@ -956,7 +956,7 @@ namespace nkentseu {
 			// d'ombre depuis le dedans, vitres comprises). Les 32 plus puissantes (eclairement x aire) sont gardees.
 			// Elles ne servent qu'a TIRER des directions : le nuanceur evalue la vraie lumiere au vrai point touche ;
 			// une tache mal placee coute du bruit, jamais du biais.
-			void TachesDeLaScene(const Scene &g, const NkVector<PortalRect> &po, NkVector<PortalRect> &output,
+			void TachesDeLaScene(const NkTracerScene &g, const NkVector<NkPortalRect> &po, NkVector<NkPortalRect> &output,
 								 NkVector<float32> &eclair);
 
 			// (06/12/2026) LA GRILLE DES PORTAILS VISIBLES (NK_TRACEUR_GRILLE_PORTAILS=<cote d'une case, m>, avec
@@ -970,7 +970,7 @@ namespace nkentseu {
 			// liste n'est trouve que par le rebond : jamais de biais.
 			constexpr int32 kGpK = 16, kGpT = 32;
 
-			struct PortalGrid {
+			struct NkPortalGrid {
 					float32 mn[3] = {0.f, 0.f, 0.f};
 					float32 side = 0.f; ///< 0 : aucune case (le nuanceur garde le tirage d'avant partout)
 					int32 n[3] = {0, 0, 0};
@@ -978,7 +978,7 @@ namespace nkentseu {
 					NkVector<float32> part; ///< la part du ciel vue a travers le portail depuis la case, 0 a 1
 			};
 
-			void GrilleDesPortails(const Scene &g, const NkVector<PortalRect> &po, const char *v, PortalGrid &gp);
+			void PortalLightGrid(const NkTracerScene &g, const NkVector<NkPortalRect> &po, const char *v, NkPortalGrid &gp);
 
 			// (05/12/2026) LE GUIDAGE DES CHEMINS (NK_TRACEUR_GUIDAGE=<cote d'une case, m>, opt-in ; la carte
 			// graphique seulement) : LES CASES. La lumiere des murs interieurs vient surtout du soleil renvoye par les
@@ -993,7 +993,7 @@ namespace nkentseu {
 			constexpr int32 kGuR = 4;		// points representatifs par case
 			constexpr int32 kGuSondes = 64; // essais au plus dans la table hachee (GuideCase : 64)
 
-			struct GuideCases {
+			struct NkGuideCases {
 					float32 mn[3] = {0.f, 0.f, 0.f};
 					float32 side = 0.f;
 					int32 n[3] = {0, 0, 0};
@@ -1015,14 +1015,14 @@ namespace nkentseu {
 					int32 end = 8;
 			};
 
-			inline uint32 GuideHache(int32 ix, int32 iy, int32 iz, int32 cl) {
+			inline uint32 GuideHash(int32 ix, int32 iy, int32 iz, int32 cl) {
 				return ((uint32)ix * 73856093u) ^ ((uint32)iy * 19349663u) ^ ((uint32)iz * 83492791u) ^
 					   ((uint32)cl * 2654435761u);
 			}
 
 			// la classe de la normale : l'axe dominant et son signe (0 +x, 1 -x, 2 +y, 3 -y, 4 +z, 5 -z), comme
 			// GuideCase
-			inline int32 GuideClasse(V3 n) {
+			inline int32 GuideClass(NkTracerV3 n) {
 				const float32 ax = n.x < 0.f ? -n.x : n.x;
 				const float32 ay = n.y < 0.f ? -n.y : n.y;
 				const float32 az = n.z < 0.f ? -n.z : n.z;
@@ -1041,12 +1041,12 @@ namespace nkentseu {
 			}
 
 			// les cases du guide ; faux sans la variable ou sans surface dans la boite (aucun guide)
-			bool GuideBuild(const Scene &g, GuideCases &gu);
+			bool GuideBuild(const NkTracerScene &g, NkGuideCases &gu);
 			// sphere (icosaedre subdivise) de rayon R au centre c, normales sortantes
 			void AddSphere(NkScArchviz &s, const float32 *c, float32 R, int32 mat, int32 subdiv);
 
 			// moyenne de la radiance (non tonalisee) sur les pixels du centre (carre de cote 1/5)
-			float32 CenterMean(const Buffers &tb, int32 L, int32 H);
+			float32 CenterMean(const NkBuffers &tb, int32 L, int32 H);
 
 			float32 Furnace(bool verre, bool mutation, int32 spp);
 
@@ -1069,12 +1069,12 @@ namespace nkentseu {
 			// nombre de rebonds ; et la radiance ne peut que monter avec les rebonds (chaque rebond ajoute une part
 			// positive). `creux` : trois spheres qui se touchent (les chemins rebondissent de l'une a l'autre) ; sinon
 			// la sphere seule.
-			float32 FurnaceCase(const NkScMateriau &m, bool creux, int32 rebonds, bool mutation, int32 spp);
+			float32 FurnaceCase(const NkScMateriau &m, bool recess, int32 rebonds, bool mutation, int32 spp);
 
 			// Rend le nombre d'echecs. Criteres, ecrits avant la mesure : (a) aucun cas sans absorption ne depasse 1,01
 			// ; (b) de 8 a 24 puis 64 rebonds la radiance ne baisse pas (a 0,005 pres, meme graine) ; (c) le diffus
 			// d'albedo 0,8 seul rend 0,8 a 4 % (la couche speculaire dielectrique). Contre-epreuve
-			// NK_FOUR_BLANC_MUTATION=1 : Lambert sans 1/pi (mutationBanc), les cas diffus doivent depasser 1,01 et le
+			// NK_FOUR_BLANC_MUTATION=1 : Lambert sans 1/pi (benchMutation), les cas diffus doivent depasser 1,01 et le
 			// banc rougir.
 			int32 FurnaceBounces();
 		} // namespace pt_interne

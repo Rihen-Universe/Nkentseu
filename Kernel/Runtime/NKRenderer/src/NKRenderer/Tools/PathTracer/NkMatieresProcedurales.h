@@ -78,38 +78,38 @@ namespace nkentseu {
 				float32 rugosite; ///< rugosite moyenne (0 miroir, 1 mat)
 				float32 metal;	  ///< 0 dielectrique, 1 metal
 				float32 relief;	  ///< intensite de la carte normale (0..2)
-				bool cartes;	  ///< false : verre, emissif (valeurs numeriques seules)
+				bool maps;	  ///< false : verre, emissif (valeurs numeriques seules)
 				bool ownColor;	  ///< true : la carte porte la couleur (herbe), la teinte est blanche
 		};
 
 		/**
 		 * @brief La table des classes.
-		 * @param classe La classe (une classe hors table rend l'enduit).
+		 * @param className La classe (une classe hors table rend l'enduit).
 		 * @return Les réglages de la classe.
 		 */
-		const NkProcMaterialParams &NkMatiereDe(int32 classe);
+		const NkProcMaterialParams &NkMatiereDe(int32 className);
 
 		/**
 		 * @brief Genere (ou retrouve) les trois cartes d'une classe : `<nom>_couleur_v<version>.png`,
 		 *        `_normale_`, `_orm_`.
-		 * @param classe La classe.
+		 * @param className La classe.
 		 * @param folder Le dossier des cartes.
 		 * @param size Le côté des cartes, en pixels (puissance de 2 conseillee).
 		 * @param linearMean3 Reçoit la moyenne LINEAIRE de la carte de couleur (r, g, b) : le chargeur divise
 		 *        la teinte par elle pour que la piece garde sa teinte moyenne.
 		 * @return Faux si une ecriture echoue.
 		 */
-		bool NkMaterialGenerate(int32 classe, const char *folder, int32 size, float32 *linearMean3);
+		bool NkMaterialGenerate(int32 className, const char *folder, int32 size, float32 *linearMean3);
 
 		/**
 		 * @brief Le chemin d'une carte d'une classe (apres NkMaterialGenerate).
-		 * @param classe La classe.
+		 * @param className La classe.
 		 * @param folder Le dossier des cartes.
 		 * @param channel 0 couleur, 1 normale, 2 orm.
 		 * @param out Reçoit le chemin.
 		 * @param cap La capacité de `out`, en octets.
 		 */
-		void NkMaterialPath(int32 classe, const char *folder, int32 channel, char *out, int32 cap);
+		void NkMaterialPath(int32 className, const char *folder, int32 channel, char *out, int32 cap);
 
 		/**
 		 * @brief BANC de justesse des generateurs (sans GPU).
@@ -119,7 +119,7 @@ namespace nkentseu {
 		 * @param mutation La contre-epreuve : bruit NON periodique, que le banc doit voir.
 		 * @return Le nombre d'echecs.
 		 */
-		int32 NkMatieresBanc(bool mutation);
+		int32 NkMaterialsBench(bool mutation);
 
 	} // namespace renderer
 } // namespace nkentseu

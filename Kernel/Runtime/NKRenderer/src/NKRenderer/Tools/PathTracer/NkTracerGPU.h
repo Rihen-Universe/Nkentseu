@@ -32,7 +32,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
-		 * @brief Rend une vue sur la carte graphique (la scene doit etre preparee par NkTcPreparer).
+		 * @brief Rend une vue sur la carte graphique (la scene doit etre preparee par NkTcPrepare).
 		 * @param device Le device de calcul.
 		 * @param cam La caméra.
 		 * @param r Les réglages du traceur.
@@ -42,7 +42,7 @@ namespace nkentseu {
 		 * @return Faux, la raison écrite, si le device n'a pas de calcul, si le nuanceur, le pipeline ou un
 		 *         tampon est refusé, ou si la scène ne s'empaquette pas.
 		 */
-		bool NkTcRendreGPU(NkIDevice *device, const NkTcCamera &cam, const NkTcSettings &r, const char *png,
+		bool NkTcRenderGPU(NkIDevice *device, const NkTcCamera &cam, const NkTcSettings &r, const char *png,
 						   NkTcStats *stats, bool mutation = false);
 
 		/**
@@ -58,14 +58,14 @@ namespace nkentseu {
 		 *        vec4, comme NkTcFinaliserSommes les lit), sans fin d'image ni journal par appel.
 		 *
 		 * La vue progressive (mode « Realiste » de NKCraft) les ajoute d'un appel a l'autre et finit elle-meme
-		 * (NkTcFinaliserSommesRGBA). Avec `r.garderPreparation`, le nuanceur et les tampons restent d'un appel a
+		 * (NkTcFinaliserSommesRGBA). Avec `r.keepPreparation`, le nuanceur et les tampons restent d'un appel a
 		 * l'autre ; `r.graineImage` doit changer a chaque appel (sinon les memes echantillons reviennent).
 		 * @param device Le device de calcul.
 		 * @param cam La caméra.
 		 * @param r Les réglages du traceur.
 		 * @param o4 Reçoit les sommes.
 		 * @param spp Reçoit les echantillons faits.
-		 * @return Faux dans les mêmes cas que NkTcRendreGPU.
+		 * @return Faux dans les mêmes cas que NkTcRenderGPU.
 		 */
 		bool NkTcSommesGPU(NkIDevice *device, const NkTcCamera &cam, const NkTcSettings &r, NkVector<float32> &o4,
 						   int32 *spp);
@@ -76,7 +76,7 @@ namespace nkentseu {
 		 *
 		 * Le fil de la cuisson ne touche jamais celui de l'image ; le lancer materiel s'il existe. La meme sortie
 		 * que NkTcProbeRays, sonde par sonde. Le nuanceur : traceur_chemins.comp.nksl (inchange, lu tel quel)
-		 * + traceur_sondes.comp.nksl. La scene preparee (NkTcPreparer ou NkTcSetLights) est televersee au
+		 * + traceur_sondes.comp.nksl. La scene preparee (NkTcPrepare ou NkTcSetLights) est televersee au
 		 * premier appel apres NkTcGPUProbesFinish. La signature de NkSdSettings::rayonsLot.
 		 * @param orig3 Les origines des `m` sondes (m x 3).
 		 * @param m Le nombre de sondes.
@@ -98,7 +98,7 @@ namespace nkentseu {
 		 *        directions, les rayons et la REDUCTION en texels.
 		 *
 		 * Les directions : la spirale de Fibonacci tournee par `sonde8`. La signature de NkSdSettings::lotCarte.
-		 * @param sonde8 Par sonde : origine, dmax, quaternion.
+		 * @param probe8 Par sonde : origine, dmax, quaternion.
 		 * @param graines Une graine par sonde.
 		 * @param m Le nombre de sondes.
 		 * @param n Le nombre de rayons par sonde.
@@ -111,20 +111,20 @@ namespace nkentseu {
 		 * @param rays Reçoit le nombre de rayons lancés.
 		 * @return Faux : l'appelant fait ce lot (et la suite) autrement.
 		 */
-		bool NkTcSondesLotGPU(const float32 *sonde8, const uint64 *graines, int32 m, int32 n, float32 backThreshold,
+		bool NkTcSondesLotGPU(const float32 *probe8, const uint64 *graines, int32 m, int32 n, float32 backThreshold,
 							  bool mutation, const NkTcSettings &r, float32 *texels8, uint64 *rays);
 		/**
 		 * @brief La fin d'une cuisson (son chrono au journal) : la scene televersee RESTE.
 		 *
 		 * La cuisson suivante n'en reecrit que les lumieres et le ciel (geometrie, cartes et BLAS gardees), sauf
-		 * si NkTcSondesGPUOublier a ete appele entre-temps.
+		 * si NkTcGPUProbesForget a ete appele entre-temps.
 		 */
 		void NkTcGPUProbesFinish();
 		/**
-		 * @brief La geometrie, les matieres ou les cartes ont change (NkTcPreparer) : la scene de la carte tombe,
+		 * @brief La geometrie, les matieres ou les cartes ont change (NkTcPrepare) : la scene de la carte tombe,
 		 *        la prochaine cuisson la televerse en entier. Le dispositif et le nuanceur restent.
 		 */
-		void NkTcSondesGPUOublier();
+		void NkTcGPUProbesForget();
 
 	} // namespace renderer
 } // namespace nkentseu

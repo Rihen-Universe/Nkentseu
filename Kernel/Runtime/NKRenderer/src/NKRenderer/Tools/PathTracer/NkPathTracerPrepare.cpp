@@ -33,7 +33,7 @@ namespace nkentseu {
 
 		namespace pt_interne {
 
-			bool BvhCachePath(const Scene &g, usize nt, char *path, usize cap, uint64 *fingerprint) {
+			bool BvhCachePath(const NkTracerScene &g, usize nt, char *path, usize cap, uint64 *fingerprint) {
 				const char *folder = env::GetEnvVar("NK_TRACEUR_CACHE_BVH");
 				if (!folder || !folder[0])
 					return false;
@@ -43,7 +43,7 @@ namespace nkentseu {
 				return true;
 			}
 
-			bool ReadBvhCache(Scene &g, usize nt) {
+			bool ReadBvhCache(NkTracerScene &g, usize nt) {
 				char path[600];
 				uint64 fingerprint = 0;
 				const NkElapsedTime t0 = NkChrono::Now();
@@ -65,14 +65,14 @@ namespace nkentseu {
 				memory::NkMemCopy(&h, o.Data() + sizeof(en), sizeof(h));
 				const usize nn = (usize)en[3];
 				if (en[0] != kBvhMagique || en[1] != kBvhVersion || (usize)en[2] != nt || h != fingerprint ||
-					nn == 0u || o.Size() != head + nt * sizeof(uint32) + nn * sizeof(Node)) {
+					nn == 0u || o.Size() != head + nt * sizeof(uint32) + nn * sizeof(NkTracerNode)) {
 					NkPrintfOutput("[traceur] BVH : cache REFUSE (en-tete ou taille) -- reconstruite\n");
 					return false;
 				}
 				g.order.Resize(nt);
-				g.noeuds.Resize(nn);
+				g.nodes.Resize(nn);
 				memory::NkMemCopy(g.order.Data(), o.Data() + head, nt * sizeof(uint32));
-				memory::NkMemCopy(g.noeuds.Data(), o.Data() + head + nt * sizeof(uint32), nn * sizeof(Node));
+				memory::NkMemCopy(g.nodes.Data(), o.Data() + head + nt * sizeof(uint32), nn * sizeof(NkTracerNode));
 				if (env::GetEnvVar("NK_TRACEUR_CACHE_BVH_MUTATION") && nt > 1u)
 					g.order[1] = g.order[0]; // la contre-epreuve : plus une permutation
 				// la verification : `ordre` est une permutation, chaque noeud reste dans ses bornes
@@ -90,7 +90,7 @@ namespace nkentseu {
 							vu[k] = 1u;
 					}
 					for (usize i = 0; i < nn && ok; ++i) {
-						const Node &n = g.noeuds[i];
+						const NkTracerNode &n = g.nodes[i];
 						if (n.nb > 0)
 							ok = n.g >= 0 && (usize)n.g + (usize)n.nb <= nt;
 						else
@@ -101,7 +101,7 @@ namespace nkentseu {
 					g.order.Resize(nt);
 					for (usize i = 0; i < nt; ++i)
 						g.order[i] = (uint32)i;
-					g.noeuds.Clear();
+					g.nodes.Clear();
 					NkPrintfOutput("[traceur] BVH : cache REFUSE (ordre ou noeuds hors bornes) -- reconstruite\n");
 					return false;
 				}
@@ -110,28 +110,28 @@ namespace nkentseu {
 				return true;
 			}
 
-			void WriteBvhCache(const Scene &g, usize nt) {
+			void WriteBvhCache(const NkTracerScene &g, usize nt) {
 				char path[600];
 				uint64 fingerprint = 0;
 				if (!BvhCachePath(g, nt, path, sizeof(path), &fingerprint))
 					return;
-				const usize nn = g.noeuds.Size();
+				const usize nn = g.nodes.Size();
 				const uint32 en[4] = {kBvhMagique, kBvhVersion, (uint32)nt, (uint32)nn};
 				const usize head = sizeof(en) + sizeof(fingerprint);
 				NkVector<nk_uint8> o;
-				o.Resize(head + nt * sizeof(uint32) + nn * sizeof(Node));
+				o.Resize(head + nt * sizeof(uint32) + nn * sizeof(NkTracerNode));
 				memory::NkMemCopy(o.Data(), en, sizeof(en));
 				memory::NkMemCopy(o.Data() + sizeof(en), &fingerprint, sizeof(fingerprint));
 				memory::NkMemCopy(o.Data() + head, g.order.Data(), nt * sizeof(uint32));
-				memory::NkMemCopy(o.Data() + head + nt * sizeof(uint32), g.noeuds.Data(), nn * sizeof(Node));
+				memory::NkMemCopy(o.Data() + head + nt * sizeof(uint32), g.nodes.Data(), nn * sizeof(NkTracerNode));
 				const bool ok = NkFile::WriteAllBytes(path, o);
 				NkPrintfOutput("[traceur] BVH : cache %s (%.0f Mo) : %s\n", ok ? "ecrit" : "NON ecrit",
 							   (float64)o.Size() / 1048576.0, path);
 			}
 
 			// (04/12/2026) LA CASE de la grille des lampes ou tombe p ; -1 hors de la grille (ou sans grille)
-			int32 CaseGrille(const Scene &g, V3 p) {
-				if (!g.grille)
+			int32 GridCell(const NkTracerScene &g, NkTracerV3 p) {
+				if (!g.grid)
 					return -1;
 				const float32 inv = 1.f / g.grCase;
 				const float32 fx = (p.x - g.grMin[0]) * inv, fy = (p.y - g.grMin[1]) * inv,
@@ -145,7 +145,7 @@ namespace nkentseu {
 			}
 
 			// (04/12/2026) la probabilite de la lampe `i` dans la liste de la case `c` (0 : absente)
-			float32 QCase(const Scene &g, int32 c, int32 i) {
+			float32 QCase(const NkTracerScene &g, int32 c, int32 i) {
 				const int32 *id = g.grIdx.Data() + (usize)c * (usize)kGrK;
 				const float32 *cd = g.grCdf.Data() + (usize)c * (usize)kGrK;
 				float32 before = 0.f;
@@ -167,8 +167,8 @@ namespace nkentseu {
 			// mesuree depuis 5 points de la case (rayons d'ombre vers le centre de la lampe), et les kGrK meilleures
 			// selon puissance / d2 x visibilite. Sans la variable : g.grille = false, aucune case, le tirage d'avant au
 			// bit pres.
-			void GrilleDesLampes(Scene &g) {
-				g.grille = false;
+			void LightGrid(NkTracerScene &g) {
+				g.grid = false;
 				g.grIdx.Clear();
 				g.grCdf.Clear();
 				const char *v = env::GetEnvVar("NK_TRACEUR_GRILLE_LAMPES");
@@ -215,7 +215,7 @@ namespace nkentseu {
 				const usize nc = (usize)g.grN[0] * (usize)g.grN[1] * (usize)g.grN[2];
 				g.grIdx.Resize(nc * (usize)kGrK);
 				g.grCdf.Resize(nc * (usize)kGrK);
-				g.grilleMutation = env::GetEnvVar("NK_TRACEUR_GRILLE_LAMPES_MUTATION") != nullptr;
+				g.gridMutation = env::GetEnvVar("NK_TRACEUR_GRILLE_LAMPES_MUTATION") != nullptr;
 				const NkScSource *SRC = g.s.sources.Data();
 				threading::NkThreadPool &pool = threading::NkThreadPool::GetGlobal();
 				auto oneCell = [&](nk_size c) {
@@ -223,7 +223,7 @@ namespace nkentseu {
 					const int32 ix = (int32)(c % (usize)g.grN[0]);
 					const int32 iy = (int32)((c / (usize)g.grN[0]) % (usize)g.grN[1]);
 					const int32 iz = (int32)(c / ((usize)g.grN[0] * (usize)g.grN[1]));
-					const V3 ctr =
+					const NkTracerV3 ctr =
 						Mk(g.grMin[0] + ((float32)ix + 0.5f) * side, g.grMin[1] + ((float32)iy + 0.5f) * side,
 						   g.grMin[2] + ((float32)iz + 0.5f) * side);
 					// 1. les kT lampes de plus forte puissance / d2 au centre
@@ -231,7 +231,7 @@ namespace nkentseu {
 					float32 e[kT];
 					int32 n = 0;
 					for (usize i = 0; i < ns; ++i) {
-						const V3 dv = Mk(SRC[i].p[0], SRC[i].p[1], SRC[i].p[2]) - ctr;
+						const NkTracerV3 dv = Mk(SRC[i].p[0], SRC[i].p[1], SRC[i].p[2]) - ctr;
 						const float32 ei = Max(0.f, SRC[i].puissance) / Max(Dot(dv, dv), 0.25f);
 						if (ei <= 0.f)
 							continue;
@@ -252,21 +252,21 @@ namespace nkentseu {
 					}
 					// 2. leur visibilite depuis 5 points de la case (le centre et un tetraedre a 0,3 cote)
 					const float32 h = 0.3f * side;
-					const V3 pts[5] = {ctr, ctr + Mk(h, h, h), ctr + Mk(h, -h, -h), ctr + Mk(-h, h, -h),
+					const NkTracerV3 pts[5] = {ctr, ctr + Mk(h, h, h), ctr + Mk(h, -h, -h), ctr + Mk(-h, h, -h),
 									   ctr + Mk(-h, -h, h)};
 					for (int32 k = 0; k < n; ++k) {
 						const NkScSource &q = SRC[id[k]];
-						const V3 pl = Mk(q.p[0], q.p[1], q.p[2]);
+						const NkTracerV3 pl = Mk(q.p[0], q.p[1], q.p[2]);
 						float32 vis = 0.f;
 						for (int32 j = 0; j < 5; ++j) {
-							const V3 dv = pl - pts[j];
+							const NkTracerV3 dv = pl - pts[j];
 							const float32 dl = Root(Max(Dot(dv, dv), 1e-8f));
 							const float32 tmax = dl - q.radius - 2e-3f;
 							if (tmax <= 0.f) {
 								vis += 1.f;
 								continue;
 							}
-							const V3 tr = Transmission(g, pts[j], dv * (1.f / dl), tmax);
+							const NkTracerV3 tr = Transmission(g, pts[j], dv * (1.f / dl), tmax);
 							vis += (tr.x + tr.y + tr.z) * (1.f / 3.f);
 						}
 						e[k] *= vis * 0.2f;
@@ -297,7 +297,7 @@ namespace nkentseu {
 				};
 				pool.ParallelFor((nk_size)nc, oneCell, (nk_size)64);
 				pool.Join();
-				g.grille = true; // apres la mesure : CaseGrille ne sert qu'aux rendus
+				g.grid = true; // apres la mesure : GridCell ne sert qu'aux rendus
 				usize pleines = 0;
 				for (usize c = 0; c < nc; ++c)
 					if (g.grIdx[c * (usize)kGrK] >= 0)
@@ -307,15 +307,15 @@ namespace nkentseu {
 							   "%.0f %% des candidates dans la case%s, %.0f ms\n",
 							   (int)g.grN[0], (int)g.grN[1], (int)g.grN[2], (float64)side, (unsigned long long)pleines,
 							   (unsigned long long)nc, (int)kGrK, (float64)(g.grAlpha * 100.f),
-							   g.grilleMutation ? " -- MUTATION : poids sans le melange" : "",
+							   g.gridMutation ? " -- MUTATION : poids sans le melange" : "",
 							   (NkChrono::Now() - t0).ToMilliseconds());
 			}
 
-			bool PrepareInternal(Scene &g, const char *mapsFolder) {
+			bool PrepareInternal(NkTracerScene &g, const char *mapsFolder) {
 				Hist().valid = false; // (17/11) une autre scene : l'historique du debruitage temporel tombe
 				g.isReady = false;
 				g.tris.Clear();
-				g.noeuds.Clear();
+				g.nodes.Clear();
 				g.order.Clear();
 				for (int32 i = 0; i < 256; ++i) {
 					const float32 c = (float32)i / 255.f;
@@ -326,7 +326,7 @@ namespace nkentseu {
 				g.order.Resize(nt);
 				const float32 *P = g.s.P.Data();
 				for (usize i = 0; i < nt; ++i) {
-					Triangle t;
+					NkTriangle t;
 					t.i0 = g.s.sorting[i * 3];
 					t.i1 = g.s.sorting[i * 3 + 1];
 					t.i2 = g.s.sorting[i * 3 + 2];
@@ -339,25 +339,25 @@ namespace nkentseu {
 				}
 				if (nt > 0 && !ReadBvhCache(g, nt)) // (23/11/2026) la BVH en cache disque (NK_TRACEUR_CACHE_BVH)
 				{
-					g.noeuds.PushBack(Node{});
+					g.nodes.PushBack(NkTracerNode{});
 					Build(g, 0, 0, (int32)nt, 0);
 					WriteBvhCache(g, nt);
 				}
 				// cartes de couleur (classes employees)
 				for (int32 c = 0; c < NK_MaterialClass_Count; ++c) {
-					g.cartes[c].w = 0;
+					g.maps[c].w = 0;
 					bool sert = false;
 					for (usize m = 0; m < g.s.mats.Size(); ++m)
-						if (g.s.mats[m].classe == c)
+						if (g.s.mats[m].className == c)
 							sert = true;
-					if (!sert || !mapsFolder || !NkMatiereDe(c).cartes)
+					if (!sert || !mapsFolder || !NkMatiereDe(c).maps)
 						continue;
 					char ch[600];
 					NkMaterialPath(c, mapsFolder, 0, ch, 600);
 					NkImage im;
 					if (!im.Load(ch, 4) || im.Width() <= 0)
 						continue;
-					Map &k = g.cartes[c];
+					NkTracerMap &k = g.maps[c];
 					k.w = im.Width();
 					k.h = im.Height();
 					k.rgb.Resize((usize)k.w * (usize)k.h * 3);
@@ -379,10 +379,10 @@ namespace nkentseu {
 				g.mapOf.Resize(g.s.mats.Size());
 				g.normalOf.Resize(g.s.mats.Size());
 				{
-					int32 lues = 0, illisibles = 0;
+					int32 readValues = 0, illisibles = 0;
 					// une carte par CLE (le chemin ; « couleur|orm » pour une photo), chargee une fois ; -1 :
 					// illisible. `orm` : la rugosite (son vert) passe dans l'alpha (13/11, les photos CC0)
-					auto charger = [&](const char *ch, const char *orm, float32 scale, const char *what) -> int32 {
+					auto load = [&](const char *ch, const char *orm, float32 scale, const char *what) -> int32 {
 						char key[600];
 						NkSnprintf(key, sizeof(key), "%s%s%s@%.4f", ch, orm ? "|" : "", orm ? orm : "", (double)scale);
 						for (usize k = 0; k < g.cobj.Size(); ++k) {
@@ -403,7 +403,7 @@ namespace nkentseu {
 										   what, ch, orm ? " / " : "", orm ? orm : "");
 							return -1;
 						}
-						ObjectMap co;
+						NkObjectMap co;
 						co.w = im.Width();
 						co.h = im.Height();
 						co.rugA = orm != nullptr;
@@ -418,19 +418,19 @@ namespace nkentseu {
 									(lo && (x & 3) == 3) ? lo[x - 2] : ln[x];
 						}
 						g.cobj.PushBack(co);
-						++lues;
+						++readValues;
 						return (int32)g.cobj.Size() - 1;
 					};
 					for (usize m = 0; m < g.s.mats.Size(); ++m) {
 						const NkScMateriau &M = g.s.mats[m];
 						const float32 ech = M.scaleMap > 0.f ? M.scaleMap : 0.f;
 						g.mapOf[m] = M.map[0]
-										 ? charger(M.map, (M.ormMap[0] && ech > 0.f) ? M.ormMap : nullptr, ech, M.name)
+										 ? load(M.map, (M.ormMap[0] && ech > 0.f) ? M.ormMap : nullptr, ech, M.name)
 										 : -1;
-						g.normalOf[m] = (M.normalMap[0] && ech > 0.f) ? charger(M.normalMap, nullptr, ech, M.name) : -1;
+						g.normalOf[m] = (M.normalMap[0] && ech > 0.f) ? load(M.normalMap, nullptr, ech, M.name) : -1;
 					}
-					if (lues || illisibles)
-						NkPrintfOutput("[traceur] cartes d'objet : %d lue(s), %d illisible(s)\n", (int)lues,
+					if (readValues || illisibles)
+						NkPrintfOutput("[traceur] cartes d'objet : %d lue(s), %d illisible(s)\n", (int)readValues,
 									   (int)illisibles);
 				}
 				// sources : repartition selon la puissance
@@ -442,7 +442,7 @@ namespace nkentseu {
 				}
 				// (04/12/2026) la grille des lampes (NK_TRACEUR_GRILLE_LAMPES ; sans elle : rien)
 				if (nt > 0)
-					GrilleDesLampes(g);
+					LightGrid(g);
 				g.isReady = nt > 0;
 				return g.isReady;
 			}

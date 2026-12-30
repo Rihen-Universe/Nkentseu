@@ -88,9 +88,9 @@ namespace nkentseu {
 		/** @brief Longueur maximale d'un message de resultat. */
 		static const uint32 NK_R32_MESSAGE_MAX = 256u;
 		/** @brief Alerte : une reorientation VERSIONNEE a ete reportee (a verifier). */
-		static const uint8 NK_R32_ALERTE_REORIENTATION = 1u;
+		static const uint8 NK_R32_WARNING_REORIENTATION = 1u;
 		/** @brief Alerte : deux retouches visent le meme endroit apres une fusion. */
-		static const uint8 NK_R32_ALERTE_COLLISION = 2u;
+		static const uint8 NK_R32_WARNING_COLLISION = 2u;
 
 		// ========================================
 		// C0 — LE SQUELETTE MINIMAL
@@ -170,7 +170,7 @@ namespace nkentseu {
 				NkVec3f refBefore = {0.f, 0.f, 1.f};
 				NkVec3f refAfter = {0.f, 0.f, 1.f};
 				/** @brief Axe de l'os au moment de la reorientation (l'angle se mesure autour). */
-				NkVec3f axe = {0.f, 1.f, 0.f};
+				NkVec3f axis = {0.f, 1.f, 0.f};
 				uint32 versionBefore = 0u;
 				uint32 versionAfter = 0u;
 		};
@@ -193,7 +193,7 @@ namespace nkentseu {
 				 *        (G1) : l'espacement suit le pas autour de l'os, pour des quads
 				 *        proches du carre (04 §5.9 « la resolution suit la forme »).
 				 */
-				float32 densite = 8.f;
+				float32 density = 8.f;
 				/**
 				 * @brief La peau a construire : 1 = un tube par os (G0, porte les adresses) ;
 				 *        2 = un tube continu par CHAINE, boucles d'articulation, capuchons en
@@ -201,7 +201,7 @@ namespace nkentseu {
 				 */
 				uint32 generateur = 1u;
 				/** @brief Boucles par articulation (G1). 3 seulement en G1. */
-				uint32 boucles = 3u;
+				uint32 loops = 3u;
 				/**
 				 * @brief Demi-largeur de la bande de pli (G1), en RAYONS de la section au
 				 *        joint : les boucles se posent a +-foldWidth x rayon du joint. 0 =
@@ -214,28 +214,28 @@ namespace nkentseu {
 				/** @brief Indice de l'os `nom`, ou -1. */
 				int32 Find(const char *name) const;
 				/** @brief Ajoute un os. Refus nomme : nom vide ou en double, parent inconnu, longueur ou rayon nuls. */
-				bool AddBone(const NkR32Bone &o, char *pourquoi, uint32 cap);
+				bool AddBone(const NkR32Bone &o, char *why, uint32 cap);
 				/** @brief Cas 1. Ecrit la lignee ; les enfants suivent le nouveau nom. */
-				bool RenommerOs(const char *old, const char *fresh, char *pourquoi, uint32 cap);
+				bool RenameBone(const char *old, const char *fresh, char *why, uint32 cap);
 				/**
 				 * @brief Cas 2 : insere une articulation a `t` ; `nom` devient `haut` [0, t] + `bas` [t, 1].
 				 * @pre 0 < t < 1 ; `haut` et `bas` n'existent pas.
 				 */
-				bool CouperOs(const char *name, float32 t, const char *top, const char *bas, char *pourquoi,
+				bool SplitBone(const char *name, float32 t, const char *top, const char *bas, char *why,
 							  uint32 cap);
 				/**
 				 * @brief Cas 3 : `haut` + `bas` -> `nouveau`.
 				 * @pre `bas` a `haut` pour parent, `haut` n'a pas d'autre enfant, et les deux
 				 *      ont la MEME reference (sinon refus nomme : reorienter d'abord).
 				 */
-				bool MergeBones(const char *top, const char *bas, const char *fresh, char *pourquoi, uint32 cap);
+				bool MergeBones(const char *top, const char *bas, const char *fresh, char *why, uint32 cap);
 				/**
 				 * @brief Cas 4, la seule voie legitime : versionnee, ecrite dans la lignee ;
 				 *        le rejeu reporte en decalant `a` et PREVIENT (alerte).
 				 */
-				bool ReorienterOs(const char *name, const NkVec3f &newReference, char *pourquoi, uint32 cap);
+				bool ReorienterOs(const char *name, const NkVec3f &newReference, char *why, uint32 cap);
 				/** @brief Cas 5. Refus nomme si l'os a des enfants. */
-				bool SupprimerOs(const char *name, char *pourquoi, uint32 cap);
+				bool RemoveBone(const char *name, char *why, uint32 cap);
 		};
 
 		// ========================================
@@ -287,18 +287,18 @@ namespace nkentseu {
 		 * @invariant maillage.faces[f].origine == f + 1 a la sortie de NkR32BuildSkin.
 		 */
 		struct NkR32Skin {
-				NkEditMesh maillage;
+				NkEditMesh mesh;
 				NkVector<NkR32FaceAddress> adresses;
 				/** @brief Copie des os au moment de la construction. */
 				NkVector<NkR32Bone> os;
 				/** @brief Adresse de chaque sommet (G1 ; vide en G0). */
-				NkVector<NkR32VertexAddress> sommets;
+				NkVector<NkR32VertexAddress> vertices;
 		};
 
 		/** @brief Le repere d'un os dans le document (rest pose). */
 		struct NkR32Frame {
 				NkVec3f root;
-				NkVec3f axe;
+				NkVec3f axis;
 				/** @brief a = 0 */
 				NkVec3f e1;
 				/** @brief a = 1/4 */
@@ -307,7 +307,7 @@ namespace nkentseu {
 		};
 
 		/** @brief Reperes de tous les os (dans l'ordre du document). Refus nomme si un repere n'est pas defini. */
-		bool NkR32CalculerReperes(const NkR32Document &doc, NkVector<NkR32Frame> &reps, char *pourquoi, uint32 cap);
+		bool NkR32ComputeFrames(const NkR32Document &doc, NkVector<NkR32Frame> &reps, char *why, uint32 cap);
 
 		/** @brief Demi-axes de la section de `o` a `s` (profil, ou cercle rayon0 -> rayon1). */
 		void NkR32Section(const NkR32Bone &o, float32 s, float32 &halfWidth, float32 &halfHeight);
@@ -323,12 +323,12 @@ namespace nkentseu {
 		 *
 		 * @param[in]  doc Le document.
 		 * @param[out] out La peau.
-		 * @param[out] pourquoi Refus nomme (anneaux impair, reference parallele a l'os,
+		 * @param[out] why Refus nomme (anneaux impair, reference parallele a l'os,
 		 *                      parent declare apres son enfant...).
 		 * @return false si la peau ne se construit pas.
 		 * @post Deterministe : meme document -> meme maillage AU BIT.
 		 */
-		bool NkR32BuildSkin(const NkR32Document &doc, NkR32Skin &out, char *pourquoi, uint32 cap);
+		bool NkR32BuildSkin(const NkR32Document &doc, NkR32Skin &out, char *why, uint32 cap);
 
 		/**
 		 * @brief Point et normale ANALYTIQUES de la peau a (os, s, a).
@@ -392,7 +392,7 @@ namespace nkentseu {
 				 * @brief Ajoute une operation en GELANT son epoque et la reference de l'os vise.
 				 * @return false (refus nomme) si la designation ne se lit pas, ou si l'os vise n'existe pas.
 				 */
-				bool Add(const NkR32Document &doc, const NkR32Operation &op, char *pourquoi, uint32 cap);
+				bool Add(const NkR32Document &doc, const NkR32Operation &op, char *why, uint32 cap);
 		};
 
 		/**
@@ -401,7 +401,7 @@ namespace nkentseu {
 		 */
 		void NkR32StackWrite(const NkR32Stack &p, char *out, uint32 cap);
 		/** @brief Relit une pile ecrite par NkR32StackWrite (ou a la main). */
-		bool NkR32StackRead(const char *text, NkR32Stack &p, char *pourquoi, uint32 cap);
+		bool NkR32StackRead(const char *text, NkR32Stack &p, char *why, uint32 cap);
 
 		/** @brief Reponse humaine a un renommage propose (cas 1). */
 		struct NkR32Confirmation {
@@ -435,7 +435,7 @@ namespace nkentseu {
 
 		/** @brief Le compte rendu d'une operation : ce qui se MONTRE a l'artiste. */
 		struct NkR32Result {
-				NkR32Status statut = NkR32Status::NK_R32Status_Orphan;
+				NkR32Status status = NkR32Status::NK_R32Status_Orphan;
 				NkR32Cause cause = NkR32Cause::NK_R32Cause_None;
 				/** @brief Combinaison de NK_R32_ALERTE_* : prevenir n'empeche pas d'appliquer. */
 				uint8 alertes = 0u;
@@ -471,9 +471,9 @@ namespace nkentseu {
 		/** @brief L'etat apres un rejeu. */
 		struct NkR32State {
 				/** @brief La base C2 regeneree. */
-				NkR32Skin peau;
+				NkR32Skin skin;
 				/** @brief Base + pile rejouee. */
-				NkEditMesh maillage;
+				NkEditMesh mesh;
 				/** @brief origines[id - 1]. */
 				NkVector<NkR32Origin> origines;
 				NkVector<NkR32Group> groups;
@@ -497,7 +497,7 @@ namespace nkentseu {
 		 * @post Pile vide => `maillage` identique AU BIT a `peau.maillage`.
 		 */
 		bool NkR32Rejouer(const NkR32Document &doc, const NkR32Stack &stack, const NkR32Confirmation *confirmations,
-						  uint32 nbConfirmations, NkR32State &out, char *pourquoi, uint32 cap);
+						  uint32 nbConfirmations, NkR32State &out, char *why, uint32 cap);
 
 		/**
 		 * @brief Selection libre -> adresse (04 §10.3).
@@ -509,11 +509,11 @@ namespace nkentseu {
 		 *         si la selection couvre plusieurs os, ou si elle n'est pas une boite
 		 *         en (s, a) : G0 ne sait pas la convertir sans en changer le sens.
 		 */
-		bool NkR32ConvertirSelection(const NkR32State &state, const uint8 *faceSel, uint32 nbFaces, char *outTarget,
-									 uint32 targetCap, char *pourquoi, uint32 cap);
+		bool NkR32ConvertSelection(const NkR32State &state, const uint8 *faceSel, uint32 nbFaces, char *outTarget,
+									 uint32 targetCap, char *why, uint32 cap);
 
 		/** @brief Les faces du maillage COURANT que designe `cible` (sans lignee). */
-		bool NkR32Designer(const NkR32State &state, const char *target, NkVector<uint32> &faces, char *pourquoi,
+		bool NkR32Designer(const NkR32State &state, const char *target, NkVector<uint32> &faces, char *why,
 						   uint32 cap);
 
 		/**

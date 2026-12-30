@@ -70,7 +70,7 @@ namespace nkentseu {
 				uint32 quads = 0u;
 				float32 partQuads = 0.f;
 				// ── valence, sur la cage subdivisee UNE fois (Catmull-Clark) ────
-				uint32 sommetsSubdivises = 0u;
+				uint32 subdividedVertices = 0u;
 				uint32 valence4 = 0u;
 				float32 partValence4 = 0.f;
 				/** @brief Σ (4 - valence) sur la cage subdivisee. */
@@ -104,16 +104,16 @@ namespace nkentseu {
 				 * Ils ne sont PAS des articulations du §6 (pas de bande de pli : le cube
 				 * de jonction les relie) ; ni leurs boucles ni leur pli ne sont juges ici.
 				 */
-				uint32 enfantsDeJonction = 0u;
-				uint32 bouclesMin = 0u;
-				uint32 bouclesMax = 0u;
+				uint32 junctionChildren = 0u;
+				uint32 loopsMin = 0u;
+				uint32 loopsMax = 0u;
 				uint32 poles = 0u;
 				/** @brief Poles a moins de 2 anneaux d'une bande de pli. */
-				uint32 polesPresDesPlis = 0u;
+				uint32 polesNearFolds = 0u;
 				int32 distancePoleMin = 0;
 				/** (23/12, G2a) Poles du cube de jonction, et leur distance EN ARETES a la boucle
 				 *  de pli la plus proche (1 << 20 : aucune a 4 aretes ou moins). Comptes aussi
-				 *  dans polesPresDesPlis s'ils en sont a moins de 2. */
+				 *  dans polesNearFolds s'ils en sont a moins de 2. */
 				uint32 polesJonction = 0u;
 				int32 distancePoleJonctionMin = 0;
 				// ── symetrie (plan x = 0) ────────────────────────────────────
@@ -130,7 +130,7 @@ namespace nkentseu {
 				// ── regularite des quads ─────────────────────────────────────
 				uint32 facesRegulieres = 0u;
 				float32 partReguliere = 0.f;
-				float32 rapportCotesMax = 0.f;
+				float32 sideRatioMax = 0.f;
 				/** @brief L'os et le lieu (0 tube, 1 debut, 2 fin) du quad le plus allonge. */
 				char rapportOs[NK_R32_NAME_MAX] = {0};
 				uint32 rapportLieu = 0u;
@@ -157,15 +157,15 @@ namespace nkentseu {
 		 * @brief Mesure la peau `peau` construite depuis `doc` (qui doit porter les
 		 *        adresses de sommets : generateur 2).
 		 * @param doc Le document de la créature dont la peau est construite.
-		 * @param peau La peau à mesurer.
+		 * @param skin La peau à mesurer.
 		 * @param m Reçoit les mesures.
-		 * @param pourquoi Reçoit la raison d'un échec.
+		 * @param why Reçoit la raison d'un échec.
 		 * @param cap La capacité de `pourquoi`, en octets.
 		 * @param weights Les poids du banc de pose (construction, ou le temoin rigide).
 		 * @return true si la mesure est faite ; false si la peau ne porte pas l'adresse de ses sommets ou si
 		 *         les repères des os ne se calculent pas (raison dans `pourquoi`).
 		 */
-		bool NkCreatureMeasure(const NkR32Document &doc, const NkR32Skin &peau, NkCreatureMetrics &m, char *pourquoi,
+		bool NkCreatureMeasure(const NkR32Document &doc, const NkR32Skin &skin, NkCreatureMetrics &m, char *why,
 							   uint32 cap,
 							   NkCreatureWeights weights = NkCreatureWeights::NK_CreatureWeights_Construction);
 
@@ -173,11 +173,11 @@ namespace nkentseu {
 		struct NkCreatureCriteria {
 				float32 partQuads = 1.f;
 				float32 partValence4 = 0.95f;
-				uint32 bouclesMin = 2u;
-				uint32 bouclesMax = 3u;
+				uint32 loopsMin = 2u;
+				uint32 loopsMax = 3u;
 				int32 distancePole = 2;
 				float32 symmetryDeviation = 1e-6f;
-				float32 rapportCotes = 3.f;
+				float32 sideRatio = 3.f;
 				float32 partReguliere = 0.95f;
 				float32 volumeLoss = 0.15f;
 		};

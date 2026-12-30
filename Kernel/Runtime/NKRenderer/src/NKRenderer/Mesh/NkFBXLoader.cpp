@@ -22,7 +22,7 @@ namespace nkentseu {
 		namespace {
 			using namespace meshutil;
 
-			struct FbxProp {
+			struct NkFbxProp {
 					char type = 0;
 					float64 scalar = 0.0;
 					int64 scalarI = 0;		// Y/C/I/L en ENTIER exact (scalar en perd la precision
@@ -33,26 +33,26 @@ namespace nkentseu {
 					NkString str;			// S/R
 			};
 
-			struct FbxNode {
+			struct NkFbxNode {
 					NkString name;
-					NkVector<FbxProp> props;
-					NkVector<FbxNode> children;
+					NkVector<NkFbxProp> props;
+					NkVector<NkFbxNode> children;
 
-					const FbxNode *Find(const char *n) const {
+					const NkFbxNode *Find(const char *n) const {
 						for (uint32 i = 0; i < (uint32)children.Size(); ++i)
-							if (children[(NkVector<FbxNode>::SizeType)i].name == NkString(n))
-								return &children[(NkVector<FbxNode>::SizeType)i];
+							if (children[(NkVector<NkFbxNode>::SizeType)i].name == NkString(n))
+								return &children[(NkVector<NkFbxNode>::SizeType)i];
 						return nullptr;
 					}
 			};
 
-			struct Cur {
+			struct NkCur {
 					const uint8 *p;
 					const uint8 *end;
 					bool ok = true;
 			};
 
-			uint8 RU8(Cur &c) {
+			uint8 RU8(NkCur &c) {
 				if (c.p >= c.end) {
 					c.ok = false;
 					return 0;
@@ -60,7 +60,7 @@ namespace nkentseu {
 				return *c.p++;
 			}
 
-			uint32 RU32(Cur &c) {
+			uint32 RU32(NkCur &c) {
 				if (c.p + 4 > c.end) {
 					c.ok = false;
 					return 0;
@@ -70,7 +70,7 @@ namespace nkentseu {
 				return v;
 			}
 
-			uint64 RU64(Cur &c) {
+			uint64 RU64(NkCur &c) {
 				if (c.p + 8 > c.end) {
 					c.ok = false;
 					return 0;
@@ -80,7 +80,7 @@ namespace nkentseu {
 				return v;
 			}
 
-			bool ReadProp(Cur &c, FbxProp &pr) {
+			bool ReadProp(NkCur &c, NkFbxProp &pr) {
 				char t = (char)RU8(c);
 				pr.type = t;
 				switch (t) {
@@ -196,7 +196,7 @@ namespace nkentseu {
 				return c.ok;
 			}
 
-			bool ParseNode(Cur &c, const uint8 *base, bool is64, FbxNode &node, bool &isNull) {
+			bool ParseNode(NkCur &c, const uint8 *base, bool is64, NkFbxNode &node, bool &isNull) {
 				isNull = false;
 				uint64 endOff = is64 ? RU64(c) : (uint64)RU32(c);
 				uint64 numProps = is64 ? RU64(c) : (uint64)RU32(c);
@@ -212,19 +212,19 @@ namespace nkentseu {
 				for (uint32 i = 0; i < nameLen; ++i)
 					node.name.Append((char)RU8(c));
 				for (uint64 i = 0; i < numProps; ++i) {
-					FbxProp pr;
+					NkFbxProp pr;
 					if (!ReadProp(c, pr))
 						return false;
-					node.props.PushBack(static_cast<FbxProp &&>(pr));
+					node.props.PushBack(static_cast<NkFbxProp &&>(pr));
 				}
 				while (c.p < base + endOff && c.ok) {
-					FbxNode child;
+					NkFbxNode child;
 					bool childNull = false;
 					if (!ParseNode(c, base, is64, child, childNull))
 						return false;
 					if (childNull)
 						break;
-					node.children.PushBack(static_cast<FbxNode &&>(child));
+					node.children.PushBack(static_cast<NkFbxNode &&>(child));
 				}
 				if (endOff > 0)
 					c.p = base + endOff; // realignement
@@ -232,29 +232,29 @@ namespace nkentseu {
 			}
 
 			// Premier prop array f64 / i64 d'un noeud.
-			const NkVector<float64> *ArrF(const FbxNode *n) {
+			const NkVector<float64> *ArrF(const NkFbxNode *n) {
 				if (!n)
 					return nullptr;
 				for (uint32 i = 0; i < (uint32)n->props.Size(); ++i)
-					if (!n->props[(NkVector<FbxProp>::SizeType)i].arrF.Empty())
-						return &n->props[(NkVector<FbxProp>::SizeType)i].arrF;
+					if (!n->props[(NkVector<NkFbxProp>::SizeType)i].arrF.Empty())
+						return &n->props[(NkVector<NkFbxProp>::SizeType)i].arrF;
 				return nullptr;
 			}
 
-			const NkVector<int64> *ArrI(const FbxNode *n) {
+			const NkVector<int64> *ArrI(const NkFbxNode *n) {
 				if (!n)
 					return nullptr;
 				for (uint32 i = 0; i < (uint32)n->props.Size(); ++i)
-					if (!n->props[(NkVector<FbxProp>::SizeType)i].arrI.Empty())
-						return &n->props[(NkVector<FbxProp>::SizeType)i].arrI;
+					if (!n->props[(NkVector<NkFbxProp>::SizeType)i].arrI.Empty())
+						return &n->props[(NkVector<NkFbxProp>::SizeType)i].arrI;
 				return nullptr;
 			}
 
-			NkString StrOf(const FbxNode *n) {
+			NkString StrOf(const NkFbxNode *n) {
 				if (n)
 					for (uint32 i = 0; i < (uint32)n->props.Size(); ++i)
-						if (!n->props[(NkVector<FbxProp>::SizeType)i].str.Empty())
-							return n->props[(NkVector<FbxProp>::SizeType)i].str;
+						if (!n->props[(NkVector<NkFbxProp>::SizeType)i].str.Empty())
+							return n->props[(NkVector<NkFbxProp>::SizeType)i].str;
 				return NkString("");
 			}
 
@@ -280,32 +280,32 @@ namespace nkentseu {
 			// ════════════════════════════════════════════════════════════════
 
 			// ID d'un objet FBX (Model/Geometry/Material/Texture...) : 1re prop
-			// entiere (I/L/Y/C, stockee en scalarI EXACT — cf. FbxProp — un ID
+			// entiere (I/L/Y/C, stockee en scalarI EXACT — cf. NkFbxProp — un ID
 			// FBX peut depasser 2^53 et perdrait sa precision en double).
-			int64 FbxIdOf(const FbxNode &n) {
+			int64 FbxIdOf(const NkFbxNode &n) {
 				for (uint32 i = 0; i < (uint32)n.props.Size(); ++i) {
-					const char t = n.props[(NkVector<FbxProp>::SizeType)i].type;
+					const char t = n.props[(NkVector<NkFbxProp>::SizeType)i].type;
 					if (t == 'L' || t == 'I' || t == 'Y' || t == 'C')
-						return n.props[(NkVector<FbxProp>::SizeType)i].scalarI;
+						return n.props[(NkVector<NkFbxProp>::SizeType)i].scalarI;
 				}
 				return -1;
 			}
 
-			struct FbxIdEntry {
+			struct NkFbxIdEntry {
 					int64 id = -1;
-					const FbxNode *node = nullptr;
+					const NkFbxNode *node = nullptr;
 			};
 
-			const FbxNode *FindById(const NkVector<FbxIdEntry> &list, int64 id) {
+			const NkFbxNode *FindById(const NkVector<NkFbxIdEntry> &list, int64 id) {
 				if (id < 0)
 					return nullptr;
 				for (uint32 i = 0; i < (uint32)list.Size(); ++i)
-					if (list[(NkVector<FbxIdEntry>::SizeType)i].id == id)
-						return list[(NkVector<FbxIdEntry>::SizeType)i].node;
+					if (list[(NkVector<NkFbxIdEntry>::SizeType)i].id == id)
+						return list[(NkVector<NkFbxIdEntry>::SizeType)i].node;
 				return nullptr;
 			}
 
-			bool HasId(const NkVector<FbxIdEntry> &list, int64 id) {
+			bool HasId(const NkVector<NkFbxIdEntry> &list, int64 id) {
 				return FindById(list, id) != nullptr;
 			}
 
@@ -313,28 +313,28 @@ namespace nkentseu {
 			// deux objets (OO, ex. Geometry -> Model proprietaire, Material ->
 			// Model) ou un objet a une PROPRIETE nommee d'un autre objet (OP, ex.
 			// Texture -> Material."DiffuseColor").
-			struct FbxConn {
+			struct NkFbxConn {
 					int64 child = -1, parent = -1;
 					NkString prop; // seulement pour OP
 					bool isProp = false;
 			};
 
-			void ParseConnections(const NkVector<FbxNode> &roots, NkVector<FbxConn> &out) {
+			void ParseConnections(const NkVector<NkFbxNode> &roots, NkVector<NkFbxConn> &out) {
 				for (uint32 i = 0; i < (uint32)roots.Size(); ++i) {
-					if (!(roots[(NkVector<FbxNode>::SizeType)i].name == NkString("Connections")))
+					if (!(roots[(NkVector<NkFbxNode>::SizeType)i].name == NkString("Connections")))
 						continue;
-					const FbxNode &conns = roots[(NkVector<FbxNode>::SizeType)i];
+					const NkFbxNode &conns = roots[(NkVector<NkFbxNode>::SizeType)i];
 					for (uint32 j = 0; j < (uint32)conns.children.Size(); ++j) {
-						const FbxNode &c = conns.children[(NkVector<FbxNode>::SizeType)j];
+						const NkFbxNode &c = conns.children[(NkVector<NkFbxNode>::SizeType)j];
 						if (!(c.name == NkString("C")) || c.props.Size() < 3)
 							continue;
-						FbxConn fc;
+						NkFbxConn fc;
 						fc.isProp = (c.props[0].str == NkString("OP"));
-						fc.child = c.props[(NkVector<FbxProp>::SizeType)1].scalarI;
-						fc.parent = c.props[(NkVector<FbxProp>::SizeType)2].scalarI;
+						fc.child = c.props[(NkVector<NkFbxProp>::SizeType)1].scalarI;
+						fc.parent = c.props[(NkVector<NkFbxProp>::SizeType)2].scalarI;
 						if (fc.isProp && c.props.Size() >= 4)
-							fc.prop = c.props[(NkVector<FbxProp>::SizeType)3].str;
-						out.PushBack(static_cast<FbxConn &&>(fc));
+							fc.prop = c.props[(NkVector<NkFbxProp>::SizeType)3].str;
+						out.PushBack(static_cast<NkFbxConn &&>(fc));
 					}
 					break;
 				}
@@ -343,9 +343,9 @@ namespace nkentseu {
 			// Parent OO de `childId` (ex. Model proprietaire d'une Geometry),
 			// filtre sur les objets presents dans `candidates` (pour ignorer les
 			// relations vers d'autres types quand plusieurs existent).
-			int64 FindOwnerOO(const NkVector<FbxConn> &conns, int64 childId, const NkVector<FbxIdEntry> &candidates) {
+			int64 FindOwnerOO(const NkVector<NkFbxConn> &conns, int64 childId, const NkVector<NkFbxIdEntry> &candidates) {
 				for (uint32 i = 0; i < (uint32)conns.Size(); ++i) {
-					const FbxConn &c = conns[(NkVector<FbxConn>::SizeType)i];
+					const NkFbxConn &c = conns[(NkVector<NkFbxConn>::SizeType)i];
 					if (c.isProp || c.child != childId)
 						continue;
 					if (HasId(candidates, c.parent))
@@ -355,10 +355,10 @@ namespace nkentseu {
 			}
 
 			// Tous les enfants OO de `parentId`, filtres sur `candidates`.
-			void FindChildrenOO(const NkVector<FbxConn> &conns, int64 parentId, const NkVector<FbxIdEntry> &candidates,
+			void FindChildrenOO(const NkVector<NkFbxConn> &conns, int64 parentId, const NkVector<NkFbxIdEntry> &candidates,
 								NkVector<int64> &out) {
 				for (uint32 i = 0; i < (uint32)conns.Size(); ++i) {
-					const FbxConn &c = conns[(NkVector<FbxConn>::SizeType)i];
+					const NkFbxConn &c = conns[(NkVector<NkFbxConn>::SizeType)i];
 					if (c.isProp || c.parent != parentId)
 						continue;
 					if (HasId(candidates, c.child))
@@ -368,10 +368,10 @@ namespace nkentseu {
 
 			// Texture connectee a la propriete nommee `propName` du materiau
 			// `materialId` (ex. "DiffuseColor", "NormalMap", "Bump").
-			int64 FindTextureForProp(const NkVector<FbxConn> &conns, int64 materialId, const char *propName,
-									 const NkVector<FbxIdEntry> &textures) {
+			int64 FindTextureForProp(const NkVector<NkFbxConn> &conns, int64 materialId, const char *propName,
+									 const NkVector<NkFbxIdEntry> &textures) {
 				for (uint32 i = 0; i < (uint32)conns.Size(); ++i) {
-					const FbxConn &c = conns[(NkVector<FbxConn>::SizeType)i];
+					const NkFbxConn &c = conns[(NkVector<NkFbxConn>::SizeType)i];
 					if (!c.isProp || c.parent != materialId || !(c.prop == NkString(propName)))
 						continue;
 					if (HasId(textures, c.child))
@@ -383,18 +383,18 @@ namespace nkentseu {
 			// Properties70 : noeuds "P" { nom, type, label, flags, val1 [,val2,val3] }
 			// (meme disposition que la lecture UpAxis dans FinishFBX). `outVals`
 			// doit pouvoir contenir `minVals` float32.
-			bool GetP70(const FbxNode &obj, const char *propName, int32 minVals, float32 *outVals) {
-				const FbxNode *p70 = obj.Find("Properties70");
+			bool GetP70(const NkFbxNode &obj, const char *propName, int32 minVals, float32 *outVals) {
+				const NkFbxNode *p70 = obj.Find("Properties70");
 				if (!p70)
 					return false;
 				for (uint32 i = 0; i < (uint32)p70->children.Size(); ++i) {
-					const FbxNode &pn = p70->children[(NkVector<FbxNode>::SizeType)i];
+					const NkFbxNode &pn = p70->children[(NkVector<NkFbxNode>::SizeType)i];
 					if (!(pn.name == NkString("P")) || (int32)pn.props.Size() < 4 + minVals)
 						continue;
 					if (!(pn.props[0].str == NkString(propName)))
 						continue;
 					for (int32 v = 0; v < minVals; ++v)
-						outVals[v] = (float32)pn.props[(NkVector<FbxProp>::SizeType)(4 + v)].scalar;
+						outVals[v] = (float32)pn.props[(NkVector<NkFbxProp>::SizeType)(4 + v)].scalar;
 					return true;
 				}
 				return false;
@@ -409,7 +409,7 @@ namespace nkentseu {
 			// separateur binaire "\0\x01" est celle de FbxCleanName (fusion
 			// origin/main 332ae4f8 — meme besoin, un seul code) ; on ajoute ici
 			// le cas ASCII "Classe::Nom" -> garder ce qui suit le dernier "::".
-			NkString ObjNameOf(const FbxNode &n) {
+			NkString ObjNameOf(const NkFbxNode &n) {
 				NkString out = FbxCleanName(StrOf(&n));
 				for (nk_size p = out.Length(); p >= 2; --p) {
 					if (out.CStr()[p - 1] == ':' && out.CStr()[p - 2] == ':') {
@@ -463,7 +463,7 @@ namespace nkentseu {
 			// Temoins : Mixamo « X Bot.fbx » (PreRotation sur 56 joints, banc
 			// NkFBXParityDemo : mains/hanches == glb a 1 mm) ; PostRotation absente
 			// des deux temoins — composee selon la formule, non exercee, dit ici.
-			NkVec4f FbxModelRotation(const FbxNode &mo, float32 ex, float32 ey, float32 ez) {
+			NkVec4f FbxModelRotation(const NkFbxNode &mo, float32 ex, float32 ey, float32 ez) {
 				float32 orderF = 0.f, v3[3];
 				GetP70(mo, "RotationOrder", 1, &orderF);
 				const NkVec4f r = EulerDegToQuat(ex, ey, ez, (int32)orderF);
@@ -489,7 +489,7 @@ namespace nkentseu {
 			//   T * Roff * Rp * Rpre * R * Rpost^-1 * Rp^-1 * Soff * Sp * S * Sp^-1
 			// puis le parent (connexions OO Model -> Model), puis la transformation GEOMETRIQUE (Geometric*,
 			// propre a la geometrie, non heritee). Les geometries SKINNEES ne passent pas ici (ExtractSkin).
-			NkMat4f FbxModelLocal(const FbxNode &mo) {
+			NkMat4f FbxModelLocal(const NkFbxNode &mo) {
 				float32 t[3] = {0.f, 0.f, 0.f}, s[3] = {1.f, 1.f, 1.f}, e[3] = {0.f, 0.f, 0.f};
 				float32 roff[3] = {0.f, 0.f, 0.f}, rp[3] = {0.f, 0.f, 0.f}, soff[3] = {0.f, 0.f, 0.f},
 						sp[3] = {0.f, 0.f, 0.f};
@@ -513,7 +513,7 @@ namespace nkentseu {
 					   NkMat4f::Scale({s[0], s[1], s[2]}) * NkMat4f::Translation({-sp[0], -sp[1], -sp[2]});
 			}
 
-			NkMat4f FbxModelGeometric(const FbxNode &mo) {
+			NkMat4f FbxModelGeometric(const NkFbxNode &mo) {
 				float32 t[3] = {0.f, 0.f, 0.f}, r[3] = {0.f, 0.f, 0.f}, s[3] = {1.f, 1.f, 1.f};
 				GetP70(mo, "GeometricTranslation", 3, t);
 				GetP70(mo, "GeometricRotation", 3, r);
@@ -524,11 +524,11 @@ namespace nkentseu {
 			}
 
 			// Le monde d'un Model : ses parents Model (connexions OO), jusqu'a la racine (garde de 64 niveaux).
-			NkMat4f FbxModelWorld(const NkVector<FbxIdEntry> &models, const NkVector<FbxConn> &conns, int64 modelId) {
+			NkMat4f FbxModelWorld(const NkVector<NkFbxIdEntry> &models, const NkVector<NkFbxConn> &conns, int64 modelId) {
 				NkMat4f w = NkMat4f::Identity();
 				int64 id = modelId;
 				for (int32 g = 0; g < 64 && id >= 0; ++g) {
-					const FbxNode *mo = FindById(models, id);
+					const NkFbxNode *mo = FindById(models, id);
 					if (!mo)
 						break;
 					w = FbxModelLocal(*mo) * w;
@@ -550,11 +550,11 @@ namespace nkentseu {
 			// l'espace du squelette par ExtractSkin — voir la-bas.)
 			// Non lu (absent des temoins, dit plutot que tu) : InheritType (RSrs/
 			// RrSs — sans effet tant que les echelles valent 1), pivots/offsets.
-			void ExtractNodes(const NkVector<FbxIdEntry> &models, const NkVector<FbxConn> &conns, NkGLTFMeshData &out,
+			void ExtractNodes(const NkVector<NkFbxIdEntry> &models, const NkVector<NkFbxConn> &conns, NkGLTFMeshData &out,
 							  NkVector<int32> &outNodeOfModel) {
 				outNodeOfModel.Clear();
 				for (uint32 m = 0; m < (uint32)models.Size(); ++m) {
-					const FbxNode &mo = *models[(NkVector<FbxIdEntry>::SizeType)m].node;
+					const NkFbxNode &mo = *models[(NkVector<NkFbxIdEntry>::SizeType)m].node;
 					NkGLTFNode gn;
 					gn.name = ObjNameOf(mo);
 					float32 v3[3];
@@ -573,12 +573,12 @@ namespace nkentseu {
 				}
 				// Hierarchie : connexion OO enfant -> parent entre deux Model.
 				for (uint32 i = 0; i < (uint32)conns.Size(); ++i) {
-					const FbxConn &c = conns[(NkVector<FbxConn>::SizeType)i];
+					const NkFbxConn &c = conns[(NkVector<NkFbxConn>::SizeType)i];
 					if (c.isProp)
 						continue;
 					int32 childIdx = -1, parentIdx = -1;
 					for (uint32 m = 0; m < (uint32)models.Size(); ++m) {
-						const int64 id = models[(NkVector<FbxIdEntry>::SizeType)m].id;
+						const int64 id = models[(NkVector<NkFbxIdEntry>::SizeType)m].id;
 						if (id == c.child)
 							childIdx = (int32)m;
 						if (id == c.parent)
@@ -597,10 +597,10 @@ namespace nkentseu {
 
 			// Sous-classe d'un objet FBX = sa DERNIERE prop chaine ("Skin",
 			// "Cluster", "Mesh", "LimbNode"...). StrOf rend la premiere (le nom).
-			NkString SubClassOf(const FbxNode &n) {
+			NkString SubClassOf(const NkFbxNode &n) {
 				for (nk_size i = n.props.Size(); i > 0; --i)
-					if (!n.props[(NkVector<FbxProp>::SizeType)(i - 1)].str.Empty())
-						return n.props[(NkVector<FbxProp>::SizeType)(i - 1)].str;
+					if (!n.props[(NkVector<NkFbxProp>::SizeType)(i - 1)].str.Empty())
+						return n.props[(NkVector<NkFbxProp>::SizeType)(i - 1)].str;
 				return NkString("");
 			}
 
@@ -673,11 +673,11 @@ namespace nkentseu {
 			//
 			// `geoIds/geoStart/geoEnd` : plages de sommets emis par geometrie ;
 			// `ctrlOfVertex` : control point de chaque sommet emis.
-			void ExtractSkin(const NkVector<FbxIdEntry> &deformers, const NkVector<FbxIdEntry> &models,
-							 const NkVector<FbxConn> &conns, const NkVector<int32> &nodeOfModel,
+			void ExtractSkin(const NkVector<NkFbxIdEntry> &deformers, const NkVector<NkFbxIdEntry> &models,
+							 const NkVector<NkFbxConn> &conns, const NkVector<int32> &nodeOfModel,
 							 const NkVector<int64> &ctrlOfVertex, const NkVector<int64> &geoIds,
 							 const NkVector<uint32> &geoStart, const NkVector<uint32> &geoEnd, NkGLTFMeshData &out,
-							 NkVector<uint8> *geoPeau = nullptr) {
+							 NkVector<uint8> *skinGeometry = nullptr) {
 				const uint32 nodeCount = (uint32)out.nodes.Size();
 				if (nodeCount == 0)
 					return;
@@ -696,7 +696,7 @@ namespace nkentseu {
 					for (uint32 c = 0; c < (uint32)out.nodes[i].children.Size(); ++c)
 						parentOf[(uint32)out.nodes[i].children[c]] = (int32)i;
 				for (uint32 m = 0; m < (uint32)models.Size(); ++m)
-					if (SubClassOf(*models[(NkVector<FbxIdEntry>::SizeType)m].node) == NkString("LimbNode"))
+					if (SubClassOf(*models[(NkVector<NkFbxIdEntry>::SizeType)m].node) == NkString("LimbNode"))
 						isLimb[(uint32)nodeOfModel[(NkVector<int32>::SizeType)m]] = true;
 
 				// 1. Les skins et leur geometrie (plage de sommets emis).
@@ -707,11 +707,11 @@ namespace nkentseu {
 
 				NkVector<SkinRef> skins;
 				for (uint32 d = 0; d < (uint32)deformers.Size(); ++d) {
-					const FbxIdEntry &de = deformers[(NkVector<FbxIdEntry>::SizeType)d];
+					const NkFbxIdEntry &de = deformers[(NkVector<NkFbxIdEntry>::SizeType)d];
 					if (!(SubClassOf(*de.node) == NkString("Skin")))
 						continue;
 					for (uint32 i = 0; i < (uint32)conns.Size(); ++i) {
-						const FbxConn &c = conns[(NkVector<FbxConn>::SizeType)i];
+						const NkFbxConn &c = conns[(NkVector<NkFbxConn>::SizeType)i];
 						if (c.isProp || c.child != de.id)
 							continue;
 						for (uint32 g = 0; g < (uint32)geoIds.Size(); ++g)
@@ -727,7 +727,7 @@ namespace nkentseu {
 				// 2. Premiere passe sur les clusters : joint de chaque cluster, monde
 				//    de bind du joint (TransformLink), monde du mesh de chaque skin.
 				struct ClusterRef {
-						const FbxNode *node;
+						const NkFbxNode *node;
 						int32 skin;	 // index dans `skins`
 						int32 joint; // node
 				};
@@ -750,19 +750,19 @@ namespace nkentseu {
 				for (uint32 s = 0; s < (uint32)skins.Size(); ++s) {
 					const int64 skinId = skins[s].id;
 					for (uint32 i = 0; i < (uint32)conns.Size(); ++i) {
-						const FbxConn &c = conns[(NkVector<FbxConn>::SizeType)i];
+						const NkFbxConn &c = conns[(NkVector<NkFbxConn>::SizeType)i];
 						if (c.isProp || c.parent != skinId)
 							continue;
-						const FbxNode *cl = FindById(deformers, c.child);
+						const NkFbxNode *cl = FindById(deformers, c.child);
 						if (!cl || !(SubClassOf(*cl) == NkString("Cluster")))
 							continue;
 						int32 jointNode = -1;
 						for (uint32 k = 0; k < (uint32)conns.Size() && jointNode < 0; ++k) {
-							const FbxConn &jc = conns[(NkVector<FbxConn>::SizeType)k];
+							const NkFbxConn &jc = conns[(NkVector<NkFbxConn>::SizeType)k];
 							if (jc.isProp || jc.parent != c.child)
 								continue;
 							for (uint32 m = 0; m < (uint32)models.Size(); ++m)
-								if (models[(NkVector<FbxIdEntry>::SizeType)m].id == jc.child) {
+								if (models[(NkVector<NkFbxIdEntry>::SizeType)m].id == jc.child) {
 									jointNode = nodeOfModel[(NkVector<int32>::SizeType)m];
 									break;
 								}
@@ -935,8 +935,8 @@ namespace nkentseu {
 						for (uint32 i = 0; i < 16 && !bake; ++i)
 							bake = std::fabs(meshWorld[s].data[i] - ((i % 5 == 0) ? 1.f : 0.f)) > 1e-4f;
 					// (24/11/2026, etape 2) cette geometrie est SKINNEE : le pivot le dira (subMeshSkinned)
-					if (geoPeau && (uint32)skins[s].range < (uint32)geoPeau->Size())
-						(*geoPeau)[(NkVector<uint8>::SizeType)skins[s].range] = 1;
+					if (skinGeometry && (uint32)skins[s].range < (uint32)skinGeometry->Size())
+						(*skinGeometry)[(NkVector<uint8>::SizeType)skins[s].range] = 1;
 					for (uint32 v = vStart; v < vEnd && v < (uint32)out.vertices.Size(); ++v) {
 						skinOfVertex[v] = (int32)s;
 						if (!bake)
@@ -1053,9 +1053,9 @@ namespace nkentseu {
 			// consommateur (EvaluateGLTFPose) REMPLACE la rotation statique par la
 			// valeur du canal : elle doit porter le quaternion complet.
 			// Rien n'est emis si le stack n'a aucun canal (stack vide).
-			void ExtractStack(const FbxIdEntry &stack, const NkVector<FbxIdEntry> &layers,
-							  const NkVector<FbxIdEntry> &curveNodes, const NkVector<FbxIdEntry> &curves,
-							  const NkVector<FbxIdEntry> &models, const NkVector<FbxConn> &conns,
+			void ExtractStack(const NkFbxIdEntry &stack, const NkVector<NkFbxIdEntry> &layers,
+							  const NkVector<NkFbxIdEntry> &curveNodes, const NkVector<NkFbxIdEntry> &curves,
+							  const NkVector<NkFbxIdEntry> &models, const NkVector<NkFbxConn> &conns,
 							  const NkVector<int32> &nodeOfModel, NkGLTFMeshData &out) {
 				NkGLTFAnimation anim;
 				anim.name = ObjNameOf(*stack.node);
@@ -1065,12 +1065,12 @@ namespace nkentseu {
 				FindChildrenOO(conns, stack.id, layers, stackLayers);
 
 				for (uint32 cn = 0; cn < (uint32)curveNodes.Size(); ++cn) {
-					const FbxIdEntry &ce = curveNodes[(NkVector<FbxIdEntry>::SizeType)cn];
+					const NkFbxIdEntry &ce = curveNodes[(NkVector<NkFbxIdEntry>::SizeType)cn];
 					// Appartenance au stack retenu (via l'un de ses layers).
 					bool inStack = false;
 					for (uint32 l = 0; l < (uint32)stackLayers.Size() && !inStack; ++l)
 						for (uint32 i = 0; i < (uint32)conns.Size(); ++i) {
-							const FbxConn &c = conns[(NkVector<FbxConn>::SizeType)i];
+							const NkFbxConn &c = conns[(NkVector<NkFbxConn>::SizeType)i];
 							if (!c.isProp && c.child == ce.id &&
 								c.parent == stackLayers[(NkVector<int64>::SizeType)l]) {
 								inStack = true;
@@ -1084,7 +1084,7 @@ namespace nkentseu {
 					NkGLTFPath path = NkGLTFPath::NK_GLTFPath_Translation;
 					int32 modelIdx = -1;
 					for (uint32 i = 0; i < (uint32)conns.Size() && modelId < 0; ++i) {
-						const FbxConn &c = conns[(NkVector<FbxConn>::SizeType)i];
+						const NkFbxConn &c = conns[(NkVector<NkFbxConn>::SizeType)i];
 						if (!c.isProp || c.child != ce.id)
 							continue;
 						NkGLTFPath p;
@@ -1097,7 +1097,7 @@ namespace nkentseu {
 						else
 							continue; // autre propriete animee : hors contrat TRS
 						for (uint32 m = 0; m < (uint32)models.Size(); ++m)
-							if (models[(NkVector<FbxIdEntry>::SizeType)m].id == c.parent) {
+							if (models[(NkVector<NkFbxIdEntry>::SizeType)m].id == c.parent) {
 								modelId = c.parent;
 								modelIdx = (int32)m;
 								path = p;
@@ -1106,17 +1106,17 @@ namespace nkentseu {
 					}
 					if (modelId < 0)
 						continue; // CurveNode sans cible Model : ignore
-					const FbxNode &mo = *models[(NkVector<FbxIdEntry>::SizeType)modelIdx].node;
+					const NkFbxNode &mo = *models[(NkVector<NkFbxIdEntry>::SizeType)modelIdx].node;
 
 					// Les 3 courbes d|X/Y/Z (chacune peut manquer -> defaut P70
 					// du CurveNode, la valeur statique du canal).
 					const NkVector<int64> *ktX = nullptr, *ktY = nullptr, *ktZ = nullptr;
 					const NkVector<float64> *kvX = nullptr, *kvY = nullptr, *kvZ = nullptr;
 					for (uint32 i = 0; i < (uint32)conns.Size(); ++i) {
-						const FbxConn &c = conns[(NkVector<FbxConn>::SizeType)i];
+						const NkFbxConn &c = conns[(NkVector<NkFbxConn>::SizeType)i];
 						if (!c.isProp || c.parent != ce.id)
 							continue;
-						const FbxNode *cv = FindById(curves, c.child);
+						const NkFbxNode *cv = FindById(curves, c.child);
 						if (!cv)
 							continue;
 						const NkVector<int64> *kt = ArrI(cv->Find("KeyTime"));
@@ -1176,14 +1176,14 @@ namespace nkentseu {
 			// stacks[0] etait lu — sur Mixamo natif c'est « Take 001 », un stack
 			// VIDE (Layer sans CurveNode) ; l'animation reelle est stacks[1]
 			// « mixamo.com » (mesure : 0 animation lue sur 315 courbes, Q30 nkanim).
-			void ExtractAnimations(const NkVector<FbxIdEntry> &stacks, const NkVector<FbxIdEntry> &layers,
-								   const NkVector<FbxIdEntry> &curveNodes, const NkVector<FbxIdEntry> &curves,
-								   const NkVector<FbxIdEntry> &models, const NkVector<FbxConn> &conns,
+			void ExtractAnimations(const NkVector<NkFbxIdEntry> &stacks, const NkVector<NkFbxIdEntry> &layers,
+								   const NkVector<NkFbxIdEntry> &curveNodes, const NkVector<NkFbxIdEntry> &curves,
+								   const NkVector<NkFbxIdEntry> &models, const NkVector<NkFbxConn> &conns,
 								   const NkVector<int32> &nodeOfModel, NkGLTFMeshData &out) {
 				if (stacks.Empty() || curveNodes.Empty())
 					return; // fichier sans animation : rien a inventer
 				for (uint32 s = 0; s < (uint32)stacks.Size(); ++s)
-					ExtractStack(stacks[(NkVector<FbxIdEntry>::SizeType)s], layers, curveNodes, curves, models, conns,
+					ExtractStack(stacks[(NkVector<NkFbxIdEntry>::SizeType)s], layers, curveNodes, curves, models, conns,
 								 nodeOfModel, out);
 			}
 
@@ -1207,12 +1207,12 @@ namespace nkentseu {
 			// historique sur le nom de fichier seul. La protection contre les
 			// chemins absolus est conservee : un chemin absolu ne passe jamais par
 			// l'essai (1).
-			int32 LoadFbxTexture(int64 texId, const NkVector<FbxIdEntry> &textures, const NkString &baseDir,
+			int32 LoadFbxTexture(int64 texId, const NkVector<NkFbxIdEntry> &textures, const NkString &baseDir,
 								 NkGLTFMeshData &out, NkVector<int64> &texIdCache, NkVector<int32> &texImgCache) {
 				for (uint32 i = 0; i < (uint32)texIdCache.Size(); ++i)
 					if (texIdCache[(NkVector<int64>::SizeType)i] == texId)
 						return texImgCache[(NkVector<int32>::SizeType)i];
-				const FbxNode *tex = FindById(textures, texId);
+				const NkFbxNode *tex = FindById(textures, texId);
 				NkString rel = tex ? StrOf(tex->Find("RelativeFilename")) : NkString("");
 				if (rel.Empty() && tex)
 					rel = StrOf(tex->Find("FileName"));
@@ -1286,15 +1286,15 @@ namespace nkentseu {
 			// non-metallique par defaut, rugosite approximee depuis l'exposant de
 			// brillance Phong si present (heuristique grossiere assumee, PAS une
 			// conversion physique — aucune meilleure donnee cote FBX classique).
-			int32 LoadFbxMaterial(int64 matId, const NkVector<FbxIdEntry> &materials,
-								  const NkVector<FbxIdEntry> &textures, const NkVector<FbxConn> &conns,
+			int32 LoadFbxMaterial(int64 matId, const NkVector<NkFbxIdEntry> &materials,
+								  const NkVector<NkFbxIdEntry> &textures, const NkVector<NkFbxConn> &conns,
 								  const NkString &baseDir, NkGLTFMeshData &out, NkVector<int64> &matIdCache,
 								  NkVector<int32> &matIdxCache, NkVector<int64> &texIdCache,
 								  NkVector<int32> &texImgCache) {
 				for (uint32 i = 0; i < (uint32)matIdCache.Size(); ++i)
 					if (matIdCache[(NkVector<int64>::SizeType)i] == matId)
 						return matIdxCache[(NkVector<int32>::SizeType)i];
-				const FbxNode *mat = FindById(materials, matId);
+				const NkFbxNode *mat = FindById(materials, matId);
 				int32 idx = -1;
 				if (mat) {
 					NkGLTFMaterial gm;
@@ -1347,14 +1347,14 @@ namespace nkentseu {
 			// cette correspondance les poids sont inapplicables. Maintenu
 			// parallele a out.vertices (les geometries sans skin y laissent
 			// aussi leurs entrees).
-			void ExtractGeometry(const FbxNode &geo, NkGLTFMeshData &out, NkVector<int64> &ctrlOfVertex) {
+			void ExtractGeometry(const NkFbxNode &geo, NkGLTFMeshData &out, NkVector<int64> &ctrlOfVertex) {
 				const NkVector<float64> *verts = ArrF(geo.Find("Vertices"));
 				const NkVector<int64> *pvi = ArrI(geo.Find("PolygonVertexIndex"));
 				if (!verts || !pvi || verts->Size() < 3)
 					return;
 
 				// Normales
-				const FbxNode *leN = geo.Find("LayerElementNormal");
+				const NkFbxNode *leN = geo.Find("LayerElementNormal");
 				const NkVector<float64> *norms = leN ? ArrF(leN->Find("Normals")) : nullptr;
 				const NkVector<int64> *nIdx = leN ? ArrI(leN->Find("NormalsIndex")) : nullptr;
 				NkString nMap = leN ? StrOf(leN->Find("MappingInformationType")) : NkString("");
@@ -1364,7 +1364,7 @@ namespace nkentseu {
 				bool nIdxToDir = (nRef == NkString("IndexToDirect") || nRef == NkString("Index"));
 
 				// UV
-				const FbxNode *leU = geo.Find("LayerElementUV");
+				const NkFbxNode *leU = geo.Find("LayerElementUV");
 				const NkVector<float64> *uvs = leU ? ArrF(leU->Find("UV")) : nullptr;
 				const NkVector<int64> *uIdx = leU ? ArrI(leU->Find("UVIndex")) : nullptr;
 				NkString uMap = leU ? StrOf(leU->Find("MappingInformationType")) : NkString("");
@@ -1485,7 +1485,7 @@ namespace nkentseu {
 			}
 
 			// ════════════════════════════════════════════════════════════════
-			//  FBX ASCII (texte) -> meme arbre FbxNode que le binaire.
+			//  FBX ASCII (texte) -> meme arbre NkFbxNode que le binaire.
 			//  Syntaxe : Name: prop, prop, "string" { enfants }
 			//            Vertices: *N { a: 1,2,3,... }   (arrays)
 			// ════════════════════════════════════════════════════════════════
@@ -1521,7 +1521,7 @@ namespace nkentseu {
 			}
 
 			// Corps d'array `{ a: nombres }` : detecte float/int via '.'/'e'.
-			void ReadArrayBody(const char *&p, const char *end, FbxProp &pr) {
+			void ReadArrayBody(const char *&p, const char *end, NkFbxProp &pr) {
 				bool isFloat = false;
 				for (const char *q = p; q < end && *q != '}'; ++q)
 					if (*q == '.' || *q == 'e' || *q == 'E') {
@@ -1550,7 +1550,7 @@ namespace nkentseu {
 						pr.arrF.PushBack((float64)pr.arrI[(NkVector<int64>::SizeType)k]);
 			}
 
-			bool ParseANode(const char *&p, const char *end, FbxNode &node) {
+			bool ParseANode(const char *&p, const char *end, NkFbxNode &node) {
 				if (!ReadAName(p, end, node.name))
 					return false;
 				bool hasArray = false;
@@ -1567,19 +1567,19 @@ namespace nkentseu {
 						const char *s = p;
 						while (p < end && *p != '"')
 							++p;
-						FbxProp pr;
+						NkFbxProp pr;
 						pr.type = 'S';
 						if (p > s)
 							pr.str.Append(s, (NkString::SizeType)(p - s));
 						if (p < end)
 							++p;
-						node.props.PushBack(static_cast<FbxProp &&>(pr));
+						node.props.PushBack(static_cast<NkFbxProp &&>(pr));
 					} else if (ch == '*') {
 						++p;
 						ParseInt64(p, end);
 						hasArray = true; // compteur ignore
 					} else if ((ch >= '0' && ch <= '9') || ch == '-' || ch == '+' || ch == '.') {
-						FbxProp pr;
+						NkFbxProp pr;
 						// Entier (ID d'objet FBX potentiellement grand) vs flottant : detecte
 						// AVANT de consommer, comme ReadArrayBody — un ID parse via
 						// ParseDouble perdrait sa precision au-dela de 2^53.
@@ -1598,16 +1598,16 @@ namespace nkentseu {
 							pr.scalarI = ParseInt64(p, end);
 							pr.scalar = (float64)pr.scalarI;
 						}
-						node.props.PushBack(static_cast<FbxProp &&>(pr));
+						node.props.PushBack(static_cast<NkFbxProp &&>(pr));
 					} else {
 						const char *s = p;
 						while (p < end && *p != ',' && *p != '{' && *p != '\n' && *p != ' ' && *p != '\t')
 							++p;
-						FbxProp pr;
+						NkFbxProp pr;
 						pr.type = 'S';
 						if (p > s)
 							pr.str.Append(s, (NkString::SizeType)(p - s));
-						node.props.PushBack(static_cast<FbxProp &&>(pr));
+						node.props.PushBack(static_cast<NkFbxProp &&>(pr));
 					}
 					while (p < end && (*p == ' ' || *p == '\t' || *p == '\r'))
 						++p;
@@ -1621,9 +1621,9 @@ namespace nkentseu {
 				if (p < end && *p == '{') {
 					++p;
 					if (hasArray) {
-						FbxProp pr;
+						NkFbxProp pr;
 						ReadArrayBody(p, end, pr);
-						node.props.PushBack(static_cast<FbxProp &&>(pr));
+						node.props.PushBack(static_cast<NkFbxProp &&>(pr));
 						SkipWSC(p, end);
 						if (p < end && *p == '}')
 							++p;
@@ -1637,7 +1637,7 @@ namespace nkentseu {
 								break;
 							}
 							const char *save = p;
-							FbxNode child;
+							NkFbxNode child;
 							if (!ParseANode(p, end, child)) {
 								while (p < end && *p != '\n' && *p != '}')
 									++p;
@@ -1647,7 +1647,7 @@ namespace nkentseu {
 									++p;
 								continue;
 							}
-							node.children.PushBack(static_cast<FbxNode &&>(child));
+							node.children.PushBack(static_cast<NkFbxNode &&>(child));
 							if (p <= save && p < end)
 								++p;
 						}
@@ -1656,7 +1656,7 @@ namespace nkentseu {
 				return true;
 			}
 
-			void ParseAsciiRoots(const char *p, const char *end, NkVector<FbxNode> &roots) {
+			void ParseAsciiRoots(const char *p, const char *end, NkVector<NkFbxNode> &roots) {
 				for (;;) {
 					SkipWSC(p, end);
 					if (p >= end)
@@ -1666,14 +1666,14 @@ namespace nkentseu {
 						continue;
 					}
 					const char *save = p;
-					FbxNode n;
+					NkFbxNode n;
 					if (!ParseANode(p, end, n)) {
 						if (p < end)
 							++p;
 						continue;
 					}
 					if (!n.name.Empty())
-						roots.PushBack(static_cast<FbxNode &&>(n));
+						roots.PushBack(static_cast<NkFbxNode &&>(n));
 					if (p <= save && p < end)
 						++p;
 				}
@@ -1697,8 +1697,8 @@ namespace nkentseu {
 			// Geometry, et suivent ensuite leurs sommets (la cuisson de la peau, FbxPoseStatic, l'axe Z). Une forme
 			// INTERMEDIAIRE (plusieurs Shape par canal) : la derniere, la forme pleine. MUTATION NK_FBX_SANS_FORMES=1 :
 			// rien n'est lu (l'etat d'avant).
-			void ExtractBlendShapes(const NkVector<FbxIdEntry> &deformers, const NkVector<FbxIdEntry> &geometries,
-									const NkVector<FbxIdEntry> &models, const NkVector<FbxConn> &conns,
+			void ExtractBlendShapes(const NkVector<NkFbxIdEntry> &deformers, const NkVector<NkFbxIdEntry> &geometries,
+									const NkVector<NkFbxIdEntry> &models, const NkVector<NkFbxConn> &conns,
 									const NkVector<int32> &nodeOfModel, const NkVector<int64> &ctrlOfVertex,
 									const NkVector<int64> &geoIds, const NkVector<uint32> &geoStart,
 									const NkVector<uint32> &geoEnd, NkGLTFMeshData &out) {
@@ -1706,7 +1706,7 @@ namespace nkentseu {
 				if (mut && mut[0] == '1')
 					return;
 				for (uint32 d = 0; d < (uint32)deformers.Size(); ++d) {
-					const FbxIdEntry &bs = deformers[(NkVector<FbxIdEntry>::SizeType)d];
+					const NkFbxIdEntry &bs = deformers[(NkVector<NkFbxIdEntry>::SizeType)d];
 					if (!(SubClassOf(*bs.node) == NkString("BlendShape")))
 						continue;
 					const int64 geoId = FindOwnerOO(conns, bs.id, geometries);
@@ -1719,12 +1719,12 @@ namespace nkentseu {
 					NkVector<int64> channels;
 					FindChildrenOO(conns, bs.id, deformers, channels);
 					for (uint32 c = 0; c < (uint32)channels.Size(); ++c) {
-						const FbxNode *ch = FindById(deformers, channels[(NkVector<int64>::SizeType)c]);
+						const NkFbxNode *ch = FindById(deformers, channels[(NkVector<int64>::SizeType)c]);
 						if (!ch || !(SubClassOf(*ch) == NkString("BlendShapeChannel")))
 							continue;
 						NkVector<int64> shapes;
 						FindChildrenOO(conns, channels[(NkVector<int64>::SizeType)c], geometries, shapes);
-						const FbxNode *sh = shapes.Empty() ? nullptr : FindById(geometries, shapes[shapes.Size() - 1]);
+						const NkFbxNode *sh = shapes.Empty() ? nullptr : FindById(geometries, shapes[shapes.Size() - 1]);
 						const NkVector<int64> *idx = sh ? ArrI(sh->Find("Indexes")) : nullptr;
 						const NkVector<float64> *vtx = sh ? ArrF(sh->Find("Vertices")) : nullptr;
 						const NkVector<float64> *nrm = sh ? ArrF(sh->Find("Normals")) : nullptr;
@@ -1763,7 +1763,7 @@ namespace nkentseu {
 						}
 						float32 pc = 0.f;
 						GetP70(*ch, "DeformPercent", 1, &pc);
-						if (const FbxNode *dp = ch->Find("DeformPercent"))
+						if (const NkFbxNode *dp = ch->Find("DeformPercent"))
 							if (!dp->props.Empty())
 								pc = (float32)dp->props[0].scalar;
 						out.morphTargets.PushBack(static_cast<NkGLTFMeshData::NkGLTFMorphTarget &&>(mt));
@@ -1772,7 +1772,7 @@ namespace nkentseu {
 						out.hasMorphs = true;
 						const int64 mid = FindOwnerOO(conns, geoId, models);
 						for (uint32 m = 0; m < (uint32)models.Size() && mid >= 0; ++m)
-							if (models[(NkVector<FbxIdEntry>::SizeType)m].id == mid && m < (uint32)nodeOfModel.Size())
+							if (models[(NkVector<NkFbxIdEntry>::SizeType)m].id == mid && m < (uint32)nodeOfModel.Size())
 								out.morphNode = nodeOfModel[(NkVector<int32>::SizeType)m];
 					}
 				}
@@ -1782,7 +1782,7 @@ namespace nkentseu {
 
 			// (24/11/2026, nkcraft-import-complet) LA CONVERSION GLOBALE (unite et axes) LUE UNE FOIS : la pose des
 			// geometries statiques (FbxPoseStatic) et le MONDE de chaque node donne au pivot (nodeWorld) la partagent.
-			struct FbxConvGlobal {
+			struct NkFbxConvGlobal {
 					float32 k = 1.f;
 					bool axes = false, usfLu = false, withoutU = false, withoutA = false, withoutN = false;
 					int32 iU = 1, iF = 2, iC = 0;
@@ -1804,7 +1804,7 @@ namespace nkentseu {
 					}
 			};
 
-			FbxConvGlobal FbxReadConversion(const NkVector<FbxNode> &roots, bool forceZup);
+			NkFbxConvGlobal FbxReadConversion(const NkVector<NkFbxNode> &roots, bool forceZup);
 
 			/// (26/12/2026) La contre-epreuve de l'enroulement des geometries statiques :
 			/// NK_IMPORT_FBX_SANS_ENROULEMENT=1 garde l'ancienne regle (l'ordre du fichier ; seul un miroir etait
@@ -1814,17 +1814,17 @@ namespace nkentseu {
 				return v != nullptr && v[0] == '1';
 			}
 
-			void FbxPoseStatic(const NkVector<FbxNode> &roots, const NkVector<FbxIdEntry> &models,
-							   const NkVector<FbxConn> &conns, const NkVector<int64> &geoIds,
+			void FbxPoseStatic(const NkVector<NkFbxNode> &roots, const NkVector<NkFbxIdEntry> &models,
+							   const NkVector<NkFbxConn> &conns, const NkVector<int64> &geoIds,
 							   const NkVector<uint32> &geoStart, const NkVector<uint32> &geoEnd,
 							   const NkVector<uint32> &geoIdxStart, const NkVector<uint32> &geoIdxEnd, bool forceZup,
 							   NkGLTFMeshData &out, const NkString &path) {
-				const FbxConvGlobal cg = FbxReadConversion(roots, forceZup);
+				const NkFbxConvGlobal cg = FbxReadConversion(roots, forceZup);
 				const bool usfLu = cg.usfLu, withoutU = cg.withoutU, withoutA = cg.withoutA, withoutN = cg.withoutN,
 						   axes = cg.axes;
 				const int32 iU = cg.iU, iF = cg.iF, iC = cg.iC;
 				const float32 sU = cg.sU, sF = cg.sF, sC = cg.sC, detA = cg.detA, k = cg.k;
-				auto axe = [&](const NkVec3f &v) -> NkVec3f {
+				auto axis = [&](const NkVec3f &v) -> NkVec3f {
 					if (!axes)
 						return v;
 					const float32 a[3] = {v.x, v.y, v.z};
@@ -1835,7 +1835,7 @@ namespace nkentseu {
 					NkMat4f W = NkMat4f::Scale({k, k, k});
 					if (!withoutN) {
 						const int64 mid = FindOwnerOO(conns, geoIds[(NkVector<int64>::SizeType)g], models);
-						const FbxNode *mo = mid >= 0 ? FindById(models, mid) : nullptr;
+						const NkFbxNode *mo = mid >= 0 ? FindById(models, mid) : nullptr;
 						if (mo)
 							W = W * FbxModelWorld(models, conns, mid) * FbxModelGeometric(*mo);
 					}
@@ -1843,13 +1843,13 @@ namespace nkentseu {
 								 v1 = geoEnd[(NkVector<uint32>::SizeType)g];
 					for (uint32 v = v0; v < v1 && v < (uint32)out.vertices.Size(); ++v) {
 						NkVertex3D &vt = out.vertices[v];
-						vt.pos = axe(W.TransformPoint(vt.pos));
-						vt.normal = axe(W.TransformNormal(vt.normal)).Normalized();
+						vt.pos = axis(W.TransformPoint(vt.pos));
+						vt.normal = axis(W.TransformNormal(vt.normal)).Normalized();
 						// (24/11/2026) les deltas des formes cles suivent leurs sommets (direction : partie lineaire)
 						for (uint32 t = 0; t < (uint32)out.morphTargets.Size(); ++t)
 							if (v < (uint32)out.morphTargets[t].dPos.Size()) {
-								out.morphTargets[t].dPos[v] = axe(W.TransformVector(out.morphTargets[t].dPos[v]));
-								out.morphTargets[t].dNormal[v] = axe(W.TransformVector(out.morphTargets[t].dNormal[v]));
+								out.morphTargets[t].dPos[v] = axis(W.TransformVector(out.morphTargets[t].dPos[v]));
+								out.morphTargets[t].dNormal[v] = axis(W.TransformVector(out.morphTargets[t].dNormal[v]));
 							}
 					}
 					// (26/12/2026) L'ENROULEMENT DU DEPOT, A LA SOURCE (comme les chargeurs glTF, OBJ, STL, PLY, DAE et
@@ -1887,14 +1887,14 @@ namespace nkentseu {
 					retournees);
 			}
 
-			FbxConvGlobal FbxReadConversion(const NkVector<FbxNode> &roots, bool forceZup) {
-				FbxConvGlobal cg;
+			NkFbxConvGlobal FbxReadConversion(const NkVector<NkFbxNode> &roots, bool forceZup) {
+				NkFbxConvGlobal cg;
 				// UnitScaleFactor ABSENT (fichier sans GlobalSettings, ecrit a la main) : l'unite est gardee telle
 				// quelle (100 cm = 1 unite = 1 m), plutot que le centimetre du SDK qui le reduirait cent fois.
 				float32 up = 1.f, upS = 1.f, fr = 2.f, frS = 1.f, co = 0.f, coS = 1.f, usf = 100.f;
 				bool usfLu = false;
 				for (uint32 i = 0; i < (uint32)roots.Size(); ++i) {
-					const FbxNode &gs = roots[(NkVector<FbxNode>::SizeType)i];
+					const NkFbxNode &gs = roots[(NkVector<NkFbxNode>::SizeType)i];
 					if (!(gs.name == NkString("GlobalSettings")))
 						continue;
 					GetP70(gs, "UpAxis", 1, &up);
@@ -1955,43 +1955,43 @@ namespace nkentseu {
 			}
 
 			// ── Tronc commun (binaire ET ascii) : extrait la geometrie + UpAxis.
-			bool FinishFBX(NkVector<FbxNode> &roots, uint32 version, bool ascii, NkGLTFMeshData &out,
+			bool FinishFBX(NkVector<NkFbxNode> &roots, uint32 version, bool ascii, NkGLTFMeshData &out,
 						   const NkString &path) {
 				uint32 geoCount = 0;
 				// Passe 1 : indexe les objets par ID (Geometry/Model/Material/
 				// Texture) — necessaire pour resoudre Geometry -> Model
 				// proprietaire -> Material(s) via les Connections (passe 2).
-				NkVector<FbxIdEntry> geometries, models, materials, textures, deformers;
-				NkVector<FbxIdEntry> animStacks, animLayers, animCurveNodes, animCurves; // etape (c)
+				NkVector<NkFbxIdEntry> geometries, models, materials, textures, deformers;
+				NkVector<NkFbxIdEntry> animStacks, animLayers, animCurveNodes, animCurves; // etape (c)
 				for (uint32 i = 0; i < (uint32)roots.Size(); ++i) {
-					if (!(roots[(NkVector<FbxNode>::SizeType)i].name == NkString("Objects")))
+					if (!(roots[(NkVector<NkFbxNode>::SizeType)i].name == NkString("Objects")))
 						continue;
-					const FbxNode &objs = roots[(NkVector<FbxNode>::SizeType)i];
+					const NkFbxNode &objs = roots[(NkVector<NkFbxNode>::SizeType)i];
 					for (uint32 j = 0; j < (uint32)objs.children.Size(); ++j) {
-						const FbxNode &ch = objs.children[(NkVector<FbxNode>::SizeType)j];
+						const NkFbxNode &ch = objs.children[(NkVector<NkFbxNode>::SizeType)j];
 						const int64 id = FbxIdOf(ch);
 						if (ch.name == NkString("Geometry"))
-							geometries.PushBack(FbxIdEntry{id, &ch});
+							geometries.PushBack(NkFbxIdEntry{id, &ch});
 						else if (ch.name == NkString("Model"))
-							models.PushBack(FbxIdEntry{id, &ch});
+							models.PushBack(NkFbxIdEntry{id, &ch});
 						else if (ch.name == NkString("Material"))
-							materials.PushBack(FbxIdEntry{id, &ch});
+							materials.PushBack(NkFbxIdEntry{id, &ch});
 						else if (ch.name == NkString("Texture"))
-							textures.PushBack(FbxIdEntry{id, &ch});
+							textures.PushBack(NkFbxIdEntry{id, &ch});
 						else if (ch.name == NkString("Deformer"))
-							deformers.PushBack(FbxIdEntry{id, &ch}); // Skin + Cluster (etape (b))
+							deformers.PushBack(NkFbxIdEntry{id, &ch}); // Skin + Cluster (etape (b))
 						else if (ch.name == NkString("AnimationStack"))
-							animStacks.PushBack(FbxIdEntry{id, &ch}); // etape (c)
+							animStacks.PushBack(NkFbxIdEntry{id, &ch}); // etape (c)
 						else if (ch.name == NkString("AnimationLayer"))
-							animLayers.PushBack(FbxIdEntry{id, &ch});
+							animLayers.PushBack(NkFbxIdEntry{id, &ch});
 						else if (ch.name == NkString("AnimationCurveNode"))
-							animCurveNodes.PushBack(FbxIdEntry{id, &ch});
+							animCurveNodes.PushBack(NkFbxIdEntry{id, &ch});
 						else if (ch.name == NkString("AnimationCurve"))
-							animCurves.PushBack(FbxIdEntry{id, &ch});
+							animCurves.PushBack(NkFbxIdEntry{id, &ch});
 					}
 					break; // une seule section Objects
 				}
-				NkVector<FbxConn> conns;
+				NkVector<NkFbxConn> conns;
 				ParseConnections(roots, conns);
 				// Squelette / scene-graph (etape (a)) : nodes nommes + TRS +
 				// hierarchie. Ne touche pas a la geometrie.
@@ -2014,7 +2014,7 @@ namespace nkentseu {
 				NkVector<int64> modelDeGeo;				 // et le Model qui la porte
 				NkVector<int64> sliceGeo;				 // et l'ID de la geometrie (pour subMeshSkinned)
 				for (uint32 g = 0; g < (uint32)geometries.Size(); ++g) {
-					const FbxIdEntry &ge = geometries[(NkVector<FbxIdEntry>::SizeType)g];
+					const NkFbxIdEntry &ge = geometries[(NkVector<NkFbxIdEntry>::SizeType)g];
 					const uint32 smBefore = (uint32)out.subMeshes.Size();
 					const uint32 vBefore = (uint32)out.vertices.Size();
 					const uint32 iBefore = (uint32)out.indices.Size(); // (24/11/2026) pour un enroulement a retourner
@@ -2062,26 +2062,26 @@ namespace nkentseu {
 				// (24/11/2026, etape 2) Les formes cles AVANT la peau : leurs deltas suivent la cuisson des sommets.
 				ExtractBlendShapes(deformers, geometries, models, conns, nodeOfModel, ctrlOfVertex, geoIds, geoStart,
 								   geoEnd, out);
-				NkVector<uint8> geoPeau; // (24/11/2026, etape 2) 1 par geometrie skinnee
-				geoPeau.Resize(geoIds.Size(), 0);
+				NkVector<uint8> skinGeometry; // (24/11/2026, etape 2) 1 par geometrie skinnee
+				skinGeometry.Resize(geoIds.Size(), 0);
 				ExtractSkin(deformers, models, conns, nodeOfModel, ctrlOfVertex, geoIds, geoStart, geoEnd, out,
-							&geoPeau);
+							&skinGeometry);
 				// Animations (etape (c)) : chaque AnimationStack -> canaux TRS.
 				ExtractAnimations(animStacks, animLayers, animCurveNodes, animCurves, models, conns, nodeOfModel, out);
 				// UpAxis : GlobalSettings/Properties70/P "UpAxis" (1=Y, 2=Z).
 				int32 upAxis = 1;
 				for (uint32 i = 0; i < (uint32)roots.Size(); ++i) {
-					if (!(roots[(NkVector<FbxNode>::SizeType)i].name == NkString("GlobalSettings")))
+					if (!(roots[(NkVector<NkFbxNode>::SizeType)i].name == NkString("GlobalSettings")))
 						continue;
-					const FbxNode *p70 = roots[(NkVector<FbxNode>::SizeType)i].Find("Properties70");
+					const NkFbxNode *p70 = roots[(NkVector<NkFbxNode>::SizeType)i].Find("Properties70");
 					if (!p70)
 						break;
 					for (uint32 j = 0; j < (uint32)p70->children.Size(); ++j) {
-						const FbxNode &pn = p70->children[(NkVector<FbxNode>::SizeType)j];
+						const NkFbxNode &pn = p70->children[(NkVector<NkFbxNode>::SizeType)j];
 						if (!(pn.name == NkString("P")) || pn.props.Size() < 5)
 							continue;
 						if (pn.props[0].str == NkString("UpAxis"))
-							upAxis = (int32)pn.props[(NkVector<FbxProp>::SizeType)4].scalar;
+							upAxis = (int32)pn.props[(NkVector<NkFbxProp>::SizeType)4].scalar;
 					}
 					break;
 				}
@@ -2131,7 +2131,7 @@ namespace nkentseu {
 				{
 					const char *mH = env::GetEnvVar("NK_FBX_SANS_HIERARCHIE");
 					if (!(mH && mH[0] == '1') && !out.nodes.Empty()) {
-						const FbxConvGlobal cg = FbxReadConversion(roots, env::GetEnvVar("NK_FBX_ZUP") != nullptr);
+						const NkFbxConvGlobal cg = FbxReadConversion(roots, env::GetEnvVar("NK_FBX_ZUP") != nullptr);
 						const NkMat4f C = cg.Matrix();
 						out.nodeWorld.Clear();
 						out.nodeWorld.Resize(out.nodes.Size(), NkMat4f::Identity());
@@ -2139,7 +2139,7 @@ namespace nkentseu {
 							const int32 ni = nodeOfModel[(NkVector<int32>::SizeType)m];
 							if (ni >= 0 && ni < (int32)out.nodes.Size())
 								out.nodeWorld[(uint32)ni] =
-									C * FbxModelWorld(models, conns, models[(NkVector<FbxIdEntry>::SizeType)m].id);
+									C * FbxModelWorld(models, conns, models[(NkVector<NkFbxIdEntry>::SizeType)m].id);
 						}
 						out.subMeshNode.Clear();
 						out.subMeshBaked.Clear();
@@ -2151,26 +2151,26 @@ namespace nkentseu {
 							const int32 s = geoSlice[(NkVector<int32>::SizeType)g];
 							const int64 mid = modelDeGeo[(NkVector<int64>::SizeType)g];
 							for (uint32 m = 0; m < (uint32)models.Size() && mid >= 0; ++m)
-								if (models[(NkVector<FbxIdEntry>::SizeType)m].id == mid && s >= 0 &&
+								if (models[(NkVector<NkFbxIdEntry>::SizeType)m].id == mid && s >= 0 &&
 									s < (int32)out.subMeshNode.Size() && m < (uint32)nodeOfModel.Size())
 									out.subMeshNode[(uint32)s] = nodeOfModel[(NkVector<int32>::SizeType)m];
 							// la geometrie g de la tranche : son rang dans geoIds (geoSlice suit les geometries emises)
 							for (uint32 gi = 0;
 								 gi < (uint32)geoIds.Size() && s >= 0 && s < (int32)out.subMeshSkinned.Size(); ++gi)
 								if (geoIds[(NkVector<int64>::SizeType)gi] == sliceGeo[(NkVector<int64>::SizeType)g])
-									out.subMeshSkinned[(uint32)s] = geoPeau[(NkVector<uint8>::SizeType)gi];
+									out.subMeshSkinned[(uint32)s] = skinGeometry[(NkVector<uint8>::SizeType)gi];
 						}
-						NkVector<uint8> enfant;
-						enfant.Resize(out.nodes.Size(), 0);
+						NkVector<uint8> child;
+						child.Resize(out.nodes.Size(), 0);
 						for (uint32 i = 0; i < (uint32)out.nodes.Size(); ++i)
 							for (uint32 c = 0; c < (uint32)out.nodes[i].children.Size(); ++c) {
 								const int32 ci = out.nodes[i].children[c];
 								if (ci >= 0 && ci < (int32)out.nodes.Size())
-									enfant[(uint32)ci] = 1;
+									child[(uint32)ci] = 1;
 							}
 						out.sceneRoots.Clear();
 						for (uint32 i = 0; i < (uint32)out.nodes.Size(); ++i)
-							if (!enfant[i])
+							if (!child[i])
 								out.sceneRoots.PushBack((int32)i);
 					}
 				}
@@ -2202,16 +2202,16 @@ namespace nkentseu {
 				}
 			}
 
-			NkVector<FbxNode> roots;
+			NkVector<NkFbxNode> roots;
 			uint32 version = 0;
 
 			if (isBinary) {
 				version = ReadU32LE(base + 23);
 				bool is64 = (version >= 7500);
-				Cur c{base + 27, base + buf.Size(), true};
+				NkCur c{base + 27, base + buf.Size(), true};
 				while (c.p + (is64 ? 25 : 13) <= c.end && c.ok) {
 					const uint8 *save = c.p;
-					FbxNode n;
+					NkFbxNode n;
 					bool isNull = false;
 					if (!ParseNode(c, base, is64, n, isNull))
 						break;
@@ -2219,7 +2219,7 @@ namespace nkentseu {
 						break;
 					if (n.name.Empty() && n.children.Empty() && n.props.Empty())
 						break;
-					roots.PushBack(static_cast<FbxNode &&>(n));
+					roots.PushBack(static_cast<NkFbxNode &&>(n));
 					if (c.p <= save)
 						break; // securite anti-boucle
 				}
@@ -2228,10 +2228,10 @@ namespace nkentseu {
 				ParseAsciiRoots((const char *)base, (const char *)base + buf.Size(), roots);
 				// Version : FBXHeaderExtension/FBXVersion (optionnel, pour le log).
 				for (uint32 i = 0; i < (uint32)roots.Size(); ++i) {
-					const FbxNode &r = roots[(NkVector<FbxNode>::SizeType)i];
+					const NkFbxNode &r = roots[(NkVector<NkFbxNode>::SizeType)i];
 					if (!(r.name == NkString("FBXHeaderExtension")))
 						continue;
-					const FbxNode *fv = r.Find("FBXVersion");
+					const NkFbxNode *fv = r.Find("FBXVersion");
 					if (fv && !fv->props.Empty())
 						version = (uint32)fv->props[0].scalar;
 					break;

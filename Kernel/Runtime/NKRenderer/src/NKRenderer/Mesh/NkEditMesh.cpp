@@ -212,7 +212,7 @@ namespace nkentseu {
 		// en cas de doute il ne s'etend pas. Une face n'herite donc que si
 		// TOUTES ses voisines portent le meme trait -- une bande entre tracé et
 		// non-tracé reste dehors.
-		static uint8 EM_UnanimousStroke(const uint8 *traits, uint32 n) {
+		static uint8 EMUnanimousStroke(const uint8 *traits, uint32 n) {
 			if (n == 0 || !traits)
 				return 0u;
 			const uint8 t0 = traits[0];
@@ -224,7 +224,7 @@ namespace nkentseu {
 			return t0;
 		}
 
-		uint16 EM_MaterialDominant(const uint16 *mats, const float32 *weights, uint32 n) {
+		uint16 EMMaterialDominant(const uint16 *mats, const float32 *weights, uint32 n) {
 			if (n == 0 || !mats || !weights)
 				return 0;
 			NkVector<uint16> ids;
@@ -273,7 +273,7 @@ namespace nkentseu {
 		// pour la seule satisfaction d'avoir une phrase unique.
 		//   > Une regle unique qui degrade un cas reel n'est pas plus simple, elle
 		//   > est seulement plus courte a enoncer.
-		uint8 EM_SmoothMerged(const uint8 *smooths, uint32 n) {
+		uint8 EMSmoothMerged(const uint8 *smooths, uint32 n) {
 			if (!smooths)
 				return 0;
 			for (uint32 i = 0; i < n; ++i)
@@ -284,10 +284,10 @@ namespace nkentseu {
 
 		// Nombre de contributeurs dont le materiau N'EST PAS celui retenu. C'est la
 		// PERTE, et elle se compte — elle ne se suppose pas nulle.
-		uint32 EM_MaterialLost(const uint16 *mats, uint32 n, uint16 retenu) {
+		uint32 EMMaterialLost(const uint16 *mats, uint32 n, uint16 kept) {
 			uint32 k = 0;
 			for (uint32 i = 0; i < n; ++i)
-				if (mats[i] != retenu)
+				if (mats[i] != kept)
 					++k;
 			return k;
 		}
@@ -297,16 +297,16 @@ namespace nkentseu {
 		// Accumule dans `outLost` le nombre de voisines dont le materiau n'a pas ete
 		// retenu — la perte, comptee et non supposee. Le compteur est ACCUMULATIF :
 		// une operation cree plusieurs faces, et c'est leur total qui interesse.
-		NkEditMesh::FaceAttrib EM_AttribFromNeighbours(const uint16 *mats, const uint8 *smooths,
+		NkEditMesh::FaceAttrib EMAttribFromNeighbours(const uint16 *mats, const uint8 *smooths,
 															  const uint8 *traits, const float32 *weights, uint32 n,
 															  uint32 *outLost) {
 			NkEditMesh::FaceAttrib a;
 			if (n == 0)
 				return a; // aucune voisine : slot 0 et FLAT, faute de mieux — et rien de perdu
-			a.material = EM_MaterialDominant(mats, weights, n);
-			a.smooth = EM_SmoothMerged(smooths, n);
-			// Unanimite : en cas de doute le trait ne s'etend pas (voir EM_UnanimousStroke).
-			a.stroke = EM_UnanimousStroke(traits, n);
+			a.material = EMMaterialDominant(mats, weights, n);
+			a.smooth = EMSmoothMerged(smooths, n);
+			// Unanimite : en cas de doute le trait ne s'etend pas (voir EMUnanimousStroke).
+			a.stroke = EMUnanimousStroke(traits, n);
 			// UNE FACE SANS MERE NE PORTE PAS LE TRAIT, et c'est un choix, pas un
 			// oubli. Ces faces naissent ENTRE des voisines (la bande d'un biseau, le
 			// pont d'une coupe) : leur faire heriter du trait l'elargirait a chaque
@@ -316,7 +316,7 @@ namespace nkentseu {
 			// CONDITION DE RETRAIT : si la mesure montre un trait troue apres biseau,
 			// c'est ici que ca se corrige, avec EM_TraitDominant deja ecrite.
 			if (outLost)
-				*outLost += EM_MaterialLost(mats, n, a.material);
+				*outLost += EMMaterialLost(mats, n, a.material);
 			return a;
 		}
 
@@ -362,11 +362,11 @@ namespace nkentseu {
 				// f1 survit et absorbe f2 : l'ombrage doit suivre. Les deux triangles d'un
 				// meme quad source portent normalement le meme reglage, mais on prend le OU
 				// pour ne jamais perdre un lissage lors de la fusion.
-				// Passe par EM_SmoothMerged, comme Dissolve : le OU etait ecrit ici en
+				// Passe par EMSmoothMerged, comme Dissolve : le OU etait ecrit ici en
 				// clair, et le second site de fusion aurait eu a le re-decider.
 				{
 					const uint8 sm[2] = {faces[f1].smooth, faces[f2].smooth};
-					faces[f1].smooth = EM_SmoothMerged(sm, 2u);
+					faces[f1].smooth = EMSmoothMerged(sm, 2u);
 				}
 				// MATERIAU : contributeur dominant par l'aire, egalite tranchee par
 				// l'indice le plus bas. Un materiau ne se re-derive pas — contrairement
@@ -374,9 +374,9 @@ namespace nkentseu {
 				// n'a que deux etats. Ici, ne rien faire equivaudrait a « f1 gagne
 				// toujours », c'est-a-dire a laisser l'ORDRE DE PARCOURS decider.
 				{
-					const uint16 retenu = EM_MaterialDominant(mats, aires, 2u);
-					materiauxPerdus += EM_MaterialLost(mats, 2u, retenu);
-					faces[f1].material = retenu;
+					const uint16 kept = EMMaterialDominant(mats, aires, 2u);
+					materiauxPerdus += EMMaterialLost(mats, 2u, kept);
+					faces[f1].material = kept;
 				}
 				faces[f2].alive = 0;
 				const uint32 a = hedges[h].origin, b = hedges[tw].origin;
@@ -546,8 +546,8 @@ namespace nkentseu {
 				return l;
 			if (NkEmNormalsThresholdLen())
 				return 0.f;
-			const float32 brute = NkEmRawLength(n);
-			return (brute > 0.f && brute > kNkEmSinusDegenere * reference) ? brute : 0.f;
+			const float32 raw = NkEmRawLength(n);
+			return (raw > 0.f && raw > kNkEmSinusDegenere * reference) ? raw : 0.f;
 		}
 
 		void NkEditMesh::RecomputeNormals() {

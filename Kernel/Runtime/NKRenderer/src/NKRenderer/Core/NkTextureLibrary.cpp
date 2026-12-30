@@ -416,11 +416,11 @@ namespace nkentseu {
 			// comparer, et pour le jour ou une compression abimerait quelque chose
 			// qu'on n'a pas su detecter.
 			{
-				static const bool s_bruteForce = [] {
+				static const bool sBruteForce = [] {
 					const char *v = std::getenv("NK_TEX_FORMAT");
 					return v && v[0] == 'r' && v[1] == 'a' && v[2] == 'w';
 				}();
-				if (s_bruteForce)
+				if (sBruteForce)
 					bakeSettings.compression = NK_TexFormatCode_Unknown;
 			}
 
@@ -447,24 +447,24 @@ namespace nkentseu {
 				fingerprint = NkTextureCache::Fingerprint(path.CStr(), bakeSettings);
 				if (fingerprint != 0u) {
 					bakedPath = NkTextureCache::Path(fingerprint);
-					if (NkTextureCache::Existe(bakedPath)) {
+					if (NkTextureCache::Exists(bakedPath)) {
 						// LECTURE = tout ce que fait `LoadBaked` MOINS ce que
 						// `CreateFromBaked` a compte comme televersement pendant
 						// CET appel. Sans la soustraction, les deux postes se
 						// compteraient deux fois et leur somme ne voudrait rien
 						// dire.
 						const float64 uploadBefore = NkTextureCache::MsTeleversement();
-						NkChrono chronoCuit;
-						NkTexHandle cuit = NkTextureAssetIO::LoadBaked(bakedPath, this, &opts);
-						const float64 totalCuit = chronoCuit.Elapsed().ToMilliseconds();
+						NkChrono bakedTimer;
+						NkTexHandle baked = NkTextureAssetIO::LoadBaked(bakedPath, this, &opts);
+						const float64 bakedTotal = bakedTimer.Elapsed().ToMilliseconds();
 						const float64 televPendant = NkTextureCache::MsTeleversement() - uploadBefore;
-						NkTextureCache::AddReadMs(totalCuit - televPendant, FileSizeBytes(bakedPath));
-						if (cuit.IsValid()) {
+						NkTextureCache::AddReadMs(bakedTotal - televPendant, FileSizeBytes(bakedPath));
+						if (baked.IsValid()) {
 							NkTextureCache::CountHit();
-							mPathCache.Insert(path, cuit);
-							if (auto *e = mTextures.Find(cuit.id))
+							mPathCache.Insert(path, baked);
+							if (auto *e = mTextures.Find(baked.id))
 								e->path = path;
-							return cuit;
+							return baked;
 						}
 						// L'actif existe mais ne se lit pas : on le DIT et on
 						// decode. Un cache abime qui rendrait la texture d'erreur
@@ -658,7 +658,7 @@ namespace nkentseu {
 			}
 			NkTextureCache::RecordDecision(NkTextureOven::LastDecision());
 			if (NkTextureCache::Write(bakedPath, payload.Data(), payload.Size(), source)) {
-				NkTextureCache::CompterManque();
+				NkTextureCache::CountMissing();
 				// UNE LIGNE PAR CUISSON : c'est ce qui manquait. Sans elle, la
 				// premiere course est lente et personne ne sait pourquoi.
 				logger.Info("[NkTextureCache] cuit : {0} -> {1} ({2}, {3} Mo)\n", source.CStr(),

@@ -256,15 +256,15 @@ namespace nkentseu {
 			// inchanges. NK_DEFLIGHT_NDCY : le signe impose (mesure, contre-epreuve ; NK_DEFLIGHT_NDCY=1 rend
 			// l'ancien DX). Absente ou illisible : -1.
 			(void)dIsDX;
-			static float32 sSigneImpose = 0.f;
-			static bool sSigneLu = false;
-			if (!sSigneLu) {
-				sSigneLu = true;
+			static float32 sForcedSign = 0.f;
+			static bool sReadSign = false;
+			if (!sReadSign) {
+				sReadSign = true;
 				float32 s = 0.f;
 				if (NkReadSignedReal(env::GetEnvVar("NK_DEFLIGHT_NDCY"), s) && s != 0.f)
-					sSigneImpose = s;
+					sForcedSign = s;
 			}
-			pc.invResW = (sSigneImpose != 0.f) ? sSigneImpose : -1.f; // = ndcYSign
+			pc.invResW = (sForcedSign != 0.f) ? sForcedSign : -1.f; // = ndcYSign
 			pc.invResH = 0.f;
 			pc.yFlipUV = (dIsDX || dIsVK) ? -1.f : 1.f;
 			static int sDbg = -1;
@@ -478,7 +478,7 @@ namespace nkentseu {
 				vpPrev = nieY * vpPrev;
 			}
 
-			uint32 dessines = 0;
+			uint32 drawn = 0;
 			for (const auto &sd : mOpaque) {
 				const NkDrawCall3D &dc = sd.dc;
 				if (!dc.visible || !dc.mesh.IsValid())
@@ -533,7 +533,7 @@ namespace nkentseu {
 						else
 							mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
 					}
-					dessines++;
+					drawn++;
 					continue;
 				}
 				cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
@@ -542,7 +542,7 @@ namespace nkentseu {
 					mMesh->DrawAll(cmd, dc.mesh);
 				else
 					mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
-				dessines++;
+				drawn++;
 			}
 
 			// Trace de demarrage, sur les cinq premieres images et non la premiere
@@ -551,7 +551,7 @@ namespace nkentseu {
 			static int sDiag = 0;
 			if (sDiag < 5) {
 				sDiag++;
-				logger.Info("[Motion] image={0} opaques={1} dessines={2}\n", sDiag, (uint32)mOpaque.Size(), dessines);
+				logger.Info("[Motion] image={0} opaques={1} dessines={2}\n", sDiag, (uint32)mOpaque.Size(), drawn);
 			}
 		}
 
@@ -594,7 +594,7 @@ namespace nkentseu {
 			}
 			SetSsrMrt(mrt);
 			if (mMat)
-				mMat->ReinitialiserPipelines();
+				mMat->ResetPipelines();
 			// les cibles liees a chaque jeu du cycle : a relier (le graphe neuf les recree)
 			for (uint32 j = 0; j < kSsrMaxSets; ++j)
 				for (uint32 i = 0; i < 4u; ++i)
@@ -645,11 +645,11 @@ namespace nkentseu {
 			// les jeux d'objets de CETTE image (FlushOpaque) : sinon rien (la cible reste « pas de reflet »)
 			if (mSsrGeoObjects.Size() != mOpaque.Size() || mOpaque.Empty())
 				return;
-			if (!mSsrGeoShader.IsValid() && !mSsrGeoEchec) {
+			if (!mSsrGeoShader.IsValid() && !mSsrGeoFailed) {
 				auto prog = mShaderLib->LoadOrCompileVF("PBRSsrGeo", "", "");
 				if (prog.IsValid())
 					mSsrGeoShader = mShaderLib->GetRHIHandle(prog);
-				mSsrGeoEchec = !mSsrGeoShader.IsValid();
+				mSsrGeoFailed = !mSsrGeoShader.IsValid();
 				logger.Info("[NkRender3D] pre-passe des reflets, nuanceur PBRSsrGeo : valide={0}\n",
 							mSsrGeoShader.IsValid() ? 1 : 0);
 			}
@@ -689,13 +689,13 @@ namespace nkentseu {
 				return;
 			cmd->BindGraphicsPipeline(mSsrGeoPipeline);
 			cmd->BindDescriptorSet(gs, 0);
-			uint32 dessins = 0, candidats = 0;
+			uint32 draws = 0, candidats = 0;
 			for (uint32 k = 0; k < mOpaque.Size(); ++k) {
 				const NkDescSetHandle os = mSsrGeoObjects[k];
 				const NkDrawCall3D &dc = mOpaque[k].dc;
 				if (!os.IsValid() || !dc.visible || !dc.mesh.IsValid())
 					continue;
-				dessins++;
+				draws++;
 				// l'instance comme FlushOpaque la choisit (le repli PBR pour un dessin sans materiau)
 				NkMaterialInstance *matInst = dc.material.IsValid() ? mMat->GetInstance(dc.material) : nullptr;
 				if (!matInst && mFallbackMatInst.IsValid())
@@ -738,7 +738,7 @@ namespace nkentseu {
 			sDiagSsrGeo++;
 			if (sDiagSsrGeo <= 5u || (sDiagSsrGeo % 300u) == 0u)
 				logger.Info("[SsrGeo] image={0} opaques={1} dessines={2} candidats={3}\n", sDiagSsrGeo,
-							(uint32)mOpaque.Size(), dessins, candidats);
+							(uint32)mOpaque.Size(), draws, candidats);
 		}
 
 		void NkRender3D::FlushOverlay3D(NkICommandBuffer *cmd) {
@@ -1017,18 +1017,18 @@ namespace nkentseu {
 
 		// (10/11/2026) LES SONDES D'IRRADIANCE au binding 1 (voir NkRender3D.h), a cote de la grille
 		// voxel (27) : les deux vivent ensemble. Une texture invalide les eteint (le volume vide).
-		void NkRender3D::SetSondes(NkTextureHandle tex, NkSamplerHandle samp, const NkVec4f &premiere,
+		void NkRender3D::SetSondes(NkTextureHandle tex, NkSamplerHandle samp, const NkVec4f &first,
 								   const NkVec4f &lastOne, float32 cardSlices, float32 reflets) {
-			const bool actives = tex.IsValid() && samp.IsValid();
-			mSondesActives = actives;
-			mProbesCard = actives ? cardSlices : 0.f;
-			mSondesReflets = actives ? reflets : 0.f;
-			mSondesTex = actives ? tex : NkTextureHandle{};
-			mSondesSamp = actives ? samp : NkSamplerHandle{};
-			mSondesPremiere = premiere;
+			const bool active = tex.IsValid() && samp.IsValid();
+			mActiveProbes = active;
+			mProbesCard = active ? cardSlices : 0.f;
+			mSondesReflets = active ? reflets : 0.f;
+			mSondesTex = active ? tex : NkTextureHandle{};
+			mSondesSamp = active ? samp : NkSamplerHandle{};
+			mFirstProbe = first;
 			mProbesLast = lastOne;
-			const NkTextureHandle t1 = actives ? tex : mProbesEmpty;
-			const NkSamplerHandle s1 = actives ? samp : mProbesEmptySamp;
+			const NkTextureHandle t1 = active ? tex : mProbesEmpty;
+			const NkSamplerHandle s1 = active ? samp : mProbesEmptySamp;
 			if (!t1.IsValid() || !s1.IsValid())
 				return;
 			for (uint32 i = 0; i < mFramesInFlight; i++) {
@@ -1039,7 +1039,7 @@ namespace nkentseu {
 				if (gsm.IsValid())
 					mDevice->BindTextureSampler(gsm, 1, t1, s1);
 			}
-			logger.Info("[NkRender3D] sondes d'irradiance {0} au binding 1\n", actives ? "liees" : "deliees");
+			logger.Info("[NkRender3D] sondes d'irradiance {0} au binding 1\n", active ? "liees" : "deliees");
 		}
 
 		// (20/11/2026) LES REFLETS DANS L'ECRAN : retenus ici, lies au debut de Flush (le jeu du cycle courant),
@@ -1117,15 +1117,15 @@ namespace nkentseu {
 			mPendingClipPlane = clipPlane;
 			mPendingRP = rp;
 
-			sMiroirDessins = 0; // les compteurs de cette passe
+			sDrawMirror = 0; // les compteurs de cette passe
 			sMiroirEcartes = 0;
 			Flush(cmd);
 			// dits une fois, a la premiere passe de cible PBR qui en voit
 			static bool sMirrorReported = false;
-			if (planPbr && !sMirrorReported && sMiroirDessins > 0) {
+			if (planPbr && !sMirrorReported && sDrawMirror > 0) {
 				sMirrorReported = true;
 				NkPrintfOutput("[NkRender3D] PASSE MIROIR : %u dessin(s) ecarte(s) hors du miroir sur %u%s\n",
-							   sMiroirEcartes, sMiroirDessins,
+							   sMiroirEcartes, sDrawMirror,
 							   MirrorWithoutCull() ? " (NK_MIROIR_SANS_CULL : aucun)" : "");
 			}
 

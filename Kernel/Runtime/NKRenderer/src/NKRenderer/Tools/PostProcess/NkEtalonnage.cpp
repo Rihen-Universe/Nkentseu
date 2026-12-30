@@ -18,7 +18,7 @@ namespace nkentseu {
 		namespace {
 
 			// la contre-epreuve du banc : la saturation et la courbe maitresse ignorees
-			bool EtalonnageMutation() {
+			bool ColorGradingMutation() {
 				static const bool sMutation = env::GetEnvVar("NK_ETALONNAGE_MUTATION") != nullptr;
 				return sMutation;
 			}
@@ -193,7 +193,7 @@ namespace nkentseu {
 		}
 
 		bool NkColorGrading::IsNeutral(const NkTableCube *table) const {
-			if (Abs(exposition) > 1e-6f || Abs(temperature) > 1e-6f || Abs(teinte) > 1e-6f ||
+			if (Abs(exposition) > 1e-6f || Abs(temperature) > 1e-6f || Abs(tint) > 1e-6f ||
 				Abs(contraste - 1.f) > 1e-6f || Abs(saturation - 1.f) > 1e-6f || Abs(vibrance) > 1e-6f)
 				return false;
 			for (uint32 c = 0; c < 3u; ++c)
@@ -203,7 +203,7 @@ namespace nkentseu {
 			if (!curve.IsIdentity())
 				return false;
 			// les elements de couleur du style cinema
-			if (ombres > 1e-6f || epaule > 1e-6f || sCurve > 1e-6f || chaudFroid > 1e-6f)
+			if (shadows > 1e-6f || shoulder > 1e-6f || sCurve > 1e-6f || chaudFroid > 1e-6f)
 				return false;
 			return !(table && table->size >= 2u && lutForce > 1e-6f);
 		}
@@ -213,7 +213,7 @@ namespace nkentseu {
 		}
 
 		void NkGradeColor(const NkColorGrading &e, const NkTableCube *table, float32 c[3]) {
-			const bool mutation = EtalonnageMutation();
+			const bool mutation = ColorGradingMutation();
 			float32 v[3] = {Positive(c[0]), Positive(c[1]), Positive(c[2])};
 			// 1. exposition
 			if (Abs(e.exposition) > 1e-6f) {
@@ -223,7 +223,7 @@ namespace nkentseu {
 			}
 			// 2. balance des blancs (et ses gains lineaires par canal)
 			v[0] *= Positive(1.f + 0.2f * e.temperature) * Positive(e.balance[0]);
-			v[1] *= Positive(1.f - 0.2f * e.teinte) * Positive(e.balance[1]);
+			v[1] *= Positive(1.f - 0.2f * e.tint) * Positive(e.balance[1]);
 			v[2] *= Positive(1.f - 0.2f * e.temperature) * Positive(e.balance[2]);
 			// 3. contraste (log autour de 0,18)
 			if (Abs(e.contraste - 1.f) > 1e-6f)
@@ -232,8 +232,8 @@ namespace nkentseu {
 						v[i] = 0.18f * math::NkPow(v[i] / 0.18f, Positive(e.contraste));
 			// 3b. le releve des ombres : la couleur x 2^(ombres w), w tire de la LUMINANCE (la teinte
 			// gardee) et lisse en logarithme sur 3 diaphragmes sous le seuil ; borne a 1,9 (la pente reste > 0)
-			if (e.ombres > 1e-6f) {
-				const float32 o = e.ombres < 1.9f ? e.ombres : 1.9f;
+			if (e.shadows > 1e-6f) {
+				const float32 o = e.shadows < 1.9f ? e.shadows : 1.9f;
 				const float32 l = 0.2126f * v[0] + 0.7152f * v[1] + 0.0722f * v[2];
 				const float32 uh = math::NkLog2(e.shadowsThreshold > 1e-4f ? e.shadowsThreshold : 1e-4f);
 				const float32 u = math::NkLog2(l > 1e-6f ? l : 1e-6f);
@@ -243,26 +243,26 @@ namespace nkentseu {
 			}
 			// 4. saturation et vibrance (luminance Rec. 709)
 			if (!mutation && (Abs(e.saturation - 1.f) > 1e-6f || Abs(e.vibrance) > 1e-6f)) {
-				const float32 lum = 0.2126f * v[0] + 0.7152f * v[1] + 0.0722f * v[2];
+				const float32 lightValue = 0.2126f * v[0] + 0.7152f * v[1] + 0.0722f * v[2];
 				float32 mx = v[0], mn = v[0];
 				for (uint32 i = 1; i < 3u; ++i) {
 					mx = v[i] > mx ? v[i] : mx;
 					mn = v[i] < mn ? v[i] : mn;
 				}
-				const float32 satCourante = mx > 1e-8f ? (mx - mn) / mx : 0.f;
-				const float32 s = Positive(e.saturation) * Positive(1.f + e.vibrance * (1.f - satCourante));
+				const float32 currentSaturation = mx > 1e-8f ? (mx - mn) / mx : 0.f;
+				const float32 s = Positive(e.saturation) * Positive(1.f + e.vibrance * (1.f - currentSaturation));
 				for (uint32 i = 0; i < 3u; ++i)
-					v[i] = Positive(lum + (v[i] - lum) * s);
+					v[i] = Positive(lightValue + (v[i] - lightValue) * s);
 			}
 			// 5. les valeurs affichees
 			for (uint32 i = 0; i < 3u; ++i)
 				v[i] = Encoder(v[i]);
 			// 5b. l'epaule filmique : au-dessus du genou 0,7, k + t / (1 + e t / 0,3) (pente 1 au genou)
-			if (e.epaule > 1e-6f)
+			if (e.shoulder > 1e-6f)
 				for (uint32 i = 0; i < 3u; ++i)
 					if (v[i] > 0.7f) {
 						const float32 t = v[i] - 0.7f;
-						v[i] = 0.7f + t / (1.f + e.epaule * t / 0.3f);
+						v[i] = 0.7f + t / (1.f + e.shoulder * t / 0.3f);
 					}
 			// 5c. la courbe en S (pivot 0,5 ; pentes 1 - s aux bouts, 1 + s / 2 au milieu)
 			if (e.sCurve > 1e-6f) {
@@ -328,7 +328,7 @@ namespace nkentseu {
 					for (uint32 r = 0; r < size; ++r) {
 						float32 c[3] = {(float32)r / m, (float32)gv / m, (float32)b / m};
 						for (uint32 k = 0; k < 3u; ++k) {
-							if (rootIndex && !EtalonnageMutation()) // (contre-epreuve : la racine oubliee a la cuisson)
+							if (rootIndex && !ColorGradingMutation()) // (contre-epreuve : la racine oubliee a la cuisson)
 								c[k] = c[k] * c[k];
 							if (encodee && c[k] > 0.f)
 								c[k] = srgb ? Decoder(c[k]) : math::NkPow(c[k], g);
@@ -380,10 +380,10 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		void NkTracerGradingSet(const NkColorGrading &e, const NkTableCube *table, bool forcer) {
+		void NkTracerGradingSet(const NkColorGrading &e, const NkTableCube *table, bool force) {
 			NkVector<float32> t;
 			uint32 n = 0u;
-			if (forcer || !e.IsNeutral(table)) {
+			if (force || !e.IsNeutral(table)) {
 				n = kNkGradingSize;
 				t.Resize((usize)n * n * n * 4u);
 				if (!NkGradingBake(e, table, n, t.Data(), 1.f, true))
@@ -396,7 +396,7 @@ namespace nkentseu {
 			TracerPixel().frame = e.frame > 1.f ? e.frame : 0.f;
 		}
 
-		void NkEtalonnagePixelAppliquer(const NkColorGradingPixel &f, float32 px, float32 py, uint32 L, uint32 H,
+		void NkColorGradingApplyPixel(const NkColorGradingPixel &f, float32 px, float32 py, uint32 L, uint32 H,
 										float32 c[3]) {
 			if (!c || L == 0u || H == 0u)
 				return;
@@ -455,7 +455,7 @@ namespace nkentseu {
 		} // namespace
 
 		float32 NkGrainBruit(float32 px, float32 py) {
-			if (EtalonnageMutation()) // (contre-epreuve du banc : un seul tirage, un bruit uniforme et non
+			if (ColorGradingMutation()) // (contre-epreuve du banc : un seul tirage, un bruit uniforme et non
 									  // triangulaire)
 				return 2.f * GrainHachage(px, py) - 1.f;
 			return GrainHachage(px, py) + GrainHachage(px + 57.f, py + 113.f) - 1.f;
@@ -496,15 +496,15 @@ namespace nkentseu {
 			table.size = 0;
 			table.rgb.Clear();
 			for (uint32 c = 0; c < 3u; ++c) {
-				table.domaineMin[c] = 0.f;
-				table.domaineMax[c] = 1.f;
+				table.domainMin[c] = 0.f;
+				table.domainMax[c] = 1.f;
 			}
 			if (!text || n == 0) {
 				Write(error, nError, "texte vide");
 				return false;
 			}
 			uint32 size = 0;
-			usize attendus = 0, lus = 0;
+			usize expected = 0, readCount = 0;
 			NkVector<float32> values;
 			const char *p = text;
 			const char *end = text + n;
@@ -537,12 +537,12 @@ namespace nkentseu {
 						return false;
 					}
 					size = (uint32)t;
-					attendus = (usize)size * size * size * 3u;
-					values.Reserve(attendus);
+					expected = (usize)size * size * size * 3u;
+					values.Reserve(expected);
 					continue;
 				}
 				if (SameWord(word, nm, "DOMAIN_MIN") || SameWord(word, nm, "DOMAIN_MAX")) {
-					float32 *dst = SameWord(word, nm, "DOMAIN_MIN") ? table.domaineMin : table.domaineMax;
+					float32 *dst = SameWord(word, nm, "DOMAIN_MIN") ? table.domainMin : table.domainMax;
 					for (uint32 c = 0; c < 3u; ++c) {
 						const char *m2 = nullptr;
 						const usize n2 = NextWord(q, lineEnd, m2);
@@ -568,12 +568,12 @@ namespace nkentseu {
 						Write(error, nError, "une valeur illisible ou manquante");
 						return false;
 					}
-					if (lus >= attendus) {
+					if (readCount >= expected) {
 						Write(error, nError, "plus de valeurs que LUT_3D_SIZE^3");
 						return false;
 					}
 					values.PushBack(v);
-					++lus;
+					++readCount;
 				}
 				const char *m4 = nullptr;
 				if (NextWord(q, lineEnd, m4) != 0) {
@@ -581,19 +581,19 @@ namespace nkentseu {
 					return false;
 				}
 			}
-			if (size == 0 || lus != attendus) {
+			if (size == 0 || readCount != expected) {
 				Write(error, nError, size == 0 ? "LUT_3D_SIZE absente" : "moins de valeurs que LUT_3D_SIZE^3");
 				return false;
 			}
 			// le domaine ramene a [0, 1] (l'entree de Lire), les valeurs aussi
 			for (uint32 c = 0; c < 3u; ++c)
-				if (!(table.domaineMax[c] > table.domaineMin[c])) {
+				if (!(table.domainMax[c] > table.domainMin[c])) {
 					Write(error, nError, "DOMAIN_MAX doit depasser DOMAIN_MIN");
 					return false;
 				}
-			for (usize i = 0; i < attendus; ++i) {
+			for (usize i = 0; i < expected; ++i) {
 				const uint32 c = (uint32)(i % 3u);
-				values[i] = (values[i] - table.domaineMin[c]) / (table.domaineMax[c] - table.domaineMin[c]);
+				values[i] = (values[i] - table.domainMin[c]) / (table.domainMax[c] - table.domainMin[c]);
 			}
 			table.rgb = values;
 			table.size = size;
@@ -607,7 +607,7 @@ namespace nkentseu {
 			constexpr uint32 kNbPreregles = 4u;
 		} // namespace
 
-		uint32 NkEtalonnageNbPreregles() {
+		uint32 NkColorGradingPresetCount() {
 			return kNbPreregles;
 		}
 
@@ -615,7 +615,7 @@ namespace nkentseu {
 			return i < kNbPreregles ? kPreregles[i] : nullptr;
 		}
 
-		bool NkEtalonnagePreregle(const char *name, NkColorGrading &e) {
+		bool NkColorGradingPreset(const char *name, NkColorGrading &e) {
 			if (!name)
 				return false;
 			uint32 k = kNbPreregles;
@@ -633,9 +633,9 @@ namespace nkentseu {
 				return false;
 			e = NkColorGrading{};
 			if (k == 3u) { // (Rodolf, 03/12 : « je veux un style cinema hollywoodien »)
-				e.ombres = 1.f;
+				e.shadows = 1.f;
 				e.shadowsThreshold = 0.3f;
-				e.epaule = 0.25f;
+				e.shoulder = 0.25f;
 				e.sCurve = 0.3f;
 				e.chaudFroid = 0.6f;
 				e.grain = 0.12f;
@@ -681,7 +681,7 @@ namespace nkentseu {
 			for (usize i = 0; i < n; ++i)
 				name[i] = word[i];
 			name[n] = 0;
-			if (!NkEtalonnagePreregle(name, e)) {
+			if (!NkColorGradingPreset(name, e)) {
 				Write(error, nError, "preregle inconnu");
 				return false;
 			}
@@ -692,10 +692,10 @@ namespace nkentseu {
 			};
 
 			const Key keys[14] = {{"exposition", &e.exposition},  {"temperature", &e.temperature},
-								  {"teinte", &e.teinte},		  {"contraste", &e.contraste},
+								  {"teinte", &e.tint},		  {"contraste", &e.contraste},
 								  {"saturation", &e.saturation},  {"vibrance", &e.vibrance},
-								  {"ombres", &e.ombres},		  {"ombres_seuil", &e.shadowsThreshold},
-								  {"epaule", &e.epaule},		  {"courbe_s", &e.sCurve},
+								  {"ombres", &e.shadows},		  {"ombres_seuil", &e.shadowsThreshold},
+								  {"epaule", &e.shoulder},		  {"courbe_s", &e.sCurve},
 								  {"chaud_froid", &e.chaudFroid}, {"grain", &e.grain},
 								  {"vignette", &e.vignette},	  {"cadre", &e.frame}};
 			while ((n = NextWord(p, end, word)) != 0) {
@@ -720,12 +720,12 @@ namespace nkentseu {
 			return true;
 		}
 
-		int32 NkEtalonnageBancCinema(); // plus bas
+		int32 NkColorGradingCinemaBench(); // plus bas
 
-		int32 NkEtalonnageBanc() {
+		int32 NkColorGradingBench() {
 			int32 failures = 0;
 			NkPrintfOutput("[etalonnage-banc] contre-epreuve NK_ETALONNAGE_MUTATION : %s\n",
-						   EtalonnageMutation() ? "POSEE (saturation et courbe ignorees : le banc doit rougir)"
+						   ColorGradingMutation() ? "POSEE (saturation et courbe ignorees : le banc doit rougir)"
 												: "absente");
 			auto verdict = [&](bool ok, const char *what, float64 mesure, float64 expected) {
 				NkPrintfOutput("[etalonnage-banc] %-66s mesure %.7g attendu %.7g : %s\n", what, mesure, expected,
@@ -750,12 +750,12 @@ namespace nkentseu {
 				verdict(e.IsNeutral(), "defaut : neutre (rien n'est applique, le rendu reste au bit)",
 						e.IsNeutral() ? 1 : 0, 1);
 				NkColorGrading p;
-				bool neutreOk = NkEtalonnagePreregle("neutre", p) && p.IsNeutral();
+				bool neutreOk = NkColorGradingPreset("neutre", p) && p.IsNeutral();
 				verdict(neutreOk, "preregle « neutre » : neutre", neutreOk ? 1 : 0, 1);
-				bool autres = NkEtalonnagePreregle("archviz_chaude", p) && !p.IsNeutral() &&
-							  NkEtalonnagePreregle("crepuscule", p) && !p.IsNeutral();
-				verdict(autres, "preregles archviz_chaude, crepuscule : non neutres", autres ? 1 : 0, 1);
-				verdict(!NkEtalonnagePreregle("inconnu", p), "preregle inconnu : refuse", 1, 1);
+				bool others = NkColorGradingPreset("archviz_chaude", p) && !p.IsNeutral() &&
+							  NkColorGradingPreset("crepuscule", p) && !p.IsNeutral();
+				verdict(others, "preregles archviz_chaude, crepuscule : non neutres", others ? 1 : 0, 1);
+				verdict(!NkColorGradingPreset("inconnu", p), "preregle inconnu : refuse", 1, 1);
 			}
 			// (2) la cuisson neutre est l'identite
 			{
@@ -763,7 +763,7 @@ namespace nkentseu {
 				const uint32 n = 17u;
 				NkVector<float32> t;
 				t.Resize((usize)n * n * n * 4u);
-				const bool cuit = NkGradingBake(e, nullptr, n, t.Data());
+				const bool baked = NkGradingBake(e, nullptr, n, t.Data());
 				float32 worst = 0.f;
 				for (uint32 b = 0; b < n; ++b)
 					for (uint32 g = 0; g < n; ++g)
@@ -773,7 +773,7 @@ namespace nkentseu {
 							for (uint32 c = 0; c < 3u; ++c)
 								worst = Abs(o[c] - a[c]) > worst ? Abs(o[c] - a[c]) : worst;
 						}
-				verdict(cuit && worst <= 1e-5f, "cuisson neutre (17^3) = identite, pire ecart", (float64)worst, 0.0);
+				verdict(baked && worst <= 1e-5f, "cuisson neutre (17^3) = identite, pire ecart", (float64)worst, 0.0);
 				verdict(!NkGradingBake(e, nullptr, 1u, t.Data()) && !NkGradingBake(e, nullptr, 65u, t.Data()) &&
 							!NkGradingBake(e, nullptr, 8u, nullptr),
 						"cuisson : taille hors 2..64 ou sortie nulle refusees", 1, 1);
@@ -882,7 +882,7 @@ namespace nkentseu {
 			// entre eux
 			{
 				NkColorGrading e;
-				NkEtalonnagePreregle("archviz_chaude", e);
+				NkColorGradingPreset("archviz_chaude", e);
 				const uint32 n = 17u;
 				NkVector<float32> t;
 				t.Resize((usize)n * n * n * 4u);
@@ -924,7 +924,7 @@ namespace nkentseu {
 				NkVector<float32> t;
 				t.Resize((usize)n * n * n * 4u);
 				NkColorGrading neutre;
-				const bool cuit = NkGradingBake(neutre, nullptr, n, t.Data(), 1.f, true);
+				const bool baked = NkGradingBake(neutre, nullptr, n, t.Data(), 1.f, true);
 				float32 worst = 0.f, worstShadow = 0.f;
 				for (uint32 i = 0; i < 997u; ++i) {
 					// des couleurs de 0 a 1, serrees dans les ombres (x^3)
@@ -939,16 +939,16 @@ namespace nkentseu {
 							worstShadow = ec > worstShadow ? ec : worstShadow;
 					}
 				}
-				verdict(cuit && worst <= 3e-4f, "index racine, table neutre : l'identite (<= 3e-4, h^2 / 4)",
+				verdict(baked && worst <= 3e-4f, "index racine, table neutre : l'identite (<= 3e-4, h^2 / 4)",
 						(float64)worst, 3e-4);
-				verdict(cuit && worstShadow <= 3e-4f, "index racine, ombres (< 0,02) : l'identite (<= 3e-4)",
+				verdict(baked && worstShadow <= 3e-4f, "index racine, ombres (< 0,02) : l'identite (<= 3e-4)",
 						(float64)worstShadow, 3e-4);
 				// l'encodage gamma 2,2 (pp_tonemap sans chaine sRGB) : la table lue a la couleur encodee rend la
 				// couleur etalonnee encodee, calculee directement. Index = la couleur encodee (sans racine : NKCraft ne
 				// la prend que sur une couleur lineaire ; avec, 0,0133 : les noeuds des lumieres trop espaces)
 				NkColorGrading w;
-				NkEtalonnagePreregle("archviz_chaude", w);
-				const bool cuitG = NkGradingBake(w, nullptr, n, t.Data(), 2.2f, false);
+				NkColorGradingPreset("archviz_chaude", w);
+				const bool bakedG = NkGradingBake(w, nullptr, n, t.Data(), 2.2f, false);
 				float32 worstG = 0.f;
 				for (uint32 i = 1; i < 60u; ++i) {
 					const float32 lin[3] = {(float32)i / 60.f, (float32)((i * 7u) % 60u) / 60.f,
@@ -963,15 +963,15 @@ namespace nkentseu {
 						worstG = Abs(enc[k] - expected) > worstG ? Abs(enc[k] - expected) : worstG;
 					}
 				}
-				verdict(cuitG && worstG <= 0.01f, "encodage gamma 2,2 : table(encodee) = encode(etalonne) (<= 0,01)",
+				verdict(bakedG && worstG <= 0.01f, "encodage gamma 2,2 : table(encodee) = encode(etalonne) (<= 0,01)",
 						(float64)worstG, 0.01);
 				// (15/12/2026, A1-bis) la meme loi sous la vraie courbe sRGB (kNkOutputGammaSrgb). TEMOIN : la table
 				// cuite en puissance 2,2 et lue par une couleur sRGB doit s'en ecarter davantage (sinon ce critere ne
 				// verrait rien).
-				const bool cuitS = NkGradingBake(w, nullptr, n, t.Data(), kNkOutputGammaSrgb, false);
+				const bool bakedS = NkGradingBake(w, nullptr, n, t.Data(), kNkOutputGammaSrgb, false);
 				NkVector<float32> tP;
 				tP.Resize((usize)n * n * n * 4u);
-				const bool cuitP = NkGradingBake(w, nullptr, n, tP.Data(), 2.2f, false);
+				const bool bakedP = NkGradingBake(w, nullptr, n, tP.Data(), 2.2f, false);
 				float32 worstS = 0.f, worstP = 0.f;
 				for (uint32 i = 1; i < 60u; ++i) {
 					const float32 lin[3] = {(float32)i / 600.f, (float32)((i * 7u) % 60u) / 600.f,
@@ -988,10 +988,10 @@ namespace nkentseu {
 						worstP = Abs(encP[k] - expected) > worstP ? Abs(encP[k] - expected) : worstP;
 					}
 				}
-				verdict(cuitS && worstS <= 0.01f,
+				verdict(bakedS && worstS <= 0.01f,
 						"encodage sRGB vrai, ombres (< 0,1) : table(encodee) = encode(etalonne) (<= 0,01)",
 						(float64)worstS, 0.01);
-				verdict(cuitP && worstP > worstS, "temoin : la table en puissance lue en sRGB s'ecarte davantage",
+				verdict(bakedP && worstP > worstS, "temoin : la table en puissance lue en sRGB s'ecarte davantage",
 						(float64)worstP, (float64)worstS);
 				// le traceur final : neutre -> aucune table ; un preregle -> 33^3 ; « forcer » -> l'identite ; neutre
 				// de nouveau -> retiree (le rechargement) ; une avalanche de poses : la derniere compte
@@ -1031,13 +1031,13 @@ namespace nkentseu {
 				verdict(lastOne, "traceur : avalanche de 40 poses -> la derniere (le preregle) compte", lastOne ? 1 : 0,
 						1);
 				NkTracerGradingSet(neutre, nullptr);
-				const bool retiree = !NkTracerGradingCopy(tt, nt) && nt == 0u;
-				verdict(retiree, "traceur : avalanche de 40 poses puis neutre -> retiree", retiree ? 1 : 0, 1);
+				const bool removed = !NkTracerGradingCopy(tt, nt) && nt == 0u;
+				verdict(removed, "traceur : avalanche de 40 poses puis neutre -> retiree", removed ? 1 : 0, 1);
 			}
 			// (6) robustesse : NaN, infini, negatifs, la meme entree deux fois (sans etat)
 			{
 				NkColorGrading e;
-				NkEtalonnagePreregle("crepuscule", e);
+				NkColorGradingPreset("crepuscule", e);
 				volatile float32 zero = 0.f; // volatile : le NaN se fait a l'execution (aucune division constante)
 				const float32 nan0 = zero / zero;
 				float32 c[3] = {nan0, 1e30f, -5.f};
@@ -1116,7 +1116,7 @@ namespace nkentseu {
 				verdict(g1 == 0.4f && g2 == 1.f && g3 == 0.f, "grain du traceur : pose, borne a 1, negatif = 0", g2,
 						1.0);
 			}
-			failures += NkEtalonnageBancCinema();
+			failures += NkColorGradingCinemaBench();
 			NkPrintfOutput("[etalonnage-banc] FIN : %d echec(s)\n", (int)failures);
 			return failures;
 		}
@@ -1126,7 +1126,7 @@ namespace nkentseu {
 		// la contre-epreuve) ; puis le neutre et la lecture du texte au bit.
 		// ─────────────────────────────────────────────────
 		namespace {
-			float32 LumAff(const float32 c[3]) { // la luminance des valeurs affichees
+			float32 DisplayLuminance(const float32 c[3]) { // la luminance des valeurs affichees
 				return 0.2126f * Encoder(c[0]) + 0.7152f * Encoder(c[1]) + 0.0722f * Encoder(c[2]);
 			}
 
@@ -1137,7 +1137,7 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		int32 NkEtalonnageBancCinema() {
+		int32 NkColorGradingCinemaBench() {
 			int32 failures = 0;
 			auto verdict = [&](bool ok, const char *what, float64 mesure, const char *expected) {
 				NkPrintfOutput("[etalonnage-banc] cinema : %-58s mesure %.5g (%s) : %s\n", what, mesure, expected,
@@ -1146,7 +1146,7 @@ namespace nkentseu {
 					++failures;
 			};
 			NkColorGrading cin;
-			const bool lu = NkEtalonnagePreregle("cinema", cin);
+			const bool lu = NkColorGradingPreset("cinema", cin);
 			verdict(lu && !cin.IsNeutral() && !cin.PixelNeutre(), "preregle cinema : connu, non neutre", lu ? 1 : 0,
 					"1");
 			// les mesures : m[k] avec le preregle entier, mc[k] avec l'element k coupe
@@ -1154,7 +1154,7 @@ namespace nkentseu {
 			for (uint32 cut = 0; cut < 8u; ++cut) { // 0 : rien de coupe ; k + 1 : l'element k coupe
 				NkColorGrading e = cin;
 				e.frame = 2.39f;
-				float32 *fields[7] = {&e.ombres, &e.epaule, &e.sCurve, &e.chaudFroid, &e.grain, &e.vignette, &e.frame};
+				float32 *fields[7] = {&e.shadows, &e.shoulder, &e.sCurve, &e.chaudFroid, &e.grain, &e.vignette, &e.frame};
 				if (cut > 0u)
 					*fields[cut - 1u] = 0.f;
 				const bool expected = (cut == 0u); // les criteres de l'element coupe doivent rougir
@@ -1164,13 +1164,13 @@ namespace nkentseu {
 				// 2 epaule : le blanc affiche descend sous 0,97 (et reste au-dessus de 0,9)
 				float32 w[3];
 				(void)Grey(e, 1.f, w);
-				const float32 white = LumAff(w);
+				const float32 white = DisplayLuminance(w);
 				// 3 courbe en S : la pente affichee entre les gris affiches 0,60 et 0,70 (hors releve, hors epaule) >=
 				// 1,06
 				float32 a[3], b[3];
 				(void)Grey(e, Decoder(0.60f), a);
 				(void)Grey(e, Decoder(0.70f), b);
-				const float32 pente = (LumAff(b) - LumAff(a)) / 0.1f;
+				const float32 pente = (DisplayLuminance(b) - DisplayLuminance(a)) / 0.1f;
 				// 4 chaud-froid : un gris clair (affiche 0,85) vire a l'ambre, un gris d'ombre (0,35) au bleu-vert (>=
 				// 0,02)
 				float32 hc[3], oc[3];
@@ -1187,13 +1187,13 @@ namespace nkentseu {
 				float64 s = 0.0, s2 = 0.0;
 				uint32 nGrain = 0u, blackLines = 0u;
 				bool stable = true;
-				float32 centre = 0.f, corner = 0.f;
+				float32 center = 0.f, corner = 0.f;
 				for (uint32 y = 0; y < H; ++y) {
 					bool noire = true;
 					for (uint32 x = 0; x < L; ++x) {
 						float32 c[3] = {0.18f, 0.18f, 0.18f}, c2[3] = {0.18f, 0.18f, 0.18f};
-						NkEtalonnagePixelAppliquer(f, (float32)x, (float32)y, L, H, c);
-						NkEtalonnagePixelAppliquer(f, (float32)x, (float32)y, L, H, c2); // « l'image suivante »
+						NkColorGradingApplyPixel(f, (float32)x, (float32)y, L, H, c);
+						NkColorGradingApplyPixel(f, (float32)x, (float32)y, L, H, c2); // « l'image suivante »
 						stable = stable && c[0] == c2[0] && c[1] == c2[1] && c[2] == c2[2];
 						noire = noire && c[1] == 0.f;
 						if (y >= 60u && y < 76u && x >= 100u && x < 140u) { // le centre : le grain seul y agit (d ~ 0)
@@ -1209,14 +1209,14 @@ namespace nkentseu {
 					NkColorGradingPixel fv = f;
 					fv.grain = 0.f;
 					float32 cc[3] = {0.18f, 0.18f, 0.18f}, cb[3] = {0.18f, 0.18f, 0.18f};
-					NkEtalonnagePixelAppliquer(fv, (float32)(L / 2u), (float32)(H / 2u), L, H, cc);
-					NkEtalonnagePixelAppliquer(fv, 0.f, 20.f, L, H, cb); // le bord gauche, dans l'image utile
-					centre = cc[1];
+					NkColorGradingApplyPixel(fv, (float32)(L / 2u), (float32)(H / 2u), L, H, cc);
+					NkColorGradingApplyPixel(fv, 0.f, 20.f, L, H, cb); // le bord gauche, dans l'image utile
+					center = cc[1];
 					corner = cb[1];
 				}
 				const float64 moy = s / (float64)nGrain;
 				const float32 et = math::NkSqrt((float32)(s2 / (float64)nGrain - moy * moy));
-				const float32 vign = centre > 0.f ? corner / centre : 0.f;
+				const float32 vign = center > 0.f ? corner / center : 0.f;
 				const bool ok[7] = {r >= 1.4f,
 									white < 0.97f && white > 0.9f,
 									pente >= 1.06f,
@@ -1224,7 +1224,7 @@ namespace nkentseu {
 									et >= 0.004f && et <= 0.03f && stable,
 									vign <= 0.92f && vign >= 0.6f,
 									blackLines == H - hu};
-				const float64 mes[7] = {r, white, pente, ambre < blue ? ambre : blue, et, vign, (float64)blackLines};
+				const float64 measure[7] = {r, white, pente, ambre < blue ? ambre : blue, et, vign, (float64)blackLines};
 				const char *bornes[7] = {
 					">= 1,4",		"]0,9 ; 0,97[", ">= 1,06", "ambre et bleu >= 0,02", "[0,004 ; 0,03] et stable",
 					"[0,6 ; 0,92]", "= 35"};
@@ -1239,14 +1239,14 @@ namespace nkentseu {
 					for (const char *q = names[k]; *q && i + 1 < sizeof(what); ++q)
 						what[i++] = *q;
 					what[i] = 0;
-					verdict(ok[k] == expected, what, mes[k], cut == 0u ? bornes[k] : "doit sortir des bornes");
+					verdict(ok[k] == expected, what, measure[k], cut == 0u ? bornes[k] : "doit sortir des bornes");
 				}
 			}
 			// AU BIT : le neutre, la lecture du texte, le grain seul au pixel
 			NkColorGrading n0;
 			verdict(n0.IsNeutral() && n0.PixelNeutre(), "neutre par defaut (couleur et pixel)", 1, "1");
 			NkColorGrading p1, p2;
-			bool sameOnes = NkEtalonnagePreregle("archviz_chaude", p1) && NkGradingReadText("archviz_chaude", p2);
+			bool sameOnes = NkColorGradingPreset("archviz_chaude", p1) && NkGradingReadText("archviz_chaude", p2);
 			const float32 essais[4][3] = {
 				{0.02f, 0.05f, 0.1f}, {0.18f, 0.18f, 0.18f}, {0.6f, 0.3f, 0.1f}, {0.9f, 0.95f, 1.f}};
 			for (uint32 k = 0; k < 4u; ++k) {
@@ -1259,8 +1259,8 @@ namespace nkentseu {
 			verdict(sameOnes, "texte « archviz_chaude » = le preregle, au bit", sameOnes ? 1 : 0, "1");
 			NkColorGrading t1;
 			const bool tl = NkGradingReadText("cinema ombres=1.85 cadre=2.39 grain=0", t1);
-			verdict(tl && t1.ombres == 1.85f && t1.frame == 2.39f && t1.grain == 0.f && t1.epaule == cin.epaule,
-					"texte « cinema ombres=1.85 cadre=2.39 grain=0 » lu", t1.ombres, "1,85");
+			verdict(tl && t1.shadows == 1.85f && t1.frame == 2.39f && t1.grain == 0.f && t1.shoulder == cin.shoulder,
+					"texte « cinema ombres=1.85 cadre=2.39 grain=0 » lu", t1.shadows, "1,85");
 			NkColorGrading t2;
 			const bool refusal = !NkGradingReadText("cinema inconnu=1", t2) && t2.IsNeutral() &&
 								 !NkGradingReadText("cinema ombres=abc", t2) && !NkGradingReadText("hollywood", t2);
@@ -1270,7 +1270,7 @@ namespace nkentseu {
 			g.grain = 0.37f;
 			for (uint32 k = 0; k < 64u; ++k) {
 				float32 c1[3] = {0.3f, 0.2f, 0.1f}, c2[3] = {0.3f, 0.2f, 0.1f};
-				NkEtalonnagePixelAppliquer(g, (float32)(k * 7u), (float32)k, 640u, 480u, c1);
+				NkColorGradingApplyPixel(g, (float32)(k * 7u), (float32)k, 640u, 480u, c1);
 				NkGrainFilm((float32)(k * 7u), (float32)k, 0.37f, c2);
 				grainBit = grainBit && c1[0] == c2[0] && c1[1] == c2[1] && c1[2] == c2[2];
 			}
@@ -1281,7 +1281,7 @@ namespace nkentseu {
 			tab.Resize((usize)kNkGradingSize * kNkGradingSize * kNkGradingSize * 4u);
 			float32 worst = 0.f;
 			NkColorGrading cour = cin;
-			cour.ombres = 1.85f;
+			cour.shadows = 1.85f;
 			if (NkGradingBake(cour, nullptr, kNkGradingSize, tab.Data(), 1.f, true))
 				for (uint32 i = 0; i < 40u; ++i) {
 					const float32 v = 0.002f + 0.998f * (float32)i * (float32)i / 1521.f;

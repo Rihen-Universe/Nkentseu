@@ -32,7 +32,7 @@ namespace nkentseu {
 	namespace renderer {
 		namespace {
 
-			void Dire(char *out, uint32 cap, const char *fmt, ...) {
+			void Say(char *out, uint32 cap, const char *fmt, ...) {
 				if (!out || cap == 0u) {
 					return;
 				}
@@ -145,7 +145,7 @@ namespace nkentseu {
 				return V3(a.x + b.x, a.y + b.y, a.z + b.z);
 			}
 
-			NkVec3f Moins(const NkVec3f &a, const NkVec3f &b) {
+			NkVec3f Subtract(const NkVec3f &a, const NkVec3f &b) {
 				return V3(a.x - b.x, a.y - b.y, a.z - b.z);
 			}
 
@@ -176,41 +176,41 @@ namespace nkentseu {
 			// (lot 6) Le raccord fondu, calcule en DOUBLE : en float32, le gradient par
 			// differences centrees portait un bruit de 1e-4 qui, sur un pas de Newton de
 			// 0,02, cassait la symetrie G/D (1,4e-5 a 6e-5 mesures, cible 1e-6).
-			struct D3 {
+			struct NkD3 {
 					float64 x = 0.0;
 					float64 y = 0.0;
 					float64 z = 0.0;
 			};
 
-			D3 Dd(float64 x, float64 y, float64 z) {
-				D3 v;
+			NkD3 Dd(float64 x, float64 y, float64 z) {
+				NkD3 v;
 				v.x = x;
 				v.y = y;
 				v.z = z;
 				return v;
 			}
 
-			D3 Dd(const NkVec3f &a) {
+			NkD3 Dd(const NkVec3f &a) {
 				return Dd((float64)a.x, (float64)a.y, (float64)a.z);
 			}
 
-			D3 DPlus(const D3 &a, const D3 &b) {
+			NkD3 DPlus(const NkD3 &a, const NkD3 &b) {
 				return Dd(a.x + b.x, a.y + b.y, a.z + b.z);
 			}
 
-			D3 DMoins(const D3 &a, const D3 &b) {
+			NkD3 NegativeD(const NkD3 &a, const NkD3 &b) {
 				return Dd(a.x - b.x, a.y - b.y, a.z - b.z);
 			}
 
-			D3 DTimes(const D3 &a, float64 k) {
+			NkD3 DTimes(const NkD3 &a, float64 k) {
 				return Dd(a.x * k, a.y * k, a.z * k);
 			}
 
-			float64 DScal(const D3 &a, const D3 &b) {
+			float64 DScal(const NkD3 &a, const NkD3 &b) {
 				return a.x * b.x + a.y * b.y + a.z * b.z;
 			}
 
-			float64 DNorme(const D3 &a) {
+			float64 DNorme(const NkD3 &a) {
 				return math::NkSqrt(DScal(a, a));
 			}
 
@@ -218,14 +218,14 @@ namespace nkentseu {
 			// NkR32Section au point le plus proche de l'axe, bouts arrondis ; le rayon dans
 			// la direction (u, v) est celui de l'ellipse.
 			float64 DistanceTubeRaccord(const NkR32Document &doc, const NkVector<NkR32Frame> &reps, uint32 b,
-										const D3 &p) {
+										const NkD3 &p) {
 				const NkR32Frame &r = reps[b];
-				const D3 axe = Dd(Unitaire(r.axe));
-				const D3 root = Dd(r.root);
+				const NkD3 axis = Dd(Unitaire(r.axis));
+				const NkD3 root = Dd(r.root);
 				const float64 L = (float64)r.length;
-				float64 t = DScal(DMoins(p, root), axe);
+				float64 t = DScal(NegativeD(p, root), axis);
 				t = t < 0.0 ? 0.0 : (t > L ? L : t);
-				const D3 q = DMoins(p, DPlus(root, DTimes(axe, t)));
+				const NkD3 q = NegativeD(p, DPlus(root, DTimes(axis, t)));
 				float32 A = 0.f;
 				float32 B = 0.f;
 				NkR32Section(doc.os[b], L > 0.0 ? (float32)(t / L) : 0.f, A, B);
@@ -244,10 +244,10 @@ namespace nkentseu {
 			}
 
 			/** @brief Une jonction pour le raccord : l'os porteur, ses enfants, la boule du cube. */
-			struct SeamJunction {
+			struct NkSeamJunction {
 					uint32 os[8] = {0u};
 					uint32 n = 0u;
-					D3 centre;
+					NkD3 center;
 					float64 R = 0.0;
 					float64 k = 0.0;
 			};
@@ -260,14 +260,14 @@ namespace nkentseu {
 			 *        `melange` rend le facteur h des deux plus petites distances (1 au
 			 *        creux, 0 la ou l'union lisse egale l'union dure).
 			 */
-			float64 BlendField(const NkR32Document &doc, const NkVector<NkR32Frame> &reps, const SeamJunction &j,
-							   const D3 &p, float64 *blend) {
+			float64 BlendField(const NkR32Document &doc, const NkVector<NkR32Frame> &reps, const NkSeamJunction &j,
+							   const NkD3 &p, float64 *blend) {
 				float64 d[9];
 				uint32 n = 0u;
 				// ESSAYE ET RETIRE (lot 7, 23/12) : sans la boule (les tubes seuls, union ronde) ; pli
 				// quadrupede / lezard / muscle / oreilles et volume du quadrupede : f = 1 ->
 				// 46,2 / 33,6 / 68,5 / 61,9, x 1,043 ; f = 2 -> 38,0 / 42,6 / 41,4 / 44,6, x 1,197.
-				d[n++] = DNorme(DMoins(p, j.centre)) - j.R;
+				d[n++] = DNorme(NegativeD(p, j.center)) - j.R;
 				for (uint32 i = 0u; i < j.n; ++i) {
 					d[n++] = DistanceTubeRaccord(doc, reps, j.os[i], p);
 				}
@@ -316,7 +316,7 @@ namespace nkentseu {
 					int32 arc = -1;
 					/** Position le long de l'arc : 0 au debut (cote parent), 0,5 au joint, 1 a la fin. */
 					float32 u = 0.f;
-					uint32 premier = 0u; // indice du sommet j = 0
+					uint32 first = 0u; // indice du sommet j = 0
 			};
 
 			// L'ARC DE CONGE d'un joint (04 §5.1, la reponse du tuyau cintre). La ligne
@@ -327,7 +327,7 @@ namespace nkentseu {
 			// bissecteur (rapport de cotes 4,05 sur la cheville de la patte de
 			// validation) n'existe plus.
 			struct NkCreatureFillet {
-					bool existe = false;
+					bool exists = false;
 					/** Joint deja droit (theta ~ 0) : le troncon est un segment. */
 					bool right = true;
 					uint32 p = 0u;
@@ -343,7 +343,7 @@ namespace nkentseu {
 					NkVec3f aP{};
 					NkVec3f aC{};
 					NkVec3f nP{};
-					NkVec3f axe{};
+					NkVec3f axis{};
 					NkVec3f S{};
 					NkVec3f E{};
 					NkVec3f O{};
@@ -352,8 +352,8 @@ namespace nkentseu {
 			// Le pas le long d'un os : celui de la densite si elle est donnee, sinon le
 			// pas AUTOUR de l'os au milieu (perimetre approche / M) -- des quads carres.
 			float32 PasDe(const NkR32Document &doc, const NkR32Bone &o) {
-				if (doc.densite > 0.f) {
-					return 1.f / doc.densite;
+				if (doc.density > 0.f) {
+					return 1.f / doc.density;
 				}
 				float32 a = 0.f;
 				float32 b = 0.f;
@@ -362,7 +362,7 @@ namespace nkentseu {
 				return perimetre / (float32)doc.anneaux;
 			}
 
-			void PushVertex(NkVector<NkVertex3D> &sommets, NkVector<NkR32VertexAddress> &adresses, const NkVec3f &p,
+			void PushVertex(NkVector<NkVertex3D> &vertices, NkVector<NkR32VertexAddress> &adresses, const NkVec3f &p,
 							const NkVec3f &n, const NkVec3f &t, float32 u, float32 v,
 							const NkR32VertexAddress &address) {
 				NkVertex3D x{};
@@ -372,7 +372,7 @@ namespace nkentseu {
 				x.uv = NkVec2f{u, v};
 				x.uv2 = NkVec2f{u, v};
 				x.color = 0xFFFFFFFFu;
-				sommets.PushBack(x);
+				vertices.PushBack(x);
 				adresses.PushBack(address);
 			}
 
@@ -389,7 +389,7 @@ namespace nkentseu {
 			// au lieu de 38,8 et 43,9) ; lisse : 51,9 / 49,7 / 77,3 / 65,3 ; 180 lisse : 41,0 /
 			// 49,5 / 73,9 / 62,0. La meilleure des deux voies, mais AUCUNE cible tenue : le
 			// defaut reste celui du lot 7 (120 deg, lineaire).
-			struct ArcG2a {
+			struct NkArcG2a {
 					float32 a1;
 					bool lisse;
 			};
@@ -406,8 +406,8 @@ namespace nkentseu {
 				return v;
 			}
 
-			ArcG2a ReadArcG2a(uint32 mute) {
-				ArcG2a a;
+			NkArcG2a ReadArcG2a(uint32 mute) {
+				NkArcG2a a;
 				a.a1 = 2.0943951f; // 120 deg
 				a.lisse = false;
 				if (mute == 9u) {
@@ -463,7 +463,7 @@ namespace nkentseu {
 			// 157,2, 6 rouges ; 1 bande : le pli passe dans les tubes (122,3) ; 5 bandes : 101,6.
 			// Greffe 2 (membres) : 24 rouges, lezard 126,2, volume x 0,95. Aucune cible atteinte :
 			// le levier reste ETEINT, le defaut reste le cube du lot 7.
-			uint32 NiveauGreffe(uint32 mute) {
+			uint32 GraftLevel(uint32 mute) {
 				if (mute == 9u) {
 					return 0u;
 				}
@@ -529,7 +529,7 @@ namespace nkentseu {
 			// 57,1 / 54,9 ; 8 passes : 37,6 / 27,3 / 57,1 / 54,8. Le muscle gagne 13,6 degres et le garrot 3,
 			// MAIS la nuque perd 12 (garde des oreilles rouge, `tete` 54,9 > 43,5) : levier ETEINT. Piste
 			// suivante : un nombre de passes par jonction (la tete aux oreilles n'en veut pas).
-			uint32 PassesEtaleRaccord(uint32 mute) {
+			uint32 BlendSpreadPasses(uint32 mute) {
 				if (mute == 9u) {
 					return 0u;
 				}
@@ -563,7 +563,7 @@ namespace nkentseu {
 			// (25/12/2026, plus tard) PASSAGE AU DEFAUT accepte par le coordinateur : absent vaut
 			// maintenant 2,5 (et 8 passes) ; NK_G2A_RACCORD_ETALE_LAME=0 rend l'etalement a toutes les
 			// jonctions, NK_G2A_RACCORD_ETALE=0 l'ancien defaut sans etalement.
-			bool JunctionCarriesBlade(const NkR32Document &doc, const SeamJunction &j, float32 rapport) {
+			bool JunctionCarriesBlade(const NkR32Document &doc, const NkSeamJunction &j, float32 rapport) {
 				if (rapport <= 0.f) {
 					return false;
 				}
@@ -574,8 +574,8 @@ namespace nkentseu {
 						float32 b = 0.f;
 						NkR32Section(doc.os[j.os[i]], 0.25f * (float32)k, a, b);
 						const float32 small = a < b ? a : b;
-						const float32 grand = a < b ? b : a;
-						if (small > 1e-9f && grand >= rapport * small) {
+						const float32 large = a < b ? b : a;
+						if (small > 1e-9f && large >= rapport * small) {
 							return true;
 						}
 					}
@@ -584,16 +584,16 @@ namespace nkentseu {
 			}
 
 			// Le volume signe d'un maillage de polygones (eventail depuis le premier sommet).
-			float64 VolumePolygones(const NkVector<NkVec3f> &p, const NkVector<uint32> &boucles,
+			float64 VolumePolygones(const NkVector<NkVec3f> &p, const NkVector<uint32> &loops,
 									const NkVector<uint32> &begin) {
 				float64 v = 0.0;
 				for (uint32 f = 0u; f + 1u < (uint32)begin.Size(); ++f) {
 					const uint32 d0 = begin[f];
 					const uint32 n = begin[f + 1u] - d0;
-					const NkVec3f &a = p[boucles[d0]];
+					const NkVec3f &a = p[loops[d0]];
 					for (uint32 k = 1u; k + 1u < n; ++k) {
-						const NkVec3f &b = p[boucles[d0 + k]];
-						const NkVec3f &c = p[boucles[d0 + k + 1u]];
+						const NkVec3f &b = p[loops[d0 + k]];
+						const NkVec3f &c = p[loops[d0 + k + 1u]];
 						v += ((float64)a.x * ((float64)b.y * c.z - (float64)b.z * c.y) +
 							  (float64)a.y * ((float64)b.z * c.x - (float64)b.x * c.z) +
 							  (float64)a.z * ((float64)b.x * c.y - (float64)b.y * c.x)) /
@@ -642,7 +642,7 @@ namespace nkentseu {
 				return e && e[0] == '1';
 			}
 
-			float32 ArcWeightsG2a(float32 cosinus, const ArcG2a &shape) {
+			float32 ArcWeightsG2a(float32 cosinus, const NkArcG2a &shape) {
 				const float32 c = cosinus > 1.f ? 1.f : (cosinus < -1.f ? -1.f : cosinus);
 				const float32 arc = math::NkAcos(c);
 				const float32 a0 = 0.9553166f; // 54.74 deg
@@ -659,21 +659,21 @@ namespace nkentseu {
 			}
 
 			// Rotation de v autour de l'axe UNITAIRE `axe` (Rodrigues).
-			NkVec3f Tourner(const NkVec3f &v, const NkVec3f &axe, float32 angle) {
+			NkVec3f Rotate(const NkVec3f &v, const NkVec3f &axis, float32 angle) {
 				const float32 c = std::cos(angle);
 				const float32 sn = std::sin(angle);
-				return Plus(Plus(Times(v, c), Times(Vect(axe, v), sn)), Times(axe, Scal(axe, v) * (1.f - c)));
+				return Plus(Plus(Times(v, c), Times(Vect(axis, v), sn)), Times(axis, Scal(axis, v) * (1.f - c)));
 			}
 
 			// Centre, tangente et rotation de l'arc de conge au parametre u (0..1).
-			NkVec3f CentreConge(const NkCreatureFillet &cg, float32 u, NkVec3f &tangente) {
+			NkVec3f FilletCenter(const NkCreatureFillet &cg, float32 u, NkVec3f &tangente) {
 				if (cg.right) {
 					tangente = cg.aP;
-					return Plus(cg.S, Times(Moins(cg.E, cg.S), u));
+					return Plus(cg.S, Times(Subtract(cg.E, cg.S), u));
 				}
 				const float32 phi = cg.theta * u;
 				tangente = Plus(Times(cg.aP, std::cos(phi)), Times(cg.nP, std::sin(phi)));
-				return Plus(cg.O, Times(Moins(Times(cg.aP, std::sin(phi)), Times(cg.nP, std::cos(phi))), cg.R));
+				return Plus(cg.O, Times(Subtract(Times(cg.aP, std::sin(phi)), Times(cg.nP, std::cos(phi))), cg.R));
 			}
 
 			/**
@@ -691,21 +691,21 @@ namespace nkentseu {
 			 * (M = 16) : le milieu des cotes porte deja un sommet, rien ne change.
 			 * Contre-epreuve : NK_G2A_MUTE=5 (pas de rotation).
 			 */
-			void RepereCube(const NkR32Frame &rp, uint32 nG, NkVec3f &e1, NkVec3f &e2) {
+			void CubeFrame(const NkR32Frame &rp, uint32 nG, NkVec3f &e1, NkVec3f &e2) {
 				e1 = rp.e1;
 				e2 = rp.e2;
 				if ((nG & 1u) == 0u || MutationG2a() == 5u) {
 					return;
 				}
 				const float32 eps = 1e-6f;
-				const bool axeMedian = (rp.root.x < eps && rp.root.x > -eps) && (rp.axe.x < eps && rp.axe.x > -eps);
-				const bool repereMedian = (rp.e1.x < eps && rp.e1.x > -eps) || (rp.e2.x < eps && rp.e2.x > -eps);
-				if (!axeMedian || !repereMedian) {
+				const bool medianAxis = (rp.root.x < eps && rp.root.x > -eps) && (rp.axis.x < eps && rp.axis.x > -eps);
+				const bool medianFrame = (rp.e1.x < eps && rp.e1.x > -eps) || (rp.e2.x < eps && rp.e2.x > -eps);
+				if (!medianAxis || !medianFrame) {
 					return;
 				}
 				const float32 c = 0.70710678f;
 				e1 = Plus(Times(rp.e1, c), Times(rp.e2, c));
-				e2 = Moins(Times(rp.e2, c), Times(rp.e1, c));
+				e2 = Subtract(Times(rp.e2, c), Times(rp.e1, c));
 			}
 
 			/**
@@ -747,38 +747,38 @@ namespace nkentseu {
 		// IMPLEMENTATIONS
 		// ============================================================
 
-		bool NkCreatureBuildSkin(const NkR32Document &doc, NkR32Skin &out, char *pourquoi, uint32 cap) {
-			out.maillage.Clear();
+		bool NkCreatureBuildSkin(const NkR32Document &doc, NkR32Skin &out, char *why, uint32 cap) {
+			out.mesh.Clear();
 			out.adresses.Clear();
-			out.sommets.Clear();
+			out.vertices.Clear();
 			out.os = doc.os;
 			const uint32 M = doc.anneaux;
 			if (M < 4u || (M % 2u) != 0u) {
-				Dire(pourquoi, cap, "anneaux = %u : il faut un nombre PAIR et au moins 4 (04 §5.4)", M);
+				Say(why, cap, "anneaux = %u : il faut un nombre PAIR et au moins 4 (04 §5.4)", M);
 				return false;
 			}
-			if (doc.boucles != 3u) {
-				Dire(pourquoi, cap, "boucles_articulation = %u : G1 ne construit que 3 boucles par articulation",
-					 doc.boucles);
+			if (doc.loops != 3u) {
+				Say(why, cap, "boucles_articulation = %u : G1 ne construit que 3 boucles par articulation",
+					 doc.loops);
 				return false;
 			}
 			if (doc.os.Empty()) {
-				Dire(pourquoi, cap, "aucun os : pas de peau");
+				Say(why, cap, "aucun os : pas de peau");
 				return false;
 			}
 			NkVector<NkR32Frame> reps;
-			if (!NkR32CalculerReperes(doc, reps, pourquoi, cap)) {
+			if (!NkR32ComputeFrames(doc, reps, why, cap)) {
 				return false;
 			}
 			const uint32 nOs = (uint32)doc.os.Size();
 
 			// ── 1. LES CHAINES : un os ne porte qu'un os (sinon : jonction, G2) ──
-			NkVector<int32> enfant;
+			NkVector<int32> child;
 			NkVector<int32> parent;
-			enfant.Resize(nOs);
+			child.Resize(nOs);
 			parent.Resize(nOs);
 			for (uint32 i = 0u; i < nOs; ++i) {
-				enfant[i] = -1;
+				child[i] = -1;
 				parent[i] = doc.Find(doc.os[i].parent);
 			}
 			// G1 (29/09) refusait tout embranchement, nomme :
@@ -787,14 +787,14 @@ namespace nkentseu {
 			// G2a (23/12) le construit : un os qui porte PLUSIEURS os finit sur une
 			// JONCTION EN CUBE (voir « 5b »), et chaque enfant commence une chaine neuve.
 			// `enfant[p]` ne vaut donc que pour un enfant UNIQUE (la chaine continue).
-			NkVector<uint32> nEnfants;
-			nEnfants.Resize(nOs);
+			NkVector<uint32> childCount;
+			childCount.Resize(nOs);
 			for (uint32 i = 0u; i < nOs; ++i) {
-				nEnfants[i] = 0u;
+				childCount[i] = 0u;
 			}
 			for (uint32 i = 0u; i < nOs; ++i) {
 				if (parent[i] >= 0) {
-					++nEnfants[(uint32)parent[i]];
+					++childCount[(uint32)parent[i]];
 				}
 			}
 			// (lot 10) LES GREFFES : choisies sur le compte d'origine, puis retirees du compte
@@ -804,21 +804,21 @@ namespace nkentseu {
 			for (uint32 i = 0u; i < nOs; ++i) {
 				greffe[i] = 0u;
 			}
-			const uint32 niveauGreffe = NiveauGreffe(MutationG2a());
-			if (niveauGreffe > 0u) {
+			const uint32 graftLevel = GraftLevel(MutationG2a());
+			if (graftLevel > 0u) {
 				for (uint32 i = 0u; i < nOs; ++i) {
-					if (parent[i] < 0 || nEnfants[(uint32)parent[i]] < 2u) {
+					if (parent[i] < 0 || childCount[(uint32)parent[i]] < 2u) {
 						continue;
 					}
 					const uint32 p = (uint32)parent[i];
-					const bool membre = Scal(Unitaire(reps[i].axe), Unitaire(reps[p].axe)) < 0.7071f;
-					if (IsBlade(doc.os[i]) || (niveauGreffe >= 2u && membre)) {
+					const bool limb = Scal(Unitaire(reps[i].axis), Unitaire(reps[p].axis)) < 0.7071f;
+					if (IsBlade(doc.os[i]) || (graftLevel >= 2u && limb)) {
 						greffe[i] = 1u;
 					}
 				}
 				for (uint32 i = 0u; i < nOs; ++i) {
 					if (greffe[i]) {
-						--nEnfants[(uint32)parent[i]];
+						--childCount[(uint32)parent[i]];
 					}
 				}
 			}
@@ -828,17 +828,17 @@ namespace nkentseu {
 					continue;
 				}
 				const uint32 p = (uint32)parent[i];
-				if (nEnfants[p] >= 2u) {
+				if (childCount[p] >= 2u) {
 					aJonction = true;
 					continue;
 				}
-				enfant[p] = (int32)i;
+				child[p] = (int32)i;
 			}
 			for (uint32 i = 0u; i < nOs; ++i) {
 				aJonction = aJonction || greffe[i] != 0u;
 			}
 			if (aJonction && (M % 4u) != 0u) {
-				Dire(pourquoi, cap,
+				Say(why, cap,
 					 "anneaux = %u : la jonction en cube (G2a) exige un multiple de 4 (le bord d'une face du cube, "
 					 "une grille n x n, fait 4 n sommets, comme l'anneau) ; FEQ (G2) levera cette limite",
 					 M);
@@ -863,12 +863,12 @@ namespace nkentseu {
 				sEntry[i] = 1.f;
 			}
 			for (uint32 p = 0u; p < nOs; ++p) {
-				if (nEnfants[p] < 2u) {
+				if (childCount[p] < 2u) {
 					continue;
 				}
-				if (nEnfants[p] > 5u) {
-					Dire(pourquoi, cap, "la jonction `%s` porte %u os : le cube n'a que 5 faces libres (FEQ, G2)",
-						 doc.os[p].name, nEnfants[p]);
+				if (childCount[p] > 5u) {
+					Say(why, cap, "la jonction `%s` porte %u os : le cube n'a que 5 faces libres (FEQ, G2)",
+						 doc.os[p].name, childCount[p]);
 					return false;
 				}
 				const NkR32Frame &rp = reps[p];
@@ -876,8 +876,8 @@ namespace nkentseu {
 				// Ancienne ligne : {rp.e1, -rp.e1, rp.e2, -rp.e2, rp.axe, -rp.axe}.
 				NkVec3f c1;
 				NkVec3f c2;
-				RepereCube(rp, doc.anneaux / 4u, c1, c2);
-				const NkVec3f normales[6] = {c1, Times(c1, -1.f), c2, Times(c2, -1.f), rp.axe, Times(rp.axe, -1.f)};
+				CubeFrame(rp, doc.anneaux / 4u, c1, c2);
+				const NkVec3f normals[6] = {c1, Times(c1, -1.f), c2, Times(c2, -1.f), rp.axis, Times(rp.axis, -1.f)};
 				bool socket[6] = {false, false, false, false, false, true}; // 5 = -axe : le parent
 				float32 a1 = 0.f;
 				float32 b1 = 0.f;
@@ -893,7 +893,7 @@ namespace nkentseu {
 				const float32 pasP = PasDe(doc, doc.os[p]);
 				const float32 dP = 0.75f * R + 0.5f * pasP;
 				if (dP > 0.6f * doc.os[p].length) {
-					Dire(pourquoi, cap,
+					Say(why, cap,
 						 "l'os `%s` (longueur %.3f) est trop court pour sa jonction (%.3f, au plus 60 %%)",
 						 doc.os[p].name, (double)doc.os[p].length, (double)dP);
 					return false;
@@ -906,14 +906,14 @@ namespace nkentseu {
 					int32 bestOne = -1;
 					float32 bestCos = -2.f;
 					for (int32 f = 0; f < 6; ++f) {
-						const float32 d = Scal(normales[f], reps[c].axe);
+						const float32 d = Scal(normals[f], reps[c].axis);
 						if (d > bestCos) {
 							bestCos = d;
 							bestOne = f;
 						}
 					}
 					if (socket[bestOne]) {
-						Dire(pourquoi, cap,
+						Say(why, cap,
 							 "la jonction `%s` : `%s` vise une face du cube deja prise (le parent ou un frere) ; "
 							 "FEQ (G2) departagera les branches voisines",
 							 doc.os[p].name, doc.os[c].name);
@@ -931,13 +931,13 @@ namespace nkentseu {
 					// pas de plus : l'epaule du quadrupede (0,34) est refusee (60 % de l'os).
 					// Ancien : 0,75 R / cos + 0,5 pas. Contre-epreuve : NK_G2A_MUTE=7.
 					// Un MEMBRE : une branche qui part de cote (plus de 45 deg de l'axe du parent).
-					const bool membre = Scal(Unitaire(reps[c].axe), Unitaire(rp.axe)) < 0.7071f;
-					const bool levier75 = OutputLever75() && membre;
+					const bool limb = Scal(Unitaire(reps[c].axis), Unitaire(rp.axis)) < 0.7071f;
+					const bool levier75 = OutputLever75() && limb;
 					const float32 outputStep = levier75 ? 1.5f : (MutationG2a() == 7u ? 0.5f : 1.0f);
 					const float32 dC = 0.75f * R / cosF + outputStep * PasDe(doc, doc.os[c]);
 					const float32 partMax = levier75 ? 0.75f : 0.6f;
 					if (dC > partMax * doc.os[c].length) {
-						Dire(pourquoi, cap,
+						Say(why, cap,
 							 "l'os `%s` (longueur %.3f) est trop court pour sortir de la jonction `%s` (%.3f, au plus "
 							 "%.0f %%)",
 							 doc.os[c].name, (double)doc.os[c].length, doc.os[p].name, (double)dC,
@@ -960,7 +960,7 @@ namespace nkentseu {
 				float32 sa = 0.f;
 				float32 sb = 0.f;
 				NkR32Section(doc.os[p], 1.f, sa, sb);
-				const NkVec3f dc = Unitaire(reps[c].axe);
+				const NkVec3f dc = Unitaire(reps[c].axis);
 				const float32 x = Scal(dc, Unitaire(rp.e1));
 				const float32 y = Scal(dc, Unitaire(rp.e2));
 				const float32 rho = math::NkSqrt(x * x + y * y);
@@ -972,7 +972,7 @@ namespace nkentseu {
 				}
 				const float32 dC = rDir / (rho > 0.5f ? rho : 0.5f) + PasDe(doc, doc.os[c]);
 				if (dC > 0.75f * doc.os[c].length) {
-					Dire(pourquoi, cap,
+					Say(why, cap,
 						 "la greffe `%s` (longueur %.3f) ne sort pas de la peau de `%s` (%.3f, au plus 75 %%)",
 						 doc.os[c].name, (double)doc.os[c].length, doc.os[p].name, (double)dC);
 					return false;
@@ -999,16 +999,16 @@ namespace nkentseu {
 					continue; // racine, ou enfant de jonction (G2a) : pas d'arc de conge
 				}
 				NkCreatureFillet &cg = conges[c];
-				cg.existe = true;
+				cg.exists = true;
 				cg.p = (uint32)parent[c];
 				cg.c = c;
-				cg.aP = reps[cg.p].axe;
-				cg.aC = reps[c].axe;
+				cg.aP = reps[cg.p].axis;
+				cg.aC = reps[c].axis;
 				float32 cosT = Scal(cg.aP, cg.aC);
 				cosT = cosT > 1.f ? 1.f : (cosT < -1.f ? -1.f : cosT);
 				cg.theta = std::acos(cosT);
 				if (cg.theta > 3.0f) {
-					Dire(pourquoi, cap,
+					Say(why, cap,
 						 "le joint `%s` -> `%s` est replie sur lui-meme (%.0f degres) : pas de tube possible",
 						 doc.os[cg.p].name, doc.os[c].name, (double)(cg.theta * 180.f / 3.14159265f));
 					return false;
@@ -1037,35 +1037,35 @@ namespace nkentseu {
 			}
 			// Le budget de chaque os : ses deux arcs dans 90 % de sa longueur.
 			for (uint32 i = 0u; i < nOs; ++i) {
-				const float32 tD = conges[i].existe ? conges[i].t : 0.f;
-				const float32 tF = (enfant[i] >= 0) ? conges[(uint32)enfant[i]].t : 0.f;
+				const float32 tD = conges[i].exists ? conges[i].t : 0.f;
+				const float32 tF = (child[i] >= 0) ? conges[(uint32)child[i]].t : 0.f;
 				const float32 budget = 0.9f * doc.os[i].length;
 				if (tD + tF <= budget) {
 					continue;
 				}
 				const float32 f = budget / (tD + tF);
-				if (conges[i].existe) {
+				if (conges[i].exists) {
 					const float32 t = conges[i].t * f;
 					conges[i].t = t > conges[i].tMin ? t : conges[i].tMin;
 				}
-				if (enfant[i] >= 0) {
-					NkCreatureFillet &cg = conges[(uint32)enfant[i]];
+				if (child[i] >= 0) {
+					NkCreatureFillet &cg = conges[(uint32)child[i]];
 					const float32 t = cg.t * f;
 					cg.t = t > cg.tMin ? t : cg.tMin;
 				}
 			}
 			for (uint32 i = 0u; i < nOs; ++i) {
-				float32 tD = conges[i].existe ? conges[i].t : 0.f;
-				float32 tF = (enfant[i] >= 0) ? conges[(uint32)enfant[i]].t : 0.f;
+				float32 tD = conges[i].exists ? conges[i].t : 0.f;
+				float32 tF = (child[i] >= 0) ? conges[(uint32)child[i]].t : 0.f;
 				// G2a : la sortie d'une jonction (enfant) ou l'entree (parent) compte aussi.
 				if (outputFace[i] >= 0) {
 					tD += sOutput[i] * doc.os[i].length;
 				}
-				if (nEnfants[i] >= 2u) {
+				if (childCount[i] >= 2u) {
 					tF += (1.f - sEntry[i]) * doc.os[i].length;
 				}
 				if (tD + tF > 0.9f * doc.os[i].length + 1e-6f) {
-					Dire(pourquoi, cap,
+					Say(why, cap,
 						 "l'os `%s` (longueur %.3f) est trop court pour les arcs de ses joints (%.3f + %.3f, au plus "
 						 "90 %%)",
 						 doc.os[i].name, (double)doc.os[i].length, (double)tD, (double)tF);
@@ -1074,12 +1074,12 @@ namespace nkentseu {
 			}
 			for (uint32 c = 0u; c < nOs; ++c) {
 				NkCreatureFillet &cg = conges[c];
-				if (!cg.existe) {
+				if (!cg.exists) {
 					continue;
 				}
 				const NkR32Frame &rp = reps[cg.p];
-				const NkVec3f J = Plus(rp.root, Times(rp.axe, rp.length));
-				cg.S = Moins(J, Times(cg.aP, cg.t));
+				const NkVec3f J = Plus(rp.root, Times(rp.axis, rp.length));
+				cg.S = Subtract(J, Times(cg.aP, cg.t));
 				cg.E = Plus(J, Times(cg.aC, cg.t));
 				cg.sStart = 1.f - cg.t / doc.os[cg.p].length;
 				cg.sEnd = cg.t / doc.os[c].length;
@@ -1087,8 +1087,8 @@ namespace nkentseu {
 				float32 half = cg.t;
 				if (!cg.right) {
 					cg.R = cg.t / std::tan(0.5f * cg.theta);
-					cg.nP = Unitaire(Moins(cg.aC, Times(cg.aP, Scal(cg.aP, cg.aC))));
-					cg.axe = Unitaire(Vect(cg.aP, cg.aC));
+					cg.nP = Unitaire(Subtract(cg.aC, Times(cg.aP, Scal(cg.aP, cg.aC))));
+					cg.axis = Unitaire(Vect(cg.aP, cg.aC));
 					cg.O = Plus(cg.S, Times(cg.nP, cg.R));
 					half = 0.5f * cg.R * cg.theta;
 				}
@@ -1097,20 +1097,20 @@ namespace nkentseu {
 				cg.nHalf = nd < 1u ? 1u : nd;
 			}
 
-			NkVector<NkVertex3D> sommets;
+			NkVector<NkVertex3D> vertices;
 			NkVector<NkR32VertexAddress> verticesAddress;
 			NkVector<uint32> begin;
-			NkVector<uint32> boucles;
+			NkVector<uint32> loops;
 			begin.PushBack(0u);
 			uint16 chainNum = 0u;
 
 			// G2a : les bouts de chaine qui s'ouvrent sur une jonction (au lieu d'un
 			// capuchon) ; le cube les pontera en « 5b ».
 			struct NkCreatureAttachment {
-					uint32 noeud = 0u;	 // l'os parent de la jonction
+					uint32 node = 0u;	 // l'os parent de la jonction
 					uint32 os = 0u;		 // l'os dont l'anneau s'ouvre
 					int32 face = -1;	 // 0..5 : +e1 -e1 +e2 -e2 +axe -axe (repere du noeud)
-					uint32 premier = 0u; // sommet j = 0 de l'anneau
+					uint32 first = 0u; // sommet j = 0 de l'anneau
 					int32 ring = 0;		 // son indice dans la chaine
 					uint16 chain = 0u;
 			};
@@ -1127,15 +1127,15 @@ namespace nkentseu {
 				// parent, jusqu'au joint]. Les boucles d'articulation sont les deux bouts
 				// de l'arc (s = 1 - t/L_parent, s = t/L_enfant) et son milieu (le joint).
 				NkVector<NkCreatureRing> anneaux;
-				for (int32 b = (int32)root; b >= 0; b = enfant[(uint32)b]) {
+				for (int32 b = (int32)root; b >= 0; b = child[(uint32)b]) {
 					const NkR32Bone &o = doc.os[(uint32)b];
 					const float32 pas = PasDe(doc, o);
 					// G1 : `jointStart = parent[b] >= 0`. G2a : un enfant de jonction a un
 					// parent mais PAS d'arc de conge ; il commence a sOutput[b].
-					const bool jointStart = conges[(uint32)b].existe;
-					const bool jointEnd = enfant[(uint32)b] >= 0;
+					const bool jointStart = conges[(uint32)b].exists;
+					const bool jointEnd = child[(uint32)b] >= 0;
 					const NkCreatureFillet *cgStart = jointStart ? &conges[(uint32)b] : nullptr;
-					const NkCreatureFillet *cgEnd = jointEnd ? &conges[(uint32)enfant[(uint32)b]] : nullptr;
+					const NkCreatureFillet *cgEnd = jointEnd ? &conges[(uint32)child[(uint32)b]] : nullptr;
 					// sOutput vaut 0 et sEntry 1 hors jonction : le cas G1 est inchange.
 					const float32 a0 = cgStart ? cgStart->sEnd : sOutput[(uint32)b];
 					const float32 b0 = cgEnd ? cgEnd->sStart : sEntry[(uint32)b];
@@ -1171,7 +1171,7 @@ namespace nkentseu {
 						// Premiere moitie de l'arc du joint (b -> enfant), jusqu'au joint.
 						for (uint32 i = 0u; i <= cgEnd->nHalf; ++i) {
 							const float32 f = (float32)i / (float32)cgEnd->nHalf;
-							an.arc = enfant[(uint32)b];
+							an.arc = child[(uint32)b];
 							an.u = 0.5f * f;
 							an.s = (i == cgEnd->nHalf) ? 1.f : cgEnd->sStart + (1.f - cgEnd->sStart) * f;
 							an.isLoop = (i == 0u || i == cgEnd->nHalf);
@@ -1191,7 +1191,7 @@ namespace nkentseu {
 				const uint32 nA = (uint32)anneaux.Size();
 				for (uint32 k = 0u; k < nA; ++k) {
 					NkCreatureRing &an = anneaux[k];
-					an.premier = (uint32)sommets.Size();
+					an.first = (uint32)vertices.Size();
 					const NkR32Bone &o = doc.os[an.os];
 					const NkR32Frame &r = reps[an.os];
 					for (uint32 j = 0u; j < M; ++j) {
@@ -1207,7 +1207,7 @@ namespace nkentseu {
 						if (an.arc < 0) {
 							NkVec3f n;
 							NkVec3f p = NkR32PointSection(r, o, an.s, a, &n);
-							PushVertex(sommets, verticesAddress, p, n, r.axe, a, an.s, address);
+							PushVertex(vertices, verticesAddress, p, n, r.axis, a, an.s, address);
 							continue;
 						}
 						// SUR L'ARC : la section du parent (a son bout d'arc) et celle de
@@ -1218,25 +1218,25 @@ namespace nkentseu {
 						const NkR32Frame &rc = reps[cg.c];
 						NkVec3f nP;
 						NkVec3f nC;
-						const NkVec3f cP = Plus(rp.root, Times(rp.axe, cg.sStart * rp.length));
-						const NkVec3f cC = Plus(rc.root, Times(rc.axe, cg.sEnd * rc.length));
-						NkVec3f vP = Moins(NkR32PointSection(rp, doc.os[cg.p], cg.sStart, a, &nP), cP);
-						NkVec3f vC = Moins(NkR32PointSection(rc, doc.os[cg.c], cg.sEnd, a, &nC), cC);
+						const NkVec3f cP = Plus(rp.root, Times(rp.axis, cg.sStart * rp.length));
+						const NkVec3f cC = Plus(rc.root, Times(rc.axis, cg.sEnd * rc.length));
+						NkVec3f vP = Subtract(NkR32PointSection(rp, doc.os[cg.p], cg.sStart, a, &nP), cP);
+						NkVec3f vC = Subtract(NkR32PointSection(rc, doc.os[cg.c], cg.sEnd, a, &nC), cC);
 						NkVec3f tangente;
-						const NkVec3f centre = CentreConge(cg, an.u, tangente);
+						const NkVec3f center = FilletCenter(cg, an.u, tangente);
 						NkVec3f v;
 						NkVec3f n;
 						if (cg.right) {
 							v = Plus(Times(vP, 1.f - an.u), Times(vC, an.u));
 							n = Unitaire(Plus(Times(nP, 1.f - an.u), Times(nC, an.u)));
 						} else {
-							vC = Tourner(vC, cg.axe, -cg.theta);
-							nC = Tourner(nC, cg.axe, -cg.theta);
-							v = Tourner(Plus(Times(vP, 1.f - an.u), Times(vC, an.u)), cg.axe, cg.theta * an.u);
+							vC = Rotate(vC, cg.axis, -cg.theta);
+							nC = Rotate(nC, cg.axis, -cg.theta);
+							v = Rotate(Plus(Times(vP, 1.f - an.u), Times(vC, an.u)), cg.axis, cg.theta * an.u);
 							n = Unitaire(
-								Tourner(Plus(Times(nP, 1.f - an.u), Times(nC, an.u)), cg.axe, cg.theta * an.u));
+								Rotate(Plus(Times(nP, 1.f - an.u), Times(nC, an.u)), cg.axis, cg.theta * an.u));
 						}
-						PushVertex(sommets, verticesAddress, Plus(centre, v), n, tangente, a, an.s, address);
+						PushVertex(vertices, verticesAddress, Plus(center, v), n, tangente, a, an.s, address);
 					}
 				}
 
@@ -1253,11 +1253,11 @@ namespace nkentseu {
 					const float32 s1 = a1.s;
 					for (uint32 j = 0u; j < M; ++j) {
 						const uint32 j1 = (j + 1u) % M;
-						boucles.PushBack(a0.premier + j);
-						boucles.PushBack(a1.premier + j);
-						boucles.PushBack(a1.premier + j1);
-						boucles.PushBack(a0.premier + j1);
-						begin.PushBack((uint32)boucles.Size());
+						loops.PushBack(a0.first + j);
+						loops.PushBack(a1.first + j);
+						loops.PushBack(a1.first + j1);
+						loops.PushBack(a0.first + j1);
+						begin.PushBack((uint32)loops.Size());
 						NkR32FaceAddress address;
 						address.os = (uint16)os;
 						address.lieu = NkR32Place::NK_R32Place_Tube;
@@ -1276,13 +1276,13 @@ namespace nkentseu {
 					const NkCreatureRing &an = (bout == 0u) ? anneaux[0] : anneaux[nA - 1u];
 					// G2a : un bout qui s'ouvre sur une jonction n'a pas de capuchon ;
 					// son anneau sera ponte a une face du cube (« 5b »).
-					const bool onJunction = (bout == 0u) ? (outputFace[an.os] >= 0) : (nEnfants[an.os] >= 2u);
+					const bool onJunction = (bout == 0u) ? (outputFace[an.os] >= 0) : (childCount[an.os] >= 2u);
 					if (onJunction) {
 						NkCreatureAttachment at;
-						at.noeud = (bout == 0u) ? (uint32)parent[an.os] : an.os;
+						at.node = (bout == 0u) ? (uint32)parent[an.os] : an.os;
 						at.os = an.os;
 						at.face = (bout == 0u) ? outputFace[an.os] : 5;
-						at.premier = an.premier;
+						at.first = an.first;
 						at.ring = (bout == 0u) ? 0 : (int32)(nA - 1u);
 						at.chain = chainNum;
 						attaches.PushBack(at);
@@ -1290,24 +1290,24 @@ namespace nkentseu {
 						// cube sont alors a 1 arete d'un pli (le banc doit rougir).
 						if (MutationG2a() == 4u) {
 							for (uint32 j = 0u; j < M; ++j) {
-								verticesAddress[an.premier + j].isLoop = 1u;
+								verticesAddress[an.first + j].isLoop = 1u;
 							}
 						}
 						continue;
 					}
 					const NkR32Frame &r = reps[an.os];
-					const NkVec3f outsideIt = (bout == 0u) ? Times(r.axe, -1.f) : r.axe;
+					const NkVec3f outsideIt = (bout == 0u) ? Times(r.axis, -1.f) : r.axis;
 					float32 halfA = 0.f;
 					float32 halfB = 0.f;
 					NkR32Section(doc.os[an.os], an.s, halfA, halfB);
 					const float32 height = 0.6f * 0.5f * (halfA + halfB);
 					// Indice de sommet de chaque point (x, y) de la grille : le bord EST
 					// l'anneau, parcouru dans l'ordre de ses j ; l'interieur est neuf.
-					NkVector<uint32> grille;
-					grille.Resize((n1 + 1u) * (n2 + 1u));
+					NkVector<uint32> grid;
+					grid.Resize((n1 + 1u) * (n2 + 1u));
 					auto idx = [&](uint32 x, uint32 y) -> uint32 & {
 						// Case de la grille.
-						return grille[y * (n1 + 1u) + x];
+						return grid[y * (n1 + 1u) + x];
 					};
 					// LE DEPART DU PARCOURS, choisi pour que le MIROIR soit une symetrie
 					// de la grille. Le miroir envoie le sommet j de l'anneau `_g` sur le
@@ -1337,24 +1337,24 @@ namespace nkentseu {
 							x = 0u;
 							y = n2 - (k - 2u * n1 - n2);
 						}
-						idx(x, y) = an.premier + (k + start) % M;
+						idx(x, y) = an.first + (k + start) % M;
 					}
 					// L'interieur : patch de Coons tendu sur le bord, puis bombe vers dehors.
 					for (uint32 y = 1u; y < n2; ++y) {
 						for (uint32 x = 1u; x < n1; ++x) {
 							const float32 u = (float32)x / (float32)n1;
 							const float32 v = (float32)y / (float32)n2;
-							const NkVec3f bas = sommets[idx(x, 0u)].pos;
-							const NkVec3f top = sommets[idx(x, n2)].pos;
-							const NkVec3f left = sommets[idx(0u, y)].pos;
-							const NkVec3f rightSide = sommets[idx(n1, y)].pos;
-							const NkVec3f p00 = sommets[idx(0u, 0u)].pos;
-							const NkVec3f p10 = sommets[idx(n1, 0u)].pos;
-							const NkVec3f p01 = sommets[idx(0u, n2)].pos;
-							const NkVec3f p11 = sommets[idx(n1, n2)].pos;
+							const NkVec3f bas = vertices[idx(x, 0u)].pos;
+							const NkVec3f top = vertices[idx(x, n2)].pos;
+							const NkVec3f left = vertices[idx(0u, y)].pos;
+							const NkVec3f rightSide = vertices[idx(n1, y)].pos;
+							const NkVec3f p00 = vertices[idx(0u, 0u)].pos;
+							const NkVec3f p10 = vertices[idx(n1, 0u)].pos;
+							const NkVec3f p01 = vertices[idx(0u, n2)].pos;
+							const NkVec3f p11 = vertices[idx(n1, n2)].pos;
 							NkVec3f p = Plus(Plus(Times(bas, 1.f - v), Times(top, v)),
 											 Plus(Times(left, 1.f - u), Times(rightSide, u)));
-							p = Moins(p, Plus(Plus(Times(p00, (1.f - u) * (1.f - v)), Times(p10, u * (1.f - v))),
+							p = Subtract(p, Plus(Plus(Times(p00, (1.f - u) * (1.f - v)), Times(p10, u * (1.f - v))),
 											  Plus(Times(p01, (1.f - u) * v), Times(p11, u * v))));
 							const float32 du = std::fabs(2.f * u - 1.f);
 							const float32 dv = std::fabs(2.f * v - 1.f);
@@ -1377,8 +1377,8 @@ namespace nkentseu {
 							address.s = an.s;
 							address.ring = (bout == 0u) ? -(int32)hasEdge : (int32)(nA - 1u + hasEdge);
 							address.chain = chainNum;
-							idx(x, y) = (uint32)sommets.Size();
-							PushVertex(sommets, verticesAddress, p, outsideIt, r.axe, 0.5f, an.s, address);
+							idx(x, y) = (uint32)vertices.Size();
+							PushVertex(vertices, verticesAddress, p, outsideIt, r.axis, 0.5f, an.s, address);
 						}
 					}
 					// LE SENS DES FACES EST MESURE, PAS DEDUIT (lecon de G0) : on regarde
@@ -1387,11 +1387,11 @@ namespace nkentseu {
 					const uint32 cy = n2 / 2u;
 					const uint32 xc = (cx + 1u <= n1) ? cx : n1 - 1u;
 					const uint32 yc = (cy + 1u <= n2) ? cy : n2 - 1u;
-					const NkVec3f q0 = sommets[idx(xc, yc)].pos;
-					const NkVec3f q1 = sommets[idx(xc + 1u, yc)].pos;
-					const NkVec3f q2 = sommets[idx(xc + 1u, yc + 1u)].pos;
-					const NkVec3f q3 = sommets[idx(xc, yc + 1u)].pos;
-					const NkVec3f nq = Plus(Vect(Moins(q1, q0), Moins(q2, q0)), Vect(Moins(q2, q0), Moins(q3, q0)));
+					const NkVec3f q0 = vertices[idx(xc, yc)].pos;
+					const NkVec3f q1 = vertices[idx(xc + 1u, yc)].pos;
+					const NkVec3f q2 = vertices[idx(xc + 1u, yc + 1u)].pos;
+					const NkVec3f q3 = vertices[idx(xc, yc + 1u)].pos;
+					const NkVec3f nq = Plus(Vect(Subtract(q1, q0), Subtract(q2, q0)), Vect(Subtract(q2, q0), Subtract(q3, q0)));
 					// (23/12) CORRIGE : la convention est celle du TUBE, dont la normale
 					// « main droite » (q1 - q0) x (q2 - q0) pointe vers l'INTERIEUR (la
 					// sortante de NkEditMesh, mesuree en G0). Le 29/09, le capuchon etait
@@ -1409,17 +1409,17 @@ namespace nkentseu {
 							const uint32 c = idx(x + 1u, y + 1u);
 							const uint32 d = idx(x, y + 1u);
 							if (!inverse) {
-								boucles.PushBack(a);
-								boucles.PushBack(b);
-								boucles.PushBack(c);
-								boucles.PushBack(d);
+								loops.PushBack(a);
+								loops.PushBack(b);
+								loops.PushBack(c);
+								loops.PushBack(d);
 							} else {
-								boucles.PushBack(a);
-								boucles.PushBack(d);
-								boucles.PushBack(c);
-								boucles.PushBack(b);
+								loops.PushBack(a);
+								loops.PushBack(d);
+								loops.PushBack(c);
+								loops.PushBack(b);
 							}
-							begin.PushBack((uint32)boucles.Size());
+							begin.PushBack((uint32)loops.Size());
 							NkR32FaceAddress address;
 							address.os = (uint16)an.os;
 							address.lieu =
@@ -1437,7 +1437,7 @@ namespace nkentseu {
 
 			// (lot 3) Les sommets crees a partir d'ici sont ceux des cubes : le lissage
 			// des jonctions (fin de 5b) ne deplace qu'eux.
-			const uint32 premierSommetCube = (uint32)sommets.Size();
+			const uint32 firstCubeVertex = (uint32)vertices.Size();
 			// ── 5b. LES JONCTIONS EN CUBE (G2a, 23/12) ───────────────────────
 			// Le principe de B-Mesh et du Skin Modifier, REECRIT : au noeud J (bout du
 			// parent), un cube en grille n x n par face (n = M / 4 : le bord d'une face
@@ -1452,18 +1452,18 @@ namespace nkentseu {
 			const uint32 mute = MutationG2a();
 			// (lot 8) Les leviers de mesure du cube (voies a et b), lus une fois.
 			const uint32 nBands = BridgeBandsG2a(mute);
-			const ArcG2a arcG2a = ReadArcG2a(mute);
+			const NkArcG2a arcG2a = ReadArcG2a(mute);
 			const bool pontHermite = PontHermite(mute);
-			bool premierPont = true;
+			bool firstBridge = true;
 			for (uint32 p = 0u; p < nOs; ++p) {
-				if (nEnfants[p] < 2u) {
+				if (childCount[p] < 2u) {
 					continue;
 				}
 				const NkR32Frame &rp = reps[p];
-				NkVec3f c1; // (lot 3) le repere du cube, voir RepereCube
+				NkVec3f c1; // (lot 3) le repere du cube, voir CubeFrame
 				NkVec3f c2;
-				RepereCube(rp, nG, c1, c2);
-				const NkVec3f J = Plus(rp.root, Times(rp.axe, rp.length));
+				CubeFrame(rp, nG, c1, c2);
+				const NkVec3f J = Plus(rp.root, Times(rp.axis, rp.length));
 				float32 a1 = 0.f;
 				float32 b1 = 0.f;
 				NkR32Section(doc.os[p], 1.f, a1, b1);
@@ -1473,7 +1473,7 @@ namespace nkentseu {
 				(void)b1;
 				bool occupee[6] = {false, false, false, false, false, false};
 				for (uint32 t = 0u; t < (uint32)attaches.Size(); ++t) {
-					if (attaches[t].noeud == p && attaches[t].face < 6) { // (lot 10) 6 : une greffe
+					if (attaches[t].node == p && attaches[t].face < 6) { // (lot 10) 6 : une greffe
 						occupee[attaches[t].face] = true;
 					}
 				}
@@ -1502,15 +1502,15 @@ namespace nkentseu {
 				// l'axe de l'enfant ; un sommet commun a plusieurs faces occupees prend la
 				// moyenne (la face du parent compte pour une rotation nulle).
 				// Contre-epreuve : NK_G2A_MUTE=6 (ni rotation du bord, ni lissage).
-				bool faceEnfant[6] = {false, false, false, false, false, false};
-				NkVec3f axeEnfant[6] = {rp.axe, rp.axe, rp.axe, rp.axe, rp.axe, rp.axe};
+				bool childFace[6] = {false, false, false, false, false, false};
+				NkVec3f childAxis[6] = {rp.axis, rp.axis, rp.axis, rp.axis, rp.axis, rp.axis};
 				for (uint32 t = 0u; t < (uint32)attaches.Size(); ++t) {
-					if (attaches[t].noeud == p && attaches[t].os != p && attaches[t].face < 6) {
-						faceEnfant[attaches[t].face] = true;
-						axeEnfant[attaches[t].face] = Unitaire(reps[attaches[t].os].axe);
+					if (attaches[t].node == p && attaches[t].os != p && attaches[t].face < 6) {
+						childFace[attaches[t].face] = true;
+						childAxis[attaches[t].face] = Unitaire(reps[attaches[t].os].axis);
 					}
 				}
-				const NkVec3f faceNormal[6] = {c1, Times(c1, -1.f), c2, Times(c2, -1.f), rp.axe, Times(rp.axe, -1.f)};
+				const NkVec3f faceNormal[6] = {c1, Times(c1, -1.f), c2, Times(c2, -1.f), rp.axis, Times(rp.axis, -1.f)};
 				// (lot 4) ESSAYE ET RETIRE : LE RETRAIT DES FACES D'ENFANTS MINCES (rayon
 				// R x rho sur la face d'un enfant mince, rho = 1,35 r_anneau / 0,75 R borne
 				// a [0,6 ; 1], retour a R en demi-cosinus jusqu'a 150 deg). Le pont de
@@ -1547,7 +1547,7 @@ namespace nkentseu {
 							const float32 y = (float32)((int32)(2u * j) - (int32)nG) / (float32)nG;
 							const float32 z = (float32)((int32)(2u * k) - (int32)nG) / (float32)nG;
 							// (lot 3) ancienne ligne : Fois(rp.e1, x) + Fois(rp.e2, y) + Fois(rp.axe, z).
-							const NkVec3f q = Plus(Plus(Times(c1, x), Times(c2, y)), Times(rp.axe, z));
+							const NkVec3f q = Plus(Plus(Times(c1, x), Times(c2, y)), Times(rp.axis, z));
 							NkVec3f dir = Unitaire(q);
 							// (lot 3, 1er essai, RETIRE) : seuls les sommets du bord d'une face
 							// d'enfant tournaient (rotation entiere, moyenne aux aretes), les
@@ -1564,7 +1564,7 @@ namespace nkentseu {
 								const NkVec3f d0 = dir;
 								float32 gPar = 0.f;
 								for (uint32 f = 0u; f < 6u; ++f) {
-									if (occupee[f] && !faceEnfant[f]) {
+									if (occupee[f] && !childFace[f]) {
 										const float32 g = ArcWeightsG2a(Scal(d0, faceNormal[f]), arcG2a);
 										gPar = g > gPar ? g : gPar;
 									}
@@ -1572,11 +1572,11 @@ namespace nkentseu {
 								NkVec3f depl = V3(0.f, 0.f, 0.f);
 								bool rotated = false;
 								for (uint32 f = 0u; f < 6u; ++f) {
-									if (!faceEnfant[f]) {
+									if (!childFace[f]) {
 										continue;
 									}
 									const NkVec3f nf = faceNormal[f];
-									const NkVec3f ac = axeEnfant[f];
+									const NkVec3f ac = childAxis[f];
 									float32 co = Scal(nf, ac);
 									co = co > 1.f ? 1.f : (co < -1.f ? -1.f : co);
 									const NkVec3f kx = Vect(nf, ac);
@@ -1591,7 +1591,7 @@ namespace nkentseu {
 									const float32 sw = math::NkSin(ang);
 									const NkVec3f r = Plus(Plus(Times(d0, cw), Times(Vect(ku, d0), sw)),
 														   Times(ku, Scal(ku, d0) * (1.f - cw)));
-									depl = Plus(depl, Moins(r, d0));
+									depl = Plus(depl, Subtract(r, d0));
 									rotated = true;
 								}
 								if (rotated) {
@@ -1606,13 +1606,13 @@ namespace nkentseu {
 							address.ring = 0;
 							address.chain = chainNum;
 							address.isLoop = 0u;
-							treillis[(k * side + j) * side + i] = (int32)sommets.Size();
-							PushVertex(sommets, verticesAddress, Plus(J, Times(dir, R)), dir, rp.axe, 0.5f, 1.f,
+							treillis[(k * side + j) * side + i] = (int32)vertices.Size();
+							PushVertex(vertices, verticesAddress, Plus(J, Times(dir, R)), dir, rp.axis, 0.5f, 1.f,
 									   address);
 						}
 					}
 				}
-				auto Sommet = [&](uint32 f, uint32 u, uint32 v) -> uint32 {
+				auto Vertex = [&](uint32 f, uint32 u, uint32 v) -> uint32 {
 					uint32 i = 0u;
 					uint32 j = 0u;
 					uint32 k = 0u;
@@ -1620,11 +1620,11 @@ namespace nkentseu {
 					return (uint32)treillis[(k * side + j) * side + i];
 				};
 				auto PushQuad = [&](uint32 q0, uint32 q1, uint32 q2, uint32 q3, uint32 os, NkR32Place lieu, float32 s) {
-					boucles.PushBack(q0);
-					boucles.PushBack(q1);
-					boucles.PushBack(q2);
-					boucles.PushBack(q3);
-					begin.PushBack((uint32)boucles.Size());
+					loops.PushBack(q0);
+					loops.PushBack(q1);
+					loops.PushBack(q2);
+					loops.PushBack(q3);
+					begin.PushBack((uint32)loops.Size());
 					NkR32FaceAddress address;
 					address.os = (uint16)os;
 					address.lieu = lieu;
@@ -1642,17 +1642,17 @@ namespace nkentseu {
 					}
 					for (uint32 v = 0u; v < nG; ++v) {
 						for (uint32 u = 0u; u < nG; ++u) {
-							const uint32 q0 = Sommet(f, u, v);
-							const uint32 q1 = Sommet(f, u + 1u, v);
-							const uint32 q2 = Sommet(f, u + 1u, v + 1u);
-							const uint32 q3 = Sommet(f, u, v + 1u);
-							const NkVec3f p0 = sommets[q0].pos;
-							const NkVec3f nq = Plus(Vect(Moins(sommets[q1].pos, p0), Moins(sommets[q2].pos, p0)),
-													Vect(Moins(sommets[q2].pos, p0), Moins(sommets[q3].pos, p0)));
-							const NkVec3f centre =
-								Times(Plus(Plus(p0, sommets[q1].pos), Plus(sommets[q2].pos, sommets[q3].pos)), 0.25f);
+							const uint32 q0 = Vertex(f, u, v);
+							const uint32 q1 = Vertex(f, u + 1u, v);
+							const uint32 q2 = Vertex(f, u + 1u, v + 1u);
+							const uint32 q3 = Vertex(f, u, v + 1u);
+							const NkVec3f p0 = vertices[q0].pos;
+							const NkVec3f nq = Plus(Vect(Subtract(vertices[q1].pos, p0), Subtract(vertices[q2].pos, p0)),
+													Vect(Subtract(vertices[q2].pos, p0), Subtract(vertices[q3].pos, p0)));
+							const NkVec3f center =
+								Times(Plus(Plus(p0, vertices[q1].pos), Plus(vertices[q2].pos, vertices[q3].pos)), 0.25f);
 							// Convention du tube : la normale main droite rentre (voir les capuchons).
-							if (Scal(nq, Moins(centre, J)) <= 0.f) {
+							if (Scal(nq, Subtract(center, J)) <= 0.f) {
 								PushQuad(q0, q1, q2, q3, p, NkR32Place::NK_R32Place_Far_End, 1.f);
 							} else {
 								PushQuad(q0, q3, q2, q1, p, NkR32Place::NK_R32Place_Far_End, 1.f);
@@ -1663,14 +1663,14 @@ namespace nkentseu {
 				// Les PONTS : le bord de la face (M sommets) contre l'anneau de la branche.
 				for (uint32 t = 0u; t < (uint32)attaches.Size(); ++t) {
 					const NkCreatureAttachment &at = attaches[t];
-					if (at.noeud != p || at.face >= 6) {
+					if (at.node != p || at.face >= 6) {
 						continue; // (lot 10) une greffe se ponte en 5e
 					}
-					if (mute == 1u && premierPont) {
-						premierPont = false;
+					if (mute == 1u && firstBridge) {
+						firstBridge = false;
 						continue; // MUTATION 1 : un trou
 					}
-					premierPont = false;
+					firstBridge = false;
 					const uint32 f = (uint32)at.face;
 					NkVector<uint32> edge;
 					edge.Resize(M);
@@ -1688,17 +1688,17 @@ namespace nkentseu {
 						} else {
 							v = nG - (q - 3u * nG);
 						}
-						edge[q] = Sommet(f, u, v);
+						edge[q] = Vertex(f, u, v);
 					}
 					// L'anneau tourne dans le sens direct autour de l'axe de SON os
 					// (e2 = axe x e1) ; le bord est remis dans le meme sens (normale de
 					// Newell), puis decale pour que chaque sommet de l'anneau ait le sommet
 					// du bord le plus proche (la somme des carres la plus petite).
-					const NkVec3f d = reps[at.os].axe;
+					const NkVec3f d = reps[at.os].axis;
 					NkVec3f newell = V3(0.f, 0.f, 0.f);
 					for (uint32 q = 0u; q < M; ++q) {
 						newell = Plus(newell,
-									  Vect(Moins(sommets[edge[q]].pos, J), Moins(sommets[edge[(q + 1u) % M]].pos, J)));
+									  Vect(Subtract(vertices[edge[q]].pos, J), Subtract(vertices[edge[(q + 1u) % M]].pos, J)));
 					}
 					if (Scal(newell, d) < 0.f && mute != 2u) {
 						for (uint32 q = 0u; q < M / 2u; ++q) {
@@ -1717,31 +1717,31 @@ namespace nkentseu {
 					if (at.face != 5 && RoundZeroRing(mute)) {
 						float32 sa = 0.f;
 						float32 sb = 0.f;
-						NkR32Section(doc.os[at.os], verticesAddress[at.premier].s, sa, sb);
-						const float32 grand = sa > sb ? sa : sb;
+						NkR32Section(doc.os[at.os], verticesAddress[at.first].s, sa, sb);
+						const float32 large = sa > sb ? sa : sb;
 						const float32 small = sa > sb ? sb : sa;
-						if (small > 0.f && grand > 2.f * small) {
+						if (small > 0.f && large > 2.f * small) {
 							const NkVec3f dn = Unitaire(d);
 							NkVec3f c0 = V3(0.f, 0.f, 0.f);
 							for (uint32 q = 0u; q < M; ++q) {
-								c0 = Plus(c0, sommets[at.premier + q].pos);
+								c0 = Plus(c0, vertices[at.first + q].pos);
 							}
 							c0 = Times(c0, 1.f / (float32)M);
 							float32 rMoy = 0.f;
 							for (uint32 q = 0u; q < M; ++q) {
-								const NkVec3f w = Moins(sommets[at.premier + q].pos, c0);
-								rMoy += Norme(Moins(w, Times(dn, Scal(w, dn))));
+								const NkVec3f w = Subtract(vertices[at.first + q].pos, c0);
+								rMoy += Norme(Subtract(w, Times(dn, Scal(w, dn))));
 							}
 							rMoy /= (float32)M;
 							for (uint32 q = 0u; q < M; ++q) {
-								const NkVec3f w = Moins(sommets[at.premier + q].pos, c0);
+								const NkVec3f w = Subtract(vertices[at.first + q].pos, c0);
 								const NkVec3f ax = Times(dn, Scal(w, dn));
-								const NkVec3f ra = Moins(w, ax);
+								const NkVec3f ra = Subtract(w, ax);
 								const float32 nr = Norme(ra);
 								if (nr > 1e-9f) {
 									// alpha : la part du rond (NK_G2A_ANNEAU0_ROND=1 : tout ; =2..9 : 0,2 a 0,9).
 									const float32 alpha = RoundZeroRingShare();
-									sommets[at.premier + q].pos =
+									vertices[at.first + q].pos =
 										Plus(Plus(c0, ax), Times(ra, (1.f - alpha) + alpha * rMoy / nr));
 								}
 							}
@@ -1752,7 +1752,7 @@ namespace nkentseu {
 					for (uint32 o = 0u; o < M && mute != 2u; ++o) {
 						float32 sum = 0.f;
 						for (uint32 q = 0u; q < M; ++q) {
-							const NkVec3f e = Moins(sommets[at.premier + q].pos, sommets[edge[(q + o) % M]].pos);
+							const NkVec3f e = Subtract(vertices[at.first + q].pos, vertices[edge[(q + o) % M]].pos);
 							sum += Scal(e, e);
 						}
 						if (sum < best) {
@@ -1761,24 +1761,24 @@ namespace nkentseu {
 						}
 					}
 					const bool isParent = (at.face == 5);
-					const float32 sRing = verticesAddress[at.premier].s;
+					const float32 sRing = verticesAddress[at.first].s;
 					// Le sens du pont, MESURE sur le premier quad : sa normale contre la
 					// direction radiale (depuis la droite J + l d) ; tout le pont suit.
-					const uint32 r0 = at.premier;
-					const uint32 r1 = at.premier + 1u;
+					const uint32 r0 = at.first;
+					const uint32 r1 = at.first + 1u;
 					const uint32 c0 = edge[offset % M];
 					const uint32 c1 = edge[(1u + offset) % M];
 					const uint32 e0 = isParent ? r0 : c0;
 					const uint32 e1 = isParent ? c0 : r0;
 					const uint32 e2 = isParent ? c1 : r1;
 					const uint32 e3 = isParent ? r1 : c1;
-					const NkVec3f p0 = sommets[e0].pos;
-					const NkVec3f nq = Plus(Vect(Moins(sommets[e1].pos, p0), Moins(sommets[e2].pos, p0)),
-											Vect(Moins(sommets[e2].pos, p0), Moins(sommets[e3].pos, p0)));
-					const NkVec3f centre =
-						Times(Plus(Plus(p0, sommets[e1].pos), Plus(sommets[e2].pos, sommets[e3].pos)), 0.25f);
-					const NkVec3f rel = Moins(centre, J);
-					const NkVec3f radial = Moins(rel, Times(d, Scal(rel, d)));
+					const NkVec3f p0 = vertices[e0].pos;
+					const NkVec3f nq = Plus(Vect(Subtract(vertices[e1].pos, p0), Subtract(vertices[e2].pos, p0)),
+											Vect(Subtract(vertices[e2].pos, p0), Subtract(vertices[e3].pos, p0)));
+					const NkVec3f center =
+						Times(Plus(Plus(p0, vertices[e1].pos), Plus(vertices[e2].pos, vertices[e3].pos)), 0.25f);
+					const NkVec3f rel = Subtract(center, J);
+					const NkVec3f radial = Subtract(rel, Times(d, Scal(rel, d)));
 					// Convention du tube : la normale main droite rentre (vers la droite J + l d).
 					const bool inverse = Scal(nq, radial) > 0.f;
 					// (lot 4) UN ANNEAU INTERMEDIAIRE DANS LE PONT. Mesure : entre deux faces
@@ -1798,23 +1798,23 @@ namespace nkentseu {
 					// MESURE (lot 9) : anneau 0 du lezard 41,9, garrot quadrupede 56,9, nuque 86,3.
 					// Seul K = 3 PARTOUT avec la sortie a 75 % tient l'anneau 0 du lezard (25,5 <=
 					// 27,6), mais le garrot passe a 58,5 et la nuque a 90,4 : ETEINT.
-					const bool membrePont = !isParent && Scal(Unitaire(d), Unitaire(rp.axe)) < 0.7071f;
-					const uint32 kPont = (membrePont && LimbBands(mute)) ? 3u : nBands;
+					const bool bridgeLimb = !isParent && Scal(Unitaire(d), Unitaire(rp.axis)) < 0.7071f;
+					const uint32 kPont = (bridgeLimb && LimbBands(mute)) ? 3u : nBands;
 					const bool twoBands = (kPont >= 2u);
 					uint32 firstMiddle = 0u;
 					if (twoBands) {
-						firstMiddle = (uint32)sommets.Size();
+						firstMiddle = (uint32)vertices.Size();
 						for (uint32 i = 1u; i < kPont; ++i) {
 							for (uint32 q = 0u; q < M; ++q) {
-								const NkVec3f pa = sommets[at.premier + q].pos;
-								const NkVec3f pb = sommets[edge[(q + offset) % M]].pos;
+								const NkVec3f pa = vertices[at.first + q].pos;
+								const NkVec3f pb = vertices[edge[(q + offset) % M]].pos;
 								// Le milieu d'une courbe de Bezier (A, C, B) : C prolonge le TUBE
 								// depuis l'anneau A vers J jusqu'au niveau du bord B, pour que la
 								// bande anneau -> milieu continue le tube (le milieu de la corde,
 								// essaye d'abord, laissait le pli sur l'anneau : 82,1 deg au lezard ;
 								// un lissage de Laplace garde une corde droite).
 								const NkVec3f u = isParent ? d : Times(d, -1.f);
-								const float32 g = Scal(Moins(pb, pa), u);
+								const float32 g = Scal(Subtract(pb, pa), u);
 								const NkVec3f pc = Plus(pa, Times(u, g > 0.f ? g : 0.f));
 								// Ancien : const NkVec3f pm = Fois(Plus(pa, pb), 0.5f);
 								// Ancien (lot 4, t = 1/2) :
@@ -1824,10 +1824,10 @@ namespace nkentseu {
 									Plus(Plus(Times(pa, (1.f - tb) * (1.f - tb)), Times(pc, 2.f * tb * (1.f - tb))),
 										 Times(pb, tb * tb));
 								if (pontHermite) {
-									const float32 L = Norme(Moins(pb, pa));
-									const NkVec3f nB = Unitaire(Moins(pb, J));
-									NkVec3f tB = Moins(pa, pb);
-									tB = Moins(tB, Times(nB, Scal(tB, nB)));
+									const float32 L = Norme(Subtract(pb, pa));
+									const NkVec3f nB = Unitaire(Subtract(pb, J));
+									NkVec3f tB = Subtract(pa, pb);
+									tB = Subtract(tB, Times(nB, Scal(tB, nB)));
 									const float32 ntB = Norme(tB);
 									tB = ntB > 1e-9f ? Times(tB, 1.f / ntB) : V3(0.f, 0.f, 0.f);
 									const NkVec3f h1 = Plus(pa, Times(u, L / 3.f));
@@ -1844,14 +1844,14 @@ namespace nkentseu {
 								addressM.ring = 0;
 								addressM.chain = chainNum;
 								addressM.isLoop = 0u;
-								PushVertex(sommets, verticesAddress, pm, Unitaire(Moins(pm, J)), d, 0.5f, 1.f,
+								PushVertex(vertices, verticesAddress, pm, Unitaire(Subtract(pm, J)), d, 0.5f, 1.f,
 										   addressM);
 							}
 						}
 					}
 					for (uint32 q = 0u; q < M; ++q) {
-						const uint32 a0 = at.premier + q;
-						const uint32 a1q = at.premier + (q + 1u) % M;
+						const uint32 a0 = at.first + q;
+						const uint32 a1q = at.first + (q + 1u) % M;
 						const uint32 b0 = edge[(q + offset) % M];
 						const uint32 b1q = edge[(q + 1u + offset) % M];
 						if (twoBands) {
@@ -1928,10 +1928,10 @@ namespace nkentseu {
 				}
 				const uint32 nR = M / 2u - nJ;
 				const uint32 nP = nR; // la parite (nR et nJ ont la meme, M / 2 pair ou non)
-				NkVector<uint8> faceRetiree;
-				faceRetiree.Resize((uint32)begin.Size() - 1u);
+				NkVector<uint8> removedFace;
+				removedFace.Resize((uint32)begin.Size() - 1u);
 				for (uint32 f = 0u; f + 1u < (uint32)begin.Size(); ++f) {
-					faceRetiree[f] = 0u;
+					removedFace[f] = 0u;
 				}
 				bool aGreffe = false;
 				for (uint32 t = 0u; t < (uint32)attaches.Size(); ++t) {
@@ -1941,14 +1941,14 @@ namespace nkentseu {
 					}
 					aGreffe = true;
 					const uint32 c = at.os;
-					const uint32 p = at.noeud;
+					const uint32 p = at.node;
 					const NkR32Frame &rp = reps[p];
-					const NkVec3f Jg = Plus(rp.root, Times(rp.axe, rp.length));
-					const NkVec3f dg = Unitaire(reps[c].axe);
+					const NkVec3f Jg = Plus(rp.root, Times(rp.axis, rp.length));
+					const NkVec3f dg = Unitaire(reps[c].axis);
 					float32 sa = 0.f;
 					float32 sb = 0.f;
 					NkR32Section(doc.os[p], 1.f, sa, sb);
-					const float32 portee = 1.5f * (sa > sb ? sa : sb);
+					const float32 range = 1.5f * (sa > sb ? sa : sb);
 					// La chaine du parent (celle de ses anneaux de tube).
 					int32 chainP = -1;
 					for (uint32 v = 0u; v < (uint32)verticesAddress.Size() && chainP < 0; ++v) {
@@ -1960,7 +1960,7 @@ namespace nkentseu {
 					// de l'enfant (depuis J) ; n pair, le SOMMET le mieux aligne.
 					int32 kC = -1;
 					int32 jC = -1;
-					uint32 premierC = 0u;
+					uint32 firstC = 0u;
 					float32 bestAlign = -2.f;
 					const uint32 nFacesBefore = (uint32)begin.Size() - 1u;
 					if ((nP & 1u) == 1u) {
@@ -1973,18 +1973,18 @@ namespace nkentseu {
 							NkVec3f ctr = V3(0.f, 0.f, 0.f);
 							int32 kMin = 1 << 30;
 							for (uint32 k = 0u; k < 4u; ++k) {
-								const NkR32VertexAddress &a = verticesAddress[boucles[d0 + k]];
+								const NkR32VertexAddress &a = verticesAddress[loops[d0 + k]];
 								tube = tube && a.lieu == NkR32Place::NK_R32Place_Tube && (int32)a.chain == chainP;
-								ctr = Plus(ctr, sommets[boucles[d0 + k]].pos);
+								ctr = Plus(ctr, vertices[loops[d0 + k]].pos);
 								kMin = a.ring < kMin ? a.ring : kMin;
 							}
 							if (!tube) {
 								continue;
 							}
 							ctr = Times(ctr, 0.25f);
-							const NkVec3f rel = Moins(ctr, Jg);
+							const NkVec3f rel = Subtract(ctr, Jg);
 							const float32 l = Norme(rel);
-							if (l < 1e-6f || l > portee) {
+							if (l < 1e-6f || l > range) {
 								continue;
 							}
 							const float32 al = Scal(rel, dg) / l;
@@ -1994,7 +1994,7 @@ namespace nkentseu {
 								uint32 js[4];
 								uint32 vk = 0u;
 								for (uint32 k = 0u; k < 4u; ++k) {
-									const uint32 v = boucles[d0 + k];
+									const uint32 v = loops[d0 + k];
 									js[k] = (uint32)(verticesAddress[v].a * (float32)M + 0.5f) % M;
 									if (verticesAddress[v].ring == kMin) {
 										vk = v;
@@ -2018,7 +2018,7 @@ namespace nkentseu {
 								}
 								kC = kMin;
 								jC = (int32)jMin;
-								premierC = vk - (uint32)(verticesAddress[vk].a * (float32)M + 0.5f) % M;
+								firstC = vk - (uint32)(verticesAddress[vk].a * (float32)M + 0.5f) % M;
 							}
 						}
 					} else {
@@ -2027,9 +2027,9 @@ namespace nkentseu {
 							if (a.lieu != NkR32Place::NK_R32Place_Tube || (int32)a.chain != chainP) {
 								continue;
 							}
-							const NkVec3f rel = Moins(sommets[v].pos, Jg);
+							const NkVec3f rel = Subtract(vertices[v].pos, Jg);
 							const float32 l = Norme(rel);
-							if (l < 1e-6f || l > portee) {
+							if (l < 1e-6f || l > range) {
 								continue;
 							}
 							const float32 al = Scal(rel, dg) / l;
@@ -2037,40 +2037,40 @@ namespace nkentseu {
 								bestAlign = al;
 								kC = a.ring;
 								jC = (int32)((uint32)(a.a * (float32)M + 0.5f) % M);
-								premierC = v - (uint32)jC;
+								firstC = v - (uint32)jC;
 							}
 						}
 					}
 					if (kC < 0) {
-						Dire(pourquoi, cap, "la greffe `%s` ne trouve pas la peau de `%s` sous son axe", doc.os[c].name,
+						Say(why, cap, "la greffe `%s` ne trouve pas la peau de `%s` sous son axe", doc.os[c].name,
 							 doc.os[p].name);
 						return false;
 					}
 					const int32 k0 = kC - (int32)((nR & 1u) == 1u ? (nR - 1u) / 2u : nR / 2u);
 					const int32 j0 = jC - (int32)((nJ & 1u) == 1u ? (nJ - 1u) / 2u : nJ / 2u);
-					auto Sommet = [&](int32 k, int32 j) -> uint32 {
+					auto Vertex = [&](int32 k, int32 j) -> uint32 {
 						const int32 jj = ((j % (int32)M) + (int32)M) % (int32)M;
-						return (uint32)((int32)premierC + (k - kC) * (int32)M + jj);
+						return (uint32)((int32)firstC + (k - kC) * (int32)M + jj);
 					};
 					for (int32 k = k0; k <= k0 + (int32)nR; ++k) {
-						const int32 v = (int32)premierC + (k - kC) * (int32)M;
+						const int32 v = (int32)firstC + (k - kC) * (int32)M;
 						if (v < 0 || v >= (int32)verticesAddress.Size() || verticesAddress[(uint32)v].ring != k ||
 							(int32)verticesAddress[(uint32)v].chain != chainP ||
 							verticesAddress[(uint32)v].lieu != NkR32Place::NK_R32Place_Tube) {
-							Dire(pourquoi, cap, "la greffe `%s` : le rectangle de %u x %u quads sort du tube de `%s`",
+							Say(why, cap, "la greffe `%s` : le rectangle de %u x %u quads sort du tube de `%s`",
 								 doc.os[c].name, nR, nJ, doc.os[p].name);
 							return false;
 						}
 					}
 					// Les sommets du carre, puis ses faces retirees (toutes leurs aretes dedans).
 					NkVector<uint8> inSquare;
-					inSquare.Resize((uint32)sommets.Size());
-					for (uint32 v = 0u; v < (uint32)sommets.Size(); ++v) {
+					inSquare.Resize((uint32)vertices.Size());
+					for (uint32 v = 0u; v < (uint32)vertices.Size(); ++v) {
 						inSquare[v] = 0u;
 					}
 					for (int32 k = k0; k <= k0 + (int32)nR; ++k) {
 						for (int32 j = j0; j <= j0 + (int32)nJ; ++j) {
-							inSquare[Sommet(k, j)] = 1u;
+							inSquare[Vertex(k, j)] = 1u;
 						}
 					}
 					for (uint32 f = 0u; f < nFacesBefore; ++f) {
@@ -2078,32 +2078,32 @@ namespace nkentseu {
 						const uint32 nf = begin[f + 1u] - d0;
 						bool all = nf == 4u;
 						for (uint32 k = 0u; k < nf && all; ++k) {
-							all = inSquare[boucles[d0 + k]] != 0u;
+							all = inSquare[loops[d0 + k]] != 0u;
 						}
 						if (all) {
-							faceRetiree[f] = 1u;
+							removedFace[f] = 1u;
 						}
 					}
 					// Le bord : M sommets, dans l'ordre du tour.
 					NkVector<uint32> edge;
 					for (int32 j = j0; j < j0 + (int32)nJ; ++j) {
-						edge.PushBack(Sommet(k0, j));
+						edge.PushBack(Vertex(k0, j));
 					}
 					for (int32 k = k0; k < k0 + (int32)nR; ++k) {
-						edge.PushBack(Sommet(k, j0 + (int32)nJ));
+						edge.PushBack(Vertex(k, j0 + (int32)nJ));
 					}
 					for (int32 j = j0 + (int32)nJ; j > j0; --j) {
-						edge.PushBack(Sommet(k0 + (int32)nR, j));
+						edge.PushBack(Vertex(k0 + (int32)nR, j));
 					}
 					for (int32 k = k0 + (int32)nR; k > k0; --k) {
-						edge.PushBack(Sommet(k, j0));
+						edge.PushBack(Vertex(k, j0));
 					}
 					// Meme sens que l'anneau (Newell autour de J contre l'axe de l'enfant), puis
 					// le decalage de la plus petite somme des carres (comme un pont de cube).
 					NkVec3f newell = V3(0.f, 0.f, 0.f);
 					for (uint32 q = 0u; q < M; ++q) {
 						newell = Plus(
-							newell, Vect(Moins(sommets[edge[q]].pos, Jg), Moins(sommets[edge[(q + 1u) % M]].pos, Jg)));
+							newell, Vect(Subtract(vertices[edge[q]].pos, Jg), Subtract(vertices[edge[(q + 1u) % M]].pos, Jg)));
 					}
 					if (Scal(newell, dg) < 0.f) {
 						for (uint32 q = 0u; q < M / 2u; ++q) {
@@ -2117,7 +2117,7 @@ namespace nkentseu {
 					for (uint32 o = 0u; o < M; ++o) {
 						float32 sum = 0.f;
 						for (uint32 q = 0u; q < M; ++q) {
-							const NkVec3f e = Moins(sommets[at.premier + q].pos, sommets[edge[(q + o) % M]].pos);
+							const NkVec3f e = Subtract(vertices[at.first + q].pos, vertices[edge[(q + o) % M]].pos);
 							sum += Scal(e, e);
 						}
 						if (sum < best) {
@@ -2125,23 +2125,23 @@ namespace nkentseu {
 							offset = o;
 						}
 					}
-					const float32 sRing = verticesAddress[at.premier].s;
+					const float32 sRing = verticesAddress[at.first].s;
 					// Les K - 1 anneaux du pont.
-					const uint32 firstMiddle = (uint32)sommets.Size();
+					const uint32 firstMiddle = (uint32)vertices.Size();
 					for (uint32 i = 1u; i < kGreffe; ++i) {
 						const float32 tb = (float32)i / (float32)kGreffe;
 						for (uint32 q = 0u; q < M; ++q) {
-							const NkVec3f pa = sommets[at.premier + q].pos;
+							const NkVec3f pa = vertices[at.first + q].pos;
 							const uint32 vb = edge[(q + offset) % M];
-							const NkVec3f pb = sommets[vb].pos;
+							const NkVec3f pb = vertices[vb].pos;
 							const NkVec3f u = Times(dg, -1.f);
-							const float32 L = Norme(Moins(pb, pa));
-							NkVec3f nB = Unitaire(sommets[vb].normal);
-							if (Scal(nB, Moins(pb, Jg)) < 0.f) {
+							const float32 L = Norme(Subtract(pb, pa));
+							NkVec3f nB = Unitaire(vertices[vb].normal);
+							if (Scal(nB, Subtract(pb, Jg)) < 0.f) {
 								nB = Times(nB, -1.f);
 							}
-							NkVec3f tB = Moins(pa, pb);
-							tB = Moins(tB, Times(nB, Scal(tB, nB)));
+							NkVec3f tB = Subtract(pa, pb);
+							tB = Subtract(tB, Times(nB, Scal(tB, nB)));
 							const float32 ntB = Norme(tB);
 							tB = ntB > 1e-9f ? Times(tB, 1.f / ntB) : V3(0.f, 0.f, 0.f);
 							const NkVec3f h1 = Plus(pa, Times(u, L / 3.f));
@@ -2157,24 +2157,24 @@ namespace nkentseu {
 							addressM.ring = 0;
 							addressM.chain = at.chain;
 							addressM.isLoop = 0u;
-							PushVertex(sommets, verticesAddress, pm, Unitaire(Moins(pm, Jg)), dg, 0.5f, 1.f, addressM);
+							PushVertex(vertices, verticesAddress, pm, Unitaire(Subtract(pm, Jg)), dg, 0.5f, 1.f, addressM);
 						}
 					}
 					// Le sens du pont, MESURE sur le premier quad (comme un pont de cube, enfant).
-					const NkVec3f p0 = sommets[edge[offset % M]].pos;
-					const NkVec3f q1 = sommets[at.premier].pos;
-					const NkVec3f q2 = sommets[at.premier + 1u].pos;
-					const NkVec3f q3 = sommets[edge[(1u + offset) % M]].pos;
-					const NkVec3f nq = Plus(Vect(Moins(q1, p0), Moins(q2, p0)), Vect(Moins(q2, p0), Moins(q3, p0)));
+					const NkVec3f p0 = vertices[edge[offset % M]].pos;
+					const NkVec3f q1 = vertices[at.first].pos;
+					const NkVec3f q2 = vertices[at.first + 1u].pos;
+					const NkVec3f q3 = vertices[edge[(1u + offset) % M]].pos;
+					const NkVec3f nq = Plus(Vect(Subtract(q1, p0), Subtract(q2, p0)), Vect(Subtract(q2, p0), Subtract(q3, p0)));
 					const NkVec3f ctrQ = Times(Plus(Plus(p0, q1), Plus(q2, q3)), 0.25f);
-					const NkVec3f relQ = Moins(ctrQ, Jg);
-					const NkVec3f radQ = Moins(relQ, Times(dg, Scal(relQ, dg)));
+					const NkVec3f relQ = Subtract(ctrQ, Jg);
+					const NkVec3f radQ = Subtract(relQ, Times(dg, Scal(relQ, dg)));
 					const bool inverse = Scal(nq, radQ) > 0.f;
 					for (uint32 q = 0u; q < M; ++q) {
 						for (uint32 band = 0u; band < kGreffe; ++band) {
-							const uint32 x0 = band == 0u ? at.premier + q : firstMiddle + (band - 1u) * M + q;
+							const uint32 x0 = band == 0u ? at.first + q : firstMiddle + (band - 1u) * M + q;
 							const uint32 x1 =
-								band == 0u ? at.premier + (q + 1u) % M : firstMiddle + (band - 1u) * M + (q + 1u) % M;
+								band == 0u ? at.first + (q + 1u) % M : firstMiddle + (band - 1u) * M + (q + 1u) % M;
 							const bool last = (band + 1u == kGreffe);
 							const uint32 y0 = last ? edge[(q + offset) % M] : firstMiddle + band * M + q;
 							const uint32 y1 =
@@ -2188,11 +2188,11 @@ namespace nkentseu {
 								v1 = v3;
 								v3 = tmp;
 							}
-							boucles.PushBack(v0);
-							boucles.PushBack(v1);
-							boucles.PushBack(v2);
-							boucles.PushBack(v3);
-							begin.PushBack((uint32)boucles.Size());
+							loops.PushBack(v0);
+							loops.PushBack(v1);
+							loops.PushBack(v2);
+							loops.PushBack(v3);
+							begin.PushBack((uint32)loops.Size());
 							NkR32FaceAddress addressF;
 							addressF.os = (uint16)c;
 							addressF.lieu = NkR32Place::NK_R32Place_Tube;
@@ -2201,27 +2201,27 @@ namespace nkentseu {
 							addressF.a0 = 0.f;
 							addressF.a1 = 1.f;
 							out.adresses.PushBack(addressF);
-							faceRetiree.PushBack(0u);
+							removedFace.PushBack(0u);
 						}
 					}
 				}
 				// Les faces des carres retirees (les trois tableaux paralleles, dans l'ordre).
 				if (aGreffe) {
-					NkVector<uint32> boucles2;
+					NkVector<uint32> loops2;
 					NkVector<uint32> begin2;
 					NkVector<NkR32FaceAddress> adresses2;
 					begin2.PushBack(0u);
 					for (uint32 f = 0u; f + 1u < (uint32)begin.Size(); ++f) {
-						if (faceRetiree[f]) {
+						if (removedFace[f]) {
 							continue;
 						}
 						for (uint32 k = begin[f]; k < begin[f + 1u]; ++k) {
-							boucles2.PushBack(boucles[k]);
+							loops2.PushBack(loops[k]);
 						}
-						begin2.PushBack((uint32)boucles2.Size());
+						begin2.PushBack((uint32)loops2.Size());
 						adresses2.PushBack(out.adresses[f]);
 					}
-					boucles = boucles2;
+					loops = loops2;
 					begin = begin2;
 					out.adresses = adresses2;
 				}
@@ -2237,8 +2237,8 @@ namespace nkentseu {
 			// retrecit la jonction (le mu negatif rend le volume). Jacobi (on calcule
 			// toutes les moyennes, puis on deplace) : l'ordre des sommets ne compte pas,
 			// la symetrie est gardee. Contre-epreuve : NK_G2A_MUTE=6 (pas de lissage).
-			if (premierSommetCube < (uint32)sommets.Size() && mute != 6u) {
-				const uint32 nCube = (uint32)sommets.Size() - premierSommetCube;
+			if (firstCubeVertex < (uint32)vertices.Size() && mute != 6u) {
+				const uint32 nCube = (uint32)vertices.Size() - firstCubeVertex;
 				// (15:47) Les cubes seuls : 125,7 -> 68,9 degres ; le pli restant est SUR
 				// l'anneau ponte (fixe), entre le pont et le tube : la face +axe suit l'axe
 				// du PARENT, l'enfant part a 31 degres (colonne.1), le pont est de biais.
@@ -2249,18 +2249,18 @@ namespace nkentseu {
 				// se deplace, il ne disparait pas : la vraie cause est la face du cube qui
 				// ne suit pas l'axe de l'enfant (a traiter dans le pont, pas au lissage).
 				// Le code essaye : mobile[v] = 1 pour tout sommet d'une face dont un sommet
-				// est >= premierSommetCube.
+				// est >= firstCubeVertex.
 				NkVector<uint8> mobile;
-				mobile.Resize((uint32)sommets.Size());
-				for (uint32 v = 0u; v < (uint32)sommets.Size(); ++v) {
-					mobile[v] = v >= premierSommetCube ? (uint8)1u : (uint8)0u;
+				mobile.Resize((uint32)vertices.Size());
+				for (uint32 v = 0u; v < (uint32)vertices.Size(); ++v) {
+					mobile[v] = v >= firstCubeVertex ? (uint8)1u : (uint8)0u;
 				}
 				// (lot 4) les anneaux intermediaires des ponts sont lisses avec le cube.
 				// ESSAYE ET RETIRE : les garder fixes sur leur courbe de Bezier (quadrupede
 				// 67,8 deg, lezard 66,8, muscle 98,9, contre 59,5 / 72,0 / 64,2 lisses).
 				// Les voisins de chaque sommet de cube (aretes des faces), sans doublon.
 				(void)nCube;
-				const uint32 nAll = (uint32)sommets.Size();
+				const uint32 nAll = (uint32)vertices.Size();
 				NkVector<uint32> neighbors;
 				NkVector<uint32> nNeighbors;
 				const uint32 VMAX = 8u;
@@ -2274,8 +2274,8 @@ namespace nkentseu {
 					const uint32 d0 = begin[f];
 					const uint32 n = begin[f + 1u] - d0;
 					for (uint32 k = 0u; k < n; ++k) {
-						const uint32 a = boucles[d0 + k];
-						const uint32 b = boucles[d0 + (k + 1u) % n];
+						const uint32 a = loops[d0 + k];
+						const uint32 b = loops[d0 + (k + 1u) % n];
 						for (uint32 sens = 0u; sens < 2u; ++sens) {
 							const uint32 x = sens == 0u ? a : b;
 							const uint32 y = sens == 0u ? b : a;
@@ -2299,20 +2299,20 @@ namespace nkentseu {
 				for (uint32 it = 0u; it < 40u; ++it) {
 					const float32 f = (it & 1u) == 0u ? 0.5f : -0.53f;
 					for (uint32 i = 0u; i < nAll; ++i) {
-						const NkVec3f p = sommets[i].pos;
+						const NkVec3f p = vertices[i].pos;
 						fresh[i] = p;
 						if (!mobile[i] || nNeighbors[i] == 0u) {
 							continue;
 						}
 						NkVec3f moy = V3(0.f, 0.f, 0.f);
 						for (uint32 t = 0u; t < nNeighbors[i]; ++t) {
-							moy = Plus(moy, sommets[neighbors[i * VMAX + t]].pos);
+							moy = Plus(moy, vertices[neighbors[i * VMAX + t]].pos);
 						}
 						moy = Times(moy, 1.f / (float32)nNeighbors[i]);
-						fresh[i] = Plus(p, Times(Moins(moy, p), f));
+						fresh[i] = Plus(p, Times(Subtract(moy, p), f));
 					}
 					for (uint32 i = 0u; i < nAll; ++i) {
-						sommets[i].pos = fresh[i];
+						vertices[i].pos = fresh[i];
 					}
 				}
 			}
@@ -2326,8 +2326,8 @@ namespace nkentseu {
 			// x -= 0,5 U²(x) / nu, nu = 1 + (1/n) somme 1/n_j : l'ordre ne compte pas, la
 			// symetrie est gardee. Contre-epreuve : levier eteint, ou NK_G2A_MUTE=9.
 			const uint32 passesC1 = PassesLisseC1(mute);
-			if (premierSommetCube < (uint32)sommets.Size() && passesC1 > 0u) {
-				const uint32 nAll = (uint32)sommets.Size();
+			if (firstCubeVertex < (uint32)vertices.Size() && passesC1 > 0u) {
+				const uint32 nAll = (uint32)vertices.Size();
 				const uint32 VMAX = 8u;
 				NkVector<uint32> neighbors;
 				NkVector<uint32> nNeighbors;
@@ -2341,8 +2341,8 @@ namespace nkentseu {
 					const uint32 d0 = begin[f];
 					const uint32 n = begin[f + 1u] - d0;
 					for (uint32 k = 0u; k < n; ++k) {
-						const uint32 a = boucles[d0 + k];
-						const uint32 b = boucles[d0 + (k + 1u) % n];
+						const uint32 a = loops[d0 + k];
+						const uint32 b = loops[d0 + (k + 1u) % n];
 						for (uint32 sens = 0u; sens < 2u; ++sens) {
 							const uint32 x = sens == 0u ? a : b;
 							const uint32 y = sens == 0u ? b : a;
@@ -2369,13 +2369,13 @@ namespace nkentseu {
 						}
 						NkVec3f moy = V3(0.f, 0.f, 0.f);
 						for (uint32 t = 0u; t < nNeighbors[i]; ++t) {
-							moy = Plus(moy, sommets[neighbors[i * VMAX + t]].pos);
+							moy = Plus(moy, vertices[neighbors[i * VMAX + t]].pos);
 						}
-						u[i] = Moins(Times(moy, 1.f / (float32)nNeighbors[i]), sommets[i].pos);
+						u[i] = Subtract(Times(moy, 1.f / (float32)nNeighbors[i]), vertices[i].pos);
 					}
 					for (uint32 i = 0u; i < nAll; ++i) {
-						fresh[i] = sommets[i].pos;
-						if (i < premierSommetCube || nNeighbors[i] == 0u) {
+						fresh[i] = vertices[i].pos;
+						if (i < firstCubeVertex || nNeighbors[i] == 0u) {
 							continue;
 						}
 						NkVec3f moyU = V3(0.f, 0.f, 0.f);
@@ -2386,12 +2386,12 @@ namespace nkentseu {
 							sInv += nNeighbors[j] > 0u ? 1.f / (float32)nNeighbors[j] : 0.f;
 						}
 						const float32 inv = 1.f / (float32)nNeighbors[i];
-						const NkVec3f u2 = Moins(Times(moyU, inv), u[i]);
+						const NkVec3f u2 = Subtract(Times(moyU, inv), u[i]);
 						const float32 nu = 1.f + inv * sInv;
-						fresh[i] = Moins(sommets[i].pos, Times(u2, 0.5f / nu));
+						fresh[i] = Subtract(vertices[i].pos, Times(u2, 0.5f / nu));
 					}
 					for (uint32 i = 0u; i < nAll; ++i) {
-						sommets[i].pos = fresh[i];
+						vertices[i].pos = fresh[i];
 					}
 				}
 			}
@@ -2426,7 +2426,7 @@ namespace nkentseu {
 			// reste ETEINT par defaut.
 			const float32 fRaccord = BlendFactor();
 			if (aJonction && fRaccord > 0.f) {
-				const uint32 nAll = (uint32)sommets.Size();
+				const uint32 nAll = (uint32)vertices.Size();
 				NkVector<NkVec3f> target;
 				target.Resize(nAll);
 				// (lot 11) le poids de la projection de chaque sommet (0 : non projete), pour le
@@ -2438,10 +2438,10 @@ namespace nkentseu {
 				NkVector<NkVec3f> normR;
 				normR.Resize(nAll);
 				for (uint32 p = 0u; p < nOs; ++p) {
-					if (nEnfants[p] < 2u) {
+					if (childCount[p] < 2u) {
 						continue;
 					}
-					SeamJunction j;
+					NkSeamJunction j;
 					j.os[j.n++] = p;
 					float32 rMin = 1e30f;
 					for (uint32 c = 0u; c < nOs && j.n < 8u; ++c) {
@@ -2456,7 +2456,7 @@ namespace nkentseu {
 						rMin = rc < rMin ? rc : rMin;
 					}
 					const NkR32Frame &rj = reps[p];
-					j.centre = Dd(Plus(rj.root, Times(rj.axe, rj.length)));
+					j.center = Dd(Plus(rj.root, Times(rj.axis, rj.length)));
 					float32 aj = 0.f;
 					float32 bj = 0.f;
 					NkR32Section(doc.os[p], 1.f, aj, bj);
@@ -2468,9 +2468,9 @@ namespace nkentseu {
 					j.R = 1.25 * 0.5 * ((float64)aj + (float64)bj);
 					j.k = (float64)fRaccord * (float64)rMin;
 					const float64 eps = 1e-4 * j.R;
-					NkVector<uint32> liste;
+					NkVector<uint32> list;
 					for (uint32 v = 0u; v < nAll; ++v) {
-						const NkVec3f p0f = sommets[v].pos;
+						const NkVec3f p0f = vertices[v].pos;
 						target[v] = p0f;
 						weightR[v] = 0.f;
 						normR[v] = V3(0.f, 0.f, 0.f);
@@ -2481,8 +2481,8 @@ namespace nkentseu {
 						if (!inside) {
 							continue;
 						}
-						liste.PushBack(v);
-						const D3 p0 = Dd(p0f);
+						list.PushBack(v);
+						const NkD3 p0 = Dd(p0f);
 						float64 h = 0.0;
 						(void)BlendField(doc, reps, j, p0, &h);
 						// Le cube et les ponts de CETTE jonction (bout fin du porteur) : projetes
@@ -2497,37 +2497,37 @@ namespace nkentseu {
 						if (h <= 0.0 && !duCube) {
 							continue;
 						}
-						D3 q = p0;
+						NkD3 q = p0;
 						for (uint32 it = 0u; it < 12u; ++it) {
 							const float64 F = BlendField(doc, reps, j, q, nullptr);
 							if (F < 1e-10 && F > -1e-10) {
 								break;
 							}
-							const D3 g = Dd((BlendField(doc, reps, j, DPlus(q, Dd(eps, 0.0, 0.0)), nullptr) -
-											 BlendField(doc, reps, j, DMoins(q, Dd(eps, 0.0, 0.0)), nullptr)) /
+							const NkD3 g = Dd((BlendField(doc, reps, j, DPlus(q, Dd(eps, 0.0, 0.0)), nullptr) -
+											 BlendField(doc, reps, j, NegativeD(q, Dd(eps, 0.0, 0.0)), nullptr)) /
 												(2.0 * eps),
 											(BlendField(doc, reps, j, DPlus(q, Dd(0.0, eps, 0.0)), nullptr) -
-											 BlendField(doc, reps, j, DMoins(q, Dd(0.0, eps, 0.0)), nullptr)) /
+											 BlendField(doc, reps, j, NegativeD(q, Dd(0.0, eps, 0.0)), nullptr)) /
 												(2.0 * eps),
 											(BlendField(doc, reps, j, DPlus(q, Dd(0.0, 0.0, eps)), nullptr) -
-											 BlendField(doc, reps, j, DMoins(q, Dd(0.0, 0.0, eps)), nullptr)) /
+											 BlendField(doc, reps, j, NegativeD(q, Dd(0.0, 0.0, eps)), nullptr)) /
 												(2.0 * eps));
 							const float64 g2 = DScal(g, g);
 							if (g2 < 1e-20) {
 								break;
 							}
-							q = DMoins(q, DTimes(g, F / g2));
+							q = NegativeD(q, DTimes(g, F / g2));
 						}
 						const float64 w = duCube ? 1.0 : h * h * (3.0 - 2.0 * h);
 						weightR[v] = (float32)w;
 						{
 							// (lot 13) la normale au point projete, par differences centrees.
-							const D3 gq = Dd((BlendField(doc, reps, j, DPlus(q, Dd(eps, 0.0, 0.0)), nullptr) -
-											  BlendField(doc, reps, j, DMoins(q, Dd(eps, 0.0, 0.0)), nullptr)),
+							const NkD3 gq = Dd((BlendField(doc, reps, j, DPlus(q, Dd(eps, 0.0, 0.0)), nullptr) -
+											  BlendField(doc, reps, j, NegativeD(q, Dd(eps, 0.0, 0.0)), nullptr)),
 											 (BlendField(doc, reps, j, DPlus(q, Dd(0.0, eps, 0.0)), nullptr) -
-											  BlendField(doc, reps, j, DMoins(q, Dd(0.0, eps, 0.0)), nullptr)),
+											  BlendField(doc, reps, j, NegativeD(q, Dd(0.0, eps, 0.0)), nullptr)),
 											 (BlendField(doc, reps, j, DPlus(q, Dd(0.0, 0.0, eps)), nullptr) -
-											  BlendField(doc, reps, j, DMoins(q, Dd(0.0, 0.0, eps)), nullptr)));
+											  BlendField(doc, reps, j, NegativeD(q, Dd(0.0, 0.0, eps)), nullptr)));
 							const float64 lq = math::NkSqrt(DScal(gq, gq));
 							if (lq > 1e-20) {
 								normR[v] = V3((float32)(gq.x / lq), (float32)(gq.y / lq), (float32)(gq.z / lq));
@@ -2543,21 +2543,21 @@ namespace nkentseu {
 					// projection) prend la moyenne de sa cible et de l'image de celle de son
 					// miroir : les deux deviennent miroirs au bit pres. Une creature sans
 					// symetrie n'a pas de telles paires (rien ne change).
-					const uint32 nL = (uint32)liste.Size();
+					const uint32 nL = (uint32)list.Size();
 					NkVector<NkVec3f> sym;
 					sym.Resize(nL);
 					NkVector<NkVec3f> symN;
 					symN.Resize(nL);
 					for (uint32 i = 0u; i < nL; ++i) {
-						const uint32 v = liste[i];
-						const NkVec3f image = V3(-sommets[v].pos.x, sommets[v].pos.y, sommets[v].pos.z);
+						const uint32 v = list[i];
+						const NkVec3f image = V3(-vertices[v].pos.x, vertices[v].pos.y, vertices[v].pos.z);
 						float32 best = 1e-5f;
 						uint32 miroir = 0xFFFFFFFFu;
 						for (uint32 t = 0u; t < nL; ++t) {
-							const float32 d = Norme(Moins(sommets[liste[t]].pos, image));
+							const float32 d = Norme(Subtract(vertices[list[t]].pos, image));
 							if (d < best) {
 								best = d;
-								miroir = liste[t];
+								miroir = list[t];
 							}
 						}
 						sym[i] = target[v];
@@ -2573,8 +2573,8 @@ namespace nkentseu {
 						}
 					}
 					for (uint32 i = 0u; i < nL; ++i) {
-						target[liste[i]] = sym[i];
-						normR[liste[i]] = symN[i];
+						target[list[i]] = sym[i];
+						normR[list[i]] = symN[i];
 					}
 					// (lot 11) LE RACCORD COMPENSE EN VOLUME (NK_G2A_RACCORD_VOLUME=1, ETEINT) : les
 					// sommets projetes sont ramenes vers le centre de la jonction, p = c + (1 + (s - 1) w)
@@ -2595,18 +2595,18 @@ namespace nkentseu {
 						NkVector<NkVec3f> attempt;
 						attempt.Resize(nAll);
 						for (uint32 v = 0u; v < nAll; ++v) {
-							attempt[v] = sommets[v].pos;
+							attempt[v] = vertices[v].pos;
 						}
-						float64 v0 = VolumePolygones(attempt, boucles, begin);
+						float64 v0 = VolumePolygones(attempt, loops, begin);
 						v0 = v0 < 0.0 ? -v0 : v0;
 						float32 lBas = -0.5f * (float32)j.R;
 						float32 lTop = (float32)j.R;
 						for (uint32 it = 0u; it < 30u; ++it) {
 							const float32 l = 0.5f * (lBas + lTop);
 							for (uint32 v = 0u; v < nAll; ++v) {
-								attempt[v] = Moins(target[v], Times(normR[v], l * weightR[v]));
+								attempt[v] = Subtract(target[v], Times(normR[v], l * weightR[v]));
 							}
-							float64 v1 = VolumePolygones(attempt, boucles, begin);
+							float64 v1 = VolumePolygones(attempt, loops, begin);
 							v1 = v1 < 0.0 ? -v1 : v1;
 							if (v1 > v0) {
 								lBas = l;
@@ -2616,7 +2616,7 @@ namespace nkentseu {
 						}
 						const float32 l = 0.5f * (lBas + lTop);
 						for (uint32 v = 0u; v < nAll; ++v) {
-							target[v] = Moins(target[v], Times(normR[v], l * weightR[v]));
+							target[v] = Subtract(target[v], Times(normR[v], l * weightR[v]));
 						}
 					}
 					if (modeVolume > 0u && modeVolume < 4u) {
@@ -2632,21 +2632,21 @@ namespace nkentseu {
 						// arete vue par ses deux faces : la moyenne reste uniforme sur une peau fermee).
 						// (25/12) ancienne ligne, avant l'etalement par jonction (levier
 						// NK_G2A_RACCORD_ETALE_LAME, eteint par defaut) :
-						// const uint32 passesEtale = PassesEtaleRaccord(mute);
+						// const uint32 spreadPasses = BlendSpreadPasses(mute);
 						// (25/12/2026) le seuil de lame par defaut devient 2,5 (le seuil « aplatie » du
 						// harnais), avec 8 passes par defaut : 40,6 / 27,5 / 70,7 / 42,6 -> 37,6 / 27,3 /
 						// 57,1 / 42,6 (garrot / lezard / muscle / nuque), 0 rouge. Ancien defaut, garde :
 						// JunctionCarriesBlade(doc, j, DecimalEnv("NK_G2A_RACCORD_ETALE_LAME", 0.f)) ? 0u
-						const uint32 passesEtale =
+						const uint32 spreadPasses =
 							JunctionCarriesBlade(doc, j, DecimalEnv("NK_G2A_RACCORD_ETALE_LAME", 2.5f))
 								? 0u
-								: PassesEtaleRaccord(mute);
-						if (passesEtale > 0u) {
+								: BlendSpreadPasses(mute);
+						if (spreadPasses > 0u) {
 							NkVector<float32> sum;
 							NkVector<float32> nb;
 							sum.Resize(nAll);
 							nb.Resize(nAll);
-							for (uint32 pas = 0u; pas < passesEtale; ++pas) {
+							for (uint32 pas = 0u; pas < spreadPasses; ++pas) {
 								for (uint32 v = 0u; v < nAll; ++v) {
 									sum[v] = 0.f;
 									nb[v] = 0.f;
@@ -2655,8 +2655,8 @@ namespace nkentseu {
 									const uint32 dEt = begin[fEt];
 									const uint32 nEt = begin[fEt + 1u] - dEt;
 									for (uint32 kEt = 0u; kEt < nEt; ++kEt) {
-										const uint32 sa = boucles[dEt + kEt];
-										const uint32 sb = boucles[dEt + (kEt + 1u) % nEt];
+										const uint32 sa = loops[dEt + kEt];
+										const uint32 sb = loops[dEt + (kEt + 1u) % nEt];
 										sum[sa] += weightR[sb];
 										nb[sa] += 1.f;
 										sum[sb] += weightR[sa];
@@ -2678,19 +2678,19 @@ namespace nkentseu {
 						NkVector<NkVec3f> attempt;
 						attempt.Resize(nAll);
 						for (uint32 v = 0u; v < nAll; ++v) {
-							attempt[v] = sommets[v].pos;
+							attempt[v] = vertices[v].pos;
 						}
-						float64 v0 = VolumePolygones(attempt, boucles, begin);
+						float64 v0 = VolumePolygones(attempt, loops, begin);
 						v0 = v0 < 0.0 ? -v0 : v0;
-						const NkVec3f c = V3((float32)j.centre.x, (float32)j.centre.y, (float32)j.centre.z);
+						const NkVec3f c = V3((float32)j.center.x, (float32)j.center.y, (float32)j.center.z);
 						float32 sBas = 0.5f;
 						float32 sTop = 1.5f;
 						for (uint32 it = 0u; it < 30u; ++it) {
 							const float32 s = 0.5f * (sBas + sTop);
 							for (uint32 v = 0u; v < nAll; ++v) {
-								attempt[v] = Plus(c, Times(Moins(target[v], c), 1.f + (s - 1.f) * weightR[v]));
+								attempt[v] = Plus(c, Times(Subtract(target[v], c), 1.f + (s - 1.f) * weightR[v]));
 							}
-							float64 v1 = VolumePolygones(attempt, boucles, begin);
+							float64 v1 = VolumePolygones(attempt, loops, begin);
 							v1 = v1 < 0.0 ? -v1 : v1;
 							if (v1 > v0) {
 								sTop = s;
@@ -2700,11 +2700,11 @@ namespace nkentseu {
 						}
 						const float32 s = 0.5f * (sBas + sTop);
 						for (uint32 v = 0u; v < nAll; ++v) {
-							target[v] = Plus(c, Times(Moins(target[v], c), 1.f + (s - 1.f) * weightR[v]));
+							target[v] = Plus(c, Times(Subtract(target[v], c), 1.f + (s - 1.f) * weightR[v]));
 						}
 					}
 					for (uint32 v = 0u; v < nAll; ++v) {
-						sommets[v].pos = target[v];
+						vertices[v].pos = target[v];
 					}
 				}
 			}
@@ -2712,35 +2712,35 @@ namespace nkentseu {
 			// (lot 10) LE COMPACTAGE : les sommets interieurs des carres des greffes ne portent
 			// plus aucune face ; ils sont retires (les indices des faces suivent).
 			{
-				const uint32 nS = (uint32)sommets.Size();
-				NkVector<uint32> nouvelIndice;
-				nouvelIndice.Resize(nS);
-				NkVector<uint8> utilise;
-				utilise.Resize(nS);
+				const uint32 nS = (uint32)vertices.Size();
+				NkVector<uint32> newIndex;
+				newIndex.Resize(nS);
+				NkVector<uint8> used;
+				used.Resize(nS);
 				for (uint32 v = 0u; v < nS; ++v) {
-					utilise[v] = 0u;
+					used[v] = 0u;
 				}
-				for (uint32 k = 0u; k < (uint32)boucles.Size(); ++k) {
-					utilise[boucles[k]] = 1u;
+				for (uint32 k = 0u; k < (uint32)loops.Size(); ++k) {
+					used[loops[k]] = 1u;
 				}
 				uint32 nUseful = 0u;
 				for (uint32 v = 0u; v < nS; ++v) {
-					nouvelIndice[v] = nUseful;
-					nUseful += utilise[v];
+					newIndex[v] = nUseful;
+					nUseful += used[v];
 				}
 				if (nUseful < nS) {
-					NkVector<NkVertex3D> sommets2;
+					NkVector<NkVertex3D> vertices2;
 					NkVector<NkR32VertexAddress> address2;
 					for (uint32 v = 0u; v < nS; ++v) {
-						if (utilise[v]) {
-							sommets2.PushBack(sommets[v]);
+						if (used[v]) {
+							vertices2.PushBack(vertices[v]);
 							address2.PushBack(verticesAddress[v]);
 						}
 					}
-					for (uint32 k = 0u; k < (uint32)boucles.Size(); ++k) {
-						boucles[k] = nouvelIndice[boucles[k]];
+					for (uint32 k = 0u; k < (uint32)loops.Size(); ++k) {
+						loops[k] = newIndex[loops[k]];
 					}
-					sommets = sommets2;
+					vertices = vertices2;
 					verticesAddress = address2;
 				}
 			}
@@ -2751,20 +2751,20 @@ namespace nkentseu {
 			attribs.Resize(nFaces);
 			for (uint32 f = 0u; f < nFaces; ++f) {
 				attribs[f] = NkEditMesh::FaceAttrib{};
-				attribs[f].origine = f + 1u;
+				attribs[f].origin = f + 1u;
 			}
-			out.maillage.BuildFromPolygons(sommets.Data(), (uint32)sommets.Size(), begin.Data(), nFaces, boucles.Data(),
+			out.mesh.BuildFromPolygons(vertices.Data(), (uint32)vertices.Size(), begin.Data(), nFaces, loops.Data(),
 										   attribs.Data());
-			out.maillage.RecomputeNormals();
-			out.sommets = verticesAddress;
-			if (out.maillage.FaceCount() != nFaces || out.maillage.VertCount() != (uint32)sommets.Size()) {
-				Dire(pourquoi, cap, "BuildFromPolygons a rendu %u faces / %u sommets pour %u / %u",
-					 out.maillage.FaceCount(), out.maillage.VertCount(), nFaces, (uint32)sommets.Size());
+			out.mesh.RecomputeNormals();
+			out.vertices = verticesAddress;
+			if (out.mesh.FaceCount() != nFaces || out.mesh.VertCount() != (uint32)vertices.Size()) {
+				Say(why, cap, "BuildFromPolygons a rendu %u faces / %u sommets pour %u / %u",
+					 out.mesh.FaceCount(), out.mesh.VertCount(), nFaces, (uint32)vertices.Size());
 				return false;
 			}
 			for (uint32 f = 0u; f < nFaces; ++f) {
-				if (out.maillage.faces[f].origine != f + 1u) {
-					Dire(pourquoi, cap, "la face %u ne porte pas son origine : l'ordre des faces a change", f);
+				if (out.mesh.faces[f].origin != f + 1u) {
+					Say(why, cap, "la face %u ne porte pas son origine : l'ordre des faces a change", f);
 					return false;
 				}
 			}

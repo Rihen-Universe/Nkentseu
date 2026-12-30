@@ -150,11 +150,11 @@ namespace nkentseu {
 					NkVec4f voxelMin;
 					NkVec4f voxelMax;
 					// (10/11/2026) LA GRILLE DES SONDES (NkSondes.glsli), EN FIN de struct :
-					// sondeMin = (premiere sonde, pas), sondeMax = (derniere sonde, mode) ; mode 0 :
+					// probeMin = (premiere sonde, pas), probeMax = (derniere sonde, mode) ; mode 0 :
 					// pas de sondes (le chemin d'avant), 2/3/4 : voir NkSondes.glsli. La grille
 					// voxel garde voxelMin/voxelMax : les deux vivent ensemble.
-					NkVec4f sondeMin;
-					NkVec4f sondeMax;
+					NkVec4f probeMin;
+					NkVec4f probeMax;
 					// (20/11/2026) LES REFLETS DANS L'ECRAN (Include/NkSsr.glsli ; SetSsr), EN FIN de struct :
 					// lus par la seule variante PBRSsr. Sans SetSsr : a zero (ssrParams.x = 0 : le reflet coupe).
 					NkMat4f ssrPrevViewProj;
@@ -165,7 +165,7 @@ namespace nkentseu {
 					// (NK_REALISTE_GI_PLAN=1), 2 drapeau sans effet (« K », la contre-epreuve) ; .y (09/12/2026) : les
 					// tranches de la carte de lumiere, 0 sans elle ; .zw libres, a zero. Remplace la rustine de -36 (le
 					// drapeau dans la partie fractionnaire de voxelMax.w, l'echelle de la grille).
-					NkVec4f giDrapeaux;
+					NkVec4f giFlags;
 					// (14/12/2026, rendu-tr-socle, D4) LE PLAN DU MIROIR POUR LE CIEL (offset 1040) : xyz = normale, w
 					// = d, dans la passe miroir d'un plan PBR (NkPlanarReflectionSystem, cible PBR) ; 0 ailleurs.
 					// skybox.frag le lit pour retourner la direction par CE plan ; il ne retournait que Y (juste pour
@@ -241,10 +241,10 @@ namespace nkentseu {
 				if (film.gigue)
 					NkFilmGigue(film.k, gx, gy);
 				float32 sx = 0.f, sy = 0.f;
-				if (film.ouverture > 0.f && film.miseAuPoint > 0.f) {
+				if (film.aperture > 0.f && film.miseAuPoint > 0.f) {
 					const int32 nf = film.n > 0 ? film.n : 1;
 					const int32 kf = film.k < 0 ? 0 : film.k % nf;
-					const float32 rl = film.ouverture * math::NkSqrt(((float32)kf + 0.5f) / (float32)nf);
+					const float32 rl = film.aperture * math::NkSqrt(((float32)kf + 0.5f) / (float32)nf);
 					const float32 th = 2.39996322972865f * (float32)kf;
 					filmOx = rl * math::NkCos(th);
 					filmOy = rl * math::NkSin(th);
@@ -367,9 +367,9 @@ namespace nkentseu {
 			cb.fogHeight = {mCtx.fogHeightBase, mCtx.fogThickness, mCtx.fogWind, mCtx.time * mCtx.fogWindSpeed};
 			// (09/11/2026) bornes de la grille voxel : lues par le nuanceur PBR
 			// seulement si voxelMax.w = 1 (bornes posees par l'application).
-			// (10/11/2026) la grille des sondes (sondeMax.w = mode, 0 : eteintes)
-			cb.sondeMin = mSondesActives ? mSondesPremiere : NkVec4f{0.f, 0.f, 0.f, 1.f};
-			cb.sondeMax = mSondesActives ? mProbesLast : NkVec4f{0.f, 0.f, 0.f, 0.f};
+			// (10/11/2026) la grille des sondes (probeMax.w = mode, 0 : eteintes)
+			cb.probeMin = mActiveProbes ? mFirstProbe : NkVec4f{0.f, 0.f, 0.f, 1.f};
+			cb.probeMax = mActiveProbes ? mProbesLast : NkVec4f{0.f, 0.f, 0.f, 0.f};
 			// (20/11/2026) les reflets dans l'ecran (SetSsr) ; coupes : des zeros (ssrParams.x = 0)
 			cb.ssrPrevViewProj = mSsrActive ? mSsrPrevViewProj : NkMat4f::Identity();
 			cb.ssrParams = mSsrActive ? mSsrParams : NkVec4f{0.f, 0.f, 0.f, 0.f};
@@ -399,7 +399,7 @@ namespace nkentseu {
 				float32 kTerm = (term && term[0] >= '1' && term[0] <= '9') ? (float32)(term[0] - '0') : 0.f;
 				if (kTerm > 0.f && term[1] >= '0' && term[1] <= '9')
 					kTerm = kTerm * 10.f + (float32)(term[1] - '0');
-				// cb.giDrapeaux = NkVec4f{qPlan, mSondesActives ? mProbesCard : 0.f, mSondesActives ? mSondesReflets :
+				// cb.giFlags = NkVec4f{qPlan, mActiveProbes ? mProbesCard : 0.f, mActiveProbes ? mSondesReflets :
 				// 0.f,
 				//						(brut && brut[0] == '1' ? 1.f : 0.f) + (kdBefore && kdBefore[0] == '1' ? 2.f :
 				// 0.f)};
@@ -408,7 +408,7 @@ namespace nkentseu {
 				// 28/12 (sejour : 26 ms -> 43 ms, image egale). Sans la variable : rien ne change. kTerm < 100 : 4
 				// kTerm < 512.
 				const char *conesUnder = env::GetEnvVar("NK_CONES_SOUS_SONDES");
-				// cb.giDrapeaux = NkVec4f{qPlan, mSondesActives ? mProbesCard : 0.f, mSondesActives ? mSondesReflets :
+				// cb.giFlags = NkVec4f{qPlan, mActiveProbes ? mProbesCard : 0.f, mActiveProbes ? mSondesReflets :
 				// 0.f,
 				//						(raw && raw[0] == '1' ? 1.f : 0.f) + (kdBefore && kdBefore[0] == '1' ? 2.f :
 				// 0.f) + 							4.f * kTerm}; (28/12/2026) avant : sans le bit 512
@@ -416,13 +416,13 @@ namespace nkentseu {
 				// l'energie du PBR (pbr.frag, NkPbrEnergyBefore) : la loi d'avant, au bit. La meme variable que le
 				// traceur.
 				const char *energyBefore = env::GetEnvVar("NK_ENERGIE_AVANT");
-				// cb.giDrapeaux = NkVec4f{qPlan, mSondesActives ? mProbesCard : 0.f, mSondesActives ? mSondesReflets :
+				// cb.giFlags = NkVec4f{qPlan, mActiveProbes ? mProbesCard : 0.f, mActiveProbes ? mSondesReflets :
 				// 0.f,
 				//						(raw && raw[0] == '1' ? 1.f : 0.f) + (kdBefore && kdBefore[0] == '1' ? 2.f :
 				// 0.f) + 							4.f * kTerm + (conesUnder && conesUnder[0] == '1' ? 512.f : 0.f)};
 				// (28/12/2026) avant : sans le bit 1024
-				cb.giDrapeaux =
-					NkVec4f{qPlan, mSondesActives ? mProbesCard : 0.f, mSondesActives ? mSondesReflets : 0.f,
+				cb.giFlags =
+					NkVec4f{qPlan, mActiveProbes ? mProbesCard : 0.f, mActiveProbes ? mSondesReflets : 0.f,
 							(raw && raw[0] == '1' ? 1.f : 0.f) + (kdBefore && kdBefore[0] == '1' ? 2.f : 0.f) +
 								4.f * kTerm + (conesUnder && conesUnder[0] == '1' ? 512.f : 0.f) +
 								(energyBefore && energyBefore[0] == '1' ? 1024.f : 0.f)};
@@ -434,8 +434,8 @@ namespace nkentseu {
 				// (03/12/2026) voxelMax.w >= 2 : la grille porte ses niveaux (des cones, voir
 				// NkVoxelAOSystem::Televerser) et w est l'echelle de sa radiance (giScale) ; 1 : le chemin d'avant, au
 				// bit.
-				const float32 wGrille = vc.levels > 0u ? (vc.giScale > 2.f ? vc.giScale : 2.f) : 1.f;
-				cb.voxelMax = {vc.maxBounds.x, vc.maxBounds.y, vc.maxBounds.z, wGrille};
+				const float32 wGrid = vc.levels > 0u ? (vc.giScale > 2.f ? vc.giScale : 2.f) : 1.f;
+				cb.voxelMax = {vc.maxBounds.x, vc.maxBounds.y, vc.maxBounds.z, wGrid};
 			} else {
 				cb.voxelMin = {-10.f, -5.f, -10.f, 20.f / 64.f};
 				cb.voxelMax = {10.f, 5.f, 10.f, 0.f};
@@ -510,8 +510,8 @@ namespace nkentseu {
 						NkHosekSkyCoeffs ref;
 						NkHosekCookRGB(SP.turbidity, alb, kRefElev, ref);
 						const NkVec3f zr = NkHosekEvalRGB(ref, 1.f, 1.5707963f - kRefElev);
-						const float32 lumRef = 0.2126f * zr.x + 0.7152f * zr.y + 0.0722f * zr.z;
-						const float32 scale = SP.sunIntensity / (lumRef > 1e-6f ? lumRef : 1e-6f);
+						const float32 refLuminance = 0.2126f * zr.x + 0.7152f * zr.y + 0.0722f * zr.z;
+						const float32 scale = SP.sunIntensity / (refLuminance > 1e-6f ? refLuminance : 1e-6f);
 						// Fondu crepusculaire sur ~8 deg sous l'horizon.
 						const float32 fade = elev > 0.f ? 1.f : (elev < -0.14f ? 0.f : 1.f + elev / 0.14f);
 
@@ -656,7 +656,7 @@ namespace nkentseu {
 				//                ponctuelle en attendant LTC)
 				// La directionnelle n'attenue pas : la loi ne la concerne pas.
 				// (21/12/2026) la conversion vit dans NkLightLaw.h : le rebond la lit aussi
-				const float32 inten = NkLumiereIntensite(l);
+				const float32 inten = NkLightIntensity(l);
 				lb.color[i] = {l.color.x, l.color.y, l.color.z, inten};
 				lb.dir[i] = {l.direction.x, l.direction.y, l.direction.z, l.range};
 				// angles : .x = cos(inner), .y = cos(outer) (precompute pour le shader),

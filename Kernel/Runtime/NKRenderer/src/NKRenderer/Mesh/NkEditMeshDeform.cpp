@@ -24,7 +24,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		// Empile un snapshot en respectant le plafond (retire le plus ancien si dépassé).
-		static void EM_PushCapped(NkVector<NkEditMesh> &stack, const NkEditMesh &m, uint32 limit) {
+		static void EMPushCapped(NkVector<NkEditMesh> &stack, const NkEditMesh &m, uint32 limit) {
 			stack.PushBack(m);
 			while ((uint32)stack.Size() > limit) { // retire le plus ancien (décalage)
 				for (uint32 i = 1; i < (uint32)stack.Size(); ++i)
@@ -39,7 +39,7 @@ namespace nkentseu {
 		}
 
 		void NkEditHistory::Commit(const NkEditMesh &preState) {
-			EM_PushCapped(mUndo, preState, mLimit);
+			EMPushCapped(mUndo, preState, mLimit);
 			mRedo.Clear(); // nouvelle branche -> redo invalidé
 		}
 
@@ -307,11 +307,11 @@ namespace nkentseu {
 					// La reflexion d'un axe : S·M·S. On la compose pour chaque axe
 					// symetrise, donc jusqu'a huit combinaisons -- exactement les
 					// huit octants que Blender traite.
-					auto refl = [](const NkMat4f &mm, int32 axe) {
+					auto refl = [](const NkMat4f &mm, int32 axis) {
 						NkVec3f d{1.f, 1.f, 1.f};
-						if (axe == 0)
+						if (axis == 0)
 							d.x = -1.f;
-						else if (axe == 1)
+						else if (axis == 1)
 							d.y = -1.f;
 						else
 							d.z = -1.f;
@@ -388,7 +388,7 @@ namespace nkentseu {
 					//    peuvent avoir le meme nombre de sommets masques ; ils n'ont pas
 					//    la meme somme. Et l'EXISTENCE du tableau compte aussi : liberer
 					//    la memoire est un changement, meme quand la somme valait deja 0.
-					const bool avaitTableau = m.MaskExists();
+					const bool hadArray = m.MaskExists();
 					const float32 before = m.MaskSum();
 					if (maskAll.mode == 1u)
 						m.MaskFillAll(maskAll.weights);
@@ -396,7 +396,7 @@ namespace nkentseu {
 						m.MaskInvert();
 					else
 						m.MaskClearAll();
-					return (m.MaskExists() != avaitTableau) || (m.MaskSum() != before);
+					return (m.MaskExists() != hadArray) || (m.MaskSum() != before);
 				}
 				case NkMeshEditOp::NK_MeshEditOp_Extrude:
 					return m.ExtrudeSelectedFaces(extrude);
@@ -446,7 +446,7 @@ namespace nkentseu {
 				case NkMeshEditOp::NK_MeshEditOp_Clean_Isolated:
 					return NkEditCleanIsolated(m, isoles);
 				case NkMeshEditOp::NK_MeshEditOp_Lisser_Aretes:
-					return NkEditLisserAretes(m, lissage);
+					return NkEditLisserAretes(m, smoothing);
 				case NkMeshEditOp::NK_MeshEditOp_Projeter_Surface:
 					return NkEditProjeterMLS(m, projMLS);
 				case NkMeshEditOp::NK_MeshEditOp_Move: {

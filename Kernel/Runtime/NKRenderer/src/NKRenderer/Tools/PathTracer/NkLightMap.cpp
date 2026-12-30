@@ -64,9 +64,9 @@ namespace nkentseu {
 
 			// UNE SURFACE A RANGER : un parallelogramme (deux triangles voisins) ou un triangle seul. Coins : bit 0 =
 			// u, bit 1 = v.
-			struct ClSurface {
-					uint32 maillage = 0;
-					uint32 sommet[6] = {0, 0, 0, 0, 0, 0};
+			struct NkClSurface {
+					uint32 mesh = 0;
+					uint32 vertex[6] = {0, 0, 0, 0, 0, 0};
 					uint8 corner[6] = {0, 0, 0, 0, 0, 0};
 					uint8 n = 3;
 					bool paire = false;
@@ -77,7 +77,7 @@ namespace nkentseu {
 			};
 
 			// Le triangle (i0, i1, i2) seul : l'origine est le sommet du plus grand angle (en face du plus long cote).
-			bool ClTriangle(const NkVertex3D *s, const uint32 *i, ClSurface &o) {
+			bool ClTriangle(const NkVertex3D *s, const uint32 *i, NkClSurface &o) {
 				float32 p[3][3];
 				for (int32 k = 0; k < 3; ++k)
 					ClRead(s[i[k]].pos, p[k]);
@@ -98,7 +98,7 @@ namespace nkentseu {
 				o.corners[3] = i[k1];
 				const int32 kk[3] = {k0, k1, k2};
 				for (int32 k = 0; k < 3; ++k) {
-					o.sommet[k] = i[kk[k]];
+					o.vertex[k] = i[kk[k]];
 					o.corner[k] = (uint8)k;
 				}
 				o.lu = l[k2];
@@ -107,7 +107,7 @@ namespace nkentseu {
 			}
 
 			// Les triangles i et j forment-ils un parallelogramme (les deux moities d'une face) ?
-			bool ClPaire(const NkVertex3D *s, const uint32 *i, const uint32 *j, ClSurface &o) {
+			bool ClPaire(const NkVertex3D *s, const uint32 *i, const uint32 *j, NkClSurface &o) {
 				float32 p[3][3], q[3][3];
 				for (int32 k = 0; k < 3; ++k) {
 					ClRead(s[i[k]].pos, p[k]);
@@ -141,9 +141,9 @@ namespace nkentseu {
 				const uint32 si[3] = {i[a0], i[a1], i[a2]}, sj[3] = {j[b3], j[mi[a1]], j[mi[a2]]};
 				const uint8 ci[3] = {0, 1, 2}, cj[3] = {3, 1, 2};
 				for (int32 k = 0; k < 3; ++k) {
-					o.sommet[k] = si[k];
+					o.vertex[k] = si[k];
 					o.corner[k] = ci[k];
-					o.sommet[3 + k] = sj[k];
+					o.vertex[3 + k] = sj[k];
 					o.corner[3 + k] = cj[k];
 				}
 				o.corners[0] = si[0];
@@ -161,11 +161,11 @@ namespace nkentseu {
 			}
 
 			// le rangement en etageres, des plus hautes aux plus basses ; rend le nombre de tranches
-			int32 ClRanger(NkVector<ClSurface> &s, const NkVector<int32> &order, int32 W, int32 H,
+			int32 ClStore(NkVector<NkClSurface> &s, const NkVector<int32> &order, int32 W, int32 H,
 						   NkVector<NkClRect> &r) {
 				int32 x = 0, y = 0, h = 0, t = 0;
 				for (usize k = 0; k < order.Size(); ++k) {
-					const ClSurface &f = s[(usize)order[k]];
+					const NkClSurface &f = s[(usize)order[k]];
 					if (x + f.nu > W) {
 						x = 0;
 						y += h;
@@ -190,7 +190,7 @@ namespace nkentseu {
 			}
 
 			// le texel d'une surface : selon sa distance a l'oeil le plus proche (NkClSettings::parMetre)
-			float32 ClWantedTexel(const NkClSettings &r, const NkVertex3D *s, const ClSurface &f) {
+			float32 ClWantedTexel(const NkClSettings &r, const NkVertex3D *s, const NkClSurface &f) {
 				const usize ny = r.yeux.Size() / 3u;
 				if (!(r.parMetre > 0.f) || ny == 0u)
 					return r.texel;
@@ -207,7 +207,7 @@ namespace nkentseu {
 				return math::NkMin(math::NkMax(d * r.parMetre, r.texel), math::NkMax(r.texelMax, r.texel));
 			}
 
-			inline float32 ClLum(const float32 *c) {
+			inline float32 ClLuminance(const float32 *c) {
 				return 0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2];
 			}
 
@@ -228,7 +228,7 @@ namespace nkentseu {
 				const float32 l = math::NkSqrt(ClPoint(d, d));
 				if (!(l > 1e-4f) || !ClNormer(d))
 					return true;
-				return !NkTcRayTransmission(o, d, l, tr) || ClLum(tr) > 0.3f; // sans scene preparee : comme avant
+				return !NkTcRayTransmission(o, d, l, tr) || ClLuminance(tr) > 0.3f; // sans scene preparee : comme avant
 			}
 
 			// LE LISSAGE DE L'INDIRECT (le bruit des tirages) entre POINTS voisins dans le monde, d'une surface a
@@ -243,7 +243,7 @@ namespace nkentseu {
 			constexpr float32 kClPenteMin = 0.25f;
 
 			// La portee du lissage d'un point valide (m), d'apres la distance moyenne de ce qu'il voit
-			inline float32 ClPortee(const NkClSettings &r, float32 tx, float32 nearby) {
+			inline float32 ClRange(const NkClSettings &r, float32 tx, float32 nearby) {
 				return math::NkMin(r.lisse * tx, math::NkMax(1.5f * tx, r.lisseParDistance * nearby));
 			}
 
@@ -286,10 +286,10 @@ namespace nkentseu {
 						const usize k = (usize)kk;
 						// un point enferme cherche ses voisins valides plus loin ; un point valide se lisse selon ce
 						// qu'il voit
-						const float32 ray = O[k] ? ClPortee(r, a.tx[k], nearby[k])
+						const float32 ray = O[k] ? ClRange(r, a.tx[k], nearby[k])
 												 : (r.murs ? 1.6f : 3.f) * a.tx[k]; // `murs` : son cote du mur
 						const float32 rr = math::NkMin(ray, 4.f * side);
-						const float32 lk = ClLum(I.Data() + k * 3u);
+						const float32 lk = ClLuminance(I.Data() + k * 3u);
 						const float32 *p = pos + k * 3u, *n = nor + k * 3u;
 						// (21/12/2026) l'ellipse pres d'une arete : `gk` vers elle, `bk` le long, `rl` la portee le
 						// long
@@ -356,10 +356,10 @@ namespace nkentseu {
 										float32 q = math::NkExp(-0.5f * ex) * (cn - 0.8f) * 5.f * pl * a.tx[(usize)j] *
 													a.tx[(usize)j];
 										if (r.murs && q > 0.f && (usize)j != k) {
-											const float32 lj = ClLum(I.Data() + (usize)j * 3u);
+											const float32 lj = ClLuminance(I.Data() + (usize)j * 3u);
 											if (!O[k]) { // enferme : les voisins des deux cotes d'un mur, le cote
 														 // sombre l'emporte
-												const float32 t = lj + ClLum(D.Data() + (usize)j * 3u) + 1e-5f;
+												const float32 t = lj + ClLuminance(D.Data() + (usize)j * 3u) + 1e-5f;
 												q /= t * t;
 											} else if (ClDiffers(
 														   lk, lj,
@@ -388,11 +388,11 @@ namespace nkentseu {
 			}
 
 			// uv2 est ecrit PAR TRIANGLE : chaque sommet ne sert qu'a un triangle
-			bool ClSommetsSeuls(const uint32 *indices, usize nIndices, usize nSommets) {
+			bool ClVerticesOnly(const uint32 *indices, usize nIndices, usize vertexCount) {
 				NkVector<uint8> vu;
-				vu.Resize(nSommets, (uint8)0u);
+				vu.Resize(vertexCount, (uint8)0u);
 				for (usize k = 0; k < nIndices; ++k) {
-					if (indices[k] >= nSommets || vu[indices[k]] != 0u)
+					if (indices[k] >= vertexCount || vu[indices[k]] != 0u)
 						return false;
 					vu[indices[k]] = 1u;
 				}
@@ -418,13 +418,13 @@ namespace nkentseu {
 
 		} // namespace
 
-		usize NkClDiviser(NkVector<NkVertex3D> &sommets, NkVector<uint32> &indices, float32 side) {
-			if (!(side > 0.f) || indices.Size() < 3u || !ClSommetsSeuls(indices.Data(), indices.Size(), sommets.Size()))
+		usize NkClDiviser(NkVector<NkVertex3D> &vertices, NkVector<uint32> &indices, float32 side) {
+			if (!(side > 0.f) || indices.Size() < 3u || !ClVerticesOnly(indices.Data(), indices.Size(), vertices.Size()))
 				return 0u;
 			const usize before = indices.Size() / 3u;
 			NkVector<NkVertex3D> os;
 			NkVector<uint32> oi;
-			os.Reserve(sommets.Size());
+			os.Reserve(vertices.Size());
 			oi.Reserve(indices.Size());
 			auto set = [&](const NkVertex3D &a, const NkVertex3D &b, const NkVertex3D &c) {
 				const NkVertex3D *t[3] = {&a, &b, &c};
@@ -435,16 +435,16 @@ namespace nkentseu {
 			};
 			NkVector<NkVertex3D> stack;
 			for (usize k = 0; k + 2u < indices.Size(); k += 3u) {
-				ClSurface f;
+				NkClSurface f;
 				if (k + 5u < indices.Size() &&
-					ClPaire(sommets.Data(), indices.Data() + k, indices.Data() + k + 3u, f)) {
+					ClPaire(vertices.Data(), indices.Data() + k, indices.Data() + k + 3u, f)) {
 					const int32 ku = (int32)math::NkCeil(f.lu / side), kv = (int32)math::NkCeil(f.lv / side);
 					if (ku <= 1 && kv <= 1) {
 						for (usize q = 0; q < 6u; q += 3u)
-							set(sommets[indices[k + q]], sommets[indices[k + q + 1u]], sommets[indices[k + q + 2u]]);
+							set(vertices[indices[k + q]], vertices[indices[k + q + 1u]], vertices[indices[k + q + 2u]]);
 					} else {
-						const NkVertex3D C[4] = {sommets[f.corners[0]], sommets[f.corners[1]], sommets[f.corners[2]],
-												 sommets[f.corners[3]]};
+						const NkVertex3D C[4] = {vertices[f.corners[0]], vertices[f.corners[1]], vertices[f.corners[2]],
+												 vertices[f.corners[3]]};
 						auto corner = [&](int32 i, int32 j) {
 							const float32 u = (float32)i / (float32)ku, v = (float32)j / (float32)kv;
 							return ClVertexBlend(ClVertexBlend(C[0], C[1], u), ClVertexBlend(C[2], C[3], u), v);
@@ -462,7 +462,7 @@ namespace nkentseu {
 				}
 				stack.Clear();
 				for (usize q = 0; q < 3u; ++q)
-					stack.PushBack(sommets[indices[k + q]]);
+					stack.PushBack(vertices[indices[k + q]]);
 				while (stack.Size() >= 3u) {
 					const usize h = stack.Size();
 					const NkVertex3D a = stack[h - 3u], b = stack[h - 2u], c = stack[h - 1u];
@@ -485,31 +485,31 @@ namespace nkentseu {
 						stack.PushBack(q4[q]);
 				}
 			}
-			sommets.Swap(os);
+			vertices.Swap(os);
 			indices.Swap(oi);
 			return indices.Size() / 3u - before;
 		}
 
-		bool NkClPlacer(const NkSdGrid &g, NkClMesh *m, usize n, const NkClSettings &r, NkClAtlas &a) {
+		bool NkClPlace(const NkSdGrid &g, NkClMesh *m, usize n, const NkClSettings &r, NkClAtlas &a) {
 			a = NkClAtlas{};
 			if (!m || n == 0u || g.nx < 2 || g.ny < 2 || g.nz < 2 || !(r.texel > 0.f) || r.rays < 8)
 				return false;
 			a.W = g.nx * kSdTile;
 			a.H = g.nz * kSdTile;
 			a.base = g.ny * 2;
-			NkVector<ClSurface> surf;
+			NkVector<NkClSurface> surf;
 			for (usize i = 0; i < n; ++i) {
 				NkClMesh &M = m[i];
-				if (M.excluded || !M.sommets || !M.indices || M.nIndices < 3u)
+				if (M.excluded || !M.vertices || !M.indices || M.nIndices < 3u)
 					continue;
-				if (!ClSommetsSeuls(M.indices, M.nIndices, M.nSommets)) // des sommets partages : les sondes
+				if (!ClVerticesOnly(M.indices, M.nIndices, M.vertexCount)) // des sommets partages : les sondes
 					continue;
 				for (usize k = 0; k + 2u < M.nIndices; k += 3u) {
-					ClSurface f;
-					f.maillage = (uint32)i;
-					if (k + 5u < M.nIndices && ClPaire(M.sommets, M.indices + k, M.indices + k + 3u, f))
+					NkClSurface f;
+					f.mesh = (uint32)i;
+					if (k + 5u < M.nIndices && ClPaire(M.vertices, M.indices + k, M.indices + k + 3u, f))
 						k += 3u;
-					else if (!ClTriangle(M.sommets, M.indices + k, f))
+					else if (!ClTriangle(M.vertices, M.indices + k, f))
 						continue;
 					if (f.lu < f.lv) { // la longueur en u : les etageres restent basses
 						const float32 l = f.lu;
@@ -521,7 +521,7 @@ namespace nkentseu {
 						for (int32 q = 0; q < (int32)f.n; ++q)
 							f.corner[q] = (uint8)(((f.corner[q] & 1u) << 1u) | ((f.corner[q] >> 1u) & 1u));
 					}
-					f.texel = ClWantedTexel(r, M.sommets, f);
+					f.texel = ClWantedTexel(r, M.vertices, f);
 					surf.PushBack(f);
 				}
 			}
@@ -538,12 +538,12 @@ namespace nkentseu {
 					surf[k].nu = ClSide(surf[k].lu, surf[k].texel * ech, a.W);
 					surf[k].nv = ClSide(surf[k].lv, surf[k].texel * ech, a.H);
 				}
-				const ClSurface *ps = surf.Data();
+				const NkClSurface *ps = surf.Data();
 				NkSort(order.Data(), order.Data() + order.Size(), [ps](int32 x, int32 y) {
-					const ClSurface &A = ps[x], &B = ps[y];
+					const NkClSurface &A = ps[x], &B = ps[y];
 					return A.nv > B.nv || (A.nv == B.nv && (A.nu > B.nu || (A.nu == B.nu && x < y)));
 				});
-				a.tranches = ClRanger(surf, order, a.W, a.H, a.rects);
+				a.tranches = ClStore(surf, order, a.W, a.H, a.rects);
 				if (a.tranches <= r.tranchesMax && a.base + a.tranches <= 2048)
 					break;
 				a.tranches = 0;
@@ -553,7 +553,7 @@ namespace nkentseu {
 				return false;
 			usize texels = 0u;
 			for (usize k = 0; k < a.rects.Size(); ++k) {
-				a.rects[k].premier = texels;
+				a.rects[k].first = texels;
 				texels += (usize)a.rects[k].nu * (usize)a.rects[k].nv;
 			}
 			a.point.Resize(texels);
@@ -566,9 +566,9 @@ namespace nkentseu {
 			table.Resize(cap, -1);
 			NkVector<uint64> keys;
 			for (usize k = 0; k < surf.Size(); ++k) {
-				const ClSurface &f = surf[k];
+				const NkClSurface &f = surf[k];
 				const NkClRect &R = a.rects[k];
-				const NkVertex3D *s = m[f.maillage].sommets;
+				const NkVertex3D *s = m[f.mesh].vertices;
 				float32 P[3][3], N[4][3];
 				for (int32 q = 0; q < 3; ++q)
 					ClRead(s[f.corners[q]].pos, P[q]);
@@ -625,11 +625,11 @@ namespace nkentseu {
 							}
 							a.tx.PushBack(f.texel * a.texel / r.texel);
 						}
-						a.point[R.premier + (usize)j * (usize)R.nu + (usize)i] = table[h];
+						a.point[R.first + (usize)j * (usize)R.nu + (usize)i] = table[h];
 					}
 				// uv2 : les coins au centre de leurs texels
 				for (int32 q = 0; q < (int32)f.n; ++q) {
-					NkVertex3D &V = m[f.maillage].sommets[f.sommet[q]];
+					NkVertex3D &V = m[f.mesh].vertices[f.vertex[q]];
 					V.uv2.x = (float32)(R.x + ((f.corner[q] & 1u) ? R.nu - 1 : 0)) + 0.5f;
 					V.uv2.y = (float32)((a.base + R.slice) * a.H + R.y + ((f.corner[q] & 2u) ? R.nv - 1 : 0)) + 0.5f;
 				}
@@ -637,7 +637,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool NkClBancDirect(const NkClAtlas &a, const NkClSettings &r, usize n, int32 tirages, NkClBench &b,
+		bool NkClDirectBench(const NkClAtlas &a, const NkClSettings &r, usize n, int32 tirages, NkClBench &b,
 							threading::NkThreadPool *group) {
 			b = NkClBench{};
 			const usize N = a.pos.Size() / 3u;
@@ -667,7 +667,7 @@ namespace nkentseu {
 				const float32 ny = a.nor[q * 3u + 1u];
 				const int32 o = ny < -0.7f ? 0 : (ny > 0.7f ? 1 : 2);
 				b.reference[o] += (float64)l[k * 3u];
-				b.cuit[o] += (float64)l[k * 3u + 1u];
+				b.baked[o] += (float64)l[k * 3u + 1u];
 				b.mute[o] += (float64)l[k * 3u + 2u];
 				b.points[o]++;
 			}
@@ -676,16 +676,16 @@ namespace nkentseu {
 
 		float32 NkClClampPeaks(const float32 *rad, int32 n, float32 factor) {
 			float32 s = 0.f, m = 0.f;
-			int32 bons = 0;
+			int32 good = 0;
 			for (int32 i = 0; i < n; ++i) {
 				const float32 l = 0.2126f * rad[i * 3] + 0.7152f * rad[i * 3 + 1] + 0.0722f * rad[i * 3 + 2];
 				if (!(l >= 0.f && l < 1e6f))
 					continue;
 				s += l;
 				m = math::NkMax(m, l);
-				++bons;
+				++good;
 			}
-			return bons > 1 ? math::NkMax(factor * (s - m) / (float32)(bons - 1), 1e-4f) : 1e6f;
+			return good > 1 ? math::NkMax(factor * (s - m) / (float32)(good - 1), 1e-4f) : 1e6f;
 		}
 
 		// ── (09/12/2026) LE DIAGNOSTIC DE LA CUISSON EN DES POINTS (NkClSettings::diag) ───────────────────
@@ -695,7 +695,7 @@ namespace nkentseu {
 			using ClBatchRays = bool (*)(const float32 *, int32, const float32 *, int32, const uint64 *, float32,
 										 const NkTcSettings &, float32 *, float32 *, uint8 *, uint64 *);
 
-			struct ClDiag {
+			struct NkClDiag {
 					NkVector<int32>
 						quel; ///< par point de la carte : 1 + sa place dans `pts` (0 : aucun point du diagnostic)
 					NkVector<int32> pts;   ///< les points retenus, ranges par point du diagnostic
@@ -704,7 +704,7 @@ namespace nkentseu {
 					NkVector<uint8> enferme;
 			};
 
-			void ClPickDiagonal(const NkClAtlas &a, const NkClSettings &r, ClDiag &d) {
+			void ClPickDiagonal(const NkClAtlas &a, const NkClSettings &r, NkClDiag &d) {
 				const usize N = a.pos.Size() / 3u;
 				d.quel.Resize(N, 0);
 				d.begin.PushBack(0);
@@ -748,9 +748,9 @@ namespace nkentseu {
 				float32 acc[3] = {0.f, 0.f, 0.f};
 				float64 c8[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0},
 						p8[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-				int32 faits = 0, dosN = 0;
+				int32 done = 0, dosN = 0;
 				for (int32 tour = 0; tour < tours; ++tour) {
-					if (tour > 0 && !((float32)dosN <= sondes.backThreshold * (float32)(n * faits)))
+					if (tour > 0 && !((float32)dosN <= sondes.backThreshold * (float32)(n * done)))
 						break;
 					const uint64 gr = ClBlend((uint64)k * 64u + (uint64)tour + 0xC1A0u + (r.diagMutation ? 1u : 0u));
 					float32 T[3] = {math::NkFabs(no[0]) < 0.9f ? 1.f : 0.f, math::NkFabs(no[0]) < 0.9f ? 0.f : 1.f,
@@ -798,24 +798,24 @@ namespace nkentseu {
 						dosN += dos[i] == 1u ? 1 : 0;
 						float32 tr[3] = {0.f, 0.f, 0.f};
 						const bool vitre =
-							dos[i] == 0u && NkTcRayTransmission(po, dirs + i * 3, 1e4f, tr) && ClLum(tr) > 0.f;
+							dos[i] == 0u && NkTcRayTransmission(po, dirs + i * 3, 1e4f, tr) && ClLuminance(tr) > 0.f;
 						const int32 c = dos[i] == 2u ? 0 : (dos[i] == 1u ? 3 : (vitre ? 1 : 2));
-						c8[c * 2] += bon ? (float64)ClLum(L) : 0.0;
+						c8[c * 2] += bon ? (float64)ClLuminance(L) : 0.0;
 						c8[c * 2 + 1] += 1.0;
 						float32 trp[3] = {0.f, 0.f, 0.f};
 						const bool vitrep =
-							dosp[i] == 0u && NkTcRayTransmission(po, dirs + i * 3, 1e4f, trp) && ClLum(trp) > 0.f;
+							dosp[i] == 0u && NkTcRayTransmission(po, dirs + i * 3, 1e4f, trp) && ClLuminance(trp) > 0.f;
 						const int32 cp = dosp[i] == 2u ? 0 : (dosp[i] == 1u ? 3 : (vitrep ? 1 : 2));
 						const bool bonp = Lp[0] == Lp[0] && Lp[1] == Lp[1] && Lp[2] == Lp[2] && Lp[0] < 1e6f &&
 										  Lp[1] < 1e6f && Lp[2] < 1e6f;
-						p8[cp * 2] += bonp ? (float64)ClLum(Lp) : 0.0;
+						p8[cp * 2] += bonp ? (float64)ClLuminance(Lp) : 0.0;
 						p8[cp * 2 + 1] += 1.0;
 					}
-					++faits;
+					++done;
 					for (int32 q = 0; q < 3; ++q)
 						acc[q] += s[q];
 				}
-				const float32 nb = (float32)(n * math::NkMax(faits, 1));
+				const float32 nb = (float32)(n * math::NkMax(done, 1));
 				for (int32 q = 0; q < 3; ++q)
 					acc[q] *= 3.14159265f / nb;
 				for (int32 c = 0; c < 4; ++c) {
@@ -824,13 +824,13 @@ namespace nkentseu {
 					clsProc[c * 2] += p8[c * 2] * 3.14159265 / (float64)nb;
 					clsProc[c * 2 + 1] += p8[c * 2 + 1] / (float64)nb;
 				}
-				return ClLum(acc);
+				return ClLuminance(acc);
 			}
 
 			// LE RAPPORT, apres les texels ecrits
 			void ClDiagRapport(const NkClAtlas &a, const NkClSettings &r, const NkSdSettings &sondes,
-							   const NkTcSettings &tc, int32 n, const NkVector<int32> &toursFaits, ClBatchRays fn,
-							   const ClDiag &d, const NkSdVolume &v) {
+							   const NkTcSettings &tc, int32 n, const NkVector<int32> &roundsDone, ClBatchRays fn,
+							   const NkClDiag &d, const NkSdVolume &v) {
 				const usize perSlice = (usize)a.W * (usize)a.H * 4u;
 				// les texels ecrits : la luminance de D + I relue du volume, par point du diagnostic ; a part, ceux des
 				// points OUVERTS (non enfermes a la cuisson : les surfaces que l'oeil voit ; un point enferme est
@@ -846,7 +846,7 @@ namespace nkentseu {
 					for (int32 y = 0; y < R.nv; ++y)
 						for (int32 x = 0; x < R.nu; ++x) {
 							const usize t = (usize)y * (usize)R.nu + (usize)x;
-							const int32 i = d.quel[(usize)a.point[R.premier + t]] - 1;
+							const int32 i = d.quel[(usize)a.point[R.first + t]] - 1;
 							if (i < 0)
 								continue;
 							int32 j = 0;
@@ -855,10 +855,10 @@ namespace nkentseu {
 							const uint16 *o = v.texels.Data() + perSlice * (usize)(a.base + R.slice) +
 											  ((usize)(R.y + y) * (usize)a.W + (usize)(R.x + x)) * 4u;
 							const float32 c[3] = {NkSdFromHalf(o[0]), NkSdFromHalf(o[1]), NkSdFromHalf(o[2])};
-							tex[(usize)j] += (float64)ClLum(c);
+							tex[(usize)j] += (float64)ClLuminance(c);
 							nTex[(usize)j]++;
 							if (!d.enferme[(usize)i]) {
-								texO[(usize)j] += (float64)ClLum(c);
+								texO[(usize)j] += (float64)ClLuminance(c);
 								nTexO[(usize)j]++;
 							}
 						}
@@ -901,13 +901,13 @@ namespace nkentseu {
 					float64 cls[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0},
 							clp[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 					float64 maxDeviation = 0.0, relance = 0.0, raw = 0.0;
-					int32 faits = 0, refusal = 0;
+					int32 done = 0, refusal = 0;
 					const int32 pas = ouverts > 48 ? ouverts / 48 : 1;
 					int32 rank = 0;
-					for (int32 i = d0; i < d1 && faits < 48; ++i) {
+					for (int32 i = d0; i < d1 && done < 48; ++i) {
 						if (d.enferme[(usize)i] || (rank++ % pas) != 0)
 							continue;
-						const float32 e = ClDiagPoint(a, r, sondes, tc, n, toursFaits[(usize)d.pts[(usize)i]], fn,
+						const float32 e = ClDiagPoint(a, r, sondes, tc, n, roundsDone[(usize)d.pts[(usize)i]], fn,
 													  (usize)d.pts[(usize)i], cls, clp);
 						if (e < 0.f) {
 							++refusal;
@@ -917,9 +917,9 @@ namespace nkentseu {
 						maxDeviation = math::NkMax(maxDeviation, math::NkFabs((float64)e - b) / math::NkMax(b, 1e-9));
 						relance += (float64)e;
 						raw += b;
-						++faits;
+						++done;
 					}
-					const float64 f = faits > 0 ? 1.0 / (float64)faits : 0.0;
+					const float64 f = done > 0 ? 1.0 / (float64)done : 0.0;
 					NkPrintfOutput(
 						"[carte-diag] point %d, RAYONS relances sur %d point(s) ouvert(s) (%d refus, traceur %s%s) : "
 						"FERMETURE ecart "
@@ -928,7 +928,7 @@ namespace nkentseu {
 						"VITRE %.4f (%.1f %%), SURFACES DE FACE %.4f (%.1f %%), ARRIERES %.4f (%.1f %%) ; le traceur "
 						"du processeur : "
 						"%.4f (%.1f %%), %.4f (%.1f %%), %.4f (%.1f %%), %.4f (%.1f %%) ; ecretage %.3g, rebonds %d\n",
-						j, faits, refusal, fn ? "de la carte graphique" : "du processeur",
+						j, done, refusal, fn ? "de la carte graphique" : "du processeur",
 						r.diagMutation ? ", GRAINES MUTEES" : "", maxDeviation, relance * f, raw * f, cls[0] * f,
 						100.0 * cls[1] * f, cls[2] * f, 100.0 * cls[3] * f, cls[4] * f, 100.0 * cls[5] * f, cls[6] * f,
 						100.0 * cls[7] * f, clp[0] * f, 100.0 * clp[1] * f, clp[2] * f, 100.0 * clp[3] * f, clp[4] * f,
@@ -942,7 +942,7 @@ namespace nkentseu {
 										const NkTcSettings &, float32 *, float32 *, uint8 *, uint64 *),
 					  NkSdVolume &v, NkClStats *st, threading::NkThreadPool *group) {
 			const usize perSlice = (usize)a.W * (usize)a.H * 4u;
-			if (!a.Pret() || v.W != a.W || v.H != a.H || v.D != a.base || v.texels.Size() != perSlice * (usize)a.base)
+			if (!a.Ready() || v.W != a.W || v.H != a.H || v.D != a.base || v.texels.Size() != perSlice * (usize)a.base)
 				return false;
 			threading::NkThreadPool &pool = group ? *group : threading::NkThreadPool::GetGlobal();
 			const usize N = a.pos.Size() / 3u;
@@ -950,7 +950,7 @@ namespace nkentseu {
 			const float32 *pos = a.pos.Data(), *nor = a.nor.Data();
 			// 1. LE DIRECT : toutes les sources, leurs ombres
 			const NkElapsedTime t0 = NkChrono::Now();
-			ClDiag diag; // (09/12/2026) NkClSettings::diag ; vide sans lui
+			NkClDiag diag; // (09/12/2026) NkClSettings::diag ; vide sans lui
 			if (r.diag && r.nDiag > 0)
 				ClPickDiagonal(a, r, diag);
 			NkVector<float32> dir, ind;
@@ -984,12 +984,12 @@ namespace nkentseu {
 				pente.Resize(N * 3u, 0.f);
 			NkVector<float32>
 				nearby; // la somme des 1 / distance, puis la distance moyenne harmonique des surfaces vues
-			NkVector<int32> faits;
+			NkVector<int32> done;
 			nearby.Resize(N, 0.f);
-			faits.Resize(N, 0);
+			done.Resize(N, 0);
 			const int32 lot = math::NkMax(1, 196608 / n);
 			NkVector<float32> orig, dirs, rad, dist;
-			NkVector<uint8> dos, echec;
+			NkVector<uint8> dos, failure;
 			NkVector<uint64> graines;
 			NkVector<int32> quels, dosN;
 			orig.Resize((usize)lot * 3u);
@@ -997,22 +997,22 @@ namespace nkentseu {
 			rad.Resize((usize)lot * (usize)n * 3u);
 			dist.Resize((usize)lot * (usize)n);
 			dos.Resize((usize)lot * (usize)n);
-			echec.Resize((usize)lot);
+			failure.Resize((usize)lot);
 			graines.Resize((usize)lot);
 			dosN.Resize(N, 0);
 			bool map = batchRays != nullptr;
 			NkTcSettings tc = sondes.tracer;
 			if (r.lampes > 0)
 				tc.risCandidats = math::NkMin(r.lampes, 32);
-			float64 lumAll = 0.0, lumPics = 0.0;
+			float64 luminanceAll = 0.0, luminancePeaks = 0.0;
 			for (int32 tour = 0; tour < toursMax; ++tour) {
 				quels.Clear();
 				for (usize k = 0; k < N; ++k) {
-					if (tour != 0 && !((float32)dosN[k] <= sondes.backThreshold * (float32)(n * faits[k])))
+					if (tour != 0 && !((float32)dosN[k] <= sondes.backThreshold * (float32)(n * done[k])))
 						continue;
 					if (tour >= tours) { // les tours de plus : ou la portee du lissage est sous la moitie de `lisse`
-						const float32 dm = (float32)(n * math::NkMax(faits[k], 1)) / math::NkMax(nearby[k], 1e-6f);
-						const float32 needed = 0.5f * r.lisse * a.tx[k] / math::NkMax(ClPortee(r, a.tx[k], dm), 1e-6f);
+						const float32 dm = (float32)(n * math::NkMax(done[k], 1)) / math::NkMax(nearby[k], 1e-6f);
+						const float32 needed = 0.5f * r.lisse * a.tx[k] / math::NkMax(ClRange(r, a.tx[k], dm), 1e-6f);
 						if ((float32)tour >= (float32)tours * math::NkMin(needed, 4.f))
 							continue;
 					}
@@ -1059,7 +1059,7 @@ namespace nkentseu {
 										dist.Data(), dos.Data(), &ry);
 					if (!map) {
 						for (int32 j = 0; j < mm; ++j)
-							echec[(usize)j] = 0u;
+							failure[(usize)j] = 0u;
 						ClParalleler(
 							pool, (nk_size)mm,
 							[&](nk_size j) {
@@ -1067,11 +1067,11 @@ namespace nkentseu {
 								const usize d = (usize)j * (usize)n;
 								if (!NkTcProbeRays(orig.Data() + j * 3u, dirs.Data() + d * 3u, n, graines[(usize)j],
 												   1e4f, tc, rad.Data() + d * 3u, dist.Data() + d, dos.Data() + d, &r0))
-									echec[(usize)j] = 1u;
+									failure[(usize)j] = 1u;
 							},
 							(nk_size)4);
 						for (int32 j = 0; j < mm; ++j)
-							if (echec[(usize)j])
+							if (failure[(usize)j])
 								return false;
 					}
 					ri += (uint64)mm * (uint64)n;
@@ -1085,9 +1085,9 @@ namespace nkentseu {
 								const float32 l = 0.2126f * L[0] + 0.7152f * L[1] + 0.0722f * L[2];
 								if (!(l >= 0.f && l < 1e6f))
 									continue;
-								lumAll += (float64)l;
+								luminanceAll += (float64)l;
 								if (l > b) {
-									lumPics += (float64)(l - b);
+									luminancePeaks += (float64)(l - b);
 									for (int32 q = 0; q < 3; ++q)
 										L[q] *= b / l;
 								}
@@ -1106,7 +1106,7 @@ namespace nkentseu {
 								for (int32 q = 0; q < 3; ++q)
 									pente[k * 3u + (usize)q] += dirs[(d + (usize)i) * 3u + (usize)q] * inv;
 						}
-						++faits[k];
+						++done[k];
 						for (int32 q = 0; q < 3; ++q)
 							ind[k * 3u + (usize)q] += s[q];
 					}
@@ -1114,7 +1114,7 @@ namespace nkentseu {
 			}
 			usize caches = 0u;
 			for (usize k = 0; k < N; ++k) {
-				const float32 nb = (float32)(n * math::NkMax(faits[k], 1));
+				const float32 nb = (float32)(n * math::NkMax(done[k], 1));
 				for (usize q = 0; q < 3u; ++q)
 					ind[k * 3u + q] *= 3.14159265f / nb;
 				if (r.aretes) { // la pente du plan : sans sa part le long de la normale
@@ -1136,16 +1136,16 @@ namespace nkentseu {
 				closed[k] = ok[k] ? 0u : 1u;
 			for (usize i = 0; i < diag.pts.Size(); ++i) { // le diagnostic : l'etape brute
 				const usize k = (usize)diag.pts[i];
-				diag.rawD[i] = ClLum(dir.Data() + k * 3u);
-				diag.rawI[i] = ClLum(ind.Data() + k * 3u);
+				diag.rawD[i] = ClLuminance(dir.Data() + k * 3u);
+				diag.rawI[i] = ClLuminance(ind.Data() + k * 3u);
 				diag.enferme[i] = closed[k];
 			}
 			if (r.lisse > 0.f)
 				ClLisser(pool, a, r, nearby, pente, dir, ind, ok);
 			for (usize i = 0; i < diag.pts.Size(); ++i) { // le diagnostic : apres le lissage
 				const usize k = (usize)diag.pts[i];
-				diag.lisseD[i] = ClLum(dir.Data() + k * 3u);
-				diag.lisseI[i] = ClLum(ind.Data() + k * 3u);
+				diag.lisseD[i] = ClLuminance(dir.Data() + k * 3u);
+				diag.lisseI[i] = ClLuminance(ind.Data() + k * 3u);
 			}
 			v.texels.Resize(perSlice * (usize)(a.base + a.tranches), (uint16)0u);
 			ClParalleler(
@@ -1160,7 +1160,7 @@ namespace nkentseu {
 					I.Resize(nt * 3u);
 					K.Resize(nt);
 					for (usize t = 0; t < nt; ++t) {
-						const usize p = (usize)a.point[R.premier + t];
+						const usize p = (usize)a.point[R.first + t];
 						K[t] = ok[p];
 						for (usize q = 0; q < 3u; ++q) {
 							D[t * 3u + q] = dir[p * 3u + q];
@@ -1175,16 +1175,16 @@ namespace nkentseu {
 						for (int32 y = 0; y < nv; ++y)
 							for (int32 x = 0; x < nu; ++x) {
 								const usize t = (usize)y * (usize)nu + (usize)x;
-								const usize pt = (usize)a.point[R.premier + t];
-								float32 lt = ClLum(D0.Data() + t * 3u) + ClLum(I0.Data() + t * 3u);
+								const usize pt = (usize)a.point[R.first + t];
+								float32 lt = ClLuminance(D0.Data() + t * 3u) + ClLuminance(I0.Data() + t * 3u);
 								for (int32 c = 0; c < 4; ++c) {
 									const int32 x2 = x + (c == 0 ? 1 : (c == 1 ? -1 : 0)),
 												y2 = y + (c == 2 ? 1 : (c == 3 ? -1 : 0));
 									if (!K[t] || x2 < 0 || y2 < 0 || x2 >= nu || y2 >= nv)
 										continue;
 									const usize o = (usize)y2 * (usize)nu + (usize)x2,
-												po = (usize)a.point[R.premier + o];
-									const float32 lo = ClLum(D0.Data() + o * 3u) + ClLum(I0.Data() + o * 3u);
+												po = (usize)a.point[R.first + o];
+									const float32 lo = ClLuminance(D0.Data() + o * 3u) + ClLuminance(I0.Data() + o * 3u);
 									if (!K[o] || po == pt || !(lt > 3.f * lo + 1e-5f) || closed[pt] || closed[po] ||
 										ClSeVoient(pos + pt * 3u, nor + pt * 3u, pos + po * 3u, nor + po * 3u,
 												   math::NkMin(nearby[pt], nearby[po])))
@@ -1216,7 +1216,7 @@ namespace nkentseu {
 										float32 g = 1.f;
 										if (r.murs) { // deux cotes d'un mur : le sombre l'emporte
 											const float32 l =
-												ClLum(D.Data() + o * 3u) + ClLum(I.Data() + o * 3u) + 1e-5f;
+												ClLuminance(D.Data() + o * 3u) + ClLuminance(I.Data() + o * 3u) + 1e-5f;
 											g = 1.f / (l * l);
 										}
 										w += g;
@@ -1251,7 +1251,7 @@ namespace nkentseu {
 				(nk_size)16);
 			v.D = a.base + a.tranches;
 			if (!diag.pts.Empty() || (r.diag && r.nDiag > 0)) // le diagnostic : texels ecrits, rayons relances
-				ClDiagRapport(a, r, sondes, tc, n, faits, map ? batchRays : nullptr, diag, v);
+				ClDiagRapport(a, r, sondes, tc, n, done, map ? batchRays : nullptr, diag, v);
 			if (st) {
 				const NkElapsedTime t3 = NkChrono::Now();
 				st->msDirect = (t1 - t0).ToMilliseconds();
@@ -1262,7 +1262,7 @@ namespace nkentseu {
 				st->points = N;
 				st->texels = a.point.Size();
 				st->caches = caches;
-				st->partPics = lumAll > 0.0 ? lumPics / lumAll : 0.0;
+				st->partPics = luminanceAll > 0.0 ? luminancePeaks / luminanceAll : 0.0;
 			}
 			return true;
 		}
@@ -1272,7 +1272,7 @@ namespace nkentseu {
 			constexpr uint32 kClMagie = 0x4C434B4Eu; // « NKCL »
 			constexpr uint32 kClVersion = 1u; // a monter quand la CUISSON change (une carte d'avant serait resservie)
 
-			struct ClHeader {
+			struct NkClHeader {
 					uint32 magie = 0u, version = 0u;
 					uint64 key = 0u;
 					int32 W = 0, H = 0, base = 0, tranches = 0;
@@ -1293,17 +1293,17 @@ namespace nkentseu {
 				return ClBlend(h ^ end ^ (uint64)bytes);
 			}
 
-			template <typename T> uint64 ClHacherTableau(uint64 h, const NkVector<T> &v) {
+			template <typename T> uint64 ClHashArray(uint64 h, const NkVector<T> &v) {
 				return v.Empty() ? ClBlend(h) : ClHacher(h, v.Data(), v.Size() * sizeof(T));
 			}
 		} // namespace
 
 		uint64 NkClKey(const NkClAtlas &a, const NkClSettings &r, const NkSdSettings &sondes, const NkScArchviz &s) {
 			uint64 h = 0xC1A5u;
-			h = ClHacherTableau(h, a.pos);
-			h = ClHacherTableau(h, a.nor);
-			h = ClHacherTableau(h, a.tx);
-			h = ClHacherTableau(h, a.point);
+			h = ClHashArray(h, a.pos);
+			h = ClHashArray(h, a.nor);
+			h = ClHashArray(h, a.tx);
+			h = ClHashArray(h, a.point);
 			const float32 reg[7] = {(float32)r.rays,	   r.threshold,			 r.lisse,
 									r.lisseParDistance,	   sondes.backThreshold, (float32)sondes.tracer.rebonds,
 									sondes.tracer.ecretage};
@@ -1316,19 +1316,19 @@ namespace nkentseu {
 				h = ClBlend(h ^ 0x31u);
 			if (r.aretes) // (21/12/2026) NkClSettings::aretes : sans lui, la cle d'avant
 				h = ClBlend(h ^ 0x32u);
-			h = ClHacherTableau(h, s.P);
-			h = ClHacherTableau(h, s.N);
-			h = ClHacherTableau(h, s.UV);
-			h = ClHacherTableau(h, s.sorting);
-			h = ClHacherTableau(h, s.triMat);
+			h = ClHashArray(h, s.P);
+			h = ClHashArray(h, s.N);
+			h = ClHashArray(h, s.UV);
+			h = ClHashArray(h, s.sorting);
+			h = ClHashArray(h, s.triMat);
 			// les matieres et les sources champ par champ : leurs octets de bourrage ne disent rien
 			for (usize i = 0; i < s.mats.Size(); ++i) {
 				const NkScMateriau &m = s.mats[i];
 				const float32 f[20] = {m.color[0],		  m.color[1],	   m.color[2],		m.rugosite,
 									   m.metal,			  m.transmission,  m.vitreMince,	m.emission,
-									   (float32)m.classe, m.tile,		   m.lustre,		m.vernis,
+									   (float32)m.className, m.tile,		   m.lustre,		m.vernis,
 									   m.vernisRug,		  m.mask,		   m.translucide,	m.scaleMap,
-									   m.indice,		  m.absorption[0], m.absorption[1], m.absorption[2]};
+									   m.index,		  m.absorption[0], m.absorption[1], m.absorption[2]};
 				h = ClHacher(h, f, sizeof(f));
 				usize n = 0;
 				while (n < sizeof(m.map) && m.map[n])
@@ -1347,15 +1347,15 @@ namespace nkentseu {
 									  s.cielZenith[1],	s.cielZenith[2], s.cielHorizon[0],	s.cielHorizon[1],
 									  s.cielHorizon[2], s.cielIntensite, s.sunCosHalfAngle, (float32)s.cielType};
 			h = ClHacher(h, ciel, sizeof(ciel));
-			return ClHacherTableau(h, s.cielTable);
+			return ClHashArray(h, s.cielTable);
 		}
 
 		bool NkClWrite(const char *path, uint64 key, const NkClAtlas &a, const NkSdVolume &v) {
 			const usize perSlice = (usize)a.W * (usize)a.H * 4u;
-			if (!path || !path[0] || !a.Pret() || v.D != a.base + a.tranches ||
+			if (!path || !path[0] || !a.Ready() || v.D != a.base + a.tranches ||
 				v.texels.Size() != perSlice * (usize)v.D)
 				return false;
-			ClHeader e;
+			NkClHeader e;
 			e.magie = kClMagie;
 			e.version = kClVersion;
 			e.key = key;
@@ -1365,28 +1365,28 @@ namespace nkentseu {
 			e.tranches = a.tranches;
 			const usize bytes = perSlice * (usize)a.tranches * sizeof(uint16);
 			NkVector<nk_uint8> f;
-			f.Resize(sizeof(ClHeader) + bytes);
-			memory::NkCopy(f.Data(), &e, sizeof(ClHeader));
-			memory::NkCopy(f.Data() + sizeof(ClHeader), v.texels.Data() + perSlice * (usize)a.base, bytes);
+			f.Resize(sizeof(NkClHeader) + bytes);
+			memory::NkCopy(f.Data(), &e, sizeof(NkClHeader));
+			memory::NkCopy(f.Data() + sizeof(NkClHeader), v.texels.Data() + perSlice * (usize)a.base, bytes);
 			return NkFile::WriteAllBytes(path, f);
 		}
 
-		bool NkClRelire(const char *path, uint64 key, const NkClAtlas &a, NkSdVolume &v) {
+		bool NkClReadBack(const char *path, uint64 key, const NkClAtlas &a, NkSdVolume &v) {
 			const usize perSlice = (usize)a.W * (usize)a.H * 4u;
-			if (!path || !path[0] || !a.Pret() || v.W != a.W || v.H != a.H || v.D != a.base ||
+			if (!path || !path[0] || !a.Ready() || v.W != a.W || v.H != a.H || v.D != a.base ||
 				v.texels.Size() != perSlice * (usize)a.base || !NkFile::Exists(path))
 				return false;
 			const NkVector<nk_uint8> f = NkFile::ReadAllBytes(path);
 			const usize bytes = perSlice * (usize)a.tranches * sizeof(uint16);
-			if (f.Size() != sizeof(ClHeader) + bytes)
+			if (f.Size() != sizeof(NkClHeader) + bytes)
 				return false;
-			ClHeader e;
-			memory::NkCopy(&e, f.Data(), sizeof(ClHeader));
+			NkClHeader e;
+			memory::NkCopy(&e, f.Data(), sizeof(NkClHeader));
 			if (e.magie != kClMagie || e.version != kClVersion || e.key != key || e.W != a.W || e.H != a.H ||
 				e.base != a.base || e.tranches != a.tranches)
 				return false;
 			v.texels.Resize(perSlice * (usize)(a.base + a.tranches), (uint16)0u);
-			memory::NkCopy(v.texels.Data() + perSlice * (usize)a.base, f.Data() + sizeof(ClHeader), bytes);
+			memory::NkCopy(v.texels.Data() + perSlice * (usize)a.base, f.Data() + sizeof(NkClHeader), bytes);
 			v.D = a.base + a.tranches;
 			return true;
 		}

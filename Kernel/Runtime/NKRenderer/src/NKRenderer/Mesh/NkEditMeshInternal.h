@@ -134,9 +134,9 @@ namespace nkentseu {
 					old.Resize(mCap);
 					for (uint32 i = 0; i < mCap; ++i)
 						old[i] = mStore[i];
-					const uint32 vieuxCap = mCap;
+					const uint32 oldCapacity = mCap;
 					Alloc(mCap << 1);
-					for (uint32 i = 0; i < vieuxCap; ++i)
+					for (uint32 i = 0; i < oldCapacity; ++i)
 						if (old[i].used)
 							Insert(old[i].key, old[i].val);
 				}
@@ -148,16 +148,16 @@ namespace nkentseu {
 
 		NkVec3f NkEmOrthoTangent(const NkVec3f &n);
 		NkVec3f NkEmFaceCross(const NkVec3f &p0, const NkVec3f &p1, const NkVec3f &p2);
-		NkEditMesh::FaceAttrib EM_AttribFromNeighbours(const uint16 *mats, const uint8 *smooths,
+		NkEditMesh::FaceAttrib EMAttribFromNeighbours(const uint16 *mats, const uint8 *smooths,
 															  const uint8 *traits, const float32 *weights, uint32 n,
 															  uint32 *outLost);
-		uint16 EM_MaterialDominant(const uint16 *mats, const float32 *weights, uint32 n);
-		uint8 EM_SmoothMerged(const uint8 *smooths, uint32 n);
-		uint32 EM_MaterialLost(const uint16 *mats, uint32 n, uint16 retenu);
-		void EM_ToWeldedPolygons(const NkEditMesh &m, NkVector<NkVertex3D> &pv, NkVector<uint32> &fs,
+		uint16 EMMaterialDominant(const uint16 *mats, const float32 *weights, uint32 n);
+		uint8 EMSmoothMerged(const uint8 *smooths, uint32 n);
+		uint32 EMMaterialLost(const uint16 *mats, uint32 n, uint16 kept);
+		void EMToWeldedPolygons(const NkEditMesh &m, NkVector<NkVertex3D> &pv, NkVector<uint32> &fs,
 										NkVector<uint32> &fv, NkVector<uint8> &vsel, NkVector<uint32> &wmap,
 										NkVector<NkEditMesh::FaceAttrib> *ofm = nullptr);
-		float32 EM_BBoxDiag(const NkVector<NkVertex3D> &pv);
-		NkVec3f EM_Norm(const NkVec3f &v);
+		float32 EMBBoxDiag(const NkVector<NkVertex3D> &pv);
+		NkVec3f EMNorm(const NkVec3f &v);
 	} // namespace renderer
 } // namespace nkentseu

@@ -402,9 +402,9 @@ namespace nkentseu {
 			return this;
 		}
 
-		NkMaterial *NkMaterial::SetExactColors(bool oui) {
+		NkMaterial *NkMaterial::SetExactColors(bool enabled) {
 			if (mInstance)
-				mInstance->SetExactColors(oui);
+				mInstance->SetExactColors(enabled);
 			return this;
 		}
 

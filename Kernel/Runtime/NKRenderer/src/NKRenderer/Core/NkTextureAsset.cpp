@@ -108,10 +108,10 @@ namespace nkentseu {
 		}
 
 		// Compteur du message de repli — voir `ReportedFallbackCount`.
-		static nk_uint32 s_fallbackReported = 0u;
+		static nk_uint32 sFallbackReported = 0u;
 
 		nk_uint32 NkTextureAssetIO::ReportedFallbackCount() noexcept {
-			return s_fallbackReported;
+			return sFallbackReported;
 		}
 
 		NkTexHandle NkTextureAssetIO::Load(const NkString &diskPath, NkTextureLibrary *texLib) noexcept {
@@ -120,16 +120,16 @@ namespace nkentseu {
 
 			// D'abord l'actif CUIT : s'il porte des pixels, aucun codec ne tourne.
 			{
-				NkTexHandle cuit = LoadBaked(diskPath, texLib);
-				if (cuit.IsValid())
-					return cuit;
+				NkTexHandle baked = LoadBaked(diskPath, texLib);
+				if (baked.IsValid())
+					return baked;
 			}
 
 			// Repli : l'actif ne porte que des REGLAGES d'import, il faut decoder
 			// l'image source. On le DIT UNE FOIS par execution — repete a chaque
 			// texture, le message deviendrait du bruit que personne ne lit.
-			if (s_fallbackReported == 0u) {
-				++s_fallbackReported;
+			if (sFallbackReported == 0u) {
+				++sFallbackReported;
 				logger.Warn("[NkTextureAssetIO] '{0}' ne porte pas de texture cuite : repli sur le codec (decodage a "
 							"chaque chargement). Passe-le au four pour supprimer ce cout. Ce message ne sera pas "
 							"repete.\n",

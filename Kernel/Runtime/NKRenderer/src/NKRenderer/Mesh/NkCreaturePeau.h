@@ -69,12 +69,12 @@ namespace nkentseu {
 		 * @param[in]  doc Le document (`generateur` est ignore ici : on construit G1).
 		 * @param[out] out La peau : maillage, adresse de chaque face (`Face::origine`
 		 *                 = f + 1, comme en G0) et adresse de chaque sommet.
-		 * @param[out] pourquoi Refus nomme (embranchement, anneaux impairs, os trop court...).
+		 * @param[out] why Refus nomme (embranchement, anneaux impairs, os trop court...).
 		 * @param[in]  cap La capacité de `pourquoi`, en octets.
 		 * @return false si la peau ne se construit pas.
 		 * @post Deterministe : meme document -> meme maillage AU BIT.
 		 */
-		bool NkCreatureBuildSkin(const NkR32Document &doc, NkR32Skin &out, char *pourquoi, uint32 cap);
+		bool NkCreatureBuildSkin(const NkR32Document &doc, NkR32Skin &out, char *why, uint32 cap);
 
 	} // namespace renderer
 } // namespace nkentseu

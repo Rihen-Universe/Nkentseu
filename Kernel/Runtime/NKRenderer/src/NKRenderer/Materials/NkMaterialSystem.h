@@ -241,7 +241,7 @@ namespace nkentseu {
 				//            lu par toon.frag ET par la passe DessinMasque ;
 				// dessin.z = largeur du trait d'ENCRE en pixels (0 = pas d'encre) ;
 				// dessin.w = largeur des traits INTERIEURS en pixels (0 = aucun).
-				NkVec4f dessin = {0.f, 0.f, 0.f, 0.f};
+				NkVec4f drawing = {0.f, 0.f, 0.f, 0.f};
 				// rgb = couleur de l'encre (lineaire), a = options (07/12/2026,
 				// rendu dessine) : 1 = rien, 2 = COULEURS EXACTES (SetExactColors).
 				NkVec4f ink = {0.f, 0.f, 0.f, 1.f};
@@ -466,14 +466,14 @@ namespace nkentseu {
 				// (07/12/2026) COULEURS EXACTES (Toon a palette) : les aplats de ce materiau sortent
 				// tels quels a l'ecran meme dans une scene realiste (ni courbe, ni exposition, ni halo, ni SSAO :
 				// pp_tonemap reconnait ses pixels a l'alpha HDR + 1). Sans palette, sans effet. encre.a = 2.
-				NkMaterialInstance *SetExactColors(bool oui);
+				NkMaterialInstance *SetExactColors(bool enabled);
 				// (26/12/2026) LUMIERE INDIRECTE DES APLATS (Toon a palette ; sans palette, sans effet) :
 				// mode 0 = aucune (le defaut, le rendu d'avant au bit), 1 = AVANT les bandes (elle s'ajoute a
 				// la lumiere recue avant le choix de la bande), 2 = APRES les bandes (indirect x albedo ajoute
 				// sous les bandes). L'indirect est l'eclairement des sondes cuites x `gainSondes` quand des
-				// sondes sont liees (NkRender3D::SetSondes), sinon `niveauConstant` (blanc, en part de la
+				// sondes sont liees (NkRender3D::SetSondes), sinon `constantLevel` (blanc, en part de la
 				// lumiere recue). Mode hors de 0..2 : ramene a 0.
-				NkMaterialInstance *SetToonIndirect(int32 mode, float32 gainSondes, float32 niveauConstant);
+				NkMaterialInstance *SetToonIndirect(int32 mode, float32 gainSondes, float32 constantLevel);
 				NkMaterialInstance *SetFloat(const NkString &n, float32 v);
 				NkMaterialInstance *SetVec2(const NkString &n, NkVec2f v);
 				NkMaterialInstance *SetVec3(const NkString &n, NkVec3f v);
@@ -731,7 +731,7 @@ namespace nkentseu {
 				 * @note Les nuanceurs donnes explicitement (gabarit sur mesure, sources en ligne) sont gardes.
 				 * L'appelant attend la fin du GPU avant (les pipelines sont detruits tout de suite).
 				 */
-				void ReinitialiserPipelines();
+				void ResetPipelines();
 
 				// (28/11/2026) LA COUVERTURE ALPHA DU FEUILLAGE : les pipelines des gabarits NK_MaterialType_Foliage
 				// prennent alphaToCoverage (le bord d'une feuille couvre une part des echantillons d'une passe
@@ -756,7 +756,7 @@ namespace nkentseu {
 				// Binde le pipeline de la passe `passe` de l'eau (0 : EauTransmission, 1 : EauSurface ; compiles a
 				// la premiere demande, gardes par gabarit) et le jeu 2 de l'instance. Faux si le pipeline manque :
 				// l'appelant dessine alors comme avant.
-				bool BindEauPasse(NkICommandBuffer *cmd, NkMaterialInstance *inst, int32 passe);
+				bool BindWaterPass(NkICommandBuffer *cmd, NkMaterialInstance *inst, int32 passe);
 				// CONTOUR TOON : renvoie la largeur (0 = pas de contour) et sa
 				// couleur. Filtre sur le TYPE — le defaut de NkToonParams est 2,
 				// donc lire le champ sans verifier le gabarit entourerait TOUS
@@ -893,9 +893,9 @@ namespace nkentseu {
 						NkMaterialTemplateDesc desc;
 						NkPipelineHandle pipeline;
 						NkPipelineHandle pipelineWire; // variante wireframe (lazy, mode d'affichage)
-						// (06/12/2026) les deux passes de l'eau (BindEauPasse), a la demande
-						NkPipelineHandle pipelineEau[2];
-						bool eauEssaye[2] = {false, false}; // une compilation ratee ne se retente pas a chaque image
+						// (06/12/2026) les deux passes de l'eau (BindWaterPass), a la demande
+						NkPipelineHandle waterPipeline[2];
+						bool waterTried[2] = {false, false}; // une compilation ratee ne se retente pas a chaque image
 						::nkentseu::NkShaderHandle shaderHandle; // RHI shader handle
 						bool compiled = false;
 				};
@@ -939,9 +939,9 @@ namespace nkentseu {
 				class NkMaterialLibrary *mLibrary = nullptr;
 
 				void RegisterBuiltins();
-				// passeEau : -1 le pipeline du gabarit (au bit, le chemin d'avant) ; 0 / 1 : la
+				// waterPass : -1 le pipeline du gabarit (au bit, le chemin d'avant) ; 0 / 1 : la
 				// passe de l'eau (son nuanceur EauTransmission / EauSurface, sa fusion, sa profondeur)
-				NkPipelineHandle CompilePipeline(TemplateEntry &t, bool forceWireframe = false, int32 passeEau = -1);
+				NkPipelineHandle CompilePipeline(TemplateEntry &t, bool forceWireframe = false, int32 waterPass = -1);
 				bool mWireframe = false;
 		};
 

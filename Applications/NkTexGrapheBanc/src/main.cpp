@@ -168,7 +168,7 @@ int main(int argc, char **argv) {
 		for (int32 i = 0; i < renderer::NK_MaterialClass_Count; ++i) {
 			float32 m[3];
 			char path[400];
-			if (!renderer::NkMatiereDe(i).cartes)
+			if (!renderer::NkMatiereDe(i).maps)
 				continue;
 			sRed += renderer::NkMaterialGenerate(i, argv[2], 1024, m) ? 0u : 1u;
 			renderer::NkMaterialPath(i, argv[2], 0, path, 400);

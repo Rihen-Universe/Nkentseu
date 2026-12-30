@@ -45,10 +45,10 @@ namespace nkentseu {
 		// retiree (deux sites lisaient la meme variable ; la decision vit maintenant a un seul). Avant :
 		//   const char *v = env::GetEnvVar("NK_SSR");
 		//   return v && v[0] == '1' && NkSsrDorsalPossible(api);
-		bool NkSsrGlobalBindings(::nkentseu::NkGraphicsApi api, bool demandees) {
+		bool NkSsrGlobalBindings(::nkentseu::NkGraphicsApi api, bool requested) {
 			if (api == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_Vulkan)
 				return true;
-			return demandees && NkSsrDorsalPossible(api);
+			return requested && NkSsrDorsalPossible(api);
 		}
 
 		NkRender3D::~NkRender3D() {
@@ -476,7 +476,7 @@ namespace nkentseu {
 			// identiques entre les rings main et mirror.
 			// (10/11/2026) binding 1 : le volume des SONDES (NkSondes.glsli). Un volume VIDE de
 			// 1x1x1 texel tant qu'aucune cuisson ne le remplace (SetSondes) : le nuanceur ne le lit
-			// qu'avec sondeMax.w > 1,5, mais Vulkan veut un descripteur valide.
+			// qu'avec probeMax.w > 1,5, mais Vulkan veut un descripteur valide.
 			if (!mProbesEmpty.IsValid()) {
 				NkTextureDesc tdv = NkTextureDesc::Tex3D(1u, 1u, 1u, NkGPUFormat::NK_GPUFormat_RGBA16_Float);
 				tdv.debugName = "SondesVide";

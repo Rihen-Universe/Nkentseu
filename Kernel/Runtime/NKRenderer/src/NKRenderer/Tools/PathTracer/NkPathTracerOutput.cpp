@@ -100,8 +100,8 @@ namespace nkentseu {
 				return im.SavePNG(path);
 			}
 
-			BackgroundEnd &FF() {
-				static BackgroundEnd f;
+			NkBackgroundEnd &FF() {
+				static NkBackgroundEnd f;
 				return f;
 			}
 
@@ -111,10 +111,10 @@ namespace nkentseu {
 			}
 
 			void FinishBackgroundEnd() {
-				BackgroundEnd &f = FF();
+				NkBackgroundEnd &f = FF();
 				if (!f.active)
 					return;
-				f.fil.Join();
+				f.thread.Join();
 				f.active = false;
 				if (!f.ok)
 					NkPrintfOutput("[traceur] FIN D'IMAGE EN FOND : ECRITURE REFUSEE pour %s\n", f.path);
@@ -124,7 +124,7 @@ namespace nkentseu {
 			bool LaunchBackgroundEnd(const char *png, const NkVector<float32> &rgb, int32 L, int32 H, float32 expo,
 									 const NkFinish &end, float32 tanHalfV) {
 				FinishBackgroundEnd();
-				BackgroundEnd &f = FF();
+				NkBackgroundEnd &f = FF();
 				int32 n = 0;
 				while (png[n] && n < 599) {
 					f.path[n] = png[n];
@@ -139,13 +139,13 @@ namespace nkentseu {
 				f.finition = end.Active();
 				f.end = end;
 				f.ok = true;
-				f.fil = threading::NkThread([](void *) {
-					BackgroundEnd &x = FF();
+				f.thread = threading::NkThread([](void *) {
+					NkBackgroundEnd &x = FF();
 					if (x.finition) {
 						const usize nn = (usize)x.L * (usize)x.H * 3u;
 						for (usize i = 0; i < nn; ++i)
 							x.rgb[i] *= x.expo;
-						NkFinitionAppliquer(x.end, x.rgb.Data(), x.L, x.H, x.tanHalfV);
+						NkFinishingApply(x.end, x.rgb.Data(), x.L, x.H, x.tanHalfV);
 						x.ok = WritePng(x.path, x.rgb, x.L, x.H, 1.f, true);
 					} else
 						x.ok = WritePng(x.path, x.rgb, x.L, x.H, x.expo, true);
@@ -187,7 +187,7 @@ namespace nkentseu {
 					// sombre, l'arret sur la luminance demodulee etait 1 / albedo^2 trop severe -- le filtre
 					// n'y lissait presque rien)
 					if (rejeter) {
-						const float32 a = Max(Lum(Mk(A[i * 3], A[i * 3 + 1], A[i * 3 + 2])), floorValue);
+						const float32 a = Max(Luminance(Mk(A[i * 3], A[i * 3 + 1], A[i * 3 + 2])), floorValue);
 						va[i] = var[i] / (a * a);
 					} else
 						va[i] = var[i];
@@ -207,16 +207,16 @@ namespace nkentseu {
 								for (int32 i = -1; i <= 1; ++i)
 									if (i != 0 || j != 0) {
 										const usize q = (usize)(y + j) * (usize)L + (usize)(x + i);
-										m += Lum(Mk(il2[q * 3], il2[q * 3 + 1], il2[q * 3 + 2]));
+										m += Luminance(Mk(il2[q * 3], il2[q * 3 + 1], il2[q * 3 + 2]));
 									}
 							m *= 1.f / 8.f;
-							const float32 lp = Lum(Mk(il2[p * 3], il2[p * 3 + 1], il2[p * 3 + 2]));
+							const float32 lp = Luminance(Mk(il2[p * 3], il2[p * 3 + 1], il2[p * 3 + 2]));
 							const float32 plafond = 4.f * m + 1e-4f;
 							// (10/11) une luciole est un pic NON CONVERGE (quelques echantillons sur des
 							// centaines : erreur relative de la moyenne ~ 1) ; l'eclat d'une PAILLETTE au soleil
 							// est un pic converge (une part stable des echantillons le voit : erreur < 0,3) --
 							// on le garde. `var` : la variance de la moyenne (luminance brute).
-							const float32 lb = Lum(Mk(rgb[p * 3], rgb[p * 3 + 1], rgb[p * 3 + 2]));
+							const float32 lb = Luminance(Mk(rgb[p * 3], rgb[p * 3 + 1], rgb[p * 3 + 2]));
 							const bool converge = Root(var[p]) < 0.3f * Max(lb, 1e-8f);
 							if (lp > plafond && !converge) {
 								const float32 k = plafond / lp;
@@ -234,12 +234,12 @@ namespace nkentseu {
 						const int32 y = (int32)yy;
 						for (int32 x = 0; x < L; ++x) {
 							const usize p = (usize)y * (usize)L + (usize)x;
-							const V3 cp = Mk(il[p * 3], il[p * 3 + 1], il[p * 3 + 2]);
-							const float32 lp = Lum(cp);
-							const V3 np = Mk(nrm[p * 3], nrm[p * 3 + 1], nrm[p * 3 + 2]);
+							const NkTracerV3 cp = Mk(il[p * 3], il[p * 3 + 1], il[p * 3 + 2]);
+							const float32 lp = Luminance(cp);
+							const NkTracerV3 np = Mk(nrm[p * 3], nrm[p * 3 + 1], nrm[p * 3 + 2]);
 							const float32 zp = z[p];
 							const float32 sl = 4.f * Root(Max(va[p], 0.f)) + 1e-4f;
-							V3 s{0.f, 0.f, 0.f};
+							NkTracerV3 s{0.f, 0.f, 0.f};
 							float32 ws = 0.f, vs = 0.f;
 							for (int32 j = -2; j <= 2; ++j) {
 								const int32 yq = y + j * pas;
@@ -250,8 +250,8 @@ namespace nkentseu {
 									if (xq < 0 || xq >= L)
 										continue;
 									const usize q = (usize)yq * (usize)L + (usize)xq;
-									const V3 cq = Mk(il[q * 3], il[q * 3 + 1], il[q * 3 + 2]);
-									const V3 nq = Mk(nrm[q * 3], nrm[q * 3 + 1], nrm[q * 3 + 2]);
+									const NkTracerV3 cq = Mk(il[q * 3], il[q * 3 + 1], il[q * 3 + 2]);
+									const NkTracerV3 nq = Mk(nrm[q * 3], nrm[q * 3 + 1], nrm[q * 3 + 2]);
 									const float32 dn = Max(0.f, Dot(np, nq));
 									float32 wn = dn * dn;
 									wn = wn * wn;
@@ -259,7 +259,7 @@ namespace nkentseu {
 									wn = wn * wn; // dn^16
 									const float32 wz =
 										math::NkExp(-Abs(zp - z[q]) / Max(1e-3f, 0.03f * zp * (float32)pas));
-									const float32 wl = math::NkExp(-Abs(lp - Lum(cq)) / sl);
+									const float32 wl = math::NkExp(-Abs(lp - Luminance(cq)) / sl);
 									const float32 w = h5[i + 2] * h5[j + 2] * wn * wz * wl;
 									s = s + cq * w;
 									ws += w;
@@ -371,12 +371,12 @@ namespace nkentseu {
 						const int32 y = (int32)yy;
 						for (int32 x = 0; x < L; ++x) {
 							const usize p = (usize)y * (usize)L + (usize)x;
-							const V3 cp = Mk(c[p * 3], c[p * 3 + 1], c[p * 3 + 2]);
-							const float32 lp = Lum(cp);
-							const V3 np = Mk(nrm[p * 3], nrm[p * 3 + 1], nrm[p * 3 + 2]);
+							const NkTracerV3 cp = Mk(c[p * 3], c[p * 3 + 1], c[p * 3 + 2]);
+							const float32 lp = Luminance(cp);
+							const NkTracerV3 np = Mk(nrm[p * 3], nrm[p * 3 + 1], nrm[p * 3 + 2]);
 							const float32 zp = z[p];
 							const float32 sl = sigmaL * Root(Max(vf[p], 0.f)) + 1e-4f;
-							V3 s{0.f, 0.f, 0.f};
+							NkTracerV3 s{0.f, 0.f, 0.f};
 							float32 ws = 0.f, vs = 0.f;
 							for (int32 j = -2; j <= 2; ++j) {
 								const int32 yq = y + j * pas;
@@ -387,8 +387,8 @@ namespace nkentseu {
 									if (xq < 0 || xq >= L)
 										continue;
 									const usize q = (usize)yq * (usize)L + (usize)xq;
-									const V3 cq = Mk(c[q * 3], c[q * 3 + 1], c[q * 3 + 2]);
-									const V3 nq = Mk(nrm[q * 3], nrm[q * 3 + 1], nrm[q * 3 + 2]);
+									const NkTracerV3 cq = Mk(c[q * 3], c[q * 3 + 1], c[q * 3 + 2]);
+									const NkTracerV3 nq = Mk(nrm[q * 3], nrm[q * 3 + 1], nrm[q * 3 + 2]);
 									const float32 dn = Max(0.f, Dot(np, nq));
 									float32 wn = dn * dn;
 									wn = wn * wn;
@@ -397,7 +397,7 @@ namespace nkentseu {
 									wn = wn * wn; // dn^32
 									const float32 wz =
 										math::NkExp(-Abs(zp - z[q]) / Max(1e-3f, 0.03f * zp * (float32)pas));
-									const float32 wl = math::NkExp(-Abs(lp - Lum(cq)) / sl);
+									const float32 wl = math::NkExp(-Abs(lp - Luminance(cq)) / sl);
 									// const float32 wt = h5[i + 2] * h5[j + 2] * wn * wz * wl; avant le poids de plan
 									float32 wp = 1.f;
 									if (planeTolerance > 0.f) {
@@ -444,7 +444,7 @@ namespace nkentseu {
 						cD[i * 3 + (usize)k] = d / a;
 						cI[i * 3 + (usize)k] = Max(0.f, rgb[i * 3 + (usize)k] - d) / a;
 					}
-					const float32 la = Max(Lum(Mk(alb[i * 3], alb[i * 3 + 1], alb[i * 3 + 2])), pl);
+					const float32 la = Max(Luminance(Mk(alb[i * 3], alb[i * 3 + 1], alb[i * 3 + 2])), pl);
 					vI[i] = varI[i] / (la * la);
 					vD[i] = Max(0.f, var[i] - varI[i]) / (la * la);
 				}
@@ -460,10 +460,10 @@ namespace nkentseu {
 							for (int32 i = -1; i <= 1; ++i)
 								if (i != 0 || j != 0) {
 									const usize q = (usize)(y + j) * (usize)L + (usize)(x + i);
-									m += Lum(Mk(cI0[q * 3], cI0[q * 3 + 1], cI0[q * 3 + 2]));
+									m += Luminance(Mk(cI0[q * 3], cI0[q * 3 + 1], cI0[q * 3 + 2]));
 								}
 						m *= 1.f / 8.f;
-						const float32 lp = Lum(Mk(cI0[p * 3], cI0[p * 3 + 1], cI0[p * 3 + 2]));
+						const float32 lp = Luminance(Mk(cI0[p * 3], cI0[p * 3 + 1], cI0[p * 3 + 2]));
 						const float32 plafond = 4.f * m + 1e-4f;
 						const bool converge = Root(vI[p]) < 0.3f * Max(lp, 1e-8f);
 						if (lp > plafond && !converge) {

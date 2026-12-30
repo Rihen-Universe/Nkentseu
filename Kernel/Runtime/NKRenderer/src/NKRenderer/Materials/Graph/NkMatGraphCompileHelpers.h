@@ -185,7 +185,7 @@ namespace nkentseu {
 			// parce que le banc doit lire LA MEME verite que le compilateur :
 			// un nombre recopie dans le banc cesserait de suivre le jour ou une
 			// composante s ajoute, et le cas passerait au vert sans rien prouver.
-			inline uint32 NkMatComposanteCount() {
+			inline uint32 NkMatComponentCount() {
 				return detail::kCompCount;
 			}
 
@@ -236,7 +236,7 @@ namespace nkentseu {
 				// lieu de recursive, et surtout ce qui la rend SURE — pas de pile
 				// a borner, pas de cycle a craindre, TopoSort ayant deja echoue si
 				// le graphe en avait un.
-				inline void CalculeContagion(const NkMatRegistreProtos &reg, const NkNodeGraph &g,
+				inline void CalculeContagion(const NkMatProtoRegistry &reg, const NkNodeGraph &g,
 											 const NkVector<NkNodeId> &order, NkMatContagion &out) {
 					for (uint32 i = 0; i < (uint32)order.Size(); ++i) {
 						const NkNode *n = g.Find(order[i]);
@@ -264,7 +264,7 @@ namespace nkentseu {
 				// Refuser ne suffit pas : « cette sortie depend du pixel » laisse
 				// l'auteur chercher lequel de ses quinze noeuds est coupable. On
 				// remonte donc jusqu'a la SOURCE intrinseque et on la nomme.
-				inline NkNodeId FindSourcePerPixel(const NkMatRegistreProtos &reg, const NkNodeGraph &g, NkNodeId start,
+				inline NkNodeId FindSourcePerPixel(const NkMatProtoRegistry &reg, const NkNodeGraph &g, NkNodeId start,
 												   const NkMatContagion &c, NkVector<NkNodeId> &seen) {
 					for (uint32 i = 0; i < (uint32)seen.Size(); ++i)
 						if (seen[i] == start)
@@ -589,12 +589,12 @@ namespace nkentseu {
 						// ne plus lire la meme chose, et c'est le compilateur qui
 						// aurait raison sans que personne le sache.
 						const NkGraphValue *ps = g->FindProp(n->id, NK_MPROP_STOPS);
-						uint32 arrets = 0;
-						const NkMatPointsError re = NkMatLisRampe(ps, &arrets);
+						uint32 stops = 0;
+						const NkMatPointsError re = NkMatLisRampe(ps, &stops);
 						static const float32 kDefault[8] = {0.f, 0.f, 0.f, 0.f, 1.f, 1.f, 1.f, 1.f};
 						const float32 *st = kDefault;
 						if (re == NkMatPointsError::NK_MatPointsError_Missing)
-							arrets = 2;
+							stops = 2;
 						else if (re != NkMatPointsError::NK_MatPointsError_OK)
 							return Echoue("rampe invalide a l evaluation", n);
 						else
@@ -616,13 +616,13 @@ namespace nkentseu {
 						out.n = 3;
 						for (uint32 c = 0; c < 3; ++c)
 							out.v[c] = st[1 + c];
-						for (uint32 k = 1; k < arrets; ++k) {
-							const float32 p0 = st[(k - 1) * NK_RAMP_REELS_PAR_ARRET];
-							const float32 p1 = st[k * NK_RAMP_REELS_PAR_ARRET];
+						for (uint32 k = 1; k < stops; ++k) {
+							const float32 p0 = st[(k - 1) * NK_RAMP_FLOATS_PER_STOP];
+							const float32 p1 = st[k * NK_RAMP_FLOATS_PER_STOP];
 							const float32 w =
 								constante ? (fc >= p1 ? 1.f : 0.f) : NkMatClampF((fc - p0) / (p1 - p0), 0.f, 1.f);
 							for (uint32 c = 0; c < 3; ++c)
-								out.v[c] = NkMatMixF(out.v[c], st[k * NK_RAMP_REELS_PAR_ARRET + 1 + c], w);
+								out.v[c] = NkMatMixF(out.v[c], st[k * NK_RAMP_FLOATS_PER_STOP + 1 + c], w);
 						}
 						return true;
 					}
@@ -659,14 +659,14 @@ namespace nkentseu {
 							return Echoue("interpolation hors table a l evaluation", n);
 						const bool constanteC = OpIs(idc->key, "constante");
 
-						const float32 cx = NkMatClampF(vin.v[0], cp[0], cp[(pts - 1) * NK_CURVE_REELS_PAR_POINT]);
+						const float32 cx = NkMatClampF(vin.v[0], cp[0], cp[(pts - 1) * NK_CURVE_FLOATS_PER_POINT]);
 						float32 cy = cp[1];
 						for (uint32 k = 1; k < pts; ++k) {
-							const float32 x0 = cp[(k - 1) * NK_CURVE_REELS_PAR_POINT];
-							const float32 x1 = cp[k * NK_CURVE_REELS_PAR_POINT];
+							const float32 x0 = cp[(k - 1) * NK_CURVE_FLOATS_PER_POINT];
+							const float32 x1 = cp[k * NK_CURVE_FLOATS_PER_POINT];
 							const float32 w =
 								constanteC ? (cx >= x1 ? 1.f : 0.f) : NkMatClampF((cx - x0) / (x1 - x0), 0.f, 1.f);
-							cy = NkMatMixF(cy, cp[k * NK_CURVE_REELS_PAR_POINT + 1], w);
+							cy = NkMatMixF(cy, cp[k * NK_CURVE_FLOATS_PER_POINT + 1], w);
 						}
 
 						// Le meme defaut de `fac` qu au shader, pour la meme

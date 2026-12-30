@@ -23,7 +23,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		// (15/12/2026) la disposition de NkVertex3D, la meme que NkPostProcessStack et NkRender3D
-		static void DispositionSommets3D(NkGraphicsPipelineDesc &pd) {
+		static void VertexLayout3D(NkGraphicsPipelineDesc &pd) {
 			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
 				.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
 				.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0)
@@ -112,7 +112,7 @@ namespace nkentseu {
 				td.debugName = "ParticlesFallbackDisc";
 				mFallbackTex = mTexLib->Create(td);
 			}
-			const NkBlendDesc familles[3] = {NkBlendDesc::Additive(), NkBlendDesc::Alpha(), NkBlendDesc::Opaque()};
+			const NkBlendDesc families[3] = {NkBlendDesc::Additive(), NkBlendDesc::Alpha(), NkBlendDesc::Opaque()};
 			const char *names[3] = {"ParticlesBillboard.Additive", "ParticlesBillboard.Alpha",
 									"ParticlesBillboard.Opaque"};
 			for (uint32 f = 0; f < 3; ++f) {
@@ -121,7 +121,7 @@ namespace nkentseu {
 				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_CullMode_None;
 				pd.depthStencil = NkDepthStencilDesc::Default();
 				pd.depthStencil.depthWriteEnable = false;
-				pd.blend = familles[f];
+				pd.blend = families[f];
 				pd.debugName = names[f];
 				pd.shader = particleShader;
 				if (mTexLayout.IsValid())
@@ -165,7 +165,7 @@ namespace nkentseu {
 				// RenderTrail ecrit des NkVertex3D) ; sans elle, DirectX 12 refusait le pipeline
 				// (CreateGraphicsPipelineState 0x80070057, numInputElems = 0). Les autres dorsaux l'acceptaient et
 				// n'auraient lu que des zeros.
-				DispositionSommets3D(pd);
+				VertexLayout3D(pd);
 				// LE FIL QUI MANQUAIT, POSE LE 2026-09-26. Le defaut etait grave ici
 				// depuis le 2026-09-03 (« aucun des trois pipelines VFX n'a de shader »)
 				// et il criait a CHAQUE lancement de presque toute application.
@@ -200,7 +200,7 @@ namespace nkentseu {
 				pd.depthStencil.depthWriteEnable = false;
 				pd.blend = NkBlendDesc::Alpha();
 				pd.debugName = "Decal";
-				DispositionSommets3D(
+				VertexLayout3D(
 					pd); // (15/12/2026) comme TrailMesh : le meme nuanceur d'entree, le meme refus sous DirectX 12
 				// Meme fil que « TrailMesh » ci-dessus : les nuanceurs existent dans
 				// `Shaders/Decal/` sur les six dorsaux, et rien ne les chargeait.
@@ -633,7 +633,7 @@ namespace nkentseu {
 		}
 
 		// ── Render ────────────────────────────────────────────────────────────────
-		bool NkVFXSystem::ADesInstancesADessiner() const {
+		bool NkVFXSystem::HasInstancesToDraw() const {
 			for (auto *e : mEmitters)
 				if (e->store && e->store->DrawCount() > 0)
 					return true;

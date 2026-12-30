@@ -42,14 +42,14 @@ namespace nkentseu {
 			// 21/12/2026, lu dans le journal de l'entrainement) : trois pas jetes pendant trois cuissons partagees de
 			// deux minutes. Il raccourcit nos envois (66 ms au plus), il ne protege pas ceux de l'autre. Une cuisson ou
 			// une course au traceur PREND la carte ; cette variable reste un reglage d'essai.
-			struct SharedCard {
+			struct NkSharedCard {
 					int32 part = 0;
-					float64 repos = 0.0;
+					float64 rest = 0.0;
 			};
 
-			SharedCard &Partage() {
-				static SharedCard p = [] {
-					SharedCard q;
+			NkSharedCard &Partage() {
+				static NkSharedCard p = [] {
+					NkSharedCard q;
 					const char *v = env::GetEnvVar("NK_CARTE_PARTAGE");
 					for (; v && *v >= '0' && *v <= '9'; ++v)
 						q.part = math::NkMin(q.part * 10 + (int32)(*v - '0'), 16);
@@ -59,13 +59,13 @@ namespace nkentseu {
 			}
 
 			void Reposer(float64 msSubmit) {
-				SharedCard &p = Partage();
+				NkSharedCard &p = Partage();
 				if (p.part <= 0)
 					return;
 				const int64 ms = (int64)math::NkCeil((float32)(msSubmit * (float64)p.part));
 				const NkElapsedTime t = NkChrono::Now();
 				NkChrono::SleepMilliseconds(ms > 1 ? (ms < 400 ? ms : 400) : 1);
-				p.repos += (NkChrono::Now() - t).ToMilliseconds();
+				p.rest += (NkChrono::Now() - t).ToMilliseconds();
 			}
 
 			// la bande suivante d'apres la duree de la derniere : sans partage, les bornes d'avant (150 et 40 ms,
@@ -84,13 +84,13 @@ namespace nkentseu {
 				return Partage().part > 0 ? 32768u : 262144u;
 			}
 
-			struct Params {
-					float32 oeil[4], fw[4], rt[4], up[4];
+			struct NkParams {
+					float32 eye[4], fw[4], rt[4], up[4];
 					float32 p0[4], p1[4];
 					float32 sol[4], solE[4], zen[4], hor[4];
 					float32 drap[4];
 					float32 off0[4], off1[4];
-					float32 cartes[16][4]; // (10/11) 16 classes (tissu, velours, placage)
+					float32 maps[16][4]; // (10/11) 16 classes (tissu, velours, placage)
 			};
 
 			void Pose(float32 *v, float32 a, float32 b, float32 c, float32 d) {
@@ -109,13 +109,13 @@ namespace nkentseu {
 			// NK_COMPTE_RAYONS defini (le nuanceur compte ses rayons dans une cinquieme section de la sortie, O[4N +
 			// pix].x) ; NK_TRACEUR_COMPTE_MUTATION=1 y ajoute NK_COMPTE_RAYONS_MUTATION (la contre-epreuve du banc :
 			// les rayons d'ombre ne sont plus comptes) (04/12/2026) `grille` : NK_GRILLE_LAMPES defini (la grille des
-			// lampes du paquet, NkTcPacket::offGrille, lue par P.cartes[3].w) ; sans elle, le nuanceur d'avant au
+			// lampes du paquet, NkTcPacket::offGrid, lue par P.cartes[3].w) ; sans elle, le nuanceur d'avant au
 			// caractere pres (05/12/2026) `guide` : NK_GUIDAGE defini (le guidage des chemins, NkTcPacket::offGuide, lu
 			// par P.cartes[4].w) ; `apprendre` y ajoute NK_GUIDAGE_APPRENDRE (le nuanceur d'apprentissage du guide,
-			// ApprendreGuide) ; sans eux, le nuanceur d'avant au caractere pres
-			::nkentseu::NkShaderHandle Compiler(NkIDevice *device, bool rtx = false, bool portails = false,
-												bool count = false, bool grille = false, bool guide = false,
-												bool apprendre = false) {
+			// LearnGuide) ; sans eux, le nuanceur d'avant au caractere pres
+			::nkentseu::NkShaderHandle Compile(NkIDevice *device, bool rtx = false, bool portails = false,
+												bool count = false, bool grid = false, bool guide = false,
+												bool learn = false) {
 				const NkString lu = NkFile::ReadAllText(kShaderPath);
 				if (lu.Empty()) {
 					NkPrintfOutput("[traceur-gpu] nuanceur introuvable : %s (lancer depuis la racine Nkentseu)\n",
@@ -163,7 +163,7 @@ namespace nkentseu {
 					if (env::GetEnvVar("NK_TRACEUR_RAYON_OPAQUE_MUTATION"))
 						src = NkString("#define NK_RTX_RAYON_OPAQUE_MUTATION 1\n") + src;
 				}
-				if (grille)
+				if (grid)
 					src = NkString("#define NK_GRILLE_LAMPES 1\n") + src;
 				if (guide) {
 					src = NkString("#define NK_GUIDAGE 1\n") + src;
@@ -171,7 +171,7 @@ namespace nkentseu {
 					// cle d'avant) : GuideCaseBrute le lit sous NK_GUIDAGE_FIN. Un exe d'avant (ou ce mot valait 16, lu
 					// par personne) ne definit pas NK_GUIDAGE_FIN : sa cle reste la sienne avec ce nuanceur.
 					src = NkString("#define NK_GUIDAGE_FIN 1\n") + src;
-					if (apprendre)
+					if (learn)
 						src = NkString("#define NK_GUIDAGE_APPRENDRE 1\n") + src;
 				}
 				if (portails) {
@@ -427,12 +427,12 @@ namespace nkentseu {
 				return d;
 			}
 
-			// le dispositif RTX se detruit a la sortie de NkTcRendreGPU, quel que soit le chemin (ses ressources avec
+			// le dispositif RTX se detruit a la sortie de NkTcRenderGPU, quel que soit le chemin (ses ressources avec
 			// lui)
-			struct RTXEnd {
+			struct NkRTXEnd {
 					NkIDevice *d = nullptr;
 
-					~RTXEnd() {
+					~NkRTXEnd() {
 						if (d)
 							NkDeviceFactory::Destroy(d);
 					}
@@ -447,7 +447,7 @@ namespace nkentseu {
 			// cache tombe par NkTcReleaseGPU (fin de liste, nouvelle scene : l'appelant le dit), ou des que la taille,
 			// le dispositif, le materiel ou le milieu participant change (le milieu s'ajoute a la scene televersee :
 			// jamais garde).
-			struct CacheGPU {
+			struct NkCacheGPU {
 					bool valid = false;
 					NkIDevice *device = nullptr; // le dispositif des ressources ; le RTX est POSSEDE par le cache
 					bool rtx = false, rtxRequested = false;
@@ -457,24 +457,24 @@ namespace nkentseu {
 					::nkentseu::NkShaderHandle sh;
 					NkDescSetHandle layout, set;
 					NkPipelineHandle pipe;
-					NkBufferHandle bScene, bCartes, bOutput, bUbo;
+					NkBufferHandle bScene, bMaps, bOutput, bUbo;
 					NkAccelStructHandle blas, tlas;
 					NkAccelStructHandle blas2; // (03/12/2026) la BLAS non opaque, quand la BLAS opaque est en deux
 					uint32 images = 0;
 			};
 
-			CacheGPU &Cache() {
-				static CacheGPU c;
+			NkCacheGPU &Cache() {
+				static NkCacheGPU c;
 				return c;
 			}
 
-			void Release(CacheGPU &c) {
+			void Release(NkCacheGPU &c) {
 				if (!c.valid)
 					return;
 				NkIDevice *d = c.device;
 				d->FreeDescriptorSet(c.set);
 				d->DestroyBuffer(c.bScene);
-				d->DestroyBuffer(c.bCartes);
+				d->DestroyBuffer(c.bMaps);
 				d->DestroyBuffer(c.bOutput);
 				d->DestroyBuffer(c.bUbo);
 				d->DestroyPipeline(c.pipe);
@@ -532,7 +532,7 @@ namespace nkentseu {
 				return chiffre;
 			}
 
-			int32 GuEntier(float32 f) {
+			int32 GuInteger(float32 f) {
 				union {
 						float32 f;
 						int32 i;
@@ -586,8 +586,8 @@ namespace nkentseu {
 					return;
 				const float32 p[3] = {x[0] + d[0] * dist, x[1] + d[1] * dist, x[2] + d[2] * dist};
 				const float32 *h = &pq.scene[(usize)pq.offGuide * 4u];
-				const int32 cap = GuEntier(h[8]);
-				const int32 offPts = GuEntier(h[10]);
+				const int32 cap = GuInteger(h[8]);
+				const int32 offPts = GuInteger(h[10]);
 				int32 ix = (int32)((p[0] - h[0]) / h[3]);
 				int32 iy = (int32)((p[1] - h[1]) / h[3]);
 				int32 iz = (int32)((p[2] - h[2]) / h[3]);
@@ -595,8 +595,8 @@ namespace nkentseu {
 					"[traceur-gpu] GUIDE VIDE : impact a %.3f m, point %.3f %.3f %.3f, case %d %d %d (dos %d)\n",
 					(double)dist, (double)p[0], (double)p[1], (double)p[2], (int)ix, (int)iy, (int)iz, (int)dos);
 				// (06/12/2026) l'en-tete porte `fin` (1 : la cle d'avant) : le long de l'axe de l'orientation,
-				// l'indice fin (GuideCases::fin de NkPathTracerCore.cpp, GuideCaseBrute du nuanceur)
-				const int32 end = GuEntier(h[12]) > 1 ? GuEntier(h[12]) : 1;
+				// l'indice fin (NkGuideCases::fin de NkPathTracerCore.cpp, GuideCaseBrute du nuanceur)
+				const int32 end = GuInteger(h[12]) > 1 ? GuInteger(h[12]) : 1;
 				for (int32 cl = 0; cl < 6; ++cl) {
 					const int32 ax = cl >> 1;
 					const int32 jf = (int32)((p[ax] - h[ax]) / h[3] * (float32)end);
@@ -609,10 +609,10 @@ namespace nkentseu {
 					int32 ci = -1;
 					for (int32 t = 0; t < 64; ++t) {
 						const float32 *e = &pq.scene[((usize)pq.offGuide + 4u + (usize)pl) * 4u];
-						const int32 c = GuEntier(e[2]);
+						const int32 c = GuInteger(e[2]);
 						if (c < 0)
 							break;
-						if (GuEntier(e[0]) == (jx | (jy << 16)) && GuEntier(e[1]) == (jz | (cl << 16))) {
+						if (GuInteger(e[0]) == (jx | (jy << 16)) && GuInteger(e[1]) == (jz | (cl << 16))) {
 							ci = c;
 							break;
 						}
@@ -663,11 +663,11 @@ namespace nkentseu {
 				}
 			}
 
-			bool ApprendreGuide(NkIDevice *device, bool rtx, bool portails, bool count, bool grille,
+			bool LearnGuide(NkIDevice *device, bool rtx, bool portails, bool count, bool grid,
 								const NkTcPacket &pq, NkDescSetHandle layout, NkDescSetHandle set,
-								NkBufferHandle bScene, NkBufferHandle bUbo, Params pr, const NkTcSettings &r) {
+								NkBufferHandle bScene, NkBufferHandle bUbo, NkParams pr, const NkTcSettings &r) {
 				const NkElapsedTime t0 = NkChrono::Now();
-				::nkentseu::NkShaderHandle sh = Compiler(device, rtx, portails, count, grille, true, true);
+				::nkentseu::NkShaderHandle sh = Compile(device, rtx, portails, count, grid, true, true);
 				if (!sh.IsValid()) {
 					NkPrintfOutput("[traceur-gpu] GUIDE : nuanceur d'apprentissage refuse\n");
 					return false;
@@ -730,7 +730,7 @@ namespace nkentseu {
 						const int32 nb = band < nc - c0 ? band : nc - c0;
 						const NkElapsedTime te = NkChrono::Now();
 						Pose(pr.p1, (float32)c0, (float32)nb, 0.f, 0.f);
-						device->WriteBuffer(bUbo, &pr, sizeof(Params));
+						device->WriteBuffer(bUbo, &pr, sizeof(NkParams));
 						NkICommandBuffer *cmd =
 							device->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 						cmd->Begin();
@@ -876,17 +876,17 @@ namespace nkentseu {
 			Release(Cache());
 		}
 
-		// (17/11/2026) le corps commun de NkTcRendreGPU (image finie, `png`) et de NkTcSommesGPU (les
+		// (17/11/2026) le corps commun de NkTcRenderGPU (image finie, `png`) et de NkTcSommesGPU (les
 		// SOMMES brutes dans `sommes`, sans fin ni journal par appel : la vue « Realiste » de NKCraft en demande
 		// plusieurs par seconde et les ajoute elle-meme)
 		static bool RenderInternal(NkIDevice *device, const NkTcCamera &cam, const NkTcSettings &r, const char *png,
 								   NkTcStats *stats, bool mutation, NkVector<float32> *sommes, int32 *sppDone) {
 			// (13/11/2026, plan RTX etape 3) NkTcSettings.rtx : le lancer de rayons MATERIEL, sur son propre dispositif
 			// Vulkan ; sans lui, le calcul sur `device` (le repli est dit au journal) (15/11/2026) la preparation
-			// gardee (CacheGPU) : reprise si la variable le demande et si rien n'a change (17/11/2026) ... ou si les
-			// reglages la demandent (NkTcSettings.garderPreparation : la vue progressive)
+			// gardee (NkCacheGPU) : reprise si la variable le demande et si rien n'a change (17/11/2026) ... ou si les
+			// reglages la demandent (NkTcSettings.keepPreparation : la vue progressive)
 			const char *gv = env::GetEnvVar("NK_TRACEUR_GARDER");
-			const bool garder = (gv && gv[0] == '1') || r.garderPreparation;
+			const bool keep = (gv && gv[0] == '1') || r.keepPreparation;
 			const bool bavard = sommes == nullptr;
 			// (05/12/2026) NK_TRACEUR_ECRETAGE=<luminance> (DIAGNOSTIC, banc du guidage) : la borne des
 			// contributions apres un rebond (NkTcSettings::ecretage, 20 ; P.p0.w) remplacee, pour mesurer le biais SANS
@@ -902,7 +902,7 @@ namespace nkentseu {
 							(double)x, (double)r.ecretage);
 				}
 			}
-			CacheGPU &C = Cache();
+			NkCacheGPU &C = Cache();
 			float32 mn[3], mx[3], sag[3];
 			NkTcSetMedium(r);
 			const bool middle = NkTcMediumBox(mn, mx, sag);
@@ -912,12 +912,12 @@ namespace nkentseu {
 			const char *cv = env::GetEnvVar("NK_TRACEUR_COMPTE");
 			const bool count = bavard && !(cv && cv[0] == '0');
 			const uint64 sections = count ? 5u : 4u; // vec4 par pixel dans la sortie
-			const bool reprise = garder && !middle && C.valid && C.rtxRequested == r.rtx && C.L == cam.L &&
+			const bool reprise = keep && !middle && C.valid && C.rtxRequested == r.rtx && C.L == cam.L &&
 								 C.H == cam.H && (C.rtx || C.device == device) && C.count == count;
 			if (!reprise)
 				Release(C); // un cache d'une autre scene, d'une autre taille, d'un autre dispositif (rien s'il n'y en a
 							// pas)
-			RTXEnd rtxEnd;
+			NkRTXEnd rtxEnd;
 			if (reprise)
 				device = C.device;
 			else if (r.rtx) {
@@ -952,7 +952,7 @@ namespace nkentseu {
 			::nkentseu::NkShaderHandle sh;
 			NkDescSetHandle layout, set;
 			NkPipelineHandle pipe;
-			NkBufferHandle bScene, bCartes, bOutput, bUbo;
+			NkBufferHandle bScene, bMaps, bOutput, bUbo;
 			NkAccelStructHandle blas, tlas;
 			NkAccelStructHandle blas2; // (03/12/2026) la BLAS non opaque de la BLAS en deux
 			bool zeroOnCard = false;   // (03/12/2026) la sortie remise a zero par la carte (echauffement)
@@ -962,7 +962,7 @@ namespace nkentseu {
 				set = C.set;
 				pipe = C.pipe;
 				bScene = C.bScene;
-				bCartes = C.bCartes;
+				bMaps = C.bMaps;
 				bOutput = C.bOutput;
 				bUbo = C.bUbo;
 				blas = C.blas;
@@ -997,7 +997,7 @@ namespace nkentseu {
 					}
 				}
 			} else {
-				sh = Compiler(device, rtx, pq.nPortails > 0, count, pq.offGrille > 0,
+				sh = Compile(device, rtx, pq.nPortails > 0, count, pq.offGrid > 0,
 							  pq.offGuide >
 								  0); // NK_PORTAILS si le paquet a des portails ; (04/12) NK_GRILLE_LAMPES s'il
 									  // a une grille ; (05/12) NK_GUIDAGE s'il a un guide
@@ -1027,10 +1027,10 @@ namespace nkentseu {
 				bs.initialData = pq.scene.Data();
 				bs.debugName = "traceur_scene";
 				bScene = device->CreateBuffer(bs);
-				NkBufferDesc bc = NkBufferDesc::Storage((uint64)pq.cartes.Size() * 4u, false);
-				bc.initialData = pq.cartes.Data();
+				NkBufferDesc bc = NkBufferDesc::Storage((uint64)pq.maps.Size() * 4u, false);
+				bc.initialData = pq.maps.Data();
 				bc.debugName = "traceur_cartes";
-				bCartes = device->CreateBuffer(bc);
+				bMaps = device->CreateBuffer(bc);
 				NkVector<float32> zeros;
 				zeros.Resize(n * 4 * (usize)sections); // (03/12/2026) 5 sections avec le compte (avant : n * 16)
 				for (usize i = 0; i < zeros.Size(); ++i)
@@ -1042,15 +1042,15 @@ namespace nkentseu {
 				bo.initialData = zeros.Data();
 				bo.debugName = "traceur_sortie";
 				bOutput = device->CreateBuffer(bo);
-				bUbo = device->CreateBuffer(NkBufferDesc::Uniform(sizeof(Params)));
-				if (!bScene.IsValid() || !bCartes.IsValid() || !bOutput.IsValid() || !bUbo.IsValid()) {
+				bUbo = device->CreateBuffer(NkBufferDesc::Uniform(sizeof(NkParams)));
+				if (!bScene.IsValid() || !bMaps.IsValid() || !bOutput.IsValid() || !bUbo.IsValid()) {
 					NkPrintfOutput("[traceur-gpu] tampons refuses\n");
 					return false;
 				}
 				set = device->AllocateDescriptorSet(layout);
 				{
 					NkDescriptorWrite w[3]{};
-					const NkBufferHandle b[3] = {bScene, bCartes, bOutput};
+					const NkBufferHandle b[3] = {bScene, bMaps, bOutput};
 					for (uint32 i = 0; i < 3; ++i) {
 						w[i].set = set;
 						w[i].binding = i;
@@ -1098,8 +1098,8 @@ namespace nkentseu {
 							const usize k = (usize)pq.offTris + 4u * (usize)i;
 							const int32 mat = (int32)pq.scene[k * 4u + 3u];
 							bool mask = false;
-							if (pq.offObjet > 0) {
-								const usize e = ((usize)pq.offObjet + 1u + (usize)mat) * 4u;
+							if (pq.offObject > 0) {
+								const usize e = ((usize)pq.offObject + 1u + (usize)mat) * 4u;
 								mask = !(pq.scene[e] < 0.f || pq.scene[e + 1u] <= 0.f);
 							}
 							const bool vitre = pq.scene[((usize)pq.offMats + 4u * (usize)mat + 1u) * 4u + 1u] > 0.5f;
@@ -1168,9 +1168,9 @@ namespace nkentseu {
 				}
 			}
 			// les parametres fixes
-			Params pr{};
-			const float32 fw0[3] = {cam.target[0] - cam.oeil[0], cam.target[1] - cam.oeil[1],
-									cam.target[2] - cam.oeil[2]};
+			NkParams pr{};
+			const float32 fw0[3] = {cam.target[0] - cam.eye[0], cam.target[1] - cam.eye[1],
+									cam.target[2] - cam.eye[2]};
 			const float32 fl = math::NkSqrt(fw0[0] * fw0[0] + fw0[1] * fw0[1] + fw0[2] * fw0[2]);
 			const float32 fw[3] = {fw0[0] / fl, fw0[1] / fl, fw0[2] / fl};
 			float32 rt[3] = {-fw[2], 0.f, fw[0]}; // cross(fw, (0,1,0))
@@ -1180,7 +1180,7 @@ namespace nkentseu {
 			const float32 up[3] = {rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2],
 								   rt[0] * fw[1] - rt[1] * fw[0]};
 			const float32 th = 18.f / (cam.focaleMM > 1.f ? cam.focaleMM : 1.f);
-			Pose(pr.oeil, cam.oeil[0], cam.oeil[1], cam.oeil[2], th);
+			Pose(pr.eye, cam.eye[0], cam.eye[1], cam.eye[2], th);
 			Pose(pr.fw, fw[0], fw[1], fw[2], (float32)cam.L / (float32)cam.H);
 			Pose(pr.rt, rt[0], rt[1], rt[2], (float32)cam.L);
 			Pose(pr.up, up[0], up[1], up[2], (float32)cam.H);
@@ -1194,7 +1194,7 @@ namespace nkentseu {
 				 r.withoutMaps ? 1.f : 0.f);
 			// (13/11) les decalages AU BIT PRES (NkTcBits, relus par floatBitsToInt) : au-dela de 2^24 vec4, un
 			// flottant les arrondissait
-			Pose(pr.off0, NkTcBits(pq.offNoeuds), NkTcBits(pq.offTris), NkTcBits(pq.offSommets), NkTcBits(pq.offMats));
+			Pose(pr.off0, NkTcBits(pq.offNodes), NkTcBits(pq.offTris), NkTcBits(pq.offVertices), NkTcBits(pq.offMats));
 			Pose(pr.off1, NkTcBits(pq.offSources), (float32)pq.nSources, pq.totalPower, NkTcBits(pq.offCiel));
 			// cartes[12].w (libre) : (10/11) la regularisation contre les lucioles (NkTcSettings.regulariser) ;
 			// cartes[13].w : (10/11) le decalage du vernis et des paillettes (0 : aucun, ou `withoutClearcoat`)
@@ -1208,7 +1208,7 @@ namespace nkentseu {
 					w = 1.f; // (10/11) cartes[14].w : le mode argile (0 dans les executables d'avant)
 				if (c == 15)
 					w = NkTcBits(
-						pq.offObjet); // (11/11) cartes[15].w : cartes d'objet, masque, feuille mince (0 : aucun)
+						pq.offObject); // (11/11) cartes[15].w : cartes d'objet, masque, feuille mince (0 : aucun)
 				// (20/11/2026) cartes[0].w : la table des portails ; cartes[1].w : leur nombre (0 : aucun,
 				// l'image d'avant)
 				if (c == 0 && pq.nPortails > 0)
@@ -1226,22 +1226,22 @@ namespace nkentseu {
 				if (c == 6 && r.risCandidats != 8)
 					w = (float32)r.risCandidats;
 				// (04/12/2026) cartes[3].w : la grille des lampes (0 : aucune, l'image d'avant)
-				if (c == 3 && pq.offGrille > 0)
-					w = NkTcBits(pq.offGrille);
+				if (c == 3 && pq.offGrid > 0)
+					w = NkTcBits(pq.offGrid);
 				// (05/12/2026) cartes[4].w : le guide des chemins (0 : aucun, l'image d'avant)
 				if (c == 4 && pq.offGuide > 0)
 					w = NkTcBits(pq.offGuide);
-				if (c == 10 && cam.ouverture > 0.f)
-					w = (cam.focaleMM * 1e-3f) / (2.f * cam.ouverture);
-				if (c == 11 && cam.ouverture > 0.f)
+				if (c == 10 && cam.aperture > 0.f)
+					w = (cam.focaleMM * 1e-3f) / (2.f * cam.aperture);
+				if (c == 11 && cam.aperture > 0.f)
 					w = cam.miseAuPoint > 0.f ? cam.miseAuPoint : fl;
-				Pose(pr.cartes[c], (float32)pq.mapOff[c], (float32)pq.mapW[c], (float32)pq.mapH[c], w);
+				Pose(pr.maps[c], (float32)pq.mapOff[c], (float32)pq.mapW[c], (float32)pq.mapH[c], w);
 			}
 			// (05/12/2026) LE GUIDE S'APPREND une fois par preparation (une preparation gardee le garde dans
 			// bScene) : les parametres fixes sont poses (soleil, ciel, decalages, cartes), la scene et la TLAS en place
 			if (!reprise && pq.offGuide > 0 && pq.guideCases > 0) {
 				Pose(pr.p0, 0.f, 0.f, (float32)r.rebonds, ecretage);
-				if (!ApprendreGuide(device, rtx, pq.nPortails > 0, count, pq.offGrille > 0, pq, layout, set, bScene,
+				if (!LearnGuide(device, rtx, pq.nPortails > 0, count, pq.offGrid > 0, pq, layout, set, bScene,
 									bUbo, pr, r))
 					NkPrintfOutput(
 						"[traceur-gpu] GUIDE NON APPRIS : les cumuls restent a zero, le rendu se fait sans guide\n");
@@ -1262,14 +1262,14 @@ namespace nkentseu {
 			// toutes les 8 passes, on relit les sommes et on s'arrete quand moins de 0,2 % des pixels restent actifs
 			float32 floorValue = 0.f;
 			NkVector<float32> s0, s3;
-			int32 activesEnd = -1;
+			int32 activeEnd = -1;
 			// (13/11) un envoi d'ECHAUFFEMENT (une ligne, 0 echantillon : il n'ajoute que des zeros) : la mise en
 			// memoire des tampons se paie sur un envoi qui ne calcule rien, pas sur une vraie bande
 			{
 				const NkElapsedTime tw = NkChrono::Now();
 				Pose(pr.p0, 0.f, 0.f, (float32)r.rebonds, ecretage);
 				Pose(pr.p1, 0.f, 1.f, mutation ? 1.f : 0.f, r.unRebond ? 1.f : 0.f);
-				device->WriteBuffer(bUbo, &pr, sizeof(Params));
+				device->WriteBuffer(bUbo, &pr, sizeof(NkParams));
 				NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 				cmd->Begin();
 				if (zeroOnCard) {
@@ -1307,9 +1307,9 @@ namespace nkentseu {
 			}
 			for (int32 s = 0; s < r.spp; ++s) {
 				if (r.adaptThreshold > 0.f && floorValue > 0.f) {
-					pr.cartes[9][3] = r.adaptThreshold;
-					pr.cartes[8][3] = (float32)r.adaptMin;
-					pr.cartes[7][3] = floorValue;
+					pr.maps[9][3] = r.adaptThreshold;
+					pr.maps[8][3] = (float32)r.adaptMin;
+					pr.maps[7][3] = floorValue;
 				}
 				for (int32 y0 = 0; y0 < cam.H;) {
 					const NkElapsedTime te0 = NkChrono::Now();
@@ -1318,7 +1318,7 @@ namespace nkentseu {
 					// image)
 					Pose(pr.p0, 1.f, (float32)(s + r.imageSeed * 1031), (float32)r.rebonds, ecretage);
 					Pose(pr.p1, (float32)y0, (float32)band, mutation ? 1.f : 0.f, r.unRebond ? 1.f : 0.f);
-					device->WriteBuffer(bUbo, &pr, sizeof(Params));
+					device->WriteBuffer(bUbo, &pr, sizeof(NkParams));
 					NkICommandBuffer *cmd =
 						device->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 					cmd->Begin();
@@ -1353,41 +1353,41 @@ namespace nkentseu {
 					s3.Resize(n * 4);
 					device->ReadBuffer(bOutput, s0.Data(), (uint64)n * 16u, 0);
 					device->ReadBuffer(bOutput, s3.Data(), (uint64)n * 16u, (uint64)n * 48u);
-					auto lum = [](const float32 *c) {
+					auto lightValue = [](const float32 *c) {
 						// Luminance Rec. 709.
 						return 0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2];
 					};
 					if (floorValue <= 0.f) {
 						float64 sm = 0.0;
 						for (usize i = 0; i < n; ++i)
-							sm += (float64)lum(&s0[i * 4]) / (float64)(s3[i * 4 + 2] > 0.f ? s3[i * 4 + 2] : 1.f);
+							sm += (float64)lightValue(&s0[i * 4]) / (float64)(s3[i * 4 + 2] > 0.f ? s3[i * 4 + 2] : 1.f);
 						floorValue = (float32)(sm / (float64)n) * r.adaptRelativeFloor;
 						floorValue = floorValue > 1e-6f ? floorValue : 1e-6f;
 					}
-					int32 actives = 0;
+					int32 active = 0;
 					for (usize i = 0; i < n; ++i) {
 						const float32 nb = s3[i * 4 + 2];
 						if (nb < (float32)r.adaptMin || nb <= 0.f) {
-							++actives;
+							++active;
 							continue;
 						}
-						const float32 m = lum(&s0[i * 4]) / nb;
+						const float32 m = lightValue(&s0[i * 4]) / nb;
 						const float32 vv = s3[i * 4 + 1] / nb - m * m;
 						const float32 v = (vv > 0.f ? vv : 0.f) / nb;
 						if (math::NkSqrt(v) > r.adaptThreshold * (m > floorValue ? m : floorValue))
-							++actives;
+							++active;
 					}
-					activesEnd = actives;
-					if ((float64)actives < 0.002 * (float64)n)
+					activeEnd = active;
+					if ((float64)active < 0.002 * (float64)n)
 						break;
 				}
 			}
-			if (activesEnd >= 0)
+			if (activeEnd >= 0)
 				NkPrintfOutput("[traceur-gpu] ADAPTATIF : seuil %.3f, minimum %d, plancher %.5f ; %d passe(s), %d "
 							   "pixel(s) encore actifs "
 							   "(%.2f %%)\n",
 							   (double)r.adaptThreshold, (int)r.adaptMin, (double)floorValue, (int)done,
-							   (int)activesEnd, 100.0 * (float64)activesEnd / (float64)n);
+							   (int)activeEnd, 100.0 * (float64)activeEnd / (float64)n);
 			const float64 msRender = (NkChrono::Now() - t1).ToMilliseconds();
 			NkVector<float32> o4;
 			o4.Resize(n * 16);
@@ -1407,7 +1407,7 @@ namespace nkentseu {
 							   "%.1f Mo), rendu %.2f s "
 							   "(%.1f Mech./s)%s%s\n",
 							   (int)cam.L, (int)cam.H, (int)done, msPrep, (float64)pq.scene.Size() * 4.0 / 1048576.0,
-							   (float64)pq.cartes.Size() * 4.0 / 1048576.0, msRender / 1000.0,
+							   (float64)pq.maps.Size() * 4.0 / 1048576.0, msRender / 1000.0,
 							   msRender > 0.0 ? (float64)n * (float64)done / msRender / 1000.0 : 0.0,
 							   mutation ? " -- MUTATION (rayons d'ombre coupes : pas d'ombre)" : "",
 							   rtx ? " -- MATERIEL (rayQuery, plan RTX etape 3)" : "");
@@ -1421,8 +1421,8 @@ namespace nkentseu {
 				if (bavard)
 					NkPrintfOutput(
 						"[traceur-gpu] CARTE PARTAGEE (NK_CARTE_PARTAGE=%d) : repos %.0f ms compris dans le rendu\n",
-						(int)Partage().part, Partage().repos);
-				Partage().repos = 0.0;
+						(int)Partage().part, Partage().rest);
+				Partage().rest = 0.0;
 			}
 			bool ok = true;
 			if (sommes) {
@@ -1432,8 +1432,8 @@ namespace nkentseu {
 					*sppDone = done;
 			} else
 				ok = NkTcFinaliserSommes(cam, r, png, o4.Data(), done, msRender, rays, stats);
-			if (garder && !middle) {
-				// (15/11/2026) LA PREPARATION EST GARDEE pour la vue suivante (CacheGPU) ; le paquet ne garde que ses
+			if (keep && !middle) {
+				// (15/11/2026) LA PREPARATION EST GARDEE pour la vue suivante (NkCacheGPU) ; le paquet ne garde que ses
 				// decalages : la scene et les cartes vivent desormais sur la carte graphique
 				if (!reprise) {
 					C.valid = true;
@@ -1448,7 +1448,7 @@ namespace nkentseu {
 					C.set = set;
 					C.pipe = pipe;
 					C.bScene = bScene;
-					C.bCartes = bCartes;
+					C.bMaps = bMaps;
 					C.bOutput = bOutput;
 					C.bUbo = bUbo;
 					C.blas = blas;
@@ -1457,7 +1457,7 @@ namespace nkentseu {
 					NkVector<float32> bigS; // les gros tableaux sortent du paquet AVANT la copie de ses decalages
 					NkVector<uint32> bigC;
 					pq.scene.Swap(bigS);
-					pq.cartes.Swap(bigC);
+					pq.maps.Swap(bigC);
 					C.pq = pq;
 					rtxEnd.d = nullptr; // le dispositif RTX appartient desormais au cache
 				}
@@ -1469,7 +1469,7 @@ namespace nkentseu {
 			} else {
 				device->FreeDescriptorSet(set);
 				device->DestroyBuffer(bScene);
-				device->DestroyBuffer(bCartes);
+				device->DestroyBuffer(bMaps);
 				device->DestroyBuffer(bOutput);
 				device->DestroyBuffer(bUbo);
 				device->DestroyPipeline(pipe);
@@ -1484,7 +1484,7 @@ namespace nkentseu {
 			return ok;
 		}
 
-		bool NkTcRendreGPU(NkIDevice *device, const NkTcCamera &cam, const NkTcSettings &r, const char *png,
+		bool NkTcRenderGPU(NkIDevice *device, const NkTcCamera &cam, const NkTcSettings &r, const char *png,
 						   NkTcStats *stats, bool mutation) {
 			return RenderInternal(device, cam, r, png, stats, mutation, nullptr, nullptr);
 		}
@@ -1549,7 +1549,7 @@ namespace nkentseu {
 
 			// la compilation Vulkan (le dispositif des sondes est toujours Vulkan) : le chemin de Compiler, depuis une
 			// source
-			::nkentseu::NkShaderHandle CompilerSondes(NkIDevice *device, const NkString &lu, bool rtx) {
+			::nkentseu::NkShaderHandle CompileProbes(NkIDevice *device, const NkString &lu, bool rtx) {
 				// const NkString src = rtx ? NkString("#define NK_RTX 1\n") + lu : lu; (28/12/2026) avant
 				// NK_ENERGIE_AVANT
 				NkString src = rtx ? NkString("#define NK_RTX 1\n") + lu : lu;
@@ -1587,20 +1587,20 @@ namespace nkentseu {
 				return device->CreateShader(sd);
 			}
 
-			struct GpuProbes {
+			struct NkGpuProbes {
 					NkIDevice *d = nullptr; // POSSEDE (sans fenetre)
 					bool essaye = false, rtx = false;
 					::nkentseu::NkShaderHandle sh;
 					NkDescSetHandle layout, set;
 					NkPipelineHandle pipe;
-					NkBufferHandle bScene, bCartes, bOutput, bUbo;
+					NkBufferHandle bScene, bMaps, bOutput, bUbo;
 					NkAccelStructHandle blas, tlas;
 					bool scene = false; // la scene televersee (jusqu'a NkTcGPUProbesFinish)
 					usize capacity = 0; // rayons que bOutput tient
 					NkTcPacket pq;
 					const char *reason = nullptr;
 					bool reported = false;
-					bool lumieresAReprendre =
+					bool lightsToResume =
 						false; // la scene gardee d'une cuisson a l'autre : ses lumieres a reecrire
 					usize sceneSize = 0u;
 					int32 lots = 0; // le chrono d'une cuisson, ecrit par NkTcGPUProbesFinish
@@ -1608,17 +1608,17 @@ namespace nkentseu {
 					float64 maxSubmit = 0.0; // (21/12/2026) le plus long envoi de la cuisson (ms)
 			};
 
-			GpuProbes &SG() {
-				static GpuProbes s;
+			NkGpuProbes &SG() {
+				static NkGpuProbes s;
 				return s;
 			}
 
-			void SondesTomberScene(GpuProbes &g) {
+			void SondesTomberScene(NkGpuProbes &g) {
 				if (!g.d || !g.scene)
 					return;
 				g.d->FreeDescriptorSet(g.set);
 				g.d->DestroyBuffer(g.bScene);
-				g.d->DestroyBuffer(g.bCartes);
+				g.d->DestroyBuffer(g.bMaps);
 				g.d->DestroyBuffer(g.bOutput);
 				g.d->DestroyBuffer(g.bUbo);
 				if (g.rtx) {
@@ -1631,7 +1631,7 @@ namespace nkentseu {
 			}
 
 			// le dispositif, le nuanceur et la chaine (une fois par course)
-			bool ProbesOpen(GpuProbes &g) {
+			bool ProbesOpen(NkGpuProbes &g) {
 				if (g.essaye)
 					return g.d != nullptr && g.pipe.IsValid();
 				g.essaye = true;
@@ -1654,10 +1654,10 @@ namespace nkentseu {
 				if (!SourceSondes(src, &g.reason))
 					return false;
 				const NkElapsedTime tc = NkChrono::Now();
-				g.sh = CompilerSondes(g.d, src, g.rtx);
+				g.sh = CompileProbes(g.d, src, g.rtx);
 				if (!g.sh.IsValid() && g.rtx) { // le lancer materiel refuse : le calcul
 					g.rtx = false;
-					g.sh = CompilerSondes(g.d, src, false);
+					g.sh = CompileProbes(g.d, src, false);
 				}
 				if (!g.sh.IsValid()) {
 					g.reason = "nuanceur des sondes refuse";
@@ -1688,8 +1688,8 @@ namespace nkentseu {
 			}
 
 			// la scene preparee sur la carte (une fois par cuisson) ; la sortie tient `capacite` rayons
-			bool SondesScene(GpuProbes &g, usize capacity) {
-				if (g.scene && g.capacity >= capacity && !g.lumieresAReprendre)
+			bool SondesScene(NkGpuProbes &g, usize capacity) {
+				if (g.scene && g.capacity >= capacity && !g.lightsToResume)
 					return true;
 				// (19/11/2026) LES SEULES LUMIERES A LEUR PLACE : les sources et la table du ciel
 				// (NkTcEmpaqueterLumieres) ecrites aux decalages du paquet d'avant, au lieu du paquet entier (225 Mo
@@ -1697,15 +1697,15 @@ namespace nkentseu {
 				// NK_SONDES_CARTE_PAQUET_ENTIER=1 : le chemin d'avant. Temoin NK_SONDES_CARTE_VERIF_LUMIERES=1 :
 				// le tampon relu compare au paquet entier refait ; =2 : la table du ciel n'est pas ecrite (la
 				// contre-epreuve : le temoin doit voir la difference).
-				static const int32 sEntier = [] {
+				static const int32 sInteger = [] {
 					const char *v = env::GetEnvVar("NK_SONDES_CARTE_PAQUET_ENTIER");
 					return v && v[0] == '1' ? 1 : 0;
 				}();
-				static const int32 sVerif = [] {
+				static const int32 sCheck = [] {
 					const char *v = env::GetEnvVar("NK_SONDES_CARTE_VERIF_LUMIERES");
 					return v && (v[0] == '1' || v[0] == '2') ? (int32)(v[0] - '0') : 0;
 				}();
-				if (g.scene && g.capacity >= capacity && g.lumieresAReprendre && !sEntier) {
+				if (g.scene && g.capacity >= capacity && g.lightsToResume && !sInteger) {
 					const NkElapsedTime tl = NkChrono::Now();
 					NkTcPacket pl;
 					if (NkTcEmpaqueterLumieres(pl) && pl.nSources == g.pq.nSources && pl.cielW == g.pq.cielW &&
@@ -1715,7 +1715,7 @@ namespace nkentseu {
 						if (nS > 0u)
 							ok = g.d->WriteBuffer(g.bScene, pl.scene.Data(), (uint64)nS * 4u,
 												  (uint64)g.pq.offSources * 16u);
-						if (ok && pl.cielW > 0 && sVerif != 2)
+						if (ok && pl.cielW > 0 && sCheck != 2)
 							ok =
 								g.d->WriteBuffer(g.bScene, pl.scene.Data() + nS,
 												 (uint64)pl.cielW * (uint64)pl.cielH * 16u, (uint64)g.pq.offCiel * 16u);
@@ -1729,22 +1729,22 @@ namespace nkentseu {
 							g.pq.cielIntensite = pl.cielIntensite;
 							g.pq.cosSoleil = pl.cosSoleil; // (03/12/2026) le type de ciel
 							g.pq.totalPower = pl.totalPower;
-							g.lumieresAReprendre = false;
+							g.lightsToResume = false;
 							NkPrintfOutput("[sondes-gpu] scene gardee : lumieres ecrites a leur place en %.0f ms (%d "
 										   "source(s), ciel %dx%d)\n",
 										   (NkChrono::Now() - tl).ToMilliseconds(), (int)pl.nSources, (int)pl.cielW,
 										   (int)pl.cielH);
-							if (sVerif) {
+							if (sCheck) {
 								NkTcPacket pc;
 								NkVector<float32> lu;
 								lu.Resize(g.sceneSize);
-								const bool lus = NkTcEmpaqueter(pc) && pc.scene.Size() == g.sceneSize &&
+								const bool readCount = NkTcEmpaqueter(pc) && pc.scene.Size() == g.sceneSize &&
 												 g.d->ReadBuffer(g.bScene, lu.Data(), (uint64)g.sceneSize * 4u, 0);
-								usize deviations = 0, premier = 0;
-								for (usize i = 0; lus && i < g.sceneSize; ++i)
+								usize deviations = 0, first = 0;
+								for (usize i = 0; readCount && i < g.sceneSize; ++i)
 									if (memory::NkMemCompare(lu.Data() + i, pc.scene.Data() + i, 4u) != 0) {
 										if (deviations == 0)
-											premier = i;
+											first = i;
 										++deviations;
 									}
 								bool amb = pc.cielIntensite == g.pq.cielIntensite && pc.totalPower == g.pq.totalPower &&
@@ -1757,35 +1757,35 @@ namespace nkentseu {
 									"[sondes-gpu] VERIF LUMIERES SEULES : %s (%llu flottant(s) differents sur %llu, le "
 									"premier %llu ; "
 									"ambiance %s)%s\n",
-									!lus ? "ILLISIBLE"
+									!readCount ? "ILLISIBLE"
 										 : (deviations == 0 && amb ? "IDENTIQUE AU BIT au paquet entier" : "DIFFERENT"),
 									(unsigned long long)deviations, (unsigned long long)g.sceneSize,
-									(unsigned long long)premier, amb ? "identique" : "DIFFERENTE",
-									sVerif == 2 ? " ; MUTATION : ciel non ecrit" : "");
+									(unsigned long long)first, amb ? "identique" : "DIFFERENTE",
+									sCheck == 2 ? " ; MUTATION : ciel non ecrit" : "");
 							}
 							return true;
 						}
 					}
 				}
 				// LES SEULES LUMIERES : la geometrie, les cartes et la BLAS sont celles de la cuisson d'avant
-				// (l'appelant l'a dit en n'appelant pas NkTcSondesGPUOublier) ; seul le bloc de la scene (lumieres,
+				// (l'appelant l'a dit en n'appelant pas NkTcGPUProbesForget) ; seul le bloc de la scene (lumieres,
 				// ciel) est reecrit
-				if (g.scene && g.capacity >= capacity && g.lumieresAReprendre) {
+				if (g.scene && g.capacity >= capacity && g.lightsToResume) {
 					const NkElapsedTime tl = NkChrono::Now();
 					NkTcPacket pq;
 					if (NkTcEmpaqueter(pq) && pq.scene.Size() == g.sceneSize &&
 						g.d->WriteBuffer(g.bScene, pq.scene.Data(), (uint64)pq.scene.Size() * 4u, 0)) {
 						pq.scene = NkVector<float32>{};
-						pq.cartes = NkVector<uint32>{};
+						pq.maps = NkVector<uint32>{};
 						g.pq = pq;
-						g.lumieresAReprendre = false;
+						g.lightsToResume = false;
 						NkPrintfOutput("[sondes-gpu] scene gardee : lumieres reecrites en %.0f ms\n",
 									   (NkChrono::Now() - tl).ToMilliseconds());
 						return true;
 					}
 				}
 				SondesTomberScene(g);
-				g.lumieresAReprendre = false;
+				g.lightsToResume = false;
 				const NkElapsedTime ts = NkChrono::Now();
 				if (!NkTcEmpaqueter(g.pq)) {
 					g.reason = "scene non preparee";
@@ -1800,15 +1800,15 @@ namespace nkentseu {
 				bs.debugName = "sondes_scene";
 				g.bScene = g.d->CreateBuffer(bs);
 				NkBufferDesc bc =
-					NkBufferDesc::Storage((uint64)(g.pq.cartes.Size() > 0u ? g.pq.cartes.Size() : 1u) * 4u, false);
-				bc.initialData = g.pq.cartes.Size() > 0u ? (const void *)g.pq.cartes.Data() : nullptr;
+					NkBufferDesc::Storage((uint64)(g.pq.maps.Size() > 0u ? g.pq.maps.Size() : 1u) * 4u, false);
+				bc.initialData = g.pq.maps.Size() > 0u ? (const void *)g.pq.maps.Data() : nullptr;
 				bc.debugName = "sondes_cartes";
-				g.bCartes = g.d->CreateBuffer(bc);
+				g.bMaps = g.d->CreateBuffer(bc);
 				NkBufferDesc bo = NkBufferDesc::Storage((uint64)capacity * 32u, false);
 				bo.debugName = "sondes_rayons";
 				g.bOutput = g.d->CreateBuffer(bo);
-				g.bUbo = g.d->CreateBuffer(NkBufferDesc::Uniform(sizeof(Params)));
-				if (!g.bScene.IsValid() || !g.bCartes.IsValid() || !g.bOutput.IsValid() || !g.bUbo.IsValid()) {
+				g.bUbo = g.d->CreateBuffer(NkBufferDesc::Uniform(sizeof(NkParams)));
+				if (!g.bScene.IsValid() || !g.bMaps.IsValid() || !g.bOutput.IsValid() || !g.bUbo.IsValid()) {
 					g.reason = "tampons des sondes refuses";
 					g.scene = true; // pour les liberer
 					SondesTomberScene(g);
@@ -1816,7 +1816,7 @@ namespace nkentseu {
 				}
 				g.set = g.d->AllocateDescriptorSet(g.layout);
 				NkDescriptorWrite w[3]{};
-				const NkBufferHandle b[3] = {g.bScene, g.bCartes, g.bOutput};
+				const NkBufferHandle b[3] = {g.bScene, g.bMaps, g.bOutput};
 				for (uint32 i = 0; i < 3; ++i) {
 					w[i].set = g.set;
 					w[i].binding = i;
@@ -1874,14 +1874,14 @@ namespace nkentseu {
 							   "emballage %.0f, tampons %.0f, "
 							   "triangles ordonnes %.0f, structures %.0f ms\n",
 							   (tsEnd - ts).ToMilliseconds(), (float64)g.pq.scene.Size() * 4.0 / 1048576.0,
-							   (float64)g.pq.cartes.Size() * 4.0 / 1048576.0, (unsigned)capacity,
+							   (float64)g.pq.maps.Size() * 4.0 / 1048576.0, (unsigned)capacity,
 							   g.rtx ? " ; BLAS + TLAS" : "", (tsEmb - ts).ToMilliseconds(),
 							   (tsTampons - tsEmb).ToMilliseconds(), (tsTris - tsTampons).ToMilliseconds(),
 							   (tsEnd - tsTris).ToMilliseconds());
 				g.sceneSize = g.pq.scene.Size();
 				g.pq.scene = NkVector<float32>{}; // sur la carte : la copie du processeur ne sert plus (les
 												  // decalages restent)
-				g.pq.cartes = NkVector<uint32>{};
+				g.pq.maps = NkVector<uint32>{};
 				return true;
 			}
 
@@ -1896,7 +1896,7 @@ namespace nkentseu {
 		bool NkTcSondesGPU(const float32 *orig3, int32 m, const float32 *dirs, int32 n, const uint64 *graines,
 						   float32 dmax, const NkTcSettings &r, float32 *rad3, float32 *dist, uint8 *dos,
 						   uint64 *rays) {
-			GpuProbes &g = SG();
+			NkGpuProbes &g = SG();
 			if (!orig3 || !dirs || !graines || !rad3 || !dist || !dos || m <= 0 || n <= 0)
 				return false;
 			const usize total = (usize)m * (usize)n;
@@ -1941,7 +1941,7 @@ namespace nkentseu {
 			const NkElapsedTime t2 = NkChrono::Now();
 			// les parametres : ceux de l'image (RenderInternal), sans camera, sans lentille, sans milieu, sans mutation
 			const NkTcPacket &pq = g.pq;
-			Params pr{};
+			NkParams pr{};
 			Pose(pr.sol, pq.soleilDir[0], pq.soleilDir[1], pq.soleilDir[2],
 				 pq.cosSoleil); // (03/12/2026) le type de ciel ; avant 0.99998918f
 			Pose(pr.solE, pq.soleilE[0], pq.soleilE[1], pq.soleilE[2], (float32)pq.cielH);
@@ -1949,7 +1949,7 @@ namespace nkentseu {
 			Pose(pr.hor, pq.horizon[0], pq.horizon[1], pq.horizon[2], (float32)pq.cielW);
 			Pose(pr.drap, r.withoutSun ? 1.f : 0.f, r.withoutSky ? 1.f : 0.f, r.withoutSources ? 1.f : 0.f,
 				 r.withoutMaps ? 1.f : 0.f);
-			Pose(pr.off0, NkTcBits(pq.offNoeuds), NkTcBits(pq.offTris), NkTcBits(pq.offSommets), NkTcBits(pq.offMats));
+			Pose(pr.off0, NkTcBits(pq.offNodes), NkTcBits(pq.offTris), NkTcBits(pq.offVertices), NkTcBits(pq.offMats));
 			Pose(pr.off1, NkTcBits(pq.offSources), (float32)pq.nSources, pq.totalPower, NkTcBits(pq.offCiel));
 			for (int32 c = 0; c < 16; ++c) {
 				float32 w = 0.f;
@@ -1960,22 +1960,22 @@ namespace nkentseu {
 				if (c == 14 && r.argile)
 					w = 1.f;
 				if (c == 15)
-					w = NkTcBits(pq.offObjet);
+					w = NkTcBits(pq.offObject);
 				if (c == 6 && r.risCandidats != 8)
 					w = (float32)r.risCandidats;
-				Pose(pr.cartes[c], (float32)pq.mapOff[c], (float32)pq.mapW[c], (float32)pq.mapH[c], w);
+				Pose(pr.maps[c], (float32)pq.mapOff[c], (float32)pq.mapW[c], (float32)pq.mapH[c], w);
 			}
 			// les envois : 262 144 rayons au plus chacun (un lot de 256 sondes x 768 = 196 608 : UN envoi ; serie z11 :
 			// 6 envois de 32 768 et une attente apres chacun, 44 ms par lot), 256 rayons par ligne
 			const uint32 kLine = 256u,
 						 kSubmit = RaysPerSubmit(); // (21/12/2026) 262144u, moins quand la carte est partagee
-			for (usize premier = 0; premier < total; premier += kSubmit) {
-				const uint32 nb = (uint32)(total - premier < (usize)kSubmit ? total - premier : (usize)kSubmit);
+			for (usize first = 0; first < total; first += kSubmit) {
+				const uint32 nb = (uint32)(total - first < (usize)kSubmit ? total - first : (usize)kSubmit);
 				Pose(pr.p0, 1.f, 0.f, (float32)r.rebonds, r.ecretage);
-				Pose(pr.p1, (float32)premier, 0.f, 0.f, r.unRebond ? 1.f : 0.f);
+				Pose(pr.p1, (float32)first, 0.f, 0.f, r.unRebond ? 1.f : 0.f);
 				Pose(pr.rt, 0.f, 0.f, 0.f, (float32)kLine);
 				Pose(pr.up, 0.f, 0.f, 0.f, (float32)nb);
-				g.d->WriteBuffer(g.bUbo, &pr, sizeof(Params));
+				g.d->WriteBuffer(g.bUbo, &pr, sizeof(NkParams));
 				NkICommandBuffer *cmd = g.d->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 				cmd->Begin();
 				cmd->BindComputePipeline(g.pipe);
@@ -2018,10 +2018,10 @@ namespace nkentseu {
 		// 128m) les texels (2 vec4 par texel, 64 texels par sonde). Trois envois : les rayons (mode 1, directions
 		// tirees sur la carte), la reduction (mode 2, un groupe de 8 x 8 par sonde) ; on ne relit que les texels (m x 2
 		// Ko).
-		bool NkTcSondesLotGPU(const float32 *sonde8, const uint64 *graines, int32 m, int32 n, float32 backThreshold,
+		bool NkTcSondesLotGPU(const float32 *probe8, const uint64 *graines, int32 m, int32 n, float32 backThreshold,
 							  bool mutation, const NkTcSettings &r, float32 *texels8, uint64 *rays) {
-			GpuProbes &g = SG();
-			if (!sonde8 || !graines || !texels8 || m <= 0 || n <= 0)
+			NkGpuProbes &g = SG();
+			if (!probe8 || !graines || !texels8 || m <= 0 || n <= 0)
 				return false;
 			const usize R = (usize)m * (usize)n;
 			const usize bS = 2u * R, bT = bS + 3u * (usize)m, end = bT + 128u * (usize)m;
@@ -2046,7 +2046,7 @@ namespace nkentseu {
 			for (int32 j = 0; j < m; ++j) {
 				float32 *e = in.Data() + (usize)j * 12u;
 				for (int32 q = 0; q < 8; ++q)
-					e[q] = sonde8[j * 8 + q];
+					e[q] = probe8[j * 8 + q];
 				e[8] = NkTcBits((int32)(uint32)(ProbeBlend(graines[j] + sOffset) >> 32));
 				e[9] = e[10] = e[11] = 0.f;
 			}
@@ -2055,7 +2055,7 @@ namespace nkentseu {
 				return false;
 			const NkElapsedTime t2 = NkChrono::Now();
 			const NkTcPacket &pq = g.pq;
-			Params pr{};
+			NkParams pr{};
 			Pose(pr.sol, pq.soleilDir[0], pq.soleilDir[1], pq.soleilDir[2],
 				 pq.cosSoleil); // (03/12/2026) le type de ciel ; avant 0.99998918f
 			Pose(pr.solE, pq.soleilE[0], pq.soleilE[1], pq.soleilE[2], (float32)pq.cielH);
@@ -2063,7 +2063,7 @@ namespace nkentseu {
 			Pose(pr.hor, pq.horizon[0], pq.horizon[1], pq.horizon[2], (float32)pq.cielW);
 			Pose(pr.drap, r.withoutSun ? 1.f : 0.f, r.withoutSky ? 1.f : 0.f, r.withoutSources ? 1.f : 0.f,
 				 r.withoutMaps ? 1.f : 0.f);
-			Pose(pr.off0, NkTcBits(pq.offNoeuds), NkTcBits(pq.offTris), NkTcBits(pq.offSommets), NkTcBits(pq.offMats));
+			Pose(pr.off0, NkTcBits(pq.offNodes), NkTcBits(pq.offTris), NkTcBits(pq.offVertices), NkTcBits(pq.offMats));
 			Pose(pr.off1, NkTcBits(pq.offSources), (float32)pq.nSources, pq.totalPower, NkTcBits(pq.offCiel));
 			for (int32 c = 0; c < 16; ++c) {
 				float32 w = 0.f;
@@ -2074,14 +2074,14 @@ namespace nkentseu {
 				if (c == 14 && r.argile)
 					w = 1.f;
 				if (c == 15)
-					w = NkTcBits(pq.offObjet);
+					w = NkTcBits(pq.offObject);
 				if (c == 6 && r.risCandidats != 8)
 					w = (float32)r.risCandidats;
-				Pose(pr.cartes[c], (float32)pq.mapOff[c], (float32)pq.mapW[c], (float32)pq.mapH[c], w);
+				Pose(pr.maps[c], (float32)pq.mapOff[c], (float32)pq.mapW[c], (float32)pq.mapH[c], w);
 			}
 			Pose(pr.fw, backThreshold, mutation ? 1.f : 0.f, 0.f, 0.f);
-			auto envoyer = [&](uint32 gx, uint32 gy) {
-				g.d->WriteBuffer(g.bUbo, &pr, sizeof(Params));
+			auto upload = [&](uint32 gx, uint32 gy) {
+				g.d->WriteBuffer(g.bUbo, &pr, sizeof(NkParams));
 				NkICommandBuffer *cmd = g.d->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 				cmd->Begin();
 				cmd->BindComputePipeline(g.pipe);
@@ -2100,19 +2100,19 @@ namespace nkentseu {
 			// mode 1 : les rayons, 262 144 au plus par envoi, 256 par ligne
 			const uint32 kLine = 256u,
 						 kSubmit = RaysPerSubmit(); // (21/12/2026) 262144u, moins quand la carte est partagee
-			for (usize premier = 0; premier < R; premier += kSubmit) {
-				const uint32 nb = (uint32)(R - premier < (usize)kSubmit ? R - premier : (usize)kSubmit);
-				Pose(pr.oeil, (float32)n, (float32)bS, (float32)bT, 1.f);
+			for (usize first = 0; first < R; first += kSubmit) {
+				const uint32 nb = (uint32)(R - first < (usize)kSubmit ? R - first : (usize)kSubmit);
+				Pose(pr.eye, (float32)n, (float32)bS, (float32)bT, 1.f);
 				Pose(pr.p0, 1.f, 0.f, (float32)r.rebonds, r.ecretage);
-				Pose(pr.p1, (float32)premier, 0.f, 0.f, r.unRebond ? 1.f : 0.f);
+				Pose(pr.p1, (float32)first, 0.f, 0.f, r.unRebond ? 1.f : 0.f);
 				Pose(pr.rt, 0.f, 0.f, 0.f, (float32)kLine);
 				Pose(pr.up, 0.f, 0.f, 0.f, (float32)nb);
-				envoyer(kLine / 8u, ((nb + kLine - 1u) / kLine + 7u) / 8u);
+				upload(kLine / 8u, ((nb + kLine - 1u) / kLine + 7u) / 8u);
 			}
 			// mode 2 : la reduction, un groupe de 8 x 8 (un fil par texel) par sonde
-			Pose(pr.oeil, (float32)n, (float32)bS, (float32)bT, 2.f);
+			Pose(pr.eye, (float32)n, (float32)bS, (float32)bT, 2.f);
 			Pose(pr.up, 0.f, 0.f, 0.f, (float32)m);
-			envoyer((uint32)m, 1u);
+			upload((uint32)m, 1u);
 			const NkElapsedTime t3 = NkChrono::Now();
 			if (!g.d->ReadBuffer(g.bOutput, texels8, (uint64)m * 128u * 16u, (uint64)bT * 16u))
 				return false;
@@ -2128,7 +2128,7 @@ namespace nkentseu {
 		}
 
 		void NkTcGPUProbesFinish() {
-			GpuProbes &g = SG();
+			NkGpuProbes &g = SG();
 			if (g.lots > 0)
 				NkPrintfOutput(
 					"[sondes-gpu] %d lot(s) : emballage %.0f ms, envoi %.0f ms, calcul %.0f ms, relecture %.0f ms\n",
@@ -2136,19 +2136,19 @@ namespace nkentseu {
 			if (Partage().part > 0) { // (21/12/2026)
 				NkPrintfOutput("[sondes-gpu] CARTE PARTAGEE (NK_CARTE_PARTAGE=%d) : envoi le plus long %.1f ms, repos "
 							   "%.0f ms compris dans le calcul\n",
-							   (int)Partage().part, g.maxSubmit, Partage().repos);
-				Partage().repos = 0.0;
+							   (int)Partage().part, g.maxSubmit, Partage().rest);
+				Partage().rest = 0.0;
 			}
 			g.maxSubmit = 0.0;
 			g.lots = 0;
 			g.msEmballage = g.msSubmit = g.msCalcul = g.msReadback = 0.0;
-			g.lumieresAReprendre = g.scene; // la scene reste ; la prochaine cuisson reprend ses lumieres
+			g.lightsToResume = g.scene; // la scene reste ; la prochaine cuisson reprend ses lumieres
 		}
 
-		void NkTcSondesGPUOublier() {
-			GpuProbes &g = SG();
+		void NkTcGPUProbesForget() {
+			NkGpuProbes &g = SG();
 			SondesTomberScene(g);
-			g.lumieresAReprendre = false;
+			g.lightsToResume = false;
 		}
 
 	} // namespace renderer

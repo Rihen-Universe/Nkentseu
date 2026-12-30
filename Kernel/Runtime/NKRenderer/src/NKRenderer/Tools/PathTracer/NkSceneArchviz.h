@@ -39,7 +39,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/// (15/12/2026) LE GAZON D'UNE DESCRIPTION QUI N'EN NOMME PAS (albedo lineaire) : le terrain du traceur
-		/// (NkScArchvizCharger) ET celui des sondes (NKCraft). Chacun avait le sien : les sondes prenaient la moyenne
+		/// (NkScArchvizLoad) ET celui des sondes (NKCraft). Chacun avait le sien : les sondes prenaient la moyenne
 		/// de la carte d'herbe, et il manquait 10 % de rouge et 19 % de vert aux murs et au plafond d'une piece a baie.
 		constexpr float32 kScDefaultGrass[3] = {0.12f, 0.20f, 0.06f};
 
@@ -54,7 +54,7 @@ namespace nkentseu {
 				/// inchangee (le decalage lateral de quelques millimetres ignore) ; 0 (le defaut) : rien ne change
 				float32 vitreMince = 0.f;
 				float32 emission = 0.f;	  ///< radiance emise = couleur x emission (unites de scene)
-				int32 classe = -1;		  ///< carte procedurale (NkMatieresProcedurales), -1 aucune
+				int32 className = -1;		  ///< carte procedurale (NkMatieresProcedurales), -1 aucune
 				float32 tile = 1.f;		  ///< metres par tuile de la carte
 				float32 lustre = 0.f;	  ///< (10/11) lustre des fibres (sheen) : 0 aucun, 1 velours
 				float32 lustreRug = 0.4f; ///< rugosite du lustre (Charlie) : petite = reflet rasant serre
@@ -63,7 +63,7 @@ namespace nkentseu {
 				float32 vernis = 0.f;			 ///< clearcoat : poids de la couche vernie, 0 aucune
 				float32 vernisRug = 0.03f;		 ///< clearcoatRough : rugosite du vernis
 				float32 paillettes = 0.f;		 ///< sheen de la carrosserie : quantite de paillettes, 0 aucune
-				float32 paillettesDensite = 1.f; ///< anisotropy de la carrosserie : densite 0..1 (25 a 0,5 mm)
+				float32 flakeDensity = 1.f; ///< anisotropy de la carrosserie : densite 0..1 (25 a 0,5 mm)
 				// (11/11/2026, nkcraft-arbres) LA CARTE DE L'OBJET : une image RGBA lue aux UV DU MAILLAGE
 				// (v = 0 en haut de l'image, la convention des primitives et de l'atelier), pas une carte
 				// procedurale en metres. Ses couleurs MULTIPLIENT `couleur` (le temps reel fait de meme :
@@ -90,7 +90,7 @@ namespace nkentseu {
 				/// (02/12/2026) L'INDICE DE REFRACTION du dielectrique (« ior » de la description) :
 				/// le traceur ne connaissait que celui du verre (1,5) et rendait l'eau (1,333) en verre. 0 (le defaut)
 				/// : le verre, 1,5, les memes calculs qu'avant au bit pres (CPU et GPU).
-				float32 indice = 0.f;
+				float32 index = 0.f;
 				/// (03/12/2026) L'ABSORPTION EN VOLUME du dielectrique (« absorption » de la description :
 				/// rouge, vert, bleu en 1/m) : la loi de Beer-Lambert, exp(-sigma x distance parcourue DANS la matiere,
 				/// entree par sa surface). Le traceur ne connaissait qu'une teinte par traversee, la meme a 1 cm et a 2
@@ -108,7 +108,7 @@ namespace nkentseu {
 				float32 color[3] = {1.f, 1.f, 1.f};
 				float32 intensite = 0.f; ///< intensite radiante (unites de scene / sr)
 				float32 puissance = 0.f; ///< P = lumens x 1e-3 (echantillonnage)
-				char objet[64] = {0};
+				char object[64] = {0};
 		};
 
 		/// (20/11/2026) UNE LAMPE ET SA PIECE (le champ « piece » de la description de lumieres), quelle que
@@ -128,7 +128,7 @@ namespace nkentseu {
 		/// (10/11/2026) L'ATTRIBUTION DES MATIERES d'une scene de l'archviz (materiaux_scene.json :
 		/// pieces nommees, puis regles re.search dans l'ordre, puis une matiere de repli par teinte du .mtl)
 		/// et LES DOCUMENTS de l'assemblage (`o <scene>` d'une piece -> le .nkscene qui declare
-		/// `scene <scene>`). UNE seule logique, lue par le traceur (NkScArchvizCharger) ET par le temps
+		/// `scene <scene>`). UNE seule logique, lue par le traceur (NkScArchvizLoad) ET par le temps
 		/// reel (NKCraft, mode realiste) : la meme matiere pour le meme objet des deux cotes.
 		class NkScAttribution {
 			public:
@@ -177,10 +177,10 @@ namespace nkentseu {
 				float32 cielHorizon[3] = {0.75f, 0.85f, 0.95f};
 				float32 cielIntensite = 1.f;
 				// (08/12/2026) L'ALBEDO DU SOL DU CIEL (« ciel.sol_matiere » ou « ciel.sol » de l'ambiance) :
-				// le sol que recoit Hosek, lu par le traceur (NkRrCielPhysique) ET par le temps reel (le cube du ciel).
-				// Le defaut est celui de NkSkyParams ; cielSolDecrit dit si la description l'a donne.
+				// le sol que recoit Hosek, lu par le traceur (NkRrPhysicalSky) ET par le temps reel (le cube du ciel).
+				// Le defaut est celui de NkSkyParams ; describedSkyGround dit si la description l'a donne.
 				float32 cielSol[3] = {0.10f, 0.08f, 0.06f};
-				bool cielSolDecrit = false;
+				bool describedSkyGround = false;
 				// (03/12/2026) LE TYPE DE CIEL de l'ambiance (« ciel.type » : clair, voile, couvert ;
 				// NkScCielType*) et le cosinus du demi-angle du soleil qu'il donne (0,2665 deg au ciel clair : la
 				// valeur d'avant, ecrite en dur dans les deux traceurs). Absent, « clair » ou inconnu (« nuit ») : le
@@ -207,7 +207,7 @@ namespace nkentseu {
 
 		/// (20/11/2026) LES PIECES SOMBRES (regle de Rodolf du 19/11 : « n'allume plus en plein jour, sauf si la
 		/// pièce est sombre ») : `texte` = une piece par ligne (le champ « piece » des sources), « # » commente. A
-		/// l'ambiance « jour », NkScArchvizCharger charge les sources de ces pieces au flux de leur ambiance « soir ».
+		/// l'ambiance « jour », NkScArchvizLoad charge les sources de ces pieces au flux de leur ambiance « soir ».
 		/// nullptr ou vide : aucune. NK_PIECES_SOMBRES_MUTATION=1 : la liste est ignoree (la contre-epreuve de son
 		/// banc).
 		void NkScDarkRooms(const char *text);
@@ -217,7 +217,7 @@ namespace nkentseu {
 		/// Charge la scene. `assemblage` : le .nkscene ; `matieres` / `lumieres` : les deux JSON ;
 		/// `ambiance` : "soir" ou "jour" ; `terrain` : demi-cote du terrain d'herbe (0 : aucun).
 		/// Ecrit le compte rendu sur la sortie. Rend faux si la geometrie manque.
-		bool NkScArchvizCharger(NkScArchviz &s, const char *assembly, const char *matieres, const char *lumieres,
+		bool NkScArchvizLoad(NkScArchviz &s, const char *assembly, const char *matieres, const char *lumieres,
 								const char *ambiance, float32 terrain);
 
 		/// (10/11/2026) LA ROTATION D'UNE PARTIE (`rotation rx ry rz`, degres) en matrice 3x3 (lignes) :
@@ -234,7 +234,7 @@ namespace nkentseu {
 		/// les trois ciels normalises de l'IES (Lighting Handbook, « disponibilite de la lumiere du jour », d'apres IES
 		/// RP-21) : CLAIR, VOILE (le « partly cloudy » de l'IES) et COUVERT. Le ciel clair est celui d'avant, AU BIT.
 		/// Lu dans « ciel.type » de chaque ambiance de la description (donc par scene et par ambiance).
-		constexpr int32 kNkScCielClair = 0, kNkScCielVoile = 1, kNkScCielCouvert = 2;
+		constexpr int32 kNkScClearSky = 0, kNkScVeiledSky = 1, kNkScCielCouvert = 2;
 		/// « clair » -> 0 ; « voile », « voilé », « partiel... » -> 1 ; « couvert » -> 2 ; autre (« nuit », vide) -> 0
 		int32 NkScSkyTypeRead(const char *word);
 		/// le nom ecrit dans les journaux : « clair », « voile », « couvert »
@@ -258,14 +258,14 @@ namespace nkentseu {
 		/// le banc des formules du type de ciel (valeurs ecrites avant, d'apres les formules de l'IES) ; rend les
 		/// echecs. NK_CIEL_TYPE_MUTATION=1 : le voile prend le coefficient du ciel clair (contre-epreuve : le banc
 		/// rougit)
-		int32 NkScCielTypeBanc();
+		int32 NkScSkyTypeBench();
 
 		/// Recherche d'une expression reguliere (sous-ensemble ^ $ | ( ) . [..] \d) dans un texte
 		/// (semantique de re.search). Expose pour son banc.
-		bool NkScRegexCherche(const char *pattern, const char *text);
+		bool NkScRegexSearch(const char *pattern, const char *text);
 
 		/// Banc de la regex et du JSON (cas ecrits, attendus ecrits avant) ; rend le nombre d'echecs.
-		int32 NkScArchvizBanc();
+		int32 NkScArchvizBench();
 
 	} // namespace renderer
 } // namespace nkentseu

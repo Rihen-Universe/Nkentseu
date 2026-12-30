@@ -21,14 +21,14 @@ namespace nkentseu {
 
 		void NkCubeAtlasCase(uint32 face, float32 &umin, float32 &vmin, float32 &umax, float32 &vmax) noexcept {
 			const uint32 f = face < NK_CUBE_FACES ? face : NK_CUBE_FACES - 1;
-			const float32 column = static_cast<float32>(f % NK_CUBE_ATLAS_COLONNES);
-			const float32 line = static_cast<float32>(f / NK_CUBE_ATLAS_COLONNES);
+			const float32 column = static_cast<float32>(f % NK_CUBE_ATLAS_COLUMNS);
+			const float32 line = static_cast<float32>(f / NK_CUBE_ATLAS_COLUMNS);
 			// Un demi-texel de chaque cote : un texel entier entre deux cases voisines.
-			const float32 marge = 0.5f / static_cast<float32>(NK_CUBE_ATLAS_TEXELS);
-			umin = column / static_cast<float32>(NK_CUBE_ATLAS_COLONNES) + marge;
-			umax = (column + 1.f) / static_cast<float32>(NK_CUBE_ATLAS_COLONNES) - marge;
-			vmin = line / static_cast<float32>(NK_CUBE_ATLAS_ROWS) + marge;
-			vmax = (line + 1.f) / static_cast<float32>(NK_CUBE_ATLAS_ROWS) - marge;
+			const float32 margin = 0.5f / static_cast<float32>(NK_CUBE_ATLAS_TEXELS);
+			umin = column / static_cast<float32>(NK_CUBE_ATLAS_COLUMNS) + margin;
+			umax = (column + 1.f) / static_cast<float32>(NK_CUBE_ATLAS_COLUMNS) - margin;
+			vmin = line / static_cast<float32>(NK_CUBE_ATLAS_ROWS) + margin;
+			vmax = (line + 1.f) / static_cast<float32>(NK_CUBE_ATLAS_ROWS) - margin;
 		}
 
 		NkVec2f NkCubeAtlasUV(uint32 face, const NkVec2f &uvFace) noexcept {
@@ -39,7 +39,7 @@ namespace nkentseu {
 			return NkVec2f(umin + uvFace.x * (umax - umin), vmin + uvFace.y * (vmax - vmin));
 		}
 
-		void NkBuildCubeData(NkVector<NkVertex3D> &sommets, NkVector<uint32> &indices) noexcept {
+		void NkBuildCubeData(NkVector<NkVertex3D> &vertices, NkVector<uint32> &indices) noexcept {
 			// Deplace tel quel de NkMeshSystem::BuildPrimitives (bloc CUBE), sauf uv2 ci-dessous.
 			// 6 faces x 4 verts, normals, uvs
 			const NkVec3f n[6] = {{0, 0, 1}, {0, 0, -1}, {-1, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
@@ -57,13 +57,13 @@ namespace nkentseu {
 			const bool oldUv2 = MutationCube("uv2-ancien");
 			// PackColor(255, 255, 255) de NkMeshSystem.cpp : a << 24 | b << 16 | g << 8 | r.
 			const uint32 white = (255u << 24) | (255u << 16) | (255u << 8) | 255u;
-			sommets.Clear();
+			vertices.Clear();
 			indices.Clear();
-			sommets.Resize(24);
+			vertices.Resize(24);
 			indices.Resize(36);
 			for (int f = 0; f < 6; f++) {
 				for (int v = 0; v < 4; v++) {
-					auto &vt = sommets[static_cast<usize>(f * 4 + v)];
+					auto &vt = vertices[static_cast<usize>(f * 4 + v)];
 					vt.pos = p[fi[f][v]];
 					vt.normal = n[f];
 					vt.tangent = t[f];

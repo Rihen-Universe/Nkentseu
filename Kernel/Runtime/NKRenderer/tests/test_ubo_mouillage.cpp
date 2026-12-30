@@ -121,9 +121,9 @@ namespace {
 	bool FindRootResult() {
 		NkString p = "";
 		for (uint32 k = 0; k < 8u; ++k) {
-			NkString marqueur = p;
-			marqueur += "Nkentseu.jenga";
-			if (NkFile::Exists(marqueur.CStr())) {
+			NkString marker = p;
+			marker += "Nkentseu.jenga";
+			if (NkFile::Exists(marker.CStr())) {
 				gRoot = p;
 				return true;
 			}
@@ -259,15 +259,15 @@ namespace {
 				continue; // un identifiant, une qualification (layout, std140…)
 			// Compte les déclarateurs jusqu'au `;` : un par virgule, plus un.
 			uint32 k = i, decl = 1;
-			bool crochet = false;
+			bool bracket = false;
 			while (k < n && s[k] != ';') {
 				if (s[k] == ',')
 					++decl;
 				if (s[k] == '[')
-					crochet = true;
+					bracket = true;
 				++k;
 			}
-			if (crochet) {
+			if (bracket) {
 				// Un tableau n'appartient pas à cette disposition : on le signale en
 				// posant un type inconnu, qui fera diverger la séquence bruyamment
 				// plutôt que de se taire.
@@ -324,7 +324,7 @@ namespace {
 	}
 
 	// ── Un site de déclaration ──────────────────────────────────────────────
-	struct Site {
+	struct NkSite {
 			const char *path;
 			const char *block;
 			const char *what;
@@ -553,7 +553,7 @@ namespace {
 
 // Appelée depuis le main() de la suite (test_water_sph.cpp). Rend le nombre
 // d'échecs, pour que la suite ne puisse pas sortir 0 sur une sonde rouge.
-int NkSondeUBOMouillage() {
+int NkWetnessUboProbe() {
 	gP = 0;
 	gF = 0;
 	std::fprintf(stderr, "=== LE BLOC UNIFORME PARTAGE : le mouillage branche sur le PBR ===\n");
@@ -659,7 +659,7 @@ int NkSondeUBOMouillage() {
 	// pas rougir : les faire rougir noierait les vraies. Elles sont NOMMEES avec
 	// leur ecart, parce qu'une divergence connue et taue redevient un piege.
 	{
-		const Site morts[8] = {
+		const NkSite morts[8] = {
 			{"Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Render3D/NkRender3D_PBRShaders.inl", "ObjectUBO",
 			 "repli embarque kPBR_VS/kPBR_FS"},
 			{"Resources/NKRenderer/Shaders/PBR/VK/pbr.vert.vk.glsl", "ObjectUBO", "repli VK vertex"},
@@ -671,7 +671,7 @@ int NkSondeUBOMouillage() {
 			{"Kernel/Runtime/NKRenderer/src/NKRenderer/Shaders/PBR/NkSL/pbr.nksl", "ObjectUBO",
 			 "copie source du 05/05 (jamais chargee)"},
 		};
-		uint32 divergentes = 0, lues = 0;
+		uint32 divergentes = 0, readValues = 0;
 		std::fprintf(stderr, "  -- (u7) declarations qu'AUCUN chargeur n'ouvre (inventaire, pas un verdict) --\n");
 		for (uint32 i = 0; i < 8u; ++i) {
 			NkString t = WithoutComments(Read(morts[i].path));
@@ -684,7 +684,7 @@ int NkSondeUBOMouillage() {
 				std::fprintf(stderr, "     %-34s : aucun bloc ObjectUBO\n", morts[i].what);
 				continue;
 			}
-			++lues;
+			++readValues;
 			NkString seq = SequenceTypes(body);
 			const bool conforme = (seq == kRef);
 			if (!conforme)
@@ -696,8 +696,8 @@ int NkSondeUBOMouillage() {
 					 "     (u7) %u declarations mortes lues, %u divergent de la disposition reelle.\n"
 					 "          Elles ne font PAS rougir : aucune n'est chargee. Elles sont ici pour\n"
 					 "          qu'on ne les prenne pas un jour pour la verite du bloc.\n",
-					 lues, divergentes);
-		UCHECK(lues > 0u, "(u7) l'inventaire des declarations mortes a bien trouve son sujet");
+					 readValues, divergentes);
+		UCHECK(readValues > 0u, "(u7) l'inventaire des declarations mortes a bien trouve son sujet");
 	}
 
 	// (w1)(w2)(w3) la formule.

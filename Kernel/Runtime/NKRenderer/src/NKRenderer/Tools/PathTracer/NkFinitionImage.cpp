@@ -36,13 +36,13 @@ namespace nkentseu {
 			// (NkTraceurChemins) la cache tant que la carte est bridee, plus a pleine puissance (rendu ~1,4 s a 16
 			// echantillons) : elle fixerait le pas du film. Chaque boucle est coupee en tranches INDEPENDANTES (lignes,
 			// colonnes, pixels) : chaque valeur se calcule avec les memes operations, dans le meme ordre qu'avant --
-			// l'image au bit pres (NkFinitionBanc, 7 : plusieurs fils = un seul fil = l'ancienne passe en colonnes).
+			// l'image au bit pres (NkFinishingBench, 7 : plusieurs fils = un seul fil = l'ancienne passe en colonnes).
 			// Des fils a part, pas le groupe global : la finition tourne aussi dans le fil de fond du traceur pendant
 			// que le fil du rendu se sert du groupe et l'attend (son Join attend TOUTES les taches du groupe).
 			// NK_FINITION_FILS=<n> (1 a 16, 8 par defaut ; 1 : un seul fil) ; NK_FINITION_FILS_MUTATION=1, la
 			// contre-epreuve : chaque tranche oublie son dernier indice.
 			int32 gFilsForces = 0;	 // le banc : le nombre de fils impose (0 : la variable, ou 8)
-			bool gReference = false; // le banc : l'ancienne passe en colonnes (BoiteColonnes)
+			bool gReference = false; // le banc : l'ancienne passe en colonnes (ColumnBox)
 
 			int32 Fils() {
 				if (gFilsForces > 0)
@@ -90,7 +90,7 @@ namespace nkentseu {
 
 			// une moyenne glissante (fenetre 2r + 1, bords prolonges), en x puis en y, sur 3 canaux
 			// (24/11/2026) LA PASSE D'AVANT, gardee : la reference du banc (gReference) ; Boite, plus bas, la remplace
-			void BoiteColonnes(NkVector<float32> &a, NkVector<float32> &t, int32 L, int32 H, int32 r) {
+			void ColumnBox(NkVector<float32> &a, NkVector<float32> &t, int32 L, int32 H, int32 r) {
 				const float32 inv = 1.f / (float32)(2 * r + 1);
 				t.Resize(a.Size());
 				for (int32 y = 0; y < H; ++y)
@@ -123,9 +123,9 @@ namespace nkentseu {
 			// (24/11/2026, film-final-maison) LA MEME MOYENNE GLISSANTE, EN TRANCHES : en x, des tranches de lignes ;
 			// en y, des tranches de COLONNES (x, c) contigues, parcourues ligne a ligne avec une somme par colonne :
 			// pour chaque colonne, la meme somme de depart (k de -r a r) et les memes ajouts (s += bas - haut) dans le
-			// meme ordre que BoiteColonnes, mais la memoire lue dans l'ordre (la passe en colonnes sautait d'une ligne
+			// meme ordre que ColumnBox, mais la memoire lue dans l'ordre (la passe en colonnes sautait d'une ligne
 			// a chaque lecture)
-			void Boite(NkVector<float32> &a, NkVector<float32> &t, int32 L, int32 H, int32 r) {
+			void Box(NkVector<float32> &a, NkVector<float32> &t, int32 L, int32 H, int32 r) {
 				const float32 inv = 1.f / (float32)(2 * r + 1);
 				t.Resize(a.Size());
 				float32 *A = a.Data();
@@ -178,9 +178,9 @@ namespace nkentseu {
 				r = r < 1 ? 1 : r;
 				for (int32 k = 0; k < 3; ++k) {
 					if (gReference)
-						BoiteColonnes(a, t, L, H, r);
+						ColumnBox(a, t, L, H, r);
 					else
-						Boite(a, t, L, H, r);
+						Box(a, t, L, H, r);
 				}
 			}
 
@@ -363,7 +363,7 @@ namespace nkentseu {
 			}
 
 			// 5. L'ETALONNAGE : contraste (log, autour de 0,18), saturation, chaleur
-			void Etalonnage(const NkFinish &f, float32 *rgb, usize n) {
+			void ColorGrading(const NkFinish &f, float32 *rgb, usize n) {
 				EnTranches((int32)n, [&](int32 i0, int32 i1) { // (24/11/2026) en tranches de pixels
 					for (usize i = (usize)i0; i < (usize)i1; ++i) {
 						float32 *c = rgb + i * 3u;
@@ -385,7 +385,7 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		void NkFinitionAppliquer(const NkFinish &f, float32 *rgb, int32 L, int32 H, float32 tanHalfV) {
+		void NkFinishingApply(const NkFinish &f, float32 *rgb, int32 L, int32 H, float32 tanHalfV) {
 			if (!rgb || L <= 0 || H <= 0 || !f.Active())
 				return;
 			if (f.bloom > 0.f)
@@ -397,12 +397,12 @@ namespace nkentseu {
 			if (f.vignette > 0.f)
 				Vignette(f, rgb, L, H, tanHalfV);
 			if (f.contraste != 1.f || f.saturation != 1.f || f.chaleur != 0.f)
-				Etalonnage(f, rgb, (usize)L * (usize)H);
+				ColorGrading(f, rgb, (usize)L * (usize)H);
 		}
 
-		int32 NkFinitionBanc() {
+		int32 NkFinishingBench() {
 			int32 failures = 0;
-			auto juge = [&](bool ok, const char *what, float64 a, float64 b) {
+			auto judge = [&](bool ok, const char *what, float64 a, float64 b) {
 				NkPrintfOutput("[finition] BANC %-58s %.5f / %.5f -> %s\n", what, a, b, ok ? "VERT" : "ROUGE");
 				if (!ok)
 					++failures;
@@ -424,7 +424,7 @@ namespace nkentseu {
 						for (int32 c = 0; c < 3; ++c)
 							img[((usize)y * (usize)L + (usize)x) * 3u + (usize)c] = 100.f;
 			};
-			auto lumAt = [&](int32 x, int32 y) {
+			auto luminanceAt = [&](int32 x, int32 y) {
 				return (float64)Lum3(img.Data() + ((usize)y * (usize)L + (usize)x) * 3u);
 			};
 			// 0. neutre : l'identite au bit
@@ -432,11 +432,11 @@ namespace nkentseu {
 				source();
 				NkVector<float32> before = img;
 				NkFinish f;
-				NkFinitionAppliquer(f, img.Data(), L, H, 0.5f);
+				NkFinishingApply(f, img.Data(), L, H, 0.5f);
 				bool identical = true;
 				for (usize i = 0; i < img.Size(); ++i)
 					identical = identical && img[i] == before[i];
-				juge(identical && !f.Active(), "neutre : image inchangee au bit", 0.0, 0.0);
+				judge(identical && !f.Active(), "neutre : image inchangee au bit", 0.0, 0.0);
 			}
 			// 1. le halo : energie conservee, profil decroissant
 			{
@@ -445,12 +445,12 @@ namespace nkentseu {
 				NkFinish f;
 				f.bloom = 0.3f;
 				f.bloomRadius = 0.02f;
-				NkFinitionAppliquer(f, img.Data(), L, H, 0.5f);
+				NkFinishingApply(f, img.Data(), L, H, 0.5f);
 				const float64 s1 = sum(img);
-				juge(math::NkFabs((float32)((s1 - s0) / s0)) < 1e-3f, "halo : energie conservee (somme apres / avant)",
+				judge(math::NkFabs((float32)((s1 - s0) / s0)) < 1e-3f, "halo : energie conservee (somme apres / avant)",
 					 s1, s0);
-				const float64 a = lumAt(136, 128), b = lumAt(144, 128), c = lumAt(160, 128);
-				juge(a > b && b > c && c > 0.0, "halo : profil decroissant a 8, 16, 32 px (8 puis 32)", a, c);
+				const float64 a = luminanceAt(136, 128), b = luminanceAt(144, 128), c = luminanceAt(160, 128);
+				judge(a > b && b > c && c > 0.0, "halo : profil decroissant a 8, 16, 32 px (8 puis 32)", a, c);
 			}
 			// 2. les etoiles a 6 branches : energie conservee, lumiere sur les axes (0 deg) et pas a 30 deg
 			{
@@ -459,13 +459,13 @@ namespace nkentseu {
 				NkFinish f;
 				f.eblouissement = 0.3f;
 				f.branches = 6;
-				NkFinitionAppliquer(f, img.Data(), L, H, 0.5f);
+				NkFinishingApply(f, img.Data(), L, H, 0.5f);
 				const float64 s1 = sum(img);
-				juge(math::NkFabs((float32)((s1 - s0) / s0)) < 1e-2f,
+				judge(math::NkFabs((float32)((s1 - s0) / s0)) < 1e-2f,
 					 "etoiles : energie conservee (somme apres / avant)", s1, s0);
-				const float64 axe = lumAt(128 + 24, 128);
-				const float64 outside = lumAt(128 + 21, 128 - 12); // 30 deg, meme distance
-				juge(axe > 4.0 * outside && axe > 0.0, "etoiles : sur l'axe a 24 px contre 30 deg hors axe (x4)", axe,
+				const float64 axis = luminanceAt(128 + 24, 128);
+				const float64 outside = luminanceAt(128 + 21, 128 - 12); // 30 deg, meme distance
+				judge(axis > 4.0 * outside && axis > 0.0, "etoiles : sur l'axe a 24 px contre 30 deg hors axe (x4)", axis,
 					 outside);
 			}
 			// 3. la vignette : cos^4 de l'angle du coin
@@ -476,13 +476,13 @@ namespace nkentseu {
 				NkFinish f;
 				f.vignette = 1.f;
 				const float32 t = 0.5f;
-				NkFinitionAppliquer(f, img.Data(), L, H, t);
+				NkFinishingApply(f, img.Data(), L, H, t);
 				// le coin : centre du pixel (0, 0) ; l'angle depuis la geometrie, independamment de la formule
 				const float64 ux = (0.5 / L * 2.0 - 1.0) * t, uy = (1.0 - 0.5 / H * 2.0) * t;
 				const float64 th = math::NkAtan((float32)math::NkSqrt((float32)(ux * ux + uy * uy)));
 				const float64 cs = math::NkCos((float32)th);
 				const float64 expected = cs * cs * cs * cs;
-				juge(math::NkFabs((float32)(img[0] - expected)) < 1e-3f, "vignette : coin = cos^4 de son angle", img[0],
+				judge(math::NkFabs((float32)(img[0] - expected)) < 1e-3f, "vignette : coin = cos^4 de son angle", img[0],
 					 expected);
 			}
 			// 4. l'aberration : une ligne verticale a droite, rouge dehors, bleu dedans
@@ -496,7 +496,7 @@ namespace nkentseu {
 						img[((usize)y * (usize)L2 + 350u) * 3u + (usize)c] = 1.f;
 				NkFinish f;
 				f.aberration = 2.f;
-				NkFinitionAppliquer(f, img.Data(), L2, H2, 0.5f);
+				NkFinishingApply(f, img.Data(), L2, H2, 0.5f);
 				float64 cr = 0.0, sr = 0.0, cb = 0.0, sb = 0.0;
 				for (int32 x = 330; x < 370; ++x) {
 					const usize i = ((usize)100 * (usize)L2 + (usize)x) * 3u;
@@ -508,7 +508,7 @@ namespace nkentseu {
 				const float64 deviation = (sr > 0.0 && sb > 0.0) ? cr / sr - cb / sb : 0.0;
 				const float64 rc = math::NkSqrt(200.f * 200.f + 100.f * 100.f);
 				const float64 expected = 2.0 * 2.0 * (350.5 - 200.0) / rc; // rouge + delta, bleu - delta
-				juge(math::NkFabs((float32)(deviation - expected)) < 0.25f,
+				judge(math::NkFabs((float32)(deviation - expected)) < 0.25f,
 					 "aberration : rouge - bleu au rang central (px)", deviation, expected);
 			}
 			// 5. l'etalonnage : le gris 0,18 ne bouge pas, 0,36 suit la puissance, saturation nulle = gris
@@ -519,17 +519,17 @@ namespace nkentseu {
 					img[i] = v[i];
 				NkFinish f;
 				f.contraste = 1.5f;
-				NkFinitionAppliquer(f, img.Data(), 3, 1, 0.5f);
-				juge(math::NkFabs(img[0] - 0.18f) < 1e-5f, "etalonnage : le gris 0,18 fixe sous contraste 1,5", img[0],
+				NkFinishingApply(f, img.Data(), 3, 1, 0.5f);
+				judge(math::NkFabs(img[0] - 0.18f) < 1e-5f, "etalonnage : le gris 0,18 fixe sous contraste 1,5", img[0],
 					 0.18);
 				const float64 att = 0.18 * math::NkPow(2.0, 1.5);
-				juge(math::NkFabs((float32)(img[3] - att)) < 1e-4f, "etalonnage : 0,36 -> 0,18 x 2^1,5", img[3], att);
+				judge(math::NkFabs((float32)(img[3] - att)) < 1e-4f, "etalonnage : 0,36 -> 0,18 x 2^1,5", img[3], att);
 				for (usize i = 0; i < 9u; ++i)
 					img[i] = v[i];
 				NkFinish g;
 				g.saturation = 0.f;
-				NkFinitionAppliquer(g, img.Data(), 3, 1, 0.5f);
-				juge(math::NkFabs(img[6] - img[7]) < 1e-6f && math::NkFabs(img[7] - img[8]) < 1e-6f,
+				NkFinishingApply(g, img.Data(), 3, 1, 0.5f);
+				judge(math::NkFabs(img[6] - img[7]) < 1e-6f && math::NkFabs(img[7] - img[8]) < 1e-6f,
 					 "etalonnage : saturation 0 -> R = G = B", img[6], img[8]);
 			}
 			// (24/11/2026, film-final-maison) 6. PLUSIEURS FILS, L'IMAGE AU BIT PRES : une image de la taille du film
@@ -571,13 +571,13 @@ namespace nkentseu {
 				gReference = true;
 				gFilsForces = 1;
 				const NkElapsedTime t0 = NkChrono::Now();
-				NkFinitionAppliquer(f, ref.Data(), L6, H6, 0.5f);
+				NkFinishingApply(f, ref.Data(), L6, H6, 0.5f);
 				const NkElapsedTime t1 = NkChrono::Now();
 				gReference = false;
-				NkFinitionAppliquer(f, un.Data(), L6, H6, 0.5f);
+				NkFinishingApply(f, un.Data(), L6, H6, 0.5f);
 				const NkElapsedTime t2 = NkChrono::Now();
 				gFilsForces = 8;
-				NkFinitionAppliquer(f, plus.Data(), L6, H6, 0.5f);
+				NkFinishingApply(f, plus.Data(), L6, H6, 0.5f);
 				const NkElapsedTime t3 = NkChrono::Now();
 				gFilsForces = 0;
 				auto different = [&](const NkVector<float32> &a) {
@@ -600,8 +600,8 @@ namespace nkentseu {
 							   "valeurs differentes de la reference : %d et %d%s\n",
 							   ms[0], ms[1], ms[2], (int)different(un), (int)different(plus),
 							   MutationFils() ? " (MUTATION : chaque tranche oublie son dernier indice)" : "");
-				juge(change && sameOnes(un), "fils : tranches sur 1 fil = passe en colonnes, au bit", ms[1], ms[0]);
-				juge(change && sameOnes(plus), "fils : 8 fils = passe en colonnes, au bit", ms[2], ms[0]);
+				judge(change && sameOnes(un), "fils : tranches sur 1 fil = passe en colonnes, au bit", ms[1], ms[0]);
+				judge(change && sameOnes(plus), "fils : 8 fils = passe en colonnes, au bit", ms[2], ms[0]);
 			}
 			NkPrintfOutput("[finition] BANC DE LA FINITION : %d echec(s)%s -> %s\n", (int)failures,
 						   Mutation() ? " (MUTATION : halo ajoute, vignette cos^2, aberration inversee)" : "",

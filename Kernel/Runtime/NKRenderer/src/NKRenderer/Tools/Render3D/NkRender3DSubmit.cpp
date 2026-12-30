@@ -61,7 +61,7 @@ namespace nkentseu {
 			return r;
 		}
 
-		uint32 sMiroirDessins = 0;
+		uint32 sDrawMirror = 0;
 		uint32 sMiroirEcartes = 0;
 
 		bool MirrorWithoutCull() {
@@ -159,13 +159,13 @@ namespace nkentseu {
 				mDevice->DestroyPipeline(mInkDrawPipeline);
 				mInkDrawPipeline = {};
 			}
-			if (mDessinTexSet.IsValid()) {
-				mDevice->FreeDescriptorSet(mDessinTexSet);
-				mDessinTexSet = {};
+			if (mDrawTexSet.IsValid()) {
+				mDevice->FreeDescriptorSet(mDrawTexSet);
+				mDrawTexSet = {};
 			}
-			if (mDessinTexLayout.IsValid()) {
-				mDevice->DestroyDescriptorSetLayout(mDessinTexLayout);
-				mDessinTexLayout = {};
+			if (mDrawTexLayout.IsValid()) {
+				mDevice->DestroyDescriptorSetLayout(mDrawTexLayout);
+				mDrawTexLayout = {};
 			}
 			// Les shader handles sont detenus par NkShaderLibrary, pas a detruire ici.
 			for (auto &s : mGlobalSetRing)
@@ -431,7 +431,7 @@ namespace nkentseu {
 
 		void NkRender3D::BeginScene(const NkSceneContext &ctx) {
 			mCtx = ctx;
-			// (22/12/2026) LE BUDGET D'OMBRES (NkLightLaw.h, NkLumieresBudgetOmbres) : les N lumières qui
+			// (22/12/2026) LE BUDGET D'OMBRES (NkLightLaw.h, NkLightsShadowBudget) : les N lumières qui
 			// comptent le plus pour la vue gardent leur carte, ici, avant que l'atlas et le tampon des lumières ne la
 			// lisent. NK_OMBRES_BUDGET=<n> (defaut 4 : le soleil et trois lampes) ; 32 : sans budget (l'avant).
 			{
@@ -447,7 +447,7 @@ namespace nkentseu {
 					}
 				}
 				const uint32 privees =
-					NkLumieresBudgetOmbres(mCtx.lights, mCtx.camera.GetData().position, (uint32)sBudget);
+					NkLightsShadowBudget(mCtx.lights, mCtx.camera.GetData().position, (uint32)sBudget);
 				if (privees != sPriveesDites) { // au journal quand le nombre change, pas a chaque image
 					sPriveesDites = privees;
 					logger.Info("[ombres] budget {0} : {1} lumiere(s) sans carte sur {2}\n", sBudget, privees,
@@ -496,12 +496,12 @@ namespace nkentseu {
 				return;
 			if (w > mDrawingRadiusPx)
 				mDrawingRadiusPx = w;
-			const float32 wi = mi->GetToon().dessin.w;
+			const float32 wi = mi->GetToon().drawing.w;
 			if (wi > mDrawingInnerPx)
 				mDrawingInnerPx = wi;
 			if (!mDrawingActive) {
 				mDrawingActive = true;
-				mDessinGraphDirty = true;
+				mDrawGraphDirty = true;
 				logger.Info("[NkRender3D] rendu dessine : encre demandee, passes DessinMasque + DessinEncre "
 							"ajoutees a la prochaine image\n");
 			}
@@ -727,7 +727,7 @@ namespace nkentseu {
 			/// Trie une file de dessins par profondeur, croissante (opaques) ou
 			/// decroissante (transparents) : NkSortByDepth (NkDepthSort.h),
 			/// la meme fonction que mesure le banc du tri.
-			template <typename T> void TrierFile(NkVector<T> &l, bool descending) {
+			template <typename T> void SortQueue(NkVector<T> &l, bool descending) {
 				NkVector<float32> prof;
 				NkVector<uint32> buffer;
 				uint32 info[2] = {(uint32)sizeof(T), descending ? 0u : 1u};
@@ -736,10 +736,10 @@ namespace nkentseu {
 		} // namespace
 
 		void NkRender3D::SortDrawCalls() {
-			TrierFile(mOpaque, false);
+			SortQueue(mOpaque, false);
 			// Transparents : ARRIERE -> AVANT (l'inverse des opaques) — la
 			// fusion alpha n'est correcte que dans cet ordre.
-			TrierFile(mTransparent, true);
+			SortQueue(mTransparent, true);
 		}
 	} // namespace renderer
 } // namespace nkentseu

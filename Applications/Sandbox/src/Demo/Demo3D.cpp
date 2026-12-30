@@ -9533,9 +9533,9 @@ namespace nkentseu {
 						A.PushBack(c.w);
 					};
 					// Palette Blender Edit Mode : cage NOIRE fine, sélection JAUNE-ORANGE VIF.
-					const NkVec4f cageCol = nkentseu::renderer::NkEditOverlayStyle::Arete(); // arête non sélectionnée
+					const NkVec4f cageCol = nkentseu::renderer::NkEditOverlayStyle::Edge(); // arête non sélectionnée
 					const NkVec4f selEdgeCol =
-						nkentseu::renderer::NkEditOverlayStyle::AreteSel(); // arête sélectionnée (vif)
+						nkentseu::renderer::NkEditOverlayStyle::SelectedEdge(); // arête sélectionnée (vif)
 					const NkVec4f actVertCol =
 						nkentseu::renderer::NkEditOverlayStyle::Active(); // extrémité = sommet ACTIF
 					// ── P0 — CAGE = ARÊTES RÉELLES DU N-GON ──────────────────────────────
@@ -9800,15 +9800,15 @@ namespace nkentseu {
 						r3d->DrawDebugTriangle(c00, c11, c01, col, 0.f, st->editXray);
 					};
 					// Carré PLEIN + fin liseré sombre dessous (les 2 sont PLEINS -> jamais creux).
-					const NkVec4f rim = nkentseu::renderer::NkEditOverlayStyle::Lisere();
+					const NkVec4f rim = nkentseu::renderer::NkEditOverlayStyle::Rim();
 					auto dot = [&](NkVec3f w, float32 core, NkVec4f col) {
 						// ⚠️ LE LISERE EST SAUTE QUAND IL VAUT ZERO, PAS TRACE A TAILLE NULLE.
 						//    Un quad de cote nul coute quand meme deux triangles, un envoi et
 						//    une place dans le tampon de debogage -- et il fausserait le
 						//    compteur `triangles(marqueurs)` sur lequel la sonde s'appuie.
 						//    Blender n'en dessine pas (mesure du 18/09) : on n'en dessine plus.
-						if (nkentseu::renderer::NkEditOverlayStyle::kLisereSupp > 0.f)
-							fillQuad(w, core + nkentseu::renderer::NkEditOverlayStyle::kLisereSupp,
+						if (nkentseu::renderer::NkEditOverlayStyle::kExtraRim > 0.f)
+							fillQuad(w, core + nkentseu::renderer::NkEditOverlayStyle::kExtraRim,
 									 rim);		// liseré sombre (dessous)
 						fillQuad(w, core, col); // coeur PLEIN (dessus)
 					};
@@ -9835,11 +9835,11 @@ namespace nkentseu {
 							} else if (i < (int32)st->vertSel.Size() && st->vertSel[i]) {
 								marqTrace(i, 1, w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertexSel);
 								dot(w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertexSel,
-									nkentseu::renderer::NkEditOverlayStyle::SommetSel()); // sél. = ORANGE
+									nkentseu::renderer::NkEditOverlayStyle::SelectedVertex()); // sél. = ORANGE
 							} else {
 								marqTrace(i, 0, w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertex);
 								dot(w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertex,
-									nkentseu::renderer::NkEditOverlayStyle::Sommet()); // non sél. = NOIR
+									nkentseu::renderer::NkEditOverlayStyle::Vertex()); // non sél. = NOIR
 							}
 						}
 					}
@@ -9883,10 +9883,10 @@ namespace nkentseu {
 								}
 							} else if (allSel)
 								dot(cW, nkentseu::renderer::NkEditOverlayStyle::kHalfFaceSel,
-									nkentseu::renderer::NkEditOverlayStyle::SommetSel()); // face sél. = ORANGE
+									nkentseu::renderer::NkEditOverlayStyle::SelectedVertex()); // face sél. = ORANGE
 							else
 								dot(cW, nkentseu::renderer::NkEditOverlayStyle::kHalfFace,
-									nkentseu::renderer::NkEditOverlayStyle::Sommet()); // face = point NOIR
+									nkentseu::renderer::NkEditOverlayStyle::Vertex()); // face = point NOIR
 						}
 					}
 				}

@@ -50,12 +50,12 @@ namespace nkentseu {
 		// =========================================================================
 		// Identifiants opaques
 		// =========================================================================
-		struct TagIKRig {};
+		struct NkTagIKRig {};
 
-		struct TagIKChain {};
+		struct NkTagIKChain {};
 
-		using NkIKRigId = NkRenderHandle<TagIKRig>;
-		using NkIKChainId = NkRenderHandle<TagIKChain>;
+		using NkIKRigId = NkRenderHandle<NkTagIKRig>;
+		using NkIKChainId = NkRenderHandle<NkTagIKChain>;
 
 		// =========================================================================
 		// Algorithme de résolution
@@ -225,10 +225,10 @@ namespace nkentseu {
 
 				NkHashMap<uint64, NkIKRig *> mRigs;
 
-				void SolveChain_TwoBone(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> &bones);
-				void SolveChain_CCD(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> &bones);
-				void SolveChain_FABRIK(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> &bones);
-				void SolveChain_Spline(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> &bones);
+				void SolveChainTwoBone(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> &bones);
+				void SolveChainCCD(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> &bones);
+				void SolveChainFABRIK(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> &bones);
+				void SolveChainSpline(NkIKRig::ChainEntry &chain, NkVector<NkMat4f> &bones);
 				void ApplyConstraint(const NkIKConstraint &c, NkQuatf &q, NkQuatf prevQ);
 		};
 

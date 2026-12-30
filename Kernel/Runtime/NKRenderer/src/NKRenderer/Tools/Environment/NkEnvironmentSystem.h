@@ -159,7 +159,7 @@ namespace nkentseu {
 				NkVec3f sol = {0.10f, 0.08f, 0.06f};
 		};
 
-		void NkHosekCielPreparer(const NkSkyParams &P, NkHosekSky &c);
+		void NkHosekSkyPrepare(const NkSkyParams &P, NkHosekSky &c);
 		/// radiance du ciel dans la direction (dx, dy, dz) unitaire, Y en haut
 		NkVec3f NkHosekCielEval(const NkHosekSky &c, float32 dx, float32 dy, float32 dz);
 		/// La table lat-long (W x H, RGB a plat) de la radiance x `facteur` : texel (i, j) =
@@ -399,21 +399,21 @@ namespace nkentseu {
 			private:
 				struct NkIBLDeferred; // le calcul de fond (NkEnvironmentSystem.cpp)
 				NkIBLDeferred *mDeferred = nullptr;
-				bool mIBLPremier = false;	 // le premier ciel est fait
+				bool mFirstIBL = false;	 // le premier ciel est fait
 				float32 mStorageScale = 1.f; // (03/12/2026) l'echelle des cubes envoyes
 				bool mPompe = false; // (19/11) Pump() a deja ete appele : sans lui, le ciel reste synchrone (une
 									 // application qui ne l'appelle pas n'enverrait jamais un ciel calcule en fond)
 				bool mDeferredWrite = false; // vrai pendant le calcul de fond : les ecritures sont gardees
 				bool mLutFaite = false;		 // la LUT BRDF ne depend pas du ciel : une fois
 				uint32 mLutSize = 0;
-				NkVector<uint8> mLutGardee;
+				NkVector<uint8> mKeptLut;
 				bool mTracerBrdfTable = false;						   // SetTracerBrdfTable
 				bool mTracerKeptLut = false;						   // la table gardee est celle du traceur
-				void CalculerIBLProcedural(const NkSkyParams &params); // l'ancien corps de LoadProceduralEx
+				void ComputeProceduralIBL(const NkSkyParams &params); // l'ancien corps de LoadProceduralEx
 				void WriteIBL(NkTextureHandle t, const void *data, uint32 w, uint32 h, uint32 mip, uint32 face,
 							  usize bytes, bool whole);
-				void LancerIBL(const NkSkyParams &params);
-				void EnvoyerIBL(bool all);
+				void LaunchIBL(const NkSkyParams &params);
+				void UploadIBL(bool all);
 				void WaitIBL(bool forgetPending);
 
 				NkIDevice *mDevice = nullptr;

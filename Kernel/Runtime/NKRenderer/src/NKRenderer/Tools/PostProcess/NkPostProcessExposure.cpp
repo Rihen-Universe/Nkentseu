@@ -216,7 +216,7 @@ namespace nkentseu {
 			pc.hasBloom = aeHasBloom ? 1.f : 0.f;
 			// (28/11/2026) la tolerance avec hysteresis (PP_AutoExposure) : 0 = l'adaptation d'avant
 			pc.pad0 = NkAutoExpTolerance(mCfg.autoExposureToleranceIL);
-			pc.pad1 = pc.pad0 > 0.f ? (mCfg.autoExposureArretIL < pc.pad0 ? mCfg.autoExposureArretIL : pc.pad0) : 0.f;
+			pc.pad1 = pc.pad0 > 0.f ? (mCfg.autoExposureEvStop < pc.pad0 ? mCfg.autoExposureEvStop : pc.pad0) : 0.f;
 			// L'AMORCAGE, avec la tolerance seulement : dt = 0 y laissait l'exposition sur la valeur LUE (au premier
 			// passage, le texel central du HDR, lie a la place de l'historique absent), puis elle convergeait pendant
 			// plusieurs secondes (route du banc : encore en marche apres 64 images de chauffe). dt < 0 dit au nuanceur
@@ -246,25 +246,25 @@ namespace nkentseu {
 
 			// (18/11) l'exposition locale : sa grille de luminance, dans la meme passe (meme lecture du HDR).
 			if (mExpoLocHautes > 0.f)
-				RunGrilleLocale(cmd, hdrIn);
+				RunLocalGrid(cmd, hdrIn);
 		}
 
 		// ── (18/11/2026) L'EXPOSITION LOCALE ─────────────
 		// Une grille de log2 L (~W/32 x H/32, RGBA16F, cible PERSISTANTE hors graphe comme les cibles 1x1 de la mesure)
 		// et une variante du rendu des tons qui la lit (PP_TonemapLE, une liaison de plus). Creees au premier usage :
 		// une application qui ne la demande pas ne charge rien de plus.
-		void NkPostProcessStack::SetExpositionLocale(float32 hautes, float32 ombres) {
+		void NkPostProcessStack::SetExpositionLocale(float32 hautes, float32 shadows) {
 			mExpoLocHautes = hautes > 0.f ? (hautes > 1.f ? 1.f : hautes) : 0.f;
-			mExpoLocOmbres = ombres > 0.f ? (ombres > 1.f ? 1.f : ombres) : 1.f;
+			mLocalExposureShadows = shadows > 0.f ? (shadows > 1.f ? 1.f : shadows) : 1.f;
 		}
 
 		// (18/11/2026) la force : 0 eteinte, 1 le reglage plein, le contraste lineaire entre les deux
-		void NkPostProcessStack::LocalExposureFromStrength(float32 force, float32 *hautes, float32 *ombres) {
+		void NkPostProcessStack::LocalExposureFromStrength(float32 force, float32 *hautes, float32 *shadows) {
 			const float32 f = force > 0.f ? (force > 1.f ? 1.f : force) : 0.f;
 			if (hautes)
 				*hautes = f > 0.f ? 1.f - f * (1.f - kLocalExpoFullHighlights) : 0.f;
-			if (ombres)
-				*ombres = 1.f - f * (1.f - kLocalExpoFullShadows);
+			if (shadows)
+				*shadows = 1.f - f * (1.f - kLocalExpoFullShadows);
 		}
 
 		void NkPostProcessStack::SetExpositionLocaleForce(float32 force) {
@@ -338,7 +338,7 @@ namespace nkentseu {
 			return mPipeExpoLoc.IsValid() && mPipeToneLE.IsValid();
 		}
 
-		void NkPostProcessStack::RunGrilleLocale(NkICommandBuffer *cmd, NkTextureHandle hdrIn) {
+		void NkPostProcessStack::RunLocalGrid(NkICommandBuffer *cmd, NkTextureHandle hdrIn) {
 			if (!cmd || !hdrIn.IsValid() || !EnsureExpositionLocale())
 				return;
 			NkSamplerHandle samp = mResources ? mResources->GetSamplerLinearClamp() : NkSamplerHandle{};
@@ -358,7 +358,7 @@ namespace nkentseu {
 				mExpoLocRT.Init(mDevice, mTex, rtd);
 				mExpoLocW = gw;
 				mExpoLocH = gh;
-				mExpoLocGrilleEcrite = false;
+				mLocalExposureGridWritten = false;
 				if (!mExpoLocRT.IsValid())
 					return;
 			}
@@ -374,7 +374,7 @@ namespace nkentseu {
 			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), pc);
 			cmd->Draw(3, 1, 0, 0);
 			mExpoLocRT.EndRender(cmd);
-			mExpoLocGrilleEcrite = true;
+			mLocalExposureGridWritten = true;
 		}
 
 		// ── ANNEAU DE RELEVE : L'EXPOSITION REELLE REDESCEND VERS LE CPU ─────

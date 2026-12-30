@@ -34,13 +34,13 @@ namespace nkentseu {
 		 */
 		struct NkAmbiance {
 				const char *name;			///< « jour », « couchant », « nuit », « chaude », « froide »
-				const char *libelle;		///< le bouton
+				const char *label;		///< le bouton
 				float32 soleilAz, soleilEl; ///< degres (la convention de la liste : `soleil <az> <el> <force>`)
 				float32 soleilForce;		///< temps reel
 				float32 soleilLux;			///< traceur (`soleil_description`)
 				float32 soleilCoul[3];		///< traceur (le temps reel tire sa couleur de la transmission de l'air)
 				float32 turbidite;			///< trouble de l'air (2 tres clair, 8 voile)
-				float32 cielAffiche;		///< luminosite du ciel VU (temps reel)
+				float32 shownSky;		///< luminosite du ciel VU (temps reel)
 				const char
 					*ambianceDesc; ///< « jour » (lampes eteintes) ou « soir » (lampes allumees) de la description
 				bool soleil;	   ///< faux : la nuit

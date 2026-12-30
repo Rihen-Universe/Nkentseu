@@ -186,7 +186,7 @@ namespace nkentseu {
 			pp.contrast = s.ppContrast;
 			pp.bloomStrength = s.ppBloom;
 			pp.dofFocusDist = s.ppDOFFocus;
-			pp.vignetteIntens = s.ppVignette;
+			pp.vignetteIntensity = s.ppVignette;
 		}
 
 		NkVec4f NkAnimationSystem::GetAnimatedSpriteUV(const anim::NkAnimationPlayer &player) {

@@ -32,7 +32,7 @@ namespace nkentseu {
 		using namespace pt_interne;
 
 		// Définie avec le rendu par le processeur (NkPathTracerCore.cpp).
-		bool Finaliser(const NkTcCamera &cam, const NkTcSettings &r, const char *png, const Buffers &tb,
+		bool Finaliser(const NkTcCamera &cam, const NkTcSettings &r, const char *png, const NkBuffers &tb,
 					   float64 msRender, uint64 rays, const char *materiel, NkTcStats *stats);
 
 		// (20/11/2026) LES PORTAILS DE LUMIERE (l'idee publiee de Corona et de Cycles ; aucune ligne de
@@ -55,33 +55,33 @@ namespace nkentseu {
 				return a;
 			}
 
-			void AxesPortail(V3 n, V3 &U, V3 &V) {
+			void AxesPortail(NkTracerV3 n, NkTracerV3 &U, NkTracerV3 &V) {
 				U = Abs(n.y) < 0.9f ? Norm(Cross(n, Mk(0.f, 1.f, 0.f))) : Norm(Cross(n, Mk(1.f, 0.f, 0.f)));
 				V = Norm(Cross(n, U));
 			}
 
 			// la part des 32 rayons partis de `o` dans l'hemisphere de `n` qui s'echappent vers le ciel (les vitres
 			// passent)
-			float32 PartDuCiel(const Scene &g, V3 o, V3 n) {
-				V3 t, b;
+			float32 PartDuCiel(const NkTracerScene &g, NkTracerV3 o, NkTracerV3 n) {
+				NkTracerV3 t, b;
 				Base(n, t, b);
 				int32 freeList = 0;
 				for (int32 k = 0; k < 32; ++k) {
 					const float32 u = ((float32)k + 0.5f) / 32.f;
 					const float32 ct = Root(1.f - u), st = Root(u), ph = 2.39996323f * (float32)k;
-					const V3 d = Norm(t * (st * math::NkCos(ph)) + b * (st * math::NkSin(ph)) + n * ct);
-					if (Lum(TransmissionSurfaces(g, o, d, 1e6f)) > 0.f)
+					const NkTracerV3 d = Norm(t * (st * math::NkCos(ph)) + b * (st * math::NkSin(ph)) + n * ct);
+					if (Luminance(TransmissionSurfaces(g, o, d, 1e6f)) > 0.f)
 						++freeList;
 				}
 				return (float32)freeList / 32.f;
 			}
 
-			void PortailsDeLaScene(const Scene &g, NkVector<PortalRect> &output) {
+			void PortailsDeLaScene(const NkTracerScene &g, NkVector<NkPortalRect> &output) {
 				const NkElapsedTime t0 = NkChrono::Now();
 				output.Clear();
 				NkVector<uint32> vitres;
 				for (usize i = 0; i < g.tris.Size(); ++i) {
-					const Triangle &t = g.tris[i];
+					const NkTriangle &t = g.tris[i];
 					if (t.mat >= 0 && (usize)t.mat < g.s.mats.Size() && g.s.mats[(usize)t.mat].transmission > 0.5f &&
 						Dot(Cross(t.e1, t.e2), Cross(t.e1, t.e2)) > 1e-12f)
 						vitres.PushBack((uint32)i);
@@ -101,7 +101,7 @@ namespace nkentseu {
 					ids[k] = -1;
 				}
 				NkVector<int32> parent;
-				auto sommet = [&](V3 p) -> int32 {
+				auto vertex = [&](NkTracerV3 p) -> int32 {
 					const int32 q[3] = {(int32)math::NkFloor(p.x * 1000.f + 0.5f),
 										(int32)math::NkFloor(p.y * 1000.f + 0.5f),
 										(int32)math::NkFloor(p.z * 1000.f + 0.5f)};
@@ -121,10 +121,10 @@ namespace nkentseu {
 				NkVector<int32> triangleVertices;
 				triangleVertices.Resize(vitres.Size() * 3u);
 				for (usize i = 0; i < vitres.Size(); ++i) {
-					const Triangle &t = g.tris[vitres[i]];
-					const V3 p3[3] = {t.v0, t.v0 + t.e1, t.v0 + t.e2};
+					const NkTriangle &t = g.tris[vitres[i]];
+					const NkTracerV3 p3[3] = {t.v0, t.v0 + t.e1, t.v0 + t.e2};
 					for (int32 j = 0; j < 3; ++j)
-						triangleVertices[i * 3u + (usize)j] = sommet(p3[j]);
+						triangleVertices[i * 3u + (usize)j] = vertex(p3[j]);
 				}
 				for (usize i = 0; i < vitres.Size(); ++i) {
 					const int32 a = FindRoot(parent, triangleVertices[i * 3u]);
@@ -139,22 +139,22 @@ namespace nkentseu {
 				head.Resize(parent.Size());
 				for (usize k = 0u; k < head.Size(); ++k)
 					head[k] = -1;
-				NkVector<GlassGroup> groups;
+				NkVector<NkGlassGroup> groups;
 				NkVector<int32> groupOf;
 				groupOf.Resize(vitres.Size());
 				for (usize i = 0; i < vitres.Size(); ++i) {
-					const Triangle &t = g.tris[vitres[i]];
-					const V3 cr = Cross(t.e1, t.e2);
+					const NkTriangle &t = g.tris[vitres[i]];
+					const NkTracerV3 cr = Cross(t.e1, t.e2);
 					const float32 l = Root(Dot(cr, cr));
-					const V3 n = cr * (1.f / l);
-					const float32 aire = 0.5f * l, pl = Dot(n, t.v0);
+					const NkTracerV3 n = cr * (1.f / l);
+					const float32 area = 0.5f * l, pl = Dot(n, t.v0);
 					const int32 r = FindRoot(parent, triangleVertices[i * 3u]);
 					int32 gi = head[(usize)r];
 					while (gi >= 0 &&
 						   !(Dot(groups[(usize)gi].n0, n) > 0.95f && Abs(groups[(usize)gi].plan0 - pl) < 0.02f))
 						gi = groups[(usize)gi].next;
 					if (gi < 0) {
-						GlassGroup G;
+						NkGlassGroup G;
 						G.root = r;
 						G.n0 = n;
 						G.plan0 = pl;
@@ -163,18 +163,18 @@ namespace nkentseu {
 						gi = (int32)groups.Size() - 1;
 						head[(usize)r] = gi;
 					}
-					GlassGroup &G = groups[(usize)gi];
-					G.sumPlan += pl * aire;
-					G.aire += aire;
+					NkGlassGroup &G = groups[(usize)gi];
+					G.sumPlan += pl * area;
+					G.area += area;
 					groupOf[i] = gi;
 				}
 				// le rectangle englobant de chaque groupe, dans son plan
 				for (usize i = 0; i < vitres.Size(); ++i) {
-					GlassGroup &G = groups[(usize)groupOf[i]];
-					V3 U, V;
+					NkGlassGroup &G = groups[(usize)groupOf[i]];
+					NkTracerV3 U, V;
 					AxesPortail(G.n0, U, V);
-					const Triangle &t = g.tris[vitres[i]];
-					const V3 p3[3] = {t.v0, t.v0 + t.e1, t.v0 + t.e2};
+					const NkTriangle &t = g.tris[vitres[i]];
+					const NkTracerV3 p3[3] = {t.v0, t.v0 + t.e1, t.v0 + t.e2};
 					for (int32 j = 0; j < 3; ++j) {
 						const float32 u = Dot(p3[j], U), v = Dot(p3[j], V);
 						G.bmn[0] = Min(G.bmn[0], u);
@@ -183,28 +183,28 @@ namespace nkentseu {
 						G.bmx[1] = Max(G.bmx[1], v);
 					}
 				}
-				NkVector<PortalRect> candidats;
+				NkVector<NkPortalRect> candidats;
 				for (usize k = 0u; k < groups.Size(); ++k) {
-					const GlassGroup &G = groups[k];
+					const NkGlassGroup &G = groups[k];
 					const float32 du = G.bmx[0] - G.bmn[0], dv = G.bmx[1] - G.bmn[1];
 					// 20 x 20 cm au moins, et le rectangle rempli au moins au tiers (pas un groupe en diagonale)
-					if (du * dv < 0.04f || G.aire < 0.3f * du * dv)
+					if (du * dv < 0.04f || G.area < 0.3f * du * dv)
 						continue;
-					V3 U, V;
+					NkTracerV3 U, V;
 					AxesPortail(G.n0, U, V);
-					PortalRect P;
+					NkPortalRect P;
 					P.n = G.n0;
-					P.c = G.n0 * (G.sumPlan / G.aire) + U * G.bmn[0] + V * G.bmn[1];
+					P.c = G.n0 * (G.sumPlan / G.area) + U * G.bmn[0] + V * G.bmn[1];
 					P.U = U * du;
 					P.V = V * dv;
-					P.aire = du * dv;
+					P.area = du * dv;
 					candidats.PushBack(P);
 				}
 				// les plus grands d'abord (tri par insertion : quelques centaines)
 				for (usize i = 1u; i < candidats.Size(); ++i) {
-					const PortalRect x = candidats[i];
+					const NkPortalRect x = candidats[i];
 					usize j = i;
-					while (j > 0u && candidats[j - 1u].aire < x.aire) {
+					while (j > 0u && candidats[j - 1u].area < x.area) {
 						candidats[j] = candidats[j - 1u];
 						--j;
 					}
@@ -217,11 +217,11 @@ namespace nkentseu {
 				// portails-la sont retires (plus bas).
 				NkVector<int32> faces;
 				for (usize i = 0u; i < candidats.Size(); ++i) {
-					const PortalRect &P = candidats[i];
-					const V3 cc = P.c + P.U * 0.5f + P.V * 0.5f;
+					const NkPortalRect &P = candidats[i];
+					const NkTracerV3 cc = P.c + P.U * 0.5f + P.V * 0.5f;
 					int32 deK = -1;
 					for (usize k = 0u; k < output.Size() && deK < 0; ++k) {
-						const PortalRect &K = output[k];
+						const NkPortalRect &K = output[k];
 						if (Abs(Dot(P.n, K.n)) < 0.98f || Abs(Dot(cc - K.c, K.n)) > 0.25f)
 							continue;
 						const float32 u = Dot(cc - K.c, K.U) / Dot(K.U, K.U), v = Dot(cc - K.c, K.V) / Dot(K.V, K.V);
@@ -249,7 +249,7 @@ namespace nkentseu {
 				// contre-epreuve)
 				int32 oneFace = 0;
 				if (!env::GetEnvVar("NK_TRACEUR_PORTAILS_UNE_FACE")) {
-					NkVector<PortalRect> guards;
+					NkVector<NkPortalRect> guards;
 					for (usize k = 0u; k < output.Size(); ++k) {
 						if (faces[k] >= 2)
 							guards.PushBack(output[k]);
@@ -258,15 +258,15 @@ namespace nkentseu {
 					}
 					output = guards;
 				}
-				float32 aireTot = 0.f;
+				float32 totalArea = 0.f;
 				for (usize k = 0u; k < output.Size(); ++k)
-					aireTot += output[k].aire;
+					totalArea += output[k].area;
 				NkPrintfOutput("[traceur] PORTAILS (trr17) : %d triangle(s) de vitre, %d groupe(s), %d rectangle(s) ; "
 							   "%d couche(s) d'un meme "
 							   "vitrage, %d sans dehors d'un seul cote, %d a une seule face retire(s) ; %d PORTAIL(S), "
 							   "%.2f m2, en %.0f ms\n",
 							   (int)vitres.Size(), (int)groups.Size(), (int)candidats.Size(), (int)couches,
-							   (int)enfermes, (int)oneFace, (int)output.Size(), (double)aireTot,
+							   (int)enfermes, (int)oneFace, (int)output.Size(), (double)totalArea,
 							   (NkChrono::Now() - t0).ToMilliseconds());
 				for (usize k = 0u; k < output.Size() && k < 6u; ++k)
 					NkPrintfOutput(
@@ -286,12 +286,12 @@ namespace nkentseu {
 			// d'ombre depuis le dedans, vitres comprises). Les 32 plus puissantes (eclairement x aire) sont gardees.
 			// Elles ne servent qu'a TIRER des directions : le nuanceur evalue la vraie lumiere au vrai point touche ;
 			// une tache mal placee coute du bruit, jamais du biais.
-			void TachesDeLaScene(const Scene &g, const NkVector<PortalRect> &po, NkVector<PortalRect> &output,
+			void TachesDeLaScene(const NkTracerScene &g, const NkVector<NkPortalRect> &po, NkVector<NkPortalRect> &output,
 								 NkVector<float32> &eclair) {
 				const NkElapsedTime t0 = NkChrono::Now();
 				output.Clear();
 				eclair.Clear();
-				V3 s = Mk(g.s.soleilDir[0], g.s.soleilDir[1], g.s.soleilDir[2]);
+				NkTracerV3 s = Mk(g.s.soleilDir[0], g.s.soleilDir[1], g.s.soleilDir[2]);
 				const float32 ls = Root(Dot(s, s));
 				const float32 E = (g.s.sunColor[0] + g.s.sunColor[1] + g.s.sunColor[2]) * g.s.soleilE / 3.f;
 				if (ls < 1e-6f || E <= 0.f)
@@ -299,27 +299,27 @@ namespace nkentseu {
 				s = s * (1.f / ls);
 				if (s.y <= 0.f)
 					return;
-				NkVector<PortalRect> cand;
+				NkVector<NkPortalRect> cand;
 				NkVector<float32> candE;
 				int32 withoutSun = 0, withoutPlan = 0;
 				for (usize k = 0u; k < po.Size(); ++k) {
-					const PortalRect &P = po[k];
+					const NkPortalRect &P = po[k];
 					const float32 cn = Dot(P.n, s);
 					if (Abs(cn) < 0.05f)
 						continue;
-					const V3 outsideIt = cn > 0.f ? P.n : P.n * -1.f; // le cote du soleil
+					const NkTracerV3 outsideIt = cn > 0.f ? P.n : P.n * -1.f; // le cote du soleil
 					for (int32 i = 0; i < 2; ++i) {
 						for (int32 j = 0; j < 2; ++j) {
-							const V3 Us = P.U * 0.5f, Vs = P.V * 0.5f;
-							const V3 a = P.c + Us * (float32)i + Vs * (float32)j;
+							const NkTracerV3 Us = P.U * 0.5f, Vs = P.V * 0.5f;
+							const NkTracerV3 a = P.c + Us * (float32)i + Vs * (float32)j;
 							// la part du soleil qui passe ce quart (9 rayons d'ombre partis du dedans, a 5 cm : vitres
 							// comprises)
 							float32 vis = 0.f;
 							for (int32 u = 0; u < 3; ++u) {
 								for (int32 v = 0; v < 3; ++v) {
-									const V3 q =
+									const NkTracerV3 q =
 										a + Us * (((float32)u + 0.5f) / 3.f) + Vs * (((float32)v + 0.5f) / 3.f);
-									vis += Lum(TransmissionSurfaces(g, q - outsideIt * 0.05f, s, 1e6f));
+									vis += Luminance(TransmissionSurfaces(g, q - outsideIt * 0.05f, s, 1e6f));
 								}
 							}
 							vis /= 9.f;
@@ -328,15 +328,15 @@ namespace nkentseu {
 								continue;
 							}
 							// le plan touche par le rayon du centre, le long de -soleil, les vitres sautees (8 au plus)
-							V3 o = a + Us * 0.5f + Vs * 0.5f - outsideIt * 0.02f;
-							const V3 d = s * -1.f;
+							NkTracerV3 o = a + Us * 0.5f + Vs * 0.5f - outsideIt * 0.02f;
+							const NkTracerV3 d = s * -1.f;
 							bool plan = false;
-							V3 hp = o, nh = s;
+							NkTracerV3 hp = o, nh = s;
 							for (int32 attempt = 0; attempt < 8; ++attempt) {
-								Impact h;
+								NkImpact h;
 								if (!Tracer(g, o, d, 1e6f, h))
 									break;
-								const Triangle &t = g.tris[(usize)h.sorting];
+								const NkTriangle &t = g.tris[(usize)h.sorting];
 								hp = o + d * h.t;
 								const bool vitre = t.mat >= 0 && (usize)t.mat < g.s.mats.Size() &&
 												   g.s.mats[(usize)t.mat].transmission > 0.5f;
@@ -361,14 +361,14 @@ namespace nkentseu {
 							}
 							// la projection le long du soleil sur le plan (hp, nh) : x' = x - s (x - hp).nh / cs
 							// (affine)
-							PortalRect T;
+							NkPortalRect T;
 							T.c = a - s * (Dot(a - hp, nh) / cs);
 							T.U = Us - s * (Dot(Us, nh) / cs);
 							T.V = Vs - s * (Dot(Vs, nh) / cs);
 							T.n = nh;
-							const V3 cr = Cross(T.U, T.V);
-							T.aire = Root(Dot(cr, cr));
-							if (T.aire < 1e-6f)
+							const NkTracerV3 cr = Cross(T.U, T.V);
+							T.area = Root(Dot(cr, cr));
+							if (T.area < 1e-6f)
 								continue;
 							cand.PushBack(T);
 							candE.PushBack(E * cs * vis);
@@ -386,7 +386,7 @@ namespace nkentseu {
 					int32 best = -1;
 					float32 bv = 0.f;
 					for (usize k = 0u; k < cand.Size(); ++k) {
-						const float32 phi = candE[k] * cand[k].aire;
+						const float32 phi = candE[k] * cand[k].area;
 						if (taken[k] == 0u && phi > bv) {
 							bv = phi;
 							best = (int32)k;
@@ -400,29 +400,29 @@ namespace nkentseu {
 					output.PushBack(cand[(usize)best]);
 					eclair.PushBack(candE[(usize)best]);
 				}
-				float32 aireTot = 0.f;
+				float32 totalArea = 0.f;
 				for (usize k = 0u; k < output.Size(); ++k)
-					aireTot += output[k].aire;
+					totalArea += output[k].area;
 				NkPrintfOutput("[traceur] TACHES DE SOLEIL (guidage des rayons) : %d candidate(s) (%d quart(s) sans "
 							   "soleil, %d sans plan) ; "
 							   "%d TACHE(S) gardee(s), %.2f m2, en %.0f ms\n",
-							   (int)cand.Size(), (int)withoutSun, (int)withoutPlan, (int)output.Size(), (double)aireTot,
+							   (int)cand.Size(), (int)withoutSun, (int)withoutPlan, (int)output.Size(), (double)totalArea,
 							   (NkChrono::Now() - t0).ToMilliseconds());
 				for (usize k = 0u; k < output.Size() && k < 8u; ++k)
 					NkPrintfOutput("[traceur]   tache %d : coin %.2f %.2f %.2f, %.2f m2, normale %.2f %.2f %.2f, "
 								   "eclairement %.3g\n",
 								   (int)k, (double)output[k].c.x, (double)output[k].c.y, (double)output[k].c.z,
-								   (double)output[k].aire, (double)output[k].n.x, (double)output[k].n.y,
+								   (double)output[k].area, (double)output[k].n.x, (double)output[k].n.y,
 								   (double)output[k].n.z, (double)eclair[k]);
 			}
 
-			void GrilleDesPortails(const Scene &g, const NkVector<PortalRect> &po, const char *v, PortalGrid &gp) {
+			void PortalLightGrid(const NkTracerScene &g, const NkVector<NkPortalRect> &po, const char *v, NkPortalGrid &gp) {
 				const NkElapsedTime t0 = NkChrono::Now();
 				gp.idx.Clear();
 				gp.part.Clear();
 				gp.side = 0.f;
 				gp.n[0] = gp.n[1] = gp.n[2] = 0;
-				// le cote d'une case (m) : chiffres et point decimal (la regle de GrilleDesLampes)
+				// le cote d'une case (m) : chiffres et point decimal (la regle de LightGrid)
 				float32 side = 0.f, frac = 0.f;
 				bool point = false;
 				for (int32 k = 0; v && v[k]; ++k) {
@@ -441,7 +441,7 @@ namespace nkentseu {
 					return;
 				float32 mn[3] = {1e30f, 1e30f, 1e30f}, mx[3] = {-1e30f, -1e30f, -1e30f};
 				for (usize i = 0; i < np; ++i) {
-					const V3 c[4] = {po[i].c, po[i].c + po[i].U, po[i].c + po[i].V, po[i].c + po[i].U + po[i].V};
+					const NkTracerV3 c[4] = {po[i].c, po[i].c + po[i].U, po[i].c + po[i].V, po[i].c + po[i].U + po[i].V};
 					for (int32 j = 0; j < 4; ++j) {
 						const float32 q[3] = {c[j].x, c[j].y, c[j].z};
 						for (int32 a = 0; a < 3; ++a) {
@@ -467,13 +467,13 @@ namespace nkentseu {
 				const usize nc = (usize)gp.n[0] * (usize)gp.n[1] * (usize)gp.n[2];
 				gp.idx.Resize(nc * (usize)kGpK);
 				gp.part.Resize(nc * (usize)kGpK);
-				const PortalRect *PO = po.Data();
+				const NkPortalRect *PO = po.Data();
 				threading::NkThreadPool &pool = threading::NkThreadPool::GetGlobal();
 				auto oneCell = [&](nk_size c) {
 					const int32 ix = (int32)(c % (usize)gp.n[0]);
 					const int32 iy = (int32)((c / (usize)gp.n[0]) % (usize)gp.n[1]);
 					const int32 iz = (int32)(c / ((usize)gp.n[0] * (usize)gp.n[1]));
-					const V3 ctr = Mk(gp.mn[0] + ((float32)ix + 0.5f) * side, gp.mn[1] + ((float32)iy + 0.5f) * side,
+					const NkTracerV3 ctr = Mk(gp.mn[0] + ((float32)ix + 0.5f) * side, gp.mn[1] + ((float32)iy + 0.5f) * side,
 									  gp.mn[2] + ((float32)iz + 0.5f) * side);
 					// 1. les kGpT portails de plus fort poids au centre (PoidsPortail du nuanceur sans la normale du
 					// point)
@@ -481,11 +481,11 @@ namespace nkentseu {
 					float32 e[kGpT], vu[kGpT];
 					int32 n = 0;
 					for (usize i = 0; i < np; ++i) {
-						const PortalRect &P = PO[i];
-						const V3 dv = P.c + P.U * 0.5f + P.V * 0.5f - ctr;
+						const NkPortalRect &P = PO[i];
+						const NkTracerV3 dv = P.c + P.U * 0.5f + P.V * 0.5f - ctr;
 						const float32 l2 = Max(Dot(dv, dv), 1e-12f);
-						const V3 w = dv * (1.f / Root(l2));
-						const float32 ei = P.aire * Max(Abs(Dot(P.n, w)), 0.05f) / Max(l2, P.aire);
+						const NkTracerV3 w = dv * (1.f / Root(l2));
+						const float32 ei = P.area * Max(Abs(Dot(P.n, w)), 0.05f) / Max(l2, P.area);
 						if (ei <= 0.f)
 							continue;
 						if (n < kGpT) {
@@ -506,17 +506,17 @@ namespace nkentseu {
 					// 2. la part du ciel vue a travers chacun : 5 points de la case x 4 points du portail, jusqu'a
 					// l'infini
 					const float32 h = 0.3f * side;
-					const V3 pts[5] = {ctr, ctr + Mk(h, h, h), ctr + Mk(h, -h, -h), ctr + Mk(-h, h, -h),
+					const NkTracerV3 pts[5] = {ctr, ctr + Mk(h, h, h), ctr + Mk(h, -h, -h), ctr + Mk(-h, h, -h),
 									   ctr + Mk(-h, -h, h)};
 					for (int32 k = 0; k < n; ++k) {
-						const PortalRect &P = PO[id[k]];
+						const NkPortalRect &P = PO[id[k]];
 						float32 vis = 0.f;
 						for (int32 j = 0; j < 5; ++j)
 							for (int32 q = 0; q < 4; ++q) {
-								const V3 pq = P.c + P.U * ((q & 1) ? 0.75f : 0.25f) + P.V * ((q & 2) ? 0.75f : 0.25f);
-								const V3 dv = pq - pts[j];
+								const NkTracerV3 pq = P.c + P.U * ((q & 1) ? 0.75f : 0.25f) + P.V * ((q & 2) ? 0.75f : 0.25f);
+								const NkTracerV3 dv = pq - pts[j];
 								const float32 dl = Root(Max(Dot(dv, dv), 1e-8f));
-								const V3 tr = TransmissionSurfaces(g, pts[j], dv * (1.f / dl), 1e6f);
+								const NkTracerV3 tr = TransmissionSurfaces(g, pts[j], dv * (1.f / dl), 1e6f);
 								vis += (tr.x + tr.y + tr.z) * (1.f / 3.f);
 							}
 						vu[k] = Min(1.f, vis * (1.f / 20.f));
@@ -544,14 +544,14 @@ namespace nkentseu {
 				};
 				pool.ParallelFor((nk_size)nc, oneCell, (nk_size)64);
 				pool.Join();
-				usize pleines = 0, entrees = 0;
+				usize pleines = 0, entries = 0;
 				float64 sumShare = 0.0;
 				for (usize c = 0; c < nc; ++c) {
 					if (gp.idx[c * (usize)kGpK] >= 0)
 						++pleines;
 					for (int32 k = 0; k < kGpK; ++k)
 						if (gp.idx[c * (usize)kGpK + (usize)k] >= 0) {
-							++entrees;
+							++entries;
 							sumShare += (float64)gp.part[c * (usize)kGpK + (usize)k];
 						}
 				}
@@ -559,8 +559,8 @@ namespace nkentseu {
 							   "(%llu pleines sur %llu), "
 							   "%.1f portails par case pleine, part du ciel moyenne %.3f, %.0f ms\n",
 							   (int)gp.n[0], (int)gp.n[1], (int)gp.n[2], (float64)side, (unsigned long long)pleines,
-							   (unsigned long long)nc, pleines ? (float64)entrees / (float64)pleines : 0.0,
-							   entrees ? sumShare / (float64)entrees : 0.0, (NkChrono::Now() - t0).ToMilliseconds());
+							   (unsigned long long)nc, pleines ? (float64)entries / (float64)pleines : 0.0,
+							   entries ? sumShare / (float64)entries : 0.0, (NkChrono::Now() - t0).ToMilliseconds());
 			}
 
 			// un reel lu dans une variable (signe, chiffres, point decimal ; tout autre caractere separe) ; avance `s`
@@ -569,9 +569,9 @@ namespace nkentseu {
 					++s;
 				if (!*s)
 					return false;
-				float32 signe = 1.f;
+				float32 sign = 1.f;
 				if (*s == '-') {
-					signe = -1.f;
+					sign = -1.f;
 					++s;
 				}
 				float32 x = 0.f;
@@ -591,12 +591,12 @@ namespace nkentseu {
 					} else
 						break;
 				}
-				v = signe * x;
+				v = sign * x;
 				return chiffre;
 			}
 
 			// les cases du guide ; faux sans la variable ou sans surface dans la boite (aucun guide)
-			bool GuideBuild(const Scene &g, GuideCases &gu) {
+			bool GuideBuild(const NkTracerScene &g, NkGuideCases &gu) {
 				const char *v = env::GetEnvVar("NK_TRACEUR_GUIDAGE");
 				if (!v || !v[0])
 					return false;
@@ -630,7 +630,7 @@ namespace nkentseu {
 				// (la maison) ; sinon celle de toute la scene
 				float32 bmn[3] = {1e30f, 1e30f, 1e30f};
 				float32 bmx[3] = {-1e30f, -1e30f, -1e30f};
-				bool boite = false;
+				bool box = false;
 				if (const char *b = env::GetEnvVar("NK_TRACEUR_GUIDAGE_BOITE")) {
 					float32 x[6] = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f};
 					int32 k = 0;
@@ -641,22 +641,22 @@ namespace nkentseu {
 							bmn[a] = Min(x[a], x[a + 3]);
 							bmx[a] = Max(x[a], x[a + 3]);
 						}
-						boite = true;
+						box = true;
 					}
 				}
-				if (!boite && g.s.sources.Size() > 0u) {
+				if (!box && g.s.sources.Size() > 0u) {
 					for (usize i = 0u; i < g.s.sources.Size(); ++i)
 						for (int32 a = 0; a < 3; ++a) {
 							bmn[a] = Min(bmn[a], g.s.sources[i].p[a] - 1.5f);
 							bmx[a] = Max(bmx[a], g.s.sources[i].p[a] + 1.5f);
 						}
-					boite = true;
+					box = true;
 				}
 				const usize nt = g.tris.Size();
-				if (!boite) {
+				if (!box) {
 					for (usize i = 0u; i < nt; ++i) {
-						const Triangle &t = g.tris[i];
-						const V3 q[3] = {t.v0, t.v0 + t.e1, t.v0 + t.e2};
+						const NkTriangle &t = g.tris[i];
+						const NkTracerV3 q[3] = {t.v0, t.v0 + t.e1, t.v0 + t.e2};
 						for (int32 j = 0; j < 3; ++j) {
 							bmn[0] = Min(bmn[0], q[j].x);
 							bmn[1] = Min(bmn[1], q[j].y);
@@ -669,11 +669,11 @@ namespace nkentseu {
 				}
 				if (!(bmx[0] > bmn[0] && bmx[1] > bmn[1] && bmx[2] > bmn[2]))
 					return false;
-				int32 refusees = 0;
+				int32 refused = 0;
 				bool deborde = true;
 				for (int32 attempt = 0; attempt < 6 && deborde; ++attempt) {
 					deborde = false;
-					refusees = 0;
+					refused = 0;
 					gu.side = side;
 					for (int32 a = 0; a < 3; ++a) {
 						gu.mn[a] = bmn[a];
@@ -699,32 +699,32 @@ namespace nkentseu {
 					const float32 pas2 = 0.25f * side * side; // l'aire d'un point : (cote / 2)^2
 					const float32 inv = 1.f / side;
 					for (usize i = 0u; i < nt && !deborde; ++i) {
-						const Triangle &t = g.tris[i];
+						const NkTriangle &t = g.tris[i];
 						if (t.mat >= 0 && (usize)t.mat < g.s.mats.Size() && g.s.mats[(usize)t.mat].transmission > 0.5f)
 							continue; // une vitre : jamais un sommet guide
-						const V3 c = t.v0 + (t.e1 + t.e2) * (1.f / 3.f);
+						const NkTracerV3 c = t.v0 + (t.e1 + t.e2) * (1.f / 3.f);
 						if (c.x < bmn[0] - side || c.y < bmn[1] - side || c.z < bmn[2] - side || c.x > bmx[0] + side ||
 							c.y > bmx[1] + side || c.z > bmx[2] + side)
 							continue;
-						const V3 cr = Cross(t.e1, t.e2);
-						const float32 aire2 = Root(Dot(cr, cr));
-						if (!(aire2 > 0.f))
+						const NkTracerV3 cr = Cross(t.e1, t.e2);
+						const float32 area2 = Root(Dot(cr, cr));
+						if (!(area2 > 0.f))
 							continue;
-						const float32 aire = 0.5f * aire2;
-						const V3 nt3 = cr * (1.f / aire2);
+						const float32 area = 0.5f * area2;
+						const NkTracerV3 nt3 = cr * (1.f / area2);
 						const uint64 ht = Blend((uint64)i * 0x9E3779B97F4A7C15ULL + 1u);
 						int32 np = 1;
-						float32 wpt = aire;
-						if (aire < pas2) {
+						float32 wpt = area;
+						if (area < pas2) {
 							// un petit triangle : un point avec la probabilite aire / pas2, de poids pas2 (l'aire
 							// comptee reste juste)
-							if (GuideRandom(ht) * pas2 >= aire)
+							if (GuideRandom(ht) * pas2 >= area)
 								continue;
 							wpt = pas2;
 						} else {
-							const float32 q = aire / pas2;
+							const float32 q = area / pas2;
 							np = q > 65536.f ? 65536 : (int32)math::NkCeil(q);
-							wpt = aire / (float32)np;
+							wpt = area / (float32)np;
 						}
 						for (int32 k = 0; k < np && !deborde; ++k) {
 							// la suite R2 (Roberts), decalee par triangle, repliee dans le triangle : des points bien
@@ -739,7 +739,7 @@ namespace nkentseu {
 								a1 = 1.f - a1;
 								a2 = 1.f - a2;
 							}
-							const V3 p = t.v0 + t.e1 * a1 + t.e2 * a2;
+							const NkTracerV3 p = t.v0 + t.e1 * a1 + t.e2 * a2;
 							const float32 fx = (p.x - gu.mn[0]) * inv;
 							const float32 fy = (p.y - gu.mn[1]) * inv;
 							const float32 fz = (p.z - gu.mn[2]) * inv;
@@ -751,9 +751,9 @@ namespace nkentseu {
 							const int32 iz = (int32)fz;
 							const uint64 hk = Blend(((uint64)i << 20) ^ (uint64)k);
 							for (int32 sg = 0; sg < 2; ++sg) {
-								const V3 nn = sg == 0 ? nt3 : nt3 * -1.f;
-								const int32 cl = GuideClasse(nn);
-								// le long de l'axe de l'orientation, l'indice fin (cote / fin) : voir GuideCases::fin
+								const NkTracerV3 nn = sg == 0 ? nt3 : nt3 * -1.f;
+								const int32 cl = GuideClass(nn);
+								// le long de l'axe de l'orientation, l'indice fin (cote / fin) : voir NkGuideCases::fin
 								int32 jx = ix;
 								int32 jy = iy;
 								int32 jz = iz;
@@ -769,43 +769,43 @@ namespace nkentseu {
 								}
 								const int32 c1 = jx | (jy << 16);
 								const int32 c2 = jz | (cl << 16);
-								int32 pl = (int32)(GuideHache(jx, jy, jz, cl) & (uint32)(gu.cap - 1));
-								int32 cas = -1;
+								int32 pl = (int32)(GuideHash(jx, jy, jz, cl) & (uint32)(gu.cap - 1));
+								int32 testCase = -1;
 								int32 e = 0;
 								for (; e < kGuSondes; ++e) {
 									if (gu.ci[(usize)pl] < 0)
 										break;
 									if (gu.k1[(usize)pl] == c1 && gu.k2[(usize)pl] == c2) {
-										cas = gu.ci[(usize)pl];
+										testCase = gu.ci[(usize)pl];
 										break;
 									}
 									pl = (pl + 1) & (gu.cap - 1);
 								}
-								if (cas < 0) {
+								if (testCase < 0) {
 									if (e >= kGuSondes) {
-										++refusees;
+										++refused;
 										continue;
 									}
 									if (gu.nCases >= casesMax) {
 										deborde = true;
 										break;
 									}
-									cas = gu.nCases;
+									testCase = gu.nCases;
 									++gu.nCases;
 									gu.k1[(usize)pl] = c1;
 									gu.k2[(usize)pl] = c2;
-									gu.ci[(usize)pl] = cas;
+									gu.ci[(usize)pl] = testCase;
 									for (int32 r = 0; r < kGuR * 6; ++r)
 										gu.pts.PushBack(0.f);
 									gu.weights.PushBack(0.f);
 								}
 								// le reservoir pondere : chaque place prend le point avec la probabilite (son aire) /
 								// (l'aire vue)
-								gu.weights[(usize)cas] += wpt;
-								const float32 W = gu.weights[(usize)cas];
+								gu.weights[(usize)testCase] += wpt;
+								const float32 W = gu.weights[(usize)testCase];
 								for (int32 r = 0; r < kGuR; ++r) {
 									if (GuideRandom(hk * 31u + (uint64)(sg * kGuR + r) + 7u) * W < wpt) {
-										float32 *q = &gu.pts[((usize)cas * (usize)kGuR + (usize)r) * 6u];
+										float32 *q = &gu.pts[((usize)testCase * (usize)kGuR + (usize)r) * 6u];
 										q[0] = p.x;
 										q[1] = p.y;
 										q[2] = p.z;
@@ -830,7 +830,7 @@ namespace nkentseu {
 							   "la normale %d ; %.0f ms\n",
 							   (int)gu.nCases, (double)gu.side, (int)gu.n[0], (int)gu.n[1], (int)gu.n[2],
 							   (double)bmn[0], (double)bmn[1], (double)bmn[2], (double)bmx[0], (double)bmx[1],
-							   (double)bmx[2], (int)gu.cap, (int)refusees, (double)gu.alpha, (int)gu.essais,
+							   (double)bmx[2], (int)gu.cap, (int)refused, (double)gu.alpha, (int)gu.essais,
 							   gu.mutation ? " -- MUTATION : la densite du BSDF seule" : "", (int)gu.end,
 							   (NkChrono::Now() - t0).ToMilliseconds());
 				return !deborde && gu.nCases > 0;
@@ -838,11 +838,11 @@ namespace nkentseu {
 		} // namespace pt_interne
 
 		bool NkTcEmpaqueter(NkTcPacket &p) {
-			Scene &g = G();
+			NkTracerScene &g = G();
 			if (!g.isReady)
 				return false;
 			p.scene.Clear();
-			p.cartes.Clear();
+			p.maps.Clear();
 			// (20/11/2026) G6 : LA TAILLE RESERVEE D'AVANCE (listes\critere_g6_envoi.txt). La maison
 			// assemblee pousse 315 M flottants (1,26 Go) : sans reserve, le vecteur doublait une vingtaine de fois
 			// (~2,5 Go recopies, des pages neuves a chaque fois : 4 a 7 s). Une borne SUPERIEURE de chaque table
@@ -851,33 +851,33 @@ namespace nkentseu {
 			// contre-epreuve).
 			const NkElapsedTime tE00 = NkChrono::Now();
 			// (05/12/2026) LES CASES DU GUIDE (GuideBuild ; sans NK_TRACEUR_GUIDAGE : rien, le paquet d'avant)
-			GuideCases gu;
+			NkGuideCases gu;
 			const bool guide = GuideBuild(g, gu);
 			usize reserveScene = 0u, reserveTexels = 0u;
 			if (!env::GetEnvVar("NK_EMPAQUETER_SANS_RESERVE")) {
 				const usize nm = g.s.mats.Size();
-				usize v4 = 2u * g.noeuds.Size() + 4u * g.order.Size() + 2u * (g.s.N.Size() / 3u) + 4u * nm +
+				usize v4 = 2u * g.nodes.Size() + 4u * g.order.Size() + 2u * (g.s.N.Size() / 3u) + 4u * nm +
 						   4u * g.s.sources.Size() +
 						   (usize)(g.s.cielW > 0 ? g.s.cielW : 0) * (usize)(g.s.cielH > 0 ? g.s.cielH : 0) + nm +
 						   (1u + nm + 4u) + g.cobj.Size() + 8u * 4u + 16u;
 				if (env::GetEnvVar("NK_TRACEUR_PORTAILS"))
 					v4 += 4u * 128u + 4u; // la table des portails
-				if (g.grille)
+				if (g.grid)
 					v4 += 2u + g.grIdx.Size() / 2u + 4u; // (04/12/2026) la grille des lampes
 				if (guide)								 // (05/12/2026) l'en-tete, la table, les points, les cumuls
 					v4 += 4u + (usize)gu.cap + (usize)gu.nCases * (usize)(2 * kGuR + 1 + 128) + 4u;
 				usize texels = 8u;
 				for (int32 c = 0; c < NK_MaterialClass_Count; ++c)
-					if (g.cartes[c].w > 0)
-						texels += (usize)g.cartes[c].w * (usize)g.cartes[c].h;
+					if (g.maps[c].w > 0)
+						texels += (usize)g.maps[c].w * (usize)g.maps[c].h;
 				for (usize k = 0; k < g.cobj.Size(); ++k)
 					texels += (usize)g.cobj[k].w * (usize)g.cobj[k].h + 4u;
 				reserveScene = v4 * 4u;
 				reserveTexels = texels;
 				p.scene.Reserve(reserveScene);
-				p.cartes.Reserve(reserveTexels);
+				p.maps.Reserve(reserveTexels);
 			}
-			auto pousse = [&](float32 a, float32 b, float32 c, float32 d) {
+			auto pushed = [&](float32 a, float32 b, float32 c, float32 d) {
 				p.scene.PushBack(a);
 				p.scene.PushBack(b);
 				p.scene.PushBack(c);
@@ -891,16 +891,16 @@ namespace nkentseu {
 			// exact.
 			auto aligner = [&]() {
 				while ((p.scene.Size() / 4) % 4 != 0)
-					pousse(0.f, 0.f, 0.f, 0.f);
+					pushed(0.f, 0.f, 0.f, 0.f);
 			};
 			// G6 : le chrono de chaque table (le temoin EMBALLAGE plus bas)
 			const NkElapsedTime tE0 = NkChrono::Now();
 			// noeuds : (min, g), (max, nb) ; les indices tiennent dans un flottant (< 2^24)
-			p.offNoeuds = 0;
-			for (usize i = 0; i < g.noeuds.Size(); ++i) {
-				const Node &n = g.noeuds[i];
-				pousse(n.mn[0], n.mn[1], n.mn[2], NkTcBits(n.g)); // (13/11) au bit pres (NkTcBits)
-				pousse(n.mx[0], n.mx[1], n.mx[2], (float32)n.nb);
+			p.offNodes = 0;
+			for (usize i = 0; i < g.nodes.Size(); ++i) {
+				const NkTracerNode &n = g.nodes[i];
+				pushed(n.mn[0], n.mn[1], n.mn[2], NkTcBits(n.g)); // (13/11) au bit pres (NkTcBits)
+				pushed(n.mx[0], n.mx[1], n.mx[2], (float32)n.nb);
 			}
 			// (13/11) NK_TRACEUR_REMPLISSAGE=<n> : n vec4 vides avant les triangles -- le banc des grandes scenes :
 			// tous les decalages qui suivent depassent 2^24 sans fabriquer des millions de triangles
@@ -909,7 +909,7 @@ namespace nkentseu {
 				for (const char *c = rv; *c >= '0' && *c <= '9'; ++c)
 					nr = nr * 10 + (int64)(*c - '0');
 				for (int64 k = 0; k < nr; ++k)
-					pousse(0.f, 0.f, 0.f, 0.f);
+					pushed(0.f, 0.f, 0.f, 0.f);
 				NkPrintfOutput("[traceur-gpu] REMPLISSAGE de banc : %lld vec4 avant les triangles\n", (long long)nr);
 			}
 			const NkElapsedTime tE1 = NkChrono::Now();
@@ -917,20 +917,20 @@ namespace nkentseu {
 			aligner();
 			p.offTris = (int32)(p.scene.Size() / 4);
 			for (usize i = 0; i < g.order.Size(); ++i) {
-				const Triangle &t = g.tris[g.order[i]];
-				pousse(t.v0.x, t.v0.y, t.v0.z, (float32)t.mat);
-				pousse(t.e1.x, t.e1.y, t.e1.z, NkTcBits((int32)t.i0)); // (13/11) au bit pres : 20 M sommets > 2^24
-				pousse(t.e2.x, t.e2.y, t.e2.z, NkTcBits((int32)t.i1));
-				pousse(NkTcBits((int32)t.i2), 0.f, 0.f, 0.f);
+				const NkTriangle &t = g.tris[g.order[i]];
+				pushed(t.v0.x, t.v0.y, t.v0.z, (float32)t.mat);
+				pushed(t.e1.x, t.e1.y, t.e1.z, NkTcBits((int32)t.i0)); // (13/11) au bit pres : 20 M sommets > 2^24
+				pushed(t.e2.x, t.e2.y, t.e2.z, NkTcBits((int32)t.i1));
+				pushed(NkTcBits((int32)t.i2), 0.f, 0.f, 0.f);
 			}
 			const NkElapsedTime tE2 = NkChrono::Now();
 			// sommets : (normale, u), (v, -, -, -)
 			aligner();
-			p.offSommets = (int32)(p.scene.Size() / 4);
+			p.offVertices = (int32)(p.scene.Size() / 4);
 			const usize nv = g.s.N.Size() / 3;
 			for (usize i = 0; i < nv; ++i) {
-				pousse(g.s.N[i * 3], g.s.N[i * 3 + 1], g.s.N[i * 3 + 2], g.s.UV[i * 2]);
-				pousse(g.s.UV[i * 2 + 1], 0.f, 0.f, 0.f);
+				pushed(g.s.N[i * 3], g.s.N[i * 3 + 1], g.s.N[i * 3 + 2], g.s.UV[i * 2]);
+				pushed(g.s.UV[i * 2 + 1], 0.f, 0.f, 0.f);
 			}
 			const NkElapsedTime tE3a = NkChrono::Now();
 			// matieres : (couleur, rugosite), (metal, transmission, emission, classe), (tuile, couleur propre, -, -),
@@ -940,10 +940,10 @@ namespace nkentseu {
 			int32 nVitresMinces = 0; // (05/12/2026)
 			for (usize i = 0; i < g.s.mats.Size(); ++i) {
 				const NkScMateriau &m = g.s.mats[i];
-				const bool map = m.classe >= 0 && m.classe < NK_MaterialClass_Count && g.cartes[m.classe].w > 0;
-				pousse(m.color[0], m.color[1], m.color[2], m.rugosite);
-				pousse(m.metal, m.transmission, m.emission, map ? (float32)m.classe : -1.f);
-				pousse(m.tile, map && NkMatiereDe(m.classe).ownColor ? 1.f : 0.f, m.lustre,
+				const bool map = m.className >= 0 && m.className < NK_MaterialClass_Count && g.maps[m.className].w > 0;
+				pushed(m.color[0], m.color[1], m.color[2], m.rugosite);
+				pushed(m.metal, m.transmission, m.emission, map ? (float32)m.className : -1.f);
+				pushed(m.tile, map && NkMatiereDe(m.className).ownColor ? 1.f : 0.f, m.lustre,
 					   m.lustreRug); // (10/11) z, w : le lustre
 				// (02/12/2026) .w : l'indice du dielectrique (traceur_chemins.comp.nksl, gIndice) ; 0
 				// (le defaut) : le verre, 1,5, le paquet d'avant au bit pres. (v d'avant, gardee : .w = 0 toujours.)
@@ -951,15 +951,15 @@ namespace nkentseu {
 				// transmission dont la bibliotheque dit « vitre_mince » ; |w| est l'indice (1,5 par defaut). Le
 				// nuanceur d'avant lit un indice negatif comme 0 (le verre, 1,5) : sans NK_VITRE_MINCE, rien ne change.
 				// Sans l'option : le paquet d'avant au bit pres.
-				float32 iw = m.indice;
+				float32 iw = m.index;
 				if (NkTcVitreMince() && m.vitreMince > 0.5f && m.transmission > 0.5f) {
-					iw = -(m.indice > 0.5f ? m.indice : 1.5f);
+					iw = -(m.index > 0.5f ? m.index : 1.5f);
 					++nVitresMinces;
 				}
 				if (map)
-					pousse(g.cartes[m.classe].moy[0], g.cartes[m.classe].moy[1], g.cartes[m.classe].moy[2], iw);
+					pushed(g.maps[m.className].moy[0], g.maps[m.className].moy[1], g.maps[m.className].moy[2], iw);
 				else
-					pousse(1.f, 1.f, 1.f, iw);
+					pushed(1.f, 1.f, 1.f, iw);
 			}
 			if (NkTcVitreMince())
 				NkPrintfOutput("[traceur] VITRE MINCE (NK_TRACEUR_VITRE_MINCE) : %d matiere(s) a faces paralleles\n",
@@ -970,10 +970,10 @@ namespace nkentseu {
 			p.nSources = (int32)g.s.sources.Size();
 			for (usize i = 0; i < g.s.sources.Size(); ++i) {
 				const NkScSource &q = g.s.sources[i];
-				pousse(q.p[0], q.p[1], q.p[2], (float32)q.type);
-				pousse(q.dir[0], q.dir[1], q.dir[2], q.cosExt);
-				pousse(q.color[0], q.color[1], q.color[2], q.intensite);
-				pousse(q.radius, q.puissance, g.cdfSources[i], 0.f);
+				pushed(q.p[0], q.p[1], q.p[2], (float32)q.type);
+				pushed(q.dir[0], q.dir[1], q.dir[2], q.cosExt);
+				pushed(q.color[0], q.color[1], q.color[2], q.intensite);
+				pushed(q.radius, q.puissance, g.cdfSources[i], 0.f);
 			}
 			p.totalPower = g.totalPower;
 			const NkElapsedTime tE3 = NkChrono::Now();
@@ -982,19 +982,19 @@ namespace nkentseu {
 				p.mapOff[c] = -1;
 				p.mapW[c] = 0;
 				p.mapH[c] = 0;
-				const Map &k = g.cartes[c];
+				const NkTracerMap &k = g.maps[c];
 				if (k.w <= 0)
 					continue;
-				p.mapOff[c] = (int32)p.cartes.Size();
+				p.mapOff[c] = (int32)p.maps.Size();
 				p.mapW[c] = k.w;
 				p.mapH[c] = k.h;
 				const usize n = (usize)k.w * (usize)k.h;
 				for (usize i = 0; i < n; ++i)
-					p.cartes.PushBack((uint32)k.rgb[i * 3] | ((uint32)k.rgb[i * 3 + 1] << 8) |
+					p.maps.PushBack((uint32)k.rgb[i * 3] | ((uint32)k.rgb[i * 3 + 1] << 8) |
 									  ((uint32)k.rgb[i * 3 + 2] << 16));
 			}
-			if (p.cartes.Empty())
-				p.cartes.PushBack(0u);
+			if (p.maps.Empty())
+				p.maps.PushBack(0u);
 			// l'ambiance
 			for (int32 a = 0; a < 3; ++a) {
 				p.soleilDir[a] = g.s.soleilDir[a];
@@ -1014,7 +1014,7 @@ namespace nkentseu {
 				p.cielH = g.s.cielH;
 				const usize n = (usize)g.s.cielW * (usize)g.s.cielH;
 				for (usize i = 0; i < n; ++i)
-					pousse(g.s.cielTable[i * 3], g.s.cielTable[i * 3 + 1], g.s.cielTable[i * 3 + 2], 0.f);
+					pushed(g.s.cielTable[i * 3], g.s.cielTable[i * 3 + 1], g.s.cielTable[i * 3 + 2], 0.f);
 				// (08/12/2026) INSTRUMENT DE BANC, pas un correctif : sous la seule variable de banc
 				// NK_EAU23_INSTRUMENT=<dossier>, la table du ciel REELLEMENT envoyee au nuanceur, son intensite
 				// (P.zen.w) et le soleil, ecrits pour la comparer au cube du temps reel (ETAT_cour-temps-reel-23, etape
@@ -1046,8 +1046,8 @@ namespace nkentseu {
 				for (usize i = 0; i < g.s.mats.Size(); ++i) {
 					const NkScMateriau &m = g.s.mats[i];
 					const bool v = m.transmission <= 0.5f;
-					pousse(v ? m.vernis : 0.f, Max(m.vernisRug, 0.03f), v ? m.paillettes : 0.f,
-						   NkCpFlakeSize(m.paillettesDensite));
+					pushed(v ? m.vernis : 0.f, Max(m.vernisRug, 0.03f), v ? m.paillettes : 0.f,
+						   NkCpFlakeSize(m.flakeDensity));
 				}
 			}
 			// (03/12/2026) l'absorption en volume des dielectriques : un vec4 par matiere, a la suite, SEULEMENT
@@ -1065,62 +1065,62 @@ namespace nkentseu {
 				for (usize i = 0; i < g.s.mats.Size(); ++i) {
 					const NkScMateriau &m = g.s.mats[i];
 					const bool v = m.transmission > 0.5f;
-					pousse(v ? m.absorption[0] : 0.f, v ? m.absorption[1] : 0.f, v ? m.absorption[2] : 0.f, 0.f);
+					pushed(v ? m.absorption[0] : 0.f, v ? m.absorption[1] : 0.f, v ? m.absorption[2] : 0.f, 0.f);
 				}
 			}
 			// (11/11/2026, nkcraft-arbres) LES CARTES D'OBJET, LE MASQUE ET LA FEUILLE MINCE : une table a la suite,
 			// lue par le nuanceur par P.cartes[15].w (0 dans les executables d'avant : rien de neuf) --
-			//   [offObjet]              (nombre de matieres, nombre de cartes, decalage des descripteurs, -)
-			//   [offObjet + 1 + mat]    (carte, seuil d'alpha, translucide, normale + 1) ; carte = -1 : aucune ;
+			//   [offObject]              (nombre de matieres, nombre de cartes, decalage des descripteurs, -)
+			//   [offObject + 1 + mat]    (carte, seuil d'alpha, translucide, normale + 1) ; carte = -1 : aucune ;
 			//                           normale + 1 = 0 : aucune (13/11, les photos CC0)
 			//   [descripteurs + i]      (decalage des texels dans `cartes`, largeur, hauteur, alpha = rugosite ? 1 : 0)
 			// Les texels : RGBA8 empaquete (r en poids faible, alpha en poids fort), a la suite des cartes des classes.
 			// Table posee SEULEMENT si une matiere s'en sert : les scenes d'avant gardent leur paquet au mot pres.
-			p.offObjet = 0;
-			bool objet = false;
+			p.offObject = 0;
+			bool object = false;
 			for (usize i = 0; i < g.s.mats.Size(); ++i)
 				if ((i < g.mapOf.Size() && g.mapOf[i] >= 0) || (i < g.normalOf.Size() && g.normalOf[i] >= 0) ||
 					g.s.mats[i].translucide > 0.f || g.s.mats[i].mask > 0.f)
-					objet = true;
-			if (objet) {
+					object = true;
+			if (object) {
 				aligner();
-				p.offObjet = (int32)(p.scene.Size() / 4);
+				p.offObject = (int32)(p.scene.Size() / 4);
 				const int32 nm = (int32)g.s.mats.Size(), nc = (int32)g.cobj.Size();
-				const int32 offDesc = (p.offObjet + 1 + nm + 3) / 4 * 4;  // aligne (voir aligner)
-				pousse((float32)nm, (float32)nc, NkTcBits(offDesc), 0.f); // (13/11) offDesc au bit pres
+				const int32 offDesc = (p.offObject + 1 + nm + 3) / 4 * 4;  // aligne (voir aligner)
+				pushed((float32)nm, (float32)nc, NkTcBits(offDesc), 0.f); // (13/11) offDesc au bit pres
 				for (int32 i = 0; i < nm; ++i) {
 					const NkScMateriau &m = g.s.mats[(usize)i];
 					const int32 ic = (usize)i < g.mapOf.Size() ? g.mapOf[(usize)i] : -1;
 					const int32 inr = (usize)i < g.normalOf.Size() ? g.normalOf[(usize)i] : -1;
 					const bool v = m.transmission <= 0.5f;
 					// (13/11) .w : la carte NORMALE d'une photo + 1 (0 : aucune -- le zero des paquets d'avant)
-					pousse((float32)ic, ic >= 0 ? m.mask : 0.f, v ? Max(0.f, Min(1.f, m.translucide)) : 0.f,
+					pushed((float32)ic, ic >= 0 ? m.mask : 0.f, v ? Max(0.f, Min(1.f, m.translucide)) : 0.f,
 						   (float32)(inr + 1));
 				}
-				if (p.cartes.Size() == 1 && p.cartes[0] == 0u) {
+				if (p.maps.Size() == 1 && p.maps[0] == 0u) {
 					bool noClass = true;
 					for (int32 c = 0; c < NK_MaterialClass_Count; ++c)
 						if (p.mapOff[c] >= 0)
 							noClass = false;
 					if (noClass)
-						p.cartes.Clear(); // le mot de remplissage n'a plus lieu d'etre
+						p.maps.Clear(); // le mot de remplissage n'a plus lieu d'etre
 				}
 				aligner(); // les descripteurs commencent en offDesc
 				for (int32 k = 0; k < nc; ++k) {
-					while (p.cartes.Size() % 4u != 0u)
-						p.cartes.PushBack(0u); // le debut des texels, exact en flottant au-dela de 2^24 (multiple de 4)
-					const ObjectMap &co = g.cobj[(usize)k];
+					while (p.maps.Size() % 4u != 0u)
+						p.maps.PushBack(0u); // le debut des texels, exact en flottant au-dela de 2^24 (multiple de 4)
+					const NkObjectMap &co = g.cobj[(usize)k];
 					// (13/11) .w > 0 : une PHOTO -- les UV divisees par .w (metres par repetition) et l'alpha de la
 					// couleur est la RUGOSITE, pas un masque ; 0 : la carte d'objet d'avant
-					pousse(NkTcBits((int32)p.cartes.Size()), (float32)co.w, (float32)co.h,
+					pushed(NkTcBits((int32)p.maps.Size()), (float32)co.w, (float32)co.h,
 						   co.scale); // (13/11) au bit pres
 					const usize n = (usize)co.w * (usize)co.h;
 					for (usize i = 0; i < n; ++i)
-						p.cartes.PushBack((uint32)co.rgba[i * 4] | ((uint32)co.rgba[i * 4 + 1] << 8) |
+						p.maps.PushBack((uint32)co.rgba[i * 4] | ((uint32)co.rgba[i * 4 + 1] << 8) |
 										  ((uint32)co.rgba[i * 4 + 2] << 16) | ((uint32)co.rgba[i * 4 + 3] << 24));
 				}
-				if (p.cartes.Empty())
-					p.cartes.PushBack(0u);
+				if (p.maps.Empty())
+					p.maps.PushBack(0u);
 			}
 			// (20/11/2026) LES PORTAILS DE LUMIERE (NK_TRACEUR_PORTAILS=1, opt-in) : la table a la suite
 			// (voir PortailsDeLaScene) ; sans la variable, ni table ni definition NK_PORTAILS : le paquet et le
@@ -1128,18 +1128,18 @@ namespace nkentseu {
 			p.offPortails = 0;
 			p.nPortails = 0;
 			if (env::GetEnvVar("NK_TRACEUR_PORTAILS")) {
-				NkVector<PortalRect> po;
+				NkVector<NkPortalRect> po;
 				PortailsDeLaScene(g, po);
 				if (!po.Empty()) {
 					aligner();
 					p.offPortails = (int32)(p.scene.Size() / 4);
 					p.nPortails = (int32)po.Size();
 					for (usize k = 0u; k < po.Size(); ++k) {
-						const PortalRect &P = po[k];
-						pousse(P.c.x, P.c.y, P.c.z, P.aire);
-						pousse(P.U.x, P.U.y, P.U.z, Dot(P.U, P.U));
-						pousse(P.V.x, P.V.y, P.V.z, Dot(P.V, P.V));
-						pousse(P.n.x, P.n.y, P.n.z, 0.f);
+						const NkPortalRect &P = po[k];
+						pushed(P.c.x, P.c.y, P.c.z, P.area);
+						pushed(P.U.x, P.U.y, P.U.z, Dot(P.U, P.U));
+						pushed(P.V.x, P.V.y, P.V.z, Dot(P.V, P.V));
+						pushed(P.n.x, P.n.y, P.n.z, 0.f);
 					}
 					// (06/12/2026) LES TACHES DE SOLEIL (TachesDeLaScene ; NK_TRACEUR_TACHES=1) : juste apres les
 					// portails, un en-tete (nombre, -, -, -) puis 4 vec4 par tache comme un portail, l'eclairement en
@@ -1147,46 +1147,46 @@ namespace nkentseu {
 					// paquet d'avant.
 					const char *ta = env::GetEnvVar("NK_TRACEUR_TACHES");
 					if (ta && ta[0] == '1') {
-						NkVector<PortalRect> tt;
+						NkVector<NkPortalRect> tt;
 						NkVector<float32> te;
 						TachesDeLaScene(g, po, tt, te);
-						pousse((float32)tt.Size(), 0.f, 0.f, 0.f);
+						pushed((float32)tt.Size(), 0.f, 0.f, 0.f);
 						for (usize k = 0u; k < tt.Size(); ++k) {
-							const PortalRect &T = tt[k];
-							pousse(T.c.x, T.c.y, T.c.z, T.aire);
-							pousse(T.U.x, T.U.y, T.U.z, Dot(T.U, T.U));
-							pousse(T.V.x, T.V.y, T.V.z, Dot(T.V, T.V));
-							pousse(T.n.x, T.n.y, T.n.z, te[k]);
+							const NkPortalRect &T = tt[k];
+							pushed(T.c.x, T.c.y, T.c.z, T.area);
+							pushed(T.U.x, T.U.y, T.U.z, Dot(T.U, T.U));
+							pushed(T.V.x, T.V.y, T.V.z, Dot(T.V, T.V));
+							pushed(T.n.x, T.n.y, T.n.z, te[k]);
 						}
 					}
-					// (06/12/2026) LA GRILLE DES PORTAILS VISIBLES (GrilleDesPortails ; NK_TRACEUR_GRILLE_PORTAILS=
+					// (06/12/2026) LA GRILLE DES PORTAILS VISIBLES (PortalLightGrid ; NK_TRACEUR_GRILLE_PORTAILS=
 					// <cote>) : juste apres les taches (ou les portails), (min, cote), (nx, ny, nz, -), puis par case 8
 					// vec4 (indice en bits, part) x 2 ; NkTracerGPU.cpp definit NK_GRILLE_PORTAILS avec la meme
 					// condition. Une grille vide (cote 0) laisse le nuanceur au tirage d'avant. Sans la variable :
 					// rien, le paquet d'avant.
 					const char *gpv = env::GetEnvVar("NK_TRACEUR_GRILLE_PORTAILS");
 					if (gpv && gpv[0] && !(gpv[0] == '0' && gpv[1] == 0)) {
-						PortalGrid gp;
-						GrilleDesPortails(g, po, gpv, gp);
-						pousse(gp.mn[0], gp.mn[1], gp.mn[2], gp.side);
-						pousse((float32)gp.n[0], (float32)gp.n[1], (float32)gp.n[2], 0.f);
+						NkPortalGrid gp;
+						PortalLightGrid(g, po, gpv, gp);
+						pushed(gp.mn[0], gp.mn[1], gp.mn[2], gp.side);
+						pushed((float32)gp.n[0], (float32)gp.n[1], (float32)gp.n[2], 0.f);
 						for (usize k = 0u; k + 1u < gp.idx.Size(); k += 2u)
-							pousse(NkTcBits(gp.idx[k]), gp.part[k], NkTcBits(gp.idx[k + 1u]), gp.part[k + 1u]);
+							pushed(NkTcBits(gp.idx[k]), gp.part[k], NkTcBits(gp.idx[k + 1u]), gp.part[k + 1u]);
 					}
 				}
 			}
-			// (04/12/2026) LA GRILLE DES LAMPES (GrilleDesLampes ; sans NK_TRACEUR_GRILLE_LAMPES : ni table ni
+			// (04/12/2026) LA GRILLE DES LAMPES (LightGrid ; sans NK_TRACEUR_GRILLE_LAMPES : ni table ni
 			// definition NK_GRILLE_LAMPES, le paquet d'avant au mot pres)
-			p.offGrille = 0;
-			if (g.grille) {
+			p.offGrid = 0;
+			if (g.grid) {
 				aligner();
-				p.offGrille = (int32)(p.scene.Size() / 4);
-				pousse(g.grMin[0], g.grMin[1], g.grMin[2], g.grCase);
-				pousse((float32)g.grN[0], (float32)g.grN[1], (float32)g.grN[2],
-					   g.grilleMutation ? -g.grAlpha : g.grAlpha);
+				p.offGrid = (int32)(p.scene.Size() / 4);
+				pushed(g.grMin[0], g.grMin[1], g.grMin[2], g.grCase);
+				pushed((float32)g.grN[0], (float32)g.grN[1], (float32)g.grN[2],
+					   g.gridMutation ? -g.grAlpha : g.grAlpha);
 				const usize nk = g.grIdx.Size();
 				for (usize k = 0u; k + 1u < nk; k += 2u)
-					pousse(NkTcBits(g.grIdx[k]), g.grCdf[k], NkTcBits(g.grIdx[k + 1u]), g.grCdf[k + 1u]);
+					pushed(NkTcBits(g.grIdx[k]), g.grCdf[k], NkTcBits(g.grIdx[k + 1u]), g.grCdf[k + 1u]);
 			}
 			// (05/12/2026) LE GUIDE (GuideBuild ; lu par P.cartes[4].w, voir GuideCase du nuanceur) :
 			// (min, cote), (nx, ny, nz, alpha), (table, cases, points, cumuls en bits), (16, 32, mutation, essais), la
@@ -1203,23 +1203,23 @@ namespace nkentseu {
 				// (05/12, 01 h) entre les points et les cumuls : un vec4 par case, son ECLAIREMENT appris (x ;
 				// GuRegarde du nuanceur)
 				const int32 offCum = offPts + gu.nCases * kGuR * 2 + gu.nCases;
-				pousse(gu.mn[0], gu.mn[1], gu.mn[2], gu.side);
-				pousse((float32)gu.n[0], (float32)gu.n[1], (float32)gu.n[2], gu.alpha);
-				pousse(NkTcBits(gu.cap), NkTcBits(gu.nCases), NkTcBits(offPts), NkTcBits(offCum));
+				pushed(gu.mn[0], gu.mn[1], gu.mn[2], gu.side);
+				pushed((float32)gu.n[0], (float32)gu.n[1], (float32)gu.n[2], gu.alpha);
+				pushed(NkTcBits(gu.cap), NkTcBits(gu.nCases), NkTcBits(offPts), NkTcBits(offCum));
 				// le premier mot portait 16 (les bandes, lu par personne) : il porte `fin`, les tranches le
-				// long de la normale (GuideCases::fin ; lu par GuideCaseBrute sous NK_GUIDAGE_FIN et par GuideVider)
-				pousse(NkTcBits(gu.end), NkTcBits(32), gu.mutation ? 1.f : 0.f, NkTcBits(gu.essais));
+				// long de la normale (NkGuideCases::fin ; lu par GuideCaseBrute sous NK_GUIDAGE_FIN et par GuideVider)
+				pushed(NkTcBits(gu.end), NkTcBits(32), gu.mutation ? 1.f : 0.f, NkTcBits(gu.essais));
 				for (int32 k = 0; k < gu.cap; ++k)
-					pousse(NkTcBits(gu.k1[(usize)k]), NkTcBits(gu.k2[(usize)k]), NkTcBits(gu.ci[(usize)k]), 0.f);
+					pushed(NkTcBits(gu.k1[(usize)k]), NkTcBits(gu.k2[(usize)k]), NkTcBits(gu.ci[(usize)k]), 0.f);
 				for (usize k = 0u; k < (usize)gu.nCases * (usize)kGuR; ++k) {
 					const float32 *q = &gu.pts[k * 6u];
-					pousse(q[0], q[1], q[2], 1.f);
-					pousse(q[3], q[4], q[5], 0.f);
+					pushed(q[0], q[1], q[2], 1.f);
+					pushed(q[3], q[4], q[5], 0.f);
 				}
 				for (int32 k = 0; k < gu.nCases; ++k)
-					pousse(0.f, 0.f, 0.f, 0.f); // l'eclairement appris, a zero avant la premiere iteration
+					pushed(0.f, 0.f, 0.f, 0.f); // l'eclairement appris, a zero avant la premiere iteration
 				for (usize k = 0u; k < (usize)gu.nCases * 128u; ++k)
-					pousse(0.f, 0.f, 0.f, 0.f);
+					pushed(0.f, 0.f, 0.f, 0.f);
 				p.guideCases = gu.nCases;
 				p.guideOffCumuls = offCum;
 			}
@@ -1229,8 +1229,8 @@ namespace nkentseu {
 						   "%.0f, noeuds %.0f, "
 						   "triangles %.0f, sommets %.0f, matieres et sources %.0f, cartes et le reste %.0f ms\n",
 						   (unsigned long long)p.scene.Size(), (unsigned long long)reserveScene,
-						   (unsigned long long)p.cartes.Size(), (unsigned long long)reserveTexels,
-						   (reserveScene > 0u && (p.scene.Size() > reserveScene || p.cartes.Size() > reserveTexels))
+						   (unsigned long long)p.maps.Size(), (unsigned long long)reserveTexels,
+						   (reserveScene > 0u && (p.scene.Size() > reserveScene || p.maps.Size() > reserveTexels))
 							   ? " : BORNE DEPASSEE"
 							   : "",
 						   (tE0 - tE00).ToMilliseconds(), (tE1 - tE0).ToMilliseconds(), (tE2 - tE1).ToMilliseconds(),
@@ -1241,17 +1241,17 @@ namespace nkentseu {
 		// (19/11/2026) LES SEULES LUMIERES DU PAQUET : les memes valeurs que NkTcEmpaqueter pour les
 		// sources, la table du ciel et l'ambiance, rien d'autre (voir l'en-tete).
 		bool NkTcEmpaqueterLumieres(NkTcPacket &p) {
-			Scene &g = G();
+			NkTracerScene &g = G();
 			if (!g.isReady)
 				return false;
 			p.scene.Clear();
-			p.cartes.Clear();
+			p.maps.Clear();
 			const usize nCiel =
 				(g.s.cielW > 0 && g.s.cielH > 0 && g.s.cielTable.Size() >= (usize)g.s.cielW * (usize)g.s.cielH * 3u)
 					? (usize)g.s.cielW * (usize)g.s.cielH
 					: 0u;
 			p.scene.Reserve((g.s.sources.Size() * 4u + nCiel) * 4u);
-			auto pousse = [&](float32 a, float32 b, float32 c, float32 d) {
+			auto pushed = [&](float32 a, float32 b, float32 c, float32 d) {
 				p.scene.PushBack(a);
 				p.scene.PushBack(b);
 				p.scene.PushBack(c);
@@ -1261,10 +1261,10 @@ namespace nkentseu {
 			p.nSources = (int32)g.s.sources.Size();
 			for (usize i = 0; i < g.s.sources.Size(); ++i) {
 				const NkScSource &q = g.s.sources[i];
-				pousse(q.p[0], q.p[1], q.p[2], (float32)q.type);
-				pousse(q.dir[0], q.dir[1], q.dir[2], q.cosExt);
-				pousse(q.color[0], q.color[1], q.color[2], q.intensite);
-				pousse(q.radius, q.puissance, g.cdfSources[i], 0.f);
+				pushed(q.p[0], q.p[1], q.p[2], (float32)q.type);
+				pushed(q.dir[0], q.dir[1], q.dir[2], q.cosExt);
+				pushed(q.color[0], q.color[1], q.color[2], q.intensite);
+				pushed(q.radius, q.puissance, g.cdfSources[i], 0.f);
 			}
 			p.totalPower = g.totalPower;
 			for (int32 a = 0; a < 3; ++a) {
@@ -1282,7 +1282,7 @@ namespace nkentseu {
 				p.cielW = g.s.cielW;
 				p.cielH = g.s.cielH;
 				for (usize i = 0; i < nCiel; ++i)
-					pousse(g.s.cielTable[i * 3], g.s.cielTable[i * 3 + 1], g.s.cielTable[i * 3 + 2], 0.f);
+					pushed(g.s.cielTable[i * 3], g.s.cielTable[i * 3 + 1], g.s.cielTable[i * 3 + 2], 0.f);
 			}
 			return true;
 		}
@@ -1292,7 +1292,7 @@ namespace nkentseu {
 			if (!G().isReady || !o4)
 				return false;
 			const usize n = (usize)cam.L * (usize)cam.H;
-			Buffers tb;
+			NkBuffers tb;
 			InitTampons(tb, cam.L, cam.H);
 			for (usize i = 0; i < n; ++i) {
 				for (int32 k = 0; k < 3; ++k) {
@@ -1301,7 +1301,7 @@ namespace nkentseu {
 					tb.nrm[i * 3 + (usize)k] = o4[(2 * n + i) * 4 + (usize)k];
 				}
 				tb.z[i] = o4[(3 * n + i) * 4];
-				tb.lum2[i] = o4[(3 * n + i) * 4 + 1];
+				tb.luminance2[i] = o4[(3 * n + i) * 4 + 1];
 				// (13/11) la part directe (.w des trois premieres sections), le nombre d'echantillons du pixel et le
 				// carre de la luminance indirecte (quatrieme section, z et w) -- 0 dans les nuanceurs d'avant
 				tb.dir[i * 3] = o4[i * 4 + 3];
@@ -1312,7 +1312,7 @@ namespace nkentseu {
 			}
 			tb.spp = spp;
 			gNonFinis = 0;
-			gNoeuds = 0;
+			gNodes = 0;
 			gTriangles = 0;
 			return Finaliser(cam, r, png, tb, msRender, rays, "carte graphique", stats);
 		}
@@ -1330,7 +1330,7 @@ namespace nkentseu {
 			return ok;
 		}
 
-		void NkTcOublierHistorique() {
+		void NkTcForgetHistory() {
 			FinishBackgroundEnd(); // (24/11/2026, film-final-maison) une liste neuve : la fin d'image en fond de
 								   // l'ancienne est finie
 			Hist().valid = false;
@@ -1349,51 +1349,51 @@ namespace nkentseu {
 		// : la couleur MOYENNE de l'historique recu par un pixel de B est celle du point qu'il voit (ecart < 2 %) ; au
 		// moins 90 % des pixels de sol vus par les deux recoivent un historique ; AUCUN pixel du sol cache en A n'en
 		// recoit. NK_TRACEUR_TEMPOREL_MUTATION=1 (le meme pixel, sans reprojection) : l'ecart depasse 2 %.
-		int32 NkTcBancTemporel() {
-			auto texture = [](V3 X) -> float32 {
+		int32 NkTcTemporalBench() {
+			auto texture = [](NkTracerV3 X) -> float32 {
 				// Texture de la scène d'essai.
 				return 1.f + 0.5f * math::NkSin(4.f * X.x) * math::NkSin(4.f * X.z);
 			};
 			// le premier impact d'un rayon : le plateau (x 0,4..1,0 ; z -0,3..0,3 ; y 0,5) si `plateau`, sinon le sol
-			auto impact = [](V3 o, V3 d, bool plateau, float32 &t, bool &onPlateau) -> bool {
-				onPlateau = false;
+			auto impact = [](NkTracerV3 o, NkTracerV3 d, bool tray, float32 &t, bool &onTray) -> bool {
+				onTray = false;
 				if (d.y >= -1e-6f)
 					return false;
-				if (plateau) {
+				if (tray) {
 					const float32 tp = (0.5f - o.y) / d.y;
-					const V3 P = o + d * tp;
+					const NkTracerV3 P = o + d * tp;
 					if (tp > 0.f && P.x >= 0.4f && P.x <= 1.f && P.z >= -0.3f && P.z <= 0.3f) {
 						t = tp;
-						onPlateau = true;
+						onTray = true;
 						return true;
 					}
 				}
 				t = -o.y / d.y;
 				return t > 0.f;
 			};
-			auto fill = [&](const NkTcCamera &cam, bool plateau, Buffers &tb) {
+			auto fill = [&](const NkTcCamera &cam, bool tray, NkBuffers &tb) {
 				InitTampons(tb, cam.L, cam.H);
-				const CameraFrame c = Repere(cam);
+				const NkTracerCameraFrame c = Frame(cam);
 				const float32 nbE = 4.f; // quatre echantillons « parfaits » par pixel
 				for (int32 y = 0; y < cam.H; ++y)
 					for (int32 x = 0; x < cam.L; ++x) {
 						const usize i = (usize)y * (usize)cam.L + (usize)x;
-						const V3 d = PixelRadius(c, (float32)x, (float32)y);
+						const NkTracerV3 d = PixelRadius(c, (float32)x, (float32)y);
 						float32 t = 0.f;
 						bool overP = false;
 						tb.nb[i] = nbE;
-						if (!impact(c.oeil, d, plateau, t, overP)) {
+						if (!impact(c.eye, d, tray, t, overP)) {
 							tb.z[i] = 1e4f * nbE;
 							continue;
 						}
-						const float32 f = overP ? 3.f : texture(c.oeil + d * t);
+						const float32 f = overP ? 3.f : texture(c.eye + d * t);
 						for (int32 k = 0; k < 3; ++k) {
 							tb.sum[i * 3 + (usize)k] = f * nbE;
 							tb.alb[i * 3 + (usize)k] = 0.5f * nbE;
 						}
 						tb.nrm[i * 3 + 1] = nbE;
 						tb.z[i] = t * nbE;
-						tb.lum2[i] = f * f * nbE;
+						tb.luminance2[i] = f * f * nbE;
 					}
 				tb.spp = 4;
 			};
@@ -1401,46 +1401,46 @@ namespace nkentseu {
 			a.L = b.L = 200;
 			a.H = b.H = 150;
 			a.focaleMM = b.focaleMM = 35.f;
-			a.oeil[0] = 0.f, a.oeil[1] = 3.f, a.oeil[2] = 4.f;
+			a.eye[0] = 0.f, a.eye[1] = 3.f, a.eye[2] = 4.f;
 			a.target[0] = 0.4f, a.target[1] = 0.f, a.target[2] = 0.f;
-			b.oeil[0] = 0.3f, b.oeil[1] = 3.f, b.oeil[2] = 3.85f;
+			b.eye[0] = 0.3f, b.eye[1] = 3.f, b.eye[2] = 3.85f;
 			b.target[0] = 0.6f, b.target[1] = 0.f, b.target[2] = 0.f;
-			Buffers ha, cb;
+			NkBuffers ha, cb;
 			fill(a, true, ha);
 			fill(b, false, cb);
-			const Buffers before = cb;
+			const NkBuffers before = cb;
 			static const char *sMut = env::GetEnvVar("NK_TRACEUR_TEMPOREL_MUTATION");
 			const bool mutation = sMut && sMut[0] == '1';
-			const TemporalSummary bil = BlendHistory(b, ha, a, 0.8f, mutation, cb);
+			const NkTemporalSummary bil = BlendHistory(b, ha, a, 0.8f, mutation, cb);
 			// le verdict, pixel par pixel de B
-			const CameraFrame rb = Repere(b), ra = Repere(a);
+			const NkTracerCameraFrame rb = Frame(b), ra = Frame(a);
 			float64 deviation = 0.0;
 			int32 nRecus = 0, nCommuns = 0, nCommunsRecus = 0, nCachesRecus = 0, nCaches = 0;
 			for (int32 y = 0; y < b.H; ++y)
 				for (int32 x = 0; x < b.L; ++x) {
 					const usize i = (usize)y * (usize)b.L + (usize)x;
-					const V3 d = PixelRadius(rb, (float32)x, (float32)y);
+					const NkTracerV3 d = PixelRadius(rb, (float32)x, (float32)y);
 					float32 t = 0.f;
 					bool overP = false;
-					if (!impact(rb.oeil, d, false, t, overP))
+					if (!impact(rb.eye, d, false, t, overP))
 						continue;
-					const V3 X = rb.oeil + d * t;
+					const NkTracerV3 X = rb.eye + d * t;
 					// vu par A ? dans son champ, et le plateau devant ?
-					const V3 v = X - ra.oeil;
+					const NkTracerV3 v = X - ra.eye;
 					const float32 zf = Dot(v, ra.fw);
 					const float32 u = Dot(v, ra.rt) / (zf * ra.th * ra.asp), w = Dot(v, ra.up) / (zf * ra.th);
 					const bool insideA = zf > 0.f && u > -0.98f && u < 0.98f && w > -0.98f && w < 0.98f;
 					float32 ta = 0.f;
 					bool cacheA = false;
-					(void)impact(ra.oeil, Norm(v), true, ta, cacheA);
+					(void)impact(ra.eye, Norm(v), true, ta, cacheA);
 					const float32 recu = cb.nb[i] - before.nb[i];
 					if (insideA && cacheA) {
 						// une marge de DEUX pixels de A autour du bord du plateau : le filtre bilineaire porte a un
 						// pixel, l'arrondi de la reprojection a un de plus. (17/11, 1re course : marge d'un pixel, 3 cm
 						// : 3 pixels sur 161 de ce liseré recevaient leur voisin du sol, a moins d'un pixel du bord.)
-						const float32 marge = 2.f * (2.f * ra.th / (float32)a.H) * ta;
-						const V3 P = ra.oeil + Norm(v) * ta;
-						if (P.x > 0.4f + marge && P.x < 1.f - marge && P.z > -0.3f + marge && P.z < 0.3f - marge) {
+						const float32 margin = 2.f * (2.f * ra.th / (float32)a.H) * ta;
+						const NkTracerV3 P = ra.eye + Norm(v) * ta;
+						if (P.x > 0.4f + margin && P.x < 1.f - margin && P.z > -0.3f + margin && P.z < 0.3f - margin) {
 							++nCaches;
 							if (recu > 0.f)
 								++nCachesRecus;

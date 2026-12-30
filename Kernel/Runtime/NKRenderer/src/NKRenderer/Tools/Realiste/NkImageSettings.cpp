@@ -24,14 +24,14 @@ namespace nkentseu {
 	namespace renderer {
 		namespace {
 			/// NK_IMAGE_COMMUNE_MUTATION=<etape> : la contre-epreuve du banc
-			bool Mute(const char *etape) {
+			bool Mute(const char *step) {
 				const char *m = env::GetEnvVar("NK_IMAGE_COMMUNE_MUTATION");
 				if (!m)
 					return false;
 				usize i = 0;
-				for (; m[i] && m[i] == etape[i]; ++i) {
+				for (; m[i] && m[i] == step[i]; ++i) {
 				}
-				return m[i] == 0 && etape[i] == 0;
+				return m[i] == 0 && step[i] == 0;
 			}
 
 			float32 Bound(float32 v, float32 bas, float32 top) {
@@ -69,147 +69,147 @@ namespace nkentseu {
 
 			template <typename F, typename E> void Enumere(F &f, const char *name, E &e) {
 				int32 v = (int32)e;
-				f.Entier(name, v);
+				f.Integer(name, v);
 				e = (E)v;
 			}
 
-			template <typename F> void Entier32(F &f, const char *name, uint32 &u) {
+			template <typename F> void Integer32(F &f, const char *name, uint32 &u) {
 				int32 v = (int32)u;
-				f.Entier(name, v);
+				f.Integer(name, v);
 				u = (uint32)(v < 0 ? 0 : v);
 			}
 
 			template <typename F> void ImageFields(NkRrImageSettings &d, F &f) {
 				NkSkyParams &c = d.ciel;
 				Enumere(f, "ciel.modele", c.model);
-				f.Reels("ciel.haut", &c.skyTop.x, 3);
-				f.Reels("ciel.horizon", &c.horizon.x, 3);
-				f.Reels("ciel.sol", &c.ground.x, 3);
-				f.Reels("ciel.soleil_direction", &c.sunDirection.x, 3);
-				f.Reels("ciel.trouble", &c.turbidity, 1);
-				f.Oui("ciel.disque_du_soleil", c.sunDisc);
-				f.Reels("ciel.soleil_force", &c.sunIntensity, 1);
-				f.Reels("ciel.soleil_couleur", &c.sunColor.x, 3);
-				f.Oui("ciel.nuages", c.clouds);
-				f.Reels("ciel.nuages_couverture", &c.cloudCoverage, 1);
-				f.Reels("ciel.nuages_densite", &c.cloudDensity, 1);
-				f.Reels("ciel.nuages_echelle", &c.cloudScale, 1);
-				f.Reels("ciel.nuages_couleur", &c.cloudColor.x, 3);
-				f.Reels("ciel.nuages_vitesse", &c.cloudSpeed, 1);
-				f.Reels("ciel.etoiles", &c.starIntensity, 1);
-				f.Reels("ciel.etoiles_densite", &c.starDensity, 1);
-				f.Reels("ciel.etoile_temperature", &c.alienTempK, 1);
-				f.Reels("ciel.echelle_stockage", &c.storageScale, 1);
-				f.Oui("ciel.sol_eclaire", c.solEclaire);
-				f.Reels("ciel.sol_eclairement_soleil", &c.solEclairementSoleil, 1);
-				f.Reels("ciel.rotation", &c.starRotation, 1);
-				f.Reels("ciel.etoiles_filantes", &c.shootingRate, 1);
-				f.Entier("ciel.lunes", c.moonCount);
+				f.Floats("ciel.haut", &c.skyTop.x, 3);
+				f.Floats("ciel.horizon", &c.horizon.x, 3);
+				f.Floats("ciel.sol", &c.ground.x, 3);
+				f.Floats("ciel.soleil_direction", &c.sunDirection.x, 3);
+				f.Floats("ciel.trouble", &c.turbidity, 1);
+				f.Yes("ciel.disque_du_soleil", c.sunDisc);
+				f.Floats("ciel.soleil_force", &c.sunIntensity, 1);
+				f.Floats("ciel.soleil_couleur", &c.sunColor.x, 3);
+				f.Yes("ciel.nuages", c.clouds);
+				f.Floats("ciel.nuages_couverture", &c.cloudCoverage, 1);
+				f.Floats("ciel.nuages_densite", &c.cloudDensity, 1);
+				f.Floats("ciel.nuages_echelle", &c.cloudScale, 1);
+				f.Floats("ciel.nuages_couleur", &c.cloudColor.x, 3);
+				f.Floats("ciel.nuages_vitesse", &c.cloudSpeed, 1);
+				f.Floats("ciel.etoiles", &c.starIntensity, 1);
+				f.Floats("ciel.etoiles_densite", &c.starDensity, 1);
+				f.Floats("ciel.etoile_temperature", &c.alienTempK, 1);
+				f.Floats("ciel.echelle_stockage", &c.storageScale, 1);
+				f.Yes("ciel.sol_eclaire", c.solEclaire);
+				f.Floats("ciel.sol_eclairement_soleil", &c.solEclairementSoleil, 1);
+				f.Floats("ciel.rotation", &c.starRotation, 1);
+				f.Floats("ciel.etoiles_filantes", &c.shootingRate, 1);
+				f.Integer("ciel.lunes", c.moonCount);
 				static const char *const kLune[NkSkyParams::kMaxMoons][6] = {
 					{"lune1.direction", "lune1.taille", "lune1.couleur", "lune1.eclat", "lune1.phase_manuelle",
 					 "lune1.phase"},
 					{"lune2.direction", "lune2.taille", "lune2.couleur", "lune2.eclat", "lune2.phase_manuelle",
 					 "lune2.phase"}};
 				for (int32 m = 0; m < NkSkyParams::kMaxMoons; ++m) {
-					f.Reels(kLune[m][0], &c.moons[m].direction.x, 3);
-					f.Reels(kLune[m][1], &c.moons[m].angularSize, 1);
-					f.Reels(kLune[m][2], &c.moons[m].color.x, 3);
-					f.Reels(kLune[m][3], &c.moons[m].brightness, 1);
-					f.Oui(kLune[m][4], c.moons[m].manualPhase);
-					f.Reels(kLune[m][5], &c.moons[m].phase, 1);
+					f.Floats(kLune[m][0], &c.moons[m].direction.x, 3);
+					f.Floats(kLune[m][1], &c.moons[m].angularSize, 1);
+					f.Floats(kLune[m][2], &c.moons[m].color.x, 3);
+					f.Floats(kLune[m][3], &c.moons[m].brightness, 1);
+					f.Yes(kLune[m][4], c.moons[m].manualPhase);
+					f.Floats(kLune[m][5], &c.moons[m].phase, 1);
 				}
-				f.Oui("ciel.visible", d.cielVisible);
-				f.Reels("ciel.force", &d.cielForce, 1);
-				f.Reels("fond", d.background, 3);
-				f.Oui("soleil.eclaire", d.soleilEclaire);
-				f.Oui("ambiance.du_ciel", d.ibl);
-				f.Reels("ambiance.force", &d.iblForce, 1);
-				f.Reels("ambiance.teinte", d.iblTeinte, 3);
-				f.Reels("ombres.biais_normal", &d.ombres.biaisNormal, 1);
-				f.Reels("ombres.biais_pente", &d.ombres.biaisPente, 1);
-				f.Reels("ombres.douceur", &d.ombres.douceur, 1);
-				f.Entier("ombres.qualite", d.ombres.qualite);
-				Entier32(f, "ombres.cascades", d.ombres.cascades);
-				Entier32(f, "ombres.tuile", d.ombres.tile);
-				f.Oui("ombres.ajustee_aux_porteurs", d.ombres.ajusteeAuxPorteurs);
-				f.Oui("ombres.ajustement_serre", d.ombres.ajustementSerre);
-				f.Oui("ombres.bornes", d.ombres.bornes);
-				f.Reels("ombres.bornes_min", d.ombres.mn, 3);
-				f.Reels("ombres.bornes_max", d.ombres.mx, 3);
-				f.Oui("brume.active", d.brume.active);
-				f.Reels("brume.couleur", d.brume.color, 3);
-				f.Reels("brume.densite", &d.brume.densite, 1);
-				f.Reels("brume.debut", &d.brume.begin, 1);
-				f.Reels("brume.fin", &d.brume.end, 1);
-				f.Reels("brume.base", &d.brume.base, 1);
-				f.Reels("brume.epaisseur", &d.brume.epaisseur, 1);
-				f.Reels("brume.souffle", &d.brume.souffle, 1);
-				f.Reels("brume.vitesse", &d.brume.vitesse, 1);
+				f.Yes("ciel.visible", d.cielVisible);
+				f.Floats("ciel.force", &d.cielForce, 1);
+				f.Floats("fond", d.background, 3);
+				f.Yes("soleil.eclaire", d.soleilEclaire);
+				f.Yes("ambiance.du_ciel", d.ibl);
+				f.Floats("ambiance.force", &d.iblForce, 1);
+				f.Floats("ambiance.teinte", d.iblTint, 3);
+				f.Floats("ombres.biais_normal", &d.shadows.biaisNormal, 1);
+				f.Floats("ombres.biais_pente", &d.shadows.biaisPente, 1);
+				f.Floats("ombres.douceur", &d.shadows.douceur, 1);
+				f.Integer("ombres.qualite", d.shadows.quality);
+				Integer32(f, "ombres.cascades", d.shadows.cascades);
+				Integer32(f, "ombres.tuile", d.shadows.tile);
+				f.Yes("ombres.ajustee_aux_porteurs", d.shadows.fittedToCasters);
+				f.Yes("ombres.ajustement_serre", d.shadows.tightFit);
+				f.Yes("ombres.bornes", d.shadows.bornes);
+				f.Floats("ombres.bornes_min", d.shadows.mn, 3);
+				f.Floats("ombres.bornes_max", d.shadows.mx, 3);
+				f.Yes("brume.active", d.brume.active);
+				f.Floats("brume.couleur", d.brume.color, 3);
+				f.Floats("brume.densite", &d.brume.density, 1);
+				f.Floats("brume.debut", &d.brume.begin, 1);
+				f.Floats("brume.fin", &d.brume.end, 1);
+				f.Floats("brume.base", &d.brume.base, 1);
+				f.Floats("brume.epaisseur", &d.brume.thickness, 1);
+				f.Floats("brume.souffle", &d.brume.souffle, 1);
+				f.Floats("brume.vitesse", &d.brume.speed, 1);
 				NkPostConfig &p = d.post;
-				f.Oui("image.rendu_des_tons", p.toneMapping);
-				f.Oui("image.aces", p.aces);
-				f.Reels("image.exposition", &p.exposure, 1);
-				f.Reels("image.gamma", &p.gamma, 1);
-				f.Reels("image.plafond_hdr", &p.hdrSafetyClamp, 1);
-				f.Oui("halo.actif", p.bloom);
-				f.Reels("halo.seuil", &p.bloomThreshold, 1);
-				f.Reels("halo.force", &p.bloomStrength, 1);
-				Entier32(f, "halo.passes", p.bloomPasses);
-				f.Reels("halo.rayon_traceur", &p.tracerBloomRadius, 1);
-				f.Oui("occlusion.active", p.ssao);
-				f.Reels("occlusion.rayon", &p.ssaoRadius, 1);
-				f.Reels("occlusion.biais", &p.ssaoBias, 1);
-				f.Reels("occlusion.force", &p.ssaoIntensity, 1);
-				Entier32(f, "occlusion.echantillons", p.ssaoSamples);
-				f.Oui("occlusion.centre_texel", p.ssaoCentreTexel);
-				f.Oui("occlusion.hbao", p.hbao);
+				f.Yes("image.rendu_des_tons", p.toneMapping);
+				f.Yes("image.aces", p.aces);
+				f.Floats("image.exposition", &p.exposure, 1);
+				f.Floats("image.gamma", &p.gamma, 1);
+				f.Floats("image.plafond_hdr", &p.hdrSafetyClamp, 1);
+				f.Yes("halo.actif", p.bloom);
+				f.Floats("halo.seuil", &p.bloomThreshold, 1);
+				f.Floats("halo.force", &p.bloomStrength, 1);
+				Integer32(f, "halo.passes", p.bloomPasses);
+				f.Floats("halo.rayon_traceur", &p.tracerBloomRadius, 1);
+				f.Yes("occlusion.active", p.ssao);
+				f.Floats("occlusion.rayon", &p.ssaoRadius, 1);
+				f.Floats("occlusion.biais", &p.ssaoBias, 1);
+				f.Floats("occlusion.force", &p.ssaoIntensity, 1);
+				Integer32(f, "occlusion.echantillons", p.ssaoSamples);
+				f.Yes("occlusion.centre_texel", p.ssaoCenterTexel);
+				f.Yes("occlusion.hbao", p.hbao);
 				// (22/12/2026) l'ombre de contact (NkPostConfig::contact) ; absente du fichier : le defaut commun
-				f.Oui("occlusion.contact", p.contact);
-				f.Reels("occlusion.contact_rayon", &p.contactRadius, 1);
-				f.Reels("occlusion.contact_biais", &p.contactBiais, 1);
-				f.Reels("occlusion.contact_force", &p.contactForce, 1);
-				f.Oui("champ.actif", p.dof);
-				f.Reels("champ.distance", &p.dofFocusDist, 1);
-				f.Reels("champ.ouverture", &p.dofAperture, 1);
-				f.Oui("flou.actif", p.motionBlur);
-				f.Reels("flou.obturateur", &p.motionBlurShutter, 1);
-				f.Oui("lissage.fxaa", p.fxaa);
-				f.Oui("lissage.taa", p.taa);
-				f.Entier("lissage.taa_variantes", p.taaVariants);
-				f.Oui("etalonnage.actif", p.colorGrading);
-				f.Reels("etalonnage.contraste", &p.contrast, 1);
-				f.Reels("etalonnage.saturation", &p.saturation, 1);
+				f.Yes("occlusion.contact", p.contact);
+				f.Floats("occlusion.contact_rayon", &p.contactRadius, 1);
+				f.Floats("occlusion.contact_biais", &p.contactBiais, 1);
+				f.Floats("occlusion.contact_force", &p.contactForce, 1);
+				f.Yes("champ.actif", p.dof);
+				f.Floats("champ.distance", &p.dofFocusDist, 1);
+				f.Floats("champ.ouverture", &p.dofAperture, 1);
+				f.Yes("flou.actif", p.motionBlur);
+				f.Floats("flou.obturateur", &p.motionBlurShutter, 1);
+				f.Yes("lissage.fxaa", p.fxaa);
+				f.Yes("lissage.taa", p.taa);
+				f.Integer("lissage.taa_variantes", p.taaVariants);
+				f.Yes("etalonnage.actif", p.colorGrading);
+				f.Floats("etalonnage.contraste", &p.contrast, 1);
+				f.Floats("etalonnage.saturation", &p.saturation, 1);
 				Enumere(f, "etalonnage.style", p.renderLook);
 				Enumere(f, "etalonnage.courbe", p.curve);
-				f.Reels("etalonnage.table_force", &p.lutStrength, 1);
-				Entier32(f, "etalonnage.table_taille", p.lutSize);
-				f.Reels("exposition.automatique", &p.autoExposureStrength, 1);
-				f.Reels("exposition.cle", &p.autoExposureKey, 1);
-				f.Reels("exposition.vitesse", &p.autoExposureSpeed, 1);
-				f.Reels("exposition.luminance_min", &p.autoExposureMinLuma, 1);
-				f.Reels("exposition.luminance_max", &p.autoExposureMaxLuma, 1);
-				f.Reels("exposition.min", &p.autoExposureMinExp, 1);
-				f.Reels("exposition.max", &p.autoExposureMaxExp, 1);
-				f.Reels("exposition.tolerance", &p.autoExposureToleranceIL, 1);
-				f.Reels("exposition.arret", &p.autoExposureArretIL, 1);
-				f.Oui("reflets_ecran.actifs", p.ssr);
-				f.Oui("reflets_ecran.basculables", p.ssrBasculable);
-				f.Oui("vignette.active", p.vignette);
-				f.Reels("vignette.force", &p.vignetteIntens, 1);
-				f.Oui("grain.actif", p.filmGrain);
-				f.Reels("grain.force", &p.filmGrainStr, 1);
-				f.Reels("nettete", &p.nettete, 1);
-				f.Reels("exposition_locale.force", &d.expoLocaleForce, 1);
-				f.Reels("exposition_locale.hautes", &d.expoLocaleHautes, 1);
-				f.Reels("exposition_locale.ombres", &d.expoLocaleOmbres, 1);
-				f.Oui("matieres.reflet_f0", d.refletF0);
-				f.Oui("matieres.table_du_traceur", d.tracerBrdfTable);
+				f.Floats("etalonnage.table_force", &p.lutStrength, 1);
+				Integer32(f, "etalonnage.table_taille", p.lutSize);
+				f.Floats("exposition.automatique", &p.autoExposureStrength, 1);
+				f.Floats("exposition.cle", &p.autoExposureKey, 1);
+				f.Floats("exposition.vitesse", &p.autoExposureSpeed, 1);
+				f.Floats("exposition.luminance_min", &p.autoExposureMinLuma, 1);
+				f.Floats("exposition.luminance_max", &p.autoExposureMaxLuma, 1);
+				f.Floats("exposition.min", &p.autoExposureMinExp, 1);
+				f.Floats("exposition.max", &p.autoExposureMaxExp, 1);
+				f.Floats("exposition.tolerance", &p.autoExposureToleranceIL, 1);
+				f.Floats("exposition.arret", &p.autoExposureEvStop, 1);
+				f.Yes("reflets_ecran.actifs", p.ssr);
+				f.Yes("reflets_ecran.basculables", p.ssrBasculable);
+				f.Yes("vignette.active", p.vignette);
+				f.Floats("vignette.force", &p.vignetteIntensity, 1);
+				f.Yes("grain.actif", p.filmGrain);
+				f.Floats("grain.force", &p.filmGrainStr, 1);
+				f.Floats("nettete", &p.sharpness, 1);
+				f.Floats("exposition_locale.force", &d.expoLocaleForce, 1);
+				f.Floats("exposition_locale.hautes", &d.expoLocaleHautes, 1);
+				f.Floats("exposition_locale.ombres", &d.localExposureShadows, 1);
+				f.Yes("matieres.reflet_f0", d.reflectionF0);
+				f.Yes("matieres.table_du_traceur", d.tracerBrdfTable);
 			}
 
-			struct Writer {
+			struct NkSettingsWriter {
 					NkString text;
 
-					void Reels(const char *name, float32 *v, int32 n) {
+					void Floats(const char *name, float32 *v, int32 n) {
 						char l[240];
 						int32 k = NkSnprintf(l, sizeof(l), "%s", name);
 						for (int32 i = 0; i < n; ++i)
@@ -220,20 +220,20 @@ namespace nkentseu {
 						text += l;
 					}
 
-					void Entier(const char *name, int32 &v) {
+					void Integer(const char *name, int32 &v) {
 						char l[120];
 						(void)NkSnprintf(l, sizeof(l), "%s %d\n", name, (int)v);
 						text += l;
 					}
 
-					void Oui(const char *name, bool &v) {
+					void Yes(const char *name, bool &v) {
 						int32 e = v ? 1 : 0;
-						Entier(name, e);
+						Integer(name, e);
 					}
 			};
 
 			/// une ligne du fichier : le nom, trois nombres au plus, leurs bits s'ils y sont
-			struct Line {
+			struct NkSettingsLine {
 					char name[48] = {0};
 					float32 v[3] = {0.f, 0.f, 0.f};
 					uint32 bits[3] = {0u, 0u, 0u};
@@ -241,11 +241,11 @@ namespace nkentseu {
 					bool socket = false;
 			};
 
-			struct Reader {
-					NkVector<Line> lines;
-					int32 posees = 0;
+			struct NkSettingsReader {
+					NkVector<NkSettingsLine> lines;
+					int32 placedCount = 0;
 
-					Line *Find(const char *name) {
+					NkSettingsLine *Find(const char *name) {
 						for (usize i = 0; i < lines.Size(); ++i) {
 							const char *a = lines[i].name, *b = name;
 							while (*a && *a == *b)
@@ -256,12 +256,12 @@ namespace nkentseu {
 						return nullptr;
 					}
 
-					void Reels(const char *name, float32 *v, int32 n) {
-						Line *l = Find(name);
+					void Floats(const char *name, float32 *v, int32 n) {
+						NkSettingsLine *l = Find(name);
 						if (!l || l->n < n)
 							return; // absente ou incomplete : la valeur par defaut
 						l->socket = true;
-						++posees;
+						++placedCount;
 						for (int32 i = 0; i < n; ++i) {
 							const float32 exact = RealOf(l->bits[i]);
 							const float32 tol = 1e-5f * math::NkAbs(l->v[i]) + 1e-8f;
@@ -271,64 +271,64 @@ namespace nkentseu {
 						}
 					}
 
-					void Entier(const char *name, int32 &v) {
-						Line *l = Find(name);
+					void Integer(const char *name, int32 &v) {
+						NkSettingsLine *l = Find(name);
 						if (!l || l->n < 1)
 							return;
 						l->socket = true;
-						++posees;
+						++placedCount;
 						v = (int32)(l->v[0] < 0.f ? l->v[0] - 0.5f : l->v[0] + 0.5f);
 					}
 
-					void Oui(const char *name, bool &v) {
+					void Yes(const char *name, bool &v) {
 						int32 e = v ? 1 : 0;
-						Entier(name, e);
+						Integer(name, e);
 						v = e != 0;
 					}
 			};
 
 			/// la comparaison : `a` se deroule, puis `b` contre lui
-			struct BitCollector {
+			struct NkBitCollector {
 					NkVector<uint32> bits;
 
-					void Reels(const char *, float32 *v, int32 n) {
+					void Floats(const char *, float32 *v, int32 n) {
 						for (int32 i = 0; i < n; ++i)
 							bits.PushBack(BitsDe(v[i]));
 					}
 
-					void Entier(const char *, int32 &v) {
+					void Integer(const char *, int32 &v) {
 						bits.PushBack((uint32)v);
 					}
 
-					void Oui(const char *, bool &v) {
+					void Yes(const char *, bool &v) {
 						bits.PushBack(v ? 1u : 0u);
 					}
 			};
 
 			/// le banc : une valeur differente du defaut dans CHAQUE champ
-			struct Scrambler {
+			struct NkScrambler {
 					int32 k = 0;
 
-					void Reels(const char *, float32 *v, int32 n) {
+					void Floats(const char *, float32 *v, int32 n) {
 						for (int32 i = 0; i < n; ++i)
 							v[i] = 0.1234567f + 0.0371f * (float32)(++k);
 					}
 
-					void Entier(const char *, int32 &v) {
+					void Integer(const char *, int32 &v) {
 						++k;
 						v = v == 1 ? 2 : 1;
 					}
 
-					void Oui(const char *, bool &v) {
+					void Yes(const char *, bool &v) {
 						++k;
 						v = !v;
 					}
 			};
 
-			void ReadLines(const NkString &t, Reader &r) {
+			void ReadLines(const NkString &t, NkSettingsReader &r) {
 				const char *p = t.CStr();
 				while (*p) {
-					Line l;
+					NkSettingsLine l;
 					usize k = 0;
 					while (*p == ' ' || *p == '\t')
 						++p;
@@ -404,7 +404,7 @@ namespace nkentseu {
 			cfg.shadow.cascadeCount = 1;
 			cfg.Enable(NK_SubsystemFlags_Offscreen);
 			cfg.postProcess.ssao = false;
-			cfg.postProcess.ssaoCentreTexel = true;
+			cfg.postProcess.ssaoCenterTexel = true;
 			// (22/12/2026) l'ombre de contact sous les objets poses (NkPostConfig::contact) : la SSAO a petit
 			// rayon, la SSAO restant eteinte ; NK_OMBRE_CONTACT=0 : l'avant, au bit
 			cfg.postProcess.contact = true;
@@ -435,18 +435,18 @@ namespace nkentseu {
 			p.contactRadius = Bound(p.contactRadius, 0.05f, 1.f); // une ombre de CONTACT : un metre au plus
 			p.contactBiais = Bound(p.contactBiais, 0.f, 0.2f);
 			p.contactForce = Bound(p.contactForce, 0.f, 8.f);
-			p.vignetteIntens = Bound(p.vignetteIntens, 0.f, 1.f);
+			p.vignetteIntensity = Bound(p.vignetteIntensity, 0.f, 1.f);
 			p.autoExposureStrength = Bound(p.autoExposureStrength, 0.f, 1.f);
 			p.autoExposureKey = Bound(p.autoExposureKey, 0.01f, 1.f);
 			p.autoExposureSpeed = Bound(p.autoExposureSpeed, 0.f, 20.f);
 			p.autoExposureMinExp = p.autoExposureMinExp < 1e-5f ? 1e-5f : p.autoExposureMinExp;
 			p.autoExposureMaxExp =
 				p.autoExposureMaxExp < p.autoExposureMinExp ? p.autoExposureMinExp : p.autoExposureMaxExp;
-			d.ombres.biaisNormal = Bound(d.ombres.biaisNormal, 0.f, 8.f);
-			d.ombres.biaisPente = Bound(d.ombres.biaisPente, 0.f, 0.05f);
-			d.ombres.douceur = Bound(d.ombres.douceur, 0.f, 0.05f);
-			d.ombres.qualite = d.ombres.qualite < 0 ? 0 : (d.ombres.qualite > 4 ? 4 : d.ombres.qualite);
-			d.ombres.cascades = d.ombres.cascades < 1u ? 1u : (d.ombres.cascades > 4u ? 4u : d.ombres.cascades);
+			d.shadows.biaisNormal = Bound(d.shadows.biaisNormal, 0.f, 8.f);
+			d.shadows.biaisPente = Bound(d.shadows.biaisPente, 0.f, 0.05f);
+			d.shadows.douceur = Bound(d.shadows.douceur, 0.f, 0.05f);
+			d.shadows.quality = d.shadows.quality < 0 ? 0 : (d.shadows.quality > 4 ? 4 : d.shadows.quality);
+			d.shadows.cascades = d.shadows.cascades < 1u ? 1u : (d.shadows.cascades > 4u ? 4u : d.shadows.cascades);
 			d.iblForce = Bound(d.iblForce, 0.f, 2.f);
 			d.cielForce = Bound(d.cielForce, 0.f, 10.f);
 			d.ciel.turbidity = Bound(d.ciel.turbidity, 1.f, 10.f);
@@ -454,10 +454,10 @@ namespace nkentseu {
 			d.ciel.storageScale = d.ciel.storageScale > 0.f ? d.ciel.storageScale : 1.f;
 		}
 
-		bool NkRrImageAppliquer(NkRenderer *r, const NkRrImageSettings &demandee, uint32 parts) {
+		bool NkRrImageApply(NkRenderer *r, const NkRrImageSettings &requested, uint32 parts) {
 			if (!r)
 				return false;
-			NkRrImageSettings d = demandee;
+			NkRrImageSettings d = requested;
 			NkRrImageClamp(d);
 			NkRender3D *r3 = r->GetRender3D();
 			if (parts & NK_RrImagePart_Post)
@@ -465,30 +465,30 @@ namespace nkentseu {
 			if (parts & NK_RrImagePart_Shadows)
 				if (auto *sh = r->GetShadow()) {
 					auto &c = sh->GetConfig();
-					c.normalBias = d.ombres.biaisNormal;
-					c.shadowBias = d.ombres.biaisPente;
-					c.softness = d.ombres.douceur;
-					c.quality = (NkVSMShadowQuality)d.ombres.qualite;
-					c.numCascades = d.ombres.cascades;
-					c.cascadeBaseTile = d.ombres.tile;
-					c.autoFitDirectional = d.ombres.ajusteeAuxPorteurs;
-					c.autoFitSerre = d.ombres.ajustementSerre;
-					c.autoFitBornes = d.ombres.bornes;
-					if (d.ombres.bornes) {
-						c.autoFitMin = {d.ombres.mn[0], d.ombres.mn[1], d.ombres.mn[2]};
-						c.autoFitMax = {d.ombres.mx[0], d.ombres.mx[1], d.ombres.mx[2]};
+					c.normalBias = d.shadows.biaisNormal;
+					c.shadowBias = d.shadows.biaisPente;
+					c.softness = d.shadows.douceur;
+					c.quality = (NkVSMShadowQuality)d.shadows.quality;
+					c.numCascades = d.shadows.cascades;
+					c.cascadeBaseTile = d.shadows.tile;
+					c.autoFitDirectional = d.shadows.fittedToCasters;
+					c.tightAutoFit = d.shadows.tightFit;
+					c.autoFitBornes = d.shadows.bornes;
+					if (d.shadows.bornes) {
+						c.autoFitMin = {d.shadows.mn[0], d.shadows.mn[1], d.shadows.mn[2]};
+						c.autoFitMax = {d.shadows.mx[0], d.shadows.mx[1], d.shadows.mx[2]};
 					}
 				}
 			if ((parts & NK_RrImagePart_Ambiance) && r3) {
 				r3->SetIBLUseEnv(d.ibl);
-				r3->SetIBLColor({d.iblTeinte[0], d.iblTeinte[1], d.iblTeinte[2]});
+				r3->SetIBLColor({d.iblTint[0], d.iblTint[1], d.iblTint[2]});
 				r3->SetIBLStrength(d.iblForce);
 				if (r3->IsSkyboxEnabled() != d.cielVisible)
 					r3->SetSkyboxEnabled(d.cielVisible);
 				r3->SetSkyIntensity(d.cielForce);
 			}
 			if ((parts & NK_RrImagePart_Materials) && r3) {
-				r3->SetReflectionWeightF0(d.refletF0);
+				r3->SetReflectionWeightF0(d.reflectionF0);
 				r3->SetTracerBrdfTable(d.tracerBrdfTable);
 			}
 			if (parts & NK_RrImagePart_Local_Exposure)
@@ -496,7 +496,7 @@ namespace nkentseu {
 					if (d.expoLocaleForce >= 0.f)
 						pp->SetExpositionLocaleForce(d.expoLocaleForce);
 					else
-						pp->SetExpositionLocale(d.expoLocaleHautes, d.expoLocaleOmbres);
+						pp->SetExpositionLocale(d.expoLocaleHautes, d.localExposureShadows);
 				}
 			if (parts & NK_RrImagePart_Background)
 				r->SetBackgroundColor({d.background[0], d.background[1], d.background[2], 1.f});
@@ -517,30 +517,30 @@ namespace nkentseu {
 			d.post = r->GetConfig().postProcess;
 			if (auto *sh = r->GetShadow()) {
 				const auto &c = sh->GetConfig();
-				d.ombres.biaisNormal = c.normalBias;
-				d.ombres.biaisPente = c.shadowBias;
-				d.ombres.douceur = c.softness;
-				d.ombres.qualite = (int32)c.quality;
-				d.ombres.cascades = c.numCascades;
-				d.ombres.tile = c.cascadeBaseTile;
-				d.ombres.ajusteeAuxPorteurs = c.autoFitDirectional;
-				d.ombres.ajustementSerre = c.autoFitSerre;
-				d.ombres.bornes = c.autoFitBornes;
+				d.shadows.biaisNormal = c.normalBias;
+				d.shadows.biaisPente = c.shadowBias;
+				d.shadows.douceur = c.softness;
+				d.shadows.quality = (int32)c.quality;
+				d.shadows.cascades = c.numCascades;
+				d.shadows.tile = c.cascadeBaseTile;
+				d.shadows.fittedToCasters = c.autoFitDirectional;
+				d.shadows.tightFit = c.tightAutoFit;
+				d.shadows.bornes = c.autoFitBornes;
 				const NkVec3f mn = c.autoFitMin, mx = c.autoFitMax;
-				d.ombres.mn[0] = mn.x, d.ombres.mn[1] = mn.y, d.ombres.mn[2] = mn.z;
-				d.ombres.mx[0] = mx.x, d.ombres.mx[1] = mx.y, d.ombres.mx[2] = mx.z;
+				d.shadows.mn[0] = mn.x, d.shadows.mn[1] = mn.y, d.shadows.mn[2] = mn.z;
+				d.shadows.mx[0] = mx.x, d.shadows.mx[1] = mx.y, d.shadows.mx[2] = mx.z;
 			}
 			if (NkRender3D *r3 = r->GetRender3D()) {
 				d.ibl = r3->GetIBLUseEnv();
 				d.iblForce = r3->GetIBLStrength();
 				const NkVec3f t = r3->GetIBLColor();
-				d.iblTeinte[0] = t.x, d.iblTeinte[1] = t.y, d.iblTeinte[2] = t.z;
+				d.iblTint[0] = t.x, d.iblTint[1] = t.y, d.iblTint[2] = t.z;
 				d.cielVisible = r3->IsSkyboxEnabled();
 				d.cielForce = r3->GetSkyIntensity();
 			}
 		}
 
-		NkSkyParams NkRrImageCielCuit(const NkSkyParams &c) {
+		NkSkyParams NkRrImageBakedSky(const NkSkyParams &c) {
 			if (Mute("cuit"))
 				return c;
 			// ce que NKCraft donnait a la cuisson (Demo3DHostApplySky) ; le reste garde le defaut de NkSkyParams
@@ -569,7 +569,7 @@ namespace nkentseu {
 			NkEnvironmentSystem *env = r ? r->GetEnvironment() : nullptr;
 			if (!env)
 				return false;
-			env->LoadProceduralEx(NkRrImageCielCuit(ciel));
+			env->LoadProceduralEx(NkRrImageBakedSky(ciel));
 			// les cubes viennent d'etre recrees : sans ceci, les descripteurs lisent encore les anciens
 			if (NkRender3D *r3 = r->GetRender3D())
 				r3->RefreshEnvironmentBindings();
@@ -592,28 +592,28 @@ namespace nkentseu {
 		void NkRrImageBrume(const NkRrImageSettings &d, NkSceneContext &ctx) {
 			ctx.fogEnabled = d.brume.active;
 			ctx.fogColor = {d.brume.color[0], d.brume.color[1], d.brume.color[2]};
-			ctx.fogDensity = d.brume.densite;
+			ctx.fogDensity = d.brume.density;
 			ctx.fogStart = d.brume.begin;
 			ctx.fogEnd = d.brume.end;
 			ctx.fogHeightBase = d.brume.base;
-			ctx.fogThickness = d.brume.epaisseur;
+			ctx.fogThickness = d.brume.thickness;
 			ctx.fogWind = d.brume.souffle;
-			ctx.fogWindSpeed = d.brume.vitesse;
+			ctx.fogWindSpeed = d.brume.speed;
 		}
 
-		void NkRrImageNiveau(NkRrImageSettings &d, NkRrImageLevel n) {
+		void NkRrImageApplyLevel(NkRrImageSettings &d, NkRrImageLevel n) {
 			if (n == NkRrImageLevel::NK_RrImageLevel_Full && !Mute("niveau"))
 				return;
 			d.post.ssao = false;
 			d.post.ssr = false;
-			d.ombres.tile = d.ombres.tile > 1024u ? 1024u : d.ombres.tile;
+			d.shadows.tile = d.shadows.tile > 1024u ? 1024u : d.shadows.tile;
 			if (n != NkRrImageLevel::NK_RrImageLevel_Phone)
 				return;
 			d.post.bloom = false;
 			d.post.contact = false; // la passe de l'ombre de contact coute celle de la SSAO
 			d.post.taa = false;
 			d.post.fxaa = true;
-			d.ombres.qualite = d.ombres.qualite > 2 ? 2 : d.ombres.qualite;
+			d.shadows.quality = d.shadows.quality > 2 ? 2 : d.shadows.quality;
 		}
 
 		void NkRrImagePath(const char *scenePath, char *dst, usize cap) {
@@ -635,7 +635,7 @@ namespace nkentseu {
 		bool NkRrImageWrite(const char *path, const NkRrImageSettings &d) {
 			if (!path || !path[0])
 				return false;
-			Writer e;
+			NkSettingsWriter e;
 			e.text = kHeader;
 			e.text +=
 				"\n# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen\n"
@@ -654,14 +654,14 @@ namespace nkentseu {
 			const NkString t = NkFile::ReadAllText(path);
 			if (!SameStart(t.CStr(), kHeader))
 				return false; // un autre fichier : rien n'est pose
-			Reader r;
+			NkSettingsReader r;
 			ReadLines(t, r);
 			if (!Mute("defaut"))
 				d = NkRrImageSettings{}; // une valeur absente = le defaut commun, jamais celle d'avant
 			ImageFields(d, r);
 			if (b) {
-				b->lue = true;
-				b->posees = r.posees;
+				b->read = true;
+				b->placedCount = r.placedCount;
 				for (usize i = 1; i < r.lines.Size(); ++i) // la premiere ligne est l'en-tete
 					b->inconnues += r.lines[i].socket ? 0 : 1;
 			}
@@ -670,7 +670,7 @@ namespace nkentseu {
 
 		int32 NkRrImageDeviations(const NkRrImageSettings &a, const NkRrImageSettings &b, int32 *total) {
 			NkRrImageSettings x = a, y = b;
-			BitCollector ra, rb;
+			NkBitCollector ra, rb;
 			ImageFields(x, ra);
 			ImageFields(y, rb);
 			int32 n = 0;
@@ -692,18 +692,18 @@ namespace nkentseu {
 			(void)NkSnprintf(f, sizeof(f), "%s/banc.nkimage", folder && folder[0] ? folder : ".");
 			const NkRrImageSettings fallback;
 			NkRrImageSettings a, b;
-			Scrambler br;
+			NkScrambler br;
 			ImageFields(a, br);
 			int32 total = 0;
 			const int32 changes = NkRrImageDeviations(a, fallback, &total);
 			(void)NkSnprintf(l, sizeof(l), "temoin : le banc change chaque valeur (%d sur %d)", (int)changes,
 							 (int)total);
 			verdict(l, changes == total && total > 120);
-			NkRrImageSettings ecrite = a;
+			NkRrImageSettings written = a;
 			if (Mute("champ"))
-				ecrite.post.autoExposureKey = fallback.post.autoExposureKey;
+				written.post.autoExposureKey = fallback.post.autoExposureKey;
 			NkRrImageSummary bi;
-			const bool lu = NkRrImageWrite(f, ecrite) && NkRrImageReadFile(f, b, &bi);
+			const bool lu = NkRrImageWrite(f, written) && NkRrImageReadFile(f, b, &bi);
 			(void)NkSnprintf(l, sizeof(l),
 							 "ecrite puis relue : %d valeur(s) differente(s) au bit, %d ligne(s) inconnue(s)",
 							 (int)NkRrImageDeviations(a, b), (int)bi.inconnues);
@@ -732,42 +732,42 @@ namespace nkentseu {
 			h.post.exposure = 99.f;
 			h.post.ssaoRadius = 0.f;
 			h.iblForce = -1.f;
-			h.ombres.qualite = 9;
+			h.shadows.quality = 9;
 			h.ciel.sunIntensity = 900.f;
 			NkRrImageClamp(h);
 			verdict("les bornes (exposition 16, occlusion 5 cm, ambiance 0, ombres 4, soleil 200)",
 					h.post.exposure == 16.f && h.post.ssaoRadius == 0.05f && h.iblForce == 0.f &&
-						h.ombres.qualite == 4 && h.ciel.sunIntensity == 200.f);
+						h.shadows.quality == 4 && h.ciel.sunIntensity == 200.f);
 			NkRrImageSettings bd = fallback;
 			NkRrImageClamp(bd);
 			verdict("les bornes ne changent pas le defaut", NkRrImageDeviations(bd, fallback) == 0);
 
 			NkRrImageSettings n0 = a, n2 = fallback;
-			n0.ombres.tile = 2048u; // (le brouilleur pose 1) : une tuile qu'un niveau reduit
+			n0.shadows.tile = 2048u; // (le brouilleur pose 1) : une tuile qu'un niveau reduit
 			const NkRrImageSettings n0Before = n0;
-			NkRrImageNiveau(n0, NkRrImageLevel::NK_RrImageLevel_Full);
+			NkRrImageApplyLevel(n0, NkRrImageLevel::NK_RrImageLevel_Full);
 			n2.post.bloom = n2.post.ssao = true;
-			n2.ombres.tile = 2048u;
+			n2.shadows.tile = 2048u;
 			const NkRrImageSettings n2Before = n2;
-			NkRrImageNiveau(n2, NkRrImageLevel::NK_RrImageLevel_Phone);
+			NkRrImageApplyLevel(n2, NkRrImageLevel::NK_RrImageLevel_Phone);
 			(void)NkSnprintf(
 				l, sizeof(l),
 				"le niveau complet ne change rien (%d) ; le telephone reduit la meme description (%d valeurs)",
 				(int)NkRrImageDeviations(n0, n0Before), (int)NkRrImageDeviations(n2, n2Before));
 			verdict(l, NkRrImageDeviations(n0, n0Before) == 0 && !n2.post.bloom && !n2.post.ssao && !n2.post.taa &&
-						   n2.post.fxaa && n2.ombres.tile == 1024u && n2.ombres.qualite == 2);
+						   n2.post.fxaa && n2.shadows.tile == 1024u && n2.shadows.quality == 2);
 
 			NkLightDesc s;
 			NkRrImageSettings so = fallback;
-			const bool eteint = !NkRrImageSoleil(so, s);
+			const bool turnedOff = !NkRrImageSoleil(so, s);
 			so.soleilEclaire = true;
 			so.ciel.sunIntensity = 40.f;
-			const bool allume = NkRrImageSoleil(so, s);
+			const bool enabled = NkRrImageSoleil(so, s);
 			verdict("le soleil du ciel : aucune lumiere s'il n'eclaire pas, sinon la directionnelle a sa force",
-					eteint && allume && s.type == NkLightType::NK_LightType_Directional && s.intensity == 40.f &&
+					turnedOff && enabled && s.type == NkLightType::NK_LightType_Directional && s.intensity == 40.f &&
 						s.direction.x == so.ciel.sunDirection.x && s.castShadow);
 
-			const NkSkyParams cu = NkRrImageCielCuit(a.ciel), isEmpty;
+			const NkSkyParams cu = NkRrImageBakedSky(a.ciel), isEmpty;
 			verdict("le ciel cuit garde le soleil et son echelle, sans lune ni etoiles",
 					cu.sunIntensity == a.ciel.sunIntensity && cu.storageScale == a.ciel.storageScale &&
 						cu.moonCount == isEmpty.moonCount && cu.starIntensity == isEmpty.starIntensity &&

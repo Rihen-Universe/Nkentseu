@@ -40,7 +40,7 @@ namespace nkentseu {
 			// Topologie de travail : triangles sur sommets SOUDES. La soudure est la
 			// meme obligation que dans la decimation — sans elle, les primitives
 			// dupliquent les sommets par face et aucune arete n'est partagee.
-			struct Topo {
+			struct NkTopo {
 					NkVector<NkVec3f> pos;
 					NkVector<uint32> sorting; ///< 3 indices par triangle (soudes)
 					NkVector<uint32> triFace; ///< id de la face NkEditMesh d'origine
@@ -63,7 +63,7 @@ namespace nkentseu {
 			// FindEdge lineaire ci-dessus servirait de secours, mais sur quelques
 			// milliers d'aretes le balayage par table est necessaire pour rester
 			// dans des temps de harnais raisonnables.
-			struct EdgeMap {
+			struct NkEdgeMap {
 					NkVector<uint32> head; ///< tete de liste par alveole
 					NkVector<uint32> next;
 					uint32 mask = 0;
@@ -85,7 +85,7 @@ namespace nkentseu {
 						return h;
 					}
 
-					int32 Find(const Topo &t, uint32 a, uint32 b) const {
+					int32 Find(const NkTopo &t, uint32 a, uint32 b) const {
 						const uint32 lo = a < b ? a : b, hi = a < b ? b : a;
 						for (uint32 i = head[Hash(lo, hi) & mask]; i != 0xFFFFFFFFu; i = next[i])
 							if (t.ea[i] == lo && t.eb[i] == hi)
@@ -93,14 +93,14 @@ namespace nkentseu {
 						return -1;
 					}
 
-					void Insert(Topo &t, uint32 idx) {
+					void Insert(NkTopo &t, uint32 idx) {
 						const uint32 h = Hash(t.ea[idx], t.eb[idx]) & mask;
 						next.PushBack(head[h]); // next[idx] — insere dans l'ordre
 						head[h] = idx;
 					}
 			};
 
-			bool BuildTopo(const NkEditMesh &m, Topo &t, EdgeMap &em) {
+			bool BuildTopo(const NkEditMesh &m, NkTopo &t, NkEdgeMap &em) {
 				NkVector<uint32> canon;
 				m.BuildVertexMerge(canon);
 				NkVector<uint32> remap;
@@ -188,15 +188,15 @@ namespace nkentseu {
 				return a > b ? a : b;
 			}
 
-			struct QuadCand {
+			struct NkQuadCand {
 					float32 score = 0.f;
 					float32 align = 0.f;
 					uint32 edge = 0;
 			};
 
 			int CandCmp(const void *pa, const void *pb) {
-				const QuadCand *a = (const QuadCand *)pa;
-				const QuadCand *b = (const QuadCand *)pb;
+				const NkQuadCand *a = (const NkQuadCand *)pa;
+				const NkQuadCand *b = (const NkQuadCand *)pb;
 				if (a->score > b->score)
 					return -1;
 				if (a->score < b->score)
@@ -229,8 +229,8 @@ namespace nkentseu {
 											 NkVector<NkVec3f> &outDir, NkVector<uint8> &outPinned) {
 			outDir.Clear();
 			outPinned.Clear();
-			Topo t;
-			EdgeMap em;
+			NkTopo t;
+			NkEdgeMap em;
 			if (!BuildTopo(m, t, em))
 				return;
 			const uint32 nTri = (uint32)t.triFace.Size();
@@ -328,8 +328,8 @@ namespace nkentseu {
 			if (dir.Empty())
 				return false;
 
-			Topo t;
-			EdgeMap em;
+			NkTopo t;
+			NkEdgeMap em;
 			if (!BuildTopo(m, t, em))
 				return false;
 			const uint32 nTri = (uint32)t.triFace.Size();
@@ -340,7 +340,7 @@ namespace nkentseu {
 
 			// ── CANDIDATS ───────────────────────────────────────────────────────
 			const float32 cosFold = cosf(p.maxFoldDeg * 3.14159265f / 180.f);
-			NkVector<QuadCand> cands;
+			NkVector<NkQuadCand> cands;
 			NkVector<uint32> quadOf; // 4 sommets par candidat retenu, indexes par arete
 			quadOf.Resize((uint32)t.ea.Size() * 4u);
 			for (uint32 e = 0; e < (uint32)t.ea.Size(); ++e) {
@@ -382,7 +382,7 @@ namespace nkentseu {
 					align += AlignToCross(ev, dir[ff], t.nrm[ff]);
 				}
 				align *= 0.25f;
-				QuadCand c;
+				NkQuadCand c;
 				c.align = align;
 				c.score = align * angleQ * DotV(t.nrm[(uint32)f0], t.nrm[(uint32)f1]);
 				c.edge = e;
@@ -391,7 +391,7 @@ namespace nkentseu {
 					quadOf[e * 4u + (uint32)k] = q[k];
 			}
 			if (!cands.Empty())
-				qsort(&cands[0], cands.Size(), sizeof(QuadCand), CandCmp);
+				qsort(&cands[0], cands.Size(), sizeof(NkQuadCand), CandCmp);
 
 			// ── FUSION GLOUTONNE ────────────────────────────────────────────────
 			NkVector<uint8> used;

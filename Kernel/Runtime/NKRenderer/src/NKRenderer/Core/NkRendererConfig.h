@@ -240,7 +240,7 @@ namespace nkentseu {
 				/// tombe sur la frontiere de deux texels, que les dorsaux tranchent chacun a leur maniere (bandes du
 				/// sol sous OpenGL). Faux par defaut : le calcul d'avant, au bit (PV3DE, NKCraft).
 				/// NK_SSAO_CENTRE_TEXEL=1 ou 0, outil de mesure, l'emporte (NkPostChoice.h).
-				bool ssaoCentreTexel = false;
+				bool ssaoCenterTexel = false;
 				/// @brief (22/12/2026) L'OMBRE DE CONTACT : la passe SSAO en mode « contact » (seuls
 				/// comptent les occludeurs qui font face au point ET sont au-dessus de lui, pp_ssao.frag.nksl), quand
 				/// la SSAO (ssao) est eteinte. Le trait sombre sous une boule posee, au traceur : la lumiere du ciel et
@@ -334,11 +334,11 @@ namespace nkentseu {
 				float32 autoExposureMinExp = 0.05f;
 				float32 autoExposureMaxExp = 40.f;
 				// (28/11/2026) LA TOLERANCE AVEC HYSTERESIS, en IL : l'exposition ne repart que si la
-				// cible s'ecarte de plus de autoExposureToleranceIL, puis va jusqu'a moins de autoExposureArretIL
+				// cible s'ecarte de plus de autoExposureToleranceIL, puis va jusqu'a moins de autoExposureEvStop
 				// (PP_AutoExposure). 0 : l'adaptation continue d'avant, a l'identique (NKCraft, le film, PV3DE). Noge
 				// pose 0,25 / 0,05 (Noge/Rendu/NkRenduNoge.h). Override : NK_AUTOEXP_TOLERANCE=<IL> (0 : coupee).
 				float32 autoExposureToleranceIL = 0.f;
-				float32 autoExposureArretIL = 0.05f;
+				float32 autoExposureEvStop = 0.05f;
 				// SSR
 				bool ssr = false;
 				/// @brief (02/12/2026) Les reflets dans l'ecran BASCULABLES en cours de route : SetPostConfig
@@ -350,7 +350,7 @@ namespace nkentseu {
 				bool ssrBasculable = false;
 				// Vignette / grain
 				bool vignette = false;
-				float32 vignetteIntens = 0.4f;
+				float32 vignetteIntensity = 0.4f;
 				/// @brief (02/12/2026) LE GRAIN DE FILM, lu par pp_tonemap (avant : par AUCUNE passe) :
 				/// apres la table de couleurs, chaque pixel x (1 + 0,25 force n (1 - luminance)), n un bruit
 				/// triangulaire dans
@@ -363,7 +363,7 @@ namespace nkentseu {
 				/// PP_Nettete (adaptative au contraste, bornee par le voisinage : ni halo ni anneau) appliquee dans
 				/// pp_tonemap, juste apres ACES, sur la croix des quatre voisins. Pas sous l'exposition locale
 				/// (PP_TonemapLE) ; sous E1 (NK_AGRANDIR), la nettete de sortie d'E1 reste la sienne.
-				float32 nettete = 0.f;
+				float32 sharpness = 0.f;
 		};
 
 		struct NkIBLConfig {
@@ -896,9 +896,9 @@ namespace nkentseu {
 				// L'appelant DOIT dire quel champ et pourquoi. Le compte et la derniere
 				// raison sont lisibles par le moteur, donc journalisables -- une porte
 				// de sortie qui ne se voit pas devient le chemin normal.
-				void OverrideAfterQuality(const char *pourquoi) noexcept {
+				void OverrideAfterQuality(const char *why) noexcept {
 					++qualityOverrideCount;
-					qualityOverrideLast = pourquoi;
+					qualityOverrideLast = why;
 				}
 
 				// ⭐ LA FABRIQUE QUE LE JEU APPELLE. Aucun argument de plateforme,

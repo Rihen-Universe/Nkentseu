@@ -115,9 +115,9 @@ namespace nkentseu {
 		}
 
 		NkDescSetHandle NkScreenReflections::NextSet(bool prep) {
-			uint32 &curseur = prep ? mCurseurPrep : mCurseurNiv;
-			const NkDescSetHandle set = (prep ? mPrepSets : mLevelSets)[curseur % (uint32)kSets];
-			curseur++;
+			uint32 &cursor = prep ? mPrepCursor : mLevelCursor;
+			const NkDescSetHandle set = (prep ? mPrepSets : mLevelSets)[cursor % (uint32)kSets];
+			cursor++;
 			return set;
 		}
 
@@ -217,7 +217,7 @@ namespace nkentseu {
 		}
 
 		// le jeu suivant de l'anneau : son tampon recoit le bloc, ses cinq textures sont liees ; puis le dessin
-		bool NkScreenReflections::PreparerPasse(NkICommandBuffer *cmd, bool trace, const PassBlock &block,
+		bool NkScreenReflections::PreparePass(NkICommandBuffer *cmd, bool trace, const PassBlock &block,
 												const NkTextureHandle tex[5], NkRenderPassHandle rp) {
 			bool ok = cmd && PipelinePasse(trace, rp);
 			for (uint32 i = 0; i < 5u && ok; ++i)
@@ -229,8 +229,8 @@ namespace nkentseu {
 				mPassFailureReported = true;
 				return false;
 			}
-			const uint32 k = mCurseurPasse % (uint32)kSets;
-			mCurseurPasse++;
+			const uint32 k = mPassCursor % (uint32)kSets;
+			mPassCursor++;
 			if (!mPassSets[k].IsValid() || !mUboPasse[k].IsValid())
 				return false;
 			mDevice->WriteBuffer(mUboPasse[k], &block, sizeof(PassBlock), 0);
@@ -247,7 +247,7 @@ namespace nkentseu {
 												 const NkTextureHandle niv[3], NkTextureHandle geo,
 												 NkRenderPassHandle rp) {
 			const NkTextureHandle tex[5] = {color, niv[0], niv[1], niv[2], geo};
-			return PreparerPasse(cmd, true, block, tex, rp);
+			return PreparePass(cmd, true, block, tex, rp);
 		}
 
 		bool NkScreenReflections::RunResolveInPass(NkICommandBuffer *cmd, const PassBlock &block, NkTextureHandle color,
@@ -255,7 +255,7 @@ namespace nkentseu {
 												   NkRenderPassHandle rp) {
 			// binding 3 : libre (le nuanceur ne le lit pas) ; une texture valide quand meme
 			const NkTextureHandle tex[5] = {color, trace, hist, color, geo};
-			return PreparerPasse(cmd, false, block, tex, rp);
+			return PreparePass(cmd, false, block, tex, rp);
 		}
 
 	} // namespace renderer

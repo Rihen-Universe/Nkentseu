@@ -387,7 +387,7 @@ static bool ConstruireEtVerifier(const char *nom, const NkImage &img, const NkTe
 	r.construit = true;
 
 	// ── (t1) LES NOMBRES ────────────────────────────────────────────────
-	const uint32 attSommets = NkTerrainNbSommets(N, M);
+	const uint32 attSommets = NkTerrainVertexCount(N, M);
 	const uint32 attQuads = NkTerrainNbQuads(N, M);
 	const uint32 attTriangles = NkTerrainNbTriangles(N, M);
 	const uint32 attAretes = NkTerrainNbAretes(N, M);
@@ -448,8 +448,8 @@ static void VerifierHauteurs(const char *nom, const ResultatTerrain &r, const Nk
 // Geometrie : les positions XZ doivent etre celles des formules, et l'ordre des
 // sommets doit etre celui de l'image. Un retournement de lignes se voit ici.
 static void VerifierGeometrie(const char *nom, const ResultatTerrain &r, const NkTerrainParams &p) {
-	const float32 x0 = p.centre ? -0.5f * (float32)(r.N - 1u) * p.pasX : 0.f;
-	const float32 z0 = p.centre ? -0.5f * (float32)(r.M - 1u) * p.pasZ : 0.f;
+	const float32 x0 = p.center ? -0.5f * (float32)(r.N - 1u) * p.pasX : 0.f;
+	const float32 z0 = p.center ? -0.5f * (float32)(r.M - 1u) * p.pasZ : 0.f;
 	double ecartMax = 0.0;
 	for (uint32 j = 0; j < r.M; ++j)
 		for (uint32 i = 0; i < r.N; ++i) {

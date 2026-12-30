@@ -205,7 +205,7 @@ namespace nkentseu {
 		// Hot-reload via NkFileWatcher
 		// =====================================================================
 		// Callback dérivé qui forwarde vers NkMaterialLibrary::Reload.
-		class MaterialLibraryWatcherCb : public NkFileWatcherCallback {
+		class NkMaterialLibraryWatcherCb : public NkFileWatcherCallback {
 			public:
 				NkMaterialLibrary *library = nullptr;
 
@@ -230,7 +230,7 @@ namespace nkentseu {
 
 		void NkMaterialLibrary::EnableHotReload(bool enable) {
 			if (enable && !mWatcher && !mScanRoot.Empty()) {
-				auto *cb = memory::NkGetDefaultAllocator().New<MaterialLibraryWatcherCb>();
+				auto *cb = memory::NkGetDefaultAllocator().New<NkMaterialLibraryWatcherCb>();
 				cb->library = this;
 				mWatcherCb = cb;
 				mWatcher = memory::NkGetDefaultAllocator().New<NkFileWatcher>();
@@ -243,7 +243,7 @@ namespace nkentseu {
 				mWatcher->Stop();
 				memory::NkGetDefaultAllocator().Delete(mWatcher);
 				mWatcher = nullptr;
-				memory::NkGetDefaultAllocator().Delete(static_cast<MaterialLibraryWatcherCb *>(mWatcherCb));
+				memory::NkGetDefaultAllocator().Delete(static_cast<NkMaterialLibraryWatcherCb *>(mWatcherCb));
 				mWatcherCb = nullptr;
 				logger.Info("[NkMaterialLibrary] Hot-reload disabled\n");
 			}

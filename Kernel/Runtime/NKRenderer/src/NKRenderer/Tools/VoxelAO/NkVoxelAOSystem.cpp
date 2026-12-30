@@ -159,12 +159,12 @@ namespace nkentseu {
 			const float32 r2 = dx * dx + dy * dy + dz * dz;
 			if (!(r2 < 1.f))
 				return 0.f; // dehors, infini ou NaN
-			float32 doux = o.softEdge;
-			if (!(doux > 1e-3f))
-				doux = 1e-3f; // nul, négatif ou NaN : un bord net
-			if (doux > 1.f)
-				doux = 1.f;
-			const float32 f = (1.f - math::NkSqrt(r2)) / doux;
+			float32 soft = o.softEdge;
+			if (!(soft > 1e-3f))
+				soft = 1e-3f; // nul, négatif ou NaN : un bord net
+			if (soft > 1.f)
+				soft = 1.f;
+			const float32 f = (1.f - math::NkSqrt(r2)) / soft;
 			return f < 1.f ? op * f : op;
 		}
 
@@ -263,7 +263,7 @@ namespace nkentseu {
 					sSaidEmpty = true;
 					logger.Info("[NkVoxelAOSystem] Build : aucun occluder (grille vide)\n");
 				}
-				Televerser(mUpload); // la grille, ou l'atlas de ses niveaux
+				Upload(mUpload); // la grille, ou l'atlas de ses niveaux
 				mDirty = false;
 				return true;
 			}
@@ -289,8 +289,8 @@ namespace nkentseu {
 			for (uint32 vi = 0; vi < totalVoxels; vi++)
 				mUpload[vi * 4 + 3] = mOpacity[vi];
 			if (mFilter > 0)
-				Filtrer(mUpload); // (09/11/2026) opt-in, voir SetFilter
-			Televerser(mUpload);  // la grille, ou l'atlas de ses niveaux
+				Filter(mUpload); // (09/11/2026) opt-in, voir SetFilter
+			Upload(mUpload);  // la grille, ou l'atlas de ses niveaux
 			mDirty = false;
 
 			mLastBuildMs = (float32)(NkChrono::Now() - tBuild0).ToMilliseconds();
@@ -477,15 +477,15 @@ namespace nkentseu {
 					before.attenuationMode = kNkLoiLuminaire;
 				}
 				const NkLightDesc &loi = sBefore ? before : L;
-				atten = NkLumiereAttenuation(loi, dist, dMin);
-				if (loi.attenuationMode == kNkLoiPhysique && L.intensity > 0.f)
-					atten *= NkLumiereIntensite(loi) / L.intensity;
+				atten = NkLightAttenuation(loi, dist, dMin);
+				if (loi.attenuationMode == kNkPhysicalLaw && L.intensity > 0.f)
+					atten *= NkLightIntensity(loi) / L.intensity;
 				if (L.type == NkLightType::NK_LightType_Area && !sBefore) {
 					const float32 dl = math::NkSqrt(L.direction.x * L.direction.x + L.direction.y * L.direction.y +
 													L.direction.z * L.direction.z);
 					const float32 c1 =
 						-(toLight.x * L.direction.x + toLight.y * L.direction.y + toLight.z * L.direction.z);
-					atten *= NkLumierePanneau(L, dl > 1e-5f ? c1 / dl : 0.f);
+					atten *= NkLightPanel(L, dl > 1e-5f ? c1 / dl : 0.f);
 				}
 				if (L.type == NkLightType::NK_LightType_Spot) {
 					const float32 dl = math::NkSqrt(L.direction.x * L.direction.x + L.direction.y * L.direction.y +
@@ -562,7 +562,7 @@ namespace nkentseu {
 			return (usize)(mCfg.levels > 0u ? 2u : 1u) * mCfg.resX * mCfg.resY * 4u;
 		}
 
-		bool NkVoxelAOSystem::TeleverserTranches(uint32 z0, uint32 nb) {
+		bool NkVoxelAOSystem::UploadSlices(uint32 z0, uint32 nb) {
 			const NkVector<uint8> &t = TexelsCalcules();
 			if (!mDevice || !mVoxelTex.IsValid() || z0 >= mCfg.resZ || t.Size() != SliceBytes() * mCfg.resZ)
 				return false;
@@ -681,7 +681,7 @@ namespace nkentseu {
 			}
 
 			if (mFilter > 0)
-				Filtrer(mUpload); // (09/11/2026) opt-in, voir SetFilter
+				Filter(mUpload); // (09/11/2026) opt-in, voir SetFilter
 			mLastInjectMs = (float32)(NkChrono::Now() - tInj0).ToMilliseconds();
 			// (06/12/2026) le rebond multiple (SetRebonds) ; 0 (le defaut) : rien, au bit
 			Rebondir();
@@ -825,21 +825,21 @@ namespace nkentseu {
 		//   le MAXIMUM des trois axes : un mur d'un voxel reste opaque vu de face (sa colonne le traverse), une lame
 		//   isolee ne bouche que la part de la cellule qu'elle couvre ;
 		// - la radiance (premultipliee) : la couleur moyenne des enfants occupes, a cette opacite.
-		void NkVoxelAOSystem::Televerser(const NkVector<uint8> &grille) {
+		void NkVoxelAOSystem::Upload(const NkVector<uint8> &grid) {
 			if (mCfg.levels == 0u) {
-				mDevice->WriteTexture(mVoxelTex, grille.Data()); // le chemin d'avant, au bit
+				mDevice->WriteTexture(mVoxelTex, grid.Data()); // le chemin d'avant, au bit
 				return;
 			}
 			// (06/12/2026) l'atlas se construit a part (BuildAtlas, le calcul d'avant tel quel) : le
 			// rebond multiple le relit entre deux passes sans le televerser
-			if (!BuildAtlas(grille))
+			if (!BuildAtlas(grid))
 				return;
 			mDevice->WriteTexture(mVoxelTex, mAtlas.Data());
 		}
 
-		bool NkVoxelAOSystem::BuildAtlas(const NkVector<uint8> &grille, bool enFils) {
+		bool NkVoxelAOSystem::BuildAtlas(const NkVector<uint8> &grid, bool enFils) {
 			const uint32 rx = mCfg.resX, ry = mCfg.resY, rz = mCfg.resZ, W = 2u * rx;
-			if (grille.Size() != (usize)rx * ry * rz * 4u)
+			if (grid.Size() != (usize)rx * ry * rz * 4u)
 				return false;
 			mAtlas.Resize((usize)W * ry * rz * 4u);
 			// (06/12/2026) enFils : chaque tranche z (la mise a zero de sa rangee, la copie du niveau 0,
@@ -864,14 +864,14 @@ namespace nkentseu {
 					memory::NkSet(&mAtlas[((usize)z * ry * W) * 4u], 0, (usize)ry * W * 4u);
 					for (uint32 y = 0; y < ry; ++y)
 						memory::NkCopy(&mAtlas[((usize)(z * ry + y) * W) * 4u],
-									   &grille[((usize)(z * ry + y) * rx) * 4u], (usize)rx * 4u);
+									   &grid[((usize)(z * ry + y) * rx) * 4u], (usize)rx * 4u);
 				});
 			else {
 				memory::NkSet(mAtlas.Data(), 0, mAtlas.Size());
 				for (uint32 z = 0; z < rz; ++z)
 					for (uint32 y = 0; y < ry; ++y)
 						memory::NkCopy(&mAtlas[((usize)(z * ry + y) * W) * 4u],
-									   &grille[((usize)(z * ry + y) * rx) * 4u], (usize)rx * 4u);
+									   &grid[((usize)(z * ry + y) * rx) * 4u], (usize)rx * 4u);
 			}
 			uint32 ox = 0, lx = rx, ly = ry, lz = rz;
 			for (uint32 k = 1; k <= mCfg.levels; ++k) {
@@ -983,7 +983,7 @@ namespace nkentseu {
 				}
 			};
 			// NkVoxelNiveau, puis NkVoxelNiveaux (le melange de deux niveaux)
-			auto niveau = [&](const float32 uv[3], uint32 n, float32 s[4]) {
+			auto level = [&](const float32 uv[3], uint32 n, float32 s[4]) {
 				const float32 e = 1.f / (float32)(1u << n);
 				float32 x = uv[0] * 0.5f * e;
 				x = x > hx ? x : hx;
@@ -992,11 +992,11 @@ namespace nkentseu {
 			};
 			auto levels = [&](const float32 uv[3], float32 lv, float32 s[4]) {
 				const float32 n0 = math::NkFloor(lv);
-				niveau(uv, (uint32)n0, s);
+				level(uv, (uint32)n0, s);
 				const float32 f = lv - n0;
 				if (f > 0.01f) {
 					float32 s2[4];
-					niveau(uv, (uint32)n0 + 1u, s2);
+					level(uv, (uint32)n0 + 1u, s2);
 					for (uint32 c = 0; c < 4u; ++c)
 						s[c] += (s2[c] - s[c]) * f;
 				}
@@ -1069,7 +1069,7 @@ namespace nkentseu {
 
 			ConeStep pas1[16], pas05[16];
 			uint32 nPas1 = 0, nPas05 = 0;
-			auto preparerPas = [&](float32 cosN, ConeStep *tab, uint32 &nb) {
+			auto prepareStep = [&](float32 cosN, ConeStep *tab, uint32 &nb) {
 				nb = 0;
 				float32 t = 0.5f * vs;
 				for (int32 i = 0; i < 16; ++i) {
@@ -1091,8 +1091,8 @@ namespace nkentseu {
 					t += pas;
 				}
 			};
-			preparerPas(1.f, pas1, nPas1);
-			preparerPas(0.5f, pas05, nPas05);
+			prepareStep(1.f, pas1, nPas1);
+			prepareStep(0.5f, pas05, nPas05);
 
 			// les huit prises trilineaires d'un niveau (indices et poids de `texel`, dans le meme ordre) ; en deux
 			// temps : la BASE (le texel de coin et les fractions), puis, si le bloc n'est pas vide, les poids et les
@@ -1133,7 +1133,7 @@ namespace nkentseu {
 				const int32 z = b.bz < 0 ? 0 : (b.bz > (int32)rz - 1 ? (int32)rz - 1 : b.bz);
 				return mPlanEmpty[(usize)((usize)z * ry + (usize)y) * W + (usize)x] != 0;
 			};
-			auto prises = [&](const Base &b, Taps &pr) {
+			auto taken = [&](const Base &b, Taps &pr) {
 				const float32 tx = b.tx, ty = b.ty, tz = b.tz;
 				for (uint32 k = 0; k < 8u; ++k) {
 					int32 xi = b.bx + (int32)(k & 1u);
@@ -1182,9 +1182,9 @@ namespace nkentseu {
 					if (sPlans && emptyBlock(b0) && (!two || emptyBlock(b1)))
 						continue;
 					Taps p0, p1;
-					prises(b0, p0);
+					taken(b0, p0);
 					if (two)
-						prises(b1, p1);
+						taken(b1, p1);
 					float32 s3 = sPlans ? channelA(p0) : channel(p0, 3u);
 					if (two)
 						s3 += ((sPlans ? channelA(p1) : channel(p1, 3u)) - s3) * pc.f;
@@ -1208,7 +1208,7 @@ namespace nkentseu {
 				}
 				return occ;
 			};
-			auto coneChoisi = [&](const math::NkVec3f &P, const math::NkVec3f &d, float32 cosN, float32 rad[3]) {
+			auto chosenCone = [&](const math::NkVec3f &P, const math::NkVec3f &d, float32 cosN, float32 rad[3]) {
 				if (sOld)
 					return cone(P, d, cosN, rad);
 				return cosN > 0.75f ? coneRapide(P, d, pas1, nPas1, rad) : coneRapide(P, d, pas05, nPas05, rad);
@@ -1303,7 +1303,7 @@ namespace nkentseu {
 							static const float32 kB[5] = {0.f, 0.8236f, 0.5090f, -0.5090f, -0.8236f};
 							float32 G[3] = {0.f, 0.f, 0.f};
 							float32 r[3];
-							coneChoisi(P, n, 1.f, r); // le chemin rapide, ou cone (ANCIEN)
+							chosenCone(P, n, 1.f, r); // le chemin rapide, ou cone (ANCIEN)
 							for (uint32 k = 0; k < 3u; ++k)
 								G[k] += 0.25f * r[k];
 							for (uint32 j = 0; j < 5u; ++j) {
@@ -1312,7 +1312,7 @@ namespace nkentseu {
 												n.z * 0.5f + T.z * kT[j] + B.z * kB[j]};
 								const float32 dl = math::NkSqrt(d.x * d.x + d.y * d.y + d.z * d.z);
 								d = math::NkVec3f{d.x / dl, d.y / dl, d.z / dl};
-								coneChoisi(P, d, 0.5f, r);
+								chosenCone(P, d, 0.5f, r);
 								for (uint32 k = 0; k < 3u; ++k)
 									G[k] += 0.15f * r[k];
 							}
@@ -1408,7 +1408,7 @@ namespace nkentseu {
 
 		// Flou en boite separable (trois passes X, Y, Z ; somme glissante), rayon mFiltre,
 		// bords en repli sur le dernier voxel. Sur rgba8, arrondi au plus proche.
-		void NkVoxelAOSystem::Filtrer(NkVector<uint8> &rgba) const {
+		void NkVoxelAOSystem::Filter(NkVector<uint8> &rgba) const {
 			const uint32 rx = mCfg.resX, ry = mCfg.resY, rz = mCfg.resZ;
 			const int32 r = (int32)mFilter;
 			if (r <= 0 || rgba.Size() != (usize)rx * ry * rz * 4)
@@ -1505,7 +1505,7 @@ namespace nkentseu {
 				return x < 0.f ? -x : x;
 			}
 
-			bool VxAxeSepare(const math::NkVec3f &ax, const math::NkVec3f &v0, const math::NkVec3f &v1,
+			bool VxSeparatingAxis(const math::NkVec3f &ax, const math::NkVec3f &v0, const math::NkVec3f &v1,
 							 const math::NkVec3f &v2, const math::NkVec3f &h) {
 				const float32 p0 = ax.x * v0.x + ax.y * v0.y + ax.z * v0.z;
 				const float32 p1 = ax.x * v1.x + ax.y * v1.y + ax.z * v1.z;
@@ -1536,7 +1536,7 @@ namespace nkentseu {
 					const math::NkVec3f &E = e[i];
 					const math::NkVec3f axes[3] = {{0.f, -E.z, E.y}, {E.z, 0.f, -E.x}, {-E.y, E.x, 0.f}};
 					for (int32 k = 0; k < 3; ++k)
-						if (VxAxeSepare(axes[k], v0, v1, v2, h))
+						if (VxSeparatingAxis(axes[k], v0, v1, v2, h))
 							return false;
 				}
 				return true;
@@ -1558,9 +1558,9 @@ namespace nkentseu {
 			uint32 echantillonnes = 0;
 			if (mCoverage) {
 				mCouvPlus.Resize(total);
-				mCouvMoins.Resize(total);
+				mCoverageMinus.Resize(total);
 				memory::NkSet(mCouvPlus.Data(), 0, sizeof(float32) * total);
-				memory::NkSet(mCouvMoins.Data(), 0, sizeof(float32) * total);
+				memory::NkSet(mCoverageMinus.Data(), 0, sizeof(float32) * total);
 			}
 			// (08/12/2026) LA COUVERTURE PAR AXE (NK_VOXEL_COUV_AXES=1). Les deux sommes ci-dessus melent
 			// les axes : la face +x et la face +z d'un pied de chaise vont dans la meme somme « plus » (un pied de 3 cm
@@ -1644,7 +1644,7 @@ namespace nkentseu {
 				// (03/12/2026) LA COUVERTURE (SetCoverage) : un petit triangle (pas plus de deux
 				// voxels sur deux axes au moins) est echantillonne au quart de voxel (N x N sous-triangles, un
 				// echantillon au centre de chacun) ; chaque voxel recoit la part de sa face qu'il couvre, sommee par
-				// sens de la normale dominante (mCouvPlus, mCouvMoins ; l'opacite finale, apres la boucle, est le plus
+				// sens de la normale dominante (mCouvPlus, mCoverageMinus ; l'opacite finale, apres la boucle, est le plus
 				// grand des deux sens). L'albedo du voxel reste celui du triangle qui le couvre le plus (mOpacity tient
 				// ce maximum pendant la boucle, comme le chemin plein). Les grands triangles prennent le chemin plein
 				// ci-dessous. (1er essai, banc c 18:51 : « petit » se lisait sur la boite du triangle -- les ventelles
@@ -1675,7 +1675,7 @@ namespace nkentseu {
 							sens = nu.z;
 							aDom = 2;
 						}
-						NkVector<float32> &sum = sens >= 0.f ? mCouvPlus : mCouvMoins;
+						NkVector<float32> &sum = sens >= 0.f ? mCouvPlus : mCoverageMinus;
 						const float32 pasE = 0.25f * VxMin3(vs.x, vs.y, vs.z);
 						int32 N = (int32)(lmax / pasE) + 1;
 						N = N > 256 ? 256 : N;
@@ -1794,9 +1794,9 @@ namespace nkentseu {
 			if (mCoverage) {
 				uint32 nOld = 0; // « P » : les voxels qui gardent l'ancien calcul
 				for (uint32 vi = 0; vi < total; ++vi) {
-					// const float32 c = mCouvPlus[vi] > mCouvMoins[vi] ? mCouvPlus[vi] : mCouvMoins[vi]; // (avant -37,
+					// const float32 c = mCouvPlus[vi] > mCoverageMinus[vi] ? mCouvPlus[vi] : mCoverageMinus[vi]; // (avant -37,
 					// const)
-					float32 c = mCouvPlus[vi] > mCouvMoins[vi] ? mCouvPlus[vi] : mCouvMoins[vi];
+					float32 c = mCouvPlus[vi] > mCoverageMinus[vi] ? mCouvPlus[vi] : mCoverageMinus[vi];
 					// if (couvAxes == 1) { // (avant -38)
 					// if (couvAxes == 1 || couvAxes == 3) { // (avant -39)
 					// if (couvAxes == 1 || couvAxes == 3 || couvAxes == 4) { // (avant -40)
@@ -1821,7 +1821,7 @@ namespace nkentseu {
 						mOpacity[vi] = o;
 				}
 				mCouvPlus.Clear();
-				mCouvMoins.Clear();
+				mCoverageMinus.Clear();
 				logger.Info("[NkVoxelAOSystem] couverture : {0} petits triangles echantillonnes\n", echantillonnes);
 				if (couvAxes == 5) {
 					logger.Info("[NkVoxelAOSystem] couverture P : {0} voxels gardent l'ancien calcul\n", nOld);

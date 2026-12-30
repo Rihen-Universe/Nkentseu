@@ -25,7 +25,7 @@ namespace nkentseu {
 		namespace {
 			/// Le dossier qui CONTIENT `Resources/NKRenderer`, barre finale
 			/// comprise : le resultat de LocateResource sans ce suffixe.
-			NkString Chercher() {
+			NkString Find() {
 				static const char kSuffixe[] = "Resources/NKRenderer";
 				const NkString p = NkPath::LocateResource(kSuffixe, false);
 				if (p.Empty())
@@ -41,7 +41,7 @@ namespace nkentseu {
 
 		const NkString &NkRendererResourceRoot() noexcept {
 			// Statique locale : initialisation unique et sure entre threads (C++11).
-			static const NkString sRoot = Chercher();
+			static const NkString sRoot = Find();
 			return sRoot;
 		}
 

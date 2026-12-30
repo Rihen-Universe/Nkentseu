@@ -29,7 +29,7 @@ namespace nkentseu {
 			 * @param reason Reçoit la raison si elle manque.
 			 * @return Faux si la bibliothèque manque.
 			 */
-			bool Charger(const char **reason);
+			bool Load(const char **reason);
 			/**
 			 * @brief Le filtre RT sur une image en memoire (voir NkDenoiseImage).
 			 * @param img L'image à débruiter.

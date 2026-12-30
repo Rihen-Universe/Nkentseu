@@ -39,7 +39,7 @@ namespace nkentseu {
 			// sphere (icosaedre subdivise) de rayon R au centre c, normales sortantes
 			void AddSphere(NkScArchviz &s, const float32 *c, float32 R, int32 mat, int32 subdiv) {
 				const float32 t = (1.f + math::NkSqrt(5.f)) * 0.5f;
-				NkVector<V3> v;
+				NkVector<NkTracerV3> v;
 				const float32 base[12][3] = {{-1, t, 0},  {1, t, 0},  {-1, -t, 0}, {1, -t, 0}, {0, -1, t},	{0, 1, t},
 											 {0, -1, -t}, {0, 1, -t}, {t, 0, -1},  {t, 0, 1},  {-t, 0, -1}, {-t, 0, 1}};
 				for (int32 i = 0; i < 12; ++i)
@@ -71,7 +71,7 @@ namespace nkentseu {
 				for (usize i = 0; i < f.Size(); i += 3) {
 					const uint32 b0 = (uint32)(s.P.Size() / 3);
 					for (int32 k = 0; k < 3; ++k) {
-						const V3 n = v[(usize)f[i + (usize)k]];
+						const NkTracerV3 n = v[(usize)f[i + (usize)k]];
 						s.P.PushBack(c[0] + n.x * R);
 						s.P.PushBack(c[1] + n.y * R);
 						s.P.PushBack(c[2] + n.z * R);
@@ -89,20 +89,20 @@ namespace nkentseu {
 			}
 
 			// moyenne de la radiance (non tonalisee) sur les pixels du centre (carre de cote 1/5)
-			float32 CenterMean(const Buffers &tb, int32 L, int32 H) {
+			float32 CenterMean(const NkBuffers &tb, int32 L, int32 H) {
 				float64 s = 0.0;
 				int32 n = 0;
 				for (int32 y = H * 2 / 5; y < H * 3 / 5; ++y)
 					for (int32 x = L * 2 / 5; x < L * 3 / 5; ++x) {
 						const usize p = (usize)y * (usize)L + (usize)x;
-						s += Lum(Mk(tb.sum[p * 3], tb.sum[p * 3 + 1], tb.sum[p * 3 + 2])) / (float32)tb.spp;
+						s += Luminance(Mk(tb.sum[p * 3], tb.sum[p * 3 + 1], tb.sum[p * 3 + 2])) / (float32)tb.spp;
 						++n;
 					}
 				return (float32)(s / (float64)(n > 0 ? n : 1));
 			}
 
 			float32 Furnace(bool verre, bool mutation, int32 spp) {
-				Scene &g = G();
+				NkTracerScene &g = G();
 				NkScArchviz s;
 				NkScMateriau m;
 				m.color[0] = m.color[1] = m.color[2] = 0.8f;
@@ -119,23 +119,23 @@ namespace nkentseu {
 				s.cielIntensite = 1.f;
 				s.soleilE = 0.f;
 				g.s = s;
-				g.mutationBanc = mutation;
+				g.benchMutation = mutation;
 				PrepareInternal(g, nullptr);
 				NkTcCamera cam;
-				cam.oeil[0] = 0.f;
-				cam.oeil[1] = 0.f;
-				cam.oeil[2] = 4.f;
+				cam.eye[0] = 0.f;
+				cam.eye[1] = 0.f;
+				cam.eye[2] = 4.f;
 				cam.target[0] = cam.target[1] = cam.target[2] = 0.f;
 				cam.focaleMM = 50.f;
 				cam.L = cam.H = 64;
 				NkTcSettings r;
 				r.ecretage = 1e9f;
 				r.rebonds = 32;
-				Buffers tb;
+				NkBuffers tb;
 				InitTampons(tb, cam.L, cam.H);
 				uint64 ry = 0;
 				Passe(g, cam, r, tb, spp, 7, ry);
-				g.mutationBanc = false;
+				g.benchMutation = false;
 				return CenterMean(tb, cam.L, cam.H);
 			}
 
@@ -144,7 +144,7 @@ namespace nkentseu {
 			// Fresnel). Une base blanche rend deja presque tout : le vernis n'a rien a ajouter s'il retire a
 			// la base ce qu'il renvoie, et tout son albedo (~0,05) s'il ne le retire pas.
 			float32 FurnaceVernis(float32 vernis, float32 paill, bool mutation, int32 spp) {
-				Scene &g = G();
+				NkTracerScene &g = G();
 				NkScArchviz s;
 				NkScMateriau m;
 				m.color[0] = m.color[1] = m.color[2] = 1.f;
@@ -152,7 +152,7 @@ namespace nkentseu {
 				m.vernis = vernis;
 				m.vernisRug = 0.03f;
 				m.paillettes = paill;
-				m.paillettesDensite =
+				m.flakeDensity =
 					NkCpDensityFromSize(0.02f); // des paillettes de 2 cm : plusieurs par pixel du banc
 				s.mats.PushBack(m);
 				const float32 c[3] = {0.f, 0.f, 0.f};
@@ -165,16 +165,16 @@ namespace nkentseu {
 				g.mutationVernis = mutation;
 				PrepareInternal(g, nullptr);
 				NkTcCamera cam;
-				cam.oeil[0] = 0.f;
-				cam.oeil[1] = 0.f;
-				cam.oeil[2] = 4.f;
+				cam.eye[0] = 0.f;
+				cam.eye[1] = 0.f;
+				cam.eye[2] = 4.f;
 				cam.target[0] = cam.target[1] = cam.target[2] = 0.f;
 				cam.focaleMM = 50.f; // demi-angle vertical : tan = 0,36 ; la sphere : tan = 0,258 -> 22,9 px
 				cam.L = cam.H = 64;
 				NkTcSettings r;
 				r.ecretage = 1e9f;
 				r.rebonds = 32;
-				Buffers tb;
+				NkBuffers tb;
 				InitTampons(tb, cam.L, cam.H);
 				uint64 ry = 0;
 				Passe(g, cam, r, tb, spp, 11, ry);
@@ -187,7 +187,7 @@ namespace nkentseu {
 						if (dx * dx + dy * dy > 21.5f * 21.5f)
 							continue;
 						const usize p = (usize)y * (usize)cam.L + (usize)x;
-						som += Lum(Mk(tb.sum[p * 3], tb.sum[p * 3 + 1], tb.sum[p * 3 + 2])) / (float32)tb.spp;
+						som += Luminance(Mk(tb.sum[p * 3], tb.sum[p * 3 + 1], tb.sum[p * 3 + 2])) / (float32)tb.spp;
 						++n;
 					}
 				return (float32)(som / (float64)(n > 0 ? n : 1));
@@ -196,7 +196,7 @@ namespace nkentseu {
 			// (10/11/2026) LE MODE ARGILE : la sphere d'une matiere sous le ciel uniforme ET une source ponctuelle ;
 			// les sommes de l'image (L x H x 3) dans `out`
 			void SphereArgile(const NkScMateriau &m, bool argile, NkVector<float32> &out) {
-				Scene &g = G();
+				NkTracerScene &g = G();
 				NkScArchviz s;
 				s.mats.PushBack(m);
 				const float32 c[3] = {0.f, 0.f, 0.f};
@@ -216,9 +216,9 @@ namespace nkentseu {
 				g.s = s;
 				PrepareInternal(g, nullptr);
 				NkTcCamera cam;
-				cam.oeil[0] = 0.f;
-				cam.oeil[1] = 0.5f;
-				cam.oeil[2] = 4.f;
+				cam.eye[0] = 0.f;
+				cam.eye[1] = 0.5f;
+				cam.eye[2] = 4.f;
 				cam.target[0] = cam.target[1] = cam.target[2] = 0.f;
 				cam.focaleMM = 50.f;
 				cam.L = cam.H = 32;
@@ -226,7 +226,7 @@ namespace nkentseu {
 				r.ecretage = 1e9f;
 				r.rebonds = 4;
 				r.argile = argile;
-				Buffers tb;
+				NkBuffers tb;
 				InitTampons(tb, cam.L, cam.H);
 				uint64 ry = 0;
 				Passe(g, cam, r, tb, 16, 13, ry);
@@ -235,7 +235,7 @@ namespace nkentseu {
 
 			float32 PointOnPlane(int32 spp) {
 				// plan lambertien (albedo 0,5) a y = 0, source ponctuelle P = 1 a h = 2 m : E = P/(4 pi h^2)
-				Scene &g = G();
+				NkTracerScene &g = G();
 				NkScArchviz s;
 				NkScMateriau m;
 				m.color[0] = m.color[1] = m.color[2] = 0.5f;
@@ -273,9 +273,9 @@ namespace nkentseu {
 				g.s = s;
 				PrepareInternal(g, nullptr);
 				NkTcCamera cam;
-				cam.oeil[0] = 0.f;
-				cam.oeil[1] = 1.f;
-				cam.oeil[2] = 0.001f;
+				cam.eye[0] = 0.f;
+				cam.eye[1] = 1.f;
+				cam.eye[2] = 0.001f;
 				cam.target[0] = 0.f;
 				cam.target[1] = 0.f;
 				cam.target[2] = 0.f;
@@ -284,7 +284,7 @@ namespace nkentseu {
 				NkTcSettings r;
 				r.rebonds = 1;
 				r.ecretage = 1e9f;
-				Buffers tb;
+				NkBuffers tb;
 				InitTampons(tb, cam.L, cam.H);
 				uint64 ry = 0;
 				Passe(g, cam, r, tb, spp, 3, ry);
@@ -298,11 +298,11 @@ namespace nkentseu {
 			// nombre de rebonds ; et la radiance ne peut que monter avec les rebonds (chaque rebond ajoute une part
 			// positive). `creux` : trois spheres qui se touchent (les chemins rebondissent de l'une a l'autre) ; sinon
 			// la sphere seule.
-			float32 FurnaceCase(const NkScMateriau &m, bool creux, int32 rebonds, bool mutation, int32 spp) {
-				Scene &g = G();
+			float32 FurnaceCase(const NkScMateriau &m, bool recess, int32 rebonds, bool mutation, int32 spp) {
+				NkTracerScene &g = G();
 				NkScArchviz s;
 				s.mats.PushBack(m);
-				if (creux) {
+				if (recess) {
 					const float32 c0[3] = {-0.9f, 0.f, 0.f}, c1[3] = {0.9f, 0.f, 0.f}, c2[3] = {0.f, 0.f, -1.2f};
 					AddSphere(s, c0, 1.f, 0, 5); // 20 480 triangles par sphere
 					AddSphere(s, c1, 1.f, 0, 5); // 20 480 triangles par sphere
@@ -316,12 +316,12 @@ namespace nkentseu {
 				s.cielIntensite = 1.f;
 				s.soleilE = 0.f;
 				g.s = s;
-				g.mutationBanc = mutation;
+				g.benchMutation = mutation;
 				PrepareInternal(g, nullptr);
 				NkTcCamera cam;
-				cam.oeil[0] = 0.f;
-				cam.oeil[1] = 0.f;
-				cam.oeil[2] = 4.f;
+				cam.eye[0] = 0.f;
+				cam.eye[1] = 0.f;
+				cam.eye[2] = 4.f;
 				cam.target[0] = cam.target[1] = cam.target[2] = 0.f;
 				cam.focaleMM = 50.f;
 				cam.L = cam.H = 64;
@@ -329,18 +329,18 @@ namespace nkentseu {
 				r.ecretage = 1e9f;
 				r.regulariser = false;
 				r.rebonds = rebonds;
-				Buffers tb;
+				NkBuffers tb;
 				InitTampons(tb, cam.L, cam.H);
 				uint64 ry = 0;
 				Passe(g, cam, r, tb, spp, 7, ry);
-				g.mutationBanc = false;
+				g.benchMutation = false;
 				return CenterMean(tb, cam.L, cam.H);
 			}
 
 			// Rend le nombre d'echecs. Criteres, ecrits avant la mesure : (a) aucun cas sans absorption ne depasse 1,01
 			// ; (b) de 8 a 24 puis 64 rebonds la radiance ne baisse pas (a 0,005 pres, meme graine) ; (c) le diffus
 			// d'albedo 0,8 seul rend 0,8 a 4 % (la couche speculaire dielectrique). Contre-epreuve
-			// NK_FOUR_BLANC_MUTATION=1 : Lambert sans 1/pi (mutationBanc), les cas diffus doivent depasser 1,01 et le
+			// NK_FOUR_BLANC_MUTATION=1 : Lambert sans 1/pi (benchMutation), les cas diffus doivent depasser 1,01 et le
 			// banc rougir.
 			int32 FurnaceBounces() {
 				const char *mv = env::GetEnvVar("NK_FOUR_BLANC_MUTATION");
@@ -373,14 +373,14 @@ namespace nkentseu {
 					m.vernisRug = 0.03f;
 					m.lustre = k.lustre;
 					m.paillettes = k.paillettes;
-					m.paillettesDensite = NkCpDensityFromSize(0.02f);
-					const float32 seule = FurnaceCase(m, false, 24, mutation, 64);
+					m.flakeDensity = NkCpDensityFromSize(0.02f);
+					const float32 alone = FurnaceCase(m, false, 24, mutation, 64);
 					float32 v[3] = {0.f, 0.f, 0.f};
 					for (int32 i = 0; i < 3; ++i)
 						v[i] = FurnaceCase(m, true, bounces[i], mutation,
 										   256); // 256 : a 64, quelques chemins longs du vernis (lobe etroit) portaient
 												 // 4 % a eux seuls (1,042 ; 1,004 a 256)
-					const bool noGain = seule >= k.minimum && v[2] >= k.minimum && seule <= 1.01f && v[0] <= 1.01f &&
+					const bool noGain = alone >= k.minimum && v[2] >= k.minimum && alone <= 1.01f && v[0] <= 1.01f &&
 										v[1] <= 1.01f && v[2] <= 1.01f;
 					const bool rising = v[1] >= v[0] - 0.005f && v[2] >= v[1] - 0.005f;
 					if (!noGain || !rising)
@@ -388,20 +388,20 @@ namespace nkentseu {
 					NkPrintfOutput("[traceur] BANC four blanc a rebonds, %s : sphere seule %.4f ; creux a 8 / 24 / 64 "
 								   "rebonds %.4f / %.4f / %.4f "
 								   "(jamais plus de 1,01, jamais en baisse, plancher %.2f) %s\n",
-								   k.name, (double)seule, (double)v[0], (double)v[1], (double)v[2], (double)k.minimum,
+								   k.name, (double)alone, (double)v[0], (double)v[1], (double)v[2], (double)k.minimum,
 								   (noGain && rising) ? "VERT" : "ROUGE");
 				}
 				{
 					NkScMateriau m;
 					m.color[0] = m.color[1] = m.color[2] = 0.8f;
 					m.rugosite = 1.f;
-					const float32 seule = FurnaceCase(m, false, 24, mutation, 64);
-					const bool ok = Abs(seule - 0.8f) < 0.032f;
+					const float32 alone = FurnaceCase(m, false, 24, mutation, 64);
+					const bool ok = Abs(alone - 0.8f) < 0.032f;
 					if (!ok)
 						++failures;
 					NkPrintfOutput("[traceur] BANC four blanc a rebonds, diffus d'albedo 0,8 : sphere seule %.4f "
 								   "(attendu 0,8 a 4 %%) %s\n",
-								   (double)seule, ok ? "VERT" : "ROUGE");
+								   (double)alone, ok ? "VERT" : "ROUGE");
 				}
 				if (mutation)
 					NkPrintfOutput("[traceur] BANC four blanc a rebonds : CONTRE-EPREUVE NK_FOUR_BLANC_MUTATION=1 "
@@ -412,7 +412,7 @@ namespace nkentseu {
 			}
 		} // namespace pt_interne
 
-		int32 NkTcBanc() {
+		int32 NkTcBench() {
 			int32 failures = 0;
 			// (1) FOUR BLANC : sphere lambertienne d'albedo 0,8 sous un ciel uniforme de radiance 1 -> 0,8
 			const float32 f1 = Furnace(false, false, 64);
@@ -475,7 +475,7 @@ namespace nkentseu {
 				red.metal = 0.6f;
 				red.vernis = 1.f;
 				red.paillettes = 0.5f;
-				red.classe = NK_MaterialClass_Wood;
+				red.className = NK_MaterialClass_Wood;
 				NkScMateriau white;
 				white.color[0] = white.color[1] = white.color[2] = kArgileAlbedo;
 				white.rugosite = kArgileRug;

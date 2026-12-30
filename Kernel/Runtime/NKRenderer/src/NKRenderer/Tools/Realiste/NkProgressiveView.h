@@ -7,7 +7,7 @@
  *          changent : tout repart de zéro.
  *
  *          Cette partie ne dépend pas de l'application : elle vivait dans NkRealisticRender.cpp (NkRealisteVueTick) et remonte
- *          ici (lot 3 de FUSION_CRAFT_MODELEUR.md) pour servir à toute application qui a une scène préparée par NkTcPreparer et
+ *          ici (lot 3 de FUSION_CRAFT_MODELEUR.md) pour servir à toute application qui a une scène préparée par NkTcPrepare et
  *          un dispositif de calcul (Noge, NKScena...). L'application garde ce qui est à elle : sa scène (préparée à l'entrée du
  *          mode et à chaque génération), sa caméra, la taille de sa vue, ses réglages (argile, lucioles).
  *
@@ -48,7 +48,7 @@ namespace nkentseu {
 				NkVector<float32> lot;
 				NkVector<uint8> rgba;
 				int32 spp = 0, seed = 1, parLot = 1, departs = 0;
-				bool finie = false, image = false, written8 = false;
+				bool finished = false, image = false, written8 = false;
 				NkElapsedTime t0, tImage;
 				float64 msLot = 0.0; ///< la durée du dernier lot (journal)
 		};

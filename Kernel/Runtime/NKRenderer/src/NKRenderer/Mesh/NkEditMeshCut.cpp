@@ -58,7 +58,7 @@ namespace nkentseu {
 			// MATERIAU PAR FACE : transporte a travers le round-trip soude.
 			NkVector<NkEditMesh::FaceAttrib> fm;
 			NkVector<NkEditMesh::FaceAttrib> nfm;
-			EM_ToWeldedPolygons(*this, wv, wfs, wfv, wsel, wmap, &fm);
+			EMToWeldedPolygons(*this, wv, wfs, wfv, wsel, wmap, &fm);
 			const uint32 wfc = (wfs.Size() > 0) ? (uint32)wfs.Size() - 1 : 0;
 			if (wfc == 0)
 				return false;
@@ -141,7 +141,7 @@ namespace nkentseu {
 				return false;
 			float32 gap = p.gap;
 			if (gap <= 0.f)
-				gap = EM_BBoxDiag(wv) * 0.01f;
+				gap = EMBBoxDiag(wv) * 0.01f;
 			// ⚠ APRES la regle existante, et deliberement : `gap <= 0` signifie ici
 			// « ecart AUTOMATIQUE de 1 % de la diagonale », pas « ecart nul » — une
 			// convention qui contredit celle du meme fichier (NkExtrudeParams : « < 0
@@ -246,7 +246,7 @@ namespace nkentseu {
 							*outDuplicated += 1u;
 					}
 					// ⚠ ON SAUTE LE DEPLACEMENT, ON NE LE MULTIPLIE PAS PAR ZERO.
-					// `pos + EM_Norm(gN[q]) * 0.f` semble inoffensif, mais `gN[q]` peut
+					// `pos + EMNorm(gN[q]) * 0.f` semble inoffensif, mais `gN[q]` peut
 					// etre le vecteur NUL (normales de groupe qui s'annulent) : sa
 					// normalisation donnerait un NaN, et NaN * 0 reste NaN. La geometrie
 					// serait alors detruite par la ligne censee ne rien faire — et le
@@ -254,7 +254,7 @@ namespace nkentseu {
 					if (!keepGeometry) {
 						for (uint32 q = 0; q < (uint32)gIdx.Size(); ++q) {
 							const uint32 id = (uint32)gIdx[q];
-							np[id].pos = np[id].pos + EM_Norm(gN[q]) * (gap * 0.5f);
+							np[id].pos = np[id].pos + EMNorm(gN[q]) * (gap * 0.5f);
 						}
 					}
 				}
@@ -302,14 +302,14 @@ namespace nkentseu {
 			// MATERIAU PAR FACE : transporte a travers la revolution.
 			NkVector<NkEditMesh::FaceAttrib> fm;
 			NkVector<NkEditMesh::FaceAttrib> nfm;
-			EM_ToWeldedPolygons(*this, pv, fs, fv, vsel, wmap, &fm);
+			EMToWeldedPolygons(*this, pv, fs, fv, vsel, wmap, &fm);
 			const uint32 fc = (fs.Size() > 0) ? (uint32)fs.Size() - 1 : 0;
 			const uint32 baseVC = (uint32)pv.Size();
 			if (baseVC == 0)
 				return false;
 			const NkMat4f inv = localToSpin.Inverse();
 			const NkVec3f ctr = inv * p.center;
-			NkVec3f ax = EM_Norm((inv * (p.center + p.axis)) - ctr);
+			NkVec3f ax = EMNorm((inv * (p.center + p.axis)) - ctr);
 			if (ax.LenSq() < 1e-12f)
 				ax = {0.f, 1.f, 0.f};
 			const int32 steps = (p.steps < 1) ? 1 : ((p.steps > 256) ? 256 : p.steps);
@@ -358,7 +358,7 @@ namespace nkentseu {
 			// FACES INCIDENTES A CHAQUE ARETE DU PROFIL. Une bande laterale nait d une
 			// ARETE, pas d une face : elle herite donc de son VOISINAGE, comme toute
 			// face creee. Construit sur la MEME numerotation que `fm` (celle de
-			// EM_ToWeldedPolygons), donc aucun decalage possible.
+			// EMToWeldedPolygons), donc aucun decalage possible.
 			NkHashMap<uint64, uint64> edgeFaces; // cle arete -> (f0+1) | ((f1+1) << 32)
 			{
 				for (uint32 f = 0; f < fc; ++f) {
@@ -535,7 +535,7 @@ namespace nkentseu {
 									++nn;
 								}
 							}
-							nfm.PushBack(EM_AttribFromNeighbours(mats, sms, trs, weights, nn, &perdus));
+							nfm.PushBack(EMAttribFromNeighbours(mats, sms, trs, weights, nn, &perdus));
 						}
 					}
 				}
@@ -576,7 +576,7 @@ namespace nkentseu {
 			// que les faces de `W`. Le lire plus tard supposerait que cet ordre est
 			// conserve — une hypothese qu'on n'a pas a prendre.
 			NkVector<NkEditMesh::FaceAttrib> wfm;
-			EM_ToWeldedPolygons(*this, wv, wfs, wfv, wsel, wmap, &wfm);
+			EMToWeldedPolygons(*this, wv, wfs, wfv, wsel, wmap, &wfm);
 			const uint32 wfc = (wfs.Size() > 0) ? (uint32)wfs.Size() - 1 : 0;
 			if (wfc == 0)
 				return false;
@@ -714,12 +714,12 @@ namespace nkentseu {
 				attribRegion[r] = NkEditMesh::FaceAttrib{};
 				if (cnt[r] == 0)
 					continue;
-				const uint16 retenu = EM_MaterialDominant(&mflat[deb[r]], &aflat[deb[r]], cnt[r]);
-				attribRegion[r].material = retenu;
-				attribRegion[r].smooth = EM_SmoothMerged(&sflat[deb[r]], cnt[r]);
-				// Une region d'UNE seule face n'est pas une fusion : EM_MaterialLost y
+				const uint16 kept = EMMaterialDominant(&mflat[deb[r]], &aflat[deb[r]], cnt[r]);
+				attribRegion[r].material = kept;
+				attribRegion[r].smooth = EMSmoothMerged(&sflat[deb[r]], cnt[r]);
+				// Une region d'UNE seule face n'est pas une fusion : EMMaterialLost y
 				// rend 0 de lui-meme, sans qu'on ait a le supposer.
-				materiauxPerdus += EM_MaterialLost(&mflat[deb[r]], cnt[r], retenu);
+				materiauxPerdus += EMMaterialLost(&mflat[deb[r]], cnt[r], kept);
 			}
 
 			// ── 2) Contours des régions fusionnées ───────────────────────────

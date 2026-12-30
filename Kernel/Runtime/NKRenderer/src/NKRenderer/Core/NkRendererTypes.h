@@ -64,39 +64,39 @@ namespace nkentseu {
 				}
 		};
 
-		struct TagRTexture {};
+		struct NkTagRTexture {};
 
-		struct TagRMesh {};
+		struct NkTagRMesh {};
 
-		struct TagRShader {};
+		struct NkTagRShader {};
 
-		struct TagRMaterial {};
+		struct NkTagRMaterial {};
 
-		struct TagRMatInst {};
+		struct NkTagRMatInst {};
 
-		struct TagRFont {};
+		struct NkTagRFont {};
 
-		struct TagRTarget {};
+		struct NkTagRTarget {};
 
-		struct TagREnvMap {}; // env cubemap (HDR -> radiance)
+		struct NkTagREnvMap {}; // env cubemap (HDR -> radiance)
 
-		struct TagRIBL {}; // jeu prefiltre (irradiance + specular + BRDF)
+		struct NkTagRIBL {}; // jeu prefiltre (irradiance + specular + BRDF)
 
-		struct TagRSkeleton {};
+		struct NkTagRSkeleton {};
 
-		struct TagRAnimClip {};
+		struct NkTagRAnimClip {};
 
-		using NkTexHandle = NkRenderHandle<TagRTexture>;
-		using NkMeshHandle = NkRenderHandle<TagRMesh>;
-		using NkShaderHandle = NkRenderHandle<TagRShader>;
-		using NkMatHandle = NkRenderHandle<TagRMaterial>;
-		using NkMatInstHandle = NkRenderHandle<TagRMatInst>;
-		using NkFontHandle = NkRenderHandle<TagRFont>;
-		using NkTargetHandle = NkRenderHandle<TagRTarget>;
-		using NkEnvMapHandle = NkRenderHandle<TagREnvMap>;
-		using NkIBLHandle = NkRenderHandle<TagRIBL>;
-		using NkSkeletonHandle = NkRenderHandle<TagRSkeleton>;
-		using NkAnimClipHandle = NkRenderHandle<TagRAnimClip>;
+		using NkTexHandle = NkRenderHandle<NkTagRTexture>;
+		using NkMeshHandle = NkRenderHandle<NkTagRMesh>;
+		using NkShaderHandle = NkRenderHandle<NkTagRShader>;
+		using NkMatHandle = NkRenderHandle<NkTagRMaterial>;
+		using NkMatInstHandle = NkRenderHandle<NkTagRMatInst>;
+		using NkFontHandle = NkRenderHandle<NkTagRFont>;
+		using NkTargetHandle = NkRenderHandle<NkTagRTarget>;
+		using NkEnvMapHandle = NkRenderHandle<NkTagREnvMap>;
+		using NkIBLHandle = NkRenderHandle<NkTagRIBL>;
+		using NkSkeletonHandle = NkRenderHandle<NkTagRSkeleton>;
+		using NkAnimClipHandle = NkRenderHandle<NkTagRAnimClip>;
 
 		// =====================================================================
 		// SECTION B — Blend / Render queue

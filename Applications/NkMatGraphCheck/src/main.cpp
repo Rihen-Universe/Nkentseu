@@ -256,7 +256,7 @@ using namespace nkentseu::renderer::matgraph;
 // c'est le registre d'un document unique, celui que ce banc manipule. Les
 // cas qui ont besoin de DEUX documents en declarent deux, localement, et
 // c'est precisement ce que le temoin d'isolement mesure.
-static NkMatRegistreProtos gReg;
+static NkMatProtoRegistry gReg;
 
 static uint32 gCas = 0;
 static uint32 gFailures = 0;
@@ -2759,8 +2759,8 @@ static void CaseCompileMixShader() {
 	// Le puits emet lui aussi un `mix` (specColor) : on en attend donc 4 + 1.
 	NkString d;
 	d = NkFormat("emis={0} ({1} o) | {2}| {3} cite {4} fois (1 declaration + {5} composantes) {6}", r.ok ? 1 : 0,
-				 (uint32)r.source.Size(), be, facName, facCount, NkMatComposanteCount(), r.ok ? NkString("") : r.error);
-	Cas("compile/melange-deux-bsdf-4-backends", r.ok && ok == 5 && facCount == NkMatComposanteCount() + 1u, d);
+				 (uint32)r.source.Size(), be, facName, facCount, NkMatComponentCount(), r.ok ? NkString("") : r.error);
+	Cas("compile/melange-deux-bsdf-4-backends", r.ok && ok == 5 && facCount == NkMatComponentCount() + 1u, d);
 	// NK_DUMP=1 imprime le NkSL engendre. Ce n est pas un echafaudage oublie :
 	// quand un cas de compilation tombe, la question est toujours « qu a-t-il
 	// donc ecrit ? », et un banc qui ne sait pas le montrer oblige a rajouter
@@ -3286,8 +3286,8 @@ static void CaseRampNamedRefusals() {
 	const float32 malformed[3] = {0.f, 1.f, 0.f};
 	const float32 desordre[8] = {1.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f};
 	const float32 egales[8] = {0.5f, 1.f, 0.f, 0.f, 0.5f, 0.f, 0.f, 1.f};
-	float32 too[(NK_RAMP_ARRETS_MAX + 1) * 4];
-	for (uint32 i = 0; i <= NK_RAMP_ARRETS_MAX; ++i) {
+	float32 too[(NK_RAMP_STOPS_MAX + 1) * 4];
+	for (uint32 i = 0; i <= NK_RAMP_STOPS_MAX; ++i) {
 		too[i * 4 + 0] = (float32)i * 0.001f;
 		too[i * 4 + 1] = 1.f;
 		too[i * 4 + 2] = 0.f;
@@ -3296,7 +3296,7 @@ static void CaseRampNamedRefusals() {
 	NkString m[4];
 	bool emptyEmission = true;
 	const float32 *games[4] = {malformed, desordre, egales, too};
-	const uint32 sizes[4] = {3, 8, 8, (NK_RAMP_ARRETS_MAX + 1) * 4};
+	const uint32 sizes[4] = {3, 8, 8, (NK_RAMP_STOPS_MAX + 1) * 4};
 	for (uint32 j = 0; j < 4; ++j) {
 		NkNodeGraph g;
 		const NkMatTypes t = NkMatRegisterTypes(g);
@@ -4834,7 +4834,7 @@ static void CaseOutputPerPixelRefusal() {
 	const bool namesOutput = After(r.error, "densite") > 0;
 	// Un refus doit laisser le resultat VIDE. Rendre a la fois une erreur et
 	// une source utilisable inviterait un appelant a ignorer l'erreur.
-	const bool empty = !r.ok && r.source.Size() == 0 && r.sorties.Size() == 0;
+	const bool empty = !r.ok && r.source.Size() == 0 && r.outputs.Size() == 0;
 	Cas("sortie/refus-par-pixel-a-deux-noeuds-en-nommant", refuse && namesCulprit && namesOutput && empty,
 		NkFormat("refuse={0} | nomme le noeud coupable={1} | nomme la sortie={2} | resultat vide={3} | "
 				 "message={4}",
@@ -5150,7 +5150,7 @@ static void CaseSeveralOutputsAndGraphs() {
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 	const NkMatMaterialOutput *o1 = r.ok ? r.FindOutput("opacite") : nullptr;
 	const NkMatMaterialOutput *o2 = r.ok ? r.FindOutput("teinte_dominante") : nullptr;
-	const bool two = r.sorties.Size() == 2 && o1 && o2;
+	const bool two = r.outputs.Size() == 2 && o1 && o2;
 	const bool values =
 		o1 && o2 && IsNear(o1->value[0], 0.125f) && IsNear(o2->value[0], 0.9f) && IsNear(o2->value[2], 0.2f);
 	// Un nom absent doit rendre nullptr, pas la premiere sortie venue.
@@ -5161,12 +5161,12 @@ static void CaseSeveralOutputsAndGraphs() {
 	NkNodeId out0;
 	BuildOnePrincipled(g0, t0, &out0);
 	NkMatCompileResult r0 = NkMatCompileToNkSL(gReg, g0);
-	const bool existingIntact = r0.ok && r0.sorties.Size() == 0 && r0.source.Size() > 100;
+	const bool existingIntact = r0.ok && r0.outputs.Size() == 0 && r0.source.Size() > 100;
 
 	Cas("sortie/plusieurs-et-graphes-sans-sortie", two && values && missingIsNull && existingIntact,
 		NkFormat("deux sorties retrouvees par nom={0} | valeurs justes={1} | nom absent rend nul={2} | "
 				 "graphe sans sortie nommee intact={3} (liste={4}, shader={5} octets)",
-				 two ? 1 : 0, values ? 1 : 0, missingIsNull ? 1 : 0, existingIntact ? 1 : 0, (uint32)r0.sorties.Size(),
+				 two ? 1 : 0, values ? 1 : 0, missingIsNull ? 1 : 0, existingIntact ? 1 : 0, (uint32)r0.outputs.Size(),
 				 (uint32)r0.source.Size()));
 }
 
@@ -6071,7 +6071,7 @@ static void CaseCatalogOpenAtRuntime() {
 	gReg.Empty();
 
 	const uint32 before = NkMatProtoCount(gReg);
-	const NkMatRegistryError e = gReg.Enregistre(key, "Mon groupe", kTrialGroupSockets, 2, false);
+	const NkMatRegistryError e = gReg.Recorded(key, "Mon groupe", kTrialGroupSockets, 2, false);
 	const uint32 after = NkMatProtoCount(gReg);
 
 	const NkMatNodeProto *p = NkMatFindProto(gReg, key);
@@ -6122,17 +6122,17 @@ static void CaseCatalogShadowRefused() {
 	const NkMatNodeProto *before = NkMatFindProto(gReg, NK_MN_PRINCIPLED);
 	const uint32 socketsBefore = before ? before->socketCount : 0;
 
-	const NkMatRegistryError e = gReg.Enregistre(NK_MN_PRINCIPLED, "Faux Principled", kTrialGroupSockets, 2, false);
+	const NkMatRegistryError e = gReg.Recorded(NK_MN_PRINCIPLED, "Faux Principled", kTrialGroupSockets, 2, false);
 
 	const NkMatNodeProto *after = NkMatFindProto(gReg, NK_MN_PRINCIPLED);
 	const bool intact = after != nullptr && after == before && after->socketCount == socketsBefore;
 	const bool nothingBetween = gReg.Count() == 0;
 
 	// et les autres refus se nomment aussi
-	const NkMatRegistryError empty = gReg.Enregistre("", "x", kTrialGroupSockets, 2, false);
-	const NkMatRegistryError without = gReg.Enregistre("grp.sans", "x", kTrialGroupSockets, 0, false);
-	gReg.Enregistre("grp.double", "x", kTrialGroupSockets, 2, false);
-	const NkMatRegistryError two = gReg.Enregistre("grp.double", "y", kTrialGroupSockets, 2, false);
+	const NkMatRegistryError empty = gReg.Recorded("", "x", kTrialGroupSockets, 2, false);
+	const NkMatRegistryError without = gReg.Recorded("grp.sans", "x", kTrialGroupSockets, 0, false);
+	gReg.Recorded("grp.double", "x", kTrialGroupSockets, 2, false);
+	const NkMatRegistryError two = gReg.Recorded("grp.double", "y", kTrialGroupSockets, 2, false);
 
 	NkString d;
 	d = NkFormat("eclipse='{0}' | proto compile intact={1} ({2} prises) | rien n est entre={3} | nom vide='{4}' sans "
@@ -6167,11 +6167,11 @@ static void CaseTwoDocumentsDoNotSeeGroups() {
 	// DISCRIMINE PAR UN TEMOIN INTERNE : on verifie aussi que chaque document
 	// voit SON PROPRE groupe. Sans ca, un registre casse qui ne rendrait jamais
 	// rien passerait les trois controles ci-dessus pour la pire des raisons.
-	NkMatRegistreProtos docA;
-	NkMatRegistreProtos docB;
+	NkMatProtoRegistry docA;
+	NkMatProtoRegistry docB;
 
-	const NkMatRegistryError eA = docA.Enregistre("grp.de_A", "Groupe de A", kTrialGroupSockets, 2, false);
-	const NkMatRegistryError eB = docB.Enregistre("grp.de_B", "Groupe de B", kTrialGroupSockets, 2, false);
+	const NkMatRegistryError eA = docA.Recorded("grp.de_A", "Groupe de A", kTrialGroupSockets, 2, false);
+	const NkMatRegistryError eB = docB.Recorded("grp.de_B", "Groupe de B", kTrialGroupSockets, 2, false);
 
 	// 1. chacun voit le sien, aucun ne voit celui de l'autre
 	const bool aSeesOwn = NkMatFindProto(docA, "grp.de_A") != nullptr;
@@ -6194,8 +6194,8 @@ static void CaseTwoDocumentsDoNotSeeGroups() {
 	const bool menuBLacksA = !InMenu(menu, mB, "grp.de_A");
 
 	// 3. le MEME NOM dans les deux documents, sans collision
-	const NkMatRegistryError mA2 = docA.Enregistre("grp.commun", "chez A", kTrialGroupSockets, 2, false);
-	const NkMatRegistryError mB2 = docB.Enregistre("grp.commun", "chez B", kTrialGroupSockets, 2, false);
+	const NkMatRegistryError mA2 = docA.Recorded("grp.commun", "chez A", kTrialGroupSockets, 2, false);
+	const NkMatRegistryError mB2 = docB.Recorded("grp.commun", "chez B", kTrialGroupSockets, 2, false);
 	const NkMatNodeProto *atA = NkMatFindProto(docA, "grp.commun");
 	const NkMatNodeProto *atB = NkMatFindProto(docB, "grp.commun");
 	// ⚠️ et ce ne doit pas etre le MEME objet : deux documents qui pointeraient
@@ -7253,7 +7253,7 @@ static void CaseRank4ObjectInfoUnavailable() {
 	// (« type inconnu ») enverrait l'auteur chercher une faute de frappe. Ici on
 	// exige que le message porte CE QUI MANQUE -- le bloc uniforme par objet --
 	// et qu'il dise que le noeud n'est pas refuse par principe.
-	const char *pq = NkMatPourquoiIndisponible(NK_MN_OBJECT_INFO);
+	const char *pq = NkMatWhyUnavailable(NK_MN_OBJECT_INFO);
 	// il n'est pas instanciable
 	NkNodeGraph g;
 	NkMatRegisterTypes(g);
@@ -7701,13 +7701,13 @@ static void CaseB1CpuValueMissingAndReported() {
 	const bool bAbsente = pb && !pb->knownValue && pb->components == 1;
 	// et les deux sont bien REMONTEES au moteur : une sortie (b1) qu'on
 	// oublierait de declarer serait invisible du code de jeu.
-	const bool both = r.ok && r.sorties.Size() == 2;
+	const bool both = r.ok && r.outputs.Size() == 2;
 
 	NkString d;
 	d = NkFormat("compile={0} sorties remontees={1} (2 attendues) | (a) « constante_nulle » : valeur connue={2} et "
 				 "vaut {3} | (b1) « grain » : valeur processeur ABSENTE et dite={4} | les deux portent 0.0, seul le "
 				 "drapeau les distingue",
-				 r.ok ? 1 : 0, (uint32)r.sorties.Size(), (pa && pa->knownValue) ? 1 : 0, pa ? pa->value[0] : 0.f,
+				 r.ok ? 1 : 0, (uint32)r.outputs.Size(), (pa && pa->knownValue) ? 1 : 0, pa ? pa->value[0] : 0.f,
 				 bAbsente ? 1 : 0);
 	Cas("b1/valeur-processeur-absente-et-dite", both && aKnown && bAbsente, d);
 }

@@ -90,13 +90,13 @@ namespace nkentseu {
 				/// d'une roue). Il vaut (0,0,0) tant qu'aucune famille ne le place --
 				/// et (0,0,0) est alors le centre de l'objet, pas « pas de pivot ».
 				float32 pivot[3] = {0.f, 0.f, 0.f};
-				float32 axe[3] = {0.f, 1.f, 0.f};
+				float32 axis[3] = {0.f, 1.f, 0.f};
 				float32 butee[2] = {0.f, 0.f}; ///< min, max ; egales = pas de butee ecrite
 		};
 
 		/// Construit la famille. Rend le nombre de pieces, ou -1 avec `pourquoi`.
 		/// `out` est vide au depart ; il est rempli dans l'ordre de construction.
-		int32 NkFamilyBuild(const NkFamilyParams &p, NkVector<NkFamilyPart> &out, char *pourquoi, uint32 capPourquoi);
+		int32 NkFamilyBuild(const NkFamilyParams &p, NkVector<NkFamilyPart> &out, char *why, uint32 whyCapacity);
 
 		/// La famille est-elle construite ici ?
 		bool NkFamilyKnown(const char *family);
@@ -131,7 +131,7 @@ namespace nkentseu {
 		///    confondre laisserait passer une porte de 8 m parce qu'elle se construit.
 		/// Rend faux si la famille n'a pas de dimensions ecrites. `axe` : 0 largeur,
 		/// 1 hauteur, 2 profondeur.
-		bool NkFamilyPlausibleDimension(const char *family, int32 axe, float32 *lo, float32 *hi, float32 *fallback);
+		bool NkFamilyPlausibleDimension(const char *family, int32 axis, float32 *lo, float32 *hi, float32 *fallback);
 
 		/// `valeur` est-elle autorisee pour `champ` de `famille` ? Rend vrai aussi
 		/// quand le champ est libre (un nombre). Quand elle est refusee, `remplacement`

@@ -25,7 +25,7 @@ namespace nkentseu {
 
 		// ── Paramètres partagés par les deux kernels (UBO binding 2) ────────
 		// std140 : 8 scalaires 32-bit = 32 octets, pas de padding surprise.
-		struct IBLParams {
+		struct NkIBLParams {
 				uint32 hdrW;
 				uint32 hdrH;
 				uint32 outSize;
@@ -355,7 +355,7 @@ void main() {
 				mOutCapacity = outBytes;
 			}
 
-			IBLParams params{};
+			NkIBLParams params{};
 			params.hdrW = mHdrWidth;
 			params.hdrH = mHdrHeight;
 			params.outSize = outSize;

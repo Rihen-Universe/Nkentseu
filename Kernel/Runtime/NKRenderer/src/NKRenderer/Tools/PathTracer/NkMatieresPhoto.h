@@ -27,7 +27,7 @@
  *              ligne de l'image (aucun retournement au chargement : NkTextureLibrary) et sa
  *              bitangente B = cross(N, T) suit les v croissants, donc le BAS de l'image ; une
  *              normale OpenGL a son vert vers le HAUT. Le banc le verifie contre le gradient
- *              du deplacement (NkPhotoBanc), pas sur la foi des conventions.
+ *              du deplacement (NkPhotoBench), pas sur la foi des conventions.
  *          Une cuisson deja faite (meme nom de fichier) n'est pas refaite.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -70,7 +70,7 @@ namespace nkentseu {
 		 * @param out Reçoit les cartes.
 		 * @return Faux si une image source manque ou si l'ecriture echoue (la matiere reste alors sans photo).
 		 */
-		bool NkPhotoPreparer(const char *root, const char *name, const float32 *color, float32 rugosite,
+		bool NkPhotoPrepare(const char *root, const char *name, const float32 *color, float32 rugosite,
 							 float32 contraste, const char *cache, int32 size, NkPhotoSet &out);
 
 		/**
@@ -87,7 +87,7 @@ namespace nkentseu {
 		 * @param cache Le dossier des cartes cuites.
 		 * @return Le nombre d'echecs.
 		 */
-		int32 NkPhotoBanc(const char *root, const char *names, const char *cache);
+		int32 NkPhotoBench(const char *root, const char *names, const char *cache);
 
 	} // namespace renderer
 } // namespace nkentseu

@@ -284,16 +284,16 @@ namespace nkentseu {
 			mDevice->BindTextureSampler(set, 3, motionOk ? motion : (depth.IsValid() ? depth : ldrIn), samp);
 
 			// (02/12/2026) LE TAA DU FEUILLAGE : les bits des variantes, et leurs deux reglages sous le masque
-			// (NkTaaFeuillageBits : sans le bit 8192, les bits tels quels). PP_TAAF seulement si la cible du mouvement
+			// (NkTaaFoliageBits : sans le bit 8192, les bits tels quels). PP_TAAF seulement si la cible du mouvement
 			// existe (elle porte alors le masque : NkRendererImpl la cree en RGBA16F sous TAAFoliageMask) et si son
 			// pipeline se cree ; sinon PP_TAA, qui ignore le bit 8192 (le TAA d'avant).
-			const int32 bitsTAA = NkTaaFeuillageBits(
+			const int32 bitsTAA = NkTaaFoliageBits(
 				NkTaaVariantBits(env::GetEnvVar("NK_TAA_VARIANTE"), mCfg.taaVariants),
 				env::GetEnvVar("NK_TAA_FEUILLAGE_GAMMA"), env::GetEnvVar("NK_TAA_FEUILLAGE_MELANGE"));
-			const bool taaFeuillage =
+			const bool taaFoliage =
 				NkTaaFoliageMask(bitsTAA) && motionOk && NkTAAVersion2() && EnsureTAAFPipeline(rp);
 			// cmd->BindGraphicsPipeline(mPipeTAA); //
-			cmd->BindGraphicsPipeline(taaFeuillage ? mPipeTAAF : mPipeTAA);
+			cmd->BindGraphicsPipeline(taaFoliage ? mPipeTAAF : mPipeTAA);
 			cmd->BindDescriptorSet(set, 0);
 
 			struct PC {
@@ -600,7 +600,7 @@ namespace nkentseu {
 					flippedGeo = false;
 			// pc.ndcYSign = (isDX || flippedGeo) ? 1.f : -1.f; // (avant le 23/12/2026)
 			// (23/12/2026) -1 sous DX aussi, comme RunTAAInPass (la raison y est ecrite). Ici le signe
-			// porte AUSSI la gigue Y (signeGigueY, plus bas) : sous DX, +1 decalait l'echantillon de la gigue a
+			// porte AUSSI la gigue Y (jitterSignY, plus bas) : sous DX, +1 decalait l'echantillon de la gigue a
 			// l'envers. Mesure, banc du TAA, NK_AGRANDIR=0,6667 (320x180 calcules, 480x270 affiches), DX11 WARP,
 			// vertical :
 			//   immobile : +1 -> 25,53 dB ; -1 -> 30,21 | mouvement : 24,45 -> 25,26 | papillotement : 3,116 -> 2,630
@@ -645,12 +645,12 @@ namespace nkentseu {
 			// LA GIGUE EN UV : le moteur translate le NDC de (gx, gy) ; en UV de cette passe, x : gx / 2 ; y : le NDC
 			// se relie a vUV.y par ndcYSign (comme la reprojection du nuanceur), donc ndcYSign x gy / 2.
 			// NK_AGRANDIR_GIGUE_Y=-1 inverse ce signe (le levier pour le refuter sur un dorsal neuf).
-			float32 signeGigueY = pc.ndcYSign;
+			float32 jitterSignY = pc.ndcYSign;
 			if (const char *v = env::GetEnvVar("NK_AGRANDIR_GIGUE_Y")) // avant : getenv
 				if (v[0] == '-')
-					signeGigueY = -signeGigueY;
+					jitterSignY = -jitterSignY;
 			pc.gigueU = 0.5f * gigueNdcX;
-			pc.gigueV = 0.5f * signeGigueY * gigueNdcY;
+			pc.gigueV = 0.5f * jitterSignY * gigueNdcY;
 			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
 
@@ -665,22 +665,22 @@ namespace nkentseu {
 			}
 		}
 
-		bool NkPostProcessStack::RunNetteteInPass(NkICommandBuffer *cmd, NkTextureHandle src, NkBlitTarget target,
+		bool NkPostProcessStack::RunSharpenInPass(NkICommandBuffer *cmd, NkTextureHandle src, NkBlitTarget target,
 												  NkRenderPassHandle rp, float32 force) {
 			if (!cmd || !src.IsValid() || !mDevice)
 				return false;
-			if (!mShaderNettete.IsValid() && !mShaderNetteteEssaye && mShaderLib) {
-				mShaderNetteteEssaye = true;
+			if (!mSharpenShader.IsValid() && !mSharpenShaderTried && mShaderLib) {
+				mSharpenShaderTried = true;
 				auto prog = mShaderLib->LoadOrCompileVF("PP_Nettete", "", "");
 				if (prog.IsValid())
-					mShaderNettete = mShaderLib->GetRHIHandle(prog);
-				logger.Info("[E1] nuanceur PP_Nettete : valid={0}\n", mShaderNettete.IsValid() ? 1 : 0);
+					mSharpenShader = mShaderLib->GetRHIHandle(prog);
+				logger.Info("[E1] nuanceur PP_Nettete : valid={0}\n", mSharpenShader.IsValid() ? 1 : 0);
 			}
-			if (!mShaderNettete.IsValid() || !mTAALayout.IsValid())
+			if (!mSharpenShader.IsValid() || !mTAALayout.IsValid())
 				return false;
-			if (!mPipeNettete.IsValid()) {
+			if (!mSharpenPipeline.IsValid()) {
 				NkGraphicsPipelineDesc pd;
-				pd.shader = mShaderNettete;
+				pd.shader = mSharpenShader;
 				pd.depthStencil = NkDepthStencilDesc::NoDepth();
 				pd.rasterizer = NkRasterizerDesc::NoCull();
 				pd.blend = NkBlendDesc::Opaque();
@@ -690,9 +690,9 @@ namespace nkentseu {
 				// la disposition du TAA (quatre echantillonneurs) : la passe n'en lit qu'un, les autres sont lies a la
 				// meme source (aucun emplacement laisse vide)
 				pd.descriptorSetLayouts.PushBack(mTAALayout);
-				mPipeNettete = mDevice->CreateGraphicsPipeline(pd);
-				logger.Info("[E1] pipeline PP_Nettete (lazy) : valid={0}\n", mPipeNettete.IsValid() ? 1 : 0);
-				if (!mPipeNettete.IsValid())
+				mSharpenPipeline = mDevice->CreateGraphicsPipeline(pd);
+				logger.Info("[E1] pipeline PP_Nettete (lazy) : valid={0}\n", mSharpenPipeline.IsValid() ? 1 : 0);
+				if (!mSharpenPipeline.IsValid())
 					return false;
 			}
 			NkSamplerHandle samp = mResources ? mResources->GetSamplerLinearClamp() : NkSamplerHandle{};
@@ -704,7 +704,7 @@ namespace nkentseu {
 				return false;
 			for (uint32 b = 0; b < 4u; ++b)
 				mDevice->BindTextureSampler(set, b, src, samp);
-			cmd->BindGraphicsPipeline(mPipeNettete);
+			cmd->BindGraphicsPipeline(mSharpenPipeline);
 			cmd->BindDescriptorSet(set, 0);
 			// L'ORIENTATION : la regle d'ExecuteBlit, a l'identique (voir son commentaire, « LA REGLE DES DEUX
 			// DESTINATIONS ») ; toute correction se fait AUX DEUX SITES.

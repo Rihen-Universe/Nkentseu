@@ -91,7 +91,7 @@ namespace nkentseu {
 				// le pipeline de la marche (trace = true) ou de la reconstruction ; la disposition commune et
 				// l'anneau des jeux (chacun avec son tampon d'uniformes)
 				bool PipelinePasse(bool trace, NkRenderPassHandle rp);
-				bool PreparerPasse(NkICommandBuffer *cmd, bool trace, const PassBlock &block,
+				bool PreparePass(NkICommandBuffer *cmd, bool trace, const PassBlock &block,
 								   const NkTextureHandle tex[5], NkRenderPassHandle rp);
 
 				NkIDevice *mDevice = nullptr;
@@ -104,7 +104,7 @@ namespace nkentseu {
 				static constexpr int kSets = 16;
 				NkDescSetHandle mPrepSets[kSets];
 				NkDescSetHandle mLevelSets[kSets];
-				uint32 mCurseurPrep = 0, mCurseurNiv = 0;
+				uint32 mPrepCursor = 0, mLevelCursor = 0;
 				bool mFailureReported = false;
 				// la passe a part : trois appels par image (marche, reconstruction, copie), trois images en vol
 				::nkentseu::NkShaderHandle mShaderTrace, mShaderResolve;
@@ -112,7 +112,7 @@ namespace nkentseu {
 				NkDescSetHandle mLayoutPasse;
 				NkDescSetHandle mPassSets[kSets];
 				NkBufferHandle mUboPasse[kSets];
-				uint32 mCurseurPasse = 0;
+				uint32 mPassCursor = 0;
 				bool mPassFailureReported = false;
 		};
 	} // namespace renderer

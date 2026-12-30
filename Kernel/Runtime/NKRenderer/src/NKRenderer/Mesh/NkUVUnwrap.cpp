@@ -57,7 +57,7 @@ namespace nkentseu {
 			// grouper les ilots) et les coins (pour compter les sommets APRES
 			// decoupe). Les deux questions sont la meme question posee a deux
 			// echelles, il serait absurde d'ecrire deux fois le code.
-			struct UnionFind {
+			struct NkUnionFind {
 					NkVector<uint32> parent;
 					NkVector<uint32> rank;
 
@@ -98,7 +98,7 @@ namespace nkentseu {
 					}
 			};
 
-			struct Vec2d {
+			struct NkUnwrapVec2d {
 					float64 x = 0.0, y = 0.0;
 			};
 
@@ -124,7 +124,7 @@ namespace nkentseu {
 			// les trois longueurs et les trois angles sont conserves exactement.
 			// C'est pour cela que le LSCM peut ensuite comparer UV et 3D sans
 			// jamais manipuler la troisieme dimension.
-			void ProjectTriangle(const NkVec3f &a, const NkVec3f &b, const NkVec3f &c, Vec2d out[3]) {
+			void ProjectTriangle(const NkVec3f &a, const NkVec3f &b, const NkVec3f &c, NkUnwrapVec2d out[3]) {
 				const NkVec3f e1 = Sub3(b, a);
 				const NkVec3f e2 = Sub3(c, a);
 				const float64 l1 = Len3(e1);
@@ -148,7 +148,7 @@ namespace nkentseu {
 				out[2].y = py;
 			}
 
-			struct Triangle {
+			struct NkTriangle {
 					uint32 var[3] = {0, 0, 0};	// variable UV (classe de coin) par sommet
 					uint32 vert[3] = {0, 0, 0}; // Vert porteur, pour ecrire le resultat
 					uint32 face = 0;
@@ -158,20 +158,20 @@ namespace nkentseu {
 			// Aucune structure par ligne : le gradient conjugue n'a besoin que
 			// d'appliquer A et A transposee, et un balayage de triplets le fait sans
 			// une seule allocation par iteration.
-			struct Triplet {
+			struct NkTriplet {
 					uint32 row = 0;
 					uint32 col = 0;
 					float64 val = 0.0;
 			};
 
-			void ApplyA(const NkVector<Triplet> &T, const NkVector<float64> &x, NkVector<float64> &y) {
+			void ApplyA(const NkVector<NkTriplet> &T, const NkVector<float64> &x, NkVector<float64> &y) {
 				for (uint32 i = 0; i < (uint32)y.Size(); ++i)
 					y[i] = 0.0;
 				for (uint32 i = 0; i < (uint32)T.Size(); ++i)
 					y[T[i].row] += T[i].val * x[T[i].col];
 			}
 
-			void ApplyAt(const NkVector<Triplet> &T, const NkVector<float64> &y, NkVector<float64> &x) {
+			void ApplyAt(const NkVector<NkTriplet> &T, const NkVector<float64> &y, NkVector<float64> &x) {
 				for (uint32 i = 0; i < (uint32)x.Size(); ++i)
 					x[i] = 0.0;
 				for (uint32 i = 0; i < (uint32)T.Size(); ++i)
@@ -179,13 +179,13 @@ namespace nkentseu {
 			}
 
 			// ── AIRE SIGNEE D'UN POLYGONE 2D (lacet de Gauss) ────────────────────
-			float64 PolyArea(const Vec2d *p, uint32 n) {
+			float64 PolyArea(const NkUnwrapVec2d *p, uint32 n) {
 				if (n < 3)
 					return 0.0;
 				float64 s = 0.0;
 				for (uint32 i = 0; i < n; ++i) {
-					const Vec2d &a = p[i];
-					const Vec2d &b = p[(i + 1u) % n];
+					const NkUnwrapVec2d &a = p[i];
+					const NkUnwrapVec2d &b = p[(i + 1u) % n];
 					s += a.x * b.y - b.x * a.y;
 				}
 				return 0.5 * s;
@@ -194,14 +194,14 @@ namespace nkentseu {
 			// ── DECOUPE DE SUTHERLAND-HODGMAN ───────────────────────────────────
 			// Decoupe le polygone `poly` par le demi-plan interieur de l'arete
 			// (a -> b) d'un triangle suppose en sens direct.
-			uint32 ClipHalfPlane(const Vec2d *poly, uint32 n, const Vec2d &a, const Vec2d &b, Vec2d *out) {
+			uint32 ClipHalfPlane(const NkUnwrapVec2d *poly, uint32 n, const NkUnwrapVec2d &a, const NkUnwrapVec2d &b, NkUnwrapVec2d *out) {
 				uint32 m = 0;
 				if (n == 0)
 					return 0;
 				const float64 ex = b.x - a.x, ey = b.y - a.y;
 				for (uint32 i = 0; i < n; ++i) {
-					const Vec2d &P = poly[i];
-					const Vec2d &Q = poly[(i + 1u) % n];
+					const NkUnwrapVec2d &P = poly[i];
+					const NkUnwrapVec2d &Q = poly[(i + 1u) % n];
 					const float64 sp = ex * (P.y - a.y) - ey * (P.x - a.x);
 					const float64 sq = ex * (Q.y - a.y) - ey * (Q.x - a.x);
 					const bool inP = (sp >= 0.0);
@@ -212,7 +212,7 @@ namespace nkentseu {
 						const float64 d = sp - sq;
 						if (d != 0.0) {
 							const float64 t = sp / d;
-							Vec2d I;
+							NkUnwrapVec2d I;
 							I.x = P.x + (Q.x - P.x) * t;
 							I.y = P.y + (Q.y - P.y) * t;
 							out[m++] = I;
@@ -226,28 +226,28 @@ namespace nkentseu {
 			// direct avant la decoupe : un triangle RETOURNE (ce qui arrive quand un
 			// ilot se replie sur lui-meme) donnerait sinon une aire negative, et un
 			// recouvrement reel passerait pour une absence de recouvrement.
-			float64 TriIntersectArea(const Vec2d A[3], const Vec2d B[3]) {
-				Vec2d a[3] = {A[0], A[1], A[2]};
-				Vec2d b[3] = {B[0], B[1], B[2]};
+			float64 TriIntersectArea(const NkUnwrapVec2d A[3], const NkUnwrapVec2d B[3]) {
+				NkUnwrapVec2d a[3] = {A[0], A[1], A[2]};
+				NkUnwrapVec2d b[3] = {B[0], B[1], B[2]};
 				if (PolyArea(a, 3) < 0.0) {
-					Vec2d t = a[1];
+					NkUnwrapVec2d t = a[1];
 					a[1] = a[2];
 					a[2] = t;
 				}
 				if (PolyArea(b, 3) < 0.0) {
-					Vec2d t = b[1];
+					NkUnwrapVec2d t = b[1];
 					b[1] = b[2];
 					b[2] = t;
 				}
-				Vec2d buf0[16], buf1[16];
+				NkUnwrapVec2d buf0[16], buf1[16];
 				uint32 n = 3;
 				buf0[0] = a[0];
 				buf0[1] = a[1];
 				buf0[2] = a[2];
-				Vec2d *src = buf0, *dst = buf1;
+				NkUnwrapVec2d *src = buf0, *dst = buf1;
 				for (uint32 e = 0; e < 3u; ++e) {
 					n = ClipHalfPlane(src, n, b[e], b[(e + 1u) % 3u], dst);
-					Vec2d *t = src;
+					NkUnwrapVec2d *t = src;
 					src = dst;
 					dst = t;
 					if (n == 0)
@@ -272,7 +272,7 @@ namespace nkentseu {
 			// maillage, donc les UV produites ici sont coherentes avec celles que le
 			// GPU consommera. Une triangulation differente de part et d'autre aurait
 			// produit des UV justes qui se seraient affichees fausses.
-			struct Corner {
+			struct NkCorner {
 					uint32 face = 0;
 					uint32 k = 0;
 			};
@@ -452,14 +452,14 @@ namespace nkentseu {
 			for (uint32 i = 0; i < (uint32)liveFaces.Size(); ++i)
 				faceLocalOf[liveFaces[i]] = i;
 
-			UnionFind ufFace;
+			NkUnionFind ufFace;
 			ufFace.Init((uint32)liveFaces.Size());
 
 			// Union-find sur les COINS : deux coins fusionnent s'ils se rejoignent
 			// a travers une arete non-couture. Le nombre de classes restantes EST
 			// le nombre de sommets du maillage decoupe — donc le V de la
 			// caracteristique d'Euler.
-			UnionFind ufCorner;
+			NkUnionFind ufCorner;
 			ufCorner.Init((uint32)cornerVert.Size());
 
 			uint32 internalEdges = 0u; // aretes non-coutures a 2 faces vivantes
@@ -671,7 +671,7 @@ namespace nkentseu {
 
 			// Triangles par ilot (eventail).
 			for (uint32 is = 0; is < islandCount; ++is) {
-				NkVector<Triangle> tris;
+				NkVector<NkTriangle> tris;
 				NkVector<uint32> varRoots; // variable -> racine de coin
 				uint32 nVar = 0u;
 
@@ -681,7 +681,7 @@ namespace nkentseu {
 					const uint32 n = faceCornerCount[gf];
 					const uint32 c0 = faceCornerStart[gf];
 					for (uint32 k = 0; k + 2u < n; ++k) {
-						Triangle t;
+						NkTriangle t;
 						const uint32 ci[3] = {c0, c0 + k + 1u, c0 + k + 2u};
 						for (uint32 s = 0; s < 3u; ++s) {
 							const uint32 root = ufCorner.Find(ci[s]);
@@ -774,13 +774,13 @@ namespace nkentseu {
 				const uint32 nUnknown = nFree * 2u;
 				const uint32 nRows = (uint32)tris.Size() * 2u;
 
-				NkVector<Triplet> A;
+				NkVector<NkTriplet> A;
 				NkVector<float64> b;
 				b.Resize(nRows, 0.0);
 
 				for (uint32 ti = 0; ti < (uint32)tris.Size(); ++ti) {
-					const Triangle &t = tris[ti];
-					Vec2d p[3];
+					const NkTriangle &t = tris[ti];
+					NkUnwrapVec2d p[3];
 					ProjectTriangle(mesh.verts[t.vert[0]].pos, mesh.verts[t.vert[1]].pos, mesh.verts[t.vert[2]].pos, p);
 					const float64 area2 = (p[1].x - p[0].x) * (p[2].y - p[0].y) - (p[2].x - p[0].x) * (p[1].y - p[0].y);
 					const float64 area = (area2 < 0.0 ? -area2 : area2) * 0.5;
@@ -789,10 +789,10 @@ namespace nkentseu {
 					const float64 w = 1.0 / sqrt(area);
 
 					// d_j = p_{j+2} - p_{j+1}
-					Vec2d d[3];
+					NkUnwrapVec2d d[3];
 					for (uint32 j = 0; j < 3u; ++j) {
-						const Vec2d &q2 = p[(j + 2u) % 3u];
-						const Vec2d &q1 = p[(j + 1u) % 3u];
+						const NkUnwrapVec2d &q2 = p[(j + 2u) % 3u];
+						const NkUnwrapVec2d &q1 = p[(j + 1u) % 3u];
 						d[j].x = q2.x - q1.x;
 						d[j].y = q2.y - q1.y;
 					}
@@ -809,22 +809,22 @@ namespace nkentseu {
 							b[rowIm] -= pu * dy + pv * dx;
 						} else {
 							const uint32 cu = freeIdx[v] * 2u, cv = cu + 1u;
-							Triplet t1;
+							NkTriplet t1;
 							t1.row = rowRe;
 							t1.col = cu;
 							t1.val = dx;
 							A.PushBack(t1);
-							Triplet t2;
+							NkTriplet t2;
 							t2.row = rowRe;
 							t2.col = cv;
 							t2.val = -dy;
 							A.PushBack(t2);
-							Triplet t3;
+							NkTriplet t3;
 							t3.row = rowIm;
 							t3.col = cu;
 							t3.val = dy;
 							A.PushBack(t3);
-							Triplet t4;
+							NkTriplet t4;
 							t4.row = rowIm;
 							t4.col = cv;
 							t4.val = dx;
@@ -997,7 +997,7 @@ namespace nkentseu {
 		// (u2) RECOUVREMENT
 		// =====================================================================
 		uint32 NkUVCountOverlaps(const NkEditMesh &mesh, float32 *outArea) noexcept {
-			NkVector<Vec2d> sorting; // 3 entrees par triangle, a plat
+			NkVector<NkUnwrapVec2d> sorting; // 3 entrees par triangle, a plat
 			NkVector<NkEmId> fv;
 			for (uint32 f = 0; f < (uint32)mesh.faces.Size(); ++f) {
 				if (!mesh.faces[f].alive)
@@ -1010,7 +1010,7 @@ namespace nkentseu {
 				for (uint32 k = 0; k + 2u < n; ++k) {
 					const uint32 ids[3] = {(uint32)fv[0], (uint32)fv[k + 1u], (uint32)fv[k + 2u]};
 					for (uint32 s = 0; s < 3u; ++s) {
-						Vec2d p;
+						NkUnwrapVec2d p;
 						p.x = (float64)mesh.verts[ids[s]].uv.x;
 						p.y = (float64)mesh.verts[ids[s]].uv.y;
 						sorting.PushBack(p);
@@ -1026,14 +1026,14 @@ namespace nkentseu {
 			// plus grand, se mettrait a signaler des recouvrements qui n'existent
 			// pas. On compare a l'aire du plus petit des deux triangles.
 			for (uint32 i = 0; i < triCount; ++i) {
-				Vec2d A[3] = {sorting[i * 3u], sorting[i * 3u + 1u], sorting[i * 3u + 2u]};
+				NkUnwrapVec2d A[3] = {sorting[i * 3u], sorting[i * 3u + 1u], sorting[i * 3u + 2u]};
 				float64 aA = PolyArea(A, 3);
 				if (aA < 0.0)
 					aA = -aA;
 				if (aA <= 0.0)
 					continue;
 				for (uint32 j = i + 1u; j < triCount; ++j) {
-					Vec2d B[3] = {sorting[j * 3u], sorting[j * 3u + 1u], sorting[j * 3u + 2u]};
+					NkUnwrapVec2d B[3] = {sorting[j * 3u], sorting[j * 3u + 1u], sorting[j * 3u + 2u]};
 					float64 aB = PolyArea(B, 3);
 					if (aB < 0.0)
 						aB = -aB;
@@ -1073,7 +1073,7 @@ namespace nkentseu {
 				for (uint32 k = 0; k + 2u < n; ++k) {
 					const uint32 ids[3] = {(uint32)fv[0], (uint32)fv[k + 1u], (uint32)fv[k + 2u]};
 					const NkVec3f P[3] = {mesh.verts[ids[0]].pos, mesh.verts[ids[1]].pos, mesh.verts[ids[2]].pos};
-					Vec2d Q[3];
+					NkUnwrapVec2d Q[3];
 					for (uint32 s = 0; s < 3u; ++s) {
 						Q[s].x = (float64)mesh.verts[ids[s]].uv.x;
 						Q[s].y = (float64)mesh.verts[ids[s]].uv.y;
@@ -1333,7 +1333,7 @@ namespace nkentseu {
 				return false;
 			}
 			mesh.RebuildEdges();
-			summary.sommetsDupliques = dup;
+			summary.duplicatedVertices = dup;
 			summary.verticesAfter = (uint32)mesh.verts.Size();
 
 			// 4. RETROUVER LES COUTURES par position, en une passe.
@@ -1361,7 +1361,7 @@ namespace nkentseu {
 			const bool ok = NkUVUnwrap(mesh, pr, outResult);
 			if (ok) {
 				NkUVMeasureDistortion(mesh, outResult.distortion);
-				summary.pairesRecouvrement = NkUVCountOverlaps(mesh, &summary.aireRecouvrement);
+				summary.pairesRecouvrement = NkUVCountOverlaps(mesh, &summary.overlapArea);
 			}
 			if (outSummary)
 				*outSummary = summary;

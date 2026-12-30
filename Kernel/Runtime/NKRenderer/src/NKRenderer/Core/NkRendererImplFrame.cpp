@@ -38,18 +38,18 @@ namespace nkentseu {
 	namespace renderer {
 
 		// Défini avec le graphe de rendu (NkRendererImplGraph.cpp).
-		bool NkVfxReactifPermis();
+		bool NkVfxReactiveAllowed();
 
-		// (28/11/2026) L'ORIGINE FLOTTANTE (NkRenderer::DecalerHistorique) : les matrices de l'image
+		// (28/11/2026) L'ORIGINE FLOTTANTE (NkRenderer::ShiftHistory) : les matrices de l'image
 		// d'avant passent dans le nouveau repere de rendu, VP' = VP x Translation(d). NK_NOGE_HISTORIQUE_RECALE=0 (lue
 		// par Noge, qui n'appelle alors pas) : la contre-epreuve.
-		void NkRendererImpl::DecalerHistorique(const math::NkVec3f &d) {
+		void NkRendererImpl::ShiftHistory(const math::NkVec3f &d) {
 			const NkMat4f t = NkMat4f::Translation(d);
 			mTAAPrevViewProj = mTAAPrevViewProj * t;
 			mSsrPrevViewProj = mSsrPrevViewProj * t;
 			mSsrPreviousVP = mSsrPreviousVP * t;
 			if (mRender3D)
-				mRender3D->DecalerHistorique(d);
+				mRender3D->ShiftHistory(d);
 		}
 
 		uint32 NkRendererImpl::MsaaEffectif(bool hasPP) const {
@@ -135,7 +135,7 @@ namespace nkentseu {
 			// decomposer ApplyRenderSize a taille egale. Inerte sans la variable.
 			{
 				static int sQuel = -1;
-				static uint32 sTrame = 5;
+				static uint32 sFrame = 5;
 				static bool sDone = false;
 				if (sQuel == -1) {
 					sQuel = 0;
@@ -156,9 +156,9 @@ namespace nkentseu {
 							sQuel = 7;
 					}
 					if (const char *t = std::getenv("NK_AGENT_ONRESIZE_TRAME"))
-						sTrame = (uint32)std::atoi(t);
+						sFrame = (uint32)std::atoi(t);
 				}
-				if (sQuel > 0 && !sDone && mFrameCounter >= sTrame) {
+				if (sQuel > 0 && !sDone && mFrameCounter >= sFrame) {
 					sDone = true;
 					const uint32 w0 = mCfg.width, h0 = mCfg.height;
 					const char *name = "aucun";
@@ -202,13 +202,13 @@ namespace nkentseu {
 				RebuildRenderGraph();
 			// (07/12/2026) Meme aplomb pour l'encre du rendu dessine :
 			// la premiere soumission d'un materiau a encre ajoute ses deux passes.
-			if (mRender3D.Get() && mRender3D->ConsumeDessinGraphDirty())
+			if (mRender3D.Get() && mRender3D->ConsumeDrawGraphDirty())
 				RebuildRenderGraph();
 			// (24/12/2026, lot 6) le masque « reactif » des particules se decide dans FlushGraphRebuilds,
 			// appele juste plus bas : une vue hors ecran (NogeeVue3D) appelle FlushGraphRebuilds SANS BeginFrame, et
 			// c'est elle qui porte les particules et le TAA dans Nogee (mesure a 10 h 21 : le renderer de BeginFrame,
 			// celui de l'interface, disait « vfx 0 taa 0 » ; la condition posee ici ne voyait jamais la pluie). if
-			// (!mReactiveMaskSet && mVFX.Get() && mVFX->ADesInstancesADessiner() && NkVfxReactifPermis() &&
+			// (!mReactiveMaskSet && mVFX.Get() && mVFX->HasInstancesToDraw() && NkVfxReactiveAllowed() &&
 			// 	NkTAAVersion2() && mPostProcess.Get() && mPostProcess->IsTAAEnabled())
 			// 	RebuildRenderGraph(); // (avant 09 h 40 : la meme condition, mais muette ; mesuree inerte dans Nogee)
 
@@ -258,15 +258,15 @@ namespace nkentseu {
 			// Contre-epreuve : NK_RENDERER_MUTATION=projection-2d-absente.
 			if (mRender2D.Get()) {
 				// Lecture maison (env::GetEnvVar, comparaison a la main) : aucun std:: ajoute.
-				bool projectionRetiree = false;
+				bool removedProjection = false;
 				if (const char *mutation = env::GetEnvVar("NK_RENDERER_MUTATION")) {
 					const char *expected = "projection-2d-absente";
 					usize i = 0;
 					while (expected[i] != '\0' && mutation[i] == expected[i])
 						++i;
-					projectionRetiree = (expected[i] == '\0' && mutation[i] == '\0');
+					removedProjection = (expected[i] == '\0' && mutation[i] == '\0');
 				}
-				if (!projectionRetiree) {
+				if (!removedProjection) {
 					const uint32 w2 = (mRenderOverrideW != 0) ? mRenderOverrideW : mCfg.width;
 					const uint32 h2 = (mRenderOverrideW != 0) ? mRenderOverrideH : mCfg.height;
 					mRender2D->SetViewSize(w2, h2);
@@ -495,16 +495,16 @@ namespace nkentseu {
 			}
 			// (02/12/2026) LES REFLETS DANS L'ECRAN BASCULES EN COURS DE ROUTE (renderer cree avec
 			// ssrBasculable) : la decision est prise TOUT DE SUITE (ScreenReflectionsActive repond juste des le
-			// retour), le travail du GPU a l'aplomb de la frame suivante (FlushGraphRebuilds -> BasculerReflets). Sans
+			// retour), le travail du GPU a l'aplomb de la frame suivante (FlushGraphRebuilds -> ToggleReflections). Sans
 			// ssrBasculable : comme avant, un autre « ssr » est retenu dans la configuration et sans effet.
 			const bool ssrChange = mSsrBasculable && old.ssr != pp.ssr;
 			mCfg.postProcess = pp;
 			if (ssrChange) {
 				// (avalanche : cocher puis decocher dans la meme image annule la bascule ; seule la derniere demande
 				// compte)
-				mSsrPrevu = PrevoirReflets(mCfg.postProcess.ssr);
-				mSsrABasculer = mSsrPrevu != mSsrActive;
-				if (mSsrABasculer)
+				mSsrPlanned = PrevoirReflets(mCfg.postProcess.ssr);
+				mSsrToToggle = mSsrPlanned != mSsrActive;
+				if (mSsrToToggle)
 					mPostGraphDirty = true;
 			}
 			if (mPostProcess)
@@ -531,7 +531,7 @@ namespace nkentseu {
 		// (02/12/2026) LA DECISION DES REFLETS (deplacee d'Init, telle quelle) : NkSsrDecide, la passe a part,
 		// la seconde sortie de Geometry, la variante du nuanceur PBR (posee si actifs, RETIREE sinon quand ils sont
 		// basculables : une bascule vers l'eteint rend le nuanceur d'origine).
-		void NkRendererImpl::DeciderReflets() {
+		void NkRendererImpl::DecideReflections() {
 			mSsrActive = PrevoirReflets(mCfg.postProcess.ssr);
 			// (20/11/2026) la passe a part par defaut ; NK_SSR_ANCIEN=1 : la marche du -15 (variante PBRSsr)
 			const char *old = env::GetEnvVar("NK_SSR_ANCIEN");
@@ -558,12 +558,12 @@ namespace nkentseu {
 		// passes de preparation) ; le graphe se reconstruit ensuite (l'appelant). La scene (maillages, materiaux,
 		// textures), la camera et les reglages du rendu restent. Les passes des reflets : Init si actifs, Shutdown
 		// sinon (aucune fuite d'une bascule a l'autre : leurs pipelines et jeux se recreent a la demande).
-		void NkRendererImpl::BasculerReflets() {
-			mSsrABasculer = false;
+		void NkRendererImpl::ToggleReflections() {
+			mSsrToToggle = false;
 			if (!mDevice || !mRender3D)
 				return;
 			const bool before = mSsrActive;
-			DeciderReflets();
+			DecideReflections();
 			if (mSsrActive == before)
 				return;
 			mDevice->WaitIdle();
@@ -607,16 +607,16 @@ namespace nkentseu {
 			// laquelle manque.
 			{
 				const bool aVfx = mVFX.Get() != nullptr;
-				const bool aInstances = aVfx && mVFX->ADesInstancesADessiner();
+				const bool aInstances = aVfx && mVFX->HasInstancesToDraw();
 				const bool taaActive = mPostProcess.Get() && mPostProcess->IsTAAEnabled();
-				const uint32 state = (aVfx ? 1u : 0u) | (aInstances ? 2u : 0u) | (NkVfxReactifPermis() ? 4u : 0u) |
+				const uint32 state = (aVfx ? 1u : 0u) | (aInstances ? 2u : 0u) | (NkVfxReactiveAllowed() ? 4u : 0u) |
 									 (NkTAAVersion2() ? 8u : 0u) | (taaActive ? 16u : 0u) |
 									 (mReactiveMaskSet ? 32u : 0u);
 				if (state != mReactiveStateReported) {
 					mReactiveStateReported = state;
 					logger.Info("[NkRendererImpl] masque reactif : vfx {0} instances {1} permis {2} taa2 {3} taa {4} "
 								"pose {5}\n",
-								aVfx ? 1 : 0, aInstances ? 1 : 0, NkVfxReactifPermis() ? 1 : 0, NkTAAVersion2() ? 1 : 0,
+								aVfx ? 1 : 0, aInstances ? 1 : 0, NkVfxReactiveAllowed() ? 1 : 0, NkTAAVersion2() ? 1 : 0,
 								taaActive ? 1 : 0, mReactiveMaskSet ? 1 : 0);
 				}
 				if (state == 31u) { // tout est la, sauf le masque
@@ -628,8 +628,8 @@ namespace nkentseu {
 			if (!mPostGraphDirty)
 				return;
 			mPostGraphDirty = false;
-			if (mSsrABasculer) // (02/12/2026) les reflets bascules : avant le graphe neuf, qui en depend
-				BasculerReflets();
+			if (mSsrToToggle) // (02/12/2026) les reflets bascules : avant le graphe neuf, qui en depend
+				ToggleReflections();
 			RebuildRenderGraph();
 		}
 

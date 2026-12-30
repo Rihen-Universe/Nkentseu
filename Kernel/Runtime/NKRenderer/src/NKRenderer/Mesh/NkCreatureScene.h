@@ -70,13 +70,13 @@ namespace nkentseu {
 		 * @param[in]  text Le document, zero-termine.
 		 * @param[out] doc Le document C0 ; `generateur` vaut 2 et `densite` 0
 		 *                 (espacement automatique).
-		 * @param[out] pourquoi Refus nomme, avec le numero de ligne.
+		 * @param[out] why Refus nomme, avec le numero de ligne.
 		 * @param[in]  cap La capacité de `pourquoi`, en octets.
 		 * @param[out] avertissements Ce qui a ete lu et ignore (peut etre nul).
 		 * @param[in]  capAvertissements La capacité de `avertissements`, en octets.
 		 * @return false au premier refus : un document a moitie lu n'est pas rendu.
 		 */
-		bool NkCreatureReadScene(const char *text, NkR32Document &doc, char *pourquoi, uint32 cap,
+		bool NkCreatureReadScene(const char *text, NkR32Document &doc, char *why, uint32 cap,
 								 char *avertissements = nullptr, uint32 capAvertissements = 0u);
 
 		/**
@@ -97,14 +97,14 @@ namespace nkentseu {
 		 * @param[in]  text Le document, zero-termine.
 		 * @param[out] doc Le document C0, comme dans la version sans `volumes`.
 		 * @param[out] volumes Reçoit les volumes lus, miroirs compris, dans l'ordre du document.
-		 * @param[out] pourquoi Refus nomme, avec le numero de ligne.
+		 * @param[out] why Refus nomme, avec le numero de ligne.
 		 * @param[in]  cap La capacité de `pourquoi`, en octets.
 		 * @param[out] avertissements Ce qui a ete lu et ignore (peut etre nul).
 		 * @param[in]  capAvertissements La capacité de `avertissements`, en octets.
 		 * @return false au premier refus : un document a moitie lu n'est pas rendu.
 		 */
 		bool NkCreatureReadScene(const char *text, NkR32Document &doc, NkVector<NkCreatureVolume> &volumes,
-								 char *pourquoi, uint32 cap, char *avertissements = nullptr,
+								 char *why, uint32 cap, char *avertissements = nullptr,
 								 uint32 capAvertissements = 0u);
 
 	} // namespace renderer

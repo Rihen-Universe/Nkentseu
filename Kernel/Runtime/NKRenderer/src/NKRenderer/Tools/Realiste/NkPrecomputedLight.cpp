@@ -103,7 +103,7 @@ namespace nkentseu {
 				return true;
 			}
 
-			bool Entier(const char *m, int32 &out) {
+			bool Integer(const char *m, int32 &out) {
 				float32 r = 0.f;
 				if (!Real(m, r))
 					return false;
@@ -124,7 +124,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			bool Qualite(const char *m, int32 &out) {
+			bool Quality(const char *m, int32 &out) {
 				if (Equal(m, "brouillon") || Equal(m, "0"))
 					out = kNkLpBrouillon;
 				else if (Equal(m, "normale") || Equal(m, "1"))
@@ -147,11 +147,11 @@ namespace nkentseu {
 		bool NkRrReadPrecomputedLight(const char *text, NkRrBakedLight &b) {
 			if (!text)
 				return b.present;
-			const char *ouvre = BlockWord();
+			const char *opens = BlockWord();
 			char word[kWord], val[kWord];
 			const char *c = text;
 			while ((c = Word(c, word, kWord)) != nullptr) {
-				if (!Equal(word, ouvre))
+				if (!Equal(word, opens))
 					continue;
 				b.present = true;
 				++b.blocks;
@@ -174,23 +174,23 @@ namespace nkentseu {
 					if (Equal(word, "actif"))
 						ok = Booleen(val, b.active);
 					else if (Equal(word, "qualite"))
-						ok = Qualite(val, b.qualite);
+						ok = Quality(val, b.quality);
 					else if (Equal(word, "refaire"))
-						ok = Booleen(val, b.refaire);
+						ok = Booleen(val, b.redo);
 					else if (Equal(word, "texel")) {
 						ok = Real(val, r) && r >= 0.f;
 						b.texel = ok ? r : b.texel;
 					} else if (Equal(word, "rayons")) {
-						ok = Entier(val, k) && k >= 0;
+						ok = Integer(val, k) && k >= 0;
 						b.rays = ok ? k : b.rays;
 					} else if (Equal(word, "rebonds")) {
-						ok = Entier(val, k) && k >= 0 && k <= 64;
+						ok = Integer(val, k) && k >= 0 && k <= 64;
 						b.rebonds = ok ? k : b.rebonds;
 					} else if (Equal(word, "pas_sondes")) {
 						ok = Real(val, r) && r >= 0.f;
 						b.pasSondes = ok ? r : b.pasSondes;
 					} else if (Equal(word, "reflets")) {
-						ok = Entier(val, k) && k >= -1 && k <= kSrMax;
+						ok = Integer(val, k) && k >= -1 && k <= kSrMax;
 						b.reflets = ok ? k : b.reflets;
 					} else if (Equal(word, "fichier"))
 						(void)NkSnprintf(b.file, sizeof(b.file), "%s", val);
@@ -257,14 +257,14 @@ namespace nkentseu {
 				json
 					? NkSnprintf(
 						  dst, cap, "\"lumiere_precalculee\": {\"actif\": %s, \"qualite\": \"%s\", \"refaire\": %s%s}",
-						  b.active ? "true" : "false", NkRrQualityName(b.qualite), b.refaire ? "true" : "false", over)
+						  b.active ? "true" : "false", NkRrQualityName(b.quality), b.redo ? "true" : "false", over)
 					: NkSnprintf(dst, cap, "lumiere_precalculee\n\tactif %s\n\tqualite %s\n\trefaire %s\n%sfin\n",
-								 b.active ? "oui" : "non", NkRrQualityName(b.qualite), b.refaire ? "oui" : "non", over);
+								 b.active ? "oui" : "non", NkRrQualityName(b.quality), b.redo ? "oui" : "non", over);
 			return (k < 0 || (usize)k >= cap) ? 0u : (usize)k;
 		}
 
-		const char *NkRrQualityName(int32 qualite) {
-			switch (qualite) {
+		const char *NkRrQualityName(int32 quality) {
+			switch (quality) {
 				case kNkLpBrouillon:
 					return "brouillon";
 				case kNkLpNormal:
@@ -278,7 +278,7 @@ namespace nkentseu {
 
 		void NkRrQualitySettings(const NkRrBakedLight &b, NkRrPrecomputeSettings &r) {
 			r = NkRrPrecomputeSettings{};
-			switch (b.qualite) {
+			switch (b.quality) {
 				case kNkLpBrouillon: // un apercu en quelques secondes : grosse maille, peu de rayons, peu de reflets
 					r.pasSondes = 1.f;
 					r.rebonds = 3;
@@ -369,7 +369,7 @@ namespace nkentseu {
 		}
 
 		// ── LE BANC ──────────────────────────────────────────────────────────────────────────────────────────────────
-		int32 NkRrBancLumierePrecalculee() {
+		int32 NkRrBakedLightBench() {
 			int32 failures = 0;
 			auto verdict = [&](bool ok, const char *what) {
 				NkPrintfOutput("[lumiere-precalculee-banc] %-78s : %s\n", what, ok ? "VERT" : "ROUGE");
@@ -396,7 +396,7 @@ namespace nkentseu {
 								"maillage fichier a.obj\n";
 				NkRrBakedLight b;
 				const bool lu = NkRrReadPrecomputedLight(t, b);
-				verdict(lu && b.present && !b.active && b.qualite == kNkLpTop && b.inconnus == 0,
+				verdict(lu && b.present && !b.active && b.quality == kNkLpTop && b.inconnus == 0,
 						"bloc eteint (actif non) : lu, inactif");
 			}
 			// 3) un bloc ACTIF, qualite haute, texte multiligne avec commentaires : les reglages du hall, mot pour mot
@@ -411,7 +411,7 @@ namespace nkentseu {
 				const bool hall = r.pasSondes == 0.5f && r.texel == 0.03f && r.rays == 512 && r.tranchesMax == 96 &&
 								  r.lisse == 12.f && r.lisseParDistance == 0.3f && r.murs && r.aretes &&
 								  r.reflets == 16 && r.reflectionRays == 64 && r.refletsEnergie && r.rebonds == 12;
-				verdict(b.present && b.active && !b.refaire && b.inconnus == 0 && hall,
+				verdict(b.present && b.active && !b.redo && b.inconnus == 0 && hall,
 						"actif, qualite haute : sondes 0.5, carte 0.03 512 96, lisse 12 0.3, aretes, reflets 16 64 1, "
 						"rebonds 12");
 				NkClSettings cl;
@@ -434,7 +434,7 @@ namespace nkentseu {
 				(void)NkRrReadPrecomputedLight(t, b);
 				NkRrPrecomputeSettings r;
 				NkRrQualitySettings(b, r);
-				verdict(b.present && b.active && b.refaire && b.qualite == kNkLpBrouillon && b.inconnus == 0 &&
+				verdict(b.present && b.active && b.redo && b.quality == kNkLpBrouillon && b.inconnus == 0 &&
 							Equal(b.file, "E:/x/circuit.nkcl"),
 						"JSON (Noge) : actif, brouillon, refaire, fichier E:/x/... lus");
 				verdict(r.texel == 0.06f && r.rays == 96 && r.rebonds == 5 && r.pasSondes == 0.75f && r.reflets == 0 &&
@@ -447,7 +447,7 @@ namespace nkentseu {
 				const char *t = "lumiere_precalculee actif oui qualite superbe couleur rouge rayons -3 fin actif non\n";
 				NkRrBakedLight b;
 				(void)NkRrReadPrecomputedLight(t, b);
-				verdict(b.present && b.active && b.qualite == kNkLpNormal && b.rays == 0 && b.inconnus == 3 &&
+				verdict(b.present && b.active && b.quality == kNkLpNormal && b.rays == 0 && b.inconnus == 3 &&
 							b.blocks == 1,
 						"une ligne : 3 mots faux comptes sans effet, rien lu apres `fin`");
 			}
@@ -455,8 +455,8 @@ namespace nkentseu {
 			{
 				NkRrBakedLight a;
 				a.active = true;
-				a.qualite = kNkLpTop;
-				a.refaire = true;
+				a.quality = kNkLpTop;
+				a.redo = true;
 				a.texel = 0.025f;
 				a.rays = 1024;
 				a.reflets = 12;
@@ -469,8 +469,8 @@ namespace nkentseu {
 					(void)NkSnprintf(enveloppe, sizeof(enveloppe), json ? "{%s}" : "scene s\n%s", txt);
 					NkRrBakedLight b;
 					(void)NkRrReadPrecomputedLight(enveloppe, b);
-					ok = ok && n > 0u && b.present && b.active == a.active && b.qualite == a.qualite &&
-						 b.refaire == a.refaire && b.texel == a.texel && b.rays == a.rays && b.rebonds == a.rebonds &&
+					ok = ok && n > 0u && b.present && b.active == a.active && b.quality == a.quality &&
+						 b.redo == a.redo && b.texel == a.texel && b.rays == a.rays && b.rebonds == a.rebonds &&
 						 b.pasSondes == a.pasSondes && b.reflets == a.reflets && Equal(b.file, a.file) &&
 						 b.inconnus == 0;
 				}

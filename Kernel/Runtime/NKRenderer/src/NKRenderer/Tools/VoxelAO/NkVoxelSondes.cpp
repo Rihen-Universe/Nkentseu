@@ -103,7 +103,7 @@ namespace nkentseu {
 				const int32 iu = (a + 1) % 3, iv = (a + 2) % 3;
 				const float32 du = 0.5f * mVs[iu], dv = 0.5f * mVs[iv];
 				// auto poser = [&](const float32 *p, float32 aire, uint8 quarts) {
-				auto set = [&](const float32 *p, float32 aire, uint64 quarts) { // au huitième de case
+				auto set = [&](const float32 *p, float32 area, uint64 quarts) { // au huitième de case
 					// un cheveu vers la matière : une face posée sur le bord de deux cases va toujours du côté du
 					// solide
 					int32 c[3];
@@ -113,10 +113,10 @@ namespace nkentseu {
 							return;
 					}
 					const usize idx = ((usize)c[2] * (usize)mRes[1] + (usize)c[1]) * (usize)mRes[0] + (usize)c[0];
-					f(idx, a * 2 + (n[a] < 0.f ? 1 : 0), p, n, aire, quarts, T);
+					f(idx, a * 2 + (n[a] < 0.f ? 1 : 0), p, n, area, quarts, T);
 					if (T.bothWays) { // une feuille : ses deux côtés
 						const float32 m[3] = {-n[0], -n[1], -n[2]};
-						f(idx, a * 2 + (n[a] < 0.f ? 0 : 1), p, m, aire, quarts, T);
+						f(idx, a * 2 + (n[a] < 0.f ? 0 : 1), p, m, area, quarts, T);
 					}
 				};
 				float32 mn[2], mx[2];
@@ -135,7 +135,7 @@ namespace nkentseu {
 							u1 = (int32)math::NkFloor((mx[0] - mMn[iu]) / du);
 				const int32 v0 = (int32)math::NkFloor((mn[1] - mMn[iv]) / dv),
 							v1 = (int32)math::NkFloor((mx[1] - mMn[iv]) / dv);
-				const float32 aire = du * dv / Absolute(n[a]);
+				const float32 area = du * dv / Absolute(n[a]);
 				const float32 det = n[a] * l; // le double de l'aire projetée, signée
 				const bool aplomb = Absolute(n[a]) > 0.9999f;
 				// le quart touché d'un bord : de combien s, t et s + t varient de son centre à son coin le plus
@@ -165,7 +165,7 @@ namespace nkentseu {
 						}
 					return m;
 				};
-				auto trame = [&](bool bords) {
+				auto frame = [&](bool edges) {
 					for (int32 j = v0; j <= v1; ++j)
 						for (int32 i = u0; i <= u1; ++i) {
 							const float32 pu = mMn[iu] + ((float32)i + 0.5f) * du,
@@ -173,19 +173,19 @@ namespace nkentseu {
 							const float32 x = pu - A[iu], y = pv - A[iv];
 							const float32 s = (x * e1[iv] - y * e1[iu]) / det, t = (y * e0[iu] - x * e0[iv]) / det;
 							const bool within = s >= -1e-5f && t >= -1e-5f && s + t <= 1.f + 1e-5f;
-							if (within == bords || (bords && (s < -bs || t < -bt || s + t > 1.f + bst)))
+							if (within == edges || (edges && (s < -bs || t < -bt || s + t > 1.f + bst)))
 								continue;
 							const float32 p[3] = {A[0] + e0[0] * s + e1[0] * t, A[1] + e0[1] * s + e1[1] * t,
 												  A[2] + e0[2] * s + e1[2] * t};
 							// poser(p, bords ? 1e-3f * aire : aire, aplomb ? (uint8)(1u << ((i & 1) + 2 * (j & 1))) :
 							// (uint8)15u);
-							set(p, bords ? 1e-3f * aire : aire, aplomb ? mask(i, j, pu, pv) : ~(uint64)0u);
+							set(p, edges ? 1e-3f * area : area, aplomb ? mask(i, j, pu, pv) : ~(uint64)0u);
 							++poses;
 						}
 				};
-				trame(false);
+				frame(false);
 				if (aplomb && poses > 0u)
-					trame(true);
+					frame(true);
 				if (poses == 0u) {
 					const float32 p[3] = {(A[0] + B[0] + C[0]) / 3.f, (A[1] + B[1] + C[1]) / 3.f,
 										  (A[2] + B[2] + C[2]) / 3.f};
@@ -198,7 +198,7 @@ namespace nkentseu {
 		// ── LE PARCOURS ── (Amanatides et Woo, 1987) les cases traversées, dans l'ordre, aucune n'est sautée. `f(case,
 		// entrée, sortie)` est appelée pour celles qui ont une face ; elle rend faux pour arrêter.
 		template <typename F>
-		void NkVoxelRadii::Parcourir(const float32 *o, const float32 *d, float32 loin, F &&f) const {
+		void NkVoxelRadii::Walk(const float32 *o, const float32 *d, float32 loin, F &&f) const {
 			float32 entry = 0.f, output = loin;
 			for (int32 q = 0; q < 3; ++q) {
 				if (Absolute(d[q]) < 1e-9f) {
@@ -265,11 +265,11 @@ namespace nkentseu {
 			t = Hit{};
 			float32 remaining = 1.f;
 			bool vu = false; // la première matière qui arrête la moitié du rayon : c'est elle qui donne la distance
-			const float32 aireCase = mVs[0] * mVs[0], tolerance = kBefore * mVs[0];
-			Parcourir(o, d, loin, [&](usize idx, const int32 *cs, float32 entry, float32 end) {
+			const float32 cellArea = mVs[0] * mVs[0], tolerance = kBefore * mVs[0];
+			Walk(o, d, loin, [&](usize idx, const int32 *cs, float32 entry, float32 end) {
 				const uint8 mask = mSens[idx];
-				const Face *face = &mFaces[mPremiere[idx]];
-				float32 weights = 0.f, L[3] = {0.f, 0.f, 0.f}, best = 0.f, tDevant = 1e30f, tDos = 1e30f;
+				const Face *face = &mFaces[mFirst[idx]];
+				float32 weights = 0.f, L[3] = {0.f, 0.f, 0.f}, best = 0.f, tAhead = 1e30f, tDos = 1e30f;
 				for (int32 s = 0; s < 6; ++s) {
 					if (!((mask >> s) & 1u))
 						continue;
@@ -287,30 +287,30 @@ namespace nkentseu {
 							continue; // le plan n'est pas franchi ici
 						if (!Couvre(fa, s, cs, o, d, entry + (he > 0.f ? he / c : 0.f)))
 							continue;
-						const float32 w = c * fa.aire;
+						const float32 w = c * fa.area;
 						weights += w;
 						for (int32 q = 0; q < 3; ++q)
 							L[q] += w * fa.L[q];
 						if (w > best) {
 							best = w;
-							tDevant = entry + (he > 0.f ? he / c : 0.f);
+							tAhead = entry + (he > 0.f ? he / c : 0.f);
 						}
-					} else if (c < -1e-4f && he < -1e-3f && hs > 1e-3f && fa.aire > 0.25f * aireCase &&
+					} else if (c < -1e-4f && he < -1e-3f && hs > 1e-3f && fa.area > 0.25f * cellArea &&
 							   Couvre(fa, s, cs, o, d, entry + he / c))
 						tDos = math::NkMin(tDos, entry + he / c);
 				}
 				if (weights <= 0.f && tDos > 1e29f)
 					return true;
-				const bool devant = weights > 0.f && tDevant <= tDos + 1e-3f;
+				const bool ahead = weights > 0.f && tAhead <= tDos + 1e-3f;
 				const float32 a = (float32)mOpacity[idx] / 255.f;
-				if (devant)
+				if (ahead)
 					for (int32 q = 0; q < 3; ++q)
 						t.radiance[q] += remaining * a * L[q] / weights;
 				remaining *= 1.f - a;
 				if (!vu && remaining < 0.5f) {
 					vu = true;
-					t.what = devant ? 0u : 1u;
-					t.distance = devant ? tDevant : tDos;
+					t.what = ahead ? 0u : 1u;
+					t.distance = ahead ? tAhead : tDos;
 				}
 				return remaining > kMinRemaining;
 			});
@@ -318,7 +318,7 @@ namespace nkentseu {
 				float32 outsideIt[3] = {mSol[0], mSol[1], mSol[2]};
 				if (d[1] > 0.f) {
 					outsideIt[0] = outsideIt[1] = outsideIt[2] = 0.f;
-					if (mCielAllume)
+					if (mSkyEnabled)
 						mCiel.Read(d, outsideIt);
 				}
 				for (int32 q = 0; q < 3; ++q)
@@ -352,9 +352,9 @@ namespace nkentseu {
 		float32 NkVoxelRadii::Free(const float32 *o, const float32 *d, float32 loin) const {
 			float32 remaining = 1.f;
 			const float32 tolerance = kBefore * mVs[0];
-			Parcourir(o, d, loin, [&](usize idx, const int32 *cs, float32 entry, float32 end) {
+			Walk(o, d, loin, [&](usize idx, const int32 *cs, float32 entry, float32 end) {
 				const uint8 mask = mSens[idx];
-				const Face *face = &mFaces[mPremiere[idx]];
+				const Face *face = &mFaces[mFirst[idx]];
 				bool franchi = false;
 				for (int32 s = 0; s < 6 && !franchi; ++s) {
 					if (!((mask >> s) & 1u))
@@ -376,24 +376,24 @@ namespace nkentseu {
 		// le sol au-delà de la grille : celui de son bord (les faces tournées vers le haut, à moins d'un mètre), en
 		// moyenne
 		void NkVoxelRadii::GroundOutside(NkVxSummary *b) {
-			float64 sum[3] = {0.0, 0.0, 0.0}, aire = 0.0;
+			float64 sum[3] = {0.0, 0.0, 0.0}, area = 0.0;
 			for (usize i = 0; i < mFaces.Size(); ++i) {
 				const Face &f = mFaces[i];
 				if (f.n[1] < 0.7f ||
 					(f.p[0] > mMn[0] + 1.f && f.p[0] < mMx[0] - 1.f && f.p[2] > mMn[2] + 1.f && f.p[2] < mMx[2] - 1.f))
 					continue;
-				aire += (float64)f.aire;
+				area += (float64)f.area;
 				for (int32 q = 0; q < 3; ++q)
-					sum[q] += (float64)(f.aire * f.L[q]);
+					sum[q] += (float64)(f.area * f.L[q]);
 			}
 			for (int32 q = 0; q < 3; ++q) {
-				mSol[q] = aire > 1e-6 ? (float32)(sum[q] / aire) : 0.f;
+				mSol[q] = area > 1e-6 ? (float32)(sum[q] / area) : 0.f;
 				if (b)
 					b->groundOutside[q] = mSol[q];
 			}
 		}
 
-		bool NkVoxelRadii::Preparer(const NkVoxelAOSystem &v, const NkVector<NkLightDesc> &lumieres,
+		bool NkVoxelRadii::Prepare(const NkVoxelAOSystem &v, const NkVector<NkLightDesc> &lumieres,
 									const NkVxSky &ciel, const NkVxSettings &r, NkVxSummary *b) {
 			const NkElapsedTime t0 = NkChrono::Now();
 			const NkVoxelAOConfig &cfg = v.mCfg;
@@ -424,10 +424,10 @@ namespace nkentseu {
 					// Retient le sens du triangle.
 					mSens[idx] = (uint8)(mSens[idx] | (1u << sens));
 				});
-			mPremiere.Resize(total);
+			mFirst.Resize(total);
 			uint32 nb = 0;
 			for (usize i = 0; i < total; ++i) {
-				mPremiere[i] = nb;
+				mFirst[i] = nb;
 				if (mSens[i] != 0u) {
 					nb += Rank(mSens[i], 6);
 					if (mOpacity[i] == 0u)
@@ -440,17 +440,17 @@ namespace nkentseu {
 				mFaces[i] = Face{};
 			// Echantillonner(v, [&](usize idx, int32 sens, const float32 *p, const float32 *n, float32 aire, uint8
 			// quarts, const Tri &T) {
-			Echantillonner(v, [&](usize idx, int32 sens, const float32 *p, const float32 *n, float32 aire,
+			Echantillonner(v, [&](usize idx, int32 sens, const float32 *p, const float32 *n, float32 area,
 								  uint64 quarts, const Triangle &T) {
-				Face &f = mFaces[mPremiere[idx] + Rank(mSens[idx], sens)];
+				Face &f = mFaces[mFirst[idx] + Rank(mSens[idx], sens)];
 				const float32 a[3] = {T.albedo.x, T.albedo.y, T.albedo.z};
-				f.aire += aire;
+				f.area += area;
 				// f.quarts = (uint8)(f.quarts | quarts);
 				f.coverage |= quarts; // au huitième de case
 				for (int32 q = 0; q < 3; ++q) {
-					f.n[q] += aire * n[q];
-					f.p[q] += aire * p[q];
-					f.albedo[q] += aire * a[q];
+					f.n[q] += area * n[q];
+					f.p[q] += area * p[q];
+					f.albedo[q] += area * a[q];
 				}
 			});
 			for (usize i = 0; i < mFaces.Size(); ++i) {
@@ -458,8 +458,8 @@ namespace nkentseu {
 				const float32 l = math::NkSqrt(Point(f.n, f.n));
 				for (int32 q = 0; q < 3; ++q) {
 					f.n[q] = l > 1e-12f ? f.n[q] / l : (q == 1 ? 1.f : 0.f);
-					f.p[q] = f.aire > 0.f ? f.p[q] / f.aire : 0.f;
-					f.albedo[q] = f.aire > 0.f ? f.albedo[q] / f.aire : 0.f;
+					f.p[q] = f.area > 0.f ? f.p[q] / f.area : 0.f;
+					f.albedo[q] = f.area > 0.f ? f.albedo[q] / f.area : 0.f;
 				}
 				f.plan = Point(f.n, f.p);
 			}
@@ -481,12 +481,12 @@ namespace nkentseu {
 				Face &f = mFaces[i];
 				float32 t[3], bi[3];
 				Base(f.n, t, bi);
-				const math::NkVec3f centre{f.p[0], f.p[1], f.p[2]};
+				const math::NkVec3f center{f.p[0], f.p[1], f.p[2]};
 				for (usize li = 0; li < lumieres.Size(); ++li) {
 					const NkLightDesc &L = lumieres[li];
 					math::NkVec3f toward{0.f, 0.f, 0.f};
 					float32 attenuation = 1.f, dist = 1e9f;
-					if (!NkVoxelAOSystem::TowardLight(L, centre, toward, attenuation, dist, 0.4f * mVs[0]))
+					if (!NkVoxelAOSystem::TowardLight(L, center, toward, attenuation, dist, 0.4f * mVs[0]))
 						continue;
 					const float32 d[3] = {toward.x, toward.y, toward.z}, c = Point(f.n, d);
 					if (c <= 0.f || attenuation <= 1e-5f)
@@ -515,9 +515,9 @@ namespace nkentseu {
 					for (int32 q = 0; q < 3 && nf > 1u; ++q) {
 						float32 s = 0.f;
 						for (uint32 k = 0; k < nf; ++k)
-							s += mFaces[mPremiere[i] + k].L[q];
+							s += mFaces[mFirst[i] + k].L[q];
 						for (uint32 k = 0; k < nf; ++k)
-							mFaces[mPremiere[i] + k].L[q] = s / (float32)nf;
+							mFaces[mFirst[i] + k].L[q] = s / (float32)nf;
 					}
 				}
 			};
@@ -532,7 +532,7 @@ namespace nkentseu {
 				sum[i] = mFaces[i / 3u].L[i % 3u];
 			for (uint32 passe = 0; passe < r.passes; ++passe) {
 				const int32 moitie = r.faceRays >> (passe < 16u ? passe : 16u), K = moitie > 64 ? moitie : 64;
-				mCielAllume = passe == 0u;
+				mSkyEnabled = passe == 0u;
 				GroundOutside(nullptr);
 				forEach([&](usize i) {
 					const Face &f = mFaces[i];
@@ -567,7 +567,7 @@ namespace nkentseu {
 			}
 			for (usize i = 0; i < mFaces.Size() * 3u; ++i)
 				mFaces[i / 3u].L[i % 3u] = sum[i];
-			mCielAllume = true;
+			mSkyEnabled = true;
 			GroundOutside(b);
 			if (b) {
 				b->faces = nb;
@@ -614,13 +614,13 @@ namespace nkentseu {
 		bool NkVxProbesBake(const NkVoxelAOSystem &v, const NkVector<NkLightDesc> &lumieres, const NkVxSky &ciel,
 							const NkSdGrid &g, const NkVxSettings &r, NkSdVolume &volume, NkVxSummary *b) {
 			NkVoxelRadii rays;
-			if (gRays || !rays.Preparer(v, lumieres, ciel, r, b))
+			if (gRays || !rays.Prepare(v, lumieres, ciel, r, b))
 				return false;
 			const NkElapsedTime t0 = NkChrono::Now();
 			NkSdSettings rg;
-			const float64 parSonde = r.rayBudget / (float64)(g.nx * g.ny * g.nz > 0 ? g.nx * g.ny * g.nz : 1);
+			const float64 perProbe = r.rayBudget / (float64)(g.nx * g.ny * g.nz > 0 ? g.nx * g.ny * g.nz : 1);
 			rg.rays =
-				parSonde > 8.0 * (float64)r.rays ? 8 * r.rays : (parSonde > (float64)r.rays ? (int32)parSonde : r.rays);
+				perProbe > 8.0 * (float64)r.rays ? 8 * r.rays : (perProbe > (float64)r.rays ? (int32)perProbe : r.rays);
 			rg.batchRays = &BatchRays;
 			NkSdStats st;
 			gGroup = r.group;
@@ -643,7 +643,7 @@ namespace nkentseu {
 				sr.blurBuckets = r.reflectionBlurBuckets;
 				// la taille du volume ne depend que de la grille (NkRrLiveLight::Armer cree ses textures a cette
 				// taille)
-				sr.completer = math::NkMax(r.reflets, r.refletsReserve);
+				sr.complete = math::NkMax(r.reflets, r.refletsReserve);
 				NkSrStats ss;
 				if (NkSrBake(sr, rg, &BatchRays, volume, &ss, r.group) && b) {
 					b->reflets = ss.sondes;

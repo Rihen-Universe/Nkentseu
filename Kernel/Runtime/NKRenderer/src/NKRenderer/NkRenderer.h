@@ -242,7 +242,7 @@ namespace nkentseu {
 				// lissage temporel, des vecteurs de mouvement et des reflets) est exprime dans l'ANCIEN repere : un
 				// point y vaut p_nouveau + d, donc VP' = VP x Translation(d). A appeler entre deux images, avant la
 				// soumission de la scene. Opt-in : personne d'autre ne l'appelle (Noge, NkRenduNogeDecalerOrigine).
-				virtual void DecalerHistorique(const math::NkVec3f &d) {
+				virtual void ShiftHistory(const math::NkVec3f &d) {
 					(void)d;
 				}
 		};

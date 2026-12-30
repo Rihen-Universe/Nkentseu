@@ -24,7 +24,7 @@ namespace nkentseu {
 					const char *outputPerPixel = nullptr;
 			};
 
-			inline NkMatCompileResult NkMatCompileToNkSL(const NkMatRegistreProtos &reg, const NkNodeGraph &g,
+			inline NkMatCompileResult NkMatCompileToNkSL(const NkMatProtoRegistry &reg, const NkNodeGraph &g,
 														 const NkMatCompileOptions &opt = NkMatCompileOptions()) {
 				NkMatCompileResult r;
 
@@ -52,9 +52,9 @@ namespace nkentseu {
 						// croire a une faute de frappe ou a un oubli du
 						// catalogue, alors que le noeud est parfaitement connu et
 						// qu'il lui manque une donnee precise. Meme dispositif que
-						// `pourquoiPas` sur les etages de sortie : un refus sec
+						// `whyNot` sur les etages de sortie : un refus sec
 						// envoie chercher au mauvais endroit.
-						if (const char *pq = NkMatPourquoiIndisponible(what.CStr())) {
+						if (const char *pq = NkMatWhyUnavailable(what.CStr())) {
 							r.error.Append(" -- ");
 							r.error.Append(pq);
 						}
@@ -230,9 +230,9 @@ namespace nkentseu {
 						p.name = pr.value.text;
 						p.type = sk.type;
 						p.fallback = sk.defaultValue;
-						p.noeud = n->id;
+						p.node = n->id;
 						p.socket = NkString(socketName);
-						if ((uint32)pr.value.numbers.Size() >= NK_EXPOSE_BORNES_REELS) {
+						if ((uint32)pr.value.numbers.Size() >= NK_EXPOSE_BOUNDS_FLOATS) {
 							p.bornes = true;
 							p.minBound = pr.value.numbers[0];
 							p.maxBound = pr.value.numbers[1];
@@ -299,7 +299,7 @@ namespace nkentseu {
 				// Cout : quelques dizaines d octets par materiau. Le desaccord, lui,
 				// coutait trois jours.
 				{
-					uint32 curseur = 0;
+					uint32 cursor = 0;
 					for (uint32 i = 0; i < (uint32)r.params.Size(); ++i) {
 						NkMatParamExpose &p = r.params[i];
 						p.fillBefore = 0;
@@ -307,16 +307,16 @@ namespace nkentseu {
 							// Le curseur est toujours un multiple de 4 (un reel fait 4,
 							// un vec3 en fait 12), donc le remplissage tombe juste en
 							// nombre entier de reels.
-							const uint32 manque = (16u - (curseur % 16u)) % 16u;
-							p.fillBefore = manque / 4u;
-							curseur += manque;
+							const uint32 missing = (16u - (cursor % 16u)) % 16u;
+							p.fillBefore = missing / 4u;
+							cursor += missing;
 						}
-						p.offset = curseur;
+						p.offset = cursor;
 						p.size = NkMatStd140Size(p.type, t);
-						curseur = p.offset + p.size;
+						cursor = p.offset + p.size;
 					}
 					// Un bloc uniforme se termine sur un multiple de 16.
-					r.sizeParams = NkMatAlignUp(curseur, 16u);
+					r.sizeParams = NkMatAlignUp(cursor, 16u);
 				}
 
 				// ── PRE-PASSE : LES TEXTURES ────────────────────────────────
@@ -395,7 +395,7 @@ namespace nkentseu {
 				// partielle accompagnee d'une erreur.
 				NkNodeId pixelOutput = NK_NODE_INVALID;
 				{
-					NkNodeId premiere = NK_NODE_INVALID;
+					NkNodeId first = NK_NODE_INVALID;
 					uint32 howMany = 0;
 					for (uint32 i = 0; i < g.RawNodeCount(); ++i) {
 						const graph::NkNode *n = g.RawNodeAt(i);
@@ -405,8 +405,8 @@ namespace nkentseu {
 						if (!pe || !pe->IsSet() || !(pe->text == NkString("par_pixel_cible")))
 							continue;
 						++howMany;
-						if (premiere == NK_NODE_INVALID)
-							premiere = n->id;
+						if (first == NK_NODE_INVALID)
+							first = n->id;
 						if (opt.outputPerPixel) {
 							const NkGraphValue *pn = g.FindProp(n->id, NK_MPROP_OUTPUT_NAME);
 							if (pn && pn->IsSet() && pn->text == NkString(opt.outputPerPixel))
@@ -433,7 +433,7 @@ namespace nkentseu {
 											   "la passe n'en ecrit qu'une, il faut dire laquelle");
 							return r;
 						}
-						pixelOutput = premiere;
+						pixelOutput = first;
 					}
 				}
 
@@ -691,7 +691,7 @@ namespace nkentseu {
 				// Resout une entree : soit la locale du producteur, soit le defaut
 				// de la prise, soit le neutre documente.
 				auto writeEntry = [&](const NkNode &n, const char *socket, const char *expectedType,
-									  const char *composante) {
+									  const char *component) {
 					const int32 idx = n.FindSocket(socket, NkSocketDir::NK_SocketDir_Input);
 					if (idx >= 0) {
 						const graph::NkLink *l = g.IncomingOf(n.id, idx);
@@ -706,8 +706,8 @@ namespace nkentseu {
 							// l'entree qui lirait « la » valeur en prendrait une au
 							// hasard. Le nom de la prise est deja la cle stable du
 							// modele ; la locale en herite.
-							if (composante) {
-								detail::PutName(s, l->fromNode, composante);
+							if (component) {
+								detail::PutName(s, l->fromNode, component);
 							} else {
 								const NkNode *src = g.Find(l->fromNode);
 								const char *socketName = "val";
@@ -747,7 +747,7 @@ namespace nkentseu {
 						// etre repliee dans le code. Le defaut, lui, part dans la
 						// disposition — c'est la meme valeur, a un autre endroit.
 						for (uint32 q = 0; q < (uint32)r.params.Size(); ++q)
-							if (r.params[q].noeud == n.id && r.params[q].socket == NkString(socket)) {
+							if (r.params[q].node == n.id && r.params[q].socket == NkString(socket)) {
 								s.Append(NK_MATBIND_GRAPH_PARAMS_VAR);
 								s.Append(".");
 								s.Append(r.params[q].name);
@@ -1083,8 +1083,8 @@ namespace nkentseu {
 						// duplique finirait par diverger, et c'est le compilateur
 						// qui aurait raison sans que personne le sache.
 						const NkGraphValue *ps = g.FindProp(n->id, NK_MPROP_STOPS);
-						uint32 arrets = 0;
-						const NkMatPointsError re = NkMatLisRampe(ps, &arrets);
+						uint32 stops = 0;
+						const NkMatPointsError re = NkMatLisRampe(ps, &stops);
 
 						// La rampe par defaut de Blender : noir -> blanc. C'est le
 						// cas LEGITIME d'une propriete absente — le noeud vient
@@ -1092,7 +1092,7 @@ namespace nkentseu {
 						static const float32 kDefault[8] = {0.f, 0.f, 0.f, 0.f, 1.f, 1.f, 1.f, 1.f};
 						const float32 *st = kDefault;
 						if (re == NkMatPointsError::NK_MatPointsError_Missing) {
-							arrets = 2;
+							stops = 2;
 						} else if (re != NkMatPointsError::NK_MatPointsError_OK) {
 							r.error = NkString("rampe invalide sur ");
 							r.error.Append(n->type);
@@ -1102,9 +1102,9 @@ namespace nkentseu {
 								// ⚠️ LE REFUS DIT COMBIEN. « trop d'arrets » seul
 								// oblige l'auteur a deviner ce qu'il doit retirer.
 								r.error.Append(" (");
-								detail::PutU(r.error, (uint32)ps->numbers.Size() / NK_RAMP_REELS_PAR_ARRET);
+								detail::PutU(r.error, (uint32)ps->numbers.Size() / NK_RAMP_FLOATS_PER_STOP);
 								r.error.Append(" demandes, plafond ");
-								detail::PutU(r.error, NK_RAMP_ARRETS_MAX);
+								detail::PutU(r.error, NK_RAMP_STOPS_MAX);
 								r.error.Append(")");
 							}
 							r.source = NkString("");
@@ -1162,9 +1162,9 @@ namespace nkentseu {
 						}
 						s.Append(");\n");
 
-						for (uint32 k = 1; k < arrets; ++k) {
-							const float32 p0 = st[(k - 1) * NK_RAMP_REELS_PAR_ARRET];
-							const float32 p1 = st[k * NK_RAMP_REELS_PAR_ARRET];
+						for (uint32 k = 1; k < stops; ++k) {
+							const float32 p0 = st[(k - 1) * NK_RAMP_FLOATS_PER_STOP];
+							const float32 p1 = st[k * NK_RAMP_FLOATS_PER_STOP];
 							s.Append("    ");
 							detail::PutName(s, n->id, "color");
 							s.Append(" = mix(");
@@ -1173,7 +1173,7 @@ namespace nkentseu {
 							for (uint32 c = 0; c < 3; ++c) {
 								if (c)
 									s.Append(", ");
-								detail::PutLit(s, st[k * NK_RAMP_REELS_PAR_ARRET + 1 + c]);
+								detail::PutLit(s, st[k * NK_RAMP_FLOATS_PER_STOP + 1 + c]);
 							}
 							s.Append("), ");
 							if (constante) {
@@ -1228,7 +1228,7 @@ namespace nkentseu {
 								// rampe : « trop de points » seul oblige l auteur
 								// a deviner ce qu il doit retirer.
 								r.error.Append(" (");
-								detail::PutU(r.error, (uint32)pp->numbers.Size() / NK_CURVE_REELS_PAR_POINT);
+								detail::PutU(r.error, (uint32)pp->numbers.Size() / NK_CURVE_FLOATS_PER_POINT);
 								r.error.Append(" demandes, plafond ");
 								detail::PutU(r.error, NK_CURVE_POINTS_MAX);
 								r.error.Append(")");
@@ -1276,7 +1276,7 @@ namespace nkentseu {
 						s.Append(", ");
 						detail::PutLit(s, cp[0]);
 						s.Append(", ");
-						detail::PutLit(s, cp[(pts - 1) * NK_CURVE_REELS_PAR_POINT]);
+						detail::PutLit(s, cp[(pts - 1) * NK_CURVE_FLOATS_PER_POINT]);
 						s.Append(");\n");
 
 						// Deroule a la compilation, comme la rampe : pas de boucle,
@@ -1288,14 +1288,14 @@ namespace nkentseu {
 						s.Append(";\n");
 
 						for (uint32 k = 1; k < pts; ++k) {
-							const float32 x0 = cp[(k - 1) * NK_CURVE_REELS_PAR_POINT];
-							const float32 x1 = cp[k * NK_CURVE_REELS_PAR_POINT];
+							const float32 x0 = cp[(k - 1) * NK_CURVE_FLOATS_PER_POINT];
+							const float32 x1 = cp[k * NK_CURVE_FLOATS_PER_POINT];
 							s.Append("    ");
 							detail::PutName(s, n->id, "cy");
 							s.Append(" = mix(");
 							detail::PutName(s, n->id, "cy");
 							s.Append(", ");
-							detail::PutLit(s, cp[k * NK_CURVE_REELS_PAR_POINT + 1]);
+							detail::PutLit(s, cp[k * NK_CURVE_FLOATS_PER_POINT + 1]);
 							s.Append(", ");
 							if (constanteC) {
 								s.Append("step(");
@@ -1464,7 +1464,7 @@ namespace nkentseu {
 							r.source = NkString("");
 							return r;
 						}
-						const bool serre = detail::OpIs(ob->key, "serre");
+						const bool tight = detail::OpIs(ob->key, "serre");
 						// ⚠️ LA DIVISION EST GARDEE, et ce n'est pas de la timidite.
 						// Si `from_min == from_max` la plage d'entree est vide : une
 						// division nue rendrait un NaN, et un NaN CONTAMINE tout
@@ -1489,7 +1489,7 @@ namespace nkentseu {
 						s.Append(")) / ");
 						detail::PutName(s, n->id, "den");
 						s.Append(";\n");
-						if (serre) {
+						if (tight) {
 							s.Append("    ");
 							detail::PutName(s, n->id, "t");
 							s.Append(" = clamp(");
@@ -2482,11 +2482,11 @@ namespace nkentseu {
 							r.error = NkString("sortie nommee : ");
 							r.error.Append(what);
 							r.source = NkString("");
-							r.sorties.Clear();
+							r.outputs.Clear();
 						};
 
 						NkMatMaterialOutput so;
-						so.noeud = n->id;
+						so.node = n->id;
 
 						// 1. Le nom. Meme grammaire qu'un parametre expose, et
 						// pour la meme raison : c'est une cle que du code de jeu
@@ -2498,8 +2498,8 @@ namespace nkentseu {
 							return r;
 						}
 						so.name = pn->text;
-						for (uint32 k = 0; k < (uint32)r.sorties.Size(); ++k) {
-							if (r.sorties[k].name == so.name) {
+						for (uint32 k = 0; k < (uint32)r.outputs.Size(); ++k) {
+							if (r.outputs[k].name == so.name) {
 								// Deux sorties du meme nom : la seconde masquerait
 								// la premiere dans toute recherche par nom, et le
 								// code de jeu lirait une valeur sans savoir
@@ -2540,7 +2540,7 @@ namespace nkentseu {
 							NkString m("etage « ");
 							m.Append(et->key);
 							m.Append(" » indisponible — ");
-							m.Append(et->pourquoiPas);
+							m.Append(et->whyNot);
 							refuse(m.CStr());
 							return r;
 						}
@@ -2616,7 +2616,7 @@ namespace nkentseu {
 						if (!parMateriau) {
 							so.components = lv ? 1u : 3u;
 							so.knownValue = false;
-							r.sorties.PushBack(so);
+							r.outputs.PushBack(so);
 							continue;
 						}
 
@@ -2639,7 +2639,7 @@ namespace nkentseu {
 						for (uint32 k = 0; k < 3; ++k)
 							so.value[k] = val.v[k];
 						so.knownValue = true; // (a) : elle vient d'etre calculee
-						r.sorties.PushBack(so);
+						r.outputs.PushBack(so);
 					}
 				}
 

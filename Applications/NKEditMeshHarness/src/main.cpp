@@ -3594,7 +3594,7 @@ static void MaterialBattery() {
 // Une batterie verte du premier coup sur un systeme jamais exerce doit etre
 // suspectee avant d'etre crue : c'est « reussir pour la mauvaise raison ».
 // Deux defauts ont donc ete injectes dans NkEditHistory, puis retires :
-//   • EM_PushCapped jetant le plus RECENT au lieu du plus ancien
+//   • EMPushCapped jetant le plus RECENT au lieu du plus ancien
 //       -> hist/plafond : « x 0.5 -> 0.5 » au lieu de « -> 2.5 »
 //   • Commit ne vidant plus la pile de refaire
 //       -> hist/branche-abandonnee : « apresNouveauCommit=1 » au lieu de 0,
@@ -6680,7 +6680,7 @@ static void PerfEntonnoir() {
 	printf("\n[perf] ENTONNOIR ToPolygons -> BuildFromPolygons (chemin VIVANT)\n");
 	printf("  maillage : grille %ux%u soudee -- %u sommets, %u faces\n", N, N, src.VertCount(),
 		   (uint32)src.faces.Size());
-	if (!renderer::NkEmBfpPhasesActives()) {
+	if (!renderer::NkEmBfpActivePhases()) {
 		printf("  ⚠ NK_BFP_PHASES absent : les phases ne sont pas mesurees.\n");
 		return;
 	}
@@ -6774,7 +6774,7 @@ static void PerfEntonnoir() {
 // chemin vivant, sans rien localiser.
 static void PerfComplexite() {
 	printf("\n[perf] COMPLEXITE DES TROIS PASSES (x4 faces par palier)\n");
-	if (!renderer::NkEmBfpPhasesActives()) {
+	if (!renderer::NkEmBfpActivePhases()) {
 		printf("  ⚠ NK_BFP_PHASES absent.\n");
 		return;
 	}
@@ -6852,7 +6852,7 @@ static void PerfComplexite() {
 // ⚠ MIN ET MAX partout : sans dispersion, aucun ecart ne se lit contre le bruit.
 static void PerfEnPlace() {
 	printf("%c[perf] LES QUATRE PASSES DU CHEMIN EN PLACE (ExtrudeSelectedFacesInPlace)%c", 10, 10);
-	if (!renderer::NkEmBfpPhasesActives()) {
+	if (!renderer::NkEmBfpActivePhases()) {
 		printf("  NK_BFP_PHASES absent.%c", 10);
 		return;
 	}
@@ -10844,7 +10844,7 @@ static void LoiInsetLigne(const char *op, bool triangule, int32 indiv, uint32 nD
 //         `ExtrudeSelectedFaces` -> `PolyFaceSelected(fv, s, e)` sur les
 //            polygones bruts, donc sur les COINS ;
 //         `InsetSelectedFaces`   -> `vsel[fv[k]]` sur les polygones SOUDES
-//            (`EM_ToWeldedPolygons`), donc sur l'identite soudee.
+//            (`EMToWeldedPolygons`), donc sur l'identite soudee.
 //       Sur un cube, deux faces opposees couvrent les 8 sommets soudes : le
 //       repli soude en designe donc SIX. D'ou le +24.
 //

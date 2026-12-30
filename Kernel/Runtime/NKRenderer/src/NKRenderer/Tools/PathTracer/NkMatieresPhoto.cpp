@@ -18,11 +18,11 @@ namespace nkentseu {
 
 		namespace {
 			// sRGB <-> lineaire : 256 entrees a la lecture, 4096 a l'ecriture (pas d'appel a pow par texel)
-			struct Tables {
+			struct NkTables {
 					float32 lin[256];
 					uint8 srgb[4096];
 
-					Tables() {
+					NkTables() {
 						for (int32 i = 0; i < 256; ++i) {
 							const float64 c = (float64)i / 255.0;
 							lin[i] = (float32)(c <= 0.04045 ? c / 12.92 : math::NkPow((c + 0.055) / 1.055, 2.4));
@@ -36,8 +36,8 @@ namespace nkentseu {
 					}
 			};
 
-			const Tables &Tab() {
-				static Tables t;
+			const NkTables &Tab() {
+				static NkTables t;
 				return t;
 			}
 
@@ -61,7 +61,7 @@ namespace nkentseu {
 			}
 
 			// une image source, en RGBA, ramenee a `taille` x `taille` (moyenne par cellule : sans crenelage)
-			bool Charger(const char *root, const char *name, const char *file, int32 size, NkImage &out) {
+			bool Load(const char *root, const char *name, const char *file, int32 size, NkImage &out) {
 				char ch[700];
 				NkSnprintf(ch, sizeof(ch), "%s/%s/%s", root, name, file);
 				NkImage im;
@@ -198,7 +198,7 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		bool NkPhotoPreparer(const char *root, const char *name, const float32 *color, float32 rugosite,
+		bool NkPhotoPrepare(const char *root, const char *name, const float32 *color, float32 rugosite,
 							 float32 contraste, const char *cache, int32 size, NkPhotoSet &out) {
 			out = NkPhotoSet();
 			if (!root || !root[0] || !name || !name[0] || !cache || !cache[0] || !color)
@@ -233,7 +233,7 @@ namespace nkentseu {
 			const float32 kq = (float32)kk / 100.f;
 			if (!NkFile::Exists(out.color)) {
 				NkImage src, dst;
-				if (!Charger(root, name, "couleur_2k.jpg", size, src))
+				if (!Load(root, name, "couleur_2k.jpg", size, src))
 					return false;
 				BakeColor(src, cq, kq, dst, out.medLin);
 				if (!dst.SavePNG(out.color)) {
@@ -243,7 +243,7 @@ namespace nkentseu {
 			}
 			if (!NkFile::Exists(out.orm)) {
 				NkImage src, dst;
-				if (!Charger(root, name, "rugosite_2k.jpg", size, src))
+				if (!Load(root, name, "rugosite_2k.jpg", size, src))
 					return false;
 				BakeOrm(src, rq, kq, dst, out.medRug);
 				if (!dst.SavePNG(out.orm)) {
@@ -253,7 +253,7 @@ namespace nkentseu {
 			}
 			if (!NkFile::Exists(out.normal)) {
 				NkImage src, dst;
-				if (!Charger(root, name, "normale_2k.jpg", size, src))
+				if (!Load(root, name, "normale_2k.jpg", size, src))
 					return false;
 				BakeNormal(src, !mutation, dst);
 				if (!dst.SavePNG(out.normal)) {
@@ -265,7 +265,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		int32 NkPhotoBanc(const char *root, const char *names, const char *cache) {
+		int32 NkPhotoBench(const char *root, const char *names, const char *cache) {
 			const bool mutation = env::GetEnvVar("NK_PHOTO_MUTATION") != nullptr;
 			int32 failures = 0, seen = 0, ydecides = 0;
 			const char *s = names ? names : "";
@@ -284,7 +284,7 @@ namespace nkentseu {
 				const float32 c[3] = {0.50f, 0.40f, 0.30f};
 				const float32 rug = 0.5f;
 				NkPhotoSet j;
-				if (!NkPhotoPreparer(root, name, c, rug, 1.f, cache, 1024, j)) {
+				if (!NkPhotoPrepare(root, name, c, rug, 1.f, cache, 1024, j)) {
 					NkPrintfOutput("[photo] BANC %s : cuisson IMPOSSIBLE -> ROUGE\n", name);
 					++failures;
 					continue;
@@ -306,7 +306,7 @@ namespace nkentseu {
 				NkImage hs, ns, nc;
 				float64 sxy[2] = {0.0, 0.0}, snn[2] = {0.0, 0.0}, sgg[2] = {0.0, 0.0};
 				const int32 t = 512;
-				if (Charger(root, name, "deplacement_2k.jpg", t, hs) && Charger(root, name, "normale_2k.jpg", t, ns)) {
+				if (Load(root, name, "deplacement_2k.jpg", t, hs) && Load(root, name, "normale_2k.jpg", t, ns)) {
 					BakeNormal(ns, !mutation, nc);
 					for (int32 y = 1; y < t - 1; ++y) {
 						const uint8 *h0 = hs.RowPtr(y - 1), *h1 = hs.RowPtr(y), *h2 = hs.RowPtr(y + 1);

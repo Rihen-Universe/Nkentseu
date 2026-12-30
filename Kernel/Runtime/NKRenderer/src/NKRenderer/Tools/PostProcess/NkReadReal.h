@@ -4,7 +4,7 @@
  *        remplace atof et atoi).
  * @details (02/12/2026) LE LECTEUR DE REELS des reglages du rendu (variables d'environnement lues par
  *          env::GetEnvVar), sans la bibliotheque standard : il remplace atof et atoi dans NkPostProcessStack.cpp (le TAA
- *          agrandissant, RunTAAUInPass) et NkRendererImpl.cpp (les reglages des reflets, NkSsrReglage). Banc :
+ *          agrandissant, RunTAAUInPass) et NkRendererImpl.cpp (les reglages des reflets, NkSsrSettings). Banc :
  *          Tests\temps_reel_realiste\outils\banc_lire_reel.cpp (chaque texte contre la valeur de (float32)atof, ecrite en bits).
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech

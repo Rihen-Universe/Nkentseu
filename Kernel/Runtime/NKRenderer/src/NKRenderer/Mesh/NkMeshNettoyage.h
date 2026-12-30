@@ -49,7 +49,7 @@ namespace nkentseu {
 				float32 standardDeviation = 0.f; ///< ecart-type de ces distances (n - 1)
 				float32 threshold = 0.f;		 ///< moyenne + n x ecart-type
 				uint32 ilots = 0;				 ///< (maillage) composantes detachees retirees
-				uint32 maillage = 0;			 ///< 1 : la selection designait un maillage (ilots), 0 : un nuage (SOR)
+				uint32 mesh = 0;			 ///< 1 : la selection designait un maillage (ilots), 0 : un nuage (SOR)
 		};
 
 		// `aberrant` recoit n octets (1 = aberrant). Rend le nombre de points marques.
@@ -59,7 +59,7 @@ namespace nkentseu {
 							  NkIsolatedReport *rapport = nullptr, float32 *distMoy = nullptr) noexcept;
 
 		struct NkSmoothingReport {
-				uint32 faces = 0, sommets = 0, sommetsMobiles = 0;
+				uint32 faces = 0, vertices = 0, movingVertices = 0;
 				float32 sigmaCentres = 0.f; ///< Wc effectif (unites monde)
 				float32 meanDisplacement = 0.f;
 		};

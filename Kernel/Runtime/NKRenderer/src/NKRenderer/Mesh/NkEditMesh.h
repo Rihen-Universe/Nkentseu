@@ -179,7 +179,7 @@ namespace nkentseu {
 		NkEmIpPhases &NkEmIpPhasesGet();
 
 		NkEmBfpPhases &NkEmBfpPhasesGet();
-		bool NkEmBfpPhasesActives();
+		bool NkEmBfpActivePhases();
 
 		struct NkEdgeSplitParams {
 				float32 gap = 0.f;
@@ -504,7 +504,7 @@ namespace nkentseu {
 						// l'ombrage, et pour la meme raison : une seule table de parente.
 						uint8 stroke = 0;
 						// L'ORIGINE D'ADRESSE (R32, 29/09, Rihen). Voir FaceAttrib::origine.
-						uint32 origine = 0;
+						uint32 origin = 0;
 				};
 
 				// ── SLOTS DE MATERIAU DU MAILLAGE ────────────────────────────────────
@@ -589,7 +589,7 @@ namespace nkentseu {
 						//    aucune adresse plutot qu'une adresse inventee. Meme choix que le
 						//    trait, pour la meme raison -- l'origine ne grandit pas toute
 						//    seule.
-						uint32 origine = 0;
+						uint32 origin = 0;
 				};
 
 				NkVector<Vert> verts;
@@ -1082,11 +1082,11 @@ namespace nkentseu {
 				// TraceStroke marque les faces dont le CENTRE tombe a moins de `rayon` du
 				// point donne, et rend leur nombre. Additif : plusieurs appels dessinent
 				// un trait continu, exactement comme les tampons d'une brosse.
-				uint32 TraceStroke(const NkVec3f &point, float32 radius, uint8 numero = 1);
+				uint32 TraceStroke(const NkVec3f &point, float32 radius, uint8 number = 1);
 				// Efface tout (numero = 0) ou un trait donne. Rend le nombre efface.
-				uint32 EraseStroke(uint8 numero = 0);
+				uint32 EraseStroke(uint8 number = 0);
 				// Combien de faces vivantes portent ce trait.
-				uint32 CountStroke(uint8 numero = 1) const;
+				uint32 CountStroke(uint8 number = 1) const;
 				// COMBIEN DE FACES DU TRAIT ONT TOUTES LEURS VOISINES TRACEES.
 				//
 				// [!] CE N'EST PAS LA CONDITION DE SURVIE DU TRAIT, ET JE L'AI CRU.
@@ -1109,7 +1109,7 @@ namespace nkentseu {
 				//     mais il ne doit fonder AUCUN refus tant que la vraie condition
 				//     n'est pas trouvee. *Une loi refutee qu'on laisse ecrite comme vraie
 				//     devient la consigne du lecteur suivant.*
-				uint32 CountInnerStroke(uint8 numero = 1) const;
+				uint32 CountInnerStroke(uint8 number = 1) const;
 				//
 				// [!] LA DESIGNATION PASSE PAR `sel`, ET AUCUN VERBE N'EST A ECRIRE.
 				//     Sept verbes du contrat operent deja « sur la selection » (subdivide,
@@ -1121,7 +1121,7 @@ namespace nkentseu {
 				//     `sel` est ce qu'on designe maintenant et chaque clic l'efface ; un
 				//     trait doit survivre aux trois gestes qui separent le trace de la
 				//     demande.
-				uint32 SelectStroke(uint8 numero = 1);
+				uint32 SelectStroke(uint8 number = 1);
 				void SelectNone();
 				bool AnyVertSelected() const;
 
@@ -1594,7 +1594,7 @@ namespace nkentseu {
 				// ronde doit avoir son dos EN HAUT ; c'est le seul moyen de le dire.
 				// Le vecteur est orthogonalise a la tangente ; s'il lui est colineaire,
 				// il est ignore et le choix arbitraire reprend.
-				bool BuildSweep(const NkVec2f *profil, uint32 np, const NkVec3f *path, uint32 nc, bool closed = true,
+				bool BuildSweep(const NkVec2f *profile, uint32 np, const NkVec3f *path, uint32 nc, bool closed = true,
 								bool bouchons = true, const NkVec3f *refInitiale = nullptr);
 
 				// ── DISSOLVE (Ctrl+X) — fusion en n-gon, PAS un trou ────────────────
@@ -1923,7 +1923,7 @@ namespace nkentseu {
 				NkVector<NkVec3f> sculptNormals;	 // normale au point de pose (meme taille)
 				// (18/11/2026) LE NETTOYAGE : les VALEURS du geste (serialisees, v16).
 				NkIsolatedParams isoles;	   // (op == NettoyerIsoles)
-				NkEdgeSmoothingParams lissage; // (op == LisserAretes)
+				NkEdgeSmoothingParams smoothing; // (op == LisserAretes)
 				NkProjectionMLSParams projMLS; // (op == ProjeterSurface)
 
 				// Pose la sélection sur `m` puis exécute l'op. true si la géométrie a changé.

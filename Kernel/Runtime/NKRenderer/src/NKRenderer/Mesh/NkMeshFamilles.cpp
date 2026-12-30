@@ -30,7 +30,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		namespace {
-			struct Soup {
+			struct NkSoup {
 					NkVector<NkVertex3D> v;
 					NkVector<uint32> fs; // CSR : fs[i]..fs[i+1]
 					NkVector<uint32> fv;
@@ -47,7 +47,7 @@ namespace nkentseu {
 			/// operations de detail traiteraient mal.
 			uint32 gStart = 0;
 
-			uint32 Sommet(Soup &s, float32 x, float32 y, float32 z) {
+			uint32 Vertex(NkSoup &s, float32 x, float32 y, float32 z) {
 				for (uint32 i = gStart; i < (uint32)s.v.Size(); ++i) {
 					const NkVec3f &p = s.v[i].pos;
 					if (fabsf(p.x - x) < 1e-6f && fabsf(p.y - y) < 1e-6f && fabsf(p.z - z) < 1e-6f)
@@ -62,7 +62,7 @@ namespace nkentseu {
 				return (uint32)s.v.Size() - 1u;
 			}
 
-			void Face(Soup &s, const uint32 *idx, uint32 n) {
+			void Face(NkSoup &s, const uint32 *idx, uint32 n) {
 				if (s.fs.Size() == 0)
 					s.fs.PushBack(0u);
 				for (uint32 i = 0; i < n; ++i)
@@ -85,7 +85,7 @@ namespace nkentseu {
 			///    L'enroulement du depot est donc l'oppose du produit vectoriel CCW
 			///    standard. Le lacet de Gauss doit donc pointer VERS L'INTERIEUR pour
 			///    que la normale eclairee sorte : d'ou le signe de ce test.
-			void FaceToward(Soup &s, const uint32 *idx, uint32 n, NkVec3f outsideIt) {
+			void FaceToward(NkSoup &s, const uint32 *idx, uint32 n, NkVec3f outsideIt) {
 				NkVec3f nn{0.f, 0.f, 0.f};
 				for (uint32 k = 0; k < n; ++k) {
 					const NkVec3f &p = s.v[idx[k]].pos;
@@ -113,11 +113,11 @@ namespace nkentseu {
 			///    dans l'ordre « evident », les faces de ce pave donnaient +0,022 pour
 			///    un socle et +0,328 pour un battant : leurs normales rentraient dans
 			///    la piece. Mesure du 21/09, sur l'export .obj du lot.
-			void Pave(Soup &s, float32 x0, float32 y0, float32 z0, float32 x1, float32 y1, float32 z1) {
+			void Pave(NkSoup &s, float32 x0, float32 y0, float32 z0, float32 x1, float32 y1, float32 z1) {
 				gStart = (uint32)s.v.Size();
-				const uint32 a = Sommet(s, x0, y0, z0), b = Sommet(s, x1, y0, z0), c = Sommet(s, x1, y0, z1),
-							 d = Sommet(s, x0, y0, z1), e = Sommet(s, x0, y1, z0), f = Sommet(s, x1, y1, z0),
-							 g = Sommet(s, x1, y1, z1), h = Sommet(s, x0, y1, z1);
+				const uint32 a = Vertex(s, x0, y0, z0), b = Vertex(s, x1, y0, z0), c = Vertex(s, x1, y0, z1),
+							 d = Vertex(s, x0, y0, z1), e = Vertex(s, x0, y1, z0), f = Vertex(s, x1, y1, z0),
+							 g = Vertex(s, x1, y1, z1), h = Vertex(s, x0, y1, z1);
 				const uint32 F[6][4] = {{a, b, c, d}, {e, h, g, f}, {a, e, f, b},
 										{d, c, g, h}, {a, d, h, e}, {b, f, g, c}};
 				for (int32 i = 0; i < 6; ++i) {
@@ -127,12 +127,12 @@ namespace nkentseu {
 			}
 
 			/// Soupe -> NkEditMesh.
-			void ToMesh(const Soup &s, NkEditMesh &m) {
+			void ToMesh(const NkSoup &s, NkEditMesh &m) {
 				m.BuildFromPolygons(s.v.Data(), (uint32)s.v.Size(), s.fs.Data(), s.Faces(), s.fv.Data(), s.fa.Data());
 			}
 
 			/// NkEditMesh -> soupe (faces vivantes, dans l'ordre).
-			void ToSoup(const NkEditMesh &m, Soup &s) {
+			void ToSoup(const NkEditMesh &m, NkSoup &s) {
 				s.v.Clear();
 				s.fs.Clear();
 				s.fv.Clear();
@@ -143,12 +143,12 @@ namespace nkentseu {
 			/// AJOUTE A LA SOUPE le resultat d'un BALAYAGE (NkEditMesh::BuildSweep).
 			/// Les sommets sont ajoutes SANS recherche de doublon : un balayage partage
 			/// deja les siens, et deux pieces distinctes ne doivent pas se souder.
-			void AddSweep(Soup &s, const NkVec2f *prof, uint32 np, const NkVec3f *path, uint32 nc,
+			void AddSweep(NkSoup &s, const NkVec2f *prof, uint32 np, const NkVec3f *path, uint32 nc,
 						  const NkVec3f *ref = nullptr, bool bouchons = true) {
 				NkEditMesh m;
 				if (!m.BuildSweep(prof, np, path, nc, true, bouchons, ref))
 					return;
-				Soup t;
+				NkSoup t;
 				ToSoup(m, t);
 				const uint32 off = (uint32)s.v.Size();
 				for (uint32 i = 0; i < (uint32)t.v.Size(); ++i)
@@ -164,7 +164,7 @@ namespace nkentseu {
 				gStart = (uint32)s.v.Size();
 			}
 
-			NkVec3f Normal(const Soup &s, uint32 f, NkVec3f *centre) {
+			NkVec3f Normal(const NkSoup &s, uint32 f, NkVec3f *center) {
 				NkVec3f n{0.f, 0.f, 0.f}, c{0.f, 0.f, 0.f};
 				const uint32 a = s.fs[f], b = s.fs[f + 1];
 				for (uint32 k = a; k < b; ++k) {
@@ -183,16 +183,16 @@ namespace nkentseu {
 					n.y /= l;
 					n.z /= l;
 				}
-				if (centre) {
+				if (center) {
 					const float32 k = 1.f / (float32)(b - a);
-					*centre = {c.x * k, c.y * k, c.z * k};
+					*center = {c.x * k, c.y * k, c.z * k};
 				}
 				return n;
 			}
 
 			/// LA REGLE DE SELECTION : les faces dont la normale suit `dir` (a 0,1 pres),
 			/// et, si `filtre` est donne, dont le centre le satisfait.
-			template <class F> void Selectionner(NkEditMesh &m, const Soup &s, NkVec3f dir, F filter) {
+			template <class F> void Select(NkEditMesh &m, const NkSoup &s, NkVec3f dir, F filter) {
 				NkVector<uint8> ff, vf;
 				ff.Resize(s.Faces());
 				vf.Resize(s.v.Size());
@@ -219,35 +219,35 @@ namespace nkentseu {
 			/// PANNEAUX EN CREUX sur les faces orientees `dir` : decoupe (subdivide
 			/// `coupes`), puis inset individuel a profondeur NEGATIVE. C'est le geste
 			/// « I puis E vers l'interieur » de Blender, par les operations du depot.
-			void PanneauxEnCreux(Soup &s, NkVec3f dir, int32 coupes, float32 edge, float32 creux) {
-				if (coupes > 0) {
+			void RecessedPanels(NkSoup &s, NkVec3f dir, int32 cuts, float32 edge, float32 recess) {
+				if (cuts > 0) {
 					NkEditMesh m;
 					ToMesh(s, m);
-					Selectionner(m, s, dir, All);
+					Select(m, s, dir, All);
 					NkSubdivideParams sp;
-					sp.cuts = coupes;
+					sp.cuts = cuts;
 					m.SubdivideSelectedFaces(sp);
 					ToSoup(m, s);
 				}
 				NkEditMesh m;
 				ToMesh(s, m);
-				Selectionner(m, s, dir, All);
+				Select(m, s, dir, All);
 				NkInsetParams ip;
 				ip.thickness = edge;
-				ip.depth = -creux;
+				ip.depth = -recess;
 				ip.individual = true;
 				m.InsetSelectedFaces(ip);
 				ToSoup(m, s);
 			}
 
 			/// CHANFREIN des aretes des faces orientees `dir` (toutes si dir nul).
-			void Chamfer(Soup &s, NkVec3f dir, float32 width, int32 segments) {
+			void Chamfer(NkSoup &s, NkVec3f dir, float32 width, int32 segments) {
 				NkEditMesh m;
 				ToMesh(s, m);
 				if (dir.x == 0.f && dir.y == 0.f && dir.z == 0.f)
 					m.SelectAll();
 				else
-					Selectionner(m, s, dir, All);
+					Select(m, s, dir, All);
 				NkBevelParams bp;
 				bp.offset = width;
 				bp.segments = segments;
@@ -257,7 +257,7 @@ namespace nkentseu {
 
 			/// REPETER par le modificateur ARRAY (NkModifierStack), pas par une boucle
 			/// de copies : la meme operation que la pile de modificateurs du modeleur.
-			void Repeter(Soup &s, int32 n, NkVec3f pas) {
+			void Repeter(NkSoup &s, int32 n, NkVec3f pas) {
 				NkEditMesh base, out;
 				ToMesh(s, base);
 				NkModifierStack stack;
@@ -270,7 +270,7 @@ namespace nkentseu {
 				ToSoup(out, s);
 			}
 
-			struct Output {
+			struct NkFamilyOutput {
 					NkVector<NkFamilyPart> *out;
 					int32 n = 0;
 					bool ok = true;
@@ -281,7 +281,7 @@ namespace nkentseu {
 			/// `pivot` : le point (APRES la rotation X) autour duquel tourne la rotation
 			/// Z -- c'est ce qui releve un coyau sur son propre coin, et non autour de
 			/// l'origine de l'objet.
-			void Emettre(Output &S, Soup &s, const char *name, const char *matiere, float32 rxDeg = 0.f,
+			void Emettre(NkFamilyOutput &S, NkSoup &s, const char *name, const char *matiere, float32 rxDeg = 0.f,
 						 float32 rzDeg = 0.f, NkVec3f t = {0.f, 0.f, 0.f}, NkVec3f pivot = {0.f, 0.f, 0.f}) {
 				if (!S.ok)
 					return;
@@ -293,19 +293,19 @@ namespace nkentseu {
 				m.TriangulateShaded(piece.verts, piece.indices, otf);
 				const float32 ax = rxDeg * 0.017453292f, az = rzDeg * 0.017453292f;
 				const float32 cx = cosf(ax), sx = sinf(ax), cz = cosf(az), sz = sinf(az);
-				auto tourner = [&](NkVec3f p) {
+				auto rotate = [&](NkVec3f p) {
 					NkVec3f q{p.x, p.y * cx - p.z * sx, p.y * sx + p.z * cx};
 					return NkVec3f{q.x * cz - q.y * sz, q.x * sz + q.y * cz, q.z};
 				};
-				auto tournerAutour = [&](NkVec3f p) {
+				auto rotateAround = [&](NkVec3f p) {
 					NkVec3f q{p.x, p.y * cx - p.z * sx, p.y * sx + p.z * cx};
 					q = {q.x - pivot.x, q.y - pivot.y, q.z - pivot.z};
 					return NkVec3f{q.x * cz - q.y * sz + pivot.x, q.x * sz + q.y * cz + pivot.y, q.z + pivot.z};
 				};
 				for (uint32 i = 0; i < (uint32)piece.verts.Size(); ++i) {
-					const NkVec3f p = tournerAutour(piece.verts[i].pos);
+					const NkVec3f p = rotateAround(piece.verts[i].pos);
 					piece.verts[i].pos = {p.x + t.x, p.y + t.y, p.z + t.z};
-					piece.verts[i].normal = tourner(piece.verts[i].normal);
+					piece.verts[i].normal = rotate(piece.verts[i].normal);
 				}
 				snprintf(piece.name, sizeof(piece.name), "%s", name);
 				snprintf(piece.matiere, sizeof(piece.matiere), "%s", matiere);
@@ -316,7 +316,7 @@ namespace nkentseu {
 
 			/// Une piece TOURNEE (SpinSelected) : profil (rayon, hauteur) du bas vers le
 			/// haut, axe vertical, posee en `t`. Pleine : on ferme sur l'axe.
-			void Tournee(Output &S, const float32 *rh, int32 n, const char *name, const char *matiere, NkVec3f t,
+			void Tournee(NkFamilyOutput &S, const float32 *rh, int32 n, const char *name, const char *matiere, NkVec3f t,
 						 float32 rxDeg = 0.f) {
 				if (!S.ok)
 					return;
@@ -413,7 +413,7 @@ namespace nkentseu {
 			// La nappe est donc SYMETRIQUE par construction (u et -u donnent le meme
 			// releve, +z et -z la meme section) et son faitage est HORIZONTAL (t = 0
 			// donne y = 0 quel que soit u).
-			struct RoofCurve {
+			struct NkRoofCurve {
 					float32 xm = 1.f;		// demi-longueur, le long du faitage
 					float32 larg = 1.f;		// profondeur horizontale d'un versant
 					float32 chute = 0.6f;	// denivele du faitage a l'egout
@@ -439,7 +439,7 @@ namespace nkentseu {
 			/// LA NAPPE, en volume : la surface du dessus, celle du dessous decalee de
 			/// `ep` vers le bas, et les quatre bandes de rive qui les relient.
 			/// Le sens de chaque face est decide par FaceToward, pas par un ordre devine.
-			void NappeToit(Soup &s, const RoofCurve &c, float32 ep, int32 nu, int32 nv) {
+			void NappeToit(NkSoup &s, const NkRoofCurve &c, float32 ep, int32 nu, int32 nv) {
 				if (nu < 2)
 					nu = 2;
 				if (nv < 2)
@@ -499,7 +499,7 @@ namespace nkentseu {
 			/// coin -- ce qu'un modificateur Array n'aurait pas su faire, puisqu'il
 			/// recopie une forme a l'identique. La reference initiale du repere (l'axe
 			/// X) est ce qui met le dos de la tuile EN HAUT.
-			void ChannelTiles(Soup &s, const RoofCurve &c, float32 ep, float32 pas, int32 nv) {
+			void ChannelTiles(NkSoup &s, const NkRoofCurve &c, float32 ep, float32 pas, int32 nv) {
 				const float32 rt = pas * 0.42f;
 				NkVec2f prof[7];
 				for (int32 k = 0; k < 7; ++k) {
@@ -515,7 +515,7 @@ namespace nkentseu {
 				//    signe en z d'un versant a l'autre ; le dos de la tuile se
 				//    retournait donc VERS LE BAS. Le meme dessin, lu de l'autre cote,
 				//    demande la reference opposee.
-				const NkVec3f axeX{c.sgn, 0.f, 0.f};
+				const NkVec3f axisX{c.sgn, 0.f, 0.f};
 				NkVector<NkVec3f> ch;
 				ch.Resize(nv);
 				for (int32 i = 0; i < n; ++i) {
@@ -527,7 +527,7 @@ namespace nkentseu {
 						p.y += 0.004f; // la tuile POSE sur la nappe
 						ch[j] = p;
 					}
-					AddSweep(s, prof, 7, ch.Data(), (uint32)nv, &axeX, true);
+					AddSweep(s, prof, 7, ch.Data(), (uint32)nv, &axisX, true);
 				}
 				(void)ep;
 			}
@@ -535,7 +535,7 @@ namespace nkentseu {
 			/// LA RIVE D'EGOUT : un rond balaye LE LONG DE LA LIGNE D'EGOUT, qui monte
 			/// aux deux bouts. C'est la piece que l'oeil lit comme « le coyau releve »,
 			/// et c'est une COURBE 3D : ni une revolution, ni une extrusion droite.
-			void RiveEgout(Soup &s, const RoofCurve &c, float32 radius, int32 nu) {
+			void RiveEgout(NkSoup &s, const NkRoofCurve &c, float32 radius, int32 nu) {
 				NkVec2f prof[8];
 				for (int32 k = 0; k < 8; ++k) {
 					const float32 a = 6.2831853f * (float32)k / 8.f;
@@ -559,16 +559,16 @@ namespace nkentseu {
 			/// de la pente, du faitage vers l'egout) puis tourne de `pente` autour de X
 			/// et pose au faitage (y = yF). `cote` +1 : descend vers +z ; -1 : vers -z.
 			/// Les tuiles : UN rang, repete par le modificateur Array le long de la pente.
-			void Versant(Output &S, const char *name, const char *tileNames, float32 x0, float32 x1, float32 larg,
+			void Versant(NkFamilyOutput &S, const char *name, const char *tileNames, float32 x0, float32 x1, float32 larg,
 						 float32 ep, float32 pente, float32 side, float32 yF, bool tiles, float32 pas, bool channel) {
 				const float32 za = side > 0.f ? 0.f : -larg, zb = side > 0.f ? larg : 0.f;
 				const float32 rx = side * pente;
-				Soup s;
+				NkSoup s;
 				Pave(s, x0, -ep, za, x1, 0.f, zb);
 				Emettre(S, s, name, "tuile", rx, 0.f, {0.f, yF, 0.f});
 				if (!tiles)
 					return;
-				Soup t;
+				NkSoup t;
 				if (channel) {
 					// tuiles CANAL (chinoises) : une tuile ronde, repetee le long du faitage
 					Pave(t, x0 + 0.01f, 0.f, za, x0 + 0.06f, 0.045f, zb);
@@ -588,7 +588,7 @@ namespace nkentseu {
 			//  UN BATTANT DE PORTE, avec ses panneaux en creux
 			// ================================================================
 			// ── DEUX HELPERS D'ARTICULATION (25/09, Q18.1) ───────────────────────
-			// `IndiceDe` retrouve une piece DEJA emise par son nom ; `Articuler`
+			// `IndexOf` retrouve une piece DEJA emise par son nom ; `Articuler`
 			// annote la DERNIERE emise. Les deux tiennent en dix lignes parce que la
 			// famille n'a pas de mecanique a inventer : elle REMPLIT les champs que
 			// le modeleur sait deja appliquer (parent, origine).
@@ -596,7 +596,7 @@ namespace nkentseu {
 			//    main : les indices se decalent des qu'une piece est ajoutee au
 			//    milieu, et ce decalage-la ne fait pas de bruit -- il accroche la
 			//    poignee au linteau.
-			int32 IndiceDe(const Output &S, const char *name) {
+			int32 IndexOf(const NkFamilyOutput &S, const char *name) {
 				if (!S.out)
 					return -1;
 				for (usize i = 0; i < S.out->Size(); ++i)
@@ -605,33 +605,33 @@ namespace nkentseu {
 				return -1;
 			}
 
-			void Articuler(Output &S, const char *parent, NkJointFamily l, NkVec3f pivot, NkVec3f axe, float32 buteeMin,
+			void Articuler(NkFamilyOutput &S, const char *parent, NkJointFamily l, NkVec3f pivot, NkVec3f axis, float32 buteeMin,
 						   float32 buteeMax) {
 				if (!S.out || S.out->Size() == 0)
 					return;
 				NkFamilyPart &q = (*S.out)[S.out->Size() - 1u];
-				q.parent = parent ? IndiceDe(S, parent) : -1;
+				q.parent = parent ? IndexOf(S, parent) : -1;
 				q.binding = l;
 				q.pivot[0] = pivot.x;
 				q.pivot[1] = pivot.y;
 				q.pivot[2] = pivot.z;
-				q.axe[0] = axe.x;
-				q.axe[1] = axe.y;
-				q.axe[2] = axe.z;
+				q.axis[0] = axis.x;
+				q.axis[1] = axis.y;
+				q.axis[2] = axis.z;
 				q.butee[0] = buteeMin;
 				q.butee[1] = buteeMax;
 			}
 
-			void Battant(Output &S, const char *name, float32 x0, float32 x1, float32 y0, float32 y1, float32 ep,
+			void Battant(NkFamilyOutput &S, const char *name, float32 x0, float32 x1, float32 y0, float32 y1, float32 ep,
 						 bool detail, const char *mat, float32 zc = 0.f) {
-				Soup s;
+				NkSoup s;
 				Pave(s, x0, y0, zc - ep * 0.5f, x1, y1, zc + ep * 0.5f);
 				if (detail) {
 					const float32 w = x1 - x0;
 					// quatre panneaux par face (subdivide 1), bord = 12 % de la largeur,
 					// creux de 12 mm : sur les DEUX faces, comme une vraie porte.
-					PanneauxEnCreux(s, {0.f, 0.f, 1.f}, 1, w * 0.12f, 0.012f);
-					PanneauxEnCreux(s, {0.f, 0.f, -1.f}, 1, w * 0.12f, 0.012f);
+					RecessedPanels(s, {0.f, 0.f, 1.f}, 1, w * 0.12f, 0.012f);
+					RecessedPanels(s, {0.f, 0.f, -1.f}, 1, w * 0.12f, 0.012f);
 				}
 				Emettre(S, s, name, mat);
 			}
@@ -639,7 +639,7 @@ namespace nkentseu {
 			// ================================================================
 			//  PORTE / PORTAIL
 			// ================================================================
-			void Porte(Output &S, const NkFamilyParams &p) {
+			void Porte(NkFamilyOutput &S, const NkFamilyParams &p) {
 				const bool chinois = strcmp(p.style, "chinois") == 0;
 				const float32 W = Bound(p.width, 0.6f, 8.f, chinois ? 2.4f : 0.9f);
 				const float32 H = Bound(p.height, 1.6f, 10.f, chinois ? 3.2f : 2.1f);
@@ -651,7 +651,7 @@ namespace nkentseu {
 					const float32 f = 0.08f, d = 0.14f;
 					const char *const names[3] = {"montant_gauche", "montant_droit", "traverse"};
 					for (int32 k = 0; k < 3; ++k) {
-						Soup s;
+						NkSoup s;
 						if (k == 0)
 							Pave(s, -W * 0.5f, 0.f, -d * 0.5f, -W * 0.5f + f, H, d * 0.5f);
 						else if (k == 1)
@@ -687,7 +687,7 @@ namespace nkentseu {
 							// quand la porte s'ouvre.
 							Articuler(S, nameB, NkJointFamily::NK_JointFamily_Fixed, {hx, 1.0f, ep * 0.5f},
 									  {0.f, 0.f, 1.f}, 0.f, 0.f);
-							Soup bec;
+							NkSoup bec;
 							const float32 sens = (nb == 1 || b == 1) ? 1.f : -1.f;
 							Pave(bec, hx, 0.99f, ep * 0.5f + 0.012f, hx + sens * 0.12f, 1.01f, ep * 0.5f + 0.03f);
 							Chamfer(bec, {0.f, 0.f, 0.f}, 0.004f, 1);
@@ -708,7 +708,7 @@ namespace nkentseu {
 				const float32 xp = W * 0.5f + r; // axe des poteaux
 				for (int32 k = 0; k < 2; ++k) {
 					const float32 sx = k == 0 ? -xp : xp;
-					Soup socle;
+					NkSoup socle;
 					Pave(socle, sx - r * 1.6f, 0.f, -r * 1.6f, sx + r * 1.6f, 0.18f, r * 1.6f);
 					if (det)
 						Chamfer(socle, {0.f, 1.f, 0.f}, 0.03f, 2);
@@ -720,35 +720,35 @@ namespace nkentseu {
 				const float32 L = 2.f * xp + 2.f * r * 1.3f;
 				const float32 yL1 = hp + 0.06f, hL1 = 0.22f, yL2 = yL1 + hL1 + 0.18f, hL2 = 0.26f;
 				{
-					Soup s;
+					NkSoup s;
 					Pave(s, -L * 0.5f, yL1, -0.13f, L * 0.5f, yL1 + hL1, 0.13f);
 					if (det) {
-						PanneauxEnCreux(s, {0.f, 0.f, 1.f}, 2, 0.03f, 0.018f);
+						RecessedPanels(s, {0.f, 0.f, 1.f}, 2, 0.03f, 0.018f);
 						Chamfer(s, {0.f, -1.f, 0.f}, 0.015f, 1);
 					}
 					Emettre(S, s, "linteau_bas", "laque_rouge");
 				}
 				{
 					// la plaque au nom, entre les deux linteaux
-					Soup s;
+					NkSoup s;
 					Pave(s, -0.45f, yL1 + hL1, 0.02f, 0.45f, yL2, 0.1f);
 					if (det)
-						PanneauxEnCreux(s, {0.f, 0.f, 1.f}, 0, 0.04f, 0.01f);
+						RecessedPanels(s, {0.f, 0.f, 1.f}, 0, 0.04f, 0.01f);
 					Emettre(S, s, "plaque", "or");
 				}
 				{
-					Soup s;
+					NkSoup s;
 					Pave(s, -L * 0.55f, yL2, -0.15f, L * 0.55f, yL2 + hL2, 0.15f);
 					if (det) {
-						PanneauxEnCreux(s, {0.f, 0.f, 1.f}, 2, 0.03f, 0.02f);
-						PanneauxEnCreux(s, {0.f, 0.f, -1.f}, 2, 0.03f, 0.02f);
+						RecessedPanels(s, {0.f, 0.f, 1.f}, 2, 0.03f, 0.02f);
+						RecessedPanels(s, {0.f, 0.f, -1.f}, 2, 0.03f, 0.02f);
 					}
 					Emettre(S, s, "linteau_haut", "laque_rouge");
 				}
 				// ── LE TOIT (Q9.3) : deux nappes COURBES, symetriques, faitage
 				//    horizontal, coins releves par la nappe elle-meme ──
 				const float32 yT = yL2 + hL2;
-				RoofCurve c;
+				NkRoofCurve c;
 				c.xm = L * 0.66f;
 				c.larg = 1.05f;
 				c.chute = 0.60f;
@@ -761,17 +761,17 @@ namespace nkentseu {
 					c.sgn = side == 0 ? 1.f : -1.f;
 					const bool av = side == 0;
 					{
-						Soup s2;
+						NkSoup s2;
 						NappeToit(s2, c, epT, nu, nv);
 						Emettre(S, s2, av ? "versant_avant" : "versant_arriere", "tuile", 0.f, 0.f, {0.f, yF, 0.f});
 					}
 					if (det) {
-						Soup t;
+						NkSoup t;
 						ChannelTiles(t, c, epT, 0.12f, nv);
 						Emettre(S, t, av ? "tuiles_avant" : "tuiles_arriere", "tuile", 0.f, 0.f, {0.f, yF, 0.f});
 					}
 					{
-						Soup r2;
+						NkSoup r2;
 						RiveEgout(r2, c, 0.045f, nu);
 						Emettre(S, r2, av ? "rive_avant" : "rive_arriere", "laque_rouge", 0.f, 0.f, {0.f, yF, 0.f});
 					}
@@ -788,7 +788,7 @@ namespace nkentseu {
 					}
 					const NkVec3f ch[2] = {{-c.xm - 0.06f, 0.f, 0.f}, {c.xm + 0.06f, 0.f, 0.f}};
 					const NkVec3f top{0.f, 1.f, 0.f};
-					Soup f;
+					NkSoup f;
 					AddSweep(f, prof, 9, ch, 2, &top, true);
 					Emettre(S, f, "faitage", "tuile", 0.f, 0.f, {0.f, yF + 0.005f, 0.f});
 					// les deux epis, aux bouts du faitage
@@ -806,7 +806,7 @@ namespace nkentseu {
 							Tournee(S, ep2, 3, k == 0 ? "epi_gauche" : "epi_droit", "tuile", {ex, yF + 0.08f, 0.f});
 						}
 					// le pan de mur sous le toit, entre linteau et versants
-					Soup m;
+					NkSoup m;
 					Pave(m, -L * 0.5f, yT, -0.12f, L * 0.5f, yF - c.chute * 0.18f, 0.12f);
 					Emettre(S, m, "frise", "laque_rouge");
 				}
@@ -827,13 +827,13 @@ namespace nkentseu {
 			// ================================================================
 			//  TABLE
 			// ================================================================
-			void Table(Output &S, const NkFamilyParams &p) {
+			void Table(NkFamilyOutput &S, const NkFamilyParams &p) {
 				const float32 W = Bound(p.width, 0.4f, 4.f, 1.6f), D = Bound(p.depth, 0.4f, 2.f, 0.9f);
 				const float32 H = Bound(p.height, 0.3f, 1.2f, 0.75f);
 				const float32 e = 0.035f, retrait = 0.05f;
 				const bool det = p.detaille;
 				{
-					Soup s;
+					NkSoup s;
 					Pave(s, -W * 0.5f, H - e, -D * 0.5f, W * 0.5f, H, D * 0.5f);
 					if (det)
 						Chamfer(s, {0.f, 1.f, 0.f}, 0.01f, 2); // aretes du dessus adoucies
@@ -852,7 +852,7 @@ namespace nkentseu {
 											   0.034f, hp * 0.80f, 0.034f, hp};
 						Tournee(S, f, 8, names[k], "bois", {x, 0.f, z});
 					} else {
-						Soup s;
+						NkSoup s;
 						Pave(s, x - 0.035f, 0.f, z - 0.035f, x + 0.035f, hp, z + 0.035f);
 						Emettre(S, s, names[k], "bois");
 					}
@@ -860,7 +860,7 @@ namespace nkentseu {
 				if (det) {
 					// CEINTURE en retrait sous le plateau : quatre traverses
 					const float32 hc = 0.09f, t = 0.022f;
-					Soup s;
+					NkSoup s;
 					Pave(s, -lx, hp - hc, lz - t * 0.5f, lx, hp, lz + t * 0.5f);
 					Pave(s, -lx, hp - hc, -lz - t * 0.5f, lx, hp, -lz + t * 0.5f);
 					Pave(s, -lx - t * 0.5f, hp - hc, -lz, -lx + t * 0.5f, hp, lz);
@@ -876,11 +876,11 @@ namespace nkentseu {
 			/// Une FACADE percee : des trumeaux et des allèges autour des ouvertures,
 			/// donc de vrais trous -- les embrasures sont dans l'epaisseur du mur.
 			/// La facade est dans le plan x/y, epaisseur de z0 a z1.
-			struct Opening {
+			struct NkFamilyOpening {
 					float32 x0, x1, y0, y1;
 			};
 
-			void Facade(Soup &s, float32 X0, float32 X1, float32 H, float32 z0, float32 z1, const Opening *o,
+			void Facade(NkSoup &s, float32 X0, float32 X1, float32 H, float32 z0, float32 z1, const NkFamilyOpening *o,
 						int32 no) {
 				// les bornes en x : bords de la facade et de chaque ouverture
 				float32 xs[64];
@@ -924,7 +924,7 @@ namespace nkentseu {
 				}
 			}
 
-			void Maison(Output &S, const NkFamilyParams &p) {
+			void Maison(NkFamilyOutput &S, const NkFamilyParams &p) {
 				const float32 W = Bound(p.width, 4.f, 30.f, 9.f), D = Bound(p.depth, 3.f, 20.f, 7.f);
 				const int32 et = p.number < 1 ? 1 : (p.number > 4 ? 4 : p.number);
 				const float32 he = 2.9f, H = he * et, t = 0.3f;
@@ -933,13 +933,13 @@ namespace nkentseu {
 				const bool det = p.detaille;
 				const float32 fw = 1.1f, fh = 1.3f, fy = 0.95f; // fenetre : largeur, hauteur, allege
 				if (!det) {
-					Soup s;
+					NkSoup s;
 					Pave(s, -W * 0.5f, 0.f, -D * 0.5f, W * 0.5f, H, D * 0.5f);
 					Emettre(S, s, "murs", "platre");
-					Soup po;
+					NkSoup po;
 					Pave(po, -0.5f, 0.f, D * 0.5f, 0.5f, 2.2f, D * 0.5f + 0.05f);
 					Emettre(S, po, "porte", "bois_sombre");
-					Soup fe;
+					NkSoup fe;
 					for (int32 e = 0; e < et; ++e)
 						for (int32 i = 0; i < nf; ++i) {
 							const float32 cx = -W * 0.5f + W * (i + 0.5f) / nf;
@@ -951,7 +951,7 @@ namespace nkentseu {
 					Emettre(S, fe, "fenetres", "verre");
 				} else {
 					// ── LES QUATRE MURS PERCES : de vrais trous, embrasures dans l'epaisseur ──
-					Opening av[40], ar[40];
+					NkFamilyOpening av[40], ar[40];
 					int32 nav = 0, nar = 0;
 					for (int32 e = 0; e < et; ++e)
 						for (int32 i = 0; i < nf; ++i) {
@@ -962,7 +962,7 @@ namespace nkentseu {
 							ar[nar++] = {cx - fw * 0.5f, cx + fw * 0.5f, e * he + fy, e * he + fy + fh};
 						}
 					av[nav++] = {-0.55f, 0.55f, 0.f, 2.25f}; // la porte
-					Soup fa, fr, cg, cd;
+					NkSoup fa, fr, cg, cd;
 					Facade(fa, -W * 0.5f, W * 0.5f, H, D * 0.5f - t, D * 0.5f, av, nav);
 					Facade(fr, -W * 0.5f, W * 0.5f, H, -D * 0.5f, -D * 0.5f + t, ar, nar);
 					Emettre(S, fa, "facade_avant", "platre");
@@ -972,20 +972,20 @@ namespace nkentseu {
 					Emettre(S, cg, "pignon_gauche", "platre");
 					Emettre(S, cd, "pignon_droit", "platre");
 					// ── FENETRES DANS LEUR EMBRASURE : cadre en retrait, vitre, appui saillant ──
-					Soup cadres, vitres, appuis;
+					NkSoup frames, vitres, appuis;
 					for (int32 k = 0; k < nav + nar; ++k) {
 						const bool before = k < nav;
-						const Opening &o = before ? av[k] : ar[k - nav];
+						const NkFamilyOpening &o = before ? av[k] : ar[k - nav];
 						if (before && k == nav - 1)
 							continue; // la porte a son propre traitement
 						const float32 zf = before ? D * 0.5f - t * 0.55f : -D * 0.5f + t * 0.55f;
 						const float32 c = 0.06f;
-						Pave(cadres, o.x0, o.y0, zf - 0.03f, o.x1, o.y0 + c, zf + 0.03f);
-						Pave(cadres, o.x0, o.y1 - c, zf - 0.03f, o.x1, o.y1, zf + 0.03f);
-						Pave(cadres, o.x0, o.y0 + c, zf - 0.03f, o.x0 + c, o.y1 - c, zf + 0.03f);
-						Pave(cadres, o.x1 - c, o.y0 + c, zf - 0.03f, o.x1, o.y1 - c, zf + 0.03f);
+						Pave(frames, o.x0, o.y0, zf - 0.03f, o.x1, o.y0 + c, zf + 0.03f);
+						Pave(frames, o.x0, o.y1 - c, zf - 0.03f, o.x1, o.y1, zf + 0.03f);
+						Pave(frames, o.x0, o.y0 + c, zf - 0.03f, o.x0 + c, o.y1 - c, zf + 0.03f);
+						Pave(frames, o.x1 - c, o.y0 + c, zf - 0.03f, o.x1, o.y1 - c, zf + 0.03f);
 						const float32 xm = (o.x0 + o.x1) * 0.5f;
-						Pave(cadres, xm - 0.025f, o.y0 + c, zf - 0.025f, xm + 0.025f, o.y1 - c, zf + 0.025f); // meneau
+						Pave(frames, xm - 0.025f, o.y0 + c, zf - 0.025f, xm + 0.025f, o.y1 - c, zf + 0.025f); // meneau
 						Pave(vitres, o.x0 + c, o.y0 + c, zf - 0.006f, o.x1 - c, o.y1 - c, zf + 0.006f);
 						const float32 zo = before ? D * 0.5f : -D * 0.5f, sgn = before ? 1.f : -1.f;
 						const float32 za = zo - sgn * t * 0.6f, zb = zo + sgn * 0.06f;
@@ -993,7 +993,7 @@ namespace nkentseu {
 							 za < zb ? zb : za);
 					}
 					Chamfer(appuis, {0.f, 1.f, 0.f}, 0.012f, 1);
-					Emettre(S, cadres, "cadres", "blanc");
+					Emettre(S, frames, "cadres", "blanc");
 					Emettre(S, vitres, "vitres", "verre");
 					Emettre(S, appuis, "appuis", "pierre");
 					// la porte d'entree, en retrait, a panneaux
@@ -1001,7 +1001,7 @@ namespace nkentseu {
 					Battant(S, "porte_entree", -0.52f, 0.52f, 0.02f, 2.22f, 0.06f, true, "bois_sombre",
 							D * 0.5f - t * 0.5f);
 					// ── BANDEAUX entre etages, CORNICHE en haut ──
-					Soup band;
+					NkSoup band;
 					for (int32 e = 1; e <= et; ++e) {
 						const float32 y = e * he, h = e == et ? 0.22f : 0.12f, sv = e == et ? 0.16f : 0.07f;
 						Pave(band, -W * 0.5f - sv, y - h, D * 0.5f, W * 0.5f + sv, y, D * 0.5f + sv);
@@ -1011,7 +1011,7 @@ namespace nkentseu {
 					}
 					Chamfer(band, {0.f, -1.f, 0.f}, 0.03f, 2);
 					Emettre(S, band, "corniche", "pierre");
-					Soup sol;
+					NkSoup sol;
 					Pave(sol, -W * 0.5f - 0.1f, 0.f, -D * 0.5f - 0.1f, W * 0.5f + 0.1f, 0.25f, D * 0.5f + 0.1f);
 					Chamfer(sol, {0.f, 1.f, 0.f}, 0.03f, 1);
 					Emettre(S, sol, "soubassement", "pierre");
@@ -1019,12 +1019,12 @@ namespace nkentseu {
 				// ── LE TOIT ──
 				const float32 deb = det ? 0.5f : 0.f; // debord
 				if (flat) {
-					Soup s;
+					NkSoup s;
 					Pave(s, -W * 0.5f - deb * 0.5f, H, -D * 0.5f - deb * 0.5f, W * 0.5f + deb * 0.5f, H + 0.25f,
 						 D * 0.5f + deb * 0.5f);
 					Emettre(S, s, "toit", "beton");
 					if (det) {
-						Soup a;
+						NkSoup a;
 						const float32 x0 = -W * 0.5f, x1 = W * 0.5f, z0 = -D * 0.5f, z1 = D * 0.5f, y = H + 0.25f;
 						Pave(a, x0, y, z1 - 0.2f, x1, y + 0.6f, z1);
 						Pave(a, x0, y, z0, x1, y + 0.6f, z0 + 0.2f);
@@ -1046,13 +1046,13 @@ namespace nkentseu {
 				// les pignons triangulaires, sous les versants
 				for (int32 c = 0; c < 2; ++c) {
 					const float32 x = c == 0 ? -W * 0.5f : W * 0.5f - t;
-					Soup g;
+					NkSoup g;
 					gStart = 0;
 					const float32 h2 = (D * 0.5f) * tanf(a);
-					const uint32 p0 = Sommet(g, x, H, -D * 0.5f), p1 = Sommet(g, x, H, D * 0.5f),
-								 p2 = Sommet(g, x, H + h2, 0.f);
-					const uint32 q0 = Sommet(g, x + t, H, -D * 0.5f), q1 = Sommet(g, x + t, H, D * 0.5f),
-								 q2 = Sommet(g, x + t, H + h2, 0.f);
+					const uint32 p0 = Vertex(g, x, H, -D * 0.5f), p1 = Vertex(g, x, H, D * 0.5f),
+								 p2 = Vertex(g, x, H + h2, 0.f);
+					const uint32 q0 = Vertex(g, x + t, H, -D * 0.5f), q1 = Vertex(g, x + t, H, D * 0.5f),
+								 q2 = Vertex(g, x + t, H + h2, 0.f);
 					const uint32 f0[3] = {p0, p1, p2}, f1[3] = {q0, q2, q1};
 					const uint32 f2[4] = {p0, q0, q1, p1}, f3[4] = {p1, q1, q2, p2}, f4[4] = {p2, q2, q0, p0};
 					Face(g, f0, 3);
@@ -1063,11 +1063,11 @@ namespace nkentseu {
 					Emettre(S, g, c == 0 ? "fronton_gauche" : "fronton_droit", "platre");
 				}
 				if (det) {
-					Soup f;
+					NkSoup f;
 					Pave(f, -W * 0.5f - deb, H + hf - 0.05f, -0.1f, W * 0.5f + deb, H + hf + 0.12f, 0.1f);
 					Chamfer(f, {0.f, 1.f, 0.f}, 0.05f, 2);
 					Emettre(S, f, "faitage", "tuile");
-					Soup ch;
+					NkSoup ch;
 					Pave(ch, W * 0.25f, H + hf * 0.4f, -D * 0.2f, W * 0.25f + 0.6f, H + hf + 0.9f, -D * 0.2f + 0.6f);
 					Chamfer(ch, {0.f, 1.f, 0.f}, 0.03f, 1);
 					Emettre(S, ch, "cheminee", "brique");
@@ -1083,62 +1083,62 @@ namespace nkentseu {
 		//    rendre appelables, depuis un autre fichier, les fonctions qui sont
 		//    deja dans l'espace anonyme ci-dessus.
 		void *NkFamOpNewSoup() {
-			return new Soup();
+			return new NkSoup();
 		}
 
 		void NkFamOpReleaseSoup(void *s) {
-			delete (Soup *)s;
+			delete (NkSoup *)s;
 		}
 
 		void NkFamOpPave(void *s, float32 x0, float32 y0, float32 z0, float32 x1, float32 y1, float32 z1) {
 			if (s)
-				Pave(*(Soup *)s, x0, y0, z0, x1, y1, z1);
+				Pave(*(NkSoup *)s, x0, y0, z0, x1, y1, z1);
 		}
 
 		void NkFamOpChamfer(void *s, float32 dx, float32 dy, float32 dz, float32 width, int32 segments) {
 			if (s)
-				Chamfer(*(Soup *)s, {dx, dy, dz}, width, segments);
+				Chamfer(*(NkSoup *)s, {dx, dy, dz}, width, segments);
 		}
 
-		void NkFamOpPanneaux(void *s, float32 dx, float32 dy, float32 dz, int32 n, float32 edge, float32 creux) {
+		void NkFamOpPanneaux(void *s, float32 dx, float32 dy, float32 dz, int32 n, float32 edge, float32 recess) {
 			if (s)
-				PanneauxEnCreux(*(Soup *)s, {dx, dy, dz}, n, edge, creux);
+				RecessedPanels(*(NkSoup *)s, {dx, dy, dz}, n, edge, recess);
 		}
 
 		void *NkFamOpOutput(NkVector<NkFamilyPart> *out) {
-			Output *S = new Output();
+			NkFamilyOutput *S = new NkFamilyOutput();
 			S->out = out;
 			return S;
 		}
 
 		void NkFamOpReleaseOutput(void *s) {
-			delete (Output *)s;
+			delete (NkFamilyOutput *)s;
 		}
 
 		bool NkFamOpOutputOk(void *s) {
-			return s ? ((Output *)s)->ok : false;
+			return s ? ((NkFamilyOutput *)s)->ok : false;
 		}
 
 		bool NkFamOpEmettre(void *output, void *s, const char *name, const char *matiere) {
 			if (!output || !s)
 				return false;
-			Emettre(*(Output *)output, *(Soup *)s, name, matiere);
-			return ((Output *)output)->ok;
+			Emettre(*(NkFamilyOutput *)output, *(NkSoup *)s, name, matiere);
+			return ((NkFamilyOutput *)output)->ok;
 		}
 
 		bool NkFamOpTournee(void *output, const float32 *rh, int32 n, const char *name, const char *matiere, float32 tx,
 							float32 ty, float32 tz, float32 rxDeg) {
 			if (!output)
 				return false;
-			Tournee(*(Output *)output, rh, n, name, matiere, {tx, ty, tz}, rxDeg);
-			return ((Output *)output)->ok;
+			Tournee(*(NkFamilyOutput *)output, rh, n, name, matiere, {tx, ty, tz}, rxDeg);
+			return ((NkFamilyOutput *)output)->ok;
 		}
 
 		void NkFamOpJoint(void *output, const char *parent, int32 binding, float32 px, float32 py, float32 pz,
 						  float32 ax, float32 ay, float32 az, float32 bmin, float32 bmax) {
 			if (!output)
 				return;
-			Articuler(*(Output *)output, parent,
+			Articuler(*(NkFamilyOutput *)output, parent,
 					  binding == 1
 						  ? NkJointFamily::NK_JointFamily_Hinge
 						  : (binding == 2 ? NkJointFamily::NK_JointFamily_Slider : NkJointFamily::NK_JointFamily_Fixed),
@@ -1151,12 +1151,12 @@ namespace nkentseu {
 		// ⚠️ UNE SEULE LISTE, ET C'EST LE POINT. Le 21/09 le lexique de
 		//    reconnaissance, le formulaire et le repartiteur portaient chacun leur
 		//    copie des noms ; le lexique connaissait des familles que le repartiteur
-		//    ne savait pas construire. Ici, `kFamilles` est la verite, et
+		//    ne savait pas construire. Ici, `kFamilies` est la verite, et
 		//    `NkFamilyName`, `NkFamilyKnown` et `NkFamilyBuild` la lisent.
 		namespace {
-			struct Family {
+			struct NkFamily {
 					const char *name;
-					void (*bati)(Output &, const NkFamilyParams &);
+					void (*bati)(NkFamilyOutput &, const NkFamilyParams &);
 					const char *formulaire;
 			};
 
@@ -1165,7 +1165,7 @@ namespace nkentseu {
 			//    gabarit invite a la RECOPIER dans la reponse, et le lecteur a rejete
 			//    deux parametres inconnus (« m », « 0.12 »). Le mot entier ne se
 			//    recopie pas.
-			const Family kFamilles[] = {
+			const NkFamily kFamilies[] = {
 				{"porte", &Porte,
 				 "famille porte style <simple|chinois> largeur <metres> hauteur <metres> battants <1|2> detail "
 				 "<simple|detaille>"},
@@ -1185,20 +1185,20 @@ namespace nkentseu {
 				 "famille maison toit <deux_pans|plat> largeur <metres> profondeur <metres> etages <1|2|3> fenetres "
 				 "<2..6> detail <simple|detaille>"},
 			};
-			const int32 kNbFamilles = (int32)(sizeof(kFamilles) / sizeof(kFamilles[0]));
+			const int32 kFamilyCount = (int32)(sizeof(kFamilies) / sizeof(kFamilies[0]));
 
-			const Family *Find(const char *name) {
+			const NkFamily *Find(const char *name) {
 				if (!name)
 					return nullptr;
-				for (int32 i = 0; i < kNbFamilles; ++i)
-					if (strcmp(kFamilles[i].name, name) == 0)
-						return &kFamilles[i];
+				for (int32 i = 0; i < kFamilyCount; ++i)
+					if (strcmp(kFamilies[i].name, name) == 0)
+						return &kFamilies[i];
 				return nullptr;
 			}
 		} // namespace
 
 		const char *NkFamilyName(int32 i) {
-			return (i >= 0 && i < kNbFamilles) ? kFamilles[i].name : nullptr;
+			return (i >= 0 && i < kFamilyCount) ? kFamilies[i].name : nullptr;
 		}
 
 		bool NkFamilyKnown(const char *family) {
@@ -1214,7 +1214,7 @@ namespace nkentseu {
 			// ce qui permet d'ajouter un champ sans recompiler.
 			if (NkFamilyFileForm(family, out, cap))
 				return true;
-			const Family *f = Find(family);
+			const NkFamily *f = Find(family);
 			if (!f || !out || !cap)
 				return false;
 			snprintf(out, cap, "%s", f->formulaire);
@@ -1228,13 +1228,13 @@ namespace nkentseu {
 		//    remplisseur, pas une raison de tout perdre -- on retombe sur le defaut
 		//    NOMME du champ, et l'appelant le dit dans le fil.
 		namespace {
-			struct Enumere {
+			struct NkEnumerated {
 					const char *family; ///< nullptr = toutes
 					const char *field;
 					const char *values; ///< separees par '|', la PREMIERE est le defaut
 			};
 
-			const Enumere kEnumeres[] = {
+			const NkEnumerated kEnumeres[] = {
 				{"porte", "style", "simple|chinois"},
 				{"portail", "style", "simple|chinois"},
 				{"maison", "toit", "deux_pans|plat"},
@@ -1253,12 +1253,12 @@ namespace nkentseu {
 		// pas de faire autorite. Le jour ou le corpus donnera des distributions,
 		// elles remplaceront cette table, qui existe pour etre remplacee.
 		namespace {
-			struct DimPlausible {
+			struct NkDimPlausible {
 					const char *family;
 					float32 lo[3], hi[3], def[3]; ///< largeur, hauteur, profondeur
 			};
 
-			const DimPlausible kDims[] = {
+			const NkDimPlausible kDims[] = {
 				{"porte", {0.70f, 2.00f, 0.05f}, {1.60f, 2.20f, 0.30f}, {0.90f, 2.10f, 0.14f}},
 				{"portail", {1.20f, 1.80f, 0.05f}, {4.00f, 3.40f, 0.40f}, {2.40f, 2.60f, 0.20f}},
 				{"table", {0.60f, 0.72f, 0.40f}, {2.60f, 0.78f, 1.20f}, {1.40f, 0.75f, 0.80f}},
@@ -1266,18 +1266,18 @@ namespace nkentseu {
 			};
 		} // namespace
 
-		bool NkFamilyPlausibleDimension(const char *family, int32 axe, float32 *lo, float32 *hi, float32 *fallback) {
-			if (!family || axe < 0 || axe > 2)
+		bool NkFamilyPlausibleDimension(const char *family, int32 axis, float32 *lo, float32 *hi, float32 *fallback) {
+			if (!family || axis < 0 || axis > 2)
 				return false;
-			for (const DimPlausible &d : kDims) {
+			for (const NkDimPlausible &d : kDims) {
 				if (strcmp(d.family, family) != 0)
 					continue;
 				if (lo)
-					*lo = d.lo[axe];
+					*lo = d.lo[axis];
 				if (hi)
-					*hi = d.hi[axe];
+					*hi = d.hi[axis];
 				if (fallback)
-					*fallback = d.def[axe];
+					*fallback = d.def[axis];
 				return true;
 			}
 			return false;
@@ -1287,7 +1287,7 @@ namespace nkentseu {
 								  uint32 cap) {
 			if (!field || !value)
 				return true;
-			for (const Enumere &e : kEnumeres) {
+			for (const NkEnumerated &e : kEnumeres) {
 				if (strcmp(e.field, field) != 0)
 					continue;
 				if (e.family && (!family || strcmp(e.family, family) != 0))
@@ -1314,7 +1314,7 @@ namespace nkentseu {
 			return true; // champ libre (un nombre) : rien a controler ici
 		}
 
-		int32 NkFamilyBuild(const NkFamilyParams &p, NkVector<NkFamilyPart> &out, char *pourquoi, uint32 capPourquoi) {
+		int32 NkFamilyBuild(const NkFamilyParams &p, NkVector<NkFamilyPart> &out, char *why, uint32 whyCapacity) {
 			// ── LE FICHIER D'ABORD (Q16) ──────────────────────────────────────
 			// ⚠️ ET SON REFUS N'EFFACE PAS LE REPLI : si l'interprete refuse (recette
 			//    invalide, ou `implementation cpp`), on essaie le C++. Un fichier mal
@@ -1326,29 +1326,29 @@ namespace nkentseu {
 				if (n > 0)
 					return n;
 				out.Clear();
-				if (pourquoi && pq[0])
-					snprintf(pourquoi, capPourquoi, "%s", pq);
+				if (why && pq[0])
+					snprintf(why, whyCapacity, "%s", pq);
 			}
-			const Family *f = Find(p.family);
+			const NkFamily *f = Find(p.family);
 			if (!f) {
-				if (pourquoi) {
-					char liste[256];
-					liste[0] = 0;
-					for (int32 i = 0; i < kNbFamilles; ++i) {
-						strncat(liste, kFamilles[i].name, sizeof(liste) - strlen(liste) - 3u);
-						if (i + 1 < kNbFamilles)
-							strncat(liste, ", ", sizeof(liste) - strlen(liste) - 1u);
+				if (why) {
+					char list[256];
+					list[0] = 0;
+					for (int32 i = 0; i < kFamilyCount; ++i) {
+						strncat(list, kFamilies[i].name, sizeof(list) - strlen(list) - 3u);
+						if (i + 1 < kFamilyCount)
+							strncat(list, ", ", sizeof(list) - strlen(list) - 1u);
 					}
-					snprintf(pourquoi, capPourquoi, "famille inconnue « %s » (connues : %s)", p.family, liste);
+					snprintf(why, whyCapacity, "famille inconnue « %s » (connues : %s)", p.family, list);
 				}
 				return -1;
 			}
 			const usize before = out.Size();
-			Output S{&out};
+			NkFamilyOutput S{&out};
 			f->bati(S, p);
 			if (!S.ok) {
-				if (pourquoi)
-					snprintf(pourquoi, capPourquoi, "la famille « %s » n'a pas pu construire toutes ses pieces",
+				if (why)
+					snprintf(why, whyCapacity, "la famille « %s » n'a pas pu construire toutes ses pieces",
 							 p.family);
 				while (out.Size() > before)
 					out.PopBack();

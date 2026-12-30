@@ -1,7 +1,7 @@
 /**
  * @file NkZonesReglage.cpp
  * @brief (18/12/2026) Le grain par paquets, le critere d'arret, les zones de reglage et leur format.
- *        La conception est dans l'en-tete ; le banc (NkZrBanc) a la fin du fichier.
+ *        La conception est dans l'en-tete ; le banc (NkZrBench) a la fin du fichier.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -144,7 +144,7 @@ namespace nkentseu {
 				return c;
 			}
 
-			const char *Entier(const char *c, int32 &out, bool &ok) {
+			const char *Integer(const char *c, int32 &out, bool &ok) {
 				c = Whites(c);
 				bool neg = false;
 				if (*c == '-' || *c == '+')
@@ -186,12 +186,12 @@ namespace nkentseu {
 		} // namespace
 
 		// ── A. LE GRAIN PAR PAQUETS ────────────────────────────────────────────────────
-		void NkAdAddPacket(NkAdPixel &p, float32 lumSum, int32 b) {
+		void NkAdAddPacket(NkAdPixel &p, float32 luminanceSum, int32 b) {
 			if (b <= 0)
 				return;
-			const float32 y = lumSum / (float32)b;
+			const float32 y = luminanceSum / (float32)b;
 			p.n += (float32)b;
-			p.s1 += lumSum;
+			p.s1 += luminanceSum;
 			p.q += (float32)b * y * y;
 			p.k += 1.f;
 		}
@@ -271,14 +271,14 @@ namespace nkentseu {
 			}
 		}
 
-		bool NkZrEgales(const NkZrZone &a, const NkZrZone &b) {
+		bool NkZrEqual(const NkZrZone &a, const NkZrZone &b) {
 			if (!Equal(a.name, b.name))
 				return false;
 			for (int32 k = 0; k < 3; ++k)
-				if (!SameReal(a.centre[k], b.centre[k]) || !SameReal(a.half[k], b.half[k]) ||
+				if (!SameReal(a.center[k], b.center[k]) || !SameReal(a.half[k], b.half[k]) ||
 					!SameReal(a.rotation[k], b.rotation[k]))
 					return false;
-			return SameReal(a.fade, b.fade) && a.priorite == b.priorite && SameReal(a.qualite, b.qualite) &&
+			return SameReal(a.fade, b.fade) && a.priorite == b.priorite && SameReal(a.quality, b.quality) &&
 				   a.plafond == b.plafond && SameReal(a.ev, b.ev) && a.debruitage == b.debruitage;
 		}
 
@@ -286,7 +286,7 @@ namespace nkentseu {
 			// le point dans le repere de la boite : v' = R v + centre, donc v = R^T (p - centre)
 			float32 R[9];
 			NkScRotationEuler(z.rotation, R);
-			const float32 d[3] = {p[0] - z.centre[0], p[1] - z.centre[1], p[2] - z.centre[2]};
+			const float32 d[3] = {p[0] - z.center[0], p[1] - z.center[1], p[2] - z.center[2]};
 			float32 q[3];
 			for (int32 k = 0; k < 3; ++k) {
 				const float32 l = R[k] * d[0] + R[3 + k] * d[1] + R[6 + k] * d[2];
@@ -316,7 +316,7 @@ namespace nkentseu {
 				const float32 c[3] = {(k & 1) ? z.half[0] : -z.half[0], (k & 2) ? z.half[1] : -z.half[1],
 									  (k & 4) ? z.half[2] : -z.half[2]};
 				for (int32 a = 0; a < 3; ++a)
-					corners[k * 3 + a] = z.centre[a] + R[a * 3] * c[0] + R[a * 3 + 1] * c[1] + R[a * 3 + 2] * c[2];
+					corners[k * 3 + a] = z.center[a] + R[a * 3] * c[0] + R[a * 3 + 1] * c[1] + R[a * 3 + 2] * c[2];
 			}
 		}
 
@@ -327,11 +327,11 @@ namespace nkentseu {
 			return Lisse((d + 0.5f * z.fade) / z.fade);
 		}
 
-		NkZrEffect NkZrSolve(const NkZrZone *zones, int32 n, const float32 p[3], int32 plafondBase, float32 qualiteBase,
+		NkZrEffect NkZrSolve(const NkZrZone *zones, int32 n, const float32 p[3], int32 plafondBase, float32 baseQuality,
 							 float32 evBase, int32 debruitageBase) {
 			NkZrEffect e;
 			e.plafond = plafondBase;
-			e.qualite = qualiteBase;
+			e.quality = baseQuality;
 			e.ev = evBase;
 			e.debruitage = debruitageBase;
 			if (!zones || n <= 0 || MutZone()) // contre-epreuve : aucune zone ne s'applique
@@ -375,9 +375,9 @@ namespace nkentseu {
 					plaf += ((float32)z.plafond - plaf) * w;
 					e.plafondPose = hit = true;
 				}
-				if (z.qualite >= 0.f) {
-					e.qualite += (z.qualite - e.qualite) * w;
-					e.qualitePosee = hit = true;
+				if (z.quality >= 0.f) {
+					e.quality += (z.quality - e.quality) * w;
+					e.setQuality = hit = true;
 				}
 				if (z.ev > -100.f) {
 					if (evConnue) {
@@ -402,20 +402,20 @@ namespace nkentseu {
 			return e;
 		}
 
-		int32 NkZrAppliquer(const NkZrZone *zones, int32 n, const float32 oeil[3], NkTcSettings &r, float32 evScene) {
+		int32 NkZrApply(const NkZrZone *zones, int32 n, const float32 eye[3], NkTcSettings &r, float32 evScene) {
 			if (!zones || n <= 0)
 				return -1; // sans zone : rien n'est lu ni ecrit
 			const float32 evBase = r.evManuel > -100.f ? r.evManuel : (!r.expoAuto ? evScene : -1000.f);
 			const int32 debBase = r.debruiter ? r.debruiteur : 0;
-			const NkZrEffect e = NkZrSolve(zones, n, oeil, r.spp, r.adaptThreshold, evBase, debBase);
-			if (!e.plafondPose && !e.qualitePosee && !e.evPose && !e.debruitagePose)
+			const NkZrEffect e = NkZrSolve(zones, n, eye, r.spp, r.adaptThreshold, evBase, debBase);
+			if (!e.plafondPose && !e.setQuality && !e.evPose && !e.debruitagePose)
 				return -1; // hors de toute zone : `r` n'est pas ecrit
 			if (e.plafondPose)
 				r.spp = e.plafond;
-			if (e.qualitePosee) {
-				r.adaptThreshold = e.qualite;
-				if (e.qualite > 0.f && r.adaptPaquet <= 0)
-					r.adaptPaquet = 4; // la qualite d'une zone se juge par paquets
+			if (e.setQuality) {
+				r.adaptThreshold = e.quality;
+				if (e.quality > 0.f && r.adaptPacket <= 0)
+					r.adaptPacket = 4; // la qualite d'une zone se juge par paquets
 			}
 			if (e.evPose) {
 				r.evManuel = e.ev;
@@ -441,7 +441,7 @@ namespace nkentseu {
 					(z.name[k] == ' ' || z.name[k] == '\t' || z.name[k] == '\r' || z.name[k] == '\n') ? '_' : z.name[k];
 			name[k] = 0;
 			int32 n = NkSnprintf(buf, (usize)cap, "zone %s centre %.9g %.9g %.9g demi %.9g %.9g %.9g",
-								 k ? name : "zone", (double)z.centre[0], (double)z.centre[1], (double)z.centre[2],
+								 k ? name : "zone", (double)z.center[0], (double)z.center[1], (double)z.center[2],
 								 (double)z.half[0], (double)z.half[1], (double)z.half[2]);
 			auto added = [&](int32 m) {
 				if (n >= 0)
@@ -456,8 +456,8 @@ namespace nkentseu {
 				added(NkSnprintf(buf + n, (usize)(cap - n), " fondu %.9g", (double)z.fade));
 			if (n >= 0 && z.priorite != 0)
 				added(NkSnprintf(buf + n, (usize)(cap - n), " priorite %d", (int)z.priorite));
-			if (n >= 0 && z.qualite >= 0.f)
-				added(NkSnprintf(buf + n, (usize)(cap - n), " qualite %.9g", (double)z.qualite));
+			if (n >= 0 && z.quality >= 0.f)
+				added(NkSnprintf(buf + n, (usize)(cap - n), " qualite %.9g", (double)z.quality));
 			if (n >= 0 && z.plafond > 0)
 				added(NkSnprintf(buf + n, (usize)(cap - n), " plafond %d", (int)z.plafond));
 			if (n >= 0 && z.ev > -100.f)
@@ -483,25 +483,25 @@ namespace nkentseu {
 				*err = "zone sans nom";
 				return false;
 			}
-			bool centre = false, half = false, ok = true;
+			bool center = false, half = false, ok = true;
 			for (;;) {
 				c = Word(c, word, 64);
 				if (!word[0])
 					break;
 				if (Equal(word, "centre") || Equal(word, "demi") || Equal(word, "rotation")) {
-					float32 *v = Equal(word, "centre") ? z.centre : Equal(word, "demi") ? z.half : z.rotation;
+					float32 *v = Equal(word, "centre") ? z.center : Equal(word, "demi") ? z.half : z.rotation;
 					for (int32 k = 0; k < 3; ++k)
 						c = Real(c, v[k], ok);
-					centre = centre || Equal(word, "centre");
+					center = center || Equal(word, "centre");
 					half = half || Equal(word, "demi");
 				} else if (Equal(word, "fondu"))
 					c = Real(c, z.fade, ok);
 				else if (Equal(word, "priorite"))
-					c = Entier(c, z.priorite, ok);
+					c = Integer(c, z.priorite, ok);
 				else if (Equal(word, "qualite"))
-					c = Real(c, z.qualite, ok);
+					c = Real(c, z.quality, ok);
 				else if (Equal(word, "plafond"))
-					c = Entier(c, z.plafond, ok);
+					c = Integer(c, z.plafond, ok);
 				else if (Equal(word, "ev"))
 					c = Real(c, z.ev, ok);
 				else if (Equal(word, "debruitage")) {
@@ -524,7 +524,7 @@ namespace nkentseu {
 					return false;
 				}
 			}
-			if (!centre || !half) {
+			if (!center || !half) {
 				*err = "centre et demi sont obligatoires";
 				return false;
 			}
@@ -545,7 +545,7 @@ namespace nkentseu {
 				return 0;
 			const char *c = text;
 			char line[1024];
-			int32 numero = 0;
+			int32 number = 0;
 			while (*c) {
 				int32 n = 0;
 				while (*c && *c != '\n') {
@@ -556,7 +556,7 @@ namespace nkentseu {
 				if (*c == '\n')
 					++c;
 				line[n] = 0;
-				++numero;
+				++number;
 				char word[16];
 				(void)Word(line, word, 16);
 				if (!Equal(word, "zone"))
@@ -566,12 +566,12 @@ namespace nkentseu {
 				if (NkZrReadLine(line, z, &err))
 					zones.PushBack(z);
 				else
-					NkPrintfOutput("[zones-reglage] ligne %d ECARTEE : %s\n", (int)numero, err ? err : "?");
+					NkPrintfOutput("[zones-reglage] ligne %d ECARTEE : %s\n", (int)number, err ? err : "?");
 			}
 			return (int32)zones.Size();
 		}
 
-		void NkZrCapturer(const NkZrZone *zones, int32 n, NkArchive &rendered) {
+		void NkZrCapture(const NkZrZone *zones, int32 n, NkArchive &rendered) {
 			if (!zones || n <= 0)
 				return; // un document sans zone s'ecrit comme avant
 			NkVector<NkArchive> tab;
@@ -581,14 +581,14 @@ namespace nkentseu {
 				o.SetString("nom", z.name);
 				const char *keys[9] = {"cx", "cy", "cz", "dx", "dy", "dz", "rx", "ry", "rz"};
 				for (int32 k = 0; k < 3; ++k) {
-					o.SetFloat32(keys[k], z.centre[k]);
+					o.SetFloat32(keys[k], z.center[k]);
 					o.SetFloat32(keys[3 + k], z.half[k]);
 					o.SetFloat32(keys[6 + k], z.rotation[k]);
 				}
 				if (!MutFormat()) // contre-epreuve : le fondu n'est plus ecrit
 					o.SetFloat32("fondu", z.fade);
 				o.SetInt32("priorite", z.priorite);
-				o.SetFloat32("qualite", z.qualite);
+				o.SetFloat32("qualite", z.quality);
 				o.SetInt32("plafond", z.plafond);
 				o.SetFloat32("ev", z.ev);
 				o.SetInt32("debruitage", z.debruitage);
@@ -600,7 +600,7 @@ namespace nkentseu {
 			rendered.SetObject("zonesReglage", zr);
 		}
 
-		int32 NkZrRestaurer(const NkArchive &rendered, NkVector<NkZrZone> &zones) {
+		int32 NkZrRestore(const NkArchive &rendered, NkVector<NkZrZone> &zones) {
 			zones.Clear();
 			NkArchive zr;
 			if (!rendered.GetObject("zonesReglage", zr))
@@ -623,7 +623,7 @@ namespace nkentseu {
 				const char *keys[9] = {"cx", "cy", "cz", "dx", "dy", "dz", "rx", "ry", "rz"};
 				for (int32 k = 0; k < 3; ++k) {
 					if (o.GetFloat32(keys[k], f))
-						z.centre[k] = (float32)f;
+						z.center[k] = (float32)f;
 					if (o.GetFloat32(keys[3 + k], f))
 						z.half[k] = (float32)f;
 					if (o.GetFloat32(keys[6 + k], f))
@@ -634,7 +634,7 @@ namespace nkentseu {
 				if (o.GetInt32("priorite", v))
 					z.priorite = (int32)v;
 				if (o.GetFloat32("qualite", f))
-					z.qualite = (float32)f;
+					z.quality = (float32)f;
 				if (o.GetInt32("plafond", v))
 					z.plafond = (int32)v;
 				if (o.GetFloat32("ev", f))
@@ -649,7 +649,7 @@ namespace nkentseu {
 		// ── LE BANC ────────────────────────────────────────────────────────────────────
 		namespace {
 			// un tirage reproductible (xorshift64*) dans [0, 1[
-			struct Alea {
+			struct NkTuningRandom {
 					uint64 s;
 
 					float32 U() {
@@ -682,13 +682,13 @@ namespace nkentseu {
 
 			// un sol gris de 20 m, une boite claire d'un metre, le soleil et un ciel en degrade
 			void Scene(NkScArchviz &s) {
-				NkScMateriau sol, boite;
+				NkScMateriau sol, box;
 				sol.color[0] = sol.color[1] = sol.color[2] = 0.5f;
 				sol.rugosite = 0.9f;
-				boite.color[0] = boite.color[1] = boite.color[2] = 0.75f;
-				boite.rugosite = 0.8f;
+				box.color[0] = box.color[1] = box.color[2] = 0.75f;
+				box.rugosite = 0.8f;
 				s.mats.PushBack(sol);
-				s.mats.PushBack(boite);
+				s.mats.PushBack(box);
 				{
 					const float32 a[3] = {-10.f, 0.f, -10.f}, b[3] = {-10.f, 0.f, 10.f}, c[3] = {10.f, 0.f, 10.f},
 								  d[3] = {10.f, 0.f, -10.f};
@@ -722,7 +722,7 @@ namespace nkentseu {
 			}
 
 			// la luminance moyenne (0..1) d'une image PNG ; < 0 si elle ne se lit pas
-			float64 MeanLum(const char *png) {
+			float64 MeanLuminance(const char *png) {
 				NkImage im;
 				if (!im.Load(png, 3) || !im.IsValid() || im.Channels() < 3)
 					return -1.0;
@@ -749,7 +749,7 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		int32 NkZrBanc(const char *folder) {
+		int32 NkZrBench(const char *folder) {
 			int32 failures = 0;
 			auto verdict = [&](bool ok, const char *what, float64 mesure, float64 expected) {
 				NkPrintfOutput("[zones-banc] %-62s mesure %10.4f attendu %10.4f : %s\n", what, mesure, expected,
@@ -784,7 +784,7 @@ namespace nkentseu {
 				c.threshold = 0.02f;
 				c.minimum = 16;
 				c.plafond = 1024;
-				Alea a{0x9E3779B97F4A7C15ULL};
+				NkTuningRandom a{0x9E3779B97F4A7C15ULL};
 				int32 auPlafond = 0;
 				for (int32 px = 0; px < 64; ++px) {
 					NkAdPixel p;
@@ -810,8 +810,8 @@ namespace nkentseu {
 				c.threshold = 0.02f;
 				c.minimum = 16;
 				c.plafond = 1024;
-				Alea a{0x1234567887654321ULL};
-				NkVector<float32> arrets;
+				NkTuningRandom a{0x1234567887654321ULL};
+				NkVector<float32> stops;
 				int32 converges = 0;
 				for (int32 px = 0; px < 400; ++px) {
 					NkAdPixel p;
@@ -828,25 +828,25 @@ namespace nkentseu {
 						e = NkAdState(p, c);
 					}
 					converges += e == kNkAdConverge ? 1 : 0;
-					arrets.PushBack(p.n);
+					stops.PushBack(p.n);
 				}
-				for (usize i = 1; i < arrets.Size(); ++i) // la mediane
-					for (usize j = i; j > 0 && arrets[j] < arrets[j - 1]; --j) {
-						const float32 t = arrets[j];
-						arrets[j] = arrets[j - 1];
-						arrets[j - 1] = t;
+				for (usize i = 1; i < stops.Size(); ++i) // la mediane
+					for (usize j = i; j > 0 && stops[j] < stops[j - 1]; --j) {
+						const float32 t = stops[j];
+						stops[j] = stops[j - 1];
+						stops[j - 1] = t;
 					}
 				// l'arret au premier passage sous le seuil tombe un peu AVANT 100 (une estimation basse de la variance
 				// arrete plus tot) : l'intervalle [70 ; 125] le tient, le minimum (16) et le plafond (1 024) en sont
 				// loin
-				const float64 med = (float64)arrets[arrets.Size() / 2];
+				const float64 med = (float64)stops[stops.Size() / 2];
 				verdict(converges == 400 && med >= 70.0 && med <= 125.0,
 						"1c. pixels moyens : mediane de l'arret pres de 100 ech.", med, 100.0);
 			}
 			// 1d. L'ESTIMATEUR SANS BIAIS, paquets de tailles INEGALES (1 a 8) : la variance d'un echantillon estimee,
 			// en moyenne sur 2 000 pixels, retombe sur la vraie (0,04). Une formule non ponderee s'en ecarterait.
 			{
-				Alea a{0xA5A5A5A5DEADBEEFULL};
+				NkTuningRandom a{0xA5A5A5A5DEADBEEFULL};
 				float64 sum = 0.0;
 				const int32 N = 2000;
 				for (int32 px = 0; px < N; ++px) {
@@ -881,9 +881,9 @@ namespace nkentseu {
 						NkAdAddPacket(px[i], i == 12 ? (j & 1 ? 8.f : 0.f) : 2.f, 4);
 				uint8 m[25];
 				const int32 nb = NkAdMask(px, 5, 5, c, m);
-				const bool carre =
+				const bool square =
 					m[6] && m[7] && m[8] && m[11] && m[12] && m[13] && m[16] && m[17] && m[18] && !m[0] && !m[24];
-				verdict(nb == 9 && carre, "1e. masque : le pixel bruite et ses 8 voisins actifs", (float64)nb, 9.0);
+				verdict(nb == 9 && square, "1e. masque : le pixel bruite et ses 8 voisins actifs", (float64)nb, 9.0);
 			}
 
 			// ── 2. LES ZONES ──
@@ -891,9 +891,9 @@ namespace nkentseu {
 			// boite (1,8 ; 0 ; 0,9)) est dedans ; la meme boite sans rotation le mettrait dehors (x = 2,009 > 2)
 			{
 				NkZrZone z;
-				z.centre[0] = 2.f;
-				z.centre[1] = 1.f;
-				z.centre[2] = 3.f;
+				z.center[0] = 2.f;
+				z.center[1] = 1.f;
+				z.center[2] = 3.f;
 				z.half[0] = 2.f;
 				z.half[1] = 1.5f;
 				z.half[2] = 1.f;
@@ -903,8 +903,8 @@ namespace nkentseu {
 				const float32 loc[3] = {1.8f, 0.f, 0.9f}, locD[3] = {2.1f, 0.f, 0.f};
 				float32 p[3], q[3];
 				for (int32 k = 0; k < 3; ++k) {
-					p[k] = z.centre[k] + R[k * 3] * loc[0] + R[k * 3 + 1] * loc[1] + R[k * 3 + 2] * loc[2];
-					q[k] = z.centre[k] + R[k * 3] * locD[0] + R[k * 3 + 1] * locD[1] + R[k * 3 + 2] * locD[2];
+					p[k] = z.center[k] + R[k * 3] * loc[0] + R[k * 3 + 1] * loc[1] + R[k * 3 + 2] * loc[2];
+					q[k] = z.center[k] + R[k * 3] * locD[0] + R[k * 3 + 1] * locD[1] + R[k * 3 + 2] * locD[2];
 				}
 				NkZrZone rightSide = z;
 				rightSide.rotation[1] = 0.f;
@@ -932,9 +932,9 @@ namespace nkentseu {
 				const float32 diag = math::NkSqrt(dx * dx + dy * dy + dz * dz);
 				const float32 expectedDiagonal =
 					2.f * math::NkSqrt(zc.half[0] * zc.half[0] + zc.half[1] * zc.half[1] + zc.half[2] * zc.half[2]);
-				const float32 ecMil = (mil[0] - zc.centre[0]) * (mil[0] - zc.centre[0]) +
-									  (mil[1] - zc.centre[1]) * (mil[1] - zc.centre[1]) +
-									  (mil[2] - zc.centre[2]) * (mil[2] - zc.centre[2]);
+				const float32 ecMil = (mil[0] - zc.center[0]) * (mil[0] - zc.center[0]) +
+									  (mil[1] - zc.center[1]) * (mil[1] - zc.center[1]) +
+									  (mil[2] - zc.center[2]) * (mil[2] - zc.center[2]);
 				verdict(worst < 1e-4f && diag > expectedDiagonal - 1e-4f && diag < expectedDiagonal + 1e-4f &&
 							ecMil < 1e-8f,
 						"2f. coins du volume (boite tournee sur trois axes) : sur le bord, diagonale, milieu",
@@ -966,28 +966,28 @@ namespace nkentseu {
 				maison.half[1] = 3.f;
 				maison.half[2] = 8.f;
 				maison.plafond = 512;
-				piece.centre[0] = 6.f;
-				piece.centre[1] = 1.5f;
-				piece.centre[2] = 4.f;
+				piece.center[0] = 6.f;
+				piece.center[1] = 1.5f;
+				piece.center[2] = 4.f;
 				piece.half[0] = 2.f;
 				piece.half[1] = 1.5f;
 				piece.half[2] = 2.f;
 				piece.priorite = 1;
 				piece.plafond = 64;
-				piece.qualite = 0.01f;
+				piece.quality = 0.01f;
 				piece.ev = 7.f;
 				piece.debruitage = 3;
 				const NkZrZone two[2] = {piece, maison}; // la piece d'abord dans le fichier : la priorite decide
-				const float32 chezPiece[3] = {6.f, 1.5f, 4.f}, chezMaison[3] = {-5.f, 1.5f, 0.f},
+				const float32 roomScope[3] = {6.f, 1.5f, 4.f}, houseScope[3] = {-5.f, 1.5f, 0.f},
 							  outsideIt[3] = {30.f, 1.5f, 0.f};
-				const NkZrEffect a = NkZrSolve(two, 2, chezPiece, 128, 0.f, 10.f, 2);
-				const NkZrEffect b = NkZrSolve(two, 2, chezMaison, 128, 0.f, 10.f, 2);
+				const NkZrEffect a = NkZrSolve(two, 2, roomScope, 128, 0.f, 10.f, 2);
+				const NkZrEffect b = NkZrSolve(two, 2, houseScope, 128, 0.f, 10.f, 2);
 				const NkZrEffect c = NkZrSolve(two, 2, outsideIt, 128, 0.f, 10.f, 2);
 				const bool okA =
-					a.plafond == 64 && a.qualite == 0.01f && a.ev == 7.f && a.debruitage == 3 && a.dominante == 0;
-				const bool okB = b.plafond == 512 && b.plafondPose && !b.qualitePosee && b.ev == 10.f &&
+					a.plafond == 64 && a.quality == 0.01f && a.ev == 7.f && a.debruitage == 3 && a.dominante == 0;
+				const bool okB = b.plafond == 512 && b.plafondPose && !b.setQuality && b.ev == 10.f &&
 								 b.debruitage == 2 && b.dominante == 1;
-				const bool okC = !c.plafondPose && !c.qualitePosee && !c.evPose && !c.debruitagePose &&
+				const bool okC = !c.plafondPose && !c.setQuality && !c.evPose && !c.debruitagePose &&
 								 c.plafond == 128 && c.dominante == -1;
 				verdict(okA, "2c. piece sombre (priorite 1) : plafond 64, 1 %, ev 7, oidn", (float64)a.plafond, 64.0);
 				verdict(okB, "2c. maison seule : plafond 512, le reste herite", (float64)b.plafond, 512.0);
@@ -995,7 +995,7 @@ namespace nkentseu {
 				NkZrZone egale = piece;
 				egale.priorite = 0;
 				const NkZrZone two2[2] = {egale, maison};
-				const NkZrEffect d = NkZrSolve(two2, 2, chezPiece, 128, 0.f, 10.f, 2);
+				const NkZrEffect d = NkZrSolve(two2, 2, roomScope, 128, 0.f, 10.f, 2);
 				verdict(d.plafond == 64 && d.dominante == 0, "2c. priorite egale : la plus petite boite au-dessus",
 						(float64)d.plafond, 64.0);
 			}
@@ -1020,20 +1020,20 @@ namespace nkentseu {
 				base.debruiter = true;
 				base.debruiteur = 2;
 				NkTcSettings r0 = base, r1 = base, r2 = base;
-				const float32 outsideIt[3] = {30.f, 1.5f, 0.f}, chezPiece[3] = {6.f, 1.5f, 4.f};
+				const float32 outsideIt[3] = {30.f, 1.5f, 0.f}, roomScope[3] = {6.f, 1.5f, 4.f};
 				const NkZrZone two[2] = {piece, maison};
-				const int32 i0 = NkZrAppliquer(two, 0, chezPiece, r0, 10.f);
-				const int32 i1 = NkZrAppliquer(two, 2, outsideIt, r1, 10.f);
-				const int32 i2 = NkZrAppliquer(two, 2, chezPiece, r2, 10.f);
+				const int32 i0 = NkZrApply(two, 0, roomScope, r0, 10.f);
+				const int32 i1 = NkZrApply(two, 2, outsideIt, r1, 10.f);
+				const int32 i2 = NkZrApply(two, 2, roomScope, r2, 10.f);
 				auto sameOnes = [&](const NkTcSettings &a) {
 					return a.spp == base.spp && a.adaptThreshold == base.adaptThreshold &&
-						   a.adaptPaquet == base.adaptPaquet && a.evManuel == base.evManuel &&
+						   a.adaptPacket == base.adaptPacket && a.evManuel == base.evManuel &&
 						   a.expoAuto == base.expoAuto && a.debruiter == base.debruiter &&
 						   a.debruiteur == base.debruiteur;
 				};
 				verdict(i0 == -1 && sameOnes(r0), "2e. sans zone : reglages intouches", (float64)i0, -1.0);
 				verdict(i1 == -1 && sameOnes(r1), "2e. hors zone : reglages intouches", (float64)i1, -1.0);
-				const bool ok2 = i2 == 0 && r2.spp == 64 && r2.adaptThreshold == 0.01f && r2.adaptPaquet == 4 &&
+				const bool ok2 = i2 == 0 && r2.spp == 64 && r2.adaptThreshold == 0.01f && r2.adaptPacket == 4 &&
 								 r2.evManuel == 7.f && !r2.expoAuto && r2.debruiter && r2.debruiteur == 3;
 				verdict(ok2, "2e. dans la piece : spp 64, seuil 1 %, paquets 4, ev 7, oidn", (float64)r2.spp, 64.0);
 			}
@@ -1044,13 +1044,13 @@ namespace nkentseu {
 				a.rotation[0] = 0.1f;
 				a.rotation[1] = 33.333333f;
 				a.fade = 0.75f;
-				b.centre[0] = -2.75e-3f;
-				b.centre[2] = 1234.5678f;
-				b.qualite = 0.f;
+				b.center[0] = -2.75e-3f;
+				b.center[2] = 1234.5678f;
+				b.quality = 0.f;
 				const char cn[] = "salle a manger";
 				for (int32 k = 0; k < (int32)sizeof(cn); ++k)
 					c.name[k] = cn[k];
-				c.centre[0] = 1.f / 3.f;
+				c.center[0] = 1.f / 3.f;
 				c.half[0] = 0.1f;
 				c.half[1] = 1e-3f;
 				c.half[2] = 7.f;
@@ -1069,14 +1069,14 @@ namespace nkentseu {
 					text += "\n";
 				}
 				text += "partie mur forme maillage fichier mur.nkgeo origine 1 0 0\n";
-				NkVector<NkZrZone> relues;
-				const int32 nr = NkZrReadText(text.CStr(), relues);
+				NkVector<NkZrZone> rereadCount;
+				const int32 nr = NkZrReadText(text.CStr(), rereadCount);
 				NkZrZone cExpected = c;
 				for (int32 k = 0; cExpected.name[k]; ++k)
 					if (cExpected.name[k] == ' ')
 						cExpected.name[k] = '_'; // le nom est un mot dans le texte
-				const bool ok = written && nr == 3 && NkZrEgales(relues[0], a) && NkZrEgales(relues[1], b) &&
-								NkZrEgales(relues[2], cExpected);
+				const bool ok = written && nr == 3 && NkZrEqual(rereadCount[0], a) && NkZrEqual(rereadCount[1], b) &&
+								NkZrEqual(rereadCount[2], cExpected);
 				verdict(ok, "3a. texte : trois zones ecrites puis relues AU BIT", (float64)nr, 3.0);
 				// 3b. une scene d'avant (sans ligne zone) : aucune zone ; une ligne fausse est ecartee, pas lue a
 				// moitie
@@ -1091,22 +1091,22 @@ namespace nkentseu {
 				NkArchive rendered;
 				rendered.SetFloat32("ambiance", 0.3f);
 				const NkString before = NkJSONWriter::WriteArchive(rendered, true, 2);
-				NkZrCapturer(three, 0, rendered);
+				NkZrCapture(three, 0, rendered);
 				const NkString withoutZone = NkJSONWriter::WriteArchive(rendered, true, 2);
 				verdict(before == withoutZone, "3c. JSON sans zone : document identique a l'octet",
 						(float64)withoutZone.Length(), (float64)before.Length());
-				NkZrCapturer(three, 3, rendered);
+				NkZrCapture(three, 3, rendered);
 				const NkString json = NkJSONWriter::WriteArchive(rendered, true, 2);
 				NkArchive readBack;
 				NkString err;
 				const bool lu = NkJSONReader::ReadArchive(NkStringView(json.CStr()), readBack, &err);
 				NkVector<NkZrZone> zj;
-				const int32 nj = lu ? NkZrRestaurer(readBack, zj) : -1;
-				const bool okj = nj == 3 && NkZrEgales(zj[0], a) && NkZrEgales(zj[1], b) && NkZrEgales(zj[2], c);
+				const int32 nj = lu ? NkZrRestore(readBack, zj) : -1;
+				const bool okj = nj == 3 && NkZrEqual(zj[0], a) && NkZrEqual(zj[1], b) && NkZrEqual(zj[2], c);
 				verdict(okj, "3c. JSON : trois zones capturees puis restaurees AU BIT", (float64)nj, 3.0);
-				NkArchive vieux;
-				vieux.SetFloat32("ambiance", 0.3f);
-				const int32 nv = NkZrRestaurer(vieux, zj);
+				NkArchive old;
+				old.SetFloat32("ambiance", 0.3f);
+				const int32 nv = NkZrRestore(old, zj);
 				verdict(nv == 0 && zj.Size() == 0, "3c. JSON d'avant (sans zonesReglage) : aucune zone", (float64)nv,
 						0.0);
 			}
@@ -1118,13 +1118,13 @@ namespace nkentseu {
 				NkScArchviz s;
 				Scene(s);
 				NkTcStats st;
-				if (!NkTcPreparer(s, nullptr, &st)) {
+				if (!NkTcPrepare(s, nullptr, &st)) {
 					verdict(false, "4. scene preparee par le traceur", 0.0, 1.0);
 				} else {
 					NkTcCamera cam;
-					const float32 oeil[3] = {-3.5f, 0.8f, 1.2f}, target[3] = {0.f, 0.45f, 0.f};
+					const float32 eye[3] = {-3.5f, 0.8f, 1.2f}, target[3] = {0.f, 0.45f, 0.f};
 					for (int32 q = 0; q < 3; ++q) {
-						cam.oeil[q] = oeil[q];
+						cam.eye[q] = eye[q];
 						cam.target[q] = target[q];
 					}
 					cam.focaleMM = 40.f;
@@ -1142,33 +1142,33 @@ namespace nkentseu {
 					NkSnprintf(pc, sizeof(pc), "%s/zone_vide.png", dos);
 					// 4a. sans zone, zone loin de l'oeil, liste de zones vide : la MEME image, a l'octet
 					NkZrZone loin;
-					loin.centre[0] = 50.f;
+					loin.center[0] = 50.f;
 					loin.plafond = 4;
-					loin.qualite = 0.05f;
+					loin.quality = 0.05f;
 					loin.ev = 3.f;
 					loin.debruitage = 3;
 					NkTcSettings rb = r0, rc = r0;
-					const int32 ib = NkZrAppliquer(&loin, 1, cam.oeil, rb, s.expositionEV);
-					const int32 ic = NkZrAppliquer(&loin, 0, cam.oeil, rc, s.expositionEV);
-					const bool ra = NkTcRendre(cam, r0, pa, &st);
-					const bool rbOk = NkTcRendre(cam, rb, pb, &st);
-					const bool rcOk = NkTcRendre(cam, rc, pc, &st);
+					const int32 ib = NkZrApply(&loin, 1, cam.eye, rb, s.expositionEV);
+					const int32 ic = NkZrApply(&loin, 0, cam.eye, rc, s.expositionEV);
+					const bool ra = NkTcRender(cam, r0, pa, &st);
+					const bool rbOk = NkTcRender(cam, rb, pb, &st);
+					const bool rcOk = NkTcRender(cam, rc, pc, &st);
 					const bool sameOnes =
 						ra && rbOk && rcOk && ib == -1 && ic == -1 && SameBytes(pa, pb) && SameBytes(pa, pc);
 					verdict(sameOnes, "4a. traceur : sans zone = zone loin = liste vide (octets)", sameOnes ? 1.0 : 0.0,
 							1.0);
 					// 4b. une zone AUTOUR DE L'OEIL (plafond 8) : le traceur s'arrete a 8 echantillons par pixel
-					NkZrZone ici;
+					NkZrZone here;
 					for (int32 q = 0; q < 3; ++q)
-						ici.centre[q] = oeil[q];
-					ici.plafond = 8;
+						here.center[q] = eye[q];
+					here.plafond = 8;
 					NkTcSettings rz = r0;
 					char pz[600];
 					NkSnprintf(pz, sizeof(pz), "%s/zone_oeil.png", dos);
-					(void)NkZrAppliquer(&ici, 1, cam.oeil, rz, s.expositionEV);
-					const bool rzOk = NkTcRendre(cam, rz, pz, &st);
-					verdict(rzOk && st.sppFaits == 8, "4b. traceur : zone sur l'oeil, plafond 8 lu",
-							(float64)st.sppFaits, 8.0);
+					(void)NkZrApply(&here, 1, cam.eye, rz, s.expositionEV);
+					const bool rzOk = NkTcRender(cam, rz, pz, &st);
+					verdict(rzOk && st.sppDone == 8, "4b. traceur : zone sur l'oeil, plafond 8 lu",
+							(float64)st.sppDone, 8.0);
 					// 4c. LES PAQUETS dans le traceur : seuil 3 %, plafond 512 -- moins de la moitie des echantillons
 					// du rendu uniforme, et la meme image en moyenne (a 2 %) ; le ciel lisse s'arrete tot, le sol
 					// bruite non
@@ -1177,14 +1177,14 @@ namespace nkentseu {
 					rp.spp = 512;
 					rp.adaptThreshold = 0.03f;
 					rp.adaptMin = 16;
-					rp.adaptPaquet = 4;
+					rp.adaptPacket = 4;
 					char pu[600], pp[600];
 					NkSnprintf(pu, sizeof(pu), "%s/uniforme_512.png", dos);
 					NkSnprintf(pp, sizeof(pp), "%s/paquets_3pc.png", dos);
 					NkTcStats su, sp;
-					const bool ruOk = NkTcRendre(cam, ru, pu, &su);
-					const bool rpOk = NkTcRendre(cam, rp, pp, &sp);
-					const float64 lu = ruOk ? MeanLum(pu) : -1.0, lp = rpOk ? MeanLum(pp) : -1.0;
+					const bool ruOk = NkTcRender(cam, ru, pu, &su);
+					const bool rpOk = NkTcRender(cam, rp, pp, &sp);
+					const float64 lu = ruOk ? MeanLuminance(pu) : -1.0, lp = rpOk ? MeanLuminance(pp) : -1.0;
 					NkPrintfOutput("[zones-banc] 4c. uniforme : %.1f ech./pixel, %.0f ms ; paquets : %.1f ech./pixel "
 								   "en moyenne, %d pixel(s) au "
 								   "plafond, %.0f ms ; luminance moyenne %.4f contre %.4f\n",

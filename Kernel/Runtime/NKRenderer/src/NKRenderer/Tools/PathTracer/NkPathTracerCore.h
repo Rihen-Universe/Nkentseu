@@ -43,14 +43,14 @@ namespace nkentseu {
 	namespace renderer {
 
 		struct NkTcCamera {
-				float32 oeil[3] = {0.f, 1.6f, 5.f};
+				float32 eye[3] = {0.f, 1.6f, 5.f};
 				float32 target[3] = {0.f, 1.6f, 0.f};
 				float32 focaleMM = 24.f; ///< capteur VERTICAL de 36 mm (comme NkCameraPoser)
 				int32 L = 1280, H = 800;
 				/// (13/11/2026) LA PROFONDEUR DE CHAMP (lentille mince) : le nombre d'ouverture f/N (0 : stenope, tout
 				/// net -- l'image d'avant) ; le rayon de la lentille vaut focale / (2 N). `miseAuPoint` : la distance
 				/// nette en metres le long de l'axe (0 : celle de la cible).
-				float32 ouverture = 0.f;
+				float32 aperture = 0.f;
 				float32 miseAuPoint = 0.f;
 		};
 
@@ -74,7 +74,7 @@ namespace nkentseu {
 				/// des seules surfaces d'argile, albedo 0,8 -- toutes de la meme couleur, leur teinte est celle de
 				/// la lumiere) ; la cle de l'exposition automatique ; une exposition manuelle (EV, < -100 : celle de
 				/// la scene) ; les niveaux de gris.
-				bool balanceMonde = false;
+				bool worldBalance = false;
 				float32 expoKey = 0.18f;
 				float32 evManuel = -1000.f;
 				bool grey = false;
@@ -105,7 +105,7 @@ namespace nkentseu {
 				/// pixels actifs (etendu a leurs 8 voisins) se pose entre deux paquets ; 0 : l'estimateur par
 				/// echantillon du 13/11 (l'image d'avant). Traceur du processeur ; la carte garde l'estimateur par
 				/// echantillon (phase 2).
-				int32 adaptPaquet = 0;
+				int32 adaptPacket = 0;
 				/// (13/11/2026) LE DEBRUITEUR : 2 = le nouveau (direct et indirect a part, variance prefiltree, a-trous
 				/// de type SVGF) ; 1 = l'ancien (la contre-epreuve du banc) ; (24/11/2026, oidn) 3 = Intel OIDN par
 				/// NkDenoiserSystem::DebruiterImage (absent : l'image reste non debruitee et le journal le dit)
@@ -114,15 +114,15 @@ namespace nkentseu {
 				/// d'avant) ; une scene aux centaines de lampes (la nuit) en demande plus
 				int32 risCandidats = 8;
 				/// (13/11/2026) LA LUMIERE VOLUMETRIQUE : un milieu homogene (brouillard, poussiere) dans une boite --
-				/// extinction `volDensite` par metre (0 : aucun, l'image d'avant), albedo de diffusion, phase de
-				/// Henyey-Greenstein `volG` (> 0 : vers l'avant, les rayons de soleil) ; la boite `volBoite` (min xyz,
+				/// extinction `volDensity` par metre (0 : aucun, l'image d'avant), albedo de diffusion, phase de
+				/// Henyey-Greenstein `volG` (> 0 : vers l'avant, les rayons de soleil) ; la boite `volBox` (min xyz,
 				/// max xyz) si `volBoiteDonnee`, sinon celle de la scene
-				float32 volDensite = 0.f;
+				float32 volDensity = 0.f;
 				float32 volAlbedo = 0.9f;
 				float32 volG = 0.3f;
-				float32 volBoite[6] = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f};
+				float32 volBox[6] = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f};
 				bool givenBoxVol = false;
-				/// (13/11/2026, plan RTX etape 3) LE LANCER DE RAYONS MATERIEL : NkTcRendreGPU cree un dispositif
+				/// (13/11/2026, plan RTX etape 3) LE LANCER DE RAYONS MATERIEL : NkTcRenderGPU cree un dispositif
 				/// Vulkan sans fenetre qui demande les structures d'acceleration (BLAS des triangles dans l'ordre du
 				/// paquet, TLAS d'une instance) et traverse par rayQuery ; sans elles, repli sur le calcul, la raison
 				/// au journal. Faux : le calcul.
@@ -132,7 +132,7 @@ namespace nkentseu {
 				/// celles de l'image avec le poids `temporel` (0 : aucun, l'image seule -- l'image d'avant ; 0,8 :
 				/// environ 5 images d'historique). Un point cache dans l'image precedente (profondeur, plan tangent,
 				/// normale) ou dont la luminance a trop change (reflet qui glisse) n'en recoit pas ; l'historique tombe
-				/// a une nouvelle scene, a une autre taille ou a un saut de camera (NkTcOublierHistorique le fait
+				/// a une nouvelle scene, a une autre taille ou a un saut de camera (NkTcForgetHistory le fait
 				/// tomber a la demande).
 				float32 temporel = 0.f;
 				/// (17/11/2026) LE NUMERO DE L'IMAGE dans la suite, ajoute a la graine de chaque echantillon : 0 = la
@@ -141,13 +141,13 @@ namespace nkentseu {
 				int32 imageSeed = 0;
 				/// (17/11/2026) GARDER LA PREPARATION de la carte graphique d'un appel a l'autre (nuanceur, tampons) --
 				/// comme NK_TRACEUR_GARDER=1 ; la vue progressive l'exige (NkTcReleaseGPU la fait tomber).
-				bool garderPreparation = false;
+				bool keepPreparation = false;
 		};
 
 		struct NkTcStats {
 				float64 msPreparation = 0.0, msRender = 0.0, msDebruitage = 0.0;
-				int32 sppFaits = 0;
-				/// (18/12/2026) les echantillons MOYENS par pixel (sppFaits sans adaptatif) et les pixels
+				int32 sppDone = 0;
+				/// (18/12/2026) les echantillons MOYENS par pixel (sppDone sans adaptatif) et les pixels
 				/// arrives au plafond (tous, sans adaptatif)
 				float32 meanSpp = 0.f;
 				int32 pixelsPlafond = 0;
@@ -156,30 +156,30 @@ namespace nkentseu {
 		};
 
 		/// Prepare la scene (BVH, cartes procedurales chargees depuis `mapsFolder`).
-		bool NkTcPreparer(const NkScArchviz &s, const char *mapsFolder, NkTcStats *stats);
+		bool NkTcPrepare(const NkScArchviz &s, const char *mapsFolder, NkTcStats *stats);
 
 		/// (19/11/2026) LES SEULES LUMIERES : si la scene preparee a la meme geometrie (P, N, UV, tri,
 		/// triMat), les memes matieres (octet pour octet) et le meme dossier de cartes que `s`, recopie seulement sa
 		/// lumiere (soleil, ciel et sa table, sources et leur repartition, exposition) sans refaire la BVH ni relire
 		/// les cartes, et rend vrai. Sinon rend faux sans rien changer (`raison`, si non nul : pourquoi) : l'appelant
-		/// fait NkTcPreparer.
+		/// fait NkTcPrepare.
 		bool NkTcSetLights(const NkScArchviz &s, const char *mapsFolder, const char **reason);
 
 		/// Rend une vue. Ecrit `png` (debruite si demande) et `<png sans .png>_brut.png` (sans
 		/// debruiteur). Rend faux si la scene n'est pas preparee ou si l'ecriture echoue.
-		bool NkTcRendre(const NkTcCamera &cam, const NkTcSettings &r, const char *png, NkTcStats *stats);
+		bool NkTcRender(const NkTcCamera &cam, const NkTcSettings &r, const char *png, NkTcStats *stats);
 
 		/// Banc de justesse sans scene externe (four blanc, verre, convergence) ; rend le nombre
 		/// d'echecs. Ecrit le compte rendu sur la sortie.
-		int32 NkTcBanc();
+		int32 NkTcBench();
 
 		/// (10/11/2026) LA SCENE PREPAREE A PLAT, pour la carte graphique (NkTraceurGPU) : un seul
 		/// tableau de vec4 (noeuds, triangles dans l'ordre des feuilles, sommets, matieres, sources)
 		/// et les cartes en RGBA8 -- trois tampons en tout : DX11 n'a que huit vues UAV.
 		struct NkTcPacket {
 				NkVector<float32> scene; ///< vec4 a plat
-				NkVector<uint32> cartes;
-				int32 offNoeuds = 0, offTris = 0, offSommets = 0, offMats = 0, offSources = 0, nSources = 0;
+				NkVector<uint32> maps;
+				int32 offNodes = 0, offTris = 0, offVertices = 0, offMats = 0, offSources = 0, nSources = 0;
 				float32 totalPower = 0.f;
 				int32 mapOff[16] = {0}, mapW[16] = {0}, mapH[16] = {0}; // (10/11) 16 classes au plus (kMatClasses)
 				float32 soleilDir[3] = {0.f, 1.f, 0.f}, soleilE[3] = {0.f, 0.f, 0.f};
@@ -195,7 +195,7 @@ namespace nkentseu {
 				int32 offVernis = 0;
 				/// (11/11/2026) les cartes d'objet, le masque et la feuille mince (NkScMateriau::carte, masque,
 				/// translucide) : une table a la suite de la scene, lue par P.cartes[15].w ; 0 : aucune
-				int32 offObjet = 0;
+				int32 offObject = 0;
 				/// (20/11/2026) LES PORTAILS DE LUMIERE (NK_TRACEUR_PORTAILS=1) : un rectangle par vitre
 				/// ouverte sur le dehors, 4 vec4 chacun a la suite de la scene ((coin, aire), (U, |U|^2), (V, |V|^2),
 				/// (normale, -)) ; nPortails = 0 : aucune table, le paquet d'avant au mot pres
@@ -208,7 +208,7 @@ namespace nkentseu {
 				/// P.cartes[3].w : (min x, y, z, cote), (nx, ny, nz, part tiree dans la case), puis par case 8 vec4
 				/// (indice en bits, cumul, indice en bits, cumul) pour ses 16 lampes ; 0 : aucune grille, le paquet
 				/// d'avant au mot pres
-				int32 offGrille = 0;
+				int32 offGrid = 0;
 				/// (05/12/2026) LE GUIDAGE DES CHEMINS (NK_TRACEUR_GUIDAGE=<cote d'une case, m>) a la suite, lu
 				/// par P.cartes[4].w : l'en-tete, la table hachee des cases, leurs points representatifs, puis leurs
 				/// cumuls (a zero ; la carte les apprend, NkTracerGPU.cpp) ; `guideCases` cases, cumuls en
@@ -252,7 +252,7 @@ namespace nkentseu {
 		int32 NkTcMediumBench();
 		/// (05/12/2026) le banc de la regle du compte de l'emission (NkTcSpecVitre), processeur, contre des
 		/// valeurs exactes (une vitre, un soleil de 5 deg) ; rend le nombre d'echecs. NK_REALISTE=banc_vitre.
-		int32 NkTcBancVitre();
+		int32 NkTcGlassBench();
 		/// La fin commune (moyennes, exposition, image brute, debruiteur, image) depuis les sommes de la
 		/// carte graphique : `o4` = 4 sections de L x H vec4 (couleur, albedo, normale, (profondeur,
 		/// luminance au carre)), sommees sur `spp` echantillons.
@@ -293,14 +293,14 @@ namespace nkentseu {
 
 		/// (17/11/2026) Fait tomber l'historique du debruitage temporel (NkTcSettings.temporel) : la prochaine image
 		/// repart de ses seuls echantillons (debut d'un plan, coupe).
-		void NkTcOublierHistorique();
+		void NkTcForgetHistory();
 		/// (24/11/2026, film-final-maison) Attend la fin d'image en tache de fond (NK_TRACEUR_ECRITURE_FOND=1 :
 		/// finition, sRGB et PNG sur un fil a part pendant l'image suivante) : a appeler a la fin d'une liste.
 		void NkTcWaitWrites();
 		/// (17/11/2026) LE BANC DE LA REPROJECTION (sans scene, sans carte) : un plan texture vu par deux cameras
 		/// proches ; l'historique reprojete doit retomber sur le meme point du plan (ecart de texture < 2 %), un bord
 		/// decouvert ne doit rien recevoir. 0 : vert ; NK_TRACEUR_TEMPOREL_MUTATION=1 (reprojection ignoree) : rouge.
-		int32 NkTcBancTemporel();
+		int32 NkTcTemporalBench();
 
 	} // namespace renderer
 } // namespace nkentseu

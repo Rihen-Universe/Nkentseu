@@ -113,7 +113,7 @@ namespace nkentseu {
 				bool prefiltrerAux = false;
 				bool auxPropres = false; ///< les auxiliaires sont deja sans bruit (cleanAux sans prefiltre)
 				float32 scale = 0.f;	 ///< inputScale d'OIDN (1 = 100 cd/m2) ; <= 0 : calculee par OIDN
-				int32 qualite = 0;		 ///< 0 : celle d'OIDN (haute) ; 4 rapide, 5 equilibree, 6 haute
+				int32 quality = 0;		 ///< 0 : celle d'OIDN (haute) ; 4 rapide, 5 equilibree, 6 haute
 		};
 
 		struct NkDenoiseSummary {

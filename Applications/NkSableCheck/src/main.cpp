@@ -171,7 +171,7 @@ static NkTerrainParams ParamsTerrain() {
 	// inatteignable. La raison complete est dans NkTerrainHeightMap.h.
 	p.heightPerLevel = 1.f / 256.f;
 	p.channel = 0;
-	p.centre = true;
+	p.center = true;
 	p.lisse = true;
 	return p;
 }
@@ -180,9 +180,9 @@ static NkTerrainSandParams ParamsSable() {
 	NkTerrainSandParams p;
 	p.portance = 6000.f;  // Pa
 	p.raideur = 600000.f; // Pa/m
-	p.gravite = 9.81f;
+	p.gravity = 9.81f;
 	p.enfoncementMax = 0.5f;
-	p.angleReposDeg = 33.f;
+	p.reposeAngleDeg = 33.f;
 	p.relaxationFactor = 0.5f;
 	p.rimWidth = 1.8f;
 	return p;
@@ -274,7 +274,7 @@ static void EcrireCarteDepot(const NkTerrainSand &c, const char *chemin) {
 	float32 ampl = 0.f;
 	const uint32 n = c.Size();
 	for (uint32 k = 0; k < n; ++k) {
-		const float32 a = c.depot[k] < 0.f ? -c.depot[k] : c.depot[k];
+		const float32 a = c.deposit[k] < 0.f ? -c.deposit[k] : c.deposit[k];
 		if (a > ampl)
 			ampl = a;
 	}
@@ -292,7 +292,7 @@ static void EcrireCarteDepot(const NkTerrainSand &c, const char *chemin) {
 	const float32 inv = ampl > 0.f ? 1.f / ampl : 0.f;
 	for (uint32 j = 0; j < c.M; ++j) {
 		for (uint32 i = 0; i < c.N; ++i) {
-			const float32 d = c.depot[j * c.N + i] * inv; // [-1, 1]
+			const float32 d = c.deposit[j * c.N + i] * inv; // [-1, 1]
 			uint8 r, g, b;
 			if (d < 0.f) {
 				const float32 t = -d;
@@ -333,7 +333,7 @@ static void ImprimerProfil(const NkTerrainSand &c, uint32 iCoupe) {
 		if (j >= c.M)
 			continue;
 		const uint32 k = j * c.N + iCoupe;
-		const float32 dep = c.depot[k];
+		const float32 dep = c.deposit[k];
 		// Barre proportionnelle : 40 colonnes pour 0,20 m.
 		char barre[84];
 		memset(barre, ' ', sizeof(barre));
@@ -729,7 +729,7 @@ int main(int argc, char **argv) {
 	// reponse -- pas un defaut du sable.
 	{
 		NkTerrainSand copie = plat.champ;
-		const NkSandStatus st = NkSableAdopterBaseDuMaillage(plat.mesh, copie);
+		const NkSandStatus st = NkSandAdoptMeshBase(plat.mesh, copie);
 		const uint32 d = DiffAuBit(copie.base.Data(), plat.champ.base.Data(), kN * kM);
 		Cas("t0.5 base recalculee == base recopiee du maillage AU BIT", st == NkSandStatus::NK_SandStatus_OK && d == 0u,
 			NkFormat("statut={0} . sommets differant AU BIT={1}/{2} (question du FMA, posee et non "
@@ -738,7 +738,7 @@ int main(int argc, char **argv) {
 	}
 	{
 		NkTerrainSand copie = pente.champ;
-		const NkSandStatus st = NkSableAdopterBaseDuMaillage(pente.mesh, copie);
+		const NkSandStatus st = NkSandAdoptMeshBase(pente.mesh, copie);
 		const uint32 d = DiffAuBit(copie.base.Data(), pente.champ.base.Data(), kN * kM);
 		Cas("t0.6 idem sur le terrain EN PENTE", st == NkSandStatus::NK_SandStatus_OK && d == 0u,
 			NkFormat("statut={0} . sommets differant AU BIT={1}/{2}", NkString(NkSandStatusName(st)), d, kN * kM));
@@ -783,17 +783,17 @@ int main(int argc, char **argv) {
 
 	// MUTATION : un seul creux d'un ULP dans un champ cense etre vierge.
 	if (gMutation == Mutation::DEPOT_EPSILON) {
-		plat.champ.depot[(kM / 2u) * kN + (kN / 2u)] = 1.401298464e-45f; // plus petit denormal
+		plat.champ.deposit[(kM / 2u) * kN + (kN / 2u)] = 1.401298464e-45f; // plus petit denormal
 		plat.champ.combine[(kM / 2u) * kN + (kN / 2u)] = NkSandCombinedHeight(
-			plat.champ.base[(kM / 2u) * kN + (kN / 2u)], plat.champ.depot[(kM / 2u) * kN + (kN / 2u)]);
-		pente.champ.depot[(kM / 2u) * kN + (kN / 2u)] = 1.401298464e-45f;
+			plat.champ.base[(kM / 2u) * kN + (kN / 2u)], plat.champ.deposit[(kM / 2u) * kN + (kN / 2u)]);
+		pente.champ.deposit[(kM / 2u) * kN + (kN / 2u)] = 1.401298464e-45f;
 		pente.champ.combine[(kM / 2u) * kN + (kN / 2u)] = NkSandCombinedHeight(
-			pente.champ.base[(kM / 2u) * kN + (kN / 2u)], pente.champ.depot[(kM / 2u) * kN + (kN / 2u)]);
+			pente.champ.base[(kM / 2u) * kN + (kN / 2u)], pente.champ.deposit[(kM / 2u) * kN + (kN / 2u)]);
 	}
 
 	{
 		NkEditMesh copie = plat.mesh;
-		const NkSandStatus st = NkSableAppliquerAuMaillage(plat.champ, copie);
+		const NkSandStatus st = NkSandApplyToMesh(plat.champ, copie);
 		uint32 d = 0;
 		for (uint32 k = 0; k < kN * kM; ++k)
 			if (Bits(copie.verts[k].pos.y) != Bits(plat.baseTemoin[k]))
@@ -808,7 +808,7 @@ int main(int argc, char **argv) {
 		// et l'ecart absolu resterait minuscule. Sur une pente, chaque sommet a
 		// une valeur differente, donc toute fuite se voit.
 		NkEditMesh copie = pente.mesh;
-		const NkSandStatus st = NkSableAppliquerAuMaillage(pente.champ, copie);
+		const NkSandStatus st = NkSandApplyToMesh(pente.champ, copie);
 		uint32 d = 0;
 		for (uint32 k = 0; k < kN * kM; ++k)
 			if (Bits(copie.verts[k].pos.y) != Bits(pente.baseTemoin[k]))
@@ -828,7 +828,7 @@ int main(int argc, char **argv) {
 			avant[k] = c.combine[k];
 		NkSablePassageRoue(c, sp, kTraceAX, kTraceAZ, kTraceBX, kTraceBZ, kDemiLargeur, kLongueurContact, kMasseRoue);
 		const uint32 dPendant = DiffAuBit(c.combine.Data(), avant.Data(), kN * kM);
-		NkSableReinitialiser(c);
+		NkSandReset(c);
 		const uint32 dApres = DiffAuBit(c.combine.Data(), avant.Data(), kN * kM);
 		Cas("t1.3 creuser PUIS reinitialiser -> retour AU BIT", dPendant > 0u && dApres == 0u,
 			NkFormat("cellules changees pendant={0} (doit etre > 0, sinon on ne mesure rien) . "
@@ -861,12 +861,12 @@ int main(int argc, char **argv) {
 
 	// ATTENDU ECRIT AVANT LA MESURE, DERIVE DES PARAMETRES DU BANC.
 	const float32 aireContact = 2.f * kDemiLargeur * kLongueurContact;
-	const float32 pression = kMasseRoue * sp.gravite / aireContact;
+	const float32 pression = kMasseRoue * sp.gravity / aireContact;
 	const float32 dAttendu = NkSableEnfoncement(sp, kMasseRoue, aireContact);
 	Dire("  attendus ECRITS AVANT : aire de contact = 2*{0}*{1} = {2} m2", kDemiLargeur, kLongueurContact, aireContact);
-	Dire("                          pression = {0}*{1}/{2} = {3} Pa", kMasseRoue, sp.gravite, aireContact, pression);
+	Dire("                          pression = {0}*{1}/{2} = {3} Pa", kMasseRoue, sp.gravity, aireContact, pression);
 	Dire("                          enfoncement = (p - portance)/raideur = {0} m", dAttendu);
-	Dire("                          masse limite (p == portance) = {0} kg", sp.portance * aireContact / sp.gravite);
+	Dire("                          masse limite (p == portance) = {0} kg", sp.portance * aireContact / sp.gravity);
 
 	NkTerrainSand sol = plat.champ; // terrain plat, sable partout
 	float32 volRetire = 0.f, volRedepose = 0.f, dRendu = 0.f;
@@ -882,9 +882,9 @@ int main(int argc, char **argv) {
 	// MUTATION : la moitie du bourrelet disparait.
 	if (gMutation == Mutation::BOURRELET_AMPUTE) {
 		for (uint32 k = 0; k < kN * kM; ++k)
-			if (sol.depot[k] > 0.f) {
-				sol.depot[k] *= 0.5f;
-				sol.combine[k] = NkSandCombinedHeight(sol.base[k], sol.depot[k]);
+			if (sol.deposit[k] > 0.f) {
+				sol.deposit[k] *= 0.5f;
+				sol.combine[k] = NkSandCombinedHeight(sol.base[k], sol.deposit[k]);
 			}
 	}
 
@@ -892,7 +892,7 @@ int main(int argc, char **argv) {
 		// Au CENTRE de la trace : q = 0, donc lisser(0,0,1) = 0, donc
 		// creuse = profondeur * 1 * deformabilite = d. Le depot vaut -d EXACTEMENT.
 		const uint32 iC = kN / 2u, jC = kM / 2u;
-		const float32 dep = sol.depot[jC * kN + iC];
+		const float32 dep = sol.deposit[jC * kN + iC];
 		const float32 ecart = fabsf(dep + dAttendu);
 		Cas("t2.2 au centre de la trace, le sol descend d'exactement l'enfoncement", ecart == 0.f,
 			NkFormat("depot au centre={0} m . attendu=-{1} m . ecart={2} (attendu 0 EXACT : q=0 "
@@ -907,7 +907,7 @@ int main(int argc, char **argv) {
 		// bourrelet au lieu de les supposer.
 		uint32 nbBourrelet = 0;
 		for (uint32 k = 0; k < kN * kM; ++k)
-			if (sol.depot[k] > 0.f)
+			if (sol.deposit[k] > 0.f)
 				++nbBourrelet;
 		const float32 borne = (float32)nbBourrelet * 1.1920929e-7f;
 		const float32 ecartRel = volRetire > 0.f ? fabsf(volRedepose - volRetire) / volRetire : 1.f;
@@ -918,7 +918,7 @@ int main(int argc, char **argv) {
 	}
 	{
 		// Et le bilan global, mesure independamment par le champ lui-meme.
-		const float32 bilan = NkSableVolumeDepot(sol);
+		const float32 bilan = NkSandDepositVolume(sol);
 		const float32 borne = volRetire * 1e-4f;
 		Cas("t2.4 le bilan de matiere du champ est nul", fabsf(bilan) <= borne,
 			NkFormat("volume total du depot={0} m3 . borne=1e-4 * volume retire={1} m3 . (la somme "
@@ -935,7 +935,7 @@ int main(int argc, char **argv) {
 		const int32 jCrete = (int32)((zCrete - sol.z0) / sol.pasZ + 0.5f);
 		float32 hCrete = 0.f;
 		if (jCrete >= 0 && jCrete < (int32)kM)
-			hCrete = sol.depot[(uint32)jCrete * kN + iC];
+			hCrete = sol.deposit[(uint32)jCrete * kN + iC];
 		Cas("t2.5 l'orniere a une CRETE, elle n'est pas un trou", hCrete > 0.f,
 			NkFormat("depot a z={0} m (milieu de l'anneau)={1} m (attendu > 0)", zCrete, hCrete));
 	}
@@ -970,7 +970,7 @@ int main(int argc, char **argv) {
 		NkSablePassageRoue(leger, sp, kTraceAX, kTraceAZ, kTraceBX, kTraceBZ, kDemiLargeur, kLongueurContact,
 						   kMasseLegere, &dd, &vr);
 		const uint32 diff = DiffAuBit(leger.combine.Data(), avant.Data(), kN * kM);
-		const float32 masseLimite = sp.portance * aireContact / sp.gravite;
+		const float32 masseLimite = sp.portance * aireContact / sp.gravity;
 		Cas("t2.7 NEGATIF : masse SOUS la portance -> enfoncement 0, champ intact AU BIT",
 			dd == 0.f && diff == 0u && vr == 0.f,
 			NkFormat("masse={0} kg . masse limite DERIVEE={1} kg . enfoncement={2} . cellules "
@@ -1043,13 +1043,13 @@ int main(int argc, char **argv) {
 	const float32 dhMaxX = NkSableDeniveleMax(sp, kPas);
 	Dire("  attendus ECRITS AVANT : pente du cone pose = atan({0}/{1}) = {2} deg", kConeHauteur, kConeRayon,
 		 penteConeAttendue);
-	Dire("                          denivele max tolere a {0} deg sur un pas de {1} m = {2} m", sp.angleReposDeg, kPas,
+	Dire("                          denivele max tolere a {0} deg sur un pas de {1} m = {2} m", sp.reposeAngleDeg, kPas,
 		 dhMaxX);
 
 	NkTerrainSand tas = plat.champ;
 	NkSandPlaceCone(tas, 0.f, 0.f, kConeRayon, kConeHauteur);
 	const float32 penteTasPosee = NkSablePenteMaxDeg(tas);
-	const float32 volTasPose = NkSableVolumeDepot(tas);
+	const float32 volTasPose = NkSandDepositVolume(tas);
 	{
 		const float32 ecart = fabsf(penteTasPosee - penteConeAttendue);
 		Cas("t3.1 le cone pose a la pente que la formule dit", ecart <= 1.f,
@@ -1086,14 +1086,14 @@ int main(int argc, char **argv) {
 			NkFormat("pente posee={0} deg -> finale={1} deg . garantie DERIVEE (angle de repos {2} "
 					 "deg elargi de la tolerance {3}) = {4} deg . iterations={5}/{6} (converge = "
 					 "s'arrete AVANT le plafond)",
-					 penteTasPosee, penteFinale, sp.angleReposDeg, sp.toleranceExcesRelative, garantie, iterations,
+					 penteTasPosee, penteFinale, sp.reposeAngleDeg, sp.toleranceExcesRelative, garantie, iterations,
 					 kIterationsMax));
 	}
 	{
 		// LA RELAXATION NE CREE NI NE DETRUIT DE SABLE. Chaque transfert retire x
 		// d'un cote et ajoute x de l'autre : la conservation est une propriete de
 		// la forme du code, et on la mesure quand meme.
-		const float32 volApres = NkSableVolumeDepot(tasRelaxe);
+		const float32 volApres = NkSandDepositVolume(tasRelaxe);
 		const float32 ecartRel = volTasPose != 0.f ? fabsf(volApres - volTasPose) / fabsf(volTasPose) : 1.f;
 		Cas("t3.3 la relaxation conserve le volume", ecartRel <= 1e-4f,
 			NkFormat("avant={0} m3 . apres={1} m3 . ecart relatif={2} (exigence <= 1e-4)", volTasPose, volApres,
@@ -1106,15 +1106,15 @@ int main(int argc, char **argv) {
 		// NEGATIF rendrait toute paire excedentaire et le tas s'effondrerait
 		// COMPLETEMENT -- l'inverse exact de ce qu'on exige.
 		NkTerrainSandParams p90 = sp;
-		p90.angleReposDeg = 90.f;
+		p90.reposeAngleDeg = 90.f;
 		NkTerrainSand t90 = tas;
 		NkVector<float32> avant;
 		avant.Resize(kN * kM);
 		for (uint32 k = 0; k < kN * kM; ++k)
-			avant[k] = t90.depot[k];
+			avant[k] = t90.deposit[k];
 		float32 pf = -1.f;
 		const uint32 it = NkSableRelaxer(t90, p90, kIterationsMax, &pf);
-		const uint32 diff = DiffAuBit(t90.depot.Data(), avant.Data(), kN * kM);
+		const uint32 diff = DiffAuBit(t90.deposit.Data(), avant.Data(), kN * kM);
 		Cas("t3.4 NEGATIF CAPITAL : angle de repos a 90 deg -> le tas NE s'effondre PAS, AU BIT",
 			diff == 0u && it == 1u && Bits(pf) == Bits(penteTasPosee),
 			NkFormat("cellules changees={0} (attendu 0) . iterations={1} (attendu 1 : un tour sans "
@@ -1127,7 +1127,7 @@ int main(int argc, char **argv) {
 		// fait STRICTEMENT RIEN passerait t3.4 avec succes. A 0 deg, tout
 		// denivele est excedentaire : le tas doit s'aplatir.
 		NkTerrainSandParams p0 = sp;
-		p0.angleReposDeg = 0.f;
+		p0.reposeAngleDeg = 0.f;
 		NkTerrainSand t0 = tas;
 		float32 pf = -1.f;
 		const uint32 it = NkSableRelaxer(t0, p0, kIterationsMax, &pf);
@@ -1145,10 +1145,10 @@ int main(int argc, char **argv) {
 		NkVector<float32> avant;
 		avant.Resize(kN * kM);
 		for (uint32 k = 0; k < kN * kM; ++k)
-			avant[k] = tRoche.depot[k];
+			avant[k] = tRoche.deposit[k];
 		float32 pf = -1.f;
 		const uint32 it = NkSableRelaxer(tRoche, sp, kIterationsMax, &pf);
-		const uint32 diff = DiffAuBit(tRoche.depot.Data(), avant.Data(), kN * kM);
+		const uint32 diff = DiffAuBit(tRoche.deposit.Data(), avant.Data(), kN * kM);
 		Cas("t3.6 NEGATIF : un tas de ROCHE ne s'effondre pas", diff == 0u && it == 1u,
 			NkFormat("cellules changees={0} (attendu 0) . iterations={1} . pente finale={2} deg "
 					 "(inchangee)",
@@ -1182,7 +1182,7 @@ int main(int argc, char **argv) {
 		// ne serait plus une orniere. Attendu ECRIT AVANT : le fond remonte, mais
 		// il reste sous la base -- on exige qu'il garde au moins la moitie de son
 		// enfoncement.
-		const float32 fond = orniereStable.depot[(kM / 2u) * kN + (kN / 2u)];
+		const float32 fond = orniereStable.deposit[(kM / 2u) * kN + (kN / 2u)];
 		Cas("t3.7b le creux SURVIT au rabotage", fond < -0.5f * dAttendu,
 			NkFormat("fond de l'orniere apres talus={0} m . enfoncement initial=-{1} m . exigence "
 					 "< -{2} m (la moitie)",
@@ -1218,22 +1218,22 @@ int main(int argc, char **argv) {
 		RendreMaillage(sc, "t4.1 le sol NU", plat.mesh, oblique, demiEtendue, "nksable_1_sol_nu.png", &nuancesNu);
 
 		NkEditMesh mOrniere = plat.mesh;
-		NkSableAppliquerAuMaillage(sol, mOrniere);
+		NkSandApplyToMesh(sol, mOrniere);
 		RendreMaillage(sc, "t4.2 le sol APRES le passage de la roue", mOrniere, oblique, demiEtendue,
 					   "nksable_2_orniere.png", &nuancesOrniere);
 
 		NkEditMesh mStable = plat.mesh;
-		NkSableAppliquerAuMaillage(orniereStable, mStable);
+		NkSandApplyToMesh(orniereStable, mStable);
 		RendreMaillage(sc, "t4.2b l'orniere APRES rabotage de la levre", mStable, oblique, demiEtendue,
 					   "nksable_2b_orniere_stable.png", &nuancesStable);
 
 		NkEditMesh mTas = plat.mesh;
-		NkSableAppliquerAuMaillage(tas, mTas);
+		NkSandApplyToMesh(tas, mTas);
 		RendreMaillage(sc, "t4.3 le tas POSE (45 deg)", mTas, oblique, demiEtendue, "nksable_3_tas_pose.png",
 					   &nuancesTas);
 
 		NkEditMesh mTasR = plat.mesh;
-		NkSableAppliquerAuMaillage(tasRelaxe, mTasR);
+		NkSandApplyToMesh(tasRelaxe, mTasR);
 		RendreMaillage(sc, "t4.4 le tas EFFONDRE (33 deg)", mTasR, oblique, demiEtendue, "nksable_4_tas_effondre.png",
 					   &nuancesEffondre);
 

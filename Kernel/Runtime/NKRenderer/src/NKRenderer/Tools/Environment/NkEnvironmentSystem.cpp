@@ -650,7 +650,7 @@ namespace nkentseu {
 		// (10/11/2026) le ciel Hosek-Wilkie tel que le montre le nuanceur (voir l'en-tete). La cuisson
 		// reprend NkRender3D (bloc « HOSEK-WILKIE : cuisson par image ») : les deux doivent rester
 		// d'accord.
-		void NkHosekCielPreparer(const NkSkyParams &P, NkHosekSky &c) {
+		void NkHosekSkyPrepare(const NkSkyParams &P, NkHosekSky &c) {
 			NkVec3f s = {-P.sunDirection.x, -P.sunDirection.y, -P.sunDirection.z};
 			const float32 sl = math::NkSqrt(s.x * s.x + s.y * s.y + s.z * s.z);
 			if (sl > 1e-6f)
@@ -665,8 +665,8 @@ namespace nkentseu {
 			NkHosekSkyCoeffs ref;
 			NkHosekCookRGB(P.turbidity, P.ground, kRefElev, ref);
 			const NkVec3f zr = NkHosekEvalRGB(ref, 1.f, 1.5707963f - kRefElev);
-			const float32 lumRef = 0.2126f * zr.x + 0.7152f * zr.y + 0.0722f * zr.z;
-			c.scale = P.sunIntensity / (lumRef > 1e-6f ? lumRef : 1e-6f);
+			const float32 refLuminance = 0.2126f * zr.x + 0.7152f * zr.y + 0.0722f * zr.z;
+			c.scale = P.sunIntensity / (refLuminance > 1e-6f ? refLuminance : 1e-6f);
 			c.fade = elev > 0.f ? 1.f : (elev < -0.14f ? 0.f : 1.f + elev / 0.14f);
 			// (06/12/2026) NkSkyParams::solEclaire : le sol sous l'horizon est un sol lambertien
 			// eclaire. E ciel horizontal = somme de L(dir) x cos(theta) x dOmega sur la demi-sphere du haut (8 x 16
@@ -711,7 +711,7 @@ namespace nkentseu {
 
 		void NkHosekCielTable(const NkSkyParams &P, float32 factor, int32 W, int32 H, NkVector<float32> &rgb) {
 			NkHosekSky c;
-			NkHosekCielPreparer(P, c);
+			NkHosekSkyPrepare(P, c);
 			rgb.Resize((usize)W * (usize)H * 3u);
 			for (int32 j = 0; j < H; ++j) {
 				const float32 th = 3.14159265f * ((float32)j + 0.5f) / (float32)H;
@@ -859,8 +859,8 @@ namespace nkentseu {
 			double up[3] = {0.0, 0.0, 1.0};
 			double th = 0.0, ga = 0.0, sh = 0.0;
 			praguedata::arpragueskymodelground_compute_angles(0.82, 0.0, vd, up, &th, &ga, &sh);
-			const double lumRef = praguedata::arpragueskymodelground_sky_radiance(sPragueState, th, ga, sh, 1);
-			sPragueScale = (float32)((double)P.sunIntensity / (lumRef > 1e-9 ? lumRef : 1e-9));
+			const double refLuminance = praguedata::arpragueskymodelground_sky_radiance(sPragueState, th, ga, sh, 1);
+			sPragueScale = (float32)((double)P.sunIntensity / (refLuminance > 1e-9 ? refLuminance : 1e-9));
 			// Sous le domaine natif du modele (-4,2 deg), fondu vers la nuit sur
 			// ~8 degres : un soleil a -12 deg doit donner la nuit, pas un
 			// crepuscule fige a la limite du jeu de donnees.
@@ -894,7 +894,7 @@ namespace nkentseu {
 				}
 			}
 			logger.Info("[NkEnvironmentSystem] Prague : table cuite (elev {0} deg, lumRef {1})\n",
-						(float32)(elev * 57.2957795), (float32)lumRef);
+						(float32)(elev * 57.2957795), (float32)refLuminance);
 			return true;
 		}
 
@@ -1167,14 +1167,14 @@ namespace nkentseu {
 		}
 
 		// ── G_Smith pour BRDF LUT (Karis variation k=a/2) ───────────────────────
-		static inline float G_Schlick(float cosT, float k) {
+		static inline float GSchlick(float cosT, float k) {
 			return cosT / (cosT * (1.f - k) + k);
 		}
 
-		static inline float G_Smith_IBL(float NoV, float NoL, float roughness) {
+		static inline float GSmithIBL(float NoV, float NoL, float roughness) {
 			float a = roughness;
 			float k = (a * a) / 2.f;
-			return G_Schlick(NoV, k) * G_Schlick(NoL, k);
+			return GSchlick(NoV, k) * GSchlick(NoL, k);
 		}
 
 		// ── Integrate split-sum BRDF (Karis 2013) ───────────────────────────────
@@ -1204,7 +1204,7 @@ namespace nkentseu {
 				VoH = math::NkMax(VoH, 0.f);
 
 				if (NoL > 0.f) {
-					float G = G_Smith_IBL(NoV, NoL, roughness);
+					float G = GSmithIBL(NoV, NoL, roughness);
 					float G_Vis = (G * VoH) / math::NkMax(NoH * NoV, 1e-6f);
 					float Fc = math::NkPow(1.f - VoH, 5.f);
 					A += (1.f - Fc) * G_Vis;
@@ -1305,7 +1305,7 @@ namespace nkentseu {
 					const float rug = (float(y) + 0.5f) / float(size);
 					const float a = rug * rug;
 					const float a2 = a * a;
-					const float k = a / 2.f; // G de Karis : k = rugosite^2 / 2 (comme G_Smith_IBL)
+					const float k = a / 2.f; // G de Karis : k = rugosite^2 / 2 (comme GSmithIBL)
 					float hx[kHalfLutSamples];
 					float hz[kHalfLutSamples];
 					for (uint32 i = 0; i < kHalfLutSamples; i++) {
@@ -1320,7 +1320,7 @@ namespace nkentseu {
 					for (uint32 x = 0; x < size; x++) {
 						const float NoV = (float(x) + 0.5f) / float(size);
 						const float Vx = math::NkSqrt(math::NkMax(0.f, 1.f - NoV * NoV));
-						const float gV = smithExact ? G1SmithExact(NoV, a2) : G_Schlick(NoV, k);
+						const float gV = smithExact ? G1SmithExact(NoV, a2) : GSchlick(NoV, k);
 						float A = 0.f;
 						float B = 0.f;
 						for (uint32 i = 0; i < kHalfLutSamples; i++) {
@@ -1328,7 +1328,7 @@ namespace nkentseu {
 							const float NoL = 2.f * VoH * hz[i] - NoV;
 							if (NoL > 0.f) {
 								VoH = math::NkMax(VoH, 0.f);
-								const float gL = smithExact ? G1SmithExact(NoL, a2) : G_Schlick(NoL, k);
+								const float gL = smithExact ? G1SmithExact(NoL, a2) : GSchlick(NoL, k);
 								const float G_Vis = (gV * gL * VoH) / math::NkMax(hz[i] * NoV, 1e-6f);
 								const float u = 1.f - VoH;
 								const float u2 = u * u;
@@ -1377,8 +1377,8 @@ namespace nkentseu {
 			const usize lutBytes = (usize)NkLutBytesFor(mDevice);
 			if (!tracer) {
 				// retour a la table d'avant : celle qu'on garde si elle est la, sinon au prochain ciel
-				if (mLutFaite && !mTracerKeptLut && mLutGardee.Size() == (usize)lutSize * lutSize * lutBytes)
-					mDevice->WriteTexture(mBrdfLUT, mLutGardee.Data());
+				if (mLutFaite && !mTracerKeptLut && mKeptLut.Size() == (usize)lutSize * lutSize * lutBytes)
+					mDevice->WriteTexture(mBrdfLUT, mKeptLut.Data());
 				return;
 			}
 			NkVector<uint8> table;
@@ -1437,17 +1437,17 @@ namespace nkentseu {
 
 			c.f = f;
 			const uint32 x = c.u;
-			const uint32 signe = (x >> 16) & 0x8000u;
+			const uint32 sign = (x >> 16) & 0x8000u;
 			const uint32 eRaw = (x >> 23) & 0xFFu;
 			uint32 m = x & 0x7FFFFFu;
 			if (eRaw == 0xFFu)
-				return (uint16)(signe | 0x7C00u | (m != 0u ? 0x200u : 0u));
+				return (uint16)(sign | 0x7C00u | (m != 0u ? 0x200u : 0u));
 			const int32 e = (int32)eRaw - 127 + 15;
 			if (e >= 31)
-				return (uint16)(signe | 0x7C00u);
+				return (uint16)(sign | 0x7C00u);
 			if (e <= 0) {
 				if (e < -10)
-					return (uint16)signe;
+					return (uint16)sign;
 				m |= 0x800000u;
 				const uint32 dec = (uint32)(14 - e);
 				uint32 r = m >> dec;
@@ -1455,9 +1455,9 @@ namespace nkentseu {
 				const uint32 moitie = 1u << (dec - 1u);
 				if (remaining > moitie || (remaining == moitie && (r & 1u) != 0u))
 					r++;
-				return (uint16)(signe | r);
+				return (uint16)(sign | r);
 			}
-			uint32 h = signe | ((uint32)e << 10) | (m >> 13);
+			uint32 h = sign | ((uint32)e << 10) | (m >> 13);
 			const uint32 remaining = m & 0x1FFFu;
 			if (remaining > 0x1000u || (remaining == 0x1000u && (h & 1u) != 0u))
 				h++; // une retenue passe dans l'exposant : c'est le bon arrondi
@@ -1671,11 +1671,11 @@ namespace nkentseu {
 						NkVector<uint8> bytes;
 				};
 
-				threading::NkThread fil;
+				threading::NkThread thread;
 				NkAtomic<int32> state; // 0 libre, 1 en calcul, 2 fini (a envoyer)
 				NkSkyParams P, pending;
 				bool aWaiting = false;
-				NkVector<Writing> ecritures;
+				NkVector<Writing> writes;
 				NkElapsedTime tRequest, tEnd;
 				usize submit = 0; // (19/11) les ecritures deja envoyees (l'envoi par tranches)
 				int32 tranches = 0;
@@ -1713,8 +1713,8 @@ namespace nkentseu {
 					mDevice->WriteTextureRegion(t, data, 0, 0, 0, w, h, 1, mip, face);
 				return;
 			}
-			mDeferred->ecritures.PushBack(NkIBLDeferred::Writing{});
-			NkIBLDeferred::Writing &e = mDeferred->ecritures[mDeferred->ecritures.Size() - 1u];
+			mDeferred->writes.PushBack(NkIBLDeferred::Writing{});
+			NkIBLDeferred::Writing &e = mDeferred->writes[mDeferred->writes.Size() - 1u];
 			e.t = t;
 			e.w = w;
 			e.h = h;
@@ -1725,31 +1725,31 @@ namespace nkentseu {
 			memory::NkMemCopy(e.bytes.Data(), data, bytes);
 		}
 
-		void NkEnvironmentSystem::LancerIBL(const NkSkyParams &P) {
+		void NkEnvironmentSystem::LaunchIBL(const NkSkyParams &P) {
 			NkIBLDeferred &d = *mDeferred;
 			d.P = P;
-			d.ecritures.Clear();
+			d.writes.Clear();
 			d.tRequest = NkChrono::Now();
 			d.state.Store(1);
-			d.fil = threading::NkThread([this](void *) {
+			d.thread = threading::NkThread([this](void *) {
 				mDeferredWrite = true;
-				CalculerIBLProcedural(mDeferred->P);
+				ComputeProceduralIBL(mDeferred->P);
 				mDeferredWrite = false;
 				mDeferred->tEnd = NkChrono::Now();
 				mDeferred->state.Store(2);
 			});
 			if (!BackgroundNormalPriority())
-				d.fil.SetPriority(-1); //
+				d.thread.SetPriority(-1); //
 		}
 
 		// (19/11) L'ENVOI PAR TRANCHES : chaque ecriture de texture coute de 1,5 a 25 ms sur le fil de l'image
 		// (mesure z7 : 48 ecritures, 71 a 1133 ms d'un bloc) ; `tout` faux : des ecritures jusqu'a NK_IBL_BUDGET_MS (4
 		// ms par defaut, une au moins), la suite a l'image suivante (le ciel visible part le premier, puis
 		// l'irradiance, puis le prefiltre).
-		void NkEnvironmentSystem::EnvoyerIBL(bool all) {
+		void NkEnvironmentSystem::UploadIBL(bool all) {
 			NkIBLDeferred &d = *mDeferred;
-			if (d.fil.Joinable())
-				d.fil.Join();
+			if (d.thread.Joinable())
+				d.thread.Join();
 			static float64 sBudget = -1.0;
 			if (sBudget < 0.0) {
 				sBudget = 4.0;
@@ -1757,8 +1757,8 @@ namespace nkentseu {
 					sBudget = atof(b);
 			}
 			const NkElapsedTime t0 = NkChrono::Now();
-			while (d.submit < d.ecritures.Size()) {
-				const NkIBLDeferred::Writing &e = d.ecritures[d.submit];
+			while (d.submit < d.writes.Size()) {
+				const NkIBLDeferred::Writing &e = d.writes[d.submit];
 				++d.submit;
 				if (e.t.IsValid()) {
 					// (19/11) sans attendre la carte (une ecriture attendait jusqu'a 65 ms : serie z8)
@@ -1775,16 +1775,16 @@ namespace nkentseu {
 			if (ms > d.msMaxSubmit)
 				d.msMaxSubmit = ms;
 			++d.tranches;
-			if (d.submit < d.ecritures.Size())
+			if (d.submit < d.writes.Size())
 				return; // la suite a l'image suivante
 			// (03/12/2026) les cubes de ce ciel sont tous sur la carte : leur echelle devient la bonne
 			mStorageScale = d.P.storageScale > 0.f ? d.P.storageScale : 1.f;
 			NkPrintfOutput(
 				"[environnement] ciel de fond envoye : %d ecriture(s) en %d tranche(s), calcul %.0f ms, envoi %.1f ms "
 				"(tranche la plus longue %.1f ms), retard %.0f ms (demande -> envoi)%s\n",
-				(int)d.ecritures.Size(), (int)d.tranches, (d.tEnd - d.tRequest).ToMilliseconds(), d.msSubmit,
+				(int)d.writes.Size(), (int)d.tranches, (d.tEnd - d.tRequest).ToMilliseconds(), d.msSubmit,
 				d.msMaxSubmit, (NkChrono::Now() - d.tRequest).ToMilliseconds(), d.aWaiting ? " ; un autre attend" : "");
-			d.ecritures.Clear();
+			d.writes.Clear();
 			d.submit = 0;
 			d.tranches = 0;
 			d.msSubmit = 0.0;
@@ -1796,7 +1796,7 @@ namespace nkentseu {
 			if (!mDeferred)
 				return;
 			if (mDeferred->state.Load() != 0)
-				EnvoyerIBL(true);
+				UploadIBL(true);
 			if (forgetPending)
 				mDeferred->aWaiting = false;
 		}
@@ -1807,10 +1807,10 @@ namespace nkentseu {
 				return;
 			NkIBLDeferred &d = *mDeferred;
 			if (d.state.Load() == 2)
-				EnvoyerIBL(false);
+				UploadIBL(false);
 			if (d.state.Load() == 0 && d.aWaiting) {
 				d.aWaiting = false;
-				LancerIBL(d.pending);
+				LaunchIBL(d.pending);
 			}
 		}
 
@@ -1821,10 +1821,10 @@ namespace nkentseu {
 			// le premier ciel, la contre-epreuve, ou une application qui n'appelle pas Pump() (19/11 : NKCraft rejoue
 			// le debut d'image sans NkRendererImpl::BeginFrame ; ses ciels de fond n'etaient jamais envoyes) : sur ce
 			// fil, comme avant
-			if (sSynchronous || !mIBLPremier || !mPompe) {
+			if (sSynchronous || !mFirstIBL || !mPompe) {
 				WaitIBL(true);
-				CalculerIBLProcedural(P);
-				mIBLPremier = true;
+				ComputeProceduralIBL(P);
+				mFirstIBL = true;
 				return;
 			}
 			if (!mDeferred)
@@ -1834,10 +1834,10 @@ namespace nkentseu {
 				mDeferred->aWaiting = true;
 				return;
 			}
-			LancerIBL(P);
+			LaunchIBL(P);
 		}
 
-		void NkEnvironmentSystem::CalculerIBLProcedural(const NkSkyParams &P) {
+		void NkEnvironmentSystem::ComputeProceduralIBL(const NkSkyParams &P) {
 			if (!mDevice)
 				return;
 			// (18/11/2026) LE CHRONO de chaque morceau (un soleil qui bouge refait tout ceci a chaque
@@ -1846,7 +1846,7 @@ namespace nkentseu {
 			NkElapsedTime tC1 = tC0, tC2 = tC0, tC3 = tC0, tC4 = tC0, tC5 = tC0, tC6 = tC0;
 			// (03/12/2026) L'ECHELLE DE STOCKAGE (NkSkyParams::storageScale) : les cubes 8 bits stockent
 			// la valeur x ech (x 1 : les memes octets qu'avant, au bit). Sur ce fil (synchrone), les cubes sont ecrits
-			// ici meme : leur echelle devient celle de la carte ; en fond, a la fin de l'envoi (EnvoyerIBL).
+			// ici meme : leur echelle devient celle de la carte ; en fond, a la fin de l'envoi (UploadIBL).
 			const float ech = P.storageScale > 0.f ? P.storageScale : 1.f;
 			if (!mDeferredWrite)
 				mStorageScale = ech;
@@ -1863,7 +1863,7 @@ namespace nkentseu {
 			if (P.model == NkSkyModel::NK_SkyModel_Alien)
 				NkAlienBake(P);
 			if (P.model == NkSkyModel::NK_SkyModel_Hosek)
-				NkHosekCielPreparer(P, sHosekIBL);
+				NkHosekSkyPrepare(P, sHosekIBL);
 			// (08/12/2026) INSTRUMENT DE BANC, pas un correctif : sous la seule variable de banc
 			// NK_EAU23_INSTRUMENT=<dossier>, chaque calcul de l'IBL ecrit la table lat-long 256 x 128 (convention de
 			// NkHosekCielTable) de ce que lit le mip 0 du prefiltre (meme expression, meme troncature 8 bits), ramenee
@@ -1990,13 +1990,13 @@ namespace nkentseu {
 			// (18/11/2026) la LUT ne depend pas du ciel : deja ecrite a cette taille, elle n'est ni recalculee ni
 			// reecrite (ses octets sont gardes pour le cache disque) ; NK_IBL_SYNCHRONE=1 la recalcule (contre-epreuve)
 			static const bool sLutEveryTime = getenv("NK_IBL_SYNCHRONE") != nullptr;
-			// const bool lutGardee = !sLutEveryTime && mLutFaite && mLutSize == lutSize && mLutGardee.Size() ==
+			// const bool keptLut = !sLutEveryTime && mLutFaite && mLutSize == lutSize && mKeptLut.Size() ==
 			// lutData.size(); la table gardee doit etre celle qu'on demande (la table du traceur ou celle d'avant)
-			const bool lutGardee = !sLutEveryTime && mLutFaite && mLutSize == lutSize &&
-								   mLutGardee.Size() == lutData.size() && mTracerKeptLut == mTracerBrdfTable;
-			if (lutGardee)
-				memory::NkMemCopy(lutData.data(), mLutGardee.Data(), mLutGardee.Size());
-			if (mBrdfLUT.IsValid() && !lutGardee && mTracerBrdfTable) {
+			const bool keptLut = !sLutEveryTime && mLutFaite && mLutSize == lutSize &&
+								   mKeptLut.Size() == lutData.size() && mTracerKeptLut == mTracerBrdfTable;
+			if (keptLut)
+				memory::NkMemCopy(lutData.data(), mKeptLut.Data(), mKeptLut.Size());
+			if (mBrdfLUT.IsValid() && !keptLut && mTracerBrdfTable) {
 				// la table du traceur (SetTracerBrdfTable)
 				if (lutBytes == 4u) // (rendu-tr-socle, A1) RG16F, 1024 echantillons
 					FillHalfBrdfTable(reinterpret_cast<uint16 *>(lutData.data()), lutSize, true, pool);
@@ -2004,22 +2004,22 @@ namespace nkentseu {
 					FillTracerBrdfTable(lutData.data(), lutSize, pool);
 				VidangerLut(lutData.data(), lutData.size());
 				WriteIBL(mBrdfLUT, lutData.data(), lutSize, lutSize, 0, 0, lutData.size(), true);
-				mLutGardee.Resize(lutData.size());
-				memory::NkMemCopy(mLutGardee.Data(), lutData.data(), lutData.size());
+				mKeptLut.Resize(lutData.size());
+				memory::NkMemCopy(mKeptLut.Data(), lutData.data(), lutData.size());
 				mLutSize = lutSize;
 				mLutFaite = true;
 				mTracerKeptLut = true;
-			} else if (mBrdfLUT.IsValid() && !lutGardee && lutBytes == 4u) {
+			} else if (mBrdfLUT.IsValid() && !keptLut && lutBytes == 4u) {
 				// (rendu-tr-socle, A1 + D2) la table par defaut en RG16F, 1024 echantillons (FillHalfBrdfTable)
 				FillHalfBrdfTable(reinterpret_cast<uint16 *>(lutData.data()), lutSize, false, pool);
 				VidangerLut(lutData.data(), lutData.size());
 				WriteIBL(mBrdfLUT, lutData.data(), lutSize, lutSize, 0, 0, lutData.size(), true);
-				mLutGardee.Resize(lutData.size());
-				memory::NkMemCopy(mLutGardee.Data(), lutData.data(), lutData.size());
+				mKeptLut.Resize(lutData.size());
+				memory::NkMemCopy(mKeptLut.Data(), lutData.data(), lutData.size());
 				mLutSize = lutSize;
 				mLutFaite = true;
 				mTracerKeptLut = false;
-			} else if (mBrdfLUT.IsValid() && !lutGardee) {
+			} else if (mBrdfLUT.IsValid() && !keptLut) {
 				const uint32 N = 32;
 				pool.ParallelFor(
 					lutSize,
@@ -2038,8 +2038,8 @@ namespace nkentseu {
 					/*grainSize=*/8);
 				pool.Join();
 				WriteIBL(mBrdfLUT, lutData.data(), lutSize, lutSize, 0, 0, lutData.size(), true);
-				mLutGardee.Resize(lutData.size());
-				memory::NkMemCopy(mLutGardee.Data(), lutData.data(), lutData.size());
+				mKeptLut.Resize(lutData.size());
+				memory::NkMemCopy(mKeptLut.Data(), lutData.data(), lutData.size());
 				mLutSize = lutSize;
 				mLutFaite = true;
 				mTracerKeptLut = false; //
@@ -2361,17 +2361,17 @@ namespace nkentseu {
 			// (rendu-tr-socle, A1 + D2) sous le contrat demi : la table gardee si elle est la (elle ne depend pas du
 			// ciel), sinon FillHalfBrdfTable (1024 echantillons, RG16F), gardee a son tour. Le contrat d'avant
 			// (NK_IBL_OCTETS=1) la recalcule comme avant, au bit et au meme cout (les deux branches d'apres).
-			const bool lutGardeeHdr = lutBytes == 4u && mBrdfLUT.IsValid() && mLutFaite && mLutSize == lutSize &&
-									  mLutGardee.Size() == lutData.size() && mTracerKeptLut == mTracerBrdfTable;
-			if (lutGardeeHdr) {
-				memory::NkMemCopy(lutData.data(), mLutGardee.Data(), mLutGardee.Size());
+			const bool keptLutHdr = lutBytes == 4u && mBrdfLUT.IsValid() && mLutFaite && mLutSize == lutSize &&
+									  mKeptLut.Size() == lutData.size() && mTracerKeptLut == mTracerBrdfTable;
+			if (keptLutHdr) {
+				memory::NkMemCopy(lutData.data(), mKeptLut.Data(), mKeptLut.Size());
 				mDevice->WriteTexture(mBrdfLUT, lutData.data());
 			} else if (mBrdfLUT.IsValid() && lutBytes == 4u) {
 				FillHalfBrdfTable(reinterpret_cast<uint16 *>(lutData.data()), lutSize, mTracerBrdfTable, pool);
 				VidangerLut(lutData.data(), lutData.size());
 				mDevice->WriteTexture(mBrdfLUT, lutData.data());
-				mLutGardee.Resize(lutData.size());
-				memory::NkMemCopy(mLutGardee.Data(), lutData.data(), lutData.size());
+				mKeptLut.Resize(lutData.size());
+				memory::NkMemCopy(mKeptLut.Data(), lutData.data(), lutData.size());
 				mLutSize = lutSize;
 				mLutFaite = true;
 				mTracerKeptLut = mTracerBrdfTable;
@@ -2722,12 +2722,12 @@ namespace nkentseu {
 
 		void NkEnvironmentSystem::Shutdown() {
 			if (mDeferred) { // le calcul de fond se termine avant que ses textures disparaissent
-				if (mDeferred->fil.Joinable())
-					mDeferred->fil.Join();
+				if (mDeferred->thread.Joinable())
+					mDeferred->thread.Join();
 				delete mDeferred;
 				mDeferred = nullptr;
 			}
-			mIBLPremier = false;
+			mFirstIBL = false;
 			mLutFaite = false;
 			if (mLutSampler.IsValid()) {
 				mDevice->DestroySampler(mLutSampler);

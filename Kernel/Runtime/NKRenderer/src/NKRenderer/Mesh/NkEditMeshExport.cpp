@@ -297,7 +297,7 @@ namespace nkentseu {
 					a.smooth = faces[f].smooth;
 					a.sel = faces[f].sel;
 					a.stroke = faces[f].stroke;
-					a.origine = faces[f].origine; // R32 : l'adresse suit la meme parente
+					a.origin = faces[f].origin; // R32 : l'adresse suit la meme parente
 					ofaceAttrib->PushBack(a);
 				}
 			}
@@ -320,7 +320,7 @@ namespace nkentseu {
 			return p;
 		}
 
-		bool NkEmBfpPhasesActives() {
+		bool NkEmBfpActivePhases() {
 			static const bool on = (getenv("NK_BFP_PHASES") != nullptr);
 			return on;
 		}
@@ -329,9 +329,9 @@ namespace nkentseu {
 		// Voir l'en-tete pour le choix du repere a ROTATION MINIMALE. Le maillage
 		// est bati en polygones (quads entre deux anneaux, plus les bouchons), puis
 		// remis a BuildFromPolygons : une seule porte de construction.
-		bool NkEditMesh::BuildSweep(const NkVec2f *profil, uint32 np, const NkVec3f *path, uint32 nc, bool closed,
+		bool NkEditMesh::BuildSweep(const NkVec2f *profile, uint32 np, const NkVec3f *path, uint32 nc, bool closed,
 									bool bouchons, const NkVec3f *refInitiale) {
-			if (!profil || !path || np < 2 || nc < 2)
+			if (!profile || !path || np < 2 || nc < 2)
 				return false;
 			// SENS DU CONTOUR : aire signee (lacet de Gauss). POSITIVE -> on parcourt
 			// le profil a l'envers. Le sens vise est celui du cube du depot, pas celui
@@ -339,16 +339,16 @@ namespace nkentseu {
 			NkVector<NkVec2f> pr;
 			pr.Resize(np);
 			{
-				float32 aire = 0.f;
+				float32 area = 0.f;
 				for (uint32 k = 0; k < np; ++k) {
-					const NkVec2f &u = profil[k];
-					const NkVec2f &v = profil[(k + 1u) % np];
-					aire += u.x * v.y - v.x * u.y;
+					const NkVec2f &u = profile[k];
+					const NkVec2f &v = profile[(k + 1u) % np];
+					area += u.x * v.y - v.x * u.y;
 				}
 				for (uint32 k = 0; k < np; ++k)
-					pr[k] = aire > 0.f ? profil[np - 1u - k] : profil[k];
+					pr[k] = area > 0.f ? profile[np - 1u - k] : profile[k];
 			}
-			profil = pr.Data();
+			profile = pr.Data();
 			// tangentes : differences centrees, normalisees
 			NkVector<NkVec3f> T;
 			T.Resize(nc);
@@ -407,9 +407,9 @@ namespace nkentseu {
 				const NkVec3f b{T[i].y * r.z - T[i].z * r.y, T[i].z * r.x - T[i].x * r.z, T[i].x * r.y - T[i].y * r.x};
 				for (uint32 k = 0; k < np; ++k) {
 					NkVertex3D q{};
-					q.pos = {path[i].x + r.x * profil[k].x + b.x * profil[k].y,
-							 path[i].y + r.y * profil[k].x + b.y * profil[k].y,
-							 path[i].z + r.z * profil[k].x + b.z * profil[k].y};
+					q.pos = {path[i].x + r.x * profile[k].x + b.x * profile[k].y,
+							 path[i].y + r.y * profile[k].x + b.y * profile[k].y,
+							 path[i].z + r.z * profile[k].x + b.z * profile[k].y};
 					q.normal = r;
 					q.tangent = T[i];
 					q.uv = {(float32)k / (float32)(np - 1), (float32)i / (float32)(nc - 1)};
@@ -498,7 +498,7 @@ namespace nkentseu {
 					// la distinction que ce fichier a deja payee sur `smooth`, et qui ne se
 					// voit pas tant qu'on ne l'exerce pas.
 					fc.stroke = faceAttrib[f].stroke;
-					fc.origine = faceAttrib[f].origine; // R32 : meme parente que le trait
+					fc.origin = faceAttrib[f].origin; // R32 : meme parente que le trait
 				}
 				faces.PushBack(fc);
 			}
@@ -512,7 +512,7 @@ namespace nkentseu {
 			// Elle sert AUSSI de controle positif : si le compteur reste a zero
 			// pendant qu'on edite, c'est que ce n'est pas par ici qu'on passe.
 			NkEmBfpPhases &ph = NkEmBfpPhasesGet();
-			const bool phOn = NkEmBfpPhasesActives();
+			const bool phOn = NkEmBfpActivePhases();
 			NkChrono chT;
 			LinkTwins();
 			if (phOn) {
@@ -574,7 +574,7 @@ namespace nkentseu {
 		// definitions du « centre » (moyenne des sommets contre barycentre d'aire)
 		// donneraient deux traits differents pour le meme geste, et la difference
 		// ne se verrait que sur les n-gons irreguliers.
-		static NkVec3f EM_FaceCentre(const NkEditMesh &m, NkEmId f) {
+		static NkVec3f EMFaceCenter(const NkEditMesh &m, NkEmId f) {
 			NkVector<NkEmId> lp;
 			m.GetFaceVerts(f, lp);
 			NkVec3f c{0.f, 0.f, 0.f};
@@ -585,35 +585,35 @@ namespace nkentseu {
 			return c * (1.f / (float32)lp.Size());
 		}
 
-		uint32 NkEditMesh::TraceStroke(const NkVec3f &point, float32 radius, uint8 numero) {
+		uint32 NkEditMesh::TraceStroke(const NkVec3f &point, float32 radius, uint8 number) {
 			//   RAYON NUL OU NEGATIF = RIEN, ET ON LE DIT PAR LE RETOUR. Marquer la
 			//   face la plus proche « pour faire quelque chose » ferait apparaitre un
 			//   trait la ou le geste n'a rien touche.
-			if (radius <= 0.f || numero == 0u)
+			if (radius <= 0.f || number == 0u)
 				return 0u;
 			const float32 r2 = radius * radius;
 			uint32 n = 0u;
 			for (uint32 f = 0; f < (uint32)faces.Size(); ++f) {
 				if (!faces[f].alive)
 					continue;
-				const NkVec3f c = EM_FaceCentre(*this, (NkEmId)f);
+				const NkVec3f c = EMFaceCenter(*this, (NkEmId)f);
 				const NkVec3f d = c - point;
 				if (d.x * d.x + d.y * d.y + d.z * d.z > r2)
 					continue;
 				//     ADDITIF : on n'efface pas ce qu'un tampon precedent a pose. C'est ce
 				//     qui permet de DESSINER un trait en plusieurs touches.
-				faces[f].stroke = numero;
+				faces[f].stroke = number;
 				++n;
 			}
 			return n;
 		}
 
-		uint32 NkEditMesh::EraseStroke(uint8 numero) {
+		uint32 NkEditMesh::EraseStroke(uint8 number) {
 			uint32 n = 0u;
 			for (uint32 f = 0; f < (uint32)faces.Size(); ++f) {
 				if (!faces[f].alive || faces[f].stroke == 0u)
 					continue;
-				if (numero != 0u && faces[f].stroke != numero)
+				if (number != 0u && faces[f].stroke != number)
 					continue;
 				faces[f].stroke = 0u;
 				++n;
@@ -621,26 +621,26 @@ namespace nkentseu {
 			return n;
 		}
 
-		uint32 NkEditMesh::CountStroke(uint8 numero) const {
+		uint32 NkEditMesh::CountStroke(uint8 number) const {
 			uint32 n = 0u;
 			for (uint32 f = 0; f < (uint32)faces.Size(); ++f)
-				if (faces[f].alive && faces[f].stroke == numero)
+				if (faces[f].alive && faces[f].stroke == number)
 					++n;
 			return n;
 		}
 
-		uint32 NkEditMesh::CountInnerStroke(uint8 numero) const {
-			if (numero == 0u)
+		uint32 NkEditMesh::CountInnerStroke(uint8 number) const {
+			if (number == 0u)
 				return 0u;
 			uint32 n = 0u;
 			for (uint32 f = 0; f < (uint32)faces.Size(); ++f) {
-				if (!faces[f].alive || faces[f].stroke != numero)
+				if (!faces[f].alive || faces[f].stroke != number)
 					continue;
 				// Le tour de la face : chaque demi-arete a une jumelle, donc une voisine.
 				const NkEmId h0 = faces[f].hedge;
 				if (h0 == NK_EM_INVALID)
 					continue;
-				bool toutes = true;
+				bool all = true;
 				NkEmId h = h0;
 				uint32 guard = 0u;
 				do {
@@ -649,19 +649,19 @@ namespace nkentseu {
 					// interieure. C'est le cas d'une surface ouverte, et l'ignorer
 					// ferait passer un trait de bord pour un trait solide.
 					if (t == NK_EM_INVALID || hedges[t].face == NK_EM_INVALID || !faces[hedges[t].face].alive ||
-						faces[hedges[t].face].stroke != numero) {
-						toutes = false;
+						faces[hedges[t].face].stroke != number) {
+						all = false;
 						break;
 					}
 					h = hedges[h].next;
 				} while (h != h0 && ++guard < 64u);
-				if (toutes)
+				if (all)
 					++n;
 			}
 			return n;
 		}
 
-		uint32 NkEditMesh::SelectStroke(uint8 numero) {
+		uint32 NkEditMesh::SelectStroke(uint8 number) {
 			//   LA SELECTION PRECEDENTE EST REMPLACEE, PAS COMPLETEE. « Creuse ici »
 			//   designe le trait, pas le trait PLUS ce qui trainait d'avant -- un
 			//   verbe qui s'appliquerait en plus a une ancienne selection ferait des
@@ -671,7 +671,7 @@ namespace nkentseu {
 			for (uint32 f = 0; f < (uint32)faces.Size(); ++f) {
 				if (!faces[f].alive)
 					continue;
-				const bool within = (faces[f].stroke == numero);
+				const bool within = (faces[f].stroke == number);
 				faces[f].sel = within ? 1u : 0u;
 				if (within)
 					++n;
@@ -684,7 +684,7 @@ namespace nkentseu {
 				verts[v].sel = 0u;
 			NkVector<NkEmId> lp;
 			for (uint32 f = 0; f < (uint32)faces.Size(); ++f) {
-				if (!faces[f].alive || faces[f].stroke != numero)
+				if (!faces[f].alive || faces[f].stroke != number)
 					continue;
 				lp.Clear();
 				GetFaceVerts((NkEmId)f, lp);

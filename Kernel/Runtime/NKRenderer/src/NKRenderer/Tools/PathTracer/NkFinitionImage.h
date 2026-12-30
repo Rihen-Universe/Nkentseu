@@ -69,7 +69,7 @@ namespace nkentseu {
 		 * @param tanHalfV La tangente du demi-angle vertical de la vue (la vignette suit l'angle vrai de chaque
 		 *        pixel).
 		 */
-		void NkFinitionAppliquer(const NkFinish &f, float32 *rgb, int32 L, int32 H, float32 tanHalfV);
+		void NkFinishingApply(const NkFinish &f, float32 *rgb, int32 L, int32 H, float32 tanHalfV);
 
 		/**
 		 * @brief LE BANC (sans scene) de la finition, sur des images synthetiques.
@@ -80,7 +80,7 @@ namespace nkentseu {
 		 * retirer, la vignette en cos^2, l'aberration inversee).
 		 * @return Le nombre d'echecs.
 		 */
-		int32 NkFinitionBanc();
+		int32 NkFinishingBench();
 
 	} // namespace renderer
 } // namespace nkentseu

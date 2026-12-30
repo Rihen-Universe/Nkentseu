@@ -55,7 +55,7 @@ void main() {
 
 		// ACES Filmic Tonemap (Krzysztof Narkowicz). Push constants emules en GL via
 		// uniform vec4 _PushConstants[N] (cf. convention NkOpenglCommandBuffer).
-		// Layout PC = (exposure, gamma, vignetteIntens, saturation) sur 16 bytes => N=1.
+		// Layout PC = (exposure, gamma, vignetteIntensity, saturation) sur 16 bytes => N=1.
 		static const char *kTonemapFS_GL = R"GLSL(
 #version 460 core
 layout(location=0) in vec2 vUV;
@@ -684,7 +684,7 @@ void main() {
 			if (mExpoLocRT.IsValid())
 				mExpoLocRT.Shutdown();
 			mExpoLocEssayee = false;
-			mExpoLocGrilleEcrite = false;
+			mLocalExposureGridWritten = false;
 			if (mPipeFXAA.IsValid())
 				mDevice->DestroyPipeline(mPipeFXAA);
 			if (mPipeBlit.IsValid())
@@ -705,9 +705,9 @@ void main() {
 			if (mPipeTAAU.IsValid()) // (25/11/2026) E1
 				mDevice->DestroyPipeline(mPipeTAAU);
 			mPipeTAAU = {};
-			if (mPipeNettete.IsValid())
-				mDevice->DestroyPipeline(mPipeNettete);
-			mPipeNettete = {};
+			if (mSharpenPipeline.IsValid())
+				mDevice->DestroyPipeline(mSharpenPipeline);
+			mSharpenPipeline = {};
 			// (19/11/2026) le mode film (ses cibles appartiennent au RenderGraph)
 			if (mPipeFilm.IsValid())
 				mDevice->DestroyPipeline(mPipeFilm);
@@ -824,8 +824,8 @@ void main() {
 			// 510 images). Le bloom et le gabarit SSAO, plus bas, le faisaient deja (Shutdown avant Init).
 			// NK_FUITE_REDIM=1 : l'ancien chemin (aucune liberation), pour la contre-epreuve du banc
 			// Applications/NKCraft/tools/banc_fuite_sortie.py.
-			static const bool sGarderAnciennes = env::GetEnvVar("NK_FUITE_REDIM") != nullptr;
-			if (!sGarderAnciennes) {
+			static const bool sKeepOld = env::GetEnvVar("NK_FUITE_REDIM") != nullptr;
+			if (!sKeepOld) {
 				// le GPU peut encore lire les anciennes (images en vol) : sous Vulkan et DX12, DestroyTexture est
 				// immediat. Une attente par redimensionnement, et seulement s'il y a quelque chose a rendre.
 				if (mSSAOTex.IsValid() || mToneTex.IsValid() || mFinalTex.IsValid())

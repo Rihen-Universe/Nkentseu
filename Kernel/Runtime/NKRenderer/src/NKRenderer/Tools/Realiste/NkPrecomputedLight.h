@@ -8,7 +8,7 @@
  *          demande quand la scene change, le temps reel pur restant disponible.
  *
  *          Les briques existaient (la carte de lumiere NkCarteLumiere, les sondes d'irradiance NkSondesIrradiance, les sondes de
- *          reflet NkSondesReflet, le fichier .nkcl a cle qui se recuit seul quand la scene change, NkRrMonterSondes) mais seules
+ *          reflet NkSondesReflet, le fichier .nkcl a cle qui se recuit seul quand la scene change, NkRrMountProbes) mais seules
  *          les listes de NKCraft les reglaient, mot par mot. Ici : UN BLOC PAR SCENE, lu par le moteur, qu'une application
  *          (NKCraft, demain Unkeny et Noge) applique a sa cuisson.
  *
@@ -34,12 +34,12 @@
  *          QUI L'APPLIQUE : NKCraft (NkRealisticRender.cpp, BlocLumierePrecalculee) apres sa liste : un mot de la liste
  *          l'emporte sur le bloc, le bloc remplit le reste. Demain Unkeny et Noge : leur inspecteur de scene ecrit le bloc
  *          (NkRrWritePrecomputedLight), leur chargement le lit, NkRrQualitySettings + NkRrSetPrecompute reglent la cuisson
- *          (NkSdBake, NkClBake, NkSrBake), NkClRelire est saute si `refaire`, NkRrMonterSondes monte le resultat. Un bouton «
+ *          (NkSdBake, NkClBake, NkSrBake), NkClReadBack est saute si `refaire`, NkRrMountProbes monte le resultat. Un bouton «
  *          refaire » remet `refaire non` apres la cuisson (sinon chaque lancement recuit). Le .nkcl porte deja sa cle : une
  *          scene qui change se recuit seule.
  *
  *          LA CONTRE-EPREUVE : NK_LUMIERE_PRECALCULEE_MUTATION=1 casse la lecture (le mot du bloc n'est plus reconnu) : le banc
- *          (NkRrBancLumierePrecalculee) doit passer au ROUGE, et une scene au bloc actif revient au temps reel pur.
+ *          (NkRrBakedLightBench) doit passer au ROUGE, et une scene au bloc actif revient au temps reel pur.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -67,8 +67,8 @@ namespace nkentseu {
 				bool present = false; ///< un bloc a ete lu dans la scene
 				int32 blocks = 0;	  ///< blocs lus (plus d'un : le dernier l'emporte, mot par mot ; a signaler)
 				bool active = false;  ///< faux : le temps reel pur (rien n'est cuit, rien ne change)
-				int32 qualite = kNkLpNormal;
-				bool refaire =
+				int32 quality = kNkLpNormal;
+				bool redo =
 					false;			 ///< la cuisson se refait meme si le fichier de sa cle existe (puis il est reecrit)
 				float32 texel = 0.f; ///< metres par texel de la carte ; 0 : celui de la qualite
 				int32 rays = 0;		 ///< rayons de l'indirect de la carte par point ; 0 : ceux de la qualite
@@ -109,7 +109,7 @@ namespace nkentseu {
 		/// Pose les reglages resolus dans ceux de la carte et des sondes de reflet (les autres champs ne bougent pas).
 		void NkRrSetPrecompute(const NkRrPrecomputeSettings &p, NkClSettings &map, NkSrSettings &reflets);
 		/// « brouillon », « normale », « haute » (« ? » hors bornes)
-		const char *NkRrQualityName(int32 qualite);
+		const char *NkRrQualityName(int32 quality);
 		/// Le fichier de la carte : celui du bloc, sinon la scene dont l'extension .nkscene (ou .json) devient .nkcl.
 		void NkRrPrecomputedMapPath(const NkRrBakedLight &b, const char *scenePath, char *dst, usize cap);
 
@@ -118,7 +118,7 @@ namespace nkentseu {
 		/// Rend le nombre d'echecs. Contre-epreuve : NK_LUMIERE_PRECALCULEE_MUTATION=1, le banc doit etre ROUGE. Appele
 		/// par Nogee
 		/// (`--banc-lumiere-precalculee`), qui ne lie pas NKCraft.
-		int32 NkRrBancLumierePrecalculee();
+		int32 NkRrBakedLightBench();
 
 	} // namespace renderer
 } // namespace nkentseu

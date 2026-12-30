@@ -289,9 +289,9 @@ namespace nkentseu {
 				uint32 couturesRetrouvees = 0;
 				uint32 verticesBefore = 0;
 				uint32 verticesAfter = 0;
-				uint32 sommetsDupliques = 0;
+				uint32 duplicatedVertices = 0;
 				uint32 pairesRecouvrement = 0;
-				float32 aireRecouvrement = 0.f;
+				float32 overlapArea = 0.f;
 		};
 
 		bool NkUVUnwrapAuto(NkEditMesh &mesh, const NkUVUnwrapParams &base, NkUVResult &outResult,

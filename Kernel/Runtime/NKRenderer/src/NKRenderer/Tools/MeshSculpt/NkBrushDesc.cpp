@@ -110,7 +110,7 @@ namespace nkentseu {
 				return true;
 			}
 
-			struct NamedOp {
+			struct NkNamedOp {
 					const char *name;
 					NkSculptOp op;
 			};
@@ -120,19 +120,19 @@ namespace nkentseu {
 			//    brosse qui ne deforme rien -- et « elle existe » se lirait comme
 			//    « elle marche ». « lisser » y entre AUJOURD'HUI parce que
 			//    `NkSculptApplyStroke` la traite, pas parce qu'on la prevoit.
-			const NamedOp kOps[] = {
+			const NkNamedOp kOps[] = {
 				{"normale", NkSculptOp::NK_SculptOp_Normal}, {"normal", NkSculptOp::NK_SculptOp_Normal},
 				{"lisser", NkSculptOp::NK_SculptOp_Smooth},	 {"lissage", NkSculptOp::NK_SculptOp_Smooth},
 				{"smooth", NkSculptOp::NK_SculptOp_Smooth},	 {"masque", NkSculptOp::NK_SculptOp_Mask},
 				{"masquer", NkSculptOp::NK_SculptOp_Mask},	 {"mask", NkSculptOp::NK_SculptOp_Mask},
 			};
 
-			struct NamedFalloff {
+			struct NkNamedFalloff {
 					const char *name;
 					NkSculptFalloffKind k;
 			};
 
-			const NamedFalloff kFalloffs[] = {
+			const NkNamedFalloff kFalloffs[] = {
 				{"doux", NkSculptFalloffKind::NK_SculptFalloffKind_Smooth},
 				{"smooth", NkSculptFalloffKind::NK_SculptFalloffKind_Smooth},
 				{"lineaire", NkSculptFalloffKind::NK_SculptFalloffKind_Linear},

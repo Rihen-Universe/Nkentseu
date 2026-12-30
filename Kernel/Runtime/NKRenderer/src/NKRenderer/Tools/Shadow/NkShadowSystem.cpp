@@ -25,7 +25,7 @@ namespace nkentseu {
 
 		// Layout std140 du ShadowUBO (binding=3 dans le shader PBR).
 		// Doit matcher pbr.frag.gl.glsl exactement (alignement std140).
-		struct ShadowUBOBlock {
+		struct NkShadowUBOBlock {
 				NkMat4f cascadeMats[4];
 				// std140 : un float dans un array prend un vec4 -> on laisse 4 float
 				// mais l'array est indexé .x pour matcher le shader (glsl autorise
@@ -94,7 +94,7 @@ namespace nkentseu {
 			mShadowRawSampler = mDevice->CreateSampler(NkSamplerDesc::Clamp());
 
 			// ── ShadowUBO ──
-			mUBOShadow = mDevice->CreateBuffer(NkBufferDesc::Uniform(sizeof(ShadowUBOBlock)));
+			mUBOShadow = mDevice->CreateBuffer(NkBufferDesc::Uniform(sizeof(NkShadowUBOBlock)));
 			mActiveCascades = 0; // stub : pas de cascades actives -> pas d'ombre
 			for (int i = 0; i < 4; i++) {
 				mCascadeMats[i] = NkMat4f::Identity();
@@ -129,7 +129,7 @@ namespace nkentseu {
 		}
 
 		void NkShadowSystem::UploadShadowUBO() {
-			ShadowUBOBlock b{};
+			NkShadowUBOBlock b{};
 			for (int c = 0; c < 4; c++) {
 				b.cascadeMats[c] = mCascadeMats[c];
 				b.cascadeSplits[c * 4] = mCascadeSplits[c]; // .x dans le vec4

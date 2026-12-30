@@ -87,7 +87,7 @@ namespace nkentseu {
 				/// Zero = aucun lisere n'est trace (le trace est saute, pas dessine
 				/// a taille nulle : un quad de taille nulle coute quand meme deux
 				/// triangles).
-				static constexpr float32 kLisereSupp = 0.0f;
+				static constexpr float32 kExtraRim = 0.0f;
 
 				// ── LE BIAIS DE PROFONDEUR ─────────────────────────────────────
 				// ⚠️ IL REPOND A UN DEFAUT MESURE, PAS A UN GOUT. Un marqueur est
@@ -135,7 +135,7 @@ namespace nkentseu {
 				// Palette Blender Edit Mode : cage quasi NOIRE, selection ORANGE
 				// VIF, actif BLANC.
 				/// NOIR PUR, mesure : (0,0,0) dans 053421. Nous avions (5,5,8).
-				static NkVec4f Sommet() {
+				static NkVec4f Vertex() {
 					return NkVec4f{0.f, 0.f, 0.f, 1.f};
 				}
 
@@ -160,7 +160,7 @@ namespace nkentseu {
 				/// ⚠️ LA MEME REGLE VAUT POUR LE REMPLISSAGE DE FACE, et pour la meme
 				///    raison : on ne recopie pas un nombre lu dans une capture d'un
 				///    autre moteur. On pose, on rend, on mesure, on corrige.
-				static NkVec4f SommetSel() {
+				static NkVec4f SelectedVertex() {
 					return NkVec4f{1.f, 0.155f, 0.f, 1.f};
 				}
 
@@ -168,15 +168,15 @@ namespace nkentseu {
 					return NkVec4f{1.f, 1.f, 1.f, 1.f};
 				}
 
-				static NkVec4f Lisere() {
+				static NkVec4f Rim() {
 					return NkVec4f{0.f, 0.f, 0.f, 0.9f};
 				}
 
-				static NkVec4f Arete() {
+				static NkVec4f Edge() {
 					return NkVec4f{0.f, 0.f, 0.f, 1.f};
 				}
 
-				/// ⚠️ EXACTEMENT LA MEME QUE `SommetSel()`, ET C'EST LE POINT.
+				/// ⚠️ EXACTEMENT LA MEME QUE `SelectedVertex()`, ET C'EST LE POINT.
 				///    Blender emploie UNE SEULE couleur de selection pour le sommet et
 				///    pour l'arete. Nous en avions DEUX -- (255,140,13) et (255,178,33) --
 				///    sans qu'aucune ligne n'explique pourquoi. Deux teintes proches et
@@ -184,8 +184,8 @@ namespace nkentseu {
 				///    intention.
 				///    Elle DELEGUE au lieu de recopier : deux literals egaux aujourd'hui
 				///    divergeraient au premier reglage.
-				static NkVec4f AreteSel() {
-					return SommetSel();
+				static NkVec4f SelectedEdge() {
+					return SelectedVertex();
 				}
 
 				/// L'ALPHA DU REMPLISSAGE DE FACE.
@@ -229,7 +229,7 @@ namespace nkentseu {
 				///    face avec SA couleur de selection ; nous faisons pareil, et il
 				///    n'y a qu'un endroit ou la changer.
 				static NkVec4f FaceRemplissage() {
-					NkVec4f c = SommetSel();
+					NkVec4f c = SelectedVertex();
 					c.w = kFaceAlpha;
 					return c;
 				}

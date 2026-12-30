@@ -262,8 +262,8 @@ namespace nkentseu {
 				// plein). Les lames de 3,5 cm tous les 13 cm d'une pergola faisaient un toit plein (banc o de la cour,
 				// mesures\vox) ; ici ~27 %. Les grands triangles (murs, sols) restent pleins : la grille reste etanche.
 				// Voir VoxelizeTriangles().
-				void SetCoverage(bool oui) {
-					mCoverage = oui;
+				void SetCoverage(bool enabled) {
+					mCoverage = enabled;
 				}
 
 				/// Le nombre de petits triangles echantillonnes au dernier Build (0 sans la couverture).
@@ -347,7 +347,7 @@ namespace nkentseu {
 				// InjectLighting et Shutdown appellent d'abord la fonction de SetPending : elle attend la fin du
 				// calcul.
 				bool InjecterCalcul(const NkVector<NkLightDesc> &lights);
-				bool TeleverserTranches(uint32 z0, uint32 nb);
+				bool UploadSlices(uint32 z0, uint32 nb);
 				usize SliceBytes() const noexcept;
 
 				/// Le groupe de fils des boucles ; nul : le groupe global.
@@ -458,7 +458,7 @@ namespace nkentseu {
 				// (normale dominante positive, negative), allouees seulement quand elle est voulue
 				bool mCoverage = false;
 				uint32 mCouvTriangles = 0;
-				NkVector<float32> mCouvPlus, mCouvMoins;
+				NkVector<float32> mCouvPlus, mCoverageMinus;
 				// le rebond multiple (SetRebonds), son cout et ses voxels de surface
 				uint32 mRebonds = 0;
 				float32 mLastRebondsMs = 0.f;
@@ -474,8 +474,8 @@ namespace nkentseu {
 				// l'atlas de Televerser, sans le televersement (le rebond multiple le relit)
 				// enFils : les tranches z de chaque niveau en fils (le rebond seulement ; Televerser
 				// garde le calcul en un fil). Chaque texel se calcule seul : le resultat est le meme au bit.
-				bool BuildAtlas(const NkVector<uint8> &grille, bool enFils = false);
-				void Televerser(const NkVector<uint8> &grille);
+				bool BuildAtlas(const NkVector<uint8> &grid, bool enFils = false);
+				void Upload(const NkVector<uint8> &grid);
 
 				static uint32 TextureWidth(const NkVoxelAOConfig &c) {
 					return c.levels > 0 ? 2u * c.resX : c.resX;
@@ -484,7 +484,7 @@ namespace nkentseu {
 				math::NkVec3f mCielRad = {0.f, 0.f, 0.f};
 				uint32 mSkyRays = 0;
 				float32 CielVisible(const math::NkVec3f &c, const math::NkVec3f &n) const;
-				void Filtrer(NkVector<uint8> &rgba) const;
+				void Filter(NkVector<uint8> &rgba) const;
 				uint32 VoxelizeTriangles();
 				bool ApplyConfig(const NkVoxelAOConfig &cfg);
 
